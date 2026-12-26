@@ -4,11 +4,26 @@ import {planStops} from './map-route.js'
 import {open} from './nav.js'
 import {awaitingSpawn,routeOrigin} from './respawn.js'
 import {enemyRanges} from './tower-route.js'
+import {wouldReset} from './jungle.js'
+
+function directEdge(from,point,radius,rings){
+  const edge=attackEdge(from,point,radius)
+  if(edge&&!rings.some(d=>crossesRing(from,edge,d)))return edge
+}
 
 // A rally uses the advertised site even before spawn or under fog.
 // A walk never commits Smite, and a temporary attack boost can wear off.
-export function objectiveRadius(g,{waiting=false}={}){
-  return waiting?2.5:Math.min(g.player.hero.range,g.attackReach())
+export function objectiveRadius(g,{waiting=false,target}={}){
+  if(waiting)return 2.5
+  const reach=Math.min(g.player.hero.range,g.attackReach())
+  if(target?.kind==='golem'&&reach>target.range&&!g.concealed(target,g.player.team)&&
+    target.hp&&!target.returning&&!target.aggro){
+    // A fresh pull has to let the golem strike back without leaving its
+    // leash. If the near edge fails, any approach inside its reach is safe.
+    const edge=directEdge(routeOrigin(g),target,reach,enemyRanges(g))
+    if(!edge||wouldReset(target,edge))return target.range
+  }
+  return reach
 }
 
 // If the center itself is unsafe, first try the near side of the circle
@@ -22,15 +37,15 @@ function safeEdge(from,point,radius,rings){
   }
 }
 
-export function objectivePlan(g,point,options){
+export function objectivePlan(g,point,options=point){
   if(!point||!Number.isFinite(point.x+point.y)||!g.player.hp&&!awaitingSpawn(g))return
   const from=routeOrigin(g),radius=objectiveRadius(g,options)
   if(!open(from.x,from.y))return
   const rings=enemyRanges(g)
   // Only the walking portion needs clear terrain. An attack can reach
   // across a bank without first routing all the way around it.
-  const edge=attackEdge(from,point,radius)
-  if(edge&&!rings.some(d=>crossesRing(from,edge,d)))return planStops(g,[edge],false,false,true)
+  const edge=directEdge(from,point,radius,rings)
+  if(edge)return planStops(g,[edge],false,false,true)
 
   const center=open(point.x,point.y)&&!rings.some(d=>dist(point,d)<=d.range)
   const goal=center?point:safeEdge(from,point,radius-1e-6,rings)

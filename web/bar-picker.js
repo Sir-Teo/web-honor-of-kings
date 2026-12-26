@@ -1,5 +1,27 @@
 import {art} from './heroes.js'
 import {barTapMs} from './health.js'
+import {campName} from './jungle.js'
+import {bossName} from './river.js'
+import {actorIcon} from './objective-banners.js'
+
+function portrait(el,u){
+  const img=document.createElement('img')
+  el.append(img)
+  if(u.hero){
+    img.alt=u.hero.name
+    img.src=art(u.hero)
+  }else{
+    img.alt=u.boss?bossName(u):campName(u)
+    const icon=u.boss?actorIcon(img.alt):u.buff==='sprite'?'map-portal':u.buff==='falcon'?'branch-farm':'map-golem'
+    img.src='assets/'+icon+'.png'
+    img.className='objective'
+    // Both golems share an icon. Keep the buff name visible before a slide.
+    const label=document.createElement('small')
+    label.textContent=img.alt.split(' ').at(u.kind==='golem'?0:-1)
+    el.append(label)
+  }
+  return img.alt
+}
 
 // Keep the original paint order and the same slots for the whole drag.
 // A hidden or defeated enemy leaves a gap, never a different target.
@@ -19,17 +41,16 @@ export function barPicker(hud,g){
   }
   function open(tap,now){
     if(!tap?.stack||now-tap.start<=barTapMs)return false
-    const choices=tap.stack.filter(c=>c.valid())
+    const choices=tap.stack.filter(c=>c.valid()).slice(0,6)
     if(choices.length<2)return false
     press=tap
+    panel.classList.toggle('mixed',choices.some(c=>!c.target.hero))
+    panel.style.setProperty('--slots',choices.length)
     slots=choices.map(contact=>{
       const el=document.createElement('span')
-      const img=document.createElement('img')
-      img.alt=contact.target.hero.name
-      img.src=art(contact.target.hero)
-      el.append(img)
+      const name=portrait(el,contact.target)
       row.append(el)
-      return {contact,el}
+      return {contact,el,name}
     })
     panel.hidden=false
     refresh()
@@ -59,8 +80,9 @@ export function barPicker(hud,g){
       slot.el.classList.toggle('chosen',slot===selected)
     }
     const target=selected?.contact.target
-    const text=target?(g.lockedHero()===target?'Unlock ':'Lock ')+target.hero.name+' · '+selected.hp+'%':
-      slots.some(s=>s.contact)?'Slide to a portrait':'Targets lost'
+    const text=target?(g.lockedTarget()===target?'Unlock ':'Lock ')+selected.name+
+      (target.hero||g.settings.monsterHealth!=='hide'?' · '+selected.hp+'%':''):
+      slots.some(s=>s.contact)?'Slide to a target':'Targets lost'
     if(caption.textContent!==text)caption.textContent=text
   }
   function move(e){

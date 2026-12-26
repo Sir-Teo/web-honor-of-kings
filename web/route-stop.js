@@ -2,7 +2,10 @@ import {travelSeconds} from './map-route.js'
 import {campWalkPlan,nextCamp} from './camp-route.js'
 import {campName} from './jungle.js'
 import {rallySite,objectiveTrip,sameSite} from './objective-walk.js'
-import {startObjectiveWalk} from './objective-progress.js'
+import {startObjectiveWalk,objectiveFocus,useObjectiveFocus} from './objective-progress.js'
+import {bossName} from './river.js'
+
+const shortName=name=>name.replace(/ Golem$|^(Shadow |Dark |Tempest |Teleportation |Fire )/,'')
 
 // The thumb and the stop control share the same contact. The stick owns
 // capture so a drag can take over without a second press or a new origin.
@@ -61,12 +64,15 @@ export function openingWalk(button,g,orders,bind,beforeRoute,idle){
   const {player:u,input}=g,lane=u.hero.lane
   const opening=lane==='Jungle'?'Azure Golem':lane==='Roaming'?'Farm Lane':lane
   const title=button.querySelector('strong'),time=button.querySelector('time')
-  let offer,target,next=0,site,trip,accepted
+  let offer,target,next=0,site,trip,accepted,focus
   function destination(){
-    site=null
+    site=focus=null
     if(g.replay||g.botPlayer||g.winner!==null||!idle()||u.recall||u.teleport||g.portal.channel?.u===u||
-       u.moonUntil>g.time||u.stun>g.time||input.attack||input.bufferedAttack||
+       u.moonUntil>g.time||u.stun>g.time||input.attack||
        input.bufferedSkill||input.precision||input.move.x||input.move.y)return
+    focus=objectiveFocus(g)
+    if(focus)return focus
+    if(input.bufferedAttack)return
     site=rallySite(g)
     if(site&&site.signal!==accepted)return site.signal
     site=null
@@ -74,15 +80,36 @@ export function openingWalk(button,g,orders,bind,beforeRoute,idle){
   }
   function hide(){
     if(!button.hidden)button.hidden=true
-    offer=target=trip=orders.campPlan=orders.rallyPlan=null
+    if(offer?.focus)button.classList?.remove('objectiveFocus')
+    offer=target=focus=trip=orders.campPlan=orders.rallyPlan=null
+  }
+  function focusButton(desktop){
+    if(offer?.focus!==focus){
+      // Reappearing after a loss of vision creates a fresh button, even
+      // when the same monster and arrival are still within the window.
+      offer={focus}
+      target=focus
+      trip=orders.campPlan=orders.rallyPlan=null
+      const unlock=focus===input.lock,b=unlock?focus.target:focus.site.target
+      const name=b.boss?bossName(b):campName(b)
+      title.textContent=shortName(name)
+      time.textContent=unlock?'Unlock':'Lock & hit'
+      button.classList?.remove('rallyWalk')
+      button.classList?.add('objectiveFocus')
+      button.title=(unlock?'Unlock ':'Lock and attack ')+name
+      button.setAttribute('aria-label',button.title)
+    }
+    if(button.hidden!==desktop)button.hidden=desktop
   }
   function update(desktop=false){
     const key=destination()
     if(!key||desktop&&key===orders)return hide()
+    if(focus)return focusButton(desktop)
     const camp=!site&&key!==orders
     if(!offer||target!==key||offer.from.x!==u.x||offer.from.y!==u.y||
        site&&(!sameSite(trip?.site,site)||g.time>=next)){
       target=key
+      button.classList?.remove('objectiveFocus')
       trip=site?objectiveTrip(g,site,trip):null
       offer=site?trip?.plan:camp?campWalkPlan(g,key):orders.openingPlan()
       if(!offer||offer.risk)return hide()
@@ -101,7 +128,7 @@ export function openingWalk(button,g,orders,bind,beforeRoute,idle){
       const eta=trip?.seconds??travelSeconds(g,offer,false)
       if(!Number.isFinite(eta))return hide()
       const seconds=Math.ceil(eta),text='~'+seconds+'s',name=site?.name??(camp?campName(key):opening)
-      const short=site?name.replace(/ Golem$|^(Shadow |Tempest |Teleportation |Fire )/,''):name
+      const short=site?shortName(name):name
       if(text!==time.textContent||title.textContent!==short||button.title!==name){
         title.textContent=short
         button.title=name
@@ -112,8 +139,14 @@ export function openingWalk(button,g,orders,bind,beforeRoute,idle){
     if(button.hidden!==desktop)button.hidden=desktop
   }
   function activate(e,pressed){
-    if(!pressed||pressed!==offer||destination()!==target||beforeRoute(e,true)!==true)return
-    if(pressed!==offer||destination()!==target||pressed.from.x!==u.x||pressed.from.y!==u.y)return
+    if(!pressed||pressed!==offer||destination()!==target||beforeRoute(e,!pressed.focus)!==true)return
+    if(pressed!==offer||destination()!==target)return
+    if(pressed.focus){
+      if(!useObjectiveFocus(g,pressed.focus))return
+      hide()
+      return true
+    }
+    if(pressed.from.x!==u.x||pressed.from.y!==u.y)return
     if(trip){
       if(!sameSite(trip.site,site))return
       const live=objectiveTrip(g,site,trip)
@@ -126,6 +159,8 @@ export function openingWalk(button,g,orders,bind,beforeRoute,idle){
     return true
   }
   bind(button,activate,()=>offer)
+  update.useFocus=e=>!!focus&&activate(e,offer)
+  update.focusLabel=()=>offer?.focus?(offer.focus.source==='objective'?'Unlock ':'Hit ')+title.textContent:''
   update.followCamp=e=>!!orders.campPlan&&activate(e,offer)
   update.campLabel=()=>orders.campPlan?title.textContent+' · '+time.textContent:''
   update.followRally=e=>!!orders.rallyPlan&&activate(e,offer)

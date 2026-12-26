@@ -6,6 +6,7 @@ import {activeCall,objectiveReply,sendSignal,signalTarget,trackCall} from '../we
 import {approachLength} from '../web/ground-route.js'
 import {arrivalAt} from '../web/travel-time.js'
 import {phaseOf} from '../web/river-clock.js'
+import {wouldReset} from '../web/jungle.js'
 
 function setup(){
   const g=new Match(heroes[0]),b=g.bosses[0]
@@ -88,6 +89,56 @@ test('Objective helpers compare reachable attack positions around the bank and a
   assert.ok(sendSignal(g,'objective',b))
   assert.ok(g.call.responders.has(a)&&g.call.responders.has(d))
   assert.equal(g.call.smite,undefined)
+})
+
+test('A fresh golem call favors the first safe pull over a ranged attack across the bank',()=>{
+  for(const mode of ['bank only','both','open']){
+    const g=new Match(heroes[0]),b=g.camps[0],[,a,c,,j]=g.heroes
+    g.wave=Infinity
+    g.time=80
+    g.golem(b,0)
+    Object.assign(j,b.spawn)
+    Object.assign(c,mode==='open'?{x:22,y:49}:{x:32.5,y:41})
+    if(mode!=='bank only')Object.assign(a,{x:21,y:49})
+    assert.ok(dist(c,b)<g.attackReach(c)&&dist(a,b)>g.attackReach(a))
+    assert.equal(wouldReset(b,c),mode!=='open')
+    assert.ok(sendSignal(g,'objective',b))
+    const helper=g.call.guard
+    assert.equal(helper,mode==='both'?a:c)
+    // Isolate the helper's first hit, including its real walk and projectile.
+    const bot=g.bot.bind(g)
+    g.bot=(u,dt)=>{if(u===helper)bot(u,dt)}
+    Object.assign(helper,{ranks:[0,0,0],nextShop:Infinity})
+    while(g.time<86&&b.hp===b.max)g.tick(1/30)
+    assert.equal(b.aggro,helper)
+    assert.ok(b.hp<b.max&&!wouldReset(b,helper))
+    assert.ok(mode==='bank only'?g.time>84:g.time<81)
+  }
+})
+
+test('Only a late opening pull costs a helper their place across the bank',()=>{
+  for(const mode of ['fresh','engaged','smite']){
+    const g=new Match(heroes[0]),b=g.camps[0],[,a,c,,j]=g.heroes
+    g.time=80
+    g.golem(b,0)
+    Object.assign(j,b.spawn)
+    Object.assign(c,{x:32,y:43})
+    Object.assign(a,{x:21,y:49,recall:g.time+1})
+    if(mode==='engaged')g.hurt(j,b,100)
+    if(mode==='smite'){c.common='smite';j.common='flash';b.hp=1200}
+    assert.ok(wouldReset(b,c)&&sendSignal(g,'objective',b))
+    assert.ok(activeCall(g,c))
+    g.time+=4
+    a.recall=0
+    trackCall(g)
+    assert.equal(g.call.responders.has(c),mode!=='fresh')
+    assert.equal(g.call.responders.has(a),mode==='fresh')
+    if(mode==='smite'){
+      g.bot(c,1/30)
+      assert.equal(b.hp,0)
+      assert.ok(c.commonReady>g.time)
+    }
+  }
 })
 
 test('The guard intercepts only a visible, vulnerable enemy near the objective and rejoins for the finish',()=>{

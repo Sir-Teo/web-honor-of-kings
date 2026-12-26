@@ -2,6 +2,11 @@ import {wheelControls} from './assets/wheel-controls.js'
 
 export const lockRange=16
 
+// The large neutral objectives can share a health-bar picker with heroes.
+// Lane waves and ordinary jungle packs leave free ground for steering.
+export const objectiveMonster=u=>!!(u?.boss||u?.sideObjective||u?.kind==='golem')
+export const barTarget=u=>!!u?.hero||objectiveMonster(u)
+
 export function skillIndicator(mode,aim,reach){
   const length=Math.hypot(aim.x,aim.y)||1,fan=mode==='fan'
   const range=fan?reach:lockRange

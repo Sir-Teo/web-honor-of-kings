@@ -27,7 +27,7 @@ import {midOrder,midSpacing} from './bot-mid.js'
 import {breachRally,laneRally,canHealBetweenWaves,escortCarry,peelTarget,resumeLaneTime,laneDew,lanePlan,regroup,regroupShelter,towerFarm,farmCamp,jungleWave,jungleEscort,holdTowerShare,holdWaveShare} from './bot-lane.js'
 import {bossMultiplier,reignSpeed,recordPitDamage,awardSteal} from './river-rewards.js'
 import {heroWalkSpeed,walkTime,movementScale,bladeRested,sprintSpeed} from './movement.js'
-import {directionTarget,skillIndicator,lockRange,matchesAttackMode,auxiliaryMode,allowsSwing,targetable,enemyDistance,defenseTarget} from './targeting.js'
+import {directionTarget,skillIndicator,lockRange,barTarget,matchesAttackMode,auxiliaryMode,allowsSwing,targetable,enemyDistance,defenseTarget} from './targeting.js'
 import {attackRate,attackInterval,unitAttackInterval,nextAttackAt,attackBuffer,basicReady,fortifyStructure,actionBlocked,swingBlocked} from './attack-speed.js'
 import {dewOffsets} from './assets/terrain/dew.js'
 import {startRecovery} from './recovery.js'
@@ -136,7 +136,7 @@ import {advanceStar} from './starburn.js'
 import {castYing,spearAttack,spearForms,spearCount,chargeLevel,cloudReach,beginCharge} from './ying.js'
 import {alertFalcon,advanceGust} from './falcon.js'
 import {reviewSiege,updateSiege} from './siege-teleport.js'
-import {setupPortal,claimSide,sideTick,portalTick,cancelPortal,botPortal,returnToLane,beginTeleport,cancelTeleport,botTeleport} from './portal.js'
+import {setupPortal,claimSide,sideSpawns,sideTick,portalTick,cancelPortal,botPortal,returnToLane,beginTeleport,cancelTeleport,botTeleport} from './portal.js'
 import {canPetrify,slingMark} from './contact-control.js'
 import {stunWindow,intimidatePenalty} from './area-control.js'
 import {groundSpell,tapArea} from './area-aim.js'
@@ -146,7 +146,7 @@ import {reach,shape,indicatorSlot,targetedLeap} from './aim.js'
 import {golemBuffDuration,leashRemaining,drawAggro,passAggro,setupJungle,awakenCamp,payCamp,claimWild,jungleTarget,firstCamp,wouldReset} from './jungle.js'
 import {recordings} from './recording-session.js'
 import {brush,concealed,exposeAttack} from './vision.js'
-import {setupRiver,riverPhase,riverTick,stormTick,claimBoss,lightning,bossName} from './river.js'
+import {setupRiver,riverPhase,riverSpawns,riverTick,stormTick,claimBoss,lightning,bossName} from './river.js'
 import {clearControl,castKit,restore,dist,applyImperil} from './kits.js'
 export {dist}
 import {shieldTotal,canUseCommon,commonCooldown,executeDamage,frozenBonus,commonSkills,recommended,selectedSpell,flashLanding,areaTargets,disruptTarget,disruptDuration,healAmount,healTargets,smiteDamage,smiteTarget,smiteThreshold} from './common.js'
@@ -552,8 +552,11 @@ export class Match{
   // skill drag. A cycle or a precision lock alone is not a new attack.
   tapPortrait(target){return this.tapHero(target,'portrait')}
   tapHero(target,source){
-    if(!target?.hero||source==='bar'&&!this.settings.tapHealthBars)return false
-    if(this.lockedHero()===target){
+    return !!target?.hero&&this.tapLock(target,source)
+  }
+  tapLock(target,source){
+    if(!target||source==='bar'&&(!this.settings.tapHealthBars||!barTarget(target)))return false
+    if(this.lockedTarget()===target){
       this.lockHero(null)
       return false
     }
@@ -561,7 +564,7 @@ export class Match{
     const {player:u,input,time:t}=this
     if(input.preview||input.precision||input.bufferedSkill||u.recall||u.teleport||
        dist(u,target)>this.attackReach()||!basicReady(u,t+attackBuffer))return false
-    // Reserve this exact hero and life for the next eligible simulation
+    // Reserve this exact target and life for the next eligible simulation
     // step. A generic Attack press could select someone else in the gap.
     input.order=null
     this.reserveAttack(target,'basic',1/tickRate)
@@ -573,7 +576,7 @@ export class Match{
   }
   canLock(e,source,hidden){
     if(source==='portrait')return this.portraitVisible(e,hidden)
-    if(source==='bar'&&(!this.settings.tapHealthBars||!e?.hero))return false
+    if(source==='bar'&&(!this.settings.tapHealthBars||!barTarget(e)))return false
     return this.lockable(e,hidden)
   }
   lockTarget(e,source='precise'){
@@ -2673,8 +2676,10 @@ export class Match{
     }
     const t=this.time,human=manualHero(this)
     riverPhase(this)
-    // Camps come after heroes in unit order. Make the whole pack
-    // targetable on the spawn tick before anyone chooses an attack.
+    // Neutrals come after heroes in unit order. Resolve all arrivals
+    // and departures before anyone chooses an attack on that tick.
+    riverSpawns(this)
+    sideSpawns(this)
     for(const c of this.camps)if(!alive(c))this.spawnCamp(c)
     // Expire defenses before movement contacts, scheduled hits or a new
     // shield can use the previous amount. Wuyan refreshes both parts together.

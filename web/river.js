@@ -125,18 +125,22 @@ export function spawnRiverBoss(b){
   Object.assign(b,b.spawn,{face:{...b.homeFace},hp:b.max,defeat:null,departedAt:null,retiredAt:null,aggro:null,slam:0,special:0,busy:0,next:0,action:'Idle',burn:null,attackAt:null,impact:null,monsterStrike:null,indomitable:Infinity})
 }
 
-export function riverTick(g,b,dt){
+// Resolve arrivals before heroes pick targets. Keep combat in riverTick
+// so a boss still takes just one turn, after the players have acted.
+export function riverSpawns(g){
+  for(const b of g.bosses)prepareBoss(g,b)
+}
+
+function prepareBoss(g,b){
   const t=g.time
-  const storm=b===g.storm
-  if(g.practice&&!storm&&!g.bosses.includes(b))return
-  if(storm&&!b.hp){
-    if(t+1e-8>=b.deadUntil)spawnStorm(g,b)
+  if(b===g.storm){
+    if(!b.hp&&t+1e-8>=b.deadUntil)spawnStorm(g,b)
     return
   }
-  if(!storm&&!b.training&&t+1e-8>=shadowSpawn&&!b.dark){
+  if(!b.training&&t+1e-8>=shadowSpawn&&!b.dark){
     b.life++;b.hp=0;b.dark=true;b.deadUntil=shadowSpawn
   }
-  if(!storm&&!b.training&&t+1e-8>=phaseOf(b).until){
+  if(!b.training&&t+1e-8>=phaseOf(b).until){
     retire(g,b,phaseOf(b).until)
     return
   }
@@ -153,6 +157,14 @@ export function riverTick(g,b,dt){
     if(b.deadUntil!==firstSpawn&&b.deadUntil!==shadowSpawn)g.notice(bossName(b)+' has returned')
     else if(b===g.bosses[0])g.notice(b.dark?'Shadow Overlord and Dark Tyrant have arrived':'Overlord and Tyrant have arrived')
   }
+}
+
+export function riverTick(g,b,dt){
+  const t=g.time,storm=b===g.storm
+  if(g.practice&&!storm&&!g.bosses.includes(b))return
+  // Practice and direct callers can advance one boss without a match tick.
+  prepareBoss(g,b)
+  if(!b.hp||storm&&b.spawnedAt===t)return
   // Resolve committed attacks before retargeting or resetting the pit.
   if(b.monsterStrike&&t>=b.monsterStrike.at){
     const {v,life,damage}=b.monsterStrike

@@ -54,7 +54,7 @@ export function objectiveTrip(g,site,last){
   const cached=last?.plan
   const reuse=cached&&sameSite(last.site,site)&&last.live===live&&last.radius===radius&&
     cached.from.x===u.x&&cached.from.y===u.y&&site.x===last.site.x&&site.y===last.site.y
-  const plan=reuse?cached:objectivePlan(g,site,{waiting:site.waiting})
+  const plan=reuse?cached:objectivePlan(g,site)
   if(!plan)return
   const eta=travelSeconds(g,plan,false)
   if(!Number.isFinite(eta))return
@@ -75,7 +75,8 @@ export function objectiveReadout(g){
     const result=g.walkResult
     if(!result||result.life!==g.player.life||t>=result.until)return
     if(result.state==='ended')return result
-    return {state:'waiting',text:result.name+' · Spawns in '+secondsLeft(result.until,t)+'s'}
+    if(result.at>t)return {state:'waiting',text:result.site.name+' · Spawns in '+secondsLeft(result.at,t)+'s'}
+    return
   }
   const path=order.path??g.player.route
   const eta=travelSeconds(g,{stops:[{goal:order.goal,path}]},false)

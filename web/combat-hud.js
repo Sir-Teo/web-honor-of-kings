@@ -13,6 +13,9 @@ import {purifyHint} from './purify.js'
 import {teamAid} from './team-aid.js'
 import {learnLevel} from './skill-order.js'
 import {recoveryCooldown} from './game.js'
+import {bossName} from './river.js'
+import {campName} from './jungle.js'
+import {objectiveMonster} from './targeting.js'
 
 // Controls can change between ticks, and several paints can share a tick.
 // Keep the last painted values here instead of querying inline styles.
@@ -223,6 +226,9 @@ function commonControl(g,button,describe,ring){
         detail=label+' damage'+(preview?.target.hero?' · '+preview.target.hero.name:'')+
           (preview?.lethal?' · Lethal':preview?.target.hero?' · '+hitOutcome(preview):'')
         hint=smiteAim?.window?.text
+        const target=preview?.target
+        if(!hint&&objectiveMonster(target)&&g.input.lock?.target===target)
+          hint='Locked · '+(target.boss?bossName(target):campName(target))
       }
       if(aura!==!!p.jungle){
         aura=!!p.jungle

@@ -111,6 +111,8 @@ For a direct boss, golem or side objective call, bots compare the time to reach 
 
 Helpers check their remaining walk every half second and when an ability or stun delays movement. A brief interruption can leave enough time to help. If a helper would miss the call or the monster’s departure, another ally can take their place. A helper who can already cover a visible enemy or use Smite in place can stay.
 
+When you call for an idle golem, a ranged helper may need to walk around the bank so the golem can fight back without resetting. Bots include that extra walk when choosing who can join in time. A helper already in Smite range can still cast across the bank.
+
 A Smite badge on an ally portrait marks the responder carrying the spell. A blue shield marks a second helper who can intercept visible enemies at the objective. Both help finish the monster at 20% HP or when an imminent Smite can finish it. If a helper drops out, another available ally can take the open slot without restarting the call. The first three seconds show a Smite report, the assigned names or **No allies available**. The original reply stays in chat. These roles are browser adaptations of the APK’s Smite and shield artwork.
 
 The browser bots use custom response rules. Ordinary Attack and Assemble calls select the nearest two available allies within 34 map units for seven seconds. Attack prioritizes visible enemies at the marker. Direct objective calls end when the target falls. Defenders intercept attackers within the structure’s range and siege teams wait for minion cover. Retreat and Caution send allies within 16 units toward home for four and two seconds respectively. Bots prioritize survival and ongoing recalls. Calls have a one-second cooldown.

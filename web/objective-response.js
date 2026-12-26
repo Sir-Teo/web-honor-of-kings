@@ -6,6 +6,8 @@ import {arrivalAt,walkReadyAt} from './travel-time.js'
 import {targetable} from './targeting.js'
 import {smitePriority} from './objective-smite.js'
 import {phaseOf} from './river-clock.js'
+import {attackEdge} from './ground-route.js'
+import {wouldReset} from './jungle.js'
 
 // The marker can outlast a departing monster. A rally for the next
 // stage of the same pit must not inherit the old stage's departure.
@@ -25,7 +27,18 @@ function available(g,u,call){
 // Use the advertised point for a rally, even if an unseen monster has
 // wandered from it. Walk to the waiting radius before spawn, otherwise
 // stop at attack range. The estimate never relies on a future dash.
-const approachRange=(g,u,call)=>call.spawnAt?2.5:g.attackReach(u)
+function approachRange(g,u,call){
+  if(call.spawnAt)return 2.5
+  const b=call.objective,reach=g.attackReach(u)
+  // A bot won't open across a bank if the golem would reset. Estimate
+  // the walk into its retaliation range until a safe pull becomes possible.
+  if(b.kind==='golem'&&!b.aggro&&reach>b.range){
+    const edge=attackEdge(u,call,reach)
+    if(!edge||wouldReset(b,edge))return b.range
+  }
+  return reach
+}
+
 const priorityFor=(u,call)=>u.silence>=call.joinUntil?0:smitePriority(u,call.joinUntil)
 
 function approachAt(g,u,call,reach,priority){

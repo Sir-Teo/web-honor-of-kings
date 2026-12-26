@@ -128,7 +128,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     </div>
     <button id="openingWalk" hidden aria-keyshortcuts="End">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20L19 5M7 5H19V17"/></svg>
-      <strong></strong><small>Walk · <time></time></small>
+      <strong></strong><small><span>Walk · </span><time></time></small>
     </button>
     <button id="score" aria-label="Scoreboard" aria-keyshortcuts="Tab" aria-haspopup="dialog"></button>
     <button id="pause" aria-label="Pause" aria-keyshortcuts="Escape" aria-haspopup="dialog"></button>
@@ -1185,7 +1185,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   function commitBar(contact,up){
     if(paused||aimOwner!=null||precision.active||!contact.valid()||!beforeAction(up)||!contact.valid())return
-    if(g.tapHero(contact.target,'bar'))feedback.press('basic')
+    if(g.tapLock(contact.target,'bar'))feedback.press('basic')
   }
   function endBarChoice(e){
     const id=barChoices.pointerId
@@ -1800,9 +1800,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       if(!e.repeat&&beforeRoute(e,false))routeOrder(g)?.queue?.pop()
       return
     }
-    if(k==='end'&&!recapOpen()&&picker.hidden&&aimOwner==null&&(view.mapOrders.available()||view.mapOrders.campPlan||view.mapOrders.rallyPlan)){
+    if(k==='end'&&!recapOpen()&&picker.hidden&&aimOwner==null&&(showOpening.focusLabel()||view.mapOrders.available()||view.mapOrders.campPlan||view.mapOrders.rallyPlan)){
       e.preventDefault()
-      if(!e.repeat&&(view.mapOrders.rallyPlan?showOpening.followRally(e):
+      if(!e.repeat&&(showOpening.focusLabel()?showOpening.useFocus(e):view.mapOrders.rallyPlan?showOpening.followRally(e):
           view.mapOrders.campPlan?showOpening.followCamp(e):beforeAction(e)&&view.mapOrders.follow())){
         calls.close()
         showDesktop()
@@ -2471,7 +2471,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     nextHud=now+100
     vote.update()
     allies.update(aid,healing??null,tether)
-    const offer=showOpening.rallyLabel()||showOpening.campLabel(),opening=!!offer||view.mapOrders.available()
+    const offer=showOpening.focusLabel()||showOpening.rallyLabel()||showOpening.campLabel(),opening=!!offer||view.mapOrders.available()
     const guideCaption=offer||'Follow guide'
     if(openingHint.lastElementChild.textContent!==guideCaption)openingHint.lastElementChild.textContent=guideCaption
     if(openingHint.hidden===opening){

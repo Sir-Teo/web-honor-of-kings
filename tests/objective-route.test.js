@@ -6,6 +6,8 @@ import {clearLine,open} from '../web/nav.js'
 import {planStops,routeDefenses,travelSeconds} from '../web/map-route.js'
 import {enemyRanges} from '../web/tower-route.js'
 import {objectivePlan,objectiveRadius} from '../web/objective-route.js'
+import {objectiveTrip,walkSite} from '../web/objective-walk.js'
+import {wouldReset} from '../web/jungle.js'
 
 const match=id=>new Match(heroes.find(h=>h.id===id),{autoAttack:false})
 const point=({x,y})=>Object.freeze({x,y})
@@ -71,6 +73,70 @@ test('a reachable attack edge across a bank avoids a detour to the center',()=>{
   walk(g,plan)
   assert.ok(Math.abs(dist(g.player,p)-g.attackReach())<1e-6)
   assert.equal(dist(objectivePlan(g,p).stops[0].goal,g.player),0)
+})
+
+test('a visible fresh Azure offers a safe pull even from inside attack range across the bank',()=>{
+  const g=match(169),u=g.player,b=g.camps[0]
+  g.time=80
+  g.golem(b,0)
+  Object.assign(u,{x:32.5,y:41})
+  assert.ok(dist(u,b)<g.attackReach()&&wouldReset(b,u))
+  const trip=objectiveTrip(g,walkSite(g,b))
+  assert.ok(trip)
+  walk(g,trip.plan)
+  assert.ok(dist(u,b)<=g.attackReach()&&!wouldReset(b,u))
+  assert.equal(objectiveTrip(g,walkSite(g,b)),undefined)
+  g.bot=()=>{}
+  g.wave=Infinity
+  g.attack(u,b)
+  for(let i=0;i<45;i++)g.tick(1/30)
+  assert.ok(b.hp<b.max&&!b.returning&&b.aggro===u)
+})
+
+test('a safe golem edge keeps full reach and an engaged golem releases the closer stop',()=>{
+  const g=match(169),u=g.player,b=g.camps[0]
+  g.time=80
+  g.golem(b,0)
+  Object.assign(u,{x:20,y:52})
+  const direct=objectiveTrip(g,walkSite(g,b))
+  assert.equal(direct.plan.stops[0].path.length,1)
+  walk(g,direct.plan)
+  assert.ok(Math.abs(dist(u,b)-g.attackReach())<1e-6&&!wouldReset(b,u))
+  Object.assign(u,{x:31,y:38})
+  const fresh=objectiveTrip(g,walkSite(g,b))
+  assert.ok(!wouldReset(b,fresh.plan.stops[0].goal))
+  Object.assign(g.heroes[1],b.spawn)
+  g.hurt(g.heroes[1],b,100)
+  const engaged=objectiveTrip(g,walkSite(g,b),fresh)
+  assert.notEqual(engaged.plan,fresh.plan)
+  assert.ok(Math.abs(dist(engaged.plan.stops[0].goal,b)-g.attackReach())<1e-6)
+  Object.assign(u,{x:32.5,y:41})
+  assert.equal(objectiveTrip(g,walkSite(g,b),engaged),undefined)
+})
+
+test('a scouted enemy golem keeps its safe pull and tower detour',()=>{
+  const g=match(169),u=g.player,b=g.camps[2]
+  g.time=80
+  g.golem(b,0)
+  Object.assign(u,g.camps[0].spawn)
+  g.scout(u,b,2,60)
+  assert.ok(routeDefenses(g,planStops(g,[b.spawn],false,false)).length)
+  const trip=objectiveTrip(g,walkSite(g,b))
+  walk(g,trip.plan)
+  assert.ok(dist(u,b)<=g.attackReach()&&!wouldReset(b,u))
+})
+
+test('a countdown still leads to the waiting circle and a hidden golem offers no walk',()=>{
+  const g=match(169),u=g.player,b=g.camps[0]
+  g.time=15
+  Object.assign(u,{x:32.5,y:41})
+  const rally=objectiveTrip(g,walkSite(g,b))
+  assert.equal(rally.radius,2.5)
+  assert.ok(Math.abs(dist(rally.plan.stops[0].goal,b.spawn)-2.5)<1e-6)
+  Object.assign(u,u.spawn)
+  g.time=30
+  g.golem(b,0)
+  assert.equal(objectiveTrip(g,walkSite(g,b),rally),undefined)
 })
 
 test('a site partially in range permits a safe flank, but a covered site keeps the prior order intact',()=>{

@@ -306,6 +306,7 @@ function guide(g,desktop){
   if(g.player.hero.range<=4)lines.push(['Melee attack','Line up enemies in front of you to hit several with one swing. Clipping a defender under their tower can draw its fire.'])
   lines.push(['Respawn route','Choose Route during the countdown to plan your return. The arrival time includes the wait. Reopen Route and choose Stop to cancel.'])
   if(!g.practice)lines.push(['Objective walk','Choose Walk in Scoreboard → Objectives to travel without calling allies. After a team call, '+(desktop?'press End':'tap the teal Walk button')+' to follow the dotted path. The walk ends if the monster leaves or your team learns it was taken.'])
+  if(!g.practice)lines.push(['Objective attack','At the final stop, '+(desktop?'press End when Hit appears':'tap Lock & hit')+' to lock the monster and attack once. '+(desktop?'Press End again':'Tap Unlock')+' to release it. A Smite tap favors this target in range.'])
   lines.push(['Queued skill','A ready skill can wait up to 0.5s for a dash or short disable to end. '+
     (desktop?'Right-click or press Esc to cancel.':'Tap Cancel to drop the queued skill without attacking or changing direction.')])
   lines.push(desktop?['F3','Inspect active effects. Use ← → to browse and Esc to close. You can also hover over an effect.']:
@@ -352,7 +353,7 @@ function guide(g,desktop){
     lines.push(['Approach','The dashed line ends where you expect to enter range. The timer estimates the walk if the target stays put.'+
       (g.settings.shotWarnings?' Orange warns that the route enters or crosses enemy firing range.':'')])
   if(g.settings.portraits)lines.push([desktop?'L / Portraits':'Target Lock Display','Tap to lock and attack in range. Tap again to unlock. Drag a skill to a portrait for one cast. If the target disappears, release there to cancel.'+(desktop?' L cycles targets.':'')])
-  if(!desktop&&g.settings.tapHealthBars)lines.push(['Enemy health bars','Tap a bar or level badge to lock and attack once in range. Tap again to unlock. Hold overlapping bars and slide to a portrait to choose.'])
+  if(!desktop&&g.settings.tapHealthBars)lines.push(['Enemy health bars','Tap a hero, boss, golem, Falcon or Sprite bar to lock and attack once in range. Tap again to unlock. Hold overlapping bars and slide to choose.'])
   const panning=g.settings.cameraMovement!=='off'
   if(desktop)lines.push(['Backquote / Home',`Toggle free camera with backquote. Pan with arrows${panning?' or the screen edges':''}. Home follows your hero.`])
   if(panning){

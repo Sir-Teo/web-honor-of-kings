@@ -125,6 +125,8 @@ In a 5v5 match, open **Scoreboard → Objectives** to walk to a river boss or si
 
 The objective name and travel time follow your current stop. The time on **Stop** includes all queued stops. If you arrive early at your last stop, the spawn countdown stays on screen until you take over or the monster appears. Combat notices and team replies take priority.
 
+At the last stop, **Lock & hit** appears for up to five seconds if the monster is visible, in reach and your basic attack is ready or nearly ready. Arriving early starts this window at spawn. Tap the button or press **End** to lock the named monster and request one basic attack. **Unlock** or another press of **End** clears that selection. A walk alone never starts the fight. Steering, replacing the route or selecting a different target dismisses the offer.
+
 After you call **Attack** or **Assemble** on a boss, golem or side objective, look for a teal dotted path on the minimap. The same shortcut can appear when an allied jungler calls for help at a boss. Release movement and aim controls, then tap **Walk** or press **End** to accept. A walk already in progress takes priority. Tap **Stop**, press **X** or steer to take over. [Objective timing](map.md#overlord-tyrant-and-tempest-dragon) explains the estimates.
 
 On touch screens, tap **Walk** by the shop or minimap to follow your opening guide. The button shows your destination and estimated walking time. Junglers stop within basic attack range of the Azure Golem. Watch the [camp countdown](map.md#jungle-camps), then hold **Attack** or **Space** when it appears at 0:30. Roamers join their Farm Lane ally. Drag the joystick to take over, or tap **Stop** at its center. If the guide is still active, you can tap **Walk** again to rejoin it from your current position. On desktop, press **End**.
@@ -200,11 +202,11 @@ The regular and beginner settings panels in APK 12.1.1.10 both select **Lowest H
 
 ### Tap enemy health bars
 
-Turn on **Settings → Attack → Tap enemy health bars** to target a nearby hero directly on a touchscreen. This option starts off and works even when enemy portraits are hidden.
+Turn on **Settings → Attack → Tap enemy health bars** to target a nearby hero, river boss, golem, Fire Falcon or Teleportation Sprite directly on a touchscreen. This option starts off and works even when enemy portraits are hidden. Ordinary jungle packs and lane minions leave the touch area free for steering.
 
-Tap an enemy hero’s health bar or level badge to lock on. Your hero attacks once if the target is in reach and the attack is ready or almost ready. You can keep steering with your other thumb. Tap the same bar again to unlock.
+Tap the health bar or a hero’s level badge to lock on. Your hero attacks once if the target is in reach and the attack is ready or almost ready. You can keep steering with your other thumb. Tap the same bar again to unlock.
 
-If enemy bars overlap, a quick tap picks the top bar. To choose another hero, hold still for **350 ms** where the bars overlap. Slide onto a portrait to see the hero’s name, remaining health and whether lifting will lock or unlock them. Release on the portrait to confirm. Lift anywhere else to cancel. This works with **Target Lock Display** turned off.
+If enemy bars overlap, a quick tap picks the top bar. To choose another target, hold still for **350 ms** where the bars overlap. Slide onto a portrait or monster icon to check the name and whether lifting will lock or unlock it. Release there to confirm. Lift anywhere else to cancel. **Monster Health → Hide** hides the monster’s health percentage in the picker.
 
 The choices come from the frame you touched. When an enemy dies, leaves sight or moves out of lock range, their spot stays empty until you lift. Other heroes cannot take that spot. Holding a single bar past 350 ms cancels the tap. Moving before the portraits appear still steers or pans.
 

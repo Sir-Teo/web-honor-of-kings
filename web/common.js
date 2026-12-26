@@ -1,5 +1,5 @@
 import {advanceTime} from './match-clock.js'
-import {enemyDistance,targetable} from './targeting.js'
+import {enemyDistance,objectiveMonster,targetable} from './targeting.js'
 import {movementScale} from './movement.js'
 import {bossMultiplier} from './river-rewards.js'
 import {bootScale} from './boots.js'
@@ -84,6 +84,9 @@ export function smiteTarget(g,u,aim){
   const range=commonSkills.smite.radius
   const distance=Math.min(range,aim?.distance??(aim?.fraction||0)*range)
   const x=u.x+(aim?.x||0)*distance,y=u.y+(aim?.y||0)*distance
+  // Honor a deliberate monster lock inside Smite range. Read it without
+  // clearing a stale lock while the HUD is forecasting the next tap.
+  const lock=!distance&&!aim?.smiteUnit&&u===g.player&&!g.botPlayer&&g.input?.lock
   let best=null,score=Infinity
   // A live Smite button checks every draw. Filter in place and reuse
   // the range check's distance when choosing the nearest tap target.
@@ -94,6 +97,7 @@ export function smiteTarget(g,u,aim){
     if(gap<0||g.damageBlocked(v,false))continue
     if((v.hero||aim?.smiteUnit)&&g.concealed(v,u.team))continue
     if(aim?.smiteUnit)return v
+    if(lock?.target===v&&lock.life===v.life&&objectiveMonster(v)&&g.canLock(v,lock.source))return v
     // Keep a tap safe for securing monsters even when a hero dives the pit.
     const priority=v.buff?0:v.hero?(distance?0:20):40
     const cost=priority+(distance?Math.hypot(v.x-x,v.y-y):gap)

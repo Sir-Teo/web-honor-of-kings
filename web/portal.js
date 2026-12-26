@@ -37,15 +37,20 @@ export function claimSide(g,u,v){
     v.deadUntil=Infinity
     g.notice((u.team?'Red':'Blue')+' claimed Fire Falcon · +'+teamGold+'g each')
   }else{
-    v.deadUntil=g.time+60
+    v.deadUntil=advanceTime(g.time,60)
     g.portal.open=g.time<600
     g.notice('Clash Lane portal open')
   }
   if(u===g.player)g.cue(u,'gold')
 }
 
-// The Falcon stays close to Farm Lane and stops to beat its wings.
-export function sideTick(g,u,dt){
+// The Sprite must have left before a hit due at 10:00 can claim it.
+export function sideSpawns(g){
+  prepareSide(g,g.falcon)
+  prepareSide(g,g.sprite)
+}
+
+function prepareSide(g,u){
   if(u===g.sprite&&g.time>=600){
     if(u.hp){u.hp=0;u.life++;u.burn=null;u.departedAt=600}
     return
@@ -56,7 +61,12 @@ export function sideTick(g,u,dt){
     Object.assign(u,u.spawn,{hp:u.max,defeat:null,aggro:null})
     if(u===g.sprite)g.portal.open=false
   }
-  if(u!==g.falcon)return
+}
+
+// The Falcon stays close to Farm Lane and stops to beat its wings.
+export function sideTick(g,u,dt){
+  prepareSide(g,u)
+  if(!u.hp||u!==g.falcon)return
   const attacker=u.aggro
   if(attacker&&(!attacker.hp||dist(attacker,u.spawn)>13))u.aggro=null
   if(falconBusy(g,u))return

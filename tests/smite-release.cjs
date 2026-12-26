@@ -44,6 +44,25 @@ async function check(browser,width,height){
   })
   const session=touch&&await page.context().newCDPSession(page)
   const send=(type,...touchPoints)=>session.send('Input.dispatchTouchEvent',{type,touchPoints})
+  // A deliberate boss lock must agree with both the HUD and a stationary
+  // tap, even if a nearer golem would normally take the full damage.
+  const locked=await page.evaluate(()=>{
+    const near=game.camps[0],button=document.querySelector('#common')
+    Object.assign(near,{x:51,y:50,hp:near.max})
+    draw()
+    const normal=button.dataset.damage
+    game.lockTarget(boss)
+    draw()
+    return [normal,button.dataset.damage,button.dataset.smiteHint]
+  })
+  assert.deepEqual(locked,['1600 damage','640 damage','Locked · Overlord'])
+  await press('#common')
+  assert.ok(await page.evaluate(()=>{
+    const near=game.camps[0],hit=boss.hp===4360&&near.hp===near.max
+    game.lockTarget(null)
+    Object.assign(near,near.spawn,{hp:0})
+    return hit
+  }),'tap follows the locked objective instead of the nearest camp')
   // Hold the simulation clock between the last painted target and the input event.
   const cases=['cross','loss','life','range','immune','refresh','turn','hero','hidden']
   if(touch)cases.push('center','flick','cancel')

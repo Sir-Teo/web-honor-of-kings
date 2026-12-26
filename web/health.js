@@ -1,4 +1,5 @@
 import {tenthsLeft} from './match-clock.js'
+import {barTarget} from './targeting.js'
 import {traceDuration,traceGrace} from './traceless.js'
 import {controlStatus} from './control.js'
 import {unitParts} from './assets/unit-bars.js'
@@ -150,22 +151,31 @@ export const barTapMs=350
 // the most recent completed draw at contact, never a newer occupant of
 // that pixel. Keep enough frames for a 350 ms tap at 120 Hz.
 export function barContacts(game){
-  const frames=[],capacity=48,unavailable=new WeakMap()
+  const frames=[],capacity=48,unavailable=new WeakMap(),watched=new Set()
   let count=0
   function reset(){
     if(count)frames.length=count=0
+    watched.clear()
   }
   function save(targets,hidden,now=performance.now()){
     const frame=frames[count%capacity]??={boxes:[]}
     frame.at=now
     frame.life=game.player.life
     frame.boxes.length=0
-    // Bounds are immutable after painting. Retain only the topmost
-    // layer of hero bars. A teammate's bar never blocks the enemy below.
-    for(let i=targets.length-1;i>=0&&targets[i].u.hero;i--)
-      if(targets[i].u.team!==game.player.team)frame.boxes.push(targets[i])
-    for(const u of game.heroes){
-      if(u.team!==game.player.team&&!game.canLock(u,'bar',hidden))unavailable.set(u,now)
+    // Keep the original paint order across the hero and monster layers.
+    // A friendly bar never blocks a selectable enemy underneath it.
+    for(let i=targets.length-1;i>=0;i--){
+      const box=targets[i],u=box.u
+      if(u.team===game.player.team||!barTarget(u))continue
+      frame.boxes.push(box)
+      watched.add(u)
+    }
+    // A target may disappear from the painted list during a hold. Keep
+    // checking until first loss, even if the camera has moved elsewhere.
+    for(const u of watched){
+      if(game.canLock(u,'bar',hidden))continue
+      unavailable.set(u,now)
+      watched.delete(u)
     }
     count++
   }
