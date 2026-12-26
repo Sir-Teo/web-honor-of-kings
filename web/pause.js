@@ -336,8 +336,10 @@ function guide(g,desktop){
     ['Chat bubble','Drag to a skill for its status, the gold bag for your next item, the score for team gold, or a target on the field or minimap to call for help.'])
   lines.push([desktop?'N':'Active item','Use your equipped item. In the shop, select an owned item and choose Equip to switch abilities.'])
   if(g.player.hero.id===538&&desktop)lines.push([keys.skills[1],'Hold to charge, then release to dash.'])
-  if(g.player.hero.id===167)lines.push(['Protective Shroud','When Block lights up, cast before the countdown ends to stop the incoming skill and gain a shield.'])
-  if(g.player.hero.id===174)lines.push(['Protecting Winds','Guard marks physical damage you can prevent. Resist means the first 0.25s of Winds can stop incoming control. Magic damage still lands.'])
+  if(g.settings.shotWarnings&&g.player.hero.id===167)lines.push(['Protective Shroud','When Block lights up, cast before the countdown ends to stop the incoming skill and gain a shield.'])
+  if(g.settings.shotWarnings&&g.player.hero.id===174)lines.push(['Protecting Winds','Guard marks physical damage you can prevent. Resist means the first 0.25s of Winds can stop incoming control. Magic damage still lands.'])
+  if(g.player.common==='cleanse')lines.push(['Purify',(g.settings.shotWarnings?'Resist counts down to incoming control. Cast before impact to prevent it. ':'')+'Clear shows how long you would stay controlled. A red ! warns that casting will detonate an attached bomb.'])
+  if(g.settings.shotWarnings&&g.player.common==='intimidate')lines.push(['Intimidate','When no nearby hero can be weakened, Guard counts down to a hit you could survive by casting now.'])
   if(g.player.hero.id===153&&desktop)lines.push(['T','Shadow'])
   lines.push(['Skills → Ranks','Compare ranks with your current gear and buffs.'+(desktop?' Press a skill key on the Skills tab to inspect it. Backspace returns to the list.':'')])
   if(!desktop&&g.settings.preciseAttack!=='off'){

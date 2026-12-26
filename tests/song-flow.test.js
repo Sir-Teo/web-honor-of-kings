@@ -7,6 +7,7 @@ import {dewPreview} from '../web/dew.js'
 import {healthSegments} from '../web/health.js'
 import {statusList} from '../web/status-list.js'
 import {projectSequence,projectHits} from '../web/team-aid.js'
+import {intimidateForecast} from '../web/intimidate-forecast.js'
 
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,a+' vs '+b)
 function scene(){
@@ -141,6 +142,23 @@ test('a hidden caster or hidden lower-health teammate cannot influence an aim pr
   u.hp=0
   g.concealed=()=>false
   near(forecast(),900)
+})
+
+test('the defender sees a scheduled allied heal even when the player attacking it cannot',()=>{
+  const {g,u,a,e,step,cast}=scene()
+  g.player=e
+  Object.assign(a,{hp:245,common:'intimidate'})
+  Object.assign(e,{x:58,y:50,revealed:30})
+  g.attack(e,a)
+  step(5)
+  assert.ok(intimidateForecast(g,a))
+  cast(0)
+  assert.equal(intimidateForecast(g,a),undefined)
+  g.concealed=(h,team)=>h===u&&h.team!==team
+  assert.equal(intimidateForecast(g,a),undefined)
+  step(18)
+  near(a.hp,87.96)
+  assert.ok(!a.guardUntil)
 })
 
 test('a new Recovery and Tune share the first queue pass in either registration order',()=>{

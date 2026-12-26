@@ -4,7 +4,8 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {controlLock,castLockHint,markLaunch,launchPhase} from '../web/control.js'
 import {actives,useActive} from '../web/active-items.js'
-import {commonSkills,canUseCommon} from '../web/common.js'
+import {commonSkills,commonActionLock,canUseCommon} from '../web/common.js'
+import {commonSummary} from '../web/skill-details.js'
 
 test('control feedback matches available common skills, items and Dian Wei casts',()=>{
   const g=new Match(heroes.find(h=>h.id===129)),u=g.player
@@ -37,6 +38,43 @@ test('Moonguard blocks even control breaks until its stasis ends',()=>{
   assert.equal(g.cast(u,0),false)
   assert.equal(useActive(g,u),false)
   assert.equal(canUseCommon(g,u),false)
+})
+
+test('common spell prompts match the cast rules during a channel or dash',()=>{
+  const g=new Match(heroes.find(h=>h.id===142)),u=g.player
+  g.time=10
+  function check(key,reason){
+    u.common=key
+    assert.equal(commonActionLock(u,g.time),reason,key)
+    assert.equal(canUseCommon(g,u),!reason,key)
+    assert.ok(commonSummary(g).endsWith(' · '+(reason||'Ready')),commonSummary(g))
+  }
+  u.beam=11
+  check('sprint','Channeling')
+  u.commonReady=12
+  assert.equal(commonSummary(g),'90s cooldown · 2s left')
+  assert.equal(canUseCommon(g,u),false)
+  Object.assign(u,{commonReady:0,silence:13,stun:12})
+  check('sprint','Stunned')
+  check('cleanse','')
+  u.moonUntil=11
+  check('cleanse','Moonguard')
+  Object.assign(u,{moonUntil:0,beam:10,chargeDash:{}})
+  check('cleanse','Skill in progress')
+  Object.assign(u,{silence:0,stun:0,chargeDash:null,oak:{}})
+  check('sprint','Skill in progress')
+  check('flash','')
+  Object.assign(u,{oak:null,leap:{}})
+  check('flash','Skill in progress')
+  check('sprint','')
+  Object.assign(u,{leap:null,tremor:{landed:false}})
+  check('flash','Skill in progress')
+  u.tremor.landed=true
+  check('flash','')
+  u.common='teleport'
+  assert.equal(canUseCommon(g,u),false)
+  u.tremor=null
+  assert.equal(canUseCommon(g,u),true)
 })
 
 test('held casts count the full overlapping control interval and respect escapes',()=>{

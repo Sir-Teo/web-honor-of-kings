@@ -122,12 +122,21 @@ export function canTeleport(g,u){
     u.leap||u.windup||u.flight||u.nimbus)
 }
 
+// Share cast restrictions with the action bar. Teleport has its own picker
+// and extra movement restrictions. Keep cooldown feedback ahead of a dash.
+export function commonActionLock(u,t){
+  const reason=controlLock(u,t,'common')
+  if(reason||u.common==='teleport'||u.commonReady>t)return reason
+  if(u.beam>t&&u.common!=='cleanse')return 'Channeling'
+  return movingCast(u,t,u.common==='flash')?'Skill in progress':''
+}
+
 export function canUseCommon(g,u){
   const t=g.time
   if(u.commonReady>t)return false
   if(u.common==='teleport')return canTeleport(g,u)
-  if(g.winner!==null||u.hp<=0||movingCast(u,t,u.common==='flash'))return false
-  return !controlLock(u,t,'common')&&(u.common==='cleanse'||!(u.beam>t))
+  if(g.winner!==null||u.hp<=0)return false
+  return !commonActionLock(u,t)
 }
 
 const executeRate=.16

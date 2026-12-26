@@ -621,7 +621,7 @@ dialog:has(.equipment){width:min(890px,96vw);padding:0;overflow:hidden}
 .summary img{float:left;width:2.5em;margin-right:.65em;border-radius:50%}
 #heroStats,#commonPick{color:var(--gold);border-color:#edd09099}
 #common{position:absolute;bottom:5%;right:calc(5% + var(--b)*3.6);border-radius:50%;width:var(--b);aspect-ratio:1;background:#112d48 var(--icon) center/cover;border-color:var(--gold);color:transparent;text-shadow:none;transition:none}
-#battleControls #common:is([data-purify],.interrupt,.reflect,[data-landing]){
+#battleControls #common:is([data-purify],[data-response],.interrupt,.reflect,[data-landing]){
   --cue:#8deaff;border-color:var(--cue);box-shadow:0 0 0 2px var(--cue),0 0 14px var(--cue);padding:0
 }
 #battleControls #common[data-landing=danger]{--cue:#ff8971}
@@ -629,6 +629,19 @@ dialog:has(.equipment){width:min(890px,96vw);padding:0;overflow:hidden}
 #battleControls #common[data-landing=clear]{--cue:#78ffd9}
 #battleControls #common:is([data-purify=blast],.reflect){--cue:#ff8871}
 #battleControls #common:is([data-purify=blast],.reflect) span{font-size:1.35em}
+#battleControls #common[data-response]{
+  box-shadow:inset 0 0 0 4em #061629ab,0 0 0 2px var(--cue),0 0 14px var(--cue);
+  color:white;font-weight:700;text-shadow:0 1px 3px #020b1c
+}
+#battleControls #common[data-response=Guard],#battleControls #common[data-response=Resist]{--cue:#ffcf6e}
+#battleControls #common[data-response]::before,#battleControls #common[data-response] span{
+  position:absolute;left:0;width:100%;pointer-events:none;line-height:1.05;z-index:1;
+  font-size:clamp(9px,calc(.23 * var(--key,var(--b))),15px);font-variant-numeric:tabular-nums
+}
+#battleControls #common[data-response]::before{
+  content:attr(data-response);bottom:51%;color:var(--cue);scale:var(--skill-scale)
+}
+#battleControls #common[data-response] span{top:51%}
 #battleControls #common.interrupt{--cue:#86ffc9}
 #battleControls #common.interrupt span{font-size:clamp(10px,calc(.24 * var(--b)),15px)}
 #battleControls #common:is([data-purify],.interrupt,.reflect),#common.smite:not(.cool){

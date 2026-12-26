@@ -50,6 +50,11 @@ async function run(){
       const name=id===109?'Strike a Pose':'Frigid Prison'
       const wait=await button.getAttribute('data-block')
       assert.ok((await button.getAttribute('aria-description')).includes('Block '+name+' in '+wait))
+      await p.evaluate(()=>game.settings.shotWarnings=false)
+      await clear()
+      assert.doesNotMatch(await button.getAttribute('aria-description'),/Block/)
+      await p.evaluate(()=>game.settings.shotWarnings=true)
+      await ready()
       await p.evaluate(()=>step(4))
       await p.waitForFunction(wait=>document.querySelector('.spell.s0').dataset.block!==wait,wait)
       await ready()

@@ -8,7 +8,7 @@ import {afterglowDamage,sunDamage,bowPower,volleyDuration,volleyPower} from './h
 import {oakDamage,vaultDamage} from './consort-yu.js'
 import {windSpeed} from './traits.js'
 import {shadowRank,shadowDamage,shadowCooldown} from './gao.js'
-import {commonCooldown,smiteDamage} from './common.js'
+import {commonActionLock,commonCooldown,smiteDamage} from './common.js'
 import {learnHint,learnLevel,maxRank,maxLevel} from './skill-order.js'
 import {skillCooldown} from './skill-cooldown.js'
 import {frostDamage,iceCapacity} from './zhaojun.js'
@@ -150,7 +150,8 @@ export function commonSummary(g,damage){
   const detail=[+commonCooldown(p,g.time).toFixed(2)+'s cooldown']
   if(damage&&['execute','cleanse','stun','intimidate'].includes(p.common))detail.push(damage)
   if(p.common==='smite')detail.push(damage||smiteDamage(p)+' vs monsters')
-  detail.push(p.teleport?'Channeling':readyState(p.commonReady,g.time))
+  const lock=!(p.commonReady>g.time)&&commonActionLock(p,g.time)
+  detail.push(p.teleport?'Channeling':lock||readyState(p.commonReady,g.time))
   return detail.join(' · ')
 }
 

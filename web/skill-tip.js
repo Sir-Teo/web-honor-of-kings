@@ -46,7 +46,7 @@ export function skillTip(g,dock,casts,upgrades,shadow,basic,taps){
   dock.append(panel)
   const slots=['passive',0,1,2,...(shadow?['shadow']:[]),3]
   const control=i=>i==='passive'?basic:i==='shadow'?shadow:casts[i]
-  let owner,index,showAt,touch=false,keyboard=false,last=''
+  let owner,index,showAt,touch=false,keyboard=false,last='',lastHint
   function hide(){
     if(!owner)return
     owner.removeAttribute('aria-describedby')
@@ -140,9 +140,14 @@ export function skillTip(g,dock,casts,upgrades,shadow,basic,taps){
     button.addEventListener('pointerdown',()=>{if(!touch)hide()})
   }
   function update(now,allowed,refresh=true){
-    if(!owner||now<showAt||!refresh&&!panel.hidden)return
-    if(owner.hidden||!touch&&(!allowed||!keyboard&&!owner.matches(':hover')))return hide()
+    if(!owner||now<showAt)return
     const i=index,button=control(i)
+    // Inspection hides the aiming caption. Keep live warnings in sync
+    // with the button even between the slower general HUD updates.
+    const hint=i===3?button.dataset.blocked||button.dataset.damage:button.dataset.block&&button.dataset.aidHint
+    if(!refresh&&!panel.hidden&&hint===lastHint)return
+    if(owner.hidden||!touch&&(!allowed||!keyboard&&!owner.matches(':hover')))return hide()
+    lastHint=hint
     const key=button.getAttribute('aria-keyshortcuts')
     const {name,description,summary,icon,next,learned,form}=tipDetails(g,i,button)
     const content=`<div class="tipTitle"><img alt="" src="${icon}">

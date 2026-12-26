@@ -5,10 +5,11 @@ import {flashThreat} from './flash-danger.js'
 import {clearLine} from './nav.js'
 import {unsafeFinish} from './counter-risk.js'
 import {controlTargets} from './area-control.js'
+import {intimidateForecast} from './intimidate-forecast.js'
 import {controlEnd,purifyBlast} from './purify.js'
 import {tickRate} from './match-clock.js'
 import {reactionTime} from './difficulty.js'
-import {incomingHits,projectSequence,teamAid} from './team-aid.js'
+import {incomingHits,projectIncoming,teamAid} from './team-aid.js'
 import {activateRoam} from './roaming.js'
 import {basicBlocked} from './strikes.js'
 import {slowed} from './traits.js'
@@ -77,7 +78,7 @@ function lethalStrike(g,u,zone,exit){
   if(!strike)return false
   // A partial walk can still escape the higher damage at the center.
   if(exit)strike.power=zone.strike.power({x:u.x+exit.x*exit.d,y:u.y+exit.y*exit.d})
-  return projectSequence(g,u,hits).some(({hit,hp})=>hit===strike&&hp===0)
+  return projectIncoming(g,u,hits).some(({hit,hp})=>hit===strike&&hp===0)
 }
 
 // Save Flash for the last five ticks of a hit that walking cannot avoid.
@@ -165,7 +166,7 @@ export function purifyBot(g,u){
   if(g.useCommon(u))u.purifyAt=0
 }
 
-export function combatSpell(g,u){
+export function combatSpell(g,u,dt=1/tickRate){
   if(u.recall||!canUseCommon(g,u))return false
   const key=u.common,t=g.time
   if(key==='disrupt'){
@@ -184,9 +185,10 @@ export function combatSpell(g,u){
     // A repeat cast can replace an ally's 25% penalty with 12.5%.
     // Save the stronger effect unless the caster needs the guard now.
     const emergency=u.hp<u.max*.25
+    if(!hits.length)return emergency&&!!intimidateForecast(g,u,dt)&&g.useCommon(u)
     if(!emergency&&hits.some(h=>h.replace))return false
     const fresh=hits.filter(h=>!h.repeat).length
-    return (fresh>=2||fresh>0&&u.hp<u.max*.6||emergency&&hits.length>0)&&g.useCommon(u)
+    return (fresh>=2||fresh>0&&u.hp<u.max*.6||emergency)&&g.useCommon(u)
   }
   const enemies=g.heroes.filter(v=>v.team!==u.team&&v.hp&&!(v.invulnerable>t)&&
     dist(u,v)<=15&&!g.concealed(v,u.team))

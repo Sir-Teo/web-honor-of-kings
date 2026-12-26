@@ -1,6 +1,7 @@
 import {canUseCommon} from './common.js'
 import {controlStatus} from './control.js'
-import {tenthsLeft} from './match-clock.js'
+import {impactCountdown,tenthsLeft} from './match-clock.js'
+import {purifyForecast} from './purify-forecast.js'
 import {enemyDistance} from './targeting.js'
 import {projectHits} from './team-aid.js'
 import {slowed,clearSlows} from './traits.js'
@@ -82,6 +83,12 @@ export function purifyHint(g,u){
   if(end>t+1e-8){
     const label=tenthsLeft(end,t)+'s'
     return {cue:'break',label,detail:controlStatus(u,t)[1]+' · '+label+' to clear'}
+  }
+  const threat=purifyForecast(g,u)
+  if(threat){
+    const label=impactCountdown(threat.at,t)
+    const effect=threat.kind[0].toUpperCase()+threat.kind.slice(1)
+    return {cue:'prevent',label,detail:effect+' in '+label+' · Resist now'}
   }
   const names=removable(u,t)
   if(names.length){

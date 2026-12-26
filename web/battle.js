@@ -65,7 +65,7 @@ import {barPicker} from './bar-picker.js'
 import {barTapMs,healthSegments} from './health.js'
 import {bindHealthWarning} from './health-warning.js'
 import {bindAttackHints} from './attack-hints.js'
-import {commonSkills,canUseCommon,flashLanding,disruptHint} from './common.js'
+import {commonSkills,commonActionLock,canUseCommon,flashLanding,disruptHint} from './common.js'
 import {smitePress,smiteExpired} from './smite-aim.js'
 import {sound,primeSound,configureAudio,unlock,stopSounds} from './audio.js'
 import {samples,clips} from './sound-clips.js'
@@ -355,7 +355,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }else if(owner==null&&g.tapPortrait(target))feedback.press('basic')
   }
   let previewSlot,gesture=null,shownCast=null,liftedMove=null,smiteTap=null
-  let adjustWheel,castTouch,castDragged,castGuard,cancelState,learning,lockNotice
+  let adjustWheel,castTouch,castDragged,castGuard,cancelState,learning,lockNotice,commonNotice
   let cancelBox,shownQueue=null
   const cancelButton=$('#cancelQueued')
   // A command can cross the automatic upgrade deadline, either during
@@ -418,7 +418,15 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         if(smiteExpired(g,mark))return g.notice('Target unavailable')
         target=mark?.target
       }
-      g.useCommon(p,target&&common==='smite'?{smiteUnit:target}:aim)
+      if(!g.useCommon(p,target&&common==='smite'?{smiteUnit:target}:aim)&&!(p.commonReady>g.time)){
+        const reason=commonActionLock(p,g.time)
+        if(reason){
+          const name=common==='smite'&&p.jungle?'Smite Aura':spell.name
+          commonNotice={reason,text:name+' blocked · '+reason}
+          g.notice(commonNotice.text)
+          nextHud=0
+        }
+      }
     }else{
       requestSkill(g,i,aim,target,same?shownCast:null,move)
     }
@@ -1654,6 +1662,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   ].filter(([button])=>button).map(([button,action,i])=>({button,action,i,reason:'',queued:false}))
   function blocked(action,i){
     if(i===2&&pick.id===142&&g.canRecast(p,i))return ''
+    if(action==='common')return commonActionLock(p,g.time)
     return controlLock(p,g.time,action)
   }
   function describeControl(button){
@@ -1667,6 +1676,11 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     for(const state of controls){
       const {button,action,i}=state
       const reason=p.hp?blocked(action,i):''
+      if(action==='common'&&commonNotice&&(reason!==commonNotice.reason||p.commonReady>g.time)){
+        if(g.message===commonNotice.text)g.until=0
+        commonNotice=null
+        nextHud=0
+      }
       const queued=action==='skill'&&queuedSkill===i
       if(reason===state.reason&&queued===state.queued)continue
       if(queued!==state.queued){
@@ -1684,7 +1698,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   function heldLock(i){
     const action=i===3?'common':'skill'
-    return blocked(action,i)&&castLockHint(p,g.time,action)
+    const reason=blocked(action,i)
+    return reason&&(castLockHint(p,g.time,action)||reason)
   }
   function castHint(i){
     const ready=i===3?p.commonReady:p.cd[i]
@@ -2542,7 +2557,11 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       (aid.target===p?aid.reason:aid.reason+' · '+aid.target.hero.name)
     const smiteError=previewing&&!keyboard&&previewSlot===3&&common==='smite'&&!g.input.cancel&&g.input.castError
     const lostAim=precision.targetLost&&'Target lost · Aim again'
-    const aimForecast=lostAim||shotHint||itemHint||smiteError||(heldSkill?.dataset.block?heldSkill.dataset.aidHint:undefined)
+    // A common spell can change from prevention to a control break on
+    // one tick. Keep the held caption on the same frame as the button.
+    const aimingCommon=aimOwner!=null&&previewSlot===3&&!g.input.cancel
+    const commonHint=aimingCommon&&(common==='cleanse'||common==='stun'||common==='intimidate')&&commonButton.dataset.damage
+    const aimForecast=lostAim||shotHint||itemHint||smiteError||commonHint||(heldSkill?.dataset.block?heldSkill.dataset.aidHint:undefined)
     const channeling=p.teleport||laneTravel()
     if(recallPrompt){
       const prompt=p.hp&&!p.recall&&!channeling?channelHint('recall'):''
@@ -2638,8 +2657,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       badge.src=report.image||reportIcon(icon)
     }
     if(badge.hidden===!!icon)badge.hidden=!icon
-    const aimingCommon=aimOwner!=null&&previewSlot===3&&!g.input.cancel
-    const aimHint=aimForecast||aimingCommon&&(common==='disrupt'?disruptHint(g,p):(common==='cleanse'||common==='stun'||common==='intimidate')&&commonButton.dataset.damage)
+    const aimHint=aimForecast||aimingCommon&&common==='disrupt'&&disruptHint(g,p)
     // A level-up on the kill tick can otherwise replace the reward
     // before its first frame. Keep targeting and recall prompts first.
     const highlight=g.controlHighlight?.until>g.time?g.controlHighlight.text:''

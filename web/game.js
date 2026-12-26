@@ -2216,7 +2216,7 @@ export class Match{
     if(u.hero.id===118||u.common==='heal'||u.roam?.skill)rescueTeam(this,u,dt)
     if(evadeBeam(this,u,dt))return
     if(u.common==='flash'&&escapeFlash(this,u,home(u.team)))return
-    if(!['smite','heal','flash','cleanse','teleport'].includes(u.common)&&combatSpell(this,u))return
+    if(!['smite','heal','flash','cleanse','teleport'].includes(u.common)&&combatSpell(this,u,dt))return
     if(evadeSlam(this,u,dt)||evadeSpell(this,u,dt)||evadeCinders(this,u,dt)||
       evadeProjectile(this,u,dt)||evadeBomb(this,u,dt)||evadeField(this,u,dt)||evadeSpin(this,u,dt))return
     const finish=crystalFinish(this,u)

@@ -148,6 +148,9 @@ export function thunderSlices(wave,last,age,visit){
 }
 
 export const thunderWave=legacy=>waves[+legacy]
+// Count the primary target along with the three possible bounces.
+export const echoLimit=4,echoDelay=.11
+export const echoDamage=power=>power*.5
 export function echoTarget(g,u,source,seen,visible){
   let next,distance=Infinity
   for(const e of g.enemies(u,5,source)){
@@ -196,8 +199,14 @@ export function landThunder(g,s){
       if(!next)return
       seen.add(next)
       g.effect('bolt',source,next,'#9ffaff',.25)
-      g.hurt(u,next,power*.5,false,false,true,'Millennium Echo')
-      if(seen.size<4)g.later(u,.11,()=>chain(next))
+      g.hurt(u,next,echoDamage(power),false,false,true,'Millennium Echo')
+      if(seen.size<echoLimit){
+        // Expose only the current link. The next target is selected at
+        // contact, and canceling this job also removes its forecast.
+        const bounce=()=>chain(next)
+        bounce.echo={shot:s,from:next,seen}
+        g.later(u,echoDelay,bounce)
+      }
     }
     chain(v)
   }

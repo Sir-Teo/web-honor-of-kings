@@ -60,6 +60,8 @@ For a melee drill, play Consort Yu against Arthur in Mid Lane. Choose **Valiant 
 
 For a block drill, play Wukong against Daji and choose **Strike a Pose**. Tap **Protective Shroud** when its button reads **Block**. Check **Practice → Damage → Recent hits → Taken** for the result. Turn on **No cooldown** for your hero to practice on every repeat.
 
+To practice **Purify**, play Arthur against Daji. Enable **Incoming shot warnings**, choose **Step** speed and start **Enemy cast → Strike a Pose**. Stay at the starting positions. After 38 steps, **Resist** appears. Cast now to prevent the stun. On another attempt, wait until step 49 for **Clear** and cast to break the stun. Check **Recent hits → Taken** to see the damage in both cases.
+
 This browser drill refreshes only the selected enemy skill and supplies any missing MP for that cast. Interruptions and lost targets skip an attempt. Other skills, HP, active effects and the normal paths of shots and dashes stay in play. To stop the drill, tap the countdown, then **Enemy cast → Stop**. Enabling AI, swapping heroes, teleporting through Practice, changing target formations or losing either fighter also ends the drill.
 
 ### Combo drills

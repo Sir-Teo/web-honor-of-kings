@@ -5,7 +5,7 @@ import {canMoonguard} from './moonguard.js'
 import {actives,moon} from './item-skills.js'
 import {curtainReady} from './weapons.js'
 import {sanctuaryReady} from './sanctuary.js'
-import {incomingHits,projectHits,projectSequence} from './team-aid.js'
+import {incomingHits,projectHits,projectIncoming} from './team-aid.js'
 import {windsProtection} from './traits.js'
 import {reacted} from './difficulty.js'
 import {wukongActions} from './assets/wukong-actions.js'
@@ -81,7 +81,7 @@ export function moonThreat(g,u,dt){
   if(dt!=null)hits=hits?.filter(hit=>reacted(g,u,hit.source,dt,moonSightings))
   if(!hits?.length)return
   let control
-  for(const {hit,blocked,hp,cleansed} of projectSequence(g,u,hits)){
+  for(const {hit,blocked,hp,cleansed} of projectIncoming(g,u,hits)){
     if(blocked)continue
     if(!hp){
       const at=control?.at??hit.at

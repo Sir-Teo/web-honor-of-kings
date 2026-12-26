@@ -9,10 +9,13 @@ import {mechContacts,clawContact,slamContact} from './liu-shan.js'
 import {slingContact} from './gao.js'
 import {strafeContact,strafePower} from './luban.js'
 import {shotContact,exposedToShot} from './shot-danger.js'
-import {impactTime} from './match-clock.js'
+import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {magicSkill} from './strikes.js'
 import {fanTrace} from './fan-contacts.js'
 import {meteorContact} from './meteor-contacts.js'
+import {thunderSlices,echoTarget,echoDelay,echoLimit,echoDamage} from './devara.js'
+import {coversStrike} from './strike-shapes.js'
+import {targetable} from './targeting.js'
 import {judgmentStep,judgmentRadius} from './judgment.js'
 import {featherSpeed,firstFeather} from './garuda.js'
 import {forwardArrow,radialArrow} from './garuda-motion.js'
@@ -30,6 +33,44 @@ export const horizon=.9
 const along=(p,e)=>(e.x-p.x)*p.v.x+(e.y-p.y)*p.v.y
 const beside=(p,e)=>(e.x-p.x)*p.v.y-(e.y-p.y)*p.v.x
 
+// The primary bolt has a separate lock. Its released wave keeps travelling
+// along the original direction, widening in Legacy and striking each hero once.
+function thunderContact(g,h,p,visible){
+  const {origin,dir,wave}=p
+  let last=p.age
+  if(!h.hp||h.retired||p.seen.has(h)||last<wave.launch)return
+  let tip
+  thunderSlices(wave,last,last,(_,hi)=>{tip={x:origin.x+hi*dir.x,y:origin.y+hi*dir.y}})
+  if(!tip||!visible(tip,p.u))return
+  for(let i=1;i<=horizon*tickRate&&last+1e-6<wave.launch+wave.span;i++){
+    const at=advanceTime(g.time,i/tickRate),age=(at-p.at)*1000
+    let hit=false
+    if(targetable(h,at))thunderSlices(wave,last,age,(lo,hi,width)=>{
+      if(coversStrike({lo,hi,width},origin,dir,h))hit=true
+    })
+    if(hit)return {at,u:p.u,source:p,power:.75*p.bonus,magic:true,secondary:true}
+    last=age
+  }
+}
+
+// The first arc lands with the locked bolt. Later links run as queued
+// effects and keep their own origin even after the primary disappears.
+export function echoThreat(g,h,shot,at,from=shot.v,struck){
+  const t=g.time
+  if(g.concealed(from,h.team))return
+  if(!struck&&(from.kind==='tower'||from.kind==='base'||
+     !targetable(from,advanceTime(t,1/tickRate),shot.life)||from.recall>t&&from.recall<at-1e-8))return
+  const seen=new Set(struck??[from])
+  const visible=e=>!g.concealed(e,h.team)&&!(e.recall>t&&e.recall<at-1e-8)
+  while(seen.size<echoLimit&&at<=t+horizon+1e-8){
+    from=echoTarget(g,shot.u,from,seen,visible)
+    if(!from)return
+    if(from===h)return {at,u:shot.u,source:shot,power:echoDamage(shot.damage),secondary:true}
+    seen.add(from)
+    at=impactTime(at,echoDelay)
+  }
+}
+
 export function skillThreats(g,h,add){
   const t=g.time
   const hidden={has:e=>g.concealed(e,h.team)}
@@ -42,12 +83,13 @@ export function skillThreats(g,h,add){
   }
   // Match.tick resolves claw and slam, then the mech spin. Wuyan's
   // hammer follows the mech impacts even if her hero is listed first.
-  let hammer,hasBeam=false,hasFan=false,hasSunBin=false
+  let hammer,hasBeam=false,hasFan=false,hasSunBin=false,hasThunder=false
   const heroes=g.heroes
   for(let i=0;i<heroes.length;i++){
     const u=heroes[i]
     if(u.team===h.team)continue
     if(u.hero?.id===118)hasSunBin=true
+    if(u.hero?.id===537)hasThunder=true
     if(u.fan?.x!=null)hasFan=true
     if(u.meteorUntil>t||u.beam>t)hasBeam=true
     if(!u.hp)continue
@@ -106,12 +148,22 @@ export function skillThreats(g,h,add){
     const contact=slingContact(g,p)
     if(contact?.first===h)hit(p,contact.distance/daggerSpeed,p.damage,1)
   }
+  if(hasThunder)for(const job of g.queue){
+    const arc=job.fn.echo
+    if(!arc||job.life!==job.u.life||!visible(arc.from,job.u))continue
+    const hit=echoThreat(g,h,arc.shot,impactTime(t,job.at-t),arc.from,arc.seen)
+    if(hit)add(hit)
+  }
   if(hasFan)for(let i=0;i<heroes.length;i++){
     const u=heroes[i],f=u.fan
     if(f?.x==null||!visible(f,u))continue
     const path=fanTrace(g,u,f,hidden.has,u,horizon)
     const entry=path.contacts.get(h)
     if(entry)for(const item of entry.hits)add(item)
+  }
+  if(g.thunderWaves.length)for(const p of g.thunderWaves){
+    const contact=thunderContact(g,h,p,visible)
+    if(contact)add(contact)
   }
   if(g.judgments.length)for(const p of g.judgments){
     if(!visible(p)||p.sourceLife!==p.u.life)continue

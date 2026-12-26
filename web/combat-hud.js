@@ -10,6 +10,7 @@ import {recallProgress} from './recall.js'
 import {controlHint} from './area-control.js'
 import {finishGuide} from './counter-risk.js'
 import {purifyHint} from './purify.js'
+import {intimidateForecast} from './intimidate-forecast.js'
 import {teamAid} from './team-aid.js'
 import {learnLevel} from './skill-order.js'
 import {recoveryCooldown} from './game.js'
@@ -59,6 +60,7 @@ function readout(button,node){
 const numbers=['I','II','III']
 
 function defenseHint(g,p){
+  if(g.settings.shotWarnings===false)return
   if(p.hero.id===167){
     const hit=shroudThreat(g,p)
     if(!hit)return
@@ -201,7 +203,7 @@ function commonControl(g,button,describe,ring){
   const paint=readout(button,button.firstChild)
   const empowered=flag(button,'empowered')
   const interrupt=flag(button,'interrupt'),reflect=flag(button,'reflect')
-  let channel=false,damageText,aura,purify,smiteHint
+  let channel=false,damageText,aura,purify,smiteHint,response
   return (smiteAim,acc,finish)=>{
     const t=g.time,remaining=cooldownText(p.commonReady,t,g.settings.skillDecimals)
     const channelChanged=channel!==!!p.teleport
@@ -211,7 +213,7 @@ function commonControl(g,button,describe,ring){
       button.setAttribute('aria-label',channel?'Cancel Teleport':'Teleport')
     }
     const cooldownChanged=ring(channel?0:p.commonReady,p.commonDuration,acc,channel)
-    let label=spell.name,detail,hint
+    let label=spell.name,detail,hint,action
     if(common==='smite'){
       // The field has already chosen the aimed target. A null result
       // means a cancelled or invalid aim. Only idle taps need a scan.
@@ -241,10 +243,20 @@ function commonControl(g,button,describe,ring){
       detail=hint?.detail
       interrupt(!!hint?.interrupt)
       if(hint?.interrupt)label='Stop'
+      if(common==='intimidate'&&!remaining){
+        const guard=intimidateForecast(g,p)
+        if(guard){
+          action='Guard'
+          label=impactCountdown(guard.at,t)
+          detail='Hit in '+label+' · Guard now · ~'+Math.max(1,Math.round(guard.hp))+' HP left'
+        }
+      }
     }else if(common==='cleanse'){
       const hint=remaining?null:purifyHint(g,p)
       detail=hint?.detail
       label=hint?.label??label
+      if(hint?.cue==='prevent')action='Resist'
+      if(hint?.cue==='break')action='Clear'
       if(purify!==hint?.cue){
         purify=hint?.cue
         if(purify)button.dataset.purify=purify
@@ -262,6 +274,11 @@ function commonControl(g,button,describe,ring){
         const closest=hits.reduce((a,b)=>a.remaining<=b.remaining?a:b)
         detail=closest.target.hero.name+' · '+hitOutcome(closest)
       }
+    }
+    if(response!==action){
+      response=action
+      if(action)button.dataset.response=action
+      else delete button.dataset.response
     }
     if(finish?.hits.some(hit=>hit.iceGrant))detail+=' · Ice Armor'
     if(finish?.warning)detail+=' · '+finish.warning

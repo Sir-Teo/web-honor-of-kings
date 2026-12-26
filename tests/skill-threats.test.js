@@ -2,7 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {incomingFire,teamAid} from '../web/team-aid.js'
+import {incomingFire,incomingHits,teamAid} from '../web/team-aid.js'
+import {intimidateForecast} from '../web/intimidate-forecast.js'
 import {rescueTeam} from '../web/bot-common.js'
 import {tickRate} from '../web/match-clock.js'
 
@@ -43,6 +44,150 @@ for(const [id,slot] of spells)test(hero(id).name+' '+(slot<0?'basic':hero(id).sk
     assert.ok(end>tick&&end<=tick+27)
     assert.ok(taken[end]>taken[end-1],'last impact on tick '+end)
     close(damage,taken[end]-taken[tick])
+  }
+})
+
+function thunderScene(legacy=false,enhanced=true){
+  const g=new Match(hero(537),{arcana:{}}),u=g.player,h=g.heroes[5],primary=g.heroes[6]
+  g.bot=g.defend=g.playerActions=()=>{}
+  g.time=90;g.wave=Infinity
+  Object.assign(u,{x:50,y:50,thunderHit:enhanced?95:0,legacyUntil:legacy?95:0,revealed:95})
+  Object.assign(primary,{x:56,y:50,revealed:95})
+  Object.assign(h,{x:58,y:50,common:'intimidate',revealed:95})
+  g.attack(u,primary)
+  function advance(n=1){for(let i=0;i<n;i++)g.tick(1/tickRate)}
+  advance(6)
+  return {g,u,h,primary,advance}
+}
+
+test('the released thunder wave sweeps once at its live width without doubling the primary bolt',()=>{
+  for(const legacy of [false,true]){
+    const {g,h,primary,advance}=thunderScene(legacy)
+    const [wave]=g.thunderWaves
+    const early=incomingHits(g,h)??[]
+    assert.ok(wave&&early.every(hit=>hit.source===g.shots[0]),'wave has not launched yet')
+    assert.equal(early.length,legacy?1:0,'Legacy bolt can already arc')
+    advance()
+    assert.equal(incomingHits(g,primary).length,2,'only the magic and physical bolt hits')
+    primary.life++ // Losing the bolt lock cannot cancel the travelling wave.
+    assert.equal(incomingHits(g,primary),undefined)
+    h.y+=2
+    assert.equal(!!incomingHits(g,h),legacy)
+    if(!legacy)h.y-=2
+    const before=h.hp,fire=incomingFire(g,h)
+    assert.ok(!wave.seen.has(h)&&fire.damage>0)
+    assert.deepEqual(incomingFire(g,h),fire)
+    advance(Math.round((fire.last-g.time)*tickRate)-1)
+    assert.equal(h.hp,before)
+    advance()
+    close(g.time,fire.last)
+    close(before-h.hp,fire.hpLoss)
+    assert.ok(wave.seen.has(h)&&!incomingHits(g,h))
+  }
+})
+
+test('Intimidate must cover the Legacy arc as well as the wave, even on a shared tick',()=>{
+  for(const x of [58,58.75])for(const hp of [57,115]){
+    const {g,h,advance}=thunderScene(true)
+    Object.assign(h,{x,y:52,hp})
+    advance()
+    const [wave,arc]=incomingHits(g,h)
+    assert.ok(wave.source===g.thunderWaves[0]&&arc.source===g.shots[0])
+    assert.ok(wave.magic&&!arc.magic&&arc.secondary)
+    close(arc.at-wave.at,x===58?1/tickRate:0)
+    const plan=intimidateForecast(g,h)
+    assert.equal(!!plan,hp===115)
+    assert.ok(g.useCommon(h))
+    advance(5)
+    close(g.time,arc.at)
+    close(h.hp,plan?.hp??0)
+  }
+})
+
+test('a regular Legacy bolt needs a visible caster and a surviving primary lock to arc',()=>{
+  for(const mode of ['hit','lost','untargetable']){
+    const {g,h,u,primary,advance}=thunderScene(true,false)
+    const before=h.hp,fire=incomingFire(g,h)
+    assert.ok(fire.damage>0&&!g.thunderWaves.length)
+    Object.assign(u,{revealed:0,hiddenUntil:95})
+    assert.equal(incomingHits(g,h),undefined)
+    u.revealed=95
+    if(mode==='lost')primary.life++
+    if(mode==='untargetable')primary.untargetableUntil=g.time+2/tickRate
+    if(mode!=='hit')assert.equal(incomingHits(g,h),undefined)
+    advance(Math.round((fire.last-g.time)*tickRate))
+    close(before-h.hp,mode==='hit'?fire.hpLoss:0)
+  }
+})
+
+function echoChain(){
+  const scene=thunderScene(true)
+  const {g,h,advance}=scene
+  h.y=53
+  for(const [i,y] of [[7,51],[8,52]])Object.assign(g.heroes[i],{x:56,y,revealed:95})
+  advance()
+  return scene
+}
+
+test('all three visible arcs keep one reaction clock and never hit a hero twice',()=>{
+  const {g,h,advance}=echoChain()
+  const [shot]=g.shots
+  const first=incomingHits(g,g.heroes[7]).find(hit=>hit.source===shot)
+  const before=h.hp,fire=incomingFire(g,h)
+  close(fire.last-first.at,8/tickRate)
+  for(let i=0;i<13;i++){
+    const hits=incomingHits(g,h)
+    assert.ok(hits.length===1&&hits[0].source===shot)
+    close(hits[0].at,fire.last)
+    assert.equal(h.hp,before)
+    advance()
+  }
+  close(g.time,fire.last)
+  close(before-h.hp,fire.hpLoss)
+  for(const v of [h,g.heroes[7],g.heroes[8]])assert.equal(incomingHits(g,v),undefined)
+})
+
+test('pending Legacy arcs recheck caster life, visibility and the nearest visible target',()=>{
+  for(const mode of ['interrupted','retargeted']){
+    const {g,u,h,advance}=echoChain()
+    advance(5)
+    const before=h.hp,fire=incomingFire(g,h)
+    assert.ok(fire.damage>0&&!g.shots.length)
+    Object.assign(u,{revealed:0,hiddenUntil:95})
+    assert.equal(incomingHits(g,h),undefined)
+    u.revealed=95
+    if(mode==='interrupted')u.life++
+    else{
+      const other=Object.assign(g.heroes[9],{x:56,y:53,revealed:95})
+      const concealed=g.concealed.bind(g)
+      g.concealed=(v,team)=>v===other||concealed(v,team)
+      assert.deepEqual(incomingFire(g,h),fire)
+      g.concealed=concealed
+    }
+    assert.equal(incomingHits(g,h),undefined)
+    advance(8)
+    assert.equal(h.hp,before)
+    if(mode==='retargeted')assert.ok(g.heroes[9].hp<g.heroes[9].max)
+  }
+})
+
+test('Intimidate can save a secondary wave target only when the attack is visible',()=>{
+  for(const cast of [false,true]){
+    const {g,u,h,advance}=thunderScene()
+    h.hp=57
+    advance()
+    Object.assign(u,{revealed:0,hiddenUntil:95})
+    assert.equal(incomingHits(g,h),undefined)
+    u.revealed=95
+    h.untargetableUntil=95
+    assert.equal(incomingHits(g,h),undefined)
+    h.untargetableUntil=0
+    const plan=intimidateForecast(g,h)
+    assert.ok(plan&&plan.hit.source===g.thunderWaves[0])
+    if(cast)assert.ok(g.useCommon(h))
+    advance(5)
+    close(g.time,plan.at)
+    close(h.hp,cast?plan.hp:0)
   }
 })
 

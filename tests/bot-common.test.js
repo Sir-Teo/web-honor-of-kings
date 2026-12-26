@@ -5,6 +5,7 @@ import {heroes,swapBotLanes} from '../web/heroes.js'
 import {purchase,indexOf} from '../web/equipment.js'
 import {open} from '../web/nav.js'
 import {activeCall,sendSignal} from '../web/signals.js'
+import {intimidateForecast} from '../web/intimidate-forecast.js'
 
 function fight(common){
   const g=new Match(heroes[0])
@@ -128,6 +129,68 @@ test('combat spells wait for a visible enemy and apply their actual effects',()=
     act()
     assert.ok(u.commonReady>90&&check(u,enemy),spell)
   }
+})
+
+function rangedVolley(hp){
+  const {g,u,enemy}=fight('intimidate')
+  Object.assign(u,{hp,retreat:true})
+  Object.assign(enemy,{x:u.x+8,range:enemy.hero.range,nextBolt:100})
+  g.wave=Infinity
+  const bot=g.bot.bind(g)
+  g.bot=(h,dt)=>{if(h===u)bot(h,dt)}
+  g.attack(enemy,u)
+  assert.equal(g.shots.length,2)
+  return {g,u,enemy}
+}
+
+test('Intimidate can save a retreating bot from a visible volley outside its debuff radius',()=>{
+  for(const mode of ['visible','hidden','shielded','safe','fatal']){
+    const {g,u,enemy}=rangedVolley(mode==='fatal'?145:mode==='safe'?300:265)
+    g.settings.shotWarnings=false
+    if(mode==='hidden')Object.assign(enemy,{revealed:0,hiddenUntil:100})
+    if(mode==='shielded')Object.assign(u,{shield:30,shieldUntil:100})
+    for(let i=0;i<18;i++){
+      g.tick(1/30)
+      if(i<5)assert.equal(u.commonReady,0)
+    }
+    assert.equal(u.commonReady>g.time,mode==='visible',mode)
+    assert.equal(u.hp>0,mode!=='hidden'&&mode!=='fatal',mode)
+    assert.ok(!enemy.weakenedUntil)
+  }
+})
+
+test('the Intimidate forecast covers both arrows before the first one arrives',()=>{
+  const {g,u}=rangedVolley(240)
+  g.bot=()=>{}
+  for(let i=0;i<5;i++)g.tick(1/30)
+  const plan=intimidateForecast(g,u)
+  assert.ok(plan.at<plan.hit.at&&plan.hp>0)
+  assert.ok(!u.guardUntil&&!u.commonReady)
+  assert.ok(g.useCommon(u))
+  while(g.time<plan.at-1e-8)g.tick(1/30)
+  assert.ok(u.hp<240&&u.hp>plan.hp)
+  while(g.time<plan.hit.at-1e-8)g.tick(1/30)
+  assert.ok(Math.abs(u.hp-plan.hp)<1e-6)
+})
+
+test('a self-only guard prediction requires a usable spell and no other save or debuff target',()=>{
+  for(const change of [{weapons:new Set([1127])},{defenseItems:new Set([1337])},
+    {silence:95},{commonReady:95},{shield:60,shieldUntil:95}]){
+    const {g,u}=rangedVolley(145)
+    assert.ok(intimidateForecast(g,u))
+    Object.assign(u,change)
+    assert.equal(intimidateForecast(g,u),undefined)
+  }
+  const {g,u}=rangedVolley(145)
+  g.settings.shotWarnings=false
+  assert.equal(intimidateForecast(g,u),undefined)
+  g.settings.shotWarnings=true
+  assert.ok(intimidateForecast(g,u))
+  g.botPlayer=true
+  assert.equal(intimidateForecast(g,u),undefined)
+  g.botPlayer=false
+  Object.assign(g.heroes[6],{x:u.x+5,y:u.y,revealed:95,weakenedUntil:95,intimidatedUntil:95,weakness:.25})
+  assert.equal(intimidateForecast(g,u),undefined)
 })
 
 test('Execute waits until damage can overcome shielding',()=>{

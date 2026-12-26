@@ -32,7 +32,7 @@ import {healthRegen} from './progression.js'
 import {manaShield,manaShieldReady} from './magic-items.js'
 import {clearSlows} from './traits.js'
 import {swingThreat,pendingMelee} from './melee-threats.js'
-import {horizon,skillThreats} from './skill-threats.js'
+import {horizon,skillThreats,echoThreat} from './skill-threats.js'
 import {staffShield,shroudGuard} from './wukong.js'
 import {repeatFlame} from './angela.js'
 import {repeatHeart} from './daji.js'
@@ -53,7 +53,8 @@ export function incomingHits(g,h){
   for(const s of g.shots){
     const u=s.u
     if(s.meleeAt!=null){swingThreat(g,h,s,add);continue}
-    if(s.v!==h||s.life!==h.life||s.done||s.launch||u.retired||u.team===h.team)continue
+    if(s.v!==h&&!(s.thunder&&s.legacy))continue
+    if(s.life!==s.v.life||s.done||s.launch||u.retired||u.team===h.team)continue
     const structure=u.kind==='tower'||u.kind==='base'
     // A committed fountain bolt is known to its victim. Keep its
     // ordinary armor calculation separate from tower and crystal fire.
@@ -62,7 +63,10 @@ export function incomingHits(g,h){
     const wait=homingWait(s,t)
     const at=impactTime(t,wait)
     if(s.expires<at-1e-8)continue
-    if(s.arrows){
+    if(s.v!==h){
+      const arc=echoThreat(g,h,s,at)
+      if(arc)add(arc)
+    }else if(s.arrows){
       for(const [i,a] of s.arrows.entries())add({at,u,power:a.damage,secondary:s.secondary||i>0,source:s})
     }else{
       // Wish of the Living deals magic damage before its physical bolt.
@@ -128,17 +132,23 @@ function passiveHeals(v,t,convert,includeRegen,hymn,healing){
 // heal falls between two contacts of the same cast.
 export function projectCast(g,h,hits){
   const events=[]
-  const result=simulateHits(g,h,hits,h.hp,h,events)
+  const result=simulateHits(g,h,hits,h.hp,h,{events})
   if(events.some(event=>event.cleansed))result.cleansed=true
   return result
 }
 
 // A held cast may follow an earlier spell. Keep the HP cost of each
 // contact separate while spending the same shields across the sequence.
-export function projectSequence(g,h,hits,protection=h){
+export function projectSequence(g,h,hits,protection=h,viewer){
   const events=[]
-  simulateHits(g,h,hits,h.hp,protection,events)
+  simulateHits(g,h,hits,h.hp,protection,{events,viewer})
   return events
+}
+
+// A defender sees its own healer even when the attacker is the player
+// and the healer is hidden from the player's aim preview.
+export function projectIncoming(g,h,hits,protection=h){
+  return projectSequence(g,h,hits,protection,h.team)
 }
 
 export function projectHits(g,h,hits,startHP=h.hp,protection=h){
@@ -152,16 +162,16 @@ export function rescueForecast(g,h,capacity){
   const hits=incomingHits(g,h)
   if(!hits)return
   const rescue=[capacity,g.time+rescueDuration]
-  const after=simulateHits(g,h,hits,h.hp,h,[],rescue)
+  const after=simulateHits(g,h,hits,h.hp,h,{events:[],rescue,viewer:h.team})
   const absorbed=capacity-rescue[0]
   if(!(absorbed>0))return
   const lethal=after.health<=0
-  const before=lethal?after:simulateHits(g,h,hits,h.hp,h,[])
+  const before=lethal?after:simulateHits(g,h,hits,h.hp,h,{events:[],viewer:h.team})
   const backup=curtainReady(h,before.last)||sanctuaryReady(h,before.last)
   return {absorbed,lethal:lethal&&!backup,saves:!lethal&&!before.health&&!backup}
 }
 
-function simulateHits(g,h,hits,startHP,protection,events,rescue){
+function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer}={}){
   const t=g.time
   // A shield expiring between two shots can absorb the first but not the
   // second. Spend local copies in the same order as Match.hurt.
@@ -176,7 +186,7 @@ function simulateHits(g,h,hits,startHP,protection,events,rescue){
   }
   hits.sort((a,b)=>a.at-b.at)
   const until=hits.at(-1)?.at
-  const viewer=events&&g.player&&hits.some(hit=>hit.u===g.player)?g.player.team:h.team
+  viewer??=events&&g.player&&hits.some(hit=>hit.u===g.player)?g.player.team:h.team
   const healing=until>t&&incomingHealing(g,h,viewer,until)
   const hymn=h.hero.id===184&&{ready:h.hymnReady||0,next:Infinity,...pendingHymn(h,t)}
   const heal=(events||h.traceUntil>t||hymn||healing)&&passiveHeals(h,t,blood&&convert,!!events,hymn,healing)
@@ -194,7 +204,7 @@ function simulateHits(g,h,hits,startHP,protection,events,rescue){
   // An earlier hit restarts Zhaojun's out-of-combat timer.
   const ice=h.hero.id===152,earth=h.hero.id===117
   let refresh=ice||earth?impactTime(t,((ice?h.combatUntil:h.earth)??t)-t):Infinity
-  let spin=h.spinBarrier||0,iceReady=h.iceReady
+  let spin=h.spinBarrier||0,iceReady=h.iceReady,indomitable=protection.indomitable
   let hp=startHP,maximum=h.max,damage=0,hpLoss=0,veil=h.veil||0,veilReady=h.veilReady||0,last=t
   let burning=h.burning,burningUntil=h.burningUntil,shroud=h.shroud,guard=0,groups
   const blade=events&&h.hero.id===193
@@ -244,6 +254,9 @@ function simulateHits(g,h,hits,startHP,protection,events,rescue){
       const absorbed=Math.min(amount,layer[0])
       if(spin&&layer===layers.at(-1))spin=Math.max(0,spin-absorbed)
       layer[0]-=absorbed
+      // Breaking Angela's beam shield ends only its own immunity.
+      if(!layer[0]&&h.hero.id===142&&layer===layers.at(-1)&&indomitable===h.shieldUntil)
+        indomitable=Math.max(protection.preBeamImmunity||0,protection.purifyUntil||0)
       amount-=absorbed
       if(amount<=0)break
     }
@@ -324,14 +337,15 @@ function simulateHits(g,h,hits,startHP,protection,events,rescue){
       burning=Math.min(10,burning+1)
       burningUntil=at+3
     }
-    // The crowd control resolves before damage, even on a pure launch.
-    const barrier=hit.stun&&!(protection.indomitable>at)&&iceArmorGrant(h,at,iceReady)
+    // Stuns resolve before damage. A silence checks immunity after it.
+    const resistsStun=indomitable>at
+    const barrier=hit.stun&&!resistsStun&&iceArmorGrant(h,at,iceReady)
     if(barrier){
       iceBarrier[0]=barrier
       iceBarrier[1]=at+iceArmorDuration
       iceReady=at+iceArmorCooldown
     }
-    if(hit.item==='Impact'&&!(protection.indomitable>at)){
+    if(hit.item==='Impact'&&!resistsStun){
       if(defender===h)defender=Object.create(h)
       defender.frozen=Math.max(defender.frozen||0,at+hit.freeze)
     }
@@ -354,6 +368,7 @@ function simulateHits(g,h,hits,startHP,protection,events,rescue){
     if(events){
       recall=0
       const event={hit,damage:damage-before,hpLoss:beforeHP-Math.max(0,hp),hp:Math.max(0,hp)}
+      if(hit.silence?indomitable>at:hit.stun&&resistsStun)event.controlImmune=true
       events.push(event)
       if(hp<=0)break
       if(cleansed){
@@ -366,7 +381,7 @@ function simulateHits(g,h,hits,startHP,protection,events,rescue){
         if(defender===h)defender=Object.create(h)
         chill(hit.u,defender,at)
       }
-      if(hit.freeze&&!(protection.indomitable>at)){
+      if(hit.freeze&&!resistsStun){
         if(defender===h)defender=Object.create(h)
         event.freeze=hit.freeze
         defender.frozen=Math.max(defender.frozen||0,at+hit.freeze)

@@ -1,6 +1,6 @@
 import {actives,sky} from './item-skills.js'
 import {canUseActive,dispelProtection} from './active-items.js'
-import {incomingHits,projectSequence} from './team-aid.js'
+import {incomingHits,projectIncoming} from './team-aid.js'
 import {reacted} from './difficulty.js'
 import {controlEnd} from './purify.js'
 import {controlStatus} from './control.js'
@@ -48,14 +48,14 @@ export function dispelPlan(g,u,dt){
   let hits=incomingHits(g,u)
   if(dt!=null)hits=hits?.filter(hit=>reacted(g,u,hit.source,dt,sightings))
   if(!hits?.length)return
-  const before=outcome(projectSequence(g,u,hits))
+  const before=outcome(projectIncoming(g,u,hits))
   const hit=before.first
   if(!hit||dt!=null&&hit.at>t+.2+1e-8)return
   // Ignore chip damage. The smaller threshold at low HP is still
   // measured against maximum HP, so a single weak tick cannot spend it.
   const threshold=u.max*(u.hp<u.max*.45?.02:.05)
   if(!before.lethal&&before.loss<threshold)return
-  const after=outcome(projectSequence(g,u,hits,protectedCopy(u,t)))
+  const after=outcome(projectIncoming(g,u,hits,protectedCopy(u,t)))
   const saved=before.loss-after.loss
   if(after.lethal||!before.lethal&&saved<threshold)return
   const at=before.lethal?.at
