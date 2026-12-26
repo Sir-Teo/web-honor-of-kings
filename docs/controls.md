@@ -192,7 +192,9 @@ Turn on **Settings → Attack → Tap enemy health bars** to target a nearby her
 
 Tap an enemy hero’s health bar or level badge to lock on. Your hero attacks once if the target is in reach and the attack is ready or almost ready. You can keep steering with your other thumb. Tap the same bar again to unlock.
 
-If two bars cross, the game follows the hero you first touched. When the browser delays the press, the game checks the last frame it finished drawing before contact. Dragging, holding longer than 350 ms, losing sight of the target or moving out of lock range cancels the tap.
+If enemy bars overlap, a quick tap picks the top bar. To choose another hero, hold still for **350 ms** where the bars overlap. Slide onto a portrait to see the hero’s name, remaining health and whether lifting will lock or unlock them. Release on the portrait to confirm. Lift anywhere else to cancel. This works with **Target Lock Display** turned off.
+
+The choices come from the frame you touched. When an enemy dies, leaves sight or moves out of lock range, their spot stays empty until you lift. Other heroes cannot take that spot. Holding a single bar past 350 ms cancels the tap. Moving before the portraits appear still steers or pans.
 
 A bar just outside a skill or attack button takes priority over the button’s extra touch area. If the target dies before the tap arrives, the tap won’t fire that skill. Tapping the button itself still uses it.
 

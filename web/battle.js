@@ -60,6 +60,7 @@ import {unaimedSkill,shape,burst,targetedLeap} from './aim.js'
 import {loading,scoreboard,scoreDisplay,time as matchTime} from './match-ui.js'
 import {scoreInput} from './score-input.js'
 import {healingForecast} from './recovery.js'
+import {barPicker} from './bar-picker.js'
 import {barTapMs,healthSegments} from './health.js'
 import {bindHealthWarning} from './health-warning.js'
 import {bindAttackHints} from './attack-hints.js'
@@ -302,6 +303,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   const precision=precisionControl(g,view,$('#attack'),wheel,beforeAction)
   const cameraPanel=touchCamera(root,g,()=>!paused)
   const panField=cameraDrag(overlay,g,view,cameraPanel)
+  const barChoices=barPicker(hud,g)
   let cameraLife=p.life,cameraDead=!p.hp
   let steering=null
   function endSteering(keepCapture=false,release){
@@ -459,6 +461,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   function clearCombat(keepStick=false){
     lockNotice=null
+    endBarChoice()
     cancelLearning()
     endSteering()
     precision.clear()
@@ -581,6 +584,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       const drag=joystick===id||aimOwner===id||attackPointers.has(id)||precision.pointerId===id
       view.touchSample(drag?moveTime(e,now):e.timeStamp,now,drag)
     }
+    if(barChoices.move(e))return
     if(joystick===e.pointerId)return move(e)
     if(mapOwner===e.pointerId)return pan(e)
     if(cameraPanel.pointerId===e.pointerId)return cameraPanel.shiftView(e)
@@ -605,6 +609,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   root.addEventListener('pointerdown',e=>{
     if(paused||cancelWithRightClick(e))return
     if(e.pointerType==='touch')view.touchSample?.(e.timeStamp)
+    endBarChoice()
     panField.cancelTap()
     if(stickTap)stickTap.action=null
     if(tip.browsing)tip.hide()
@@ -1069,6 +1074,11 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     move(e)
   }
   stick.onpointerdown=startStick
+  for(const type of ['pointerup','pointercancel','lostpointercapture']){
+    root.addEventListener(type,e=>{
+      if(e.pointerId===barChoices.pointerId)endBarChoice(e)
+    },{capture:true,signal})
+  }
   // WebKit can send the lift to the original field even after the
   // floating stick receives capture. Use the steering finger's ID.
   root.addEventListener('pointerup',e=>{
@@ -1162,6 +1172,17 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       g.order(goal)
     }}
   }
+  function commitBar(contact,up){
+    if(paused||aimOwner!=null||precision.active||!contact.valid()||!beforeAction(up)||!contact.valid())return
+    if(g.tapHero(contact.target,'bar'))feedback.press('basic')
+  }
+  function endBarChoice(e){
+    const id=barChoices.pointerId
+    if(id==null)return
+    const contact=barChoices.release(e)
+    if(id===joystick)resetStick()
+    if(contact)commitBar(contact,e)
+  }
   function barTap(e){
     if(!settings.tapHealthBars)return
     // Take the painted bar at first contact. The camera and the target
@@ -1170,9 +1191,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(!contact)return
     const valid=()=>!paused&&aimOwner==null&&!precision.active&&contact.valid()
     const start=e.timeStamp
-    return {valid,activate(up){
-      if(up.timeStamp-start>barTapMs||!valid()||!beforeAction(up)||!valid())return
-      if(g.tapHero(contact.target,'bar'))feedback.press('basic')
+    return {valid,start,stack:contact.stack,id:e.pointerId,x:e.clientX,y:e.clientY,activate(up){
+      if(up.timeStamp-start<=barTapMs)commitBar(contact,up)
     }}
   }
   function combatPress(e,el=e.currentTarget,tap){
@@ -1623,7 +1643,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   const touchNodes=controlNodes(root)
   function fitSafeArea(){
-    safeBounds=hud.getBoundingClientRect()
+    const box=hud.getBoundingClientRect()
+    if(safeBounds&&(box.x!==safeBounds.x||box.y!==safeBounds.y||box.width!==safeBounds.width||box.height!==safeBounds.height))
+      endBarChoice()
+    safeBounds=box
     fitTouchWidth(hud,safeBounds.width)
   }
   function syncTouch(){
@@ -1964,6 +1987,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     reports?.fit()
   })
   function resizeViewport(){
+    endBarChoice()
     const sameSize=viewportWidth===innerWidth&&viewportHeight===innerHeight
     const redraw=!sameSize||viewportRatio!==devicePixelRatio
     const toolbar=!desktop()&&viewportWidth===innerWidth&&
@@ -2274,7 +2298,17 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     allies.sync()
     panField.update(now)
     if(stickTap?.action?.valid?.()===false)stickTap.action=null
+    const tap=panField.pendingTap??stickTap?.action
     g.input.dewPress=panField.pendingTap?.drop??stickTap?.action?.drop
+    if(barChoices.pointerId!=null){
+      if(!p.hp||aimOwner!=null||precision.active)endBarChoice()
+      else barChoices.refresh()
+    }else if(barChoices.open(tap,now)){
+      // Keep capture on the original element until release. The slide
+      // must never start a pan, steer or reach a button underneath it.
+      if(tap===panField.pendingTap)panField.release()
+      else stickTap.action=null
+    }
     if(g.input.freeCamera&&picker.hidden&&!calls.open&&aimOwner==null){
       const pointer=g.input.attack||p.beam>g.time?null:mouseAim
       const speed=settings.cameraMovement==='off'?null:settings.panSpeed

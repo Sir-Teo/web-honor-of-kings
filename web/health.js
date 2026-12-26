@@ -175,18 +175,23 @@ export function barContacts(game){
       const frame=frames[i%capacity]
       if(frame.at>stamp)continue
       const {life:playerLife,at}=frame
+      const hits=[]
       for(const {u,life,left,top,right,bottom} of frame.boxes){
         if(x<left||x>right||y<top||y>bottom)continue
         // Even a canceled press belongs to the field, so it cannot fall
         // through to a nearby button. Never let a lost target return.
         let canceled=false
-        return {target:u,valid(){
+        hits.push({target:u,valid(){
           if(!canceled&&(playerLife!==game.player.life||u.life!==life||
              unavailable.get(u)>=at||!game.canLock(u,'bar')))canceled=true
           return !canceled
-        }}
+        }})
       }
-      return null
+      if(!hits.length)return null
+      // Keep the top bar for a tap and remember only the enemies whose
+      // painted bounds actually contained this finger for a longer hold.
+      const first=hits[0]
+      return hits.length===1?first:{...first,stack:hits}
     }
     return null
   }

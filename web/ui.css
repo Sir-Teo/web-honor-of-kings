@@ -5999,3 +5999,22 @@ dialog:has(>.playerRecord){width:min(390px,94vw);max-height:96dvh;background:non
   .castNotes{padding-block:.45em}
   .castMenu .castNotes small{margin-top:.2em}
 }
+
+/* A held stack of enemy health bars owns the original field pointer. */
+#barPicker{
+  position:absolute;z-index:40;pointer-events:none;padding:5px 8px 7px;
+  background:linear-gradient(#102f49f7,#051426f7);border:1px solid #72b9dcb8;
+  border-radius:10px;box-shadow:0 3px 12px #0009;text-align:center;
+  width:max-content;min-width:min(204px,100% - 8px);max-width:calc(100% - 8px)
+}
+#barPicker b{display:block;contain:inline-size;font-size:13px;line-height:20px;color:var(--gold);white-space:nowrap}
+#barPicker div{display:flex;justify-content:center}
+#barPicker span{
+  display:grid;place-items:center;width:clamp(40px,(var(--safe-width) - 32px)/5,56px);
+  aspect-ratio:1;position:relative
+}
+#barPicker span::before,#barPicker img{grid-area:1 / 1;border-radius:50%;aspect-ratio:1}
+#barPicker span::before{content:"";width:86%;background:conic-gradient(#ff7977 var(--hp),#455975 0)}
+#barPicker img{width:75%;height:auto;z-index:1;outline:1px solid #081626}
+#barPicker .chosen::before{box-shadow:0 0 0 2px #ffe292,0 0 12px #ffbc43}
+#barPicker .lost::before{content:"×";background:#112033;color:#91a9bd;display:grid;place-items:center}

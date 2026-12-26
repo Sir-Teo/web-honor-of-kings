@@ -336,7 +336,7 @@ function guide(g,desktop){
   if(g.settings.shotWarnings)lines.push(['Incoming shots','Sidestep the red path of a visible Burning Sun Arrow or Shark Cannon. Leave the red circle if a teammate will trigger the blast. The fireball count shows how many would hit you. Follow the chevrons to dodge them or escape a vortex, beam, spin or field. Amber chevrons mean you can leave the center to take less damage.'])
   if(g.settings.edgeAlerts)lines.push(['Offscreen enemies','Red arrows show nearby enemies in team vision. The red ring shows remaining health.'])
   if(g.settings.portraits)lines.push([desktop?'L / Portraits':'Target Lock Display','Tap to lock and attack in range. Tap again to unlock. Drag a skill to a portrait for one cast. If the target disappears, release there to cancel.'+(desktop?' L cycles targets.':'')])
-  if(!desktop&&g.settings.tapHealthBars)lines.push(['Enemy health bars','Tap a nearby hero’s bar or level badge to lock and attack once in range. Tap again to unlock.'])
+  if(!desktop&&g.settings.tapHealthBars)lines.push(['Enemy health bars','Tap a bar or level badge to lock and attack once in range. Tap again to unlock. Hold overlapping bars and slide to a portrait to choose.'])
   const panning=g.settings.cameraMovement!=='off'
   if(desktop)lines.push(['Backquote / Home',`Toggle free camera with backquote. Pan with arrows${panning?' or the screen edges':''}. Home follows your hero.`])
   if(panning){

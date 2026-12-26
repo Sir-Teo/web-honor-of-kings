@@ -57,3 +57,33 @@ test('bar presses stay accurate at 120 Hz and expire across a suspension',()=>{
   assert.equal(target(20,10,849,850),b)
   assert.equal(target(20,10,850,2000),null)
 })
+
+test('overlapping bars retain only enemies at the original pixel in front-to-back order',()=>{
+  const {player,a,b,view,box}=contactScene()
+  view.save([box(a),box(b,45),box(player)],null,10)
+  view.save([box(b),box(a,130)],null,20)
+  const hit=view.pick(50,16,15,25)
+  assert.equal(hit.target,b)
+  assert.deepEqual(hit.stack.map(c=>c.target),[b,a])
+  assert.equal(view.pick(40,16,15,25).stack,undefined)
+  assert.equal(view.pick(50,16,23,25).stack,undefined)
+  // Reusing old frame storage must not swap a held selection.
+  for(let i=0;i<60;i++)view.save([box(b),box(a,130)],null,30+i)
+  assert.deepEqual(hit.stack.map(c=>c.target),[b,a])
+  assert.ok(hit.stack.every(c=>c.valid()))
+})
+
+test('a lost option never returns or invalidates the other hero under the finger',()=>{
+  for(const lost of ['front','back']){
+    const {player,a,b,view,box}=contactScene()
+    view.save([box(a),box(b)],null,10)
+    const hit=view.pick(40,16,15,20)
+    const enemy=lost==='front'?b:a
+    view.save([],new Set([enemy]),30)
+    view.save([box(a),box(b)],null,40)
+    assert.equal(hit.valid(),enemy!==b)
+    for(const c of hit.stack)assert.equal(c.valid(),c.target!==enemy)
+    player.life++
+    assert.ok(hit.stack.every(c=>!c.valid()))
+  }
+})

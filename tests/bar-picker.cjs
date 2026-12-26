@@ -1,0 +1,154 @@
+const {observeBars}=require('./bar-anchors.cjs')
+const assert=require('node:assert/strict')
+const {launchChrome}=require('./launch-browser.cjs')
+async function run(){
+  const browser=await launchChrome({canvas:true})
+  try{
+    for(const [width,height,count] of [[320,568,5],[740,320,2],[390,844,3]]){
+      const page=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true})
+      page.setDefaultTimeout(10000)
+      const errors=[]
+      page.on('pageerror',e=>errors.push(e.message))
+      await observeBars(page)
+      await page.addInitScript(()=>{
+        let seed=83
+        Math.random=()=>(seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296
+      })
+      await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await page.tap('#play')
+      await page.tap('.roster button:has-text("Hou Yi")')
+      await page.evaluate(async count=>{
+        const {Match}=await import('./game.js')
+        const tick=Match.prototype.tick
+        Match.prototype.tick=function(){
+          if(window.g)return
+          window.g=this
+          g.bot=g.defend=()=>{}
+          g.wave=Infinity
+          g.time=100
+          Object.assign(g.settings,{tapHealthBars:true,portraits:false,autoAttack:false,stickMode:'fixed'})
+          Object.assign(g.player,{x:50,y:50})
+          window.enemies=g.heroes.slice(5,5+count)
+          window.position=(x,y)=>enemies.forEach((e,i)=>Object.assign(e,{x,y,revealed:200,hp:e.max*(1-i*.15)}))
+          position(54,50)
+          window.step=()=>{
+            let target
+            for(let i=0;i<20;i++){
+              tick.call(g,1/30)
+              target??=g.player.lastStrike?.target
+            }
+            return target
+          }
+        }
+      },count)
+      await page.tap('.confirm button')
+      await page.waitForFunction(()=>window.g&&window.bars&&enemies.every(u=>bars.has(u)))
+      const session=await page.context().newCDPSession(page)
+      const send=(type,...touchPoints)=>session.send('Input.dispatchTouchEvent',{type,touchPoints})
+      const picker=page.locator('#barPicker'),choices=picker.locator('span')
+      const point=()=>page.evaluate(()=>{
+        const {x,y}=bars.get(enemies[0])
+        return {x,y,id:1}
+      })
+      const state=()=>page.evaluate(()=>[g.lockedHero()?.hero.name||'',g.input.bufferedAttack?.target.hero.name||''])
+      const open=async()=>{
+        await send('touchStart',await point())
+        await picker.waitFor()
+        assert.equal(await choices.count(),count)
+        const box=await picker.boundingBox()
+        assert.ok(box.x>=0&&box.y>=0&&box.x+box.width<=width&&box.y+box.height<=height)
+        assert.ok(await page.evaluate(()=>!g.input.move.x&&!g.input.move.y&&!g.input.camera))
+      }
+      const aim=async i=>{
+        const slot=choices.nth(i)
+        const {x,y,width,height}=await slot.boundingBox()
+        await send('touchMove',{x:x+width/2,y:y+height/2,id:1})
+        await picker.locator('span.chosen').waitFor()
+        return slot.locator('img').getAttribute('alt')
+      }
+      const end=async(type='touchEnd')=>{
+        await send(type)
+        await picker.waitFor({state:'hidden'})
+        assert.ok(await page.evaluate(()=>!g.input.camera&&!g.input.move.x&&!g.input.move.y))
+      }
+      const {x,y}=await point()
+      await page.touchscreen.tap(x,y)
+      const [front]=await state()
+      assert.ok(front)
+      await page.touchscreen.tap(x,y)
+      assert.deepEqual(await state(),['',''])
+      await open()
+      assert.equal(await choices.first().locator('img').getAttribute('alt'),front)
+      const name=await aim(1)
+      assert.notEqual(name,front)
+      assert.ok((await picker.innerText()).includes('Lock '+name))
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/choose-'+width+'.png'})
+      await end()
+      assert.deepEqual(await state(),[name,name])
+      await open()
+      await aim(1)
+      assert.ok((await picker.innerText()).includes('Unlock '+name))
+      await end()
+      assert.deepEqual(await state(),['',''])
+      await open()
+      await end()
+      await open()
+      await aim(1)
+      await end('touchCancel')
+      assert.deepEqual(await state(),['',''])
+      if(count===2){
+        // A bar choice with the other thumb must leave steering alone.
+        const rect=await page.locator('#stick').boundingBox()
+        const stick={x:rect.x+rect.width/2,y:rect.y+rect.height/2,id:3}
+        const up={...stick,y:stick.y-30}
+        await send('touchStart',stick)
+        await send('touchMove',up)
+        await page.waitForFunction(()=>g.input.move.y<-.9)
+        await send('touchStart',up,await point())
+        await picker.waitFor()
+        const box=await choices.nth(1).boundingBox()
+        await send('touchMove',up,{x:box.x+box.width/2,y:box.y+box.height/2,id:1})
+        await picker.locator('span.chosen').waitFor()
+        assert.ok(await page.evaluate(()=>g.input.move.y<-.9&&!g.input.camera))
+        await end()
+        assert.deepEqual(await state(),[name,name])
+        await page.evaluate(()=>g.lockTarget(null))
+      }
+      if(count===3){
+        // The release may arrive before the first resize observer callback.
+        await open()
+        await aim(1)
+        await page.evaluate(()=>document.querySelector('#battleControls').style.left='25px')
+        await end()
+        assert.deepEqual(await state(),['',''])
+        await page.evaluate(()=>document.querySelector('#battleControls').style.left='')
+      }
+      // The last slot must not move under a finger after another hero dies.
+      await open()
+      const lost=await aim(0)
+      const last=await choices.last().boundingBox()
+      await page.evaluate(name=>{enemies.find(u=>u.hero.name===name).life++},lost)
+      await picker.locator('span.lost').waitFor()
+      assert.deepEqual(await choices.last().boundingBox(),last)
+      await end()
+      assert.deepEqual(await state(),['',''])
+      // Test the same drag in the floating stick's region. A lower bar
+      // can be chosen even when the permanent portrait controls are off.
+      await page.evaluate(()=>{g.settings.stickMode='follow';position(46,54)})
+      await page.waitForFunction(()=>bars.get(enemies[0]).x<innerWidth/2)
+      await open()
+      const target=await aim(count-1)
+      await end()
+      assert.deepEqual(await state(),[target,target])
+      const result=await page.evaluate(()=>{
+        const u=g.lockedHero(),hp=u.hp
+        return [step()===u,u.hp<hp]
+      })
+      assert.deepEqual(result,[true,true])
+      assert.deepEqual(errors,[])
+      console.log(width,height,'stacked bars, cancel, lost slot, joystick and live hit passed')
+      await page.close()
+    }
+  }finally{await browser.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})

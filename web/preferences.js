@@ -199,7 +199,7 @@ export function matchFields(extra,hero){
       <small class="chaseHelp" id="slideAttackHelp"></small>
       <label>Last-hit, tower and sharing hints<input type="checkbox" name="lastHitHints"></label>
       <label>Tap enemy health bars<input type="checkbox" name="tapHealthBars" aria-describedby="barTapHelp"></label>
-      <small class="chaseHelp" id="barTapHelp">Tap a hero’s bar or level badge to lock on and attack once if in range. Tap again to unlock. Drags still steer or pan.</small>
+      <small class="chaseHelp" id="barTapHelp">Tap a bar or level badge to lock and attack once in range. Tap again to unlock. Hold overlapping bars and slide to a portrait to choose.</small>
       ${radioGroup('target',attackControls.priority,`
         <p>Health options favor heroes. At 500 of 5,000 HP (10%) versus 300 of 1,000 HP (30%), percentage picks the first hero. Absolute health picks the second.</p>
         <p>Nearest Unit can pick a closer minion, monster or exposed structure. Lock an enemy to override your priority.</p>`)}
