@@ -379,6 +379,10 @@ export function applyTouchLayout(nodes,layout){
   for(const [key,button] of Object.entries(nodes)){
     const item=layout[key],positioned=!!item&&!inPlace(key,item)
     const upgrade=key.startsWith('skill')?button.nextElementSibling:null
+    if(upgrade){
+      if(item?.slot&&!item.slot.startsWith('skill'))upgrade.dataset.extraSlot=item.slot
+      else delete upgrade.dataset.extraSlot
+    }
     for(const el of [button,upgrade]){
       if(!el)continue
       el.classList.toggle('positioned',positioned)

@@ -1576,6 +1576,12 @@ dialog:has(.gallery){
   .battle:not(.desktop) .portraitArc:where(:not(.portraitRow)) #cancelCast{--clear-hud:calc(2% + var(--enemy-top) + 6px)}
 }
 @media(max-height:519px) and (orientation:portrait){
+  /* On nearly square screens reserve the map and purchase controls
+     above the 4.7-diameter item stack. This also clears the target row
+     above Shadow and keeps the ultimate below chat. */
+  .battle:not(.desktop){
+    --b:clamp(36px,min(14vw,calc((.93 * var(--safe-height) - 149px) / 4.7)),76px)
+  }
   .battle:not(.desktop) #portraits{
     top:calc(var(--effects-top) + var(--effect-size) + 5px);
     --portrait:clamp(28px,calc((var(--safe-width) - 156px) / 5),35px);gap:3px
@@ -2467,7 +2473,7 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
 @media(orientation:portrait) and (min-height:520px){
   /* Leave room for five 28px targets between chat and the ultimate.
      The signal group uses four buttons with a 3/16 gap after each. */
-  .battle:not(.desktop):has(#shareSkill){
+  .battle:not(.desktop):is(:has(#shareSkill),.layoutBattle){
     --b:clamp(44px,min(14vw,calc((.93 * var(--safe-height) - 358.5px) / 3.091)),76px);
     --ping-size:clamp(30px,min(10vw,calc((.93 * var(--safe-height) - 216px - 3.091 * var(--b)) / 4.75)),49px)
   }
@@ -4823,6 +4829,28 @@ dialog:has(.practiceMap){width:fit-content;max-height:min(96dvh,var(--safe-heigh
 }
 .battle:not(.desktop) #battleControls #combat button.positioned.socketUpgrade{
   --control-width:calc(2 * var(--learn-radius))
+}
+/* Utility and Shadow sockets have no exported upgrade anchor. Keep the
+   plus outside the skill's hit circle even when its 30px minimum applies. */
+.battle:not(.desktop) #battleControls #combat button.positioned[data-extra-slot]{
+  --clear:calc(-.5 * (var(--diameter) + var(--control-width)) - 1px);
+  --dx:0px;--dy:var(--clear)
+}
+@media(orientation:landscape){
+  .battle:not(.desktop) #battleControls #combat button.positioned[data-extra-slot=shadow]{
+    --dx:var(--clear);--dy:0px
+  }
+  /* Tuck the smaller circles toward Recall to clear the first plus. */
+  .battle:not(.desktop) #battleControls.compactScore #combat button[data-extra-slot=recovery]{--dx:calc(-.21 * var(--b))}
+  .battle:not(.desktop) #battleControls.compactScore #combat button[data-extra-slot=common]{--dx:calc(-.42 * var(--b))}
+}
+/* Reserve the row throughout the match, even between level-ups. */
+.battle:not(.desktop) #battleControls:has([data-extra-slot]:not([data-extra-slot=shadow])) :is(#moon,#roam){
+  left:calc(var(--recovery-x) - .5 * var(--b));right:auto;
+  bottom:calc(100% - var(--utility-y) + .5 * var(--b) + max(30px,.52 * var(--b)) + 3px)
+}
+.battle:not(.desktop) #battleControls:has([data-extra-slot]:not([data-extra-slot=shadow])) #moon.paired{
+  left:calc(var(--recall-x) - .5 * var(--b))
 }
 .layoutEntry{border-top:1px solid #93b4d932;padding:.8em 0}
 .layoutEntry button{display:flex;align-items:center;gap:.6em;min-height:44px;color:var(--gold);width:100%;text-align:left}

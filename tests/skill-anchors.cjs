@@ -18,12 +18,13 @@ async function run(){
       document.body.append(overlay)
       const enemies=heroes.slice(0,5).map(hero=>({hero,team:1,hp:80,max:100}))
       const portraits=enemyPortraits(overlay.querySelector('#portraits'),{
-        heroes:enemies,player:{team:0,hp:100},settings:{},lockedHero:()=>null,portraitVisible:()=>true,time:0
+        heroes:enemies,player:{team:0,hp:100},settings:{},lockedHero:()=>null,portraitVisible:()=>true,
+        canTapAttack:()=>false,time:0
       })
       portraits.update(false)
       overlay.querySelectorAll('.upgrade').forEach(b=>{b.hidden=false;b.style.pointerEvents='auto'})
     })
-    for(const [width,height] of [[320,568],[390,844],[568,320],[740,320],[844,390],[1024,768],[1280,720]]){
+    for(const [width,height] of [[320,568],[390,844],[390,390],[568,320],[740,320],[844,390],[1024,768],[1280,720]]){
       await page.setViewportSize({width,height})
       const result=await page.evaluate(async()=>{
         const {skillAnchors:{attack,skills,diameter}}=await import('./assets/skill-anchors.js')
@@ -73,9 +74,18 @@ async function run(){
           if(Math.hypot(dx-skillLearn.offset[0]*unit,dy+skillLearn.offset[1]*unit)>.1)issues.push('learn inset '+i)
           if(Math.hypot(u.x-s.x-learn[0]*unit,u.y-s.y+learn[1]*unit)>.1)issues.push('learn '+i)
         }
-        root.querySelector('#shadow').hidden=true
-        buttons.splice(buttons.findIndex(b=>b.name==='#shadow'),1)
-        controls.classList.add('portraitArc')
+        // A square viewport uses portrait controls with a horizontal
+        // enemy row. Shadow and the chat button both need clearance.
+        if(innerWidth===innerHeight){
+          const chat=document.createElement('button')
+          chat.id='shareSkill'
+          controls.append(chat)
+          measure('#shareSkill')
+        }else{
+          root.querySelector('#shadow').hidden=true
+          buttons.splice(buttons.findIndex(b=>b.name==='#shadow'),1)
+          controls.classList.add('portraitArc')
+        }
         const learn=buttons.find(b=>b.name==='.upgrade.s1')
         const clearance=learn.r+Math.max(14,portraitAnchors.size*unit/2)
         const dx=Math.max(0,clearance-42*unit),dy=Math.max(0,clearance-57*unit)
@@ -86,6 +96,7 @@ async function run(){
             issues.push('portrait center '+i)
           if(Math.abs(2*b.r-Math.max(28,portraitAnchors.size*unit))>.1)issues.push('portrait size '+i)
         }
+        controls.querySelector('#shareSkill')?.remove()
         return {issues,buttons}
       })
       assert.deepEqual(result.issues,[],JSON.stringify({width,height,...result}))
