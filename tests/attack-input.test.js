@@ -114,6 +114,35 @@ test('sliding keeps each filter on its own tick through a delayed frame',()=>{
   }
 })
 
+test('sliding onto Tower takes priority over a second held filter until release or cancellation',()=>{
+  for(const cancel of [false,true]){
+    const attack=attackInput(),input={},thumb={mode:'basic',slide:true}
+    attack.pointers.set(1,thumb)
+    attack.record(5,null,'basic',null,null,1)
+    attack.pointers.set(2,{mode:'minion',slide:true})
+    attack.record(40,null,'minion',null,null,2)
+    thumb.mode='tower'
+    attack.record(75,null,'tower',null,null,1)
+    assert.equal(attack.current(null),'tower')
+    // Deliver the first three ticks together. The slide must not change
+    // which filter was held before the thumb reached Tower.
+    for(const [i,mode] of ['basic','minion','tower'].entries()){
+      const tap=attack.sample((i+1)*1000/30,attack.current(null),input)
+      assert.equal(input.attackMode,mode)
+      if(mode==='tower')assert.equal(tap.owner,thumb)
+    }
+    attack.sample(133,attack.current(null),input)
+    assert.equal(input.attackMode,'tower')
+    assert.equal(input.attackPressed,false)
+    if(cancel)cancelAttack(thumb,input)
+    attack.pointers.delete(1)
+    attack.record(140,null)
+    attack.sample(166,attack.current(null),input)
+    assert.equal(input.attackMode,'minion')
+    assert.equal(input.attackPressed,false)
+  }
+})
+
 test('canceling a slide drops its queued changes without clearing a second finger',()=>{
   const attack=attackInput(),thumb={mode:'tower',slide:true},input={}
   attack.pointers.set(1,{mode:'basic'})

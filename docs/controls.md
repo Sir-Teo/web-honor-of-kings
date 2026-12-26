@@ -170,7 +170,7 @@ To steer and switch targets with two thumbs, enable **Settings → Attack → Sl
 
 Hold **Attack** with one thumb while steering with the other. Slide onto the helmet for a minion or monster, or onto the tower for an exposed structure. A gold rim follows the selected button. Moving through empty space keeps that selection. Slide back to **Attack** to use your hero lock or usual target priority. You can start on any of the three buttons.
 
-Each switch works like a new press. It can redirect a reserved swing during the final 150 ms of recovery. A swing already underway finishes on its original target. A final flick can still switch buttons as you lift your thumb. The game ignores subpixel rounding on release so a stationary lift at the edge keeps the highlighted button.
+With two fingers on different filters, the most recent press or slide takes priority. Lifting that finger returns control to the other held filter. Each switch works like a new press. It can redirect a reserved swing during the final 150 ms of recovery. A swing already underway finishes on its original target. A final flick can still switch buttons as you lift your thumb. The game ignores subpixel rounding on release so a stationary lift at the edge keeps the highlighted button.
 
 ### Basic Attack Target Priority
 
@@ -373,6 +373,8 @@ The default attack, skill and upgrade positions come from `Form_Battle_Part_Skil
 The APK defines inner and active radii of 60 and 90 for Attack, 32 and 57 for each auxiliary button, and 50 and 75 for each of the three skills. A direct touch belongs to the visible control. If a finger lands on bare ground inside multiple active circles, the browser chooses the nearest inner edge at press time. This tie-breaking rule is an estimate. Dragging stays with the chosen button unless you enable [sliding between attacks](#slide-between-attack-buttons). Attack darkens on press while the two smaller buttons brighten. The tint changes over 100 ms and the blue ring expands over 300 ms. Reduced motion skips the transition and burst. The two detached ring textures are visual matches and the browser approximates the additive material with screen blending.
 
 A white minion bar means the minion is weak enough to finish. The helmet counts down during recovery. Tap it when it lights up to land or queue the predicted last hit. **Last hit · 73g** marks the selected minion and estimates your share at current positions. If you press Attack while holding the helmet or tower button, releasing that button keeps its reserved swing.
+
+An [orange exclamation mark](map.md#tower-attacks-and-warnings) warns that the attack could hit a defender and draw tower or crystal fire. This also turns a risky last-hit estimate orange. A safe angle may leave just one button marked.
 
 The tower button lights up when an unlocked enemy tower or crystal in range can take damage. Check the blue ring on Attack for the next swing. Reduced motion keeps the steady light and skips the four animated layers. Toggle these indicators in **Last-hit, tower, camp and sharing hints**.
 

@@ -96,6 +96,10 @@ Tower shields, target changes on aggression, damage escalation and minion slows 
 
 ## Tower attacks and warnings
 
+A green line means a friendly unit is taking fire. When minions are covering you, an **orange !** on Attack, Last Hit or Tower warns that the next swing could hit a defending hero and turn the tower or crystal on you. Check which buttons are marked before tapping. Even a shot aimed at a tower can hit a defender behind it. The warning follows **Incoming shot warnings** and works independently of last-hit hints.
+
+The preview checks visible defenders, attack reach, projected lunges, weapon effects and protection at contact. A shield that absorbs the damage can still draw fire. The estimate assumes everyone else stays in place. Idle attacks and attack-move skip predicted pulls even if you turn off the warning. A direct attack or chase still goes through. Lane bots can aim at the structure to avoid a defender or back off when both shots would draw fire.
+
 Hold or hover over **Enemy tower** in the effects row, or press **F3**. While the damage penalty is active, the panel explains minion cover, disabled towers and the strongest shot multiplier currently aimed at you. **Pause → Stats** lists each tower or crystal targeting you and reports any shots in flight separately. These explanations are browser additions.
 
 With **Settings → Battle → Incoming shot warnings** on, **Tower · Next ×1.6 · 0.7s** means the tower can commit its next shot in 0.7 seconds at 1.6 times its base power. The timer accounts for Fortify, Disrupt and attack recovery. It follows the earliest threat when firing circles overlap. **Tower shot incoming** means the tower has already committed a bolt. Leaving range stops the next shot and resets the chain. The committed bolt still follows you, even through Flash.

@@ -4,7 +4,8 @@ import {crystalFinish,structureBlocked} from './structures.js'
 import {laneForecast,lastHitHint} from './lane-impact.js'
 import {lastHitGold} from './farming.js'
 import {actionBlocked,swingBlocked,attackBuffer,basicDeadline,basicReady} from './attack-speed.js'
-import {tickRate,tenthsLeft} from './match-clock.js'
+import {tickRate,tenthsLeft,impactTime} from './match-clock.js'
+import {canLoseCover,provokesDefense} from './tower-risk.js'
 import {dist} from './kits.js'
 
 const diameter=attackButtons.tower.size
@@ -36,7 +37,7 @@ function structureLight(button){
 
 // A white bar can be a rough threshold during recovery. Light the
 // helmet only for a tap that can start or reserve the predicted swing.
-export function lastHitGuide(g,reach,previews){
+export function lastHitGuide(g,reach,previews,unit){
   const {player:u,time:t,input}=g
   if(g.replay||g.botPlayer||g.winner!=null||!u.hp||input.bufferedAttack||u.recall||u.windup||
      u.stun>t||u.moonUntil>t||u.chargingAt!=null||actionBlocked(g,u,t))return
@@ -45,7 +46,7 @@ export function lastHitGuide(g,reach,previews){
     const dash=u.chargeDash||u.sweepDash
     if(!dash||dash.end>deadline||basicReady(u,press))return
   }
-  const unit=g.auxiliaryTarget('minion',reach,1,previews)
+  if(unit===undefined)unit=g.auxiliaryTarget('minion',reach,1,previews)
   if(!unit||!lastHitHint(g,unit,previews))return
   const buffer=input.aiming||input.preview?0:attackBuffer
   if(!basicReady(u,press+buffer)){
@@ -60,30 +61,96 @@ export function lastHitGuide(g,reach,previews){
   return {unit,gold:lastHitGold(g,unit)}
 }
 
-export function bindAttackHints(g,{minion,tower},reduced,describeControl){
+// Manual taps remain available. Evaluate all three filters independently
+// at the first possible windup, even if only one of them has a lock.
+export function attackRisks(g,reach,previews,lane,structure){
+  const {player:u,time:t,input,settings}=g
+  if(settings.shotWarnings===false||g.replay||g.botPlayer||g.winner!=null||!u.hp||u.recall||
+     input.aiming||input.preview||input.cancel||input.movePreview||input.bufferedAttack||
+     u.stun>t||u.moonUntil>t||u.chargingAt!=null||actionBlocked(g,u,t)||swingBlocked(u,t)||
+     !basicReady(u,t+1/tickRate+attackBuffer))return
+  let risk,scene,main
+  for(const d of g.defenses){
+    if(!canLoseCover(g,u,d))continue
+    if(!scene){
+      scene=Object.create(g)
+      // A new press clears the previous follow-up. A hold can keep it.
+      // Resolve the lock on a copy so drawing cannot clear live input.
+      scene.input=Object.create(input)
+      scene.input.attackMode=input.attackMode==='hero'?'hero':'basic'
+      if(!input.attack||input.attackMode!=='basic'||input.move.x||input.move.y)scene.input.autoTarget=null
+      main=input.precision&&!input.precision.pending?input.precision.target:
+        scene.attackTarget(reach)
+      // Predict attack buffs at windup without revealing hidden defenders.
+      scene.time=impactTime(t,basicDeadline(u)-t)
+      scene.concealed=g.concealed.bind(g)
+      if(settings.advanced){
+        if(lane===undefined)lane=g.auxiliaryTarget('minion',reach,1,previews)
+        if(structure===undefined)structure=g.auxiliaryTarget('tower',reach)
+      }
+    }
+    const basic=!!provokesDefense(scene,u,main,d)
+    const minion=settings.advanced&&(lane===main?basic:!!provokesDefense(scene,u,lane,d))
+    const tower=settings.advanced&&(structure===main?basic:!!provokesDefense(scene,u,structure,d))
+    if(!basic&&!minion&&!tower)continue
+    risk??={}
+    const name=d.kind==='tower'?'tower':'crystal'
+    // Crystal and high-ground ranges overlap. Collect both sources
+    // independently of the order in which defenses are updated.
+    const merge=prev=>prev&&prev!==name?'tower and crystal':name
+    if(basic)risk.basic=merge(risk.basic)
+    if(minion)risk.minion=merge(risk.minion)
+    if(tower)risk.tower=merge(risk.tower)
+  }
+  return risk
+}
+
+export function bindAttackHints(g,buttons,reduced,describeControl){
+  const {minion,tower}=buttons
   minion.style.setProperty('--light-size',lightSize)
   tower.style.setProperty('--light-size',lightSize)
-  let tick,hover,shots,unitCount,aiming,buffer,guide,enabled=false,structure=null
+  let tick,hover,shots,unitCount,aiming,buffer,enabled=false,structure=null
+  let lock,precision,mode,advanced,warnings,display
   let start,paint,index=-1,finishing=false
   const end=clip.frames.length-1
   return (steps,remainder,previews)=>{
     const {settings,player,input,time}=g
     const active=settings.advanced&&settings.lastHitHints&&player.hp>0
+    const warn=settings.shotWarnings!==false&&player.hp>0
     // Input can switch targets between simulation ticks. Avoid repeating
     // the lane forecast and both scans for identical presentation frames.
-    const aim=!!(input.aiming||input.preview)
+    const aim=!!(input.aiming||input.preview||input.cancel||input.movePreview)
+    const precise=input.precision&&!input.precision.pending?input.precision.target:null
     const changed=steps||tick!==time||hover!==input.hover||shots!==g.shots||unitCount!==g.units.length||
-      aiming!==aim||buffer!==input.bufferedAttack
-    if(active!==enabled||active&&changed){
+      aiming!==aim||buffer!==input.bufferedAttack||lock!==input.lock||precision!==precise||
+      mode!==input.attackMode||advanced!==settings.advanced
+    if(active!==enabled||warn!==warnings||(active||warn)&&changed){
       tick=time
       hover=input.hover
       shots=g.shots
       unitCount=g.units.length
       aiming=aim
       buffer=input.bufferedAttack
+      lock=input.lock
+      precision=precise
+      mode=input.attackMode
+      advanced=settings.advanced
+      warnings=warn
       enabled=active
-      const reach=active&&g.attackReach()
-      const hint=active?lastHitGuide(g,reach,previews):undefined
+      const reach=g.attackReach()
+      const lane=active?g.auxiliaryTarget('minion',reach,1,previews):undefined
+      const target=active?g.auxiliaryTarget('tower',reach):undefined
+      const hint=active?lastHitGuide(g,reach,previews,lane):undefined
+      const risk=warn?attackRisks(g,reach,previews,lane,target):undefined
+      if(risk||display?.risk)for(const key of ['basic','minion','tower']){
+        if(risk?.[key]===display?.risk?.[key])continue
+        const button=buttons[key]
+        if(risk?.[key])button.dataset.towerRisk='Draws '+risk[key]+' fire'
+        else delete button.dataset.towerRisk
+        describeControl(button)
+      }
+      const guide=display?.lastHit
+      display={risk,lastHit:hint}
       if(hint?.wait!==guide?.wait||hint?.gold!==guide?.gold){
         minion.classList.toggle('empowered',!!hint?.unit)
         if(hint?.wait)minion.dataset.wait=hint.wait
@@ -92,8 +159,6 @@ export function bindAttackHints(g,{minion,tower},reduced,describeControl){
         else delete minion.dataset.lastHit
         describeControl(minion)
       }
-      guide=hint
-      const target=active&&g.auxiliaryTarget('tower',reach)
       const next=target&&!structureBlocked(g,player,target)?target:null
       const finish=next?.kind==='base'&&crystalFinish(g,player)===next
       if(finish!==finishing){
@@ -110,13 +175,13 @@ export function bindAttackHints(g,{minion,tower},reduced,describeControl){
         index=-1
       }
     }
-    if(start==null)return guide
+    if(start==null)return display
     const frame=reduced.matches?end:Math.min(end,Math.floor((time-start+remainder)*clip.rate+1e-8))
-    if(frame===index)return guide
+    if(frame===index)return display
     index=frame
     paint??=structureLight(tower)
     paint(index)
     if(index===end)start=null
-    return guide
+    return display
   }
 }

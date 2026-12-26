@@ -227,3 +227,30 @@ test('a bot under friendly cover aims at the tower if an empowered slam would pr
   v.y=56
   assert.equal(siege(g,u,minion),null)
 })
+
+test('a defender beside a moving minion stays marked only while the committed splash can draw tower fire',()=>{
+  const attacks=[
+    [117,{hammer:5},4.1],[537,{},3.6],[537,{thunderHit:5},4.6],[193,{empowered:5},3.5]
+  ]
+  for(const [id,buff,reach] of attacks)for(const inside of [false,true]){
+    const {g,u,v,a,b}=setup(id)
+    a.hp=b.hp=0
+    Object.assign(u,buff)
+    const tower=g.defenses.find(d=>d.team===1&&d.tier===3&&d.lane===1)
+    Object.assign(tower,{x:55,y:50})
+    tower.focus=g.add(0,'minion',{x:51,y:50},10000,1,1)
+    const target=g.add(1,'minion',{x:id===193?56:52,y:50},1000,1,1)
+    Object.assign(v,{x:target.x,y:51})
+    g.input.hover=target
+    g.attack(u,target)
+    assert.ok(marked(g,v))
+    // Only the primary moves. Kaizer checks from the landing point.
+    const origin=u.tempestDash?.to??u
+    target.x=origin.x+reach+(inside?-.01:.01)
+    const label=u.hero.name+' reach '+reach
+    assert.equal(marked(g,v),inside,label)
+    for(let i=0;i<16;i++)g.tick(1/30)
+    assert.equal(v.hp<v.max,inside,label)
+    assert.equal(tower.focus===u,inside,label)
+  }
+})

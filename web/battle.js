@@ -1605,7 +1605,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   function describeControl(button){
     const rank=button.classList.contains('rankedSkill')?button.lastElementChild.textContent:''
     const finish=button.classList.contains('finalHit')?'Final hit ready':''
-    const description=[button.hasAttribute('data-queued')?'Queued':button.dataset.blocked,finish,button.dataset.lastHit,rank,button.dataset.learning,button.dataset.damage,button.dataset.smiteHint,button.dataset.aidHint].filter(Boolean).join(' · ')
+    const description=[button.hasAttribute('data-queued')?'Queued':button.dataset.blocked,finish,button.dataset.lastHit,button.dataset.towerRisk,rank,button.dataset.learning,button.dataset.damage,button.dataset.smiteHint,button.dataset.aidHint].filter(Boolean).join(' · ')
     if(description)button.setAttribute('aria-description',description)
     else button.removeAttribute('aria-description')
   }

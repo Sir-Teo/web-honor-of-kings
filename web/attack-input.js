@@ -30,12 +30,19 @@ export function attackInput(){
   function record(at,keys,press=null,aim=null,target=null,id){
     if(queue.length)at=Math.max(at,queue.at(-1).at)
     if(queue.length>=256)held=queue.shift()
+    // A slide is a fresh press. Keep the newest filter last in the map
+    // so its hold and reservation agree even if that finger landed first.
+    const owner=pointers.get(id)
+    if(press&&owner?.slide&&pointers.size>1){
+      pointers.delete(id)
+      pointers.set(id,owner)
+    }
     // Snapshot only on input changes. Later cancellation also applies
     // to intermediate steps in a backlog, even when other fingers stay.
     // A sliding thumb can change filters several times between frames.
     // Keep its filter for this tick but share cancellation and buffer ownership.
     const contacts=pointers.size?Array.from(pointers.values(),c=>c.slide?{mode:c.mode,source:c}:c):null
-    queue.push({at,keys,contacts,press,owner:pointers.get(id),aim,target,life:target?.life})
+    queue.push({at,keys,contacts,press,owner,aim,target,life:target?.life})
   }
   // Only the last cursor position per simulation step matters for a hold.
   // Keep every button edge, including a tap that ends inside that step.

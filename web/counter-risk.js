@@ -14,23 +14,15 @@ import {dist,recoveryRate} from './kits.js'
 import {canPetrify,iceArmorGrant,slingMark} from './contact-control.js'
 import {frozenBonus} from './common.js'
 import {advanceTime,tickRate} from './match-clock.js'
-import {canSpread,counterContacts,spreadsWithoutContact} from './counter-contacts.js'
+import {canSpread,contactOrigin,counterContacts,spreadsWithoutContact} from './counter-contacts.js'
 import {startDaybreak} from './daybreak.js'
 import {basicBlocked} from './strikes.js'
 import {projectSequence} from './team-aid.js'
 import {attackDrain,magicDrain,curtainReady,lightningRecovery} from './weapons.js'
 import {firstlightShield} from './item-effects.js'
 import {sanctuaryReady} from './sanctuary.js'
-import {chargeLanding} from './arthur.js'
 import {basicRecovery} from './lu-bu.js'
-import {dianPoint} from './dian-motion.js'
-import {cleaveMotion,outburstHeal} from './dian-wei.js'
-
-function contactOrigin(u,v,t,impact){
-  if(u.empowered>t&&u.hero.id===129)return dianPoint(cleaveMotion(u,v,t),impact)
-  if(u.charge>t)return chargeLanding(u,v)
-  return u
-}
+import {outburstHeal} from './dian-wei.js'
 
 // Forecast a basic attack against visible, stationary targets. A blocked
 // main shot can still send a Volley copy or pierce into another enemy.

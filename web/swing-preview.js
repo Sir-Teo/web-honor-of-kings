@@ -1,4 +1,5 @@
 import {basicAttacks,nextSwing} from './heroes.js'
+import {swingInReach} from './melee.js'
 import {axeExtension,boxArea,structure,swingBox} from './melee-area.js'
 import {meleeActions} from './assets/melee-actions.js'
 import {coversStrike,strikeRange} from './strike-shapes.js'
@@ -9,7 +10,7 @@ import {cleaveRadius} from './dian-motion.js'
 import {ahead,slamForward,slamRadius} from './mech-timing.js'
 import {attackRate} from './attack-speed.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
-import {inPunchRange,punchBox,thunderSlices,thunderWave,thunderImpact,echoTarget} from './devara.js'
+import {inPunchRange,punchBox,punchReach,thunderSlices,thunderWave,thunderImpact,echoTarget} from './devara.js'
 import {spearCount,spearForms} from './ying.js'
 import {dist} from './kits.js'
 
@@ -46,7 +47,7 @@ export function swingPlan(u,v,t,action){
     }
     return {kind:'punch',dir,...boxArea(punchBox(u.thunderHit>t))}
   }
-  if(id===117&&u.hammer>t)return {kind:'hammer',dir,...boxArea(meleeActions.boxes.hammer)}
+  if(id===117&&u.hammer>t)return {kind:'hammer',dir,reach:u.range,...boxArea(meleeActions.boxes.hammer)}
   const powered=u.empowered>t
   const origin=powered&&id===167?staffLanding(u,v):
     powered&&id===193?tempestLanding(u,v,null,u.armorUntil>t):undefined
@@ -112,8 +113,13 @@ export function swingPreview(g,u,v,strike,hidden){
     // when the attack connects, is interrupted or loses its lock.
     if(plan.kind==='slam'&&!u.mechJump||plan.kind==='cleave'&&!u.dianMotion?.cleave||
       (plan.kind==='punch'||plan.kind==='thunder')&&!u.thunderWindup)return
-    if((plan.kind==='arc'||plan.kind==='hammer')&&!(u.swingMotion?.contact>t))return
-    if(plan.kind==='arc'&&dist(plan.origin??u,v)>plan.reach+.6)return
+    if(plan.kind==='punch'&&dist(u,v)>punchReach(u.thunderWindup.enhanced))return
+    if(plan.kind==='arc'||plan.kind==='hammer'){
+      const origin=plan.origin??u
+      if(!(u.swingMotion?.contact>t)||!swingInReach({v,reach:plan.reach},origin))return
+      // Blade Tempest requires full reach at landing before it queues the swing.
+      if(u.tempestDash?.shot?.v===v&&dist(origin,v)>u.range)return
+    }
     if(plan.kind==='cleave'&&u.dianMotion?.lostTarget)return
   }
   const targets=swingTargets(g,u,v,plan,hidden).filter(e=>e!==v)

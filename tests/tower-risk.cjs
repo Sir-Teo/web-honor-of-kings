@@ -1,0 +1,119 @@
+const assert=require('node:assert/strict')
+const {launchChrome}=require('./launch-browser.cjs')
+
+async function run(){
+  const webgl=process.env.WEBGL==='1'
+  const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
+  try{
+    for(const [width,height] of webgl?[[740,320]]:[[740,320],[320,568],[1280,720]]){
+      const touch=width<1000
+      const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
+      p.setDefaultTimeout(webgl?50000:18000)
+      const errors=[]
+      p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
+      await p.route('**/battle.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text()).replace('raf=requestAnimationFrame(frame)',`
+          if(!window.advance){
+            ${require('./virtual-input.cjs')}
+            window.game=g
+            g.bot=()=>{}
+            g.wave=Infinity
+            g.settings.autoAttack=false
+            g.time=60
+            const d=window.defense=g.defenses.find(d=>d.team===1&&d.lane===1&&d.tier===3)
+            Object.assign(g.player,{x:d.x-5.5,y:d.y+4.9})
+            const {x,y}=g.player
+            const h=window.defender=g.heroes[5]
+            Object.assign(h,{x:x+2,y:y-1.45,hp:4000,max:4000,revealed:90})
+            window.caster=Object.assign(g.add(1,'minion',{x:x+2.75,y},600,1,1),{
+              hp:40,lane:2,skin:'archer1',reward:{gold:49,xp:40},speed:0
+            })
+            window.cover=Object.assign(g.add(0,'minion',{x:x+1,y:y-4},4000,1,1),{lane:2,skin:'warrior0',speed:0})
+            window.labels=[]
+            const proto=CanvasRenderingContext2D.prototype,draw=proto.fillText
+            proto.fillText=function(text,x,y,...rest){
+              if(/draws? (tower|crystal) fire|^Last hit · |^Tower · Next/.test(text)){
+                const half=this.measureText(text).width/2
+                window.labels.push({text,x,y,left:x-half,right:x+half})
+              }
+              return draw.call(this,text,x,y,...rest)
+            }
+            window.advance=n=>{window.labels=[];frame(last+n*1000/tickRate)}
+          }`)
+        await route.fulfill({response,body})
+      })
+      const press=s=>touch?p.tap(s):p.click(s)
+      await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await press('#play')
+      await press('.confirm button')
+      await p.waitForFunction(()=>!!window.advance)
+      const step=n=>p.evaluate(n=>{
+        const buttons=[...document.querySelectorAll('#attack,#lastHit,#attackTower')]
+        const watch=new MutationObserver(()=>{})
+        for(const b of buttons)watch.observe(b,{attributes:true,attributeFilter:['aria-description','data-tower-risk']})
+        advance(n)
+        const changes=watch.takeRecords().length
+        watch.disconnect()
+        const flagged=buttons.filter(b=>b.hasAttribute('data-tower-risk')).map(b=>{
+          const rect=b.getBoundingClientRect(),face=b.querySelector('b')
+          const hit=document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2)
+          if(hit?.closest('button')!==b||getComputedStyle(face,'::after').content!=='"!"')throw Error(b.id+' badge or hit area')
+          return b.id
+        }).sort()
+        return {labels,flagged,changes,cover:defense.focus===cover,
+          desc:document.querySelector('#lastHit').getAttribute('aria-description')}
+      },n)
+      await step(1)
+      if(process.env.CAPTURE){
+        // Stream visible actors through the bounded loader while time is frozen.
+        if(!webgl)await p.evaluate(()=>{game.onReplayAsset=()=>advance(0);advance(0)})
+        await p.waitForLoadState('networkidle')
+        await p.evaluate(()=>{game.onReplayAsset=null})
+      }
+      const hot=await step(0)
+      assert.ok(hot.cover)
+      assert.deepEqual(hot.flagged,['attack','lastHit'])
+      assert.equal(hot.desc,'Last hit ready · 73 gold · Draws tower fire')
+      assert.equal(hot.changes,0)
+      assert.equal(await p.locator('canvas[data-layer="ground"]').count(),Number(webgl))
+      const risk=hot.labels.find(l=>l.text==='Marked attacks draw tower fire')
+      const last=hot.labels.find(l=>l.text==='Last hit · 73g')
+      assert.ok(risk&&last,JSON.stringify(hot.labels))
+      assert.ok(risk.left>=0&&risk.right<=width&&risk.y>0&&risk.y<height)
+      assert.ok(Math.abs(risk.y-last.y)>13||risk.right<last.left||risk.left>last.right)
+      const snap=async name=>{
+        if(process.env.CAPTURE)await p.screenshot({path:'.work/dive-'+name+'-'+width+(webgl?'-3d':'')+'.png'})
+      }
+      await snap('risk')
+      await p.evaluate(()=>defender.x=game.player.x-2)
+      const safe=await step(1)
+      assert.deepEqual(safe.flagged,['attack'])
+      assert.ok(safe.labels.some(l=>l.text==='Attack draws tower fire'))
+      assert.equal(safe.desc,'Last hit ready · 73 gold')
+      await snap('safe')
+      await p.evaluate(()=>{defender.x=game.player.x+2;game.settings.shotWarnings=false})
+      const off=await step(1)
+      assert.deepEqual(off.flagged,[])
+      assert.ok(off.labels.every(l=>!l.text.includes('tower fire')))
+      assert.equal(off.desc,'Last hit ready · 73 gold')
+      await p.evaluate(()=>{game.settings.shotWarnings=true;game.settings.lastHitHints=false})
+      const warning=await step(0)
+      assert.deepEqual(warning.flagged,hot.flagged)
+      assert.equal(warning.desc,'Draws tower fire')
+      await p.evaluate(()=>game.settings.lastHitHints=true)
+      if(touch)await press('#lastHit')
+      else await p.keyboard.press('z')
+      await step(1)
+      await step(6)
+      const fired=await step(7)
+      assert.deepEqual(fired.flagged,[])
+      assert.ok(fired.labels.some(l=>l.text.startsWith('Tower · Next')),JSON.stringify(fired))
+      assert.ok(await p.evaluate(()=>!caster.hp&&defender.hp<defender.max&&defense.focus===game.player&&cover.hp>0))
+      assert.deepEqual(errors,[])
+      console.log(width,height,webgl?'WebGL':'Canvas','Attack filters, warnings, safe angle and manual tower switch passed')
+      await p.close()
+    }
+  }finally{await browser.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})

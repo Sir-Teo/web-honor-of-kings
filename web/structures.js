@@ -9,7 +9,8 @@ import {homingWait} from './projectiles.js'
 import {speedToward} from './movement.js'
 import {firstRespawn} from './ace.js'
 import {dist} from './kits.js'
-import {canSweep,swingPlan,swingTargets} from './swing-preview.js'
+import {covered,provokesDefense} from './tower-risk.js'
+export {covered}
 
 export const repairRate=55
 export function engageCrystal(c,t){c.repairAt=t+5}
@@ -72,10 +73,6 @@ export function plateThresholds(d,t){
 
 export function guarded(g,d){
   return !!d.hp&&(d.kind==='tower'||d.kind==='base')&&!g.locked(d)&&!covered(g,d)
-}
-
-export function covered(g,d){
-  return g.units.some(m=>m.kind==='minion'&&m.team!==d.team&&m.hp>0&&dist(d,m)<=d.range)
 }
 
 export function structureBlocked(g,u,d){
@@ -218,14 +215,6 @@ export function exposedToDefense(g,d,u,gap){
   return gap<=0&&d.focus===u||!covered(g,d)||losingCover(g,d,u,exit,ready)
 }
 
-// A defender beside the selected minion can draw tower fire just as a
-// direct attack would. Check the next weapon and projected landing.
-function clipsDefender(g,u,m,d){
-  if(m?.kind!=='minion'||!canSweep(u)||dist(u,m)>g.attackReach(u))return false
-  const plan=swingPlan(u,m,g.time)
-  return plan&&swingTargets(g,u,m,plan).some(h=>h.hero&&dist(h,d)<=d.range)
-}
-
 // Avoid walking into unsupported fire, but keep farming targets outside the ring.
 export function siege(g,u,target){
   let push=null
@@ -246,8 +235,13 @@ export function siege(g,u,target){
     if(exposedToDefense(g,d,u,gap)){
       if(gap<=0)return 'leave'
       if(!target||dist(d,target)<=d.range)return 'wait'
-    }else if(!(d.stun>g.time)&&d.focus?.kind==='minion'&&!g.locked(d)){
-      if(target?.hero&&dist(d,target)<=d.range||gap<=0&&clipsDefender(g,u,target,d))push=d
+    }else if(target&&!(d.stun>g.time)&&!d.focus?.hero){
+      const chasing=target.hero&&d.focus?.kind==='minion'&&dist(d,target)<=d.range
+      if(!chasing&&!provokesDefense(g,u,target,d))continue
+      // Piercing shots and copied arrows can hit the defender even
+      // when aimed at the tower. Back off if neither shot is safe.
+      if(target===d||g.locked(d)||provokesDefense(g,u,d,d))return 'leave'
+      push=d
     }
   }
   return push

@@ -108,6 +108,24 @@ async function check(browser,width,height,touch){
       await send('touchEnd')
       for(let i=0;i<3;i++)await advance(6)
     }
+    // Keep Last Hit down while the original Attack finger slides to
+    // Tower. The new filter must last through the reserved swing.
+    await page.evaluate(()=>prepare(['off','tap']))
+    const helmet={...minion,id:3}
+    await send('touchStart',basic)
+    await send('touchStart',basic,helmet)
+    assert.equal((await advance(1)).reserved,'minion')
+    await moveThumb(tower,helmet)
+    const switched=await advance(1)
+    assert.equal(switched.held,'tower')
+    assert.equal(switched.reserved,'tower')
+    assert.equal(await page.locator('#combat .held').getAttribute('id'),'attackTower')
+    const hit=await advance(5)
+    assert.ok(hit.locked&&hit.hit==='tower')
+    await send('touchEnd',tower)
+    assert.equal((await advance(1)).held,'minion')
+    await send('touchEnd')
+    for(let i=0;i<3;i++)await advance(6)
     for(const enabled of [false,true]){
       await page.evaluate(on=>prepare(['off','tap',on]),enabled)
       await send('touchStart',stick)

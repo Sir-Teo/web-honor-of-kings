@@ -126,6 +126,67 @@ test('automatic targeting ignores hover and leaves neutral camps alone',()=>{
   assert.equal(g.attackTarget(3,true),monster)
 })
 
+function coveredDuel(kind){
+  const {g,p,e}=duel({autoAttack:true,target:'near'})
+  // Use live defense acquisition while the two heroes stay in position.
+  delete g.defend
+  const defense=kind==='base'?g.bases[1]:g.defenses.find(d=>d.team===1&&d.lane===1&&d.tier===3)
+  Object.assign(defense,{x:56,y:50})
+  const cover=g.add(0,'minion',{x:51,y:50},5000,1,1)
+  g.defend(defense)
+  assert.equal(defense.focus,cover)
+  return {g,p,e,defense,cover}
+}
+
+test('idle and attack-move preserve minion cover until an explicit chase targets the defender',()=>{
+  for(const kind of ['tower','base']){
+    const {g,p,e,defense,cover}=coveredDuel(kind)
+    g.tick(1/30)
+    assert.equal(p.attackAt,undefined,kind)
+    assert.ok(g.lockHero(e))
+    g.order({x:54,y:50},null,false,true)
+    assert.equal(g.attackMoveScan().target,null)
+    g.tick(1/30)
+    assert.ok(p.x>50)
+    assert.equal(p.attackAt,undefined)
+    assert.equal(defense.focus,cover)
+    g.order(null,e)
+    for(let i=0;i<10;i++)g.tick(1/30)
+    assert.equal(p.lastStrike.target,e)
+    assert.ok(e.hp<e.max)
+    assert.equal(defense.focus,p)
+  }
+})
+
+test('a melee swing through a minion needs a manual press when it would draw tower fire',()=>{
+  const {g,p,e,defense,cover}=coveredDuel('tower')
+  const minion=g.add(1,'minion',{x:52,y:50},1000,1,1)
+  e.y=51
+  assert.ok(g.lockTarget(minion))
+  assert.equal(g.attackMoveScan().target,null)
+  g.tick(1/30)
+  assert.equal(p.attackAt,undefined)
+  assert.equal(defense.focus,cover)
+  Object.assign(g.input,{attack:true,attackPressed:true,attackMode:'minion'})
+  g.tick(1/30)
+  assert.equal(p.lastStrike.target,minion)
+  g.input.attack=false
+  for(let i=0;i<9;i++)g.tick(1/30)
+  assert.ok(minion.hp<minion.max&&e.hp<e.max)
+  assert.equal(defense.focus,p)
+})
+
+test('automatic attacks can still farm a minion when the swing misses the defender',()=>{
+  const {g,p,e,defense,cover}=coveredDuel('tower')
+  const safe=g.add(1,'minion',{x:47.5,y:50},1000,1,1)
+  assert.equal(g.attackMoveScan().target,safe)
+  for(let i=0;i<10;i++)g.tick(1/30)
+  assert.equal(p.lastStrike.target,safe)
+  assert.ok(safe.hp<safe.max)
+  assert.equal(e.hp,e.max)
+  assert.equal(defense.focus,cover)
+})
+
 test('chase follows only a held attack, respects target class and stops when steering',()=>{
   const {g,p,e}=duel({chase:'close'})
   e.x=56

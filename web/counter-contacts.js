@@ -14,6 +14,15 @@ import {defenseMultiplier} from './mitigation.js'
 import {bossMultiplier} from './river-rewards.js'
 import {frozenBonus} from './common.js'
 import {frostscarRadius,nextSpark,weaponDamage} from './weapons.js'
+import {chargeLanding} from './arthur.js'
+import {dianPoint} from './dian-motion.js'
+import {cleaveMotion} from './dian-wei.js'
+
+export function contactOrigin(u,v,t,impact){
+  if(u.empowered>t&&u.hero.id===129)return dianPoint(cleaveMotion(u,v,t),impact)
+  if(u.charge>t)return chargeLanding(u,v)
+  return u
+}
 
 // Skip geometry and damage work for ordinary single-target attacks.
 const volley=(u,t)=>u.hero.id===169&&u.multi>t&&stacks(u,t)===3
@@ -22,11 +31,11 @@ const spreadsOnHit=(u,t)=>sunpoolActive(u,t)||u.master?.scar&&u.master.until>t||
   u.sparks===2&&u.weapons?.has(1135)
 export const canSpread=(u,t)=>spreadsWithoutContact(u,t)||spreadsOnHit(u,t)
 
-function splashes(g,u,contact,tempest,add){
+function splashes(g,u,contact,tempest,add,include){
   const {target:v,at:[at]}=contact
   const {scar,chain}=weaponDamage(u,v,at)
   function extra(target,power,source,magic=false){
-    if(target?.hero&&target.counterUntil>g.time&&!g.concealed(target,u.team))
+    if(target?.hero&&include(target)&&!g.concealed(target,u.team))
       add(target,{u,at,power,secondary:true,magic,tempest,source})
   }
   if(scar)for(const e of g.enemies(u,frostscarRadius,v))if(e!==v)extra(e,scar,'Frostscar')
@@ -62,10 +71,9 @@ function farmHits(g,v,hits){
   return events
 }
 
-// Resolve each victim's shields and remaining health independently, even
-// when a weapon hit and a copied arrow land on the same enemy. Merge the
-// results by time before applying recovery or spending the shooter's shields.
-export function counterContacts(g,u,v,d){
+// Project contacts before shield absorption. A hit can draw tower
+// fire even if a shield prevents it from returning any damage.
+export function attackHits(g,u,v,d,include){
   const t=g.time,targets=new Map()
   const plan=canSweep(u)&&swingPlan(u,v,t)
   const contacts=plan?meleeHits(g,u,v,d,plan):attackContacts(g,u,v,d)
@@ -103,18 +111,27 @@ export function counterContacts(g,u,v,d){
       at=times[i]
       return at!=null
     },()=>{tempest=gainTempest(tempest)},contact===roll,contact.power)
-    if(contact===roll&&spreadsOnHit(u,t))splashes(g,u,contact,tempest,add)
+    if(contact===roll&&spreadsOnHit(u,t))splashes(g,u,contact,tempest,add,include)
   }
   if(volley(u,t)){
     const {arrows}=strike(g,u,v,basePower(u,t))
     for(const target of volleyTargets(g,u,v)){
-      if(!target.hero||!(target.counterUntil>t))continue
+      if(!target.hero||!include(target))continue
       const at=impactTime(t,volleyImpact(u,v,target,attackRate(u,t)))
       const stacksAtHit=at<contacts[0].at[0]?tempestStacks(u,t):tempest
       for(const arrow of arrows)add(target,{u,at,power:arrow.damage/2,secondary:true,source:'Volley',tempest:stacksAtHit})
     }
   }
-  if(!Array.from(targets.keys()).some(e=>e.counterUntil>t))return []
+  return {targets,plan}
+}
+
+// Resolve each victim's shields and remaining health independently, even
+// when a weapon hit and a copied arrow land on the same enemy. Merge the
+// results by time before applying recovery or spending the shooter's shields.
+export function counterContacts(g,u,v,d){
+  const t=g.time,reflecting=e=>e.counterUntil>t
+  const {targets,plan}=attackHits(g,u,v,d,reflecting)
+  if(!Array.from(targets.keys()).some(reflecting))return []
   const contactsByTime=[]
   for(const [target,hits] of targets){
     const until=!(target.counterUntil>t)?0:counterWitnessed(target,u.team)?target.counterUntil:Infinity

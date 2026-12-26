@@ -57,6 +57,7 @@ import {secureObjective,reserveSmite,stealSpeed,escapeFlash,rescueTeam,combatSpe
 import {dispelEquipped,dispelPlan} from './dispel.js'
 import {shroudThreat,windsThreat,moonEquipped,moonThreat} from './defensive-skills.js'
 import {cutOffAtBase,evadeDefense} from './tower-escape.js'
+import {drawsFire,losesCover} from './tower-risk.js'
 import {retreatPoint,pursuitHeading,kite,waitOutCounter,kiteCamp,campApproach,helpFirstBuff,primedAttack,rotation,unsafeEngage,unsafeCharge,inPosition,jungleThreat,openingGank,trackGank,observeMovement,combatAim,throughWinds,openRival,timeMoonExit,barrageTarget,alignBarrage,evadeSpell,evadeProjectile} from './bot-combat.js'
 import {coverFire,farmSpacing} from './bot-marksman.js'
 import {breakStealth,traceTick,traceGrace} from './traceless.js'
@@ -595,7 +596,7 @@ export class Match{
   // Attack-move and idle attacks share these filters. A direct press
   // still allows an early swing, or a deliberate pull at a neutral camp.
   canAutoAttack(u,v){
-    return (!v.buff||v.aggro===u)&&!basicBlocked(u,v,this.time)&&!unsafeCounter(this,u,v)
+    return (!v.buff||v.aggro===u)&&!basicBlocked(u,v,this.time)&&!unsafeCounter(this,u,v)&&!losesCover(this,u,v)
   }
   // Bots can still contest a protected hero with a ready spell in range.
   canPressure(u,v){
@@ -843,7 +844,6 @@ export class Match{
     const candidates=neutral?this.units:this.laneEnemies(u.team)
     for(const v of candidates){
       if(heroesOnly&&!v.hero)continue
-      if(automatic&&!this.canAutoAttack(u,v))continue
       const distance=enemyDistance(u,v,u,r,this.time)
       if(distance<0)continue
       if(v.buff&&u!==human&&u.camp!==v&&!(v.sideObjective&&u.hero&&u.lane===(v===this.sprite?0:2)))continue
@@ -854,6 +854,7 @@ export class Match{
       const d=distance+(v.hero?(u.hero?-3-focusBonus(this,u,v):4):0)
       if(!siegeTarget&&d>=cost)continue
       if(structure&&this.locked(v)||this.concealed(v,u.team,null,u))continue
+      if(automatic&&!this.canAutoAttack(u,v))continue
       if(siegeTarget)return v
       best=v;cost=d
     }
@@ -941,7 +942,7 @@ export class Match{
       }
     }
     if(v.hero&&u.hero&&targetable(u,this.time)){
-      for(const d of this.defenses)if(d.team===v.team&&alive(d)&&dist(d,v)<=d.range&&dist(d,u)<=d.range&&!d.focus?.hero){
+      for(const d of this.defenses)if(drawsFire(d,u,v)){
         d.focus=u;d.focusAt=this.time;d.chain=0
       }
     }
@@ -1609,7 +1610,7 @@ export class Match{
     let best=null,cost=Infinity,nearest=Infinity
     for(const v of this.units){
       if(!v.hero&&(heroesOnly||preferHero&&best?.hero))continue
-      if(!attack&&v.invulnerable>this.time||automatic&&!this.canAutoAttack(u,v))continue
+      if(!attack&&v.invulnerable>this.time)continue
       const distance=enemyDistance(u,v,origin,radius,this.time)
       if(distance<minimum)continue
       const score=v.hero&&mode==='weak'?v.hp/v.max:v.hero&&mode==='absolute'?v.hp:distance
@@ -1617,6 +1618,7 @@ export class Match{
       const promote=preferHero&&v.hero&&!best?.hero
       if(!promote&&(score>cost||score===cost&&distance>=nearest))continue
       if(buildings(v)&&(!allowBuildings||this.locked(v))||this.concealed(v,u.team))continue
+      if(automatic&&!this.canAutoAttack(u,v))continue
       best=v;cost=score;nearest=distance
     }
     return best

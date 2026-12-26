@@ -1197,7 +1197,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(!game.practice&&!game.replay&&defenseCache.t===t&&defenseCache.px===player.x&&defenseCache.py===player.y&&
        defenseCache.hp===player.hp&&defenseCache.fx===fx&&defenseCache.fy===fy&&defenseCache.warn===warn)return defenseCache
     defenseCache.t=t;defenseCache.px=player.x;defenseCache.py=player.y;defenseCache.hp=player.hp
-    defenseCache.fx=fx;defenseCache.fy=fy;defenseCache.warn=warn;defenseCache.refT=-1
+    defenseCache.fx=fx;defenseCache.fy=fy;defenseCache.warn=warn
     const active=!game.replay&&game.winner==null&&player.hp>0
     defenseCache.tower=active&&warn?towerDanger(game,flashPoint):undefined
     defenseCache.pit=active&&warn?riverWarning(game,flashPoint):undefined
@@ -1427,11 +1427,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         }
       }
     }
-    if(threats.refT!==t||threats.refSel!==selected||game.practice){
-      threats.refT=t;threats.refSel=selected
-      threats.reflection=!game.replay&&game.winner==null&&player.hp>0&&threats.warn?counterWarning(game,selected):undefined
-    }
-    const reflection=threats.reflection
+    // A secondary target can move or enter fog without a new primary
+    // selection. Refresh with the rings, even on a paused match clock.
+    const reflection=counterWarning(game,selected)
     if(reflection)labels.push(reflection)
     const shot=threats.shot
     if(shot)labels.push(drawShotWarning(shot))
@@ -1491,7 +1489,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       labels.push(tower?.d===d&&tower.locked?label+' · '+impactCountdown(tower.at,t):label)
       ctx.restore()
     }
-    return occupied=>{
+    return (occupied,risk)=>{
       if(exitMarker)occupied.push(exitMarker)
       if(timed&&(incoming||tower?.d)&&(px<0||px>w||py<0||py>h)){
         const box=drawRemoteFire(hud,px,py,safeField,barControls,occupied,flight,tower,t)
@@ -1499,7 +1497,14 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       }
       if(incoming)drawLabel(incoming,true,occupied)
       for(const label of labels)drawLabel(label,false,occupied)
-      return !!(incoming||exitMarker||labels.length)
+      if(risk){
+        const sources=Object.values(risk)
+        const action=sources.length>1?'Marked attacks draw ':
+          risk.basic?'Attack draws ':risk.minion?'Last hit draws ':'Splash draws '
+        const source=sources.every(name=>name===sources[0])?sources[0]+' ':''
+        drawLabel(action+source+'fire',false,occupied)
+      }
+      return !!(incoming||exitMarker||labels.length||risk)
     }
   }
   function petal(x,y,k,size,angle){
@@ -3195,7 +3200,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       ctx.beginPath();ctx.arc(...point,4,0,7);ctx.fillStyle=colors[shot.u.team]||"#ffd982";ctx.fill()
     }
     // Keep incoming fire warnings above the Canvas structure portraits.
-    const danger=drawWarnings(occupied)
+    const hints=attackHints?.(lanePreviews)
+    const danger=drawWarnings(occupied,hints?.risk)
     // Ground labels stay close to their targets even if the health bar
     // is above the viewport. Keep clear of controls, heroes and warnings.
     function groundLabel(point,text,color,offset){
@@ -3213,12 +3219,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     const finalCrystal=!game.replay&&!game.botPlayer&&game.settings.lastHitHints!==false&&crystalFinish(game,player)
     // Use the same draw's health previews and the helmet's actual target.
-    const lastHit=attackHints?.(lanePreviews)
+    const lastHit=hints?.lastHit
     if(finalCrystal&&sight.sees(finalCrystal)&&(!game.settings.advanced||game.auxiliaryTarget('tower')===finalCrystal)){
       const title=w<400?'Final hit':'Final hit ready'
       groundLabel(finalCrystal,title+' · '+Math.ceil(finalCrystal.hp)+' HP','#ffe087',s*1.4)
     }else if(lastHit?.unit&&!game.input.aiming&&!game.input.preview&&sight.sees(lastHit.unit)){
-      groundLabel(lastHit.unit,'Last hit · '+lastHit.gold+'g','#96faff',s*1.1)
+      groundLabel(lastHit.unit,'Last hit · '+lastHit.gold+'g',hints.risk?.minion?'#ffb18a':'#96faff',s*1.1)
     }
     if(campHint)groundLabel(campHint.point,campHint.text,campHint.color,1.45*s*aspect+14)
     if(dewTip){

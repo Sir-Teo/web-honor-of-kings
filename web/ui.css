@@ -1405,6 +1405,13 @@ dialog:has(.gallery){
 #combat #attackTower{background-image:url(assets/attack-tower.png)}
 #combat #attackTower.finalHit>.attackLight{display:none}
 #combat #attackTower.finalHit>b{box-shadow:0 0 0 2px #ffe395,0 0 13px 3px #ffa324b0;filter:brightness(1.45)}
+#combat :is(#attack,.aux)[data-tower-risk]>b{outline:2px solid #ff945f;outline-offset:1px}
+#combat :is(#attack,.aux)[data-tower-risk]>b::after{
+  content:'!';position:absolute;top:10%;left:86%;translate:-50% -50%;display:grid;place-items:center;
+  font:bold clamp(12px,calc(var(--b)*.24),16px)/1 sans-serif;width:1.15em;height:1.15em;
+  color:white;background:#a63919;border:1px solid #ffb68b;border-radius:50%;text-shadow:0 1px 2px #530900
+}
+.battle:not(.desktop) #combat #lastHit[data-tower-risk]>b::after{left:25%;top:4%}
 .desktop #combat .aux{order:2;width:calc(.82 * var(--key));height:calc(.82 * var(--key))}
 @media(max-width:1000px){.desktop #keys{display:none}}
 @media(max-width:700px){.desktop #vitals{display:none}.desktop #dock{--key:min(7.8vw,50px)}}

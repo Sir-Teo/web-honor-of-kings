@@ -590,6 +590,36 @@ test('a covered melee bot hits the tower when its minion swing would strike a de
   }
 })
 
+test('piercing shots and Volley redirect a risky last hit only when the tower shot is safe',()=>{
+  for(const id of [110,112,169])for(const aligned of [false,true]){
+    const {g,u,e,act}=duel(id,6)
+    const tower=g.defenses.find(t=>t.team===1&&t.lane===1&&t.tier===3)
+    Object.assign(tower,aligned?{x:55,y:50}:{x:50,y:55})
+    const cover=g.add(0,'minion',tower,4000,20,1)
+    const m=g.add(1,'minion',{x:53,y:50},50,20,1)
+    m.lane=u.lane
+    Object.assign(u,{cd:[100,100,100],commonReady:100})
+    if(id===112)u.barrage=true
+    if(id===169)Object.assign(u,{multi:82,chastise:3,chastiseUntil:82})
+    const order=aligned?'leave':tower
+    // A defense between targets can still switch to the attacker.
+    assert.ok(siege(g,u,m)===order)
+    tower.focus=cover
+    e.hiddenUntil=g.time+3
+    assert.equal(siege(g,u,m),null)
+    e.hiddenUntil=0
+    assert.ok(siege(g,u,m)===order)
+    assert.equal(siege(g,u,tower),aligned?'leave':null)
+    act()
+    if(aligned)assert.ok(u.x<50)
+    g.bot=()=>{}
+    for(let i=0;i<25;i++)g.tick(1/30)
+    assert.equal(tower.hp<tower.max,!aligned)
+    assert.equal(e.hp,e.max)
+    assert.ok(tower.focus===cover)
+  }
+})
+
 test('Tremor Smash stays outside tower fire and still hits the defender on all three contacts',()=>{
   const {g,u,e}=duel(105,5)
   const d=g.defenses.find(t=>t.team&&t.lane===1&&t.tier===3)
