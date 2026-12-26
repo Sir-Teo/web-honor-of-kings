@@ -33,16 +33,31 @@ test('melee and ranged walks reach all sixteen camps on time without pulling a p
       }
       assert.equal(g.input.order,null)
       assert.ok(Math.abs(g.time-start-eta)<.06)
-      assert.ok(dist(p,c)<p.range)
       assert.equal(campWalkPlan(g,c).seconds,0)
       g.playerActions(1/30,false)
       for(const m of pack){
-        assert.ok(clearLine(p,m)&&dist(p,m)>2.9)
+        assert.ok(clearLine(p,m)&&dist(p,m)>2.9&&dist(p,m)<p.range,m.buff+' side '+c.side)
         assert.ok(!m.aggro&&m.hp===m.max)
       }
       count++
     }
     assert.equal(count,16)
+  }
+})
+
+test('Wukong can hold Attack at either boar entrance and finish the pair with Chase off',()=>{
+  for(const side of [0,1]){
+    const g=new Match(heroes.find(h=>h.id===167),{chase:'off'}),p=g.player
+    g.bot=g.defend=()=>{}
+    g.wave=Infinity
+    g.time=30
+    const c=g.camps.find(m=>m.side===side&&m.buff==='boar')
+    const {goal}=campWalkPlan(g,c).stops[0]
+    Object.assign(p,goal)
+    Object.assign(g.input,{attack:true,attackMode:'basic',attackPressed:true})
+    while(g.time<70&&c.wild.pack.some(m=>m.life===1))g.tick(1/30)
+    assert.ok(c.wild.pack.every(m=>m.life===2))
+    assert.equal(dist(p,goal),0)
   }
 })
 
@@ -99,6 +114,7 @@ test('camp previews follow the public spawn and ignore a previous route and hidd
   g.order(g.camps[0].spawn,null,true,true)
   const before=structuredClone([g.input.order,p.route])
   Object.assign(c,{hp:1,x:50,y:50,face:{x:1,y:0},aggro:p,returning:true})
+  Object.assign(c.wild.pack[1],{hp:1,x:51,y:51,aggro:p,returning:true})
   p.range+=2
   assert.deepEqual(campWalkPlan(g,c),plan)
   p.stun=g.time+3

@@ -121,13 +121,15 @@ The APK’s two PVP_16 navigation files share the same ground mesh with 980 vert
 
 On touch screens, tap **Walk** by the shop or minimap to follow your opening guide. The button shows your destination and estimated walking time. Junglers stop within basic attack range of the Azure Golem. Watch the [camp countdown](map.md#jungle-camps), then hold **Attack** or **Space** when it appears at 0:30. Roamers join their Farm Lane ally. Drag the joystick to take over, or tap **Stop** at its center. If the guide is still active, you can tap **Walk** again to rejoin it from your current position. On desktop, press **End**.
 
+After you finish an allied jungle pack, look for the next camp beside the shop or in the desktop key list. The gold dotted line on the minimap previews the walk. Tap **Walk** or press **End** to accept. You can ignore the offer and keep playing. See [jungle camps](map.md#jungle-camps) for when this shortcut appears.
+
 Right-click either map to walk. **M** opens the large map. **Shift + right-click** on a map or the field adds a stop. The large map shows the remaining count and marks the next stop with the largest circle. **Backspace** removes the last queued stop without interrupting the current walk or attack-move. **Esc** closes the map and keeps you moving. **X** stops the route. WASD takes over immediately.
 
 Tap **+** or press **M**, then choose **Route**. Select **Walk** or **Attack-move**. Hold the map to preview the path, slide to adjust the destination and lift to start moving. Slide outside the map before lifting to cancel. You can also tap the opening lane badge, a visible Healing Dew flower or a friendly Vision Spirit. The small minimap still controls the camera.
 
 Turn on **Queue** to add several stops. Your hero starts moving as soon as you place the first stop. You can switch between Walk and Attack-move for each leg. **Undo** removes the last waiting stop. **Stop** cancels the route. **Done** closes the map and keeps the route. Reopening the map always starts on **Team signals**.
 
-On touch screens, **Stop** appears in the center of the joystick while you follow a route. The time below it estimates travel to the final stop, including queued legs. Teal means Walk and amber means Attack-move. Tap **Stop** to cancel the whole route without taking a step in another direction. Drag from the same spot to steer. The control disappears when you arrive.
+On touch screens, **Stop** appears in the center of the joystick while you follow a route. The time below it estimates travel to the final stop, including queued legs and the time before an attack or cast lets you move. Teal means Walk and amber means Attack-move. Tap **Stop** to cancel the whole route without taking a step in another direction. Drag from the same spot to steer. The control disappears when you arrive.
 
 Turn on **Avoid towers** to route new stops around enemy towers, the crystal and the spring. Red rings show their firing ranges. If a stop is inside a ring or no detour is available, the map shows a red cross and keeps your existing route. If you start inside a ring, your hero can move outward. The setting applies to each new leg, including right-clicks on the Route tab. Leaving the tab resets the switch and keeps the orders you already placed.
 

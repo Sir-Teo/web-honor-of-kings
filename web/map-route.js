@@ -3,6 +3,7 @@ import {guardDuration} from './fountain.js'
 import {crossesRing} from './ground-route.js'
 import {mapStop,enemyRanges} from './tower-route.js'
 import {travelClock} from './travel-time.js'
+import {swingWalkStart} from './attack-motion.js'
 
 const tools=[
   ['walk','Walk','M5 18L19 4M8 4H19V15M3 13V21H11'],
@@ -50,7 +51,9 @@ export function routeDefenses(g,plan){
 export function travelSeconds(g,plan,append){
   let u=g.player
   const waiting=awaitingSpawn(g)
-  let seconds=Math.max(0,(u.stun||0)-g.time,(u.walkFrom||0)-g.time)
+  // Smite can finish a camp while an attack or cast still holds the hero.
+  // Wait only until movement unlocks, even if the recovery lasts longer.
+  let seconds=Math.max(g.time,u.stun||0,u.walkFrom||0,u.shotReady||0,swingWalkStart(u)??0)-g.time
   if(waiting){
     // Estimate on a copy so the speed boost and the origin match the
     // first living tick without moving the defeated hero or granting sight.

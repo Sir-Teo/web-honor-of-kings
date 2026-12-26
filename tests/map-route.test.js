@@ -4,6 +4,7 @@ import {Match,dist} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {planStops,travelSeconds,routeDefenses} from '../web/map-route.js'
 import {openingGuide,openingStops,followOpening} from '../web/lanes.js'
+import {campWalkPlan} from '../web/camp-route.js'
 
 function arrival(g){
   const start=g.time
@@ -28,6 +29,33 @@ test('all heroes leave the spring at the predicted speed and reach two stops on 
     const actual=arrival(g)
     assert.ok(Math.abs(actual-seconds)<.06,hero.name+' '+actual+' vs '+seconds)
     assert.ok(dist(g.player,points.at(-1))<1e-6)
+  }
+})
+
+test('a camp walk after Smite waits for a planted attack or cast but lets Ying walk through her swing',()=>{
+  for(const id of [167,152,538]){
+    const g=new Match(heroes.find(h=>h.id===id)),u=g.player
+    g.bot=g.defend=()=>{}
+    g.wave=Infinity
+    const camp=buff=>g.camps.find(c=>c.side===u.team&&c.buff===buff)
+    const azure=camp('azure')
+    Object.assign(u,{x:azure.x-2,y:azure.y,common:'smite'})
+    g.time=899/30
+    g.tick(1/30)
+    azure.hp=500
+    if(id===152)assert.ok(g.cast(u,0,{x:1,y:0,distance:2}))
+    else g.attack(u,azure)
+    assert.ok(u.swingMotion||u.shotReady>g.time)
+    assert.ok(g.useCommon(u))
+    assert.equal(azure.hp,0)
+    const plan=campWalkPlan(g,camp('lizard')),start=g.time
+    const eta=travelSeconds(g,plan,false)
+    g.orderStops(plan.stops,false)
+    assert.equal(travelSeconds(g,null,true),eta)
+    while(g.input.order&&g.time<start+5)g.tick(1/30)
+    assert.ok(dist(u,plan.stops[0].goal)<1e-7)
+    assert.ok(Math.abs(g.time-start-eta)<.04,u.hero.name)
+    assert.equal(plan.seconds,Math.ceil(g.time-start))
   }
 })
 

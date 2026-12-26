@@ -79,16 +79,20 @@ export function cancelBasicWindup(g,u){
   u.swingMotion=null
 }
 
-// Hold the support foot through the strike or last hand release. When
-// contact falls inside a tick, use the rest of that tick for walking.
+// Hold the support foot through the strike or last hand release.
 // Ying has moving attack clips. Luban steers to break his own barrage.
 // Dashes and other scripted movement have separate travel timelines.
-export function swingWalkTime(u,t,dt){
+export function swingWalkStart(u){
   const m=u.swingMotion
   if(!m||u.hero.id===538||m.strafe!=null||m.start!==u.attackAt||m.action!==u.action||
-     !m.melee&&m.first==null)return dt
-  const resume=m.walkAt??m.contact
-  return resume<=t-dt?dt:Math.max(0,t-resume)
+     !m.melee&&m.first==null)return
+  return m.walkAt??m.contact
+}
+
+// When contact falls inside a tick, use the rest of that tick for walking.
+export function swingWalkTime(u,t,dt){
+  const resume=swingWalkStart(u)
+  return resume==null||resume<=t-dt?dt:Math.max(0,t-resume)
 }
 
 // Record the first step after impact on the simulation clock. Releasing the

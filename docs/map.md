@@ -12,6 +12,12 @@ In 5v5, the nearest visible camp shows a ring during the last 20 seconds before 
 
 Junglers who arrive early at their Azure Golem see **Hold Attack** or **Hold Space** when a basic attack can hit it. With precise touch targeting, tap **Attack**. A single tap on the 0:30 spawn tick works. An earlier tap expires without starting a fight.
 
+After your first clear of an allied camp, **Walk** can suggest another stop for nine seconds. The opening route follows Azure Golem, Lizard, Cheetah, Tusked Boar, Crimson Golem and Fire Beak. You must land the last hit on the final member of the pack. The shortcut skips known clears. A suggestion in fog points to a spawn site and cannot confirm whether the monsters are there. At Cheetah and Tusked Boar, the route ends within reach of both starting positions even with Chase off.
+
+The shortcut is for junglers below level 4 during the first two minutes. It hides at low health, near visible enemies or if the route would cross enemy defenses. Starting a new fight dismisses it. To hide camp suggestions and countdown rings, turn off **Last-hit, tower, camp and sharing hints**.
+
+The expanded minimap shows one opening timer for each of the 16 camps. The compact minimap shows the golems during the final 15 seconds. Later respawn timers still require a witnessed clear.
+
 Compare solo gold across all eight camps. The selected camp shows XP, respawn time and visible health. Ordinary camps also show their base swipe or launch timings. Restarting a practice drill removes shots still flying to or from that pack. The estimate covers a full pack at the current clock and level, including your equipment and any catch-up XP. Combat rounds each monster separately and shares rewards with nearby allies. If you missed a clear in fog, the map keeps that timer hidden.
 
 Before 4:00, select either side to see the two areas protected by [Jungle Spirit’s Blessing](https://crypto-monsters.jp/otom-lingbao/en/field-guide/). An invading hero deals 15% less damage. The battle screen shows a debuff when you enter an enemy area. Check **Pause → Stats** for the penalty. The browser checks the attacker’s position at impact and applies the reduction to physical and magic damage. True damage, including Smite, keeps its usual value. The impact timing and true damage interaction are estimates for this version.

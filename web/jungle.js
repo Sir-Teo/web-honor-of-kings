@@ -68,7 +68,7 @@ export function wouldReset(camp,hero){
 
 const golemHP=6000
 // Clear the boars on the crossing so the second buff is fresh for a side-lane fight.
-const openingRoute=['azure','lizard','cheetah','boar','crimson','firebeak']
+export const openingRoute=['azure','lizard','cheetah','boar','crimson','firebeak']
 
 // Species, display name, estimated base health, attack, gold and XP.
 // Keep the solo lizard's camp economy together after removing the hatchling.
@@ -132,6 +132,13 @@ export function campReward(m,time){
 }
 
 export function payCamp(g,u,v){
+  // Life advances before rewards. Only the last witnessed kill of an
+  // original allied pack can offer the player the next opening stop.
+  if(u===g.player&&u.hero.lane==='Jungle'&&v.side===u.team&&v.life===2&&g.time<120&&
+     v.defeat?.visible&&(!v.wild||v.wild.pack.every(m=>!m.hp))){
+    const buff=v.wild?.pack[0].buff??v.buff
+    g.openingClear={buff,at:g.time,life:u.life}
+  }
   const {gold,xp}=campReward(v,g.time)
   return monsterReward(g,u,v,gold,xp)
 }
@@ -190,11 +197,12 @@ function circuitStart(u,camps){
 
 export function jungleTarget(g,u){
   const nearest=(best,c)=>!best||Math.hypot(u.x-c.x,u.y-c.y)<Math.hypot(u.x-best.x,u.y-best.y)?c:best
-  const objective=u.hp>u.max*.65&&g.bosses.filter(b=>b.hp).reduce(nearest,null)
-  if(objective)return objective
+  // Killing one pack member triggers a new choice even if its mate is still attacking.
   const available=g.camps.filter(c=>c.side===u.team&&c.hp&&!c.returning)
   const fighting=available.filter(c=>c.aggro===u).reduce(nearest,null)
   if(fighting)return fighting
+  const objective=u.hp>u.max*.65&&g.bosses.filter(b=>b.hp&&!b.returning).reduce(nearest,null)
+  if(objective)return objective
   if(u.level<4){
     for(const buff of openingRoute){
       const camp=available.find(c=>c.buff===buff)

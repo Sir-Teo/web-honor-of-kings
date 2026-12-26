@@ -830,8 +830,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const {left,top,right,bottom}=safeField
       const column={left,top:shopBottom,right:Math.min(right,shopIcon.left+rect.width+6),bottom}
       const beside={left,top:Math.max(top+3,shopIcon.top-rect.height-10),right:left+(right-left)*.46,bottom:shopIcon.top}
-      const blocks=barControls.concat(shop)
+      // Reuse the empty quick-buy row after a clear. Farther down or
+      // beside the minimap, the offer can obscure the next monster.
+      const row={left:shopIcon.right,top:shopIcon.top,right:Math.min(right,shopIcon.right+rect.width+6),bottom}
+      const blocks=shop.height?barControls.concat(shop):barControls
       const slot=openingWalk.style.position?rect:
+        radar.orders.campPlan&&topSlot(row,blocks,rect.width,rect.height,shopIcon.right,0,{depth:0,gap:2})||
         topSlot(column,blocks,rect.width,rect.height,shopIcon.left,0,{depth:0})||
         topSlot(beside,blocks,rect.width,rect.height,shopIcon.left,0,{depth:1})
       openingWalk.style.visibility=slot?'visible':'hidden'

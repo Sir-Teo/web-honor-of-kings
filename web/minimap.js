@@ -4,7 +4,7 @@ import {spiritVisible,spiritIcon,spiritDestination,spiritContact,watchRadius,dis
 import {visibleCoins} from './roaming.js'
 import {nextPit,rallyWindow} from './river.js'
 import {arrivingSite} from './river-clock.js'
-import {campSeconds} from './jungle.js'
+import {knownCampSeconds} from './jungle.js'
 import {primarySignal,raisedSignal} from './signal-recording.js'
 import {openingAvailable,openingStops,openingPlan,followOpening} from './lanes.js'
 import {commands,signalIcon,specialSignals,visibleTroop} from './signals.js'
@@ -339,14 +339,30 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
     }
   }
   function opening(){
-    if(!orders.available())return
+    const camp=orders.campPlan
+    if(!camp&&!orders.available())return
     ctx.save()
-    ctx.globalAlpha=Math.min(1,guide.until-game.time)
     ctx.beginPath()
-    for(const p of guide.points)ctx.lineTo(p.x*scale,p.y*scale)
+    if(camp){
+      const {goal,path}=camp.stops[0]
+      ctx.moveTo(camp.from.x*scale,camp.from.y*scale)
+      for(let i=path.length-1;i>=0;i--)ctx.lineTo(path[i].x*scale,path[i].y*scale)
+      ctx.lineTo(goal.x*scale,goal.y*scale)
+      ctx.strokeStyle='#13253b';ctx.lineWidth=5;ctx.stroke()
+    }else{
+      ctx.globalAlpha=Math.min(1,guide.until-game.time)
+      for(const p of guide.points)ctx.lineTo(p.x*scale,p.y*scale)
+    }
     ctx.strokeStyle='#ffe192';ctx.lineWidth=3;ctx.lineCap='round'
     ctx.setLineDash([4,8]);ctx.lineDashOffset=reduced?.matches?0:-game.time*22
     ctx.stroke()
+    if(camp){
+      const {goal}=camp.stops[0]
+      ctx.beginPath()
+      ctx.setLineDash([])
+      ctx.arc(goal.x*scale,goal.y*scale,6,0,2*Math.PI)
+      ctx.stroke()
+    }
     ctx.restore()
   }
   function walkRoute(order){
@@ -470,9 +486,11 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
       const pit=nextPit(game,unit)
       if(pit)countdown(unit.spawn,pit.seconds,pit.seconds<=rallyWindow?'#ffed96':'#ffffff')
     }
+    // The public opening time applies to every member. Draw just one
+    // clock per pack, and keep ordinary camps off the compact radar.
     for(const camp of game.camps){
-      if(camp.wild&&ctx.canvas.width===size)continue
-      countdown(camp.spawn,campSeconds(game,camp),camp.wild?'#ffe4ad':camp.buff==='azure'?'#80edff':'#ff9f86')
+      if(camp.wild&&(ctx.canvas.width===size||camp.wild.small))continue
+      countdown(camp.spawn,knownCampSeconds(game,camp),camp.wild?'#ffe4ad':camp.buff==='azure'?'#80edff':'#ff9f86')
     }
     for(const b of game.bosses)if(b.hp){
       const img=icons[b.buff+(b.dark?'-dark':'')]

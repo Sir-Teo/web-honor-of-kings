@@ -1,4 +1,6 @@
 import {travelSeconds} from './map-route.js'
+import {campWalkPlan,nextCamp} from './camp-route.js'
+import {campName} from './jungle.js'
 
 // The thumb and the stop control share the same contact. The stick owns
 // capture so a drag can take over without a second press or a new origin.
@@ -44,49 +46,69 @@ export function routeStop(stick,g,beforeAction){
   }
   button.onclick=e=>{if(!e.detail)action().activate(e)}
   function tap(e){
-    if(e.target===button&&shown&&shown===g.input.order)return action()
+    // The order may have changed since the last paint. Reserve the tap
+    // even then, or a press off center starts steering the fixed stick.
+    if(e.target===button)return action()
   }
   return {update,tap}
 }
 
-// Offer the same opening stops as End, without taking a tap away from
-// scouting or steering. A stale press cannot replace a newer command.
+// Keep a physical press bound to the route the player saw, even when
+// the release advances the simulation past a camp clear or expiry.
 export function openingWalk(button,g,orders,bind,beforeRoute,idle){
   const {player:u,input}=g,lane=u.hero.lane
-  const destination=lane==='Jungle'?'Azure Golem':lane==='Roaming'?'Farm Lane':lane
-  button.querySelector('strong').textContent=destination
-  const time=button.querySelector('time')
-  let offer,next=0
-  const available=()=>!g.replay&&!g.botPlayer&&g.winner===null&&orders.available()&&idle()&&
-    !u.recall&&!u.teleport&&g.portal.channel?.u!==u&&!(u.moonUntil>g.time||u.stun>g.time)&&
-    !input.attack&&!input.bufferedAttack&&!input.bufferedSkill&&!input.precision&&!input.move.x&&!input.move.y
+  const opening=lane==='Jungle'?'Azure Golem':lane==='Roaming'?'Farm Lane':lane
+  const title=button.querySelector('strong'),time=button.querySelector('time')
+  let offer,target,next=0
+  function destination(){
+    if(g.replay||g.botPlayer||g.winner!==null||!idle()||u.recall||u.teleport||g.portal.channel?.u===u||
+       u.moonUntil>g.time||u.stun>g.time||input.attack||input.bufferedAttack||
+       input.bufferedSkill||input.precision||input.move.x||input.move.y)return
+    return orders.available()?orders:nextCamp(g)
+  }
   function hide(){
     if(!button.hidden)button.hidden=true
-    offer=null
+    offer=target=orders.campPlan=null
   }
-  function update(){
-    if(!available())return hide()
-    if(!offer||offer.from.x!==u.x||offer.from.y!==u.y){
-      offer=orders.openingPlan()
-      if(!offer)return hide()
+  function update(desktop=false){
+    const key=destination()
+    if(!key||desktop&&key===orders)return hide()
+    const camp=key!==orders
+    if(!offer||target!==key||offer.from.x!==u.x||offer.from.y!==u.y){
+      target=key
+      offer=camp?campWalkPlan(g,key):orders.openingPlan()
+      if(!offer||offer.risk)return hide()
+      orders.campPlan=camp?offer:null
+      if(camp){
+        const {path,goal}=offer.stops[0],first=path.at(-1)??goal
+        const angle=Math.atan2(first.y-u.y,first.x-u.x)+Math.PI/4
+        button.querySelector('svg').style.transform='rotate('+angle+'rad)'
+      }
       next=0
     }
-    if(g.time<next)return
-    next=g.time+.25
-    const eta=travelSeconds(g,offer,false)
-    if(!Number.isFinite(eta))return hide()
-    const seconds=Math.ceil(eta),text='~'+seconds+'s'
-    if(text!==time.textContent){
-      time.textContent=text
-      button.setAttribute('aria-label','Walk to '+destination+', about '+seconds+' seconds')
+    if(g.time>=next){
+      next=g.time+.25
+      const eta=travelSeconds(g,offer,false)
+      if(!Number.isFinite(eta))return hide()
+      const seconds=Math.ceil(eta),text='~'+seconds+'s',name=camp?campName(key):opening
+      if(text!==time.textContent||title.textContent!==name){
+        title.textContent=name
+        time.textContent=text
+        button.setAttribute('aria-label','Walk to '+name+', about '+seconds+(seconds===1?' second':' seconds'))
+      }
     }
-    button.hidden=false
+    if(button.hidden!==desktop)button.hidden=desktop
   }
-  bind(button,(e,pressed)=>{
-    if(!pressed||pressed!==offer||!available()||beforeRoute(e,true)!==true)return
-    if(!available()||pressed.from.x!==u.x||pressed.from.y!==u.y)return
+  function activate(e,pressed){
+    if(!pressed||pressed!==offer||destination()!==target||beforeRoute(e,true)!==true)return
+    if(pressed!==offer||destination()!==target||pressed.from.x!==u.x||pressed.from.y!==u.y)return
     g.orderStops(pressed.stops,false)
+    if(orders.campPlan)g.openingClear=null
     hide()
-  },()=>offer)
+    return true
+  }
+  bind(button,activate,()=>offer)
+  update.followCamp=e=>!!orders.campPlan&&activate(e,offer)
+  update.campLabel=()=>orders.campPlan?title.textContent+' · '+time.textContent:''
   return update
 }

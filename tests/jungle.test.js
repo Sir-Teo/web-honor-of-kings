@@ -7,6 +7,7 @@ import {open} from '../web/nav.js'
 import {campSites} from '../web/assets/terrain/camps.js'
 import {wouldReset} from '../web/jungle.js'
 import {inPosition} from '../web/bot-combat.js'
+import {riverTick} from '../web/river.js'
 
 test('both 5v5 sides use reachable APK placements with separate cub and piglet transforms',()=>{
   const g=new Match(heroes[0])
@@ -145,6 +146,34 @@ test('ordinary camps share aggression and respawn only after the last member fal
     g.time=179;g.golem(u,0)
     assert.ok(u.hp===u.max&&u.hp>u.wild.base&&!u.defeat&&!u.aggro)
   }
+})
+
+test('a jungler finishes the surviving boar before leaving for a newly spawned river boss',()=>{
+  const g=new Match(heroes[0]),boss=g.bosses[0]
+  const u=g.heroes.find(h=>h.hero.lane==='Jungle')
+  const [boar,piglet]=g.camps.find(c=>c.side===u.team&&c.buff==='boar').wild.pack
+  g.time=boss.deadUntil
+  for(const m of [boar,piglet])g.golem(m,0)
+  Object.assign(u,boar.spawn,{camp:boar,commonReady:Infinity})
+  g.hurt(u,boar,boar.hp,false,true)
+  riverTick(g,boss,0)
+  assert.ok(piglet.aggro===u)
+  g.bot(u,1/30)
+  assert.equal(u.camp?.buff,'piglet')
+  g.hurt(u,piglet,piglet.hp,false,true)
+  g.bot(u,1/30)
+  assert.equal(u.camp?.buff,boss.buff)
+})
+
+test('a jungler dropping a returning boss chooses another live pit',()=>{
+  const g=new Match(heroes[0]),[near,far]=g.bosses
+  const u=g.heroes.find(h=>h.hero.lane==='Jungle')
+  g.time=near.deadUntil
+  for(const b of g.bosses)riverTick(g,b,0)
+  Object.assign(u,near.spawn,{camp:near})
+  near.returning=true
+  g.bot(u,1/30)
+  assert.equal(u.camp?.buff,far.buff)
 })
 
 test('camp warnings and reset use the same hero and monster boundaries',async()=>{

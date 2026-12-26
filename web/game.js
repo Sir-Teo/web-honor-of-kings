@@ -915,6 +915,10 @@ export class Match{
     }
     if(u.buff&&v.jungle&&!pure)damage*=.75
     if(u.hero&&v.hero&&u.team!==v.team)u.heroCombat=v.heroCombat=this.time
+    // A final quill or venom shot from the cleared pack still deals
+    // damage. Only a new fight retires the next walking suggestion.
+    if(showHit&&this.openingClear&&!(u.wild&&!u.hp&&u.side===this.player.team&&
+       u.wild.pack[0].buff===this.openingClear.buff))this.openingClear=null
     if(u.hero)u.lastFight=this.time
     if(v.hero)v.lastFight=this.time
     if(!pure)damage=adjustedDamage(this,u,v,damage)

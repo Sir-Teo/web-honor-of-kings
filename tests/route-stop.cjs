@@ -77,6 +77,22 @@ async function run(){
       await touch('touchEnd')
       assert.ok(await p.evaluate(()=>fresh&&fresh===game.input.order))
       await p.waitForSelector('#routeStop:not(.attackMove)')
+      if(mode==='fixed'){
+        // Replace the order after hit testing but before the press bubbles
+        // to the stick. No paint can refresh Stop between those handlers.
+        await stop.evaluate(button=>button.addEventListener('pointerdown',()=>{
+          game.order({x:50,y:50},null,false,true)
+          window.replacement=game.input.order
+        },{once:true}))
+        await touch('touchStart',{...center,x:center.x+14})
+        assert.ok(await p.evaluate(()=>{
+          step()
+          return window.replacement?.attackMove&&game.input.order===replacement
+        }),'an off-center tap on the old Stop must not steer')
+        await touch('touchEnd')
+        assert.ok(await p.evaluate(()=>game.input.order===replacement))
+        await p.waitForSelector('#routeStop.attackMove')
+      }
       await touch('touchStart',center)
       await touch('touchMove',{...center,x:center.x+32})
       await p.waitForSelector('#stick.steering')

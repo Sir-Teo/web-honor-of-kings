@@ -146,7 +146,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       <div class="health"><span></span><i></i><i></i><i></i><i></i></div>
       <div class="resource"><span></span></div></div></div>
     ${combatMarkup(pick,common,settings.advanced)}
-    <div id="keys"><b></b> Move<br><span class="keyModes"><span><b>Right-click</b> Move / attack<br><b>X</b> Stop &nbsp; <b>Esc</b> Menu</span><span><b>Right-click</b> Cancel aim<br><b>X</b> Stop &nbsp; <b>Esc</b> Cancel</span></span><span id="openingHint" hidden><br><b>End</b> Follow guide</span><span id="cycleHint"><br><b>L</b> Cycle target</span><span id="watchKeys"><b>&#96;</b> Auto view<br><b>7 8 9 0</b> Watch ally<br><b>← →</b> Cycle allies<br><b>K</b> Death recap</span></div>
+    <div id="keys"><b></b> Move<br><span class="keyModes"><span><b>Right-click</b> Move / attack<br><b>X</b> Stop &nbsp; <b>Esc</b> Menu</span><span><b>Right-click</b> Cancel aim<br><b>X</b> Stop &nbsp; <b>Esc</b> Cancel</span></span><span id="openingHint" hidden><br><b>End</b> <span>Follow guide</span></span><span id="cycleHint"><br><b>L</b> Cycle target</span><span id="watchKeys"><b>&#96;</b> Auto view<br><b>7 8 9 0</b> Watch ally<br><b>← →</b> Cycle allies<br><b>K</b> Death recap</span></div>
     </div><div id="announcement" role="status" aria-live="polite"></div><div id="status"><span></span><small id="scoreMessage" aria-live="polite" hidden><img hidden alt=""><b></b></small><small id="watchInfo"></small><div><button hidden id="deathRecap">Death recap</button><button hidden id="spawnRoute" aria-controls="signalMap">Route</button><button hidden id="spectate" aria-keyshortcuts="&#96;">Auto view</button></div></div><div id="buffs" role="group" aria-label="Active effects" aria-keyshortcuts="F3"></div>
     <aside id="effectInfo" hidden role="tooltip"><img alt=""><strong></strong><b></b><p></p><small></small></aside>
     </div>
@@ -1017,7 +1017,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   const stick=$('#stick')
   const stopRoute=routeStop(stick,g,beforeAction)
   const showOpening=openingWalk($('#openingWalk'),g,view.mapOrders,bindCommand,beforeRoute,()=>
-    !desktop()&&joystick==null&&aimOwner==null&&mapOwner==null&&!calls.open&&picker.hidden&&!dialog.open)
+    joystick==null&&aimOwner==null&&mapOwner==null&&!calls.open&&picker.hidden&&!dialog.open)
   // Measure travel and cancellation on the circular controls in CSS
   // pixels. Only the heading belongs on the tilted ground plane.
   function groundDirection(dx,dy){
@@ -1795,9 +1795,12 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       if(!e.repeat&&beforeRoute(e,false))routeOrder(g)?.queue?.pop()
       return
     }
-    if(k==='end'&&!recapOpen()&&picker.hidden&&aimOwner==null&&view.mapOrders.available()){
+    if(k==='end'&&!recapOpen()&&picker.hidden&&aimOwner==null&&(view.mapOrders.available()||view.mapOrders.campPlan)){
       e.preventDefault()
-      if(!e.repeat&&beforeAction(e)&&view.mapOrders.follow()){calls.close();showDesktop()}
+      if(!e.repeat&&(view.mapOrders.campPlan?showOpening.followCamp(e):beforeAction(e)&&view.mapOrders.follow())){
+        calls.close()
+        showDesktop()
+      }
       return
     }
     if(e.shiftKey&&k==='i'&&!calls.open){
@@ -2361,6 +2364,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
     g.input.inspectRoam=!!(p.roam?.skill&&aimOwner==null&&!calls.open&&picker.hidden&&!liveMenu&&
       !recapOpen()&&(roamHover&&desktop()||taps.holding(roam)))
+    const mouse=desktop()
+    showOpening(mouse)
     const {healing,healingAim,smiteAim,finish:finisherGuide,shotHint}=view.render()
     allies.preview(healingAim)
     // Reuse the visible ring and damage readout. Unaimed taps and blind
@@ -2386,8 +2391,6 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     attackRing(due-g.time,due-p.attackAt)
     const attackChanged=updateAttackForm()||shownHits!==p.hits
     shownHits=p.hits
-    const mouse=desktop()
-    showOpening()
     stopRoute.update(mouse)
     updateSkills(acc,queued,mouse)
     const {canFly,recallChanged,effectsChanged,aid,aidChanged}=updateUtilities(mouse,bindings,aimOwner!=null&&previewSlot===3?smiteAim:undefined,acc,finisherGuide)
@@ -2430,7 +2433,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     nextHud=now+100
     vote.update()
     allies.update(aid,healing??null,tether)
-    const opening=view.mapOrders.available()
+    const camp=showOpening.campLabel(),opening=!!camp||view.mapOrders.available()
+    const guideCaption=camp||'Follow guide'
+    if(openingHint.lastElementChild.textContent!==guideCaption)openingHint.lastElementChild.textContent=guideCaption
     if(openingHint.hidden===opening){
       openingHint.hidden=!opening
       cycleHint.hidden=opening||!settings.portraits
