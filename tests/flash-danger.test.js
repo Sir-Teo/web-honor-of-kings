@@ -153,6 +153,29 @@ test('a wounded bot walks out from the center before Flash can clear the hammer'
   assert.equal(u.taken,0)
 })
 
+test('bots can Flash a lethal slam above the low health threshold without reading hidden damage',()=>{
+  for(const mode of ['lethal','shield','expiring','outer','hidden','blocked']){
+    const g=new Match(hero(117),{autoAttack:false},null,heroes,null,'Standard',null,hero(166))
+    g.practice.ai=true
+    const [a,u]=g.heroes
+    Object.assign(a,{x:47.5,y:50,ranks:[6,6,3],bonus:{attack:mode==='outer'?120:350},revealed:30})
+    Object.assign(u,{x:50,y:50,speed:4,hp:u.max*.4,cd:[30,30,30]})
+    assert.ok(g.cast(a,1,{...east,distance:2.5}))
+    if(mode==='shield'||mode==='expiring')Object.assign(u,{shield:1700,shieldUntil:mode==='shield'?1:.7})
+    if(mode==='hidden')Object.assign(a,{revealed:0,hiddenUntil:3})
+    if(mode==='blocked')g.warn(a,u,10,.9,'grenade')
+    for(let i=1;i<22;i++){
+      g.tick(dt)
+      if(i<17)assert.equal(u.commonReady,0)
+    }
+    const dodge=mode==='lethal'||mode==='expiring'
+    assert.equal(u.commonReady>0,dodge,mode)
+    g.tick(dt)
+    assert.equal(u.taken===0,dodge,mode)
+    assert.equal(u.hp>0,dodge||mode==='shield'||mode==='outer',mode)
+  }
+})
+
 test('a low health bot dodges an imminent pulse, saving Flash if one step suffices',()=>{
   for(const nearEdge of [true,false]){
     const {g,u,step}=scene(110,0)

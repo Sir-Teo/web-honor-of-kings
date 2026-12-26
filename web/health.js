@@ -413,6 +413,15 @@ export async function healthBars(game,reduced){
     if(selection)bar(ctx,selection,-17*k,-22*k,220*k,70*k)
     bar(ctx,'Battle_bgHp',-56*k,-17*k,246*k,60*k)
     bar(ctx,'Battle_'+color+'Hp_v44',0,0,hp,16*k)
+    // Only shade HP that is at risk from the next defense volley.
+    // Leave the live shield pools and pending recovery separately visible.
+    if(b.impact?.remaining<u.hp&&b.impact.loss){
+      const from=hp-186*k*Math.min(b.impact.loss,u.hp-b.impact.remaining)/total
+      ctx.fillStyle=b.impact.lethal?'#ef4048':'#ed6447'
+      ctx.fillRect(from,0,hp-from,16*k)
+      ctx.fillStyle='#ffe3ae'
+      ctx.fillRect(from,0,Math.min(hp-from,1.25),16*k)
+    }
     const end=186*k*current/total
     // Magic damage consumes the violet section first. Physical and true
     // damage bypass it, including the finish markers below.

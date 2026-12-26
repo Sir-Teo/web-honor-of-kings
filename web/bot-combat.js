@@ -530,7 +530,7 @@ export function evadeSpell(g,u,dt){
     // Never let a near miss prevent escape from a second, direct hit.
     if(distance>w.radius){hold=true;continue}
     const heading=groundExit(g,u,w,at,dt)
-    if((!heading||heading.partial)&&dodgeFlash(g,u,w,at,dt))return true
+    if((!heading||heading.partial)&&dodgeFlash(g,u,w,at,dt,heading))return true
     if(!heading){
       if(distance>w.inner)hold=true
       continue

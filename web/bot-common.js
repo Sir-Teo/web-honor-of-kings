@@ -7,7 +7,7 @@ import {controlTargets} from './area-control.js'
 import {controlEnd,purifyBlast} from './purify.js'
 import {tickRate} from './match-clock.js'
 import {reactionTime} from './difficulty.js'
-import {teamAid} from './team-aid.js'
+import {incomingHits,projectSequence,teamAid} from './team-aid.js'
 import {activateRoam} from './roaming.js'
 import {basicBlocked} from './strikes.js'
 import {slowed} from './traits.js'
@@ -66,19 +66,31 @@ export function exposed(g,u,p,ignore){
     g.warnings.some(w=>w.team!==u.team&&dist(w,p)<=w.radius+.3&&visibleWarning(g,w,u))
 }
 
+// Include earlier hits and expiring shields, but only override the health
+// threshold if the visible strike we can escape delivers the lethal hit.
+function lethalStrike(g,u,zone,exit){
+  if(!zone.strike)return false
+  const hits=incomingHits(g,u)
+  const strike=hits?.find(hit=>hit.source===zone.strike)
+  if(!strike)return false
+  // A partial walk can still escape the higher damage at the center.
+  if(exit)strike.power=zone.strike.power({x:u.x+exit.x*exit.d,y:u.y+exit.y*exit.d})
+  return projectSequence(g,u,hits).some(({hit,hp})=>hit===strike&&hp===0)
+}
+
 // Save Flash for the last five ticks of a hit that walking cannot avoid.
 // Recheck every visible circle, even if the first warning was the only
 // one that had been visible long enough to trigger the dodge.
-export function dodgeFlash(g,u,zone,at,dt){
+export function dodgeFlash(g,u,zone,at,dt,exit){
   const t=g.time
-  if(u.common!=='flash'||at>t+.6+1e-8||u.recall||u.shroud>at&&zone.kind!=='impact'&&zone.kind!=='phantom'||!canUseCommon(g,u)||
-    u.hp+shieldTotal(u,t)>u.max*.35)return false
-  const control=zone.strike?.stun||zone.kind==='judgment'||zone.kind==='impact'
-  if(!(control&&!(u.indomitable>at))&&u.hp>u.max*.2)return false
+  if(u.common!=='flash'||at>t+.6+1e-8||u.recall||u.shroud>at&&zone.kind!=='impact'&&zone.kind!=='phantom'||!canUseCommon(g,u))return false
   if(u.immune>at&&['slam','grenade','air'].includes(zone.kind))return false
   const urgent=at<=t+5/tickRate+1e-8
   const wide=dt&&zone.radius+.3>=commonSkills.flash.reach
   if(!urgent&&!wide)return false
+  const control=zone.strike?.stun||zone.kind==='judgment'||zone.kind==='impact'
+  const low=u.hp+shieldTotal(u,t)<=u.max*.35&&(u.hp<=u.max*.2||control&&!(u.indomitable>at))
+  if(!low&&!lethalStrike(g,u,zone,exit))return false
   const zones=flashZones(g,u)
   if(!zones.some(entry=>entry.zone===zone))return false
   const threats=visibleThreats(g,u)

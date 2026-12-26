@@ -6,6 +6,8 @@ import {purchase,indexOf,sell} from '../web/equipment.js'
 import {selectActive,useActive} from '../web/active-items.js'
 import {canMoonguard} from '../web/moonguard.js'
 import {moonThreat} from '../web/defensive-skills.js'
+import {controlLock} from '../web/control.js'
+import {disable} from '../web/rewards.js'
 import {practiceCommand} from '../web/practice.js'
 import {startEnemyCast} from '../web/practice-cast.js'
 
@@ -93,6 +95,30 @@ test('Shroud, immunity, shields and Mana Shield change the deadline without spen
   assert.ok(useActive(g,h))
 })
 
+test('Moonguard warns and accepts the press on the tick its control lock clears',()=>{
+  for(const key of ['stun','silence']){
+    const {g,u,h,plan,step}=scene()
+    // 14/30 + 1 rounds just above tick 44. A lethal volley is in flight.
+    step(14)
+    disable(g,u,h,g.time+1,key)
+    step(12)
+    assert.ok(g.cast(u,1))
+    step(12)
+    assert.ok(g.cast(u,2))
+    step(5)
+    assert.ok(controlLock(h,g.time,'item'))
+    assert.equal(plan(),undefined)
+    assert.ok(!useActive(g,h))
+    step()
+    assert.equal(g.time,44/30)
+    assert.equal(controlLock(h,g.time,'item'),'')
+    assert.equal(plan()?.outcome,'KO',key)
+    assert.ok(useActive(g,h),key)
+    step(16)
+    assert.equal(h.hp,2100)
+  }
+})
+
 test('a selected and usable Splendor or Moon Goddess is required for a live warning',()=>{
   const {g,h,plan,step}=combo()
   step(4)
@@ -110,6 +136,9 @@ test('a selected and usable Splendor or Moon Goddess is required for a live warn
   assert.ok(purchase(h,indexOf(11311)))
   assert.ok(selectActive(h,11311))
   assert.ok(!plan())
+  h.stun=2
+  assert.ok(!canMoonguard(g,h),'Moonguard cannot inherit Dispel’s control exemption')
+  h.stun=0
   assert.ok(selectActive(h,1242))
   assert.ok(plan())
   sell(h,0)

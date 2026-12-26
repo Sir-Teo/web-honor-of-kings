@@ -1,4 +1,43 @@
-import {impactCountdown} from './match-clock.js'
+import {impactCountdown,impactTime} from './match-clock.js'
+import {defenseFlight} from './structures.js'
+import {projectSequence} from './team-aid.js'
+import {curtainReady} from './weapons.js'
+import {sanctuaryReady} from './sanctuary.js'
+
+// Predict just the first volley at the hero's current position. Later
+// shots may be seconds away after a blink. They still count in the alert.
+export function defenseAlert(g,timed=true){
+  const u=g.player,t=g.time
+  const first=timed&&g.shots.length?[]:undefined
+  const flight=defenseFlight(g.shots,u,timed?t:null,first)
+  if(!first?.length||g.botPlayer||g.replay||g.winner!=null)return flight
+  const {at}=flight
+  // A completed return changes the flight path. Keep the incoming
+  // indicator without treating a pending relocation as protection.
+  if(u.recall>t&&u.recall<at-1e-8||first.some(s=>!Number.isFinite(s.damage)))return flight
+  let remaining=u.hp,label,lethal=false,loss=0
+  if(g.practice?.guard.has(u)||u.teleportGuards||u.invulnerable>at||u.immune>at||
+     u.untargetableUntil>impactTime(t,0)){
+    label='Immune'
+  }else{
+    // Towers and crystals ignore ordinary armor. Fountain shots pass
+    // through the normal physical damage calculation.
+    const hits=first.map(s=>({u:s.u,at,power:s.damage,structure:s.u.kind!=='fountain'}))
+    const events=projectSequence(g,u,hits)
+    remaining=events.at(-1).hp
+    for(const hit of events)loss+=hit.hpLoss
+    if(!remaining&&curtainReady(u,at)){
+      remaining=1
+      loss=Math.max(0,loss-1)
+      label='Destiny'
+    }else if(!remaining&&sanctuaryReady(u,at))label='Revive'
+    else if(!remaining){lethal=true;label='Lethal'}
+    else if(!loss)label=events.some(e=>e.damage)?'Shielded':'Blocked'
+    else label='−'+Math.max(1,Math.round(loss))+' HP'
+  }
+  flight.impact={label,remaining,lethal,loss,count:first.length}
+  return flight
+}
 
 // Keep the same width through the final quarter-second and changes of
 // source. Start on the side nearest the hero, then try the adjacent gaps.
@@ -51,6 +90,12 @@ export function drawRemoteFire(ctx,px,py,safe,controls,occupied,flight,tower,t){
   ctx.font='bold 12px HoK'
   ctx.fillStyle='#ffbd95'
   ctx.fillText('Your hero',32,17)
+  if(flight?.impact){
+    ctx.textAlign='right'
+    ctx.fillStyle=flight.impact.lethal?'#ff887e':'#fff'
+    ctx.fillText(flight.impact.label,138,17,54)
+    ctx.textAlign='left'
+  }
   ctx.fillStyle='#fff'
   ctx.fillText(detail,32,34,107)
   ctx.translate(16,22)

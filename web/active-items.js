@@ -19,7 +19,7 @@ export {actives,selectActive} from './item-skills.js'
 
 export function canUseActive(g,u){
   const id=u.activeItem,active=actives[id],t=g.time
-  if(!active||u.teleport||!u.hp||g.winner!==null||u[active.ready]>t||u.moonUntil>t)return false
+  if(!active||u.teleport||!u.hp||g.winner!==null||u[active.ready]>t)return false
   return active===moon?canMoonguard(g,u):!controlLock(u,t,'item')
 }
 

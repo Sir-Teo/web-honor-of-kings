@@ -138,7 +138,7 @@ import {groundPass} from './ground-pass.js'
 import {battleCamera} from './assets/terrain/camera.js'
 import {splitFan,vortexBlade} from './fan.js'
 import {splitArrow} from './archer.js'
-import {repairRate,crystalFinish,nextShotLabel,defenseFlight,defenseLight,defenseWarning} from './structures.js'
+import {repairRate,crystalFinish,nextShotLabel,defenseLight,defenseWarning} from './structures.js'
 import {lightBody,shadowStage} from './lighting.js'
 import {bindHurt,updateHurt} from './hurt.js'
 import {landing,arenaRadius,souleaterBox} from './lu-bu.js'
@@ -157,7 +157,7 @@ import {groundSpell,areaHighlights} from './area-aim.js'
 import {strikeArea,strikePreview} from './strike-aim.js'
 import {afterglow,areaLanding,shape,burst} from './aim.js'
 import {minimap} from './minimap.js'
-import {drawRemoteFire} from './defense-alert.js'
+import {defenseAlert,drawRemoteFire} from './defense-alert.js'
 import {edgeAlerts,edgeEnemies,placeEdges} from './enemy-edge.js'
 import {oakPoint} from './oak-bolt.js'
 import {vaultPoint} from './vault-shot.js'
@@ -1195,11 +1195,19 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   const defenseCache={t:-1}
   function threatSnapshot(t,flashPoint){
     const fx=flashPoint?.x,fy=flashPoint?.y,warn=game.settings.shotWarnings!==false
+    const active=!game.replay&&game.winner==null&&player.hp>0
+    const aiming=!!game.input.preview
     if(!game.practice&&!game.replay&&defenseCache.t===t&&defenseCache.px===player.x&&defenseCache.py===player.y&&
-       defenseCache.hp===player.hp&&defenseCache.fx===fx&&defenseCache.fy===fy&&defenseCache.warn===warn)return defenseCache
+       defenseCache.hp===player.hp&&defenseCache.fx===fx&&defenseCache.fy===fy&&defenseCache.warn===warn){
+      // Dash paths, leap targets and cancel gestures can all change
+      // between ticks. Refresh their warning and clear it on release.
+      if(active&&warn&&(aiming||defenseCache.aiming))defenseCache.tower=towerDanger(game,flashPoint)
+      defenseCache.aiming=aiming
+      return defenseCache
+    }
     defenseCache.t=t;defenseCache.px=player.x;defenseCache.py=player.y;defenseCache.hp=player.hp
     defenseCache.fx=fx;defenseCache.fy=fy;defenseCache.warn=warn
-    const active=!game.replay&&game.winner==null&&player.hp>0
+    defenseCache.aiming=aiming
     defenseCache.tower=active&&warn?towerDanger(game,flashPoint):undefined
     defenseCache.pit=active&&warn?riverWarning(game,flashPoint):undefined
     defenseCache.piercing=active&&warn?piercingDanger(game,player):undefined
@@ -1215,9 +1223,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     defenseCache.shot=active&&warn?shotWarning(game):undefined
     return defenseCache
   }
-  function drawDefenses(t,pit,tower,flashPoint,selected,threats){
-    const timed=!game.replay&&!game.botPlayer&&game.winner==null&&game.settings.shotWarnings!==false
-    const flight=defenseFlight(game.shots,player,timed?t:null)
+  function drawDefenses(t,selected,threats,flight,timed){
+    const {pit,tower}=threats
     const incoming=flight?.label
     const timer=flight?.at!=null?'~'+impactCountdown(flight.at,t):''
     const pose=incomingPose(player,incoming,t,reduced.matches)
@@ -1232,7 +1239,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       ctx.save()
       ctx.font='bold '+size+'px HoK';ctx.textAlign='center'
       const icon=urgent?size+6:0
-      const extra=urgent&&timer?ctx.measureText(timer).width+6:0
+      const impact=urgent&&flight?.impact
+      const chip=impact?ctx.measureText(impact.label).width+14:0
+      const extra=urgent&&timer?ctx.measureText(timer).width+6+chip:0
       const margin=(ctx.measureText(label).width+icon+extra)/2+8
       const right=w>h&&py>h*.36?w-Math.min(176,w*.24):w
       const x=Math.max(margin,Math.min(right-margin,px))
@@ -1262,8 +1271,21 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         if(extra){
           ctx.fillStyle='#fff'
           ctx.textAlign='right'
-          ctx.strokeText(timer,rightEdge-8,bottom)
-          ctx.fillText(timer,rightEdge-8,bottom)
+          ctx.strokeText(timer,rightEdge-8-chip,bottom)
+          ctx.fillText(timer,rightEdge-8-chip,bottom)
+        }
+        if(impact){
+          const left=rightEdge-chip-3
+          ctx.beginPath()
+          ctx.roundRect(left,bottom-size-1,chip-5,size+4,4)
+          ctx.fillStyle=impact.lethal?'#a51e31':impact.loss?'#46191bf2':'#0d3442f2'
+          ctx.fill()
+          ctx.strokeStyle=impact.lethal?'#ffc2ad':impact.loss?'#ff926a':'#7cedef'
+          ctx.lineWidth=1
+          ctx.stroke()
+          ctx.textAlign='center'
+          ctx.fillStyle='#fff'
+          ctx.fillText(impact.label,left+(chip-5)/2,bottom)
         }
       }
       ctx.restore()
@@ -2461,7 +2483,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       ring(gx,gy,s*.22,order.attackMove?'#ffe2ab':'#c1fff1',2)
     }
     // A tower can be outside the viewport while its attack radius crosses it.
-    const drawWarnings=drawDefenses(t,pit,tower,flashPoint,marker?.engagement?.target??selected,threats)
+    const timed=!game.replay&&!game.botPlayer&&game.winner==null&&game.settings.shotWarnings!==false
+    const flight=defenseAlert(game,timed)
+    const drawWarnings=drawDefenses(t,marker?.engagement?.target??selected,threats,flight,timed)
     // Only outline the most urgent camp boundary in a multi-monster pull.
     let warning=null,margin=1
     for(const c of game.camps){
@@ -2598,7 +2622,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         const casting=castTimer(u,t,reduced.matches?t:frames.flight.time)
         const screenBottom=!desktop&&baseX>=0&&baseX<=w&&baseY>=0&&baseY<=h?h:Infinity
         const meteors=stormOwner?.meteorUntil>t?meteorTally(game,stormOwner,u):undefined
-        bars.push({u,x,body,timer,cover,casting,screenBottom,meteors,
+        bars.push({u,x,body,timer,cover,casting,screenBottom,meteors,impact:u===player?flight?.impact:null,
           channel:!!u.teleport||game.portal.channel?.u===u,y:headY-8,width,selection:u===selected&&selection})
         continue
       }

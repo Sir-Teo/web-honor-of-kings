@@ -3,9 +3,12 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {purchase,indexOf} from '../web/equipment.js'
-import {teamAid,incomingFire} from '../web/team-aid.js'
+import {teamAid,incomingFire,incomingHits,projectSequence} from '../web/team-aid.js'
 import {rescueTeam} from '../web/bot-common.js'
 import {towerCharge,towerSpeed} from '../web/structures.js'
+import {awaken,shieldDelay,stormCapacity} from '../web/awakening.js'
+import {stormSpawn} from '../web/river-clock.js'
+import {advanceTime,tickRate} from '../web/match-clock.js'
 
 function scene(team=0,gear=true){
   const g=new Match(heroes[0])
@@ -162,6 +165,44 @@ test('each shield protects only the shots arriving before its own deadline',()=>
   h.shield=0
   g.landShot(late)
   assert.equal(h.hp,preview.remaining)
+})
+
+test('Storm Awakening forecasts match charged tower and crystal hits across refill and expiry ticks',()=>{
+  for(const mode of ['before','tied','expires','crystal','immune','shared']){
+    const g=new Match(heroes.find(h=>h.id===109),{autoAttack:false}),h=g.player
+    g.wave=Infinity
+    g.defend=g.bot=()=>{}
+    const tower=g.defenses.find(d=>d.team&&d.kind==='tower')
+    Object.assign(tower,{x:56,y:50,atk:500})
+    Object.assign(h,{x:50,y:50})
+    const launch=stormSpawn+29.9,impact=advanceTime(launch,towerCharge+6/towerSpeed)
+    const refill=mode==='shared'?advanceTime(launch,.1):
+      advanceTime(impact,mode==='tied'?0:-1/tickRate)
+    g.time=advanceTime(refill,-shieldDelay)
+    awaken(h,stormSpawn+1)
+    g.hurt(tower,h,h.stormShield)
+    if(mode==='expires')h.stormUntil=impact
+    g.time=launch
+    g.attack(tower,h)
+    // The crystal launches second but reaches the hero first.
+    if(mode==='crystal'||mode==='immune'||mode==='shared'){
+      const base=Object.assign(g.bases[1],{x:56,y:50,atk:250})
+      g.attack(base,h)
+      if(mode==='immune')h.immune=launch+.3
+    }
+    const forecast=incomingFire(g,h)
+    const events=projectSequence(g,h,incomingHits(g,h))
+    assert.deepEqual([h.stormShield,h.refreshStorm],[0,refill])
+    const hp=h.hp
+    while(g.time<impact)g.tick(1/tickRate)
+    const shield=['before','immune','shared'].includes(mode)?stormCapacity(h,refill):0
+    const damage=mode==='crystal'||mode==='shared'?750:500
+    assert.equal(h.stormShield,Math.max(0,shield-damage),mode)
+    assert.equal(hp-h.hp,Math.max(0,damage-shield),mode)
+    assert.equal(events.at(-1).hit.at,impact,mode)
+    assert.equal(events.at(-1).hp,h.hp,mode)
+    assert.equal(forecast.remaining,h.hp+h.stormShield,mode)
+  }
 })
 
 test('magic protection is consumed once across an icicle volley and never absorbs a tower shot',()=>{

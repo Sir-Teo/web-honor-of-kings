@@ -1,4 +1,5 @@
 import {advanceTime} from './match-clock.js'
+import {controlLock} from './control.js'
 import {endRecall} from './wukong.js'
 import {restore} from './kits.js'
 import {canWitness,witnessCast} from './score-signals.js'
@@ -10,7 +11,7 @@ export const moonSpeed=(u,t)=>u.moonRise>t&&t>=u.moonUntil?.3*(u.moonRise-t):0
 
 export function canMoonguard(g,u){
   const t=g.time,id=moonItem(u)
-  if(!id||!u.hp||g.winner!==null||u.moonUntil>t||u.moonReady>t||u.stun>t||u.silence>t||u.beam>t||
+  if(!id||!u.hp||g.winner!==null||controlLock(u,t,'item',id)||u.moonReady>t||u.beam>t||
     u.chargingAt!=null||u.star?.returnAt>t||u.teleport||g.portal.channel?.u===u||u.rising>t||
     u.windup||u.flight||u.leap||u.lightningDash||u.dianMotion||u.excalibur||u.chargeDash||u.sweepDash||u.tempestDash||u.staffDash||u.strike||
     u.mechJump||u.claw||u.quake||u.hammerDash||u.halberd||u.halberdSlash||u.vault||u.oak||u.tremor||u.magma)return false

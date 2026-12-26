@@ -294,7 +294,9 @@ export function defenseLight(d,t,emitter=false){
 }
 
 // A released bolt follows its target even if its source changes focus or falls.
-export function defenseFlight(shots,player,t){
+// Keep every shot on the first impact tick in registration order so the
+// damage preview can spend one shared set of shields.
+export function defenseFlight(shots,player,t,first){
   if(!player.hp)return
   let count=0,at,kind
   for(const s of shots){
@@ -305,7 +307,12 @@ export function defenseFlight(shots,player,t){
     kind??=source
     if(t==null||!(s.speed>0))continue
     const hit=impactTime(t,homingWait(s,t))
-    if(Number.isFinite(hit)&&(at==null||hit<at)){at=hit;kind=source}
+    if(!Number.isFinite(hit))continue
+    if(at==null||hit<at){
+      at=hit;kind=source
+      if(first)first.length=0
+    }
+    if(hit===at)first?.push(s)
   }
   if(!count)return
   const name=kind==='tower'?'Tower':kind==='base'?'Crystal':'Fountain'

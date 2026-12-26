@@ -10,7 +10,8 @@ import {reignSpeed} from './river-rewards.js'
 import {rankTable} from './rank-table.js'
 import {keyEditor} from './key-editor.js'
 import {defense,flatPierce,percentPierce} from './mitigation.js'
-import {protectionPercent,towerPenalty,defenseWarning,nextShotLabel,nextShotPower,defenseFlight} from './structures.js'
+import {protectionPercent,towerPenalty,defenseWarning,nextShotLabel,nextShotPower} from './structures.js'
+import {defenseAlert} from './defense-alert.js'
 import {arenaDefense,leapPhase,soulActive,soulConversion} from './lu-bu.js'
 import {basePower,criticalRate,criticalMultiplier} from './strikes.js'
 import {matchKeys,castMode,castOverride} from './match-keys.js'
@@ -161,10 +162,14 @@ function stats(g){
     list.push([d.kind==='base'?'Crystal targeting you':'Tower targeting you',nextShotLabel(d)])
     list.push(['Before reductions',nextShotPower(d,g.time)])
   }
-  const flight=defenseFlight(g.shots,p,g.time)
+  const flight=defenseAlert(g)
   if(flight){
     list.push(['In flight',flight.label])
     if(flight.at!=null)list.push(['First arrival',flight.name+' · ~'+impactCountdown(flight.at,g.time)])
+    if(flight.impact){
+      const {label,remaining,count}=flight.impact
+      list.push([count>1?'First '+count+' shots':'First shot',label+' · '+Math.ceil(remaining)+' HP left'])
+    }
   }
   const ring=arenaDefense(p,g.time)
   const phase=leapPhase(p,g.time)
@@ -339,6 +344,7 @@ function guide(g,desktop){
   }
   if(g.settings.shotWarnings)lines.push(['Incoming shots','Sidestep the red path of a visible Burning Sun Arrow or Shark Cannon. Leave the red circle if a teammate will trigger the blast. The fireball count shows how many would hit you. Follow the chevrons to dodge them or escape a vortex, beam, spin or field. Amber chevrons mean you can leave the center to take less damage.'])
   if(g.settings.shotWarnings)lines.push(['Tower risk','An orange ! marks an attack that could draw tower or crystal fire. Even a last hit can catch a defender. Idle attacks and attack-move skip these shots.'])
+  if(g.settings.shotWarnings)lines.push(['Incoming fire','The red section of your HP bar shows how much health the first tower, crystal or fountain shot could remove. Shots arriving together share the same estimate. Leaving range stops new shots. Bolts already fired still follow you.'])
   if(g.settings.edgeAlerts)lines.push(['Offscreen enemies','Red arrows show nearby enemies in team vision. The red ring shows remaining health.'])
   if(desktop||indicatorSlot(g.player.hero.id)!=null&&g.settings.skillIndicator==='precise')
     lines.push(['Approach','The dashed line ends where you expect to enter range. The timer estimates the walk if the target stays put.'+

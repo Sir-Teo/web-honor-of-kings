@@ -3,6 +3,50 @@ const launch=require('./launch-browser.cjs')
 const skillGesture=require('./skill-gesture.cjs')
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
+// Touch sampling and painting can run faster than the simulation. In
+// an ordinary match a new swipe must replace the last landing warning
+// even if the hero and the rest of the threats have not moved a tick.
+async function betweenTicks(browser){
+  const page=await browser.newPage({viewport:{width:740,height:320},hasTouch:true,isMobile:true})
+  page.setDefaultTimeout(25000)
+  await page.goto(url)
+  await page.tap('#play')
+  await page.tap('.roster button:has-text("Lian Po")')
+  await page.evaluate(async()=>{
+    const {Match}=await import('./game.js')
+    Match.prototype.tick=function(){
+      if(window.game)return
+      window.game=this
+      this.time=60
+      const tower=this.defenses.find(d=>d.team&&d.tier===3&&d.lane===1)
+      Object.assign(this.player,{x:tower.x-10,y:tower.y,ranks:[1,1,1]})
+    }
+    const ctx=CanvasRenderingContext2D.prototype,{fillText,clearRect}=ctx
+    ctx.clearRect=function(...args){
+      if(this.canvas.id==='overlay')window.warned=false
+      return clearRect.apply(this,args)
+    }
+    ctx.fillText=function(text,...args){
+      if(text==='In tower range')window.warned=true
+      return fillText.call(this,text,...args)
+    }
+  })
+  await page.tap('.confirm button')
+  await page.waitForFunction(()=>window.game?.time===60)
+  const {down,move,up}=await skillGesture(page,page.locator('.spell.s0'),true)
+  await down()
+  for(const dx of [45,-45,45]){
+    await move(dx)
+    await page.waitForFunction(sign=>game.input.preview?.x*sign>.9,Math.sign(dx))
+    assert.equal(await page.evaluate(()=>window.warned),dx>0,'landing warning at offset '+dx)
+  }
+  await up()
+  await page.waitForFunction(()=>!game.input.preview)
+  assert.deepEqual(await page.evaluate(()=>[game.time,window.warned]),[60,false])
+  console.log('Tower warning tracks drag and release between ticks')
+  await page.close()
+}
+
 async function check(browser,width,height,escape){
   const touch=width<1000,canvas=width<600,dash=escape==='dash'
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
@@ -118,6 +162,7 @@ async function check(browser,width,height,escape){
 ;(async()=>{
   const browser=await launch()
   try{
+    await betweenTicks(browser)
     for(const scenario of [[1280,720,'dash'],[390,844,'dash'],[740,320,'dash'],[320,568,'dash'],[1280,720,'flash'],[390,844,'flash'],[844,390,'flash'],
       [320,568,'wait'],[568,320,'walk'],[1024,680,'wait']])await check(browser,...scenario)
   }finally{await browser.close()}
