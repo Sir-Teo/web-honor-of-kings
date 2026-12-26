@@ -1,4 +1,6 @@
 import {chooseReplacement} from './shop-replace.js'
+import {changeSummary} from './gear-change.js'
+import {wingPassive} from './movement.js'
 import {onPanelClose} from './dialog.js'
 import {matchSecond} from './match-clock.js'
 import {plannedGear,shopPresets} from './shop-presets.js'
@@ -11,7 +13,7 @@ import {shopSlot,matchBuild,editMatchBuild} from './loadouts.js'
 import {actives,selectActive} from './item-skills.js'
 import {heroes,art} from "./heroes.js"
 import {sanctuaryStatus} from './sanctuary.js'
-import {buildFor,items,indexOf,quote,resale,sell,purchase,preorder,quickStatus} from './equipment.js'
+import {buildFor,items,indexOf,quote,resale,sell,purchase,preorder,quickStatus,roamingGap} from './equipment.js'
 
 const categories=['All','Physical','Magic','Defense','Boots','Roam','Jungle']
 const icon=item=>`<img src="${item.icon}" alt="">`
@@ -66,7 +68,7 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
   const list=$('.goods'),footer=$('footer'),panel=$('.equipment'),detail=$('.gearDetail')
   $('header .gold').onclick=onClose
   const clock=$('header time')
-  let balance,bag,state,updatePresets,updateReport,replacement
+  let balance,bag,state,bonus,wing,roamGap,updatePresets,updateReport,replacement
   // Catalog prices change with gear and exchange deadlines. Between
   // those changes income only matters at an affordable price crossing.
   const costs=[],prices=[]
@@ -248,9 +250,12 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
     const reason=inactive(item)?'Your item activates when you have less gold than the other holders.':deal.allowed?'':deal.locked?'Requires Pearl of Origin or 20:00':item.jungle&&player.common!=='smite'?'Requires Smite':
       deal.swapWait?'Switch in '+Math.ceil(deal.swapWait)+'s':deal.needsSlot?(canReplace(indexOf(item.id),deal)?'Inventory full · Choose Replace to review a sale.':'Inventory full'):
       item.stats.move?'Sell your current boots first':'Conflicting jungle or roaming equipment'
+    const compare=deal.allowed&&(deal.used.length||item.roam)
     return `<div>${icon(item)}<span>${item.name}<b>${deal.cost} gold</b></span></div>
+        ${compare?`<section class="gearDelta">${changeSummary(player,indexOf(item.id),deal)}</section>`:''}
         <p${item.id===1337?' data-revive':''}>${note(item)}</p>
-        ${deal.used.length?`<p>Component credit · ${item.price-deal.cost} gold</p>`:''}
+        ${deal.swap?`<p>Replaces ${items[deal.used[0]].name} for free · 300s cooldown</p>`:
+          deal.used.length?`<p>Component credit · ${item.price-deal.cost} gold</p>`:''}
         <p${deal.swapWait?' data-switch="'+indexOf(item.id)+'"':''}>${reason||(queued?'Preordered for Quick Buy.':'Preorder to prioritize this item in Quick Buy.')}</p>`
   }
   function attachReport(info,i){
@@ -368,11 +373,25 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
       render()
       return false
     }
+    // A level or hunt can change the result without changing the price.
+    // Keep the current focus and the held purchase button intact.
+    const gap=player.ownedRoam||items[preview]?.roam?roamingGap(player):Infinity
+    const statsChanged=bonus!==player.bonus||wing!==wingPassive(player)||roamGap!==gap
+    if(statsChanged){
+      roamGap=gap
+      bonus=player.bonus
+      wing=wingPassive(player)
+      const delta=$('.gearDelta')
+      if(delta){
+        const html=changeSummary(player,preview,quote(player,preview))
+        if(delta.innerHTML!==html)delta.innerHTML=html
+      }
+    }
+    if(statsChanged||balance!==Math.floor(player.gold))replacement?.update()
     if(balance!==Math.floor(player.gold)){
       const previousGold=balance
       balance=Math.floor(player.gold)
       $('header strong').textContent=balance+' gold'
-      replacement?.update()
       if(!editing){
         if(focus>=0)refreshBuy($('#buyPart'),focus)
         else{
@@ -410,6 +429,8 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
       clock.textContent=liveClock(time)
       balance=Math.floor(player.gold)
       bag=player.bag.join(',')
+      bonus=player.bonus
+      wing=wingPassive(player)
       state=dealState()
       updatePresets?.()
     }

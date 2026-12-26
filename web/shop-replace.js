@@ -1,4 +1,5 @@
 import {items,quote,resale,replaceGear} from './equipment.js'
+import {changeSummary} from './gear-change.js'
 
 // Keep confirmation separate from the running catalog. A live purchase can
 // replace the underlying buttons while the player is choosing a sale.
@@ -14,21 +15,25 @@ export function chooseReplacement(player,i,ready,done){
     <section>${bag.map((k,n)=>`<button aria-pressed="false" aria-keyshortcuts="${n+1}" ${k===i?'disabled':''}>
       <img src="${items[k].icon}" alt=""><span>${items[k].name}</span>
       <b>${k===i?'Same item':'+'+resale(k)+' gold'}</b><small></small></button>`).join('')}</section>
-    <p role="status"></p>
+    <div role="status"><p></p><div class="gearDelta"></div></div>
     <footer><button autofocus>Cancel</button><button class="gold" disabled>Sell &amp; buy</button></footer>`
   const choices=[...dialog.querySelectorAll('section button')]
-  const [cancel,confirm]=dialog.querySelectorAll('footer button')
+  const cancel=dialog.querySelector('footer button')
+  let confirm=dialog.querySelector('footer .gold')
   const balance=dialog.querySelector('.salePrompt span'),summary=dialog.querySelector('p')
+  const delta=dialog.querySelector('.gearDelta')
   let selected=-1,stale=false
   function update(){
     if(!dialog.open||stale)return
     const gold=Math.floor(player.gold)
     balance.textContent=gold+' gold'
-    if(player.bag.length!==bag.length||bag.some((k,n)=>player.bag[n]!==k)||!quote(player,i).needsSlot){
+    const deal=quote(player,i)
+    if(player.bag.length!==bag.length||bag.some((k,n)=>player.bag[n]!==k)||!deal.needsSlot){
       stale=true
       confirm.disabled=true
       for(const button of choices)button.disabled=true
       summary.textContent='Inventory changed. Return to the shop to review it.'
+      delta.replaceChildren()
       cancel.textContent='Back'
       cancel.focus()
       return
@@ -44,10 +49,33 @@ export function chooseReplacement(player,i,ready,done){
     confirm.disabled=selected<0||left<0
     summary.textContent=selected<0?'Selling returns 60% of the item price.':
       'Sell '+items[k].name+' for '+resale(k)+' gold · '+(left<0?(-left)+' gold short':left+' gold left')
+    if(selected>=0){
+      const html=changeSummary(player,i,deal,selected)
+      if(delta.innerHTML!==html)delta.innerHTML=html
+    }
   }
-  choices.forEach((button,n)=>button.onclick=()=>{selected=n;update()})
+  // A native click can follow a press on a disabled button after income
+  // arrives. A slot shortcut can also change the sale during that press.
+  let pressed
+  dialog.onpointerdown=e=>{
+    if(e.isPrimary&&!e.button)pressed=e.target.closest('button:enabled')
+  }
+  dialog.onpointercancel=e=>{if(e.isPrimary)pressed=null}
+  choices.forEach((button,n)=>button.onclick=()=>{
+    // Both a native press and a second thumb belong to the original sale.
+    if(selected!==n&&selected>=0){
+      const next=confirm.cloneNode(true)
+      next.onclick=confirm.onclick
+      confirm.replaceWith(next)
+      confirm=next
+    }
+    selected=n
+    update()
+  })
   cancel.onclick=()=>dialog.close()
   confirm.onclick=e=>{
+    if(e.detail&&pressed!==confirm)return
+    pressed=null
     if(stale||!dialog.open||!ready(e)||!dialog.open)return
     if(!replaceGear(player,i,selected,bag))return update()
     dialog.close()

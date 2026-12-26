@@ -87,7 +87,11 @@ async function check(browser,width,height){
   await tap('#expandMap')
   await p.waitForSelector('#signalMap canvas')
   assert.ok(await p.evaluate(()=>g.input.move.x>.9))
-  await dragAway('#signalMap canvas')
+  // Map drags adjust the signal. Lift outside the map to cancel it.
+  const center=await point('#signalMap canvas'),outside=await point('#signalMap header')
+  await send('touchStart',thumb,center)
+  await send('touchMove',thumb,outside)
+  await send('touchEnd',outside)
   assert.equal(await p.evaluate(()=>!!g.call),false)
   await tap('[data-map-tab=route]')
   await tap('#signalMap canvas')
@@ -101,7 +105,10 @@ async function check(browser,width,height){
   thumb={...stick,x:stick.x-26}
   await send('touchMove',thumb)
   await p.waitForFunction(()=>g.input.move.x<-.9&&g.player.moving)
-  await tap(await point('#signalMap canvas',2,.68,.39))
+  const rally=await point('#signalMap canvas',2,.68,.39)
+  await send('touchStart',thumb,await point('#signalMap canvas'))
+  await send('touchMove',thumb,rally)
+  await send('touchEnd',rally)
   assert.ok(await p.evaluate(()=>g.call?.type==='gather'&&Math.abs(g.call.x-68)<1&&Math.abs(g.call.y-39)<1))
   assert.ok(await p.isHidden('#signalMap'))
   assert.ok(await p.evaluate(()=>g.input.move.x<-.9))
@@ -132,10 +139,12 @@ async function check(browser,width,height){
   })
   await p.waitForSelector('#vote.question')
   await dragAway('[data-vote=yes]')
-  assert.deepEqual(await p.evaluate(()=>g.vote.ballots),[true])
+  // Bots can cast their own votes while a slower frame processes the
+  // gestures. The player's answer need not be the second ballot.
+  assert.ok(await p.evaluate(()=>g.vote.answeredAt==null&&g.vote.ballots[0]===true))
   await tap('[data-vote=more]')
   await tap('[data-vote=auto]')
-  assert.ok(await p.evaluate(()=>g.autoRejectVote&&g.vote.ballots[1]===false))
+  assert.ok(await p.evaluate(()=>g.autoRejectVote&&g.vote.declined&&g.vote.ballots.includes(false)))
   await send('touchEnd')
   // Start the attack after dragging a skill. The captured wheel and its
   // release still belong to the original finger.

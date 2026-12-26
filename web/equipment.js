@@ -228,11 +228,21 @@ export function teamPickups(h){
   for(const member of group.members)total+=member.collected||0
   return total
 }
-function elect(group,changing){
+function lowestHolder(group,buyer,projected){
   // Keep the existing owner on a tie, then use purchase order.
-  const previous=group.owner
-  let owner=group.holders.has(previous)?previous:null
-  for(const h of group.holders)if(!owner||wealth(h)<wealth(owner))owner=h
+  let owner=null,lowest=Infinity
+  for(const h of group.holders){
+    const amount=wealth(h===buyer?projected:h)
+    if(amount<lowest||amount===lowest&&h===group.owner){
+      lowest=amount
+      owner=h
+    }
+  }
+  if(buyer&&!group.holders.has(buyer)&&wealth(projected)<lowest)return buyer
+  return owner
+}
+function elect(group,changing){
+  const previous=group.owner,owner=lowestHolder(group)
   if(owner===previous)return owner
   group.owner=owner
   for(const h of [previous,owner]){
@@ -248,16 +258,29 @@ export function roamOwner(side){
   const group=roamGroups.get(side)
   return group.holders.size>1?elect(group):group.owner
 }
-function equip(u,bag){
+// An ally's payout can change a prospective purchase before the buyer
+// owns any roaming gear. Only the lowest competing total matters.
+export function roamingGap(u){
+  const group=roamGroups.get(u)
+  if(!group?.holders.size)return Infinity
+  let least=Infinity
+  for(const h of group.holders)if(h!==u)least=Math.min(least,wealth(h))
+  return least-wealth(u)
+}
+function equip(u,bag,settle){
   const held=bag.map(i=>items[i].roam).find(Boolean)
   const group=roamGroups.get(u)
+  // Existing wearers can change priority when their bag loses value.
+  // Settle ordinary HP gains and sale credit under the previous owner,
+  // then transfer both wearers at their resulting health percentages.
+  const stays=group&&held&&u.ownedRoam
   if(group&&(held||u.ownedRoam)){
     u.bag=bag
     if(held){
       if(!group.holders.size)group.side.incomeAt=(u.roamClock||0)+3
       group.holders.add(u)
     }else group.holders.delete(u)
-    elect(group,u)
+    if(!stays)elect(group,u)
   }
   u.ownedRoam=held
   if(group&&(held||group.side.retrieveAt!=null)){
@@ -266,16 +289,19 @@ function equip(u,bag){
     else if(![...group.holders].some(h=>h.ownedRoam?.tier===3))group.side.retrieveAt=undefined
   }
   applyGear(u,bag)
+  settle?.()
+  if(stays)elect(group)
 }
 
 export function gearHealth(u,base,health=u.bonus?.health||0){
   return Math.round((base.hp+Math.round(health))*(u.defenseItems?.has(1332)?1.04:1))+(u.armorHealth||0)
 }
 
-function applyGear(u,bag){
+function applyGear(u,bag,priority){
   const total={...u.arcanaStats}
   const group=roamGroups.get(u)
-  const roam=!group||group.owner===u?u.ownedRoam:undefined
+  const active=priority??(!group||group.owner===u)
+  const roam=active?u.ownedRoam:undefined
   u.roam=roam
   u.inactiveRoam=roam?undefined:u.ownedRoam?.id
   for(const i of bag){
@@ -324,6 +350,18 @@ function applyGear(u,bag){
   u.drain=drain/100;u.vamp=vamp/100
 }
 
+// Recalculate the prospective loadout without touching live effects, receipts
+// or team ownership. A sale can put the buyer ahead of a roaming teammate.
+export function gearProjection(u,bag,gold){
+  const {hero,level,ranks,arcanaStats,armorHealth,hunts,activeItem}=u
+  const next={hero,level,ranks,arcanaStats,armorHealth,hunts,activeItem,bag,gold,mana:0,maxMana:0}
+  next.ownedRoam=bag.map(i=>items[i].roam).find(Boolean)
+  const group=roamGroups.get(u)
+  const priority=!group||!next.ownedRoam||(bag===u.bag?group.owner:lowestHolder(group,u,next))===u
+  applyGear(next,bag,priority)
+  return next
+}
+
 export function rewardHunt(u){
   if(!u.jungle||u.hunts>=u.jungle.limit)return
   u.hunts++
@@ -355,11 +393,12 @@ export function purchase(u,i){
   deal.keep.splice(slot,0,i)
   const before={hp:u.hp,mana:u.mana},kept=u.kept?.life===u.life?u.kept:null
   for(const [key,top] of [['hp','max'],['mana','maxMana']])if(kept&&u[key]>=u[top])kept[key]=0
-  equip(u,deal.keep)
-  if(kept)for(const key of ['hp','mana']){
-    const paid=Math.min(kept[key],Math.max(0,u[key]-before[key]))
-    kept[key]-=paid;u[key]-=paid
-  }
+  equip(u,deal.keep,()=>{
+    if(kept)for(const key of ['hp','mana']){
+      const paid=Math.min(kept[key],Math.max(0,u[key]-before[key]))
+      kept[key]-=paid;u[key]-=paid
+    }
+  })
   logGear(u,deal.swap?'swap':deal.used.length?'upgrade':'buy',i,-deal.cost||0,deal.used)
   if(u.preorder&&(u.preorder===items[i].id||!quote(u,indexOf(u.preorder)).allowed))u.preorder=null
   u.onPurchase?.(items[i].id)
@@ -371,13 +410,13 @@ export function sell(u,slot){
   const item=u.bag[slot]
   u.gold+=resale(item)
   const {hp,max,mana,maxMana}=u
-  equip(u,u.bag.filter((_,i)=>i!==slot))
-  // A purchase grants its full health at once. Remember what a sale let the
-  // hero keep, or selling and buying back the same item would be a heal.
-  if(hp){
+  equip(u,u.bag.filter((_,i)=>i!==slot),()=>{
+    // A purchase grants its full health at once. Remember what a sale let the
+    // hero keep, or selling and buying back the same item would be a heal.
+    if(!hp)return
     const kept=u.kept?.life===u.life?u.kept:{hp:0,mana:0}
     u.kept={life:u.life,hp:kept.hp+max-u.max-hp+u.hp,mana:kept.mana+maxMana-u.maxMana-mana+u.mana}
-  }
+  })
   logGear(u,'sell',item,resale(item))
   return true
 }
@@ -511,16 +550,19 @@ export function validBuild(ids){
 export function buildFor(hero,builds,common){
   const ids=builds?.[hero.id]
   if(validBuild(ids)){
+    const plan=ids.slice()
     if(common&&common!=='smite'){
-      // Fill the jungle slot from the hero's lane plan without repeating an
-      // item or adding a second pair of boots.
-      const spare=[...defaults[rolePlan(hero,common)],...defaults[hero.role]].find(id=>{
+      const slot=ids.findIndex(id=>items[indexOf(id)].jungle)
+      if(slot<0)return plan
+      // Each role has five non-boot defaults. If all five are already
+      // planned alongside jungle gear, the boots slot is necessarily free.
+      const choices=[...defaults[rolePlan(hero,common)],...defaults[hero.role]]
+      plan[slot]=choices.find(id=>{
         const {jungle,roam,stats}=items[indexOf(id)]
         return !ids.includes(id)&&!jungle&&!roam&&!stats.move
-      })
-      return ids.map(id=>items[indexOf(id)].jungle?spare:id)
+      })??choices.find(id=>items[indexOf(id)].stats.move)
     }
-    return ids.slice()
+    return plan
   }
   return defaults[rolePlan(hero,common)].slice()
 }

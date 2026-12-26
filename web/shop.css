@@ -343,12 +343,35 @@
 }
 .equipment header #resume:has(time){padding-block:.22em}
 
+.gearDelta{
+  display:flex;align-items:baseline;flex-wrap:wrap;gap:.32em .9em;
+  color:#c7def2;font-variant-numeric:tabular-nums;line-height:1.35
+}
+.gearDelta strong{font-size:.94em;color:#abc8e2}
+.gearDelta .gearPriority{color:var(--gold)}
+.gearDelta span{display:inline-block;overflow-wrap:anywhere}
+.gearDelta span b{display:inline;color:inherit;margin:0;white-space:nowrap}
+.gearDelta .gain{color:#8cecc4}
+.gearDelta .loss{color:#ffb59e}
+.recipeInfo .gearDelta{
+  margin-top:.75em;padding:.6em .7em;background:#05192db3;
+  border-left:2px solid #80b5db;font-size:.94em;gap:.25em .75em
+}
+.recipeInfo .gearDelta strong{width:100%}
+
 /* A sale is always a separate confirmation, even in the direct-buy layout. */
 dialog.gearReplace{
   width:min(660px,96vw);max-height:min(96dvh,var(--safe-height));padding:0;
   font-size:clamp(13px,1.65vw,16px);font-variant-numeric:tabular-nums;
   border:1px solid #84adc9;background:linear-gradient(135deg,#163960,#081a30 82%)
 }
+dialog.gearReplace[open]{
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto
+}
+.gearReplace section,.gearReplace [role=status]{
+  overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain
+}
+.gearReplace [role=status]{max-height:31dvh}
 .gearReplace header,.gearReplace footer,.gearReplace .salePrompt{
   display:flex;align-items:center;gap:.8em;padding:.8em 1em
 }
@@ -374,6 +397,8 @@ dialog.gearReplace{
   border-color:var(--gold);background:#28496b;box-shadow:inset 0 0 0 1px #ffe3a7
 }
 .gearReplace p{margin:0;padding:.7em 1em;line-height:1.35;min-height:2.8em;text-align:center}
+.gearReplace .gearDelta{justify-content:center;font-size:.95em;padding:0 .55em .8em}
+.gearReplace .gearDelta:empty{display:none}
 .gearReplace footer{border-top:1px solid #83abc54a;background:#071d35a6}
 .gearReplace footer button{flex:1}
 @media(max-width:560px){
@@ -390,5 +415,19 @@ dialog.gearReplace{
   .gearReplace section button{padding:.36em .45em;gap:.05em .45em}
   .gearReplace section img{width:2.2em;height:2.2em}
   .gearReplace p{padding:.45em;min-height:2.3em}
+  .gearReplace .gearDelta{padding-bottom:.4em;row-gap:0}
   .gearReplace footer button{min-height:38px}
+}
+@media(min-width:540px) and (max-height:360px){
+  dialog.gearReplace[open]{
+    grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto auto
+  }
+  .gearReplace .salePrompt{
+    flex-direction:column;align-items:flex-end;justify-content:center;gap:.1em;
+    background:#071d35a6;border-bottom:1px solid #8cbbe550;border-left:1px solid #8cbbe550
+  }
+  .gearReplace section,.gearReplace [role=status],.gearReplace footer{grid-column:1/-1}
+  .gearReplace section{padding-top:.35em;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .gearReplace section button{padding:.25em .36em;gap:0 .35em}
+  .gearReplace p{padding:.32em;min-height:2em}
 }

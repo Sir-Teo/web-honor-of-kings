@@ -2,7 +2,9 @@ const assert=require('node:assert/strict')
 const launch=require('./launch-browser.cjs')
 
 async function check(){
-  const browser=await launch()
+  const canvas=process.env.CANVAS==='1'
+  const browser=canvas?await launch.launchChrome({canvas}):await launch()
+  const terrain=canvas?/\/terrain\/battlefield(-low)?\.webp$/:/\/terrain\/scene\.bin$/
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[740,320,true]]){
       const viewport={width,height}
@@ -12,7 +14,7 @@ async function check(){
       let beforeTerrain
       page.on('request',r=>{
         if(r.url().includes('/assets/items/'))icons.add(r.url())
-        if(r.url().endsWith('/terrain/scene.bin'))beforeTerrain??=icons.size
+        if(terrain.test(r.url()))beforeTerrain??=icons.size
       })
       page.on('pageerror',e=>errors.push(e.message))
       page.on('response',r=>{if(r.status()>=400)errors.push(r.url())})

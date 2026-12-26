@@ -82,7 +82,8 @@ const tapControls=[
   '#shop','#summon button','#portal','#portalMap button',
   '#signalMap header button','#vote button',
   '#training','#comboHud','#deathRecap','#spectate','#watchNext',
-  'dialog[open] .equipment button','dialog.shopPresets[open] button','dialog[open] #resume'
+  'dialog[open] .equipment button','dialog.shopPresets[open] button',
+  'dialog.gearReplace[open] button','dialog[open] #resume'
 ].join(',')
 export function bindBattleTaps(signal,root,dialog){
   const presses=new Map(),options={capture:true,signal}

@@ -16,6 +16,10 @@ The icon is `BattleEquip_Btn_Send` from the supplied APK. The browser adds the g
 
 During a match, tap the icon at the top left of Equipment or press **B**, then **T**. Choose **1 Classic** for direct purchases, **2 Compact** for a dense grid of icons and prices, or **3 Detailed** for the item list alongside its recipe. The browser saves this choice. In Compact and Detailed, select an item to inspect it before pressing **Buy**. With a catalog item focused, use the arrow keys, Home or End to move and Enter to inspect.
 
+When an upgrade consumes equipment, **Net stats** in the item details and recipe shows what changes after you buy. For example, combining Swiftstrike Lance, Ironbrand and Iron Sword into Tempest adds 150 max HP and costs 5 attack. The attack speed stays the same. A free switch also names the item you’ll give up.
+
+The comparison uses your current level, Arcana, permanent equipment bonuses and stat caps. It updates as you level up, earn jungle stacks or change roaming priority. **Inactive** means an ally would keep roaming priority. If buying the item consumes a Ruby, you can lose its HP until priority changes. Max HP measures capacity. Check the item descriptions for active skills and effects that depend on combat.
+
 In Detailed, tap Basic, Advanced or Final to filter by tier. Tap the selected filter again to clear it. Choose a component in the tree and buy it to update the original recipe in place. Select **Show tree** to switch to a component or upgrade. Each owned copy gives credit on one branch. When a separate purchase could use credit allocated to a different branch, the detail panel explains the difference.
 
 The 12.1.1.10 `Form_Battle_Equip` prefab supplies three layout choices, the 554-unit list and 320-unit tree, tier frames and price plate. The [shop update notes](https://www.taptap.cn/moment/30012035009875114) describe the compact option and saved layout. The browser uses English labels, moves details below the list on narrow screens and infers tiers from full prices under 700, 700–1,999 and 2,000 gold or higher.
@@ -34,7 +38,7 @@ If a payout makes the item affordable while you’re holding the ring, lift and 
 
 An exclamation mark on the gold bag means an affordable planned item needs an empty slot and Quick Buy has no other offer. If another planned upgrade can use a component in your bag, the ring keeps showing how much you need for it. Otherwise, tap **Full** beside the bag to inspect the blocked recipe. You can also open Equipment and select **Inventory full**. If only the slot limit blocks your purchase, select **Replace…** on the recipe or in the item details. Choose one of the six items in your bag or press **1–6**. Each option shows the sale price and how much gold you would have left or still need.
 
-Select **Sell & buy** to complete both steps. **Cancel** or **Esc** returns to the shop without selling anything. The match keeps running in 5v5. If auto-buy changes the bag, review the new inventory before trying again. A sale returns 60% of the item price and the new item goes at the end of the bag. The purchase history records both steps. Upgrades still use component credit and eligible switches stay free.
+Select a slot to see the net stat change for the whole trade. On touch screens you can choose a slot, cancel or confirm with a second finger while the first stays on the field. Select **Sell & buy** to complete both steps. If you change slots while holding that button, or earn enough gold during the press, lift and tap again to confirm. **Cancel** or **Esc** returns to the shop without selling anything. The match keeps running in 5v5. If auto-buy changes the bag, review the new inventory before trying again. A sale returns 60% of the item price and the new item goes at the end of the bag. The purchase history records both steps. Upgrades still use component credit and eligible switches stay free.
 
 To sell an item on its own, select it in the inventory and choose **Sell**. The badge uses `EquipBtn/Image_EquipRcmdLock` and its `Battle_Img_TanHao` sprite from the supplied APK. The browser infers when to show it from the current purchase quote and the [description of blocked recommendations](https://www.taptap.cn/moment/30012035009875114).
 
@@ -47,6 +51,8 @@ Select **Recipe** under any item or on a selected inventory slot to inspect its 
 In **Settings → Battle**, enable **Auto-buy equipment** to follow the active shop preset and buy affordable parts. An explicit preorder takes priority. Tap the offer or press **V** to buy early. You can buy while steering and aiming. If auto-buy finishes while you hold the offer, lift and tap again to buy another copy. Pausing stops the countdown. Editing any slot in the plan, changing the offer or buying or selling an item restarts the five-second countdown. The option defaults to off.
 
 If an automatic purchase changes the inventory while you hold a shop button, check the new price and press again. In Detailed view, the recipe and its price return to the main item when a component branch changes.
+
+If you switch away from Smite, Quick Buy replaces the jungle slot with an unused item from the lane or role plan. If you already have all five non-boot recommendations in the plan, it chooses the recommended boots. Switching back to Smite restores your saved jungle setup unless you edited the build.
 
 Quick Buy counts an upgraded active item toward its original slot. It matches exact copies first, so a build that calls for two copies still needs two. If your build includes a Pearl of Origin upgrade, you can buy its base item before 20:00 and keep working on the other slots. Quick Buy returns to the upgrade when a Pearl becomes available.
 
@@ -100,6 +106,8 @@ Starburst restores HP and mana every half second for five seconds. Hero combat c
 Entering a teammate’s Guardian or Crimson Shadow aura plays the [Season 16 aura effect](https://wiki.bittopup.com/hok/news/724d0e35a5e53a4c7eab8a4ace13fde43bde). Inspect the icon above the battlefield to see shared bonuses while they apply. The browser interprets the 30-second limit per receiving hero, shared across both item types. Re-entry restores the bonuses immediately. Remaining in range does not repeat the animation.
 
 `tools/roam_aura.py` reads the GuWuZhiDun particle and the JiYing mesh, material and 60 Hz entrance clip in APK 12.1.1.10. Both quality tiers share the same assets. Detached textures are visual matches and shader blending is approximate. Reduced motion holds the texture in place. Live matches hide the burst with its recipient. New field replays restore each entry time in the existing all-vision view.
+
+A sale or a spent Sanctuary conversion can make you the least wealthy holder. The game applies the sale or conversion first, then transfers the roaming bonuses while keeping both wearers at their resulting health percentages.
 
 An inactive roaming item stays in its inventory slot, dimmed with the APK shop warning icon. Inspect it to see which ally has priority. The live scoreboard updates the same warning as ownership shifts. Saved reports keep the purchase value but exclude inactive bonuses. Older reports cannot identify those items and retain their original stat calculation.
 

@@ -122,7 +122,8 @@ To save screenshots of follow-up skills under `.work/`, run `CAPTURE=1 node test
 | Lane, brush and jungle warnings | `node --test tests/scout-reports.test.js`, `node tests/scout-reports.cjs` |
 | Team messages, visible cast reports and revival timers | `node --test tests/score-signals.test.js`, `node tests/score-signals.cjs`, `node tests/cast-report.cjs` |
 | Quick-buy icon loading, saved builds, buying while steering and aiming, two fingers on separate offers during a tablet toolbar change, and taps spanning auto-buy | `node tests/quick-buy.cjs`, `node tests/quick-input.cjs`, `node tests/quick-options.cjs` |
-| Equipment load order, item details and purchases | `node tests/equipment-shop.cjs`, `node tests/purchase-confirmation.cjs` |
+| Equipment load order, item details and purchases | `node tests/equipment-shop.cjs`, `CANVAS=1 node tests/equipment-shop.cjs`, `node tests/purchase-confirmation.cjs` |
+| Stat changes from upgrades, free switches, roaming transfers and full inventory trades | `node --test tests/gear-change.test.js`, `node tests/gear-change.cjs`, `WEBGL=1 node tests/gear-change.cjs` and `node tests/shop-replace.cjs` |
 | Tower protection, changing attacker counts, the full penalty percentage in narrow landscape views and pixel comparisons of cached tower effects across resolution changes | `node tests/tower-protection.cjs` |
 | Spectator camera and respawn controls during a duel and a crowded fight, with painted health bars and damage labels | `node tests/watch-bars.cjs` |
 | Touch controls during defeat, automatic and manual spectating and team reports across rotations and screen cutouts | `node tests/respawn-hud.cjs` |

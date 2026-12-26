@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {indexOf,purchase,quote,sell,teamPickups} from '../web/equipment.js'
+import {indexOf,purchase,quote,replaceGear,sell,teamPickups} from '../web/equipment.js'
 import {activateRoam,roamCooldown,roamDuration,roamTick,pickupRemaining,nearbyGold} from '../web/roaming.js'
 import {monsterReward} from '../web/hunting.js'
 
@@ -318,6 +318,66 @@ test('two roaming items share one clock, and the less wealthy buyer gains the it
   at(9)
   assert.equal(p.xp,12)
   assert.equal(a.xp,6)
+})
+
+test('a full-bag replacement that transfers roaming gear preserves both wearers’ HP percentages',()=>{
+  const {p,a}=setup(1724)
+  a.gold=10050
+  for(const id of [1721,1111,1111,1111,1111,1111])assert.ok(purchase(a,indexOf(id)))
+  assert.equal(a.roam,undefined)
+  p.hp=p.max*.4
+  a.hp=1
+  const fraction=a.hp/a.max
+  // Selling one sword costs 110 wealth. The cloth armor adds no HP.
+  assert.ok(replaceGear(a,indexOf(1312),2,a.bag.slice()))
+  assert.equal(a.roam.id,1721)
+  assert.equal(p.roam,undefined)
+  assert.ok(Math.abs(a.hp/a.max-fraction)<1e-8)
+  assert.ok(Math.abs(p.hp/p.max-.4)<1e-8)
+  assert.equal(a.kept.hp,0)
+})
+
+test('sell-back protection accounts for a sold Ruby before transferring the aura',()=>{
+  const {a}=setup(1724)
+  a.gold=10050
+  assert.ok(purchase(a,indexOf(1721)))
+  const base=a.max
+  assert.ok(purchase(a,indexOf(1311)))
+  a.hp=base/2
+  assert.ok(sell(a,1))
+  assert.equal(a.roam.id,1721)
+  assert.equal(a.hp,a.max/2)
+  const hp=a.hp
+  assert.ok(purchase(a,indexOf(1311)))
+  assert.equal(a.hp,hp)
+})
+
+test('a fresh roaming purchase and upgrade still grant their HP, including on a wounded buyer',()=>{
+  const {p,a}=setup(1724)
+  p.hp=p.max*.4
+  a.gold=9999
+  a.hp=100
+  assert.ok(purchase(a,indexOf(1711)))
+  assert.equal(a.hp,800)
+  assert.ok(purchase(a,indexOf(1721)))
+  assert.equal(a.hp,1700)
+  assert.ok(Math.abs(p.hp/p.max-.4)<1e-8)
+})
+
+test('converting a spent Sanctuary can transfer the aura without reviving the wearer early',()=>{
+  const {g,p,a,e}=setup(1724)
+  a.gold=10100
+  for(const id of [1721,1337])assert.ok(purchase(a,indexOf(id)))
+  assert.equal(a.roam,undefined)
+  p.hp=p.max*.4
+  a.revives=1
+  g.hurt(e,a,100000,false,true)
+  assert.equal(a.revives,2)
+  assert.ok(a.sanctuary)
+  assert.equal(a.bag[1],indexOf(1349))
+  assert.equal(a.roam.id,1721)
+  assert.equal(a.hp,0)
+  assert.ok(Math.abs(p.hp/p.max-.4)<1e-8)
 })
 
 test('repeated wealth changes cannot restore HP, resurrect a buyer or pay extra XP',()=>{

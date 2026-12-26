@@ -3,8 +3,9 @@ import assert from 'node:assert/strict'
 import {heroes} from '../web/heroes.js'
 import {plannedGear} from '../web/shop-presets.js'
 import {preset,pageFor} from '../web/arcana.js'
-import {buildFor,indexOf,items} from '../web/equipment.js'
-import {loadoutPages,applyLoadout,activeLoadout,spellFor,copiedBuild,storeBuild} from '../web/loadouts.js'
+import {buildFor,indexOf,items,validBuild,liveQuickStatus} from '../web/equipment.js'
+import {openingOfferIcons} from '../web/quick-buy.js'
+import {loadoutPages,applyLoadout,activeLoadout,spellFor,copiedBuild,storeBuild,matchBuild} from '../web/loadouts.js'
 
 const [arthur,angela]=heroes
 test('preview and presets consume each held copy only once without changing the bag',()=>{
@@ -102,7 +103,7 @@ test('jungle imports select Smite only on the destination and replace incompatib
 })
 
 test('in-match presets use the live spell and edit only the selected equipment',async()=>{
-  const {shopSlot,matchBuild,editMatchBuild}=await import('../web/loadouts.js')
+  const {shopSlot,editMatchBuild}=await import('../web/loadouts.js')
   const settings=legacy(),player={hero:arthur,common:'heal'}
   const pages=loadoutPages(arthur,settings)
   pages[2].spells[166]='smite'
@@ -154,5 +155,42 @@ test('leaving Smite never repeats an item, even with a recommended jungle build'
     assert.equal(new Set(ids).size,6,hero.name+' '+ids)
     assert.ok(ids.every(id=>items[indexOf(id)]&&!items[indexOf(id)].jungle),hero.name)
     assert.equal(ids.filter(id=>items[indexOf(id)].stats.move).length,jungle.filter(id=>items[indexOf(id)].stats.move).length)
+  }
+})
+
+test('a saved jungle build with every lane item except boots still opens Quick Buy without Smite',()=>{
+  const hero=heroes.find(h=>h.id===169),settings={}
+  const saved=[1533,1126,1136,1133,1141,1155]
+  assert.ok(storeBuild(hero,settings,2,saved.map(indexOf)))
+  const reload=JSON.parse(JSON.stringify(settings))
+  const player={hero,common:'flash',shopSlot:2,bag:[],gold:300}
+  const ids=matchBuild(player,reload)
+  assert.deepEqual(openingOfferIcons(player,reload),[items[indexOf(1411)].icon])
+  assert.deepEqual(ids,[1425,...saved.slice(1)])
+  assert.equal(liveQuickStatus(player,ids).target,indexOf(1425))
+  assert.deepEqual(reload,settings)
+  player.common='smite'
+  assert.deepEqual(matchBuild(player,reload),saved)
+  assert.ok(applyLoadout(hero,reload,loadoutPages(hero,reload),2))
+  reload.spells[hero.id]='heal'
+  assert.deepEqual(buildFor(hero,reload.builds,spellFor(hero,reload)),ids)
+  assert.deepEqual(reload.builds[hero.id],saved)
+})
+
+test('a non-Smite fallback replaces only the jungle slot when all other defaults are already planned',()=>{
+  for(const id of [169,538,167,153,129]){
+    const hero=heroes.find(h=>h.id===id)
+    const [boots,...lane]=buildFor(hero,{},'flash')
+    for(let slot=0;slot<6;slot++){
+      const saved=lane.slice(),expected=lane.slice()
+      saved.splice(slot,0,1533)
+      expected.splice(slot,0,boots)
+      const plan=buildFor(hero,{[id]:saved},'flash')
+      assert.ok(validBuild(plan),hero.name)
+      assert.deepEqual(plan,expected)
+      const player={hero,common:'flash',gold:300,bag:lane.map(indexOf)}
+      assert.equal(liveQuickStatus(player,plan).target,indexOf(boots))
+      assert.equal(saved[slot],1533)
+    }
   }
 })
