@@ -735,6 +735,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   const drawEdges=edgeAlerts(hud,root,bar,portraits,reduced)
   const rig=cameraRig()
   const purchaseArea=root.querySelector('#purchaseArea'),shopButton=root.querySelector('#shop'),buffs=root.querySelector('#buffs')
+  const openingWalk=root.querySelector('#openingWalk')
   const controlsLayer=root.querySelector('#battleControls')
   let safeField
   const caption=root.querySelector('#status')
@@ -820,6 +821,25 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       if(button.hidden)continue
       const r=button.getBoundingClientRect()
       if(r.width&&r.height)barControls.push(r)
+    }
+    // Stay in the shop column. On short screens the joystick fills
+    // that gap, so try beside the minimap, above the spawning heroes.
+    if(touch&&openingWalk&&!openingWalk.hidden){
+      const rect=openingWalk.getBoundingClientRect()
+      const {left,top,right,bottom}=safeField
+      const column={left,top:shopBottom,right:Math.min(right,shopIcon.left+rect.width+6),bottom}
+      const beside={left,top:Math.max(top+3,shopIcon.top-rect.height-10),right:left+(right-left)*.46,bottom:shopIcon.top}
+      const blocks=barControls.concat(shop)
+      const slot=openingWalk.style.position?rect:
+        topSlot(column,blocks,rect.width,rect.height,shopIcon.left,0,{depth:0})||
+        topSlot(beside,blocks,rect.width,rect.height,shopIcon.left,0,{depth:1})
+      openingWalk.style.visibility=slot?'visible':'hidden'
+      if(slot){
+        openingWalk.style.setProperty('--walk-x',slot.left-left+'px')
+        openingWalk.style.setProperty('--walk-y',slot.top-top+'px')
+        barControls.push(slot)
+        numberBounds.push(slot)
+      }
     }
     // A vote can occupy the normal teammate card. Fit a single line
     // against the same measured controls that keep health bars clear.
@@ -922,6 +942,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     // Coalesce simultaneous lifts into one measurement on the next draw.
     controls.addEventListener('hudrelease',invalidateHud,{signal})
     if(castReport)hudObserver.observe(castReport)
+    if(openingWalk)hudObserver.observe(openingWalk)
     for(const button of root.querySelectorAll('#portraits button'))hudObserver.observe(button)
     for(const el of [purchaseArea,shopButton,controls,origin,buffs,...hudElements,...aimElements,...numberElements,...touchButtons])if(el)hudObserver.observe(el)
     measureInfo()

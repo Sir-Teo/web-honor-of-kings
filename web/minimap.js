@@ -6,7 +6,7 @@ import {nextPit,rallyWindow} from './river.js'
 import {arrivingSite} from './river-clock.js'
 import {campSeconds} from './jungle.js'
 import {primarySignal,raisedSignal} from './signal-recording.js'
-import {openingAvailable,openingStops,followOpening} from './lanes.js'
+import {openingAvailable,openingStops,openingPlan,followOpening} from './lanes.js'
 import {commands,signalIcon,specialSignals,visibleTroop} from './signals.js'
 import {defeatVisible,fullSight,inSight,sightTeam,teamEffectVisible} from './vision.js'
 import {airSupport,supportDistance} from './projectiles.js'
@@ -312,6 +312,7 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
   const orders={
     available:()=>openingAvailable(game,guide),
     follow:()=>followOpening(game,guide),
+    openingPlan:()=>openingPlan(game,guide),
     hit:p=>badge.naturalWidth&&orders.available()&&Math.hypot(p.x*scale-badgeX,p.y*scale-badgeY)<=12,
     destination(p,append,attackMove){
       if(!append&&orders.hit(p)){

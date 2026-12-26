@@ -4,6 +4,7 @@ import {heroes,teamFor} from '../web/heroes.js'
 import {positions,assigned} from '../web/lanes.js'
 import {spellFor} from '../web/loadouts.js'
 import {Match} from '../web/game.js'
+import {openingWalk} from '../web/route-stop.js'
 import {snapshot,restoreReport} from '../web/history.js'
 import {buildFor,indexOf,items} from '../web/equipment.js'
 
@@ -78,7 +79,7 @@ test('both junglers arrive before their first camp spawns and attack when it app
   }
 })
 
-import {followOpening,openingAvailable} from '../web/lanes.js'
+import {followOpening,openingAvailable,openingPlan} from '../web/lanes.js'
 
 test('the opening shortcut stages all five roles on their guide using ordinary editable map orders',()=>{
   for(const [lane] of positions){
@@ -120,4 +121,64 @@ test('follow rejoins ahead after walking, respects combat, expiry and practice a
   const practice=new Match(heroes[0],{},null,heroes,null,undefined,null,heroes[1])
   assert.ok(practice.practice)
   assert.equal(followOpening(practice,openingGuide(practice)),false)
+})
+
+test('a sideways approach can rejoin the final opening stop for every assignment',()=>{
+  for(const [lane] of positions){
+    const g=new Match(assigned(heroes[0],lane)),guide=openingGuide(g)
+    const u=g.player,end=guide.points.at(-1),last=guide.points[guide.stops.at(-1)]
+    const clash=lane==='Clash Lane'
+    Object.assign(u,{x:end.x+(clash?0:6.2),y:end.y-(clash?6.2:0)})
+    assert.ok(open(u.x,u.y))
+    const plan=openingPlan(g,guide)
+    assert.deepEqual(plan.stops.map(s=>s.goal),[last],lane)
+    assert.ok(!g.input.order)
+    assert.ok(followOpening(g,guide))
+    assert.deepEqual(g.input.order.goal,last)
+    for(let i=0;g.input.order&&i<300;i++)g.followOrder(1/30)
+    assert.ok(!g.input.order)
+    assert.ok(Math.hypot(u.x-end.x,u.y-end.y)<6,lane)
+    assert.equal(openingPlan(g,guide),undefined)
+  }
+})
+
+test('the opening route cannot start a partial journey if a later stop is invalid',()=>{
+  const g=new Match(assigned(heroes[0],'Mid Lane')),guide=openingGuide(g)
+  guide.points[guide.stops[1]]={x:NaN,y:0}
+  assert.equal(openingPlan(g,guide),undefined)
+  assert.equal(followOpening(g,guide),false)
+  assert.ok(!g.input.order&&!g.player.route)
+})
+
+test('opening Walk rechecks eligibility at the physical release tick',()=>{
+  for(const event of ['expired','combat','death','recall','moving','blocked','cast','new order','displaced','valid']){
+    const g=new Match(assigned(heroes[0],'Jungle')),guide=openingGuide(g)
+    const u=g.player,order={available:()=>openingAvailable(g,guide),openingPlan:()=>openingPlan(g,guide)}
+    const title={},time={},button={hidden:true,setAttribute(){},querySelector:s=>s==='time'?time:title}
+    let press,release,replacement
+    const bind=(el,activate,read)=>{press=read;release=activate}
+    const update=openingWalk(button,g,order,bind,()=>{
+      if(event==='expired')g.time=guide.until
+      if(event==='combat')u.lastFight=g.time
+      if(event==='death')u.hp=0
+      if(event==='recall')u.recall=g.time+5
+      if(event==='moving')g.input.move.x=1
+      if(event==='blocked')return 'Release movement controls first'
+      if(event==='cast')g.input.bufferedSkill={i:1}
+      if(event==='new order'){g.order({x:50,y:50});replacement=g.input.order}
+      if(event==='displaced')u.x+=3
+      return true
+    },()=>true)
+    update()
+    assert.equal(button.hidden,false)
+    assert.equal(title.textContent,'Azure Golem')
+    assert.match(time.textContent,/^~\d+s$/)
+    const original=press()
+    assert.ok(original&&!g.input.order)
+    release({},original)
+    if(event==='valid'){
+      assert.equal(button.hidden,true)
+      assert.deepEqual(g.input.order.goal,original.stops[0].goal)
+    }else assert.equal(g.input.order,replacement,event)
+  }
 })

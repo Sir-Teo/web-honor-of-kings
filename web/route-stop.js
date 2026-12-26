@@ -48,3 +48,45 @@ export function routeStop(stick,g,beforeAction){
   }
   return {update,tap}
 }
+
+// Offer the same opening stops as End, without taking a tap away from
+// scouting or steering. A stale press cannot replace a newer command.
+export function openingWalk(button,g,orders,bind,beforeRoute,idle){
+  const {player:u,input}=g,lane=u.hero.lane
+  const destination=lane==='Jungle'?'Azure Golem':lane==='Roaming'?'Farm Lane':lane
+  button.querySelector('strong').textContent=destination
+  const time=button.querySelector('time')
+  let offer,next=0
+  const available=()=>!g.replay&&!g.botPlayer&&g.winner===null&&orders.available()&&idle()&&
+    !u.recall&&!u.teleport&&g.portal.channel?.u!==u&&!(u.moonUntil>g.time||u.stun>g.time)&&
+    !input.attack&&!input.bufferedAttack&&!input.bufferedSkill&&!input.precision&&!input.move.x&&!input.move.y
+  function hide(){
+    if(!button.hidden)button.hidden=true
+    offer=null
+  }
+  function update(){
+    if(!available())return hide()
+    if(!offer||offer.from.x!==u.x||offer.from.y!==u.y){
+      offer=orders.openingPlan()
+      if(!offer)return hide()
+      next=0
+    }
+    if(g.time<next)return
+    next=g.time+.25
+    const eta=travelSeconds(g,offer,false)
+    if(!Number.isFinite(eta))return hide()
+    const seconds=Math.ceil(eta),text='~'+seconds+'s'
+    if(text!==time.textContent){
+      time.textContent=text
+      button.setAttribute('aria-label','Walk to '+destination+', about '+seconds+' seconds')
+    }
+    button.hidden=false
+  }
+  bind(button,(e,pressed)=>{
+    if(!pressed||pressed!==offer||!available()||beforeRoute(e,true)!==true)return
+    if(!available()||pressed.from.x!==u.x||pressed.from.y!==u.y)return
+    g.orderStops(pressed.stops,false)
+    hide()
+  },()=>offer)
+  return update
+}

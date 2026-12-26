@@ -119,6 +119,8 @@ The APK’s two PVP_16 navigation files share the same ground mesh with 980 vert
 
 ### Walking and queued routes
 
+On touch screens, tap **Walk** by the shop or minimap to follow your opening guide. The button shows your destination and estimated walking time. Junglers head to the Azure Golem. Roamers join their Farm Lane ally. Drag the joystick to take over, or tap **Stop** at its center. If the guide is still active, you can tap **Walk** again to rejoin it from your current position. On desktop, press **End**.
+
 Right-click either map to walk. **M** opens the large map. **Shift + right-click** on a map or the field adds a stop. The large map shows the remaining count and marks the next stop with the largest circle. **Backspace** removes the last queued stop without interrupting the current walk or attack-move. **Esc** closes the map and keeps you moving. **X** stops the route. WASD takes over immediately.
 
 Tap **+** or press **M**, then choose **Route**. Select **Walk** or **Attack-move**. Hold the map to preview the path, slide to adjust the destination and lift to start moving. Slide outside the map before lifting to cancel. You can also tap the opening lane badge, a visible Healing Dew flower or a friendly Vision Spirit. The small minimap still controls the camera.

@@ -87,7 +87,7 @@ import {art,skillImage} from './heroes.js'
 import {alternateIcons,skillForm,skillTitle} from './skill-form.js'
 import {earlierMoves,firstOutside,moveTime,roundedLift} from './pointer-samples.js'
 import {stickDrag,floatingStick} from './joystick.js'
-import {routeStop} from './route-stop.js'
+import {routeStop,openingWalk} from './route-stop.js'
 import {stickMarkup,combatMarkup,utilityFace,applyTouchLayout,fitTouchWidth,layoutFor,keepsPortraitArc,controlNodes,orientation,followZone,bindBattleTaps,holdControl,releaseControl,minimapLayout} from './touch-layout.js'
 
 import {cooldownRing,skillReadout,utilityHud} from './combat-hud.js'
@@ -125,6 +125,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       <button id="quick" aria-keyshortcuts="V" hidden></button>
       <button id="quickAlt" aria-keyshortcuts="Shift+V" hidden></button>
     </div>
+    <button id="openingWalk" hidden aria-keyshortcuts="End">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20L19 5M7 5H19V17"/></svg>
+      <strong></strong><small>Walk · <time></time></small>
+    </button>
     <button id="score" aria-label="Scoreboard" aria-keyshortcuts="Tab" aria-haspopup="dialog"></button>
     <button id="pause" aria-label="Pause" aria-keyshortcuts="Escape" aria-haspopup="dialog"></button>
     <div id="targetInfo" role="group" aria-label="Target info" hidden></div>
@@ -1012,6 +1016,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   const stick=$('#stick')
   const stopRoute=routeStop(stick,g,beforeAction)
+  const showOpening=openingWalk($('#openingWalk'),g,view.mapOrders,bindCommand,beforeRoute,()=>
+    !desktop()&&joystick==null&&aimOwner==null&&mapOwner==null&&!calls.open&&picker.hidden&&!dialog.open)
   // Measure travel and cancellation on the circular controls in CSS
   // pixels. Only the heading belongs on the tilted ground plane.
   function groundDirection(dx,dy){
@@ -2381,6 +2387,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const attackChanged=updateAttackForm()||shownHits!==p.hits
     shownHits=p.hits
     const mouse=desktop()
+    showOpening()
     stopRoute.update(mouse)
     updateSkills(acc,queued,mouse)
     const {canFly,recallChanged,effectsChanged,aid,aidChanged}=updateUtilities(mouse,bindings,aimOwner!=null&&previewSlot===3?smiteAim:undefined,acc,finisherGuide)

@@ -211,7 +211,7 @@ export function bindBattleTaps(signal,root,dialog){
       // Keep the first tap on a desktop dock in place for the layout handoff.
       if(e.pointerType==='mouse'||root.classList.contains('desktop'))nativePress={el,id:e.pointerId,value}
       else{
-        if(el.matches('.utility,.upgrade,#purchaseArea button'))holdTap(e)
+        if(el.matches('.utility,.upgrade,#purchaseArea button,#openingWalk'))holdTap(e)
         presses.set(e.pointerId,{el,x:e.clientX,y:e.clientY,activate,value})
       }
     },{signal})

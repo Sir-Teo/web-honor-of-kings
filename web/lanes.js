@@ -3,6 +3,7 @@ import {positions,laneSymbol} from './lane-info.js'
 import {firstCamp} from './jungle.js'
 import {openingRoute} from './lane-routes.js'
 import {groundRoute} from './ground-route.js'
+import {planStops} from './map-route.js'
 import {teamFor,matchTeams,art} from './heroes.js'
 import {spellFor} from './loadouts.js'
 import {commonSkills,selectedSpell} from './common.js'
@@ -174,16 +175,21 @@ export function openingStops(g,guide){
     const d=Math.hypot(p.x-u.x,p.y-u.y)
     if(d<best){best=d;nearest=i}
   }
+  // Approaching across the lane can put the nearest sample past the
+  // last bend while the player is still outside the arrival circle.
+  const last=guide.stops.at(-1)
+  if(nearest>=last&&openingActive(g,guide))return [guide.points[last]]
   return guide.stops.filter(i=>i>nearest).map(i=>guide.points[i])
 }
 
+export function openingPlan(g,guide,attackMove=false){
+  if(openingAvailable(g,guide))return planStops(g,openingStops(g,guide),false,attackMove)
+}
+
 export function followOpening(g,guide,attackMove=false){
-  if(!openingAvailable(g,guide))return false
-  // Rejoin ahead of the hero when the player already walked partway.
-  // Use normal orders so manual steering, Stop and queue editing work.
-  for(const point of openingStops(g,guide)){
-    g.order(point,null,!!g.input.order,attackMove)
-  }
+  const plan=openingPlan(g,guide,attackMove)
+  if(!plan)return false
+  g.orderStops(plan.stops,false)
   return !!g.input.order
 }
 

@@ -106,7 +106,7 @@ Use the filename from the link in the appropriate command.
 | [Slow trails](rendering.md#slow-trails) | [slow-trail](../tests/slow-trail.test.js) | [slow-trail](../tests/slow-trail.cjs) |
 | [Level effects](battle.md#level-effects) | [level-up](../tests/level-up.test.js) | [level-up](../tests/level-up.cjs) |
 | [Skill costs and effects](battle.md#effect-details) | [effect-slots](../tests/effect-slots.test.js) · [resources](../tests/resources.test.js) | — |
-| [Battle information and guides](controls.md#battle-information) | [battle-guide](../tests/battle-guide.test.js) · [battle-info](../tests/battle-info.test.js) · [opening](../tests/opening.test.js) | [battle-guide](../tests/battle-guide.cjs) · [battle-info](../tests/battle-info.cjs) · [opening-guide](../tests/opening-guide.cjs) |
+| [Battle information and guides](controls.md#battle-information) | [battle-guide](../tests/battle-guide.test.js) · [battle-info](../tests/battle-info.test.js) · [opening](../tests/opening.test.js) | [battle-guide](../tests/battle-guide.cjs) · [battle-info](../tests/battle-info.cjs) · [opening-guide](../tests/opening-guide.cjs) · [opening-walk](../tests/opening-walk.cjs) |
 
 ## Equipment
 
