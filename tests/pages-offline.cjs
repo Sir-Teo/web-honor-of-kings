@@ -16,7 +16,8 @@ async function run(){
     await first.evaluate(async()=>{
       const lobby=[...document.querySelectorAll('script[src],link[rel=modulepreload],link[rel=stylesheet],.brand')]
       const icons=['settings-voice','ping-chat','map-recall','select-jungle','practice-light','select-down']
-      const paths=['index.html','manifest.json',...lobby.map(el=>el.src||el.href),...icons.map(name=>'assets/'+name+'.png')]
+      const paths=['index.html','manifest.json','assets/audio/button.wav',document.querySelector('link[rel=icon]').href,
+        ...lobby.map(el=>el.src||el.href),...icons.map(name=>'assets/'+name+'.png')]
       const end=performance.now()+30000
       for(;;){
         const stored=await Promise.all(paths.map(url=>caches.match(url,{ignoreSearch:true})))
@@ -44,6 +45,7 @@ async function run(){
       return icons.filter(icon=>!icon.naturalWidth).map(icon=>icon.src)
     })
     assert.deepEqual(broken,[])
+    assert.deepEqual(failures,[])
     console.log('Offline lobby and guide OK after one visit')
   }finally{await browser.close()}
 }

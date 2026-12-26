@@ -140,10 +140,17 @@ addEventListener('load',()=>{
   // The first visit loaded the lobby before a worker could intercept it.
   const worker=navigator.serviceWorker
   const lobby=worker&&!worker.controller?performance.getEntriesByType('resource').map(r=>r.name):[]
-  const guide=${JSON.stringify([...guideIcons,'assets/select-down.png'])}
-  if(navigator.onLine)lobby.push(...guide.map(path=>new URL(path,document.baseURI).href))
-  for(const href of ${JSON.stringify(draft.map(url))})
-    document.head.append(Object.assign(document.createElement('link'),{rel:'prefetch',as:'script',href}))
+  if(navigator.onLine){
+    const guide=${JSON.stringify([...guideIcons,'assets/select-down.png'])}
+    lobby.push(...guide.map(path=>new URL(path,document.baseURI).href))
+    if(!navigator.connection?.saveData){
+      const icon=document.querySelector('link[rel=icon]')
+      if(icon)lobby.push(icon.href)
+      lobby.push(new URL('assets/audio/button.wav',document.baseURI).href)
+      for(const href of ${JSON.stringify(draft.map(url))})
+        document.head.append(Object.assign(document.createElement('link'),{rel:'prefetch',as:'script',href}))
+    }
+  }
   worker?.register('sw.js').then(async()=>{
     if(lobby.length)(await worker.ready).active?.postMessage({lobby})
   }).catch(()=>{})

@@ -117,7 +117,7 @@ function currentManifest(){
   return manifest??=cachedVersion().then(version=>version.files)
 }
 // Use the normal byte check for pre-activation requests and the bundled
-// guide icons. Leave draft and battle downloads lazy.
+// lobby extras. Leave draft and battle downloads to the page.
 self.addEventListener('message',e=>{
   if(!Array.isArray(e.data?.lobby))return
   e.waitUntil(currentManifest().then(files=>{
