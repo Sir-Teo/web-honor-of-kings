@@ -105,6 +105,14 @@ async function run(){
       await press('#bpMatch')
       await press('.attributes [aria-label="Close attributes"]')
       await press('#bpSpell')
+      const recommendation=touch?'Smite':'Flash'
+      assert.ok((await p.innerText('.spellbook .laneDefault')).includes(recommendation))
+      await press('[data-common=sprint]')
+      await press('#bpSpell')
+      assert.equal(await p.getAttribute('.spellbook .laneDefault','aria-pressed'),'false')
+      await press('.spellbook .laneDefault')
+      assert.equal(await p.innerText('#bpSpell'),recommendation)
+      await press('#bpSpell')
       await press('[data-common=sprint]')
       const teams=await p.evaluate(()=>[...document.querySelectorAll('[data-side]')].map(side=>
         [...side.querySelectorAll('[data-pick]')].map(b=>Number(b.dataset.pick)).sort()))

@@ -156,6 +156,8 @@ See [gallery rendering](rendering.md#hero-gallery-rendering) for the portrait so
 
 Open **Loadout** in Heroes or Hero Selection with **B** or the equipment strip. Each hero has three setups in this browser. Select one with **1–3**, the arrow keys on its tabs, or a tap. Edit equipment, Arcana, the common skill and skill order, then choose **Save and use** to keep changes across all three slots and activate the selected one. Closing the panel discards pending changes. **Recommended** restores defaults for the selected slot only. Previous saves appear in Loadout 1. The lobby equipment editor, battle build editor and draft shortcuts continue to edit the active setup. The three-slot layout is a browser design based on [pre-match preparation](https://revolutionarena.com/english/honor-of-kings-basic-game-guide-with-the-main-information-about-the-mobile-moba/).
 
+Open **Common skills** and select **Lane default** to use Smite in Jungle, Heal in Roaming and Flash in other lanes. This changes only the selected slot and keeps its other settings. In Loadouts, finish with **Save and use**. Choosing a skill directly or applying a Popular setup keeps that skill when you change lanes. Older saved choices also stay fixed until you select **Lane default**.
+
 In Loadouts, tap **Popular** or press **P** to compare two setups for the current hero. Choose one with **1** or **2**, or tap **Use in slot**. You can still edit the equipment, Arcana and common skill. Your skill order stays in place. **Save and use** applies the changes, and closing without saving discards them.
 
 These 42 options adapt the Popular tab as recorded in the [HoK Hub hero guides](https://hub-game.com/hok/en/heroes/arthur). Each hero's page slug is in `web/popular-loadouts.js`. Equipment names and costs follow the local catalog. [Xiao Qiao’s second setup](https://hub-game.com/hok/en/heroes/xiao-qiao) includes Teleport. Select it again to update an older saved copy that uses Flash.
@@ -163,6 +165,8 @@ These 42 options adapt the Popular tab as recorded in the [HoK Hub hero guides](
 ## Hero selection and team chat
 
 In a draft, the game fills five roles per team and uses each hero at most once. **Play again** repeats the lineup. Return to hero selection for a fresh draft. Tap the heading to browse by lane or scroll the portraits. [Preview skills and attacks](heroes.md#hero-viewer-and-skill-previews) before confirming.
+
+Tap a skill or passive to see its description. If a down arrow appears, swipe up on the text to keep reading. The skill name stays visible. Tap **Details** or press **D** for the full effect and level breakdown.
 
 While Hero Selection loads, press **B** for [Loadouts](#loadouts) or **/** to open the [hero gallery](#hero-gallery) with the search field focused. In Draft, **P** opens your preferred heroes. Only the most recent panel shortcut carries over. Wait for the controls before making edits. **Esc** cancels the transition and clears the shortcut.
 

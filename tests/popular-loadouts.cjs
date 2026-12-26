@@ -57,7 +57,8 @@ async function run(){
       assert.match(await p.innerText('#commonPick'),/Execute/)
       const prefs=await p.evaluate(()=>JSON.parse(localStorage.getItem('hok.preferences')))
       assert.equal(prefs.orders[166][0],1)
-      assert.equal(prefs.loadouts[166].slots[0].spells[166],'flash')
+      assert.equal(prefs.spells[166],'execute')
+      assert.equal(Object.hasOwn(prefs.loadouts[166].slots[0].spells,166),false)
       assert.deepEqual(prefs.builds[166],[1422,13310,1331,1327,1335,1338])
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick

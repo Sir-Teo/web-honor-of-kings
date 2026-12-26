@@ -1,6 +1,6 @@
 import {editOrder} from './skill-order-ui.js'
 import {activeLoadout,applyLoadout,loadoutPages,spellFor} from './loadouts.js'
-import {commonSkills} from './common.js'
+import {commonSkills,recommended} from './common.js'
 import {buildFor,indexOf,items} from './equipment.js'
 import {pageFor,bonuses,summary,arcana} from './arcana.js'
 import {editArcana} from './arcana-ui.js'
@@ -9,7 +9,16 @@ import {art} from './heroes.js'
 import {popularLoadouts} from './popular-loadouts.js'
 import {chooseSpell} from './spellbook.js'
 
-export {chooseSpell}
+// Only player loadouts follow lane changes. The opponent and bot pickers
+// still select a concrete spell for the current match.
+export function chooseLoadoutSpell(dialog,hero,page,changed){
+  const id=hero.id,current=spellFor(hero,page)
+  chooseSpell(dialog,current,key=>{
+    if(key)page.spells[id]=key
+    else delete page.spells[id]
+    changed?.()
+  },{key:recommended(hero),auto:page.spells[id]!==current})
+}
 
 function plan(hero,page){
   return buildFor(hero,page.builds,spellFor(hero,page)).map(id=>items[indexOf(id)])
@@ -112,7 +121,7 @@ export function editLoadouts(dialog,hero,settings,save){
     if(kind==='order')editOrder(child,hero,page)
     if(kind==='build')equipment(child,page,{hero,prepare:true,common:spellFor(hero,page),onSave:()=>{},onClose:()=>child.close()})
     if(kind==='arcana')editArcana(child,hero,page.arcana,()=>{})
-    if(kind==='spell')chooseSpell(child,spellFor(hero,page),key=>page.spells[hero.id]=key)
+    if(kind==='spell')chooseLoadoutSpell(child,hero,page)
   }
   $('header [aria-label=Cancel]').onclick=()=>dialog.close()
   $('[data-reset]').onclick=()=>{

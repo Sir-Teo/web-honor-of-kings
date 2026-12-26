@@ -61,8 +61,8 @@ header img{width:calc(13 * var(--u))}
 .skills button::before{content:"";position:absolute;inset:-5%;background:url(assets/select-skill.png) center/contain no-repeat;pointer-events:none;z-index:1}
 .skills [aria-pressed=true]::before{inset:-20%;background-image:url(assets/select-active.png)}
 #description b{color:var(--gold);font-size:1.04em}
-#description small{margin-left:.75em}
-#description p{font-size:.9em;line-height:1.5;color:#cadff8;margin-top:.55em;max-width:27em}
+#description small{font-size:max(10px,.83em)}
+#description p{font-size:max(12px,.9em);line-height:1.4;color:#daebff;margin-top:.4em;max-width:27em}
 .draft footer{position:absolute;inset:auto 0 0;display:flex;align-items:center;justify-content:space-between;height:19%;padding:0 3%;background:linear-gradient(#04163077,#041022);border-top:1px solid #91b9e43d}
 .roster{display:flex;max-width:75%;overflow-x:auto;touch-action:pan-x;padding:6px 0;scrollbar-width:thin;gap:calc(.9 * var(--u))}
 .roster button{flex:none;width:calc(6.9 * var(--u));height:calc(8 * var(--u));padding:0;position:relative;overflow:hidden}
@@ -1597,16 +1597,39 @@ dialog:has(.gallery){
 .skills{flex:none;gap:.7em}
 .skills .passive{border-style:dashed;color:#f2d99c}
 .skills .passive[aria-pressed=true]{border-style:solid}
-#description{min-height:0;overflow-y:auto;touch-action:pan-y;scrollbar-width:thin}
+#description{
+  display:flex;flex-direction:column;min-height:0;position:relative;
+  font-size:max(12px,1em);container-type:inline-size
+}
+#description p{overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:none}
+#description p span{display:block;padding-right:.85em}
+#description.more p{--end:min(1em,36%);mask-image:linear-gradient(black calc(100% - var(--end)),transparent)}
+#description.more:after{
+  content:'';position:absolute;right:2px;width:.42em;height:.42em;pointer-events:none;
+  border:solid var(--gold);border-width:0 1.5px 1.5px 0;bottom:.42em;transform:rotate(45deg)
+}
 @media(orientation:portrait){
-  .bio{bottom:22%;height:auto}
+  .draft{--bio-top:min(57%,calc(78% - max(132px,9.8em)))}
+  .bio{top:var(--bio-top);bottom:22%;height:auto}
   .bio h1,.bio .role{max-width:51%}
   .bio:has(.skills button:nth-child(5)) h1.long{max-width:44%;font-size:4.9vw}
   .skills:has(button:nth-child(5)) button{width:min(9vw,6dvh)}
   .skills{gap:1vw}
   .skills button{width:min(10vw,6dvh)}
-  .bio .role{margin-bottom:.5em}
+  .bio .role{margin-bottom:.5em;font-size:min(.9em,3.4vw)}
   #description p{line-height:1.32;margin-top:.3em}
+}
+@media(orientation:portrait) and (max-height:540px){
+  .bio{pointer-events:none}
+  .bio>*{pointer-events:auto}
+  .bio h1,.bio .role{margin-left:20%;max-width:41%}
+  .bio h1,.bio h1.long,.bio:has(.skills button:nth-child(5)) h1.long{font-size:min(4.3vw,18px)}
+  .bio .role{font-size:min(3vw,12px);white-space:nowrap}
+  .draft:not(.teamMode) .ally{margin:.12em 0}
+  .draft:not(.viewing,.teamMode)>.stage{bottom:calc(22% + 112px)}
+}
+@media(orientation:portrait) and (min-aspect-ratio:2/3){
+  .draft:not(.viewing,.teamMode)>.stage{top:calc(9.5% + min(8vw,48px))}
 }
 
 dialog:has(.pauseMenu){padding:0;width:min(680px,96vw);max-height:96dvh;overflow:hidden}
@@ -3373,10 +3396,15 @@ dialog:has(.lanePicker){padding:.8em 1em;width:min(800px,96vw);max-height:96dvh;
 .lanePicker header button{padding:.1em .6em;font-size:1.4em}
 .laneBody{gap:3%;padding:.8em 0}
 .laneMap{position:relative;flex:none;width:min(54%,71dvh);aspect-ratio:1;background:url(assets/branch-map.png) left top/145.45% no-repeat}
-.laneMap button{position:absolute;transform:translate(-50%,-50%);width:25%;aspect-ratio:1;background:none;padding:0;border:none}
+/* Center without a transform so labels can sit above adjacent buttons. */
+dialog .laneMap button{position:absolute;margin:-12.5% 0 0 -12.5%;width:25%;aspect-ratio:1;background:none;padding:0;border:none}
 .laneMap img{width:100%;display:block}
-.laneMap span{position:absolute;top:73%;left:50%;transform:translateX(-50%);padding:.12em .48em;white-space:nowrap;text-shadow:0 1px 3px #000;background:#071a31ce}
-.laneMap [aria-pressed=true]{color:var(--gold);z-index:1}
+.laneMap span{position:absolute;z-index:2;top:73%;left:50%;transform:translateX(-50%);padding:.12em .48em;white-space:nowrap;text-shadow:0 1px 3px #000;background:#071a31ce}
+.laneMap [aria-pressed=true]{color:var(--gold)}
+.laneMap [aria-pressed=true] img{position:relative;z-index:1}
+/* Touch can keep :active through the next tap. Filter the contents only. */
+.laneMap button:active{filter:none}
+.laneMap button:active :is(img,span){filter:brightness(1.25)}
 .laneChoice{flex:1;min-width:0;padding:.5em}
 .laneChoice h3{color:var(--gold);font-size:1.3em}
 .laneChoice p{min-height:3.1em;margin:.6em 0}
@@ -3681,8 +3709,19 @@ dialog.heroReport{width:min(840px,96vw);max-width:none;padding:0;overflow:hidden
 #skillWheel.edge.waiting::after,.gestureWheel.edge.waiting::after{border-color:var(--gold)}
 #skillWheel.locked{opacity:.32}
 
-#skillDetails{padding:.16em 0;text-align:left;border:none;background:none;color:var(--gold)}
-#skillDetails:is(:hover,:focus-visible){text-decoration:underline}
+#skillDetails{
+  flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.08em .4em;align-items:center;
+  padding:.3em .45em .3em .5em;text-align:left;line-height:1.16;
+  background:linear-gradient(100deg,#123352dc,#0a2642ad);
+  border:1px solid #8dc7ec55;border-left:2px solid #e5c37d;border-radius:2px
+}
+#skillDetails span{grid-area:1/2/3/3;color:var(--gold);font-size:max(11px,.88em)}
+#skillDetails:is(:hover,:focus-visible){border-color:var(--gold)}
+@container (max-width:180px){
+  #skillDetails{padding:.24em .36em;gap:.12em .25em}
+  #skillDetails b{grid-column:1/-1}
+  #skillDetails span{grid-area:2/2}
+}
 dialog:has(.skillPreview){padding:0;width:min(620px,96vw);max-height:96dvh;overflow:hidden}
 .skillPreview{display:flex;flex-direction:column;max-height:94dvh;font-size:clamp(13px,1.6vw,16px)}
 .skillPreview header,.skillPreview nav{display:flex;align-items:center;gap:.75em}

@@ -124,7 +124,7 @@ export function jungleWave(g,u){
 }
 
 function farmPartner(g,u){
-  if(!u.roam||u.hero.lane!=='Roaming'||u.lane!==2||g.practice||g.time<240||
+  if(!u.roam||u.hero.lane!=='Roaming'||u.lane!==2||g.practice||
     opponentLevel(g,u)==='Easy'||u.retreat||u.recall)return
   const h=g.heroes.find(h=>h.team===u.team&&h.hero.lane==='Farm Lane')
   if(h?.hp&&h.lane===2&&!h.roam)return h
@@ -143,6 +143,9 @@ export function peelTarget(g,u,v){
   }
   const h=farmPartner(g,u)
   if(!h||!(h.heroCombat>g.time-3)||dist(u,h)>14)return
+  // Before escort duty starts, turn back only for a wounded carry
+  // retreating or below the same health threshold as the speed aura.
+  if(g.time<240&&(h.hp>=h.max||!h.retreat&&h.hp>=h.max*.55))return
   let closest=5,target
   for(const e of g.heroes){
     if(e.team===u.team||!targetable(e,g.time)||
@@ -168,7 +171,7 @@ function escortRange(u,h,t){
 // Walking alone to the next tower can clear a wave before its main
 // earner arrives and leave both heroes without cover for the next fight.
 export function escortCarry(g,u,v){
-  if(u.hp<u.max*.45||u.heroCombat>g.time-3||v?.sideObjective||v?.boss)return
+  if(g.time<240||u.hp<u.max*.45||u.heroCombat>g.time-3||v?.sideObjective||v?.boss)return
   const h=farmPartner(g,u)
   if(!h||h.recall||h.retreat||dist(h,h.spawn)<12)return
   const gap=dist(u,h),range=escortRange(u,h,g.time)

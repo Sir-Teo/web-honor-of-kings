@@ -68,6 +68,66 @@ test('no escort on the opening circuit, Easy opponents, or an unavailable or dis
   }
 })
 
+test('an early peel interrupts a lethal follow-up without guessing at a fight outside the combat window',()=>{
+  for(const recent of [true,false]){
+    const g=new Match(heroes[0])
+    g.time=80
+    g.wave=109
+    const u=g.heroes.find(h=>!h.team&&h.hero.lane==='Roaming')
+    const h=g.heroes.find(h=>!h.team&&h.hero.lane==='Farm Lane')
+    const v=g.heroes.find(h=>h.team&&h.hero.lane==='Farm Lane')
+    Object.assign(u,{x:88,y:94,step:4,level:2,ranks:[1,1,0],cd:[0,90,90],commonReady:100})
+    Object.assign(h,{x:81,y:94,step:4,hp:80,heroCombat:recent?80:77,lastFight:80,commonReady:100,retreat:true})
+    Object.assign(v,{x:83,y:94,step:4,level:2,ranks:[1,1,0],cd:[90,90,90],next:80.4,commonReady:100})
+    const m=Object.assign(g.add(1,'minion',{x:89,y:94},850,40,2),{lane:2,step:5})
+    assert.equal(g.target(u,14),m)
+    // The support buys its first roaming item and chooses the dash direction.
+    g.tick(1/30)
+    assert.equal(u.roam.tier,1)
+    assert.equal(u.face.x<0,recent)
+    for(let i=1;i<60;i++)g.tick(1/30)
+    assert.equal(v.stun>80.4,recent)
+    assert.equal(h.hp>0,recent)
+  }
+})
+
+test('opening protection requires an urgent nearby fight and respects visibility and focus',()=>{
+  for(const team of [0,1]){
+    const {g,u,h,p}=lane(team)
+    g.time=80
+    const [v,other]=g.heroes.filter(e=>e.team!==team)
+    Object.assign(h,p(-5),{heroCombat:g.time})
+    // Keep the attacker outside the allied tower's stealth reveal.
+    Object.assign(v,p(team?-6:-3))
+    assert.equal(peelTarget(g,u),undefined)
+    h.retreat=true
+    assert.equal(peelTarget(g,u),undefined)
+    h.retreat=false
+    h.hp=h.max*.7
+    assert.equal(peelTarget(g,u),undefined)
+    h.retreat=true
+    assert.equal(peelTarget(g,u),v)
+    h.retreat=false
+    h.hp=h.max*.5
+    assert.equal(peelTarget(g,u),v)
+    for(const [obj,changes] of [[g,{practice:{}}],[u,{retreat:true}],[u,{recall:85}],
+      [v,{hiddenUntil:81}],[v,{untargetableUntil:81}],[v,p(-12)],[h,p(-19)]]){
+      const original=Object.fromEntries(Object.keys(changes).map(k=>[k,obj[k]]))
+      Object.assign(obj,changes)
+      assert.equal(peelTarget(g,u),undefined,JSON.stringify(changes))
+      Object.assign(obj,original)
+    }
+    if(team){
+      g.difficulty='Easy'
+      assert.equal(peelTarget(g,u),undefined)
+    }else{
+      Object.assign(other,p(2))
+      g.focusCall={target:other,life:other.life,until:85}
+      assert.equal(peelTarget(g,u,other),undefined)
+    }
+  }
+})
+
 test('turn toward a visible attacker reaching the marksman instead of finishing an isolated creep',()=>{
   const {g,u,h,p}=lane()
   const v=g.heroes.find(e=>e.team!==u.team)

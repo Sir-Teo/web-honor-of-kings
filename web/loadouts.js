@@ -23,7 +23,8 @@ export function loadoutPages(hero,settings){
     if(source?.builds?.[id])page.builds[id]=buildFor(hero,source.builds)
     if(source?.arcana?.[id])page.arcana[id]=pageFor(hero,source.arcana)
     if(source?.orders?.[id])page.orders={[id]:skillOrder(hero,source)}
-    page.spells[id]=spellFor(hero,source)
+    // An absent spell follows the lane, even if an explicit choice would match today.
+    if(source?.spells?.[id]!=null)page.spells[id]=spellFor(hero,source)
     return page
   })
 }

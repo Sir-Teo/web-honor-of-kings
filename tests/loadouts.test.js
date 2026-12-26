@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {heroes} from '../web/heroes.js'
+import {assigned} from '../web/lanes.js'
 import {plannedGear} from '../web/shop-presets.js'
 import {preset,pageFor} from '../web/arcana.js'
 import {buildFor,indexOf,items,validBuild,liveQuickStatus} from '../web/equipment.js'
@@ -58,6 +59,42 @@ test('switching after a reload preserves edits from quick spell, Arcana and shop
   assert.equal(settings.builds[166][0],1311)
   assert.equal(spellFor(arthur,settings),'flash')
   assert.deepEqual(pageFor(arthur,settings.arcana),preset('Physical'))
+})
+test('saving and editing all three loadouts keeps automatic spells and opening gear tied to the lane',()=>{
+  const jungle=assigned(arthur,'Jungle'),roam=assigned(arthur,'Roaming')
+  let settings={}
+  applyLoadout(arthur,settings,loadoutPages(arthur,settings),0)
+  for(const [hero,spell,first] of [[jungle,'smite',1511],[arthur,'flash',1411],[roam,'heal',1701]]){
+    for(const slot of [1,2,0]){
+      const pages=loadoutPages(hero,settings)
+      assert.equal(spellFor(hero,pages[slot]),spell)
+      pages[slot].arcana[166]=preset(['Tank','Speed','Physical'][slot])
+      assert.ok(applyLoadout(hero,settings,pages,slot))
+      settings=JSON.parse(JSON.stringify(settings))
+      assert.equal(activeLoadout(hero,settings),slot)
+      assert.equal(settings.spells[166],undefined)
+      assert.equal(spellFor(hero,settings),spell)
+      const player={hero,common:spellFor(hero,settings),bag:[],gold:300}
+      assert.deepEqual(openingOfferIcons(player,settings),[items[indexOf(first)].icon])
+    }
+  }
+})
+test('a manually chosen lane recommendation stays explicit across lane and loadout changes',()=>{
+  const jungle=assigned(arthur,'Jungle')
+  let settings={}
+  const pages=loadoutPages(arthur,settings)
+  pages[0].spells[166]='flash'
+  applyLoadout(arthur,settings,pages,0)
+  const next=loadoutPages(jungle,settings)
+  next[2].spells[166]='smite'
+  applyLoadout(jungle,settings,next,2)
+  for(const [hero,expected] of [[arthur,['flash','flash','smite']],[jungle,['flash','smite','smite']]]){
+    for(const slot of [0,1,2]){
+      settings=JSON.parse(JSON.stringify(settings))
+      applyLoadout(hero,settings,loadoutPages(hero,settings),slot)
+      assert.equal(spellFor(hero,settings),expected[slot])
+    }
+  }
 })
 test('invalid slots and stale saved IDs fall back without modifying preferences',()=>{
   const settings=legacy()

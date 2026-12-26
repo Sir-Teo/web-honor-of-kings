@@ -15,6 +15,15 @@ async function main(){
       await p.waitForSelector('.roster')
       const choose=()=>hasTouch?press('#lanePick'):p.keyboard.press('l')
       await choose()
+      if(hasTouch){
+        await p.evaluate(()=>document.fonts.ready)
+        // Tap the lower half of the label, where a neighboring icon can overlap.
+        for(const lane of ['mid','roam','mid','jungle','clash','farm']){
+          const label=await p.locator(`[data-position="${lane}"] span`).boundingBox()
+          await p.touchscreen.tap(label.x+label.width/2,label.y+label.height*.75)
+          assert.equal(await p.getAttribute('.laneMap [aria-pressed=true]','data-position'),lane,width+'px '+lane+' label')
+        }
+      }
       await press('[data-position="mid"]')
       await press('.lanePicker header button')
       assert.match(await p.textContent('#lanePick'),/Clash Lane/)

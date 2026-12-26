@@ -51,7 +51,7 @@ import {passives,passiveIcon} from './passives.js'
 import {commonSkills,selectedSpell} from './common.js'
 import {chatButton,selectionChat} from './select-chat.js'
 import {spellFor} from './loadouts.js'
-import {chooseSpell,editLoadouts,loadoutLabel} from './loadout-ui.js'
+import {chooseLoadoutSpell,editLoadouts,loadoutLabel} from './loadout-ui.js'
 import {sound,stopSounds} from './audio.js'
 import {settings,save} from './settings.js'
 import {heroes,previewClips,draftPool,teamFor,matchTeams,art,cardArt,skillIcon,attackClips} from './heroes.js'
@@ -145,8 +145,7 @@ export function draft(ui,pick,library=false,setup,search=false){
     loadoutPick.innerHTML=loadoutLabel(assignment,settings)
     if(commonPick)commonPick.innerHTML=`<img alt="" src="assets/skills/common-${current()}.png">`+commonSkills[current()].name+' ▾'
   }
-  if(commonPick)commonPick.onclick=()=>chooseSpell(dialog,current(),key=>{
-    settings.spells[pick.id]=key
+  if(commonPick)commonPick.onclick=()=>chooseLoadoutSpell(dialog,assignment,settings,()=>{
     save();showChoice();updateTeam()
   })
   loadoutPick.onclick=()=>editLoadouts(dialog,assignment,settings,()=>{
@@ -243,7 +242,7 @@ export function draft(ui,pick,library=false,setup,search=false){
   }
   function dispose(){
     window.removeEventListener('keydown',draftKeys)
-    revision++;observer.disconnect();rosterObserver.disconnect();renderer?.setAnimationLoop(null)
+    revision++;observer.disconnect();rosterObserver.disconnect();descriptionObserver.disconnect();renderer?.setAnimationLoop(null)
     teamView?.dispose();releaseHero();lighting?.dispose();renderer?.dispose()
   }
   let warming
@@ -273,6 +272,15 @@ export function draft(ui,pick,library=false,setup,search=false){
   const revealPick=()=>cards.get(pick).scrollIntoView({block:'nearest',inline:'nearest'})
   const rosterObserver=new ResizeObserver(revealPick)
   rosterObserver.observe(roster)
+  // Text reflows on rotation and when the display font finishes loading.
+  // Keep the skill name and Details button in reach while reading.
+  function readingPosition(){
+    const text=bio.querySelector('#description p')
+    if(!text)return
+    const end=text.scrollHeight-text.clientHeight
+    text.parentElement.classList.toggle('more',text.scrollTop+1<end)
+  }
+  const descriptionObserver=new ResizeObserver(readingPosition)
   const actions=root.querySelector('#heroActions')
   const cardButton=root.querySelector('#heroCards')
   function syncCard(){
@@ -674,7 +682,7 @@ export function draft(ui,pick,library=false,setup,search=false){
       `<h3>BASE STATS</h3><div class="stats">Health <b>${h.hp}</b>Attack <b>${h.atk}</b>Mana <b>${h.mana||'—'}</b>Range <b>${h.range>5?'Ranged':'Melee'}</b></div>`
     const [passive,effect]=passives[h.id]
     const skills=h.id===153?[...h.skills,['Shadow',24,shadowInfo]]:h.skills
-    bio.innerHTML=`<h1 class="${h.name.length>10?'long':''}"><button class="recordOpen" aria-haspopup="dialog" aria-keyshortcuts="I" title="Your record (I)" aria-label="Your record with ${h.name}">${h.name}</button></h1><div class="role">${h.role} &nbsp; · &nbsp; ${library?h.lane:'<button id="lanePick" aria-keyshortcuts="L" aria-haspopup="dialog" title="Choose lane (L)"></button>'}</div><div class="skills">${skills.map(([name],i)=>`<button title="${name}" aria-label="${name}" aria-keyshortcuts="${'QERT'[i]}">${skillIcon(h,i)}</button>`).join('')}<button class="passive" aria-keyshortcuts="P" title="Passive · ${passive}" aria-label="Passive · ${passive}">${passiveIcon(h)}</button></div><div id="description" aria-live="polite"></div>`
+    bio.innerHTML=`<h1 class="${h.name.length>10?'long':''}"><button class="recordOpen" aria-haspopup="dialog" aria-keyshortcuts="I" title="Your record (I)" aria-label="Your record with ${h.name}">${h.name}</button></h1><div class="role">${h.role} · ${library?h.lane:'<button id="lanePick" aria-keyshortcuts="L" aria-haspopup="dialog" title="Choose lane (L)"></button>'}</div><div class="skills">${skills.map(([name],i)=>`<button title="${name}" aria-label="${name}" aria-keyshortcuts="${'QERT'[i]}">${skillIcon(h,i)}</button>`).join('')}<button class="passive" aria-keyshortcuts="P" title="Passive · ${passive}" aria-label="Passive · ${passive}">${passiveIcon(h)}</button></div><div id="description" aria-live="polite"></div>`
     if(!library)updateTeam()
     bio.querySelector('.recordOpen').onclick=()=>showPlayerRecord(dialog,assignment,settings,
       library?null:()=>bio.querySelector('#lanePick').click())
@@ -683,12 +691,17 @@ export function draft(ui,pick,library=false,setup,search=false){
       const [name,cd,desc]=skills[i]||[passive,null,effect]
       const detail=i===skills.length?'Passive':cd+'s base'+(i<3&&h.mana?' · '+h.cost[i]+' MP':'')
       buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
-      bio.querySelector('#description').innerHTML=`<button id="skillDetails" aria-haspopup="dialog" aria-keyshortcuts="D" title="Skill details (D)"><b>${name}</b><small>${detail}</small> ›</button><p>${desc}</p>`
+      descriptionObserver.disconnect()
+      const description=bio.querySelector('#description')
+      description.innerHTML=`<button id="skillDetails" aria-haspopup="dialog" aria-keyshortcuts="D" title="Skill details (D)"><b>${name}</b><small>${detail}</small><span>Details ›</span></button><p><span>${desc}</span></p>`
       bio.querySelector('#skillDetails').onclick=()=>showSkillPreview(dialog,h,i,settings,save,library?drill=>{
         dialog.close()
         chooseOpponent(dialog,pick,current(),(b,enemy,spell)=>launch(b,enemy,spell,drill))
       }:undefined)
-      bio.querySelector('#description').scrollTop=0
+      const text=description.querySelector('p')
+      text.onscroll=readingPosition
+      descriptionObserver.observe(text)
+      descriptionObserver.observe(text.firstChild)
     }
     // Update the details without triggering the passive button's stop action.
     showPassive=()=>info(skills.length)

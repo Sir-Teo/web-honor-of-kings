@@ -23,6 +23,23 @@ dialog:has(>.spellbook){
 .spellbook header span{display:flex;gap:.65em;align-items:center;margin-left:auto;color:var(--pale);font-size:.92em}
 .spellbook header img{width:2.2em;height:2.2em;border-radius:50%}
 .spellbook header b{color:var(--gold)}
+.spellbook header .laneDefault{
+  display:grid;grid-template-columns:auto 1fr auto;align-items:center;text-align:left;
+  column-gap:.55em;width:auto;height:auto;min-height:2.7em;padding:.15em .65em;
+  line-height:1.12;white-space:nowrap;color:#d8edff;
+  background:#102d49;border:1px solid #6592b6;border-radius:4px
+}
+.spellbook .laneDefault img{grid-row:1/3;width:2em;height:2em}
+.spellbook .laneDefault small{grid-column:2;font-size:.9em}
+.spellbook .laneDefault[aria-pressed=true]{border-color:#75e4ca;background:#123844;color:#a2ffe6}
+.spellbook .laneDefault:after{content:'';grid-column:3;grid-row:1/3;width:.8em}
+.spellbook .laneDefault[aria-pressed=true]:after{content:'✓';font-family:sans-serif}
+.spellbook header .laneDefault:is(:focus-visible,:hover){border-color:var(--gold)}
+@media(max-width:565px){
+  .spellbook header:has(.laneDefault) span{display:none}
+  .spellbook header .laneDefault{margin-left:auto;font-size:11px;column-gap:.35em;padding-inline:.4em}
+  .spellbook header:has(.laneDefault) h2{font-size:clamp(14px,4.4vw,20px)}
+}
 .spellbook div{
   min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
   grid-template-rows:repeat(3,minmax(0,1fr));align-items:center;

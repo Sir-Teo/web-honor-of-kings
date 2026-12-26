@@ -12,7 +12,7 @@ import {animateSwap,laneSymbol,positions,assigned} from './lanes.js'
 import {commonSkills,selectedSpell} from './common.js'
 import {chatButton,selectionChat} from './select-chat.js'
 import {spellFor} from './loadouts.js'
-import {chooseSpell,editLoadouts,loadoutLabel} from './loadout-ui.js'
+import {chooseLoadoutSpell,editLoadouts,loadoutLabel} from './loadout-ui.js'
 import {editArcana} from './arcana-ui.js'
 import {showAttributes} from './attributes-ui.js'
 import {showSkillPreview} from './skill-preview-ui.js'
@@ -399,7 +399,7 @@ export function banPick(root,dialog,setup,settings,save,back,play){
     }
     $('.recordOpen').onclick=()=>showPlayerRecord(dialog,h,settings)
     $('#bpGear').onclick=()=>editLoadouts(dialog,h,settings,()=>{save();renderReady()})
-    $('#bpSpell').onclick=()=>chooseSpell(dialog,spell,key=>{settings.spells[h.id]=key;save();renderReady()})
+    $('#bpSpell').onclick=()=>chooseLoadoutSpell(dialog,h,settings,()=>{save();renderReady()})
     $('#bpArcana').onclick=()=>editArcana(dialog,h,settings.arcana,save)
     $('#bpMatch').onclick=()=>showAttributes(dialog,h,settings,{
       teams:matchTeams(h,draft.lineup().pool),playerSpell:spell,botSpells:{},botLoadouts:{}

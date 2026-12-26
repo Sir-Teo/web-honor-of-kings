@@ -45,10 +45,13 @@ export function spellFrames(part,phase,width){
   return track.map(([x,opacity])=>({transform:`translateX(${(x-anchor)*scale}px)`,opacity}))
 }
 
-export function chooseSpell(dialog,current,choose){
+export function chooseSpell(dialog,current,choose,lane){
   dialog.innerHTML=`<section class="spellbook" aria-label="Common skills">
     <header><button aria-label="Cancel"></button><h2>Common skills</h2>
-      <span>Equipped <img alt="" src="${icon(current)}"><b>${commonSkills[current].name}</b></span></header>
+      <span>Equipped <img alt="" src="${icon(current)}"><b>${commonSkills[current].name}</b></span>
+      ${lane?`<button class="laneDefault" aria-pressed="${lane.auto}" title="Update this skill when you change lanes">
+        <img alt="" src="${icon(lane.key)}"><strong>Lane default</strong><small>${commonSkills[lane.key].name}</small></button>`:''}
+    </header>
     <div role="group" aria-label="Select a common skill">${order.map(key=>`<button data-common="${key}"
       aria-pressed="${current===key}" aria-label="${commonSkills[key].name}, ${commonSkills[key].cd}s cooldown">
       <span><img alt="" src="${icon(key)}"></span><b>${commonSkills[key].name}</b></button>`).join('')}
@@ -63,6 +66,11 @@ export function chooseSpell(dialog,current,choose){
   const detail=book.querySelector('aside'),play=detail.querySelector('button')
   const image=play.querySelector('img'),back=book.querySelector('header button')
   const cells=[...list.querySelectorAll('button')]
+  if(lane)book.querySelector('.laneDefault').onclick=()=>{
+    if(closing)return
+    choose(null)
+    dialog.close()
+  }
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   const animations=[]
   let selection,playing=false,hold,held,hover,closing=false
