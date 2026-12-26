@@ -171,7 +171,7 @@ import {monsterSmite} from './objective-smite.js'
 import {smiteWindow} from './hunt-forecast.js'
 import {idleSmiteWindow} from './smite-aim.js'
 import {attackTiming} from './attack-timing.js'
-import {unitBar,placeUnitBars,fitBossBar,towerLabelHeight} from './unit-bars.js'
+import {unitBar,placeUnitBars,fitBossBar,campLabelX,towerLabelHeight} from './unit-bars.js'
 import {healthBars,placeBars,barHeight,heroBounds,threatIcon} from './health.js'
 import {autoPurchase} from './auto-purchase.js'
 import {groundTexture} from './terrain-data.js'
@@ -2684,10 +2684,21 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         if(b.smite?.ally)b.smiteLabel='Ally Smite'+(showHealth?' · '+b.smite.damage:'')
         if(b.label){
           hud.font='bold 12px HoK'
-          const half=Math.max(hud.measureText(b.label).width,b.smiteLabel?hud.measureText(b.smiteLabel).width:0)/2+3
-          b.left=Math.max(b.left,half)
-          b.right=Math.max(b.right,half)
-          b.above+=b.smiteLabel?30:16
+          let half=Math.max(hud.measureText(b.label).width,b.smiteLabel?hud.measureText(b.smiteLabel).width:0)/2+3
+          if(!desktop&&!b.reset&&!u.boss&&!b.smiteLabel){
+            b.labelX=campLabelX(b,half,w,barControls)
+            if(b.labelX==null&&showHealth&&!u.wild?.small){
+              b.label=String(Math.ceil(u.hp))
+              half=hud.measureText(b.label).width/2+3
+              b.labelX=campLabelX(b,half,w,barControls)
+            }
+            if(b.labelX==null)b.label=null
+          }
+          if(b.label){
+            b.left=Math.max(b.left,half)
+            b.right=Math.max(b.right,half)
+            b.above+=b.smiteLabel?30:16
+          }
         }
       }
       if(fx.time&&u.bomb){
@@ -2853,7 +2864,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         ctx.save()
         ctx.font='bold 12px HoK';ctx.textAlign='center';ctx.fillStyle=b.reset?'#ffdb8b':'white'
         const row=b.bounds.top+(timer?.height??0)+12
-        ctx.fillText(b.label,x,row)
+        ctx.fillText(b.label,b.labelX??x,row)
         if(b.smiteLabel){
           ctx.fillStyle=b.smite.lethal?'#ffde7c':'#83efff'
           ctx.fillText(b.smiteLabel,x,row+14)

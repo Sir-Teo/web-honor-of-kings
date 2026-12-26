@@ -2,7 +2,7 @@ import {avatarGold,labelText} from './hud-text.js'
 import {wealth} from './equipment.js'
 import {secondsLeft} from './match-clock.js'
 import {respawnSeconds} from './respawn.js'
-import {activeCall,defenseStatus,gankPing,signalChoices,signalIcon,liveCall} from './signals.js'
+import {activeCall,defenseStatus,waveStatus,gankPing,signalChoices,signalIcon,liveCall} from './signals.js'
 import {defenseOrder} from './base-defense.js'
 import {laneNames} from './shadow.js'
 import {smiteResponse} from './objective-smite.js'
@@ -52,21 +52,27 @@ function describe(u,info){
   return u.hero.name+' · '+health+'% HP · '+ultimateLabel(info)
 }
 
-// Use the same assignment for the camera peek and the portrait. Only
-// direct Defend calls carry arrival estimates, even after the reply fades.
+// Keep direct Defend and Clear wave estimates on the portrait and
+// camera peek even after the short reply fades.
 export function allyAssignment(g,u,attack){
   if(!u.hp||u.recall||u.retreat)return
   // Mark only allies who actually held fire on this simulation tick.
   const waiting=g.call?.waiting?.get(u)===g.time&&liveCall(g)&&g.call
   const call=attack&&attack===u.gank?attack:activeCall(g,u)||defenseOrder(g,u)||waiting
   if(!call)return
-  if(!call.defenseArrivals)return {call}
-  const status=defenseStatus(g,call,u)
+  if(!call.defenseArrivals&&!call.waveArrivals)return {call}
+  const status=call.waveArrivals?waveStatus(g,call,u):defenseStatus(g,call,u)
   if(!status||g.replay||g.botPlayer)return
-  const d=call.objective
-  const post=d.kind==='base'?'Crystal':laneNames[d.lane]+' '+['','high','inner','outer'][d.tier]
   const walking=status.startsWith('~')
-  const peek=status==='nearby'?'At '+post:post+' '+(walking?status:status==='delayed'?'late':'TP')
+  let peek
+  if(call.waveArrivals){
+    const lane=laneNames[call.waveTarget.lane]
+    peek=lane+(status==='in range'?' in range':' wave '+(walking?status:'late'))
+  }else{
+    const d=call.objective
+    const post=d.kind==='base'?'Crystal':laneNames[d.lane]+' '+['','high','inner','outer'][d.tier]
+    peek=status==='nearby'?'At '+post:post+' '+(walking?status:status==='delayed'?'late':'TP')
+  }
   return {call,status:walking?'Walking '+status:status,peek}
 }
 

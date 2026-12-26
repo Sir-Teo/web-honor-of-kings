@@ -2654,7 +2654,18 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(showingCheer)showingCheer=updateCheer(message,g,reducedMotion)
     const text=(radioReport?.text||(!p.hp&&walkText))||''
     const badge=message.firstElementChild,messageLabel=message.lastElementChild
-    if(messageLabel.textContent!==text)messageLabel.textContent=text
+    if(messageLabel.textContent!==text){
+      // Keep each teammate with their estimate if a phone needs two lines.
+      if(radioReport?.parts?.length===2){
+        const [first,second]=radioReport.parts.map(part=>{
+          const span=document.createElement('span')
+          span.className='callMember'
+          span.textContent=part
+          return span
+        })
+        messageLabel.replaceChildren(first,' · ',second)
+      }else messageLabel.textContent=text
+    }
     const icon=report?.image||report?.icon
     if(icon&&badge.dataset.icon!==String(icon)){
       badge.dataset.icon=icon

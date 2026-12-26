@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {unitBars,unitParts,barSources} from '../web/assets/unit-bars.js'
-import {unitBar,placeUnitBars,fitBossBar} from '../web/unit-bars.js'
+import {unitBar,placeUnitBars,fitBossBar,campLabelX} from '../web/unit-bars.js'
 
 const game={time:90,player:{hp:100,team:0,x:0,y:0},settings:{},units:[],locked:()=>false}
 const measure=(x,y,props={},selection=false,threat=null)=>unitBar(game,
@@ -66,6 +66,19 @@ test('boss bars clear top controls on short screens without detaching or moving 
   assert.equal(boss(235,100,235).y,100)
   assert.ok(!boss(235,-110,-10).bounds)
   assert.ok(!boss(235,-90,30).bounds)
+})
+
+test('camp health fits beside a team call without shifting the health bar or crossing another control',()=>{
+  const b={x:201,y:366,above:3,width:64}
+  const call={left:36,right:173,top:347,bottom:362}
+  assert.equal(campLabelX(b,58,320,[call]),undefined)
+  assert.equal(campLabelX(b,17,320,[call]),201)
+  call.right=190
+  assert.equal(campLabelX(b,17,320,[call]),207)
+  const spell={left:220,right:250,top:358,bottom:380}
+  assert.equal(campLabelX(b,17,320,[call,spell]),undefined)
+  assert.equal(campLabelX(b,58,320,[{...call,bottom:346}]),201)
+  assert.equal(b.x,201)
 })
 
 test('a crystal bar clears the top score and portraits while its base stays in view',()=>{

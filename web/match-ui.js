@@ -23,7 +23,7 @@ import {showProgress} from './progress-report.js'
 import {scoreSignal,signalBoard,estimate,ultimateEstimate,itemEstimate,spellStatus,ultimate} from './score-signals.js'
 import {lanePressure,alliedAdvances,defenseName,troopBadge} from './lane-pressure.js'
 import {laneNames,vanguardPlan} from './shadow.js'
-import {sendSignal,visibleTroop,signalCooling,objectiveOrder,currentObjective} from './signals.js'
+import {sendSignal,visibleTroop,signalCooling,objectiveOrder,currentObjective,waveTeam} from './signals.js'
 import {inSight} from './vision.js'
 import {heroReport} from './hero-report.js'
 import {laneBadge} from './lanes.js'
@@ -239,10 +239,21 @@ export function clearReport(g){
   if(g.winner!==null)return ''
   const targets=lanePressure(g)
   if(!targets.length)return ''
+  const team=waveTeam(g)
+  let assignment=''
   const rows=targets.map(({index,d,squad,seconds,blocker},lane)=>{
     const [icon,name]=troopBadge(squad)
     const eta=blocker?'Contested':!Number.isFinite(seconds)?'Off route':seconds?'~'+Math.ceil(seconds)+'s':'In range'
-    return `<tr><th scope="row">${laneNames[lane]}</th>
+    // A different deployment can become the leading wave in the same
+    // lane. Only mark a row that still contains a called soldier.
+    const marked=team&&squad.some(m=>g.call.squad.includes(m))
+    if(marked){
+      const helpers=team.map(({name,status})=>`<span>${name} <b>${status}</b></span>`).join('')
+      assignment=`<tfoot><tr><td colspan="4"><div class="waveTeam">
+        <strong>${laneNames[lane]} call · ${secondsLeft(g.call.until,g.time)}s left</strong>
+        ${helpers||'<span>No allies available</span>'}</div></td></tr></tfoot>`
+    }
+    return `<tr${marked?' class="markedWave"':''}><th scope="row">${laneNames[lane]}</th>
       <td><img src="assets/map-${icon}.png" alt=""> ${squad.length} seen<small>${name}</small></td>
       <td>${defenseName(d)}<small class="${seconds<=6?'urgent':''}">${eta}</small></td>
       <td><button data-rally="wave-${index}" aria-label="Clear ${laneNames[lane]} Lane wave" ${signalCooling(g)?'disabled':''}>
@@ -250,7 +261,7 @@ export function clearReport(g){
   }).join('')
   return `<table class="clear-report"><caption>Visible enemy waves
     <small>Estimated time to allied firing range</small></caption>
-    <thead><tr><th>Lane</th><th>Wave</th><th>Defense</th><th>Signal</th></tr></thead><tbody>${rows}</tbody></table>`
+    <thead><tr><th>Lane</th><th>Wave</th><th>Defense</th><th>Signal</th></tr></thead><tbody>${rows}</tbody>${assignment}</table>`
 }
 
 export function waveReport(g){

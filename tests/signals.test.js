@@ -374,9 +374,9 @@ test('Clear wave ranks the route to attack range around the river bank ahead of 
   assert.ok(dist(m,a)<dist(m,b)&&dist(m,a)<dist(m,c))
   assert.ok(sendSignal(g,'wave',m))
   assert.deepEqual([...g.call.responders.keys()],[c,b])
-  assert.equal(waveReply(g).text,'Assigned · '+c.hero.name+' + '+b.hero.name)
+  assert.equal(waveReply(g).text,c.hero.name+' ~3s · '+b.hero.name+' ~3s')
   c.life++
-  assert.equal(waveReply(g).text,'Assigned · '+b.hero.name)
+  assert.equal(waveReply(g).text,b.hero.name+' ~3s')
   b.retreat=true
   assert.equal(waveReply(g).text,'No allies available')
   g.time+=3

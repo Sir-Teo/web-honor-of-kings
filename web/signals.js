@@ -1,7 +1,6 @@
 import {alliedAdvances,approaching} from './wave-approach.js'
 import {needsRetreat} from './difficulty.js'
-import {waveResponders} from './wave-response.js'
-import {targetable} from './targeting.js'
+import {assignWave,updateWave,clearTarget,waveInRange} from './wave-response.js'
 import {brush} from './vision.js'
 import {golemState} from './jungle.js'
 import {safeOrigin} from './portal.js'
@@ -107,7 +106,7 @@ export function objectiveName(g,u){
 }
 
 export function visibleTroop(g,u){
-  return u?.kind==='minion'&&u.team===1-g.player.team&&u.hp>0&&
+  return u?.kind==='minion'&&!u.flight&&u.team===1-g.player.team&&u.hp>0&&
     laneNames[u.lane]&&!g.concealed(u,g.player.team)
 }
 
@@ -305,16 +304,18 @@ export function sendSignal(g,type,point){
     call.label=auto.label
   }
   const secure=objective?.boss||tracked(objective)
+  const clearing=waveTarget&&!call.holdWave
   const allies=secure?[]:g.heroes.filter(u=>u!==g.player&&u!==heroTarget&&u.team===g.player.team&&u.hp&&!u.recall&&
-    dist(u,call)<=(fallback?16:34))
+    (clearing?call.squad.some(m=>dist(u,m)<=34):dist(u,call)<=(fallback?16:34)))
   allies.sort((a,b)=>dist(a,call)-dist(b,call))
   if(heroTarget)assignHeroes(g,call,allies)
+  else if(clearing)assignWave(g,call,allies)
   else if((objective?.kind==='tower'||objective?.kind==='base')&&objective.team===g.player.team){
     assignDefense(g,call,allies)
     fillDefenseTravel(g,call)
   }else{
     const responders=call.holdWave?allies.filter(u=>helperAtWave(g,u,call.squad)):
-      waveTarget?waveResponders(g,allies,call):allies.slice(0,fallback?4:2)
+      allies.slice(0,fallback?4:2)
     call.responders=new Map(responders.map(u=>[u,u.life]))
   }
   if(secure){
@@ -345,8 +346,12 @@ export function heroReply(g){
 
 // The map reply and the held teammate portrait use the same arrival zone.
 // Keep the portrait current even after the short reply has faded.
+function responding(g,c,u){
+  return g.winner==null&&c===g.call&&u.hp&&!u.recall&&!u.retreat&&activeCall(g,u)===c
+}
+
 export function defenseStatus(g,c,u){
-  if(!c?.defenseArrivals||g.winner!=null||c!==g.call||!u.hp||u.recall||u.retreat||activeCall(g,u)!==c)return
+  if(!c?.defenseArrivals||!responding(g,c,u))return
   const route=c.portalHelper===u?'Portal ':c.teleportHelper===u?'Teleport ':''
   if(!route&&dist(u,c)<=defenseReach(g,c,u))return 'nearby'
   const at=c.defenseArrivals.get(u)
@@ -354,6 +359,26 @@ export function defenseStatus(g,c,u){
   // whole extra second while keeping the exact landing time for dispatch.
   const start=route&&!u.teleport&&g.portal.channel?.u!==u?g.time+1/tickRate:g.time
   return at<c.until?route+'~'+Math.max(1,secondsLeft(at,start))+'s':'delayed'
+}
+
+export function waveStatus(g,c,u){
+  if(!c?.waveArrivals||!responding(g,c,u)||u.teleport||g.portal.channel?.u===u)return
+  if(waveInRange(g,c,u))return 'in range'
+  const at=c.waveArrivals.get(u)
+  return at<c.until?'~'+Math.max(1,secondsLeft(at,g.time))+'s':'delayed'
+}
+
+// The scoreboard keeps showing who is responding after the short reply
+// fades. Both views check life and vision between simulation steps.
+export function waveTeam(g){
+  const c=g.call
+  if(!c?.waveArrivals||g.winner!=null||g.practice||g.botPlayer||g.replay||!liveCall(g))return
+  const members=[]
+  for(const u of c.responders.keys()){
+    const status=waveStatus(g,c,u)
+    if(status)members.push({name:u.hero.name,status})
+  }
+  return members
 }
 
 export function defenseReply(g){
@@ -370,8 +395,11 @@ export function defenseReply(g){
 
 export function waveReply(g){
   const c=g.call
-  if(!c?.waveTarget||c.holdWave||g.practice||g.time>=c.at+3||!liveCall(g))return
-  return assignment(c,waveIcon(c.waveTarget))
+  if(!c?.waveArrivals||g.signalReport||!(c.replyUntil>g.time))return
+  const team=waveTeam(g)
+  if(!team)return
+  const parts=team.map(({name,status})=>name+' '+status)
+  return {text:parts.join(' · ')||'No allies available',parts,image:waveIcon(c.waveTarget)}
 }
 
 function assignment(c,image){
@@ -445,6 +473,7 @@ export function trackCall(g,beforeBots=false){
   }
   c.x=marker.x
   c.y=marker.y
+  if(c.waveArrivals)updateWave(g,c)
   if(c.arrivals)updateHeroes(g,c)
 }
 
@@ -455,24 +484,10 @@ export function activeCall(g,u){
   return !c?.holdWave&&liveCall(g)&&c.responders.has(u)&&c.responders.get(u)===u.life?c:null
 }
 
-// Keep the named troop first when several are in reach. If the leader
-// moves away, hit a reachable member before committing to a chase.
-function clearTarget(g,u,squad){
-  const reach=g.attackReach(u)
-  let first=null,nearest=14
-  for(const m of squad){
-    if(m.flight||!visibleTroop(g,m)||!targetable(m,g.time)||!g.canPressure(u,m))continue
-    const gap=dist(u,m)
-    if(gap<=reach)return m
-    if(gap<=nearest&&(!first||gap<nearest)){first=m;nearest=gap}
-  }
-  return first
-}
-
 export function signalTarget(g,u,call){
   if(call.waveTarget){
     if(call.holdWave||!liveCall(g))return null
-    return clearTarget(g,u,call.squad)
+    return clearTarget(g,u,call)
   }
   if(call.heroTarget){
     if(!liveCall(g))return null

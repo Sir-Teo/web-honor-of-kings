@@ -96,7 +96,7 @@ async function run(){
       assert.equal(await p.evaluate(()=>g.teamMessages.length),1)
       const reply=p.locator('#scoreMessage')
       await reply.waitFor()
-      assert.equal(await reply.textContent(),await p.evaluate(()=>'Assigned · '+g.heroes[1].hero.name))
+      assert.equal(await reply.textContent(),await p.evaluate(()=>g.heroes[1].hero.name+' in range'))
       await reply.locator('img').evaluate(i=>i.decode())
       const caption=await reply.boundingBox()
       assert.ok(caption.x>=0&&caption.x+caption.width<=width)
