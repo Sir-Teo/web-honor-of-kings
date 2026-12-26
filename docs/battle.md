@@ -84,6 +84,10 @@ The six detached texture streams are visual matches. Billboard orientation, rand
 
 [Recall and Recovery](https://moegirl.icu/王者荣耀/局内技能) occupy their own slots. Stay still for seven seconds to recall. Wukong can press F again or tap Recall a second time to [ride the Nimbus Cloud](https://playaware.gg/games/honor-of-kings/wiki/article/server-update-announcement-12-03). A third press, damage, movement or combat interrupts flight. The browser version allows 0.65s for boarding plus one second per 32 map units, capped at the remaining channel time. These timings are estimates. The cloud uses the Yun mesh from APK prefab `e69917acf423b334`, an APK texture selected by visual comparison and three animation tracks bound to Wukong’s Pt_Cloud bone. Recovery restores HP and mana for five seconds with a separate 60-second cooldown. The 3% per pulse value is provisional. Incoming hits interrupt either action. The APK associates Play_Portal and Stop_Portal with the default return effect in 849ada5db6776e40. Recovery uses Play_Heal_Single.
 
+Recall shows the remaining time in tenths of a second. With **Incoming shot warnings** on, **Hit in** shows the first visible attack the combat forecast expects to interrupt a stationary Recall within 0.9 seconds. The forecast assumes you stay put. It skips the moving return flight. A hit on the last tick interrupts Recall, even if a shield absorbs all the damage. Immunity or a spell block can prevent contact.
+
+If a hit, stun or silence stops Recall, a brief message identifies the reason. Moving or canceling manually ends Recall quietly. If you press Cancel and the channel ends before you lift, releasing the button leaves you free to move.
+
 Hold Heal to see which living allies are within its nine-unit radius. The HUD shows the two-second movement bonus. Heal, Recovery and Healing Dew follow their recipients with the APK’s shared healing spiral and potion cross and ring meshes. Their timing, scale, tint and two APK light masks are browser adaptations. Reduced motion skips the spiral. Heal, Recovery and both Dew effects track interruptions separately.
 
 ## Arcana and attributes

@@ -359,6 +359,15 @@ export class Match{
     return !(this.winner!==null||!alive(u)||u.volley||u.moonUntil>t||u.stun>t||u.silence>t||u.beam>t||u.shotReady>t||
       u.mechSpin||u.lightningDash||u.dianMotion||u.excalibur||u.chargeDash||u.sweepDash||u.tempestDash||u.staffDash||u.strike||u.mechJump||u.claw||u.hurricane||u.hammerDash||u.quake||u.halberd||u.halberdSlash||u.vault||u.oak||u.tremor||u.magma||u.star?.returnAt>t||u.rising>t||u.chargingAt!=null||u.teleport||this.portal.channel?.u===u)
   }
+  interruptRecall(u){
+    if(!u.recall)return
+    if(u===manualHero(this)){
+      const reason=u.stun>this.time?'Stunned':u.silence>this.time?'Silenced':'Hit'
+      const name=u.nimbus?'Flight':'Recall'
+      this.recallHint={text:name+' interrupted · '+reason,life:u.life,until:this.time+1.25}
+    }
+    endRecall(u)
+  }
   toggleRecall(u){
     const t=this.time
     if(u.recall){
@@ -368,7 +377,10 @@ export class Match{
     }
     if(!this.canRecall(u))return false
     if(u.hero.id===112)interruptBarrage(this,u)
-    if(u===this.player)this.input.order=null
+    if(u===this.player){
+      this.input.order=null
+      this.recallHint=null
+    }
     u.route=null
     u.landedAt=null
     u.recall=advanceTime(t,recallDuration)
@@ -976,7 +988,7 @@ export class Match{
         if(trackLayers&&absorbed>0)(layers??={}).storm=absorbed
       }
       cancelPortal(this,v)
-      endRecall(v);v.recoverUntil=0
+      this.interruptRecall(v);v.recoverUntil=0
       if(v.rescue&&v.rescueUntil>t){
         const saved=Math.min(v.rescue,damage)
         damage-=saved;v.rescue-=saved
@@ -1507,7 +1519,7 @@ export class Match{
           const {end,slow}=stunWindow(v,t)
           disable(this,u,v,end,'stun',cast)
           v.slow=Math.max(v.slow||0,slow)
-          endRecall(v)
+          this.interruptRecall(v)
           cancelPortal(this,v)
         }
         this.effect('ring',u,u,'#7acaff',.35,skill.radius).areaSpell=key
@@ -2803,8 +2815,10 @@ export class Match{
             if(!shadowRemaining(u,t))this.reveal(u)
           }
         }
-        if(u.recall&&(u.stun>t||u.silence>t||u===human&&
-          (this.input.move.x||this.input.move.y||this.input.attack)))endRecall(u)
+        if(u.recall){
+          if(u.stun>t||u.silence>t)this.interruptRecall(u)
+          else if(u===human&&(this.input.move.x||this.input.move.y||this.input.attack))endRecall(u)
+        }
         if(u.nimbus)advanceNimbus(u,t)
         if(u.recall&&t>=u.recall){
           if(u.nimbus)u.landedAt=t

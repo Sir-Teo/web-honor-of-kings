@@ -347,6 +347,21 @@ dialog[open]{inset:var(--safe-insets);max-width:var(--safe-width)}
 #recovery.active{box-shadow:0 0 12px #8aff8f;border-color:#aaff99}
 #status{position:absolute;top:20%;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#021631cc 20% 80%,transparent);color:var(--gold);padding:.5em 2.5em;text-align:center;pointer-events:none;white-space:nowrap}
 #status:has(span:empty){display:none}
+#status:has(>span[data-recall]){
+  padding:.42em 1.05em;font-size:clamp(13px,3.6vw,17px);
+  background:linear-gradient(90deg,#06182b33,#07192ee8 10% 90%,#06182b33)
+}
+#status>span[data-recall]{
+  --tone:#90f4ff;display:inline-block;position:relative;color:var(--tone);
+  text-shadow:0 1px 3px #000;font-variant-numeric:tabular-nums
+}
+#status>span[data-recall=danger],#status>span[data-recall=broken]{--tone:#ffb39a}
+#status>span[data-recall]:not([data-recall=broken]){padding-bottom:.5em;min-width:9em}
+#status>span[data-recall]:not([data-recall=broken])::after{
+  content:'';position:absolute;inset:auto 0 0;height:4px;border-radius:4px;
+  background:linear-gradient(to right,var(--tone) var(--elapsed),#466179 var(--elapsed));box-shadow:0 1px 2px #0009
+}
+#status>span[data-recall=broken]::before{content:'×';margin-right:.35em;font-weight:bold}
 #status.pursuitEnded{color:#ffd7af;padding:.4em 1.15em;font-size:clamp(12px,3.6vw,16px)}
 #status.pursuitEnded span::before{
   content:'';display:inline-block;width:.8em;height:.8em;vertical-align:-.05em;margin-right:.5em;

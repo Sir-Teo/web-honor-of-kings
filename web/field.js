@@ -1405,7 +1405,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const name=tower.d.kind==='tower'?'Tower':'Crystal'
       const time=impactCountdown(tower.at,t)
       if(tower.d.stun>t)labels.push(name+' resumes · '+time)
-      else if(!tower.locked)labels.push((tower.cover?'Last minion · ':'')+name+' in '+time)
+      else if(!tower.locked)labels.push((tower.cover?'Last minion · ':'')+name+' fires in '+time)
     }
     for(const d of game.defenses){
       const light=defenseLight(d,t,!!fx.towers)

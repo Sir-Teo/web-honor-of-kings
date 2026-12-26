@@ -1,7 +1,7 @@
 import {combatRegions,attackFeedback,attackSlide} from './attack-buttons.js'
 import {attackInput,cancelAttack} from './attack-input.js'
 import {movementInput} from './movement-input.js'
-import {matchClock,tickRate,matchSecond,normalBatch,secondsLeft} from './match-clock.js'
+import {matchClock,tickRate,matchSecond,normalBatch} from './match-clock.js'
 import {loadingScreen} from './loading.js'
 import {openingCheer,updateCheer} from './loading-cheer.js'
 import {statusStrip} from './status-ui.js'
@@ -79,6 +79,7 @@ import {linkPartner} from './starburst.js'
 import {summonMarkup,vanguardControls} from './vanguard-ui.js'
 import {Match,unit} from './game.js'
 import {recallDuration} from './recall.js'
+import {recallReadout} from './recall-hud.js'
 import {field,crystalStart} from './field.js'
 import {art,skillImage} from './heroes.js'
 import {alternateIcons,skillForm,skillTitle} from './skill-form.js'
@@ -800,16 +801,16 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   // Use the physical key event's timestamp for shortcuts. Dispatching
   // a second synthetic click here would substitute its delivery time.
   const utilities=new Map()
-  function bindUtility(button,key,activate){
-    const use=e=>{
+  function bindUtility(button,key,activate,read){
+    const use=(e,value=read?.())=>{
       if(!button.hidden&&!button.disabled&&beforeAction(e)){
         if(e.type==='keydown')presses.tap(button)
-        activate()
+        activate(value)
       }
     }
     // Shadow distinguishes a tap from reading its description.
     if(button===shadow)button.onclick=use
-    else bindCommand(button,use)
+    else bindCommand(button,use,read)
     utilities.set(key,use)
   }
   bindUtility(moon,'n',()=>{if(useActive(g,p))stopAim()})
@@ -818,7 +819,11 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   roam.addEventListener('pointerenter',e=>{roamHover=e.pointerType==='mouse'},{signal})
   roam.addEventListener('pointerleave',()=>{roamHover=false},{signal})
   if(shadow)bindUtility(shadow,'t',()=>g.shadow(p))
-  bindUtility(recall,'f',()=>g.toggleRecall(p))
+  // A press meant to cancel or board can outlast a hit or arrival.
+  // Compare after beforeAction advances combat through the release.
+  bindUtility(recall,'f',down=>{
+    if(down.life===p.life&&down.end===p.recall&&down.flight===p.nimbus)g.toggleRecall(p)
+  },()=>({life:p.life,end:p.recall,flight:p.nimbus}))
   bindUtility(recovery,'h',()=>g.recover(p))
   const mini=$('#mini'),openingHint=$('#openingHint'),cycleHint=$('#cycleHint')
   function walkMap(point,e){
@@ -2372,8 +2377,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const rally=defensePing(g)||riverPing(g)||gankPing(g)
     const rallyText=innerWidth<500&&rally?.compact?rally.compact:rally?.label
     const pursuit=!g.input.order&&g.pursuitHint?.until>g.time?g.pursuitHint.text:''
-    const notice=!p.hp?countdown():aimHint?aimHint:p.recall?channel+' · '+secondsLeft(p.recall,g.time):
-      highlight||(g.until>g.time?g.message:rallyText||pursuit)
+    const returning=recallReadout(g,channel)
+    const notice=!p.hp?countdown():aimHint?aimHint:p.recall?returning?.text:
+      highlight||returning?.text||(g.until>g.time?g.message:rallyText||pursuit)
     const guideHint=coach(desktop(),!quick.hidden,!!(p.hp&&notice)||!!threat||calls.open||!picker.hidden||aimOwner!=null||recapOpen()||!message.hidden)
     const target=guideHint?.target?$(guideHint.target):null
     if(highlighted!==target){
@@ -2383,6 +2389,13 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
     const caption=notice||guideHint?.text||''
     showCaption(caption,highlight&&caption===highlight?g.controlHighlight:null)
+    if(returning&&caption===returning.text){
+      status.dataset.recall=returning.state
+      if(returning.progress!=null)status.style.setProperty('--elapsed',returning.progress*100+'%')
+    }else if(status.dataset.recall){
+      delete status.dataset.recall
+      status.style.removeProperty('--elapsed')
+    }
     status.parentElement.classList.toggle('pursuitEnded',!!pursuit&&caption===pursuit)
     status.parentElement.classList.toggle('lesson',!!guideHint?.text)
     status.parentElement.classList.toggle('roamHint',!!itemHint&&caption===itemHint)

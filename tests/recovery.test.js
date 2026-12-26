@@ -1,3 +1,4 @@
+import {recallThreat,recallReadout} from '../web/recall-hud.js'
 import {recallProgress} from '../web/recall.js'
 import {readFileSync} from 'node:fs'
 import {test} from 'node:test'
@@ -198,4 +199,104 @@ test('natural recovery combines with Arcana before anti-heal and cannot revive o
   p.deadUntil=20
   g.tick(5)
   assert.equal(p.hp,0)
+})
+
+test('a shield saves HP but cannot finish Recall on the tick of a tower hit',()=>{
+  for(const ticksLeft of [20,21,22]){
+    const {g,p,step}=arena()
+    g.time=90
+    Object.assign(p,{hp:p.max,shield:1200,shieldUntil:100})
+    const tower=g.defenses.find(d=>d.team!==p.team&&d.kind==='tower')
+    Object.assign(tower,{x:56,y:50,atk:300})
+    assert.ok(g.toggleRecall(p))
+    step(210-ticksLeft)
+    g.attack(tower,p)
+    const danger=ticksLeft>=21
+    const at=recallThreat(g)
+    assert.equal(at,danger?90+(210-ticksLeft+21)/30:undefined)
+    assert.equal(recallReadout(g,'Recalling').state,danger?'danger':'active')
+    assert.equal(p.shield,1200)
+    step(20)
+    if(danger){
+      assert.ok(p.recall)
+      assert.match(recallReadout(g,'Recalling').text,/Hit in 0.1s/)
+      step(1)
+      assert.equal(p.recall,0)
+      assert.equal(p.hp,p.max)
+      assert.equal(p.shield,900)
+      assert.equal(p.returnedAt,undefined)
+      assert.equal(recallReadout(g).text,'Recall interrupted · Hit')
+    }else{
+      assert.equal(dist(p,p.spawn),0)
+      assert.equal(p.returnedAt,97)
+      assert.equal(recallReadout(g),undefined)
+    }
+  }
+})
+
+test('Recall forecast uses visible contacts, respects immunity and does not mutate the projectile',()=>{
+  const {g,p,e}=arena()
+  Object.assign(e,{x:54,y:50,revealed:1})
+  const shot={u:e,v:p,life:p.life,x:54,y:50,handX:0,speed:20,damage:250}
+  g.shots.push(shot)
+  assert.ok(g.toggleRecall(p))
+  const seed=g.seed
+  assert.equal(recallThreat(g),.2)
+  p.immune=.3
+  assert.equal(recallThreat(g),undefined)
+  shot.ice=true
+  assert.equal(recallThreat(g),.2)
+  p.invulnerable=.3
+  assert.equal(recallThreat(g),undefined)
+  g.hurt(e,p,10,true)
+  assert.ok(p.recall)
+  p.invulnerable=0
+  e.revealed=0;e.hiddenUntil=1
+  assert.equal(recallThreat(g),undefined)
+  e.revealed=1
+  g.settings.shotWarnings=false
+  assert.equal(recallThreat(g),undefined)
+  assert.equal(g.seed,seed)
+  assert.equal(g.shots[0],shot)
+  assert.equal(shot.x,54)
+  assert.equal(p.recall,7)
+})
+
+test('only an interrupted player gets a reason, and a new Recall clears it immediately',()=>{
+  for(const effect of ['stun','silence']){
+    const {g,p,e,step}=arena()
+    g.toggleRecall(e)
+    g.hurt(p,e,5)
+    assert.equal(recallReadout(g),undefined)
+    g.toggleRecall(p)
+    p[effect]=.2
+    step(1)
+    const text=effect==='stun'?'Stunned':'Silenced'
+    assert.equal(recallReadout(g).text,'Recall interrupted · '+text)
+    step(6)
+    assert.ok(g.toggleRecall(p))
+    assert.equal(recallReadout(g,'Recalling').state,'active')
+    g.toggleRecall(p)
+    assert.equal(recallReadout(g),undefined)
+    g.toggleRecall(p)
+    g.input.move.x=1
+    step(1)
+    assert.equal(recallReadout(g),undefined)
+  }
+})
+
+test('a moving flight has its own timer and never uses a stationary impact prediction',()=>{
+  const {g,p,e,step}=arena(167)
+  Object.assign(e,{x:54,y:50,revealed:1})
+  g.shots.push({u:e,v:p,life:p.life,x:54,y:50,handX:0,speed:20,damage:250})
+  g.toggleRecall(p)
+  assert.equal(recallThreat(g),.2)
+  g.toggleRecall(p)
+  assert.ok(p.nimbus)
+  assert.equal(recallThreat(g),undefined)
+  assert.ok(recallReadout(g,'Flight').progress<1e-6)
+  g.hurt(e,p,5)
+  assert.equal(recallReadout(g).text,'Flight interrupted · Hit')
+  step(39)
+  assert.equal(recallReadout(g),undefined)
 })
