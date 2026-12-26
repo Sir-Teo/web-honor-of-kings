@@ -1,7 +1,7 @@
 const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 async function run(){
-  const browser=await launch()
+  const browser=process.env.CANVAS==='1'?await launch.launchChrome({canvas:true}):await launch()
   try{
     const p=await browser.newPage({hasTouch:true,viewport:{width:1280,height:720}})
     p.setDefaultTimeout(8000)
@@ -18,13 +18,14 @@ async function run(){
       await shot(width+'-'+await p.getAttribute('.equipment','data-mode'))
       const failures=await p.evaluate(()=>{
         const out=[]
-        for(const el of document.querySelectorAll('dialog[open],.equipment,.equipment header,.equipment nav,.equipment footer,.shopTree,.shopCatalog,.goods,.gearDetail,.shopTiers,.inventory,.gearBranch,.gearDetail button,.goods button')){
+        for(const el of document.querySelectorAll('dialog[open],.equipment,.equipment header,.equipment nav,.equipment footer,.shopTree,.shopCatalog,.goods,.gearDetail,.shopTiers,.shopTiers button,.inventory,.gearBranch,.gearDetail button,.goods button')){
           if(!el.clientWidth)continue
           if(el.scrollWidth>el.clientWidth+2)out.push(el.className+' '+el.scrollWidth+'/'+el.clientWidth)
         }
         for(const selector of ['#shopLayout','#resume','.goods','.takeGear','.queueGear','.inventory']){
           const el=document.querySelector(selector),r=el.getBoundingClientRect()
-          if(r.height<18||r.y<0||r.bottom>innerHeight||r.left<0||r.right>innerWidth)out.push([selector,r.toJSON()])
+          const minHeight=selector==='.goods'?50:18
+          if(r.height<minHeight||r.y<0||r.bottom>innerHeight||r.left<0||r.right>innerWidth)out.push([selector,r.toJSON()])
         }
         return out
       })
@@ -42,7 +43,7 @@ async function run(){
       }
     })
     await p.click('.confirm button')
-    await p.waitForSelector('#score b')
+    await p.waitForSelector('#score b',{timeout:20000})
     await p.keyboard.press('b')
     await p.waitForSelector('.battleShop')
     await p.keyboard.press('t')
@@ -78,7 +79,7 @@ async function run(){
     await p.setViewportSize({width:1280,height:720})
     await p.tap('#swapShop')
     await p.tap('#planPreview')
-    await check(1024,768)
+    for(const [w,h] of [[600,500],[360,320],[439,320],[568,340],[1024,768]])await check(w,h)
     await part(1122).tap()
     assert.match(await p.innerText('.takeGear'),/485/)
     assert.match(await p.innerText('.gearDetail'),/275 gold of credit shown on another branch/)

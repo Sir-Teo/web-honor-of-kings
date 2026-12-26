@@ -268,7 +268,8 @@
   }
   .tabsRight .shopTree{border-left:none;border-right:1px solid var(--panel-line)}
 }
-@media(max-width:599px),(max-aspect-ratio:6/5){
+/* At exactly 6:5 the category rail already uses the landscape grid. */
+@media(width < 600px),(aspect-ratio < 6/5){
   dialog:has(.battleShop:not([data-mode=classic])){max-height:none}
   .battleShop:not([data-mode=classic]){
     height:min(830px,calc(var(--safe-height) - 12px));display:grid;
@@ -297,7 +298,7 @@
 }
 /* Below the full landscape layout, keep the category row but put item
    details beside the catalog so the build, tiers and inventory all fit. */
-@media(min-width:440px) and (max-width:599px) and (max-height:320px){
+@media(min-width:360px) and (width < 600px) and (max-height:380px){
   .battleShop:not([data-mode=classic]){
     grid-template-columns:minmax(0,1fr) 34%;grid-template-rows:auto auto auto minmax(0,1fr) auto;
     grid-template-areas:"head head" "nav nav" "plan info" "goods info" "bag bag"
@@ -309,7 +310,7 @@
   .gearDetail button{font-size:.9em;line-height:1.05}
   .gearDetail .takeGear{grid-column:span 2}
   .battleShop[data-mode=detailed] .shopCatalog{grid-template-columns:minmax(0,554fr) minmax(9em,320fr)}
-  .shopTiers button{font-size:.88em}
+  .shopTiers button{font-size:.88em;min-width:max-content}
 }
 @media(max-width:390px){
   .battleShop header strong{white-space:nowrap}
