@@ -132,11 +132,10 @@ export function bindBattleTaps(signal,root,dialog){
   }
   // Shadow and Teleport decide between inspection and activation at
   // the button. A native click can hit a different target after unpinning.
-  function finishTap(e,consumed,point){
-    const el=e.currentTarget
-    const pinned=anchors.has(el)&&!!el.style.position
-    if(pinned&&e.isPrimary&&e.type==='pointerup')pendingClick=e.pointerId
-    const activate=!consumed&&(pinned||!e.isPrimary&&e.pointerType==='touch')&&
+  function finishTap(el,e,consumed,point){
+    const redirected=!el.contains(e.target)||anchors.has(el)&&!!el.style.position
+    if(redirected&&e.isPrimary&&e.type==='pointerup')pendingClick=e.pointerId
+    const activate=!consumed&&(redirected||!e.isPrimary&&e.pointerType==='touch')&&
       el.contains(document.elementFromPoint(point.x,point.y))
     releaseTap(e)
     if(activate)el.click()

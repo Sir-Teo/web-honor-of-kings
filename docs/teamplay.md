@@ -28,7 +28,7 @@ Seven more named MiniMap_Atlas sprites distinguish jungle camps and inactive riv
 
 The minimap and expanded team map use unit, health, pickup and portal sprites from the supplied APK’s MiniMap_Atlas. Diamonds mark ordinary troops, larger symbols distinguish cannon and super minions, and the three Vanguard types have separate icons. The browser uses the strengthened cannon sprite for siege super minions. Hero health fills clockwise from the top, with green for your hero and yellow for a watched teammate. Enemy markers require team vision.
 
-Hold and drag the minimap to move the camera. In Follow mode, release to follow your hero again. Allied waves, heroes and towers share sight. Attackers remain exposed for a second and teammates can reveal enemies by entering the same patch of brush. Wang Zhaojun and Luban No.7 can scout with their first skills. Gao Changgong's Shadow remains separate from brush concealment. See the [vision guide](https://crypto-monsters.jp/otom-lingbao/en/guide/strategy-vision/). Sight distances and the 34 brush regions inferred from the APK's interactive grass geometry are approximate.
+Hold and drag the minimap to move the camera. In Follow mode, release to follow your hero again. Allied waves, heroes and towers share sight. Attackers remain exposed for a second and teammates can reveal enemies by entering the same patch of brush. Wang Zhaojun and Luban No.7 can scout with their first skills. Gao Changgong's Shadow remains separate from brush concealment. See the [vision guide](https://crypto-monsters.jp/otom-lingbao/en/guide/strategy-vision/). Sight distances are estimates. Brush visibility uses the 36 regions in the APK level grid described above.
 
 ## Vision Spirit
 

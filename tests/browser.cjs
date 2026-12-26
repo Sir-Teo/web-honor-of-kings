@@ -3,14 +3,14 @@ const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 async function main(){
-  const browser=await launchChrome()
+  const browser=await launchChrome({canvas:process.env.CANVAS==='1'})
   try{
     for(const [n,width,height] of [[0,1280,720],[1,390,844],[2,844,390],[3,320,568],[4,768,1024],[5,1024,768],[6,375,812],[7,915,412],[8,360,780],[9,375,812],[10,900,420],[11,720,360],[12,768,1024],[13,360,780],[14,390,844],[15,844,390],[16,375,812],[17,915,412],[18,390,844],[19,900,420],[20,390,844]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch:true})
       const errors=[]
       p.on('pageerror',e=>errors.push(e.message))
       p.on('response',r=>{if(!r.ok()&&r.status()!==304)errors.push(r.status()+' '+r.url())})
-      p.setDefaultTimeout(6000)
+      p.setDefaultTimeout(30000)
       await p.goto(url)
       await p.tap('#settings')
       await p.selectOption('[name=quality]',n%2?'eco':'high')
@@ -103,11 +103,17 @@ async function main(){
       await touch('touchStart',[stick])
       stick.y-=35
       await touch('touchMove',[stick])
-      await touch('touchStart',[stick,skill])
-      skill.y-=38
-      await touch('touchMove',[stick,skill])
-      assert.match(await p.locator('#stick img').evaluate(el=>el.style.transform),/translate/)
-      await touch('touchEnd',[])
+      // Inspect steering just before the lift. A driver round trip during
+      // the flick can turn it into a one-second hold on software renderers.
+      await p.evaluate(()=>window.addEventListener('pointerup',()=>{
+        window.steeringAtRelease=document.querySelector('#stick img').style.transform
+      },{capture:true,once:true}))
+      await Promise.all([
+        touch('touchStart',[stick,skill]),
+        touch('touchMove',[stick,{...skill,y:skill.y-38}]),
+        touch('touchEnd',[])
+      ])
+      assert.match(await p.evaluate(()=>window.steeringAtRelease),/translate/)
       await p.waitForSelector('.s0.cool')
       await p.tap('#shop')
       assert.equal(await p.locator('.preferred').getAttribute('data-buy'),'1')

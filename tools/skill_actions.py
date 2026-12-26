@@ -2405,6 +2405,8 @@ def export_actions(check=False):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
+    if not __debug__:
+        parser.error('APK tools require assertions. Disable Python -O and PYTHONOPTIMIZE.')
     parser.add_argument('--check', action='store_true')
     parser.add_argument('--apk', type=Path, help='read directly from the supplied Android package')
     args = parser.parse_args()

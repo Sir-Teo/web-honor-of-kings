@@ -27,21 +27,31 @@ export function saveReplay(key,track,limit){
 }
 
 async function store(key,track,limit){
-  // A full disk rolls the whole write back, including its own pruning.
-  // Give up the oldest replay each time until the new one fits.
+  // Chromium charges a put before crediting deletes in the same transaction.
+  // Retain the evicted tracks until we know the new one actually fits.
+  const evicted=[]
   for(;;){
     try{return void await write(key,track,limit)}
     catch(error){
-      if(error?.name!=='QuotaExceededError'||!await dropOldest().catch(()=>false))return
+      if(error?.name!=='QuotaExceededError'||evicted.length>=limit)break
+      const oldest=await takeOldest().catch(()=>null)
+      if(!oldest)break
+      evicted.push({key:oldest.key,value:oldest.value})
     }
+  }
+  // A replay larger than the entire quota stays in memory. Restore the
+  // newest tracks first in case storage is still tight.
+  for(const entry of evicted.reverse()){
+    await access('readwrite',store=>store.put(entry.value,entry.key)).catch(()=>{})
   }
 }
 
-async function dropOldest(){
-  const [oldest]=await access('readonly',store=>store.getAllKeys())
-  if(oldest==null)return false
-  await access('readwrite',store=>store.delete(oldest))
-  return true
+function takeOldest(){
+  return access('readwrite',store=>{
+    const first=store.openCursor()
+    first.onsuccess=()=>first.result?.delete()
+    return first
+  })
 }
 
 function write(key,track,limit){

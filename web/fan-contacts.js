@@ -1,7 +1,7 @@
 import {movingFanArrival} from './fan-motion.js'
 import {fanCrossing,fanPower,qiaoDamage} from './xiao-qiao.js'
 import {fanRelease,fanSpeed,fanFront,fanWidth,fanDistance} from './qiao-timing.js'
-import {shroudGuard} from './wukong.js'
+import {shroudGuardEnd} from './wukong.js'
 import {impactTime,tickRate} from './match-clock.js'
 
 // Flash turns the windup. Once the fan has left, moving its owner can
@@ -67,7 +67,7 @@ export function fanTrace(g,u,f,hidden,catcher=u,horizon=Infinity,motion){
       const blocked=entry.shroud>at
       if(blocked){
         entry.shroud=0
-        entry.guard=at+shroudGuard
+        entry.guard=shroudGuardEnd(at)
       }
       const power=fanPower(f.power,count)
       entry.hits.push({at,power,u,slot:0,spell:true,magic:true,source:f,back:leg.back,blocked})

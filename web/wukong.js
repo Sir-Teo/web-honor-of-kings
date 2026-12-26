@@ -17,10 +17,11 @@ export const staffBonus=u=>475+10*(u.level-1)
 export const staffCritical=criticalMultiplier
 
 export const shroudGuard=.2
+export const shroudGuardEnd=at=>advanceTime(at,shroudGuard)
 export function blockSkill(g,u){
   if(!(u.shroud>g.time))return false
   u.shroud=0
-  u.invulnerable=g.time+shroudGuard
+  u.invulnerable=shroudGuardEnd(g.time)
   u.shield=staffShield(u)
   u.shieldUntil=advanceTime(g.time,shroud.shield/1000)
   g.effect('ring',u,u,'#ffdc88',.35,3).monkey='block'

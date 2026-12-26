@@ -2,7 +2,7 @@
 from argparse import ArgumentParser
 from base64 import b64encode
 from zipfile import ZipFile
-from unpack import unpack
+from unpack import selected_records
 from motion import decode,paths
 from zlib import crc32
 from rig import rig,prefabs
@@ -39,8 +39,7 @@ def package_records(packages, apk):
     records = {}
     with ZipFile(apk) as archive:
         for group, keys in packages.items():
-            path = f'assets/bin/Data/Package/builtin/{group}/{group}'
-            records.update({key: bytes(data) for key, data in unpack(archive, path) if key in keys})
+            records.update((key, bytes(data)) for key, data in selected_records(archive, group, keys))
     return records
 
 

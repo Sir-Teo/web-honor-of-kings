@@ -19,6 +19,12 @@ python3 -m venv .work/env
 
 ## Check against the APK
 
+Run `.work/env/bin/python tools/check_apk.py` first. It checks the package SHA-256 above, then compares each distinct package and key in `web/assets/sources.json` with the corresponding source bytes. Use `--apk /path/to/file.apk` to point to a different location. It reads the package without updating the cache or browser assets. The checks below also verify the exported results. Run them with Python assertions enabled.
+
+Without the package, `python3 tools/check_apk.py --manifest-only` checks the recorded keys and hashes for invalid or conflicting entries. It skips derived entries such as atlas crops and cannot confirm the APK contents. Run `.work/env/bin/python tests/check-apk.py` to test the verifier with synthetic records.
+
+Run `node --test tests/apk-assets.test.js tests/actor-frames.test.js` to compare the checked-in PNG dimensions with their atlas crops, check source keys and hashes across the exported data and confirm the playable length of each actor clip.
+
 To compare the checked-in controls, structures, particles and timing records directly with that file, run the following checks. These commands leave the exported files untouched.
 
 ```sh

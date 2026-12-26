@@ -57,18 +57,35 @@ async function run(){
     await p.goto(url)
     const session=await p.context().newCDPSession(p)
     await session.send('Storage.overrideQuotaForOrigin',{origin:new URL(url).origin,quotaSize:12e6})
-    const kept=await p.evaluate(async()=>{
-      const {saveReplay}=await import('./replay-store.js')
-      for(let i=1;i<=6;i++){
-        const data=new Uint8Array(3e6)
+    const {kept,after,available,restored}=await p.evaluate(async()=>{
+      const {saveReplay,loadReplay}=await import('./replay-store.js')
+      function track(size){
+        const data=new Uint8Array(size)
         for(let j=0;j<data.length;j+=65536)crypto.getRandomValues(data.subarray(j,j+65536))
-        await saveReplay('replay-'+i,{version:1,data},20)
+        return {version:1,data}
+      }
+      for(let i=1;i<=6;i++){
+        const replay=track(3e6)
+        replay.data[0]=i
+        await saveReplay('replay-'+i,replay,20)
       }
       const db=await new Promise(done=>{const r=indexedDB.open('hok.map-replays',1);r.onsuccess=()=>done(r.result)})
-      return new Promise(done=>{const r=db.transaction('tracks').objectStore('tracks').getAllKeys();r.onsuccess=()=>done(r.result)})
+      const keys=()=>new Promise(done=>{const r=db.transaction('tracks').objectStore('tracks').getAllKeys();r.onsuccess=()=>done(r.result)})
+      const kept=await keys(),oversized=track(13e6)
+      await saveReplay('replay-7',oversized,20)
+      const after=await keys(),available=await loadReplay('replay-7')===oversized
+      const restored=await new Promise(done=>{
+        const r=db.transaction('tracks').objectStore('tracks').getAll()
+        r.onsuccess=()=>done(r.result.map(track=>'replay-'+track.data[0]))
+      })
+      db.close()
+      return {kept,after,available,restored}
     })
     assert.equal(kept.at(-1),'replay-6')
     assert.ok(kept.length<6)
+    assert.deepEqual(after,kept)
+    assert.deepEqual(restored,kept)
+    assert.ok(available)
     await p.close()
   }
   try{

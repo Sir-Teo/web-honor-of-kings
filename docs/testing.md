@@ -70,6 +70,8 @@ Browser checks need Chrome and the Playwright package. If Playwright is missing,
 
 To save screenshots of follow-up skills under `.work/`, run `CAPTURE=1 node tests/skill-forms.cjs`.
 
+For an existing Chromium installation, set `CHROME_EXECUTABLE_PATH` to the browser executable. Use `CANVAS=1 node tests/browser.cjs` for the Canvas fallback.
+
 **WebKit** is optional. Install it with `npx playwright install webkit`. Run `WEBKIT=1 node tests/scouting-capture.cjs` to check camera gestures, or `WEBKIT=1 node tests/combat-capture.cjs` to check attacks. Set `WEBKIT_EXECUTABLE_PATH` to use a specific installed launcher.
 
 - The [default launcher](../tests/launch-browser.cjs) honors `WEBKIT=1`. Scripts that call `launchChrome` directly, including `tests/touch-layout.cjs`, always use Chrome.
@@ -346,6 +348,8 @@ The map and match code start downloading while the player picks a hero, in 5v5, 
 Run `node tools/build.mjs` to write the GitHub Pages site to `dist/`, or pass another folder. It downloads esbuild with `npx` on first use. Set `ESBUILD` to use an installed binary. The tool replaces the output of an earlier build, keeps a `.git` folder and refuses any other folder that already has files.
 
 The build splits the scripts so the lobby loads on its own, combines the stylesheets and stores the map and animations in the packed formats that `server.js` negotiates. A service worker keeps assets between visits. It checks each file against the hash in `manifest.json` before storing it and drops files that a new deployment replaced. Serve the folder over HTTPS or from localhost to include the worker. Run `node --test tests/pages-build.test.js` to check the packing and the cache.
+
+On the first visit, the worker also verifies and saves the lobby resources that loaded before activation. To test offline startup, run `python3 -m http.server 4280 --bind 127.0.0.1 --directory dist` and then `node tests/pages-offline.cjs` in another terminal. The browser clears its HTTP cache, goes offline and reopens the lobby and guide. Other screens and matches can still require downloads.
 
 Before replacing a previous build, the tool loads the bundled hero selection and match modules in a fresh Node process. This catches startup errors that depend on the order of imports in the bundled scripts. If either module fails to load, the build exits with an error and keeps the previous output.
 

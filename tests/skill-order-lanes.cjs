@@ -1,0 +1,67 @@
+const {launchChrome}=require('./launch-browser.cjs')
+const assert=require('node:assert/strict')
+
+async function run(){
+  const browser=await launchChrome({canvas:true})
+  try{
+    for(const [width,height,hasTouch] of [[1280,720,false],[390,844,true]]){
+      const p=await browser.newPage({viewport:{width,height},hasTouch})
+      const errors=[]
+      p.on('pageerror',e=>errors.push(e.message))
+      const press=s=>hasTouch?p.tap(s):p.click(s)
+      const lane=async name=>{
+        await press('#lanePick')
+        await press('[data-position="'+name+'"]')
+        await press('#applyLane')
+      }
+      const saved=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('hok.preferences')).orders[184])
+      const closeEditor=()=>p.waitForSelector('.orderEditor',{state:'detached'})
+      await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await press('#play')
+      await press('.roster button:has-text("Cai Yan")')
+      await lane('jungle')
+      await press('#skillDetails')
+      const level=()=>p.textContent('.rankScroll tbody tr:first-child td')
+      // In jungle, Earworm opens and Healing Hymn follows at level two.
+      assert.equal(await level(),'2')
+      await press('.planLine button')
+      assert.equal(await p.getAttribute('[data-level="1"]','data-skill'),'1')
+      await press('[data-rank="0"]')
+      await press('.orderEditor .gold')
+      await closeEditor()
+      assert.equal(await level(),'1')
+      assert.equal((await saved())[0],0)
+      await press('.planLine button')
+      await press('[data-recommend]')
+      await press('.orderEditor .gold')
+      await closeEditor()
+      assert.equal(await level(),'2')
+      assert.equal(await saved(),undefined)
+      await press('.skillPreview header button')
+      await lane('roam')
+      await press('#loadoutPick')
+      await press('[data-edit="order"]')
+      assert.equal(await p.getAttribute('[data-level="1"]','data-skill'),'0')
+      // An explicit choice still wins, even if it matches today's default.
+      await press('[data-rank="0"]')
+      await press('.orderEditor .gold')
+      await closeEditor()
+      await press('.loadouts .gold')
+      assert.equal((await saved())[0],0)
+      await lane('jungle')
+      await press('#loadoutPick')
+      await press('[data-edit="order"]')
+      assert.equal(await p.getAttribute('[data-level="1"]','data-skill'),'0')
+      await press('[data-recommend]')
+      await press('.orderEditor .gold')
+      await closeEditor()
+      assert.equal((await saved())[0],0)
+      await press('.loadouts .gold')
+      assert.equal(await saved(),undefined)
+      assert.deepEqual(errors,[])
+      console.log(width,height,'Lane-dependent skill previews and order resets passed')
+      await p.close()
+    }
+  }finally{await browser.close()}
+}
+run().catch(error=>{console.error(error);process.exitCode=1})

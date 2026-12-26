@@ -59,7 +59,7 @@ export function inspectionMeter(parent,label){
 
 // The battle input controller keeps pointer capture. A touch can only become
 // a read after a stationary hold and stays a read until that finger lifts.
-export function skillTip(g,dock,casts,upgrades,shadow,basic,taps){
+export function skillTip(g,dock,casts,upgrades,shadow,basic,taps,signal){
   const panel=document.createElement('div')
   panel.id='skillTip'
   panel.setAttribute('role','tooltip')
@@ -105,27 +105,30 @@ export function skillTip(g,dock,casts,upgrades,shadow,basic,taps){
       inspect=g.settings.holdSkillInfo&&!(i===3&&g.player.teleport)
       if(inspect)hold(i,e.timeStamp)
     })
-    button.addEventListener('pointermove',e=>{
+    // A toolbar resize can redirect moves and the lift to the field.
+    // Keep tracking this finger until it lifts or loses capture.
+    const options={capture:true,signal}
+    document.addEventListener('pointermove',e=>{
       if(e.pointerId===press?.id&&!consumed&&!tapSample(e,press)){
         consumed=true
         if(inspect&&owner===button&&panel.hidden)hide()
       }
-    })
+    },options)
     const finish=e=>{
       if(e.pointerId!==press?.id)return
       const point=!consumed&&e.type==='pointerup'&&tapSample(e,press)
       press=null
       consumed=!point||inspect&&(owner!==button||held(e.timeStamp))
       if(inspect&&owner===button)hide()
-      taps.finishTap(e,consumed,point)
+      taps.finishTap(button,e,consumed,point)
     }
-    for(const type of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(type,finish)
+    for(const type of ['pointerup','pointercancel','lostpointercapture'])document.addEventListener(type,finish,options)
     button.addEventListener('click',e=>{
       if(consumed&&e.detail)e.stopImmediatePropagation()
     },true)
   }
-  if(shadow)inspectTap(shadow,'shadow')
-  if(g.player.common==='teleport')inspectTap(casts[3],3)
+  if(taps&&shadow)inspectTap(shadow,'shadow')
+  if(taps&&g.player.common==='teleport')inspectTap(casts[3],3)
   // Inspecting never dispatches a synthetic click or steals movement focus.
   function key(k,repeat){
     if(touch)return false

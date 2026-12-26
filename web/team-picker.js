@@ -5,7 +5,7 @@ import {heroes,skillIcon,art,draftPool,matchTeams,replaceBot,swapBotLanes} from 
 import {selectedSpell,commonSkills,recommended} from './common.js'
 import {bindSpellChoice} from './spellbook.js'
 import {editOrder} from './skill-order-ui.js'
-import {botOrder,botPreview} from './skill-order.js'
+import {botOrder} from './skill-order.js'
 import {editArcana} from './arcana-ui.js'
 import {pageFor,presetName} from './arcana.js'
 import {positions,laneSymbol,swapPlayerLane,confirmLaneSwap,bindLaneSwap} from './lanes.js'
@@ -22,7 +22,7 @@ function childDialog(opener){
 }
 
 function gearPlan(panel,hero,spell,loadouts){
-  const {arcana:pages,builds,orders}=loadouts
+  const {arcana:pages,builds}=loadouts
   const plan=buildFor(hero,builds,spell).map(id=>items[indexOf(id)])
   const total=plan.reduce((sum,item)=>sum+item.price,0)
   panel.innerHTML=`<section class="botPlan">
@@ -56,10 +56,7 @@ function gearPlan(panel,hero,spell,loadouts){
   opener()
   orderButton.onclick=()=>{
     const editor=childDialog(orderButton)
-    editOrder(editor,hero,botPreview(hero,loadouts),order=>{
-      orders[hero.id]=order
-      opener()
-    })
+    editOrder(editor,hero,loadouts,opener)
   }
   const runes=panel.querySelector('#botArcana')
   function label(){

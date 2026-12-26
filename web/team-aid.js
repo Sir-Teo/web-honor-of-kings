@@ -33,7 +33,7 @@ import {manaShield,manaShieldReady} from './magic-items.js'
 import {clearSlows} from './traits.js'
 import {swingThreat,pendingMelee} from './melee-threats.js'
 import {horizon,skillThreats,echoThreat} from './skill-threats.js'
-import {staffShield,shroudGuard} from './wukong.js'
+import {staffShield,shroudGuardEnd} from './wukong.js'
 import {repeatFlame} from './angela.js'
 import {repeatHeart} from './daji.js'
 import {rocketBonus} from './luban.js'
@@ -354,7 +354,7 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer}={}){
     if(hit.spell&&shroud>at){
       if(events)events.push({hit,blocked:'Shroud'})
       shroud=0
-      guard=at+shroudGuard
+      guard=shroudGuardEnd(at)
       layers[layers.length-1]=[staffShield(h),Infinity]
       continue
     }

@@ -1,4 +1,4 @@
-import {skillOrder} from './skill-order.js'
+import {validOrder} from './skill-order.js'
 import {selectedSpell} from './common.js'
 import {buildFor,items,indexOf,validBuild} from './equipment.js'
 import {pageFor} from './arcana.js'
@@ -22,7 +22,8 @@ export function loadoutPages(hero,settings){
     const page={builds:{},spells:{},arcana:{}}
     if(source?.builds?.[id])page.builds[id]=buildFor(hero,source.builds)
     if(source?.arcana?.[id])page.arcana[id]=pageFor(hero,source.arcana)
-    if(source?.orders?.[id])page.orders={[id]:skillOrder(hero,source)}
+    const order=source?.orders?.[id]
+    if(validOrder(order))page.orders={[id]:order.slice()}
     // An absent spell follows the lane, even if an explicit choice would match today.
     if(source?.spells?.[id]!=null)page.spells[id]=spellFor(hero,source)
     return page

@@ -3,7 +3,7 @@ import {inSight} from './vision.js'
 import {fieldDiagonal,inField} from './nav.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {sunSpeed} from './hou-yi.js'
-import {shroudGuard} from './wukong.js'
+import {shroudGuardEnd} from './wukong.js'
 import {intercept,sunBox,sunBlast,rocketBox,rocketCenter,rocketContact,rocketStep,rocketBlast} from './projectiles.js'
 
 const horizon=.9
@@ -77,7 +77,7 @@ function flashContact(g,u,point,shots){
       const blast={at,center,radius:p.rocket?rocketBlast:sunBlast}
       for(const h of frame.heroes){
         if(!exposedToShot(h,blast))continue
-        if(h.shroud>at){h.shroud=0;h.invulnerable=at+shroudGuard;continue}
+        if(h.shroud>at){h.shroud=0;h.invulnerable=shroudGuardEnd(at);continue}
         // Physical immunity still leaves arrow control or a wounded
         // hero's missing-health magic damage from the cannon.
         const {unit}=h

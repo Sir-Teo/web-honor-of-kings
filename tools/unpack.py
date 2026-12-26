@@ -3,6 +3,9 @@ import zipfile,struct,sys
 from pathlib import Path
 import lz4.block
 
+if not __debug__:
+    raise SystemExit('APK tools require assertions. Disable Python -O and PYTHONOPTIMIZE.')
+
 def values(data):
     def u32(at):
         return struct.unpack_from('<I',data,at)[0]
@@ -60,6 +63,22 @@ def unpack(archive,base):
                 assert len(raw)==expected
                 result.extend(raw)
         yield key.hex(),result
+
+def selected_records(archive, group, keys):
+    """Stream requested records and report omissions in the correct package."""
+    pending = set(keys)
+    path = f'assets/bin/Data/Package/builtin/{group}/{group}'
+    try:
+        for key, data in unpack(archive, path):
+            if key in pending:
+                pending.remove(key)
+                yield key, data
+    except KeyError as error:
+        raise ValueError(f'APK package {group} missing data ({error})') from error
+    except (AssertionError, struct.error, lz4.block.LZ4BlockError) as error:
+        raise ValueError(f'Invalid database in APK package {group}') from error
+    if pending:
+        raise ValueError(f'APK package {group} missing {len(pending)} requested record(s), including {min(pending)}')
 
 if __name__=='__main__':
     root=Path('.work/raw')

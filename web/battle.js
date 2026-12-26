@@ -900,7 +900,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   const updateScore=scoreDisplay($('#score'),g)
   const countFrame=frameCounter($('#frameRate'))
   const live=scoreInput($('#score'),$('#pause'),g,signal,()=>showScores(),()=>options('Settings'))
-  $('#shop').onclick=()=>shop()
+  // A flick with two fingers can suppress the next compatibility click.
+  bindCommand($('#shop'),()=>shop())
   $('#combatStats').onclick=()=>options('Stats')
   const moon=$('#moon'),roam=$('#roam'),recall=$('#recall'),recovery=$('#recovery')
   // Use the physical key event's timestamp for shortcuts. Dispatching
@@ -916,12 +917,14 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     b.addEventListener('pointerdown',e=>{
       if(!e.button)press={id:e.pointerId,down:read()}
     },{capture:true,signal})
-    b.addEventListener('pointerup',e=>{
+    // On a layout change the lift can land on the field. Keep the
+    // timestamp with the original press before the inspector forwards it.
+    document.addEventListener('pointerup',e=>{
       if(e.pointerId===press?.id)press.up=e
     },{capture:true,signal})
-    b.addEventListener('pointercancel',e=>{
+    document.addEventListener('pointercancel',e=>{
       if(e.pointerId===press?.id)press=null
-    },{signal})
+    },{capture:true,signal})
     b.onclick=e=>{
       const tap=press
       press=null
@@ -1190,8 +1193,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     movement.clear()
     resetStick()
   }
-  root.addEventListener('pointercancel',cancelStick,{capture:true,signal})
-  stick.onlostpointercapture=cancelStick
+  for(const type of ['pointercancel','lostpointercapture'])
+    root.addEventListener(type,cancelStick,{capture:true,signal})
   function attackKeys(){
     if(settings.advanced&&held.has('z'))return 'minion'
     if(settings.advanced&&held.has('c'))return 'tower'
@@ -1812,7 +1815,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   fitSafeArea()
   syncTouch()
-  const tip=skillTip(g,$('#dock'),casts,upgrades,shadow,basic,taps)
+  const tip=skillTip(g,$('#dock'),casts,upgrades,shadow,basic,taps,signal)
   let bindings
   function syncButtons(){
     bindings=matchKeys(settings)
@@ -2082,7 +2085,12 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(e.key==='Meta'){
       // macOS sends no keyup for letters released while Command is down.
       const walking=moveKeys.some(key=>held.has(key))
-      held.clear();pressedKeys.clear();allies.release()
+      held.clear();pressedKeys.clear()
+      // Cancel only keyboard holds. A finger or a click-to-cast
+      // selection can still be active when Command comes up.
+      for(const key of allyKeys)allies.release(key)
+      live.cancelKey()
+      if(typeof aimOwner==='string'&&aimOwner!=='click')stopAim()
       if(walking&&joystick==null&&p.hp)movement.record(inputTime(e),keyDirection(),true)
       recordAttack(e)
       return

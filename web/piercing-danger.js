@@ -3,7 +3,7 @@ import {reacted,dodgeClearance} from './difficulty.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {soulActive,soulFront,soulSpeed} from './daji-timing.js'
 import {oakPath} from './yu-timing.js'
-import {shroudGuard} from './wukong.js'
+import {shroudGuardEnd} from './wukong.js'
 import {clearLine} from './nav.js'
 import {dist} from './kits.js'
 import {walkLocked,walkStep,unsafeWalk} from './ground-danger.js'
@@ -54,7 +54,7 @@ function impacts(g,u,flights,v,travel,limit,pad=0){
   let shroud=u.shroud,guard=u.invulnerable
   return hits.sort((a,b)=>a.at-b.at).filter(({at,f})=>{
     if(guard>at)return false
-    if(shroud>at){shroud=0;guard=at+shroudGuard;return false}
+    if(shroud>at){shroud=0;guard=shroudGuardEnd(at);return false}
     return !(f.oak&&u.immune>at)
   })
 }

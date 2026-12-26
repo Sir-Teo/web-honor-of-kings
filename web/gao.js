@@ -1,4 +1,5 @@
 import {controlDuration} from './boots.js'
+import {advanceTime} from './match-clock.js'
 import {gaoActions} from './assets/gao-actions.js'
 import {gaoRecovery,splitStart,splitSelect,splitRadius,slingRelease,strikeLaunch,strikeTravel,
   strikePoint,strikeRetreat,strikeReach} from './gao-motion.js'
@@ -32,7 +33,7 @@ export const shadowRadius=5,shadowDelay=3
 
 export function shadowRemaining(u,t){
   if(!u.hp||!(u.hiddenUntil>t))return 0
-  const proximity=u.detected?Math.max(0,shadowDelay-(t-u.detected)):shadowDelay
+  const proximity=u.detected?Math.max(0,advanceTime(u.detected,shadowDelay)-t):shadowDelay
   return Math.min(proximity,u.hiddenUntil-t)
 }
 

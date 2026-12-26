@@ -351,7 +351,7 @@ export class Match{
     if(u.moonUntil>t||u.hero.id!==153||!alive(u)||u.shadowReady>t||u.stun>t||u.silence>t)return false
     this.cue(u,'153-3')
     u.shadowDuration=shadowCooldown(u)
-    u.shadowReady=advanceTime(t,u.shadowDuration);u.fade=t+1.5;endRecall(u)
+    u.shadowReady=advanceTime(t,u.shadowDuration);u.fade=advanceTime(t,1.5);endRecall(u)
     if(u===this.player)this.onCooldown?.(3)
     if(this.practice)comboAction(this,u,'4')
     return true
@@ -359,7 +359,7 @@ export class Match{
   reveal(u){
     u.fade=0
     if(u.hiddenUntil){
-      u.hiddenUntil=0;u.shadowSpeed=this.time+5;u.detected=0
+      u.hiddenUntil=0;u.shadowSpeed=advanceTime(this.time,5);u.detected=0
     }
   }
   concealed(u,team,view,observer){return concealed(this,u,team,view,observer)}
@@ -2969,7 +2969,7 @@ export class Match{
         if(u.hero.id===117)updateEarth(u,t)
         if(u.hero.id===152&&u.combatUntil<=t&&u.shield<iceCapacity(u))iceShield(u)
         if(u.hero.id===153){
-          if(u.fade&&t>=u.fade){u.fade=0;u.hiddenUntil=t+30;u.fadeSpeed=t+5}
+          if(u.fade&&t>=u.fade){u.fade=0;u.hiddenUntil=advanceTime(t,30);u.fadeSpeed=advanceTime(t,5)}
           if(u.hiddenUntil){
             const near=this.enemies(u,shadowRadius).some(e=>e.hero)
             u.detected=near?(u.detected||t):0

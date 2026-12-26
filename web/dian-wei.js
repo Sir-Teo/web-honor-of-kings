@@ -1,5 +1,7 @@
 import {contactField} from './contact-field.js'
 import {dianWeiActions} from './assets/dian-wei-actions.js'
+import {timerTracks} from './assets/charge-timers.js'
+import {advanceTime} from './match-clock.js'
 import {controlDuration} from './boots.js'
 import {shape,reach} from './aim.js'
 import {dist,clearControl} from './kits.js'
@@ -29,7 +31,7 @@ export function outburstHeal(u,damage){
 function gainRage(u,t,count){
   if(!count)return
   u.rage=Math.min(6,(u.rageEnd>t?u.rage:0)+count)
-  u.rageEnd=t+6
+  u.rageEnd=advanceTime(t,6)
   u.range=u.hero.range+reachPerStack*u.rage
 }
 
@@ -83,7 +85,7 @@ export function castDian(g,u,i,{start,target,hit,color}){
     // Refresh the basic attack without cancelling another skill's recovery.
     u.next=t
     if(!u.castMotion||!(u.busy>t))u.busy=t
-    u.rush=t+3;u.empowered=t+4
+    u.rush=advanceTime(t,3);u.empowered=advanceTime(t,4)
     return
   }
   const power=dianDamage(u,i,t),rank=u.ranks[i]-1
@@ -92,7 +94,7 @@ export function castDian(g,u,i,{start,target,hit,color}){
   const contact=leap?leapHit:stompTime
   const cue=leap?leapImpact:stompShock
   const until=t+contact+action.active/1000
-  u.busy=t+action.recovery/1000
+  u.busy=advanceTime(t,action.recovery/1000)
   if(leap){
     const back=leapBack(start,area.dir)
     u.dianStart=t
@@ -110,18 +112,18 @@ export function castDian(g,u,i,{start,target,hit,color}){
     const center=leap?area.center:{x:u.x,y:u.y}
     const radius=leap?Math.hypot(leapDepth,leapWidth):stompRadius
     let landed=false
-    if(!leap){u.outburst=g.time+3;u.intensity=.5}
+    if(!leap){u.outburst=advanceTime(g.time,3);u.intensity=.5}
     const accept=e=>unit(e)&&(leap?inLeapArea(area,e):!(e.immune>g.time))
     contactField(g,u,center,radius,until,accept,e=>{
       if(!hit(e,1,0,0,leap,power))return
       if(e.hp&&!(e.indomitable>g.time)){
         e.dianRate=leap?.3+.15*rank:.25+.05*rank
-        e.dianSlow=g.time+(leap?3:2)*controlDuration(e,g.time)
+        e.dianSlow=advanceTime(g.time,(leap?3:2)*controlDuration(e,g.time))
       }
       if(!leap)u.intensity=1
       else{
         if(e.hero)gainRage(u,g.time,1)
-        if(!landed)u.fury=g.time+5
+        if(!landed)u.fury=advanceTime(g.time,timerTracks.fury.duration/1000)
       }
       landed=true
     })
@@ -148,7 +150,7 @@ export function beginCleave(g,u,v,shot){
   const motion=u.dianMotion=cleaveMotion(u,v,t)
   u.castMotion=null
   u.action='Spell1'
-  u.busy=t+(motion.charge?action.chargeRecovery:action.recovery)/1000
+  u.busy=advanceTime(t,(motion.charge?action.chargeRecovery:action.recovery)/1000)
   const at=t+cleaveTime
   swingRelease(u,at)
   // A point-blank strike holds its footing through contact. During a

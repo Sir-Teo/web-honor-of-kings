@@ -40,6 +40,17 @@ test('orders are isolated per hero and per loadout, with invalid saves ignored',
   assert.deepEqual(skillOrder(hero,restored),completeOrder([],1))
 })
 
+test('saving a loadout with a stale skill order leaves the recommendation free to follow the lane',()=>{
+  const hero=heroes.find(h=>h.id===184),jungle={...hero,lane:'Jungle'}
+  const settings={orders:{184:[2]},loadouts:{184:{active:0,slots:[null,{orders:{184:[0]}},null]}}}
+  applyLoadout(hero,settings,loadoutPages(hero,settings),1)
+  const pages=loadoutPages(jungle,JSON.parse(JSON.stringify(settings)))
+  for(const page of pages){
+    assert.equal(skillOrder(hero,page)[0],0)
+    assert.equal(skillOrder(jungle,page)[0],1)
+  }
+})
+
 test('restarting automatic upgrades spends on the intended tick even after a pause',()=>{
   const g=new Match(heroes[1],{auto:true}),p=g.player
   g.time=26/30

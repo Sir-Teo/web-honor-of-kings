@@ -694,7 +694,7 @@ export function draft(ui,pick,library=false,setup,search=false){
       descriptionObserver.disconnect()
       const description=bio.querySelector('#description')
       description.innerHTML=`<button id="skillDetails" aria-haspopup="dialog" aria-keyshortcuts="D" title="Skill details (D)"><b>${name}</b><small>${detail}</small><span>Details ›</span></button><p><span>${desc}</span></p>`
-      bio.querySelector('#skillDetails').onclick=()=>showSkillPreview(dialog,h,i,settings,save,library?drill=>{
+      bio.querySelector('#skillDetails').onclick=()=>showSkillPreview(dialog,assignment,i,settings,save,library?drill=>{
         dialog.close()
         chooseOpponent(dialog,pick,current(),(b,enemy,spell)=>launch(b,enemy,spell,drill))
       }:undefined)

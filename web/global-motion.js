@@ -4,7 +4,7 @@ import {intercept,rocketStep,rocketBox,sunBox,rocketBlast,sunBlast,rocketWindup,
   cannonPush,cannonKnockback,pushBox,recoilRange} from './projectiles.js'
 import {fieldDiagonal,flightRange,travel} from './nav.js'
 import {projectileStride} from './stride.js'
-import {shroudGuard} from './wukong.js'
+import {shroudGuardEnd} from './wukong.js'
 import {dist} from './kits.js'
 import {windows,sweepWindows,turn,margin,facing} from './aim-windows.js'
 import {flashLanding,flashTurn} from './common.js'
@@ -59,7 +59,7 @@ function candidate(path,origin,dx,dy,plan,stopped){
   const launch=plan.steps[0]
   if(!plan.rocket||e.untargetableUntil>launch.time||dist(start,origin)>recoilRange||
     !cannonPush(launch,origin,dx,dy,{...body,indomitable:e.indomitable}))return body
-  if(e.shroud>launch.time)body.invulnerable=launch.time+shroudGuard
+  if(e.shroud>launch.time)body.invulnerable=shroudGuardEnd(launch.time)
   else{
     travel(body,{x:dx,y:dy},cannonKnockback)
     body.pushed=true

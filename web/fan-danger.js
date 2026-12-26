@@ -1,6 +1,6 @@
 import {fanPath,fanArrival} from './fan-contacts.js'
 import {fanSpeed,fanFront} from './qiao-timing.js'
-import {shroudGuard} from './wukong.js'
+import {shroudGuardEnd} from './wukong.js'
 import {impactTime,tickRate} from './match-clock.js'
 import {dist} from './kits.js'
 import {inSight} from './vision.js'
@@ -48,7 +48,7 @@ function fanExit(g,h,legs,hits){
           const x=travel*forward
           if(x<lo-1e-8||x>hi+1e-8||Math.abs(side+travel*lateral)>leg.width+1e-8)continue
           if(h.invulnerable>at||guard>at)break
-          if(shroud>at){shroud=0;guard=at+shroudGuard}
+          if(shroud>at){shroud=0;guard=shroudGuardEnd(at)}
           else count++
           break
         }
@@ -75,7 +75,7 @@ export function fanDanger(g,h){
     for(const leg of legs){
       const hit=fanArrival(g.time,leg,h)
       if(!hit||h.invulnerable>hit.at||guard>hit.at)continue
-      if(shroud>hit.at){shroud=0;guard=hit.at+shroudGuard;continue}
+      if(shroud>hit.at){shroud=0;guard=shroudGuardEnd(hit.at);continue}
       hits.push(hit)
     }
     if(!hits.length||h.recall&&h.recall<hits[0].at-1e-8)continue

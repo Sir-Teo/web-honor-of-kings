@@ -67,16 +67,13 @@ export function showSkillPreview(dialog,h,selected,settings,save,begin){
   arcana.onchange=draw
   section.querySelector('.seeCombos').onclick=()=>showCombos(h,settings,desktop,{begin})
   section.querySelector('.planLine button').onclick=()=>{
-    const page={orders:{...settings.orders}},child=document.createElement('dialog')
+    const child=document.createElement('dialog')
     document.body.append(child)
-    child.onclose=()=>{
-      child.remove()
-      if(page.orders[h.id]===settings.orders[h.id])return
-      settings.orders[h.id]=page.orders[h.id]
+    child.onclose=()=>child.remove()
+    editOrder(child,h,settings,()=>{
       save()
       draw()
-    }
-    editOrder(child,h,page)
+    })
   }
   section.querySelector('header button').onclick=()=>dialog.close()
   function shortcut(e){

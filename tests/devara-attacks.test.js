@@ -4,6 +4,7 @@ import {requestSkill} from '../web/skill-buffer.js'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {enhancedDamage,thunderFist} from '../web/devara.js'
+import {skillForm} from '../web/skill-form.js'
 import {rangedPoint} from '../web/ranged.js'
 
 function setup(distance,{enhanced=false,legacy=false}={}){
@@ -124,12 +125,41 @@ test('both basic skills replace the normal combo with an empowered attack for ex
     const g=new Match(heroes.find(h=>h.id===537)),u=g.player
     g.bot=g.defend=g.playerActions=()=>{}
     g.wave=Infinity
+    // A nonzero cast tick exposes rounding across the three-second boundary.
+    g.time=13/30
     Object.assign(u,{x:50,y:50,ranks:[1,1,1],thunderStep:2,thunderUntil:5})
     assert.ok(g.cast(u,slot,{x:1,y:0}))
     g.tick(delay)
     const v=g.add(1,'minion',{x:u.x+3.5,y:u.y},10000,0,0)
     g.attack(u,v)
     assert.equal(u.action,delay<3?'Atk4':'Atk5')
+  }
+})
+
+test('Devara restarts the attack chain on the five-second expiry tick',()=>{
+  const {g,u,v}=setup(3.5)
+  g.tick(26/30)
+  g.attack(u,v)
+  assert.equal(u.action,'Atk6')
+  g.tick(5)
+  g.attack(u,v)
+  assert.equal(u.action,'Atk5')
+})
+
+test('Echo drops immunity on landing and restores ordinary skills on Legacy expiry',()=>{
+  for(const tick of [14,37]){
+    const g=new Match(heroes.find(h=>h.id===537)),u=g.player
+    g.bot=g.defend=g.playerActions=()=>{}
+    g.wave=Infinity
+    g.time=tick/30
+    Object.assign(u,{x:50,y:50,ranks:[1,1,1]})
+    assert.ok(g.cast(u,2))
+    g.tick(1.5)
+    assert.equal(u.rising,g.time)
+    assert.equal(u.indomitable,g.time)
+    assert.ok(skillForm(u,0,g.time)?.legacy)
+    g.tick(8)
+    assert.equal(skillForm(u,0,g.time),undefined)
   }
 })
 

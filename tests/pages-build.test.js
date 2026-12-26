@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {webcrypto} from 'node:crypto'
+import {createHash,webcrypto} from 'node:crypto'
 import {copyFileSync,mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import vm from 'node:vm'
-import {build,chunkGraph,fileHashes,packAssets,verifyGameEntries} from '../tools/build.mjs'
+import {build,chunkGraph,copyAssets,fileHashes,packAssets,verifyGameEntries} from '../tools/build.mjs'
 import {loadMotion} from '../web/motion-data.js'
 import {loadTerrain} from '../web/terrain-data.js'
 
@@ -33,6 +33,15 @@ test('packed Pages assets load without a custom content type and keep every valu
   const layout=JSON.parse(readFileSync('web/assets/terrain/scene.json'))
   const scene=await loadTerrain(hosted(join(assets,'terrain/scene.bin'),'application/octet-stream'),layout)
   assert.ok(readFileSync('web/assets/terrain/scene.bin').equals(Buffer.from(scene)))
+})
+
+test('static assets exclude local reference APKs and unbundled scripts',t=>{
+  const source=folder(t),out=folder(t)
+  mkdirSync(join(source,'nested'))
+  for(const file of ['nested/reference.APK','game.apk','ui.js','nested/icon.png'])
+    writeFileSync(join(source,file),file)
+  copyAssets(source,out)
+  assert.deepEqual(Object.keys(fileHashes(out)),['nested/icon.png'])
 })
 
 test('the build refuses to replace a folder it did not create',t=>{
@@ -68,7 +77,10 @@ test('the asset list skips the page, the worker and the repository, and chunks i
 })
 
 // Run the worker against an in-memory network and cache.
+const pageFor=(listing,body='page')=>'<head data-manifest="'+
+  createHash('sha256').update(listing).digest('hex').slice(0,16)+'"></head>'+body
 function worker(files){
+  if(files['manifest.json'])files['index.html']=pageFor(files['manifest.json'])
   const origin='https://play.test/game/',entries=new Map(),listeners={},requests=[]
   const cache={
     match:async url=>entries.get(url)?.clone(),
@@ -101,7 +113,12 @@ function worker(files){
     listeners.activate({waitUntil:value=>{done=value}})
     await done
   }
-  return {request,requests,entries,net,activate,visit:()=>request('',{mode:'navigate'})}
+  async function warm(paths){
+    let done
+    listeners.message({data:{lobby:paths.map(path=>origin+path)},waitUntil:value=>{done=value}})
+    await done
+  }
+  return {request,requests,entries,net,activate,warm,visit:()=>request('',{mode:'navigate'})}
 }
 const listed=async files=>{
   const list={}
@@ -126,6 +143,7 @@ test('returning visits reuse verified assets, new deployments replace them and o
 
   // The network can lag behind a new manifest. Never keep the wrong bytes.
   files['manifest.json']=await listed({'assets/a.png':'two','assets/b.png':'same'})
+  files['index.html']=pageFor(files['manifest.json'])
   await visit()
   assert.equal((await request('assets/a.png')).text,'one')
   files['assets/a.png']='two'
@@ -137,7 +155,7 @@ test('returning visits reuse verified assets, new deployments replace them and o
   assert.equal([...entries.keys()].filter(url=>url.includes('a.png')).length,1)
 
   net.online=false
-  assert.equal((await visit()).text,'page')
+  assert.equal((await visit()).text,files['index.html'])
   assert.equal((await request('assets/a.png')).text,'two')
   await assert.rejects(request('assets/missing.png'),/offline/)
 })
@@ -152,7 +170,7 @@ test('the session that installs the worker already fills the cache',async()=>{
   assert.equal((await request('assets/a.png')).text,'one')
   assert.deepEqual(requests,[])
   net.online=false
-  assert.equal((await visit()).text,'page')
+  assert.equal((await visit()).text,files['index.html'])
 })
 
 test('requests the worker cannot verify go straight to the network',async()=>{
@@ -162,4 +180,61 @@ test('requests the worker cannot verify go straight to the network',async()=>{
   assert.equal((await request('assets/a.png',{headers:{Range:'bytes=0-1'}})).response,undefined)
   assert.equal((await request('assets/a.png',{method:'HEAD'})).response,undefined)
   assert.equal(entries.size,0)
+})
+
+test('a malformed manifest cannot evict the last verified offline files',async()=>{
+  const files={'index.html':'lobby','app.js':'start'}
+  files['manifest.json']=await listed({'app.js':'start'})
+  const {visit,request,net}=worker(files)
+  await visit()
+  await request('app.js')
+  for(const bad of ['[]','{}','null','{"app.js":null}','{"error":"try later"}']){
+    files['manifest.json']=bad
+    await visit()
+    net.online=false
+    assert.equal((await request('app.js')).text,'start')
+    net.online=true
+  }
+})
+
+test('another Pages deployment on the same origin keeps its own cache',async()=>{
+  const files={'index.html':'lobby','manifest.json':await listed({'app.js':'start'})}
+  const {entries,activate}=worker(files)
+  const other='https://play.test/game/beta/index.html'
+  entries.set(other,new Response('other game'))
+  await activate()
+  await new Promise(resolve=>setImmediate(resolve))
+  assert.ok(entries.has(other))
+})
+
+test('first-visit caching keeps only loaded resources with the expected bytes',async()=>{
+  const files={'index.html':'lobby','app.js':'start','logo.png':'old','battle.js':'battle'}
+  files['manifest.json']=await listed({'app.js':'start','logo.png':'new','battle.js':'battle'})
+  const {activate,warm,requests,net,request}=worker(files)
+  await activate()
+  requests.length=0
+  await warm(['app.js','logo.png','app.js','missing.png'])
+  assert.deepEqual(requests.sort(),['app.js','logo.png'])
+  net.online=false
+  assert.equal((await request('app.js')).text,'start')
+  await assert.rejects(request('logo.png'),/offline/)
+  await assert.rejects(request('battle.js'),/offline/)
+})
+
+test('a staggered deployment cannot replace only half of the offline lobby',async()=>{
+  const files={'app-old.js':'start','manifest.json':await listed({'app-old.js':'start'})}
+  const {visit,request,net}=worker(files)
+  const original=files['index.html'],old=files['manifest.json']
+  await visit()
+  await request('app-old.js')
+  const current=await listed({'app-new.js':'new'})
+  for(const [html,listing] of [[pageFor(current,'new'),old],[original,current],[pageFor(current,'new'),'{}']]){
+    files['index.html']=html
+    files['manifest.json']=listing
+    assert.equal((await visit()).text,html)
+    net.online=false
+    assert.equal((await visit()).text,original)
+    assert.equal((await request('app-old.js')).text,'start')
+    net.online=true
+  }
 })

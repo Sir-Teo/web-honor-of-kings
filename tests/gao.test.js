@@ -225,3 +225,30 @@ test('skill menus identify each delay and distinguish Split’s two hits',()=>{
   assert.match(skillSummary(g,1),/400 damage · 100 ms to throw/)
   assert.match(skillSummary(g,2),/1500 damage · 450 ms to dash/)
 })
+
+test('Shadow enters stealth after 45 ticks even when the cast starts between seconds',()=>{
+  const {g,u,advance}=scene()
+  g.time=14/30
+  assert.ok(g.shadow(u))
+  advance(44)
+  assert.ok(!u.hiddenUntil)
+  advance(1)
+  assert.equal(g.time,59/30)
+  assert.equal(u.fade,0)
+  assert.equal(u.hiddenUntil,(59+900)/30)
+})
+
+test('continuous proximity reveals Shadow on the 90th tick',()=>{
+  const {g,u,a,advance}=scene()
+  g.settings.autoAttack=false
+  g.time=3/30
+  a.x=52
+  assert.ok(g.shadow(u))
+  advance(45)
+  assert.equal(u.detected,48/30)
+  advance(89)
+  assert.ok(u.hiddenUntil>g.time)
+  advance(1)
+  assert.equal(g.time,138/30)
+  assert.equal(u.hiddenUntil,0)
+})

@@ -92,8 +92,13 @@ export function build(out){
   }finally{rmSync(stage,{recursive:true,force:true})}
 }
 
+export function copyAssets(source,target){
+  // A local APK ignored by Git must never end up on the static site.
+  cpSync(source,target,{recursive:true,filter:file=>!['.js','.apk'].includes(extname(file).toLowerCase())})
+}
+
 function buildSite(out){
-  cpSync(join(web,'assets'),join(out,'assets'),{recursive:true,filter:file=>extname(file)!=='.js'})
+  copyAssets(join(web,'assets'),join(out,'assets'))
   const clips=packAssets(out)
 
   const meta=join(out,'meta.json')
@@ -128,16 +133,23 @@ function buildSite(out){
 <script>
 // Fetch hero selection once the lobby is complete, without running it.
 addEventListener('load',()=>{
+  // The first visit loaded the lobby before a worker could intercept it.
+  const worker=navigator.serviceWorker
+  const lobby=worker&&!worker.controller?performance.getEntriesByType('resource').map(r=>r.name):null
   for(const href of ${JSON.stringify(draft.map(url))})
     document.head.append(Object.assign(document.createElement('link'),{rel:'prefetch',as:'script',href}))
-  navigator.serviceWorker?.register('sw.js').catch(()=>{})
+  worker?.register('sw.js').then(async()=>{
+    if(lobby)(await worker.ready).active?.postMessage({lobby})
+  }).catch(()=>{})
 })
 </script>`)
   if(html.includes('main.js')||!html.includes(url(entry)))throw Error('index.html no longer matches the build')
+  const manifest=JSON.stringify(fileHashes(out))
+  html=html.replace('<head>',`<head data-manifest="${hash(manifest)}">`)
   writeFileSync(join(out,'index.html'),html)
   writeFileSync(join(out,'.nojekyll'),'')
   cpSync(join(root,'tools/pages-worker.js'),join(out,'sw.js'))
-  writeFileSync(join(out,'manifest.json'),JSON.stringify(fileHashes(out)))
+  writeFileSync(join(out,'manifest.json'),manifest)
   const commit=spawnSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).stdout?.trim()
   writeFileSync(join(out,marker),JSON.stringify({sourceCommit:commit||null,build:'node tools/build.mjs',entry:url(entry)},null,2)+'\n')
   const kb=files=>Math.round(files.reduce((sum,file)=>sum+outputs[file].bytes,0)/1000)

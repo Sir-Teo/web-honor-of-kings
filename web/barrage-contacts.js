@@ -1,5 +1,5 @@
 import {flameIntercept} from './flame-motion.js'
-import {shroudGuard} from './wukong.js'
+import {shroudGuardEnd} from './wukong.js'
 import {firePath,fireLanes,fireFocus,fireContact,maxFocus} from './angela-path.js'
 import {flameTargets} from './angela.js'
 import {impactTime} from './match-clock.js'
@@ -41,7 +41,7 @@ export function barrageHits(h,times){
     if(h.invulnerable>at||h.untargetableUntil>at||guard>at)continue
     if(shroud>at){
       shroud=0
-      guard=at+shroudGuard
+      guard=shroudGuardEnd(at)
       blocked=true
       continue
     }

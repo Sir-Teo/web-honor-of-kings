@@ -14,6 +14,7 @@ import {shape} from './aim.js'
 import {dist,restore,shieldTotal} from './kits.js'
 import {open,travel} from './nav.js'
 import {destination} from './lu-bu.js'
+import {advanceTime} from './match-clock.js'
 
 export const legacyDamage=(rank,magic)=>100+50*rank+.22*magic
 export const punchInterval=interval=>interval*.7
@@ -52,7 +53,7 @@ export function thunderAttack(g,u,v,power,rate){
   g.cue(u,thunderSound((enhanced?2:0)+(melee?1:0),legacy))
   u.action=thunderClips[index]
   u.thunderStep=enhanced?0:(step+1)%3
-  u.thunderUntil=t+devaraActions.comboWindow/1000
+  u.thunderUntil=advanceTime(t,devaraActions.comboWindow/1000)
   u.busy=t+duration
   const at=t+delay,offset=weaponOffset(u,at,hand)
   u.thunderWindup={v,roll:u.weaponRoll,life:v.life,melee,enhanced,legacy,power,hand,
@@ -216,7 +217,7 @@ export function castDevara(g,u,i,{start,v,shift,hit,shield,color}){
   const t=g.time,rank=u.ranks[i]-1,magic=u.magic||0
   u.thunderCast={action:u.action,at:t,yaw:Math.atan2(v.x,v.y),legacy:u.legacyUntil>t}
   if(i<2){
-    u.thunderHit=t+devaraActions.enhancedWindow/1000;u.thunderUntil=0;u.next=t
+    u.thunderHit=advanceTime(t,devaraActions.enhancedWindow/1000);u.thunderUntil=0;u.next=t
     if(u.legacyUntil>t)u.range=u.hero.range+3
     const spec=shape(u.hero,i),power=thunderDamage(u,i)
     if(!i){
@@ -236,9 +237,10 @@ export function castDevara(g,u,i,{start,v,shift,hit,shield,color}){
     }
     return
   }
-  u.rising=t+echoRise
+  const landing=advanceTime(t,echoRise),recovery=advanceTime(t,echo.recovery/1000)
+  u.rising=landing
   u.indomitable=Math.max(u.indomitable||0,u.rising)
-  u.busy=t+echo.recovery/1000;u.landing=start
+  u.busy=recovery;u.landing=start
   const struck=new Set()
   for(let j=0;j<5;j++)g.later(u,j*echoRise/5,()=>{
     const enemies=g.enemies(u,echo.search/1000).filter(unit).sort((a,b)=>Number(!!b.hero)-Number(!!a.hero)||
@@ -255,8 +257,8 @@ export function castDevara(g,u,i,{start,v,shift,hit,shield,color}){
   })
   g.later(u,echoRise,()=>{
     if(!open(u.x,u.y))Object.assign(u,u.landing)
-    u.legacyUntil=t+echoRise+echo.legacy/1000
-    u.shotReady=t+echo.recovery/1000
+    u.legacyUntil=advanceTime(landing,echo.legacy/1000)
+    u.shotReady=recovery
     g.effect('thunder',u,u,color,.45,echoRadius).echo=true
     for(const e of g.enemies(u,echoRadius))if(unit(e))hit(e,1,0,0,false,200+rank*100+.45*magic)
   })

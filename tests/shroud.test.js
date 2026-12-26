@@ -5,7 +5,8 @@ import {heroes} from '../web/heroes.js'
 import {shroudThreat} from '../web/defensive-skills.js'
 import {incomingFire} from '../web/team-aid.js'
 import {tickRate} from '../web/match-clock.js'
-import {staffShield,shroudGuard} from '../web/wukong.js'
+import {blockSkill,staffShield,shroudGuard} from '../web/wukong.js'
+import {barrageHits} from '../web/barrage-contacts.js'
 import {wukongActions} from '../web/assets/wukong-actions.js'
 
 const hero=id=>heroes.find(h=>h.id===id)
@@ -41,10 +42,33 @@ for(const [id,slot,d] of [[109,1,7.9],[117,1,2.5],[106,1,7],[152,1,7],[169,1,7],
     assert.equal(h.hp,hp)
     assert.ok(!h.stun&&!h.shroud)
     assert.equal(h.shield,staffShield(h))
-    assert.equal(h.invulnerable,g.time+shroudGuard)
+    assert.equal(h.invulnerable,Math.round((g.time+shroudGuard)*tickRate)/tickRate)
     assert.ok(Math.abs(h.shieldUntil-g.time-wukongActions.shroud.shield/1000)<1e-8)
   })
 }
+
+test('Shroud triggered on tick 3 lets tick 9 damage reach the shield',()=>{
+  const {g,u,h,step}=scene()
+  assert.ok(g.cast(h,0))
+  step(3)
+  assert.equal(g.time,.1)
+  assert.ok(blockSkill(g,h))
+  const shield=h.shield
+  step(5)
+  g.hurt(u,h,10,false,true)
+  assert.equal(h.shield,shield)
+  step()
+  assert.equal(g.time,.3)
+  g.hurt(u,h,10,false,true)
+  assert.equal(h.shield,shield-10)
+  assert.equal(h.invulnerable,g.time)
+})
+
+test('the barrage forecast counts a hit on the exact tick Shroud immunity expires',()=>{
+  const target={shroud:1}
+  assert.deepEqual(barrageHits(target,[.1,8/tickRate,.3]),{first:.3,count:1,blocked:true})
+  assert.equal(target.shroud,1)
+})
 
 test('Lu Bu’s landing consumes Shroud without forecasting damage from his movable sweep',()=>{
   const {g,h,step}=scene(123,2,7)

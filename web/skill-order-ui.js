@@ -1,8 +1,11 @@
 import {skillIcon} from './heroes.js'
-import {completeOrder,rankLevel,skillOrder} from './skill-order.js'
+import {completeOrder,rankLevel,skillOrder,validOrder} from './skill-order.js'
 
 export function editOrder(dialog,hero,page,onSave){
   let order=skillOrder(hero,page),step=0
+  // Recommendations follow the lane. Only an explicit choice should pin
+  // an order, even when it happens to match the current recommendation.
+  let custom=validOrder(page.orders?.[hero.id])
   const labels=matchMedia('(pointer:fine)').matches?'QER':['I','II','III']
   dialog.innerHTML=`<section class="orderEditor">
     <header><b>${hero.name} · Skill order</b><button aria-label="Cancel">×</button></header>
@@ -32,6 +35,7 @@ export function editOrder(dialog,hero,page,onSave){
   }
   levels.forEach((b,i)=>b.onclick=()=>{step=i;render()})
   choices.forEach((b,i)=>b.onclick=()=>{
+    custom=true
     order[step]=i
     order=completeOrder(order)
     step=Math.min(order.length-1,step+1)
@@ -40,15 +44,19 @@ export function editOrder(dialog,hero,page,onSave){
   })
   dialog.querySelector('header button').onclick=()=>dialog.close()
   dialog.querySelector('[data-recommend]').onclick=()=>{
+    custom=false
     order=skillOrder(hero)
     step=0
     render()
   }
   const [first,second,save]=dialog.querySelectorAll('footer button')
-  ;[first,second].forEach((b,i)=>b.onclick=()=>{order=completeOrder([],i);step=0;render()})
+  ;[first,second].forEach((b,i)=>b.onclick=()=>{custom=true;order=completeOrder([],i);step=0;render()})
   save.onclick=()=>{
-    if(onSave)onSave(order)
-    else page.orders={[hero.id]:order}
+    if(custom){
+      page.orders??={}
+      page.orders[hero.id]=order
+    }else delete page.orders?.[hero.id]
+    onSave?.()
     dialog.close()
   }
   dialog.onkeydown=e=>{

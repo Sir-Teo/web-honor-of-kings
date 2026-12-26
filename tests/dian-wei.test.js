@@ -270,3 +270,22 @@ test('Leap of Fury adds its true damage once per hit, not again for item damage'
   g.hurt(u,a,100,false,false,true)
   assert.deepEqual(hits,[a.max*.02])
 })
+
+test('Fury deals its last bonus before the APK timer expires, never on the expiry tick',()=>{
+  const {g,u,a,advance}=arena()
+  g.settings.autoAttack=false
+  g.time=8/30
+  assert.ok(g.cast(u,2))
+  advance(18)
+  assert.equal(g.time,26/30)
+  const damage=()=>{
+    const hp=a.hp
+    const basic=g.hurt(u,a,50)
+    return hp-a.hp-basic
+  }
+  advance(149)
+  assert.ok(damage()>0)
+  advance(1)
+  assert.equal(g.time,176/30)
+  assert.equal(damage(),0)
+})

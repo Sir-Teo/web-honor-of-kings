@@ -127,6 +127,7 @@ export function scoreInput(score,menu,g,signal,report,pause){
   return {
     configure,close,pin,update:preview.update,
     cancelPanelHold(){if(press?.mode==='hold')close()},
+    cancelKey(){if(press?.id==='Tab')close()},
     press(shift,time){
       if(press)return
       forgetTap()
