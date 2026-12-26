@@ -4,7 +4,7 @@ import {cleaveTime} from './dian-motion.js'
 import {followContact} from './kaizer-motion.js'
 import {chargeContact} from './arthur-timing.js'
 import {laneFlight} from './waves.js'
-import {attackBuffer,attackRate,basicDeadline} from './attack-speed.js'
+import {attackBuffer,attackRate,basicDeadline,basicReady} from './attack-speed.js'
 import {rangedTiming,rangedImpact,icicles,yuImpact} from './ranged.js'
 import {meleeTiming} from './melee.js'
 import {featherImpact} from './garuda.js'
@@ -103,10 +103,10 @@ export function laneForecast(g,u,m,d,start=0){
   let contacts,shots,remaining=m.hp,later=0
   for(const s of g.shots){
     if(s.v!==m||s.done||s.life!==m.life||s.u.team!==u.team)continue
-    const a=s.u,tower=a.kind==='tower'
+    const a=s.u,defense=a.kind==='tower'||a.kind==='base'
     // Count basic projectiles that have already left a hero's hand,
     // including our own. A pending cast can still lose its target.
-    if(!tower&&a.kind!=='minion'&&!(a.hero&&s.handX!=null&&!s.launch))continue
+    if(!defense&&a.kind!=='minion'&&!(a.hero&&s.handX!=null&&!s.launch))continue
     contacts??=laneContacts(windup,u,m,d)
     if(!contacts)break
     let time
@@ -117,8 +117,10 @@ export function laneForecast(g,u,m,d,start=0){
     }else time=homingWait(s,g.time)
     const tick=ticks(time)+Number(contacts.early)-start
     if(tick>contacts.at.at(-1)+(start?0:waitTicks))continue
-    const raw=adjustedDamage(g,a,m,s.damage)
-    let amount=raw*(tower?towerHitScale(m):defenseMultiplier(a,m,g.time,!!s.ice,!!s.secondary))
+    // Both defenses bypass armor. Only towers lose damage against siege units.
+    let amount=adjustedDamage(g,a,m,s.damage)
+    if(a.kind==='tower')amount*=towerHitScale(m)
+    else if(!defense)amount*=defenseMultiplier(a,m,g.time,!!s.ice,!!s.secondary)
     if(s.thunder&&s.bonus)amount+=adjustedDamage(g,a,m,s.bonus)*defenseMultiplier(a,m,g.time,true,true)
     // Ordinary attacks need only two totals. Do not wait for a finish
     // that requires slipping between two incoming shots within 200 ms.
@@ -153,7 +155,7 @@ export function laneForecast(g,u,m,d,start=0){
 // can start now. Both can reserve a swing in the final 150 ms of recovery.
 function tapForecast(g,m,lead){
   const u=g.player,deadline=basicDeadline(u)
-  if(deadline>g.time+lead/tickRate+attackBuffer||u.stun>g.time)return
+  if(!basicReady(u,g.time+lead/tickRate+attackBuffer)||u.stun>g.time)return
   const d=dist(u,m)
   if(d>g.attackReach())return
   const start=deadline<=g.time+1e-8?lead:ticks(deadline-g.time)
@@ -174,21 +176,23 @@ function forecast(g,m,lead,previews){
 
 export function lastHitHint(g,m,previews){
   const u=g.player
-  if(!u.hp||m.kind!=='minion'||m.team===u.team||!m.hp||m.immune>g.time||m.untargetableUntil>g.time)return false
+  if(!u.hp||m.kind!=='minion'||m.team===u.team||!m.hp||m.teleportGuards||m.immune>g.time||m.untargetableUntil>g.time)return false
   const hit=forecast(g,m,1,previews)
   return hit?hit.hp>0&&hit.hp<=hit.damage:m.hp<=lastHitDamage(g,m)
 }
 
-// Only reconsider the usual lowest-HP choice when allied fire will
-// take that minion first. Never chase a substitute or change a manual aim.
+// Reconsider the lowest-HP minion when allied fire will take it first
+// or a Teleport protects it. Never chase a substitute or change manual aim.
 export function survivingLastHit(g,chosen,r,lead,previews){
   const u=g.player
-  if(!g.shots.some(s=>s.v===chosen&&s.u.team===u.team&&!s.done))return chosen
-  const hit=forecast(g,chosen,lead,previews)
-  if(!hit||hit.hp>0)return chosen
+  if(!chosen.teleportGuards){
+    if(!g.shots.some(s=>s.v===chosen&&s.u.team===u.team&&!s.done))return chosen
+    const hit=forecast(g,chosen,lead,previews)
+    if(!hit||hit.hp>0)return chosen
+  }
   let best,distance=Infinity
   for(const m of g.units){
-    if(m===chosen||m.kind!=='minion'||m.team===u.team||!m.hp||m.immune>g.time)continue
+    if(m===chosen||m.kind!=='minion'||m.team===u.team||!m.hp||m.teleportGuards||m.immune>g.time)continue
     if(best&&m.hp>best.hp)continue
     const d=dist(u,m)
     if(d>r||m.hp===best?.hp&&d>=distance||!g.canFocus(m))continue

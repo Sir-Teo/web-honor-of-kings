@@ -356,7 +356,8 @@ function guide(g,desktop){
   if(g.settings.chase&&g.settings.chase!=='off')lines.push(['Chase distance',g.settings.chaseWhenMove?
     'Hold Attack to approach even while steering. Release to follow your movement direction.':
     'Hold Attack to approach a nearby target. Release or steer to stop chasing.'])
-  if(g.settings.advanced)lines.push([desktop?keys.minion+' / '+keys.tower:'Helmet / Tower','Target minions and monsters or exposed structures. Land the last hit on a minion for 50% more gold.'])
+  if(g.settings.advanced)lines.push([desktop?keys.minion+' / '+keys.tower:'Helmet / Tower','Target minions and monsters or exposed structures. '+(g.settings.lastHitHints?
+    'When the helmet lights up, attack the marked minion for the estimated gold shown.':'A last hit adds half the minion’s base gold before sharing.')])
   if(!desktop&&g.settings.advanced&&g.settings.slideAttack&&g.settings.preciseAttack==='off')
     lines.push(['Slide to switch','Hold any attack button and slide onto another to switch targets. Slide back to Attack to use your lock.'])
   lines.push(['Objective','Stay behind your minions. Break the towers in one lane and destroy the enemy crystal.'])

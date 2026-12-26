@@ -88,6 +88,33 @@ test('Minion chooses a surviving last hit while respecting hover, range and immu
   assert.equal(g.attackTarget(),m)
 })
 
+test('a protected minion yields to a nearby last hit without overriding hover or chasing',()=>{
+  const {g,u,m,minion}=setup()
+  const other=minion(),enemy=g.heroes[5]
+  enemy.common='teleport'
+  m.hp=25
+  other.hp=38
+  assert.ok(g.useCommon(enemy,{destination:m}))
+  g.input.attackMode='minion'
+  assert.equal(g.attackTarget(),other)
+  assert.equal(lanePlan(g,u,m).target,other)
+  g.input.hover=m
+  assert.equal(g.attackTarget(),m)
+  g.input.hover=null
+  other.x+=2
+  assert.equal(g.attackTarget(),m)
+  other.x-=2
+  other.hp=other.max
+  assert.equal(g.attackTarget(),m)
+  other.hp=38
+  g.settings.lastHitHints=false
+  g.attack(u,g.attackTarget())
+  for(let i=0;i<24;i++)g.tick(1/tickRate)
+  assert.equal(other.hp,0)
+  assert.equal(m.hp,25)
+  assert.ok(g.fx.some(f=>f.lastHit))
+})
+
 test('the HUD allows one tick for input while an immediate minion attack starts now',()=>{
   const {g,u,m,d,minion}=setup()
   const other=minion()
@@ -154,6 +181,32 @@ test('last-hit forecasts include the entire tower charge and the flight after re
     g.tick(1/tickRate)
   }
   assert.equal(m.hp,hp-shot.damage)
+})
+
+test('crystal shots can take or set up a siege last hit without a tower charge or armor reduction',()=>{
+  for(const lethal of [true,false]){
+    const {g,u,m,d,minion}=setup()
+    const crystal=g.bases[u.team]
+    Object.assign(crystal,{x:m.x-5,y:m.y})
+    m.siege=true
+    m.hp=lethal?40:crystal.atk+lastHitDamage(g,m)-1
+    const before=m.hp
+    g.attack(crystal,m)
+    assert.equal(laneForecast(g,u,m,d).hp,before-crystal.atk)
+    assert.equal(lastHitHint(g,m),!lethal)
+    const target=lethal?minion():m
+    if(lethal)target.hp=60
+    assert.equal(g.auxiliaryTarget('minion'),target)
+    assert.equal(lanePlan(g,u,m).target,target)
+    g.attack(u,target)
+    for(let tick=1;tick<=5;tick++){
+      g.tick(1/tickRate)
+      assert.equal(m.hp,tick<5?before:Math.max(0,before-crystal.atk))
+    }
+    for(let tick=6;tick<=15;tick++)g.tick(1/tickRate)
+    assert.equal(target.hp,0)
+    assert.equal(g.fx.filter(f=>f.lastHit).length,1)
+  }
 })
 
 test('a tower shot opens a Siege Breaker finish before the archer releases',()=>{

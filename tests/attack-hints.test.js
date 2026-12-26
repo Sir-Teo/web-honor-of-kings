@@ -5,6 +5,7 @@ import {attackButtons} from '../web/assets/attack-buttons.js'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {lastHitHint} from '../web/lane-impact.js'
+import {lastHitGuide} from '../web/attack-hints.js'
 
 test('auxiliary highlights use the shared 66-unit face and the entire structure clip',()=>{
   assert.equal(attackButtons.minion.size,66)
@@ -75,4 +76,127 @@ test('drawing a health bar and selecting a last hit share one forecast without a
   assert.equal(g.attackTarget(u.range),m)
   previews.clear()
   assert.equal(lastHitHint(g,m,previews),true)
+})
+
+function lane(){
+  const g=match(),u=g.player
+  g.bot=g.defend=()=>{}
+  g.wave=Infinity
+  Object.assign(u,{x:50,y:50})
+  const creep=(hp=40)=>Object.assign(g.add(1,'minion',{x:53,y:50},600,0,0),{
+    hp,skin:'archer1',lane:2,reward:{gold:49,xp:40}
+  })
+  const m=creep()
+  const guide=()=>lastHitGuide(g,g.attackReach(),new Map())
+  const press=()=>{
+    Object.assign(g.input,{attack:true,attackMode:'minion',attackPressed:true})
+    g.tick(1/30)
+    Object.assign(g.input,{attack:false,attackMode:null})
+  }
+  return {g,u,m,guide,press,creep}
+}
+
+test('a white bar during recovery counts down to the first tap that can queue a swing',()=>{
+  for(const gate of ['next','busy']){
+    const {g,u,m,press,guide}=lane()
+    u[gate]=.7
+    assert.ok(lastHitHint(g,m))
+    assert.deepEqual(guide(),{wait:'0.6s'})
+    u[gate]=.19
+    assert.deepEqual(guide(),{wait:'0.1s'})
+    press()
+    assert.ok(!g.input.bufferedAttack)
+    assert.deepEqual(guide(),{unit:m,gold:73})
+    press()
+    assert.equal(g.input.bufferedAttack.target,m)
+    assert.equal(guide(),undefined)
+    for(let i=0;i<24;i++)g.tick(1/30)
+    assert.equal(m.hp,0)
+    assert.equal(g.fx.find(f=>f.lastHit)?.text,'+73g')
+  }
+})
+
+test('the exact buffer boundary never shows 0.0s or drops a valid tap due to clock rounding',()=>{
+  for(const tick of [11,23,90,1755]){
+    const {g,u,m,guide,press}=lane()
+    g.time=tick/30
+    u.next=(tick+1)/30+.15
+    assert.equal(guide()?.unit,m)
+    press()
+    assert.equal(g.input.bufferedAttack?.target,m)
+  }
+})
+
+test('a skill preview prevents early reservations but allows immediate minion taps and precision aiming',()=>{
+  for(const key of ['aiming','preview','precision']){
+    const {g,u,m,guide,press}=lane()
+    g.input[key]=true
+    u.next=.18
+    if(key==='precision'){
+      assert.equal(guide().unit,m)
+      press()
+      assert.equal(g.input.bufferedAttack.target,m)
+    }else{
+      assert.deepEqual(guide(),{wait:'0.2s'})
+      press()
+      assert.ok(!g.input.bufferedAttack)
+      u.next=g.time+1/30
+      assert.equal(guide().unit,m)
+      press()
+      assert.equal(u.attackAt,g.time)
+    }
+  }
+})
+
+test('the helmet respects channels, protected targets, attacks during spin and dash reservations',()=>{
+  const {g,u,m,guide}=lane()
+  for(const [object,props] of [
+    [g,{replay:true,botPlayer:true,winner:0}],[g.portal,{channel:{u}}],
+    [u,{hp:0,stun:1,moonUntil:1,chargingAt:0,teleport:{},beam:1,mechSpin:{},hurricane:{},lightningDash:{}}],
+    [m,{teleportGuards:1,invulnerable:1,untargetableUntil:1,x:85}]
+  ])for(const [key,value] of Object.entries(props)){
+    const old=object[key]
+    object[key]=value
+    assert.equal(guide(),undefined,key)
+    object[key]=old
+  }
+  m.teleportGuards=1
+  assert.equal(lastHitHint(g,m),false)
+  m.teleportGuards=0
+  Object.assign(u,{mechSpin:{},slam:1,silence:1})
+  assert.equal(guide().unit,m)
+  Object.assign(u,{mechSpin:null,slam:0,next:.18,chargeDash:{end:.2}})
+  assert.equal(guide(),undefined)
+  u.chargeDash.end=.16
+  assert.equal(guide().unit,m)
+})
+
+test('no countdown to an allied kill, and the guide follows the surviving target or explicit hover',()=>{
+  const {g,u,m,guide,creep}=lane()
+  u.next=.7
+  g.shots.push({u:g.bases[0],v:m,life:m.life,x:50,y:50,speed:30,damage:500})
+  assert.equal(guide(),undefined)
+  const other=creep(45)
+  other.reward.gold=42
+  u.next=.18
+  assert.deepEqual(guide(),{unit:other,gold:63})
+  assert.equal(g.auxiliaryTarget('minion'),other)
+  g.input.hover=m
+  assert.equal(guide(),undefined)
+  assert.equal(g.shots.length,1)
+})
+
+test('gold quotes match solo, shared, roaming and early jungle payouts without granting anything',()=>{
+  for(const [gear,shared,amount] of [
+    [null,false,73],[null,true,63],['roam',false,18],['roam',true,12],['jungle',false,36],['jungle',true,0]
+  ]){
+    const {g,u,m,guide}=lane()
+    if(gear)u[gear]={tier:1}
+    if(shared)Object.assign(g.heroes[1],{x:m.x,y:m.y,roam:null,jungle:null})
+    const before=u.gold
+    assert.equal(guide().gold,amount)
+    assert.equal(u.gold,before)
+    g.hurt(u,m,1000)
+    assert.equal(u.gold-before,amount)
+  }
 })

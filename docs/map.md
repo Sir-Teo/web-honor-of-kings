@@ -104,7 +104,7 @@ With **Settings → Battle → Incoming shot warnings** on, **Tower · Next ×1.
 
 If you pan away from your hero, an arrow points back toward them. **Tower shot** shows time to arrival. **Tower fires in** shows the next firing opportunity when no shot is already on the way. Returning the camera to your hero restores the warnings below their feet. Turn off **Incoming shot warnings** to hide the new timers and the off-screen alert. The basic lock and incoming shot labels remain.
 
-**Last minion** warns you when committed shots will remove your remaining cover by the next firing tick and you’re next in line. The warning counts tower and crystal bolts together where firing circles overlap, even if the shooter has already fallen. It checks the current positions of allied heroes and minions, including the lower damage siege minions and Vanguards take. A new wave, movement or an attack on a defender can change the target.
+**Last minion** warns you when committed shots will remove your remaining cover by the next firing tick and you’re next in line. The warning counts tower and crystal bolts together where firing circles overlap, even if the shooter has already fallen. It checks the current positions of allied heroes and minions, including the lower damage siege minions and Vanguards take from towers. It checks whether a Teleport will still protect the minion when each bolt lands and updates when a channel is interrupted. A new wave, movement or an attack on a defender can change the target.
 
 Follow the teal chevrons to walk out before the next shot. The browser checks the route against terrain, other firing circles and visible attacks. A new slow or stun can close the escape window. Drag **Flash** to check the reachable landing point. [Aimed dashes and leaps](controls.md#skill-direction-and-touch-controls) also mark exposed landings and crossings. **In tower range** can mean a different tower covers the destination. The crystal and enemy fountain also count. These predictions are browser estimates.
 
@@ -130,7 +130,7 @@ Run `node tools/sieges.mjs --all` to measure the first loss of each tower tier, 
 
 ## River objectives and portal
 
-Equip **Teleport** in Hero Selection. Tap the spell or press **G** to open the map from anywhere. Choose an allied minion, tower, destroyed tower or crystal. The destination cannot take damage for two seconds. A moving minion carries the destination with it. Tap the spell again or press **Esc** to cancel. Closing the map before picking a target leaves the spell ready. Movement, attacking, stun, silence or death during the channel cancel it.
+Equip **Teleport** in Hero Selection. Tap the spell or press **G** to open the map from anywhere. Choose an allied minion, tower, destroyed tower or crystal. The destination cannot take damage for two seconds, including the last tick of the channel. If several teammates Teleport to the same target, protection continues until the last channel ends. A moving minion carries the destination with it. Tap the spell again or press **Esc** to cancel. Closing the map before picking a target leaves the spell ready. Movement, attacking, stun, silence or death during the channel cancel it.
 
 The spell and the Clash Lane portal share a destination map. **Tap** a ring to start immediately or **hold** it to inspect the destination. Drag to another ring to switch. Release outside the map to leave the picker open. A stationary finger follows a moving minion. If it dies, **Target lost** appears and the spell stays ready.
 

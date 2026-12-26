@@ -134,6 +134,27 @@ test('only lethal bolts arriving by the next acquisition count, including a same
   }
 })
 
+test('Teleport protects the last minion through the channel end tick, then the next bolt can kill it',()=>{
+  for(const distance of [6,6.1]){
+    const {g,d,u,step,warn,cover}=setup()
+    const m=cover(470,distance)
+    u.common='teleport'
+    assert.ok(g.useCommon(u,{destination:m}))
+    // After the charge, these bolts land on tick 60 or 61.
+    d.next=39/30
+    step(39)
+    assert.equal(d.focus,m)
+    const warned=!!warn()?.cover
+    step(21)
+    assert.equal(m.teleportGuards,0)
+    assert.equal(m.hp,m.max)
+    step(9)
+    assert.equal(m.hp===0,distance===6.1)
+    assert.equal(warned,m.hp===0)
+    assert.equal(d.focus,m.hp?m:u)
+  }
+})
+
 test('Vanguards, fresh lives, immune minions and extra cover suppress a premature warning',()=>{
   const {g,d,step,warn,cover}=setup()
   const m=cover(300)

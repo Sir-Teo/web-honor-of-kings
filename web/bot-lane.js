@@ -302,7 +302,7 @@ export function lanePlan(g,u,current){
   let cost=Infinity,backRange=laneShareRadius-.5
   for(const m of g.units){
     if(m.kind!=='minion'||m.team===u.team||m.lane!==u.lane||m.flight||
-      !targetable(m,g.time)||m.invulnerable>g.time||m.immune>g.time)continue
+      !targetable(m,g.time)||g.damageBlocked(m))continue
     const d=dist(u,m)
     if(d>limit||g.concealed(m,u.team))continue
     if(ready&&d<=reach){

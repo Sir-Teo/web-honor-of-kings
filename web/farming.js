@@ -131,8 +131,17 @@ function shareVanguard(g,killer,m,total){
   }
 }
 
+const minionReward=(g,m)=>m.reward||waveReward(m.vanguard?'vanguard':'warrior',m.lane,g.time)
+
+// Quote the player's immediate share. Movement or a gear change
+// before contact can change who receives the bonus.
+export function lastHitGold(g,m){
+  const share=recipients(g,g.player,m,true).find(s=>s.hero===g.player)
+  return floorReward(minionReward(g,m).gold*share.gold)
+}
+
 export function rewardMinion(g,killer,m){
-  const reward=m.reward||waveReward(m.vanguard?'vanguard':'warrior',m.lane,g.time)
+  const reward=minionReward(g,m)
   if(killer.flight)return shareVanguard(g,killer,m,reward.gold*1.5)
   const shares=recipients(g,killer,m,true)
   // An ordinary Overlord Vanguard does not earn a hero last-hit bonus.

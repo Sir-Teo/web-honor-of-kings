@@ -64,27 +64,44 @@ async function check(browser,width,height,touch){
     await send('touchMove',...points)
     await page.waitForFunction(()=>window.thumbMoved)
   }
+  // Chrome can acknowledge touchCancel before delivering pointercancel
+  // for both thumbs. Wait for the events before advancing the frozen clock.
+  async function cancelTouches(){
+    await send('touchCancel')
+    await page.waitForFunction(()=>!window.activeTouches.size)
+  }
   if(touch){
-    await page.evaluate(()=>document.addEventListener('pointermove',e=>{
-      if(e.target.closest('#attack,.aux'))window.thumbMoved=true
-    }))
+    await page.evaluate(()=>{
+      const ids=window.activeTouches=new Set()
+      window.addEventListener('pointerdown',e=>ids.add(e.pointerId),true)
+      for(const type of ['pointerup','pointercancel'])
+        window.addEventListener(type,e=>ids.delete(e.pointerId),true)
+      document.addEventListener('pointermove',e=>{
+        if(e.target.closest('#attack,.aux'))window.thumbMoved=true
+      })
+    })
     const stick=await center('#stick',1),left={...stick,x:stick.x-32}
     const basic=await center('#attack',2),minion=await center('#lastHit',2),tower=await center('#attackTower',2)
-    // Both fingers land in one tick, with Attack landing second.
-    for(const [mode,aux] of [['minion',minion],['tower',tower]]){
+    // Attack lands second. The filter can lift before either press is
+    // sampled, or after its swing was reserved on the previous tick.
+    for(const timing of ['both','earlyLift','reserved'])for(const [mode,aux] of [['minion',minion],['tower',tower]]){
       await page.evaluate(()=>prepare(['off','tap']))
       const other={...basic,id:3}
       await send('touchStart',stick)
       await send('touchMove',left)
       await send('touchStart',left,aux)
+      if(timing==='reserved')assert.equal((await advance(1)).reserved,mode)
       await send('touchStart',left,aux,other)
-      const both=await advance(1)
-      assert.equal(both.held,mode)
-      assert.equal(both.reserved,mode)
+      if(timing==='both'){
+        const both=await advance(1)
+        assert.equal(both.held,mode)
+        assert.equal(both.reserved,mode)
+      }
       await send('touchEnd',aux)
       const early=await advance(1)
       assert.equal(early.held,'basic')
-      assert.equal(early.reserved,mode)
+      assert.equal(await page.locator('#combat .held').getAttribute('id'),'attack')
+      assert.equal(early.reserved,mode,timing)
       const swing=await advance(5)
       assert.equal(swing.hit,mode)
       assert.ok(swing.move<0&&swing.locked)
@@ -154,7 +171,7 @@ async function check(browser,width,height,touch){
     await moveThumb(basic)
     assert.equal((await advance(1)).reserved,'hero')
     await moveThumb(tower)
-    await send('touchCancel')
+    await cancelTouches()
     const canceled=await advance(7)
     assert.ok(!canceled.held&&!canceled.hit&&!canceled.reserved)
     const resize=async size=>{
@@ -280,8 +297,10 @@ async function check(browser,width,height,touch){
       assert.ok(after.hp[mode]<early.hp[mode])
       assert.equal(after.hp.hero,early.hp.hero)
       // End an unfinished drag independently of the swing it just directed.
-      if(touch)await send(drag||cast==='lift'?'touchCancel':'touchEnd')
-      else{
+      if(touch){
+        if(drag||cast==='lift')await cancelTouches()
+        else await send('touchEnd')
+      }else{
         await page.keyboard.up('Space')
         await page.keyboard.up('a')
       }

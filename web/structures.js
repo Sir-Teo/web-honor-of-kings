@@ -159,6 +159,9 @@ export const towerHitScale=v=>v.siege?(v.vanguard?.5:.65):1
 // the shooter has since changed focus or fallen.
 function coverDamage(g,d,m,at,power){
   if(m.invulnerable>at||m.immune>at||!targetable(m,at))return 0
+  // Bolts land before Teleport releases its guard on the final tick.
+  // Overlapping channels protect this minion until the last one ends.
+  if(m.teleportGuards&&g.heroes.some(h=>h.teleport?.v===m&&h.teleport.end>=at))return 0
   const amount=adjustedDamage({time:at,paths:g.paths},d,m,power)
   return d.kind==='tower'?amount*towerHitScale(m):amount
 }
@@ -193,10 +196,15 @@ function losingCover(g,d,u,exit,ready){
   // apply the tower-specific siege and Vanguard damage reductions.
   const tower=d.kind==='tower'
   const flight=tower?towerCharge+dist(d,m)/towerSpeed:dist(d,m)/30
-  for(let at=ready;at<=exit+1e-8;at+=unitAttackInterval(d,at)){
-    const impact=impactTime(g.time,at-g.time+flight)
+  // Keep fractional cooldowns between shots, but start each flight on
+  // the actual firing tick. A ready defense can still act this tick.
+  for(let due=ready;due<=exit+1e-8;){
+    const at=due<=g.time+1e-8?g.time:impactTime(g.time,due-g.time)
+    if(at>exit+1e-8)break
+    const impact=impactTime(at,flight)
     hp-=coverDamage(g,d,m,impact,tower?towerAttack(d.tier,at):d.atk)
     if(hp<=0)return true
+    due+=unitAttackInterval(d,at)
   }
   return false
 }

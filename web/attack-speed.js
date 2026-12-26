@@ -26,6 +26,18 @@ export const attackBuffer=.15
 export const basicDeadline=u=>Math.max(nextBasicAt(u),u.busy??0)
 export const basicReady=(u,t)=>t+1e-8>=basicDeadline(u)
 
+// A movement lock can skip the entire input step. Some dashes instead
+// let a press queue during recovery but block the swing until they end.
+export function actionBlocked(g,u,t){
+  return u.lightningDash||u.dianMotion||u.excalibur||u.tempestDash||u.staffDash||u.strike||u.mechJump||
+    u.quake||u.hammerDash||u.halberd||u.vault||u.oak||u.shotReady>t||u.tremor||u.magma||
+    t<u.beam||u.star?.returnAt>t||g.portal.channel?.u===u
+}
+export function swingBlocked(u,t){
+  return u.teleport||u.mechSpin&&!(u.slam>t)||u.lightningDash||u.dianMotion||u.excalibur||u.chargeDash||
+    u.sweepDash||u.tempestDash||u.staffDash||u.strike||u.mechJump||u.claw||u.hurricane||u.hammerDash||u.quake||u.halberd
+}
+
 // Cold Steel and Frost Shock share the stronger penalty. Chill fades
 // independently. Sample both at windup so neither can retime a flying shot.
 export const attackPenalty=(u,t)=>attackSlow(u,t)+frostPenalty(u,t)

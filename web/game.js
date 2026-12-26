@@ -28,7 +28,7 @@ import {breachRally,laneRally,canHealBetweenWaves,escortCarry,peelTarget,resumeL
 import {bossMultiplier,reignSpeed,recordPitDamage,awardSteal} from './river-rewards.js'
 import {heroWalkSpeed,walkTime,movementScale,bladeRested,sprintSpeed} from './movement.js'
 import {directionTarget,skillIndicator,lockRange,matchesAttackMode,auxiliaryMode,allowsSwing,targetable,enemyDistance,defenseTarget} from './targeting.js'
-import {attackRate,attackInterval,unitAttackInterval,nextAttackAt,basicDeadline,attackBuffer,basicReady,fortifyStructure} from './attack-speed.js'
+import {attackRate,attackInterval,unitAttackInterval,nextAttackAt,attackBuffer,basicReady,fortifyStructure,actionBlocked,swingBlocked} from './attack-speed.js'
 import {dewOffsets} from './assets/terrain/dew.js'
 import {startRecovery} from './recovery.js'
 import {firstDew,collectDew} from './dew.js'
@@ -555,7 +555,7 @@ export class Match{
     if(!this.lockTarget(target,source))return false
     const {player:u,input,time:t}=this
     if(input.preview||input.precision||input.bufferedSkill||u.recall||u.teleport||
-       dist(u,target)>this.attackReach()||basicDeadline(u)>t+attackBuffer)return false
+       dist(u,target)>this.attackReach()||!basicReady(u,t+attackBuffer))return false
     // Reserve this exact hero and life for the next eligible simulation
     // step. A generic Attack press could select someone else in the gap.
     input.order=null
@@ -759,8 +759,7 @@ export class Match{
       input.autoStopped=false
       input.focus=this.attackTarget(range)
       if(input.focus){
-        const ready=basicDeadline(u)
-        if(pressed&&!input.aiming&&!input.preview&&!basicReady(u,t)&&ready<=t+attackBuffer){
+        if(pressed&&!input.aiming&&!input.preview&&!basicReady(u,t)&&basicReady(u,t+attackBuffer)){
           this.reserveAttack(input.focus,input.attackMode,dt)
           return
         }
@@ -772,9 +771,9 @@ export class Match{
         const {x,y}=moving?input.move:u.face
         const length=Math.hypot(x,y)
         if(length){
-          const dash={x:x/length,y:y/length},ready=Math.max(u.next,u.busy)
+          const dash={x:x/length,y:y/length}
           if(basicReady(u,t))return this.attack(u,null,dash)
-          if(ready<=t+attackBuffer)input.bufferedAttack={dash,lock:input.lock,mode:input.attackMode,until:t+attackBuffer+dt}
+          if(basicReady(u,t+attackBuffer))input.bufferedAttack={dash,lock:input.lock,mode:input.attackMode,until:t+attackBuffer+dt}
         }
         return
       }
@@ -808,7 +807,7 @@ export class Match{
     // Preserve an explicit cursor choice above. A press without one can
     // finish the match even if a high ground tower is closer.
     if(base&&best!==base&&crystalFinish(this,u,attackBuffer))return base
-    if(best?.kind==='minion'&&this.shots.length)return survivingLastHit(this,best,r,lead,previews)
+    if(best?.kind==='minion'&&(this.shots.length||best.teleportGuards))return survivingLastHit(this,best,r,lead,previews)
     return best
   }
   attackTarget(r=attackRange(this.player,this.time),automatic=false){
@@ -1266,8 +1265,7 @@ export class Match{
     if(v.kind==='tower'&&v.tier===1)considerSurrender(this,v.team)
   }
   attack(u,v,emptyDash,manualMode){
-    if(u.teleport||u.mechSpin&&!(u.slam>this.time)||u.lightningDash||u.dianMotion||u.excalibur||u.chargeDash||u.sweepDash||u.tempestDash||u.staffDash||u.strike||u.mechJump||u.claw)return
-    if(u.hurricane||u.hammerDash||u.quake||u.halberd||!basicReady(u,this.time))return
+    if(swingBlocked(u,this.time)||!basicReady(u,this.time))return
     const t=this.time
     if(emptyDash){
       if(v||u!==manualHero(this)||u.hero.id!==193||!(u.empowered>t))return
@@ -2906,7 +2904,7 @@ export class Match{
       }
       // Allow short attack taps to buffer as a directional dash ends.
       if((u.chargeDash||u.sweepDash)&&u!==human)continue
-      if(u.lightningDash||u.dianMotion||u.excalibur||u.tempestDash||u.staffDash||u.strike||u.mechJump||u.quake||u.hammerDash||u.halberd||u.vault||u.oak||u.shotReady>t||u.tremor||u.magma||t<u.beam||u.star?.returnAt>t||this.portal.channel?.u===u){
+      if(actionBlocked(this,u,t)){
         // Some skill windups lock walking but still allow the same
         // instant Smite a player can cast. Never cancel a channel for it.
         if(u!==human&&u.common==='smite'&&(!this.practice||this.practice.ai&&!u.puppet))secureObjective(this,u,true)

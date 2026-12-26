@@ -55,20 +55,22 @@ export function attackInput(){
     while(due<queue.length&&queue[due].at<=deadline+1e-6)due++
     if(due)held=queue[due-1]
     const down=due<queue.length?(held&&mode(held.keys,held.contacts)):physical
-    let tap=null,matching=null
+    let tap=null
     for(let i=0;i<due;i++){
       const edge=queue[i]
       if(!edge.press||edge.owner?.canceled||edge.at<deadline-1000/tickRate-1e-6)continue
+      // A filter held when Basic landed may lift before the next tick.
+      // Preserve its press or reservation unless that contact was canceled.
+      if(edge.press==='basic'){
+        const active=mode(edge.keys,edge.contacts)
+        if(active&&active!=='basic')continue
+      }
       tap=edge
-      if(edge.press===down)matching=edge
     }
     if(due){
       if(due===queue.length)queue.length=0
       else queue.splice(0,due)
     }
-    // If Basic lands second while a filter is down, keep that filter's
-    // own press and target. A hold from a previous tick cannot reserve.
-    if(tap?.press==='basic'&&down&&down!=='basic')tap=matching
     const choice=tap?.press||down||null
     input.attackPressed=!!tap
     input.attackMode=choice

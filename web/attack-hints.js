@@ -1,7 +1,11 @@
 import {attackHint as clip} from './assets/attack-hints.js'
 import {attackButtons} from './assets/attack-buttons.js'
 import {crystalFinish,structureBlocked} from './structures.js'
-import {lastHitHint} from './lane-impact.js'
+import {laneForecast,lastHitHint} from './lane-impact.js'
+import {lastHitGold} from './farming.js'
+import {actionBlocked,swingBlocked,attackBuffer,basicDeadline,basicReady} from './attack-speed.js'
+import {tickRate,tenthsLeft} from './match-clock.js'
+import {dist} from './kits.js'
 
 const diameter=attackButtons.tower.size
 const lightSize=clip.size.map(n=>100*n/diameter+'%').join(' ')
@@ -30,10 +34,36 @@ function structureLight(button){
   }
 }
 
+// A white bar can be a rough threshold during recovery. Light the
+// helmet only for a tap that can start or reserve the predicted swing.
+export function lastHitGuide(g,reach,previews){
+  const {player:u,time:t,input}=g
+  if(g.replay||g.botPlayer||g.winner!=null||!u.hp||input.bufferedAttack||u.recall||u.windup||
+     u.stun>t||u.moonUntil>t||u.chargingAt!=null||actionBlocked(g,u,t))return
+  const press=t+1/tickRate,deadline=basicDeadline(u)
+  if(swingBlocked(u,t)){
+    const dash=u.chargeDash||u.sweepDash
+    if(!dash||dash.end>deadline||basicReady(u,press))return
+  }
+  const unit=g.auxiliaryTarget('minion',reach,1,previews)
+  if(!unit||!lastHitHint(g,unit,previews))return
+  const buffer=input.aiming||input.preview?0:attackBuffer
+  if(!basicReady(u,press+buffer)){
+    // Don't count down to a minion that will die first, or to a
+    // finishing blow that relies on a buff expiring during recovery.
+    const start=Math.ceil((deadline-t)*tickRate-1e-8),d=dist(u,unit)
+    if(d>g.attackReach(u,t+start/tickRate))return
+    const hit=laneForecast(g,u,unit,d,start)
+    if(hit.hp<=0||hit.hp>hit.damage)return
+    return {wait:tenthsLeft(deadline-buffer,press)+'s'}
+  }
+  return {unit,gold:lastHitGold(g,unit)}
+}
+
 export function bindAttackHints(g,{minion,tower},reduced,describeControl){
   minion.style.setProperty('--light-size',lightSize)
   tower.style.setProperty('--light-size',lightSize)
-  let tick,hover,shots,unitCount,enabled=false,lethal=false,structure=null
+  let tick,hover,shots,unitCount,aiming,buffer,guide,enabled=false,structure=null
   let start,paint,index=-1,finishing=false
   const end=clip.frames.length-1
   return (steps,remainder,previews)=>{
@@ -41,20 +71,28 @@ export function bindAttackHints(g,{minion,tower},reduced,describeControl){
     const active=settings.advanced&&settings.lastHitHints&&player.hp>0
     // Input can switch targets between simulation ticks. Avoid repeating
     // the lane forecast and both scans for identical presentation frames.
-    const changed=steps||tick!==time||hover!==input.hover||shots!==g.shots||unitCount!==g.units.length
+    const aim=!!(input.aiming||input.preview)
+    const changed=steps||tick!==time||hover!==input.hover||shots!==g.shots||unitCount!==g.units.length||
+      aiming!==aim||buffer!==input.bufferedAttack
     if(active!==enabled||active&&changed){
       tick=time
       hover=input.hover
       shots=g.shots
       unitCount=g.units.length
+      aiming=aim
+      buffer=input.bufferedAttack
       enabled=active
       const reach=active&&g.attackReach()
-      const unit=active&&g.auxiliaryTarget('minion',reach,1,previews)
-      const hint=!!unit&&lastHitHint(g,unit,previews)
-      if(hint!==lethal){
-        lethal=hint
-        minion.classList.toggle('empowered',hint)
+      const hint=active?lastHitGuide(g,reach,previews):undefined
+      if(hint?.wait!==guide?.wait||hint?.gold!==guide?.gold){
+        minion.classList.toggle('empowered',!!hint?.unit)
+        if(hint?.wait)minion.dataset.wait=hint.wait
+        else delete minion.dataset.wait
+        if(hint)minion.dataset.lastHit=hint.wait?'Last hit in '+hint.wait:'Last hit ready · '+hint.gold+' gold'
+        else delete minion.dataset.lastHit
+        describeControl(minion)
       }
+      guide=hint
       const target=active&&g.auxiliaryTarget('tower',reach)
       const next=target&&!structureBlocked(g,player,target)?target:null
       const finish=next?.kind==='base'&&crystalFinish(g,player)===next
@@ -72,12 +110,13 @@ export function bindAttackHints(g,{minion,tower},reduced,describeControl){
         index=-1
       }
     }
-    if(start==null)return
+    if(start==null)return guide
     const frame=reduced.matches?end:Math.min(end,Math.floor((time-start+remainder)*clip.rate+1e-8))
-    if(frame===index)return
+    if(frame===index)return guide
     index=frame
     paint??=structureLight(tower)
     paint(index)
     if(index===end)start=null
+    return guide
   }
 }

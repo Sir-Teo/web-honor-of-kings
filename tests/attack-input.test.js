@@ -50,6 +50,26 @@ test('overlapping presses keep the selected filter, target and finger through a 
   assert.equal(input.bufferedAttack,null)
 })
 
+test('lifting Last Hit or Tower before the next tick preserves its tap unless interrupted',()=>{
+  for(const mode of ['minion','tower'])for(const interrupted of [false,true]){
+    const attack=attackInput(),input={},aux={mode,slide:true},basic={mode:'basic'}
+    attack.pointers.set(1,aux)
+    attack.record(5,null,mode,null,null,1)
+    attack.pointers.set(2,basic)
+    attack.record(14,null,'basic',null,null,2)
+    if(interrupted)cancelAttack(aux,input)
+    attack.pointers.delete(1)
+    attack.record(24,null)
+    const tap=attack.sample(33,attack.current(null),input)
+    assert.equal(input.attackMode,interrupted?'basic':mode)
+    assert.ok(input.attackPressed)
+    assert.equal(tap.owner,interrupted?basic:aux)
+    attack.sample(66,attack.current(null),input)
+    assert.equal(input.attackMode,'basic')
+    assert.equal(input.attackPressed,false)
+  }
+})
+
 test('Basic cannot repeat an older filtered press and wins after the filter is released',()=>{
   const attack=attackInput(),input={}
   attack.record(2,'hero','hero')
@@ -61,10 +81,15 @@ test('Basic cannot repeat an older filtered press and wins after the filter is r
   attack.sample(66,'hero',input)
   assert.equal(input.attackMode,'hero')
   assert.equal(input.attackPressed,false)
-  attack.record(70,'tower','tower')
-  attack.record(76,null)
-  attack.record(80,'basic','basic')
+  attack.record(70,'hero','basic')
+  attack.record(76,'basic')
   attack.sample(99,'basic',input)
+  assert.equal(input.attackMode,'basic')
+  assert.equal(input.attackPressed,false)
+  attack.record(105,'tower','tower')
+  attack.record(110,null)
+  attack.record(115,'basic','basic')
+  attack.sample(132,'basic',input)
   assert.equal(input.attackMode,'basic')
   assert.equal(input.attackPressed,true)
 })
@@ -77,12 +102,14 @@ test('sliding keeps each filter on its own tick through a delayed frame',()=>{
   attack.record(75,null,'minion',null,null,5)
   thumb.mode='tower'
   attack.record(150,null,'tower',null,null,5)
+  thumb.mode='basic'
+  attack.record(205,null,'basic',null,null,5)
   attack.pointers.delete(5)
-  attack.record(207,null)
-  for(const [i,mode] of ['basic','basic','minion','minion','tower','tower',null].entries()){
+  attack.record(215,null)
+  for(const [i,mode] of ['basic','basic','minion','minion','tower','tower','basic',null].entries()){
     const action=attack.sample((i+1)*1000/30,null,input)
     assert.equal(input.attackMode,mode)
-    assert.equal(input.attackPressed,[0,2,4].includes(i))
+    assert.equal(input.attackPressed,[0,2,4,6].includes(i))
     if(input.attackPressed)assert.equal(action.owner,thumb)
   }
 })

@@ -1397,6 +1397,11 @@ dialog:has(.gallery){
   #combat .attackLight>i{display:none}
 }
 #combat #lastHit{background-image:url(assets/attack-minion.png)}
+#combat #lastHit[data-wait]::before{
+  content:attr(data-wait);position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:1;pointer-events:none;
+  background:#071829ee;border-radius:1em;padding:1px 4px;color:#ffdf96;white-space:nowrap;
+  font:bold clamp(11px,calc(var(--b)*.22),14px)/1.2 HoK,sans-serif;font-variant-numeric:tabular-nums
+}
 #combat #attackTower{background-image:url(assets/attack-tower.png)}
 #combat #attackTower.finalHit>.attackLight{display:none}
 #combat #attackTower.finalHit>b{box-shadow:0 0 0 2px #ffe395,0 0 13px 3px #ffa324b0;filter:brightness(1.45)}

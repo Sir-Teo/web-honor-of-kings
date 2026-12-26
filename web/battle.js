@@ -1605,7 +1605,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   function describeControl(button){
     const rank=button.classList.contains('rankedSkill')?button.lastElementChild.textContent:''
     const finish=button.classList.contains('finalHit')?'Final hit ready':''
-    const description=[button.hasAttribute('data-queued')?'Queued':button.dataset.blocked,finish,rank,button.dataset.learning,button.dataset.damage,button.dataset.smiteHint,button.dataset.aidHint].filter(Boolean).join(' · ')
+    const description=[button.hasAttribute('data-queued')?'Queued':button.dataset.blocked,finish,button.dataset.lastHit,rank,button.dataset.learning,button.dataset.damage,button.dataset.smiteHint,button.dataset.aidHint].filter(Boolean).join(' · ')
     if(description)button.setAttribute('aria-description',description)
     else button.removeAttribute('aria-description')
   }
@@ -2366,7 +2366,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       !recapOpen()&&(roamHover&&desktop()||taps.holding(roam)))
     const mouse=desktop()
     showOpening(mouse)
-    const {healing,healingAim,smiteAim,finish:finisherGuide,shotHint}=view.render()
+    const {healing,healingAim,smiteAim,finish:finisherGuide,shotHint}=view.render(undefined,previews=>updateAttackHints(steps,acc,previews))
     allies.preview(healingAim)
     // Reuse the visible ring and damage readout. Unaimed taps and blind
     // casts have no marked unit and still use live Smite priorities.
@@ -2413,7 +2413,6 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       lastApproach=approaching
       updateStatuses()
     }
-    updateAttackHints(steps,acc,view.lanePreviews)
     const second=matchSecond(g.time)
     // A change of aim or vision must retire the old forecast in the
     // same paint, even while the match clock is paused in Practice.

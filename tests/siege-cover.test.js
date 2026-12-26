@@ -6,6 +6,7 @@ import {coverHealth,crystalFinish,siege} from '../web/structures.js'
 import {towerDanger} from '../web/tower-danger.js'
 import {activeCall,sendSignal} from '../web/signals.js'
 import {fortifyStructure} from '../web/attack-speed.js'
+import {cancelTeleport} from '../web/portal.js'
 
 function endgame(team=0,pick=heroes.find(h=>h.id===169)){
   const g=new Match(pick),base=g.bases[1-team]
@@ -73,6 +74,51 @@ test('crystals get full damage against siege minions, while immunity and Disrupt
   assert.equal(order(),'leave')
   wave(50)
   assert.equal(order(),null)
+})
+
+test('a siege relies only on Teleports still protecting the last minion at impact',()=>{
+  const {g,u,base,wave,step}=endgame()
+  const a=g.player,b=g.heroes.find(h=>h.team===u.team&&h!==u&&h!==a)
+  const m=wave(350)
+  g.bot=()=>{}
+  a.common=b.common='teleport'
+  base.focus=m
+  base.next=g.time+2
+  assert.ok(g.useCommon(a,{destination:m}))
+  step(15)
+  assert.ok(g.useCommon(b,{destination:m}))
+  step(30)
+  // Both channels are live, but the first ends before the bolt lands.
+  assert.equal(m.teleportGuards,2)
+  assert.equal(siege(g,u,base),null)
+  cancelTeleport(b)
+  assert.equal(siege(g,u,base),'leave')
+  step(24)
+  assert.equal(m.hp,0)
+})
+
+test('a fractional tower cooldown moves the bolt past the last tick of Teleport protection',()=>{
+  for(const deadline of [38,38.5]){
+    const g=new Match(heroes[0]),u=g.player,ally=g.heroes[1]
+    g.bot=()=>{}
+    g.wave=Infinity
+    const d=g.defenses.find(d=>d.team===1&&d.lane===1&&d.tier===3)
+    const m=g.add(0,'minion',{x:d.x-6.1,y:d.y},470,0,10)
+    Object.assign(u,{x:d.x-d.range+.5,y:d.y})
+    Object.assign(d,{focus:m,next:deadline/30})
+    ally.common='teleport'
+    assert.ok(g.useCommon(ally,{destination:m}))
+    const step=n=>{while(n-->0)g.tick(1/30)}
+    step(24)
+    const decision=siege(g,u,d)
+    // The bolt needs 22 full ticks after firing on tick 38 or 39.
+    step(36)
+    assert.equal(d.attackAt,Math.ceil(deadline)/30)
+    assert.equal(m.hp,m.max)
+    step(1)
+    assert.equal(m.hp===0,deadline===38.5)
+    assert.equal(decision,m.hp?null:'leave')
+  }
 })
 
 test('the last minion warning and the retreat decision see lethal crossfire on two covering troops',()=>{

@@ -1923,7 +1923,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       }
     }
   }
-  function render(ending){
+  function render(ending,attackHints){
     let busyDraw=false
     if(adaptive&&ending==null){
       const now=performance.now()
@@ -3212,9 +3212,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       if(label.place)occupied.push(taken.at(-1))
     }
     const finalCrystal=!game.replay&&!game.botPlayer&&game.settings.lastHitHints!==false&&crystalFinish(game,player)
+    // Use the same draw's health previews and the helmet's actual target.
+    const lastHit=attackHints?.(lanePreviews)
     if(finalCrystal&&sight.sees(finalCrystal)&&(!game.settings.advanced||game.auxiliaryTarget('tower')===finalCrystal)){
       const title=w<400?'Final hit':'Final hit ready'
       groundLabel(finalCrystal,title+' · '+Math.ceil(finalCrystal.hp)+' HP','#ffe087',s*1.4)
+    }else if(lastHit?.unit&&!game.input.aiming&&!game.input.preview&&sight.sees(lastHit.unit)){
+      groundLabel(lastHit.unit,'Last hit · '+lastHit.gold+'g','#96faff',s*1.1)
     }
     if(campHint)groundLabel(campHint.point,campHint.text,campHint.color,1.45*s*aspect+14)
     if(dewTip){
@@ -3733,7 +3737,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   const contextLost=()=>!!renderer?.getContext().isContextLost()
   const canFinish=(winner=game.winner)=>!!props['crystal'+(1-winner)]
   return {
-    render,lanePreviews,canFinish,contextLost,prepareIndicators,resize,observeHud,zoomBy,dispose,measureInfo,invalidateHud,
+    render,canFinish,contextLost,prepareIndicators,resize,observeHud,zoomBy,dispose,measureInfo,invalidateHud,
     pickEnemy,barContact,pickDew,pickSpirit,aim,groundPoint,positionCamera,groundDelta,groundOffset:(x,y)=>projection.offset(x,y),
     cameraCenter,captureStep,mapOrders:radar.orders,touchSample:adaptive?.touch,
     get cameraSpan(){return projection},get width(){return w},get height(){return h}
