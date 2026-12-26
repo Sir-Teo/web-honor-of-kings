@@ -121,6 +121,8 @@ Tap **+** or press **M**, then choose **Route**. Select **Walk** or **Attack-mov
 
 Turn on **Queue** to add several stops. Your hero starts moving as soon as you place the first stop. You can switch between Walk and Attack-move for each leg. **Undo** removes the last waiting stop. **Stop** cancels the route. **Done** closes the map and keeps the route. Reopening the map always starts on **Team signals**.
 
+On touch screens, **Stop** appears in the center of the joystick while you follow a route. The time below it estimates travel to the final stop, including queued legs. Teal means Walk and amber means Attack-move. Tap **Stop** to cancel the whole route without taking a step in another direction. Drag from the same spot to steer. The control disappears when you arrive.
+
 Turn on **Avoid towers** to route new stops around enemy towers, the crystal and the spring. Red rings show their firing ranges. If a stop is inside a ring or no detour is available, the map shows a red cross and keeps your existing route. If you start inside a ring, your hero can move outward. The setting applies to each new leg, including right-clicks on the Route tab. Leaving the tab resets the switch and keeps the orders you already placed.
 
 While waiting to respawn, choose **Route** beside **Death recap** to plan your return. **Avoid towers** starts on. The line starts at your base slot or your Practice position. The arrival estimate includes the remaining countdown and the speed boost on leaving base. You can mix Walk and Attack-move, queue more stops or replace the route. A highlighted **Route** button confirms your plan.

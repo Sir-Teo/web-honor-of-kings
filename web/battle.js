@@ -84,6 +84,7 @@ import {art,skillImage} from './heroes.js'
 import {alternateIcons,skillForm,skillTitle} from './skill-form.js'
 import {earlierMoves,moveTime,roundedLift} from './pointer-samples.js'
 import {stickDrag,floatingStick} from './joystick.js'
+import {routeStop} from './route-stop.js'
 import {stickMarkup,combatMarkup,utilityFace,applyTouchLayout,fitTouchWidth,layoutFor,keepsPortraitArc,controlNodes,orientation,followZone,bindBattleTaps,holdControl,releaseControl,minimapLayout} from './touch-layout.js'
 
 import {cooldownRing,skillReadout,utilityHud} from './combat-hud.js'
@@ -944,6 +945,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
   }
   const stick=$('#stick')
+  const stopRoute=routeStop(stick,g,beforeAction)
   // Measure travel and cancellation on the circular controls in CSS
   // pixels. Only the heading belongs on the tilted ground plane.
   function groundDirection(dx,dy){
@@ -994,8 +996,12 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(stickTap&&joystick!==e.pointerId)resetStick()
     if(joystick!=null||paused||!p.hp)return
     liftedMove=null
-    if(action)stickTap={x:e.clientX,y:e.clientY,radius,action}
     stickHome=stick.getBoundingClientRect()
+    if(!action){
+      action=stopRoute.tap(e)
+      radius=6
+    }
+    if(action)stickTap={x:e.clientX,y:e.clientY,radius,action}
     dragStick=stickDrag(stickHome,e,settings.stickMode,settings.stickDeadZone)
     joystick=e.pointerId
     try{stick.setPointerCapture(joystick)}catch{}
@@ -2267,6 +2273,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const attackChanged=updateAttackForm()||shownHits!==p.hits
     shownHits=p.hits
     const mouse=desktop()
+    stopRoute.update(mouse)
     updateSkills(acc,queued,mouse)
     const {canFly,recallChanged,effectsChanged,aid,aidChanged}=updateUtilities(mouse,bindings,aimOwner!=null&&previewSlot===3?smiteAim:undefined,acc,finisherGuide)
     // Keep the portrait and effect strip in step with the field even

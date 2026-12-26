@@ -241,6 +241,19 @@ dialog[open]{inset:var(--safe-insets);max-width:var(--safe-width)}
   width:var(--stick-size);aspect-ratio:1;border-radius:50%;display:grid;place-items:center
 }
 :is(#stick,#cameraWheel)>*{pointer-events:none}
+#stick #routeStop{
+  --route-color:#91ffef;position:absolute;z-index:2;inset:0;margin:auto;pointer-events:auto;
+  width:clamp(46px,54%,68px);height:auto;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle at 48% 12%,#255169,#081e32 80%);
+  border:1.5px solid var(--route-color);box-shadow:0 0 0 3px #05172bbf,inset 0 0 0 3px #91ffef19;
+  font-size:clamp(12px,1.65vw,15px);line-height:1.12;color:white
+}
+#stick #routeStop.attackMove{--route-color:#ffcb80;background:radial-gradient(circle at 48% 12%,#65432d,#191c2e 80%)}
+#routeStop>*{pointer-events:none}
+#routeStop strong::before{content:'';display:inline-block;width:.55em;height:.55em;border-radius:1px;background:var(--route-color);margin-right:.24em}
+#routeStop time{display:block;color:var(--route-color);font-variant-numeric:tabular-nums}
+#stick.engaged #routeStop{display:none}
+#stick:has(#routeStop:not([hidden])):not(.engaged) img{visibility:hidden}
 :is(#stick,#cameraWheel) img{width:var(--thumb-size);position:relative;z-index:1}
 :is(#stick,#cameraWheel) div,:is(#stick,#cameraWheel) span{position:absolute;inset:0}
 :is(#stick,#cameraWheel) div{display:grid;grid-template:1fr 1fr/1fr 1fr}
