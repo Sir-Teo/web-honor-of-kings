@@ -113,6 +113,11 @@ export function gestureGuide(box,edgeSetting,read){
   first.onclick=()=>{slot=0;lesson='first';play()}
   second.onclick=()=>{slot=1;lesson='second';play()}
   cancel.onclick=()=>{lesson='cancel';play()}
+  // Chromium can suppress the next button click after a fast swipe,
+  // even with touch-action:none. Only consume drags on the practice skill.
+  skill.addEventListener('touchmove',e=>{
+    if(drag&&e.cancelable)e.preventDefault()
+  },{passive:false})
   skill.onpointerdown=e=>{
     if(drag||e.button!==0)return
     reset()

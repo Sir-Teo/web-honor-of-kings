@@ -92,8 +92,20 @@ async function run(){
           wheel.bottom+inset<=field.bottom&&wheel.right+inset<=field.right
       }))
       await drag('edge','finger')
+      // A quick swipe can suppress the next native click on touch.
+      // Exercise both settings actions immediately after release.
       await press('form.settings > [type=button]')
+      assert.ok(await p.isHidden('form.settings'))
       assert.equal(await saved(),before)
+      if(hasTouch){
+        await press('#settings')
+        await p.selectOption('[name=skillWheel]','quick')
+        await open()
+        await drag('cancel')
+        await press('form.settings > .gold')
+        assert.ok(await p.isHidden('form.settings'))
+        assert.equal(JSON.parse(await saved()).skillWheel,'quick')
+      }
       await press('#play')
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
