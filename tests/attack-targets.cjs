@@ -1,3 +1,4 @@
+const {observeBars}=require('./bar-anchors.cjs')
 // Resolve separate desktop commands between two actual draws.
 const assert=require('node:assert/strict')
 const launch=require('./launch-browser.cjs')
@@ -9,12 +10,7 @@ async function run(){
     const errors=[]
     page.on('pageerror',e=>errors.push(e.message))
     page.setDefaultTimeout(12000)
-    await page.route('**/health.js',async route=>{
-      const response=await route.fetch()
-      const body=(await response.text()).replace('function drawHealth(ctx,b,smiteAim){',
-        '$& (window.bars??=new Map()).set(b.u,[b.x,b.y+3])')
-      await route.fulfill({response,body})
-    })
+    await observeBars(page)
     await page.route('**/battle.js',async route=>{
       const response=await route.fetch()
       const body=(await response.text()).replace('raf=requestAnimationFrame(frame)',`
@@ -45,7 +41,7 @@ async function run(){
         game.lockTarget(null)
         Object.assign(game.player,{next:game.time+delay,busy:0,lastStrike:null})
         window.at=.25
-        return [bars.get(near),bars.get(far)]
+        return [near,far].map(u=>[bars.get(u).x,bars.get(u).y])
       },delay)
       await page.mouse.move(...b)
       return [a,b]
@@ -106,7 +102,7 @@ async function run(){
     // Body and bar must both follow the last draw and reject a new life.
     assert.deepEqual(await page.evaluate(()=>{
       const c=view.cameraCenter(),body=view.cameraSpan.project(far.x-c.x,far.y-c.y,1)
-      const picks=()=>[view.pickEnemy(...body)===far,view.pickEnemy(...bars.get(far))===far]
+      const picks=()=>[view.pickEnemy(...body)===far,view.pickEnemy(bars.get(far).x,bars.get(far).y)===far]
       const drawn=picks()
       far.x+=3
       const moved=picks()

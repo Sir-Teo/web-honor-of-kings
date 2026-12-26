@@ -1,3 +1,4 @@
+const {observeBars}=require('./bar-anchors.cjs')
 const assert=require('node:assert/strict')
 const launch=require('./launch-browser.cjs')
 const record=require('./recorded-touch.cjs')
@@ -11,12 +12,7 @@ async function check(browser,width,height){
     let seed=83
     Math.random=()=>(seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296
   })
-  await p.route('**/health.js',async route=>{
-    const response=await route.fetch()
-    const body=(await response.text()).replace('function drawHealth(ctx,b,smiteAim){',
-      '$& (window.bars??=new Map()).set(b.u,{x:b.x,y:b.y+3,w:b.width})')
-    await route.fulfill({response,body})
-  })
+  await observeBars(p)
   await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
   await p.tap('#settings')
   const toggle='[name=tapHealthBars]'
@@ -82,7 +78,7 @@ async function check(browser,width,height){
       for(let y=90;y<98;y+=.5)for(let x=94;x<100;x+=.5){
         Object.assign(first,{x,y})
         await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
-        const b=bars.get(first),spot=[Math.round(b.x+b.w*.4),Math.round(b.y+9)]
+        const b=bars.get(first),spot=[Math.round(b.x+b.width*.4),Math.round(b.y+9)]
         if(document.elementFromPoint(...spot)?.id==='overlay'&&region(...spot)===skill)return spot
       }
       throw Error('No bar beside the second skill')
@@ -112,7 +108,7 @@ async function check(browser,width,height){
   await tap()
   assert.deepEqual(await state(),[5,5])
   const a=await point()
-  await p.touchscreen.tap(a.x-a.w*.64,a.y)
+  await p.touchscreen.tap(a.x-a.width*.64,a.y)
   await empty()
 
   const c=browser.browserType().name()==='chromium'&&await p.context().newCDPSession(p)

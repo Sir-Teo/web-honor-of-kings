@@ -2364,8 +2364,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const highlight=g.controlHighlight?.until>g.time?g.controlHighlight.text:''
     const rally=defensePing(g)||riverPing(g)||gankPing(g)
     const rallyText=innerWidth<500&&rally?.compact?rally.compact:rally?.label
+    const pursuit=!g.input.order&&g.pursuitHint?.until>g.time?g.pursuitHint.text:''
     const notice=!p.hp?countdown():aimHint?aimHint:p.recall?channel+' · '+secondsLeft(p.recall,g.time):
-      highlight||(g.until>g.time?g.message:rallyText||'')
+      highlight||(g.until>g.time?g.message:rallyText||pursuit)
     const guideHint=coach(desktop(),!quick.hidden,!!(p.hp&&notice)||!!threat||calls.open||!picker.hidden||aimOwner!=null||recapOpen()||!message.hidden)
     const target=guideHint?.target?$(guideHint.target):null
     if(highlighted!==target){
@@ -2375,6 +2376,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
     const caption=notice||guideHint?.text||''
     showCaption(caption,highlight&&caption===highlight?g.controlHighlight:null)
+    status.parentElement.classList.toggle('pursuitEnded',!!pursuit&&caption===pursuit)
     status.parentElement.classList.toggle('lesson',!!guideHint?.text)
     status.parentElement.classList.toggle('roamHint',!!itemHint&&caption===itemHint)
   }

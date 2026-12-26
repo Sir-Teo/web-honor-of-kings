@@ -1,3 +1,4 @@
+const {observeBars}=require('./bar-anchors.cjs')
 const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
@@ -9,12 +10,7 @@ async function run(){
     p.on('pageerror',error=>errors.push(error.message))
     p.setDefaultTimeout(12000)
     // Observe final draw positions, independently of the hit rectangles.
-    await p.route('**/health.js',async route=>{
-      const response=await route.fetch()
-      const body=(await response.text()).replace('function drawHealth(ctx,b,smiteAim){',
-        '$& (window.drawnBars??=new Map()).set(b.u,{x:b.x,y:b.y+3,width:b.width})')
-      await route.fulfill({response,body})
-    })
+    await observeBars(p)
     await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
     await p.tap('#play')
     await p.tap('.roster button:has-text("Hou Yi")')
@@ -33,8 +29,8 @@ async function run(){
       }
     })
     await p.tap('.confirm button')
-    await p.waitForFunction(()=>window.game&&window.drawnBars?.has(game.heroes[6]))
-    const point=i=>p.evaluate(i=>drawnBars.get(i?game.heroes[i]:creep),i)
+    await p.waitForFunction(()=>window.game&&window.bars?.has(game.heroes[6]))
+    const point=i=>p.evaluate(i=>bars.get(i?game.heroes[i]:creep),i)
     const mouse=async i=>{
       const {x,y}=await point(i)
       await p.mouse.move(x,y)
@@ -59,12 +55,12 @@ async function run(){
     await p.mouse.move(640,360)
     // Reach the same zoom cap when Chromium scales wheel input at 2x DPR.
     await p.mouse.wheel(0,-700)
-    await p.waitForFunction(x=>drawnBars.get(game.heroes[5]).x>x+30,a.x)
+    await p.waitForFunction(x=>bars.get(game.heroes[5]).x>x+30,a.x)
     await mouse(6)
     await p.keyboard.press('Space')
     await p.waitForFunction(()=>game.player.lastStrike?.target===game.heroes[6])
     await p.setViewportSize({width:740,height:360})
-    await p.waitForFunction(()=>drawnBars.get(creep).x<370)
+    await p.waitForFunction(()=>bars.get(creep).x<370)
     const m=await mouse(0)
     await p.mouse.click(m.x,m.y,{button:'right'})
     await p.waitForFunction(()=>game.input.order?.target===creep)

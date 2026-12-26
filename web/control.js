@@ -64,7 +64,6 @@ export function expirePursuit(g){
   }
   order.blockedAt??=g.tickStart
   if(Math.min(g.time,u.stun)-order.blockedAt>=.5-1e-8){
-    g.input.order=null
-    u.route=null
+    g.endPursuit('Stunned')
   }else if(u.stun<=g.time+1e-8)order.blockedAt=null
 }

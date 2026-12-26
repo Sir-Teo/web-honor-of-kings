@@ -609,9 +609,31 @@ export class Match{
       ?lock:this.target(u,range,true)
     return {range,target}
   }
+  endPursuit(reason){
+    const {order}=this.input
+    if(!order?.target)return
+    this.input.order=null
+    this.player.route=null
+    if(reason){
+      const action=order.skill==null?'Chase stopped':'Cast canceled'
+      this.pursuitHint={text:reason+' · '+action,until:this.time+1.25}
+    }
+  }
+  checkPursuit(){
+    const {target,life,skill}=this.input.order
+    // A defeat has its own announcement. Never describe an unseen target's
+    // new position, current state or reason for leaving vision.
+    if(!target.hp||target.life!==life)this.endPursuit()
+    else if(!this.canFocus(target))this.endPursuit('Target lost')
+    else if(skill!=null){
+      if(dist(this.player,target)>lockRange)this.endPursuit('Out of range')
+      else if(target.invulnerable>this.time)this.endPursuit('Target immune')
+    }
+    return !!this.input.order
+  }
   followOrder(dt){
     const u=this.player,order=this.input.order,e=order.target
-    if(e&&(e.life!==order.life||!this.canFocus(e))){this.input.order=null;return}
+    if(e&&!this.checkPursuit())return
     if(order.attackMove&&!this.input.aiming&&!this.input.preview){
       // Scan only within attack range. Keep the original path and never
       // pursue a departing target or pull an unengaged camp along the way.
@@ -626,13 +648,11 @@ export class Match{
     const {skill}=order
     const reach=skill!=null?shape(u.hero,skill).reach:e&&this.attackReach()
     if(skill!=null){
-      const distance=dist(u,e)
-      if(distance>lockRange||e.invulnerable>this.time||u.cd[skill]>this.time||
-         u.mana<u.hero.cost[skill]||u.recall||controlLock(u,this.time,'skill')){
-        this.input.order=null
+      if(u.cd[skill]>this.time||u.mana<u.hero.cost[skill]||u.recall||controlLock(u,this.time,'skill')){
+        this.endPursuit()
         return
       }
-      if(distance<=reach){
+      if(dist(u,e)<=reach){
         this.input.order=null
         this.cast(u,skill,null,null,order)
         return
@@ -663,6 +683,7 @@ export class Match{
     if(order.stuck>.5)this.input.order=null
   }
   stopAttacks(){
+    this.pursuitHint=null
     this.input.respawnRoute=null
     this.input.bufferedSkill=null
     this.input.bufferedAttack=null
@@ -2571,6 +2592,11 @@ export class Match{
          pin.life!==v.life||dist(u,v)>this.attackReach()||!this.canFocus(v))this.input.autoTarget=null
     }
     if(this.input.lock)this.lockedTarget()
+    if(this.pursuitHint){
+      const {order,move,attack,preview}=this.input
+      if(order||move.x||move.y||attack||preview||!this.player.hp||this.player.recall||
+         this.pursuitHint.until<=this.time)this.pursuitHint=null
+    }
     if(this.winner!==null)return
     if(this.practice)refreshPractice(this)
     // Count five-second boundaries once, even after a long frame or replay step.
@@ -2879,6 +2905,13 @@ export class Match{
     }
     trackCall(this)
     for(const u of this.heroes)if(u.gank)trackGank(this,u)
+    // A windup or short disable can skip playerActions. Check the final
+    // vision state even then, including enemies that moved after the player.
+    if(this.input.order?.target){
+      const {move,attack}=this.input
+      if(move.x||move.y||attack)this.endPursuit()
+      else this.checkPursuit()
+    }
     observeMovement(this,dt)
     observeScouting(this)
     settleFights(this)

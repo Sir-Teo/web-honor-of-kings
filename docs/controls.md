@@ -43,6 +43,8 @@ Gold segments show learned ranks, up to six for a basic skill and three for an u
 
 The desktop action bar sits at the bottom center. To steer continuously, hold the right mouse button on open ground and drag at least eight pixels. Release to stop, or press a movement key to take over. Right-click an enemy to pursue until it dies or leaves vision. **X** stops pursuit. Right-click or **Esc** cancels a skill preview.
 
+Losing sight of an enemy or losing the ability to target them ends a chase even while you’re stunned or winding up an attack. Regaining sight won’t restart it. Right-click the enemy again to pursue. Tapping a movement key or Attack during a short stun also cancels the chase. A brief **Chase stopped** message explains an unexpected stop when no higher-priority message is showing.
+
 After a sustained stun, a right-click pursuit expires so your hero won’t automatically run back into danger. This adapts the [post-control attack adjustment](https://blog.tradigame.com/2026/06/12/honor-of-kings-season-15-battlefield-adjustment-update/) to desktop. The browser uses an estimated half-second of continuous stun since the command. A new right-click restarts that timer. Ground movement, held buttons, portrait locks and queued skills remain independent.
 
 When enemies overlap, point at a health bar or its level badge. Right-click to pursue, Shift-click to lock, or press **Space** to attack. The bar and the hero’s body stay clickable where you saw them until the next draw. A respawn invalidates both hit areas.
@@ -485,6 +487,8 @@ Hold **Souleater** to see the shield from up to three visible enemies, including
 The crosshair marks where you aimed. The gold ring shows which enemy will receive the skill. If you hold still and that enemy disappears before release, the cast cancels. A last swipe can still change targets. During a short stun the queued skill keeps the same enemy. It cancels if the enemy dies, disappears or leaves the aimed region before the skill can fire.
 
 Consort Yu requires a hero. Daji can also select a minion or monster. When **Move to cast** appears, releasing queues a pursuit. The skill costs mana and goes on cooldown when it fires. Steer, attack, select another skill, right-click or press Escape to cancel. The order also ends if you lose sight of the target, it dies or it leaves lock range.
+
+During the approach, the game checks the original target even when your hero can’t move. If the target disappears, becomes immune or leaves lock range, the queued indicator clears and **Cast canceled** shows the reason when space is available. No mana or cooldown is spent. You must choose the target again to retry.
 
 The 12.1.1.10 settings list ten heroes for this option. Two are in the browser roster. The browser uses `aimCenter_new` mesh dimensions for the 6.435-unit strip and 0.645-unit cursor radius, and the 16-unit lock range as a pursuit limit. The exact runtime scaling and pursuit rules remain unverified. Enable **Follow skill aim** to move the view along the indicator.
 

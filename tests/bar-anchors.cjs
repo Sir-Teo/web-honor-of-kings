@@ -13,3 +13,17 @@ module.exports=body=>{
     ;(window.strayed??=new Set());strays.forEach(name=>strayed.add(name))
     ${end}`)
 }
+
+// Observe final painted positions independently of input hit testing.
+// Optional preview arguments have changed over time. Only the bar matters.
+module.exports.observeBars=async page=>{
+  await page.route('**/health.js',async route=>{
+    const response=await route.fetch()
+    const source=await response.text()
+    const start=/function drawHealth\(ctx,b\b[^)]*\)\{/
+    if(!start.test(source))throw Error('drawHealth changed')
+    const body=source.replace(start,
+      '$& (window.bars??=new Map()).set(b.u,{x:b.x,y:b.y+3,width:b.width});')
+    await route.fulfill({response,body})
+  })
+}

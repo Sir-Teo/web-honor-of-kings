@@ -390,3 +390,79 @@ test('ranged pursuit stops on the near bank of both Azure camps for mouse and he
     assert.ok(camp.hp<camp.max)
   }
 })
+
+function pursuitDuel(){
+  const g=new Match(heroes[0],{autoAttack:false}),p=g.player,e=g.heroes[5]
+  g.bot=g.defend=()=>{};g.wave=Infinity
+  Object.assign(p,{x:50,y:50,stun:.35})
+  Object.assign(e,{x:56,y:50,revealed:0})
+  g.order(e,e)
+  assert.equal(g.input.order.target,e)
+  return {g,p,e}
+}
+
+test('a brief loss of sight or targetability during a stun ends the chase at every tick rate',()=>{
+  for(const hz of [20,30,60])for(const key of ['hiddenUntil','untargetableUntil']){
+    const {g,p,e}=pursuitDuel()
+    p.route=[{x:54,y:50}]
+    e[key]=.15
+    g.tick(1/hz)
+    assert.equal(g.canFocus(e),false)
+    assert.equal(g.input.order,null)
+    assert.equal(p.route,null)
+    assert.equal(g.pursuitHint.text,'Target lost · Chase stopped')
+    for(let i=0;i<hz/2;i++)g.tick(1/hz)
+    assert.equal(g.canFocus(e),true)
+    assert.equal(p.x,50)
+    assert.equal(p.attackAt,undefined)
+    g.order(e,e)
+    g.tick(1/hz)
+    assert.ok(p.x>50)
+    assert.equal(g.pursuitHint,null)
+  }
+})
+
+test('an enemy vanishing after the player moved cancels even if visible again on the next tick',()=>{
+  const {g,p,e}=pursuitDuel()
+  p.stun=0
+  g.bot=u=>{if(u===e)e.hiddenUntil=g.time+.01}
+  g.tick(1/30)
+  assert.ok(p.x>50)
+  assert.equal(g.input.order,null)
+  const x=p.x
+  g.bot=()=>{}
+  g.tick(1/30)
+  assert.equal(g.canFocus(e),true)
+  assert.equal(p.x,x)
+})
+
+test('steering and attack taps during short control override the chase without warning',()=>{
+  for(const command of ['move','attack']){
+    const {g,p}=pursuitDuel()
+    if(command==='move')g.input.move.x=-1
+    else g.input.attack=true
+    g.tick(1/30)
+    g.input.move.x=0
+    g.input.attack=false
+    assert.equal(g.input.order,null)
+    assert.ok(!g.pursuitHint)
+    for(let i=0;i<15;i++)g.tick(1/30)
+    assert.equal(p.x,50)
+  }
+})
+
+test('a pursuit cue preserves other notices and clears on stop or timeout',()=>{
+  for(const stop of [true,false]){
+    const {g,p}=pursuitDuel()
+    p.stun=1
+    g.notice('Other message')
+    for(let i=0;i<15;i++)g.tick(1/30)
+    assert.equal(g.input.order,null)
+    assert.equal(g.pursuitHint.text,'Stunned · Chase stopped')
+    assert.equal(g.message,'Other message')
+    assert.equal(g.until,2.4)
+    if(stop)g.stopAttacks()
+    else for(let i=0;i<40;i++)g.tick(1/30)
+    assert.equal(g.pursuitHint,null)
+  }
+})

@@ -206,3 +206,31 @@ for(const [id,slot] of [[109,1],[174,2]]){
     }
   })
 }
+
+test('Move to cast drops a temporarily lost target during control without revealing it or spending resources',()=>{
+  for(const [id,slot] of [[109,1],[174,2]])for(const event of ['hidden','range','immune','life']){
+    const {g,p,right,place,tick}=arena(id)
+    place(right,15)
+    const mana=p.mana
+    assert.ok(requestSkill(g,slot,east))
+    assert.equal(g.input.order.target,right)
+    p.stun=.3
+    if(event==='range')place(right,17)
+    if(event==='immune')right.invulnerable=.1
+    if(event==='life')right.life++
+    if(event==='hidden'){
+      place(right,19)
+      Object.assign(right,{revealed:0,hiddenUntil:.1,invulnerable:.1})
+    }
+    tick()
+    assert.equal(g.input.order,null)
+    const expected={hidden:'Target lost',range:'Out of range',immune:'Target immune'}[event]
+    if(expected)assert.equal(g.pursuitHint.text,expected+' · Cast canceled')
+    else assert.ok(!g.pursuitHint)
+    place(right,4)
+    tick(16)
+    assert.equal(p.cd[slot],0)
+    assert.equal(p.mana,mana)
+    assert.equal(p.x,50)
+  }
+})
