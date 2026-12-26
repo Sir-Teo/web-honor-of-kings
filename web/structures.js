@@ -1,7 +1,8 @@
 import {daybreakBonus} from './daybreak.js'
 import {battlefieldActions} from './assets/battlefield-actions.js'
 import {unitAttackInterval} from './attack-speed.js'
-import {matchSecond} from './match-clock.js'
+import {matchSecond,impactTime} from './match-clock.js'
+import {homingWait} from './projectiles.js'
 import {speedToward} from './movement.js'
 import {firstRespawn} from './ace.js'
 import {dist} from './kits.js'
@@ -242,16 +243,24 @@ export function defenseLight(d,t,emitter=false){
 }
 
 // A released bolt follows its target even if its source changes focus or falls.
-export function incomingDefense(shots,player){
+export function defenseFlight(shots,player,t){
   if(!player.hp)return
-  let towers=0,crystals=0
+  let count=0,at,kind
   for(const s of shots){
     if(s.done||s.v!==player||s.life!==player.life||s.u.team===player.team)continue
-    if(s.u.kind==='fountain')return 'Fountain shot incoming'
-    if(s.u.kind==='tower')towers++
-    if(s.u.kind==='base')crystals++
+    const source=s.u.kind
+    if(source!=='fountain'&&source!=='tower'&&source!=='base')continue
+    count++
+    kind??=source
+    if(t==null||!(s.speed>0))continue
+    const hit=impactTime(t,homingWait(s,t))
+    if(Number.isFinite(hit)&&(at==null||hit<at)){at=hit;kind=source}
   }
-  const count=towers+crystals
-  if(count>1)return count+' shots incoming'
-  if(count)return towers?'Tower shot incoming':'Crystal shot incoming'
+  if(!count)return
+  const name=kind==='tower'?'Tower':kind==='base'?'Crystal':'Fountain'
+  return {at,name,label:count>1?count+' shots incoming':name+' shot incoming'}
+}
+
+export function incomingDefense(shots,player){
+  return defenseFlight(shots,player)?.label
 }

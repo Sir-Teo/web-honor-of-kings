@@ -88,6 +88,10 @@ Hold or hover over **Enemy tower** in the effects row, or press **F3**. While th
 
 With **Settings → Battle → Incoming shot warnings** on, **Tower · Next ×1.6 · 0.7s** means the tower can commit its next shot in 0.7 seconds at 1.6 times its base power. The timer accounts for Fortify, Disrupt and attack recovery. It follows the earliest threat when firing circles overlap. **Tower shot incoming** means the tower has already committed a bolt. Leaving range stops the next shot and resets the chain. The committed bolt still follows you, even through Flash.
 
+**Tower shot incoming ~0.7s** estimates when a committed bolt will reach your current position. Moving can change that time. When several shots are incoming, the number counts all of them and the timer follows the earliest arrival. **Pause → Stats → First arrival** identifies the source. A shot can still arrive after its tower falls.
+
+If you pan away from your hero, an arrow points back toward them. **Tower shot** shows time to arrival. **Tower fires in** shows the next firing opportunity when no shot is already on the way. Returning the camera to your hero restores the warnings below their feet. Turn off **Incoming shot warnings** to hide the new timers and the off-screen alert. The basic lock and incoming shot labels remain.
+
 **Last minion** warns you when the tower’s own bolts are about to kill your remaining cover and you’re next in line. It checks the current positions of allied heroes and minions, including the lower damage siege minions and Vanguards take. A new wave, movement or an attack on a defender can change the target.
 
 Follow the teal chevrons to walk out before the next shot. The browser checks the route against terrain, other firing circles and visible attacks. A new slow or stun can close the escape window. Drag **Flash** to check the reachable landing point. [Aimed dashes and leaps](controls.md#skill-direction-and-touch-controls) also mark exposed landings and crossings. **In tower range** can mean a different tower covers the destination. The crystal and enemy fountain also count. These predictions are browser estimates.

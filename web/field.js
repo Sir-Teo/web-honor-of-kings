@@ -136,7 +136,7 @@ import {groundPass} from './ground-pass.js'
 import {battleCamera} from './assets/terrain/camera.js'
 import {splitFan,vortexBlade} from './fan.js'
 import {splitArrow} from './archer.js'
-import {repairRate,nextShotLabel,incomingDefense,defenseLight,defenseWarning} from './structures.js'
+import {repairRate,nextShotLabel,defenseFlight,defenseLight,defenseWarning} from './structures.js'
 import {lightBody,shadowStage} from './lighting.js'
 import {bindHurt,updateHurt} from './hurt.js'
 import {landing,arenaRadius,souleaterBox} from './lu-bu.js'
@@ -155,6 +155,7 @@ import {groundSpell,areaHighlights} from './area-aim.js'
 import {strikeArea,strikePreview} from './strike-aim.js'
 import {afterglow,areaLanding,shape,burst} from './aim.js'
 import {minimap} from './minimap.js'
+import {drawRemoteFire} from './defense-alert.js'
 import {edgeAlerts,edgeEnemies} from './enemy-edge.js'
 import {oakPoint} from './oak-bolt.js'
 import {vaultPoint} from './vault-shot.js'
@@ -734,6 +735,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   const drawEdges=edgeAlerts(hud,root,bar,portraits,reduced)
   const rig=cameraRig()
   const purchaseArea=root.querySelector('#purchaseArea'),shopButton=root.querySelector('#shop'),buffs=root.querySelector('#buffs')
+  const controlsLayer=root.querySelector('#battleControls')
+  let safeField
   const caption=root.querySelector('#status')
   const teamReport=root.querySelector('#scoreMessage')
   const info=infoOverlay(root,game)
@@ -748,6 +751,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   function invalidateHud(){hudMoved=true}
   function measureHud(){
     hudMoved=false
+    safeField=controlsLayer?.getBoundingClientRect()
     radar.measure()
     const shop=purchaseArea?.getBoundingClientRect()
     shopRight=shop?.right||0
@@ -1185,7 +1189,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     return defenseCache
   }
   function drawDefenses(t,pit,tower,flashPoint,selected,threats){
-    const incoming=incomingDefense(game.shots,player)
+    const timed=!game.replay&&!game.botPlayer&&game.winner==null&&game.settings.shotWarnings!==false
+    const flight=defenseFlight(game.shots,player,timed?t:null)
+    const incoming=flight?.label
+    const timer=flight?.at!=null?'~'+impactCountdown(flight.at,t):''
     const pose=incomingPose(player,incoming,t,reduced.matches)
     const [px,py]=hudPoint(player)
     const labels=[]
@@ -1198,7 +1205,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       ctx.save()
       ctx.font='bold '+size+'px HoK';ctx.textAlign='center'
       const icon=urgent?size+6:0
-      const margin=(ctx.measureText(label).width+icon)/2+8
+      const extra=urgent&&timer?ctx.measureText(timer).width+6:0
+      const margin=(ctx.measureText(label).width+icon+extra)/2+8
       const right=w>h&&py>h*.36?w-Math.min(176,w*.24):w
       const x=Math.max(margin,Math.min(right-margin,px))
       const first=Math.min(h-8,top+size)
@@ -1221,8 +1229,15 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           bar(ctx,'Battle_Hatred',x-margin+7+pad+pose.dx,bottom-size-1+pad+pose.dy,side,side)
         }
         ctx.lineWidth=3;ctx.strokeStyle='#230b10';ctx.fillStyle=urgent||label===spinHint?'#ffdf82':'#ffb399'
-        ctx.strokeText(label,x+icon/2,bottom)
-        ctx.fillText(label,x+icon/2,bottom)
+        const center=x+(icon-extra)/2
+        ctx.strokeText(label,center,bottom)
+        ctx.fillText(label,center,bottom)
+        if(extra){
+          ctx.fillStyle='#fff'
+          ctx.textAlign='right'
+          ctx.strokeText(timer,rightEdge-8,bottom)
+          ctx.fillText(timer,rightEdge-8,bottom)
+        }
       }
       ctx.restore()
     }
@@ -1452,6 +1467,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     return occupied=>{
       if(exitMarker)occupied.push(exitMarker)
+      if(timed&&(incoming||tower?.d)&&(px<0||px>w||py<0||py>h)){
+        const box=drawRemoteFire(hud,px,py,safeField,barControls,occupied,flight,tower,t)
+        if(box)occupied.push(box)
+      }
       if(incoming)drawLabel(incoming,true,occupied)
       for(const label of labels)drawLabel(label,false,occupied)
       return !!(incoming||exitMarker||labels.length)

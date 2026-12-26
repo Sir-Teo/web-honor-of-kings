@@ -3,6 +3,15 @@ import {sunBinActions} from './assets/sun-bin-actions.js'
 import {lubanActions} from './assets/luban-actions.js'
 import {houYiActions} from './assets/hou-yi-actions.js'
 
+// Predicted time to the current target position, before tick rounding.
+// A tower commits during its charge. After release only the distance left
+// from the projectile itself counts, even when the target has moved.
+export function homingWait(s,t){
+  const dx=s.x-s.v.x,dy=s.y-s.v.y
+  const left=Math.max(0,Math.sqrt(dx*dx+dy*dy)-(s.hitRadius||0))
+  return Math.max(0,(s.flyAt??0)-t)+left/s.speed
+}
+
 // Used by flight, target leading and defensive movement.
 const {cannon,grenade}=lubanActions
 export const blowfish={kind:'area',reach:9,width:grenade.radius/1000,

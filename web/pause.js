@@ -9,7 +9,7 @@ import {reignSpeed} from './river-rewards.js'
 import {rankTable} from './rank-table.js'
 import {keyEditor} from './key-editor.js'
 import {defense,flatPierce,percentPierce} from './mitigation.js'
-import {protectionPercent,towerPenalty,defenseWarning,nextShotLabel,nextShotPower,incomingDefense} from './structures.js'
+import {protectionPercent,towerPenalty,defenseWarning,nextShotLabel,nextShotPower,defenseFlight} from './structures.js'
 import {arenaDefense,leapPhase,soulActive,soulConversion} from './lu-bu.js'
 import {basePower,criticalRate,criticalMultiplier} from './strikes.js'
 import {matchKeys,castMode,castOverride} from './match-keys.js'
@@ -36,7 +36,7 @@ import {timeReduction,timeSpeed} from './sun-bin.js'
 import {arcana,summary} from './arcana.js'
 import {teamPickups} from './equipment.js'
 import {linkPartner,linkRange,linkStart} from './starburst.js'
-import {secondsLeft} from './match-clock.js'
+import {secondsLeft,impactCountdown} from './match-clock.js'
 import {roamCooldown,pickupLimit,roamShare,roamRecipient,rallySpeed} from './roaming.js'
 import {oakRelease} from './yu-timing.js'
 import {yuTier,oakRate} from './consort-yu.js'
@@ -160,8 +160,11 @@ function stats(g){
     list.push([d.kind==='base'?'Crystal targeting you':'Tower targeting you',nextShotLabel(d)])
     list.push(['Before reductions',nextShotPower(d,g.time)])
   }
-  const incoming=incomingDefense(g.shots,p)
-  if(incoming)list.push(['In flight',incoming])
+  const flight=defenseFlight(g.shots,p,g.time)
+  if(flight){
+    list.push(['In flight',flight.label])
+    if(flight.at!=null)list.push(['First arrival',flight.name+' · ~'+impactCountdown(flight.at,g.time)])
+  }
   const ring=arenaDefense(p,g.time)
   const phase=leapPhase(p,g.time)
   if(phase)list.push(['Leap',phase.state+' · '+phase.label+' in '+phase.timer])

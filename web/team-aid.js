@@ -1,3 +1,4 @@
+import {homingWait} from './projectiles.js'
 import {iceArmorGrant,iceArmorDuration,iceArmorCooldown} from './contact-control.js'
 import {canUseCommon,commonSkills,frozenBonus} from './common.js'
 import {curtainReady} from './weapons.js'
@@ -53,7 +54,7 @@ export function incomingHits(g,h){
     if(s.v!==h||s.life!==h.life||s.done||s.launch||u.retired||u.team===h.team)continue
     const structure=u.kind==='tower'||u.kind==='base'
     if(!structure&&(!u.hero||s.handX==null&&!s.yuBolt||g.concealed(u,h.team)||!inSight(g,s,h.team,h)))continue
-    const wait=Math.max(0,(s.flyAt??0)-t)+Math.max(0,dist(s,h)-(s.hitRadius||0))/s.speed
+    const wait=homingWait(s,t)
     const at=impactTime(t,wait)
     if(s.expires<at-1e-8)continue
     if(s.arrows){

@@ -1,3 +1,4 @@
+import {homingWait} from './projectiles.js'
 import {dist} from './kits.js'
 import {basicDeadline} from './attack-speed.js'
 import {impactTime,advanceTime,tickRate} from './match-clock.js'
@@ -15,7 +16,7 @@ function fallsBefore(g,d,m,at){
   let hp=m.hp
   for(const s of g.shots){
     if(s.done||s.u!==d||s.v!==m||s.life!==m.life)continue
-    const wait=Math.max(0,(s.flyAt??0)-g.time)+dist(s,m)/s.speed
+    const wait=homingWait(s,g.time)
     const hit=impactTime(g.time,wait)
     if(hit>at||m.invulnerable>hit||m.immune>hit||!targetable(m,hit))continue
     const power=adjustedDamage({time:hit,paths:g.paths},d,m,s.damage)
