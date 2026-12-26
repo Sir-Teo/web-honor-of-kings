@@ -121,6 +121,10 @@ The APK’s two PVP_16 navigation files share the same ground mesh with 980 vert
 
 ### Walking and queued routes
 
+In a 5v5 match, open **Scoreboard → Objectives** to walk to a river boss or side objective. **Walk ~7s** starts a route around enemy towers and closes the scoreboard. It replaces the current route. **Route** during the respawn countdown plans the same walk from base, with the wait included. Both leave team signals and attacks under your control.
+
+After you call **Attack** or **Assemble** on a boss, golem or side objective, look for a teal dotted path on the minimap. The same shortcut can appear when an allied jungler calls for help at a boss. Release movement and aim controls, then tap **Walk** or press **End** to accept. A walk already in progress takes priority. Tap **Stop**, press **X** or steer to take over. [Objective timing](map.md#overlord-tyrant-and-tempest-dragon) explains the estimates.
+
 On touch screens, tap **Walk** by the shop or minimap to follow your opening guide. The button shows your destination and estimated walking time. Junglers stop within basic attack range of the Azure Golem. Watch the [camp countdown](map.md#jungle-camps), then hold **Attack** or **Space** when it appears at 0:30. Roamers join their Farm Lane ally. Drag the joystick to take over, or tap **Stop** at its center. If the guide is still active, you can tap **Walk** again to rejoin it from your current position. On desktop, press **End**.
 
 After you finish an allied jungle pack, look for the next camp beside the shop or in the desktop key list. The gold dotted line on the minimap previews the walk. Tap **Walk** or press **End** to accept. You can ignore the offer and keep playing. See [jungle camps](map.md#jungle-camps) for when this shortcut appears.

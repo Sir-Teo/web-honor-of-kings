@@ -254,6 +254,7 @@ dialog[open]{inset:var(--safe-insets);max-width:var(--safe-width)}
 #openingWalk strong{align-self:end;font-size:13px}
 #openingWalk small{font-size:12px;color:#c9e6fc}
 #openingWalk time{font-variant-numeric:tabular-nums}
+#openingWalk.rallyWalk{color:#a2ffeb;border-color:#65dfcd;background:linear-gradient(110deg,#144e5cfa,#062335f2)}
 #stick #routeStop{
   --route-color:#91ffef;position:absolute;z-index:2;inset:0;margin:auto;pointer-events:auto;
   width:clamp(46px,54%,68px);height:auto;aspect-ratio:1;border-radius:50%;
@@ -1137,6 +1138,14 @@ dialog:has(.gallery){
 .river-report [data-rally]:disabled{opacity:.65}
 .river-report .pit-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.4em;align-self:end}
 .pit-actions button{flex:1 1 8em}
+.pit-actions [data-walk]{
+  display:grid;place-content:center;gap:2px;min-height:42px;padding:.35em .5em;
+  font-variant-numeric:tabular-nums;color:#a2ffeb;border:1px solid #76ead69e;
+  background:linear-gradient(115deg,#135065,#0c3345)
+}
+.pit-actions [data-walk] small{justify-content:center;color:#ceecec;font-size:.9em}
+.pit-actions [data-walk]:hover{border-color:#b3ffed;background:#155262}
+.pit-actions [data-walk]:active{background:#17625f}
 .river-report [data-boss-guide],.river-report [data-drill]{
   min-height:40px;padding:.3em .65em;background:#122e4c;border:1px solid #91c3df88;color:#ceebff
 }

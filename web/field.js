@@ -837,7 +837,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const row={left:shopIcon.right,top:shopIcon.top,right:Math.min(right,shopIcon.right+rect.width+6),bottom}
       const blocks=shop.height?barControls.concat(shop):barControls
       const slot=openingWalk.style.position?rect:
-        radar.orders.campPlan&&topSlot(row,blocks,rect.width,rect.height,shopIcon.right,0,{depth:0,gap:2})||
+        (radar.orders.campPlan||radar.orders.rallyPlan)&&topSlot(row,blocks,rect.width,rect.height,shopIcon.right,0,{depth:0,gap:2})||
         topSlot(column,blocks,rect.width,rect.height,shopIcon.left,0,{depth:0})||
         topSlot(beside,blocks,rect.width,rect.height,shopIcon.left,0,{depth:1})
       openingWalk.style.visibility=slot?'visible':'hidden'

@@ -4,7 +4,7 @@ function sameRow(node,next){
   if(node.nodeName!==next.nodeName)return false
   if(node.nodeType!==1)return true
   if(node.tagName==='TABLE')return node.className===next.className
-  for(const name of ['data-player','data-defeat','data-ping','data-pit','data-rally','data-guide','data-boss-guide']){
+  for(const name of ['data-player','data-defeat','data-ping','data-pit','data-rally','data-walk','data-guide','data-boss-guide']){
     if(node.getAttribute(name)!==next.getAttribute(name))return false
   }
   return true

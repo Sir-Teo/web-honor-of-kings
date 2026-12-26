@@ -172,6 +172,10 @@ The two river pits use the 12.1.1.10 PVP_16 spawn groups. Overlord and Tyrant su
 
 ## Overlord, Tyrant and Tempest Dragon
 
+**Scoreboard → Objectives** offers a walk during the last 30 seconds before a known spawn. The time below the button estimates how early or late you would arrive. **Assemble** becomes available in the last 15 seconds. A hidden boss uses its public pit. The Tempest Dragon’s route appears only once its pit is public. A live Fire Falcon or Teleportation Sprite needs team vision.
+
+The walk stops within basic attack range of a visible monster, or within 2.5 map units of the public spawn point. The destination stays fixed after you accept. A moving monster can leave attack range. The route avoids enemy structures, and the estimate assumes uninterrupted movement. A boss leaving before your estimated arrival has no walk button.
+
 **Score → Objectives** shows the time left during the final 30 seconds. Departures end pending attacks without awarding a kill. The browser uses both 62-frame Leave clips and reverses the end of Tyrant’s dive during its entrance. The Tempest Dragon surfaces at 19:56 in a randomly chosen pit. You need vision there to see it before 20:00. Rewinding a new replay restores that choice.
 
 The [boss timeline](https://crypto-monsters.jp/otom-lingbao/en/guide/goal-field-zukan/) and [Tyrant guide](https://crypto-monsters.jp/otom-lingbao/en/field/tyrant/) inform the rewards. On the upper side, Overlord grants two waves of Vanguards across all lanes. Tyrant on the lower side grants Reign, which chains magic damage across up to three enemies every three seconds. Both teams' jungle bots can contest these objectives. Watch the red rim. Move behind Overlord or outside the semicircle before its sweep. Leave Tyrant’s circle to avoid the remaining roar hits. A circular slam launches targets for up to one second and Overlord also pushes them away.

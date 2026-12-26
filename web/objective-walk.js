@@ -1,0 +1,103 @@
+import {objectivePlan,objectiveRadius} from './objective-route.js'
+import {routeOrigin,awaitingSpawn,routeOrder} from './respawn.js'
+import {travelSeconds} from './map-route.js'
+import {secondsLeft} from './match-clock.js'
+import {nextPit,bossName} from './river.js'
+import {arrivingSite,phaseOf} from './river-clock.js'
+import {objectiveOrder} from './signals.js'
+import {primarySignal} from './signal-recording.js'
+import {campName} from './jungle.js'
+import {inSight} from './vision.js'
+
+// A public spawn and a visible monster are different destinations. An
+// unobserved boss can move or reset without moving its route marker.
+export function walkSite(g,b){
+  const u=g.player
+  if(!b||g.winner!==null||g.practice||g.botPlayer||g.replay||
+     !u.hp&&!awaitingSpawn(g)||u.hp&&(u.recall||u.teleport||g.portal.channel?.u===u||u.moonUntil>g.time))return
+  const boss=g.bosses.includes(b),golem=b.kind==='golem'
+  if(!boss&&!golem&&b!==g.sprite&&b!==g.falcon)return
+  const pit=golem?objectiveOrder(g,b)?.pit:nextPit(g,b)
+  if(!b.hp&&(!pit||pit.seconds>30))return
+  const seen=!!b.hp&&(boss?inSight(g,b,u.team):!g.concealed(b,u.team))
+  if(seen&&b.returning||b.hp&&!seen&&!boss||golem&&!g.camps.includes(b))return
+  const {x,y}=seen?b:pit&&boss?arrivingSite(b):b.spawn
+  const name=pit?.name??(boss?bossName(b):golem?campName(b):b.wild.name)
+  return {x,y,name,target:b,waiting:!seen,spawnAt:pit?.at,life:pit?.life??b.life,
+    playerLife:u.life,dead:!u.hp}
+}
+
+export function sameSite(a,b){
+  return !!a&&!!b&&a.target===b.target&&a.life===b.life&&a.spawnAt===b.spawnAt&&
+    a.playerLife===b.playerLife&&a.dead===b.dead&&a.waiting===b.waiting&&a.signal===b.signal
+}
+
+// Only an actual team marker can offer a shortcut. Never infer the
+// position of a fight from bot assignments or a private monster target.
+export function rallySite(g){
+  const {player:u,input}=g
+  if(!u.hp||g.practice||g.replay||g.botPlayer||g.winner!==null||input.order||input.lock||
+     input.aiming||input.movePreview||input.camera||!g.call&&!g.riverPing)return
+  const signal=primarySignal(g)
+  if(!signal?.objective||signal.type!=='attack'&&signal.type!=='gather')return
+  const site=walkSite(g,signal.objective)
+  if(site&&site.life===signal.life&&site.spawnAt===signal.spawnAt)return {...site,signal}
+}
+
+export function objectiveTrip(g,site,last){
+  if(!site)return
+  const u=routeOrigin(g),radius=objectiveRadius(g,site)
+  if(Math.hypot(u.x-site.x,u.y-site.y)<=radius)return
+  const live=g.defenses.filter(d=>d.hp&&d.team!==g.player.team).length
+  const cached=last?.plan
+  const reuse=cached&&sameSite(last.site,site)&&last.live===live&&last.radius===radius&&
+    cached.from.x===u.x&&cached.from.y===u.y&&site.x===last.site.x&&site.y===last.site.y
+  const plan=reuse?cached:objectivePlan(g,site,{waiting:site.waiting})
+  if(!plan)return
+  const eta=travelSeconds(g,plan,false)
+  if(!Number.isFinite(eta))return
+  const at=g.time+eta,b=site.target
+  const departure=b.boss&&phaseOf(b).until
+  if(departure&&!site.spawnAt&&departure<=at)return
+  const seconds=Math.ceil(eta)
+  const delta=site.spawnAt!=null?seconds-secondsLeft(site.spawnAt,g.time):null
+  const timing=delta==null?'':delta===0?'At spawn':Math.abs(delta)+'s '+(delta<0?'early':'after spawn')
+  return {site,plan,seconds,timing,live,radius}
+}
+
+// The scoreboard keeps ticking while a finger is down. Refresh the walk
+// from the hero's current origin, never substitute a new life or spawn.
+export function objectiveWalks(g,resume){
+  const trips=new Map()
+  let pressed
+  function button(unit,key){
+    key=String(key)
+    const trip=objectiveTrip(g,walkSite(g,unit),trips.get(key))
+    if(!trip){trips.delete(key);return ''}
+    trips.set(key,trip)
+    const {site,seconds,timing}=trip,action=site.dead?'Route':'Walk'
+    const label=(site.dead?'Plan return to ':'Walk to ')+site.name+', about '+seconds+'s'+
+      (site.dead?' including respawn':'')+(timing?', '+timing:'')
+    return '<button data-walk="'+key+'" aria-label="'+label+'" title="'+label+'">'+
+      '<b>'+action+' ~'+seconds+'s</b>'+(timing?'<small>'+timing+'</small>':'')+'</button>'
+  }
+  function bind(report){
+    for(const el of report.querySelectorAll('[data-walk]')){
+      const site=trips.get(el.dataset.walk)?.site
+      el.onpointerdown=()=>{pressed={el,site,order:routeOrder(g)}}
+      el.onpointercancel=()=>{pressed=null}
+      el.onclick=e=>{
+        const start=e.detail&&pressed
+        pressed=null
+        if(!site||!report.contains(el)||start&&(start.el!==el||start.order!==routeOrder(g)||!sameSite(start.site,site)))return
+        const now=walkSite(g,site.target)
+        if(!sameSite(site,now))return
+        const trip=objectiveTrip(g,now)
+        if(!trip)return
+        g.mapOrder(trip.plan.stops,false)
+        resume()
+      }
+    }
+  }
+  return {button,bind}
+}

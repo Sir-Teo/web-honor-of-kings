@@ -8,14 +8,25 @@ import {dangerGap,dangerSources} from './river-attacks.js'
 import {smitePriority,closingForSmite} from './objective-smite.js'
 import {rememberMessage} from './team-messages.js'
 import {nearbyThreat} from './objective-response.js'
+import {arrivalAt} from './travel-time.js'
+import {basicDeadline} from './attack-speed.js'
+import {commonSkills} from './common.js'
+import {phaseOf} from './river-clock.js'
+
+const radius=28,windowSeconds=7
+
+function occupied(g,u){
+  const post=g.defenders?.get(u)
+  return u.teleport||g.portal.channel?.u===u||post?.life===u.life&&post.order.objective.hp
+}
 
 // A jungler approaching a pit can ask for help before the first hit. A player
 // engaging a boss also gets support even when the jungler is elsewhere.
 function lead(g,b,team){
   const p=manualHero(g)
-  if(team===p?.team&&p.hp&&!p.recall&&b.playerHit>g.time-4&&dist(p,b)<=14)return p
+  if(team===p?.team&&p.hp&&!p.recall&&!occupied(g,p)&&b.playerHit>g.time-4&&dist(p,b)<=14)return p
   return g.heroes.find(u=>u.team===team&&u.hp&&!u.retreat&&!u.recall&&
-    u.camp===b&&dist(u,b)<=22)
+    u.camp===b&&!occupied(g,u)&&dist(u,b)<=22)
 }
 
 function neededInLane(g,u,b){
@@ -26,7 +37,44 @@ function neededInLane(g,u,b){
 
 function eligible(g,u,b){
   return u!==manualHero(g)&&u.hp>=u.max*.4&&u.mana>=u.maxMana*.12&&!u.recall&&!u.retreat&&
-    !activeCall(g,u)&&!neededInLane(g,u,b)
+    !occupied(g,u)&&!(u.beam>g.time)&&!neededInLane(g,u,b)
+}
+
+// A shot windup prevents walking, but still allows Smite in place.
+// A cooldown or silence can run out while the helper is on the way.
+function smitePlan(g,u,b,until){
+  const priority=smitePriority(u,until)
+  if(!priority||u.silence>=until||u.beam>g.time)return
+  const reach=commonSkills.smite.radius
+  const at=dist(u,b)<=reach?Math.max(g.time,u.stun,u.moonUntil||0):arrivalAt(g,u,b,reach)
+  if(at<until)return {at,priority}
+}
+
+function recruit(g,team,b,leader,last){
+  const end=b.training?Infinity:phaseOf(b).until??Infinity
+  // riverPhase retires this boss before heroes act on the departure tick.
+  const until=Math.min(g.time+windowSeconds,end-1e-8)
+  const covered=leader&&smitePlan(g,leader,b,until)
+  const choices=[]
+  for(const u of g.heroes){
+    if(u.team!==team||u===leader||u.camp?.boss&&u.camp!==b)continue
+    const distance=dist(u,b)
+    if(distance>radius||!eligible(g,u,b))continue
+    const smite=smitePlan(g,u,b,until)
+    const reach=g.attackReach(u)
+    let at=smite?.at??Infinity
+    if(!smite||reach>commonSkills.smite.radius)
+      at=Math.min(at,Math.max(basicDeadline(u),arrivalAt(g,u,b,reach)))
+    if(!(at<until))continue
+    // Score time to a useful position. Keep the existing travel allowances
+    // in map units, and only retain a seat for the same life at this pit.
+    const bonus=covered?0:smite?.priority??0
+    const keep=last?.responders.get(u)===u.life?3:0
+    const cost=(at-g.time)*radius/windowSeconds-bonus-(u.hero.lane==='Roaming'?5:0)-keep
+    choices.push({u,cost,distance})
+  }
+  choices.sort((a,b)=>a.cost-b.cost||a.distance-b.distance)
+  return new Map(choices.slice(0,2).map(({u})=>[u,u.life]))
 }
 
 export function organizeRiver(g){
@@ -44,16 +92,11 @@ export function organizeRiver(g){
       if(ally){
         target=b;leader=ally
         if(ally===manualHero(g))break
-      }else if(!target&&b.aggro?.hp&&inSight(g,b,team))target=b
+      }else if(!target&&inSight(g,b,team)&&b.aggro?.hp)target=b
     }
     if(!target)continue
-    const helpers=g.heroes.filter(u=>u.team===team&&u!==leader&&eligible(g,u,target)&&
-      dist(u,target)<=28&&(!u.camp?.boss||u.camp===target))
-    const covered=leader&&smitePriority(leader,g.time+7)
-    const cost=u=>dist(u,target)-(covered?0:smitePriority(u,g.time+7))-(u.hero.lane==='Roaming'?5:0)-(last?.responders.has(u)?3:0)
-    helpers.sort((a,b)=>cost(a)-cost(b))
-    const responders=new Map(helpers.slice(0,2).map(u=>[u,u.life]))
     const same=last?.objective===target&&last.life===target.life
+    const responders=recruit(g,team,target,leader,same?last:null)
     if(team===g.player.team&&leader&&leader!==g.player&&!same&&!(g.nextRiverPing>g.time)){
       g.riverPing={type:'attack',x:target.x,y:target.y,objective:target,life:target.life,
         label:leader.hero.name+' · Attack '+bossName(target),at:g.time,until:g.time+3}
@@ -73,7 +116,7 @@ export function riverPing(g){
 
 export function riverOrder(g,u){
   const group=g.riverTeams?.[u.team]
-  if(!group||group.responders.get(u)!==u.life)return null
+  if(!group||group.responders.get(u)!==u.life||occupied(g,u))return null
   const b=group.objective
   if(!b.hp||b.life!==group.life||(u.team===g.player.team&&liveCall(g)))return null
   if(!group.leader&&!inSight(g,b,u.team))return null

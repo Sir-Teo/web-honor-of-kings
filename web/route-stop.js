@@ -1,6 +1,7 @@
 import {travelSeconds} from './map-route.js'
 import {campWalkPlan,nextCamp} from './camp-route.js'
 import {campName} from './jungle.js'
+import {rallySite,objectiveTrip,sameSite} from './objective-walk.js'
 
 // The thumb and the stop control share the same contact. The stick owns
 // capture so a drag can take over without a second press or a new origin.
@@ -59,40 +60,50 @@ export function openingWalk(button,g,orders,bind,beforeRoute,idle){
   const {player:u,input}=g,lane=u.hero.lane
   const opening=lane==='Jungle'?'Azure Golem':lane==='Roaming'?'Farm Lane':lane
   const title=button.querySelector('strong'),time=button.querySelector('time')
-  let offer,target,next=0
+  let offer,target,next=0,site,trip,accepted
   function destination(){
+    site=null
     if(g.replay||g.botPlayer||g.winner!==null||!idle()||u.recall||u.teleport||g.portal.channel?.u===u||
        u.moonUntil>g.time||u.stun>g.time||input.attack||input.bufferedAttack||
        input.bufferedSkill||input.precision||input.move.x||input.move.y)return
+    site=rallySite(g)
+    if(site&&site.signal!==accepted)return site.signal
+    site=null
     return orders.available()?orders:nextCamp(g)
   }
   function hide(){
     if(!button.hidden)button.hidden=true
-    offer=target=orders.campPlan=null
+    offer=target=trip=orders.campPlan=orders.rallyPlan=null
   }
   function update(desktop=false){
     const key=destination()
     if(!key||desktop&&key===orders)return hide()
-    const camp=key!==orders
-    if(!offer||target!==key||offer.from.x!==u.x||offer.from.y!==u.y){
+    const camp=!site&&key!==orders
+    if(!offer||target!==key||offer.from.x!==u.x||offer.from.y!==u.y||
+       site&&(!sameSite(trip?.site,site)||g.time>=next)){
       target=key
-      offer=camp?campWalkPlan(g,key):orders.openingPlan()
+      trip=site?objectiveTrip(g,site,trip):null
+      offer=site?trip?.plan:camp?campWalkPlan(g,key):orders.openingPlan()
       if(!offer||offer.risk)return hide()
       orders.campPlan=camp?offer:null
-      if(camp){
+      orders.rallyPlan=site?offer:null
+      button.classList?.toggle('rallyWalk',!!site)
+      if(camp||site){
         const {path,goal}=offer.stops[0],first=path.at(-1)??goal
         const angle=Math.atan2(first.y-u.y,first.x-u.x)+Math.PI/4
         button.querySelector('svg').style.transform='rotate('+angle+'rad)'
-      }
+      }else if(button.classList)button.querySelector('svg').style.transform=''
       next=0
     }
     if(g.time>=next){
       next=g.time+.25
-      const eta=travelSeconds(g,offer,false)
+      const eta=trip?.seconds??travelSeconds(g,offer,false)
       if(!Number.isFinite(eta))return hide()
-      const seconds=Math.ceil(eta),text='~'+seconds+'s',name=camp?campName(key):opening
-      if(text!==time.textContent||title.textContent!==name){
-        title.textContent=name
+      const seconds=Math.ceil(eta),text='~'+seconds+'s',name=site?.name??(camp?campName(key):opening)
+      const short=site?name.replace(/ Golem$|^(Shadow |Tempest |Teleportation |Fire )/,''):name
+      if(text!==time.textContent||title.textContent!==short||button.title!==name){
+        title.textContent=short
+        button.title=name
         time.textContent=text
         button.setAttribute('aria-label','Walk to '+name+', about '+seconds+(seconds===1?' second':' seconds'))
       }
@@ -102,7 +113,13 @@ export function openingWalk(button,g,orders,bind,beforeRoute,idle){
   function activate(e,pressed){
     if(!pressed||pressed!==offer||destination()!==target||beforeRoute(e,true)!==true)return
     if(pressed!==offer||destination()!==target||pressed.from.x!==u.x||pressed.from.y!==u.y)return
-    g.orderStops(pressed.stops,false)
+    if(trip){
+      if(!sameSite(trip.site,site))return
+      const live=objectiveTrip(g,site,trip)
+      if(!live)return
+      accepted=site.signal
+      g.orderStops(live.plan.stops,false)
+    }else g.orderStops(pressed.stops,false)
     if(orders.campPlan)g.openingClear=null
     hide()
     return true
@@ -110,5 +127,7 @@ export function openingWalk(button,g,orders,bind,beforeRoute,idle){
   bind(button,activate,()=>offer)
   update.followCamp=e=>!!orders.campPlan&&activate(e,offer)
   update.campLabel=()=>orders.campPlan?title.textContent+' · '+time.textContent:''
+  update.followRally=e=>!!orders.rallyPlan&&activate(e,offer)
+  update.rallyLabel=()=>orders.rallyPlan?'Join '+title.textContent+' · '+time.textContent:''
   return update
 }

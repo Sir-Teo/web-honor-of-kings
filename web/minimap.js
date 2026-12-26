@@ -339,13 +339,13 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
     }
   }
   function opening(){
-    const camp=orders.campPlan
-    if(!camp&&!orders.available())return
+    const plan=orders.rallyPlan||orders.campPlan
+    if(!plan&&!orders.available())return
     ctx.save()
     ctx.beginPath()
-    if(camp){
-      const {goal,path}=camp.stops[0]
-      ctx.moveTo(camp.from.x*scale,camp.from.y*scale)
+    if(plan){
+      const {goal,path}=plan.stops[0]
+      ctx.moveTo(plan.from.x*scale,plan.from.y*scale)
       for(let i=path.length-1;i>=0;i--)ctx.lineTo(path[i].x*scale,path[i].y*scale)
       ctx.lineTo(goal.x*scale,goal.y*scale)
       ctx.strokeStyle='#13253b';ctx.lineWidth=5;ctx.stroke()
@@ -353,11 +353,11 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
       ctx.globalAlpha=Math.min(1,guide.until-game.time)
       for(const p of guide.points)ctx.lineTo(p.x*scale,p.y*scale)
     }
-    ctx.strokeStyle='#ffe192';ctx.lineWidth=3;ctx.lineCap='round'
+    ctx.strokeStyle=orders.rallyPlan?'#91ffef':'#ffe192';ctx.lineWidth=3;ctx.lineCap='round'
     ctx.setLineDash([4,8]);ctx.lineDashOffset=reduced?.matches?0:-game.time*22
     ctx.stroke()
-    if(camp){
-      const {goal}=camp.stops[0]
+    if(plan){
+      const {goal}=plan.stops[0]
       ctx.beginPath()
       ctx.setLineDash([])
       ctx.arc(goal.x*scale,goal.y*scale,6,0,2*Math.PI)

@@ -10,7 +10,7 @@ async function run(){
     p.setDefaultTimeout(12000)
     const keys=async(...names)=>{for(const name of names)await p.keyboard.press(name)}
     const focused=async sel=>assert.ok(await p.evaluate(s=>document.activeElement.matches(s),sel),sel)
-    const selected=async i=>assert.equal(await p.getAttribute('nav [aria-pressed=true]','data-panel'),String(i))
+    const selected=async i=>assert.equal(await p.getAttribute('.results nav [data-panel][aria-pressed=true]','data-panel'),String(i))
     await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
     await p.click('#play')
     await p.evaluate(async()=>{

@@ -1799,9 +1799,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       if(!e.repeat&&beforeRoute(e,false))routeOrder(g)?.queue?.pop()
       return
     }
-    if(k==='end'&&!recapOpen()&&picker.hidden&&aimOwner==null&&(view.mapOrders.available()||view.mapOrders.campPlan)){
+    if(k==='end'&&!recapOpen()&&picker.hidden&&aimOwner==null&&(view.mapOrders.available()||view.mapOrders.campPlan||view.mapOrders.rallyPlan)){
       e.preventDefault()
-      if(!e.repeat&&(view.mapOrders.campPlan?showOpening.followCamp(e):beforeAction(e)&&view.mapOrders.follow())){
+      if(!e.repeat&&(view.mapOrders.rallyPlan?showOpening.followRally(e):
+          view.mapOrders.campPlan?showOpening.followCamp(e):beforeAction(e)&&view.mapOrders.follow())){
         calls.close()
         showDesktop()
       }
@@ -2469,8 +2470,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     nextHud=now+100
     vote.update()
     allies.update(aid,healing??null,tether)
-    const camp=showOpening.campLabel(),opening=!!camp||view.mapOrders.available()
-    const guideCaption=camp||'Follow guide'
+    const offer=showOpening.rallyLabel()||showOpening.campLabel(),opening=!!offer||view.mapOrders.available()
+    const guideCaption=offer||'Follow guide'
     if(openingHint.lastElementChild.textContent!==guideCaption)openingHint.lastElementChild.textContent=guideCaption
     if(openingHint.hidden===opening){
       openingHint.hidden=!opening

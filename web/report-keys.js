@@ -69,17 +69,18 @@ export function reportKeys(root){
     }else if(target.matches('.reportMvp,.proficiencyGain')){
       if(dx)move(root.querySelector(target.matches('.reportMvp')?'.proficiencyGain':'.reportMvp'))
       if(dy>0)move(current())
-    }else if(target.matches('[data-boss-guide],.pit-actions [data-rally]')){
+    }else if(target.matches('[data-boss-guide],.river-report [data-rally],.pit-actions [data-walk]')){
       const card=target.closest('[data-pit]')
       const guide=card.querySelector('[data-boss-guide]')
+      const buttons=[...card.querySelectorAll('button:enabled')]
       if(dx){
-        const other=all('[data-boss-guide]').find(el=>el!==guide)
-        if(other)move(target===guide?other:other.parentElement.querySelector('[data-rally]:enabled')||other)
-      }else if(dy<0)move(target===guide?current():guide)
-      else{
-        const trial=root.querySelector('#'+guide.getAttribute('aria-controls')+':not([hidden]) [data-drill]')
-        const below=target===guide&&(trial||card.querySelector('[data-rally]:enabled'))
-        move(below||root.querySelector('#resume'))
+        const row=all('[data-pit]').filter(el=>!!el.querySelector('[data-boss-guide]')===!!guide&&el.querySelector('button:enabled'))
+        const other=row.find(el=>el!==card)
+        const action=target.hasAttribute('data-walk')?'[data-walk]':target===guide?'[data-boss-guide]':'[data-rally]'
+        if(other)move(other.querySelector(action+':enabled')||other.querySelector('button:enabled'))
+      }else{
+        const trial=dy>0&&target===guide&&root.querySelector('#'+guide.getAttribute('aria-controls')+':not([hidden]) [data-drill]')
+        move(trial||buttons[buttons.indexOf(target)+dy]||(dy<0?current():root.querySelector('#resume')))
       }
     }else if(target.matches('[data-drill]')){
       const section=target.closest('[data-guide]')

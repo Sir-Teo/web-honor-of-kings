@@ -1,4 +1,6 @@
 import {riverPhase,riverTick} from '../web/river.js'
+import {phaseOf} from '../web/river-clock.js'
+import {arrivalAt} from '../web/travel-time.js'
 import {open} from '../web/nav.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -310,6 +312,81 @@ test('automatic groups recruit a Smite carrier for an exposed objective and hold
   j.retreat=true
   organizeRiver(g)
   assert.equal(riverOrder(g,j),null)
+})
+
+test('a ranged helper can beat a nearer melee hero around the bank, unless delayed',()=>{
+  for(const delay of [0,3]){
+    const {g,b,p,j,a,c,d}=setup()
+    Object.assign(p,b.spawn)
+    b.playerHit=g.time
+    Object.assign(j,{x:37,y:23,camp:null,commonReady:g.time+20})
+    Object.assign(a,{x:45,y:42,stun:g.time+delay})
+    Object.assign(c,b.spawn)
+    d.hp=1
+    assert.ok(open(j.x,j.y)&&open(a.x,a.y))
+    assert.ok(Math.hypot(j.x-b.x,j.y-b.y)<Math.hypot(a.x-b.x,a.y-b.y))
+    const eta=u=>arrivalAt(g,u,b,g.attackReach(u))
+    assert.equal(eta(j)<eta(a),!!delay)
+    organizeRiver(g)
+    assert.ok(riverOrder(g,c))
+    assert.equal(!!riverOrder(g,j),!!delay)
+    assert.equal(!!riverOrder(g,a),!delay)
+  }
+})
+
+test('automatic rallies leave seats for helpers free to act during the fight',()=>{
+  for(const reason of ['teleport','portal','defense','stun','moon','recovery','windup']){
+    const {g,b,p,j,a,c,d}=setup()
+    Object.assign(p,b.spawn)
+    b.playerHit=g.time
+    Object.assign(j,b.spawn,{camp:null})
+    d.hp=1
+    if(reason==='teleport')j.teleport={v:g.bases[0]}
+    if(reason==='portal')g.portal.channel={u:j}
+    if(reason==='defense')g.defenders=new Map([[j,{life:j.life,order:{objective:g.bases[0]}}]])
+    if(reason==='stun')j.stun=g.time+7
+    if(reason==='moon')j.moonUntil=g.time+7
+    if(reason==='recovery')Object.assign(j,{next:g.time+8,commonReady:g.time+8})
+    if(reason==='windup')j.shotReady=g.time+1
+    organizeRiver(g)
+    assert.equal(!!riverOrder(g,j),reason==='windup',reason)
+    assert.equal(g.riverTeams[0].responders.size,2)
+    if(reason!=='windup')assert.ok(riverOrder(g,a)&&riverOrder(g,c))
+  }
+})
+
+test('a leader silenced past the rally window needs a backup Smite',()=>{
+  for(const locked of [false,true]){
+    const {g,b,j,a,c,d}=setup()
+    for(const u of [j,c,d])Object.assign(u,b.spawn)
+    Object.assign(a,{x:35,y:37,common:'smite'})
+    j.silence=g.time+(locked?8:1)
+    organizeRiver(g)
+    assert.equal(!!riverOrder(g,a),locked)
+    assert.equal(!!riverOrder(g,c),!locked)
+    assert.ok(riverOrder(g,d))
+  }
+})
+
+test('a departing boss leaves time for a nearby Smite but not the detour into attack range',()=>{
+  for(const mode of ['ready','cooldown','at departure','silence','short silence']){
+    const {g,b,p,j,a,c,d}=setup()
+    g.time=phaseOf(b).until-2
+    Object.assign(p,b.spawn)
+    b.playerHit=g.time
+    Object.assign(j,{x:37,y:23,camp:null})
+    Object.assign(a,{x:45,y:42})
+    Object.assign(c,b.spawn)
+    d.hp=1
+    if(mode==='cooldown')j.commonReady=g.time+3
+    if(mode==='at departure')j.commonReady=g.time+2
+    if(mode==='silence')j.silence=g.time+3
+    if(mode==='short silence')j.silence=g.time+1
+    organizeRiver(g)
+    assert.ok(riverOrder(g,c))
+    assert.equal(riverOrder(g,a),null)
+    assert.equal(!!riverOrder(g,j),mode==='ready'||mode==='short silence',mode)
+  }
 })
 
 test('a ranged Smite helper crosses the attack range gap before the finishing hit',()=>{

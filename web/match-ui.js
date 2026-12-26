@@ -36,6 +36,7 @@ import {economyChart} from './economy.js'
 import {bossName,nextPit} from './river.js'
 import {phaseOf,shadowSpawn,stormSpawn} from './river-clock.js'
 import {pitGuide,bindPitGuides} from './pit-guide.js'
+import {objectiveWalks} from './objective-walk.js'
 import {items,wealth,indexOf} from './equipment.js'
 import {skillForm,reportTitle} from './skill-form.js'
 import {art,cardArt,skillIcon} from './heroes.js'
@@ -337,7 +338,7 @@ function awakeningReport(g){
     ${waves?`<small>${waves} Tempest Vanguard ${waves===1?'wave':'waves'} left · First hit disables each tower for 5s</small>`:''}</caption>
     <thead><tr><th>Ally</th><th>Shield</th><th>Lightning</th></tr></thead><tbody>${rows}</tbody></table>`
 }
-function riverReport(g){
+function riverReport(g,walks){
   if(g.winner!==null)return ''
   const remaining=end=>time(secondsLeft(end,g.time))
   const {sprite,falcon,portal}=g
@@ -350,7 +351,9 @@ function riverReport(g){
     const action=soon?'Assemble':'Call attack'
     const rally=order?`<button data-rally="${key}" aria-label="${action} on ${name}" ${wait?'disabled':''}><img src="assets/signal-${soon?'gather':'attack'}.png" alt="">${wait?'Signal cooling down':action}</button>`:''
     const image=`<img src="assets/${icon}.png" alt="">`
-    const controls=unit.boss?`<div class="pit-actions"><button data-boss-guide="${key}" aria-label="${name} attacks" aria-expanded="false" aria-controls="pit-guide-${key}">Attacks</button>${rally}</div>`:rally
+    const guide=unit.boss?`<button data-boss-guide="${key}" aria-label="${name} attacks" aria-expanded="false" aria-controls="pit-guide-${key}">Attacks</button>`:''
+    const walk=walks?.button(unit,key)||''
+    const controls=guide||walk?`<div class="pit-actions">${guide}${rally}${walk}</div>`:rally
     return `<article data-pit="${key}"><small>${image}${location}</small><strong>${name}</strong><b>${state}</b>${health}${seen?smiteRow(g,unit):''}<span>${reward}</span>${controls}</article>`
   }
   const cards=g.bosses.map((b,index)=>{
@@ -539,9 +542,11 @@ export function scoreboard(dialog,g,actions){
       return
     }
     if(i===2){
-      const objectives=()=>vanguardReport(g)+riverReport(g)+buffReport(g)+clearReport(g)+waveReport(g)+structureReport(g)+timeline(g)
+      const walks=actions.running&&g.winner===null?objectiveWalks(g,actions.resume):null
+      const objectives=()=>vanguardReport(g)+riverReport(g,walks)+buffReport(g)+clearReport(g)+waveReport(g)+structureReport(g)+timeline(g)
       let pressed
       refresh=displayTable(report,objectives,()=>{
+        walks?.bind(report)
         bindPitGuides(report,g,actions.drill)
         bindCampGuide(report.querySelector('[data-jungle]'),g,actions.drill,update=>refreshCamp=update)
         for(const button of report.querySelectorAll('[data-rally]')){
