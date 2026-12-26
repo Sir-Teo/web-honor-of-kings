@@ -46,6 +46,21 @@ async function main(){
           const body=document.querySelector('#description p'),issues=[]
           if(body.clientHeight<parseFloat(getComputedStyle(body).lineHeight)-1)issues.push('no full line')
           const bounds=el=>el.getBoundingClientRect()
+          const header=[...document.querySelectorAll('.draft>header button')].filter(el=>el.offsetWidth)
+          for(const el of header){
+            const b=bounds(el)
+            if(b.width<32||b.height<34||b.top<0||b.left<0||b.right>innerWidth+1)
+              issues.push('header bounds '+(el.id||el.className))
+            if(header.some(other=>other!==el&&Math.min(b.right,bounds(other).right)-Math.max(b.left,bounds(other).left)>1))
+              issues.push('overlapping header buttons')
+            if(!el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)))
+              issues.push('blocked header '+(el.id||el.className))
+          }
+          for(const el of document.querySelectorAll('#lanePick,.recordOpen,.team h3 button,.poseTools button')){
+            if(el.offsetWidth&&bounds(el).height<24)issues.push('small touch target '+(el.id||el.className))
+          }
+          const team=bounds(document.querySelector('#teamView')),confirm=bounds(document.querySelector('.confirm button'))
+          if(team.right>confirm.left&&team.bottom>confirm.top-4)issues.push('team view too close to confirm')
           const roster=bounds(document.querySelector('.roster'))
           for(const el of document.querySelectorAll('.draftSetup button')){
             const b=bounds(el),t=bounds(body)

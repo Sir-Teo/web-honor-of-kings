@@ -169,3 +169,21 @@
   .draft:not(.teamMode) .draftSetup button{padding-inline:.45em}
   .draft:not(.teamMode) #loadoutPick img{width:1.15em;height:1.15em}
 }
+
+/* Align the draft toolbar with chat and keep touch targets usable when
+   landscape scales the surrounding labels down to fit a short screen. */
+@media (pointer:coarse){
+  .draft>header{min-height:max(35px,2.5em + 1px)}
+  .draft>header button{min-height:34px;min-width:32px}
+  .draft .bio :is(#lanePick,.recordOpen){min-height:24px}
+}
+@media (pointer:coarse) and (orientation:landscape){
+  .draft>header .selectionLeft,.draft>header .heroTools,.draft .poseTools{font-size:max(11px,1em)}
+  .draft .poseTools button{min-height:max(2.4em,28px)}
+  .draft .bio .role{font-size:max(10px,1em)}
+  .draft .team h3 button{min-height:24px;font-size:max(9px,1em);margin-block:max(-6px,-.55em) -.25em}
+}
+
+@media (pointer:coarse) and (min-aspect-ratio:4/3) and (min-width:540px) and (max-height:460px){
+  .draft:not(.teamMode) .ally{margin-block:.35em}
+}
