@@ -996,7 +996,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     liftedMove=null
     if(action)stickTap={x:e.clientX,y:e.clientY,radius,action}
     stickHome=stick.getBoundingClientRect()
-    dragStick=stickDrag(stickHome,e,settings.stickMode)
+    dragStick=stickDrag(stickHome,e,settings.stickMode,settings.stickDeadZone)
     joystick=e.pointerId
     try{stick.setPointerCapture(joystick)}catch{}
     move(e)

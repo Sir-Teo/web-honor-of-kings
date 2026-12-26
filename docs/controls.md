@@ -372,6 +372,10 @@ Run `.work/env/bin/python tools/attack_buttons.py --check --apk HonorOfKings-12.
 | Fix Visual Only | On the wheel or nearby open ground | The visible base stays put. Steering starts at your touch and the hidden center follows the same way. |
 | Fully Fixed | On the wheel | Steering uses the center of the visible wheel. |
 
+**Joystick dead zone** controls how far your thumb can drift from center before you start walking. Drag the dot in the test pad to see **Stopped** inside the blue circle and **Moving** outside it. Choose **Off** for the original response or set a radius up to 40% of the thumb’s full travel. For example, at 20% on a stick with 40 pixels of travel, moving up to 8 pixels keeps Recall active. Beyond that, your hero walks at normal speed.
+
+The zone follows the steering center in both floating modes. Returning to it stops manual steering while you keep aiming with a second finger. It has no effect on the keyboard, camera, skill aim or attack controls.
+
 The browser keeps Fully Fixed as its default. Older Follow settings map to Not Fixed. Moving the wheel in the layout editor also moves the starting area for both floating modes. The game uses the touch region from `Form_Battle_Part_Joystick`, roughly 44% of the screen width and 65% of the height from the lower left. Visible controls take priority. The browser fits this region inside the safe area and uses compact spacing in portrait.
 
 At 1136 × 640 the movement wheel is 240 units across, with a 90-unit thumb and 80 units of travel. The base mirrors a quarter sprite. The heading light mirrors a half sprite and turns with your drag. The browser uses the prefab’s 60% fade value at rest and carries the floating center when the thumb reaches its visual travel limit. The thumb and light follow screen coordinates while the movement direction accounts for the tilt of the map.
@@ -384,7 +388,7 @@ When the browser sends several finger movements together, the game uses their ti
 
 Diagonal joystick and skill drags follow the direction on screen. The controls account for the camera tilt while keeping movement speed and cast distance in map units. WASD follows the map axes, so W + D follows mid lane.
 
-All three joystick modes use the [Season 15 movement adjustment](https://www.memuplay.com/blog/honor-of-kings-s15-the-grand-venture-everything-you-need-to-know.html). A centered touch starts neutral. Once dragging, even a one-pixel turn selects a direction, and releasing the stick stops movement.
+All three joystick modes use the [Season 15 movement adjustment](https://www.memuplay.com/blog/honor-of-kings-s15-the-grand-venture-everything-you-need-to-know.html). A centered touch starts neutral. With the dead zone off, even a one-pixel drag selects a direction, and releasing the stick stops movement.
 
 ### Multitouch and rotation
 

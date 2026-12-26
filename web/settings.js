@@ -1,3 +1,4 @@
+import {maxStickZone} from './stick-zone.js'
 import {infoControls} from './assets/battle-info.js'
 import {attackControls} from './assets/attack-controls.js'
 import {wheelControls} from './assets/wheel-controls.js'
@@ -26,7 +27,7 @@ export function restoreSettings(saved){
     difficulty:'Standard',matchConfirm:false,autoReject:false,prepick:{},favorites:[],wanted:[],banPresets:[],autoBan:false,
     quality:'standard',cameraElevation:'standard',heroNames:'off',mvpPlayback:'full',keepAwake:false,battleGuide:false,shadows:true,
     target:attackControls.priority.preset,chase:attackControls.distances[attackControls.position],chaseWhenMove:attackControls.chaseWhenMove,
-    stickMode:'fixed',shopTabsRight:false,shopLayout:'classic',keyboard:'qwerty',keyLayouts:{},touchLayouts:{},
+    stickMode:'fixed',stickDeadZone:0,shopTabsRight:false,shopLayout:'classic',keyboard:'qwerty',keyLayouts:{},touchLayouts:{},
     panSpeed:.5,cameraMovement:'swipe',cameraShift:false,dynamicSensitivity:cameraSensitivity.dynamic,
     skillWheel:'normal',wheelOrigin:'fixed',cancelDelay:0,dashAim:'target',noTarget:'move',flashAim:'face',collisionWarning:false,
     skillRadius:110,aimByHero:{},castByHero:{},quickCast:false,clickCast:false,edgeCancel:false,touchCast:'release',
@@ -60,6 +61,7 @@ export function restoreSettings(saved){
   if(saved.panSpeed==='slow')next.panSpeed=cameraSensitivity.min
   if(saved.panSpeed==='fast')next.panSpeed=cameraSensitivity.max
   next.panSpeed=Math.round(100*Math.min(cameraSensitivity.max,Math.max(cameraSensitivity.min,next.panSpeed)))/100
+  next.stickDeadZone=Math.round(Math.min(maxStickZone,Math.max(0,next.stickDeadZone)))
   if(saved.preciseAttack===true)next.preciseAttack='precise'
   const strength=infoControls.visionStrength
   next.visionStrength=Math.min(strength.max,Math.max(strength.min,Math.round(next.visionStrength)))

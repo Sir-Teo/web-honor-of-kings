@@ -1,3 +1,4 @@
+import {stickZoneRow,bindStickZone} from './stick-zone.js'
 import {infoControls} from './assets/battle-info.js'
 import {attackControls} from './assets/attack-controls.js'
 import {joystickModes,joystickSlider,cameraSensitivity} from './assets/joystick.js'
@@ -220,6 +221,7 @@ export function matchFields(extra,hero){
         <small>Tap two skills to swap them, or drag any button. Portrait and landscape keep separate layouts.</small>
       </div>
       ${modeSlider('stickMode')}
+      ${stickZoneRow}
       <label>Camera movement<select name="cameraMovement" aria-describedby="cameraHelp">
         <option value="off">Off</option><option value="swipe">Swipe</option><option value="wheel">Wheel</option>
       </select></label>
@@ -434,6 +436,7 @@ export function fillPreferences(panel,settings){
     else if(sliders[el.name])bindModeSlider(el,settings[el.name])
     else el[el.type==='checkbox'?'checked':'value']=settings[el.name]
   }
+  bindStickZone(panel)
   attackLayout(panel)
   cameraOptions(panel)
   const vision=panel.querySelector('[name=visionRange]')

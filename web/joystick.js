@@ -1,3 +1,4 @@
+import {steeringActive} from './stick-zone.js'
 import {movementWheel as wheel} from './assets/joystick.js'
 import {skillAnchors} from './assets/skill-anchors.js'
 
@@ -36,13 +37,12 @@ export const floatingStick=mode=>mode==='follow'||mode==='visual'
 
 // The two floating modes use the same physical origin. Fix Visual Only
 // leaves the visible base at home while the hidden origin follows the drag.
-export function stickDrag(rect,press,mode){
+export function stickDrag(rect,press,mode,deadZone=0){
   const homeX=rect.left+rect.width/2,homeY=rect.top+rect.height/2
   const floating=floatingStick(mode)
   let cx=floating?press.clientX:homeX,cy=floating?press.clientY:homeY
   let lastX=press.clientX,lastY=press.clientY
   const travel=rect.width*wheel.travel/diameter
-  const threshold=rect.width*wheel.deadZone/diameter
   return e=>{
     // Ignore a repeated or subpixel-rounded lift. A flick can also end
     // at a new point before the browser delivers its first move.
@@ -50,11 +50,9 @@ export function stickDrag(rect,press,mode){
     lastX=e.clientX
     lastY=e.clientY
     const dx=e.clientX-cx,dy=e.clientY-cy,d=Math.hypot(dx,dy)
-    // A centered tap may round to an adjacent device pixel. Do not
-    // extend that allowance to fine turns once the thumb is moving.
-    const active=d>Math.max(threshold,e.type==='pointerdown'?.75:1e-5)
-    const ratio=active?Math.min(1,travel/d):0
-    const x=dx*ratio,y=dy*ratio
+    const active=steeringActive(d,travel,deadZone,e.type==='pointerdown')
+    const ratio=d>travel?travel/d:1
+    const x=active?dx*ratio:0,y=active?dy*ratio:0
     if(floating&&d>travel){
       cx=e.clientX-x
       cy=e.clientY-y

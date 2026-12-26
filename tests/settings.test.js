@@ -68,3 +68,9 @@ test('restored profiles own their saved layout and loadout data',()=>{
     assert.deepEqual(profile.loadouts[166].slots[0].builds[166],[1111])
   }
 })
+
+test('joystick dead zone is opt-in, bounded and restored in whole percentages',()=>{
+  for(const [value,want] of [[undefined,0],['25',0],[Infinity,0],[-3,0],[18.7,19],[90,40]]){
+    assert.equal(restoreSettings({stickDeadZone:value}).stickDeadZone,want)
+  }
+})

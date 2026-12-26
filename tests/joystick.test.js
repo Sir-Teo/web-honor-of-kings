@@ -76,3 +76,60 @@ test('camera wheel uses the smaller thumb and independent near-rim response thre
     close(v.left,30*s);close(v.top,40*s)
   }
 })
+
+test('the optional dead zone is radial and scales with actual thumb travel',()=>{
+  for(const width of [96,151.25,240,360]){
+    const box={left:8,top:22,width,height:width}
+    const x=8+width/2,y=22+width/2,r=width/3*.3
+    for(const mode of Object.keys(joystickModes)){
+      const down=point(x,y,'pointerdown')
+      const drag=stickDrag(box,down,mode,30)
+      assert.equal(drag(down).active,false)
+      assert.equal(drag(point(x+.7*r,y+.7*r)).active,false)
+      assert.equal(drag(point(x+.72*r,y+.72*r)).active,true)
+      assert.equal(drag(point(x-r-1,y)).active,true)
+      const stopped=drag(point(x-r+1,y))
+      assert.deepEqual([stopped.active,stopped.x,stopped.y],[false,0,0])
+      assert.equal(drag(point(x,y+r-1,'pointerup')).active,false)
+    }
+  }
+})
+
+test('a floating dead zone follows a displaced origin and accepts flicks beyond it',()=>{
+  const rect={left:0,top:0,width:120,height:120}
+  for(const mode of ['follow','visual']){
+    const down=point(15,60,'pointerdown')
+    const drag=stickDrag(rect,down,mode,25)
+    assert.equal(drag(down).active,false)
+    assert.equal(drag(point(95,60)).x,40)
+    assert.equal(drag(point(45,60)).active,false)
+    assert.equal(drag(point(44,60)).x,-11)
+    assert.equal(drag(point(55,60)).active,false)
+    assert.equal(drag(point(66,60,'pointerup')).x,11)
+  }
+})
+
+test('dead zone protects Recall against drift until a deliberate turn',async()=>{
+  const {Match}=await import('../web/game.js')
+  const {heroes}=await import('../web/heroes.js')
+  for(const mode of Object.keys(joystickModes)){
+    const g=new Match(heroes[0]),p=g.player
+    g.bot=g.defend=()=>{};g.wave=Infinity
+    Object.assign(p,{x:50,y:50})
+    const down=point(60,60,'pointerdown')
+    const drag=stickDrag({left:0,top:0,width:120,height:120},down,mode,20)
+    drag(down)
+    const turn=x=>{
+      const d=drag(point(60+x,60))
+      g.input.move={x:Math.sign(d.x),y:0}
+      g.tick(1/30)
+    }
+    assert.ok(g.toggleRecall(p))
+    for(const x of [1,-2,5,8])turn(x)
+    assert.ok(p.recall>g.time)
+    assert.equal(p.x,50)
+    turn(9)
+    assert.ok(!p.recall)
+    assert.ok(p.x>50)
+  }
+})
