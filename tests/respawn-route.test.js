@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match,dist} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {planStops,travelSeconds,routeDefenses} from '../web/map-route.js'
+import {planStops,travelSeconds,routeTimes,routeDefenses} from '../web/map-route.js'
 import {routeOrder,awaitingSpawn} from '../web/respawn.js'
 
 const mid={x:50,y:50},west={x:28,y:48},east={x:72,y:52}
@@ -23,6 +23,16 @@ function place(g,goal,append=false,attack=false){
   g.mapOrder(plan.stops,append)
   return plan
 }
+
+test('both arrival estimates include the wait and the queue inherits the first leg’s speed clock',()=>{
+  const g=defeated()
+  place(g,west)
+  const first=travelSeconds(g,null,true)
+  place(g,east,true,true)
+  const total=travelSeconds(g,null,true)
+  assert.ok(total>first&&first>g.player.deadUntil-g.time)
+  assert.deepEqual(routeTimes(g,null,true),{first,total})
+})
 
 test('a respawn order leaves the player at the defeat point until spawn and includes home speed in its ETA',()=>{
   const g=defeated(),p=g.player,start=g.time

@@ -234,6 +234,7 @@ test('a precise cast can still approach the marked enemy if it backs away within
   const {g,u,input,e,step}=setup(109)
   Object.assign(e,{x:54,y:50,revealed:10})
   u.stun=.15
+  g.order({x:47,y:50})
   assert.ok(requestSkill(g,1,{...forward,distance:4}))
   e.x=65
   Object.assign(g.heroes[6],{x:54,y:50})
@@ -241,6 +242,67 @@ test('a precise cast can still approach the marked enemy if it backs away within
   assert.equal(input.order?.target,e)
   assert.equal(input.order.skill,1)
   assert.equal(u.cd[1],0)
+})
+
+test('a queued cast cannot replace a newer walk, attack-move, appended stop or chase',()=>{
+  for(const command of ['walk','attack-move','append','chase']){
+    const {g,u,input,e,step}=setup(109)
+    Object.assign(e,{x:35,y:50,revealed:10})
+    u.stun=.3
+    const mana=u.mana
+    if(command==='append')g.order({x:55,y:50})
+    assert.ok(requestSkill(g,1,{x:-1,y:0,fraction:1}))
+    step(2)
+    if(command==='chase'){
+      const next=Object.assign(g.heroes[6],{x:62,y:50,revealed:10})
+      g.order(null,next)
+    }else{
+      if(command!=='append')g.order({x:55,y:50},null,false,command==='attack-move')
+      g.order({x:54,y:50},null,true)
+    }
+    const route=input.order
+    step(14)
+    assert.ok(input.order===route,command)
+    assert.ok(u.x>50,command)
+    if(command!=='chase')assert.equal(route.queue[0].goal.x,54)
+    assert.equal(pendingCast(input),null)
+    assert.equal(u.cd[1],0)
+    assert.equal(u.mana,mana)
+  }
+})
+
+test('a brief steering or attack input during control prevents a delayed approach',()=>{
+  for(const command of ['move','attack']){
+    const {g,u,input,e,step}=setup(174)
+    g.settings.skillIndicator='precise'
+    Object.assign(e,{x:65,y:50,revealed:10})
+    u.stun=.3
+    assert.ok(requestSkill(g,2,{...forward,fraction:1}))
+    if(command==='move')input.move.x=-1
+    else input.attack=true
+    step(2)
+    input.move.x=0
+    input.attack=false
+    step(14)
+    assert.equal(pendingCast(input),null)
+    assert.equal(u.x,50)
+    assert.equal(u.cd[2],0)
+  }
+})
+
+test('a newer walk still allows the marked skill if the enemy comes into reach by recovery',()=>{
+  const {g,u,input,e,step}=setup(109)
+  Object.assign(e,{x:35,y:50,revealed:10})
+  u.stun=.3
+  assert.ok(requestSkill(g,1,{x:-1,y:0,fraction:1}))
+  g.order({x:55,y:50})
+  const route=input.order
+  step(4)
+  e.x=46
+  step(6)
+  assert.ok(u.cd[1]>g.time)
+  assert.ok(input.order===route)
+  assert.equal(pendingCast(input),null)
 })
 
 test('Dian Wei keeps the marked minion when cleansing control and loses it on respawn',()=>{

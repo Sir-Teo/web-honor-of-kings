@@ -3,6 +3,7 @@ import {guardDuration} from './fountain.js'
 import {crossesRing} from './ground-route.js'
 import {mapStop,enemyRanges} from './tower-route.js'
 import {travelClock,walkReadyAt} from './travel-time.js'
+import {routeMarkers,paintRouteMarkers} from './route-markers.js'
 
 const tools=[
   ['walk','Walk','M5 18L19 4M8 4H19V15M3 13V21H11'],
@@ -47,7 +48,7 @@ export function routeDefenses(g,plan){
 
 // The active path and queued paths are stacks. Reading them backwards
 // gives a travel estimate without popping any bends from the real order.
-export function travelSeconds(g,plan,append){
+export function routeTimes(g,plan,append){
   let u=g.player
   const waiting=awaitingSpawn(g)
   // Smite can finish a camp while an attack or cast still holds the hero.
@@ -61,9 +62,11 @@ export function travelSeconds(g,plan,append){
     u={...u,...routeOrigin(g),hp:u.max,spawnedAt:at,baseGuardUntil:g.practice?0:at+guardDuration(at)}
   }
   const advance=travelClock(g,u,seconds)
+  let first
   function leg(goal,path){
     for(let i=(path?.length||0)-1;i>=0;i--)advance(path[i])
     seconds=advance(goal)
+    first??=seconds
   }
   const order=routeOrder(g)
   if(append&&order?.goal){
@@ -71,7 +74,10 @@ export function travelSeconds(g,plan,append){
     for(const stop of order.queue)leg(stop.goal,stop.path)
   }
   if(plan)for(const stop of plan.stops)leg(stop.goal,stop.path)
-  return seconds
+  return {first,total:seconds}
+}
+export function travelSeconds(g,plan,append){
+  return routeTimes(g,plan,append).total
 }
 
 function paint(ctx,plan,attack,defenses,invalid){
@@ -199,31 +205,40 @@ export function mapRoutes(panel,g,orders,bind,beforeRoute,close,locationOn,mapCh
     else if(contact||walking){
       if(!estimate||estimate.plan!==contact?.plan||estimate.goal!==order?.goal||estimate.count!==count||
         estimate.append!==append||g.time>=estimate.at+.2)
-        estimate={at:g.time,plan:contact?.plan,goal:order?.goal,count,append,time:travelSeconds(g,contact?.plan,append)}
-      const time=estimate.time
+        estimate={at:g.time,plan:contact?.plan,goal:order?.goal,count,append,...routeTimes(g,contact?.plan,append)}
+      const time=contact?estimate.total:estimate.first
       const kind=contact?.destination?.label||(!contact&&!count&&order.objectiveWalk?.name)||
         ((contact?attack:order.attackMove)?'Attack-move':'Walk')
       if(contact)contact.defenses=routeDefenses(g,contact.plan)
-      const extra=contact?.defenses.length?' · Enemy range':count&&append?' · '+count+' queued':''
+      const extra=contact?.defenses.length?' · Enemy range':
+        contact&&append&&walking?' · Add #'+(1+count+contact.plan.stops.length):
+        !contact&&count?' · '+count+' queued · ~'+Math.ceil(estimate.total)+'s total':''
       text=kind+(waiting?' · Arrive in ~':' · ~')+Math.ceil(time)+'s'+extra
     }else if(waiting)text=queue?'Tap stops in order · Leave on respawn':'Choose where to go on respawn'
     else text=queue?'Tap stops in order · Done to close':'Tap to move · Hold to preview'
     hint.classList.toggle('crossing',!!(contact?.point&&(!contact.plan||contact.defenses?.length)||warning&&g.time<until))
     if(hint.textContent!==text)hint.textContent=text
   }
-  for(const [key,button] of Object.entries(buttons))bind(button,e=>{
+  // Stop follows the same journey across legs. Undo belongs only to
+  // the last waiting stop, even if a second finger adds or removes one.
+  function routePress(key){
+    if(key!=='undo'&&key!=='stop'||buttons[key].disabled)return
+    const order=routeOrder(g)
+    if(order?.goal)return {order,last:order.queue.at(-1)}
+  }
+  for(const [key,button] of Object.entries(buttons))bind(button,(e,pressed)=>{
     if(!active||contact)return
     warning=null
     if(key==='done')return close()
     if(key==='avoid')avoid=!avoid
     else if(key==='queue')queue=!queue
     else if(key==='walk'||key==='attack')attack=key==='attack'
-    else if(beforeRoute(e,false)&&active){
-      if(key==='undo')routeOrder(g)?.queue?.pop()
-      if(key==='stop'&&routeOrder(g)?.goal)g.stopAttacks()
+    else if(pressed&&beforeRoute(e,false)&&active&&routeOrder(g)===pressed.order){
+      if(key==='stop')g.stopAttacks()
+      else if(pressed.last&&pressed.order.queue.at(-1)===pressed.last)pressed.order.queue.pop()
     }
     update()
-  })
+  },()=>routePress(key))
   function track(e){
     if(!contact||e.pointerId!==contact.id)return
     const point=locationOn(map,e.clientX,e.clientY,contact.box)
@@ -288,13 +303,21 @@ export function mapRoutes(panel,g,orders,bind,beforeRoute,close,locationOn,mapCh
     if(!contact&&(g.player.hp||waiting))commit(e,point,queue||e.shiftKey,attack||e.ctrlKey,g.player.life)
   }
   for(const name of ['pointerup','pointercancel','lostpointercapture'])map.addEventListener(name,release)
+  let badges
   // Synchronize the label and path in one paint. A fast drag can cross
   // several walls between updates of the slower scoreboard clock.
   function render(ctx){
     if(!active)return
     update()
-    if(active&&(g.player.hp||waiting)&&(avoid||contact?.point))
+    if(!active)return
+    if((g.player.hp||waiting)&&(avoid||contact?.point))
       paint(ctx,contact?.plan,attack,avoid?enemyRanges(g):contact?.defenses||[],contact?.point)
+    // Moving through a bend changes the line but not the destinations.
+    const order=routeOrder(g),goal=order?.goal,tail=order?.queue?.at(-1)
+    const count=order?.queue?.length,plan=contact?.plan
+    if(!badges||badges.goal!==goal||badges.tail!==tail||badges.count!==count||badges.plan!==plan)
+      badges={goal,tail,count,plan,marks:routeMarkers(order,plan,queue)}
+    paintRouteMarkers(ctx,badges.marks)
   }
   return {mode,render,rightClick,checkLayout,get active(){return active}}
 }

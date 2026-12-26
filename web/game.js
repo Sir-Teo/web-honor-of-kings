@@ -496,6 +496,7 @@ export class Match{
       return
     }
     if(!this.canFocus(target))return
+    if(this.input.bufferedSkill)this.input.bufferedSkill.noApproach=true
     this.lockHero(null)
     this.input.autoStopped=false
     u.route=null
@@ -521,6 +522,7 @@ export class Match{
   orderStops(stops,append){
     const u=this.player
     if(!alive(u)||u.moonUntil>this.time||!stops.length)return
+    if(this.input.bufferedSkill)this.input.bufferedSkill.noApproach=true
     // A respawn transfers the same next stop from the pending order.
     if(this.walkResult?.goal!==stops[0].goal)this.walkResult=null
     if(append&&this.input.order?.goal){
@@ -1822,7 +1824,7 @@ export class Match{
     const range=spec.fixed?spec.reach:aim&&spec.kind==='area'?reach(spec,aim):!aim&&target?Math.min(limit,dist(origin,target)):limit
     return {aim,target,v,range,indicator}
   }
-  cast(u,i,aim=null,portrait=null,selection=null,move=this.input.move){
+  cast(u,i,aim=null,portrait=null,selection=null,move=this.input.move,queued=null){
     const t=this.time
     const id=u.hero.id
     if(u.teleport||u.moonUntil>t)return false
@@ -1859,6 +1861,7 @@ export class Match{
       return false
     }
     if(u===manualHero(this)){
+      if(queued?.noApproach&&result.indicator?.approach!=null)return false
       this.input.autoTarget=null
       if(this.input.order?.skill!=null)this.input.order=null
       if(result.indicator?.approach!=null){

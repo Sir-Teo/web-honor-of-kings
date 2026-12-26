@@ -141,9 +141,11 @@ Right-click either map to walk. **M** opens the large map. **Shift + right-click
 
 Tap **+** or press **M**, then choose **Route**. Select **Walk** or **Attack-move**. Hold the map to preview the path, slide to adjust the destination and lift to start moving. Slide outside the map before lifting to cancel. You can also tap the opening lane badge, a visible Healing Dew flower or a friendly Vision Spirit. The small minimap still controls the camera.
 
-Turn on **Queue** to add several stops. Your hero starts moving as soon as you place the first stop. You can switch between Walk and Attack-move for each leg. **Undo** removes the last waiting stop. **Stop** cancels the route. **Done** closes the map and keeps the route. Reopening the map always starts on **Team signals**.
+Turn on **Queue** to add several stops. Your hero starts moving as soon as you place the first stop. You can switch between Walk and Attack-move for each leg. **Undo** removes the last waiting stop. **Stop** cancels the route. Holding Undo while adding another stop leaves the new stop alone. A held Stop applies only to the route you pressed it on. **Done** closes the map and keeps the route. Reopening the map always starts on **Team signals**.
 
-On touch screens, **Stop** appears in the center of the joystick while you follow a route. The time below it estimates travel to the final stop, including queued legs and the time before an attack or cast lets you move. Teal means Walk and amber means Attack-move. Tap **Stop** to cancel the whole route without taking a step in another direction. Drag from the same spot to steer. The control disappears when you arrive.
+On the **Route** tab, a filled **1** marks the next stop in a queue. Solid outlines mark later stops, and a dashed outline previews an addition. Teal means Walk and amber means Attack-move. Numbers update as you arrive. If the map is crowded, it prioritizes the next stop and the final destination. The first time below the map estimates arrival at stop 1. **Total** includes all queued stops. Hold a new destination to see the estimated arrival there, including any stops ahead of it.
+
+On touch screens, **Stop** appears in the center of the joystick while you follow a route. The time below it estimates travel to the final stop, including queued legs and the time before an attack or cast lets you move. Tap **Stop** to cancel the whole route without taking a step in another direction. Drag from the same spot to steer. The control disappears when you arrive.
 
 Steering or pressing Attack cancels the current route and its queued stops even during a stun. You can lift before the stun ends without resuming the old route. Looking around with the minimap keeps the route.
 
@@ -551,6 +553,8 @@ Hold **Souleater** to see the shield from up to three visible enemies, including
 The crosshair marks where you aimed. The gold ring shows which enemy will receive the skill. **Target lost · Aim again** means the mark expired. Lift to cancel or swipe to select a new target. A replacement enemy cannot take the cast while you hold still. During a short stun the queued skill keeps the same enemy. It cancels if that enemy dies, disappears or leaves the aimed region, even briefly.
 
 Consort Yu requires a hero. Daji can also select a minion or monster. When **Move to cast** appears, releasing queues a pursuit. The skill costs mana and goes on cooldown when it fires. Tap **Cancel**, steer, attack, select another skill, right-click or press Escape to cancel. The order also ends if you lose sight of the target, it dies or it leaves lock range.
+
+If you queue a skill during a short stun, then steer or give a new movement order, the skill won’t take over your route when the stun ends. It can still fire if the marked target comes into reach. Movement skills keep the direction you released.
 
 The dashed line and small circle show the walk and where the hero plans to cast. The time estimates the walk to that point if the target stays put. **In tower range · ~2.0s** means a two-second walk would end inside tower range. The estimate excludes projectile flight and any movement caused by the skill. **No path in lock range** means the game could not find a walk that keeps the target close enough. Move around the wall or aim at a different target.
 

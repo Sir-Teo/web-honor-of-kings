@@ -49,11 +49,16 @@ async function run(){
       const point=(x,y)=>({x:r.x+r.width*x/100,y:r.y+r.height*y/100,id:1})
       const tap=async({x,y})=>touch?page.touchscreen.tap(x,y):page.mouse.click(x,y)
       await press('[data-route=queue]')
+      // Even the longer Attack-move label and two arrival times must not
+      // move the destination under the next finger.
+      if(width===320)await press('[data-route=attack]')
       await tap(point(28,48))
       await press('[data-route=attack]')
       await tap(point(72,52))
       await page.waitForFunction(()=>game.input.respawnRoute?.queue.length===1)
-      assert.match(await hint.innerText(),/Arrive in ~\d+s · 1 queued/)
+      assert.match(await hint.innerText(),/Arrive in ~\d+s · 1 queued · ~\d+s total/)
+      assert.deepEqual(await map.boundingBox(),r)
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/route-return-'+width+'.png'})
       assert.ok(await page.evaluate(()=>!game.input.order&&!game.player.hp&&game.input.respawnRoute.queue[0].attackMove))
       if(touch)await press('[data-route=undo]')
       else await page.keyboard.press('Backspace')

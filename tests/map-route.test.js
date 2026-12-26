@@ -2,7 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match,dist} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {planStops,travelSeconds,routeDefenses} from '../web/map-route.js'
+import {planStops,routeTimes,travelSeconds,routeDefenses} from '../web/map-route.js'
+import {routeMarkers} from '../web/route-markers.js'
 import {openingGuide,openingStops,followOpening} from '../web/lanes.js'
 import {campWalkPlan} from '../web/camp-route.js'
 
@@ -16,6 +17,42 @@ function arrival(g){
   return g.time-start
 }
 
+test('numbered stops keep their leg type, separate preview from commitment and renumber on arrival',()=>{
+  const g=new Match(heroes[0])
+  g.order({x:33,y:67})
+  g.order({x:50,y:50},null,true,true)
+  const {order}=g.input
+  const plan=planStops(g,[{x:50,y:50}],true,false)
+  const snapshot=structuredClone(order)
+  const labels=append=>routeMarkers(order,plan,append).map(m=>[m.number,m.attack,m.preview])
+  assert.deepEqual(labels(true),[[1,false,false],[2,true,false],[3,false,true]])
+  assert.deepEqual(labels(false),[])
+  assert.deepEqual(order,snapshot)
+  const [next]=order.queue
+  Object.assign(order,order.queue.shift())
+  assert.equal(order.goal,next.goal)
+  assert.deepEqual(labels(true),[[1,true,false],[2,false,true]])
+})
+
+test('coincident corner stops keep their numbers inside the canvas without covering each other',()=>{
+  for(const x of [2,98])for(const y of [2,98]){
+    const stop={goal:{x,y}}
+    const order={...stop,queue:[stop,stop,stop]}
+    const markers=routeMarkers(order,{stops:[stop]},true)
+    assert.deepEqual(markers.map(m=>m.number),[1,2,3,4,5])
+    for(const [i,{label}] of markers.entries()){
+      assert.ok(label.x>=18&&label.y>=18&&label.x<=462&&label.y<=462)
+      for(const other of markers.slice(0,i))
+        assert.ok(Math.hypot(label.x-other.label.x,label.y-other.label.y)>=36)
+    }
+    order.queue=Array(40).fill(stop)
+    const crowded=routeMarkers(order,{stops:[stop]},true)
+    assert.equal(crowded[0].number,1)
+    assert.equal(crowded.at(-1).number,42)
+    assert.equal(crowded.at(-1).preview,true)
+  }
+})
+
 test('all heroes leave the spring at the predicted speed and reach two stops on time',()=>{
   for(const hero of heroes){
     const g=new Match(hero)
@@ -24,7 +61,11 @@ test('all heroes leave the spring at the predicted speed and reach two stops on 
     const plan=planStops(g,points,false,false)
     const seconds=travelSeconds(g,plan,false)
     assert.ok(!g.input.order&&!g.player.route)
-    for(const point of points)g.order(point,null,true)
+    g.order(points[0])
+    const first=travelSeconds(g,null,true)
+    g.order(points[1],null,true)
+    assert.ok(first<seconds)
+    assert.deepEqual(routeTimes(g,null,true),{first,total:seconds})
     assert.equal(travelSeconds(g,null,true),seconds)
     const actual=arrival(g)
     assert.ok(Math.abs(actual-seconds)<.06,hero.name+' '+actual+' vs '+seconds)

@@ -146,11 +146,14 @@ export function advanceSkill(g){
   const q=checkSkillRequest(g)
   if(!q)return
   const {input,player:u,time:t}=g,{i,portrait}=q
+  // A short steering or attack gesture can end before recovery. Keep the
+  // skill if it can fire in place, but never reclaim movement from the user.
+  if(input.move.x||input.move.y||input.attack)q.noApproach=true
   if(motionBlocksSkill(u,i,t)||controlLock(u,t,'skill'))return
   // Consume before casting. Match.cast rechecks the original gesture
   // from the landing position before spending mana or approaching.
   input.bufferedSkill=null
-  if(g.cast(u,i,q.aim,portrait,q.selection,q.move)&&input.order?.skill===i){
+  if(g.cast(u,i,q.aim,portrait,q.selection,q.move,q)&&input.order?.skill===i){
     // A finger can still be down on Cancel when a queued cast starts
     // approaching its target. Only this specific order inherits the tap.
     q.pursuit=input.order

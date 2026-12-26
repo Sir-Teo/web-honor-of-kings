@@ -2526,7 +2526,13 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
 #signalMap .routeTools [aria-pressed=true]{box-shadow:inset 3px 0 currentColor;border-color:currentColor}
 #signalMap .routeTools [data-route=done]{background:#184d6b}
 #signalMap .routeTools [data-route=stop]:enabled{color:#ffb0a9}
-#signalMap.routing small{font-size:.95em;font-variant-numeric:tabular-nums}
+/* Reserve two lines so an arrival time or range warning cannot move the
+   map under a held finger on narrow phones. */
+#signalMap.routing small{
+  display:grid;place-items:center;min-width:0;min-height:2.4em;line-height:1.15;text-wrap:balance;
+  font-size:.95em;font-variant-numeric:tabular-nums;color:#e3f2ff;
+  background:#071c34e6;border-radius:.35em
+}
 #signalMap.routing canvas{border-color:#86decf}
 #signalMap.routing small.crossing{color:#ffb09d}
 @media(max-width:580px){#signalMap nav button{font-size:13px;padding:.35em .65em}}
