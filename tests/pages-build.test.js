@@ -283,3 +283,30 @@ test('a lobby cached by an older worker survives a failed upgrade and migrates o
   assert.deepEqual(requests.sort(),['','manifest.json'])
   assert.ok(!entries.has(scope+'manifest.json'))
 })
+
+test('a first visit retries a broken or out-of-sync manifest when the lobby is ready',async()=>{
+  const listing=await listed({'app.js':'start'})
+  for(const bad of ['{"app.js":',null,await listed({'app.js':'older'})]){
+    const files={'app.js':'start','manifest.json':listing}
+    const {activate,warm,visit,request,requests,net}=worker(files)
+    files['manifest.json']=bad
+    // The page may request its lobby assets before activation finishes.
+    const installing=activate()
+    files['manifest.json']=listing
+    await Promise.all([installing,warm(['app.js'])])
+    assert.equal(requests.filter(path=>path==='manifest.json').length,2)
+    net.online=false
+    assert.equal((await visit()).text,files['index.html'])
+    assert.equal((await request('app.js')).text,'start')
+  }
+})
+
+test('an unavailable first manifest does not trigger a new retry per asset',async()=>{
+  const files={'manifest.json':'{}','app.js':'start','hero.png':'art'}
+  const {activate,warm,request,requests}=worker(files)
+  await activate()
+  await warm(['app.js'])
+  assert.equal((await request('app.js')).text,'start')
+  assert.equal((await request('hero.png')).text,'art')
+  assert.equal(requests.filter(path=>path==='manifest.json').length,2)
+})

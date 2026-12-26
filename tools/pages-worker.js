@@ -60,7 +60,7 @@ async function cachedVersion(){
 
 // The entry page and manifest can reach a CDN edge at different times.
 // Keep the last working pair until the new page names this exact listing.
-function refresh(page){
+function refresh(page,allowRetry=true){
   const previous=cachedVersion()
   const update=Promise.all([page.then(r=>r.clone()),fetch(listing,{cache:'no-cache'}),previous])
     .then(async([entry,response,old])=>{
@@ -70,7 +70,9 @@ function refresh(page){
       const hash=await digest(await response.clone().arrayBuffer())
       // Older pages lack the revision tag. They can still fill the asset
       // cache, but cannot replace a verified page and listing.
-      if(await revision(entry.clone())!==hash)return old.files??files
+      const expected=await revision(entry.clone())
+      if(!expected)return old.files??files
+      if(expected!==hash)return old.files
       if(manifest!==update)return files
       // The page is the pointer to its immutable listing. A failed write
       // at either step must leave the old page and all its assets usable.
@@ -84,10 +86,10 @@ function refresh(page){
         if(!stored)await (await caches.open(store)).delete(key)
       }
       return files
-    }).catch(async()=>{
-      const {files}=await previous
-      // Retry after a transient failure during a first installation.
-      if(!files&&manifest===update)manifest=null
+    }).catch(async()=>(await previous).files).then(files=>{
+      // A host may send a broken response instead of rejecting the fetch.
+      // Allow one retry, without re-fetching for every asset during an outage.
+      if(!files&&allowRetry&&manifest===update)manifest=null
       return files
     })
   manifest=update
@@ -112,8 +114,12 @@ async function keep(path,hash,response){
   if(await digest(bytes)!==hash)return
   await put(keyFor(path,hash),new Response(bytes,{headers:type?{'Content-Type':type}:{}}))
 }
-function currentManifest(){
-  if(manifest===null)return refresh(fetch(index,{cache:'no-cache'}))
+async function currentManifest(){
+  // A lobby message can arrive during activation. Wait for that response
+  // before deciding whether we need the shared retry.
+  const files=await manifest
+  if(files)return files
+  if(manifest===null)return refresh(fetch(index,{cache:'no-cache'}),false)
   return manifest??=cachedVersion().then(version=>version.files)
 }
 // Use the normal byte check for pre-activation requests and the bundled
