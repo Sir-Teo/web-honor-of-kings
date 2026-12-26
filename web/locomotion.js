@@ -1,6 +1,6 @@
 import {movementScale} from './movement.js'
 export {walkGround} from './ground-motion.js'
-import {latestSignal} from './signals.js'
+import {latestSignal} from './signal-clock.js'
 import {restTiming,spearRunRates} from './assets/hero-transitions.js'
 
 // Preserve the APK's authored cadence at base speed. Hovering rigs and

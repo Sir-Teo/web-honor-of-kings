@@ -5,7 +5,7 @@ import {copyFileSync,mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} fr
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import vm from 'node:vm'
-import {build,chunkGraph,fileHashes,packAssets} from '../tools/build.mjs'
+import {build,chunkGraph,fileHashes,packAssets,verifyGameEntries} from '../tools/build.mjs'
 import {loadMotion} from '../web/motion-data.js'
 import {loadTerrain} from '../web/terrain-data.js'
 
@@ -40,6 +40,17 @@ test('the build refuses to replace a folder it did not create',t=>{
   writeFileSync(join(out,'notes.txt'),'keep')
   assert.throws(()=>build(out),/not created by this tool/)
   assert.equal(readFileSync(join(out,'notes.txt'),'utf8'),'keep')
+})
+
+test('the built draft and match must both initialize in a fresh module graph',t=>{
+  const out=folder(t),client=join(out,'client.mjs'),battle=join(out,'battle.mjs')
+  writeFileSync(client,'export function draft(){}')
+  writeFileSync(battle,'export function start(){}')
+  verifyGameEntries(client,battle)
+  writeFileSync(battle,'throw Error("battle startup failed")')
+  assert.throws(()=>verifyGameEntries(client,battle),/battle startup failed/)
+  writeFileSync(client,'var range=shapes[0],shapes=[3];export function draft(){}')
+  assert.throws(()=>verifyGameEntries(client,battle),/TypeError/)
 })
 
 test('the asset list skips the page, the worker and the repository, and chunks include shared imports',t=>{

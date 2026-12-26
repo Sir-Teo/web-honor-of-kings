@@ -2,7 +2,7 @@
 // serve web/ directly and never need this step.
 import {spawnSync} from 'node:child_process'
 import {createHash} from 'node:crypto'
-import {cpSync,existsSync,mkdirSync,readFileSync,readdirSync,rmSync,writeFileSync} from 'node:fs'
+import {cpSync,existsSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,renameSync,rmSync,writeFileSync} from 'node:fs'
 import {extname,join,resolve,sep} from 'node:path'
 import {fileURLToPath,pathToFileURL} from 'node:url'
 import {packMotion} from '../server-motion.js'
@@ -60,13 +60,39 @@ function esbuild(args){
   return stdout
 }
 
+// A split bundle can evaluate a cycle in a different order from the
+// source modules. Load the same two entries as a fresh Start Battle.
+export function verifyGameEntries(client,battle){
+  const check=spawnSync(process.execPath,['--input-type=module','-e',`
+    try {
+      const {draft}=await import(process.argv[1])
+      const {start}=await import(process.argv[2])
+      if(typeof draft!=='function'||typeof start!=='function')throw Error('Missing draft or start')
+    }catch(error){
+      console.error(error)
+      process.exitCode=1
+    }`,pathToFileURL(client).href,pathToFileURL(battle).href],{encoding:'utf8'})
+  if(check.status!==0)throw Error('Cannot initialize built game modules\n'+(check.error?.message||check.stderr))
+}
+
 export function build(out){
   // Only ever replace a directory that an earlier build created.
   if(existsSync(out)&&readdirSync(out).some(name=>name!=='.git')&&!existsSync(join(out,marker)))
     throw Error(out+' is not empty and was not created by this tool')
   mkdirSync(out,{recursive:true})
-  // The output can be a checkout of the Pages branch. Keep its repository.
-  for(const name of readdirSync(out))if(name!=='.git')rmSync(join(out,name),{recursive:true,force:true})
+  // Validate the new site before replacing a working build. The output
+  // can be a checkout of the Pages branch, so leave its repository alone.
+  const old=readdirSync(out).filter(name=>name!=='.git')
+  const stage=mkdtempSync(resolve(out,'.build-'))
+  try{
+    const result=buildSite(stage)
+    for(const name of old)rmSync(join(out,name),{recursive:true,force:true})
+    for(const name of readdirSync(stage))renameSync(join(stage,name),join(out,name))
+    return result
+  }finally{rmSync(stage,{recursive:true,force:true})}
+}
+
+function buildSite(out){
   cpSync(join(web,'assets'),join(out,'assets'),{recursive:true,filter:file=>extname(file)!=='.js'})
   const clips=packAssets(out)
 
@@ -77,6 +103,7 @@ export function build(out){
     .map(([file,info])=>[resolve(web,file),{...info,imports:info.imports.map(i=>({...i,path:resolve(web,i.path)}))}]))
   rmSync(meta)
   const find=name=>Object.keys(outputs).find(file=>outputs[file].entryPoint===name)
+  verifyGameEntries(find('client.js'),find('battle.js'))
   const entry=find('main.js'),startup=chunkGraph(outputs,entry)
   const draft=chunkGraph(outputs,find('client.js')).filter(file=>!startup.includes(file))
   const match=chunkGraph(outputs,find('battle.js')).filter(file=>!startup.includes(file)&&!draft.includes(file))

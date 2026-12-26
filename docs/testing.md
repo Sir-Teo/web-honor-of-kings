@@ -347,6 +347,8 @@ Run `node tools/build.mjs` to write the GitHub Pages site to `dist/`, or pass an
 
 The build splits the scripts so the lobby loads on its own, combines the stylesheets and stores the map and animations in the packed formats that `server.js` negotiates. A service worker keeps assets between visits. It checks each file against the hash in `manifest.json` before storing it and drops files that a new deployment replaced. Serve the folder over HTTPS or from localhost to include the worker. Run `node --test tests/pages-build.test.js` to check the packing and the cache.
 
+Before replacing a previous build, the tool loads the bundled hero selection and match modules in a fresh Node process. This catches startup errors that depend on the order of imports in the bundled scripts. If either module fails to load, the build exits with an error and keeps the previous output.
+
 ## Live performance
 
 To measure startup, use a fresh browser profile and record requests up to the appearance of `#play`. `main.js` starts the lobby. Hero selection, history, equipment and settings load on first use. The touch editor and its effects wait until you open **Customize touch layout**, even when starting a match with a saved layout. Measure the first visit to each screen separately. When testing shortcuts or counting elements, wait for the destination, such as `.roster`, after choosing a mode. `tests/lobby-loading.cjs` delays the actual modules and checks that an abandoned load cannot replace another screen.

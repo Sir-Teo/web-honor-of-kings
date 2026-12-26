@@ -16,6 +16,8 @@ import {laneShareRadius} from './farming.js'
 import {smiteResponse} from './objective-smite.js'
 import {assignObjective,updateObjective,guardTarget} from './objective-response.js'
 import {rememberMessage} from './team-messages.js'
+import {signalCooling} from './signal-clock.js'
+export {latestSignal,signalCooling} from './signal-clock.js'
 
 export const urgency=d=>d.kind==='base'?3:d.tier===1?2:1
 
@@ -37,9 +39,6 @@ export const commands=[
 export const reports=[['missing','Enemy missing','shift+j'],['coming','On my way','shift+u']]
 export const signalChoices=[...commands,...reports]
 export const specialSignals=['brush','buff','wounded','invade',...reports.map(([type])=>type)]
-// Notices share the radio and its cooldown. The squad keeps its last order.
-export const latestSignal=g=>g.signalReport??g.call
-export const signalCooling=g=>latestSignal(g)?.ready>g.time
 
 export function signalIcon(call){
   if(call.invasion)return 'invade'
