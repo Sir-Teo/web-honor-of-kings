@@ -1321,16 +1321,19 @@ dialog:has(.gallery){
 #editBuild,#viewOwned,#bindItem{float:right;margin-left:.4em;color:var(--gold);padding:.45em .65em}
 .build:not([hidden]),.slots{display:flex;align-items:center;gap:.38em}
 .build{background:#06152999;padding:.5em 1em;justify-content:center}
-.build select{background:#0e2844;color:white;border:1px solid #8cb7e36b;padding:.45em;font:inherit;max-width:30%}
+.build select{background:#0e2844;color:white;border:1px solid #8cb7e36b;padding:.45em;font:inherit;min-width:0;max-width:30%}
 .build img,.slots button{width:clamp(29px,min(9vw,10dvh),52px);aspect-ratio:1;display:block}
 .slots button{padding:0}
 .slots [aria-pressed=true]{outline:2px solid var(--gold)}
 .slots img{width:100%}
 #resetBuild{padding:.45em .65em}
-@media(max-width:530px){
+/* The six build slots fit beside the hero on a short landscape screen.
+   A second row here can push the Back button below the dialog. */
+@media(max-height:320px){.build{padding-inline:.2em}}
+@media(max-width:530px) and (min-height:321px),(max-width:439px){
   .build{flex-wrap:wrap;padding:.45em .2em}
   .slots{order:1;width:100%;justify-content:center}
-  .slots button{width:12vw}
+  .slots button{width:min(12vw,11dvh)}
   .build select{max-width:55%}
 }
 

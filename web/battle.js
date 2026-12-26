@@ -487,26 +487,28 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(cancelBox)status.parentElement.style.removeProperty('--aim-room')
     cancelBox=null
   }
-  function clearCombat(keepStick=false){
+  function clearCombat(keepStick=false,keepKeys=false){
     lockNotice=null
     endBarChoice()
     cancelLearning()
     endSteering()
     precision.clear()
     stopAim()
-    attacks.clear();held.clear();attackPointers.clear();feedback.clear();presses.clear()
+    attacks.clear();attackPointers.clear();feedback.clear();presses.clear()
+    if(keepKeys){
+      for(const key of held)if(!moveKeys.includes(key))held.delete(key)
+    }else held.clear()
     g.input.bufferedSkill=g.input.bufferedAttack=null
     setAttackMode(null)
-    if(!keepStick||joystick==null){
-      movement.clear()
-      resetStick()
-    }
+    if(keepStick&&joystick!=null||held.size)return
+    movement.clear()
+    resetStick()
   }
-  function clear({keepRoute=false,keepStick=false}={}){
+  function clear({keepRoute=false,keepStick=false,keepKeys=false}={}){
     live.close()
     statuses.close()
     comparison.hide()
-    clearCombat(keepStick)
+    clearCombat(keepStick,keepKeys)
     panField.release()
     stopRecall()
     calls.close()
@@ -634,6 +636,12 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(typeof aimOwner==='string'&&portraitCast(previewSlot)&&g.input.shape!==burst&&
        (portraits.target||e.target.closest('#portraits')))portraits.at(e.clientX,e.clientY)
   },{signal,capture:true})
+  // On hybrid devices the hand doing the shopping need not be the one
+  // steering. A layout switch here would clear movement before shop().
+  function shoppingWhileMoving(e){
+    return e.target.closest('#shop,#purchaseArea')&&
+      (joystick!=null||moveKeys.some(k=>held.has(k))||g.input.order?.goal)
+  }
   root.addEventListener('pointerdown',e=>{
     if(paused||cancelWithRightClick(e))return
     if(e.pointerType==='touch')view.touchSample?.(e.timeStamp)
@@ -643,7 +651,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(tip.browsing)tip.hide()
     // Switching from the keyboard to a finger (or back to a mouse)
     // must not close the destination map underneath the new pointer.
-    if(picker.contains(e.target)||e.target.closest('#signalMap'))return
+    if(picker.contains(e.target)||e.target.closest('#signalMap')||shoppingWhileMoving(e))return
     const returning=e.pointerType==='touch'&&desktop()
     // A browser can snap a finger on the blank edge of the desktop dock
     // to the nearby Stats button. Check the actual contact before reflow.
@@ -702,7 +710,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     else combatPress(e,nearby)
   },{signal,capture:true})
   root.addEventListener('click',e=>{
-    if(!paused&&desktop()&&!e.target.closest('#signalMap')&&
+    if(!paused&&desktop()&&!e.target.closest('#signalMap')&&!shoppingWhileMoving(e)&&
       (e.pointerType==='touch'||e.sourceCapabilities?.firesTouchEvents))layout(false)
   },{signal,capture:true})
   overlay.addEventListener('wheel',e=>{
@@ -862,10 +870,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   const {refresh:refreshShop,buy:buyOffer,inspect:inspectOffer}=quickBuy(root,g,settings,beforeCommand,bindCommand,shop)
   function shop(initialRecipe){
     if(g.winner!==null)return
-    // Keep a route to a ground destination, but release held combat inputs
-    // while focus belongs to the shop. Practice still freezes the field.
+    // Keep only steering that already belongs to the field. An undecided
+    // tap on a bar or the route stop must not fire through the catalog.
     if(g.practice)pauseMatch()
-    else clear({keepRoute:true})
+    else clear({keepRoute:true,keepStick:!stickTap,keepKeys:true})
     liveMenu=equipment(dialog,settings,{player:p,time:g.time,game:g,onSave:save,initialRecipe,
       liveClock:!g.practice&&matchTime,beforeCommand,onClose:()=>{refreshShop();resume()}})
   }
@@ -924,7 +932,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     else bindCommand(button,use,snapshot)
     utilities.set(key,use)
   }
-  bindUtility(moon,'n',()=>{if(useActive(g,p))stopAim()})
+  bindUtility(moon,'n',()=>{
+    // Only Moonguard prevents casting. Other items can be used mid-aim.
+    if(useActive(g,p)&&(!p.hp||p.moonUntil>g.time))stopAim()
+  })
   bindUtility(roam,'y',()=>activateRoam(g,p))
   let roamHover=false
   roam.addEventListener('pointerenter',e=>{roamHover=e.pointerType==='mouse'},{signal})

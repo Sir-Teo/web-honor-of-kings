@@ -3,7 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {beginPortal,portalTick,botPortal} from '../web/portal.js'
+import {beginPortal,interruptTravel,portalTick,botPortal} from '../web/portal.js'
 import {open} from '../web/nav.js'
 
 function match(){
@@ -128,6 +128,54 @@ test('damage, movement, stun and a destroyed target interrupt without spending t
     assert.equal(g.portal.ready,0)
     assert.equal(p.x,g.sprite.x+step,event)
   }
+})
+
+test('portrait and health-bar taps during portal travel only lock, even if interrupted before the next step',()=>{
+  for(const source of ['portrait','bar'])for(const event of ['Hit','Moved','Canceled','continue']){
+    const {g,p,tower}=unlocked()
+    const enemy=Object.assign(g.heroes[5],{x:p.x+1,y:p.y,revealed:100})
+    Object.assign(g.settings,{autoAttack:false,tapHealthBars:true})
+    assert.ok(beginPortal(g,p,tower))
+    assert.equal(g.tapLock(enemy,source),false)
+    assert.ok(!g.input.bufferedAttack)
+    if(event==='Hit')g.later(enemy,1/30,()=>g.hurt(enemy,p,5,false,true))
+    if(event==='Moved')g.input.move.x=1
+    if(event==='Canceled')interruptTravel(g,p,event)
+    const x=p.x
+    g.tick(1/30)
+    assert.equal(g.lockedHero(),enemy)
+    assert.equal(p.attackAt,undefined)
+    assert.equal(!!g.portal.channel,event==='continue')
+    if(event!=='continue')assert.equal(g.travelHint.reason,event)
+    assert.equal(p.x>x,event==='Moved')
+    // A subsequent Attack command still breaks travel and uses that lock.
+    g.input.move.x=0
+    Object.assign(g.input,{attack:true,attackPressed:true,attackMode:'basic'})
+    g.tick(1/30)
+    assert.equal(g.portal.channel,null)
+    assert.equal(p.lastStrike?.target,enemy)
+  }
+})
+
+test('canceling the portal resumes automatic targeting without the previous tap’s follow-up',()=>{
+  const {g,p,tower}=unlocked()
+  const prior=Object.assign(g.heroes[5],{x:p.x+1,y:p.y,revealed:100})
+  g.settings.autoAttack=true
+  Object.assign(g.input,{attack:true,attackPressed:true,attackMode:'basic',hover:prior})
+  g.tick(1/30)
+  const first=p.attackAt
+  Object.assign(g.input,{attack:false,attackMode:null,hover:null})
+  for(let n=0;n<18;n++)g.tick(1/30)
+  assert.equal(g.input.autoTarget?.target,prior)
+  assert.ok(beginPortal(g,p,tower))
+  g.tick(1/30)
+  prior.invulnerable=g.time+2
+  const next=Object.assign(g.heroes[6],{x:p.x+2,y:p.y,revealed:100})
+  interruptTravel(g,p,'Canceled')
+  for(let n=0;n<30&&p.attackAt===first;n++)g.tick(1/30)
+  assert.ok(p.attackAt>first)
+  assert.equal(p.lastStrike.target,next)
+  assert.equal(g.input.autoTarget,null)
 })
 
 test('the portal closes when the sprite returns and permanently at ten minutes',()=>{

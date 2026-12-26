@@ -118,7 +118,33 @@ async function check(){
       }
       await press('#editBuild')
       assert.ok(!await page.isVisible('.gearDetail'))
+      // Short landscape screens must keep Back and a row of goods
+      // accessible under the live status, even with five-digit gold.
+      if(hasTouch){
+        await page.setViewportSize({width:440,height:260})
+        await page.evaluate(()=>game.player.gold=15000)
+        await page.waitForFunction(()=>/^\d{5} gold/.test(document.querySelector('.equipment header strong').textContent))
+        assert.ok(await page.evaluate(()=>{
+          const dialog=document.querySelector('dialog[open]').getBoundingClientRect()
+          return document.querySelector('.goods').clientHeight>=50&&
+            [...document.querySelectorAll('.slots button,#resetBuild,#editBuild,#shopPresets,#resume')].every(b=>{
+              const r=b.getBoundingClientRect()
+              return r.left>=dialog.left&&r.right<=dialog.right&&r.bottom<=dialog.bottom&&
+                b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+            })
+        }))
+      }
       await press('#editBuild')
+      if(hasTouch){
+        for(const mode of ['compact','detailed','classic']){
+          await press('#shopLayout')
+          await press('#shopLayouts [data-layout='+mode+']')
+          assert.ok(await page.evaluate(()=>document.querySelector('.goods').clientHeight>=50&&
+            [...document.querySelectorAll('.shopState,.equipment header,.shopCatalog,.gearDetail')].every(el=>
+              el.scrollWidth<=el.clientWidth+1)),mode)
+        }
+        await page.setViewportSize(viewport)
+      }
       await checkBounds(true)
       await press('#resume')
       await page.reload()

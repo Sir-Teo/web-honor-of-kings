@@ -350,6 +350,39 @@ test('automatic follow-up stays on the tapped enemy across windups until a new c
   assert.equal(g.input.autoTarget,null)
 })
 
+test('a short command during stun clears the automatic preference without clearing a manual lock',()=>{
+  for(const command of ['move','attack','minion','none','locked']){
+    const {g,p,e}=duel({autoAttack:true,target:'absolute'})
+    const tick=()=>g.tick(1/30)
+    Object.assign(g.input,{attack:true,attackMode:'basic',attackPressed:true,hover:e})
+    tick()
+    const first=p.attackAt
+    Object.assign(g.input,{attack:false,attackMode:null,hover:null})
+    for(let n=0;n<18;n++)tick()
+    assert.equal(g.input.autoTarget?.target,e)
+    const next=Object.assign(g.heroes[6],{x:48,y:50,hp:500})
+    e.invulnerable=g.time+2
+    p.stun=g.time+.2
+    if(command==='locked')assert.ok(g.lockHero(e))
+    if(command==='move'||command==='locked')g.input.move.x=1
+    if(command==='attack'||command==='minion')
+      Object.assign(g.input,{attack:true,attackPressed:true,attackMode:command==='attack'?'basic':'minion',hover:next})
+    tick()
+    assert.equal(p.x,50)
+    assert.ok(!g.input.bufferedAttack)
+    g.input.move.x=0
+    Object.assign(g.input,{attack:false,attackMode:null,hover:null})
+    for(let n=0;n<30&&p.attackAt===first;n++)tick()
+    if(command==='none'||command==='locked'){
+      assert.equal(p.attackAt,first)
+      assert.equal(command==='locked'?g.lockedHero():g.input.autoTarget?.target,e)
+    }else{
+      assert.equal(g.input.autoTarget,null,command)
+      assert.equal(p.lastStrike?.target,next,command)
+    }
+  }
+})
+
 test('automatic follow-up drops stale targets and never adopts an auxiliary attack',()=>{
   for(const change of ['lock','stop','range','life','hidden','off','aim','minion','death']){
     const {g,p,e}=duel({autoAttack:true})

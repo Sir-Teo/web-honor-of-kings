@@ -49,7 +49,7 @@ The desktop action bar sits at the bottom center. To steer continuously, hold th
 
 A dashed line ends where your hero expects to enter attack range. **Walk · ~1.4s** estimates how long it will take to get there. The line updates as the target moves. With **Incoming shot warnings** on, orange marks an approach that enters or crosses an enemy firing circle. Minion cover can change who takes the shot.
 
-Losing sight of an enemy or losing the ability to target them ends a chase even while you’re stunned or winding up an attack. Regaining sight won’t restart it. Right-click the enemy again to pursue. Tapping a movement key or Attack during a short stun also cancels the chase. A brief **Chase stopped** message explains an unexpected stop when no higher-priority message is showing.
+Losing sight of an enemy or losing the ability to target them ends a chase even while you’re stunned or winding up an attack. Regaining sight won’t restart it. Right-click the enemy again to pursue. Tapping a movement key or Attack during a short stun also cancels the chase. The same input clears the previous automatic follow-up target. A manual lock stays in place. A brief **Chase stopped** message explains an unexpected stop when no higher-priority message is showing.
 
 After a sustained stun, a right-click pursuit expires so your hero won’t automatically run back into danger. This adapts the [post-control attack adjustment](https://blog.tradigame.com/2026/06/12/honor-of-kings-season-15-battlefield-adjustment-update/) to desktop. The browser uses an estimated half-second of continuous stun since the command. A new right-click restarts that timer. Ground movement, held buttons, portrait locks and queued skills remain independent.
 
@@ -237,7 +237,7 @@ With **Not Fixed** or **Fix Visual Only**, a bar over open ground in the joystic
 | Aim one skill at another hero | Drag the skill to their portrait | Hold the skill key and point at their portrait |
 | Clear the lock | Tap the gold portrait again | Click it again or press **X** to stop pursuit too |
 
-A tap orders one basic attack if the enemy is in reach and your swing is ready or within its 150 ms buffer. **Auto basic attack** allows follow-up hits. If the enemy is too far away, the tap only locks them. Hold **Attack** to approach within your chase setting. On desktop, **L** cycles locks without ordering a swing.
+A tap orders one basic attack if the enemy is in reach and your swing is ready or within its 150 ms buffer. **Auto basic attack** allows follow-up hits. If the enemy is too far away, the tap only locks them. During Recall, Teleport or a lane portal channel, tapping an enemy portrait or health bar also sets only the lock. Even if the channel ends early, that tap won’t start an attack. Hold **Attack** to approach within your chase setting. On desktop, **L** cycles locks without ordering a swing.
 
 On touch, the attack uses the moment you lift your finger. Dragging away from a portrait cancels the tap, even if you slide back. If the enemy disappears during a tap, tap again when they return. Browser toolbar changes keep the portrait under your finger while you tap or aim a skill. When you drag onto **Cancel**, the circle stays put and nearby portraits move clear if the toolbar changes. You can still drag back to a portrait before lifting.
 
@@ -463,14 +463,15 @@ On the [Teleport destination map](map.md#river-objectives-and-portal), hold and 
 
 Keep a thumb on the stick and tap Recovery or Gao Changgong’s Shadow with another finger. For Recall or Teleport, return the stick to center first because movement interrupts the channel. If you’re still steering or holding Attack, a prompt tells you which control to release. Then tap Recall or the selected destination again. A quick attack or stick flick you already released won’t cancel a newer channel. These taps work with skill descriptions on or off. Sliding away and back cancels a tap on these controls, a quick purchase or a skill upgrade.
 
-When the browser toolbar moves or the phone’s safe area changes, finish your gesture normally. The next gesture uses the new layout.
+When the browser toolbar moves or the phone’s safe area changes, most controls stay under your finger until you lift it. The next gesture uses the new layout.
 
 | While you’re holding… | What stays in place |
 | --- | --- |
 | Movement, aim or Attack | The joystick, Cancel circle and camera controls stay under your fingers. You can keep steering, aiming and attacking. |
 | Recovery, Recall, equipment skills, Shadow, Teleport or a skill upgrade | The button stays in place until you release it. |
 | Quick Buy | Both offers stay in place until the last finger lifts. |
-| The minimap or a team signal | The map stays in place until the last finger using it lifts. |
+| The minimap or a quick signal on it | The minimap stays in place until the last finger using it lifts. |
+| A signal or route on the expanded map | If the map shifts, **Map moved · Tap again** cancels the old gesture. Tap the new location to continue. |
 
 If the game buys an item or upgrades a skill automatically during a tap, releasing the button won’t spend gold or a skill point twice.
 

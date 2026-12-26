@@ -120,7 +120,7 @@ function paint(ctx,plan,attack,defenses,invalid){
   ctx.restore()
 }
 
-export function mapRoutes(panel,g,orders,bind,beforeRoute,close,locationOn){
+export function mapRoutes(panel,g,orders,bind,beforeRoute,close,locationOn,mapChange){
   const map=panel.querySelector('canvas'),hint=panel.querySelector('small')
   const signals=panel.querySelector('div')
   const bar=document.createElement('div')
@@ -252,8 +252,16 @@ export function mapRoutes(panel,g,orders,bind,beforeRoute,close,locationOn){
     update()
   })
   map.addEventListener('pointermove',track)
+  function checkLayout(){
+    const reason=contact&&mapChange(contact.box)
+    if(!reason)return
+    contact=null
+    fail(reason)
+    return true
+  }
   function release(e){
     if(!contact||contact.id!==e.pointerId)return
+    if(e.type==='pointerup'&&checkLayout())return
     if(e.type==='pointerup')track(e)
     const {life,point,destination}=contact
     contact=null
@@ -288,5 +296,5 @@ export function mapRoutes(panel,g,orders,bind,beforeRoute,close,locationOn){
     if(active&&(g.player.hp||waiting)&&(avoid||contact?.point))
       paint(ctx,contact?.plan,attack,avoid?enemyRanges(g):contact?.defenses||[],contact?.point)
   }
-  return {mode,render,rightClick,get active(){return active}}
+  return {mode,render,rightClick,checkLayout,get active(){return active}}
 }

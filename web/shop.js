@@ -1,5 +1,6 @@
 import {chooseReplacement} from './shop-replace.js'
 import {changeSummary} from './gear-change.js'
+import {bindShopStatus} from './shop-status.js'
 import {wingPassive} from './movement.js'
 import {onPanelClose} from './dialog.js'
 import {matchSecond} from './match-clock.js'
@@ -68,6 +69,7 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
   const list=$('.goods'),footer=$('footer'),panel=$('.equipment'),detail=$('.gearDetail')
   $('header .gold').onclick=onClose
   const clock=$('header time')
+  const status=clock&&bindShopStatus(game,$('header strong'))
   let balance,bag,state,bonus,wing,roamGap,updatePresets,updateReport,replacement
   // Catalog prices change with gear and exchange deadlines. Between
   // those changes income only matters at an affordable price crossing.
@@ -177,7 +179,7 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
         slot=0
         render()
         presets.focus()
-      })
+      },status)
     }
   }
   function updatePlan(plan){
@@ -238,7 +240,7 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
       el.setAttribute('aria-haspopup','dialog')
       el.onclick=()=>{
         if(replacement?.open)return
-        replacement=chooseReplacement(player,i,currentDeal,done)
+        replacement=chooseReplacement(player,i,currentDeal,done,status)
       }
     }else{
       el.textContent=deal.swap?'Switch':'Buy · '+deal.cost
@@ -249,7 +251,8 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
     const queued=player.preorder===item.id
     const reason=inactive(item)?'Your item activates when you have less gold than the other holders.':deal.allowed?'':deal.locked?'Requires Pearl of Origin or 20:00':item.jungle&&player.common!=='smite'?'Requires Smite':
       deal.swapWait?'Switch in '+Math.ceil(deal.swapWait)+'s':deal.needsSlot?(canReplace(indexOf(item.id),deal)?'Inventory full · Choose Replace to review a sale.':'Inventory full'):
-      item.stats.move?'Sell your current boots first':'Conflicting jungle or roaming equipment'
+      item.stats.move?(player.bag.includes(indexOf(item.id))?'Only one pair of boots per hero.':'Sell your current boots first'):
+      'Only one jungle or roaming item per hero.'
     const compare=deal.allowed&&(deal.used.length||item.roam)
     return `<div>${icon(item)}<span>${item.name}<b>${deal.cost} gold</b></span></div>
         ${compare?`<section class="gearDelta">${changeSummary(player,indexOf(item.id),deal)}</section>`:''}
@@ -363,6 +366,7 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
     const previous=time
     time=game.time
     const second=matchSecond(time)!==matchSecond(previous)
+    status.refresh()
     if(second)clock.textContent=liveClock(time)
     const gearChanged=bag!==player.bag.join(',')
     if(gearChanged||state!==dealState()){

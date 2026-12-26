@@ -3,7 +3,7 @@ import {changeSummary} from './gear-change.js'
 
 // Keep confirmation separate from the running catalog. A live purchase can
 // replace the underlying buttons while the player is choosing a sale.
-export function chooseReplacement(player,i,ready,done){
+export function chooseReplacement(player,i,ready,done,status){
   const bag=player.bag.slice(),item=items[i],price=quote(player,i).cost
   const dialog=document.createElement('dialog')
   dialog.className='gearReplace'
@@ -92,6 +92,7 @@ export function chooseReplacement(player,i,ready,done){
   }
   dialog.onclose=()=>dialog.remove()
   document.body.append(dialog)
+  status?.watch(dialog.querySelector('header small'))
   dialog.showModal()
   update()
   return {update,close:()=>dialog.close(),get open(){return dialog.open}}

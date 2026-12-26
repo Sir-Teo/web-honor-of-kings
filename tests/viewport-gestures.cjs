@@ -316,6 +316,40 @@ async function check(browser,width,height,mode,canvas=false){
   await send('touchEnd')
   assert.ok(await p.isHidden('dialog[open]'))
   assert.ok(await p.evaluate(()=>!g.input.attack&&!g.input.move.x&&!g.input.aiming))
+  if(canvas){
+    // The full map shrinks with the toolbar. A lift below the new map
+    // still lies inside the old rectangle and must not issue a command.
+    const map=p.locator('#signalMap canvas'),hint=p.locator('#signalMap small')
+    for(const route of [true,false]){
+      await resize(width,height)
+      await p.tap('#expandMap')
+      if(route)await p.tap('[data-map-tab=route]')
+      await map.waitFor()
+      const old=await map.boundingBox()
+      await p.evaluate(()=>{window.priorCall=g.call})
+      await send('touchStart',await point('#signalMap canvas',1))
+      await resize(width,height-70)
+      const current=await map.boundingBox()
+      const outside={id:1,x:current.x+current.width/2,y:current.y+current.height+16}
+      assert.ok(outside.y<old.y+old.height)
+      await send('touchMove',outside)
+      await send('touchEnd')
+      assert.ok(await map.isVisible())
+      assert.match(await hint.textContent(),/Map moved/)
+      assert.ok(await p.evaluate(()=>!g.input.order&&(!g.call||g.call===priorCall)))
+
+      // A fresh press uses the new geometry. A redundant resize notification
+      // must not cancel this one.
+      const [x,y]=route?[.32,.68]:[.43,.43]
+      await send('touchStart',{id:1,x:current.x+current.width*x,y:current.y+current.height*y})
+      await p.evaluate(()=>window.dispatchEvent(new Event('resize')))
+      await send('touchEnd')
+      assert.ok(await map.isHidden())
+      const goal=await p.evaluate(route=>route?g.input.order?.goal:{x:g.call?.x,y:g.call?.y},route)
+      assert.ok(goal&&Math.hypot(goal.x-x*100,goal.y-y*100)<1)
+      if(route)await p.keyboard.press('x')
+    }
+  }
   if(width===740){
     // On this compact layout the offer overlaps its old position after
     // rotation. Both native clicks and secondary lifts can still hit it.

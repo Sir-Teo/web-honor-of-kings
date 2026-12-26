@@ -22,7 +22,7 @@ function presetCard(player,settings,slot){
     <small>${hint}${plan.some(p=>p.exhausted&&!p.owned)?' · Sanctuary spent':''}</small>`
 }
 
-export function shopPresets(player,settings,onSelect){
+export function shopPresets(player,settings,onSelect,status){
   const dialog=document.createElement('dialog')
   dialog.className='shopPresets'
   dialog.setAttribute('aria-label','Quick Buy presets')
@@ -56,6 +56,11 @@ export function shopPresets(player,settings,onSelect){
   }
   dialog.onclose=()=>dialog.remove()
   document.body.append(dialog)
+  if(status){
+    const line=document.createElement('span')
+    dialog.querySelector('header small').after(line)
+    status.watch(line)
+  }
   dialog.showModal()
   buttons[shopSlot(player,settings)].focus()
   return ()=>{

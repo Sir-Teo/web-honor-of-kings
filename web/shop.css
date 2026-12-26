@@ -292,8 +292,26 @@
   .battleShop header h2{display:none}
   .battleShop header{gap:.25em;padding:.3em}
 }
+@media(max-width:599px){
+  .battleShop header:has(#shopPresets) button{padding-inline:.3em;white-space:nowrap}
+}
+/* Below the full landscape layout, keep the category row but put item
+   details beside the catalog so the build, tiers and inventory all fit. */
+@media(min-width:440px) and (max-width:599px) and (max-height:320px){
+  .battleShop:not([data-mode=classic]){
+    grid-template-columns:minmax(0,1fr) 34%;grid-template-rows:auto auto auto minmax(0,1fr) auto;
+    grid-template-areas:"head head" "nav nav" "plan info" "goods info" "bag bag"
+  }
+  .battleShop:not([data-mode=classic]) .gearDetail{
+    grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) 2.25em 2.25em
+  }
+  .gearDetail .recipeInfo{grid-column:span 2;grid-row:auto;padding:.2em}
+  .gearDetail button{font-size:.9em;line-height:1.05}
+  .gearDetail .takeGear{grid-column:span 2}
+  .battleShop[data-mode=detailed] .shopCatalog{grid-template-columns:minmax(0,554fr) minmax(9em,320fr)}
+  .shopTiers button{font-size:.88em}
+}
 @media(max-width:390px){
-  .battleShop header:has(#shopPresets) button{padding-inline:.3em}
   .battleShop header strong{white-space:nowrap}
   .shopTiers button{font-size:.86em}
 }
@@ -342,6 +360,39 @@
   display:block;font-size:.85em;font-variant-numeric:tabular-nums;line-height:1.1
 }
 .equipment header #resume:has(time){padding-block:.22em}
+
+/* Keep the same space for a hit, a completed route and the respawn
+   countdown. A change of status must never move a held shop button. */
+.shopState{
+  display:grid;flex:0 1 16em;grid-template-columns:auto minmax(1.6em,1fr) auto;
+  align-items:center;gap:.55em;min-width:0;padding:.38em .65em;
+  border:1px solid #789abd48;background:#04182f99;border-radius:3px;
+  white-space:nowrap;font-size:.9em;font-variant-numeric:tabular-nums
+}
+.equipment header:has(.shopState) strong{margin-right:0;white-space:nowrap}
+.shopState{margin-right:auto}
+[data-life]{--condition:#87ebc1}
+[data-life=low],[data-life=hit]{--condition:#ffac95}
+[data-life=down]{--condition:#f7ce86}
+.shopState span:first-child{color:var(--condition);font-weight:bold}
+.shopState span:last-child{color:#cae3f8}
+.shopState[data-life=hit]{border-color:#fa987ca1;background:#471d27}
+.shopState i{
+  display:block;height:.5em;border-radius:1px;
+  background:linear-gradient(to right,var(--condition) var(--remaining),#48617c80 var(--remaining))
+}
+.shopPresets header [data-life],.gearReplace header [data-life]{
+  display:block;color:var(--condition);font-variant-numeric:tabular-nums;white-space:nowrap
+}
+.shopPresets header [data-life]{font-size:.95em;margin-top:.25em}
+@media(max-width:790px){
+  .equipment header:has(.shopState) h2{display:none}
+}
+@media(max-width:439px){
+  .equipment header:has(.shopState){flex-wrap:wrap;row-gap:.28em}
+  .equipment header:has(.shopState) strong{min-width:6.5em;font-variant-numeric:tabular-nums}
+  .shopState{order:1;flex:1 0 100%;font-size:1em;padding:.2em .5em}
+}
 
 .gearDelta{
   display:flex;align-items:baseline;flex-wrap:wrap;gap:.32em .9em;

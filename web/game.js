@@ -224,6 +224,10 @@ function keepWindup(s,g){
 const activeEffect=(f,t)=>f.start+f.duration>t
 const futureWarning=(w,t)=>w.at>t+1e-8&&(w.strike?.life==null||w.strike.u.life===w.strike.life)
 const activeScout=(s,t)=>s.until>t
+// A lock can survive travel. A tap's attack request and automatic
+// follow-up must not resume just because the channel was interrupted.
+const traveling=(g,u)=>u.recall||u.teleport||g.portal.channel?.u===u
+const overridesFollowUp=(input,pressed)=>pressed||input.move.x||input.move.y||input.attack&&input.attackMode!=='basic'
 
 export class Match{
   constructor(pick,settings={},onSound=null,pool=heroes,botSpells,level=settings.difficulty,botLoadouts,practiceOpponent){
@@ -569,7 +573,7 @@ export class Match{
     }
     if(!this.lockTarget(target,source))return false
     const {player:u,input,time:t}=this
-    if(input.preview||input.precision||input.bufferedSkill||u.recall||u.teleport||
+    if(input.preview||input.precision||input.bufferedSkill||traveling(this,u)||
        dist(u,target)>this.attackReach()||!basicReady(u,t+attackBuffer))return false
     // Reserve this exact target and life for the next eligible simulation
     // step. A generic Attack press could select someone else in the gap.
@@ -756,7 +760,7 @@ export class Match{
   playerActions(dt,pressed,buffer,direct){
     const u=this.player,input=this.input,t=this.time
     const moving=input.move.x||input.move.y
-    if(input.autoTarget&&(pressed||moving||input.attack&&input.attackMode!=='basic'))input.autoTarget=null
+    if(input.autoTarget&&overridesFollowUp(input,pressed))input.autoTarget=null
     // Let a second finger use Last Hit or Tower while aiming. Keep its
     // reservation after release without enabling chase or idle attacks.
     if(input.precision&&!auxiliaryMode(input.attack?input.attackMode:buffer?.mode)){
@@ -2705,8 +2709,10 @@ export class Match{
       !this.canFocus(recent.target)))this.player.lastStrike=null
     const pin=this.input.autoTarget
     if(pin){
+      // A one-step command can begin and end while control skips playerActions.
       const u=this.player,v=pin.target
-      if(!this.settings.autoAttack||!u.hp||u.recall||u.teleport||this.input.preview||this.input.aiming||
+      if(!this.settings.autoAttack||!u.hp||traveling(this,u)||overridesFollowUp(this.input,attackPressed)||
+         this.input.preview||this.input.aiming||
          pin.life!==v.life||dist(u,v)>this.attackReach()||!this.canFocus(v))this.input.autoTarget=null
     }
     if(this.input.lock)this.lockedTarget()

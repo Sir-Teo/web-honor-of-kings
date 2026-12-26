@@ -44,7 +44,14 @@ export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout,bindComma
   let instruction=touchHint
   const pen=map.getContext('2d'),buttons=panel.querySelectorAll('[data-call]')
   let pointer,drag,selected,hover,canceledUntil=0
-  const routes=mapRoutes(panel,g,view.mapOrders,bindCommand,beforeRoute,close,locationOn)
+  // The expanded canvas can shrink under a held thumb. Check at layout
+  // changes and again on lift, which may beat the resize notification.
+  function mapChange(box){
+    const now=map.getBoundingClientRect()
+    if(['left','top','right','bottom'].some(edge=>Math.abs(now[edge]-box[edge])>.5))
+      return 'Map moved · Tap again'
+  }
+  const routes=mapRoutes(panel,g,view.mapOrders,bindCommand,beforeRoute,close,locationOn,mapChange)
   for(const tab of panel.querySelectorAll('[data-map-tab]'))bindCommand(tab,()=>{
     if(panel.hidden||drag!=null)return
     hover=null
@@ -174,6 +181,8 @@ export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout,bindComma
     swapHint.hidden=true
   }
   function pin(){
+    if(routes.active)routes.checkLayout()
+    else if(drag)checkLayout()
     if(press?.box&&!target.style.position)holdControl(target,press.box)
     if(finger?.box&&!quick.style.position){
       holdControl(quick,finger.box)
@@ -294,6 +303,7 @@ export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout,bindComma
   // pointer. Keep tracking the same finger across the whole field.
   function finishSignal(e){
     if(drag?.id===e.pointerId){
+      if(e.type==='pointerup'&&checkLayout())return
       if(e.type==='pointerup')trackMap(e)
       const {aim}=drag
       drag=null
@@ -324,12 +334,20 @@ export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout,bindComma
     if(!beforeCommand(e))return
     if(aim.read())send(aim.type,aim.point)
     else if(panel.hidden)g.notice('Target changed · Signal canceled')
-    else{
-      // A change on the final tick may never have reached the preview.
-      canceledUntil=g.time+1.5
-      hint.classList.add('changed')
-      preview(hint,null,'Target changed · Signal canceled')
-    }
+    else canceled('Target changed · Signal canceled')
+  }
+  function canceled(text){
+    // A change on the final tick may never have reached the preview.
+    canceledUntil=g.time+1.5
+    hint.classList.add('changed')
+    preview(hint,null,text)
+  }
+  function checkLayout(){
+    const reason=mapChange(drag.box)
+    if(!reason)return
+    drag=null
+    canceled(reason)
+    return true
   }
   for(const type of ['pointerup','pointercancel','lostpointercapture'])
     root.addEventListener(type,finishSignal,{capture:true,signal})
