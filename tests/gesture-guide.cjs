@@ -63,11 +63,6 @@ async function run(){
           console.log(width,measured,radius,ratio)
         }
       }
-      await p.route('**/game.js',async route=>{
-        const response=await route.fetch()
-        const body=(await response.text()).replace('  tick(dt){','  tick(dt){ window.match=this;')
-        await route.fulfill({response,body})
-      })
       await p.goto('http://127.0.0.1:4180/')
       const before=await saved()
       await press('#settings')
@@ -100,6 +95,13 @@ async function run(){
       await press('form.settings > [type=button]')
       assert.equal(await saved(),before)
       await press('#play')
+      await p.evaluate(async()=>{
+        const {Match}=await import('./game.js'),tick=Match.prototype.tick
+        Match.prototype.tick=function(...args){
+          window.match=this
+          return tick.apply(this,args)
+        }
+      })
       await press('.confirm button')
       await p.waitForFunction(()=>window.match?.time>0)
       await press('#pause')

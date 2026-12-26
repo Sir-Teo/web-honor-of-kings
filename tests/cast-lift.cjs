@@ -56,6 +56,26 @@ async function run(){
     // Positive offsets are inside Cancel or inside the smart tap buffer.
     const rim=[[.2,-.3,'cancel'],[-.2,.3,'aim'],[.2,-2,'aim'],[-.2,2,'cancel'],[.2,-.3,'cancel',200]]
     const buffer=[[.2,-.3,'tap'],[-.2,.3,'tap'],[.2,-2,'aim'],[-.2,2,'tap']]
+    // A small drift still in the smart tap buffer has never opened
+    // the wheel. Rounding on lift must not start a manual cast.
+    for(const [to,aimed] of [[10.25,false],[12,true]]){
+      const start=await center('.spell.s0')
+      await p.evaluate(()=>{
+        window.casts=[]
+        Object.assign(g.player,{mana:g.player.maxMana,cd:[0,0,0],busy:0,shotReady:0,action:'Idle'})
+      })
+      if(cdp)await send('touchStart',right,start)
+      else{await p.mouse.move(start.x,start.y);await p.mouse.down()}
+      const at=async(type,distance)=>p.evaluate(pos=>window.sample=pos,{type,x:start.x-distance,y:start.y})
+      await at('pointermove',9.75)
+      if(cdp)await send('touchMove',right,{...start,x:start.x-9.75})
+      else await p.mouse.move(start.x-9.75,start.y)
+      await p.waitForFunction(()=>!window.sample&&document.querySelector('#skillWheel').hidden)
+      await at('pointerup',to)
+      if(cdp)await send('touchEnd',start)
+      else await p.mouse.up()
+      assert.deepEqual(await p.evaluate(()=>casts),[[0,true,aimed,false]],'first drag on lift at '+to)
+    }
     for(const mode of ['button','edge','buffer']){
       const edge=mode==='edge'
       for(const [from,to,outcome,delay=0] of mode==='buffer'?buffer:rim){

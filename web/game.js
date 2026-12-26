@@ -570,7 +570,7 @@ export class Match{
   // Called for an already visible, lockable target. Selecting it is
   // independent of being able to start or queue a basic attack.
   canTapAttack(target){
-    const {player:u,input,time:t}=this,press=t+1/tickRate
+    const {player:u,input,time:t}=this,press=advanceTime(t,1/tickRate)
     // The two short dashes can retain an attack through recovery.
     if(swingBlocked(u,press)&&!u.chargeDash&&!u.sweepDash)return false
     return allowsSwing(input,'basic')&&!input.aiming&&!input.preview&&!input.precision&&!input.bufferedSkill&&!traveling(this,u)&&
@@ -589,7 +589,7 @@ export class Match{
     // Reserve this exact target and life for the next eligible simulation
     // step. A generic Attack press could select someone else in the gap.
     this.input.order=null
-    this.reserveAttack(target,'basic',1/tickRate,this.time+1/tickRate)
+    this.reserveAttack(target,'basic',1/tickRate,advanceTime(this.time,1/tickRate))
     return true
   }
   reserveAttack(target,mode,dt,press=this.time){
@@ -1939,7 +1939,8 @@ export class Match{
       exposeAttack(this,u,e,castLife)
       let controlEnd=stun?0:undefined
       if(stun&&!(e.indomitable>this.time)){
-        controlEnd=this.time+stun*controlDuration(e,this.time)
+        // Match the tick used by the attack and skill recovery checks.
+        controlEnd=advanceTime(this.time,stun*controlDuration(e,this.time))
         disable(this,u,e,controlEnd,'stun',hit)
       }
       if(slow&&!(e.indomitable>this.time))e.slow=Math.max(e.slow,this.time+slow*controlDuration(e,this.time))

@@ -165,6 +165,10 @@ export function cancelGuard(ms){
     },
     state(now=performance.now()){
       return deadline==null?'':now<deadline?'waiting':'active'
+    },
+    progress(now=performance.now()){
+      if(deadline==null)return 0
+      return !delay||now>=deadline?1:Math.max(0,1-(deadline-now)/delay)
     }
   }
 }

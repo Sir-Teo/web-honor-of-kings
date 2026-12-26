@@ -98,6 +98,42 @@ test('buffer radius scales with the touch button and the release side wins at it
   }
 })
 
+test('rounding out of a pending tap cannot turn it into a directed flick',()=>{
+  for(const cast of ['lift','adaptive'])for(const returned of [false,true]){
+    // The buffer edge is 11.88px. A rounded lift can land either side.
+    const {down,move,up,g,minion,hero,control}=setup(cast,{preciseAttack:'fan',precisionBuffer:5.4})
+    g.lockTarget(minion)
+    down()
+    if(returned)move(30,5)
+    move(11.75,10)
+    assert.ok(g.input.precision.pending)
+    assert.ok(up(12,15))
+    assert.equal(control.releaseLock,null)
+    assert.equal(g.lockedTarget(),minion)
+    down(20);move(11.75,25)
+    assert.ok(up(13,30))
+    assert.equal(g.lockedTarget(),hero)
+  }
+})
+
+test('rounding into the buffer cannot turn a lost target into a smart attack',()=>{
+  for(const cast of ['lift','adaptive'])for(const gesture of ['rounded','beforeDraw','move','center']){
+    const {down,move,up,g,hero,minion,control}=setup(cast,{preciseAttack:'fan',precisionBuffer:5})
+    Object.assign(minion,{x:54.1,y:50.1})
+    down();move(11.25,10)
+    assert.equal(g.input.precision.target,hero)
+    hero.hiddenUntil=10
+    if(gesture!=='beforeDraw'){
+      control.afterStep()
+      assert.ok(control.targetLost)
+    }
+    if(gesture==='move')move(11,12)
+    assert.equal(up(gesture==='center'?0:11,15),gesture==='move'||gesture==='center')
+    assert.equal(g.lockedTarget(),null)
+    assert.equal(g.attackTarget(),minion)
+  }
+})
+
 test('a rounded lift never switches to a replacement, a respawn or an invisible target',()=>{
   for(const change of ['move','life','hidden']){
     const {down,move,up,g,hero,minion}=setup()

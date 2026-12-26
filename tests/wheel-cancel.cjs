@@ -49,6 +49,8 @@ async function run(){
       assert.equal(await p.innerText('.gestureHint'),'Hold to cancel')
     }
     await drag()
+    await time(49.5)
+    await p.waitForFunction(()=>document.querySelector('.gestureTarget').style.getPropertyValue('--cancel-progress')==='0.5')
     await time(98)
     await p.mouse.up()
     assert.match(await p.innerText('.gestureHint'),/Released at 100%/)
@@ -77,6 +79,23 @@ async function run(){
     await p.waitForSelector('.gestureTarget.active')
     await p.mouse.up()
     assert.match(await p.innerText('.gestureHint'),/Canceled/)
+    // A rounded lift just beyond the buffer must keep the smart tap
+    // seen in practice, even when the wheel hasn't opened yet.
+    await p.evaluate(()=>{
+      const skill=document.querySelector('.gestureSkill')
+      skill.addEventListener('pointerdown',down=>{
+        for(const [type,distance] of [['pointermove',9.75],['pointerup',10.25]]){
+          skill.addEventListener(type,e=>Object.defineProperties(e,{
+            pointerType:{value:'touch'},clientX:{value:down.clientX-distance},clientY:{value:down.clientY}
+          }),{capture:true,once:true})
+        }
+      },{once:true})
+    })
+    await p.mouse.move(a.x,a.y)
+    await p.mouse.down()
+    await p.mouse.move(a.x-10,a.y)
+    await p.mouse.up()
+    assert.equal(await p.innerText('.gestureHint'),'Tap · Auto aim')
     await p.tap('form.settings .gold')
     assert.equal((await saved()).cancelDelay,99)
     await p.reload()
@@ -84,9 +103,9 @@ async function run(){
     await p.tap('.roster button:has-text("Wang Zhaojun")')
     await p.evaluate(async()=>{
       const {Match}=await import('./game.js'),tick=Match.prototype.tick
-      Match.prototype.tick=function(dt){
+      Match.prototype.tick=function(...args){
         if(!this.time){window.game=this;this.bot=()=>{};Object.assign(this.player,{x:50,y:50})}
-        tick.call(this,dt)
+        return tick.apply(this,args)
       }
     })
     await p.tap('.confirm button')
@@ -104,14 +123,43 @@ async function run(){
       const start=await center('.spell.s0')
       const touch=(type,dy)=>cdp.send('Input.dispatchTouchEvent',{type,
         touchPoints:dy==null?[]:[{x:start.x,y:start.y-dy,id:1}]})
+      const meter=async mode=>{
+        await time(100)
+        await p.waitForFunction(()=>document.querySelector('#skillWheel.waiting')?.style.getPropertyValue('--cancel-progress')==='0.5')
+        const hint=p.locator('#skillWheel b')
+        assert.equal(await hint.innerText(),'Hold to cancel')
+        const fits=()=>hint.evaluate(el=>{
+          const r=el.getBoundingClientRect(),safe=document.querySelector('#battleControls').getBoundingClientRect()
+          return r.width>0&&r.height>0&&r.left>=safe.left&&r.right<=safe.right&&r.top>=safe.top&&r.bottom<=safe.bottom
+        })
+        assert.ok(await fits(),mode+' waiting caption')
+        if(process.env.CAPTURE)await p.screenshot({path:'.work/cancel-'+mode+'-hold.png'})
+        await time(200)
+        await p.waitForSelector('#skillWheel.active')
+        assert.equal(await hint.innerText(),'Release to cancel')
+        assert.ok(await fits(),mode+' active caption')
+        if(process.env.CAPTURE)await p.screenshot({path:'.work/cancel-'+mode+'-release.png'})
+      }
+      // The long-press inspector uses wall time. Isolate it from the
+      // controlled drag clock when the renderer takes a second per frame.
+      await p.evaluate(()=>{game.settings.holdSkillInfo=false;game.settings.edgeCancel=false})
+      await time(0)
+      await touch('touchStart',0)
+      await touch('touchMove',25)
+      await p.waitForSelector('#cancelCast')
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{...await center('#cancelCast'),id:1}]})
+      await p.waitForSelector('#cancelCast.waiting')
+      await meter('button')
+      await touch('touchEnd')
+      assert.ok(await p.evaluate(()=>!game.player.cd[0]&&!game.scouts.length))
+      await p.evaluate(()=>game.settings.edgeCancel=true)
       await time(0)
       await touch('touchStart',0)
       await touch('touchMove',140)
       await p.waitForSelector('#skillWheel.edge.waiting')
       assert.equal(await p.evaluate(()=>game.input.cancel),false)
       if(process.env.BOW_CAPTURE)await p.screenshot({path:process.env.BOW_CAPTURE+'waiting.jpg'})
-      await time(200)
-      await p.waitForSelector('#skillWheel.active')
+      await meter('edge')
       await touch('touchEnd')
       assert.ok(await p.evaluate(()=>!game.player.cd[0]&&!game.scouts.length))
       await touch('touchStart',0)

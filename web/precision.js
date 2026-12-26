@@ -38,7 +38,7 @@ export function precisionControl(g,view,button,wheel,beforeAction,cancelPortrait
     input.bufferedAttack=null
     const width=button.clientWidth,{precisionCast,precisionBuffer,preciseAttack}=g.settings
     const tap=precisionCast==='tap'
-    press={id:e.pointerId,x:e.clientX,y:e.clientY,radius:width*travel,
+    press={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0,radius:width*travel,
       zone:width*(precisionBuffer??buffer.preset)/buffer.button,
       life:player.life,start:e.timeStamp,cast:precisionCast,held:tap,yielded:skillOwnsWheel,
       deadline:precisionCast==='lift'?Infinity:e.timeStamp+delay,
@@ -80,8 +80,16 @@ export function precisionControl(g,view,button,wheel,beforeAction,cancelPortrait
     if(press.yielded)return
     const dx=e.clientX-press.x,dy=e.clientY-press.y,r=press.radius
     const d=Math.hypot(dx,dy),inside=d<=press.zone
+    if(final&&Math.hypot(dx-press.dx,dy-press.dy)<.75){
+      // Keep the last preview across a rounded lift. A return to the
+      // center still wins unless the marked enemy was lost.
+      if(!inside||press.aim.pending)return
+      checkTarget()
+      if(press.lost)return
+    }
     const previous=press.lost??press
     const moved=press.dragging&&Math.hypot(dx-previous.dx,dy-previous.dy)>=.75
+    press.dx=dx;press.dy=dy
     if(!press.dragging){
       // A move delivered after the adaptive hold deadline may contain
       // a much earlier swipe. Settle only the ticks before the first
@@ -99,12 +107,7 @@ export function precisionControl(g,view,button,wheel,beforeAction,cancelPortrait
         wheel.style.width=2*r+'px'
         wheel.hidden=false
       }
-    }else if(final&&inside===press.aim.pending&&!moved){
-      // A rounded-up touch coordinate must not replace the highlighted
-      // enemy with a different unit that moved underneath it this tick.
-      return
     }
-    press.dx=dx;press.dy=dy
     const aim=press.aim
     if(inside||moved){
       press.lost=null

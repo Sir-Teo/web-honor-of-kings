@@ -126,6 +126,7 @@ export function gestureGuide(box,edgeSetting,read){
   function showDrag(){
     if(!drag||!guide.open||!field.isConnected)return
     const state=drag.guard.state(),waiting=state==='waiting'
+    if(waiting)(edge?wheel:target).style.setProperty('--cancel-progress',drag.guard.progress())
     paint({...drag.aim,cancel:state==='active',waiting})
     const text=waiting?'Hold to cancel':state?'Release to cancel':drag.range?label+' · '+drag.range+'% of wheel radius':'Tap · Auto aim'
     if(hint.textContent!==text)hint.textContent=text
@@ -133,10 +134,10 @@ export function gestureGuide(box,edgeSetting,read){
   }
   function aimSample(e){
     const manual=movedFromPress(e,drag,drag.buffer)
-    if(drag.range==null&&!manual)return
-    if(manual&&e.pointerType!=='mouse'&&drag.range!=null&&roundedLift(e,drag.lastX,drag.lastY))return
+    if(manual&&e.pointerType!=='mouse'&&drag.lastX!=null&&roundedLift(e,drag.lastX,drag.lastY))return
     drag.lastX=e.clientX
     drag.lastY=e.clientY
+    if(drag.range==null&&!manual)return
     const x=manual?e.clientX-drag.x:0,y=manual?e.clientY-drag.y:0
     const aim=pointerDrag(e,x,y,radius,edge,manual?target:null)
     drag.guard.move(manual&&aim.cancel,e.timeStamp)

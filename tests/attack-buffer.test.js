@@ -29,6 +29,35 @@ function setup(delay=.16,mode='basic'){
   return {g,u,v,m,input,attacks,advance}
 }
 
+test('a tap, hold or portrait reservation fires on the tick a skill stun and attack recovery end',()=>{
+  // The slam's one-second stun and the next portrait sampling step can
+  // each fall a fraction either side of the same simulation tick.
+  for(const [start,mode] of [[9,'tap'],[30,'hold'],[9,'portrait'],[31,'portrait']]){
+    const {g,u,input}=scene()
+    const foe=g.heroes.find(h=>h.team!==u.team&&h.hero.id===167)
+    Object.assign(foe,{x:53,y:50,level:4,ranks:[1,1,1]})
+    g.time=start/30
+    assert.ok(g.cast(foe,2))
+    for(let i=0;i<20&&!u.stun;i++)g.tick(dt)
+    assert.ok(u.stun>g.time)
+    const ready=u.next=(Math.round(g.time*30)+30)/30
+    for(let i=0;i<28;i++)g.tick(dt)
+    assert.equal(g.canTapAttack(foe),false)
+    if(mode==='hold')Object.assign(input,{attack:true,attackPressed:true,attackMode:'basic',hover:foe})
+    g.tick(dt)
+    assert.equal(u.attackAt,undefined)
+    if(mode==='portrait')assert.ok(g.tapPortrait(foe))
+    if(mode==='tap')Object.assign(input,{attack:true,attackPressed:true,attackMode:'basic',hover:foe,tapReleased:true})
+    g.tick(dt)
+    input.attack=false
+    assert.equal(u.attackAt,ready,mode)
+    assert.ok(u.lastStrike?.target===foe)
+    for(let i=0;i<20;i++)g.tick(dt)
+    assert.ok(foe.hp<foe.max)
+    assert.equal(u.attackAt,ready)
+  }
+})
+
 test('one short press lands on the original target even after the cursor moves',()=>{
   const {input,v,m,attacks,advance}=setup()
   assert.equal(input.bufferedAttack.target,v)

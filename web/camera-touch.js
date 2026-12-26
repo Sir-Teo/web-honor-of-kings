@@ -2,6 +2,7 @@ import {cameraWheel as wheel,cameraShift as shift} from './assets/joystick.js'
 import {axisMarkup} from './joystick.js'
 import {holdControl,releaseControl} from './touch-layout.js'
 import {wheelSkin} from './skill-wheel.js'
+import {earlierMoves,trackTap} from './pointer-samples.js'
 
 // Scale with the safe battle surface. Keep the control usable on small
 // portrait screens, where the game's landscape anchors would be too small.
@@ -87,11 +88,19 @@ export function touchCamera(root,game,enabled){
     eye.setPointerCapture(press.id)
     eye.classList.add('engaged')
   }
+  function checkDrag(e){
+    if(!press.moved&&!trackTap(e,press,5))press.moved=true
+  }
   function shiftView(e){
     if(press?.id!==e.pointerId)return
+    // A drag can leave the tap radius and return in one browser event.
+    // Use the whole path for the threshold and the last point for the view.
+    if(!press.moved){
+      earlierMoves(e,checkDrag)
+      checkDrag(e)
+      if(!press.moved)return
+    }
     const dx=e.clientX-press.x,dy=e.clientY-press.y,d=Math.hypot(dx,dy)
-    if(!press.moved&&d<5)return
-    press.moved=true
     const length=Math.max(d,press.radius)
     const x=dx/length,y=dy/length
     input.cameraOffset={x,y}

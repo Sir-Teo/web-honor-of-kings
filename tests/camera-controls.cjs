@@ -89,6 +89,42 @@ async function run(){
         await touch('touchMove',{...first,x:first.x-50})
         await touch('touchCancel')
         assert.deepEqual(await page.evaluate(()=>game.input.cameraOffset),old)
+        // Cross the drag threshold and return almost to the center. Deliver
+        // the same motion both as two moves and as a single browser batch.
+        const near={...first,x:first.x+2}
+        await touch('touchStart',first)
+        await touch('touchMove',{...first,x:first.x+42})
+        await page.waitForFunction(()=>game.input.cameraOffset?.x>.4&&game.input.cameraOffset.y===0)
+        await touch('touchMove',near)
+        await page.waitForFunction(()=>game.input.cameraOffset?.x<.05)
+        const slight=await page.evaluate(()=>game.input.cameraOffset)
+        assert.ok(slight.x>0&&slight.x<.05)
+        await touch('touchCancel')
+        assert.deepEqual(await page.evaluate(()=>game.input.cameraOffset),old)
+        await touch('touchStart',first)
+        await page.evaluate(()=>window.addEventListener('pointermove',e=>{
+          const sample={pointerId:e.pointerId,type:e.type,clientX:e.clientX+40,clientY:e.clientY,timeStamp:e.timeStamp-5}
+          Object.defineProperty(e,'getCoalescedEvents',{value:()=>[sample,e]})
+        },{once:true,capture:true}))
+        await touch('touchMove',near)
+        await page.waitForFunction(()=>game.input.cameraOffset?.x<.05)
+        assert.deepEqual(await page.evaluate(()=>game.input.cameraOffset),slight)
+        const second={...first,id:2,x:first.x-10}
+        await touch('touchStart',near,second)
+        await touch('touchEnd',second)
+        assert.ok(await page.isVisible('#cameraShift.engaged'))
+        await touch('touchEnd')
+        assert.deepEqual(await page.evaluate(()=>game.input.cameraOffset),slight)
+        if(width===1136){
+          // A tap inside the five-pixel threshold still centers the camera
+          // when the browser rounds only the lift to a whole CSS pixel.
+          await touch('touchStart',first)
+          await touch('touchMove',{...first,x:first.x+4.75})
+          await page.evaluate(()=>window.addEventListener('pointerup',e=>
+            Object.defineProperty(e,'clientX',{value:Math.round(e.clientX)}),{once:true,capture:true}))
+          await touch('touchEnd')
+          assert.equal(await page.evaluate(()=>game.input.cameraOffset),null)
+        }
         await tap('#cameraShift')
         await page.waitForFunction(()=>game.audioView.x===50&&game.audioView.y===(innerHeight>innerWidth?53:50))
       }

@@ -481,7 +481,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     portraits.endAim();aimOwner=null;g.input.preview=null;g.input.cancel=false
     castGuard=null
     cancelState=null
-    wheel.classList.remove('active','waiting','locked')
+    wheel.classList.remove('active','waiting','locked','canceling')
     wheel.hidden=true
     showQueuedCancel(null)
     cancel.hidden=true;cancel.classList.remove('active','waiting')
@@ -1495,16 +1495,30 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(!castTouch)return cancel
     return cancelBox??=cancel.getBoundingClientRect()
   }
+  function fitCancelLabel(){
+    // The skill can sit against a cutout or stay pinned outside the
+    // resized HUD. Clamp just the caption, keeping the aim origin fixed.
+    const label=wheel.querySelector('b')
+    label.style.setProperty('--from-left',parseFloat(wheel.style.left)-safeBounds.left+'px')
+    label.style.setProperty('--from-top',parseFloat(wheel.style.top)-safeBounds.top+'px')
+  }
   function refreshCancel(now){
     const state=castGuard.state(now)
+    if(state==='waiting'){
+      const fraction=castGuard.progress(now)
+      wheel.style.setProperty('--cancel-progress',fraction)
+      if(!wheel.classList.contains('edge'))cancel.style.setProperty('--cancel-progress',fraction)
+    }
     if(state===cancelState)return
+    if(state&&!cancelState&&castTouch)fitCancelLabel()
     cancelState=state
     g.input.cancel=state==='active'
+    wheel.classList.toggle('canceling',!!state)
     for(const el of [wheel,cancel]){
       el.classList.toggle('active',g.input.cancel)
       el.classList.toggle('waiting',state==='waiting')
     }
-    const label=wheel.querySelector('b'),text=state==='waiting'?'Hold to cancel':'Cancel'
+    const label=wheel.querySelector('b'),text=state==='waiting'?'Hold to cancel':'Release to cancel'
     if(label.textContent!==text)label.textContent=text
   }
   for(const b of [shadow,common==='teleport'&&commonButton,recovery,recall,moon,roam]){
@@ -1550,6 +1564,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       aimOwner=e.pointerId
       castGuard=cancelGuard(castTouch?settings.cancelDelay:0)
       start=wheelStart(e,dockPress.get(e)??b.getBoundingClientRect(),castTouch?wheelOrigin(settings,pick.id):'finger')
+      lastX=start.startX;lastY=start.startY
       edge=castTouch&&settings.edgeCancel
       castDragged=false
       radius=wheelRadius(settings,pick.id,b.clientWidth,castTouch)
@@ -1568,8 +1583,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       const manual=movedFromPress(e,start,castTouch?settings.skillBuffer:undefined)
       // Preserve the visible Cancel or aim decision on a rounded lift.
       // A return inside the tap buffer still requests smart targeting.
-      if(castDragged&&(lastX===e.clientX&&lastY===e.clientY||
-          manual&&(castTouch||shownCast&&gesture)&&roundedLift(e,lastX,lastY)))return
+      if(castDragged&&lastX===e.clientX&&lastY===e.clientY)return
+      if(manual&&(castTouch||shownCast&&gesture)&&roundedLift(e,lastX,lastY))return
       lastX=e.clientX;lastY=e.clientY
       if(!castDragged){
         if(!manual)return
@@ -1785,6 +1800,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(safeBounds&&(box.x!==safeBounds.x||box.y!==safeBounds.y||box.width!==safeBounds.width||box.height!==safeBounds.height))
       endBarChoice()
     safeBounds=box
+    if(castTouch&&cancelState)fitCancelLabel()
     fitTouchWidth(hud,safeBounds.width)
   }
   function syncTouch(){

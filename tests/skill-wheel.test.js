@@ -46,6 +46,24 @@ test('cancel protection is instant for off, missing and corrupt settings',()=>{
   assert.equal(cancelDelay(200),200)
 })
 
+test('the Cancel meter follows sample times and restarts only after leaving the zone',()=>{
+  const guard=cancelGuard(200)
+  assert.equal(guard.progress(300),0)
+  guard.move(true,350)
+  assert.equal(guard.progress(349),0)
+  guard.move(true,420)
+  assert.equal(guard.progress(450),.5)
+  assert.equal(guard.progress(550),1)
+  assert.equal(guard.progress(500),.75)
+  guard.move(false,560)
+  assert.equal(guard.progress(590),0)
+  guard.move(true,600)
+  assert.equal(guard.progress(650),.25)
+  const instant=cancelGuard(0)
+  instant.move(true,200)
+  assert.equal(instant.progress(200),1)
+})
+
 test('hero origin and radius overrides inherit independently',()=>{
   const settings={wheelOrigin:'fixed',skillWheel:'quick',aimByHero:{
     166:{origin:'finger'},152:{mode:'precise'},112:{origin:'invalid'}

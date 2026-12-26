@@ -36,6 +36,14 @@ async function main(){
       await p.setViewportSize({width,height})
       await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
     }
+    const checkCaption=async()=>{
+      const hint=p.locator('#skillWheel b')
+      assert.equal(await hint.innerText(),'Release to cancel')
+      assert.ok(await hint.evaluate(el=>{
+        const r=el.getBoundingClientRect(),safe=document.querySelector('#battleControls').getBoundingClientRect()
+        return r.width>0&&r.height>0&&r.left>=safe.left&&r.right<=safe.right&&r.top>=safe.top&&r.bottom<=safe.bottom
+      }),JSON.stringify(p.viewportSize()))
+    }
     const hold=async(width,height,next,delay)=>{
       await resize(width,height)
       await p.evaluate(ms=>g.settings.cancelDelay=ms,delay)
@@ -54,6 +62,7 @@ async function main(){
       // A tiny correction used to select the portrait that slid under Cancel.
       await send('touchMove',{...cancel,x:cancel.x-8,y:cancel.y-5})
       await p.waitForFunction(()=>g.input.cancel&&!document.querySelector('#portraits .chosen'))
+      await checkCaption()
       const reachable=await p.evaluate(()=>{
         const c=document.querySelector('#cancelCast').getBoundingClientRect()
         return [...document.querySelectorAll('#portraits button')].filter(button=>{
@@ -99,6 +108,8 @@ async function main(){
       await p.waitForFunction(()=>g.input.cancel&&g.input.move.x>.9)
       assert.deepEqual(await messages(),home)
       await resize(width,next)
+      await checkCaption()
+      if(process.env.CAPTURE&&width===320)await p.screenshot({path:'.work/cancel-portrait-'+next+'.png'})
       const radius=(await p.locator('#cancelCast').boundingBox()).width*.65
       const [notice,report]=await messages()
       assert.ok(report.bottom<=notice.top)

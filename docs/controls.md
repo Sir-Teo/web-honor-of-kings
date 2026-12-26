@@ -182,6 +182,7 @@ A gold sword on a portrait means a tap can lock the target and start or queue on
 - **Tap** for one attempt. The browser remembers which target was under the cursor when you pressed. A later cursor move or lock change cannot redirect an earlier swing that was already due.
 - **Hold** to repeat. Moving the cursor guides later swings. Starting a skill with a second finger leaves a repeating attack active until you lift the attack finger.
 - **Press during recovery** to reserve a swing up to 150 ms early. The browser rounds this window to the next simulation tick. Losing sight or range, starting to aim a skill, getting stunned or pressing **X** cancels the reservation.
+- If a stun and attack recovery end together, a held attack or a fresh tap can start a swing on that same tick. A gold sword on the target’s portrait means you can tap it now.
 - If your queued target moves beyond reach, you’ll see **Out of range · Attack canceled**. If it disappears, you’ll see **Target lost · Attack canceled**. A queued tap cannot switch enemies or hit the same enemy after revival. Holding Attack or enabling Auto basic attack allows a fresh swing. Losing sight also cancels a strike still winding up. A projectile already in flight can keep going.
 - When a reserved swing becomes ready at the edge of reach, your hero can strike before taking the step that would carry you out of range. If the target has already moved away, a released tap lets you keep retreating. Holding Attack follows your chase settings. When you catch a retreating enemy, a ready basic attack starts on the step that brings you into range. This also applies to right-click pursuit.
 - A right-click to walk or pursue replaces an earlier attack tap still waiting for its first simulation step. An attack already in motion continues. Holding Space keeps the attack command active.
@@ -313,7 +314,7 @@ If you aim a skill first, you can still press Attack with another finger. The sk
 
 If you press Attack first and then aim a skill with another finger, the skill takes the wheel. **Tap to Cast** keeps the first attack, even if you lift before the next frame. A completed flick still sets the target for your next strike. **Adaptive Cast** keeps the original hold delay and treats a quick release as a tap. An unfinished precision drag or a **Lift to Cast** press ends when the skill takes over.
 
-**Basic Attack Buffer Zone** adjusts how far you must drag to aim. Release inside the buffer for smart targeting, even after dragging out and back. A larger value makes unintentional swipes less likely.
+**Basic Attack Buffer Zone** adjusts how far you must drag to aim. Release inside the buffer for smart targeting, even after dragging out and back. A larger value makes unintentional swipes less likely. If the phone rounds the position of a stationary finger as you lift, a tap stays a tap and a lost target stays canceled.
 
 If the highlighted enemy disappears, respawns or leaves lock range, **Target lost · Aim again** appears. Move your thumb to pick a new target or lift in place to cancel. Losing the target after you lift also cancels that attack. **Tap to Cast** still makes its opening attack when you press. After you release a precision drag, lifting an older portrait press can no longer change your selection. This also applies when you aim at empty ground to clear a lock.
 
@@ -495,7 +496,7 @@ On touch, **You** shows your own health whenever your hero is off screen. If you
 | --- | --- |
 | Swipe | Drag the field with a free finger. The view follows your hero until the drag begins. Release to resume tracking. |
 | Dynamic sensitivity | Swipe slowly to inspect a small area or quickly to move farther. |
-| Camera shift button | Drag the camera icon to keep looking ahead while your hero moves. Tap it to center the view. |
+| Camera shift button | Drag the camera icon to look ahead while your hero moves. Slide back toward the center for a shorter shift. Lift to keep that view or tap the icon to recenter. |
 | Wheel | Touch open ground in the upper right. In portrait, start below the teammate row, about a third of the way down the screen. Push the thumb toward the rim to pan continuously. Pull it inward to stop or release to return. |
 | Off | Disable field drags and edge scrolling. The minimap, teammate views and arrow keys remain available. |
 
@@ -670,7 +671,11 @@ In lobby or pause Settings, use **Skill settings for** to choose the global defa
 
 Enable **Drag past wheel to cancel** to replace the Cancel target with a dashed outer ring. The space between the two rings casts at full range. Dragging to a visible enemy portrait still takes priority. The outer ring at 135% of the aiming radius is a browser choice. Mouse and keyboard aim are independent of these settings.
 
-**Cancel protection** applies to all heroes. With protection off, release over Cancel or beyond the dashed ring to cancel immediately. If your phone rounds your finger position on release, the game keeps your last aim or Cancel choice for a shift under 0.75 CSS pixels. Returning to the tap buffer still restores smart targeting. With protection on, hold in that zone [until the control turns red](https://www.doyo.cn/news/181967.html), then release to cancel. Release during the gold highlight to cast. Leaving the zone resets the timer. The [game update](https://www.taptap.cn/moment/227582337129382773) describes adjusting the delay. The 0–200 ms range and the 99 ms shortcut come from the APK’s `SkillCancleTimeSlider`. Its serialized position may differ from the live game's default. Browser profiles start with protection off.
+**Cancel protection** applies to all heroes. With protection off, release over Cancel or beyond the dashed ring to cancel immediately. With protection on, wait for the gold meter to fill and the prompt to [turn red](https://www.doyo.cn/news/181967.html). Lift when it says **Release to cancel**. A second meter on the skill wheel stays visible if your thumb covers Cancel. Releasing while the meter is gold casts the skill. Leaving the zone resets the timer.
+
+If your phone rounds your finger position on release, the game preserves a smart tap, manual aim or Cancel choice for a shift under 0.75 CSS pixels. Dragging back into the tap buffer restores smart targeting.
+
+The [game update](https://www.taptap.cn/moment/227582337129382773) describes adjusting the delay. The 0–200 ms range and the 99 ms shortcut come from the APK’s `SkillCancleTimeSlider`. Its serialized position may differ from the live game's default. Browser profiles start with protection off.
 
 Drag out from a skill button to preview its direction or area using the APK indicator textures. Drag distance sets placement for area skills. Keyboard casts use the cursor's world position. Release over Cancel or press Escape while dragging to discard the cast. Line and dash indicators approximate the path, especially when blocked by terrain or for very long range attacks.
 
