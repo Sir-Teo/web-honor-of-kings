@@ -1063,7 +1063,7 @@ export class Match{
       if(alive(u))restore(this,u,sling.heal)
     }
     if(u.hero?.id===152){
-      u.combatUntil=t+iceRecharge
+      u.combatUntil=advanceTime(t,iceRecharge)
       damage+=frozenBonus(u,v,t)
     }
     if(!pure&&u.hero&&v.hero&&u.team!==v.team)damage*=1-towerPenalty(this,u)
@@ -1073,10 +1073,10 @@ export class Match{
       damage*=defenseMultiplier(u,v,t,magic,secondary)
     if(u.hero?.id===105&&alive(u)){
       gainSpirit(u,8,t)
-      u.combatUntil=this.time+5
+      u.combatUntil=advanceTime(t,5)
     }
     if(v.hero?.id===105){
-      v.combatUntil=this.time+5
+      v.combatUntil=advanceTime(t,5)
       if(!pure)damage*=1-spiritReduction(v)
     }
     if(u.stormUntil>t)u.refreshStorm=advanceTime(t,shieldDelay)
@@ -1148,7 +1148,7 @@ export class Match{
       if(block&&!v.shield&&v.hero.id===142&&v.indomitable===v.shieldUntil)
         v.indomitable=Math.max(v.preBeamImmunity||0,v.purifyUntil||0)
       if(v.hero.id===152){
-        v.combatUntil=t+iceRecharge
+        v.combatUntil=advanceTime(t,iceRecharge)
         if(block&&!magic&&!pure&&!buildings(u))chill(v,u,t)
         if(block&&!v.shield)burstIce(this,v)
       }
@@ -2995,7 +2995,7 @@ export class Match{
           if(t<u.combatUntil)gainSpirit(u,dt*8,t)
           else if(u.spirit>0&&!(u.decay>t)){
             restore(this,u,spiritRecovery(u))
-            u.spirit=Math.max(0,u.spirit-10);u.decay=t+.5
+            u.spirit=Math.max(0,u.spirit-10);u.decay=advanceTime(t,.5)
           }
         }
         springRecovery(u,t,dt)

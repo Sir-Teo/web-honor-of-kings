@@ -342,3 +342,20 @@ test('Prison only marks surviving victims that actually freeze, including at the
   assert.equal(dead.hp,0)
   for(const v of [dead,blocked,resist,outside])assert.ok(!v.prisonAt&&!v.prisonUntil)
 })
+
+test('Frozen Heart refreshes on tick 150 after either kind of combat',()=>{
+  for(const incoming of [true,false]){
+    const {g,u,e,step}=arena()
+    g.time=26/30
+    iceShield(u)
+    const full=u.shield
+    u.shield-=50
+    if(incoming)g.hurt(e,u,10,true)
+    else g.hurt(u,e,10,true)
+    e.hp=0
+    step(149)
+    assert.ok(u.shield<full)
+    step(1)
+    assert.equal(u.shield,full)
+  }
+})

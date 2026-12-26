@@ -312,7 +312,7 @@ export function statusList(g,{movement='Steer',castLock}={}){
   timed('weakenedUntil','Weakened',source('Intimidate','skills/common-intimidate','Deal '+(p.weakness??.25)*100+'% less damage.'),'',true)
   if(p.hp&&windSpeed(p,t))add('wind','Divine Wind',gear(1426))
   const warning=p.hiddenUntil>t&&!g.concealed(p,1-p.team)?'Visible to enemies':
-    p.detected?'Revealed in '+Math.ceil(shadowRemaining(p,t))+'s':
+    p.detected?'Revealed in '+secondsLeft(shadowRemaining(p,t))+'s':
     ['','Shadow nearby','Shadow close','Shadow very close'][shadowThreat(g,p)]
   if(warning)add('warning',warning,shadow,null,'danger',true)
   if(p.hp&&p.defenseItems?.has(1337))add('revive','Revive · '+sanctuaryStatus(p,t),gear(1337))

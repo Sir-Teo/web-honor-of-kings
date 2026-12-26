@@ -327,3 +327,23 @@ test('nearby ally auras show the actual shared stats and disappear outside the a
     assert.equal(find(g,'sharedAura'),undefined)
   }
 })
+
+test('Shadow proximity warnings start at three seconds and drop on whole seconds',()=>{
+  const g=new Match(hero(153))
+  for(const start of [64,158]){
+    Object.assign(g.player,{hiddenUntil:60,detected:start/30})
+    for(let tick=0;tick<90;tick++){
+      g.time=(start+tick)/30
+      assert.equal(find(g,'warning').label,'Revealed in '+Math.ceil((90-tick)/30)+'s')
+    }
+  }
+})
+
+test('Frozen Heart countdown drops on the same ticks as other timed effects',()=>{
+  const g=new Match(hero(152))
+  Object.assign(g.player,{shield:0,combatUntil:154/30})
+  for(let tick=4;tick<154;tick++){
+    g.time=tick/30
+    assert.equal(find(g,'heart').label[0],'Shield in '+Math.ceil((154-tick)/30)+'s')
+  }
+})

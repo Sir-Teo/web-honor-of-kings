@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {willArt} from '../web/assets/spear-will.js'
 import {spearGuide} from '../web/spear-guide.js'
-import {spearPower} from '../web/ying.js'
+import {gainWill,spearCount,spearPower} from '../web/ying.js'
 import {willFrame} from '../web/spear-will.js'
 import {heroes} from '../web/heroes.js'
 import {Match} from '../web/game.js'
@@ -12,6 +12,24 @@ import {beginRecording,captureFrame,finishRecording} from '../web/map-recording.
 import {fieldPlayback} from '../web/field-playback.js'
 
 const hero=heroes.find(h=>h.id===538)
+
+test('a new stack on the fifth second starts a fresh Spear Will chain',()=>{
+  const {player:u}=new Match(hero)
+  gainWill(u,26/30)
+  assert.equal(spearCount(u,175/30),1)
+  assert.equal(spearCount(u,176/30),0)
+  assert.equal(willFrame(u,176/30,100),undefined)
+  gainWill(u,176/30)
+  assert.equal(u.stacks,1)
+})
+
+test('the Spear Will guide rounds up between tenths and advances on the exact tick',()=>{
+  const {player:u}=new Match(hero)
+  gainWill(u,0)
+  assert.match(spearGuide(u,113/30),/Ready · 1\.3s/)
+  assert.match(spearGuide(u,114/30),/Ready · 1\.2s/)
+  assert.doesNotMatch(spearGuide(u,5),/Ready ·/)
+})
 
 test('Spear Will uses three tiles verified against both sets of APK emitters',()=>{
   const sources=JSON.parse(readFileSync('web/assets/sources.json'))

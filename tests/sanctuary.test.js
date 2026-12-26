@@ -4,6 +4,7 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {purchase,indexOf,sell,refreshGear} from '../web/equipment.js'
 import {sanctuaryReady,sanctuaryStatus} from '../web/sanctuary.js'
+import {tickRate} from '../web/match-clock.js'
 import {executeMarker} from '../web/common.js'
 import {open} from '../web/nav.js'
 
@@ -52,6 +53,43 @@ test('a fatal hit consumes a revive, cancels pending abilities and gives no defe
   g.tick(u.deadUntil-g.time+.01)
   assert.deepEqual([u.x,u.y],[u.spawn.x,u.spawn.y])
   assert.equal(u.hp,u.max)
+})
+
+test('the revive deadline matches the tick the hero returns to play',()=>{
+  const {g,u,v}=duel()
+  g.time=13/tickRate
+  g.hurt(v,u,1e5,false,true)
+  g.tick(59/tickRate)
+  assert.equal(u.hp,0)
+  g.tick(1/tickRate)
+  assert.equal(g.time,73/tickRate)
+  assert.ok(u.hp>0)
+  assert.equal(u.deadUntil,g.time)
+})
+
+test('a lethal hit on the exact tick the 150s cooldown ends grants the second revive',()=>{
+  const {g,u,v}=duel()
+  g.time=487/tickRate
+  g.hurt(v,u,1e5,false,true)
+  g.tick(2)
+  g.time=(487+150*tickRate-1)/tickRate
+  assert.equal(sanctuaryReady(u,g.time),false)
+  g.tick(1/tickRate)
+  g.hurt(v,u,1e5,false,true)
+  assert.equal(u.revives,2)
+  assert.equal(u.deaths,0)
+  assert.ok(u.sanctuary)
+})
+
+test('Sanctuary counts down whole seconds from a hit between clock seconds',()=>{
+  const {g,u,v}=duel()
+  g.time=8/tickRate
+  g.hurt(v,u,1e5,false,true)
+  g.tick(2)
+  g.time=(8+127*tickRate-1)/tickRate
+  assert.equal(sanctuaryStatus(u,g.time),'24s · 1/2')
+  g.tick(1/tickRate)
+  assert.equal(sanctuaryStatus(u,g.time),'23s · 1/2')
 })
 
 test('copies, resale and refreshing gear never reset the cooldown or two-use limit',()=>{

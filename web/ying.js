@@ -43,7 +43,7 @@ export function beginCharge(g,u,start=null){
 }
 export function gainWill(u,t){
   u.stacks=Math.min(3,spearCount(u,t)+1)
-  u.willUntil=t+5
+  u.willUntil=advanceTime(t,5)
 }
 
 export const spearShield=u=>120*(1+(u.level-1)/14)+.5*u.atk

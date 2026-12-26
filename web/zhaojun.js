@@ -1,6 +1,6 @@
 import {scheduleField} from './pulse-fields.js'
 import {finishDraw} from './movement.js'
-import {advanceTime,impactTime} from './match-clock.js'
+import {advanceTime,impactTime,secondsLeft} from './match-clock.js'
 import {iceRadius,iceRelease,iceRecovery,iceBurstRadius,iceSight,prisonWarning,
   winterDelay,winterDuration,winterScan,winterInterval,winterPulses} from './zhaojun-timing.js'
 import {controlDuration} from './boots.js'
@@ -27,7 +27,7 @@ export function iceShield(u){
 
 export function shieldStatus(u,t){
   const amount=Math.ceil(u.shield)
-  const wait=u.shield<iceCapacity(u)?Math.max(0,Math.ceil(u.combatUntil-t)):0
+  const wait=u.shield<iceCapacity(u)?secondsLeft(u.combatUntil,t):0
   return {amount,wait}
 }
 

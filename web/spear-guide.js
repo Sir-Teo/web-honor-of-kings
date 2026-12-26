@@ -1,6 +1,7 @@
 import {spearForms,spearCount,spearHits,spearPower} from './ying.js'
 import {willArt} from './assets/spear-will.js'
 import {spearValues} from './passive-details.js'
+import {tenthsLeft} from './match-clock.js'
 
 export function spearGuide(u,t){
   const active=u?.hp?spearCount(u,t):0
@@ -19,7 +20,7 @@ export function spearGuide(u,t){
     const n=i+1,ready=active===n
     return `<li${ready?' aria-current="true"':''}>
       <span aria-hidden="true" style="background-position:${frame%2*100}% ${Math.floor(frame/2)*100}%"></span>
-      <div><strong>${n} stack${n===1?'':'s'} · ${spearForms[n].name}</strong>${ready?`<em>Ready · ${(Math.ceil((u.willUntil-t)*10)/10)}s</em>`:''}
+      <div><strong>${n} stack${n===1?'':'s'} · ${spearForms[n].name}</strong>${ready?`<em>Ready · ${Number(tenthsLeft(u.willUntil,t))}s</em>`:''}
         <div>${details[i]}</div></div>
     </li>`
   }).join('')}</ol>`

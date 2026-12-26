@@ -277,3 +277,18 @@ test('Tremor Smash outer hits and bonus hits use the APK radii and contact ticks
     assert.deepEqual(ticks,first?[23,36,77]:[])
   }
 })
+
+test('Spirit decay starts on the 150th tick after combat and repeats every 15 ticks',()=>{
+  for(const start of [26,80]){
+    const {g,u,e}=setup()
+    g.time=start/30
+    u.spirit=100
+    if(start===26)g.hurt(u,e,10,true)
+    else g.hurt(e,u,10,true)
+    for(let tick=1;tick<=180;tick++){
+      g.tick(1/30)
+      const losses=tick<150?0:1+Math.floor((tick-150)/15)
+      assert.equal(u.spirit,100-10*losses,'combat at '+start+', tick '+tick)
+    }
+  }
+})
