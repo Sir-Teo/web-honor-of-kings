@@ -1,5 +1,6 @@
 import {attackHint as clip} from './assets/attack-hints.js'
 import {attackButtons} from './assets/attack-buttons.js'
+import {crystalFinish} from './structures.js'
 import {lastHitHint} from './lane-impact.js'
 
 const diameter=attackButtons.tower.size
@@ -33,7 +34,7 @@ export function bindAttackHints(g,{minion,tower},reduced){
   minion.style.setProperty('--light-size',lightSize)
   tower.style.setProperty('--light-size',lightSize)
   let tick,hover,shots,unitCount,enabled=false,lethal=false,structure=null
-  let start,paint,index=-1
+  let start,paint,index=-1,finishing=false
   const end=clip.frames.length-1
   return (steps,remainder,previews)=>{
     const {settings,player,input,time}=g
@@ -56,6 +57,13 @@ export function bindAttackHints(g,{minion,tower},reduced){
       }
       const target=active&&g.auxiliaryTarget('tower',reach)
       const next=target&&!g.damageBlocked(target)?target:null
+      const finish=next?.kind==='base'&&crystalFinish(g,player)===next
+      if(finish!==finishing){
+        finishing=finish
+        tower.classList.toggle('finalHit',finish)
+        if(finish)tower.setAttribute('aria-description','Final hit ready')
+        else tower.removeAttribute('aria-description')
+      }
       if(next!==structure){
         if(start!=null&&paint)paint(end)
         structure=next

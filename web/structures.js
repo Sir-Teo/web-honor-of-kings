@@ -1,6 +1,9 @@
 import {daybreakBonus} from './daybreak.js'
 import {battlefieldActions} from './assets/battlefield-actions.js'
-import {unitAttackInterval} from './attack-speed.js'
+import {adjustedDamage,attackParts,basicBlocked} from './strikes.js'
+import {targetable} from './targeting.js'
+import {motionBlocksSkill} from './skill-buffer.js'
+import {basicDeadline,basicReady,unitAttackInterval} from './attack-speed.js'
 import {matchSecond,impactTime} from './match-clock.js'
 import {homingWait} from './projectiles.js'
 import {speedToward} from './movement.js'
@@ -75,6 +78,23 @@ export function covered(g,d){
   return g.units.some(m=>m.kind==='minion'&&m.team!==d.team&&m.hp>0&&dist(d,m)<=d.range)
 }
 
+// Take a finishing attack from the current position before retreating.
+// Budget for losing all cover during windup and a second of possible
+// repairs. Count only the first contact, without bonus item triggers.
+export function crystalFinish(g,u){
+  const base=g.bases[1-u.team],t=g.time
+  if(!base.hp||base.hp>u.atk||!u.hp||g.winner!=null||u.retreat||u.recall||u.teleport||u.stun>t||u.moonUntil>t||
+     u.beam>t||u.magma||u.chargingAt!=null||u.claw||u.mechSpin&&!(u.slam>t)||g.portal?.channel?.u===u||motionBlocksSkill(u,1,t)||
+     !basicReady(u,t)||dist(u,base)>g.attackReach(u)||g.locked(base)||!targetable(base,t)||
+     basicBlocked(u,base,t)||g.concealed(base,u.team))return
+  const repair=base.repairAt<=t+1?repairRate:0
+  let damage=0
+  attackParts(g,u,base,base.hp,power=>{
+    damage+=adjustedDamage(g,u,base,power)*unsupportedDamage
+  },i=>i===0,()=>{},false)
+  if(damage>=base.hp+(base.shield||0)+repair)return base
+}
+
 // Join a wave on the final approach. The normal siege check holds the
 // firing line until cover arrives. Only visible defenders count.
 export function crystalPush(g,u){
@@ -125,40 +145,60 @@ export function acePush(g,u){
 
 export const towerHitScale=v=>v.siege?(v.vanguard?.5:.65):1
 
-// Reserve a swing and the walk back out. Don't treat a minion already
-// facing lethal tower fire as cover for the next attack.
-function losingCover(g,d,u,gap){
-  if(d.kind!=='tower'||d.focus?.hero&&d.focus!==u)return false
-  // A tower loses focus when its target steps out. It can still fire
-  // at the last soldier as soon as the current cooldown ends.
-  let m
+// Minions in overlapping rings can be taking fire from more than one
+// defense. Count committed bolts through the requested tick, even if
+// the shooter has since changed focus or fallen.
+function coverDamage(g,d,m,at,power){
+  if(m.invulnerable>at||m.immune>at||!targetable(m,at))return 0
+  const amount=adjustedDamage({time:at,paths:g.paths},d,m,power)
+  return d.kind==='tower'?amount*towerHitScale(m):amount
+}
+
+export function coverHealth(g,m,until){
+  let hp=m.hp
+  for(const s of g.shots){
+    if(s.done||s.v!==m||s.life!==m.life||s.u.team===m.team||
+       s.u.kind!=='tower'&&s.u.kind!=='base')continue
+    const at=s.speed>0?impactTime(g.time,homingWait(s,g.time)):g.time
+    if(at<=until+1e-8)hp-=coverDamage(g,s.u,m,at,s.damage)
+  }
+  return hp
+}
+
+// Reserve one swing and a walk out. Ignore troops already facing lethal
+// bolts, then check whether this defense can finish the last survivor.
+function losingCover(g,d,u,exit,ready){
+  const focus=d.focus
+  if(focus?.hero&&focus!==u&&targetable(focus,g.time)&&dist(focus,d)<=d.range)return false
+  let m,hp
   for(const v of g.units){
-    if(v.kind!=='minion'||v.team!==u.team||!v.hp||dist(v,d)>d.range)continue
+    if(v.kind!=='minion'||v.team!==u.team||!targetable(v,g.time)||dist(v,d)>d.range)continue
+    const remaining=coverHealth(g,v,exit)
+    if(remaining<=0)continue
     if(m)return false
     m=v
+    hp=remaining
   }
-  if(!m)return false
-  let hp=m.hp
-  const scale=towerHitScale(m)
-  for(const s of g.shots)if(!s.done&&s.u===d&&s.v===m&&s.life===m.life)hp-=s.damage*scale
-  if(hp<=0)return true
-  const exit=g.time+.5+Math.max(0,.5-gap)/speedToward(g,u,d,true)
-  for(let at=Math.max(d.next,g.time);at<=exit;at+=unitAttackInterval(d,at)){
-    hp-=towerAttack(d.tier,at)*scale
+  if(!m)return true
+  // Towers charge before firing. Crystals fire immediately and do not
+  // apply the tower-specific siege and Vanguard damage reductions.
+  const tower=d.kind==='tower'
+  const flight=tower?towerCharge+dist(d,m)/towerSpeed:dist(d,m)/30
+  for(let at=ready;at<=exit+1e-8;at+=unitAttackInterval(d,at)){
+    const impact=impactTime(g.time,at-g.time+flight)
+    hp-=coverDamage(g,d,m,impact,tower?towerAttack(d.tier,at):d.atk)
     if(hp<=0)return true
   }
   return false
 }
 
-// Use the same risk window when choosing a siege target and when
-// leaving range during a retreat, rotation or objective call.
+// Use the same risk window for a siege, a retreat or a rotation. Disrupt
+// can end before an attacker has time to clear the firing circle.
 export function exposedToDefense(g,d,u,gap){
-  if(d.stun>g.time){
-    // Disrupt can expire while the last covering minion is already gone.
-    const window=Math.max(d.stun,d.next||0)-g.time
-    return !covered(g,d)&&window<=.5+Math.max(0,.5-gap)/speedToward(g,u,d,true)
-  }
-  return gap<=0&&d.focus===u||!covered(g,d)||losingCover(g,d,u,gap)
+  const ready=Math.max(g.time,basicDeadline(d),d.stun)
+  const exit=g.time+.5+Math.max(0,.5-gap)/speedToward(g,u,d,true)
+  if(d.stun>g.time&&ready>exit)return false
+  return gap<=0&&d.focus===u||!covered(g,d)||losingCover(g,d,u,exit,ready)
 }
 
 // A defender beside the selected minion can draw tower fire just as a

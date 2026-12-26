@@ -136,7 +136,7 @@ import {groundPass} from './ground-pass.js'
 import {battleCamera} from './assets/terrain/camera.js'
 import {splitFan,vortexBlade} from './fan.js'
 import {splitArrow} from './archer.js'
-import {repairRate,nextShotLabel,defenseFlight,defenseLight,defenseWarning} from './structures.js'
+import {repairRate,crystalFinish,nextShotLabel,defenseFlight,defenseLight,defenseWarning} from './structures.js'
 import {lightBody,shadowStage} from './lighting.js'
 import {bindHurt,updateHurt} from './hurt.js'
 import {landing,arenaRadius,souleaterBox} from './lu-bu.js'
@@ -2630,7 +2630,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           b.right=Math.max(b.right,b.timer.size)
         }
       }
-      if(u.boss)fitBossBar(b,baseY,w,h,barControls)
+      if(u.boss||u.kind==='base')fitBossBar(b,baseY,w,h,barControls)
       otherBars.push(b)
     }
     function markHero(v,strong){
@@ -3153,6 +3153,23 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     // Keep incoming fire warnings above the Canvas structure portraits.
     const danger=drawWarnings(occupied)
+    // The crystal's tall health bar can be above a short viewport. Use
+    // the ground anchor and reserve a gap clear of controls and warnings.
+    const finalCrystal=!game.replay&&!game.botPlayer&&game.settings.lastHitHints!==false&&crystalFinish(game,player)
+    if(finalCrystal&&sight.sees(finalCrystal)){
+      const [x,y]=hudPoint(finalCrystal)
+      if(x>=0&&x<=w&&y>=0&&y<=h){
+        const label={x,y,text:'Final hit ready',color:'#ffe087'}
+        const taken=occupied.concat(barControls)
+        hud.save()
+        hud.font='bold 12px HoK'
+        hud.textAlign='center'
+        hud.textBaseline='middle'
+        aimMarkers(hud,[label],s*1.4,w,h,taken)
+        hud.restore()
+        if(label.place)occupied.push(taken.at(-1))
+      }
+    }
     if(dewTip){
       const area=drawDewPreview(hud,game,dewTip,w,h,occupied.concat(barControls))
       occupied.push(area)

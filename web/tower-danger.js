@@ -1,29 +1,12 @@
-import {homingWait} from './projectiles.js'
 import {dist} from './kits.js'
 import {basicDeadline} from './attack-speed.js'
 import {impactTime,advanceTime,tickRate} from './match-clock.js'
-import {adjustedDamage} from './strikes.js'
 import {defenseTarget,targetable} from './targeting.js'
-import {towerHitScale} from './structures.js'
+import {coverHealth} from './structures.js'
 import {groundExit} from './ground-danger.js'
 import {skillPath} from './movement-preview.js'
 import {enemyRanges} from './tower-route.js'
 import {closestFraction} from './ground-route.js'
-
-// Shots land before structures choose a target, even on the same tick.
-// Only count committed bolts. A minion can still move or receive help.
-function fallsBefore(g,d,m,at){
-  let hp=m.hp
-  for(const s of g.shots){
-    if(s.done||s.u!==d||s.v!==m||s.life!==m.life)continue
-    const wait=homingWait(s,g.time)
-    const hit=impactTime(g.time,wait)
-    if(hit>at||m.invulnerable>hit||m.immune>hit||!targetable(m,hit))continue
-    const power=adjustedDamage({time:hit,paths:g.paths},d,m,s.damage)
-    hp-=power*(d.kind==='tower'?towerHitScale(m):1)
-  }
-  return hp<=0
-}
 
 function nextThreat(g,d){
   const u=g.player,t=g.time
@@ -34,12 +17,17 @@ function nextThreat(g,d){
   // With no lock, warn only for imminent acquisition. Do not predict
   // another hero dropping focus or a defender being provoked.
   if(at>t+1+1e-8)return
+  // Committed hits resolve before new targets are acquired. Recheck
+  // the remaining candidates if another defense is hitting the wave.
   let lost
-  if(focus&&targetable(focus,t)&&dist(d,focus)<=d.range){
-    if(focus.kind!=='minion'||!fallsBefore(g,d,focus,at))return
-    lost=focus
+  let next=focus&&targetable(focus,t)&&dist(d,focus)<=d.range?focus:defenseTarget(d,g.units,at)
+  while(next?.kind==='minion'){
+    if(coverHealth(g,next,at)>0)return
+    lost??=new Set()
+    lost.add(next)
+    next=defenseTarget(d,g.units,at,lost)
   }
-  if(defenseTarget(d,g.units,at,lost)===u)return {d,at,cover:!!lost}
+  if(next===u)return {d,at,cover:!!lost}
 }
 
 // A dash can pass through a firing circle even with both ends clear.

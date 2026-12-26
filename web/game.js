@@ -95,7 +95,7 @@ import {advanceMech,castMech,mechSpeed,slamMech} from './liu-shan.js'
 import {advanceHammer,hammerSlow,hammerImpact,updateEarth,spinSpeed,clearQuake,hammerReach,hurricaneHammer,hammerLanding,spinDuration,hammerDuration} from './wuyan.js'
 import {advanceFan,castQiao,breezeSpeed} from './xiao-qiao.js'
 import {advanceDaji,castDaji,charmTarget,heartTargets} from './daji.js'
-import {towerCharge,towerSpeed,acePush,crystalPush,towerHealth,towerAttack,towerHitScale,shotMultiplier,covered,unsupportedDamage,plateWindow,engageCrystal,repairCrystal,siege,towerPenalty,towerGold} from './structures.js'
+import {towerCharge,towerSpeed,acePush,crystalPush,crystalFinish,towerHealth,towerAttack,towerHitScale,shotMultiplier,covered,unsupportedDamage,plateWindow,engageCrystal,repairCrystal,siege,towerPenalty,towerGold} from './structures.js'
 import {fightDefeat,settleFights} from './teamfight.js'
 import {contribute,awardDefeat,support,disable} from './rewards.js'
 import {songPosition,starburstPosition} from './song-position.js'
@@ -2147,8 +2147,16 @@ export class Match{
     if(u.common==='flash'&&escapeFlash(this,u,home(u.team)))return
     if(!['smite','heal','flash','cleanse','teleport'].includes(u.common)&&combatSpell(this,u))return
     if(evadeSlam(this,u,dt)||evadeSpell(this,u,dt)||evadeCinders(this,u,dt)||
-      evadeProjectile(this,u,dt)||evadeBomb(this,u,dt)||evadeField(this,u,dt)||evadeSpin(this,u,dt)||
-      evadeDefense(this,u,dt))return
+      evadeProjectile(this,u,dt)||evadeBomb(this,u,dt)||evadeField(this,u,dt)||evadeSpin(this,u,dt))return
+    const finish=crystalFinish(this,u)
+    if(finish){
+      const order=activeCall(this,u)
+      if(!order||order.objective===finish){
+        this.attack(u,finish)
+        if(u.next>t)return
+      }
+    }
+    if(evadeDefense(this,u,dt))return
     if(u.retreat){
       const resume=resumeLaneTime(this,u)
       const dew=!resume&&laneDew(this,u)

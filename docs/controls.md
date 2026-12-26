@@ -370,6 +370,8 @@ The APK defines inner and active radii of 60 and 90 for Attack, 32 and 57 for ea
 
 The helmet and tower buttons share a cyan highlight. The helmet indicates a predicted last hit. The tower button lights up when an unlocked enemy tower or crystal in range can take damage. You can still be waiting for the next swing. Check the blue ring on Attack for timing. Reduced motion keeps the steady light and skips the four animated layers. Toggle these indicators in **Last-hit, tower and sharing hints**.
 
+**Final hit ready** appears beside an exposed enemy crystal when your next basic attack is ready, in range and likely to end the match. The tower button gets a gold ring when it targets that crystal. Tap it to attack. The estimate assumes your minion cover could disappear before impact, ignores item triggers and allows for a second of possible crystal repairs. Control effects or new protection can still stop the attack. The cue follows **Last-hit, tower and sharing hints**.
+
 Run `.work/env/bin/python tools/attack_buttons.py --check --apk HonorOfKings-12.1.1.10-EN.apk` to verify the regions, colors, particle curves and textures.
 
 ### Movement joystick

@@ -67,3 +67,16 @@ test('boss bars clear top controls on short screens without detaching or moving 
   assert.ok(!boss(235,-110,-10).bounds)
   assert.ok(!boss(235,-90,30).bounds)
 })
+
+test('a crystal bar clears the top score and portraits while its base stays in view',()=>{
+  for(const [w,h,x,y,feet,bottom] of [[740,320,580,26,107,40],[320,568,230,70,140,92]]){
+    const b=unitBar(game,{kind:'base',hp:40,max:5000,team:1,repairAt:100},x,y,.38,70)
+    const signals={left:w-40,right:w,top:bottom+2,bottom:h*.62}
+    fitBossBar(b,feet,w,h,[{left:x-32,right:x+64,top:0,bottom},signals])
+    placeUnitBars([b],[],w,h)
+    assert.ok(b.bounds.top>=bottom+3)
+    assert.ok(b.bounds.bottom<=feet-16)
+    assert.ok(b.bounds.right<signals.left)
+    assert.ok(Math.abs(b.x-x)<b.width/2)
+  }
+})

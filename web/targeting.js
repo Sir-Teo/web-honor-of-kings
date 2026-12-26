@@ -66,12 +66,12 @@ export function enemyDistance(u,v,p,r,t,position=v){
   return d2<=r*r?Math.sqrt(d2):-1
 }
 
-// Keep spawn order on ties. The HUD can exclude a last minion that
-// will die to a committed bolt before the next acquisition tick.
+// Keep spawn order on ties. The HUD can exclude troops that will
+// die to committed bolts before the next acquisition tick.
 export function defenseTarget(d,units,t,exclude){
   let best,priority=Infinity
   for(const v of units){
-    if(v===exclude)continue
+    if(exclude&&(v===exclude||exclude.has?.(v)))continue
     const distance=enemyDistance(d,v,d,d.range,t)
     if(distance<0||!v.hero&&v.kind!=='minion')continue
     const score=(v.hero?100:0)+distance

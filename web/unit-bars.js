@@ -65,7 +65,7 @@ export function unitBar(game,u,x,y,scale,width,selection,threat){
     left,right,above,below,priority}
 }
 
-// Tall river bosses can project their name above the screen even with
+// Tall bosses and crystals can project bars above the screen even with
 // their feet near the center. Keep the full label below the top HUD,
 // but never pull a bar back in from a pit beyond the camera.
 export function fitBossBar(b,baseY,w,h,controls){
@@ -76,7 +76,19 @@ export function fitBossBar(b,baseY,w,h,controls){
     top=Math.max(top,box.bottom+3)
   }
   const limit=baseY-b.below-16
-  if(limit>=b.above+3)b.y=Math.max(b.y,Math.min(limit,top+b.above))
+  if(limit<b.above+3)return
+  b.y=Math.max(b.y,Math.min(limit,top+b.above))
+  if(b.u.kind!=='base')return
+  // Allow a small sideways offset for the guard icon beside the signal
+  // buttons. Keep the crystal underneath the central part of its bar.
+  let left=b.left+2,right=w-b.right-2
+  for(const box of controls){
+    if(box.top>=b.y+b.below||box.bottom<=b.y-b.above)continue
+    if(box.left>b.x)right=Math.min(right,box.left-b.right-2)
+    if(box.right<b.x)left=Math.max(left,box.right+b.left+2)
+  }
+  const x=Math.max(left,Math.min(right,b.x))
+  if(left<=right&&Math.abs(x-b.x)<=b.width*.4)b.x=x
 }
 
 // Minion, monster and tower bars stay above their own unit. Hero bars are
