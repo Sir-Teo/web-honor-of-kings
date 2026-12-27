@@ -20,14 +20,18 @@ test('exported PNGs retain their APK crop dimensions, including rotated sprites'
 
 test('APK source keys agree across the manifest, actor clips, actions and controls',async()=>{
   const seen=new Map()
-  function record(name,key,hash){
+  function record(name,key,hash,group='0'){
+    assert.match(group,/^(?:0|[1-9][0-9]*)$/,name)
     assert.match(key,/^[0-9a-f]{16}$/,name)
     assert.match(hash,/^[0-9a-f]{64}$/,name)
-    const prior=seen.get(key)
-    if(prior)assert.equal(hash,prior.hash,name+' and '+prior.name+' disagree about '+key)
-    else seen.set(key,{name,hash})
+    const id=group+'/'+key,prior=seen.get(id)
+    if(prior)assert.equal(hash,prior.hash,name+' and '+prior.name+' disagree about '+id)
+    else seen.set(id,{name,hash})
   }
-  for(const [name,{key,sha256}] of Object.entries(manifest))if(key||sha256)record(name,key,sha256)
+  for(const [name,source] of Object.entries(manifest)){
+    if('key' in source||'sha256' in source||'package' in source)
+      record(name,source.key,source.sha256,source.package)
+  }
   const actors=JSON.parse(read('../../tools/clips.json'))
   for(const [actor,clips] of Object.entries(actors))for(const [name,key] of Object.entries(clips)){
     const file=actor+'-'+name.toLowerCase()+'.json'
@@ -35,7 +39,7 @@ test('APK source keys agree across the manifest, actor clips, actions and contro
   }
   // Action exports nest {key,sha256} pairs. Control exports also use flat key-to-hash maps.
   function visit(file,entry){
-    if(entry.key||entry.sha256)return record(file,entry.key,entry.sha256)
+    if('key' in entry||'sha256' in entry||'package' in entry)return record(file,entry.key,entry.sha256,entry.package)
     for(const [key,value] of Object.entries(entry)){
       if(typeof value==='string')record(file,key,value)
       else visit(file,value)

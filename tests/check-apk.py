@@ -54,6 +54,26 @@ class CheckApk(unittest.TestCase):
             with self.subTest(source=invalid), self.assertRaisesRegex(ValueError, 'Invalid .* for b'):
                 check_apk.source_index({'a': RECORD, 'b': invalid})
 
+    def test_derived_sources_require_a_direct_record(self):
+        manifest = {'crop': {'atlas': 'pixels', 'rect': [1, 0, 4, 5], 'rotation': 90},
+                    'map': {'stream': 'pixels'}, 'guard': {'prefab': 'scene'},
+                    'pixels': RECORD, 'scene': dict(RECORD, package='1', prefab='SceneName')}
+        self.assertEqual(check_apk.source_index(manifest),
+                         check_apk.source_index({k: manifest[k] for k in ('pixels', 'scene')}))
+        for invalid in [{'texture': 'no source'}, {'atlas': 'missing'}, {'stream': []},
+                        {'prefab': 'bad'}, {'atlas': 'crop'}, {'atlas': 'pixels', 'stream': 'missing'}]:
+            with self.subTest(source=invalid), self.assertRaisesRegex(ValueError, 'Invalid .* for bad'):
+                check_apk.source_index(dict(manifest, bad=invalid))
+
+    def test_invalid_crop_metadata(self):
+        for rect in [None, '0123', [1, 2, 3], [-1, 1, 2, 3], [False, 1, 2, 3],
+                     [1, 1, 1, 2], [1, 3, 2, 1], [1, 1.5, 2, 3]]:
+            with self.subTest(rect=rect), self.assertRaisesRegex(ValueError, 'crop rectangle for a'):
+                check_apk.source_index({'a': dict(RECORD, rect=rect)})
+        for rotation in [True, '90', 15]:
+            with self.subTest(rotation=rotation), self.assertRaisesRegex(ValueError, 'crop rotation for b'):
+                check_apk.source_index({'a': RECORD, 'b': dict(atlas='a', rect=[0, 0, 4, 5], rotation=rotation)})
+
     def test_package_and_record_checks_are_read_only(self):
         second = dict(RECORD, package='1', sha256=sha256(b'other').hexdigest())
         index = check_apk.source_index({'a': RECORD, 'b': second})

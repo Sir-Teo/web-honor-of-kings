@@ -10,6 +10,31 @@ APK = Path('HonorOfKings-12.1.1.10-EN.apk')
 APK_SHA256 = 'a72ebfe064f77393bdabe2ed1bece0b9dc65e97ca8ea0ac542d3783d3ca6b1e4'
 
 
+def check_derived(name, source, manifest):
+    # A derived asset can precede its source. The main loop validates every
+    # referenced record's key, package and digest, regardless of their order.
+    fields = ('atlas', 'stream', 'prefab')
+    if not any(field in source for field in fields):
+        raise ValueError(f'Invalid derived source for {name}: expected an atlas, stream or prefab')
+    for field in fields:
+        if field not in source:
+            continue
+        ref = source[field]
+        target = manifest.get(ref) if isinstance(ref, str) else None
+        if not isinstance(target, dict) or 'key' not in target:
+            raise ValueError(f'Invalid {field} reference for {name}: {ref!r}')
+
+
+def check_crop(name, source):
+    rect, rotation = source.get('rect'), source.get('rotation', 0)
+    if not (isinstance(rect, list) and len(rect) == 4 and
+            all(type(x) is int and x >= 0 for x in rect) and
+            rect[0] < rect[2] and rect[1] < rect[3]):
+        raise ValueError(f'Invalid crop rectangle for {name}')
+    if type(rotation) is not int or rotation % 90:
+        raise ValueError(f'Invalid crop rotation for {name}')
+
+
 def source_index(manifest):
     if not isinstance(manifest, dict):
         raise ValueError('Expected a JSON object in sources.json')
@@ -17,8 +42,10 @@ def source_index(manifest):
     for name, source in manifest.items():
         if not isinstance(source, dict) or not source:
             raise ValueError(f'Invalid source metadata for {name}')
-        # Atlas crops and other derived entries have no independent APK record.
+        if 'rect' in source or 'rotation' in source:
+            check_crop(name, source)
         if 'key' not in source and 'sha256' not in source and 'package' not in source:
+            check_derived(name, source, manifest)
             continue
         group = source.get('package', '0')
         key, digest = source.get('key'), source.get('sha256')
