@@ -12,8 +12,9 @@ import {refreshGear} from './equipment.js'
 import {disable} from './rewards.js'
 export {flee} from './ground-motion.js'
 import {formationWarning,formationStart,formationScan,formationInterval,formationPulses,formationFade,goldRecovery,blessingRecovery,
-  volleyTime,volleyCount,volleyRelease,volleyDue,volleyAngle,volleyRecovery,forwardArrow,radialArrow,
+  volleyTime,volleyCount,volleyRelease,volleyDue,volleyAngle,volleyRecovery,forwardArrow,radialArrow,arrowWindow,
   scatterRecovery,scatterWaves,scatterInterval,scatterStart,scatterWave} from './garuda-motion.js'
+import {contactOrder} from './projectiles.js'
 import {targetable} from './targeting.js'
 
 const {feathers}=rangedActions
@@ -162,17 +163,16 @@ function fireVolley(u,t){
 }
 
 // A radial recast can launch over eighty arrows together. Select the
-// first interceptor in one pass without allocating or sorting per arrow.
+// first interceptor in one pass without sorting the units.
 export function firstFeather(g,p,step,hidden){
-  const {x,y,v,u}=p,box=p.scatter?radialArrow:forwardArrow
-  const traveled=box.distance-p.left
-  const begin=Math.max(0,box.open-traveled),end=Math.min(step,box.close-traveled)
+  const {x,y,v,u}=p,{box,open:begin,close}=arrowWindow(p)
+  const end=Math.min(step,close)
   if(begin>end+1e-8)return
   let first,distance=end+box.depth+1e-8
   for(const e of g.units){
     if(e.team===u.team||structure(e)||!targetable(e,g.time)||e.buff&&e.returning)continue
     const dx=e.x-x,dy=e.y-y,along=dx*v.x+dy*v.y
-    if(along<begin-box.depth-1e-8||along>distance||first&&along===distance||
+    if(along<begin-box.depth-1e-8||along>distance||first&&contactOrder(along,distance)>=0||
       Math.abs(dx*v.y-dy*v.x)>box.width+1e-8||hidden?.has(e))continue
     first=e
     distance=along

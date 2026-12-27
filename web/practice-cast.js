@@ -10,6 +10,7 @@ import {endRecall,staffReach,approachDelay,approachDuration,vaultReach,leapPoint
 import {chargeRange} from './dian-wei.js'
 import {dashGuide,directionalDash} from './dash.js'
 import {lapseReach} from './time-aim.js'
+import {volleyRecovery,volleyReach} from './garuda-motion.js'
 import {barrageShape} from './luban.js'
 import {timeBomb} from './projectiles.js'
 import {splitRadius,slingReach,strikeFront,strikeWidth} from './gao-motion.js'
@@ -40,6 +41,9 @@ export function drillRange(g,i,attack){
   if(castAim(u.hero,i)==='target'){
     reach=shape(u.hero,i).reach
     action='Cast'
+  }else if(id===110&&i===2){
+    reach=volleyReach
+    action='Volley'
   }else if(id===110&&attack&&i===1){
     reach=g.attackReach(u)
     action='Feather'
@@ -119,14 +123,15 @@ export function idleOpponent(g){
   enemy.moving=false
 }
 
-export function startEnemyCast(g,i,repeat=false,fixed=false,attack=false){
+export function startEnemyCast(g,i,repeat=false,fixed=false,attack=false,burst=false){
   if(!g.practice||g.winner!==null||!Number.isInteger(i)||i<0||i>2&&!drillItem(i))return false
   const [p,u]=g.heroes
   if(!p.hp||!u.hp||!drillItem(i)&&!u.ranks[i])return false
   idleOpponent(g)
   const kind=castAim(u.hero,i)
   const point=kind==='aim'&&fixed?{x:p.x,y:p.y}:null
-  g.practice.enemyCast={i,repeat,kind,point,attack,at:advanceTime(g.time,1),life:u.life,playerLife:p.life}
+  burst=burst&&i===2&&u.hero.id===110
+  g.practice.enemyCast={i,repeat,kind,point,attack,burst,at:advanceTime(g.time,1),life:u.life,playerLife:p.life}
   return true
 }
 
@@ -192,6 +197,20 @@ export function tickEnemyCast(g){
     mode.enemyCast=null
     return
   }
+  if(d.burstAt!=null){
+    if(g.time<d.burstAt)return
+    // Never turn a canceled recast into a fresh volley or consume a
+    // different cast that started during this drill.
+    d.burstAt=null
+    if(u.volley?.start!==d.volleyStart||!g.canRecast(u,2)||!g.cast(u,2)){
+      g.notice('Burst skipped · Enemy interrupted')
+    }else if(d.attack){
+      d.follow=true
+      d.followAt=g.time
+    }
+    if(!d.repeat&&!d.follow)mode.enemyCast=null
+    return
+  }
   if(d.follow){
     if(g.time<d.followAt)return
     const result=followUp(g,u,p,d)
@@ -204,10 +223,13 @@ export function tickEnemyCast(g){
   if(g.time<d.at)return
   const error=attempt(g,u,p,d)
   if(error)g.notice('Cast skipped · '+error)
-  else if(d.attack){
+  else if(d.burst){
+    d.volleyStart=u.volley.start
+    d.burstAt=advanceTime(g.time,volleyRecovery)
+  }else if(d.attack){
     d.follow=true
     d.followAt=d.kind==='impact'?advanceTime(g.time,impactDelay):g.time
   }
-  if(d.repeat||d.follow)d.at=advanceTime(g.time,castInterval)
+  if(d.repeat||d.follow||d.burstAt!=null)d.at=advanceTime(g.time,castInterval)
   else mode.enemyCast=null
 }

@@ -228,7 +228,7 @@ test('a drill cannot borrow Pure Sky’s control exception, and a follow-up wait
 
 test('the enemy drill measures real cast and enhanced attack reach without moving either hero',()=>{
   for(const [id,i,attack,action,reach] of [[129,0,true,'Cleave',5.3],[129,1,false,'Stomp',4.2],
-      [110,1,true,'Feather',6.5],[112,0,true,'Strafe',10],[112,1,true,'Strafe',10],[112,2,true,'Strafe',10],
+      [110,2,false,'Volley',20.1],[110,1,true,'Feather',6.5],[112,0,true,'Strafe',10],[112,1,true,'Strafe',10],[112,2,true,'Strafe',10],
       [184,1,false,'Direct hit',11],[118,2,false,'Time Lapse',16],[118,0,false,'Time Bomb',11],[153,1,false,'Sling',9.5],[129,2,true,'Cast',8],[167,0,true,'Staff',7],[167,2,true,'Staff',7],[109,1,false,'Cast',8],
       [109,2,true,'Cast',9],[174,2,false,'Cast',12],[166,2,false,'Cast',9]]){
     const {g,p,u}=scene(id)
@@ -290,4 +290,57 @@ test('Practice separates Split radius, Strike coverage and the follow-up across 
   u.hiddenUntil=2
   u.revealed=0
   assert.ok(!drillRange(g,0,false)&&!drillLanding(g,2,true))
+})
+
+test('Use Burst recasts Wings on the first legal tick and preserves the six-second beat',()=>{
+  const {g,u,p,step}=scene(110)
+  p.hp=p.max=30000
+  assert.ok(startEnemyCast(g,2,true,false,false,true))
+  step(30)
+  const d=g.practice.enemyCast,ready=u.cd[2]
+  assert.equal(d.burstAt,2)
+  assert.equal(d.at,7)
+  step(29)
+  assert.ok(u.volley)
+  u.mana=0
+  step()
+  assert.equal(u.volley,null)
+  assert.equal(u.cd[2],ready)
+  assert.equal(d.burstAt,null)
+  step(14)
+  assert.ok(!g.feathers.some(f=>f.scatter))
+  step()
+  assert.ok(g.feathers.some(f=>f.scatter))
+  step(135)
+  assert.equal(u.volley.start,7)
+  assert.equal(d.burstAt,8)
+})
+
+test('a missed Burst cannot cast fresh Wings or scatter another volley',()=>{
+  for(const reason of ['stun','cancel','replace']){
+    const {g,u,step}=scene(110)
+    startEnemyCast(g,2,false,false,true,true)
+    step(59)
+    const ready=u.cd[2]
+    if(reason==='cancel')u.volley=null
+    if(reason==='replace')u.volley.start-=.5
+    if(reason==='stun')u.stun=3
+    const original=u.volley
+    step()
+    assert.equal(g.practice.enemyCast,null)
+    assert.equal(u.cd[2],ready)
+    assert.equal(u.volley,original)
+    step(16)
+    assert.ok(!g.feathers.some(f=>f.scatter))
+  }
+})
+
+test('Use Burst stays scoped to Garuda’s ultimate',()=>{
+  for(const [id,slot] of [[110,1],[109,2]]){
+    const {g,step}=scene(id)
+    startEnemyCast(g,slot,false,false,false,true)
+    assert.equal(g.practice.enemyCast.burst,false)
+    step(30)
+    assert.equal(g.practice.enemyCast,null)
+  }
 })

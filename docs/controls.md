@@ -696,6 +696,8 @@ The field stays in place for five seconds. **Lapse blast** counts down to the se
 
 Garuda’s **Feather** warning appears once the shot is visible. Soldiers and heroes cannot shield you from it. Move across the strip or aim Flash until you see **Clears feather**. The attack deals magic damage and bypasses Protecting Winds and Shroud. To practice, select Garuda’s Skill 2 in **Enemy cast** and enable **Then attack**.
 
+**Volley ×4** means four arrows already in flight will hit if you stay put. The countdown is for the first one. An ally in front of you can intercept these arrows. In **Practice → Enemy cast**, select Garuda’s ultimate and turn on **Use Burst** (B) to scatter the remaining arrows after one second. Stay outside the 5-unit fear radius and step between the rays. **Clears arrows** checks the visible shots in flight. It cannot predict later launches or protect you from fear.
+
 Luban No.7’s **Suppressive Fire** fires three rounds down one fixed lane. **Strafe ×3** counts down to the next hit and shows how many rounds could still reach you. An amber arrow means you can avoid some of them. Even if the first hits, keep walking across the lane to avoid the others. Interrupting Luban cancels the remaining launches. A round already in flight keeps going.
 
 While aiming Flash, **In Strafe** means at least one round can still hit your destination. Look for **Clears Strafe**. Consort Yu’s **Protecting Winds** blocks these physical attacks. Its prompt waits until a round leaves the gun. Wukong’s **Shroud** only blocks spells. To practice the burst, choose Luban’s Skill 2 in **Enemy cast** and turn on **Then attack**. Stay within 10 units until he starts firing.

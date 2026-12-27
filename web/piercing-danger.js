@@ -1,6 +1,7 @@
 import {inSight} from './vision.js'
 import {reacted,dodgeClearance} from './difficulty.js'
 import {featherOrigin,featherSpeed,featherCovers} from './garuda.js'
+import {arrowFlight} from './volley-danger.js'
 import {strafeFlights,strafeAt} from './strafe-danger.js'
 import {lockedNote,noteChoice,bounceRisk} from './note-danger.js'
 import {bounceRadius,noteBox,noteSpeed} from './song-timing.js'
@@ -56,6 +57,7 @@ const names={feather:'Feather',note:'Earworm',sling:'Sling',oak:'Oak Bolt',soul:
 // Read only the visible projectile. A muzzle flash, a draw in progress
 // and the delay before the child bolt appears give away no heading.
 function flight(g,u,p,kind,dt,point){
+  if(kind==='arrow')return arrowFlight(g,u,p,point,dt)
   const oak=kind==='oak',sling=kind==='sling',lapse=kind==='lapse'
   const feather=kind==='feather',note=kind==='note',unitStop=lapse||kind==='bomb'||note
   if(p.u.team===u.team||p.u.retired||p.drawing||p.flyAt>g.time||p.seen?.has(u)||p.struck?.has(u)||
@@ -107,10 +109,12 @@ function contact(g,u,f,v,travel,limit,pad=0){
     const x=along+d*forward
     if(i===stop?.n){
       const order=f.unitStop?Math.max(stop.edge,x):x
-      const difference=f.unitStop?contactOrder(order,stop.order):order-stop.order
+      const difference=f.unitStop||f.arrow?contactOrder(order,stop.order):order-stop.order
       if(difference>0||difference===0&&stop.earlier)return
     }
-    const start=Math.min(left,(i-1)*step*speed),end=Math.min(left,i*step*speed)
+    const start=f.arrow?Math.max(f.open,(i-1)*step*speed):Math.min(left,(i-1)*step*speed)
+    const end=Math.min(left,i*step*speed)
+    if(f.arrow&&start>end+1e-8)continue
     if(feather){
       if(!featherCovers(x-start,side+d*lateral,end-start+pad,width+pad))continue
     }else if(x<start-back-(f.unitStop?0:1e-8)||x>end+front+pad+1e-8||
@@ -207,7 +211,7 @@ function escape(g,u,flights,hits,dt){
       // path cannot avoid the hit. Skip the full simulation there.
       if(flights.length===1&&first.lapse&&!(u.shroud>g.time||u.invulnerable>g.time||u.untargetableUntil>g.time)&&
         Math.hypot(u.x+d*v.x-first.center.x,u.y+d*v.y-first.center.y)<=first.radius)continue
-      if(flights.length===1&&first.kind!=='strafe'&&Math.abs(side)<=first.width&&first.along+d*forward<=first.end&&
+      if(flights.length===1&&!first.arrow&&first.kind!=='strafe'&&Math.abs(side)<=first.width&&first.along+d*forward<=first.end&&
         first.along+d*forward>=-first.back&&!(u.invulnerable>g.time||u.shroud>g.time||
         u.untargetableUntil>g.time||(first.oak||first.sling)&&u.immune>g.time))continue
       const end={x:u.x+d*v.x,y:u.y+d*v.y}
@@ -223,7 +227,7 @@ function escape(g,u,flights,hits,dt){
       // Bots need clearance beyond the edge for the next decision.
       // A player following the arrow may hold the direction through
       // contact. Never lead them straight into a different shot.
-      if(dt||first.lapse||first.kind==='note'||first.kind==='strafe'||flights.length>1){
+      if(dt||first.lapse||first.arrow||first.kind==='note'||first.kind==='strafe'||flights.length>1){
         const check=dt?impacts(g,u,flights,v,travel,d,dodgeClearance):impacts(g,u,flights,v,travel,Infinity)
         if(check.some(h=>!remaining.some(r=>r.f===h.f)))continue
       }
@@ -243,8 +247,8 @@ function flightsAt(g,u,point=u,dt){
     const f=flight(g,u,p,'sling',dt,point)
     if(f)flights.push(f)
   }
-  for(const p of g.feathers)if(p.seen&&!p.hand&&p.release<=g.time+1e-8){
-    const f=flight(g,u,p,'feather',dt,point)
+  for(const p of g.feathers)if(!p.hand&&p.release<=g.time+1e-8){
+    const f=flight(g,u,p,p.seen?'feather':'arrow',dt,point)
     if(f)flights.push(f)
   }
   for(const p of g.dajiShots)if(!p.i){
@@ -270,7 +274,7 @@ function flightsAt(g,u,point=u,dt){
 function tracking(g,u,bot){
   return !g.replay&&g.winner==null&&u.hp&&!u.teleportGuards&&!g.practice?.guard.has(u)&&
     (bot||g.settings.shotWarnings!==false)&&(g.daggers.length||g.dajiShots.length||g.oakBolts.length||g.timeShots.length||
-      g.notes.length||g.strafes.length||g.feathers.some(p=>p.seen&&!p.hand)||g.queue.some(job=>job.fn.strafe))
+      g.notes.length||g.strafes.length||g.feathers.some(p=>!p.hand&&(!bot||p.seen||p.scatter))||g.queue.some(job=>job.fn.strafe))
 }
 
 // Project the swept boxes at the resolved Flash landing, but use the
@@ -279,6 +283,7 @@ export function flashPiercing(g,point,actor){
   const u=actor??g.player
   if(!point||!tracking(g,u,!!actor))return
   const [hit]=impacts(g,u,flightsAt(g,u,point))
+  if(hit?.f.arrow)return {clear:false,label:hit.f.p.scatter?'In Burst':'In volley',at:hit.at}
   if(hit?.f.kind==='feather')return {clear:false,label:'In feather path',at:hit.at}
   if(hit?.f.kind==='strafe')return {clear:false,label:'In Strafe',at:hit.at}
   if(hit?.locked)return {clear:false,label:'Still targeted',locked:true,at:hit.at}
@@ -287,6 +292,7 @@ export function flashPiercing(g,point,actor){
   if(hit)return {clear:false,label:hit.f.kind==='bomb'?'In bomb path':hit.f.sling?'In Sling':'In wave path',at:hit.at}
   const [stay]=impacts(g,u,flightsAt(g,u))
   if(!stay||u.recall&&u.recall<stay.at-1e-8)return
+  if(stay.f.arrow)return {clear:true,label:'Clears arrows',at:stay.at}
   if(stay.f.kind==='feather')return {clear:true,label:'Clears feather',at:stay.at}
   if(stay.f.kind==='strafe')return {clear:true,label:'Clears Strafe',at:stay.at}
   if(stay.f.kind==='note'){

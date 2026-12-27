@@ -33,6 +33,13 @@ function projectile({speed,distance,width,depth,start,active,forward=0}){
     open:start*speed/1e6,close:(start+active)*speed/1e6,forward:forward/1000}
 }
 export const forwardArrow=projectile(volley.arrow),radialArrow=projectile(scatter.arrow)
+// Distance remaining before the hitbox opens and closes, measured
+// from the current projectile center rather than its spawn position.
+export function arrowWindow(p){
+  const box=p.scatter?radialArrow:forwardArrow
+  const traveled=box.distance-p.left
+  return {box,open:Math.max(0,box.open-traveled),close:Math.min(p.left,box.close-traveled)}
+}
 export const volleyRadius=forwardArrow.width,volleySpeed=forwardArrow.speed
 export const volleyReach=forwardArrow.forward+forwardArrow.close+forwardArrow.depth
 export const scatterStart=scatter.start/1000,scatterRecovery=(scatter.start+scatter.active)/1000

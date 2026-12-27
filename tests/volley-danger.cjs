@@ -1,0 +1,106 @@
+const assert=require('node:assert/strict')
+const {launchChrome}=require('./launch-browser.cjs')
+const skillGesture=require('./skill-gesture.cjs')
+const webgl=process.env.WEBGL==='1'
+const url=process.argv[2]||'http://127.0.0.1:4180/'
+
+async function check(browser,width,height,mode){
+  const burst=mode==='burst',touch=width<1000
+  const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
+  const errors=[]
+  p.setDefaultTimeout(15000)
+  p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
+  p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+  await p.addInitScript(()=>{
+    localStorage.setItem('hok.preferences',JSON.stringify({autoAttack:false,shotWarnings:true,holdSkillInfo:false}))
+    const c=CanvasRenderingContext2D.prototype,{fillText}=c
+    window.guides=[]
+    c.fillText=function(label,...args){
+      if(/^((?:Volley|Burst)(?: ×\d+)? · |In volley|In Burst|Clears arrows)/.test(label))guides.push(label)
+      return fillText.call(this,label,...args)
+    }
+  })
+  const press=s=>touch?p.tap(s):p.click(s)
+  const capture=async name=>{
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/volley-'+name+'-'+width+'.png'})
+  }
+  const step=n=>p.evaluate(async n=>{
+    while(n-->0)document.querySelector('#practiceStep').click()
+    await new Promise(requestAnimationFrame)
+    guides.length=0
+    await new Promise(requestAnimationFrame)
+    await new Promise(requestAnimationFrame)
+    return [...new Set(guides)]
+  },n)
+  await p.goto(url)
+  await press('#solo')
+  await press('.roster button:has-text("Arthur")')
+  await press('#practice')
+  await press('.opponents [value="110"]')
+  await press('.practicePicker .gold')
+  await p.waitForSelector('#score time')
+  assert.equal(await p.locator('canvas[data-layer=ground]').count(),Number(webgl))
+  await press('#training')
+  await press('.practiceSpeed [aria-keyshortcuts="1"]')
+  await press('#enemyCast')
+  const option='.castMenu input[aria-keyshortcuts="B"]'
+  await press('.castSlots [value="1"]')
+  assert.ok(await p.isHidden(option))
+  await press('.castSlots [value="2"]')
+  assert.match(await p.innerText('.castNotes small'),/Volley range 20\.1/)
+  if(burst){
+    if(width>640){
+      const shortcuts=await p.locator('.castMenu .castOptions label').evaluateAll(labels=>
+        labels.map(label=>getComputedStyle(label,'::after').content))
+      assert.deepEqual(shortcuts,['"F"','"A"','"R"','"B"'])
+    }
+    if(webgl)await p.keyboard.press('b')
+    else await press(option)
+    assert.ok(await p.isChecked(option))
+    assert.match(await p.innerText('.castNotes small'),/Burst after 1s.*Fear within 5 units.*11\.4/)
+    assert.ok(await p.locator('.castMenu').evaluate(el=>el.scrollHeight<=el.clientHeight))
+    await capture('menu')
+  }
+  await press('.castMenu .gold')
+  await p.waitForSelector('#training.casting')
+  if(burst)assert.match(await p.getAttribute('#training','aria-description'),/then Burst/)
+  assert.deepEqual(await step(55),[])
+  assert.deepEqual(await step(1),['Volley · 0.17s'])
+  assert.deepEqual(await step(4),['Volley ×4 · 0.03s'])
+  await capture('flight')
+  if(burst){
+    // Move out of the gap between two bearings before Burst fires.
+    await p.keyboard.down('a')
+    await step(12)
+    await p.keyboard.up('a')
+    assert.deepEqual(await step(2),[])
+    assert.deepEqual(await step(1),['Burst ×2 · 0.20s'])
+    assert.deepEqual(await step(4),['Burst ×7 · 0.07s'])
+    await capture('burst')
+    assert.deepEqual(await step(6),[])
+  }else{
+    const {down,move,up}=await skillGesture(p,p.locator('#common'),touch)
+    await down()
+    await move(-40,26)
+    const direct=await step(0)
+    assert.ok(direct.some(label=>label.startsWith('In volley · ')),direct.join(', '))
+    await move(40,40)
+    const safe=await step(0)
+    assert.ok(safe.includes('Clears arrows'),safe.join(', '))
+    await capture('clear')
+    await up()
+    assert.deepEqual(await step(1),[])
+    assert.deepEqual(await step(12),[])
+  }
+  assert.deepEqual(errors,[])
+  console.log(width,height,webgl?'WebGL':'Canvas',mode)
+  await p.close()
+}
+
+;(async()=>{
+  const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
+  try{
+    const screens=webgl?[[844,390,'burst'],[844,390,'flash']]:[[390,844,'flash'],[320,568,'burst'],[1280,720,'flash']]
+    for(const args of screens)await check(browser,...args)
+  }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

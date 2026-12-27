@@ -21,8 +21,6 @@ import {thunderSlices,echoTarget,echoDelay,echoLimit,echoDamage} from './devara.
 import {coversStrike} from './strike-shapes.js'
 import {targetable} from './targeting.js'
 import {judgmentStep,judgmentRadius} from './judgment.js'
-import {firstFeather} from './garuda.js'
-import {forwardArrow,radialArrow} from './garuda-motion.js'
 import {fireLaneHit} from './barrage-contacts.js'
 import {cinderContact,cinderFrames,inCinders} from './cinder-contacts.js'
 import {dajiContact} from './daji-contacts.js'
@@ -34,7 +32,6 @@ import {airBomb,blowfish} from './projectiles.js'
 
 export const horizon=.9
 const along=(p,e)=>(e.x-p.x)*p.v.x+(e.y-p.y)*p.v.y
-const beside=(p,e)=>(e.x-p.x)*p.v.y-(e.y-p.y)*p.v.x
 
 // The primary bolt has a separate lock. Its released wave keeps travelling
 // along the original direction, widening in Legacy and striking each hero once.
@@ -221,18 +218,9 @@ export function skillThreats(g,h,add){
     if(copy.center&&dist(copy.center,h)<=judgmentRadius)hit(p,copy.detonate-t,p.power,1,{stun:true})
   }
   if(g.feathers.length)for(const p of g.feathers){
-    if(p.hand||p.release>t||p.seen?.has(h))continue
-    if(p.seen){
-      if(hidden.has(p.u))continue
-      const at=projectileImpact(g,h,p,'feather')
-      if(at!=null)hit(p,at-t,p.damage,null,{magic:true})
-    }else{
-      const d=along(p,h)
-      const box=p.scatter?radialArrow:forwardArrow
-      if(p.life!==p.u.life||Math.abs(beside(p,h))>box.width+1e-8||!visible(p))continue
-      if(firstFeather(g,p,p.left,hidden)===h)
-        hit(p,Math.max(0,box.open-box.distance+p.left,d-box.depth)/box.speed,p.damage,2)
-    }
+    if(p.hand||p.release>t||p.seen?.has(h)||p.u.team===h.team||hidden.has(p.u))continue
+    const at=projectileImpact(g,h,p,p.seen?'feather':'arrow')
+    if(at!=null)hit(p,at-t,p.damage,p.seen?null:2,{magic:true})
   }
   // The vortex drifts after impact. Its pulses follow the field, even
   // when the original interceptor is a minion or has since moved away.

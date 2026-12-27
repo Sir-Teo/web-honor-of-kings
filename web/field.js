@@ -6,6 +6,7 @@ import {drawStride} from './stride-guide.js'
 import {pursuitGuide,drawPursuit} from './pursuit-guide.js'
 import {awakened,boltInterval,boltRange} from './awakening.js'
 import {dashDanger,drawDashWarning} from './dash-danger.js'
+import {drawVolley} from './volley-danger.js'
 import {piercingDanger} from './piercing-danger.js'
 import {markFlamePaths} from './flame-motion.js'
 import {flamePreview} from './flame-preview.js'
@@ -1410,6 +1411,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const shown=showLanding?[...hits,landing]:hits
       for(const hit of shown){
         const {f,at}=hit,{p,v,front,back,width}=f
+        if(f.arrow){
+          if(shown.find(r=>r.f.kind===f.kind)!==hit)continue
+          const name=drawVolley(ctx,screen,s,aspect,shown,landing,f.kind)
+          if(hit!==landing)labels.push(name+' · '+impactCountdown(at,t))
+          continue
+        }
         let origin=f.origin??p,tip=front
         let end=f.end
         if(f.kind==='strafe'){
