@@ -632,6 +632,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   // Keep the displayed request as the tap identity, even across a slow frame.
   function showQueuedCancel(request){
     if(request===shownQueue)return
+    // Reserve the button's footprint before this paint. ResizeObserver
+    // runs too late to protect labels on the first queued frame.
+    if(!!shownQueue!==!!request)view.invalidateHud()
     shownQueue=request
     cancelButton.hidden=cancel.hidden=!request
     if(request){
@@ -1789,7 +1792,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   function describeControl(button){
     const rank=button.classList.contains('rankedSkill')?button.lastElementChild.textContent:''
     const finish=button.dataset.crystal
-    const description=[button.dataset.queueHint||button.dataset.blocked,button.dataset.manaHint,button.dataset.recastHint,finish,button.dataset.interrupt,button.dataset.precisionHint||button.dataset.timingHint,button.dataset.lastHit,button.dataset.towerRisk,button.dataset.approach,button.dataset.targetHint,button.dataset.terrainHint,button.dataset.echoHint,button.dataset.brandHint,button.dataset.chargeHint,button.dataset.dashHint,button.dataset.whirlHint,button.dataset.vaultHint,button.dataset.landingHint,rank,button.dataset.learning,button.dataset.damage,button.dataset.smiteHint,button.dataset.aidHint].filter(Boolean).join(' · ')
+    const description=[button.dataset.queueHint||button.dataset.blocked,button.dataset.manaHint,button.dataset.recastHint,finish,button.dataset.interrupt,button.dataset.precisionHint||button.dataset.timingHint,button.dataset.lastHit,button.dataset.towerRisk,button.dataset.approach,button.dataset.targetHint,button.dataset.terrainHint,button.dataset.echoHint,button.dataset.brandHint,button.dataset.chargeHint,button.dataset.dashHint,button.dataset.magmaHint,button.dataset.whirlHint,button.dataset.vaultHint,button.dataset.landingHint,rank,button.dataset.learning,button.dataset.damage,button.dataset.smiteHint,button.dataset.aidHint].filter(Boolean).join(' · ')
     if(description)button.setAttribute('aria-description',description)
     else button.removeAttribute('aria-description')
   }
@@ -2709,7 +2712,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       !recapOpen()&&(roamHover&&desktop()||taps.holding(roam)))
     const mouse=desktop()
     showOpening(mouse)
-    const {healing,healingAim,smiteAim,smiteIdle,timing,finish:finisherGuide,shotHint,echoHint,brandHint,strikeGuide,dashHint,whirlHint,whirlFlash,vaultHint,pursuit:walkPlan,flashGuide}=view.render(undefined,previews=>updateAttackHints(steps,acc,previews))
+    const {healing,healingAim,smiteAim,smiteIdle,timing,finish:finisherGuide,shotHint,echoHint,brandHint,strikeGuide,dashHint,magmaHint,whirlHint,whirlFlash,vaultHint,pursuit:walkPlan,flashGuide}=view.render(undefined,previews=>updateAttackHints(steps,acc,previews))
     describeApproach(walkPlan)
     if(flashGuide){
       const hint=flashGuide.labels.join(' · ')
@@ -2770,6 +2773,11 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if((pick.id===193||pick.id===167)&&skills[1].dataset.dashHint!==dashHint){
       if(dashHint)skills[1].dataset.dashHint=dashHint
       else delete skills[1].dataset.dashHint
+      describeControl(skills[1])
+    }
+    if(pick.id===105&&skills[1].dataset.magmaHint!==magmaHint){
+      if(magmaHint)skills[1].dataset.magmaHint=magmaHint
+      else delete skills[1].dataset.magmaHint
       describeControl(skills[1])
     }
     if(pick.id===166){

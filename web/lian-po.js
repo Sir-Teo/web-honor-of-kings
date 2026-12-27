@@ -12,6 +12,8 @@ import {beginSweep} from './dash-sweep.js'
 import {ramMotion} from './assets/ram-motion.js'
 
 export const ramDamage=(rank,u)=>55+11*rank+.15*bonus(u)
+export const magmaScale=d=>d<=magmaCenter+1e-8?2:d<=magmaMiddle+1e-8?1.5:1
+export const magmaSlow=rank=>.15+.03*rank
 export const magmaShield=(rank,u)=>360+72*rank+.085*(u.bonus?.health||0)
 export const tremorDamage=(rank,u)=>200+rank*100+.5*bonus(u)
 export const spiritRecovery=u=>70+5*(u.level-1)+.015*(u.bonus?.health||0)
@@ -88,7 +90,7 @@ function charge(g,u,hit,rank){
     g.effect('ring',p,p,color,1.15,magmaRadius).slam='magma'
     for(const e of near(g,u,p,magmaRadius)){
       // Three nested hits. Split the documented +100% equally between bonus zones.
-      const d=dist(e,p),scale=d<=magmaCenter+1e-8?2:d<=magmaMiddle+1e-8?1.5:1
+      const scale=magmaScale(dist(e,p))
       hit(e,1,0,0,false,(325+65*rank+.85*bonus(u))*scale)
     }
   })
@@ -156,7 +158,7 @@ export function advanceLianPo(g,u,dt){
   const pull=charging?Math.min(m.end,g.time)-Math.max(from,m.end-magmaContact+magmaPull):0
   if(charging)for(const e of near(g,u,m,magmaRadius)){
     if(e.invulnerable>g.time||e.indomitable>g.time)continue
-    slow(g,e,.15+.03*m.rank,m.end)
+    slow(g,e,magmaSlow(m.rank),m.end)
     if(pull>0&&!e.hero&&!e.boss&&!e.flight&&!e.sideObjective)
       travel(e,direction(e,m),Math.min(9*pull,Math.max(0,dist(e,m)-.8)))
   }

@@ -1,3 +1,4 @@
+import {magmaPreview} from './magma-aim.js'
 import {previewCenter} from './area-aim.js'
 import {previewWait} from './skill-buffer.js'
 import {canSweep} from './swing-preview.js'
@@ -14,11 +15,15 @@ import {lockRange} from './targeting.js'
 import {rangeLayer} from './range-layer.js'
 import {precisionArt,paintGuide} from './precision-art.js'
 
-export function castAreas(g,displayPoint=u=>u,leap){
+export function castAreas(g,displayPoint=u=>u,leap,magma=magmaPreview(g)){
   const {player:u,input:i}=g,{shape:spec,preview:v,castTarget:target}=i
   if(!u.hp||g.winner!=null||i.cancel)return
   if(i.precision?.fan&&!i.precision.pending)
     return sector(displayPoint(u),i.precision,{texture:'sector90',reach:lockRange})
+  if(magma){
+    const {inner,middle}=shape(u.hero,1)
+    return [inner,middle].map(radius=>({name:'zone',point:magma.origin,radius,angle:0,opacity:.8}))
+  }
   if(!v||!spec||i.dashPath)return
   if(i.skillIndicator?.fan)return sector(displayPoint(u),i.skillIndicator,{texture:'sector90',reach:spec.reach})
   if(i.castError||leap?.out)return

@@ -1,3 +1,4 @@
+import {magmaPreview} from './magma-aim.js'
 import {shape,burst,indicatorSlot} from './aim.js'
 import {bake,rangeLayer,paintLayer} from './range-layer.js'
 import {particleFrame} from './particle-frame.js'
@@ -7,8 +8,9 @@ export const personalRadius=3.2
 const personalSlots={114:0,129:0,166:0,167:0,169:0,174:1}
 const personalSpells=['cleanse','sprint','frenzy']
 
-export function skillRing(g){
+export function skillRing(g,magma=magmaPreview(g)){
   const {input:i,player:u}=g,spec=i.shape
+  if(magma)return {kind:'filled',radius:shape(u.hero,1).reach,origin:magma.origin}
   if(!u.hp||g.winner!=null||!i.preview||i.cancel||i.dashPath||!spec?.reach||spec===burst)return
   const id=u.hero.id,common=spec===shape(u.hero,3,u.common)
   const personal=common?personalSpells.includes(u.common):

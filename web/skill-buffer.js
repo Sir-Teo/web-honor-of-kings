@@ -107,6 +107,8 @@ export function skillDelay(g,i){
 // Aim from the landing while a dash is in progress. The hammer slides
 // along terrain, unless a stun will end the dash on the next combat tick.
 export function castOrigin(u,i,t){
+  if(i===1&&u.hero.id===105&&u.sweepDash&&u.sweepDash.life===u.life&&
+    u.sweepDash.action===u.action&&!(u.stun>t+1/tickRate))return u.sweepDash.to
   if(i===1&&u.staffDash&&!(u.stun>t+1/tickRate)&&
     targetable(u.staffDash.target,t+1/tickRate,u.staffDash.targetLife))return u.staffDash.to
   if(i<3&&u.lightningDash){

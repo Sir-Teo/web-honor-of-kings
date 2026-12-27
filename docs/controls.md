@@ -814,6 +814,10 @@ When you lift both thumbs together, a held dash or Flash set to **Movement** kee
 
 **No target on tap** controls Lu Bu’s and Lian Po’s placement ultimates when no enemy is available. **Cancel cast** preserves mana and cooldown. **Farthest point** jumps along the movement direction or, at rest, the hero’s facing. A manual placement overrides this setting. The APK describes this rule under `SkillNoTargetUse`. Applying it to these two ground-targeted jumps and defaulting to **Farthest point** are browser choices. A queued jump checks for targets again when it fires. If the field is still empty, it uses the direction you held at release.
 
+When you hold or queue **Magma Slam** during Lian Po’s **Burst Ram**, all three rings center on the expected landing, including a slide along a wall. **Ram resets** means a visible enemy should be inside when the slam starts. A hidden enemy can still trigger the reset. **No visible reset** means the preview found none.
+
+The slam hits one second later. Its center stays fixed even if you dash back. The labels show the expected damage multiplier at impact, from **2×** in the center through **1.5×** in the middle to **1×** at the edge. With **Lead moving targets** enabled, a trail shows where a visible runner could be if they keep going. Canceling a queued slam clears its rings.
+
 The APK’s blue aim circle marks the expected endpoint for Arthur’s directed rush, Lian Po’s ram, Wuyan’s dash, Devara’s lightning dash, Gao’s strike, Wukong’s vault, Kaizer’s two-step dash and both of Ying’s directional rushes. For Ying’s ultimate it marks the outward tip before her return. For Wukong a gold ring marks the first visible unit in his path. Hidden units can still intercept him after release. The marker assumes an uninterrupted cast and current enemy positions.
 
 With **Incoming shot warnings** on, a red ring marks a dash or leap into enemy tower, crystal or spring range. Amber marks a crossing when the move starts and ends outside the firing circle. Teal means the landing is outside the ranges you’re leaving. These colors describe the path. Cover, target priority and the defense’s cooldown determine whether it fires.
