@@ -1,3 +1,4 @@
+import {windContact} from './qiao-timing.js'
 import {fixedBlast,blastProtected,blastLanding} from './blast-danger.js'
 import {tremorProtected,tremorName,tremorLanding} from './tremor-danger.js'
 import {dashPath} from './dash-contacts.js'
@@ -192,7 +193,14 @@ function groundContact(g,u,w,point=u,walk){
   const t=g.time
   if(w.team===u.team||w.struck?.has(u)||!(w.at>t+1e-8)||!visibleWarning(g,w,u)||
     w.strike?.life!=null&&w.strike.u.life!==w.strike.life)return
-  const at=impactTime(t,w.at-t)
+  let at
+  if(w.kind==='breeze'){
+    at=windContact(t,w,u,walk)
+    // While leaving, keep the first eligible deadline as the escape
+    // clock. A hero already outside only needs a real future contact.
+    if(at==null&&walk&&dist(u,w)<=w.radius)at=windContact(t,w,u)
+    if(at==null)return
+  }else at=impactTime(t,w.at-t)
   if(groundProtected(g,u,w,at,point,walk)||w.kind==='dread'&&u.indomitable>at)return
   if(!(u.untargetableUntil>at||u.invulnerable>at))return at
 }

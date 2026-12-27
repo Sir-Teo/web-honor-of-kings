@@ -1,3 +1,4 @@
+import {windHit,windLast,windRadius} from './qiao-timing.js'
 import {blowfish,airBomb} from './projectiles.js'
 import {afterglow} from './aim.js'
 import {art,skillIcon,skillImage} from './heroes.js'
@@ -67,6 +68,11 @@ export function enemyCastMenu(dialog,g,resume,back){
       const times=contacts.map(t=>impactTime(0,t).toFixed(2)+'s')
       note.textContent=(fixed.checked?'Jumps here.':'Jumps toward you.')+' Hits after '+times.slice(0,2).join(', ')+
         ' and '+times[2]+'. Leave the '+tremorRadius+'-unit ring before the launch.'
+    }
+    if(ready&&hero.id===106&&i===1){
+      const aim=fixed.checked?'Aim fixed here.':'Aims at you in 1s.'
+      const start=impactTime(0,windHit).toFixed(2),end=impactTime(0,windLast).toFixed(2)
+      note.textContent=aim+' Stay outside the '+windRadius+'-unit circle from '+start+'s to '+end+'s after cast to avoid the launch.'
     }
     if(ready&&hero.id===169&&i===1){
       const aim=fixed.checked?'Aim fixed here.':'Aims at you in 1s.'

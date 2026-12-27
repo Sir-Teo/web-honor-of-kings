@@ -40,7 +40,7 @@ for(const [id,slot,tick,name] of [
       assert.equal(at,tick/30)
       u.x=zone.x+(clear?1.45:-4)
       const {taken,x,commonReady}=u,seed=g.seed
-      const expected=clear?'Clears '+name:id===169?'Afterglow · Center · 0.03s':id===112?'In '+name+' · 0.03s':zone.inner?name+' · Center':'In '+name
+      const expected=clear?'Clears '+name:id===169?'Afterglow · Center · 0.03s':id===112||id===106?'In '+name+' · 0.03s':zone.inner?name+' · Center':'In '+name
       assert.deepEqual(aim(east),{clear,label:expected})
       assert.equal(g.seed,seed)
       assert.equal(u.x,x)
@@ -114,7 +114,7 @@ test('a late entrant can still Flash into Breeze until the final scan, once per 
     const {g,u,step,aim}=scene(106)
     u.x-=4
     step(frame)
-    assert.equal(aim(east)?.label,frame<22?'In Breeze':undefined)
+    assert.equal(aim(east)?.label,frame<22?'In Breeze · 0.03s':undefined)
     assert.ok(g.useCommon(u,east))
     step()
     assert.equal(u.taken>0,frame<22)

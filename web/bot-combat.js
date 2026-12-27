@@ -51,7 +51,7 @@ import {retreatRoute} from './tower-escape.js'
 import {crossesRing,groundRoute,approachLength} from './ground-route.js'
 import {slashContact,souleaterBox,landing} from './lu-bu.js'
 import {iceContact,prisonWarning} from './zhaojun-timing.js'
-import {fanRelease,fanSpeed,fanFront,fanDistance,windHit,windWarning,stormRadius} from './qiao-timing.js'
+import {windContact,fanRelease,fanSpeed,fanFront,fanDistance,windHit,windWarning,stormRadius} from './qiao-timing.js'
 import {sunRelease,sunSpeed,stacks as bowStacks} from './hou-yi.js'
 import {earwormAim} from './cai-yan.js'
 import {noteSpeed,noteRelease,noteBox,noteDistance} from './song-timing.js'
@@ -540,8 +540,8 @@ export function evadeSpell(g,u,dt){
     if(distance>w.radius+3||!visibleWarning(g,w,u)){w.seen.delete(u);continue}
     if(!w.seen.has(u))w.seen.set(u,g.time)
     if(g.time-w.seen.get(u)+1e-8<reactionTime(g,u)||distance>warningRadius(w)+.5||!imminent(g,u,w))continue
-    const at=impactTime(g.time,w.at-g.time)
-    if(at>=first||u.invulnerable>at||u.untargetableUntil>at||u.recall&&u.recall<at-1e-8)continue
+    const at=w.kind==='breeze'?windContact(g.time,w,u):impactTime(g.time,w.at-g.time)
+    if(at==null||at>=first||u.invulnerable>at||u.untargetableUntil>at||u.recall&&u.recall<at-1e-8)continue
     // Never let a near miss prevent escape from a second, direct hit.
     if(groundProtected(g,u,w,at)||w.kind==='dread'&&dreadProtected(g,u,at))continue
     if(distance>warningRadius(w)){hold=true;continue}

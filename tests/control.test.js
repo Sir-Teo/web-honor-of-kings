@@ -104,3 +104,13 @@ test('an overlapping knock-up respects resistance without inheriting a longer gr
     assert.equal(target.launchedUntil,undefined)
   }
 })
+
+test('blocked controls name the active effect while the wait includes overlapping locks',()=>{
+  const u={hero:{id:166},common:'cleanse',launchedUntil:1,petrifiedUntil:1.2,frozen:1.5,fearUntil:1.8,stun:2,silence:3}
+  for(const [at,name] of [[0,'Airborne'],[1,'Petrified'],[1.2,'Frozen'],[1.5,'Dread'],[1.8,'Stunned'],[2,'Silenced']]){
+    assert.equal(controlLock(u,at,'skill'),name)
+    assert.equal(controlLock(u,at,'attack'),at<2?name:'')
+    assert.equal(controlLock(u,at,'common'),'')
+    assert.equal(castLockHint(u,at,'skill'),name+' · Locked '+(3-at).toFixed(1)+'s')
+  }
+})

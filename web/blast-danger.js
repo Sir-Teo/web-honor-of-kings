@@ -1,10 +1,11 @@
+import {windContact} from './qiao-timing.js'
 import {dist} from './kits.js'
 import {impactTime,impactCountdown} from './match-clock.js'
 import {shroudGuardEnd} from './wukong.js'
 import {skillThreats} from './skill-threats.js'
 import {visibleWarning} from './vision.js'
 
-export const fixedBlast=w=>w.kind==='afterglow'||w.kind==='grenade'||w.kind==='air'
+export const fixedBlast=w=>w.kind==='afterglow'||w.kind==='grenade'||w.kind==='air'||w.kind==='breeze'
 
 // Visible circles stay committed even after the caster leaves sight.
 // Check each one where the hero would be at that particular impact.
@@ -17,8 +18,14 @@ export function blastProtected(g,u,zone,at,point=u,walk){
   for(const other of g.warnings){
     if(other===zone||!fixedBlast(other)||other.team===u.team||other.at<=g.time+1e-8||
        !visibleWarning(g,other,u))continue
-    const t=impactTime(g.time,other.at-g.time)
-    if(canBlock(t)&&dist(walk?walk(t):point,other)<=other.radius)first=Math.min(first,t)
+    if(other.kind==='breeze'){
+      if(!other.strike)continue
+      const t=windContact(g.time,other,u,walk||(()=>point))
+      if(t!=null&&canBlock(t))first=Math.min(first,t)
+    }else{
+      const t=impactTime(g.time,other.at-g.time)
+      if(canBlock(t)&&dist(walk?walk(t):point,other)<=other.radius)first=Math.min(first,t)
+    }
   }
   // Committed skills can consume the same single block. Keep real target
   // identity for locked hits. Recheck ground strikes at a Flash landing.
@@ -43,6 +50,7 @@ export function blastLabel(u,{zone,route,exit,name,entering,at},flash){
     if(flash)return 'Here · '+name
     if(entering)return name+' · Entering'
     if(route&&dist(route,zone)>zone.radius)return name+' · Moving clear'
+    if(zone.kind==='breeze')return name+(u.indomitable>at?' · Damage':' · Launch')
     if(u.immune>at)return name+(zone.kind==='grenade'?' · Reveal':' · Slow')
     return name
   }

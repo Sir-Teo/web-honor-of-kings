@@ -36,7 +36,7 @@ export function controlLock(u,t,action,item){
   const now=t+1e-8
   if(u.moonUntil>now)return 'Moonguard'
   if(breaksControl(u,action,item))return ''
-  if(u.stun>now)return 'Stunned'
+  if(u.stun>now)return controlStatus(u,now)[1]
   if(action!=='attack'&&u.silence>now)return 'Silenced'
   return ''
 }

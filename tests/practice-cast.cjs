@@ -101,7 +101,7 @@ async function check(browser,width,height){
   assert.match(await p.getAttribute('#buffs [data-effect=impactSlow]','aria-label'),/Winter · Impact −90%/)
   await capture('winter')
   await steps(10)
-  await p.waitForSelector('.spell.s0[data-blocked=Stunned]')
+  await p.waitForSelector('.spell.s0[data-blocked=Frozen]')
   await press('#training')
   await press('#damageToggle')
   await press('#recentHits')

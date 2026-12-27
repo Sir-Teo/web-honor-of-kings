@@ -234,6 +234,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Follow-up icons, cyan timers, costs, damage and team reports | `node tests/skill-forms.cjs`, `node tests/skill-sweep.cjs` |
 | Press timing, Cancel placement, final release and cancellation delay | `node tests/touch-cast.cjs`, `node tests/skill-cursor.cjs`, `node tests/wheel-cancel.cjs` |
 | Touch aiming lessons and the practice Cancel target | `node tests/gesture-guide.cjs` |
+| Honeysweet Breeze entry, all six launch checks, Flash and expiring protection | `BREEZE_ROUTES=1 node --test tests/breeze-danger.test.js`, `node tests/breeze-danger.cjs`, `WEBGL=1 node tests/breeze-danger.cjs` |
 | Xiao Qiao’s combo, returning fan, hostile whirlwind, reduced motion and meteor impacts | `node tests/xiao-qiao.cjs`, `node tests/fan-motion.cjs`, `node tests/meteor-storm.cjs` |
 | First meteor damage, four-hit counter, incoming warning and Shroud timing | `node tests/meteor-guard.cjs` |
 | Excalibur tracking, Flash into brush, Shroud, seal timing and burn limits | `node --test tests/excalibur-danger.test.js`, `node tests/excalibur-danger.cjs` |

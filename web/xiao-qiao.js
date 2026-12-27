@@ -3,7 +3,7 @@ import {shape} from './aim.js'
 import {fanOrigin} from './assets/shot-origins.js'
 import {launchPoint} from './global-shot.js'
 import {advanceTime,tickRate} from './match-clock.js'
-import {fanRelease,fanSpeed,fanFront,fanHeight,windWarning,windRelease,windHit,windActive,windEnd,qiaoRecovery,
+import {fanRelease,fanSpeed,fanFront,fanHeight,windWarning,windRelease,windHit,windScans,windLast,windEnd,qiaoRecovery,
   stormRelease,stormDuration,stormInterval,stormLimit,meteorHit} from './qiao-timing.js'
 
 export {fanRelease,fanSpeed}
@@ -39,6 +39,7 @@ export function castQiao(g,u,i,{v,range,shift,hit}){
       wind.start=start+windWarning
       wind.team=u.team
       warning=g.warn(u,center,spec.width,start+windHit-g.time,'breeze')
+      warning.lastScan=start+windLast
     })
     // S2B2 is the advance warning. Once S2B1 launches, its ground
     // field and all contact checks are independent of the caster.
@@ -50,12 +51,12 @@ export function castQiao(g,u,i,{v,range,shift,hit}){
       }else if(wind)warning.strike={u,slot:i,power:()=>power,stun:true}
     })
     // Check new arrivals through the active interval, once per target.
-    for(let n=0;n/tickRate<windActive;n++)g.later(null,windHit+n/tickRate,()=>{
+    for(let n=0;n<windScans;n++)g.later(null,windHit+n/tickRate,()=>{
       if(!wind||u.retired)return
       // The opening can miss a hero who Flashes into a later scan.
       // Keep the next deadline only for targets still eligible to hit.
       warning.struck=seen
-      if((n+1)/tickRate<windActive)warning.at=start+windHit+(n+1)/tickRate
+      if(n+1<windScans)warning.at=start+windHit+(n+1)/tickRate
       if(!n){
         wind.active=true
         // The flower's lifetime starts before contact, independently of

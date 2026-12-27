@@ -1,3 +1,4 @@
+import {tickRate,impactTime} from './match-clock.js'
 import {qiaoActions} from './assets/qiao-actions.js'
 import {fanOrigin} from './assets/shot-origins.js'
 
@@ -8,6 +9,25 @@ export const windWarning=wind.warning/1000,windRelease=wind.release/1000
 export const windHit=(wind.release+wind.delay)/1000
 export const windBloom=(wind.release+wind.bloom)/1000,windEnd=windBloom+wind.lifetime/1000
 export const windActive=wind.active/1000,windRadius=wind.radius/1000
+export const windScans=Math.ceil(windActive*tickRate)
+export const windLast=windHit+(windScans-1)/tickRate
+
+// A target can enter on any remaining scan. Untargetability skips a
+// scan, while invulnerability or Shroud consumes the one contact.
+export function windContact(t,zone,u,positionAt){
+  if(zone.strike?.u.retired||zone.struck?.has(u)||zone.at<=t+1e-8)return
+  const last=zone.lastScan??zone.at
+  for(let n=0;n<windScans&&zone.at+n/tickRate<=last+1e-8;n++){
+    const at=impactTime(t,zone.at+n/tickRate-t)
+    if(u.untargetableUntil>at)continue
+    if(positionAt){
+      const p=positionAt(at),dx=p.x-zone.x,dy=p.y-zone.y
+      if(dx*dx+dy*dy>zone.radius*zone.radius)continue
+    }
+    return at
+  }
+}
+
 export const stormRelease=storm.release/1000,stormRadius=storm.radius/1000,stormDuration=storm.duration/1000
 export const stormInterval=storm.interval/1000,stormLimit=storm.limit,meteorHit=storm.hit/1000
 export const qiaoRecovery=[fan.recovery/1000,wind.recovery/1000,stormRelease]

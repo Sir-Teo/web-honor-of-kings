@@ -436,6 +436,8 @@ When a hit costs health, heroes flash white at the edges and then red. The brows
 
 Run `node tests/hurt.cjs` to compare pixels with and without a hit across all 21 heroes in WebGL and Canvas on Standard and Eco. The check also verifies that the original pose colors return after the flash.
 
+A blocked skill names the active effect shown over your hero, including **Airborne**, **Petrified**, **Frozen** or **Dread**. The wait includes any other effect still preventing the cast. For example, a silence can keep the skill locked after you land.
+
 The health bars use three seven-frame Blood_kongzhi clips from the APK for incoming status badges. Reduced motion shows the settled badge immediately. Stunned minions and jungle monsters show a smaller icon with a duration bar. The browser adapts the icon crop and label timing.
 
 ## Touch layout and joystick
@@ -795,6 +797,10 @@ Once Arthur lands, **Seal** counts down to your next burn and shows how many pul
 A bright arc around a ground attack counts down to impact. While you stand inside, the label shows the next hit. **Prison**, **Breeze**, **Lu Bu** and **Judgment** warn of a freeze, launch or knockback. Lu Bu’s countdown ends when he lands. His sweep follows later. **Grenade** and **Air Support** mark Luban’s shells. **Time Lapse** counts down to Sun Bin’s delayed blast. Its escape guide appears near the end of the countdown.
 
 For **Afterglow** and **Slam** (Shock and Awe), the dashed inner circle marks the stronger hit. Teal chevrons point out of the attack. Amber chevrons and **Leave center** mean you can still reach the weaker outer band. The timer stays visible when you have too little time to walk clear. A stun, slow or attack can change the time available for walking.
+
+Against Xiao Qiao’s **Honeysweet Breeze**, **Entering** counts down to the first moment the whirlwind can catch you on your current path. The circle stays dangerous for six checks. In **Practice → Enemy cast**, choose **Honeysweet Breeze** and fix the aim. Stay outside the 2.4-unit circle through the last check, 0.73 seconds after casting. The flower lingers after the danger ends.
+
+**In Breeze** warns when Flash would take you into a remaining check. Shroud or invulnerability blocks the hit for that cast. Becoming untargetable lets you skip checks, but you can still be launched if you become targetable while the circle is active.
 
 Against Luban’s **Grenade** and **Air Support**, **Entering** means you will walk into a hit if you keep moving in this direction. **Moving clear** means you should be outside when it lands. Watch the dotted line as you turn. Air Support picks a new target for each bomb. Once a circle appears, the landing point stays fixed.
 

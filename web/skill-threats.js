@@ -27,6 +27,7 @@ import {repeatRate} from './cai-yan.js'
 import {fieldDamage,fieldBlast,bombHit} from './sun-bin.js'
 import {vaultImpact} from './vault-danger.js'
 import {oakContact} from './consort-yu.js'
+import {windContact} from './qiao-timing.js'
 import {airBomb,blowfish} from './projectiles.js'
 
 export const horizon=.9
@@ -179,6 +180,13 @@ export function skillThreats(g,h,add,groundAt){
   if(g.warnings.length)for(const w of g.warnings){
     const s=w.strike
     if(!s||w.struck?.has(h)||w.at<=t||w.at>t+horizon+1e-8||s.life!=null&&s.life!==s.u.life)continue
+    if(w.kind==='breeze'){
+      // Each cast can launch a given hero only once, even on a block.
+      if(w.team===h.team||s.u.retired||!visibleWarning(g,w,h))continue
+      const at=windContact(t,w,h,groundAt||(()=>h))
+      if(at!=null)hit(s,at-t,s.power(),s.slot,{stun:true})
+      continue
+    }
     const groundTarget=groundAt?groundAt(impactTime(t,w.at-t)):h
     if(dist(w,groundTarget)>w.radius)continue
     if(w.tremor){

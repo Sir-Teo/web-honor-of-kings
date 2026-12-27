@@ -5,7 +5,7 @@ const webgl=process.env.WEBGL==='1'
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
 async function check(browser,width,height,name){
-  const grenade=name==='grenade',air=name==='air'
+  const grenade=name==='grenade',air=name==='air',breeze=name==='breeze'
   const touch=width<1000,hero='Arthur'
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
@@ -27,7 +27,7 @@ async function check(browser,width,height,name){
       return drawImage.call(this,img,...args)
     }
     c.fillText=function(label,...args){
-      if(/^(Here · |Afterglow · |Air Support · |Clears Afterglow|Grenade · |In Grenade|Clears Grenade)/.test(label))guides.push(label)
+      if(/^(Here · |Breeze · |In Breeze|Clears Breeze|Afterglow · |Air Support · |Clears Afterglow|Grenade · |In Grenade|Clears Grenade)/.test(label))guides.push(label)
       return fillText.call(this,label,...args)
     }
   },webgl)
@@ -47,7 +47,8 @@ async function check(browser,width,height,name){
   await press('#solo')
   await press('.roster button:has-text("'+hero+'")')
   await press('#practice')
-  await press(grenade||air?'.opponents [value="112"]':'.opponents [value="169"]')
+  const opponent=breeze?106:grenade||air?112:169
+  await press('.opponents [value="'+opponent+'"]')
   await press('.practicePicker .gold')
   await p.waitForSelector('#score time')
   assert.equal(await p.locator('canvas[data-layer=ground]').count(),Number(webgl))
@@ -55,7 +56,12 @@ async function check(browser,width,height,name){
   await press('.practiceSpeed [aria-keyshortcuts="1"]')
   await press('#enemyCast')
   const note=()=>p.innerText('.castNotes small')
-  if(air){
+  if(breeze){
+    await press('.castSlots [value="1"]')
+    assert.match(await note(),/Aims at you in 1s.*2\.4-unit circle from 0\.57s to 0\.73s/)
+    await press('.castOptions [aria-keyshortcuts="F"]')
+    assert.match(await note(),/Aim fixed here/)
+  }else if(air){
     await press('.castSlots [value="2"]')
     assert.match(await note(),/1.5-unit circle within 0.7s/)
   }else{
@@ -97,6 +103,33 @@ async function check(browser,width,height,name){
     await stop(false)
     assert.deepEqual(errors,[])
     console.log(width,height,'Air Support exit and turn passed')
+    return p.close()
+  }
+  if(breeze){
+    await steer(true)
+    await step(32)
+    await stop(true)
+    assert.deepEqual(await step(0),[])
+    await steer(false)
+    const approach=await step(0)
+    await capture('approach')
+    assert.match(approach[0],/^Breeze · Entering · 0\.[567]s$/)
+    await stop(false)
+    assert.deepEqual(await step(0),[])
+    const blink=await skillGesture(p,p.locator('#common'),touch)
+    await blink.down()
+    await blink.move(40,-40)
+    assert.deepEqual(await step(0),['In Breeze · 0.5s'])
+    await capture('flash')
+    assert.deepEqual(await step(19),['In Breeze · 0.03s'])
+    assert.match(await p.getAttribute('#common','aria-description'),/In Breeze · 0.03s/)
+    await capture('last')
+    await blink.up()
+    assert.deepEqual(await step(1),[])
+    await capture('hit')
+    assert.match(await p.getAttribute('.spell.s0','aria-description'),/Airborne/)
+    assert.deepEqual(errors,[])
+    console.log(width,height,webgl?'WebGL':'Canvas','Entry and final Breeze launch passed')
     return p.close()
   }
   await steer(true)

@@ -88,7 +88,7 @@ async function check(browser,width,height){
   }else{
     assert.deepEqual(await step(40),['Launch 3/3 · 0.03s'])
     assert.deepEqual(await step(1),[])
-    assert.match(await p.locator('.spell.s0').getAttribute('aria-description'),/^Stunned/)
+    assert.match(await p.locator('.spell.s0').getAttribute('aria-description'),/^Airborne/)
   }
   assert.deepEqual(errors,[])
   await p.close()
