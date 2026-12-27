@@ -277,3 +277,41 @@ test('a Shroud on a simultaneous slam and spin still leaves the next pulse dange
   while(g.time<1.6){assert.equal(h.hp+h.shield,left);step()}
   assert.ok(h.hp+h.shield<left)
 })
+
+test('Flash shows the remaining spear passes from Ying’s visible movement',()=>{
+  for(const [stacks,tick,label] of [[1,16,'In Peacemaker ×2'],[2,26,'In Devastation']]){
+    const {g,u,h,step}=meleeScene(538)
+    Object.assign(u,{stacks,willUntil:3,baseSpeed:0})
+    g.attack(u,h)
+    const point=flashLanding(h,south)
+    const track=u.observed={x:u.x,y:u.y,dx:0,dy:1,speed:3,at:g.time,life:u.life}
+    const cue=flashThreat(g,point)
+    assert.equal(cue.label,label)
+    assert.equal(cue.at,tick/30)
+    assert.ok(landingGuide(g,point).labels.includes(label+' · '+impactCountdown(cue.at,g.time)))
+    track.at=-1
+    assert.equal(flashThreat(g,point).label,stacks===1?'Clears Peacemaker':'Clears Devastation')
+    track.at=g.time
+    assert.ok(g.useCommon(h,south))
+    const hp=h.hp
+    for(let n=1;n<tick;n++){step();u.y+=.1}
+    assert.equal(h.hp,hp)
+    step()
+    assert.ok(h.hp<hp)
+  }
+})
+
+test('a Flash warning counts only spear passes after immunity ends',()=>{
+  const {g,u,h,step}=meleeScene(538,3.2)
+  Object.assign(u,{stacks:1,willUntil:3,baseSpeed:0})
+  g.attack(u,h)
+  step()
+  const inside=flashLanding(h,{x:-1,y:0})
+  assert.equal(flashThreat(g,inside).label,'In Peacemaker ×3')
+  h.immune=.5
+  const cue=flashThreat(g,inside)
+  assert.equal(cue.label,'In Peacemaker ×2')
+  assert.equal(cue.at,.5)
+  h.immune=1
+  assert.equal(flashThreat(g,inside),undefined)
+})

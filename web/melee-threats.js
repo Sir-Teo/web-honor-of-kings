@@ -1,8 +1,8 @@
 import {criticalStep,criticalMultiplier} from './attack-limits.js'
 import {pendingFlurry,spearPower} from './ying.js'
-import {inStrip,wildfireSweep} from './ying-timing.js'
+import {wildfireSweep} from './ying-timing.js'
 import {dist} from './kits.js'
-import {blastPoint} from './stride.js'
+import {blastPoint,projectileStride,strideSamples} from './stride.js'
 import {coversStrike,strikeRange} from './strike-shapes.js'
 import {enemyDistance,targetable} from './targeting.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
@@ -20,11 +20,12 @@ export function swingThreat(g,h,s,add,body=h,viewer=h.team,positions){
   if(!primary&&s.arcYaw==null&&!s.hammer)return
   if(s.done||u.retired||u.team===h.team||
     !swingActive(s,t)||!targetable(v,t)||g.concealed(u,viewer)||g.concealed(lock,u.team)||g.concealed(v,viewer))return
-  const dash=u.tempestDash
+  const dash=u.tempestDash,at=impactTime(t,s.meleeAt-t)
+  // Ying can walk while an ordinary attack is still winding up.
   const origin=dash?.shot===s?dash.to:u.chargeDash?.shot===s?u.chargeDash.to:
-    u.staffDash?.target===v?u.staffDash.to:positions?.walk??u
+    u.staffDash?.target===v?u.staffDash.to:positions?.walk??
+      (u.hero.id===538&&viewer===h.team?blastPoint(g,h,u,at-t):u)
   if(!swingInReach(s,origin,lock)||dash?.shot===s&&dist(origin,lock)>u.range)return
-  const at=impactTime(t,s.meleeAt-t)
   let power=s.damage,secondary=false
   if(!primary&&s.hammer){
     if(!meleeArea(g,u,'hammer',s.hammer.yaw).includes(body))return
@@ -47,20 +48,47 @@ export function swingThreat(g,h,s,add,body=h,viewer=h.team,positions){
   add({at,u,power,source:s,melee:true,secondary,pure,silence:s.valiant,requiresContact:true,attackPoint:origin})
 }
 
+// Each pass scans until its own closing tick. Keep the original spear
+// heading, but advance the attacker along the last visible walking path.
 function flurryThreat(g,u,h,f,add,body){
-  const bodies=inStrip(g,u,u,f.v,f.form).filter(e=>!g.concealed(e,h.team))
-  if(!bodies.includes(body))return
+  const t=g.time,track=projectileStride(g,h,u)
+  const tick=at=>Math.ceil((at-t-1e-8)*tickRate)
+  const count=tick(f.end)-1
+  if(count<1)return
+  // A bot checking during the movement pass may still see Ying before
+  // this tick's walk. Otherwise the first scan uses her current position.
+  const pending=g.nextWalker!=null&&g.units.indexOf(u)>=g.nextWalker
+  const walks=pending?count:count-1
+  const radius=strikeRange(f.form)+1e-8
+  const range=radius+(track?.speed??0)*walks/tickRate
+  if(enemyDistance(u,body,u,range,f.end)<0||!track&&!coversStrike(f.form,u,f.v,body))return
+  const bodies=g.units.filter(e=>enemyDistance(u,e,u,range,f.end)>=0&&!g.concealed(e,h.team))
+  const points=track&&strideSamples(u,track,Array.from({length:count},(_,i)=>({n:i+(pending?2:1)})))
   let charge=u.critCharge
   for(const [j,pass] of f.windows.entries()){
-    const at=impactTime(g.time,pass.at-g.time)
-    if(at+1e-8>=pass.end&&pass.at<=g.time)continue
-    for(const target of bodies){
-      if(pass.seen.has(target===body?h:target))continue
-      const step=criticalStep(u,target,charge)
-      charge=step.charge
-      if(target!==body)continue
-      const power=spearPower(u,h,f.n,j)*(step.critical?criticalMultiplier(u):1)
-      add({u,at,power,source:pass,melee:true})
+    const first=Math.max(1,tick(pass.at)),end=tick(pass.end)
+    if(first>=end)continue
+    // A preview must not consume live hits. Flash moves a copy of h
+    // into the same unit slot, preserving its history and crit order.
+    const remaining=bodies.filter(e=>!pass.seen.has(e===body?h:e))
+    let left=remaining.length
+    for(let n=first;n<end&&left;n++){
+      const at=advanceTime(t,n/tickRate),origin=points?points[n-1]:u
+      let waiting=false
+      for(let i=0;i<remaining.length;i++){
+        const e=remaining[i]
+        if(!e)continue
+        if(e.untargetableUntil>at){waiting=true;continue}
+        if(enemyDistance(u,e,origin,radius,at)<0||!coversStrike(f.form,origin,f.v,e))continue
+        remaining[i]=null
+        left--
+        const step=criticalStep(u,e,charge)
+        charge=step.charge
+        if(e!==body)continue
+        const power=spearPower(u,h,f.n,j)*(step.critical?criticalMultiplier(u):1)
+        add({u,at,power,source:pass,melee:true,flurry:f.form.name,attackPoint:origin})
+      }
+      if(!points&&!waiting)break
     }
   }
 }
@@ -138,24 +166,28 @@ export function meleeLanding(g,h,point){
        u.thunderWindup?.melee||u.hero.id===538&&(pendingFlurry(u,g.time)||
          g.queue?.some(job=>job.u===u&&job.fn?.wildfire)))))return
   function first(scene,body){
-    let earliest
+    let earliest,count
     function add(hit){
       const {at}=hit
       if(!(hit.power>0)||h.invulnerable>at||h.untargetableUntil>at||
          !hit.magic&&!hit.pure&&h.immune>at)return
-      if(!earliest||at<earliest.at)earliest=hit
+      if(!earliest||at<earliest.at){earliest=hit;count=1}
+      else if(hit.flurry&&hit.u===earliest.u&&hit.flurry===earliest.flurry)count++
     }
     pendingMelee(scene,h,add,body)
     for(const s of g.shots)if(s.meleeAt!=null)swingThreat(scene,h,s,add,body)
-    return earliest
+    if(earliest)return {at:earliest.at,name:earliest.wildfire?'Wildfire':earliest.flurry,count}
   }
   const body=Object.assign(Object.create(h),{x:point.x,y:point.y,recall:0})
   const scene=Object.create(g)
   scene.units=g.units.map(e=>e===h?body:e)
   scene.concealed=g.concealed.bind(g)
   const after=first(scene,body)
-  if(after)return {clear:false,at:after.at,label:after.wildfire?'In Wildfire':'In melee reach'}
+  if(after){
+    const label='In '+(after.name||'melee reach')+(after.count>1?' ×'+after.count:'')
+    return {clear:false,at:after.at,label}
+  }
   const stay=first(g,h)
   if(stay&&(!h.recall||h.recall>=stay.at-1e-8))
-    return {clear:true,at:stay.at,label:stay.wildfire?'Clears Wildfire':'Clears melee'}
+    return {clear:true,at:stay.at,label:'Clears '+(stay.name||'melee')}
 }

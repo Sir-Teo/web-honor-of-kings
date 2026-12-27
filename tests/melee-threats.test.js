@@ -424,3 +424,59 @@ test('Wildfire follows visible footwork until release and stops at the final sca
   step(6)
   assert.equal(meleeLanding(g,h,point),undefined)
 })
+
+test('Ying can walk out of reach during a locked basic attack',()=>{
+  const {g,u,h,step}=scene(538)
+  u.baseSpeed=0
+  g.attack(u,h)
+  const shot=g.shots.find(s=>s.u===u&&s.meleeAt!=null)
+  h.x=u.x+shot.reach+.55
+  assert.ok(incomingFire(g,h).damage>0)
+  u.observed={x:u.x,y:u.y,dx:-1,dy:0,speed:3,at:g.time,life:u.life}
+  assert.equal(incomingFire(g,h).damage,0)
+  assert.equal(meleeLanding(g,h,h),undefined)
+  while(g.time+1e-8<shot.meleeAt){step();u.x-=.1}
+  assert.equal(h.hp,h.max)
+})
+
+test('late spear contacts keep crit order across passes without changing the live attack',()=>{
+  for(const [stacks,offset,first,count] of [[1,2.9,5,4],[2,2,6,3]]){
+    const {g,u,h,step,body}=scene(538)
+    Object.assign(u,{stacks,willUntil:3,baseSpeed:0,bonus:{crit:50}})
+    body(49,51)
+    g.attack(u,h)
+    h.y+=offset
+    u.observed={x:u.x,y:u.y,dx:0,dy:1,speed:3,at:g.time,life:u.life}
+    const hits=incomingHits(g,h),plan=incomingFire(g,h)
+    assert.equal(hits.length,count)
+    assert.equal(hits[0].at,first/tickRate)
+    assert.equal(hits[0].power,2*hits[1].power)
+    assert.equal(u.critCharge||0,0)
+    assert.ok(hits.every(hit=>hit.source.seen.size===0))
+    const hp=h.hp
+    for(let n=1;n<=26;n++){
+      const before=h.hp
+      step()
+      assert.equal(h.hp<before,hits.some(hit=>hit.at===g.time))
+      u.y+=.1
+    }
+    close(hp-h.hp,plan.hpLoss)
+  }
+})
+
+test('untargetability can end inside a spear pass but never reopens an expired one',()=>{
+  for(const [stacks,until,remaining] of [[1,.3,3],[2,.4,2]]){
+    const {g,u,h,step}=scene(538)
+    Object.assign(u,{stacks,willUntil:3,baseSpeed:0})
+    g.attack(u,h)
+    h.untargetableUntil=until
+    const hits=incomingHits(g,h)
+    assert.equal(hits.length,remaining)
+    assert.equal(hits[0].at,until)
+    step(Math.round(until*tickRate)-1)
+    assert.equal(h.hp,h.max)
+    step()
+    assert.ok(h.hp<h.max)
+    assert.equal(incomingHits(g,h).length,remaining-1)
+  }
+})
