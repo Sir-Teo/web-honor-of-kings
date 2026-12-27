@@ -1,3 +1,4 @@
+import {tapRangeRisk} from './attack-reach.js'
 import {swingWalkStart} from './attack-motion.js'
 import {actionBlocked,attackTapWindow,basicDeadline,nextBasicAt,swingBlocked} from './attack-speed.js'
 import {auxiliaryMode,queuedAttack} from './targeting.js'
@@ -27,7 +28,12 @@ export function attackTiming(g,hidden){
     const name=target&&(target.hero||target.buff||target.boss||target.vanguard||target.siege||target.kind==='base')
     const label=target?queuedLabels[mode]??'Attack queued':'Dash queued'
     const description=name?label+' · '+attacker(target):label
+    const risk=tapRangeRisk(g,target)
     confirmation={phase:'queued',owner,description}
+    if(risk){
+      confirmation.risk=risk
+      confirmation.description+=' · '+risk
+    }
   }
   // A tap during skill recovery can precede the first swing. Confirm it
   // on the button without inventing a cooldown for the health strip.
@@ -64,11 +70,13 @@ export function bindAttackTiming(buttons,describe){
     }
     if(previous&&previous!==button){
       previous.removeAttribute('data-swing-queued')
+      previous.removeAttribute('data-swing-risk')
       delete previous.dataset.timingHint
       describe(previous)
     }
     if(button&&button.dataset.timingHint!==timing.description){
       button.toggleAttribute('data-swing-queued',timing.phase==='queued')
+      button.toggleAttribute('data-swing-risk',!!timing.risk)
       button.dataset.timingHint=timing.description
       describe(button)
     }
@@ -88,10 +96,10 @@ export function drawAttackTiming(ctx,timing,k){
   ctx.fillRect(-1,y,w+2,h+1)
   ctx.fillStyle=phase==='windup'?'#86441b':'#29465e'
   ctx.fillRect(0,y+1,w,h-1)
-  ctx.fillStyle=queued?'#ffcf58':phase==='windup'?'#ff9f58':'#66ecff'
+  ctx.fillStyle=timing.risk?'#ff865c':queued?'#ffcf58':phase==='windup'?'#ff9f58':'#66ecff'
   ctx.fillRect(0,y+1,Math.max(2,Math.round(w*fraction)),h-1)
   if(queued||open){
-    ctx.fillStyle=queued?'#ffdd77':'#f1ffff'
+    ctx.fillStyle=timing.risk?'#ff9060':queued?'#ffdd77':'#f1ffff'
     ctx.fillRect(key,y,w-key,1)
     ctx.fillRect(key,y+h,w-key,1)
     ctx.fillRect(w-1,y,1,h)

@@ -8,7 +8,7 @@ import {tickRate,tenthsLeft,impactTime} from './match-clock.js'
 import {canLoseCover,provokesDefense} from './tower-risk.js'
 import {dist} from './kits.js'
 import {barrageReady,barrageRounds} from './luban.js'
-import {steerBefore} from './ground-danger.js'
+import {tapRangeRisk,stopToStay} from './attack-reach.js'
 
 const diameter=attackButtons.tower.size
 const lightSize=clip.size.map(n=>100*n/diameter+'%').join(' ')
@@ -35,19 +35,6 @@ function structureLight(button){
     if(c>0)spin.style.transform=spinScale+' rotate('+angle+'deg)'
     draw(inner,d,iw,ih)
   }
-}
-
-// During recovery a tap can lose its reservation on any steering
-// step. On the ready tick the swing takes priority over stepping out.
-function leavesReach(g,target,deadline){
-  const {player:u,time:t,input:{move}}=g
-  if(!(move.x||move.y)||u.chargeDash||u.sweepDash||u.rising>t)return false
-  let lost=false
-  steerBefore(g,u,deadline,(pos,at)=>{
-    lost=dist(pos,target)>g.attackReach(u,at)
-    return lost
-  })
-  return lost
 }
 
 // A white bar can be a rough threshold during recovery. Light the
@@ -84,7 +71,8 @@ export function lastHitGuide(g,reach,previews,unit){
     if(hit.hp<=0||hit.hp>hit.damage)return
     return {wait:tenthsLeft(deadline-buffer,press)+'s'}
   }
-  if(leavesReach(g,unit,deadline))return {stop:unit}
+  const risk=tapRangeRisk(g,unit)
+  if(risk)return risk===stopToStay?{stop:unit}:undefined
   return {unit,gold:lastHitGold(g,unit)}
 }
 
@@ -137,7 +125,7 @@ export function bindAttackHints(g,buttons,reduced,describeControl){
   minion.style.setProperty('--light-size',lightSize)
   tower.style.setProperty('--light-size',lightSize)
   let tick,hover,shots,unitCount,aiming,buffer,enabled=false,structure=null
-  let lock,precision,mode,advanced,warnings,display,moveX,moveY
+  let lock,precision,mode,advanced,warnings,display,moveX,moveY,flick
   let start,paint,index=-1,finishing=false
   const end=clip.frames.length-1
   return (steps,remainder,previews)=>{
@@ -148,12 +136,13 @@ export function bindAttackHints(g,buttons,reduced,describeControl){
     // the lane forecast and both scans for identical presentation frames.
     const aim=!!(input.aiming||input.preview||input.cancel||input.movePreview)
     const precise=input.precision&&!input.precision.pending?input.precision.target:null
-    const changed=steps||moveX!==input.move.x||moveY!==input.move.y||tick!==time||
+    const changed=steps||flick!==input.flick||moveX!==input.move.x||moveY!==input.move.y||tick!==time||
       hover!==input.hover||shots!==g.shots||unitCount!==g.units.length||
       aiming!==aim||buffer!==input.bufferedAttack||lock!==input.lock||precision!==precise||
       mode!==input.attackMode||advanced!==settings.advanced
     if(active!==enabled||warn!==warnings||(active||warn)&&changed){
       tick=time
+      flick=input.flick
       moveX=input.move.x
       moveY=input.move.y
       hover=input.hover

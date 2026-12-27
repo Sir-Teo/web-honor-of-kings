@@ -666,7 +666,8 @@ export class Match{
     }
   }
   targetLost(action,reason='Target lost'){
-    this.pursuitHint={text:reason+' · '+action,until:this.time+1.25,action}
+    const {move}=this.input
+    this.pursuitHint={text:reason+' · '+action,until:this.time+1.25,action,steering:!!(move.x||move.y)}
   }
   lostSwing(buffer,released=false){
     // A held button can acquire another target. Give feedback for a
@@ -2787,7 +2788,11 @@ export class Match{
     if(this.input.lock)this.lockedTarget()
     if(this.pursuitHint){
       const {order,move,attack,preview}=this.input
-      if(order||move.x||move.y||attack||preview||!this.player.hp||this.player.recall||
+      // Holding the stick through a cancellation is still the same command.
+      // A fresh step after releasing it can dismiss the message.
+      const moving=move.x||move.y
+      if(!moving)this.pursuitHint.steering=false
+      if(order||moving&&!this.pursuitHint.steering||attack||preview||!this.player.hp||this.player.recall||
          this.pursuitHint.until<=this.time)this.pursuitHint=null
     }
     if(this.winner!==null)return

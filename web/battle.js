@@ -2566,6 +2566,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     g.input.dewHover=picking?view.pickDew(...mouseAim):null
     g.input.spiritHover=picking&&!g.input.dewHover?view.pickSpirit(...mouseAim):null
     simulate(steps,simulationTime(),mouseAim)
+    g.input.flick=g.input.move.x||g.input.move.y?undefined:movement.flick(speed?clock.tickEnd(simulationTime(),-1):0)
     if(steps)precision.refresh()
     if(training){updateCast();updatePracticeDps(training.lastElementChild,g)}
     if(speed===0){

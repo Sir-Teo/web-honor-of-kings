@@ -40,24 +40,38 @@ export function movementInput(game){
     if(queue.length>=256)current=queue.shift().direction
     queue.push({at,direction,release,end})
   }
-  function sample(deadline,physical){
-    sync()
-    let continuing=moving(current)
-    let tap=null
-    while(queue.length&&queue[0].at<=deadline+1e-6){
-      const {at,direction,release}=queue.shift()
+  function read(deadline,physical,consume){
+    let heading=current,continuing=moving(heading)
+    let tap=null,n=0
+    while(n<queue.length&&queue[n].at<=deadline+1e-6){
+      const {at,direction,release}=queue[n++]
       // A fresh flick between ticks moves once. Resting a thumb back
       // at center preserves that step until a new heading supersedes it.
       if(moving(direction))tap=null
-      else if(release&&!continuing&&moving(current)&&at>=deadline-1000/tickRate-1e-6)tap=current
+      else if(release&&!continuing&&moving(heading)&&at>=deadline-1000/tickRate-1e-6)tap=heading
       // A full lift ends the old hold. A separate flick can still land
       // before this tick, even if both gestures arrive in one frame.
       if(release&&!moving(direction))continuing=false
-      current=direction
+      heading=direction
     }
     // A held pointer can change direction as the camera moves.
-    if(!queue.length)current=physical
-    return tap&&!moving(current)?tap:current
+    if(n===queue.length)heading=physical
+    if(consume){
+      if(n)queue.splice(0,n)
+      current=heading
+    }
+    return tap&&!moving(heading)?tap:heading
   }
-  return {record,sample,clear}
+  function sample(deadline,physical){
+    sync()
+    return read(deadline,physical,true)
+  }
+  // A short, completed flick can still displace a stationary player on
+  // the next tick. Drawing it must never spend or revive that step.
+  function flick(deadline){
+    if(!queue.length||life!==game.player.life||game.input.order&&order!==game.input.order)return
+    const next=read(deadline,idle,false)
+    if(moving(next))return next
+  }
+  return {record,sample,flick,clear}
 }

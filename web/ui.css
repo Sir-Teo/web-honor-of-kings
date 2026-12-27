@@ -1560,6 +1560,18 @@ dialog:has(.gallery){
 #portraits button[data-attack-ready]:is([data-timer],:has(.avatarGold)) i::after{bottom:25%;right:-12%}
 #barPicker span[data-attack-ready]::after{z-index:2;right:4%;bottom:3%;width:33%}
 #barPicker span[data-attack-ready]:has(small)::after{bottom:29%}
+/* Keep the prefab button and portrait hit areas unchanged. Reuse the
+   sword or check position when a queued swing would lose reach. */
+#combat .aux[data-swing-risk]>b{outline-color:#ff945f;--risk-size:36%}
+#combat :is(#attack,.aux)[data-swing-risk]>b::before{
+  width:var(--risk-size,25%);height:auto;border:0;transform:none;filter:none
+}
+#portraits button[data-range-risk] i::after,#barPicker span[data-range-risk]::after,
+#combat :is(#attack,.aux)[data-swing-risk]>b::before{
+  aspect-ratio:1;border-radius:50%;
+  background:#ff9962 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23270f03' d='M6.3 2h3.4l-.5 7H6.8z'/%3E%3Ccircle cx='8' cy='12' r='1.6' fill='%23270f03'/%3E%3C/svg%3E") center/95% no-repeat;
+  box-shadow:0 0 0 1px #311608,0 1px 3px 1px #04111deb
+}
 @media(min-aspect-ratio:3/2) and (min-height:310px) and (min-width:540px){
   .battle:not(.desktop) #battleControls.portraitArc:where(:not(.portraitRow)){
     --arc-size:max(28px,calc(var(--arc-scale) * var(--b)));

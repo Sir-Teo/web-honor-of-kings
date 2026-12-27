@@ -129,6 +129,94 @@ async function check(browser,width,height){
     await tap('basic')
     assert.equal((await step(1)).queued,undefined)
     assert.equal(await caption(),'Target lost · Attack canceled')
+    // Keep a queued portrait attack in reach by releasing the stick
+    // between two paints, then repeat without releasing it.
+    const portrait=page.locator('#portraits button:first-child')
+    const send=touch&&await require('./send-touch.cjs')(page)
+    const steer=async()=>{
+      if(!touch)return page.keyboard.down('a')
+      const box=await page.locator('#stick').boundingBox()
+      const center={id:2,x:box.x+box.width/2,y:box.y+box.height/2}
+      await send('touchStart',center)
+      await send('touchMove',{...center,x:center.x-32})
+      await page.waitForFunction(()=>game.input.move.x<0)
+    }
+    const release=()=>touch?send('touchEnd'):page.keyboard.up('a')
+    const edge=async(gap=.06)=>{
+      await page.evaluate(gap=>{
+        game.bot=()=>{}
+        game.lockHero(null)
+        Object.assign(game.player,{x:50,y:50,swingMotion:null})
+        Object.assign(foe,{x:50+game.attackReach()-gap,y:50,hiddenUntil:0,revealed:500})
+        prepare()
+      },gap)
+      await step(0)
+    }
+    await edge()
+    await steer()
+    await step(0)
+    assert.match(await portrait.getAttribute('aria-description'),/Stop to stay in range/)
+    assert.ok(await portrait.evaluate(b=>b.hasAttribute('data-range-risk')))
+    await capture('edge')
+    await release()
+    await step(0)
+    // A quick flick between simulation steps still moves once.
+    assert.match(await portrait.getAttribute('aria-description'),/Step leaves range/)
+    await step(1)
+    assert.equal(await portrait.getAttribute('data-range-risk'),null)
+    for(const save of [true,false]){
+      await edge(.2)
+      await press('#portraits button:first-child')
+      await step(1,'basic')
+      await steer()
+      const risk=await step(0,'basic')
+      assert.match(risk.hints[0][1],/Stop to stay in range/)
+      const badge=()=>page.locator('#attack').getAttribute('data-swing-risk')
+      assert.equal(await badge(),'')
+      await capture('risk')
+      await page.evaluate(()=>game.settings.attackTiming=false)
+      await step(0)
+      assert.equal(await badge(),null)
+      await page.evaluate(()=>game.settings.attackTiming=true)
+      await step(0,'basic')
+      if(save){
+        await step(1,'basic')
+        await release()
+        const safe=await step(0,'basic')
+        assert.doesNotMatch(safe.hints[0][1],/Stop to stay in range/)
+        assert.equal(await badge(),null)
+        assert.equal((await step(3)).strike,'basic')
+      }else{
+        const lost=await step(6)
+        assert.equal(lost.queued,undefined)
+        assert.equal(lost.strike,undefined)
+        assert.equal(await badge(),null)
+        assert.equal(await caption(),'Out of range · Attack canceled')
+        await capture('retreat')
+        await release()
+      }
+    }
+    // The warning stays on its owner, including the smaller helmet.
+    await edge()
+    await page.evaluate(()=>{
+      Object.assign(creep,{x:game.player.x+game.attackReach()-.06,y:50,stun:500})
+      foe.y=55
+    })
+    await tap('minion')
+    await step(1,'minion')
+    await steer()
+    await step(0,'minion')
+    const owner=page.locator('#combat [data-swing-risk]')
+    assert.equal(await owner.getAttribute('id'),'lastHit')
+    assert.ok(await owner.evaluate(b=>{
+      const face=b.querySelector('b')
+      const badge=getComputedStyle(face,'::before')
+      return badge.backgroundImage.includes('svg')&&parseFloat(badge.width)>=face.offsetWidth*.33
+    }))
+    await capture('helmet-risk')
+    await release()
+    await step(1)
+    assert.equal(await owner.count(),0)
     assert.deepEqual(errors,[])
     console.log(width,height,webgl?'WebGL':'Canvas','queued feedback, replacement, expiry and cancellation passed')
   }finally{await page.close()}

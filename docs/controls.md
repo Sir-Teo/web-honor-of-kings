@@ -183,6 +183,8 @@ The ring on Attack tracks the shared interval for basic, minion and tower attack
 
 A gold sword on a portrait means a tap can lock the target and start or queue one basic attack. The same cue appears when you hold overlapping health bars to choose a target. A portrait outside attack range stays available for locking. Turn off **Attack timing meter** to hide the sword.
 
+An orange **!** replaces the sword or queued check if you’re about to lose range. **Stop to stay in range** means you can release the stick or movement keys to keep the swing. **Step leaves range** means a quick flick has one step left. Push back toward the target to replace it. **Range boost ending** means your extra reach will expire before you attack. Move closer if you can. The warning assumes the enemy stays put. It clears as soon as the swing looks safe again. A missed tap still shows the cancellation while you keep steering.
+
 - **Tap** for one attempt. The browser remembers which target was under the cursor when you pressed. A later cursor move or lock change cannot redirect an earlier swing that was already due.
 - **Hold** to repeat. Moving the cursor guides later swings. Starting a skill with a second finger leaves a repeating attack active until you lift the attack finger.
 - **Press during recovery** to reserve a swing up to 150 ms early. The browser rounds this window to the next simulation tick. Losing sight or range, starting to aim a skill, getting stunned or pressing **X** cancels the reservation.

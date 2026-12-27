@@ -152,6 +152,25 @@ async function run(){
       assert.notEqual(name,front)
       assert.ok((await picker.innerText()).includes('Lock '+name))
       assert.equal(await picker.locator('[data-attack-ready]').count(),count)
+      // A range buff ending before recovery affects all overlapping
+      // targets. The row keeps their order and hit areas while warning.
+      await page.evaluate(()=>{
+        const u=g.player
+        u.daybreakUntil=g.time+.1
+        u.next=g.time+.15
+        position(u.x+u.range+.25,u.y)
+      })
+      await picker.locator('[data-range-risk]').first().waitFor({state:'attached'})
+      assert.equal(await picker.locator('[data-range-risk]').count(),count)
+      assert.equal(await picker.locator('b').innerText(),'Range boost ending')
+      assert.equal(await picker.locator('.chosen img').getAttribute('alt'),name)
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/choose-risk-'+width+'.png'})
+      await page.evaluate(()=>{
+        Object.assign(g.player,{daybreakUntil:0,next:0})
+        position(54,50)
+      })
+      await picker.locator('[data-range-risk]').first().waitFor({state:'detached'})
+      assert.ok((await picker.innerText()).includes('Lock '+name))
       if(process.env.CAPTURE)await page.screenshot({path:'.work/choose-'+width+'.png'})
       await end()
       assert.deepEqual(await state(),[name,name])

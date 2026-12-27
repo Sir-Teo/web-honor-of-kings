@@ -1,3 +1,4 @@
+import {tapRangeRisk} from './attack-reach.js'
 import {art} from './heroes.js'
 import {barTapMs} from './health.js'
 import {campName} from './jungle.js'
@@ -79,22 +80,26 @@ export function barPicker(hud,g){
         slot.el.replaceChildren()
         slot.el.removeAttribute('data-locked')
         slot.el.removeAttribute('data-attack-ready')
+        slot.el.removeAttribute('data-range-risk')
         slot.el.className='lost'
         if(selected===slot)selected=null
         continue
       }
       const u=slot.contact.target
       slot.el.toggleAttribute('data-locked',u===locked)
-      slot.el.toggleAttribute('data-attack-ready',g.settings.attackTiming!==false&&u!==locked&&g.canTapAttack(u))
+      const ready=g.settings.attackTiming!==false&&u!==locked&&g.canTapAttack(u)
+      slot.risk=ready?tapRangeRisk(g,u):undefined
+      slot.el.toggleAttribute('data-attack-ready',ready)
+      slot.el.toggleAttribute('data-range-risk',!!slot.risk)
       const hp=Math.ceil(100*u.hp/u.max)
       if(hp!==slot.hp)slot.el.style.setProperty('--hp',hp+'%')
       slot.hp=hp
       slot.el.classList.toggle('chosen',slot===selected)
     }
     const target=selected?.contact.target
-    const text=target?(locked===target?'Unlock ':'Lock ')+selected.name+
+    const text=selected?.risk??(target?(locked===target?'Unlock ':'Lock ')+selected.name+
       (target.hero||g.settings.monsterHealth!=='hide'?' · '+selected.hp+'%':''):
-      slots.some(s=>s.contact)?'Slide to a target':'Targets lost'
+      slots.some(s=>s.contact)?'Slide to a target':'Targets lost')
     if(caption.textContent!==text)caption.textContent=text
   }
   function move(e){

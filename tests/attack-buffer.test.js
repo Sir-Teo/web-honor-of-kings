@@ -414,3 +414,28 @@ for(const [reason,interrupt] of Object.entries({
   assert.deepEqual(state.attacks,[])
   assert.ok(!state.input.bufferedAttack)
 })
+
+test('continued steering keeps a lost tap readable until timeout, a new step or a new command',()=>{
+  for(const change of ['expire','new step','order','replace','recall']){
+    const {g,u,v,input,advance}=setup()
+    input.move.x=-1
+    Object.assign(v,{x:u.x+g.attackReach()-.04,revealed:2})
+    advance(7)
+    assert.equal(g.pursuitHint?.text,'Out of range · Attack canceled')
+    if(change==='expire')advance(36)
+    if(change==='order')g.order({x:45,y:50})
+    if(change==='recall')u.recall=1
+    if(change==='new step'){
+      input.move.x=0
+      advance(1)
+      assert.ok(g.pursuitHint)
+      input.move.x=1
+    }
+    if(change==='replace'){
+      v.x=u.x+2
+      g.reserveAttack(v,'basic',dt)
+    }
+    advance(1)
+    assert.equal(g.pursuitHint,null,change)
+  }
+})

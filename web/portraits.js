@@ -1,3 +1,4 @@
+import {tapRangeRisk} from './attack-reach.js'
 import {avatarGold} from './hud-text.js'
 import {estimate,ultimateEstimate,focusedEnemy} from './score-signals.js'
 import {art} from './heroes.js'
@@ -30,7 +31,7 @@ function reports(slot,g,visible){
   const timer=ult?'~'+ult+'s':''
   if(b.lastElementChild.textContent!==timer)b.lastElementChild.textContent=timer
   const wealth=avatarGold(b,e,gold)
-  const description=ready?(wealth?wealth+' · ':'')+'Tap to lock and attack':wealth
+  const description=ready?(wealth?wealth+' · ':'')+'Tap to lock and attack'+(slot.risk?' · '+slot.risk:''):wealth
   if(description!==slot.description){
     slot.description=description
     if(description)b.setAttribute('aria-description',description)
@@ -234,6 +235,7 @@ export function enemyPortraits(panel,g,activate,bindCommand){
           b.style.visibility='hidden'
           b.style.removeProperty('--hp')
           b.removeAttribute('data-attack-ready')
+          b.removeAttribute('data-range-risk')
           b.classList.remove('chosen')
           b.removeAttribute('aria-pressed')
           reports(slot,g,false)
@@ -260,10 +262,13 @@ export function enemyPortraits(panel,g,activate,bindCommand){
       if(!slot.visible||hp!==slot.hp)b.style.setProperty('--hp',hp+'%')
       const ready=!aiming&&!pressed&&g.canTapAttack(e)
       const badge=ready&&g.settings.attackTiming!==false
-      if(!slot.visible||pressed!==slot.pressed||slot.ready!==ready||slot.badge!==badge){
+      const risk=badge?tapRangeRisk(g,e):undefined
+      if(!slot.visible||pressed!==slot.pressed||slot.ready!==ready||slot.badge!==badge||slot.risk!==risk){
         b.setAttribute('aria-pressed',pressed)
-        b.title=(pressed?'Unlock ':ready?'Lock and attack ':'Lock ')+e.hero.name
+        b.title=(pressed?'Unlock ':ready?'Lock and attack ':'Lock ')+e.hero.name+(risk?' · '+risk:'')
         b.toggleAttribute('data-attack-ready',badge)
+        b.toggleAttribute('data-range-risk',!!risk)
+        slot.risk=risk
         slot.ready=ready
         slot.badge=badge
       }

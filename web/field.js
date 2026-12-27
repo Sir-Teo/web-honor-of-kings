@@ -3329,7 +3329,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const finalCrystal=!game.replay&&!game.botPlayer&&game.settings.lastHitHints!==false&&crystalFinish(game,player)
     // Use the same draw's health previews and the helmet's actual target.
     const lastHit=hints?.lastHit
-    if(finalCrystal&&sight.sees(finalCrystal)&&(!game.settings.advanced||game.auxiliaryTarget('tower')===finalCrystal)){
+    if(timing?.risk){
+      groundLabel(player,timing.risk,'#ffab80',Math.max(22,s*1.3))
+    }else if(finalCrystal&&sight.sees(finalCrystal)&&(!game.settings.advanced||game.auxiliaryTarget('tower')===finalCrystal)){
       const title=w<400?'Final hit':'Final hit ready'
       groundLabel(finalCrystal,title+' · '+Math.ceil(finalCrystal.hp)+' HP','#ffe087',s*1.4)
     }else if(lastHit?.unit&&!game.input.aiming&&!game.input.preview&&sight.sees(lastHit.unit)){

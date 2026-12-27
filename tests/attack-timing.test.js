@@ -219,3 +219,78 @@ test('the attack track fits in the reserved resource strip and changes shape on 
     assert.notDeepEqual(states[2],states[3])
   }
 })
+
+test('steering updates the reservation warning without committing, consuming or replacing the tap',()=>{
+  for(const {id} of heroes)for(const save of [false,true]){
+    const {g,u,v,cue,tick}=scene(id)
+    u.next=5*dt
+    v.x=u.x+g.attackReach()-.05
+    assert.ok(g.tapPortrait(v))
+    const tap=g.input.bufferedAttack
+    assert.equal(cue().risk,undefined)
+    g.input.move.x=-1
+    assert.equal(cue().risk,'Stop to stay in range',id)
+    assert.match(cue().description,/queued .*Stop to stay in range/)
+    assert.equal(attackTiming(g,new Set([v])),undefined)
+    assert.equal(g.input.bufferedAttack,tap)
+    assert.equal(u.x,50)
+    if(save){
+      g.input.move.x=0
+      assert.equal(cue().risk,undefined)
+    }
+    for(let k=0;k<5;k++)tick()
+    assert.equal(u.lastStrike?.target===v,save,id)
+    assert.equal(g.input.bufferedAttack,null)
+    assert.equal(g.pursuitHint?.text,save?undefined:'Out of range · Attack canceled')
+  }
+})
+
+test('the ready tick, movement locks and the actual terrain can keep every attack button in range',()=>{
+  for(const mode of ['basic','hero','minion','tower'])for(const state of ['late','ready','locked','wall']){
+    const {g,u,v,cue,tick}=scene(109)
+    g.settings.advanced=true
+    if(state==='wall')Object.assign(u,{x:51,y:43})
+    const target=mode==='minion'?g.add(1,'minion',u,500,1,1):
+      mode==='tower'?g.defenses.find(t=>t.team===1&&t.tier===3):v
+    Object.assign(target,{x:u.x+g.attackReach()-.08,y:u.y,revealed:10,stun:1})
+    u.next=state==='ready'?dt:5*dt
+    if(state==='locked')u.walkFrom=4*dt
+    g.input.move.x=-1
+    g.reserveAttack(target,mode,dt)
+    assert.equal(cue().owner,mode==='hero'?'basic':mode)
+    assert.equal(cue().risk,state==='late'?'Stop to stay in range':undefined)
+    for(let k=0;k<5;k++)tick()
+    assert.equal(u.lastStrike?.target===target,state!=='late',mode+' '+state)
+  }
+})
+
+test('expiring extra range is distinguished from retreat, including a step into reach on release',()=>{
+  for(const [expiry,gap,move,ok] of [[4,.2,0,false],[5,.58,1,true],[5,.85,1,false],[6,.5,0,true]]){
+    const {g,u,v,cue,tick}=scene()
+    u.next=5*dt
+    u.daybreakUntil=expiry*dt
+    v.x=u.x+u.range+gap
+    g.input.move.x=move
+    assert.ok(g.tapPortrait(v))
+    assert.equal(cue().risk,ok?undefined:'Range boost ending')
+    for(let k=0;k<5;k++)tick()
+    assert.equal(u.lastStrike?.target===v,ok)
+  }
+})
+
+test('a pending flick predicts exactly one step, preserving the firing tick at maximum range',()=>{
+  for(const [ticks,gap,ok] of [[5,.06,false],[5,.18,true],[1,.06,true]]){
+    const {g,u,v,cue,tick}=scene()
+    v.x=u.x+g.attackReach()-gap
+    u.next=ticks*dt
+    assert.ok(g.tapPortrait(v))
+    g.input.flick={x:-1,y:0}
+    assert.equal(cue().risk,ok?undefined:'Step leaves range')
+    g.input.move=g.input.flick
+    g.input.flick=undefined
+    tick()
+    g.input.move={x:0,y:0}
+    for(let k=1;k<ticks;k++)tick()
+    assert.equal(u.lastStrike?.target===v,ok)
+  }
+})
