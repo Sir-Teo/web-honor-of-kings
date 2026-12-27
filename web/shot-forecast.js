@@ -74,6 +74,7 @@ export function barrageCaption({count,hpLoss,protection,lethal}){
 // Only visible contacts feed the overlay. Use the snapshotted power
 // during the draw, even if a purchase changes the next cast's stats.
 export function piercingForecast(g,u,contact){
+  if(contact.sling&&contact.target.immune>contact.at)return {protection:'Physical'}
   if(contact.magic)return dajiForecast(g,u,contact.target,0,contact)
   return spellForecast(g,u,contact)
 }
@@ -102,8 +103,9 @@ function spellForecast(g,u,contact){
 }
 
 export function piercingCaption(contact,hit,t){
-  if(hit.protection)return hit.protection
+  if(hit.protection)return contact.sling?'Sling · '+hit.protection:hit.protection
   const outcome=hit.lethal?'KO':'−'+Math.round(hit.hpLoss)+' HP'
+  if(contact.sling)return 'Sling · '+(contact.at-t).toFixed(2)+'s · '+outcome
   const detail=contact.magic?(contact.at-t).toFixed(2)+'s':Math.round(100*contact.scale)+'%'
   return detail+' · '+outcome
 }

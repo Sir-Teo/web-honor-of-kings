@@ -146,6 +146,7 @@ import {canPetrify,slingMark} from './contact-control.js'
 import {stunWindow,intimidatePenalty} from './area-control.js'
 import {groundSpell,tapArea,groundCast,blastOrigin} from './area-aim.js'
 import {strikeArea,strikeAim,strikeFacing,tapSmash,smashFlash} from './strike-aim.js'
+import {tapSling} from './sling-aim.js'
 import {tapPiercing,piercingSkill,piercingFlash} from './piercing-aim.js'
 import {reach,shape,indicatorSlot,targetedLeap} from './aim.js'
 import {golemBuffDuration,leashRemaining,drawAggro,passAggro,setupJungle,awakenCamp,payCamp,claimWild,jungleTarget,firstCamp,wouldReset} from './jungle.js'
@@ -1854,8 +1855,8 @@ export class Match{
       const {x,y}=move
       if(x||y)aim=unit(x,y)
     }
-    const strike=strikeArea(u,spec),pierce=piercingSkill(u,i)
-    if((strike||pierce)&&aim)aim=strikeFacing(u,aim)
+    const strike=strikeArea(u,spec),pierce=piercingSkill(u,i),sling=id===153&&i===1
+    if((strike||pierce||sling)&&aim)aim=strikeFacing(u,aim)
     if(id===105&&!i&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)){
       aim=tapRam(this,target,aim||dir(origin,target),lockedAim)??aim
     }else if(id===114&&i===1&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&
@@ -1864,6 +1865,8 @@ export class Match{
     }else if(id===118&&i!==1&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&
       (this.settings.leadAim||this.settings.groupAim&&!lockedAim)){
       aim=tapTime(this,u,i,target,aim||dir(u,target),lockedAim)
+    }else if(sling&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&this.settings.leadAim){
+      aim=tapSling(this,u,target,aim||strikeFacing(u,dir(origin,target)))
     }else if(id===537&&i===1&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&this.settings.leadAim){
       aim=tapJudgment(this,u,target,aim||dir(origin,target),queued)
     }else if(globalSkill(u,i)&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&this.settings.leadAim){
@@ -1909,7 +1912,7 @@ export class Match{
     // An overlapping tap target supplies no direction. Keep the dash
     // and its rectangular collision axes aligned with the last facing.
     if(id===105&&!i&&!v.x&&!v.y)aim=v=u.face
-    if((strike||pierce)&&!aim)v=strikeFacing(u,v)
+    if((strike||pierce||sling)&&!aim)v=strikeFacing(u,v)
     const limit=spec.kind==='area'?spec.reach:9
     const range=spec.fixed?spec.reach:aim&&spec.kind==='area'?reach(spec,aim):!aim&&target?Math.min(limit,dist(origin,target)):limit
     return {aim,target,v,range,indicator}

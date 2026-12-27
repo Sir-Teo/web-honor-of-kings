@@ -371,7 +371,10 @@ function interceptor(g,u,x){
 }
 
 test('Sling pierces soldiers but stops at the first targetable hero, including same-tick ties',()=>{
-  for(const [x,until,blocked] of [[49.9,14,true],[49.9,15,false],[50,0,false],[50.1,0,false],[47,13,false]]){
+  // The hero at x=47 can reappear behind the center but inside the
+  // rear half of the box on tick 13 or 14. By tick 15 it has passed.
+  for(const [x,until,blocked,tick=14] of [[49.9,14,true],[49.9,15,false],[50,0,false],[50.1,0,false],
+    [47,13,true,13],[47,14,true],[47,15,false]]){
     const {g,u,step,warning}=scene(153)
     const ally=interceptor(g,u,x)
     ally.untargetableUntil=until/30
@@ -381,8 +384,10 @@ test('Sling pierces soldiers but stops at the first targetable hero, including s
     assert.equal(!!warning(),!blocked)
     assert.equal(!!incomingHits(g,u),!blocked)
     assert.equal(!!piercingDanger(g,ally),blocked)
-    step(10)
+    assert.equal(piercingDanger(g,blocked?ally:u).hits[0].at,tick/30)
+    step(tick-4)
     assert.ok(soldier.dagger)
+    assert.ok(!ally.dagger)
     assert.equal(u.taken,0)
     step()
     assert.equal(!!u.dagger,!blocked)
@@ -792,4 +797,27 @@ if(process.env.LAPSE_ROUTES)test('720 approaches to the final Time Lapse blast m
       assert.equal(warned,u.taken>before,path)
     }
   }
+})
+
+test('Sling catches side entries through the rear corners and Flash reads the same edge',()=>{
+  for(const [x,y,hit] of [[43.5,51.5,true],[43.499,51.5,false],[43.5,51.501,false],[44,48.5,true]]){
+    const {g,u,step,warning}=scene(153)
+    step(8)
+    const landing={x,y}
+    assert.equal(flashPiercing(g,landing)?.label,hit?'In Sling':'Clears Sling')
+    Object.assign(u,landing)
+    assert.equal(!!warning(),hit)
+    assert.equal(!!incomingHits(g,u),hit)
+    step()
+    assert.equal(!!u.dagger,hit)
+  }
+})
+
+test('Sling cannot clip a hero behind the release point',()=>{
+  const {u,step,warning}=scene(153)
+  u.x=41.999
+  step(3)
+  assert.ok(!warning())
+  step(14)
+  assert.ok(!u.dagger)
 })

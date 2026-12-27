@@ -9,7 +9,7 @@ import {contactField} from './contact-field.js'
 import {castPoint,open} from './nav.js'
 import {targetable,enemyDistance} from './targeting.js'
 import {splitContact} from './double-motion.js'
-import {daggerSpeed} from './projectiles.js'
+import {contactOrder,daggerSpeed} from './projectiles.js'
 import {destination} from './lu-bu.js'
 import {shape} from './aim.js'
 import {prepareShot,releaseShot,launchPoint} from './global-shot.js'
@@ -137,7 +137,7 @@ export function slingContact(g,p,hidden){
   for(const e of g.heroes){
     if(e.team===p.u.team||hidden?.has(e)||!targetable(e,g.time)||p.seen?.has(e))continue
     const d=slingAlong(p,e)
-    if(d<distance){first=e;distance=d}
+    if(contactOrder(d,distance)<0){first=e;distance=d}
   }
   distance=Math.max(0,distance-(p.front||0))
   if(distance<=p.left+1e-8)return {first,distance}
@@ -155,7 +155,7 @@ function sweep(g,p,length){
   const {v,width,u}=p
   const along=e=>slingAlong(p,e)
   const targets=p.mark?g.enemies(u,Math.hypot(length+p.front,width)+1e-8,p).filter(e=>!p.seen.has(e)&&
-    e.kind!=='tower'&&e.kind!=='base'&&along(e)<=length+p.front+1e-8).sort((a,b)=>along(a)-along(b)):
+    e.kind!=='tower'&&e.kind!=='base'&&along(e)<=length+p.front+1e-8).sort((a,b)=>contactOrder(along(a),along(b))):
     piercingTargets(g,u,p,v,strikeBox(p,length),p.seen,true)
   for(const e of targets){
     p.seen.add(e)

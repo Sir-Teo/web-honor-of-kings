@@ -9,7 +9,7 @@ import {lockedNote,noteChoice,bounceRisk} from './note-danger.js'
 import {bounceRadius,noteBox,noteSpeed} from './song-timing.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {soulActive,soulFront,soulSpeed} from './daji-timing.js'
-import {slingAlong,slingBox} from './gao-motion.js'
+import {slingAlong,slingBox,slingBack} from './gao-motion.js'
 import {contactOrder,daggerSpeed,timeBomb,timeLapse} from './projectiles.js'
 import {oakPath} from './yu-timing.js'
 import {shroudGuardEnd} from './wukong.js'
@@ -38,7 +38,7 @@ function intercept(g,u,p,front,ticks,speed,unitStop,width,brand){
     if(along>p.left+front+1e-8||g.concealed(e,u.team))continue
     for(let n=1;n<=ticks;n++){
       const start=(n-1)*step*speed
-      if(along<start-(unitStop?0:1e-8))break
+      if(along<start-(unitStop?0:slingBack(p,start)+1e-8))break
       if(along>n*step*speed+front+1e-8)continue
       const at=advanceTime(g.time,n*step)
       if(e.untargetableUntil>at||unitStop&&e.invulnerable>at)continue
@@ -46,7 +46,7 @@ function intercept(g,u,p,front,ticks,speed,unitStop,width,brand){
       // the front of the box. Ties retain the original unit order.
       const edge=unitStop?start+front:0
       const order=unitStop?Math.max(edge,along):along
-      if(!stop||n<stop.n||n===stop.n&&(unitStop?contactOrder(order,stop.order)<0:order<stop.order))
+      if(!stop||n<stop.n||n===stop.n&&contactOrder(order,stop.order)<0)
         stop={n,along,earlier,order,edge,unit:e}
       break
     }
@@ -80,7 +80,7 @@ function flight(g,u,p,kind,dt,point){
   const width=brand?p.box.radius:oak?oakPath.radius:p.width
   const path=brand?p.box:note?notePath:lapse?timeLapse:unitStop?timeBomb:oak?oakPath:null
   const front=feather?0:path?.front??(sling?p.front??slingBox.front:soulFront)
-  const back=feather?featherBack(p):sling||unitStop?0:front
+  const back=feather?featherBack(p):sling?slingBack(p):unitStop?0:front
   const speed=brand?brandSpeed:feather?featherSpeed:path?.speed??(sling?daggerSpeed:soulSpeed),left=oak?p.reach-p.distance:p.left
   const duration=kind==='soul'?soulActive-p.age:left/speed
   // Include near misses so a dodge cannot exchange one hit for another.
@@ -113,7 +113,7 @@ function contact(g,u,f,v,travel,limit,pad=0){
     const x=along+d*forward
     if(i===stop?.n){
       const order=f.unitStop?Math.max(stop.edge,x):x
-      const difference=f.unitStop||f.arrow?contactOrder(order,stop.order):order-stop.order
+      const difference=contactOrder(order,stop.order)
       if(difference>0||difference===0&&stop.earlier)return
     }
     const start=f.arrow?Math.max(f.open,(i-1)*step*speed):Math.min(left,(i-1)*step*speed)
@@ -121,7 +121,7 @@ function contact(g,u,f,v,travel,limit,pad=0){
     if(f.arrow&&start>end+1e-8)continue
     if(feather){
       if(!featherCovers(x-start,side+d*lateral,end-start+pad,width+pad,Math.min(featherDepth,back+start)))continue
-    }else if(x<start-back-(f.unitStop?0:1e-8)||x>end+front+pad+1e-8||
+    }else if(x<start-(f.sling?slingBack(f.p,start):back)-(f.unitStop?0:1e-8)||x>end+front+pad+1e-8||
       Math.abs(side+d*lateral)>width+pad+1e-8)continue
     const at=advanceTime(g.time,i*step)
     if(!(u.untargetableUntil>at||f.unitStop&&u.invulnerable>at))return at

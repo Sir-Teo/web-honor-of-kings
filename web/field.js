@@ -175,6 +175,7 @@ import {disruptEffects} from './disrupt-effects.js'
 import {pulseVisible} from './healing-effects.js'
 import {flashLanding,canUseCommon,smitePreview,areaTargets,disruptTarget,executeTargets,hitOutcome} from './common.js'
 import {spearCount,spearForms} from './ying.js'
+import {slingPreview} from './sling-aim.js'
 import {piercingPreview} from './piercing-aim.js'
 import {chargeReach} from './arthur.js'
 import {castAreas,groundAim as loadGroundAim} from './ground-aim.js'
@@ -3760,10 +3761,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         hud.restore()
       }
     }
-    const pierce=piercingPreview(game,blink,e=>hidden.has(e))
+    const pierce=player.hero.id===153?slingPreview(game,flashPoint,e=>hidden.has(e)):
+      piercingPreview(game,blink,e=>hidden.has(e))
     if((blink&&!flame&&!shotGuide)||pierce?.draw){
       ctx.globalAlpha=.5
-      drawAim(ctx,screen(blink?.origin||player),s,aspect,blink?.spec||shape(player.hero,0),blink?.v||pierce.v,player)
+      drawAim(ctx,screen(blink?.origin||pierce?.origin||player),s,aspect,blink?.spec||pierce?.guide||shape(player.hero,0),blink?.v||pierce.v,player)
       ctx.globalAlpha=1
     }
     const sweep=marker?.sweep
@@ -4045,7 +4047,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       }
       const flameGuide=flame&&(blink||flame.spec===spec)
       if(!ram&&!tempest&&!flameGuide&&(!clock||clock.shot)&&!indicator&&spec.kind!=='sector'&&spec.kind!=='area'&&spec.kind!=='box')
-        drawAim(ctx,screen(launch),s,aspect,spec,direction,launch,!!indicator)
+        drawAim(ctx,screen(launch),s,aspect,pierce?.spec===spec?pierce.guide:spec,direction,launch,!!indicator)
       healingAim=healAim(game,spec)
       if(healingAim){
         const {name,targets}=healingAim
@@ -4171,11 +4173,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       }
       else for(const contact of pierce.contacts){
         const e=contact.target
-        const gold=!contact.recalling&&(contact.magic?e===game.input.castTarget:first)
+        const gold=contact.sling?!!e.hero:!contact.recalling&&(contact.magic?e===game.input.castTarget:first)
         if(!contact.recalling)first=false
         const color=contact.recalling?'#b5d9ec':gold?'#ffda72':'#a3ffb7'
         ring(...screen(e),s*(gold?1.6:1.2),color,gold?3:1.5)
-        if(!e.hero||!player.ranks[0])continue
+        if(!e.hero||!player.ranks[pierce.slot??0])continue
         const [x,y]=hudPoint(e)
         if(x<0||x>w||y<0||y>h)continue
         const hit=piercingForecast(game,player,contact)

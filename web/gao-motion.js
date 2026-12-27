@@ -13,11 +13,13 @@ export const strikeLaunch=strike.dash/1000,strikeTravel=strike.travel/1000
 export const gaoRecovery=[split,sling,strike].map(a=>a.recovery/1000)
 export const gaoDuration=[split.clip,sling.clip,strike.dash,strike.clip-strike.dash].map(ms=>ms/1000)
 
-// Project onto the dagger’s forward-only box, including the two corners.
+// The cursor is the center of the APK box. Keep its rear half on
+// the firing side of the muzzle, including during the first few steps.
+export const slingBack=(p,step=0)=>Math.min(slingBox.front,Math.max(0,slingDistance-p.left+step))
 export function slingAlong(p,e){
   const x=e.x-p.x,y=e.y-p.y
   const along=x*p.v.x+y*p.v.y
-  return along>=-1e-8&&Math.abs(x*p.v.y-y*p.v.x)<=p.width+1e-8?along:Infinity
+  return along>=-slingBack(p)-1e-8&&Math.abs(x*p.v.y-y*p.v.x)<=p.width+1e-8?along:Infinity
 }
 
 // The hand socket was sampled on frame seven. Fit that frame to the

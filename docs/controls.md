@@ -764,6 +764,10 @@ Gao Changgong’s **Split ×2** means both the opening cut and the shadow are li
 
 Gao Changgong’s **Strike** starts with a retreat. His dash begins 450 ms after the cast. The red strip extends 3.25 units past his landing and stays dangerous there until 700 ms after the cast. You can Flash behind him once he passes. If you have already taken or blocked the hit, that cast cannot hit you again.
 
+As Gao Changgong, hold **Sling** to see where the dagger will stop. The gold ring marks the first visible hero in its path. The label counts down to impact and estimates the HP lost on contact. The three-second detonation is separate. A hidden hero can intercept the throw.
+
+**Lead Aim** uses visible movement to adjust a tap that would miss. Drag to choose the direction yourself. During the 100 ms windup, Flash can shift the launch point while the dagger keeps its direction. After release, Flash leaves the dagger on its original path.
+
 **Sling** reaches 9.5 units along its path. The dagger passes through minions and stops at the first hero it can target, even if that hero blocks the hit. If a teammate is shielding you, check the Flash preview before crossing in front of them. **In Sling** means the dagger can hit you at the landing. **Clears Sling** means you escape it.
 
 When **Sling** marks you, Gao’s next hit can stun you. The dagger still detonates after three seconds. Its damage increases with your missing health. **Purify** removes the mark. **Protecting Winds** can guard the detonation. Wukong can block the initial throw with **Shroud**, but once the dagger is attached, Shroud cannot stop the detonation.
