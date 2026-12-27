@@ -2,7 +2,7 @@ const assert=require('node:assert/strict')
 const {launchChrome}=require('./launch-browser.cjs')
 const webgl=process.env.WEBGL==='1'
 
-async function check(browser,width,height,id){
+async function check(browser,width,height,id,legacy=false){
   const touch=width<1000
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
@@ -38,7 +38,7 @@ async function check(browser,width,height,id){
   await press('.roster button:has-text("Hou Yi")')
   await press('.confirm button')
   await p.waitForFunction(()=>!!window.advance)
-  await p.evaluate(async()=>{
+  await p.evaluate(async legacy=>{
     const atlas=await (await fetch('./assets/bars.json')).json()
     const proto=CanvasRenderingContext2D.prototype,{fillText,drawImage}=proto
     proto.fillText=function(text,...args){
@@ -56,19 +56,25 @@ async function check(browser,width,height,id){
     window.other=creep(47,52,50,42)
     window.ally=game.heroes[1]
     Object.assign(ally,{x:47,y:49,barrage:ally.hero.id===112})
+    window.primary=caster
+    if(ally.hero.id===537){
+      window.primary=creep(53,49.7,600,42)
+      if(legacy)ally.legacyUntil=65
+      else ally.thunderHit=65
+    }
     advance(1)
-  })
+  },legacy)
   await p.waitForLoadState('networkidle')
   const step=n=>p.evaluate(n=>{
     advance(n)
     return {white,labels,desc:document.querySelector('#lastHit').getAttribute('aria-description'),
-      flying:game.strafes.length+game.feathers.filter(f=>!f.hand).length}
+      flying:game.shots.filter(s=>s.thunder).length+game.strafes.length+game.feathers.filter(f=>!f.hand).length}
   },n)
   const capture=async name=>{
     if(process.env.CAPTURE)await p.screenshot({path:'.work/farm-'+name+'-'+width+'.png'})
   }
   assert.equal(await p.locator('canvas[data-layer=ground]').count(),Number(webgl))
-  await p.evaluate(()=>game.attack(ally,caster))
+  await p.evaluate(()=>game.attack(ally,primary))
   let info=await step(1)
   assert.equal(info.flying,0)
   assert.equal(info.white,2,JSON.stringify(info))
@@ -95,7 +101,8 @@ async function check(browser,width,height,id){
 ;(async()=>{
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
-    const screens=webgl?[[844,390,110]]:[[390,844,110],[740,320,112],[1280,720,112]]
+    const screens=webgl?[[844,390,110],[896,414,537,true]]:
+      [[320,568,537],[390,844,110],[740,320,112],[1280,720,112],[412,915,537,true]]
     for(const args of screens)await check(browser,...args)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

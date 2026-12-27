@@ -12,14 +12,12 @@ import {projectileImpact} from './piercing-danger.js'
 import {strafeFlight,strafeAt} from './strafe-danger.js'
 import {strafePower} from './luban.js'
 import {shotContact,exposedToShot} from './shot-danger.js'
-import {advanceTime,impactTime,tickRate} from './match-clock.js'
+import {impactTime} from './match-clock.js'
 import {magicSkill} from './strikes.js'
 import {fanTrace} from './fan-contacts.js'
 import {meteorContact} from './meteor-contacts.js'
 import {boltCount,boltDelay,nextBolt,echoLanding,inLanding} from './millennium-echo.js'
-import {thunderSlices,echoTarget,echoDelay,echoLimit,echoDamage} from './devara.js'
-import {coversStrike} from './strike-shapes.js'
-import {targetable} from './targeting.js'
+import {waveContact,echoContact} from './thunder-contacts.js'
 import {judgmentStep,judgmentRadius} from './judgment.js'
 import {fireLaneHit} from './barrage-contacts.js'
 import {cinderContact,cinderFrames,inCinders} from './cinder-contacts.js'
@@ -33,42 +31,8 @@ import {airBomb,blowfish} from './projectiles.js'
 export const horizon=.9
 const along=(p,e)=>(e.x-p.x)*p.v.x+(e.y-p.y)*p.v.y
 
-// The primary bolt has a separate lock. Its released wave keeps travelling
-// along the original direction, widening in Legacy and striking each hero once.
-function thunderContact(g,h,p,visible){
-  const {origin,dir,wave}=p
-  let last=p.age
-  if(!h.hp||h.retired||p.seen.has(h)||last<wave.launch)return
-  let tip
-  thunderSlices(wave,last,last,(_,hi)=>{tip={x:origin.x+hi*dir.x,y:origin.y+hi*dir.y}})
-  if(!tip||!visible(tip,p.u))return
-  for(let i=1;i<=horizon*tickRate&&last+1e-6<wave.launch+wave.span;i++){
-    const at=advanceTime(g.time,i/tickRate),age=(at-p.at)*1000
-    let hit=false
-    if(targetable(h,at))thunderSlices(wave,last,age,(lo,hi,width)=>{
-      if(coversStrike({lo,hi,width},origin,dir,h))hit=true
-    })
-    if(hit)return {at,u:p.u,source:p,power:.75*p.bonus,magic:true,secondary:true}
-    last=age
-  }
-}
-
-// The first arc lands with the locked bolt. Later links run as queued
-// effects and keep their own origin even after the primary disappears.
-export function echoThreat(g,h,shot,at,from=shot.v,struck){
-  const t=g.time
-  if(g.concealed(from,h.team))return
-  if(!struck&&(from.kind==='tower'||from.kind==='base'||
-     !targetable(from,advanceTime(t,1/tickRate),shot.life)||from.recall>t&&from.recall<at-1e-8))return
-  const seen=new Set(struck??[from])
-  const visible=e=>!g.concealed(e,h.team)&&!(e.recall>t&&e.recall<at-1e-8)
-  while(seen.size<echoLimit&&at<=t+horizon+1e-8){
-    from=echoTarget(g,shot.u,from,seen,visible)
-    if(!from)return
-    if(from===h)return {at,u:shot.u,source:shot,power:echoDamage(shot.damage),secondary:true}
-    seen.add(from)
-    at=impactTime(at,echoDelay)
-  }
+export function echoThreat(g,h,shot,at,from,struck){
+  return echoContact(g,h,shot,at,h.team,from,struck,g.time+horizon)
 }
 
 // Keep the current steering position until another tick changes it.
@@ -211,7 +175,7 @@ export function skillThreats(g,h,add){
     if(entry)for(const item of entry.hits)add(item)
   }
   if(g.thunderWaves.length)for(const p of g.thunderWaves){
-    const contact=thunderContact(g,h,p,visible)
+    const contact=waveContact(g,h,p,visible)
     if(contact)add(contact)
   }
   if(g.judgments.length)for(const p of g.judgments){

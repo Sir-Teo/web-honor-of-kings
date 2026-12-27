@@ -116,9 +116,9 @@ export function forecastDamage(g,v,u,hp,between){
     const adjusted=adjustedDamage(g,u,v,power,hp-damage,tempest)
     damage+=(adjusted+frozenBonus(u,v,t))*defenseMultiplier(u,v,t,magic,secondary)
   },i=>{
-    if(!between)return true
+    if(!between||!i)return true
     if(damage>=hp)return false
-    hp-=between[i]||0
+    hp-=between(i,hp-damage)
     if(damage>=hp){hp=0;return false}
     return true
   },()=>{tempest=gainTempest(tempest)})

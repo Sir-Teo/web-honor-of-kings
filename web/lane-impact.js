@@ -9,6 +9,8 @@ import {rangedTiming,rangedImpact,icicles,yuImpact} from './ranged.js'
 import {structure} from './melee-area.js'
 import {meleeTiming} from './melee.js'
 import {featherImpact,featherContact,featherSpeed} from './garuda.js'
+import {waveContact,echoContact} from './thunder-contacts.js'
+import {tempestStacks,gainTempest} from './item-effects.js'
 import {thunderImpact} from './devara.js'
 import {slamContact} from './liu-shan.js'
 import {fireDelay} from './ying-timing.js'
@@ -18,7 +20,7 @@ import {barrageReady,barrageRounds,strafeImpact,strafeContact,strafePower} from 
 import {adjustedDamage,lastHitDamage,forecastDamage} from './strikes.js'
 import {defenseMultiplier} from './mitigation.js'
 import {towerHitScale} from './structures.js'
-import {advanceTime,tickRate} from './match-clock.js'
+import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {dist} from './kits.js'
 
 // Single contacts with a known impact time, including Valiant Charge.
@@ -75,20 +77,51 @@ export function laneContacts(g,u,m,d,t=g.time){
   return {early:id===110||id===114&&u.slam>t,at:[ticks(delay)]}
 }
 
-// Each incoming shot affects only the first contact after it arrives.
-// Keep health-dependent bonuses and critical charge local to the preview.
-function project(g,u,m,at,shots,delay){
-  let hp=m.hp,between
-  for(const shot of shots){
-    const i=at.findIndex(t=>t+delay>=shot.tick)
-    if(i<0)continue
-    if(!i)hp-=shot.amount
-    else{
-      between??=[]
-      between[i]=(between[i]||0)+shot.amount
-    }
+// Match.tick resolves hero motion, queued strikes, thunder waves,
+// feathers, Strafe, then homing shots. Older shots win within a list.
+const motion=0,queue=1,wave=2,feather=3,strafe=4,homing=5
+function phase(u,contacts){
+  if(!contacts.early)return homing
+  switch(u.hero.id){
+    case 538:return queue
+    case 110:return feather
+    case 112:return strafe
+    default:return motion
   }
-  return forecastDamage(g,m,u,hp,between)
+}
+
+// Resolve incoming damage in contact order. Siege Breaker checks HP on
+// each shaft, including when our own previous strike crossed half health.
+function project(g,u,m,at,shots,delay,windup=g){
+  let index=0
+  function incoming(i,hp){
+    let total=0
+    while(index<shots.length&&shots[index].tick<=at[i]+delay){
+      const {a,power,scale,tempest}=shots[index++]
+      total+=adjustedDamage(g,a,m,power,hp-total,tempest)*scale
+    }
+    return total
+  }
+  const hp=m.hp-incoming(0,m.hp)
+  return forecastDamage(windup,m,u,hp,incoming)
+}
+
+// A Volley copy can benefit from a stack earned by the main target.
+// The main arrow is registered first and wins a tied arrival tick.
+function bowStacks(g,s,n){
+  const t=g.time,a=s.u
+  let count=tempestStacks(a,advanceTime(t,n/tickRate))
+  if(!s.secondary||!a.weapons?.has(1159))return count
+  for(const p of g.shots){
+    if(p===s)break
+    if(p.u!==a||!p.bow||p.secondary||p.done||p.launch||p.sourceLife!==s.sourceLife)continue
+    const v=p.v
+    if(!v.hp||v.life!==p.life||structure(v)||v.teleportGuards||g.concealed(v,a.team))continue
+    const at=impactTime(t,homingWait(p,t))
+    if(at>advanceTime(t,n/tickRate)||v.invulnerable>at||v.immune>at||v.untargetableUntil>t+1/tickRate)continue
+    count=gainTempest(tempestStacks(a,at))
+  }
+  return count
 }
 
 const waitTicks=6
@@ -101,74 +134,86 @@ export function laneForecast(g,u,m,d,start=0){
     windup.time=g.time+start/tickRate
     windup.tickStart=windup.time-1/tickRate
   }
-  let contacts,shots,remaining=m.hp,later=0
-  function record(tick,amount){
-    // Ordinary attacks need only two totals. Do not wait for a finish
-    // that requires slipping between two incoming shots within 200 ms.
-    if(contacts.at.length===1){
-      if(tick<=contacts.at[0])remaining-=amount
-      else later+=amount
-    }else{
-      shots??=[]
-      shots.push({tick,amount})
-    }
+  let contacts,shots
+  function record(a,n,order,power,magic=false,secondary=false,tempest){
+    contacts??=laneContacts(windup,u,m,d)
+    if(!contacts)return
+    const tick=n+Number(order>phase(u,contacts))-start
+    if(tick>contacts.at.at(-1)+(start?0:waitTicks))return
+    const at=advanceTime(g.time,n/tickRate)
+    if(m.invulnerable>at||m.untargetableUntil>at||!magic&&m.immune>at)return
+    const scale=a.kind==='tower'?towerHitScale(m):a.kind==='base'?1:defenseMultiplier(a,m,at,magic,secondary)
+    shots??=[]
+    shots.push({tick,n,order,a,power,scale,tempest})
+  }
+  function echo(shot,at,arc){
+    const hit=echoContact(g,m,shot,at,u.team,arc?.from,arc?.seen)
+    if(!hit)return
+    // Only the first bounce lands in the shot loop.
+    const order=arc||hit.at>at?queue:homing
+    record(hit.u,ticks(hit.at-g.time),order,hit.power,false,true)
   }
   for(const s of g.shots){
-    if(s.v!==m||s.done||s.life!==m.life||s.u.team!==u.team)continue
-    const a=s.u,defense=a.kind==='tower'||a.kind==='base'
-    // Count basic projectiles that have already left a hero's hand,
-    // including our own. A pending cast can still lose its target.
-    if(!defense&&a.kind!=='minion'&&!(a.hero&&s.handX!=null&&!s.launch))continue
-    contacts??=laneContacts(windup,u,m,d)
-    if(!contacts)break
+    const a=s.u
+    if(s.done||s.life!==s.v.life||a.team!==u.team||a.retired)continue
+    if(s.v!==m){
+      if(s.thunder&&s.legacy&&!s.launch)echo(s,impactTime(g.time,homingWait(s,g.time)))
+      continue
+    }
+    // A pending cast can still lose its target.
+    if(a.kind!=='tower'&&a.kind!=='base'&&a.kind!=='minion'&&!(a.hero&&s.handX!=null&&!s.launch))continue
     let time
     if(a.windup===s){
       const gap=dist(a,m)
       if(!a.hp||a.stun>g.time||a.life!==s.sourceLife||gap>a.range+.5)continue
       time=s.release-g.time+laneFlight(s.laneType,gap)/s.speed
     }else time=homingWait(s,g.time)
-    const tick=ticks(time)+Number(contacts.early)-start
-    if(tick>contacts.at.at(-1)+(start?0:waitTicks))continue
-    // Both defenses bypass armor. Only towers lose damage against siege units.
-    let amount=adjustedDamage(g,a,m,s.damage)
-    if(a.kind==='tower')amount*=towerHitScale(m)
-    else if(!defense)amount*=defenseMultiplier(a,m,g.time,!!s.ice,!!s.secondary)
-    if(s.thunder&&s.bonus)amount+=adjustedDamage(g,a,m,s.bonus)*defenseMultiplier(a,m,g.time,true,true)
-    record(tick,amount)
+    const n=ticks(time)
+    if(s.arrows){
+      let tempest=bowStacks(g,s,n)
+      for(const [i,arrow] of s.arrows.entries()){
+        const secondary=s.secondary||i>0
+        record(a,n,homing,arrow.damage,false,secondary,tempest)
+        if(!secondary&&a.weapons?.has(1159))tempest=gainTempest(tempest)
+      }
+    }else{
+      if(s.thunder&&s.bonus)record(a,n,homing,s.bonus,true,true)
+      record(a,n,homing,s.damage,!!s.ice,!!s.secondary)
+    }
   }
-  // Match.tick resolves queued strikes, feathers, Strafe, then homing
-  // shots. Within a flight list the older projectile wins a tied tick.
-  function pierce(p,wait,power,feather){
-    contacts??=laneContacts(windup,u,m,d)
-    if(!contacts)return
-    const n=ticks(wait)
-    const first=!contacts.early||u.hero.id===112||feather&&u.hero.id===110
-    const tick=n+Number(!first)-start
-    if(tick>contacts.at.at(-1)+(start?0:waitTicks))return
-    const at=advanceTime(g.time,n/tickRate)
-    if(m.invulnerable>at||m.untargetableUntil>at||!feather&&m.immune>at)return
-    record(tick,adjustedDamage(g,p.u,m,power)*defenseMultiplier(p.u,m,at,feather))
+  for(const job of g.queue){
+    const arc=job.fn.echo
+    if(arc&&job.u.team===u.team&&!job.u.retired&&job.life===job.u.life)
+      echo(arc.shot,impactTime(g.time,job.at-g.time),arc)
+  }
+  for(const p of g.thunderWaves){
+    if(p.u.team!==u.team||p.u.retired)continue
+    const hit=waveContact(g,m,p)
+    if(hit)record(p.u,ticks(hit.at-g.time),wave,hit.power,true,true)
   }
   // Only released basic attacks. A hand can still be interrupted, a
   // future muzzle pulse can be canceled, and Wings arrows stop on impact.
   for(const p of g.feathers){
     if(!p.seen||p.hand||p.u.team!==u.team||p.u.retired)continue
     const along=featherContact(p,m)
-    if(along!=null)pierce(p,(along-1e-7)/featherSpeed,p.damage,true)
+    if(along!=null)record(p.u,ticks((along-1e-7)/featherSpeed),feather,p.damage,true)
   }
   for(const p of g.strafes){
     if(p.u.team!==u.team||p.u.retired)continue
     const at=strafeContact(p,m)
-    if(at!=null)pierce(p,at-g.time,strafePower(p,m),false)
+    if(at!=null)record(p.u,ticks(at-g.time),strafe,strafePower(p,m))
   }
-  if(!shots){
-    const damage=lastHitDamage(windup,m,u,remaining)
-    const wait=later>0&&remaining>damage&&remaining>later&&remaining-later<=lastHitDamage(g,m,u,remaining-later)
-    return {hp:remaining,damage,wait}
-  }
+  if(!shots)return {hp:m.hp,damage:lastHitDamage(windup,m,u),wait:false}
+  shots.sort((a,b)=>a.n-b.n||a.order-b.order)
   const {at}=contacts
-  const {hp,damage}=project(windup,u,m,at,shots,0)
+  const {hp,damage}=project(g,u,m,at,shots,0,windup)
   if(start)return {hp,damage,wait:false}
+  if(at.length===1){
+    // Don't ask a bot to slip a single strike between two impacts.
+    if(hp<=damage||shots.at(-1).tick<=at[0])return {hp,damage,wait:false}
+    const next=project(g,u,m,at,shots,waitTicks)
+    return {hp,damage,wait:next.hp>0&&next.hp<=next.damage}
+  }
   // A delay only changes the outcome when a shot crosses a contact.
   // Recheck on the next tick so an interrupted windup releases the wait.
   if(hp>damage||hp===0&&damage>0)for(const shot of shots)for(const hit of at){
@@ -215,7 +260,9 @@ export function lastHitHint(g,m,previews){
 export function survivingLastHit(g,chosen,r,lead,previews){
   const u=g.player
   if(!chosen.teleportGuards){
-    if(!g.shots.some(s=>s.v===chosen&&s.u.team===u.team&&!s.done)&&
+    if(!g.shots.some(s=>(s.v===chosen||s.thunder&&s.legacy)&&s.u.team===u.team&&!s.done)&&
+       !g.queue.some(job=>job.fn.echo&&job.u.team===u.team)&&
+       !g.thunderWaves.some(p=>p.u.team===u.team)&&
        !g.feathers.some(p=>p.seen&&!p.hand&&p.u.team===u.team)&&
        !g.strafes.some(p=>p.u.team===u.team))return chosen
     const hit=forecast(g,chosen,lead,previews)

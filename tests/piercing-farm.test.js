@@ -172,3 +172,120 @@ test('a released Garuda ultimate is not a piercing basic attack',()=>{
   assert.ok(g.feathers.length)
   assert.equal(forecast().hp,m.hp)
 })
+
+function releaseBolt({g,a,step},target,enhanced,legacy){
+  if(enhanced)a.thunderHit=3
+  if(legacy)a.legacyUntil=3
+  g.attack(a,target)
+  for(let i=0;i<15&&a.thunderWindup;i++)step()
+  const shot=g.shots.find(s=>s.thunder)
+  assert.ok(shot)
+  return shot
+}
+
+test('a released Wish wave changes aim before its leading edge appears, even if the bolt loses its lock',()=>{
+  const state=scene(537,169,5)
+  const {g,u,m,other,minion,step,forecast}=state
+  const primary=minion(55,50,5000)
+  assert.equal(lastHitGuide(g).unit,m)
+  releaseBolt(state,primary,true,false)
+  const p=g.thunderWaves[0]
+  assert.equal(p.age,0)
+  primary.life++
+  assert.ok(forecast().hp<=0)
+  assert.ok(!lastHitHint(g,m))
+  assert.equal(lastHitGuide(g).unit,other)
+  assert.equal(lanePlan(g,u,m).target,other)
+  g.input.hover=m
+  assert.equal(g.auxiliaryTarget('minion'),m)
+  assert.deepEqual([...p.seen],[primary])
+  step(4)
+  assert.equal(m.hp,36)
+  step()
+  assert.ok(p.seen.has(m))
+  assert.equal(m.hp,0)
+})
+
+test('the Legacy wave widens on schedule and cannot sweep a target twice or hit the primary',()=>{
+  for(const [x,y,hit] of [[5,1.75,true],[3,2,false],[5,2.125,true],[5,2.126,false],[7,2.5,true],[7,2.501,false]]){
+    const state=scene(537,169,5)
+    const {a,g,m,minion,forecast,step}=state
+    Object.assign(m,{hp:m.max,x:a.x+x,y:a.y+y})
+    const primary=minion(55,50,5000)
+    releaseBolt(state,primary,true,true)
+    const p=g.thunderWaves[0]
+    // Remove the bolt's chain to isolate its independent magic wave.
+    primary.life++
+    const hp=forecast().hp
+    assert.equal(hp<m.hp,hit,x+' / '+y)
+    step(9)
+    assert.equal(primary.hp,primary.max)
+    assert.equal(p.seen.has(m),hit)
+    assert.ok(Math.abs(m.hp-hp)<1e-7)
+    assert.equal(forecast().hp,m.hp)
+  }
+})
+
+test('Legacy keeps its next link after the bolt disappears and releases it on cancellation',()=>{
+  const state=scene(537,169,5)
+  const {g,m,other,a,minion,step,forecast}=state
+  const primary=minion(55.6,50,5000),first=minion(55.5,50,5000)
+  const s=releaseBolt(state,primary,false,true)
+  assert.equal(lastHitGuide(g).unit,other)
+  s.life++
+  assert.equal(forecast().hp,m.hp)
+  s.life--
+  for(let i=0;i<10&&g.shots.includes(s);i++)step()
+  const job=g.queue.find(j=>j.fn.echo)
+  assert.equal(job.fn.echo.from,first)
+  assert.equal(lastHitGuide(g).unit,other)
+  a.life++
+  assert.equal(lastHitGuide(g).unit,m)
+  a.life--
+  const concealed=g.concealed.bind(g)
+  g.concealed=(e,team)=>e===first&&team===a.team||concealed(e,team)
+  assert.equal(forecast().hp,m.hp)
+  g.concealed=concealed
+  assert.equal(job.fn.echo.seen.size,2)
+  step(3)
+  assert.equal(m.hp,36)
+  step()
+  assert.equal(m.hp,0)
+})
+
+test('Wish magic, the physical bolt and the Legacy arc use the remaining health in impact order',()=>{
+  for(const primary of [false,true]){
+    const state=scene(537,169,5)
+    const {a,m,minion,step,forecast}=state
+    a.weapons=new Set([1138])
+    m.hp=m.max/2+1
+    releaseBolt(state,primary?m:minion(55,50,5000),true,true)
+    const hp=forecast().hp
+    assert.ok(hp<m.hp)
+    step(10)
+    assert.ok(Math.abs(m.hp-hp)<1e-7,[primary,m.hp,hp].join(' '))
+    assert.equal(forecast().hp,m.hp)
+  }
+})
+
+test('Volley checks Siege Breaker between shafts and only its primary gains Tempest',()=>{
+  // A copy can arrive before, alongside or after the main target.
+  for(const distance of [0,4,5,6.5]){
+    const primary=!distance
+    const {g,a,m,minion,step,forecast}=scene(169,169,5,5)
+    Object.assign(a,{multi:3,chastise:3,chastiseUntil:3,weapons:new Set([1138,1159])})
+    m.hp=m.max/2+5
+    g.attack(a,primary?m:minion(a.x+distance,50,5000))
+    step(5)
+    const shot=g.shots.find(s=>s.v===m)
+    assert.equal(shot.arrows.length,3)
+    assert.equal(shot.secondary,!primary)
+    const charge=a.critCharge,count=a.tempestCount
+    const hp=forecast().hp
+    assert.equal(a.critCharge,charge)
+    assert.equal(a.tempestCount,count)
+    assert.ok(hp<m.hp)
+    step(10)
+    assert.ok(Math.abs(m.hp-hp)<1e-7,[primary,m.hp,hp].join(' '))
+  }
+})
