@@ -34,6 +34,11 @@ export function featherOrigin(p,v,side){
 export function featherCovers(along,across,reach,width){
   return along>=-1e-8&&along<=reach+1e-7&&Math.abs(across)<=width+1e-8
 }
+export function featherContact(p,e,reach=p.left){
+  if(p.seen.has(e))return
+  const x=e.x-p.x,y=e.y-p.y,{v}=p,along=x*v.x+y*v.y
+  if(featherCovers(along,x*v.y-y*v.x-p.side,reach,p.width))return along
+}
 export const featherImpact=(rate,d)=>rangedActions.timings[110].release/(1000*rate)+
   Math.max(0,d-featherReach)/featherSpeed
 const structure=e=>e.kind==='tower'||e.kind==='base'
@@ -248,8 +253,7 @@ export function advanceFeathers(g,dt){
     const step=Math.min(p.left,reach+featherSpeed*Math.max(0,Math.min(dt,g.time-p.release)))
     const {v,width,side}=p
     const along=e=>(e.x-p.x)*v.x+(e.y-p.y)*v.y
-    const targets=g.enemies(p.u,step+width+Math.abs(side)+1e-7,p).filter(e=>
-      !p.seen.has(e)&&featherCovers(along(e),(e.x-p.x)*v.y-(e.y-p.y)*v.x-side,step,width))
+    const targets=g.enemies(p.u,step+width+Math.abs(side)+1e-7,p).filter(e=>featherContact(p,e,step)!=null)
     for(const e of targets.sort((a,b)=>along(a)-along(b))){
       p.strike(e)
       p.seen.add(e)

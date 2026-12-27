@@ -1,0 +1,101 @@
+const assert=require('node:assert/strict')
+const {launchChrome}=require('./launch-browser.cjs')
+const webgl=process.env.WEBGL==='1'
+
+async function check(browser,width,height,id){
+  const touch=width<1000
+  const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
+  const errors=[]
+  p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
+  p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+  p.setDefaultTimeout(webgl?50000:18000)
+  const press=s=>touch?p.tap(s):p.click(s)
+  // Keep the real attacks, damage, renderer and input. Fix the lineup
+  // and advance one frame at a time to catch the short flight window.
+  await p.route('**/game.js',async route=>{
+    const response=await route.fetch()
+    const body=(await response.text()).replace('matchTeams(pick,pool)',
+      '[[169,'+id+',166,184,167],[118,152,174,105,142]].map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
+    await route.fulfill({response,body})
+  })
+  await p.route('**/battle.js',async route=>{
+    const response=await route.fetch()
+    const body=(await response.text()).replace('raf=requestAnimationFrame(frame)',`
+      if(!window.advance){
+        ${require('./virtual-input.cjs')}
+        window.game=g
+        g.bot=g.defend=()=>{}
+        g.wave=Infinity
+        g.settings.autoAttack=false
+        g.time=60
+        Object.assign(g.player,{x:50,y:50})
+        window.advance=n=>{window.labels=[];window.white=0;frame(last+n*1000/tickRate)}
+      }`)
+    await route.fulfill({response,body})
+  })
+  await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+  await press('#play')
+  await press('.roster button:has-text("Hou Yi")')
+  await press('.confirm button')
+  await p.waitForFunction(()=>!!window.advance)
+  await p.evaluate(async()=>{
+    const atlas=await (await fetch('./assets/bars.json')).json()
+    const proto=CanvasRenderingContext2D.prototype,{fillText,drawImage}=proto
+    proto.fillText=function(text,...args){
+      if(String(text).startsWith('Last hit · '))labels.push(text)
+      return fillText.call(this,text,...args)
+    }
+    proto.drawImage=function(img,...args){
+      if(img.src?.endsWith('/bars.png')&&atlas.Battle_whiteHp2.every((n,i)=>n===args[i]))window.white++
+      return drawImage.call(this,img,...args)
+    }
+    const creep=(x,y,hp,gold)=>Object.assign(game.add(1,'minion',{x,y},600,10,2),{
+      hp,lane:2,skin:gold===49?'archer1':'warrior1',reward:{gold,xp:40},speed:0
+    })
+    window.caster=creep(53,49,38,49)
+    window.other=creep(47,52,50,42)
+    window.ally=game.heroes[1]
+    Object.assign(ally,{x:47,y:49,barrage:ally.hero.id===112})
+    advance(1)
+  })
+  await p.waitForLoadState('networkidle')
+  const step=n=>p.evaluate(n=>{
+    advance(n)
+    return {white,labels,desc:document.querySelector('#lastHit').getAttribute('aria-description'),
+      flying:game.strafes.length+game.feathers.filter(f=>!f.hand).length}
+  },n)
+  const capture=async name=>{
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/farm-'+name+'-'+width+'.png'})
+  }
+  assert.equal(await p.locator('canvas[data-layer=ground]').count(),Number(webgl))
+  await p.evaluate(()=>game.attack(ally,caster))
+  let info=await step(1)
+  assert.equal(info.flying,0)
+  assert.equal(info.white,2,JSON.stringify(info))
+  assert.deepEqual(info.labels,['Last hit · 63g'])
+  for(let i=0;i<8&&!info.flying;i++)info=await step(1)
+  assert.equal(info.flying,1)
+  assert.equal(info.white,1,JSON.stringify(info))
+  assert.deepEqual(info.labels,['Last hit · 54g'])
+  assert.equal(info.desc,'Last hit ready · 54 gold')
+  await capture('switch')
+  if(touch)await press('#lastHit')
+  else await p.keyboard.press('z')
+  await step(1)
+  assert.ok(await p.evaluate(()=>game.input.focus===other||game.shots.some(s=>s.u===game.player&&s.v===other)))
+  await step(7)
+  await step(6)
+  assert.ok(await p.evaluate(()=>!caster.hp&&!other.hp&&game.fx.some(f=>f.lastHit&&f.text==='+54g')))
+  await capture('reward')
+  assert.deepEqual(errors,[])
+  console.log(width,height,webgl?'WebGL':'Canvas',id,'white bars, helmet, tap and payout passed')
+  await p.close()
+}
+
+;(async()=>{
+  const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
+  try{
+    const screens=webgl?[[844,390,110]]:[[390,844,110],[740,320,112],[1280,720,112]]
+    for(const args of screens)await check(browser,...args)
+  }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

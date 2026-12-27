@@ -8,17 +8,17 @@ import {attackBuffer,attackRate,basicDeadline,basicReady} from './attack-speed.j
 import {rangedTiming,rangedImpact,icicles,yuImpact} from './ranged.js'
 import {structure} from './melee-area.js'
 import {meleeTiming} from './melee.js'
-import {featherImpact} from './garuda.js'
+import {featherImpact,featherContact,featherSpeed} from './garuda.js'
 import {thunderImpact} from './devara.js'
 import {slamContact} from './liu-shan.js'
 import {fireDelay} from './ying-timing.js'
 import {spearCount,spearContact,spearHits} from './ying.js'
 import {iciclesReady} from './zhaojun.js'
-import {barrageReady,barrageRounds,strafeImpact} from './luban.js'
+import {barrageReady,barrageRounds,strafeImpact,strafeContact,strafePower} from './luban.js'
 import {adjustedDamage,lastHitDamage,forecastDamage} from './strikes.js'
 import {defenseMultiplier} from './mitigation.js'
 import {towerHitScale} from './structures.js'
-import {tickRate} from './match-clock.js'
+import {advanceTime,tickRate} from './match-clock.js'
 import {dist} from './kits.js'
 
 // Single contacts with a known impact time, including Valiant Charge.
@@ -102,6 +102,17 @@ export function laneForecast(g,u,m,d,start=0){
     windup.tickStart=windup.time-1/tickRate
   }
   let contacts,shots,remaining=m.hp,later=0
+  function record(tick,amount){
+    // Ordinary attacks need only two totals. Do not wait for a finish
+    // that requires slipping between two incoming shots within 200 ms.
+    if(contacts.at.length===1){
+      if(tick<=contacts.at[0])remaining-=amount
+      else later+=amount
+    }else{
+      shots??=[]
+      shots.push({tick,amount})
+    }
+  }
   for(const s of g.shots){
     if(s.v!==m||s.done||s.life!==m.life||s.u.team!==u.team)continue
     const a=s.u,defense=a.kind==='tower'||a.kind==='base'
@@ -123,15 +134,32 @@ export function laneForecast(g,u,m,d,start=0){
     if(a.kind==='tower')amount*=towerHitScale(m)
     else if(!defense)amount*=defenseMultiplier(a,m,g.time,!!s.ice,!!s.secondary)
     if(s.thunder&&s.bonus)amount+=adjustedDamage(g,a,m,s.bonus)*defenseMultiplier(a,m,g.time,true,true)
-    // Ordinary attacks need only two totals. Do not wait for a finish
-    // that requires slipping between two incoming shots within 200 ms.
-    if(contacts.at.length===1){
-      if(tick<=contacts.at[0])remaining-=amount
-      else later+=amount
-      continue
-    }
-    shots??=[]
-    shots.push({tick,amount})
+    record(tick,amount)
+  }
+  // Match.tick resolves queued strikes, feathers, Strafe, then homing
+  // shots. Within a flight list the older projectile wins a tied tick.
+  function pierce(p,wait,power,feather){
+    contacts??=laneContacts(windup,u,m,d)
+    if(!contacts)return
+    const n=ticks(wait)
+    const first=!contacts.early||u.hero.id===112||feather&&u.hero.id===110
+    const tick=n+Number(!first)-start
+    if(tick>contacts.at.at(-1)+(start?0:waitTicks))return
+    const at=advanceTime(g.time,n/tickRate)
+    if(m.invulnerable>at||m.untargetableUntil>at||!feather&&m.immune>at)return
+    record(tick,adjustedDamage(g,p.u,m,power)*defenseMultiplier(p.u,m,at,feather))
+  }
+  // Only released basic attacks. A hand can still be interrupted, a
+  // future muzzle pulse can be canceled, and Wings arrows stop on impact.
+  for(const p of g.feathers){
+    if(!p.seen||p.hand||p.u.team!==u.team||p.u.retired)continue
+    const along=featherContact(p,m)
+    if(along!=null)pierce(p,(along-1e-7)/featherSpeed,p.damage,true)
+  }
+  for(const p of g.strafes){
+    if(p.u.team!==u.team||p.u.retired)continue
+    const at=strafeContact(p,m)
+    if(at!=null)pierce(p,at-g.time,strafePower(p,m),false)
   }
   if(!shots){
     const damage=lastHitDamage(windup,m,u,remaining)
@@ -187,7 +215,9 @@ export function lastHitHint(g,m,previews){
 export function survivingLastHit(g,chosen,r,lead,previews){
   const u=g.player
   if(!chosen.teleportGuards){
-    if(!g.shots.some(s=>s.v===chosen&&s.u.team===u.team&&!s.done))return chosen
+    if(!g.shots.some(s=>s.v===chosen&&s.u.team===u.team&&!s.done)&&
+       !g.feathers.some(p=>p.seen&&!p.hand&&p.u.team===u.team)&&
+       !g.strafes.some(p=>p.u.team===u.team))return chosen
     const hit=forecast(g,chosen,lead,previews)
     if(!hit||hit.hp>0)return chosen
   }
