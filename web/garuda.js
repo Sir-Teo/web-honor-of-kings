@@ -11,7 +11,7 @@ import {shape,burst,burstAngle} from './aim.js'
 import {refreshGear} from './equipment.js'
 import {disable} from './rewards.js'
 export {flee} from './ground-motion.js'
-import {formationWarning,formationStart,formationScan,formationInterval,formationPulses,formationFade,goldRecovery,blessingRecovery,
+import {formationWarning,goldSchedule,formationFade,goldRecovery,blessingRecovery,
   volleyTime,volleyCount,volleyRelease,volleyDue,volleyAngle,volleyRecovery,forwardArrow,radialArrow,arrowWindow,
   scatterRecovery,scatterWaves,scatterInterval,scatterStart,scatterWave} from './garuda-motion.js'
 import {contactOrder} from './projectiles.js'
@@ -129,8 +129,7 @@ export function castGaruda(g,u,i,{start,v,range,shift,hit,shield,color}){
       field.team=u.team
       field.owner=u
     })
-    scheduleField(g,u,at,{slot:i,power:damage,radius:spec.width,warning:formationWarning,
-      first:formationStart,scan:formationScan,interval:formationInterval,count:formationPulses},e=>{
+    scheduleField(g,u,at,{...goldSchedule,slot:i,power:damage,slow},e=>{
       if(!hit(e,1,0,0,false,damage)||e.indomitable>g.time||!e.hp)return
       e.featherSlow=g.time+controlDuration(e,g.time);e.featherRate=slow
     })

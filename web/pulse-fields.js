@@ -1,19 +1,25 @@
 import {impactTime} from './match-clock.js'
 import {inSight} from './vision.js'
 
+// Round each scan from its absolute offset. Rounding the interval
+// separately would shift every other quarter-second contact.
+export function fieldClock(start,{first,scan,interval,count}){
+  const stride=Math.round(interval/scan)
+  const times=Array.from({length:count*stride},(_,i)=>impactTime(start,first+i*scan))
+  return {stride,next:0,times}
+}
+
 // A target entering late can be struck on any scan. The repeat window
 // belongs to that target's current life. Use scan indices so alternating
 // seven/eight-tick gaps do not change the cooldown or shift later hits.
 export function scheduleField(g,u,center,spec,strike,onScan){
-  const {first,scan,interval,count,warning=0,radius}=spec
-  const stride=Math.round(interval/scan)
+  const {first,scan,warning=0,radius}=spec
   const field={...spec,x:center.x,y:center.y,u,life:u.life,show:g.time+warning,
-    stride,next:0,times:[],visits:new WeakMap()}
+    ...fieldClock(g.time,spec),visits:new WeakMap()}
+  const {stride,times}=field
   g.pulseFields.push(field)
-  for(let i=0;i<count*stride;i++){
-    const delay=first+i*scan
-    field.times.push(impactTime(g.time,delay))
-    g.later(u,delay,()=>{
+  for(let i=0;i<times.length;i++){
+    g.later(u,first+i*scan,()=>{
       field.next=i+1
       onScan?.(i,stride)
       for(const e of g.enemies(u,radius,center)){

@@ -610,6 +610,10 @@ For **Xiao Qiao**, hold **Honeysweet Breeze** to see which heroes the whirlwind 
 
 Try **Pair** in Practice with **Group** on to launch two heroes with one tap. **Shielded** can still mean a launch. **Resist** means the target can take damage but stay on the ground. The estimate accounts for a fan already in flight and meteors already falling on that hero.
 
+For **Garuda**, hold **Arrows of Gold** to see how much HP the next pulse could take from each visible hero. The **Arrows** countdown includes time spent waiting to cast. A separate timer on a hero means their next pulse lands later. The slow appears next to the countdown when every marked hero can be slowed.
+
+Try **Practice → Targets → Pair** with Group aim on. A tap can slow both heroes up to five times. Each hero’s label updates after a pulse, even when a shield absorbs the damage. Turn on Lead to see when a moving hero could enter the circle after the first strike.
+
 For **Hou Yi**, hold **Afterglow** to see **Center** or **Rim** and the estimated HP loss on each visible hero. The rim deals half the base damage and applies half the center slow. The countdown includes any queue delay. The rings follow your movement while you wait to cast, then stay at the chosen point. Getting interrupted during the draw cancels the shot. Once the field appears, it can still hit.
 
 Try **Practice → Targets → Pair** with Group aim on. A tap can catch Arthur in the center and Angela on the rim. Hold and drag away to see both estimates clear. In Step mode, release a tap and advance eight steps to see the field, then 15 more to see the damage. Turn on Lead and select **Strafe** to follow a moving target up to the last step before the hit.

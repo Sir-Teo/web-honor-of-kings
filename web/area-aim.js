@@ -1,13 +1,14 @@
 import {open} from './nav.js'
 import {previewWait,castOrigin} from './skill-buffer.js'
-import {areaLanding,breeze,shape,targetedLeap} from './aim.js'
+import {areaLanding,arrowsOfGold,breeze,shape,targetedLeap} from './aim.js'
 import {windZone,windContact} from './qiao-timing.js'
-import {formationStart} from './garuda-motion.js'
+import {goldSchedule} from './garuda-motion.js'
+import {fieldClock,nextScan} from './pulse-fields.js'
 import {iceContact} from './zhaojun-timing.js'
 import {tickRate,advanceTime} from './match-clock.js'
 import {steerBefore} from './ground-danger.js'
 import {trackedStride,stridePoint,projectileStride,strideSamples} from './stride.js'
-import {targetable} from './targeting.js'
+import {enemyDistance,targetable} from './targeting.js'
 
 // Ground spells only. Moving the center of a leap would move the hero.
 export const groundSpell=(hero,spec)=>spec.kind==='area'&&!spec.snap&&!targetedLeap(hero.id,2)
@@ -18,7 +19,6 @@ const eligible=(g,u,v)=>v.team!==u.team&&targetable(v,g.time)&&!(v.invulnerable>
 // still applies to the projected heading, just as it does to a drag.
 export function groundDelay(hero,spec){
   if(!groundSpell(hero,spec))return
-  if(hero.id===110)return formationStart
   if(hero.id===152)return iceContact[areaSlot(hero,spec)]
   return spec.delay
 }
@@ -34,7 +34,7 @@ function leadDelay(g,spec){
 }
 
 export const areaSlot=(hero,spec)=>[0,1,2].find(i=>spec===shape(hero,i))
-export const blastSlot=id=>id===112?0:id===169||id===106?1:undefined
+export const blastSlot=id=>id===112||id===110?0:id===169||id===106?1:undefined
 
 // All three ice spells share the ground cast rules. Other heroes
 // have only one placement that can steer while waiting to cast.
@@ -67,6 +67,31 @@ export function breezePoint(g,v,zone){
   const position=at=>points?points[Math.round((at-g.time)*tickRate)-first]:v
   const at=windContact(g.time,zone,v,position)
   return {at,point:at==null?points?.[0]??v:position(at)}
+}
+
+export function goldZone(center,start){
+  return {x:center.x,y:center.y,radius:goldSchedule.radius,...fieldClock(start,goldSchedule)}
+}
+
+// A visit skips the following scan for that hero alone. Someone arriving
+// half a pulse later has a different clock for the rest of the field.
+export function goldPoint(g,v,field,start=0){
+  const first=Math.max(start,nextScan(v,field)),{times,stride,radius}=field
+  if(first>=times.length)return {point:v}
+  const track=g.settings?.leadAim&&projectileStride(g,g.player,v)
+  let points
+  if(track){
+    const steps=times.slice(first).map(at=>({n:Math.round((at-g.time)*tickRate)}))
+    points=open(v.x,v.y)?strideSamples(v,track,steps):
+      steps.map(({n})=>stridePoint(v,track,(n-1)/tickRate,Infinity))
+  }
+  for(let i=first;i<times.length;i++){
+    const point=points?.[i-first]??v
+    if(enemyDistance(g.player,v,field,radius,times[i],point)>=0)
+      return {point,index:i,at:times[i],left:Math.ceil((times.length-i)/stride)}
+    if(!points)break
+  }
+  return {point:points?.[0]??v}
 }
 
 export function groundPoint(g,v,delay){
@@ -248,11 +273,12 @@ export function groupAim(g,u,spec,primary,original,predict,{drift=0,protectStop=
 export function areaHighlights(g,spec,center,hidden,mark,trace){
   const delay=leadDelay(g,spec)
   const zone=spec===breeze&&windZone(center,g.time+previewWait(g,1))
+  const gold=spec===arrowsOfGold&&goldZone(center,g.time+previewWait(g,0))
   for(const v of g.heroes){
     if(hidden.has(v)||!eligible(g,g.player,v))continue
-    const wind=zone&&breezePoint(g,v,zone)
-    const p=wind?wind.point:groundPoint(g,v,delay),d=distance(center,p)
-    const inside=wind?wind.at!=null:d<=spec.width
+    const scan=gold?goldPoint(g,v,gold):zone&&breezePoint(g,v,zone)
+    const p=scan?scan.point:groundPoint(g,v,delay),d=distance(center,p)
+    const inside=scan?scan.at!=null:d<=spec.width
     if(p!==v&&trace&&(v===g.input.castTarget||inside||distance(center,v)<=spec.width))
       trace(v,p,inside)
     if(inside)mark(v,d<=spec.inner||!spec.inner&&v===g.input.castTarget)

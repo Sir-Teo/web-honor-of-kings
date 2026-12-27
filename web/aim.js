@@ -20,7 +20,7 @@ import {judgmentReach,judgmentRadius} from './judgment.js'
 import {devaraActions} from './assets/devara-actions.js'
 import {oakPath,vaultReach} from './yu-timing.js'
 import {aimStyle} from './assets/aim-style.js'
-import {formationRadius,blessingRadius,volleyWidth,volleyReach,scatterDread,scatterReach,scatterRays,burstAngle} from './garuda-motion.js'
+import {formationRadius,formationStart,blessingRadius,volleyWidth,volleyReach,scatterDread,scatterReach,scatterRays,burstAngle} from './garuda-motion.js'
 import {moonslash,chase,starShape,cloudShape} from './ying-timing.js'
 import {hymnRadius,tuneRadius,noteDistance,noteBox} from './song-timing.js'
 import {paintIndicator} from './indicator-blend.js'
@@ -33,6 +33,7 @@ const self=reach=>({kind:'self',reach})
 const sector=reach=>({kind:'sector',reach})
 const dash=reach=>({kind:'dash',reach})
 const sunField=houYiActions.afterglow
+export const arrowsOfGold={...area(formationRadius),delay:formationStart}
 export const breeze={...area(windRadius),delay:windHit}
 export const afterglow={...area(sunField.outer/1000),inner:sunField.inner/1000,
   release:sunField.release/1000,warning:sunField.warning/1000,delay:(sunField.release+sunField.warning)/1000}
@@ -40,7 +41,7 @@ const barrage=line(volleyReach,volleyWidth(volleyReach))
 export const burst={...self(scatterReach),dread:scatterDread}
 export {burstAngle}
 const kits={
-  110:[area(formationRadius),self(blessingRadius),barrage],
+  110:[arrowsOfGold,self(blessingRadius),barrage],
   537:[dash(devaraActions.dash.distance/1000),{...line(judgmentReach,judgmentRadius),front:judgmentRadius},self(devaraActions.echo.search/1000)],
   129:[self(5.3),self(stompRadius),area(leapWidth,8)],
   184:[self(hymnRadius),{...line(noteDistance+noteBox.front,noteBox.radius),front:noteBox.front},self(tuneRadius)],

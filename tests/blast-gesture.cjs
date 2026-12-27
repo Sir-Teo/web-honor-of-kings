@@ -5,9 +5,9 @@ const webgl=process.env.WEBGL==='1'
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
 async function check(browser,width,height,name){
-  const grenade=name==='grenade',wind=name==='breeze'
-  const skill=grenade?'.spell.s0':'.spell.s1'
-  const title=wind?'Breeze':grenade?'Grenade':'Afterglow'
+  const grenade=name==='grenade',wind=name==='breeze',gold=name==='arrows'
+  const skill=grenade||gold?'.spell.s0':'.spell.s1'
+  const title=gold?'Arrows':wind?'Breeze':grenade?'Grenade':'Afterglow'
   const touch=width<1000
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
@@ -24,7 +24,7 @@ async function check(browser,width,height,name){
     const c=CanvasRenderingContext2D.prototype,{fillText}=c
     window.labels=[]
     c.fillText=function(text,x,y,...args){
-      if(/^(Center|Rim|Reveal|Launch) · /.test(text)){
+      if(/^(Center|Rim|Reveal|Launch|Pulse) · /.test(text)){
         labels.push({text,x,y,color:this.fillStyle,half:this.measureText(text).width/2+5})
       }
       return fillText.call(this,text,x,y,...args)
@@ -51,7 +51,7 @@ async function check(browser,width,height,name){
   await press('[name=holdSkillInfo]')
   await press('.settings .gold')
   await press('#solo')
-  const hero=wind?'Xiao Qiao':grenade?'Luban No.7':'Hou Yi'
+  const hero=gold?'Garuda':wind?'Xiao Qiao':grenade?'Luban No.7':'Hou Yi'
   await press('.roster button:has-text("'+hero+'")')
   await press('#practice')
   await press('.opponents [value="166"]')
@@ -66,7 +66,8 @@ async function check(browser,width,height,name){
   const drag=await skillGesture(p,p.locator(skill),touch)
   await drag.down()
   const held=await sample(0)
-  if(wind)assert.match(held.hint,/Breeze 0\.6s · Arthur · Launch · −\d+ HP · 1\.5s airborne · Hou Yi · Launch · −\d+ HP · 1\.5s airborne/)
+  if(gold)assert.match(held.hint,/Arrows 0\.8s · Arthur · Pulse · −\d+ HP · 15% slow · Up to 5 pulses · Hou Yi · Pulse · −\d+ HP · 15% slow · Up to 5 pulses/)
+  else if(wind)assert.match(held.hint,/Breeze 0\.6s · Arthur · Launch · −\d+ HP · 1\.5s airborne · Hou Yi · Launch · −\d+ HP · 1\.5s airborne/)
   else if(grenade)assert.match(held.hint,/Grenade 0\.6s · Sight 2s · Arthur · Reveal · −496 HP · 30% slow · Hou Yi · Reveal · −525 HP · 30% slow/)
   else assert.match(held.hint,/Afterglow 0\.8s · Arthur · Center · −503 HP · 30% slow · Angela · Rim · −248 HP · 15% slow/)
   assert.equal(held.marks.length,2)
@@ -78,7 +79,7 @@ async function check(browser,width,height,name){
   await snap('held')
   await drag.move(-44,0)
   const manual=await sample(0)
-  assert.doesNotMatch(manual.hint,/ · (Center|Rim|Reveal|Launch) · /)
+  assert.doesNotMatch(manual.hint,/ · (Center|Rim|Reveal|Launch|Pulse) · /)
   assert.deepEqual(manual.marks,[])
   await snap('manual')
   await drag.up()
@@ -90,7 +91,8 @@ async function check(browser,width,height,name){
   await drag.down()
   assert.equal((await sample(0)).hint,held.hint)
   await drag.up()
-  const phases=wind?[[1,'draw','0.6s'],[1,'field','0.5s'],[6,'release','0.3s'],[8,'last','0.03s']]:
+  const phases=gold?[[1,'draw','0.8s'],[8,'field','0.5s'],[14,'last','0.03s']]:
+    wind?[[1,'draw','0.6s'],[1,'field','0.5s'],[6,'release','0.3s'],[8,'last','0.03s']]:
     [[grenade?2:7,'draw','0.6s'],[1,'field','0.5s'],[14,'last','0.03s']]
   for(const [n,phase,time] of phases){
     const pending=await sample(n)
@@ -100,12 +102,25 @@ async function check(browser,width,height,name){
     await snap(phase)
   }
   const hit=await sample(1)
-  assert.doesNotMatch(hit.hint||'',/(Afterglow|Grenade|Breeze) [0-9]/)
+  if(!gold)assert.doesNotMatch(hit.hint||'',/(Afterglow|Grenade|Breeze) [0-9]/)
   const damage=held.marks.reduce((sum,b)=>sum+Number(b.text.match(/−(\d+) HP/)[1]),0)
   assert.ok(Math.abs(parseInt(hit.dps)-damage)<=1,JSON.stringify({hit,damage}))
-  assert.deepEqual(hit.marks,[])
+  if(gold){
+    assert.match(hit.hint,/Arrows 0.5s .*Up to 4 pulses/)
+    assert.equal(hit.marks.length,2)
+    const last=await sample(59)
+    assert.match(last.hint,/Arrows 0.03s .*Last pulse/)
+    assert.equal(last.marks.length,2)
+    await snap('fifth')
+    const end=await sample(1)
+    assert.doesNotMatch(end.hint||'',/Arrows 0/)
+    assert.deepEqual(end.marks,[])
+    // Five hits spread over two seconds. The meter rounds the total
+    // after summing the unrounded damage of all ten contacts.
+    assert.ok(Math.abs(parseInt(end.dps)-damage*2.5)<=3,JSON.stringify({end,damage}))
+  }else assert.deepEqual(hit.marks,[])
   console.log(width,height,webgl?'WebGL':'Canvas','Pair held, dragged, released and resolved',hit.dps)
-  await snap('hit')
+  if(!gold)await snap('hit')
   if(wind){
     const end=await sample(5)
     assert.equal(end.dps,hit.dps)

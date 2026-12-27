@@ -287,6 +287,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Protecting Winds, incoming physical and magic damage, control immunity, tower retreat and touch captions | `node --test tests/winds.test.js tests/skill-threats.test.js`, `node tests/winds.cjs` |
 | Wukong’s Shroud countdown, bot reactions, ground warnings and Ice Armor | `node --test tests/shroud.test.js tests/skill-threats.test.js`, `node tests/shroud.cjs` |
 | Purify control breaks, bot reactions and early detonation warnings | `node --test tests/purify.test.js`, `node tests/purify.cjs` |
+| Arrows of Gold placement, 720 moving routes, separate pulse clocks, shield overlap and five hits on two heroes | `GOLD_SWEEP=1 node --test tests/gold-aim.test.js`, `node tests/gold-aim.cjs`, `WEBGL=1 node tests/gold-aim.cjs` |
 | Garuda’s three basic attacks, piercing strip, Flash, magic damage and diagonal hits | `node --test tests/feather-danger.test.js tests/garuda-devara.test.js`, `node tests/feather-danger.cjs`, `WEBGL=1 node tests/feather-danger.cjs` |
 | Wings of Judgment, Burst, moving fear radius, interception, Shroud, Flash and Practice recast | `node --test tests/volley-danger.test.js tests/practice-cast.test.js`, `node tests/volley-danger.cjs`, `WEBGL=1 node tests/volley-danger.cjs` |
 | Suppressive Fire round timing, interruption, dodges, Flash and physical immunity | `node --test tests/strafe-danger.test.js tests/luban.test.js`, `node tests/strafe-danger.cjs`, `WEBGL=1 node tests/strafe-danger.cjs` |

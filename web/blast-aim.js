@@ -1,5 +1,7 @@
-import {areaLanding,breeze,shape,skillLockChange} from './aim.js'
-import {areaSlot,groundDelay,blastSlot,blastOrigin,tapArea,groundPoint,breezePoint} from './area-aim.js'
+import {areaLanding,arrowsOfGold,breeze,shape,skillLockChange} from './aim.js'
+import {areaSlot,groundDelay,blastSlot,blastOrigin,tapArea,groundPoint,breezePoint,goldZone,goldPoint} from './area-aim.js'
+import {garudaDamage,featherSlow} from './garuda.js'
+import {activeField} from './pulse-fields.js'
 import {windZone,windWarning,windHit,windLaunch} from './qiao-timing.js'
 import {fallingMeteor} from './meteor-contacts.js'
 import {fanPreview} from './fan-aim.js'
@@ -48,6 +50,8 @@ export function blastPreview(g){
   if(!aim)return
   const center=areaLanding(origin,spec,aim),at=impactTime(t,wait+groundDelay(u.hero,spec))
   if(ice)return {spec,slot,origin,wait,center,at}
+  if(spec===arrowsOfGold)return {spec,origin,wait,center,at,field:goldZone(center,t+wait),
+    damage:garudaDamage(u,slot),slow:featherSlow(u)}
   if(spec===breeze)return {spec,origin,wait,center,at,zone:windZone(center,t+wait),damage:qiaoDamage(u,slot)}
   return {spec,origin,wait,center,at,rank:u.ranks[slot]-1,bonus:u.bonus?.attack||0}
 }
@@ -58,6 +62,12 @@ function pending(g,slot){
   const {player:u,input:i,time:t}=g
   if(i.preview||i.aiming||i.bufferedSkill)return
   const spec=shape(u.hero,slot),grenade=spec===blowfish
+  if(spec===arrowsOfGold){
+    const field=g.pulseFields.findLast(f=>f.u===u&&f.slot===slot&&activeField(f))
+    if(!field)return
+    return {spec,field,center:field,at:field.times[field.next],damage:field.power,slow:field.slow,
+      drawing:t<field.show-1e-8,active:field.next>0}
+  }
   if(spec===breeze){
     const cast=u.windCast
     if(!cast||cast.life!==u.life||cast.zone.at<=t+1e-8)return
@@ -112,13 +122,32 @@ function beforeBreeze(g,v,plan,at,fan){
   return hits.sort((a,b)=>a.at-b.at||b.slot-a.slot)
 }
 
+// Practice can place a second formation before the first expires.
+// On a tie the older field spends the target's defenses first.
+function beforeGold(g,v,plan,at){
+  const hits=[]
+  for(const f of g.pulseFields){
+    if(f===plan.field)break
+    if(f.u!==g.player||f.slot!==0||!activeField(f))continue
+    let start=f.next
+    while(f.times[start]<=at){
+      const scan=goldPoint(g,v,f,start)
+      if(scan.at==null||scan.at>at)break
+      hits.push({at:scan.at,u:f.u,power:f.power,magic:true,spell:true,slowAfterDamage:true})
+      start=scan.index+f.stride
+    }
+  }
+  return hits
+}
+
 function contact(g,v,plan,point,priority,at,fan){
   const {center,rank,bonus}=plan,grenade=plan.spec===blowfish,wind=plan.spec===breeze
-  const scale=grenade||wind?1:afterglowScale(center,point)
+  const gold=plan.spec===arrowsOfGold
+  const scale=grenade||wind||gold?1:afterglowScale(center,point)
   const power=plan.damage??(grenade?grenadeDamage(rank,bonus):
     plan.power?plan.power(point):afterglowDamage(rank,bonus)*scale)
   const guard=v.teleportGuards||g.practice?.guard.has(v)
-  const hits=grenade?priorBombs(g,v,plan):wind?beforeBreeze(g,v,plan,at,fan):[]
+  const hits=grenade?priorBombs(g,v,plan):wind?beforeBreeze(g,v,plan,at,fan):gold?beforeGold(g,v,plan,at):[]
   const strike={at,u:g.player,spell:true,magic:!grenade,stun:wind,slowAfterDamage:!wind,power}
   hits.push(strike)
   if(guard)for(const hit of hits)hit.power=0
@@ -126,7 +155,7 @@ function contact(g,v,plan,point,priority,at,fan){
   if(!event||event.blocked==='Recall')return
   let result=event.blocked,remaining=event.hp??v.hp,absorbed=0
   const launch=wind&&!result&&remaining>0&&!event.controlImmune&&!event.cleansed?windLaunch*controlDuration(v,at):0
-  const rate=wind?0:grenade?ordnanceSlow(rank):afterglowSlow(rank,scale)
+  const rate=wind?0:gold?plan.slow:grenade?ordnanceSlow(rank):afterglowSlow(rank,scale)
   const slow=!result&&remaining>0&&!event.controlImmune?rate:0
   if(!result){
     if(guard)result='Guarded'
@@ -144,9 +173,10 @@ function contact(g,v,plan,point,priority,at,fan){
   let effect
   if(wind)effect=launch?'Launch':event.cleansed?'Cleanse':event.controlImmune?'Resist':''
   else if(grenade)effect=event.blocked?'':'Reveal'
+  else if(gold)effect=''
   else effect=scale===1?'Center':'Rim'
   const label=(effect?effect+' · ':'')+(result||'−'+Math.round(event.hpLoss)+' HP')
-  const strong=grenade||wind?v===priority:scale===1
+  const strong=grenade||wind||gold?v===priority:scale===1
   const color=result==='KO'?'#ffab98':result?'#b5d9ec':strong?'#ffda72':'#a3ffb7'
   return {target:v,at,point,label,color,remaining,absorbed,slow,scale,launch}
 }
@@ -164,6 +194,22 @@ function breezeGuide(t,plan,contacts,trails,hits,fan){
   return {plan,contacts,trails,fan,hint:timer+detail,description:[timer,...lines].join(' · ')}
 }
 
+// The HP number is for the next pulse only. Arrival and repeat
+// clocks can differ even for two heroes standing side by side.
+function goldGuide(t,plan,contacts,trails,hits){
+  if(plan.active&&!hits.length)return
+  const first=hits.length?Math.min(...hits.map(h=>h.at)):plan.at
+  const timer='Arrows '+impactCountdown(first,t)
+  const lines=hits.map(h=>{
+    h.label=(h.at>first?impactCountdown(h.at,t):'Pulse')+' · '+h.label
+    const slow=h.slow?' · '+percent(h.slow)+' slow':''
+    const left=h.left===1?'Last pulse':'Up to '+h.left+' pulses'
+    return h.target.hero.name+' · '+h.label+slow+' · '+left
+  })
+  const detail=hits.length&&hits.every(h=>h.slow)?' · '+percent(plan.slow)+' slow':''
+  return {plan,contacts,trails,hint:timer+detail,description:[timer,...lines].join(' · ')}
+}
+
 export function blastGuide(g,hidden,preview){
   const {player:u,input:i,time:t}=g,slot=blastSlot(u.hero.id)
   if(slot==null||!u.hp||g.replay||g.botPlayer||g.winner!=null||i.cancel||i.castError)return
@@ -173,17 +219,21 @@ export function blastGuide(g,hidden,preview){
   const fan=spec===breeze&&u.fan?fanPreview(g,u,null,e=>hidden.has(e)):undefined
   for(const v of g.heroes){
     if(v.team===u.team||!v.hp||hidden.has(v)||plan.zone?.struck?.has(v))continue
-    const wind=spec===breeze&&breezePoint(g,v,plan.zone)
-    const at=wind?wind.at:plan.at
-    const point=wind?wind.point:groundPoint(g,v,at-t)
-    const inside=wind?at!=null:enemyDistance(u,v,center,spec.width,at,point)>=0
+    const scan=plan.field?goldPoint(g,v,plan.field):spec===breeze&&breezePoint(g,v,plan.zone)
+    const at=scan?scan.at:plan.at
+    const point=scan?scan.point:groundPoint(g,v,at-t)
+    const inside=scan?at!=null:enemyDistance(u,v,center,spec.width,at,point)>=0
     if(point!==v&&(inside||v===i.castTarget||dist(v,center)<=spec.width))
       trails.push({target:v,p:point,inside})
     if(!inside)continue
     const hit=contact(g,v,plan,point,i.castTarget,at,fan)
-    if(hit)contacts.set(v,hit)
+    if(hit){
+      if(plan.field)hit.left=scan.left
+      contacts.set(v,hit)
+    }
   }
   const hits=[...contacts.values()]
+  if(spec===arrowsOfGold)return goldGuide(t,plan,contacts,trails,hits)
   if(spec===breeze)return breezeGuide(t,plan,contacts,trails,hits,fan)
   const rates=[...new Set(hits.map(h=>h.slow).filter(Boolean))].sort((a,b)=>b-a)
   const grenade=spec===blowfish

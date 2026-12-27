@@ -1,0 +1,214 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {placeTargets} from '../web/practice.js'
+import {shape,areaLanding,arrowsOfGold} from '../web/aim.js'
+import {blastGuide,blastPreview} from '../web/blast-aim.js'
+import {areaHighlights} from '../web/area-aim.js'
+import {skillRing} from '../web/skill-indicators.js'
+import {castAreas} from '../web/ground-aim.js'
+import {requestSkill} from '../web/skill-buffer.js'
+import {garudaActions} from '../web/assets/garuda-actions.js'
+import {formationStart,formationEnd,formationScan} from '../web/garuda-motion.js'
+import {skillDetails} from '../web/skill-details.js'
+import {dist} from '../web/kits.js'
+import {tickRate} from '../web/match-clock.js'
+import {travel} from '../web/nav.js'
+
+const hero=id=>heroes.find(h=>h.id===id)
+function aimAt(u,p){
+  const distance=dist(u,p)
+  return {x:(p.x-u.x)/distance,y:(p.y-u.y)/distance,distance}
+}
+function practice(form='pair',motion='still'){
+  const g=new Match(hero(110),{leadAim:true,groupAim:true,portraits:true},null,heroes,null,'Standard',null,hero(166))
+  assert.ok(placeTargets(g,form,motion))
+  const [u,v,b]=g.heroes,i=g.input
+  const guide=(hidden=new Set())=>blastGuide(g,hidden,blastPreview(g))
+  function hold(aim=null){
+    const r=g.resolveCast(u,0,aim)
+    Object.assign(i,{preview:{...r.v,distance:r.range},shape:arrowsOfGold,castTarget:r.target})
+    return guide()
+  }
+  function release(aim=null){
+    i.preview=i.castTarget=null
+    assert.ok(requestSkill(g,0,aim))
+  }
+  function step(n){while(n-->0)g.tick(1/tickRate)}
+  return {g,u,v,b,i,guide,hold,release,step}
+}
+
+test('Arrows of Gold keeps the original placement, damage and slow through five hits',()=>{
+  const {g,u,v,b,hold,release,guide,step}=practice()
+  const held=hold()
+  assert.equal(held.hint,'Arrows 0.8s · 15% slow')
+  assert.deepEqual(skillDetails(u,0,0),['150 per pulse','15% slow','First hit at 0.8s','Up to 5 pulses at 0.5s intervals'])
+  assert.equal(castAreas(g)[0].radius,garudaActions.gold.radius/1000)
+  const frames=[24,32,39,47,54,62,69,77,84,92]
+  assert.deepEqual(held.plan.field.times,frames.map(n=>n/tickRate))
+  release()
+  assert.deepEqual(g.pulseFields[0].times,held.plan.field.times)
+  u.ranks[0]++
+  u.magic+=100
+  u.x+=.4
+  for(let n=0;n<84;n++){
+    const current=guide(),left=frames.filter((frame,i)=>!(i%2)&&frame>n)
+    assert.ok(dist(held.plan.center,current.plan.center)<1e-8)
+    assert.equal(current.plan.drawing,n<9)
+    for(const target of [v,b]){
+      const mark=current.contacts.get(target)
+      assert.equal(mark.at,left[0]/tickRate)
+      assert.equal(mark.left,left.length)
+      assert.equal(mark.label,'Pulse · −150 HP')
+      assert.equal(mark.slow,.15)
+    }
+    step(1)
+    if(n+1===left[0])for(const target of [v,b]){
+      assert.equal(target.hp,current.contacts.get(target).remaining)
+      assert.equal(target.featherRate,.15)
+    }
+  }
+  assert.ok(!guide())
+  const hp=b.hp
+  step(8)
+  assert.equal(b.hp,hp)
+  assert.ok(!guide())
+})
+
+test('one late entrant gets a separate clock, including a final scan after the first hero finishes',()=>{
+  const {u,v,b,hold,release,guide,step}=practice()
+  const aim=aimAt(u,{x:52,y:48})
+  b.untargetableUntil=.81
+  const shown=hold(aim)
+  assert.equal(shown.contacts.get(v).at,.8)
+  assert.equal(shown.contacts.get(b).at,32/30)
+  assert.equal(shown.contacts.get(b).label,'1.1s · −150 HP')
+  release(aim)
+  for(let n=0;n<92;n++){
+    const current=guide()
+    for(const [target,start] of [[v,24],[b,32]]){
+      const frame=[0,1,2,3,4].map(i=>start+15*i).find(f=>f>n)
+      const mark=current.contacts.get(target)
+      if(!frame)assert.ok(!mark)
+      else assert.equal(mark.at,frame/30)
+    }
+    step(1)
+    for(const mark of current.contacts.values())
+      if(mark.at===(n+1)/30)assert.equal(mark.target.hp,mark.remaining)
+  }
+  assert.ok(!guide())
+})
+
+test('immunity and Shroud consume a visit, shields can still allow slow and physical immunity does not block magic',()=>{
+  for(const [state,label,slow] of [
+    [{invulnerable:.81},'Immune',0],[{shroud:2},'Shroud',0],
+    [{shield:200,shieldUntil:2},'Shielded',.15],
+    [{indomitable:2},'−150 HP',0],[{immune:1},'−150 HP',.15],
+    [{hp:1450,magicItems:new Set([1227])},'−150 HP',.15]
+  ]){
+    const {u,v,hold,release,guide,step}=practice('solo')
+    Object.assign(v,state)
+    const aim=aimAt(u,v),hit=hold(aim).contacts.get(v)
+    assert.equal(hit.label,'Pulse · '+label)
+    assert.equal(hit.slow,slow)
+    release(aim)
+    step(24)
+    assert.equal(v.hp,hit.remaining)
+    assert.equal(v.featherRate||0,slow)
+    const next=guide().contacts.get(v)
+    assert.equal(next.at,39/30)
+    step(15)
+    assert.equal(v.hp,next.remaining)
+  }
+})
+
+test('an older formation spends shields first, including on an equal tick',()=>{
+  for(const [wait,loss,total] of [[9,100,100],[15,150,250],[18,150,250]]){
+    const {g,u,v,hold,release,guide,step}=practice('solo')
+    const aim=aimAt(u,v)
+    assert.ok(g.cast(u,0,aim))
+    step(wait)
+    u.cd[0]=0
+    Object.assign(v,{shield:200,shieldUntil:5})
+    const hit=hold(aim).contacts.get(v)
+    assert.equal(hit.label,'Pulse · −'+loss+' HP')
+    assert.equal(hit.remaining,v.hp-total)
+    assert.equal(v.shield,200)
+    release(aim)
+    step(23)
+    assert.equal(guide().contacts.get(v).label,hit.label)
+    step(1)
+    assert.equal(v.hp,hit.remaining)
+  }
+})
+
+test('steering during a queued silence shifts the field, while hidden targets and expired casts get no labels',()=>{
+  const {g,u,v,i,hold,guide,release,step}=practice()
+  u.silence=.27
+  i.move={x:1,y:0}
+  const aim=aimAt(u,v),{plan}=hold(aim)
+  assert.ok(plan.origin.x>u.x)
+  assert.equal(plan.at,33/tickRate)
+  release(aim)
+  for(let n=0;n<9;n++){
+    assert.ok(i.bufferedSkill)
+    assert.ok(dist(skillRing(g).origin,plan.origin)<1e-8)
+    assert.ok(dist(castAreas(g)[0].point,plan.center)<1e-8)
+    assert.ok(!guide(new Set([v])).contacts.has(v))
+    step(1)
+  }
+  assert.ok(dist(g.pulseFields[0],plan.center)<1e-8)
+  assert.equal(guide().contacts.get(v).at,plan.at)
+  g.replay=true
+  assert.ok(!guide())
+  g.replay=false
+  u.life++
+  assert.ok(!guide())
+})
+
+if(process.env.GOLD_SWEEP)test('Gold highlights, damage and next contact over open ground and bank slides',()=>{
+  const mage=hero(110)
+  const spec=shape(mage,0)
+  const stats={cases:0,hits:0,late:0,missed:0,falseHits:0,wrongPoint:0}
+  for(const [x,y] of [[52,48],[55,50]])for(const speed of [3.85,5.7,7.1])for(let j=0;j<24;j++)for(const offset of [-5.2,-3.2,-1,3.05,3.45]){
+    const g=new Match(mage,{groupAim:true,leadAim:true,target:'absolute'})
+    g.time=30
+    g.wave=Infinity
+    g.bot=g.defend=()=>{}
+    const u=Object.assign(g.player,{x:48,y:52,ranks:[1,2,1],mana:500})
+    const a=g.heroes[5]
+    const theta=j*Math.PI/12,dx=Math.cos(theta),dy=Math.sin(theta)
+    Object.assign(a,{x,y,hp:5000,max:5000,exposed:60})
+    a.observed={life:a.life,at:g.time,x,y,speed,dx,dy}
+    const q={x:x+(formationStart*speed-offset)*dx,y:y+(formationStart*speed-offset)*dy}
+    const aim=aimAt(u,q)
+    const center=areaLanding(u,spec,aim)
+    let marked=false,pred
+    areaHighlights(g,spec,center,new Set(),v=>{if(v===a)marked=true},(v,p)=>{if(v===a)pred=p})
+    const r=g.resolveCast(u,0,aim)
+    Object.assign(g.input,{preview:{...r.v,distance:r.range},shape:spec,castTarget:a})
+    const label=blastGuide(g,new Set(),blastPreview(g)).contacts.get(a)
+    g.input.preview=g.input.castTarget=null
+    assert.ok(g.cast(u,0,aim))
+    let hit=0
+    for(let n=1;n<=Math.ceil((formationEnd-formationScan)*tickRate);n++){
+      g.tick(1/tickRate)
+      if(a.hp<5000){hit=n;break}
+      travel(a,{x:dx,y:dy},speed/tickRate)
+    }
+    assert.equal(!!label,!!hit)
+    stats.cases++
+    if(hit){
+      assert.equal(a.hp,label.remaining)
+      assert.equal(a.featherRate,label.slow)
+      assert.ok(dist(a,label.point)<1e-7)
+      assert.ok(Math.abs(label.at-30-hit/tickRate)<1e-8)
+      stats.hits++
+      if(hit>24)stats.late++
+      if(!marked)stats.missed++
+      else if(!pred||dist(pred,a)>1e-7)stats.wrongPoint++
+    }else if(marked)stats.falseHits++
+  }
+  assert.deepEqual(stats,{cases:720,hits:571,late:146,missed:0,falseHits:0,wrongPoint:0})
+})

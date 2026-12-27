@@ -8,6 +8,8 @@ export const formationWarning=gold.warning/1000,formationStart=gold.contact/1000
 export const formationScan=gold.scan/1000
 export const formationInterval=formationScan*Math.ceil(gold.repeat/gold.scan)
 export const formationPulses=gold.duration/1000/formationInterval
+export const goldSchedule={radius:formationRadius,warning:formationWarning,first:formationStart,
+  scan:formationScan,interval:formationInterval,count:formationPulses}
 export const formationEnd=formationStart+gold.duration/1000,formationFade=3.5
 export const goldRecovery=gold.recovery/1000,blessingRecovery=blessing.active/1000
 // Recover whole 30 fps pose intervals from millisecond clip lengths.

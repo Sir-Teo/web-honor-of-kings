@@ -28,6 +28,7 @@ import {starReduction,burnDamage} from './starburn.js'
 import {thunderDamage,thunderShield} from './devara.js'
 import {boltPower,boltShield,landingPower} from './millennium-echo.js'
 import {garudaDamage,wingShield,featherSlow} from './garuda.js'
+import {formationStart,formationInterval,formationPulses} from './garuda-motion.js'
 import {pulsesLeft} from './beam.js'
 import {beamShield,cinderSlow,flameDamage} from './angela.js'
 import {cleaveTime,cleaveActive,stompTime,leapHit} from './dian-motion.js'
@@ -125,7 +126,8 @@ export function skillDetails(p,i,t){
   const detail=[]
   if(h.id===110){
     detail.push(Math.round(garudaDamage(p,i))+[' per pulse',' damage',' per arrow'][i])
-    if(!i)detail.push(Math.round(featherSlow(p)*100)+'% slow')
+    if(!i)detail.push(Math.round(featherSlow(p)*100)+'% slow','First hit at '+formationStart+'s',
+      'Up to '+formationPulses+' pulses at '+formationInterval+'s intervals')
     if(i===1)detail.push(Math.round(wingShield(p))+' shield')
   }
   if(h.id===537&&i<2){
