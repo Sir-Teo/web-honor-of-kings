@@ -613,6 +613,10 @@ If you lock a hero before holding Daji’s second skill or the ultimate of Conso
 
 The crosshair marks where you aimed. The gold ring shows which enemy will receive the skill. **Target lost · Aim again** means the mark expired. Lift to cancel or swipe to select a new target. A replacement enemy cannot take the cast while you hold still. During a short stun the queued skill keeps the same enemy. It cancels if that enemy dies, disappears or leaves the aimed region, even briefly.
 
+Hold **Vaulting Shot** on a hero in range. **Stun in 0.3s** marks first contact. The caption shows how many bolts Consort Yu will fire and the target’s estimated HP after the volley. **No stun** means the target can resist the control and still take damage. **Shroud · No bolts** means the leap would be blocked. A queued cast includes the wait in the timer and uses attack speed at takeoff.
+
+With **Lead moving targets** on, the dotted line follows the target’s visible stride to the projected contact point. The forecast assumes they keep that heading, accounting for the stun and slow. A dash, a new shield or a turn can change the result.
+
 Consort Yu requires a hero. Daji can also select a minion or monster. When **Move to cast** appears, releasing queues a pursuit. Your hero casts on the first step that brings the marked target into range, even if the target keeps running. The skill costs mana and goes on cooldown when it fires. Tap **Cancel**, steer, attack, select another skill, right-click or press Escape to cancel. The order also ends if you lose sight of the target, it dies or it leaves lock range.
 
 If you queue a skill during a short stun, then steer or give a new movement order, the skill won’t take over your route when the stun ends. It can still fire if the marked target comes into reach. Movement skills keep the direction you released.

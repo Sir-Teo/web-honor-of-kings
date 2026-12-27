@@ -1,4 +1,5 @@
 import {areaLanding,shape as skillShape} from './aim.js'
+import {vaultPlan} from './vault-plan.js'
 import {leapPlan} from './leap-plan.js'
 import {sweepPoint} from './dash-sweep.js'
 import {tremorPoint} from './lian-po.js'
@@ -77,5 +78,8 @@ export function skillPath(g,leap){
     const plan=leap??leapPlan(g)
     if(plan?.end)return {end:plan.end,steps:plan.steps}
   }
-  if(id===174)return {end:{x:target.x,y:target.y},returns:true}
+  if(id===174){
+    const plan=leap??vaultPlan(g)
+    if(plan?.impact)return {end:plan.impact,steps:plan.steps,returns:true}
+  }
 }

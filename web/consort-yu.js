@@ -40,6 +40,16 @@ export function castYu(g,u,i,{target,v,hit}){
   u.indomitable=Math.max(u.indomitable||0,u.busy)
 }
 
+// Use the same fractional return pose for both the preview and live
+// muzzle. Even simultaneous bolts have separate origins and flight paths.
+export const vaultPosition=(a,age)=>interpolate(a.impact,a.origin,vaultReturn(age))
+export function vaultBolt(a,n,target){
+  const {release:age,lifetime}=vaultFlights[a.bolts-1][n]
+  const release=a.start+age
+  return {...fireVault(n,vaultPosition(a,age),a.yaw,a.bolts,target),release,expires:release+lifetime,
+    damage:a.damage*(n===0?1:n===1?.6:.2)}
+}
+
 function advanceVault(g,u){
   const a=u.vault,e=a.target,elapsed=g.time-a.start
   // A finished recall or Teleport must not drag her across the map.
@@ -69,17 +79,14 @@ function advanceVault(g,u){
       if(!(e.indomitable>g.time))e.vaultSlow=g.time+2*controlDuration(e,g.time)
     }else a.blocked=true
   }
-  Object.assign(u,interpolate(a.impact,a.origin,vaultReturn(elapsed)))
+  Object.assign(u,vaultPosition(a,elapsed))
   const flights=vaultFlights[a.bolts-1]
   while(a.fired<a.bolts&&elapsed+1e-9>=flights[a.fired].release){
     const n=a.fired++
     if(!valid||a.blocked)continue
-    // Launch from the point on the return path at the firing instant.
-    const {release:age,lifetime}=flights[n],release=Math.min(g.time,a.start+age)
-    const origin=interpolate(a.impact,a.origin,vaultReturn(age))
-    g.shots.push({u,v:e,life:a.life,yuBolt:true,secondary:true,release,expires:release+lifetime,
-      ...fireVault(n,origin,a.yaw,a.bolts,e),
-      damage:a.damage*(n===0?1:n===1?.6:.2)})
+    const shot=vaultBolt(a,n,e)
+    shot.release=Math.min(g.time,shot.release)
+    g.shots.push({u,v:e,life:a.life,yuBolt:true,secondary:true,...shot})
   }
   if(elapsed+1e-9>=vaultLanding){
     Object.assign(u,a.origin)

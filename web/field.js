@@ -1,5 +1,7 @@
 import {damageDirections} from './damage-direction.js'
 import {echoGuide,drawEchoGuide} from './echo-guide.js'
+import {vaultPlan} from './vault-plan.js'
+import {vaultForecast} from './vault-forecast.js'
 import {leapPlan} from './leap-plan.js'
 import {leapForecast} from './leap-forecast.js'
 import {drawStride} from './stride-guide.js'
@@ -2212,6 +2214,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(hudMoved||enemyHud?.moved)measureHud()
     const shotGuide=globalGuide(game,hidden),longShot=shotGuide?.hit
     const leap=leapPlan(game,hidden),leapHit=leapForecast(game,leap,hidden)
+    const vault=vaultPlan(game,hidden),vaultHit=vaultForecast(game,vault)
     const judgment=judgmentPreview(game,hidden)
     const impact=longShot||judgment
     const blast=judgment&&judgmentForecast(game,player,judgment)
@@ -2355,7 +2358,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     const flashPoint=game.input.preview&&!game.input.cancel&&!game.input.castError&&player.common==='flash'&&
       game.input.shape===shape(player.hero,3,'flash')&&!game.replay&&canUseCommon(game,player)&&flashLanding(player,game.input.preview)
-    const threats=threatSnapshot(t,flashPoint,leap)
+    const threats=threatSnapshot(t,flashPoint,leap??vault)
     const {tower,pit}=threats
     for(const boss of dangerSources(game)){
       const zone=boss.impact
@@ -2953,6 +2956,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         ctx.strokeStyle=color;ctx.lineWidth=thickness;ctx.stroke()
       }else ring(...screen(v),s*(strong?1.6:1.25),color,thickness)
     }
+    if(vault?.track)markStride(vault.target,vault.impact,true)
     const trails=shotGuide?.trails||judgment?.trails||leapHit?.trails
     if(trails)for(const {target,p,inside} of trails)markStride(target,p,inside)
     if(groundAim&&(game.settings.groupAim||game.settings.leadAim)&&groundSpell(player.hero,spec))
@@ -3141,7 +3145,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     for(const b of sorted){
       const ctx=hud
       const impactHit=longShot?.target===b.u?longShot.forecast:longShot?.splash?.get(b.u)??blast?.splash.get(b.u)
-      drawHealth(ctx,b,impactHit??leapHit?.splash?.get(b.u)??finishers?.find(hit=>hit.target===b.u))
+      const boltHit=vaultHit?.remaining!=null&&vault.target===b.u?vaultHit:undefined
+      drawHealth(ctx,b,impactHit??boltHit??leapHit?.splash?.get(b.u)??finishers?.find(hit=>hit.target===b.u))
       if(b.timer)fx.time.timer(ctx,b.timer,b.x,b.y-b.timerTop,reduced.matches)
       attributes.draw(ctx,b)
       will?.draw(ctx,b)
@@ -3848,7 +3853,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       }
       if(player.hero.id===174&&spec===shape(player.hero,2)){
         const e=game.input.castTarget
-        if(e)ring(...screen(e),2*s,'#ffda72',3)
+        if(e)ring(...screen(e),2*s,vault?.out||vaultHit?.blocked?'#ffab94':'#ffda72',3)
+        if(vaultHit?.label)groundLabel(e,vaultHit.label,vaultHit.blocked?'#ffab94':'#ffe087',2*s)
       }
       const flameGuide=flame&&(blink||flame.spec===spec)
       if(!flameGuide&&(!clock||clock.shot)&&!indicator&&spec.kind!=='sector'&&spec.kind!=='area'&&spec.kind!=='box')
@@ -3973,7 +3979,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     saveBarFrame(hidden)
     if(flat&&adaptive&&ending==null)adaptive.painted()
     return {healing,healingAim,smiteAim,smiteIdle,timing,finish,pursuit,flashGuide:flashPoint&&landingPlan,
-      echoHint:echo?.hint,shotHint:longShot?.forecast?shotCaption(longShot.forecast):blast?.hint??leapHit?.hint??echo?.hint}
+      vaultHint:vaultHit?.label?vaultHit.label+' · '+vaultHit.hint:vaultHit?.hint,
+      echoHint:echo?.hint,shotHint:longShot?.forecast?shotCaption(longShot.forecast):blast?.hint??leapHit?.hint??vaultHit?.hint??echo?.hint}
   }
   function dewIcon(y){
     const size=flowers?Math.max(23,s):Math.max(23,s*1.85)
