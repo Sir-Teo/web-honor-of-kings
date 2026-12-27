@@ -3209,7 +3209,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       if(b.style?.guard&&b.bounds)structureBars.push(b.bounds)
       if(!b.bounds)continue
       const {x,y:barY,width,timer,labels}=b,ctx=hud
-      drawHealth(ctx,b)
+      drawHealth(ctx,b,blastAim?.contacts.get(b.u))
       if(timer)fx.time.timer(ctx,timer,x,b.bounds.top,reduced.matches)
       if(b.attribute)attributes.draw(ctx,b)
       if(labels){

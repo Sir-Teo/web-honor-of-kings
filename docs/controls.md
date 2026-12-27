@@ -482,6 +482,8 @@ A white minion bar means the minion is weak enough to finish. The helmet counts 
 
 **Target falls first** warns that another hit is due to finish the minion before your queued attack can. Tap Last Hit again to pick another available target. The helmet checks allied melee swings already in progress, including nearby troops inside the weapon’s sweep. If the attacker is stunned or loses the primary target, the warning can clear.
 
+Last Hit checks **Afterglow** and **Blowfish Grenade** after launch. You can still finish a minion if your attack will arrive first. If the blast will beat your attack or finish the minion on the same tick as your arrow, the helmet looks for another target. For **Air Support**, it checks only shells with a marked landing point.
+
 After Cai Yan releases **Earworm**, the helmet checks the initial throw and the remaining bounces. A soldier can pass the note on even if that hit defeats it. If an allied arrow clears the soldier first, the note can travel straight to the next target. The estimate follows visible lane movement and stops if the selected bounce target disappears from sight.
 
 When Sun Bin releases **Time Bomb**, the helmet follows the first visible interceptor. The blast moves with a marching soldier and can go off early if an allied shot finishes the carrier. **Time Lapse** hits on landing and again five seconds later at the same spot. You can still take the last hit if your attack will land before the blast. Hidden blockers, a cleanse or a sudden change of direction can change the timing.
@@ -653,6 +655,8 @@ Try **Pair** in Practice with **Group** on to launch two heroes with one tap. **
 For **Garuda**, hold **Arrows of Gold** to see how much HP the next pulse could take from each visible hero. The **Arrows** countdown includes time spent waiting to cast. A separate timer on a hero means their next pulse lands later. The slow appears next to the countdown when every marked hero can be slowed.
 
 Try **Practice → Targets → Pair** with Group aim on. A tap can slow both heroes up to five times. Each hero’s label updates after a pulse, even when a shield absorbs the damage. Turn on Lead to see when a moving hero could enter the circle after the first strike.
+
+Hold **Afterglow** or **Blowfish Grenade** over a wave. Rings mark visible minions expected to take damage, and the shaded part of each health bar shows the expected HP loss by impact. **KO** marks a finishing hit. The skill button’s accessible description gives the total minions hit and predicted KOs. The estimate follows moving soldiers and can change if another attack lands first.
 
 For **Hou Yi**, hold **Afterglow** to see **Center** or **Rim** and the estimated HP loss on each visible hero. The rim deals half the base damage and applies half the center slow. The countdown includes any queue delay. The rings follow your movement while you wait to cast, then stay at the chosen point. Getting interrupted during the draw cancels the shot. Once the field appears, it can still hit.
 

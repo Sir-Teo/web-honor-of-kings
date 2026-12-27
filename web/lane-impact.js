@@ -90,8 +90,8 @@ export function laneContacts(g,u,m,d,t=g.time){
 }
 
 // Match.tick resolves each list in this order. Older shots win ties.
-const motion=0,queue=1,fan=2,wave=3,feather=4,fire=5,daji=6,note=7,timeShot=8,strafe=9,oak=10,homing=11
-const spellOrder={wind:queue,fuse:queue,fan,fire,note,timeShot,homing}
+const motion=0,queue=1,fan=2,wave=3,feather=4,fire=5,daji=6,note=7,timeShot=8,strafe=9,ordnance=10,oak=11,homing=12
+const spellOrder={wind:queue,fuse:queue,sun:queue,fan,fire,note,timeShot,ordnance,homing}
 function phase(u,contacts){
   if(!contacts.early)return homing
   switch(u.hero.id){
@@ -205,7 +205,7 @@ export function laneForecast(g,u,m,d,start=0,previews){
       const limit=start+contacts.at.at(-1)+(start?0:waitTicks)
       const hits=laneSpellContacts(g,u.team,limit,previews).get(m)
       if(hits)for(const hit of hits)
-        record(hit.a,hit.tick,spellOrder[hit.kind],hit.power,{magic:true,point:hit.point})
+        record(hit.a,hit.tick,spellOrder[hit.kind],hit.power,{magic:hit.magic,point:hit.point})
     }
   }
   for(const p of g.thunderWaves){

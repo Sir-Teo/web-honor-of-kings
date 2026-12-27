@@ -366,6 +366,13 @@ export async function healthBars(game,reduced){
       const filled=width*Math.min(1,u.hp/u.max)
       if(fill==='bl_soldier_enemy')ctx.drawImage(pieces,...unitParts[fill],x-width/2,y,filled,h)
       else bar(ctx,fill,x-width/2,y,filled,h)
+      if(small&&hit?.remaining<u.hp){
+        const left=width*Math.max(0,hit.remaining)/u.max
+        ctx.save()
+        ctx.globalAlpha=.72
+        bar(ctx,'Battle_redHp_deductionHigh',x-width/2+left,y,filled-left,h)
+        ctx.restore()
+      }
       if(b.smite&&!b.smite.ally){
         const {damage:limit,lethal}=b.smite
         if(lethal)bar(ctx,'Excute_nl_'+monster,x-width/2,y,filled,h)

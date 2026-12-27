@@ -1,3 +1,4 @@
+import {pendingBlasts,laneBlasts} from './lane-blasts.js'
 import {releasedNote,noteZones,laneNotes} from './lane-notes.js'
 import {shotSchedule,advanceLaneShots} from './lane-projectiles.js'
 import {pendingTime,timeZones,laneTime} from './lane-time.js'
@@ -12,7 +13,7 @@ import {marchPreview} from './march-preview.js'
 import {steering,steeringPath} from './ground-steering.js'
 import {vanguardSpeed} from './waves.js'
 import {flightSpeed} from './shadow.js'
-import {minionMagicDamage} from './strikes.js'
+import {minionSpellDamage} from './strikes.js'
 import {shroudGuardEnd} from './wukong.js'
 import {dist} from './kits.js'
 
@@ -26,13 +27,13 @@ const cacheKey=Symbol('Lane spell contacts')
 export function pendingLaneSpells(g,team){
   return g.heroes.some(a=>releasedFan(a,team))||g.warnings.some(w=>releasedWind(w,team))||
     g.fireballs.some(p=>releasedFire(p,team))||g.cinders.some(c=>activeVortex(c,team))||
-    g.notes.some(n=>releasedNote(g,n,team))||pendingTime(g,team)
+    g.notes.some(n=>releasedNote(g,n,team))||pendingTime(g,team)||pendingBlasts(g,team)
 }
 
 // Trace the whole visible group once per HUD draw. An earlier contact
 // can stop a soldier in the wind, remove it from the return sweep or
 // reduce the damage of a later hit on a different soldier.
-export function laneSpellContacts(g,team,limit,previews){
+export function laneSpellContacts(g,team,limit,previews,aim){
   const cached=previews?.get(cacheKey)
   if(cached?.team===team&&cached.limit>=limit)return cached.contacts
   const contacts=new Map()
@@ -48,6 +49,7 @@ export function laneSpellContacts(g,team,limit,previews){
     (p.slot?cinderPath.radius+drift:0)}))
   for(const c of vortices)zones.push({center:c,radius:c.radius+drift})
   const travel=e=>e.kind==='minion'?seconds*(e.flight?flightSpeed:vanguardSpeed):0
+  const blasts=laneBlasts(g,team,seconds,zones,aim)
   const notes=noteZones(g,team,seconds,zones)
   const plan=timeZones(g,team,seconds,zones,travel)
   if(!zones.length&&!winds.length&&!fans.length)return contacts
@@ -57,7 +59,7 @@ export function laneSpellContacts(g,team,limit,previews){
     return (zones.some(z=>dist(e,z.center)<=z.radius+reach+1e-8)||
       winds.some(w=>dist(e,w)<=w.radius+reach+1e-8)||
       fans.some(a=>dist(e,a.fan)<=reach+fanSpeed*seconds+Math.hypot(fanFront,a.fan.width)+1e-8))&&
-      !g.concealed(e,team)
+      !aim?.hidden.has(e)&&!g.concealed(e,team)
   })
   if(!visible.some(e=>e.kind==='minion'))return contacts
   const lead=g.laneCount>=0?0:1
@@ -75,7 +77,7 @@ export function laneSpellContacts(g,team,limit,previews){
     return units.filter(e=>enemyDistance(a,e,p,r,this.time)>=0)
   }}
   let tick
-  function hit(a,b,power,kind,{stun=0,burn=0,point=a}={}){
+  function hit(a,b,power,kind,{stun=0,burn=0,point=a,magic=true}={}){
     const at=frame.time,m=b.original
     if(b.invulnerable>at)return false
     if(b.shroud>at){
@@ -83,21 +85,23 @@ export function laneSpellContacts(g,team,limit,previews){
       b.invulnerable=shroudGuardEnd(at)
       return false
     }
+    // Physical immunity prevents grenade damage but leaves the slow.
+    if(!magic&&b.immune>at)return true
     if(m.kind==='minion'&&!m.teleportGuards&&!g.practice?.guard.has(m)){
       if(stun&&!(b.indomitable>at))b.stun=Math.max(b.stun,advanceTime(at,stun*controlDuration(b,at)))
       if(burn)power+=addBurning(b,at,burn)
-      b.hp=Math.max(0,b.hp-minionMagicDamage(g,a,m,power,at,b.hp,point))
+      b.hp=Math.max(0,b.hp-minionSpellDamage(g,a,m,power,at,magic,b.hp,point))
       if(!contacts.has(m))contacts.set(m,[])
-      contacts.get(m).push({a,tick,kind,power,point})
+      contacts.get(m).push({a,tick,kind,power,point,magic})
       if(!b.hp)clock?.explode(b,kind)
     }
     return true
   }
-  const schedule=(notes.length||plan?.shots.length||plan?.carriers.length)&&g.shots.length?shotSchedule(g,team,bodies):null
+  const schedule=(blasts||notes.length||plan?.shots.length||plan?.carriers.length)&&g.shots.length?shotSchedule(g,team,bodies):null
   const clock=plan&&laneTime(plan,frame,bodies,hit,schedule)
   const chain=notes.length?laneNotes(g,notes,bodies,frame,hit):null
   const fields=winds.map(w=>({w,seen:visits(w.struck),last:impactTime(g.time,w.lastScan-g.time)}))
-  const lastWind=Math.max(0,...fields.map(f=>f.last))
+  const lastField=Math.max(blasts?.last??0,...fields.map(f=>f.last))
   const throws=fans.map(a=>{
     const caster=Object.create(a)
     caster.fan={...a.fan,seen:visits(a.fan.seen),hit:(b,m,stun,slow,pure,power)=>hit(a,b,power,'fan',{point:{x:caster.x,y:caster.y}})}
@@ -122,10 +126,11 @@ export function laneSpellContacts(g,team,limit,previews){
   // Match.tick resolves notes after fire and before time shots and arrows.
   for(tick=1;tick<=limit;tick++){
     frame.time=advanceTime(g.time,tick/tickRate)
-    if(!chain?.flights.length&&!clock?.pending()&&frame.time>lastWind&&
+    if(!chain?.flights.length&&!clock?.pending()&&frame.time>lastField&&
       !frame.fireballs.length&&!frame.cinders.length&&!throws.some(t=>t.caster.fan))break
     if(march&&tick>lead)march.step(tick-1)
     clock?.fuses()
+    blasts?.resolve(frame,hit,blasts.sun)
     for(const {w,seen,last} of fields){
       if(frame.time+1e-8<w.at||frame.time>last)continue
       const {u,power}=w.strike
@@ -139,6 +144,7 @@ export function laneSpellContacts(g,team,limit,previews){
     advanceFire(frame,1/tickRate)
     chain?.advance()
     clock?.advance()
+    blasts?.resolve(frame,hit,blasts.bombs)
     if(schedule)advanceLaneShots(g,schedule,tick,frame.time,clock)
   }
   return contacts

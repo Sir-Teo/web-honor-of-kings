@@ -119,7 +119,7 @@ export function bowHit(g,shot){
   u.chastiseUntil=g.time+chastiseDuration
 }
 
-function slow(g,e,rate,duration){
+export function sunSlow(g,e,rate,duration){
   if(e.indomitable>g.time||!e.hp)return
   e.sunSlow=g.time+duration*controlDuration(e,g.time)
   e.sunRate=rate
@@ -169,7 +169,7 @@ export function advanceAfterglow(g,u,dt){
     g.cue(center,'169-afterglow')
     Object.assign(g.effect('ring',center,center,gold,.5,width),{solar:'strike',team:u.team})
     for(const e of g.enemies(u,width,center)){
-      if(hit(e,0,0,0,false,power(e)))slow(g,e,afterglowSlow(rank,scale(e)),2)
+      if(hit(e,0,0,0,false,power(e)))sunSlow(g,e,afterglowSlow(rank,scale(e)),2)
     }
   })
 }
@@ -195,7 +195,7 @@ export function advanceSun(g,arrow,dt){
   impact.mapHit=mapContact(arrow,distance)
   impact.yaw=Math.atan2(dx,dy)
   for(const e of g.enemies(u,sunBlast,first)){
-    if(hit(e,0,e===first?stun:0,0,false,damage))slow(g,e,.3+.15*rank,1)
+    if(hit(e,0,e===first?stun:0,0,false,damage))sunSlow(g,e,.3+.15*rank,1)
   }
   return false
 }

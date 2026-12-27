@@ -200,3 +200,26 @@ test('breaking Angela’s beam shield before applying the slow respects separate
 })
 
 if(process.env.AFTERGLOW_SWEEP)blastSweep(169,1,afterglow,23,'afterglow','sunRate')
+
+test('minion center and rim previews keep the released tiers and exclude hidden or protected targets',()=>{
+  const {g,u,hold,guide,release,step}=practice('solo')
+  const {center}=hold().plan
+  const add=(offset,hp)=>Object.assign(g.add(1,'minion',{x:center.x,y:center.y+offset},1500,1,1),{speed:0,hp,lane:u.lane})
+  const core=add(0,80),rim=add(2,1200),guard=add(1,60),outside=add(3.1,10)
+  guard.invulnerable=10
+  const shown=guide()
+  assert.match(shown.description,/2 minions · 1 KO/)
+  assert.equal(shown.contacts.get(core).label,'Center · KO')
+  assert.match(shown.contacts.get(rim).label,/^Rim · −\d+ HP$/)
+  assert.ok(!shown.contacts.has(guard)&&!shown.contacts.has(outside))
+  assert.ok(!guide(new Set([core])).contacts.has(core))
+  release()
+  step(8)
+  u.ranks[1]++
+  for(const m of [core,rim])assert.deepEqual(guide().contacts.get(m),shown.contacts.get(m))
+  step(15)
+  assert.equal(core.hp,0)
+  assert.equal(rim.hp,shown.contacts.get(rim).remaining)
+  assert.equal(guard.hp,60)
+  assert.equal(outside.hp,10)
+})

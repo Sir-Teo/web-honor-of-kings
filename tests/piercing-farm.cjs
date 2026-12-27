@@ -4,6 +4,7 @@ const webgl=process.env.WEBGL==='1'
 
 async function check(browser,width,height,id,variant){
   const wukong=id===167,arthur=id===166
+  const landing={grenade:18,afterglow:23,air:22}[variant]
   const melee=['swing','arc','follow'].includes(variant)
   const touch=width<1000,spell=[184,142,106,174,109,193].includes(id),tempest=variant==='tempest'
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
@@ -148,6 +149,11 @@ async function check(browser,width,height,id,variant){
       caster.hp=38
       return true
     },variant==='lapse'?2:0))
+  }else if(landing){
+    assert.ok(await p.evaluate(slot=>{
+      game.sample=values=>values.includes(caster)?caster:values.at(-1)
+      return game.cast(ally,slot,{x:1,y:0,distance:6})
+    },{grenade:0,afterglow:1,air:2}[variant]))
   }else if(spell)assert.ok(await p.evaluate(i=>game.cast(ally,i,{x:1,y:0,distance:6}),Number(tempest||id===184||variant==='breeze'||variant==='cinders')))
   else await p.evaluate(()=>game.attack(ally,primary))
   let info=await step(id===118?0:1)
@@ -164,6 +170,14 @@ async function check(browser,width,height,id,variant){
     if(variant==='slam')info=await step(1)
     assert.ok(await p.evaluate(()=>caster.hp===38))
   }else if(id===118){
+    info=await step(1)
+    assert.ok(await p.evaluate(()=>caster.hp===38))
+  }else if(landing){
+    // A fresh tap takes nine ticks. The blast wins the tied tick.
+    for(let left=landing-11;left>0;left-=7)info=await step(Math.min(7,left))
+    assert.equal(info.white,2)
+    assert.equal(info.desc,'Last hit ready · 63 gold')
+    await capture('before')
     info=await step(1)
     assert.ok(await p.evaluate(()=>caster.hp===38))
   }else if(tempest){
@@ -234,9 +248,11 @@ async function check(browser,width,height,id,variant){
     const angela=webgl?[[844,390,142,'barrage'],[896,414,142,'cinders']]:[[320,568,142,'barrage'],[1280,720,142,'cinders']]
     const sunBin=webgl?[[844,390,118,'bomb'],[896,414,118,'lapse']]:[[320,568,118,'bomb'],[1280,720,118,'lapse']]
     const caiYan=webgl?[[844,390,184,'direct'],[896,414,184,'bounce']]:[[320,568,184,'direct'],[1280,720,184,'bounce']]
-    const groups={CAI_YAN:caiYan,SUN_BIN:sunBin,ANGELA:angela,QIAO:qiao,MELEE:swings,ARTHUR:swords,WUKONG:staff,KAIZER:blades}
+    const blasts=webgl?[[844,390,112,'grenade'],[896,414,169,'afterglow']]:
+      [[320,568,112,'grenade'],[1280,720,169,'afterglow'],[390,844,112,'air']]
+    const groups={BLASTS:blasts,CAI_YAN:caiYan,SUN_BIN:sunBin,ANGELA:angela,QIAO:qiao,MELEE:swings,ARTHUR:swords,WUKONG:staff,KAIZER:blades}
     const selected=Object.keys(groups).find(key=>process.env[key])
-    const cases=selected?groups[selected]:screens.concat(blades,staff,swords,swings,qiao,angela,sunBin,caiYan)
+    const cases=selected?groups[selected]:screens.concat(blades,staff,swords,swings,qiao,angela,sunBin,caiYan,blasts)
     for(const args of cases)await check(browser,...args)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

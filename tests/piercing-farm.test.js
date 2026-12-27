@@ -1262,3 +1262,85 @@ test('Earworm can leave a defeated hero but cannot bounce back to that life',()=
     assert.ok(Math.abs(m.hp-(3000-hits.reduce((sum,h)=>sum+h.power/1.1,0)))<1e-7)
   }
 })
+
+for(const [id,slot,name,release,impact] of [[169,1,'Afterglow',8,23],[112,0,'Blowfish Grenade',3,18],[112,2,'Air Support',1,22]]){
+  test(name+' switches Last Hit on the tie, respects manual aim and leaves random selection untouched',()=>{
+    const {g,u,a,m,other,step}=scene(id)
+    a.ranks=[1,1,1]
+    let samples=0
+    g.sample=values=>{samples++;return values.includes(m)?m:values.at(-1)}
+    assert.ok(g.cast(a,slot,forwardCast))
+    step(release-1)
+    const trace=()=>laneSpellContacts(g,u.team,30).get(m)
+    assert.equal(trace(),undefined)
+    step()
+    const before=samples
+    assert.deepEqual(trace().map(h=>[h.tick,h.magic]),[[impact-release,id===169]])
+    assert.equal(samples,before)
+    step(impact-14-release)
+    assert.equal(lastHitGuide(g)?.unit,m)
+    step()
+    const previews=new Map()
+    assert.equal(lastHitHint(g,m,previews),false)
+    assert.equal(lastHitGuide(g,g.attackReach(),previews)?.unit,other)
+    assert.equal(lanePlan(g,u,m).target,m)
+    step()
+    assert.equal(lanePlan(g,u,m).target,other)
+    g.input.attackMode='minion'
+    g.input.hover=m
+    assert.equal(g.attackTarget(),m)
+    g.input.hover=null
+    assert.equal(g.attackTarget(),other)
+    g.attack(u,other)
+    step(11)
+    assert.equal(m.hp,36)
+    step()
+    assert.equal(m.hp,0)
+    assert.equal(other.hp,0)
+    assert.ok(g.fx.some(f=>f.lastHit&&f.text==='+54g'))
+  })
+
+  test(name+' uses the released damage and correct defense after the owner falls',()=>{
+    const {a,g,u,m,step,forecast}=scene(id)
+    a.ranks=[1,1,1]
+    m.hp=1300
+    g.sample=values=>values.includes(m)?m:values.at(-1)
+    assert.ok(g.cast(a,slot,forwardCast))
+    step(impact-8)
+    a.ranks[slot]++
+    a.hp=0
+    const hp=forecast().hp
+    assert.ok(hp<m.hp&&hp>0)
+    a.retired=true
+    assert.equal(forecast().hp,m.hp)
+    a.retired=false
+    const concealed=g.concealed
+    g.concealed=e=>e===m
+    assert.equal(forecast().hp,m.hp)
+    g.concealed=concealed
+    step(8)
+    assert.equal(m.hp,hp)
+  })
+}
+
+test('Afterglow and Grenade follow soldiers crossing each boundary without moving the live wave',()=>{
+  for(const [id,slot,impact,radius] of [[169,1,23,3],[112,0,18,2.5]])for(const toward of [true,false]){
+    const {g,u,a,m,step,forecast}=scene(id)
+    a.ranks=[1,1,1]
+    m.hp=3000
+    assert.ok(g.cast(a,slot,forwardCast))
+    step(impact-12)
+    const start=m.y=50+radius+(toward?.65:-.9)
+    m.speed=3.5
+    const bait=g.add(0,'minion',{x:m.x,y:start+(toward?-4:4)},4000,0,1)
+    Object.assign(bait,{lane:u.lane,speed:0})
+    g.bot=(e,dt)=>{if(e===m)Match.prototype.bot.call(g,e,dt)}
+    const expected=forecast().hp
+    assert.equal(expected<m.hp,toward)
+    assert.equal(m.y,start)
+    assert.ok(!m.grenadeSlow&&!m.sunSlow)
+    step(12)
+    assert.equal(m.hp,expected)
+    assert.equal(!!(m.grenadeSlow||m.sunSlow),toward)
+  }
+})

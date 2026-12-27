@@ -97,8 +97,11 @@ export function adjustedDamage(g,u,v,damage,hp=v.hp,tempest,point){
 
 // A soldier removed by an earlier spell hit cannot intercept another
 // pass. Evaluate its resistance and the caster's bonuses at contact.
+export function minionSpellDamage(g,u,m,power,at,magic,hp=m.hp,point){
+  return adjustedDamage({time:at,paths:g.paths},u,m,power,hp,undefined,point)*defenseMultiplier(u,m,at,magic)
+}
 export function minionMagicDamage(g,u,m,power,at,hp=m.hp,point){
-  return adjustedDamage({time:at,paths:g.paths},u,m,power,hp,undefined,point)*defenseMultiplier(u,m,at,true)
+  return minionSpellDamage(g,u,m,power,at,true,hp,point)
 }
 
 // Estimate a complete attack on a stationary lane minion. Exclude delayed

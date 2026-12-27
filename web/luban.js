@@ -146,10 +146,19 @@ function advanceRound(g,shot){
   return d<travelLimit-1e-8
 }
 
+export const bombRadius=kind=>kind==='grenade'?blowfish.width:airBomb.radius
+export function slowOrdnance(g,e,kind,rank){
+  if(!e.hp||e.indomitable>g.time)return
+  const grenade=kind==='grenade',key=grenade?'grenade':'bomb'
+  const duration=(grenade?2:1)*controlDuration(e,g.time)
+  e[key+'Slow']=advanceTime(g.time,duration)
+  e[key+'Rate']=ordnanceSlow(rank)
+}
+
 function explode(g,b){
   const {u,center,hit,damage,rank,kind,color}=b
   const grenade=kind==='grenade',rocket=kind==='rocket'
-  const radius=grenade?blowfish.width:rocket?rocketBlast:airBomb.radius
+  const radius=rocket?rocketBlast:bombRadius(kind)
   if(grenade)g.scout(u,center,radius,2)
   const ring=g.effect('ring',center,center,color,.4,radius)
   if(rocket){
@@ -163,19 +172,14 @@ function explode(g,b){
     if(rocket){
       e.revealed=Math.max(e.revealed||0,advanceTime(g.time,2))
       if(missing>0)g.hurt(u,e,rocketBonus(rank,missing),true,false,true,'Rocket')
-    }else if(!(e.indomitable>g.time)){
-      const duration=(grenade?2:1)*controlDuration(e,g.time)
-      const key=grenade?'grenade':'bomb'
-      e[key+'Slow']=advanceTime(g.time,duration)
-      e[key+'Rate']=ordnanceSlow(rank)
-    }
+    }else slowOrdnance(g,e,kind,rank)
   }
 }
 
 function mark(g,b,center){
   const landing={x:center.x,y:center.y}
   const grenade=b.kind==='grenade'
-  const radius=grenade?blowfish.width:airBomb.radius
+  const radius=bombRadius(b.kind)
   const start=grenade?b.release:g.time
   const delay=grenade?blowfish.flight:airBomb.delay
   const at=start+delay

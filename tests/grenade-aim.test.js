@@ -175,3 +175,52 @@ test('an earlier Air Support hit consumes shields or activates Shroud before the
 })
 
 if(process.env.GRENADE_SWEEP)blastSweep(112,0,blowfish,18,'grenadeCast','grenadeRate')
+
+test('Grenade shades a visible wave once across hold, draw and flight, respecting armor and immunity',()=>{
+  const {g,u,hold,guide,release,step}=practice('solo')
+  const {center}=hold().plan
+  const add=(offset,hp)=>Object.assign(g.add(1,'minion',{x:center.x,y:center.y+offset},1800,1,1),{
+    speed:0,hp,lane:u.lane,baseDefense:{armor:340,resist:0}
+  })
+  const low=add(-1,60),high=add(1,1500),immune=add(0,30)
+  immune.immune=10
+  const shown=guide()
+  assert.match(shown.description,/2 minions · 1 KO/)
+  assert.equal(shown.contacts.get(low).label,'Grenade · KO')
+  assert.ok(!shown.contacts.has(immune))
+  assert.ok(!guide(new Set([low])).contacts.has(low))
+  release()
+  step(1)
+  const expected=shown.contacts.get(high).remaining
+  assert.equal(guide().contacts.get(high).remaining,expected)
+  step(2)
+  u.ranks[0]++
+  assert.equal(guide().contacts.get(high).remaining,expected)
+  step(15)
+  assert.equal(high.hp,expected)
+  assert.equal(low.hp,0)
+  assert.equal(immune.hp,30)
+  assert.ok(immune.grenadeSlow>g.time)
+})
+
+test('Air Support can set up a grenade KO or take it first without changing the live wave',()=>{
+  const {g,u,v,hold,guide,release,step}=practice('solo')
+  assert.ok(g.cast(u,2,aimAt(u,v)))
+  step(7)
+  const {center}=g.bombs[0]
+  const add=hp=>Object.assign(g.add(1,'minion',center,2000,1,1),{hp,lane:u.lane,speed:0})
+  const first=add(10),combo=add(800),survivor=add(1900)
+  const shown=hold(aimAt(u,center))
+  assert.equal(shown.contacts.has(first),false)
+  assert.equal(shown.contacts.get(combo).label,'Grenade · KO')
+  assert.equal(first.hp,10)
+  assert.equal(combo.hp,800)
+  release(aimAt(u,center))
+  step(15)
+  assert.equal(first.hp,0)
+  assert.ok(combo.hp>0&&combo.hp<800)
+  assert.equal(guide().contacts.get(combo).label,'Grenade · KO')
+  step(3)
+  assert.equal(combo.hp,0)
+  assert.equal(survivor.hp,shown.contacts.get(survivor).remaining)
+})

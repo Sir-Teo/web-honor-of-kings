@@ -1,4 +1,4 @@
-import {areaLanding,arrowsOfGold,breeze,shape,skillLockChange} from './aim.js'
+import {afterglow,areaLanding,arrowsOfGold,breeze,shape,skillLockChange} from './aim.js'
 import {areaSlot,groundDelay,blastSlot,blastOrigin,tapArea,groundPoint,breezePoint,goldZone,pulsePoint} from './area-aim.js'
 import {garudaDamage,featherSlow} from './garuda.js'
 import {activeField} from './pulse-fields.js'
@@ -10,8 +10,9 @@ import {controlDuration} from './boots.js'
 import {afterglowDamage,afterglowScale,afterglowSlow} from './hou-yi.js'
 import {hammerPlan} from './hammer-aim.js'
 import {shockAndAwe,hammerDamage,slamScale,hurricaneHammer,hammerScale} from './wuyan.js'
-import {grenadeDamage,ordnanceSlow} from './luban.js'
-import {airBomb,blowfish} from './projectiles.js'
+import {bombRadius,grenadeDamage,ordnanceSlow} from './luban.js'
+import {laneSpellContacts} from './lane-spells.js'
+import {blowfish} from './projectiles.js'
 import {skillDelay} from './skill-buffer.js'
 import {tickRate,advanceTime,impactTime,impactCountdown,pulseLabel} from './match-clock.js'
 import {dist,shieldTotal} from './kits.js'
@@ -108,7 +109,7 @@ function priorBombs(g,v,plan){
     if(b.u!==g.player)continue
     const at=impactTime(g.time,b.at-g.time)
     if(at>plan.at)continue
-    const radius=b.kind==='grenade'?blowfish.width:airBomb.radius
+    const radius=bombRadius(b.kind)
     if(enemyDistance(b.u,v,b.center,radius,at,groundPoint(g,v,at-g.time))<0)continue
     hits.push({at,u:b.u,power:b.damage,spell:true})
   }
@@ -240,6 +241,29 @@ function goldGuide(t,plan,contacts,trails,hits){
   return {plan,contacts,trails,hint:timer+detail,description:[timer,...lines].join(' · ')}
 }
 
+// Reuse the Last Hit simulation without caching a held cast as committed
+// damage. After release, annotate the existing field instead of adding it twice.
+function markWave(g,hidden,plan,contacts){
+  const {spec,center,at,rank,bonus}=plan,grenade=spec===blowfish
+  if(!grenade&&spec!==afterglow)return
+  const u=g.player,limit=Math.round((at-g.time)*tickRate)
+  let count=0,kos=0
+  const aim={kind:grenade?'grenade':'afterglow',u,hidden,at,rank,center,radius:spec.width,
+    source:grenade?plan.bomb:plan.power?center:undefined,
+    damage:grenade?(plan.damage??grenadeDamage(rank,bonus)):undefined,
+    power:plan.power??(b=>afterglowDamage(rank,bonus)*afterglowScale(center,b)),
+    mark(b,hp){
+      const target=b.original,remaining=b.hp
+      const tier=grenade?'Grenade':afterglowScale(center,b)===1?'Center':'Rim'
+      const label=tier+' · '+(remaining?'−'+Math.round(hp-remaining)+' HP':'KO')
+      contacts.set(target,{target,at,remaining,point:{x:b.x,y:b.y},label,color:remaining?'#97ffea':'#ffab98'})
+      count++
+      if(!remaining)kos++
+    }}
+  laneSpellContacts(g,u.team,limit,undefined,aim)
+  if(count)return count+(count===1?' minion':' minions')+' · '+kos+' KO'
+}
+
 export function blastGuide(g,hidden,preview,flash){
   const {player:u,input:i,time:t}=g,slot=blastSlot(u.hero.id)
   if(slot==null||!u.hp||g.replay||g.botPlayer||g.winner!=null||i.cancel||i.castError)return
@@ -280,6 +304,8 @@ export function blastGuide(g,hidden,preview,flash){
   const motion=u.swingMotion
   const cancel=grenade&&preview&&!plan.wait&&motion?.strafe!=null&&motion.pulse<2
   const warning=cancel?'Stops Strafe':undefined
+  const wave=markWave(g,hidden,plan,contacts)
+  if(wave)lines.push(wave)
   if(grenade)lines.unshift('Sight 2s')
   if(warning)lines.unshift(warning)
   return {plan,contacts,trails,hint:timer+(warning?' · '+warning:detail),description:[timer,...lines].join(' · ')}
