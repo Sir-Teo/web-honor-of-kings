@@ -83,7 +83,7 @@ function trace(plan,v,stopped=false){
     const victims=[]
     if(center)for(const p of targets){
       const e=stopped?p:p.target
-      if(e.hero&&(ultimate?dist(p,center)<=path.blast:e===target))victims.push({target:e,p})
+      if(e.hero&&(ultimate?dist(p,center)<=path.blast+1e-8:e===target))victims.push({target:e,p})
     }
     const reach=contact?(contact.x-origin.x)*dx+(contact.y-origin.y)*dy:
       ultimate?b.reach:b.reach-b.spawn+path.front

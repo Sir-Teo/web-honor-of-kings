@@ -67,7 +67,8 @@ export function castTime(g,u,i,{start,v,hit,color}){
 
 function affect(g,b,center,radius,damage,slow=0){
   g.effect('ring',center,center,b.color,.4,radius).timeSpell=b.ultimate?'lapse':'bomb'
-  for(const e of g.enemies(b.u,radius,center)){
+  // Keep diagonal points on the outer rim inside both field pulses.
+  for(const e of g.enemies(b.u,b.ultimate?radius+1e-8:radius,center)){
     if(!b.hit(e,0,0,0,false,damage)||!e.hp||!slow||e.indomitable>g.time)continue
     const duration=(b.ultimate?1:2)*controlDuration(e,g.time)
     if(b.ultimate){
@@ -119,7 +120,7 @@ export function advanceTimeShots(g,dt){
       const {x,y}=contact||{x:b.origin.x+b.dx*b.reach,y:b.origin.y+b.dy*b.reach}
       const radius=timeLapse.blast
       const warning=g.warn(b.u,{x,y},radius,5,'timeLapse')
-      const field={x,y,shot:b,until:warning.at,radius}
+      const field={x,y,shot:b,until:warning.at,radius,warning}
       g.timeFields.push(field)
       affect(g,b,field,radius,fieldDamage(b),1)
     }else if(contact)attach(g,b,contact)

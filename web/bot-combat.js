@@ -20,7 +20,7 @@ import {firePath,cinderPath,fireContact} from './angela-path.js'
 import {flameRelease} from './angela.js'
 import {timeBomb,timeLapse,rocketContact,rocketWindup,rocketBox,blowfish,sunBox,leadingEdge,daggerSpeed,unitContact} from './projectiles.js'
 import {vaultPath,slamRadius,vaultContactReach} from './wukong.js'
-import {imminent,groundExit} from './ground-danger.js'
+import {imminent,groundExit,warningRadius} from './ground-danger.js'
 import {visibleField,fieldContact} from './pulse-fields.js'
 import {dodgeFlash} from './bot-common.js'
 import {linked,linkRange} from './starburst.js'
@@ -530,7 +530,8 @@ export function evadeSpell(g,u,dt){
     const at=impactTime(g.time,w.at-g.time)
     if(at>=first||u.invulnerable>at||u.untargetableUntil>at||u.recall&&u.recall<at-1e-8)continue
     // Never let a near miss prevent escape from a second, direct hit.
-    if(distance>w.radius){hold=true;continue}
+    if(w.kind==='timeLapse'&&u.shroud>at)continue
+    if(distance>warningRadius(w)){hold=true;continue}
     const heading=groundExit(g,u,w,at,dt)
     if((!heading||heading.partial)&&dodgeFlash(g,u,w,at,dt,heading))return true
     if(!heading){

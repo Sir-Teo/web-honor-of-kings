@@ -7,12 +7,13 @@ import {flashLanding} from '../web/common.js'
 import {evadeProjectile} from '../web/bot-combat.js'
 import {inSight} from '../web/vision.js'
 import {incomingHits} from '../web/team-aid.js'
+import {groundWarning,spellLanding} from '../web/ground-danger.js'
 import {clearLine} from '../web/nav.js'
 
 const hero=id=>heroes.find(h=>h.id===id)
 const east={x:1,y:0},north={x:0,y:-1},dt=1/30
 
-function scene(id,distance=8,side=0){
+function scene(id,distance=8,side=0,slot=id===153?1:0){
   const g=new Match(hero(167),{auto:false},null,heroes,null,'Standard',null,hero(id))
   const [u,a]=g.heroes
   Object.assign(a,{x:50-distance,y:50-side,revealed:30})
@@ -20,7 +21,7 @@ function scene(id,distance=8,side=0){
   // The mid tower would otherwise reveal the launch across the river.
   for(const d of g.defenses)if(!d.team&&d.kind==='tower')d.hp=0
   g.bot=g.defend=()=>{}
-  assert.ok(g.cast(a,id===153?1:0,east))
+  assert.ok(g.cast(a,slot,east))
   function step(n=1){while(n-->0)g.tick(dt)}
   return {g,u,a,step,warning:()=>piercingDanger(g,u)}
 }
@@ -478,5 +479,132 @@ test('Time Bomb preserves unit order when two protected targets reappear inside 
     step(11)
     assert.equal(!!ally.bomb,first)
     assert.equal(!!u.bomb,!first)
+  }
+})
+
+test('Time Lapse Flash distinguishes the moving box, the field beyond it and a safe landing',()=>{
+  for(const [distance,v,label,tick] of [[8,north,'Lapse splash',33],[6,north,'Clears Time Lapse',33],
+    [8,east,'In Time Lapse',null]]){
+    const {g,u,a,step,warning}=scene(118,distance,0,2)
+    u.common='flash'
+    const point=flashLanding(u,v)
+    step(7)
+    assert.ok(!warning()&&!flashPiercing(g,point))
+    step()
+    const {hits,landing}=piercingDanger(g,u,undefined,point)
+    assert.equal(hits[0].center,u)
+    assert.equal(hits[0].at,incomingHits(g,u)[0].at)
+    const clear=label==='Clears Time Lapse'
+    assert.equal(!landing,clear)
+    const seed=g.seed
+    assert.deepEqual(flashPiercing(g,point),{label,clear,at:clear?hits[0].at:landing.at})
+    assert.equal(g.seed,seed)
+    assert.ok(g.useCommon(u,v))
+    const end=tick??Math.round(landing.at*30)
+    step(end-9)
+    assert.equal(g.timeFields.length,0)
+    assert.equal(u.taken,0)
+    step()
+    assert.equal(u.taken>0,!clear)
+    assert.equal(u.silence>g.time,!clear)
+    assert.equal(g.timeFields[0].x,tick?a.x+11:point.x)
+    assert.equal(!!groundWarning(g),!clear)
+    assert.ok(!warning())
+  }
+})
+
+test('a Time Lapse interception can create splash where the endpoint would miss',()=>{
+  const {g,u,a,step,warning}=scene(118,6,4,2)
+  const soldier=g.add(u.team,'minion',{x:49.5,y:a.y},5000,0,0)
+  step(8)
+  const [hit]=warning().hits
+  assert.equal(hit.center,soldier)
+  assert.ok(hit.splash)
+  assert.equal(hit.at,16/30)
+  assert.equal(incomingHits(g,u)[0].at,hit.at)
+  soldier.invulnerable=17/30
+  assert.equal(warning().hits[0].at,17/30)
+  soldier.invulnerable=30/30
+  assert.ok(!warning()&&!incomingHits(g,u))
+  soldier.invulnerable=0
+  const concealed=g.concealed.bind(g)
+  g.concealed=(e,...args)=>e===soldier||concealed(e,...args)
+  assert.ok(!warning()&&!incomingHits(g,u))
+  g.concealed=concealed
+  step(8)
+  assert.equal(g.timeFields[0].x,soldier.x)
+  assert.ok(u.silence>g.time)
+})
+
+test('a Time Lapse escape clears the eventual opening as well as the projectile',()=>{
+  for(const [d,side,exit] of [[6,1,true],[8,0,true],[11,0,false],[11,4.5,true]]){
+    const {g,u,step,warning}=scene(118,d,side,2)
+    step(8)
+    const plan=warning()
+    assert.equal(!!plan.exit,exit)
+    if(exit)g.input.move=plan.exit
+    step(25)
+    assert.equal(u.taken===0,exit)
+    assert.equal(!!groundWarning(g),!exit)
+  }
+})
+
+test('Time Lapse needs projectile sight and updates when a visible blocker leaves the path',()=>{
+  const {g,u,a,step,warning}=scene(118,16,0,2)
+  step(8)
+  assert.ok(!warning())
+  assert.ok(!flashPiercing(g,flashLanding(u,north)))
+  g.scout(u,a,20,2)
+  assert.equal(warning().hits[0].at,33/30)
+  const ally=interceptor(g,u,43)
+  assert.ok(!warning())
+  ally.y+=2
+  assert.ok(warning().hits[0].splash)
+  Object.assign(a,{hiddenUntil:10,revealed:0})
+  assert.ok(g.concealed(a,u.team))
+  assert.ok(warning()&&!incomingHits(g,u))
+  g.settings.shotWarnings=false
+  assert.ok(!warning()&&!flashPiercing(g,flashLanding(u,north)))
+})
+
+test('Shroud can cover either Time Lapse hit without deleting the five-second field',()=>{
+  for(const opening of [false,true]){
+    const {g,u,step,warning}=scene(118,6,0,2)
+    step(8)
+    if(opening)assert.ok(g.cast(u,0))
+    assert.equal(!!warning(),!opening)
+    step(9)
+    assert.equal(!!u.silence,!opening)
+    assert.equal(groundWarning(g).at,167/30)
+    step(149)
+    const before=u.taken
+    if(!opening)assert.ok(g.cast(u,0))
+    assert.equal(!!groundWarning(g),opening)
+    assert.equal(!!spellLanding(g,flashLanding(u,north)),opening)
+    step()
+    assert.equal(u.taken>before,opening)
+    assert.ok(!groundWarning(g))
+  }
+})
+
+test('Time Lapse keeps the same center across a diagonal tie on every frame',()=>{
+  const k=Math.SQRT1_2
+  for(const offset of [0,-.0001]){
+    const g=new Match(hero(167),{auto:false},null,heroes,null,'Standard',null,hero(118))
+    const [u,a]=g.heroes
+    g.bot=g.defend=()=>{}
+    Object.assign(a,{x:50,y:50,revealed:10})
+    Object.assign(u,{x:50+11*k,y:50+13*k})
+    const ally=interceptor(g,u,50+(12+offset)*k)
+    ally.y=ally.x
+    const first=offset?ally:u
+    g.scout(u,a,20,2)
+    assert.ok(g.cast(a,2,{x:k,y:k}))
+    for(let i=0;i<32;i++){
+      if(i>=8)assert.equal(piercingDanger(g,u).hits[0].center===first,true,'tick '+i)
+      g.tick(dt)
+    }
+    assert.equal(g.timeFields[0].x,first.x)
+    assert.equal(g.timeFields[0].y,first.y)
   }
 })

@@ -266,3 +266,19 @@ test('the preview clips at the map boundary while a hidden blocker still interce
   assert.ok(dist(g.timeFields[0],a)<1e-8)
   assert.ok(a.silence>g.time)
 })
+
+test('Time Lapse includes the diagonal outer rim on both pulses, without extending beyond it',()=>{
+  const k=Math.SQRT1_2
+  for(const d of [16,16.0001]){
+    const {g,u,a,view,step,cast,actual}=scene(2)
+    Object.assign(a,{x:u.x+d*k,y:u.y+d*k,hp:6000,max:6000})
+    const v={x:k,y:k}
+    assert.equal(view(v).victims.length,d===16?1:0)
+    cast(v)
+    step(33)
+    assert.equal(!!a.silence,d===16)
+    step(150)
+    assert.equal(g.timeFields.length,0)
+    assert.equal(actual.filter(h=>h.e===a).length,d===16?2:0)
+  }
+})

@@ -1408,7 +1408,19 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const {hits,landing}=piercing
       const showLanding=landing&&!hits.some(hit=>hit.f.p===landing.f.p)
       for(const hit of showLanding?[...hits,landing]:hits){
-        const {f,at}=hit,{p,v,front,back,width,end}=f
+        const {f,at}=hit,{p,v,front,back,width}=f
+        // Flash can move the opening circle to a different unit or
+        // leave the shot free to reach the map edge. Show that outcome.
+        let end=f.end
+        if(f.lapse){
+          const projected=flashPoint?(landing?.f.p===p?landing:null):hit
+          const center=projected?.center??f.center
+          if(projected&&!projected.splash)end=Math.max(0,projected.f.along)
+          ctx.save()
+          ctx.setLineDash([6,4])
+          ring(...screen(center),f.radius*s,'#ff8876',2)
+          ctx.restore()
+        }
         ctx.save()
         ctx.translate(...screen(p))
         ctx.scale(s,s*aspect)
@@ -1426,7 +1438,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         ctx.fillStyle='#ffcdb5'
         ctx.fillRect(Math.min(front,end)-1/s,-width,2/s,2*width)
         ctx.restore()
-        if(hit!==landing)labels.push(f.name+' · '+impactCountdown(at,t))
+        if(hit!==landing)labels.push((hit.splash?'Lapse splash':f.name)+' · '+impactCountdown(at,t))
       }
       exitMarker??=drawExitMarker(px,py,piercing.exit)
     }
@@ -1519,7 +1531,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       ctx.restore()
       if(!exitMarker)exitMarker=drawExitMarker(px,py,exit)
       const hint=exit?.partial?' · Leave center':''
-      labels.push(name+hint+' · '+impactCountdown(at,game.time))
+      const title=zone.kind==='timeLapse'?'Lapse blast':name+hint
+      labels.push(title+' · '+impactCountdown(at,game.time))
     }
     const warning=threats.field
     if(warning){
@@ -2366,7 +2379,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     for(const f of game.timeFields){
       if(f.shot.u.team===teamView||sight.sees(f))
-        timeZone(f,f.radius??6,f.shot.color,f.until,5)
+        timeZone(f,f.radius??6,f.shot.color,f.until,5,!f.warning||threats.ground?.zone!==f.warning)
     }
     for(const u of game.heroes){
       if(!u.halberd&&!u.arena)continue

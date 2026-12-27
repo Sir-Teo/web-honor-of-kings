@@ -95,6 +95,12 @@ export function leadingEdge(radius,across,front){
   return front??Math.sqrt(Math.max(0,radius*radius-across*across))
 }
 
+// A diagonal sweep accumulates rounding error as its origin advances.
+// Keep spawn order for points level with each other across the box.
+export function contactOrder(a,b){
+  return Math.abs(a-b)<=1e-8?0:a-b
+}
+
 // Sweep against unit centers, including unseen enemies.
 export function intercept(g,{u,x,y,dx,dy},step,shape,units=g.heroes){
   const radius=shape.radius??shape
@@ -105,7 +111,7 @@ export function intercept(g,{u,x,y,dx,dy},step,shape,units=g.heroes){
     const across=(e.x-x)*dy-(e.y-y)*dx
     if(forward<0||Math.abs(across)>radius+1e-8)continue
     const contact=Math.max(0,forward-leadingEdge(radius,across,shape.front))
-    if(contact<=step+1e-8&&contact<distance){distance=Math.min(step,contact);first=e}
+    if(contact<=step+1e-8&&contactOrder(contact,distance)<0){distance=Math.min(step,contact);first=e}
   }
   return first?{first,distance}:null
 }

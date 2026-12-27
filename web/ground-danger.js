@@ -113,11 +113,14 @@ export function groundExit(g,u,w,at,dt){
   return exit
 }
 
+export const warningRadius=w=>w.kind==='timeLapse'?w.radius+1e-8:w.radius
+
 function groundContact(g,u,w){
   const t=g.time
   if(w.team===u.team||w.struck?.has(u)||!(w.at>t+1e-8)||!visibleWarning(g,w,u)||
     w.strike?.life!=null&&w.strike.u.life!==w.strike.life)return
   const at=impactTime(t,w.at-t)
+  if(w.kind==='timeLapse'&&u.shroud>at)return
   if(!(u.untargetableUntil>at||u.invulnerable>at))return at
 }
 
@@ -133,7 +136,7 @@ export function groundWarning(g,flashing=false){
     if(!first||impact.at<first.at)first=impact
   }
   for(const w of g.warnings){
-    if(dist(u,w)>w.radius)continue
+    if(dist(u,w)>warningRadius(w))continue
     const at=groundContact(g,u,w)
     if(at==null||u.recall&&u.recall<at-1e-8||first&&first.at<=at)continue
     first={zone:w,at,name:names[w.kind]||'Impact'}
@@ -169,10 +172,10 @@ export function spellLanding(g,point){
   let hit,escape,count=0
   for(const entry of flashZones(g,u)){
     const {zone,at}=entry
-    if(dist(point,zone)<=zone.radius){
+    if(dist(point,zone)<=warningRadius(zone)){
       count++
       if(!hit||at<hit.at)hit=entry
-    }else if(dist(u,zone)<=zone.radius&&(!escape||at<escape.at))escape=entry
+    }else if(dist(u,zone)<=warningRadius(zone)&&(!escape||at<escape.at))escape=entry
   }
   if(!hit)return escape&&{clear:true,label:'Clears '+escape.name}
   const {name,zone}=hit

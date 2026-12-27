@@ -30,7 +30,7 @@ import {repeatRate} from './cai-yan.js'
 import {fieldDamage,fieldBlast,bombHit} from './sun-bin.js'
 import {oakTargets} from './consort-yu.js'
 import {oakPath,oakScale} from './yu-timing.js'
-import {unitContact,airBomb,blowfish,timeLapse} from './projectiles.js'
+import {unitContact,airBomb,blowfish} from './projectiles.js'
 
 export const horizon=.9
 const along=(p,e)=>(e.x-p.x)*p.v.x+(e.y-p.y)*p.v.y
@@ -267,7 +267,7 @@ export function skillThreats(g,h,add){
       if(contact?.first===h)hit(p,contact.distance/noteSpeed,p.damage,1,{stun:true})
     }
   }
-  if(g.timeFields.length)for(const f of g.timeFields)if(dist(f,h)<=f.radius&&visible(f,f.shot.u))
+  if(g.timeFields.length)for(const f of g.timeFields)if(dist(f,h)<=f.radius+1e-8&&visible(f,f.shot.u))
     hit(f.shot,f.until-t,fieldBlast(f.shot),2)
   if(hasSunBin)for(let i=0;i<g.units.length;i++){
     const e=g.units[i],b=e.bomb
@@ -275,15 +275,11 @@ export function skillThreats(g,h,add){
       hit({u:b.owner},b.until-t,b.damage,0,{source:b})
   }
   if(g.timeShots.length)for(const p of g.timeShots){
-    if(!visible(p))continue
-    if(p.ultimate){
-      const contact=unitContact(g,p,p.left,hidden.has)
-      const center=contact?.first??{x:p.origin.x+p.dx*p.reach,y:p.origin.y+p.dy*p.reach}
-      if(dist(h,center)<=timeLapse.blast)hit(p,(contact?.distance??p.left)/p.speed,fieldDamage(p),2,{silence:true})
-    }else{
-      const at=projectileImpact(g,h,p,'bomb')
-      if(at!=null)hit(p,at-t,bombHit(p.rank,p.magic),0)
-    }
+    if(hidden.has(p.u))continue
+    const at=projectileImpact(g,h,p,p.ultimate?'lapse':'bomb')
+    if(at==null)continue
+    if(p.ultimate)hit(p,at-t,fieldDamage(p),2,{silence:true})
+    else hit(p,at-t,bombHit(p.rank,p.magic),0)
   }
   if(g.strafes.length)for(const p of g.strafes){
     const at=strafeContact(p,h)

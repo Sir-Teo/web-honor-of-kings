@@ -322,3 +322,20 @@ test('an allied blocker screens the full fan until it moves aside',()=>{
   tick(3)
   assert.ok(bot.y>50)
 })
+
+test('Time Lapse bots dodge a reachable splash and avoid a futile sidestep into the field',()=>{
+  for(const [side,escapes] of [[4.65,true],[1,false]]){
+    const {bot,cast,tick,g}=setup(118,11)
+    bot.y=50+side
+    g.settings.shotWarnings=false
+    cast(2)
+    tick(12)
+    assert.equal(bot.y,50+side)
+    tick(21)
+    const field=g.timeFields[0]
+    assert.equal(Math.hypot(bot.x-field.x,bot.y-field.y)>field.radius,escapes)
+    assert.equal(bot.taken===0,escapes)
+    assert.equal(bot.silence>g.time,!escapes)
+    if(!escapes)assert.equal(bot.y,50+side)
+  }
+})

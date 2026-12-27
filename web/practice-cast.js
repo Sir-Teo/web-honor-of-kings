@@ -9,6 +9,7 @@ import {bloodFury,startImpact,impactDelay} from './defensive-actives.js'
 import {endRecall,staffReach,approachDelay,approachDuration,vaultReach,leapPoint} from './wukong.js'
 import {chargeRange} from './dian-wei.js'
 import {dashGuide,directionalDash} from './dash.js'
+import {lapseReach} from './time-aim.js'
 import {timeBomb} from './projectiles.js'
 import {splitRadius,slingReach,strikeFront,strikeWidth} from './gao-motion.js'
 import {coversStrike} from './strike-shapes.js'
@@ -38,9 +39,9 @@ export function drillRange(g,i,attack){
   if(castAim(u.hero,i)==='target'){
     reach=shape(u.hero,i).reach
     action='Cast'
-  }else if(id===118&&i===0){
-    reach=timeBomb.reach
-    action='Time Bomb'
+  }else if(id===118&&i!==1){
+    reach=i===2?lapseReach:timeBomb.reach
+    action=i===2?'Time Lapse':'Time Bomb'
   }else if(id===153&&i===0){
     reach=splitRadius
     action='Split'

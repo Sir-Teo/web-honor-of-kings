@@ -1740,7 +1740,7 @@ export class Match{
     // A clock reaching its endpoint still covers the outer rim. Keep
     // the usual search priority for targets inside the projectile box.
     if(!target&&id===118&&i===2&&(this.settings.leadAim||this.settings.groupAim))
-      return this.preferredEnemy(lapseReach,{heroesOnly:true,origin})
+      return this.preferredEnemy(lapseReach+1e-8,{heroesOnly:true,origin})
     return target
   }
   // Health priorities compare heroes first. Use distance to break a tie

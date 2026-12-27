@@ -688,6 +688,10 @@ Sun Bin’s **Time Bomb** reaches 11 units. A soldier, monster or hero can catch
 
 If another unit carries the bomb, keep more than 3 units away. **In bomb blast** warns that the landing is too close to the carrier. **Clears blast** means the destination is outside the current circle. Watch for the carrier to move.
 
+Sun Bin’s **Time Lapse** opens a field on the first unit it hits. If it misses, the field opens at the end of the throw. The dashed circle shows where the first hit can silence you. When you aim Flash, the circle moves to show where the field would open after you blink. **Lapse splash** means you would miss the projectile but still be inside that circle. Look for **Clears Time Lapse** before releasing.
+
+The field stays in place for five seconds. **Lapse blast** counts down to the second hit. Shroud can block the opening silence and still leave you inside the field. Walk out before the blast. To practice, choose Sun Bin’s Skill 3 in **Enemy cast**. The field reaches up to 16 units from him on open ground.
+
 **Fan ×2** warns that Xiao Qiao’s Blossoming Fan can hit you on both passes. The timer counts down to the next hit. **Fan out** and **Fan return** identify a single incoming pass. The return path updates as Xiao Qiao moves and disappears if you lose sight of her. Follow the chevrons to avoid one or both hits.
 
 **Meteor 1/4** means Xiao Qiao’s first meteor is falling toward you. The red ring and timer count down to the hit. Leaving the circle can stop future selections, but the falling meteor follows you. To practice blocking it, play Wukong against Xiao Qiao, open **Practice → Enemy cast** and select **Meteor Storm**. Tap **Protective Shroud** when it reads **Block**. A successful block keeps the next meteor at **1/4**.
