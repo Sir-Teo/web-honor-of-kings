@@ -1,5 +1,7 @@
 import {damageDirections} from './damage-direction.js'
 import {echoGuide,drawEchoGuide} from './echo-guide.js'
+import {leapPlan} from './leap-plan.js'
+import {leapForecast} from './leap-forecast.js'
 import {drawStride} from './stride-guide.js'
 import {pursuitGuide,drawPursuit} from './pursuit-guide.js'
 import {awakened,boltInterval,boltRange} from './awakening.js'
@@ -1269,7 +1271,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
   }
   const defenseCache={t:-1}
-  function threatSnapshot(t,flashPoint){
+  function threatSnapshot(t,flashPoint,leap){
     const fx=flashPoint?.x,fy=flashPoint?.y,warn=game.settings.shotWarnings!==false
     const active=!game.replay&&game.winner==null&&player.hp>0
     const aiming=!!game.input.preview
@@ -1277,14 +1279,14 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
        defenseCache.hp===player.hp&&defenseCache.fx===fx&&defenseCache.fy===fy&&defenseCache.warn===warn){
       // Dash paths, leap targets and cancel gestures can all change
       // between ticks. Refresh their warning and clear it on release.
-      if(active&&warn&&(aiming||defenseCache.aiming))defenseCache.tower=towerDanger(game,flashPoint)
+      if(active&&warn&&(aiming||defenseCache.aiming))defenseCache.tower=towerDanger(game,flashPoint,leap)
       defenseCache.aiming=aiming
       return defenseCache
     }
     defenseCache.t=t;defenseCache.px=player.x;defenseCache.py=player.y;defenseCache.hp=player.hp
     defenseCache.fx=fx;defenseCache.fy=fy;defenseCache.warn=warn
     defenseCache.aiming=aiming
-    defenseCache.tower=active&&warn?towerDanger(game,flashPoint):undefined
+    defenseCache.tower=active&&warn?towerDanger(game,flashPoint,leap):undefined
     defenseCache.pit=active&&warn?riverWarning(game,flashPoint):undefined
     defenseCache.dash=active&&warn&&hasDash?dashDanger(game,player):undefined
     defenseCache.piercing=active&&warn?piercingDanger(game,player):undefined
@@ -1732,7 +1734,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(!viewport.portrait&&shopRight)
       viewport.leftClearance=(shopRight+149*Math.max(.32,barWidth()/186)+6)/s
     const pointer=assist&&mouse&&projection.offset(...mouse)
-    const center=rig.frame(player,game.input,viewport,dt,assist,pointer,displayPoint)
+    const focus=assist&&!mouse&&leapPlan(game)?.center
+    const center=rig.frame(player,game.input,viewport,dt,assist,pointer,displayPoint,focus)
     cx=center.x;cy=center.y
     game.audioView={x:cx,y:cy,halfWidth:viewport.width/2}
   }
@@ -2119,6 +2122,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     if(hudMoved||enemyHud?.moved)measureHud()
     const shotGuide=globalGuide(game,hidden),longShot=shotGuide?.hit
+    const leap=leapPlan(game,hidden),leapHit=leapForecast(game,leap,hidden)
     const judgment=judgmentPreview(game,hidden)
     const impact=longShot||judgment
     const blast=judgment&&judgmentForecast(game,player,judgment)
@@ -2163,7 +2167,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       ending==null&&game.input.spectator)
     const range=ending==null?rangePose(game):undefined
     const indicator=!impact&&skillRing(game)
-    const areas=!impact&&(castAreas(game,displayPoint)??swingGuide(game,marker,displayPoint))
+    const areas=!impact&&(castAreas(game,displayPoint,leap)??swingGuide(game,marker,displayPoint))
     const crosshair=!impact&&precisionPose(game,displayPoint)
     if(renderer){
       placeAreas(areas)
@@ -2262,7 +2266,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     const flashPoint=game.input.preview&&!game.input.cancel&&!game.input.castError&&player.common==='flash'&&
       game.input.shape===shape(player.hero,3,'flash')&&!game.replay&&canUseCommon(game,player)&&flashLanding(player,game.input.preview)
-    const threats=threatSnapshot(t,flashPoint)
+    const threats=threatSnapshot(t,flashPoint,leap)
     const {tower,pit}=threats
     for(const boss of dangerSources(game)){
       const zone=boss.impact
@@ -2534,8 +2538,17 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       drawAim(ctx,screen(player),s,aspect,spec,aim,player)
       ctx.restore()
     }
-    if(groundAim&&game.input.castTarget&&(player.hero.id===166||player.hero.id===129)&&spec===shape(player.hero,2))
-      ring(...screen(game.input.castTarget),2*s,'#ffda72',3)
+    if(groundAim&&game.input.castTarget&&(player.hero.id===166||player.hero.id===129)&&spec===shape(player.hero,2)){
+      ring(...screen(game.input.castTarget),2*s,leap?.out?'#ffab94':'#ffda72',3)
+      if(leap?.end){
+        // The inner ring marks the caster's feet at landing.
+        ctx.save()
+        ring(...screen(leap.end),.45*s,'#09222f',4)
+        ring(...screen(leap.end),.45*s,'#b9fcff',2)
+        ctx.restore()
+        for(const v of leapHit.splash.keys())if(v!==leap.target)ring(...screen(v),1.4*s,'#9ffff7',2)
+      }
+    }
     if(drawShadow&&!hidden.has(player)&&player.hiddenUntil>t&&!aim)
       drawShadow(ctx,screen(player),s,aspect,player.detected)
     const smiteAim=aim&&!game.input.cancel&&!game.input.castError&&player.common==='smite'&&
@@ -2843,7 +2856,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         ctx.strokeStyle=color;ctx.lineWidth=thickness;ctx.stroke()
       }else ring(...screen(v),s*(strong?1.6:1.25),color,thickness)
     }
-    const trails=shotGuide?.trails||judgment?.trails
+    const trails=shotGuide?.trails||judgment?.trails||leapHit?.trails
     if(trails)for(const {target,p,inside} of trails)markStride(target,p,inside)
     if(groundAim&&(game.settings.groupAim||game.settings.leadAim)&&groundSpell(player.hero,spec))
       areaHighlights(game,spec,previewCenter(game,spec,aim),hidden,markHero,markStride)
@@ -3030,7 +3043,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     root.classList.toggle('leaping',!!player.leap||!!player.halberd||!!player.excalibur||!!player.dianMotion&&player.action==='Spell3'||player.beam>t&&h<420)
     for(const b of sorted){
       const ctx=hud
-      drawHealth(ctx,b,longShot?.target===b.u?longShot.forecast:longShot?.splash?.get(b.u)??blast?.splash.get(b.u)??finishers?.find(hit=>hit.target===b.u))
+      const impactHit=longShot?.target===b.u?longShot.forecast:longShot?.splash?.get(b.u)??blast?.splash.get(b.u)
+      drawHealth(ctx,b,impactHit??leapHit?.splash?.get(b.u)??finishers?.find(hit=>hit.target===b.u))
       if(b.timer)fx.time.timer(ctx,b.timer,b.x,b.y-b.timerTop,reduced.matches)
       attributes.draw(ctx,b)
       will?.draw(ctx,b)
@@ -3842,7 +3856,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     saveBarFrame(hidden)
     if(flat&&adaptive&&ending==null)adaptive.painted()
     return {healing,healingAim,smiteAim,smiteIdle,timing,finish,pursuit,flashGuide:flashPoint&&landingPlan,
-      echoHint:echo?.hint,shotHint:longShot?.forecast?shotCaption(longShot.forecast):blast?.hint??echo?.hint}
+      echoHint:echo?.hint,shotHint:longShot?.forecast?shotCaption(longShot.forecast):blast?.hint??leapHit?.hint??echo?.hint}
   }
   function dewIcon(y){
     const size=flowers?Math.max(23,s):Math.max(23,s*1.85)

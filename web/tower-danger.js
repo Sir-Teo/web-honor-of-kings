@@ -94,7 +94,7 @@ export function rangeHint(g,path){
   }
 }
 
-export function towerDanger(g,landing){
+export function towerDanger(g,landing,leap){
   const u=g.player
   if(g.replay||g.winner!=null||!u.hp||g.settings.shotWarnings===false)return
   let threat
@@ -103,7 +103,7 @@ export function towerDanger(g,landing){
     const next=nextThreat(g,d)
     if(next&&(!threat||next.at<threat.at))threat=next
   }
-  const path=landing?{end:landing,airborne:true}:skillPath(g)
+  const path=landing?{end:landing,airborne:true}:skillPath(g,leap)
   if(path){
     const hint=rangeHint(g,path)
     if(hint){

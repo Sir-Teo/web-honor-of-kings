@@ -127,6 +127,11 @@ export function tracksExcalibur(g,u,target,at){
   return !lost&&targetable(target,at,life)&&!g.concealed(target,u.team)&&dist(center,target)<=shape(u.hero,2).reach
 }
 
+export function swordProgress(age){
+  const f=age+1e-8>=excaliburContact?1:Math.max(0,(age-leapStart)/leapDuration)
+  return f*f*(3-2*f)
+}
+
 export function advanceExcalibur(g,u){
   const leap=u.excalibur
   const {start,from,center,target,land}=leap
@@ -142,13 +147,13 @@ export function advanceExcalibur(g,u){
       leap.lost=true
     else {center.x=target.x;center.y=target.y}
   }
-  const f=g.time+1e-8>=start+excaliburContact?1:Math.max(0,(g.time-start-leapStart)/leapDuration)
+  const f=swordProgress(g.time-start)
   const dx=center.x-from.x,dy=center.y-from.y,d=Math.hypot(dx,dy)
   if(d>0){
     u.face={x:dx/d,y:dy/d}
     if(u.castMotion)u.castMotion.yaw=Math.atan2(dx,dy)
   }
-  Object.assign(u,excaliburLanding(from,center,f*f*(3-2*f)))
+  Object.assign(u,excaliburLanding(from,center,f))
   if(f===1){
     u.walkFrom=start+excaliburContact
     u.excalibur=null

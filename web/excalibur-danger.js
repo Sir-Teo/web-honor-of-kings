@@ -30,7 +30,7 @@ export function excaliburImpact(g,u,h,point=h){
 
 // The launch check precedes the first burn. A locked target takes a
 // separate max-HP hit. Holy Mark can proc on each damaging contact.
-function sealHits(u,h,source,at,launch,primary,burn,add,attackPoint){
+export function sealHits(u,h,source,at,launch,primary,burn,add,attackPoint){
   const hit={u,source,at,attackPoint,magic:true,slot:2,spell:true}
   const marked=h.holyMark?.owner===u&&h.holyMark.until>at
   function mark(){

@@ -7,6 +7,7 @@ export const stompShock=outburst.shock/1000,stompFracture=outburst.fracture/1000
 export const leapStart=fury.start/1000,leapRetreat=fury.retreat/1000
 export const leapTime=(fury.dash+fury.travel)/1000,leapOffset=fury.offset/1000
 export const leapImpact=fury.impact/1000,leapHit=leapTime+fury.delay/1000
+export const leapActive=fury.active/1000
 export const leapWidth=fury.width/2000,leapDepth=fury.depth/2000
 export const leapForward=fury.forward/1000
 const lift=fury.lift/1000,dash=fury.dash/1000

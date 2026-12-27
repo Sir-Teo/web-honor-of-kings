@@ -1,6 +1,5 @@
 import {areaLanding,shape as skillShape} from './aim.js'
-import {excaliburLanding} from './arthur.js'
-import {leapArea,leapBack} from './dian-wei.js'
+import {leapPlan} from './leap-plan.js'
 import {sweepPoint} from './dash-sweep.js'
 import {tremorPoint} from './lian-po.js'
 import {ramTravel,tremorStart,tremorTravel} from './lian-po-timing.js'
@@ -42,7 +41,7 @@ function vaultSteps(u,v,path){
 
 // Read the same aim snapshot the player sees. Never search for a
 // new target here, especially on a vault that can intercept a hidden unit.
-export function skillPath(g){
+export function skillPath(g,leap){
   const {player:u,input}=g
   const {shape,preview,castTarget:target,dashPath:path}=input
   if(!preview||!shape||input.cancel||input.castError||input.skillIndicator?.approach!=null)return
@@ -74,10 +73,9 @@ export function skillPath(g){
     return {end,steps:sample(tremorStart+tremorTravel,t=>tremorPoint(leap,t)).filter(p=>open(p.x,p.y))}
   }
   if(!g.canFocus(target))return
-  if(id===166)return {end:excaliburLanding(u,target)}
-  if(id===129){
-    const {dir,end}=leapArea(u,target)
-    return {via:[leapBack(u,dir)],end}
+  if(id===166||id===129){
+    const plan=leap??leapPlan(g)
+    if(plan?.end)return {end:plan.end,steps:plan.steps}
   }
   if(id===174)return {end:{x:target.x,y:target.y},returns:true}
 }

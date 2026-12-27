@@ -623,6 +623,10 @@ Hold **Q** or **E** with Lu Bu, or drag the corresponding skill on touch. The br
 
 When you drag Arthur’s or Dian Wei’s ultimate, the gold ring marks the enemy selected for the jump. Release without moving to keep the last marked enemy, even if another unit crosses the landing point before the next frame. A final swipe can pick a different enemy. Return to the center of the wheel for normal tap targeting. If the marked enemy dies, disappears or leaves reach before launch, the cast cancels without spending mana or starting the cooldown.
 
+The small cyan ring marks where your hero should land. **Hit in** includes the queue delay and shows the selected hero’s estimated HP after impact. Health bars also show the expected loss for other visible heroes in the strike. Arthur’s estimate covers the sword and first seal burn. Dian Wei’s includes the Rage he gains by removing control effects.
+
+With **Lead moving targets** on, Arthur’s circle follows the runner’s projected position. Dian Wei commits to the rectangle when he launches. A coral diamond and **Likely miss** mean the runner should clear that rectangle. A turn or stop can change the result. Try each ultimate against **Practice → Targets → Strafe → Solo** and compare the estimate with the damage report.
+
 Circular spells and cones appear beneath the characters. Arthur’s ultimate follows the targeted enemy, while Dian Wei’s marks the point where his leap stops. Wang Zhaojun’s shield burst stays centered on her when she moves the storm. For Wuyan and Hou Yi the inner circle follows the outer one.
 
 The [APK checks](assets.md#check-against-the-apk) cover the `Circle_01A` LOD3 and LOD4 prefabs, `Sector_90A`, `Sector_120A` and `Sector_180` in 12.1.1.10. The exporter projects their UVs, vertex alpha and original emitter sizes once. The detached ASTC sheet is a visual match to `YH_B2_02`. Both renderers scale the outer rim to the hit radius. WebGL uses depth-tested planes and Canvas draws the same projections before the characters. The browser sets the ground height and relative opacity.

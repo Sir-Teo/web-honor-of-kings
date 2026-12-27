@@ -19,7 +19,7 @@ function bounded({x,y,origin},width,height,out={}){
 export function cameraRig(){
   let dx=0,dy=0
   function reset(){dx=dy=0}
-  function frame(hero,input,{width,height,portrait,leftClearance=0},dt,assist,mouse,point=u=>u){
+  function frame(hero,input,{width,height,portrait,leftClearance=0},dt,assist,mouse,point=u=>u,skillFocus){
     const {camera,spectator}=input
     // Only manual camera positions use strict map bounds. A hero can be
     // standing on the very edge or even beyond it at the fountain.
@@ -71,7 +71,13 @@ export function cameraRig(){
       const weight=mouse?clamp(aim.distance/6,0,1):clamp((aim.fraction??1)*1.5,0,1)
       // A queued skill can launch several units ahead. Frame its endpoint
       // while keeping the same edge limits around the current player.
-      if(origin!==player){
+      if(skillFocus&&!mouse){
+        // A targeted touch gesture picks an enemy. Frame the committed
+        // strike even when the drag itself falls well short of it.
+        const rx=skillFocus.x-player.x,ry=skillFocus.y-player.y
+        distance=Math.hypot(rx,ry)
+        aim={x:rx/(distance||1),y:ry/(distance||1)}
+      }else if(origin!==player){
         const rx=origin.x-player.x+aim.x*distance,ry=origin.y-player.y+aim.y*distance
         distance=Math.hypot(rx,ry)
         aim={x:rx/(distance||1),y:ry/(distance||1)}

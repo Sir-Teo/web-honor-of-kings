@@ -68,19 +68,30 @@ export function leapBack(start,dir){
   return destination(start,{x:start.x-dir.x*leapRetreat,y:start.y-dir.y*leapRetreat})
 }
 
-function inLeapArea({center,dir},p){
+export function inLeapArea({center,dir},p){
   const x=p.x-center.x,y=p.y-center.y
   return Math.abs(x*dir.x+y*dir.y)<=leapDepth+1e-8&&
     Math.abs(x*dir.y-y*dir.x)<=leapWidth+1e-8
 }
 
+// The cast turns existing control into Rage before snapshotting power.
+// A preview consumes the same effects on a copy, never on the actor.
+function breakControl(u,t){
+  const hard=Number(u.stun>t)+Number(u.silence>t)
+  clearControl(u)
+  gainRage(u,t,2*hard+clearSlows(u,t))
+}
+
+export function furyPower(u,t){
+  const copy=Object.create(u)
+  breakControl(copy,t)
+  return dianDamage(copy,2,t)
+}
+
 export function castDian(g,u,i,{start,target,hit,color}){
   const t=g.time
-  const hard=Number(u.stun>t)+Number(u.silence>t)
   clearDread(u)
-  clearControl(u)
-  const soft=clearSlows(u,t)
-  gainRage(u,t,2*hard+soft)
+  breakControl(u,t)
   if(!i){
     // Refresh the basic attack without cancelling another skill's recovery.
     u.next=t

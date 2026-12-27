@@ -1,0 +1,197 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {dist} from '../web/kits.js'
+import {castAreas} from '../web/ground-aim.js'
+import {skillPath} from '../web/movement-preview.js'
+import {towerDanger} from '../web/tower-danger.js'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {shape} from '../web/aim.js'
+import {leapPlan} from '../web/leap-plan.js'
+import {leapForecast} from '../web/leap-forecast.js'
+import {requestSkill} from '../web/skill-buffer.js'
+import {travel} from '../web/nav.js'
+const hero=id=>heroes.find(h=>h.id===id)
+const east={x:1,y:0,distance:6},south={x:0,y:1}
+function duel(id,speed=0,direction=south){
+  const g=new Match(hero(id),{leadAim:true,autoAttack:false,arcana:{}},null,heroes,null,'Standard',null,hero(167))
+  const [u,v]=g.heroes,hidden=new Set()
+  g.time=20
+  Object.assign(u,{x:44,y:50,ranks:[1,1,1],level:4,nextShop:100})
+  Object.assign(v,{x:50,y:50,hp:5000,max:5000,shield:0,nextShop:100,revealed:40})
+  g.wave=Infinity
+  g.defend=g.bot=()=>{}
+  const track=(e,pace,dir)=>e.observed={life:e.life,at:g.time,x:e.x,y:e.y,dx:dir.x,dy:dir.y,speed:pace}
+  track(v,speed,direction)
+  Object.assign(g.input,{shape:shape(u.hero,2),preview:east,castTarget:v})
+  function preview(){
+    const plan=leapPlan(g,hidden)
+    return {plan,...leapForecast(g,plan,hidden)}
+  }
+  function cast(){
+    return requestSkill(g,2,east,null,{skill:2,target:v,life:v.life})
+  }
+  function step(){
+    g.tick(1/30)
+    if(speed&&!(v.stun>g.time))travel(v,direction,speed/30)
+  }
+  return {g,u,v,hidden,preview,track,cast,step}
+}
+
+const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,a+' vs '+b)
+for(const id of [166,129]){
+  const sword=id===166,name=hero(id).name
+  test(name+' shares landing, contact and damage with the actual moving cast across queue delays',()=>{
+    for(const speed of [0,1,4])for(const wait of [0,6,12]){
+      const {g,u,v,preview,cast,step}=duel(id,speed)
+      if(wait)u.shotReady=g.time+wait/30
+      const {plan,hint,splash}=preview()
+      const mark=splash.get(v),hit=sword||speed<2
+      assert.equal(!!mark,hit)
+      assert.equal(hint.startsWith('Likely miss'),!hit)
+      assert.equal(plan.frames[0].n,wait+(sword?11:18))
+      const path=skillPath(g)
+      close(dist(path.end,plan.end),0)
+      close(dist(castAreas(g,undefined,plan)[0].point,plan.center),0)
+      assert.ok(cast())
+      assert.equal(!!g.input.bufferedSkill,!!wait)
+      let at
+      for(let n=1;n<=plan.frames.at(-1).n;n++){
+        step()
+        if(n>wait)close(dist(u,path.steps[n-wait-1]??path.end),0)
+        if(v.taken)at??=g.time
+      }
+      assert.equal(at,mark?.at)
+      close(v.hp,mark?.remaining??5000)
+    }
+  })
+
+  test(name+' respects guards, Shroud, shields and lethal damage without touching live defenses',()=>{
+    for(const key of ['guard','shroud','shield','lethal','recall']){
+      const {g,u,v,preview,cast,step}=duel(id)
+      if(key==='guard')g.practice.guard.add(v)
+      if(key==='shroud')v.shroud=21
+      if(key==='shield')Object.assign(v,{shield:2000,shieldUntil:21})
+      if(key==='lethal')v.hp=20
+      if(key==='recall')v.recall=20.2
+      const {hp,shield,shroud}=v,seed=g.seed,mana=u.mana
+      const {splash,plan}=preview()
+      const hit=splash.get(v)
+      if(key==='lethal')assert.ok(hit.lethal)
+      else assert.equal(hit.protection,{guard:'Immune',shroud:'Shroud',shield:'Shielded',recall:'Recall'}[key])
+      assert.deepEqual([v.hp,v.shield,v.shroud,u.mana,g.seed],[hp,shield,shroud,mana,seed])
+      assert.ok(cast())
+      for(let i=0;i<plan.frames[0].n;i++)step()
+      if(key==='recall')assert.equal(v.taken,0)
+      else close(v.hp,hit.remaining)
+    }
+  })
+
+  test(name+' never reranks a held target or uses unseen motion',()=>{
+    const {g,u,v,preview,hidden}=duel(id,4)
+    const first=preview()
+    assert.equal(first.plan.target,v)
+    assert.equal(first.trails.length,1)
+    g.settings.leadAim=false
+    assert.equal(preview().trails.length,0)
+    close(preview().plan.center.y,50)
+    g.settings.leadAim=true
+    v.observed.at-=.3
+    assert.equal(preview().trails.length,0)
+    hidden.add(v)
+    assert.ok(!preview().plan)
+    hidden.clear()
+    for(const [o,key,value] of [[g.input,'cancel',true],[g.input,'castError','Target lost'],
+      [g,'replay',true],[g,'winner',1],[u,'mana',0],[u.cd,2,25],[u.ranks,2,0],[u,'hp',0],
+      [v,'hp',0],[v,'invulnerable',21],[u,'shotReady',21]]){
+      if(key==='mana'&&!u.hero.cost[2])continue
+      const old=o[key]
+      o[key]=value
+      assert.ok(!preview().plan,key)
+      o[key]=old
+    }
+  })
+
+  test(name+' withdraws a landing when the marked target will leave reach during recovery',()=>{
+    const {g,u,v,preview,step,cast}=duel(id,6,east)
+    v.x=u.x+shape(u.hero,2).reach-.3
+    v.observed.x=v.x
+    u.shotReady=g.time+.3
+    const {plan,hint}=preview(),mana=u.mana
+    assert.ok(plan.out)
+    assert.equal(hint,'Out of range at release')
+    assert.ok(!castAreas(g,undefined,plan)&&!skillPath(g))
+    assert.ok(cast())
+    for(let n=0;n<10;n++)step()
+    assert.equal(u.mana,mana)
+    assert.equal(v.taken,0)
+    assert.ok(!g.input.bufferedSkill)
+  })
+}
+
+test('Fury accounts for control breaks before damage and preserves live Rage during the preview',()=>{
+  const {g,u,v,cast,preview,step}=duel(129)
+  Object.assign(u,{stun:21,silence:21,slow:21,campSlow:21,campStacks:2,rage:0,rageEnd:0})
+  const {plan,splash}=preview()
+  const damage=320+.9*((u.bonus?.attack||0)+6*(14+u.level))
+  close(splash.get(v).remaining,v.hp-damage)
+  assert.deepEqual([u.stun,u.silence,u.slow,u.campSlow,u.rage],[21,21,21,21,0])
+  assert.equal(plan.frames[0].n,18)
+  v.immune=21
+  assert.ok(cast())
+  for(let n=0;n<18;n++)step()
+  close(v.taken,damage)
+  assert.equal(u.rage,6)
+})
+
+test('the active axe can catch a second hero on its last tick and skips the next arrival',()=>{
+  for(const [tick,inside] of [[23,true],[24,false]]){
+    const {g,u,v,preview,cast,track,step}=duel(129)
+    const w=g.makeHero(hero(166),1,1)
+    Object.assign(w,{x:51,y:50-1.25-(tick-1)*.1,hp:5000,max:5000,shield:0,revealed:40})
+    g.heroes.push(w)
+    g.units.push(w)
+    track(w,3,south)
+    const {splash,hint}=preview()
+    assert.equal(splash.has(w),inside)
+    assert.equal(hint.endsWith('+1 hero'),inside)
+    assert.equal(splash.get(v).at,20.6)
+    if(inside)close(splash.get(w).at,20+tick/30)
+    assert.ok(cast())
+    for(let i=0;i<24;i++){step();travel(w,south,.1)}
+    assert.equal(w.taken>0,inside)
+    if(inside)close(w.hp,splash.get(w).remaining)
+    assert.equal(u.rage,inside?2:1)
+  }
+})
+
+test('the sword follows a runner into a second hero, whose health preview includes only the burn',()=>{
+  const {g,u,v,preview,cast,step}=duel(166,4)
+  const w=g.makeHero(hero(129),1,1)
+  Object.assign(w,{x:50,y:54,hp:5000,max:5000,shield:0,revealed:40})
+  g.heroes.push(w)
+  g.units.push(w)
+  v.holyMark={owner:u,until:21}
+  const {splash}=preview()
+  assert.equal(splash.size,2)
+  assert.ok(splash.get(w).remaining>splash.get(v).remaining)
+  assert.ok(cast())
+  for(let i=0;i<11;i++)step()
+  close(v.hp,splash.get(v).remaining)
+  close(w.hp,splash.get(w).remaining)
+  assert.ok(w.launchedUntil>g.time)
+})
+
+test('tower preview follows the projected sword landing and reverts when lead is off',()=>{
+  const {g,u,preview,cast,step}=duel(166,6)
+  const tower=g.defenses.find(d=>d.team!==u.team&&d.kind==='tower')
+  Object.assign(tower,{x:49,y:53,range:1.8})
+  const {plan}=preview()
+  assert.equal(towerDanger(g)?.move.label,'In tower range')
+  g.settings.leadAim=false
+  assert.ok(!towerDanger(g)?.move)
+  assert.ok(cast())
+  for(let i=0;i<11;i++)step()
+  close(dist(u,plan.end),0)
+  assert.ok(dist(tower,u)<tower.range)
+})

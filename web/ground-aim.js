@@ -14,14 +14,14 @@ import {lockRange} from './targeting.js'
 import {rangeLayer} from './range-layer.js'
 import {precisionArt,paintGuide} from './precision-art.js'
 
-export function castAreas(g,displayPoint=u=>u){
+export function castAreas(g,displayPoint=u=>u,leap){
   const {player:u,input:i}=g,{shape:spec,preview:v,castTarget:target}=i
   if(!u.hp||g.winner!=null||i.cancel)return
   if(i.precision?.fan&&!i.precision.pending)
     return sector(displayPoint(u),i.precision,{texture:'sector90',reach:lockRange})
   if(!v||!spec||i.dashPath)return
   if(i.skillIndicator?.fan)return sector(displayPoint(u),i.skillIndicator,{texture:'sector90',reach:spec.reach})
-  if(i.castError)return
+  if(i.castError||leap?.out)return
   function sector(point,dir,skill,opacity=1){
     return [{name:skill.texture||'sector200',point,radius:skill.reach,
       angle:Math.atan2(dir.y,dir.x),opacity}]
@@ -55,11 +55,11 @@ export function castAreas(g,displayPoint=u=>u){
   let point
   if(target&&spec===shape(u.hero,2)){
     if(u.hero.id===129){
-      const {center,dir}=leapArea(u,target)
+      const {center,dir}=leap??leapArea(u,target)
       return [{name:'line',point:center,radius:leapWidth,depth:leapDepth,opacity:.8,
         angle:Math.atan2(dir.y,dir.x)-Math.PI/2}]
     }
-    if(u.hero.id===166)point=displayPoint(target)
+    if(u.hero.id===166)point=leap?.center??displayPoint(target)
   }
   point??=previewCenter(g,spec,v)
   add(point,spec.width)

@@ -449,3 +449,15 @@ test('skill follow frames the launch after a dash while preserving the hero and 
   assert.ok(Math.abs(frame({...skill,cancel:true}).x-50)<.001)
   assert.equal(frame({...skill,preview:{x:-1,y:0}}).x,50)
 })
+
+test('touch follow frames the predicted leap while mouse aim and manual views keep their own framing',()=>{
+  const input={shape:{kind:'area',reach:9},preview:{x:0,y:1,distance:2}}
+  const focus={x:59,y:50}
+  const frame=(changes,mouse,assist=true)=>cameraRig().frame(player,{...input,...changes},portrait,1,assist,mouse,undefined,focus)
+  assert.ok(frame().x>52)
+  assert.equal(frame().y,53)
+  assert.equal(frame({cancel:true}).x,50)
+  assert.equal(frame({},null,false).x,50)
+  assert.ok(frame({},{x:-9,y:0}).x<50)
+  assert.equal(frame({camera:{x:28,y:60}}).x,28)
+})
