@@ -447,6 +447,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   meleeHit.src='assets/melee-hit.png'
   meleeCrit.src='assets/melee-crit.png'
   const hammer=active.some(h=>h.id===117||h.id===114)&&hammerEffects(ctx)
+  const hasSpin=!!hammer||active.some(h=>h.id===193)
   const hasDash=active.some(h=>h.id===105||h.id===129||h.id===153||h.id===193||h.id===537||h.id===538)
   const hasYu=active.some(h=>h.id===174)
   const hasFan=active.some(h=>h.id===106)
@@ -1312,7 +1313,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     defenseCache.arrival=active?channelForecast(game):undefined
     defenseCache.ground=active&&warn?groundWarning(game,flashPoint):undefined
     defenseCache.field=active&&warn?fieldWarning(game,flashPoint):undefined
-    defenseCache.spin=active&&warn&&hammer?spinDanger(game,player):undefined
+    defenseCache.spin=active&&warn&&hasSpin?spinDanger(game,player):undefined
     defenseCache.shot=active&&warn?shotWarning(game):undefined
     return defenseCache
   }
@@ -1605,14 +1606,20 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         }else labels.push(fieldName(f)+' · '+pulseLabel(remainingPulses(player,f)))
       }
     }
-    if(hammer&&!game.replay&&game.winner==null){
+    if(hasSpin&&!game.replay&&game.winner==null){
       const danger=threats.spin
       if(danger){
         const {first,edge,count,exit}=danger
-        const title=first.hammer?(edge?'Hammer edge':'Hammer'):'Mech spin'
-        labels.push(title+' · '+pulseLabel(count))
+        if(first.warrior){
+          const title=first.blast?'Armor blast':'Armor burn'
+          labels.push((flashPoint?'Here · ':'')+title+' · '+impactCountdown(first.at,t))
+          ring(...screen(first.center),first.radius*s,'#ff735e',2)
+        }else{
+          const title=first.hammer?(edge?'Hammer edge':'Hammer'):'Mech spin'
+          labels.push(title+' · '+pulseLabel(count))
+        }
         exitMarker??=drawExitMarker(px,py,exit)
-        if(first.center!==first.u){
+        if(first.hammer&&first.center!==first.u){
           ring(...screen(first.center),first.radius*s,'#ff735e',2)
           ring(...screen(first.center),hurricaneHammer.inner*s,'#ffb496ad',1)
         }

@@ -75,7 +75,7 @@ export function skillThreats(g,h,add){
   }
   // Match.tick resolves claw and slam, then the mech spin. Wuyan's
   // hammer follows the mech impacts even if her hero is listed first.
-  let hammer,hasVault=false,hasQueuedDash=false,hasBeam=false,hasFan=false,hasSunBin=false,hasThunder=false
+  let hammer,warrior,hasVault=false,hasQueuedDash=false,hasBeam=false,hasFan=false,hasSunBin=false,hasThunder=false
   const heroes=g.heroes
   for(let i=0;i<heroes.length;i++){
     const u=heroes[i]
@@ -102,6 +102,7 @@ export function skillThreats(g,h,add){
         add({at,u,power:p.damage,slot:0,spell:true,requiresContact:true,shot:p,source:p})
     }
     if(u.hurricane&&visible(u,u))hammer=u
+    if(u.warrior&&visible(u,u))warrior=u
     if(u.rising>t&&visible(u,u))risingThreats(g,h,u,hidden,add)
     if(!(u.mechJump||u.claw||u.mechSpin)||!visible(u,u))continue
     // Liu Shan's empowered attack checks physical immunity before
@@ -119,6 +120,8 @@ export function skillThreats(g,h,add){
     if(u.mechSpin)spinThreats(g,u,h,horizon,add)
   }
   if(hammer)spinThreats(g,hammer,h,horizon,add)
+  // The armor pulses are queued after the hero motion pass.
+  if(warrior)spinThreats(g,warrior,h,horizon,add)
   // Cleave enqueues a basic hit. Skills such as Outburst can trigger
   // Shroud on the same tick before the match resolves those shots.
   let cleaves

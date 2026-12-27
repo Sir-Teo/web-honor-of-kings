@@ -33,6 +33,7 @@ const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 export const armorBonus=u=>50+50*u.ranks[2]
 export const armorAttack=(u,t)=>u.armorUntil>t?armorBonus(u):0
 export const armorBlock=u=>30+30*u.ranks[2]
+export const burnPower=(cast,armor)=>50+cast.rank*25+.16*(cast.baseBonus+armor)
 export function kaizerFlatMove(u,t){
   const rested=bladeRested(u,t)?bladeSpeed(u):0
   return rested+(u.armorUntil>t?50:0)
@@ -103,6 +104,9 @@ export function castKaizer(g,u,i,{start,v,shift,hit,color,restore}){
   }
   u.busy=advanceTime(t,warriorRecovery)
   const transform=u.summoning=advanceTime(t,transformDelay)
+  // Recasts replace the entire schedule. Freeze the blast at cast time
+  // and the burn bonus when the armor actually equips.
+  const warrior=u.warrior={transform,life:u.life,count:0,rank,baseBonus,blast:250+rank*125+.25*baseBonus}
   g.later(u,transformDelay,()=>{
     if(!u.hp||u.summoning!==transform)return
     u.armorUntil=advanceTime(transform,armorDuration)
@@ -110,8 +114,11 @@ export function castKaizer(g,u,i,{start,v,shift,hit,color,restore}){
     if(u.armorHealth){u.max-=u.armorHealth;u.hp=Math.min(u.hp,u.max)}
     u.armorHealth=500+rank*250
     u.hp+=u.armorHealth;u.max+=u.armorHealth
+    warrior.burn=burnPower(warrior,armorAttack(u,g.time))
     const pulse=(damage,style='pulse')=>{
       if(!u.hp||u.summoning!==transform)return
+      warrior.count++
+      if(warrior.count*burnInterval>armorDuration)u.warrior=null
       const radius=style==='transform'?blastRadius:burnRadius
       g.effect('ring',u,u,color,.4,radius).kaizer=style
       for(const e of g.enemies(u,radius))if(unit(e)){
@@ -122,10 +129,9 @@ export function castKaizer(g,u,i,{start,v,shift,hit,color,restore}){
         if(blast&&(hp>e.hp||shield>shieldTotal(e,g.time)||veil>e.veil))contact(g,e,'193-impact')
       }
     }
-    pulse(250+rank*125+.25*baseBonus,'transform')
-    const burn=50+rank*25+.16*(baseBonus+armorAttack(u,g.time))
+    pulse(warrior.blast,'transform')
     for(let age=burnInterval;age<=armorDuration;age+=burnInterval)
-      g.later(u,transform+age-g.time,()=>pulse(burn))
+      g.later(u,transform+age-g.time,()=>pulse(warrior.burn))
   })
 }
 

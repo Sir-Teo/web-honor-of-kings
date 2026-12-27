@@ -1,4 +1,4 @@
-import {spinFrames,spinPower,visibleSpin,escapesSpin} from './spin-contacts.js'
+import {spinFrames,spinPower,visibleSpin,escapesSpin,spinSource,exposedToSpin} from './spin-contacts.js'
 import {dist} from './kits.js'
 import {clearLine} from './nav.js'
 import {reacted} from './difficulty.js'
@@ -8,7 +8,9 @@ import {exposed} from './bot-common.js'
 // Evaluate the actual contacts along each escape. An attempted escape
 // through Wuyan's rim can cost more HP than staying inside for one hit.
 function escape(g,h,frames,standing,manual){
-  const last=frames.at(-1)
+  // Aim for the outer blast boundary while it is still a threat.
+  // Stopping just beyond the smaller burn circle can waste a clean exit.
+  const last=frames[0].blast?frames[0]:frames.at(-1)
   const center=last.center
   const from=dist(h,center)>.01?Math.atan2(h.y-center.y,h.x-center.x):
     Math.atan2(h.spawn.y-h.y,h.spawn.x-h.x)
@@ -45,11 +47,11 @@ export function spinDanger(g,h,dt){
   const heroes=g.heroes
   for(let i=0;i<heroes.length;i++){
     const u=heroes[i]
-    const spin=u.hurricane||u.mechSpin
+    const spin=spinSource(u)
     if(!spin||!visibleSpin(g,u,h))continue
     if(dt!=null&&!reacted(g,h,spin,dt))continue
     const remaining=spinFrames(g,u)
-    const frames=remaining?.filter(f=>!(h.invulnerable>f.at||h.immune>f.at||h.untargetableUntil>f.at))
+    const frames=remaining?.filter(f=>exposedToSpin(h,f))
     if(!frames?.length||escapesSpin(h,frames))continue
     let standing=0,first,edge=false
     for(const frame of frames){

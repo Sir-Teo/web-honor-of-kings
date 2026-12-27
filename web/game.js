@@ -1338,7 +1338,7 @@ export class Match{
     v.hurricane=v.hammerDash=null
     v.earth=v.spinBarrier=v.hammer=0
     if(v.hero?.id===193)v.empowered=0
-    v.blade=v.tempestDash=null;v.summoning=v.brand=0;v.fan=null;v.meteorUntil=v.breeze=0
+    v.blade=v.tempestDash=v.warrior=null;v.summoning=v.brand=0;v.fan=null;v.meteorUntil=v.breeze=0
     cancelTeleport(v)
     v.dewUntil=v.sharedDewUntil=0
     if(v.hero)v.mirrorUntil=v.mirrorRevealedUntil=0

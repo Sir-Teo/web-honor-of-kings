@@ -13,7 +13,7 @@ import {coversStrike} from './strike-shapes.js'
 import {dist} from './kits.js'
 import {fanPath,fanArrival} from './fan-contacts.js'
 import {beamHits,beamGap,pulsesLeft,pulseAt} from './beam.js'
-import {spinFrames,spinPower,visibleSpin} from './spin-contacts.js'
+import {spinFrames,spinPower,visibleSpin,exposedToSpin} from './spin-contacts.js'
 import {fireLaneHit,barrageHits} from './barrage-contacts.js'
 import {cinderContact,cinderFrames,cinderHits} from './cinder-contacts.js'
 
@@ -51,6 +51,12 @@ function movingSpells(g,h,point,consider){
     const smash=u.claw||u.mechJump
     if(visibleSpin(g,u,h)||smash&&!g.concealed(u,h.team)&&inSight(g,u,h.team,h)){
       const frames=spinFrames(g,u)??[]
+      if(u.warrior){
+        const first=p=>frames.find(f=>exposedToSpin(h,f)&&spinPower(f,p))
+        const before=first(h),after=first(point)
+        compare(before?.blast?'blast':'burn',after?.blast?'In blast':'In burn',before?.at,after?.at)
+        continue
+      }
       // Overcharge can land during a spin. A single Shroud must not
       // erase both the slam and a later pulse outside its immunity.
       if(smash){

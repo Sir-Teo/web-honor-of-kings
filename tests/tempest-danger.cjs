@@ -4,7 +4,7 @@ const skillGesture=require('./skill-gesture.cjs')
 const webgl=process.env.WEBGL==='1'
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
-async function check(browser,width,height){
+async function check(browser,width,height,warrior=false){
   const touch=width<1000,flash=touch&&width!==320
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
@@ -26,13 +26,13 @@ async function check(browser,width,height){
       return drawImage.call(this,img,...args)
     }
     c.fillText=function(label,...args){
-      if(/^(Here · |Blade Tempest · |Tempest launch · |In Tempest|Clears Tempest|In Blade Tempest|Clears Blade)/.test(label))guides.push(label)
+      if(/^(Here · |Armor blast · |Armor burn · |In blast|Clears blast|In burn|Clears burn|Blade Tempest · |Tempest launch · |In Tempest|Clears Tempest|In Blade Tempest|Clears Blade)/.test(label))guides.push(label)
       return fillText.call(this,label,...args)
     }
   },webgl)
   const press=s=>touch?p.tap(s):p.click(s)
   const capture=async name=>{
-    if(process.env.CAPTURE)await p.screenshot({path:'.work/tempest-'+name+'-'+width+'.png'})
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/'+(warrior?'warrior-':'tempest-')+name+'-'+width+'.png'})
   }
   const step=n=>p.evaluate(async n=>{
     while(n-->0)document.querySelector('#practiceStep').click()
@@ -53,16 +53,69 @@ async function check(browser,width,height){
   await press('#training')
   await press('.practiceSpeed [aria-keyshortcuts="1"]')
   await press('#enemyCast')
-  await press('.castSlots [value="1"]')
+  await press('.castSlots [value="'+(warrior?2:1)+'"]')
   const note=()=>p.innerText('.castNotes small')
-  assert.match(await note(),/Launch 0\.50s after cast/)
-  await capture('menu')
-  await press('.castOptions [aria-keyshortcuts=A]')
-  assert.match(await note(),/Launch 0\.50s after cast.*one basic attack.*7 reach/)
-  await press('.castOptions [aria-keyshortcuts=A]')
+  if(warrior){
+    assert.match(await note(),/Blast after 1s within 5 units. Move 0\.7 units closer. Burns every 0\.5s within 3 units./)
+    await capture('menu')
+  }else{
+    assert.match(await note(),/Launch 0\.50s after cast/)
+    await capture('menu')
+    await press('.castOptions [aria-keyshortcuts=A]')
+    assert.match(await note(),/Launch 0\.50s after cast.*one basic attack.*7 reach/)
+    await press('.castOptions [aria-keyshortcuts=A]')
+  }
   await press('.castMenu .gold')
   await p.waitForSelector('#training.casting')
   const guard=()=>p.locator('.spell.s0').getAttribute('aria-description')
+  if(warrior){
+    // Use the stick or keyboard to move inside both radii during the countdown.
+    if(touch){
+      const walk=await skillGesture(p,p.locator('#stick'),touch)
+      await walk.down()
+      await walk.move(34,-34)
+      await step(25)
+      await walk.up()
+    }else{
+      await p.keyboard.down('w')
+      await p.keyboard.down('d')
+      await step(25)
+      await p.keyboard.up('d')
+      await p.keyboard.up('w')
+    }
+    assert.deepEqual(await step(4),[])
+    const blast=await step(1)
+    assert.ok(blast.includes('Armor blast · 1.0s')&&blast.includes('exit'),blast)
+    await capture('blast')
+    if(flash){
+      const {down,move,up}=await skillGesture(p,p.locator('#common'),touch)
+      await down()
+      await move(40,-40)
+      const toward=await step(0)
+      assert.ok(toward.includes('Here · Armor blast · 1.0s')&&toward.includes('In blast · 1.0s'),toward)
+      await capture('unsafe')
+      await move(-40,40)
+      const away=await step(0)
+      assert.ok(away.includes('Clears blast'),away)
+      await capture('clear')
+      await up()
+      assert.deepEqual(await step(1),[])
+      assert.deepEqual(await step(45),[])
+    }else{
+      assert.deepEqual(await step(29),['Armor blast · 0.03s'])
+      assert.ok(!(await guard()).includes('Block'))
+      const burn=await step(1)
+      assert.ok(burn.includes('Armor burn · 0.5s')&&burn.includes('exit'),burn)
+      await capture('burn')
+      assert.ok(!(await guard()).includes('Block'))
+      assert.ok((await step(14)).includes('Armor burn · 0.03s'))
+      assert.ok((await step(1)).includes('Armor burn · 0.5s'))
+    }
+    assert.deepEqual(errors,[])
+    console.log(width,height,webgl?'WebGL':'Canvas',flash?'Armor Flash':'Blast and burn')
+    await p.close()
+    return
+  }
   if(!touch){
     await p.keyboard.down('w')
     await p.keyboard.down('d')
@@ -111,6 +164,8 @@ async function check(browser,width,height){
 ;(async()=>{
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
-    for(const args of webgl?[[844,390]]:[[320,568],[1280,720],[390,844]])await check(browser,...args)
+    const screens=webgl?[[844,390]]:[[320,568],[1280,720],[390,844]]
+    for(const warrior of process.env.WARRIOR?[true]:[false,true])
+      for(const args of screens)await check(browser,...args,warrior)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
