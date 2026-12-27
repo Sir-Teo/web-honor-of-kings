@@ -1,6 +1,6 @@
 import {devaraActions} from './assets/devara-actions.js'
 import {thunderHands,judgmentOrigins} from './assets/shot-origins.js'
-import {dashDuration,echoRise,echoRadius} from './devara-motion.js'
+import {dashDuration,dashTravel,thunderPoint,echoRise,echoRadius} from './devara-motion.js'
 import {judgmentPlan} from './judgment-aim.js'
 import {judgmentStep,judgmentRelease,judgmentRadius,judgmentRecovery} from './judgment.js'
 export {judgmentSpeed,judgmentDelay,judgmentStep,judgmentRadius} from './judgment.js'
@@ -271,8 +271,6 @@ export function castDevara(g,u,i,{start,v,shift,hit,shield,color}){
   })
 }
 
-const dashTravel=(length,age)=>Math.min(length,age*dash.speed/1000)
-
 // The active dash can spend a spell shield before the queued blast.
 // Ignore bodies already swept, and stop if control interrupts the dash.
 export function thunderContact(g,u,v){
@@ -304,9 +302,7 @@ export function advanceThunder(g,u){
   const age=g.time-at
   const from=dist(u,start)
   const travel=dashTravel(length,age)
-  const f=length?travel/length:1
-  u.x=start.x+f*(end.x-start.x)
-  u.y=start.y+f*(end.y-start.y)
+  thunderPoint(start,end,length,age,u)
   if(open(u.x,u.y))dashState.safe={x:u.x,y:u.y}
   const [back,front,width]=edges(dash.box)
   sweep(g,u,start,dir,from+back,travel+front,width,seen,e=>hit(e,1,0,0,false,power))

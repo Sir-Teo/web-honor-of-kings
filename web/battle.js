@@ -91,7 +91,7 @@ import {recallReadout} from './recall-hud.js'
 import {travelReadout} from './travel-hud.js'
 import {field,crystalStart} from './field.js'
 import {art,skillImage} from './heroes.js'
-import {alternateIcons,skillForm,skillTitle,nextRecast} from './skill-form.js'
+import {alternateIcons,skillForm,skillTitle,nextRecast,resolveTiming} from './skill-form.js'
 import {earlierMoves,moveTime,roundedLift,tapSample,trackTap} from './pointer-samples.js'
 import {stickDrag,floatingStick} from './joystick.js'
 import {routeStop,openingWalk} from './route-stop.js'
@@ -1631,7 +1631,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       radius=wheelRadius(settings,pick.id,b.clientWidth,castTouch)
       adjustWheel=castTouch&&i<3&&minimapWheel(pick,i,settings.minimapAim)
       startPreview(i,tap)
-      if(castTouch&&settings.holdSkillInfo&&!chargedSkill(pick.id,i)&&!heldRecast&&!g.canRecast(p,i))tip.hold(i,e.timeStamp)
+      if(castTouch&&settings.holdSkillInfo&&!chargedSkill(pick.id,i)&&!heldRecast&&skillForm(p,i,g.time)?.mode!=='free')tip.hold(i,e.timeStamp)
     }
     function aimSample(e){
       if(e.pointerId!==aimOwner)return
@@ -1865,7 +1865,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const reason=i===3?heldLock(i)||skillCostHint(i)||g.input.castError||(terrainWarning?.blocked&&terrainWarning.text):
       delayHint(i,confirm)?.text||(!form?.mode&&g.input.castError)
     const name=i===3?(common==='smite'&&p.jungle?'Smite Aura':spell.name):skillTitle(pick,i,form)
-    const action=form?.action??(g.input.skillIndicator?.approach!=null?'approach and cast':'cast')
+    const action=form?.action??(form?.mode==='free'?'spend 6 Resolve':g.input.skillIndicator?.approach!=null?'approach and cast':'cast')
     const timer=p.chargingAt!=null?'Auto in '+chargeRemaining(p,g.time)+' · ':''
     const warning=terrainWarning?terrainWarning.text+' · ':timer
     const where=onMap(i)?(mapMouse?'Minimap':'Aim on field or map'):name
@@ -2313,7 +2313,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         nextHud=0
       }
       if(i===3)labelText(shadow.firstChild,cooldownText(p.shadowReady,g.time,settings.skillDecimals)||'')
-      const opening=nextRecast(p,i,g.time)
+      const opening=form?.mode==='free'?(queued===i?null:resolveTiming(g,i)):nextRecast(p,i,g.time)
       const lowMana=i<3&&readouts[i](form,queued===i,keyboard,bindings.skills[i],opening)
       if(sweeps[i](form?.mode?0:end-g.time,duration))nextHud=0
       updateReady(ranked[i],end,form?.mode||opening,acc,lowMana)

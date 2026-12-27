@@ -1,5 +1,6 @@
 import {tempestPath} from './kaizer.js'
 import {tempestDistance} from './kaizer-motion.js'
+import {castOrigin} from './skill-buffer.js'
 import {dashLanding} from './nav.js'
 import {hammerLanding,hammerReach} from './wuyan.js'
 import {commonSkills,flashLanding} from './common.js'
@@ -23,7 +24,6 @@ export function directionalDash(u,i,t){
 export function dashGuide(g,u,i,v,manual){
   if(!directionalDash(u,i,g.time))return
   const straight=distance=>({end:dashLanding(u,v,distance),distance})
-  const strike=distance=>({...strikePath(u,v,distance),distance})
   switch(u.hero.id){
     case 193:{
       const {mid,to}=tempestPath(u,v)
@@ -36,7 +36,10 @@ export function dashGuide(g,u,i,v,manual){
       return path
     }
     case 153:return strikeRoute(u,v)
-    case 537:return strike(skillShape(u.hero,i).reach)
+    case 537:{
+      const distance=skillShape(u.hero,i).reach
+      return {...strikePath(castOrigin(u,i,g.time)??u,v,distance),distance}
+    }
     case 166:
       if(!manual||chargeInRange(g,u))return
       return straight(skillShape(u.hero,i).reach)
@@ -63,10 +66,11 @@ export function landingWarning(player,slot,{preview,shape,dashPath},enabled){
     end=areaLanding(player,shape,preview,distance)
   }
   if(!distance||(!enabled&&end))return
-  const x=player.x+preview.x*distance,y=player.y+preview.y*distance
+  const origin=dashPath?.origin??player
+  const x=origin.x+preview.x*distance,y=origin.y+preview.y*distance
   if(!end)return {point:enabled?{x,y}:undefined,blocked:true,text:'No room to Flash'}
   if(Math.hypot(end.x-x,end.y-y)<=.1)return
-  const actual=rangePoints(Math.hypot(end.x-player.x,end.y-player.y))
+  const actual=rangePoints(Math.hypot(end.x-origin.x,end.y-origin.y))
   const full=rangePoints(distance)
   return {point:{x,y},text:actual<full?'Short landing · '+actual+'/'+full:'Landing shifted'}
 }

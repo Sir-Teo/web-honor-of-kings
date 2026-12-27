@@ -3630,15 +3630,18 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           spec={...spec,reach:reach-tempestDistance+Math.hypot(path.end.x-player.x,path.end.y-player.y),width}
         }
       }
+      // A second Thunderblaze begins where the first dash will stop.
+      const launch=player.hero.id===537&&path?.origin||player
       if(path){
-        const length=Math.hypot(path.end.x-player.x,path.end.y-player.y)
+        if(launch!==player&&dist(launch,player)>.1)ring(...screen(launch),s*.65,'#9defff',2)
+        const length=Math.hypot(path.end.x-launch.x,path.end.y-launch.y)
         if(spec.trail)spec=cloudShape(length)
         if(spec===starShape)spec={...spec,reach:length+starburn.pass.hi-starburn.reach}
         spec={...spec,landing:path.end,sweep:path.sweep}
         if(player.hero.id===538&&length)direction={x:(path.end.x-player.x)/length,y:(path.end.y-player.y)/length}
         if(spec.kind==='dash'||path.v||player.hero.id===105){
           spec.reach=length
-          if(length)direction={x:(path.end.x-player.x)/length,y:(path.end.y-player.y)/length}
+          if(length)direction={x:(path.end.x-launch.x)/length,y:(path.end.y-launch.y)/length}
         }
         if(path.victim)ring(...screen(path.victim),s*(path.victim.hero?1.65:1.25),'#ffda72',3)
       }else if(player.hero.id===166&&spec===shape(player.hero,0))spec={kind:'self',reach:chargeReach}
@@ -3705,7 +3708,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       }
       const flameGuide=flame&&(blink||flame.spec===spec)
       if(!flameGuide&&(!clock||clock.shot)&&!indicator&&spec.kind!=='sector'&&spec.kind!=='area'&&spec.kind!=='box')
-        drawAim(ctx,screen(player),s,aspect,spec,direction,player,!!indicator)
+        drawAim(ctx,screen(launch),s,aspect,spec,direction,launch,!!indicator)
       healingAim=healAim(game,spec)
       if(healingAim){
         const {name,targets}=healingAim

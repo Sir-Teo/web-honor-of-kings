@@ -9,7 +9,7 @@ import {excaliburContact} from './arthur-timing.js'
 import {slamContact} from './mech-timing.js'
 import {open} from './nav.js'
 import {dashDuration} from './devara-motion.js'
-import {tenthsLeft,tickRate} from './match-clock.js'
+import {advanceTime,tenthsLeft,tickRate} from './match-clock.js'
 
 // Deadlines shared by point-blank staff strikes and travelling ones.
 // Queue the next skill through impact even after the staff dash has ended.
@@ -72,7 +72,7 @@ export function skillWait(g){
   const elapsed=Math.max(0,Math.round((t-(q.until-skillWindow))*tickRate))
   const clock={wait:waitLabel(ticks),reason:lock||'Recovering',
     fraction:elapsed/(elapsed+ticks)}
-  if(q.follow&&recastMode(u,q.i,t+ticks/tickRate)!==q.follow)clock.expires=true
+  if(q.follow&&recastMode(u,q.i,advanceTime(t,ticks/tickRate))!==q.follow)clock.expires=true
   return clock
 }
 
@@ -98,18 +98,19 @@ export function skillDelay(g,i){
   const delay={reason:lock||'Recovering',queue,ticks,wait:ticks&&waitLabel(ticks)}
   // A cleanse can still save a short reservation. Warn when waiting
   // out the full lock would cross into another form or lose the cast.
-  if(queue&&follow&&ticks&&recastMode(u,i,t+ticks/tickRate)!==follow)delay.expires=true
+  if(follow&&ticks&&recastMode(u,i,advanceTime(t,ticks/tickRate))!==follow)delay.expires=true
   return delay
 }
 
 // Aim from the landing while a dash is in progress. The hammer slides
 // along terrain, unless a stun will end the dash on the next combat tick.
 export function castOrigin(u,i,t){
-  if(i===1&&u.lightningDash){
+  if(i<2&&u.lightningDash){
     const dash=u.lightningDash
     if(u.stun>t+1/tickRate)return open(u.x,u.y)?u:dash.safe??dash.start
     return dash.end
   }
+  if(i<2&&u.rising>t&&!open(u.x,u.y))return u.landing
   if(i===1&&u.hammerDash&&!(u.stun>t+1/tickRate))return hammerPoint(u,t,Infinity)
   return sweepOrigin(u,i)
 }

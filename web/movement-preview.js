@@ -4,6 +4,8 @@ import {leapArea,leapBack} from './dian-wei.js'
 import {sweepPoint} from './dash-sweep.js'
 import {tremorPoint} from './lian-po.js'
 import {ramTravel,tremorStart,tremorTravel} from './lian-po-timing.js'
+import {recastMode} from './recast.js'
+import {dashDuration,thunderPoint} from './devara-motion.js'
 import {tickRate} from './match-clock.js'
 import {dashLanding,open} from './nav.js'
 import {approachDelay,approachDuration,vaultReach,leapPoint,vaultDuration} from './wukong.js'
@@ -15,6 +17,17 @@ function sample(duration,point){
   const steps=[]
   for(let i=1;i/tickRate<duration-1e-8;i++)steps.push(point(i/tickRate))
   return steps
+}
+
+function thunderSteps(u,t,path){
+  const d=u.lightningDash
+  const age=d?t-d.at:0
+  const steps=d&&!(u.stun>t+1/tickRate)
+    ?sample(dashDuration-age,dt=>thunderPoint(d.start,d.end,d.length,age+dt)):[]
+  // Include the turn itself. A dash back out can still cross tower
+  // range for exactly one tick at the end of the first Thunderblaze.
+  if(d)steps.push(path.origin)
+  return steps.concat(sample(dashDuration,dt=>thunderPoint(path.origin,path.end,path.left,dt)))
 }
 
 function vaultSteps(u,v,path){
@@ -38,9 +51,10 @@ export function skillPath(g){
   if(!path&&!shape.snap&&!(ultimate&&target&&(id===166||id===129||id===174)))return
   // Cloudchaser rebuilds its shape as the charge grows.
   const slot=ultimate?2:shape===skillShape(u.hero,0)?0:1
-  if(!u.ranks[slot]||!g.canRecast(u,slot)&&(u.cd[slot]>g.time||u.mana<u.hero.cost[slot]))return
+  if(!u.ranks[slot]||!recastMode(u,slot,g.time)&&(u.cd[slot]>g.time||u.mana<u.hero.cost[slot]))return
   if(path){
     const {end}=path
+    if(id===537)return {end,steps:thunderSteps(u,g.time,path)}
     if(id===167)return {end,steps:vaultSteps(u,preview,path)}
     if(id===105||id===538&&slot===1){
       const duration=id===105?ramTravel:chase.travel

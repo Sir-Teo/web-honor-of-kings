@@ -48,7 +48,9 @@ export function recastFraction(u,t){
 // Sweep are both free, but have different origins and targeting rules.
 export function recastMode(u,i,t){
   const id=u.hero.id
-  if(id===537&&i<2&&u.ranks[i]&&u.cd[i]>t&&u.resolve===6&&!u.lightningDash&&!(u.rising>t))return 'free'
+  // The six segments reserve the same skill through movement locks.
+  // Match.cast still requires recovery before spending them.
+  if(id===537&&i<2&&u.ranks[i]&&u.cd[i]>t&&u.resolve===6)return 'free'
   if(i!==2)return
   if(id===538)return starMode(u.star,t)
   if(id===142&&beamRemaining(u,t)>0)return 'stop'

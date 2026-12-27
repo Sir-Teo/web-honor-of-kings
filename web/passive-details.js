@@ -75,6 +75,6 @@ export function passiveDetails(u,t=0){
     case 118:return '+'+round(hourglassSpeed(u))+' movement speed'
     case 193:return round((u.atk+armorAttack(u,t))*isolatedMultiplier)+' damage on an isolated basic hit'
     case 110:return round(featherPower(u,u.atk))+' magic damage per basic hit'
-    case 537:return round(enhancedDamage(u))+' bonus damage · '+heal(enhancedHeal(u))+' restored'
+    case 537:return (u.resolve||0)+'/6 Resolve · '+round(enhancedDamage(u))+' bonus damage · '+heal(enhancedHeal(u))+' restored'
   }
 }

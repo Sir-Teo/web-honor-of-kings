@@ -1567,7 +1567,8 @@ export class Match{
     }
   }
   canRecast(u,i){
-    return !!recastMode(u,i,this.time)
+    const mode=recastMode(u,i,this.time)
+    return mode==='free'?!motionBlocksSkill(u,i,this.time):!!mode
   }
   cooldown(u,i){return skillCooldown(u,i,this.time)}
   flashAim(u,aim){

@@ -5,6 +5,16 @@ import {runSeconds} from './locomotion.js'
 import {restTiming,thunderRates} from './assets/hero-transitions.js'
 
 export const dashDuration=devaraActions.dash.duration/1000
+export const dashTravel=(length,age)=>Math.min(length,age*devaraActions.dash.speed/1000)
+
+// Terrain can shorten Thunderblaze without shortening its action lock.
+// Use the exported speed for both the live position and defense checks.
+export function thunderPoint(start,end,length,age,out={}){
+  const f=length?dashTravel(length,age)/length:1
+  out.x=start.x+f*(end.x-start.x)
+  out.y=start.y+f*(end.y-start.y)
+  return out
+}
 
 // The alternate rig accelerates seven attacks. The eighth keeps its
 // own unmodified rate. This affects playback, never attack frequency.

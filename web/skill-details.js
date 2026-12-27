@@ -1,5 +1,5 @@
 import {recastMode,burstDeadline} from './recast.js'
-import {nextRecast,arrowCount} from './skill-form.js'
+import {nextRecast,arrowCount,resolveTiming} from './skill-form.js'
 import {starburn} from './ying-timing.js'
 import {gaoActions} from './assets/gao-actions.js'
 import {secondsLeft,tenthsLeft,pulseLabel} from './match-clock.js'
@@ -178,7 +178,10 @@ function followDetails(p,i,t,mode){
 export function skillSummary(g,i){
   const p=g.player,rank=p.ranks[i]
   const mode=rank&&recastMode(p,i,g.time)
-  if(mode)return ['Rank '+rank,mode==='free'?'Free cast':'Recast · 0 MP',...followDetails(p,i,g.time,mode)].join(' · ')
+  if(mode){
+    const state=mode==='free'?resolveTiming(g,i)?.hint??'Free cast':'Recast · 0 MP'
+    return ['Rank '+rank,state,...followDetails(p,i,g.time,mode)].join(' · ')
+  }
   const opening=rank&&nextRecast(p,i,g.time)
   if(opening)return ['Rank '+rank,opening.hint,'Recast · 0 MP'].join(' · ')
   const detail=[rank?'Rank '+rank:learnHint(p,i)]

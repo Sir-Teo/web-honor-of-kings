@@ -1,4 +1,5 @@
 import {recastMode,recastOpening} from './recast.js'
+import {skillDelay} from './skill-buffer.js'
 import {tenthsLeft} from './match-clock.js'
 import {starburn} from './ying-timing.js'
 
@@ -24,8 +25,21 @@ export function nextRecast(p,i,t){
   return {label,wait,hint:label+' in '+wait}
 }
 
+// Both basic skills draw from one pool. Only an actual cast spends it.
+// During recovery show the first playable tick instead of the base cooldown.
+export function resolveTiming(g,i){
+  if(recastMode(g.player,i,g.time)!=='free')return
+  const delay=skillDelay(g,i)
+  if(!delay)return
+  const label='Free'
+  if(delay.expires)return {label,wait:'At risk',hint:'Free cast may expire'}
+  if(delay.wait)return {label,wait:delay.wait,hint:'Free cast in '+delay.wait}
+  return {label,wait:'Locked',hint:delay.reason}
+}
+
 export function recastHint(p,mode,t){
-  if(!mode||mode==='free')return ''
+  if(!mode)return ''
+  if(mode==='free')return 'Spend 6 Resolve · Keep original cooldown'
   const label=followUps[mode].label
   if(mode==='burst')return label+' · '+arrowCount(p.volley.left)
   const end=mode==='stop'?p.beam:mode==='circle'?p.star.start+starburn.back:p.star.until

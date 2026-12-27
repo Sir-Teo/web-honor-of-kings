@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match,dist} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
+import {requestSkill} from '../web/skill-buffer.js'
 import {shape} from '../web/aim.js'
 import {dashGuide} from '../web/dash.js'
 import {skillPath} from '../web/movement-preview.js'
@@ -154,4 +155,25 @@ test('the spring remains dangerous with the crystal destroyed, including for Fla
   Object.assign(u,{x:94,y:6})
   assert.equal(preview(toward).label,'Enemy fountain')
   assert.deepEqual(towerDanger(g,fountains[1]).flash,{clear:false,label:'Enemy fountain'})
+})
+
+test('chaining Thunderblaze back out of tower range still exposes the turn for one tick',()=>{
+  for(const elapsed of [0,3,5]){
+    const {g,u,tower,preview,at}=scene(537,0)
+    Object.assign(u,at(tower.range+3.45),{resolve:6})
+    assert.ok(g.cast(u,0,toward))
+    for(let n=0;n<elapsed;n++)g.tick(1/30)
+    assert.equal(preview(away)?.label,'Crosses tower range')
+    const path=skillPath(g)
+    assert.equal(path.steps.length,11-elapsed)
+    assert.equal(path.steps.filter(p=>dist(p,tower)<=tower.range).length,1)
+    assert.ok(requestSkill(g,0,away))
+    let locked=false
+    for(const point of [...path.steps,path.end]){
+      g.tick(1/30)
+      assert.ok(dist(u,point)<1e-7)
+      if(tower.focus===u)locked=true
+    }
+    assert.ok(locked&&dist(u,tower)>tower.range)
+  }
 })
