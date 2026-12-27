@@ -1,0 +1,185 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {attackTiming} from '../web/attack-timing.js'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {lastHitGuide} from '../web/attack-hints.js'
+import {lastHitHint,laneContacts} from '../web/lane-impact.js'
+const hero=id=>heroes.find(h=>h.id===id)
+function lane(id=166,d){
+  const g=new Match(hero(id),{autoAttack:false,arcana:{}},null,heroes,null,'Standard',null,hero(152))
+  const u=g.player
+  g.time=60
+  g.wave=Infinity
+  g.defend=()=>{}
+  g.bot=(v,dt)=>{if(v.kind==='minion')Match.prototype.bot.call(g,v,dt)}
+  Object.assign(u,{x:50,y:50,nextShop:100,revealed:100})
+  const creep=(x,hp=45,team=1)=>Object.assign(g.add(team,'minion',{x,y:50},800,10,1.5),{
+    hp,speed:team?3.5:0,lane:1,skin:'warrior'+team,moving:!!team,reward:{gold:42,xp:40}
+  })
+  const m=creep(50+(d??u.range-.03)),ally=creep(m.x+5,800,0)
+  const step=(n=1)=>{while(n-->0)g.tick(1/30)}
+  const press=()=>{
+    Object.assign(g.input,{attack:true,attackPressed:true,attackMode:'minion'})
+    step()
+    g.input.attack=false
+    g.input.attackMode=null
+  }
+  const guide=()=>lastHitGuide(g,g.attackReach(),new Map())
+  return {g,u,m,ally,creep,step,press,guide}
+}
+
+const melee=[166,105,117,123,129,153,167,193,114,538]
+for(const id of melee){
+  test(hero(id).name+' checks the moving minion at melee contact before its next step',()=>{
+    const {g,u,m,guide,step,press}=lane(id)
+    const delay=laneContacts(g,u,m,u.range).at[0],x=m.x
+    const hint=guide()
+    assert.equal(hint?.escaping,m)
+    assert.equal(lastHitHint(g,m),false)
+    assert.equal(m.x,x)
+    assert.equal(g.auxiliaryTarget('minion'),m)
+    press()
+    assert.ok(g.shots.some(s=>s.u===u&&s.v===m))
+    step(delay-1)
+    assert.deepEqual(hint.point,{x:m.x,y:m.y})
+    step()
+    assert.equal(m.hp,45)
+    assert.ok(!g.shots.some(s=>s.u===u))
+  })
+}
+
+test('the same swing lands if the target stops or the player closes the gap',()=>{
+  for(const change of ['step','stun','near','turn']){
+    const {g,m,ally,press,step,guide}=lane()
+    if(change==='step')g.input.move.x=1
+    if(change==='stun')m.stun=g.time+.2
+    if(change==='near')m.x-=.1
+    if(change==='turn')ally.hp=0
+    const hint=guide()
+    assert.equal(hint?.unit,m,change)
+    assert.equal(hint.gold,63)
+    assert.equal(lastHitHint(g,m),true)
+    press()
+    step(6)
+    assert.equal(m.hp,0,change)
+    assert.ok(g.fx.some(f=>f.lastHit&&f.text==='+63g'))
+  }
+})
+
+test('a visible alternative gets the helmet and the live tap unless the cursor pins the runner',()=>{
+  for(const manual of [true,false]){
+    const {g,m,creep,guide,press,step}=lane()
+    const other=creep(48,52)
+    if(manual)g.input.hover=m
+    const hint=guide()
+    assert.equal(manual?hint?.escaping:hint?.unit,manual?m:other)
+    press()
+    assert.equal(g.input.focus,manual?m:other)
+    step(6)
+    assert.equal(other.hp,manual?52:0)
+    assert.equal(m.hp,45)
+  }
+})
+
+test('a queue can lose range before windup, miss at contact or finish at the edge',()=>{
+  for(const [d,canceled,miss] of [[2.85,true,true],[2.7,false,true],[2.6,false,false]]){
+    const {g,u,m,guide,press,step}=lane(166,d)
+    u.next=60.14
+    const hint=guide()
+    assert.equal(miss?hint?.escaping:hint?.unit,m)
+    press()
+    assert.equal(g.input.bufferedAttack?.target,m)
+    const timing=attackTiming(g)
+    assert.equal(timing.phase,'queued')
+    assert.equal(timing.risk,miss?'Minion leaving range':undefined)
+    g.settings.lastHitHints=false
+    assert.equal(attackTiming(g).description,'Last Hit queued')
+    step(4)
+    assert.equal(g.shots.some(s=>s.u===u),!canceled)
+    step(6)
+    assert.equal(m.hp,miss?45:0)
+  }
+})
+
+test('no countdown for an escaping target, and no warning for a nonlethal or ranged hit',()=>{
+  const {g,u,m,guide}=lane()
+  u.next=60.7
+  assert.equal(guide()?.escaping,m)
+  m.hp=m.max
+  assert.equal(guide(),undefined)
+  u.next=0
+  assert.equal(guide(),undefined)
+  const archer=lane(112,3.17)
+  assert.equal(archer.guide()?.unit,archer.m)
+})
+
+test('the preview shares a draw but steering changes on the same tick take effect immediately',()=>{
+  const {g,u,m}=lane()
+  const cache=new Map()
+  assert.equal(lastHitHint(g,m,cache),false)
+  const original=g.attackReach
+  g.attackReach=()=>{throw Error('Recomputed cached movement')}
+  assert.equal(lastHitGuide(g,u.range,cache)?.escaping,m)
+  g.attackReach=original
+  g.input.move.x=1
+  assert.equal(lastHitGuide(g,u.range)?.unit,m)
+})
+
+test('a fresh reservation survives a retreat when the troop catches up on that same tick',()=>{
+  const {g,u,m,ally,press,guide,step}=lane(166,3.13)
+  ally.hp=0
+  u.next=g.time+2/30
+  g.input.move.x=-1
+  assert.equal(guide()?.unit,m)
+  press()
+  assert.equal(g.input.bufferedAttack?.target,m)
+  assert.equal(attackTiming(g).risk,undefined)
+  step(7)
+  assert.equal(m.hp,0)
+})
+
+test('Ying can keep up during her thrust or step out of a finishing hit',()=>{
+  for(const direction of [-1,1]){
+    const {g,u,m,guide,press,step}=lane(538,3.75)
+    m.speed=direction>0?4.95:3.5
+    g.input.move.x=direction
+    const hint=guide()
+    assert.equal(direction>0?hint?.unit:hint?.stop,m)
+    const delay=laneContacts(g,u,m,3.75).at[0]
+    press()
+    step(delay)
+    assert.equal(m.hp,direction>0?0:45)
+  }
+})
+
+test('a concealed minion cannot become the alternate target',()=>{
+  const {g,m,creep,guide}=lane()
+  const other=creep(48,52)
+  const concealed=g.concealed.bind(g)
+  g.concealed=(v,...args)=>v===other||concealed(v,...args)
+  assert.equal(guide()?.escaping,m)
+  assert.equal(g.auxiliaryTarget('minion'),m)
+})
+
+// A longer differential check for changes to wave AI, attack speed,
+// reservation order or steering. Compare the actual tap with its HUD cue.
+if(process.env.LANE_SWEEP==='1')test('melee last hits agree with combat across 2,520 moving encounters',()=>{
+  for(const id of melee)for(const approaching of [false,true]){
+    for(const margin of [.001,.07,.12,.25,.45,.65,.9])for(const delay of [0,2,5]){
+      for(const speed of [3.5,4.95])for(const move of [1,0,-1]){
+        const {g,u,m,ally,step,press,guide}=lane(id)
+        if(approaching)ally.hp=0
+        m.x=u.x+u.range-margin
+        m.speed=speed
+        u.next=g.time+delay/30
+        g.input.move.x=move
+        const ready=!!guide()?.gold
+        const contact=laneContacts(g,u,m,u.range-margin).at[0]
+        press()
+        step(contact+Math.max(0,delay-1))
+        assert.equal(ready,!m.hp,JSON.stringify({id,approaching,margin,delay,speed,move}))
+      }
+    }
+  }
+})

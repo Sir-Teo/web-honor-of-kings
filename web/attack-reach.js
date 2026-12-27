@@ -45,7 +45,11 @@ export function tapPosition(g,target,at,lead=1,positions){
     }
     walkGround(point,dir,walkStep(g,u,dir,time,1/tickRate))
     const range=g.attackReach(u,time)
-    if(dist(point,current)>range||positions?.[i]&&dist(point,positions[i])>range)return null
+    // A fresh minion tap selects before walking. Its first range
+    // check follows both steps. Later ticks must also retain the
+    // reservation between the player's move and the wave's move.
+    const fresh=target.kind==='minion'&&positions&&i===lead&&!g.input.bufferedAttack
+    if(!fresh&&dist(point,current)>range||positions?.[i]&&dist(point,positions[i])>range)return null
     if(!held){
       if(positions&&positions.slice(i).some(v=>dist(point,v)>reach))return null
       break

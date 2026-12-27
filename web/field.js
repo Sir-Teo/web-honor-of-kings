@@ -185,6 +185,7 @@ import {castTimer} from './charge-timer.js'
 import {monsterSmite} from './objective-smite.js'
 import {smiteWindow} from './hunt-forecast.js'
 import {idleSmiteWindow} from './smite-aim.js'
+import {leavingRange} from './lane-impact.js'
 import {attackTiming} from './attack-timing.js'
 import {unitBar,placeUnitBars,fitBossBar,campLabelX,towerLabelHeight,repairLabelHeight} from './unit-bars.js'
 import {healthBars,placeBars,barHeight,heroBounds,threatIcon} from './health.js'
@@ -3574,6 +3575,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       groundLabel(lastHit.unit,'Last hit · '+lastHit.gold+'g',hints.risk?.minion?'#ffb18a':'#96faff',s*1.1)
     }else if(lastHit?.stop&&!game.input.aiming&&!game.input.preview&&sight.sees(lastHit.stop)){
       groundLabel(lastHit.stop,'Stand still to finish',hints.risk?.minion?'#ffb18a':'#ffe087',s*1.1)
+    }else if(lastHit?.escaping&&!game.input.aiming&&!game.input.preview&&sight.sees(lastHit.escaping)){
+      markStride(lastHit.escaping,lastHit.point,false)
+      groundLabel(lastHit.escaping,leavingRange,'#ffab94',s*1.1)
     }
     if(smiteIdle?.window){
       const {target,window:{text,color}}=smiteIdle

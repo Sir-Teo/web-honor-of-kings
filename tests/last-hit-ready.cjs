@@ -2,6 +2,7 @@ const assert=require('node:assert/strict')
 const {launchChrome}=require('./launch-browser.cjs')
 
 async function run(){
+  const movingWave=process.env.MOVING==='1'
   const webgl=process.env.WEBGL==='1'
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
@@ -17,6 +18,7 @@ async function run(){
           if(!window.advance){
             ${require('./virtual-input.cjs')}
             window.game=g
+            window.runTroops=g.bot.bind(g)
             g.bot=g.defend=()=>{}
             g.wave=Infinity
             g.settings.autoAttack=false
@@ -24,7 +26,7 @@ async function run(){
             Object.assign(g.player,{x:50,y:50,next:60.7})
             const proto=CanvasRenderingContext2D.prototype,draw=proto.fillText
             proto.fillText=function(text,x,y,...rest){
-              if(String(text).startsWith('Last hit · ')||text==='Stand still to finish'){
+              if(String(text).startsWith('Last hit · ')||text==='Stand still to finish'||text==='Minion leaving range'){
                 const half=this.measureText(text).width/2+5
                 window.labels.push({text,left:x-half,right:x+half,top:y-9,bottom:y+9})
               }
@@ -37,7 +39,7 @@ async function run(){
       const press=s=>touch?p.tap(s):p.click(s)
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
-      const luban=width!==320
+      const luban=!movingWave&&width!==320
       if(luban)await press('.roster button:has-text("Luban No.7")')
       await press('.confirm button')
       await p.waitForFunction(()=>!!window.advance)
@@ -62,6 +64,67 @@ async function run(){
       },n)
       const snap=async name=>{
         if(process.env.CAPTURE)await p.screenshot({path:'.work/last-'+name+'-'+width+(webgl?'-3d':'')+'.png'})
+      }
+      if(movingWave){
+        await p.evaluate(()=>{
+          game.bot=(u,dt)=>{if(u.kind==='minion')runTroops(u,dt)}
+          Object.assign(game.player,{next:0,revealed:100})
+          Object.assign(caster,{x:53.17,range:1.5,speed:3.5,moving:true,lane:1,skin:'warrior1',reward:{gold:42,xp:40}})
+          Object.assign(game.add(0,'minion',{x:58.17,y:50},800,10,1.5),{speed:0,lane:1,skin:'warrior0'})
+          other.hp=0
+        })
+        const warning=await step(0)
+        assert.ok(!warning.ready&&warning.hit&&!warning.wait,JSON.stringify(warning))
+        assert.equal(warning.desc,'Minion leaving range')
+        assert.equal(warning.labels.length,1)
+        const label=warning.labels[0]
+        assert.ok(label.text===warning.desc&&label.left>=0&&label.right<=width&&label.top>=0&&label.bottom<=height)
+        assert.equal((await step(0)).changes,0)
+        if(process.env.CAPTURE){
+          await p.waitForLoadState('networkidle')
+          await step(0)
+          await snap('escape')
+        }
+        assert.equal(await p.locator('canvas[data-layer="ground"]').count(),Number(webgl))
+        await p.evaluate(()=>game.settings.lastHitHints=false)
+        const quiet=await step(0)
+        assert.ok(!quiet.ready&&!quiet.desc&&!quiet.labels.length)
+        await p.evaluate(()=>{
+          game.settings.lastHitHints=true
+          caster.x=52.7
+          game.player.next=game.time+.14
+        })
+        assert.equal((await step(0)).desc,warning.desc)
+        if(touch)await press('#lastHit')
+        else await p.keyboard.press('z')
+        const queued=await step(1)
+        assert.equal(queued.desc,'Last Hit queued · Minion leaving range')
+        assert.ok(!queued.ready&&queued.labels[0].text===warning.desc)
+        assert.ok(await p.evaluate(()=>game.input.bufferedAttack?.target===caster))
+        await snap('escaping-queue')
+        await step(5)
+        await step(6)
+        assert.equal(await p.evaluate(()=>caster.hp),38)
+        await p.evaluate(()=>{
+          Object.assign(game.player,{next:0,busy:0,swingMotion:null,attackAt:null})
+          caster.x=53.17
+          window.other=Object.assign(game.add(1,'minion',{x:48,y:50},600,10,2),{
+            hp:50,speed:0,lane:1,skin:'warrior1',reward:{gold:42,xp:40}
+          })
+        })
+        const alternate=await step(0)
+        assert.equal(alternate.desc,'Last hit ready · 63 gold')
+        assert.ok(alternate.ready&&alternate.hit&&alternate.labels[0].left<label.left)
+        await snap('alternate')
+        if(touch)await press('#lastHit')
+        else await p.keyboard.press('z')
+        await step(1)
+        await step(6)
+        assert.ok(await p.evaluate(()=>!other.hp&&caster.hp===38&&game.fx.some(f=>f.lastHit&&f.text==='+63g')))
+        assert.deepEqual(errors,[])
+        console.log(width,height,webgl?'WebGL':'Canvas','Moving minion, warning, alternate target and gold passed')
+        await p.close()
+        continue
       }
       const wait=await step(1)
       assert.ok(!wait.ready&&wait.hit)

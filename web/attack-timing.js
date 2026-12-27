@@ -1,4 +1,6 @@
-import {tapRangeRisk} from './attack-reach.js'
+import {minionReach,leavingRange} from './lane-impact.js'
+import {tickRate} from './match-clock.js'
+import {tapRangeRisk,stopToStay} from './attack-reach.js'
 import {swingWalkStart} from './attack-motion.js'
 import {actionBlocked,attackTapWindow,basicDeadline,nextBasicAt,swingBlocked} from './attack-speed.js'
 import {auxiliaryMode,queuedAttack} from './targeting.js'
@@ -28,7 +30,12 @@ export function attackTiming(g,hidden){
     const name=target&&(target.hero||target.buff||target.boss||target.vanguard||target.siege||target.kind==='base')
     const label=target?queuedLabels[mode]??'Attack queued':'Dash queued'
     const description=name?label+' · '+attacker(target):label
-    const risk=tapRangeRisk(g,target)
+    let tracked
+    if(mode==='minion'&&target&&g.settings.lastHitHints!==false){
+      const start=Math.max(1,Math.ceil((basicDeadline(u)-t)*tickRate-1e-8))
+      tracked=minionReach(g,target,1,start)
+    }
+    const risk=tracked?.escape?(tracked.stop?stopToStay:leavingRange):!tracked&&tapRangeRisk(g,target)
     confirmation={phase:'queued',owner,description}
     if(risk){
       confirmation.risk=risk

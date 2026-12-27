@@ -12,7 +12,10 @@ import {laneFlight} from './waves.js'
 import {attackBuffer,attackRate,basicDeadline,basicReady} from './attack-speed.js'
 import {rangedTiming,rangedImpact,icicles,yuImpact} from './ranged.js'
 import {structure} from './melee-area.js'
-import {meleeTiming} from './melee.js'
+import {meleeTiming,swingInReach} from './melee.js'
+import {marchPreview} from './march-preview.js'
+import {tapPosition} from './attack-reach.js'
+import {steerBefore} from './ground-danger.js'
 import {featherImpact,featherContact,featherSpeed} from './garuda.js'
 import {oakContact} from './consort-yu.js'
 import {dajiContact} from './daji-contacts.js'
@@ -330,6 +333,42 @@ export function laneForecast(g,u,m,d,start=0){
   return {hp,damage,wait:false}
 }
 
+export const leavingRange='Minion leaving range'
+const checkReach=(u,m)=>m.kind==='minion'&&m.lane!=null&&meleeTiming[u.hero.id]&&
+  (m.speed>0||m.squad||m.vanguard||u.hero.id===538)
+
+// A reserved tap needs normal reach up to windup. After that the weapon
+// gets the same grace distance as meleeReady. Contact resolves before
+// troops walk on the final tick. Dashes and special attacks have their
+// own movement and hit rules.
+export function minionReach(g,m,lead,start){
+  const u=g.player
+  if(!checkReach(u,m)||start>tickRate||u.chargeDash||u.sweepDash)return
+  const at=advanceTime(g.time,start/tickRate)
+  if(u.charge>at||u.empowered>at||u.slam>at||u.hero.id===538&&spearCount(u,at))return
+  const end=start+ticks(impactDelay(u,m,at,dist(u,m)))
+  const scene=marchPreview(g,[m],u.team,end-lead),body=scene.copies.get(m)
+  if(!body)return
+  const path=lead?[m]:[]
+  for(let i=lead;i<start;i++){
+    scene.step(i)
+    path.push({x:body.x,y:body.y})
+  }
+  const origin=tapPosition(g,m,at,lead,path)
+  const inside=path.every(v=>dist(u,v)<=u.range)
+  if(!origin&&!inside)return {escape:{x:body.x,y:body.y}}
+  for(let i=start;i<end;i++)scene.step(i)
+  const swing={reach:u.range}
+  if(origin){
+    // Ying keeps walking during her ordinary thrust. Count held input
+    // after the windup step, never repeat a released flick.
+    const steer=u.hero.id===538&&(g.input.move.x||g.input.move.y)
+    const contact=steer?steerBefore(g,{...u,x:origin.x,y:origin.y},advanceTime(g.time,end/tickRate),at):origin
+    if(swingInReach(swing,contact,body))return {inside:true}
+  }
+  return {escape:{x:body.x,y:body.y},stop:inside&&swingInReach(swing,u,body)&&!!(g.input.move.x||g.input.move.y)}
+}
+
 // Predict the next tick for the HUD. An attack sampled during playerActions
 // can start now. Both can reserve a swing in the final 150 ms of recovery.
 function tapForecast(g,m,lead){
@@ -339,7 +378,9 @@ function tapForecast(g,m,lead){
   if(d>g.attackReach())return
   const start=deadline<=g.time+1e-8?lead:ticks(deadline-g.time)
   if(d>g.attackReach(u,g.time+start/tickRate))return {hp:m.hp,damage:0}
-  return laneForecast(g,u,m,d,start)
+  const hit=laneForecast(g,u,m,d,start)
+  if(hit.hp>0&&hit.hp<=hit.damage)hit.reach=minionReach(g,m,lead,start)
+  return hit
 }
 
 // Both the health bar and the auxiliary button ask about a tap on the
@@ -357,15 +398,16 @@ export function lastHitHint(g,m,previews){
   const u=g.player
   if(!u.hp||m.kind!=='minion'||m.team===u.team||!m.hp||m.teleportGuards||m.immune>g.time||m.untargetableUntil>g.time)return false
   const hit=forecast(g,m,1,previews)
-  return hit?hit.hp>0&&hit.hp<=hit.damage:m.hp<=lastHitDamage(g,m)
+  return hit?!hit.reach?.escape&&hit.hp>0&&hit.hp<=hit.damage:m.hp<=lastHitDamage(g,m)
 }
 
-// Reconsider the lowest-HP minion when allied fire will take it first
-// or a Teleport protects it. Never chase a substitute or change manual aim.
+// Reconsider a minion lost to allied fire, movement or Teleport.
+// Never chase a substitute or change manual aim.
 export function survivingLastHit(g,chosen,r,lead,previews){
   const u=g.player
   if(!chosen.teleportGuards){
-    if(!g.shots.some(s=>(s.v===chosen||s.thunder&&s.legacy||trackedSwing(s))&&s.u.team===u.team&&!s.done)&&
+    if(!checkReach(u,chosen)&&
+       !g.shots.some(s=>(s.v===chosen||s.thunder&&s.legacy||trackedSwing(s))&&s.u.team===u.team&&!s.done)&&
        !g.queue.some(job=>job.fn.echo&&job.u.team===u.team)&&
        !g.thunderWaves.some(p=>p.u.team===u.team)&&
        !g.feathers.some(p=>p.seen&&!p.hand&&p.u.team===u.team)&&
@@ -376,7 +418,7 @@ export function survivingLastHit(g,chosen,r,lead,previews){
        !pendingBlades(g,u.team)&&
        !g.dajiShots.some(p=>!p.drawing&&p.u.team===u.team&&(!p.target||p.target===chosen)))return chosen
     const hit=forecast(g,chosen,lead,previews)
-    if(!hit||hit.hp>0)return chosen
+    if(!hit||hit.hp>0&&!hit.reach?.escape)return chosen
   }
   let best,distance=Infinity
   for(const m of g.units){
@@ -385,7 +427,7 @@ export function survivingLastHit(g,chosen,r,lead,previews){
     const d=dist(u,m)
     if(d>r||m.hp===best?.hp&&d>=distance||!g.canFocus(m))continue
     const next=forecast(g,m,lead,previews)
-    if(next&&next.hp>0&&next.hp<=next.damage){
+    if(next&&!next.reach?.escape&&next.hp>0&&next.hp<=next.damage){
       best=m
       distance=d
     }

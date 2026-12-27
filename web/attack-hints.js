@@ -1,7 +1,7 @@
 import {attackHint as clip} from './assets/attack-hints.js'
 import {attackButtons} from './assets/attack-buttons.js'
 import {crystalFinish,structureBlocked} from './structures.js'
-import {laneForecast,lastHitHint} from './lane-impact.js'
+import {laneForecast,lastHitHint,leavingRange,minionReach} from './lane-impact.js'
 import {lastHitGold} from './farming.js'
 import {actionBlocked,swingBlocked,attackBuffer,attackTapWindow,basicDeadline,basicReady} from './attack-speed.js'
 import {tickRate,tenthsLeft,impactTime} from './match-clock.js'
@@ -40,7 +40,7 @@ function structureLight(button){
 
 // A white bar can be a rough threshold during recovery. Light the
 // helmet only for a tap that can start or reserve the predicted swing.
-export function lastHitGuide(g,reach,previews,unit){
+export function lastHitGuide(g,reach,previews=new Map(),unit){
   const {player:u,time:t,input}=g
   if(g.replay||g.botPlayer||g.winner!=null||!u.hp||input.bufferedAttack||u.recall||u.windup||
      u.stun>t||u.moonUntil>t||u.chargingAt!=null||actionBlocked(g,u,t))return
@@ -53,6 +53,8 @@ export function lastHitGuide(g,reach,previews,unit){
   if(!unit)return
   const buffer=input.aiming||input.preview?0:attackBuffer
   if(!lastHitHint(g,unit,previews)){
+    const tracked=previews.get(unit)?.reach
+    if(tracked?.escape)return tracked.stop?{stop:unit}:{escaping:unit,point:tracked.escape}
     // Recommend stopping only if the full volley still wins this minion.
     // The stationary forecast needs its own shot timing and target choice.
     if(u.hero.id!==112||!barrageReady(u,t)||barrageRounds(g,u)!==1||unit.kind!=='minion'||
@@ -70,9 +72,11 @@ export function lastHitGuide(g,reach,previews,unit){
     if(d>g.attackReach(u,t+start/tickRate))return
     const hit=laneForecast(g,u,unit,d,start)
     if(hit.hp<=0||hit.hp>hit.damage)return
+    const tracked=minionReach(g,unit,1,start)
+    if(tracked?.escape)return tracked.stop?{stop:unit}:{escaping:unit,point:tracked.escape}
     return {wait:tenthsLeft(deadline-buffer,press)+'s'}
   }
-  const risk=tapRangeRisk(g,unit)
+  const risk=!previews.get(unit)?.reach?.inside&&tapRangeRisk(g,unit)
   if(risk)return risk===stopToStay?{stop:unit}:undefined
   return {unit,gold:lastHitGold(g,unit)}
 }
@@ -256,11 +260,11 @@ export function bindAttackHints(g,buttons,reduced,describeControl){
       const guide=display?.lastHit
       const crystal=show?crystalGuide(g,target):undefined
       display={risk,lastHit:hint,crystal}
-      if(hint?.wait!==guide?.wait||hint?.gold!==guide?.gold||hint?.stop!==guide?.stop){
+      if(hint?.wait!==guide?.wait||hint?.gold!==guide?.gold||hint?.stop!==guide?.stop||hint?.escaping!==guide?.escaping){
         minion.classList.toggle('empowered',!!hint?.unit)
         if(hint?.wait)minion.dataset.wait=hint.wait
         else delete minion.dataset.wait
-        if(hint)minion.dataset.lastHit=hint.stop?'Stand still to finish':hint.wait?
+        if(hint)minion.dataset.lastHit=hint.escaping?leavingRange:hint.stop?'Stand still to finish':hint.wait?
           'Last hit in '+hint.wait:'Last hit ready · '+hint.gold+' gold'
         else delete minion.dataset.lastHit
         describeControl(minion)
