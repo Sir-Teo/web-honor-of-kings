@@ -229,3 +229,27 @@ test('entering and exiting either APK movement circle divides walking time at th
     assert.ok(Math.abs(dist(p,f)-expected)<1e-6)
   }
 })
+
+test('retreating bots keep walking and save Recovery until an incoming bolt clears',()=>{
+  for(const risk of ['bolt','immune','stale']){
+    const g=setup(),u=g.heroes.find(h=>h.hero.id===169&&h.team===0)
+    g.time=54
+    g.botPlayer=true
+    g.settings.shotWarnings=false
+    Object.assign(u,{x:45,y:94,retreat:true,hp:u.max*.35,lastFight:50,gold:0,shield:400,shieldUntil:60})
+    if(risk==='immune')u.immune=55
+    const tower=g.defenses.find(d=>d.team!==u.team&&d.kind==='tower')
+    const shot={u:tower,v:u,x:49,y:94,life:u.life,speed:20,damage:200,done:risk==='stale'}
+    g.shots.push(shot)
+    Match.prototype.bot.call(g,u,1/30)
+    if(risk==='bolt'){
+      assert.equal(u.recall,0)
+      assert.equal(u.recoveryReady,0)
+      assert.ok(u.x<45)
+      shot.done=true
+      Match.prototype.bot.call(g,u,1/30)
+    }
+    assert.equal(u.recall,61,risk)
+    assert.equal(u.recoveryReady,114,risk)
+  }
+})

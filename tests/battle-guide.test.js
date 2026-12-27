@@ -159,3 +159,22 @@ test('Practice and disabled tips stay silent, muted announcer leaves captions av
   assert.equal(update(false,true).id,'move')
   assert.equal(clips.length,0)
 })
+
+test('a visible shot interrupts healing advice even through a shield',()=>{
+  const {g,p,check}=setup()
+  const enemy=g.heroes[5]
+  Object.assign(p,{x:50,y:50,hp:p.max*.25,shield:500,shieldUntil:8,lastFight:-10})
+  Object.assign(enemy,{x:54,y:50,revealed:8})
+  g.shots.push({u:enemy,v:p,life:p.life,x:54,y:50,handX:0,speed:20,damage:250})
+  const advice=()=>check('recover','recall')?.id
+  for(const [ready,expected] of [[0,'recover'],[10,'recall']]){
+    p.recoveryReady=ready
+    assert.equal(advice(),undefined)
+    p.immune=4
+    assert.equal(advice(),expected)
+    p.immune=0
+    g.concealed=()=>true
+    assert.equal(advice(),expected)
+    delete g.concealed
+  }
+})

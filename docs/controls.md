@@ -75,6 +75,10 @@ For skills cast on release, hold a skill or common spell still for one second to
 
 Drag before the second is up to keep aiming. Ying’s charged dash and active recasts keep their release behavior. Turn off **Settings → Skills → Hold to show skill details** to aim indefinitely without dragging. The gesture follows the [regional control setting](https://www.taptap.cn/moment/227582337129382773) and [hold-to-cancel behavior](https://www.233leyuan.com/post-detail/1952550345220317247).
 
+Hover over **Recall** or **Recovery**, choose them with **F4** and the arrow keys, or hold a button for one second on touch. Lift to close without using it. The same details appear in **Pause → Skills**. During Recall, tapping the button still cancels immediately or lets Wukong board Nimbus Cloud. Turn off **Hold to show skill details** to keep long presses as ordinary taps.
+
+An orange **!** warns that an incoming hit could interrupt the action. The button still works. See [Recall and Recovery](battle.md#spawn-and-recall) for healing estimates and warning limits.
+
 Hover or hold to inspect Gao Changgong’s Shadow or any of the eleven common spells. A short tap still opens the Teleport map. During a Teleport channel the cancel button stays available immediately. Spell details account for the Tranquility passive on Calm Boots, including Execute’s shortened cooldown on a kill and Teleport’s reduced cooldown after using a portal. The cooldown is calculated from the current build. The time remaining follows the original cast even if you swap boots.
 
 Open **Pause → Skills → Ranks** to compare every rank of a skill. On desktop, press the skill’s key on the Skills tab to jump to its table. Press **Backspace** to return. The table follows the [in-match skill progression view](https://www.taptap.cn/moment/521690893435012970). It shows the earliest legal hero level for each rank and holds your current level, gear, Arcana and buffs steady when comparing cooldowns and primary effects. Gao Changgong’s Shadow advances with his ultimate.

@@ -97,7 +97,7 @@ import {routeStop,openingWalk} from './route-stop.js'
 import {objectiveReadout} from './objective-walk.js'
 import {stickMarkup,combatMarkup,utilityFace,applyTouchLayout,fitTouchWidth,layoutFor,keepsPortraitArc,controlNodes,orientation,followZone,bindBattleTaps,holdControl,releaseControl,minimapLayout} from './touch-layout.js'
 
-import {cooldownRing,skillReadout,utilityHud} from './combat-hud.js'
+import {cooldownRing,skillReadout,utilityHud,utilityWarnings} from './combat-hud.js'
 import {labelText,frameCounter,cooldownText,showSkillLabel} from './hud-text.js'
 
 export async function start(root,dialog,pick,leave,common,pool,home,botSpells,level,botLoadouts,opponent,session,drill){
@@ -940,6 +940,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       }
     }
     if(button===shadow)bindInspected(button,use,snapshot)
+    else if(button===recall||button===recovery)bindCommand(button,use,snapshot,e=>{
+      // Always allow the second Recall to cancel or board immediately.
+      if(p.hp&&aimOwner==null&&!learning&&!(button===recall&&p.recall))return tip.inspectUtility(e)
+    })
     else bindCommand(button,use,snapshot)
     utilities.set(key,use)
   }
@@ -1730,7 +1734,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   function describeControl(button){
     const rank=button.classList.contains('rankedSkill')?button.lastElementChild.textContent:''
     const finish=button.classList.contains('finalHit')?'Final hit ready':''
-    const description=[button.dataset.queueHint||button.dataset.blocked,finish,button.dataset.timingHint,button.dataset.lastHit,button.dataset.towerRisk,button.dataset.approach,button.dataset.landingHint,rank,button.dataset.learning,button.dataset.damage,button.dataset.smiteHint,button.dataset.aidHint].filter(Boolean).join(' · ')
+    const description=[button.dataset.queueHint||button.dataset.blocked,finish,button.dataset.interrupt,button.dataset.timingHint,button.dataset.lastHit,button.dataset.towerRisk,button.dataset.approach,button.dataset.landingHint,rank,button.dataset.learning,button.dataset.damage,button.dataset.smiteHint,button.dataset.aidHint].filter(Boolean).join(' · ')
     if(description)button.setAttribute('aria-description',description)
     else button.removeAttribute('aria-description')
   }
@@ -2188,6 +2192,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   const moveKeys=['w','a','s','d']
   const keyDirection=()=>unit(axis('d','a'),axis('s','w'))
   const attackRing=cooldownRing(basic)
+  const warnUtilities=utilityWarnings(g,recall,recovery,describeControl)
   const updateUtilities=utilityHud(g,{commonButton,moon,roam,recovery,recall,skills},describeControl,flashes,updateReady)
   const showRecommendation=skillRecommendation(reducedMotion)
   let lastShotHint,lastPursuit
@@ -2679,6 +2684,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(!refresh)return
     lastSecond=second
     nextHud=now+100
+    warnUtilities()
     vote.update()
     allies.update(aid,healing??null,tether)
     const offer=showOpening.focusLabel()||showOpening.rallyLabel()||showOpening.campLabel(),opening=!!offer||view.mapOrders.available()

@@ -6,12 +6,12 @@ import {commonSkills,commonCooldown,canUseCommon,executeTargets,hitOutcome,smite
 import {actives} from './item-skills.js'
 import {activeCooldown} from './item-effects.js'
 import {roamReadyAt,roamDuration} from './roaming.js'
-import {recallProgress} from './recall.js'
+import {recallAction,recallProgress} from './recall.js'
 import {controlHint} from './area-control.js'
 import {finishGuide} from './counter-risk.js'
 import {purifyHint} from './purify.js'
 import {intimidateForecast} from './intimidate-forecast.js'
-import {teamAid} from './team-aid.js'
+import {teamAid,utilityThreats} from './team-aid.js'
 import {learnLevel} from './skill-order.js'
 import {recoveryCooldown} from './game.js'
 import {bossName} from './river.js'
@@ -300,6 +300,27 @@ function commonControl(g,button,describe,ring){
   }
 }
 
+// A hold takes longer than the prediction window. Warn on the idle
+// buttons as well, without changing their hit regions or blocking casts.
+export function utilityWarnings(g,recall,recovery,describe){
+  function mark(button,risk){
+    const hint=risk?'Incoming hit may interrupt '+button.id:undefined
+    if(button.dataset.interrupt===hint)return
+    if(hint)button.dataset.interrupt=hint
+    else delete button.dataset.interrupt
+    describe(button)
+  }
+  return ()=>{
+    const p=g.player
+    const enabled=g.settings.shotWarnings!==false&&!g.botPlayer&&p.hp&&!p.recall
+    const canReturn=enabled&&g.canRecall(p)
+    const canHeal=enabled&&(p.hp<p.max||p.mana<p.maxMana)&&g.canRecover(p)
+    const danger=canReturn||canHeal?utilityThreats(g,p):null
+    mark(recall,canReturn&&danger?.recall)
+    mark(recovery,canHeal&&danger?.recovery)
+  }
+}
+
 export function utilityHud(g,{commonButton,moon,roam,recovery,recall,skills},describe,flashes,ready){
   const p=g.player
   // A cooldown that is already running when a slot appears is not a
@@ -380,8 +401,8 @@ export function utilityHud(g,{commonButton,moon,roam,recovery,recall,skills},des
     if(recovering(p.recoverUntil>t))state.effectsChanged=true
     const recalling=p.recall>t
     channel(recalling)
-    const canFly=p.hero.id===167&&recalling&&!p.nimbus&&Math.hypot(p.x-p.spawn.x,p.y-p.spawn.y)>=1
-    const label=canFly?'Ride Nimbus Cloud':p.nimbus?'Cancel flight':recalling?'Cancel recall':'Recall'
+    const label=recallAction(p,t)
+    const canFly=label==='Ride Nimbus Cloud'
     state.recallChanged=label!==recallLabel
     if(state.recallChanged||keys!==bindings){
       recallLabel=label

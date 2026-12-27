@@ -53,7 +53,7 @@ import {passives,passiveIcon} from './passives.js'
 import {tagMarkup} from './skill-tags.js'
 import {passiveDetails,stackReadout} from './passive-details.js'
 import {equippedSpell,smiteDamage} from './common.js'
-import {recallDuration,recoveryCooldown} from './game.js'
+import {utilityDetails} from './utility-details.js'
 import {time,wealth} from './match-ui.js'
 
 function vanguardStatus(p,t){
@@ -72,6 +72,10 @@ function skillList(g,desktop){
   </article>`
   const image=key=>`<img src="assets/skills/${key}.png" alt="">`
   const state=end=>readyState(end,g.time)
+  function utility(slot){
+    const {name,summary,description}=utilityDetails(g,slot)
+    return row(image(slot),'',name,summary,description,{slot})
+  }
   const keys=desktop?matchKeys(g.settings).skills:['I','II','III']
   const skills=h.skills.map((skill,i)=>{
     const form=skillForm(p,i,g.time)
@@ -85,8 +89,7 @@ function skillList(g,desktop){
     ...(p.roam?.skill?[row(`<img src="assets/items/${p.roam.id}.png" alt="">`, '',p.roam.skill.name,
       (desktop?'Y · ':'')+state(g.time+roamCooldown(g,p))+' · Team cooldown',p.roam.skill.text)]:[]),
     row(image('common-'+p.common),'',spell.name,commonSummary(g),spell.description,{slot:3}),
-    row(image('recall'),'','Recall',recallDuration+'s channel',h.id===167?'Use Recall again to ride the Nimbus Cloud home. Movement, damage or another press interrupts flight.':'Stand still to return to base. Movement, combat or tapping again cancels.'),
-    row(image('recovery'),'','Recovery',recoveryCooldown+'s cooldown · '+state(p.recoveryReady),'Restore health and mana over 5s. Incoming hits interrupt healing.')
+    utility('recall'),utility('recovery')
   ].join('')
 }
 

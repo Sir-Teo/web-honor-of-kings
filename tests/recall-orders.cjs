@@ -62,6 +62,19 @@ async function check(browser,width,height){
       await send('touchEnd',b)
     }
     await step()
+    if(touch){
+      // No paint between press and lift. The physical hold still consumes
+      // the gesture before it can trigger a command or a compatibility click.
+      for(const selector of ['#recall','#recovery']){
+        const b=await point(selector)
+        await page.evaluate(()=>game.player.hp=game.player.max/2)
+        await at(0)
+        await send('touchStart',b)
+        await at(30)
+        await send('touchEnd')
+        assert.ok(await page.evaluate(()=>!game.player.recall&&!game.player.recoveryReady))
+      }
+    }
     for(const action of touch?['move','attack','precision']:['move','attack']){
       if(action==='precision')await page.evaluate(()=>Object.assign(game.settings,{preciseAttack:'precise',precisionCast:'tap'}))
       // A held command gets a release prompt. Lifting and retrying in

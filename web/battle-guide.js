@@ -1,3 +1,6 @@
+import {utilityThreats} from './team-aid.js'
+import {recallDuration} from './recall.js'
+import {recoveryDuration} from './recovery.js'
 import {dist} from './kits.js'
 import {insideFountain} from './fountain.js'
 import {covered,defenseWarning} from './structures.js'
@@ -26,9 +29,9 @@ export function lesson(g,desktop,offer,available=()=>true){
   if(!home&&p.hp<p.max*.75&&!fighting&&!(p.dewUntil>t||p.sharedDewUntil>t||p.recoverUntil>t)){
     if(available('dew')&&g.dew.some(d=>d.tower.hp&&d.tower.team===p.team&&d.ready<=t&&dist(d,p)<7))
       return hint('dew','Walk over Healing Dew to heal')
-    if(low&&available('recall')&&p.recoveryReady>t&&g.canRecall(p))
+    if(low&&available('recall')&&p.recoveryReady>t&&g.canRecall(p)&&!utilityThreats(g,p,t+recallDuration)?.recall)
       return hint('recall',desktop?keys.recall+' · Recall to base':'Tap Recall to return to base','#recall')
-    if(available('recover')&&g.canRecover(p))
+    if(available('recover')&&g.canRecover(p)&&!utilityThreats(g,p,t+recoveryDuration)?.recovery)
       return hint('recover',desktop?keys.recovery+' · Restore health':'Tap Recovery to heal','#recovery')
   }
   if(low)return

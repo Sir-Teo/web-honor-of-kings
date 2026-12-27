@@ -33,6 +33,8 @@ const spellTags={
 
 export function skillTags(p,i){
   if(i==='passive')return []
+  if(i==='recall')return ['Channel','Return']
+  if(i==='recovery')return p.maxMana?['Heal','Mana']:['Heal']
   if(i===3)return spellTags[p.common]
   return heroTags[p.hero.id][i==='shadow'?3:i]
 }

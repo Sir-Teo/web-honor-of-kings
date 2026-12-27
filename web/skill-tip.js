@@ -1,3 +1,5 @@
+import {utilityDetails} from './utility-details.js'
+import {recallAction} from './recall.js'
 import {tapSample} from './pointer-samples.js'
 import {skillForm,skillTitle} from './skill-form.js'
 import {equippedSpell} from './common.js'
@@ -12,6 +14,8 @@ import {skillPress} from './assets/skill-controls.js'
 function instructions(g,i,key,form){
   const id=g.player.hero.id
   if(i==='passive')return 'Hold left click or Space to attack · Shift + Space for heroes only'
+  if(i==='recall')return 'Press '+key+' · '+recallAction(g.player,g.time)
+  if(i==='recovery')return 'Press '+key+' to recover'
   if(i==='shadow')return 'Press '+key+' to hide'
   if(i===3&&g.player.common==='teleport')return 'Press '+key+(g.player.teleport?' to cancel':' to select a destination')
   return castInstructions(g.settings,id,i,key,form?.action)
@@ -19,6 +23,7 @@ function instructions(g,i,key,form){
 
 function tipDetails(g,i,button){
   const p=g.player
+  if(i==='recall'||i==='recovery')return {...utilityDetails(g,i),icon:'assets/skills/'+i+'.png',learned:true}
   if(i==='passive'){
     const [name,description]=passives[p.hero.id]
     const form=button.getAttribute('aria-label').split(' · ')[1]
@@ -66,8 +71,9 @@ export function skillTip(g,dock,casts,upgrades,shadow,basic,taps,signal){
   panel.hidden=true
   dock.append(panel)
   const meter=inspectionMeter(dock,'Hold for details')
-  const slots=['passive',0,1,2,...(shadow?['shadow']:[]),3]
-  const control=i=>i==='passive'?basic:i==='shadow'?shadow:casts[i]
+  const slots=['passive',0,1,2,...(shadow?['shadow']:[]),3,'recovery','recall']
+  const controls={...casts,passive:basic,shadow,recovery:dock.querySelector('#recovery'),recall:dock.querySelector('#recall')}
+  const control=i=>controls[i]
   let owner,index,showAt,touch=false,keyboard=false,last='',lastHint
   function hide(){
     if(!owner)return
@@ -89,6 +95,19 @@ export function skillTip(g,dock,casts,upgrades,shadow,basic,taps,signal){
   // frame must not turn a completed hold into a cast or a skill upgrade.
   function held(at){
     return touch&&(!panel.hidden||at>=showAt)
+  }
+  function inspectUtility(e){
+    if(touch||!g.settings.holdSkillInfo)return
+    const button=e.currentTarget
+    hold(button.id,e.timeStamp)
+    const deadline=showAt
+    return event=>{
+      // Another skill can take the panel before this finger lifts.
+      if(owner!==button||showAt!==deadline||!touch)return true
+      const consumed=!event||held(event.timeStamp)
+      hide()
+      return consumed
+    }
   }
   // Teleport and Shadow are click actions. A completed hold consumes the
   // compatibility click, while a short tap keeps the normal click handler.
@@ -189,5 +208,5 @@ export function skillTip(g,dock,casts,upgrades,shadow,basic,taps,signal){
       panel.hidden=false
     }
   }
-  return {hide,hold,held,update,key,get browsing(){return keyboard},get inspecting(){return touch}}
+  return {hide,hold,held,inspectUtility,update,key,get browsing(){return keyboard},get inspecting(){return touch}}
 }

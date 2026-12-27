@@ -89,15 +89,33 @@ test('Lu Bu’s landing consumes Shroud without forecasting damage from his mova
 test('a retreating Wukong blocks a homing charm even after he starts to Recall',()=>{
   const {g,h,step}=scene()
   Object.assign(h,{hp:500,retreat:true})
-  step(7)
-  assert.equal(shroudThreat(g,h),undefined)
+  // Let him start the channel before the charm becomes visible on tick 8.
   g.practice.ai=true
+  step(7)
+  assert.ok(h.recall>g.time)
+  assert.equal(shroudThreat(g,h),undefined)
   step(5)
   assert.ok(h.recall>g.time)
   assert.ok(!h.shroud)
   step()
   assert.ok(h.shroud>g.time&&!h.recall)
   step(15)
+  assert.ok(h.shield>0&&!h.stun&&!h.taken)
+})
+
+test('Wukong keeps retreating if the charm is already visible when he considers Recall',()=>{
+  const {g,h,step}=scene()
+  Object.assign(h,{hp:500,retreat:true})
+  step(7)
+  const x=h.x
+  g.practice.ai=true
+  step(5)
+  assert.ok(h.x>x&&!h.recall&&!h.shroud)
+  step()
+  assert.ok(h.shroud>g.time&&!h.recall)
+  step()
+  assert.ok(h.recall>g.time)
+  step(14)
   assert.ok(h.shield>0&&!h.stun&&!h.taken)
 })
 

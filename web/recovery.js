@@ -10,7 +10,8 @@ import {vanguardHeal} from './arthur.js'
 import {traceFlow} from './traceless.js'
 import {fluxHealing} from './sun-bin.js'
 
-const count=5
+export const recoveryDuration=5
+const count=recoveryDuration
 const active=(u,plan,t)=>u.hp&&u.life===plan.life&&u[plan.key]===plan.until&&plan.until>t&&plan.left
 export const hymnHeal=u=>250+20*(u.level-1)+.5*(u.magic||0)
 const hpPulse=(u,plan)=>plan.key==='hymn'?hymnHeal(u):plan.health??u.max*.03
@@ -63,7 +64,7 @@ function patient(u,t,events,extra,external=false){
       // A new Recovery waits for the queue, even if its nominal time
       // is now. A prospective Dew pickup applies its first grant now.
       const due=advanceTime(plan.next,i)
-      const at=plan===extra&&!i?due:impactTime(t,due-t)
+      const at=plan===extra&&!i&&plan.key!=='recoverUntil'?due:impactTime(t,due-t)
       events.push({at,order:plan.order,a,row,plan})
     }
   }
@@ -256,6 +257,15 @@ export function incomingHealing(g,h,viewer,until){
 export function healingForecast(u,t,g){
   if(!u.hp)return
   return teamHealing(g,u.team)?.get(u)??individual(u,t)
+}
+
+// Model a press now without scheduling jobs or advancing the real pulse
+// order. Unlike Dew, Recovery waits until the next simulation tick.
+export function recoveryEstimate(g){
+  const u=g.player,key='recoverUntil'
+  const extra={key,next:g.time,left:count,order:Infinity}
+  const plan=teamHealing(g,u.team,new Map([[u,extra]]))?.get(u)??individual(u,g.time,extra)
+  return plan.rows.find(row=>row.key===key)
 }
 
 // Both sides of a Dew pickup change the very next Tune decision.

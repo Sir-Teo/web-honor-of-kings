@@ -1,3 +1,4 @@
+import {utilityDetails} from '../web/utility-details.js'
 import {recallThreat,recallReadout} from '../web/recall-hud.js'
 import {recallProgress} from '../web/recall.js'
 import {readFileSync} from 'node:fs'
@@ -299,4 +300,41 @@ test('a moving flight has its own timer and never uses a stationary impact predi
   assert.equal(recallReadout(g).text,'Flight interrupted · Hit')
   step(39)
   assert.equal(recallReadout(g),undefined)
+})
+
+test('utility previews show danger before committing, respect warning settings and track interruptions',()=>{
+  const {g,p,e,step}=arena()
+  Object.assign(e,{x:54,y:50,revealed:1})
+  g.shots.push({u:e,v:p,life:p.life,x:54,y:50,handX:0,speed:20,damage:250})
+  const detail=slot=>utilityDetails(g,slot).summary
+  for(const slot of ['recovery','recall']){
+    assert.match(detail(slot),/Hit in 0.2s/)
+    g.settings.shotWarnings=false
+    assert.doesNotMatch(detail(slot),/Hit in/)
+    g.settings.shotWarnings=true
+  }
+  assert.equal(p.recall,0)
+  assert.equal(p.recoveryReady,0)
+  assert.match(detail('recovery'),/At risk/)
+  g.settings.shotWarnings=false
+  assert.match(detail('recovery'),/Est\. \d+ HP · \d+ MP/)
+  g.settings.shotWarnings=true
+  g.recover(p)
+  step(1)
+  assert.match(detail('recovery'),/60s left · Hit in/)
+  step(6)
+  assert.equal(detail('recovery'),'60s cooldown · 60s left')
+})
+
+test('utility details follow control locks, full resources and the Recall action during flight',()=>{
+  const {g,p}=arena(167)
+  const detail=slot=>utilityDetails(g,slot).summary
+  Object.assign(p,{hp:p.max,mana:p.maxMana,stun:2})
+  for(const slot of ['recall','recovery'])assert.match(detail(slot),/Stunned · Locked 2.0s/)
+  p.stun=0
+  assert.match(detail('recovery'),/full/)
+  assert.ok(g.toggleRecall(p))
+  assert.match(detail('recall'),/Ride Nimbus Cloud/)
+  assert.ok(g.toggleRecall(p))
+  assert.match(detail('recall'),/Cancel flight/)
 })

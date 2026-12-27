@@ -1,4 +1,4 @@
-import {incomingHits,projectSequence} from './team-aid.js'
+import {utilityThreats} from './team-aid.js'
 import {tenthsLeft} from './match-clock.js'
 import {recallProgress} from './recall.js'
 
@@ -7,16 +7,8 @@ import {recallProgress} from './recall.js'
 // and a spell block, on the other hand, can prevent contact entirely.
 export function recallThreat(g){
   const p=g.player
-  if(!p.hp||!p.recall||p.nimbus||g.winner!==null||g.botPlayer||g.replay||
-    g.settings.shotWarnings===false||p.teleportGuards||g.practice?.guard.has(p))return
-  const hits=incomingHits(g,p)?.filter(hit=>hit.at<=p.recall+1e-8)
-  if(!hits?.length)return
-  for(const {hit,blocked} of projectSequence(g,p,hits)){
-    if(blocked)continue
-    const damage=hit.power>0&&(hit.magic||hit.pure||!(p.immune>hit.at))
-    const control=(hit.stun||hit.silence)&&!(p.indomitable>hit.at)
-    if(damage||control)return hit.at
-  }
+  if(g.botPlayer||!p.recall||p.nimbus||g.settings.shotWarnings===false)return
+  return utilityThreats(g,p,p.recall)?.recall
 }
 
 // Use the same simulation time as the button and overhead channel ring.

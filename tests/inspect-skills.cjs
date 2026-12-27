@@ -64,7 +64,7 @@ async function main(){
       await key('F4')
       assert.match(await inspect('#attack'),/Browse skills/)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/inspect-'+width+'.jpg'})
-      for(const s of ['.spell.s0','.spell.s1','.spell.s2',...(hero==='Gao Changgong'?['#shadow']:[]),'#common','#attack']){
+      for(const s of ['.spell.s0','.spell.s1','.spell.s2',...(hero==='Gao Changgong'?['#shadow']:[]),'#common','#recovery','#recall','#attack']){
         await key('ArrowRight')
         const tip=await inspect(s)
         assert.match(tip,/Esc Close/)
@@ -72,7 +72,7 @@ async function main(){
           assert.ok(tip.includes('After '+[.3,1.2,.7][Number(s.at(-1))]+'s'),tip)
       }
       await key('ArrowLeft')
-      await inspect('#common')
+      await inspect('#recall')
       await key('Escape')
       await hidden()
       assert.ok(await p.evaluate(t=>game.time>t&&game.input.move.x===1&&!game.input.aiming&&
@@ -135,7 +135,7 @@ async function checkTooltips(touch){
     const upgrades=[...main.querySelectorAll('.upgrade')]
     for(const b of upgrades)b.hidden=false
     const tip=skillTip(g,$('#dock'),casts,upgrades,$('#shadow'),$('#attack'))
-    const slots=['passive',0,1,2,...(h.id===153?['shadow']:[]),3]
+    const slots=['passive',0,1,2,...(h.id===153?['shadow']:[]),3,'recovery','recall']
     for(const slot of slots){
       if(touch){
         const start=performance.now()

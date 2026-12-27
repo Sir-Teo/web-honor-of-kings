@@ -37,6 +37,28 @@ async function run(){
         assert.ok(box.x>=0&&box.y>=0&&box.x+box.width<=width&&box.y+box.height<=height,JSON.stringify(box))
         if(process.env.CAPTURE)await p.screenshot({path:'.work/recall-'+state+'-'+width+'.png'})
       }
+      // The warning must be visible before a one-second hold can finish.
+      await p.evaluate(()=>{game.player.hp-=500;fire()})
+      const risks='#recall[data-interrupt],#recovery[data-interrupt]'
+      await p.waitForFunction(s=>document.querySelectorAll(s).length===2,risks)
+      for(const id of ['recall','recovery']){
+        const el=p.locator('#'+id)
+        assert.match(await el.getAttribute('aria-description'),/Incoming hit/)
+        assert.equal(await el.evaluate(b=>getComputedStyle(b,'::before').content),'"!"')
+      }
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/utility-risk-'+width+'.png'})
+      await p.evaluate(()=>game.settings.shotWarnings=false)
+      await p.waitForSelector(risks,{state:'detached'})
+      await p.evaluate(()=>{
+        game.settings.shotWarnings=true
+        game.player.hp=game.player.max
+      })
+      await p.waitForSelector('#recall[data-interrupt]')
+      assert.equal(await p.getAttribute('#recovery','data-interrupt'),null)
+      // Discard the preview bolt and reset the tower's escalating damage.
+      await p.evaluate(()=>game.shots.pop().u.chain=0)
+      await p.waitForSelector(risks,{state:'detached'})
+      assert.equal(await p.getAttribute('#recall','aria-description'),null)
       await recall()
       await p.evaluate(()=>step(105))
       await wait('Recalling · 3.5s')

@@ -141,6 +141,7 @@ export function bindBattleTaps(signal,root,dialog){
     if(activate)el.click()
   }
   function interruptTouches(){
+    for(const press of presses.values())press.endInspect?.()
     presses.clear()
     for(const el of anchors.keys())unpin(el)
     for(const [id,down] of contacts){
@@ -188,7 +189,7 @@ export function bindBattleTaps(signal,root,dialog){
   // Run time-sensitive commands on the physical lift. A compatibility
   // click may arrive after the simulation has crossed a deadline, and
   // secondary touches during movement have no native click at all.
-  function bindCommand(el,command,read){
+  function bindCommand(el,command,read,inspect){
     let release
     // Keep the normal click for button feedback, but give the simulation
     // the original lift and the offer or rank seen at first contact.
@@ -212,7 +213,7 @@ export function bindBattleTaps(signal,root,dialog){
       if(e.pointerType==='mouse'||root.classList.contains('desktop'))nativePress={el,id:e.pointerId,value}
       else{
         if(el.matches('.utility,.upgrade,#purchaseArea button,#openingWalk'))holdTap(e)
-        presses.set(e.pointerId,{el,x:e.clientX,y:e.clientY,activate,value})
+        presses.set(e.pointerId,{el,x:e.clientX,y:e.clientY,activate,value,endInspect:inspect?.(e)})
       }
     },{signal})
   }
@@ -221,11 +222,17 @@ export function bindBattleTaps(signal,root,dialog){
     if(!press)return
     const {el,activate,value}=press
     const point=!press.dragged&&tapSample(e,press)
+    // An inspection shares the tap's bounds, pointer lifetime and clock.
+    // End it on the first drag, even if the thumb later returns.
+    if(press.endInspect&&(!point||e.type==='pointerup')){
+      if(press.endInspect(e))press.dragged=true
+      press.endInspect=null
+    }
     if(!point)press.dragged=true
     if(e.type!=='pointerup')return
     presses.delete(e.pointerId)
     if(activate&&e.isPrimary)pendingClick=e.pointerId
-    const valid=point&&el.isConnected&&!el.disabled&&!el.hidden&&
+    const valid=!press.dragged&&point&&el.isConnected&&!el.disabled&&!el.hidden&&
       el.contains(document.elementFromPoint(point.x,point.y))
     releaseTap(e)
     if(!valid)return
@@ -237,6 +244,7 @@ export function bindBattleTaps(signal,root,dialog){
   document.addEventListener('pointerup',track,options)
   for(const type of ['pointercancel','lostpointercapture'])
     document.addEventListener(type,e=>{
+      presses.get(e.pointerId)?.endInspect?.(e)
       presses.delete(e.pointerId)
       releaseTap(e)
     },options)

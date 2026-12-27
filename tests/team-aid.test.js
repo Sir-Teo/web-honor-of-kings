@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {purchase,indexOf,refreshGear} from '../web/equipment.js'
-import {teamAid,incomingFire,incomingHits,projectSequence,rescueForecast} from '../web/team-aid.js'
+import {teamAid,utilityThreats,incomingFire,incomingHits,projectSequence,rescueForecast} from '../web/team-aid.js'
 import {deployWave} from '../web/waves.js'
 import {rescueShield} from '../web/roaming.js'
 import {rescueTeam} from '../web/bot-common.js'
@@ -410,4 +410,22 @@ test('magic protection is consumed once across an icicle volley and never absorb
   assert.equal(h.veil,300)
   for(const s of [ice,ice,shot])g.landShot(s)
   assert.equal(h.hp,forecast.remaining)
+})
+
+test('only launched, visible minion shots warn of a utility interruption',()=>{
+  const {g,h}=waveVolley()
+  g.bot=()=>{}
+  assert.equal(utilityThreats(g,h),undefined)
+  for(let i=0;i<11;i++)g.tick(1/tickRate)
+  const shot=g.shots.find(s=>s.v===h&&s.flightDistance)
+  const danger=utilityThreats(g,h)
+  assert.ok(danger.recall>g.time)
+  assert.equal(danger.recovery,danger.recall)
+  assert.equal(utilityThreats(g,h,danger.recall-1/tickRate),undefined)
+  assert.deepEqual(utilityThreats(g,h,danger.recall),danger)
+  shot.life++
+  assert.equal(utilityThreats(g,h),undefined)
+  shot.life--
+  Object.assign(shot,{x:88,speed:80})
+  assert.equal(utilityThreats(g,h),undefined)
 })

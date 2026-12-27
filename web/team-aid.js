@@ -81,6 +81,23 @@ export function incomingHits(g,h,includeWave=false){
   return hits
 }
 
+// Only use hits visible to the recipient. Recovery survives control
+// alone, but even a fully shielded damaging hit ends its remaining pulses.
+export function utilityThreats(g,p,until=Infinity){
+  if(!p.hp||g.winner!==null||g.replay||p.teleportGuards||g.practice?.guard.has(p))return
+  const hits=incomingHits(g,p,true)?.filter(hit=>hit.at<=until+1e-8)
+  if(!hits?.length)return
+  let recall
+  for(const {hit,blocked} of projectIncoming(g,p,hits)){
+    if(blocked)continue
+    const damage=hit.power>0&&(hit.magic||hit.pure||!(p.immune>hit.at))
+    const control=(hit.stun||hit.silence)&&!(p.indomitable>hit.at)
+    if(damage)return {recall:recall??hit.at,recovery:hit.at}
+    if(control)recall??=hit.at
+  }
+  if(recall)return {recall}
+}
+
 // Save long team cooldowns for a lethal wave. A soldier's draw can be
 // interrupted until its projectile has a flight distance. Once released,
 // share shields and timed healing with the rest of the visible volley.

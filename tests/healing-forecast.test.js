@@ -4,7 +4,7 @@ import {heroes} from '../web/heroes.js'
 import {Match} from '../web/game.js'
 import {dewPreview} from '../web/dew.js'
 import {dewSlot} from '../web/dew-visuals.js'
-import {healingForecast} from '../web/recovery.js'
+import {healingForecast,recoveryEstimate} from '../web/recovery.js'
 import {statusList} from '../web/status-list.js'
 import {healthSegments} from '../web/health.js'
 import {beginRecording,captureFrame,finishRecording} from '../web/map-recording.js'
@@ -174,4 +174,26 @@ test('the forecast retains the last fraction of missing HP when a full-looking r
   assert.equal(healthSegments(game.player,64).pending,0)
   seek(61,0)
   assert.equal(healthSegments(game.player,61).pending,0)
+})
+
+test('inspecting Recovery previews only its own queued healing and leaves pulse order intact',()=>{
+  for(const dew of [false,true]){
+    const {g,p,at}=arena()
+    Object.assign(p,{hp:3650,mana:490,wounded:g.time+.01,imperil:g.time+2})
+    if(dew)g.collectDew()
+    const before=[p.hp,p.mana,p.recoveryReady,g.healingOrder,g.queue.length]
+    const preview=recoveryEstimate(g)
+    assert.deepEqual([p.hp,p.mana,p.recoveryReady,g.healingOrder,g.queue.length],before)
+    assert.equal(preview.left,5)
+    assert.ok(g.recover(p))
+    const committed=healingForecast(p,g.time,g)
+    assert.deepEqual(preview,committed.rows.find(row=>row.key==='recoverUntil'))
+    if(!dew){
+      assert.equal(preview.hp,645)
+      assert.equal(preview.mana,90)
+    }
+    for(const time of [61+1/30,62,63,64,65])at(time)
+    assert.equal(p.hp-before[0],committed.hp)
+    assert.equal(p.mana-before[1],committed.mana)
+  }
 })

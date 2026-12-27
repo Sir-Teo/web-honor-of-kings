@@ -30,7 +30,8 @@ import {heroWalkSpeed,walkTime,movementScale,bladeRested,sprintSpeed} from './mo
 import {directionTarget,skillIndicator,lockRange,barTarget,matchesAttackMode,auxiliaryMode,allowsSwing,reservationLock,targetable,enemyDistance,defenseTarget} from './targeting.js'
 import {attackRate,attackInterval,unitAttackInterval,nextAttackAt,attackBuffer,attackTapWindow,basicReady,empoweredSwing,fortifyStructure,actionBlocked,swingBlocked} from './attack-speed.js'
 import {dewOffsets} from './assets/terrain/dew.js'
-import {startRecovery} from './recovery.js'
+import {startRecovery,recoveryDuration} from './recovery.js'
+import {utilityThreats} from './team-aid.js'
 import {firstDew,collectDew} from './dew.js'
 import {respawnDelay,awaitingSpawn,routeOrder,routeOrigin} from './respawn.js'
 import {checkAssist,checkObjectiveWalk,reachedObjective} from './objective-progress.js'
@@ -2316,7 +2317,8 @@ export class Match{
     // The camp route below times Recovery for a safe crossing. Three
     // quiet seconds can also mean the next monster is about to hit us.
     const clearing=u.hero.lane==='Jungle'&&u.camp&&!u.retreat&&!this.practice
-    if(low&&!clearing&&!drop&&!(u.dewUntil>t||u.sharedDewUntil>t))this.recover(u)
+    if(low&&!clearing&&!drop&&!(u.dewUntil>t||u.sharedDewUntil>t)&&this.canRecover(u)&&
+      !utilityThreats(this,u,t+recoveryDuration)?.recovery)this.recover(u)
     if(drop||u.retreat||safe&&cutOffAtBase(this,u)){
       if(u.retreat)stealSpeed(this,u)
       if(!drop&&!safe&&holdTowerShare(this,u))return
@@ -2326,7 +2328,7 @@ export class Match{
           !this.heroes.some(v=>v.team!==u.team&&v.hp&&dist(u,v)<=Math.max(8,v.range+1)&&!this.concealed(v,u.team))&&
           !this.units.some(m=>m.kind==='minion'&&m.team!==u.team&&m.hp&&dist(u,m)<=12&&!this.concealed(m,u.team))&&
           !this.bosses.some(b=>b.hp&&b.aggro===u&&dist(b,u)<=14)&&
-          this.toggleRecall(u))return
+          !utilityThreats(this,u,t+duration)?.recall&&this.toggleRecall(u))return
       }
       this.walkTo(u,retreatPoint(this,u,drop||u.spawn),dt,true)
       return
@@ -2393,7 +2395,8 @@ export class Match{
         // three seconds after the last hit wastes most of a short crossing.
         if(!u.camp.boss&&u.hp<u.max*.65&&t>=u.recoveryReady&&dist(u,u.camp)>12&&
           !this.camps.some(c=>c.hp&&c.aggro===u)&&!this.heroes.some(v=>v.hp&&v.team!==u.team&&
-            dist(v,u)<=12&&!this.concealed(v,u.team)))this.recover(u)
+            dist(v,u)<=12&&!this.concealed(v,u.team))&&
+          !utilityThreats(this,u,t+recoveryDuration)?.recovery)this.recover(u)
         this.steer(u,campApproach(this,u,u.camp),dt)
         return
       }
