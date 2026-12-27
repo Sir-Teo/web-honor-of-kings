@@ -42,6 +42,7 @@ async function run(){
           window.a=Object.assign(this.heroes[5],{x:51,y:50,hp:6000,max:10000,exposed:100})
           window.b=Object.assign(this.heroes[6],{x:48,y:54,hp:9000,max:10000,exposed:100})
           for(const x of [44,45])this.add(1,'minion',{x,y:50},6000,0,0).skin='warrior1'
+          window.front=this.units.find(e=>e.kind==='minion'&&e.x===44)
           window.contacts=[]
           const effect=this.effect.bind(this)
           this.effect=(kind,u,...args)=>{
@@ -58,7 +59,7 @@ async function run(){
         }
         proto.fillText=function(text,x,y,...args){
           if(this.canvas.id==='overlay'&&this.textBaseline==='middle'&&
-            (this.fillStyle==='#ffda72'||this.fillStyle==='#97ffea')&&/^[1-6](·[1-6])?$/.test(text))
+            (this.fillStyle==='#ffda72'||this.fillStyle==='#97ffea')&&/^[1-6](·[1-6])?( · (KO|Immune))?$/.test(text))
             pills.push({text,x,y,width:this.measureText(text).width+10})
           return fill.call(this,text,x,y,...args)
         }
@@ -82,7 +83,13 @@ async function run(){
       }
       await p.evaluate(()=>b.hiddenUntil=100)
       await p.waitForFunction(()=>game.input.preview?.y===0&&pills.some(m=>m.text==='1·3')&&pills.length===3)
-      await p.evaluate(()=>b.hiddenUntil=0)
+      await p.evaluate(()=>front.hp=1)
+      await p.waitForFunction(()=>pills.some(m=>m.text==='1 · KO'))
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/note-ko-'+width+'.jpg'})
+      await p.evaluate(()=>front.teleportGuards=1)
+      await p.waitForFunction(()=>pills.some(m=>m.text==='1·3 · Immune'))
+      assert.ok(await p.evaluate(()=>front.hp===1&&!game.notes.length))
+      await p.evaluate(()=>{front.hp=6000;front.teleportGuards=0;b.hiddenUntil=0})
       await aimed()
       await move(-40)
       await p.waitForFunction(()=>game.input.preview?.x<-.9&&!pills.length)

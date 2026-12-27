@@ -482,6 +482,8 @@ A white minion bar means the minion is weak enough to finish. The helmet counts 
 
 **Target falls first** warns that another hit is due to finish the minion before your queued attack can. Tap Last Hit again to pick another available target. The helmet checks allied melee swings already in progress, including nearby troops inside the weapon’s sweep. If the attacker is stunned or loses the primary target, the warning can clear.
 
+After Cai Yan releases **Earworm**, the helmet checks the initial throw and the remaining bounces. A soldier can pass the note on even if that hit defeats it. If an allied arrow clears the soldier first, the note can travel straight to the next target. The estimate follows visible lane movement and stops if the selected bounce target disappears from sight.
+
 When Sun Bin releases **Time Bomb**, the helmet follows the first visible interceptor. The blast moves with a marching soldier and can go off early if an allied shot finishes the carrier. **Time Lapse** hits on landing and again five seconds later at the same spot. You can still take the last hit if your attack will land before the blast. Hidden blockers, a cleanse or a sudden change of direction can change the timing.
 
 Against a wave, you can sometimes land an arrow before an allied Angela’s **Scorching Barrage** catches up. The helmet checks all five paths and counts repeat hits and Burning stacks. For **Chaos Cinders**, it checks where the orb will stop and which visible minions will stay inside the drifting vortex. The white bar can disappear before impact if Angela will finish the minion first. A hidden blocker or a hero stepping into the path can change the outcome.

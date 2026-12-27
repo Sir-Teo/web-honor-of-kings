@@ -1072,3 +1072,193 @@ test('an unobstructed Time Lapse covers its endpoint and a missed Time Bomb has 
     assert.equal(g.timeFields.length,slot?1:0)
   }
 })
+
+for(const via of [false,true]){
+  test('Earworm switches the helmet and bot on a '+(via?'locked bounce':'released throw')+' without overriding manual aim',()=>{
+    const {g,a,u,m,other,minion,step,forecast}=scene(184)
+    const relay=via&&minion(54,50,3000)
+    a.ranks=[1,1,1]
+    assert.ok(g.cast(a,1,forwardCast))
+    step(5)
+    assert.equal(lastHitGuide(g)?.unit,m)
+    assert.equal(laneSpellContacts(g,u.team,24).size,0)
+    step()
+    if(via){
+      assert.equal(lastHitGuide(g)?.unit,m)
+      step(2)
+      // The HUD includes input on the next tick. A bot can still
+      // release one tick earlier and beat this bounce.
+      assert.equal(lastHitGuide(g)?.unit,other)
+      assert.equal(forecast().hp,m.hp)
+      assert.equal(lanePlan(g,u,m).target,m)
+      step(3)
+      assert.equal(g.notes[0].target,m)
+      assert.ok(relay.hp<3000)
+    }
+    const n=g.notes[0],visits=[...n.visits],seed=g.seed,trail=n.trail.slice()
+    const previews=new Map()
+    assert.equal(lastHitHint(g,m,previews),false)
+    assert.equal(lastHitGuide(g,g.attackReach(),previews)?.unit,other)
+    assert.equal(lanePlan(g,u,m).target,other)
+    g.input.attackMode='minion'
+    assert.equal(g.attackTarget(),other)
+    g.input.hover=m
+    assert.equal(g.attackTarget(),m)
+    g.input.hover=null
+    assert.equal(g.seed,seed)
+    assert.deepEqual([...n.visits],visits)
+    assert.deepEqual(n.trail,trail)
+    assert.equal(m.hp,36)
+    g.attack(u,g.attackTarget())
+    step(via?9:8)
+    assert.equal(m.hp,36)
+    step()
+    assert.equal(m.hp,0)
+    step(5)
+    assert.equal(other.hp,0)
+    assert.ok(g.fx.some(f=>f.lastHit&&f.text==='+54g'))
+  })
+}
+
+test('Earworm forecasts only remaining visits with reduced damage and stun on the second impact',()=>{
+  const {g,u,a,m,minion,step,forecast}=scene(184)
+  a.ranks=[1,1,1]
+  m.hp=3000
+  const second=minion(56,51,4000)
+  assert.ok(g.cast(a,1,forwardCast))
+  step(6)
+  const n=g.notes[0],power=n.damage
+  const trace=laneSpellContacts(g,u.team,30)
+  assert.deepEqual(trace.get(m).map(h=>[h.tick,h.power]),[[9,power],[19,power/4]])
+  assert.deepEqual(trace.get(second).map(h=>h.tick),[14,24])
+  assert.equal(m.stun,0)
+  assert.equal(n.contacts,0)
+  a.magic+=500
+  step(9)
+  const hp=m.hp,expected=forecast().hp,stun=m.stun
+  assert.ok(expected<hp)
+  assert.deepEqual(laneSpellContacts(g,u.team,30).get(m).map(h=>h.power),[power/4])
+  assert.equal(n.visits.get(m),1)
+  step(9)
+  assert.equal(m.hp,hp)
+  step()
+  assert.equal(m.hp,expected)
+  assert.equal(m.stun,stun)
+  assert.equal(forecast().hp,expected)
+  step(6)
+  assert.equal(g.notes.length,0)
+})
+
+test('an already locked Earworm cannot switch to a different target after losing sight, life or chain time',()=>{
+  const {g,u,a,m,minion,step,forecast}=scene(184)
+  a.ranks=[1,1,1]
+  const relay=minion(54,50,4000)
+  assert.ok(g.cast(a,1,forwardCast))
+  step(11)
+  const n=g.notes[0]
+  assert.equal(n.target,m)
+  const visible=g.concealed.bind(g)
+  g.concealed=(e,team)=>e===m&&team===u.team||visible(e,team)
+  assert.equal(laneSpellContacts(g,u.team,30).size,0)
+  g.concealed=visible
+  for(const [e,key,value] of [[a,'retired',true],[n,'life',m.life+1],[n,'chainEnd',g.time+.05],
+    [m,'shroud',1],[m,'untargetableUntil',1],[m,'invulnerable',1]]){
+    const old=e[key]
+    e[key]=value
+    assert.equal(laneSpellContacts(g,u.team,30).size,0,key)
+    assert.equal(e[key],value)
+    e[key]=old
+  }
+  assert.equal(n.visits.get(relay),1)
+  g.hurt(m,a,1e6,true,true)
+  assert.ok(forecast().hp<=0)
+  step(10)
+  assert.equal(m.hp,0)
+})
+
+test('a protected first soldier can relay Earworm, while a Shroud stops it before the next target',()=>{
+  for(const blocked of [false,true]){
+    const {g,a,u,m,minion,step,forecast}=scene(184)
+    a.ranks=[1,1,1]
+    const first=minion(54,50,1)
+    if(blocked)Object.assign(first,{shroud:1,ranks:[1,1,1]})
+    else first.teleportGuards=1
+    assert.ok(g.cast(a,1,forwardCast))
+    step(9)
+    assert.equal(forecast().hp<=0,!blocked)
+    const trace=laneSpellContacts(g,u.team,25)
+    assert.ok(!trace.has(first))
+    assert.equal(trace.has(m),!blocked)
+    assert.equal(first.hp,1)
+    if(blocked)assert.equal(first.shroud,1)
+    step(12)
+    assert.equal(m.hp===0,!blocked)
+    assert.equal(first.hp,1)
+  }
+})
+
+test('a moving wave can cross the first sweep and change the stun path before a last hit',()=>{
+  for(const toward of [true,false]){
+    const {g,a,u,m,step,forecast}=scene(184)
+    a.ranks=[1,1,1]
+    m.hp=3000
+    a.y=53.65
+    m.y=toward?55.5:54.4
+    u.y=a.y
+    const bait=g.add(0,'minion',{x:m.x,y:m.y+(toward?-4:4)},4000,0,1)
+    Object.assign(bait,{lane:u.lane,speed:0})
+    assert.ok(g.cast(a,1,forwardCast))
+    step(6)
+    const start=m.y
+    m.speed=3.5
+    g.bot=(e,dt)=>{if(e===m)Match.prototype.bot.call(g,e,dt)}
+    const expected=forecast().hp
+    assert.equal(expected<m.hp,toward)
+    assert.equal(m.y,start)
+    assert.equal(m.stun,0)
+    step(9)
+    assert.equal(m.hp,expected)
+    assert.equal(m.stun>g.time,toward)
+  }
+})
+
+test('a committed arrow can remove the first relay and turn a delayed bounce into a direct hit',()=>{
+  for(const hp of [1,500]){
+    const {g,u,a,m,minion,step,forecast}=scene(184)
+    const relay=minion(54,50,hp)
+    a.ranks=[1,1,1]
+    g.attack(u,relay)
+    assert.ok(g.cast(a,1,forwardCast))
+    step(6)
+    assert.ok(g.shots.some(s=>s.u===u&&!s.launch))
+    const trace=laneSpellContacts(g,u.team,20)
+    assert.equal(trace.get(m)[0].tick,hp===1?9:15)
+    assert.equal(forecast().hp<=0,hp===1)
+    assert.equal(relay.hp,hp)
+    step(3)
+    assert.equal(relay.hp===0,hp===1)
+    step(6)
+    assert.equal(m.hp===0,hp===1)
+    step(6)
+    assert.equal(m.hp,0)
+  }
+})
+
+test('Earworm can leave a defeated hero but cannot bounce back to that life',()=>{
+  for(const health of [1,3000]){
+    const {g,u,a,m,step}=scene(184)
+    m.hp=3000
+    const h=Object.assign(g.makeHero(hero(166),1,1),{x:54,y:50,hp:health,max:3000,revealed:10})
+    g.units.push(h)
+    g.heroes.push(h)
+    a.ranks=[1,1,1]
+    assert.ok(g.cast(a,1,forwardCast))
+    step(6)
+    const hits=laneSpellContacts(g,u.team,40).get(m)
+    assert.deepEqual(hits.map(h=>h.tick),health===1?[15]:[15,35])
+    assert.equal(h.hp,health)
+    step(35)
+    assert.equal(h.hp===0,health===1)
+    assert.ok(Math.abs(m.hp-(3000-hits.reduce((sum,h)=>sum+h.power/1.1,0)))<1e-7)
+  }
+})

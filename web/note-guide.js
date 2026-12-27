@@ -5,12 +5,13 @@ import {aimMarker,aimMarkers} from './aim-marker.js'
 export function noteGuide(path){
   const marks=new Map(),links=[]
   let last
-  for(const [i,{target,blocked,step,hpLoss,protection}] of path.entries()){
+  for(const [i,{target,blocked,step,hpLoss,protection,ko}] of path.entries()){
     if(!marks.has(target))marks.set(target,{target,first:i===0,steps:[],blocked:false})
     const mark=marks.get(target)
     mark.steps.push(step??i+1)
     if(hpLoss!=null)mark.loss=(mark.loss||0)+hpLoss
     if(protection)mark.protection=protection
+    if(ko)mark.ko=true
     mark.blocked=blocked
     if(last&&!links.some(([a,b])=>a===target&&b===last||a===last&&b===target))
       links.push([last,target])
@@ -21,7 +22,7 @@ export function noteGuide(path){
 
 export function drawBounceGuide(path,ctx,hud,screen,hudPoint,ring,s,w,h,taken){
   const moving=path[0]?.step!=null
-  if(!moving&&path.length<2&&!path[0]?.blocked)return
+  if(!moving&&path.length<2&&!path[0]?.blocked&&!path[0]?.ko&&!path[0]?.protection)return
   const {marks,links}=noteGuide(path)
   ctx.save()
   ctx.beginPath()
@@ -43,14 +44,15 @@ export function drawBounceGuide(path,ctx,hud,screen,hudPoint,ring,s,w,h,taken){
   hud.textAlign='center'
   hud.textBaseline='middle'
   const labels=[]
-  for(const {target,first,steps,blocked,loss,protection} of marks){
+  for(const {target,first,steps,blocked,loss,protection,ko} of marks){
     const color=blocked?'#ffac9d':first?'#ffda72':'#97ffea'
     const radius=target.hero?1.65:1.18
     if(!first||blocked)ring(...screen(target),s*radius,color,blocked?3:2)
     const [x,y]=hudPoint(target)
     if(x<0||x>w||y<0||y>h)continue
     let text=blocked?blocked===true||blocked==='Shroud'?'Block':blocked:steps.join('·')
-    if(!blocked&&protection)text+=' · '+protection
+    if(!blocked&&ko)text+=' · KO'
+    else if(!blocked&&protection)text+=' · '+protection
     else if(loss!=null)text+=loss?' · −'+Math.round(loss)+' HP':' · Shielded'
     if(moving)labels.push({x,y:y+s*radius*.78,text,color})
     else aimMarker(hud,x,y+s*radius*.78,text,color,w,h,taken)

@@ -1,9 +1,6 @@
-import {advanceNote,earwormDamage,notePath,repeatRate} from './cai-yan.js'
+import {advanceNote,earwormDamage,notePath,noteRate,noteStun,noteBodyHealth} from './cai-yan.js'
 import {noteRelease,noteBox,noteDistance,noteSpeed} from './song-timing.js'
 import {controlDuration} from './boots.js'
-import {adjustedDamage} from './strikes.js'
-import {defenseMultiplier} from './mitigation.js'
-import {bossMultiplier} from './river-rewards.js'
 import {projectSequence} from './team-aid.js'
 import {enemyDistance} from './targeting.js'
 import {advanceTime,tickRate} from './match-clock.js'
@@ -86,7 +83,7 @@ function trace(g,u,routes,origin,v,shot,limit=Infinity,firstOnly=false){
     return targets
   }}
   function land({time:at},note,b,elapsed,count){
-    const {e,x,y}=b,rate=count?repeatRate:1,power=note.damage*rate
+    const {e,x,y}=b,rate=noteRate(count),power=note.damage*rate
     const hit={target:e,p:{x,y},step:note.contacts+1,at:at-elapsed-start,blocked:false}
     path.push(hit)
     if(e.hero){
@@ -105,11 +102,14 @@ function trace(g,u,routes,origin,v,shot,limit=Infinity,firstOnly=false){
         if(event.cleansed)return !firstOnly
       }
     }else{
-      const raw=power*bossMultiplier(u,e,at)
-      b.hp-=adjustedDamage(g,u,e,raw,b.hp)*defenseMultiplier(u,e,at,true)
+      if(e.shroud>at||e.invulnerable>at){
+        hit.blocked=e.invulnerable>at?'Immune':'Shroud'
+        return false
+      }
+      b.hp=noteBodyHealth(g,u,e,b.hp,power,at,hit)
     }
     if(b.point&&!(e.indomitable>at)){
-      b.stun=Math.max(b.stun||0,at+.75*rate*controlDuration(e,at))
+      b.stun=Math.max(b.stun||0,at+noteStun*rate*controlDuration(e,at))
       b.walked=tick-1
     }
     return !firstOnly

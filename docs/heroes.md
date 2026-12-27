@@ -150,7 +150,9 @@ Tune picks the lowest HP percentage every half second. The green bar accounts fo
 
 Hold **E** or drag **Earworm** to see the likely hit order. Gold marks the first visible target. Follow the dotted links to the other targets. **1·3** means the same unit takes hits one and three. **Block** marks a spell block expected to stop the note. To practice, open **Practice → Targets** and choose **Triangle**. Cast once and check the hits in the damage panel.
 
-By default, the guide uses current visible positions and assumes heroes survive. It skips a return visit to a minion or monster the first hit would defeat. [Group aim on tap](controls.md#skill-aim) can help when an enemy screens your target.
+**1·3 · KO** means a soldier or monster should survive the first hit and fall on the third. A repeat deals one quarter of the first hit’s damage. The note can leave a defeated target but can’t bounce back to it. **Immune** means a protected target can still pass the note on without taking damage.
+
+By default, the guide uses current visible positions and assumes heroes survive. [Group aim on tap](controls.md#skill-aim) can help when an enemy screens your target.
 
 Turn on [Lead moving targets](controls.md#skill-aim) to aim ahead of a runner. The guide follows the recent steps of visible enemies, including soldiers crossing the line. It estimates where each target will be hit, how long the stun will hold them and whether they can survive a return visit. A turn, a hidden unit or another attack can change the chain.
 

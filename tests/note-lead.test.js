@@ -226,3 +226,26 @@ test('cancellation, interruption and Flash during draw respect the launch bounda
   step()
   assert.equal(view(),undefined)
 })
+
+test('the moving guide distinguishes a lethal soldier hit from a protected return or a blocked chain',()=>{
+  for(const mode of ['ko','guard','shroud']){
+    const {g,add,view,cast,step,actual}=scene()
+    const m=add(50,50)
+    m.hp=1
+    if(mode==='guard')g.practice.guard.add(m)
+    if(mode==='shroud')Object.assign(m,{shroud:1,ranks:[1,1,1]})
+    const path=view(east).path
+    const mark=noteGuide(path).marks[0]
+    assert.equal(mark.target,m)
+    assert.equal(!!mark.ko,mode==='ko')
+    assert.equal(!!mark.blocked,mode==='shroud')
+    assert.equal(mark.protection,mode==='guard'?'Immune':undefined)
+    assert.deepEqual(mark.steps,mode==='guard'?[1,3]:[1])
+    assert.equal(m.hp,1)
+    assert.equal(g.notes.length,0)
+    cast(east)
+    step(90)
+    assert.equal(m.hp,mode==='ko'?0:1)
+    assert.deepEqual(actual.map(h=>h.e),path.filter(h=>!h.blocked).map(h=>h.target))
+  }
+})

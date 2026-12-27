@@ -1,9 +1,8 @@
 import {lowestHealth} from './song-flow.js'
 import {planRecovery,hymnHeal,healingForecast} from './recovery.js'
-import {advanceTime,healingOrder} from './match-clock.js'
+import {advanceTime,healingOrder,impactTime} from './match-clock.js'
 import {inField} from './nav.js'
-import {adjustedDamage} from './strikes.js'
-import {defenseMultiplier} from './mitigation.js'
+import {minionMagicDamage} from './strikes.js'
 import {bossMultiplier} from './river-rewards.js'
 import {targetable} from './targeting.js'
 import {hymnDuration,hymnInterval,hymnRadius,tuneDuration,tuneInterval,tuneRadius,
@@ -19,7 +18,8 @@ export const songHeal=(rank,magic)=>60+rank*12+.2*magic
 export const earwormDamage=(rank,magic)=>270+rank*54+.48*magic
 export const tuneHeal=(rank,magic)=>90+rank*45+.45*magic
 export const tuneDefense=(rank,magic)=>200+rank*100+.3*magic
-export const repeatRate=.25
+export const repeatRate=.25,noteStun=.75
+export const noteRate=count=>count?repeatRate:1
 export {hymnDuration,tuneDuration}
 
 const inRange=(u,a,r)=>a.hp&&a.team===u.team&&dist(u,a)<=r+1e-8
@@ -140,6 +140,19 @@ export function nextNote(g,n,from,hidden){
   return next
 }
 
+// A protected target can still pass the note on and receive a return
+// visit. Check defenses at the damage tick, including on a repeat.
+export function noteBodyHealth(g,u,e,hp,power,at,hit){
+  if(e.teleportGuards||g.practice?.guard.has(e)){
+    hit.protection='Immune'
+    return hp
+  }
+  const raw=power*bossMultiplier(u,e,at)
+  const left=Math.max(0,hp-minionMagicDamage(g,u,e,raw,at,hp))
+  if(!left)hit.ko=true
+  return left
+}
+
 // Estimate a fresh cast at current visible positions. Never advance an
 // effect, spend a spell block or touch the visits on a released note.
 export function earwormChain(g,u,v,hidden=e=>g.concealed(e,u.team)){
@@ -147,20 +160,17 @@ export function earwormChain(g,u,v,hidden=e=>g.concealed(e,u.team)){
   const path=[]
   if(!contact)return path
   const n={u,visits:new Map()},firstAt=noteRelease+contact.distance/noteSpeed
+  const health=new Map(),power=earwormDamage(Math.max(0,u.ranks[1]-1),u.magic||0)
   let e=contact.first,at=firstAt
   while(e&&at<=firstAt+chainLifetime+1e-8){
-    const blocked=e.shroud>g.time+at
-    path.push({target:e,at,blocked})
-    if(blocked||path.length===bounceLimit)break
-    let visits=(n.visits.get(e)||0)+1
-    if(!e.hero&&visits===1){
-      // The note can leave a defeated soldier or monster, but can't
-      // return to it. Include only this spell's direct magic damage.
-      const power=earwormDamage(Math.max(0,u.ranks[1]-1),u.magic||0)*bossMultiplier(u,e,g.time)
-      const damage=adjustedDamage(g,u,e,power)*defenseMultiplier(u,e,g.time,true)
-      if(damage>=e.hp)visits=repeatLimit
-    }
-    n.visits.set(e,visits)
+    const tick=impactTime(g.time,at)
+    const hit={target:e,at,blocked:e.shroud>tick}
+    path.push(hit)
+    if(hit.blocked)break
+    const count=n.visits.get(e)||0
+    if(!e.hero)health.set(e,noteBodyHealth(g,u,e,health.get(e)??e.hp,power*noteRate(count),tick,hit))
+    if(path.length===bounceLimit)break
+    n.visits.set(e,hit.ko?repeatLimit:count+1)
     const next=nextNote(g,n,e,hidden)
     if(!next)break
     at+=dist(e,next)/bounceSpeed
@@ -272,8 +282,8 @@ export function castSong(g,u,i,{start,v,hit}){
 }
 
 function landNote(g,n,e,elapsed,count){
-  const rate=count?repeatRate:1
-  if(!n.hit(e,0,.75*rate,0,false,n.damage*rate))return false
+  const rate=noteRate(count)
+  if(!n.hit(e,0,noteStun*rate,0,false,n.damage*rate))return false
   // Flash at contact, then an 800 ms ring after the 80 ms burst delay.
   const impact=g.effect('earworm',e,e,null,.88,count?1.35:2)
   impact.start=g.time-elapsed

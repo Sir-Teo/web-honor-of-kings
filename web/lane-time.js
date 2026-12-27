@@ -1,11 +1,6 @@
 import {advanceTimeFlight,bombHit,bombPayload,fieldDamage,fieldBlast,lapseDelay,timeSlow,timeTargets} from './sun-bin.js'
 import {timeBomb,timeLapse} from './projectiles.js'
 import {tickRate} from './match-clock.js'
-import {directShot} from './lane-projectiles.js'
-import {adjustedDamage} from './strikes.js'
-import {defenseMultiplier} from './mitigation.js'
-import {towerHitScale} from './structures.js'
-
 const friendly=(a,team)=>a?.team===team&&!a.retired
 const flying=(s,team)=>!s.drawing&&friendly(s.u,team)
 const carrier=(e,team)=>e.hp&&e.bomb?.owner&&friendly(e.bomb.owner,team)
@@ -33,29 +28,12 @@ export function timeZones(g,team,seconds,zones,travel){
   return {shots,fields,carriers,end:g.time+seconds+1e-8}
 }
 
-// A shot at another soldier can clear an interceptor or trigger a blast.
-// Never return its damage to the HUD a second time.
-function shotSchedule(g,team,bodies){
-  const schedule=new Map()
-  for(const s of g.shots){
-    const a=s.u,m=s.v
-    if(s.done||s.meleeAt!=null||!friendly(a,team)||s.life!==m.life||m.kind!=='minion'||
-      !bodies.has(m)||m.teleportGuards||g.practice?.guard.has(m)||m.untargetableUntil>g.time+1/tickRate)continue
-    directShot(g,s,(n,power,options)=>{
-      if(!schedule.has(n))schedule.set(n,[])
-      schedule.get(n).push({a,m,b:bodies.get(m),power,...options})
-    })
-  }
-  return schedule
-}
-
-export function laneTime(g,team,plan,frame,bodies,hit){
+export function laneTime(plan,frame,bodies,hit,schedule){
   const {shots,fields,carriers,end}=plan
   // Keep bomb ownership separate from the copied bodies. The live
   // explode callback closes over the real match and must never run here.
   const bombs=new Map()
   for(const e of carriers)if(bodies.has(e))bombs.set(bodies.get(e),e.bomb)
-  const schedule=bombs.size||shots.length?shotSchedule(g,team,bodies):null
   function pulse(a,center,radius,power,kind,ultimate,slow=0){
     for(const b of timeTargets(frame,a,center,radius,ultimate)){
       if(b.hp&&hit(a,b,power,kind))timeSlow(b,frame.time,ultimate,slow)
@@ -93,15 +71,6 @@ export function laneTime(g,team,plan,frame,bodies,hit){
       }
     }
   }
-  function projectiles(tick){
-    const at=frame.time
-    for(const {a,m,b,power,magic,secondary,tempest} of schedule?.get(tick)??[]){
-      if(!b.hp||b.invulnerable>at||b.untargetableUntil>at||!magic&&b.immune>at)continue
-      const factor=a.kind==='tower'?towerHitScale(m):a.kind==='base'?1:defenseMultiplier(a,m,at,magic,secondary)
-      b.hp=Math.max(0,b.hp-adjustedDamage(g,a,m,power,b.hp,tempest)*factor)
-      if(!b.hp)explode(b,'homing')
-    }
-  }
   // A long fuse alone need not march the entire wave each draw.
   // Other ongoing spells still call explode when they kill a carrier.
   function pending(){
@@ -111,5 +80,5 @@ export function laneTime(g,team,plan,frame,bodies,hit){
     for(const bomb of bombs.values())if(bomb.until<=end)return true
     return false
   }
-  return {explode,fuses,advance,projectiles,pending}
+  return {explode,fuses,advance,pending}
 }

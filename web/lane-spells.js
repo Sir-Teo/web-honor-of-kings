@@ -1,3 +1,5 @@
+import {releasedNote,noteZones,laneNotes} from './lane-notes.js'
+import {shotSchedule,advanceLaneShots} from './lane-projectiles.js'
 import {pendingTime,timeZones,laneTime} from './lane-time.js'
 import {advanceFire,addBurning,cinderPulses} from './angela.js'
 import {cinderPath} from './angela-path.js'
@@ -23,7 +25,8 @@ const cacheKey=Symbol('Lane spell contacts')
 
 export function pendingLaneSpells(g,team){
   return g.heroes.some(a=>releasedFan(a,team))||g.warnings.some(w=>releasedWind(w,team))||
-    g.fireballs.some(p=>releasedFire(p,team))||g.cinders.some(c=>activeVortex(c,team))||pendingTime(g,team)
+    g.fireballs.some(p=>releasedFire(p,team))||g.cinders.some(c=>activeVortex(c,team))||
+    g.notes.some(n=>releasedNote(g,n,team))||pendingTime(g,team)
 }
 
 // Trace the whole visible group once per HUD draw. An earlier contact
@@ -45,6 +48,7 @@ export function laneSpellContacts(g,team,limit,previews){
     (p.slot?cinderPath.radius+drift:0)}))
   for(const c of vortices)zones.push({center:c,radius:c.radius+drift})
   const travel=e=>e.kind==='minion'?seconds*(e.flight?flightSpeed:vanguardSpeed):0
+  const notes=noteZones(g,team,seconds,zones)
   const plan=timeZones(g,team,seconds,zones,travel)
   if(!zones.length&&!winds.length&&!fans.length)return contacts
   const visible=g.units.filter(e=>{
@@ -89,7 +93,9 @@ export function laneSpellContacts(g,team,limit,previews){
     }
     return true
   }
-  const clock=plan&&laneTime(g,team,plan,frame,bodies,hit)
+  const schedule=(notes.length||plan?.shots.length||plan?.carriers.length)&&g.shots.length?shotSchedule(g,team,bodies):null
+  const clock=plan&&laneTime(plan,frame,bodies,hit,schedule)
+  const chain=notes.length?laneNotes(g,notes,bodies,frame,hit):null
   const fields=winds.map(w=>({w,seen:visits(w.struck),last:impactTime(g.time,w.lastScan-g.time)}))
   const lastWind=Math.max(0,...fields.map(f=>f.last))
   const throws=fans.map(a=>{
@@ -113,10 +119,11 @@ export function laneSpellContacts(g,team,limit,previews){
   })
   frame.cinders=vortices.map(c=>({...c,first:bodies.get(c.first),hit:fireHit(c)}))
   // In a bot or player decision the current walk is still outstanding.
-  // Fuses and winds resolve before fans, fire, time shots and arrows.
+  // Match.tick resolves notes after fire and before time shots and arrows.
   for(tick=1;tick<=limit;tick++){
     frame.time=advanceTime(g.time,tick/tickRate)
-    if(!clock?.pending()&&frame.time>lastWind&&!frame.fireballs.length&&!frame.cinders.length&&!throws.some(t=>t.caster.fan))break
+    if(!chain?.flights.length&&!clock?.pending()&&frame.time>lastWind&&
+      !frame.fireballs.length&&!frame.cinders.length&&!throws.some(t=>t.caster.fan))break
     if(march&&tick>lead)march.step(tick-1)
     clock?.fuses()
     for(const {w,seen,last} of fields){
@@ -130,8 +137,9 @@ export function laneSpellContacts(g,team,limit,previews){
       advanceFan(frame,caster,1/tickRate)
     }
     advanceFire(frame,1/tickRate)
+    chain?.advance()
     clock?.advance()
-    clock?.projectiles(tick)
+    if(schedule)advanceLaneShots(g,schedule,tick,frame.time,clock)
   }
   return contacts
 }

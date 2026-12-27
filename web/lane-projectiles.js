@@ -1,3 +1,6 @@
+import {adjustedDamage} from './strikes.js'
+import {defenseMultiplier} from './mitigation.js'
+import {towerHitScale} from './structures.js'
 import {homingWait} from './projectiles.js'
 import {tempestStacks,gainTempest} from './item-effects.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
@@ -46,5 +49,30 @@ export function directShot(g,s,record){
   }else{
     if(s.thunder&&s.bonus)record(n,s.bonus,{magic:true,secondary:true})
     record(n,s.damage,{magic:s.ice,secondary:s.secondary})
+  }
+}
+
+// A shot at another soldier can clear an interceptor or trigger a blast.
+// Never return its damage to the HUD a second time.
+export function shotSchedule(g,team,bodies){
+  const schedule=new Map()
+  for(const s of g.shots){
+    const a=s.u,m=s.v
+    if(s.done||s.meleeAt!=null||a.team!==team||a.retired||s.life!==m.life||m.kind!=='minion'||
+      !bodies.has(m)||m.teleportGuards||g.practice?.guard.has(m)||m.untargetableUntil>g.time+1/tickRate)continue
+    directShot(g,s,(n,power,options)=>{
+      if(!schedule.has(n))schedule.set(n,[])
+      schedule.get(n).push({a,m,b:bodies.get(m),power,...options})
+    })
+  }
+  return schedule
+}
+
+export function advanceLaneShots(g,schedule,tick,at,clock){
+  for(const {a,m,b,power,magic,secondary,tempest} of schedule?.get(tick)??[]){
+    if(!b.hp||b.invulnerable>at||b.untargetableUntil>at||!magic&&b.immune>at)continue
+    const factor=a.kind==='tower'?towerHitScale(m):a.kind==='base'?1:defenseMultiplier(a,m,at,magic,secondary)
+    b.hp=Math.max(0,b.hp-adjustedDamage(g,a,m,power,b.hp,tempest)*factor)
+    if(!b.hp)clock?.explode(b,'homing')
   }
 }

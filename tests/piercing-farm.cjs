@@ -5,7 +5,7 @@ const webgl=process.env.WEBGL==='1'
 async function check(browser,width,height,id,variant){
   const wukong=id===167,arthur=id===166
   const melee=['swing','arc','follow'].includes(variant)
-  const touch=width<1000,spell=[142,106,174,109,193].includes(id),tempest=variant==='tempest'
+  const touch=width<1000,spell=[184,142,106,174,109,193].includes(id),tempest=variant==='tempest'
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
   p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
@@ -16,7 +16,7 @@ async function check(browser,width,height,id,variant){
   // and advance one frame at a time to catch the short flight window.
   await p.route('**/game.js',async route=>{
     const response=await route.fetch()
-    const teams=[[169,id,arthur?193:166,184,wukong?193:167],[id===118?193:118,152,153,105,id===142?106:142]]
+    const teams=[[169,id,arthur?193:166,id===184?106:184,wukong?193:167],[id===118?193:118,152,153,105,id===142?106:142]]
     const body=(await response.text()).replace('matchTeams(pick,pool)',
       JSON.stringify(teams)+'.map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
     await route.fulfill({response,body})
@@ -41,7 +41,7 @@ async function check(browser,width,height,id,variant){
   await press('.roster button:has-text("Hou Yi")')
   await press('.confirm button')
   await p.waitForFunction(()=>!!window.advance)
-  await p.evaluate(async legacy=>{
+  await p.evaluate(async variant=>{
     const atlas=await (await fetch('./assets/bars.json')).json()
     const proto=CanvasRenderingContext2D.prototype,{fillText,drawImage}=proto
     proto.fillText=function(text,...args){
@@ -60,20 +60,21 @@ async function check(browser,width,height,id,variant){
     window.ally=game.heroes[1]
     Object.assign(ally,{x:47,y:49,barrage:ally.hero.id===112,ranks:[1,1,1]})
     window.primary=caster
+    if(variant==='bounce')window.relay=creep(51,49,600,42)
     if(ally.hero.id===537){
       window.primary=creep(53,49.7,600,42)
-      if(legacy)ally.legacyUntil=65
+      if(variant==='legacy')ally.legacyUntil=65
       else ally.thunderHit=65
     }
     advance(1)
-  },variant==='legacy')
+  },variant)
   await p.waitForLoadState('networkidle')
   const step=n=>p.evaluate(n=>{
     advance(n)
     return {white,labels,desc:document.querySelector('#lastHit').getAttribute('aria-description'),
       flying:game.shots.filter(s=>s.thunder).length+game.strafes.length+game.feathers.filter(f=>!f.hand).length+
         game.oakBolts.length+game.dajiShots.filter(s=>!s.drawing).length+Number(ally.blade?.x!=null)+
-        Number(ally.fan?.x!=null)+Number(game.fireballs.some(p=>p.launched&&p.u===ally))+
+        Number(game.notes.some(n=>!n.drawing&&n.u===ally))+Number(ally.fan?.x!=null)+Number(game.fireballs.some(p=>p.launched&&p.u===ally))+
         game.warnings.filter(w=>w.kind==='breeze'&&w.strike?.u===ally).length}
   },n)
   const capture=async name=>{
@@ -147,14 +148,14 @@ async function check(browser,width,height,id,variant){
       caster.hp=38
       return true
     },variant==='lapse'?2:0))
-  }else if(spell)assert.ok(await p.evaluate(i=>game.cast(ally,i,{x:1,y:0,distance:6}),Number(tempest||variant==='breeze'||variant==='cinders')))
+  }else if(spell)assert.ok(await p.evaluate(i=>game.cast(ally,i,{x:1,y:0,distance:6}),Number(tempest||id===184||variant==='breeze'||variant==='cinders')))
   else await p.evaluate(()=>game.attack(ally,primary))
   let info=await step(id===118?0:1)
   assert.equal(info.flying,0)
   if(!wukong&&!arthur&&!melee||variant==='slam'){
     assert.equal(info.white,2,JSON.stringify(info))
     assert.deepEqual(info.labels,['Last hit · 63g'])
-    if(id===106||id===142||id===118){
+    if(id===106||id===142||id===118||id===184){
       assert.equal(info.desc,'Last hit ready · 63 gold')
       await capture('before')
     }
@@ -172,6 +173,15 @@ async function check(browser,width,height,id,variant){
   }else{
     for(let i=0;i<8&&!info.flying;i++)info=await step(spell?3:1)
     assert.equal(info.flying,1)
+    if(variant==='bounce'){
+      // The first soldier survives. The note locks onto the second
+      // on tick 11, then beats the next tap starting on tick 12.
+      info=await step(4)
+      assert.equal(info.white,2)
+      assert.ok(await p.evaluate(()=>game.notes[0].target===caster&&relay.hp<600))
+      info=await step(1)
+      assert.ok(await p.evaluate(()=>caster.hp===38))
+    }
     if(id===142){
       // The next tap takes nine ticks. The orb lands on tick 17,
       // the accelerating volley on tick 20. Fire wins a tied tick.
@@ -223,9 +233,10 @@ async function check(browser,width,height,id,variant){
     const qiao=webgl?[[844,390,106,'fan'],[896,414,106,'breeze']]:[[320,568,106,'fan'],[1280,720,106,'breeze']]
     const angela=webgl?[[844,390,142,'barrage'],[896,414,142,'cinders']]:[[320,568,142,'barrage'],[1280,720,142,'cinders']]
     const sunBin=webgl?[[844,390,118,'bomb'],[896,414,118,'lapse']]:[[320,568,118,'bomb'],[1280,720,118,'lapse']]
-    const groups={SUN_BIN:sunBin,ANGELA:angela,QIAO:qiao,MELEE:swings,ARTHUR:swords,WUKONG:staff,KAIZER:blades}
+    const caiYan=webgl?[[844,390,184,'direct'],[896,414,184,'bounce']]:[[320,568,184,'direct'],[1280,720,184,'bounce']]
+    const groups={CAI_YAN:caiYan,SUN_BIN:sunBin,ANGELA:angela,QIAO:qiao,MELEE:swings,ARTHUR:swords,WUKONG:staff,KAIZER:blades}
     const selected=Object.keys(groups).find(key=>process.env[key])
-    const cases=selected?groups[selected]:screens.concat(blades,staff,swords,swings,qiao,angela,sunBin)
+    const cases=selected?groups[selected]:screens.concat(blades,staff,swords,swings,qiao,angela,sunBin,caiYan)
     for(const args of cases)await check(browser,...args)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

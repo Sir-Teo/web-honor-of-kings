@@ -204,3 +204,36 @@ test('an out-of-range bot holds the cooldown when its only bridge is hidden or b
   g.difficulty='Easy'
   assert.equal(combatAim(g,p,a,1,13),null)
 })
+
+test('a return KO keeps both visit numbers, but a protected soldier remains available to bounce',()=>{
+  for(const hp of [270,271,338]){
+    const {front,trace,fire}=setup()
+    front.hp=hp
+    const path=trace(),mark=noteGuide(path).marks[0]
+    assert.deepEqual(mark.steps,hp===270?[1]:[1,3])
+    assert.equal(!!mark.ko,hp<338)
+    assert.equal(front.hp,hp)
+    const expected=path.filter(h=>h.target===front).at(-1)
+    assert.equal(!!expected.ko,hp<338)
+    fire(east)
+    assert.equal(front.hp===0,!!mark.ko)
+  }
+  const {front,trace,fire}=setup()
+  front.teleportGuards=1
+  front.hp=1
+  const path=trace(),mark=noteGuide(path).marks[0]
+  assert.deepEqual(mark.steps,[1,3])
+  assert.equal(mark.protection,'Immune')
+  assert.ok(!mark.ko)
+  assert.deepEqual(fire(east).map(h=>h.target),path.map(h=>h.target))
+  assert.equal(front.hp,1)
+})
+
+test('Shroud expiring between the visual touch and the damage tick does not stop a bounce',()=>{
+  const {g,front,trace,fire}=setup()
+  const at=trace()[0].at
+  assert.ok(at<10/30)
+  front.shroud=g.time+at+.001
+  assert.equal(trace()[0].blocked,false)
+  assert.equal(fire(east)[0].target,front)
+})
