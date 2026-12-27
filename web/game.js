@@ -1308,7 +1308,7 @@ export class Match{
       v.dianMotion=null;v.rageEnd=v.rage=v.rush=v.outburst=v.fury=v.empowered=0
       v.range=v.hero.range
     }
-    v.excalibur=v.chargeDash=v.sweepDash=null
+    v.excalibur=v.chargeDash=v.sweepDash=v.cloudStrike=null
     v.halberdSlash=v.halberd=v.arena=null;v.enchant=0
     v.oak=v.vault=null;v.vaultSpeed=v.stormStrike=0
     v.magma=v.tremor=null;v.ramHits=v.nextBolt=v.winds=v.immune=0

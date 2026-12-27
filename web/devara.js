@@ -83,6 +83,7 @@ function sweep(g,u,start,dir,back,front,width,seen,hit){
 }
 
 const edges=box=>[(box.forward-box.depth/2)/1000,(box.forward+box.depth/2)/1000,box.width/2000]
+export const thunderBox=edges(dash.box)
 export const punchReach=enhanced=>attacks[enhanced?3:0].close/1000+.6
 
 export const punchBox=enhanced=>attacks[enhanced?3:0].box
@@ -284,7 +285,7 @@ export function castDevara(g,u,i,{start,v,shift,hit,shield,color}){
 export function thunderContact(g,u,v){
   const d=u.lightningDash
   if(!d||d.seen.has(v))return
-  const [back,front,width]=edges(dash.box)
+  const [back,front,width]=thunderBox
   const track=g.settings.leadAim&&projectileStride(g,u,v)
   const count=Math.ceil((d.at+dashDuration-g.time)*tickRate-1e-8)
   const points=track&&strideSamples(v,track,Array.from({length:count},(_,i)=>({n:i+1})))
@@ -312,7 +313,7 @@ export function advanceThunder(g,u){
   const travel=dashTravel(length,age)
   thunderPoint(start,end,length,age,u)
   if(open(u.x,u.y))dashState.safe={x:u.x,y:u.y}
-  const [back,front,width]=edges(dash.box)
+  const [back,front,width]=thunderBox
   sweep(g,u,start,dir,from+back,travel+front,width,seen,e=>hit(e,1,0,0,false,power))
   if(age+1e-8>=dashDuration){
     u.walkFrom=at+dashDuration

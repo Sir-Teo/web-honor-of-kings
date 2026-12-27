@@ -1,3 +1,4 @@
+import {coversStrike} from './strike-shapes.js'
 import {dashLanding} from './nav.js'
 import {destination} from './lu-bu.js'
 
@@ -32,6 +33,14 @@ export function sweepEnd(f,displayPoint){
   return displayPoint&&(u?.sweepDash?.wave===f||u?.star?.wave===f)?displayPoint(u):f.end
 }
 
+// A wall can shift a single step sideways. Keep the local heading
+// for that step, then use the cast heading again at a stationary end.
+export function sweepStrip({wave,dir,depth=0},from,next){
+  const dx=next.x-from.x,dy=next.y-from.y,length=Math.hypot(dx,dy)
+  if(length>1e-8)return {origin:from,v:{x:dx/length,y:dy/length},lo:-depth,hi:length+depth,width:wave.r}
+  if(depth)return {origin:next,v:dir,lo:-depth,hi:depth,width:wave.r}
+}
+
 export function advanceSweep(g,u){
   const {wave,dir,seen,impact,life,action,end,depth=0}=u.sweepDash
   const t=g.time
@@ -48,23 +57,20 @@ export function advanceSweep(g,u){
   Object.assign(u,next)
   Object.assign(wave.end,next)
   // Test the swept strip, including targets crossed between two ticks.
-  function sweep(origin,v,reach){
-    if(!impact)return
-    for(const e of g.enemies(u,Math.hypot(reach+depth,wave.r)+1e-8,origin)){
-      if(seen.has(e)||e.kind==='tower'||e.kind==='base')continue
-      const x=e.x-origin.x,y=e.y-origin.y,d=x*v.x+y*v.y
-      if(d< -depth-1e-8||d>reach+depth+1e-8||Math.abs(x*v.y-y*v.x)>wave.r+1e-8)continue
+  function sweep(area){
+    if(!impact||!area)return
+    const {origin,v,hi,width}=area
+    for(const e of g.enemies(u,Math.hypot(hi,width)+1e-8,origin)){
+      if(seen.has(e)||e.kind==='tower'||e.kind==='base'||!coversStrike(area,origin,v,e))continue
       seen.add(e)
       impact(e)
       if(!u.hp||u.life!==life)break
     }
   }
-  const dx=next.x-from.x,dy=next.y-from.y,length=Math.hypot(dx,dy)
-  if(length>1e-8)sweep(from,{x:dx/length,y:dy/length},length)
-  else if(depth)sweep(next,dir,0)
+  if(impact)sweep(sweepStrip(u.sweepDash,from,next))
   if(t+1e-8>=end&&u.hp&&u.life===life){
     u.sweepDash=null
     u.walkFrom=end
-    if(!depth)sweep(next,dir,1)
+    if(!depth&&impact)sweep({origin:next,v:dir,lo:0,hi:1,width:wave.r})
   }
 }

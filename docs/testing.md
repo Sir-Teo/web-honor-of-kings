@@ -229,6 +229,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Touch aiming lessons and the practice Cancel target | `node tests/gesture-guide.cjs` |
 | Xiao Qiao’s combo, returning fan, hostile whirlwind, reduced motion and meteor impacts | `node tests/xiao-qiao.cjs`, `node tests/fan-motion.cjs`, `node tests/meteor-storm.cjs` |
 | First meteor damage, four-hit counter, incoming warning and Shroud timing | `node tests/meteor-guard.cjs` |
+| Burst Ram, Thunderblaze and Cloudchaser warnings, walking exits, Flash and Shroud | `node --test tests/dash-danger.test.js`, `node tests/dash-danger.cjs` |
 | Soul Impact and Oak Bolt warnings, crossing shots, Shroud and walking exits | `node --test tests/piercing-danger.test.js`, `node tests/piercing-danger.cjs` |
 | Blossoming Fan against moving heroes and soldiers, return timing and Smart Flash | `node --test tests/fan-lead.test.js` and `node tests/fan-lead.cjs` |
 | Blossoming Fan, walking guides, bot steering, Flash, split hits and dodges | `node --test tests/fan-danger.test.js`, `node tests/fan-danger.cjs` |

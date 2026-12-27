@@ -26,6 +26,7 @@ export function gainSpirit(u,amount,t){
 const ground=e=>e.kind!=='tower'&&e.kind!=='base'
 const bonus=u=>u.bonus?.attack||0
 const collision=(u,e)=>e.hero?e.max:u.max
+export const ramPower=(base,u,e)=>base+.05*collision(u,e)
 const color='#ffad54'
 const near=(g,u,p,radius)=>g.enemies(u,radius,p).filter(ground)
 const point=u=>({x:u.x,y:u.y})
@@ -67,9 +68,10 @@ function ram(g,u,{start,v,hit},rank){
   wave.slam='ram'
   const base=ramDamage(rank,u)
   beginSweep(u,wave,v,ramDistance,ramDuration,e=>{
-    if(hit(e,1,.5,0,false,base+.05*collision(u,e)))markLaunch(e,g.time,.5)
+    if(hit(e,1,.5,0,false,ramPower(base,u,e)))markLaunch(e,g.time,.5)
   })
   // The box stays active briefly after the five-unit dash reaches its limit.
+  u.sweepDash.base=base
   u.sweepDash.travel=ramTravel
   u.sweepDash.depth=ramDepth
 }

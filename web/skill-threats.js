@@ -1,5 +1,6 @@
-// Trace only visible projectiles and ground attacks. Reuse the collision sweeps used
+// Trace only visible attacks. Reuse the collision sweeps used
 // by the match and renderer, never their hit callbacks or random choices.
+import {dashPath,dashContact} from './dash-contacts.js'
 import {threateningPulses,pulseAt,beamHits} from './beam.js'
 import {dist} from './kits.js'
 import {visibleField,fieldContact,nextScan} from './pulse-fields.js'
@@ -115,6 +116,14 @@ export function skillThreats(g,h,add){
     if(u.fan?.x!=null)hasFan=true
     if(u.meteorUntil>t||u.beam>t)hasBeam=true
     if(!u.hp)continue
+    const dash=dashPath(g,u,h)
+    if(dash){
+      const frame=dashContact(dash,h)
+      if(frame){
+        const {source,power,slot,stun,magic}=dash
+        add({at:frame.at,u,power,slot,stun,magic,source,spell:true})
+      }
+    }
     if(u.hurricane&&visible(u,u))hammer=u
     if(u.rising>t&&visible(u,u))risingThreats(g,h,u,hidden,add)
     if(!(u.mechJump||u.claw||u.mechSpin)||!visible(u,u))continue

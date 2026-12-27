@@ -1,4 +1,5 @@
 import {daybreakBonus} from './daybreak.js'
+import {dashDanger} from './dash-danger.js'
 import {piercingDanger} from './piercing-danger.js'
 import {fanPath,assistedFan} from './fan-contacts.js'
 import {evadeBarrage} from './barrage-danger.js'
@@ -645,13 +646,15 @@ function entersShot(p,{shot,shape,first}){
 }
 
 export function evadeProjectile(g,u,dt){
-  let caster
+  let caster,dashing=false
   const heroes=g.heroes
   for(let i=0;i<heroes.length;i++){
     const h=heroes[i]
-    if(h.fan?.x!=null&&h.team!==u.team){caster=h;break}
+    if(h.team===u.team)continue
+    if(h.fan?.x!=null)caster??=h
+    if(h.cloudStrike||h.lightningDash||h.sweepDash?.depth)dashing=true
   }
-  if(!caster&&!g.feathers.length&&!g.sunArrows.length&&!g.rockets.length&&!g.oakBolts.length&&!g.daggers.length&&
+  if(!dashing&&!caster&&!g.feathers.length&&!g.sunArrows.length&&!g.rockets.length&&!g.oakBolts.length&&!g.daggers.length&&
     !g.fireballs.length&&!g.notes.length&&!g.timeShots.length&&!g.dajiShots.length)return false
   let danger,hold=false
   function watch(p,speed,shape,remaining=p.left,interceptable=false){
@@ -732,8 +735,10 @@ export function evadeProjectile(g,u,dt){
     }
   }
   const pierce=piercingDanger(g,u,dt)
-  if(pierce?.exit&&(!danger||pierce.hits[0].at-g.time<danger.contact)){
-    g.walk(u,pierce.exit,dt,pierce.exit.d)
+  const dash=dashing&&dashDanger(g,u,dt)
+  const dodge=dash?.exit&&(!pierce?.exit||dash.hits[0].at<pierce.hits[0].at)?dash:pierce
+  if(dodge?.exit&&(!danger||dodge.hits[0].at-g.time<danger.contact)){
+    g.walk(u,dodge.exit,dt,dodge.exit.d)
     return true
   }
   if(pierce?.hold)hold=true

@@ -51,6 +51,16 @@ export const sweepCos=Math.cos(sweep.angle*Math.PI/360)
 export const sweepArea={radius:sweep.radius,cos:sweepCos}
 export const starShape={kind:'line',reach:starburn.pass.hi,offset:starburn.pass.lo,width:starburn.pass.width}
 export const cloudSplit=distance=>distance*cloudProgress(chase.finish/chase.travel)
+// The rear strip closes partway through a step. The wider forward
+// strike begins at that split and stays active after the feet stop.
+export function cloudStrips({length,split,v,wave},previous,point,age){
+  const origin=wave.p,travel=Math.min(length,Math.hypot(point.x-origin.x,point.y-origin.y))
+  const trail=previous<split||age<chase.finish
+    ?{origin,v,width:chase.trail.width,lo:previous+chase.trail.lo,hi:Math.min(split,travel)}:null
+  const slash=age+1e-8>=chase.finish
+    ?{origin,v,width:chase.slash.width,lo:Math.max(split,previous),hi:travel+chase.slash.hi}:null
+  return {travel,trail,slash}
+}
 export const cloudShape=distance=>({kind:'line',reach:distance+chase.slash.hi,width:chase.slash.width,
   trail:chase.trail,split:cloudSplit(distance)})
 // The skill replacement changes at the start of the return, 200 ms

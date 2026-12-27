@@ -1,3 +1,4 @@
+import {flashDash} from './dash-danger.js'
 import {meleeLanding} from './melee-threats.js'
 import {flashShot} from './shot-danger.js'
 import {flashPiercing} from './piercing-danger.js'
@@ -107,6 +108,7 @@ export function flashThreat(g,point,actor){
   }
   consider(flashShot(g,point,actor))
   consider(flashPiercing(g,point,actor))
+  consider(flashDash(g,h,point))
   consider(meleeLanding(g,h,point))
   movingSpells(g,h,point,consider)
   return best

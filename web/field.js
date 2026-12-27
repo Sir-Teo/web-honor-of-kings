@@ -3,6 +3,7 @@ import {echoGuide,drawEchoGuide} from './echo-guide.js'
 import {drawStride} from './stride-guide.js'
 import {pursuitGuide,drawPursuit} from './pursuit-guide.js'
 import {awakened,boltInterval,boltRange} from './awakening.js'
+import {dashDanger,drawDashWarning} from './dash-danger.js'
 import {piercingDanger} from './piercing-danger.js'
 import {markFlamePaths} from './flame-motion.js'
 import {flamePreview} from './flame-preview.js'
@@ -438,6 +439,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   meleeHit.src='assets/melee-hit.png'
   meleeCrit.src='assets/melee-crit.png'
   const hammer=active.some(h=>h.id===117||h.id===114)&&hammerEffects(ctx)
+  const hasDash=active.some(h=>h.id===105||h.id===537||h.id===538)
   const hasFan=active.some(h=>h.id===106)
   const exitArrow=new Image()
   exitArrow.src='assets/lane-arrow.png'
@@ -1284,6 +1286,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     defenseCache.aiming=aiming
     defenseCache.tower=active&&warn?towerDanger(game,flashPoint):undefined
     defenseCache.pit=active&&warn?riverWarning(game,flashPoint):undefined
+    defenseCache.dash=active&&warn&&hasDash?dashDanger(game,player):undefined
     defenseCache.piercing=active&&warn?piercingDanger(game,player):undefined
     defenseCache.meteor=active&&warn&&hasFan?meteorWarning(game,player):undefined
     defenseCache.fan=active&&warn&&hasFan?fanDanger(game,player):undefined
@@ -1364,6 +1367,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       }
       ctx.restore()
     }
+    if(threats.dash){
+      for(const hit of threats.dash.hits){
+        drawDashWarning(ctx,screen,s,aspect,hit)
+        labels.push(hit.path.name+' · '+impactCountdown(hit.at,t))
+      }
+      exitMarker=drawExitMarker(px,py,threats.dash.exit)
+    }
     const piercing=threats.piercing
     if(piercing){
       for(const {f,at} of piercing.hits){
@@ -1387,7 +1397,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         ctx.restore()
         labels.push((f.oak?'Oak Bolt':'Soul Impact')+' · '+impactCountdown(at,t))
       }
-      exitMarker=drawExitMarker(px,py,piercing.exit)
+      exitMarker??=drawExitMarker(px,py,piercing.exit)
     }
     if(hasFan){
       const strike=threats.meteor

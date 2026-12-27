@@ -1,0 +1,138 @@
+import {dashPath,dashContact} from './dash-contacts.js'
+import {coversStrike} from './strike-shapes.js'
+import {walkLocked,walkStep,unsafeWalk} from './ground-danger.js'
+import {clearLine} from './nav.js'
+import {tickRate,advanceTime} from './match-clock.js'
+import {reacted} from './difficulty.js'
+import {shroudGuardEnd} from './wukong.js'
+
+function incoming(g,h,dt){
+  const paths=[]
+  for(const u of g.heroes){
+    const path=dashPath(g,u,h)
+    if(path&&(dt==null||reacted(g,h,path.source,dt)))paths.push(path)
+  }
+  return paths
+}
+
+function impacts(h,paths,point){
+  const hits=[]
+  for(const path of paths){
+    const frame=dashContact(path,h,point)
+    if(frame)hits.push({path,frame,at:frame.at})
+  }
+  // Movement contacts precede Cloudchaser's scheduled slash. Shroud
+  // consumes one skill, then protects every hit inside its guard window.
+  let guard=h.invulnerable,shroud=h.shroud
+  return hits.sort((a,b)=>a.at-b.at||a.path.slot-b.path.slot).filter(({path,at})=>{
+    if(guard>at)return false
+    if(shroud>at){
+      shroud=0;guard=shroudGuardEnd(at)
+      return false
+    }
+    // Physical immunity alone does not prevent a launch or a slow.
+    return path.magic||!(h.immune>at&&h.indomitable>at)
+  })
+}
+
+// Movement on an impact tick is too late. Check both stopping at the
+// arrow and continuing in its direction until the last active box closes.
+function escape(g,h,paths,first,dt){
+  if(walkLocked(g,h)||!dt&&first.frame.n===1)return
+  const ticks=Math.max(...paths.map(p=>p.frames.at(-1).n))
+  const {v}=first.frame,side=Math.atan2(v.x,-v.y)
+  let best=Infinity,exit
+  for(let i=0;i<16;i++){
+    const a=side+i*Math.PI/8,dir={x:Math.cos(a),y:Math.sin(a)}
+    const distances=[0]
+    let d=0
+    for(let n=0;n<ticks;n++){
+      if(n||dt)d+=walkStep(g,h,dir,advanceTime(g.time,n/tickRate),n?1/tickRate:dt)
+      distances.push(d)
+    }
+    if(!distances[first.frame.n])continue
+    const point=r=>({x:h.x+dir.x*r,y:h.y+dir.y*r})
+    const end=point(d)
+    if(!clearLine(h,end)||unsafeWalk(g,h,null,dir,end,!!dt))continue
+    const clear=limit=>paths.every(p=>p.frames.every(f=>{
+      if(h.untargetableUntil>f.at)return true
+      return !coversStrike(f,f.origin,f.v,point(Math.min(distances[f.n],limit)))
+    }))
+    if(!clear(d))continue
+    for(let n=1;n<=ticks;n++){
+      const length=distances[n]
+      if(length===distances[n-1]||!clear(length))continue
+      const score=length+.1*Math.abs(dir.x*v.x+dir.y*v.y)+.005*Math.hypot(end.x-h.spawn.x,end.y-h.spawn.y)
+      if(score<best){best=score;exit={...dir,d:length}}
+      break
+    }
+  }
+  return exit
+}
+
+export function dashDanger(g,h,dt){
+  if(g.replay||g.winner!=null||!h.hp||h.teleportGuards||g.practice?.guard.has(h)||
+     dt==null&&g.settings.shotWarnings===false)return
+  const paths=incoming(g,h,dt)
+  if(!paths.length)return
+  const hits=impacts(h,paths,h)
+  if(!hits.length||h.recall&&h.recall<hits[0].at-1e-8)return
+  return {hits,exit:escape(g,h,paths,hits[0],dt)}
+}
+
+// A Flash keeps the same one-hit history. A body already struck by
+// the trail cannot be hit again by the wider closing slash.
+export function flashDash(g,h,point){
+  const paths=incoming(g,h)
+  if(!paths.length)return
+  const [after]=impacts(h,paths,point)
+  if(after)return {label:'In '+after.path.name,at:after.at,clear:false}
+  const [before]=impacts(h,paths,h)
+  if(before&&(!h.recall||h.recall>=before.at-1e-8))
+    return {label:'Clears '+before.path.name,at:before.at,clear:true}
+}
+
+// Merge only overlapping boxes on the same axis. Preserve the wider
+// closing slash and turns introduced by terrain along the way.
+export function dashStrips(frames){
+  const strips=[]
+  for(const f of frames){
+    const prev=strips.at(-1)
+    if(prev&&prev.width===f.width&&Math.abs(prev.v.x-f.v.x)+Math.abs(prev.v.y-f.v.y)<1e-7){
+      const x=f.origin.x-prev.origin.x,y=f.origin.y-prev.origin.y
+      const along=x*f.v.x+y*f.v.y
+      if(Math.abs(x*f.v.y-y*f.v.x)<1e-7&&along+f.lo<=prev.hi+1e-7&&along+f.hi>=prev.lo-1e-7){
+        prev.lo=Math.min(prev.lo,along+f.lo)
+        prev.hi=Math.max(prev.hi,along+f.hi)
+        continue
+      }
+    }
+    strips.push({...f})
+  }
+  return strips
+}
+
+export function drawDashWarning(ctx,screen,s,aspect,{path,frame}){
+  for(const {origin,v,width,lo,hi} of dashStrips(path.frames)){
+    ctx.save()
+    ctx.translate(...screen(origin))
+    ctx.scale(s,s*aspect)
+    ctx.rotate(Math.atan2(v.y,v.x))
+    ctx.fillStyle='#ff51442b'
+    ctx.fillRect(lo,-width,hi-lo,2*width)
+    ctx.strokeStyle='#ff8679'
+    ctx.lineWidth=1.7/s
+    ctx.strokeRect(lo,-width,hi-lo,2*width)
+    ctx.restore()
+  }
+  // Highlight just the swept area on the predicted hit tick.
+  ctx.save()
+  ctx.translate(...screen(frame.origin))
+  ctx.scale(s,s*aspect)
+  ctx.rotate(Math.atan2(frame.v.y,frame.v.x))
+  ctx.fillStyle='#ffab6940'
+  ctx.fillRect(frame.lo,-frame.width,frame.hi-frame.lo,2*frame.width)
+  ctx.fillStyle='#ffdaa7'
+  ctx.fillRect(frame.hi-2/s,-frame.width,2/s,2*frame.width)
+  ctx.restore()
+}

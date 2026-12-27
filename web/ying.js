@@ -9,7 +9,7 @@ import {restore,shieldTotal} from './kits.js'
 import {startStar,interruptStar,burnDamage} from './starburn.js'
 import {markLaunch} from './control.js'
 import {beginSweep} from './dash-sweep.js'
-import {moonslash,chargeLevel,chase,cloudProgress,cloudSplit,sweep,spin,sweepArea,inStrip,peaceTiming,thrustTiming,fireTiming} from './ying-timing.js'
+import {moonslash,chargeLevel,chase,cloudProgress,cloudSplit,cloudStrips,sweep,spin,sweepArea,inStrip,peaceTiming,thrustTiming,fireTiming} from './ying-timing.js'
 
 export const spearDamage=(rank,bonus)=>180+36*rank+.6*bonus
 export const starDamage=(rank,bonus)=>180+90*rank+.6*bonus
@@ -193,37 +193,38 @@ function cloudchaser(g,u,start,v,hit,damage,rank){
   beginSweep(u,wave,v,distance,chase.travel)
   const dash=u.sweepDash
   dash.progress=cloudProgress
-  const seen=new Set()
+  const seen=dash.seen
+  dash.power=damage*(1+strength)
   const strike=e=>{
     if(seen.has(e)||building(e))return
     seen.add(e)
-    if(hit(e,0,0,0,false,damage*(1+strength))&&!(e.indomitable>g.time)){
+    if(hit(e,0,0,0,false,dash.power)&&!(e.indomitable>g.time)){
       e.featherSlow=g.time+controlDuration(e,g.time)
       e.featherRate=.15+.03*rank
     }
   }
   // The rear box travels with the body, then switches to a forward slash.
   // Sweep the space between samples, including the fraction before the switch.
-  let previous=0
   const length=Math.hypot(dash.to.x-start.x,dash.to.y-start.y)
   const dir=length?{x:(dash.to.x-start.x)/length,y:(dash.to.y-start.y)/length}:v
-  const split=cloudSplit(length)
+  Object.assign(dash,{length,v:dir,split:cloudSplit(length),previous:0})
+  u.cloudStrike=dash
   function check(){
-    if(!u.hp||u.stun>g.time||g.time-t>=chase.active-1e-8||u.sweepDash!==dash&&u.walkFrom!==dash.end)return
-    const age=g.time-t,travel=Math.min(length,Math.hypot(wave.end.x-start.x,wave.end.y-start.y))
-    if(previous<split||age<chase.finish){
-      const area={...chase.trail,lo:previous+chase.trail.lo,hi:Math.min(split,travel)}
-      for(const e of inStrip(g,u,start,dir,area))strike(e)
+    const age=g.time-t
+    if(!u.hp||u.stun>g.time||age>=chase.active-1e-8||u.sweepDash!==dash&&u.walkFrom!==dash.end){
+      if(u.cloudStrike===dash)u.cloudStrike=null
+      return
     }
-    if(age+1e-8>=chase.finish){
+    const {travel,trail,slash}=cloudStrips(dash,dash.previous,wave.end,age)
+    if(trail)for(const e of inStrip(g,u,start,dir,trail))strike(e)
+    if(slash){
       if(!dash.slashed){
         dash.slashed=true
         spear(g,'cut',wave.end,ahead(wave.end,dir,chase.slash.hi),.25,chase.slash.width)
       }
-      const area={...chase.slash,lo:Math.max(split,previous),hi:travel+chase.slash.hi}
-      for(const e of inStrip(g,u,start,dir,area))strike(e)
+      for(const e of inStrip(g,u,start,dir,slash))strike(e)
     }
-    previous=travel
+    dash.previous=travel
     if(age+1e-8<chase.active)g.later(u,0,check)
   }
   g.later(u,0,check)
