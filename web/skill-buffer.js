@@ -36,7 +36,8 @@ const epsilon=1e-8
 // deadlines governs when the queued input can be used.
 function releaseTime(u,i,t,lock){
   let end=lock?Math.max(u.stun||0,u.silence||0):t
-  for(const at of [monkeyLock(u),u.chargeDash?.end,u.sweepDash?.end,u.strike?.finish,u.dianMotion?.until,u.hammerDash?.end,u.tempestDash?.end,
+  for(const at of [monkeyLock(u),u.chargeDash?.end,u.sweepDash?.end,u.strike?.finish,u.dianMotion?.until,
+    !(u.stun>t+1/tickRate)&&u.hammerDash?.end,u.tempestDash?.end,
     u.quake?.end,u.oak?.release,u.shotReady,u.vault&&u.busy,u.rising>t?u.busy:u.rising,u.halberdSlash?.at,
     u.halberd&&u.halberd.start+sweepContact,i!==0&&u.hurricane&&u.hurricane.start+spinDuration,
     i!==0&&u.tremor&&u.tremor.start+contacts[2],i!==2&&u.star?.returnAt])if(at>end)end=at

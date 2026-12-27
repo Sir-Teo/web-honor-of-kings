@@ -25,6 +25,7 @@ export function slamPose(age,clip){
 // remains an estimate shared by combat, aiming and the bot.
 export const hurricaneHammer={kind:'self',reach:spin.radius/1000,inner:3}
 export const hammerBonus=1.5
+export const slamScale=(center,p)=>Math.hypot(center.x-p.x,center.y-p.y)<=shockAndAwe.inner?hammerBonus:1
 export const spinPulses=spin.duration/spin.interval
 export const spinInterval=spin.interval/1000
 export const spinDuration=spin.duration/1000
@@ -79,9 +80,9 @@ export function castHammer(g,u,i,{center,v,area,hit}){
     const {width,inner,delay}=shockAndAwe
     const warning=g.warn(u,center,width,delay,'slam')
     warning.inner=inner
-    const damage=e=>power*(Math.hypot(center.x-e.x,center.y-e.y)<=inner?hammerBonus:1)
+    const damage=e=>power*slamScale(center,e)
     warning.strike={u,life:u.life,slot:i,power:damage}
-    u.quake={center,start:t,end:t+delay,area,hit,damage,warning}
+    u.quake={center,start:t,end:t+delay,area,hit,damage,power,warning}
     u.busy=t+slam.recovery/1000
     return
   }

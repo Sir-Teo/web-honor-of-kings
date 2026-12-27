@@ -606,6 +606,10 @@ Try **Practice → Targets → Strafe → Triangle** with both Lead and Group ai
 
 Try **Frigid Prison** with two enemies close together. The gold ring marks the first target chosen under your targeting preference. Green rings show other heroes inside the circle. For **Afterglow** and **Shock and Awe**, gold instead marks everyone in the stronger center. If the first target already takes center damage, group aim keeps that bonus. Rings stay under each hero. Their colors reflect projected hits when Lead is on.
 
+For **Wuyan**, dash toward **Practice → Targets → Pair** with **Storm and Stress**, then hold **Shock and Awe** during the dash. The circles show where the hammer will land, even if a wall shortens the dash. **Slam** counts down to impact, including time spent waiting to cast. A short drag still places the center 2.5 units ahead. The center deals 50% extra damage.
+
+A range such as **−760–1160 HP** means petrification could trigger Ice Armor before the hit. The health bar shades the lower loss. **KO possible** means that shield could save the target. The game rolls for petrification only on impact.
+
 For **Xiao Qiao**, hold **Honeysweet Breeze** to see which heroes the whirlwind can launch and how much HP they could lose. The countdown includes time spent waiting to cast. With **Lead** on, the guide follows visible movement through all six checks, including enemies who enter after the whirlwind opens. Drag to place the circle yourself. After release, the countdown follows the next predicted hit and each hero’s label clears after contact.
 
 Try **Pair** in Practice with **Group** on to launch two heroes with one tap. **Shielded** can still mean a launch. **Resist** means the target can take damage but stay on the ground. The estimate accounts for a fan already in flight and meteors already falling on that hero.

@@ -12,3 +12,11 @@ export function slingMark(u,v,t){
 
 export const iceArmorDuration=5,iceArmorCooldown=15
 export const iceArmorGrant=(v,t,ready=v.iceReady)=>v.iceArmor&&!(ready>t) ? .1*v.max : 0
+
+// Only the shields already on the bar can be shaded as lost. Storm,
+// Redemption, light and fury shields are spent before fresh Ice Armor.
+export function visibleIceAbsorption(target,t,grant,damage,absorbed){
+  const before=(target.stormUntil>t?target.stormShield:0)+(target.rescueUntil>t?target.rescue:0)+
+    (target.lightUntil>t?target.lightShield:0)+(target.bloodUntil>t?target.furyShield:0)
+  return Math.max(0,absorbed-Math.min(grant,Math.max(0,damage-before)))
+}

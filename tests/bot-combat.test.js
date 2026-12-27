@@ -1,3 +1,5 @@
+import {wuyanActions} from '../web/assets/wuyan-actions.js'
+import {tickRate} from '../web/match-clock.js'
 import {siege} from '../web/structures.js'
 import {evadeSpell,kite,unsafeEngage} from '../web/bot-combat.js'
 import test from 'node:test'
@@ -216,16 +218,33 @@ test('bots react to Frigid Prison after a delay and stay outside until it lands'
   assert.equal(g.warnings.length,0)
 })
 
-test('a Wuyan bot leads a crossing target with the hammer and commits to that point',()=>{
-  const {u,e,act,g}=duel(117)
-  u.ranks=[0,1,0]
-  e.observed={x:e.x,y:e.y,dx:0,dy:1,speed:3,life:e.life,at:g.time}
-  act()
-  const heading=Math.atan2(3*.726,e.x-u.x)
-  assert.ok(Math.abs(u.quake.center.x-u.x-2.5*Math.cos(heading))<1e-8)
-  assert.ok(Math.abs(u.quake.center.y-u.y-2.5*Math.sin(heading))<1e-8)
-  e.y-=1
-  assert.equal(g.warnings[0].y,u.quake.center.y)
+test('a Wuyan bot commits to the crossing point at impact in either movement order',()=>{
+  const {slam}=wuyanActions
+  const ticks=Math.ceil((slam.release+slam.impact)*tickRate/1000)
+  for(const order of ['between ticks','caster first','runner first']){
+    const {u,e,act,g}=duel(117)
+    u.ranks=[0,1,0]
+    e.observed={x:e.x,y:e.y,dx:0,dy:1,speed:3,life:e.life,at:g.time}
+    g.defend=()=>{}
+    g.walkSpeed=()=>3
+    g.input.move={x:0,y:1}
+    if(order==='runner first')g.units.reverse()
+    if(order==='between ticks')act()
+    else g.tick(1/tickRate)
+    const center={...u.quake.center}
+    g.bot=()=>{}
+    const hp=e.hp
+    for(let j=1;j<ticks;j++)g.tick(1/tickRate)
+    assert.equal(e.hp,hp)
+    // Compare to the real runner just before the strike, before the
+    // impact tick can move them again or roll for petrification.
+    const heading=Math.atan2(e.y-u.y,e.x-u.x)
+    assert.ok(Math.abs(center.x-u.x-slam.forward/1000*Math.cos(heading))<1e-8,order)
+    assert.ok(Math.abs(center.y-u.y-slam.forward/1000*Math.sin(heading))<1e-8,order)
+    assert.equal(g.warnings[0].y,center.y)
+    g.tick(1/tickRate)
+    assert.ok(e.hp<hp)
+  }
 })
 
 test('late bots can dodge the high damage center even when they cannot leave the whole slam',()=>{

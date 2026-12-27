@@ -3279,7 +3279,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const bladeHit=brand?.path.find(hit=>hit.target===b.u&&hit.remaining!=null)
       const dashHit=advance?.target===b.u?advance:ram?.contacts.get(b.u)??tempest?.contacts.get(b.u)??whirl?.contacts.get(b.u)
       const charged=strikeTimer?.target===b.u?strikeTimer.forecast:undefined
-      drawHealth(ctx,b,impactHit??boltHit??bladeHit??dashHit??charged??leapHit?.splash?.get(b.u)??finishers?.find(hit=>hit.target===b.u))
+      drawHealth(ctx,b,impactHit??boltHit??bladeHit??dashHit??charged??leapHit?.splash?.get(b.u)??blastAim?.contacts.get(b.u)??finishers?.find(hit=>hit.target===b.u))
       if(b.timer)fx.time.timer(ctx,b.timer,b.x,b.y-b.timerTop,reduced.matches)
       attributes.draw(ctx,b)
       will?.draw(ctx,b)

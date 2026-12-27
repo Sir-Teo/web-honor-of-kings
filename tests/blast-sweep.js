@@ -12,7 +12,8 @@ import {travel} from '../web/nav.js'
 export function blastSweep(id,slot,spec,frames,cast,rate){
   const hero=heroes.find(h=>h.id===id)
   test(hero.name+' open ground, clipped casts and bank slides match the visible runner forecast',()=>{
-    const cases=[[52,48,[2.8,4.5,5.6]],[55,50,[3.5,5.7,7.1,8.7]]]
+    const cases=spec.fixed?[[50,50,[2.8,4.5,5.6]],[52,48,[3.5,5.7,7.1,8.7]]]:
+      [[52,48,[2.8,4.5,5.6]],[55,50,[3.5,5.7,7.1,8.7]]]
     const outcomes=new Set()
     for(const [x,y,speeds] of cases)for(const speed of speeds)for(let j=0;j<24;j++)for(const offset of [-2,2]){
       const g=new Match(hero,{groupAim:true,leadAim:true,target:'absolute'})
@@ -48,9 +49,9 @@ export function blastSweep(id,slot,spec,frames,cast,rate){
       const forecast=shown.contacts.get(a)
       if(forecast)assert.ok(dist(a,forecast.point)<1e-8)
       assert.equal(a.hp,forecast?.remaining??5000)
-      assert.equal(a[rate],forecast?.slow)
+      if(rate)assert.equal(a[rate],forecast?.slow)
       assert.equal(b.hp,shown.contacts.get(b)?.remaining??6000)
-      outcomes.add(!forecast?'miss':!spec.inner?'hit':forecast.scale===1?'center':'rim')
+      outcomes.add(!forecast?'miss':!spec.inner?'hit':dist(a,shown.plan.center)<=spec.inner?'center':'rim')
     }
     assert.deepEqual(outcomes,new Set(spec.inner?['wall','center','rim','miss']:['wall','hit','miss']))
   })

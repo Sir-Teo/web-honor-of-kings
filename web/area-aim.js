@@ -34,7 +34,7 @@ function leadDelay(g,spec){
 }
 
 export const areaSlot=(hero,spec)=>[0,1,2].find(i=>spec===shape(hero,i))
-export const blastSlot=id=>id===112||id===110?0:id===169||id===106?1:undefined
+export const blastSlot=id=>id===112||id===110?0:id===169||id===106||id===117?1:undefined
 
 // All three ice spells share the ground cast rules. Other heroes
 // have only one placement that can steer while waiting to cast.
@@ -44,8 +44,12 @@ export const groundCast=(id,i)=>id===152?i>=0&&i<3:i===blastSlot(id)
 // last visible bearing one step at a time, including a slide along a wall.
 export function blastPoint(g,u,v,delay){
   const track=projectileStride(g,u,v)
-  const n=Math.ceil(delay*tickRate-1e-8)
-  if(!track||n<=1)return v
+  if(!track)return v
+  // A runner later in the movement pass still has this tick's stride.
+  // Between ticks and after that runner's turn only future walks count.
+  const pending=g.nextWalker!=null&&g.units.indexOf(v)>=g.nextWalker
+  const n=Math.ceil(delay*tickRate-1e-8)+(pending?1:0)
+  if(n<=1)return v
   // A displaced hero may start inside terrain, where the next small
   // walking step cannot leave the wall. Keep the last visible bearing.
   if(!open(v.x,v.y))return stridePoint(v,track,(n-1)/tickRate)
@@ -153,7 +157,12 @@ function balancedLead(u,spec,target,p,direct){
 
 // A silence can delay the cast without stopping the caster's feet.
 export function blastOrigin(g,slot,wait=previewWait(g,slot)){
-  return wait?steerBefore(g,g.player,advanceTime(g.time,wait)):g.player
+  const u=g.player,landing=u.hammerDash&&castOrigin(u,slot,g.time)
+  // Storm and Stress slides along the bank before the queued slam.
+  // If silence lasts longer, walk only the time left after landing.
+  if(!wait)return landing||u
+  const resume=landing?u.hammerDash.end:g.time
+  return steerBefore(g,u,advanceTime(g.time,wait),resume,landing||u)
 }
 
 export function previewCenter(g,spec,aim){

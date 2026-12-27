@@ -4,7 +4,7 @@ import {movementScale} from './movement.js'
 import {bossMultiplier} from './river-rewards.js'
 import {bootScale} from './boots.js'
 import {open,clearLine} from './nav.js'
-import {canPetrify,iceArmorGrant,slingMark} from './contact-control.js'
+import {canPetrify,iceArmorGrant,slingMark,visibleIceAbsorption} from './contact-control.js'
 import {controlLock} from './control.js'
 import {dist,shieldTotal} from './kits.js'
 import {curtainReady} from './weapons.js'
@@ -169,12 +169,8 @@ function heroHit(u,target,damage,t){
   const previous=target.iceUntil>t?target.iceBarrier:0
   const total=shield+grant-previous
   const hit=resolveHit(target,damage,t,total)
-  const before=(target.stormUntil>t?target.stormShield:0)+(target.rescueUntil>t?target.rescue:0)+
-    (target.lightUntil>t?target.lightShield:0)+(target.bloodUntil>t?target.furyShield:0)
   hit.iceGrant=grant
-  // A fresh barrier is absent from the live bar. Do not shade its cost as
-  // lost HP or a consumed hero shield.
-  hit.visibleAbsorbed=hit.absorbed-Math.min(grant,Math.max(0,damage-before))
+  hit.visibleAbsorbed=visibleIceAbsorption(target,t,grant,damage,hit.absorbed)
   if(!marked)hit.withoutIce=resolveHit(target,damage,t,shield)
   return hit
 }

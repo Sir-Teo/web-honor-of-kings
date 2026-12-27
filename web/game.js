@@ -2954,6 +2954,9 @@ export class Match{
       }
     }
     if(this.shots.length)retain(this.shots,activeShot,t)
+    // A queued cast precedes every walk. Bot casts later in this pass
+    // may see a target that has already walked on the current tick.
+    this.nextWalker=0
     if(this.input.bufferedSkill)advanceSkill(this)
     if(this.fx.length)retain(this.fx,activeEffect,t)
     if(this.pulseFields.length)retain(this.pulseFields,activeField,t)
@@ -2961,6 +2964,7 @@ export class Match{
     this.prepareLaneTargets()
     beginLaneMoves(this)
     for(const u of this.units){
+      this.nextWalker++
       u.moving=false
       if(u.squad)u.speed=marchSpeed(u.lane,t)
       if(u.hunters)huntTick(this,u)
@@ -3122,6 +3126,7 @@ export class Match{
       if(u===human)this.playerActions(dt,attackPressed,bufferedAttack,direct)
       else this.bot(u,dt)
     }
+    this.nextWalker=null
     finishLaneMoves(this,dt)
     // Both teams get the same final step to enter or leave range. Check
     // cover and focus after movement, independent of roster placement.

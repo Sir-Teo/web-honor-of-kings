@@ -5,9 +5,9 @@ const webgl=process.env.WEBGL==='1'
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
 async function check(browser,width,height,name){
-  const grenade=name==='grenade',wind=name==='breeze',gold=name==='arrows'
+  const slam=name==='slam',grenade=name==='grenade',wind=name==='breeze',gold=name==='arrows'
   const skill=grenade||gold?'.spell.s0':'.spell.s1'
-  const title=gold?'Arrows':wind?'Breeze':grenade?'Grenade':'Afterglow'
+  const title=slam?'Slam':gold?'Arrows':wind?'Breeze':grenade?'Grenade':'Afterglow'
   const touch=width<1000
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
@@ -30,6 +30,17 @@ async function check(browser,width,height,name){
       return fillText.call(this,text,x,y,...args)
     }
   },webgl)
+  // Detect only forecast shading. Damage after impact uses the same
+  // sprite at full opacity and should not count as another preview.
+  await p.addInitScript(([sx,sy])=>{
+    const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage
+    window.shaded=new Set()
+    proto.drawImage=function(img,...args){
+      if(this.canvas.id==='overlay'&&this.globalAlpha===.72&&args[0]===sx&&args[1]===sy&&args[6]>0)
+        shaded.add(this.getTransform().e+','+this.getTransform().f)
+      return draw.call(this,img,...args)
+    }
+  },require('../web/assets/bars.json').Battle_redHp_deductionHigh)
   const press=s=>touch?p.tap(s):p.click(s)
   const snap=async name=>{
     if(process.env.CAPTURE)await p.screenshot({path:'.work/'+title.toLowerCase()+'-aim-'+name+'-'+width+'.png'})
@@ -38,9 +49,10 @@ async function check(browser,width,height,name){
     while(n-->0)document.querySelector('#practiceStep').click()
     await new Promise(requestAnimationFrame)
     labels.length=0
+    shaded.clear()
     await new Promise(requestAnimationFrame)
     await new Promise(requestAnimationFrame)
-    return {dps:document.querySelector('#training').lastElementChild.textContent,hint:document.querySelector(skill).getAttribute('aria-description'),
+    return {bars:shaded.size,dps:document.querySelector('#training').lastElementChild.textContent,hint:document.querySelector(skill).getAttribute('aria-description'),
       marks:[...new Map(labels.map(b=>[b.text+b.x+','+b.y,b])).values()]}
   },{n,skill})
   await p.goto(url)
@@ -51,7 +63,7 @@ async function check(browser,width,height,name){
   await press('[name=holdSkillInfo]')
   await press('.settings .gold')
   await press('#solo')
-  const hero=gold?'Garuda':wind?'Xiao Qiao':grenade?'Luban No.7':'Hou Yi'
+  const hero=slam?'Wuyan':gold?'Garuda':wind?'Xiao Qiao':grenade?'Luban No.7':'Hou Yi'
   await press('.roster button:has-text("'+hero+'")')
   await press('#practice')
   await press('.opponents [value="166"]')
@@ -63,35 +75,47 @@ async function check(browser,width,height,name){
   await press('[data-targets]')
   await press('[data-formation=pair]')
   await p.waitForSelector('#practiceStep:visible')
+  const dash=async()=>{
+    const gesture=await skillGesture(p,p.locator('.spell.s0'),touch)
+    await gesture.down()
+    await gesture.move(40,-40)
+    await gesture.up()
+  }
+  if(slam)await dash()
   const drag=await skillGesture(p,p.locator(skill),touch)
   await drag.down()
   const held=await sample(0)
-  if(gold)assert.match(held.hint,/Arrows 0\.8s · Arthur · Pulse · −\d+ HP · 15% slow · Up to 5 pulses · Hou Yi · Pulse · −\d+ HP · 15% slow · Up to 5 pulses/)
+  if(slam)assert.match(held.hint,/Slam 1\.0s · Arthur · Center · −1143 HP · Hou Yi · Rim · −809 HP/)
+  else if(gold)assert.match(held.hint,/Arrows 0\.8s · Arthur · Pulse · −\d+ HP · 15% slow · Up to 5 pulses · Hou Yi · Pulse · −\d+ HP · 15% slow · Up to 5 pulses/)
   else if(wind)assert.match(held.hint,/Breeze 0\.6s · Arthur · Launch · −\d+ HP · 1\.5s airborne · Hou Yi · Launch · −\d+ HP · 1\.5s airborne/)
   else if(grenade)assert.match(held.hint,/Grenade 0\.6s · Sight 2s · Arthur · Reveal · −496 HP · 30% slow · Hou Yi · Reveal · −525 HP · 30% slow/)
   else assert.match(held.hint,/Afterglow 0\.8s · Arthur · Center · −503 HP · 30% slow · Angela · Rim · −248 HP · 15% slow/)
   assert.equal(held.marks.length,2)
+  assert.equal(held.bars,2)
   const [a,b]=held.marks.sort((a,b)=>b.color.localeCompare(a.color))
   assert.equal(a.color,'#ffda72')
   assert.equal(b.color,'#a3ffb7')
   assert.ok(Math.abs(a.x-b.x)>=a.half+b.half||Math.abs(a.y-b.y)>=18)
   for(const {x,y,half} of held.marks)assert.ok(x>=half&&x+half<=width&&y>9&&y+9<height)
   await snap('held')
-  await drag.move(-44,0)
+  await drag.move(-44,slam?44:0)
   const manual=await sample(0)
   assert.doesNotMatch(manual.hint,/ · (Center|Rim|Reveal|Launch|Pulse) · /)
   assert.deepEqual(manual.marks,[])
+  assert.equal(manual.bars,0)
   await snap('manual')
   await drag.up()
-  assert.equal((await sample(grenade?18:24)).dps,'')
+  assert.equal((await sample(slam?36:grenade?18:24)).dps,'')
   await press('#training')
   await press('[data-targets]')
   await press('[data-formation=pair]')
   await p.waitForSelector('#practiceStep:visible')
+  if(slam)await dash()
   await drag.down()
   assert.equal((await sample(0)).hint,held.hint)
   await drag.up()
-  const phases=gold?[[1,'draw','0.8s'],[8,'field','0.5s'],[14,'last','0.03s']]:
+  const phases=slam?[[1,'queued','1.0s'],[7,'landed','0.8s'],[21,'last','0.03s']]:
+    gold?[[1,'draw','0.8s'],[8,'field','0.5s'],[14,'last','0.03s']]:
     wind?[[1,'draw','0.6s'],[1,'field','0.5s'],[6,'release','0.3s'],[8,'last','0.03s']]:
     [[grenade?2:7,'draw','0.6s'],[1,'field','0.5s'],[14,'last','0.03s']]
   for(const [n,phase,time] of phases){
@@ -99,10 +123,11 @@ async function check(browser,width,height,name){
     assert.ok(pending.hint.includes(title+' '+time),pending.hint)
     assert.deepEqual(pending.marks.map(b=>b.text).sort(),held.marks.map(b=>b.text).sort())
     assert.equal(pending.dps,'')
+    assert.equal(pending.bars,2)
     await snap(phase)
   }
   const hit=await sample(1)
-  if(!gold)assert.doesNotMatch(hit.hint||'',/(Afterglow|Grenade|Breeze) [0-9]/)
+  if(!gold)assert.doesNotMatch(hit.hint||'',/(Slam|Afterglow|Grenade|Breeze) [0-9]/)
   const damage=held.marks.reduce((sum,b)=>sum+Number(b.text.match(/−(\d+) HP/)[1]),0)
   assert.ok(Math.abs(parseInt(hit.dps)-damage)<=1,JSON.stringify({hit,damage}))
   if(gold){
