@@ -3,6 +3,7 @@ import {luBuActions} from './assets/lu-bu-actions.js'
 import {actorFrames} from './assets/actor-frames.js'
 import {markLaunch} from './control.js'
 import {controlDuration} from './boots.js'
+import {impactTime} from './match-clock.js'
 import {open} from './nav.js'
 
 export const slashDamage=(rank,bonus)=>600+120*rank+2*bonus
@@ -182,9 +183,28 @@ export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,colo
       fx.yaw=Math.atan2(u.face.x,u.face.y)
       sweep(true)
     }}
+    const warning=g.warn(u,null,arenaRadius,u.halberdSlash.at-g.time,'halberdSweep')
+    warning.swing=u.halberdSlash
+    warning.strike={u,life:u.life,slot:i,power:()=>leapDamage(rank,bonus)}
     const crossed=new Set()
     let inside=null,next=t+landing
-    u.arena={center,until:next+arenaDuration,defense:ringDefense(rank),check(){
+    // A Flash may leave and re-enter between scans. Compare its reachable
+    // endpoint with the last scan, preserving the once-per-enemy hit.
+    const until=next+arenaDuration,rimDamage=150+75*rank+.75*bonus
+    function rimAt(e,position,end=next){
+      if(!inside||crossed.has(e))return
+      let wasInside=inside.has(e)
+      for(let scan=next;scan<=end+1e-8;scan+=edgeInterval){
+        const at=impactTime(g.time,scan-g.time)
+        if(at>=until-1e-8)return
+        if(e.untargetableUntil>at){wasInside=false;continue}
+        const p=position?position(at):e
+        const within=Math.hypot(p.x-center.x,p.y-center.y)<=arenaRadius+1e-8
+        if(within!==wasInside)return at
+        if(!position)return
+      }
+    }
+    u.arena={center,until,defense:ringDefense(rank),rimAt,rimDamage,check(){
       if(g.time+1e-8<next)return
       next+=edgeInterval
       // Compare consecutive field samples. A dash can cross the rim
@@ -200,7 +220,7 @@ export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,colo
       for(const e of contacts){
         if(crossed.has(e))continue
         crossed.add(e)
-        if(!hit(e,0,0,0,false,150+75*rank+.75*bonus))continue
+        if(!hit(e,0,0,0,false,rimDamage))continue
         slow(e,2,.3+.15*rank)
         if(e.hero)restore(g,u,sweepHealing(u,rank,true))
       }

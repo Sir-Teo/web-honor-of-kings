@@ -1,3 +1,4 @@
+import {landing as leapLanding,sweepContact,arenaRadius} from './lu-bu.js'
 import {windHit,windLast,windRadius} from './qiao-timing.js'
 import {blowfish,airBomb} from './projectiles.js'
 import {afterglow} from './aim.js'
@@ -70,6 +71,11 @@ export function enemyCastMenu(dialog,g,resume,back){
       const times=contacts.map(t=>impactTime(0,t).toFixed(2)+'s')
       note.textContent=(fixed.checked?'Jumps here.':'Jumps toward you.')+' Hits after '+times.slice(0,2).join(', ')+
         ' and '+times[2]+'. Leave the '+tremorRadius+'-unit ring before the launch.'
+    }
+    if(ready&&hero.id===123&&i===2){
+      const aim=fixed.checked?'Aim fixed here.':'Aims at you in 1s.'
+      note.textContent=aim+' Leave the '+arenaRadius+'-unit circle before launch at '+leapLanding+
+        's after cast. The sweep follows Lu Bu and hits at '+sweepContact+'s.'
     }
     if(ready&&hero.id===152&&i===1){
       const aim=fixed.checked?'Aim fixed here.':'Aims at you in 1s.'

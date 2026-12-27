@@ -1,5 +1,5 @@
 import {windContact} from './qiao-timing.js'
-import {fixedBlast,blastProtected,blastLanding} from './blast-danger.js'
+import {guidedBlast,flashTooLate,blastProtected,blastLanding} from './blast-danger.js'
 import {tremorProtected,tremorName,tremorLanding} from './tremor-danger.js'
 import {dashPath} from './dash-contacts.js'
 import {coversStrike} from './strike-shapes.js'
@@ -16,13 +16,13 @@ import {dangerGap,dangerSources} from './river-attacks.js'
 import {manaShieldReady} from './magic-items.js'
 import {incomingHits,projectIncoming} from './team-aid.js'
 import {speedToward} from './movement.js'
-import {walkLocked,walkStep,steering,steeringPath} from './ground-steering.js'
+import {contactRadius,walkLocked,walkStep,steering,steeringPath} from './ground-steering.js'
 import {dreadProtected} from './volley-danger.js'
 import {advanceTime,impactTime,tickRate,impactCountdown} from './match-clock.js'
 
 export {walkLocked,walkStep,steerBefore} from './ground-steering.js'
 
-const names={dread:'Fear',impact:'Impact',prison:'Prison',breeze:'Breeze',landing:'Lu Bu',judgment:'Judgment',
+const names={dread:'Fear',impact:'Impact',prison:'Prison',breeze:'Breeze',landing:'Lu Bu',halberdSweep:'Sweep',judgment:'Judgment',
   magma:'Magma Slam',slam:'Slam',afterglow:'Afterglow',grenade:'Grenade',air:'Air Support',timeLapse:'Time Lapse'}
 
 // Time Lapse is harmless between hits. Keep fighting until there is
@@ -157,10 +157,10 @@ function chooseExit(g,u,w,at,dt,gap,edges){
   return exit
 }
 
-export const warningRadius=w=>w.tremor?w.radius+w.drift:w.kind==='timeLapse'?w.radius+1e-8:w.radius
+export const warningRadius=w=>w.tremor?w.radius+w.drift:w.kind==='timeLapse'?w.radius+1e-8:contactRadius(w)
 
 export function groundProtected(g,u,w,at,point=u,walk){
-  if(fixedBlast(w))return blastProtected(g,u,w,at,point,walk)
+  if(guidedBlast(w))return blastProtected(g,u,w,at,point,walk)
   if(w.tremor)return tremorProtected(g,u,w,at,point)
   return w.kind==='magma'?(u.immune>at||u.shroud>at):w.kind==='timeLapse'&&u.shroud>at
 }
@@ -199,19 +199,19 @@ export function groundWarning(g,flashing=false){
   }
   for(const w of g.warnings){
     const inside=dist(u,w)<=warningRadius(w)
-    const fixed=fixedBlast(w)
-    const preview=(fixed||w.kind==='dread'||w.magma||w.tremor)&&flashing?.x!=null&&dist(flashing,w)<=warningRadius(w)
-    const walking=fixed&&!flashing&&steering(g,u)
+    const guided=guidedBlast(w)
+    const preview=(guided||w.kind==='dread'||w.magma||w.tremor)&&flashing?.x!=null&&dist(flashing,w)<=warningRadius(w)
+    const walking=guided&&!flashing&&steering(g,u)
     if(walking)walk??=steeringPath(g,u)
     if(!inside&&!preview&&!walking)continue
     const at=inside||walking?groundContact(g,u,w,u,walking?walk:undefined):undefined
     // A brief crossing is harmless if the next step takes the hero
     // back out before contact. Never sample a hidden warning.
     const route=walking&&at!=null?walk(at):undefined
-    if(!inside&&route&&dist(route,w)<=w.radius&&(!entry||at<entry.at))
+    if(!inside&&route&&dist(route,w)<=contactRadius(w)&&(!entry||at<entry.at))
       entry={zone:w,at,name:names[w.kind],route,entering:true}
     // Leaving one circle must not mask another blast on the same path.
-    if(inside&&route&&dist(route,w)>w.radius){
+    if(inside&&route&&dist(route,w)>contactRadius(w)){
       if(!leaving||at<leaving.at)leaving={zone:w,at,name:names[w.kind],route}
       continue
     }
@@ -244,10 +244,10 @@ export function groundWarning(g,flashing=false){
     // already reaches the best available ring along a safe straight path.
     if(route&&first.exit){
       const gap=dist(route,zone)
-      if((gap>zone.radius||first.exit.partial&&gap>zone.inner)&&clearLine(u,route)&&
+      if((gap>contactRadius(zone)||first.exit.partial&&gap>zone.inner)&&clearLine(u,route)&&
         !unsafeWalk(g,u,zone,g.input.move,route,false)){
         const {x,y}=g.input.move
-        first.exit={x,y,d:dist(u,route),partial:gap<=zone.radius}
+        first.exit={x,y,d:dist(u,route),partial:gap<=contactRadius(zone)}
       }
     }
   }
@@ -264,7 +264,7 @@ export function flashZones(g,u,point=u){
   for(const zone of g.warnings){
     // Moving outside both rings can preserve a block that would have
     // been spent at the original position. Evaluate escapes from there.
-    const outside=fixedBlast(zone)&&dist(point,zone)>zone.radius
+    const outside=guidedBlast(zone)&&dist(point,zone)>contactRadius(zone)
     const at=groundContact(g,u,zone,outside?u:point)
     if(at!=null)zones.push({zone,at,name:zone.tremor?tremorName(u,zone,at):zone.kind==='landing'?'Lu Bu’s landing':names[zone.kind]||'Impact'})
   }
@@ -276,10 +276,26 @@ export function flashZones(g,u,point=u){
   return zones
 }
 
+// The arena stays at the landing even if Lu Bu walks or Flashes.
+// Its visible rim can still catch a hero after the sweep has ended.
+function rimLanding(g,u,point){
+  let first
+  for(const caster of g.heroes){
+    const arena=caster.arena
+    if(!arena?.rimAt||caster.team===u.team||!caster.hp||caster.retired||!inSight(g,arena.center,u.team,u))continue
+    const at=arena.rimAt(u,()=>point)
+    if(at==null||u.invulnerable>at||blastProtected(g,u,arena,at,point))continue
+    if(first==null||at<first)first=at
+  }
+  return first
+}
+
 export function spellLanding(g,point){
   const u=g.player
   if(!point||g.replay||g.winner!=null||!u.hp||g.settings.shotWarnings===false||
-    !g.warnings.length&&!g.pulseFields.length)return
+    g.practice?.guard.has(u)||u.teleportGuards)return
+  const rim=rimLanding(g,u,point)
+  if(rim==null&&!g.warnings.length&&!g.pulseFields.length)return
   let hit,escape,count=0
   for(const entry of flashZones(g,u,point)){
     const {zone,at}=entry
@@ -288,10 +304,20 @@ export function spellLanding(g,point){
       if(!hit||at<hit.at)hit=entry
     }else if(!escape||at<escape.at){
       if(groundPulse(zone)&&fieldContact(u,zone)==null)continue
-      if((zone.kind==='cudgel'||fixedBlast(zone)||zone.magma||zone.tremor)&&u.recall&&u.recall<at-1e-8)continue
+      if((zone.kind==='cudgel'||guidedBlast(zone)||zone.magma||zone.tremor)&&u.recall&&u.recall<at-1e-8)continue
       if(zone.tremor&&tremorProtected(g,u,zone,at))continue
       if(zone.kind==='dread'?exposedToFear(g,u,zone,at):dist(u,zone)<=warningRadius(zone))escape=entry
     }
+  }
+  if(!hit&&escape&&flashTooLate(u,escape))
+    return {clear:false,label:'Flash locked · '+escape.name}
+  if(rim!=null){
+    if(!hit&&escape)return {clear:false,partial:true,label:escape.name+' clear · Rim hit'}
+    if(!hit)return {clear:false,label:'Arena rim · '+impactCountdown(rim,g.time)}
+    if(count===1&&hit.zone.kind==='halberdSweep')
+      return {clear:false,label:'Rim + Sweep · '+impactCountdown(Math.min(hit.at,rim),g.time)}
+    count++
+    if(rim<hit.at)return {clear:false,label:'Arena rim +'+(count-1)}
   }
   if(!hit)return escape&&{clear:true,label:escape.zone.kind==='dread'?'Clears fear':'Clears '+escape.name}
   const {name,zone}=hit
@@ -300,7 +326,7 @@ export function spellLanding(g,point){
     const here=dist(u,zone)<=zone.radius&&fieldContact(u,zone)===hit.at
     return {clear:false,label:'In '+name+(here?'':' · '+impactCountdown(hit.at,g.time))}
   }
-  if(fixedBlast(zone))return blastLanding(g,point,hit)
+  if(guidedBlast(zone))return blastLanding(g,point,hit)
   if(zone.tremor)return tremorLanding(g,point,hit)
   if(zone.magma){
     const scale=magmaScale(dist(point,zone))

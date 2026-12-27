@@ -3,7 +3,10 @@ import {walkGround} from './ground-motion.js'
 import {swingWalkTime} from './attack-motion.js'
 import {advanceTime,tickRate} from './match-clock.js'
 
-export const fixedBlast=w=>w.kind==='afterglow'||w.kind==='grenade'||w.kind==='air'||w.kind==='breeze'||w.kind==='prison'
+// For mobile circles, sample the current visible center again on each frame.
+export const leapZone=w=>w.kind==='landing'||w.kind==='halberdSweep'
+export const contactRadius=w=>leapZone(w)?w.radius+1e-8:w.radius
+export const guidedBlast=w=>w.kind==='afterglow'||w.kind==='grenade'||w.kind==='air'||w.kind==='breeze'||w.kind==='prison'||leapZone(w)
 
 // A scripted displacement changes the origin. Wait for its landing.
 export function walkLocked(g,u){

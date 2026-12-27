@@ -1,4 +1,5 @@
-import {fixedBlast,blastLabel} from './blast-danger.js'
+import {contactRadius} from './ground-steering.js'
+import {guidedBlast,flashTooLate,blastLabel} from './blast-danger.js'
 import {blastPreview,blastGuide} from './blast-aim.js'
 import {ramGuide,drawRam} from './ram-aim.js'
 import {tremorLabel} from './tremor-danger.js'
@@ -1338,7 +1339,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     defenseCache.shot=active&&warn?shotWarning(game):undefined
     return defenseCache
   }
-  function drawDefenses(t,reflection,threats,flight,timed,flashPoint,landingPlan){
+  function drawDefenses(t,reflection,threats,flight,timed,flashPoint,landingPlan,aimingFlash){
     const {pit,tower}=threats
     const incoming=flight?.label
     const timer=flight?.at!=null?'~'+impactCountdown(flight.at,t):''
@@ -1591,7 +1592,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     function drawImpactRing(zone,at){
       const [x,y]=screen(zone.follow||zone),r=zone.radius*s
       ctx.save()
-      if(!zone.follow||zone.kind==='dread'){
+      if(!zone.follow||zone.kind==='dread'||zone.kind==='halberdSweep'){
         ring(x,y,r,'#44101abc',4)
         ring(x,y,r,'#ff785e',1.5)
       }
@@ -1619,8 +1620,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       drawImpactRing(zone,at)
       if(!exitMarker)exitMarker=drawExitMarker(px,py,exit)
       const hint=exit?.partial?' · Leave center':''
-      if(ground.route)drawStride(ctx,screen,s,player,ground.route,dist(zone,ground.route)>zone.radius)
-      const title=fixedBlast(zone)?blastLabel(player,ground,flashPoint):zone.tremor?tremorLabel(player,ground,flashPoint):zone.magma?(flashPoint?'Here · ':'')+'Magma '+magmaScale(dist(player,zone))+'×'+
+      if(ground.route)drawStride(ctx,screen,s,player,ground.route,dist(zone,ground.route)>contactRadius(zone))
+      const title=aimingFlash&&flashTooLate(player,ground)?name+' · Flash locked':
+        guidedBlast(zone)?blastLabel(player,ground,flashPoint):zone.tremor?tremorLabel(player,ground,flashPoint):zone.magma?(flashPoint?'Here · ':'')+'Magma '+magmaScale(dist(player,zone))+'×'+
         (exit?.scale?' → '+exit.scale+'×':''):zone.kind==='timeLapse'?'Lapse blast':name+hint
       if(!ground.landingOnly)labels.push(title+' · '+impactCountdown(at,game.time))
     }
@@ -2419,8 +2421,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         }
       }
     }
-    const flashPoint=game.input.preview&&!game.input.cancel&&!game.input.castError&&player.common==='flash'&&
-      game.input.shape===shape(player.hero,3,'flash')&&!game.replay&&canUseCommon(game,player)&&flashLanding(player,game.input.preview)
+    const aimingFlash=game.input.preview&&!game.input.cancel&&!game.input.castError&&player.common==='flash'&&
+      game.input.shape===shape(player.hero,3,'flash')&&!game.replay
+    const flashPoint=aimingFlash&&canUseCommon(game,player)&&flashLanding(player,game.input.preview)
     const charge=game.input.chargeGuide
     const strikeGuide=player.hero.id===166?chargeStrikeGuide(game,hidden):undefined
     const strikeTimer=player.hero.id===166?chargeStrikeTimer(game,hidden,strikeGuide):undefined
@@ -2812,7 +2815,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       ring(...screen(flashPoint),player.bomb.radius*s,'#ff8876',2)
       ctx.restore()
     }
-    const drawWarnings=drawDefenses(t,reflection,threats,flight,timed,flashPoint,landingPlan)
+    const drawWarnings=drawDefenses(t,reflection,threats,flight,timed,flashPoint,landingPlan,aimingFlash)
     // Only outline the most urgent camp boundary in a multi-monster pull.
     let warning=null,margin=1
     for(const c of game.camps){

@@ -5,10 +5,11 @@ import {heroes} from '../web/heroes.js'
 import {dist} from '../web/kits.js'
 import {clearLine} from '../web/nav.js'
 import {zhaojunActions} from '../web/assets/zhaojun-actions.js'
+import {luBuActions} from '../web/assets/lu-bu-actions.js'
 import {tickRate} from '../web/match-clock.js'
 import {blastLabel} from '../web/blast-danger.js'
 import {flashLanding} from '../web/common.js'
-import {incomingHits} from '../web/team-aid.js'
+import {incomingHits,incomingFire} from '../web/team-aid.js'
 import {purifyForecast} from '../web/purify-forecast.js'
 import {shroudThreat,windsThreat} from '../web/defensive-skills.js'
 import {groundWarning,spellLanding} from '../web/ground-danger.js'
@@ -52,8 +53,13 @@ for(const [id,slot,kind,start,end] of [
       if(i===end-1||kind==='timeLapse'&&i===start)assert.ok(!warning.exit)
       step()
     }
-    if(kind==='landing')assert.ok(u.stun>g.time)
-    else assert.ok(u.taken>taken)
+    if(kind==='landing'){
+      assert.ok(u.stun>g.time)
+      assert.equal(u.taken,taken)
+      assert.equal(groundWarning(g).zone.kind,'halberdSweep')
+      step(18)
+    }
+    assert.ok(u.taken>taken)
     assert.equal(groundWarning(g),undefined)
   })
 }
@@ -321,4 +327,276 @@ if(process.env.PRISON_SWEEP)test('Prison guide and defense prompts match 720 wal
     if(w&&!hit)escapes++
   }
   assert.ok(entries>0&&escapes>0)
+})
+
+const launchTime=luBuActions.leap.landing/1000
+const sweepTime=(luBuActions.leap.follow+luBuActions.sweep.contact)/1000
+const launchTick=launchTime*tickRate,sweepTick=sweepTime*tickRate
+
+test('the landing guide catches a runner outside the ring and switches to true damage while airborne',()=>{
+  const {g,u,a,step}=scene(123,2)
+  const d=7.8,dir={x:.5,y:Math.sqrt(.75)}
+  Object.assign(u,{x:50+d*dir.x,y:50+d*dir.y,common:'flash',immune:3})
+  step(18)
+  g.input.move={x:-dir.x,y:-dir.y}
+  const first=groundWarning(g)
+  assert.equal(blastLabel(u,first),'Lu Bu · Entering')
+  assert.equal(first.at,launchTime)
+  assert.equal(incomingHits(g,u)[0].power,0)
+  assert.equal(incomingFire(g,u).damage,0)
+  g.input.move=dir
+  assert.equal(groundWarning(g),undefined)
+  assert.equal(incomingHits(g,u),undefined)
+  g.input.move={x:-dir.x,y:-dir.y}
+  step(launchTick-19)
+  assert.ok(dist(u,first.route)<1e-8)
+  assert.equal(blastLabel(u,groundWarning(g)),'Lu Bu · Launch')
+  step()
+  assert.equal(u.launchedUntil,launchTime+1)
+  g.input.move=dir
+  a.ranks[2]++
+  const hp=u.hp
+  for(let tick=launchTick;tick<sweepTick;tick++){
+    const w=groundWarning(g)
+    assert.equal(w.zone.follow,a)
+    assert.equal(w.at,sweepTime)
+    assert.equal(w.exit,undefined)
+    assert.equal(blastLabel(u,w),'Sweep · True damage')
+    assert.deepEqual(spellLanding(g,flashLanding(u,dir)),{clear:false,label:'Flash locked · Sweep'})
+    const hits=incomingHits(g,u)
+    // Holding outward through recovery reaches the rim at 2.8s.
+    const rim=g.time>=1.9
+    assert.deepEqual(hits.map(h=>h.at),rim?[sweepTime,2.8]:[sweepTime])
+    assert.ok(hits.every(h=>h.pure&&!h.magic))
+    assert.equal(incomingFire(g,u).damage,rim?800:650)
+    step()
+  }
+  assert.equal(hp-u.hp,650)
+  assert.equal(groundWarning(g),undefined)
+  g.input.move={x:0,y:0}
+  assert.equal(incomingHits(g,u),undefined)
+  g.input.move=dir
+  assert.equal(incomingHits(g,u)[0].at,2.8)
+  step(21)
+  assert.equal(hp-u.hp,800)
+  assert.equal(incomingHits(g,u),undefined)
+})
+
+test('Lu Bu can move the danger with Flash in either direction without shifting the arena',()=>{
+  for(const entering of [true,false]){
+    const {g,u,a,step}=scene(123,2)
+    u.x=entering?58:46
+    a.common='flash'
+    step(sweepTick-1)
+    assert.equal(!!groundWarning(g),!entering)
+    assert.equal(!!incomingHits(g,u),!entering)
+    assert.ok(g.useCommon(a,east))
+    assert.deepEqual(a.arena.center,{x:50,y:50})
+    assert.equal(groundWarning(g)?.zone.x,entering?54:undefined)
+    assert.equal(!!incomingHits(g,u),entering)
+    const hp=u.hp
+    step()
+    assert.equal(hp-u.hp,entering?650:0)
+  }
+})
+
+test('a mobile sweep never tracks a hidden, replaced or defeated caster',()=>{
+  const {g,a,u,step}=scene(123,2)
+  step(launchTick)
+  const w=groundWarning(g)
+  const absent=()=>{
+    assert.equal(groundWarning(g),undefined)
+    assert.equal(incomingHits(g,u),undefined)
+    assert.equal(spellLanding(g,flashLanding(u,east)),undefined)
+  }
+  a.revealed=0
+  a.hiddenUntil=10
+  absent()
+  a.hiddenUntil=0
+  a.halberdSlash=null
+  absent()
+  a.halberdSlash=w.zone.swing
+  assert.equal(groundWarning(g).zone,w.zone)
+  g.hurt(u,a,1e6,false,true)
+  absent()
+  step(sweepTick-launchTick)
+  assert.equal(u.taken,0)
+})
+
+test('control immunity skips the launch and leaves time to block the sweep, Winds cannot absorb it',()=>{
+  for(const id of [167,174]){
+    const {g,u,step}=scene(123,2,id)
+    u.indomitable=launchTime+.01
+    assert.equal(groundWarning(g),undefined)
+    step(launchTick)
+    assert.ok(!u.launchedUntil)
+    assert.equal(groundWarning(g).at,sweepTime)
+    if(id===167){
+      assert.equal(shroudThreat(g,u).at,sweepTime)
+      assert.ok(g.cast(u,0))
+      assert.equal(groundWarning(g),undefined)
+    }else{
+      assert.equal(windsThreat(g,u),undefined)
+      assert.ok(g.cast(u,1))
+      assert.equal(groundWarning(g).at,sweepTime)
+    }
+    const hp=u.hp
+    step(sweepTick-launchTick)
+    assert.equal(hp-u.hp,id===167?0:650)
+  }
+})
+
+test('Flash predicts the first rim contact and respects the last available sweep escape tick',()=>{
+  const {g,u,step}=scene(123,2)
+  u.common='flash'
+  u.x=57
+  step(launchTick)
+  const p=flashLanding(u,west)
+  assert.ok(groundWarning(g,p).landingOnly)
+  assert.equal(spellLanding(g,p).label,'Rim + Sweep · 0.10s')
+  u.x=53
+  u.stun=sweepTime
+  assert.equal(spellLanding(g,flashLanding(u,east)).clear,false)
+  u.stun=(sweepTick-1)/tickRate
+  assert.equal(spellLanding(g,flashLanding(u,east)).clear,true)
+  step(sweepTick-launchTick-1)
+  assert.ok(g.useCommon(u,east))
+  const hp=u.hp
+  step()
+  assert.equal(hp,u.hp)
+})
+
+if(process.env.LEAP_ROUTES)test('both warnings and defensive forecasts match 720 walks near the landing and sweep',()=>{
+  for(const sweep of [false,true]){
+    let entries=0,exits=0
+    const begin=sweep?launchTick:18,end=sweep?sweepTick:launchTick
+    for(const [x,y] of [[50,50],[55,50],[57,48]])for(const d of [3.5,5,5.3,5.4,6.5])for(let k=0;k<24;k++){
+      const {g,u,a,step}=scene(123,-1)
+      Object.assign(a,{x:x-6,y})
+      Object.assign(u,{x:x+d,y,indomitable:sweep?3:0})
+      assert.ok(g.cast(a,2,{...east,distance:6}))
+      step(begin)
+      const [zone]=g.warnings,angle=k*Math.PI/12
+      g.input.move={x:Math.cos(angle),y:Math.sin(angle)}
+      const w=groundWarning(g)
+      const predicted=!!w&&dist(w.route,zone)<=zone.radius+1e-8
+      const prompt=incomingHits(g,u)?.find(hit=>hit.source===zone.strike)
+      step(end-begin-1)
+      const hp=u.hp
+      step()
+      const hit=sweep?hp-u.hp>=650:u.launchedUntil>g.time
+      assert.equal(predicted,hit,JSON.stringify({sweep,x,y,d,k}))
+      assert.equal(prompt?.at,hit?g.time:undefined)
+      if(w?.entering)entries++
+      if(w&&!hit)exits++
+    }
+    assert.ok(entries>0&&exits>0)
+  }
+})
+
+function arenaScene(outside,tick,defender=166){
+  const s=scene(123,2,defender)
+  const dir={x:.5,y:Math.sqrt(.75)},d=outside?6.5:3.6
+  Object.assign(s.u,{x:50+d*dir.x,y:50+d*dir.y,common:'flash',indomitable:launchTime+.01})
+  s.step(tick)
+  const move=outside?{x:-dir.x,y:-dir.y}:dir
+  return {...s,move,aim:()=>spellLanding(s.g,flashLanding(s.u,move))}
+}
+
+test('Flash can dodge the sweep and take the rim, or enter both on the same tick',()=>{
+  for(const enter of [true,false]){
+    const {g,u,a,aim,move,step}=arenaScene(enter,sweepTick-3)
+    const hp=u.hp
+    assert.deepEqual(aim(),enter?{clear:false,label:'Rim + Sweep · 0.10s'}:
+      {clear:false,partial:true,label:'Sweep clear · Rim hit'})
+    assert.ok(g.useCommon(u,move))
+    const risk=incomingHits(g,u)
+    assert.equal(risk.at(-1).source,a.arena)
+    assert.equal(risk.at(-1).pure,enter)
+    assert.equal(incomingFire(g,u).damage,enter?800:150)
+    step(3)
+    assert.equal(hp-u.hp,enter?800:150)
+    assert.equal(u.halberdSlow,sweepTime+2)
+    assert.equal(u.halberdRate,.3)
+    assert.equal(spellLanding(g,flashLanding(u,{x:-move.x,y:-move.y})),undefined)
+    assert.equal(incomingHits(g,u),undefined)
+  }
+})
+
+test('the rim uses the last sampled side, not an intermediate position or hidden caster',()=>{
+  const {g,u,a,step,aim,move}=arenaScene(false,sweepTick)
+  const before={x:u.x,y:u.y}
+  const p=flashLanding(u,move)
+  assert.equal(aim().label,'Arena rim · 0.10s')
+  Object.assign(u,{x:p.x,y:p.y})
+  step()
+  assert.equal(spellLanding(g,before),undefined)
+  assert.equal(incomingHits(g,u)[0].at,2.2)
+  a.revealed=0
+  a.hiddenUntil=10
+  assert.equal(incomingHits(g,u),undefined)
+  assert.equal(spellLanding(g,p).label,'Arena rim · 0.07s')
+  Object.assign(u,before)
+  const hp=u.hp
+  step(2)
+  assert.equal(hp,u.hp)
+  assert.equal(aim().label,'Arena rim · 0.10s')
+})
+
+test('the rim respects its last APK scan, protection and a single Shroud block',()=>{
+  const last=launchTick+(luBuActions.leap.active-luBuActions.leap.interval)*tickRate/1000
+  for(const tick of [last-1,last]){
+    const {g,u,aim,step,move}=arenaScene(true,tick)
+    const hp=u.hp
+    assert.equal(aim()?.label,tick===last?undefined:'Arena rim · 0.03s')
+    assert.ok(g.useCommon(u,move))
+    step(3)
+    assert.equal(hp-u.hp,tick===last?0:150)
+  }
+  for(const key of ['invulnerable','untargetableUntil','shroud']){
+    const {u,aim}=arenaScene(true,sweepTick)
+    u[key]=2.21
+    assert.equal(aim(),undefined)
+    u[key]=2.2
+    assert.equal(aim().label,'Arena rim · 0.10s')
+  }
+  for(const early of [true,false]){
+    const {g,u,aim,step,move}=arenaScene(true,early?launchTick:sweepTick-4,167)
+    u.shroud=sweepTime+.1
+    assert.equal(aim()?.label,early?'In Sweep · 0.6s':undefined)
+    assert.ok(g.useCommon(u,move))
+    const forecast=incomingFire(g,u)
+    step(sweepTick-Math.round(g.time*tickRate))
+    assert.equal(forecast.health,u.hp)
+    assert.equal(u.shroud,0)
+    assert.equal(!!u.halberdSlow,false)
+  }
+})
+
+if(process.env.LEAP_ROUTES)test('the rim forecast matches 768 Flash and walking routes, including arena expiry',()=>{
+  const last=launchTick+luBuActions.leap.active*tickRate/1000
+  for(const flash of [true,false]){
+    let contacts=0
+    for(const start of [sweepTick+12,last-6])for(const d of [0,3.5,5.2,5.3,5.4,6.2,7,9])for(let k=0;k<24;k++){
+      const {g,u,a,step}=scene(123,2)
+      Object.assign(u,{x:50+d*.5,y:50+d*Math.sqrt(.75),common:'flash'})
+      step(start)
+      const angle=k*Math.PI/12,move={x:Math.cos(angle),y:Math.sin(angle)}
+      let label
+      if(flash){
+        label=spellLanding(g,flashLanding(u,move))?.label
+        assert.ok(g.useCommon(u,move))
+      }else g.input.move=move
+      const risk=incomingHits(g,u)?.find(hit=>hit.source===a.arena)
+      const hp=u.hp
+      let at
+      for(let tick=0;tick<27;tick++){
+        step()
+        if(u.hp<hp){at=g.time;contacts++;break}
+      }
+      assert.equal(risk?.at,at,JSON.stringify({flash,start,d,k}))
+      if(flash)assert.equal(!!label,!!at)
+    }
+    assert.ok(contacts>0)
+  }
 })

@@ -27,7 +27,8 @@ import {repeatRate} from './cai-yan.js'
 import {fieldDamage,fieldBlast,bombHit} from './sun-bin.js'
 import {vaultImpact} from './vault-danger.js'
 import {oakContact} from './consort-yu.js'
-import {fixedBlast,steering,steeringPath} from './ground-steering.js'
+import {guidedBlast,contactRadius,steering,steeringPath} from './ground-steering.js'
+import {arenaRadius} from './lu-bu.js'
 import {windContact} from './qiao-timing.js'
 import {airBomb,blowfish} from './projectiles.js'
 
@@ -79,7 +80,7 @@ export function skillThreats(g,h,add,groundAt){
   }
   // Match.tick resolves claw and slam, then the mech spin. Wuyan's
   // hammer follows the mech impacts even if her hero is listed first.
-  let hammer,warrior,hasVault=false,hasQueuedDash=false,hasBeam=false,hasFan=false,hasSunBin=false,hasThunder=false
+  let hammer,warrior,hasArena=false,hasVault=false,hasQueuedDash=false,hasBeam=false,hasFan=false,hasSunBin=false,hasThunder=false
   const heroes=g.heroes
   for(let i=0;i<heroes.length;i++){
     const u=heroes[i]
@@ -91,6 +92,7 @@ export function skillThreats(g,h,add,groundAt){
     if(u.fan?.x!=null)hasFan=true
     if(u.meteorUntil>t||u.beam>t)hasBeam=true
     if(!u.hp)continue
+    if(u.arena?.rimAt)hasArena=true
     if(u.excalibur)excaliburThreats(g,u,h,add)
     const dash=dashPath(g,u,h)
     if(dash){
@@ -162,7 +164,7 @@ export function skillThreats(g,h,add,groundAt){
   // A Flash preview supplies an explicit destination. For ordinary
   // defense prompts use the same held direction as the ground guide.
   // Vision and targeted attacks still belong to the real observer.
-  const walk=!groundAt&&(g.warnings.length||g.bombs.length||g.pulseFields.length)&&steering(g,h)?steeringPath(g,h):undefined
+  const walk=!groundAt&&(hasArena||g.warnings.length||g.bombs.length||g.pulseFields.length)&&steering(g,h)?steeringPath(g,h):undefined
   if(g.pulseFields.length)for(const f of g.pulseFields){
     if(f.kind==='phantom'||!visibleField(g,h,f)||hidden.has(f.u))continue
     const route=walk&&groundPulse(f)
@@ -194,9 +196,15 @@ export function skillThreats(g,h,add,groundAt){
       if(at!=null)hit(s,at-t,s.power(),s.slot,{stun:true})
       continue
     }
-    const position=groundAt||(fixedBlast(w)&&walk)
+    const position=groundAt||(guidedBlast(w)&&walk)
     const groundTarget=position?position(impactTime(t,w.at-t)):h
-    if(dist(w,groundTarget)>w.radius)continue
+    if(dist(w,groundTarget)>contactRadius(w))continue
+    if(w.kind==='halberdSweep'){
+      // Contact with an unprotected hero enchants the weapon before damage.
+      if(w.team!==h.team&&visibleWarning(g,w,h))
+        add({at:impactTime(t,w.at-t),u:s.u,source:s,slot:s.slot,spell:true,pure:true,magic:false,power:s.power()})
+      continue
+    }
     if(w.tremor){
       const at=impactTime(t,w.at-t)
       if(w.team!==h.team&&at<=t+horizon+1e-8&&visibleWarning(g,w,h,true))
@@ -208,6 +216,19 @@ export function skillThreats(g,h,add,groundAt){
     // while the target is immune to control.
     if(w.kind==='dread'&&(!s.u.hp||h.indomitable>impactTime(t,w.at-t)))continue
     hit(s,w.at-t,s.power(groundTarget),s.slot,{stun:s.stun})
+  }
+  // The stationary rim checks after the moving sweep on a shared tick.
+  // Preserve the real target for the one-hit limit even when aiming Flash.
+  if(hasArena)for(const u of heroes){
+    const arena=u.arena
+    if(!arena?.rimAt||u.team===h.team||!u.hp||u.retired||hidden.has(u)||!inSight(g,arena.center,h.team,h))continue
+    const position=groundAt||walk
+    const at=arena.rimAt(h,position,t+horizon)
+    if(at==null)continue
+    const sweep=u.halberdSlash
+    const pure=u.enchant>at||!!(sweep?.sweep&&sweep.at<=at+1e-8&&
+      dist(u,position?position(sweep.at):h)<=arenaRadius+1e-8)
+    add({at,u,source:arena,slot:2,spell:true,power:arena.rimDamage,magic:false,pure})
   }
   if(hasThunder)for(const job of g.queue){
     const arc=job.fn.echo

@@ -808,7 +808,11 @@ With Wukong’s **Protective Shroud**, a pulse can use your block before a grena
 
 **Impact** moves with the enemy using Frigid Charge or Winter, even through Flash. The red ring marks the freeze radius. Use the exit arrow if you can walk clear in time. Aim Flash to check whether the landing clears the ring. The slow can linger after you cross the edge, but the freeze only hits enemies inside at detonation. The pale frost left behind is safe. [Try the equipment drill in Practice.](setup.md#enemy-cast)
 
-A bright arc around a ground attack counts down to impact. While you stand inside, the label shows the next hit. **Prison**, **Breeze**, **Lu Bu** and **Judgment** warn of a freeze, launch or knockback. Lu Bu’s countdown ends when he lands. His sweep follows later. **Grenade** and **Air Support** mark Luban’s shells. **Time Lapse** counts down to Sun Bin’s delayed blast. Its escape guide appears near the end of the countdown.
+A bright arc around a ground attack counts down to impact. While you stand inside, the label shows the next hit. **Prison**, **Breeze**, **Lu Bu** and **Judgment** warn of a freeze, launch or knockback. **Grenade** and **Air Support** mark Luban’s shells. **Time Lapse** counts down to Sun Bin’s delayed blast. Its escape guide appears near the end of the countdown.
+
+**Lu Bu · Launch** counts down to the landing 1.5s after cast. Watch for **Entering** as you walk toward the circle. Once he lands, **Sweep · True damage** follows his visible position for the next 0.6s. Lu Bu can move or Flash before the sweep hits. If you’re still airborne when it hits, aiming Flash shows **Flash locked**. Try both phases in **Practice → Enemy cast → Tremble, Mortals**.
+
+**Arena rim** warns when Flash crosses Lu Bu’s stationary boundary. It checks every 0.1s and can damage and slow you once per cast. **Sweep clear · Rim hit** means Flash avoids the sweep but still crosses the rim. **Rim + Sweep** shows the time until the first of both hits.
 
 For **Afterglow** and **Slam** (Shock and Awe), the dashed inner circle marks the stronger hit. Teal chevrons point out of the attack. Amber chevrons and **Leave center** mean you can still reach the weaker outer band. The timer stays visible when you have too little time to walk clear. A stun, slow or attack can change the time available for walking.
 

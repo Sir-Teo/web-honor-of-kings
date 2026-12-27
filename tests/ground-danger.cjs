@@ -22,7 +22,7 @@ async function check(browser,width,height,id,approach){
     const c=CanvasRenderingContext2D.prototype,{fillText,drawImage}=c
     window.guides=[]
     c.fillText=function(label,...args){
-      if(/^(Prison|In Prison|Afterglow) · /.test(label))guides.push(label)
+      if(/^(Prison|In Prison|Lu Bu|Sweep|Arena rim|Afterglow) · /.test(label))guides.push(label)
       return fillText.call(this,label,...args)
     }
     c.drawImage=function(img,...args){
@@ -42,7 +42,8 @@ async function check(browser,width,height,id,approach){
   await press('#training')
   await press('.practiceSpeed [aria-keyshortcuts="1"]')
   await press('#enemyCast')
-  await press('.castSlots [value="1"]')
+  await press('.castSlots [value="'+(id===123?2:1)+'"]')
+  if(id===123)assert.match(await p.innerText('.castNotes small'),/5.3-unit circle.*1.5s after cast.*sweep follows Lu Bu.*2.1s/)
   if(approach){
     assert.match(await p.innerText('.castNotes small'),/Aims at you in 1s. Hit 1.2s after cast/)
     await press('.castOptions [aria-keyshortcuts=F]')
@@ -58,6 +59,50 @@ async function check(browser,width,height,id,approach){
     await new Promise(requestAnimationFrame)
     return [...new Set(guides)]
   },n)
+  if(id===123){
+    const capture=async state=>{
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/leap-'+state+'-'+width+'.png'})
+    }
+    const start=await step(30)
+    await capture('launch')
+    const before=await step(44)
+    const hit=await step(1)
+    await capture('sweep')
+    const lock=await p.getAttribute('.spell.s0','data-blocked')
+    const held=await skillGesture(p,p.locator('#common'),true)
+    await held.down()
+    await held.move(40,-40)
+    const locked=await step(0)
+    await capture('locked')
+    assert.deepEqual(locked,['Sweep · Flash locked · 0.6s'])
+    await held.up()
+    const last=await step(17)
+    const done=await step(1)
+    console.log(width,height,canvas?'Canvas':'3D',start,before,hit,lock,last,done)
+    assert.ok(start.includes('Lu Bu · Launch · 1.5s'))
+    assert.deepEqual(before,['Lu Bu · Launch · 0.03s'])
+    assert.deepEqual(hit,['Sweep · True damage · 0.6s'])
+    assert.equal(lock,'Airborne')
+    assert.deepEqual(last,['Sweep · True damage · 0.03s'])
+    assert.deepEqual(done,[])
+    await step(12)
+    const walk=await skillGesture(p,p.locator('#stick'),true)
+    await walk.down()
+    await walk.move(36,-36)
+    await step(18)
+    await walk.up()
+    const blink=await skillGesture(p,p.locator('#common'),true)
+    await blink.down()
+    await blink.move(40,-40)
+    const rim=await step(0)
+    await capture('rim')
+    assert.deepEqual(rim,['Arena rim · 0.10s'])
+    assert.match(await p.getAttribute('#common','aria-description'),/Arena rim · 0.10s/)
+    await blink.up()
+    assert.deepEqual(await step(3),[])
+    assert.deepEqual(errors,[])
+    return p.close()
+  }
   if(approach){
     const capture=async state=>{
       if(process.env.CAPTURE)await p.screenshot({path:'.work/prison-'+state+'-'+width+'.png'})
@@ -143,8 +188,8 @@ async function check(browser,width,height,id,approach){
 ;(async()=>{
   const browser=webgl?await launch.launchChrome({swiftshader:true}):await launch()
   try{
-    const sizes=webgl?[[844,390,152,'flash']]:
-      [[320,568,152,'flash'],[740,320,152,'block'],[1280,720,152],[390,844,169],[844,390,169],[320,568,152]]
+    const sizes=webgl?[[844,390,123],[844,390,152,'flash']]:
+      [[320,568,123],[740,320,123],[320,568,152,'flash'],[740,320,152,'block'],[1280,720,152],[390,844,169],[844,390,169],[320,568,152]]
     for(const scenario of sizes)await check(browser,...scenario)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
