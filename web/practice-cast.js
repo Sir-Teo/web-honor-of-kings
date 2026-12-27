@@ -16,7 +16,7 @@ import {timeBomb} from './projectiles.js'
 import {splitRadius,slingReach,strikeFront,strikeWidth} from './gao-motion.js'
 import {coversStrike} from './strike-shapes.js'
 import {chargeReach} from './arthur.js'
-import {brandBoxes,brandDistance} from './kaizer-motion.js'
+import {brandReach} from './kaizer-motion.js'
 import {tempestReach} from './kaizer.js'
 import {spearCount,spearForms} from './ying.js'
 import {thunderRange} from './devara.js'
@@ -52,9 +52,7 @@ export function drillRange(g,i,attack){
     reach=barrageShape.reach
     action='Strafe'
   }else if(id===193&&i===0){
-    const at=advanceTime(g.time,1)
-    const armored=u.armorUntil>at||u.summoning>g.time&&u.summoning<=at
-    reach=brandDistance+brandBoxes[Number(armored)].front
+    reach=brandReach(u,g.time,advanceTime(g.time,1))
     action='Direct hit'
   }else if(id===184&&i===1){
     reach=shape(u.hero,i).reach

@@ -47,7 +47,7 @@ import {directionalDash} from './dash.js'
 import {recoverSwing,swingWalkTime,cancelBasicWindup,striking} from './attack-motion.js'
 import {beginCastMotion,recoverCast} from './cast-motion.js'
 import {controlLock,expirePursuit} from './control.js'
-import {motionBlocksSkill,advanceSkill,checkSkillRequest,castOrigin} from './skill-buffer.js'
+import {motionBlocksSkill,advanceSkill,checkSkillRequest,castOrigin,previewWait} from './skill-buffer.js'
 import {acoustics,contact,basicSound,skillContact} from './impact-audio.js'
 import {heroVoice} from './voices.js'
 import {recordLoss} from './health-loss.js'
@@ -93,7 +93,8 @@ import {expireBeam} from './beam.js'
 import {castAngela,advanceFire,burnPerStack} from './angela.js'
 import {castDian,advanceDian,leapTarget,leapFacing,chargeRange as dianReach,beginCleave,outburstHeal,furyDamage} from './dian-wei.js'
 import {castKaizer,beginTempest,advanceTempest,advanceBlade,armorBlock,kaizerFlatMove,tempestReach} from './kaizer.js'
-import {leaveSweep} from './kaizer-motion.js'
+import {leaveSweep,brandReach} from './kaizer-motion.js'
+import {tapBrand} from './brand-aim.js'
 import {castGao,advanceGao,shadowCooldown,shadowRadius,shadowRemaining} from './gao.js'
 import {advanceMech,castMech,mechSpeed,slamMech} from './liu-shan.js'
 import {advanceHammer,hammerSlow,hammerImpact,updateEarth,spinSpeed,clearQuake,hammerReach,hurricaneHammer,hammerLanding,spinDuration,hammerDuration} from './wuyan.js'
@@ -1731,7 +1732,8 @@ export class Match{
     const heroesOnly=sunArrow||direct&&(id===166||id===174)
     // A ground circle can clip a unit beyond its center's travel limit.
     // Free dashes keep their heading assistance even across a gap.
-    const radius=sunArrow?30:directionalDash(u,i,this.time)?16:
+    const radius=id===193&&!i?brandReach(u,this.time,advanceTime(this.time,previewWait(this,0))):
+      sunArrow?30:directionalDash(u,i,this.time)?16:
       Math.min(16,spec.reach+(!direct&&spec.kind==='area'?spec.width:spec.front??0))
     // Souleater starts half a unit ahead. A point-blank target
     // inside the blind spot cannot be reached by turning the box.
@@ -1867,6 +1869,13 @@ export class Match{
       (!aim&&(this.settings.groupAim||this.settings.leadAim)||lockedAim&&!portrait&&this.settings.leadAim)){
       if(pierce)aim=tapPiercing(this,u,target,aim||strikeFacing(u,dir(u,target)),lockedAim)??aim
       else aim=tapArea(this,spec,target,aim||{...dir(origin,target),distance:dist(origin,target)},lockedAim,origin)??aim
+    }else if(id===193&&!i&&u===human&&!portrait&&(!aim||lockedAim)){
+      const group=this.settings.groupAim&&!lockedAim
+      const hero=target?.hero?target:group&&this.settings.target!=='near'&&this.preferredEnemy(16,{heroesOnly:true,origin})
+      if(hero&&(group||this.settings.leadAim)){
+        const direction=tapBrand(this,u,hero,aim||dir(origin,hero),group)
+        if(direction){aim=direction;target=hero}
+      }
     }else if(id===184&&i===1&&u===human&&!portrait&&(!aim||lockedAim)){
       const group=this.settings.groupAim&&!lockedAim
       // A hero outside the ordinary search can still be reached by a bounce.

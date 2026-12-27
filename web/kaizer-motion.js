@@ -10,6 +10,11 @@ export const armorDuration=8
 export const brandRelease=brand.release/1000,brandRecovery=brand.recovery/1000
 export const brandSpeed=brand.speed/1000,brandDistance=brand.distance/1000
 export const brandBoxes=brand.width.map((w,i)=>({radius:w/2000,front:brand.front[i]/1000}))
+// A held throw or a scheduled drill can cross either armor boundary.
+export function brandReach(u,t,at=t){
+  const armored=u.armorUntil>at||u.summoning>t&&u.summoning<=at
+  return brandDistance+brandBoxes[Number(armored)].front
+}
 export const bounceSpeed=brand.bounceSpeed/1000,bounceRange=brand.radius/1000,brandHits=brand.hits
 export const returnSpeed=brand.returnSpeed/1000,returnLifetime=brand.lifetime/1000
 

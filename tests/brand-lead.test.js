@@ -1,0 +1,207 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {shape} from '../web/aim.js'
+import {placeTargets} from '../web/practice.js'
+import {brandAim} from '../web/brand-aim.js'
+import {requestSkill} from '../web/skill-buffer.js'
+import {dist} from '../web/kits.js'
+
+const hero=id=>heroes.find(h=>h.id===id)
+const east={x:1,y:0}
+function scene(){
+  const g=new Match(hero(193),{autoAttack:false,groupAim:true,leadAim:true,portraits:true,arcana:{}},null,heroes,null,'Standard',null,hero(129))
+  const [u,a]=g.heroes
+  g.wave=Infinity
+  g.bot=g.defend=()=>{}
+  Object.assign(u,{x:44,y:50,face:east})
+  Object.assign(a,{x:51,y:50,revealed:20})
+  const step=(n=1)=>{while(n-->0)g.tick(1/30)}
+  const aim=(v,portrait)=>g.resolveCast(u,0,v,portrait)
+  const view=v=>{
+    Object.assign(g.input,{shape:shape(u.hero,0),preview:v})
+    const p=brandAim(g,new Set(g.units.filter(e=>g.concealed(e,u.team))))
+    g.input.preview=null
+    return p
+  }
+  const add=(x,y)=>g.add(1,'minion',{x,y},5000,0,0)
+  return {g,u,a,step,aim,view,add}
+}
+
+test('a stationary hold and hero lock lead a strafing hero, while a drag and portrait preserve their bearings',()=>{
+  for(const lead of [false,true]){
+    const {g,u,a,step,aim,view}=scene()
+    assert.ok(placeTargets(g,'solo','strafe'))
+    step(20)
+    g.settings.groupAim=g.settings.leadAim=false
+    const direct=aim().v
+    g.settings.leadAim=lead
+    const {seed}=g,v=aim().v
+    if(lead){
+      assert.ok(dist(v,direct)>.08)
+      const miss=view(direct)
+      assert.equal(miss.path.length,0)
+      assert.equal(miss.miss.target,a)
+      assert.ok(dist(miss.miss.p,a)>1)
+    }else assert.deepEqual(v,direct)
+    assert.ok(g.lockHero(a))
+    assert.ok(dist(aim().v,v)<1e-8)
+    assert.ok(dist(aim(null,a).v,direct)<1e-8)
+    assert.equal(aim(direct).v,direct)
+    assert.equal(g.seed,seed)
+    const plan=view(v)
+    assert.equal(plan.path[0].target,a)
+    assert.ok(g.cast(u,0))
+    assert.equal(u.blade.dx,v.x)
+    step(12)
+    assert.equal(a.taken,0)
+    step()
+    if(lead){
+      assert.equal(g.time,plan.path[0].at)
+      assert.ok(Math.abs(a.taken-plan.path[0].hpLoss)<1e-6)
+    }else assert.equal(a.taken,0)
+  }
+})
+
+test('Group aim clears a soldier to preserve the stronger opening slow on the selected hero',()=>{
+  const {g,u,a,step,aim,view,add}=scene()
+  const m=add(48,51)
+  g.settings.leadAim=false
+  const {v,target}=aim()
+  assert.equal(target,a)
+  assert.ok(v.y<-.1)
+  assert.deepEqual(view(v).path.map(h=>h.target),[a,m])
+  assert.deepEqual(view(east).path.map(h=>h.target),[m,a])
+  assert.equal(aim(east).v,east)
+  assert.deepEqual(aim(null,a).v,{...east,distance:7})
+  g.settings.groupAim=false
+  assert.deepEqual(aim().v,east)
+  g.settings.groupAim=true
+  assert.ok(g.lockHero(a))
+  assert.equal(aim().v.y,0)
+  g.lockHero(null)
+  assert.ok(g.cast(u,0))
+  step(32)
+  assert.equal(a.brandPenalty,.8)
+  assert.ok(m.brandPenalty<.8)
+})
+
+test('a minion outside the original ray can carry a bounce beyond direct reach, without changing nearest priority',()=>{
+  const {g,u,a,step,aim,view,add}=scene()
+  a.x=54
+  const m=add(51,52)
+  const route=aim()
+  assert.equal(route.target,a)
+  assert.deepEqual(view(route.v).path.map(h=>h.target),[m,a])
+  g.settings.target='near'
+  assert.equal(aim().target,m)
+  g.settings.target='absolute'
+  for(const key of ['immune','shroud','untargetableUntil','invulnerable']){
+    m[key]=2
+    assert.notEqual(aim().target,a)
+    m[key]=0
+  }
+  m.returning=true
+  assert.notEqual(aim().target,a)
+  m.returning=false
+  g.settings.groupAim=false
+  assert.equal(aim().target,m)
+  g.settings.groupAim=true
+  assert.ok(g.cast(u,0))
+  step(36)
+  assert.ok(a.taken>0&&a.brandPenalty<.8)
+})
+
+test('a moving blocker can be avoided only while its observed route is current',()=>{
+  const {g,u,a,aim,view,add}=scene()
+  const m=add(48,52)
+  const sample={x:m.x,y:m.y,life:m.life,at:g.time,dx:0,dy:-1,speed:4}
+  g.projectileTracks=new Map([[m,sample]])
+  assert.equal(view(east).path[0].target,m)
+  const {v}=aim()
+  assert.ok(v.y<-.1)
+  assert.equal(view(v).path[0].target,a)
+  assert.equal(m.y,52)
+  sample.life++
+  assert.deepEqual(aim().v,east)
+  sample.life--
+  sample.at-=.2
+  assert.deepEqual(aim().v,east)
+  assert.ok(!u.blade)
+})
+
+test('Lead alone ignores movement unrelated to a blocked shot',()=>{
+  const {g,aim,add}=scene()
+  g.settings.groupAim=false
+  const blocker=add(48,51)
+  const m=add(44,56)
+  g.projectileTracks=new Map([[m,{x:m.x,y:m.y,life:m.life,at:g.time,dx:1,dy:0,speed:4}]])
+  assert.deepEqual(aim().v,east)
+  blocker.hp=0
+  Object.assign(m,{x:48,y:52})
+  Object.assign(g.projectileTracks.get(m),{x:m.x,y:m.y,dx:0,dy:-1,speed:4})
+  assert.ok(aim().v.y<-.1)
+})
+
+test('hidden blockers and hidden relays cannot change the tap heading or reveal a target',()=>{
+  const {g,a,add,aim}=scene()
+  const concealed=g.concealed.bind(g)
+  const m=add(48,51)
+  assert.ok(aim().v.y<0)
+  g.concealed=(e,...args)=>e===m||concealed(e,...args)
+  assert.deepEqual(aim().v,east)
+  a.x=54
+  Object.assign(m,{x:51,y:52})
+  assert.ok(!aim().target)
+  g.concealed=concealed
+  assert.equal(aim().target,a)
+})
+
+test('the armored tap search uses the cast tick including a transformation or expiry during recovery',()=>{
+  const {a,u,aim,g}=scene()
+  g.settings.groupAim=false
+  a.x=52.25
+  assert.ok(!aim().target)
+  u.armorUntil=.1
+  assert.equal(aim().target,a)
+  u.shotReady=.1
+  assert.ok(!aim().target)
+  u.summoning=.1
+  assert.equal(aim().target,a)
+  a.x+=.001
+  assert.ok(!aim().target)
+})
+
+test('a queued tap aims from the end of Blade Tempest and fires on the same heading',()=>{
+  const {g,u,a,aim,step,view}=scene()
+  assert.ok(g.cast(u,1,east))
+  step(8)
+  assert.ok(u.tempestDash)
+  Object.assign(a,{x:u.tempestDash.to.x+7,y:u.tempestDash.to.y+2})
+  assert.ok(dist(a,u)>8)
+  const {target,v}=aim()
+  assert.equal(target,a)
+  const plan=view(v)
+  assert.equal(plan.origin,u.tempestDash.to)
+  assert.equal(plan.path[0].target,a)
+  assert.ok(requestSkill(g,0))
+  assert.ok(g.input.bufferedSkill)
+  while(!u.blade&&g.time<1)step()
+  assert.ok(Math.abs(u.blade.dx-v.x)<1e-8&&Math.abs(u.blade.dy-v.y)<1e-8)
+  while(g.time<plan.path[0].at){assert.equal(a.taken,0);step()}
+  assert.ok(a.taken>0)
+})
+
+test('a point-blank throw can finish the entire return in one tick of the search',()=>{
+  const {g,u,a,aim,add,view}=scene()
+  const m=add(44.1,50)
+  g.units.splice(g.units.indexOf(m),1)
+  g.units.unshift(m)
+  a.x=44.11
+  const {v}=aim()
+  assert.ok(!u.blade)
+  const plan=view(v)
+  assert.equal(plan.path.length,2)
+  assert.equal(plan.caught,4/30)
+})
