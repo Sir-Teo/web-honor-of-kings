@@ -5,6 +5,9 @@ import {heroes} from '../web/heroes.js'
 import {purchase,indexOf} from '../web/equipment.js'
 import {targetMarker} from '../web/target-rings.js'
 import {swingGuide} from '../web/swing-preview.js'
+import {advanceFeathers} from '../web/garuda.js'
+import {observeMovement} from '../web/bot-combat.js'
+import {travel} from '../web/nav.js'
 import {counterRisk,counterWarning} from '../web/counter-risk.js'
 import {startCountersiege} from '../web/countersiege.js'
 import {siege} from '../web/structures.js'
@@ -273,4 +276,110 @@ test('the held cleave shows its fixed circle and marks only unhit bystanders unt
   assert.ok(b.hp<b.max)
   // Holding Attack now previews the next ordinary axe swing.
   assert.equal(guide(g).name,'line')
+})
+
+function feathers(){
+  const scene=setup(110),{g,u,v,a,b}=scene
+  g.settings.leadAim=true
+  Object.assign(g.input,{attack:true,attackMode:'basic'})
+  Object.assign(u,{baseSpeed:0,attackAt:null})
+  Object.assign(v,{x:54,y:50})
+  Object.assign(a,{x:55,y:52})
+  Object.assign(b,{x:55,y:50})
+  return scene
+}
+
+function runAcross(e,speed){
+  e.observed={x:e.x,y:e.y,dx:0,dy:-1,speed,life:e.life,at:0}
+}
+
+test('Garuda forecasts each offset hand through release and flight without changing the shot',()=>{
+  for(let i=0;i<3;i++){
+    const {g,u,v,a,b}=feathers()
+    Object.assign(u,{swing:(i+2)%3,attackAt:-.1})
+    runAcross(v,6)
+    runAcross(a,4)
+    runAcross(b,6)
+    g.attack(u,v)
+    const shot=g.feathers[0],hits=new Map()
+    assert.equal(u.swing,i)
+    shot.strike=e=>hits.set(e,{x:e.x,y:e.y})
+    // A speed buff after windup cannot move the release to an earlier tick.
+    u.baseSpeed=100
+    const {plan,targets,trails}=targetMarker(g).sweep
+    assert.equal(plan.warning,i===1?undefined:'Likely miss')
+    assert.equal(shot.seen.size,0)
+    assert.equal(shot.left,plan.hi)
+    assert.equal(plan.dir,shot.v)
+    for(let n=1;n<=20;n++){
+      g.time=n/30
+      advanceFeathers(g,1/30)
+      for(const e of [v,a,b])travel(e,{x:0,y:-1},e.observed.speed/30)
+    }
+    assert.equal(!!plan.primary,hits.has(v))
+    for(const e of [a,b])assert.equal(targets.includes(e),hits.has(e))
+    for(const e of [v,a,b]){
+      const mark=trails.find(t=>t.target===e)
+      assert.equal(!!mark?.inside,hits.has(e))
+      if(mark?.inside)assert.deepEqual(mark.p,hits.get(e))
+    }
+  }
+})
+
+test('Garuda excludes a late crossing behind the dart and honors hidden and stale samples',()=>{
+  const {g,u,v,a,b}=feathers()
+  runAcross(a,4)
+  runAcross(b,6)
+  g.attack(u,v)
+  assert.ok(marked(g,a))
+  assert.ok(!marked(g,b))
+  const hidden=new Set([a])
+  assert.ok(!marked(g,a,hidden))
+  assert.ok(!targetMarker(g,null,null,hidden).sweep.trails.some(t=>t.target===a))
+  a.observed.speed=2
+  assert.ok(!marked(g,a))
+  b.observed.at=-1
+  assert.ok(marked(g,b))
+  runAcross(a,4)
+  runAcross(b,6)
+  g.settings.leadAim=false
+  assert.ok(!marked(g,a))
+  assert.ok(marked(g,b))
+  assert.equal(targetMarker(g).sweep.trails.length,0)
+})
+
+test('a queued feather checks range and facing at attack start, then keeps the chosen bearing',()=>{
+  const {g,u,v,a}=feathers()
+  u.next=.4
+  runAcross(v,3)
+  const preview=targetMarker(g).sweep
+  assert.ok(preview.plan.dir.y<-.2)
+  v.observed={...v.observed,dx:1,dy:0,speed:4}
+  v.x=v.observed.x=u.x+g.attackReach()-.2
+  const leaving=targetMarker(g).sweep
+  assert.equal(leaving.plan.warning,'Leaving range')
+  assert.equal(leaving.targets.length,0)
+  u.next=0
+  v.x=54
+  g.attack(u,v)
+  v.y=52
+  assert.equal(targetMarker(g).sweep.plan.dir.y,0)
+  assert.equal(targetMarker(g).sweep.plan.warning,'Likely miss')
+  assert.ok(!marked(g,a))
+})
+
+test('Garuda samples visible lane units only while movement lead is on',()=>{
+  const {g}=feathers()
+  const e={kind:'minion',team:1-g.player.team,x:55,y:52.4,hp:100,moving:true,revealed:10}
+  g.units.push(e)
+  for(let n=0;n<3;n++){
+    g.time=n/30
+    e.y-=4/30
+    observeMovement(g,1/30)
+  }
+  assert.ok(marked(g,e))
+  g.settings.leadAim=false
+  observeMovement(g,1/30)
+  assert.ok(!g.projectileTracks)
+  assert.ok(!marked(g,e))
 })

@@ -8,7 +8,8 @@ import {tempestLanding} from './kaizer.js'
 import {cleaveCenter,cleaveMotion,leapFacing} from './dian-wei.js'
 import {cleaveRadius} from './dian-motion.js'
 import {ahead,slamForward,slamRadius} from './mech-timing.js'
-import {featherBox,featherOrigin,featherCovers} from './garuda.js'
+import {featherBox,featherOrigin,featherCovers,featherImpact,featherReach,featherSpeed} from './garuda.js'
+import {blastPoint,maxStrideSpeed,projectileStride,strideSamples,sweepFrames} from './stride.js'
 import {attackRate,basicDeadline} from './attack-speed.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {inPunchRange,punchBox,punchReach,thunderSlices,thunderWave,thunderImpact,echoTarget} from './devara.js'
@@ -103,26 +104,69 @@ export function swingTargets(g,u,v,plan,hidden){
   })
 }
 
+// The first frame sweeps out from Garuda's body. Later frames begin
+// at the last leading edge, so a late crossing behind the dart misses.
+function featherSteps(t,release,reach,width){
+  const front=featherReach,speed=featherSpeed
+  const steps=sweepFrames(t,{release,front,speed,duration:(reach-front)/speed,
+    area:{lo:front,hi:reach,width}})
+  steps[0].lo=0
+  return steps
+}
+
+function featherPass(plan,e,track,steps,trails){
+  const {origin,dir,width,hi}=plan
+  const along=p=>(p.x-origin.x)*dir.x+(p.y-origin.y)*dir.y
+  const across=p=>(p.x-origin.x)*dir.y-(p.y-origin.y)*dir.x
+  const inside=featherCovers(along(e),across(e),hi,width)
+  if(!track)return inside
+  const points=strideSamples(e,track,steps)
+  let near
+  for(let i=0;i<steps.length;i++){
+    const p=points[i],d=along(p),step=steps[i]
+    if(featherCovers(d-step.lo,across(p),step.hi-step.lo,width)){
+      if(e.hero)trails.push({target:e,p,inside:true})
+      return true
+    }
+    if(!near&&d<=step.hi)near=p
+  }
+  if(e.hero&&inside)trails.push({target:e,p:near??points.at(-1),inside:false})
+  return false
+}
+
 // Dragging selects a future swing. A committed feather keeps its
 // heading while the release point follows Garuda until the hand opens.
 function featherPreview(g,u,v,strike,hidden){
   const shot=strike&&g.feathers.find(p=>p.u===u&&p.hand&&p.life===u.life)
   if(strike&&!shot)return
   const next=impactTime(g.time,basicDeadline(u)-g.time)
+  if(!shot&&!Number.isFinite(next))return
   const swing=shot?u.swing:nextSwing(u,next)
-  const dir=shot?shot.v:leapFacing(u,v)
+  const lead=g.settings?.leadAim
+  const lock=lead&&!shot?blastPoint(g,u,v,next-g.time):v
+  const dir=shot?shot.v:leapFacing(u,lock)
   const {side,width,reach}=featherBox(swing)
   const origin=featherOrigin(u,dir,side)
   const plan={kind:'feather',dir,origin,lo:0,hi:reach,width,swing,draw:!!shot}
-  const targets=[]
-  for(const e of g.enemies(u,Math.hypot(reach,width)+1e-7,origin)){
+  const targets=[],trails=[]
+  if(lock!==v&&dist(u,lock)>g.attackReach(u,next)){
+    plan.warning='Leaving range'
+    if(v.hero)trails.push({target:v,p:lock,inside:false})
+    return {plan,targets,trails}
+  }
+  const steps=lead&&featherSteps(g.time,shot?.release??next+featherImpact(attackRate(u,next),0),reach,width)
+  const horizon=steps?(steps.at(-1).n-1)/tickRate:0
+  const radius=Math.hypot(reach,width)+1e-7
+  for(const e of g.enemies(u,radius+maxStrideSpeed*horizon,origin)){
     if(!g.canFocus(e,hidden))continue
-    const x=e.x-origin.x,y=e.y-origin.y
-    if(!featherCovers(x*dir.x+y*dir.y,x*dir.y-y*dir.x,reach,width))continue
+    const track=lead&&projectileStride(g,u,e)
+    if(lead&&dist(origin,e)>radius+(track?.speed??0)*horizon)continue
+    if(!featherPass(plan,e,track,steps,trails))continue
     if(e===v)plan.primary=true
     else targets.push(e)
   }
-  return {plan,targets}
+  if(lead&&!plan.primary)plan.warning='Likely miss'
+  return {plan,targets,trails}
 }
 
 export function swingPreview(g,u,v,strike,hidden){

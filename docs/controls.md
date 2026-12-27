@@ -115,6 +115,8 @@ Hold **Space** or **Attack** to see basic attack reach. The [brighter arc follow
 
 With Garuda, hold **Attack** on a target in range. The circle shows who you can aim at. The blue strip shows where the feather can keep going. **Pierce ×3** means the selected target and two other visible enemies are lined up. Try **Practice → Targets → Line** and watch the strip shift between the three swings.
 
+With **Lead moving targets** on, Garuda’s Pierce count includes visible enemies expected to cross the strip while the feather passes. A filled diamond marks a predicted hit on a moving hero. An open coral diamond marks a likely miss. **Leaving range** means the selected target could move too far away before the next attack starts. Once Garuda begins the swing, the feather keeps its direction. The preview updates as enemies move.
+
 ## Aiming and targeting
 
 Hold a skill key or drag a skill button to preview it. A [personal activation pulse](https://www.taptap.cn/moment/98570111845140465) appears for Arthur, Hou Yi, Dian Wei, Wukong and Liu Shan’s first skill, Consort Yu’s second skill, Sprint, Frenzy and Purify. The pulse repeats every two seconds. Reduced motion keeps the base circle still. The browser uses a fixed 3.2-unit visual radius for these buffs. Arthur’s manual dash shows its path instead. A filled area around the hero shows a radial effect’s reach. A hollow ring shows casting range for ground targets and turns red if a required target becomes unavailable.

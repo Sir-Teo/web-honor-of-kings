@@ -3763,16 +3763,18 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       ctx.globalAlpha=1
     }
     const sweep=marker?.sweep
-    if(sweep?.plan.kind==='feather'&&sweep.plan.primary&&sweep.targets.length&&areas&&
-      (game.input.attack||game.input.movePreview||game.input.precision&&!game.input.precision.pending)){
+    if(sweep?.plan.kind==='feather'&&areas&&
+      (sweep.plan.draw||game.input.attack||game.input.movePreview||game.input.precision&&!game.input.precision.pending)){
+      for(const {target,p,inside} of sweep.trails)markStride(target,p,inside)
       const [x,y]=hudPoint(marker.engagement?.target??marker.target)
-      const text='Pierce ×'+(sweep.targets.length+1)
-      if(x>=0&&x<=w&&y>=0&&y<=h){
+      const {primary,warning}=sweep.plan
+      const text=warning||(primary&&sweep.targets.length?'Pierce ×'+(sweep.targets.length+1):null)
+      if(text&&x>=0&&x<=w&&y>=0&&y<=h){
         hud.save()
         hud.font='bold 12px HoK'
         hud.textAlign='center'
         hud.textBaseline='middle'
-        aimMarkers(hud,[{x,y,text,color:'#97ffea'}],s*1.35,w,h,occupied.concat(barControls))
+        aimMarkers(hud,[{x,y,text,color:warning?'#ffab94':'#97ffea'}],s*1.35,w,h,occupied.concat(barControls))
         hud.restore()
       }
     }

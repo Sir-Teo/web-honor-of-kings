@@ -21,7 +21,7 @@ const {feathers}=rangedActions
 // Match the three box centers to the lateral order of the hands on Atk1–3.
 const featherBoxes=[feathers[1],feathers[2],feathers[0]]
 export const featherSpeed=feathers[0].speed/1000
-const featherReach=(feathers[0].forward+feathers[0].depth/2)/1000
+export const featherReach=(feathers[0].forward+feathers[0].depth/2)/1000
 export function featherBox(swing){
   const box=featherBoxes[swing]
   return {side:box.side/1000,width:box.width/2000,reach:featherReach+box.distance/1000}
