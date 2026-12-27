@@ -661,6 +661,10 @@ Hold R or drag Meteor Storm to highlight eligible targets. The storm starts at 6
 
 **First meteor** estimates the HP each visible hero would lose if chosen first. The storm picks just one target on each search. When a meteor starts falling, a gold star under the target’s health bar marks the pending hit. A gold ring counts down to impact. A hit fills one pink diamond, even if a shield absorbs the damage. After four diamonds, move toward another enemy. A blocked meteor leaves its slot open.
 
+**Search 2/12** means the opening search has finished and the second is next. The storm checks for heroes first and only picks a soldier or monster when no eligible hero is in reach. **1 in 2 heroes** gives each of two heroes an equal chance. **No target** means the next search could go unused. Move toward another enemy before the timer reaches the gold mark. Each notch is a search, including those that find nobody.
+
+With [Lead moving targets](controls.md#skill-aim) on, the browser checks your held movement and the recent steps of visible enemies up to the next search. A coral ring marks a hero likely to leave the circle. A meteor already falling follows its target outside the circle and through concealment. Becoming untargetable at impact cancels the hit. The guide accounts for pending fourth hits and Shroud blocks without rolling for future targets. Turns, new defenses or lost visibility can change the result.
+
 The counter follows the most recent cast, including when you follow Xiao Qiao in a replay. In Practice, overlapping storms each keep their own four-hit limit. The preview and counter are browser additions.
 
 Hold **Blossoming Fan** to see the outward path in pink and the return path in dashed teal. **Both**, **Out** and **Return** show which passes should hit each visible hero. The HP estimate accounts for earlier hits along the path, including minions. By default the guide assumes everyone holds position.

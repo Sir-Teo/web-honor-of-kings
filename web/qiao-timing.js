@@ -35,6 +35,7 @@ export function windContact(t,zone,u,positionAt){
 
 export const stormRelease=storm.release/1000,stormRadius=storm.radius/1000,stormDuration=storm.duration/1000
 export const stormInterval=storm.interval/1000,stormLimit=storm.limit,meteorHit=storm.hit/1000
+export const stormSearches=Math.ceil(stormDuration/stormInterval)
 export const qiaoRecovery=[fan.recovery/1000,wind.recovery/1000,stormRelease]
 export const qiaoDuration=[fan.clip/1000,wind.clip/1000,(storm.release+storm.clip)/1000]
 

@@ -1793,7 +1793,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   function describeControl(button){
     const rank=button.classList.contains('rankedSkill')?button.lastElementChild.textContent:''
     const finish=button.dataset.crystal
-    const description=[button.dataset.queueHint||button.dataset.blocked,button.dataset.manaHint,button.dataset.recastHint,finish,button.dataset.interrupt,button.dataset.precisionHint||button.dataset.timingHint,button.dataset.lastHit,button.dataset.towerRisk,button.dataset.approach,button.dataset.targetHint,button.dataset.terrainHint,button.dataset.echoHint,button.dataset.brandHint,button.dataset.chargeHint,button.dataset.dashHint,button.dataset.blastHint,button.dataset.magmaHint,button.dataset.tremorHint,button.dataset.whirlHint,button.dataset.vaultHint,button.dataset.heartHint,button.dataset.landingHint,rank,button.dataset.learning,button.dataset.damage,button.dataset.smiteHint,button.dataset.aidHint].filter(Boolean).join(' · ')
+    const description=[button.dataset.queueHint||button.dataset.blocked,button.dataset.manaHint,button.dataset.recastHint,finish,button.dataset.interrupt,button.dataset.precisionHint||button.dataset.timingHint,button.dataset.lastHit,button.dataset.towerRisk,button.dataset.approach,button.dataset.targetHint,button.dataset.terrainHint,button.dataset.echoHint,button.dataset.brandHint,button.dataset.chargeHint,button.dataset.dashHint,button.dataset.blastHint,button.dataset.magmaHint,button.dataset.tremorHint,button.dataset.whirlHint,button.dataset.vaultHint,button.dataset.heartHint,button.dataset.stormHint,button.dataset.landingHint,rank,button.dataset.learning,button.dataset.damage,button.dataset.smiteHint,button.dataset.aidHint].filter(Boolean).join(' · ')
     if(description)button.setAttribute('aria-description',description)
     else button.removeAttribute('aria-description')
   }
@@ -2713,7 +2713,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       !recapOpen()&&(roamHover&&desktop()||taps.holding(roam)))
     const mouse=desktop()
     showOpening(mouse)
-    const {healing,healingAim,smiteAim,smiteIdle,timing,finish:finisherGuide,shotHint,echoHint,brandHint,strikeGuide,dashHint,blastButton,blastHint,magmaHint,tremorHint,tremorFlash,whirlHint,whirlFlash,vaultHint,heartHint,pursuit:walkPlan,flashGuide}=view.render(undefined,previews=>updateAttackHints(steps,acc,previews))
+    const {healing,healingAim,smiteAim,smiteIdle,timing,finish:finisherGuide,shotHint,echoHint,brandHint,strikeGuide,dashHint,blastButton,blastHint,magmaHint,tremorHint,tremorFlash,whirlHint,whirlFlash,vaultHint,heartHint,stormHint,nextSearch,pursuit:walkPlan,flashGuide}=view.render(undefined,previews=>updateAttackHints(steps,acc,previews))
     describeApproach(walkPlan)
     if(flashGuide){
       const hint=flashGuide.labels.join(' · ')
@@ -2817,6 +2817,15 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         if(whirlFlash)commonButton.dataset.whirlHint=whirlFlash
         else delete commonButton.dataset.whirlHint
         describeControl(commonButton)
+      }
+    }
+    if(pick.id===106){
+      const button=skills[2],hint=stormHint??nextSearch
+      if(button.dataset.stormHint!==hint){
+        if(hint)button.dataset.stormHint=hint
+        else delete button.dataset.stormHint
+        describeControl(button)
+        nextHud=0
       }
     }
     if(pick.id===109)for(const slot of [1,2]){
@@ -3013,7 +3022,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(lockNotice&&(lockNotice.until<=g.time||p.ranks[lockNotice.i]||g.canUpgrade(p,lockNotice.i)))lockNotice=null
     const locked=lockNotice&&skills[lockNotice.i].getAttribute('aria-describedby')!=='skillTip'&&learnHint(p,lockNotice.i)
     const notice=!p.hp?waiting?.text:aimHint||recallPrompt||(p.recall||journey?returning?.text:
-      highlight||returning?.text||locked||(g.until>g.time?g.message:rallyText||pursuit))
+      highlight||returning?.text||locked||(g.until>g.time?g.message:rallyText||pursuit||nextSearch))
     const guideHint=coach(desktop(),!quick.hidden,!!(p.hp&&notice)||!!threat||calls.open||!picker.hidden||aimOwner!=null||recapOpen()||!message.hidden)
     const target=guideHint?.target?$(guideHint.target):null
     if(highlighted!==target){

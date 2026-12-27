@@ -80,8 +80,8 @@ export function piercingForecast(g,u,contact){
 
 // A preview is conditional on selection. In a group only one hero is
 // chosen for each fall. Selection and impact are separate scheduled ticks.
-export function firstMeteor(g,u,target){
-  const at=impactTime(impactTime(g.time,stormRelease),meteorHit)
+export function firstMeteor(g,u,target,search=impactTime(g.time,stormRelease)){
+  const at=impactTime(search,meteorHit)
   return spellForecast(g,u,{target,at,power:qiaoDamage(u,2),magic:true,
     recalling:target.recall>g.time&&target.recall<at-1e-8})
 }

@@ -105,7 +105,7 @@ import {lineupStage} from './lineup.js'
 import {mechTargets} from './liu-shan.js'
 import {fallingMeteor,meteorContact,meteorTally,meteorWarning} from './meteor-contacts.js'
 import {fanMotion} from './assets/fan-motion.js'
-import {stormTargets} from './xiao-qiao.js'
+import {meteorAim} from './meteor-aim.js'
 import {heartCaption,heartDraws} from './heart-forecast.js'
 import {heartStep} from './heart-step.js'
 import {heartTargets,dajiPoint} from './daji.js'
@@ -3840,7 +3840,16 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       drawAim(ctx,screen(player),s,aspect,{kind:'self',reach:dianReach(player)},player.face,player)
       ctx.restore()
     }
-    let healingAim,heartHint
+    let healingAim,heartHint,stormHint
+    const nextSearch=!aim&&!danger&&player.meteorUntil>t?meteorAim(game,player):undefined
+    function drawSearch(search){
+      for(const {target,p,inside} of search.trails){
+        markStride(target,p,inside)
+        if(!inside)ring(...screen(target),1.5*s,'#ffab94',2)
+      }
+      if(search.origin!==player)markStride(player,search.origin,true)
+    }
+    if(nextSearch)drawSearch(nextSearch)
     if(gearAim){
       if(gearAim.name!=='Mirror Domain')healingAim=gearAim
       const labels=[]
@@ -3975,7 +3984,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         }
         reserve(player)
         const target=game.input.castTarget
-        const current=storm?stormTargets(game,player):hearts?heartTargets(game,player,2):target?[target]:[]
+        const search=storm?meteorAim(game,player,true):undefined
+        if(search){
+          stormHint=search.hint
+          drawSearch(search)
+        }
+        const current=storm?search?.pool??[]:hearts?heartTargets(game,player,2):target?[target]:[]
         const volley=hearts?heartDraws(game,player,current):undefined
         const targets=volley?.targets??current,last=volley?.draws.at(-1)
         if(charm){
@@ -3995,7 +4009,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           if(x<0||x>w||y<0||y>h)continue
           reserve(e)
           if(storm){
-            const hit=firstMeteor(game,player,e)
+            const hit=firstMeteor(game,player,e,search.at)
             const result=hit.protection||(hit.lethal?'KO':'−'+Math.round(hit.hpLoss)+' HP')
             labels.push({x,y,text:'First meteor · '+result,color:hit.lethal?'#ffab98':'#ffc1e5'})
           }else{
@@ -4220,7 +4234,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       whirlFlash:flashPoint?rotations?.description:undefined,
       brandHint:brand?.description,strikeGuide:strikeTimer??strikeGuide,dashHint:ram?.description??tempest?.description??advance?.description,
       vaultHint:vaultHit?.label?vaultHit.label+' · '+vaultHit.hint:vaultHit?.hint,
-      heartHint,echoHint:echo?.hint,shotHint:longShot?.forecast?shotCaption(longShot.forecast):blast?.hint??leapHit?.hint??vaultHit?.hint??heartHint?.text??brand?.hint??iceAim?.hint??blastAim?.hint??ram?.hint??tempest?.hint??advance?.hint??whirl?.hint??magma?.hint??tremor?.hint??charge?.hint??echo?.hint}
+      stormHint,nextSearch:nextSearch?.hint,heartHint,echoHint:echo?.hint,shotHint:longShot?.forecast?shotCaption(longShot.forecast):blast?.hint??leapHit?.hint??vaultHit?.hint??heartHint?.text??stormHint??brand?.hint??iceAim?.hint??blastAim?.hint??ram?.hint??tempest?.hint??advance?.hint??whirl?.hint??magma?.hint??tremor?.hint??charge?.hint??echo?.hint}
   }
   function dewIcon(y){
     const size=flowers?Math.max(23,s):Math.max(23,s*1.85)

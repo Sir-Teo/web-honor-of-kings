@@ -18,6 +18,7 @@ import {tapPosition} from './attack-reach.js'
 import {steerBefore} from './ground-danger.js'
 import {featherImpact,featherContact,featherSpeed} from './garuda.js'
 import {oakContact} from './consort-yu.js'
+import {fallingMeteor} from './meteor-contacts.js'
 import {dajiContact} from './daji-contacts.js'
 import {captivate,repeatHeart} from './daji.js'
 import {waveContact,echoContact} from './thunder-contacts.js'
@@ -226,6 +227,10 @@ export function laneForecast(g,u,m,d,start=0,previews){
     }
   }
   for(const job of g.queue){
+    // Only the fall is committed. Later searches can still choose a hero.
+    const meteor=job.fn.meteor
+    if(meteor?.target===m&&job.u.team===u.team&&fallingMeteor(meteor,g.time)&&!m.teleportGuards)
+      record(job.u,ticks(job.at-g.time),queue,meteor.power,{magic:true,point:job.u})
     const arc=job.fn.echo
     if(arc&&job.u.team===u.team&&!job.u.retired&&job.life===job.u.life)
       echo(arc.shot,impactTime(g.time,job.at-g.time),arc)
@@ -420,7 +425,7 @@ export function survivingLastHit(g,chosen,r,lead,previews){
   if(!chosen.teleportGuards){
     if(!checkReach(u,chosen)&&
        !g.shots.some(s=>(s.v===chosen||s.thunder&&s.legacy||trackedSwing(s))&&s.u.team===u.team&&!s.done)&&
-       !g.queue.some(job=>job.fn.echo&&job.u.team===u.team)&&
+       !g.queue.some(job=>(job.fn.echo||job.fn.meteor?.target===chosen)&&job.u.team===u.team)&&
        !g.thunderWaves.some(p=>p.u.team===u.team)&&
        !g.feathers.some(p=>p.seen&&!p.hand&&p.u.team===u.team)&&
        !g.strafes.some(p=>p.u.team===u.team)&&

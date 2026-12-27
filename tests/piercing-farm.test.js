@@ -479,3 +479,30 @@ test('Captivate expires on the contact tick, including between queued icicles',(
     assert.ok(Math.abs(expected.damage-(m.max-m.hp))<1e-7)
   }
 })
+
+test('Meteor Storm reserves only a selected soldier and releases it when the hit can no longer land',()=>{
+  const {g,a,m,other,u,step,forecast}=scene(106)
+  a.ranks=[1,1,1]
+  g.sample=pool=>pool[0]
+  assert.ok(g.cast(a,2))
+  step()
+  assert.equal(forecast().hp,m.hp)
+  assert.ok(lastHitHint(g,m))
+  step(10)
+  const fall=g.fx.find(f=>f.kind==='meteor')
+  assert.equal(fall.target,m)
+  assert.ok(forecast().hp<=0)
+  assert.ok(!lastHitHint(g,m))
+  assert.ok(lastHitHint(g,other))
+  assert.equal(lanePlan(g,u,m).target,other)
+  g.input.attackMode='minion'
+  assert.equal(g.attackTarget(),other)
+  m.untargetableUntil=.5
+  assert.equal(forecast().hp,m.hp)
+  m.untargetableUntil=0
+  g.hurt(m,a,1e6,true,true)
+  assert.equal(forecast().hp,m.hp)
+  assert.ok(lastHitHint(g,m))
+  step(3)
+  assert.equal(m.hp,36)
+})

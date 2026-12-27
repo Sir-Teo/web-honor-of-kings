@@ -1,6 +1,7 @@
 import {timerLayers as layers,timerTracks as tracks} from './assets/charge-timers.js'
 import {lubanActions} from './assets/luban-actions.js'
 import {devaraActions} from './assets/devara-actions.js'
+import {stormSearches,stormDuration,stormInterval} from './qiao-timing.js'
 import {chargeLevel} from './ying-timing.js'
 
 // The simulation decides whether a track is active. Interpolate only the
@@ -50,7 +51,9 @@ export function castTimer(u,t,now=t){
     const full=chargeLevel(u,t)>=1-1e-8
     return {track,fill:full?1:chargeLevel(u,Math.max(t,now)),full}
   }
-  return {track,fill:Math.max(0,Math.min(1,(end-Math.max(t,now))/duration))}
+  const timer={track,fill:Math.max(0,Math.min(1,(end-Math.max(t,now))/duration))}
+  if(track===tracks.storm)timer.remaining=Math.max(0,Math.ceil((end-t-1e-8)/stormInterval)-1)
+  return timer
 }
 
 // Build each sliced sprite once at the prefab's pixel size. Draw a single
@@ -71,7 +74,7 @@ export function timerPainter(image,rects){
   const frames=new Map()
   for(const layer of Object.values(layers))if(layer.sliceX)
     frames.set(layer,sliced(image,rects[layer.sprite],layer))
-  return (ctx,{track,fill,full,top},k,fired)=>{
+  return (ctx,{track,fill,full,top,remaining},k,fired)=>{
     const frame=full?layers.litFrame:layers.frame
     const layer=track.mode===1?(full?layers.litCharge:layers.charge):
       track.mode===3?layers.channel:layers.duration
@@ -82,11 +85,25 @@ export function timerPainter(image,rects){
       const [sx,sy,w,h]=rects[layer.sprite]
       ctx.drawImage(image,sx,sy,w*fill,h,left,y,layer.width*k*fill,layer.height*k)
     }
+    if(track===tracks.storm)drawStormSearches(ctx,left,y,k,remaining)
     if(track===tracks.strafe&&fired!=null)drawRounds(ctx,left,y,k,fired)
     if(track.mode===1){
       const tip=full?layers.litDivider:layers.divider
       ctx.drawImage(frames.get(tip),left+(layer.width*fill-tip.width/2)*k,top,tip.width*k,tip.height*k)
     }
+  }
+}
+
+// The opening search starts the strip. Each interior notch represents
+// another search, even if the storm finds no target on that tick.
+export function drawStormSearches(ctx,left,y,k,remaining){
+  const {width,height}=layers.duration
+  const h=Math.max(4,Math.round(height*k))
+  for(let i=1;i<stormSearches;i++){
+    const x=Math.round(left+width*k*(1-i*stormInterval/stormDuration))
+    const leftToPick=stormSearches-i
+    ctx.fillStyle=leftToPick===remaining?'#ffe389':leftToPick<remaining?'#331c42':'#566477'
+    ctx.fillRect(x,Math.round(y),leftToPick===remaining?2:1,h)
   }
 }
 

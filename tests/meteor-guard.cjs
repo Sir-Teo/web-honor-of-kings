@@ -15,6 +15,7 @@ async function check(browser,width,height,own){
     if(process.env.CAPTURE)await page.screenshot({path:'.work/meteor-check-'+label+width+'.jpg'})
   }
   await page.addInitScript(canvas=>{
+    localStorage.setItem('hok.preferences',JSON.stringify({leadAim:true,holdSkillInfo:false,autoAttack:false}))
     if(canvas){
       const get=HTMLCanvasElement.prototype.getContext
       HTMLCanvasElement.prototype.getContext=function(type,...args){
@@ -53,30 +54,53 @@ async function check(browser,width,height,own){
   if(own){
     await press('#resume')
     await page.waitForSelector('#practiceStep:visible')
-    let release
-    if(touch){
-      const send=await sendTouch(page),b=await page.locator('.spell.s2').boundingBox()
+    // Let the opening lane notice expire so the live readout has space.
+    await step(75)
+    const skill=page.locator('.spell.s2')
+    const send=touch&&await sendTouch(page)
+    async function hold(){
+      if(!touch)return page.keyboard.down('r')
+      const b=await skill.boundingBox()
       await send('touchStart',{x:b.x+b.width/2,y:b.y+b.height/2,id:1})
-      release=()=>send('touchEnd')
-    }else{
-      await page.keyboard.down('r')
-      release=()=>page.keyboard.up('r')
+    }
+    const release=()=>touch?send('touchEnd'):page.keyboard.up('r')
+    await hold()
+    const search=async hint=>{
+      const text=await skill.getAttribute('aria-description')
+      assert.ok(text?.includes(hint),String(text))
     }
     const preview=await step(0)
+    await search('Search 1/12 · Wukong')
+    assert.match(await page.innerText('#status span'),/Search 1\/12 · Wukong/)
     await capture('aim')
     assert.match(preview.join(),/First meteor · −(\d+) HP/)
     const damage=preview[0].match(/−(\d+)/)[1]
     await release()
     assert.deepEqual(await step(1),[])
     assert.deepEqual(await step(1),['fall'])
+    await search('Search 2/12 · Wukong')
+    assert.match(await page.innerText('#status span'),/Search 2\/12 · Wukong/)
     await capture('pending')
     assert.deepEqual(await step(12),['hit'])
     assert.match(await page.innerText('#training small'),new RegExp(damage+' DPS'))
     assert.deepEqual(await step(5),['hit','fall'])
+    await search('Search 3/12 · Wukong')
     await capture('second')
     assert.deepEqual(await step(40),['hit','hit','hit','hit'])
+    await search('Search 5/12 · No target')
     await capture('cap')
     assert.deepEqual(await step(123),[])
+    assert.ok(!(await skill.getAttribute('aria-description'))?.includes('Search '))
+    await press('#training')
+    await press('[data-targets]')
+    await press('[data-formation=pair]')
+    await page.waitForSelector('#practiceStep:visible')
+    await hold()
+    const pair=await step(0)
+    await search('Search 1/12 · 1 in 2 heroes')
+    assert.equal(pair.filter(t=>t.startsWith('First meteor')).length,2)
+    await capture('pair')
+    await release()
   }else{
     await press('#enemyCast')
     await press('.castSlots [value="2"]')
@@ -101,7 +125,7 @@ async function check(browser,width,height,own){
     assert.match(await page.innerText('.practiceTimeline'),/Shroud/i)
   }
   assert.deepEqual(errors,[])
-  console.log(width,height,pick,canvas?'Canvas':'WebGL')
+  console.log(width,height,pick,await page.locator('canvas[data-layer=ground]').count()?'WebGL':'Canvas')
   await page.close()
 }
 

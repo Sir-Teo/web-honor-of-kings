@@ -7,6 +7,12 @@ import {bloomTrail,meteorSpan,trailStrip} from '../web/meteor-storm.js'
 import {particleFrame} from '../web/particle-frame.js'
 import {fallingMeteor,meteorTally,meteorWarning} from '../web/meteor-contacts.js'
 import {shroudThreat} from '../web/defensive-skills.js'
+import {meteorAim} from '../web/meteor-aim.js'
+import {placeTargets} from '../web/practice.js'
+import {requestSkill} from '../web/skill-buffer.js'
+import {stormSearches,stormInterval,stormDuration} from '../web/qiao-timing.js'
+import {castTimer,drawStormSearches} from '../web/charge-timer.js'
+import {timerLayers} from '../web/assets/charge-timers.js'
 import {firstMeteor} from '../web/shot-forecast.js'
 import {incomingHits,incomingFire,teamAid} from '../web/team-aid.js'
 
@@ -204,4 +210,177 @@ test('overlapping Practice storms keep separate damage counts and display the ne
   assert.equal(tally().count,1)
   step(3)
   assert.equal(tally().pending.power,old.power/2)
+})
+
+test('impact uses the same targetable tick as the warning and a miss keeps full power',()=>{
+  for(const until of [14/30,14/30+.001]){
+    const {g,u,e,step,tally,cast}=scene()
+    cast()
+    step(2)
+    const hp=e.hp,first=tally().pending,blocked=until>14/30
+    e.untargetableUntil=until
+    assert.equal(!!meteorWarning(g,e),!blocked)
+    assert.equal(meteorAim(g,u).pool[0],e)
+    step(12)
+    assert.equal(e.hp===hp,blocked)
+    assert.equal(!!tally(),!blocked)
+    assert.equal(g.fx.some(f=>f.flower),!blocked)
+    step(3)
+    assert.equal(tally().pending.power,blocked?first.power:first.power/2)
+  }
+})
+
+test('all twelve searches count even when empty and the next gold notch waits for the match clock',()=>{
+  const {g,u,e,step,cast}=scene()
+  e.hiddenUntil=10
+  const rolls=[],sample=g.sample.bind(g)
+  g.sample=pool=>{rolls.push([g.time,pool.length]);return sample(pool)}
+  const initial=meteorAim(g,u,true)
+  assert.equal(initial.hint,'Search 1/12 · No target')
+  assert.equal(initial.at,2/30)
+  cast()
+  step(2)
+  assert.equal(stormSearches,12)
+  for(let i=1;i<=stormSearches;i++){
+    assert.deepEqual(rolls.at(-1),[(2+(i-1)*15)/30,0])
+    assert.equal(rolls.length,i)
+    const seed=g.seed,read=meteorAim(g,u)
+    assert.equal(g.seed,seed)
+    const timer=castTimer(u,g.time,g.time+.51)
+    assert.equal(timer.remaining,stormSearches-i)
+    const marks=[]
+    drawStormSearches({fillRect(x,y,w,h){marks.push({x,w})}},0,0,1,timer.remaining)
+    assert.equal(marks.length,11)
+    const gold=marks.filter(m=>m.w===2)
+    if(i===stormSearches){
+      assert.equal(read,undefined)
+      assert.equal(gold.length,0)
+      break
+    }
+    assert.equal(read.index,i+1)
+    assert.equal(read.at,(2+i*15)/30)
+    assert.deepEqual(gold,[{x:Math.round(timerLayers.duration.width*(1-i*stormInterval/stormDuration)),w:2}])
+    step(14)
+    assert.equal(meteorAim(g,u).at,read.at)
+    step(1)
+  }
+  step(15)
+  assert.equal(castTimer(u,g.time),undefined)
+})
+
+test('a committed fourth hit switches priority to soldiers before the next draw, without spending the slot',()=>{
+  const {g,u,e,step,tally,cast}=scene()
+  const m=g.add(1,'minion',{x:49,y:52},4000,1,1)
+  const other=g.add(1,'minion',{x:50,y:52},4000,1,1)
+  m.speed=other.speed=0
+  assert.deepEqual(meteorAim(g,u,true).pool,[e])
+  cast()
+  step(47)
+  const seed=g.seed
+  assert.equal(tally().pending.ordinal,4)
+  assert.deepEqual(meteorAim(g,u).pool,[m,other])
+  assert.equal(meteorAim(g,u).hint,'Search 5/12 · 1 in 2 units')
+  assert.equal(tally().count,3)
+  assert.equal(g.seed,seed)
+  e.untargetableUntil=2
+  assert.deepEqual(meteorAim(g,u).pool,[e])
+  e.untargetableUntil=0
+  step(15)
+  assert.equal(tally().count,4)
+  assert.ok([m,other].includes(g.fx.find(f=>fallingMeteor(f,g.time)).target))
+  assert.equal(meteorAim(g,u).pool.length,2)
+})
+
+test('Shroud and lethal falls remove a rival from the next search without leaking a hidden rival',()=>{
+  for(const mode of ['shroud','lethal','guard','hidden','replay','auto']){
+    const {g,u,e,step,cast}=scene()
+    cast()
+    step(2)
+    if(mode==='shroud')assert.ok(g.cast(e,0))
+    if(mode==='lethal')e.hp=1
+    if(mode==='guard')g.practice.guard.add(e)
+    if(mode==='hidden')e.hiddenUntil=2
+    if(mode==='replay')g.replay=true
+    if(mode==='auto')g.botPlayer=true
+    const forecast=meteorAim(g,u)
+    if(mode==='replay'||mode==='auto'){assert.ok(!forecast);continue}
+    assert.equal(forecast.pool.length,mode==='guard'?1:0,mode)
+    assert.equal(forecast.trails.length,0)
+    step(15)
+    assert.equal(g.fx.some(f=>fallingMeteor(f,g.time)),mode==='guard',mode)
+  }
+})
+
+test('a strafing runner can leave the aura while the selected meteor still follows',()=>{
+  const {g,u,e,step,cast}=scene()
+  g.settings.leadAim=true
+  assert.ok(placeTargets(g,'solo','strafe'))
+  step(36)
+  cast()
+  step(2)
+  const live=meteorAim(g,u)
+  assert.deepEqual(live.pool,[])
+  assert.equal(live.trails[0].target,e)
+  assert.equal(live.trails[0].inside,false)
+  g.settings.leadAim=false
+  assert.deepEqual(meteorAim(g,u).pool,[e])
+  g.settings.leadAim=true
+  step(15)
+  assert.equal(e.meteorCount,1)
+  assert.equal(g.time,live.at)
+  assert.ok(!meteorWarning(g,e))
+})
+
+test('steering into range uses the current speed boost and checks the tick before walking',()=>{
+  const {g,u,e,step,cast}=scene()
+  g.settings.leadAim=true
+  Object.assign(e,{x:57.6,y:52,revealed:5})
+  cast()
+  step(2)
+  assert.equal(meteorAim(g,u).pool.length,0)
+  g.input.move={x:1,y:0}
+  const read=meteorAim(g,u)
+  assert.equal(read.pool[0],e)
+  step(14)
+  assert.ok(Math.abs(u.x-read.origin.x)<1e-6)
+  assert.equal(g.fx.some(f=>fallingMeteor(f,g.time)),false)
+  step(1)
+  assert.equal(meteorWarning(g,e).source.target,e)
+})
+
+test('a queued opening admits expiring immunity and checks the shield at the delayed impact',()=>{
+  const {g,u,e,step}=scene()
+  u.stun=.2
+  e.invulnerable=8/30
+  e.shield=2000
+  e.shieldUntil=.6
+  const read=meteorAim(g,u,true)
+  assert.equal(read.at,8/30)
+  assert.equal(read.pool[0],e)
+  assert.equal(firstMeteor(g,u,e).protection,'Shielded')
+  const hp=e.hp,hit=firstMeteor(g,u,e,read.at)
+  assert.ok(hit.hpLoss>0)
+  assert.ok(requestSkill(g,2))
+  step(7)
+  assert.ok(!meteorWarning(g,e))
+  step(1)
+  assert.equal(meteorWarning(g,e).at,20/30)
+  step(12)
+  assert.ok(Math.abs(hp-e.hp-hit.hpLoss)<1e-6)
+})
+
+test('overlap uses the latest storm’s next search and discards it when the caster dies',()=>{
+  const {g,u,e,step,cast}=scene()
+  cast()
+  step(47)
+  assert.ok(!meteorAim(g,u).pool.length)
+  u.cd[2]=0
+  cast()
+  step(2)
+  assert.equal(meteorAim(g,u).index,2)
+  assert.equal(meteorAim(g,u).pool[0],e)
+  step(13)
+  assert.equal(meteorAim(g,u).index,2)
+  g.hurt(e,u,1e6,true,true)
+  assert.ok(!meteorAim(g,u))
 })

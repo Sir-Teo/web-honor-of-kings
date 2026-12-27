@@ -1,10 +1,11 @@
 import {markLaunch} from './control.js'
 import {shape} from './aim.js'
+import {targetable} from './targeting.js'
 import {fanOrigin} from './assets/shot-origins.js'
 import {launchPoint} from './global-shot.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {fanRelease,fanSpeed,fanFront,fanHeight,windWarning,windRelease,windHit,windScans,windZone,windLaunch,windEnd,qiaoRecovery,
-  stormRelease,stormDuration,stormInterval,stormLimit,meteorHit} from './qiao-timing.js'
+  stormRelease,stormDuration,stormInterval,stormLimit,stormSearches,meteorHit} from './qiao-timing.js'
 
 export {fanRelease,fanSpeed}
 export const breezeSpeed=1.25
@@ -14,12 +15,25 @@ export function qiaoDamage(u,i){
   return [585+50*rank+.8*magic,300+40*rank+.5*magic,400+100*rank+magic][i]
 }
 
-export function stormTargets(g,u,hits){
-  const pool=g.enemies(u,shape(u.hero,2).reach).filter(e=>
-    e.kind!=='tower'&&e.kind!=='base'&&!(e.invulnerable>g.time)&&
-    !g.concealed(e,u.team)&&(hits?.get(e)||0)<stormLimit)
+// Each cast owns its hit counts, including soldiers without HUD counters.
+// Only the latest released storm supplies the player's next-search guide.
+const storms=new WeakMap()
+export function activeStorm(g,u){
+  const storm=storms.get(u)
+  if(storm?.next>g.time&&storm.life===u.life&&storm.end===u.meteorUntil&&u.hp&&!u.retired)return storm
+}
+
+export const stormEligible=(e,at,hits)=>e.kind!=='tower'&&e.kind!=='base'&&
+  !(e.invulnerable>at)&&(hits?.get(e)||0)<stormLimit
+
+export function stormPool(pool){
   const heroes=pool.filter(e=>e.hero)
   return heroes.length?heroes:pool
+}
+
+export function stormTargets(g,u,hits){
+  return stormPool(g.enemies(u,shape(u.hero,2).reach).filter(e=>
+    stormEligible(e,g.time,hits)&&!g.concealed(e,u.team)))
 }
 
 export function castQiao(g,u,i,{v,range,shift,hit}){
@@ -81,8 +95,16 @@ export function castQiao(g,u,i,{v,range,shift,hit}){
     return
   }
   const hits=new Map(),end=advanceTime(g.time+stormRelease,stormDuration)
-  g.later(u,stormRelease,()=>{u.breeze=u.meteorUntil=end})
-  for(let t=0;t<stormDuration;t+=stormInterval)g.later(u,stormRelease+t,()=>{
+  const storm={hits,end,life:u.life},start=g.time
+  g.later(u,stormRelease,()=>{
+    u.breeze=u.meteorUntil=end
+    storms.set(u,storm)
+  })
+  for(let n=0;n<stormSearches;n++)g.later(u,stormRelease+n*stormInterval,()=>{
+    // Search deadlines stay relative to the original cast, even if a
+    // search found nobody or the previous callback ran a tick late.
+    storm.index=n+1
+    storm.next=storm.index<stormSearches?advanceTime(start,stormRelease+storm.index*stormInterval):null
     const e=g.sample(stormTargets(g,u,hits))
     if(!e)return
     // Each fall finishes before the next search. Snapshot this cast's
@@ -90,9 +112,9 @@ export function castQiao(g,u,i,{v,range,shift,hit}){
     const life=e.life,count=hits.get(e)||0,damage=count?power*.5:power
     const meteor=g.effect('meteor',e,e,'#ffd5ed',meteorHit)
     Object.assign(meteor,{target:e,life,owner:u,sourceLife:u.life,power:damage,ordinal:count+1,stormEnd:end})
-    g.later(u,meteorHit,()=>{
+    const land=()=>{
       meteor.duration=0
-      if(!e.hp||life!==e.life||e.returning)return
+      if(!targetable(e,g.time,life)||e.returning)return
       // A meteor already in flight still lands, but its flash must not
       // disclose an enemy who just entered brush or went invisible.
       const visible=!g.concealed(e,g.player.team)
@@ -107,7 +129,9 @@ export function castQiao(g,u,i,{v,range,shift,hit}){
         }
         if(visible)g.effect('ring',e,e,'#ffd5ed',.65,1.5).flower=true
       }
-    })
+    }
+    land.meteor=meteor
+    g.later(u,meteorHit,land)
   })
 }
 
