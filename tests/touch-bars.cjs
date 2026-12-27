@@ -139,7 +139,15 @@ async function check(browser,width,height){
     await empty()
     await send('touchEnd')
     await empty()
-    await p.evaluate(()=>g.settings.portraits=false)
+    // A lock chosen on a hardware keyboard must also win while the
+    // older finger still owns a field tap. L never orders a swing.
+    await p.evaluate(()=>g.lockHero(first))
+    await send('touchStart',bar)
+    await p.keyboard.press('l')
+    assert.deepEqual(await state(),[6,-1])
+    await send('touchEnd')
+    assert.deepEqual(await state(),[6,-1],'old unlock must not attack after cycling')
+    await p.evaluate(()=>{g.lockHero(null);g.settings.portraits=false})
     await portrait.waitFor({state:'hidden'})
   }
   // Put a real enemy bar in the floating stick's starting zone, clear of
@@ -160,6 +168,12 @@ async function check(browser,width,height){
     await empty()
     if(!c)continue
     const {x,y}=await point(),bar={x,y,id:1},back={...bar,x:x+3},right={...bar,x:x+30}
+    await p.evaluate(()=>g.settings.portraits=true)
+    await send('touchStart',bar)
+    await p.keyboard.press('l')
+    await send('touchEnd')
+    assert.deepEqual(await state(),[5,-1],mode+' tap cannot clear the new lock')
+    await p.evaluate(()=>{g.lockTarget(null);g.settings.portraits=false})
     await send('touchStart',bar)
     await send('touchMove',back)
     assert.ok(await p.evaluate(()=>!document.querySelector('#stick.engaged')&&!g.input.move.x))

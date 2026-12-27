@@ -98,7 +98,7 @@ Tower shields, target changes on aggression, damage escalation and minion slows 
 
 Towers and crystals on both sides check range after movement. One last step out of the circle can prevent a new shot. A minion that walks in on that same step can also draw the first shot. Leaving the circle won’t stop a bolt already committed to you.
 
-A green line means a friendly unit is taking fire. When minions are covering you, an **orange !** on Attack, Last Hit or Tower warns that the next swing could hit a defending hero and turn the tower or crystal on you. Check which buttons are marked before tapping. Even a shot aimed at a tower can hit a defender behind it. The warning follows **Incoming shot warnings** and works independently of last-hit hints.
+A green line means a friendly unit is taking fire. When minions are covering you, an **orange !** on Attack, Last Hit or Tower warns that the next swing could hit a defending hero and turn the tower or crystal on you. Check which buttons are marked before tapping. Even a shot aimed at a tower can hit a defender behind it. A red **!** on an enemy portrait warns about tapping that hero directly, even when Attack would pick a different enemy. The warnings follow **Incoming shot warnings** and work independently of last-hit hints.
 
 While steering, the preview follows your steps during attack recovery and after the projectile leaves your hand. Crossing the edge of tower range before impact can change the warning. A queued swing keeps the warning on its own button until it starts or gets canceled. Change direction to see the risk update. For Consort Yu, either a normal shot or a possible double shot can trigger the warning.
 

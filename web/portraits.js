@@ -1,3 +1,4 @@
+import {directAttackRisks,fireWarning} from './attack-hints.js'
 import {tapRangeRisk} from './attack-reach.js'
 import {avatarGold} from './hud-text.js'
 import {estimate,ultimateEstimate,focusedEnemy} from './score-signals.js'
@@ -122,6 +123,7 @@ export function enemyPortraits(panel,g,activate,bindCommand){
     panel.append(b)
     return {button:b,enemy:e,index:-1,visible:false}
   })
+  const targets=[]
   const line=new Image()
   line.src='assets/portrait-link.png'
   let selected=null,life,count=0,linked,rotated
@@ -222,9 +224,16 @@ export function enemyPortraits(panel,g,activate,bindCommand){
       (input.castTarget===selected||input.preview.smiteUnit===selected)
     const holding=aiming||presses.size>0
     let next=holding?count:0
+    targets.length=0
+    for(const slot of slots){
+      const e=slot.enemy
+      slot.show=enabled&&g.portraitVisible(e,hidden)
+      slot.targetIndex=slot.show&&!aiming&&locked!==e&&g.canTapAttack(e)?targets.push(e)-1:-1
+    }
+    const danger=directAttackRisks(g,targets,hidden)
     for(const slot of slots){
       const {button:b,enemy:e}=slot
-      if(!enabled||!g.portraitVisible(e,hidden)){
+      if(!slot.show){
         if(slot.visible){
           // A returning hero needs a fresh tap or drag onto the portrait.
           // Keep the expired selection so a stationary lift cancels the
@@ -236,6 +245,8 @@ export function enemyPortraits(panel,g,activate,bindCommand){
           b.style.removeProperty('--hp')
           b.removeAttribute('data-attack-ready')
           b.removeAttribute('data-range-risk')
+          b.removeAttribute('data-tower-risk')
+          b.removeAttribute('title')
           b.classList.remove('chosen')
           b.removeAttribute('aria-pressed')
           reports(slot,g,false)
@@ -260,14 +271,18 @@ export function enemyPortraits(panel,g,activate,bindCommand){
       }
       const hp=Math.ceil(100*e.hp/e.max),pressed=locked===e,chosen=selected===e&&e.life===life
       if(!slot.visible||hp!==slot.hp)b.style.setProperty('--hp',hp+'%')
-      const ready=!aiming&&!pressed&&g.canTapAttack(e)
+      const ready=slot.targetIndex>=0
       const badge=ready&&g.settings.attackTiming!==false
-      const risk=badge?tapRangeRisk(g,e):undefined
+      const range=badge?tapRangeRisk(g,e):undefined
+      const fire=fireWarning(g,danger?.[slot.targetIndex])
+      const risk=range||fire
       if(!slot.visible||pressed!==slot.pressed||slot.ready!==ready||slot.badge!==badge||slot.risk!==risk){
         b.setAttribute('aria-pressed',pressed)
         b.title=(pressed?'Unlock ':ready?'Lock and attack ':'Lock ')+e.hero.name+(risk?' · '+risk:'')
         b.toggleAttribute('data-attack-ready',badge)
-        b.toggleAttribute('data-range-risk',!!risk)
+        b.toggleAttribute('data-range-risk',!!range)
+        if(fire&&!range)b.dataset.towerRisk=fire
+        else delete b.dataset.towerRisk
         slot.risk=risk
         slot.ready=ready
         slot.badge=badge
@@ -284,7 +299,9 @@ export function enemyPortraits(panel,g,activate,bindCommand){
   function cycle(){
     const visible=enemies.filter(e=>g.portraitVisible(e))
     const i=visible.indexOf(g.lockedHero())
-    if(visible.length&&g.lockHero(visible[(i+1)%visible.length]))cancelPresses()
+    if(!visible.length||!g.lockHero(visible[(i+1)%visible.length]))return false
+    cancelPresses()
+    return true
   }
   function select(e,overCancel=false){
     // Crossing a gap preserves the last target's position. Entering

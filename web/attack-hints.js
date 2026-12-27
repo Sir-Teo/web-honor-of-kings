@@ -111,23 +111,30 @@ export function attackRisks(g,reach,previews,lane,structure){
      !basicReady(u,t+attackTapWindow))return
   const queued=input.bufferedAttack&&queuedAttack(g)
   if(input.bufferedAttack&&!queued?.target)return
-  return defenseRisks(g,queued,reach,previews,lane,structure)
+  return defenseRisks(g,{queued,reach,previews,lane,structure})
 }
 
-// A direct tap replaces any reservation. Forecast just the highlighted
-// target, even when Attack would use a different lock or priority.
-// Call after canTapAttack, so lock-only gestures never warn.
+export function fireWarning(g,source){
+  if(source)return (g.player.hero.id===174?'May draw ':'Draws ')+source+' fire'
+}
+
 export function directAttackRisk(g,target){
-  if(g.settings.shotWarnings===false||g.replay||g.botPlayer||g.winner!=null)return
+  return directAttackRisks(g,[target])?.[0]
+}
+
+// A direct tap replaces any reservation. Forecast only attackable
+// choices, sharing one scan and the field's current sight across the arc.
+export function directAttackRisks(g,targets,hidden){
+  if(!targets.length||g.settings.shotWarnings===false||g.replay||g.botPlayer||g.winner!=null)return
   if(g.input.bufferedAttack){
     const scene=Object.create(g)
     scene.input={...g.input,bufferedAttack:null}
     g=scene
   }
-  return defenseRisks(g,{mode:'basic',target})?.basic
+  return defenseRisks(g,{targets,hidden})
 }
 
-function defenseRisks(g,queued,reach,previews,lane,structure){
+function defenseRisks(g,{queued,reach,previews,lane,structure,targets,hidden}){
   const {player:u,time:t,input,settings}=g
   const moving=input.move.x||input.move.y||input.flick
   let risk,scene
@@ -150,10 +157,13 @@ function defenseRisks(g,queued,reach,previews,lane,structure){
       choices=[]
       // Predict attack buffs at windup without revealing hidden defenders.
       const at=impactTime(t,basicDeadline(u)-t)
-      scene.concealed=g.concealed.bind(g)
-      // A reservation can outlive its button or portrait. Only mark
-      // the control that owns it until the swing starts or is canceled.
-      if(queued){
+      scene.concealed=hidden?unit=>hidden.has(unit):g.concealed.bind(g)
+      if(targets){
+        scene.time=at
+        for(let i=0;i<targets.length;i++)add(i,targets[i])
+      }else if(queued){
+        // A reservation can outlive its button or portrait. Only mark
+        // the control that owns it until the swing starts or is canceled.
         const owner=settings.advanced&&auxiliaryMode(queued.mode)?queued.mode:'basic'
         scene.time=at
         add(owner,queued.target)
@@ -230,7 +240,7 @@ export function bindAttackHints(g,buttons,reduced,describeControl){
       if(risk||display?.risk)for(const key of ['basic','minion','tower']){
         if(risk?.[key]===display?.risk?.[key])continue
         const button=buttons[key]
-        if(risk?.[key])button.dataset.towerRisk=(player.hero.id===174?'May draw ':'Draws ')+risk[key]+' fire'
+        if(risk?.[key])button.dataset.towerRisk=fireWarning(g,risk[key])
         else delete button.dataset.towerRisk
         describeControl(button)
       }

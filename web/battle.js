@@ -1331,7 +1331,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const valid=()=>!paused&&aimOwner==null&&!precision.active&&
       (contact.valid()||contact.stack?.filter(c=>c.valid()).length>=2)
     const start=e.timeStamp
-    return {valid,start,stack:contact.stack,id:e.pointerId,x:e.clientX,y:e.clientY,activate(up){
+    return {bar:true,valid,start,stack:contact.stack,id:e.pointerId,x:e.clientX,y:e.clientY,activate(up){
       if(up.timeStamp-start<=barTapMs)commitBar(contact,up)
     }}
   }
@@ -2090,7 +2090,13 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(attackKey)feedback.press(k==='z'?'minion':k==='c'?'tower':'basic')
     if(['1','2','3'].includes(k)&&beforeCommand(e))g.upgrade(p,Number(k)-1)
     if(!e.repeat&&['4','5','6'].includes(k))vanguard.key(Number(k)-4,e)
-    if(k==='l'&&settings.portraits&&beforeAction(e))portraits.cycle()
+    if(k==='l'&&settings.portraits&&beforeAction(e)&&portraits.cycle()){
+      // A held Unlock must not turn into a swing after switching targets.
+      // Leave steering, camera drags and unrelated pickup taps intact.
+      endBarChoice()
+      if(panField.pendingTap?.bar)panField.cancelTap()
+      if(stickTap?.action?.bar)stickTap.action=null
+    }
     if(k==='x'&&beforeCommand(e)){
       endSteering()
       portraits.cancelPresses()

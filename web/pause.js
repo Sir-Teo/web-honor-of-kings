@@ -361,7 +361,9 @@ function guide(g,desktop){
   if(desktop||indicatorSlot(g.player.hero.id)!=null&&g.settings.skillIndicator==='precise')
     lines.push(['Approach','The dashed line ends where you expect to enter range. The timer estimates the walk if the target stays put.'+
       (g.settings.shotWarnings?' Orange warns that the route enters or crosses enemy firing range.':'')])
-  if(g.settings.portraits)lines.push([desktop?'L / Portraits':'Target Lock Display','Tap to lock and attack in range. Tap again to unlock. Drag a skill to a portrait for one cast. If the target disappears, release there to cancel.'+(desktop?' L cycles targets.':'')])
+  if(g.settings.portraits)lines.push([desktop?'L / Portraits':'Target Lock Display','Tap to lock and attack in range. Tap again to unlock. Drag a skill to a portrait for one cast. If the target disappears, release there to cancel.'+
+    (g.settings.shotWarnings?' A red ! marks attacks that could draw tower or crystal fire.':'')+
+    (desktop?' L cycles targets without attacking.':'')])
   if(!desktop&&g.settings.tapHealthBars)lines.push(['Enemy health bars','Tap a hero, boss, golem, Falcon or Sprite bar to lock and attack once in range. Tap again to unlock. Hold overlapping bars and slide to choose.'])
   const panning=g.settings.cameraMovement!=='off'
   if(desktop)lines.push(['Backquote / Home',`Toggle free camera with backquote. Pan with arrows${panning?' or the screen edges':''}. Home follows your hero.`])

@@ -86,6 +86,47 @@ async function run(){
         if(process.env.CAPTURE)await p.screenshot({path:'.work/dive-'+name+'-'+width+(webgl?'-3d':'')+'.png'})
       }
       await snap('risk')
+      // A direct portrait tap ignores the main button's saved target.
+      // Mark only the enemy under cover, even with timing cues hidden.
+      const portrait=p.locator('#portraits button').first(),other=p.locator('#portraits button').nth(1)
+      const photo=async()=>portrait.evaluate(b=>{
+        const {x,y,width,height}=b.getBoundingClientRect()
+        if(document.elementFromPoint(x+width/2,y+height/2)?.closest('button')!==b)
+          throw Error('portrait lost its hit area')
+        const badge=getComputedStyle(b.querySelector('i'),'::after')
+        return {mark:b.dataset.towerRisk,title:b.title,desc:b.getAttribute('aria-description'),
+          symbol:badge.content,sword:b.hasAttribute('data-attack-ready'),box:[x,y,width,height]}
+      })
+      await p.evaluate(()=>{
+        const {x,y}=game.player
+        window.alt=game.heroes[6]
+        window.spawn={x:alt.x,y:alt.y,revealed:alt.revealed}
+        Object.assign(alt,{x:x-1.8,y:y+1.5,revealed:90})
+        advance(0)
+      })
+      const live=await photo()
+      assert.equal(live.mark,'Draws tower fire')
+      assert.equal(live.symbol,'"!"')
+      assert.match(live.desc,/Draws tower fire/)
+      assert.match(live.title,/Draws tower fire/)
+      assert.equal(await other.getAttribute('data-attack-ready'),'')
+      assert.equal(await other.getAttribute('data-tower-risk'),null)
+      await snap('portraits')
+      await p.evaluate(()=>{game.settings.attackTiming=false;game.lockHero(alt);advance(0)})
+      const quiet=await photo()
+      assert.equal(quiet.sword,false)
+      assert.equal(quiet.symbol,'"!"')
+      assert.deepEqual(quiet.box,live.box)
+      await p.evaluate(()=>{game.lockHero(defender);advance(0)})
+      const unlock=await photo()
+      assert.equal(unlock.mark,undefined)
+      assert.match(unlock.title,/^Unlock /)
+      await p.evaluate(()=>{
+        game.lockHero(null)
+        game.settings.attackTiming=true
+        Object.assign(alt,spawn)
+        advance(0)
+      })
       await p.evaluate(()=>defender.x=game.player.x-2)
       const safe=await step(1)
       assert.deepEqual(safe.flagged,['attack'])
@@ -95,6 +136,10 @@ async function run(){
       await p.evaluate(()=>{defender.x=game.player.x+2;game.settings.shotWarnings=false})
       const off=await step(1)
       assert.deepEqual(off.flagged,[])
+      const plain=await photo()
+      assert.equal(plain.mark,undefined)
+      assert.ok(plain.sword)
+      assert.ok(!plain.desc.includes('fire'))
       assert.ok(off.labels.every(l=>!l.text.includes('tower fire')))
       assert.equal(off.desc,'Last hit ready · 73 gold')
       await p.evaluate(()=>{game.settings.shotWarnings=true;game.settings.lastHitHints=false})
@@ -109,6 +154,7 @@ async function run(){
       else await p.keyboard.press('z')
       const reserved=await step(1)
       assert.deepEqual(reserved.flagged,['lastHit'])
+      assert.equal((await photo()).mark,'Draws tower fire')
       assert.equal(reserved.desc,'Last Hit queued · Draws tower fire')
       assert.ok(reserved.labels.some(l=>l.text==='Queued hit risks tower fire'))
       assert.equal(await p.locator('#lastHit[data-swing-queued]').count(),1)
@@ -121,6 +167,7 @@ async function run(){
       await step(6)
       const fired=await step(7)
       assert.deepEqual(fired.flagged,[])
+      assert.equal((await photo()).mark,undefined)
       assert.ok(fired.labels.some(l=>l.text.startsWith('Tower · Next')),JSON.stringify(fired))
       assert.ok(await p.evaluate(()=>!caster.hp&&defender.hp<defender.max&&defense.focus===game.player&&cover.hp>0))
       assert.deepEqual(errors,[])

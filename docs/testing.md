@@ -157,6 +157,7 @@ For an existing Chromium installation, set `CHROME_EXECUTABLE_PATH` to the brows
 | Attacking while retreating, interruptions, Luban’s charge countdown and remaining rounds | `node tests/attack-release.cjs` |
 | Attack button regions, reduced motion, tower eligibility and animation | `node tests/attack-buttons.cjs`, `node tests/attack-hints.cjs` |
 | Last-hit forecasts, queued attacks and gold | `node tests/last-hit.cjs`, `node tests/burst-farm.cjs` |
+| Press L during a health bar tap or a slide over overlapping enemies. Check that lifting preserves the new lock and orders no attack. Compare portrait warnings when one hero stands outside tower range. | `node tests/touch-bars.cjs`, `node tests/bar-picker.cjs`, `node tests/tower-risk.cjs`, `WEBGL=1 node tests/tower-risk.cjs` |
 | Portrait taps during steering, canceled drags, visibility changes, interrupted attacks, target lines and retargeting during toolbar changes | `node tests/portrait-attack.cjs` |
 | Hold Cancel through a toolbar resize while steering. Check that both message lines clear the circle, a canceled skill costs no mana, and dragging back onto an enemy portrait still casts. Includes delayed cancellation. | `node tests/cancel-target.cjs` |
 | Rounded skill releases near Cancel, the dashed ring and the smart tap buffer, including deliberate final flicks | `node tests/cast-lift.cjs` |

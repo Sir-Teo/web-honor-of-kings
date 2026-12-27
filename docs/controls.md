@@ -271,7 +271,9 @@ A tap orders one basic attack if the enemy is in reach and your swing is ready o
 
 On touch, the attack uses the moment you lift your finger. Dragging away from a portrait cancels the tap, even if you slide back. If the enemy disappears during a tap, tap again when they return. Browser toolbar changes keep the portrait under your finger while you tap or aim a skill. When you drag onto **Cancel**, the circle stays put and nearby portraits move clear if the toolbar changes. You can still drag back to a portrait before lifting.
 
-If you change targets with a second finger or cycle with **L**, the older press can no longer order an attack. You can also unlock with a portrait or health bar while holding another portrait. Lifting the first finger leaves the lock clear.
+With **Incoming shot warnings** on, a red **!** on a portrait means attacking that hero could draw [tower or crystal fire](map.md#tower-attacks-and-warnings). Each portrait checks its own target. You can still tap it to attack. This warning works even with the attack timing meter off.
+
+If you change targets with a second finger or cycle with **L**, the older press can no longer order an attack. Cycling also closes an open health bar picker and cancels a pending bar tap, even in the floating joystick area. You can also unlock with a portrait or health bar while holding another portrait. Lifting the first finger leaves the lock clear.
 
 After securing a Shadow Vanguard, look for the gold outline and dashed minimap route. Hover over a lane or hold its button to preview the flight. Move off the button before releasing to cancel. Tap **Clash**, **Mid** or **Farm** or press **4**, **5** or **6** to launch. The small time under each lane estimates the flight to the first surviving defense. The larger timer counts down the time left to choose.
 

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {barAction} from '../web/bar-picker.js'
-import {attackRisks,directAttackRisk} from '../web/attack-hints.js'
+import {attackRisks,directAttackRisk,directAttackRisks,fireWarning} from '../web/attack-hints.js'
 import {losesCover,provokesDefense} from '../web/tower-risk.js'
 
 function lane(id=166){
@@ -218,11 +218,12 @@ test('the moving archer crosses the perimeter after the 200 ms release',()=>{
 
 test('the Dryad warning covers either bolt schedule without revealing or advancing the roll',()=>{
   for(const heading of [-1,1])for(const double of [false,true]){
-    const {g,u,hints,attack}=perimeter(174,heading,.7)
+    const {g,u,h,hints,attack}=perimeter(174,heading,.7)
     let rolls=0
     g.sample=()=>{rolls++;return double}
     const original=u.nextBolt
     assert.equal(hints().basic,'tower')
+    assert.equal(fireWarning(g,directAttackRisk(g,h)),'May draw tower fire')
     assert.equal(rolls,0)
     assert.equal(u.nextBolt,original)
     assert.equal(attack().drew,heading>0?!double:double)
@@ -337,5 +338,44 @@ test('a queued bar choice checks movement before the shot and after the exported
     for(let i=0;i<30;i++)g.tick(1/30)
     assert.ok(h.hp<h.max)
     assert.equal(risk,d.focus===u?'tower':undefined,[heading,delay,offset].join(' '))
+  }
+})
+
+test('five portrait choices share the painted sight pass and keep separate cover warnings',()=>{
+  const {g,h,d,cover}=lane(169)
+  const [safe,hidden,immune,shielded]=g.heroes.slice(6)
+  for(const e of [safe,hidden,immune,shielded])Object.assign(e,{x:53,y:50,revealed:10})
+  safe.x=44
+  immune.immune=2
+  Object.assign(shielded,{shield:4000,shieldUntil:2})
+  const fog=new Set([hidden])
+  g.concealed=()=>assert.fail('recomputed vision for a painted portrait')
+  const choices=[safe,h,hidden,immune,shielded]
+  assert.deepEqual(directAttackRisks(g,choices,fog),{1:'tower',4:'tower'})
+  Object.assign(g.bases[1],{x:d.x,y:d.y,focus:cover})
+  assert.deepEqual(directAttackRisks(g,choices.reverse(),fog),{0:'tower and crystal',3:'tower and crystal'})
+  d.stun=2
+  assert.deepEqual(directAttackRisks(g,[shielded,safe],fog),{0:'crystal'})
+  g.settings.shotWarnings=false
+  assert.equal(directAttackRisks(g,choices,fog),undefined)
+})
+
+test('the portrait warning follows the selected shot through release without changing the saved target',()=>{
+  for(const danger of [false,true])for(const delay of [0,.15]){
+    const {g,h,d,u}=lane(169)
+    g.defend=()=>{}
+    const safe=Object.assign(g.heroes[6],{x:44,y:50,revealed:10})
+    const targets=[safe,h]
+    const selected=targets[Number(danger)]
+    u.next=delay
+    assert.ok(g.tapPortrait(targets[Number(!danger)]))
+    const {lock,bufferedAttack}=g.input
+    assert.equal(fireWarning(g,directAttackRisks(g,[selected],new Set())?.[0]),danger?'Draws tower fire':undefined)
+    assert.equal(g.input.lock,lock)
+    assert.equal(g.input.bufferedAttack,bufferedAttack)
+    assert.ok(g.tapPortrait(selected))
+    for(let i=0;i<25;i++)g.tick(1/30)
+    assert.equal(d.focus===u,danger)
+    assert.ok(selected.hp<selected.max)
   }
 })
