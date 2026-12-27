@@ -1,13 +1,11 @@
 import {shape} from './aim.js'
-import {whirl,seal,excaliburContact} from './arthur-timing.js'
-import {whirlDamage,sealBurn,sealRate,excaliburLanding,tracksExcalibur} from './arthur.js'
-import {whirlContacts,whirlHits,whirlOrigin} from './whirl-contacts.js'
-import {sealHits} from './excalibur-danger.js'
-import {swingThreat} from './melee-threats.js'
-import {advanceTime,impactCountdown,impactTime,tickRate} from './match-clock.js'
+import {whirl} from './arthur-timing.js'
+import {whirlDamage} from './arthur.js'
+import {whirlContacts,whirlHits} from './whirl-contacts.js'
+import {arthurPosition,arthurRelease} from './arthur-release.js'
+import {advanceTime,impactCountdown,tickRate} from './match-clock.js'
 import {skillDelay} from './skill-buffer.js'
 import {enemyDistance} from './targeting.js'
-import {projectileStride,strideSamples} from './stride.js'
 import {projectSequence} from './team-aid.js'
 import {farmHits} from './counter-contacts.js'
 import {shieldTotal} from './kits.js'
@@ -15,36 +13,6 @@ import {curtainReady} from './weapons.js'
 import {sanctuaryReady} from './sanctuary.js'
 
 const guarded=(g,v)=>v.teleportGuards||g.practice?.guard.has(v)
-
-function position(g,v,n){
-  const track=n&&g.settings.leadAim&&projectileStride(g,g.player,v)
-  return track?strideSamples(v,track,[{n}])[0]:v
-}
-
-// Motion and committed shots resolve before a queued skill. Project the
-// earlier impact too, so a mark, shield or defeat survives the handoff.
-function release(g,hidden,at){
-  const {time:t,player:u}=g,leap=u.excalibur
-  const next=impactTime(t,0)
-  if(leap&&!(u.stun>next)){
-    const land=impactTime(t,leap.start+excaliburContact-t)
-    const tracking=!hidden.has(leap.target)&&tracksExcalibur(g,u,leap.target,next)
-    const center=tracking?position(g,leap.target,Math.round((land-t)*tickRate)):leap.center
-    const origin=excaliburLanding(leap.from,center)
-    return {origin,before(v,point,add){
-      if(v.invulnerable>land||enemyDistance(u,v,center,seal.radius,land,point)<0)return
-      const primary=tracking&&v===leap.target?sealRate(leap.rank)*v.max:0
-      sealHits(u,v,leap,land,true,primary,sealBurn(leap.rank),add,origin)
-    }}
-  }
-  const shot=u.chargeDash?.shot
-  const origin=at===t?u:whirlOrigin(g,u,at)
-  return {origin,before(v,point,add){
-    if(shot?.v!==v||u.stun>next)return
-    const body=point===v?v:Object.assign(Object.create(v),point)
-    swingThreat(g,v,shot,hit=>{if(hit.at<=at)add(hit)},body,u.team)
-  }}
-}
 
 // Preview only the opening scan. Multiplying by six would presume that
 // every enemy stays in the circle and keeps the same defenses for 5s.
@@ -89,12 +57,12 @@ export function whirlAim(g,hidden){
   const delay=skillDelay(g,1)
   if(delay&&(!delay.queue||!delay.ticks))return
   const n=delay?.ticks??0,at=advanceTime(t,n/tickRate)
-  const {origin,before}=release(g,hidden,at)
+  const {origin,before}=arthurRelease(g,at,hidden)
   const power=whirlDamage(u.ranks[1]-1,u),contacts=new Map(),trails=[],details=[]
   for(const target of g.units){
     if(!target.hp||target.team===u.team||target.retired||target.returning||hidden.has(target)||
       target.kind==='tower'||target.kind==='base')continue
-    const point=position(g,target,n)
+    const point=arthurPosition(g,target,n)
     const inside=enemyDistance(u,target,origin,whirl.radius,at,point)>=0
     if(point!==target&&(inside||enemyDistance(u,target,origin,whirl.radius,at)>=0))trails.push({target,p:point,inside})
     if(!inside)continue

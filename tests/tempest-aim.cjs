@@ -3,6 +3,7 @@
 const assert=require('node:assert/strict')
 const {launchChrome}=require('./launch-browser.cjs')
 const skillGesture=require('./skill-gesture.cjs')
+const charge=process.env.CHARGE==='1'
 const whirl=process.env.WHIRL==='1'
 const advance=process.env.ADVANCE==='1'
 const webgl=process.env.WEBGL==='1'
@@ -35,7 +36,7 @@ async function run(browser,width,height,line){
   })
   await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
   await press('#solo')
-  await press(whirl?'.roster button:has-text("Arthur")':advance?'.roster button:has-text("Wukong")':'.roster button:has-text("Kaizer")')
+  await press(whirl||charge?'.roster button:has-text("Arthur")':advance?'.roster button:has-text("Wukong")':'.roster button:has-text("Kaizer")')
   await press('#practice')
   await press('.opponents [value="167"]')
   await press('.practicePicker .gold')
@@ -61,19 +62,70 @@ async function run(browser,width,height,line){
   await step(6)
   assert.equal(await p.locator('canvas[data-layer=ground]').count(),Number(webgl))
 
-  const skill=p.locator('.spell.s1')
+  const skill=p.locator(charge?'.spell.s0':'.spell.s1')
   const {down,move,up}=await skillGesture(p,skill,touch)
   const caption=p.locator('#status span')
   await down()
-  if(whirl){
+  if(whirl||charge){
     const capture=async name=>{
-      if(process.env.CAPTURE)await p.screenshot({path:'.work/whirl-'+name+'-'+width+'.png'})
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/'+(charge?'charge':'whirl')+'-'+name+'-'+width+'.png'})
     }
     const settle=()=>p.evaluate(async()=>{
       await new Promise(requestAnimationFrame)
       await new Promise(requestAnimationFrame)
       return document.querySelector('#status span').textContent
     })
+    if(charge){
+      const attack=p.locator('#attack')
+      assert.equal(await settle(),'No dash · Attack within 3s')
+      await move(-32,20)
+      assert.equal(await settle(),'No dash · Attack within 3s')
+      assert.match(await skill.getAttribute('aria-description'),/No dash · Wukong in range/)
+      await capture('hold')
+      await up()
+      await step(4)
+      await settle()
+      assert.match(await attack.getAttribute('aria-description'),/Charged strike · Wukong · 0\.3s windup/)
+      await capture('strike')
+      await press('#attack')
+      await step(10)
+      await settle()
+      assert.doesNotMatch((await attack.getAttribute('aria-description'))||'',/Charged strike/)
+      await capture('hit')
+      await step(42)
+      await press('#training')
+      await place()
+      await step(6)
+      if(touch){
+        const walk=await skillGesture(p,p.locator('#stick'),true)
+        await walk.down()
+        await walk.move(-34,34)
+        await step(18)
+        await walk.up()
+      }else{
+        await p.keyboard.down('a')
+        await p.keyboard.down('s')
+        await step(18)
+        await p.keyboard.up('a')
+        await p.keyboard.up('s')
+      }
+      await step(2)
+      const far=await skillGesture(p,skill,touch)
+      await far.down()
+      assert.equal(await settle(),'Tap to prime · Drag to dash')
+      await far.move(40,-40)
+      assert.equal(await settle(),'Dash · Attack within 3s')
+      await capture('dash')
+      await far.up()
+      await step(6)
+      await settle()
+      assert.match(await attack.getAttribute('aria-description'),/Charged strike · Wukong/)
+      await capture('land')
+      console.log(width,height,webgl?'WebGL':'Canvas','Valiant Charge · prime, strike and dash')
+      assert.deepEqual(errors,[])
+      await p.close()
+      return
+    }
     assert.equal(await settle(),'First hit · 1 target')
     const first=await skill.getAttribute('aria-description')
     assert.match(first,/Wukong · −[0-9]+ HP/)
@@ -148,7 +200,7 @@ async function run(browser,width,height,line){
 ;(async()=>{
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
-    const layouts=webgl?[[844,390,true]]:[[320,568,whirl],[1280,720,true],[390,844,true]]
+    const layouts=webgl?[[844,390,!charge]]:[[320,568,whirl],[1280,720,!charge],[390,844,!charge]]
     for(const args of layouts)await run(browser,...args)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

@@ -1,6 +1,9 @@
 import {areaLanding,shape as skillShape} from './aim.js'
 import {vaultPlan} from './vault-plan.js'
 import {leapPlan} from './leap-plan.js'
+import {chargeMotion} from './assets/arthur-motion.js'
+import {chargePoint} from './arthur.js'
+import {chargeDash} from './arthur-timing.js'
 import {sweepPoint} from './dash-sweep.js'
 import {tremorPoint} from './lian-po.js'
 import {ramTravel,tremorStart,tremorTravel} from './lian-po-timing.js'
@@ -54,6 +57,13 @@ export function skillPath(g,leap){
   if(!u.ranks[slot]||!recastMode(u,slot,g.time)&&(u.cd[slot]>g.time||u.mana<u.hero.cost[slot]))return
   if(path){
     const {end}=path
+    if(id===166){
+      const origin=path.origin??u
+      const dash={wave:{p:origin,start:0},to:end,samples:chargeMotion.Spell1}
+      const steps=sample(chargeDash,t=>chargePoint(dash,t))
+      if(origin!==u)steps.unshift(origin)
+      return {end,steps}
+    }
     if(id===537)return {end,steps:thunderSteps(u,g.time,path)}
     if(id===167){
       const steps=vaultSteps(path.origin??u,preview,path)

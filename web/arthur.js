@@ -20,8 +20,11 @@ export {chargeWindow,excaliburContact}
 const structure=v=>v.kind==='tower'||v.kind==='base'
 const gold='#ffdf87'
 export const chargeReach=7
+export function chargeCandidate(g,u,e){
+  return !g.concealed(e,u.team)&&!(structure(e)&&g.locked(e))
+}
 export function chargeInRange(g,u){
-  return g.enemies(u,chargeReach).some(e=>!g.concealed(e,u.team)&&!(structure(e)&&g.locked(e)))
+  return g.enemies(u,chargeReach).some(e=>chargeCandidate(g,u,e))
 }
 export function excaliburTarget(g,u,aim){
   const spec=shape(u.hero,2)

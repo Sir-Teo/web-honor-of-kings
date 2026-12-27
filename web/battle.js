@@ -31,6 +31,7 @@ import {matchWakeLock} from './display.js'
 import {recastFraction,recastOpening} from './recast.js'
 import {learnHint,maxRank,maxLevel,autoSkills,skillDeadline} from './skill-order.js'
 import {matchKeys,actionKey,typedKey,castMode,chargedSkill,mapSkill} from './match-keys.js'
+import {chargeAim} from './charge-aim.js'
 import {dashGuide,landingWarning} from './dash.js'
 import {controlLock,castLockHint} from './control.js'
 import {precisionControl,precisionHint} from './precision.js'
@@ -524,7 +525,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     p.chargingAt=null
     if(typeof aimOwner==='string')root.querySelector('.aiming')?.classList.remove('aiming')
     pressMark=shownCast=gesture=adjustWheel=liftedMove=null
-    g.input.dashPath=null
+    g.input.dashPath=g.input.chargeGuide=null
     clearLandingWarning()
     describeTargetError()
     g.input.castTarget=g.input.skillIndicator=null
@@ -1788,7 +1789,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   function describeControl(button){
     const rank=button.classList.contains('rankedSkill')?button.lastElementChild.textContent:''
     const finish=button.dataset.crystal
-    const description=[button.dataset.queueHint||button.dataset.blocked,button.dataset.manaHint,button.dataset.recastHint,finish,button.dataset.interrupt,button.dataset.precisionHint||button.dataset.timingHint,button.dataset.lastHit,button.dataset.towerRisk,button.dataset.approach,button.dataset.targetHint,button.dataset.terrainHint,button.dataset.echoHint,button.dataset.brandHint,button.dataset.dashHint,button.dataset.whirlHint,button.dataset.vaultHint,button.dataset.landingHint,rank,button.dataset.learning,button.dataset.damage,button.dataset.smiteHint,button.dataset.aidHint].filter(Boolean).join(' · ')
+    const description=[button.dataset.queueHint||button.dataset.blocked,button.dataset.manaHint,button.dataset.recastHint,finish,button.dataset.interrupt,button.dataset.precisionHint||button.dataset.timingHint,button.dataset.lastHit,button.dataset.towerRisk,button.dataset.approach,button.dataset.targetHint,button.dataset.terrainHint,button.dataset.echoHint,button.dataset.brandHint,button.dataset.chargeHint,button.dataset.dashHint,button.dataset.whirlHint,button.dataset.vaultHint,button.dataset.landingHint,rank,button.dataset.learning,button.dataset.damage,button.dataset.smiteHint,button.dataset.aidHint].filter(Boolean).join(' · ')
     if(description)button.setAttribute('aria-description',description)
     else button.removeAttribute('aria-description')
   }
@@ -2557,7 +2558,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       }else shownCast=marked?markedCast(result.target):null
       g.input.castTarget=result.target
       g.input.skillIndicator=result.indicator
-      g.input.dashPath=!result.error&&dashGuide(g,p,previewSlot,result.v,!!result.aim)
+      const charge=pick.id===166&&previewSlot===0
+      g.input.chargeGuide=charge&&!result.error&&!g.input.cancel?chargeAim(g,result.v,!!result.aim):null
+      g.input.dashPath=charge?g.input.chargeGuide?.path:!result.error&&dashGuide(g,p,previewSlot,result.v,!!result.aim)
       g.input.castError=result.error
       describeTargetError(g.input.cancel?undefined:result.error)
       g.input.preview=result.error?p.face:!result.aim&&(g.input.shape.kind==='area'||pick.id===142&&previewSlot===0)
@@ -2665,7 +2668,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const reading=aimOwner!=null&&tip.held(now)
     if(reading){
       g.input.cancel=true
-      g.input.preview=g.input.castTarget=g.input.skillIndicator=g.input.dashPath=null
+      g.input.preview=g.input.castTarget=g.input.skillIndicator=g.input.dashPath=g.input.chargeGuide=null
       clearLandingWarning()
       describeTargetError()
     }
@@ -2706,7 +2709,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       !recapOpen()&&(roamHover&&desktop()||taps.holding(roam)))
     const mouse=desktop()
     showOpening(mouse)
-    const {healing,healingAim,smiteAim,smiteIdle,timing,finish:finisherGuide,shotHint,echoHint,brandHint,dashHint,whirlHint,whirlFlash,vaultHint,pursuit:walkPlan,flashGuide}=view.render(undefined,previews=>updateAttackHints(steps,acc,previews))
+    const {healing,healingAim,smiteAim,smiteIdle,timing,finish:finisherGuide,shotHint,echoHint,brandHint,strikeGuide,dashHint,whirlHint,whirlFlash,vaultHint,pursuit:walkPlan,flashGuide}=view.render(undefined,previews=>updateAttackHints(steps,acc,previews))
     describeApproach(walkPlan)
     if(flashGuide){
       const hint=flashGuide.labels.join(' · ')
@@ -2770,6 +2773,14 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       describeControl(skills[1])
     }
     if(pick.id===166){
+      const strikeButton=attackButtons[strikeGuide?.mode]??basic
+      for(const button of [skills[0],basic,...auxiliary]){
+        const hint=button===skills[0]?g.input.chargeGuide?.description:button===strikeButton?strikeGuide?.description:undefined
+        if(button.dataset.chargeHint===hint)continue
+        if(hint)button.dataset.chargeHint=hint
+        else delete button.dataset.chargeHint
+        describeControl(button)
+      }
       if(skills[1].dataset.whirlHint!==whirlHint){
         if(whirlHint)skills[1].dataset.whirlHint=whirlHint
         else delete skills[1].dataset.whirlHint

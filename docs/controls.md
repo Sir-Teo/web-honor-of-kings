@@ -702,6 +702,10 @@ Wukong’s **Furious Advance** travels up to 4 map units. The leading edge can c
 
 Wukong’s **Golden Cudgel** follows him until release. The ring then stays in place. Leave before the countdown runs out. Entering late can still get you hit until 0.27 seconds after the cast. Each target can be hit once. **Protective Shroud** blocks the slam and all three marks. **Protecting Winds** can stop the damage and launch while leaving the marks. **Cudgel marks** means only the marks can still reach you. **Cudgel launch** means your control immunity will end too soon.
 
+Hold Arthur’s **Valiant Charge** to check whether he’ll dash on release. **No dash** means an enemy inside the gold circle will keep Arthur in place, even if you drag away from it. A minion, monster or exposed building can do this too. With no enemy in range, tap to prepare the strike or drag to dash first. A hero lock or the movement stick with movement aiming enabled can supply the direction on a tap.
+
+After either release, use **Attack** within 3 seconds. The arrow shows where Arthur will stop and the gold ring marks the target. The strike takes 0.3 seconds to connect. If you queue the skill during **Might of Excalibur**, the preview checks the landing point. **Lead moving targets** uses recent visible steps to estimate who will be in range when Arthur can act.
+
 As Arthur, hold **Whirling Strike** to see which visible enemies are in the opening circle. The damage badge shows the first hit only. If you queue the skill during a charge or leap, the circle moves to your expected landing. The health bar includes the earlier strike. **Lead Aim** uses visible movement to estimate who will be inside when you land.
 
 While the shields orbit, each nearby enemy hero has a separate countdown. **Shroud** or **Immune** means the next contact is likely to be blocked. **Mark** means Holy Mark can still deal magic damage through physical immunity. Aim **Flash** to see the circle at your landing. A new target can take a hit sooner than one you just struck, even when both are inside the same circle.

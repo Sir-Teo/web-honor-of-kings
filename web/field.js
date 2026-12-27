@@ -1,5 +1,6 @@
 import {damageDirections} from './damage-direction.js'
 import {echoGuide,drawEchoGuide} from './echo-guide.js'
+import {chargeStrikeGuide} from './charge-aim.js'
 import {whirlAim,whirlTimers} from './whirl-aim.js'
 import {advanceAim,drawAdvance} from './advance-aim.js'
 import {tempestAim,drawTempest} from './tempest-aim.js'
@@ -2385,6 +2386,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     const flashPoint=game.input.preview&&!game.input.cancel&&!game.input.castError&&player.common==='flash'&&
       game.input.shape===shape(player.hero,3,'flash')&&!game.replay&&canUseCommon(game,player)&&flashLanding(player,game.input.preview)
+    const charge=game.input.chargeGuide
+    const strikeGuide=player.hero.id===166?chargeStrikeGuide(game,hidden):undefined
     const whirl=whirlAim(game,hidden),rotations=whirlTimers(game,hidden,flashPoint)
     const threats=threatSnapshot(t,flashPoint,leap??vault)
     const {tower,pit}=threats
@@ -2990,7 +2993,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(brand)for(const {target,p} of brand.path)markStride(target,p,true)
     if(advance?.target&&game.input.dashPath.point)markStride(advance.target,game.input.dashPath.point,true)
     if(vault?.track)markStride(vault.target,vault.impact,true)
-    const trails=shotGuide?.trails||judgment?.trails||leapHit?.trails||tempest?.trails||whirl?.trails
+    const trails=shotGuide?.trails||judgment?.trails||leapHit?.trails||tempest?.trails||whirl?.trails||charge?.trails
     if(trails)for(const {target,p,inside} of trails)markStride(target,p,inside)
     if(groundAim&&(game.settings.groupAim||game.settings.leadAim)&&groundSpell(player.hero,spec))
       areaHighlights(game,spec,previewCenter(game,spec,aim),hidden,markHero,markStride)
@@ -3698,18 +3701,19 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         ctx.restore()
       }
     }
-    if((player.hero.id===193||player.hero.id===167)&&!hidden.has(player)&&player.empowered>t&&!aim&&!preview&&!game.input.precision){
+    if((strikeGuide||(player.hero.id===193||player.hero.id===167)&&player.empowered>t)&&!hidden.has(player)&&!aim&&!preview&&!game.input.precision){
       const staff=player.hero.id===167
-      const guide=staff?staffGuide(game,hidden):tempestGuide(game,hidden),origin=screen(player)
+      const guide=strikeGuide??(staff?staffGuide(game,hidden):tempestGuide(game,hidden))
+      const start=strikeGuide?.origin??player,origin=screen(start)
       ctx.save()
       ctx.globalAlpha=.32
-      if(!range)drawAim(ctx,origin,s,aspect,{kind:'self',reach:staff?staffReach:tempestReach},null,player)
+      if(!strikeGuide&&!range)drawAim(ctx,origin,s,aspect,{kind:'self',reach:staff?staffReach:tempestReach},null,player)
       if(guide&&!hidden.has(guide.target)){
         const {target,landing}=guide
-        const v={x:landing.x-player.x,y:landing.y-player.y}
+        const v={x:landing.x-start.x,y:landing.y-start.y}
         const reach=Math.hypot(v.x,v.y)
         ctx.globalAlpha=.6
-        if(reach>.25)drawAim(ctx,origin,s,aspect,{kind:'dash',reach,landing},v,player)
+        if(reach>.25)drawAim(ctx,origin,s,aspect,{kind:'dash',reach,landing},v,start)
         if(target)ring(...screen(target),s*1.25,'#ffda72',2)
       }
       ctx.restore()
@@ -3815,7 +3819,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         }
       }
       // A second Thunderblaze begins where the first dash will stop.
-      const launch=whirl?.origin||brand?.origin||(player.hero.id===537||player.hero.id===167)&&path?.origin||player
+      const launch=charge?.origin||whirl?.origin||brand?.origin||(player.hero.id===537||player.hero.id===167)&&path?.origin||player
       if(path){
         if(launch!==player&&dist(launch,player)>.1)ring(...screen(launch),s*.65,'#9defff',2)
         const length=Math.hypot(path.end.x-launch.x,path.end.y-launch.y)
@@ -3828,7 +3832,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           if(length)direction={x:(path.end.x-launch.x)/length,y:(path.end.y-launch.y)/length}
         }
         if(path.victim)ring(...screen(path.victim),s*(path.victim.hero?1.65:1.25),advance?.color??'#ffda72',3)
-      }else if(player.hero.id===166&&spec===shape(player.hero,0))spec={kind:'self',reach:chargeReach}
+      }else if(player.hero.id===166&&spec===shape(player.hero,0)){
+        spec={kind:'self',reach:chargeReach}
+        if(charge&&indicator)ring(...screen(launch),s*chargeReach,'#ffdb8399',1.5)
+        if(charge)for(const e of charge.targets){
+          if(!hidden.has(e))ring(...screen(e),s*(e.hero?1.5:1),'#ffda72',2)
+        }
+      }
       if(player.hero.id===114){
         const landing=player.claw&&spec===shape(player.hero,3,'flash')&&areas?.[0]?.origin
         const slot=landing||spec===shape(player.hero,1)?1:spec===shape(player.hero,2)?2:0
@@ -4062,9 +4072,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     return {healing,healingAim,smiteAim,smiteIdle,timing,finish,pursuit,flashGuide:flashPoint&&landingPlan,
       whirlHint:whirl?.description??(!flashPoint?rotations?.description:undefined),
       whirlFlash:flashPoint?rotations?.description:undefined,
-      brandHint:brand?.description,dashHint:tempest?.description??advance?.description,
+      brandHint:brand?.description,strikeGuide,dashHint:tempest?.description??advance?.description,
       vaultHint:vaultHit?.label?vaultHit.label+' · '+vaultHit.hint:vaultHit?.hint,
-      echoHint:echo?.hint,shotHint:longShot?.forecast?shotCaption(longShot.forecast):blast?.hint??leapHit?.hint??vaultHit?.hint??brand?.hint??tempest?.hint??advance?.hint??whirl?.hint??echo?.hint}
+      echoHint:echo?.hint,shotHint:longShot?.forecast?shotCaption(longShot.forecast):blast?.hint??leapHit?.hint??vaultHit?.hint??brand?.hint??tempest?.hint??advance?.hint??whirl?.hint??charge?.hint??echo?.hint}
   }
   function dewIcon(y){
     const size=flowers?Math.max(23,s):Math.max(23,s*1.85)
