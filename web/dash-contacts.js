@@ -1,5 +1,7 @@
 import {advanceTime,tickRate} from './match-clock.js'
 import {inSight} from './vision.js'
+import {advanceFrames,advanceContact} from './wukong.js'
+import {dashLanding} from './nav.js'
 import {leapBox,stompRadius,cleaveRadius,dianPoint} from './dian-motion.js'
 import {tempestPathWarning} from './tempest-contacts.js'
 import {splitPath} from './split-danger.js'
@@ -16,10 +18,15 @@ import {thunderBox} from './devara.js'
 export function dashPath(g,u,h){
   if(u.strike)return gaoPath(g,u.strike,h,false)
   const cloud=u.cloudStrike,thunder=u.lightningDash
-  const d=cloud||thunder||(u.hero?.id===105&&u.sweepDash)
+  const d=cloud||thunder||((u.hero?.id===105||u.sweepDash?.kind==='advance')&&u.sweepDash)
   if(!d||!u.hp||u.team===h.team||u.retired||d.seen.has(h))return
   if(!thunder&&(d.life!==u.life||(d===u.sweepDash?d.action!==u.action:u.walkFrom!==d.end)))return
   if(g.concealed(u,h.team)||!inSight(g,u,h.team,h))return
+  if(d.kind==='advance'){
+    const frames=advanceFrames(g,u,h,d)
+    if(frames.length)return {u,slot:1,power:d.power,secondary:true,source:d,frames,name:u.hero.skills[1][0]}
+    return
+  }
   const frames=[],t=g.time
   const start=thunder?d.at:d.wave.start
   const end=cloud?start+chase.active:thunder?start+dashDuration:d.end
@@ -127,7 +134,13 @@ export function queuedDashPath(g,job,h){
 export function dashContact(path,h,point=h){
   if(path.visibleLock&&!path.visibleLock(point))return
   for(const f of path.frames){
-    if(h.untargetableUntil>f.at||!path.locked&&!coversStrike(f,f.origin,f.v,point))continue
+    if(h.untargetableUntil>f.at)continue
+    if(path.source.kind==='advance'){
+      const distance=advanceContact(f,point)
+      if(distance!=null)return {...f,point:dashLanding(f.origin,f.v,distance)}
+      continue
+    }
+    if(!path.locked&&!coversStrike(f,f.origin,f.v,point))continue
     if(path.requiresContact&&h.immune>f.at)return
     return f
   }

@@ -1,6 +1,6 @@
 import {wukongActions} from './assets/wukong-actions.js'
-import {advanceTime,impactTime} from './match-clock.js'
-import {directionalAttack,targetable} from './targeting.js'
+import {advanceTime,impactTime,tickRate} from './match-clock.js'
+import {directionalAttack,targetable,enemyDistance} from './targeting.js'
 import {empoweredSwing} from './attack-speed.js'
 import {markLaunch} from './control.js'
 import {cloudJumps} from './nimbus.js'
@@ -109,15 +109,70 @@ const reach=vaultReach,lead=(advance.box.forward+advance.box.depth/2)/1000
 const side=advance.box.width/2000
 export const vaultContactReach=reach+lead
 const scan=Math.hypot(vaultContactReach,side)+1e-8
+const approachAt=(start,t)=>Math.min(reach,(t-start)*reach/approachDuration)
+function depth(origin,v,p,from,until){
+  const x=p.x-origin.x,y=p.y-origin.y,d=x*v.x+y*v.y
+  if(d<from-1e-8||d>until+1e-8||Math.abs(x*v.y-y*v.x)>side+1e-8)return Infinity
+  return d
+}
+
 function firstContact(g,u,origin,v,from,until,visibleOnly){
   let victim,nearest=Infinity
   for(const e of g.enemies(u,scan,origin)){
     if(e.kind==='tower'||e.kind==='base'||visibleOnly&&g.concealed(e,u.team))continue
-    const x=e.x-origin.x,y=e.y-origin.y,d=x*v.x+y*v.y
-    if(d<from-1e-8||d>until+1e-8||d>=nearest||Math.abs(x*v.y-y*v.x)>side+1e-8)continue
-    nearest=d;victim=e
+    const d=depth(origin,v,e,from,until)
+    if(d<nearest){nearest=d;victim=e}
   }
   if(victim)return {victim,distance:Math.max(from,nearest-lead)}
+}
+
+// Remove only the defender from the collision order, so walking and
+// Flash can put them ahead of a blocker. Practice keeps every body.
+export function advanceFrames(g,u,h,d,t=g.time){
+  const {p:origin,start}=d.wave,v=d.dir,viewer=h??g.player
+  const frames=[],bodies=[]
+  let lo=d.covered,before=true
+  const ticks=Math.ceil((start+approachDuration-t)*tickRate-1e-8)
+  const end=advanceTime(t,ticks/tickRate)
+  for(const e of g.units){
+    if(e===h){before=false;continue}
+    if(e.kind==='tower'||e.kind==='base'||enemyDistance(u,e,origin,scan,end)<0)continue
+    const along=depth(origin,v,e,lo,vaultContactReach)
+    if(along===Infinity||g.concealed(e,viewer.team,undefined,viewer))continue
+    bodies.push({e,along,before})
+  }
+  for(let n=1;n<=ticks;n++){
+    const at=advanceTime(t,n/tickRate)
+    if(h&&u.stun>at)break
+    if(at<start)continue
+    const until=approachAt(start,at),front=until+lead
+    let block
+    for(const b of bodies){
+      if(b.e.untargetableUntil>at||b.along<lo-1e-8||b.along>front+1e-8)continue
+      if(!block||b.along<block.along)block=b
+    }
+    frames.push({n,at,origin,v,lo,hi:block?.along??front,width:side,block})
+    if(block)break
+    lo=until
+  }
+  return frames
+}
+
+// A tied contact belongs to the earlier body in Match.units. The
+// attack point is the start of the jump, before the airborne movement.
+export function advanceContact(f,p){
+  const d=depth(f.origin,f.v,p,f.lo,f.hi)
+  if(d===Infinity||f.block&&(d>f.hi||d===f.hi&&f.block.before))return
+  return Math.max(f.lo,d-lead)
+}
+
+export function advanceDrill(g,u,v,t){
+  const wave={p:u,start:t+approachDelay}
+  const last=advanceFrames(g,u,null,{wave,dir:v,covered:0},t).at(-1)
+  const victim=last.block?.e
+  if(!victim)return {end:dashLanding(u,v,reach)}
+  const approach=Math.max(last.lo,last.block.along-lead)
+  return {victim,approach,contact:dashLanding(u,v,approach),at:last.at}
 }
 
 // A concealed unit can intercept the cast, but cannot change its preview.
@@ -215,20 +270,23 @@ export function castWukong(g,u,i,v,hit){
   wave.start=t+approachDelay
   wave.monkey='vault'
   beginSweep(u,wave,v,reach,approachDuration)
-  let covered=0
+  const sweep=u.sweepDash
+  sweep.kind='advance'
+  sweep.covered=0
+  sweep.power=vaultStrike(rank,extra)
   // A rendered subframe can reach an enemy before the simulation step.
   // Stop at visible contact without applying a hit or giving away a hidden unit.
-  u.sweepDash.preview=(dash,time)=>{
+  sweep.preview=(dash,time)=>{
     if(time<wave.start)return wave.p
-    const until=Math.min(reach,(time-wave.start)*reach/approachDuration)
-    const next=firstContact(g,u,wave.p,dash.dir,covered,until+lead,true)
+    const until=approachAt(wave.start,time)
+    const next=firstContact(g,u,wave.p,dash.dir,dash.covered,until+lead,true)
     return dashLanding(wave.p,dash.dir,next?.distance??until)
   }
-  u.sweepDash.intercept=(game,hero,dash)=>{
+  sweep.intercept=(game,hero,dash)=>{
     if(game.time<wave.start)return false
-    const until=Math.min(reach,(game.time-wave.start)*reach/approachDuration)
-    const collision=firstContact(game,hero,wave.p,dash.dir,covered,until+lead,false)
-    covered=until
+    const until=approachAt(wave.start,game.time)
+    const collision=firstContact(game,hero,wave.p,dash.dir,dash.covered,until+lead,false)
+    dash.covered=until
     if(!collision)return false
     const {victim,distance}=collision
     const contact=dashLanding(wave.p,dash.dir,distance)
@@ -242,7 +300,7 @@ export function castWukong(g,u,i,v,hit){
     hero.action='Spell2_2';hero.busy=start;hero.leapSpeed=start+1
     const execute=!victim.boss&&(victim.kind==='minion'||victim.buff)&&victim.hp<victim.max*.15
     hero.double.execute=!!execute
-    const damage=vaultStrike(rank,extra)*(victim.boss?1.25+.05*rank:1)
+    const damage=dash.power*(victim.boss?1.25+.05*rank:1)
     hit(victim,1,0,0,!!execute,execute?victim.hp:damage,false,true)
     return true
   }

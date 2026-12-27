@@ -2,11 +2,11 @@ import {shape,indicatorSlot,targetedLeap} from './aim.js'
 import {controlLock} from './control.js'
 import {basicReady} from './attack-speed.js'
 import {targetable} from './targeting.js'
-import {advanceTime,impactTime} from './match-clock.js'
+import {advanceTime} from './match-clock.js'
 import {dist} from './kits.js'
 import {startCountersiege} from './countersiege.js'
 import {bloodFury,startImpact,impactDelay} from './defensive-actives.js'
-import {endRecall,staffReach,slamRadius,approachDelay,approachDuration,vaultReach,leapPoint} from './wukong.js'
+import {endRecall,staffReach,slamRadius,approachDelay,approachDuration,vaultReach,leapPoint,advanceDrill} from './wukong.js'
 import {chargeRange} from './dian-wei.js'
 import {dashGuide,directionalDash} from './dash.js'
 import {lapseReach} from './time-aim.js'
@@ -93,18 +93,18 @@ function aimAt(u,target,distance=dist(u,target)){
 // the player, so measuring just the starting distance can give bad advice.
 export function drillLanding(g,i,attack){
   const [p,u]=g.heroes,id=u.hero.id,t=advanceTime(g.time,1)
-  if(!directionalDash(u,i,g.time)||!attack&&id!==153&&id!==193||id===538&&i===2||
+  if(!directionalDash(u,i,g.time)||!attack&&id!==153&&id!==167&&id!==193||id===538&&i===2||
      g.concealed(u,p.team)||g.concealed(p,u.team))return
   // Starting a drill cancels a held Cloudchaser.
   const caster=u.chargingAt==null?u:{...u,chargingAt:null}
-  const aim=aimAt(u,p),path=dashGuide(g,caster,i,aim,true)
+  const aim=aimAt(u,p),path=id===167?advanceDrill(g,u,aim,t):dashGuide(g,caster,i,aim,true)
   let end=path?.end??u
   if(path?.victim){
     // Staff cancels a vault on the first playable tick. The leap has
     // already moved a fraction of a step by the time Attack is checked.
     const delay=approachDelay+approachDuration*path.approach/vaultReach
-    const leap={...path.contact,v:aimAt(u,p),start:t+delay}
-    end=leapPoint(leap,impactTime(t,delay))
+    const leap={...path.contact,v:aim,start:t+delay}
+    end=leapPoint(leap,path.at)
   }
   const gap=dist(p,end)
   let reach=g.attackReach(u,t)
@@ -117,6 +117,7 @@ export function drillLanding(g,i,attack){
   if(id===193)reach=tempestReach
   if(id===538)reach=spearForms[Math.min(3,spearCount(u,t)+1)].reach
   const result={gap,reach,inRange:gap<=reach}
+  if(id===167)result.advance=path.victim===p?(path.at-t).toFixed(2)+'s':path.victim?'blocked':'miss'
   if(id===193)result.tempest=tempestDrill(g.time,t,u,p,aim,path)
   if(path?.sweep){
     const {origin,v,left}=path.sweep

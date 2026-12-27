@@ -79,6 +79,11 @@ export function enemyCastMenu(dialog,g,resume,back){
     const landing=ready&&drillLanding(g,i,attack.checked)
     if(landing){
       note.textContent=fixed.checked?'Aim fixed here.':'Aims at you in 1s. Stay visible.'
+      if(landing.advance){
+        const hit=landing.advance
+        note.textContent+=hit==='blocked'?' Another unit intercepts the dash.':hit==='miss'?
+          ' Outside dash contact range.':' Dash hits you '+hit+' after cast.'
+      }
       if(landing.tempest){
         const [slash,launch]=landing.tempest
         note.textContent+=slash||launch?' '+[slash&&'Slash '+slash,launch&&'Launch '+launch].filter(Boolean).join(' · ')+' after cast.':' Outside both cuts.'

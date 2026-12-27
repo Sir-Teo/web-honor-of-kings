@@ -5,7 +5,7 @@ import {clearLine} from './nav.js'
 import {tickRate,advanceTime} from './match-clock.js'
 import {reacted} from './difficulty.js'
 import {slingMark} from './contact-control.js'
-import {shroudGuardEnd} from './wukong.js'
+import {shroudGuardEnd,advanceContact} from './wukong.js'
 
 function incoming(g,h,dt){
   const paths=[]
@@ -39,7 +39,7 @@ function impacts(h,paths,point){
       return false
     }
     // Physical immunity alone does not prevent a launch or a slow.
-    return path.pure||path.magic||!(h.immune>at&&h.indomitable>at)
+    return path.pure||path.magic||!(h.immune>at&&(path.source.kind==='advance'||h.indomitable>at))
   })
 }
 
@@ -68,7 +68,9 @@ function escape(g,h,paths,first,dt){
       // launch. A route still has to leave any unguarded later scans.
       if(first.path.source.kind==='tempest'&&first.path.source.launch&&p.source.dash===first.path.source.dash&&
          !p.source.launch&&(h.invulnerable>f.at||paths.length===2&&h.shroud>f.at))return true
-      return !coversStrike(f,f.origin,f.v,point(Math.min(distances[f.n],limit)))
+      const pos=point(Math.min(distances[f.n],limit))
+      if(p.source.kind==='advance')return advanceContact(f,pos)==null
+      return !coversStrike(f,f.origin,f.v,pos)
     }))
     if(!clear(d))continue
     for(let n=1;n<=ticks;n++){

@@ -448,7 +448,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   meleeCrit.src='assets/melee-crit.png'
   const hammer=active.some(h=>h.id===117||h.id===114)&&hammerEffects(ctx)
   const hasSpin=!!hammer||active.some(h=>h.id===193)
-  const hasDash=active.some(h=>h.id===105||h.id===129||h.id===153||h.id===193||h.id===537||h.id===538)
+  const hasDash=active.some(h=>h.id===105||h.id===129||h.id===153||h.id===167||h.id===193||h.id===537||h.id===538)
   const hasYu=active.some(h=>h.id===174)
   const hasFan=active.some(h=>h.id===106)
   const exitArrow=new Image()
@@ -1409,7 +1409,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         drawDashWarning(ctx,screen,s,aspect,hit)
         const pair=path.split&&!path.shadow&&hits.some(h=>h.path.shadow&&!h.path.locked&&h.path.split===path.split)
         const name=path.locked?'Split locked':path.shadow?'Leave Split':pair?'Split ×2':path.name
-        const here=flashPoint&&path.source.kind==='tempest'?'Here · ':''
+        const here=flashPoint&&(path.source.kind==='tempest'||path.source.kind==='advance')?'Here · ':''
         labels.push(here+name+' · '+impactCountdown(frame.chooseAt??at,t))
       }
       exitMarker=drawExitMarker(px,py,threats.dash.exit)

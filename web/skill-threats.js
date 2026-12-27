@@ -92,8 +92,8 @@ export function skillThreats(g,h,add){
     if(dash){
       const frame=dashContact(dash,h)
       if(frame){
-        const {source,power,slot,stun,magic,requiresContact}=dash
-        add({at:frame.at,u,power,slot,stun,magic,source,requiresContact,spell:true,attackPoint:frame.point})
+        const {source,power,slot,stun,magic,requiresContact,secondary}=dash
+        add({at:frame.at,u,power,slot,stun,magic,source,requiresContact,secondary,spell:true,attackPoint:frame.point})
       }
     }
     if(u.blade){
