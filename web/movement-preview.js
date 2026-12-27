@@ -1,3 +1,4 @@
+import {tremorPreview} from './lian-po-release.js'
 import {areaLanding,shape as skillShape} from './aim.js'
 import {vaultPlan} from './vault-plan.js'
 import {leapPlan} from './leap-plan.js'
@@ -48,6 +49,15 @@ function vaultSteps(u,v,path){
 export function skillPath(g,leap){
   const {player:u,input}=g
   const {shape,preview,castTarget:target,dashPath:path}=input
+  if(u.hero.id===105&&(!preview?input.bufferedSkill?.i===2:shape===skillShape(u.hero,2))){
+    const plan=tremorPreview(g)
+    if(!plan)return
+    const leap={...plan,start:0}
+    const steps=sample(tremorStart+tremorTravel,t=>tremorPoint(leap,t)).filter(p=>open(p.x,p.y))
+    // A queued jump can leave tower range after the ram has crossed it.
+    if(plan.ticks&&u.sweepDash)steps.unshift(...sample(plan.ticks/tickRate,t=>sweepPoint(u.sweepDash,g.time+t)))
+    return {end:plan.goal,steps}
+  }
   if(!preview||!shape||input.cancel||input.castError||input.skillIndicator?.approach!=null)return
   const id=u.hero.id
   const ultimate=shape===skillShape(u.hero,2)
@@ -79,14 +89,8 @@ export function skillPath(g,leap){
     const turn=path.sweep?.origin||path.mid
     return {via:turn?[turn]:[],end,returns:id===538&&slot===2}
   }
-  // Tremor Smash can be steered after the first landing. Lu Bu is
-  // untargetable in flight, so only his destination is exposed.
-  if(shape.snap){
-    const end=areaLanding(u,shape,preview)
-    if(id===123)return {end,airborne:true}
-    const leap={origin:u,goal:end,start:0}
-    return {end,steps:sample(tremorStart+tremorTravel,t=>tremorPoint(leap,t)).filter(p=>open(p.x,p.y))}
-  }
+  // Lu Bu is untargetable in flight. Only the destination is exposed.
+  if(shape.snap)return {end:areaLanding(u,shape,preview),airborne:true}
   if(!g.canFocus(target))return
   if(id===166||id===129){
     const plan=leap??leapPlan(g)

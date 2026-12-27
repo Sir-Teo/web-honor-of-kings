@@ -37,11 +37,19 @@ function markerPosition(x,y,half,w,h,taken,above=false){
 
 // Route all leaders underneath the badges in a crowded group.
 export function aimMarkers(hud,labels,offset,w,h,taken){
+  placeMarkers(hud,labels,offset,w,h,taken)
+  paintMarkers(hud,labels)
+}
+
+export function placeMarkers(hud,labels,offset,w,h,taken){
   // Reserve space in screen order, then paint in impact order. A closer
   // victim must not take the last free row from one directly behind it.
   const order=labels.length>1?[...labels].sort((a,b)=>a.y-b.y):labels
   for(const label of order)
     label.place=leader(hud,label.x,label.y+offset,label.text,label.color,w,h,taken,true)
+}
+
+export function paintMarkers(hud,labels){
   for(const {place,text,color} of labels)if(place)badge(hud,place,text,color)
 }
 

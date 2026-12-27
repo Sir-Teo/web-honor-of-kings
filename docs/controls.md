@@ -820,6 +820,10 @@ The slam hits one second later. Its center stays fixed even if you dash back. Th
 
 Against Lian Po, **Magma 1.5× → 1×** means following the amber arrow can reduce the hit. A mint arrow points outside the blast. Walk as soon as the warning appears, since the slam slows you before it hits. Hold **Flash** to compare your current ring with the landing. **Clears Magma Slam** means the destination is beyond the outer ring. You can rehearse this in **Practice** by choosing Lian Po as the opponent and selecting **Magma Slam** under **Enemy cast**.
 
+Queue **Tremor Smash** during **Burst Ram** to aim the jump from the end of the dash. Both rings stay visible until the jump starts or you cancel. A queued tap can still pick a different visible target when Ram ends.
+
+During Tremor Smash, the rings show where the **next** hit should land. Move the stick or use the movement keys when **Steer** appears. Holding Flash after landing previews the next hit from the new position. Another Burst Ram can carry the strike partway along its path. The countdown keeps running through both moves. The labels estimate HP lost after shields and show **Launch** on the final hit when the target can be knocked up. With **Lead moving targets** on, a trail assumes the target keeps its last visible pace.
+
 The APK’s blue aim circle marks the expected endpoint for Arthur’s directed rush, Lian Po’s ram, Wuyan’s dash, Devara’s lightning dash, Gao’s strike, Wukong’s vault, Kaizer’s two-step dash and both of Ying’s directional rushes. For Ying’s ultimate it marks the outward tip before her return. For Wukong a gold ring marks the first visible unit in his path. Hidden units can still intercept him after release. The marker assumes an uninterrupted cast and current enemy positions.
 
 With **Incoming shot warnings** on, a red ring marks a dash or leap into enemy tower, crystal or spring range. Amber marks a crossing when the move starts and ends outside the firing circle. Teal means the landing is outside the ranges you’re leaving. These colors describe the path. Cover, target priority and the defense’s cooldown determine whether it fires.

@@ -59,19 +59,19 @@ export function dashGuide(g,u,i,v,manual){
 
 // Compare endpoints, not intervening cells. A dash that can cross a wall
 // and reach open ground on the other side needs no warning.
-export function landingWarning(player,slot,{preview,shape,dashPath},enabled){
+export function landingWarning(player,slot,{preview,shape,dashPath},enabled,t=0){
   const flash=slot===3&&player.common==='flash'
   if(!flash&&!enabled)return
+  const origin=dashPath?.origin??(shape?.snap&&slot===2?castOrigin(player,slot,t):null)??player
   let distance=dashPath?.distance,end=dashPath?.end
   if(flash){
     distance=commonSkills.flash.reach
     end=flashLanding(player,preview)
   }else if(shape.snap){
     distance=reach(shape,preview)
-    end=areaLanding(player,shape,preview,distance)
+    end=areaLanding(origin,shape,preview,distance)
   }
   if(!distance||(!enabled&&end))return
-  const origin=dashPath?.origin??player
   const x=origin.x+preview.x*distance,y=origin.y+preview.y*distance
   if(!end)return {point:enabled?{x,y}:undefined,blocked:true,text:'No room to Flash'}
   if(Math.hypot(end.x-x,end.y-y)<=.1)return

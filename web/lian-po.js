@@ -100,18 +100,22 @@ function charge(g,u,hit,rank){
   })
 }
 
+export function tremorPower(u,e,rank,i,gap){
+  const center=gap<=tremorCenter+1e-8?[.6,.9,1.5][i]*bonus(u):0
+  return (i+1)*tremorDamage(rank,u)+center+(i===2?.1*collision(u,e):0)
+}
+
 export const tremorTail=1.5
 export const tremorEnd=contacts[2]+tremorTail
 function tremor(g,u,{v,range,hit,shift},rank){
   const start=g.time
-  const state=u.tremor={start,origin:point(u),goal:destination(u,shift(u,v,range)),landed:false,stage:0}
+  const state=u.tremor={start,origin:point(u),goal:destination(u,shift(u,v,range)),rank,landed:false,stage:0}
   for(const [i,at] of contacts.entries())g.later(u,at,()=>{
     state.stage=i+1
     if(i)g.cue(u,'105-'+(i+2))
     g.effect('ring',u,u,color,tremorTail,tremorRadius).slam=['first','second','finish'][i]
     for(const e of near(g,u,u,tremorRadius)){
-      const center=dist(e,u)<=tremorCenter+1e-8?[.6,.9,1.5][i]*bonus(u):0
-      const damage=(i+1)*(tremorDamage(rank,u))+center+(i===2?.1*collision(u,e):0)
+      const damage=tremorPower(u,e,rank,i,dist(e,u))
       if(!hit(e,1,i===2?1:0,0,false,damage))continue
       if(i===2)markLaunch(e,g.time,1)
       else slow(g,e,(i+1)*(.15+.075*rank),g.time+controlDuration(e,g.time))
@@ -170,11 +174,18 @@ export function advanceLianPo(g,u,dt){
   // Burst Ram owns the horizontal movement. The queued fist impacts
   // continue to use Tremor Smash's original start and current position.
   if(!state||u.sweepDash)return
-  dt=walkTime(u,g.time,dt)
+  tremorStep(g,u,g.time,dt,u===manualHero(g)?g.input.move:null,true)
+}
+
+// Only a live step can consume a map order. A projection uses a private
+// pose and the player's current heading, including partial steering ticks.
+export function tremorStep(g,u,t,dt,move,live=false){
+  const state=u.tremor
+  dt=walkTime(u,t,dt)
   if(dt<1e-8)return
-  const elapsed=g.time-state.start
+  const elapsed=t-state.start
   if(!state.landed){
-    const p=tremorPoint(state,g.time)
+    const p=tremorPoint(state,t)
     if(open(p.x,p.y))Object.assign(u,p)
     if(p!==state.goal)return
     state.landed=true
@@ -182,12 +193,11 @@ export function advanceLianPo(g,u,dt){
   dt=steeringTime(elapsed,dt)
   if(dt<1e-8)return
   const order=g.input.order
-  const move=u===manualHero(g)?g.input.move:null
   const target=move&&(order?.target&&g.canFocus(order.target)?order.target:order?.goal)
   const aim=!move?tremorMove(g,u,dt):move.x||move.y?move:target&&dist(u,target)>.5?direction(u,target):null
   if(aim){
-    if(move&&(move.x||move.y))g.input.order=null
+    if(live&&move&&(move.x||move.y))g.input.order=null
     u.face=aim
-    travel(u,aim,dt*g.walkSpeed(u,aim)*.55)
+    travel(u,aim,dt*g.walkSpeed(u,aim,t)*.55)
   }
 }

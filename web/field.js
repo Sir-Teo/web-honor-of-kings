@@ -1,3 +1,5 @@
+import {tremorPreview} from './lian-po-release.js'
+import {tremorGuide} from './tremor-aim.js'
 import {magmaScale} from './lian-po.js'
 import {magmaGuide,magmaPreview} from './magma-aim.js'
 import {damageDirections} from './damage-direction.js'
@@ -115,7 +117,7 @@ import {timeGuide,timeCaption} from './time-guide.js'
 import {timePoint} from './sun-bin.js'
 import {healAim} from './heal-aim.js'
 import {controlTargets,controlCaption} from './area-control.js'
-import {aimMarker,aimMarkers} from './aim-marker.js'
+import {aimMarker,aimMarkers,placeMarkers,paintMarkers} from './aim-marker.js'
 import {icePreview,iceCaption} from './ice-forecast.js'
 import {glowSheet} from './glow-sheet.js'
 import {shieldTotal,dist} from './kits.js'
@@ -1294,7 +1296,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   function threatSnapshot(t,flashPoint,leap){
     const fx=flashPoint?.x,fy=flashPoint?.y,warn=game.settings.shotWarnings!==false
     const active=!game.replay&&game.winner==null&&player.hp>0
-    const aiming=!!game.input.preview
+    const aiming=!!game.input.preview||player.hero.id===105&&game.input.bufferedSkill?.i===2
     if(!game.practice&&!game.replay&&defenseCache.t===t&&defenseCache.px===player.x&&defenseCache.py===player.y&&
        defenseCache.hp===player.hp&&defenseCache.fx===fx&&defenseCache.fy===fy&&defenseCache.warn===warn){
       // Dash paths, leap targets and cancel gestures can all change
@@ -2292,9 +2294,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       ending==null&&game.input.spectator)
     const range=ending==null?rangePose(game):undefined
     const slamPlan=!impact&&player.hero.id===105&&magmaPreview(game)
-    const indicator=!impact&&skillRing(game,slamPlan)
+    const jumpPlan=!impact&&player.hero.id===105&&tremorPreview(game)
+    const indicator=!impact&&skillRing(game,slamPlan,jumpPlan)
     const ringOrigin=indicator?.origin??displayPoint(player)
-    const areas=!impact&&(castAreas(game,displayPoint,leap,slamPlan)??swingGuide(game,marker,displayPoint))
+    const areas=!impact&&(castAreas(game,displayPoint,leap,slamPlan,jumpPlan)??swingGuide(game,marker,displayPoint))
     const crosshair=!impact&&precisionPose(game,displayPoint)
     if(renderer){
       placeAreas(areas)
@@ -2396,6 +2399,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const charge=game.input.chargeGuide
     const strikeGuide=player.hero.id===166?chargeStrikeGuide(game,hidden):undefined
     const strikeTimer=player.hero.id===166?chargeStrikeTimer(game,hidden,strikeGuide):undefined
+    const tremor=!impact&&player.hero.id===105?tremorGuide(game,hidden,jumpPlan,flashPoint):undefined
     const magma=!impact&&player.hero.id===105?magmaGuide(game,hidden,slamPlan):undefined
     const whirl=whirlAim(game,hidden),rotations=whirlTimers(game,hidden,flashPoint,strikeTimer)
     const threats=threatSnapshot(t,flashPoint,leap??vault)
@@ -2825,7 +2829,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         ring(mx,my,magmaCenter*s,'#ffdf94aa',1)
         ring(mx,my,magmaRadius*s*(u.magma.end-t),'#ffe395',2)
       }
-      if(u.tremor){
+      if(u.tremor&&u===player&&tremor){
+        const [cx,cy]=screen(tremor.center)
+        ring(cx,cy,tremorRadius*s,'#ffbf57',2)
+        ring(cx,cy,tremorCenter*s,'#ffe292',1.5)
+        if(Math.hypot(x-cx,y-cy)>s*.3)ring(cx,cy,s*.32,'#fff4c4',2)
+      }else if(u.tremor){
         const ally=u.team===player.team
         ring(x,y,tremorRadius*s,ally?'#ffb64d':'#ff5252',fx.slam?1:2)
         ring(x,y,tremorCenter*s,ally?'#ffdf94':'#ff9684',1)
@@ -3002,7 +3011,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(brand)for(const {target,p} of brand.path)markStride(target,p,true)
     if(advance?.target&&game.input.dashPath.point)markStride(advance.target,game.input.dashPath.point,true)
     if(vault?.track)markStride(vault.target,vault.impact,true)
-    const trails=shotGuide?.trails||judgment?.trails||leapHit?.trails||tempest?.trails||whirl?.trails||magma?.trails||charge?.trails
+    const trails=shotGuide?.trails||judgment?.trails||leapHit?.trails||tempest?.trails||whirl?.trails||magma?.trails||tremor?.trails||charge?.trails
     if(trails)for(const {target,p,inside} of trails)markStride(target,p,inside)
     if(strikeTimer&&strikeTimer.point!==strikeTimer.target)
       markStride(strikeTimer.target,strikeTimer.point,!strikeTimer.miss)
@@ -3549,7 +3558,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const danger=drawWarnings(occupied,hints?.risk)
     // Ground labels stay close to their targets even if the health bar
     // is above the viewport. Keep clear of controls, heroes and warnings.
-    function groundLabel(point,text,color,offset){
+    function groundLabel(point,text,color,offset,defer){
       const [x,y]=hudPoint(point)
       if(x<0||x>w||y<0||y>h)return
       const label={x,y,text,color},taken=occupied.concat(barControls)
@@ -3558,7 +3567,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       hud.font='bold 12px HoK'
       hud.textAlign='center'
       hud.textBaseline='middle'
-      aimMarkers(hud,[label],offset,w,h,taken)
+      placeMarkers(hud,[label],offset,w,h,taken)
+      if(defer)defer.push(label)
+      else paintMarkers(hud,[label])
       hud.restore()
       if(label.place)occupied.push(taken.at(-1))
     }
@@ -3965,9 +3976,28 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       }
       drawBounceGuide(chain,ctx,hud,screen,hudPoint,ring,s,w,h,taken)
     }
+    // Reserve the destination warning before fitting damage estimates.
+    // A queued leap can land directly beneath an enemy health bar.
+    const landingBadges=landingPlan&&[]
+    if(landingPlan){
+      const {point,state}=landingPlan
+      const color=state==='clear'?'#93ffe2':state==='partial'?'#ffd282':'#ff9987'
+      ring(...screen(point),s,color,2)
+      // Keep the label beyond the tip when aiming up through our HP bar.
+      const [x,y]=hudPoint(point),[,py]=hudPoint(player)
+      // Preserve the landing ring when the preferred row is occupied.
+      occupied.push({left:x-s-2,right:x+s+2,top:y-s*aspect-2,bottom:y+s*aspect+2})
+      const offset=y<py-s&&y>56?-Math.max(44,2*s):1.4*s
+      for(const text of landingPlan.labels)groundLabel(point,text,color,offset,landingBadges)
+      // Reserve the landing caption before placing any nearby ally badges.
+      if(bombLanding)for(const ally of blastAllies(game,player,flashPoint)){
+        ring(...screen(ally),1.6*s,'#ff8970',3)
+        groundLabel(ally,'Blast','#ffab98',1.35*s)
+      }
+    }
     const ice=groundAim&&player.hero.id===152&&icePreview(game,hidden)
     if(pierce)for(const {target,p,inside} of pierce.trails)markStride(target,p,inside)
-    if(pierce||ice?.length||clock?.center||tempest||whirl||magma?.contacts.length||advance?.target){
+    if(pierce||ice?.length||clock?.center||tempest||whirl||magma?.contacts.length||tremor?.contacts.length||advance?.target){
       const taken=occupied.concat(barControls),labels=[]
       const reserve=(x,y)=>taken.push({left:x-s*.6,right:x+s*.6,top:y-1.8*s,bottom:y+s*.3})
       reserve(...hudPoint(player))
@@ -3982,7 +4012,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           reserve(x,y)
           labels.push({x,y,text:label,color})
         }
-      }else if(tempest||whirl||magma)for(const {target,label,color,count,remaining} of (tempest||whirl||magma).contacts.values()){
+      }else if(tempest||whirl||magma||tremor)for(const {target,label,color,count,remaining} of (tempest||whirl||magma||tremor).contacts.values()){
         ring(...screen(target),s*(target.hero?1.4:.85),color,count===2?3:2)
         if(!target.hero&&target!==game.input.castTarget&&remaining>0)continue
         const [x,y]=hudPoint(target)
@@ -4035,22 +4065,6 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       aimMarkers(hud,labels,s*1.3,w,h,taken)
       hud.restore()
     }
-    if(landingPlan){
-      const {point,state}=landingPlan
-      const color=state==='clear'?'#93ffe2':state==='partial'?'#ffd282':'#ff9987'
-      ring(...screen(point),s,color,2)
-      // Keep the label beyond the tip when aiming up through our HP bar.
-      const [x,y]=hudPoint(point),[,py]=hudPoint(player)
-      // Preserve the landing ring when the preferred row is occupied.
-      occupied.push({left:x-s-2,right:x+s+2,top:y-s*aspect-2,bottom:y+s*aspect+2})
-      const offset=y<py-s&&y>56?-Math.max(44,2*s):1.4*s
-      for(const text of landingPlan.labels)groundLabel(point,text,color,offset)
-      // Reserve the landing caption before placing any nearby ally badges.
-      if(bombLanding)for(const ally of blastAllies(game,player,flashPoint)){
-        ring(...screen(ally),1.6*s,'#ff8970',3)
-        groundLabel(ally,'Blast','#ffab98',1.35*s)
-      }
-    }
     if(rotations||strikeTimer){
       // The next target's feet can sit directly under the Flash arrow.
       // Reserve all the contact rings before placing the first timer.
@@ -4086,16 +4100,26 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       aimMarkers(hud,labels,s*1.3,w,h,taken)
       hud.restore()
     }
+    // Draw destination text above the target rings and their leaders.
+    if(landingBadges?.length){
+      hud.save()
+      hud.font='bold 12px HoK'
+      hud.textAlign='center'
+      hud.textBaseline='middle'
+      paintMarkers(hud,landingBadges)
+      hud.restore()
+    }
     drawEdges(edgeSlots,t)
     pass?.draw(projection)
     saveBarFrame(hidden)
     if(flat&&adaptive&&ending==null)adaptive.painted()
     return {healing,healingAim,smiteAim,smiteIdle,timing,finish,pursuit,flashGuide:flashPoint&&landingPlan,
+      tremorHint:tremor?.description,tremorFlash:flashPoint?tremor?.description:undefined,
       magmaHint:magma?.description,whirlHint:whirl?.description??(!flashPoint?rotations?.description:undefined),
       whirlFlash:flashPoint?rotations?.description:undefined,
       brandHint:brand?.description,strikeGuide:strikeTimer??strikeGuide,dashHint:tempest?.description??advance?.description,
       vaultHint:vaultHit?.label?vaultHit.label+' · '+vaultHit.hint:vaultHit?.hint,
-      echoHint:echo?.hint,shotHint:longShot?.forecast?shotCaption(longShot.forecast):blast?.hint??leapHit?.hint??vaultHit?.hint??brand?.hint??tempest?.hint??advance?.hint??whirl?.hint??magma?.hint??charge?.hint??echo?.hint}
+      echoHint:echo?.hint,shotHint:longShot?.forecast?shotCaption(longShot.forecast):blast?.hint??leapHit?.hint??vaultHit?.hint??brand?.hint??tempest?.hint??advance?.hint??whirl?.hint??magma?.hint??tremor?.hint??charge?.hint??echo?.hint}
   }
   function dewIcon(y){
     const size=flowers?Math.max(23,s):Math.max(23,s*1.85)
