@@ -36,14 +36,22 @@ export function kaizerFlatMove(u,t){
   return rested+(u.armorUntil>t?50:0)
 }
 
+// Both a real throw and the held guide freeze this form and its
+// attack bonus at cast time, even if the armor expires mid-flight.
+export function brandShot(u,t,v,duration,hit,restore){
+  const armored=u.armorUntil>t,rank=u.ranks[0]-1
+  const bonus=(u.bonus?.attack||0)+armorAttack(u,t)
+  return {u,dx:v.x,dy:v.y,release:advanceTime(t,brandRelease),left:brandDistance,
+    box:brandBoxes[Number(armored)],seen:new Set(),rate:.15+.03*rank,
+    damage:bladeDamage(rank,bonus),heal:350+70*rank+.05*(u.bonus?.health||0),
+    refund:.3*duration,hit,restore,armored}
+}
+
 export function castKaizer(g,u,i,{start,v,shift,hit,color,restore}){
   const rank=u.ranks[i]-1,t=g.time,baseBonus=u.bonus?.attack||0,bonus=baseBonus+armorAttack(u,t)
   if(!i){
     u.busy=advanceTime(t,brandRecovery)
-    const box=brandBoxes[Number(u.armorUntil>t)]
-    u.blade={u,dx:v.x,dy:v.y,release:advanceTime(t,brandRelease),left:brandDistance,box,seen:new Set(),rate:.15+.03*rank,
-      damage:bladeDamage(rank,bonus),heal:350+70*rank+.05*(u.bonus?.health||0),
-      refund:.3*(u.cd[0]-t),hit,restore,armored:u.armorUntil>t}
+    u.blade=brandShot(u,t,v,u.cd[0]-t,hit,restore)
     return
   }
   if(i===1){
@@ -120,9 +128,13 @@ export function brandNeighbor(g,b,from,skip){
     .sort((a,c)=>distance(a,from)-distance(c,from))[0]
 }
 
-function bounce(g,b,e){
+function landBrand(g,b,e){
+  return !(e.immune>g.time)&&b.hit(e,1,0,0,false,b.damage)
+}
+
+function bounce(g,b,e,land){
   const {u,seen}=b
-  if(e.immune>g.time||!b.hit(e,1,0,0,false,b.damage)){
+  if(!land(g,b,e)){
     if(!seen.size)u.blade=null
     else b.target=u
     return
@@ -137,7 +149,7 @@ function bounce(g,b,e){
   b.life=b.target.life
 }
 
-export function advanceBlade(g,u,dt){
+export function advanceBlade(g,u,dt,land=landBrand){
   const b=u.blade
   if(g.time+1e-8<b.release)return
   if(b.x==null){b.x=u.x;b.y=u.y}
@@ -149,7 +161,7 @@ export function advanceBlade(g,u,dt){
       const contact=intercept(g,b,reach,b.box,g.units.filter(e=>unit(e)&&!e.returning&&!(e.untargetableUntil>g.time)))
       const d=contact?.distance??reach
       b.x+=b.dx*d;b.y+=b.dy*d;b.left-=d;left-=d/brandSpeed
-      if(contact)bounce(g,b,contact.first)
+      if(contact)bounce(g,b,contact.first,land)
       else{
         if(b.left<=1e-8)u.blade=null
         return
@@ -167,7 +179,7 @@ export function advanceBlade(g,u,dt){
         return
       }
       left-=d/speed
-      if(target!==u)bounce(g,b,target)
+      if(target!==u)bounce(g,b,target,land)
       else{
         b.restore(g,u,b.heal)
         u.cd[0]=Math.max(g.time,advanceTime(u.cd[0],-b.refund))

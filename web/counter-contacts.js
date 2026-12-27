@@ -57,7 +57,7 @@ function splashes(g,u,contact,tempest,add,include){
 
 // Minions and monsters cannot reflect. Their health still limits how
 // much lifesteal can save the attacker from an indirect return.
-function farmHits(g,v,hits){
+export function farmHits(g,v,hits){
   let hp=v.hp
   const events=[]
   for(const hit of hits){

@@ -613,6 +613,10 @@ If you lock a hero before holding Daji’s second skill or the ultimate of Conso
 
 The crosshair marks where you aimed. The gold ring shows which enemy will receive the skill. **Target lost · Aim again** means the mark expired. Lift to cancel or swipe to select a new target. A replacement enemy cannot take the cast while you hold still. During a short stun the queued skill keeps the same enemy. It cancels if that enemy dies, disappears or leaves the aimed region, even briefly.
 
+Hold Kaizer’s **Vortex Brand** to see up to four numbered hits. The gold ring marks the first target. Dashed links show the next bounces. Each label estimates HP lost after shields and defenses. **Lead aim** uses visible movement to predict where the blade will meet each runner. A hidden unit can change the order.
+
+**Catch in** assumes Kaizer stays at the casting spot. The estimate includes healing if he’s missing HP. Blocking the first hit prevents the return. A block later in the chain sends the blade back early. Once the blade turns back, the **Catch** countdown follows Kaizer’s movement. Catching it refunds 30% of the original cooldown. **Out of reach** means he needs to move toward the blade before it expires.
+
 Hold **Vaulting Shot** on a hero in range. **Stun in 0.3s** marks first contact. The caption shows how many bolts Consort Yu will fire and the target’s estimated HP after the volley. **No stun** means the target can resist the control and still take damage. **Shroud · No bolts** means the leap would be blocked. A queued cast includes the wait in the timer and uses attack speed at takeoff.
 
 With **Lead moving targets** on, the dotted line follows the target’s visible stride to the projected contact point. The forecast assumes they keep that heading, accounting for the stun and slow. A dash, a new shield or a turn can change the result.

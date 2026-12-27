@@ -1,5 +1,6 @@
 import {damageDirections} from './damage-direction.js'
 import {echoGuide,drawEchoGuide} from './echo-guide.js'
+import {brandAim,brandReturn} from './brand-aim.js'
 import {vaultWarning} from './vault-danger.js'
 import {vaultPlan} from './vault-plan.js'
 import {vaultForecast} from './vault-forecast.js'
@@ -99,7 +100,7 @@ import {overheadTimer} from './sun-clock.js'
 import {hymnRadius,hymnInterval,tuneRadius,tuneInterval} from './song-timing.js'
 import {earwormChain} from './cai-yan.js'
 import {notePreview} from './note-aim.js'
-import {drawNoteGuide} from './note-guide.js'
+import {drawBounceGuide} from './note-guide.js'
 import {notePoint} from './note-trail.js'
 import {slingPoint} from './gao.js'
 import {purifyBlast} from './purify.js'
@@ -2220,6 +2221,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(hudMoved||enemyHud?.moved)measureHud()
     const shotGuide=globalGuide(game,hidden),longShot=shotGuide?.hit
     const leap=leapPlan(game,hidden),leapHit=leapForecast(game,leap,hidden)
+    const brand=brandAim(game,hidden)
     const vault=vaultPlan(game,hidden),vaultHit=vaultForecast(game,vault)
     const judgment=judgmentPreview(game,hidden)
     const impact=longShot||judgment
@@ -2962,6 +2964,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         ctx.strokeStyle=color;ctx.lineWidth=thickness;ctx.stroke()
       }else ring(...screen(v),s*(strong?1.6:1.25),color,thickness)
     }
+    if(brand)for(const {target,p} of brand.path)markStride(target,p,true)
     if(vault?.track)markStride(vault.target,vault.impact,true)
     const trails=shotGuide?.trails||judgment?.trails||leapHit?.trails
     if(trails)for(const {target,p,inside} of trails)markStride(target,p,inside)
@@ -3152,7 +3155,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const ctx=hud
       const impactHit=longShot?.target===b.u?longShot.forecast:longShot?.splash?.get(b.u)??blast?.splash.get(b.u)
       const boltHit=vaultHit?.remaining!=null&&vault.target===b.u?vaultHit:undefined
-      drawHealth(ctx,b,impactHit??boltHit??leapHit?.splash?.get(b.u)??finishers?.find(hit=>hit.target===b.u))
+      const bladeHit=brand?.path.find(hit=>hit.target===b.u&&hit.remaining!=null)
+      drawHealth(ctx,b,impactHit??boltHit??bladeHit??leapHit?.splash?.get(b.u)??finishers?.find(hit=>hit.target===b.u))
       if(b.timer)fx.time.timer(ctx,b.timer,b.x,b.y-b.timerTop,reduced.matches)
       attributes.draw(ctx,b)
       will?.draw(ctx,b)
@@ -3778,7 +3782,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       if(player.hero.id===193){
         const form=Number(player.armorUntil>t)
         if(spec===shape(player.hero,0)){
-          const box=brandBoxes[form]
+          const box=brand?.box??brandBoxes[form]
           spec={...spec,reach:brandDistance+box.front,width:box.radius}
         }else if(spec===shape(player.hero,1)&&path){
           const {reach,width}=tempestZones[form]
@@ -3786,7 +3790,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         }
       }
       // A second Thunderblaze begins where the first dash will stop.
-      const launch=player.hero.id===537&&path?.origin||player
+      const launch=brand?.origin||player.hero.id===537&&path?.origin||player
       if(path){
         if(launch!==player&&dist(launch,player)>.1)ring(...screen(launch),s*.65,'#9defff',2)
         const length=Math.hypot(path.end.x-launch.x,path.end.y-launch.y)
@@ -3889,7 +3893,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         const path=earwormChain(game,player,aim,e=>hidden.has(e))
         const first=path[0]?.target
         if(first)ring(...screen(first),s*(first.hero?1.65:1.18),'#ffda72',3)
-        drawNoteGuide(path,ctx,hud,screen,hudPoint,ring,s,w,h,occupied.concat(barControls))
+        drawBounceGuide(path,ctx,hud,screen,hudPoint,ring,s,w,h,occupied.concat(barControls))
       }
       if(game.input.collision&&collisionIcon.naturalWidth){
         const [x,y]=screen(game.input.collision)
@@ -3898,15 +3902,18 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         ctx.drawImage(collisionIcon,x-width/2,y-height,width,height)
       }
     }
-    if(notes?.path.length){
-      const first=notes.path[0].target
+    const returning=brandReturn(game)
+    if(returning)groundLabel(player,returning,'#97ffea',1.7*s)
+    const chain=brand?.path??notes?.path
+    if(chain?.length){
+      const first=chain[0].target
       ring(...screen(first),s*(first.hero?1.65:1.18),'#ffda72',3)
       const taken=occupied.concat(barControls)
-      for(const target of new Set([player,...notes.path.map(hit=>hit.target)])){
+      for(const target of new Set([player,...chain.map(hit=>hit.target)])){
         const [x,y]=hudPoint(target)
         taken.push({left:x-s*.65,right:x+s*.65,top:y-s*1.8,bottom:y+s*.35})
       }
-      drawNoteGuide(notes.path,ctx,hud,screen,hudPoint,ring,s,w,h,taken)
+      drawBounceGuide(chain,ctx,hud,screen,hudPoint,ring,s,w,h,taken)
     }
     const ice=groundAim&&player.hero.id===152&&icePreview(game,hidden)
     if(pierce)for(const {target,p,inside} of pierce.trails)markStride(target,p,inside)
@@ -3985,8 +3992,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     saveBarFrame(hidden)
     if(flat&&adaptive&&ending==null)adaptive.painted()
     return {healing,healingAim,smiteAim,smiteIdle,timing,finish,pursuit,flashGuide:flashPoint&&landingPlan,
+      brandHint:brand?.description,
       vaultHint:vaultHit?.label?vaultHit.label+' · '+vaultHit.hint:vaultHit?.hint,
-      echoHint:echo?.hint,shotHint:longShot?.forecast?shotCaption(longShot.forecast):blast?.hint??leapHit?.hint??vaultHit?.hint??echo?.hint}
+      echoHint:echo?.hint,shotHint:longShot?.forecast?shotCaption(longShot.forecast):blast?.hint??leapHit?.hint??vaultHit?.hint??brand?.hint??echo?.hint}
   }
   function dewIcon(y){
     const size=flowers?Math.max(23,s):Math.max(23,s*1.85)

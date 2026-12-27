@@ -19,7 +19,7 @@ export function noteGuide(path){
   return {marks:[...marks.values()],links}
 }
 
-export function drawNoteGuide(path,ctx,hud,screen,hudPoint,ring,s,w,h,taken){
+export function drawBounceGuide(path,ctx,hud,screen,hudPoint,ring,s,w,h,taken){
   const moving=path[0]?.step!=null
   if(!moving&&path.length<2&&!path[0]?.blocked)return
   const {marks,links}=noteGuide(path)
