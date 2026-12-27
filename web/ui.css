@@ -4932,14 +4932,21 @@ dialog.touchEditor[open]{
 #prepick span{display:flex;align-items:center;gap:.23em;font-size:.93em}
 #prepick img{width:1.24em;height:1.24em}
 #prepick i{font-style:normal;color:#e5edf7}
-dialog:has(.prepick){width:min(96vw,1000px);max-height:min(96dvh,var(--safe-height));font-size:clamp(13px,min(1.65vw,2.45dvh),18px);padding:.85em 1.2em;background:linear-gradient(125deg,#1a4268,#0d233e 62%,#061628)}
+dialog:has(.prepick){container-type:inline-size;width:min(96vw,1000px);max-height:min(96dvh,var(--safe-height));font-size:clamp(13px,min(1.65vw,2.45dvh),18px);padding:.85em 1.2em;background:linear-gradient(125deg,#1a4268,#0d233e 62%,#061628)}
 .prepick button,.prepick h2{margin:0}
 .prepick header,.prepick footer,.prepBody,.prepRow,.starters,.prepHead{display:flex;align-items:center}
 .prepick header{justify-content:space-between;border-bottom:1px solid #87b8e040;padding-bottom:.5em}
 .prepick h2{font:1.5em Display,HoK}
 .prepick .dismiss{font-size:1.5em;padding:.1em .6em}
 .prepBody{gap:2%;justify-content:space-evenly}
-.prepick .laneMap{width:min(42%,56dvh)}
+.prepick .laneMap{container-type:inline-size;width:min(42%,56dvh)}
+/* Keep adjacent pin labels separate when the map shrinks. */
+@container (max-width:20em){
+ .prepick .laneMap span{padding:0 .2em}
+ .prepick [data-map="1"] span{left:15%}
+ .prepick [data-map="2"] span{left:85%}
+ .prepick [data-map="3"] span{left:25%}
+}
 .prepChoices{width:56%;max-width:34em;--label:38%}
 .prepHead,.prepRow{gap:2%;padding:.32em 0}
 .prepHead{font-size:.92em;color:var(--pale);padding-top:.9em}
@@ -4971,23 +4978,39 @@ dialog:has(.prepick){width:min(96vw,1000px);max-height:min(96dvh,var(--safe-heig
  .prepick footer .gold,.prepick footer #heroLane{min-width:0;flex:1.4}
  .prepStatus{min-height:3.5em}
 }
-@media(max-width:375px){
+@container (max-width:520px){
+ .prepick .laneMap{display:none}
+ .prepChoices{flex:1}
+}
+@container (max-width:340px){
  .prepRow>button{font-size:11px;padding-left:9%}
  .prepChoices{--label:36%}
  .prepRow>button strong{right:2%}
 }
-@media(max-height:490px) and (orientation:landscape){
- dialog:has(.prepick){font-size:12px;padding:.3em .75em}
+/* Reserve the footer and status before sizing all five lane rows.
+   Use the space left inside the safe area, including on square screens. */
+@media(max-height:590px) and (min-aspect-ratio:2/3){
+ dialog:has(.prepick){font-size:12px;padding:.3em .75em;height:min(96dvh,var(--safe-height),380px)}
+ .prepick{height:100%;display:grid;grid-template-rows:auto 1fr auto auto}
  .prepick header{padding-bottom:.2em}
  .prepick .dismiss{font-size:1.25em}
- .prepChoices{max-width:31em}
- .prepick .laneMap{width:min(38%,62dvh)}
+ .prepBody{container-type:size}
+ .prepChoices{display:grid;grid-template-rows:auto repeat(5,minmax(0,1fr));height:100%;max-width:31em}
+ .prepick .laneMap{width:min(38%,98cqh)}
  .prepHead,.prepRow{padding:.08em 0}
- .prepRow>button{min-height:30px;aspect-ratio:4.35}
- .starters button{max-width:min(11dvh,18.4%)}
+ .prepRow>button{min-height:0;height:min(100%,38px);aspect-ratio:auto}
+ .starters{height:100%;container-type:inline-size}
+ .starters button{flex:none;height:min(100%,18.4cqw)}
  .prepStatus{min-height:2em}
  .prepick footer{padding-top:.3em}
  .prepick footer button{min-height:32px;padding-block:.3em}
+ @container (max-width:350px){
+   .prepStatus{min-height:2.6em}
+ }
+ @container (max-height:168px){
+   .prepHead{display:none}
+   .prepChoices{grid-template-rows:repeat(5,minmax(0,1fr))}
+ }
 }
 
 /* Leave the skill buttons and their upgrade shortcuts unobstructed. */

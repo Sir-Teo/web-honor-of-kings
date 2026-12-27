@@ -17,18 +17,45 @@ async function run(){
         const clipped=await p.evaluate(()=>{
           const d=document.querySelector('dialog')
           const {top,left,right,bottom}=d.getBoundingClientRect()
-          const outside=[...d.querySelectorAll('button')].some(b=>{
+          const bad=[],pins=[]
+          for(const b of d.querySelectorAll('button,.laneMap span,.prepStatus')){
             const r=b.getBoundingClientRect()
-            return r.width&&(r.top<top-1||r.left<left-1||r.right>right+1||r.bottom>bottom+1)
-          })
-          return outside||d.scrollHeight>d.clientHeight+1||d.scrollWidth>d.clientWidth+1
+            if(!r.width)continue
+            const name=b.id||b.title||b.textContent
+            if(r.top<top-1||r.left<left-1||r.right>right+1||r.bottom>bottom+1)bad.push(name+' clipped')
+            if(b.tagName==='BUTTON'&&!b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))
+              bad.push(name+' blocked')
+            if(b.matches('.laneMap span')){
+              for(const [other,s] of pins)if(Math.min(r.right,s.right)>Math.max(r.left,s.left)&&
+                Math.min(r.bottom,s.bottom)>Math.max(r.top,s.top))bad.push(name+' overlaps '+other)
+              pins.push([name,r])
+            }
+          }
+          if(d.scrollHeight>d.clientHeight+1||d.scrollWidth>d.clientWidth+1)bad.push('scroll')
+          return bad
         })
-        assert.equal(clipped,false)
+        const size=p.viewportSize()
+        assert.deepEqual(clipped,[],size.width+'×'+size.height+' Lane Pre-pick')
       }
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await open()
       await p.waitForFunction(()=>document.querySelectorAll('.starters button').length===21&&[...document.querySelectorAll('.prepick img')].every(i=>i.naturalWidth))
       await fit()
+      // Keep the same dialog open across rotations, then complete the
+      // selection and tap Confirm at the smallest size without scrolling.
+      if(width===320){
+        for(const [w,h,x=0,y=0] of [[320,320],[430,430],[500,501],[568,320,24,14],
+          [640,360,42,11],[740,260,0,10],[320,260]]){
+          await p.setViewportSize({width:w,height:h})
+          await p.evaluate(([x,y])=>{
+            const style=document.documentElement.style
+            style.setProperty('--safe-insets',y+'px '+x+'px')
+            style.setProperty('--safe-width','calc(100vw - '+2*x+'px)')
+            style.setProperty('--safe-height','calc(100dvh - '+2*y+'px)')
+          },[x,y])
+          await fit()
+        }
+      }
       await select('2',width>640?'[data-map="1"]':'[data-lane=jungle]')
       assert.ok(await p.isDisabled('#saveLanes'))
       await press('[data-starter="167"]')
@@ -40,6 +67,7 @@ async function run(){
       await p.waitForFunction(()=>[...document.querySelectorAll('.prepRow>button img')].every(i=>i.complete&&i.naturalWidth===264))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/prepick'+width+'.jpg'})
       await press('#saveLanes')
+      if(width===320)await p.setViewportSize({width,height})
       const saved={order:['Clash Lane','Jungle'],fill:false,starters:{Jungle:167,'Clash Lane':123}}
       assert.deepEqual(await plan(),saved)
       await p.reload()
