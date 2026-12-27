@@ -24,7 +24,7 @@ async function check(browser,width,height,id,own=false){
     const c=CanvasRenderingContext2D.prototype,{fillText,drawImage,stroke}=c
     window.guides=[]
     c.fillText=function(label,...args){
-      if(/pulses? left$/.test(label))guides.push(label)
+      if(/pulses? left$|^After Shroud · /.test(label))guides.push(label)
       return fillText.call(this,label,...args)
     }
     c.stroke=function(...args){
@@ -119,6 +119,11 @@ async function check(browser,width,height,id,own=false){
     await p.waitForSelector(button+'[data-block]')
     assert.match(await p.getAttribute(button,'aria-description'),hammer?/Guard physical hit/:/Block Take It for a Spin/)
     await press(button)
+    if(!hammer){
+      const guarded=await step(0)
+      assert.ok(guarded.some(s=>s.startsWith('After Shroud · ')),guarded.join(', '))
+      await capture('shroud')
+    }
     const hit=await step(hammer?12:18)
     await capture('hit')
     assert.ok(hit.includes(hammer?'Hammer edge · 7 pulses left':'Mech spin · 5 pulses left'),hit.join(', '))

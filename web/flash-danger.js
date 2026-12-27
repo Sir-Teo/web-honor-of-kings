@@ -9,14 +9,11 @@ import {judgmentImpact} from './judgment.js'
 import {blastProtected,flashTooLate} from './blast-danger.js'
 import {spellLanding} from './ground-danger.js'
 import {inSight} from './vision.js'
-import {impactCountdown,impactTime} from './match-clock.js'
-import {clawArea,clawContact,slamContact,slamRadius} from './mech-timing.js'
-import {coversStrike} from './strike-shapes.js'
-import {dist} from './kits.js'
+import {impactCountdown} from './match-clock.js'
 import {fanPath,fanArrival} from './fan-contacts.js'
 import {beamHits,beamGap,pulsesLeft,pulseAt} from './beam.js'
 import {whirlContacts} from './whirl-contacts.js'
-import {spinFrames,spinPower,visibleSpin,exposedToSpin} from './spin-contacts.js'
+import {spinFrames,spinPower,visibleSpin,exposedToSpin,physicalSpinFrames,spinExposure} from './spin-contacts.js'
 import {fireLaneHit,barrageHits} from './barrage-contacts.js'
 import {cinderContact,cinderFrames,cinderHits} from './cinder-contacts.js'
 
@@ -65,8 +62,7 @@ function movingSpells(g,h,point,consider){
       const {first}=barrageHits(h,times)
       compare('beam','In beam',beamGap(u,h)<=0?first:null,beamGap(u,point)<=0?first:null)
     }
-    const smash=u.claw||u.mechJump
-    if(visibleSpin(g,u,h)||smash&&!g.concealed(u,h.team)&&inSight(g,u,h.team,h)){
+    if((u.whirls||u.warrior)&&visibleSpin(g,u,h)){
       if(u.whirls){
         const first=p=>whirlContacts(g,u,h,p).find(f=>!f.blocked)
         const after=first(point)
@@ -74,33 +70,17 @@ function movingSpells(g,h,point,consider){
         continue
       }
       const frames=spinFrames(g,u)??[]
-      if(u.warrior){
-        const first=p=>frames.find(f=>exposedToSpin(h,f)&&spinPower(f,p))
-        const before=first(h),after=first(point)
-        compare(before?.blast?'blast':'burn',after?.blast?'In blast':'In burn',before?.at,after?.at)
-        continue
-      }
-      // Overcharge can land during a spin. A single Shroud must not
-      // erase both the slam and a later pulse outside its immunity.
-      if(smash){
-        const at=impactTime(t,smash.start+(u.claw?clawContact:slamContact)-t)
-        frames.unshift({at,smash})
-        frames.sort((a,b)=>a.at-b.at)
-      }
-      function first(p){
-        const hits=frames.filter(f=>{
-          if(h.immune>f.at)return false
-          if(!f.smash)return spinPower(f,p)
-          return u.claw?coversStrike(clawArea,u,smash.face,p):dist(smash,p)<=slamRadius
-        })
-        const at=barrageHits(h,hits.map(f=>f.at)).first
-        return hits.find(f=>f.at===at)
-      }
+      const first=p=>frames.find(f=>exposedToSpin(h,f)&&spinPower(f,p))
       const before=first(h),after=first(point)
-      const name=u.claw?'Robo Smash':'slam'
-      const edge=after?.hammer&&spinPower(after,point)>after.spin.power
-      compare(before?.smash?name:'spin',after?.smash?'In '+name:edge?'Hammer edge':'In spin',before?.at,after?.at)
+      compare(before?.blast?'blast':'burn',after?.blast?'In blast':'In burn',before?.at,after?.at)
     }
+  }
+  const physical=physicalSpinFrames(g,h)
+  if(physical){
+    const before=spinExposure(h,physical).contact,after=spinExposure(h,physical,point).contact
+    const name=f=>f.smash?(f.claw?'Robo Smash':'slam'):'spin'
+    const edge=after?.hammer&&spinPower(after,point)>after.spin.power
+    compare(before&&name(before),edge?'Hammer edge':after&&'In '+name(after),before?.at,after?.at)
   }
 
   if(!g.fireballs.length&&!g.cinders.length)return

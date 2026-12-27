@@ -1306,7 +1306,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const {move,attack}=game.input
     const aiming=!!game.input.preview||player.hero.id===105&&[0,2].includes(game.input.bufferedSkill?.i)
     if(!game.practice&&!game.replay&&defenseCache.t===t&&defenseCache.px===player.x&&defenseCache.py===player.y&&
-       defenseCache.hp===player.hp&&defenseCache.fx===fx&&defenseCache.fy===fy&&defenseCache.warn===warn){
+       defenseCache.hp===player.hp&&defenseCache.shroud===player.shroud&&defenseCache.immune===player.immune&&
+       defenseCache.invulnerable===player.invulnerable&&defenseCache.fx===fx&&defenseCache.fy===fy&&defenseCache.warn===warn){
       // Dash paths, leap targets and cancel gestures can all change
       // between ticks. Refresh their warning and clear it on release.
       if(active&&warn&&(aiming||defenseCache.aiming))defenseCache.tower=towerDanger(game,flashPoint,leap)
@@ -1319,6 +1320,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       return defenseCache
     }
     defenseCache.mx=move.x;defenseCache.my=move.y;defenseCache.attack=attack
+    defenseCache.shroud=player.shroud;defenseCache.immune=player.immune;defenseCache.invulnerable=player.invulnerable
     defenseCache.t=t;defenseCache.px=player.x;defenseCache.py=player.y;defenseCache.hp=player.hp
     defenseCache.fx=fx;defenseCache.fy=fy;defenseCache.warn=warn
     defenseCache.aiming=aiming
@@ -1685,6 +1687,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         }else{
           const title=first.hammer?(edge?'Hammer edge':'Hammer'):'Mech spin'
           labels.push(title+' · '+pulseLabel(count))
+          if(danger.blocked)labels.push('After Shroud · '+impactCountdown(first.at,t))
         }
         exitMarker??=drawExitMarker(px,py,exit)
         if(first.hammer&&first.center!==first.u){

@@ -1,4 +1,4 @@
-import {spinFrames,spinPower,visibleSpin,escapesSpin,spinSource,exposedToSpin} from './spin-contacts.js'
+import {spinFrames,spinPower,visibleSpin,escapesSpin,spinSource,exposedToSpin,physicalSpinFrames,spinExposure} from './spin-contacts.js'
 import {dist} from './kits.js'
 import {clearLine} from './nav.js'
 import {reacted} from './difficulty.js'
@@ -7,7 +7,7 @@ import {exposed} from './bot-common.js'
 
 // Evaluate the actual contacts along each escape. An attempted escape
 // through Wuyan's rim can cost more HP than staying inside for one hit.
-function escape(g,h,frames,standing,manual){
+function escape(g,h,{frames,standing,physical},manual){
   // Aim for the outer blast boundary while it is still a threat.
   // Stopping just beyond the smaller burn circle can waste a clean exit.
   const last=frames[0].blast?frames[0]:frames.at(-1)
@@ -26,11 +26,13 @@ function escape(g,h,frames,standing,manual){
     v.d=Math.max(.45,boundary+.45)
     const end={x:h.x+v.x*v.d,y:h.y+v.y*v.d}
     if(!clearLine(h,end)||exposed(g,h,end))continue
-    let cost=0
-    for(const frame of frames){
-      const travel=Math.min(v.d,Math.max(0,frame.at-start)*speed)
-      cost+=spinPower(frame,{x:h.x+v.x*travel,y:h.y+v.y*travel})
+    const position=at=>{
+      const travel=Math.min(v.d,Math.max(0,at-start)*speed)
+      return {x:h.x+v.x*travel,y:h.y+v.y*travel}
     }
+    let cost=0
+    if(physical)cost=spinExposure(h,physical,position).standing
+    else for(const frame of frames)cost+=spinPower(frame,position(frame.at))
     const score=cost+v.d/speed+.01*dist(end,h.spawn)
     if(cost>=standing||score>=best)continue
     best=score
@@ -44,30 +46,36 @@ export function spinDanger(g,h,dt){
   if(g.replay||g.winner!=null||!h.hp||h.teleportGuards||g.practice?.guard.has(h)||
     dt==null&&g.settings.shotWarnings===false)return
   let danger
+  const ready=dt==null?undefined:cast=>reacted(g,h,cast,dt)
+  const physical=physicalSpinFrames(g,h,ready)
+  if(physical){
+    const {contact,first,standing,blocked}=spinExposure(h,physical)
+    if(first&&(!h.recall||h.recall>=contact.at-1e-8)){
+      const frames=physical.filter(f=>!f.smash&&f.u===first.u)
+      const edge=first.hammer&&spinPower(first,h)>first.spin.power
+      danger={frames,first,edge,count:frames.length,standing,physical,blocked}
+    }
+  }
   const heroes=g.heroes
   for(let i=0;i<heroes.length;i++){
     const u=heroes[i]
-    const spin=spinSource(u)
-    if(!spin||!visibleSpin(g,u,h))continue
-    if(dt!=null&&!reacted(g,h,spin,dt))continue
+    if(!(u.whirls||u.warrior)||!visibleSpin(g,u,h))continue
+    if(ready&&!ready(spinSource(u)))continue
     const remaining=spinFrames(g,u,Infinity,undefined,h)
     const frames=remaining?.filter(f=>exposedToSpin(h,f))
     if(!frames?.length||escapesSpin(h,frames))continue
-    let standing=0,first,edge=false
+    let standing=0,first
     for(const frame of frames){
       const damage=spinPower(frame,h)
       if(!damage)continue
-      if(!first){
-        first=frame
-        edge=frame.hammer&&damage>spin.power
-      }
+      first??=frame
       standing+=damage
     }
-    if(first&&(!danger||first.at<danger.first.at))danger={frames,first,edge,count:first.whirl?frames.length:remaining.length,standing}
+    if(first&&(!danger||first.at<danger.first.at))danger={frames,first,edge:false,count:first.whirl?frames.length:remaining.length,standing}
   }
   if(!danger)return
   if(!(h.stun>t||h.beam>t||h.teleport||h.hammerDash||h.mechJump))
-    danger.exit=escape(g,h,danger.frames,danger.standing,dt==null)
+    danger.exit=escape(g,h,danger,dt==null)
   return danger
 }
 

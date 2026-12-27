@@ -1,6 +1,8 @@
 import {whirlContacts,whirlHits} from './whirl-contacts.js'
 import {impactTime} from './match-clock.js'
-import {mechPulseAt,spinRadius,spinTicks} from './mech-timing.js'
+import {clawArea,clawContact,slamContact,slamRadius,mechPulseAt,spinRadius,spinTicks} from './mech-timing.js'
+import {coversStrike} from './strike-shapes.js'
+import {shroudGuardEnd} from './wukong.js'
 import {hammerDuration,hammerLanding,hammerPoint,hammerPulseAt,hammerPowerAt,hurricaneHammer,spinPulses} from './wuyan.js'
 import {dist} from './kits.js'
 import {inSight} from './vision.js'
@@ -65,14 +67,10 @@ export function spinFrames(g,u,horizon=Infinity,aim,h=g.player){
 }
 
 export function spinPower(frame,p){
-  if(frame.hammer){
-    const dx=frame.center.x-p.x,dy=frame.center.y-p.y
-    return dx*dx+dy*dy<=frame.radius**2?hammerPowerAt(frame.spin,Math.hypot(dx,dy)):0
-  }
-  const d=dist(frame.center,p)
-  if(d>frame.radius)return 0
-  if(frame.warrior||frame.whirl)return frame.power
-  return frame.spin.damage
+  if(frame.warrior||frame.whirl)return dist(frame.center,p)<=frame.radius?frame.power:0
+  const dx=frame.center.x-p.x,dy=frame.center.y-p.y
+  if(dx*dx+dy*dy>frame.radius**2)return 0
+  return frame.hammer?hammerPowerAt(frame.spin,Math.hypot(dx,dy)):frame.spin.damage
 }
 
 export function visibleSpin(g,u,h){
@@ -87,23 +85,80 @@ export function exposedToSpin(h,f){
   return !(h.invulnerable>f.at||h.untargetableUntil>f.at||!f.warrior&&h.immune>f.at)
 }
 
+// The mech resolves its claw or slam before its spin. Wuyan follows
+// every mech on a tie, irrespective of the order of the two teams.
+export function physicalSpinFrames(g,h,ready){
+  let frames,sort=false
+  for(const u of g.heroes){
+    const spin=u.mechSpin||u.hurricane,smash=u.claw||u.mechJump
+    if(!(spin||smash)||!u.hp||u.retired||u.team===h.team||
+       g.concealed(u,h.team)||!inSight(g,u,h.team,h))continue
+    if(smash&&(!ready||ready(smash))){
+      const claw=!!u.claw,at=impactTime(g.time,smash.start+(claw?clawContact:slamContact)-g.time)
+      sort=!!frames
+      frames??=[]
+      frames.push({at,smash,claw,u,hammer:false})
+    }
+    if(!spin||ready&&!ready(spin))continue
+    const pulses=spinFrames(g,u)
+    if(!pulses)continue
+    if(!frames)frames=pulses
+    else{frames.push(...pulses);sort=true}
+  }
+  if(sort)frames.sort((a,b)=>a.at-b.at||Number(a.hammer)-Number(b.hammer))
+  return frames
+}
+
+function smashPower(frame,p){
+  const {smash,claw,u}=frame
+  if(claw)return coversStrike(clawArea,u,smash.face,p)?smash.damage:0
+  const dx=smash.x-p.x,dy=smash.y-p.y
+  return dx*dx+dy*dy<=slamRadius**2?smash.damage:0
+}
+
+// Each route gets its own block. Missing the opening pulse can save
+// Shroud for a later one. Walking and Flash never spend the live shield.
+export function spinExposure(h,frames,point=h){
+  let guard=0,contact,first,standing=0,blocked=false
+  for(const f of frames){
+    const {at}=f
+    if(guard>at||h.invulnerable>at||h.untargetableUntil>at)continue
+    // The hammer checks Shroud before physical immunity. Liu Shan
+    // checks in the opposite order, including his empowered basic hit.
+    if(!f.hammer&&h.immune>at)continue
+    const p=typeof point==='function'?point(at):point
+    const power=f.smash?smashPower(f,p):spinPower(f,p)
+    if(!power)continue
+    if(!guard&&h.shroud>at){
+      guard=shroudGuardEnd(at)
+      blocked=!first
+      continue
+    }
+    if(h.immune>at)continue
+    contact??=f
+    if(!f.smash)first??=f
+    standing+=power
+  }
+  return {contact,first,standing,blocked}
+}
+
 // Only a damaging pulse interrupts Recall. A hit on the arrival tick
 // resolves before the hero returns to the fountain.
 export function escapesSpin(h,frames){
   if(!h.recall)return false
-  let shroud=h.shroud
-  for(const f of frames){
-    if(h.recall<f.at-1e-8)return true
-    if(!exposedToSpin(h,f)||!spinPower(f,h))continue
-    if(!f.warrior&&!f.whirl&&shroud>f.at){shroud=0;continue}
-    return false
-  }
-  return true
+  const first=frames[0]
+  const hit=first?.warrior||first?.whirl?
+    frames.find(f=>exposedToSpin(h,f)&&spinPower(f,h)):spinExposure(h,frames).contact
+  return !hit||h.recall<hit.at-1e-8
 }
 
 export function spinThreats(g,u,h,horizon,add){
   const frames=spinFrames(g,u,horizon,undefined,h)
-  if(!frames||escapesSpin(h,frames))return
+  if(!frames)return
+  if(h.recall){
+    const shared=h.shroud>g.time&&(u.mechSpin||u.hurricane)
+    if(escapesSpin(h,shared?physicalSpinFrames(g,h)??frames:frames))return
+  }
   for(const frame of frames){
     const {at,spin,hammer}=frame
     if(frame.whirl){

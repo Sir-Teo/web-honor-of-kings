@@ -806,6 +806,8 @@ Cai Yan’s **Earworm** can hit a unit up to 11 units away. **Bounce risk** coun
 
 **Hammer** and **Mech spin** count the pulses left in Wuyan’s and Liu Shan’s spins. **Hammer edge** warns that the next contact would deal 50% extra damage. The rings move with the caster. During Wuyan’s dash, a red circle shows where the next threatening pulse will land. Follow the chevrons to reduce the damage. The guide updates as heroes move and assumes they hold their positions after a dash.
 
+With Wukong’s **Protective Shroud** active, **After Shroud** counts down to the first spin pulse that can get through. The pulse count still tracks the whole cast. A blocked final pulse needs no escape arrow. Robo Smash and the Overcharge slam can spend the same block before a pulse arrives. A hit exactly 0.2 seconds after the block gets through. Flash checks the attacks again at the landing point.
+
 **Vaulting Shot** counts down to Consort Yu’s first contact. Use Protective Shroud before the timer ends to block the stun and the entire volley. Purify can prevent the stun, but the bolts still follow you. **Still targeted** means Flash won’t break the lock at that destination. After contact, **Vault bolts ×3** means three shots are expected to hit. The timer estimates when the next one will arrive if you stay put. Shroud can’t stop these bolts.
 
 **Excalibur follows** means Arthur’s leap is tracking you. If you aim Flash and see **Still targeted**, the seal will land at your destination. Breaking sight before impact can leave the seal at your last visible position. Stay clear of that circle to avoid the launch and burn.

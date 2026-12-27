@@ -4,9 +4,10 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {dist} from '../web/kits.js'
 import {hammerLanding,hurricaneHammer} from '../web/wuyan.js'
-import {spinFrames,spinPower} from '../web/spin-contacts.js'
+import {spinFrames,spinPower,physicalSpinFrames,spinExposure} from '../web/spin-contacts.js'
 import {evadeSpin,spinDanger} from '../web/spin-danger.js'
-import {incomingHits,incomingFire,teamAid} from '../web/team-aid.js'
+import {flashThreat} from '../web/flash-danger.js'
+import {incomingHits,incomingFire,teamAid,utilityThreats} from '../web/team-aid.js'
 import {windsThreat,shroudThreat} from '../web/defensive-skills.js'
 import {changePracticeHero} from '../web/practice.js'
 
@@ -212,4 +213,101 @@ test('a stun that ends Storm and Stress leaves Hurricane Hammer at the interrupt
   const hp=h.hp
   step(12)
   assert.ok(h.hp<hp)
+})
+
+for(const {id,name,ticks} of casts){
+  test(name+' warns about the first pulse past Shroud and drops the final blocked one',()=>{
+    const {g,h,u,step}=scene(id)
+    assert.ok(g.cast(h,0))
+    const shroud=h.shroud,seed=g.seed
+    const danger=spinDanger(g,h)
+    assert.equal(danger.first.at,ticks[1]/30)
+    assert.equal(danger.blocked,true)
+    assert.equal(danger.count,ticks.length)
+    const damage=spinPower(danger.first,h)
+    assert.equal(danger.standing,damage*(ticks.length-1))
+    assert.equal(h.shroud,shroud)
+    assert.equal(g.seed,seed)
+    step(ticks[0])
+    assert.equal(h.shroud,0)
+    const hp=h.hp+h.shield
+    step(ticks[1]-ticks[0])
+    assert.equal(hp-h.hp-h.shield,damage)
+    step(ticks.at(-1)-ticks[1]-1)
+    h.shroud=g.time+.5
+    assert.equal(spinDanger(g,h),undefined)
+    assert.equal(flashThreat(g,{x:u.x,y:u.y}),undefined)
+    const last=h.hp
+    step()
+    assert.equal(h.hp,last)
+    assert.equal(h.shroud,0)
+  })
+}
+
+test('a claw spending Shroud six ticks before the pulse leaves Recall exposed on arrival',()=>{
+  for(const delay of [3,4,9]){
+    const {g,h,u,step}=scene(114)
+    step(delay)
+    assert.ok(g.cast(u,1,{x:1,y:0}))
+    assert.ok(g.cast(h,0))
+    const next=delay===3?.6:1.1
+    assert.equal(spinDanger(g,h).first.at,next)
+    assert.equal(flashThreat(g,{x:h.x,y:h.y}).at,next)
+    h.recall=.6
+    assert.equal(spinDanger(g,h)?.first.at,delay===3?.6:undefined)
+    assert.equal(utilityThreats(g,h)?.recall,delay===3?.6:undefined)
+    step(18-delay)
+    assert.equal(h.returnedAt===.6,delay!==3)
+    assert.equal(h.shroud,0)
+  }
+})
+
+test('Wuyan and Liu Shan share one block and only visible attacks spend it',()=>{
+  const {g,h,u,step}=scene(117)
+  const mech=g.makeHero(hero(114),u.team,1)
+  Object.assign(mech,{x:50,y:50,ranks:[1,1,1],revealed:30})
+  g.heroes.push(mech)
+  g.units.push(mech)
+  assert.ok(g.cast(mech,2))
+  assert.ok(g.cast(h,0))
+  const seed=g.seed,shroud=h.shroud
+  const dest={x:h.x,y:h.y}
+  // The hammer spends Shroud at .4. The guard expires exactly at .6.
+  assert.equal(spinDanger(g,h).first.u,mech)
+  assert.deepEqual(flashThreat(g,dest),{label:'In spin',at:.6,clear:false})
+  const concealed=g.concealed
+  g.concealed=e=>e===u
+  assert.equal(spinDanger(g,h).first.at,1.1)
+  assert.equal(flashThreat(g,dest).at,1.1)
+  g.concealed=concealed
+  assert.equal(h.shroud,shroud)
+  assert.equal(g.seed,seed)
+  step(12)
+  const protectedHP=h.hp+h.shield
+  step(6)
+  assert.equal(protectedHP-h.hp-h.shield,mech.mechSpin.damage)
+})
+
+test('a missed opening pulse saves the block for a later route contact',()=>{
+  const {g,h}=scene(117)
+  assert.ok(g.cast(h,0))
+  const frames=physicalSpinFrames(g,h)
+  const before=h.shroud
+  const path=at=>at<.8?{x:54,y:50}:h
+  assert.equal(spinExposure(h,frames,path).first.at,1.2)
+  assert.equal(spinExposure(h,frames).first.at,.8)
+  assert.equal(h.shroud,before)
+})
+
+test('physical immunity precedes the mech block check but follows the hammer check',()=>{
+  for(const {id,ticks} of casts){
+    const {g,h,u,step}=scene(id)
+    h.immune=(ticks[0]+1)/30
+    h.shroud=1.5
+    const next=ticks[id===117?1:2]/30
+    assert.equal(spinDanger(g,h).first.at,next)
+    assert.equal(flashThreat(g,{x:u.x,y:u.y}).at,next)
+    step(ticks[0])
+    assert.equal(h.shroud,id===117?0:1.5)
+  }
 })
