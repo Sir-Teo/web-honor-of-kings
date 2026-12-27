@@ -1,3 +1,4 @@
+import {magmaScale} from './lian-po.js'
 import {magmaGuide,magmaPreview} from './magma-aim.js'
 import {damageDirections} from './damage-direction.js'
 import {echoGuide,drawEchoGuide} from './echo-guide.js'
@@ -1589,6 +1590,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       if(zone.inner){
         ctx.setLineDash([5,4])
         ring(x,y,zone.inner*s,'#ffba62',2)
+        if(zone.middle)ring(x,y,zone.middle*s,'#ffd389',1.5)
       }
       ctx.restore()
     }
@@ -1598,7 +1600,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       drawImpactRing(zone,at)
       if(!exitMarker)exitMarker=drawExitMarker(px,py,exit)
       const hint=exit?.partial?' · Leave center':''
-      const title=zone.kind==='timeLapse'?'Lapse blast':name+hint
+      const title=zone.magma?(flashPoint?'Here · ':'')+'Magma '+magmaScale(dist(player,zone))+'×'+
+        (exit?.scale?' → '+exit.scale+'×':''):zone.kind==='timeLapse'?'Lapse blast':name+hint
       if(!ground.landingOnly)labels.push(title+' · '+impactCountdown(at,game.time))
     }
     const warning=threats.field
@@ -2815,7 +2818,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       }
       if(u.bomb)timeZone(u,u.bomb.radius??4,u.bomb.color,u.bomb.until,3,!(u===player&&(purifyAim||bombLanding)))
       if(!fx.time&&u.flux?.until>t)ring(x,y,s*(2+.4*(u.flux.until-t)),'#6bf3ff',2)
-      if(u.magma){
+      if(u.magma&&threats.ground?.zone.magma!==u.magma){
         const [mx,my]=screen(u.magma)
         ring(mx,my,magmaRadius*s,'#ffc35a',2)
         ring(mx,my,magmaMiddle*s,'#ffdf9466',1)

@@ -818,6 +818,8 @@ When you hold or queue **Magma Slam** during Lian Po’s **Burst Ram**, all thre
 
 The slam hits one second later. Its center stays fixed even if you dash back. The labels show the expected damage multiplier at impact, from **2×** in the center through **1.5×** in the middle to **1×** at the edge. With **Lead moving targets** enabled, a trail shows where a visible runner could be if they keep going. Canceling a queued slam clears its rings.
 
+Against Lian Po, **Magma 1.5× → 1×** means following the amber arrow can reduce the hit. A mint arrow points outside the blast. Walk as soon as the warning appears, since the slam slows you before it hits. Hold **Flash** to compare your current ring with the landing. **Clears Magma Slam** means the destination is beyond the outer ring. You can rehearse this in **Practice** by choosing Lian Po as the opponent and selecting **Magma Slam** under **Enemy cast**.
+
 The APK’s blue aim circle marks the expected endpoint for Arthur’s directed rush, Lian Po’s ram, Wuyan’s dash, Devara’s lightning dash, Gao’s strike, Wukong’s vault, Kaizer’s two-step dash and both of Ying’s directional rushes. For Ying’s ultimate it marks the outward tip before her return. For Wukong a gold ring marks the first visible unit in his path. Hidden units can still intercept him after release. The marker assumes an uninterrupted cast and current enemy positions.
 
 With **Incoming shot warnings** on, a red ring marks a dash or leap into enemy tower, crystal or spring range. Amber marks a crossing when the move starts and ends outside the firing circle. Teal means the landing is outside the ranges you’re leaving. These colors describe the path. Cover, target priority and the defense’s cooldown determine whether it fires.

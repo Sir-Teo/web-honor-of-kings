@@ -23,6 +23,7 @@ import {tempestReach} from './kaizer.js'
 import {spearCount,spearForms} from './ying.js'
 import {thunderRange} from './devara.js'
 import {dashDuration} from './devara-motion.js'
+import {magmaRadius} from './lian-po-timing.js'
 import {stompRadius} from './dian-motion.js'
 
 export const castInterval=6
@@ -53,6 +54,9 @@ export function drillRange(g,i,attack){
   }else if(id===112&&attack&&!drillItem(i)){
     reach=barrageShape.reach
     action='Strafe'
+  }else if(id===105&&i===1){
+    reach=magmaRadius
+    action='Magma Slam'
   }else if(id===166&&i===1){
     reach=whirl.radius
     action='Whirl'

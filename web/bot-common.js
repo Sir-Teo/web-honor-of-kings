@@ -129,7 +129,7 @@ function blinkAway(g,u,home,threats,minGain,zones,escape,approach){
       // Reserve the final tick for Flash. Walk one step toward a
       // reachable launch point and check again on the next decision.
       if(v.x*(u.x-escape.x)+v.y*(u.y-escape.y)<0)continue
-      const d=walkBudget(g,u,v,approach.at-1/tickRate,approach.dt)
+      const d=walkBudget(g,u,v,approach.at-1/tickRate,approach.dt,escape)
       from={x:u.x+v.x*d,y:u.y+v.y*d}
       if(!d||!clearLine(u,from)||unsafeWalk(g,u,escape,v,from,true))continue
     }

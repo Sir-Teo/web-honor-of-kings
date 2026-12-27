@@ -6,7 +6,7 @@ import {tempestPower} from './tempest-contacts.js'
 import {threateningPulses,pulseAt,beamHits} from './beam.js'
 import {dist} from './kits.js'
 import {visibleField,fieldContact,cudgelContact,nextScan,scanEnd} from './pulse-fields.js'
-import {inSight} from './vision.js'
+import {inSight,visibleWarning} from './vision.js'
 import {spinThreats} from './spin-contacts.js'
 import {mechContacts,clawContact,slamContact} from './liu-shan.js'
 import {projectileImpact} from './piercing-danger.js'
@@ -174,7 +174,8 @@ export function skillThreats(g,h,add){
   // a projectile (e.g. Divine Judgment) has no separate strike here.
   if(g.warnings.length)for(const w of g.warnings){
     const s=w.strike
-    if(!s||w.struck?.has(h)||w.at<=t||s.life!=null&&s.life!==s.u.life||dist(w,h)>w.radius||!visible(w,s.u))continue
+    if(!s||w.struck?.has(h)||w.at<=t||s.life!=null&&s.life!==s.u.life||dist(w,h)>w.radius)continue
+    if(w.magma?w.team===h.team||!visibleWarning(g,w,h):!visible(w,s.u))continue
     // Dread makes no damage contact and cannot spend a spell block
     // while the target is immune to control.
     if(w.kind==='dread'&&(!s.u.hp||h.indomitable>impactTime(t,w.at-t)))continue

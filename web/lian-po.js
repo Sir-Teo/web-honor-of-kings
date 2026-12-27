@@ -83,16 +83,20 @@ function charge(g,u,hit,rank){
   u.shield=magmaShield(rank,u)
   u.shieldUntil=g.time+5
   u.magma={...p,end,rank}
+  // The charge stays planted when Burst Ram moves its caster. All
+  // three rings resolve as a single spell, including for Shroud.
+  const zone=g.warn(u,p,magmaRadius,magmaContact,'magma')
+  zone.magma=u.magma
+  zone.inner=magmaCenter
+  zone.middle=magmaMiddle
+  const power=e=>(325+65*rank+.85*bonus(u))*magmaScale(dist(e,p))
+  zone.strike={u,life:u.life,slot:1,power}
   if(near(g,u,p,magmaRadius).length)u.cd[0]=0
   g.later(u,magmaContact,()=>{
     u.magma=null
     // Spell02D's two-second light starts 150 ms into the one-second charge.
     g.effect('ring',p,p,color,1.15,magmaRadius).slam='magma'
-    for(const e of near(g,u,p,magmaRadius)){
-      // Three nested hits. Split the documented +100% equally between bonus zones.
-      const scale=magmaScale(dist(e,p))
-      hit(e,1,0,0,false,(325+65*rank+.85*bonus(u))*scale)
-    }
+    for(const e of near(g,u,p,magmaRadius))hit(e,1,0,0,false,power(e))
   })
 }
 

@@ -1,3 +1,4 @@
+import {magmaScale,magmaSlow} from './lian-po.js'
 import {excaliburImpact} from './excalibur-danger.js'
 import {fountains,fountainRadius} from './assets/terrain/fountain.js'
 import {dist} from './kits.js'
@@ -14,7 +15,7 @@ import {dreadProtected} from './volley-danger.js'
 import {advanceTime,impactTime,tickRate,impactCountdown} from './match-clock.js'
 
 const names={dread:'Fear',impact:'Impact',prison:'Prison',breeze:'Breeze',landing:'Lu Bu',judgment:'Judgment',
-  slam:'Slam',afterglow:'Afterglow',grenade:'Grenade',air:'Air Support',timeLapse:'Time Lapse'}
+  magma:'Magma Slam',slam:'Slam',afterglow:'Afterglow',grenade:'Grenade',air:'Air Support',timeLapse:'Time Lapse'}
 
 // Time Lapse is harmless between hits. Keep fighting until there is
 // time for one center-to-edge crossing plus a small turning margin.
@@ -53,12 +54,19 @@ export function steerBefore(g,u,until,resume=g.time){
 
 // Damage resolves before walking. A bot can use the current step. A
 // player responding to the rendered frame first moves on the next one.
-export function walkBudget(g,u,v,at,dt){
-  let distance=0
+export function walkBudget(g,u,v,at,dt,zone){
+  let distance=0,walker=u
+  const m=zone?.magma,rate=m&&magmaSlow(m.rank)
   const ticks=Math.round((at-g.time)*tickRate)
   for(let i=dt?0:1;i<ticks;i++){
     const t=advanceTime(g.time,i/tickRate)
-    distance+=walkStep(g,u,v,t,i?1/tickRate:dt)
+    // The first slow scan may still be pending on the cast frame.
+    // A protected hero can cross the rim before protection wears off.
+    if(m&&i&&walker===u&&!(u.invulnerable>t||u.indomitable>t||u.untargetableUntil>t)&&
+       !(u.slamSlow>t&&u.slamRate>rate)&&
+       Math.hypot(u.x+v.x*distance-m.x,u.y+v.y*distance-m.y)<=zone.radius)
+      walker=Object.assign(Object.create(u),{slamRate:rate,slamSlow:m.end})
+    distance+=walkStep(g,walker,v,t,i?1/tickRate:dt)
   }
   return distance
 }
@@ -84,30 +92,37 @@ export function unsafeWalk(g,u,w,v,end,bot,escaping){
 export function groundExit(g,u,w,at,dt){
   const t=g.time
   if(walkLocked(g,u))return
-  const gap=dist(u,w),center=gap<=w.inner,radius=w.radius??w.range
+  const gap=dist(u,w),edges=[w.radius??w.range]
+  if(w.magma){
+    const scale=magmaScale(gap)
+    if(scale>1)edges.push(w.middle)
+    if(scale===2)edges.push(w.inner)
+  }else if(gap<=w.inner)edges.push(w.inner)
   const away=gap<.01?Math.atan2(u.spawn.y-u.y,u.spawn.x-u.x):Math.atan2(u.y-w.y,u.x-w.x)
-  // Only Gao's pursuit bonus changes with the direction of the step.
-  const reach=u.hero.id===153?null:walkBudget(g,u,u.face,at,dt)
-  if(reach!=null&&reach<=Math.max(0,(center?w.inner:radius)-gap)+1e-8)return
+  // Gao's pursuit and crossing a slow field depend on direction.
+  const pending=w.magma&&!(u.slamSlow>=w.magma.end&&u.slamRate>=magmaSlow(w.magma.rank))
+  const reach=u.hero.id===153||pending?null:walkBudget(g,u,u.face,at,dt)
+  if(reach!=null&&reach<=Math.max(0,edges.at(-1)-gap)+1e-8)return
   let best=Infinity,exit
   for(let i=0;i<24;i++){
     const angle=away+i*Math.PI/12
     const v={x:Math.cos(angle),y:Math.sin(angle)}
-    const budget=reach??walkBudget(g,u,v,at,dt)
+    const budget=reach??walkBudget(g,u,v,at,dt,w)
     // Prefer a complete dodge. Leaving the bonus circle can still
     // help when the outer edge is too far away or behind a wall.
-    for(const partial of center?[false,true]:[false]){
-      const distance=distanceOut(u,v,w,partial?w.inner:radius)
+    for(let tier=0;tier<edges.length;tier++){
+      const distance=distanceOut(u,v,w,edges[tier])
       if(distance+1e-8>=budget)continue
       v.d=Math.min(distance+.28,budget)
       // A tower can acquire on any step. Probe the full held direction
       // through its firing tick, including overshoot into an adjacent ring.
       const probe=w.kind==='tower'||w.kind==='base'?budget:v.d
       const end={x:u.x+v.x*probe,y:u.y+v.y*probe}
-      const cost=(partial?10:0)+distance/budget+.003*dist(end,u.spawn)
+      const cost=tier*10+distance/budget+.003*dist(end,u.spawn)
       if(cost>=best||!clearLine(u,end)||unsafeWalk(g,u,w,v,end,!!dt))continue
       best=cost
-      exit={...v,partial}
+      exit={...v,partial:tier>0}
+      if(w.magma&&tier)exit.scale=magmaScale(dist(end,w))
       break
     }
   }
@@ -116,12 +131,16 @@ export function groundExit(g,u,w,at,dt){
 
 export const warningRadius=w=>w.kind==='timeLapse'?w.radius+1e-8:w.radius
 
+export function groundProtected(u,w,at){
+  return w.kind==='magma'?(u.immune>at||u.shroud>at):w.kind==='timeLapse'&&u.shroud>at
+}
+
 function groundContact(g,u,w){
   const t=g.time
   if(w.team===u.team||w.struck?.has(u)||!(w.at>t+1e-8)||!visibleWarning(g,w,u)||
     w.strike?.life!=null&&w.strike.u.life!==w.strike.life)return
   const at=impactTime(t,w.at-t)
-  if(w.kind==='timeLapse'&&u.shroud>at||w.kind==='dread'&&u.indomitable>at)return
+  if(groundProtected(u,w,at)||w.kind==='dread'&&u.indomitable>at)return
   if(!(u.untargetableUntil>at||u.invulnerable>at))return at
 }
 
@@ -142,13 +161,13 @@ export function groundWarning(g,flashing=false){
   }
   for(const w of g.warnings){
     const inside=dist(u,w)<=warningRadius(w)
-    const preview=w.kind==='dread'&&flashing?.x!=null&&dist(flashing,w)<=w.radius
+    const preview=(w.kind==='dread'||w.magma)&&flashing?.x!=null&&dist(flashing,w)<=w.radius
     if(!inside&&!preview)continue
     const at=groundContact(g,u,w)
     if(at==null||first&&first.at<=at)continue
     if(w.kind==='dread'?exposedToFear(g,u,w,at):inside&&!(u.recall&&u.recall<at-1e-8))
       first={zone:w,at,name:names[w.kind]||'Impact'}
-    else if(preview&&(!landing||at<landing.at)&&!dreadProtected(g,u,at,flashing))
+    else if(preview&&(!landing||at<landing.at)&&(w.magma||!dreadProtected(g,u,at,flashing)))
       landing={zone:w,at,landingOnly:true}
   }
   if(!first)return landing
@@ -186,13 +205,19 @@ export function spellLanding(g,point){
       count++
       if(!hit||at<hit.at)hit=entry
     }else if(!escape||at<escape.at){
-      if(zone.kind==='cudgel'&&u.recall&&u.recall<at-1e-8)continue
+      if((zone.kind==='cudgel'||zone.magma)&&u.recall&&u.recall<at-1e-8)continue
       if(zone.kind==='dread'?exposedToFear(g,u,zone,at):dist(u,zone)<=warningRadius(zone))escape=entry
     }
   }
   if(!hit)return escape&&{clear:true,label:escape.zone.kind==='dread'?'Clears fear':'Clears '+escape.name}
   const {name,zone}=hit
   if(count>1)return {clear:false,label:'In '+name+' +'+(count-1)}
+  if(zone.magma){
+    const scale=magmaScale(dist(point,zone))
+    const here=dist(u,zone)<=zone.radius&&!(u.recall&&u.recall<hit.at-1e-8)
+    const label='Magma '+scale+'×'+(here?'':' · '+impactCountdown(hit.at,g.time))
+    return here&&scale<magmaScale(dist(u,zone))?{clear:false,partial:true,label}:{clear:false,label}
+  }
   if(zone.kind==='cudgel'){
     const risk=cudgelLabel(u,hit.at)
     return {clear:false,label:(risk==='Cudgel'?'In Cudgel':risk)+' · '+impactCountdown(hit.at,g.time)}
