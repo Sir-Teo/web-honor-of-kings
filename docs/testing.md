@@ -233,7 +233,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Excalibur tracking, Flash into brush, Shroud, seal timing and burn limits | `node --test tests/excalibur-danger.test.js`, `node tests/excalibur-danger.cjs` |
 | Split selection, partial escapes, Flash before and after lock, Shroud and Sling | `node --test tests/gao-danger.test.js`, `node tests/split-danger.cjs`, `WEBGL=1 node tests/split-danger.cjs` |
 | Burst Ram, Thunderblaze, Cloudchaser, Strike, Cleave, Leap of Fury and Outburst warnings, walking exits, Flash, Shroud and Sling detonation timing | `node --test tests/dash-danger.test.js tests/dian-danger.test.js tests/gao-danger.test.js`, `node tests/flash-danger.cjs`, `node tests/dash-danger.cjs`, `WEBGL=1 node tests/dash-danger.cjs` |
-| Soul Impact and Oak Bolt warnings, crossing shots, Shroud and walking exits | `node --test tests/piercing-danger.test.js`, `node tests/piercing-danger.cjs` |
+| Sling, Soul Impact and Oak Bolt warnings, first-hero interception, crossing shots, Shroud, Flash and walking exits | `node --test tests/piercing-danger.test.js`, `node tests/piercing-danger.cjs` |
 | Blossoming Fan against moving heroes and soldiers, return timing and Smart Flash | `node --test tests/fan-lead.test.js` and `node tests/fan-lead.cjs` |
 | Blossoming Fan, walking guides, bot steering, Flash, split hits and dodges | `node --test tests/fan-danger.test.js`, `node tests/fan-danger.cjs` |
 | Scorching Barrage, split hits, shields, group targeting and sidesteps | `node --test tests/barrage-danger.test.js`, `node tests/barrage-danger.cjs` |

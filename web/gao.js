@@ -3,7 +3,7 @@ import {controlDuration} from './boots.js'
 import {advanceTime} from './match-clock.js'
 import {gaoActions} from './assets/gao-actions.js'
 import {gaoRecovery,splitStart,splitSelect,splitRadius,slingRelease,strikeLaunch,strikeTravel,
-  strikePoint,strikeRetreat,strikeReach,strikeActive,strikeBox,strikeStep,advanceCursor} from './gao-motion.js'
+  slingAlong,strikePoint,strikeRetreat,strikeReach,strikeActive,strikeBox,strikeStep,advanceCursor} from './gao-motion.js'
 import {piercingTargets} from './strike-shapes.js'
 import {contactField} from './contact-field.js'
 import {castPoint,open} from './nav.js'
@@ -130,19 +130,13 @@ export function castGao(g,u,i,{start,v,shift,hit}){
   u.action='Spell3_1'
 }
 
-function contact(p,e){
-  const x=e.x-p.x,y=e.y-p.y
-  const along=x*p.v.x+y*p.v.y
-  return along>=0&&Math.abs(x*p.v.y-y*p.v.x)<=p.width?along:Infinity
-}
-
 // Even an invulnerable hero stops the dagger. Only the mark and damage
 // are conditional on a successful strike.
 export function slingContact(g,p,hidden){
   let first,distance=Infinity
   for(const e of g.heroes){
     if(e.team===p.u.team||hidden?.has(e)||!targetable(e,g.time)||p.seen?.has(e))continue
-    const d=contact(p,e)
+    const d=slingAlong(p,e)
     if(d<distance){first=e;distance=d}
   }
   distance=Math.max(0,distance-(p.front||0))
@@ -159,7 +153,7 @@ export function slingFrame(g,p,elapsed,hidden){
 // are marked even when the dagger crosses several units in one frame.
 function sweep(g,p,length){
   const {v,width,u}=p
-  const along=e=>contact(p,e)
+  const along=e=>slingAlong(p,e)
   const targets=p.mark?g.enemies(u,Math.hypot(length+p.front,width)+1e-8,p).filter(e=>!p.seen.has(e)&&
     e.kind!=='tower'&&e.kind!=='base'&&along(e)<=length+p.front+1e-8).sort((a,b)=>along(a)-along(b)):
     piercingTargets(g,u,p,v,strikeBox(p,length),p.seen,true)

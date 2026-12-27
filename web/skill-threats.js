@@ -8,7 +8,7 @@ import {visibleField,fieldContact,nextScan,scanEnd} from './pulse-fields.js'
 import {inSight} from './vision.js'
 import {spinThreats} from './spin-contacts.js'
 import {mechContacts,clawContact,slamContact} from './liu-shan.js'
-import {slingContact} from './gao.js'
+import {slingImpact} from './piercing-danger.js'
 import {strafeContact,strafePower} from './luban.js'
 import {shotContact,exposedToShot} from './shot-danger.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
@@ -30,7 +30,7 @@ import {repeatRate} from './cai-yan.js'
 import {fieldDamage,fieldBlast,bombHit} from './sun-bin.js'
 import {oakTargets} from './consort-yu.js'
 import {oakPath,oakScale} from './yu-timing.js'
-import {unitContact,daggerSpeed,airBomb,blowfish,timeLapse} from './projectiles.js'
+import {unitContact,airBomb,blowfish,timeLapse} from './projectiles.js'
 
 export const horizon=.9
 const along=(p,e)=>(e.x-p.x)*p.v.x+(e.y-p.y)*p.v.y
@@ -104,6 +104,13 @@ export function skillThreats(g,h,add){
   function hit(p,wait,power,slot,{magic=magicSkill(p.u.hero,slot),stun=false,silence=false,source=p}={}){
     if(wait<=horizon+1e-8&&(power>0||stun))
       add({at:impactTime(t,wait),u:p.u,power,magic,spell:slot!=null,slot,shot:p,source,stun,silence})
+  }
+  // The dagger stops even when the target has physical immunity.
+  // In that case it cannot apply damage or spend a spell block.
+  for(const p of g.daggers){
+    if(hidden.has(p.u))continue
+    const at=slingImpact(g,h,p)
+    if(at!=null&&!(h.immune>at))add({at,u:p.u,power:p.damage,slot:1,spell:true,requiresContact:true,shot:p,source:p})
   }
   // Match.tick resolves claw and slam, then the mech spin. Wuyan's
   // hammer follows the mech impacts even if her hero is listed first.
@@ -189,11 +196,6 @@ export function skillThreats(g,h,add){
     const s=w.strike
     if(!s||w.struck?.has(h)||w.at<=t||s.life!=null&&s.life!==s.u.life||dist(w,h)>w.radius||!visible(w,s.u))continue
     hit(s,w.at-t,s.power(h),s.slot,{stun:s.stun})
-  }
-  if(g.daggers.length)for(const p of g.daggers){
-    if(!visible(p)||p.seen.has(h))continue
-    const contact=slingContact(g,p)
-    if(contact?.first===h)hit(p,contact.distance/daggerSpeed,p.damage,1)
   }
   if(hasThunder)for(const job of g.queue){
     const arc=job.fn.echo

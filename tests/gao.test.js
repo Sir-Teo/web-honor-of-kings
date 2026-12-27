@@ -193,6 +193,20 @@ test('Sling uses the corners of the moving box and stops on the first hero at fu
   assert.ok(a.dagger&&!b.dagger&&!g.daggers.length)
 })
 
+test('Sling includes both far corners on a diagonal without widening the strip',()=>{
+  const k=Math.SQRT1_2
+  for(const side of [-1.5001,-1.5,1.5,1.5001]){
+    const {g,u,a,b,advance}=scene()
+    b.hp=0
+    Object.assign(a,{x:u.x+(9.5-side)*k,y:u.y+(9.5+side)*k})
+    assert.ok(g.cast(u,1,{x:k,y:k}))
+    advance(16)
+    assert.ok(!a.dagger)
+    advance(1)
+    assert.equal(!!a.dagger,Math.abs(side)===1.5)
+  }
+})
+
 test('Strike follows the preview through retreat and landing, then catches late entries until 700 ms',()=>{
   const {g,u,a,b}=scene(),hits=[]
   const route=strikeRoute(u,east)
@@ -222,7 +236,7 @@ test('Strike follows the preview through retreat and landing, then catches late 
 test('skill menus identify each delay and distinguish Split’s two hits',()=>{
   const {g}=scene()
   assert.match(skillSummary(g,0),/800 per hit · 186 ms to hit · Shadow selects at 250 ms/)
-  assert.match(skillSummary(g,1),/400 damage · 100 ms to throw/)
+  assert.match(skillSummary(g,1),/400 damage · 100 ms to throw · 9\.5 reach · Stops at first hero/)
   assert.match(skillSummary(g,2),/1500 damage · 450 ms to dash · 250 ms active · Once per enemy/)
 })
 

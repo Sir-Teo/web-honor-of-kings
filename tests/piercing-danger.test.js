@@ -20,13 +20,13 @@ function scene(id,distance=8,side=0){
   // The mid tower would otherwise reveal the launch across the river.
   for(const d of g.defenses)if(!d.team&&d.kind==='tower')d.hp=0
   g.bot=g.defend=()=>{}
-  assert.ok(g.cast(a,0,east))
+  assert.ok(g.cast(a,id===153?1:0,east))
   function step(n=1){while(n-->0)g.tick(dt)}
   return {g,u,a,step,warning:()=>piercingDanger(g,u)}
 }
 
-for(const [id,first,end,side] of [[109,11,21,1.8],[174,22,27,.7]]){
-  const name=hero(id).skills[0][0]
+for(const [id,first,end,side] of [[153,3,14,1],[109,11,21,1.8],[174,22,27,.7]]){
+  const name=hero(id).skills[id===153?1:0][0]
   test(name+' is private until visible and clears on the one actual contact',()=>{
     const {g,u,step,warning}=scene(id)
     const taken=u.taken
@@ -41,7 +41,9 @@ for(const [id,first,end,side] of [[109,11,21,1.8],[174,22,27,.7]]){
       assert.equal(hits[0].f.oak,id===174)
       assert.equal(hits[0].at,end/30)
       assert.equal(hits[0].at,incomingHits(g,u)[0].at)
-      assert.ok(!exit)
+      // An early sprint can outrun the tip even from the center.
+      if(id===153&&i<=4)assert.ok(exit?.x>.99)
+      else assert.ok(!exit)
       assert.equal(g.seed,seed)
       assert.equal(u.taken,taken)
       step()
@@ -130,7 +132,7 @@ for(const [id,first,end,side] of [[109,11,21,1.8],[174,22,27,.7]]){
         assert.equal(flashPiercing(g,point),undefined)
         u.recall=end/30
       }
-      const expected={clear,label:clear?'Clears wave':'In wave path',at:end/30}
+      const expected={clear,label:id===153?(clear?'Clears Sling':'In Sling'):clear?'Clears wave':'In wave path',at:end/30}
       assert.deepEqual(flashPiercing(g,point),expected)
       assert.deepEqual(flashPiercing(g,point),expected)
       assert.deepEqual([u.x,u.y,u.taken,u.commonReady,g.seed],[x,y,taken,commonReady,seed])
@@ -169,7 +171,7 @@ test('an unseen Oak Bolt appears on entering sight and loses its forecast outsid
 })
 
 test('leaving through the far end works when neither sideline is reachable',()=>{
-  for(const [id,d,first] of [[109,10.8,11],[174,15.9,25]]){
+  for(const [id,d,first] of [[153,9.3,3],[109,10.8,11],[174,15.9,25]]){
     const {g,u,step,warning}=scene(id,d)
     step(first)
     const {exit}=warning()
@@ -354,4 +356,80 @@ test('a bot requires clearance beyond the edge before spending the last two step
   u.speed=7
   assert.ok(evadeProjectile(g,u,dt))
   assert.ok(u.y>before)
+})
+
+function interceptor(g,u,x){
+  const ally=g.makeHero(hero(166),u.team,1)
+  Object.assign(ally,{x,y:u.y,puppet:true})
+  g.units.push(ally)
+  g.heroes.push(ally)
+  return ally
+}
+
+test('Sling pierces soldiers but stops at the first targetable hero, including same-tick ties',()=>{
+  for(const [x,until,blocked] of [[49.9,14,true],[49.9,15,false],[50,0,false],[50.1,0,false],[47,13,false]]){
+    const {g,u,step,warning}=scene(153)
+    const ally=interceptor(g,u,x)
+    ally.untargetableUntil=until/30
+    const soldier={kind:'minion',team:u.team,hp:2000,max:2000,x:45,y:50}
+    g.units.push(soldier)
+    step(3)
+    assert.equal(!!warning(),!blocked)
+    assert.equal(!!incomingHits(g,u),!blocked)
+    assert.equal(!!piercingDanger(g,ally),blocked)
+    step(10)
+    assert.ok(soldier.dagger)
+    assert.equal(u.taken,0)
+    step()
+    assert.equal(!!u.dagger,!blocked)
+    assert.equal(!!ally.dagger,blocked)
+    assert.equal(g.daggers.length,0)
+  }
+})
+
+test('a protected ally intercepts Sling until Flash crosses in front of them',()=>{
+  for(const move of [false,true]){
+    const {g,u,step,warning}=scene(153)
+    const ally=interceptor(g,u,48)
+    ally.immune=2
+    ally.shroud=2
+    u.common='flash'
+    const west={x:-1,y:0},point=flashLanding(u,west)
+    step(3)
+    assert.ok(!warning()&&!incomingHits(g,u)&&!incomingHits(g,ally))
+    const {hits,landing}=piercingDanger(g,u,undefined,point)
+    assert.deepEqual(hits,[])
+    assert.equal(landing.f.end,6)
+    assert.deepEqual(flashPiercing(g,point),{clear:false,label:'In Sling',at:landing.at})
+    if(move)assert.ok(g.useCommon(u,west))
+    step(14)
+    assert.equal(!!u.dagger,move)
+    assert.equal(ally.shroud,2)
+    assert.equal(ally.taken,0)
+  }
+})
+
+test('a bot keeps moving normally behind a Sling interceptor and reacts if that hero steps out',()=>{
+  const {g,u,step}=scene(153,8,1.25)
+  const ally=interceptor(g,u,49.9)
+  step(3)
+  for(let n=0;n<6;n++){
+    assert.ok(!evadeProjectile(g,u,dt))
+    step()
+  }
+  ally.y+=2
+  assert.ok(evadeProjectile(g,u,dt))
+  assert.ok(u.y>50)
+})
+
+test('Sling reaches past a hero who only becomes targetable on a later sweep',()=>{
+  const {g,u,step,warning}=scene(153,7.5)
+  const ally=interceptor(g,u,49.5)
+  ally.untargetableUntil=14/30
+  step(3)
+  const [hit]=warning().hits
+  assert.equal(hit.at,13/30)
+  assert.equal(hit.f.end,7.5)
+  step(10)
+  assert.ok(u.dagger&&!ally.dagger)
 })

@@ -1,6 +1,7 @@
 import {recastMode,burstDeadline} from './recast.js'
 import {nextRecast,arrowCount,resolveTiming} from './skill-form.js'
 import {starburn} from './ying-timing.js'
+import {slingReach} from './gao-motion.js'
 import {gaoActions} from './assets/gao-actions.js'
 import {secondsLeft,tenthsLeft,pulseLabel} from './match-clock.js'
 import {chargeDamage,whirlDamage,sealRate,sealBurn} from './arthur.js'
@@ -77,7 +78,9 @@ export function skillDetails(p,i,t){
     case 174:return [!i?value(oakDamage(r,a),'first hit'):i===1?percent(windSpeed(r+1))+' passive attack speed':value(vaultDamage(r,a),'first bolt')]
     case 153:{
       const {split,sling,strike}=gaoActions
-      const timing=[split.contact+' ms to hit · Shadow selects at '+split.select+' ms',sling.release+' ms to throw',strike.dash+' ms to dash · '+strike.active+' ms active · Once per enemy']
+      const timing=[split.contact+' ms to hit · Shadow selects at '+split.select+' ms',
+        sling.release+' ms to throw · '+slingReach+' reach · Stops at first hero',
+        strike.dash+' ms to dash · '+strike.active+' ms active · Once per enemy']
       return [value(shadowDamage(r,a,i),i?'damage':'per hit'),timing[i]]
     }
     case 152:{

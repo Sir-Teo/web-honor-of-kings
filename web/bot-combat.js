@@ -722,7 +722,6 @@ export function evadeProjectile(g,u,dt){
   }
   for(const p of g.sunArrows)watchGlobal(p,false)
   for(const p of g.rockets)watchGlobal(p,true)
-  for(const p of g.daggers)if(!p.drawing)watch(p,daggerSpeed,slingBox)
   for(const p of g.notes)if(!p.drawing&&!p.target)watch(p,noteSpeed,noteBox,p.left,true)
   for(const p of g.timeShots)if(!p.drawing&&!p.ultimate)watch(p,p.speed,timeBomb,p.left,true)
   const fan=caster?.fan

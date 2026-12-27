@@ -1295,7 +1295,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     defenseCache.tower=active&&warn?towerDanger(game,flashPoint,leap):undefined
     defenseCache.pit=active&&warn?riverWarning(game,flashPoint):undefined
     defenseCache.dash=active&&warn&&hasDash?dashDanger(game,player,undefined,flashPoint):undefined
-    defenseCache.piercing=active&&warn?piercingDanger(game,player):undefined
+    defenseCache.piercing=active&&warn?piercingDanger(game,player,undefined,flashPoint):undefined
     defenseCache.meteor=active&&warn&&hasFan?meteorWarning(game,player):undefined
     defenseCache.fan=active&&warn&&hasFan?fanDanger(game,player):undefined
     defenseCache.barrage=active&&warn&&fire?barrageDanger(game,player):undefined
@@ -1405,8 +1405,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     const piercing=threats.piercing
     if(piercing){
-      for(const {f,at} of piercing.hits){
-        const {p,v,front,width,left}=f
+      const {hits,landing}=piercing
+      const showLanding=landing&&!hits.some(hit=>hit.f.p===landing.f.p)
+      for(const hit of showLanding?[...hits,landing]:hits){
+        const {f,at}=hit,{p,v,front,back,width,end}=f
         ctx.save()
         ctx.translate(...screen(p))
         ctx.scale(s,s*aspect)
@@ -1414,17 +1416,17 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         // The APK strip flares at the tip. Outline the actual box so
         // the side edges and the last safe step are unambiguous.
         ctx.fillStyle='#ff4a4122'
-        ctx.fillRect(-front,-width,left+2*front,2*width)
+        ctx.fillRect(-back,-width,end+back,2*width)
         ctx.strokeStyle='#ff8876'
         ctx.lineWidth=1.5/s
-        ctx.strokeRect(-front,-width,left+2*front,2*width)
+        ctx.strokeRect(-back,-width,end+back,2*width)
         ctx.globalAlpha=.65
-        radar.stripGuide(-front,0,1,0,left+2*front,width*.7,true,ctx,1)
+        radar.stripGuide(-back,0,1,0,end+back,width*.7,true,ctx,1)
         ctx.globalAlpha=1
         ctx.fillStyle='#ffcdb5'
-        ctx.fillRect(front-1/s,-width,2/s,2*width)
+        ctx.fillRect(Math.min(front,end)-1/s,-width,2/s,2*width)
         ctx.restore()
-        labels.push((f.oak?'Oak Bolt':'Soul Impact')+' · '+impactCountdown(at,t))
+        if(hit!==landing)labels.push((f.sling?'Sling':f.oak?'Oak Bolt':'Soul Impact')+' · '+impactCountdown(at,t))
       }
       exitMarker??=drawExitMarker(px,py,piercing.exit)
     }

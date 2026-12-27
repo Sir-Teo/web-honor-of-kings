@@ -5,12 +5,20 @@ const {split,sling,strike}=gaoActions
 export const splitRadius=split.radius/1000,splitStart=split.contact/1000,splitSelect=split.select/1000
 export const slingRelease=sling.release/1000,slingDistance=sling.distance/1000
 export const slingBox={radius:sling.width/2000,front:sling.depth/2000}
+export const slingReach=slingDistance+slingBox.front
 export const strikeReach=(strike.advance-strike.retreat)/1000,strikeRetreat=strike.retreat/1000
 export const strikeWidth=strike.width/2000,strikeFront=strike.depth/1000
 export const strikeActive=strike.active/1000
 export const strikeLaunch=strike.dash/1000,strikeTravel=strike.travel/1000
 export const gaoRecovery=[split,sling,strike].map(a=>a.recovery/1000)
 export const gaoDuration=[split.clip,sling.clip,strike.dash,strike.clip-strike.dash].map(ms=>ms/1000)
+
+// Project onto the dagger’s forward-only box, including the two corners.
+export function slingAlong(p,e){
+  const x=e.x-p.x,y=e.y-p.y
+  const along=x*p.v.x+y*p.v.y
+  return along>=-1e-8&&Math.abs(x*p.v.y-y*p.v.x)<=p.width+1e-8?along:Infinity
+}
 
 // The hand socket was sampled on frame seven. Fit that frame to the
 // release event, then finish the remaining frames on the action clock.

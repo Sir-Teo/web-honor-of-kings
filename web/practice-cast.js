@@ -9,7 +9,7 @@ import {bloodFury,startImpact,impactDelay} from './defensive-actives.js'
 import {endRecall,staffReach,approachDelay,approachDuration,vaultReach,leapPoint} from './wukong.js'
 import {chargeRange} from './dian-wei.js'
 import {dashGuide,directionalDash} from './dash.js'
-import {splitRadius,strikeFront,strikeWidth} from './gao-motion.js'
+import {splitRadius,slingReach,strikeFront,strikeWidth} from './gao-motion.js'
 import {coversStrike} from './strike-shapes.js'
 import {chargeReach} from './arthur.js'
 import {tempestReach} from './kaizer.js'
@@ -40,6 +40,9 @@ export function drillRange(g,i,attack){
   }else if(id===153&&i===0){
     reach=splitRadius
     action='Split'
+  }else if(id===153&&i===1){
+    reach=slingReach
+    action='Sling'
   }else if(id===129&&i===1){
     reach=stompRadius
     action='Stomp'

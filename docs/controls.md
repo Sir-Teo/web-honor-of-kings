@@ -670,6 +670,8 @@ Gao Changgong’s **Split ×2** means both the opening cut and the shadow are li
 
 Gao Changgong’s **Strike** starts with a retreat. His dash begins 450 ms after the cast. The red strip extends 3.25 units past his landing and stays dangerous there until 700 ms after the cast. You can Flash behind him once he passes. If you have already taken or blocked the hit, that cast cannot hit you again.
 
+**Sling** reaches 9.5 units along its path. The dagger passes through minions and stops at the first hero it can target, even if that hero blocks the hit. If a teammate is shielding you, check the Flash preview before crossing in front of them. **In Sling** means the dagger can hit you at the landing. **Clears Sling** means you escape it.
+
 When **Sling** marks you, Gao’s next hit can stun you. The dagger still detonates after three seconds. Its damage increases with your missing health. **Purify** removes the mark. **Protecting Winds** can guard the detonation. Wukong can block the initial throw with **Shroud**, but once the dagger is attached, Shroud cannot stop the detonation.
 
 Against a visible Dian Wei, **Leap of Fury** marks a rectangle ahead of his landing. **Outburst** marks a circle around him until the stomp lands. The circle then stays in place. Both attacks can catch you for 0.2 seconds after the first check. Aim Flash to test the destination even after the axe lands. Each attack can hit you only once. Wukong can block either attack. Consort Yu can avoid the stomp with Protecting Winds, but the leap still deals true damage.
@@ -678,9 +680,9 @@ Against a visible Dian Wei, **Leap of Fury** marks a rectangle ahead of his land
 
 While aiming Flash, a red outline also marks a dangerous landing even when your current position is safe. Turn until the landing clears the attack.
 
-For **Soul Impact** and **Oak Bolt**, the red outline shows everywhere the visible shot can still hit. The pale line marks its leading edge. The timer assumes you stand still. If you see teal chevrons, walk in that direction to clear the side or the far end. Amber chevrons mean you can avoid one of two crossing shots. A timer without chevrons means the guide found no walking escape.
+For **Sling**, **Soul Impact** and **Oak Bolt**, the red outline shows everywhere the visible shot can still hit. The pale line marks its leading edge. The timer assumes you stand still. If you see teal chevrons, walk in that direction to clear the side or the far end. Amber chevrons mean you can avoid one of two crossing shots. A timer without chevrons means the guide found no walking escape.
 
-The warning starts when your team sees the projectile. An enemy winding up a shot can still turn it with Flash. At point-blank range the first visible frame may already be the hit. Practice against Daji or Consort Yu using **Practice → Enemy cast → Skill 1**. Turn on **Fix aim here** to practice moving toward the edge during the windup.
+The warning starts when your team sees the projectile. An enemy winding up a shot can still turn it with Flash. At point-blank range the first visible frame may already be the hit. In **Practice → Enemy cast**, try Skill 1 against Daji or Consort Yu, or Skill 2 against Gao Changgong. Turn on **Fix aim here** to practice moving toward the edge during the windup.
 
 **Fan ×2** warns that Xiao Qiao’s Blossoming Fan can hit you on both passes. The timer counts down to the next hit. **Fan out** and **Fan return** identify a single incoming pass. The return path updates as Xiao Qiao moves and disappears if you lose sight of her. Follow the chevrons to avoid one or both hits.
 

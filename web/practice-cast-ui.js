@@ -58,6 +58,7 @@ export function enemyCastMenu(dialog,g,resume,back){
       const {action,reach,closer}=range
       const advice=closer?'Move '+closer+' '+(closer===1?'unit':'units')+' closer.':'Stay in range.'
       note.textContent=action+' range '+reach+' · '+advice
+      if(kind==='aim')note.textContent+=fixed.checked?' Aim fixed here.':' Aims at you in 1s.'
       if(kind==='target')note.textContent+=' Stay visible.'
     }
     const landing=ready&&drillLanding(g,i,attack.checked)

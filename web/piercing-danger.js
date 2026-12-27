@@ -2,6 +2,8 @@ import {inSight} from './vision.js'
 import {reacted,dodgeClearance} from './difficulty.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {soulActive,soulFront,soulSpeed} from './daji-timing.js'
+import {slingAlong,slingBox} from './gao-motion.js'
+import {daggerSpeed} from './projectiles.js'
 import {oakPath} from './yu-timing.js'
 import {shroudGuardEnd} from './wukong.js'
 import {clearLine} from './nav.js'
@@ -10,37 +12,71 @@ import {walkLocked,walkStep,unsafeWalk} from './ground-danger.js'
 
 const step=1/tickRate
 
+// Minions take the hit without stopping Sling. A hero can intercept it
+// even with immunity, but only on a tick when they are targetable.
+// Keep the observer out of this check so every walk or Flash can reuse it.
+function intercept(g,u,p,front,ticks){
+  let stop,earlier=true
+  for(const e of g.heroes){
+    if(e===u){earlier=false;continue}
+    if(e.team===p.u.team||!e.hp||p.seen?.has(e)||g.concealed(e,u.team))continue
+    const along=slingAlong(p,e)
+    if(along>p.left+front+1e-8)continue
+    for(let n=1;n<=ticks;n++){
+      if(along<(n-1)*step*daggerSpeed-1e-8)break
+      if(along>n*step*daggerSpeed+front+1e-8||e.untargetableUntil>advanceTime(g.time,n*step))continue
+      if(!stop||n<stop.n||n===stop.n&&along<stop.along)stop={n,along,earlier}
+      break
+    }
+  }
+  return stop
+}
+
 // Read only the visible projectile. A muzzle flash, a draw in progress
 // and the delay before the child bolt appears give away no heading.
-function flight(g,u,p,oak,dt,point){
+function flight(g,u,p,kind,dt,point){
+  const oak=kind==='oak',sling=kind==='sling'
   if(p.u.team===u.team||p.u.retired||p.drawing||p.flyAt>g.time||p.seen?.has(u)||p.struck?.has(u)||
     !inSight(g,p,u.team,u)||dt!=null&&!reacted(g,u,p,dt))return
-  const v=oak?p.v:{x:p.dx,y:p.dy}
+  const v=oak||sling?p.v:{x:p.dx,y:p.dy}
   const x=point.x-p.x,y=point.y-p.y
   const along=x*v.x+y*v.y,side=y*v.x-x*v.y
-  const width=oak?oakPath.radius:p.width,front=oak?oakPath.front:soulFront
-  const speed=oak?oakPath.speed:soulSpeed,left=oak?p.reach-p.distance:p.left
-  const duration=oak?left/speed:soulActive-p.age
+  const width=oak?oakPath.radius:p.width,front=sling?p.front??slingBox.front:oak?oakPath.front:soulFront
+  const back=sling?0:front
+  const speed=sling?daggerSpeed:oak?oakPath.speed:soulSpeed,left=oak?p.reach-p.distance:p.left
+  const duration=oak||sling?left/speed:soulActive-p.age
   // Include near misses so a dodge cannot exchange one hit for another.
   const margin=8*(duration+step) // Maximum walking speed, including the last partial tick.
-  if(Math.abs(side)>width+margin||along< -front-margin||along>left+front+margin)return
-  return {p,oak,v,along,side,width,front,speed,left,ticks:Math.max(1,Math.ceil(duration*tickRate-1e-8))}
+  if(Math.abs(side)>width+margin||along< -back-margin||along>left+front+margin)return
+  const total=Math.max(1,Math.ceil(duration*tickRate-1e-8))
+  const stop=sling?intercept(g,u,p,front,total):undefined
+  // A late interceptor cannot erase the reach of the preceding sweep.
+  const previous=stop?.n>1?(stop.n-1)*step*speed+front:0
+  const end=stop?Math.max(previous,stop.along):left+front
+  return {p,oak,sling,v,along,side,width,front,back,speed,left,stop,ticks:stop?.n??total,end}
 }
 
 // Test each swept box against the position *before* that tick's walk.
 // Soul Impact stays active briefly after its center stops travelling.
-function contact(g,u,f,v,travel,limit,pad){
-  const {along,side,width,front,speed,left,ticks}=f
-  if(!v&&(Math.abs(side)>width+1e-8||along< -front-1e-8||along>left+front+1e-8))return
+function contact(g,u,f,v,travel,limit,pad=0){
+  const {along,side,width,front,back,speed,left,ticks,stop}=f
+  if(!v&&(Math.abs(side)>width+1e-8||along< -back-1e-8||along>left+front+1e-8))return
   const forward=v?v.x*f.v.x+v.y*f.v.y:0,lateral=v?v.y*f.v.x-v.x*f.v.y:0
   for(let i=1;i<=ticks;i++){
     const d=v?Math.min(limit,travel[i]):0
     const x=along+d*forward
-    if(x<Math.min(left,(i-1)*step*speed)-front-1e-8||
+    if(i===stop?.n&&(x>stop.along||x===stop.along&&stop.earlier))return
+    if(x<Math.min(left,(i-1)*step*speed)-back-1e-8||
        x>Math.min(left,i*step*speed)+front+pad+1e-8||Math.abs(side+d*lateral)>width+pad+1e-8)continue
     const at=advanceTime(g.time,i*step)
     if(!(u.untargetableUntil>at))return at
   }
+}
+
+// Use the same intercept and expiry ticks for defensive skill prompts.
+export function slingImpact(g,u,p){
+  const f=flight(g,u,p,'sling',undefined,u)
+  if(f)return contact(g,u,f)
 }
 
 function impacts(g,u,flights,v,travel,limit,pad=0){
@@ -49,11 +85,11 @@ function impacts(g,u,flights,v,travel,limit,pad=0){
     const at=contact(g,u,f,v,travel,limit,pad)
     if(at!=null)hits.push({f,at})
   }
-  // Match processes Daji before Yu on the same tick. Shroud can protect
+  // Match processes Gao, Daji, then Yu on the same tick. Shroud can protect
   // both hits, even when the two projectiles approach from opposite sides.
   let shroud=u.shroud,guard=u.invulnerable
   return hits.sort((a,b)=>a.at-b.at).filter(({at,f})=>{
-    if(guard>at)return false
+    if(guard>at||f.sling&&u.immune>at)return false
     if(shroud>at){shroud=0;guard=shroudGuardEnd(at);return false}
     return !(f.oak&&u.immune>at)
   })
@@ -92,12 +128,12 @@ function escape(g,u,flights,hits,dt){
       const side=first.side+d*lateral
       // With no protection changes, stopping inside a single swept
       // path cannot avoid the hit. Skip the full simulation there.
-      if(flights.length===1&&Math.abs(side)<=first.width&&first.along+d*forward<=first.left+first.front&&
-        first.along+d*forward>=-first.front&&!(u.invulnerable>g.time||u.shroud>g.time||
-        u.untargetableUntil>g.time||first.oak&&u.immune>g.time))continue
+      if(flights.length===1&&Math.abs(side)<=first.width&&first.along+d*forward<=first.end&&
+        first.along+d*forward>=-first.back&&!(u.invulnerable>g.time||u.shroud>g.time||
+        u.untargetableUntil>g.time||(first.oak||first.sling)&&u.immune>g.time))continue
       const end={x:u.x+d*v.x,y:u.y+d*v.y}
       // Bots prefer a lateral dodge to running down the firing lane.
-      const endPenalty=dt&&Math.abs(side)<=first.width?5:0
+      const endPenalty=dt&&Math.abs(side)<=first.width+dodgeClearance?5:0
       const cost=d+.01*dist(end,u.spawn)+endPenalty+(dt ? .1*Math.abs(forward) : 0)
       if(cost>=best)continue
       const remaining=impacts(g,u,flights,v,travel,d)
@@ -121,12 +157,16 @@ function escape(g,u,flights,hits,dt){
 
 function flightsAt(g,u,point=u,dt){
   const flights=[]
+  for(const p of g.daggers){
+    const f=flight(g,u,p,'sling',dt,point)
+    if(f)flights.push(f)
+  }
   for(const p of g.dajiShots)if(!p.i){
-    const f=flight(g,u,p,false,dt,point)
+    const f=flight(g,u,p,'soul',dt,point)
     if(f)flights.push(f)
   }
   for(const p of g.oakBolts){
-    const f=flight(g,u,p,true,dt,point)
+    const f=flight(g,u,p,'oak',dt,point)
     if(f)flights.push(f)
   }
   return flights
@@ -134,7 +174,7 @@ function flightsAt(g,u,point=u,dt){
 
 function tracking(g,u,bot){
   return !g.replay&&g.winner==null&&u.hp&&!u.teleportGuards&&!g.practice?.guard.has(u)&&
-    (bot||g.settings.shotWarnings!==false)&&(g.dajiShots.length||g.oakBolts.length)
+    (bot||g.settings.shotWarnings!==false)&&(g.daggers.length||g.dajiShots.length||g.oakBolts.length)
 }
 
 // Project the swept boxes at the resolved Flash landing, but use the
@@ -143,21 +183,26 @@ export function flashPiercing(g,point,actor){
   const u=actor??g.player
   if(!point||!tracking(g,u,!!actor))return
   const [hit]=impacts(g,u,flightsAt(g,u,point))
-  if(hit)return {clear:false,label:'In wave path',at:hit.at}
+  if(hit)return {clear:false,label:hit.f.sling?'In Sling':'In wave path',at:hit.at}
   const [stay]=impacts(g,u,flightsAt(g,u))
   if(!stay||u.recall&&u.recall<stay.at-1e-8)return
-  return {clear:true,label:'Clears wave',at:stay.at}
+  return {clear:true,label:stay.f.sling?'Clears Sling':'Clears wave',at:stay.at}
 }
 
-export function piercingDanger(g,u,dt){
+export function piercingDanger(g,u,dt,flashPoint){
   if(!tracking(g,u,dt!=null))return
   const flights=flightsAt(g,u,u,dt)
-  if(!flights.length)return
   const hits=impacts(g,u,flights)
+  if(flashPoint){
+    const [landing]=impacts(g,u,flightsAt(g,u,flashPoint))
+    if(hits.length||landing)return {hits,landing}
+    return
+  }
+  if(!flights.length)return
   if(!hits.length){
     // Keep a bot from walking back into the box it just cleared.
-    if(dt&&!u.recall&&flights.some(f=>f.along>=-f.front-.2&&f.along<=f.left+f.front+.2&&
-      Math.abs(f.side)<=f.width+.2&&(Math.abs(f.side)>f.width||f.along>f.left+f.front)))return {hold:true}
+    if(dt&&!u.recall&&flights.some(f=>f.along>=-f.back-.2&&f.along<=f.end+.2&&
+      Math.abs(f.side)<=f.width+.2&&(Math.abs(f.side)>f.width||!f.stop&&f.along>f.end)))return {hold:true}
     return
   }
   if(u.recall&&u.recall<hits[0].at-1e-8)return
