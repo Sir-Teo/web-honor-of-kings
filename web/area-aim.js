@@ -19,7 +19,7 @@ const eligible=(g,u,v)=>v.team!==u.team&&targetable(v,g.time)&&!(v.invulnerable>
 export function groundDelay(hero,spec){
   if(!groundSpell(hero,spec))return
   if(hero.id===110)return formationStart
-  if(hero.id===152)return iceContact.find((_,i)=>shape(hero,i)===spec)
+  if(hero.id===152)return iceContact[areaSlot(hero,spec)]
   return spec.delay
 }
 
@@ -29,11 +29,16 @@ function leadDelay(g,spec){
   const hero=g.player.hero
   const delay=g.settings?.leadAim&&groundDelay(hero,spec)
   if(!delay)return
-  const slot=[0,1,2].find(i=>shape(hero,i)===spec)
+  const slot=areaSlot(hero,spec)
   return slot==null?delay:delay+previewWait(g,slot)
 }
 
+export const areaSlot=(hero,spec)=>[0,1,2].find(i=>spec===shape(hero,i))
 export const blastSlot=id=>id===112?0:id===169||id===106?1:undefined
+
+// All three ice spells share the ground cast rules. Other heroes
+// have only one placement that can steer while waiting to cast.
+export const groundCast=(id,i)=>id===152?i>=0&&i<3:i===blastSlot(id)
 
 // Ground blasts resolve before the impact tick's walk. Follow the
 // last visible bearing one step at a time, including a slide along a wall.
@@ -66,7 +71,7 @@ export function breezePoint(g,v,zone){
 
 export function groundPoint(g,v,delay){
   if(!g.settings?.leadAim||!delay)return v
-  if(blastSlot(g.player.hero.id)!=null)return blastPoint(g,g.player,v,delay)
+  if(g.player.hero.id===152||blastSlot(g.player.hero.id)!=null)return blastPoint(g,g.player,v,delay)
   const track=trackedStride(g,g.player,v)
   return track?stridePoint(v,track,delay):v
 }
@@ -119,7 +124,7 @@ export function blastOrigin(g,slot,wait=previewWait(g,slot)){
 
 export function previewCenter(g,spec,aim){
   const u=g.player
-  const slot=blastSlot(u.hero.id)
+  const slot=u.hero.id===152?areaSlot(u.hero,spec):blastSlot(u.hero.id)
   const origin=slot!=null&&spec===shape(u.hero,slot)?blastOrigin(g,slot):spec.fixed&&castOrigin(u,1,g.time)
   return areaLanding(origin||u,spec,aim)
 }

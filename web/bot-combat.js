@@ -13,7 +13,7 @@ import {splitRadius,slingBox} from './gao-motion.js'
 import {movementScale,speedToward} from './movement.js'
 import {opponentLevel,reactionTime,reacted,dodgeClearance} from './difficulty.js'
 import {targetable} from './targeting.js'
-import {groundSpell,groupAim,blastSlot,blastPoint} from './area-aim.js'
+import {groundSpell,groupAim,groundCast,blastPoint} from './area-aim.js'
 import {sampleStride,trackedStride,stridePoint} from './stride.js'
 import {strikeArea,strikeAim,strikeFacing} from './strike-aim.js'
 import {piercingAim,piercingSkill} from './piercing-aim.js'
@@ -440,7 +440,7 @@ export function leadAim(g,u,v,i,d,maxLead=9){
   const id=u.hero.id,shot=timing[id]?.[i]
   if(id===538&&i===2&&ultimateShape(u,g.time)!==sweepShape)return
   if(!shot||!d)return
-  if(i===blastSlot(id)){
+  if(groundCast(id,i)){
     const p=blastPoint(g,u,v,shot[0])
     if(p===v)return
     const distance=dist(p,u)

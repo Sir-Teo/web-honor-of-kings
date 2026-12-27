@@ -2,10 +2,16 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {shape} from '../web/aim.js'
+import {shape,areaLanding} from '../web/aim.js'
+import {areaHighlights} from '../web/area-aim.js'
+import {skillRing} from '../web/skill-indicators.js'
+import {tickRate} from '../web/match-clock.js'
+import {dist} from '../web/kits.js'
+import {travel} from '../web/nav.js'
+import {placeTargets} from '../web/practice.js'
 import {requestSkill} from '../web/skill-buffer.js'
 import {castAreas} from '../web/ground-aim.js'
-import {icePreview,iceCaption} from '../web/ice-forecast.js'
+import {iceGuide,icePreview,iceCaption} from '../web/ice-forecast.js'
 import {frostDamage,iceBurstPower} from '../web/zhaojun.js'
 import {iceContact} from '../web/zhaojun-timing.js'
 import {frozenBonus} from '../web/common.js'
@@ -200,4 +206,127 @@ test('a passive heal between impacts can save a target, including boosted Holy V
   assert.ok(g.cast(u,2,aim))
   step(21)
   close(a.hp,80)
+})
+
+test('placement, damage and countdown follow the locked spell through release and contact',()=>{
+  for(const slot of [0,1,2]){
+    const {g,u,a,hidden,step,aim}=setup(slot)
+    const guide=()=>iceGuide(g,hidden)
+    const held=guide(),loss=held.contacts[0].hpLoss
+    const frames=Math.round(iceContact[slot]*tickRate)
+    assert.equal(held.hint,['Ice 0.3s','Prison 1.2s','Burst 0.20s · Storm 0.7s'][slot])
+    g.input.preview=null
+    assert.ok(g.cast(u,slot,aim))
+    u.ranks[slot]--
+    for(let n=0;n<frames;n++){
+      const current=guide()
+      assert.equal(current.slot,slot)
+      close(dist(held.center,current.center),0)
+      assert.equal(!!current.drawing,n<(slot===2?6:9))
+      const hit=current.contacts[0]
+      close(hit.hpLoss+a.max-a.hp,loss)
+      if(slot===2)assert.equal(hit.burst,n<6)
+      if(n===frames-1)assert.match(current.hint,/0\.03s$/)
+      step(1)
+    }
+    assert.ok(!guide())
+    close(a.max-a.hp,loss)
+  }
+})
+
+test('a draw can be interrupted, a released field survives control, and neither follows a new life',()=>{
+  for(const slot of [1,2])for(const early of [true,false]){
+    const {g,u,hidden,step,aim}=setup(slot)
+    g.input.preview=null
+    assert.ok(g.cast(u,slot,aim))
+    step((slot===1?9:6)-Number(early))
+    u.silence=4
+    const guide=()=>iceGuide(g,hidden)
+    assert.equal(!!guide(),!early)
+    step(1)
+    assert.equal(!!guide(),!early)
+    u.life++
+    assert.ok(!guide())
+  }
+})
+
+test('queued ice circles, range and shield burst follow the caster through a moving silence',()=>{
+  for(const slot of [0,1,2]){
+    const g=new Match(hero(152),{leadAim:true},null,heroes,null,'Standard',null,hero(166))
+    assert.ok(placeTargets(g,'solo','still'))
+    const [u,v]=g.heroes,i=g.input
+    u.silence=.27
+    i.move={x:1,y:0}
+    const aim={x:1,y:0,distance:4}
+    Object.assign(i,{preview:aim,shape:shape(u.hero,slot)})
+    const origin=skillRing(g).origin,center=iceGuide(g,new Set()).center
+    assert.ok(origin.x>u.x)
+    i.preview=null
+    assert.ok(requestSkill(g,slot,aim))
+    for(let n=0;n<9;n++){
+      assert.ok(i.bufferedSkill)
+      close(dist(origin,skillRing(g).origin),0)
+      const zones=castAreas(g)
+      close(dist(center,zones.at(-1).point),0)
+      if(slot===2)close(dist(origin,zones[0].point),0)
+      assert.equal(iceGuide(g,new Set([v])).contacts.length,0)
+      g.tick(1/tickRate)
+    }
+    close(dist(center,u.iceCast.center),0)
+  }
+})
+
+test('untargetability is checked independently on the shield burst and opening storm scan',()=>{
+  for(const [until,label] of [[.2,'Burst + 1st · −1420 HP'],[.21,'1st hit · −470 HP'],[.7,'1st hit · −470 HP'],[.71,undefined]]){
+    const {g,u,a,aim,first,step}=setup()
+    a.untargetableUntil=until
+    const hit=first()
+    assert.equal(hit&&iceCaption(hit),label)
+    assert.ok(g.cast(u,2,aim))
+    step(21)
+    close(a.max-a.hp,hit?.hpLoss??0)
+  }
+})
+
+if(process.env.ICE_SWEEP)for(const slot of [0,1,2])test('ice placement, trail and damage across 720 routes for slot '+slot,()=>{
+  const mage=hero(152),spec=shape(mage,slot),delay=iceContact[slot]
+  let count=0,hits=0
+  for(const [x,y] of [[52,48],[55,50]])for(const speed of [3.85,5.7,7.1])for(let j=0;j<24;j++)
+  for(const offset of [-spec.width-.05,-spec.width+.05,-1,spec.width-.05,spec.width+.05]){
+    const g=new Match(mage,{groupAim:true,leadAim:true,target:'absolute'})
+    g.time=30
+    g.wave=Infinity
+    g.bot=g.defend=()=>{}
+    const u=Object.assign(g.player,{x:48,y:52,ranks:[1,2,1],mana:500,shield:0,combatUntil:60})
+    const a=g.heroes[5]
+    const theta=j*Math.PI/12,dx=Math.cos(theta),dy=Math.sin(theta)
+    Object.assign(a,{x,y,hp:5000,max:5000,exposed:60})
+    a.observed={life:a.life,at:g.time,x,y,speed,dx,dy}
+    const q={x:x+(delay*speed-offset)*dx,y:y+(delay*speed-offset)*dy}
+    const distance=dist(q,u),aim={x:(q.x-u.x)/distance,y:(q.y-u.y)/distance,distance}
+    const center=areaLanding(u,spec,aim)
+    let marked=false,pred
+    areaHighlights(g,spec,center,new Set(),v=>{if(v===a)marked=true},(v,p)=>{if(v===a)pred=p})
+    Object.assign(g.input,{preview:aim,shape:spec})
+    const entry=icePreview(g,new Set()).find(h=>h.target===a)
+    g.input.preview=null
+    assert.ok(g.cast(u,slot,aim))
+    let hit=0
+    for(let n=1;n<=Math.round(delay*tickRate);n++){
+      g.tick(1/tickRate)
+      if(a.hp<5000){hit=n;break}
+      travel(a,{x:dx,y:dy},speed/tickRate)
+    }
+    count++
+    assert.equal(!!hit,marked)
+    assert.equal(!!hit,!!entry)
+    if(hit){
+      hits++
+      close(dist(pred,a),0)
+      close(entry.hpLoss,5000-a.hp)
+      close(entry.delay,hit/tickRate)
+    }
+  }
+  assert.equal(count,720)
+  assert.equal(hits,[539,428,605][slot])
 })

@@ -122,7 +122,7 @@ import {timePoint} from './sun-bin.js'
 import {healAim} from './heal-aim.js'
 import {controlTargets,controlCaption} from './area-control.js'
 import {aimMarker,aimMarkers,placeMarkers,paintMarkers} from './aim-marker.js'
-import {icePreview,iceCaption} from './ice-forecast.js'
+import {iceGuide,iceCaption} from './ice-forecast.js'
 import {glowSheet} from './glow-sheet.js'
 import {shieldTotal,dist} from './kits.js'
 import {castPose} from './cast-motion.js'
@@ -2417,6 +2417,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const charge=game.input.chargeGuide
     const strikeGuide=player.hero.id===166?chargeStrikeGuide(game,hidden):undefined
     const strikeTimer=player.hero.id===166?chargeStrikeTimer(game,hidden,strikeGuide):undefined
+    const iceAim=!impact&&player.hero.id===152?iceGuide(game,hidden,blastPlan):undefined
     const blastAim=!impact?blastGuide(game,hidden,blastPlan):undefined
     const ram=!impact&&player.hero.id===105?ramGuide(game,hidden):undefined
     const tremor=!impact&&player.hero.id===105?tremorGuide(game,hidden,jumpPlan,flashPoint):undefined
@@ -2686,6 +2687,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     const echo=ending==null&&!gearAim&&echoGuide(game,hidden)
     if(advance)drawAdvance(ctx,screen,s,aspect,game.input.dashPath.origin??player,game.input.dashPath,aim)
+    if(iceAim?.drawing)ring(...screen(iceAim.center),iceAim.radius*s,'#9aeaff',2)
     if(blastAim?.plan.drawing){
       const [x,y]=screen(blastAim.plan.center)
       const {width,inner}=blastAim.plan.spec
@@ -3046,11 +3048,14 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(brand)for(const {target,p} of brand.path)markStride(target,p,true)
     if(advance?.target&&game.input.dashPath.point)markStride(advance.target,game.input.dashPath.point,true)
     if(vault?.track)markStride(vault.target,vault.impact,true)
-    const trails=shotGuide?.trails||judgment?.trails||leapHit?.trails||ram?.trails||tempest?.trails||whirl?.trails||blastAim?.trails||magma?.trails||tremor?.trails||charge?.trails
+    const trails=shotGuide?.trails||judgment?.trails||leapHit?.trails||ram?.trails||tempest?.trails||whirl?.trails||iceAim?.trails||blastAim?.trails||magma?.trails||tremor?.trails||charge?.trails
     if(trails)for(const {target,p,inside} of trails)markStride(target,p,inside)
     if(strikeTimer&&strikeTimer.point!==strikeTimer.target)
       markStride(strikeTimer.target,strikeTimer.point,!strikeTimer.miss)
-    if(!blastAim&&groundAim&&(game.settings.groupAim||game.settings.leadAim)&&groundSpell(player.hero,spec))
+    if(iceAim&&(game.settings.groupAim||game.settings.leadAim)){
+      for(const hit of iceAim.contacts)if(hit.inside)markHero(hit.target,hit.target===game.input.castTarget)
+    }
+    if(!iceAim&&!blastAim&&groundAim&&(game.settings.groupAim||game.settings.leadAim)&&groundSpell(player.hero,spec))
       areaHighlights(game,spec,previewCenter(game,spec,aim),hidden,markHero,markStride)
     if(aim&&!game.input.cancel&&!game.input.castError&&!game.replay&&player.hp&&
         (game.settings.groupAim||spec===souleaterBox)){
@@ -4034,7 +4039,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         groundLabel(ally,'Blast','#ffab98',1.35*s)
       }
     }
-    const ice=groundAim&&player.hero.id===152&&icePreview(game,hidden)
+    const ice=iceAim?.contacts
     if(pierce)for(const {target,p,inside} of pierce.trails)markStride(target,p,inside)
     if(pierce||ice?.length||clock?.center||blastAim?.contacts.size||ram?.contacts.size||tempest||whirl||magma?.contacts.length||tremor?.contacts.length||advance?.target){
       const taken=occupied.concat(barControls),labels=fanLabels??[]
@@ -4154,11 +4159,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(flat&&adaptive&&ending==null)adaptive.painted()
     return {healing,healingAim,smiteAim,smiteIdle,timing,finish,pursuit,flashGuide:flashPoint&&landingPlan,
       tremorHint:tremor?.description,tremorFlash:flashPoint?tremor?.description:undefined,
-      blastHint:blastAim?.description,magmaHint:magma?.description,whirlHint:whirl?.description??(!flashPoint?rotations?.description:undefined),
+      iceSlot:iceAim?.slot,blastHint:iceAim?.description??blastAim?.description,magmaHint:magma?.description,whirlHint:whirl?.description??(!flashPoint?rotations?.description:undefined),
       whirlFlash:flashPoint?rotations?.description:undefined,
       brandHint:brand?.description,strikeGuide:strikeTimer??strikeGuide,dashHint:ram?.description??tempest?.description??advance?.description,
       vaultHint:vaultHit?.label?vaultHit.label+' · '+vaultHit.hint:vaultHit?.hint,
-      echoHint:echo?.hint,shotHint:longShot?.forecast?shotCaption(longShot.forecast):blast?.hint??leapHit?.hint??vaultHit?.hint??brand?.hint??blastAim?.hint??ram?.hint??tempest?.hint??advance?.hint??whirl?.hint??magma?.hint??tremor?.hint??charge?.hint??echo?.hint}
+      echoHint:echo?.hint,shotHint:longShot?.forecast?shotCaption(longShot.forecast):blast?.hint??leapHit?.hint??vaultHit?.hint??brand?.hint??iceAim?.hint??blastAim?.hint??ram?.hint??tempest?.hint??advance?.hint??whirl?.hint??magma?.hint??tremor?.hint??charge?.hint??echo?.hint}
   }
   function dewIcon(y){
     const size=flowers?Math.max(23,s):Math.max(23,s*1.85)

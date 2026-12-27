@@ -3,9 +3,16 @@ const launch=require('./launch-browser.cjs')
 const skillGesture=require('./skill-gesture.cjs')
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
-// Default settings with no formation or aim assist. Wait until the skill
-// accepts input before measuring its position during the loading transition.
+// Keep both spells inside the freeze even on a slow renderer. No
+// formation or aim assist is required to preview the damage bonus.
 async function combo(p,press){
+  await press('#training')
+  await press('.practiceSpeed [aria-keyshortcuts="1"]')
+  await press('#resume')
+  await p.waitForSelector('#practiceStep:visible')
+  const step=n=>p.evaluate(n=>{
+    while(n-->0)document.querySelector('#practiceStep').click()
+  },n)
   async function cast(slot,prefix){
     const button=p.locator('.spell.s'+slot)
     await button.click({trial:true})
@@ -18,8 +25,10 @@ async function combo(p,press){
     return loss
   }
   const prison=await cast(1,'Freeze 2.5s')
+  await step(36)
   await p.waitForFunction(()=>document.querySelector('#training small').textContent.includes('DPS'))
   const ice=await cast(0,'0.3s')
+  await step(9)
   await p.waitForFunction(prison=>parseInt(document.querySelector('#training small').textContent)>Number(prison),prison)
   await press('#training')
   await press('#damageToggle')
@@ -36,7 +45,7 @@ async function check(browser,width,height,slot){
   const touch=width<1000,canvas=width<600||process.env.CANVAS==='1'
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
-  p.setDefaultTimeout(14000)
+  p.setDefaultTimeout(process.env.WEBGL==='1'?60000:20000)
   p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
   p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
   const press=s=>touch?p.tap(s):p.click(s)
@@ -50,7 +59,7 @@ async function check(browser,width,height,slot){
     const c=CanvasRenderingContext2D.prototype,{fillText}=c
     window.labels=[]
     c.fillText=function(text,x,y,...args){
-      if(/^(0\.3s|Freeze [\d.]+s|Burst( \+ 1st)?|1st hit) · −\d+ HP$/.test(text))labels.push({text,x,y,half:Math.ceil(this.measureText(text).width/2)+5})
+      if(/^(0\.\d+s|Freeze [\d.]+s|Burst( \+ 1st)?|1st hit) · −\d+ HP$/.test(text))labels.push({text,x,y,half:Math.ceil(this.measureText(text).width/2)+5})
       return fillText.call(this,text,x,y,...args)
     }
   },canvas)
@@ -68,24 +77,28 @@ async function check(browser,width,height,slot){
   await press('.opponents [value="166"]')
   await press('.practicePicker .gold')
   await p.waitForSelector('#score time')
+  if(process.env.WEBGL==='1')assert.equal(await p.locator('canvas[data-layer=ground]').count(),1)
   if(slot==='combo'){
     await combo(p,press)
     assert.deepEqual(errors,[])
     return p.close()
   }
   await press('#training')
+  await press('.practiceSpeed [aria-keyshortcuts="1"]')
   await press('[data-targets]')
   await press('[data-formation='+(slot===2?'line':'pair')+']')
   const count=slot===2?3:2
   await p.getByText(count+' targets · Mid Lane',{exact:true}).waitFor()
   const {down,up,move}=await skillGesture(p,p.locator('.spell.s'+slot),touch)
-  const sample=()=>p.evaluate(async()=>{
+  const hint=()=>p.locator('.spell.s'+slot).getAttribute('aria-description')
+  const sample=(ticks=0)=>p.evaluate(async ticks=>{
+    while(ticks-->0)document.querySelector('#practiceStep').click()
     await new Promise(requestAnimationFrame)
     labels=[]
     await new Promise(requestAnimationFrame)
     await new Promise(requestAnimationFrame)
     return [...new Map(labels.map(v=>[v.x+','+v.y,v])).values()]
-  })
+  },ticks)
   async function checkLayout(markers){
     const controls=await p.evaluate(()=>[...document.querySelectorAll('#portraits button,#combat button,#stick,#mini')]
       .map(el=>el.getBoundingClientRect().toJSON()).filter(b=>b.width))
@@ -98,7 +111,12 @@ async function check(browser,width,height,slot){
   await down()
   await p.waitForFunction(()=>labels.length)
   const initial=await sample()
-  if(process.env.CAPTURE)await p.screenshot({path:'.work/ice-aim-'+width+'-'+slot+'.jpg'})
+  const title=['Ice','Prison','Storm'][slot]
+  const timer=['Ice 0.3s','Prison 1.2s','Burst 0.20s · Storm 0.7s'][slot]
+  const description=await hint()
+  assert.ok(description.includes(timer),description)
+  for(const mark of initial)assert.ok(description.includes(mark.text),description)
+  if(process.env.CAPTURE)await p.screenshot({path:'.work/ice-aim-'+width+'-'+slot+'.png'})
   assert.equal(initial.length,count,JSON.stringify(initial))
   await checkLayout(initial)
   const names=initial.map(m=>m.text.split(' · ')[0])
@@ -115,7 +133,23 @@ async function check(browser,width,height,slot){
   await checkLayout(restored)
   await up()
   await p.waitForSelector('.spell.s'+slot+'.cool')
-  assert.deepEqual(await sample(),[])
+  const draw=await sample(1)
+  assert.deepEqual(draw.map(m=>m.text),initial.map(m=>m.text))
+  const release=[9,9,6][slot],impact=[9,36,21][slot]
+  if(slot){
+    const pending=await sample(release-1)
+    assert.equal(pending.length,count)
+    const current=await hint()
+    assert.ok(current.includes(slot===1?'Prison 0.9s':'Storm 0.5s'),current)
+    if(slot===2)assert.ok(pending.every(m=>m.text.startsWith('1st hit')))
+    await sample(impact-release-1)
+  }else await sample(impact-2)
+  const last=await hint()
+  assert.ok(last.includes(title+' 0.03s'),last)
+  if(!slot)assert.ok((await sample()).every(m=>m.text.startsWith('0.03s')))
+  if(process.env.CAPTURE)await p.screenshot({path:'.work/ice-last-'+width+'-'+slot+'.png'})
+  assert.deepEqual(await sample(1),[])
+  assert.ok(!(await hint())?.includes(title+' 0.'))
   if(slot!==2){
     await p.waitForFunction(()=>document.querySelector('#training small').textContent.includes('DPS'))
     await press('#training')
@@ -136,6 +170,8 @@ async function check(browser,width,height,slot){
 ;(async()=>{
   const b=await launch()
   try{
-    for(const scenario of [[1280,720,'combo'],[1280,720,2],[390,844,1],[320,568,2],[844,390,0],[568,320,1]])await check(b,...scenario)
+    const screens=process.env.WEBGL==='1'?[[844,390,1],[844,390,2]]:
+      [[390,844,1],[320,568,2],[844,390,0],[568,320,1],[1280,720,2],[1280,720,'combo']]
+    for(const screen of screens)await check(b,...screen)
   }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

@@ -2713,7 +2713,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       !recapOpen()&&(roamHover&&desktop()||taps.holding(roam)))
     const mouse=desktop()
     showOpening(mouse)
-    const {healing,healingAim,smiteAim,smiteIdle,timing,finish:finisherGuide,shotHint,echoHint,brandHint,strikeGuide,dashHint,blastHint,magmaHint,tremorHint,tremorFlash,whirlHint,whirlFlash,vaultHint,pursuit:walkPlan,flashGuide}=view.render(undefined,previews=>updateAttackHints(steps,acc,previews))
+    const {healing,healingAim,smiteAim,smiteIdle,timing,finish:finisherGuide,shotHint,echoHint,brandHint,strikeGuide,dashHint,iceSlot,blastHint,magmaHint,tremorHint,tremorFlash,whirlHint,whirlFlash,vaultHint,pursuit:walkPlan,flashGuide}=view.render(undefined,previews=>updateAttackHints(steps,acc,previews))
     describeApproach(walkPlan)
     if(flashGuide){
       const hint=flashGuide.labels.join(' · ')
@@ -2785,11 +2785,13 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         describeControl(button)
       }
     }
-    const blastButton=skills[blastSlot(pick.id)]
-    if(blastButton&&blastButton.dataset.blastHint!==blastHint){
-      if(blastHint)blastButton.dataset.blastHint=blastHint
-      else delete blastButton.dataset.blastHint
-      describeControl(blastButton)
+    const blastIndex=iceSlot??blastSlot(pick.id)
+    if(pick.id===152||blastIndex!=null)for(let i=0;i<3;i++){
+      const button=skills[i],hint=i===blastIndex?blastHint:undefined
+      if(button.dataset.blastHint===hint)continue
+      if(hint)button.dataset.blastHint=hint
+      else delete button.dataset.blastHint
+      describeControl(button)
     }
     if(pick.id===105&&skills[1].dataset.magmaHint!==magmaHint){
       if(magmaHint)skills[1].dataset.magmaHint=magmaHint

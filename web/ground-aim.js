@@ -24,7 +24,10 @@ export function castAreas(g,displayPoint=u=>u,leap,magma=magmaPreview(g),tremor=
     return sector(displayPoint(u),i.precision,{texture:'sector90',reach:lockRange})
   if(blast){
     const {width,inner}=blast.spec
-    return [width,inner].filter(Boolean).map(radius=>({name:'zone',point:blast.center,radius,angle:0,opacity:.8}))
+    const zones=[width,inner].filter(Boolean).map(radius=>({name:'zone',point:blast.center,radius,angle:0,opacity:.8}))
+    if(blast.slot===2&&willBurst(u,g.time+blast.wait))
+      zones.unshift({name:'zone',point:blast.wait?blast.origin:displayPoint(u),radius:iceBurstRadius,angle:0,opacity:.48})
+    return zones
   }
   if(tremor){
     const {width,inner}=shape(u.hero,2)

@@ -133,11 +133,11 @@ test('bot casts lead two visible runners at the same impact time and ignore a hi
     }
     // A split would leave only half a unit of warning space for the
     // first runner, so aim straight ahead of that runner.
-    near(cast().x,54+2*iceContact[1])
+    near(cast().x,54+2*(iceContact[1]-1/30))
     near(cast().y,48)
     // Shattered Ice hits before the pair has time to react.
     const fast=()=>areaLanding(u,shape(u.hero,0),combatAim(g,u,a,0,Math.hypot(4,2)))
-    near(fast().x,54+2*iceContact[0])
+    near(fast().x,54+2*(iceContact[0]-1/30))
     near(fast().y,50)
     b.hiddenUntil=50
     near(fast().y,48)

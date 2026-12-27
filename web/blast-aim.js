@@ -1,5 +1,5 @@
 import {areaLanding,breeze,shape,skillLockChange} from './aim.js'
-import {blastSlot,blastOrigin,tapArea,groundPoint,breezePoint} from './area-aim.js'
+import {areaSlot,groundDelay,blastSlot,blastOrigin,tapArea,groundPoint,breezePoint} from './area-aim.js'
 import {windZone,windWarning,windHit,windLaunch} from './qiao-timing.js'
 import {fallingMeteor} from './meteor-contacts.js'
 import {fanPreview} from './fan-aim.js'
@@ -33,8 +33,9 @@ function queuedAim(g,q,origin,spec){
 }
 
 export function blastPreview(g){
-  const {player:u,input:i,time:t}=g,slot=blastSlot(u.hero.id)
-  if(slot==null||!u.hp||g.botPlayer||g.replay||g.winner!=null||i.cancel||i.castError)return
+  const {player:u,input:i,time:t}=g,ice=u.hero.id===152
+  const slot=ice?(i.preview?areaSlot(u.hero,i.shape):i.bufferedSkill?.i):blastSlot(u.hero.id)
+  if(slot==null||slot>2||!u.hp||g.botPlayer||g.replay||g.winner!=null||i.cancel||i.castError)return
   const q=i.bufferedSkill,spec=shape(u.hero,slot)
   if(i.preview?i.shape!==spec:q?.i!==slot||q.life!==u.life||q.until<t)return
   if(!u.ranks?.[slot]||u.cd[slot]>t||u.mana<u.hero.cost[slot]||u.teleport||u.recall)return
@@ -45,7 +46,8 @@ export function blastPreview(g){
   const origin=blastOrigin(g,slot,wait)
   const aim=i.preview||queuedAim(g,q,origin,spec)
   if(!aim)return
-  const center=areaLanding(origin,spec,aim),at=impactTime(t,wait+spec.delay)
+  const center=areaLanding(origin,spec,aim),at=impactTime(t,wait+groundDelay(u.hero,spec))
+  if(ice)return {spec,slot,origin,wait,center,at}
   if(spec===breeze)return {spec,origin,wait,center,at,zone:windZone(center,t+wait),damage:qiaoDamage(u,slot)}
   return {spec,origin,wait,center,at,rank:u.ranks[slot]-1,bonus:u.bonus?.attack||0}
 }

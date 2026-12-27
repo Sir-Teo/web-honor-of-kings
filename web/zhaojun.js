@@ -17,8 +17,8 @@ export const iceBurstPower=u=>iceDamage(u,400,.75)
 export const iceRecharge=5
 
 // The passive refresh runs after skill releases in the same tick.
-export const willBurst=(u,t)=>u.shield>0||u.combatUntil!=null&&
-  impactTime(t,u.combatUntil-t)<impactTime(t,iceRelease[2])
+export const willBurst=(u,t,release=impactTime(t,iceRelease[2]))=>u.shield>0||u.combatUntil!=null&&
+  impactTime(t,u.combatUntil-t)<release
 
 export function iceShield(u){
   u.shield=iceCapacity(u)
@@ -82,7 +82,7 @@ export function castIce(g,u,i,at,area,hit){
   const radius=iceRadius[i]
   u.busy=advanceTime(g.time,iceRecovery[i])
   u.shotReady=advanceTime(g.time,iceRelease[i])
-  u.iceCast={life:u.life,release}
+  u.iceCast={life:u.life,slot:i,center:at,power:damage,release}
   const strike=()=>{
     for(const e of area(at,radius)){
       if(!hit(e,0,i===1?freezeDuration:0,0,false,damage,true))continue
