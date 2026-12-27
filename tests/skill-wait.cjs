@@ -123,7 +123,7 @@ async function check(browser,width,height){
     assert.doesNotMatch(await page.locator('#status span').textContent(),/to queue|Cast blocked/)
     await capture('hold')
     await page.evaluate(()=>{game.player.mana=0})
-    assert.match(await prompt(0),/Not enough mana/)
+    assert.match(await prompt(0),/Need 40 more MP/)
     await page.evaluate(()=>{game.player.mana=game.player.maxMana})
     assert.match(await prompt(0),/Release to queue · 0.5s/)
     if(touch){

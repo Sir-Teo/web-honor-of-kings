@@ -723,16 +723,20 @@ Drag out from a skill button to preview its direction or area using the APK indi
 
 ## Skill buttons and cooldowns
 
-A press briefly shrinks the icon and rank ring. The touch target, upgrade button and key label stay in place. The gold flash marks the start of a cooldown. A bright rim and brief sparks mark its end. **Reduced motion** disables the press animation and both effects. **Low** graphics skips the end effect.
+A press briefly shrinks the icon and rank ring. The touch target, upgrade button and key label stay in place. The gold flash marks the start of a cooldown. A bright rim and brief sparks appear once the cooldown ends and you have enough mana. **Reduced motion** disables the press animation and both effects. **Low** graphics skips the end effect.
 
 | Button | What it means |
 | --- | --- |
 | Number and moving pointer | Time until the skill is ready. [Skill Cooldown Decimals](#battle-information) shows tenths during the last five seconds. |
-| **MP** | The skill is ready but costs more mana than you have. |
+| **MP** | The cooldown has ended. You still need more mana to cast. |
 | **Queued** | Your cast is waiting for a lock or movement to end. The original timer keeps running. |
 | Cyan outer ring | Time left to scatter Garuda’s arrows, stop Angela’s beam or recast Ying’s Starburn. The ring resets when Spin changes to Sweep. |
 | Blue cooldown ring | Progress since the original cast. A refund advances it immediately. A free recast hides it until the follow-up ends. |
 | Lock and level | Gain the indicated level to unlock the skill, then spend a point. |
+
+Hold a skill to see the remaining cooldown or how much more mana you need. **Need 1 more MP** also covers a shortfall of less than one point. The cue updates as you regenerate mana. You can check the same amount in the skill details or under **Pause → Skills**. Free follow-ups keep their usual controls at zero mana.
+
+If you release too soon, **Cast blocked** shows the remaining wait or missing mana. A failed cast won’t fire later. Try again once the skill is available. If you see **Release to queue** during a short stun or recovery, lifting will reserve the cast.
 
 To check [roaming item range and recipients](equipment.md#roaming-and-support), hover over the ready item or hold it on touch. Slide away to cancel a touch, or release on the button to cast.
 

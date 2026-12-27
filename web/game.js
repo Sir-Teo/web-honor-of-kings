@@ -1916,7 +1916,10 @@ export class Match{
     const start=pos(u),color=u.team?'#ff8e62':'#7beaff'
     const cost=bonusCast?0:u.hero.cost[i]
     if(u.mana<cost){
-      if(u===this.player)this.notice('Not enough mana')
+      if(u===this.player){
+        if(this.onLowMana)this.onLowMana(i)
+        else this.notice('Not enough mana')
+      }
       return false
     }
     if(u===manualHero(this)){

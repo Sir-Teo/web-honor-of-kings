@@ -234,7 +234,7 @@ The cyan follow-up ring is `Battle_ComboCD`. The four main slots define a clockw
 
 `tools/skill_ready.py` follows the `CD_End` clip on all twelve skill slots. Each socket names `UI_anjian_02` and skips loading it on low-end devices. The exporter reads the inline instance in `Form_Battle_Part_VirtualHeroChangeSkill` and verifies each emitter’s material and texture references. The four detached streams are visual matches. The glow and rotating ring last half a second. The rim lasts 0.7 seconds. The spark emitter starts 0.1 seconds in and caps the burst at twelve particles. The clip shuts the effect off at frame 62 at 60 fps.
 
-The browser samples the curves against match time and shares the poses between buttons. It uses fixed directions for the sparks, approximates velocity damping and fits the rim to the skill face. The low-device setting maps to **Low** graphics. The browser observes utility cooldowns at draw time. A slot that appears with time left shows that time without replaying the initial flash.
+The browser samples the curves against match time and shares the poses between buttons. It uses fixed directions for the sparks, approximates velocity damping and fits the rim to the skill face. The low-device setting maps to **Low** graphics. For hero skills, the browser defers the rim and sparks until the player has enough mana. This timing is a browser design choice. The exported clip establishes the appearance and duration of the effect. The browser observes utility cooldowns at draw time. A slot that appears with time left shows that time without replaying the initial flash.
 
 ### Targeting and movement
 

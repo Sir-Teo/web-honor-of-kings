@@ -3245,6 +3245,7 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
 .battle:not(.desktop) #buffs [data-effect].caption::before{align-self:start}
 @media(max-width:600px){
   .battle:not(.desktop) #buffs [data-effect].caption b{white-space:normal}
+  .battle:not(.desktop) #buffs [data-effect=castLock].caption b{text-wrap:balance}
 }
 #effectInfo{
   pointer-events:none;position:absolute;z-index:7;left:50%;transform:translateX(-50%);width:min(340px,93vw);

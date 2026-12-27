@@ -90,3 +90,38 @@ test('a delayed ultimate distinguishes manual access from the selected plan',()=
   assert.doesNotMatch(skillSummary(g,2),/Planned|XP left/)
   assert.deepEqual(p.skillOrder,order)
 })
+
+test('skill summaries show the missing whole MP through cooldown expiry and natural recovery',()=>{
+  for(const hero of heroes){
+    const g=new Match(hero),p=g.player
+    Object.assign(p,{level:4,ranks:[1,1,1]})
+    for(const [i,cost] of hero.cost.entries()){
+      p.mana=0
+      if(cost){
+        p.cd[i]=g.time+.3
+        assert.ok(skillSummary(g,i).endsWith('1s left · Need '+cost+' more MP'))
+        p.cd[i]=g.time
+        p.mana=cost-.01
+        assert.match(skillSummary(g,i),/ · Need 1 more MP$/)
+        assert.doesNotMatch(skillSummary(g,i),/Ready/)
+      }
+      p.mana=cost
+      assert.match(skillSummary(g,i),/ · Ready$/)
+      assert.doesNotMatch(skillSummary(g,i),/Need .* MP/)
+    }
+  }
+})
+
+test('a held skill becomes affordable on the same combat step the cast succeeds',()=>{
+  const g=new Match(heroes.find(h=>h.id===142)),p=g.player
+  Object.assign(p,{x:50,y:50,mana:39.75})
+  for(let step=0;step<3;step++){
+    assert.match(skillSummary(g,0),/Need 1 more MP/)
+    assert.equal(g.cast(p,0),false)
+    assert.equal(p.cd[0],0)
+    g.tick(1/30)
+  }
+  assert.match(skillSummary(g,0),/ · Ready$/)
+  assert.ok(g.cast(p,0))
+  assert.ok(p.mana>=0&&p.mana<1)
+})

@@ -1,5 +1,13 @@
 import {timeReduction} from './sun-bin.js'
 
+// Use the same unrounded mana as Match.cast. Even a fraction below
+// the price still needs one more displayed point. Recasts are free.
+export function manaHint(p,i,mode){
+  if(mode||!p.ranks[i])return ''
+  const missing=p.hero.cost[i]-p.mana
+  return missing>0?'Need '+Math.ceil(missing)+' more MP':''
+}
+
 export const azureMana=.03
 export const azureReduction=.2
 export const azureActive=(u,t)=>u.azure>t+1e-8

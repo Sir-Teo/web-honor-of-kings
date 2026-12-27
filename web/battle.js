@@ -58,6 +58,7 @@ import {reportIcon} from './score-signals.js'
 import {skillReports} from './skill-report-ui.js'
 import {wheelRadius,wheelSkin,minimapWheel,pointerDrag,wheelOrigin,wheelStart,movedFromPress,cancelGuard,cancelRadius,castStyle,castFilters,skillFeedback} from './skill-wheel.js'
 import {skillFlashes} from './skill-flash.js'
+import {manaHint} from './skill-cooldown.js'
 import {skillReady} from './skill-ready.js'
 import {unaimedSkill,shape,burst,indicatorSlot,targetedLeap,pendingSkillTarget} from './aim.js'
 import {loading,scoreboard,scoreDisplay,time as matchTime} from './match-ui.js'
@@ -313,7 +314,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   let lastCastPrompt
   function touchPrompt(){
     if(aimOwner==null||desktop()||g.input.cancel)return
-    if(previewSlot===3)return {text:heldLock(3)}
+    if(previewSlot===3)return {text:heldLock(3)||skillCostHint(3)}
     return delayHint(previewSlot,'Release')
   }
   function updateStatuses(prompt){
@@ -440,7 +441,15 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     return !mark.redirected
   }
   const presses=skillFeedback(signal)
+  function showCost(i){
+    skillNotice={i,cost:true,until:g.time+1}
+    nextHud=0
+  }
+  // Only a cast that passed the target checks reaches the mana check.
+  // Keep the combat error when a target disappears on the same tick.
+  g.onLowMana=showCost
   function releaseSkill(i,aim,target=portraits.target,move=liftedMove??g.input.move,tap=pressMark){
+    skillNotice=null
     if(target&&(target===portraits.target&&portraits.expired||!g.portraitVisible(target))){
       g.notice('Target unavailable')
       return
@@ -458,7 +467,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         if(smiteExpired(g,mark))return g.notice('Target unavailable')
         target=mark?.target
       }
-      if(!g.useCommon(p,target&&common==='smite'?{smiteUnit:target}:aim)&&!(p.commonReady>g.time)){
+      if(!g.useCommon(p,target&&common==='smite'?{smiteUnit:target}:aim)){
+        if(p.commonReady>g.time)return showCost(i)
         const reason=commonActionLock(p,g.time)
         if(reason){
           const name=common==='smite'&&p.jungle?'Smite Aura':spell.name
@@ -468,13 +478,11 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         }
       }
     }else{
-      skillNotice=null
       if(!requestSkill(g,i,aim,target,same?shownCast:null,move)){
         const delay=skillDelay(g,i)
-        if(delay&&!delay.queue){
-          const reason=skillCostHint(i)||delay.reason
-          skillNotice={i,reason,until:g.time+1}
-        }
+        if(skillNotice)return
+        if((delay||p.cd[i]>g.time)&&skillCostHint(i))return showCost(i)
+        if(delay&&!delay.queue)skillNotice={i,reason:delay.reason,until:g.time+1}
         nextHud=0
       }
     }
@@ -1776,7 +1784,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   function describeControl(button){
     const rank=button.classList.contains('rankedSkill')?button.lastElementChild.textContent:''
     const finish=button.dataset.crystal
-    const description=[button.dataset.queueHint||button.dataset.blocked,finish,button.dataset.interrupt,button.dataset.precisionHint||button.dataset.timingHint,button.dataset.lastHit,button.dataset.towerRisk,button.dataset.approach,button.dataset.targetHint,button.dataset.terrainHint,button.dataset.landingHint,rank,button.dataset.learning,button.dataset.damage,button.dataset.smiteHint,button.dataset.aidHint].filter(Boolean).join(' · ')
+    const description=[button.dataset.queueHint||button.dataset.blocked,button.dataset.manaHint,finish,button.dataset.interrupt,button.dataset.precisionHint||button.dataset.timingHint,button.dataset.lastHit,button.dataset.towerRisk,button.dataset.approach,button.dataset.targetHint,button.dataset.terrainHint,button.dataset.landingHint,rank,button.dataset.learning,button.dataset.damage,button.dataset.smiteHint,button.dataset.aidHint].filter(Boolean).join(' · ')
     if(description)button.setAttribute('aria-description',description)
     else button.removeAttribute('aria-description')
   }
@@ -1828,14 +1836,17 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     return reason&&(castLockHint(p,g.time,action)||reason)
   }
   function skillCostHint(i){
-    if(skillForm(p,i,g.time)?.mode)return ''
-    return p.cd[i]>g.time?'Cooling down':p.mana<pick.cost[i]?'Not enough mana':''
+    if(i<3&&skillForm(p,i,g.time)?.mode)return ''
+    const end=i===3?p.commonReady:p.cd[i]
+    const left=cooldownText(end,g.time,settings.skillDecimals)
+    if(left)return 'Cooling down · '+left+'s'
+    return i<3?manaHint(p,i):''
   }
   function delayHint(i,confirm){
-    const delay=skillDelay(g,i)
-    if(!delay)return
     const cost=skillCostHint(i)
     if(cost)return {text:cost}
+    const delay=skillDelay(g,i)
+    if(!delay)return
     if(!delay.queue)return {text:delay.wait?delay.reason+' · Locked '+delay.wait:heldLock(i)||delay.reason}
     if(g.input.castError)return {text:g.input.castError}
     const landing=i===2&&p.star?.returning?' for landing':''
@@ -1844,8 +1855,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   function castHint(i){
     const form=i<3?skillForm(p,i,g.time):undefined
     const confirm=aimOwner==='click'?'Left-click':'Release'
-    const reason=i===3?heldLock(i)||(p.commonReady>g.time?'Cooling down':g.input.castError)||(terrainWarning?.blocked&&terrainWarning.text):
-      delayHint(i,confirm)?.text||skillCostHint(i)||(!form?.mode&&g.input.castError)
+    const reason=i===3?heldLock(i)||skillCostHint(i)||g.input.castError||(terrainWarning?.blocked&&terrainWarning.text):
+      delayHint(i,confirm)?.text||(!form?.mode&&g.input.castError)
     const name=i===3?(common==='smite'&&p.jungle?'Smite Aura':spell.name):skillTitle(pick,i,form)
     const action=form?.action??(g.input.skillIndicator?.approach!=null?'approach and cast':'cast')
     const timer=p.chargingAt!=null?'Auto in '+chargeRemaining(p,g.time)+' · ':''
@@ -2295,9 +2306,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         nextHud=0
       }
       if(i===3)labelText(shadow.firstChild,cooldownText(p.shadowReady,g.time,settings.skillDecimals)||'')
-      else readouts[i](form,queued===i,keyboard,bindings.skills[i])
+      const lowMana=i<3&&readouts[i](form,queued===i,keyboard,bindings.skills[i])
       if(sweeps[i](form?.mode?0:end-g.time,duration))nextHud=0
-      updateReady(ranked[i],end,form?.mode,acc)
+      updateReady(ranked[i],end,form?.mode,acc,lowMana)
     }
   }
   const vote=bindVote($('#vote'),g,reducedMotion,signal)
@@ -2759,13 +2770,15 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const commonHint=aimingCommon&&(common==='cleanse'||common==='stun'||common==='intimidate')&&commonButton.dataset.damage
     // A compact or paged effects strip can hide the instruction. Keep it
     // readable in the field caption only when the strip has no text.
-    const delay=heldSkill&&prompt?.text&&!$('#buffs .caption[data-effect="castLock"]')&&prompt.text
+    const delay=prompt?.text&&!$('#buffs .caption[data-effect="castLock"]')&&prompt.text
+    let failed
     if(skillNotice){
-      const {i,reason,until}=skillNotice
-      const block=skillDelay(g,i)
-      if(!p.hp||g.time>=until||!block||block.queue||(skillCostHint(i)||block.reason)!==reason)skillNotice=null
+      const {i,cost,reason,until}=skillNotice
+      const block=!cost&&skillDelay(g,i)
+      const why=cost?skillCostHint(i):block&&!block.queue&&block.reason===reason&&reason
+      if(!p.hp||g.time>=until||!why)skillNotice=null
+      else failed='Cast blocked · '+why
     }
-    const failed=skillNotice&&'Cast blocked · '+skillNotice.reason
     // A global shot has two clocks. Keep the time to impact visible
     // when the passive icon forces the queue cue out of the effects strip.
     const combined=shotHint&&delay&&prompt.queueSlot!=null&&shotHint+'\n'+delay

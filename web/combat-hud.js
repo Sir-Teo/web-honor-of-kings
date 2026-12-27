@@ -1,6 +1,7 @@
 import {secondsLeft,impactCountdown} from './match-clock.js'
 import {dispelPlan} from './dispel.js'
 import {shroudThreat,windsThreat,moonThreat} from './defensive-skills.js'
+import {manaHint} from './skill-cooldown.js'
 import {cooldownText} from './hud-text.js'
 import {commonSkills,commonCooldown,canUseCommon,executeTargets,hitOutcome,smiteDamage,smitePreview} from './common.js'
 import {actives} from './item-skills.js'
@@ -83,12 +84,12 @@ export function skillReadout(g,button,upgrade,i,describe){
   const paint=readout(button,button.firstChild)
   const locked=flag(button,'locked'),empty=flag(button,'empty')
   const extra=flag(button,'extra'),letter=flag(button,'letter')
-  let available=false,blockHint,learning
+  let available=false,blockHint,learning,resource=''
   return (form,queued,desktop,key)=>{
     const learn=g.canUpgrade(p,i)
     const unlearned=!p.ranks[i]
     const mode=!!form?.mode
-    const low=!mode&&p.mana<hero.cost[i]
+    const mana=manaHint(p,i,mode)
     const cd=mode?0:cooldownText(p.cd[i],g.time,g.settings.skillDecimals)
     let label=''
     if(queued)label='Queued'
@@ -98,7 +99,7 @@ export function skillReadout(g,button,upgrade,i,describe){
       label=learn?(desktop?key:numbers[i]):level?'Lv. '+level:''
     }
     else if(cd)label=cd
-    else if(low)label='MP'
+    else if(mana)label='MP'
     if(hero.id===167&&!i||hero.id===174&&i===1){
       const plan=label?null:defenseHint(g,p)
       const hint=plan?.hint
@@ -122,6 +123,12 @@ export function skillReadout(g,button,upgrade,i,describe){
       else delete button.dataset.learning
       describe(button)
     }
+    if(mana!==resource){
+      resource=mana
+      if(mana)button.dataset.manaHint=mana
+      else delete button.dataset.manaHint
+      describe(button)
+    }
     paint(label,cd>0||unlearned)
     if(available!==learn){
       available=learn
@@ -129,8 +136,9 @@ export function skillReadout(g,button,upgrade,i,describe){
     }
     locked(unlearned&&!learn)
     extra(mode)
-    empty(low)
+    empty(!!mana)
     letter(label===key)
+    return !!mana
   }
 }
 

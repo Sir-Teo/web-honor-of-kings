@@ -69,10 +69,10 @@ function surface(){
 export function skillReady(game,reduced){
   const slots=new Map()
   let image,draw
-  return (button,end,mode,remainder)=>{
+  return (button,end,mode,remainder,lowMana=false)=>{
     const now=game.time,cooling=end>now+1e-8
     let slot=slots.get(button)
-    if(!cooling&&slot?.end==null&&slot?.start==null)return
+    if(!cooling&&slot?.end==null&&slot?.start==null&&!slot?.waiting)return
     const enabled=!reduced.matches&&game.settings.quality!=='eco'
     if(!slot){
       if(!enabled)return
@@ -83,13 +83,16 @@ export function skillReady(game,reduced){
       image=new Image()
       image.src='assets/skill-ready.png'
     }
-    if(cooling||mode||!enabled||!game.player.hp)slot.start=null
-    else if(slot.end!=null){
-      // A refund may make the skill ready ahead of the stored deadline.
-      // A cast with a follow-up only becomes ready at the original expiry.
+    // A cooldown can finish before mana recovers. Start the full
+    // effect on the first affordable frame, even after a refund. A
+    // later mana spend stops the glow without arming a second burst.
+    const available=!cooling&&!mode&&enabled&&game.player.hp
+    if(!available||lowMana)slot.start=null
+    else if(slot.end!=null||slot.waiting){
       slot.start=slot.end===end?end:now
       slot.frame=-1
     }
+    slot.waiting=!!(available&&lowMana&&(slot.end!=null||slot.waiting))
     slot.end=cooling&&enabled?end:null
     if(slot.start!=null){
       const frame=Math.floor((now-slot.start+remainder)*cue.rate+1e-6)

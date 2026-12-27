@@ -10,7 +10,7 @@ import {windSpeed} from './traits.js'
 import {shadowRank,shadowDamage,shadowCooldown} from './gao.js'
 import {commonActionLock,commonCooldown,smiteDamage} from './common.js'
 import {learnHint,learnLevel,maxRank,maxLevel} from './skill-order.js'
-import {skillCooldown} from './skill-cooldown.js'
+import {skillCooldown,manaHint} from './skill-cooldown.js'
 import {frostDamage,iceCapacity} from './zhaojun.js'
 import {bladeSpeed} from './movement.js'
 import {bladeDamage,tempestDamage,bladeDashBonus,armorAttack,armorBlock} from './kaizer.js'
@@ -188,7 +188,11 @@ export function skillSummary(g,i){
   if(rank)detail.push(...skillDetails(p,i,g.time))
   else if(!g.canUpgrade(p,i))detail.push('Rank 1',...skillAtRank(p,i,1,g.time).details)
   if(p.maxMana)detail.push(p.hero.cost[i]+' MP')
-  if(rank)detail.push(readyState(p.cd[i],g.time))
+  if(rank){
+    const mana=manaHint(p,i,mode)
+    if(!mana||p.cd[i]>g.time)detail.push(readyState(p.cd[i],g.time))
+    if(mana)detail.push(mana)
+  }
   return detail.join(' · ')
 }
 
