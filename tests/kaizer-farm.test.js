@@ -1,0 +1,253 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {laneForecast,lastHitHint,laneContacts} from '../web/lane-impact.js'
+import {lanePlan} from '../web/bot-lane.js'
+import {lastHitGuide} from '../web/attack-hints.js'
+import {lastHitDamage} from '../web/strikes.js'
+import {tickRate} from '../web/match-clock.js'
+const hero=id=>heroes.find(h=>h.id===id)
+const east={x:1,y:0}
+function scene(d=6,player=169,forward=d){
+  const g=new Match(hero(player),{arcana:{}}),u=g.player
+  g.bot=g.defend=g.playerActions=()=>{}
+  g.wave=Infinity
+  Object.assign(u,{x:50,y:50})
+  const a=player===193?u:g.makeHero(hero(193),u.team,1)
+  if(a!==u){g.heroes.push(a);g.units.push(a)}
+  Object.assign(a,{x:50+d-forward,y:50,ranks:[1,1,1]})
+  const minion=(x,y,hp)=>Object.assign(g.add(1,'minion',{x,y},5000,1,1),{
+    hp,lane:u.lane,speed:0,baseDefense:{armor:180,resist:60},reward:{gold:42,xp:65}
+  })
+  const m=minion(50+d,50,36),other=minion(48,52,60)
+  const step=(n=1)=>{while(n-->0)g.tick(1/tickRate)}
+  return {g,u,a,m,other,d,step,minion,forecast:(start=0)=>laneForecast(g,u,m,d,start)}
+}
+
+for(const [slot,name,impact] of [[0,'Vortex Brand',11],[1,'Blade Tempest',16]]){
+  test(name+' updates the bar, helmet, bot and real gold without overriding hover',()=>{
+    const {g,u,a,m,other,step,forecast}=scene()
+    assert.ok(g.cast(a,slot,east))
+    step(2)
+    assert.equal(forecast().hp,m.hp)
+    assert.equal(lastHitGuide(g).unit,m)
+    step()
+    // The queued launch lands before the next input's shot, but an
+    // attack started this tick by a bot still has a one-tick lead.
+    if(slot){
+      assert.equal(lanePlan(g,u,m).target,m)
+      assert.equal(lastHitGuide(g).unit,other)
+      step()
+    }
+    const seed=g.seed,cd=a.cd.slice(),jobs=g.queue.slice(),x=a.blade?.x
+    assert.ok(forecast().hp<=0)
+    assert.equal(lastHitHint(g,m),false)
+    assert.equal(lanePlan(g,u,m).target,other)
+    g.input.hover=m
+    assert.equal(g.auxiliaryTarget('minion'),m)
+    assert.ok(!lastHitGuide(g))
+    g.input.hover=null
+    const {unit,gold}=lastHitGuide(g)
+    assert.equal(unit,other)
+    assert.equal(g.seed,seed)
+    assert.equal(a.blade?.x,x)
+    assert.deepEqual(a.cd,cd)
+    assert.deepEqual(g.queue,jobs)
+    assert.equal(a.blade?.seen.size??jobs[0].fn.field.seen.size,0)
+    g.attack(u,unit)
+    step(impact-(slot?4:3)-1)
+    assert.equal(m.hp,36)
+    step()
+    assert.equal(m.hp,0)
+    step(6)
+    assert.equal(other.hp,0)
+    assert.deepEqual(g.fx.filter(f=>f.lastHit).map(f=>f.text),['+'+gold+'g'])
+  })
+
+  test(name+' ignores retired, opposing and concealed sources of damage to this lane',()=>{
+    const {g,u,a,m,step,forecast}=scene()
+    assert.ok(g.cast(a,slot,east))
+    step(5)
+    assert.ok(forecast().hp<=0)
+    a.retired=true
+    assert.equal(forecast().hp,m.hp)
+    a.retired=false
+    a.team=m.team
+    assert.equal(forecast().hp,m.hp)
+    a.team=u.team
+    const concealed=g.concealed.bind(g)
+    g.concealed=(e,...args)=>e===m||concealed(e,...args)
+    assert.equal(forecast().hp,m.hp)
+    g.concealed=concealed
+    m.teleportGuards=1
+    assert.equal(forecast().hp,m.hp)
+  })
+}
+
+test('a bounce starts at the blade edge and carries its partial tick into a moving lock',()=>{
+  const {g,u,a,m,minion,step,forecast}=scene()
+  const first=minion(54.5,50,5000)
+  assert.ok(g.cast(a,0,east))
+  step(3)
+  // From the first body center this would be early enough for a
+  // 12-tick attack. The actual throw hits off center and needs 13.
+  assert.equal(laneContacts(g,u,m,6).at[0],12)
+  assert.equal(forecast().hp,m.hp)
+  assert.ok(forecast(1).hp<=0)
+  step(6)
+  assert.equal(a.blade.target,m)
+  assert.equal(a.blade.seen.size,1)
+  assert.equal(laneForecast(g,u,first,4.5).hp,first.hp)
+  assert.ok(forecast().hp<=0)
+  const locked=a.blade
+  m.life++
+  assert.equal(forecast().hp,m.hp)
+  m.life--
+  m.untargetableUntil=1
+  assert.equal(forecast().hp,m.hp)
+  m.untargetableUntil=0
+  assert.equal(a.blade,locked)
+  step(6)
+  assert.equal(m.hp,36)
+  step()
+  assert.equal(m.hp,0)
+  assert.equal(a.blade.target,a)
+  const newcomer=minion(53,50,36)
+  assert.equal(laneForecast(g,u,newcomer,3).hp,36)
+})
+
+test('hidden or guarded relays never leak into the forecast and a lost lock cannot jump to a new life',()=>{
+  const {g,a,m,step,minion,forecast}=scene()
+  const front=minion(54,50,5000)
+  g.cast(a,0,east)
+  step(3)
+  assert.equal(forecast().hp,m.hp)
+  const concealed=g.concealed.bind(g)
+  g.concealed=(e,...args)=>e===front||concealed(e,...args)
+  assert.ok(forecast().hp<=0)
+  g.concealed=concealed
+  step(3)
+  assert.ok(forecast().hp<=0)
+  front.shroud=3
+  assert.equal(forecast().hp,m.hp)
+  front.shroud=0
+  front.immune=3
+  assert.equal(forecast().hp,m.hp)
+  front.immune=0
+  step(2)
+  assert.equal(a.blade.target,m)
+  m.life++
+  assert.equal(forecast().hp,m.hp)
+  step(9)
+  assert.equal(m.hp,36)
+})
+
+test('an armored throw includes the wider edge only at release, including a point blank catch',()=>{
+  for(const armor of [false,true]){
+    const {g,a,m,step,forecast}=scene()
+    m.y=51.7
+    if(armor)a.armorUntil=.05
+    g.cast(a,0,east)
+    step(2)
+    assert.equal(forecast().hp,m.hp)
+    step()
+    assert.equal(forecast().hp<=0,armor)
+    step(10)
+    assert.equal(m.hp===0,armor)
+  }
+  const {g,a,m,other,step,forecast}=scene(3,169,0)
+  other.x=30
+  g.cast(a,0,east)
+  step(3)
+  const ready=a.cd[0]
+  assert.ok(forecast().hp<=0)
+  assert.equal(a.cd[0],ready)
+  assert.ok(!a.brand&&!a.blade.seen.size)
+  step()
+  assert.ok(!a.blade&&a.brand>g.time&&a.cd[0]<ready)
+  assert.equal(m.hp,0)
+})
+
+test('Blade Tempest checks each cut once and recomputes isolation after a soldier falls',()=>{
+  for(const hp of [1,5000]){
+    const {g,a,m,minion,step,forecast}=scene(6,169,3)
+    m.hp=1500
+    const ally=minion(m.x,50.4,hp)
+    g.cast(a,1,east)
+    step(3)
+    const predicted=forecast().hp
+    const seen=g.queue.map(job=>job.fn.field.seen)
+    assert.ok(seen.every(s=>!s.size))
+    step(3)
+    assert.equal(ally.hp===0,hp===1)
+    assert.ok(seen[0].has(m)&&!seen[1].has(m))
+    const first=1500-m.hp
+    assert.ok(Math.abs(m.hp-predicted-first*(hp===1?1.5:1))<1e-7)
+    assert.equal(forecast().hp,predicted)
+    step(9)
+    assert.equal(m.hp,predicted)
+    assert.equal(forecast().hp,m.hp)
+    assert.ok(seen[1].has(m))
+  }
+})
+
+test('a stopped dash cancels both warnings and an unspent second cut can still hit after recovery',()=>{
+  for(const mode of ['cancel','late','expired']){
+    const {g,a,m,step,forecast}=scene()
+    g.cast(a,1,east)
+    step(5)
+    assert.ok(forecast().hp<=0)
+    if(mode==='cancel')a.stun=1
+    else m.y+=3
+    assert.equal(forecast().hp,m.hp)
+    step(mode==='expired'?15:14)
+    assert.ok(!a.tempestDash)
+    m.y=50
+    assert.equal(forecast().hp<=0,mode==='late')
+    step()
+    assert.equal(m.hp===0,mode==='late')
+  }
+})
+
+test('a released blade can restore isolation before Kaizer’s own swing lands',()=>{
+  const {g,u,m,other,minion,step,forecast}=scene(3.4,193)
+  other.x=30
+  m.hp=450
+  minion(50.1,50,1)
+  const neighbor=minion(53,51,36)
+  g.cast(u,0,east)
+  step(12)
+  assert.equal(u.blade.target,neighbor)
+  const {hp,damage}=forecast()
+  assert.ok(hp>lastHitDamage(g,m)&&hp<=damage)
+  assert.equal(lastHitGuide(g).unit,m)
+  assert.equal(neighbor.hp,36)
+  g.attack(u,m)
+  step(5)
+  assert.equal(neighbor.hp,0)
+  assert.ok(Math.abs(m.hp-hp)<1e-7)
+  step()
+  assert.equal(m.hp,0)
+})
+
+test('a bot waits until its shot can follow the second cut on the same tick',()=>{
+  const {g,u,a,m,other,step,forecast}=scene(6,169,3)
+  m.hp=other.hp=5000
+  g.cast(a,1,east)
+  const cuts=m.hp-forecast(3).hp
+  m.hp=cuts+lastHitDamage(g,m)-1
+  for(let i=0;i<3;i++){
+    assert.ok(lanePlan(g,u,m).wait)
+    step()
+  }
+  const plan=lanePlan(g,u,m)
+  assert.equal(plan.target,m)
+  assert.ok(!plan.wait)
+  g.attack(u,plan.target)
+  step(11)
+  assert.ok(m.hp>lastHitDamage(g,m))
+  step()
+  assert.equal(m.hp,0)
+  assert.ok(g.fx.some(f=>f.lastHit))
+})

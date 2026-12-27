@@ -1,5 +1,5 @@
 import {shape} from './aim.js'
-import {advanceBlade,brandShot} from './kaizer.js'
+import {advanceBlade,bladeFrame,brandShot} from './kaizer.js'
 import {armorDuration,returnSpeed,brandBoxes,brandDistance,brandSpeed,brandRelease} from './kaizer-motion.js'
 import {skillCooldown} from './skill-cooldown.js'
 import {castOrigin,skillDelay} from './skill-buffer.js'
@@ -7,7 +7,6 @@ import {projectileStride,sweepFrames} from './stride.js'
 import {travel} from './nav.js'
 import {windows,sweepWindows,facing,turn,margin} from './aim-windows.js'
 import {intercept} from './projectiles.js'
-import {enemyDistance} from './targeting.js'
 import {projectSequence} from './team-aid.js'
 import {farmHits} from './counter-contacts.js'
 import {dist,restorePreview,shieldTotal} from './kits.js'
@@ -50,19 +49,12 @@ function scene(g,u,wait,hidden){
   const caster=Object.assign(Object.create(u),{x:origin.x,y:origin.y,cd:[start+duration]})
   if(u.summoning>t&&u.summoning<=start)caster.armorUntil=u.summoning+armorDuration
   const box=brandBoxes[Number(caster.armorUntil>start)]
-  const units=[],moving=[]
-  for(const target of g.units){
-    if(!target.hp||target.team===u.team||target.kind==='tower'||target.kind==='base'||
-       target.retired||target.returning||hidden(target))continue
-    const b=Object.assign(Object.create(target),{target,x:target.x,y:target.y})
-    units.push(b)
-    const track=g.settings.leadAim&&projectileStride(g,u,target)
-    if(track)moving.push({b,point:runner(target,track)})
+  const frame=bladeFrame(g,u.team,hidden),moving=[]
+  for(const b of frame.units){
+    const track=g.settings.leadAim&&projectileStride(g,u,b.target)
+    if(track)moving.push({b,point:runner(b.target,track)})
   }
-  const visible=units.map(b=>b.target).filter(e=>!(e.untargetableUntil>t))
-  const frame={units,enemies(source,r,p){
-    return units.filter(b=>enemyDistance(source,b,p,r,this.time)>=0)
-  }}
+  const visible=frame.units.map(b=>b.target).filter(e=>!(e.untargetableUntil>t))
   return {frame,moving,visible,origin,t,start,caster,duration,wait,box}
 }
 

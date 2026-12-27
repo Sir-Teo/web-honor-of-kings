@@ -21,13 +21,18 @@ function frames(t,{dash,cut,v},u,h){
   return result
 }
 
+export function pendingTempest(g,job,h){
+  const {u}=job,source=job.fn.field,{dash}=source
+  if(!u.hp||u.retired||job.life!==u.life||dash.cancelled||
+     g.time+1e-8<dash.end&&(u.tempestDash!==dash||u.action!==dash.action||u.stun>advanceTime(g.time,1/tickRate)))return
+  return frames(g.time,source,u,h)
+}
+
 export function tempestPathWarning(g,job,h,source){
-  const {u}=job,{dash,launch,seen}=source
-  if(!u.hp||u.retired||u.team===h.team||job.life!==u.life||dash.cancelled||seen.has(h)||
-     g.time+1e-8<dash.end&&(u.tempestDash!==dash||u.action!==dash.action||u.stun>advanceTime(g.time,1/tickRate))||
-     g.concealed(u,h.team)||!inSight(g,u,h.team,h))return
-  const path=frames(g.time,source,u,h)
-  if(path.length)return {u,slot:1,source,frames:path,requiresContact:true,
+  const {u}=job,{launch,seen}=source
+  if(u.team===h.team||seen.has(h)||g.concealed(u,h.team)||!inSight(g,u,h.team,h))return
+  const path=pendingTempest(g,job,h)
+  if(path?.length)return {u,slot:1,source,frames:path,requiresContact:true,
     name:launch?'Tempest launch':u.hero.skills[1][0]}
 }
 

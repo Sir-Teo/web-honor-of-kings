@@ -1,6 +1,7 @@
 import {homingWait} from './projectiles.js'
 import {staffWindup} from './wukong.js'
 import {cleaveTime} from './dian-motion.js'
+import {pendingBlades,bladeContacts} from './kaizer-farm.js'
 import {followContact} from './kaizer-motion.js'
 import {chargeContact} from './arthur-timing.js'
 import {laneFlight} from './waves.js'
@@ -102,7 +103,7 @@ function project(g,u,m,at,shots,delay,windup=g){
   function incoming(i,hp){
     let total=0
     while(index<shots.length&&shots[index].tick<=at[i]+delay){
-      const {a,power,scale,tempest,magic,time,spell}=shots[index++]
+      const {a,power,scale,tempest,magic,time,spell,point}=shots[index++]
       let amount=power
       if(spell?.i===2){
         hearts??=new Set()
@@ -110,7 +111,7 @@ function project(g,u,m,at,shots,delay,windup=g){
         hearts.add(spell.struck)
       }
       const factor=magic?defenseMultiplier(a,defender,time,true):scale
-      total+=adjustedDamage(g,a,m,amount,hp-total,tempest)*factor
+      total+=adjustedDamage(point?{time,paths:g.paths}:g,a,m,amount,hp-total,tempest,point)*factor
       if(spell)captivate(defender,time,spell.reduction)
     }
     return total
@@ -148,7 +149,7 @@ export function laneForecast(g,u,m,d,start=0){
     windup.tickStart=windup.time-1/tickRate
   }
   let contacts,shots
-  function record(a,n,order,power,{magic=false,secondary=false,tempest,spell}={}){
+  function record(a,n,order,power,{magic=false,secondary=false,tempest,spell,point}={}){
     contacts??=laneContacts(windup,u,m,d)
     if(!contacts)return
     const tick=n+Number(order>phase(u,contacts))-start
@@ -160,7 +161,7 @@ export function laneForecast(g,u,m,d,start=0){
     if(a.kind==='tower')scale=towerHitScale(m)
     else if(a.kind!=='base'&&!magic)scale=defenseMultiplier(a,m,at,false,secondary)
     shots??=[]
-    shots.push({tick,n,order,a,power,scale,tempest,magic,time:at,spell})
+    shots.push({tick,n,order,a,power,scale,tempest,magic,time:at,spell,point})
   }
   function echo(shot,at,arc){
     const hit=echoContact(g,m,shot,at,u.team,arc?.from,arc?.seen)
@@ -231,6 +232,22 @@ export function laneForecast(g,u,m,d,start=0){
     const hit=oakContact(g,p,m,u.team)
     if(hit)record(p.u,ticks(hit.wait),oak,hit.power)
   }
+  if(pendingBlades(g,u.team)){
+    contacts??=laneContacts(windup,u,m,d)
+    if(contacts){
+      const end=start+contacts.at.at(-1)
+      let fallen
+      bladeContacts(g,u.team,end+(start?0:waitTicks),(a,e,n,cut,power,point,killed)=>{
+        if(e===m)record(a,n,cut?queue:motion,power,{point})
+        else if(killed&&n<=end&&u.hero.id===193)(fallen??=new Set()).add(e)
+      })
+      if(fallen){
+        // Melee isolation is decided at contact, after both blade phases.
+        if(windup===g)windup=Object.create(g)
+        windup.enemies=(...args)=>g.enemies(...args).filter(e=>!fallen.has(e))
+      }
+    }
+  }
   if(!shots){
     if(m.captivated>windup.time)contacts??=laneContacts(windup,u,m,d)
     const {damage}=forecastDamage(windup,m,u,m.hp,contacts)
@@ -298,6 +315,7 @@ export function survivingLastHit(g,chosen,r,lead,previews){
        !g.feathers.some(p=>p.seen&&!p.hand&&p.u.team===u.team)&&
        !g.strafes.some(p=>p.u.team===u.team)&&
        !g.oakBolts.some(p=>p.u.team===u.team)&&
+       !pendingBlades(g,u.team)&&
        !g.dajiShots.some(p=>!p.drawing&&p.u.team===u.team&&(!p.target||p.target===chosen)))return chosen
     const hit=forecast(g,chosen,lead,previews)
     if(!hit||hit.hp>0)return chosen

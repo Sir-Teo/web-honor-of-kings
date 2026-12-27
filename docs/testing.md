@@ -156,6 +156,7 @@ For an existing Chromium installation, set `CHROME_EXECUTABLE_PATH` to the brows
 | Buffered attacks, two-thumb target switching, last hits, rapid taps, delayed releases and canceled touches (Chrome) | `node tests/attack-buffer.cjs`, `node tests/attack-batch.cjs`, `node tests/attack-override.cjs`, `node --test tests/attack-input.test.js` |
 | Attacking while retreating, interruptions, Luban’s charge countdown and remaining rounds | `node tests/attack-release.cjs` |
 | Attack button regions, reduced motion, tower eligibility and animation | `node tests/attack-buttons.cjs`, `node tests/attack-hints.cjs` |
+| Last hits through Vortex Brand bounces and Blade Tempest cuts, isolation, manual targeting and payouts | `node --test tests/kaizer-farm.test.js`, `KAIZER=1 node tests/piercing-farm.cjs`, `KAIZER=1 WEBGL=1 node tests/piercing-farm.cjs` |
 | Last hits through allied basic attacks, Oak Bolt and Daji’s spells, target switches and shared gold | `node --test tests/piercing-farm.test.js`, `node tests/piercing-farm.cjs`, `WEBGL=1 node tests/piercing-farm.cjs` |
 | Last-hit forecasts, queued attacks and gold | `node tests/last-hit.cjs`, `node tests/burst-farm.cjs` |
 | Press L during a health bar tap or a slide over overlapping enemies. Check that lifting preserves the new lock and orders no attack. Compare portrait warnings when one hero stands outside tower range. | `node tests/touch-bars.cjs`, `node tests/bar-picker.cjs`, `node tests/tower-risk.cjs`, `WEBGL=1 node tests/tower-risk.cjs` |

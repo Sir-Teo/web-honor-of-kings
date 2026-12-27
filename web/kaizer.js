@@ -3,7 +3,7 @@ import {contact} from './impact-audio.js'
 import {shieldTotal} from './kits.js'
 import {veilBeforeHit} from './defense-items.js'
 import {bladeSpeed,bladeRested} from './movement.js'
-import {directionalAttack,targetable} from './targeting.js'
+import {directionalAttack,targetable,enemyDistance} from './targeting.js'
 import {empoweredSwing} from './attack-speed.js'
 import {exposeAttack} from './vision.js'
 import {markLaunch} from './control.js'
@@ -127,6 +127,19 @@ export function castKaizer(g,u,i,{start,v,shift,hit,color,restore}){
     for(let age=burnInterval;age<=armorDuration;age+=burnInterval)
       g.later(u,transform+age-g.time,()=>pulse(burn))
   })
+}
+
+// Scratch bodies preserve spawn order and keep previews from applying
+// slows or spending real contacts. Aim can move these copies between ticks.
+export function bladeFrame(g,team,hidden){
+  const units=[]
+  for(const target of g.units){
+    if(!target.hp||target.team===team||!unit(target)||target.retired||target.returning||hidden(target))continue
+    units.push(Object.assign(Object.create(target),{target,x:target.x,y:target.y}))
+  }
+  return {units,enemies(source,r,p){
+    return units.filter(b=>enemyDistance(source,b,p,r,this.time)>=0)
+  }}
 }
 
 // Stable ties follow unit order. The forecast can omit the observer

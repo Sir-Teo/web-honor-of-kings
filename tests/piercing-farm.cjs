@@ -2,8 +2,8 @@ const assert=require('node:assert/strict')
 const {launchChrome}=require('./launch-browser.cjs')
 const webgl=process.env.WEBGL==='1'
 
-async function check(browser,width,height,id,legacy=false){
-  const touch=width<1000,spell=id===174||id===109
+async function check(browser,width,height,id,variant){
+  const touch=width<1000,spell=id===174||id===109||id===193,tempest=variant==='tempest'
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
   p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
@@ -63,26 +63,32 @@ async function check(browser,width,height,id,legacy=false){
       else ally.thunderHit=65
     }
     advance(1)
-  },legacy)
+  },variant==='legacy')
   await p.waitForLoadState('networkidle')
   const step=n=>p.evaluate(n=>{
     advance(n)
     return {white,labels,desc:document.querySelector('#lastHit').getAttribute('aria-description'),
       flying:game.shots.filter(s=>s.thunder).length+game.strafes.length+game.feathers.filter(f=>!f.hand).length+
-        game.oakBolts.length+game.dajiShots.filter(s=>!s.drawing).length}
+        game.oakBolts.length+game.dajiShots.filter(s=>!s.drawing).length+Number(ally.blade?.x!=null)}
   },n)
   const capture=async name=>{
     if(process.env.CAPTURE)await p.screenshot({path:'.work/farm-'+name+'-'+width+'.png'})
   }
   assert.equal(await p.locator('canvas[data-layer=ground]').count(),Number(webgl))
-  if(spell)assert.ok(await p.evaluate(()=>game.cast(ally,0,{x:1,y:0,distance:6})))
+  if(spell)assert.ok(await p.evaluate(i=>game.cast(ally,i,{x:1,y:0,distance:6}),Number(tempest)))
   else await p.evaluate(()=>game.attack(ally,primary))
   let info=await step(1)
   assert.equal(info.flying,0)
   assert.equal(info.white,2,JSON.stringify(info))
   assert.deepEqual(info.labels,['Last hit · 63g'])
-  for(let i=0;i<8&&!info.flying;i++)info=await step(spell?3:1)
-  assert.equal(info.flying,1)
+  if(tempest){
+    // The launch is already committed, but a tap at first can beat it.
+    for(let i=0;i<12&&info.white===2;i++)info=await step(1)
+    assert.ok(await p.evaluate(()=>caster.hp>0&&ally.tempestDash?.cast))
+  }else{
+    for(let i=0;i<8&&!info.flying;i++)info=await step(spell?3:1)
+    assert.equal(info.flying,1)
+  }
   assert.equal(info.white,1,JSON.stringify(info))
   assert.deepEqual(info.labels,['Last hit · 54g'])
   assert.equal(info.desc,'Last hit ready · 54 gold')
@@ -96,15 +102,16 @@ async function check(browser,width,height,id,legacy=false){
   assert.ok(await p.evaluate(()=>!caster.hp&&!other.hp&&game.fx.some(f=>f.lastHit&&f.text==='+54g')))
   await capture('reward')
   assert.deepEqual(errors,[])
-  console.log(width,height,webgl?'WebGL':'Canvas',id,'white bars, helmet, tap and payout passed')
+  console.log(width,height,webgl?'WebGL':'Canvas',id,variant||'','white bars, helmet, tap and payout passed')
   await p.close()
 }
 
 ;(async()=>{
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
-    const screens=webgl?[[844,390,110],[896,414,537,true],[812,375,109]]:
-      [[320,568,537],[390,844,110],[740,320,112],[1280,720,112],[412,915,537,true],[360,800,174],[932,430,109]]
-    for(const args of screens)await check(browser,...args)
+    const screens=webgl?[[844,390,110],[896,414,537,'legacy'],[812,375,109]]:
+      [[320,568,537],[390,844,110],[740,320,112],[1280,720,112],[412,915,537,'legacy'],[360,800,174],[932,430,109]]
+    const blades=webgl?[[844,390,193],[896,414,193,'tempest']]:[[320,568,193],[1280,720,193,'tempest']]
+    for(const args of process.env.KAIZER?blades:screens.concat(blades))await check(browser,...args)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
