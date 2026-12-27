@@ -5,6 +5,8 @@ import {meleeLanding} from './melee-threats.js'
 import {flashShot} from './shot-danger.js'
 import {flashBomb} from './bomb-safety.js'
 import {flashPiercing} from './piercing-danger.js'
+import {judgmentImpact} from './judgment.js'
+import {blastProtected,flashTooLate} from './blast-danger.js'
 import {spellLanding} from './ground-danger.js'
 import {inSight} from './vision.js'
 import {impactCountdown,impactTime} from './match-clock.js'
@@ -26,6 +28,20 @@ function movingSpells(g,h,point,consider){
     if(after!=null)consider({label,at:after,clear:false})
     else if(before!=null&&(!h.recall||h.recall>=before-1e-8))
       consider({label:'Clears '+name,at:before,clear:true})
+  }
+  // A locked orb already has a ground warning. Until then Flash can
+  // change which body slows it, including a change of blast time.
+  for(const p of g.judgments){
+    if(p.warning||p.drawing||p.u.team===h.team||p.u.retired||!inSight(g,p,h.team,h)||g.concealed(p.u,h.team))continue
+    const zone={kind:'judgment'}
+    const blast=target=>{
+      const at=judgmentImpact(g,p,h,()=>target)
+      if(at!=null&&!(h.invulnerable>at||h.untargetableUntil>at)&&!blastProtected(g,h,zone,at,target))return at
+    }
+    const before=blast(h),after=blast(point)
+    if(before!=null&&after==null&&flashTooLate(h,{zone,at:before}))
+      consider({label:'Flash locked · Judgment',locked:true,at:before,clear:false})
+    else compare('Judgment','In Judgment',before,after)
   }
   for(const u of g.heroes){
     if(u.team===h.team||!u.hp||u.retired)continue

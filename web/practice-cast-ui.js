@@ -1,4 +1,6 @@
 import {slashReach,slashContact,landing as leapLanding,sweepContact,arenaRadius} from './lu-bu.js'
+import {shockAndAwe,hammerBonus} from './wuyan.js'
+import {judgmentBlasts,judgmentRadius} from './judgment.js'
 import {windHit,windLast,windRadius} from './qiao-timing.js'
 import {blowfish,airBomb} from './projectiles.js'
 import {afterglow} from './aim.js'
@@ -76,6 +78,17 @@ export function enemyCastMenu(dialog,g,resume,back){
       const aim=fixed.checked?'Aim fixed here.':'Aims at you in 1s.'
       note.textContent=aim+' Leave the '+arenaRadius+'-unit circle before launch at '+leapLanding+
         's after cast. The sweep follows Lu Bu and hits at '+sweepContact+'s.'
+    }
+    if(ready&&hero.id===117&&i===1){
+      const aim=fixed.checked?'Aim fixed here.':'Aims at you in 1s.'
+      const {delay,inner,width}=shockAndAwe
+      note.textContent=aim+' Hit '+impactTime(0,delay).toFixed(2)+'s after cast. Leave the '+inner+
+        '-unit center to avoid '+Math.round((hammerBonus-1)*100)+'% extra damage, or move beyond '+width+' units.'
+    }
+    if(ready&&hero.id===537&&i===1){
+      const aim=fixed.checked?'Aim fixed here.':'Aims at you in 1s.'
+      note.textContent=aim+' Blast '+judgmentBlasts.join('s or ')+'s after cast. Leave the '+judgmentRadius+
+        '-unit circle to avoid knockback.'
     }
     if(ready&&hero.id===152&&i===1){
       const aim=fixed.checked?'Aim fixed here.':'Aims at you in 1s.'

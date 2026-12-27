@@ -23,7 +23,7 @@ async function check(browser,width,height,id,approach){
     const c=CanvasRenderingContext2D.prototype,{fillText,drawImage}=c
     window.guides=[]
     c.fillText=function(label,...args){
-      if(label==='Clears Thrust'||/^(Prison|In Prison|Thrust|Here · Thrust|Lu Bu|Sweep|Arena rim|Afterglow) · /.test(label))guides.push(label)
+      if(/^Clears (Thrust|Judgment|Slam)$/.test(label)||/^(Slam|Here · Slam center|Judgment|Here · Judgment|Prison|In Prison|Thrust|Here · Thrust|Lu Bu|Sweep|Arena rim|Afterglow) · /.test(label))guides.push(label)
       return fillText.call(this,label,...args)
     }
     c.drawImage=function(img,...args){
@@ -46,6 +46,8 @@ async function check(browser,width,height,id,approach){
   await press('.castSlots [value="'+(thrust?0:id===123?2:1)+'"]')
   if(thrust)assert.match(await p.innerText('.castNotes small'),/Move 0.5 units closer.*0.67s after cast.*behind Lu Bu.*5.25 units/)
   else if(id===123)assert.match(await p.innerText('.castNotes small'),/5.3-unit circle.*1.5s after cast.*sweep follows Lu Bu.*2.1s/)
+  if(id===117)assert.match(await p.innerText('.castNotes small'),/0.73s after cast.*1.5-unit center.*50% extra damage.*4 units/)
+  if(id===537)assert.match(await p.innerText('.castNotes small'),/0.3s or 0.5s after cast.*2-unit circle.*knockback/)
   if(approach&&!thrust){
     assert.match(await p.innerText('.castNotes small'),/Aims at you in 1s. Hit 1.2s after cast/)
     await press('.castOptions [aria-keyshortcuts=F]')
@@ -61,6 +63,44 @@ async function check(browser,width,height,id,approach){
     await new Promise(requestAnimationFrame)
     return [...new Set(guides)]
   },n)
+  if(id===117||id===537){
+    const slam=id===117
+    const capture=async state=>{
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/'+(slam?'slam':'judgment')+'-'+state+'-'+width+'.png'})
+    }
+    const walk=await skillGesture(p,p.locator('#stick'),true)
+    if(slam){
+      await walk.down()
+      await walk.move(36,-36)
+      await step(24)
+      await walk.up()
+    }
+    const opening=await step(slam?6:36)
+    await capture('start')
+    await walk.down()
+    await walk.move(-36,36)
+    const leaving=await step(0)
+    await capture('walk')
+    await walk.up()
+    const blink=await skillGesture(p,p.locator('#common'),true)
+    await blink.down()
+    await blink.move(-40,40)
+    const landing=await step(slam?21:2)
+    await capture('flash')
+    const description=await p.getAttribute('#common','aria-description')
+    await blink.up()
+    const end=await step(1)
+    assert.ok(opening.includes(slam?'Slam · Leave center · 0.8s':'Judgment · Knockback · 0.10s'),opening.join(' '))
+    assert.ok(leaving.includes(slam?'Slam · Center → Rim · 0.8s':'Judgment · Moving clear · 0.10s'),leaving.join(' '))
+    const clear=slam?'Clears Slam':'Clears Judgment'
+    assert.ok(landing.includes(clear),landing.join(' '))
+    assert.ok(landing.includes(slam?'Here · Slam center · 0.03s':'Here · Judgment · 0.03s'))
+    assert.ok(description.includes(clear))
+    assert.deepEqual(end,[])
+    console.log(width,height,canvas?'Canvas':'3D',opening,leaving,landing)
+    assert.deepEqual(errors,[])
+    return p.close()
+  }
   if(thrust){
     const capture=async state=>{
       if(process.env.CAPTURE)await p.screenshot({path:'.work/thrust-'+state+'-'+width+'.png'})
@@ -222,8 +262,8 @@ async function check(browser,width,height,id,approach){
 ;(async()=>{
   const browser=webgl?await launch.launchChrome({swiftshader:true}):await launch()
   try{
-    const sizes=webgl?[[844,390,123,'thrust'],[844,390,123],[844,390,152,'flash']]:
-      [[320,568,123,'thrust'],[740,320,123,'thrust'],[320,568,123],[740,320,123],[320,568,152,'flash'],[740,320,152,'block'],[1280,720,152],[390,844,169],[844,390,169],[320,568,152]]
+    const sizes=webgl?[[844,390,117],[844,390,537],[844,390,123,'thrust'],[844,390,123],[844,390,152,'flash']]:
+      [[320,568,117],[740,320,117],[320,568,537],[740,320,537],[320,568,123,'thrust'],[740,320,123,'thrust'],[320,568,123],[740,320,123],[320,568,152,'flash'],[740,320,152,'block'],[1280,720,152],[390,844,169],[844,390,169],[320,568,152]]
     for(const scenario of sizes)await check(browser,...scenario)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

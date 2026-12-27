@@ -1,6 +1,6 @@
 // AGE action times are milliseconds. Keep them in the same clock for
 // live collision, the aim guide and interpolated field frames.
-import {tickRate} from './match-clock.js'
+import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {devaraActions} from './assets/devara-actions.js'
 const {judgment:j}=devaraActions
 export const judgmentReach=(j.forward+j.travel)/1000
@@ -85,4 +85,29 @@ export function judgmentStep(g,p,elapsed,hidden){
   const distance=p.contact==null?along(age):slowed(age,p.contact)
   p.x=p.origin.x+p.v.x*distance
   p.y=p.origin.y+p.v.y*distance
+}
+
+// Before interception a dodge can change both the blast point and its
+// deadline. Keep visible blockers in place and sweep each remaining
+// flight step against the defender's position before that tick's walk.
+export function judgmentImpact(g,p,h,position){
+  if(p.drawing||p.sourceLife!==p.u.life)return
+  let shot=p
+  if(!p.center){
+    shot={...p}
+    const bodies=g.enemies(p.u,judgmentReach+judgmentRadius+1e-8,p.origin)
+      .filter(e=>e!==h&&!g.concealed(e,h.team))
+    const scene={enemies:()=>bodies}
+    for(let i=1;!shot.center&&i<=Math.ceil(judgmentFlight*tickRate);i++){
+      const at=advanceTime(g.time,i/tickRate)
+      const present=!(h.untargetableUntil>at)
+      if(present)bodies.push(position?position(at):h)
+      judgmentStep(scene,shot,1/tickRate)
+      if(present)bodies.pop()
+    }
+  }
+  const at=impactTime(g.time,shot.detonate-g.time)
+  const target=position?position(at):h
+  const x=target.x-shot.center.x,y=target.y-shot.center.y
+  if(x*x+y*y<=judgmentRadius**2)return at
 }

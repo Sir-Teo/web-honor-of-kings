@@ -19,7 +19,7 @@ import {fanTrace} from './fan-contacts.js'
 import {meteorContact} from './meteor-contacts.js'
 import {boltCount,boltDelay,nextBolt,echoLanding,inLanding} from './millennium-echo.js'
 import {waveContact,echoContact} from './thunder-contacts.js'
-import {judgmentStep,judgmentRadius} from './judgment.js'
+import {judgmentImpact} from './judgment.js'
 import {fireLaneHit} from './barrage-contacts.js'
 import {cinderContact,cinderFrames,inCinders} from './cinder-contacts.js'
 import {dajiContact} from './daji-contacts.js'
@@ -164,7 +164,7 @@ export function skillThreats(g,h,add,groundAt){
   // A Flash preview supplies an explicit destination. For ordinary
   // defense prompts use the same held direction as the ground guide.
   // Vision and targeted attacks still belong to the real observer.
-  const walk=!groundAt&&(hasArena||g.warnings.length||g.bombs.length||g.pulseFields.length)&&steering(g,h)?steeringPath(g,h):undefined
+  const walk=!groundAt&&(hasArena||g.judgments.length||g.warnings.length||g.bombs.length||g.pulseFields.length)&&steering(g,h)?steeringPath(g,h):undefined
   if(g.pulseFields.length)for(const f of g.pulseFields){
     if(f.kind==='phantom'||!visibleField(g,h,f)||hidden.has(f.u))continue
     const route=walk&&groundPulse(f)
@@ -248,10 +248,9 @@ export function skillThreats(g,h,add,groundAt){
     if(contact)add(contact)
   }
   if(g.judgments.length)for(const p of g.judgments){
-    if(!visible(p)||p.sourceLife!==p.u.life)continue
-    const copy={...p}
-    judgmentStep(g,copy,horizon,hidden)
-    if(copy.center&&dist(copy.center,h)<=judgmentRadius)hit(p,copy.detonate-t,p.power,1,{stun:true})
+    if(!visible(p))continue
+    const at=judgmentImpact(g,p,h,groundAt||walk)
+    if(at!=null)hit(p,at-t,p.power,1,{stun:true})
   }
   if(g.feathers.length)for(const p of g.feathers){
     if(p.hand||p.release>t||p.seen?.has(h)||p.u.team===h.team||hidden.has(p.u))continue

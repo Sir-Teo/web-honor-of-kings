@@ -818,6 +818,10 @@ A bright arc around a ground attack counts down to impact. While you stand insid
 
 For **Afterglow** and **Slam** (Shock and Awe), the dashed inner circle marks the stronger hit. Teal chevrons point out of the attack. Amber chevrons and **Leave center** mean you can still reach the weaker outer band. The timer stays visible when you have too little time to walk clear. A stun, slow or attack can change the time available for walking.
 
+**Slam · Center → Rim** means walking in your current direction will avoid Shock and Awe’s 50% center bonus. The outer hit still hurts. Move beyond 4 units from the center for a full dodge. In **Practice → Enemy cast**, try walking toward Wuyan during the countdown and turning away when the ring appears.
+
+**Judgment · Knockback** warns that Devara’s orb will hit and push you. A nearby hero or soldier can slow the orb and bring the blast forward from 0.5s to 0.3s after cast. Aim Flash during flight to check the landing. Once the circle appears, **Moving clear** means you’ll dodge if you keep walking. **Damage** means control immunity prevents the push, but the magic hit still lands.
+
 Against Wang Zhaojun’s **Frigid Prison**, **Entering** means your current path takes you into the freeze. Turn away or stop outside the ring. **Moving clear** means you’ll leave before impact if you keep steering. **Freeze** counts down to the hit. **Damage** means you’ll still take the magic hit, but control immunity or Mana Shield is expected to prevent the freeze. **In Prison** shows when Flash would put you in danger.
 
 In **Practice → Enemy cast**, pick **Frigid Prison** and select **Fix aim here**. Walk out before the circle appears, then turn back. You have 0.9 seconds from the first visible ring to impact. Wukong’s **Block** prompt follows the predicted hit and clears when you steer away. Consort Yu’s **Resist** prompt appears only when her brief control immunity would cover impact.

@@ -80,7 +80,7 @@ export function castHammer(g,u,i,{center,v,area,hit}){
     const warning=g.warn(u,center,width,delay,'slam')
     warning.inner=inner
     const damage=e=>power*(Math.hypot(center.x-e.x,center.y-e.y)<=inner?hammerBonus:1)
-    warning.strike={u,slot:i,power:damage}
+    warning.strike={u,life:u.life,slot:i,power:damage}
     u.quake={center,start:t,end:t+delay,area,hit,damage,warning}
     u.busy=t+slam.recovery/1000
     return

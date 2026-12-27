@@ -40,7 +40,7 @@ for(const [id,slot,tick,name] of [
       assert.equal(at,tick/30)
       u.x=zone.x+(clear?1.45:id===123?-6:-4)
       const {taken,x,commonReady}=u,seed=g.seed
-      const expected=clear?'Clears '+name:id===169?'Afterglow · Center · 0.03s':id===112||id===106||id===110||id===123||name==='Prison'?'In '+name+' · 0.03s':zone.inner?name+' · Center':'In '+name
+      const expected=clear?'Clears '+name:id===169?'Afterglow · Center · 0.03s':id===112||id===106||id===110||id===123||id===537||name==='Prison'?'In '+name+' · 0.03s':zone.inner?name+' · Center':'In '+name
       assert.deepEqual(aim(east),{clear,label:expected})
       assert.equal(g.seed,seed)
       assert.equal(u.x,x)

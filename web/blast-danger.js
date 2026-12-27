@@ -12,6 +12,7 @@ export {guidedBlast}
 // A detached circle stays committed even after the caster leaves sight.
 // Check each one where the hero would be at that particular impact.
 export function blastProtected(g,u,zone,at,point=u,walk){
+  if(zone.kind==='slam'&&u.immune>at)return true
   if(zone.kind==='landing'&&u.indomitable>at)return true
   // Physical immunity alone leaves the slow, and a grenade also reveals.
   if(zone.kind==='air'&&u.immune>at&&u.indomitable>at)return true
@@ -55,19 +56,22 @@ export function blastProtected(g,u,zone,at,point=u,walk){
 }
 
 export function sunTier(zone,p){
+  if(zone.kind==='slam')return !insideBlast(zone,p)?'Clear':Math.hypot(zone.x-p.x,zone.y-p.y)>zone.inner?'Rim':'Center'
   const d=dist(zone,p)
   return d>zone.radius?'Clear':d>zone.inner?'Rim':'Center'
 }
 
-// A held Flash cannot release until control ends. Lu Bu hits before
+// A held Flash cannot release until control ends. These strikes land before
 // input on the impact tick, so the previous tick is the last chance.
-export const flashTooLate=(u,{zone,at})=>(leapZone(zone)||zone.swing)&&!!controlLock(u,at-1/tickRate,'common')
+export const flashTooLate=(u,{zone,at})=>
+  (leapZone(zone)||zone.swing||zone.kind==='slam'||zone.kind==='judgment')&&!!controlLock(u,at-1/tickRate,'common')
 
 export function blastLabel(u,{zone,route,exit,name,entering,at,cleansed},flash){
-  if(zone.kind!=='afterglow'){
+  if(zone.kind!=='afterglow'&&zone.kind!=='slam'){
     if(flash)return 'Here · '+name
     if(entering)return name+' · Entering'
     if(route&&!insideBlast(zone,route))return name+' · Moving clear'
+    if(zone.kind==='judgment')return name+(u.indomitable>at?' · Damage':' · Knockback')
     if(zone.kind==='prison')return name+(cleansed||u.indomitable>at?' · Damage':' · Freeze')
     if(zone.kind==='landing')return name+' · Launch'
     if(zone.swing)return name+' · True damage'
@@ -76,21 +80,22 @@ export function blastLabel(u,{zone,route,exit,name,entering,at,cleansed},flash){
     return name
   }
   const here=sunTier(zone,u)
-  if(flash)return 'Here · Afterglow '+here.toLowerCase()
+  if(flash)return 'Here · '+name+' '+here.toLowerCase()
   if(route){
     const next=sunTier(zone,route)
-    if(here==='Clear')return 'Afterglow · Entering '+next.toLowerCase()
-    if(next!==here)return 'Afterglow · '+here+' → '+next
+    if(here==='Clear')return name+' · Entering '+next.toLowerCase()
+    if(next!==here)return name+' · '+here+' → '+next
   }
-  return 'Afterglow · '+(exit?.partial?'Leave center':here)
+  return name+' · '+(exit?.partial?'Leave center':here)
 }
 
 export function blastLanding(g,point,{zone,at,name}){
   const u=g.player
   const exposed=insideBlast(zone,u)&&!(u.recall&&u.recall<at-1e-8)&&!blastProtected(g,u,zone,at)
   const clock=exposed?'':' · '+impactCountdown(at,g.time)
-  if(zone.kind!=='afterglow')return {clear:false,label:'In '+name+clock}
+  if(zone.kind!=='afterglow'&&zone.kind!=='slam')return {clear:false,label:'In '+name+clock}
   const here=sunTier(zone,u),tier=sunTier(zone,point)
-  const label='Afterglow · '+tier+clock
-  return exposed&&here==='Center'&&tier==='Rim'?{clear:false,partial:true,label}:{clear:false,label}
+  const partial=exposed&&here==='Center'&&tier==='Rim'
+  const label=name+' · '+(partial&&zone.kind==='slam'?'Outer hit':tier)+clock
+  return partial?{clear:false,partial:true,label}:{clear:false,label}
 }

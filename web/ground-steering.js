@@ -7,12 +7,14 @@ import {advanceTime,tickRate} from './match-clock.js'
 // For mobile attacks, sample the current visible center again on each frame.
 export const leapZone=w=>w.kind==='landing'||w.kind==='halberdSweep'
 export const contactRadius=w=>leapZone(w)?w.radius+1e-8:w.radius
-export const guidedBlast=w=>w.kind==='afterglow'||w.kind==='grenade'||w.kind==='air'||w.kind==='breeze'||w.kind==='prison'||leapZone(w)||w.kind==='thrust'
+export const guidedBlast=w=>w.kind==='afterglow'||w.kind==='grenade'||w.kind==='air'||w.kind==='breeze'||w.kind==='prison'||
+  w.kind==='slam'||w.kind==='judgment'||leapZone(w)||w.kind==='thrust'
 
 // Use the same squared range gate as Match.enemies before the angle test.
 // Only bot movement pads the boundary to leave room for another step.
 export function insideBlast(w,p,radius=contactRadius(w),pad=0){
   const x=p.x-w.x,y=p.y-w.y
+  if(w.kind==='slam'||w.kind==='judgment')return x*x+y*y<=(radius+pad)**2
   if(!w.sector)return Math.sqrt(x*x+y*y)<=radius+pad
   if(x*x+y*y>(radius+pad)**2)return false
   if(!pad)return coversStrike(w.sector,w,w.swing.dir,p)
