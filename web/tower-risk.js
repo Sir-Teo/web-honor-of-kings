@@ -1,3 +1,4 @@
+import {barrageReady,barrageRounds} from './luban.js'
 import {attackHits,canSpread,contactOrigin} from './counter-contacts.js'
 import {targetable} from './targeting.js'
 import {dist} from './kits.js'
@@ -29,7 +30,7 @@ export function provokesDefense(g,u,v,d){
       const at=hit.at
       if(!targetable(u,at)||!targetable(target,at)||target.invulnerable>at||
         target.immune>at&&!hit.magic&&!hit.pure)continue
-      const from=plan?.origin??contactOrigin(u,v,t,at)??u
+      const from=plan?.origin??contactOrigin(g,u,v,at)??u
       if(drawsFire(d,from,target))return target
     }
   }
@@ -40,7 +41,8 @@ export function provokesDefense(g,u,v,d){
 export function canLoseCover(g,u,d){
   const t=g.time
   if(!d.hp||d.team===u.team||d.focus?.hero||d.stun>t)return false
-  const step=u.charge>t||u.empowered>t?g.attackReach(u):0
+  const mobile=u.hero?.id===112&&barrageReady(u,t)&&barrageRounds(g,u)===1
+  const step=u.charge>t||u.empowered>t||mobile?g.attackReach(u):0
   return Math.abs(d.x-u.x)<=d.range+step&&Math.abs(d.y-u.y)<=d.range+step&&covered(g,d)
 }
 

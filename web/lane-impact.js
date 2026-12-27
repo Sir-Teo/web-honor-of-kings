@@ -13,7 +13,7 @@ import {slamContact} from './liu-shan.js'
 import {fireDelay} from './ying-timing.js'
 import {spearCount,spearContact,spearHits} from './ying.js'
 import {iciclesReady} from './zhaojun.js'
-import {barrageReady,strafeImpact} from './luban.js'
+import {barrageReady,barrageRounds,strafeImpact} from './luban.js'
 import {adjustedDamage,lastHitDamage,forecastDamage} from './strikes.js'
 import {defenseMultiplier} from './mitigation.js'
 import {towerHitScale} from './structures.js'
@@ -56,7 +56,7 @@ export function laneContacts(g,u,m,d,t=g.time){
   }
   if(id===112&&barrageReady(u,t)){
     const rate=attackRate(u,t)
-    return {early:true,at:[0,1,2].map(i=>ticks(strafeImpact(rate,i,d)))}
+    return {early:true,at:Array.from({length:barrageRounds(g,u)},(_,i)=>ticks(strafeImpact(rate,i,d)))}
   }
   if(id===152&&iciclesReady(u)){
     const rate=attackRate(u,t)

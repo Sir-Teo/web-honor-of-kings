@@ -7,6 +7,7 @@ import {inSight,visibleWarning} from './vision.js'
 import {visibleField,fieldContact} from './pulse-fields.js'
 import {dangerGap,dangerSources} from './river-attacks.js'
 import {speedToward,walkTime} from './movement.js'
+import {walkGround} from './ground-motion.js'
 import {swingWalkTime} from './attack-motion.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 
@@ -34,6 +35,19 @@ export function walkStep(g,u,v,t,dt){
   // A release partway through this tick leaves only the remainder to walk.
   const step=walkTime(u,t,u.shotReady?Math.min(dt,t-u.shotReady):dt)
   return swingWalkTime(u,t,step)*g.walkSpeed(u,v,t)
+}
+
+// Attacks and queued hits resolve before the steering step on their tick.
+// Keep the preview off the live unit, including its facing and run cycle.
+export function steerBefore(g,u,until,stop){
+  const pos={x:u.x,y:u.y},move=g.input.move
+  const ticks=Math.ceil((until-g.time-1e-8)*tickRate)
+  for(let i=1;i<ticks;i++){
+    const at=advanceTime(g.time,i/tickRate)
+    walkGround(pos,move,walkStep(g,u,move,at,1/tickRate))
+    if(stop?.(pos,at))break
+  }
+  return pos
 }
 
 // Damage resolves before walking. A bot can use the current step. A

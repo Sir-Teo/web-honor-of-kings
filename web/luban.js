@@ -27,6 +27,13 @@ const front=(pattern.offset+pattern.depth/2)/1000
 const back=(pattern.offset-pattern.depth/2)/1000
 export const barrageShape={kind:'line',reach:travelLimit+front,width:pattern.width/2000}
 const searchRadius=Math.hypot(barrageShape.reach,barrageShape.width)
+// A held direction lets the first round leave the muzzle, then walking
+// interrupts the lane. A previous step or a bot's movement is not input.
+export function barrageRounds(g,u){
+  const move=g.input?.move
+  return u===g.player&&!g.botPlayer&&!g.replay&&(move?.x||move?.y)?1:pattern.releases.length
+}
+
 export const strafeDuration=rate=>pattern.recovery/1000/rate
 const strafeDelay=(rate,n)=>pattern.releases[n]/1000/rate
 export const strafeImpact=(rate,n,d)=>strafeDelay(rate,n)+Math.max(0,d-front)/velocity

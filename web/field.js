@@ -3334,6 +3334,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       groundLabel(finalCrystal,title+' · '+Math.ceil(finalCrystal.hp)+' HP','#ffe087',s*1.4)
     }else if(lastHit?.unit&&!game.input.aiming&&!game.input.preview&&sight.sees(lastHit.unit)){
       groundLabel(lastHit.unit,'Last hit · '+lastHit.gold+'g',hints.risk?.minion?'#ffb18a':'#96faff',s*1.1)
+    }else if(lastHit?.stop&&!game.input.aiming&&!game.input.preview&&sight.sees(lastHit.stop)){
+      groundLabel(lastHit.stop,'Stand still to finish',hints.risk?.minion?'#ffb18a':'#ffe087',s*1.1)
     }
     if(smiteIdle?.window){
       const {target,window:{text,color}}=smiteIdle

@@ -114,7 +114,7 @@ function projectAttack(g,u,v,d){
     }
     if(restored||light)benefits.push({at:hit.at,restored,light})
     if(!dealt||!reflect)continue
-    const distance=dist(origin??contactOrigin(u,v,t,hit.at)??u,target)
+    const distance=dist(origin??contactOrigin(g,u,v,hit.at)??u,target)
     returns.push({at:advanceTime(hit.at,1/tickRate),u:target,pure:true,secondary:true,
       power:reflectedDamage(dealt,distance),source:hit.source})
   }

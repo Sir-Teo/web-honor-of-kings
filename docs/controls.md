@@ -444,6 +444,8 @@ The APK defines inner and active radii of 60 and 90 for Attack, 32 and 57 for ea
 
 A white minion bar means the minion is weak enough to finish. The helmet counts down during recovery. Tap it when it lights up to land or queue the predicted last hit. **Last hit · 73g** marks the selected minion and estimates your share at current positions. If you press Attack while holding the helmet or tower button, releasing that button keeps its reserved swing.
 
+**Stand still to finish** means steering would take you out of range before the queued swing or cut Luban No.7’s Suppressive Fire short. Release the stick or movement keys, then tap the helmet when it lights up. Keep still for the remaining rounds. The estimate includes allied shots already in flight. A moving target or a new attack can still change the outcome.
+
 An [orange exclamation mark](map.md#tower-attacks-and-warnings) warns that the attack could hit a defender and draw tower or crystal fire. This also turns a risky last-hit estimate orange. A safe angle may leave just one button marked.
 
 The tower button lights up when an unlocked enemy tower or crystal in range can take damage. Check the blue ring on Attack for the next swing. Reduced motion keeps the steady light and skips the four animated layers. Toggle these indicators in **Last-hit, tower, camp and sharing hints**.

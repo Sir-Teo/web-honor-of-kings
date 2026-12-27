@@ -24,7 +24,7 @@ async function run(){
             Object.assign(g.player,{x:50,y:50,next:60.7})
             const proto=CanvasRenderingContext2D.prototype,draw=proto.fillText
             proto.fillText=function(text,x,y,...rest){
-              if(String(text).startsWith('Last hit · ')){
+              if(String(text).startsWith('Last hit · ')||text==='Stand still to finish'){
                 const half=this.measureText(text).width/2+5
                 window.labels.push({text,left:x-half,right:x+half,top:y-9,bottom:y+9})
               }
@@ -37,6 +37,8 @@ async function run(){
       const press=s=>touch?p.tap(s):p.click(s)
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
+      const luban=width!==320
+      if(luban)await press('.roster button:has-text("Luban No.7")')
       await press('.confirm button')
       await p.waitForFunction(()=>!!window.advance)
       await p.evaluate(()=>{
@@ -105,12 +107,53 @@ async function run(){
       if(touch)await press('#lastHit')
       else await p.keyboard.press('z')
       const queued=await step(1)
-      assert.ok(!queued.ready&&!queued.desc&&!queued.labels.length)
+      assert.ok(!queued.ready&&!queued.labels.length,JSON.stringify(queued))
+      assert.equal(queued.desc,'Last Hit queued')
       assert.ok(await p.evaluate(()=>game.input.bufferedAttack?.target===caster))
       await step(7)
       await step(8)
       await step(6)
       assert.ok(await p.evaluate(()=>!caster.hp&&other.hp===50&&game.fx.some(f=>f.lastHit&&f.text==='+73g')))
+      if(luban){
+        // Stationary and moving estimates must replace one another even
+        // when neither the match clock nor the target has changed.
+        await p.evaluate(()=>{
+          Object.assign(game.player,{barrage:true,next:0,busy:0,swingMotion:null})
+          Object.assign(other,{hp:400,x:55,y:50})
+        })
+        const standing=await step(1)
+        assert.ok(standing.ready&&standing.labels[0].text==='Last hit · 63g')
+        const send=touch&&await require('./send-touch.cjs')(p)
+        if(touch){
+          const b=await p.locator('#stick').boundingBox()
+          const center={x:b.x+b.width/2,y:b.y+b.height/2,id:1}
+          await send('touchStart',center)
+          await send('touchMove',{...center,x:center.x-32})
+          await p.waitForFunction(()=>game.input.move.x<0)
+        }else await p.keyboard.down('a')
+        const moving=await step(0)
+        assert.ok(!moving.ready&&!moving.wait&&moving.hit)
+        assert.ok(moving.desc.includes('Stand still to finish'))
+        assert.equal(moving.labels.length,1)
+        assert.equal(moving.labels[0].text,'Stand still to finish')
+        assert.ok(moving.labels[0].left>=0&&moving.labels[0].right<=width)
+        assert.equal((await step(0)).changes,0)
+        await snap('moving')
+        await p.evaluate(()=>game.settings.lastHitHints=false)
+        const quiet=await step(0)
+        assert.ok(!quiet.labels.length&&!quiet.ready&&!quiet.desc)
+        await p.evaluate(()=>game.settings.lastHitHints=true)
+        assert.equal((await step(0)).labels[0].text,'Stand still to finish')
+        if(touch)await send('touchEnd')
+        else await p.keyboard.up('a')
+        const stopped=await step(0)
+        assert.ok(stopped.ready&&stopped.labels[0].text==='Last hit · 63g')
+        await snap('stopped')
+        if(touch)await press('#lastHit')
+        else await p.keyboard.press('z')
+        for(let i=0;i<6;i++)await step(5)
+        assert.ok(await p.evaluate(()=>!other.hp&&game.fx.some(f=>f.lastHit&&f.text==='+63g')))
+      }
       assert.deepEqual(errors,[])
       console.log(width,height,webgl?'WebGL':'Canvas','Recovery, target, gold, setting, queued tap and actual payout passed')
       await p.close()

@@ -1,3 +1,5 @@
+import {barrageReady,barrageRounds} from './luban.js'
+import {steerBefore} from './ground-danger.js'
 import {canSweep,swingPlan} from './swing-preview.js'
 import {meleeHits} from './counter-melee.js'
 import {attackContacts,piercing,weaponContact} from './attack-contacts.js'
@@ -18,7 +20,9 @@ import {chargeLanding} from './arthur.js'
 import {dianPoint} from './dian-motion.js'
 import {cleaveMotion} from './dian-wei.js'
 
-export function contactOrigin(u,v,t,impact){
+export function contactOrigin(g,u,v,impact){
+  const t=g.time
+  if(u.hero.id===112&&barrageReady(u,t)&&barrageRounds(g,u)===1)return steerBefore(g,u,impact)
   if(u.empowered>t&&u.hero.id===129)return dianPoint(cleaveMotion(u,v,t),impact)
   if(u.charge>t)return chargeLanding(u,v)
   return u

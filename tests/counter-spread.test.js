@@ -221,3 +221,16 @@ for(const [item,name] of [[1135,'Spark'],[13310,'Frostscar']]){
     near(risk.loss,fire(g,u,v))
   })
 }
+
+test('Countersiege only reflects the Suppressive Fire rounds that steering allows',()=>{
+  for(const direction of [-1,0,1]){
+    const {g,u,v}=setup(112,null)
+    u.barrage=true
+    g.input.move.x=direction
+    startCountersiege(g,v)
+    const contacts=attackContacts(g,u,v,5).find(hit=>hit.target===v)
+    assert.equal(contacts.at.length,direction?1:3)
+    const risk=counterRisk(g,u,v)
+    near(risk.loss,fire(g,u,v))
+  }
+})

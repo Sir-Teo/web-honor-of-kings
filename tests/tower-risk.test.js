@@ -149,3 +149,21 @@ test('physical immunity can still draw fire from a magical pierce or a chain bou
     assert.ok(hit('minion'))
   }
 })
+
+test('a moving Suppressive Fire burst can cross either side of the tower perimeter before impact',()=>{
+  for(const direction of [-1,1]){
+    const {g,u,d,h,hints}=lane(112)
+    Object.assign(h,{x:55,y:50})
+    u.barrage=true
+    d.x=u.x+d.range+.2*direction
+    g.input.move.x=direction
+    const risk=hints()
+    assert.equal(risk?.basic,direction>0?'tower':undefined)
+    assert.equal(u.x,50)
+    assert.ok(u.barrage)
+    g.attack(u,h)
+    for(let i=0;i<5;i++)g.tick(1/30)
+    assert.ok(h.hp<h.max)
+    assert.equal(d.focus===u,direction>0)
+  }
+})

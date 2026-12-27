@@ -13,7 +13,7 @@ import {tripleShot,stacks,volleyPower} from './hou-yi.js'
 import {armorAttack,isolatedMultiplier,bladeDashBonus,tempestNeighbors} from './kaizer.js'
 import {heavyDamage} from './lian-po.js'
 import {mechDamage} from './liu-shan.js'
-import {barrageReady,barragePower,barrageBase,barrageRatio} from './luban.js'
+import {barrageReady,barrageRounds,barragePower,barrageBase,barrageRatio} from './luban.js'
 import {onPath} from './shadow.js'
 import {besideTarget} from './melee-area.js'
 import {staffDamage,staffBonus} from './wukong.js'
@@ -180,7 +180,8 @@ function prediction(g,v,u,t,id,hit,apply,hp){
   if(id===114&&u.slam>t)return hit(mechDamage(u,0))
   if(id===112&&barrageReady(u,t)||id===152&&iciclesReady(u)){
     const power=id===152?iceDamage(u,60,.12):v.hero?barrageBase(u)+v.max*barrageRatio(u):barragePower(u)
-    for(let i=0;i<3;i++)hit(power,id===152)
+    const rounds=id===152?3:barrageRounds(g,u)
+    for(let i=0;i<rounds;i++)hit(power,id===152)
     return
   }
   const base=basePower(u,t)

@@ -4,8 +4,11 @@ import {attackHint,attackHintSources} from '../web/assets/attack-hints.js'
 import {attackButtons} from '../web/assets/attack-buttons.js'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {lastHitHint} from '../web/lane-impact.js'
+import {lastHitHint,laneContacts} from '../web/lane-impact.js'
 import {lastHitGuide} from '../web/attack-hints.js'
+import {lastHitDamage} from '../web/strikes.js'
+import {barragePower} from '../web/luban.js'
+import {lubanActions} from '../web/assets/luban-actions.js'
 
 test('auxiliary highlights use the shared 66-unit face and the entire structure clip',()=>{
   assert.equal(attackButtons.minion.size,66)
@@ -78,8 +81,8 @@ test('drawing a health bar and selecting a last hit share one forecast without a
   assert.equal(lastHitHint(g,m,previews),true)
 })
 
-function lane(){
-  const g=match(),u=g.player
+function lane(id=152){
+  const g=new Match(heroes.find(h=>h.id===id),{autoAttack:false}),u=g.player
   g.bot=g.defend=()=>{}
   g.wave=Infinity
   Object.assign(u,{x:50,y:50})
@@ -199,4 +202,105 @@ test('gold quotes match solo, shared, roaming and early jungle payouts without g
     g.hurt(u,m,1000)
     assert.equal(u.gold-before,amount)
   }
+})
+
+test('a moving barrage predicts only launched rounds and offers a stop for a stationary finish',()=>{
+  for(const speed of [0,80,180])for(const moving of [true,false]){
+    const {g,u,m,guide,press}=lane(112)
+    u.barrage=true
+    u.bonus.speed=speed
+    const shot=barragePower(u)
+    m.hp=shot*1.8
+    if(moving)g.input.move.x=-1
+    const contacts=laneContacts(g,u,m,3)
+    const rounds=moving?1:lubanActions.strafe.releases.length
+    assert.equal(contacts.at.length,rounds)
+    assert.equal(lastHitDamage(g,m),rounds*shot)
+    assert.equal(lastHitHint(g,m),!moving)
+    const state=guide()
+    assert.equal(state.stop===m,moving)
+    assert.equal(state.gold,moving?undefined:73)
+    assert.ok(u.barrage&&!g.input.bufferedAttack&&!g.shots.length)
+    press()
+    for(let i=0;i<40;i++)g.tick(1/30)
+    assert.ok(Math.abs(m.hp-(moving?shot*.8:0))<1e-6)
+    assert.equal(g.fx.some(f=>f.lastHit),!moving)
+  }
+})
+
+test('the stop cue respects incoming shots, protection, charge expiry and single-round kills',()=>{
+  const {g,u,m,guide}=lane(112)
+  u.barrage=true
+  g.input.move.y=1
+  const shot=barragePower(u)
+  m.hp=shot
+  assert.equal(guide().gold,73)
+  m.hp=shot+1
+  assert.equal(guide().stop,m)
+  g.shots.push({u:g.bases[0],v:m,life:m.life,x:43,y:50,speed:30,damage:500})
+  assert.equal(guide(),undefined)
+  g.shots.length=0
+  m.teleportGuards=1
+  assert.equal(guide(),undefined)
+  m.teleportGuards=0
+  m.hp=shot*3+1
+  assert.equal(guide(),undefined)
+  m.hp=shot*2
+  u.next=.14
+  u.barrageUntil=.1
+  assert.equal(guide(),undefined)
+  u.barrageUntil=.3
+  assert.equal(guide().stop,m)
+  g.input.move.y=0
+  assert.equal(guide().gold,73)
+  assert.ok(u.barrage&&m.hp===shot*2)
+})
+
+test('a player steering never shortens a bot or replay volley',()=>{
+  const {g,u,m}=lane(112)
+  const other=Object.assign(g.heroes[1],{hero:u.hero,barrage:true})
+  u.barrage=true
+  g.input.move.x=1
+  assert.equal(laneContacts(g,u,m,3).at.length,1)
+  assert.equal(laneContacts(g,other,m,3).at.length,3)
+  for(const key of ['botPlayer','replay']){
+    g[key]=true
+    assert.equal(laneContacts(g,u,m,3).at.length,3)
+    assert.equal(lastHitDamage(g,m),3*barragePower(u))
+    g[key]=false
+  }
+})
+
+test('last-hit readiness accounts for retreating before recovery but preserves the ready tick',()=>{
+  for(const id of [166,109,169,112])for(const kind of ['ready','late','near','stop','toward','locked']){
+    const {g,u,m,guide,press}=lane(id)
+    m.x=u.x+g.attackReach()-(kind==='near' ? .65 : .01)
+    u.next=kind==='ready'?1/30:5/30
+    if(kind==='locked')u.walkFrom=4/30
+    g.input.move.x=kind==='toward'?1:-1
+    const start=u.x,hint=guide()
+    const leave=kind==='late'||kind==='stop'
+    assert.equal(hint?.stop===m,leave,id+' '+kind)
+    assert.equal(hint?.gold,leave?undefined:73)
+    assert.equal(u.x,start)
+    if(kind==='stop'){
+      g.input.move.x=0
+      assert.equal(guide().unit,m)
+    }
+    press()
+    for(let i=0;i<25;i++)g.tick(1/30)
+    assert.equal(m.hp===0,kind!=='late',id+' '+kind)
+  }
+})
+
+test('a wall that holds the player in reach preserves the queued last hit',()=>{
+  const {g,u,m,guide,press}=lane(109)
+  Object.assign(u,{x:51,y:43,next:5/30})
+  Object.assign(m,{x:u.x+g.attackReach()-.08,y:u.y,revealed:1})
+  g.input.move.x=-1
+  assert.equal(guide()?.unit,m)
+  press()
+  for(let i=0;i<24;i++)g.tick(1/30)
+  assert.equal(m.hp,0)
+  assert.equal(g.fx.find(f=>f.lastHit)?.text,'+73g')
 })
