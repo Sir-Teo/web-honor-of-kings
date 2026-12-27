@@ -12,6 +12,11 @@ export const windActive=wind.active/1000,windRadius=wind.radius/1000
 export const windScans=Math.ceil(windActive*tickRate)
 export const windLast=windHit+(windScans-1)/tickRate
 
+export const windLaunch=1.5
+export function windZone(center,start){
+  return {x:center.x,y:center.y,radius:windRadius,at:start+windHit,lastScan:start+windLast}
+}
+
 // A target can enter on any remaining scan. Untargetability skips a
 // scan, while invulnerability or Shroud consumes the one contact.
 export function windContact(t,zone,u,positionAt){

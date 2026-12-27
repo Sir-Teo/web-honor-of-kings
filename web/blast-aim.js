@@ -1,5 +1,10 @@
-import {areaLanding,shape,skillLockChange} from './aim.js'
-import {blastSlot,blastOrigin,tapArea,groundPoint} from './area-aim.js'
+import {areaLanding,breeze,shape,skillLockChange} from './aim.js'
+import {blastSlot,blastOrigin,tapArea,groundPoint,breezePoint} from './area-aim.js'
+import {windZone,windWarning,windHit,windLaunch} from './qiao-timing.js'
+import {fallingMeteor} from './meteor-contacts.js'
+import {fanPreview} from './fan-aim.js'
+import {qiaoDamage} from './xiao-qiao.js'
+import {controlDuration} from './boots.js'
 import {afterglowDamage,afterglowScale,afterglowSlow} from './hou-yi.js'
 import {grenadeDamage,ordnanceSlow} from './luban.js'
 import {airBomb,blowfish} from './projectiles.js'
@@ -40,8 +45,9 @@ export function blastPreview(g){
   const origin=blastOrigin(g,slot,wait)
   const aim=i.preview||queuedAim(g,q,origin,spec)
   if(!aim)return
-  return {spec,origin,wait,center:areaLanding(origin,spec,aim),at:impactTime(t,wait+spec.delay),
-    rank:u.ranks[slot]-1,bonus:u.bonus?.attack||0}
+  const center=areaLanding(origin,spec,aim),at=impactTime(t,wait+spec.delay)
+  if(spec===breeze)return {spec,origin,wait,center,at,zone:windZone(center,t+wait),damage:qiaoDamage(u,slot)}
+  return {spec,origin,wait,center,at,rank:u.ranks[slot]-1,bonus:u.bonus?.attack||0}
 }
 
 // Keep the original location, rank and damage through recovery or a
@@ -50,6 +56,12 @@ function pending(g,slot){
   const {player:u,input:i,time:t}=g
   if(i.preview||i.aiming||i.bufferedSkill)return
   const spec=shape(u.hero,slot),grenade=spec===blowfish
+  if(spec===breeze){
+    const cast=u.windCast
+    if(!cast||cast.life!==u.life||cast.zone.at<=t+1e-8)return
+    const {center,zone,power,start}=cast
+    return {spec,center,zone,at:impactTime(t,zone.at-t),damage:power,drawing:t<start+windWarning,start,active:t>=start+windHit-1e-8}
+  }
   const shot=grenade?u.grenadeCast:u.afterglow
   if(shot){
     const next=advanceTime(t,1/tickRate)
@@ -82,20 +94,37 @@ function priorBombs(g,v,plan){
   return hits
 }
 
-function contact(g,v,plan,point,priority){
-  const {at,center,rank,bonus}=plan,grenade=plan.spec===blowfish
-  const scale=grenade?1:afterglowScale(center,point)
-  const power=grenade?plan.damage??grenadeDamage(rank,bonus):
-    plan.power?plan.power(point):afterglowDamage(rank,bonus)*scale
+// An already thrown fan and already selected meteors can deplete a
+// shield or spend Shroud. The match runs the spell queue before fan
+// travel on ties. Never choose the storm's next target while aiming.
+function beforeBreeze(g,v,plan,at,fan){
+  const hits=[]
+  for(const f of g.fx){
+    if(f.owner!==g.player||f.target!==v||!fallingMeteor(f,g.time))continue
+    const time=impactTime(g.time,f.start+f.duration-g.time)
+    if(time<at||time===at&&(plan.start==null||f.start<=plan.start))
+      hits.push({at:time,u:f.owner,slot:2,magic:true,spell:true,power:f.power})
+  }
+  const entry=fan?.contacts.get(v)
+  if(entry)for(const hit of entry.hits)if(hit.at<at)hits.push({...hit})
+  return hits.sort((a,b)=>a.at-b.at||b.slot-a.slot)
+}
+
+function contact(g,v,plan,point,priority,at,fan){
+  const {center,rank,bonus}=plan,grenade=plan.spec===blowfish,wind=plan.spec===breeze
+  const scale=grenade||wind?1:afterglowScale(center,point)
+  const power=plan.damage??(grenade?grenadeDamage(rank,bonus):
+    plan.power?plan.power(point):afterglowDamage(rank,bonus)*scale)
   const guard=v.teleportGuards||g.practice?.guard.has(v)
-  const hits=grenade?priorBombs(g,v,plan):[]
-  const strike={at,u:g.player,spell:true,magic:!grenade,slowAfterDamage:true,power}
+  const hits=grenade?priorBombs(g,v,plan):wind?beforeBreeze(g,v,plan,at,fan):[]
+  const strike={at,u:g.player,spell:true,magic:!grenade,stun:wind,slowAfterDamage:!wind,power}
   hits.push(strike)
   if(guard)for(const hit of hits)hit.power=0
   const event=projectSequence(g,v,hits).find(e=>e.hit===strike)
   if(!event||event.blocked==='Recall')return
   let result=event.blocked,remaining=event.hp??v.hp,absorbed=0
-  const rate=grenade?ordnanceSlow(rank):afterglowSlow(rank,scale)
+  const launch=wind&&!result&&remaining>0&&!event.controlImmune&&!event.cleansed?windLaunch*controlDuration(v,at):0
+  const rate=wind?0:grenade?ordnanceSlow(rank):afterglowSlow(rank,scale)
   const slow=!result&&remaining>0&&!event.controlImmune?rate:0
   if(!result){
     if(guard)result='Guarded'
@@ -110,35 +139,54 @@ function contact(g,v,plan,point,priority){
   }
   // Physical immunity prevents the damage, but only a spell block or
   // invulnerability prevents the grenade from revealing its victim.
-  const effect=grenade?(event.blocked?'':'Reveal'):scale===1?'Center':'Rim'
+  let effect
+  if(wind)effect=launch?'Launch':event.cleansed?'Cleanse':event.controlImmune?'Resist':''
+  else if(grenade)effect=event.blocked?'':'Reveal'
+  else effect=scale===1?'Center':'Rim'
   const label=(effect?effect+' · ':'')+(result||'−'+Math.round(event.hpLoss)+' HP')
-  const strong=grenade?v===priority:scale===1
+  const strong=grenade||wind?v===priority:scale===1
   const color=result==='KO'?'#ffab98':result?'#b5d9ec':strong?'#ffda72':'#a3ffb7'
-  return {target:v,point,label,color,remaining,absorbed,slow,scale}
+  return {target:v,at,point,label,color,remaining,absorbed,slow,scale,launch}
 }
 
 const percent=rate=>Math.round(rate*1000)/10+'%'
+function breezeGuide(t,plan,contacts,trails,hits,fan){
+  if(plan.active&&!hits.length)return
+  const first=hits.length?Math.min(...hits.map(h=>h.at)):plan.at
+  const timer='Breeze '+impactCountdown(first,t)
+  const airborne=h=>Math.round(h.launch*100)/100+'s airborne'
+  const lines=hits.map(h=>h.target.hero.name+' · '+h.label+
+    (h.at>first?' in '+impactCountdown(h.at,t):'')+(h.launch?' · '+airborne(h):''))
+  const lift=hits.find(h=>h.launch)
+  const detail=lift&&hits.every(h=>h.launch===lift.launch)?' · '+airborne(lift):''
+  return {plan,contacts,trails,fan,hint:timer+detail,description:[timer,...lines].join(' · ')}
+}
+
 export function blastGuide(g,hidden,preview){
   const {player:u,input:i,time:t}=g,slot=blastSlot(u.hero.id)
   if(slot==null||!u.hp||g.replay||g.botPlayer||g.winner!=null||i.cancel||i.castError)return
   const plan=preview||pending(g,slot)
   if(!plan)return
-  const {center,at,spec}=plan,contacts=new Map(),trails=[]
+  const {center,spec}=plan,contacts=new Map(),trails=[]
+  const fan=spec===breeze&&u.fan?fanPreview(g,u,null,e=>hidden.has(e)):undefined
   for(const v of g.heroes){
-    if(v.team===u.team||!v.hp||hidden.has(v))continue
-    const point=groundPoint(g,v,at-t)
-    const inside=enemyDistance(u,v,center,spec.width,at,point)>=0
+    if(v.team===u.team||!v.hp||hidden.has(v)||plan.zone?.struck?.has(v))continue
+    const wind=spec===breeze&&breezePoint(g,v,plan.zone)
+    const at=wind?wind.at:plan.at
+    const point=wind?wind.point:groundPoint(g,v,at-t)
+    const inside=wind?at!=null:enemyDistance(u,v,center,spec.width,at,point)>=0
     if(point!==v&&(inside||v===i.castTarget||dist(v,center)<=spec.width))
       trails.push({target:v,p:point,inside})
     if(!inside)continue
-    const hit=contact(g,v,plan,point,i.castTarget)
+    const hit=contact(g,v,plan,point,i.castTarget,at,fan)
     if(hit)contacts.set(v,hit)
   }
   const hits=[...contacts.values()]
+  if(spec===breeze)return breezeGuide(t,plan,contacts,trails,hits,fan)
   const rates=[...new Set(hits.map(h=>h.slow).filter(Boolean))].sort((a,b)=>b-a)
   const grenade=spec===blowfish
   const detail=rates.length?' · '+rates.map(percent).join('/')+' slow':grenade?' · Sight 2s':''
-  const timer=(grenade?'Grenade ':'Afterglow ')+impactCountdown(at,t)
+  const timer=(grenade?'Grenade ':'Afterglow ')+impactCountdown(plan.at,t)
   const lines=hits.map(h=>h.target.hero.name+' · '+h.label+(h.slow?' · '+percent(h.slow)+' slow':''))
   const motion=u.swingMotion
   const cancel=grenade&&preview&&!plan.wait&&motion?.strafe!=null&&motion.pulse<2

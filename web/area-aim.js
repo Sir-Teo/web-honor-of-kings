@@ -1,7 +1,7 @@
 import {open} from './nav.js'
 import {previewWait,castOrigin} from './skill-buffer.js'
-import {areaLanding,shape,targetedLeap} from './aim.js'
-import {windHit} from './qiao-timing.js'
+import {areaLanding,breeze,shape,targetedLeap} from './aim.js'
+import {windZone,windContact} from './qiao-timing.js'
 import {formationStart} from './garuda-motion.js'
 import {iceContact} from './zhaojun-timing.js'
 import {tickRate,advanceTime} from './match-clock.js'
@@ -18,7 +18,6 @@ const eligible=(g,u,v)=>v.team!==u.team&&targetable(v,g.time)&&!(v.invulnerable>
 // still applies to the projected heading, just as it does to a drag.
 export function groundDelay(hero,spec){
   if(!groundSpell(hero,spec))return
-  if(hero.id===106)return windHit
   if(hero.id===110)return formationStart
   if(hero.id===152)return iceContact.find((_,i)=>shape(hero,i)===spec)
   return spec.delay
@@ -34,9 +33,9 @@ function leadDelay(g,spec){
   return slot==null?delay:delay+previewWait(g,slot)
 }
 
-export const blastSlot=id=>id===112?0:id===169?1:undefined
+export const blastSlot=id=>id===112?0:id===169||id===106?1:undefined
 
-// Both ground blasts resolve before the impact tick's walk. Follow the
+// Ground blasts resolve before the impact tick's walk. Follow the
 // last visible bearing one step at a time, including a slide along a wall.
 export function blastPoint(g,u,v,delay){
   const track=projectileStride(g,u,v)
@@ -46,6 +45,23 @@ export function blastPoint(g,u,v,delay){
   // walking step cannot leave the wall. Keep the last visible bearing.
   if(!open(v.x,v.y))return stridePoint(v,track,(n-1)/tickRate)
   return strideSamples(v,track,[{n}])[0]
+}
+
+// Breeze can catch a runner after the opening scan. Replay only visible
+// movement, using the same pre-walk positions as the match queue.
+export function breezePoint(g,v,zone){
+  const track=g.settings?.leadAim&&projectileStride(g,g.player,v)
+  const first=Math.ceil((zone.at-g.time)*tickRate-1e-8)
+  const count=1+Math.round((zone.lastScan-zone.at)*tickRate)
+  let points
+  if(track&&count>0){
+    const steps=Array.from({length:count},(_,i)=>({n:first+i}))
+    points=open(v.x,v.y)?strideSamples(v,track,steps):
+      steps.map(({n})=>stridePoint(v,track,(n-1)/tickRate))
+  }
+  const position=at=>points?points[Math.round((at-g.time)*tickRate)-first]:v
+  const at=windContact(g.time,zone,v,position)
+  return {at,point:at==null?points?.[0]??v:position(at)}
 }
 
 export function groundPoint(g,v,delay){
@@ -226,11 +242,14 @@ export function groupAim(g,u,spec,primary,original,predict,{drift=0,protectStop=
 // Manual placement stays exact. Only the coverage estimate moves.
 export function areaHighlights(g,spec,center,hidden,mark,trace){
   const delay=leadDelay(g,spec)
+  const zone=spec===breeze&&windZone(center,g.time+previewWait(g,1))
   for(const v of g.heroes){
     if(hidden.has(v)||!eligible(g,g.player,v))continue
-    const p=groundPoint(g,v,delay),d=distance(center,p)
-    if(p!==v&&trace&&(v===g.input.castTarget||d<=spec.width||distance(center,v)<=spec.width))
-      trace(v,p,d<=spec.width)
-    if(d<=spec.width)mark(v,d<=spec.inner||!spec.inner&&v===g.input.castTarget)
+    const wind=zone&&breezePoint(g,v,zone)
+    const p=wind?wind.point:groundPoint(g,v,delay),d=distance(center,p)
+    const inside=wind?wind.at!=null:d<=spec.width
+    if(p!==v&&trace&&(v===g.input.castTarget||inside||distance(center,v)<=spec.width))
+      trace(v,p,inside)
+    if(inside)mark(v,d<=spec.inner||!spec.inner&&v===g.input.castTarget)
   }
 }

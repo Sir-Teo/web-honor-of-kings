@@ -606,6 +606,10 @@ Try **Practice → Targets → Strafe → Triangle** with both Lead and Group ai
 
 Try **Frigid Prison** with two enemies close together. The gold ring marks the first target chosen under your targeting preference. Green rings show other heroes inside the circle. For **Afterglow** and **Shock and Awe**, gold instead marks everyone in the stronger center. If the first target already takes center damage, group aim keeps that bonus. Rings stay under each hero. Their colors reflect projected hits when Lead is on.
 
+For **Xiao Qiao**, hold **Honeysweet Breeze** to see which heroes the whirlwind can launch and how much HP they could lose. The countdown includes time spent waiting to cast. With **Lead** on, the guide follows visible movement through all six checks, including enemies who enter after the whirlwind opens. Drag to place the circle yourself. After release, the countdown follows the next predicted hit and each hero’s label clears after contact.
+
+Try **Pair** in Practice with **Group** on to launch two heroes with one tap. **Shielded** can still mean a launch. **Resist** means the target can take damage but stay on the ground. The estimate accounts for a fan already in flight and meteors already falling on that hero.
+
 For **Hou Yi**, hold **Afterglow** to see **Center** or **Rim** and the estimated HP loss on each visible hero. The rim deals half the base damage and applies half the center slow. The countdown includes any queue delay. The rings follow your movement while you wait to cast, then stay at the chosen point. Getting interrupted during the draw cancels the shot. Once the field appears, it can still hit.
 
 Try **Practice → Targets → Pair** with Group aim on. A tap can catch Arthur in the center and Angela on the rim. Hold and drag away to see both estimates clear. In Step mode, release a tap and advance eight steps to see the field, then 15 more to see the damage. Turn on Lead and select **Strafe** to follow a moving target up to the last step before the hit.

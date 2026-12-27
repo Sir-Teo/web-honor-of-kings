@@ -4,9 +4,10 @@ const skillGesture=require('./skill-gesture.cjs')
 const webgl=process.env.WEBGL==='1'
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
-async function check(browser,width,height,grenade){
+async function check(browser,width,height,name){
+  const grenade=name==='grenade',wind=name==='breeze'
   const skill=grenade?'.spell.s0':'.spell.s1'
-  const title=grenade?'Grenade':'Afterglow'
+  const title=wind?'Breeze':grenade?'Grenade':'Afterglow'
   const touch=width<1000
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
@@ -23,7 +24,7 @@ async function check(browser,width,height,grenade){
     const c=CanvasRenderingContext2D.prototype,{fillText}=c
     window.labels=[]
     c.fillText=function(text,x,y,...args){
-      if(/^(Center|Rim|Reveal) · /.test(text)){
+      if(/^(Center|Rim|Reveal|Launch) · /.test(text)){
         labels.push({text,x,y,color:this.fillStyle,half:this.measureText(text).width/2+5})
       }
       return fillText.call(this,text,x,y,...args)
@@ -50,7 +51,8 @@ async function check(browser,width,height,grenade){
   await press('[name=holdSkillInfo]')
   await press('.settings .gold')
   await press('#solo')
-  await press(grenade?'.roster button:has-text("Luban No.7")':'.roster button:has-text("Hou Yi")')
+  const hero=wind?'Xiao Qiao':grenade?'Luban No.7':'Hou Yi'
+  await press('.roster button:has-text("'+hero+'")')
   await press('#practice')
   await press('.opponents [value="166"]')
   await press('.practicePicker .gold')
@@ -64,7 +66,8 @@ async function check(browser,width,height,grenade){
   const drag=await skillGesture(p,p.locator(skill),touch)
   await drag.down()
   const held=await sample(0)
-  if(grenade)assert.match(held.hint,/Grenade 0\.6s · Sight 2s · Arthur · Reveal · −496 HP · 30% slow · Hou Yi · Reveal · −525 HP · 30% slow/)
+  if(wind)assert.match(held.hint,/Breeze 0\.6s · Arthur · Launch · −\d+ HP · 1\.5s airborne · Hou Yi · Launch · −\d+ HP · 1\.5s airborne/)
+  else if(grenade)assert.match(held.hint,/Grenade 0\.6s · Sight 2s · Arthur · Reveal · −496 HP · 30% slow · Hou Yi · Reveal · −525 HP · 30% slow/)
   else assert.match(held.hint,/Afterglow 0\.8s · Arthur · Center · −503 HP · 30% slow · Angela · Rim · −248 HP · 15% slow/)
   assert.equal(held.marks.length,2)
   const [a,b]=held.marks.sort((a,b)=>b.color.localeCompare(a.color))
@@ -75,7 +78,7 @@ async function check(browser,width,height,grenade){
   await snap('held')
   await drag.move(-44,0)
   const manual=await sample(0)
-  assert.doesNotMatch(manual.hint,/ · (Center|Rim|Reveal) · /)
+  assert.doesNotMatch(manual.hint,/ · (Center|Rim|Reveal|Launch) · /)
   assert.deepEqual(manual.marks,[])
   await snap('manual')
   await drag.up()
@@ -87,7 +90,9 @@ async function check(browser,width,height,grenade){
   await drag.down()
   assert.equal((await sample(0)).hint,held.hint)
   await drag.up()
-  for(const [n,phase,time] of [[grenade?2:7,'draw','0.6s'],[1,'field','0.5s'],[14,'last','0.03s']]){
+  const phases=wind?[[1,'draw','0.6s'],[1,'field','0.5s'],[6,'release','0.3s'],[8,'last','0.03s']]:
+    [[grenade?2:7,'draw','0.6s'],[1,'field','0.5s'],[14,'last','0.03s']]
+  for(const [n,phase,time] of phases){
     const pending=await sample(n)
     assert.ok(pending.hint.includes(title+' '+time),pending.hint)
     assert.deepEqual(pending.marks.map(b=>b.text).sort(),held.marks.map(b=>b.text).sort())
@@ -95,19 +100,23 @@ async function check(browser,width,height,grenade){
     await snap(phase)
   }
   const hit=await sample(1)
-  assert.doesNotMatch(hit.hint||'',/(Afterglow|Grenade) [0-9]/)
+  assert.doesNotMatch(hit.hint||'',/(Afterglow|Grenade|Breeze) [0-9]/)
   const damage=held.marks.reduce((sum,b)=>sum+Number(b.text.match(/−(\d+) HP/)[1]),0)
   assert.ok(Math.abs(parseInt(hit.dps)-damage)<=1,JSON.stringify({hit,damage}))
   assert.deepEqual(hit.marks,[])
   console.log(width,height,webgl?'WebGL':'Canvas','Pair held, dragged, released and resolved',hit.dps)
   await snap('hit')
+  if(wind){
+    const end=await sample(5)
+    assert.equal(end.dps,hit.dps)
+    assert.deepEqual(end.marks,[])
+  }
   assert.deepEqual(errors,[])
   await p.close()
 }
 module.exports=async function checkBlast(name){
-  const grenade=name==='grenade'
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
-    for(const screen of webgl?[[844,390]]:[[320,568],[740,320],[1280,720]])await check(browser,...screen,grenade)
+    for(const screen of webgl?[[844,390]]:[[320,568],[740,320],[1280,720]])await check(browser,...screen,name)
   }finally{await browser.close()}
 }

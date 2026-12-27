@@ -7,7 +7,7 @@ import {iceRadius} from './zhaojun-timing.js'
 import {brandDistance,brandBoxes,tempestZones,blastRadius} from './kaizer-motion.js'
 import {whirl,seal,chargeDistance} from './arthur-timing.js'
 import {soulDistance,soulWidth,soulFront,charmReach,heartRadius} from './daji-timing.js'
-import {fanDistance,fanWidth,fanFront,windRadius,stormRadius} from './qiao-timing.js'
+import {fanDistance,fanWidth,fanFront,windHit,windRadius,stormRadius} from './qiao-timing.js'
 import {firePath,fireFocus,fireLanes,cinderPath} from './angela-path.js'
 import {beamReach,beamWidth} from './beam.js'
 import {castPoint,fieldDiagonal} from './nav.js'
@@ -33,6 +33,7 @@ const self=reach=>({kind:'self',reach})
 const sector=reach=>({kind:'sector',reach})
 const dash=reach=>({kind:'dash',reach})
 const sunField=houYiActions.afterglow
+export const breeze={...area(windRadius),delay:windHit}
 export const afterglow={...area(sunField.outer/1000),inner:sunField.inner/1000,
   release:sunField.release/1000,warning:sunField.warning/1000,delay:(sunField.release+sunField.warning)/1000}
 const barrage=line(volleyReach,volleyWidth(volleyReach))
@@ -47,7 +48,7 @@ const kits={
   193:[line(brandDistance+brandBoxes[0].front,brandBoxes[0].radius),line(tempestZones[0].reach,tempestZones[0].width),self(blastRadius)],
   105:[{...line(ramDistance,ramWidth),offset:-ramDepth,overhang:ramDepth},{...self(magmaRadius),inner:magmaCenter,middle:magmaMiddle},
     {...area(tremorRadius,tremorReach),inner:tremorCenter,snap:destination}],
-  106:[{...line(fanDistance,fanWidth),front:fanFront},area(windRadius),self(stormRadius)],
+  106:[{...line(fanDistance,fanWidth),front:fanFront},breeze,self(stormRadius)],
   109:[{...line(soulDistance,soulWidth),front:soulFront,offset:-soulFront,overhang:soulFront},self(charmReach),self(heartRadius)],
   112:[blowfish,line(fieldDiagonal,rocketBox.radius),airSupport],
   114:[self(slamRadius),clawShape,self(spinRadius)],

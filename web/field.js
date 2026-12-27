@@ -3646,6 +3646,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       drawNumbers(hud,game,hudPoint,occupied,w,h,s)
     }
     const blink=flashLine(game)
+    let fanLabels
     if(player.hero.id===106&&player.hp&&!game.replay&&game.winner==null){
       const ready=aim&&!game.input.cancel&&!game.input.castError
       const unseen=e=>hidden.has(e)
@@ -3653,7 +3654,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       if(player.fan){
         const landing=blink?.origin||(player.fan.x!=null&&ready&&spec===shape(player.hero,3,'flash')&&
           canUseCommon(game,player)&&flashLanding(player,aim))
-        trace=fanPreview(game,player,aim,unseen,landing||player)
+        trace=blastAim?.fan??fanPreview(game,player,aim,unseen,landing||player)
       }else if(ready&&spec===shape(player.hero,0))trace=fanPreview(game,player,aim,unseen)
       if(trace){
         drawFanGuide(trace.legs,false)
@@ -3673,14 +3674,17 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           }
         }
         for(const [target,entry] of trace.contacts){
-          if(!target.hero)continue
+          if(!target.hero||blastAim?.contacts.has(target))continue
           const hit=fanForecast(game,target,entry)
           const color=hit.lethal?'#ffab98':hit.count===2?'#ffdb83':hit.pass==='Out'?'#ffb7db':'#97ffea'
           ring(...screen(target),s*1.45,color,2)
           const [x,y]=hudPoint(target)
           if(x>=0&&x<=w&&y>=0&&y<=h)labels.push({x,y,text:fanCaption(hit),color})
         }
-        aimMarkers(hud,labels,s*1.3,w,h,taken)
+        // Keep the fan path while aiming Breeze. Give the held spell
+        // priority and place any remaining labels in the same pass.
+        if(blastAim?.contacts.size)fanLabels=labels
+        else aimMarkers(hud,labels,s*1.3,w,h,taken)
         hud.restore()
       }
     }
@@ -4033,7 +4037,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const ice=groundAim&&player.hero.id===152&&icePreview(game,hidden)
     if(pierce)for(const {target,p,inside} of pierce.trails)markStride(target,p,inside)
     if(pierce||ice?.length||clock?.center||blastAim?.contacts.size||ram?.contacts.size||tempest||whirl||magma?.contacts.length||tremor?.contacts.length||advance?.target){
-      const taken=occupied.concat(barControls),labels=[]
+      const taken=occupied.concat(barControls),labels=fanLabels??[]
       const reserve=(x,y)=>taken.push({left:x-s*.6,right:x+s*.6,top:y-1.8*s,bottom:y+s*.3})
       reserve(...hudPoint(player))
       hud.save()

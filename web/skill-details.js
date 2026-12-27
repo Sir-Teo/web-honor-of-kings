@@ -3,7 +3,7 @@ import {nextRecast,arrowCount,resolveTiming} from './skill-form.js'
 import {starburn} from './ying-timing.js'
 import {slingReach} from './gao-motion.js'
 import {gaoActions} from './assets/gao-actions.js'
-import {secondsLeft,tenthsLeft,pulseLabel} from './match-clock.js'
+import {secondsLeft,tenthsLeft,pulseLabel,impactTime} from './match-clock.js'
 import {chargeDamage,whirlDamage,sealRate,sealBurn} from './arthur.js'
 import {chargeContact,excaliburContact,whirl,seal} from './arthur-timing.js'
 import {songHeal,earwormDamage,tuneHeal,tuneDefense,repeatRate} from './cai-yan.js'
@@ -34,6 +34,7 @@ import {cleaveTime,cleaveActive,stompTime,leapHit} from './dian-motion.js'
 import {dianCastPreview,dianSlow,outburstBase,outburstRate} from './dian-wei.js'
 import {mechDamage,mechShield,mechSlow} from './liu-shan.js'
 import {hammerDamage,hammerBonus,hammerSlow,spinShield} from './wuyan.js'
+import {windHit,windLast} from './qiao-timing.js'
 import {qiaoDamage} from './xiao-qiao.js'
 import {dajiDamage,charmDuration,repeatHeart} from './daji.js'
 import {dajiRelease,soulDistance,soulSpeed} from './daji-timing.js'
@@ -156,7 +157,10 @@ export function skillDetails(p,i,t){
     if(!i)detail.push(Math.round(100*hammerSlow(p))+'% slow')
     if(i===2)detail.push(Math.round(spinShield(p))+' shield per stack')
   }
-  if(h.id===106)detail.push(Math.round(qiaoDamage(p,i))+(i===1?' damage':' first hit'))
+  if(h.id===106){
+    detail.push(Math.round(qiaoDamage(p,i))+(i===1?' damage':' first hit'))
+    if(i===1)detail.push('Launch at '+impactTime(0,windHit).toFixed(2)+'–'+impactTime(0,windLast).toFixed(2)+'s')
+  }
   if(h.id===109){
     const damage=dajiDamage(p,i)
     detail.push(value(damage,i===2?'damage per heart':'damage'))
