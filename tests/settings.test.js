@@ -2,6 +2,59 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {restoreSettings} from '../web/settings.js'
 
+test('a tab that missed the saved profile cannot wipe existing loadouts on its next save',async()=>{
+  let readable=false,store=JSON.stringify({difficulty:'Hard',favorites:[142],builds:{166:[1001]}})
+  globalThis.localStorage={
+    getItem(){if(!readable)throw Error('denied');return store},
+    setItem(_,value){store=value}
+  }
+  try{
+    const {settings,save}=await import('../web/settings.js?blocked')
+    settings.sound=false
+    assert.equal(save(),false)
+    assert.deepEqual(JSON.parse(store).favorites,[142])
+    readable=true
+    settings.battleGuide=true
+    assert.ok(save())
+    const saved=JSON.parse(store)
+    assert.equal(saved.sound,false)
+    assert.equal(saved.battleGuide,true)
+    assert.equal(saved.difficulty,'Hard')
+    assert.deepEqual(saved.builds,{166:[1001]})
+    assert.deepEqual(saved.favorites,[142])
+  }finally{delete globalThis.localStorage}
+})
+
+test('separate tabs retain independent hero edits, deletions and changes retried after a failed save',async()=>{
+  let writable=true,store=JSON.stringify({builds:{166:[1001]}})
+  globalThis.localStorage={
+    getItem:()=>store,
+    setItem(_,value){if(!writable)throw Error('quota');store=value}
+  }
+  try{
+    const a=await import('../web/settings.js?first'),b=await import('../web/settings.js?second')
+    a.settings.builds[142]=[1002]
+    a.settings.quickCast=true
+    assert.ok(a.save())
+    delete b.settings.builds[166]
+    b.settings.clickCast=true
+    writable=false
+    assert.equal(b.save(),false)
+    writable=true
+    assert.ok(b.save())
+    a.settings.difficulty='Hard'
+    assert.ok(a.save())
+    b.settings.voiceVolume=25
+    assert.ok(b.save())
+    const {settings}=await import('../web/settings.js?merged')
+    assert.deepEqual(settings.builds,{142:[1002]})
+    assert.equal(settings.difficulty,'Hard')
+    assert.equal(settings.voiceVolume,25)
+    assert.equal(settings.quickCast,false)
+    assert.equal(settings.clickCast,true)
+  }finally{delete globalThis.localStorage}
+})
+
 test('incomplete profiles keep valid customizations and drop stale selector values',()=>{
   const settings=restoreSettings({
     quality:'fast',cameraMovement:'default',stickMode:'fixed-old',heroNames:'names',keyboard:'azerty',

@@ -78,9 +78,43 @@ export function restoreSettings(saved){
   return next
 }
 
+function profile(text){
+  let data
+  try{data=JSON.parse(text)}catch{}
+  return restoreSettings(data)
+}
 let saved
-try{saved=JSON.parse(localStorage.getItem(key))}catch{}
-export const settings=restoreSettings(saved)
+try{saved=localStorage.getItem(key)}catch{}
+export const settings=profile(saved)
+let baseline=JSON.stringify(settings)
+
+// A background tab may have edited the profile, or storage may have been
+// unreadable at startup. Apply just this tab's changes to the latest copy.
+// Keep the running match's controls stable until the next page load.
+function mergeChanges(text){
+  const before=JSON.parse(baseline),latest=profile(text)
+  for(const [field,value] of Object.entries(settings)){
+    const prior=before[field]
+    if(JSON.stringify(value)===JSON.stringify(prior))continue
+    // Each hero or layout owns one entry. Lane preferences and lists
+    // (e.g. ordered favorites) are saved together as a single choice.
+    if(field!=='prepick'&&value&&typeof value==='object'&&!Array.isArray(value)){
+      const changes=new Map(Object.entries(latest[field]))
+      for(const id of Object.keys(prior))if(!Object.hasOwn(value,id))changes.delete(id)
+      for(const [id,entry] of Object.entries(value))
+        if(JSON.stringify(entry)!==JSON.stringify(prior[id]))changes.set(id,entry)
+      latest[field]=Object.fromEntries(changes)
+    }else latest[field]=value
+    if(field==='quickCast'&&value)latest.clickCast=false
+    if(field==='clickCast'&&value)latest.quickCast=false
+  }
+  return latest
+}
 export function save(){
-  try{localStorage.setItem(key,JSON.stringify(settings));return true}catch{return false}
+  try{
+    const current=localStorage.getItem(key),next=JSON.stringify(settings)
+    localStorage.setItem(key,current===baseline?next:JSON.stringify(mergeChanges(current)))
+    baseline=next
+    return true
+  }catch{return false}
 }
