@@ -19,9 +19,11 @@ export function tapPosition(g,target,at,lead=1){
   for(let i=lead;i<=last;i++){
     const time=advanceTime(t,i/tickRate)
     // A ready attack takes precedence over a step out of range. With
-    // chase while moving enabled the initial press fires in place.
+    // chase while moving enabled a held button fires in place. A
+    // released reservation takes the last step if it stays in reach.
     if(i===last&&dist(point,target)<=reach){
-      if(i===lead&&g.settings.chaseWhenMove&&chaseGap(g.settings.chase)&&
+      const chasing=g.input.bufferedAttack?g.input.attack:i===lead
+      if(chasing&&g.settings.chaseWhenMove&&chaseGap(g.settings.chase)&&
          !g.input.precision&&!g.input.aiming&&!g.input.preview)return point
       const next={x:point.x,y:point.y}
       walkGround(next,dir,walkStep(g,u,dir,time,1/tickRate))

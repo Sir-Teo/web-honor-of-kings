@@ -1562,7 +1562,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       for(const label of labels)drawLabel(label,false,occupied)
       if(risk){
         const sources=Object.values(risk)
-        const action=sources.length>1?'Marked attacks draw ':
+        const action=game.input.bufferedAttack?'Queued hit risks ':
+          player.hero.id===174?'Risk of ':sources.length>1?'Marked attacks draw ':
           risk.basic?'Attack draws ':risk.minion?'Last hit draws ':'Splash draws '
         const source=sources.every(name=>name===sources[0])?sources[0]+' ':''
         drawLabel(action+source+'fire',false,occupied)

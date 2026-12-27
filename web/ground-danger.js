@@ -39,12 +39,12 @@ export function walkStep(g,u,v,t,dt){
 
 // Attacks and queued hits resolve before the steering step on their tick.
 // Keep the preview off the live unit, including its facing and run cycle.
-export function steerBefore(g,u,until){
+export function steerBefore(g,u,until,resume=g.time){
   const pos={x:u.x,y:u.y},move=g.input.move
   const ticks=Math.ceil((until-g.time-1e-8)*tickRate)
   for(let i=1;i<ticks;i++){
     const at=advanceTime(g.time,i/tickRate)
-    walkGround(pos,move,walkStep(g,u,move,at,1/tickRate))
+    if(at>resume)walkGround(pos,move,walkStep(g,u,move,at,Math.min(at-resume,1/tickRate)))
   }
   return pos
 }

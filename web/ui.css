@@ -1515,6 +1515,7 @@ dialog:has(.gallery){
   color:white;background:#a63919;border:1px solid #ffb68b;border-radius:50%;text-shadow:0 1px 2px #530900
 }
 .battle:not(.desktop) #combat #lastHit[data-tower-risk]>b::after{left:25%;top:4%}
+.battle:not(.desktop) #combat #lastHit[data-tower-risk][data-swing-queued]>b::before{top:67%}
 .desktop #combat .aux{order:2;width:calc(.82 * var(--key));height:calc(.82 * var(--key))}
 @media(max-width:1000px){.desktop #keys{display:none}}
 @media(max-width:700px){.desktop #vitals{display:none}.desktop #dock{--key:min(7.8vw,50px)}}

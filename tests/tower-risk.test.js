@@ -167,3 +167,111 @@ test('a moving Suppressive Fire burst can cross either side of the tower perimet
     assert.equal(d.focus===u,direction>0)
   }
 })
+
+function perimeter(id,heading,offset,delay=0,bonus={}){
+  const state=lane(id)
+  const {g,u,d,h,hints}=state
+  // Freeze ordinary target acquisition. A hit on the defender is the
+  // only way to pull the tower off the covering minion in this test.
+  g.defend=()=>{}
+  Object.assign(u,{next:delay},bonus)
+  Object.assign(h,{x:u.x+Math.min(6,g.attackReach()-1),y:u.y})
+  d.x=u.x+d.range+heading*offset
+  g.input.move.x=heading
+  assert.ok(g.lockHero(h))
+  function attack(){
+    Object.assign(g.input,{attack:true,attackMode:'basic',attackPressed:true})
+    g.tick(1/30)
+    Object.assign(g.input,{attack:false,attackMode:null})
+    const queued=g.input.bufferedAttack?!!hints()?.basic:null
+    for(let i=0;i<30;i++)g.tick(1/30)
+    assert.ok(h.hp<h.max)
+    return {queued,drew:d.focus===u}
+  }
+  return {...state,attack}
+}
+
+test('tower warnings use the firing step and movement between release and impact for the full roster',()=>{
+  for(const hero of heroes)for(const heading of [-1,1])for(const delay of [0,.16]){
+    const {g,u,hints,attack}=perimeter(hero.id,heading,.29,delay)
+    // Check the guaranteed branch here. The random bolt is tested below.
+    if(hero.id===174)u.nextBolt=3
+    const before=[u.x,u.y,g.seed,g.input.lock,u.attackAt,u.swingMotion]
+    const predicted=!!hints()?.basic
+    assert.deepEqual([u.x,u.y,g.seed,g.input.lock,u.attackAt,u.swingMotion],before)
+    const {queued,drew}=attack(),name=[hero.name,heading,delay].join(' ')
+    assert.equal(predicted,drew,name)
+    assert.equal(queued,delay?drew:null,name)
+  }
+})
+
+test('the moving archer crosses the perimeter after the 200 ms release',()=>{
+  for(const heading of [-1,1])for(const offset of [.7,1.1]){
+    const {u,hints,attack}=perimeter(169,heading,offset)
+    const expected=heading>0?offset<1:offset>1
+    assert.equal(!!hints()?.basic,expected)
+    assert.equal(attack().drew,expected)
+    assert.equal(u.attackAt,1/30)
+  }
+})
+
+test('the Dryad warning covers either bolt schedule without revealing or advancing the roll',()=>{
+  for(const heading of [-1,1])for(const double of [false,true]){
+    const {g,u,hints,attack}=perimeter(174,heading,.7)
+    let rolls=0
+    g.sample=()=>{rolls++;return double}
+    const original=u.nextBolt
+    assert.equal(hints().basic,'tower')
+    assert.equal(rolls,0)
+    assert.equal(u.nextBolt,original)
+    assert.equal(attack().drew,heading>0?!double:double)
+    assert.ok(rolls>0)
+  }
+})
+
+test('a released Last Hit keeps its own warning until the attack, cancellation or loss of sight',()=>{
+  const {g,u,h,m,hints}=lane()
+  u.next=.16
+  assert.ok(g.lockHero(h))
+  Object.assign(g.input,{attack:true,attackMode:'minion',attackPressed:true})
+  g.tick(1/30)
+  Object.assign(g.input,{attack:false,attackMode:null,hover:h})
+  const pending=g.input.bufferedAttack
+  assert.equal(pending.target,m)
+  assert.deepEqual(hints(),{minion:'tower'})
+  for(const [subject,key,value] of [[g.input,'aiming',true],[g.input,'bufferedSkill',{}],
+    [g.settings,'shotWarnings',false],[h,'invulnerable',1],[m,'life',m.life+1]]){
+    const saved=subject[key]
+    subject[key]=value
+    assert.equal(hints(),undefined,key)
+    subject[key]=saved
+  }
+  h.revealed=0
+  h.hiddenUntil=2
+  assert.equal(hints(),undefined)
+  assert.equal(g.input.bufferedAttack,pending)
+  assert.equal(g.input.lock.target,h)
+  h.hiddenUntil=0
+  g.input.hover=null
+  assert.deepEqual(hints(),{minion:'tower'})
+  for(let i=0;i<4;i++)g.tick(1/30)
+  assert.equal(hints(),undefined)
+  assert.equal(u.lastStrike.target,m)
+})
+
+test('chase while moving holds the last step only if the attack button is still down',()=>{
+  for(const held of [false,true]){
+    const {g,u,d,hints}=perimeter(166,1,.2,2/30)
+    Object.assign(g.settings,{chaseWhenMove:true,chase:'long'})
+    Object.assign(g.input,{attack:true,attackMode:'basic',attackPressed:true})
+    g.tick(1/30)
+    assert.ok(g.input.bufferedAttack)
+    if(!held)Object.assign(g.input,{attack:false,attackMode:null})
+    assert.equal(!!hints()?.basic,!held)
+    g.tick(1/30)
+    assert.equal(u.attackAt,2/30)
+    Object.assign(g.input,{attack:false,attackMode:null})
+    for(let i=0;i<16;i++)g.tick(1/30)
+    assert.equal(d.focus===u,!held)
+  }
+})

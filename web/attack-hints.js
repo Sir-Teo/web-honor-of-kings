@@ -5,10 +5,11 @@ import {laneForecast,lastHitHint} from './lane-impact.js'
 import {lastHitGold} from './farming.js'
 import {actionBlocked,swingBlocked,attackBuffer,attackTapWindow,basicDeadline,basicReady} from './attack-speed.js'
 import {tickRate,tenthsLeft,impactTime} from './match-clock.js'
-import {canLoseCover,provokesDefense} from './tower-risk.js'
+import {canLoseCover,tapProvokesDefense} from './tower-risk.js'
 import {dist} from './kits.js'
 import {barrageReady,barrageRounds} from './luban.js'
-import {tapRangeRisk,stopToStay} from './attack-reach.js'
+import {queuedAttack,auxiliaryMode} from './targeting.js'
+import {tapPosition,tapRangeRisk,stopToStay} from './attack-reach.js'
 
 const diameter=attackButtons.tower.size
 const lightSize=clip.size.map(n=>100*n/diameter+'%').join(' ')
@@ -105,41 +106,63 @@ export function crystalGuide(g,target){
 export function attackRisks(g,reach,previews,lane,structure){
   const {player:u,time:t,input,settings}=g
   if(settings.shotWarnings===false||g.replay||g.botPlayer||g.winner!=null||!u.hp||u.recall||
-     input.aiming||input.preview||input.cancel||input.movePreview||input.bufferedAttack||
+     input.aiming||input.preview||input.cancel||input.movePreview||input.bufferedSkill||
      u.stun>t||u.moonUntil>t||u.chargingAt!=null||actionBlocked(g,u,t)||swingBlocked(u,t)||
      !basicReady(u,t+attackTapWindow))return
-  let risk,scene,main
+  const queued=input.bufferedAttack&&queuedAttack(g)
+  if(input.bufferedAttack&&!queued?.target)return
+  const moving=input.move.x||input.move.y||input.flick
+  let risk,scene
+  let choices
+  function add(key,target){
+    if(!target)return
+    const same=choices.find(c=>c.target===target)
+    if(same){same.keys.push(key);return}
+    const start=moving?tapPosition(g,target,scene.time):u
+    if(!start)return
+    // A step during recovery can change the angle of a splash or
+    // cancel the attack. Keep live positions and facing untouched.
+    const actor=start===u?u:Object.assign(Object.create(u),start)
+    choices.push({keys:[key],actor,target})
+  }
   for(const d of g.defenses){
-    if(!canLoseCover(g,u,d))continue
+    if(!canLoseCover(g,u,d,moving))continue
     if(!scene){
       scene=Object.create(g)
-      // A new press clears the previous follow-up. A hold can keep it.
-      // Resolve the lock on a copy so drawing cannot clear live input.
-      scene.input=Object.create(input)
-      scene.input.attackMode=input.attackMode==='hero'?'hero':'basic'
-      if(!input.attack||input.attackMode!=='basic'||input.move.x||input.move.y)scene.input.autoTarget=null
-      main=input.precision&&!input.precision.pending?input.precision.target:
-        scene.attackTarget(reach)
+      choices=[]
       // Predict attack buffs at windup without revealing hidden defenders.
-      scene.time=impactTime(t,basicDeadline(u)-t)
+      const at=impactTime(t,basicDeadline(u)-t)
       scene.concealed=g.concealed.bind(g)
-      if(settings.advanced){
-        if(lane===undefined)lane=g.auxiliaryTarget('minion',reach,1,previews)
-        if(structure===undefined)structure=g.auxiliaryTarget('tower',reach)
+      // A reservation can outlive its button or portrait. Only mark
+      // the control that owns it until the swing starts or is canceled.
+      if(queued){
+        const owner=settings.advanced&&auxiliaryMode(queued.mode)?queued.mode:'basic'
+        scene.time=at
+        add(owner,queued.target)
+      }else{
+        // A new press clears the previous follow-up. A hold can keep it.
+        // Resolve the lock on a copy so drawing cannot clear live input.
+        scene.input=Object.create(input)
+        scene.input.attackMode=input.attackMode==='hero'?'hero':'basic'
+        if(!input.attack||input.attackMode!=='basic'||moving)scene.input.autoTarget=null
+        const main=input.precision&&!input.precision.pending?input.precision.target:scene.attackTarget(reach)
+        scene.time=at
+        add('basic',main)
+        if(settings.advanced){
+          if(lane===undefined)lane=g.auxiliaryTarget('minion',reach,1,previews)
+          if(structure===undefined)structure=g.auxiliaryTarget('tower',reach)
+          add('minion',lane)
+          add('tower',structure)
+        }
       }
     }
-    const basic=!!provokesDefense(scene,u,main,d)
-    const minion=settings.advanced&&(lane===main?basic:!!provokesDefense(scene,u,lane,d))
-    const tower=settings.advanced&&(structure===main?basic:!!provokesDefense(scene,u,structure,d))
-    if(!basic&&!minion&&!tower)continue
-    risk??={}
     const name=d.kind==='tower'?'tower':'crystal'
-    // Crystal and high-ground ranges overlap. Collect both sources
-    // independently of the order in which defenses are updated.
-    const merge=prev=>prev&&prev!==name?'tower and crystal':name
-    if(basic)risk.basic=merge(risk.basic)
-    if(minion)risk.minion=merge(risk.minion)
-    if(tower)risk.tower=merge(risk.tower)
+    for(const {keys,actor,target} of choices){
+      scene.player=actor
+      if(!tapProvokesDefense(scene,actor,target,d))continue
+      risk??={}
+      for(const key of keys)risk[key]=risk[key]&&risk[key]!==name?'tower and crystal':name
+    }
   }
   return risk
 }
@@ -159,7 +182,7 @@ export function bindAttackHints(g,buttons,reduced,describeControl){
     const warn=settings.shotWarnings!==false&&player.hp>0
     // Input can switch targets between simulation ticks. Avoid repeating
     // the lane forecast and both scans for identical presentation frames.
-    const aim=!!(input.aiming||input.preview||input.cancel||input.movePreview)
+    const aim=!!(input.aiming||input.preview||input.cancel||input.movePreview||input.bufferedSkill)
     const precise=input.precision&&!input.precision.pending?input.precision.target:null
     const changed=steps||flick!==input.flick||moveX!==input.move.x||moveY!==input.move.y||tick!==time||
       hover!==input.hover||shots!==g.shots||unitCount!==g.units.length||
@@ -189,7 +212,7 @@ export function bindAttackHints(g,buttons,reduced,describeControl){
       if(risk||display?.risk)for(const key of ['basic','minion','tower']){
         if(risk?.[key]===display?.risk?.[key])continue
         const button=buttons[key]
-        if(risk?.[key])button.dataset.towerRisk='Draws '+risk[key]+' fire'
+        if(risk?.[key])button.dataset.towerRisk=(player.hero.id===174?'May draw ':'Draws ')+risk[key]+' fire'
         else delete button.dataset.towerRisk
         describeControl(button)
       }

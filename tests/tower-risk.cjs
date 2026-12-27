@@ -33,7 +33,7 @@ async function run(){
             window.labels=[]
             const proto=CanvasRenderingContext2D.prototype,draw=proto.fillText
             proto.fillText=function(text,x,y,...rest){
-              if(/draws? (tower|crystal) fire|^Last hit · |^Tower · Next/.test(text)){
+              if(/(?:draws?|risks) (tower|crystal) fire|^Last hit · |^Tower · Next/.test(text)){
                 const half=this.measureText(text).width/2
                 window.labels.push({text,x,y,left:x-half,right:x+half})
               }
@@ -101,10 +101,23 @@ async function run(){
       const warning=await step(0)
       assert.deepEqual(warning.flagged,hot.flagged)
       assert.equal(warning.desc,'Draws tower fire')
-      await p.evaluate(()=>game.settings.lastHitHints=true)
+      await p.evaluate(()=>{
+        game.settings.lastHitHints=true
+        game.player.next=game.time+.16
+      })
       if(touch)await press('#lastHit')
       else await p.keyboard.press('z')
-      await step(1)
+      const reserved=await step(1)
+      assert.deepEqual(reserved.flagged,['lastHit'])
+      assert.equal(reserved.desc,'Last Hit queued · Draws tower fire')
+      assert.ok(reserved.labels.some(l=>l.text==='Queued hit risks tower fire'))
+      assert.equal(await p.locator('#lastHit[data-swing-queued]').count(),1)
+      await snap('queued')
+      await p.evaluate(()=>{defender.x=game.player.x-2})
+      assert.deepEqual((await step(1)).flagged,[])
+      await p.evaluate(()=>{defender.x=game.player.x+2})
+      assert.deepEqual((await step(1)).flagged,['lastHit'])
+      await step(2)
       await step(6)
       const fired=await step(7)
       assert.deepEqual(fired.flagged,[])

@@ -100,6 +100,8 @@ Towers and crystals on both sides check range after movement. One last step out 
 
 A green line means a friendly unit is taking fire. When minions are covering you, an **orange !** on Attack, Last Hit or Tower warns that the next swing could hit a defending hero and turn the tower or crystal on you. Check which buttons are marked before tapping. Even a shot aimed at a tower can hit a defender behind it. The warning follows **Incoming shot warnings** and works independently of last-hit hints.
 
+While steering, the preview follows your steps during attack recovery and after the projectile leaves your hand. Crossing the edge of tower range before impact can change the warning. A queued swing keeps the warning on its own button until it starts or gets canceled. Change direction to see the risk update. For Consort Yu, either a normal shot or a possible double shot can trigger the warning.
+
 The preview checks visible defenders, attack reach, projected lunges, weapon effects and protection at contact. A shield that absorbs the damage can still draw fire. The estimate assumes everyone else stays in place. Idle attacks and attack-move skip predicted pulls even if you turn off the warning. A direct attack or chase still goes through. Lane bots can aim at the structure to avoid a defender or back off when both shots would draw fire.
 
 Hold or hover over **Enemy tower** in the effects row, or press **F3**. While the damage penalty is active, the panel explains minion cover, disabled towers and the strongest shot multiplier currently aimed at you. **Pause → Stats** lists each tower or crystal targeting you and reports any shots in flight separately. These explanations are browser additions.
