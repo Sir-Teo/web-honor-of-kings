@@ -7,7 +7,7 @@ import {fieldClock,nextScan} from './pulse-fields.js'
 import {iceContact,iceRelease,winterSchedule} from './zhaojun-timing.js'
 import {tickRate,advanceTime} from './match-clock.js'
 import {steerBefore} from './ground-danger.js'
-import {trackedStride,stridePoint,projectileStride,strideSamples} from './stride.js'
+import {trackedStride,stridePoint,projectileStride,strideSamples,blastPoint} from './stride.js'
 import {enemyDistance,targetable} from './targeting.js'
 
 // Ground spells only. Moving the center of a leap would move the hero.
@@ -40,21 +40,7 @@ export const blastSlot=id=>id===112||id===110?0:id===169||id===106||id===117?1:u
 // have only one placement that can steer while waiting to cast.
 export const groundCast=(id,i)=>id===152?i>=0&&i<3:i===blastSlot(id)
 
-// Ground blasts resolve before the impact tick's walk. Follow the
-// last visible bearing one step at a time, including a slide along a wall.
-export function blastPoint(g,u,v,delay){
-  const track=projectileStride(g,u,v)
-  if(!track)return v
-  // A runner later in the movement pass still has this tick's stride.
-  // Between ticks and after that runner's turn only future walks count.
-  const pending=g.nextWalker!=null&&g.units.indexOf(v)>=g.nextWalker
-  const n=Math.ceil(delay*tickRate-1e-8)+(pending?1:0)
-  if(n<=1)return v
-  // A displaced hero may start inside terrain, where the next small
-  // walking step cannot leave the wall. Keep the last visible bearing.
-  if(!open(v.x,v.y))return stridePoint(v,track,(n-1)/tickRate)
-  return strideSamples(v,track,[{n}])[0]
-}
+export {blastPoint}
 
 // Breeze can catch a runner after the opening scan. Replay only visible
 // movement, using the same pre-walk positions as the match queue.

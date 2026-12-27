@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
+import {meleeLanding} from '../web/melee-threats.js'
 import {incomingFire,incomingHits,teamAid} from '../web/team-aid.js'
 import {windsThreat,shroudThreat} from '../web/defensive-skills.js'
 import {startEnemyCast} from '../web/practice-cast.js'
@@ -324,4 +325,102 @@ test('a retreating bot needs time to recognize a lethal staff strike before comm
     }
     assert.equal(h.hp,cast?500:0)
   }
+})
+
+function wildfire(distance=12){
+  const fight=scene(538,distance)
+  Object.assign(fight.u,{stacks:3,willUntil:5,baseSpeed:0})
+  return fight
+}
+
+test('Wildfire keeps its contact clock and crit order across launch',()=>{
+  const {g,u,h,step,body}=wildfire()
+  u.bonus={crit:50}
+  body(u.x+2,u.y)
+  h.hp=h.max*.7
+  h.shield=75
+  h.shieldUntil=2
+  g.attack(u,h)
+  step(12)
+  const hp=h.hp
+  const plan=incomingFire(g,h),guard=windsThreat(g,h)
+  close(plan.last,1.3)
+  assert.ok(plan.hpLoss>0)
+  assert.equal(guard.saved,Math.round(plan.hpLoss))
+  assert.equal(u.critCharge||0,0)
+  assert.equal(h.shield,75)
+  step(18)
+  assert.equal(u.critCharge,50)
+  u.stun=2
+  u.y+=4
+  close(incomingFire(g,h).hpLoss,plan.hpLoss)
+  step(8)
+  assert.equal(h.hp,hp)
+  step()
+  close(hp-h.hp,plan.hpLoss)
+  assert.equal(u.critCharge,0)
+  assert.equal(incomingFire(g,h).damage,0)
+})
+
+test('Flash distinguishes landing inside Wildfire, escaping and an already spent hit',()=>{
+  const {g,u,h,step}=wildfire(4)
+  g.attack(u,h)
+  step(27)
+  const side={x:h.x,y:h.y+4}
+  const clear=meleeLanding(g,h,side)
+  assert.equal(clear.label,'Clears Wildfire')
+  close(clear.at,1)
+  h.recall=.95
+  assert.equal(meleeLanding(g,h,side),undefined)
+  h.recall=0
+  h.y+=4
+  const edge={x:h.x,y:u.y+1.7}
+  assert.equal(meleeLanding(g,h,edge).label,'In Wildfire')
+  assert.equal(meleeLanding(g,h,{...edge,y:edge.y+.001}),undefined)
+  h.y=u.y
+  step(3)
+  assert.ok(h.hp<h.max)
+  assert.equal(meleeLanding(g,h,{x:h.x+4,y:h.y}),undefined)
+  assert.equal(incomingFire(g,h).damage,0)
+})
+
+test('Wildfire hides lost vision and invalid casts before release',()=>{
+  for(const reason of ['stun','life','action','hidden']){
+    const {g,u,h,step}=wildfire(5)
+    g.attack(u,h)
+    step(15)
+    assert.ok(incomingFire(g,h).damage>0)
+    if(reason==='stun')u.stun=2
+    if(reason==='life')u.life++
+    if(reason==='action')u.action='Spell1'
+    if(reason==='hidden')Object.assign(u,{revealed:0,hiddenUntil:2})
+    assert.equal(incomingFire(g,h).damage,0)
+    assert.equal(meleeLanding(g,h,{x:h.x,y:h.y}),undefined)
+    step(16)
+    assert.equal(h.hp<h.max,reason==='hidden')
+  }
+})
+
+test('Wildfire follows visible footwork until release and stops at the final scan',()=>{
+  const {g,u,h,step}=wildfire(8)
+  g.attack(u,h)
+  u.observed={x:u.x,y:u.y,dx:0,dy:1,speed:3,life:u.life,at:g.time}
+  const point={x:h.x,y:h.y+3}
+  const hit=meleeLanding(g,h,point)
+  assert.equal(hit.label,'In Wildfire')
+  close(hit.at,34/30)
+  u.observed.at=-1
+  assert.equal(meleeLanding(g,h,point).label,'Clears Wildfire')
+  step(29)
+  u.y+=2.9
+  step()
+  u.y-=2.9
+  close(meleeLanding(g,h,point).at,hit.at)
+  h.y=point.y
+  step(3)
+  assert.equal(h.hp,h.max)
+  step()
+  assert.ok(h.hp<h.max)
+  step(6)
+  assert.equal(meleeLanding(g,h,point),undefined)
 })

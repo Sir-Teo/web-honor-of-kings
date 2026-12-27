@@ -1,5 +1,5 @@
 import {tickRate,advanceTime} from './match-clock.js'
-import {travel} from './nav.js'
+import {open,travel} from './nav.js'
 
 export const maxStrideSpeed=16
 
@@ -90,6 +90,22 @@ export function strideSamples(e,track,steps){
     points.push({x:p.x,y:p.y})
   }
   return points
+}
+
+// Queued attacks resolve before the impact tick's walk. Follow the
+// last visible bearing one step at a time, including a slide along a wall.
+export function blastPoint(g,u,v,delay){
+  const track=projectileStride(g,u,v)
+  if(!track)return v
+  // A runner later in the movement pass still has this tick's stride.
+  // Between ticks and after that runner's turn only future walks count.
+  const pending=g.nextWalker!=null&&g.units.indexOf(v)>=g.nextWalker
+  const n=Math.ceil(delay*tickRate-1e-8)+(pending?1:0)
+  if(n<=1)return v
+  // A displaced hero may start inside terrain, where the next small
+  // walking step cannot leave the wall. Keep the last visible bearing.
+  if(!open(v.x,v.y))return stridePoint(v,track,(n-1)/tickRate)
+  return strideSamples(v,track,[{n}])[0]
 }
 
 // Sample once per visible body and reuse its path for every candidate

@@ -83,6 +83,14 @@ export const fireTiming={...box(wildfire.box),speed:wildfire.speed/1000,
   hits:[seconds(wildfire.launch)],duration:seconds(wildfire.recovery)}
 export const fireDelay=(rate,d)=>fireTiming.hits[0]/rate+Math.max(0,d-fireTiming.hi)/fireTiming.speed
 
+// The first scan runs on the release tick, including any fraction
+// of a tick since the ideal launch. Sweep from the last sampled tail.
+export function wildfireSweep(fire,t,previous=fire.previous){
+  const {form,launch}=fire
+  const travel=Math.min(form.reach-form.hi,Math.max(0,t-launch)*form.speed)
+  return {travel,lo:Math.max(0,previous+form.lo),hi:travel+form.hi,width:form.width}
+}
+
 // All the boxes face along v. Select by the farthest corner before
 // projecting onto the two local axes. Negative offsets cover the rear.
 export function inStrip(g,u,origin,v,area){

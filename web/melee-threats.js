@@ -1,9 +1,11 @@
 import {criticalStep,criticalMultiplier} from './attack-limits.js'
 import {pendingFlurry,spearPower} from './ying.js'
-import {inStrip} from './ying-timing.js'
+import {inStrip,wildfireSweep} from './ying-timing.js'
 import {dist} from './kits.js'
-import {targetable} from './targeting.js'
-import {impactTime} from './match-clock.js'
+import {blastPoint} from './stride.js'
+import {coversStrike,strikeRange} from './strike-shapes.js'
+import {enemyDistance,targetable} from './targeting.js'
+import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {arcPower,isolatedPower,meleeNeighbors,swingActive,swingInReach} from './melee.js'
 import {meleeArea} from './melee-area.js'
 import {enhancedDamage,punchReach,punchSweep} from './devara.js'
@@ -63,6 +65,39 @@ function flurryThreat(g,u,h,f,add,body){
   }
 }
 
+// Wildfire rolls critical hits in contact order. A Flash copy occupies
+// the same slot as the real hero and shares its one-hit history.
+function wildfireThreat(g,u,h,fire,add,body){
+  if(fire.seen.has(h)||!fire.origin&&!fire.uninterrupted())return
+  const {form,v}=fire
+  let at=impactTime(g.time,fire.launch-g.time)
+  const origin=fire.origin??blastPoint(g,h,u,at-g.time)
+  const area={lo:Math.max(0,fire.previous+form.lo),hi:form.reach,width:form.width}
+  if(!coversStrike(area,origin,v,body))return
+  const range=strikeRange(area)+1e-8
+  const bodies=g.units.filter(e=>e.team!==u.team&&e.hp&&!fire.seen.has(e)&&
+    coversStrike(area,origin,v,e)&&!g.concealed(e,h.team))
+  let charge=u.critCharge,previous=fire.previous
+  for(;;){
+    const scan=wildfireSweep(fire,at,previous)
+    for(let i=0;i<bodies.length;i++){
+      const e=bodies[i]
+      if(!e||enemyDistance(u,e,origin,range,at)<0||!coversStrike(scan,origin,v,e))continue
+      const step=criticalStep(u,e,charge)
+      charge=step.charge
+      bodies[i]=null
+      if(e!==body)continue
+      // Apply missing-health scaling after earlier hits and healing.
+      const power=spearPower(u,h,3,0,h.max)*(step.critical?criticalMultiplier(u):1)
+      add({u,at,power,source:fire,melee:true,wildfire:true})
+      return
+    }
+    if(scan.hi>=form.reach-1e-8)return
+    previous=scan.travel
+    at=advanceTime(at,1/tickRate)
+  }
+}
+
 // These attacks stay on the actor until their own contact event. A
 // Tempest strike only joins the shot list on its final simulation tick.
 export function pendingMelee(g,h,add,body=h){
@@ -71,6 +106,10 @@ export function pendingMelee(g,h,add,body=h){
     if(u.hero.id===538){
       const f=pendingFlurry(u,g.time)
       if(f&&!g.concealed(u,h.team))flurryThreat(g,u,h,f,add,body)
+      for(const job of g.queue??[]){
+        if(job.u===u&&job.life===u.life&&job.fn?.wildfire&&!g.concealed(u,h.team))
+          wildfireThreat(g,u,h,job.fn.wildfire,add,body)
+      }
     }
     const dash=u.tempestDash
     if(dash?.shot&&dash.life===u.life&&u.action==='Spell2_1')swingThreat(g,h,dash.shot,add,body)
@@ -96,14 +135,15 @@ export function pendingMelee(g,h,add,body=h){
 export function meleeLanding(g,h,point){
   if(!g.shots.some(s=>s.meleeAt!=null&&s.u.team!==h.team)&&
      !g.heroes.some(u=>u.team!==h.team&&(u.tempestDash?.shot||
-       u.thunderWindup?.melee||u.hero.id===538&&pendingFlurry(u,g.time))))return
+       u.thunderWindup?.melee||u.hero.id===538&&(pendingFlurry(u,g.time)||
+         g.queue?.some(job=>job.u===u&&job.fn?.wildfire)))))return
   function first(scene,body){
     let earliest
     function add(hit){
       const {at}=hit
       if(!(hit.power>0)||h.invulnerable>at||h.untargetableUntil>at||
          !hit.magic&&!hit.pure&&h.immune>at)return
-      if(earliest==null||at<earliest)earliest=at
+      if(!earliest||at<earliest.at)earliest=hit
     }
     pendingMelee(scene,h,add,body)
     for(const s of g.shots)if(s.meleeAt!=null)swingThreat(scene,h,s,add,body)
@@ -113,8 +153,9 @@ export function meleeLanding(g,h,point){
   const scene=Object.create(g)
   scene.units=g.units.map(e=>e===h?body:e)
   scene.concealed=g.concealed.bind(g)
-  const at=first(scene,body)
-  if(at!=null)return {clear:false,at,label:'In melee reach'}
+  const after=first(scene,body)
+  if(after)return {clear:false,at:after.at,label:after.wildfire?'In Wildfire':'In melee reach'}
   const stay=first(g,h)
-  if(stay!=null&&(!h.recall||h.recall>=stay-1e-8))return {clear:true,at:stay,label:'Clears melee'}
+  if(stay&&(!h.recall||h.recall>=stay.at-1e-8))
+    return {clear:true,at:stay.at,label:stay.wildfire?'Clears Wildfire':'Clears melee'}
 }

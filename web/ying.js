@@ -9,7 +9,7 @@ import {restore,shieldTotal} from './kits.js'
 import {startStar,interruptStar,burnDamage} from './starburn.js'
 import {markLaunch} from './control.js'
 import {beginSweep} from './dash-sweep.js'
-import {moonslash,chargeLevel,chase,cloudProgress,cloudSplit,cloudStrips,sweep,spin,sweepArea,inStrip,peaceTiming,thrustTiming,fireTiming} from './ying-timing.js'
+import {moonslash,chargeLevel,chase,cloudProgress,cloudSplit,cloudStrips,sweep,spin,sweepArea,inStrip,wildfireSweep,peaceTiming,thrustTiming,fireTiming} from './ying-timing.js'
 
 export const spearDamage=(rank,bonus)=>180+36*rank+.6*bonus
 export const starDamage=(rank,bonus)=>180+90*rank+.6*bonus
@@ -97,9 +97,7 @@ export function spearAttack(g,u,target,speed){
       }
     }
     if(n===3){
-      g.later(u,at/speed,()=>{
-        if(uninterrupted())launchWildfire(g,u,v,form,t+at/speed,target,strike)
-      })
+      queueWildfire(g,u,v,form,at/speed,target,strike,uninterrupted)
       continue
     }
     const pass={at:t+at/speed,end:t+(at+form.active[j])/speed,seen:new Set()}
@@ -117,26 +115,28 @@ export function spearAttack(g,u,target,speed){
 
 const building=e=>e.kind==='base'||e.kind==='tower'
 
-// A released wave keeps moving even after the caster starts another action.
-// Sweep the head between ticks so a fast wave cannot skip the last target.
-function launchWildfire(g,u,v,form,launch,target,strike){
-  const origin={x:u.x,y:u.y}
-  const wave=spear(g,'wildfire',origin,ahead(origin,v,form.reach),.4,form.width)
-  Object.assign(wave,{start:launch,speed:form.speed,front:form.hi})
-  const seen=new Set()
-  let previous=0
+// Keep one source on the queued job through windup and flight. After
+// launch, movement and interruption cannot move or cancel the wave.
+function queueWildfire(g,u,v,form,delay,target,strike,uninterrupted){
+  const fire={v,form,launch:g.time+delay,uninterrupted,seen:new Set(),previous:0}
   function advance(){
-    const travel=Math.min(form.reach-form.hi,Math.max(0,g.time-launch)*form.speed)
-    const area={lo:Math.max(0,previous+form.lo),hi:travel+form.hi,width:form.width}
-    for(const e of inStrip(g,u,origin,v,area)){
-      if(seen.has(e)||building(e)&&e!==target)continue
-      seen.add(e)
+    if(!fire.origin){
+      if(!uninterrupted())return
+      const origin=fire.origin={x:u.x,y:u.y}
+      const wave=spear(g,'wildfire',origin,ahead(origin,v,form.reach),.4,form.width)
+      Object.assign(wave,{start:fire.launch,speed:form.speed,front:form.hi})
+    }
+    const area=wildfireSweep(fire,g.time)
+    for(const e of inStrip(g,u,fire.origin,v,area)){
+      if(fire.seen.has(e)||building(e)&&e!==target)continue
+      fire.seen.add(e)
       strike(e)
     }
-    previous=travel
-    if(travel+form.hi<form.reach-1e-8)g.later(u,0,advance)
+    fire.previous=area.travel
+    if(area.hi<form.reach-1e-8)g.later(u,0,advance)
   }
-  advance()
+  advance.wildfire=fire
+  g.later(u,delay,advance)
 }
 
 // Each APK contact window accepts new entrants, but only once per hit.
