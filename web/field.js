@@ -1394,8 +1394,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const {hits,landing}=threats.dash
       if(landing&&!hits.some(hit=>hit.path===landing.path))drawDashWarning(ctx,screen,s,aspect,landing)
       for(const hit of hits){
+        const {path,frame,at}=hit
+        if(path.shadow&&!path.locked&&hits.some(h=>h.path.source===path.split))continue
         drawDashWarning(ctx,screen,s,aspect,hit)
-        labels.push(hit.path.name+' · '+impactCountdown(hit.at,t))
+        const pair=path.split&&!path.shadow&&hits.some(h=>h.path.shadow&&!h.path.locked&&h.path.split===path.split)
+        const name=path.locked?'Split locked':path.shadow?'Leave Split':pair?'Split ×2':path.name
+        labels.push(name+' · '+impactCountdown(frame.chooseAt??at,t))
       }
       exitMarker=drawExitMarker(px,py,threats.dash.exit)
     }

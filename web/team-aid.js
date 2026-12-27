@@ -91,12 +91,21 @@ export function incomingHits(g,h,includeWave=false){
   // The next hit from Gao spends Sling's mark before damage. A skill
   // and a basic swing can overlap, so choose by contact time.
   if(mark&&!mark.triggered&&hits){
-    let first
-    for(const hit of hits){
-      if(hit.dagger||!(hit.power>0)||h.immune>hit.at||!slingMark(hit.u,h,hit.at))continue
-      if(!first||hit.at<first.at)first=hit
+    // Blocking the first cut of Split can still leave the shadow
+    // outside Shroud's brief invulnerability. Only a landed hit stuns.
+    let shroud=h.shroud,guard=0
+    for(const hit of hits.slice().sort((a,b)=>a.at-b.at)){
+      if(hit.at<guard||hit.requiresContact&&!hit.pure&&h.immune>hit.at)continue
+      if(hit.spell&&shroud>hit.at){
+        shroud=0
+        guard=shroudGuardEnd(hit.at)
+        continue
+      }
+      if(!hit.dagger&&hit.power>0&&!(h.immune>hit.at)&&slingMark(hit.u,h,hit.at)){
+        hit.stun=true
+        break
+      }
     }
-    if(first)first.stun=true
   }
   return hits
 }

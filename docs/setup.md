@@ -56,6 +56,8 @@ Try **Winter Is Here** or Garuda’s **Arrows of Gold** to practice leaving a da
 
 Select **Then attack** (**A**) to have the enemy try one basic attack after the skill. **ATK** appears during recovery. Stay visible and in range. The enemy can use the skill’s dash or enhanced attack but won’t chase you or switch targets. A stun during recovery cancels the attempt. With Repeat on, the six-second interval still starts at the cast.
 
+To practice dodging **Split**, play Arthur against Gao Changgong in Mid Lane and choose **Step**. Start **Split** and hold **W** and **D** for 20 steps, then release them and advance 10 more steps. After the **Split ×2** warning, advance six steps and aim Flash away from Gao. Watch **Clears Split** change to **Still targeted** two steps later as the shadow locks on. Try again and release Flash during **Leave Split** to avoid the second hit.
+
 For a dash drill, choose Gao Changgong and select **Strike**. The menu shows whether you’re in the path. Turn on **Then attack** to check the distance after the dash and the enemy’s attack reach. Try standing very close. Strike can hit on the way past while the next attack falls short. The estimate assumes you stay put and uses the terrain along the route. A moving target or a unit intercepting a jump can change the outcome.
 
 The menu shows how much closer to move for targeted casts, Gao Changgong’s **Split**, Dian Wei’s stomp and selected enhanced attacks. For a cleave drill, choose Dian Wei as the enemy, select **Holding On to Sanity** and turn on **Then attack**. From the starting position, walk 0.4 units toward him during the countdown. Flash away when **Cleave** appears. With **No cooldown** on, aim Flash back into the circle to see when it becomes safe to return.

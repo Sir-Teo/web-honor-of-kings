@@ -12,14 +12,14 @@ import {evadeProjectile} from '../web/bot-combat.js'
 
 const hero=id=>heroes.find(h=>h.id===id)
 const east={x:1,y:0},south={x:0,y:1},north={x:0,y:-1}
-function scene(d=6,target=167,x=50){
+function scene(d=6,target=167,x=50,slot=2){
   const g=new Match(hero(target),{autoAttack:false,arcana:{}},null,heroes,null,'Standard',null,hero(153))
   const [h,u]=g.heroes
   Object.assign(h,{x:x+d,y:50,hp:5000,max:5000,nextShop:100,ranks:[1,1,1],common:'flash'})
   Object.assign(u,{x,y:50,revealed:10,ranks:[1,1,1],nextShop:100})
   g.wave=Infinity
   g.defend=g.bot=()=>{}
-  assert.ok(g.cast(u,2,east))
+  assert.ok(g.cast(u,slot,east))
   const step=(n=1)=>{while(n-->0)g.tick(1/30)}
   return {g,h,u,step,warning:()=>dashDanger(g,h),flash:v=>flashThreat(g,flashLanding(h,v))}
 }
@@ -227,4 +227,220 @@ test('Purify removes the projected mark stun and a lethal detonation together',(
   step(19)
   assert.equal(h.hp,remaining)
   assert.ok(!(h.stun>g.time))
+})
+
+const split=(d=3.2,id=167)=>scene(d,id,50,0)
+
+test('Split forecasts the opening hit, selection and shadow damage on separate ticks',()=>{
+  const {g,h,u,step,warning}=split()
+  const {hits}=warning()
+  const [cut,shadow]=hits.map(hit=>hit.path.source)
+  const power=incomingFire(g,h).damage
+  u.ranks[0]++
+  for(let n=0;n<13;n++){
+    const queue=g.queue.slice(),seed=g.seed
+    const expected=n<6?[6/30,13/30]:[13/30]
+    const now=warning()
+    assert.deepEqual(now.hits.map(hit=>hit.at),expected)
+    const last=now.hits.at(-1)
+    assert.equal(last.path.source,shadow)
+    assert.equal(!!last.path.locked,n>=8)
+    if(n<8)assert.equal(last.frame.chooseAt,8/30)
+    assert.equal(cut.seen.has(h),n>=6)
+    assert.equal(shroudThreat(g,h).at,expected[0])
+    assert.equal(utilityThreats(g,h).recall,expected[0])
+    assert.equal(incomingFire(g,h).damage+h.taken,power)
+    assert.deepEqual(g.queue,queue)
+    assert.equal(g.seed,seed)
+    step()
+  }
+  assert.equal(h.taken,power)
+  assert.ok(!warning()&&!shroudThreat(g,h))
+})
+
+test('Flash can escape Split until selection, then the shadow follows outside the ring',()=>{
+  for(const wait of [0,6,7,8,12]){
+    const {g,h,step,warning,flash}=split()
+    step(wait)
+    const before=h.taken,locked=wait>=8
+    const risk=flash(east)
+    assert.equal(risk.clear,!locked)
+    assert.equal(risk.label,locked?'Still targeted':'Clears Split')
+    assert.ok(g.useCommon(h,east))
+    if(locked){
+      assert.ok(!warning().exit)
+      assert.equal(utilityThreats(g,h).recall,13/30)
+    }else assert.ok(!warning())
+    step(13-wait)
+    assert.equal(h.taken>before,locked)
+  }
+})
+
+test('late entry can trigger both hits through the last open scan, including after untargetability',()=>{
+  for(const n of [7,8,9,10,11,12]){
+    const {g,h,u,step,warning}=split()
+    h.untargetableUntil=n/30
+    const times=n===12?[]:[n/30,(Math.max(n,8)+5)/30]
+    assert.deepEqual(warning()?.hits.map(hit=>hit.at)??[],times)
+    step(n-1)
+    assert.equal(h.taken,0)
+    step()
+    assert.equal(h.taken>0,n<12)
+    if(n<12){
+      const before=h.taken
+      step(Math.max(8,n)-n)
+      assert.equal(warning().hits[0].path.locked,true)
+      assert.equal(u.double.start,n<=8?.25:n/30)
+      step(5)
+      assert.equal(h.taken,2*before)
+    }
+    assert.ok(!warning())
+  }
+})
+
+test('a lower-HP ally takes the shadow lock while a soldier cannot displace an eligible hero',()=>{
+  const {g,h,u,step,warning}=split()
+  const ally=g.makeHero(hero(166),h.team,1)
+  Object.assign(ally,{x:52,y:50,hp:1500,nextShop:100})
+  g.units.push(ally)
+  const soldier=g.add(h.team,'minion',{x:52,y:51},1000,1,0)
+  soldier.stun=5
+  assert.equal(warning().hits.length,1)
+  step(6)
+  assert.ok(!warning())
+  ally.hp=h.hp+20
+  assert.equal(warning().hits[0].frame.chooseAt,8/30)
+  step(2)
+  assert.equal(warning().hits[0].path.source.target,h)
+  ally.hp=100
+  const before=h.taken
+  step(5)
+  assert.equal(h.taken,2*before)
+  assert.ok(u.double)
+})
+
+test('the amber route avoids only the shadow and is suppressed when the opening cut stuns',()=>{
+  for(const d of [2.7,3.2]){
+    const {g,h,step,warning}=split(d)
+    const {exit}=warning()
+    assert.equal(!!exit.partial,d===2.7)
+    g.input.move=exit
+    step(8)
+    g.input.move={x:0,y:0}
+    const before=h.taken
+    assert.equal(before>0,d===2.7)
+    step(8)
+    assert.equal(h.taken,before)
+  }
+  const {h,u,warning}=split(2.7)
+  h.dagger={owner:u,life:u.life,heal:10,until:3}
+  assert.ok(!warning().exit)
+})
+
+test('a blocked opening leaves Sling for the shadow, but late Shroud or Winds stops the follow-up',()=>{
+  for(const when of [0,8]){
+    const {g,h,u,step,warning}=split()
+    const mark=h.dagger={owner:u,life:u.life,heal:10,until:3}
+    if(when){
+      h.dagger=null
+      step(when)
+      h.dagger=mark
+    }
+    assert.ok(g.cast(h,0))
+    if(!when){
+      assert.deepEqual(incomingHits(g,h).map(hit=>!!hit.stun),[false,true])
+      assert.equal(warning().hits[0].at,13/30)
+    }else assert.ok(!warning())
+    step(13-when)
+    assert.equal(h.stun>g.time,!when)
+    assert.equal(!!mark.triggered,!when)
+  }
+  const yu=split(3,174)
+  assert.equal(windsThreat(yu.g,yu.h).hit.at,6/30)
+  assert.ok(yu.g.cast(yu.h,1))
+  assert.ok(!yu.warning())
+  yu.step(13)
+  assert.equal(yu.h.taken,0)
+})
+
+test('Split respects fog, warning settings, death and target life across the lock',()=>{
+  for(const delay of [0,8]){
+    const {g,h,u,step,warning,flash}=split()
+    step(delay)
+    const before=h.taken
+    g.settings.shotWarnings=false
+    assert.ok(!warning()&&!flash(east)&&incomingHits(g,h))
+    g.settings.shotWarnings=true
+    u.revealed=0
+    u.hiddenUntil=2
+    assert.ok(!warning()&&!flash(east)&&!incomingHits(g,h))
+    u.hiddenUntil=0
+    u.revealed=10
+    assert.ok(warning())
+    if(delay)h.life++
+    else u.life++
+    assert.ok(!warning())
+    step(13)
+    assert.equal(h.taken,before)
+  }
+})
+
+test('Split uses the same 3.5-unit boundary for the initial circle and shadow on diagonals',()=>{
+  for(const d of [3.5,3.5001]){
+    const {h,step,warning}=split()
+    h.x=50+d*Math.cos(Math.PI/8)
+    h.y=50+d*Math.sin(Math.PI/8)
+    assert.equal(warning()?.hits.length??0,d===3.5?2:0)
+    step(6)
+    const first=h.taken
+    assert.equal(first>0,d===3.5)
+    step(7)
+    assert.equal(h.taken,2*first)
+  }
+})
+
+test('a retry queued exactly at the original selection time starts its own shadow clock',()=>{
+  const {g,h,step,warning}=split(5)
+  g.tick(.25)
+  h.x=53
+  const last=warning().hits.at(-1)
+  assert.equal(last.frame.chooseAt,.25+1/30)
+  assert.ok(Math.abs(last.at-.45)<1e-8)
+  step(5)
+  const before=h.taken
+  assert.ok(before>0)
+  step()
+  assert.equal(h.taken,2*before)
+})
+
+test('bots react to a visible Split in time for a full dodge or a partial escape',()=>{
+  for(const d of [3.15,3.4]){
+    const {g,h,step}=split(d)
+    const turns=[]
+    for(let n=0;n<14;n++){
+      if(evadeProjectile(g,h,1/30))turns.push(n)
+      step()
+    }
+    assert.equal(turns[0],5)
+    assert.equal(h.taken>0,d===3.15)
+    assert.ok(h.x>53.5)
+  }
+})
+
+test('Split keeps guard expiry and the forecast on the same tick after a partial step',()=>{
+  for(const phase of [.05,.186])for(const guard of ['shroud','immune','invulnerable','untargetableUntil']){
+    const {g,h,step,warning}=split(4)
+    g.tick(phase)
+    step()
+    h.x=53.2
+    h[guard]=g.time+(guard==='shroud'?1:4/30)
+    const predicted=warning()?.hits.map(hit=>hit.at)??[]
+    const contacts=[]
+    for(let n=0;n<16;n++){
+      const before=h.hp+h.shield
+      step()
+      if(h.hp+h.shield<before)contacts.push(g.time)
+    }
+    assert.deepEqual(predicted,contacts,guard+' at '+phase)
+  }
 })

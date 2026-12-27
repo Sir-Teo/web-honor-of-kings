@@ -1,6 +1,7 @@
 import {advanceTime,tickRate} from './match-clock.js'
 import {inSight} from './vision.js'
 import {leapBox,stompRadius,cleaveRadius,dianPoint} from './dian-motion.js'
+import {splitPath} from './split-danger.js'
 import {strikePoint,strikeBox,strikeStep,advanceCursor} from './gao-motion.js'
 import {coversStrike} from './strike-shapes.js'
 import {sweepPoint,sweepStrip} from './dash-sweep.js'
@@ -78,6 +79,7 @@ function gaoPath(g,p,h,landed){
 export function queuedDashPath(g,job,h){
   const source=job.fn.field
   if(source?.kind==='gao')return gaoPath(g,source.strike,h,true)
+  if(source?.kind==='split'||source?.kind==='shadow')return splitPath(g,job,h,source)
   if(source?.kind!=='dian')return
   const {u}=job,{area,slot,power,seen,until}=source
   if(u.team===h.team||!u.hp||u.retired||job.life!==u.life||seen.has(h)||
@@ -121,7 +123,7 @@ export function queuedDashPath(g,job,h){
 export function dashContact(path,h,point=h){
   if(path.visibleLock&&!path.visibleLock(point))return
   for(const f of path.frames){
-    if(h.untargetableUntil>f.at||!coversStrike(f,f.origin,f.v,point))continue
+    if(h.untargetableUntil>f.at||!path.locked&&!coversStrike(f,f.origin,f.v,point))continue
     if(path.requiresContact&&h.immune>f.at)return
     return f
   }

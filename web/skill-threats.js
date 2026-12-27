@@ -154,7 +154,7 @@ export function skillThreats(g,h,add){
     if(!frame)continue
     const {u,source,slot,power,pure,requiresContact}=path
     if(path.melee)(cleaves??=[]).push({at:frame.at,u,source,power,melee:true,requiresContact,attackPoint:frame.point})
-    else add({at:frame.at,u,source,slot,power,pure,requiresContact,grantsFury:pure,spell:true,attackPoint:frame.point})
+    else add({at:frame.at,u,source,slot,power,pure,requiresContact,shadow:path.shadow,grantsFury:pure,spell:true,attackPoint:frame.point})
   }
   // Angela's queued pulses precede projectile flight. Project the
   // current facing only, with a fresh check after every turn or Stop.

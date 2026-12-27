@@ -7,7 +7,7 @@ import {gaoRecovery,splitStart,splitSelect,splitRadius,slingRelease,strikeLaunch
 import {piercingTargets} from './strike-shapes.js'
 import {contactField} from './contact-field.js'
 import {castPoint,open} from './nav.js'
-import {targetable} from './targeting.js'
+import {targetable,enemyDistance} from './targeting.js'
 import {splitContact} from './double-motion.js'
 import {daggerSpeed} from './projectiles.js'
 import {destination} from './lu-bu.js'
@@ -55,6 +55,24 @@ export function strikeRoute(start,v){
   return {...landing,distance:strikeReach,sweep}
 }
 
+const splitUnit=e=>e.kind!=='tower'&&e.kind!=='base'
+
+// Match contactField's tolerance on the circular boundary. A projected
+// observer is tested at the center here, then at the actual Flash point
+// by the danger guide.
+export function splitTargets(g,u,origin,at,observer){
+  return g.units.filter(e=>splitUnit(e)&&
+    enemyDistance(u,e,origin,splitRadius+1e-8,at,e===observer?origin:e)>=0)
+}
+
+// Preserve spawn order on ties. Only combat may sample the fallback
+// when there is no hero, so drawing a preview never advances the RNG.
+export function splitHero(list){
+  let first
+  for(const e of list)if(e.hero&&(!first||e.hp<first.hp))first=e
+  return first
+}
+
 export function castGao(g,u,i,{start,v,shift,hit}){
   const rank=u.ranks[i]-1,attack=u.bonus?.attack||0
   const damage=shadowDamage(rank,attack,i)
@@ -62,16 +80,23 @@ export function castGao(g,u,i,{start,v,shift,hit}){
   const t=g.time
   u.busy=t+gaoRecovery[i]
   if(!i){
-    const unit=e=>e.kind!=='tower'&&e.kind!=='base'
     g.effect('ring',u,u,'#84bcff',.35,splitRadius).gao='split'
     const until=t+splitStart+gaoActions.split.active/1000
     const selectionEnd=t+splitSelect+gaoActions.split.window/1000
-    g.later(u,splitStart,()=>contactField(g,u,start,splitRadius,until,unit,strike))
+    const field={kind:'split',center:start,power:damage,until,seen:new Set()}
+    const shadow={kind:'shadow',field,select:t+splitSelect,until:selectionEnd}
+    const open=()=>contactField(g,u,start,splitRadius,until,splitUnit,strike,field)
+    open.field=field
+    g.later(u,splitStart,open)
+    function retry(){
+      if(g.time+1e-8<selectionEnd)select(g.time)
+    }
     function select(at){
-      const list=g.enemies(u,splitRadius,start).filter(unit)
-      const target=list.filter(e=>e.hero).sort((a,b)=>a.hp-b.hp)[0]||g.sample(list)
+      const list=splitTargets(g,u,start,g.time)
+      const target=splitHero(list)||g.sample(list)
       if(!target){
-        if(g.time<selectionEnd)g.later(u,0,()=>{if(g.time+1e-8<selectionEnd)select(g.time)})
+        shadow.select=null
+        if(g.time<selectionEnd)g.later(u,0,retry)
         return
       }
       const dx=start.x-target.x,dy=start.y-target.y,d=Math.hypot(dx,dy)||1
@@ -79,11 +104,16 @@ export function castGao(g,u,i,{start,v,shift,hit}){
       u.double={...shift(target,face,-1.5),start:at,v:face}
       const life=target.life
       const follow=()=>{if(targetable(target,g.time,life))strike(target)}
+      shadow.target=target
+      shadow.life=life
+      follow.field=shadow
       const delay=at+splitContact-g.time
       if(delay>1e-8)g.later(u,delay,follow)
       else follow()
     }
-    g.later(u,splitSelect,()=>select(t+splitSelect))
+    const choose=()=>select(shadow.select)
+    choose.field=retry.field=shadow
+    g.later(u,splitSelect,choose)
     return
   }
   const {reach,width,front}=shape(u.hero,i)

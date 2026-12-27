@@ -4,6 +4,7 @@ import {walkLocked,walkStep,unsafeWalk} from './ground-danger.js'
 import {clearLine} from './nav.js'
 import {tickRate,advanceTime} from './match-clock.js'
 import {reacted} from './difficulty.js'
+import {slingMark} from './contact-control.js'
 import {shroudGuardEnd} from './wukong.js'
 
 function incoming(g,h,dt){
@@ -45,7 +46,7 @@ function impacts(h,paths,point){
 // Movement on an impact tick is too late. Check both stopping at the
 // arrow and continuing in its direction until the last active box closes.
 function escape(g,h,paths,first,dt){
-  if(walkLocked(g,h)||!dt&&first.frame.n===1)return
+  if(first.path.locked||walkLocked(g,h)||!dt&&first.frame.n===1)return
   const ticks=Math.max(...paths.map(p=>p.frames.at(-1).n))
   const {v}=first.frame,side=Math.atan2(v.x,-v.y)
   let best=Infinity,exit
@@ -61,7 +62,7 @@ function escape(g,h,paths,first,dt){
     const point=r=>({x:h.x+dir.x*r,y:h.y+dir.y*r})
     const end=point(d)
     if(!clearLine(h,end)||unsafeWalk(g,h,null,dir,end,!!dt))continue
-    const clear=limit=>paths.every(p=>p.frames.every(f=>{
+    const clear=limit=>paths.every(p=>p.locked||p.frames.every(f=>{
       if(h.untargetableUntil>f.at)return true
       return !coversStrike(f,f.origin,f.v,point(Math.min(distances[f.n],limit)))
     }))
@@ -89,7 +90,24 @@ export function dashDanger(g,h,dt,flashPoint){
   if(flashPoint){
     const [landing]=impacts(h,paths,flashPoint)
     if(hits.length||landing)return {hits,landing}
-  }else if(hits.length)return {hits,exit:escape(g,h,paths,hits[0],dt)}
+  }else if(hits.length){
+    const first=hits[0],{path}=first
+    // If the opening hit is already covered, only the shadow's selection
+    // deadline matters. A locked shadow cannot be dodged by walking.
+    const routes=path.shadow?paths.filter(p=>p.source!==path.split):paths
+    const exit=escape(g,h,routes,first,dt)
+    if(!exit&&path.split&&!path.shadow){
+      if(!(h.indomitable>first.at)&&slingMark(path.u,h,first.at))return {hits}
+      // The first cut may be unavoidable but leaving before selection
+      // still prevents the second. Mark this as a partial escape.
+      const shadow=hits.find(hit=>hit.path.shadow&&hit.path.split===path.split)
+      if(shadow){
+        const partial=escape(g,h,paths.filter(p=>p!==path),shadow,dt)
+        if(partial)return {hits,exit:{...partial,partial:true}}
+      }
+    }
+    return {hits,exit}
+  }
 }
 
 // A Flash keeps the same one-hit history. A body already struck by
@@ -98,7 +116,8 @@ export function flashDash(g,h,point){
   const paths=incoming(g,h)
   if(!paths.length)return
   const [after]=impacts(h,paths,point)
-  if(after)return {label:'In '+after.path.name,at:after.at,clear:false}
+  if(after?.path.locked)return {label:'Still targeted',locked:true,at:after.at,clear:false}
+  if(after)return {label:'In '+after.path.name,at:after.frame.chooseAt??after.at,clear:false}
   const [before]=impacts(h,paths,h)
   if(before&&(!h.recall||h.recall>=before.at-1e-8))
     return {label:'Clears '+before.path.name,at:before.at,clear:true}
@@ -125,6 +144,7 @@ export function dashStrips(frames){
 }
 
 export function drawDashWarning(ctx,screen,s,aspect,{path,frame}){
+  if(path.locked)return
   if(frame.radius){
     ctx.save()
     ctx.translate(...screen(frame.origin))

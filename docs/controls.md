@@ -664,6 +664,10 @@ The same setting warns you when you stand in a visible enemy Angela’s beam. Th
 
 When a visible enemy releases **Burst Ram**, **Thunderblaze** or **Cloudchaser** toward you, the red outline shows where the dash can still hit. Amber marks the area at the instant of contact if you stay put. Follow the teal chevrons to walk clear, or aim Flash to check the landing. Watch for Cloudchaser’s wider slash even after Ying stops moving. Once the dash hits or you block it, that cast cannot hit you again.
 
+Gao Changgong’s **Split ×2** means both the opening cut and the shadow are likely to hit if you stay in the circle. The timer counts down to the first hit. Teal chevrons show a route out before both attacks. Amber chevrons show a chance to avoid just the shadow.
+
+**Leave Split** counts down to the moment the shadow picks a target. Walk or Flash out before then. **Split locked** counts down to the shadow’s hit instead. Flash can no longer shake the shadow. Wukong can still use **Protective Shroud** to block it, and Consort Yu can use **Protecting Winds**. The forecast updates as heroes move or lose HP.
+
 Gao Changgong’s **Strike** starts with a retreat. His dash begins 450 ms after the cast. The red strip extends 3.25 units past his landing and stays dangerous there until 700 ms after the cast. You can Flash behind him once he passes. If you have already taken or blocked the hit, that cast cannot hit you again.
 
 When **Sling** marks you, Gao’s next hit can stun you. The dagger still detonates after three seconds. Its damage increases with your missing health. **Purify** removes the mark. **Protecting Winds** can guard the detonation. Wukong can block the initial throw with **Shroud**, but once the dagger is attached, Shroud cannot stop the detonation.
