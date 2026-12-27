@@ -702,6 +702,10 @@ Wukong’s **Furious Advance** travels up to 4 map units. The leading edge can c
 
 Wukong’s **Golden Cudgel** follows him until release. The ring then stays in place. Leave before the countdown runs out. Entering late can still get you hit until 0.27 seconds after the cast. Each target can be hit once. **Protective Shroud** blocks the slam and all three marks. **Protecting Winds** can stop the damage and launch while leaving the marks. **Cudgel marks** means only the marks can still reach you. **Cudgel launch** means your control immunity will end too soon.
 
+As Arthur, hold **Whirling Strike** to see which visible enemies are in the opening circle. The damage badge shows the first hit only. If you queue the skill during a charge or leap, the circle moves to your expected landing. The health bar includes the earlier strike. **Lead Aim** uses visible movement to estimate who will be inside when you land.
+
+While the shields orbit, each nearby enemy hero has a separate countdown. **Shroud** or **Immune** means the next contact is likely to be blocked. **Mark** means Holy Mark can still deal magic damage through physical immunity. Aim **Flash** to see the circle at your landing. A new target can take a hit sooner than one you just struck, even when both are inside the same circle.
+
 Arthur’s **Whirling Strike** follows him for 5 seconds. The red ring shows where his shields can hit you next, including during a charge or leap. They check for enemies within 3.5 units every 0.1 seconds. Your first hit can come as soon as you enter. After that, you have 0.9 seconds before the same cast can hit you again, even if you leave and return.
 
 **Whirl ×5 · 0.9s** means five hits remain if you stay in range, with the next one in 0.9 seconds. Aim **Flash** to check the landing or follow the arrow to walk out. **Protective Shroud** blocks one hit. **Protecting Winds** stops the physical damage. **Whirl mark** warns that Holy Mark can still deal magic damage through Winds.

@@ -1,5 +1,6 @@
 import {damageDirections} from './damage-direction.js'
 import {echoGuide,drawEchoGuide} from './echo-guide.js'
+import {whirlAim,whirlTimers} from './whirl-aim.js'
 import {advanceAim,drawAdvance} from './advance-aim.js'
 import {tempestAim,drawTempest} from './tempest-aim.js'
 import {brandAim,brandReturn} from './brand-aim.js'
@@ -2384,6 +2385,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     const flashPoint=game.input.preview&&!game.input.cancel&&!game.input.castError&&player.common==='flash'&&
       game.input.shape===shape(player.hero,3,'flash')&&!game.replay&&canUseCommon(game,player)&&flashLanding(player,game.input.preview)
+    const whirl=whirlAim(game,hidden),rotations=whirlTimers(game,hidden,flashPoint)
     const threats=threatSnapshot(t,flashPoint,leap??vault)
     const {tower,pit}=threats
     for(const boss of dangerSources(game)){
@@ -2988,7 +2990,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(brand)for(const {target,p} of brand.path)markStride(target,p,true)
     if(advance?.target&&game.input.dashPath.point)markStride(advance.target,game.input.dashPath.point,true)
     if(vault?.track)markStride(vault.target,vault.impact,true)
-    const trails=shotGuide?.trails||judgment?.trails||leapHit?.trails||tempest?.trails
+    const trails=shotGuide?.trails||judgment?.trails||leapHit?.trails||tempest?.trails||whirl?.trails
     if(trails)for(const {target,p,inside} of trails)markStride(target,p,inside)
     if(groundAim&&(game.settings.groupAim||game.settings.leadAim)&&groundSpell(player.hero,spec))
       areaHighlights(game,spec,previewCenter(game,spec,aim),hidden,markHero,markStride)
@@ -3178,7 +3180,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const impactHit=longShot?.target===b.u?longShot.forecast:longShot?.splash?.get(b.u)??blast?.splash.get(b.u)
       const boltHit=vaultHit?.remaining!=null&&vault.target===b.u?vaultHit:undefined
       const bladeHit=brand?.path.find(hit=>hit.target===b.u&&hit.remaining!=null)
-      const dashHit=advance?.target===b.u?advance:tempest?.contacts.get(b.u)
+      const dashHit=advance?.target===b.u?advance:tempest?.contacts.get(b.u)??whirl?.contacts.get(b.u)
       drawHealth(ctx,b,impactHit??boltHit??bladeHit??dashHit??leapHit?.splash?.get(b.u)??finishers?.find(hit=>hit.target===b.u))
       if(b.timer)fx.time.timer(ctx,b.timer,b.x,b.y-b.timerTop,reduced.matches)
       attributes.draw(ctx,b)
@@ -3813,7 +3815,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         }
       }
       // A second Thunderblaze begins where the first dash will stop.
-      const launch=brand?.origin||(player.hero.id===537||player.hero.id===167)&&path?.origin||player
+      const launch=whirl?.origin||brand?.origin||(player.hero.id===537||player.hero.id===167)&&path?.origin||player
       if(path){
         if(launch!==player&&dist(launch,player)>.1)ring(...screen(launch),s*.65,'#9defff',2)
         const length=Math.hypot(path.end.x-launch.x,path.end.y-launch.y)
@@ -3940,7 +3942,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     const ice=groundAim&&player.hero.id===152&&icePreview(game,hidden)
     if(pierce)for(const {target,p,inside} of pierce.trails)markStride(target,p,inside)
-    if(pierce||ice?.length||clock?.center||tempest||advance?.target){
+    if(pierce||ice?.length||clock?.center||tempest||whirl||advance?.target){
       const taken=occupied.concat(barControls),labels=[]
       const reserve=(x,y)=>taken.push({left:x-s*.6,right:x+s*.6,top:y-1.8*s,bottom:y+s*.3})
       reserve(...hudPoint(player))
@@ -3955,7 +3957,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           reserve(x,y)
           labels.push({x,y,text:label,color})
         }
-      }else if(tempest)for(const {target,label,color,count,remaining} of tempest.contacts.values()){
+      }else if(tempest||whirl)for(const {target,label,color,count,remaining} of (tempest||whirl).contacts.values()){
         ring(...screen(target),s*(target.hero?1.4:.85),color,count===2?3:2)
         if(!target.hero&&target!==game.input.castTarget&&remaining>0)continue
         const [x,y]=hudPoint(target)
@@ -4024,14 +4026,45 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         groundLabel(ally,'Blast','#ffab98',1.35*s)
       }
     }
+    if(rotations){
+      // The next target's feet can sit directly under the Flash arrow.
+      // Reserve all the contact rings before placing the first timer.
+      const taken=occupied.concat(barControls),labels=[]
+      const reserve=point=>{
+        const [x,y]=hudPoint(point)
+        taken.push({left:x-s,right:x+s,top:y-1.65*s,bottom:y+.75*s})
+      }
+      if(flashPoint){
+        ring(...screen(flashPoint),s*rotations.radius,'#93ffe2',2)
+        reserve(flashPoint)
+      }
+      reserve(player)
+      for(const bar of sorted)if(bar.body)taken.push(bar.body)
+      for(const {target,label,color} of rotations.timers){
+        const [x,y]=hudPoint(target)
+        if(x<0||x>w||y<0||y>h)continue
+        reserve(target)
+        ring(...screen(target),s*1.25,color,1.5)
+        labels.push({x,y,text:label,color})
+      }
+      // Draw all leader lines below the badges when several heroes stack.
+      hud.save()
+      hud.font='bold 12px HoK'
+      hud.textAlign='center'
+      hud.textBaseline='middle'
+      aimMarkers(hud,labels,s*1.3,w,h,taken)
+      hud.restore()
+    }
     drawEdges(edgeSlots,t)
     pass?.draw(projection)
     saveBarFrame(hidden)
     if(flat&&adaptive&&ending==null)adaptive.painted()
     return {healing,healingAim,smiteAim,smiteIdle,timing,finish,pursuit,flashGuide:flashPoint&&landingPlan,
+      whirlHint:whirl?.description??(!flashPoint?rotations?.description:undefined),
+      whirlFlash:flashPoint?rotations?.description:undefined,
       brandHint:brand?.description,dashHint:tempest?.description??advance?.description,
       vaultHint:vaultHit?.label?vaultHit.label+' · '+vaultHit.hint:vaultHit?.hint,
-      echoHint:echo?.hint,shotHint:longShot?.forecast?shotCaption(longShot.forecast):blast?.hint??leapHit?.hint??vaultHit?.hint??brand?.hint??tempest?.hint??advance?.hint??echo?.hint}
+      echoHint:echo?.hint,shotHint:longShot?.forecast?shotCaption(longShot.forecast):blast?.hint??leapHit?.hint??vaultHit?.hint??brand?.hint??tempest?.hint??advance?.hint??whirl?.hint??echo?.hint}
   }
   function dewIcon(y){
     const size=flowers?Math.max(23,s):Math.max(23,s*1.85)

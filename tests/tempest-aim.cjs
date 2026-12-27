@@ -3,6 +3,7 @@
 const assert=require('node:assert/strict')
 const {launchChrome}=require('./launch-browser.cjs')
 const skillGesture=require('./skill-gesture.cjs')
+const whirl=process.env.WHIRL==='1'
 const advance=process.env.ADVANCE==='1'
 const webgl=process.env.WEBGL==='1'
 
@@ -27,13 +28,14 @@ async function run(browser,width,height,line){
       return strokeRect.apply(this,args)
     }
     ctx.fillText=function(text,...args){
+      if(/^(Flash · )?Whirl · /.test(text))(window.timers??={})[text]=true
       if(/^((2 hits|Launch|Slash) · )?−[0-9]+ HP$/.test(text))(window.labels??={})[text]=true
       return fillText.call(this,text,...args)
     }
   })
   await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
   await press('#solo')
-  await press(advance?'.roster button:has-text("Wukong")':'.roster button:has-text("Kaizer")')
+  await press(whirl?'.roster button:has-text("Arthur")':advance?'.roster button:has-text("Wukong")':'.roster button:has-text("Kaizer")')
   await press('#practice')
   await press('.opponents [value="167"]')
   await press('.practicePicker .gold')
@@ -63,6 +65,54 @@ async function run(browser,width,height,line){
   const {down,move,up}=await skillGesture(p,skill,touch)
   const caption=p.locator('#status span')
   await down()
+  if(whirl){
+    const capture=async name=>{
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/whirl-'+name+'-'+width+'.png'})
+    }
+    const settle=()=>p.evaluate(async()=>{
+      await new Promise(requestAnimationFrame)
+      await new Promise(requestAnimationFrame)
+      return document.querySelector('#status span').textContent
+    })
+    assert.equal(await settle(),'First hit · 1 target')
+    const first=await skill.getAttribute('aria-description')
+    assert.match(first,/Wukong · −[0-9]+ HP/)
+    const damage=Number(first.match(/−([0-9]+) HP/)[1])
+    assert.deepEqual(await p.evaluate(()=>Object.keys(window.labels)),['−'+damage+' HP'])
+    await capture('aim')
+    await up()
+    await step(1)
+    await settle()
+    assert.match(await skill.getAttribute('aria-description'),/Wukong · Whirl · 0\.9s/)
+    await capture('next')
+    const common=p.locator('#common'),flash=await skillGesture(p,common,touch)
+    await flash.down()
+    await flash.move(-40,40)
+    await settle()
+    assert.match(await common.getAttribute('aria-description'),/No visible hero in Whirl after Flash/)
+    await flash.move(40,-40)
+    await settle()
+    const after=await common.getAttribute('aria-description')
+    assert.match(after,/Wukong · Flash · Whirl · 0\.9s/)
+    assert.match(after,/Flash · Whirl · 0\.07s/)
+    assert.ok(await p.evaluate(()=>window.timers['Flash · Whirl · 0.07s']&&window.timers['Flash · Whirl · 0.9s']))
+    await capture('blink')
+    await flash.up()
+    await step(2)
+    await settle()
+    assert.doesNotMatch((await common.getAttribute('aria-description'))||'',/Whirl/)
+    assert.match(await skill.getAttribute('aria-description'),/Wukong · Whirl · 0\.8s.*Whirl · 0\.9s/)
+    assert.ok(await p.evaluate(()=>window.timers['Whirl · 0.8s']&&window.timers['Whirl · 0.9s']))
+    await capture('land')
+    await press('#training')
+    await press('#damageToggle')
+    const report=p.locator('#damageStats .practiceDamage tbody tr')
+    assert.equal(await report.nth(3).locator('td').first().innerText(),'2')
+    console.log(width,height,webgl?'WebGL':'Canvas',first,after)
+    assert.deepEqual(errors,[])
+    await p.close()
+    return
+  }
   const text=advance?(line?'Vault in 0.13s':'Vault in 0.3s'):
     line?'2 hits · Launch in 0.5s · +1 hero':'Launch in 0.5s'
   await p.waitForFunction(text=>document.querySelector('#status span').textContent===text,text)
@@ -98,7 +148,7 @@ async function run(browser,width,height,line){
 ;(async()=>{
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
-    const layouts=webgl?[[844,390,true]]:[[320,568,false],[1280,720,true],[390,844,true]]
+    const layouts=webgl?[[844,390,true]]:[[320,568,whirl],[1280,720,true],[390,844,true]]
     for(const args of layouts)await run(browser,...args)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

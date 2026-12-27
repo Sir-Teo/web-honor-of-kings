@@ -23,10 +23,22 @@ function movement(g,u,h,point){
   return at=>excaliburLanding(leap.from,center,swordProgress(at-leap.start))
 }
 
+export function whirlOrigin(g,u,at){
+  return movement(g,u,u,u)?.(at)??u
+}
+
+// The mark is a second, magic hit. It can pass through Winds, but
+// Shroud blocks the skill before it can trigger either damage event.
+export function whirlHits({u,spin,center,at,power,marked},h,add){
+  const contact={at,u,source:spin,attackPoint:center}
+  add({...contact,slot:1,power,spell:true})
+  if(marked)add({...contact,magic:true,power:.01*h.max,secondary:true})
+}
+
 // A missed scan never spends a visit. Invulnerability delays contact,
 // while physical immunity and Shroud spend the full repeat interval.
-export function whirlContacts(g,u,h,point=h,horizon=Infinity){
-  const move=movement(g,u,h,point)
+export function whirlContacts(g,u,h,point=h,horizon=Infinity,origin=u){
+  const move=origin===u&&movement(g,u,h,point)
   const frames=[],pending=[]
   function schedule(spin,i){
     if(i*spin.scan>=spin.duration)return
@@ -34,7 +46,7 @@ export function whirlContacts(g,u,h,point=h,horizon=Infinity){
     if(at<=g.time+horizon+1e-8)pending.push({spin,i,at})
   }
   for(const spin of u.whirls){
-    if(spin.life!==u.life||!move&&dist(u,point)>spin.radius)continue
+    if(spin.life!==u.life||!move&&dist(origin,point)>spin.radius)continue
     const last=spin.visits.get(h)
     schedule(spin,last?.life===h.life?Math.max(spin.next,last.next):spin.next)
   }
@@ -44,7 +56,7 @@ export function whirlContacts(g,u,h,point=h,horizon=Infinity){
   while(pending.length){
     if(pending.length>1)pending.sort((a,b)=>a.at-b.at)
     const {spin,i,at}=pending.shift()
-    const center=move?move(at):u
+    const center=move?move(at):origin
     if(guard>at||h.untargetableUntil>at||h.invulnerable>at||dist(center,point)>spin.radius){
       schedule(spin,i+1)
       continue

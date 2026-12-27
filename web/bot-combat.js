@@ -335,7 +335,7 @@ export function observeMovement(g,dt){
   // A visible lane unit can intercept a projectile before the selected
   // hero. Keep these samples private to the player's team.
   const p=g.player
-  if(!g.settings?.leadAim||!p||g.botPlayer||p.hero.id!==142&&p.hero.id!==106&&p.hero.id!==118&&p.hero.id!==184&&p.hero.id!==537&&p.hero.id!==193&&p.hero.id!==167&&!piercingSkill(p,0)){
+  if(!g.settings?.leadAim||!p||g.botPlayer||p.hero.id!==142&&p.hero.id!==106&&p.hero.id!==118&&p.hero.id!==184&&p.hero.id!==537&&p.hero.id!==193&&p.hero.id!==167&&p.hero.id!==166&&!piercingSkill(p,0)){
     if(g.projectileTracks)g.projectileTracks=null
     return
   }
@@ -376,6 +376,7 @@ export function throughWinds(u,v,i,t){
   if(magicSkill(u.hero,i))return true
   if(id===123)return i!==1||u.enchant>t
   if(id===112)return i===1&&v.hp<v.max
+  if(id===166&&i===1)return v.holyMark?.owner===u&&v.holyMark.until>t
   return i===2&&(id===166||id===129||id===193)
 }
 

@@ -1,4 +1,4 @@
-import {whirlContacts} from './whirl-contacts.js'
+import {whirlContacts,whirlHits} from './whirl-contacts.js'
 import {impactTime} from './match-clock.js'
 import {mechPulseAt,spinRadius,spinTicks} from './mech-timing.js'
 import {hammerDuration,hammerLanding,hammerPoint,hammerPulseAt,hammerPowerAt,hurricaneHammer,spinPulses} from './wuyan.js'
@@ -102,9 +102,7 @@ export function spinThreats(g,u,h,horizon,add){
   for(const frame of frames){
     const {at,spin,hammer}=frame
     if(frame.whirl){
-      const contact={at,u,source:spin,attackPoint:frame.center}
-      add({...contact,slot:1,power:frame.power,spell:true})
-      if(frame.marked)add({...contact,magic:true,power:.01*h.max,secondary:true})
+      whirlHits(frame,h,add)
       continue
     }
     if(frame.warrior){
