@@ -4,6 +4,7 @@ const webgl=process.env.WEBGL==='1'
 
 async function check(browser,width,height,id,variant){
   const wukong=id===167,arthur=id===166
+  const melee=['swing','arc','follow'].includes(variant)
   const touch=width<1000,spell=id===174||id===109||id===193,tempest=variant==='tempest'
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
@@ -43,7 +44,7 @@ async function check(browser,width,height,id,variant){
     const atlas=await (await fetch('./assets/bars.json')).json()
     const proto=CanvasRenderingContext2D.prototype,{fillText,drawImage}=proto
     proto.fillText=function(text,...args){
-      if(String(text).startsWith('Last hit · '))labels.push(text)
+      if(String(text).startsWith('Last hit · ')||text==='Target falls first')labels.push(text)
       return fillText.call(this,text,...args)
     }
     proto.drawImage=function(img,...args){
@@ -76,12 +77,30 @@ async function check(browser,width,height,id,variant){
     if(process.env.CAPTURE)await p.screenshot({path:'.work/farm-'+name+'-'+width+'.png'})
   }
   assert.equal(await p.locator('canvas[data-layer=ground]').count(),Number(webgl))
-  if(wukong||arthur){
+  if(wukong||arthur||melee){
     const before=await step(0)
     assert.equal(before.white,2)
     assert.deepEqual(before.labels,['Last hit · 63g'])
     await capture('before')
+    if(variant==='arc'){
+      await p.evaluate(()=>game.player.next=game.time+.16)
+      if(touch)await press('#lastHit')
+      else await p.keyboard.press('z')
+      assert.equal((await step(1)).desc,'Last Hit queued')
+      assert.ok(await p.evaluate(()=>game.input.bufferedAttack?.target===caster))
+    }
     assert.ok(await p.evaluate(variant=>{
+      if(['swing','arc','follow'].includes(variant)){
+        ally.x=51
+        if(variant==='arc'){
+          window.primary=Object.assign(game.add(1,'minion',{x:53,y:49.7},600,10,2),{
+            lane:2,skin:'warrior1',speed:0
+          })
+        }
+        if(variant==='follow')ally.empowered=game.time+5
+        game.attack(ally,primary)
+        return !!ally.tempestDash?.shot||game.shots.some(s=>s.u===ally&&s.meleeAt)
+      }
       if(variant==='whirl'){
         ally.x=49
         if(!game.cast(ally,1))return false
@@ -116,11 +135,11 @@ async function check(browser,width,height,id,variant){
   else await p.evaluate(()=>game.attack(ally,primary))
   let info=await step(1)
   assert.equal(info.flying,0)
-  if(!wukong&&!arthur||variant==='slam'){
+  if(!wukong&&!arthur&&!melee||variant==='slam'){
     assert.equal(info.white,2,JSON.stringify(info))
     assert.deepEqual(info.labels,['Last hit · 63g'])
   }
-  if(wukong||arthur){
+  if(wukong||arthur||melee){
     if(variant==='slam')info=await step(1)
     assert.ok(await p.evaluate(()=>caster.hp===38))
   }else if(tempest){
@@ -132,12 +151,24 @@ async function check(browser,width,height,id,variant){
     assert.equal(info.flying,1)
   }
   assert.equal(info.white,1,JSON.stringify(info))
-  assert.deepEqual(info.labels,['Last hit · 54g'])
-  assert.equal(info.desc,'Last hit ready · 54 gold')
+  if(variant==='arc'){
+    assert.deepEqual(info.labels,['Target falls first'])
+    assert.equal(info.desc,'Last Hit queued · Target falls first')
+    assert.ok(await p.evaluate(()=>game.input.bufferedAttack?.target===caster&&
+      document.querySelector('#lastHit').hasAttribute('data-swing-risk')))
+  }else{
+    assert.deepEqual(info.labels,['Last hit · 54g'])
+    assert.equal(info.desc,'Last hit ready · 54 gold')
+  }
   await capture('switch')
   if(touch)await press('#lastHit')
   else await p.keyboard.press('z')
-  await step(1)
+  const replaced=await step(1)
+  if(variant==='arc'){
+    assert.equal(replaced.desc,'Last Hit queued')
+    assert.ok(await p.evaluate(()=>game.input.bufferedAttack?.target===other))
+    await step(2)
+  }
   assert.ok(await p.evaluate(()=>game.input.focus===other||game.shots.some(s=>s.u===game.player&&s.v===other)))
   await step(7)
   await step(6)
@@ -156,7 +187,8 @@ async function check(browser,width,height,id,variant){
     const blades=webgl?[[844,390,193],[896,414,193,'tempest']]:[[320,568,193],[1280,720,193,'tempest']]
     const staff=webgl?[[844,390,167,'advance']]:[[320,568,167,'slam'],[1280,720,167,'advance'],[390,844,167,'staff']]
     const swords=webgl?[[844,390,166,'whirl']]:[[320,568,166,'whirl'],[1280,720,166,'seal'],[390,844,166,'charge']]
-    const cases=process.env.ARTHUR?swords:process.env.WUKONG?staff:process.env.KAIZER?blades:screens.concat(blades,staff,swords)
+    const swings=webgl?[[844,390,123,'arc']]:[[320,568,117,'swing'],[390,844,193,'follow'],[1280,720,105,'arc']]
+    const cases=process.env.MELEE?swings:process.env.ARTHUR?swords:process.env.WUKONG?staff:process.env.KAIZER?blades:screens.concat(blades,staff,swords,swings)
     for(const args of cases)await check(browser,...args)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

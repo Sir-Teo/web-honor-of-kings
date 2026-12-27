@@ -12,15 +12,15 @@ import {enhancedDamage,punchReach,punchSweep} from './devara.js'
 // beside it. Use only visible bodies to forecast isolation and crit order.
 // Keep the actual target for life checks and attack ownership. A Flash
 // preview can supply a different position for contact and vision checks.
-export function swingThreat(g,h,s,add,body=h,viewer=h.team){
+export function swingThreat(g,h,s,add,body=h,viewer=h.team,positions){
   const {u,v}=s,t=g.time,primary=h===v
-  const lock=primary?body:v
+  const lock=primary?body:positions?.lock??v
   if(!primary&&s.arcYaw==null&&!s.hammer)return
   if(s.done||u.retired||u.team===h.team||
     !swingActive(s,t)||!targetable(v,t)||g.concealed(u,viewer)||g.concealed(lock,u.team)||g.concealed(v,viewer))return
   const dash=u.tempestDash
   const origin=dash?.shot===s?dash.to:u.chargeDash?.shot===s?u.chargeDash.to:
-    u.staffDash?.target===v?u.staffDash.to:u
+    u.staffDash?.target===v?u.staffDash.to:positions?.walk??u
   if(!swingInReach(s,origin,lock)||dash?.shot===s&&dist(origin,lock)>u.range)return
   const at=impactTime(t,s.meleeAt-t)
   let power=s.damage,secondary=false

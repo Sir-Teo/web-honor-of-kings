@@ -68,5 +68,5 @@ export function marchPreview(g,subjects,team,ticks){
     }
     finishLaneMoves(scene,dt)
   }
-  return {copies,step}
+  return {copies,originals,step}
 }

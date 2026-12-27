@@ -1,4 +1,5 @@
-import {minionReach,leavingRange} from './lane-impact.js'
+import {laneForecast,minionReach,leavingRange} from './lane-impact.js'
+import {dist} from './kits.js'
 import {tickRate} from './match-clock.js'
 import {tapRangeRisk,stopToStay} from './attack-reach.js'
 import {swingWalkStart} from './attack-motion.js'
@@ -30,12 +31,15 @@ export function attackTiming(g,hidden){
     const name=target&&(target.hero||target.buff||target.boss||target.vanguard||target.siege||target.kind==='base')
     const label=target?queuedLabels[mode]??'Attack queued':'Dash queued'
     const description=name?label+' · '+attacker(target):label
-    let tracked
-    if(mode==='minion'&&target&&g.settings.lastHitHints!==false){
+    let tracked,risk
+    if(mode==='minion'&&target?.kind==='minion'&&g.settings.lastHitHints!==false){
       const start=Math.max(1,Math.ceil((basicDeadline(u)-t)*tickRate-1e-8))
-      tracked=minionReach(g,target,1,start)
+      // Another attack can begin after the tap. Keep the original lock
+      // until the player chooses to replace it or the target is lost.
+      if(laneForecast(g,u,target,dist(u,target),start).hp<=0)risk='Target falls first'
+      else tracked=minionReach(g,target,1,start)
     }
-    const risk=tracked?.escape?(tracked.stop?stopToStay:leavingRange):!tracked&&tapRangeRisk(g,target)
+    if(!risk)risk=tracked?.escape?(tracked.stop?stopToStay:leavingRange):!tracked&&tapRangeRisk(g,target)
     confirmation={phase:'queued',owner,description}
     if(risk){
       confirmation.risk=risk

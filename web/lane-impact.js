@@ -2,7 +2,7 @@ import {homingWait} from './projectiles.js'
 import {staffWindup,advanceExecutes,advanceFrames} from './wukong.js'
 import {whirlContacts} from './whirl-contacts.js'
 import {activeField,cudgelContact,nextScan,scanEnd} from './pulse-fields.js'
-import {swingThreat} from './melee-threats.js'
+import {laneSwing} from './lane-swings.js'
 import {dashContact} from './dash-contacts.js'
 import {cleaveTime} from './dian-motion.js'
 import {pendingBlades,bladeContacts} from './kaizer-farm.js'
@@ -110,7 +110,8 @@ function project(g,u,m,at,shots,delay,windup=g){
   function incoming(i,hp){
     let total=0
     while(index<shots.length&&shots[index].tick<=at[i]+delay){
-      const {a,power,scale,tempest,magic,time,spell,point,advance}=shots[index++]
+      const {a,power,scale,tempest,magic,time,spell,point,advance,pure}=shots[index++]
+      if(pure){total+=power;continue}
       // Check the live 15% threshold after earlier allied fire and any
       // previous hits in our own burst. Executions bypass armor.
       if(advance){
@@ -151,14 +152,14 @@ function bowStacks(g,s,n){
   return count
 }
 
-const trackedSwing=s=>s.meleeAt!=null&&(s.u.hero?.id===167||s.u.hero?.id===166)
-const movingCast=(a,team)=>a.team===team&&(a.whirls||a.sweepDash?.kind==='advance')
+const trackedSwing=s=>s.meleeAt!=null&&s.u.hero!=null
+const movingCast=(a,team)=>a.team===team&&(a.whirls||a.tempestDash?.shot||a.sweepDash?.kind==='advance')
 const releasedField=(f,team)=>(f.kind==='cudgel'&&f.center||f.kind==='seal')&&f.u.team===team&&activeField(f)
 
 const waitTicks=6
 // Bots decide during the current tick. The HUD predicts a press sampled
 // on the next tick, after any incoming shots and the remaining cooldown.
-export function laneForecast(g,u,m,d,start=0){
+export function laneForecast(g,u,m,d,start=0,previews){
   let windup=g
   if(start){
     windup=Object.create(g)
@@ -166,19 +167,24 @@ export function laneForecast(g,u,m,d,start=0){
     windup.tickStart=windup.time-1/tickRate
   }
   let contacts,shots
-  function record(a,n,order,power,{magic=false,secondary=false,tempest,spell,point,advance}={}){
+  function record(a,n,order,power,{magic=false,secondary=false,tempest,spell,point,advance,pure}={}){
     contacts??=laneContacts(windup,u,m,d)
     if(!contacts)return
     const tick=n+Number(order>phase(u,contacts))-start
     if(tick>contacts.at.at(-1)+(start?0:waitTicks))return
     const at=advanceTime(g.time,n/tickRate)
-    if(m.invulnerable>at||m.untargetableUntil>at||!magic&&!advance&&m.immune>at)return
+    if(m.invulnerable>at||m.untargetableUntil>at||!magic&&!advance&&!pure&&m.immune>at)return
     // Daji may change magic resistance between contacts.
     let scale=1
     if(a.kind==='tower')scale=towerHitScale(m)
-    else if(a.kind!=='base'&&!magic)scale=defenseMultiplier(a,m,at,false,secondary)
+    else if(a.kind!=='base'&&!magic&&!pure)scale=defenseMultiplier(a,m,at,false,secondary)
     shots??=[]
-    shots.push({tick,n,order,a,power,scale,tempest,magic,time:at,spell,point,advance})
+    shots.push({tick,n,order,a,power,scale,tempest,magic,time:at,spell,point,advance,pure})
+  }
+  function swing(s){
+    laneSwing(g,m,s,hit=>record(s.u,ticks(hit.at-g.time),homing,hit.power,{
+      point:hit.attackPoint,pure:hit.pure,secondary:hit.secondary
+    }),previews)
   }
   function echo(shot,at,arc){
     const hit=echoContact(g,m,shot,at,u.team,arc?.from,arc?.seen)
@@ -191,8 +197,7 @@ export function laneForecast(g,u,m,d,start=0){
     const a=s.u
     if(s.done||s.life!==s.v.life||a.team!==u.team||a.retired)continue
     if(trackedSwing(s)){
-      if(!m.teleportGuards&&!g.practice?.guard.has(m))
-        swingThreat(g,m,s,hit=>record(a,ticks(hit.at-g.time),homing,hit.power,{point:hit.attackPoint}),m,u.team)
+      swing(s)
       continue
     }
     if(s.v!==m){
@@ -259,6 +264,13 @@ export function laneForecast(g,u,m,d,start=0){
   if(!m.teleportGuards&&!g.practice?.guard.has(m)){
     for(const a of g.heroes){
       if(!movingCast(a,u.team)||!a.hp||a.retired||g.concealed(m,u.team))continue
+      // Blade Tempest appends its committed follow-up to the shot list
+      // on the landing tick, behind strikes already in flight.
+      if(a.tempestDash?.shot){
+        const dash=a.tempestDash
+        if(dash.life===a.life&&a.action==='Spell2_1')swing(dash.shot)
+        continue
+      }
       if(a.whirls){
         contacts??=laneContacts(windup,u,m,d)
         if(!contacts)continue
@@ -371,14 +383,14 @@ export function minionReach(g,m,lead,start){
 
 // Predict the next tick for the HUD. An attack sampled during playerActions
 // can start now. Both can reserve a swing in the final 150 ms of recovery.
-function tapForecast(g,m,lead){
+function tapForecast(g,m,lead,previews){
   const u=g.player,deadline=basicDeadline(u)
   if(!basicReady(u,g.time+lead/tickRate+attackBuffer)||u.stun>g.time)return
   const d=dist(u,m)
   if(d>g.attackReach())return
   const start=deadline<=g.time+1e-8?lead:ticks(deadline-g.time)
   if(d>g.attackReach(u,g.time+start/tickRate))return {hp:m.hp,damage:0}
-  const hit=laneForecast(g,u,m,d,start)
+  const hit=laneForecast(g,u,m,d,start,previews)
   if(hit.hp>0&&hit.hp<=hit.damage)hit.reach=minionReach(g,m,lead,start)
   return hit
 }
@@ -389,7 +401,7 @@ function tapForecast(g,m,lead){
 function forecast(g,m,lead,previews){
   if(!previews)return tapForecast(g,m,lead)
   if(previews.has(m))return previews.get(m)
-  const hit=tapForecast(g,m,lead)
+  const hit=tapForecast(g,m,lead,previews)
   previews.set(m,hit)
   return hit
 }
