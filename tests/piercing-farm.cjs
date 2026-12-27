@@ -3,7 +3,7 @@ const {launchChrome}=require('./launch-browser.cjs')
 const webgl=process.env.WEBGL==='1'
 
 async function check(browser,width,height,id,variant){
-  const wukong=id===167
+  const wukong=id===167,arthur=id===166
   const touch=width<1000,spell=id===174||id===109||id===193,tempest=variant==='tempest'
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
@@ -16,7 +16,7 @@ async function check(browser,width,height,id,variant){
   await p.route('**/game.js',async route=>{
     const response=await route.fetch()
     const body=(await response.text()).replace('matchTeams(pick,pool)',
-      '[[169,'+id+',166,184,'+(wukong?193:167)+'],[118,152,153,105,142]].map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
+      '[[169,'+id+','+(arthur?193:166)+',184,'+(wukong?193:167)+'],[118,152,153,105,142]].map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
     await route.fulfill({response,body})
   })
   await p.route('**/battle.js',async route=>{
@@ -76,12 +76,34 @@ async function check(browser,width,height,id,variant){
     if(process.env.CAPTURE)await p.screenshot({path:'.work/farm-'+name+'-'+width+'.png'})
   }
   assert.equal(await p.locator('canvas[data-layer=ground]').count(),Number(webgl))
-  if(wukong){
+  if(wukong||arthur){
     const before=await step(0)
     assert.equal(before.white,2)
     assert.deepEqual(before.labels,['Last hit · 63g'])
     await capture('before')
     assert.ok(await p.evaluate(variant=>{
+      if(variant==='whirl'){
+        ally.x=49
+        if(!game.cast(ally,1))return false
+        Object.assign(ally,{x:50.5,y:47})
+        return true
+      }
+      if(variant==='seal'){
+        ally.x=48
+        const target=game.heroes.find(h=>h.team===caster.team)
+        Object.assign(target,{x:caster.x,y:caster.y,revealed:game.time+5})
+        caster.x+=4
+        if(!game.cast(ally,2,{x:1,y:0}))return false
+        advance(6)
+        advance(5)
+        caster.x-=4
+        return !!game.pulseFields.find(f=>f.kind==='seal')
+      }
+      if(variant==='charge'){
+        ally.charge=game.time+3
+        game.attack(ally,caster)
+        return !!ally.chargeDash
+      }
       ally.x=variant==='slam'?50:48
       if(variant==='staff'){
         ally.empowered=game.time+5
@@ -94,11 +116,11 @@ async function check(browser,width,height,id,variant){
   else await p.evaluate(()=>game.attack(ally,primary))
   let info=await step(1)
   assert.equal(info.flying,0)
-  if(!wukong||variant==='slam'){
+  if(!wukong&&!arthur||variant==='slam'){
     assert.equal(info.white,2,JSON.stringify(info))
     assert.deepEqual(info.labels,['Last hit · 63g'])
   }
-  if(wukong){
+  if(wukong||arthur){
     if(variant==='slam')info=await step(1)
     assert.ok(await p.evaluate(()=>caster.hp===38))
   }else if(tempest){
@@ -133,7 +155,8 @@ async function check(browser,width,height,id,variant){
       [[320,568,537],[390,844,110],[740,320,112],[1280,720,112],[412,915,537,'legacy'],[360,800,174],[932,430,109]]
     const blades=webgl?[[844,390,193],[896,414,193,'tempest']]:[[320,568,193],[1280,720,193,'tempest']]
     const staff=webgl?[[844,390,167,'advance']]:[[320,568,167,'slam'],[1280,720,167,'advance'],[390,844,167,'staff']]
-    const cases=process.env.WUKONG?staff:process.env.KAIZER?blades:screens.concat(blades,staff)
+    const swords=webgl?[[844,390,166,'whirl']]:[[320,568,166,'whirl'],[1280,720,166,'seal'],[390,844,166,'charge']]
+    const cases=process.env.ARTHUR?swords:process.env.WUKONG?staff:process.env.KAIZER?blades:screens.concat(blades,staff,swords)
     for(const args of cases)await check(browser,...args)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

@@ -156,6 +156,7 @@ For an existing Chromium installation, set `CHROME_EXECUTABLE_PATH` to the brows
 | Buffered attacks, two-thumb target switching, last hits, rapid taps, delayed releases and canceled touches (Chrome) | `node tests/attack-buffer.cjs`, `node tests/attack-batch.cjs`, `node tests/attack-override.cjs`, `node --test tests/attack-input.test.js` |
 | Attacking while retreating, interruptions, Luban’s charge countdown and remaining rounds | `node tests/attack-release.cjs` |
 | Attack button regions, reduced motion, tower eligibility and animation | `node tests/attack-buttons.cjs`, `node tests/attack-hints.cjs` |
+| Last hits during Arthur’s Whirling Strike, seal burns, sword sweeps and charged attacks | `node --test tests/arthur-farm.test.js`, `ARTHUR=1 node tests/piercing-farm.cjs`, `ARTHUR=1 WEBGL=1 node tests/piercing-farm.cjs` |
 | Last hits through Furious Advance, Golden Cudgel and staff swings, execution timing and gold | `node --test tests/wukong-farm.test.js`, `WUKONG=1 node tests/piercing-farm.cjs`, `WUKONG=1 WEBGL=1 node tests/piercing-farm.cjs` |
 | Last hits through Vortex Brand bounces and Blade Tempest cuts, isolation, manual targeting and payouts | `node --test tests/kaizer-farm.test.js`, `KAIZER=1 node tests/piercing-farm.cjs`, `KAIZER=1 WEBGL=1 node tests/piercing-farm.cjs` |
 | Last hits through allied basic attacks, Oak Bolt and Daji’s spells, target switches and shared gold | `node --test tests/piercing-farm.test.js`, `node tests/piercing-farm.cjs`, `WEBGL=1 node tests/piercing-farm.cjs` |

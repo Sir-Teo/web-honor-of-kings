@@ -1,6 +1,7 @@
 import {homingWait} from './projectiles.js'
 import {staffWindup,advanceExecutes,advanceFrames} from './wukong.js'
-import {activeField,cudgelContact} from './pulse-fields.js'
+import {whirlContacts} from './whirl-contacts.js'
+import {activeField,cudgelContact,nextScan,scanEnd} from './pulse-fields.js'
 import {swingThreat} from './melee-threats.js'
 import {dashContact} from './dash-contacts.js'
 import {cleaveTime} from './dian-motion.js'
@@ -147,9 +148,9 @@ function bowStacks(g,s,n){
   return count
 }
 
-const staffSwing=s=>s.meleeAt!=null&&s.u.hero?.id===167
-const advancing=(a,team)=>a.team===team&&a.sweepDash?.kind==='advance'
-const releasedSlam=(f,team)=>f.kind==='cudgel'&&f.u.team===team&&f.center&&activeField(f)
+const trackedSwing=s=>s.meleeAt!=null&&(s.u.hero?.id===167||s.u.hero?.id===166)
+const movingCast=(a,team)=>a.team===team&&(a.whirls||a.sweepDash?.kind==='advance')
+const releasedField=(f,team)=>(f.kind==='cudgel'&&f.center||f.kind==='seal')&&f.u.team===team&&activeField(f)
 
 const waitTicks=6
 // Bots decide during the current tick. The HUD predicts a press sampled
@@ -186,7 +187,7 @@ export function laneForecast(g,u,m,d,start=0){
   for(const s of g.shots){
     const a=s.u
     if(s.done||s.life!==s.v.life||a.team!==u.team||a.retired)continue
-    if(staffSwing(s)){
+    if(trackedSwing(s)){
       if(!m.teleportGuards&&!g.practice?.guard.has(m))
         swingThreat(g,m,s,hit=>record(a,ticks(hit.at-g.time),homing,hit.power,{point:hit.attackPoint}),m,u.team)
       continue
@@ -250,20 +251,39 @@ export function laneForecast(g,u,m,d,start=0){
     const hit=oakContact(g,p,m,u.team)
     if(hit)record(p.u,ticks(hit.wait),oak,hit.power)
   }
-  // The first visible interception ends the dash, even against a
-  // protected body. The released slam keeps its own center and visits.
+  // Whirl follows Arthur. Each soldier has an independent repeat timer
+  // for both the moving shields and the stationary Excalibur seal.
   if(!m.teleportGuards&&!g.practice?.guard.has(m)){
     for(const a of g.heroes){
-      if(!advancing(a,u.team)||!a.hp||a.retired)continue
+      if(!movingCast(a,u.team)||!a.hp||a.retired||g.concealed(m,u.team))continue
+      if(a.whirls){
+        contacts??=laneContacts(windup,u,m,d)
+        if(!contacts)continue
+        const horizon=(start+contacts.at.at(-1)+(start?0:waitTicks))/tickRate
+        for(const f of whirlContacts(g,a,m,m,horizon)){
+          if(!f.blocked)record(a,ticks(f.at-g.time),queue,f.power,{point:f.center})
+        }
+        continue
+      }
+      // The first visible interception ends Wukong’s dash, even against a protected body.
       const dash=a.sweepDash
-      if(dash.life!==a.life||dash.action!==a.action||g.concealed(m,u.team))continue
+      if(dash.life!==a.life||dash.action!==a.action)continue
       const frames=advanceFrames(g,a,m,dash,{viewer:a})
       const frame=dashContact({source:dash,frames},m)
       if(frame&&!(m.shroud>frame.at))
         record(a,frame.n,motion,dash.power,{advance:true,secondary:true,point:frame.point})
     }
     for(const f of g.pulseFields){
-      if(!releasedSlam(f,u.team)||dist(m,f.center)>f.radius||g.concealed(m,u.team))continue
+      if(!releasedField(f,u.team)||g.concealed(m,u.team))continue
+      if(f.kind==='seal'){
+        if(dist(m,f)>f.radius)continue
+        for(let i=nextScan(m,f),end=scanEnd(m,f,i);i<end;i+=f.stride){
+          const at=f.times[i]
+          if(!(m.shroud>at))record(f.u,ticks(at-g.time),queue,f.power,{magic:true,point:f.u})
+        }
+        continue
+      }
+      if(dist(m,f.center)>f.radius)continue
       const at=cudgelContact(m,f)
       if(at!=null)record(f.u,ticks(at-g.time),queue,f.power,{point:f.u})
     }
@@ -345,14 +365,14 @@ export function lastHitHint(g,m,previews){
 export function survivingLastHit(g,chosen,r,lead,previews){
   const u=g.player
   if(!chosen.teleportGuards){
-    if(!g.shots.some(s=>(s.v===chosen||s.thunder&&s.legacy||staffSwing(s))&&s.u.team===u.team&&!s.done)&&
+    if(!g.shots.some(s=>(s.v===chosen||s.thunder&&s.legacy||trackedSwing(s))&&s.u.team===u.team&&!s.done)&&
        !g.queue.some(job=>job.fn.echo&&job.u.team===u.team)&&
        !g.thunderWaves.some(p=>p.u.team===u.team)&&
        !g.feathers.some(p=>p.seen&&!p.hand&&p.u.team===u.team)&&
        !g.strafes.some(p=>p.u.team===u.team)&&
        !g.oakBolts.some(p=>p.u.team===u.team)&&
-       !g.heroes.some(a=>advancing(a,u.team))&&
-       !g.pulseFields.some(f=>releasedSlam(f,u.team))&&
+       !g.heroes.some(a=>movingCast(a,u.team))&&
+       !g.pulseFields.some(f=>releasedField(f,u.team))&&
        !pendingBlades(g,u.team)&&
        !g.dajiShots.some(p=>!p.drawing&&p.u.team===u.team&&(!p.target||p.target===chosen)))return chosen
     const hit=forecast(g,chosen,lead,previews)
