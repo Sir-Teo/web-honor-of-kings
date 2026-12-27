@@ -33,7 +33,7 @@ import {learnHint,maxRank,maxLevel,autoSkills,skillDeadline} from './skill-order
 import {matchKeys,actionKey,typedKey,castMode,chargedSkill,mapSkill} from './match-keys.js'
 import {dashGuide,landingWarning} from './dash.js'
 import {controlLock,castLockHint} from './control.js'
-import {precisionControl} from './precision.js'
+import {precisionControl,precisionHint} from './precision.js'
 import {votePanel,bindVote} from './vote-panel.js'
 import {riverPing} from './river-team.js'
 import {defensePing} from './base-defense.js'
@@ -1776,7 +1776,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   function describeControl(button){
     const rank=button.classList.contains('rankedSkill')?button.lastElementChild.textContent:''
     const finish=button.dataset.crystal
-    const description=[button.dataset.queueHint||button.dataset.blocked,finish,button.dataset.interrupt,button.dataset.timingHint,button.dataset.lastHit,button.dataset.towerRisk,button.dataset.approach,button.dataset.targetHint,button.dataset.terrainHint,button.dataset.landingHint,rank,button.dataset.learning,button.dataset.damage,button.dataset.smiteHint,button.dataset.aidHint].filter(Boolean).join(' · ')
+    const description=[button.dataset.queueHint||button.dataset.blocked,finish,button.dataset.interrupt,button.dataset.precisionHint||button.dataset.timingHint,button.dataset.lastHit,button.dataset.towerRisk,button.dataset.approach,button.dataset.targetHint,button.dataset.terrainHint,button.dataset.landingHint,rank,button.dataset.learning,button.dataset.damage,button.dataset.smiteHint,button.dataset.aidHint].filter(Boolean).join(' · ')
     if(description)button.setAttribute('aria-description',description)
     else button.removeAttribute('aria-description')
   }
@@ -2746,6 +2746,13 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       (aid.target===p?aid.reason:aid.reason+' · '+aid.target.hero.name)
     const smiteError=previewing&&!keyboard&&previewSlot===3&&common==='smite'&&!g.input.cancel&&g.input.castError
     const lostAim=precision.targetLost&&'Target lost · Aim again'
+    const attackAim=!lostAim&&precisionHint(g)
+    const aimDescription=(lostAim||attackAim)?.replace('\n',' · ')
+    if(basic.dataset.precisionHint!==aimDescription){
+      if(aimDescription)basic.dataset.precisionHint=aimDescription
+      else delete basic.dataset.precisionHint
+      describeControl(basic)
+    }
     // A common spell can change from prevention to a control break on
     // one tick. Keep the held caption on the same frame as the button.
     const aimingCommon=aimOwner!=null&&previewSlot===3&&!g.input.cancel
@@ -2763,7 +2770,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     // when the passive icon forces the queue cue out of the effects strip.
     const combined=shotHint&&delay&&prompt.queueSlot!=null&&shotHint+'\n'+delay
     const terrain=previewing&&!keyboard&&!prompt?.text&&terrainWarning?.text
-    const aimForecast=lostAim||combined||delay||terrain||failed||shotHint||itemHint||smiteError||commonHint||(heldSkill?.dataset.block?heldSkill.dataset.aidHint:undefined)
+    const aimForecast=lostAim||attackAim||combined||delay||terrain||failed||shotHint||itemHint||smiteError||commonHint||(heldSkill?.dataset.block?heldSkill.dataset.aidHint:undefined)
     const channeling=p.teleport||laneTravel()
     if(recallPrompt){
       const prompt=p.hp&&!p.recall&&!channeling?channelHint('recall'):''
@@ -2898,6 +2905,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const caption=notice||guideHint?.text||(walking?walkText:'')
     showCaption(caption,highlight&&caption===highlight?g.controlHighlight:null)
     status.toggleAttribute('data-shot-queue',!!combined&&caption===combined)
+    status.toggleAttribute('data-attack-aim',!!attackAim&&caption===attackAim)
     if(walking){
       if(status.dataset.walk!==walk.state)status.dataset.walk=walk.state
       status.toggleAttribute('data-late',!!walk.late)

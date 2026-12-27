@@ -2,7 +2,12 @@ import {firstOutside} from './pointer-samples.js'
 import {attackControls} from './assets/attack-controls.js'
 import {attackButtons} from './assets/attack-buttons.js'
 import {cancelAttack,lockedPress} from './attack-input.js'
-import {tickRate} from './match-clock.js'
+import {tenthsLeft,tickRate} from './match-clock.js'
+import {basicReady,basicDeadline,attackTapWindow,swingBlocked} from './attack-speed.js'
+import {afterPrecisionLift,tapRangeRisk} from './attack-reach.js'
+import {dist} from './kits.js'
+import {attacker} from './recap.js'
+import {campName} from './jungle.js'
 import {lockRange} from './targeting.js'
 
 const {buffer}=attackControls
@@ -14,6 +19,28 @@ function adapt(delay,swipe){
   if(swipe==null||swipe<0||swipe>300)return delay
   const next=Math.min(220,Math.max(70,swipe+2000/tickRate))
   return delay+(next-delay)*.25
+}
+
+// The crosshair can reach farther than the hero can attack. Describe
+// the lift on the next input tick, leaving the live lock and queue alone.
+export function precisionHint(g){
+  const {input,player:u,time:t}=g,aim=input.precision
+  if(!aim||aim.pending||g.settings.attackTiming===false||!u.hp||u.recall||u.teleport||
+    g.portal.channel?.u===u||input.aiming||input.preview||input.cancel)return
+  const target=aim.target
+  if(!target)return input.lock?'Release to clear lock':'No target'
+  const name=target.kind==='golem'?campName(target):attacker(target)
+  if(aim.opening)return name+'\nNext lock'
+  if(dist(u,target)>g.attackReach())return name+'\nOut of range'
+  const scene=afterPrecisionLift(g)
+  if(!scene.canTapAttack(target)){
+    const wait=basicDeadline(u)
+    if(wait>t+attackTapWindow+1e-8)return name+'\nQueue in '+tenthsLeft(wait,t+attackTapWindow)+'s'
+    return name+'\nLock only'
+  }
+  const risk=tapRangeRisk(scene,target)
+  const next=t+1/tickRate
+  return name+'\n'+(risk||(basicReady(u,next)&&!swingBlocked(u,next)?'Release to attack':'Release to queue'))
 }
 
 export function precisionControl(g,view,button,wheel,beforeAction,cancelPortraitPresses){
@@ -42,7 +69,7 @@ export function precisionControl(g,view,button,wheel,beforeAction,cancelPortrait
       zone:width*(precisionBuffer??buffer.preset)/buffer.button,
       life:player.life,start:e.timeStamp,cast:precisionCast,held:tap,yielded:skillOwnsWheel,
       deadline:precisionCast==='lift'?Infinity:e.timeStamp+delay,
-      aim:{fan:preciseAttack==='fan',pending:true}}
+      aim:{fan:preciseAttack==='fan',pending:true,opening:tap}}
     if(tap){
       press.direct=lockedPress(input.lock)
       opening={life:player.life,owner:press,order:input.order,lock:input.lock}
@@ -163,6 +190,7 @@ export function precisionControl(g,view,button,wheel,beforeAction,cancelPortrait
     // A later walk or target selection supersedes an unsampled Tap and
     // its deferred flick together. A finger still down remains a hold.
     if(opening&&(input.order&&input.order!==opening.order||input.lock!==opening.lock))opening=null
+    if(press)press.aim.opening=false
     if(opening)input.precision=null
     else if(press&&!press.dragging&&deadline>=press.deadline){
       press.held=true

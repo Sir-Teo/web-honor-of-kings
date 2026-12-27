@@ -6,7 +6,7 @@ const {launchChrome}=require('./launch-browser.cjs')
 async function run(){
   const browser=await launchChrome()
   try{
-    for(const [width,height,preciseAttack,precisionCast] of [[844,390,'precise','lift'],[390,844,'fan','adaptive']]){
+    for(const [width,height,preciseAttack,precisionCast] of [[844,390,'precise','lift'],[390,844,'fan','adaptive'],[320,568,'precise','lift']]){
       const page=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true})
       const errors=[]
       page.on('pageerror',e=>errors.push(e.message))
@@ -24,6 +24,7 @@ async function run(){
             Object.assign(p,{x:50,y:50})
             window.foe=Object.assign(g.heroes[5],{x:55,y:50})
             window.creep=Object.assign(g.add(1,'minion',{x:55,y:50.8},4000,10,2),{skin:'wizard1',stun:100})
+            window.repaint=()=>frame(last)
             window.advance=()=>frame(last+1000/tickRate)
           }`)
         await route.fulfill({response,body})
@@ -53,6 +54,60 @@ async function run(){
         }),reason)
       }
 
+      // All of these changes can arrive before the next simulation tick.
+      // Empty aim must retire a smart-target warning immediately.
+      const left={...start,x:start.x-b.width*.6}
+      const hint=async text=>{
+        const caption=page.locator('#status span[data-attack-aim]')
+        await page.evaluate(()=>repaint())
+        assert.equal(await caption.textContent(),text)
+        const desc=await page.locator('#attack').getAttribute('aria-description')
+        assert.ok(desc.includes(text.replace('\n',' · ')))
+        assert.ok(await caption.evaluate(el=>{
+          const r=el.getBoundingClientRect()
+          return r.left>=0&&r.right<=innerWidth&&r.height>0&&el.scrollWidth<=el.clientWidth+1
+        }))
+      }
+      const foeName=await page.evaluate(()=>{
+        const d=game.defenses.find(d=>d.team===1&&d.lane===1&&d.tier===3)
+        const cover=Object.assign(game.add(0,'minion',{x:54,y:48},4000,0,0),{skin:'warrior0',lane:1,speed:0})
+        const {x,y,focus}=d
+        window.restore=()=>{Object.assign(d,{x,y,focus});cover.hp=0}
+        Object.assign(d,{x:56,y:50,focus:cover})
+        return foe.hero.name
+      })
+      const danger=page.locator('#attack[data-tower-risk]')
+      await page.evaluate(()=>advance())
+      assert.equal(await danger.count(),1)
+      await send('touchStart',start)
+      await send('touchMove',left)
+      await page.waitForFunction(()=>game.input.precision?.x<0)
+      await hint('No target')
+      assert.equal(await danger.count(),0)
+      await send('touchMove',aim)
+      await page.waitForFunction(()=>game.input.precision?.target===foe)
+      await hint(foeName+'\nRelease to attack')
+      assert.equal(await danger.count(),1)
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/precision-ready-'+width+'.png'})
+      await page.evaluate(()=>{game.player.next=game.time+.4})
+      await hint(foeName+'\nQueue in 0.3s')
+      assert.equal(await danger.count(),0)
+      await page.evaluate(()=>game.player.next=game.time+.15)
+      await hint(foeName+'\nRelease to queue')
+      assert.equal(await danger.count(),1)
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/precision-queue-'+width+'.png'})
+      await page.evaluate(()=>{game.settings.attackTiming=false;repaint()})
+      assert.equal(await page.locator('[data-attack-aim]').count(),0)
+      assert.equal(await page.locator('#attack[data-precision-hint]').count(),0)
+      await send('touchCancel')
+      await page.evaluate(()=>{
+        restore()
+        game.settings.attackTiming=true
+        game.player.next=0
+        advance()
+      })
+      assert.ok(await page.evaluate(()=>!game.input.precision&&!game.input.lock&&!game.player.lastStrike))
+
       // A red release clears the saved lock. A portrait touched before
       // the gesture must not restore a lock or reserve an attack on lift.
       await page.evaluate(()=>{game.lockTarget(creep);advance()})
@@ -64,6 +119,7 @@ async function run(){
       await send('touchMove',held,empty)
       assert.ok(await page.evaluate(()=>game.lockedTarget()===creep&&
         game.input.precision&&!game.input.precision.pending&&!game.input.precision.target))
+      await hint('Release to clear lock')
       await send('touchEnd',empty)
       assert.ok(await page.evaluate(()=>!game.lockedTarget()))
       await send('touchEnd')

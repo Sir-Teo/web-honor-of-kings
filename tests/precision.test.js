@@ -5,7 +5,7 @@ import {heroes} from '../web/heroes.js'
 import {attackControls} from '../web/assets/attack-controls.js'
 import {attackButtons} from '../web/assets/attack-buttons.js'
 import {restoreSettings} from '../web/settings.js'
-import {precisionControl} from '../web/precision.js'
+import {precisionControl,precisionHint} from '../web/precision.js'
 import {lockRange} from '../web/targeting.js'
 import {castAreas} from '../web/ground-aim.js'
 
@@ -496,4 +496,45 @@ test('fan selection and the projected 90 degree sector share their direction and
   assert.equal(g.input.precision.target,null)
   assert.equal(up(-18),false)
   assert.equal(castAreas(g),undefined)
+})
+
+test('the precision caption follows release timing, range and target loss without changing the lock',()=>{
+  for(const cast of ['adaptive','lift','tap']){
+    const {g,p,hero,minion,control,down,move,sample,up}=setup(cast)
+    const name=hero.hero.name
+    g.lockTarget(minion)
+    const original=g.input.lock
+    down()
+    assert.equal(precisionHint(g),undefined)
+    move(22,20)
+    if(cast==='tap'){
+      assert.equal(precisionHint(g),name+'\nNext lock')
+      assert.equal(sample(33),minion)
+      g.input.attack=false
+    }
+    assert.equal(precisionHint(g),name+'\nRelease to attack')
+    p.next=.4
+    assert.equal(precisionHint(g),name+'\nQueue in 0.3s')
+    p.next=.15
+    assert.equal(precisionHint(g),name+'\nRelease to queue')
+    hero.x=p.x+g.attackReach()+.2
+    assert.equal(precisionHint(g),name+'\nOut of range')
+    p.daybreakUntil=.1
+    assert.equal(precisionHint(g),name+'\nRange boost ending')
+    hero.x=p.x+p.range-.02
+    g.input.move.x=-1
+    p.daybreakUntil=0
+    assert.equal(precisionHint(g),name+'\nStop to stay in range')
+    g.settings.attackTiming=false
+    assert.equal(precisionHint(g),undefined)
+    g.settings.attackTiming=true
+    move(85,45)
+    assert.equal(precisionHint(g),'Release to clear lock')
+    assert.equal(g.input.lock,original)
+    assert.ok(!g.input.bufferedAttack)
+    assert.equal(up(85),false)
+    assert.equal(g.input.lock,null)
+    assert.equal(precisionHint(g),undefined)
+    assert.ok(!control.active)
+  }
 })

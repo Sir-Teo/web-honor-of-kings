@@ -7,6 +7,14 @@ import {chaseGap} from './targeting.js'
 
 export const stopToStay='Stop to stay in range'
 
+// Lifting Attack closes the wheel and commits a new lock before the
+// next movement sample. A second finger on Last Hit or Tower leaves it open.
+export function afterPrecisionLift(g){
+  const scene=Object.create(g)
+  scene.input={...g.input,precision:null,bufferedAttack:null}
+  return scene
+}
+
 // Simulate a tap against a stationary target. Live input can take this
 // step, while a tap from the HUD starts on the next tick. A reservation
 // must stay in reach throughout recovery. A completed flick moves once.

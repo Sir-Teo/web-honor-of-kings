@@ -331,6 +331,10 @@ Open **Settings → Attack → Precise Basic Attack** in the lobby or while paus
 | Tap to Cast | Press to attack the default target. A drag changes the lock for the next strike. |
 | Adaptive Cast | A quick drag aims first. Hold still to start repeating attacks. The delay adapts to completed swipes during this match. |
 
+With **Attack timing meter** on, dragging beyond the buffer shows the target’s name and what you can do on release. **Queue in 0.3s** counts down to the start of the 150 ms input window. Keep aiming until **Release to queue** appears to reserve that swing. **Release to attack** means the swing is ready. A [range warning](#attack-timing) replaces the cue if your next step or an expiring boost would cost you the hit. **Out of range** means the target is beyond your current reach. You can still save the lock.
+
+With **Tap to Cast**, a flick before the first game tick shows **Next lock**. The opening attack still uses the previous selection. Aiming over empty ground shows **Release to clear lock** if you have a lock, or **No target** otherwise.
+
 While aiming **Attack**, you can tap **Last Hit** or **Tower** with another finger. The swing uses the usual 150 ms recovery buffer. Your crosshair stays on its target and a second ring marks the unit receiving the swing. Keep steering normally. While the precision wheel is active, the hero won’t chase an out-of-range target.
 
 If you aim a skill first, you can still press Attack with another finger. The skill keeps the wheel. Attack follows your casting method and uses your current lock or normal targeting. To change targets with a drag, release both fingers and start a fresh Attack gesture.

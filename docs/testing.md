@@ -163,6 +163,7 @@ For an existing Chromium installation, set `CHROME_EXECUTABLE_PATH` to the brows
 | Rounded skill releases near Cancel, the dashed ring and the smart tap buffer, including deliberate final flicks | `node tests/cast-lift.cjs` |
 | Portrait locks, disappearing targets, retargeting and aiming through Teleport and Vanguard prompts | `node tests/portraits.cjs`, `node tests/portrait-attack.cjs`, `node tests/click-cast.cjs` |
 | Target priority, ties, settings migration and live changes | `node --test tests/priority.test.js`, `node tests/priority.cjs` |
+| Precision release captions, smart targeting and empty aim in a single tick, tower warnings while retreating, and a second finger using Last Hit on the same minion | `node tests/precision-loss.cjs`, `node --test tests/precision.test.js tests/tower-risk.test.js` |
 | Precise attacks, cancellation and three-finger steering while aiming Afterglow away from the attack target | `node tests/precision.cjs` |
 | Skill and attack presses in both orders, tap and lift timing, adaptive holds, canceled drags, fan rendering and saved controls | `node tests/precision-modes.cjs` |
 | Cursor and line pixels, mask gaps, depth, zoom, draw calls and cleanup | `node tests/precision-art.cjs` |

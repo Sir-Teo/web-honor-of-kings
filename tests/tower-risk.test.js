@@ -379,3 +379,66 @@ test('the portrait warning follows the selected shot through release without cha
     assert.ok(selected.hp<selected.max)
   }
 })
+
+test('precision lift restores chase movement for the firing step, including during retreat',()=>{
+  for(const [id,edge] of [[166,.02],[169,.82],[112,.46],[174,.5]]){
+    for(const heading of [-1,1])for(const chaseWhenMove of [true,false])for(const delay of [0,.15]){
+      for(const offset of [edge,edge+.12]){
+        const {g,u,h,d,hints}=perimeter(id,heading,offset,delay)
+        if(id===174)u.nextBolt=3
+        Object.assign(g.settings,{chaseWhenMove,chase:'long',preciseAttack:'precise',precisionCast:'lift'})
+        g.lockTarget(null)
+        const wheel=g.input.precision={target:h,life:h.life,pending:false}
+        const risk=hints()?.basic
+        assert.equal(g.input.precision,wheel)
+        assert.equal(g.input.lock,null)
+        g.input.precision=null
+        assert.ok(g.lockTarget(h))
+        Object.assign(g.input,{attack:true,attackMode:'basic',attackPressed:true,tapReleased:true})
+        g.tick(1/30,{target:h,life:h.life,lock:g.input.lock})
+        Object.assign(g.input,{attack:false,attackMode:null})
+        for(let i=0;i<30;i++)g.tick(1/30)
+        assert.ok(h.hp<h.max)
+        assert.equal(risk,d.focus===u?'tower':undefined,[id,heading,chaseWhenMove,delay,offset].join(' '))
+      }
+    }
+  }
+})
+
+test('a Tap opening warns for the original target until the first sample',()=>{
+  const {g,h,hints}=lane(169)
+  const safe=Object.assign(g.heroes[6],{x:44,y:50,revealed:5})
+  assert.ok(g.lockHero(h))
+  const wheel=g.input.precision={target:safe,life:safe.life,opening:true}
+  assert.equal(hints()?.basic,'tower')
+  wheel.opening=false
+  assert.equal(hints()?.basic,undefined)
+  assert.ok(g.lockHero(safe))
+  Object.assign(wheel,{target:h,life:h.life,opening:true})
+  assert.equal(hints()?.basic,undefined)
+  wheel.opening=false
+  assert.equal(hints()?.basic,'tower')
+})
+
+test('Attack and Last Hit on the same minion can land on opposite sides of tower range',()=>{
+  for(const mode of ['basic','minion'])for(const heading of [-1,1]){
+    const {g,u,h,m,d,hints}=perimeter(166,heading,.02)
+    Object.assign(g.settings,{chaseWhenMove:true,chase:'long'})
+    g.lockTarget(null)
+    g.input.precision={target:m,life:m.life,pending:false}
+    const risk=hints()
+    assert.deepEqual(risk,heading>0?{minion:'tower'}:{basic:'tower'})
+    let direct
+    if(mode==='basic'){
+      g.input.precision=null
+      g.lockTarget(m)
+      direct={target:m,life:m.life,lock:g.input.lock}
+    }
+    Object.assign(g.input,{attack:true,attackMode:mode,attackPressed:true,tapReleased:true})
+    g.tick(1/30,direct)
+    Object.assign(g.input,{attack:false,attackMode:null})
+    for(let i=0;i<20;i++)g.tick(1/30)
+    assert.ok(h.hp<h.max)
+    assert.equal(d.focus===u,!!risk[mode])
+  }
+})

@@ -9,7 +9,7 @@ import {canLoseCover,tapProvokesDefense} from './tower-risk.js'
 import {dist} from './kits.js'
 import {barrageReady,barrageRounds} from './luban.js'
 import {queuedAttack,auxiliaryMode} from './targeting.js'
-import {tapPosition,tapRangeRisk,stopToStay} from './attack-reach.js'
+import {afterPrecisionLift,tapPosition,tapRangeRisk,stopToStay} from './attack-reach.js'
 
 const diameter=attackButtons.tower.size
 const lightSize=clip.size.map(n=>100*n/diameter+'%').join(' ')
@@ -141,14 +141,17 @@ function defenseRisks(g,{queued,reach,previews,lane,structure,targets,hidden}){
   let choices
   function add(key,target){
     if(!target)return
-    const same=choices.find(c=>c.target===target)
+    // Even for the same unit, lifting Attack can hold a step that an
+    // auxiliary tap would take while the wheel stays open.
+    const lift=!!(moving&&input.precision&&!queued&&key==='basic')
+    const same=choices.find(c=>c.target===target&&c.lift===lift)
     if(same){same.keys.push(key);return}
-    const start=moving?tapPosition(g,target,scene.time):u
+    const start=moving?tapPosition(lift?afterPrecisionLift(g):g,target,scene.time):u
     if(!start)return
     // A step during recovery can change the angle of a splash or
     // cancel the attack. Keep live positions and facing untouched.
     const actor=start===u?u:Object.assign(Object.create(u),start)
-    choices.push({keys:[key],actor,target})
+    choices.push({keys:[key],actor,target,lift})
   }
   for(const d of g.defenses){
     if(!canLoseCover(g,u,d,moving))continue
@@ -173,7 +176,8 @@ function defenseRisks(g,{queued,reach,previews,lane,structure,targets,hidden}){
         scene.input=Object.create(input)
         scene.input.attackMode=input.attackMode==='hero'?'hero':'basic'
         if(!input.attack||input.attackMode!=='basic'||moving)scene.input.autoTarget=null
-        const main=input.precision&&!input.precision.pending?input.precision.target:scene.attackTarget(reach)
+        const aim=input.precision
+        const main=aim&&!aim.pending&&!aim.opening?aim.target:scene.attackTarget(reach)
         scene.time=at
         add('basic',main)
         if(settings.advanced){
@@ -200,7 +204,7 @@ export function bindAttackHints(g,buttons,reduced,describeControl){
   minion.style.setProperty('--light-size',lightSize)
   tower.style.setProperty('--light-size',lightSize)
   let tick,hover,shots,unitCount,aiming,buffer,enabled=false,structure=null
-  let lock,precision,mode,advanced,warnings,display,moveX,moveY,flick
+  let lock,precision,mode,advanced,warnings,display,moveX,moveY,flick,deadline
   let start,paint,index=-1,finishing
   const end=clip.frames.length-1
   return (steps,remainder,previews)=>{
@@ -211,13 +215,18 @@ export function bindAttackHints(g,buttons,reduced,describeControl){
     // Input can switch targets between simulation ticks. Avoid repeating
     // the lane forecast and both scans for identical presentation frames.
     const aim=!!(input.aiming||input.preview||input.cancel||input.movePreview||input.bufferedSkill)
-    const precise=input.precision&&!input.precision.pending?input.precision.target:null
+    // Empty red aim clears the lock. The center and an unsampled Tap
+    // opening still use smart targeting, even within the same tick.
+    const wheel=input.precision
+    const precise=wheel&&!wheel.pending&&!wheel.opening?wheel.target??false:wheel
+    const due=basicDeadline(player)
     const changed=steps||flick!==input.flick||moveX!==input.move.x||moveY!==input.move.y||tick!==time||
       hover!==input.hover||shots!==g.shots||unitCount!==g.units.length||
       aiming!==aim||buffer!==input.bufferedAttack||lock!==input.lock||precision!==precise||
-      mode!==input.attackMode||advanced!==settings.advanced
+      mode!==input.attackMode||advanced!==settings.advanced||deadline!==due
     if(show!==enabled||warn!==warnings||(show||warn)&&changed){
       tick=time
+      deadline=due
       flick=input.flick
       moveX=input.move.x
       moveY=input.move.y

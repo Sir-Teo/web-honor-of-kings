@@ -351,7 +351,8 @@ function guide(g,desktop){
   if(!desktop&&g.settings.preciseAttack!=='off'){
     const gesture=g.settings.preciseAttack==='fan'?'Aim along the center of the fan.':'Drag the crosshair onto an enemy.'
     const first=g.settings.precisionCast==='tap'?' The first strike uses your default target.':''
-    lines.push(['Precise basic attack',gesture+' Release on gold to lock or red to clear. Return to center for smart targeting.'+first])
+    const timing=g.settings.attackTiming?' Lift when you see “Release to queue” to reserve the next attack.':''
+    lines.push(['Precise basic attack',gesture+' Release on gold to lock or red to clear. Return to center for smart targeting.'+first+timing])
   }
   if(g.settings.shotWarnings)lines.push(['Incoming shots','Sidestep the red path of a visible Burning Sun Arrow or Shark Cannon. Leave the red circle if a teammate will trigger the blast. The fireball count shows how many would hit you. Follow the chevrons to dodge them or escape a vortex, beam, spin or field. Amber chevrons mean you can leave the center to take less damage.'])
   if(g.settings.shotWarnings&&g.player.common==='flash')lines.push(['Flash landing','Aim Flash to check the landing. Red warns of danger and amber marks a partial escape. Teal shows which attack you would dodge.'])
