@@ -1,4 +1,5 @@
-import {recastMode} from './recast.js'
+import {recastMode,burstDeadline} from './recast.js'
+import {nextRecast,arrowCount} from './skill-form.js'
 import {starburn} from './ying-timing.js'
 import {gaoActions} from './assets/gao-actions.js'
 import {secondsLeft,tenthsLeft,pulseLabel} from './match-clock.js'
@@ -167,7 +168,7 @@ function followDetails(p,i,t,mode){
   const rank=p.ranks[i]-1
   const left=end=>tenthsLeft(end,t)+'s left'
   if(mode==='stop')return [left(p.beam),pulseLabel(pulsesLeft(p,t))]
-  if(mode==='burst')return [left(p.volley.end),p.volley.left+' arrows left',value(p.volley.damage??garudaDamage(p,i),'per arrow')]
+  if(mode==='burst')return [left(burstDeadline(p.volley)),arrowCount(p.volley.left)+' left',value(p.volley.damage??garudaDamage(p,i),'per arrow')]
   if(mode==='free')return ['6 Resolve',...skillDetails(p,i,t),'Original cooldown · '+readyState(p.cd[i],t)]
   const bonus=p.bonus?.attack||0,main=starDamage(rank,bonus),spin=mode==='circle'
   return [left(spin?p.star.start+starburn.back:p.star.until),value(spin?main*2/3:main),value(burnDamage(rank,bonus),'per burn tick')]
@@ -178,6 +179,8 @@ export function skillSummary(g,i){
   const p=g.player,rank=p.ranks[i]
   const mode=rank&&recastMode(p,i,g.time)
   if(mode)return ['Rank '+rank,mode==='free'?'Free cast':'Recast · 0 MP',...followDetails(p,i,g.time,mode)].join(' · ')
+  const opening=rank&&nextRecast(p,i,g.time)
+  if(opening)return ['Rank '+rank,opening.hint,'Recast · 0 MP'].join(' · ')
   const detail=[rank?'Rank '+rank:learnHint(p,i)]
   if(!rank){
     const planned=p.skillOrder.indexOf(i)+1,first=learnLevel(p,i)

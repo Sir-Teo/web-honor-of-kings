@@ -12,6 +12,8 @@ import {campPenalty} from './traits.js'
 import {crimsonDamage,crimsonSlow} from './crimson.js'
 import {invading,junglePenalty,guardEnd} from './jungle-guard.js'
 import {reignDamage,reignSpeed} from './river-rewards.js'
+import {arrowCount} from './skill-form.js'
+import {burstDeadline} from './recast.js'
 import {chargeRemaining,chase} from './ying-timing.js'
 import {starReduction} from './starburn.js'
 import {heroes,skillImage} from './heroes.js'
@@ -493,7 +495,7 @@ export function statusList(g,{movement='Steer',castLock,queueSlot}={}){
       stacked(id,'shot'),p.chastiseUntil,'bow',false,'status-16901')
     if(p.multi>t)add('multi','Volley '+left(p.multi),skill(id,0),p.multi,'effectStatus',false,'status-16911')
   }
-  if(p.volley)add('arrows',p.volley.left+' arrows',skill(110,2),p.volley.end,'bow')
+  if(p.volley?.left)add('arrows',arrowCount(p.volley.left),skill(110,2),burstDeadline(p.volley),'bow')
   timed('wingSpeed','Wing speed',skill(110,1))
   if(p.blazeUntil>t)add('blaze','Speed +'+2*p.blaze+'%',skill(142),p.blazeUntil,'effectStatus',false,'status-14202')
   if(p.burningUntil>t)add('burning','Burning ×'+p.burning,skill(142),p.burningUntil,'effectStatus',true,'status-14202')

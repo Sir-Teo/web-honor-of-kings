@@ -44,6 +44,7 @@ export function interruptStar(u,t){
   u.starGuard=t
   if(star.wave)star.wave.duration=0
   if(!open(u.x,u.y))Object.assign(u,star.safe)
+  u.star=null
 }
 
 // The two 9-unit boxes are fixed at their respective launch points.

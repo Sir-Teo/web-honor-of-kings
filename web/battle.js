@@ -28,7 +28,7 @@ import {comboHud} from './combo-ui.js'
 import {startCombo} from './skill-combos.js'
 import {showMvp} from './mvp.js'
 import {matchWakeLock} from './display.js'
-import {recastFraction} from './recast.js'
+import {recastFraction,recastOpening} from './recast.js'
 import {learnHint,maxRank,maxLevel,autoSkills,skillDeadline} from './skill-order.js'
 import {matchKeys,actionKey,typedKey,castMode,chargedSkill,mapSkill} from './match-keys.js'
 import {dashGuide,landingWarning} from './dash.js'
@@ -91,7 +91,7 @@ import {recallReadout} from './recall-hud.js'
 import {travelReadout} from './travel-hud.js'
 import {field,crystalStart} from './field.js'
 import {art,skillImage} from './heroes.js'
-import {alternateIcons,skillForm,skillTitle} from './skill-form.js'
+import {alternateIcons,skillForm,skillTitle,nextRecast} from './skill-form.js'
 import {earlierMoves,moveTime,roundedLift,tapSample,trackTap} from './pointer-samples.js'
 import {stickDrag,floatingStick} from './joystick.js'
 import {routeStop,openingWalk} from './route-stop.js'
@@ -359,7 +359,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   cameraMode.onclick=()=>{cameraMode.blur();toggleCamera()}
   const allies=allyPortraits($('#allies'),g,$('#spectate'))
-  const portraitCast=i=>i<3||common==='smite'&&p.jungle
+  const stopsBeam=i=>i===2&&pick.id===142&&p.beam>g.time
+  const portraitCast=i=>i<3?!stopsBeam(i):common==='smite'&&p.jungle
   function activatePortrait(target,e,valid){
     const owner=aimOwner,life=target.life
     if(!beforeAction(e)||aimOwner!==owner||life!==target.life||!valid())return
@@ -370,7 +371,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       }
     }else if(owner==null&&g.tapPortrait(target))feedback.press('basic')
   }
-  let previewSlot,gesture=null,shownCast=null,liftedMove=null,pressMark=null
+  let previewSlot,heldRecast=false,gesture=null,shownCast=null,liftedMove=null,pressMark=null
   let adjustWheel,castTouch,castDragged,castGuard,cancelState,learning,lockNotice,commonNotice,skillNotice
   let cancelBox,shownQueue=null
   const cancelButton=$('#cancelQueued'),keyHints=$('#keys')
@@ -481,7 +482,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       if(!requestSkill(g,i,aim,target,same?shownCast:null,move)){
         const delay=skillDelay(g,i)
         if(skillNotice)return
-        if((delay||p.cd[i]>g.time)&&skillCostHint(i))return showCost(i)
+        if((delay||p.cd[i]>g.time||recastOpening(p,i,g.time)!=null)&&skillCostHint(i))return showCost(i)
         if(delay&&!delay.queue)skillNotice={i,reason:delay.reason,until:g.time+1}
         nextHud=0
       }
@@ -506,6 +507,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     g.input.bufferedSkill=g.input.bufferedAttack=null
     cancelPursuit()
     previewSlot=i
+    heldRecast=i===2&&(g.canRecast(p,i)||recastOpening(p,i,g.time)!=null)
     pressMark=tap
     keyHints.classList.add('casting')
     if(chargedSkill(pick.id,i))beginCharge(g,p)
@@ -515,6 +517,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }else g.input.shape=shape(pick,i,common)
   }
   function stopAim(){
+    heldRecast=false
     presses.release(aimOwner)
     tip.hide()
     keyHints.classList.remove('casting')
@@ -1627,7 +1630,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       radius=wheelRadius(settings,pick.id,b.clientWidth,castTouch)
       adjustWheel=castTouch&&i<3&&minimapWheel(pick,i,settings.minimapAim)
       startPreview(i,tap)
-      if(castTouch&&settings.holdSkillInfo&&!chargedSkill(pick.id,i)&&!g.canRecast(p,i))tip.hold(i,e.timeStamp)
+      if(castTouch&&settings.holdSkillInfo&&!chargedSkill(pick.id,i)&&!heldRecast&&!g.canRecast(p,i))tip.hold(i,e.timeStamp)
     }
     function aimSample(e){
       if(e.pointerId!==aimOwner)return
@@ -1784,7 +1787,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   function describeControl(button){
     const rank=button.classList.contains('rankedSkill')?button.lastElementChild.textContent:''
     const finish=button.dataset.crystal
-    const description=[button.dataset.queueHint||button.dataset.blocked,button.dataset.manaHint,finish,button.dataset.interrupt,button.dataset.precisionHint||button.dataset.timingHint,button.dataset.lastHit,button.dataset.towerRisk,button.dataset.approach,button.dataset.targetHint,button.dataset.terrainHint,button.dataset.landingHint,rank,button.dataset.learning,button.dataset.damage,button.dataset.smiteHint,button.dataset.aidHint].filter(Boolean).join(' · ')
+    const description=[button.dataset.queueHint||button.dataset.blocked,button.dataset.manaHint,button.dataset.recastHint,finish,button.dataset.interrupt,button.dataset.precisionHint||button.dataset.timingHint,button.dataset.lastHit,button.dataset.towerRisk,button.dataset.approach,button.dataset.targetHint,button.dataset.terrainHint,button.dataset.landingHint,rank,button.dataset.learning,button.dataset.damage,button.dataset.smiteHint,button.dataset.aidHint].filter(Boolean).join(' · ')
     if(description)button.setAttribute('aria-description',description)
     else button.removeAttribute('aria-description')
   }
@@ -1792,7 +1795,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const clock=skillWait(g)
     keyHints.classList.toggle('queued',queuedSkill!=null)
     const target=queuedSkill!=null&&pendingSkillTarget(g)
-    const description=queuedSkill!=null?['Queued',target&&attacker(target),clock?.reason,clock&&clock.wait+' remaining'].filter(Boolean).join(' · '):''
+    const description=queuedSkill!=null?['Queued',target&&attacker(target),clock?.reason,clock&&clock.wait+' remaining',clock?.expires&&'Recast may expire'].filter(Boolean).join(' · '):''
     for(const state of controls){
       const {button,action,i}=state
       const reason=p.hp?blocked(action,i):''
@@ -1814,7 +1817,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         state.queueHint=hint
         if(hint)button.dataset.queueHint=hint
         else delete button.dataset.queueHint
-        if(queued&&clock)button.firstChild.dataset.queueWait=clock.wait
+        if(queued&&clock)button.firstChild.dataset.queueWait=clock.expires?'At risk':clock.wait
         else delete button.firstChild.dataset.queueWait
       }
       if(queued!==state.queued){
@@ -1837,6 +1840,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   function skillCostHint(i){
     if(i<3&&skillForm(p,i,g.time)?.mode)return ''
+    const opening=nextRecast(p,i,g.time)
+    if(opening)return opening.hint
     const end=i===3?p.commonReady:p.cd[i]
     const left=cooldownText(end,g.time,settings.skillDecimals)
     if(left)return 'Cooling down · '+left+'s'
@@ -1849,6 +1854,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(!delay)return
     if(!delay.queue)return {text:delay.wait?delay.reason+' · Locked '+delay.wait:heldLock(i)||delay.reason}
     if(g.input.castError)return {text:g.input.castError}
+    if(delay.expires)return {text:(skillForm(p,i,g.time)?.label||'Free cast')+' may expire'}
     const landing=i===2&&p.star?.returning?' for landing':''
     return {queueSlot:i,text:confirm+' to queue'+landing+(delay.wait?' · '+delay.wait:'')}
   }
@@ -2306,9 +2312,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         nextHud=0
       }
       if(i===3)labelText(shadow.firstChild,cooldownText(p.shadowReady,g.time,settings.skillDecimals)||'')
-      const lowMana=i<3&&readouts[i](form,queued===i,keyboard,bindings.skills[i])
+      const opening=nextRecast(p,i,g.time)
+      const lowMana=i<3&&readouts[i](form,queued===i,keyboard,bindings.skills[i],opening)
       if(sweeps[i](form?.mode?0:end-g.time,duration))nextHud=0
-      updateReady(ranked[i],end,form?.mode,acc,lowMana)
+      updateReady(ranked[i],end,form?.mode||opening,acc,lowMana)
     }
   }
   const vote=bindVote($('#vote'),g,reducedMotion,signal)
@@ -2437,6 +2444,13 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       }
       if(owner&&g.input.bufferedAttack)owner.buffer=g.input.bufferedAttack
       if(precision.active)precision.afterStep()
+      // A lift can advance several steps before the next draw. Never
+      // let an expired follow-up restart the original ultimate, even
+      // with Practice cooldowns off. A held Spin may still become Sweep.
+      if(heldRecast&&!g.canRecast(p,2)&&recastOpening(p,2,g.time)==null){
+        if(p.hp&&!g.input.cancel)g.targetLost('Cast canceled','Recast ended')
+        stopAim()
+      }
       if(aimOwner!=null&&chargedSkill(pick.id,previewSlot)){
         if(p.chargingAt!=null)tickCharge(wallDeadline)
         // Holding through cooldown, mana recovery or a lock can make
@@ -2505,6 +2519,11 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   function updatePreview(raw){
     liftedMove=null
+    // Stop has no target. The live beam already shows its actual heading.
+    if(stopsBeam(previewSlot)){
+      g.input.preview=null
+      return
+    }
     const dragTarget=portraits.target
     g.input.autoAim=!raw&&!dragTarget
     if(previewSlot===3&&common==='smite'&&dragTarget){
@@ -2605,7 +2624,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       if(p.chargingAt!=null){
         if(p.stun>g.time||p.silence>g.time)stopAim()
         else g.input.shape=cloudShape(cloudReach(p,g.time))
-      }else if(previewSlot===2)g.input.shape=ultimateShape(p,g.time)
+      }else if(previewSlot===2){
+        // During the windup the next playable cast is a Spin.
+        g.input.shape=ultimateShape(p,recastOpening(p,2,g.time)??g.time)
+      }
     }
     const keyboard=typeof aimOwner==='string'
     if(!p.hp&&g.input.freeCamera)setFreeCamera(false)
@@ -2648,7 +2670,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
     const previewing=aimOwner!=null&&!reading
     if(previewing&&!keyboard)updatePreview(gesture)
-    const followAim=previewing&&settings.followSkills&&!portraits.target&&(keyboard?!!mouseAim:!!gesture)
+    const followAim=previewing&&!stopsBeam(previewSlot)&&settings.followSkills&&!portraits.target&&(keyboard?!!mouseAim:!!gesture)
     // Match the projection on screen until the first frame back, including
     // pointer events and catch-up ticks after the shortcut was released.
     if(g.input.camera?.hero)heldView??={...view.aim(view.width/2,view.height/2),steering,beam:p.beam}
@@ -2788,7 +2810,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     // when the passive icon forces the queue cue out of the effects strip.
     const combined=shotHint&&delay&&prompt.queueSlot!=null&&shotHint+'\n'+delay
     const terrain=previewing&&!keyboard&&!prompt?.text&&terrainWarning?.text
-    const aimForecast=lostAim||attackAim||combined||delay||terrain||failed||shotHint||itemHint||smiteError||commonHint||(heldSkill?.dataset.block?heldSkill.dataset.aidHint:undefined)
+    const follow=heldRecast&&heldSkill&&!keyboard&&!prompt?.text&&heldSkill.dataset.recastHint
+    const aimForecast=lostAim||attackAim||combined||delay||terrain||failed||follow||shotHint||itemHint||smiteError||commonHint||(heldSkill?.dataset.block?heldSkill.dataset.aidHint:undefined)
     const channeling=p.teleport||laneTravel()
     if(recallPrompt){
       const prompt=p.hp&&!p.recall&&!channeling?channelHint('recall'):''

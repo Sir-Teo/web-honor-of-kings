@@ -1,4 +1,6 @@
-import {recastMode} from './recast.js'
+import {recastMode,recastOpening} from './recast.js'
+import {tenthsLeft} from './match-clock.js'
+import {starburn} from './ying-timing.js'
 
 // Stable objects let the HUD change text and images only when a skill
 // changes form. A free cast and Legacy can be active at the same time.
@@ -12,6 +14,25 @@ const followUps={
   stop:{mode:'stop',label:'Stop',action:'stop the beam',name:'Stop Blazing Brilliance',
     tags:['End beam'],description:'End the beam to move again. You keep control immunity while the shield lasts.'}
 }
+
+const openings={538:followUps.circle,142:followUps.stop,110:followUps.burst}
+
+export function nextRecast(p,i,t){
+  const at=recastOpening(p,i,t)
+  if(at==null)return
+  const {label}=openings[p.hero.id],wait=tenthsLeft(at,t)+'s'
+  return {label,wait,hint:label+' in '+wait}
+}
+
+export function recastHint(p,mode,t){
+  if(!mode||mode==='free')return ''
+  const label=followUps[mode].label
+  if(mode==='burst')return label+' · '+arrowCount(p.volley.left)
+  const end=mode==='stop'?p.beam:mode==='circle'?p.star.start+starburn.back:p.star.until
+  return label+' · '+tenthsLeft(end,t)+'s left'
+}
+
+export const arrowCount=n=>n+(n===1?' arrow':' arrows')
 
 const thunder=[0,1].map(i=>{
   const icon='assets/skills/537-'+i+'-legacy.png'

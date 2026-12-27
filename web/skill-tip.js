@@ -189,7 +189,7 @@ export function skillTip(g,dock,casts,upgrades,shadow,basic,taps,signal){
     const i=index,button=control(i)
     // Inspection hides the aiming caption. Keep live warnings in sync
     // with the button even between the slower general HUD updates.
-    const hint=i===3?button.dataset.blocked||button.dataset.damage:(button.dataset.block&&button.dataset.aidHint)||button.dataset.manaHint
+    const hint=i===3?button.dataset.blocked||button.dataset.damage:(button.dataset.block&&button.dataset.aidHint)||button.dataset.manaHint||button.dataset.recastHint
     if(!refresh&&!panel.hidden&&hint===lastHint)return
     if(owner.hidden||!touch&&(!allowed||!keyboard&&!owner.matches(':hover')))return hide()
     lastHint=hint

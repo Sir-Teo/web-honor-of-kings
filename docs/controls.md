@@ -420,7 +420,9 @@ Release a ready skill during a short dash, stun or silence and its button reads 
 - **Cancel or replace.** Tap **Cancel** before the skill fires. Drag off the button to keep the cast. On desktop, right-click or press **Esc**. You can also tap Attack, press **X** or pause to clear the cast. Steering keeps a skill waiting through a short disable. A new skill replaces it.
 - **Aim again after losing sight.** A marked enemy that disappears, even briefly, cannot hand the skill to another enemy. If you’re still aiming, move the cursor or drag again to pick a new target. A lost target after release cancels the queued cast without spending mana or starting its cooldown.
 
-The game checks the target, mana, cooldown and skill form before firing. For example, a queued Spin expires when Ying starts her return. Release Sweep during the return to launch it on landing. Garuda can queue Burst at zero MP while arrows remain.
+The game checks the target, mana, cooldown and skill form before firing. If the current lock would outlast a follow-up, you’ll see a warning such as **Spin may expire** while aiming and **At risk** on the queued button. Clearing the lock early can save the cast. Otherwise **Recast ended** confirms its cancellation.
+
+Keep holding Ying’s Spin as she starts her return and the aim changes to Sweep. Release Sweep during the return to launch it on landing. A Spin you already queued expires at the switch. Garuda can queue Burst at zero MP while arrows remain.
 
 The [S20 control change](https://www.taptap.cn/moment/30012035009875114) describes discarding a pending skill during hard control longer than half a second. This browser uses a single 0.5-second window for remaining control and the end of movement skills. It leaves immediate combos and control breaks available. This timing is an adaptation.
 
@@ -730,11 +732,16 @@ A press briefly shrinks the icon and rank ring. The touch target, upgrade button
 | Number and moving pointer | Time until the skill is ready. [Skill Cooldown Decimals](#battle-information) shows tenths during the last five seconds. |
 | **MP** | The cooldown has ended. You still need more mana to cast. |
 | **Queued** | Your cast is waiting for a lock or movement to end. The original timer keeps running. |
+| **Spin**, **Stop** or **Burst** with a countdown | Time until the free follow-up opens. You can hold to aim now. |
 | Cyan outer ring | Time left to scatter Garuda’s arrows, stop Angela’s beam or recast Ying’s Starburn. The ring resets when Spin changes to Sweep. |
 | Blue cooldown ring | Progress since the original cast. A refund advances it immediately. A free recast hides it until the follow-up ends. |
 | Lock and level | Gain the indicated level to unlock the skill, then spend a point. |
 
 Hold a skill to see the remaining cooldown or how much more mana you need. **Need 1 more MP** also covers a shortfall of less than one point. The cue updates as you regenerate mana. You can check the same amount in the skill details or under **Pause → Skills**. Free follow-ups keep their usual controls at zero mana.
+
+Ying’s Spin and Angela’s Stop open 0.5 seconds after the original cast. Garuda’s Burst opens after 1 second. On touch, you can keep holding through that countdown without opening skill details. Lifting early leaves the follow-up available to try again. If the follow-up expires while you aim, lift and press again to start a new ultimate, even with cooldowns off in Practice.
+
+Burst shows how many arrows you can still scatter. The browser spreads 90 shots over the volley in the exported action timing. The final arrow fires at 5.30 seconds and closes Burst, just before the 5.35-second animation ends.
 
 If you release too soon, **Cast blocked** shows the remaining wait or missing mana. A failed cast won’t fire later. Try again once the skill is available. If you see **Release to queue** during a short stun or recovery, lifting will reserve the cast.
 

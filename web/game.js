@@ -41,7 +41,7 @@ import {tickEnemyCast} from './practice-cast.js'
 import {comboAction} from './skill-combos.js'
 import {comboContact,updateTiming} from './combo-timing.js'
 import {defenseMultiplier} from './mitigation.js'
-import {recastMode} from './recast.js'
+import {recastMode,recastOpening} from './recast.js'
 import {difficulty,manualHero,needsRetreat} from './difficulty.js'
 import {directionalDash} from './dash.js'
 import {recoverSwing,swingWalkTime,cancelBasicWindup,striking} from './attack-motion.js'
@@ -1892,7 +1892,7 @@ export class Match{
       return true
     }
     if(!alive(u)||controlLock(u,t,'skill')||u.beam>t||!u.ranks[i])return false
-    if(motionBlocksSkill(u,i,t))return false
+    if(motionBlocksSkill(u,i,t)||recastOpening(u,i,t)!=null)return false
     if(id===110&&i===2&&u.volley){
       const released=scatter(this,u)
       if(released&&this.practice)comboAction(this,u,'3')

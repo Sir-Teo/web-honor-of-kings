@@ -2,9 +2,10 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {skillForm,skillTitle} from '../web/skill-form.js'
+import {skillForm,skillTitle,nextRecast,recastHint} from '../web/skill-form.js'
 import {skillSummary} from '../web/skill-details.js'
 import {skillReport} from '../web/skill-report.js'
+import {statusList} from '../web/status-list.js'
 import {castInstructions} from '../web/match-keys.js'
 
 function cast(id,slot=2){
@@ -50,7 +51,7 @@ test('Burst reports the remaining arrows and their original damage after a build
   assert.equal(report().state,'Active')
   const left=u.volley.left
   u.magic=500
-  assert.match(summary(),/Recast · 0 MP · 4.0s left · 78 arrows left · 54 per arrow/)
+  assert.match(summary(),/Recast · 0 MP · 3.9s left · 78 arrows left · 54 per arrow/)
   step(9)
   assert.ok(u.volley.left<left)
   assert.ok(summary().includes(u.volley.left+' arrows left · 54 per arrow'))
@@ -99,4 +100,45 @@ test('Legacy artwork and Resolve eligibility change independently of the base co
   assert.equal(u.resolve,0)
   assert.equal(u.cd[0],cooldown)
   assert.equal(form(),undefined)
+})
+
+test('the opening countdown gives the first free tick even when mana is exhausted',()=>{
+  for(const [id,label,ticks] of [[142,'Stop',15],[538,'Spin',15],[110,'Burst',30]]){
+    const {g,u,form,step,summary,report}=cast(id)
+    for(let n=0;n<ticks;n++){
+      u.mana=0
+      const next=nextRecast(u,2,g.time)
+      assert.equal(next.label,label)
+      assert.equal(next.wait,(Math.ceil((ticks-n)/3)/10).toFixed(1)+'s')
+      assert.equal(form(),undefined)
+      assert.ok(summary().includes(next.hint+' · Recast · 0 MP'))
+      assert.doesNotMatch(summary(),/Need|Ready/)
+      assert.equal(report().state,'Active')
+      assert.equal(g.cast(u,2),false)
+      step(1)
+    }
+    u.mana=0
+    const end=u.cd[2]
+    assert.equal(nextRecast(u,2,g.time),undefined)
+    assert.equal(form().label,label)
+    assert.ok(g.cast(u,2))
+    assert.deepEqual([u.cd[2],u.mana],[end,0])
+  }
+})
+
+test('Burst closes with the last arrow, even though the wings remain open',()=>{
+  const {g,u,form,step,summary}=cast(110)
+  step(158)
+  assert.equal(u.volley.left,1)
+  assert.equal(recastHint(u,form().mode,g.time),'Burst · 1 arrow')
+  const arrows=()=>statusList(g).find(e=>e.key==='arrows')
+  assert.equal(arrows().label,'1 arrow')
+  assert.equal(arrows().end,u.volley.start+5.3)
+  assert.match(summary(),/0.1s left · 1 arrow left/)
+  step(1)
+  assert.ok(u.volley.end>g.time)
+  assert.equal(u.volley.left,0)
+  assert.equal(arrows(),undefined)
+  assert.equal(form(),undefined)
+  assert.equal(g.cast(u,2),false)
 })

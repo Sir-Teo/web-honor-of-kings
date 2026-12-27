@@ -4047,6 +4047,15 @@ button.ally::before,.teamPairs button[data-side]::before{
   filter:grayscale(1) brightness(.65);
   outline:2px solid #f5a5a5;outline-offset:-3px
 }
+.battle #dock .spell:has(>span[data-recast-wait]) img{opacity:.4}
+.battle #dock .spell:has(>span[data-recast-wait]) .skillLabel{display:none}
+.battle #dock .spell>span[data-recast-wait]{
+  display:block;font-size:clamp(10px,.85em,14px);font-weight:bold;line-height:1.05;
+  color:#f3faff;text-shadow:0 1px 3px #021329
+}
+.battle #dock .spell>span[data-recast-wait]::after{
+  content:attr(data-recast-wait);display:block;color:#9befff;font-variant-numeric:tabular-nums
+}
 .battle #dock .spell[data-queued]{
   filter:none;outline:2px solid #ffe496;outline-offset:1px;box-shadow:0 0 12px #ffd985
 }

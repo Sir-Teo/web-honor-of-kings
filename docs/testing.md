@@ -214,6 +214,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Smite during boss fights, including crossing targets, final swipes, lost vision, expired targets and Teleport protection | `node tests/smite-release.cjs` and `node --test tests/common.test.js` |
 | Arthur and Dian Wei aim through crossings, lost targets, empty previews, final swipes and tap releases in Chrome | `node tests/leap-release.cjs` and `node --test tests/skill-buffer.test.js` |
 | Mana shortfalls during aim and inspection, cooldown expiry before mana recovery, cast rejection, retry and the delayed ready effect | `node --test tests/skill-tip.test.js`, `node tests/skill-mana.cjs`, `WEBGL=1 node tests/skill-mana.cjs` |
+| Free follow-up countdowns, last arrow, queued cast expiry, early cleanse and lifting after a cooldown reset | `node --test tests/recast.test.js tests/skill-form.test.js tests/skill-buffer.test.js`, `node tests/recast-input.cjs`, `WEBGL=1 node tests/recast-input.cjs` |
 | Queued skills, release timing and cancellation | `node tests/skill-buffer.cjs`, `node tests/skill-modes.cjs`, `node tests/skill-wait.cjs` |
 | Enemy cast timing, aim, repeat, interruptions and a Shroud block in Recent hits | `node --test tests/practice-cast.test.js`, `node tests/practice-cast.cjs` |
 | Practice speed, single ticks, quick taps between draws, two-finger input and projectile release | `node --test tests/match-clock.test.js`, `node tests/practice-speed.cjs` |

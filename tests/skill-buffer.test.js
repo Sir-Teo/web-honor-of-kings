@@ -688,3 +688,48 @@ test('Cancel follows a delayed cast into its approach but cannot cancel a second
   step(45)
   assert.equal(u.cd[1],0)
 })
+
+test('Practice cooldown resets cannot replace an opening ultimate or queue its replacement',()=>{
+  for(const id of [538,110,142]){
+    const {g,u,input,step}=setup(id)
+    assert.ok(requestSkill(g,2,forward))
+    const original=u.star||u.volley||u.beam
+    step(1)
+    u.cd[2]=0
+    const mana=u.mana
+    assert.equal(requestSkill(g,2,forward),false)
+    u.silence=g.time+.1
+    assert.equal(requestSkill(g,2,forward),false)
+    assert.ok(!input.bufferedSkill)
+    assert.equal(u.star||u.volley||u.beam,original)
+    assert.equal(u.mana,mana)
+  }
+})
+
+test('a follow-up expiring on the unlock tick warns before lift, then clears on a timely cleanse',()=>{
+  for(const [id,stepCount] of [[538,30],[538,117],[110,156]]){
+    for(const cleanse of [false,true]){
+      const {g,u,input,step}=setup(id)
+      assert.ok(requestSkill(g,2,forward))
+      step(stepCount)
+      u.mana=0
+      u.silence=g.time+.065
+      assert.ok(!skillDelay(g,2).expires)
+      u.silence=g.time+.1
+      assert.equal(skillDelay(g,2).expires,true)
+      assert.ok(requestSkill(g,2,forward))
+      assert.equal(skillWait(g).expires,true)
+      step(1)
+      if(cleanse)u.silence=0
+      step(2)
+      assert.equal(input.bufferedSkill,null)
+      if(cleanse){
+        assert.equal(g.pursuitHint,null)
+        assert.equal(id===538?u.stacks:u.volley,id===538?2:null)
+      }else{
+        assert.equal(g.pursuitHint.text,'Recast ended · Cast canceled')
+        assert.equal(id===538?u.stacks:u.volley.left,id===538?1:0)
+      }
+    }
+  }
+})

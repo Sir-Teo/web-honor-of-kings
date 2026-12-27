@@ -235,9 +235,8 @@ function roaringSun(g,u,start,v,hit,main,rank,bonus){
   if(circle){
     interruptStar(u,t)
     start.x=u.x;start.y=u.y
-  }
+  }else u.star=null
   const cast=circle?spin:sweep,{radius}=cast
-  u.star=null
   u.action=circle?'Spell3_3':'Spell3_2'
   u.busy=t+cast.recovery
   const end=circle?start:ahead(start,v,radius)

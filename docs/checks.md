@@ -88,7 +88,7 @@ Use the filename from the link in the appropriate command.
 | [Ying](heroes.md#ying) | [cloudchaser](../tests/cloudchaser.test.js) · [spear-will](../tests/spear-will.test.js) · [starburn](../tests/starburn.test.js) · [ying](../tests/ying.test.js) · [ying-motion](../tests/ying-motion.test.js) | [charge-input](../tests/charge-input.cjs) · [cloudchaser](../tests/cloudchaser.cjs) · [peacemaker](../tests/peacemaker.cjs) · [spear-preview](../tests/spear-preview.cjs) · [spear-will](../tests/spear-will.cjs) · [starburn](../tests/starburn.cjs) · [ying](../tests/ying.cjs) · [ying-aim](../tests/ying-aim.cjs) |
 
 | [Hero abilities and traits](heroes.md#hero-viewer-and-skill-previews) | [expansion](../tests/expansion.test.js) · [kits](../tests/kits.test.js) · [mages](../tests/mages.test.js) · [traits](../tests/traits.test.js) | [battle-skills](../tests/battle-skills.cjs) |
-| [Follow-up skills](controls.md#skill-buttons-and-cooldowns) | [recast](../tests/recast.test.js) · [skill-form](../tests/skill-form.test.js) | [forms](../tests/forms.cjs) · [skill-forms](../tests/skill-forms.cjs) |
+| [Follow-up skills](controls.md#skill-buttons-and-cooldowns) | [recast](../tests/recast.test.js) · [skill-form](../tests/skill-form.test.js) | [forms](../tests/forms.cjs) · [recast-input](../tests/recast-input.cjs) · [skill-forms](../tests/skill-forms.cjs) |
 
 ## Battle
 

@@ -1,4 +1,4 @@
-import {recastMode} from './recast.js'
+import {recastMode,recastOpening} from './recast.js'
 import {indicatorSlot,shape,targetedLeap,skillLockChange} from './aim.js'
 import {controlLock} from './control.js'
 import {sweepContact} from './lu-bu.js'
@@ -69,15 +69,17 @@ export function skillWait(g){
   const ticks=waitTicks(u,q.i,t,lock,q.until)
   if(!ticks)return
   const elapsed=Math.max(0,Math.round((t-(q.until-skillWindow))*tickRate))
-  return {wait:waitLabel(ticks),reason:lock||'Recovering',
+  const clock={wait:waitLabel(ticks),reason:lock||'Recovering',
     fraction:elapsed/(elapsed+ticks)}
+  if(q.follow&&recastMode(u,q.i,t+ticks/tickRate)!==q.follow)clock.expires=true
+  return clock
 }
 
 function eligible(g,u,i,until,follow){
   const t=g.time
   if(!u.hp||g.winner!==null||u.recall||u.teleport||g.portal.channel?.u===u||
      u.beam>t||!u.ranks[i]||!canFinish(u,i,t,until))return false
-  return !!follow||u.cd[i]<=t&&u.mana>=u.hero.cost[i]
+  return !!follow||u.cd[i]<=t&&u.mana>=u.hero.cost[i]&&recastOpening(u,i,t)==null
 }
 
 // A held skill can be aimed through a lock. Check the same resource and
@@ -92,7 +94,11 @@ export function skillDelay(g,i){
   const until=t+skillWindow
   const queue=eligible(g,u,i,until,follow)
   const ticks=waitTicks(u,i,t,lock,queue?until:Infinity)
-  return {reason:lock||'Recovering',queue,ticks,wait:ticks&&waitLabel(ticks)}
+  const delay={reason:lock||'Recovering',queue,ticks,wait:ticks&&waitLabel(ticks)}
+  // A cleanse can still save a short reservation. Warn when waiting
+  // out the full lock would cross into another form or lose the cast.
+  if(queue&&follow&&ticks&&recastMode(u,i,t+ticks/tickRate)!==follow)delay.expires=true
+  return delay
 }
 
 // Aim from the landing while a dash is in progress. The hammer slides
@@ -156,8 +162,9 @@ export function checkSkillRequest(g){
   const input=g.input,q=input.bufferedSkill
   if(!q)return
   const u=g.player,t=g.time,{i,portrait,until,lock,selection}=q
-  if(t>until+epsilon||u.life!==q.life||
-    q.follow!==recastMode(u,i,t)||!eligible(g,u,i,until,q.follow))return rejectSkill(g)
+  if(t>until+epsilon||u.life!==q.life||!u.hp||g.winner!==null)return rejectSkill(g)
+  if(q.follow!==recastMode(u,i,t))return rejectSkill(g,q.follow?'Recast ended':undefined)
+  if(!eligible(g,u,i,until,q.follow))return rejectSkill(g)
   // A hit or callback may have invalidated the lock earlier in this step.
   // Letting resolveCast drop it would let smart aim pick another enemy.
   const change=skillLockChange(g,q)

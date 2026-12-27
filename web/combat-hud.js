@@ -1,6 +1,7 @@
 import {secondsLeft,impactCountdown} from './match-clock.js'
 import {dispelPlan} from './dispel.js'
 import {shroudThreat,windsThreat,moonThreat} from './defensive-skills.js'
+import {recastHint} from './skill-form.js'
 import {manaHint} from './skill-cooldown.js'
 import {cooldownText} from './hud-text.js'
 import {commonSkills,commonCooldown,canUseCommon,executeTargets,hitOutcome,smiteDamage,smitePreview} from './common.js'
@@ -85,14 +86,15 @@ export function skillReadout(g,button,upgrade,i,describe){
   const locked=flag(button,'locked'),empty=flag(button,'empty')
   const extra=flag(button,'extra'),letter=flag(button,'letter')
   let available=false,blockHint,learning,resource=''
-  return (form,queued,desktop,key)=>{
+  return (form,queued,desktop,key,opening)=>{
     const learn=g.canUpgrade(p,i)
     const unlearned=!p.ranks[i]
     const mode=!!form?.mode
-    const mana=manaHint(p,i,mode)
+    const mana=manaHint(p,i,mode||opening)
     const cd=mode?0:cooldownText(p.cd[i],g.time,g.settings.skillDecimals)
     let label=''
     if(queued)label='Queued'
+    else if(opening)label=opening.label
     else if(mode)label=hero.id===538?'':form.label??'Free'
     else if(unlearned){
       const level=learnLevel(p,i)
@@ -121,6 +123,14 @@ export function skillReadout(g,button,upgrade,i,describe){
       learning=access
       if(access)button.dataset.learning=access
       else delete button.dataset.learning
+      describe(button)
+    }
+    const hint=opening?.hint||recastHint(p,form?.mode,g.time)
+    if((button.dataset.recastHint||'')!==hint){
+      if(hint)button.dataset.recastHint=hint
+      else delete button.dataset.recastHint
+      if(opening)button.firstChild.dataset.recastWait=opening.wait
+      else delete button.firstChild.dataset.recastWait
       describe(button)
     }
     if(mana!==resource){
