@@ -21,6 +21,15 @@ test('explicitly undefined APK source declarations cannot silently disappear',()
     assert.throws(()=>collectSources({},'sample.js',module),/Invalid APK sources in sample\.js#/)
 })
 
+test('a source hash cannot hide another package or a flat source map',()=>{
+  const record={key:'0123456789abcdef',sha256:'a'.repeat(64)}
+  for(const sibling of [{other:{...record,package:'1'}},{[record.key]:'b'.repeat(64)}]){
+    const actions={sources:[{...record,...sibling}]}
+    assert.throws(()=>collectSources({},'sample.js',{actions}),
+      /Unexpected APK source field .* in sample\.js#actions\.0/)
+  }
+})
+
 test('exported PNGs retain their APK crop dimensions, including rotated sprites',()=>{
   for(const [name,{atlas,stream,rect,rotation=0}] of Object.entries(manifest)){
     for(const ref of [atlas,stream])if(ref)assert.ok(manifest[ref]?.sha256,name+' references '+ref)

@@ -29,6 +29,9 @@ export function collectSources(records,file,module){
   function visit(path,entry){
     if(!entry||typeof entry!=='object'||!Object.keys(entry).length)throw Error('Invalid APK sources in '+path)
     if('key' in entry||'sha256' in entry||'package' in entry){
+      // A leaf ends traversal. Do not silently skip other sources beside its hash.
+      for(const field of Object.keys(entry))if(!['key','sha256','package'].includes(field))
+        throw Error('Unexpected APK source field '+field+' in '+path)
       add(path,entry)
       return
     }
