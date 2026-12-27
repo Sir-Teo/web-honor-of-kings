@@ -22,14 +22,18 @@ async function run(browser,width,height,line){
   },n)
   await p.addInitScript(()=>{
     localStorage.setItem('hok.preferences',JSON.stringify({leadAim:true,holdSkillInfo:false,autoAttack:false,followSkills:true}))
-    const ctx=CanvasRenderingContext2D.prototype,{fillText,strokeRect}=ctx
+    const ctx=CanvasRenderingContext2D.prototype,{fillText,strokeRect,stroke}=ctx
+    ctx.stroke=function(...args){
+      if(this.strokeStyle==='#9ffff7'&&this.getLineDash().join()==='1,5')window.lead=true
+      return stroke.apply(this,args)
+    }
     ctx.strokeRect=function(...args){
       if(this.strokeStyle==='#87efff'&&!this.getLineDash().length)window.slash=true
       if(this.strokeStyle==='#ffda72'&&this.getLineDash().length)window.launch=true
       return strokeRect.apply(this,args)
     }
     ctx.fillText=function(text,...args){
-      if(/^(Flash · )?Whirl · /.test(text))(window.timers??={})[text]=true
+      if(/^(Flash · )?(Whirl|Strike) · /.test(text))(window.timers??={})[text]=true
       if(/^((2 hits|Launch|Slash) · )?−[0-9]+ HP$/.test(text))(window.labels??={})[text]=true
       return fillText.call(this,text,...args)
     }
@@ -43,8 +47,10 @@ async function run(browser,width,height,line){
   await p.waitForSelector('#score time')
   await press('#training')
   await press('.practiceSpeed [aria-keyshortcuts="1"]')
-  async function place(){
+  const runner=charge&&(width===390||webgl)
+  async function place(moving=runner){
     await press('[data-targets]')
+    if(runner)await press(moving?'[data-motion=strafe]':'[data-motion=still]')
     await press(line?'[data-formation=line]':'[data-formation=solo]')
     await p.getByText(line?'3 targets · Mid Lane':'Solo target · Mid Lane',{exact:true}).waitFor()
     await p.waitForSelector('#practiceStep:visible')
@@ -86,15 +92,23 @@ async function run(browser,width,height,line){
       await step(4)
       await settle()
       assert.match(await attack.getAttribute('aria-description'),/Charged strike · Wukong · 0\.3s windup/)
+      assert.match(await attack.getAttribute('aria-description'),/Silence on hit/)
+      assert.ok(await p.evaluate(()=>window.timers?.['Strike · 0.3s']))
+      if(runner)assert.ok(await p.evaluate(()=>window.lead))
       await capture('strike')
       await press('#attack')
-      await step(10)
+      await step(4)
+      await settle()
+      assert.match(await attack.getAttribute('aria-description'),/Wukong · Strike · 0\.20s/)
+      assert.ok(await p.evaluate(()=>window.timers?.['Strike · 0.20s']))
+      await capture('windup')
+      await step(6)
       await settle()
       assert.doesNotMatch((await attack.getAttribute('aria-description'))||'',/Charged strike/)
       await capture('hit')
       await step(42)
       await press('#training')
-      await place()
+      await place(false)
       await step(6)
       if(touch){
         const walk=await skillGesture(p,p.locator('#stick'),true)

@@ -706,6 +706,10 @@ Hold Arthur’s **Valiant Charge** to check whether he’ll dash on release. **N
 
 After either release, use **Attack** within 3 seconds. The arrow shows where Arthur will stop and the gold ring marks the target. The strike takes 0.3 seconds to connect. If you queue the skill during **Might of Excalibur**, the preview checks the landing point. **Lead moving targets** uses recent visible steps to estimate who will be in range when Arthur can act.
 
+With **Attack timing meter** on, **Strike · 0.3s** shows the windup against an enemy hero. After Arthur starts the swing, the badge counts down to contact. **No silence** means the enemy has control immunity. A regular shield can absorb the damage and still let the silence through. If the strike breaks Angela’s beam shield, she can lose control immunity on that same hit.
+
+With **Lead moving targets** on, a diamond estimates where the hero will be when the sword falls. **Leaving range** warns that a queued attack could lose its target before Arthur starts. **Miss** means the hero could escape the sword after Arthur commits to his landing. A turn or sudden change in speed can change either prediction.
+
 As Arthur, hold **Whirling Strike** to see which visible enemies are in the opening circle. The damage badge shows the first hit only. If you queue the skill during a charge or leap, the circle moves to your expected landing. The health bar includes the earlier strike. **Lead Aim** uses visible movement to estimate who will be inside when you land.
 
 While the shields orbit, each nearby enemy hero has a separate countdown. **Shroud** or **Immune** means the next contact is likely to be blocked. **Mark** means Holy Mark can still deal magic damage through physical immunity. Aim **Flash** to see the circle at your landing. A new target can take a hit sooner than one you just struck, even when both are inside the same circle.

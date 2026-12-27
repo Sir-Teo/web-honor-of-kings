@@ -15,33 +15,43 @@ export function afterPrecisionLift(g){
   return scene
 }
 
-// Simulate a tap against a stationary target. Live input can take this
+// Simulate a tap against a stationary or tracked target. Live input can take this
 // step, while a tap from the HUD starts on the next tick. A reservation
 // must stay in reach throughout recovery. A completed flick moves once.
-export function tapPosition(g,target,at,lead=1){
+// For a tracked enemy, positions[i] is its location after i steps.
+// The player swings before enemies take their next walking step.
+export function tapPosition(g,target,at,lead=1,positions){
   const {player:u,time:t,input:{move,flick}}=g
   const held=move.x||move.y,dir=held?move:lead&&flick
   const reach=g.attackReach(u,at)
-  if(!dir)return dist(u,target)<=reach?u:null
+  if(!dir){
+    const inside=positions?positions.every(v=>dist(u,v)<=reach):dist(u,target)<=reach
+    return inside?u:null
+  }
   const point={x:u.x,y:u.y},last=Math.round((at-t)*tickRate)
   for(let i=lead;i<=last;i++){
     const time=advanceTime(t,i/tickRate)
+    const current=positions?.[i-1]??target
     // A ready attack takes precedence over a step out of range. With
     // chase while moving enabled a held button fires in place. A
     // released reservation takes the last step if it stays in reach.
-    if(i===last&&dist(point,target)<=reach){
+    if(i===last&&dist(point,current)<=reach){
       const chasing=g.input.bufferedAttack?g.input.attack:i===lead
       if(chasing&&g.settings.chaseWhenMove&&chaseGap(g.settings.chase)&&
          !g.input.precision&&!g.input.aiming&&!g.input.preview)return point
       const next={x:point.x,y:point.y}
       walkGround(next,dir,walkStep(g,u,dir,time,1/tickRate))
-      return dist(next,target)>reach?point:next
+      return dist(next,current)>reach?point:next
     }
     walkGround(point,dir,walkStep(g,u,dir,time,1/tickRate))
-    if(dist(point,target)>g.attackReach(u,time))return null
-    if(!held)break
+    const range=g.attackReach(u,time)
+    if(dist(point,current)>range||positions?.[i]&&dist(point,positions[i])>range)return null
+    if(!held){
+      if(positions&&positions.slice(i).some(v=>dist(point,v)>reach))return null
+      break
+    }
   }
-  return dist(point,target)<=reach?point:null
+  return dist(point,positions?.at(-1)??target)<=reach?point:null
 }
 
 export function tapRangeRisk(g,target){

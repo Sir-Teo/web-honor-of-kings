@@ -1,6 +1,6 @@
 import {damageDirections} from './damage-direction.js'
 import {echoGuide,drawEchoGuide} from './echo-guide.js'
-import {chargeStrikeGuide} from './charge-aim.js'
+import {chargeStrikeGuide,chargeStrikeTimer} from './charge-aim.js'
 import {whirlAim,whirlTimers} from './whirl-aim.js'
 import {advanceAim,drawAdvance} from './advance-aim.js'
 import {tempestAim,drawTempest} from './tempest-aim.js'
@@ -2388,6 +2388,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       game.input.shape===shape(player.hero,3,'flash')&&!game.replay&&canUseCommon(game,player)&&flashLanding(player,game.input.preview)
     const charge=game.input.chargeGuide
     const strikeGuide=player.hero.id===166?chargeStrikeGuide(game,hidden):undefined
+    const strikeTimer=player.hero.id===166?chargeStrikeTimer(game,hidden,strikeGuide):undefined
     const whirl=whirlAim(game,hidden),rotations=whirlTimers(game,hidden,flashPoint)
     const threats=threatSnapshot(t,flashPoint,leap??vault)
     const {tower,pit}=threats
@@ -2995,6 +2996,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(vault?.track)markStride(vault.target,vault.impact,true)
     const trails=shotGuide?.trails||judgment?.trails||leapHit?.trails||tempest?.trails||whirl?.trails||charge?.trails
     if(trails)for(const {target,p,inside} of trails)markStride(target,p,inside)
+    if(strikeTimer&&strikeTimer.point!==strikeTimer.target)
+      markStride(strikeTimer.target,strikeTimer.point,!strikeTimer.miss)
     if(groundAim&&(game.settings.groupAim||game.settings.leadAim)&&groundSpell(player.hero,spec))
       areaHighlights(game,spec,previewCenter(game,spec,aim),hidden,markHero,markStride)
     if(aim&&!game.input.cancel&&!game.input.castError&&!game.replay&&player.hp&&
@@ -3701,7 +3704,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         ctx.restore()
       }
     }
-    if((strikeGuide||(player.hero.id===193||player.hero.id===167)&&player.empowered>t)&&!hidden.has(player)&&!aim&&!preview&&!game.input.precision){
+    if((strikeGuide?.landing||(player.hero.id===193||player.hero.id===167)&&player.empowered>t)&&!hidden.has(player)&&!aim&&!preview&&!game.input.precision){
       const staff=player.hero.id===167
       const guide=strikeGuide??(staff?staffGuide(game,hidden):tempestGuide(game,hidden))
       const start=strikeGuide?.origin??player,origin=screen(start)
@@ -3714,7 +3717,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         const reach=Math.hypot(v.x,v.y)
         ctx.globalAlpha=.6
         if(reach>.25)drawAim(ctx,origin,s,aspect,{kind:'dash',reach,landing},v,start)
-        if(target)ring(...screen(target),s*1.25,'#ffda72',2)
+        if(target&&!strikeTimer)ring(...screen(target),s*1.25,'#ffda72',2)
       }
       ctx.restore()
     }
@@ -4036,7 +4039,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         groundLabel(ally,'Blast','#ffab98',1.35*s)
       }
     }
-    if(rotations){
+    if(rotations||strikeTimer){
       // The next target's feet can sit directly under the Flash arrow.
       // Reserve all the contact rings before placing the first timer.
       const taken=occupied.concat(barControls),labels=[]
@@ -4044,17 +4047,21 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         const [x,y]=hudPoint(point)
         taken.push({left:x-s,right:x+s,top:y-1.65*s,bottom:y+.75*s})
       }
-      if(flashPoint){
+      if(flashPoint&&rotations){
         ring(...screen(flashPoint),s*rotations.radius,'#93ffe2',2)
         reserve(flashPoint)
       }
       reserve(player)
       for(const bar of sorted)if(bar.body)taken.push(bar.body)
-      for(const {target,label,color} of rotations.timers){
+      if(strikeGuide?.landing)reserve(strikeGuide.landing)
+      if(strikeTimer)reserve(strikeTimer.point)
+      const timers=rotations?.timers??[]
+      for(const timer of strikeTimer?[strikeTimer,...timers]:timers){
+        const {target,label,color}=timer
         const [x,y]=hudPoint(target)
         if(x<0||x>w||y<0||y>h)continue
         reserve(target)
-        ring(...screen(target),s*1.25,color,1.5)
+        if(timer===strikeTimer||target!==strikeTimer?.target)ring(...screen(target),s*1.25,color,1.5)
         labels.push({x,y,text:label,color})
       }
       // Draw all leader lines below the badges when several heroes stack.
@@ -4072,7 +4079,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     return {healing,healingAim,smiteAim,smiteIdle,timing,finish,pursuit,flashGuide:flashPoint&&landingPlan,
       whirlHint:whirl?.description??(!flashPoint?rotations?.description:undefined),
       whirlFlash:flashPoint?rotations?.description:undefined,
-      brandHint:brand?.description,strikeGuide,dashHint:tempest?.description??advance?.description,
+      brandHint:brand?.description,strikeGuide:strikeTimer??strikeGuide,dashHint:tempest?.description??advance?.description,
       vaultHint:vaultHit?.label?vaultHit.label+' · '+vaultHit.hint:vaultHit?.hint,
       echoHint:echo?.hint,shotHint:longShot?.forecast?shotCaption(longShot.forecast):blast?.hint??leapHit?.hint??vaultHit?.hint??brand?.hint??tempest?.hint??advance?.hint??whirl?.hint??charge?.hint??echo?.hint}
   }
