@@ -1,10 +1,11 @@
 import {coversStrike} from './strike-shapes.js'
 import {markLaunch} from './control.js'
 import {controlDuration} from './boots.js'
+import {advanceTime} from './match-clock.js'
 import {contact} from './impact-audio.js'
 import {basicHit} from './weapons.js'
 import {clawShape,clawArea,clawStart,clawContact,clawRecovery,slamContact,slamRadius,slamForward,slamRecovery,
-  spinStart,spinDuration,spinEnd,spinInterval,spinRadius,spinTicks,mechPulseAt,slowEvery,empowerDuration,ahead} from './mech-timing.js'
+  spinStart,spinDuration,spinEnd,spinInterval,spinRadius,spinTicks,mechPulseAt,slowingPulse,empowerDuration,ahead} from './mech-timing.js'
 import {restore,shieldTotal} from './kits.js'
 import {blockSkill} from './wukong.js'
 import {disable} from './rewards.js'
@@ -55,7 +56,7 @@ function impact(g,u,e,i,cast,slow=false){
       disable(g,u,e,t+duration,'stun',cast)
       if(!structure&&!i)markLaunch(e,t,1)
     }else if(slow&&!structure){
-      e.mechSlow=t+.5*controlDuration(e,t)
+      e.mechSlow=advanceTime(t,.5*controlDuration(e,t))
       e.mechRate=mechSlow(u)
     }
   }
@@ -107,7 +108,7 @@ export function advanceMech(g,u){
     for(const e of mechContacts(g,u,0,null,jump))impact(g,u,e,0,jump)
   }
   while(spin&&spin.count<spinTicks&&t>=mechPulseAt(spin,spin.count)){
-    const slow=spin.count%slowEvery===0
+    const slow=slowingPulse(spin.count)
     spin.count++
     g.effect('ring',u,u,'#8ffaff',spinPulseDuration,spinRadius).mech=true
     for(const e of mechContacts(g,u,2))impact(g,u,e,2,spin,slow)

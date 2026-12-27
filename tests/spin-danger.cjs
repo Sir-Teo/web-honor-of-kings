@@ -38,7 +38,7 @@ async function check(browser,width,height,id,own=false){
   },canvas)
   await p.goto(url)
   await press('#solo')
-  const pick=own?'Wuyan':hammer?'Consort Yu':'Wukong'
+  const pick=own?(hammer?'Wuyan':'Liu Shan'):hammer?'Consort Yu':'Wukong'
   await press('.roster button:has-text("'+pick+'")')
   await press('#practice')
   await press('.opponents [value="'+(own?167:id)+'"]')
@@ -54,7 +54,21 @@ async function check(browser,width,height,id,own=false){
     await new Promise(requestAnimationFrame)
     return [...guides]
   },n)
-  if(own){
+  if(own&&!hammer){
+    await press('[data-targets]')
+    await press('[data-formation=line]')
+    await p.waitForSelector('#practiceStep:visible')
+    const description=()=>p.getAttribute('.spell.s2','aria-description')
+    await press('.spell.s2')
+    assert.ok((await step(17)).includes('6 pulses left'))
+    assert.match(await description(),/Spin 0\.03s · 15% slow · 6 pulses left · .*15% slow · −\d+ HP/)
+    await capture('slow')
+    assert.ok((await step(1)).includes('5 pulses left'))
+    assert.match(await description(),/Spin 0\.5s · 5 pulses left · .*Pulse · −\d+ HP/)
+    assert.ok((await step(74)).includes('1 pulse left'))
+    assert.deepEqual(await step(1),[])
+    assert.doesNotMatch(await description()||'',/pulses? left/)
+  }else if(own){
     await press('#resume')
     await press('.spell.s2')
     assert.ok((await step(4)).includes('8 pulses left'))
@@ -117,6 +131,6 @@ async function check(browser,width,height,id,own=false){
 ;(async()=>{
   const browser=await launch()
   try{
-    for(const size of [[1280,720,117],[568,320,114],[390,844,117],[844,390,117,true],[1280,720,117,true]])await check(browser,...size)
+    for(const size of [[1280,720,117],[568,320,114],[390,844,117],[844,390,117,true],[1280,720,117,true],[568,320,114,true],[844,390,114,true]])await check(browser,...size)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

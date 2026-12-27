@@ -576,7 +576,7 @@ The APK’s English help describes the release rule. Its buffer demonstration us
 
 Hold a supported spell to see a dotted path from a visible hero to their estimated position at first impact. A cyan diamond means your aim covers that position. A coral diamond means they could escape. The estimate uses recent visible steps and follows walls. It resets when you lose sight of the hero. A sudden turn, stop or change in speed can still make a shot miss.
 
-Lead works with Wang Zhaojun’s three spells, **Honeysweet Breeze**, **Arrows of Gold**, **Blowfish Grenade**, **Shark Cannon**, **Earworm**, **Time Bomb**, **Time Lapse**, **Divine Judgment**, **Shock and Awe**, **Hurricane Hammer**, **Afterglow**, **Burning Sun Arrow**, **Blossoming Fan**, **Vortex Brand**, **Burst Ram**, **Soul Impact**, **Oak Bolt**, **Scorching Barrage** and **Chaos Cinders**. When possible, the browser tries to cover both a stop and a continued run. For Shock and Awe, Wuyan can only rotate the landing point. With Group aim also on, an unlocked tap can favor several projected hits. Try [moving targets in Practice](setup.md#mid-lane-targets).
+Lead works with Wang Zhaojun’s three spells, **Honeysweet Breeze**, **Arrows of Gold**, **Blowfish Grenade**, **Shark Cannon**, **Earworm**, **Time Bomb**, **Time Lapse**, **Divine Judgment**, **Shock and Awe**, **Hurricane Hammer**, **Take It for a Spin**, **Afterglow**, **Burning Sun Arrow**, **Blossoming Fan**, **Vortex Brand**, **Burst Ram**, **Soul Impact**, **Oak Bolt**, **Scorching Barrage** and **Chaos Cinders**. When possible, the browser tries to cover both a stop and a continued run. For Shock and Awe, Wuyan can only rotate the landing point. With Group aim also on, an unlocked tap can favor several projected hits. Try [moving targets in Practice](setup.md#mid-lane-targets).
 
 Turn on **Settings → Skills → Group aim on tap** to try to catch several visible enemy heroes with one skill. Hold the skill still to check coverage, then release. Drag to choose a different spot. A portrait selection, target lock or mouse aim keeps its usual placement. The setting starts off.
 
@@ -613,6 +613,10 @@ Try **Hurricane Hammer** against **Practice → Targets → Line**. Hold the ult
 **Hammer** counts down to the next hit. Each HP label covers just that pulse. **Edge** deals 50% more damage than **Inner**. The eight pulses land 0.4 seconds apart. The browser estimates the stronger band as the last half unit of the 3.5-unit radius.
 
 A range such as **−760–1160 HP** means petrification could trigger Ice Armor before the hit. The health bar shades the lower loss. **KO possible** means that shield could save the target. The game rolls for petrification only on impact.
+
+For **Liu Shan**, hold **Take It for a Spin** to preview the first hit. The six pulses start after 0.6 seconds and land half a second apart. The first, third and fifth can slow enemies. Each hero’s label shows the next pulse’s estimated HP loss and any slow that would apply.
+
+Steer or aim Flash to see where the next pulse will reach. With **Lead** on, the guide follows visible runners. If **Robo Smash** or the **Overcharge** slam will hit first or on the same tick, HP estimates wait for that attack to resolve. The damage ring clears after the sixth hit while the animation finishes.
 
 For **Xiao Qiao**, hold **Honeysweet Breeze** to see which heroes the whirlwind can launch and how much HP they could lose. The countdown includes time spent waiting to cast. With **Lead** on, the guide follows visible movement through all six checks, including enemies who enter after the whirlwind opens. Drag to place the circle yourself. After release, the countdown follows the next predicted hit and each hero’s label clears after contact.
 

@@ -31,7 +31,7 @@ import {barrageDanger} from './barrage-danger.js'
 import {cinderDanger} from './cinder-danger.js'
 import {cinderFrames,cinderHits} from './cinder-contacts.js'
 import {spinDanger} from './spin-danger.js'
-import {spinFrames,spinPower} from './spin-contacts.js'
+import {mechSpinGuide} from './mech-spin-aim.js'
 import {hurricaneHammer,spinPulses} from './wuyan.js'
 import {remainingPulses,fieldContact,cudgelLabel,groundPulse} from './pulse-fields.js'
 import {fieldWarning,pulseCaption} from './field-danger.js'
@@ -45,7 +45,7 @@ import {drawImpact} from './impact-art.js'
 import {fieldName,groundWarning} from './ground-danger.js'
 import {landingGuide} from './flash-danger.js'
 import {magmaRadius,magmaMiddle,magmaCenter,tremorRadius,tremorCenter} from './lian-po-timing.js'
-import {mechPose,spinStart,spinRadius,slamRadius} from './mech-timing.js'
+import {mechPose,spinStart,spinRadius,spinTicks,slamRadius} from './mech-timing.js'
 import {gaoRecovery,strikeLaunch,gaoCastElapsed} from './gao-motion.js'
 import {flashLine} from './flash-combo.js'
 import {beamWarning} from './beam-danger.js'
@@ -1694,24 +1694,14 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       }
       if(spinAim&&dist(spinAim.plan.center,player)>1e-8){
         const point=screen(spinAim.plan.center)
-        ring(...point,hurricaneHammer.reach*s,'#a2ffed',2)
-        ring(...point,hurricaneHammer.inner*s,'#ffdc86',1.5)
+        const wuyan=spinAim.plan.spec===hurricaneHammer
+        ring(...point,(wuyan?hurricaneHammer.reach:spinRadius)*s,'#a2ffed',2)
+        if(wuyan)ring(...point,hurricaneHammer.inner*s,'#ffdc86',1.5)
       }
-      if(player.hurricane){
-        spinHint=spinAim?.pulses??pulseLabel(spinPulses-player.hurricane.count)
+      if(player.hurricane||player.mechSpin?.count<spinTicks){
+        const left=player.hurricane?spinPulses-player.hurricane.count:spinTicks-player.mechSpin.count
+        spinHint=spinAim?.pulses??pulseLabel(left)
         labels.push(spinHint)
-      }else if(player.mechSpin){
-        const frames=spinFrames(game,player)
-        if(frames){
-          const first=frames[0]
-          for(const h of game.heroes){
-            if(h.team===player.team||hidden.has(h)||!h.hp||h.untargetableUntil>first.at||
-              h.invulnerable>first.at||h.immune>first.at)continue
-            if(spinPower(first,h))ring(...screen(h),s*1.2,'#a3ffed',1.5)
-          }
-          spinHint=pulseLabel(frames.length)
-          labels.push(spinHint)
-        }
       }
     }
     if(reflection)labels.push(reflection)
@@ -2449,8 +2439,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const strikeGuide=player.hero.id===166?chargeStrikeGuide(game,hidden):undefined
     const strikeTimer=player.hero.id===166?chargeStrikeTimer(game,hidden,strikeGuide):undefined
     const iceAim=!impact&&player.hero.id===152?iceGuide(game,hidden,blastPlan):undefined
-    const blastAim=!impact?blastGuide(game,hidden,blastPlan,flashPoint):undefined
-    const spinAim=blastAim?.plan.spec===hurricaneHammer?blastAim:undefined
+    const mechAim=!impact&&player.hero.id===114?mechSpinGuide(game,hidden,flashPoint):undefined
+    const blastAim=!impact?mechAim??blastGuide(game,hidden,blastPlan,flashPoint):undefined
+    const spinAim=blastAim?.plan.spec===hurricaneHammer?blastAim:mechAim
     const ram=!impact&&player.hero.id===105?ramGuide(game,hidden):undefined
     const tremor=!impact&&player.hero.id===105?tremorGuide(game,hidden,jumpPlan,flashPoint):undefined
     const magma=!ram&&!impact&&player.hero.id===105?magmaGuide(game,hidden,slamPlan):undefined
@@ -2910,7 +2901,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       }
       if(!fx.arthur&&u.holyMark?.until>t)ring(x,y,2.35*s,'#ffd572',2.5)
       if(u===player&&u.charge>t&&!range)ring(x,y,chargeReach*s,'#ffdb8366',1.5)
-      if(u.mechSpin){
+      if(u.mechSpin?.count<spinTicks){
         const ally=u.team===player.team
         const winding=t<u.mechSpin.start+spinStart
         ring(x,y,spinRadius*s,ally?'#7af5ffae':'#ff735ed9',winding?1:2)
@@ -3945,7 +3936,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         const landing=player.claw&&spec===shape(player.hero,3,'flash')&&areas?.[0]?.origin
         const slot=landing||spec===shape(player.hero,1)?1:spec===shape(player.hero,2)?2:0
         if(slot)for(const e of mechTargets(game,player,slot,landing?.face||aim,landing||player)){
-          if(hidden.has(e)||e.hero&&!landing&&slot===1&&game.settings.groupAim)continue
+          if(hidden.has(e)||e.hero&&(slot===2&&mechAim||!landing&&slot===1&&game.settings.groupAim))continue
           ring(...screen(e),1.5*s,e.kind==='tower'||e.kind==='base'?'#ffda72':'#76ecff',2)
         }
       }

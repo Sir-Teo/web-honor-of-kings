@@ -4,6 +4,8 @@ import {readFileSync} from 'node:fs'
 import {Match} from '../web/game.js'
 import {protectingWinds} from '../web/traits.js'
 import {heroes} from '../web/heroes.js'
+import {shape} from '../web/aim.js'
+import {mechSpinGuide} from '../web/mech-spin-aim.js'
 import {clawStart,clawContact,mechSpeed,repairAmount,mechTargets,slamDuration,spinPulseDuration} from '../web/liu-shan.js'
 
 const skills=JSON.parse(readFileSync(new URL('../web/assets/liu-shan.json',import.meta.url)))
@@ -214,4 +216,109 @@ test('a protected hero inside Robo Smash gets one block in the recap and none du
     assert.deepEqual(g.protectionLog.map(h=>[h.result,h.cause]),[[reason,u.hero.skills[1][0]]])
     assert.deepEqual(g.fx.filter(f=>f.target===e&&f.kind==='number').map(f=>f.text),['Immune'])
   }
+})
+
+test('the spin guide follows six contacts and the slow ends exactly at the next pulse',()=>{
+  // The first hit is on tick 25. Adding 0.5 directly leaves the slow
+  // active on tick 40 because 25/30 + 0.5 rounds above 40/30.
+  const {g,u,e,frames}=scene()
+  frames(7)
+  const guide=()=>mechSpinGuide(g,new Set())
+  Object.assign(g.input,{preview:{x:1,y:0},shape:shape(u.hero,2)})
+  const seed=g.seed,held=guide()
+  assert.equal(held.plan.at,25/30)
+  assert.equal(held.contacts.get(e).label,'30% slow · −870 HP')
+  assert.equal(g.seed,seed)
+  assert.ok(!u.mechSpin)
+  g.input.preview=null
+  assert.ok(g.cast(u,2))
+  u.bonus.attack=1000
+  for(let n=0;n<6;n++){
+    const shown=guide(),hit=shown.contacts.get(e)
+    assert.equal(shown.plan.at,(25+15*n)/30)
+    assert.equal(hit.slow,n%2?0:.3)
+    assert.equal(hit.remaining,e.hp-870)
+    frames(n?14:17)
+    assert.match(guide().hint,/Spin 0\.03s/)
+    frames(1)
+    assert.equal(e.hp,hit.remaining)
+    if(n%2)assert.equal(e.mechSlow,g.time)
+    else assert.equal(e.mechSlow,(40+15*n)/30)
+  }
+  assert.equal(u.mechSpin.count,6)
+  assert.equal(guide(),undefined)
+  frames(15)
+  assert.equal(u.mechSpin,null)
+})
+
+test('spin checks physical immunity before Shroud and waits for tied strikes',()=>{
+  const {g,u,e,frames}=scene()
+  const guide=()=>mechSpinGuide(g,new Set())
+  Object.assign(e,{immune:1,shroud:2})
+  assert.ok(g.cast(u,2))
+  assert.equal(guide().contacts.get(e).label,'Pulse · Immune')
+  assert.equal(e.shroud,2)
+  frames(9)
+  assert.ok(g.cast(u,1,{x:1,y:0}))
+  assert.equal(guide().contacts.size,0)
+  frames(9)
+  assert.equal(e.shroud,2)
+  assert.equal(guide().contacts.get(e).label,'Pulse · Shroud')
+  frames(15)
+  assert.equal(e.shroud,0)
+  assert.equal(e.hp,e.max)
+})
+
+test('steering uses the last pre-impact position and Flash replaces the origin',()=>{
+  const {g,u,e,frames}=scene()
+  g.input.move={x:1,y:0}
+  assert.ok(g.cast(u,2))
+  const guide=()=>mechSpinGuide(g,new Set())
+  const shown=guide()
+  assert.ok(shown.plan.center.x>u.x)
+  const landing=mechSpinGuide(g,new Set(),{x:45,y:50})
+  assert.equal(landing.plan.slot,3)
+  assert.ok(!landing.contacts.has(e))
+  assert.equal(u.x,50)
+  frames(17)
+  assert.ok(Math.abs(u.x-shown.plan.center.x)<1e-8)
+  assert.equal(u.y,shown.plan.center.y)
+  assert.equal(guide().contacts.get(e).remaining,shown.contacts.get(e).remaining)
+  frames(1)
+  assert.equal(e.hp,shown.contacts.get(e).remaining)
+})
+
+test('Lead drops a visible runner leaving the circle and never traces hidden targets',()=>{
+  const {g,u,e}=scene()
+  assert.ok(g.cast(u,2))
+  e.observed={x:e.x,y:e.y,dx:1,dy:0,speed:3,life:e.life,at:g.time}
+  e.revealed=10
+  g.settings.leadAim=true
+  const miss=mechSpinGuide(g,new Set())
+  assert.ok(!miss.contacts.has(e))
+  assert.equal(miss.trails.find(h=>h.target===e).inside,false)
+  const hidden=mechSpinGuide(g,new Set([e]))
+  assert.ok(!hidden.trails.some(h=>h.target===e))
+  g.settings.leadAim=false
+  assert.ok(mechSpinGuide(g,new Set()).contacts.has(e))
+  g.replay=true
+  assert.equal(mechSpinGuide(g,new Set()),undefined)
+})
+
+test('a queued spin rechecks expiry and separates shield loss from slow immunity',()=>{
+  const {g,u,e}=scene()
+  u.silence=.3
+  Object.assign(e,{shield:100,shieldUntil:2,indomitable:1})
+  const guide=()=>mechSpinGuide(g,new Set())
+  g.input.bufferedSkill={i:2,life:u.life,until:.5}
+  const shown=guide()
+  assert.equal(shown.plan.at,.9)
+  assert.equal(shown.contacts.get(e).label,'Pulse · −770 HP')
+  assert.equal(shown.contacts.get(e).absorbed,100)
+  assert.equal(e.shield,100)
+  g.input.bufferedSkill.until=.2
+  assert.equal(guide(),undefined)
+  g.input.bufferedSkill.until=.5
+  g.input.bufferedSkill.life++
+  assert.equal(guide(),undefined)
 })
