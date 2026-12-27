@@ -47,7 +47,7 @@ import {directionalDash} from './dash.js'
 import {recoverSwing,swingWalkTime,cancelBasicWindup,striking} from './attack-motion.js'
 import {beginCastMotion,recoverCast} from './cast-motion.js'
 import {controlLock,expirePursuit} from './control.js'
-import {motionBlocksSkill,advanceSkill,checkSkillRequest} from './skill-buffer.js'
+import {motionBlocksSkill,advanceSkill,checkSkillRequest,castOrigin} from './skill-buffer.js'
 import {acoustics,contact,basicSound,skillContact} from './impact-audio.js'
 import {heroVoice} from './voices.js'
 import {recordLoss} from './health-loss.js'
@@ -132,7 +132,7 @@ import {advanceLuban,advanceGrenade,castLuban,suppress,strafeDuration,barrageRea
 import {advanceAfterglow,advanceSun,bowAttack,bowHit,castBow} from './hou-yi.js'
 import {advanceSweep} from './dash-sweep.js'
 import {sampleCharge} from './charge-path.js'
-import {ultimateShape,sweepOrigin,chase,trackCharge} from './ying-timing.js'
+import {ultimateShape,chase,trackCharge} from './ying-timing.js'
 import {advanceStar} from './starburn.js'
 import {castYing,spearAttack,spearForms,spearCount,chargeLevel,cloudReach,beginCharge} from './ying.js'
 import {alertFalcon,advanceGust} from './falcon.js'
@@ -1749,7 +1749,7 @@ export class Match{
     if(useLock&&(dist(u,chosen)>shape(u.hero,i).reach||chosen.invulnerable>t)){
       return {error:'Target unavailable'}
     }
-    const origin=sweepOrigin(u,i)??u
+    const origin=castOrigin(u,i,t)??u
     // Both sources are already validated. Hiding portrait buttons must
     // not disable a hero lock acquired with the precision wheel.
     const lockedAim=chosen&&(portrait||!aim||useLock)
@@ -1833,7 +1833,7 @@ export class Match{
     }else if(u===human&&target?.hero&&(pierce||groundSpell(u.hero,spec))&&
       (!aim&&(this.settings.groupAim||this.settings.leadAim)||lockedAim&&!portrait&&this.settings.leadAim)){
       if(pierce)aim=tapPiercing(this,u,target,aim||strikeFacing(u,dir(u,target)),lockedAim)??aim
-      else aim=tapArea(this,spec,target,aim||{...dir(u,target),distance:dist(u,target)},lockedAim)??aim
+      else aim=tapArea(this,spec,target,aim||{...dir(origin,target),distance:dist(origin,target)},lockedAim,origin)??aim
     }else if(id===184&&i===1&&u===human&&!portrait&&(!aim||lockedAim)){
       const group=this.settings.groupAim&&!lockedAim
       // A hero outside the ordinary search can still be reached by a bounce.

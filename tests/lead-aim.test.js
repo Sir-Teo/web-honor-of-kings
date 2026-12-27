@@ -62,6 +62,28 @@ test('all eight placements match the first live contact on a moving hero',()=>{
   }
 })
 
+test('the ground marker and tap lead both include the lock before a queued placement',()=>{
+  for(const [id,i] of [[106,1],[110,0],[112,0],[117,1],[152,0],[152,1],[152,2],[169,1]]){
+    const {g,u,v,aim}=training(id)
+    if(id===117)Object.assign(u,{x:50.4,y:49.6})
+    advance(g,6)
+    const spec=shape(u.hero,i)
+    const immediate=aim(i)
+    u.stun=g.time+.11
+    const center=aim(i)
+    const guess=groundPoint(g,v,groundDelay(u.hero,spec)+4/30)
+    let mark
+    areaHighlights(g,spec,center,new Set(),()=>{},(e,to)=>{if(e===v)mark=to})
+    assert.deepEqual(mark,guess,u.hero.name)
+    if(!spec.fixed)assert.ok(distance(center,immediate)>0,u.hero.name)
+    assert.ok(requestSkill(g,i))
+    const hp=v.hp
+    for(let n=0;n<48&&v.hp===hp;n++)advance(g,1)
+    assert.ok(v.hp<hp,u.hero.name)
+    assert.ok(distance(v,guess)<.2,u.hero.name)
+  }
+})
+
 test('a prison covers a continued run or an immediate stop and reports actual damage',()=>{
   for(const on of [false,true])for(const stop of [false,true]){
     const {g,u,v,aim}=training()

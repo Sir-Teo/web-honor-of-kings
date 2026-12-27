@@ -5,6 +5,7 @@ import {heroes} from '../web/heroes.js'
 import {shape} from '../web/aim.js'
 import {placeTargets} from '../web/practice.js'
 import {globalGuide,aimWindow} from '../web/global-aim.js'
+import {requestSkill} from '../web/skill-buffer.js'
 import {shotArrival} from '../web/shot-forecast.js'
 import {flashLanding} from '../web/common.js'
 import {dist} from '../web/kits.js'
@@ -71,6 +72,43 @@ function strafe(id){
 for(const id of [112,169]){
   const name=id===112?'Shark Cannon':'Burning Sun Arrow'
   const windup=id===112?6:9
+  test(name+' counts a held disable once in stationary and motion-assisted forecasts',()=>{
+    for(const lead of [false,true]){
+      const s=scene(id),{g,u,a,slot,step,view}=s
+      g.settings.leadAim=lead
+      const direct=view(east).hit.forecast
+      u.stun=.11
+      u.silence=.26
+      const hit=view(east).hit
+      assert.equal(tick(hit.forecast.at),tick(direct.at)+8)
+      assert.equal(hit.forecast.delay,hit.forecast.at)
+      step(3)
+      assert.equal(view(east).hit.forecast.at,hit.forecast.at)
+      g.input.preview=null
+      assert.ok(requestSkill(g,slot,east))
+      step(5)
+      if(lead)assert.equal(view().hit.at,hit.forecast.at)
+      const hp=a.hp
+      step(tick(hit.forecast.at)-9)
+      assert.equal(a.hp,hp)
+      step()
+      assert.equal(g.time,hit.forecast.at)
+      assert.ok(Math.abs(a.hp-hit.forecast.remaining)<1e-6)
+    }
+  })
+
+  test(name+' projects a visible runner through a queued launch without moving the manual bearing',()=>{
+    const s=strafe(id),{g,u,slot,step,view,aim}=s
+    u.silence=g.time+.2
+    const v=aim(),hit=view(v).hit
+    assert.ok(hit)
+    g.input.preview=null
+    assert.ok(requestSkill(g,slot,v))
+    step(6)
+    assert.equal(view().hit.at,hit.at)
+    checkImpact(s,hit)
+  })
+
   test(name+' leads taps and locks while keeping drag and portrait angles exact',()=>{
     const s=strafe(id),{g,u,a,aim,slot,view,step,shots}=s
     const v=aim()

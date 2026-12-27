@@ -10,6 +10,8 @@ import {warningClips} from '../web/assets/wuyan-warning.js'
 import {warningFrame} from '../web/wuyan-warning.js'
 import {particleFrame} from '../web/particle-frame.js'
 import {dashGuide} from '../web/dash.js'
+import {castAreas} from '../web/ground-aim.js'
+import {requestSkill} from '../web/skill-buffer.js'
 import {frameMotion} from '../web/frame-motion.js'
 import {open} from '../web/nav.js'
 import {castPose} from '../web/cast-motion.js'
@@ -180,6 +182,46 @@ test('the dash marker, 120 Hz display and actual wall slide agree with and witho
     assert.equal(u.hammerDash,null)
     if(spinning)assert.equal(u.castMotion,null)
   }
+})
+
+test('Shock and Awe keeps the same landing circle through a dash, a wall slide and an interrupted dash',()=>{
+  for(const mode of ['straight','wall','interrupt']){
+    const {g,u,frames}=scene()
+    if(mode==='wall')Object.assign(u,{x:44,y:41})
+    assert.ok(g.cast(u,0,{x:1,y:0}))
+    frames(2)
+    if(mode==='interrupt')u.stun=g.time+.12
+    const aim={x:0,y:1}
+    Object.assign(g.input,{shape:shape(u.hero,1),preview:aim})
+    const center=castAreas(g)[0].point
+    for(let n=0;n<3;n++){
+      frames(1)
+      const [outer,inner]=castAreas(g)
+      for(const ring of [outer,inner])
+        assert.ok(Math.hypot(ring.point.x-center.x,ring.point.y-center.y)<1e-6,mode)
+    }
+    g.input.preview=null
+    assert.ok(requestSkill(g,1,aim))
+    frames(3)
+    assert.ok(Math.hypot(u.quake.center.x-center.x,u.quake.center.y-center.y)<1e-6,mode)
+  }
+})
+
+test('a smart slam finds an enemy in reach of the landing point while the dash is still in progress',()=>{
+  const {g,u,e,frames}=scene(),spec=shape(u.hero,1)
+  g.settings.leadAim=g.settings.groupAim=true
+  const dir={x:1,y:0}
+  const {end}=dashGuide(g,u,0,dir,true)
+  Object.assign(e,{x:end.x+2.4,y:end.y+1.55,revealed:10})
+  assert.ok(g.cast(u,0,dir))
+  const {target,v}=g.resolveCast(u,1)
+  assert.ok(target===e)
+  Object.assign(g.input,{shape:spec,preview:v})
+  const center=castAreas(g)[0].point
+  g.input.preview=null
+  assert.ok(requestSkill(g,1))
+  frames(8)
+  assert.ok(Math.hypot(u.quake.center.x-center.x,u.quake.center.y-center.y)<1e-6)
 })
 
 test('the hammer follows the cast clock through recovery and yields to a subsequent slam',()=>{

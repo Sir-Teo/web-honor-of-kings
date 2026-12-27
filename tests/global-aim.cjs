@@ -82,6 +82,21 @@ async function run(){
         if(!local){
           assert.match(await forecast.innerText(),/^Hit in .*s · \d+ HP/)
           if(slot===2)assert.match(await forecast.innerText(),/s stun$/)
+          // The delay before firing and the total flight estimate share
+          // one timeline. A held preview must update even on a frozen tick.
+          const direct=parseFloat((await forecast.textContent()).slice(7))
+          const hint=p.locator(hasTouch?'#buffs [data-effect="castLock"]':'#castHint')
+          await p.evaluate(()=>{game.player.silence=game.time+.4})
+          await p.waitForFunction(d=>Math.abs(parseFloat(document.querySelector('#status span').textContent.slice(7))-d-.4)<.01,direct)
+          assert.match(await hint.textContent(),/Release to queue · 0.4s/)
+          if(hasTouch&&slot===1){
+            assert.match(await forecast.textContent(),/\nRelease to queue · 0.4s$/)
+            const box=await forecast.boundingBox()
+            assert.ok(box.x>=0&&box.x+box.width<=width&&box.height>=24)
+          }
+          if(process.env.CAPTURE)await p.screenshot({path:'.work/held-global'+slot+'-'+width+'.jpg'})
+          await p.evaluate(()=>{game.player.silence=0})
+          await p.waitForFunction(d=>parseFloat(document.querySelector('#status span').textContent.slice(7))===d,direct)
         }
         if(process.env.CAPTURE)await p.screenshot({path:'.work/'+(local?'judgment-aim':'global'+slot)+'-'+width+'.jpg'})
         await p.evaluate(()=>Object.assign(nearby,{revealed:0,hiddenUntil:99}))

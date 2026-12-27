@@ -5,7 +5,7 @@ import {matchClock,tickRate,matchSecond,normalBatch,tenthsLeft} from './match-cl
 import {loadingScreen} from './loading.js'
 import {openingCheer,updateCheer} from './loading-cheer.js'
 import {statusStrip} from './status-ui.js'
-import {requestSkill,pendingCast,cancelCastRequest,skillWait,skillDelay} from './skill-buffer.js'
+import {requestSkill,pendingCast,cancelCastRequest,skillWait,skillDelay,castOrigin} from './skill-buffer.js'
 import {attacker} from './recap.js'
 import {needsDew} from './dew.js'
 import {inSight} from './vision.js'
@@ -50,7 +50,7 @@ import {beginRecording,captureFrame} from './map-recording.js'
 import {announcement,battleCaption} from './announcements.js'
 import {pauseMenu} from './pause.js'
 import {enemyPortraits} from './portraits.js'
-import {sweepOrigin,chargeRemaining,cloudShape,ultimateShape,chase} from './ying-timing.js'
+import {chargeRemaining,cloudShape,ultimateShape,chase} from './ying-timing.js'
 import {beginCharge,cloudReach,spearForms,spearCount} from './ying.js'
 import {portalMarkup,portalPicker} from './portal-picker.js'
 import {interruptTravel} from './portal.js'
@@ -1072,7 +1072,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   // Recompute the bearing as the player moves, even with a stationary mouse.
   function aimCursor(i){
     restoreCursor()
-    if(!mapMouse||!onMap(i))return cursor(sweepOrigin(p,i))
+    if(!mapMouse||!onMap(i))return cursor(castOrigin(p,i,g.time))
     const point=mapPoint(mapMouse)
     const x=point.x-p.x,y=point.y-p.y
     return x||y?{...unit(x,y),distance:Math.hypot(x,y)}:null
@@ -1326,7 +1326,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         if(!beforeAction(e))return
         mouseAim=[e.clientX,e.clientY]
         const selected=portraits.target&&portraits.at(e.clientX,e.clientY)
-        releaseSkill(previewSlot,cursor(sweepOrigin(p,previewSlot)),selected)
+        releaseSkill(previewSlot,cursor(castOrigin(p,previewSlot,g.time)),selected)
         stopAim()
         return
       }
@@ -2698,7 +2698,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       if(!p.hp||g.time>=until||!block||block.queue||(skillCostHint(i)||block.reason)!==reason)skillNotice=null
     }
     const failed=skillNotice&&'Cast blocked · '+skillNotice.reason
-    const aimForecast=lostAim||delay||failed||shotHint||itemHint||smiteError||commonHint||(heldSkill?.dataset.block?heldSkill.dataset.aidHint:undefined)
+    // A global shot has two clocks. Keep the time to impact visible
+    // when the passive icon forces the queue cue out of the effects strip.
+    const combined=shotHint&&delay&&prompt.queueSlot!=null&&shotHint+'\n'+delay
+    const aimForecast=lostAim||combined||delay||failed||shotHint||itemHint||smiteError||commonHint||(heldSkill?.dataset.block?heldSkill.dataset.aidHint:undefined)
     const channeling=p.teleport||laneTravel()
     if(recallPrompt){
       const prompt=p.hp&&!p.recall&&!channeling?channelHint('recall'):''
@@ -2832,6 +2835,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const walking=p.hp&&walk&&!notice&&!guideHint?.text
     const caption=notice||guideHint?.text||(walking?walkText:'')
     showCaption(caption,highlight&&caption===highlight?g.controlHighlight:null)
+    status.toggleAttribute('data-shot-queue',!!combined&&caption===combined)
     if(walking){
       if(status.dataset.walk!==walk.state)status.dataset.walk=walk.state
       status.toggleAttribute('data-late',!!walk.late)

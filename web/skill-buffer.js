@@ -3,7 +3,8 @@ import {indicatorSlot,shape,targetedLeap,skillLockChange} from './aim.js'
 import {controlLock} from './control.js'
 import {sweepContact} from './lu-bu.js'
 import {contacts} from './lian-po.js'
-import {spinDuration} from './wuyan.js'
+import {spinDuration,hammerPoint} from './wuyan.js'
+import {sweepOrigin} from './ying-timing.js'
 import {excaliburContact} from './arthur-timing.js'
 import {slamContact} from './mech-timing.js'
 import {dashDuration} from './devara-motion.js'
@@ -92,6 +93,20 @@ export function skillDelay(g,i){
   const queue=eligible(g,u,i,until,follow)
   const ticks=waitTicks(u,i,t,lock,queue?until:Infinity)
   return {reason:lock||'Recovering',queue,ticks,wait:ticks&&waitLabel(ticks)}
+}
+
+// Aim from the landing while a dash is in progress. The hammer slides
+// along terrain, unless a stun will end the dash on the next combat tick.
+export function castOrigin(u,i,t){
+  if(i===1&&u.hammerDash&&!(u.stun>t+1/tickRate))return hammerPoint(u,t,Infinity)
+  return sweepOrigin(u,i)
+}
+
+// Delay before the hypothetical cast, in seconds. Existing projectiles
+// and warnings already have absolute deadlines and must not be retimed.
+export function previewWait(g,i){
+  const delay=skillDelay(g,i)
+  return delay?.queue&&delay.ticks?delay.ticks/tickRate:0
 }
 
 // Only a deliberate player release may queue. An unlearned, unaffordable

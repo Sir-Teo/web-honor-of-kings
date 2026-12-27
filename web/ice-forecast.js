@@ -1,10 +1,11 @@
+import {previewWait} from './skill-buffer.js'
 import {groundPoint} from './area-aim.js'
 import {areaLanding,shape} from './aim.js'
 import {enemyDistance} from './targeting.js'
 import {iceContact,iceRelease} from './zhaojun-timing.js'
 import {freezeDuration,frostDamage,iceBurstPower,iceBurstRadius,willBurst} from './zhaojun.js'
 import {controlDuration} from './boots.js'
-import {impactTime} from './match-clock.js'
+import {impactTime,advanceTime,tenthsLeft} from './match-clock.js'
 import {projectSequence} from './team-aid.js'
 import {curtainReady} from './weapons.js'
 import {sanctuaryReady} from './sanctuary.js'
@@ -58,27 +59,28 @@ export function icePreview(g,hidden){
   const slot=[0,1,2].find(n=>i.shape===shape(u.hero,n))
   if(slot==null||!u.ranks[slot])return
   const center=areaLanding(u,i.shape,i.preview)
-  const at=impactTime(t,iceContact[slot]),power=frostDamage(u.ranks[slot]-1,u.magic||0,slot)
-  const burst=slot===2&&willBurst(u,t)
+  const wait=previewWait(g,slot),start=advanceTime(t,wait),delay=wait+iceContact[slot]
+  const at=impactTime(t,delay),power=frostDamage(u.ranks[slot]-1,u.magic||0,slot)
+  const burst=slot===2&&willBurst(u,start)
   const contacts=[]
   for(const v of g.heroes){
     if(v.team===u.team||hidden.has(v))continue
     const hits=[]
-    if(burst&&enemyDistance(u,v,u,iceBurstRadius,t,groundPoint(g,v,iceRelease[2]))>=0)
-      hits.push({u,at:impactTime(t,iceRelease[2]),power:iceBurstPower(u),magic:true,chill:true,burst:true})
-    if(enemyDistance(u,v,center,i.shape.width,t,groundPoint(g,v,iceContact[slot]))>=0)
+    if(burst&&enemyDistance(u,v,u,iceBurstRadius,t,groundPoint(g,v,wait+iceRelease[2]))>=0)
+      hits.push({u,at:impactTime(start,iceRelease[2]),power:iceBurstPower(u),magic:true,chill:true,burst:true})
+    if(enemyDistance(u,v,center,i.shape.width,t,groundPoint(g,v,delay))>=0)
       hits.push(slot===1?prison(u,v,at,power):{u,at,power,magic:true,chill:true,spell:true})
-    if(hits.length)contacts.push({target:v,slot,...forecast(g,u,v,slot,hits)})
+    if(hits.length)contacts.push({target:v,slot,delay,...forecast(g,u,v,slot,hits)})
   }
   return contacts
 }
 
-export function iceCaption({slot,hpLoss,burst,storm,protection,freeze,cleansed,lethal}){
+export function iceCaption({slot,delay,hpLoss,burst,storm,protection,freeze,cleansed,lethal}){
   const result=protection||(lethal?'KO':'−'+Math.round(hpLoss)+' HP')
   if(protection&&protection!=='Shielded')return result
   let detail
   if(slot===2)detail=burst?storm?'Burst + 1st':'Burst':'1st hit'
   else if(slot===1&&!lethal)detail=freeze?'Freeze '+freeze.toFixed(1)+'s':cleansed?'Cleanse':'Resist'
-  else detail=iceContact[slot].toFixed(1)+'s'
+  else detail=tenthsLeft(delay??iceContact[slot],0)+'s'
   return detail+' · '+result
 }

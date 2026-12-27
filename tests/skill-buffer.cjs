@@ -1,4 +1,5 @@
 const launch=require('./launch-browser.cjs')
+const skillGesture=require('./skill-gesture.cjs')
 const assert=require('node:assert/strict')
 
 async function run(){
@@ -25,6 +26,7 @@ async function run(){
           window.g=this
           this.wave=Infinity;this.bot=this.defend=()=>{}
           this.time=1
+          this.settings.holdSkillInfo=false
           Object.assign(this.player,{x:50,y:50,ranks:[1,1,1],level:4})
           window.advance=n=>{while(n--)tick.call(this,1/30)}
         }
@@ -34,8 +36,21 @@ async function run(){
       if(!touch)await p.mouse.move(820,354)
       await cast(0)
       assert.ok(await p.evaluate(()=>!!g.player.hammerDash))
-      await cast(1)
       const slot='.spell.s1'
+      const gesture=touch&&await skillGesture(p,p.locator(slot),true)
+      if(touch)await gesture.down()
+      else{
+        // Aim across the dash so the landing pivot matters.
+        await p.mouse.move(640,230)
+        await p.keyboard.down('e')
+      }
+      await p.waitForFunction(()=>!!g.input.preview)
+      const center=await p.evaluate(async()=>{
+        const {castAreas}=await import('./ground-aim.js')
+        return castAreas(g)[0].point
+      })
+      if(touch)await gesture.up()
+      else await p.keyboard.up('e')
       await p.waitForFunction(()=>document.querySelector('.spell.s1[data-queued] span')?.textContent==='Queued')
       assert.match(await p.getAttribute(slot,'aria-description'),/^Queued/)
       assert.ok(await p.locator(slot).evaluate(el=>{
@@ -47,6 +62,8 @@ async function run(){
       assert.equal(await p.evaluate(()=>g.player.cd[1]),0)
       await p.evaluate(()=>advance(1))
       assert.ok(await p.evaluate(()=>!!g.player.quake&&g.player.cd[1]>g.time))
+      const actual=await p.evaluate(()=>g.player.quake.center)
+      assert.ok(Math.hypot(center.x-actual.x,center.y-actual.y)<1e-6,JSON.stringify({center,actual}))
       await p.waitForSelector('[data-queued]',{state:'detached'})
       await p.evaluate(()=>advance(30))
       const arm=async()=>{

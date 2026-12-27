@@ -1,3 +1,4 @@
+import {previewWait,castOrigin} from './skill-buffer.js'
 import {areaLanding,shape,targetedLeap} from './aim.js'
 import {windHit} from './qiao-timing.js'
 import {formationStart} from './garuda-motion.js'
@@ -18,6 +19,16 @@ export function groundDelay(hero,spec){
   if(hero.id===110)return formationStart
   if(hero.id===152)return iceContact.find((_,i)=>shape(hero,i)===spec)
   return spec.delay
+}
+
+// Only a new placement waits for recovery. Projections for a warning
+// already on the field keep counting from the current frame.
+function leadDelay(g,spec){
+  const hero=g.player.hero
+  const delay=g.settings?.leadAim&&groundDelay(hero,spec)
+  if(!delay)return
+  const slot=[0,1,2].find(i=>shape(hero,i)===spec)
+  return slot==null?delay:delay+previewWait(g,slot)
 }
 
 export function groundPoint(g,v,delay){
@@ -67,8 +78,15 @@ function balancedLead(u,spec,target,p,direct){
   return spec.fixed?fixedLead(u,spec,target,p,direct,full,balanced):balanced
 }
 
-export function tapArea(g,spec,target,direct,locked){
-  const u=g.player,delay=g.settings.leadAim&&groundDelay(u.hero,spec)
+export function previewCenter(g,spec,aim){
+  const u=g.player
+  const origin=spec.fixed&&castOrigin(u,1,g.time)
+  return areaLanding(origin||u,spec,aim)
+}
+
+export function tapArea(g,spec,target,direct,locked,origin=g.player){
+  const u=origin===g.player?origin:{...origin,team:g.player.team}
+  const delay=leadDelay(g,spec)
   const predict=delay?v=>groundPoint(g,v,delay):null
   const p=predict?predict(target):target
   const lead=p!==target?balancedLead(u,spec,target,p,direct):undefined
@@ -183,7 +201,7 @@ export function groupAim(g,u,spec,primary,original,predict,{drift=0,protectStop=
 
 // Manual placement stays exact. Only the coverage estimate moves.
 export function areaHighlights(g,spec,center,hidden,mark,trace){
-  const delay=g.settings?.leadAim&&groundDelay(g.player.hero,spec)
+  const delay=leadDelay(g,spec)
   for(const v of g.heroes){
     if(hidden.has(v)||!eligible(g,g.player,v))continue
     const p=groundPoint(g,v,delay),d=distance(center,p)

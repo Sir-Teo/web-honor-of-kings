@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {shape} from '../web/aim.js'
+import {requestSkill} from '../web/skill-buffer.js'
 import {globalImpact,globalGuide,aimWindow} from '../web/global-aim.js'
 
 function setup(id){
@@ -19,6 +20,29 @@ function setup(id){
 }
 
 for(const id of [112,169]){
+  test(id+' checks immunity on the contact tick even with movement prediction disabled',()=>{
+    for(const phase of ['before','edge','inside','after','hidden']){
+      const {g,p,slot,near,far}=setup(id)
+      g.settings.leadAim=false
+      const hidden=new Set(g.heroes.slice(7))
+      const guide=()=>globalGuide(g,hidden)
+      p.stun=.3
+      const front=guide().hit.at
+      near.invulnerable=phase==='after'?front+.5:phase==='inside'?front+1/30:phase==='edge'?front:front-.12
+      if(phase==='hidden')hidden.add(near)
+      const {hit,trails}=guide()
+      assert.equal(trails,undefined)
+      const bypass=phase==='after'||phase==='hidden'
+      assert.ok(hit.target===(bypass?far:near),phase)
+      if(phase==='hidden')continue
+      const hp=hit.target.hp
+      assert.ok(requestSkill(g,slot,g.input.preview))
+      for(let n=0;n<100&&hit.target.hp===hp;n++)g.tick(1/30)
+      assert.equal(g.time,hit.at,phase)
+      assert.ok(Math.abs(hit.target.hp-hit.forecast.remaining)<1e-6)
+    }
+  })
+
   test(id+' aim camera follows the ray, respects the first contact and closes on loss of vision',()=>{
     const {g,near,far}=setup(id)
     const hidden=new Set(g.heroes.slice(7))

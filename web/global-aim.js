@@ -1,6 +1,7 @@
+import {previewWait} from './skill-buffer.js'
 import {intercept,sunBox,rocketBox,rocketCenter,sunBlast,rocketBlast,cannonPush,cannonKnockback,recoilRange,rocketWindup} from './projectiles.js'
 import {advanceTime} from './match-clock.js'
-import {shotForecast} from './shot-forecast.js'
+import {shotArrival,shotForecast} from './shot-forecast.js'
 import {travel,flightRange} from './nav.js'
 import {shape as skillShape} from './aim.js'
 import {flashLine} from './flash-combo.js'
@@ -47,9 +48,15 @@ export function globalGuide(game,hidden){
 export function globalImpact(game,hidden,ray=globalRay(game)){
   if(!ray)return
   const {dx,dy,rocket,range}=ray,u=game.player
-  if(ray.lead){
+  // Immunity can expire after the nose arrives and before the back
+  // of the projectile passes. Resolve those ticks even with lead off,
+  // keeping every visible hero at their current position.
+  const timedGuard=!ray.lead&&game.heroes.some(e=>
+    e.team!==u.team&&e.hp&&!hidden.has(e)&&e.invulnerable>game.time)
+  if(ray.lead||timedGuard){
     const plan=globalMotion(game,u,rocket,e=>hidden.has(e),ray.draw)
-    const hit=globalSweep(plan,ray.origin,dx,dy,range)
+    const hit=globalSweep(plan,ray.origin,dx,dy,range,timedGuard)
+    if(timedGuard)return hit
     ray.trails=[]
     for(const path of plan.paths){
       const e=path.target
@@ -68,7 +75,8 @@ export function globalImpact(game,hidden,ray=globalRay(game)){
     return hit
   }
   const candidates=[]
-  const launch=rocket?advanceTime(game.time,rocketWindup):game.time
+  const start=advanceTime(game.time,previewWait(game,rocket?1:2))
+  const launch=rocket?advanceTime(start,rocketWindup):start
   for(const e of game.heroes){
     if(e.team===u.team||!e.hp||hidden.has(e))continue
     // Shark Cannon knocks nearby heroes back before launching. Preview on
@@ -84,7 +92,8 @@ export function globalImpact(game,hidden,ray=globalRay(game)){
   if(!hit)return
   const {first,distance}=hit
   const center=rocket?rocketCenter(u,dx,dy,distance):{x:first.x,y:first.y}
-  return {target:first.hero?first:first.target,center,distance,radius:rocket?rocketBlast:sunBlast}
+  return {target:first.hero?first:first.target,center,distance,radius:rocket?rocketBlast:sunBlast,
+    at:shotArrival(start,rocket,distance)}
 }
 
 // Keep the camera on the shot line so a sidestep is visible. While leading

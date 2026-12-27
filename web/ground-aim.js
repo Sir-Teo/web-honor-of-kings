@@ -1,8 +1,10 @@
+import {previewCenter} from './area-aim.js'
+import {previewWait} from './skill-buffer.js'
 import {canSweep} from './swing-preview.js'
 import {sweepShape,sweepOrigin} from './ying-timing.js'
 import {aimStyle} from './assets/aim-style.js'
 import {clawShape,ahead} from './mech-timing.js'
-import {areaLanding,indicators,paintFootprint,shape,indicatorSlot} from './aim.js'
+import {indicators,paintFootprint,shape,indicatorSlot} from './aim.js'
 import {canUseCommon,flashLanding} from './common.js'
 import {leapArea} from './dian-wei.js'
 import {leapDepth,leapWidth} from './dian-motion.js'
@@ -48,7 +50,7 @@ export function castAreas(g,displayPoint=u=>u){
   if(spec.kind!=='area')return
   const zones=[]
   const add=(point,radius,opacity=.8)=>zones.push({name:'zone',point,radius,angle:0,opacity})
-  if(u.hero.id===152&&spec===shape(u.hero,2)&&willBurst(u,g.time))add(displayPoint(u),iceBurstRadius,.48)
+  if(u.hero.id===152&&spec===shape(u.hero,2)&&willBurst(u,g.time+previewWait(g,2)))add(displayPoint(u),iceBurstRadius,.48)
   // Orient the strike from the chosen target even on a short drag.
   let point
   if(target&&spec===shape(u.hero,2)){
@@ -59,7 +61,7 @@ export function castAreas(g,displayPoint=u=>u){
     }
     if(u.hero.id===166)point=displayPoint(target)
   }
-  point??=areaLanding(u,spec,v)
+  point??=previewCenter(g,spec,v)
   add(point,spec.width)
   if(spec.inner)add(point,spec.inner)
   return zones

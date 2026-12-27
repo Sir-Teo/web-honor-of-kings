@@ -117,7 +117,7 @@ async function check(browser,width,height,slot){
   await p.waitForSelector('.spell.s'+slot+'.cool')
   assert.deepEqual(await sample(),[])
   if(slot!==2){
-    await p.waitForFunction(()=>Number(document.querySelector('#score time').textContent.split(':').at(-1))>=3)
+    await p.waitForFunction(()=>document.querySelector('#training small').textContent.includes('DPS'))
     await press('#training')
     await press('#damageToggle')
     await press('#targetDamage')

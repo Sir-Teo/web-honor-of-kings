@@ -156,9 +156,9 @@ import {spearCount,spearForms} from './ying.js'
 import {piercingPreview} from './piercing-aim.js'
 import {chargeReach} from './arthur.js'
 import {castAreas,groundAim as loadGroundAim} from './ground-aim.js'
-import {groundSpell,areaHighlights} from './area-aim.js'
+import {groundSpell,areaHighlights,previewCenter} from './area-aim.js'
 import {strikeArea,strikePreview} from './strike-aim.js'
-import {afterglow,areaLanding,shape,burst} from './aim.js'
+import {afterglow,shape,burst} from './aim.js'
 import {minimap} from './minimap.js'
 import {defenseAlert,drawRemoteFire} from './defense-alert.js'
 import {edgeAlerts,edgeEnemies,placeEdges} from './enemy-edge.js'
@@ -2778,7 +2778,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     if(shotGuide?.trails)for(const {target,p,inside} of shotGuide.trails)markStride(target,p,inside)
     if(groundAim&&(game.settings.groupAim||game.settings.leadAim)&&groundSpell(player.hero,spec))
-      areaHighlights(game,spec,areaLanding(player,spec,aim),hidden,markHero,markStride)
+      areaHighlights(game,spec,previewCenter(game,spec,aim),hidden,markHero,markStride)
     if(aim&&!game.input.cancel&&!game.input.castError&&!game.replay&&player.hp&&
         (game.settings.groupAim||spec===souleaterBox)){
       // Flash moves the origin of Impaling Thrust while preserving

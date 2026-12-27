@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {shape} from '../web/aim.js'
+import {requestSkill} from '../web/skill-buffer.js'
 import {castAreas} from '../web/ground-aim.js'
 import {icePreview,iceCaption} from '../web/ice-forecast.js'
 import {frostDamage,iceBurstPower} from '../web/zhaojun.js'
@@ -35,6 +36,35 @@ function setup(slot=2,distance=4){
   }
   return {g,u,a,b,c,aim,hidden,preview,first,land,step}
 }
+
+test('queued winter includes shield recharge up to the tick before release, on the field and in damage',()=>{
+  for(const [combatUntil,burst] of [[.4,false],[11/30,true]]){
+    const {g,u,a,aim,first,step}=setup()
+    Object.assign(u,{silence:.2,combatUntil,shield:0})
+    const hit=first()
+    assert.equal(castAreas(g).length,burst?2:1)
+    assert.equal(hit.burst,burst)
+    assert.ok(requestSkill(g,2,aim))
+    step(27)
+    close(a.max-a.hp,hit.hpLoss)
+  }
+})
+
+test('queued ice accounts for protection expiring between the immediate and delayed contact',()=>{
+  for(const slot of [0,1]){
+    const {g,u,a,first,step,aim}=setup(slot)
+    u.stun=.17
+    a.shroud=iceContact[slot]+.1
+    const hit=first()
+    assert.ok(hit.hpLoss>0)
+    if(!slot)assert.match(iceCaption(hit),/^0.5s/)
+    assert.ok(requestSkill(g,slot,aim))
+    step(iceContact[slot]*30+5)
+    assert.equal(a.hp,a.max)
+    step(1)
+    close(a.max-a.hp,hit.hpLoss)
+  }
+})
 
 test('opening winter hits cover two different circles, including the exact edges',()=>{
   const {g,u,a,b,c,aim,hidden,preview,step}=setup(2,9)

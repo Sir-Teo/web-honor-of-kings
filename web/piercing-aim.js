@@ -5,8 +5,8 @@ import {dist} from './kits.js'
 import {drawing} from './flash-windup.js'
 import {turn,facing,windows,contains,margin} from './aim-windows.js'
 import {coversStrike,piercingTargets,strikeRange} from './strike-shapes.js'
-import {impactTime,tickRate,advanceTime} from './match-clock.js'
-import {skillDelay} from './skill-buffer.js'
+import {impactTime,advanceTime} from './match-clock.js'
+import {previewWait} from './skill-buffer.js'
 import {soulLane,soulFront,soulSpeed,soulActive,dajiRelease} from './daji-timing.js'
 import {oakLane,oakRelease,oakPath,oakScale} from './yu-timing.js'
 import {oakRate,oakDamage} from './consort-yu.js'
@@ -17,8 +17,7 @@ export const piercingSkill=(u,i)=>i===0&&(u.hero.id===109||u.hero.id===174)
 function timing(g,u,draw){
   // A held cast starts on the first playable tick. A shot already in
   // windup keeps its original release even if the caster is disabled.
-  const delay=!draw&&u===g.player&&skillDelay(g,0)
-  const start=delay?.queue&&delay.ticks?advanceTime(g.time,delay.ticks/tickRate):g.time
+  const start=!draw&&u===g.player?advanceTime(g.time,previewWait(g,0)):g.time
   if(u.hero.id===174)return {area:oakLane,oak:true,duration:oakPath.distance/oakPath.speed,front:oakPath.spawn+oakPath.front,speed:oakPath.speed,
     release:(draw?.release??start+oakRelease/oakRate(u,start))+oakPath.delay}
   return {area:soulLane,duration:soulActive,front:soulFront,speed:soulSpeed,release:draw?.release??start+dajiRelease(0)}
