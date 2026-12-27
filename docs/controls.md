@@ -686,7 +686,7 @@ Against a visible Dian Wei, **Leap of Fury** marks a rectangle ahead of his land
 
 While aiming Flash, a red outline also marks a dangerous landing even when your current position is safe. Turn until the landing clears the attack.
 
-For **Earworm**, **Time Bomb**, **Sling**, **Soul Impact** and **Oak Bolt**, the red outline shows everywhere the visible shot can still hit. The pale line marks its leading edge. The timer assumes you stand still. If you see teal chevrons, walk in that direction to clear the side or the far end. Amber chevrons mean you can avoid one of two crossing shots. A timer without chevrons means the guide found no walking escape.
+For **Vortex Brand**, **Earworm**, **Time Bomb**, **Sling**, **Soul Impact** and **Oak Bolt**, the red outline shows everywhere the visible shot can still hit. The pale line marks its leading edge. The timer assumes you stand still. If you see teal chevrons, walk in that direction to clear the side or the far end. Amber chevrons mean you can avoid one of two crossing shots. A timer without chevrons means the guide found no walking escape.
 
 The warning starts when your team sees the projectile. An enemy winding up a shot can still turn it with Flash. At point-blank range the first visible frame may already be the hit. In **Practice → Enemy cast**, try Skill 1 against Sun Bin, Daji or Consort Yu, or Skill 2 against Gao Changgong or Cai Yan. Turn on **Fix aim here** to practice moving toward the edge during the windup.
 
@@ -707,6 +707,10 @@ When Garuda starts Burst, **Fear** counts down the half-second before Dread hits
 Luban No.7’s **Suppressive Fire** fires three rounds down one fixed lane. **Strafe ×3** counts down to the next hit and shows how many rounds could still reach you. An amber arrow means you can avoid some of them. Even if the first hits, keep walking across the lane to avoid the others. Interrupting Luban cancels the remaining launches. A round already in flight keeps going.
 
 While aiming Flash, **In Strafe** means at least one round can still hit your destination. Look for **Clears Strafe**. Consort Yu’s **Protecting Winds** blocks these physical attacks. Its prompt waits until a round leaves the gun. Wukong’s **Shroud** only blocks spells. To practice the burst, choose Luban’s Skill 2 in **Enemy cast** and turn on **Then attack**. Stay within 10 units until he starts firing.
+
+Kaizer’s **Vortex Brand** reaches 8 units on the first throw, or 8.25 while armored. **Brand bounce** shows how long you have to leave the dashed circle before the blade picks its next target. The circle shrinks if another unit is closer. **Out of bounce** applies to that choice only.
+
+**Brand locked** means the blade will follow you beyond the 4-unit bounce range, even through Flash. The timer now counts down to impact. Protective Shroud or Protecting Winds can still block the hit. The blade can strike up to four different targets. You can safely cross its path on the way back to Kaizer.
 
 Cai Yan’s **Earworm** can hit a unit up to 11 units away. **Bounce risk** counts down to the moment the note chooses its next target. Step outside the dashed circle before the timer ends. A closer unit can draw the bounce, so the circle may shrink. **Out of bounce** applies to the next choice only.
 

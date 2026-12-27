@@ -1,0 +1,252 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {flashPiercing,piercingDanger} from '../web/piercing-danger.js'
+import {shroudThreat,windsThreat} from '../web/defensive-skills.js'
+import {incomingHits,incomingFire,utilityThreats} from '../web/team-aid.js'
+import {flashLanding} from '../web/common.js'
+import {drillRange} from '../web/practice-cast.js'
+
+const hero=id=>heroes.find(h=>h.id===id)
+const east={x:1,y:0},south={x:0,y:1}
+function scene(distance=8,side=0,armored=false,id=167){
+  const g=new Match(hero(id),{autoAttack:false,arcana:{}},null,heroes,null,'Standard',null,hero(193))
+  const [h,u]=g.heroes
+  g.wave=Infinity
+  g.bot=g.defend=()=>{}
+  g.defenses=[]
+  Object.assign(h,{x:50,y:50,hp:5000,max:5000,ranks:[1,1,1],common:'flash',nextShop:100})
+  Object.assign(u,{x:50-distance,y:50-side,ranks:[1,1,1],armorUntil:armored?10:0,revealed:20,nextShop:100})
+  assert.ok(g.cast(u,0,east))
+  const p=u.blade
+  function step(n=1){while(n-->0)g.tick(1/30)}
+  const add=(x,y=50)=>g.add(h.team,'minion',{x,y},5000,0,0)
+  return {g,h,u,p,step,add,warning:()=>piercingDanger(g,h)}
+}
+
+for(const armored of [false,true]){
+  const reach=armored?8.25:8,width=armored?1.75:1.5
+  test('Vortex Brand '+(armored?'armored':'normal')+' edges, release, defense and first impact match live combat',()=>{
+    for(const [x,y,hit] of [[reach,width,true],[reach+.001,0,false],[6,width+.001,false],[6,-width,true]]){
+      const {g,h,u,p,step,warning}=scene(x,y,armored)
+      step(2)
+      assert.ok(!warning()&&!shroudThreat(g,h))
+      step()
+      const at=x===reach?14/30:11/30
+      if(hit){
+        const {seed}=g
+        const first=warning().hits[0]
+        assert.equal(first.at,at)
+        assert.equal(first.f.width,width)
+        assert.equal(first.f.end,reach)
+        assert.equal(first.f.p,p)
+        assert.equal(shroudThreat(g,h).source,p)
+        assert.deepEqual(utilityThreats(g,h),{recall:at,recovery:at})
+        const damage=incomingFire(g,h).damage
+        assert.ok(damage>0)
+        assert.equal(g.seed,seed)
+        assert.equal(p.seen.size,0)
+        while(g.time<at){
+          assert.equal(h.taken,0)
+          assert.equal(warning().hits[0].at,at)
+          step()
+        }
+        assert.ok(Math.abs(h.taken-damage)<1e-6)
+        assert.equal(h.brandPenalty,.8)
+        assert.equal(p.target,u)
+      }else{
+        assert.ok(!warning()&&!incomingHits(g,h))
+        step(12)
+        assert.equal(h.taken,0)
+        assert.equal(u.blade,null)
+      }
+      assert.ok(!warning()&&!shroudThreat(g,h))
+    }
+  })
+}
+
+test('Practice uses the armor state at cast time when measuring the direct hit',()=>{
+  const {g,u}=scene(8.2)
+  u.armorUntil=1
+  assert.deepEqual(drillRange(g,0,false),{action:'Direct hit',reach:8,closer:.2})
+  u.armorUntil=1.01
+  assert.deepEqual(drillRange(g,0,false),{action:'Direct hit',reach:8.25,closer:0})
+  u.armorUntil=0
+  u.summoning=.5
+  assert.equal(drillRange(g,0,false).reach,8.25)
+})
+
+function relay(offset=0,armored=false){
+  const s=scene(8,0,armored)
+  const m=s.add(46.5,50+offset)
+  s.step(3)
+  return {...s,m}
+}
+
+for(const armored of [false,true]){
+  test('off-center '+(armored?'armored':'normal')+' bounce measures selection from the unit and travel from the blade',()=>{
+    const {g,h,u,m,p,step,warning}=relay(1.4,armored)
+    const risk=warning().hits[0]
+    assert.equal(risk.choice.from,m)
+    assert.equal(risk.choice.radius,4)
+    assert.equal(risk.choice.at,(armored?8:9)/30)
+    assert.equal(risk.at,(armored?23:22)/30)
+    assert.ok(!shroudThreat(g,h)&&!incomingHits(g,h))
+    assert.equal(flashPiercing(g,flashLanding(h,east)).label,'Out of bounce')
+    step(armored?5:6)
+    assert.equal(p.target,h)
+    assert.equal(p.seen.size,1)
+    assert.ok(p.seen.has(m))
+    assert.equal(warning().hits[0].at,risk.at)
+    assert.equal(shroudThreat(g,h).at,risk.at)
+    assert.ok(!warning().exit)
+    while(g.time<risk.at){assert.equal(h.taken,0);step()}
+    assert.ok(h.taken>0)
+    assert.equal(h.brandPenalty,.15)
+    assert.equal(u.blade.target,u)
+    assert.ok(!warning()&&!incomingHits(g,h))
+  })
+}
+
+test('Flash before selection can escape the bounce, while Flash after selection only changes arrival',()=>{
+  for(const locked of [false,true]){
+    const {g,h,p,step,warning}=relay()
+    if(locked)step(6)
+    const point=flashLanding(h,east),landing=flashPiercing(g,point)
+    assert.equal(landing.clear,!locked)
+    if(locked){
+      assert.equal(landing.label,'Still targeted')
+      assert.ok(landing.at>warning().hits[0].at)
+    }
+    assert.ok(g.useCommon(h,east))
+    if(locked){
+      assert.equal(p.target,h)
+      assert.equal(warning().hits[0].at,landing.at)
+      while(g.time<landing.at){assert.equal(h.taken,0);step()}
+      assert.ok(h.taken>0)
+    }else{
+      assert.ok(!warning())
+      step(40)
+      assert.equal(h.taken,0)
+    }
+  }
+})
+
+test('a closer competitor, the unit-order tie and the fourth contact limit all affect selection',()=>{
+  const {g,h,p,add,m,step,warning}=relay()
+  const other=add(m.x,m.y+3.5)
+  assert.equal(warning().hits[0].choice.radius,3.5)
+  other.y-=.01
+  assert.ok(!warning())
+  other.invulnerable=9/30+.01
+  assert.ok(warning())
+  other.invulnerable=9/30
+  assert.ok(!warning())
+  other.y+=.01
+  g.units.splice(g.units.indexOf(other),1)
+  g.units.unshift(other)
+  assert.ok(!warning())
+  step(6)
+  assert.equal(p.target,other)
+  assert.ok(!warning())
+  assert.ok(!p.seen.has(h))
+  const chain=scene(10)
+  for(const x of [42,44,46,48])chain.add(x)
+  for(let i=0;i<40;i++){
+    assert.ok(!chain.warning())
+    chain.step()
+  }
+  assert.equal(chain.p.seen.size,4)
+  assert.equal(chain.h.taken,0)
+})
+
+test('a locked leg can forecast the next selection without committing a defensive skill',()=>{
+  const {g,h,add,p,step,warning}=scene(10)
+  add(44)
+  const second=add(47)
+  step(8)
+  assert.equal(p.target,second)
+  const risk=warning().hits[0]
+  assert.equal(risk.choice.from,second)
+  assert.equal(risk.choice.at,20/30)
+  assert.equal(risk.at,29/30)
+  assert.ok(!incomingHits(g,h))
+  step(12)
+  assert.equal(p.target,h)
+  assert.equal(shroudThreat(g,h).at,risk.at)
+  step(9)
+  assert.ok(h.taken>0)
+})
+
+test('first-contact immunity stops the bounce, while untargetable units let the blade pass',()=>{
+  for(const key of ['immune','untargetableUntil']){
+    const {h,g,p,m,warning,step}=relay()
+    m[key]=1
+    const pass=key==='untargetableUntil'
+    assert.equal(!!warning(),pass)
+    assert.equal(!!shroudThreat(g,h),pass)
+    step(15)
+    assert.equal(h.taken>0,pass)
+    assert.equal(p.seen.has(m),false)
+  }
+})
+
+test('Winds and Shroud cancel physical contact and the return reward on the first throw',()=>{
+  for(const id of [167,174]){
+    const {g,h,u,warning,step}=scene(7,0,false,id)
+    step(3)
+    if(id===174)assert.equal(windsThreat(g,h).saved,Math.round(incomingFire(g,h).damage))
+    else assert.equal(shroudThreat(g,h).at,.4)
+    assert.ok(g.cast(h,id===174?1:0))
+    assert.ok(!warning())
+    step(24)
+    assert.ok(!h.taken&&!h.brandSlow&&!u.brand&&!u.blade)
+  }
+})
+
+test('a safe Flash can leave the lane, while a locked blade respects visibility and target life',()=>{
+  const direct=scene()
+  direct.step(3)
+  assert.equal(flashPiercing(direct.g,flashLanding(direct.h,south)).label,'Clears Brand')
+  const {g,h,u,step,warning}=relay()
+  step(6)
+  assert.ok(warning().hits[0].locked)
+  g.settings.shotWarnings=false
+  assert.ok(!warning()&&!flashPiercing(g,h))
+  g.settings.shotWarnings=true
+  u.revealed=0;u.hiddenUntil=5
+  assert.ok(!warning()&&!incomingHits(g,h))
+  u.hiddenUntil=0
+  h.life++
+  assert.ok(!warning()&&!incomingHits(g,h))
+  step(30)
+  assert.equal(h.taken,0)
+})
+
+test('the walk cue clears a selection at the edge and disappears once a bounce locks',()=>{
+  const {g,h,p,add,step,warning}=scene()
+  const m=add(46)
+  step(3)
+  const {exit,hits}=warning()
+  assert.equal(hits[0].choice.from,m)
+  assert.ok(exit?.x>.9&&!exit.partial)
+  g.input.move={x:exit.x,y:exit.y}
+  step(5)
+  assert.equal(p.seen.size,1)
+  assert.ok(p.seen.has(m))
+  assert.ok(p.target!==h&&!warning())
+})
+
+test('Shroud on a locked bounce lets Kaizer collect his return without damaging the blocker',()=>{
+  const {g,h,u,p,step,warning}=relay()
+  step(6)
+  assert.ok(warning().hits[0].locked)
+  assert.ok(g.cast(h,0))
+  assert.ok(!warning()&&!utilityThreats(g,h))
+  step(40)
+  assert.equal(h.taken,0)
+  assert.ok(!h.brandSlow&&!h.shroud)
+  assert.ok(u.brand>g.time&&!u.blade)
+  assert.equal(p.seen.size,1)
+})

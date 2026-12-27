@@ -37,6 +37,8 @@ export function bounceRisk(g,f,v,travel,limit,pad){
   const gap=Math.hypot(f.point.x-from.x+(v?d*v.x:0),f.point.y-from.y+(v?d*v.y:0))
   if(gap>radius+pad+1e-8||tieLost&&gap>=radius+pad-1e-8)return
   // Unused time in the contact tick carries through into the next leg.
-  const arrival=impactTime(g.time,wait+gap/bounceSpeed)
+  const distance=f.choice.origin?Math.hypot(f.point.x-f.choice.origin.x+(v?d*v.x:0),
+    f.point.y-f.choice.origin.y+(v?d*v.y:0)):gap
+  const arrival=impactTime(g.time,wait+distance/(f.choice.speed??bounceSpeed))
   return {f,choice:f.choice,at:at-g.time-wait<=1e-8&&arrival===at?impactTime(at,0):Math.max(at,arrival)}
 }

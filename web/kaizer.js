@@ -112,6 +112,14 @@ export function castKaizer(g,u,i,{start,v,shift,hit,color,restore}){
   })
 }
 
+// Stable ties follow unit order. The forecast can omit the observer
+// and hidden competitors without changing the blade's real visits.
+export function brandNeighbor(g,b,from,skip){
+  return g.enemies(b.u,bounceRange,from)
+    .filter(e=>e!==from&&unit(e)&&!b.seen.has(e)&&!(e.invulnerable>g.time)&&!skip?.(e))
+    .sort((a,c)=>distance(a,from)-distance(c,from))[0]
+}
+
 function bounce(g,b,e){
   const {u,seen}=b
   if(e.immune>g.time||!b.hit(e,1,0,0,false,b.damage)){
@@ -124,8 +132,7 @@ function bounce(g,b,e){
     e.brandPenalty=seen.size?b.rate:.8
   }
   seen.add(e)
-  const next=seen.size<brandHits&&g.enemies(u,bounceRange,e).filter(a=>unit(a)&&!seen.has(a)&&!(a.invulnerable>g.time))
-    .sort((a,c)=>distance(a,e)-distance(c,e))[0]
+  const next=seen.size<brandHits&&brandNeighbor(g,b,e)
   b.target=next||u
   b.life=b.target.life
 }
@@ -139,7 +146,7 @@ export function advanceBlade(g,u,dt){
   while(left>1e-9&&u.blade){
     if(!b.target){
       const reach=Math.min(b.left,left*brandSpeed)
-      const contact=intercept(g,b,reach,b.box,g.units.filter(e=>unit(e)&&!e.returning))
+      const contact=intercept(g,b,reach,b.box,g.units.filter(e=>unit(e)&&!e.returning&&!(e.untargetableUntil>g.time)))
       const d=contact?.distance??reach
       b.x+=b.dx*d;b.y+=b.dy*d;b.left-=d;left-=d/brandSpeed
       if(contact)bounce(g,b,contact.first)

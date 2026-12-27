@@ -1443,7 +1443,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
             labels.push((count>1?'Strafe ×'+count:'Strafe')+' · '+impactCountdown(at,t))
           }
         }
-        if(f.kind==='note'){
+        const brand=f.kind==='brand'
+        if(f.kind==='note'||brand){
           const choice=hit.choice??(landing?.f.p===p?landing.choice:null)
           ctx.save()
           ctx.setLineDash([6,4])
@@ -1459,7 +1460,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           }
           ctx.restore()
           if(hit!==landing){
-            const name=hit.choice?'Bounce risk':hit.locked?(p.visits.has(player)?'Repeat locked':'Earworm locked'):f.name
+            const name=brand?(hit.choice?'Brand bounce':hit.locked?'Brand locked':f.name):
+              hit.choice?'Bounce risk':hit.locked?(p.visits.has(player)?'Repeat locked':'Earworm locked'):f.name
             labels.push(name+' · '+impactCountdown(hit.choice?.at??at,t))
           }
           if(f.homing)continue
@@ -1491,7 +1493,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         ctx.fillStyle='#ffcdb5'
         ctx.fillRect(Math.min(tip,end)-1/s,-width,2/s,2*width)
         ctx.restore()
-        if(hit!==landing&&f.kind!=='note'&&f.kind!=='strafe')labels.push((hit.splash?'Lapse splash':f.name)+' · '+impactCountdown(at,t))
+        if(hit!==landing&&!brand&&f.kind!=='note'&&f.kind!=='strafe')labels.push((hit.splash?'Lapse splash':f.name)+' · '+impactCountdown(at,t))
       }
       exitMarker??=drawExitMarker(px,py,piercing.exit)
     }

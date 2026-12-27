@@ -95,6 +95,11 @@ export function skillThreats(g,h,add){
         add({at:frame.at,u,power,slot,stun,magic,source,requiresContact,spell:true,attackPoint:frame.point})
       }
     }
+    if(u.blade){
+      const p=u.blade,at=projectileImpact(g,h,p,'brand')
+      if(at!=null&&at<=t+horizon+1e-8&&!(h.immune>at))
+        add({at,u,power:p.damage,slot:0,spell:true,requiresContact:true,shot:p,source:p})
+    }
     if(u.hurricane&&visible(u,u))hammer=u
     if(u.rising>t&&visible(u,u))risingThreats(g,h,u,hidden,add)
     if(!(u.mechJump||u.claw||u.mechSpin)||!visible(u,u))continue

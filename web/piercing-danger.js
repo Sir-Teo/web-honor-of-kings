@@ -3,6 +3,8 @@ import {reacted,dodgeClearance} from './difficulty.js'
 import {featherOrigin,featherSpeed,featherCovers} from './garuda.js'
 import {arrowFlight,arrowArrival} from './volley-danger.js'
 import {strafeFlights,strafeAt} from './strafe-danger.js'
+import {lockedBrand,brandChoice} from './brand-danger.js'
+import {brandSpeed,bounceRange} from './kaizer-motion.js'
 import {lockedNote,noteChoice,bounceRisk} from './note-danger.js'
 import {bounceRadius,noteBox,noteSpeed} from './song-timing.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
@@ -18,20 +20,20 @@ import {walkLocked,walkStep,unsafeWalk} from './ground-danger.js'
 const step=1/tickRate
 const notePath={...noteBox,speed:noteSpeed}
 
-// Sling stops on heroes even through immunity. Sun Bin’s shots and Earworm stop on any
+// Sling stops on heroes even through immunity. Sun Bin’s shots, Brand and Earworm stop on any
 // vulnerable enemy unit except buildings, including soldiers and monsters.
 // Keep the observer out so the same stop works for every walking route.
-function intercept(g,u,p,front,ticks,speed,unitStop){
+function intercept(g,u,p,front,ticks,speed,unitStop,width,brand){
   let stop,earlier=true
   for(const e of unitStop?g.units:g.heroes){
     if(e===u){earlier=false;continue}
     if(e.team===p.u.team||!e.hp||p.seen?.has(e))continue
     let along
     if(unitStop){
-      if(e.kind==='tower'||e.kind==='base'||e.buff&&e.returning)continue
+      if(e.kind==='tower'||e.kind==='base'||(brand||e.buff)&&e.returning)continue
       const x=e.x-p.x,y=e.y-p.y
       along=x*p.dx+y*p.dy
-      if(along<0||Math.abs(x*p.dy-y*p.dx)>p.width+1e-8)continue
+      if(along<0||Math.abs(x*p.dy-y*p.dx)>width+1e-8)continue
     }else along=slingAlong(p,e)
     if(along>p.left+front+1e-8||g.concealed(e,u.team))continue
     for(let n=1;n<=ticks;n++){
@@ -52,21 +54,22 @@ function intercept(g,u,p,front,ticks,speed,unitStop){
   return stop
 }
 
-const names={feather:'Feather',note:'Earworm',sling:'Sling',oak:'Oak Bolt',soul:'Soul Impact',bomb:'Time Bomb',lapse:'Time Lapse'}
+const names={brand:'Vortex Brand',feather:'Feather',note:'Earworm',sling:'Sling',oak:'Oak Bolt',soul:'Soul Impact',bomb:'Time Bomb',lapse:'Time Lapse'}
 
 // Read only the visible projectile. A muzzle flash, a draw in progress
 // and the delay before the child bolt appears give away no heading.
 function flight(g,u,p,kind,dt,point){
   if(kind==='arrow')return arrowFlight(g,u,p,point,dt)
   const oak=kind==='oak',sling=kind==='sling',lapse=kind==='lapse'
-  const feather=kind==='feather',note=kind==='note',unitStop=lapse||kind==='bomb'||note
+  const brand=kind==='brand',feather=kind==='feather',note=kind==='note',unitStop=lapse||kind==='bomb'||note||brand
+  if(brand&&(p.x==null||p.target===p.u||p.u.team===u.team||g.concealed(p.u,u.team)))return
   if(p.u.team===u.team||p.u.retired||p.drawing||p.flyAt>g.time||p.seen?.has(u)||p.struck?.has(u)||
     !inSight(g,p,u.team,u)||dt!=null&&!reacted(g,u,p,dt))return
   const v=oak||sling||feather?p.v:{x:p.dx,y:p.dy}
-  if(note&&p.target){
-    const wait=lockedNote(g,u,p,point)
+  if((note||brand)&&p.target){
+    const wait=brand?lockedBrand(g,u,p,point):lockedNote(g,u,p,point)
     if(wait==null)return
-    const choice=noteChoice(g,u,p,null,wait)
+    const choice=brand?brandChoice(g,u,p,null,wait):noteChoice(g,u,p,null,wait)
     if(p.target!==u&&!choice)return
     return {p,v,kind,point,homing:true,choice,ticks:choice?.n??1,
       lockAt:p.target===u?impactTime(g.time,wait):undefined}
@@ -74,25 +77,25 @@ function flight(g,u,p,kind,dt,point){
   const origin=feather?featherOrigin(p,v,p.side):p
   const x=point.x-origin.x,y=point.y-origin.y
   const along=x*v.x+y*v.y,side=y*v.x-x*v.y
-  const width=oak?oakPath.radius:p.width
-  const path=note?notePath:lapse?timeLapse:unitStop?timeBomb:oak?oakPath:null
+  const width=brand?p.box.radius:oak?oakPath.radius:p.width
+  const path=brand?p.box:note?notePath:lapse?timeLapse:unitStop?timeBomb:oak?oakPath:null
   const front=feather?0:path?.front??(sling?p.front??slingBox.front:soulFront)
   const back=sling||unitStop?0:front
-  const speed=feather?featherSpeed:path?.speed??(sling?daggerSpeed:soulSpeed),left=oak?p.reach-p.distance:p.left
+  const speed=brand?brandSpeed:feather?featherSpeed:path?.speed??(sling?daggerSpeed:soulSpeed),left=oak?p.reach-p.distance:p.left
   const duration=kind==='soul'?soulActive-p.age:left/speed
   // Include near misses so a dodge cannot exchange one hit for another.
   const radius=lapse?timeLapse.blast:0
-  const margin=8*(duration+step)+(note?bounceRadius:radius) // Include splash beyond a possible interception.
+  const margin=8*(duration+step)+(brand?bounceRange:note?bounceRadius:radius) // Include splash beyond a possible interception.
   if(Math.abs(side)>width+margin||along< -back-margin||along>left+front+margin)return
   const total=Math.max(1,Math.ceil(duration*tickRate-1e-8))
-  const stop=sling||unitStop?intercept(g,u,p,front,total,speed,unitStop):undefined
+  const stop=sling||unitStop?intercept(g,u,p,front,total,speed,unitStop,width,brand):undefined
   // If the observer leaves the line, the field opens on the next unit
   // or at the clipped endpoint. The center includes the spawn offset.
   const center=lapse?stop?.unit??{x:p.origin.x+p.dx*p.reach,y:p.origin.y+p.dy*p.reach}:null
   // A late interceptor cannot erase the reach of the preceding sweep.
   const previous=stop?.n>1?(stop.n-1)*step*speed+front:0
   const end=stop?Math.max(previous,stop.along):left+front
-  const choice=note?noteChoice(g,u,p,stop):undefined
+  const choice=brand?brandChoice(g,u,p,stop):note?noteChoice(g,u,p,stop):undefined
   return {p,origin,choice,oak,sling,lapse,unitStop,kind,name:names[kind],point,center,radius,
     v,along,side,width,front,back,speed,left,stop,ticks:stop?.n??total,end}
 }
@@ -150,7 +153,7 @@ export function projectileImpact(g,u,p,kind){
   const f=flight(g,u,p,kind,undefined,u)
   if(!f)return
   // A possible bounce is not a committed hit for shield decisions.
-  if(kind==='note')return f.homing?f.lockAt:contact(g,u,f)
+  if(kind==='note'||kind==='brand')return f.homing?f.lockAt:contact(g,u,f)
   return impact(g,u,f)?.at
 }
 
@@ -160,11 +163,11 @@ function impacts(g,u,flights,v,travel,limit,pad=0){
     const hit=impact(g,u,f,v,travel,limit,pad)
     if(hit)hits.push(hit)
   }
-  // Match processes Gao, Garuda, Daji, Cai Yan, Sun Bin, Luban, then Yu on the same tick. Shroud can protect
+  // Match processes Gao, Kaizer, Garuda, Daji, Cai Yan, Sun Bin, Luban, then Yu on the same tick. Shroud can protect
   // both hits, even when the two projectiles approach from opposite sides.
   let shroud=u.shroud,guard=u.invulnerable
   return hits.sort((a,b)=>a.at-b.at).filter(({at,f})=>{
-    if(guard>at||f.sling&&u.immune>at)return false
+    if(guard>at||(f.sling||f.kind==='brand')&&u.immune>at)return false
     // Keen Feathers is a magical basic attack. Neither a spell block
     // nor physical immunity can absorb it.
     if(f.kind==='feather')return true
@@ -214,7 +217,7 @@ function escape(g,u,flights,hits,dt){
         Math.hypot(u.x+d*v.x-first.center.x,u.y+d*v.y-first.center.y)<=first.radius)continue
       if(flights.length===1&&!first.arrow&&first.kind!=='strafe'&&Math.abs(side)<=first.width&&first.along+d*forward<=first.end&&
         first.along+d*forward>=-first.back&&!(u.invulnerable>g.time||u.shroud>g.time||
-        u.untargetableUntil>g.time||(first.oak||first.sling)&&u.immune>g.time))continue
+        u.untargetableUntil>g.time||(first.oak||first.sling||first.kind==='brand')&&u.immune>g.time))continue
       const end={x:u.x+d*v.x,y:u.y+d*v.y}
       // Bots prefer a lateral dodge to running down the firing lane.
       const endPenalty=dt&&!hits[0].choice&&Math.abs(side)<=first.width+dodgeClearance?5:0
@@ -228,7 +231,7 @@ function escape(g,u,flights,hits,dt){
       // Bots need clearance beyond the edge for the next decision.
       // A player following the arrow may hold the direction through
       // contact. Never lead them straight into a different shot.
-      if(dt||first.lapse||first.arrow||first.kind==='note'||first.kind==='strafe'||flights.length>1){
+      if(dt||first.lapse||first.arrow||first.kind==='note'||first.kind==='brand'||first.kind==='strafe'||flights.length>1){
         const check=dt?impacts(g,u,flights,v,travel,d,dodgeClearance):impacts(g,u,flights,v,travel,Infinity)
         if(check.some(h=>!remaining.some(r=>r.f===h.f)))continue
       }
@@ -246,6 +249,10 @@ function flightsAt(g,u,point=u,dt){
   const flights=[]
   for(const p of g.daggers){
     const f=flight(g,u,p,'sling',dt,point)
+    if(f)flights.push(f)
+  }
+  for(const actor of g.heroes)if(actor.blade){
+    const f=flight(g,u,actor.blade,'brand',dt,point)
     if(f)flights.push(f)
   }
   for(const p of g.feathers)if(!p.hand&&p.release<=g.time+1e-8){
@@ -275,7 +282,8 @@ function flightsAt(g,u,point=u,dt){
 function tracking(g,u,bot){
   return !g.replay&&g.winner==null&&u.hp&&!u.teleportGuards&&!g.practice?.guard.has(u)&&
     (bot||g.settings.shotWarnings!==false)&&(g.daggers.length||g.dajiShots.length||g.oakBolts.length||g.timeShots.length||
-      g.notes.length||g.strafes.length||g.feathers.some(p=>!p.hand&&(!bot||p.seen||p.scatter))||g.queue.some(job=>job.fn.strafe))
+      g.notes.length||g.strafes.length||g.heroes.some(h=>h.team!==u.team&&h.blade?.x!=null&&h.blade.target!==h)||
+      g.feathers.some(p=>!p.hand&&(!bot||p.seen||p.scatter))||g.queue.some(job=>job.fn.strafe))
 }
 
 // Project the swept boxes at the resolved Flash landing, but use the
@@ -288,6 +296,7 @@ export function flashPiercing(g,point,actor){
   if(hit?.f.kind==='feather')return {clear:false,label:'In feather path',at:hit.at}
   if(hit?.f.kind==='strafe')return {clear:false,label:'In Strafe',at:hit.at}
   if(hit?.locked)return {clear:false,label:'Still targeted',locked:true,at:hit.at}
+  if(hit?.f.kind==='brand')return {clear:false,label:hit.choice?'Brand bounce':'In Vortex Brand',at:hit.choice?.at??hit.at}
   if(hit?.f.kind==='note')return {clear:false,label:hit.choice?'Bounce risk':'In Earworm',at:hit.choice?.at??hit.at}
   if(hit?.f.lapse)return {clear:false,label:hit.splash?'Lapse splash':'In Time Lapse',at:hit.at}
   if(hit)return {clear:false,label:hit.f.kind==='bomb'?'In bomb path':hit.f.sling?'In Sling':'In wave path',at:hit.at}
@@ -296,6 +305,7 @@ export function flashPiercing(g,point,actor){
   if(stay.f.arrow)return {clear:true,label:'Clears arrows',at:stay.at}
   if(stay.f.kind==='feather')return {clear:true,label:'Clears feather',at:stay.at}
   if(stay.f.kind==='strafe')return {clear:true,label:'Clears Strafe',at:stay.at}
+  if(stay.f.kind==='brand')return {clear:true,label:stay.locked?'Blade blocked':stay.choice?'Out of bounce':'Clears Brand',at:stay.at}
   if(stay.f.kind==='note'){
     const covered=stay.locked&&lockedNote(g,u,stay.f.p,point)!=null
     return {clear:true,label:covered?'Note blocked':stay.locked?'Outlasts note':stay.choice?'Out of bounce':'Clears throw',at:stay.at}
