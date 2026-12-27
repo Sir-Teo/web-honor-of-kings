@@ -1,0 +1,196 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {shape} from '../web/aim.js'
+import {dashGuide} from '../web/dash.js'
+import {tempestAim} from '../web/tempest-aim.js'
+import {requestSkill} from '../web/skill-buffer.js'
+import {observeMovement} from '../web/bot-combat.js'
+import {brandAim} from '../web/brand-aim.js'
+import {advanceTime} from '../web/match-clock.js'
+
+const hero=id=>heroes.find(h=>h.id===id)
+const east={x:1,y:0}
+function scene(d=3){
+  const g=new Match(hero(193),{autoAttack:false,leadAim:true,arcana:{}},null,heroes,null,'Standard',null,hero(167))
+  const [u,a]=g.heroes
+  Object.assign(u,{x:44,y:50})
+  Object.assign(a,{x:44+d,y:50,revealed:10,nextShop:100})
+  g.bot=g.defend=()=>{}
+  g.wave=Infinity
+  const step=(n=1)=>{while(n-->0)g.tick(1/30)}
+  const hidden=new Set()
+  const plan=(dir=east)=>{
+    const {v,target}=g.resolveCast(u,1,dir)
+    Object.assign(g.input,{shape:shape(u.hero,1),preview:v,castTarget:target,dashPath:dashGuide(g,u,1,v,true)})
+    return tempestAim(g,hidden)
+  }
+  const add=(x,y,hp=3000)=>g.add(1,'minion',{x,y},hp,0,0)
+  return {g,u,a,step,plan,hidden,add}
+}
+
+function verify({g,u,a,step,plan},ticks){
+  const {seed,time}=g,original=[u.x,u.y,a.hp,a.shield,a.shroud,u.mana,...u.cd]
+  const view=plan(),b=view.contacts.get(a)
+  assert.deepEqual(b?.hits.map(hit=>Math.round((hit.at-time)*30))??[],ticks)
+  assert.equal(g.seed,seed)
+  assert.deepEqual([u.x,u.y,a.hp,a.shield,a.shroud,u.mana,...u.cd],original)
+  assert.ok(requestSkill(g,1,east))
+  const actual=[]
+  for(let n=1;n<=35;n++){
+    const before=a.taken
+    step()
+    if(a.taken>before)actual.push(n)
+  }
+  assert.ok(Math.abs(a.taken-(b?.hpLoss??0))<1e-6)
+  assert.equal(!!a.launchedUntil,!!b?.launch)
+  assert.deepEqual({x:u.x,y:u.y},view.dash.to)
+  return {actual,b}
+}
+
+test('the end of the wide slash misses a side target even inside the old rectangular guide',()=>{
+  for(const [d,offset,ticks] of [[3,1.8,[6]],[5,1.5,[14,15]],[5.5,1.8,[]],[5.5,1.5,[15]],
+    [6.5,0,[18]],[6.51,0,[]],[-.4,0,[6]]]){
+    const s=scene(d)
+    s.a.y+=offset
+    assert.deepEqual(verify(s,ticks).actual,ticks)
+  }
+})
+
+test('forms and attack power are fixed on release, even across a queued transformation or expiry',()=>{
+  for(const mode of ['expired','armored','summon']){
+    const s=scene(7.5),{g,u,plan}=s
+    u.shotReady=.3
+    if(mode==='summon'){
+      u.summoning=.3
+      g.later(u,.3,()=>{u.armorUntil=8})
+    }else u.armorUntil=mode==='expired'?.3:.31
+    const armored=mode!=='expired'
+    assert.equal(plan().armored,armored)
+    assert.equal(plan().hint,armored?'Launch in 0.9s':'No visible hit')
+    verify(s,armored?[27]:[])
+  }
+})
+
+test('a queued second skill starts from the empowered attack landing',()=>{
+  const s=scene(),{g,u,a,plan}=s
+  u.empowered=5
+  g.attack(u,a)
+  a.x=u.tempestDash.to.x+6
+  const view=plan(null)
+  assert.equal(view.dash.from,u.tempestDash.to)
+  assert.equal(view.dash.to.x,u.tempestDash.to.x+4)
+  assert.equal(view.contacts.get(a).launch,25/30)
+  assert.deepEqual(verify(s,[25]).actual,[25])
+})
+
+test('the opening slash can remove a soldier before the launch checks isolation',()=>{
+  for(const hp of [1,3000]){
+    const s=scene(),m=s.add(47,50.5,hp)
+    const before=s.plan()
+    const [first,second]=before.contacts.get(s.a).hits
+    assert.equal(second.power,first.power*(hp===1?1.5:1))
+    const soldier=before.contacts.get(m)
+    assert.equal(soldier.count,hp===1?1:2)
+    assert.equal(m.hp,hp)
+    verify(s,[6,15])
+    assert.ok(Math.abs(soldier.remaining-m.hp)<1e-6)
+  }
+})
+
+test('damage protection, immunity and a spent Shroud have separate control outcomes',()=>{
+  for(const mode of ['shield','immune','guard','shroud','resist','invulnerable']){
+    const s=scene(),{g,a}=s
+    if(mode==='shield')Object.assign(a,{shield:250,shieldUntil:.4})
+    if(mode==='guard')g.practice.guard.add(a)
+    if(mode==='shroud')a.shroud=1
+    if(mode==='immune')a.immune=.32
+    if(mode==='resist')a.indomitable=.65
+    if(mode==='invulnerable')a.invulnerable=.3
+    const {b}=verify(s,[mode==='immune'?10:6,15])
+    assert.equal(!!b.launch,mode!=='resist')
+    if(mode==='guard'||mode==='shroud')assert.equal(b.hpLoss,0)
+    if(mode==='shield')assert.ok(b.absorbed>200&&b.absorbed<250)
+    if(mode==='invulnerable')assert.equal(b.count,1)
+  }
+  const s=scene(5)
+  s.a.shroud=1
+  const {b}=verify(s,[14,15])
+  assert.equal(b.label,'Shroud')
+  assert.equal(b.count,0)
+})
+
+function moving(g,e,speed){
+  const y=e.y
+  for(let n=2;n>=0;n--){
+    g.time=advanceTime(g.time,1/30)
+    e.moving=true
+    e.y=y-n*speed/30
+    observeMovement(g,1/30)
+  }
+}
+
+test('visible movement can turn a double hit into a slash or a miss without changing the requested bearing',()=>{
+  for(const d of [3,6]){
+    const {g,a,plan}=scene(d)
+    moving(g,a,4)
+    const p=plan()
+    assert.equal(p.contacts.get(a)?.count??0,d===3?1:0)
+    assert.equal(p.trails[0].inside,d===3)
+    assert.ok(p.trails[0].p.y>a.y)
+    assert.equal(g.input.preview,east)
+    g.settings.leadAim=false
+    assert.ok(plan().contacts.get(a).launch)
+    assert.equal(plan().trails.length,0)
+  }
+})
+
+test('the live movement recorder tracks soldiers for both Kaizer skills and drops lost samples',()=>{
+  const {g,u,a,add,plan,hidden}=scene(7)
+  const m=add(48,52)
+  moving(g,m,-4)
+  assert.ok(Math.abs(g.projectileTracks.get(m).speed-4)<1e-6)
+  assert.equal(plan().contacts.get(m).count,2)
+  const brand=()=>{
+    Object.assign(g.input,{shape:shape(u.hero,0),preview:east})
+    return brandAim(g,hidden).path[0].target
+  }
+  assert.equal(brand(),m)
+  assert.ok(g.resolveCast(u,0).v.y<-.1)
+  const concealed=g.concealed.bind(g)
+  hidden.add(m)
+  g.concealed=(v,...args)=>hidden.has(v)||concealed(v,...args)
+  observeMovement(g,1/30)
+  assert.ok(!g.projectileTracks.has(m))
+  assert.equal(brand(),a)
+  assert.deepEqual(g.resolveCast(u,0).v,east)
+  assert.equal(plan().contacts.size,0)
+  g.settings.leadAim=false
+  observeMovement(g,1/30)
+  assert.equal(g.projectileTracks,null)
+})
+
+test('hidden bodies cannot affect damage or leak through the description and unavailable casts clear it',()=>{
+  const {g,u,a,plan,hidden,add}=scene()
+  const p=plan()
+  assert.match(p.description,/Wukong.*2 hits/)
+  hidden.add(add(47,50))
+  assert.equal(plan().description,p.description)
+  hidden.add(a)
+  assert.equal(plan().hint,'No visible hit')
+  assert.equal(plan().contacts.size,0)
+  for(const flag of ['cancel','castError']){
+    g.input[flag]=true
+    assert.ok(!plan())
+    g.input[flag]=false
+  }
+  u.stun=1
+  assert.ok(!plan())
+  u.stun=0
+  u.cd[1]=1
+  assert.ok(!plan())
+  u.cd[1]=0
+  u.mana=0
+  assert.ok(!plan())
+})

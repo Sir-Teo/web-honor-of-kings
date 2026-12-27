@@ -111,7 +111,7 @@ export function castOrigin(u,i,t){
     if(u.stun>t+1/tickRate)return open(u.x,u.y)?u:dash.safe??dash.start
     return dash.end
   }
-  if(!i&&u.tempestDash&&!(u.stun>t+1/tickRate))return u.tempestDash.to
+  if(i<2&&u.tempestDash&&!(u.stun>t+1/tickRate))return u.tempestDash.to
   if(i<2&&u.rising>t)return echoLanding(u)
   if(i===1&&u.hammerDash&&!(u.stun>t+1/tickRate))return hammerPoint(u,t,Infinity)
   return sweepOrigin(u,i)

@@ -233,6 +233,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | First meteor damage, four-hit counter, incoming warning and Shroud timing | `node tests/meteor-guard.cjs` |
 | Excalibur tracking, Flash into brush, Shroud, seal timing and burn limits | `node --test tests/excalibur-danger.test.js`, `node tests/excalibur-danger.cjs` |
 | Split selection, partial escapes, Flash before and after lock, Shroud and Sling | `node --test tests/gao-danger.test.js`, `node tests/split-danger.cjs`, `WEBGL=1 node tests/split-danger.cjs` |
+| Blade Tempest held aim, moving targets, isolation, armor changes, queue timing and Practice damage | `node --test tests/tempest-aim.test.js`, `node tests/tempest-aim.cjs`, `WEBGL=1 node tests/tempest-aim.cjs` |
 | Blade Tempest slash and launch timing, late entries, walking exits, Flash and Shroud | `node --test tests/tempest-danger.test.js`, `node tests/tempest-danger.cjs`, `WEBGL=1 node tests/tempest-danger.cjs` |
 | Burst Ram, Thunderblaze, Cloudchaser, Strike, Cleave, Leap of Fury and Outburst warnings, walking exits, Flash, Shroud and Sling detonation timing | `node --test tests/dash-danger.test.js tests/dian-danger.test.js tests/gao-danger.test.js`, `node tests/flash-danger.cjs`, `node tests/dash-danger.cjs`, `WEBGL=1 node tests/dash-danger.cjs` |
 | Time Bomb, Sling, Soul Impact and Oak Bolt warnings, unit interception, crossing shots, Shroud, Flash and walking exits | `node --test tests/piercing-danger.test.js`, `node tests/piercing-danger.cjs` |

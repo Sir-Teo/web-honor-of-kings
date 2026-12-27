@@ -335,7 +335,7 @@ export function observeMovement(g,dt){
   // A visible lane unit can intercept a projectile before the selected
   // hero. Keep these samples private to the player's team.
   const p=g.player
-  if(!g.settings?.leadAim||!p||g.botPlayer||p.hero.id!==142&&p.hero.id!==106&&p.hero.id!==118&&p.hero.id!==184&&p.hero.id!==537&&!piercingSkill(p,0)){
+  if(!g.settings?.leadAim||!p||g.botPlayer||p.hero.id!==142&&p.hero.id!==106&&p.hero.id!==118&&p.hero.id!==184&&p.hero.id!==537&&p.hero.id!==193&&!piercingSkill(p,0)){
     if(g.projectileTracks)g.projectileTracks=null
     return
   }

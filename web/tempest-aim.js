@@ -1,0 +1,148 @@
+import {shape} from './aim.js'
+import {tempestPlan} from './tempest-contacts.js'
+import {dashStrips} from './dash-danger.js'
+import {tempestDamage,isolatedMultiplier,armorBonus} from './kaizer.js'
+import {skillDelay} from './skill-buffer.js'
+import {advanceTime,tickRate,impactCountdown} from './match-clock.js'
+import {projectileStride,strideSamples} from './stride.js'
+import {coversStrike} from './strike-shapes.js'
+import {enemyDistance} from './targeting.js'
+import {projectSequence} from './team-aid.js'
+import {farmHits} from './counter-contacts.js'
+import {shieldTotal} from './kits.js'
+import {curtainReady} from './weapons.js'
+import {sanctuaryReady} from './sanctuary.js'
+
+// Replay at most two contacts against one copy of the target's defenses.
+// The first cut can spend a block, break a shield or remove a nearby
+// soldier before the next scan checks Kaizer's isolation bonus.
+function forecast(g,b,hit){
+  const {target:v,hits}=b
+  // Practice guard prevents damage but does not stop the launch.
+  if(v.teleportGuards||g.practice?.guard.has(v)){
+    hit.power=0
+    b.protection='Guarded'
+  }
+  hits.push(hit)
+  const events=v.hero?projectSequence(g,v,hits):farmHits(g,v,hits)
+  const event=events.find(e=>e.hit===hit)
+  if(!event||event.blocked){
+    b.blocked??=event?.blocked??'Immune'
+    if(event?.blocked==='Recall')b.gone=true
+    return
+  }
+  b.count++
+  b.hpLoss+=event.hpLoss
+  b.absorbed=Math.min(shieldTotal(v,g.time),b.absorbed+Math.max(0,event.damage-event.hpLoss))
+  b.first??=hit.at
+  b.remaining=event.hp
+  if(!event.hp){
+    if(v.hero&&curtainReady(v,hit.at)){
+      b.remaining=1
+      b.protection='Destiny'
+    }else{
+      b.gone=true
+      b.protection=v.hero&&sanctuaryReady(v,hit.at)?'Revive':'KO'
+    }
+  }else if(hit.stun&&!event.controlImmune&&!event.cleansed)b.launch=hit.at
+}
+
+function readout(g,contacts){
+  const heroes=[...contacts.values()].filter(b=>b.target.hero)
+  const primary=contacts.get(g.input.castTarget)
+  const focus=primary??heroes.find(b=>b.count)??contacts.values().next().value
+  if(!focus)return {hint:'No visible hit',description:'No visible hit'}
+  const others=heroes.filter(b=>b!==focus&&b.count).length
+  const extra=others?' · +'+others+(others===1?' hero':' heroes'):''
+  const {launch,first,count}=focus
+  const timing=launch?'Launch in '+impactCountdown(launch,g.time):
+    count?(count===2?'First in ':'Hit in ')+impactCountdown(first,g.time):focus.blocked
+  const hint=(count>1?'2 hits · ':'')+timing+extra
+  const details=heroes.map(b=>b.target.hero.name+' · '+b.label).join(' · ')
+  return {hint,description:details?hint+' · '+details:hint}
+}
+
+export function tempestAim(g,hidden){
+  const {player:u,input:i,time:t}=g,v=i.preview
+  if(u.hero.id!==193||!v||i.shape!==shape(u.hero,1)||!i.dashPath||i.cancel||i.castError||
+    !u.hp||g.replay||g.botPlayer||g.winner!=null||u.teleport||u.moonUntil>t||
+    !u.ranks[1]||u.mana<u.hero.cost[1]||u.cd[1]>t)return
+  const delay=skillDelay(g,1)
+  if(delay&&(!delay.queue||!delay.ticks))return
+  const start=advanceTime(t,(delay?.ticks??0)/tickRate)
+  const plan=tempestPlan(t,start,u,v,i.dashPath)
+  const bonus=(u.bonus?.attack||0)+(plan.armored?armorBonus(u):0)
+  const base=tempestDamage(u.ranks[1]-1,bonus)
+  const steps=plan.cuts.flat(),bodies=[],contacts=new Map(),trails=[]
+  for(const target of g.units){
+    if(!target.hp||target.team===u.team||target.retired||target.kind==='tower'||target.kind==='base'||
+      target.returning||hidden.has(target))continue
+    const track=g.settings.leadAim&&projectileStride(g,u,target)
+    const points=track?strideSamples(target,track,steps):null
+    bodies.push({target,points,remaining:target.hp,hits:[],count:0,hpLoss:0,absorbed:0})
+  }
+  let j=0
+  const inside=(f,p)=>coversStrike(f,f.origin,f.v,p)
+  for(const [cut,frames] of plan.cuts.entries()){
+    for(const f of frames){
+      const radius=Math.hypot(f.hi,f.width),foes=[]
+      for(const b of bodies){
+        const e=b.target,p=b.points?.[j]??e
+        if(b.gone)continue
+        if(b.points&&!b.miss&&inside(f,e))b.miss=p
+        if(enemyDistance(u,e,f.origin,radius,f.at,p)>=0&&inside(f,p))foes.push(b)
+      }
+      const power=base*(foes.length===1?isolatedMultiplier:1)
+      for(const b of foes){
+        if(b.cut===cut||b.protection==='Destiny')continue
+        contacts.set(b.target,b)
+        const point=b.points?.[j]??b.target
+        if(b.target.immune>f.at){
+          b.blocked??='Immune'
+          b.p??=point
+          continue
+        }
+        if(!b.count)b.p=point
+        b.cut=cut
+        forecast(g,b,{u,at:f.at,slot:1,power,spell:true,stun:cut===1,attackPoint:f.point})
+      }
+      j++
+    }
+  }
+  for(const b of bodies){
+    const {target,p,points,miss,count,hpLoss,protection}=b
+    if(points&&(p||miss))trails.push({target,p:p??miss,inside:!!p})
+    if(!p)continue
+    const name=count===2?'2 hits':b.launch?'Launch':b.cut===1?'Finisher':'Slash'
+    const outcome=protection||(hpLoss?'−'+Math.round(hpLoss)+' HP':'Shielded')
+    b.label=count?name+' · '+outcome:b.blocked
+    b.color=protection==='KO'?'#ffab98':!count||protection?'#b5d9ec':b.launch?'#ffda72':'#9ffff7'
+  }
+  return {...plan,contacts,trails,...readout(g,contacts)}
+}
+
+// Keep the solid slash and dashed launch distinct even when both
+// cover the same ground. The arrows trace the actual two landings.
+export function drawTempest(ctx,screen,s,aspect,plan,drawAim){
+  for(const [i,frames] of plan.cuts.entries()){
+    for(const {origin,v,lo,hi,width} of dashStrips(frames)){
+      ctx.save()
+      ctx.translate(...screen(origin))
+      ctx.scale(s,s*aspect)
+      ctx.rotate(Math.atan2(v.y,v.x))
+      ctx.fillStyle=i?'#ffc8371b':'#36cfff30'
+      ctx.fillRect(lo,-width,hi-lo,width*2)
+      if(i)ctx.setLineDash([6/s,3/s])
+      ctx.strokeStyle=i?'#ffda72':'#87efff'
+      ctx.lineWidth=1.7/s
+      ctx.strokeRect(lo,-width,hi-lo,width*2)
+      ctx.restore()
+    }
+  }
+  const {from,mid,to}=plan.dash
+  for(const [start,end] of [[from,mid],[mid,to]]){
+    const x=end.x-start.x,y=end.y-start.y,reach=Math.hypot(x,y)
+    if(reach>.1)drawAim(ctx,screen(start),s,aspect,{kind:'dash',reach},{x:x/reach,y:y/reach},start)
+  }
+  drawAim(ctx,screen(to),s,aspect,{kind:'impact',reach:.55},null,to)
+}

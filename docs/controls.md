@@ -619,6 +619,10 @@ Hold Kaizer’s **Vortex Brand** to see up to four numbered hits. The gold ring 
 
 **Catch in** assumes Kaizer stays at the casting spot. The estimate includes healing if he’s missing HP. Blocking the first hit prevents the return. A block later in the chain sends the blade back early. Once the blade turns back, the **Catch** countdown follows Kaizer’s movement. Catching it refunds 30% of the original cooldown. **Out of reach** means he needs to move toward the blade before it expires.
 
+Hold Kaizer’s **Blade Tempest** to check both cuts. The solid blue outline shows the opening slash. The dashed gold outline shows the second cut, which can launch a hero even if their shield absorbs the damage. Arrows follow both steps around terrain. The small circle marks Kaizer’s landing.
+
+Try **Practice → Targets → Line**. Each badge estimates the HP that enemy will lose. A soldier caught in the first cut can reduce the damage to a hero. If that soldier dies, the hero can take the full single-target bonus on the next cut. **Launch in** includes any wait for a queued cast. **Lead moving targets** uses visible movement to estimate who will be in each cut. You still control the dash direction.
+
 Hold **Vaulting Shot** on a hero in range. **Stun in 0.3s** marks first contact. The caption shows how many bolts Consort Yu will fire and the target’s estimated HP after the volley. **No stun** means the target can resist the control and still take damage. **Shroud · No bolts** means the leap would be blocked. A queued cast includes the wait in the timer and uses attack speed at takeoff.
 
 With **Lead moving targets** on, the dotted line follows the target’s visible stride to the projected contact point. The forecast assumes they keep that heading, accounting for the stun and slow. A dash, a new shield or a turn can change the result.

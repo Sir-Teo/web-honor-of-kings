@@ -1,5 +1,6 @@
 import {damageDirections} from './damage-direction.js'
 import {echoGuide,drawEchoGuide} from './echo-guide.js'
+import {tempestAim,drawTempest} from './tempest-aim.js'
 import {brandAim,brandReturn} from './brand-aim.js'
 import {vaultWarning} from './vault-danger.js'
 import {vaultPlan} from './vault-plan.js'
@@ -2222,7 +2223,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(hudMoved||enemyHud?.moved)measureHud()
     const shotGuide=globalGuide(game,hidden),longShot=shotGuide?.hit
     const leap=leapPlan(game,hidden),leapHit=leapForecast(game,leap,hidden)
-    const brand=brandAim(game,hidden)
+    const brand=brandAim(game,hidden),tempest=tempestAim(game,hidden)
     const vault=vaultPlan(game,hidden),vaultHit=vaultForecast(game,vault)
     const judgment=judgmentPreview(game,hidden)
     const impact=longShot||judgment
@@ -2630,6 +2631,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       for(const {target,color} of gearAim.targets)ring(...screen(target),1.6*s,color??gearAim.color,2)
     }
     const echo=ending==null&&!gearAim&&echoGuide(game,hidden)
+    if(tempest)drawTempest(ctx,screen,s,aspect,tempest,drawAim)
     if(echo)drawEchoGuide(ctx,screen,ring,s,aspect,echo)
     const groundAim=aim&&!impact&&!game.input.cancel&&!game.input.castError&&
       (spec?.kind==='area'||spec===airSupport)&&!game.input.dashPath&&!game.input.collision
@@ -2968,7 +2970,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(brand?.miss)markStride(brand.miss.target,brand.miss.p,false)
     if(brand)for(const {target,p} of brand.path)markStride(target,p,true)
     if(vault?.track)markStride(vault.target,vault.impact,true)
-    const trails=shotGuide?.trails||judgment?.trails||leapHit?.trails
+    const trails=shotGuide?.trails||judgment?.trails||leapHit?.trails||tempest?.trails
     if(trails)for(const {target,p,inside} of trails)markStride(target,p,inside)
     if(groundAim&&(game.settings.groupAim||game.settings.leadAim)&&groundSpell(player.hero,spec))
       areaHighlights(game,spec,previewCenter(game,spec,aim),hidden,markHero,markStride)
@@ -3158,7 +3160,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const impactHit=longShot?.target===b.u?longShot.forecast:longShot?.splash?.get(b.u)??blast?.splash.get(b.u)
       const boltHit=vaultHit?.remaining!=null&&vault.target===b.u?vaultHit:undefined
       const bladeHit=brand?.path.find(hit=>hit.target===b.u&&hit.remaining!=null)
-      drawHealth(ctx,b,impactHit??boltHit??bladeHit??leapHit?.splash?.get(b.u)??finishers?.find(hit=>hit.target===b.u))
+      drawHealth(ctx,b,impactHit??boltHit??bladeHit??tempest?.contacts.get(b.u)??leapHit?.splash?.get(b.u)??finishers?.find(hit=>hit.target===b.u))
       if(b.timer)fx.time.timer(ctx,b.timer,b.x,b.y-b.timerTop,reduced.matches)
       attributes.draw(ctx,b)
       will?.draw(ctx,b)
@@ -3869,7 +3871,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         if(vaultHit?.label)groundLabel(e,vaultHit.label,vaultHit.blocked?'#ffab94':'#ffe087',2*s)
       }
       const flameGuide=flame&&(blink||flame.spec===spec)
-      if(!flameGuide&&(!clock||clock.shot)&&!indicator&&spec.kind!=='sector'&&spec.kind!=='area'&&spec.kind!=='box')
+      if(!tempest&&!flameGuide&&(!clock||clock.shot)&&!indicator&&spec.kind!=='sector'&&spec.kind!=='area'&&spec.kind!=='box')
         drawAim(ctx,screen(launch),s,aspect,spec,direction,launch,!!indicator)
       healingAim=healAim(game,spec)
       if(healingAim){
@@ -3919,7 +3921,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     const ice=groundAim&&player.hero.id===152&&icePreview(game,hidden)
     if(pierce)for(const {target,p,inside} of pierce.trails)markStride(target,p,inside)
-    if(pierce||ice?.length||clock?.center){
+    if(pierce||ice?.length||clock?.center||tempest){
       const taken=occupied.concat(barControls),labels=[]
       const reserve=(x,y)=>taken.push({left:x-s*.6,right:x+s*.6,top:y-1.8*s,bottom:y+s*.3})
       reserve(...hudPoint(player))
@@ -3928,7 +3930,15 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       hud.textAlign='center'
       hud.textBaseline='middle'
       let first=true
-      if(ice)for(const hit of ice){
+      if(tempest)for(const {target,label,color,count,remaining} of tempest.contacts.values()){
+        ring(...screen(target),s*(target.hero?1.4:.85),color,count===2?3:2)
+        if(!target.hero&&target!==game.input.castTarget&&remaining>0)continue
+        const [x,y]=hudPoint(target)
+        if(x<0||x>w||y<0||y>h)continue
+        reserve(x,y)
+        labels.push({x,y,text:label,color})
+      }
+      else if(ice)for(const hit of ice){
         const [x,y]=hudPoint(hit.target)
         if(x<0||x>w||y<0||y>h)continue
         const color=hit.lethal?'#ffab98':hit.protection?'#b5d9ec':
@@ -3994,9 +4004,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     saveBarFrame(hidden)
     if(flat&&adaptive&&ending==null)adaptive.painted()
     return {healing,healingAim,smiteAim,smiteIdle,timing,finish,pursuit,flashGuide:flashPoint&&landingPlan,
-      brandHint:brand?.description,
+      brandHint:brand?.description,tempestHint:tempest?.description,
       vaultHint:vaultHit?.label?vaultHit.label+' · '+vaultHit.hint:vaultHit?.hint,
-      echoHint:echo?.hint,shotHint:longShot?.forecast?shotCaption(longShot.forecast):blast?.hint??leapHit?.hint??vaultHit?.hint??brand?.hint??echo?.hint}
+      echoHint:echo?.hint,shotHint:longShot?.forecast?shotCaption(longShot.forecast):blast?.hint??leapHit?.hint??vaultHit?.hint??brand?.hint??tempest?.hint??echo?.hint}
   }
   function dewIcon(y){
     const size=flowers?Math.max(23,s):Math.max(23,s*1.85)

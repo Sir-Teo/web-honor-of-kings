@@ -26,8 +26,9 @@ export function dashGuide(g,u,i,v,manual){
   const straight=distance=>({end:dashLanding(u,v,distance),distance})
   switch(u.hero.id){
     case 193:{
-      const {mid,to}=tempestPath(u,v)
-      return {mid,end:to,distance:tempestDistance}
+      const origin=u===g.player?castOrigin(u,i,g.time):undefined
+      const {mid,to}=tempestPath(origin??u,v)
+      return {origin,mid,end:to,distance:tempestDistance}
     }
     case 167:{
       const path=vaultPath(g,u,v)

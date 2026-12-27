@@ -43,11 +43,18 @@ export function tempestPower(g,u,h,source,f){
   return source.power*isolatedMultiplier
 }
 
-export function tempestDrill(now,start,u,p,v,path){
-  const dash={from:u,mid:path.mid,to:path.end,start,end:advanceTime(start,tempestRecovery)}
+// The held guide includes queue time. Practice reports time from
+// release, so use the same samples with a different clock origin.
+export function tempestPlan(now,start,u,v,path){
+  const dash={from:path.origin??u,mid:path.mid,to:path.end,start,end:advanceTime(start,tempestRecovery)}
   const armored=u.armorUntil>start||u.summoning>now&&u.summoning<=start
-  return tempestCuts[Number(armored)].map(cut=>{
-    const hit=frames(start,{dash,cut,v}).find(f=>coversStrike(f,f.origin,v,p))
-    return hit&&(hit.n/tickRate).toFixed(2)+'s'
+  const cuts=tempestCuts[Number(armored)].map(cut=>frames(now,{dash,cut,v}))
+  return {dash,armored,cuts}
+}
+
+export function tempestDrill(now,start,u,p,v,path){
+  return tempestPlan(now,start,u,v,path).cuts.map(steps=>{
+    const hit=steps.find(f=>coversStrike(f,f.origin,v,p))
+    return hit&&(hit.at-start).toFixed(2)+'s'
   })
 }
