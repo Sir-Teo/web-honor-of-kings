@@ -263,7 +263,10 @@ test('Feathers can miss and only the front target absorbs a barrage',()=>{
   const {g,p,e}=duel(110)
   g.attack(p,e)
   e.y+=3
-  g.tick(.4)
+  // Keep both targets out until the preceding basic has fully passed.
+  // The rear soldier would otherwise spawn inside its trailing edge.
+  g.tick(.6)
+  assert.equal(g.feathers.length,0)
   assert.equal(e.hp,e.max)
   e.y=50
   const rear=g.add(1,'minion',{x:57,y:50},2000,0,0)

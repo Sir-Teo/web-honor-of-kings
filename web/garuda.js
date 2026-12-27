@@ -22,6 +22,10 @@ const {feathers}=rangedActions
 const featherBoxes=[feathers[1],feathers[2],feathers[0]]
 export const featherSpeed=feathers[0].speed/1000
 export const featherReach=(feathers[0].forward+feathers[0].depth/2)/1000
+export const featherDepth=feathers[0].depth/1000
+// The tracked point is the leading edge. Keep the trailing edge in
+// front of the release origin until the full box has moved past it.
+export const featherBack=p=>Math.min(featherDepth,Math.max(0,p.reach-p.left))
 export function featherBox(swing){
   const box=featherBoxes[swing]
   return {side:box.side/1000,width:box.width/2000,reach:featherReach+box.distance/1000}
@@ -31,13 +35,13 @@ export function featherBox(swing){
 export function featherOrigin(p,v,side){
   return {x:p.x+v.y*side,y:p.y-v.x*side}
 }
-export function featherCovers(along,across,reach,width){
-  return along>=-1e-8&&along<=reach+1e-7&&Math.abs(across)<=width+1e-8
+export function featherCovers(along,across,reach,width,back=0){
+  return along>=-back-1e-8&&along<=reach+1e-7&&Math.abs(across)<=width+1e-8
 }
 export function featherContact(p,e,reach=p.left){
   if(p.seen.has(e))return
   const x=e.x-p.x,y=e.y-p.y,{v}=p,along=x*v.x+y*v.y
-  if(featherCovers(along,x*v.y-y*v.x-p.side,reach,p.width))return along
+  if(featherCovers(along,x*v.y-y*v.x-p.side,reach,p.width,featherBack(p)))return along
 }
 export const featherImpact=(rate,d)=>rangedActions.timings[110].release/(1000*rate)+
   Math.max(0,d-featherReach)/featherSpeed
@@ -112,8 +116,8 @@ export function keenFeathers(g,u,power){
   aimShot(u,release)
   u.swingMotion.releasePose=hand[0]/hand[1]
   const {reach,side,width}=featherBox(u.swing)
-  g.feathers.push({x:u.x,y:u.y,v:u.face,u,life:u.life,left:reach,
-    side,width,release,hand,damage,attackAt:u.attackAt,seen:new Set(),
+  g.feathers.push({x:u.x,y:u.y,v:u.face,u,life:u.life,reach,left:reach,
+    side,width,release,hand,damage,roll,attackAt:u.attackAt,seen:new Set(),
     strike:e=>basicHit(g,u,e,roll,featherDamage(damage,e),true)})
 }
 
@@ -257,7 +261,8 @@ export function advanceFeathers(g,dt){
     const step=Math.min(p.left,reach+featherSpeed*Math.max(0,Math.min(dt,g.time-p.release)))
     const {v,width,side}=p
     const along=e=>(e.x-p.x)*v.x+(e.y-p.y)*v.y
-    const targets=g.enemies(p.u,step+width+Math.abs(side)+1e-7,p).filter(e=>featherContact(p,e,step)!=null)
+    const radius=Math.hypot(Math.max(step,featherBack(p)),width+Math.abs(side))+1e-7
+    const targets=g.enemies(p.u,radius,p).filter(e=>featherContact(p,e,step)!=null)
     for(const e of targets.sort((a,b)=>along(a)-along(b))){
       p.strike(e)
       p.seen.add(e)

@@ -1,6 +1,6 @@
 import {inSight} from './vision.js'
 import {reacted,dodgeClearance} from './difficulty.js'
-import {featherOrigin,featherSpeed,featherCovers} from './garuda.js'
+import {featherOrigin,featherSpeed,featherCovers,featherBack,featherDepth} from './garuda.js'
 import {arrowFlight,arrowArrival} from './volley-danger.js'
 import {strafeFlights,strafeAt} from './strafe-danger.js'
 import {lockedBrand,brandChoice} from './brand-danger.js'
@@ -80,7 +80,7 @@ function flight(g,u,p,kind,dt,point){
   const width=brand?p.box.radius:oak?oakPath.radius:p.width
   const path=brand?p.box:note?notePath:lapse?timeLapse:unitStop?timeBomb:oak?oakPath:null
   const front=feather?0:path?.front??(sling?p.front??slingBox.front:soulFront)
-  const back=sling||unitStop?0:front
+  const back=feather?featherBack(p):sling||unitStop?0:front
   const speed=brand?brandSpeed:feather?featherSpeed:path?.speed??(sling?daggerSpeed:soulSpeed),left=oak?p.reach-p.distance:p.left
   const duration=kind==='soul'?soulActive-p.age:left/speed
   // Include near misses so a dodge cannot exchange one hit for another.
@@ -120,7 +120,7 @@ function contact(g,u,f,v,travel,limit,pad=0){
     const end=Math.min(left,i*step*speed)
     if(f.arrow&&start>end+1e-8)continue
     if(feather){
-      if(!featherCovers(x-start,side+d*lateral,end-start+pad,width+pad))continue
+      if(!featherCovers(x-start,side+d*lateral,end-start+pad,width+pad,Math.min(featherDepth,back+start)))continue
     }else if(x<start-back-(f.unitStop?0:1e-8)||x>end+front+pad+1e-8||
       Math.abs(side+d*lateral)>width+pad+1e-8)continue
     const at=advanceTime(g.time,i*step)

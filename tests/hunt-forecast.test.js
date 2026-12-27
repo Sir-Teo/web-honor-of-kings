@@ -10,6 +10,7 @@ import {startHunt} from '../web/hunting.js'
 import {crimsonHit} from '../web/crimson.js'
 import {secureObjective} from '../web/bot-common.js'
 import {opening} from '../web/river-clock.js'
+import {interruptBarrage} from '../web/luban.js'
 
 function scene(id=167,gear=1511,buff='azure'){
   const g=new Match(heroes.find(h=>h.id===id)),u=g.player
@@ -510,4 +511,226 @@ test('Air Support updates on the next random mark without revealing the selectio
   assert.equal(g.time,next.at)
   assert.equal(v.hp,next.remaining)
   assert.equal(cue().text,'Smite now')
+})
+
+function pierce(state,id,d=6,ally=true){
+  const {g,u,v}=state
+  const a=ally?Object.assign(g.heroes[1],g.makeHero(heroes.find(h=>h.id===id),u.team,1)):u
+  Object.assign(a,{x:v.x-d,y:v.y,barrage:id===112,ranks:[1,1,1]})
+  if(id===174)assert.ok(g.cast(a,0,{x:1,y:0,distance:d}))
+  else g.attack(a,v)
+  const flying=()=>g.strafes[0]||g.feathers.find(p=>p.seen&&!p.hand)||g.oakBolts[0]
+  return {a,flying}
+}
+
+for(const [id,name,release,travel] of [[110,'Feathers',6,4],[112,'Strafe',3,2],[174,'Oak Bolt',20,5]]){
+  test(name+' opens Smite only after release and keeps the exact landing tick after interruption',()=>{
+    const state=scene(),{g,u,v,cue,preview,step,aim}=state
+    v.hp=1650
+    const {a,flying}=pierce(state,id)
+    step(release-1)
+    assert.equal(cue().text,'50 HP to Smite')
+    step()
+    const p=flying(),next=cue()
+    assert.equal(next.reason,name+' → Smite')
+    assert.ok(p&&!p.seen.has(v))
+    if(id===112)interruptBarrage(g,a)
+    a.stun=g.time+1
+    a.atk+=300
+    const seed=g.seed
+    for(let n=travel;n>0;n--){
+      const current=cue()
+      assert.equal(current.text,name+' → Smite · '+(n/30).toFixed(2)+'s')
+      assert.equal(current.at,next.at)
+      assert.equal(current.remaining,next.remaining)
+      assert.ok(!preview().lethal&&!p.seen.has(v))
+      assert.equal(v.hp,1650)
+      assert.equal(g.seed,seed)
+      step()
+    }
+    assert.ok(p.seen.has(v))
+    assert.equal(g.time,next.at)
+    assert.equal(v.hp,next.remaining)
+    assert.ok(preview().lethal&&g.useCommon(u,aim))
+    assert.equal(v.hp,0)
+  })
+
+  test(name+' drops a spent, missed, hostile or uncertain hit without changing the projectile',()=>{
+    const state=scene(),{g,u,v,cue,step}=state
+    const {a,flying}=pierce(state,id)
+    step(release)
+    const p=flying()
+    v.hp=50
+    assert.equal(cue().reason,name+' KO')
+    assert.ok(!campFinishes(g,u,v))
+    for(const [obj,key,val] of [[a,'team',1-u.team],[a,'retired',true],[v,'moving',true],
+      [v,'y',v.y+3],[a,'fury',g.time+1]]){
+      const old=obj[key]
+      obj[key]=val
+      assert.equal(cue().text,'Smite now',key)
+      obj[key]=old
+    }
+    if(id!==174){
+      p.roll={life:a.life}
+      assert.equal(cue().text,'Smite now')
+      assert.ok(!p.roll.used)
+      p.roll.used=true
+      assert.equal(cue().reason,name+' KO')
+    }
+    p.seen.add(v)
+    assert.equal(cue().text,'Smite now')
+  })
+
+  test(name+' lets a bot hold for its own guaranteed kill, unless a visible rival arrives',()=>{
+    const state=scene(id),{g,u,v,step,cue}=state
+    u.camp=v
+    v.hp=50
+    pierce(state,id,3.5,false)
+    step(release-1)
+    assert.ok(!campFinishes(g,u,v))
+    step()
+    assert.equal(cue().reason,name+' KO')
+    assert.ok(campFinishes(g,u,v))
+    assert.ok(!secureObjective(g,u,true))
+    if(id===174){
+      v.hp=400
+      assert.equal(cue().reason,'Oak Bolt KO')
+      assert.ok(!campFinishes(g,u,v),'another interception could lower the damage')
+      v.hp=50
+    }
+    Object.assign(g.heroes[5],{x:v.x+4,y:v.y,revealed:g.time+1})
+    assert.ok(!campFinishes(g,u,v))
+    assert.ok(secureObjective(g,u,true))
+    assert.equal(v.hp,0)
+  })
+
+  test(name+' predicts Hunter after impact and applies Crimson only on a basic attack',()=>{
+    const state=scene(id,1511,'overlord'),{g,u,v,cue,step,preview}=state
+    const {a}=pierce(state,id,6,false)
+    a.crimson=g.time+4
+    step(release)
+    if(id===112)interruptBarrage(g,a)
+    v.hp=1650
+    const loss=v.hp-cue().remaining
+    v.hp=preview().damage+loss+1
+    assert.equal(cue().reason,'Hunter → Smite')
+    v.hp+=74
+    const next=cue()
+    assert.equal(next.reason,id===174?'Hunter → Smite':'Crimson → Smite')
+    assert.ok(!v.hunters&&!v.burn)
+    step(travel)
+    assert.ok(v.hunters.has(a))
+    assert.equal(!!v.burn,id!==174)
+    assert.equal(cue().at,next.at)
+    step(id===174?45:30)
+    assert.equal(g.time,next.at)
+    assert.equal(v.hp,next.remaining)
+    assert.ok(preview().lethal)
+  })
+}
+
+test('piercing the piglet pulls its partner into the feather one tick early without moving the live pack',()=>{
+  const state=scene(167,1511,'boar'),{g,v,cue,step}=state
+  const {a,flying}=pierce(state,110,7)
+  v.hp=1650
+  step(6)
+  const p=flying(),mate=v.wild.pack[1],x=v.x
+  const next=cue()
+  assert.equal(next.text,'Feathers → Smite · 0.17s')
+  assert.deepEqual(cue(),next)
+  assert.equal(v.x,x)
+  assert.ok(!v.moving&&!p.seen.size)
+  step(3)
+  assert.ok(v.moving&&v.x<x&&p.seen.has(mate)&&!p.seen.has(v))
+  assert.equal(v.aggro,a)
+  assert.equal(cue().text,'Feathers → Smite · 0.07s')
+  step()
+  assert.equal(cue().at,next.at)
+  step()
+  assert.equal(g.time,next.at)
+  assert.equal(v.hp,next.remaining)
+})
+
+test('Oak Bolt counts a visible body before and after piercing it without double attenuation',()=>{
+  const state=scene(),{g,u,v,cue,step}=state
+  const {a,flying}=pierce(state,174)
+  step(20)
+  v.hp=1650
+  const full=v.hp-cue().remaining
+  const front=g.add(1-u.team,'minion',{x:a.x+3,y:a.y},4000,1,1)
+  front.speed=0
+  const next=cue()
+  assert.ok(Math.abs(v.hp-next.remaining-full*.85)<1e-7)
+  assert.ok(!flying().seen.size)
+  step(3)
+  assert.ok(flying().seen.has(front))
+  assert.equal(cue().remaining,next.remaining)
+  step(2)
+  assert.equal(g.time,next.at)
+  assert.equal(v.hp,next.remaining)
+})
+
+test('Feathers and Strafe arriving together leave no window to Smite between them',()=>{
+  const state=scene(110,1511,'overlord'),{g,v,cue,step}=state
+  v.hp=320
+  pierce(state,110,6,false)
+  step(5)
+  const {a}=pierce(state,112)
+  step(3)
+  interruptBarrage(g,a)
+  assert.equal(cue().text,'Strafe KO · 0.07s')
+  step()
+  assert.equal(v.hp,320)
+  step()
+  assert.equal(v.hp,0)
+  assert.equal(g.objectives.at(-1).by,a.hero.name)
+})
+
+test('a grazing feather retains its hand offset and magic damage through physical immunity and Shroud',()=>{
+  const state=scene(),{g,v,cue,step}=state
+  const {flying}=pierce(state,110)
+  step(6)
+  const p=flying()
+  Object.assign(v,{hp:1650,shroud:g.time+1,immune:g.time+1,y:p.y-p.side+p.width})
+  const next=cue()
+  assert.equal(next.reason,'Feathers → Smite')
+  v.y+=.001
+  assert.equal(cue().at,undefined)
+  v.y-=.001
+  step(4)
+  assert.equal(v.hp,next.remaining)
+  assert.ok(v.shroud>g.time)
+})
+
+test('a shared weapon roll is tied to the released feather and a later swing cannot spend it',()=>{
+  const state=scene(110,1511,'overlord'),{g,u,v,cue,step}=state
+  u.weapons=new Set([1155])
+  v.hp=1650
+  const {flying}=pierce(state,110,6,false)
+  step(6)
+  const p=flying()
+  assert.ok(p.roll&&!p.roll.used)
+  u.weaponRoll={life:u.life,used:true}
+  assert.equal(cue().at,undefined)
+  assert.ok(!p.roll.used)
+  p.roll.used=true
+  const next=cue()
+  assert.equal(next.reason,'Feathers → Smite')
+  step(4)
+  assert.equal(v.hp,next.remaining)
+})
+
+test('a boar that walks past the leading edge stays inside the feather until the following tick',()=>{
+  const state=scene(167,1511,'boar'),{g,v,cue,step}=state
+  const {flying}=pierce(state,110,5.5)
+  v.hp=1650
+  step(6)
+  const next=cue(),p=flying()
+  step(3)
+  assert.ok(p.x>v.x&&p.seen.has(v.wild.pack[1])&&!p.seen.has(v))
+  assert.equal(cue().text,'Feathers → Smite · 0.03s')
+  step()
+  assert.equal(g.time,next.at)
+  assert.equal(v.hp,next.remaining)
+  assert.ok(p.seen.has(v))
 })

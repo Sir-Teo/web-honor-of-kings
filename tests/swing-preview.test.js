@@ -336,7 +336,11 @@ test('Garuda excludes a late crossing behind the dart and honors hidden and stal
   const hidden=new Set([a])
   assert.ok(!marked(g,a,hidden))
   assert.ok(!targetMarker(g,null,null,hidden).sweep.trails.some(t=>t.target===a))
+  // At two units per second the runner crosses behind the tip, but
+  // inside the four-unit box. A slower crossing misses its rear edge.
   a.observed.speed=2
+  assert.ok(marked(g,a))
+  a.observed.speed=1.25
   assert.ok(!marked(g,a))
   b.observed.at=-1
   assert.ok(marked(g,b))
@@ -476,4 +480,22 @@ test('Devara checks the next attack form after recovery and punch reach at conta
   assert.ok(!targetMarker(g)?.sweep)
   v.observed.dx=-1
   assert.equal(targetMarker(g).sweep.plan.kind,'punch')
+})
+
+test('a runner entering after the feather tip must beat the trailing edge in both preview and combat',()=>{
+  for(const speed of [2,1.25]){
+    const {g,u,v,a}=feathers()
+    runAcross(a,speed)
+    g.attack(u,v)
+    const predicted=targetMarker(g).sweep.hits.find(h=>h.target===a)
+    const shot=g.feathers[0],contacts=[]
+    shot.strike=e=>{if(e===a)contacts.push(g.time)}
+    for(let tick=1;tick<=20;tick++){
+      g.time=tick/30
+      advanceFeathers(g,1/30)
+      travel(a,{x:0,y:-1},speed/30)
+    }
+    assert.equal(contacts.length,speed===2?1:0)
+    assert.deepEqual(predicted?.at??[],contacts)
+  }
 })

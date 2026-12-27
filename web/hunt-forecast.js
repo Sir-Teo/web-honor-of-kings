@@ -1,4 +1,4 @@
-import {huntFields,stationaryCamp} from './hunt-fields.js'
+import {huntContacts,stationaryCamp,uncertainBasic} from './hunt-fields.js'
 import {freezeDuration,freezePrison} from './zhaojun.js'
 import {controlDuration} from './boots.js'
 import {shroudGuardEnd} from './wukong.js'
@@ -11,7 +11,7 @@ import {phaseOf} from './river-clock.js'
 import {adjustedDamage} from './strikes.js'
 import {defenseMultiplier} from './mitigation.js'
 import {frozenBonus,smiteThreshold} from './common.js'
-import {advanceTime,impactTime,tenthsLeft,tickRate} from './match-clock.js'
+import {advanceTime,impactTime,impactCountdown,tickRate} from './match-clock.js'
 import {leashRemaining} from './jungle.js'
 import {dist} from './kits.js'
 
@@ -51,8 +51,8 @@ export function campFinishes(g,u,v){
   if(hunterFinishes(g,u,v))return true
   if(v.boss||v.sideObjective||!v.hp||v.returning||v.aggro!==u||leashRemaining(v)<1||
     u.retired||g.concealed(v,u.team)||g.damageBlocked(v,false)||v.shroud>g.time)return false
-  for(const h of huntFields(g,u,v,advanceTime(g.time,.5))){
-    if(h.u===u&&damage(g,u,v,h.power,h.at,v.hp,h.magic,false,false)>=v.hp)
+  for(const h of huntContacts(g,u,v,advanceTime(g.time,.5))){
+    if(h.u===u&&damage(g,u,v,h.minimum??h.power,h.at,v.hp,h.magic,false,false)>=v.hp)
       return uncontested(g,u,v,h.at)
   }
   return false
@@ -69,8 +69,7 @@ function incoming(g,u,v){
     if(!a.hero||a.team!==u.team||a.retired||!inSight(g,s,u.team,u))continue
     const at=impactTime(g.time,homingWait(s,g.time))
     if(s.expires<at-1e-8)continue
-    // A shared equipment roll can be spent on another target first.
-    if(!s.secondary&&(s.roll&&!s.roll.used||a.fury>at))continue
+    if(!s.secondary&&uncertainBasic(s,at))continue
     shots.push({at,s})
   }
   return shots.sort((a,b)=>a.at-b.at)
@@ -85,9 +84,9 @@ function opening(g,u,v,lethal){
   if(!v.boss&&!v.sideObjective&&leashRemaining(v)<0)return
   if(v.boss&&(!v.aggro||g.concealed(v.aggro,u.team)||!v.aggro.hp||dist(v,v.aggro)>v.range))return
   const horizon=advanceTime(t,lethal ? .5 : 2)
-  const fields=huntFields(g,u,v,horizon),shots=incoming(g,u,v)
+  const contacts=huntContacts(g,u,v,horizon),shots=incoming(g,u,v)
   let bond=!lethal&&v.boss&&u.primalUntil>t?u.primalUntil:Infinity
-  if(!fields.length&&!shots.length&&!v.hunters&&!v.burn&&bond>horizon)return
+  if(!contacts.length&&!shots.length&&!v.hunters&&!v.burn&&bond>horizon)return
   const allied=a=>a.team===u.team&&!a.retired
   const target=Object.assign(Object.create(v),{hp:v.hp,hunters:new Map(),burn:null})
   if(v.hunters)for(const [owner,h] of v.hunters){
@@ -100,7 +99,7 @@ function opening(g,u,v,lethal){
     target.hp=Math.max(0,target.hp-damage(g,owner,target,power,scene.time,target.hp,magic,pure,secondary))
   }}
   for(;;){
-    let next=Math.min(fields[0]?.at??Infinity,shots[0]?.at??Infinity,target.burn?.next??Infinity,bond)
+    let next=Math.min(contacts[0]?.at??Infinity,shots[0]?.at??Infinity,target.burn?.next??Infinity,bond)
     if(target.hunters)for(const h of target.hunters.values())next=Math.min(next,h.next)
     if(next>horizon+1e-8)return
     const at=scene.time=impactTime(t,next-t)
@@ -110,17 +109,20 @@ function opening(g,u,v,lethal){
     else if(bond<=at+1e-8)bond=advanceTime(at,1/tickRate)
     let threshold=smiteThreshold(u,target,at)
     let reason=target.hp<=threshold?'Bond ends':undefined
-    while(fields[0]?.at<=at+1e-8){
-      const {u:a,power,magic,name,prison}=fields.shift(),before=target.hp
+    while(contacts[0]?.at<=at+1e-8){
+      const {u:a,power,magic,name,prison,basic}=contacts.shift(),before=target.hp
       if(target.invulnerable>at)continue
-      if(target.shroud>at){
+      if(!basic&&target.shroud>at){
         target.shroud=0
         target.invulnerable=shroudGuardEnd(at)
         continue
       }
       scene.hurt(a,target,power,magic,false,false)
       if(!target.hp)return {at,reason:name+' KO'}
-      if(target.hp<before&&a.jungle)startHunt(scene,a,target)
+      if(target.hp<before){
+        if(a.jungle)startHunt(scene,a,target)
+        if(basic)crimsonHit(a,target,at)
+      }
       // Prison itself has no new bonus. Its freeze applies to later
       // contacts and to a Smite that can be cast after this tick.
       if(prison&&!(target.indomitable>at)){
@@ -151,10 +153,10 @@ function opening(g,u,v,lethal){
     if(target.hp<=threshold)reason??='Crimson → Smite'
     // A release cannot split contacts on the same simulation tick.
     if(!lethal&&reason)return {at,reason,remaining:target.hp}
-    // An impact can pull a stationary camp out of the circle. Continue
+    // An impact can pull a stationary camp out of a spell or shot path. Continue
     // to track attached burns, but stop guessing fixed landing sites.
-    if(fields.length&&!v.boss&&!v.sideObjective&&target.aggro&&dist(v,target.aggro)>v.range)
-      fields.length=0
+    if(contacts.length&&!v.boss&&!v.sideObjective&&target.aggro&&dist(v,target.aggro)>v.range)
+      contacts.length=0
   }
 }
 
@@ -162,7 +164,7 @@ export function smiteWindow(g,hit){
   const u=g.player,v=hit?.target
   if(!v?.buff||g.replay||g.botPlayer||!v.hp||v.returning||g.concealed(v,u.team))return
   const next=opening(g,u,v,hit.lethal)
-  if(next)return {...next,text:next.reason+' · '+tenthsLeft(next.at,g.time)+'s',color:next.remaining==null?'#ffae94':'#89ebff'}
+  if(next)return {...next,text:next.reason+' · '+impactCountdown(next.at,g.time),color:next.remaining==null?'#ffae94':'#89ebff'}
   if(hit.lethal)return {text:'Smite now',color:'#ffdc79'}
   if(g.settings.monsterHealth!=='hide')
     return {text:Math.ceil(v.hp-hit.damage)+' HP to Smite',color:'#ffdb83'}

@@ -226,9 +226,11 @@ A cyan strip below the monster’s bar shows how much HP allied hits should remo
 
 The guide looks up to two seconds ahead. When Smite is already lethal, it checks the next half second for a KO. For stationary monsters, it counts visible allied shots, Afterglow, Blowfish Grenade, marked Air Support shells, Arrows of Gold, Frigid Prison and Winter Is Here. Each monster has its own repeat timer. A prison can raise Wang Zhaojun’s Smite damage if it freezes the target. River bosses resist the freeze.
 
-Movement can change the forecast. If a monster starts chasing a distant attacker, the guide drops later ground hits and keeps tracking attached Hunter and Crimson damage. It leaves out enemy attacks, draws that can still be interrupted, future Air Support selections and shots with uncertain equipment effects. You decide when to cast.
+**Feathers**, **Strafe** and **Oak Bolt** appear once the projectile is in flight. The last quarter second shows hundredths so you can tell consecutive ticks apart. Each Strafe round counts separately, even if Luban stops firing. Keen Feathers and Strafe can refresh Crimson. Oak Bolt loses power for each target it pierces.
 
-A bot can save Smite if its own released spell will finish a stationary, uncontested camp within half a second. It still tries to secure a contested camp or river objective.
+Movement can change the forecast. When a shot hits one member of a pack, the guide follows its partner’s first steps toward that same shot. If a monster starts chasing a distant attacker, the guide drops later ground hits and keeps tracking attached Hunter and Crimson damage. It leaves out enemy attacks, draws that can still be interrupted, future Air Support selections and shots with uncertain equipment effects. You decide when to cast.
+
+A bot can save Smite if its own released spell, feather or Strafe round will finish an uncontested camp within half a second. For Oak Bolt, the bot checks whether the weakest possible hit will finish the monster. It still tries to secure a contested camp or river objective.
 
 Primal Bond and frozen-target bonus damage affect the number. A gold outline means the current target is within lethal range. The HUD uses the APK’s monster escape badge and separate health strips for camps, golems and river bosses.
 

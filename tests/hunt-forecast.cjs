@@ -21,10 +21,10 @@ async function check(browser,width,height,canvas){
   },{canvas,eco:width===844})
   const press=s=>touch?page.tap(s):page.click(s)
   try{
-    // Load Hou Yi's portrait and rig before the allied cast.
+    // Load the allied portraits and rigs before casting.
     await page.route('**/game.js',async route=>{
       const response=await route.fetch()
-      const teams=[[167,169,166,184,193],[118,152,153,105,142]]
+      const teams=[[167,169,174,110,112],[118,152,153,105,142]]
       const body=(await response.text()).replace('matchTeams(pick,pool)',
         JSON.stringify(teams)+'.map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
       await route.fulfill({response,body})
@@ -35,6 +35,7 @@ async function check(browser,width,height,canvas){
     await page.evaluate(async()=>{
       const {Match}=await import('./game.js'),tick=Match.prototype.tick
       const {purchase,indexOf}=await import('./equipment.js')
+      const {interruptBarrage}=await import('./luban.js')
       const {startHunt}=await import('./hunting.js')
       const {Scene}=await import('./lib/three.module.min.js')
       const add=Scene.prototype.add
@@ -51,7 +52,7 @@ async function check(browser,width,height,canvas){
         return clear.apply(this,a)
       }
       proto.fillText=function(text,x,y,...a){
-        if(this.canvas.id==='overlay'&&/HP to Smite|Hunter → Smite|Hunter KO|Afterglow|Smite now|Bond ends/.test(text))
+        if(this.canvas.id==='overlay'&&/HP to Smite|Hunter → Smite|Hunter KO|Afterglow|Oak Bolt|Feathers →|Strafe →|Smite now|Bond ends/.test(text))
           labels.push({x,y,text,w:this.measureText(text).width+10})
         return fill.call(this,text,x,y,...a)
       }
@@ -79,6 +80,13 @@ async function check(browser,width,height,canvas){
           const a=Object.assign(g.heroes[1],{x:v.x,y:v.y+3,ranks:[1,1,1]})
           Object.assign(v,{aggro:a,hp:1700})
           if(!g.cast(a,1,{x:0,y:-1,distance:3}))throw Error('Afterglow')
+        }
+        window.round=()=>{
+          Object.assign(v,v.spawn,{aggro:g.heroes[1],hunters:null,hp:1700})
+          const a=Object.assign(g.heroes[4],{x:v.x+6,y:v.y,barrage:true})
+          g.attack(a,v)
+          step(3)
+          interruptBarrage(g,a)
         }
         window.hunt=()=>startHunt(g,u,v)
         window.step=n=>{while(n-->0)tick.call(g,1/30)}
@@ -125,7 +133,42 @@ async function check(browser,width,height,canvas){
     await page.evaluate(()=>{v.hp=1700;step(15)})
     await cue('Smite now',false)
     assert.ok(await page.evaluate(()=>v.hp>0&&v.hp<1600&&!incoming.length))
-    await page.evaluate(()=>{v.hunters=null;v.hp=1900.1})
+    // Keep holding through three releases at different flight speeds.
+    await page.evaluate(()=>{
+      const a=Object.assign(g.heroes[2],{x:v.x+6,y:v.y,ranks:[1,1,1]})
+      Object.assign(v,{hunters:null,hp:1700})
+      if(!g.cast(a,0,{x:-1,y:0,distance:6}))throw Error('Oak Bolt')
+      step(19)
+    })
+    await cue('100 HP to Smite')
+    await page.evaluate(()=>step(1))
+    await cue('Oak Bolt → Smite · 0.17s')
+    assert.ok(await page.evaluate(()=>incoming.length===1&&incoming[0]>0))
+    if(process.env.CAPTURE)await page.screenshot({path:'.work/oak-aim-'+width+'.png'})
+    await page.evaluate(()=>{v.hp=100;step(4)})
+    await cue('Oak Bolt KO · 0.03s',false)
+    assert.equal(await page.evaluate(()=>incoming.length),0)
+    if(process.env.CAPTURE)await page.screenshot({path:'.work/oak-ko-'+width+'.png'})
+    await page.evaluate(()=>{v.hp=1700;step(1)})
+    await cue('Smite now',false)
+    await page.evaluate(()=>{
+      Object.assign(v,v.spawn,{aggro:g.heroes[1],hp:1700,hunters:null})
+      const a=Object.assign(g.heroes[3],{x:v.x,y:v.y-6})
+      g.attack(a,v)
+      step(6)
+    })
+    await cue('Feathers → Smite · 0.13s')
+    if(process.env.CAPTURE)await page.screenshot({path:'.work/feather-aim-'+width+'.png'})
+    await page.evaluate(()=>step(4))
+    await cue('Smite now',false)
+    await page.evaluate(()=>round())
+    await cue('Strafe → Smite · 0.07s')
+    await page.evaluate(()=>step(1))
+    await cue('Strafe → Smite · 0.03s')
+    if(process.env.CAPTURE)await page.screenshot({path:'.work/strafe-aim-'+width+'.png'})
+    await page.evaluate(()=>step(1))
+    await cue('Smite now',false)
+    await page.evaluate(()=>{Object.assign(v,v.spawn,{aggro:g.heroes[1],hunters:null,hp:1900.1})})
     await cue('301 HP to Smite')
     await page.evaluate(()=>g.settings.monsterHealth='hide')
     await noCue()

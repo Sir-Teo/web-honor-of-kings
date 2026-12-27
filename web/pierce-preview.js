@@ -2,7 +2,7 @@ import {nextSwing} from './heroes.js'
 import {attackRate,basicDeadline} from './attack-speed.js'
 import {impactTime,tickRate} from './match-clock.js'
 import {leapFacing} from './dian-wei.js'
-import {featherBox,featherOrigin,featherCovers,featherImpact,featherReach,featherSpeed} from './garuda.js'
+import {featherBox,featherOrigin,featherCovers,featherImpact,featherReach,featherSpeed,featherBack,featherDepth} from './garuda.js'
 import {barrageReady,barrageRounds,barrageShape,canStrafe,strafeImpact,strafePath,strafeCovers} from './luban.js'
 import {maxStrideSpeed,stridePositions,sweepFrames} from './stride.js'
 import {dist} from './kits.js'
@@ -29,9 +29,9 @@ function featherLane(g,u,strike,dir,start){
   const release=flying?g.time:shot?.release??start+featherImpact(attackRate(u,start),0)
   const steps=sweepFrames(g.time,{release,front,speed:featherSpeed,
     duration:(hi-front)/featherSpeed,area:{lo:front,hi,width}})
-  // The first frame includes the strip from the body to the hand.
-  steps[0].lo=0
-  const plan={kind:'feather',dir,origin,lo:0,hi,width,swing,draw:!!shot?.hand}
+  const lo=flying?-featherBack(shot):0
+  for(const step of steps)step.lo=Math.max(lo,step.lo-featherDepth)
+  const plan={kind:'feather',dir,origin,lo,hi,width,swing,draw:!!shot?.hand}
   return {plan,rounds:[{steps,seen:shot?.seen}]}
 }
 
@@ -97,7 +97,7 @@ export function piercePreview(g,u,v,strike,hidden){
   const across=p=>(p.x-origin.x)*heading.y-(p.y-origin.y)*heading.x
   const covers=(d,x,lo,end)=>feather?featherCovers(d-lo,x,end-lo,width):
     strafeCovers(d,x,lo-strafePath.back,end-strafePath.front)
-  for(const e of g.enemies(u,Math.hypot(hi,width)+1e-7+maxStrideSpeed*horizon,origin)){
+  for(const e of g.enemies(u,Math.hypot(Math.max(hi,-plan.lo),width)+1e-7+maxStrideSpeed*horizon,origin)){
     if(!g.canFocus(e,hidden))continue
     let count=0,near
     for(const {steps,seen} of rounds){
@@ -115,7 +115,7 @@ export function piercePreview(g,u,v,strike,hidden){
     if(count){
       if(e===v){plan.primary=true;plan.count=count}
       else targets.push(e)
-    }else if(e.hero&&near&&near!==e&&covers(along(e),across(e),0,hi))
+    }else if(e.hero&&near&&near!==e&&covers(along(e),across(e),plan.lo,hi))
       trails.push({target:e,p:near,inside:false})
   }
   hits.sort((a,b)=>a.at[0]-b.at[0]||(feather?a.along-b.along:0))

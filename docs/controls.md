@@ -119,7 +119,7 @@ With **Suppressive Fire** ready on Luban No.7, hold **Attack** to check the firi
 
 With Garuda, hold **Attack** on a target in range. The circle shows who you can aim at. The blue strip shows where the feather can keep going. **Pierce ×3** means the selected target and two other visible enemies are lined up. Try **Practice → Targets → Line** and watch the strip shift between the three swings.
 
-With **Lead moving targets** on, Garuda’s Pierce count includes visible enemies expected to cross the strip while the feather passes. A filled diamond marks a predicted hit on a moving hero. An open coral diamond marks a likely miss. **Leaving range** means the selected target could move too far away before the next attack starts. Once Garuda begins the swing, the feather keeps its direction. The preview updates as enemies move.
+With **Lead moving targets** on, Garuda’s Pierce count includes visible enemies expected to cross the strip while the feather passes. A filled diamond marks a predicted hit on a moving hero. An open coral diamond marks a likely miss. **Leaving range** means the selected target could move too far away before the next attack starts. Once Garuda begins the swing, the feather keeps its direction. Stepping into the strip just after the tip passes can still get you hit. A single feather only hits you once. The preview updates as enemies move.
 
 ## Aiming and targeting
 

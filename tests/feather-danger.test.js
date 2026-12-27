@@ -204,3 +204,61 @@ test('the guide follows selection and hand reset, then keeps the committed direc
   for(let n=0;n<7;n++)g.tick(dt)
   assert.ok(!guide())
 })
+
+test('a late step into the rear of each moving box warns and hits once, including the exact rear corner',()=>{
+  for(let swing=0;swing<3;swing++)for(const extra of [0,.001]){
+    const {g,u,step,warning}=scene(10,4,swing)
+    step(11)
+    const p=g.feathers[0]
+    assert.ok(p.x>44&&p.left>0)
+    Object.assign(u,{x:p.x-4-extra,y:p.y-p.side+p.width})
+    if(extra){
+      assert.ok(!warning()&&!incomingHits(g,u))
+      step(3)
+      assert.equal(u.taken,0)
+      continue
+    }
+    const hit=warning().hits[0]
+    assert.equal(hit.at,12/30)
+    assert.equal(incomingFire(g,u).last,hit.at)
+    step()
+    const damage=u.taken
+    assert.ok(damage>0&&p.seen.has(u))
+    u.x=p.x
+    assert.ok(!warning()&&!incomingHits(g,u))
+    step(5)
+    assert.equal(u.taken,damage)
+  }
+})
+
+test('the rear edge cannot extend behind the release point',()=>{
+  const {g,u,step,warning}=scene(10,4)
+  step(6)
+  const p=g.feathers[0]
+  assert.ok(p.x<44)
+  Object.assign(u,{x:39.999,y:p.y-p.side})
+  assert.ok(!warning())
+  u.x=40
+  assert.equal(warning().hits[0].at,7/30)
+  step()
+  assert.ok(u.taken>0)
+})
+
+test('Garuda’s active aim preview includes a late entrant behind the tip once, right up to the last sweep',()=>{
+  const {g,u,a,marker,add}=line()
+  g.attack(u,a)
+  g.input.attack=false
+  for(let n=0;n<15;n++)g.tick(dt)
+  const p=g.feathers[0]
+  assert.ok(p.left<4&&p.left>0)
+  const rear=add(p.x-50-4,p.side)
+  const outside=add(p.x-50-4.001,p.side)
+  const {sweep}=marker()
+  assert.equal(sweep.plan.lo,-4)
+  assert.ok(sweep.targets.includes(rear)&&!sweep.targets.includes(outside))
+  assert.equal(sweep.hits.find(h=>h.target===rear).at[0],16/30)
+  g.tick(dt)
+  assert.equal(rear.hp,5000-p.damage)
+  assert.equal(outside.hp,5000)
+  assert.ok(!marker().sweep?.targets.includes(rear))
+})

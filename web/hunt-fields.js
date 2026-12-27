@@ -1,7 +1,12 @@
-import {impactTime} from './match-clock.js'
+import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {activeField,groundPulse,nextScan} from './pulse-fields.js'
-import {enemyDistance} from './targeting.js'
-import {bombRadius} from './luban.js'
+import {enemyDistance,targetable} from './targeting.js'
+import {bombRadius,strafeContact,strafePower} from './luban.js'
+import {featherContact,featherSpeed} from './garuda.js'
+import {oakContact,oakWait} from './consort-yu.js'
+import {oakScale} from './yu-timing.js'
+import {inSight} from './vision.js'
+import {leashRemaining} from './jungle.js'
 import {dist} from './kits.js'
 
 // No extrapolation through a chase, a reset or a Falcon dodge.
@@ -11,14 +16,63 @@ export function stationaryCamp(g,u,v){
   return !a||v.boss||v===g.sprite||!!a.hp&&!g.concealed(a,u.team)&&dist(v,a)<=v.range
 }
 
-// Match.tick runs registered fields in queue order, then marked Luban
-// ordnance, then homing shots. Stable sorting keeps ties in that order.
+// A shared weapon roll can still be spent on a different body first.
+export function uncertainBasic(p,at){
+  return p.roll&&!p.roll.used||p.u.fury>at
+}
+
+function featherWait(g,p,e){
+  const d=featherContact(p,e)
+  if(d!=null)return (d-1e-7)/featherSpeed
+}
+
+function roundWait(g,p,e){
+  const at=strafeContact(p,e)
+  if(at!=null)return at-g.time
+}
+
+// A piercing hit draws the entire pack. When it hits the smaller monster
+// first, its partner can walk into the same shot one tick early. Walk a
+// private route from that hit until contact, before each next camp step.
+function pierceTime(g,p,v,wait,delay=wait(g,p,v)){
+  if(delay==null)return
+  const at=impactTime(g.time,delay),a=p.u
+  if(!v.wild||v.monsterStrike||dist(v,a)<=v.range)return at
+  for(const mate of v.wild.pack){
+    if(mate===v)continue
+    // After the pull, count the next movement only after the next
+    // projectile step. No later shot inherits the current shot's path.
+    const pulled=v.aggro===a&&p.seen.has(mate)
+    if(!pulled&&(!mate.hp||mate.returning||mate.moving||g.concealed(mate,a.team)))continue
+    const first=pulled?0:wait(g,p,mate)
+    if(first==null)continue
+    const pull=impactTime(g.time,first)
+    if(pull>=at||!pulled&&!targetable(mate,pull))continue
+    const camp=Object.assign(Object.create(v),{aggro:a,route:v.route?.slice()})
+    const sim=Object.create(g),dt=1/tickRate
+    for(let t=pull;t<at;t=advanceTime(t,dt)){
+      if(leashRemaining(camp)<0)return
+      sim.time=t
+      if(t>=v.stun&&targetable(a,t)&&dist(camp,a)>v.range)sim.walkTo(camp,a,dt)
+      const remaining=wait(g,p,camp)
+      if(remaining==null)return
+      const next=advanceTime(t,dt)
+      if(impactTime(g.time,remaining)<=next)return next
+    }
+    return
+  }
+  return at
+}
+
+// Match.tick runs queued fields, Feathers, Strafe, marked bombs and Oak
+// Bolt before homing shots. Stable sorting keeps ties in that order.
 // Read only committed sites. A future Air Support roll has no site yet.
-export function huntFields(g,u,v,horizon){
-  const hits=[]
-  if(!stationaryCamp(g,u,v))return hits
+export function huntContacts(g,u,v,horizon){
+  const hits=[],still=stationaryCamp(g,u,v)
+  if(!still&&(!v.wild||!v.aggro?.hp||v.aggro.team!==u.team))return hits
   const allied=a=>a.team===u.team&&!a.retired
-  for(const {fn,at:due} of g.queue){
+  const follows=p=>allied(p.u)&&(still||v.aggro===p.u&&v.wild.pack.some(m=>m!==v&&p.seen.has(m)))
+  if(still)for(const {fn,at:due} of g.queue){
     if(due>horizon+1e-8)continue
     const {zone,pulseField:field,scan}=fn
     if(field){
@@ -37,11 +91,38 @@ export function huntFields(g,u,v,horizon){
       hits.push({u:a,at,power:power(v),magic:true,prison,name:prison?'Prison':'Afterglow'})
     }
   }
-  for(const b of g.bombs){
+  // Only released basics persist through an interrupt. Each round
+  // remembers what it pierced, even during a later swing by the same hero.
+  for(const p of g.feathers){
+    if(!p.seen||p.hand||!follows(p))continue
+    if(!inSight(g,p,u.team,u))continue
+    const at=pierceTime(g,p,v,featherWait)
+    if(at==null||at>horizon||uncertainBasic(p,at))continue
+    hits.push({u:p.u,at,power:p.damage,magic:true,basic:true,name:'Feathers'})
+  }
+  for(const p of g.strafes){
+    if(!follows(p))continue
+    const at=pierceTime(g,p,v,roundWait)
+    if(at==null||at>horizon||uncertainBasic(p,at))continue
+    const center={x:p.start.x+p.v.x*p.distance,y:p.start.y+p.v.y*p.distance}
+    if(inSight(g,center,u.team,u))
+      hits.push({u:p.u,at,power:strafePower(p,v),magic:false,basic:true,name:'Strafe'})
+  }
+  if(still)for(const b of g.bombs){
     if(b.at>horizon+1e-8||!allied(b.u)||b.kind!=='grenade'&&b.kind!=='air')continue
     const at=impactTime(g.time,b.at-g.time)
     if(enemyDistance(b.u,v,b.center,bombRadius(b.kind),at)<0)continue
     hits.push({u:b.u,at,power:b.damage,magic:false,name:b.kind==='air'?'Air Support':'Grenade'})
+  }
+  for(const p of g.oakBolts){
+    if(!follows(p)||!inSight(g,p,u.team,u))continue
+    const hit=oakContact(g,p,v,u.team)
+    if(!hit)continue
+    const at=pierceTime(g,p,v,oakWait,hit.wait)
+    if(at==null||at>horizon||p.u.fury>at)continue
+    // Display the current visible path. A bot can only bank a kill
+    // that survives even the largest possible piercing penalty.
+    hits.push({u:p.u,at,power:hit.power,minimum:p.damage*oakScale(Infinity),magic:false,name:'Oak Bolt'})
   }
   return hits.sort((a,b)=>a.at-b.at)
 }
