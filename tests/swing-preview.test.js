@@ -383,3 +383,95 @@ test('Garuda samples visible lane units only while movement lead is on',()=>{
   assert.ok(!g.projectileTracks)
   assert.ok(!marked(g,e))
 })
+
+function lightning(){
+  const scene=setup(537),{g,u,v,a,b}=scene
+  g.settings.leadAim=true
+  Object.assign(u,{baseSpeed:0,thunderHit:4,legacyUntil:4})
+  Object.assign(v,{x:56,y:50})
+  Object.assign(a,{x:55,y:52.9})
+  Object.assign(b,{x:55,y:49})
+  return scene
+}
+
+function lightningHits({g,u,v,a,b}){
+  const hits=[]
+  const hurt=g.hurt.bind(g)
+  g.hurt=(actor,e,power,magic,pure,secondary,cause,...rest)=>{
+    if(actor===u&&(e===a||e===b))
+      hits.push([e===a?'a':'b',cause==='Millennium Echo'?'Echo':'Wave',Math.round(g.time*30),e.y])
+    return hurt(actor,e,power,magic,pure,secondary,cause,...rest)
+  }
+  const runners=[v,a,b].map(e=>[e,e.observed]).filter(([,track])=>track)
+  for(let n=0;n<24;n++){
+    g.tick(1/30)
+    for(const [e,track] of runners)travel(e,{x:track.dx,y:track.dy},track.speed/30)
+  }
+  return hits
+}
+
+test('a moving wave target can also take the first Legacy bounce',()=>{
+  const scene=lightning(),{g,u,v,a,b}=scene
+  runAcross(a,4)
+  runAcross(b,4)
+  g.attack(u,v)
+  const before=u.thunderWindup
+  const {chain,targets,trails}=targetMarker(g).sweep
+  assert.deepEqual(chain.map(p=>p.step),[1,'2 · Wave',3])
+  assert.equal(chain[1].target,a)
+  assert.equal(chain[2].target,b)
+  assert.equal(targets.length,2)
+  assert.equal(u.thunderWindup,before)
+  assert.equal(g.queue.length,0)
+  const hits=lightningHits(scene)
+  assert.deepEqual(hits.map(h=>h.slice(0,3)),[['a','Wave',10],['a','Echo',14],['b','Echo',18]])
+  assert.equal(trails.find(t=>t.target===a).p.y,hits[0][3])
+  assert.equal(trails.find(t=>t.target===b).p.y,hits[2][3])
+})
+
+test('Legacy waits for the steering bolt and measures distance from the moving primary',()=>{
+  const scene=lightning(),{g,u,v,a,b}=scene
+  v.x=55
+  Object.assign(a,{x:54,y:51.5})
+  Object.assign(b,{x:56,y:48.5})
+  runAcross(v,4)
+  g.attack(u,v)
+  assert.equal(targetMarker(g).sweep.chain[1].target,b)
+  g.settings.leadAim=false
+  assert.equal(targetMarker(g).sweep.chain[1].target,a)
+  const echoes=lightningHits(scene).filter(h=>h[1]==='Echo')
+  assert.deepEqual(echoes.map(h=>[h[0],h[2]]),[['b',13],['a',17]])
+})
+
+test('hidden and stale runners cannot redirect the projected Legacy chain',()=>{
+  const {g,u,v,a,b}=lightning()
+  runAcross(a,4)
+  runAcross(b,4)
+  g.attack(u,v)
+  const hidden=targetMarker(g,null,null,new Set([a])).sweep
+  assert.equal(hidden.chain[1].target,b)
+  assert.ok(!hidden.targets.includes(a)&&!hidden.trails.some(t=>t.target===a))
+  a.observed.at=b.observed.at=-1
+  const fixed=targetMarker(g).sweep
+  assert.equal(fixed.chain[1].target,b)
+  assert.equal(fixed.trails.length,0)
+  u.action='Idle'
+  assert.ok(!targetMarker(g)?.sweep)
+})
+
+test('Devara checks the next attack form after recovery and punch reach at contact',()=>{
+  const {g,u,v}=lightning()
+  u.next=.3
+  v.x=54.5
+  v.observed={x:v.x,y:v.y,dx:-1,dy:0,speed:4,life:v.life,at:0}
+  assert.equal(targetMarker(g).sweep.plan.kind,'punch')
+  v.x=v.observed.x=53.9
+  v.observed.dx=1
+  assert.equal(targetMarker(g).sweep.plan.kind,'thunder')
+  u.next=0
+  v.observed.speed=6
+  g.attack(u,v)
+  assert.ok(!targetMarker(g)?.sweep)
+  v.observed.dx=-1
+  assert.equal(targetMarker(g).sweep.plan.kind,'punch')
+})

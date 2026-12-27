@@ -31,7 +31,7 @@ export const enhancedHeal=u=>75+Math.round(75*(u.level-1)/14)+.012*(u.bonus?.hea
 export const enhancedDamage=u=>85+Math.round(85*(u.level-1)/14)+.45*(u.magic||0)
 
 const {attacks,waves,dash,echo,judgment}=devaraActions
-const boltSpeed=devaraActions.boltSpeed/1000
+export const boltSpeed=devaraActions.boltSpeed/1000
 export const inPunchRange=(u,v,t)=>dist(u,v)<=attacks[u.thunderHit>t&&unit(v)?3:0].close/1000
 
 // A1, A2 and A3 advance one shared chain. Each action selects its punch
@@ -161,12 +161,15 @@ export const thunderWave=legacy=>waves[+legacy]
 // Count the primary target along with the three possible bounces.
 export const echoLimit=4,echoDelay=.11
 export const echoDamage=power=>power*.5
-export function echoTarget(g,u,source,seen,visible){
+export function echoTarget(g,u,source,seen,visible,point,margin=0){
   let next,distance=Infinity
-  for(const e of g.enemies(u,5,source)){
-    if(!unit(e)||seen.has(e))continue
-    const d=dist(e,source)
-    if(d<distance&&(!visible||visible(e))){next=e;distance=d}
+  const origin=point?point(source):source
+  // A preview can include a runner approaching the five-unit circle.
+  // Compare projected centers in spawn order, keeping the first on ties.
+  for(const e of g.enemies(u,5+margin,origin)){
+    if(!unit(e)||seen.has(e)||visible&&!visible(e))continue
+    const d=dist(point?point(e):e,origin)
+    if(d<=5&&d<distance){next=e;distance=d}
   }
   return next
 }

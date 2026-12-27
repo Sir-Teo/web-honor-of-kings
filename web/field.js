@@ -3763,6 +3763,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       ctx.globalAlpha=1
     }
     const sweep=marker?.sweep
+    if((sweep?.plan.kind==='thunder'||sweep?.plan.kind==='punch')&&
+      (player.thunderWindup||game.input.attack||game.input.movePreview||game.input.precision&&!game.input.precision.pending)){
+      for(const {target,p,inside} of sweep.trails??[])markStride(target,p,inside)
+      if(sweep.chain?.length)drawBounceGuide(sweep.chain,ctx,hud,screen,hudPoint,ring,s,w,h,occupied.concat(barControls))
+    }
     if(sweep?.plan.kind==='feather'&&areas&&
       (sweep.plan.draw||game.input.attack||game.input.movePreview||game.input.precision&&!game.input.precision.pending)){
       for(const {target,p,inside} of sweep.trails)markStride(target,p,inside)

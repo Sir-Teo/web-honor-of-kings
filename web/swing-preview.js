@@ -12,7 +12,9 @@ import {featherBox,featherOrigin,featherCovers,featherImpact,featherReach,feathe
 import {blastPoint,maxStrideSpeed,projectileStride,strideSamples,sweepFrames} from './stride.js'
 import {attackRate,basicDeadline} from './attack-speed.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
-import {inPunchRange,punchBox,punchReach,thunderSlices,thunderWave,thunderImpact,echoTarget} from './devara.js'
+import {inPunchRange,punchBox,punchReach,thunderWave,thunderImpact,thunderRange} from './devara.js'
+import {thunderHits,thunderPreview} from './thunder-preview.js'
+export {thunderHits}
 import {spearCount,spearForms} from './ying.js'
 import {dist} from './kits.js'
 
@@ -56,41 +58,6 @@ export function swingPlan(u,v,t,action){
   if(id===167)action??=basicAttacks(id)[nextSwing(u,t)]
   const box=swingBox(u,action,powered)
   return {kind:'arc',dir,origin,reach:u.range,...boxArea(box,axeExtension(u,u.range))}
-}
-
-// Devara's wave travels independently of the locked bolt. The same
-// enemy can take a wave hit and one lightning bounce at different times.
-export function thunderHits(g,u,v,plan,hidden){
-  const {dir,t,main,release,legacy,wave}=plan,hits=[]
-  const visible=e=>!(hidden?hidden.has(e):g.concealed(e,u.team))
-  if(wave){
-    const seen=new Set([v])
-    let last=0
-    for(let n=Math.ceil((release+wave.launch/1000)*tickRate-1e-8);last<wave.launch+wave.span;n++){
-      const age=(n/tickRate-release)*1000
-      thunderSlices(wave,last,age,(lo,hi,width)=>{
-        const area={lo,hi,width}
-        for(const e of g.enemies(u,strikeRange(area)+1e-8)){
-          if(structure(e)||seen.has(e)||!coversStrike(area,u,dir,e)||!visible(e))continue
-          seen.add(e)
-          hits.push({target:e,at:[advanceTime(t,n/tickRate)],source:'Wave',magic:true})
-        }
-      })
-      last=age
-    }
-  }
-  if(legacy){
-    const seen=new Set([v])
-    let target=v,at=main
-    while(seen.size<4){
-      target=echoTarget(g,u,target,seen,visible)
-      if(!target)break
-      seen.add(target)
-      hits.push({target,at:[at],source:'Echo'})
-      at=impactTime(at,.11)
-    }
-  }
-  return hits
 }
 
 export function swingTargets(g,u,v,plan,hidden){
@@ -169,11 +136,45 @@ function featherPreview(g,u,v,strike,hidden){
   return {plan,targets,trails}
 }
 
+// A held attack can change from punch to bolt or lose its enhancement
+// during recovery. Once committed, use the stored direction and release.
+function devaraPreview(g,u,v,strike,hidden){
+  const t=g.time,lead=g.settings?.leadAim
+  const windup=strike&&u.thunderWindup
+  if(strike&&(!windup||windup.v!==v||windup.life!==v.life||windup.action!==u.action))return
+  const start=!strike&&lead?impactTime(t,basicDeadline(u)-t):t
+  if(!Number.isFinite(start))return
+  const lock=start===t?v:blastPoint(g,u,v,start-t)
+  if(!strike&&lead&&dist(u,lock)>g.attackReach(u,start)-u.range+thunderRange(u,start))return
+  const aim=lock===v?v:Object.assign(Object.create(v),lock)
+  const plan=strike?strike.sweep:swingPlan(u,aim,start)
+  if(!plan)return
+  if(plan.kind==='thunder')return thunderPreview(g,u,v,plan,hidden)
+  const enhanced=windup?windup.enhanced:u.thunderHit>start
+  if(!lead){
+    if(strike&&dist(u,v)>punchReach(enhanced))return
+    return {plan,targets:swingTargets(g,u,v,plan,hidden).filter(e=>e!==v)}
+  }
+  const release=windup?windup.at:start+thunderImpact(u,aim,start,attackRate(u,start),0).delay
+  const delay=impactTime(t,release-t)-t
+  if(dist(u,blastPoint(g,u,v,delay))>punchReach(enhanced))return
+  const targets=[],trails=[]
+  for(const e of g.enemies(u,strikeRange(plan)+maxStrideSpeed*delay+1e-8)){
+    if(e===v||structure(e)||(hidden?hidden.has(e):g.concealed(e,u.team)))continue
+    const p=blastPoint(g,u,e,delay)
+    if(!coversStrike(plan,u,plan.dir,p))continue
+    targets.push(e)
+    if(e.hero&&p!==e)trails.push({target:e,p,inside:true})
+  }
+  return {plan,targets,trails}
+}
+
 export function swingPreview(g,u,v,strike,hidden){
   const t=g.time
   if(u.stun>t||u.moonUntil>t||u.recall>t)return
   if(!strike&&dist(u,v)>g.attackReach(u))return
   if(u.hero.id===110)return featherPreview(g,u,v,strike,hidden)
+  if(u.hero.id===537)return devaraPreview(g,u,v,strike,hidden)
   const plan=strike?strike.sweep:swingPlan(u,v,t)
   if(!plan)return
   if(strike){
@@ -184,9 +185,7 @@ export function swingPreview(g,u,v,strike,hidden){
         if(impactTime(t,0)+1e-8>=plan.field.until)return
       }else if(!u.dianMotion?.cleave||u.dianMotion.lostTarget)return
     }
-    if(plan.kind==='slam'&&!u.mechJump||
-      (plan.kind==='punch'||plan.kind==='thunder')&&!u.thunderWindup)return
-    if(plan.kind==='punch'&&dist(u,v)>punchReach(u.thunderWindup.enhanced))return
+    if(plan.kind==='slam'&&!u.mechJump)return
     if(plan.kind==='arc'||plan.kind==='hammer'){
       const origin=plan.origin??u
       if(!(u.swingMotion?.contact>t)||!swingInReach({v,reach:plan.reach},origin))return

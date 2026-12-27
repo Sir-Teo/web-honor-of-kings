@@ -363,6 +363,10 @@ Hold **Attack**, drag to aim a precise attack or hold **Ctrl** over the field to
 
 Smaller cyan rings mark visible secondary targets, including enemies in the path of Devara’s wave or a Legacy bounce. These are predictions, so moving targets may escape. The melee contact areas use the APK action data. The guide opacity, cyan tint and smaller ring size are browser choices.
 
+During Devara’s **Legacy**, hold **Attack** on a distant enemy. Dashed links show the expected lightning path. **1** is your main target. **2 · Wave** means the first bounce and the widening wave can both hit that enemy. Each bounce picks the closest eligible enemy when it lands, so the order can change.
+
+With **Lead moving targets** on, the preview follows visible heroes and soldiers. A diamond on a moving hero marks their first predicted secondary hit. If you hold Attack during recovery, the preview also checks whether your target will be close enough for a punch when the attack starts.
+
 ## Common skills and movement
 
 Press **G** or tap the equipped spell to activate **Sprint**, **Frenzy** or **Purify**. The icon above the battlefield counts down the active effect while the button shows its cooldown. Sprint leaves a trail while walking. Hold its status icon or open Stats to see the current bonus. After five seconds without a hit, Sprint rises from 30% to 50%, Dark Tyrant rises from 10% to 15% and Divine Wind activates on the same tick. These bonuses apply before the movement speed curve. Reduced motion keeps the glow steady and stops Purify’s arcs from spinning.
