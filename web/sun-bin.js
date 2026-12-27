@@ -1,4 +1,4 @@
-import {healingOrder} from './match-clock.js'
+import {advanceTime,healingOrder} from './match-clock.js'
 import {timeRange,trajectory} from './time-aim.js'
 export {timePreview} from './time-aim.js'
 import {controlDuration} from './boots.js'
@@ -84,7 +84,7 @@ function affect(g,b,center,radius,damage,slow=0){
 function attach(g,b,e){
   const {rank,magic}=b
   if(!b.hit(e,0,0,0,false,bombHit(rank,magic)))return
-  const bomb=e.bomb={owner:b.u,until:g.time+3,radius:timeBomb.blast,color:b.color,damage:bombDamage(rank,magic),slow:bombSlow(rank),explode(){
+  const bomb=e.bomb={owner:b.u,until:advanceTime(g.time,3),radius:timeBomb.blast,color:b.color,damage:bombDamage(rank,magic),slow:bombSlow(rank),explode(){
     if(e.bomb!==bomb)return
     e.bomb=null
     affect(g,b,e,bomb.radius,bomb.damage,bomb.slow)

@@ -2,6 +2,7 @@ import {excaliburImpact} from './excalibur-danger.js'
 import {flashDash} from './dash-danger.js'
 import {meleeLanding} from './melee-threats.js'
 import {flashShot} from './shot-danger.js'
+import {flashBomb} from './bomb-safety.js'
 import {flashPiercing} from './piercing-danger.js'
 import {spellLanding} from './ground-danger.js'
 import {inSight} from './vision.js'
@@ -115,6 +116,7 @@ export function flashThreat(g,point,actor){
   }
   consider(flashShot(g,point,actor))
   consider(flashPiercing(g,point,actor))
+  flashBomb(g,h,point,!!actor,consider)
   consider(flashDash(g,h,point))
   consider(meleeLanding(g,h,point))
   movingSpells(g,h,point,consider)

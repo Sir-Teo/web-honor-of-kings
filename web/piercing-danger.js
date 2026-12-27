@@ -3,7 +3,7 @@ import {reacted,dodgeClearance} from './difficulty.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {soulActive,soulFront,soulSpeed} from './daji-timing.js'
 import {slingAlong,slingBox} from './gao-motion.js'
-import {daggerSpeed} from './projectiles.js'
+import {daggerSpeed,timeBomb} from './projectiles.js'
 import {oakPath} from './yu-timing.js'
 import {shroudGuardEnd} from './wukong.js'
 import {clearLine} from './nav.js'
@@ -12,48 +12,64 @@ import {walkLocked,walkStep,unsafeWalk} from './ground-danger.js'
 
 const step=1/tickRate
 
-// Minions take the hit without stopping Sling. A hero can intercept it
-// even with immunity, but only on a tick when they are targetable.
-// Keep the observer out of this check so every walk or Flash can reuse it.
-function intercept(g,u,p,front,ticks){
+// Sling stops on heroes even through immunity. Time Bomb sticks to any
+// enemy unit except buildings, and passes through invulnerable bodies.
+// Keep the observer out so the same stop works for every walking route.
+function intercept(g,u,p,front,ticks,speed,bomb){
   let stop,earlier=true
-  for(const e of g.heroes){
+  for(const e of bomb?g.units:g.heroes){
     if(e===u){earlier=false;continue}
-    if(e.team===p.u.team||!e.hp||p.seen?.has(e)||g.concealed(e,u.team))continue
-    const along=slingAlong(p,e)
-    if(along>p.left+front+1e-8)continue
+    if(e.team===p.u.team||!e.hp||p.seen?.has(e))continue
+    let along
+    if(bomb){
+      if(e.kind==='tower'||e.kind==='base'||e.buff&&e.returning)continue
+      const x=e.x-p.x,y=e.y-p.y
+      along=x*p.dx+y*p.dy
+      if(along<0||Math.abs(x*p.dy-y*p.dx)>p.width+1e-8)continue
+    }else along=slingAlong(p,e)
+    if(along>p.left+front+1e-8||g.concealed(e,u.team))continue
     for(let n=1;n<=ticks;n++){
-      if(along<(n-1)*step*daggerSpeed-1e-8)break
-      if(along>n*step*daggerSpeed+front+1e-8||e.untargetableUntil>advanceTime(g.time,n*step))continue
-      if(!stop||n<stop.n||n===stop.n&&along<stop.along)stop={n,along,earlier}
+      const start=(n-1)*step*speed
+      if(along<start-(bomb?0:1e-8))break
+      if(along>n*step*speed+front+1e-8)continue
+      const at=advanceTime(g.time,n*step)
+      if(e.untargetableUntil>at||bomb&&e.invulnerable>at)continue
+      // unitContact assigns zero distance to everyone already inside
+      // the front of the box. Ties retain the original unit order.
+      const edge=bomb?start+front:0
+      const order=bomb?Math.max(edge,along):along
+      if(!stop||n<stop.n||n===stop.n&&order<stop.order)stop={n,along,earlier,order,edge}
       break
     }
   }
   return stop
 }
 
+const names={sling:'Sling',oak:'Oak Bolt',soul:'Soul Impact',bomb:'Time Bomb'}
+
 // Read only the visible projectile. A muzzle flash, a draw in progress
 // and the delay before the child bolt appears give away no heading.
 function flight(g,u,p,kind,dt,point){
-  const oak=kind==='oak',sling=kind==='sling'
+  const oak=kind==='oak',sling=kind==='sling',bomb=kind==='bomb'
   if(p.u.team===u.team||p.u.retired||p.drawing||p.flyAt>g.time||p.seen?.has(u)||p.struck?.has(u)||
     !inSight(g,p,u.team,u)||dt!=null&&!reacted(g,u,p,dt))return
   const v=oak||sling?p.v:{x:p.dx,y:p.dy}
   const x=point.x-p.x,y=point.y-p.y
   const along=x*v.x+y*v.y,side=y*v.x-x*v.y
-  const width=oak?oakPath.radius:p.width,front=sling?p.front??slingBox.front:oak?oakPath.front:soulFront
-  const back=sling?0:front
-  const speed=sling?daggerSpeed:oak?oakPath.speed:soulSpeed,left=oak?p.reach-p.distance:p.left
-  const duration=oak||sling?left/speed:soulActive-p.age
+  const width=oak?oakPath.radius:p.width
+  const front=bomb?timeBomb.front:sling?p.front??slingBox.front:oak?oakPath.front:soulFront
+  const back=sling||bomb?0:front
+  const speed=bomb?p.speed:sling?daggerSpeed:oak?oakPath.speed:soulSpeed,left=oak?p.reach-p.distance:p.left
+  const duration=kind==='soul'?soulActive-p.age:left/speed
   // Include near misses so a dodge cannot exchange one hit for another.
   const margin=8*(duration+step) // Maximum walking speed, including the last partial tick.
   if(Math.abs(side)>width+margin||along< -back-margin||along>left+front+margin)return
   const total=Math.max(1,Math.ceil(duration*tickRate-1e-8))
-  const stop=sling?intercept(g,u,p,front,total):undefined
+  const stop=sling||bomb?intercept(g,u,p,front,total,speed,bomb):undefined
   // A late interceptor cannot erase the reach of the preceding sweep.
   const previous=stop?.n>1?(stop.n-1)*step*speed+front:0
   const end=stop?Math.max(previous,stop.along):left+front
-  return {p,oak,sling,v,along,side,width,front,back,speed,left,stop,ticks:stop?.n??total,end}
+  return {p,oak,sling,bomb,name:names[kind],v,along,side,width,front,back,speed,left,stop,ticks:stop?.n??total,end}
 }
 
 // Test each swept box against the position *before* that tick's walk.
@@ -65,17 +81,20 @@ function contact(g,u,f,v,travel,limit,pad=0){
   for(let i=1;i<=ticks;i++){
     const d=v?Math.min(limit,travel[i]):0
     const x=along+d*forward
-    if(i===stop?.n&&(x>stop.along||x===stop.along&&stop.earlier))return
-    if(x<Math.min(left,(i-1)*step*speed)-back-1e-8||
+    if(i===stop?.n){
+      const order=f.bomb?Math.max(stop.edge,x):x
+      if(order>stop.order||order===stop.order&&stop.earlier)return
+    }
+    if(x<Math.min(left,(i-1)*step*speed)-back-(f.bomb?0:1e-8)||
        x>Math.min(left,i*step*speed)+front+pad+1e-8||Math.abs(side+d*lateral)>width+pad+1e-8)continue
     const at=advanceTime(g.time,i*step)
-    if(!(u.untargetableUntil>at))return at
+    if(!(u.untargetableUntil>at||f.bomb&&u.invulnerable>at))return at
   }
 }
 
 // Use the same intercept and expiry ticks for defensive skill prompts.
-export function slingImpact(g,u,p){
-  const f=flight(g,u,p,'sling',undefined,u)
+export function projectileImpact(g,u,p,kind){
+  const f=flight(g,u,p,kind,undefined,u)
   if(f)return contact(g,u,f)
 }
 
@@ -85,7 +104,7 @@ function impacts(g,u,flights,v,travel,limit,pad=0){
     const at=contact(g,u,f,v,travel,limit,pad)
     if(at!=null)hits.push({f,at})
   }
-  // Match processes Gao, Daji, then Yu on the same tick. Shroud can protect
+  // Match processes Gao, Daji, Sun Bin, then Yu on the same tick. Shroud can protect
   // both hits, even when the two projectiles approach from opposite sides.
   let shroud=u.shroud,guard=u.invulnerable
   return hits.sort((a,b)=>a.at-b.at).filter(({at,f})=>{
@@ -165,6 +184,10 @@ function flightsAt(g,u,point=u,dt){
     const f=flight(g,u,p,'soul',dt,point)
     if(f)flights.push(f)
   }
+  for(const p of g.timeShots)if(!p.ultimate){
+    const f=flight(g,u,p,'bomb',dt,point)
+    if(f)flights.push(f)
+  }
   for(const p of g.oakBolts){
     const f=flight(g,u,p,'oak',dt,point)
     if(f)flights.push(f)
@@ -174,7 +197,7 @@ function flightsAt(g,u,point=u,dt){
 
 function tracking(g,u,bot){
   return !g.replay&&g.winner==null&&u.hp&&!u.teleportGuards&&!g.practice?.guard.has(u)&&
-    (bot||g.settings.shotWarnings!==false)&&(g.daggers.length||g.dajiShots.length||g.oakBolts.length)
+    (bot||g.settings.shotWarnings!==false)&&(g.daggers.length||g.dajiShots.length||g.oakBolts.length||g.timeShots.length)
 }
 
 // Project the swept boxes at the resolved Flash landing, but use the
@@ -183,10 +206,10 @@ export function flashPiercing(g,point,actor){
   const u=actor??g.player
   if(!point||!tracking(g,u,!!actor))return
   const [hit]=impacts(g,u,flightsAt(g,u,point))
-  if(hit)return {clear:false,label:hit.f.sling?'In Sling':'In wave path',at:hit.at}
+  if(hit)return {clear:false,label:hit.f.bomb?'In bomb path':hit.f.sling?'In Sling':'In wave path',at:hit.at}
   const [stay]=impacts(g,u,flightsAt(g,u))
   if(!stay||u.recall&&u.recall<stay.at-1e-8)return
-  return {clear:true,label:stay.f.sling?'Clears Sling':'Clears wave',at:stay.at}
+  return {clear:true,label:stay.f.bomb?'Clears bomb':stay.f.sling?'Clears Sling':'Clears wave',at:stay.at}
 }
 
 export function piercingDanger(g,u,dt,flashPoint){

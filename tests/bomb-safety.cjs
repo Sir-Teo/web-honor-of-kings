@@ -1,4 +1,5 @@
 const launch=require('./launch-browser.cjs')
+const skillGesture=require('./skill-gesture.cjs')
 const assert=require('node:assert/strict')
 
 async function run(){
@@ -19,6 +20,8 @@ async function run(){
         }
         const draw=CanvasRenderingContext2D.prototype.fillText
         CanvasRenderingContext2D.prototype.fillText=function(label,x,y,...args){
+          if(window.blastLabels&&/^(Blast|Bomb follows)/.test(label))
+            blastLabels[label.split(' · ')[0]]={x,y,width:this.measureText(label).width}
           if(label==='Spread out'||label==='Move out'){
             window.alertDraw={label,x,y,width:this.measureText(label).width}
           }
@@ -82,6 +85,24 @@ async function run(){
       await p.waitForTimeout(180)
       assert.equal(await p.evaluate(()=>window.alertDraw),null)
       assert.doesNotMatch(await timer.getAttribute('aria-label'),/Spread out/)
+      if(canvas){
+        await p.evaluate(()=>{
+          me.common='flash'
+          me.commonReady=0
+          Object.assign(ally,{x:55,y:50})
+          window.blastLabels={}
+        })
+        const {down,move,up}=await skillGesture(p,p.locator('#common'),hasTouch)
+        await down()
+        await move(55,0)
+        await p.waitForFunction(()=>blastLabels.Blast&&blastLabels['Blast near ally'])
+        const {Blast:a,'Blast near ally':b}=await p.evaluate(()=>blastLabels)
+        assert.ok(Math.abs(a.y-b.y)>=18||Math.abs(a.x-b.x)>(a.width+b.width)/2+8)
+        if(process.env.CAPTURE)await p.screenshot({path:'.work/bomb-ally.png'})
+        await move(-55,0)
+        await p.waitForFunction(()=>blastLabels['Bomb follows'])
+        await up()
+      }
       await p.evaluate(()=>{step(90)})
       assert.equal(await p.evaluate(()=>!!me.bomb||!!ally.bomb),false)
       assert.deepEqual(errors,[])

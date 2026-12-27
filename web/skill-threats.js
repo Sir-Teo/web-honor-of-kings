@@ -8,7 +8,7 @@ import {visibleField,fieldContact,nextScan,scanEnd} from './pulse-fields.js'
 import {inSight} from './vision.js'
 import {spinThreats} from './spin-contacts.js'
 import {mechContacts,clawContact,slamContact} from './liu-shan.js'
-import {slingImpact} from './piercing-danger.js'
+import {projectileImpact} from './piercing-danger.js'
 import {strafeContact,strafePower} from './luban.js'
 import {shotContact,exposedToShot} from './shot-danger.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
@@ -109,7 +109,7 @@ export function skillThreats(g,h,add){
   // In that case it cannot apply damage or spend a spell block.
   for(const p of g.daggers){
     if(hidden.has(p.u))continue
-    const at=slingImpact(g,h,p)
+    const at=projectileImpact(g,h,p,'sling')
     if(at!=null&&!(h.immune>at))add({at,u:p.u,power:p.damage,slot:1,spell:true,requiresContact:true,shot:p,source:p})
   }
   // Match.tick resolves claw and slam, then the mech spin. Wuyan's
@@ -276,11 +276,14 @@ export function skillThreats(g,h,add){
   }
   if(g.timeShots.length)for(const p of g.timeShots){
     if(!visible(p))continue
-    const contact=unitContact(g,p,p.left,hidden.has)
     if(p.ultimate){
+      const contact=unitContact(g,p,p.left,hidden.has)
       const center=contact?.first??{x:p.origin.x+p.dx*p.reach,y:p.origin.y+p.dy*p.reach}
       if(dist(h,center)<=timeLapse.blast)hit(p,(contact?.distance??p.left)/p.speed,fieldDamage(p),2,{silence:true})
-    }else if(contact?.first===h)hit(p,contact.distance/p.speed,bombHit(p.rank,p.magic),0)
+    }else{
+      const at=projectileImpact(g,h,p,'bomb')
+      if(at!=null)hit(p,at-t,bombHit(p.rank,p.magic),0)
+    }
   }
   if(g.strafes.length)for(const p of g.strafes){
     const at=strafeContact(p,h)

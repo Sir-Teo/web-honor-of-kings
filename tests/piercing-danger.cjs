@@ -4,7 +4,7 @@ const skillGesture=require('./skill-gesture.cjs')
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
 async function check(browser,width,height,id,edge=false,flash=false){
-  const touch=width<1000,canvas=width<600,oak=id===174,sling=id===153
+  const touch=width<1000,canvas=width<600,oak=id===174,sling=id===153,bomb=id===118
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
   p.setDefaultTimeout(15000)
@@ -21,7 +21,7 @@ async function check(browser,width,height,id,edge=false,flash=false){
     const c=CanvasRenderingContext2D.prototype,{fillText,drawImage}=c
     window.guides=[]
     c.fillText=function(label,...args){
-      if(/^((Sling|Oak Bolt|Soul Impact) · |In Sling|Clears Sling)/.test(label))guides.push(label)
+      if(/^((Time Bomb|Sling|Oak Bolt|Soul Impact) · |In Sling|Clears Sling|In bomb path|Clears bomb|Bomb follows)/.test(label))guides.push(label)
       return fillText.call(this,label,...args)
     }
     c.drawImage=function(img,...args){
@@ -42,6 +42,7 @@ async function check(browser,width,height,id,edge=false,flash=false){
   await press('#enemyCast')
   await press('.castSlots [value="'+(sling?1:0)+'"]')
   if(edge)await press('.castMenu input[aria-keyshortcuts="F"]')
+  if(bomb)assert.match(await p.textContent('.castNotes small'),/Time Bomb range 11/)
   if(sling)assert.match(await p.textContent('.castNotes small'),edge?
     /Sling range 9\.5 .*Aim fixed here/:/Sling range 9\.5 .*Aims at you in 1s/)
   await press('.castMenu .gold')
@@ -54,11 +55,11 @@ async function check(browser,width,height,id,edge=false,flash=false){
     await new Promise(requestAnimationFrame)
     return [...new Set(guides)]
   },n)
-  const name=sling?'Sling':oak?'Oak Bolt':'Soul Impact'
-  const start=sling?33:oak?52:41,count=sling?7:oak?3:6
+  const name=bomb?'Time Bomb':sling?'Sling':oak?'Oak Bolt':'Soul Impact'
+  const start=bomb?38:sling?33:oak?52:41,count=bomb||sling?7:oak?3:6
   if(edge){
     // Step toward a flank during the windup. The heading stays private.
-    const moves=sling?8:oak?6:14
+    const moves=bomb?5:sling?8:oak?6:14
     assert.deepEqual(await step(start-1-moves),[])
     await p.keyboard.down('s')
     await p.keyboard.down('d')
@@ -68,7 +69,7 @@ async function check(browser,width,height,id,edge=false,flash=false){
   }else assert.deepEqual(await step(start-1),[])
   const opening=await step(1)
   if(process.env.CAPTURE)await p.screenshot({path:'.work/incoming-'+width+'.jpg'})
-  assert.ok(opening.includes(name+(sling?' · 0.23s':oak?' · 0.10s':' · 0.20s')),opening.join(' '))
+  assert.ok(opening.includes(name+(bomb||sling?' · 0.23s':oak?' · 0.10s':' · 0.20s')),opening.join(' '))
   assert.equal(opening.includes('exit'),edge,opening.join(' '))
   if(edge){
     await p.keyboard.down('s')
@@ -77,16 +78,31 @@ async function check(browser,width,height,id,edge=false,flash=false){
     await p.keyboard.up('s')
     await p.keyboard.up('d')
     assert.deepEqual(await step(4),[])
+  }else if(flash==='carry'){
+    assert.deepEqual(await step(count),[])
+    const badge=p.locator('#buffs [data-effect=timeBomb]')
+    await badge.waitFor()
+    const {down,move,up}=await skillGesture(p,p.locator('#common'),touch)
+    await down()
+    await move(40,40)
+    const attached=await step(0)
+    assert.ok(attached.includes('Bomb follows · 3.0s'),attached.join(', '))
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/bomb-follows-'+width+'.png'})
+    await up()
+    await step(89)
+    assert.match(await badge.getAttribute('aria-label'),/0\.03s/)
+    await step(1)
+    await badge.waitFor({state:'hidden'})
   }else if(flash){
     const {down,move,up}=await skillGesture(p,p.locator('#common'),touch)
     await down()
     await move(40,-40)
     const unsafe=await step(0)
-    assert.ok(unsafe.some(label=>label.startsWith('In Sling · ')),unsafe.join(', '))
+    assert.ok(unsafe.some(label=>label.startsWith(bomb?'In bomb path · ':'In Sling · ')),unsafe.join(', '))
     await move(40,40)
     const clear=await step(0)
-    assert.ok(clear.includes('Clears Sling'),clear.join(', '))
-    if(process.env.CAPTURE)await p.screenshot({path:'.work/sling-flash-'+width+'.png'})
+    assert.ok(clear.includes(bomb?'Clears bomb':'Clears Sling'),clear.join(', '))
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/'+(bomb?'bomb':'sling')+'-flash-'+width+'.png'})
     await up()
     assert.deepEqual(await step(1),[])
     assert.deepEqual(await step(count),[])
@@ -109,6 +125,7 @@ async function check(browser,width,height,id,edge=false,flash=false){
   const browser=await launch()
   try{
     for(const scenario of [
+      [390,844,118,false,true],[320,568,118],[844,390,118,true],[390,844,118,false,'carry'],
       [390,844,153,false,true],[320,568,153],[844,390,153,true],[1280,720,153],
       [1280,720,109,true],[1024,680,174,true],[390,844,109],[844,390,174],[320,568,174],[1366,768,109]])await check(browser,...scenario)
   }finally{await browser.close()}

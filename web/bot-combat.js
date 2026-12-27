@@ -723,7 +723,6 @@ export function evadeProjectile(g,u,dt){
   for(const p of g.sunArrows)watchGlobal(p,false)
   for(const p of g.rockets)watchGlobal(p,true)
   for(const p of g.notes)if(!p.drawing&&!p.target)watch(p,noteSpeed,noteBox,p.left,true)
-  for(const p of g.timeShots)if(!p.drawing&&!p.ultimate)watch(p,p.speed,timeBomb,p.left,true)
   const fan=caster?.fan
   if(fan&&inSight(g,fan,u.team)&&reacted(g,u,fan,dt)){
     const catcher=g.concealed(caster,u.team)?null:caster

@@ -99,7 +99,7 @@ import {drawNoteGuide} from './note-guide.js'
 import {notePoint} from './note-trail.js'
 import {slingPoint} from './gao.js'
 import {purifyBlast} from './purify.js'
-import {bombAdvice} from './bomb-safety.js'
+import {bombAdvice,blastAllies} from './bomb-safety.js'
 import {timeGuide,timeCaption} from './time-guide.js'
 import {timePoint} from './sun-bin.js'
 import {healAim} from './heal-aim.js'
@@ -1426,7 +1426,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         ctx.fillStyle='#ffcdb5'
         ctx.fillRect(Math.min(front,end)-1/s,-width,2/s,2*width)
         ctx.restore()
-        if(hit!==landing)labels.push((f.sling?'Sling':f.oak?'Oak Bolt':'Soul Impact')+' · '+impactCountdown(at,t))
+        if(hit!==landing)labels.push(f.name+' · '+impactCountdown(at,t))
       }
       exitMarker??=drawExitMarker(px,py,piercing.exit)
     }
@@ -1719,7 +1719,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(mid<0||mid>w||top<0||top>h)return
     const [,edge]=projection.project(p.x-cx,p.y+radius-cy)
     const advice=center.bomb&&bombAdvice(game,center)
-    const label=remaining.toFixed(1)+'s'
+    const label=impactCountdown(until,game.time)
     hud.save()
     hud.font='bold '+Math.max(12,Math.min(15,size*.55))+'px HoK'
     hud.textBaseline='middle'
@@ -2652,6 +2652,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     // A queued skill or a lock excluded by the active filter cannot trigger a basic hit.
     const reflection=marker?.skill==null&&!marker?.filtered&&counterWarning(game,marker?.engagement?.target??selected)
     const landingPlan=landingGuide(game,flashPoint,tower,pit)
+    const bombLanding=flashPoint&&landingPlan&&player.bomb?.until>t&&game.settings.shotWarnings!==false
+    if(bombLanding){
+      ctx.save()
+      ctx.setLineDash([6,4])
+      ring(...screen(flashPoint),player.bomb.radius*s,'#ff8876',2)
+      ctx.restore()
+    }
     const drawWarnings=drawDefenses(t,reflection,threats,flight,timed,flashPoint,landingPlan)
     // Only outline the most urgent camp boundary in a multi-monster pull.
     let warning=null,margin=1
@@ -2704,7 +2711,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         ctx.drawImage(healBadge,x+.75*s,y-size-(1-life)*s,size,size)
         ctx.restore()
       }
-      if(u.bomb)timeZone(u,u.bomb.radius??4,u.bomb.color,u.bomb.until,3,!(purifyAim&&u===player))
+      if(u.bomb)timeZone(u,u.bomb.radius??4,u.bomb.color,u.bomb.until,3,!(u===player&&(purifyAim||bombLanding)))
       if(!fx.time&&u.flux?.until>t)ring(x,y,s*(2+.4*(u.flux.until-t)),'#6bf3ff',2)
       if(u.magma){
         const [mx,my]=screen(u.magma)
@@ -3881,6 +3888,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       occupied.push({left:x-s-2,right:x+s+2,top:y-s*aspect-2,bottom:y+s*aspect+2})
       const offset=y<py-s&&y>56?-Math.max(44,2*s):1.4*s
       for(const text of landingPlan.labels)groundLabel(point,text,color,offset)
+      // Reserve the landing caption before placing any nearby ally badges.
+      if(bombLanding)for(const ally of blastAllies(game,player,flashPoint)){
+        ring(...screen(ally),1.6*s,'#ff8970',3)
+        groundLabel(ally,'Blast','#ffab98',1.35*s)
+      }
     }
     drawEdges(edgeSlots,t)
     pass?.draw(projection)

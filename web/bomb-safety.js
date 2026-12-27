@@ -24,6 +24,31 @@ export function bombAdvice(g,carrier){
   }
 }
 
+export function blastAllies(g,u,point){
+  const b=u.bomb
+  return g.heroes.filter(h=>h!==u&&h.team===u.team&&exposed(h,b)&&
+    !(h.shroud>b.until||h.teleportGuards||g.practice?.guard.has(h))&&dist(h,point)<=b.radius)
+}
+
+// The fuse belongs to the carrier, even if Sun Bin has left vision.
+// Flash moves an attached blast with the hero. A bot may still Flash
+// away from teammates when its own hit is unavoidable.
+export function flashBomb(g,u,point,bot,consider){
+  if(!(g.bombUntil>g.time))return
+  for(const e of g.units){
+    const b=e.bomb
+    if(!b?.owner||!e.hp||b.owner.team===u.team||b.owner.retired||b.until<=g.time||g.concealed(e,u.team))continue
+    const at=b.until
+    if(e===u){
+      if(blastAllies(g,u,point).length)consider({at,clear:false,label:'Blast near ally'})
+      else if(!bot&&exposed(u,b)&&!(u.shroud>at))consider({at,clear:false,label:'Bomb follows'})
+    }else if(exposed(u,b)&&!(u.shroud>at)){
+      if(dist(point,e)<=b.radius)consider({at,clear:false,label:'In bomb blast'})
+      else if(dist(u,e)<=b.radius)consider({at,clear:true,label:'Clears blast'})
+    }
+  }
+}
+
 export function nearbyBomb(g){
   if(!(g.bombUntil>g.time))return
   let first

@@ -25,7 +25,7 @@ function scene(id,distance=8,side=0){
   return {g,u,a,step,warning:()=>piercingDanger(g,u)}
 }
 
-for(const [id,first,end,side] of [[153,3,14,1],[109,11,21,1.8],[174,22,27,.7]]){
+for(const [id,first,end,side] of [[118,8,18,.55],[153,3,14,1],[109,11,21,1.8],[174,22,27,.7]]){
   const name=hero(id).skills[id===153?1:0][0]
   test(name+' is private until visible and clears on the one actual contact',()=>{
     const {g,u,step,warning}=scene(id)
@@ -43,6 +43,7 @@ for(const [id,first,end,side] of [[153,3,14,1],[109,11,21,1.8],[174,22,27,.7]]){
       assert.equal(hits[0].at,incomingHits(g,u)[0].at)
       // An early sprint can outrun the tip even from the center.
       if(id===153&&i<=4)assert.ok(exit?.x>.99)
+      else if(id===118&&i<=9)assert.ok(Math.abs(exit?.y)>.9)
       else assert.ok(!exit)
       assert.equal(g.seed,seed)
       assert.equal(u.taken,taken)
@@ -105,8 +106,8 @@ for(const [id,first,end,side] of [[153,3,14,1],[109,11,21,1.8],[174,22,27,.7]]){
     assert.ok(warning())
     u.recall=0
     u.immune=3
-    assert.equal(!!warning(),id===109)
-    assert.equal(!!flashPiercing(g,landing),id===109)
+    assert.equal(!!warning(),id===109||id===118)
+    assert.equal(!!flashPiercing(g,landing),id===109||id===118)
     u.immune=0
     assert.ok(g.cast(u,0))
     assert.ok(!warning())
@@ -132,7 +133,7 @@ for(const [id,first,end,side] of [[153,3,14,1],[109,11,21,1.8],[174,22,27,.7]]){
         assert.equal(flashPiercing(g,point),undefined)
         u.recall=end/30
       }
-      const expected={clear,label:id===153?(clear?'Clears Sling':'In Sling'):clear?'Clears wave':'In wave path',at:end/30}
+      const expected={clear,label:id===118?(clear?'Clears bomb':'In bomb path'):id===153?(clear?'Clears Sling':'In Sling'):clear?'Clears wave':'In wave path',at:end/30}
       assert.deepEqual(flashPiercing(g,point),expected)
       assert.deepEqual(flashPiercing(g,point),expected)
       assert.deepEqual([u.x,u.y,u.taken,u.commonReady,g.seed],[x,y,taken,commonReady,seed])
@@ -171,7 +172,7 @@ test('an unseen Oak Bolt appears on entering sight and loses its forecast outsid
 })
 
 test('leaving through the far end works when neither sideline is reachable',()=>{
-  for(const [id,d,first] of [[153,9.3,3],[109,10.8,11],[174,15.9,25]]){
+  for(const [id,d,first] of [[118,10.8,17],[153,9.3,3],[109,10.8,11],[174,15.9,25]]){
     const {g,u,step,warning}=scene(id,d)
     step(first)
     const {exit}=warning()
@@ -432,4 +433,50 @@ test('Sling reaches past a hero who only becomes targetable on a later sweep',()
   assert.equal(hit.f.end,7.5)
   step(10)
   assert.ok(u.dagger&&!ally.dagger)
+})
+
+test('Time Bomb checks unit protection on every sweep, including a late catch inside the box',()=>{
+  for(const [until,tick] of [[18,18],[19,19],[22,22],[23,null]]){
+    const {g,u,step,warning}=scene(118)
+    u.invulnerable=until/30
+    step(8)
+    assert.equal(warning()?.hits[0].at,tick?tick/30:undefined)
+    assert.equal(incomingHits(g,u)?.[0].at,tick?tick/30:undefined)
+    step((tick??23)-9)
+    assert.ok(!u.bomb)
+    step()
+    assert.equal(!!u.bomb,!!tick)
+    assert.ok(!warning())
+  }
+})
+
+test('Time Bomb skips protected blockers and stops on a soldier that reappears in time',()=>{
+  for(const key of ['untargetableUntil','invulnerable']){
+    for(const until of [18,19]){
+      const {g,u,step,warning}=scene(118)
+      const soldier=g.add(u.team,'minion',{x:49.5,y:50},5000,0,0)
+      soldier[key]=until/30
+      step(8)
+      const blocked=until===18
+      assert.equal(!!warning(),!blocked)
+      assert.equal(!!incomingHits(g,u),!blocked)
+      step(10)
+      assert.equal(!!soldier.bomb,blocked)
+      assert.equal(!!u.bomb,!blocked)
+    }
+  }
+})
+
+test('Time Bomb preserves unit order when two protected targets reappear inside the same tip',()=>{
+  for(const first of [false,true]){
+    const {g,u,step,warning}=scene(118)
+    const ally=interceptor(g,u,49.8)
+    if(first)g.units.unshift(g.units.pop())
+    ally.invulnerable=u.invulnerable=19/30
+    step(8)
+    assert.equal(!!warning(),!first)
+    step(11)
+    assert.equal(!!ally.bomb,first)
+    assert.equal(!!u.bomb,!first)
+  }
 })

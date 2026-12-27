@@ -6,6 +6,8 @@ import {dist} from '../web/kits.js'
 import {bombAdvice,nearbyBomb,evadeBomb} from '../web/bomb-safety.js'
 import {statusList} from '../web/status-list.js'
 import {timeBomb} from '../web/projectiles.js'
+import {flashThreat} from '../web/flash-danger.js'
+import {flashLanding} from '../web/common.js'
 import {open} from '../web/nav.js'
 import {tickRate,advanceTime} from '../web/match-clock.js'
 
@@ -182,4 +184,58 @@ test('teammates ignore their own bomb on a monster, and a clear player gets no w
   assert.equal(nearbyBomb(g),undefined)
   assert.equal(move(ally,8),false)
   assert.ok(ally.hp<6000)
+})
+
+test('Flash carries the bomb to its actual landing and warns before bringing it to an ally',()=>{
+  for(const near of [false,true]){
+    const {g,caster,carrier,ally,cast}=arena()
+    const b=cast()
+    g.player=carrier
+    carrier.common='flash'
+    const dir={x:0,y:-1},point=flashLanding(carrier,dir)
+    if(near)Object.assign(ally,point)
+    caster.hiddenUntil=20
+    caster.revealed=0
+    assert.ok(g.concealed(caster,carrier.team))
+    const label=near?'Blast near ally':'Bomb follows'
+    assert.deepEqual(flashThreat(g,point),{at:b.until,clear:false,label})
+    assert.equal(flashThreat(g,point,carrier)?.label,near?label:undefined)
+    assert.equal(carrier.bomb,b)
+    assert.ok(g.useCommon(carrier,dir))
+    assert.ok(dist(carrier,point)<1e-8)
+    const taken=carrier.taken
+    for(let i=0;i<89;i++)g.tick(dt)
+    assert.equal(statusList(g).find(s=>s.key==='timeBomb').timer,'0.03s')
+    assert.equal(carrier.taken,taken)
+    g.tick(dt)
+    assert.ok(carrier.taken>taken)
+    assert.equal(ally.taken>0,near)
+    assert.ok(!flashThreat(g,point))
+  }
+})
+
+test('Flash can enter or escape a nearby bomb, even if the thrower is hidden',()=>{
+  for(const enter of [false,true]){
+    const {g,caster,carrier,ally,cast}=arena()
+    const b=cast()
+    g.player=ally
+    ally.common='flash'
+    if(enter)ally.y=54
+    caster.hiddenUntil=20
+    caster.revealed=0
+    const dir={x:0,y:-1},point=flashLanding(ally,dir)
+    assert.deepEqual(flashThreat(g,point),{at:b.until,clear:!enter,label:enter?'In bomb blast':'Clears blast'})
+    g.settings.shotWarnings=false
+    assert.equal(flashThreat(g,point),undefined)
+    g.settings.shotWarnings=true
+    ally.shroud=b.until+.1
+    assert.equal(flashThreat(g,point),undefined)
+    ally.shroud=0
+    assert.ok(g.useCommon(ally,dir))
+    for(let i=0;i<89;i++)g.tick(dt)
+    assert.equal(statusList(g).find(s=>s.key==='nearbyBomb')?.timer,enter?'0.03s':undefined)
+    g.tick(dt)
+    assert.equal(ally.taken>0,enter)
+    assert.ok(!carrier.bomb)
+  }
 })

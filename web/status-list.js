@@ -109,7 +109,8 @@ export function statusList(g,{movement='Steer',castLock,queueSlot}={}){
     const {damage,until}=carrier.bomb
     const who=carrier.hero?.name??(carrier.team===2?'a monster':'a minion')
     const detail=`Move away from ${who}. The blast deals ${Math.round(damage)} magic damage before defenses. It goes off early if the carrier dies.`
-    add('nearbyBomb','Move out · '+(until-t).toFixed(1)+'s',{...skill(118,0),detail},until,'danger',true)
+    const timer=impactCountdown(until,t)
+    list.push({...skill(118,0),key:'nearbyBomb',label:'Move out · '+timer,detail,end:until,timer,style:'danger',negative:true})
   }
   if(p.hp&&p.sharedAura){
     const guardian=p.sharedAura==='Guardian'
@@ -487,7 +488,9 @@ export function statusList(g,{movement='Steer',castLock,queueSlot}={}){
     const {damage,slow,until}=p.bomb
     const detail=`Move away from allies. The blast deals ${Math.round(damage)} magic damage before defenses and slows by ${Math.round(slow*100)}% for 2s. Purify or death triggers it immediately.`
     const advice=bombAdvice(g,p)
-    add('timeBomb',(advice??'Time Bomb')+' · '+(until-t).toFixed(1)+'s',{...skill(118,0),detail},until,advice?'danger':'',true)
+    const timer=impactCountdown(until,t)
+    list.push({...skill(118,0),key:'timeBomb',label:(advice??'Time Bomb')+' · '+timer,detail,end:until,timer,
+      style:advice?'danger':'',negative:true})
   }
   if(p.lapseSlow>t)add('lapseSlow','Slow −90% · '+left(p.lapseSlow),skill(118,2),p.lapseSlow,'',true)
   else if(p.timeSlow>t)add('timeSlow','Slow −'+Math.round(p.timeRate*100)+'% · '+left(p.timeSlow),skill(118,0),p.timeSlow,'',true)

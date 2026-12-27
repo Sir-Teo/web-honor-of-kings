@@ -233,7 +233,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Excalibur tracking, Flash into brush, Shroud, seal timing and burn limits | `node --test tests/excalibur-danger.test.js`, `node tests/excalibur-danger.cjs` |
 | Split selection, partial escapes, Flash before and after lock, Shroud and Sling | `node --test tests/gao-danger.test.js`, `node tests/split-danger.cjs`, `WEBGL=1 node tests/split-danger.cjs` |
 | Burst Ram, Thunderblaze, Cloudchaser, Strike, Cleave, Leap of Fury and Outburst warnings, walking exits, Flash, Shroud and Sling detonation timing | `node --test tests/dash-danger.test.js tests/dian-danger.test.js tests/gao-danger.test.js`, `node tests/flash-danger.cjs`, `node tests/dash-danger.cjs`, `WEBGL=1 node tests/dash-danger.cjs` |
-| Sling, Soul Impact and Oak Bolt warnings, first-hero interception, crossing shots, Shroud, Flash and walking exits | `node --test tests/piercing-danger.test.js`, `node tests/piercing-danger.cjs` |
+| Time Bomb, Sling, Soul Impact and Oak Bolt warnings, unit interception, crossing shots, Shroud, Flash and walking exits | `node --test tests/piercing-danger.test.js`, `node tests/piercing-danger.cjs` |
 | Blossoming Fan against moving heroes and soldiers, return timing and Smart Flash | `node --test tests/fan-lead.test.js` and `node tests/fan-lead.cjs` |
 | Blossoming Fan, walking guides, bot steering, Flash, split hits and dodges | `node --test tests/fan-danger.test.js`, `node tests/fan-danger.cjs` |
 | Scorching Barrage, split hits, shields, group targeting and sidesteps | `node --test tests/barrage-danger.test.js`, `node tests/barrage-danger.cjs` |
@@ -260,7 +260,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Wukong’s Shroud countdown, bot reactions, ground warnings and Ice Armor | `node --test tests/shroud.test.js tests/skill-threats.test.js`, `node tests/shroud.cjs` |
 | Purify control breaks, bot reactions and early detonation warnings | `node --test tests/purify.test.js`, `node tests/purify.cjs` |
 | Time Bomb and Time Lapse against moving targets, interception, queued casts and damage estimates | `node --test tests/time-lead.test.js` and `node tests/time-lead.cjs` |
-| Time Bomb warnings, bot movement and replay perspective | `node --test tests/bomb-safety.test.js tests/spell-recording.test.js`, `node tests/bomb-safety.cjs` |
+| Time Bomb carriers, Flash blast radius, bot movement and replay perspective | `node --test tests/bomb-safety.test.js tests/spell-recording.test.js`, `node tests/bomb-safety.cjs` |
 | Sun Bin’s Time Flux timing, shield refreshes, escape speed and healing preview | `node --test tests/flux-aid.test.js` and `node tests/flux-aid.cjs` |
 | Sun Bin’s countdown on heroes and camps, Time Flux and Time Lapse | `node tests/sun-clock.cjs`, `node tests/sun-bin.cjs` |
 | Wukong’s seven-second staff preview and combat glow | `node tests/staff-preview.cjs`, `node tests/staff-power.cjs` |
