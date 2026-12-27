@@ -201,6 +201,14 @@ A gold sword on a portrait means a tap can lock the target and start or queue on
 
 The browser processes inputs at 30 simulation ticks per second. When a draw runs late, each action still uses its own tick. An event delivered after its tick runs on the next available one. A quick joystick flick between ticks moves you one step, even just after you lift from a longer drag. Resting your thumb back at the center keeps that step. Pushing in a new direction replaces it.
 
+### Chase distance
+
+Hold **Attack**, **Last Hit** or **Tower** to approach a target. A dashed line ends where you can start a swing. **Chase · ~1.5s** estimates the walk if the target stays still. With **Incoming shot warnings** enabled, orange warns when you’ll enter or cross enemy firing range. Releasing the button stops the chase.
+
+Under **Settings → Attack**, **Close** searches up to 2 units beyond basic attack range and **Standard** searches up to 5. **Off** keeps your hero in place unless you steer. **No path in chase range** means a wall prevents you from reaching attack range while staying inside the search radius. Steer around the wall or try **Standard**. A right-click pursuit can take a longer detour.
+
+The browser uses the two distance settings and default selection from the APK controls. The distances in map units and the path rules are browser choices. The route follows the PVP_16 walkable terrain.
+
 ### Slide between attack buttons
 
 To steer and switch targets with two thumbs, enable **Settings → Attack → Slide between attack buttons**. Keep **Minion and tower buttons** on and **Precise Basic Attack** off. The slide option starts off and stays saved if you switch to precision aiming.

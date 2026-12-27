@@ -161,13 +161,15 @@ export function approachLength(from,to,reach,visit,path){
 // A direct order ends on the near side of the attack circle. Compare
 // routes to that edge and to the victim, which can be on another bank.
 // The lock circle is convex, so checking each turn covers the whole leg.
-export function pursuitPath(from,to,reach,limit=Infinity,prior){
+// A held attack retries every tick. Cache an empty path for a blocked
+// hold until either endpoint, the attack reach or the chase setting changes.
+export function pursuitPath(from,to,reach,limit=Infinity,prior,held=false){
   const d=length(from,to)
   if(d<=reach||d>limit)return
-  if(prior&&prior.x===to.x&&prior.y===to.y&&prior.reach===reach&&prior.path.length&&
+  if(prior&&prior.x===to.x&&prior.y===to.y&&prior.reach===reach&&prior.limit===limit&&(prior.path.length||held)&&
      prior.fromX===from.x&&prior.fromY===from.y)return prior
   const edge=rangeEdge(from,to,reach,d)
-  const plan=path=>({x:to.x,y:to.y,fromX:from.x,fromY:from.y,reach,path})
+  const plan=path=>({x:to.x,y:to.y,fromX:from.x,fromY:from.y,reach,limit,path})
   if(clearLine(from,edge))return plan([edge])
   let best,cost=Infinity
   function tryPath(path){
@@ -190,7 +192,7 @@ export function pursuitPath(from,to,reach,limit=Infinity,prior){
     }
     tryPath(searchGraph(walls,from,outside,Infinity,remaining))
   }
-  return best
+  return best??(held?plan([]):undefined)
 }
 
 // Map previews and committed orders must snap to the same bank. A point

@@ -2530,7 +2530,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const selection=preview||crosshair?'Battle_bgHp_Select':'Battle_bgHp_Select2'
     guides(crosshair,ctx,screen,s,aspect)
     const pursuit=pursuitGuide(game,hidden)
-    if(pursuit)drawPursuit(ctx,screen,s,aspect,player,pursuit)
+    if(pursuit&&!pursuit.blocked)drawPursuit(ctx,screen,s,aspect,player,pursuit)
     if(order?.goal){
       const [gx,gy]=screen(order.goal)
       ring(gx,gy,s*(.65+.12*Math.sin(t*9)),order.attackMove?'#ffb44f':'#8fffea',2)

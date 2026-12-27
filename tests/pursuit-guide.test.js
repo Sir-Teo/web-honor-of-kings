@@ -176,3 +176,102 @@ test('crossings are distinct from exposed destinations and shot warnings leave t
   Object.assign(h,{revealed:0,hiddenUntil:100})
   assert.equal(pursuitGuide(g),undefined)
 })
+
+test('held attacks take the reachable bank without walking out of chase range',()=>{
+  // On PVP_16 a route to the victim can first lead away from it. The
+  // shortest legal walk ends on our bank, in range of the stationary hero.
+  for(const [id,from,to] of [[166,[60,71],[66,74]],[109,[21,65],[27,72]],
+    [169,[19,46],[6,45]],[169,[33,34],[38,23]]])for(const steer of [false,true]){
+    const {g,p,h,tick}=lane(id,from,to)
+    Object.assign(g.settings,{chase:'long',chaseWhenMove:steer,shotWarnings:false})
+    assert.ok(g.lockTarget(h))
+    Object.assign(g.input,{attack:true,attackMode:steer?'hero':'basic'})
+    if(steer)g.input.move.x=-1
+    tick()
+    const guide=pursuitGuide(g),walk=g.input.chase.walk
+    assert.equal(guide.mode,g.input.attackMode)
+    assert.match(guide.text,/^Chase · ~/)
+    assert.ok(guide.via.length)
+    assert.ok(guide.target===h)
+    assert.ok(Math.abs(dist(guide.end,h)-g.attackReach())<1e-5)
+    let steps=0
+    while(!p.lastStrike&&steps<70){
+      assert.equal(g.input.chase?.walk,walk)
+      assert.ok(!g.input.order)
+      assert.ok(dist(p,h)<=g.attackReach()+5)
+      const start={x:p.x,y:p.y}
+      tick()
+      steps++
+      assert.ok(dist(start,p)<=g.walkSpeed(p)/30+1e-6)
+    }
+    assert.ok(p.lastStrike?.target===h)
+    assert.ok(dist(guide.end,p)<1e-5)
+    assert.ok(Math.abs(steps/30-guide.seconds)<.04)
+    assert.equal(pursuitGuide(g),undefined)
+  }
+})
+
+test('a blocked Close chase stays put and retries after changing distance or steering',()=>{
+  for(const steer of [false,true]){
+    const {g,p,h,tick}=lane(109,[37,48],[43,42])
+    Object.assign(g.settings,{chase:'close',chaseWhenMove:true})
+    g.input.attack=true
+    assert.ok(g.lockTarget(h))
+    tick()
+    const prior=g.input.chase.walk
+    assert.equal(pursuitGuide(g).text,'No path in chase range')
+    for(let i=0;i<5;i++)tick()
+    assert.equal(g.input.chase.walk,prior)
+    assert.deepEqual([p.x,p.y],[37,48])
+    assert.ok(!p.lastStrike&&!g.input.order)
+    if(steer){
+      g.input.move.x=-1
+      tick()
+      assert.ok(p.x<37)
+    }else{
+      g.settings.chase='long'
+      const guide=pursuitGuide(g)
+      assert.ok(!guide.blocked&&guide.via.length)
+      assert.equal(g.input.chase.walk,prior)
+      tick()
+      assert.notEqual(g.input.chase.walk,prior)
+      for(let i=0;i<60&&!p.lastStrike;i++)tick()
+      assert.ok(p.lastStrike?.target===h)
+    }
+  }
+})
+
+test('held walk warnings follow the current filter, movement, visibility and physical release',()=>{
+  const {g,p,h,tick}=lane(109,[72,43],[62,43])
+  g.settings.chase='long'
+  Object.assign(g.input,{attack:true,attackMode:'basic'})
+  assert.ok(g.lockTarget(h))
+  tick()
+  const guide=pursuitGuide(g)
+  assert.match(guide.text,/^In tower range · ~/)
+  g.settings.shotWarnings=false
+  assert.match(pursuitGuide(g).text,/^Chase · ~/)
+  assert.equal(pursuitGuide(g,new Set([h])),undefined)
+  for(const change of [{attackMode:'minion'},{move:{x:-1,y:0}},{attack:false},{preview:{x:1,y:0}},
+    {precision:{}},{cancel:true},{movePreview:{}}]){
+    const key=Object.keys(change)[0],saved=g.input[key]
+    Object.assign(g.input,change)
+    assert.equal(pursuitGuide(g),undefined,key)
+    g.input[key]=saved
+  }
+  h.life++
+  assert.equal(pursuitGuide(g),undefined)
+  h.life--
+  const before=g.input.chase.walk
+  h.x++
+  const updated=pursuitGuide(g)
+  assert.ok(updated.seconds<guide.seconds)
+  assert.equal(g.input.chase.walk,before)
+  tick()
+  assert.notEqual(g.input.chase.walk,before)
+  const x=p.x,y=p.y
+  g.input.attack=false
+  tick()
+  assert.deepEqual([p.x,p.y],[x,y])
+  assert.ok(!g.input.chase&&!g.input.order)
+})

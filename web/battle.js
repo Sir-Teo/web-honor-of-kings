@@ -2299,7 +2299,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   let lastLinkCount=0,lastStretch=false
   let lastSecond=-1,nextHud=0,endingAt=null,banner,lastRecast=0,lastChargeTick=null,lastApproach,approachButton,lastTravel
   function describeApproach(plan){
-    const button=skills[plan?.slot]
+    const button=plan?.mode?attackButtons[plan.mode]??basic:skills[plan?.slot]
     if(approachButton&&approachButton!==button){
       delete approachButton.dataset.approach
       describeControl(approachButton)

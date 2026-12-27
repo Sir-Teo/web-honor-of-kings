@@ -1,6 +1,7 @@
 import {stickZoneRow,bindStickZone} from './stick-zone.js'
 import {infoControls} from './assets/battle-info.js'
 import {attackControls} from './assets/attack-controls.js'
+import {chaseGap} from './targeting.js'
 import {joystickModes,joystickSlider,cameraSensitivity} from './assets/joystick.js'
 import {skillImage} from './heroes.js'
 import {flashHelp} from './flash-windup.js'
@@ -213,7 +214,7 @@ export function matchFields(extra,hero){
         ${bufferSlider()}
       </div>
       <label>Auto basic attack<input type="checkbox" name="autoAttack"></label>
-      <label>Chase distance<select name="chase">
+      <label>Chase distance<select name="chase" aria-describedby="chaseHint">
         <option value="off">Off</option>
         ${attackControls.distances.map(key=>`<option value="${key}">${key==='close'?'Close':'Standard'}</option>`).join('')}
       </select></label>
@@ -357,8 +358,9 @@ function attackLayout(panel){
     moving.disabled=distance.value==='off'
     panel.querySelector('#chaseHint').textContent=moving.disabled?
       'Choose Close or Standard to chase a target while holding Attack.':
-      moving.checked?'Hold Attack to close the gap, even while steering. Release to follow your movement direction.':
-      'Hold Attack to approach a target. Steering takes priority, so you can back away while attacking.'
+      'Search up to '+chaseGap(distance.value)+' units beyond attack range. '+(moving.checked?
+        'Hold Attack to approach even while steering. Release to follow your stick or keys.':
+        'Hold Attack to approach. Steering takes priority, so you can back away while attacking.')
   }
   distance.addEventListener('change',chaseHelp)
   moving.addEventListener('change',chaseHelp)

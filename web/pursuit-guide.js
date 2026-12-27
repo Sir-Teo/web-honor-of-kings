@@ -4,22 +4,26 @@ import {pursuitPath} from './ground-route.js'
 import {walkLocked} from './ground-danger.js'
 import {dist} from './kits.js'
 import {tenthsLeft} from './match-clock.js'
-import {lockRange} from './targeting.js'
+import {lockRange,chaseGap} from './targeting.js'
+import {basicReady} from './attack-speed.js'
 import {rangeHint} from './tower-danger.js'
 import {travelClock} from './travel-time.js'
 
-// Follow only an explicit chase or the selected skill marker. In
-// particular, a nearby enemy must never take over a lost order's path.
+// Show only a route the player is actually following or aiming.
+// A held attack uses the last combat step's selection, never a hover.
 export function pursuitGuide(g,hidden){
   const {player:u,input:i,time:t}=g
   const preview=i.skillIndicator?.approach
-  const order=preview==null?i.order:null
+  const held=preview==null&&!i.order&&i.attack&&i.chase
+  const order=preview==null?i.order||held:null
   const target=order?.target??(preview!=null?i.castTarget:null)
   if(!target||g.replay||g.botPlayer||g.winner!=null||!u.hp||u.recall||walkLocked(g,u)||
      i.cancel||i.castError||i.movePreview||i.precision||!g.canFocus(target,hidden))return
   if(order&&(order.life!==target.life||i.preview||i.aiming))return
   if(!order&&!i.preview)return
   const slot=preview??order.skill
+  if(held&&(i.focus!==target||held.mode!==(i.attackMode??'basic')||
+     (i.move.x||i.move.y)&&(!g.settings.chaseWhenMove||!basicReady(u,t))))return
   if(slot!=null&&(!u.ranks[slot]||u.cd[slot]>t||u.mana<u.hero.cost[slot]||
      target.invulnerable>t||dist(u,target)>lockRange))return
   const reach=slot==null?g.attackReach():shape(u.hero,slot).reach
@@ -27,8 +31,11 @@ export function pursuitGuide(g,hidden){
 
   // Stop at the first point in range. A spell can cross a wall even
   // when the caster needs to walk around a bend to reach that point.
-  const plan=pursuitPath(u,target,reach,slot==null?Infinity:lockRange,order?.walk??i.skillIndicator?.walk)
+  const limit=held?reach+chaseGap(g.settings.chase):slot==null?Infinity:lockRange
+  const plan=pursuitPath(u,target,reach,limit,order?.walk??i.skillIndicator?.walk,!!held)
   if(!plan)return
+  if(!plan.path.length)return {target,mode:held.mode,blocked:true,end:u,
+    text:'No path in chase range',color:'#ffae83'}
   const [end,...via]=plan.path
   via.reverse()
   let seconds=Math.max(t,u.stun||0,u.moonUntil||0,u.walkFrom||0,u.shotReady||0,swingWalkStart(u)??0)-t
@@ -38,8 +45,8 @@ export function pursuitGuide(g,hidden){
   if(!Number.isFinite(seconds))return
   const hint=g.settings.shotWarnings===false?null:rangeHint(g,{via,end})
   const color=hint&&!hint.clear?'#ffae83':'#93fff1'
-  const text=(hint?.label||'Walk')+' · ~'+tenthsLeft(seconds,0)+'s'
-  return {target,slot,via,end,seconds,text,color}
+  const text=(hint?.label||(held?'Chase':'Walk'))+' · ~'+tenthsLeft(seconds,0)+'s'
+  return {target,slot,mode:held?.mode,via,end,seconds,text,color}
 }
 
 // Mark the stopping point separately from the enemy's targeting ring.

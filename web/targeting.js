@@ -1,6 +1,7 @@
 import {wheelControls} from './assets/wheel-controls.js'
 
 export const lockRange=16
+export const chaseGap=mode=>mode==='close'?2:mode==='long'?5:0
 
 // The large neutral objectives can share a health-bar picker with heroes.
 // Lane waves and ordinary jungle packs leave free ground for steering.

@@ -27,7 +27,7 @@ import {midOrder,midSpacing} from './bot-mid.js'
 import {breachRally,laneRally,canHealBetweenWaves,escortCarry,peelTarget,resumeLaneTime,laneDew,lanePlan,regroup,regroupShelter,towerFarm,farmCamp,jungleWave,jungleEscort,holdTowerShare,holdWaveShare} from './bot-lane.js'
 import {bossMultiplier,reignSpeed,recordPitDamage,awardSteal} from './river-rewards.js'
 import {heroWalkSpeed,walkTime,movementScale,bladeRested,sprintSpeed} from './movement.js'
-import {directionTarget,skillIndicator,lockRange,barTarget,matchesAttackMode,auxiliaryMode,allowsSwing,reservationLock,targetable,enemyDistance,defenseTarget} from './targeting.js'
+import {directionTarget,skillIndicator,lockRange,chaseGap,barTarget,matchesAttackMode,auxiliaryMode,allowsSwing,reservationLock,targetable,enemyDistance,defenseTarget} from './targeting.js'
 import {attackRate,attackInterval,unitAttackInterval,nextAttackAt,attackBuffer,attackTapWindow,basicReady,empoweredSwing,fortifyStructure,actionBlocked,swingBlocked} from './attack-speed.js'
 import {dewOffsets} from './assets/terrain/dew.js'
 import {startRecovery,recoveryDuration} from './recovery.js'
@@ -724,17 +724,7 @@ export class Match{
     if(e){
       const plan=order.walk=pursuitPath(u,e,reach,skill==null?Infinity:lockRange,order.walk)
       if(!plan)return this.endPursuit('No route')
-      // Spend spare time across bends, stopping on the same edge shown
-      // by the guide. A moving target invalidates the path next tick.
-      while(plan.path.length&&dt>1e-8){
-        const next=plan.path.at(-1)
-        dt=this.walkTo(u,next,dt)
-        if(dist(u,next)>1e-7)break
-        plan.path.pop()
-      }
-      // A knockback or blink before the next tick needs a new path.
-      plan.fromX=u.x
-      plan.fromY=u.y
+      this.walkPursuit(plan,dt)
       // Act before a retreating enemy steps back out of range.
       if(dist(u,e)<=reach&&this.checkPursuit())return this.pursuitAction(order)
     }else while(dt>1e-8){
@@ -767,6 +757,36 @@ export class Match{
     order.stuck=dist(from,u)<.001?(order.stuck||0)+budget:0
     if(order.stuck>.5)this.input.order=null
   }
+  // Orders and held attacks spend one movement budget across all bends.
+  // A knockback, blink or moving victim invalidates the path next tick.
+  walkPursuit(plan,dt){
+    const u=this.player
+    while(plan.path.length&&dt>1e-8){
+      const next=plan.path.at(-1)
+      dt=this.walkTo(u,next,dt)
+      if(dist(u,next)>1e-7)break
+      plan.path.pop()
+    }
+    plan.fromX=u.x
+    plan.fromY=u.y
+  }
+  chaseAttack(target,reach,gap,dt,previous){
+    const {player:u,input}=this,mode=input.attackMode??'basic'
+    // Rank targets again each tick. Cache only the route, never a command
+    // to follow a hero after release or outside the selected chase radius.
+    const walk=pursuitPath(u,target,reach,reach+gap,previous?.walk,true)
+    if(!walk)return
+    input.chase={target,life:target.life,mode,walk}
+    if(!walk.path.length){
+      if(input.move.x||input.move.y)this.walk(u,input.move,dt)
+      return
+    }
+    this.walkPursuit(walk,dt)
+    if(dist(u,target)<=reach){
+      input.chase=null
+      this.attackOnArrival(target,reach,mode)
+    }
+  }
   // A retreating target can step out of range later in this same tick.
   // Recheck the chosen target from the new position before it moves.
   attackOnArrival(target,reach,mode){
@@ -782,12 +802,14 @@ export class Match{
     this.input.autoTarget=null
     this.input.autoStopped=true
     this.player.lastStrike=null
-    this.input.order=this.input.focus=null
+    this.input.chase=this.input.order=this.input.focus=null
     this.lockHero(null)
   }
   playerActions(dt,pressed,buffer,direct){
     const u=this.player,input=this.input,t=this.time
     const moving=input.move.x||input.move.y
+    const previous=input.chase
+    input.chase=null
     // A neutral tick ends continuous steering. Moving again is a new
     // command and can interrupt the opening round of Suppressive Fire.
     if(!moving&&u.swingMotion?.strafe!=null)u.swingMotion.startedMoving=false
@@ -812,7 +834,7 @@ export class Match{
       }
     }
     const range=attackRange(u,t)
-    const gap=input.precision?0:this.settings.chase==='close'?2:this.settings.chase==='long'?5:0
+    const gap=input.precision?0:chaseGap(this.settings.chase)
     const emptyDash=pressed&&u.hero.id===193&&u.empowered>t&&input.attackMode==='basic'&&
       !direct&&!input.lock&&!input.aiming&&!input.preview&&!u.recall
     const reserved=buffer&&!pressed&&allowsSwing(input,buffer.mode)&&
@@ -834,8 +856,7 @@ export class Match{
         if(next){
           input.autoStopped=false
           input.focus=next
-          this.walkTo(u,next,dt,false,range)
-          return this.attackOnArrival(next,range,input.attackMode??'basic')
+          return this.chaseAttack(next,range,gap,dt,previous)
         }
       }
     }
@@ -890,8 +911,7 @@ export class Match{
       if(!gap||moving||input.aiming||input.preview)return
       input.focus=this.attackTarget(range+gap,false,direct)
       if(input.focus){
-        this.walkTo(u,input.focus,dt,false,range)
-        this.attackOnArrival(input.focus,range,input.attackMode??'basic')
+        this.chaseAttack(input.focus,range,gap,dt,previous)
       }
       return
     }

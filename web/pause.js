@@ -377,9 +377,9 @@ function guide(g,desktop){
     'Attack the closest eligible enemy, including minions and exposed structures. Lock an enemy to override this choice.':
     'Favor enemy heroes. If two have the same '+(g.settings.target==='weak'?'percentage of HP':'amount of HP')+', attack the closer one.'])
   if(g.settings.autoAttack)lines.push(['Auto basic attack','Attack in range when idle. Tap Attack to stay on one enemy. Follow-ups pause during immunity, movement, aiming, recall or hiding in brush.'+(desktop?' Press X to stop until you attack again.':'')])
-  if(g.settings.chase&&g.settings.chase!=='off')lines.push(['Chase distance',g.settings.chaseWhenMove?
-    'Hold Attack to approach even while steering. Release to follow your movement direction.':
-    'Hold Attack to approach a nearby target. Release or steer to stop chasing.'])
+  if(g.settings.chase&&g.settings.chase!=='off')lines.push(['Chase distance',
+    'Hold Attack to approach. The dashed line shows where you’ll stop and how long the walk takes. '+
+    (g.settings.chaseWhenMove?'Release to follow your movement direction.':'Release or steer to stop chasing.')])
   if(g.settings.advanced)lines.push([desktop?keys.minion+' / '+keys.tower:'Helmet / Tower','Target minions and monsters or exposed structures. '+(g.settings.lastHitHints?
     'When the helmet lights up, attack the marked minion for the estimated gold shown.':'A last hit adds half the minion’s base gold before sharing.')])
   if(!desktop&&g.settings.advanced&&g.settings.slideAttack&&g.settings.preciseAttack==='off')

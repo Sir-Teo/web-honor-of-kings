@@ -29,7 +29,7 @@ async function check(browser,width,height,webgl){
         const proto=CanvasRenderingContext2D.prototype,draw=proto.fillText
         proto.fillText=function(text,x,y,...args){
           if(text==='Target lost · Aim again')window.hints.push(text)
-          if(/ · ~[0-9.]+s$/.test(text)){
+          if(text==='No path in chase range'||/ · ~[0-9.]+s$/.test(text)){
             const r=this.measureText(text).width/2
             window.badges.push({text,x,y,r})
           }
@@ -146,8 +146,54 @@ async function check(browser,width,height,webgl){
     await tap('End')
     assert.ok(await page.evaluate(()=>game.input.order?.target===other))
   }
+  // A hold uses the same route preview as a field order, but must
+  // follow the active button and vanish on release without another tick.
+  await page.evaluate(()=>{
+    game.stopAttacks()
+    game.until=0
+    game.settings.chase='long'
+    Object.assign(game.player,{x:72,y:43})
+    Object.assign(enemy,{x:62,y:43,hiddenUntil:0,revealed:1000})
+    other.x=30
+    if(!game.lockTarget(enemy))throw Error('Missing chase lock')
+  })
+  await step(1)
+  const attack=page.locator('#attack'),b=await attack.boundingBox()
+  const send=touch&&await require('./send-touch.cjs')(page)
+  if(touch)await send('touchStart',{x:b.x+b.width/2,y:b.y+b.height/2,id:2})
+  else await page.keyboard.down('Space')
+  const badge=async pattern=>{
+    const state=await step(1)
+    assert.equal(state.badges.length,1,JSON.stringify(state))
+    const {x,y,r,text}=state.badges[0]
+    assert.match(text,pattern)
+    assert.ok(x-r>=0&&x+r<=width&&y>0&&y<height)
+    assert.ok((await attack.getAttribute('aria-description'))?.includes(text))
+    assert.ok(await page.evaluate(()=>!game.input.order&&game.input.chase?.target===enemy))
+  }
+  await badge(/^In tower range · ~/)
+  await capture('held-tower')
+  await page.evaluate(()=>{
+    Object.assign(game.player,{x:37,y:48})
+    Object.assign(enemy,{x:43,y:42})
+    game.settings.chase='close'
+  })
+  await badge(/^No path in chase range$/)
+  await capture('blocked')
+  await page.evaluate(()=>{game.settings.chase='long'})
+  await badge(/^Chase · ~/)
+  await capture('held-turn')
+  if(touch)await send('touchEnd')
+  else await page.keyboard.up('Space')
+  assert.equal((await step()).badges.length,0)
+  assert.equal(await attack.getAttribute('data-approach'),null)
+  assert.ok(await page.evaluate(()=>{
+    const {x,y}=game.player
+    advance(3)
+    return game.player.x===x&&game.player.y===y&&!game.input.chase
+  }))
   assert.deepEqual(errors,[])
-  console.log(width,height,webgl?'WebGL':'Canvas','aim, approach time, tower range, cancel and target validity passed')
+  console.log(width,height,webgl?'WebGL':'Canvas','aim, tower range, release, blocked and open chases passed')
   await page.close()
 }
 
