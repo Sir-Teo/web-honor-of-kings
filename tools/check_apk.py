@@ -4,6 +4,7 @@ from hashlib import file_digest, sha256
 import json
 from pathlib import Path
 import re
+import subprocess
 from zipfile import BadZipFile, ZipFile
 
 APK = Path('HonorOfKings-12.1.1.10-EN.apk')
@@ -35,16 +36,21 @@ def check_crop(name, source):
         raise ValueError(f'Invalid crop rotation for {name}')
 
 
-def source_index(manifest):
+def source_index(manifest, exports=None):
     if not isinstance(manifest, dict):
         raise ValueError('Expected a JSON object in sources.json')
+    records = manifest
+    if exports is not None:
+        if not isinstance(exports, dict) or not exports or manifest.keys() & exports.keys():
+            raise ValueError('Invalid or conflicting JavaScript source names')
+        records = {**manifest, **exports}
     packages = {}
-    for name, source in manifest.items():
+    for name, source in records.items():
         if not isinstance(source, dict) or not source:
             raise ValueError(f'Invalid source metadata for {name}')
         if 'rect' in source or 'rotation' in source:
             check_crop(name, source)
-        if 'key' not in source and 'sha256' not in source and 'package' not in source:
+        if name in manifest and source.keys().isdisjoint(('key', 'sha256', 'package')):
             check_derived(name, source, manifest)
             continue
         group = source.get('package', '0')
@@ -54,13 +60,21 @@ def source_index(manifest):
         if not (isinstance(key, str) and re.fullmatch('[0-9a-f]{16}', key) and
                 isinstance(digest, str) and re.fullmatch('[0-9a-f]{64}', digest)):
             raise ValueError(f'Invalid source key or SHA-256 for {name}')
-        records = packages.setdefault(group, {})
-        if key in records and records[key][0] != digest:
-            raise ValueError(f'Conflicting hashes for {records[key][1]} and {name} in package {group}, key {key}')
-        records[key] = digest, name
+        entries = packages.setdefault(group, {})
+        if key in entries and entries[key][0] != digest:
+            raise ValueError(f'Conflicting hashes for {entries[key][1]} and {name} in package {group}, key {key}')
+        entries[key] = digest, name
     if not packages:
         raise ValueError('No APK source records found')
     return packages
+
+
+def module_sources():
+    script = Path(__file__).with_name('apk-sources.mjs')
+    result = subprocess.run(['node', script], stdout=subprocess.PIPE)
+    if result.returncode:
+        raise ValueError('Could not read JavaScript APK sources')
+    return json.loads(result.stdout)
 
 
 def verify(apk, packages):
@@ -83,9 +97,12 @@ if __name__ == '__main__':
     options = parser.add_mutually_exclusive_group()
     options.add_argument('--apk', type=Path, default=APK, help=f'reference package (default {APK})')
     options.add_argument('--manifest-only', action='store_true', help='check source metadata without an APK')
+    parser.add_argument('--include-exports', action='store_true',
+                        help='also check action and control sources in web/assets/*.js (requires Node.js)')
     args = parser.parse_args()
     try:
-        packages = source_index(json.loads(Path('web/assets/sources.json').read_bytes()))
+        packages = source_index(json.loads(Path('web/assets/sources.json').read_bytes()),
+                                module_sources() if args.include_exports else None)
         count = sum(map(len, packages.values()))
         if args.manifest_only:
             print(f'Checked metadata for {count} unique source records. APK contents were not checked.')

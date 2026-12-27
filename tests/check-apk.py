@@ -65,6 +65,17 @@ class CheckApk(unittest.TestCase):
             with self.subTest(source=invalid), self.assertRaisesRegex(ValueError, 'Invalid .* for bad'):
                 check_apk.source_index(dict(manifest, bad=invalid))
 
+    def test_module_exports_are_checked_with_their_package(self):
+        module = {'control.js#source': dict(RECORD, package='1', sha256='b'*64)}
+        index = check_apk.source_index({'a': RECORD}, module)
+        self.assertEqual(index['1'][KEY], ('b'*64, 'control.js#source'))
+        self.assertEqual(index['0'][KEY], (RECORD['sha256'], 'a'))
+        with self.assertRaisesRegex(ValueError, 'Conflicting hashes'):
+            check_apk.source_index({'a': RECORD}, {'action.js#source': dict(RECORD, sha256='b'*64)})
+        for invalid in [{}, {'a': RECORD}, {'control.js#source': {'atlas': 'a'}}]:
+            with self.subTest(exports=invalid), self.assertRaisesRegex(ValueError, 'Invalid'):
+                check_apk.source_index({'a': RECORD}, invalid)
+
     def test_invalid_crop_metadata(self):
         for rect in [None, '0123', [1, 2, 3], [-1, 1, 2, 3], [False, 1, 2, 3],
                      [1, 1, 1, 2], [1, 3, 2, 1], [1, 1.5, 2, 3]]:
@@ -76,7 +87,7 @@ class CheckApk(unittest.TestCase):
 
     def test_package_and_record_checks_are_read_only(self):
         second = dict(RECORD, package='1', sha256=sha256(b'other').hexdigest())
-        index = check_apk.source_index({'a': RECORD, 'b': second})
+        index = check_apk.source_index({'a': RECORD}, {'b': second})
         with TemporaryDirectory() as folder:
             apk = Path(folder)/'test.apk'
             with ZipFile(apk, 'w') as archive:

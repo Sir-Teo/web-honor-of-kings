@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {readdirSync,readFileSync} from 'node:fs'
+import {readFileSync} from 'node:fs'
+import {moduleSources} from '../tools/apk-sources.mjs'
 
 const assets=new URL('../web/assets/',import.meta.url)
 const read=name=>readFileSync(new URL(name,assets))
@@ -37,19 +38,15 @@ test('APK source keys agree across the manifest, actor clips, actions and contro
     const file=actor+'-'+name.toLowerCase()+'.json'
     assert.equal(manifest[file]?.key,key,file)
   }
-  // Action exports nest {key,sha256} pairs. Control exports also use flat key-to-hash maps.
-  function visit(file,entry){
-    if('key' in entry||'sha256' in entry||'package' in entry)return record(file,entry.key,entry.sha256,entry.package)
-    for(const [key,value] of Object.entries(entry)){
-      if(typeof value==='string')record(file,key,value)
-      else visit(file,value)
-    }
-  }
-  for(const file of readdirSync(assets).filter(name=>name.endsWith('.js'))){
-    const module=await import(new URL(file,assets))
-    for(const [name,data] of Object.entries(module)){
-      const sources=name.endsWith('Sources')?data:data?.sources
-      if(sources)visit(file,sources)
-    }
-  }
+  for(const [name,source] of Object.entries(await moduleSources()))
+    record(name,source.key,source.sha256,source.package)
+})
+
+test('the APK check includes nested actions, control sources and both references to English labels',async()=>{
+  const entries=Object.entries(await moduleSources())
+  assert.ok(entries.some(([name])=>name.startsWith('ranged-actions.js#')))
+  assert.ok(entries.some(([name])=>name.startsWith('charge-timers.js#timerSources.')))
+  const english=entries.filter(([,source])=>source.key==='3cd364534e742e9d')
+  assert.deepEqual(english.map(([name])=>name.split('#')[0]).sort(),['battle-info.js','joystick.js'])
+  for(const [,source] of english)assert.equal(source.package,'2000000000')
 })

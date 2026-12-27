@@ -23,6 +23,13 @@ Run `.work/env/bin/python tools/check_apk.py` first. It checks the package SHA-2
 
 Without the package, `python3 tools/check_apk.py --manifest-only` checks the recorded keys and hashes for conflicts within each package. Both modes check that derived entries point to an atlas, stream or prefab with a source record. They also check crop rectangles for positive area and rotations for whole quarter turns. Only the full check verifies the APK contents. Run `.work/env/bin/python tests/check-apk.py` to test the verifier with synthetic records.
 
+Add `--include-exports` to either command to cover action timings and controls whose source hashes live in JavaScript files outside `sources.json`. This uses Node.js 22 or newer to read the checked-in modules. The verifier checks shared records once per package and reports conflicting hashes before reading the APK.
+
+```sh
+python3 tools/check_apk.py --manifest-only --include-exports
+.work/env/bin/python tools/check_apk.py --include-exports --apk HonorOfKings-12.1.1.10-EN.apk
+```
+
 Run `node --test tests/apk-assets.test.js tests/actor-frames.test.js` to compare the checked-in PNG dimensions with their atlas crops, check source keys and hashes across the exported data and confirm the playable length of each actor clip.
 
 To compare the checked-in controls, structures, particles and timing records directly with that file, run the following checks. These commands leave the exported files untouched.
