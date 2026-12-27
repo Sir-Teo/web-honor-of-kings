@@ -66,8 +66,12 @@ export function scanEnd(h,f,first){
   return Math.min(f.times.length,first+(f.limit-used)*f.stride)
 }
 
-export function remainingPulses(h,f){
-  const first=nextScan(h,f)
+// Winter and Arrows of Gold stay at the placement point. Moving
+// auras and one-shot strikes have separate collision rules.
+export const groundPulse=f=>f.times!=null&&!f.kind&&(f.slot===0||f.slot===2)
+
+export function remainingPulses(h,f,at){
+  const first=at==null?nextScan(h,f):f.times.indexOf(at)
   return Math.max(0,Math.ceil((scanEnd(h,f,first)-first)/f.stride))
 }
 
@@ -88,12 +92,19 @@ export function cudgelContact(h,f,recall=h.recall,includeBlock=false){
 
 // A pulse on the arrival tick can interrupt Recall. If Shroud blocks
 // it, the next pulse must also arrive before the trip finishes.
-export function fieldContact(h,f,recall=h.recall){
+// A missed scan costs no visit. An invulnerable hero inside a ground
+// pulse does spend a visit, even though no damage gets through.
+export function fieldContact(h,f,recall=h.recall,position,until=Infinity){
   if(f.kind==='cudgel')return cudgelContact(h,f,recall)
   let shroud=h.shroud
-  for(let i=nextScan(h,f),end=scanEnd(h,f,i);i<end;i+=f.stride){
+  for(let i=nextScan(h,f),end=scanEnd(h,f,i);i<end;){
     const at=f.times[i]
-    if(recall&&recall<at-1e-8)return
+    if(at>until+1e-8||recall&&recall<at-1e-8)return
+    if(position){
+      const p=position(at),x=p.x-f.x,y=p.y-f.y
+      if(x*x+y*y>f.radius*f.radius){i++;continue}
+    }
+    i+=f.stride
     if(h.invulnerable>at)continue
     if(recall&&shroud>at&&f.kind!=='phantom'){shroud=0;continue}
     return at

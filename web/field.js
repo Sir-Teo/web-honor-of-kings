@@ -32,8 +32,8 @@ import {cinderFrames,cinderHits} from './cinder-contacts.js'
 import {spinDanger} from './spin-danger.js'
 import {spinFrames,spinPower} from './spin-contacts.js'
 import {hurricaneHammer} from './wuyan.js'
-import {remainingPulses,fieldContact,cudgelLabel} from './pulse-fields.js'
-import {fieldWarning} from './field-danger.js'
+import {remainingPulses,fieldContact,cudgelLabel,groundPulse} from './pulse-fields.js'
+import {fieldWarning,pulseCaption} from './field-danger.js'
 import {swingGuide} from './swing-preview.js'
 import {counterWarning,finishGuide} from './counter-risk.js'
 import {phantomRadius} from './defensive-actives.js'
@@ -1309,8 +1309,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       // Dash paths, leap targets and cancel gestures can all change
       // between ticks. Refresh their warning and clear it on release.
       if(active&&warn&&(aiming||defenseCache.aiming))defenseCache.tower=towerDanger(game,flashPoint,leap)
-      if(active&&warn&&game.warnings.length&&(move.x!==defenseCache.mx||move.y!==defenseCache.my||attack!==defenseCache.attack)){
-        defenseCache.ground=groundWarning(game,flashPoint)
+      if(active&&warn&&(move.x!==defenseCache.mx||move.y!==defenseCache.my||attack!==defenseCache.attack)){
+        if(game.warnings.length)defenseCache.ground=groundWarning(game,flashPoint)
+        if(game.pulseFields.length)defenseCache.field=fieldWarning(game,flashPoint)
         defenseCache.mx=move.x;defenseCache.my=move.y;defenseCache.attack=attack
       }
       defenseCache.aiming=aiming
@@ -1626,7 +1627,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const warning=threats.field
     if(warning){
       exitMarker??=drawExitMarker(px,py,warning.exit)
+      for(const hit of warning.pulses){
+        ring(...screen(hit.zone),hit.zone.radius*s,hit.leaving?'#9ffff7':'#ff856d',2)
+        if(hit.route)drawStride(ctx,screen,s,player,hit.route,hit.leaving)
+        labels.push(pulseCaption(hit,t))
+      }
       for(const f of warning.fields){
+        if(groundPulse(f))continue
         if(f.kind==='cudgel'){
           const at=fieldContact(player,f)
           drawImpactRing(f,at)

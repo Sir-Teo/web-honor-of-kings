@@ -800,7 +800,11 @@ Cai Yan’s **Earworm** can hit a unit up to 11 units away. **Bounce risk** coun
 
 Once Arthur lands, **Seal** counts down to your next burn and shows how many pulses can still hit you. Each hero can take up to five. Blocking the landing with Protective Shroud uses one of those five visits. Leaving and returning keeps your timer. Aim Flash for **Clears Excalibur seal** or follow the chevrons to walk out.
 
-**Winter** and **Arrows of Gold** also show the number of pulses left while you stand in their circles. Follow the chevrons even if you cannot avoid the first hit. Leaving early can spare you several more. The guide uses your current speed and the visible terrain. A new slow or stun can change the suggested route. The last hit clears the guide even while snow or feathers are still fading.
+**Winter** and **Arrows of Gold** warn you up to 0.9 seconds before you walk into a pulse. **Entering** marks where the spell will catch you if you keep steering that way. Turn away to cancel the warning. **Moving clear** means you’ll leave before the next pulse. A slow or stun can change that route.
+
+Inside the ring, the timer counts down to your next contact. The pulse count shows how many hits are still possible if you stay. Follow the chevrons even if you cannot avoid the first hit. Stepping out and back in keeps your own timer. If you aim Flash into the spell from outside, the landing label shows when the first pulse will reach you. The guide disappears after your last possible hit, even while snow or feathers are fading.
+
+With Wukong’s **Protective Shroud**, a pulse can use your block before a grenade lands. The grenade warning accounts for your route through the ring and the brief immunity after a successful block.
 
 **Impact** moves with the enemy using Frigid Charge or Winter, even through Flash. The red ring marks the freeze radius. Use the exit arrow if you can walk clear in time. Aim Flash to check whether the landing clears the ring. The slow can linger after you cross the edge, but the freeze only hits enemies inside at detonation. The pale frost left behind is safe. [Try the equipment drill in Practice.](setup.md#enemy-cast)
 

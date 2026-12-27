@@ -40,7 +40,7 @@ for(const [id,slot,tick,name] of [
       assert.equal(at,tick/30)
       u.x=zone.x+(clear?1.45:-4)
       const {taken,x,commonReady}=u,seed=g.seed
-      const expected=clear?'Clears '+name:id===169?'Afterglow · Center · 0.03s':id===112||id===106?'In '+name+' · 0.03s':zone.inner?name+' · Center':'In '+name
+      const expected=clear?'Clears '+name:id===169?'Afterglow · Center · 0.03s':id===112||id===106||id===110?'In '+name+' · 0.03s':zone.inner?name+' · Center':'In '+name
       assert.deepEqual(aim(east),{clear,label:expected})
       assert.equal(g.seed,seed)
       assert.equal(u.x,x)
@@ -131,7 +131,7 @@ test('the last field contact depends on the actual hero’s scan history',()=>{
     assert.ok(!aim(east))
     if(entrant)u.x-=4
     step(76)
-    assert.equal(aim(east)?.label,entrant?'In Arrows of Gold':undefined)
+    assert.equal(aim(east)?.label,entrant?'In Arrows of Gold · 0.3s':undefined)
     const before=u.taken
     assert.ok(g.useCommon(u,east))
     step(8)
@@ -317,3 +317,22 @@ test('Practice AI can escape visible attacks from a hidden caster on every diffi
     }
   }
 })
+
+for(const [id,slot,start,name] of [[152,2,6,'Winter'],[110,0,9,'Arrows of Gold']]){
+  test(name+' checks the current Recall before claiming an escape and times a new landing',()=>{
+    const {u,g,aim,step}=scene(id,slot)
+    step(start)
+    const [f]=g.pulseFields
+    u.x=f.x+f.radius-1
+    u.recall=g.time+.1
+    assert.equal(aim(east),undefined)
+    assert.equal(aim(west).label,'In '+name+' · 0.5s')
+    u.recall=f.times[0]
+    assert.equal(aim(east).label,'Clears '+name)
+    u.shroud=u.recall+.1
+    assert.equal(aim(east),undefined)
+    u.x=f.x+f.radius+1
+    assert.equal(aim(west).label,'In '+name+' · 0.5s')
+    assert.ok(!f.visits.has(u))
+  })
+}

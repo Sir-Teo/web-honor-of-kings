@@ -1,10 +1,12 @@
-import {visibleField,fieldContact,nextScan,scanEnd} from './pulse-fields.js'
+import {visibleField,fieldContact,nextScan,scanEnd,groundPulse,remainingPulses} from './pulse-fields.js'
 import {dist} from './kits.js'
 import {clearLine} from './nav.js'
 import {reacted} from './difficulty.js'
-import {tickRate} from './match-clock.js'
+import {tickRate,advanceTime,impactCountdown,pulseLabel} from './match-clock.js'
+import {walkGround} from './ground-motion.js'
+import {horizon} from './skill-threats.js'
 import {exposed,dodgeFlash} from './bot-common.js'
-import {groundExit,walkBudget,walkLocked} from './ground-danger.js'
+import {groundExit,walkBudget,walkLocked,walkStep,fieldName} from './ground-danger.js'
 import {crossesRing,distanceOut} from './ground-route.js'
 
 // A straight path must clear every overlapping circle. Prefer fewer
@@ -66,14 +68,67 @@ function insideFields(g,u,dt){
   return fields
 }
 
+// Share the same pre-walk positions across overlapping fields. Only
+// advance as far as the next requested scan, never the full spell.
+function fieldPath(g,u){
+  const dir=g.input.move,dt=1/tickRate
+  const points=[{x:u.x,y:u.y}]
+  return at=>{
+    const step=Math.max(0,Math.round((at-g.time)*tickRate)-1)
+    while(points.length<=step){
+      const t=advanceTime(g.time,points.length*dt)
+      const p={...points.at(-1)}
+      walkGround(p,dir,walkStep(g,u,dir,t,dt))
+      points.push(p)
+    }
+    return points[step]
+  }
+}
+
+export function pulseCaption(hit,t){
+  const {zone,entering,leaving,left,at}=hit
+  const state=entering?'Entering':leaving?'Moving clear':pulseLabel(left)
+  return fieldName(zone)+' · '+state+' · '+impactCountdown(at,t)
+}
+
 export function fieldWarning(g,flashing=false){
   const u=g.player
   if(g.replay||!g.pulseFields.length||g.winner!=null||!u.hp||g.settings.shotWarnings===false||
     g.practice?.guard.has(u)||u.teleportGuards)return
-  const fields=insideFields(g,u)
-  if(!fields)return
-  const exit=flashing||u.stun>g.time||u.beam>g.time||u.teleport?null:fieldExit(g,u,fields,true)
-  return {fields,exit}
+  const {move,attack}=g.input
+  const walking=!flashing&&!g.botPlayer&&(move.x||move.y)&&!attack&&!u.recall&&
+    !(u.fearUntil>g.time||u.rising>g.time)&&!walkLocked(g,u)
+  const fields=[],pulses=[]
+  let path,clearing=0
+  for(const f of g.pulseFields){
+    if(!visibleField(g,u,f))continue
+    const inside=dist(u,f)<=f.radius
+    const here=inside?fieldContact(u,f):undefined
+    if(here!=null)fields.push(f)
+    if(!groundPulse(f))continue
+    let at=here,route,leaving=false
+    if(walking){
+      path??=fieldPath(g,u)
+      const until=g.time+horizon
+      const contact=fieldContact(u,f,0,path,until)
+      if(contact!=null){
+        at=contact
+        route=path(at)
+      }else if(here!=null&&here<=until+1e-8){
+        route=path(here)
+        leaving=dist(route,f)>f.radius
+        if(leaving)clearing++
+      }
+    }
+    if(at!=null)pulses.push({zone:f,at,route,entering:!inside,leaving,left:remainingPulses(u,f,at)})
+  }
+  if(!fields.length&&!pulses.length)return
+  pulses.sort((a,b)=>a.leaving-b.leaving||a.at-b.at)
+  // A second arrow pointing in a different direction can turn a
+  // successful exit back into a hit. Keep it for unresolved hazards.
+  const clear=fields.length===clearing
+  const exit=clear||flashing||u.stun>g.time||u.beam>g.time||u.teleport?null:fieldExit(g,u,fields,true)
+  return {fields,pulses,exit}
 }
 
 export function evadeField(g,u,dt){

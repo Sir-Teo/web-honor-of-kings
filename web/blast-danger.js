@@ -3,6 +3,7 @@ import {dist} from './kits.js'
 import {impactTime,impactCountdown} from './match-clock.js'
 import {shroudGuardEnd} from './wukong.js'
 import {skillThreats} from './skill-threats.js'
+import {groundPulse,visibleField,fieldContact} from './pulse-fields.js'
 import {visibleWarning} from './vision.js'
 
 export const fixedBlast=w=>w.kind==='afterglow'||w.kind==='grenade'||w.kind==='air'||w.kind==='breeze'
@@ -27,6 +28,13 @@ export function blastProtected(g,u,zone,at,point=u,walk){
       if(canBlock(t)&&dist(walk?walk(t):point,other)<=other.radius)first=Math.min(first,t)
     }
   }
+  // Only the ring needs to be visible. Use its scan clock without
+  // consulting a hidden caster's damage or changing the hero's visits.
+  for(const f of g.pulseFields){
+    if(!groundPulse(f)||!visibleField(g,u,f))continue
+    const t=fieldContact(u,f,0,walk||(()=>point),at)
+    if(t!=null&&canBlock(t))first=Math.min(first,t)
+  }
   // Committed skills can consume the same single block. Keep real target
   // identity for locked hits. Recheck ground strikes at a Flash landing.
   const target=t=>{
@@ -34,6 +42,9 @@ export function blastProtected(g,u,zone,at,point=u,walk){
     return p===u?u:Object.assign(Object.create(u),{x:p.x,y:p.y})
   }
   skillThreats(g,u,hit=>{
+    // Stationary contacts for these rings would double count a pulse
+    // the player is already moving out of.
+    if(hit.source&&groundPulse(hit.source))return
     if(!hit.spell||!canBlock(hit.at)||hit.requiresContact&&!hit.pure&&u.immune>hit.at)return
     first=Math.min(first,hit.at)
   },target)

@@ -271,7 +271,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Wall collisions, distance readouts and blocked Flash attempts | `node --test tests/dash.test.js`, `node tests/collision.cjs` and `node tests/flash.cjs` |
 | Flash landings, late cleave contacts, overlapping warnings, repeat hits and bot escapes | `node --test tests/flash-danger.test.js`, `node tests/flash-danger.cjs`, `WEBGL=1 node tests/flash-danger.cjs` |
 | Nine ground attack countdowns, full and partial dodges, walls, reaction times and interrupted casts | `node --test tests/ground-danger.test.js`, `node tests/ground-danger.cjs` |
-| Winter Is Here and Arrows of Gold, overlapping fields, defensive skills and bot routes | `node --test tests/pulse-fields.test.js`, `node tests/pulse-fields.cjs` |
+| Winter Is Here and Arrows of Gold, steering into and out of pulses, Flash timing, overlapping fields, defensive skills and bot routes | `PULSE_SWEEP=1 node --test tests/pulse-fields.test.js`, `node tests/pulse-fields.cjs`, `WEBGL=1 node tests/pulse-fields.cjs` |
 | Angela’s beam, pulse damage, safe exits, Shroud and fixed Practice aim | `node --test tests/beam-danger.test.js tests/bot-beam.test.js`, `node tests/beam-danger.cjs` |
 | Melee area previews, reflection and hidden targets | `node --test tests/swing-preview.test.js`, `node tests/swing-preview.cjs` (development server) |
 | Melee windups, collateral hits, mixed damage, bot reactions and Practice follow-ups | `node --test tests/melee-threats.test.js`, `node tests/melee-threats.cjs` |

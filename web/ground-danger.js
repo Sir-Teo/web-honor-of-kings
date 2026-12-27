@@ -11,7 +11,7 @@ import {clearLine} from './nav.js'
 import {crossesRing,distanceOut} from './ground-route.js'
 import {covered} from './structures.js'
 import {inSight,visibleWarning} from './vision.js'
-import {visibleField,fieldContact,cudgelLabel} from './pulse-fields.js'
+import {visibleField,fieldContact,cudgelLabel,groundPulse} from './pulse-fields.js'
 import {dangerGap,dangerSources} from './river-attacks.js'
 import {speedToward,walkTime} from './movement.js'
 import {walkGround} from './ground-motion.js'
@@ -303,6 +303,7 @@ export function spellLanding(g,point){
       count++
       if(!hit||at<hit.at)hit=entry
     }else if(!escape||at<escape.at){
+      if(groundPulse(zone)&&fieldContact(u,zone)==null)continue
       if((zone.kind==='cudgel'||fixedBlast(zone)||zone.magma||zone.tremor)&&u.recall&&u.recall<at-1e-8)continue
       if(zone.tremor&&tremorProtected(g,u,zone,at))continue
       if(zone.kind==='dread'?exposedToFear(g,u,zone,at):dist(u,zone)<=warningRadius(zone))escape=entry
@@ -311,6 +312,10 @@ export function spellLanding(g,point){
   if(!hit)return escape&&{clear:true,label:escape.zone.kind==='dread'?'Clears fear':'Clears '+escape.name}
   const {name,zone}=hit
   if(count>1)return {clear:false,label:'In '+name+' +'+(count-1)}
+  if(groundPulse(zone)){
+    const here=dist(u,zone)<=zone.radius&&fieldContact(u,zone)===hit.at
+    return {clear:false,label:'In '+name+(here?'':' · '+impactCountdown(hit.at,g.time))}
+  }
   if(fixedBlast(zone))return blastLanding(g,point,hit)
   if(zone.tremor)return tremorLanding(g,point,hit)
   if(zone.magma){

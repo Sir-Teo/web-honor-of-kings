@@ -4,7 +4,9 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {dist} from '../web/kits.js'
 import {clearLine} from '../web/nav.js'
-import {fieldWarning,fieldExit,evadeField} from '../web/field-danger.js'
+import {fieldWarning,fieldExit,evadeField,pulseCaption} from '../web/field-danger.js'
+import {groundWarning,groundProtected} from '../web/ground-danger.js'
+import {flashLanding} from '../web/common.js'
 import {fieldContact,remainingPulses} from '../web/pulse-fields.js'
 import {incomingHits,incomingFire,teamAid} from '../web/team-aid.js'
 import {shroudThreat,windsThreat} from '../web/defensive-skills.js'
@@ -13,7 +15,7 @@ import {changePracticeHero} from '../web/practice.js'
 const hero=id=>heroes.find(h=>h.id===id)
 const winter={id:152,slot:2,start:6,first:21,end:156,radius:5,count:10,kind:'winter'}
 const gold={id:110,slot:0,start:9,first:24,end:84,radius:3,count:5,kind:'formation'}
-function scene(spec,player=167,reverse=false){
+function scene(spec,player=167,reverse=false,center=50){
   const [blue,red]=reverse?[spec.id,player]:[player,spec.id]
   const g=new Match(hero(blue),{auto:false},null,heroes,null,'Standard',null,hero(red))
   const [u,a]=reverse?[g.heroes[1],g.player]:g.heroes
@@ -24,7 +26,7 @@ function scene(spec,player=167,reverse=false){
     a.cd[spec.slot]=0
     assert.ok(g.cast(a,spec.slot,{x:1,y:0,distance:x-a.x}))
   }
-  cast()
+  cast(center)
   const step=(n=1)=>{while(n-->0)g.tick(1/30)}
   return {g,u,a,step,cast}
 }
@@ -279,3 +281,163 @@ for(const [spec,scanTicks] of [[winter,3],[gold,8]]){
     assert.equal(u.hp,hp)
   })
 }
+
+// The diagonal crosses open ground at both radii. The hero begins
+// outside the ring and starts steering after its opening scan.
+function approach(spec,gap=1.5,angle=Math.PI/3,turn=0,start=spec.first){
+  const state=scene(spec)
+  const {u,g,step}=state
+  g.bot=()=>{}
+  g.settings.autoAttack=false
+  u.x=58
+  step(start)
+  u.x=50+(spec.radius+gap)*Math.cos(angle)
+  u.y=50+(spec.radius+gap)*Math.sin(angle)
+  g.input.move={x:-Math.cos(angle+turn),y:-Math.sin(angle+turn)}
+  return state
+}
+
+for(const spec of [winter,gold]){
+  const {kind,first,count,start}=spec
+  test(kind+' warns before crossing, then tracks the individual repeat clock',()=>{
+    const {g,u,step}=approach(spec)
+    const [f]=g.pulseFields
+    const before=[u.x,u.y,u.runDistance,u.hp,g.seed,f.next,f.visits.get(u)]
+    const {pulses:[hit],fields,exit}=fieldWarning(g)
+    assert.ok(hit.entering&&!exit&&!fields.length)
+    assert.equal(hit.at,(first+15)/30)
+    assert.equal(hit.left,count-1)
+    assert.match(pulseCaption(hit,g.time),/ · Entering · 0\.5s$/)
+    assert.deepEqual([u.x,u.y,u.runDistance,u.hp,g.seed,f.next,f.visits.get(u)],before)
+    step(14)
+    assert.ok(dist(hit.route,u)<1e-8)
+    assert.equal(u.hp,u.max)
+    assert.equal(fieldWarning(g).pulses[0].at,hit.at)
+    step()
+    assert.ok(u.hp<u.max)
+    const repeat=fieldWarning(g).pulses[0]
+    assert.equal(repeat.at,(first+30)/30)
+    assert.equal(repeat.left,count-2)
+    assert.match(pulseCaption(repeat,g.time),/pulses left · 0\.5s$/)
+  })
+
+  test(kind+' responds to turns, stops and lost control without revealing hidden fields',()=>{
+    const {g,u,a}=approach(spec)
+    for(const [obj,k,v] of [[g.input,'move',{x:0,y:0}],[g.input,'move',{x:.5,y:Math.sqrt(.75)}],
+      [g.input,'attack',true],[u,'stun',3],[u,'windup',true],[u,'recall',3],[u,'teleportGuards',1],
+      [g.settings,'shotWarnings',false],[g,'replay',true],[g,'botPlayer',true],[g,'winner',0]]){
+      const old=obj[k]
+      obj[k]=v
+      assert.equal(fieldWarning(g),undefined,k)
+      obj[k]=old
+    }
+    assert.equal(fieldWarning(g,true),undefined)
+    g.concealed=h=>h===a
+    assert.ok(fieldWarning(g).pulses[0].entering)
+    const [zone]=g.pulseFields
+    zone.show=g.time+.01
+    assert.equal(fieldWarning(g),undefined)
+    zone.show=g.time
+    zone.x=93
+    assert.equal(fieldWarning(g),undefined)
+  })
+
+  test(kind+' distinguishes a clean exit, an immune visit and a skipped scan',()=>{
+    const {g,u,step}=approach(spec,-.5,Math.PI/3,Math.PI,start)
+    const {pulses:[leaving],exit}=fieldWarning(g)
+    assert.ok(leaving.leaving&&!exit)
+    assert.match(pulseCaption(leaving,g.time),/Moving clear · 0\.5s$/)
+    step(15)
+    assert.equal(u.hp,u.max)
+    assert.equal(fieldWarning(g),undefined)
+    for(const key of ['invulnerable','untargetableUntil']){
+      const {g,u,step}=approach(spec,.15,Math.PI/3,0,start+3)
+      u[key]=(first+1)/30
+      const pulse=fieldWarning(g).pulses[0]
+      const wait=key==='invulnerable'?15:spec===winter?3:8
+      assert.equal(pulse.at,(first+wait)/30)
+      step(first+wait-start-4)
+      assert.equal(u.hp,u.max)
+      step()
+      assert.ok(u.hp<u.max)
+    }
+  })
+
+  if(process.env.PULSE_SWEEP)test(kind+' entry point and contact tick across 720 walking routes',()=>{
+    let hits=0
+    for(const frame of [start,first,first+7])for(let i=0;i<24;i++)
+      for(const gap of [.1,.7,1.5,2.6,3.5])for(const turn of [0,.6,-.9,1.7]){
+        const {g,u,step}=approach(spec,gap,i*Math.PI/12,turn,frame)
+        const hit=fieldWarning(g)?.pulses[0]
+        let actual,point
+        for(let n=0;n<27;n++){
+          point={x:u.x,y:u.y}
+          step()
+          if(u.hp<u.max){actual=g.time;hits++;break}
+        }
+        assert.equal(hit?.at,actual,JSON.stringify({frame,i,gap,turn}))
+        if(hit)assert.ok(hit.entering&&dist(hit.route,point)<1e-8)
+      }
+    assert.ok(hits>0&&hits<720)
+  })
+}
+
+test('clearing one formation still shows the next formation on the same path',()=>{
+  const {g,u,a,cast,step}=scene(gold,167,false,47)
+  g.bot=()=>{}
+  g.settings.autoAttack=false
+  u.x=49.8
+  step(18)
+  a.x=48
+  cast(54)
+  step(10)
+  const [first]=g.pulseFields
+  g.input.move={x:1,y:0}
+  const {pulses,fields}=fieldWarning(g)
+  assert.deepEqual(fields,[first])
+  assert.deepEqual(pulses.map(h=>[h.entering,h.leaving,h.at]),[[true,false,42/30],[false,true,39/30]])
+  const hp=u.hp
+  step(13)
+  assert.equal(u.hp,hp)
+  step()
+  assert.ok(u.hp<hp)
+})
+
+test('a visible formation spends Shroud on the walking or Flash route before a grenade',()=>{
+  for(const flash of [false,true])for(const enter of [false,true])for(const gap of [5,6]){
+    const {g,u,a,step}=scene(gold)
+    g.bot=()=>{}
+    g.settings.autoAttack=false
+    const b=g.makeHero(hero(112),1,1)
+    Object.assign(b,{x:47,y:50,revealed:30,ranks:[1,1,1]})
+    g.heroes.push(b)
+    g.units.push(b)
+    step(6+gap)
+    assert.ok(g.cast(b,0,{x:1,y:0,distance:6}))
+    step(3)
+    u.common='flash'
+    u.shroud=2
+    const dx=enter?-1:1
+    u.x=53-dx*(flash?2:.5)
+    const [ring]=g.pulseFields,[blast]=g.warnings
+    const move={x:dx,y:0},landing=flash&&flashLanding(u,move)
+    const exposed=enter&&gap===6
+    if(!flash)g.input.move=move
+    for(const hidden of [false,true]){
+      a.hiddenUntil=hidden?5:0
+      a.revealed=0
+      assert.equal(g.concealed(a,u.team),hidden)
+      if(flash){
+        assert.ok(dist(landing,blast)<blast.radius)
+        assert.equal(groundProtected(g,u,blast,(24+gap)/30,landing),!exposed)
+      }else assert.equal(groundWarning(g)?.name,exposed?'Grenade':undefined)
+    }
+    assert.equal(u.shroud,2)
+    assert.equal(ring.visits.has(u),false)
+    if(flash)assert.ok(g.useCommon(u,move))
+    step(15-gap)
+    assert.equal(u.shroud===0,enter)
+    step(gap)
+    assert.equal(!!u.grenadeRate,exposed)
+  }
+})
