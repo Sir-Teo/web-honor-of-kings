@@ -8,6 +8,7 @@ import {strikePath,strikeRoute} from './gao.js'
 import {vaultPath,vaultReach} from './wukong.js'
 import {cloudReach} from './ying.js'
 import {starburn} from './starburn.js'
+import {rangePoints} from './movement.js'
 import {chargeInRange} from './arthur.js'
 
 // Directional movement only. Targeted leaps, area placement, common spells
@@ -50,16 +51,27 @@ export function dashGuide(g,u,i,v,manual){
 
 // Compare endpoints, not intervening cells. A dash that can cross a wall
 // and reach open ground on the other side needs no warning.
-export function collisionPoint(player,slot,{preview,shape,dashPath}){
+export function landingWarning(player,slot,{preview,shape,dashPath},enabled){
+  const flash=slot===3&&player.common==='flash'
+  if(!flash&&!enabled)return
   let distance=dashPath?.distance,end=dashPath?.end
-  if(slot===3&&player.common==='flash'){
+  if(flash){
     distance=commonSkills.flash.reach
     end=flashLanding(player,preview)
   }else if(shape.snap){
     distance=reach(shape,preview)
     end=areaLanding(player,shape,preview,distance)
   }
-  if(!distance)return
+  if(!distance||(!enabled&&end))return
   const x=player.x+preview.x*distance,y=player.y+preview.y*distance
-  if(!end||Math.hypot(end.x-x,end.y-y)>.1)return {x,y}
+  if(!end)return {point:enabled?{x,y}:undefined,blocked:true,text:'No room to Flash'}
+  if(Math.hypot(end.x-x,end.y-y)<=.1)return
+  const actual=rangePoints(Math.hypot(end.x-player.x,end.y-player.y))
+  const full=rangePoints(distance)
+  return {point:{x,y},text:actual<full?'Short landing · '+actual+'/'+full:'Landing shifted'}
+}
+
+// Geometry-only callers use the marker without the control caption.
+export function collisionPoint(player,slot,input){
+  return landingWarning(player,slot,input,true)?.point
 }

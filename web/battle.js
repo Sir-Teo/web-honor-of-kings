@@ -31,7 +31,7 @@ import {matchWakeLock} from './display.js'
 import {recastFraction} from './recast.js'
 import {learnHint,maxRank,maxLevel,autoSkills,skillDeadline} from './skill-order.js'
 import {matchKeys,actionKey,typedKey,castMode,chargedSkill,mapSkill} from './match-keys.js'
-import {dashGuide,collisionPoint} from './dash.js'
+import {dashGuide,landingWarning} from './dash.js'
 import {controlLock,castLockHint} from './control.js'
 import {precisionControl} from './precision.js'
 import {votePanel,bindVote} from './vote-panel.js'
@@ -68,7 +68,7 @@ import {barTapMs,healthSegments} from './health.js'
 import {bindHealthWarning} from './health-warning.js'
 import {bindAttackHints} from './attack-hints.js'
 import {bindAttackTiming} from './attack-timing.js'
-import {commonSkills,commonActionLock,canUseCommon,flashLanding,disruptHint} from './common.js'
+import {commonSkills,commonActionLock,canUseCommon,disruptHint} from './common.js'
 import {smitePress,smiteExpired} from './smite-aim.js'
 import {sound,primeSound,configureAudio,unlock,stopSounds} from './audio.js'
 import {samples,clips} from './sound-clips.js'
@@ -489,7 +489,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(typeof aimOwner==='string')root.querySelector('.aiming')?.classList.remove('aiming')
     smiteTap=shownCast=gesture=adjustWheel=liftedMove=null
     g.input.dashPath=null
-    g.input.collision=null
+    clearLandingWarning()
     g.input.castTarget=g.input.skillIndicator=null
     g.input.castError=null
     g.input.aiming=g.input.autoAim=false
@@ -1750,7 +1750,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   function describeControl(button){
     const rank=button.classList.contains('rankedSkill')?button.lastElementChild.textContent:''
     const finish=button.classList.contains('finalHit')?'Final hit ready':''
-    const description=[button.dataset.queueHint||button.dataset.blocked,finish,button.dataset.interrupt,button.dataset.timingHint,button.dataset.lastHit,button.dataset.towerRisk,button.dataset.approach,button.dataset.landingHint,rank,button.dataset.learning,button.dataset.damage,button.dataset.smiteHint,button.dataset.aidHint].filter(Boolean).join(' · ')
+    const description=[button.dataset.queueHint||button.dataset.blocked,finish,button.dataset.interrupt,button.dataset.timingHint,button.dataset.lastHit,button.dataset.towerRisk,button.dataset.approach,button.dataset.terrainHint,button.dataset.landingHint,rank,button.dataset.learning,button.dataset.damage,button.dataset.smiteHint,button.dataset.aidHint].filter(Boolean).join(' · ')
     if(description)button.setAttribute('aria-description',description)
     else button.removeAttribute('aria-description')
   }
@@ -1818,13 +1818,12 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   function castHint(i){
     const form=i<3?skillForm(p,i,g.time):undefined
     const confirm=aimOwner==='click'?'Left-click':'Release'
-    const reason=i===3?heldLock(i)||(p.commonReady>g.time?'Cooling down':g.input.castError)||
-      (common==='flash'&&!flashLanding(p,g.input.preview)?'No room to Flash':''):
+    const reason=i===3?heldLock(i)||(p.commonReady>g.time?'Cooling down':g.input.castError)||(terrainWarning?.blocked&&terrainWarning.text):
       delayHint(i,confirm)?.text||skillCostHint(i)||(!form?.mode&&g.input.castError)
     const name=i===3?(common==='smite'&&p.jungle?'Smite Aura':spell.name):skillTitle(pick,i,form)
     const action=form?.action??(g.input.skillIndicator?.approach!=null?'approach and cast':'cast')
     const timer=p.chargingAt!=null?'Auto in '+chargeRemaining(p,g.time)+' · ':''
-    const warning=g.input.collision?'Short landing · ':timer
+    const warning=terrainWarning?terrainWarning.text+' · ':timer
     const where=onMap(i)?(mapMouse?'Minimap':'Aim on field or map'):name
     const text=where+' · '+(reason||warning+confirm+' to '+action+' · Right-click to cancel')
     if(hint.textContent!==text)hint.textContent=text
@@ -2440,6 +2439,15 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const life=p.life
     return !!p.hp&&beforeCommand(e)&&p.life===life&&!!p.hp
   }
+  let terrainWarning,terrainButton
+  function clearLandingWarning(){
+    g.input.collision=null
+    terrainWarning=null
+    if(!terrainButton)return
+    delete terrainButton.dataset.terrainHint
+    describeControl(terrainButton)
+    terrainButton=null
+  }
   function updatePreview(raw){
     liftedMove=null
     const dragTarget=portraits.target
@@ -2477,8 +2485,16 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       g.input.preview=result.error?p.face:!result.aim&&(g.input.shape.kind==='area'||pick.id===142&&previewSlot===0)
         ?{...result.v,distance:result.range}:result.aim||result.v
     }
-    g.input.collision=settings.collisionWarning&&!g.input.cancel&&!g.input.castError
-      ?collisionPoint(p,previewSlot,g.input):null
+    const warning=!g.input.cancel&&!g.input.castError&&(previewSlot!==3||canUseCommon(g,p))&&
+      landingWarning(p,previewSlot,g.input,settings.collisionWarning)
+    if(!warning)return clearLandingWarning()
+    g.input.collision=warning.point
+    if(terrainWarning?.text!==warning.text){
+      terrainWarning=warning
+      terrainButton=casts[previewSlot]
+      terrainButton.dataset.terrainHint=warning.text
+      describeControl(terrainButton)
+    }
   }
   function scheduleFrame(){
     raf=requestAnimationFrame(frame)
@@ -2567,7 +2583,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const reading=aimOwner!=null&&tip.held(now)
     if(reading){
       g.input.cancel=true
-      g.input.preview=g.input.castTarget=g.input.skillIndicator=g.input.dashPath=g.input.collision=null
+      g.input.preview=g.input.castTarget=g.input.skillIndicator=g.input.dashPath=null
+      clearLandingWarning()
     }
     const previewing=aimOwner!=null&&!reading
     if(previewing&&!keyboard)updatePreview(gesture)
@@ -2701,7 +2718,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     // A global shot has two clocks. Keep the time to impact visible
     // when the passive icon forces the queue cue out of the effects strip.
     const combined=shotHint&&delay&&prompt.queueSlot!=null&&shotHint+'\n'+delay
-    const aimForecast=lostAim||combined||delay||failed||shotHint||itemHint||smiteError||commonHint||(heldSkill?.dataset.block?heldSkill.dataset.aidHint:undefined)
+    const terrain=previewing&&!keyboard&&!prompt?.text&&terrainWarning?.text
+    const aimForecast=lostAim||combined||delay||terrain||failed||shotHint||itemHint||smiteError||commonHint||(heldSkill?.dataset.block?heldSkill.dataset.aidHint:undefined)
     const channeling=p.teleport||laneTravel()
     if(recallPrompt){
       const prompt=p.hp&&!p.recall&&!channeling?channelHint('recall'):''

@@ -230,6 +230,8 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Scorching Barrage, split hits, shields, group targeting and sidesteps | `node --test tests/barrage-danger.test.js`, `node tests/barrage-danger.cjs` |
 | Chaos Cinders, moving pulses, assisted aim, stun warnings and escape routes | `node --test tests/cinder-danger.test.js`, `node tests/cinder-danger.cjs` |
 | Hurricane Hammer and Take It for a Spin, dash previews, escape routes and defensive casts | `node --test tests/spin-danger.test.js`, `node tests/spin-danger.cjs` |
+| Flash against melee attacks, lunges, Robo Smash, slams and overlapping spin pulses | `node --test tests/flash-landing.test.js` and `node tests/flash-landing.cjs` |
+| Wall collisions, distance readouts and blocked Flash attempts | `node --test tests/dash.test.js`, `node tests/collision.cjs` and `node tests/flash.cjs` |
 | Flash landings against 11 spells, overlapping warnings, repeat hits and bot escapes | `node --test tests/flash-danger.test.js` and `node tests/flash-danger.cjs` |
 | Nine ground attack countdowns, full and partial dodges, walls, reaction times and interrupted casts | `node --test tests/ground-danger.test.js`, `node tests/ground-danger.cjs` |
 | Winter Is Here and Arrows of Gold, overlapping fields, defensive skills and bot routes | `node --test tests/pulse-fields.test.js`, `node tests/pulse-fields.cjs` |

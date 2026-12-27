@@ -4,7 +4,7 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {shape,areaLanding} from '../web/aim.js'
 import {flashLanding} from '../web/common.js'
-import {dashGuide,collisionPoint} from '../web/dash.js'
+import {dashGuide,collisionPoint,landingWarning} from '../web/dash.js'
 
 const skills=[[166,0],[105,0],[117,0],[537,0],[153,2],[167,1],[538,1],[538,2]]
 function scene(id){
@@ -68,7 +68,11 @@ test('collision markers compare all eight directional endpoints with the actual 
     Object.assign(v,{x:80,y:80})
     if(id===538&&i===1)u.chargingAt=-2
     const dashPath=dashGuide(g,u,i,preview,true)
-    const point=collisionPoint(u,i,{dashPath,preview,shape:{}})
+    const input={dashPath,preview,shape:{}}
+    assert.equal(landingWarning(u,i,input,false),undefined)
+    const {point,text}=landingWarning(u,i,input,true)
+    const length=Math.round(Math.hypot(dashPath.end.x-x,dashPath.end.y-41)*100)
+    assert.equal(text,length<distance*100?'Short landing · '+length+'/'+Math.round(distance*100):'Landing shifted')
     assert.deepEqual(point,{x:x+distance,y:41},id+' '+i)
     assert.ok(g.cast(u,i,preview),id)
     g.input.move={x:0,y:0}
@@ -107,4 +111,19 @@ test('Flash and Lu Bu show the missed destination only when the landing snaps ba
       assert.deepEqual([u.x,u.y],[predicted.x,predicted.y])
     }
   }
+})
+
+test('a blocked Flash warns before release even when optional collision markers are off',()=>{
+  const {u}=scene(166)
+  Object.assign(u,{x:49.5,y:36,common:'flash'})
+  const input={preview:{x:1,y:0},shape:shape(u.hero,3,u.common)}
+  for(const enabled of [false,true]){
+    const cue=landingWarning(u,3,input,enabled)
+    assert.equal(cue.text,'No room to Flash')
+    assert.equal(cue.blocked,true)
+    assert.deepEqual(cue.point,enabled?{x:53.5,y:36}:undefined)
+  }
+  Object.assign(u,{x:45.25,y:35})
+  assert.equal(landingWarning(u,3,input,false),undefined)
+  assert.equal(landingWarning(u,3,input,true).text,'Short landing · 375/400')
 })

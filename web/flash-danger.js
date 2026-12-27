@@ -1,8 +1,12 @@
+import {meleeLanding} from './melee-threats.js'
 import {flashShot} from './shot-danger.js'
 import {flashPiercing} from './piercing-danger.js'
 import {spellLanding} from './ground-danger.js'
 import {inSight} from './vision.js'
-import {impactCountdown} from './match-clock.js'
+import {impactCountdown,impactTime} from './match-clock.js'
+import {clawArea,clawContact,slamContact,slamRadius} from './mech-timing.js'
+import {coversStrike} from './strike-shapes.js'
+import {dist} from './kits.js'
 import {fanPath,fanArrival} from './fan-contacts.js'
 import {beamHits,beamGap,pulsesLeft,pulseAt} from './beam.js'
 import {spinFrames,spinPower,visibleSpin} from './spin-contacts.js'
@@ -34,13 +38,29 @@ function movingSpells(g,h,point,consider){
       const {first}=barrageHits(h,times)
       compare('beam','In beam',beamGap(u,h)<=0?first:null,beamGap(u,point)<=0?first:null)
     }
-    if(visibleSpin(g,u,h)){
-      const frames=spinFrames(g,u)?.filter(f=>!(h.immune>f.at))
-      if(!frames?.length)continue
-      const first=p=>barrageHits(h,frames.filter(f=>spinPower(f,p)).map(f=>f.at)).first
-      const at=first(point)
-      const edge=u.hurricane&&frames.some(f=>f.at===at&&spinPower(f,point)>f.spin.power)
-      compare('spin',edge?'Hammer edge':'In spin',first(h),at)
+    const smash=u.claw||u.mechJump
+    if(visibleSpin(g,u,h)||smash&&!g.concealed(u,h.team)&&inSight(g,u,h.team,h)){
+      const frames=spinFrames(g,u)??[]
+      // Overcharge can land during a spin. A single Shroud must not
+      // erase both the slam and a later pulse outside its immunity.
+      if(smash){
+        const at=impactTime(t,smash.start+(u.claw?clawContact:slamContact)-t)
+        frames.unshift({at,smash})
+        frames.sort((a,b)=>a.at-b.at)
+      }
+      function first(p){
+        const hits=frames.filter(f=>{
+          if(h.immune>f.at)return false
+          if(!f.smash)return spinPower(f,p)
+          return u.claw?coversStrike(clawArea,u,smash.face,p):dist(smash,p)<=slamRadius
+        })
+        const at=barrageHits(h,hits.map(f=>f.at)).first
+        return hits.find(f=>f.at===at)
+      }
+      const before=first(h),after=first(point)
+      const name=u.claw?'Robo Smash':'slam'
+      const edge=after?.hammer&&spinPower(after,point)>after.spin.power
+      compare(before?.smash?name:'spin',after?.smash?'In '+name:edge?'Hammer edge':'In spin',before?.at,after?.at)
     }
   }
 
@@ -87,6 +107,7 @@ export function flashThreat(g,point,actor){
   }
   consider(flashShot(g,point,actor))
   consider(flashPiercing(g,point,actor))
+  consider(meleeLanding(g,h,point))
   movingSpells(g,h,point,consider)
   return best
 }

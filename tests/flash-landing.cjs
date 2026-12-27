@@ -46,7 +46,7 @@ async function check(browser,width,height){
       return clearRect.apply(this,args)
     }
     c.fillText=function(text,x,y,...args){
-      if(this.canvas.id==='overlay'&&/^(Clears arrow|In arrow path)/.test(text))
+      if(this.canvas.id==='overlay'&&/^(Clears arrow|In arrow path|In melee reach|Clears melee)/.test(text))
         labels.push({text,x,y,half:this.measureText(text).width/2})
       return fillText.call(this,text,x,y,...args)
     }
@@ -58,7 +58,7 @@ async function check(browser,width,height){
   const {down,move,up}=await skillGesture(p,button,touch)
   const cleared=()=>p.waitForFunction(()=>{
     const b=document.querySelector('#common')
-    return !b.dataset.landing&&!b.dataset.landingHint&&!/arrow/i.test(b.getAttribute('aria-description'))&&!labels.length
+    return !b.dataset.landing&&!b.dataset.landingHint&&!/arrow|melee/i.test(b.getAttribute('aria-description'))&&!labels.length
   })
   async function checkAim(state){
     await p.waitForFunction(state=>document.querySelector('#common').dataset.landing===state&&labels.length>0,state)
@@ -88,6 +88,26 @@ async function check(browser,width,height){
   assert.ok(await p.evaluate(()=>me.x<48&&me.commonReady>game.time))
   await p.evaluate(()=>step(30))
   assert.ok(await p.evaluate(()=>me.hp===hp&&game.sunArrows.every(s=>s.y>me.y)))
+  await p.evaluate(()=>{
+    Object.assign(me,{x:50,y:50,commonReady:0})
+    const foe=game.heroes.find(h=>h.team===1&&h.hero.range<=4)
+    if(!foe)throw Error('Missing melee attacker')
+    Object.assign(foe,{x:48,y:50,revealed:100})
+    game.attack(foe,me)
+  })
+  await p.waitForSelector('#common:not(.cool)')
+  await down()
+  await move(-42)
+  await p.waitForFunction(()=>labels.some(x=>/^In melee reach · [0-9.]+s$/.test(x.text)))
+  assert.match(await button.getAttribute('aria-description'),/In melee reach/)
+  if(process.env.CAPTURE)await p.screenshot({path:'.work/flash-melee-'+width+(webgl?'-3d':'')+'.png'})
+  await move(42)
+  await p.waitForFunction(()=>labels.some(x=>x.text==='Clears melee'))
+  assert.equal(await button.getAttribute('data-landing'),'clear')
+  await up()
+  await cleared()
+  await p.evaluate(()=>step(18))
+  assert.ok(await p.evaluate(()=>me.hp===hp&&me.x>53&&me.commonReady>game.time))
   assert.deepEqual(errors,[])
   console.log(width,height,webgl?'WebGL':'Canvas','Flash aim, hazard, settings, release and dodge passed')
   await p.close()

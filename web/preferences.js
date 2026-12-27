@@ -188,7 +188,7 @@ export function matchFields(extra,hero){
       <label>${attackControls.portraits.title}<input type="checkbox" name="portraits" aria-describedby="portraitHelp"></label>
       <small class="chaseHelp" id="portraitHelp">Tap a portrait to lock and attack in range. Tap again to unlock. Drag a skill to a portrait to aim one cast.</small>
       <label>Incoming shot warnings<input type="checkbox" name="shotWarnings" aria-describedby="shotHelp"></label>
-      <small class="chaseHelp" id="shotHelp">Show the path, blast and impact time for Burning Sun Arrow and Shark Cannon. See Soul Impact, Oak Bolt, both passes of Blossoming Fan, fireballs and the Chaos Cinders stun. Follow arrows to escape shots, beams, spins, ground attacks and boss strikes. Amber arrows help you avoid part of the damage. See when a tower can fire again and check Flash landings against its range. Guard helps time Moonguard, Dispel, Intimidate and Protecting Winds. Resist warns of control you can prevent with Purify or Protecting Winds. Block marks a skill you can stop with Protective Shroud. Clear marks control Sky Dome can remove. Reflect warns about Spikemail damage from attacks, Execute and Smite Aura.</small>
+      <small class="chaseHelp" id="shotHelp">Show the path, blast and impact time for Burning Sun Arrow and Shark Cannon. See Soul Impact, Oak Bolt, both passes of Blossoming Fan, fireballs and the Chaos Cinders stun. Follow arrows to escape shots, beams, spins, ground attacks and boss strikes. Amber arrows help you avoid part of the damage. See when a tower can fire again. Check Flash landings against tower range, incoming spells and melee swings. Guard helps time Moonguard, Dispel, Intimidate and Protecting Winds. Resist warns of control you can prevent with Purify or Protecting Winds. Block marks a skill you can stop with Protective Shroud. Clear marks control Sky Dome can remove. Reflect warns about Spikemail damage from attacks, Execute and Smite Aura.</small>
       <label>Offscreen enemy alerts<input type="checkbox" name="edgeAlerts"></label>
       ${battleInfoFields()}`],
     ['Attack','Basic attacks',`
@@ -266,8 +266,8 @@ export function matchFields(extra,hero){
         ${wheelControls.flashDirections.map(key=>`<option value="${key}">${flashLabels[key]}</option>`).join('')}
       </select></label>
       <small class="chaseHelp">Movement follows the stick or keys. ${flashHelp(hero)} Drag or aim with the mouse to override.</small>
-      <label>Movement collision warning<input type="checkbox" name="collisionWarning"></label>
-      <small class="chaseHelp">A red warning marks a destination you can’t reach. The blue circle shows where you’ll land.</small>
+      <label>Movement collision warning<input type="checkbox" name="collisionWarning" aria-describedby="collisionHelp"></label>
+      <small class="chaseHelp" id="collisionHelp">Red marks a blocked destination. Blue shows where you’ll land. Short landing compares the distance you can travel with the distance you aimed for.</small>
       <label>Follow skill aim<input type="checkbox" name="followSkills"></label>
       ${modeSlider('minimapAim')}
       <label>Long-range aim view<input type="checkbox" name="aimInset"></label>

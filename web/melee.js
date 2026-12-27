@@ -65,7 +65,7 @@ export function prepareMelee(s,rate=.5/(s.u.busy-s.u.attackAt)){
   }
 }
 
-export const swingInReach=(s,origin=s.u)=>Math.hypot(origin.x-s.v.x,origin.y-s.v.y)<=s.reach+.6
+export const swingInReach=(s,origin=s.u,v=s.v)=>Math.hypot(origin.x-v.x,origin.y-v.y)<=s.reach+.6
 
 export function swingActive({u,v,life,sourceLife},t){
   return u.hp>0&&u.life===sourceLife&&!(u.stun>t)&&v.hp>0&&v.life===life

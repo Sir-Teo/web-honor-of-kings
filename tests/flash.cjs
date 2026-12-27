@@ -17,6 +17,7 @@ async function run(){
           if(!this.time){
             window.game=this
             this.wave=Infinity;this.bot=()=>{}
+            this.settings.holdSkillInfo=false
             Object.assign(this.player,{x:45.25,y:35,face:{x:1,y:0}})
           }
           const blink=this.fx.find(f=>f.kind==='flash')
@@ -68,11 +69,12 @@ async function run(){
       }else await p.keyboard.down('g')
       await p.waitForFunction(()=>window.marker===0)
       assert.equal(await p.evaluate(()=>window.reach),null)
+      assert.match(await p.innerText(hasTouch?'#status span':'#castHint'),/No room to Flash/)
+      assert.match(await p.getAttribute('#common','aria-description'),/No room to Flash/)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/blocked-flash-'+width+'.jpg'})
       if(hasTouch)await touch('touchEnd')
-      else{
-        assert.match(await p.textContent('#castHint'),/No room to Flash/)
-        await p.keyboard.up('g')
-      }
+      else await p.keyboard.up('g')
+      await p.waitForFunction(()=>!document.querySelector('#common').dataset.terrainHint)
       await p.waitForFunction(()=>game.message==='No room to Flash')
       assert.deepEqual(await p.evaluate(()=>[game.player.x,game.player.commonReady]),[49.5,0])
       assert.deepEqual(errors,[])

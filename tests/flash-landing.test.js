@@ -129,3 +129,151 @@ test('a hidden channel, canceled cast or disabled warnings leave no Flash hint',
   g.practice.guard.add(u)
   assert.equal(flashThreat(g,point),undefined)
 })
+
+function meleeScene(id,d=2){
+  const g=new Match(hero(166),{autoAttack:false},null,heroes,null,'Standard',null,hero(id))
+  g.wave=Infinity
+  g.bot=g.defend=()=>{}
+  const [h,u]=g.heroes
+  Object.assign(u,{x:50-d,y:50,revealed:10})
+  Object.assign(h,{x:50,y:50,revealed:10,common:'flash'})
+  return {g,h,u,step:()=>g.tick(1/30)}
+}
+
+test('Flash checks the live contact of each melee attacker on either side of its lock',()=>{
+  for(const pick of heroes.filter(a=>a.range<=4||a.id===537))for(const speed of [0,200]){
+    for(const clear of [true,false]){
+      const {g,h,u,step}=meleeScene(pick.id)
+      u.bonus.speed=speed
+      g.attack(u,h)
+      const {hp,x,y}=h,seed=g.seed,charge=u.critCharge
+      const direction={x:clear?1:-1,y:0}
+      const dest=flashLanding(h,direction)
+      const cue=flashThreat(g,dest)
+      assert.equal(cue?.label,clear?'Clears melee':'In melee reach',pick.name)
+      assert.equal(cue.clear,clear)
+      assert.equal(landingGuide(g,dest).state,clear?'clear':'danger')
+      assert.deepEqual([h.hp,h.x,h.y,g.seed,u.critCharge],[hp,x,y,seed,charge])
+      assert.ok(g.units.includes(h))
+      assert.ok(g.useCommon(h,direction))
+      while(g.time<cue.at){
+        assert.equal(h.hp,hp)
+        step()
+      }
+      assert.equal(g.time,cue.at)
+      assert.equal(h.hp===hp,clear,pick.name)
+    }
+  }
+})
+
+test('Flash checks secondary melee hits against the original victim, attack heading and life',()=>{
+  for(const id of [105,117,123,167,193,537]){
+    const {g,h,u,step}=meleeScene(id)
+    h.y=55
+    const minion=Object.assign(g.add(0,'minion',{x:50,y:50},2000,0,1),{stun:5,lane:0})
+    if(id===117)u.hammer=1
+    g.attack(u,minion)
+    u.face={x:-1,y:0}
+    const dest=flashLanding(h,north)
+    const hit=flashThreat(g,dest)
+    assert.equal(hit?.clear,false,id)
+    minion.life++
+    assert.equal(flashThreat(g,dest),undefined)
+    minion.life--
+    assert.ok(g.useCommon(h,north))
+    const hp=h.hp
+    while(g.time<hit.at){assert.equal(h.hp,hp);step()}
+    assert.ok(h.hp<hp,id)
+  }
+})
+
+test('melee landing warnings respect sight, physical immunity, cast interruption and settings',()=>{
+  const {g,h,u}=meleeScene(123)
+  const dest=flashLanding(h,{x:-1,y:0})
+  g.attack(u,h)
+  h.immune=2
+  assert.equal(flashThreat(g,dest),undefined)
+  u.enchant=2
+  assert.equal(flashThreat(g,dest).clear,false)
+  for(const [obj,key,value] of [[g.settings,'shotWarnings',false],[h,'invulnerable',3],[u,'stun',2],[h,'life',h.life+1]]){
+    const old=obj[key]
+    obj[key]=value
+    assert.equal(flashThreat(g,dest),undefined,key)
+    obj[key]=old
+  }
+  Object.assign(u,{revealed:0,hiddenUntil:2})
+  assert.equal(flashThreat(g,dest),undefined)
+})
+
+test('Flash measures an empowered strike from its landing and keeps Ying’s spent contacts spent',()=>{
+  for(const id of [166,167,193,129]){
+    const {g,h,u,step}=meleeScene(id,id===129?5:6)
+    u[id===166?'charge':'empowered']=2
+    g.attack(u,h)
+    const point=flashLanding(h,{x:1,y:0})
+    const plan=flashThreat(g,point)
+    assert.equal(plan?.clear,true,id)
+    assert.ok(g.useCommon(h,point.face))
+    const hp=h.hp
+    for(let n=0;n<25;n++)step()
+    assert.equal(h.hp,hp,id)
+  }
+  const {g,h,u,step}=meleeScene(538)
+  Object.assign(u,{willUntil:3,stacks:1})
+  g.attack(u,h)
+  const hp=h.hp
+  while(h.hp===hp&&g.time<1)step()
+  assert.ok(h.hp<hp)
+  const point=flashLanding(h,south)
+  const cue=flashThreat(g,point)
+  assert.equal(cue?.clear,true)
+  assert.ok(cue.at>g.time+1/30)
+  const left=h.hp
+  while(g.time<cue.at){assert.equal(h.hp,left);step()}
+  assert.ok(h.hp<left)
+})
+
+test('Robo Smash and the Overcharge slam use their distinct contact areas and can be blocked',()=>{
+  for(const claw of [true,false])for(const clear of [true,false]){
+    const {g,h,u,step}=meleeScene(114)
+    u.ranks=[1,1,1]
+    assert.ok(g.cast(u,claw?1:0,{x:1,y:0}))
+    if(!claw)g.attack(u,h)
+    if(!clear)h.y+=4
+    const point=flashLanding(h,clear?south:north)
+    const cue=flashThreat(g,point)
+    assert.equal(cue?.label,(clear?'Clears ':'In ')+(claw?'Robo Smash':'slam'))
+    assert.equal(cue.at,claw?.3:.5)
+    for(const field of ['shroud','immune','invulnerable']){
+      h[field]=1
+      assert.equal(flashThreat(g,point),undefined)
+      h[field]=0
+    }
+    const hp=h.hp
+    assert.ok(g.useCommon(h,point.face))
+    while(g.time<cue.at){assert.equal(h.hp,hp);step()}
+    assert.equal(h.hp===hp,clear)
+    assert.equal(h.stun>g.time,!clear)
+  }
+})
+
+test('a Shroud on a simultaneous slam and spin still leaves the next pulse dangerous',()=>{
+  const {g,h,u,step}=meleeScene(114)
+  u.ranks=[1,1,1]
+  assert.ok(g.cast(u,2))
+  for(let n=0;n<18;n++)step()
+  assert.ok(g.cast(u,0))
+  g.attack(u,h)
+  assert.ok(u.mechJump&&u.mechSpin)
+  h.y+=4
+  h.shroud=2
+  const dest=flashLanding(h,north)
+  assert.deepEqual(flashThreat(g,dest),{label:'In spin',at:1.6,clear:false})
+  assert.equal(h.shroud,2)
+  assert.ok(g.useCommon(h,north))
+  while(g.time<1.1)step()
+  assert.equal(h.shroud,0)
+  const left=h.hp+h.shield
+  while(g.time<1.6){assert.equal(h.hp+h.shield,left);step()}
+  assert.ok(h.hp+h.shield<left)
+})
