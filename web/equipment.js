@@ -357,7 +357,9 @@ export function gearProjection(u,bag,gold){
   const next={hero,level,ranks,arcanaStats,armorHealth,hunts,activeItem,bag,gold,mana:0,maxMana:0}
   next.ownedRoam=bag.map(i=>items[i].roam).find(Boolean)
   const group=roamGroups.get(u)
-  const priority=!group||!next.ownedRoam||(bag===u.bag?group.owner:lowestHolder(group,u,next))===u
+  // Rank previews copy the hero, so current gear must also respect the
+  // inactive aura recorded on the wearer outside the live team registry.
+  const priority=bag===u.bag?!u.inactiveRoam:!group||!next.ownedRoam||lowestHolder(group,u,next)===u
   applyGear(next,bag,priority)
   return next
 }

@@ -5,10 +5,22 @@ import {skillAtRank} from './skill-details.js'
 import {inspectionMeter} from './skill-tip.js'
 import {autoSkills} from './skill-order.js'
 
-function rankColumn(g,i,rank){
-  if(!rank)return '<div><b>Not learned</b></div>'
-  const {cooldown,details}=skillAtRank(g.player,i,rank,g.time)
-  return `<div><b>Rank ${rank}</b>${+cooldown.toFixed(2)}s cooldown<br>${details.join(' · ')}</div>`
+// Compare the same effect at each rank. Keep the original labels and
+// values together even when two unrelated effects round to the same number.
+export function rankComparison(g,i,rank){
+  const row=n=>skillAtRank(g.player,i,n,g.time)
+  const now=rank?row(rank):null,next=row(rank+1)
+  const shared=next.details.map((value,k)=>value===now?.details[k])
+  const common=next.details.filter((_,k)=>shared[k])
+  const changes=next.details.length-common.length
+  function column(data){
+    if(!data)return '<div><b>Not learned</b></div>'
+    const lines=data.details.filter((_,k)=>!shared[k])
+    return `<div><b>Rank ${data.rank}</b><span>${+data.cooldown.toFixed(2)}s cooldown</span>
+      ${lines.map(text=>'<span>'+text+'</span>').join('')}</div>`
+  }
+  return `<div class="rankValues" style="--rows:${changes+2}">${column(now)}${column(next)}</div>
+    ${common.length?'<div class="rankShared">Both ranks · '+common.join(' · ')+'</div>':''}`
 }
 
 export function bindUpgradePreview(g,hud,buttons,taps,beforeCommand,allowed){
@@ -47,7 +59,7 @@ export function bindUpgradePreview(g,hud,buttons,taps,beforeCommand,allowed){
     const timer=autoSkills(g.settings,p.hero.id)?`<strong>Auto-upgrade in ${secondsLeft(p.autoAt,g.time)}s</strong>`:''
     const content=`<div class="previewTitle">${skillIcon(p.hero,i)}<b>${p.hero.skills[i][0]}</b>
       <span>${p.points} point${p.points===1?'':'s'}</span></div>
-      <div class="rankValues">${rankColumn(g,i,rank)}${rankColumn(g,i,rank+1)}</div>
+      ${rankComparison(g,i,rank)}
       ${timer}Lift to close · Tap + to upgrade`
     if(last!==content)panel.innerHTML=last=content
     if(panel.hidden){

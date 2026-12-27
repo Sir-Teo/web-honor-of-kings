@@ -4,7 +4,7 @@ const assert=require('node:assert/strict')
 async function run(){
   const browser=await launch()
   try{
-    for(const [width,height,hero,hasTouch] of [[1280,720,'Arthur',false],[320,568,'Angela',true],
+    for(const [width,height,hero,hasTouch] of [[1280,720,'Arthur',false],[320,568,'Dian Wei',true],[740,320,'Dian Wei',true],[320,568,'Angela',true],
       [740,320,'Gao Changgong',true],[360,740,'Ying',true],[640,320,'Ying',true],
       [360,780,'Sun Bin',true],[720,320,'Sun Bin',true],
       [320,568,'Cai Yan',true],[640,320,'Cai Yan',true]]){
@@ -31,6 +31,7 @@ async function run(){
             this.bot=this.defend=()=>{}
             this.settings.auto=false
             Object.assign(this.player,{ranks:[2,1,1],points:1,level:5,haste:.85,magic:120,azure:60})
+            if(this.player.hero.id===129)Object.assign(this.player,{level:8,ranks:[3,3,1],slow:60,outburst:60,intensity:.5})
             if(this.player.hero.id===153)Object.assign(this.player,{level:15,points:0,ranks:[6,6,3]})
           }
           tick.call(this,dt)
@@ -42,19 +43,31 @@ async function run(){
       await press('.pauseMenu nav button:has-text("Stats")')
       const reduction=p.locator('.pauseMenu dl div').filter({hasText:/^Cooldown reduction/})
       assert.equal(await reduction.locator('dd').textContent(),hero==='Sun Bin'?'40%':'35%')
+      if(hero==='Dian Wei')assert.match(await p.innerText('.pauseMenu dl'),/Outburst healing.*14% lifesteal · 21 HP per hit/s)
       await press('.pauseMenu nav button:has-text("Skills")')
       const start=await state()
       assert.ok(await fits())
       if(process.env.CAPTURE)await p.screenshot({path:'.work/ranks-list-'+width+'.jpg'})
       const n=hero==='Gao Changgong'?4:3
       assert.equal(await p.locator('.rankToggle').count(),n)
-      assert.equal(await p.locator('.skillRows .skillTags').count(),n+1)
+      const tags=p.locator('.skillRows .skillTags')
+      assert.equal(await tags.count(),n+3)
+      assert.equal(await tags.last().locator('em').first().innerText(),'Heal')
+      assert.deepEqual(await tags.nth(n+1).locator('em').allTextContents(),['Channel','Return'])
       if(n===4)assert.deepEqual(await p.locator('.skillRows .skillTags').nth(3).locator('em').allTextContents(),['Stealth','Speed'])
       for(let i=0;i<n;i++){
         if(hasTouch||!i)await press('.rankToggle[data-slot="'+i+'"]')
         else await p.keyboard.press('qer'[i])
         await p.waitForSelector('.liveRanks table')
         const row=p.locator('.liveRanks [aria-current=true]')
+        if(hero==='Arthur'&&i===2)assert.match(await row.innerText(),/16% max HP · 85 per burn · 350 ms to hit · Up to 5 burns/)
+        if(hero==='Dian Wei'&&i===2){
+          assert.match(await row.innerText(),/true damage · Includes \+1 Rage · 594 ms to hit · 30% slow/)
+          const changes=p.locator('.liveRanks tbody tr').nth(1).locator('strong')
+          assert.equal(await changes.count(),2)
+          assert.equal(await changes.last().innerText(),'45% slow')
+          if(process.env.CAPTURE)await p.screenshot({path:'.work/dian-ranks-'+width+'.png'})
+        }
         if(hero==='Cai Yan')assert.match(await row.innerText(),[
           /96 HP per pulse.*48 for minions/s,
           /328 first hit.*82 repeat hit/s,

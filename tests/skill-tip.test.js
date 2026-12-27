@@ -1,5 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {indexOf,purchase,refreshGear} from '../web/equipment.js'
+import {dianDamage,outburstHeal} from '../web/dian-wei.js'
+import {statusList} from '../web/status-list.js'
+import {rankComparison} from '../web/upgrade-preview.js'
 import {completeOrder} from '../web/skill-order.js'
 import {levelSkills,rankInfo} from '../web/skill-preview.js'
 import {Match} from '../web/game.js'
@@ -124,4 +128,111 @@ test('a held skill becomes affordable on the same combat step the cast succeeds'
   assert.match(skillSummary(g,0),/ · Ready$/)
   assert.ok(g.cast(p,0))
   assert.ok(p.mana>=0&&p.mana<1)
+})
+
+test('Arthur lists the strike and the field separately at every rank, with the per-enemy APK caps',()=>{
+  const g=new Match(heroes.find(h=>h.id===166)),p=g.player
+  Object.assign(p,{level:8,ranks:[3,3,1],points:1})
+  assert.match(skillSummary(g,0),/300 ms to hit after Attack/)
+  assert.match(skillSummary(g,1),/per pulse · Up to 6 pulses at 0.9s intervals/)
+  for(const {rank,details} of liveSkillRanks(g,2)){
+    assert.deepEqual(details,[(12+4*rank)+'% max HP',(65+20*rank)+' per burn',
+      '350 ms to hit','Up to 5 burns at 0.9s intervals'])
+  }
+  assert.match(upgradeSummary(g,2),/20% max HP · 105 per burn/)
+})
+
+test('Dian Wei previews all three skills after clearing Dread, stun and slows without spending Rage',()=>{
+  for(const i of [0,1,2]){
+    const g=new Match(heroes.find(h=>h.id===129)),p=g.player
+    Object.assign(p,{x:50,y:50,level:8,ranks:[3,3,1],points:1,bag:[indexOf(1121)],dread:2,
+      fearUntil:.5,stun:.5,dianSlow:2,rageEnd:1,rage:1})
+    Object.assign(g.heroes[5],{x:54,y:50})
+    refreshGear(p)
+    const before=p.bonus,rows=liveSkillRanks(g,i)
+    const summary=skillSummary(g,i)
+    assert.match(summary,/Includes \+3 Rage/)
+    assert.match(upgradeSummary(g,i),/Includes \+3 Rage/)
+    assert.equal(p.bonus,before)
+    assert.deepEqual([p.dread,p.fearUntil,p.dianSlow,p.rage,p.points],[2,.5,2,1,1])
+    assert.ok(g.cast(p,i))
+    assert.equal(p.rage,4)
+    assert.equal(p.bonus.attack,75)
+    for(const {rank,details} of rows){
+      const u={...p,ranks:p.ranks.slice()}
+      u.ranks[i]=rank
+      assert.equal(parseInt(details[0]),Math.round(dianDamage(u,i,g.time)))
+      if(i)assert.ok(details.includes((i===1?20+5*rank:15+15*rank)+'% slow'))
+    }
+  }
+})
+
+test('suppressed roaming gear stays inactive throughout rank comparison and Dread removal',()=>{
+  const g=new Match(heroes.find(h=>h.id===129)),[p,ally]=g.heroes
+  Object.assign(p,{level:8,points:1,ranks:[3,3,1],gold:30000})
+  ally.gold=5000
+  assert.ok(purchase(ally,indexOf(1724)))
+  for(const id of [1721,1121])assert.ok(purchase(p,indexOf(id)))
+  assert.equal(p.inactiveRoam,1721)
+  const original=liveSkillRanks(g,1)
+  p.dread=1
+  refreshGear(p)
+  assert.deepEqual(liveSkillRanks(g,1),original)
+  assert.equal(p.inactiveRoam,1721)
+  assert.equal(ally.roam.id,1724)
+  assert.equal(p.dread,1)
+})
+
+test('Outburst shows full potential in ranks and actual healing on the active buff as targets enter',()=>{
+  const g=new Match(heroes.find(h=>h.id===129)),p=g.player,v=g.heroes[5]
+  g.wave=Infinity
+  g.bot=g.defend=()=>{}
+  Object.assign(p,{x:50,y:50,ranks:[1,1,1],wounded:1})
+  const detail=()=>statusList(g).find(s=>s.key==='outburst')?.detail
+  assert.match(skillSummary(g,1),/25% slow · 10% lifesteal · 15 HP per hit/)
+  assert.ok(g.cast(p,1))
+  for(let j=0;j<8;j++)g.tick(1/30)
+  assert.match(detail(),/Half strength · 5% lifesteal · 8 HP per hit/)
+  Object.assign(v,{x:51,y:50})
+  g.tick(1/30)
+  assert.match(detail(),/Full strength · 10% lifesteal · 15 HP per hit/)
+  p.wounded=0
+  assert.match(detail(),/Full strength · 20% lifesteal · 30 HP per hit/)
+  assert.equal(outburstHeal(p,100),50)
+  p.outburst=g.time
+  assert.equal(detail(),undefined)
+})
+
+test('every touch upgrade shows both ranks and lists matching effects only once',()=>{
+  for(const h of heroes){
+    const g=new Match(h),p=g.player
+    Object.assign(p,{level:15,ranks:[1,1,1]})
+    for(const i of [0,1,2]){
+      const rows=liveSkillRanks(g,i)
+      for(const [j,next] of rows.entries()){
+        const before=rows[j-1]
+        const html=rankComparison(g,i,j)
+        assert.ok(html.includes(j?'Rank '+j:'Not learned'))
+        assert.ok(html.includes('Rank '+next.rank))
+        const same=next.details.filter((text,k)=>before?.details[k]===text)
+        if(same.length)assert.ok(html.includes('Both ranks · '+same.join(' · ')))
+        else assert.doesNotMatch(html,/Both ranks/)
+        for(const text of same)assert.ok(!html.includes('<span>'+text+'</span>'))
+        for(const text of [...(before?.details||[]),...next.details])assert.ok(html.includes(text))
+        assert.doesNotMatch(html,/undefined|NaN|Infinity/)
+      }
+    }
+  }
+})
+
+test('an upgrade line drops repeated effects only beside the normal learned skill summary',()=>{
+  const g=new Match(heroes.find(h=>h.id===166)),p=g.player
+  Object.assign(p,{level:8,ranks:[3,3,1],points:1})
+  assert.match(upgradeSummary(g,2,true),/20% max HP · 105 per burn$/)
+  assert.match(upgradeSummary(g,2),/350 ms to hit/)
+  p.ranks[2]=0
+  assert.match(upgradeSummary(g,2,true),/350 ms to hit/)
+  const beam=new Match(heroes.find(h=>h.id===142))
+  Object.assign(beam.player,{level:8,ranks:[3,3,1],points:1,beam:3})
+  assert.equal(upgradeSummary(beam,2,true),upgradeSummary(beam,2))
 })

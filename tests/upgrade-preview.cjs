@@ -44,6 +44,8 @@ async function main(){
       await touch('touchStart',right,plus)
       await panel.waitFor()
       assert.match(await panel.innerText(),/Valiant Charge.*2 points.*Rank 1.*cooldown.*damage.*Rank 2.*cooldown.*damage.*Auto-upgrade in 6s/s)
+      assert.equal(await panel.locator('.rankShared').innerText(),'Both ranks · 300 ms to hit after Attack')
+      assert.equal(await panel.locator('.rankValues span').count(),4)
       assert.equal(await page.getAttribute('.upgrade.s0','aria-describedby'),'upgradePreview')
       const box=await panel.boundingBox()
       assert.ok(box.x>=0&&box.y>=0&&box.x+box.width<=width&&box.y+box.height<=height)
@@ -86,8 +88,23 @@ async function main(){
       await record(page,1100)
       await page.tap('.upgrade.s0')
       assert.deepEqual(await state(),[[3,1,1],0,[0,0,0]])
+      await page.evaluate(()=>{
+        game.settings.holdSkillInfo=true
+        Object.assign(u,{level:8,points:1,ranks:[3,3,1]})
+      })
+      await page.waitForSelector('.upgrade.s2')
+      await touch('touchStart',await center('.upgrade.s2'))
+      await panel.waitFor()
+      assert.match(await panel.innerText(),/16% max HP.*85 per burn.*20% max HP.*105 per burn/s)
+      assert.equal(await panel.locator('.rankShared').innerText(),'Both ranks · 350 ms to hit · Up to 5 burns at 0.9s intervals')
+      const [a,b]=await panel.locator('.rankValues div').evaluateAll(cols=>cols.map(c=>
+        Array.from(c.children,e=>Math.round(e.getBoundingClientRect().top))))
+      assert.deepEqual(a,b)
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/arthur-upgrade-'+width+'.png'})
+      await touch('touchEnd')
+      assert.deepEqual(await state(),[[3,3,1],1,[0,0,0]])
       // A pause stops rendering, so cleanup cannot wait until the next frame.
-      await page.evaluate(()=>{game.settings.holdSkillInfo=true;u.points=1;u.level=6})
+      await page.evaluate(()=>{u.points=1;u.level=8})
       await page.waitForSelector('.upgrade.s1')
       await touch('touchStart',await center('.upgrade.s1'))
       await panel.waitFor()

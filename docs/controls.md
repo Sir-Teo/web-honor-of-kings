@@ -35,7 +35,9 @@ Tap a plus or press **1**, **2** or **3** to spend a point. Gold marks the recom
 
 A locked skill shows the earliest level at which you can spend a point on it. Tap the lock or press the skill key to see how much XP you still need. Hold it for one second on touch screens or hover with a mouse to check the first rank and any later level in your plan. Inspecting or learning a skill keeps your current pursuit and queued attacks intact.
 
-On touch screens, hold **+** for one second to compare cooldowns and effects at the current and next ranks. The gold ring beside **Hold to compare** fills as you wait. Lift after the comparison opens to close it without spending a point, then tap **+** to upgrade. This works with both cast modes when **Hold to show skill details** is on. The automatic upgrade timer keeps running while you read.
+On touch screens, hold **+** for one second to compare cooldowns and effects at the current and next ranks. The gold ring beside **Hold to compare** fills as you wait. Compare each effect across the two columns. **Both ranks** lists shared effects once. Lift after the comparison opens to close it without spending a point, then tap **+** to upgrade. This works with both cast modes when **Hold to show skill details** is on. The automatic upgrade timer keeps running while you read.
+
+In **Pause → Skills → Ranks**, blue highlights the effects that change on an available upgrade. Hold a learned skill in battle to see the current effects and a shorter list of changes for the next rank.
 
 Under **Settings → Skills**, change **Auto-Add Skill Points** for all heroes. For a single hero, choose their name under **Skill settings for**, then select **On**, **Off** or **Use global**. Save lobby edits before leaving. Changes in the pause menu take effect immediately.
 

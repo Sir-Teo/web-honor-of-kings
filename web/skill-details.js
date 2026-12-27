@@ -3,7 +3,8 @@ import {nextRecast,arrowCount,resolveTiming} from './skill-form.js'
 import {starburn} from './ying-timing.js'
 import {gaoActions} from './assets/gao-actions.js'
 import {secondsLeft,tenthsLeft,pulseLabel} from './match-clock.js'
-import {chargeDamage,whirlDamage,sealRate} from './arthur.js'
+import {chargeDamage,whirlDamage,sealRate,sealBurn} from './arthur.js'
+import {chargeContact,excaliburContact,whirl,seal} from './arthur-timing.js'
 import {songHeal,earwormDamage,tuneHeal,tuneDefense,repeatRate} from './cai-yan.js'
 import {afterglowDamage,sunDamage,bowPower,volleyDuration,volleyPower} from './hou-yi.js'
 import {oakDamage,vaultDamage} from './consort-yu.js'
@@ -29,7 +30,7 @@ import {garudaDamage,wingShield,featherSlow} from './garuda.js'
 import {pulsesLeft} from './beam.js'
 import {beamShield,cinderSlow,flameDamage} from './angela.js'
 import {cleaveTime,stompTime,leapHit} from './dian-motion.js'
-import {dianDamage} from './dian-wei.js'
+import {dianCastPreview,dianSlow,outburstBase,outburstRate} from './dian-wei.js'
 import {mechDamage,mechShield,mechSlow} from './liu-shan.js'
 import {hammerDamage,hammerBonus,hammerSlow,spinShield} from './wuyan.js'
 import {qiaoDamage} from './xiao-qiao.js'
@@ -39,13 +40,29 @@ import {dajiRelease,soulDistance,soulSpeed} from './daji-timing.js'
 const percent=n=>+(100*n).toFixed(2)+'%'
 const value=(n,label='damage')=>Math.round(n)+' '+label
 
+const contact=(time,action='hit')=>Math.round(time*1000)+' ms to '+action
+// The first contact counts. An enemy leaving the area can miss repeats.
+function repeats(field,label){
+  const count=Math.min(field.limit,Math.ceil(field.duration/field.repeat))
+  return 'Up to '+count+' '+label+' at '+field.repeat+'s intervals'
+}
+
+export function outburstDetails(u,t,intensity){
+  const rank=u.ranks[1]-1,scale=intensity*recoveryRate(u,t)
+  return [percent(outburstRate(rank)*scale)+' lifesteal',value(outburstBase(rank)*scale,'HP per hit')]
+}
+
 // Show the first unmitigated hit or primary benefit. Use the same
 // zero-based rank offset as the cast functions.
 export function skillDetails(p,i,t){
   if(!p.ranks[i])return []
   const h=p.hero,r=p.ranks[i]-1,a=p.bonus?.attack||0,m=p.magic||0
   switch(h.id){
-    case 166:return [!i?value(chargeDamage(p)):i===1?value(whirlDamage(r,p),'per pulse'):percent(sealRate(r))+' max HP']
+    case 166:{
+      if(!i)return [value(chargeDamage(p)),contact(chargeContact,'hit after Attack')]
+      if(i===1)return [value(whirlDamage(r,p),'per pulse'),repeats(whirl,'pulses')]
+      return [percent(sealRate(r))+' max HP',value(sealBurn(r),'per burn'),contact(excaliburContact),repeats(seal,'burns')]
+    }
     case 184:{
       if(!i)return [value(songHeal(r,m),'HP per pulse'),value(songHeal(r,m)/2,'for minions')]
       if(i===1)return [value(earwormDamage(r,m),'first hit'),value(earwormDamage(r,m)*repeatRate,'repeat hit')]
@@ -99,7 +116,7 @@ export function skillDetails(p,i,t){
     case 537:if(i===2)return [value(boltPower(r,m),'per bolt'),value(boltShield(r,p),'shield per hit'),
       value(landingPower(r,m),'landing damage')]
   }
-  const detail=[],rank=r+1
+  const detail=[]
   if(h.id===110){
     detail.push(Math.round(garudaDamage(p,i))+[' per pulse',' damage',' per arrow'][i])
     if(!i)detail.push(Math.round(featherSlow(p)*100)+'% slow')
@@ -115,10 +132,12 @@ export function skillDetails(p,i,t){
     if(i===2)detail.push(Math.round(beamShield(p))+' shield')
   }
   if(h.id===129){
-    detail.push(Math.round(dianDamage(p,i,t))+[' extra damage',' damage',' true damage'][i])
-    if(i)detail.push(Math.round((i===1?stompTime:leapHit)*1000)+' ms to hit')
-    else detail.push(Math.round(cleaveTime*1000)+' ms to cleave')
-    if(i===1)detail.push((16+4*rank)+'% lifesteal',(24+6*rank)+' HP per hit')
+    const {power,gained}=dianCastPreview(p,i,t)
+    detail.push(value(power,['extra damage','damage','true damage'][i]))
+    if(gained)detail.push('Includes +'+gained+' Rage')
+    if(i)detail.push(contact(i===1?stompTime:leapHit),percent(dianSlow(i,r))+' slow')
+    else detail.push(contact(cleaveTime,'cleave after Attack'))
+    if(i===1)detail.push(...outburstDetails(p,t,1))
   }
   if(h.id===114){
     detail.push(Math.round(mechDamage(p,i))+(i===2?' per hit':' damage'))
@@ -228,9 +247,13 @@ export function skillRanks(unit,i,time){
   return rows
 }
 
-export function upgradeSummary(g,i){
+export function upgradeSummary(g,i,compare=false){
   const p=g.player
   if(!g.canUpgrade(p,i))return ''
   const {rank,cooldown,details}=skillAtRank(p,i,p.ranks[i]+1,g.time)
-  return ['Rank '+rank,+cooldown.toFixed(2)+'s cooldown',...details].join(' · ')
+  // A warning, an unlearned slot or a follow-up can replace the normal
+  // summary. Keep the entire upgrade visible in those cases.
+  const current=compare&&p.ranks[i]&&!recastMode(p,i,g.time)&&!nextRecast(p,i,g.time)&&skillDetails(p,i,g.time)
+  const effects=current?details.filter((text,k)=>text!==current[k]):details
+  return ['Rank '+rank,+cooldown.toFixed(2)+'s cooldown',...effects].join(' · ')
 }

@@ -176,6 +176,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 
 | Check | Command |
 | --- | --- |
+| Touch comparisons, highlighted rank changes, Arthur’s burn limit, and Dian Wei’s cleansing, Rage and healing | `node --test tests/skill-tip.test.js tests/leap-preview.test.js`, `node tests/upgrade-preview.cjs`, `node tests/live-skill-ranks.cjs` |
 | Per-hero upgrade settings, hold progress for skill details and rank comparison, rounded lifts, releases at the upgrade deadline and toolbar changes while steering and aiming | `node tests/skill-learning.cjs`, `node tests/upgrade-input.cjs` |
 | Score and effects layout on the first frame after resize, safe area shifts, health bar placement during separate lifts, idle layout measurements and taps released before the browser reports a shift | `node tests/safe-area-shift.cjs` |
 | Touch layout, matching preview and battle controls after swapping buttons at 320 × 260, simultaneous steering and casting, safe areas and rotation | `node tests/touch-layout.cjs` |

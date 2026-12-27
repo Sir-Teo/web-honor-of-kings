@@ -38,7 +38,7 @@ function tipDetails(g,i,button){
   if(i==='shadow')return {name:'Shadow',description:shadowInfo,summary:shadowSummary(g),icon,learned:true}
   const form=skillForm(p,i,g.time)
   return {name:skillTitle(p.hero,i,form),description:form?.description??p.hero.skills[i][2],
-    summary:button.dataset.block?button.dataset.aidHint:skillSummary(g,i),icon,form,learned:p.ranks[i],next:upgradeSummary(g,i)}
+    summary:button.dataset.block?button.dataset.aidHint:skillSummary(g,i),icon,form,learned:p.ranks[i],next:upgradeSummary(g,i,!button.dataset.block)}
 }
 
 // Use the inspector's actual wall-clock deadline. A normal tap or flick

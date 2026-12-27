@@ -19,6 +19,7 @@ import {chargeRemaining,chase} from './ying-timing.js'
 import {starReduction} from './starburn.js'
 import {heroes,skillImage} from './heroes.js'
 import {passives} from './passives.js'
+import {outburstDetails} from './skill-details.js'
 import {stackReadout} from './passive-details.js'
 import {items,itemEffectNotes} from './equipment.js'
 import {mirrorInterval,pickupRemaining,rallySpeed,rallyInCombat,rallyRamp} from './roaming.js'
@@ -374,7 +375,11 @@ export function statusList(g,{movement='Steer',castLock,queueSlot}={}){
   }
   if(id===129){
     if(p.rageEnd>t)add('rage','Rage '+p.rage+'/6 · '+left(p.rageEnd),stacked(id,'rage'),p.rageEnd)
-    timed('outburst','+'+200*p.intensity+'% attack speed ·',skill(id,1))
+    if(p.outburst>t){
+      const strength=p.intensity===1?'Full strength':'Half strength'
+      const detail=strength+' · '+outburstDetails(p,t,p.intensity).join(' · ')+'. Applies to attacks against non-structures.'
+      timed('outburst','+'+200*p.intensity+'% attack speed ·',{...skill(id,1),detail})
+    }
     timed('fury','Fury',skill(id,2))
   }
   if(id===193){

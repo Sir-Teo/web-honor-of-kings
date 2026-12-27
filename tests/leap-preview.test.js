@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {indexOf,refreshGear} from '../web/equipment.js'
 import {dist} from '../web/kits.js'
 import {castAreas} from '../web/ground-aim.js'
 import {skillPath} from '../web/movement-preview.js'
@@ -194,4 +195,22 @@ test('tower preview follows the projected sword landing and reverts when lead is
   for(let i=0;i<11;i++)step()
   close(dist(u,plan.end),0)
   assert.ok(dist(tower,u)<tower.range)
+})
+
+test('Dread restores weapon attack when Fury breaks control, including a queued launch after fear ends',()=>{
+  for(const wait of [0,9]){
+    const {g,u,v,preview,cast,step}=duel(129)
+    Object.assign(u,{bag:[indexOf(1121)],dread:22,stun:20.2,fearUntil:20.2,slow:21,shotReady:20+wait/30})
+    refreshGear(u)
+    const suppressed=u.bonus.attack
+    const {splash,plan}=preview()
+    const power=320+.9*(suppressed+75+(wait?1:3)*18)
+    close(v.hp-splash.get(v).remaining,power)
+    assert.deepEqual([u.dread,u.slow,u.fearUntil,u.bonus.attack],[22,21,20.2,suppressed])
+    assert.ok(cast())
+    for(let n=0;n<plan.frames[0].n;n++)step()
+    assert.equal(u.dread,0)
+    assert.equal(u.bonus.attack,suppressed+75)
+    close(v.taken,power)
+  }
 })

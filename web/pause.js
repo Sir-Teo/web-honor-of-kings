@@ -24,7 +24,7 @@ import {attackDrain,magicDrain,skillDrain} from './weapons.js'
 import {fountainSpeed,onSpeedPlatform} from './fountain.js'
 import {wingSpeed} from './garuda.js'
 import {enhancedHeal,enhancedDamage,punchInterval} from './devara.js'
-import {readyState,skillSummary,liveSkillRanks,commonSummary,shadowSummary} from './skill-details.js'
+import {readyState,skillSummary,liveSkillRanks,outburstDetails,commonSummary,shadowSummary} from './skill-details.js'
 import {sanctuaryStatus} from './sanctuary.js'
 import {armorAttack,armorBlock} from './kaizer.js'
 import {shadowRank,shadowInfo} from './gao.js'
@@ -196,7 +196,8 @@ function stats(g){
     ['Enhanced damage',Math.round(enhancedDamage(p))],['Enhanced recovery',Math.round(enhancedHeal(p))+' HP'])
   if(p.hero.id===129){
     if(!(p.rageEnd>g.time))list.push(['Mounting Rage','0/6 · +0 physical attack'])
-    if(p.outburst>g.time)list.push(['Outburst','+'+200*p.intensity+'% attack speed'])
+    if(p.outburst>g.time)list.push(['Outburst','+'+200*p.intensity+'% attack speed'],
+      ['Outburst healing',outburstDetails(p,g.time,p.intensity).join(' · ')])
   }
   if(p.hero.id===193){
     if(p.empowered>g.time)list.push(['Forward dash',rangePoints(p.hero.range)])

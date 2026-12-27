@@ -1,4 +1,4 @@
-import {inLeapArea,furyPower} from './dian-wei.js'
+import {inLeapArea,dianCastPreview} from './dian-wei.js'
 import {sealRate,sealBurn} from './arthur.js'
 import {seal} from './arthur-timing.js'
 import {sealHits} from './excalibur-danger.js'
@@ -36,7 +36,7 @@ export function leapForecast(g,plan,hidden){
   if(!plan)return
   if(plan.out)return {hint:'Out of range at release'}
   const {sword,target,frames}=plan,u=g.player
-  const power=sword?0:furyPower(u,plan.start)
+  const power=sword?0:dianCastPreview(u,2,plan.start).power
   const splash=new Map(),trails=[]
   for(const v of g.heroes){
     if(!v.hp||v.retired||v.team===u.team||hidden.has(v))continue

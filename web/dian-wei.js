@@ -6,6 +6,7 @@ import {controlDuration} from './boots.js'
 import {shape,reach} from './aim.js'
 import {dist,clearControl} from './kits.js'
 import {clearSlows} from './traits.js'
+import {gearProjection} from './equipment.js'
 import {clearDread} from './garuda.js'
 import {open} from './nav.js'
 import {destination} from './lu-bu.js'
@@ -23,10 +24,13 @@ export function dianDamage(u,i,t){
   const rank=u.ranks[i]-1,bonus=(u.bonus?.attack||0)+rageAttack(u,t)
   return [220+44*rank+.5*bonus,350+70*rank+1.1*bonus,320+160*rank+.9*bonus][i]
 }
+export const outburstBase=rank=>30+6*rank
+export const outburstRate=rank=>.2+.04*rank
 export function outburstHeal(u,damage){
   const rank=u.ranks[1]-1
-  return u.intensity*(30+6*rank+(.2+.04*rank)*damage)
+  return u.intensity*(outburstBase(rank)+outburstRate(rank)*damage)
 }
+export const dianSlow=(i,rank)=>i===2?.3+.15*rank:.25+.05*rank
 
 function gainRage(u,t,count){
   if(!count)return
@@ -82,10 +86,14 @@ function breakControl(u,t){
   gainRage(u,t,2*hard+clearSlows(u,t))
 }
 
-export function furyPower(u,t){
+export function dianCastPreview(u,i,t){
   const copy=Object.create(u)
+  // Dread suppresses equipment attack. The live cleanse rebuilds gear,
+  // which would change team ownership if called on a preview.
+  if(u.dread)copy.bonus=gearProjection(u,u.bag,u.gold).bonus
   breakControl(copy,t)
-  return dianDamage(copy,2,t)
+  const gained=(copy.rageEnd>t?copy.rage:0)-(u.rageEnd>t?u.rage:0)
+  return {power:dianDamage(copy,i,t),gained}
 }
 
 export function castDian(g,u,i,{start,target,hit,color}){
@@ -128,7 +136,7 @@ export function castDian(g,u,i,{start,target,hit,color}){
     contactField(g,u,center,radius,until,accept,e=>{
       if(!hit(e,1,0,0,leap,power))return
       if(e.hp&&!(e.indomitable>g.time)){
-        e.dianRate=leap?.3+.15*rank:.25+.05*rank
+        e.dianRate=dianSlow(i,rank)
         e.dianSlow=advanceTime(g.time,(leap?3:2)*controlDuration(e,g.time))
       }
       if(!leap)u.intensity=1
