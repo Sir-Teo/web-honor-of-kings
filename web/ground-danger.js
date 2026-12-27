@@ -1,4 +1,4 @@
-import {afterglowProtected,afterglowLanding} from './afterglow-danger.js'
+import {fixedBlast,blastProtected,blastLanding} from './blast-danger.js'
 import {tremorProtected,tremorName,tremorLanding} from './tremor-danger.js'
 import {dashPath} from './dash-contacts.js'
 import {coversStrike} from './strike-shapes.js'
@@ -182,18 +182,18 @@ function chooseExit(g,u,w,at,dt,gap,edges){
 
 export const warningRadius=w=>w.tremor?w.radius+w.drift:w.kind==='timeLapse'?w.radius+1e-8:w.radius
 
-export function groundProtected(g,u,w,at,point=u){
-  if(w.kind==='afterglow')return afterglowProtected(g,u,w,at,point)
+export function groundProtected(g,u,w,at,point=u,walk){
+  if(fixedBlast(w))return blastProtected(g,u,w,at,point,walk)
   if(w.tremor)return tremorProtected(g,u,w,at,point)
   return w.kind==='magma'?(u.immune>at||u.shroud>at):w.kind==='timeLapse'&&u.shroud>at
 }
 
-function groundContact(g,u,w,point=u){
+function groundContact(g,u,w,point=u,walk){
   const t=g.time
   if(w.team===u.team||w.struck?.has(u)||!(w.at>t+1e-8)||!visibleWarning(g,w,u)||
     w.strike?.life!=null&&w.strike.u.life!==w.strike.life)return
   const at=impactTime(t,w.at-t)
-  if(groundProtected(g,u,w,at,point)||w.kind==='dread'&&u.indomitable>at)return
+  if(groundProtected(g,u,w,at,point,walk)||w.kind==='dread'&&u.indomitable>at)return
   if(!(u.untargetableUntil>at||u.invulnerable>at))return at
 }
 
@@ -205,7 +205,8 @@ export function groundWarning(g,flashing=false){
   const u=g.player
   if(g.replay||g.winner!=null||!u.hp||g.settings.shotWarnings===false||
     g.practice?.guard.has(u)||u.teleportGuards)return
-  let first,landing,entry
+  let first,landing,entry,leaving
+  const walk=at=>steerBefore(g,u,at)
   for(const enemy of g.heroes){
     if(!enemy.excalibur)continue
     const impact=excaliburImpact(g,enemy,u)
@@ -214,17 +215,22 @@ export function groundWarning(g,flashing=false){
   }
   for(const w of g.warnings){
     const inside=dist(u,w)<=warningRadius(w)
-    const sun=w.kind==='afterglow'
-    const preview=(sun||w.kind==='dread'||w.magma||w.tremor)&&flashing?.x!=null&&dist(flashing,w)<=warningRadius(w)
+    const fixed=fixedBlast(w)
+    const preview=(fixed||w.kind==='dread'||w.magma||w.tremor)&&flashing?.x!=null&&dist(flashing,w)<=warningRadius(w)
     const move=g.input.move
-    const walking=sun&&!flashing&&!g.botPlayer&&(move.x||move.y)&&!g.input.attack&&!u.recall&&!walkLocked(g,u)
+    const walking=fixed&&!flashing&&!g.botPlayer&&(move.x||move.y)&&!g.input.attack&&!u.recall&&!walkLocked(g,u)
     if(!inside&&!preview&&!walking)continue
-    const at=inside||walking?groundContact(g,u,w):undefined
-    // Afterglow is fixed once visible. Only warn on an approach that
-    // stays inside through the strike, never on a harmless crossing.
-    const route=walking&&at!=null?steerBefore(g,u,at):undefined
+    const at=inside||walking?groundContact(g,u,w,u,walking?walk:undefined):undefined
+    // A brief crossing is harmless if the next step takes the hero
+    // back out before contact. Never sample a hidden warning.
+    const route=walking&&at!=null?walk(at):undefined
     if(!inside&&route&&dist(route,w)<=w.radius&&(!entry||at<entry.at))
       entry={zone:w,at,name:names[w.kind],route,entering:true}
+    // Leaving one circle must not mask another blast on the same path.
+    if(inside&&route&&dist(route,w)>w.radius){
+      if(!leaving||at<leaving.at)leaving={zone:w,at,name:names[w.kind],route}
+      continue
+    }
     if(inside&&at!=null&&(!first||at<first.at)&&(w.kind==='dread'?exposedToFear(g,u,w,at):!(u.recall&&u.recall<at-1e-8))){
       first={zone:w,at,name:w.tremor?tremorName(u,w,at):names[w.kind]||'Impact'}
       if(route)first.route=route
@@ -234,7 +240,11 @@ export function groundWarning(g,flashing=false){
         landing={zone:w,at:arrival,landingOnly:true}
     }
   }
-  if(!first)return landing||entry
+  if(!first){
+    if(landing||entry)return landing||entry
+    if(!leaving)return
+    first=leaving
+  }
   if(!flashing&&!first.locked&&imminent(g,u,first.zone)){
     const {zone,route,at}=first
     first.exit=groundExit(g,u,zone,at)
@@ -262,7 +272,7 @@ export function flashZones(g,u,point=u){
   for(const zone of g.warnings){
     // Moving outside both rings can preserve a block that would have
     // been spent at the original position. Evaluate escapes from there.
-    const outside=zone.kind==='afterglow'&&dist(point,zone)>zone.radius
+    const outside=fixedBlast(zone)&&dist(point,zone)>zone.radius
     const at=groundContact(g,u,zone,outside?u:point)
     if(at!=null)zones.push({zone,at,name:zone.tremor?tremorName(u,zone,at):zone.kind==='landing'?'Lu Bu’s landing':names[zone.kind]||'Impact'})
   }
@@ -285,7 +295,7 @@ export function spellLanding(g,point){
       count++
       if(!hit||at<hit.at)hit=entry
     }else if(!escape||at<escape.at){
-      if((zone.kind==='cudgel'||zone.kind==='afterglow'||zone.magma||zone.tremor)&&u.recall&&u.recall<at-1e-8)continue
+      if((zone.kind==='cudgel'||fixedBlast(zone)||zone.magma||zone.tremor)&&u.recall&&u.recall<at-1e-8)continue
       if(zone.tremor&&tremorProtected(g,u,zone,at))continue
       if(zone.kind==='dread'?exposedToFear(g,u,zone,at):dist(u,zone)<=warningRadius(zone))escape=entry
     }
@@ -293,7 +303,7 @@ export function spellLanding(g,point){
   if(!hit)return escape&&{clear:true,label:escape.zone.kind==='dread'?'Clears fear':'Clears '+escape.name}
   const {name,zone}=hit
   if(count>1)return {clear:false,label:'In '+name+' +'+(count-1)}
-  if(zone.kind==='afterglow')return afterglowLanding(g,point,hit)
+  if(fixedBlast(zone))return blastLanding(g,point,hit)
   if(zone.tremor)return tremorLanding(g,point,hit)
   if(zone.magma){
     const scale=magmaScale(dist(point,zone))

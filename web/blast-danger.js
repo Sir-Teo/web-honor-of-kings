@@ -4,21 +4,28 @@ import {shroudGuardEnd} from './wukong.js'
 import {skillThreats} from './skill-threats.js'
 import {visibleWarning} from './vision.js'
 
-// A visible detached field can spend Shroud even after its archer leaves
-// sight. Never read the archer's current position, rank or equipment.
-export function afterglowProtected(g,u,zone,at,point=u){
+export const fixedBlast=w=>w.kind==='afterglow'||w.kind==='grenade'||w.kind==='air'
+
+// Visible circles stay committed even after the caster leaves sight.
+// Check each one where the hero would be at that particular impact.
+export function blastProtected(g,u,zone,at,point=u,walk){
+  // Physical immunity alone leaves the slow, and a grenade also reveals.
+  if(zone.kind==='air'&&u.immune>at&&u.indomitable>at)return true
   if(!(u.shroud>g.time))return false
   let first=Infinity
   const canBlock=t=>t<at&&u.shroud>t&&!(u.invulnerable>t||u.untargetableUntil>t)
   for(const other of g.warnings){
-    if(other===zone||other.kind!=='afterglow'||other.team===u.team||other.at<=g.time+1e-8||
-       dist(point,other)>other.radius||!visibleWarning(g,other,u))continue
+    if(other===zone||!fixedBlast(other)||other.team===u.team||other.at<=g.time+1e-8||
+       !visibleWarning(g,other,u))continue
     const t=impactTime(g.time,other.at-g.time)
-    if(canBlock(t))first=Math.min(first,t)
+    if(canBlock(t)&&dist(walk?walk(t):point,other)<=other.radius)first=Math.min(first,t)
   }
   // Committed skills can consume the same single block. Keep real target
   // identity for locked hits. Recheck ground strikes at a Flash landing.
-  const target=point===u?u:Object.assign(Object.create(u),{x:point.x,y:point.y})
+  const target=t=>{
+    const p=walk?walk(t):point
+    return p===u?u:Object.assign(Object.create(u),{x:p.x,y:p.y})
+  }
   skillThreats(g,u,hit=>{
     if(!hit.spell||!canBlock(hit.at)||hit.requiresContact&&!hit.pure&&u.immune>hit.at)return
     first=Math.min(first,hit.at)
@@ -31,7 +38,14 @@ export function sunTier(zone,p){
   return d>zone.radius?'Clear':d>zone.inner?'Rim':'Center'
 }
 
-export function afterglowLabel(u,{zone,route,exit},flash){
+export function blastLabel(u,{zone,route,exit,name,entering,at},flash){
+  if(zone.kind!=='afterglow'){
+    if(flash)return 'Here · '+name
+    if(entering)return name+' · Entering'
+    if(route&&dist(route,zone)>zone.radius)return name+' · Moving clear'
+    if(u.immune>at)return name+(zone.kind==='grenade'?' · Reveal':' · Slow')
+    return name
+  }
   const here=sunTier(zone,u)
   if(flash)return 'Here · Afterglow '+here.toLowerCase()
   if(route){
@@ -42,10 +56,12 @@ export function afterglowLabel(u,{zone,route,exit},flash){
   return 'Afterglow · '+(exit?.partial?'Leave center':here)
 }
 
-export function afterglowLanding(g,point,{zone,at}){
+export function blastLanding(g,point,{zone,at,name}){
   const u=g.player
+  const exposed=dist(zone,u)<=zone.radius&&!(u.recall&&u.recall<at-1e-8)&&!blastProtected(g,u,zone,at)
+  const clock=exposed?'':' · '+impactCountdown(at,g.time)
+  if(zone.kind!=='afterglow')return {clear:false,label:'In '+name+clock}
   const here=sunTier(zone,u),tier=sunTier(zone,point)
-  const exposed=here!=='Clear'&&!(u.recall&&u.recall<at-1e-8)&&!afterglowProtected(g,u,zone,at,u)
-  const label='Afterglow · '+tier+(exposed?'':' · '+impactCountdown(at,g.time))
+  const label='Afterglow · '+tier+clock
   return exposed&&here==='Center'&&tier==='Rim'?{clear:false,partial:true,label}:{clear:false,label}
 }

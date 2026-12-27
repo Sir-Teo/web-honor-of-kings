@@ -1,4 +1,4 @@
-import {afterglowLabel,sunTier} from './afterglow-danger.js'
+import {fixedBlast,blastLabel} from './blast-danger.js'
 import {blastPreview,blastGuide} from './blast-aim.js'
 import {ramGuide,drawRam} from './ram-aim.js'
 import {tremorLabel} from './tremor-danger.js'
@@ -1618,8 +1618,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       drawImpactRing(zone,at)
       if(!exitMarker)exitMarker=drawExitMarker(px,py,exit)
       const hint=exit?.partial?' · Leave center':''
-      if(ground.route)drawStride(ctx,screen,s,player,ground.route,sunTier(zone,ground.route)==='Clear')
-      const title=zone.kind==='afterglow'?afterglowLabel(player,ground,flashPoint):zone.tremor?tremorLabel(player,ground,flashPoint):zone.magma?(flashPoint?'Here · ':'')+'Magma '+magmaScale(dist(player,zone))+'×'+
+      if(ground.route)drawStride(ctx,screen,s,player,ground.route,dist(zone,ground.route)>zone.radius)
+      const title=fixedBlast(zone)?blastLabel(player,ground,flashPoint):zone.tremor?tremorLabel(player,ground,flashPoint):zone.magma?(flashPoint?'Here · ':'')+'Magma '+magmaScale(dist(player,zone))+'×'+
         (exit?.scale?' → '+exit.scale+'×':''):zone.kind==='timeLapse'?'Lapse blast':name+hint
       if(!ground.landingOnly)labels.push(title+' · '+impactCountdown(at,game.time))
     }

@@ -56,7 +56,9 @@ function risingThreats(g,h,u,hidden,add){
     warn(u.rising,cast.blast)
 }
 
-export function skillThreats(g,h,add,groundTarget=h){
+// A ground forecast may follow a walk or use a Flash landing. Keep
+// vision, locked attacks and collision history on the actual hero.
+export function skillThreats(g,h,add,groundAt){
   const t=g.time
   const hidden={has:e=>g.concealed(e,h.team)}
   function visible(p,u=p.u){
@@ -176,7 +178,9 @@ export function skillThreats(g,h,add,groundTarget=h){
   // observer still owns vision, targeted projectiles and hit history.
   if(g.warnings.length)for(const w of g.warnings){
     const s=w.strike
-    if(!s||w.struck?.has(h)||w.at<=t||s.life!=null&&s.life!==s.u.life||dist(w,groundTarget)>w.radius)continue
+    if(!s||w.struck?.has(h)||w.at<=t||w.at>t+horizon+1e-8||s.life!=null&&s.life!==s.u.life)continue
+    const groundTarget=groundAt?groundAt(impactTime(t,w.at-t)):h
+    if(dist(w,groundTarget)>w.radius)continue
     if(w.tremor){
       const at=impactTime(t,w.at-t)
       if(w.team!==h.team&&at<=t+horizon+1e-8&&visibleWarning(g,w,h,true))
@@ -274,7 +278,8 @@ export function skillThreats(g,h,add,groundTarget=h){
   }
   if(g.bombs.length)for(const p of g.bombs){
     const grenade=p.kind==='grenade'
-    if(p.release<=t&&visible(p.center,p.u)&&dist(p.center,h)<=(grenade?blowfish.width:airBomb.radius))
+    const target=groundAt?groundAt(impactTime(t,p.at-t)):h
+    if(p.release<=t&&visible(p.center,p.u)&&dist(p.center,target)<=(grenade?blowfish.width:airBomb.radius))
       hit(p,p.at-t,p.damage,grenade?0:2)
   }
   if(hasVault)for(const u of heroes){

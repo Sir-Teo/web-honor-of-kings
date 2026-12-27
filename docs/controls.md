@@ -796,6 +796,10 @@ A bright arc around a ground attack counts down to impact. While you stand insid
 
 For **Afterglow** and **Slam** (Shock and Awe), the dashed inner circle marks the stronger hit. Teal chevrons point out of the attack. Amber chevrons and **Leave center** mean you can still reach the weaker outer band. The timer stays visible when you have too little time to walk clear. A stun, slow or attack can change the time available for walking.
 
+Against Luban’s **Grenade** and **Air Support**, **Entering** means you will walk into a hit if you keep moving in this direction. **Moving clear** means you should be outside when it lands. Watch the dotted line as you turn. Air Support picks a new target for each bomb. Once a circle appears, the landing point stays fixed.
+
+Hold **Flash** to check a new landing. **In Grenade** or **In Air Support** shows the time left if only the destination is dangerous. One Shroud can block the first blast and still leave you exposed to the next. Physical immunity alone leaves you vulnerable to the slow and the grenade’s reveal.
+
 Against **Afterglow**, the dotted line follows your movement stick or keys to your estimated position when the shot hits. **Entering rim** warns that your current route will take you into the field. **Center → Rim** means you can halve the damage and slow by holding that direction. **Rim → Clear** means you can walk out before impact. Check again after a turn, a slow or an attack. Holding Flash switches the marker to the landing point and shows a countdown even if you start outside the circle. A landing on the rim still takes a hit.
 
 Hold **Flash** to check the destination against those nine attacks, **Winter** and **Arrows of Gold**. The walking arrows for those attacks disappear while you aim. Red marks an exposed landing. **In Prison +1** means Prison would hit first and one more spell covers the same spot. Amber **Outer hit** means you leave the stronger center but would still take a hit. Teal **Clears Prison** means Flash would put you outside Prison.

@@ -5,7 +5,7 @@ import {heroes} from '../web/heroes.js'
 import {dist} from '../web/kits.js'
 import {houYiActions} from '../web/assets/hou-yi-actions.js'
 import {groundWarning,groundProtected,spellLanding} from '../web/ground-danger.js'
-import {afterglowLabel,sunTier} from '../web/afterglow-danger.js'
+import {blastLabel,sunTier} from '../web/blast-danger.js'
 import {landingGuide} from '../web/flash-danger.js'
 import {flashLanding} from '../web/common.js'
 import {evadeSpell} from '../web/bot-combat.js'
@@ -42,7 +42,7 @@ test('the visible circle warns only after release and includes both exact bounda
     if(scale){
       assert.equal(w.at,last/tickRate)
       assert.equal(w.exit,undefined)
-      assert.equal(afterglowLabel(u,w,false),'Afterglow · '+tier)
+      assert.equal(blastLabel(u,w,false),'Afterglow · '+tier)
     }else assert.equal(w,undefined)
     step()
     assert.equal(u.taken,576*scale)
@@ -62,7 +62,7 @@ test('walking warns on entry, changes tier on a turn and uses the last pre-impac
     g.input.move=dir
     const w=groundWarning(g)
     if(label){
-      assert.equal(afterglowLabel(u,w,false),'Afterglow · '+label)
+      assert.equal(blastLabel(u,w,false),'Afterglow · '+label)
       if(d>rim){
         assert.ok(w.entering&&!w.exit)
         g.input.move=east
