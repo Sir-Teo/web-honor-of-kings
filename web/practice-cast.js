@@ -39,6 +39,9 @@ export function drillRange(g,i,attack){
   if(castAim(u.hero,i)==='target'){
     reach=shape(u.hero,i).reach
     action='Cast'
+  }else if(id===184&&i===1){
+    reach=shape(u.hero,i).reach
+    action='Direct hit'
   }else if(id===118&&i!==1){
     reach=i===2?lapseReach:timeBomb.reach
     action=i===2?'Time Lapse':'Time Bomb'

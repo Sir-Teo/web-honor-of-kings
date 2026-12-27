@@ -228,7 +228,7 @@ test('a drill cannot borrow Pure Sky’s control exception, and a follow-up wait
 
 test('the enemy drill measures real cast and enhanced attack reach without moving either hero',()=>{
   for(const [id,i,attack,action,reach] of [[129,0,true,'Cleave',5.3],[129,1,false,'Stomp',4.2],
-      [118,2,false,'Time Lapse',16],[118,0,false,'Time Bomb',11],[153,1,false,'Sling',9.5],[129,2,true,'Cast',8],[167,0,true,'Staff',7],[167,2,true,'Staff',7],[109,1,false,'Cast',8],
+      [184,1,false,'Direct hit',11],[118,2,false,'Time Lapse',16],[118,0,false,'Time Bomb',11],[153,1,false,'Sling',9.5],[129,2,true,'Cast',8],[167,0,true,'Staff',7],[167,2,true,'Staff',7],[109,1,false,'Cast',8],
       [109,2,true,'Cast',9],[174,2,false,'Cast',12],[166,2,false,'Cast',9]]){
     const {g,p,u}=scene(id)
     Object.assign(u,{x:50,y:50,revealed:1})

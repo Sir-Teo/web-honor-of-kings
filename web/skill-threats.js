@@ -25,12 +25,11 @@ import {forwardArrow,radialArrow} from './garuda-motion.js'
 import {fireLaneHit} from './barrage-contacts.js'
 import {cinderContact,cinderFrames,inCinders} from './cinder-contacts.js'
 import {dajiContact} from './daji-contacts.js'
-import {noteSpeed,bounceSpeed} from './song-timing.js'
 import {repeatRate} from './cai-yan.js'
 import {fieldDamage,fieldBlast,bombHit} from './sun-bin.js'
 import {oakTargets} from './consort-yu.js'
 import {oakPath,oakScale} from './yu-timing.js'
-import {unitContact,airBomb,blowfish} from './projectiles.js'
+import {airBomb,blowfish} from './projectiles.js'
 
 export const horizon=.9
 const along=(p,e)=>(e.x-p.x)*p.v.x+(e.y-p.y)*p.v.y
@@ -257,15 +256,9 @@ export function skillThreats(g,h,add){
     if(wait!=null)hit(p,wait,p.power,p.i,{stun:p.i===1})
   }
   if(g.notes.length)for(const p of g.notes){
-    if(!visible(p))continue
-    if(p.target){
-      const wait=dist(p,h)/bounceSpeed
-      if(p.target===h&&p.life===h.life&&t+wait<=p.chainEnd+1e-8)
-        hit(p,wait,p.damage*(p.visits.has(h)?repeatRate:1),1,{stun:true})
-    }else{
-      const contact=unitContact(g,p,p.left,hidden.has)
-      if(contact?.first===h)hit(p,contact.distance/noteSpeed,p.damage,1,{stun:true})
-    }
+    if(p.target&&p.target!==h||hidden.has(p.u))continue
+    const at=projectileImpact(g,h,p,'note')
+    if(at!=null)hit(p,at-t,p.damage*(p.visits.has(h)?repeatRate:1),1,{stun:true})
   }
   if(g.timeFields.length)for(const f of g.timeFields)if(dist(f,h)<=f.radius+1e-8&&visible(f,f.shot.u))
     hit(f.shot,f.until-t,fieldBlast(f.shot),2)

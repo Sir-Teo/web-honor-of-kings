@@ -10,7 +10,7 @@ import {hymnDuration,hymnInterval,hymnRadius,tuneDuration,tuneInterval,tuneRadiu
   noteSpeed,noteRelease,noteRecovery,noteDistance,noteBox,bounceSpeed,bounceRadius,
   repeatLimit,bounceLimit,chainLifetime} from './song-timing.js'
 import {dist,restore,restorePreview} from './kits.js'
-import {unitContact} from './projectiles.js'
+import {contactOrder,unitContact} from './projectiles.js'
 import {inSight} from './vision.js'
 import {noteTrailLife,sampleNote,launchNote,sampleTrail} from './note-trail.js'
 import {prepareShot,releaseShot} from './global-shot.js'
@@ -129,13 +129,13 @@ export function earwormTarget(g,u,v){
 
 // Flight and prediction break equal-distance ties in match order. The
 // real projectile can discover a unit in fog. The aim guide cannot.
-function nextNote(g,n,from,hidden){
+export function nextNote(g,n,from,hidden){
   let next,gap=Infinity
-  for(const a of g.enemies(n.u,bounceRadius,from)){
+  for(const a of g.enemies(n.u,bounceRadius+1e-8,from)){
     if(a===from||a.kind==='tower'||a.kind==='base'||a.invulnerable>g.time||
       (n.visits.get(a)||0)>=repeatLimit||hidden?.(a))continue
     const d=dist(a,from)
-    if(d<gap){next=a;gap=d}
+    if(contactOrder(d,gap)<0){next=a;gap=d}
   }
   return next
 }

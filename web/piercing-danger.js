@@ -1,6 +1,8 @@
 import {inSight} from './vision.js'
 import {reacted,dodgeClearance} from './difficulty.js'
-import {advanceTime,tickRate} from './match-clock.js'
+import {lockedNote,noteChoice,bounceRisk} from './note-danger.js'
+import {bounceRadius,noteBox,noteSpeed} from './song-timing.js'
+import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {soulActive,soulFront,soulSpeed} from './daji-timing.js'
 import {slingAlong,slingBox} from './gao-motion.js'
 import {contactOrder,daggerSpeed,timeBomb,timeLapse} from './projectiles.js'
@@ -11,8 +13,9 @@ import {dist} from './kits.js'
 import {walkLocked,walkStep,unsafeWalk} from './ground-danger.js'
 
 const step=1/tickRate
+const notePath={...noteBox,speed:noteSpeed}
 
-// Sling stops on heroes even through immunity. Sun Bin’s shots stop on any
+// Sling stops on heroes even through immunity. Sun Bin’s shots and Earworm stop on any
 // vulnerable enemy unit except buildings, including soldiers and monsters.
 // Keep the observer out so the same stop works for every walking route.
 function intercept(g,u,p,front,ticks,speed,unitStop){
@@ -46,27 +49,35 @@ function intercept(g,u,p,front,ticks,speed,unitStop){
   return stop
 }
 
-const names={sling:'Sling',oak:'Oak Bolt',soul:'Soul Impact',bomb:'Time Bomb',lapse:'Time Lapse'}
+const names={note:'Earworm',sling:'Sling',oak:'Oak Bolt',soul:'Soul Impact',bomb:'Time Bomb',lapse:'Time Lapse'}
 
 // Read only the visible projectile. A muzzle flash, a draw in progress
 // and the delay before the child bolt appears give away no heading.
 function flight(g,u,p,kind,dt,point){
   const oak=kind==='oak',sling=kind==='sling',lapse=kind==='lapse'
-  const unitStop=lapse||kind==='bomb'
+  const note=kind==='note',unitStop=lapse||kind==='bomb'||note
   if(p.u.team===u.team||p.u.retired||p.drawing||p.flyAt>g.time||p.seen?.has(u)||p.struck?.has(u)||
     !inSight(g,p,u.team,u)||dt!=null&&!reacted(g,u,p,dt))return
   const v=oak||sling?p.v:{x:p.dx,y:p.dy}
+  if(note&&p.target){
+    const wait=lockedNote(g,u,p,point)
+    if(wait==null)return
+    const choice=noteChoice(g,u,p,null,wait)
+    if(p.target!==u&&!choice)return
+    return {p,v,kind,point,homing:true,choice,ticks:choice?.n??1,
+      lockAt:p.target===u?impactTime(g.time,wait):undefined}
+  }
   const x=point.x-p.x,y=point.y-p.y
   const along=x*v.x+y*v.y,side=y*v.x-x*v.y
   const width=oak?oakPath.radius:p.width
-  const path=lapse?timeLapse:unitStop?timeBomb:oak?oakPath:null
+  const path=note?notePath:lapse?timeLapse:unitStop?timeBomb:oak?oakPath:null
   const front=path?.front??(sling?p.front??slingBox.front:soulFront)
   const back=sling||unitStop?0:front
   const speed=path?.speed??(sling?daggerSpeed:soulSpeed),left=oak?p.reach-p.distance:p.left
   const duration=kind==='soul'?soulActive-p.age:left/speed
   // Include near misses so a dodge cannot exchange one hit for another.
   const radius=lapse?timeLapse.blast:0
-  const margin=8*(duration+step)+radius // Include splash beyond a possible interception.
+  const margin=8*(duration+step)+(note?bounceRadius:radius) // Include splash beyond a possible interception.
   if(Math.abs(side)>width+margin||along< -back-margin||along>left+front+margin)return
   const total=Math.max(1,Math.ceil(duration*tickRate-1e-8))
   const stop=sling||unitStop?intercept(g,u,p,front,total,speed,unitStop):undefined
@@ -76,7 +87,8 @@ function flight(g,u,p,kind,dt,point){
   // A late interceptor cannot erase the reach of the preceding sweep.
   const previous=stop?.n>1?(stop.n-1)*step*speed+front:0
   const end=stop?Math.max(previous,stop.along):left+front
-  return {p,oak,sling,lapse,unitStop,kind,name:names[kind],point,center,radius,
+  const choice=note?noteChoice(g,u,p,stop):undefined
+  return {p,choice,oak,sling,lapse,unitStop,kind,name:names[kind],point,center,radius,
     v,along,side,width,front,back,speed,left,stop,ticks:stop?.n??total,end}
 }
 
@@ -104,8 +116,10 @@ function contact(g,u,f,v,travel,limit,pad=0){
 // Missing the moving box can still put the observer inside Time Lapse.
 // Test their position at the opening tick, not where they left the line.
 function impact(g,u,f,v,travel,limit,pad=0){
-  const direct=contact(g,u,f,v,travel,limit,pad)
+  if(f.lockAt!=null)return {f,at:f.lockAt,locked:true}
+  const direct=f.homing?null:contact(g,u,f,v,travel,limit,pad)
   if(direct!=null)return {f,at:direct,center:f.lapse?f.point:null}
+  if(f.choice)return bounceRisk(g,f,v,travel,limit,pad)
   if(!f.lapse)return
   const at=advanceTime(g.time,f.ticks*step)
   if(u.untargetableUntil>at||u.invulnerable>at)return
@@ -117,7 +131,10 @@ function impact(g,u,f,v,travel,limit,pad=0){
 // Use the same intercept and expiry ticks for defensive skill prompts.
 export function projectileImpact(g,u,p,kind){
   const f=flight(g,u,p,kind,undefined,u)
-  if(f)return impact(g,u,f)?.at
+  if(!f)return
+  // A possible bounce is not a committed hit for shield decisions.
+  if(kind==='note')return f.homing?f.lockAt:contact(g,u,f)
+  return impact(g,u,f)?.at
 }
 
 function impacts(g,u,flights,v,travel,limit,pad=0){
@@ -126,7 +143,7 @@ function impacts(g,u,flights,v,travel,limit,pad=0){
     const hit=impact(g,u,f,v,travel,limit,pad)
     if(hit)hits.push(hit)
   }
-  // Match processes Gao, Daji, Sun Bin, then Yu on the same tick. Shroud can protect
+  // Match processes Gao, Daji, Cai Yan, Sun Bin, then Yu on the same tick. Shroud can protect
   // both hits, even when the two projectiles approach from opposite sides.
   let shroud=u.shroud,guard=u.invulnerable
   return hits.sort((a,b)=>a.at-b.at).filter(({at,f})=>{
@@ -147,15 +164,17 @@ function distances(g,u,v,ticks,dt){
 }
 
 function escape(g,u,flights,hits,dt){
-  if(walkLocked(g,u))return
+  if(walkLocked(g,u)||hits.length===1&&hits[0].locked)return
   const ticks=Math.max(...flights.map(f=>f.ticks))
   const common=u.hero.id===153?null:distances(g,u,u.face,ticks,dt)
   if(common&&!common[ticks])return
   // A center hit that precedes the first available step cannot be
   // avoided. A second incoming shot can still make movement worthwhile.
-  if(hits.length===1&&common&&!common[Math.round((hits[0].at-g.time)*tickRate)])return
+  const deadline=hits[0].choice?.at??hits[0].at
+  if(hits.length===1&&common&&!common[Math.round((deadline-g.time)*tickRate)])return
   const first=hits[0].f
-  const angle=hits[0].splash?Math.atan2(u.y-first.center.y,u.x-first.center.x):Math.atan2(first.v.x,-first.v.y)
+  const center=hits[0].choice?.from??(hits[0].splash?first.center:null)
+  const angle=center?Math.atan2(u.y-center.y,u.x-center.x):Math.atan2(first.v.x,-first.v.y)
   let exit,best=Infinity
   for(let i=0;i<16;i++){
     const a=angle+i*Math.PI/8,v={x:Math.cos(a),y:Math.sin(a)}
@@ -167,7 +186,7 @@ function escape(g,u,flights,hits,dt){
     for(let j=1;j<=ticks;j++){
       const d=travel[j]
       if(d===travel[j-1])continue
-      const side=first.side+d*lateral
+      const side=first.homing?Infinity:first.side+d*lateral
       // With no protection changes, stopping inside a single swept
       // path cannot avoid the hit. Skip the full simulation there.
       if(flights.length===1&&first.lapse&&!(u.shroud>g.time||u.invulnerable>g.time||u.untargetableUntil>g.time)&&
@@ -177,15 +196,18 @@ function escape(g,u,flights,hits,dt){
         u.untargetableUntil>g.time||(first.oak||first.sling)&&u.immune>g.time))continue
       const end={x:u.x+d*v.x,y:u.y+d*v.y}
       // Bots prefer a lateral dodge to running down the firing lane.
-      const endPenalty=dt&&Math.abs(side)<=first.width+dodgeClearance?5:0
-      const cost=d+.01*dist(end,u.spawn)+endPenalty+(dt ? .1*Math.abs(forward) : 0)
+      const endPenalty=dt&&!hits[0].choice&&Math.abs(side)<=first.width+dodgeClearance?5:0
+      // A tangential step on the bounce boundary barely clears it.
+      // Prefer moving away from the source for equal-length exits.
+      const bias=hits[0].choice?.from ? .1*(1-Math.cos(a-angle)) : dt ? .1*Math.abs(forward) : 0
+      const cost=d+.01*dist(end,u.spawn)+endPenalty+bias
       if(cost>=best)continue
       const remaining=impacts(g,u,flights,v,travel,d)
       if(remaining.length>=hits.length||remaining.some(h=>!hits.some(old=>old.f===h.f)))continue
       // Bots need clearance beyond the edge for the next decision.
       // A player following the arrow may hold the direction through
       // contact. Never lead them straight into a different shot.
-      if(dt||first.lapse||flights.length>1){
+      if(dt||first.lapse||first.kind==='note'||flights.length>1){
         const check=dt?impacts(g,u,flights,v,travel,d,dodgeClearance):impacts(g,u,flights,v,travel,Infinity)
         if(check.some(h=>!remaining.some(r=>r.f===h.f)))continue
       }
@@ -209,6 +231,10 @@ function flightsAt(g,u,point=u,dt){
     const f=flight(g,u,p,'soul',dt,point)
     if(f)flights.push(f)
   }
+  for(const p of g.notes){
+    const f=flight(g,u,p,'note',dt,point)
+    if(f)flights.push(f)
+  }
   for(const p of g.timeShots){
     const f=flight(g,u,p,p.ultimate?'lapse':'bomb',dt,point)
     if(f)flights.push(f)
@@ -222,7 +248,7 @@ function flightsAt(g,u,point=u,dt){
 
 function tracking(g,u,bot){
   return !g.replay&&g.winner==null&&u.hp&&!u.teleportGuards&&!g.practice?.guard.has(u)&&
-    (bot||g.settings.shotWarnings!==false)&&(g.daggers.length||g.dajiShots.length||g.oakBolts.length||g.timeShots.length)
+    (bot||g.settings.shotWarnings!==false)&&(g.daggers.length||g.dajiShots.length||g.oakBolts.length||g.timeShots.length||g.notes.length)
 }
 
 // Project the swept boxes at the resolved Flash landing, but use the
@@ -231,10 +257,16 @@ export function flashPiercing(g,point,actor){
   const u=actor??g.player
   if(!point||!tracking(g,u,!!actor))return
   const [hit]=impacts(g,u,flightsAt(g,u,point))
+  if(hit?.locked)return {clear:false,label:'Still targeted',locked:true,at:hit.at}
+  if(hit?.f.kind==='note')return {clear:false,label:hit.choice?'Bounce risk':'In Earworm',at:hit.choice?.at??hit.at}
   if(hit?.f.lapse)return {clear:false,label:hit.splash?'Lapse splash':'In Time Lapse',at:hit.at}
   if(hit)return {clear:false,label:hit.f.kind==='bomb'?'In bomb path':hit.f.sling?'In Sling':'In wave path',at:hit.at}
   const [stay]=impacts(g,u,flightsAt(g,u))
   if(!stay||u.recall&&u.recall<stay.at-1e-8)return
+  if(stay.f.kind==='note'){
+    const covered=stay.locked&&lockedNote(g,u,stay.f.p,point)!=null
+    return {clear:true,label:covered?'Note blocked':stay.locked?'Outlasts note':stay.choice?'Out of bounce':'Clears throw',at:stay.at}
+  }
   if(stay.f.lapse)return {clear:true,label:'Clears Time Lapse',at:stay.at}
   return {clear:true,label:stay.f.kind==='bomb'?'Clears bomb':stay.f.sling?'Clears Sling':'Clears wave',at:stay.at}
 }

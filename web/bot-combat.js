@@ -18,7 +18,7 @@ import {piercingAim,piercingSkill} from './piercing-aim.js'
 import {formationStart,formationWarning,volleyCount,volleyWidth,volleySpeed,screensVolley} from './garuda-motion.js'
 import {firePath,cinderPath,fireContact} from './angela-path.js'
 import {flameRelease} from './angela.js'
-import {timeBomb,timeLapse,rocketContact,rocketWindup,rocketBox,blowfish,sunBox,leadingEdge,daggerSpeed,unitContact} from './projectiles.js'
+import {timeBomb,timeLapse,rocketContact,rocketWindup,rocketBox,blowfish,sunBox,daggerSpeed} from './projectiles.js'
 import {vaultPath,slamRadius,vaultContactReach} from './wukong.js'
 import {imminent,groundExit,warningRadius} from './ground-danger.js'
 import {visibleField,fieldContact} from './pulse-fields.js'
@@ -660,27 +660,8 @@ export function evadeProjectile(g,u,dt){
   if(!dashing&&!caster&&!g.feathers.length&&!g.sunArrows.length&&!g.rockets.length&&!g.oakBolts.length&&!g.daggers.length&&
     !g.fireballs.length&&!g.notes.length&&!g.timeShots.length&&!g.dajiShots.length)return false
   let danger,hold=false
-  function watch(p,speed,shape,remaining=p.left,interceptable=false){
-    const width=shape.radius??shape.width
-    if(p.u.team===u.team||p.release>g.time||p.seen?.has(u))return
-    const dx=p.v?.x??p.dx,dy=p.v?.y??p.dy
-    const x=u.x-p.x,y=u.y-p.y,along=x*dx+y*dy,side=y*dx-x*dy
-    if(along<=0||along>24||Math.abs(side)>width+4||!inSight(g,p,u.team))return
-    if(!reacted(g,u,p,dt)||Math.abs(side)>width+.45)return
-    // The leading edge may reach us even when the center stops short.
-    const distance=along-leadingEdge(width,side,shape.front)
-    if(distance>remaining+1e-8)return
-    const contact=typeof speed==='function'?speed(p,distance):distance/speed
-    consider(dx,dy,side,width,contact,interceptable?p:null,along)
-  }
-  function consider(dx,dy,side,width,contact,shot,along){
+  function consider(dx,dy,side,width,contact){
     if(contact<=0||contact>.48||u.invulnerable>g.time+contact||u.recall&&u.recall<g.time+contact)return
-    if(shot){
-      // A visible ally or monster in the way will take the first hit.
-      // A later Earworm bounce already tracks its target.
-      const hit=unitContact(g,shot,along,e=>g.concealed(e,u.team))
-      if(hit&&hit.first!==u)return
-    }
     // Keep the safety margin without letting a near miss mask a direct hit.
     if(Math.abs(side)>=width+.15){hold=true;return}
     if(danger&&contact>=danger.contact)return
@@ -723,7 +704,6 @@ export function evadeProjectile(g,u,dt){
   }
   for(const p of g.sunArrows)watchGlobal(p,false)
   for(const p of g.rockets)watchGlobal(p,true)
-  for(const p of g.notes)if(!p.drawing&&!p.target)watch(p,noteSpeed,noteBox,p.left,true)
   const fan=caster?.fan
   if(fan&&inSight(g,fan,u.team)&&reacted(g,u,fan,dt)){
     const catcher=g.concealed(caster,u.team)?null:caster

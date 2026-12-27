@@ -13,7 +13,7 @@ import {clearLine} from '../web/nav.js'
 const hero=id=>heroes.find(h=>h.id===id)
 const east={x:1,y:0},north={x:0,y:-1},dt=1/30
 
-function scene(id,distance=8,side=0,slot=id===153?1:0){
+function scene(id,distance=8,side=0,slot=id===153||id===184?1:0){
   const g=new Match(hero(167),{auto:false},null,heroes,null,'Standard',null,hero(id))
   const [u,a]=g.heroes
   Object.assign(a,{x:50-distance,y:50-side,revealed:30})
@@ -26,8 +26,8 @@ function scene(id,distance=8,side=0,slot=id===153?1:0){
   return {g,u,a,step,warning:()=>piercingDanger(g,u)}
 }
 
-for(const [id,first,end,side] of [[118,8,18,.55],[153,3,14,1],[109,11,21,1.8],[174,22,27,.7]]){
-  const name=hero(id).skills[id===153?1:0][0]
+for(const [id,first,end,side] of [[184,6,18,.8],[118,8,18,.55],[153,3,14,1],[109,11,21,1.8],[174,22,27,.7]]){
+  const name=hero(id).skills[id===153||id===184?1:0][0]
   test(name+' is private until visible and clears on the one actual contact',()=>{
     const {g,u,step,warning}=scene(id)
     const taken=u.taken
@@ -44,7 +44,7 @@ for(const [id,first,end,side] of [[118,8,18,.55],[153,3,14,1],[109,11,21,1.8],[1
       assert.equal(hits[0].at,incomingHits(g,u)[0].at)
       // An early sprint can outrun the tip even from the center.
       if(id===153&&i<=4)assert.ok(exit?.x>.99)
-      else if(id===118&&i<=9)assert.ok(Math.abs(exit?.y)>.9)
+      else if(id===118&&i<=9||id===184&&i<=7)assert.ok(Math.abs(exit?.y)>.9)
       else assert.ok(!exit)
       assert.equal(g.seed,seed)
       assert.equal(u.taken,taken)
@@ -107,8 +107,8 @@ for(const [id,first,end,side] of [[118,8,18,.55],[153,3,14,1],[109,11,21,1.8],[1
     assert.ok(warning())
     u.recall=0
     u.immune=3
-    assert.equal(!!warning(),id===109||id===118)
-    assert.equal(!!flashPiercing(g,landing),id===109||id===118)
+    assert.equal(!!warning(),id===109||id===118||id===184)
+    assert.equal(!!flashPiercing(g,landing),id===109||id===118||id===184)
     u.immune=0
     assert.ok(g.cast(u,0))
     assert.ok(!warning())
@@ -134,7 +134,7 @@ for(const [id,first,end,side] of [[118,8,18,.55],[153,3,14,1],[109,11,21,1.8],[1
         assert.equal(flashPiercing(g,point),undefined)
         u.recall=end/30
       }
-      const expected={clear,label:id===118?(clear?'Clears bomb':'In bomb path'):id===153?(clear?'Clears Sling':'In Sling'):clear?'Clears wave':'In wave path',at:end/30}
+      const expected={clear,label:id===184?(clear?'Clears throw':'In Earworm'):id===118?(clear?'Clears bomb':'In bomb path'):id===153?(clear?'Clears Sling':'In Sling'):clear?'Clears wave':'In wave path',at:end/30}
       assert.deepEqual(flashPiercing(g,point),expected)
       assert.deepEqual(flashPiercing(g,point),expected)
       assert.deepEqual([u.x,u.y,u.taken,u.commonReady,g.seed],[x,y,taken,commonReady,seed])
@@ -607,4 +607,118 @@ test('Time Lapse keeps the same center across a diagonal tie on every frame',()=
     assert.equal(g.timeFields[0].x,first.x)
     assert.equal(g.timeFields[0].y,first.y)
   }
+})
+
+function relayScene(gap=4){
+  const s=scene(184,4+gap)
+  const m=s.g.add(s.u.team,'minion',{x:50-gap,y:50},5000,0,0)
+  s.step(6)
+  return {...s,m,n:s.g.notes[0]}
+}
+
+test('Earworm counts down to selection before locking, with no early shield prompt or futile sidestep',()=>{
+  const {g,u,m,n,step,warning}=relayScene()
+  const {hits:[risk],exit}=warning()
+  assert.equal(risk.choice.from,m)
+  assert.equal(risk.choice.at,11/30)
+  assert.equal(risk.at,31/30)
+  assert.equal(exit,undefined)
+  assert.ok(!incomingHits(g,u))
+  assert.equal(n.contacts,0)
+  assert.equal(n.visits.size,0)
+  u.common='flash'
+  const point=flashLanding(u,east)
+  assert.equal(flashPiercing(g,point).label,'Out of bounce')
+  step(5)
+  assert.equal(n.target,u)
+  assert.ok(warning().hits[0].locked)
+  assert.ok(!warning().exit)
+  assert.equal(incomingHits(g,u)[0].at,risk.at)
+  const after=flashPiercing(g,point)
+  assert.equal(after.label,'Still targeted')
+  assert.ok(after.locked&&after.at>risk.at)
+  assert.ok(g.useCommon(u,east))
+  assert.equal(warning().hits[0].at,after.at)
+  step(Math.round((after.at-g.time)*30)-1)
+  assert.equal(u.taken,0)
+  step()
+  assert.ok(u.taken>0)
+  assert.ok(!warning())
+})
+
+test('Earworm checks both a return selection and the limit on repeat visits',()=>{
+  const {u,n,step,warning}=relayScene()
+  step(25)
+  const full=u.taken
+  assert.ok(full>0)
+  const [risk]=warning().hits
+  assert.equal(risk.choice.at,51/30)
+  assert.equal(risk.at,71/30)
+  assert.equal(n.visits.get(u),1)
+  step(20)
+  assert.ok(warning().hits[0].locked)
+  assert.equal(warning().hits[0].at,risk.at)
+  step(20)
+  assert.ok(Math.abs(u.taken-full*1.25)<1e-6)
+  assert.ok(!warning())
+})
+
+test('Earworm chooses the nearest eligible unit on the impact tick, including a diagonal tie',()=>{
+  const {g,m,u,n,warning,step}=relayScene(6)
+  const saved=m.x
+  const other=g.add(u.team,'minion',{x:saved+6/Math.sqrt(2),y:50+6/Math.sqrt(2)},900,0,0)
+  assert.equal(warning().hits[0].choice.from,m)
+  other.x-=.1
+  assert.ok(!warning())
+  other.invulnerable=11/30+.001
+  assert.ok(warning().hits[0].choice)
+  other.invulnerable=11/30
+  assert.ok(!warning())
+  other.x+=.1
+  const {exit}=warning()
+  assert.ok(exit?.x>.9)
+  step(5)
+  assert.equal(n.target,u)
+  assert.equal(warning().hits[0].at,41/30)
+})
+
+test('walking out of the next selection prevents the bounce, including on the diagonal radius',()=>{
+  for(const k of [0,1,2]){
+    const {g,m,u,step,warning}=relayScene(6)
+    const a=k*Math.PI/8
+    Object.assign(u,{x:m.x+6*Math.cos(a),y:m.y+6*Math.sin(a)})
+    const {exit,hits}=warning()
+    assert.equal(hits[0].choice.at,11/30)
+    assert.ok(exit)
+    g.input.move=exit
+    step(5)
+    assert.equal(g.notes.length,0)
+    assert.equal(u.taken,0)
+    assert.ok(m.hp<5000)
+  }
+})
+
+test('Earworm respects protection expiry and the real life and deadline of a locked bounce',()=>{
+  const {g,u,m,n,step,warning}=relayScene()
+  m.invulnerable=1
+  assert.equal(warning().hits[0].at,18/30)
+  assert.equal(incomingHits(g,u)[0].at,18/30)
+  m.invulnerable=11/30
+  assert.ok(!incomingHits(g,u))
+  m.shroud=1
+  assert.ok(!warning())
+  m.shroud=0
+  step(5)
+  const point=flashLanding(u,east)
+  n.chainEnd=31/30
+  assert.equal(flashPiercing(g,point).label,'Outlasts note')
+  n.chainEnd-=.001
+  assert.ok(!warning())
+  assert.ok(!incomingHits(g,u))
+  n.chainEnd+=.001
+  u.life++
+  assert.ok(!warning())
+  assert.ok(!incomingHits(g,u))
+  step()
+  assert.equal(g.notes.length,0)
 })

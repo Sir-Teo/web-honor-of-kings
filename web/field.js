@@ -1412,6 +1412,27 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         // Flash can move the opening circle to a different unit or
         // leave the shot free to reach the map edge. Show that outcome.
         let end=f.end
+        if(f.kind==='note'){
+          const choice=hit.choice??(landing?.f.p===p?landing.choice:null)
+          ctx.save()
+          ctx.setLineDash([6,4])
+          if(choice)ring(...screen(choice.from),choice.radius*s,'#ffb076',2)
+          if(f.homing){
+            const target=hit.locked&&landing?.f.p===p?flashPoint:p.target
+            ctx.beginPath()
+            ctx.moveTo(...screen(p))
+            ctx.lineTo(...screen(target))
+            ctx.strokeStyle='#ff8876'
+            ctx.lineWidth=2
+            ctx.stroke()
+          }
+          ctx.restore()
+          if(hit!==landing){
+            const name=hit.choice?'Bounce risk':hit.locked?(p.visits.has(player)?'Repeat locked':'Earworm locked'):f.name
+            labels.push(name+' · '+impactCountdown(hit.choice?.at??at,t))
+          }
+          if(f.homing)continue
+        }
         if(f.lapse){
           const projected=flashPoint?(landing?.f.p===p?landing:null):hit
           const center=projected?.center??f.center
@@ -1438,7 +1459,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         ctx.fillStyle='#ffcdb5'
         ctx.fillRect(Math.min(front,end)-1/s,-width,2/s,2*width)
         ctx.restore()
-        if(hit!==landing)labels.push((hit.splash?'Lapse splash':f.name)+' · '+impactCountdown(at,t))
+        if(hit!==landing&&f.kind!=='note')labels.push((hit.splash?'Lapse splash':f.name)+' · '+impactCountdown(at,t))
       }
       exitMarker??=drawExitMarker(px,py,piercing.exit)
     }
