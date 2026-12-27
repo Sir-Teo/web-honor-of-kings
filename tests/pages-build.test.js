@@ -79,6 +79,7 @@ test('the asset list skips the page, the worker and the repository, and chunks i
 // Run the worker against an in-memory network and cache.
 const pageFor=(listing,body='page')=>'<head data-manifest="'+
   createHash('sha256').update(listing).digest('hex').slice(0,16)+'"></head>'+body
+const lobbyPage=(listing,startup)=>pageFor(listing).replace('<head ', '<head data-startup="'+startup+'" ')
 function worker(files,entries=new Map()){
   if(files['manifest.json'])files['index.html']=pageFor(files['manifest.json'])
   const origin='https://play.test/game/',listeners={},requests=[]
@@ -92,14 +93,16 @@ function worker(files,entries=new Map()){
     keys:async()=>[...entries.keys()].map(url=>({url}))
   }
   const net={online:true}
-  const self={location:origin+'sw.js',clients:{claim(){}},skipWaiting(){},addEventListener:(name,run)=>{listeners[name]=run}}
+  const self={location:origin+'sw.js',clients:{claim(){}},skipWaiting(){},addEventListener:(name,run)=>{listeners[name]=run},
+    AbortSignal:{timeout:ms=>net.deadline?.(ms)}}
   vm.runInNewContext(readFileSync('tools/pages-worker.js','utf8'),{self,URL,Response,Uint8Array,crypto:webcrypto,
     caches:{open:async()=>cache},
-    fetch:async input=>{
+    fetch:async (input,options)=>{
       const path=(input.url||input).slice(origin.length)
       requests.push(path)
       if(!net.online)throw TypeError('offline')
-      const body=files[path||'index.html']
+      const body=files[path.split('?')[0]||'index.html']
+      if(typeof body==='function')return body(options)
       if(body instanceof Response)return body.clone()
       return body==null?new Response('',{status:404}):new Response(body,{headers:{'Content-Type':'text/plain'}})
     }})
@@ -140,10 +143,12 @@ test('returning visits reuse verified assets, new deployments replace them and o
   await visit()
   for(const path of ['assets/a.png','assets/b.png'])await request(path)
   requests.length=0
+  files['index.html']=pageFor(files['manifest.json'],'new markup')
   await visit()
   assert.equal((await request('assets/a.png')).text,'one')
   assert.equal((await request('assets/a.png')).response.headers.get('Content-Type'),'text/plain')
-  assert.deepEqual(requests.sort(),['','manifest.json'])
+  assert.deepEqual(requests,[''])
+  assert.equal(await entries.get('https://play.test/game/index.html').clone().text(),files['index.html'])
 
   // The network can lag behind a new manifest. Never keep the wrong bytes.
   files['manifest.json']=await listed({'assets/a.png':'two','assets/b.png':'same'})
@@ -194,6 +199,7 @@ test('a malformed manifest cannot evict the last verified offline files',async()
   await request('app.js')
   for(const bad of ['[]','{}','null','{"app.js":null}','{"error":"try later"}']){
     files['manifest.json']=bad
+    files['index.html']=pageFor(bad)
     await visit()
     net.online=false
     assert.equal((await request('app.js')).text,'start')
@@ -269,7 +275,7 @@ test('a missing, stale or unwritable startup file cannot strand an offline updat
   await request('app-old.js')
   const next={'app-new.js':'next','shared.js':'new import','style.css':'styles','battle.js':'later'}
   const listing=await listed(next)
-  const html=pageFor(listing,'updated').replace('<head ', '<head data-startup="app-new.js shared.js style.css" ')
+  const html=lobbyPage(listing,'app-new.js shared.js style.css')
   Object.assign(files,next,{'index.html':html,'manifest.json':listing})
   for(const failure of ['missing','stale','full']){
     files['shared.js']=failure==='missing'?null:failure==='stale'?'old import':next['shared.js']
@@ -288,6 +294,104 @@ test('a missing, stale or unwritable startup file cannot strand an offline updat
   assert.equal((await visit()).text,html)
   for(const path of ['app-new.js','shared.js','style.css'])assert.equal((await request(path)).text,next[path])
   await assert.rejects(request('app-old.js'),/offline/)
+})
+
+test('a stalled manifest cannot delay a navigation error or its cached lobby',{timeout:2000},async()=>{
+  const files={'manifest.json':await listed({'app.js':'start'}),'app.js':'start'}
+  const {visit,request}=worker(files)
+  const initial=files['index.html']
+  await visit()
+  await request('app.js')
+  files['manifest.json']=()=>new Promise(()=>{})
+  files['index.html']=new Response('unavailable',{status:503})
+  assert.equal((await visit()).text,initial)
+  assert.equal((await request('app.js')).text,'start')
+  files['index.html']=new Response('missing',{status:404})
+  assert.equal((await visit()).response.status,404)
+})
+
+test('a stalled update falls back when the manifest or startup download times out',{timeout:2000},async()=>{
+  const files={'manifest.json':await listed({'first.js':'first'}),'first.js':'first'}
+  const {net,visit,request}=worker(files)
+  const old=files['index.html']=lobbyPage(files['manifest.json'],'first.js')
+  await visit()
+  await request('first.js')
+  const next=await listed({'next.js':'next'})
+  files['index.html']=lobbyPage(next,'next.js')
+  net.deadline=()=>AbortSignal.timeout(10)
+  let aborted=0
+  const stall=({signal})=>new Promise((_,reject)=>{
+    const stop=()=>{aborted++;reject(signal.reason)}
+    if(signal.aborted)stop()
+    else signal.addEventListener('abort',stop,{once:true})
+  })
+  files['manifest.json']=stall
+  assert.equal((await visit()).text,old)
+  files['manifest.json']=next
+  files['next.js']=stall
+  assert.equal((await visit()).text,old)
+  assert.equal(aborted,2)
+})
+
+test('concurrent lobby URLs use the working version during a broken update and recover on retry',async()=>{
+  const initial={'app-old.js':'start','style.css':'old style'}
+  const files={...initial,'manifest.json':await listed(initial)}
+  const {visit,request,net,requests}=worker(files)
+  const old=files['index.html']=lobbyPage(files['manifest.json'],'app-old.js style.css')
+  await visit()
+  await Promise.all(Object.keys(initial).map(path=>request(path)))
+  const next={'app-new.js':'next','style.css':'new style'}
+  files['manifest.json']=await listed(next)
+  const current=files['index.html']=lobbyPage(files['manifest.json'],'app-new.js style.css')
+  files['style.css']=next['style.css']
+  for(const bad of [null,new Response('unavailable',{status:503}),'stale bytes']){
+    files['app-new.js']=bad
+    requests.length=0
+    const go=path=>request(path,{mode:'navigate'})
+    const tabs=await Promise.all([visit(),visit(),go('index.html'),go('?hero=Angela')])
+    assert.deepEqual(tabs.map(tab=>tab.text),[old,old,old,old])
+    assert.equal(requests.filter(path=>path==='app-new.js').length,1)
+    net.online=false
+    for(const [path,bytes] of Object.entries(initial))assert.equal((await request(path)).text,bytes)
+    net.online=true
+  }
+  files['app-new.js']=next['app-new.js']
+  net.failWrite='app-new.js'
+  assert.equal((await visit()).text,current,'A full disk must allow online play')
+  delete net.failWrite
+  assert.equal((await visit()).text,current)
+  net.online=false
+  assert.equal((await visit()).text,current)
+  for(const [path,bytes] of Object.entries(next))assert.equal((await request(path)).text,bytes)
+})
+
+test('the worker does not roll back to a lobby whose required files were evicted',async()=>{
+  const files={'manifest.json':await listed({'old.js':'old','style.css':'old'})}
+  const {visit}=worker(files)
+  files['index.html']=lobbyPage(files['manifest.json'],'old.js style.css')
+  await visit()
+  files['manifest.json']=await listed({'new.js':'new'})
+  files['index.html']=lobbyPage(files['manifest.json'],'new.js')
+  assert.equal((await visit()).text,files['index.html'])
+})
+
+test('a delayed manifest cannot send a warm tab to an unavailable new lobby',async()=>{
+  const initial={'first.js':'first'}
+  const files={...initial,'manifest.json':await listed(initial)}
+  const {visit,request,requests}=worker(files)
+  const old=files['index.html']=lobbyPage(files['manifest.json'],'first.js')
+  await visit()
+  await request('first.js')
+  const next=await listed({'next.js':'next'})
+  const current=files['index.html']=lobbyPage(next,'next.js')
+  for(const delayed of [files['manifest.json'],null,'{']){
+    files['manifest.json']=delayed
+    assert.equal((await visit()).text,old)
+  }
+  assert.ok(!requests.includes('next.js'))
+  files['manifest.json']=next
+  files['next.js']='next'
+  assert.equal((await visit()).text,current)
 })
 
 for(const failed of ['manifest.json','index.html']){
@@ -337,10 +441,12 @@ test('a first visit retries a broken or out-of-sync manifest when the lobby is r
   for(const bad of ['{"app.js":',null,await listed({'app.js':'older'})]){
     const files={'app.js':'start','manifest.json':listing}
     const {activate,warm,visit,request,requests,net}=worker(files)
-    files['manifest.json']=bad
+    files['manifest.json']=()=>{
+      files['manifest.json']=listing
+      return bad==null?new Response('',{status:404}):new Response(bad)
+    }
     // The page may request its lobby assets before activation finishes.
     const installing=activate()
-    files['manifest.json']=listing
     await Promise.all([installing,warm(['app.js'])])
     assert.equal(requests.filter(path=>path==='manifest.json').length,2)
     net.online=false

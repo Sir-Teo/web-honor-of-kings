@@ -48,45 +48,68 @@ async function parseManifest(response){
   if(hashes.length&&hashes.every(hash=>typeof hash==='string'&&/^[0-9a-f]{16}$/.test(hash)))return files
 }
 const revision=html=>/data-manifest="([0-9a-f]{16})"/.exec(html)?.[1]
+const startupFiles=html=>/data-startup="([^"]+)"/.exec(html)?.[1].split(' ')
 async function cachedVersion(){
   const page=await saved(index)
-  const hash=page&&revision(await page.text().catch(()=>''))
+  const html=page&&await page.clone().text().catch(()=>'')
+  const hash=revision(html)
   const key=hash&&keyFor('manifest.json',hash)
   const copy=key&&await saved(key)
   // Earlier workers kept a single unversioned listing.
-  return {key:copy?key:listing,files:await parseManifest(copy||await saved(listing))}
+  return {page,html,key:copy?key:listing,files:await parseManifest(copy||await saved(listing))}
+}
+async function playable({html,files}){
+  const startup=startupFiles(html)
+  if(!startup||!files)return false
+  const copies=await Promise.all(startup.map(path=>Object.hasOwn(files,path)&&saved(keyFor(path,files[path]))))
+  return copies.every(Boolean)
 }
 
 // The entry page and manifest can reach a CDN edge at different times.
 // Keep the last working pair until the new page names this exact listing.
 function refresh(page,allowRetry=true){
   const previous=cachedVersion()
-  const update=Promise.all([page.then(r=>r.clone()),fetch(listing,{cache:'no-cache'}),previous])
-    .then(async([entry,response,old])=>{
-      if(!entry.ok||!response.ok)return old.files
-      const files=await parseManifest(response.clone())
-      if(!files)return old.files
-      const hash=await digest(await response.clone().arrayBuffer())
-      // Older pages lack the revision tag. They can still fill the asset
-      // cache, but cannot replace a verified page and listing.
+  let fallback
+  const update=Promise.all([page.then(r=>r.clone()),previous])
+    .then(async([entry,old])=>{
+      if(!entry.ok)return old.files
       const html=await entry.clone().text()
       const expected=revision(html)
+      const key=expected&&keyFor('manifest.json',expected)
+      // An unchanged page revision already has a verified local listing.
+      // HTML can still change independently of the scripts and assets.
+      if(key===old.key&&old.files){
+        if(old.html!==html&&manifest===update)await put(index,entry)
+        return old.files
+      }
+      // Bound the extra work for an update on a connection that has stalled.
+      const options={cache:'no-cache',signal:self.AbortSignal?.timeout?.(10000)}
+      const response=await fetch(listing,options).catch(()=>null)
+      const files=await parseManifest(response?.clone())
+      // Older pages lack the revision tag. They can still fill the asset
+      // cache, but cannot replace a verified page and listing.
       if(!expected)return old.files??files
-      if(expected!==hash)return old.files
+      if(!files||expected!==await digest(await response.clone().arrayBuffer())){
+        if(await playable(old)&&manifest===update)fallback=old.page
+        return old.files
+      }
       if(manifest!==update)return files
-      // The page is the pointer to its immutable listing. A failed write
-      // at either step must leave the old page and all its assets usable.
-      const key=keyFor('manifest.json',hash)
-      const changed=old.key!==key||!old.files
       // A valid listing alone cannot boot the game. Before retiring an
       // existing lobby, cache the new stylesheet and all its startup modules.
       // On a first visit these are already loading in the uncontrolled tab.
-      const startup=/data-startup="([^"]+)"/.exec(html)?.[1]
-      if(changed&&old.files&&startup){
-        const ready=await Promise.all(startup.split(' ').map(path=>prepare(files,path).catch(()=>false)))
+      const startup=startupFiles(html)
+      if(old.files&&startup){
+        const ready=await Promise.all(startup.map(path=>prepare(files,path,options).catch(()=>undefined)))
+        // Missing or stale bytes would leave this visit blank. A write
+        // failure alone is different: the online page can still run.
+        if(ready.includes(undefined)&&await playable(old)&&manifest===update){
+          fallback=old.page
+          return old.files
+        }
         if(!ready.every(Boolean)||manifest!==update)return files
       }
-      if(changed&&!await put(key,response))return files
+      // Publish the page only once its immutable listing is available.
+      if(!await put(key,response))return files
       if(manifest!==update)return files
       const stored=await put(index,entry)
       if(old.key!==key&&manifest===update){
@@ -101,12 +124,20 @@ function refresh(page,allowRetry=true){
       return files
     })
   manifest=update
-  return update
+  return update.then(()=>fallback)
 }
 
-async function page(e){
-  const request=fetch(e.request.url,{cache:'no-cache'})
-  e.waitUntil(refresh(request))
+// The root, index.html and their query variants share one static lobby.
+// Concurrent tabs need separate bodies but the same revision decision.
+let opening
+async function page(url){
+  opening??=navigate(url).finally(()=>{opening=null})
+  return (await opening).clone()
+}
+async function navigate(url){
+  const request=fetch(url,{cache:'no-cache'})
+  const fallback=await refresh(request)
+  if(fallback)return fallback
   try{
     const response=await request
     if(response.status>=500)return await saved(index)||response
@@ -125,19 +156,21 @@ async function keep(path,hash,response){
   if(await digest(bytes)!==hash)return
   return put(keyFor(path,hash),new Response(bytes,{headers:type?{'Content-Type':type}:{}}))
 }
-async function prepare(files,path){
-  if(!Object.hasOwn(files,path))return false
+// True means stored, false means verified but out of storage. An absent
+// result means the host did not supply the expected content.
+async function prepare(files,path,options={cache:'force-cache'}){
+  if(!Object.hasOwn(files,path))return
   const hash=files[path]
   if(await saved(keyFor(path,hash)))return true
-  const response=await fetch(scope+path,{cache:'force-cache',mode:'same-origin'})
-  return response.status===200&&keep(path,hash,response)
+  const response=await fetch(scope+path,{...options,mode:'same-origin'})
+  if(response.status===200)return keep(path,hash,response)
 }
 async function currentManifest(){
   // A lobby message can arrive during activation. Wait for that response
   // before deciding whether we need the shared retry.
   const files=await manifest
   if(files)return files
-  if(manifest===null)return refresh(fetch(index,{cache:'no-cache'}),false)
+  if(manifest===null)refresh(fetch(index,{cache:'no-cache'}),false)
   return manifest??=cachedVersion().then(version=>version.files)
 }
 // Use the normal byte check for pre-activation requests and the bundled
@@ -167,6 +200,6 @@ self.addEventListener('fetch',e=>{
   const path=request.url.slice(scope.length).split('#')[0]
   if(request.mode==='navigate'){
     if(path.split('?')[0]&&path.split('?')[0]!=='index.html')return
-    e.respondWith(page(e))
+    e.respondWith(page(request.url))
   }else if(path&&!path.includes('?')&&path!=='manifest.json')e.respondWith(asset(e,path))
 })
