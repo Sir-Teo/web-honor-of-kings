@@ -67,7 +67,7 @@ function defenseHint(g,p){
     const hit=shroudThreat(g,p)
     if(!hit)return
     const wait=impactCountdown(hit.at,g.time)
-    const name=hit.u.hero.skills[hit.slot][0]+(hit.shadow?' shadow':'')
+    const name=hit.u.hero.skills[hit.slot][0]+(hit.shadow?' shadow':hit.source?.kind==='tempest'&&hit.source.launch?' launch':'')
     return {label:'Block',wait,hint:'Block '+name+' in '+wait}
   }
   const plan=windsThreat(g,p)

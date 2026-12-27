@@ -17,6 +17,7 @@ import {splitRadius,slingReach,strikeFront,strikeWidth} from './gao-motion.js'
 import {coversStrike} from './strike-shapes.js'
 import {chargeReach} from './arthur.js'
 import {brandReach} from './kaizer-motion.js'
+import {tempestDrill} from './tempest-contacts.js'
 import {tempestReach} from './kaizer.js'
 import {spearCount,spearForms} from './ying.js'
 import {thunderRange} from './devara.js'
@@ -86,11 +87,11 @@ function aimAt(u,target,distance=dist(u,target)){
 // the player, so measuring just the starting distance can give bad advice.
 export function drillLanding(g,i,attack){
   const [p,u]=g.heroes,id=u.hero.id,t=advanceTime(g.time,1)
-  if(!directionalDash(u,i,g.time)||!attack&&id!==153||id===538&&i===2||
+  if(!directionalDash(u,i,g.time)||!attack&&id!==153&&id!==193||id===538&&i===2||
      g.concealed(u,p.team)||g.concealed(p,u.team))return
   // Starting a drill cancels a held Cloudchaser.
   const caster=u.chargingAt==null?u:{...u,chargingAt:null}
-  const path=dashGuide(g,caster,i,aimAt(u,p),true)
+  const aim=aimAt(u,p),path=dashGuide(g,caster,i,aim,true)
   let end=path?.end??u
   if(path?.victim){
     // Staff cancels a vault on the first playable tick. The leap has
@@ -110,6 +111,7 @@ export function drillLanding(g,i,attack){
   if(id===193)reach=tempestReach
   if(id===538)reach=spearForms[Math.min(3,spearCount(u,t)+1)].reach
   const result={gap,reach,inRange:gap<=reach}
+  if(id===193)result.tempest=tempestDrill(g.time,t,u,p,aim,path)
   if(path?.sweep){
     const {origin,v,left}=path.sweep
     result.strike=coversStrike({lo:0,hi:left+strikeFront,width:strikeWidth},origin,v,p)

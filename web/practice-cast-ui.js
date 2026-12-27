@@ -70,6 +70,10 @@ export function enemyCastMenu(dialog,g,resume,back){
     const landing=ready&&drillLanding(g,i,attack.checked)
     if(landing){
       note.textContent=fixed.checked?'Aim fixed here.':'Aims at you in 1s. Stay visible.'
+      if(landing.tempest){
+        const [slash,launch]=landing.tempest
+        note.textContent+=slash||launch?' '+[slash&&'Slash '+slash,launch&&'Launch '+launch].filter(Boolean).join(' · ')+' after cast.':' Outside both cuts.'
+      }
       if(landing.strike!=null)note.textContent+=landing.strike?' In Strike’s path.':' Outside Strike’s path.'
       if(attack.checked){
         const {gap,reach,inRange}=landing

@@ -686,6 +686,8 @@ Gao Changgong’s **Strike** starts with a retreat. His dash begins 450 ms after
 
 When **Sling** marks you, Gao’s next hit can stun you. The dagger still detonates after three seconds. Its damage increases with your missing health. **Purify** removes the mark. **Protecting Winds** can guard the detonation. Wukong can block the initial throw with **Shroud**, but once the dagger is attached, Shroud cannot stop the detonation.
 
+Against a visible Kaizer, **Blade Tempest** marks the opening slash with a solid outline and **Tempest launch** marks the second cut with a dashed one. Each cut can hit you once. Amber arrows lead out of the launch when you can’t dodge both cuts. The second cut can still catch you for 0.1 seconds after the dash ends. When you aim Flash, **Here** marks the risk if you stay. The landing label checks where you’ll arrive.
+
 Against a visible Dian Wei, **Leap of Fury** marks a rectangle ahead of his landing. **Outburst** marks a circle around him until the stomp lands. The circle then stays in place. Both attacks can catch you for 0.2 seconds after the first check. Aim Flash to test the destination even after the axe lands. Each attack can hit you only once. Wukong can block either attack. Consort Yu can avoid the stomp with Protecting Winds, but the leap still deals true damage.
 
 **Cleave** is the enhanced basic attack after **Holding On to Sanity**. The axe hits after 100 ms and can catch new enemies for 300 ms. Each enemy can take one hit. The circle stays in place when Dian Wei finishes charging. Hold Attack as Dian Wei to see which bystanders can still be hit. When facing him, use Protecting Winds to guard it. Wukong’s Shroud only blocks skills.

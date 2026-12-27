@@ -1,6 +1,7 @@
 import {advanceTime,tickRate} from './match-clock.js'
 import {inSight} from './vision.js'
 import {leapBox,stompRadius,cleaveRadius,dianPoint} from './dian-motion.js'
+import {tempestPathWarning} from './tempest-contacts.js'
 import {splitPath} from './split-danger.js'
 import {strikePoint,strikeBox,strikeStep,advanceCursor} from './gao-motion.js'
 import {coversStrike} from './strike-shapes.js'
@@ -74,10 +75,13 @@ function gaoPath(g,p,h,landed){
     requiresContact:true,name:u.hero.skills[2][0]}
 }
 
+export const queuedDashHero=id=>id===129||id===153||id===193
+
 // These contacts run in the combat queue, including the delay between
 // landing and striking. A second skill can start before the last scan.
 export function queuedDashPath(g,job,h){
   const source=job.fn.field
+  if(source?.kind==='tempest')return tempestPathWarning(g,job,h,source)
   if(source?.kind==='gao')return gaoPath(g,source.strike,h,true)
   if(source?.kind==='split'||source?.kind==='shadow')return splitPath(g,job,h,source)
   if(source?.kind!=='dian')return

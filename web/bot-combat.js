@@ -1,4 +1,5 @@
 import {daybreakBonus} from './daybreak.js'
+import {queuedDashHero} from './dash-contacts.js'
 import {dashDanger} from './dash-danger.js'
 import {dreadProtected} from './volley-danger.js'
 import {piercingDanger} from './piercing-danger.js'
@@ -656,7 +657,7 @@ export function evadeProjectile(g,u,dt){
     if(h.fan?.x!=null)caster??=h
     if(h.swingMotion?.strafe!=null&&h.swingMotion.pulse<2)strafing=true
     if(h.strike||h.cloudStrike||h.lightningDash||h.sweepDash?.depth)dashing=true
-    if(h.hero?.id===129||h.hero?.id===153)queued=true
+    if(queuedDashHero(h.hero?.id))queued=true
   }
   if(queued&&!dashing)dashing=g.queue.some(job=>job.fn.field&&job.u.team!==u.team)
   if(!dashing&&!strafing&&!caster&&!g.strafes.length&&!g.feathers.length&&!g.sunArrows.length&&!g.rockets.length&&!g.oakBolts.length&&!g.daggers.length&&

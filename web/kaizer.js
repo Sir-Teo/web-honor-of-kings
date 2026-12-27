@@ -13,7 +13,8 @@ import {kaizerActions} from './assets/kaizer-actions.js'
 import {meleeBox} from './melee-area.js'
 import {criticalMultiplier} from './attack-limits.js'
 import {swingRelease} from './attack-motion.js'
-import {dashLanding} from './nav.js'
+import {dashLanding,castPoint} from './nav.js'
+import {coversStrike} from './strike-shapes.js'
 import {destination} from './lu-bu.js'
 import {brandRelease,brandRecovery,brandBoxes,brandDistance,brandSpeed,bounceSpeed,bounceRange,brandHits,
   returnSpeed,returnLifetime,tempestSteps,tempestCuts,tempestRecovery,tempestWindow,contactFrame,
@@ -47,6 +48,12 @@ export function brandShot(u,t,v,duration,hit,restore){
     refund:.3*duration,hit,restore,armored}
 }
 
+// The closing cut is centered behind Kaizer in base form. Use the
+// actual platform boundary for the center even at the edge of the map.
+export function tempestBox(cut,point,v){
+  return {origin:castPoint(point,v,cut.offset),v,lo:-cut.depth,hi:cut.depth,width:cut.width}
+}
+
 export function castKaizer(g,u,i,{start,v,shift,hit,color,restore}){
   const rank=u.ranks[i]-1,t=g.time,baseBonus=u.bonus?.attack||0,bonus=baseBonus+armorAttack(u,t)
   if(!i){
@@ -63,6 +70,7 @@ export function castKaizer(g,u,i,{start,v,shift,hit,color,restore}){
     for(const [index,cut] of cuts.entries()){
       const seen=new Set()
       const launch=index===1
+      const field={kind:'tempest',dash,cut,v,seen,launch,power:tempestDamage(rank,bonus)}
       // The second box lasts 100 ms beyond recovery. Keep sampling it
       // without holding movement or replaying the sword flash.
       const scan=(first=false)=>{
@@ -75,12 +83,10 @@ export function castKaizer(g,u,i,{start,v,shift,hit,color,restore}){
           effect.kaizer=launch?'launch':'slash'
           effect.start=advanceTime(t,cut.at)
         }
-        const center=shift(origin,v,cut.offset)
-        const foes=g.enemies(u,Math.hypot(cut.width,cut.depth),center).filter(e=>{
-          const dx=e.x-center.x,dy=e.y-center.y
-          return unit(e)&&Math.abs(dx*v.x+dy*v.y)<=cut.depth+1e-8&&Math.abs(dx*v.y-dy*v.x)<=cut.width+1e-8
-        })
-        const power=tempestDamage(rank,bonus)*(foes.length===1?isolatedMultiplier:1)
+        const area=tempestBox(cut,origin,v)
+        const foes=g.enemies(u,Math.hypot(cut.width,cut.depth),area.origin)
+          .filter(e=>unit(e)&&coversStrike(area,area.origin,v,e))
+        const power=field.power*(foes.length===1?isolatedMultiplier:1)
         for(const e of foes){
           if(seen.has(e)||e.immune>g.time)continue
           seen.add(e)
@@ -88,7 +94,9 @@ export function castKaizer(g,u,i,{start,v,shift,hit,color,restore}){
         }
         if(age+1e-8<cut.until)g.later(u,0,scan)
       }
-      g.later(u,cut.at,()=>scan(true))
+      const open=()=>scan(true)
+      open.field=scan.field=field
+      g.later(u,cut.at,open)
     }
     return
   }

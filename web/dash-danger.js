@@ -1,4 +1,4 @@
-import {dashPath,dashContact,queuedDashPath} from './dash-contacts.js'
+import {dashPath,dashContact,queuedDashPath,queuedDashHero} from './dash-contacts.js'
 import {coversStrike} from './strike-shapes.js'
 import {walkLocked,walkStep,unsafeWalk} from './ground-danger.js'
 import {clearLine} from './nav.js'
@@ -14,7 +14,7 @@ function incoming(g,h,dt){
     if(path&&(dt==null||reacted(g,h,path.source,dt)))paths.push(path)
   }
   for(const u of g.heroes){
-    if((u.hero?.id===129||u.hero?.id===153)&&u.team!==h.team)queued=true
+    if(queuedDashHero(u.hero?.id)&&u.team!==h.team)queued=true
     include(dashPath(g,u,h))
   }
   if(queued)for(const job of g.queue)include(queuedDashPath(g,job,h))
@@ -64,6 +64,10 @@ function escape(g,h,paths,first,dt){
     if(!clearLine(h,end)||unsafeWalk(g,h,null,dir,end,!!dt))continue
     const clear=limit=>paths.every(p=>p.locked||p.frames.every(f=>{
       if(h.untargetableUntil>f.at)return true
+      // Shroud can cover an opening slash but expire before the
+      // launch. A route still has to leave any unguarded later scans.
+      if(first.path.source.kind==='tempest'&&first.path.source.launch&&p.source.dash===first.path.source.dash&&
+         !p.source.launch&&(h.invulnerable>f.at||paths.length===2&&h.shroud>f.at))return true
       return !coversStrike(f,f.origin,f.v,point(Math.min(distances[f.n],limit)))
     }))
     if(!clear(d))continue
@@ -96,6 +100,15 @@ export function dashDanger(g,h,dt,flashPoint){
     // deadline matters. A locked shadow cannot be dodged by walking.
     const routes=path.shadow?paths.filter(p=>p.source!==path.split):paths
     const exit=escape(g,h,routes,first,dt)
+    // A late sidestep may still clear the launch after an unavoidable
+    // first slash. A blocked opener was already excluded above.
+    if(!exit&&path.source.kind==='tempest'&&!path.source.launch){
+      const launch=hits.find(hit=>hit.path.source.dash===path.source.dash&&hit.path.source.launch)
+      if(launch){
+        const partial=escape(g,h,paths.filter(p=>p!==path),launch,dt)
+        if(partial)return {hits,exit:{...partial,partial:true}}
+      }
+    }
     if(!exit&&path.split&&!path.shadow){
       if(!(h.indomitable>first.at)&&slingMark(path.u,h,first.at))return {hits}
       // The first cut may be unavoidable but leaving before selection
@@ -159,14 +172,16 @@ export function drawDashWarning(ctx,screen,s,aspect,{path,frame}){
     ctx.restore()
     return
   }
+  const launch=path.source?.kind==='tempest'&&path.source.launch
   for(const {origin,v,width,lo,hi} of dashStrips(path.frames)){
     ctx.save()
     ctx.translate(...screen(origin))
     ctx.scale(s,s*aspect)
     ctx.rotate(Math.atan2(v.y,v.x))
-    ctx.fillStyle='#ff51442b'
+    ctx.fillStyle=launch?'#ff713324':'#ff51442b'
     ctx.fillRect(lo,-width,hi-lo,2*width)
-    ctx.strokeStyle='#ff8679'
+    if(launch)ctx.setLineDash([6/s,3/s])
+    ctx.strokeStyle=launch?'#ffad79':'#ff8679'
     ctx.lineWidth=1.7/s
     ctx.strokeRect(lo,-width,hi-lo,2*width)
     ctx.restore()

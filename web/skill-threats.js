@@ -1,7 +1,8 @@
 // Trace only visible attacks. Reuse the collision sweeps used
 // by the match and renderer, never their hit callbacks or random choices.
 import {excaliburThreats,sealThreats} from './excalibur-danger.js'
-import {dashPath,dashContact,queuedDashPath} from './dash-contacts.js'
+import {dashPath,dashContact,queuedDashPath,queuedDashHero} from './dash-contacts.js'
+import {tempestPower} from './tempest-contacts.js'
 import {threateningPulses,pulseAt,beamHits} from './beam.js'
 import {dist} from './kits.js'
 import {visibleField,fieldContact,nextScan,scanEnd} from './pulse-fields.js'
@@ -81,7 +82,7 @@ export function skillThreats(g,h,add){
     if(u.team===h.team)continue
     if(u.vault)hasVault=true
     if(u.hero?.id===118)hasSunBin=true
-    if(u.hero?.id===129||u.hero?.id===153)hasQueuedDash=true
+    if(queuedDashHero(u.hero?.id))hasQueuedDash=true
     if(u.hero?.id===537)hasThunder=true
     if(u.fan?.x!=null)hasFan=true
     if(u.meteorUntil>t||u.beam>t)hasBeam=true
@@ -126,7 +127,10 @@ export function skillThreats(g,h,add){
     const frame=path&&dashContact(path,h)
     if(!frame)continue
     const {u,source,slot,power,pure,requiresContact}=path
-    if(path.melee)(cleaves??=[]).push({at:frame.at,u,source,power,melee:true,requiresContact,attackPoint:frame.point})
+    if(source.kind==='tempest'){
+      add({at:frame.at,u,source,slot,power:tempestPower(g,u,h,source,frame),stun:source.launch,
+        requiresContact,spell:true,attackPoint:frame.point})
+    }else if(path.melee)(cleaves??=[]).push({at:frame.at,u,source,power,melee:true,requiresContact,attackPoint:frame.point})
     else add({at:frame.at,u,source,slot,power,pure,requiresContact,shadow:path.shadow,grantsFury:pure,spell:true,attackPoint:frame.point})
   }
   // Angela's queued pulses precede projectile flight. Project the
