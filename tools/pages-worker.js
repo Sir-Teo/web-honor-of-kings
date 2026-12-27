@@ -47,11 +47,10 @@ async function parseManifest(response){
   const hashes=Object.values(files)
   if(hashes.length&&hashes.every(hash=>typeof hash==='string'&&/^[0-9a-f]{16}$/.test(hash)))return files
 }
-async function revision(page){
-  if(page)return /data-manifest="([0-9a-f]{16})"/.exec(await page.text().catch(()=>''))?.[1]
-}
+const revision=html=>/data-manifest="([0-9a-f]{16})"/.exec(html)?.[1]
 async function cachedVersion(){
-  const hash=await revision(await saved(index))
+  const page=await saved(index)
+  const hash=page&&revision(await page.text().catch(()=>''))
   const key=hash&&keyFor('manifest.json',hash)
   const copy=key&&await saved(key)
   // Earlier workers kept a single unversioned listing.
@@ -70,7 +69,8 @@ function refresh(page,allowRetry=true){
       const hash=await digest(await response.clone().arrayBuffer())
       // Older pages lack the revision tag. They can still fill the asset
       // cache, but cannot replace a verified page and listing.
-      const expected=await revision(entry.clone())
+      const html=await entry.clone().text()
+      const expected=revision(html)
       if(!expected)return old.files??files
       if(expected!==hash)return old.files
       if(manifest!==update)return files
@@ -78,6 +78,14 @@ function refresh(page,allowRetry=true){
       // at either step must leave the old page and all its assets usable.
       const key=keyFor('manifest.json',hash)
       const changed=old.key!==key||!old.files
+      // A valid listing alone cannot boot the game. Before retiring an
+      // existing lobby, cache the new stylesheet and all its startup modules.
+      // On a first visit these are already loading in the uncontrolled tab.
+      const startup=/data-startup="([^"]+)"/.exec(html)?.[1]
+      if(changed&&old.files&&startup){
+        const ready=await Promise.all(startup.split(' ').map(path=>prepare(files,path).catch(()=>false)))
+        if(!ready.every(Boolean)||manifest!==update)return files
+      }
       if(changed&&!await put(key,response))return files
       if(manifest!==update)return files
       const stored=await put(index,entry)
@@ -99,8 +107,11 @@ function refresh(page,allowRetry=true){
 async function page(e){
   const request=fetch(e.request.url,{cache:'no-cache'})
   e.waitUntil(refresh(request))
-  try{return await request}
-  catch(error){
+  try{
+    const response=await request
+    if(response.status>=500)return await saved(index)||response
+    return response
+  }catch(error){
     const copy=await saved(index)
     if(copy)return copy
     throw error
@@ -112,7 +123,14 @@ async function keep(path,hash,response){
   const bytes=await response.arrayBuffer()
   // Around a new deployment the browser can still hold an older file.
   if(await digest(bytes)!==hash)return
-  await put(keyFor(path,hash),new Response(bytes,{headers:type?{'Content-Type':type}:{}}))
+  return put(keyFor(path,hash),new Response(bytes,{headers:type?{'Content-Type':type}:{}}))
+}
+async function prepare(files,path){
+  if(!Object.hasOwn(files,path))return false
+  const hash=files[path]
+  if(await saved(keyFor(path,hash)))return true
+  const response=await fetch(scope+path,{cache:'force-cache',mode:'same-origin'})
+  return response.status===200&&keep(path,hash,response)
 }
 async function currentManifest(){
   // A lobby message can arrive during activation. Wait for that response
@@ -129,11 +147,7 @@ self.addEventListener('message',e=>{
   e.waitUntil(currentManifest().then(files=>{
     if(!files)return
     const paths=new Set(e.data.lobby)
-    return Promise.allSettled(Object.entries(files).filter(([path])=>paths.has(scope+path)).map(async([path,hash])=>{
-      if(await saved(keyFor(path,hash)))return
-      const response=await fetch(scope+path,{cache:'force-cache',mode:'same-origin'})
-      if(response.status===200)await keep(path,hash,response)
-    }))
+    return Promise.allSettled(Object.keys(files).filter(path=>paths.has(scope+path)).map(path=>prepare(files,path)))
   }))
 })
 async function asset(e,path){

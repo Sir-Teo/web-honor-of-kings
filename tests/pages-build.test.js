@@ -100,6 +100,7 @@ function worker(files,entries=new Map()){
       requests.push(path)
       if(!net.online)throw TypeError('offline')
       const body=files[path||'index.html']
+      if(body instanceof Response)return body.clone()
       return body==null?new Response('',{status:404}):new Response(body,{headers:{'Content-Type':'text/plain'}})
     }})
   async function request(path,{mode='cors',method='GET',headers={}}={}){
@@ -240,6 +241,53 @@ test('a staggered deployment cannot replace only half of the offline lobby',asyn
     assert.equal((await request('app-old.js')).text,'start')
     net.online=true
   }
+})
+
+test('transient host errors use a saved lobby and leave other HTTP responses alone',async()=>{
+  const files={'manifest.json':await listed({'app.js':'start'}),'app.js':'start'}
+  const {visit,request}=worker(files)
+  const original=files['index.html']
+  files['index.html']=new Response('unavailable',{status:503})
+  assert.equal((await visit()).response.status,503)
+  files['index.html']=original
+  await visit()
+  await request('app.js')
+  for(const status of [500,502,503,504]){
+    files['index.html']=new Response('temporary error',{status})
+    assert.equal((await visit()).text,original)
+    assert.equal((await request('app.js')).text,'start')
+  }
+  files['index.html']=new Response('missing',{status:404})
+  assert.equal((await visit()).response.status,404)
+})
+
+test('a missing, stale or unwritable startup file cannot strand an offline update',async()=>{
+  const files={'app-old.js':'start','manifest.json':await listed({'app-old.js':'start'})}
+  const {visit,request,net,entries,requests}=worker(files)
+  const original=files['index.html']
+  await visit()
+  await request('app-old.js')
+  const next={'app-new.js':'next','shared.js':'new import','style.css':'styles','battle.js':'later'}
+  const listing=await listed(next)
+  const html=pageFor(listing,'updated').replace('<head ', '<head data-startup="app-new.js shared.js style.css" ')
+  Object.assign(files,next,{'index.html':html,'manifest.json':listing})
+  for(const failure of ['missing','stale','full']){
+    files['shared.js']=failure==='missing'?null:failure==='stale'?'old import':next['shared.js']
+    net.failWrite=failure==='full'?'shared.js':null
+    assert.equal((await visit()).text,html)
+    const restarted=worker({},entries)
+    restarted.net.online=false
+    assert.equal((await restarted.visit()).text,original)
+    assert.equal((await restarted.request('app-old.js')).text,'start')
+  }
+  delete net.failWrite
+  await visit()
+  assert.equal(requests.filter(path=>path==='app-new.js').length,1)
+  assert.ok(!requests.includes('battle.js'))
+  net.online=false
+  assert.equal((await visit()).text,html)
+  for(const path of ['app-new.js','shared.js','style.css'])assert.equal((await request(path)).text,next[path])
+  await assert.rejects(request('app-old.js'),/offline/)
 })
 
 for(const failed of ['manifest.json','index.html']){

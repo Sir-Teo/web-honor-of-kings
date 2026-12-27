@@ -11,6 +11,12 @@ async function run(){
     await first.goto(url)
     await first.waitForSelector('#play')
     await first.waitForFunction(()=>navigator.serviceWorker?.controller?.state==='activated')
+    const startup=await first.evaluate(()=>({
+      required:document.head.dataset.startup.split(' ').sort(),
+      loaded:[...document.querySelectorAll('script[src],link[rel=modulepreload],link[rel=stylesheet]')]
+        .map(el=>el.getAttribute('src')||el.getAttribute('href')).sort()
+    }))
+    assert.deepEqual(startup.required,startup.loaded,'Offline updates must include exactly the lobby scripts and styles')
     // Some Playwright versions treat a pending promise as a truthy
     // predicate. Poll the actual cache results before cutting the network.
     await first.evaluate(async()=>{
