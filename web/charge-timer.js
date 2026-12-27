@@ -71,7 +71,7 @@ export function timerPainter(image,rects){
   const frames=new Map()
   for(const layer of Object.values(layers))if(layer.sliceX)
     frames.set(layer,sliced(image,rects[layer.sprite],layer))
-  return (ctx,{track,fill,full,top},k)=>{
+  return (ctx,{track,fill,full,top},k,fired)=>{
     const frame=full?layers.litFrame:layers.frame
     const layer=track.mode===1?(full?layers.litCharge:layers.charge):
       track.mode===3?layers.channel:layers.duration
@@ -82,10 +82,26 @@ export function timerPainter(image,rects){
       const [sx,sy,w,h]=rects[layer.sprite]
       ctx.drawImage(image,sx,sy,w*fill,h,left,y,layer.width*k*fill,layer.height*k)
     }
+    if(track===tracks.strafe&&fired!=null)drawRounds(ctx,left,y,k,fired)
     if(track.mode===1){
       const tip=full?layers.litDivider:layers.divider
       ctx.drawImage(frames.get(tip),left+(layer.width*fill-tip.width/2)*k,top,tip.width*k,tip.height*k)
     }
+  }
+}
+
+// The channel drains from the right. Both the animation and shot
+// times scale by the same attack rate, so the marks stay in place.
+const rounds=lubanActions.strafe.releases.map(ms=>1-ms/tracks.strafe.duration)
+export function drawRounds(ctx,left,y,k,fired){
+  const {width,height}=layers.channel
+  const h=Math.max(4,Math.round(height*k))
+  for(let i=0;i<rounds.length;i++){
+    const x=Math.round(left+rounds[i]*width*k)
+    ctx.fillStyle='#091a2e'
+    ctx.fillRect(x-2,Math.round(y),4,h)
+    ctx.fillStyle=i<fired?'#566477':'#ffda63'
+    ctx.fillRect(x-1,Math.round(y),2,h)
   }
 }
 

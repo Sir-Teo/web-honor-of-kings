@@ -41,6 +41,11 @@ export function attackTiming(g,hidden){
   const opens=due-attackTapWindow
   const phase=t+1e-8<wait?'windup':t+1e-8>=opens?'tap':'move'
   const cue=confirmation??{phase,owner:'basic',description:descriptions[phase]}
+  if(m?.strafe!=null&&m.pulse<2){
+    cue.fired=m.pulse+1
+    const left=3-cue.fired
+    if(!confirmation)cue.description='Suppressive Fire · '+left+(left===1?' round':' rounds')+' remaining · Stand still to finish'
+  }
   cue.fraction=(t-u.attackAt)/duration
   cue.notch=Math.max(0,(opens-u.attackAt)/duration)
   return cue

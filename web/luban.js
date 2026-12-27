@@ -70,7 +70,10 @@ export function suppress(g,u,rate){
   motion.strafe=g.time+windup
   motion.poseEnd=u.busy
   motion.pulse=-1
-  motion.startedMoving=!!u.moving
+  // Firing at the edge of reach may hold the walk for one tick even
+  // though the player never let go of the stick.
+  const {x,y}=g.input.move
+  motion.startedMoving=!!(u.moving||u===g.player&&!g.botPlayer&&(x||y))
   resetBarrage(u)
   const start={x:u.x,y:u.y},v=u.face
   const {reach,width}=barrageShape

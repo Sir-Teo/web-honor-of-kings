@@ -153,7 +153,7 @@ For an existing Chromium installation, set `CHROME_EXECUTABLE_PATH` to the brows
 | Cursor changes, locks and respawns between draws | `node tests/attack-targets.cjs` |
 | Attack slides, precision taps and skill drags delivered to the field, including loss of capture on one finger while steering and aiming | `node tests/combat-capture.cjs` |
 | Buffered attacks, two-thumb target switching, last hits, rapid taps, delayed releases and canceled touches (Chrome) | `node tests/attack-buffer.cjs`, `node tests/attack-batch.cjs`, `node tests/attack-override.cjs`, `node --test tests/attack-input.test.js` |
-| Interrupted attacks, Luban’s charge countdown and recovery | `node tests/attack-release.cjs` |
+| Attacking while retreating, interruptions, Luban’s charge countdown and remaining rounds | `node tests/attack-release.cjs` |
 | Attack button regions, reduced motion, tower eligibility and animation | `node tests/attack-buttons.cjs`, `node tests/attack-hints.cjs` |
 | Last-hit forecasts, queued attacks and gold | `node tests/last-hit.cjs`, `node tests/burst-farm.cjs` |
 | Portrait taps during steering, canceled drags, visibility changes, interrupted attacks, target lines and retargeting during toolbar changes | `node tests/portrait-attack.cjs` |

@@ -788,6 +788,9 @@ export class Match{
   playerActions(dt,pressed,buffer,direct){
     const u=this.player,input=this.input,t=this.time
     const moving=input.move.x||input.move.y
+    // A neutral tick ends continuous steering. Moving again is a new
+    // command and can interrupt the opening round of Suppressive Fire.
+    if(!moving&&u.swingMotion?.strafe!=null)u.swingMotion.startedMoving=false
     if(input.autoTarget&&overridesFollowUp(input,pressed))input.autoTarget=null
     // Let a second finger use Last Hit or Tower while aiming. Keep its
     // reservation after release without enabling chase or idle attacks.
@@ -836,13 +839,16 @@ export class Match{
         }
       }
     }
-    // A ready reservation owns this swing. Keep steering during recovery
-    // and on safe steps, but don't walk out of reach on the firing tick.
+    // Sample a new tap before retreating. A safe step can still change
+    // target priority, and a step during recovery can lose the reservation.
+    const fresh=moving&&pressed&&input.attack&&!chasing&&!swingBlocked(u,t)&&
+      basicReady(u,t+attackBuffer)&&this.attackTarget(range,false,direct)
+    const selected=inReach?buffer.target:fresh
     let holdStep=false
-    if(moving&&inReach&&!buffer.dash&&basicReady(u,t)){
+    if(moving&&selected&&basicReady(u,t)){
       const next=pos(u)
       if(!chasing)walkGround(next,input.move,this.walkSpeed(u,input.move)*dt)
-      holdStep=chasing||dist(next,buffer.target)>range
+      holdStep=chasing||dist(next,selected)>range
     }
     if(moving&&!holdStep)this.walk(u,input.move,dt)
     // Only a new press can reserve a swing. A held button continues to
@@ -858,12 +864,13 @@ export class Match{
     }
     if(input.attack){
       input.autoStopped=false
-      input.focus=this.attackTarget(range,false,direct)
+      input.focus=fresh||this.attackTarget(range,false,direct)
       if(input.focus){
         if(pressed&&!input.aiming&&!input.preview&&!basicReady(u,t)&&basicReady(u,t+attackBuffer)){
           this.reserveAttack(input.focus,input.attackMode,dt)
           return
         }
+        if(fresh)return this.attackOnArrival(fresh,range,input.attackMode??'basic')
         return this.attack(u,input.focus,null,input.attackMode??'basic')
       }
       // An empty Blade Tempest attack follows the direction at the press.

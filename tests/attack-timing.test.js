@@ -127,18 +127,23 @@ test('the movement cue follows the last release and heroes with mobile attacks c
 })
 
 test('a three-shot volley holds the windup indication until the final release or interruption',()=>{
-  for(const interrupt of [false,true]){
-    const {g,u,v,tick,cue}=scene(112)
+  for(const speed of [0,200])for(const interrupt of [false,true]){
+    const {g,u,v,tick,cue}=scene(112,speed)
     Object.assign(u,{hits:4,barrageUntil:2})
     g.attack(u,v)
     const motion=u.swingMotion
     assert.equal(motion.pulse,-1)
     while(motion.pulse<2&&u.swingMotion){
-      assert.equal(cue().phase,'windup')
+      const meter=cue()
+      assert.equal(meter.phase,'windup')
+      assert.equal(meter.fired,motion.pulse+1)
+      const remaining=2-motion.pulse
+      assert.ok(meter.description.includes(remaining+(remaining===1?' round':' rounds')+' remaining'))
       if(interrupt&&motion.pulse===0)g.input.move={x:0,y:-1}
       tick()
     }
     assert.equal(motion.pulse,interrupt?0:2)
+    assert.equal(cue().fired,undefined)
     assert.ok(['move','tap'].includes(cue().phase))
   }
 })

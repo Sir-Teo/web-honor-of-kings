@@ -256,6 +256,57 @@ test('a direct click keeps the chosen enemy for the press, then a hold uses curr
   }
 })
 
+test('a fresh press strikes the chosen enemy before retreating past maximum reach',()=>{
+  for(const id of [169,166])for(const mode of ['basic','hero','minion','tower']){
+    const {g,u,v,input}=scene(id)
+    const start=u.x
+    const target=mode==='tower'?g.defenses.find(d=>d.team&&d.tier===3):
+      mode==='minion'?g.add(1,'minion',u,4000,10,2):v
+    Object.assign(target,{x:start+g.attackReach()-.01,y:u.y,revealed:5})
+    Object.assign(g.heroes[6],{x:start-1,y:u.y})
+    g.add(1,'minion',{x:start-1,y:u.y},4000,10,2)
+    Object.assign(input,{attack:true,attackPressed:true,attackMode:mode,hover:target,tapReleased:true})
+    input.move.x=-1
+    g.tick(dt)
+    assert.ok(u.lastStrike?.target===target,id+' '+mode)
+    assert.equal(u.x,start)
+    input.attack=false
+    for(let i=0;i<18;i++)g.tick(dt)
+    assert.ok(u.x<start)
+  }
+})
+
+test('a safe step keeps the initial choice and a forward step can acquire a new target',()=>{
+  for(const entering of [false,true]){
+    const {g,u,v,input}=scene()
+    g.settings.target='near'
+    v.x=u.x+(entering?g.attackReach()+.01:2)
+    if(!entering)Object.assign(g.heroes[6],{x:u.x-2.01,y:u.y})
+    Object.assign(input,{attack:true,attackPressed:true,attackMode:'basic'})
+    input.move.x=entering?1:-1
+    g.tick(dt)
+    assert.ok(entering?u.x>50:u.x<50)
+    assert.ok(u.lastStrike?.target===v)
+  }
+})
+
+test('a retreating tap during recovery cannot reserve a bystander',()=>{
+  const {g,u,v,input}=scene()
+  u.next=3*dt
+  v.x=u.x+g.attackReach()-.01
+  Object.assign(g.heroes[6],{x:u.x-1,y:u.y})
+  Object.assign(input,{attack:true,attackPressed:true,attackMode:'basic',hover:v,tapReleased:true})
+  input.move.x=-1
+  g.tick(dt)
+  assert.ok(u.x<50)
+  assert.equal(input.bufferedAttack,null)
+  assert.equal(input.focus,null)
+  assert.equal(g.pursuitHint?.text,'Out of range · Attack canceled')
+  input.attack=false
+  for(let i=0;i<5;i++)g.tick(dt)
+  assert.ok(!u.lastStrike)
+})
+
 test('a ready reservation fires before a retreating step would lose its target',()=>{
   for(const held of [false,true])for(const mode of ['basic','minion']){
     const {g,u,v,m,input,attacks,advance}=setup(2*dt,mode)

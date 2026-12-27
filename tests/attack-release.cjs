@@ -108,7 +108,13 @@ async function run(){
       if(luban){
         const timer=()=>page.getAttribute('[data-effect="barrage"]','data-timer')
         assert.equal(await timer(),'')
-        await waitForNext(used)
+        const hint=()=>page.getAttribute('#attack','aria-description')
+        assert.match(await hint(),/Suppressive Fire · 3 rounds remaining/)
+        const first=await step(3)
+        assert.match(await hint(),/Suppressive Fire · 2 rounds remaining/)
+        if(process.env.CAPTURE)await page.screenshot({path:'.work/luban-rounds-'+width+'-'+(process.env.WEBKIT||0)+'.jpg'})
+        await waitForNext(first)
+        assert.doesNotMatch(await hint()||'',/rounds? remaining/)
         assert.ok(await page.evaluate(()=>{
           game.player.ranks[0]=1
           return game.cast(game.player,0,{x:-1,y:0})
@@ -129,8 +135,44 @@ async function run(){
         assert.ok(expired.effects.includes('Barrage 0/4'))
         assert.equal(await timer(),'')
       }
+      if(!luban)await waitForNext(used)
+      // Hold the stick away from a locked enemy, then tap at the edge
+      // of range. Luban must release his opening round before moving on.
+      const send=touch&&await require('./send-touch.cjs')(page)
+      const center=async(selector,id)=>{
+        const b=await page.locator(selector).boundingBox()
+        return {x:b.x+b.width/2,y:b.y+b.height/2,id}
+      }
+      let left
+      if(touch){
+        const stick=await center('#stick',1)
+        await send('touchStart',stick)
+        left={...stick,x:stick.x-32}
+        await send('touchMove',left)
+      }else await page.keyboard.down('a')
+      await step(1)
+      const retreat=await page.evaluate(luban=>{
+        const u=game.player
+        if(game.input.move.x>=0)throw Error('Missing movement')
+        if(luban)u.barrage=true
+        Object.assign(foe,{x:u.x+game.attackReach()-.01,y:u.y,revealed:100})
+        game.lockHero(foe)
+        return {x:u.x,hp:foe.hp}
+      },luban)
+      if(touch){
+        const button=await center('#attack',2)
+        await send('touchStart',left,button)
+        await send('touchEnd',button)
+      }else await attack()
+      await step(1)
+      assert.ok(await page.evaluate(x=>game.player.x===x&&game.player.lastStrike?.target===foe&&
+        game.player.attackAt===game.time,retreat.x))
+      for(let i=0;i<4;i++)await step(5)
+      assert.ok(await page.evaluate(({x,hp})=>game.player.x<x&&foe.hp<hp,retreat))
+      if(touch)await send('touchEnd')
+      else await page.keyboard.up('a')
       assert.deepEqual(errors,[])
-      console.log(width,height,hero,'interrupted attack, release, empowerment, stable HUD and recovery passed')
+      console.log(width,height,hero,'interrupted attack, release, empowerment, stable HUD, recovery and retreat passed')
       await page.close()
     }
   }finally{await browser.close()}

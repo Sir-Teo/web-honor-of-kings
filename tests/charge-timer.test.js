@@ -7,7 +7,7 @@ import {beginCharge,chargeLevel} from '../web/ying.js'
 import {blockSkill} from '../web/wukong.js'
 import {attackRate} from '../web/attack-speed.js'
 import {placeBars} from '../web/health.js'
-import {castTimer,timerHeight,timerHalfWidth} from '../web/charge-timer.js'
+import {castTimer,drawRounds,timerHeight,timerHalfWidth} from '../web/charge-timer.js'
 import {timerLayers,timerTracks as tracks,timerSources} from '../web/assets/charge-timers.js'
 import {beginRecording,captureFrame,finishRecording} from '../web/map-recording.js'
 import {fieldPlayback} from '../web/field-playback.js'
@@ -73,6 +73,28 @@ test('Luban scales the 1600 ms channel by the firing rate and stops it on moveme
     g.input.move=east
     tick(1)
     assert.equal(castTimer(u,g.time),undefined)
+  }
+})
+
+test('channel marks meet the draining edge on each release at desktop and phone sizes',()=>{
+  for(const speed of [0,200])for(const k of [.32,.6]){
+    const {g,u,v}=duel(112)
+    u.bonus.speed=speed;u.barrage=true
+    const rate=attackRate(u,g.time)
+    g.attack(u,v)
+    const times=[.1,.6,1.1]
+    for(let fired=0;fired<3;fired++){
+      const marks=[]
+      drawRounds({fillRect(x,y,w,h){
+        if(w===2)marks.push({center:x+1,color:this.fillStyle})
+      }},0,0,k,fired)
+      assert.equal(marks.length,3)
+      times.forEach((t,i)=>{
+        const edge=castTimer(u,t/rate).fill*timerLayers.channel.width*k
+        assert.ok(Math.abs(marks[i].center-edge)<=.5)
+        assert.equal(marks[i].color,i<fired?'#566477':'#ffda63')
+      })
+    }
   }
 })
 

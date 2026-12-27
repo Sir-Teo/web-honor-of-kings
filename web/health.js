@@ -503,7 +503,7 @@ export async function healthBars(game,reduced){
       bar(ctx,'Battle_Img_Continuous_CastingBar',0,below,186*k*recallProgress(u,t),5)
       below+=7
     }
-    if(casting)bar.castTimer(ctx,casting,k)
+    if(casting)bar.castTimer(ctx,casting,k,b.timing?.fired)
     if(u.mark)marks(ctx,u,151*k,casting?casting.top+timerHeight*k:31*k,Math.max(11,24*k))
     if(b.meteors)drawMeteors(ctx,b.meteors,93*k)
     if(u===player&&u.hiddenUntil>t){

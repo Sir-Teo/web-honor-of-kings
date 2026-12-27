@@ -638,6 +638,50 @@ test('a held stick allows one opening shot, a new step cancels windup',()=>{
   }
 })
 
+test('a held stick still releases one barrage round when the firing step is held',()=>{
+  for(const mode of ['tap','reserved','chase']){
+    const {g,u,e,advance}=setup()
+    u.barrage=true
+    e.x=u.x+g.attackReach()-.01
+    Object.assign(g.settings,{autoAttack:false,chase:'long',chaseWhenMove:mode==='chase'})
+    Object.assign(g.input,{attack:true,attackPressed:true,attackMode:'basic',hover:e})
+    if(mode==='reserved'){
+      u.next=2/30
+      advance(1)
+      g.input.attack=false
+    }
+    g.input.move.x=-1
+    advance(1)
+    const motion=u.swingMotion
+    assert.equal(u.x,40)
+    assert.equal(motion?.pulse,-1)
+    g.input.attack=false
+    advance(15)
+    assert.ok(u.x<40)
+    assert.equal(motion.pulse,0)
+    assert.ok(e.hp<4000)
+    assert.equal(u.swingMotion,null)
+  }
+})
+
+test('releasing and restarting the stick interrupts an opening round',()=>{
+  const {g,u,e,advance}=setup()
+  e.x=46
+  u.barrage=true
+  g.input.move.y=1
+  g.input.attack=true
+  advance(1)
+  const burst=u.swingMotion
+  g.input.attack=false
+  g.input.move.y=0
+  advance(1)
+  g.input.move.y=1
+  advance(15)
+  assert.equal(burst.pulse,-1)
+  assert.equal(e.hp,4000)
+  assert.equal(u.swingMotion,null)
+})
+
 test('holding basic attack at maximum speed lets the final pulse land before firing again',()=>{
   const {g,u,e,advance}=setup()
   e.x=46
