@@ -1,4 +1,4 @@
-import {landing as leapLanding,sweepContact,arenaRadius} from './lu-bu.js'
+import {slashReach,slashContact,landing as leapLanding,sweepContact,arenaRadius} from './lu-bu.js'
 import {windHit,windLast,windRadius} from './qiao-timing.js'
 import {blowfish,airBomb} from './projectiles.js'
 import {afterglow} from './aim.js'
@@ -126,6 +126,11 @@ export function enemyCastMenu(dialog,g,resume,back){
       }
       if(kind==='aim')note.textContent+=fixed.checked?' Aim fixed here.':' Aims at you in 1s.'
       if(kind==='target')note.textContent+=' Stay visible.'
+    }
+    if(ready&&hero.id===123&&i===0){
+      const aim=fixed.checked?'Faces this spot.':'Aims at you in 1s.'
+      const closer=range?.closer?' Move '+range.closer+(range.closer===1?' unit':' units')+' closer to practice dodging.':''
+      note.textContent=aim+closer+' Hit '+impactTime(0,slashContact).toFixed(2)+'s after cast. Step behind Lu Bu or beyond '+slashReach+' units.'
     }
     if(ready&&burst?.checked&&!burst.disabled){
       note.textContent=`Burst after ${volleyRecovery}s. Fear within ${scatterDread} units. Arrows reach ${scatterReach} units.`

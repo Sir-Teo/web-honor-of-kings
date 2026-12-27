@@ -16,13 +16,13 @@ import {dangerGap,dangerSources} from './river-attacks.js'
 import {manaShieldReady} from './magic-items.js'
 import {incomingHits,projectIncoming} from './team-aid.js'
 import {speedToward} from './movement.js'
-import {contactRadius,walkLocked,walkStep,steering,steeringPath} from './ground-steering.js'
+import {insideBlast,crossesSector,rearExit,contactRadius,walkLocked,walkStep,steering,steeringPath} from './ground-steering.js'
 import {dreadProtected} from './volley-danger.js'
 import {advanceTime,impactTime,tickRate,impactCountdown} from './match-clock.js'
 
 export {walkLocked,walkStep,steerBefore} from './ground-steering.js'
 
-const names={dread:'Fear',impact:'Impact',prison:'Prison',breeze:'Breeze',landing:'Lu Bu',halberdSweep:'Sweep',judgment:'Judgment',
+const names={dread:'Fear',impact:'Impact',prison:'Prison',breeze:'Breeze',landing:'Lu Bu',halberdSweep:'Sweep',thrust:'Thrust',judgment:'Judgment',
   magma:'Magma Slam',slam:'Slam',afterglow:'Afterglow',grenade:'Grenade',air:'Air Support',timeLapse:'Time Lapse'}
 
 // Time Lapse is harmless between hits. Keep fighting until there is
@@ -66,6 +66,10 @@ export function walkBudget(g,u,v,at,dt,zone){
 // Reject chords through a second hazard even if the endpoint is safe.
 // If already inside both, allow a path that moves away from both centers.
 function enters(u,end,v,circle,range){
+  if(circle.sector){
+    if(!insideBlast(circle,u))return crossesSector(circle,u,end)
+    if(!insideBlast(circle,end))return false
+  }
   const x=u.x-circle.x,y=u.y-circle.y
   if(x*x+y*y<=range*range)return x*v.x+y*v.y<0
   return crossesRing(u,end,{x:circle.x,y:circle.y,range})
@@ -127,7 +131,7 @@ function chooseExit(g,u,w,at,dt,gap,edges){
   // Gao's pursuit and crossing a slow field depend on direction.
   const pending=w.magma&&!(u.slamSlow>=w.magma.end&&u.slamRate>=magmaSlow(w.magma.rank))
   const reach=u.hero.id===153||pending?null:walkBudget(g,u,u.face,at,dt,w)
-  if(reach!=null&&reach<=Math.max(0,edges.at(-1)-gap)+1e-8)return
+  if(!w.sector&&reach!=null&&reach<=Math.max(0,edges.at(-1)-gap)+1e-8)return
   const path=w.tremor&&w.strike.u.sweepDash&&dashPath(g,w.strike.u,u)
   let best=Infinity,exit
   for(let i=0;i<24;i++){
@@ -137,13 +141,15 @@ function chooseExit(g,u,w,at,dt,gap,edges){
     // Prefer a complete dodge. Leaving the bonus circle can still
     // help when the outer edge is too far away or behind a wall.
     for(let tier=0;tier<edges.length;tier++){
-      const distance=distanceOut(u,v,w,edges[tier])
+      const radial=distanceOut(u,v,w,edges[tier])
+      const distance=w.sector?Math.min(radial,rearExit(w,u,v,budget)):radial
       if(distance+1e-8>=budget)continue
       v.d=Math.min(distance+.28,budget)
       // A tower can acquire on any step. Probe the full held direction
       // through its firing tick, including overshoot into an adjacent ring.
-      const probe=w.kind==='tower'||w.kind==='base'?budget:v.d
+      const probe=w.kind==='tower'||w.kind==='base'||w.sector?budget:v.d
       const end={x:u.x+v.x*probe,y:u.y+v.y*probe}
+      if(w.sector&&insideBlast(w,end))continue
       const cost=tier*10+distance/budget+.003*dist(end,u.spawn)
       if(cost>=best||!clearLine(u,end)||unsafeWalk(g,u,w,v,end,!!dt))continue
       if(path&&ramInterrupts(g,u,v,path,at,dt))continue
@@ -158,6 +164,8 @@ function chooseExit(g,u,w,at,dt,gap,edges){
 }
 
 export const warningRadius=w=>w.tremor?w.radius+w.drift:w.kind==='timeLapse'?w.radius+1e-8:contactRadius(w)
+
+export const insideWarning=(w,p,pad=0)=>insideBlast(w,p,warningRadius(w),pad)
 
 export function groundProtected(g,u,w,at,point=u,walk){
   if(guidedBlast(w))return blastProtected(g,u,w,at,point,walk)
@@ -198,9 +206,9 @@ export function groundWarning(g,flashing=false){
     if(!first||impact.at<first.at)first=impact
   }
   for(const w of g.warnings){
-    const inside=dist(u,w)<=warningRadius(w)
+    const inside=insideWarning(w,u)
     const guided=guidedBlast(w)
-    const preview=(guided||w.kind==='dread'||w.magma||w.tremor)&&flashing?.x!=null&&dist(flashing,w)<=warningRadius(w)
+    const preview=(guided||w.kind==='dread'||w.magma||w.tremor)&&flashing?.x!=null&&insideWarning(w,flashing)
     const walking=guided&&!flashing&&steering(g,u)
     if(walking)walk??=steeringPath(g,u)
     if(!inside&&!preview&&!walking)continue
@@ -208,10 +216,10 @@ export function groundWarning(g,flashing=false){
     // A brief crossing is harmless if the next step takes the hero
     // back out before contact. Never sample a hidden warning.
     const route=walking&&at!=null?walk(at):undefined
-    if(!inside&&route&&dist(route,w)<=contactRadius(w)&&(!entry||at<entry.at))
+    if(!inside&&route&&insideBlast(w,route)&&(!entry||at<entry.at))
       entry={zone:w,at,name:names[w.kind],route,entering:true}
     // Leaving one circle must not mask another blast on the same path.
-    if(inside&&route&&dist(route,w)>contactRadius(w)){
+    if(inside&&route&&!insideBlast(w,route)){
       if(!leaving||at<leaving.at)leaving={zone:w,at,name:names[w.kind],route}
       continue
     }
@@ -243,11 +251,11 @@ export function groundWarning(g,flashing=false){
     // Do not send a player back across the center if the held direction
     // already reaches the best available ring along a safe straight path.
     if(route&&first.exit){
-      const gap=dist(route,zone)
-      if((gap>contactRadius(zone)||first.exit.partial&&gap>zone.inner)&&clearLine(u,route)&&
+      const clear=!insideBlast(zone,route)
+      if((clear||first.exit.partial&&dist(route,zone)>zone.inner)&&clearLine(u,route)&&
         !unsafeWalk(g,u,zone,g.input.move,route,false)){
         const {x,y}=g.input.move
-        first.exit={x,y,d:dist(u,route),partial:gap<=contactRadius(zone)}
+        first.exit={x,y,d:dist(u,route),partial:!clear}
       }
     }
   }
@@ -264,7 +272,7 @@ export function flashZones(g,u,point=u){
   for(const zone of g.warnings){
     // Moving outside both rings can preserve a block that would have
     // been spent at the original position. Evaluate escapes from there.
-    const outside=guidedBlast(zone)&&dist(point,zone)>contactRadius(zone)
+    const outside=guidedBlast(zone)&&!insideBlast(zone,point)
     const at=groundContact(g,u,zone,outside?u:point)
     if(at!=null)zones.push({zone,at,name:zone.tremor?tremorName(u,zone,at):zone.kind==='landing'?'Lu Bu’s landing':names[zone.kind]||'Impact'})
   }
@@ -299,14 +307,14 @@ export function spellLanding(g,point){
   let hit,escape,count=0
   for(const entry of flashZones(g,u,point)){
     const {zone,at}=entry
-    if(dist(point,zone)<=warningRadius(zone)&&!(zone.kind==='dread'&&dreadProtected(g,u,at,point))){
+    if(insideWarning(zone,point)&&!(zone.kind==='dread'&&dreadProtected(g,u,at,point))){
       count++
       if(!hit||at<hit.at)hit=entry
     }else if(!escape||at<escape.at){
       if(groundPulse(zone)&&fieldContact(u,zone)==null)continue
       if((zone.kind==='cudgel'||guidedBlast(zone)||zone.magma||zone.tremor)&&u.recall&&u.recall<at-1e-8)continue
       if(zone.tremor&&tremorProtected(g,u,zone,at))continue
-      if(zone.kind==='dread'?exposedToFear(g,u,zone,at):dist(u,zone)<=warningRadius(zone))escape=entry
+      if(zone.kind==='dread'?exposedToFear(g,u,zone,at):insideWarning(zone,u))escape=entry
     }
   }
   if(!hit&&escape&&flashTooLate(u,escape))

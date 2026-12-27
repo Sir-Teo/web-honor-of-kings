@@ -27,7 +27,7 @@ import {repeatRate} from './cai-yan.js'
 import {fieldDamage,fieldBlast,bombHit} from './sun-bin.js'
 import {vaultImpact} from './vault-danger.js'
 import {oakContact} from './consort-yu.js'
-import {guidedBlast,contactRadius,steering,steeringPath} from './ground-steering.js'
+import {guidedBlast,insideBlast,steering,steeringPath} from './ground-steering.js'
 import {arenaRadius} from './lu-bu.js'
 import {windContact} from './qiao-timing.js'
 import {airBomb,blowfish} from './projectiles.js'
@@ -198,8 +198,8 @@ export function skillThreats(g,h,add,groundAt){
     }
     const position=groundAt||(guidedBlast(w)&&walk)
     const groundTarget=position?position(impactTime(t,w.at-t)):h
-    if(dist(w,groundTarget)>contactRadius(w))continue
-    if(w.kind==='halberdSweep'){
+    if(!insideBlast(w,groundTarget))continue
+    if(w.swing){
       // Contact with an unprotected hero enchants the weapon before damage.
       if(w.team!==h.team&&visibleWarning(g,w,h))
         add({at:impactTime(t,w.at-t),u:s.u,source:s,slot:s.slot,spell:true,pure:true,magic:false,power:s.power()})

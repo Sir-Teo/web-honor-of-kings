@@ -22,7 +22,7 @@ import {firePath,cinderPath,fireContact} from './angela-path.js'
 import {flameRelease} from './angela.js'
 import {timeBomb,timeLapse,rocketContact,rocketWindup,rocketBox,blowfish,sunBox,daggerSpeed} from './projectiles.js'
 import {vaultPath,slamRadius,vaultContactReach} from './wukong.js'
-import {imminent,groundExit,warningRadius,groundProtected} from './ground-danger.js'
+import {imminent,groundExit,insideWarning,groundProtected} from './ground-danger.js'
 import {visibleField,fieldContact} from './pulse-fields.js'
 import {dodgeFlash} from './bot-common.js'
 import {linked,linkRange} from './starburst.js'
@@ -539,12 +539,12 @@ export function evadeSpell(g,u,dt){
     const distance=dist(w,u)
     if(distance>w.radius+3||!visibleWarning(g,w,u)){w.seen.delete(u);continue}
     if(!w.seen.has(u))w.seen.set(u,g.time)
-    if(g.time-w.seen.get(u)+1e-8<reactionTime(g,u)||distance>warningRadius(w)+.5||!imminent(g,u,w))continue
+    if(g.time-w.seen.get(u)+1e-8<reactionTime(g,u)||!insideWarning(w,u,.5)||!imminent(g,u,w))continue
     const at=w.kind==='breeze'?windContact(g.time,w,u):impactTime(g.time,w.at-g.time)
     if(at==null||at>=first||u.invulnerable>at||u.untargetableUntil>at||u.recall&&u.recall<at-1e-8)continue
     // Never let a near miss prevent escape from a second, direct hit.
     if(groundProtected(g,u,w,at)||w.kind==='dread'&&dreadProtected(g,u,at))continue
-    if(distance>warningRadius(w)){hold=true;continue}
+    if(!insideWarning(w,u)){hold=true;continue}
     const heading=groundExit(g,u,w,at,dt)
     if((!heading||heading.partial)&&dodgeFlash(g,u,w,at,dt,heading))return true
     if(!heading){
@@ -603,7 +603,7 @@ export function alignBarrage(g,u,v,dt){
   travel(probe,heading,.8)
   if((probe.x-u.x)*heading.x+(probe.y-u.y)*heading.y<.2||
     g.defenses.some(d=>d.team!==u.team&&d.hp&&!(d.stun>t)&&dist(d,probe)<=d.range)||
-    g.warnings.some(w=>w.team!==u.team&&imminent(g,u,w)&&dist(w,probe)<=w.radius&&visibleWarning(g,w,u)))return false
+    g.warnings.some(w=>w.team!==u.team&&imminent(g,u,w)&&insideWarning(w,probe)&&visibleWarning(g,w,u)))return false
   g.walk(u,heading,dt,lateral?Math.abs(offset):Infinity)
   return true
 }
@@ -747,7 +747,7 @@ export function evadeProjectile(g,u,dt){
     for(let moved=0;moved<needed;moved+=.3){
       travel(probe,heading,Math.min(.3,needed-moved))
       if(splash&&entersShot(probe,splash)||unsupported(g,u,probe.x,probe.y)||g.warnings.some(w=>w.team!==u.team&&
-        imminent(g,u,w)&&Math.hypot(probe.x-w.x,probe.y-w.y)<=w.radius&&visibleWarning(g,w,u))){
+        imminent(g,u,w)&&insideWarning(w,probe)&&visibleWarning(g,w,u))){
         safe=false
         break
       }
@@ -785,7 +785,7 @@ export function kite(g,u,v,d,dt,wave){
     const step=Math.min(distance,g.walkSpeed(u,dir)*dt)
     const x=u.x+dir.x*step,y=u.y+dir.y*step
     if(unsupported(g,u,x,y)||g.warnings.some(w=>w.team!==u.team&&imminent(g,u,w)&&
-      Math.hypot(x-w.x,y-w.y)<=w.radius+.15&&visibleWarning(g,w,u)))return
+      insideWarning(w,{x,y},.15)&&visibleWarning(g,w,u)))return
     g.walk(u,dir,dt,distance)
     return
   }
@@ -832,7 +832,7 @@ function makeSpace(g,u,v,d,dt,gap,wave){
     for(let i=0;i<3;i++){
       travel(probe,dir,length/3)
       if(fields?.some(f=>crossesRing(u,probe,f))||unsupported(g,u,probe.x,probe.y)||g.warnings.some(w=>w.team!==u.team&&
-        imminent(g,u,w)&&Math.hypot(probe.x-w.x,probe.y-w.y)<=w.radius+.15&&visibleWarning(g,w,u))){
+        imminent(g,u,w)&&insideWarning(w,probe,.15)&&visibleWarning(g,w,u))){
         safe=false
         break
       }

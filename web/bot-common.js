@@ -1,6 +1,6 @@
 import {visibleField} from './pulse-fields.js'
 import {insideFountain} from './fountain.js'
-import {flashZones,unsafeWalk,walkBudget,walkLocked,warningRadius} from './ground-danger.js'
+import {flashZones,unsafeWalk,walkBudget,walkLocked,insideWarning} from './ground-danger.js'
 import {flashThreat} from './flash-danger.js'
 import {clearLine} from './nav.js'
 import {unsafeFinish} from './counter-risk.js'
@@ -67,7 +67,7 @@ function unsafeGround(g,u,p){
 export function exposed(g,u,p,ignore){
   return unsafeGround(g,u,p)||
     g.pulseFields?.some(f=>f!==ignore&&dist(f,p)<=f.radius+.3&&visibleField(g,u,f))||
-    g.warnings.some(w=>w.team!==u.team&&dist(w,p)<=w.radius+.3&&visibleWarning(g,w,u))
+    g.warnings.some(w=>w.team!==u.team&&insideWarning(w,p,.3)&&visibleWarning(g,w,u))
 }
 
 // Include earlier hits and expiring shields, but only override the health
@@ -134,7 +134,7 @@ function blinkAway(g,u,home,threats,minGain,zones,escape,approach){
       if(!d||!clearLine(u,from)||unsafeWalk(g,u,escape,v,from,true))continue
     }
     const p=flashLanding(from,v)
-    if(!p||dist(p,from)<2.5||unsafeGround(g,u,p)||zones.some(({zone})=>dist(p,zone)<=warningRadius(zone)+.3))continue
+    if(!p||dist(p,from)<2.5||unsafeGround(g,u,p)||zones.some(({zone})=>insideWarning(zone,p,.3)))continue
     const gain=clearance(p)-before
     const progress=dist(u,home)-dist(p,home)
     if(gain<minGain||!escape&&progress< -1)continue

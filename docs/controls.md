@@ -810,6 +810,8 @@ With Wukong’s **Protective Shroud**, a pulse can use your block before a grena
 
 A bright arc around a ground attack counts down to impact. While you stand inside, the label shows the next hit. **Prison**, **Breeze**, **Lu Bu** and **Judgment** warn of a freeze, launch or knockback. **Grenade** and **Air Support** mark Luban’s shells. **Time Lapse** counts down to Sun Bin’s delayed blast. Its escape guide appears near the end of the countdown.
 
+**Thrust** marks Lu Bu’s 200° attack arc. Both ends of the bright line move toward the middle as the hit approaches. Step behind Lu Bu or beyond 5.25 units before the timer ends. If he moves or uses Flash, the arc follows him and keeps its original heading. **Moving clear** means your current path avoids the hit if he stays there. In **Practice → Enemy cast → Impaling Thrust**, move a little closer during the one-second lead-in to try dodging.
+
 **Lu Bu · Launch** counts down to the landing 1.5s after cast. Watch for **Entering** as you walk toward the circle. Once he lands, **Sweep · True damage** follows his visible position for the next 0.6s. Lu Bu can move or Flash before the sweep hits. If you’re still airborne when it hits, aiming Flash shows **Flash locked**. Try both phases in **Practice → Enemy cast → Tremble, Mortals**.
 
 **Arena rim** warns when Flash crosses Lu Bu’s stationary boundary. It checks every 0.1s and can damage and slow you once per cast. **Sweep clear · Rim hit** means Flash avoids the sweep but still crosses the rim. **Rim + Sweep** shows the time until the first of both hits.

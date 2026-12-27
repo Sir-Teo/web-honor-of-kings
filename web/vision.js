@@ -163,7 +163,7 @@ export function visibleWarning(g,w,u,forecast=false){
   if(w.follow){
     const caster=w.follow
     if(!caster.hp||caster.retired||g.concealed(caster,u.team))return false
-    if(w.kind==='halberdSweep'){
+    if(w.swing){
       if(caster.halberdSlash!==w.swing||caster.life!==w.strike.life)return false
     }else if(w.kind==='dread'?caster.life!==w.strike.life:caster.impactField?.zone!==w)return false
   }

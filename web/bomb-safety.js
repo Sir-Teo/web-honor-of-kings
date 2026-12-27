@@ -1,3 +1,4 @@
+import {insideBlast} from './ground-steering.js'
 import {dist} from './kits.js'
 import {reacted} from './difficulty.js'
 import {travel} from './nav.js'
@@ -83,7 +84,7 @@ function separation(g,u,b,centers,carrying){
       travel(probe,v,step)
       d+=step
       if(dist(from,probe)<1e-6||towers.some(t=>dist(from,t)>t.range?crossesRing(from,probe,t):dist(probe,t)<dist(from,t)))break
-      if(warnings.some(w=>dist(probe,w)<=w.radius&&dist(probe,w)<=dist(from,w)))break
+      if(warnings.some(w=>insideBlast(w,probe)&&dist(probe,w)<=dist(from,w)))break
       // Check the entire crossing. Death or Purify can trigger the
       // explosion on the way past a teammate who started outside.
       if(outside.some(c=>crossesRing(from,probe,c)))break

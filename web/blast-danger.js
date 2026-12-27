@@ -6,7 +6,7 @@ import {shroudGuardEnd} from './wukong.js'
 import {skillThreats} from './skill-threats.js'
 import {groundPulse,visibleField,fieldContact} from './pulse-fields.js'
 import {visibleWarning} from './vision.js'
-import {leapZone,guidedBlast,contactRadius} from './ground-steering.js'
+import {leapZone,guidedBlast,insideBlast} from './ground-steering.js'
 export {guidedBlast}
 
 // A detached circle stays committed even after the caster leaves sight.
@@ -28,7 +28,7 @@ export function blastProtected(g,u,zone,at,point=u,walk){
       if(t!=null&&canBlock(t))first=Math.min(first,t)
     }else{
       const t=impactTime(g.time,other.at-g.time)
-      if(canBlock(t)&&dist(walk?walk(t):point,other)<=contactRadius(other))first=Math.min(first,t)
+      if(canBlock(t)&&insideBlast(other,walk?walk(t):point))first=Math.min(first,t)
     }
   }
   // Only the ring needs to be visible. Use its scan clock without
@@ -61,16 +61,16 @@ export function sunTier(zone,p){
 
 // A held Flash cannot release until control ends. Lu Bu hits before
 // input on the impact tick, so the previous tick is the last chance.
-export const flashTooLate=(u,{zone,at})=>leapZone(zone)&&!!controlLock(u,at-1/tickRate,'common')
+export const flashTooLate=(u,{zone,at})=>(leapZone(zone)||zone.swing)&&!!controlLock(u,at-1/tickRate,'common')
 
 export function blastLabel(u,{zone,route,exit,name,entering,at,cleansed},flash){
   if(zone.kind!=='afterglow'){
     if(flash)return 'Here · '+name
     if(entering)return name+' · Entering'
-    if(route&&dist(route,zone)>contactRadius(zone))return name+' · Moving clear'
+    if(route&&!insideBlast(zone,route))return name+' · Moving clear'
     if(zone.kind==='prison')return name+(cleansed||u.indomitable>at?' · Damage':' · Freeze')
     if(zone.kind==='landing')return name+' · Launch'
-    if(zone.kind==='halberdSweep')return name+' · True damage'
+    if(zone.swing)return name+' · True damage'
     if(zone.kind==='breeze')return name+(u.indomitable>at?' · Damage':' · Launch')
     if(u.immune>at)return name+(zone.kind==='grenade'?' · Reveal':' · Slow')
     return name
@@ -87,7 +87,7 @@ export function blastLabel(u,{zone,route,exit,name,entering,at,cleansed},flash){
 
 export function blastLanding(g,point,{zone,at,name}){
   const u=g.player
-  const exposed=dist(zone,u)<=contactRadius(zone)&&!(u.recall&&u.recall<at-1e-8)&&!blastProtected(g,u,zone,at)
+  const exposed=insideBlast(zone,u)&&!(u.recall&&u.recall<at-1e-8)&&!blastProtected(g,u,zone,at)
   const clock=exposed?'':' · '+impactCountdown(at,g.time)
   if(zone.kind!=='afterglow')return {clear:false,label:'In '+name+clock}
   const here=sunTier(zone,u),tier=sunTier(zone,point)

@@ -1,4 +1,4 @@
-import {contactRadius} from './ground-steering.js'
+import {insideBlast} from './ground-steering.js'
 import {guidedBlast,flashTooLate,blastLabel} from './blast-danger.js'
 import {blastPreview,blastGuide} from './blast-aim.js'
 import {ramGuide,drawRam} from './ram-aim.js'
@@ -1592,6 +1592,30 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     function drawImpactRing(zone,at){
       const [x,y]=screen(zone.follow||zone),r=zone.radius*s
       ctx.save()
+      if(zone.sector){
+        const {dir}=zone.swing,angle=Math.atan2(dir.y,dir.x)
+        const half=Math.acos(zone.sector.cos),left=Math.min(1,Math.max(0,(at-t)/(at-zone.start)))
+        ctx.beginPath()
+        ctx.moveTo(x,y)
+        ctx.ellipse(x,y,r,r*aspect,0,angle-half,angle+half)
+        ctx.closePath()
+        ctx.fillStyle='#e942331f'
+        ctx.fill()
+        ctx.strokeStyle='#44101abc'
+        ctx.lineWidth=4
+        ctx.stroke()
+        ctx.strokeStyle='#ff785e'
+        ctx.lineWidth=1.5
+        ctx.stroke()
+        // Drain both ends toward the locked heading as contact approaches.
+        ctx.beginPath()
+        ctx.ellipse(x,y,r,r*aspect,0,angle-half*left,angle+half*left)
+        ctx.strokeStyle='#fff2bd'
+        ctx.lineWidth=2.5
+        ctx.stroke()
+        ctx.restore()
+        return
+      }
       if(!zone.follow||zone.kind==='dread'||zone.kind==='halberdSweep'){
         ring(x,y,r,'#44101abc',4)
         ring(x,y,r,'#ff785e',1.5)
@@ -1620,7 +1644,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       drawImpactRing(zone,at)
       if(!exitMarker)exitMarker=drawExitMarker(px,py,exit)
       const hint=exit?.partial?' · Leave center':''
-      if(ground.route)drawStride(ctx,screen,s,player,ground.route,dist(zone,ground.route)>contactRadius(zone))
+      if(ground.route)drawStride(ctx,screen,s,player,ground.route,!insideBlast(zone,ground.route))
       const title=aimingFlash&&flashTooLate(player,ground)?name+' · Flash locked':
         guidedBlast(zone)?blastLabel(player,ground,flashPoint):zone.tremor?tremorLabel(player,ground,flashPoint):zone.magma?(flashPoint?'Here · ':'')+'Magma '+magmaScale(dist(player,zone))+'×'+
         (exit?.scale?' → '+exit.scale+'×':''):zone.kind==='timeLapse'?'Lapse blast':name+hint

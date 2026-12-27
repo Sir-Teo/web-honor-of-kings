@@ -138,6 +138,10 @@ export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,colo
       g.effect('sector',u,v,color,.35,slashReach).halberd='slash'
       sweep(false)
     }}
+    const warning=g.warn(u,null,slashReach,slashContact,'thrust')
+    warning.swing=u.halberdSlash
+    warning.sector=slashArea
+    warning.strike={u,life:u.life,slot:i,power:()=>slashDamage(rank,bonus)}
     return
   }
   if(i===1){

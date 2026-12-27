@@ -45,6 +45,9 @@ export function drillRange(g,i,attack){
   if(castAim(u.hero,i)==='target'){
     reach=shape(u.hero,i).reach
     action='Cast'
+  }else if(id===123&&i===0){
+    reach=shape(u.hero,i).reach
+    action='Impaling Thrust'
   }else if(id===110&&i===2){
     reach=volleyReach
     action='Volley'

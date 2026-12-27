@@ -1,12 +1,56 @@
+import {coversStrike} from './strike-shapes.js'
 import {walkTime} from './movement.js'
 import {walkGround} from './ground-motion.js'
 import {swingWalkTime} from './attack-motion.js'
 import {advanceTime,tickRate} from './match-clock.js'
 
-// For mobile circles, sample the current visible center again on each frame.
+// For mobile attacks, sample the current visible center again on each frame.
 export const leapZone=w=>w.kind==='landing'||w.kind==='halberdSweep'
 export const contactRadius=w=>leapZone(w)?w.radius+1e-8:w.radius
-export const guidedBlast=w=>w.kind==='afterglow'||w.kind==='grenade'||w.kind==='air'||w.kind==='breeze'||w.kind==='prison'||leapZone(w)
+export const guidedBlast=w=>w.kind==='afterglow'||w.kind==='grenade'||w.kind==='air'||w.kind==='breeze'||w.kind==='prison'||leapZone(w)||w.kind==='thrust'
+
+// Use the same squared range gate as Match.enemies before the angle test.
+// Only bot movement pads the boundary to leave room for another step.
+export function insideBlast(w,p,radius=contactRadius(w),pad=0){
+  const x=p.x-w.x,y=p.y-w.y
+  if(!w.sector)return Math.sqrt(x*x+y*y)<=radius+pad
+  if(x*x+y*y>(radius+pad)**2)return false
+  if(!pad)return coversStrike(w.sector,w,w.swing.dir,p)
+  return sectorSide(w,x,y,1)>=-pad||sectorSide(w,x,y,-1)>=-pad
+}
+
+// Lu Bu's arc exceeds 180°. Behind him both signed distances are
+// negative. Test both edges so a path past the tip cannot re-enter.
+function sectorSide(w,x,y,sign){
+  const dir=w.swing.dir,c=w.sector.cos
+  return (x*dir.x+y*dir.y)*Math.sqrt(1-c*c)+sign*c*(y*dir.x-x*dir.y)
+}
+
+// Clip a walk to the outer circle. The safe rear wedge is convex, so
+// both clipped endpoints must lie behind the blade for the chord to miss.
+export function crossesSector(w,p,end){
+  const x=p.x-w.x,y=p.y-w.y,dx=end.x-p.x,dy=end.y-p.y
+  const length=dx*dx+dy*dy
+  if(!length)return insideBlast(w,p)
+  const dot=x*dx+y*dy,disc=dot*dot-length*(x*x+y*y-w.radius*w.radius)
+  if(disc<0)return false
+  const root=Math.sqrt(disc)
+  const lo=Math.max(0,(-dot-root)/length),hi=Math.min(1,(root-dot)/length)
+  if(lo>hi)return false
+  const front=t=>sectorSide(w,x+dx*t,y+dy*t,1)>=-1e-8||sectorSide(w,x+dx*t,y+dy*t,-1)>=-1e-8
+  return front(lo)||front(hi)
+}
+
+export function rearExit(w,p,v,budget){
+  let distance=0
+  for(const sign of [-1,1]){
+    const start=sectorSide(w,p.x-w.x,p.y-w.y,sign)
+    const rate=sectorSide(w,v.x,v.y,sign)
+    if(start+rate*budget>=-1e-8)return Infinity
+    if(start>=0)distance=Math.max(distance,-start/rate)
+  }
+  return distance
+}
 
 // A scripted displacement changes the origin. Wait for its landing.
 export function walkLocked(g,u){
