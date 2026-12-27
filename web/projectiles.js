@@ -6,8 +6,8 @@ import {houYiActions} from './assets/hou-yi-actions.js'
 // Predicted time to the current target position, before tick rounding.
 // A tower commits during its charge. After release only the distance left
 // from the projectile itself counts, even when the target has moved.
-export function homingWait(s,t){
-  const dx=s.x-s.v.x,dy=s.y-s.v.y
+export function homingWait(s,t,target=s.v){
+  const dx=s.x-target.x,dy=s.y-target.y
   const left=Math.max(0,Math.sqrt(dx*dx+dy*dy)-(s.hitRadius||0))
   return Math.max(0,(s.flyAt??0)-t)+left/s.speed
 }

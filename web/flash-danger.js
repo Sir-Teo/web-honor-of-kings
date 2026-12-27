@@ -1,3 +1,4 @@
+import {vaultRisk} from './vault-danger.js'
 import {excaliburImpact} from './excalibur-danger.js'
 import {flashDash} from './dash-danger.js'
 import {meleeLanding} from './melee-threats.js'
@@ -113,6 +114,12 @@ export function flashThreat(g,point,actor){
   function consider(hit){
     if(!hit)return
     if(!best||best.clear&&!hit.clear||best.clear===hit.clear&&hit.at<best.at)best=hit
+  }
+  const vault=vaultRisk(g,h,point)
+  if(vault)consider({label:'Still targeted',locked:true,at:vault.at,clear:false})
+  else{
+    const before=vaultRisk(g,h)
+    if(before)consider({label:before.count?'Clears vault bolts':'Clears Vaulting Shot',at:before.at,clear:true})
   }
   consider(flashShot(g,point,actor))
   consider(flashPiercing(g,point,actor))

@@ -25,6 +25,8 @@ export const vaultFlights=vault.volleys.map(tier=>tier.map(({at,bolt})=>{
 // Show a full-range six-bolt cast in the hero viewer. The second ray
 // burst is 0.2 s after impact and fades over the next 0.5 s.
 export const vaultReach=12
+// Allow a four-unit Flash during the approach, measured from takeoff.
+export const vaultTracks=(from,p)=>Math.hypot(from.x-p.x,from.y-p.y)<=vaultReach+4
 export const vaultPreview=vaultFlights.at(-1).map(b=>{
   const distance=Math.hypot(vaultReach*vaultReturn(b.release)-b.forward,b.side)
   return {...b,duration:(distance-b.front)/b.speed}

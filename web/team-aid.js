@@ -64,6 +64,7 @@ export function incomingHits(g,h,includeWave=false){
     const u=s.u
     if(s.meleeAt!=null){swingThreat(g,h,s,add);continue}
     if(s.v!==h&&!(s.thunder&&s.legacy))continue
+    if(s.yuBolt&&h.untargetableUntil>impactTime(t,0))continue
     if(s.life!==s.v.life||s.done||s.launch||u.retired||u.team===h.team)continue
     const structure=u.kind==='tower'||u.kind==='base'
     // A committed fountain bolt is known to its victim. Keep its

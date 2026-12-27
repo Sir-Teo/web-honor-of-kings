@@ -1,7 +1,7 @@
 import {piercingTargets} from './strike-shapes.js'
 import {controlDuration} from './boots.js'
 import {targetable} from './targeting.js'
-import {oakRelease,oakLock,oakPath,oakScale,vaultApproach,vaultContact,vaultLanding,vaultFlights,vaultReturn} from './yu-timing.js'
+import {oakRelease,oakLock,oakPath,oakScale,vaultApproach,vaultContact,vaultLanding,vaultFlights,vaultReturn,vaultTracks} from './yu-timing.js'
 import {dist} from './kits.js'
 import {shape} from './aim.js'
 import {protectingWinds,yuSpeed} from './traits.js'
@@ -54,7 +54,7 @@ function advanceVault(g,u){
   const a=u.vault,e=a.target,elapsed=g.time-a.start
   // A finished recall or Teleport must not drag her across the map.
   // Leave enough room for a target that Flashes during the approach.
-  const valid=targetable(e,g.time,a.life)&&(!!a.impact||dist(a.origin,e)<=shape(u.hero,2).reach+4)
+  const valid=targetable(e,g.time,a.life)&&(!!a.impact||vaultTracks(a.origin,e))
   if(!a.impact){
     if(!valid){
       Object.assign(u,a.origin)

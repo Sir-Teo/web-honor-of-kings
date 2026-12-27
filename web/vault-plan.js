@@ -1,5 +1,5 @@
 import {shape} from './aim.js'
-import {vaultApproach,vaultContact,vaultReach} from './yu-timing.js'
+import {vaultApproach,vaultContact,vaultReach,vaultTracks} from './yu-timing.js'
 import {skillDelay} from './skill-buffer.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {projectileStride,strideSamples} from './stride.js'
@@ -24,7 +24,7 @@ export function vaultPlan(g,hidden){
   const steps=[]
   for(let n=1;n<=last;n++){
     const p=points?.[n]??v,k=vaultApproach(n/tickRate)
-    if(dist(origin,p)>vaultReach+4)return {out:true,target:v}
+    if(!vaultTracks(origin,p))return {out:true,target:v}
     steps.push({x:origin.x+(p.x-origin.x)*k,y:origin.y+(p.y-origin.y)*k})
   }
   const impact=steps.at(-1)

@@ -1,5 +1,6 @@
 import {damageDirections} from './damage-direction.js'
 import {echoGuide,drawEchoGuide} from './echo-guide.js'
+import {vaultWarning} from './vault-danger.js'
 import {vaultPlan} from './vault-plan.js'
 import {vaultForecast} from './vault-forecast.js'
 import {leapPlan} from './leap-plan.js'
@@ -445,6 +446,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   meleeCrit.src='assets/melee-crit.png'
   const hammer=active.some(h=>h.id===117||h.id===114)&&hammerEffects(ctx)
   const hasDash=active.some(h=>h.id===105||h.id===129||h.id===153||h.id===537||h.id===538)
+  const hasYu=active.some(h=>h.id===174)
   const hasFan=active.some(h=>h.id===106)
   const exitArrow=new Image()
   exitArrow.src='assets/lane-arrow.png'
@@ -1297,6 +1299,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     defenseCache.aiming=aiming
     defenseCache.tower=active&&warn?towerDanger(game,flashPoint,leap):undefined
     defenseCache.pit=active&&warn?riverWarning(game,flashPoint):undefined
+    defenseCache.vault=hasYu?vaultWarning(game):undefined
     defenseCache.dash=active&&warn&&hasDash?dashDanger(game,player,undefined,flashPoint):undefined
     defenseCache.piercing=active&&warn?piercingDanger(game,player,undefined,flashPoint):undefined
     defenseCache.meteor=active&&warn&&hasFan?meteorWarning(game,player):undefined
@@ -1393,6 +1396,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       }
       ctx.restore()
     }
+    if(threats.vault)labels.push(threats.vault.name+' · '+impactCountdown(threats.vault.at,t))
     if(threats.dash){
       const {hits,landing}=threats.dash
       if(landing&&!hits.some(hit=>hit.path===landing.path))drawDashWarning(ctx,screen,s,aspect,landing)

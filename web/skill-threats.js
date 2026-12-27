@@ -24,6 +24,7 @@ import {cinderContact,cinderFrames,inCinders} from './cinder-contacts.js'
 import {dajiContact} from './daji-contacts.js'
 import {repeatRate} from './cai-yan.js'
 import {fieldDamage,fieldBlast,bombHit} from './sun-bin.js'
+import {vaultImpact} from './vault-danger.js'
 import {oakContact} from './consort-yu.js'
 import {airBomb,blowfish} from './projectiles.js'
 
@@ -73,11 +74,12 @@ export function skillThreats(g,h,add){
   }
   // Match.tick resolves claw and slam, then the mech spin. Wuyan's
   // hammer follows the mech impacts even if her hero is listed first.
-  let hammer,hasQueuedDash=false,hasBeam=false,hasFan=false,hasSunBin=false,hasThunder=false
+  let hammer,hasVault=false,hasQueuedDash=false,hasBeam=false,hasFan=false,hasSunBin=false,hasThunder=false
   const heroes=g.heroes
   for(let i=0;i<heroes.length;i++){
     const u=heroes[i]
     if(u.team===h.team)continue
+    if(u.vault)hasVault=true
     if(u.hero?.id===118)hasSunBin=true
     if(u.hero?.id===129||u.hero?.id===153)hasQueuedDash=true
     if(u.hero?.id===537)hasThunder=true
@@ -246,6 +248,10 @@ export function skillThreats(g,h,add){
     const grenade=p.kind==='grenade'
     if(p.release<=t&&visible(p.center,p.u)&&dist(p.center,h)<=(grenade?blowfish.width:airBomb.radius))
       hit(p,p.at-t,p.damage,grenade?0:2)
+  }
+  if(hasVault)for(const u of heroes){
+    const hit=vaultImpact(g,u,h)
+    if(hit)add(hit)
   }
   if(g.oakBolts.length)for(const p of g.oakBolts){
     if(p.flyAt>t||p.seen.has(h)||!visible(p))continue
