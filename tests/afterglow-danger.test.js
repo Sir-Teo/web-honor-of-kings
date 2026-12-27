@@ -10,7 +10,7 @@ import {landingGuide} from '../web/flash-danger.js'
 import {flashLanding} from '../web/common.js'
 import {evadeSpell} from '../web/bot-combat.js'
 import {tickRate} from '../web/match-clock.js'
-import {projectIncoming} from '../web/team-aid.js'
+import {projectIncoming,incomingHits} from '../web/team-aid.js'
 
 const hero=id=>heroes.find(h=>h.id===id)
 const east={x:1,y:0},west={x:-1,y:0}
@@ -233,6 +233,7 @@ if(process.env.AFTERGLOW_ROUTES)test('held walking directions reproduce the fore
     const tier=guide?sunTier(zone,guide.route):'Clear'
     const scale=tier==='Clear'?0:tier==='Rim'?.5:1
     const at=last/tickRate,spell={u:a,spell:true,magic:true,at,power:576*scale}
+    assert.equal(incomingHits(g,u)?.[0].power??0,spell.power)
     const [event]=projectIncoming(g,u,[spell])
     const budget=g.walkSpeed(u,g.input.move)*(last-first-1)/tickRate
     step(last-first-1)

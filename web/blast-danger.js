@@ -5,8 +5,8 @@ import {shroudGuardEnd} from './wukong.js'
 import {skillThreats} from './skill-threats.js'
 import {groundPulse,visibleField,fieldContact} from './pulse-fields.js'
 import {visibleWarning} from './vision.js'
-
-export const fixedBlast=w=>w.kind==='afterglow'||w.kind==='grenade'||w.kind==='air'||w.kind==='breeze'
+import {fixedBlast} from './ground-steering.js'
+export {fixedBlast}
 
 // Visible circles stay committed even after the caster leaves sight.
 // Check each one where the hero would be at that particular impact.
@@ -19,6 +19,7 @@ export function blastProtected(g,u,zone,at,point=u,walk){
   for(const other of g.warnings){
     if(other===zone||!fixedBlast(other)||other.team===u.team||other.at<=g.time+1e-8||
        !visibleWarning(g,other,u))continue
+    if(other.strike?.life!=null&&other.strike.life!==other.strike.u.life)continue
     if(other.kind==='breeze'){
       if(!other.strike)continue
       const t=windContact(g.time,other,u,walk||(()=>point))
@@ -56,11 +57,12 @@ export function sunTier(zone,p){
   return d>zone.radius?'Clear':d>zone.inner?'Rim':'Center'
 }
 
-export function blastLabel(u,{zone,route,exit,name,entering,at},flash){
+export function blastLabel(u,{zone,route,exit,name,entering,at,cleansed},flash){
   if(zone.kind!=='afterglow'){
     if(flash)return 'Here · '+name
     if(entering)return name+' · Entering'
     if(route&&dist(route,zone)>zone.radius)return name+' · Moving clear'
+    if(zone.kind==='prison')return name+(cleansed||u.indomitable>at?' · Damage':' · Freeze')
     if(zone.kind==='breeze')return name+(u.indomitable>at?' · Damage':' · Launch')
     if(u.immune>at)return name+(zone.kind==='grenade'?' · Reveal':' · Slow')
     return name

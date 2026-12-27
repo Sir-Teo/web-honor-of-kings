@@ -5,7 +5,7 @@ import {dashPath,dashContact,queuedDashPath,queuedDashHero} from './dash-contact
 import {tempestPower} from './tempest-contacts.js'
 import {threateningPulses,pulseAt,beamHits} from './beam.js'
 import {dist} from './kits.js'
-import {visibleField,fieldContact,cudgelContact,nextScan,scanEnd} from './pulse-fields.js'
+import {visibleField,fieldContact,cudgelContact,nextScan,scanEnd,groundPulse,insidePulse} from './pulse-fields.js'
 import {inSight,visibleWarning} from './vision.js'
 import {spinThreats} from './spin-contacts.js'
 import {mechContacts,clawContact,slamContact} from './liu-shan.js'
@@ -27,6 +27,7 @@ import {repeatRate} from './cai-yan.js'
 import {fieldDamage,fieldBlast,bombHit} from './sun-bin.js'
 import {vaultImpact} from './vault-danger.js'
 import {oakContact} from './consort-yu.js'
+import {fixedBlast,steering,steeringPath} from './ground-steering.js'
 import {windContact} from './qiao-timing.js'
 import {airBomb,blowfish} from './projectiles.js'
 
@@ -158,36 +159,43 @@ export function skillThreats(g,h,add,groundAt){
       add({at,u,power:shot.power,magic:true,spell:true,slot:2,shot,source:shot})
     }
   }
+  // A Flash preview supplies an explicit destination. For ordinary
+  // defense prompts use the same held direction as the ground guide.
+  // Vision and targeted attacks still belong to the real observer.
+  const walk=!groundAt&&(g.warnings.length||g.bombs.length||g.pulseFields.length)&&steering(g,h)?steeringPath(g,h):undefined
   if(g.pulseFields.length)for(const f of g.pulseFields){
-    if(f.kind==='phantom'||!visibleField(g,h,f)||dist(f,h)>f.radius||hidden.has(f.u))continue
+    if(f.kind==='phantom'||!visibleField(g,h,f)||hidden.has(f.u))continue
+    const route=walk&&groundPulse(f)
+    if(!route&&!insidePulse(f,h))continue
     if(f.kind==='cudgel'){
       const at=cudgelContact(h,f,h.recall,true)
       if(at!=null)add({at,u:f.u,source:f,slot:f.slot,spell:true,power:f.power,stun:true})
       continue
     }
-    if(fieldContact(h,f)==null)continue
-    for(let i=nextScan(h,f),end=scanEnd(h,f,i);i<end;i+=f.stride){
+    if(!route&&fieldContact(h,f)==null)continue
+    for(let i=nextScan(h,f),end=scanEnd(h,f,i);i<end;){
       const wait=f.times[i]-t
       if(wait>horizon+1e-8)break
+      if(route&&!insidePulse(f,walk(f.times[i]))){i++;continue}
       if(f.kind==='seal')sealThreats(f,h,i,add)
       else hit(f,wait,f.power,f.slot)
+      i+=f.stride
     }
   }
   // Ground attacks resolve before projectile flight. A warning linked to
   // a projectile (e.g. Divine Judgment) has no separate strike here.
-  // Flash can change which ground strikes spend Shroud. The real
-  // observer still owns vision, targeted projectiles and hit history.
   if(g.warnings.length)for(const w of g.warnings){
     const s=w.strike
     if(!s||w.struck?.has(h)||w.at<=t||w.at>t+horizon+1e-8||s.life!=null&&s.life!==s.u.life)continue
     if(w.kind==='breeze'){
       // Each cast can launch a given hero only once, even on a block.
       if(w.team===h.team||s.u.retired||!visibleWarning(g,w,h))continue
-      const at=windContact(t,w,h,groundAt||(()=>h))
+      const at=windContact(t,w,h,groundAt||walk||(()=>h))
       if(at!=null)hit(s,at-t,s.power(),s.slot,{stun:true})
       continue
     }
-    const groundTarget=groundAt?groundAt(impactTime(t,w.at-t)):h
+    const position=groundAt||(fixedBlast(w)&&walk)
+    const groundTarget=position?position(impactTime(t,w.at-t)):h
     if(dist(w,groundTarget)>w.radius)continue
     if(w.tremor){
       const at=impactTime(t,w.at-t)
@@ -286,8 +294,10 @@ export function skillThreats(g,h,add,groundAt){
   }
   if(g.bombs.length)for(const p of g.bombs){
     const grenade=p.kind==='grenade'
-    const target=groundAt?groundAt(impactTime(t,p.at-t)):h
-    if(p.release<=t&&visible(p.center,p.u)&&dist(p.center,target)<=(grenade?blowfish.width:airBomb.radius))
+    if(p.release>t||p.at>t+horizon+1e-8||!visible(p.center,p.u))continue
+    const position=groundAt||walk
+    const target=position?position(impactTime(t,p.at-t)):h
+    if(dist(p.center,target)<=(grenade?blowfish.width:airBomb.radius))
       hit(p,p.at-t,p.damage,grenade?0:2)
   }
   if(hasVault)for(const u of heroes){

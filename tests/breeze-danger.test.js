@@ -9,7 +9,7 @@ import {groundWarning,spellLanding} from '../web/ground-danger.js'
 import {blastLabel} from '../web/blast-danger.js'
 import {flashLanding} from '../web/common.js'
 import {landingGuide} from '../web/flash-danger.js'
-import {incomingFire} from '../web/team-aid.js'
+import {incomingFire,incomingHits} from '../web/team-aid.js'
 import {shroudThreat} from '../web/defensive-skills.js'
 import {evadeSpell} from '../web/bot-combat.js'
 
@@ -162,8 +162,13 @@ if(process.env.BREEZE_ROUTES)test('open ground and river banks agree with the fi
     g.input.move={x:Math.cos(angle),y:Math.sin(angle)}
     const w=groundWarning(g)
     const expected=w&&dist(w.route,zone)<=zone.radius?Math.round(w.at*tickRate):0
+    // The ring appears before the cast commits. Do not recommend
+    // spending a block during the interruptible draw.
+    assert.equal(incomingHits(g,u),undefined)
+    step(detach-start)
+    assert.equal(incomingHits(g,u)?.[0].at??0,expected/tickRate)
     let hit=0
-    for(let n=start+1;n<=last;n++){
+    for(let n=detach+1;n<=last;n++){
       if(n===expected)assert.ok(dist(u,w.route)<1e-7)
       step()
       if(u.launchedUntil){hit=n;break}

@@ -5,7 +5,8 @@ import {art,skillIcon,skillImage} from './heroes.js'
 import {castAim,drillRange,drillLanding,castInterval,drillItems as items,startEnemyCast} from './practice-cast.js'
 import {dist} from './kits.js'
 import {phantomRadius,impactRadius,impactDelay,impactSlowRate} from './defensive-actives.js'
-import {iceContact,winterSchedule} from './zhaojun-timing.js'
+import {freezeDuration} from './zhaojun.js'
+import {iceContact,iceRadius,prisonWarning,winterSchedule} from './zhaojun-timing.js'
 import {scatterDread,scatterReach,volleyRecovery,goldSchedule} from './garuda-motion.js'
 import {transformDelay,burnRadius,burnInterval} from './kaizer-motion.js'
 import {magmaScale} from './lian-po.js'
@@ -69,6 +70,11 @@ export function enemyCastMenu(dialog,g,resume,back){
       const times=contacts.map(t=>impactTime(0,t).toFixed(2)+'s')
       note.textContent=(fixed.checked?'Jumps here.':'Jumps toward you.')+' Hits after '+times.slice(0,2).join(', ')+
         ' and '+times[2]+'. Leave the '+tremorRadius+'-unit ring before the launch.'
+    }
+    if(ready&&hero.id===152&&i===1){
+      const aim=fixed.checked?'Aim fixed here.':'Aims at you in 1s.'
+      note.textContent=aim+' Hit '+iceContact[1]+'s after cast. You have '+prisonWarning+'s to leave the '+
+        iceRadius[1]+'-unit circle and avoid up to '+freezeDuration+'s of freeze.'
     }
     const field=hero.id===152&&i===2?winterSchedule:hero.id===110&&i===0?goldSchedule:null
     if(ready&&field){

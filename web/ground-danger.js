@@ -13,11 +13,14 @@ import {covered} from './structures.js'
 import {inSight,visibleWarning} from './vision.js'
 import {visibleField,fieldContact,cudgelLabel,groundPulse} from './pulse-fields.js'
 import {dangerGap,dangerSources} from './river-attacks.js'
-import {speedToward,walkTime} from './movement.js'
-import {walkGround} from './ground-motion.js'
-import {swingWalkTime} from './attack-motion.js'
+import {manaShieldReady} from './magic-items.js'
+import {incomingHits,projectIncoming} from './team-aid.js'
+import {speedToward} from './movement.js'
+import {walkLocked,walkStep,steering,steeringPath} from './ground-steering.js'
 import {dreadProtected} from './volley-danger.js'
 import {advanceTime,impactTime,tickRate,impactCountdown} from './match-clock.js'
+
+export {walkLocked,walkStep,steerBefore} from './ground-steering.js'
 
 const names={dread:'Fear',impact:'Impact',prison:'Prison',breeze:'Breeze',landing:'Lu Bu',judgment:'Judgment',
   magma:'Magma Slam',slam:'Slam',afterglow:'Afterglow',grenade:'Grenade',air:'Air Support',timeLapse:'Time Lapse'}
@@ -28,33 +31,6 @@ export function imminent(g,u,w){
   if(w.kind!=='timeLapse')return true
   const start=u.lapseSlow>g.time?u.lapseSlow:g.time
   return w.at-start<=.4+w.radius/speedToward(g,u,w,true,start)
-}
-
-// A scripted displacement changes the origin. Wait for its landing.
-export function walkLocked(g,u){
-  const t=g.time
-  return u.teleport||u.beam>t||u.windup||u.moonUntil>t||u.lightningDash||u.dianMotion||u.excalibur||
-    u.chargeDash||u.sweepDash||u.tempestDash||u.staffDash||u.strike||u.leap||u.mechJump||u.quake||
-    u.hammerDash||u.halberd||u.vault||u.oak||u.tremor||u.magma||u.star?.returnAt>t||g.portal.channel?.u===u
-}
-
-export function walkStep(g,u,v,t,dt){
-  if(u.shotReady>t||u.fearUntil>t)return 0
-  // A release partway through this tick leaves only the remainder to walk.
-  const step=walkTime(u,t,u.shotReady?Math.min(dt,t-u.shotReady):dt)
-  return swingWalkTime(u,t,step)*g.walkSpeed(u,v,t)
-}
-
-// Attacks and queued hits resolve before the steering step on their tick.
-// Keep the preview off the live unit, including its facing and run cycle.
-export function steerBefore(g,u,until,resume=g.time){
-  const pos={x:u.x,y:u.y},move=g.input.move
-  const ticks=Math.ceil((until-g.time-1e-8)*tickRate)
-  for(let i=1;i<ticks;i++){
-    const at=advanceTime(g.time,i/tickRate)
-    if(at>resume)walkGround(pos,move,walkStep(g,u,move,at,Math.min(at-resume,1/tickRate)))
-  }
-  return pos
 }
 
 // Damage resolves before walking. A bot can use the current step. A
@@ -214,7 +190,7 @@ export function groundWarning(g,flashing=false){
   if(g.replay||g.winner!=null||!u.hp||g.settings.shotWarnings===false||
     g.practice?.guard.has(u)||u.teleportGuards)return
   let first,landing,entry,leaving
-  const walk=at=>steerBefore(g,u,at)
+  let walk
   for(const enemy of g.heroes){
     if(!enemy.excalibur)continue
     const impact=excaliburImpact(g,enemy,u)
@@ -225,8 +201,8 @@ export function groundWarning(g,flashing=false){
     const inside=dist(u,w)<=warningRadius(w)
     const fixed=fixedBlast(w)
     const preview=(fixed||w.kind==='dread'||w.magma||w.tremor)&&flashing?.x!=null&&dist(flashing,w)<=warningRadius(w)
-    const move=g.input.move
-    const walking=fixed&&!flashing&&!g.botPlayer&&(move.x||move.y)&&!g.input.attack&&!u.recall&&!walkLocked(g,u)
+    const walking=fixed&&!flashing&&steering(g,u)
+    if(walking)walk??=steeringPath(g,u)
     if(!inside&&!preview&&!walking)continue
     const at=inside||walking?groundContact(g,u,w,u,walking?walk:undefined):undefined
     // A brief crossing is harmless if the next step takes the hero
@@ -248,6 +224,8 @@ export function groundWarning(g,flashing=false){
         landing={zone:w,at:arrival,landingOnly:true}
     }
   }
+  // A nearer entry can land before a later threat underfoot.
+  if(entry&&first?.route&&entry.at<first.at)return entry
   if(!first){
     if(landing||entry)return landing||entry
     if(!leaving)return
@@ -255,6 +233,12 @@ export function groundWarning(g,flashing=false){
   }
   if(!flashing&&!first.locked&&imminent(g,u,first.zone)){
     const {zone,route,at}=first
+    // Mana Shield removes control only when the hit reaches HP and
+    // crosses its threshold. Keep the warning for the magic damage.
+    if(zone.kind==='prison'&&zone.strike&&manaShieldReady(u,at)){
+      const hits=incomingHits(g,u)
+      if(hits)first.cleansed=projectIncoming(g,u,hits).some(e=>e.hit.source===zone.strike&&e.cleansed)
+    }
     first.exit=groundExit(g,u,zone,at)
     // Do not send a player back across the center if the held direction
     // already reaches the best available ring along a safe straight path.

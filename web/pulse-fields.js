@@ -70,6 +70,12 @@ export function scanEnd(h,f,first){
 // auras and one-shot strikes have separate collision rules.
 export const groundPulse=f=>f.times!=null&&!f.kind&&(f.slot===0||f.slot===2)
 
+// Use the same inclusive radius as the strike, including a grazing walk.
+export function insidePulse(f,p){
+  const x=p.x-f.x,y=p.y-f.y
+  return x*x+y*y<=f.radius*f.radius
+}
+
 export function remainingPulses(h,f,at){
   const first=at==null?nextScan(h,f):f.times.indexOf(at)
   return Math.max(0,Math.ceil((scanEnd(h,f,first)-first)/f.stride))
@@ -100,10 +106,7 @@ export function fieldContact(h,f,recall=h.recall,position,until=Infinity){
   for(let i=nextScan(h,f),end=scanEnd(h,f,i);i<end;){
     const at=f.times[i]
     if(at>until+1e-8||recall&&recall<at-1e-8)return
-    if(position){
-      const p=position(at),x=p.x-f.x,y=p.y-f.y
-      if(x*x+y*y>f.radius*f.radius){i++;continue}
-    }
+    if(position&&!insidePulse(f,position(at))){i++;continue}
     i+=f.stride
     if(h.invulnerable>at)continue
     if(recall&&shroud>at&&f.kind!=='phantom'){shroud=0;continue}

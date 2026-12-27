@@ -2,11 +2,11 @@ import {visibleField,fieldContact,nextScan,scanEnd,groundPulse,remainingPulses} 
 import {dist} from './kits.js'
 import {clearLine} from './nav.js'
 import {reacted} from './difficulty.js'
-import {tickRate,advanceTime,impactCountdown,pulseLabel} from './match-clock.js'
-import {walkGround} from './ground-motion.js'
+import {tickRate,impactCountdown,pulseLabel} from './match-clock.js'
+import {steering,steeringPath} from './ground-steering.js'
 import {horizon} from './skill-threats.js'
 import {exposed,dodgeFlash} from './bot-common.js'
-import {groundExit,walkBudget,walkLocked,walkStep,fieldName} from './ground-danger.js'
+import {groundExit,walkBudget,walkLocked,fieldName} from './ground-danger.js'
 import {crossesRing,distanceOut} from './ground-route.js'
 
 // A straight path must clear every overlapping circle. Prefer fewer
@@ -68,23 +68,6 @@ function insideFields(g,u,dt){
   return fields
 }
 
-// Share the same pre-walk positions across overlapping fields. Only
-// advance as far as the next requested scan, never the full spell.
-function fieldPath(g,u){
-  const dir=g.input.move,dt=1/tickRate
-  const points=[{x:u.x,y:u.y}]
-  return at=>{
-    const step=Math.max(0,Math.round((at-g.time)*tickRate)-1)
-    while(points.length<=step){
-      const t=advanceTime(g.time,points.length*dt)
-      const p={...points.at(-1)}
-      walkGround(p,dir,walkStep(g,u,dir,t,dt))
-      points.push(p)
-    }
-    return points[step]
-  }
-}
-
 export function pulseCaption(hit,t){
   const {zone,entering,leaving,left,at}=hit
   const state=entering?'Entering':leaving?'Moving clear':pulseLabel(left)
@@ -95,9 +78,7 @@ export function fieldWarning(g,flashing=false){
   const u=g.player
   if(g.replay||!g.pulseFields.length||g.winner!=null||!u.hp||g.settings.shotWarnings===false||
     g.practice?.guard.has(u)||u.teleportGuards)return
-  const {move,attack}=g.input
-  const walking=!flashing&&!g.botPlayer&&(move.x||move.y)&&!attack&&!u.recall&&
-    !(u.fearUntil>g.time||u.rising>g.time)&&!walkLocked(g,u)
+  const walking=!flashing&&steering(g,u)
   const fields=[],pulses=[]
   let path,clearing=0
   for(const f of g.pulseFields){
@@ -108,7 +89,7 @@ export function fieldWarning(g,flashing=false){
     if(!groundPulse(f))continue
     let at=here,route,leaving=false
     if(walking){
-      path??=fieldPath(g,u)
+      path??=steeringPath(g,u)
       const until=g.time+horizon
       const contact=fieldContact(u,f,0,path,until)
       if(contact!=null){

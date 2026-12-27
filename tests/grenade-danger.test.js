@@ -9,6 +9,7 @@ import {groundWarning,spellLanding} from '../web/ground-danger.js'
 import {landingGuide} from '../web/flash-danger.js'
 import {flashLanding} from '../web/common.js'
 import {evadeSpell} from '../web/bot-combat.js'
+import {incomingHits} from '../web/team-aid.js'
 import {tickRate} from '../web/match-clock.js'
 
 const hero=id=>heroes.find(h=>h.id===id)
@@ -125,7 +126,12 @@ for(const [slot,name,first,last,radius,power] of [
       const guide=groundWarning(g)
       const expected=!!guide&&dist(zone,guide.route)<=radius
       assert.equal(!!guide?.entering,!inside&&expected)
-      step(last-first-1)
+      // The airship marks the ground before dropping its shell.
+      const draw=slot===2?frames(air.release):0
+      if(draw)assert.equal(incomingHits(g,u),undefined)
+      step(draw)
+      assert.equal(incomingHits(g,u)?.[0].at,expected?last/tickRate:undefined)
+      step(last-first-draw-1)
       if(guide)assert.ok(dist(guide.route,u)<1e-8)
       step()
       assert.equal(u.taken>0,expected)

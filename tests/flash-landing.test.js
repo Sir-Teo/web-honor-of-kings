@@ -96,7 +96,7 @@ test('a hazard at the destination takes precedence over clearing a different haz
   const {g,u,a}=duel(142,2,5)
   const point=flashLanding(u,south)
   const warning=g.warn(a,point,1,.6,'prison')
-  assert.deepEqual(landingGuide(g,point).labels,['In Prison'])
+  assert.deepEqual(landingGuide(g,point).labels,['In Prison · 0.6s'])
   warning.x=0
   const d=g.defenses.find(d=>d.team===1&&d.kind==='tower')
   Object.assign(d,{x:point.x,y:point.y+7})

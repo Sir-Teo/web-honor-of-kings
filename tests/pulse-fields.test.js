@@ -306,6 +306,8 @@ for(const spec of [winter,gold]){
     const {pulses:[hit],fields,exit}=fieldWarning(g)
     assert.ok(hit.entering&&!exit&&!fields.length)
     assert.equal(hit.at,(first+15)/30)
+    assert.equal(shroudThreat(g,u).at,hit.at)
+    assert.equal(incomingHits(g,u)[0].at,hit.at)
     assert.equal(hit.left,count-1)
     assert.match(pulseCaption(hit,g.time),/ · Entering · 0\.5s$/)
     assert.deepEqual([u.x,u.y,u.runDistance,u.hp,g.seed,f.next,f.visits.get(u)],before)
@@ -346,6 +348,8 @@ for(const spec of [winter,gold]){
     const {g,u,step}=approach(spec,-.5,Math.PI/3,Math.PI,start)
     const {pulses:[leaving],exit}=fieldWarning(g)
     assert.ok(leaving.leaving&&!exit)
+    assert.equal(shroudThreat(g,u),undefined)
+    assert.equal(incomingHits(g,u),undefined)
     assert.match(pulseCaption(leaving,g.time),/Moving clear · 0\.5s$/)
     step(15)
     assert.equal(u.hp,u.max)
@@ -369,6 +373,7 @@ for(const spec of [winter,gold]){
       for(const gap of [.1,.7,1.5,2.6,3.5])for(const turn of [0,.6,-.9,1.7]){
         const {g,u,step}=approach(spec,gap,i*Math.PI/12,turn,frame)
         const hit=fieldWarning(g)?.pulses[0]
+        assert.equal(incomingHits(g,u)?.[0].at,hit?.at)
         let actual,point
         for(let n=0;n<27;n++){
           point={x:u.x,y:u.y}
