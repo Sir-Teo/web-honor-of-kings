@@ -117,6 +117,12 @@ export function keenFeathers(g,u,power){
     strike:e=>basicHit(g,u,e,roll,featherDamage(damage,e),true)})
 }
 
+export function slowFeather(g,e,rate){
+  if(e.indomitable>g.time||!e.hp)return
+  e.featherSlow=g.time+controlDuration(e,g.time)
+  e.featherRate=rate
+}
+
 export function castGaruda(g,u,i,{start,v,range,shift,hit,shield,color}){
   const t=g.time,spec=shape(u.hero,i),damage=garudaDamage(u,i)
   if(!i){
@@ -130,8 +136,7 @@ export function castGaruda(g,u,i,{start,v,range,shift,hit,shield,color}){
       field.owner=u
     })
     scheduleField(g,u,at,{...goldSchedule,slot:i,power:damage,slow},e=>{
-      if(!hit(e,1,0,0,false,damage)||e.indomitable>g.time||!e.hp)return
-      e.featherSlow=g.time+controlDuration(e,g.time);e.featherRate=slow
+      if(hit(e,1,0,0,false,damage))slowFeather(g,e,slow)
     })
     return
   }

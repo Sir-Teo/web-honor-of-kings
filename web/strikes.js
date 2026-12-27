@@ -97,8 +97,8 @@ export function adjustedDamage(g,u,v,damage,hp=v.hp,tempest,point){
 
 // A soldier removed by an earlier spell hit cannot intercept another
 // pass. Evaluate its resistance and the caster's bonuses at contact.
-export function minionSpellDamage(g,u,m,power,at,magic,hp=m.hp,point){
-  return adjustedDamage({time:at,paths:g.paths},u,m,power,hp,undefined,point)*defenseMultiplier(u,m,at,magic)
+export function minionSpellDamage(g,u,m,power,at,magic,hp=m.hp,point,bonus=0){
+  return (adjustedDamage({time:at,paths:g.paths},u,m,power,hp,undefined,point)+bonus)*defenseMultiplier(u,m,at,magic)
 }
 export function minionMagicDamage(g,u,m,power,at,hp=m.hp,point){
   return minionSpellDamage(g,u,m,power,at,true,hp,point)
@@ -124,9 +124,9 @@ export function forecastDamage(g,v,u,hp,{between,defender=v,at,delay=0}={}){
     if(!power)return
     if(pure){damage+=power;return}
     const adjusted=adjustedDamage(g,u,v,power,hp-damage,tempest)
-    // Captivate can expire between a volley’s first and last contacts.
-    const time=magic&&at?advanceTime(t,(at[index]+delay)/tickRate):t
-    damage+=(adjusted+frozenBonus(u,v,t))*defenseMultiplier(u,defender,time,magic,secondary)
+    // Captivate and Prison can expire between consecutive icicles.
+    const time=(magic||u.hero.id===152)&&at?advanceTime(t,(at[index]+delay)/tickRate):t
+    damage+=(adjusted+frozenBonus(u,defender,time))*defenseMultiplier(u,defender,time,magic,secondary)
   },i=>{
     index=i
     if(!between||!i)return true

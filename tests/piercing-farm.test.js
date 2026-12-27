@@ -1344,3 +1344,134 @@ test('Afterglow and Grenade follow soldiers crossing each boundary without movin
     assert.equal(!!(m.grenadeSlow||m.sunSlow),toward)
   }
 })
+
+for(const [id,slot,name,release,first] of [[110,0,'Arrows of Gold',0,24],[152,2,'Winter Is Here',6,21],[152,1,'Frigid Prison',9,36]]){
+  test(name+' switches Last Hit on the impact tie, leaving the manual target untouched',()=>{
+    const {g,u,a,m,other,step}=scene(id)
+    Object.assign(a,{ranks:[1,1,1],shield:0,combatUntil:5})
+    assert.ok(g.cast(a,slot,forwardCast))
+    const trace=()=>laneSpellContacts(g,u.team,40).get(m)
+    if(release){
+      step(release-1)
+      assert.equal(trace(),undefined)
+      step()
+    }
+    assert.deepEqual(trace().map(h=>h.tick),[first-release])
+    step(first-release-14)
+    assert.equal(lastHitGuide(g)?.unit,m)
+    step()
+    const previews=new Map()
+    assert.equal(lastHitHint(g,m,previews),false)
+    assert.equal(lastHitGuide(g,g.attackReach(),previews)?.unit,other)
+    assert.equal(lanePlan(g,u,m).target,m)
+    step()
+    assert.equal(lanePlan(g,u,m).target,other)
+    const concealed=g.concealed
+    g.concealed=e=>e===m
+    assert.equal(trace(),undefined)
+    g.concealed=concealed
+    a.life++
+    assert.equal(trace(),undefined)
+    a.life--
+    g.input.attackMode='minion'
+    g.input.hover=m
+    assert.equal(g.attackTarget(),m)
+    g.input.hover=null
+    g.attack(u,g.attackTarget())
+    step(11)
+    assert.equal(m.hp,36)
+    step()
+    assert.equal(m.hp,0)
+    assert.equal(other.hp,0)
+    assert.ok(g.fx.some(f=>f.lastHit&&f.text==='+54g'))
+  })
+
+  if(slot===1)continue
+  test(name+' respects late arrivals, blocked visits and per-life repeat clocks without spending a live scan',()=>{
+    const {g,u,a,m,minion,step}=scene(id)
+    Object.assign(a,{ranks:[1,1,1],shield:0,combatUntil:5})
+    const late=minion(56,50,4000),blocked=minion(56,50,4000)
+    m.hp=4000
+    blocked.invulnerable=late.untargetableUntil=(first+1)/tickRate
+    assert.ok(g.cast(a,slot,forwardCast))
+    step(first-1)
+    const field=g.pulseFields[0],gap=id===110?8:3
+    const times=e=>laneSpellContacts(g,u.team,31).get(e)?.map(h=>h.tick)
+    assert.deepEqual(times(m),[1,16,31])
+    assert.deepEqual(times(late),[gap+1,gap+16])
+    assert.deepEqual(times(blocked),[16,31])
+    assert.equal(field.next,0)
+    for(const e of [m,late,blocked])assert.equal(field.visits.has(e),false)
+    step()
+    assert.ok(m.hp<4000)
+    assert.equal(late.hp,4000)
+    assert.equal(blocked.hp,4000)
+    const spent=field.visits.get(m)
+    assert.equal(times(m)[0],15)
+    assert.equal(times(blocked)[0],15)
+    m.life++
+    assert.equal(times(m)[0],gap)
+    m.life--
+    assert.equal(field.visits.get(m),spent)
+    step(gap)
+    assert.equal(late.hp,m.hp)
+    assert.equal(blocked.hp,4000)
+    step(15-gap)
+    assert.equal(blocked.hp,late.hp)
+    assert.ok(m.hp<late.hp)
+    assert.ok(id===110?m.featherSlow>g.time:m.frostEnd>g.time)
+  })
+}
+
+test('Prison can start or expire between consecutive icicles without transferring the bonus to the wrong hits',()=>{
+  for(const mode of ['before','during','expires']){
+    const {g,u,a,m,step,forecast}=scene(152,152)
+    a.ranks=u.ranks=[1,1,1]
+    u.hits=2
+    m.hp=4000
+    if(mode==='expires')m.frozen=12/tickRate
+    else{
+      assert.ok(g.cast(a,1,forwardCast))
+      step(mode==='before'?28:24)
+    }
+    const frozen=m.frozen,plan=forecast()
+    assert.deepEqual(laneContacts(g,u,m,6).at,[10,13,15])
+    assert.equal(m.frozen,frozen)
+    g.attack(u,m)
+    step(15)
+    assert.ok(Math.abs(plan.hp-plan.damage-m.hp)<1e-6)
+  }
+})
+
+test('marching soldiers can enter a later scan and leave again under the actual movement penalty',()=>{
+  for(const [id,slot,first,radius] of [[110,0,24,3],[152,2,21,5]]){
+    const {g,u,a,m,step}=scene(id)
+    Object.assign(a,{ranks:[1,1,1],shield:0,combatUntil:5})
+    m.hp=4000
+    assert.ok(g.cast(a,slot,forwardCast))
+    step(first-2)
+    const start=m.y=50+radius+.4
+    m.speed=3.5
+    const bait=g.add(0,'minion',{x:m.x,y:start-4},4000,0,1)
+    Object.assign(bait,{lane:u.lane,speed:0})
+    g.bot=(e,dt)=>{if(e===m)Match.prototype.bot.call(g,e,dt)}
+    const hits=()=>laneSpellContacts(g,u.team,30).get(m)?.map(h=>h.tick)??[]
+    const planned=hits()
+    assert.ok(planned[0]>2)
+    assert.equal(m.y,start)
+    assert.ok(!m.featherSlow&&!m.frostEnd)
+    step(planned[0]-1)
+    assert.equal(m.hp,4000)
+    step()
+    assert.ok(m.hp<4000)
+    bait.y=m.y+4
+    const next=hits(),actual=[]
+    for(let n=1;n<=30;n++){
+      const hp=m.hp
+      step()
+      if(m.hp<hp)actual.push(n)
+    }
+    assert.deepEqual(actual,next)
+    assert.ok(m.y>50+radius)
+  }
+})

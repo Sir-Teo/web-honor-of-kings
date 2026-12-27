@@ -482,6 +482,8 @@ A white minion bar means the minion is weak enough to finish. The helmet counts 
 
 **Target falls first** warns that another hit is due to finish the minion before your queued attack can. Tap Last Hit again to pick another available target. The helmet checks allied melee swings already in progress, including nearby troops inside the weapon’s sweep. If the attacker is stunned or loses the primary target, the warning can clear.
 
+For **Arrows of Gold** and **Winter Is Here**, Last Hit tracks each visible soldier’s next eligible pulse. A soldier entering late can take damage between hits on its neighbors. A blocked pulse spends that soldier’s turn. Last Hit also checks a released **Frigid Prison** and applies the freeze bonus to each of Wang Zhaojun’s icicles that lands during the freeze.
+
 Last Hit checks **Afterglow** and **Blowfish Grenade** after launch. You can still finish a minion if your attack will arrive first. If the blast will beat your attack or finish the minion on the same tick as your arrow, the helmet looks for another target. For **Air Support**, it checks only shells with a marked landing point.
 
 After Cai Yan releases **Earworm**, the helmet checks the initial throw and the remaining bounces. A soldier can pass the note on even if that hit defeats it. If an allied arrow clears the soldier first, the note can travel straight to the next target. The estimate follows visible lane movement and stops if the selected bounce target disappears from sight.
@@ -656,7 +658,9 @@ For **Garuda**, hold **Arrows of Gold** to see how much HP the next pulse could 
 
 Try **Practice → Targets → Pair** with Group aim on. A tap can slow both heroes up to five times. Each hero’s label updates after a pulse, even when a shield absorbs the damage. Turn on Lead to see when a moving hero could enter the circle after the first strike.
 
-Hold **Afterglow** or **Blowfish Grenade** over a wave. Rings mark visible minions expected to take damage, and the shaded part of each health bar shows the expected HP loss by impact. **KO** marks a finishing hit. The skill button’s accessible description gives the total minions hit and predicted KOs. The estimate follows moving soldiers and can change if another attack lands first.
+Over a wave, **Pulse · KO** marks a minion the next hit of **Arrows of Gold** should finish. **Storm · KO** does the same for **Winter Is Here**. The guide checks one half-second repeat window at a time. A separate countdown marks a later hit. Nearby minions can also show **Burst · KO** if Wang’s shield will finish them before the storm begins.
+
+Hold **Afterglow**, **Blowfish Grenade**, **Shattered Ice** or **Frigid Prison** over a wave. Rings mark visible minions expected to take damage, and the shaded part of each health bar shows the expected HP loss by impact. **KO** marks a finishing hit. The skill button’s accessible description gives the total minions hit and predicted KOs. The estimate follows moving soldiers and can change if another attack lands first.
 
 For **Hou Yi**, hold **Afterglow** to see **Center** or **Rim** and the estimated HP loss on each visible hero. The rim deals half the base damage and applies half the center slow. The countdown includes any queue delay. The rings follow your movement while you wait to cast, then stay at the chosen point. Getting interrupted during the draw cancels the shot. Once the field appears, it can still hit.
 

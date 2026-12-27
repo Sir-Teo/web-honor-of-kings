@@ -1,3 +1,4 @@
+import {pulseWave} from './pulse-aim.js'
 import {afterglow,areaLanding,arrowsOfGold,breeze,shape,skillLockChange} from './aim.js'
 import {areaSlot,groundDelay,blastSlot,blastOrigin,tapArea,groundPoint,breezePoint,goldZone,pulsePoint} from './area-aim.js'
 import {garudaDamage,featherSlow} from './garuda.js'
@@ -227,9 +228,12 @@ function breezeGuide(t,plan,contacts,trails,hits,fan){
 
 // The HP number is for the next pulse only. Arrival and repeat
 // clocks can differ even for two heroes standing side by side.
-function goldGuide(t,plan,contacts,trails,hits){
-  if(plan.active&&!hits.length)return
-  const first=hits.length?Math.min(...hits.map(h=>h.at)):plan.at
+function goldGuide(g,hidden,plan,contacts,trails,hits){
+  const t=g.time,{field}=plan
+  const wave=pulseWave(g,hidden,{slot:0,field,power:plan.damage,slow:plan.slow,source:field.u?field:undefined})
+  for(const [m,hit] of wave.marks)contacts.set(m,hit)
+  if(plan.active&&!contacts.size)return
+  const first=hits.length?Math.min(...hits.map(h=>h.at)):wave.summary?wave.first:plan.at
   const timer='Arrows '+impactCountdown(first,t)
   const lines=hits.map(h=>{
     h.label=(h.at>first?impactCountdown(h.at,t):'Pulse')+' · '+h.label
@@ -237,6 +241,7 @@ function goldGuide(t,plan,contacts,trails,hits){
     const left=h.left===1?'Last pulse':'Up to '+h.left+' pulses'
     return h.target.hero.name+' · '+h.label+slow+' · '+left
   })
+  if(wave.summary)lines.push(wave.summary)
   const detail=hits.length&&hits.every(h=>h.slow)?' · '+percent(plan.slow)+' slow':''
   return {plan,contacts,trails,hint:timer+detail,description:[timer,...lines].join(' · ')}
 }
@@ -288,7 +293,7 @@ export function blastGuide(g,hidden,preview,flash){
     }
   }
   const hits=[...contacts.values()]
-  if(spec===arrowsOfGold)return goldGuide(t,plan,contacts,trails,hits)
+  if(spec===arrowsOfGold)return goldGuide(g,hidden,plan,contacts,trails,hits)
   if(spec===breeze)return breezeGuide(t,plan,contacts,trails,hits,fan)
   const rates=[...new Set(hits.map(h=>h.slow).filter(Boolean))].sort((a,b)=>b-a)
   const grenade=spec===blowfish

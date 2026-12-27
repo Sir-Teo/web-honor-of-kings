@@ -1,3 +1,5 @@
+import {chill} from './zhaojun.js'
+import {frozenBonus} from './common.js'
 import {adjustedDamage} from './strikes.js'
 import {defenseMultiplier} from './mitigation.js'
 import {towerHitScale} from './structures.js'
@@ -72,7 +74,9 @@ export function advanceLaneShots(g,schedule,tick,at,clock){
   for(const {a,m,b,power,magic,secondary,tempest} of schedule?.get(tick)??[]){
     if(!b.hp||b.invulnerable>at||b.untargetableUntil>at||!magic&&b.immune>at)continue
     const factor=a.kind==='tower'?towerHitScale(m):a.kind==='base'?1:defenseMultiplier(a,m,at,magic,secondary)
-    b.hp=Math.max(0,b.hp-adjustedDamage(g,a,m,power,b.hp,tempest)*factor)
+    const damage=adjustedDamage(g,a,m,power,b.hp,tempest)+frozenBonus(a,b,at)
+    b.hp=Math.max(0,b.hp-damage*factor)
+    if(magic&&a.hero?.id===152)chill(a,b,at)
     if(!b.hp)clock?.explode(b,'homing')
   }
 }

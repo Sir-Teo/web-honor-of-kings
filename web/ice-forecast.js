@@ -1,3 +1,4 @@
+import {pulseWave} from './pulse-aim.js'
 import {blastPreview} from './blast-aim.js'
 import {groundPoint,winterZone,pulsePoint} from './area-aim.js'
 import {activeField} from './pulse-fields.js'
@@ -147,7 +148,11 @@ export function iceGuide(g,hidden,preview=blastPreview(g)){
     }
     contacts.push(hit)
   }
-  if(field?.next&&!contacts.length)return
+  const wave=pulseWave(g,hidden,{slot,field,center,radius,power,at,
+    source:plan.field??(center.kind==='prison'?center:undefined),
+    burst:burst&&{at:release,center:origin,radius:iceBurstRadius,power:iceBurstPower(u)}})
+  if(field?.next&&!contacts.length&&!wave.marks.size)return
+  if(!contacts.length)earliest=wave.first
   const timer=impactCountdown(earliest===Infinity?at:earliest,t)
   let hint=slot===0?'Ice '+timer:slot===1?'Prison '+timer:
     (burst?'Burst '+impactCountdown(release,t)+' · ':'')+'Storm '+timer
@@ -157,8 +162,8 @@ export function iceGuide(g,hidden,preview=blastPreview(g)){
   const description=[hint,...contacts.map(h=>{
     if(h.left&&h.delay>earliest-t+1e-8)h.later=impactCountdown(h.delay,0)
     return h.target.hero.name+' · '+iceCaption(h)
-  })].join(' · ')
-  return {slot,center,radius,drawing:plan.drawing,contacts,trails,hint,description}
+  }),wave.summary].filter(Boolean).join(' · ')
+  return {slot,center,radius,drawing:plan.drawing,contacts,wave:wave.marks,trails,hint,description}
 }
 
 export function icePreview(g,hidden){

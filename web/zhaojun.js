@@ -76,6 +76,19 @@ export function advanceIce(g,u){
   cast.release()
 }
 
+export function freezePrison(g,e){
+  // The freeze bonus only starts after the prison hit. A cleanse on
+  // that same hit has already removed its stun and must also prevent ice.
+  if(e.stun>g.time&&!(e.indomitable>g.time)&&e.hp){
+    const end=g.time+freezeDuration*controlDuration(e,g.time)
+    // Keep the prison's own clock. Another stun can reset stunStart
+    // and an equipment freeze can outlast the prison.
+    e.prisonAt=g.time
+    e.prisonUntil=Math.max(e.prisonUntil||0,Math.min(e.stun,end))
+    e.frozen=Math.max(e.frozen||0,e.prisonUntil)
+  }
+}
+
 export function castIce(g,u,i,at,area,hit){
   const rank=u.ranks[i]-1,ap=u.magic||0
   const damage=frostDamage(rank,ap,i)
@@ -86,16 +99,7 @@ export function castIce(g,u,i,at,area,hit){
   const strike=()=>{
     for(const e of area(at,radius)){
       if(!hit(e,0,i===1?freezeDuration:0,0,false,damage,true))continue
-      // The freeze bonus only starts after the prison hit. A cleanse on
-      // that same hit has already removed its stun and must also prevent ice.
-      if(i===1&&e.stun>g.time&&!(e.indomitable>g.time)&&e.hp){
-        const end=g.time+freezeDuration*controlDuration(e,g.time)
-        // Keep the prison's own clock. Another stun can reset stunStart
-        // and an equipment freeze can outlast the prison.
-        e.prisonAt=g.time
-        e.prisonUntil=Math.max(e.prisonUntil||0,Math.min(e.stun,end))
-        e.frozen=Math.max(e.frozen||0,e.prisonUntil)
-      }
+      if(i===1)freezePrison(g,e)
     }
   }
   function release(){

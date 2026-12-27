@@ -3209,7 +3209,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       if(b.style?.guard&&b.bounds)structureBars.push(b.bounds)
       if(!b.bounds)continue
       const {x,y:barY,width,timer,labels}=b,ctx=hud
-      drawHealth(ctx,b,blastAim?.contacts.get(b.u))
+      drawHealth(ctx,b,iceAim?.wave.get(b.u)??blastAim?.contacts.get(b.u))
       if(timer)fx.time.timer(ctx,timer,x,b.bounds.top,reduced.matches)
       if(b.attribute)attributes.draw(ctx,b)
       if(labels){
@@ -4107,7 +4107,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         groundLabel(ally,'Blast','#ffab98',1.35*s)
       }
     }
-    const ice=iceAim?.contacts
+    const ice=iceAim&&[...iceAim.contacts,...iceAim.wave.values()]
     if(pierce)for(const {target,p,inside} of pierce.trails)markStride(target,p,inside)
     if(pierce||ice?.length||clock?.center||blastAim?.contacts.size||ram?.contacts.size||tempest||whirl||magma?.contacts.length||tremor?.contacts.length||advance?.target){
       const taken=occupied.concat(barControls),labels=fanLabels??[]
@@ -4136,12 +4136,16 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         labels.push({x,y,text,color})
       }
       else if(ice)for(const hit of ice){
+        if(!hit.target.hero){
+          ring(...screen(hit.target),s*.85,hit.color,2)
+          if(hit.target!==game.input.castTarget&&hit.remaining>0)continue
+        }
         const [x,y]=hudPoint(hit.target)
         if(x<0||x>w||y<0||y>h)continue
         const color=hit.lethal?'#ffab98':hit.protection?'#b5d9ec':
           hit.target===game.input.castTarget?'#ffda72':'#9aeaff'
         reserve(x,y)
-        labels.push({x,y,text:iceCaption(hit),color})
+        labels.push({x,y,text:hit.label??iceCaption(hit),color:hit.color??color})
       }
       else if(clock){
         const carrier=clock.target

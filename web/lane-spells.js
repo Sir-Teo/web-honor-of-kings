@@ -1,3 +1,6 @@
+import {freezePrison} from './zhaojun.js'
+import {pendingPulses,lanePulses} from './lane-pulses.js'
+import {frozenBonus} from './common.js'
 import {pendingBlasts,laneBlasts} from './lane-blasts.js'
 import {releasedNote,noteZones,laneNotes} from './lane-notes.js'
 import {shotSchedule,advanceLaneShots} from './lane-projectiles.js'
@@ -27,7 +30,7 @@ const cacheKey=Symbol('Lane spell contacts')
 export function pendingLaneSpells(g,team){
   return g.heroes.some(a=>releasedFan(a,team))||g.warnings.some(w=>releasedWind(w,team))||
     g.fireballs.some(p=>releasedFire(p,team))||g.cinders.some(c=>activeVortex(c,team))||
-    g.notes.some(n=>releasedNote(g,n,team))||pendingTime(g,team)||pendingBlasts(g,team)
+    g.notes.some(n=>releasedNote(g,n,team))||pendingTime(g,team)||pendingBlasts(g,team)||pendingPulses(g,team)
 }
 
 // Trace the whole visible group once per HUD draw. An earlier contact
@@ -49,7 +52,9 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     (p.slot?cinderPath.radius+drift:0)}))
   for(const c of vortices)zones.push({center:c,radius:c.radius+drift})
   const travel=e=>e.kind==='minion'?seconds*(e.flight?flightSpeed:vanguardSpeed):0
-  const blasts=laneBlasts(g,team,seconds,zones,aim)
+  const pulseAim=aim?.slot!=null
+  const blasts=laneBlasts(g,team,seconds,zones,pulseAim?undefined:aim)
+  const pulses=lanePulses(g,team,seconds,zones,pulseAim?aim:undefined)
   const notes=noteZones(g,team,seconds,zones)
   const plan=timeZones(g,team,seconds,zones,travel)
   if(!zones.length&&!winds.length&&!fans.length)return contacts
@@ -77,10 +82,10 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     return units.filter(e=>enemyDistance(a,e,p,r,this.time)>=0)
   }}
   let tick
-  function hit(a,b,power,kind,{stun=0,burn=0,point=a,magic=true}={}){
+  function hit(a,b,power,kind,{stun=0,burn=0,point=a,magic=true,burst=false,freeze=false}={}){
     const at=frame.time,m=b.original
     if(b.invulnerable>at)return false
-    if(b.shroud>at){
+    if(!burst&&b.shroud>at){
       b.shroud=0
       b.invulnerable=shroudGuardEnd(at)
       return false
@@ -90,18 +95,20 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     if(m.kind==='minion'&&!m.teleportGuards&&!g.practice?.guard.has(m)){
       if(stun&&!(b.indomitable>at))b.stun=Math.max(b.stun,advanceTime(at,stun*controlDuration(b,at)))
       if(burn)power+=addBurning(b,at,burn)
-      b.hp=Math.max(0,b.hp-minionSpellDamage(g,a,m,power,at,magic,b.hp,point))
+      const bonus=frozenBonus(a,b,at)
+      b.hp=Math.max(0,b.hp-minionSpellDamage(g,a,m,power,at,magic,b.hp,point,bonus))
+      if(freeze)freezePrison(frame,b)
       if(!contacts.has(m))contacts.set(m,[])
-      contacts.get(m).push({a,tick,kind,power,point,magic})
+      contacts.get(m).push({a,tick,kind,power,point,magic,freezeEnd:freeze?b.frozen:undefined})
       if(!b.hp)clock?.explode(b,kind)
     }
     return true
   }
-  const schedule=(blasts||notes.length||plan?.shots.length||plan?.carriers.length)&&g.shots.length?shotSchedule(g,team,bodies):null
+  const schedule=(pulses||blasts||notes.length||plan?.shots.length||plan?.carriers.length)&&g.shots.length?shotSchedule(g,team,bodies):null
   const clock=plan&&laneTime(plan,frame,bodies,hit,schedule)
   const chain=notes.length?laneNotes(g,notes,bodies,frame,hit):null
   const fields=winds.map(w=>({w,seen:visits(w.struck),last:impactTime(g.time,w.lastScan-g.time)}))
-  const lastField=Math.max(blasts?.last??0,...fields.map(f=>f.last))
+  const lastField=Math.max(pulses?.last??0,blasts?.last??0,...fields.map(f=>f.last))
   const throws=fans.map(a=>{
     const caster=Object.create(a)
     caster.fan={...a.fan,seen:visits(a.fan.seen),hit:(b,m,stun,slow,pure,power)=>hit(a,b,power,'fan',{point:{x:caster.x,y:caster.y}})}
@@ -130,6 +137,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
       !frame.fireballs.length&&!frame.cinders.length&&!throws.some(t=>t.caster.fan))break
     if(march&&tick>lead)march.step(tick-1)
     clock?.fuses()
+    pulses?.resolve(frame,hit)
     blasts?.resolve(frame,hit,blasts.sun)
     for(const {w,seen,last} of fields){
       if(frame.time+1e-8<w.at||frame.time>last)continue

@@ -212,3 +212,34 @@ if(process.env.GOLD_SWEEP)test('Gold highlights, damage and next contact over op
   }
   assert.deepEqual(stats,{cases:720,hits:571,late:146,missed:0,falseHits:0,wrongPoint:0})
 })
+
+test('wave labels show the next eligible pulse for each soldier and follow the field after release',()=>{
+  const {g,u,hold,guide,release,step}=practice('solo')
+  const {center}=hold().plan
+  const add=hp=>Object.assign(g.add(1,'minion',center,2000,1,1),{hp,speed:0,lane:u.lane})
+  const low=add(30),late=add(90),high=add(900),guard=add(50)
+  late.untargetableUntil=.81
+  guard.invulnerable=.81
+  const shown=guide()
+  assert.match(shown.description,/3 minions · 2 KO/)
+  assert.equal(shown.contacts.get(low).label,'Pulse · KO')
+  assert.equal(shown.contacts.get(late).at,32/30)
+  assert.equal(shown.contacts.has(guard),false)
+  assert.equal(guide(new Set([low])).contacts.has(low),false)
+  release()
+  u.ranks[0]++
+  step(24)
+  assert.equal(low.hp,0)
+  assert.equal(high.hp,shown.contacts.get(high).remaining)
+  assert.equal(late.hp,90)
+  assert.equal(guard.hp,50)
+  const next=guide()
+  assert.equal(next.contacts.get(late).at,32/30)
+  assert.equal(next.contacts.get(high).at,39/30)
+  assert.equal(next.contacts.get(guard).remaining,0)
+  step(8)
+  assert.equal(late.hp,0)
+  step(7)
+  assert.equal(guard.hp,0)
+  assert.equal(high.hp,next.contacts.get(high).remaining)
+})

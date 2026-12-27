@@ -1,3 +1,4 @@
+import {frozenBonus} from './common.js'
 import {homingWait} from './projectiles.js'
 import {staffWindup,advanceExecutes,advanceFrames} from './wukong.js'
 import {whirlContacts} from './whirl-contacts.js'
@@ -91,7 +92,7 @@ export function laneContacts(g,u,m,d,t=g.time){
 
 // Match.tick resolves each list in this order. Older shots win ties.
 const motion=0,queue=1,fan=2,wave=3,feather=4,fire=5,daji=6,note=7,timeShot=8,strafe=9,ordnance=10,oak=11,homing=12
-const spellOrder={wind:queue,fuse:queue,sun:queue,fan,fire,note,timeShot,ordnance,homing}
+const spellOrder={wind:queue,fuse:queue,sun:queue,pulse:queue,fan,fire,note,timeShot,ordnance,homing}
 function phase(u,contacts){
   if(!contacts.early)return homing
   switch(u.hero.id){
@@ -107,12 +108,12 @@ function phase(u,contacts){
 function project(g,u,m,at,shots,delay,windup=g){
   // Only mitigation uses the local copy. Target selection and effects
   // such as Kaizer's isolation must still recognize the original unit.
-  const defender=shots.some(s=>s.spell)?Object.create(m):m
+  const defender=shots.some(s=>s.spell||s.freezeEnd)?Object.create(m):m
   let index=0,hearts
   function incoming(i,hp){
     let total=0
     while(index<shots.length&&shots[index].tick<=at[i]+delay){
-      const {a,power,scale,tempest,magic,time,spell,point,advance,pure}=shots[index++]
+      const {a,power,scale,tempest,magic,time,spell,point,advance,pure,freezeEnd}=shots[index++]
       if(pure){total+=power;continue}
       // Check the live 15% threshold after earlier allied fire and any
       // previous hits in our own burst. Executions bypass armor.
@@ -127,7 +128,9 @@ function project(g,u,m,at,shots,delay,windup=g){
         hearts.add(spell.struck)
       }
       const factor=magic?defenseMultiplier(a,defender,time,true):scale
-      total+=adjustedDamage(point?{time,paths:g.paths}:g,a,m,amount,hp-total,tempest,point)*factor
+      const adjusted=adjustedDamage(point?{time,paths:g.paths}:g,a,m,amount,hp-total,tempest,point)
+      total+=(adjusted+frozenBonus(a,defender,time))*factor
+      if(freezeEnd)defender.frozen=freezeEnd
       if(spell)captivate(defender,time,spell.reduction)
     }
     return total
@@ -151,7 +154,7 @@ export function laneForecast(g,u,m,d,start=0,previews){
     windup.tickStart=windup.time-1/tickRate
   }
   let contacts,shots
-  function record(a,n,order,power,{magic=false,secondary=false,tempest,spell,point,advance,pure}={}){
+  function record(a,n,order,power,{magic=false,secondary=false,tempest,spell,point,advance,pure,freezeEnd}={}){
     contacts??=laneContacts(windup,u,m,d)
     if(!contacts)return
     const tick=n+Number(order>phase(u,contacts))-start
@@ -163,7 +166,7 @@ export function laneForecast(g,u,m,d,start=0,previews){
     if(a.kind==='tower')scale=towerHitScale(m)
     else if(a.kind!=='base'&&!magic&&!pure)scale=defenseMultiplier(a,m,at,false,secondary)
     shots??=[]
-    shots.push({tick,n,order,a,power,scale,tempest,magic,time:at,spell,point,advance,pure})
+    shots.push({tick,n,order,a,power,scale,tempest,magic,time:at,spell,point,advance,pure,freezeEnd})
   }
   function swing(s){
     laneSwing(g,m,s,hit=>record(s.u,ticks(hit.at-g.time),homing,hit.power,{
@@ -205,7 +208,7 @@ export function laneForecast(g,u,m,d,start=0,previews){
       const limit=start+contacts.at.at(-1)+(start?0:waitTicks)
       const hits=laneSpellContacts(g,u.team,limit,previews).get(m)
       if(hits)for(const hit of hits)
-        record(hit.a,hit.tick,spellOrder[hit.kind],hit.power,{magic:hit.magic,point:hit.point})
+        record(hit.a,hit.tick,spellOrder[hit.kind],hit.power,{magic:hit.magic,point:hit.point,freezeEnd:hit.freezeEnd})
     }
   }
   for(const p of g.thunderWaves){
@@ -298,7 +301,7 @@ export function laneForecast(g,u,m,d,start=0,previews){
     }
   }
   if(!shots){
-    if(m.captivated>windup.time)contacts??=laneContacts(windup,u,m,d)
+    if(m.captivated>windup.time||u.hero.id===152&&m.frozen>windup.time)contacts??=laneContacts(windup,u,m,d)
     const {damage}=forecastDamage(windup,m,u,m.hp,contacts)
     return {hp:m.hp,damage,wait:false}
   }

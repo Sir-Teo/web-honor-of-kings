@@ -1,0 +1,66 @@
+import {activeField,groundPulse,nextScan} from './pulse-fields.js'
+import {slowFeather} from './garuda.js'
+import {chill,freezeDuration} from './zhaojun.js'
+import {impactTime} from './match-clock.js'
+
+const active=(f,team)=>groundPulse(f)&&f.u.team===team&&activeField(f)
+const prison=(w,team)=>w.kind==='prison'&&w.strike?.u.team===team&&
+  w.strike.u.life===w.strike.life&&!w.strike.u.retired
+
+export function pendingPulses(g,team){
+  return !g.replay&&(g.pulseFields.some(f=>active(f,team))||g.warnings.some(w=>prison(w,team)))
+}
+
+// Copy only the upcoming scans. Read repeat deadlines from the original
+// life once, then spend visits on private bodies, even when a hit is blocked.
+export function lanePulses(g,team,seconds,zones,aim){
+  if(g.replay)return
+  const end=g.time+seconds+1e-8,events=[]
+  function add(field,u,slot,power,slow,mark){
+    const {times,next,stride,radius}=field
+    if(times[next]>end)return
+    const visits=new Map()
+    zones.push({center:field,radius})
+    for(let i=next;i<times.length&&times[i]<=end;i++){
+      events.push({at:times[i],start:field.show==null?Infinity:field.show-(field.warning||0),center:field,u,slot,power,slow,radius,mark,
+        eligible(b){
+          const first=visits.get(b)??nextScan(b.original,field)
+          if(i<first)return false
+          visits.set(b,i+stride)
+          return true
+        }})
+    }
+  }
+  function single(z){
+    if(z.at>end)return
+    zones.push(z)
+    events.push(z)
+  }
+  for(const f of g.pulseFields)if(active(f,team))
+    add(f,f.u,f.slot,f.power,f.slow,aim?.source===f?aim.mark:undefined)
+  for(const w of g.warnings)if(prison(w,team))
+    single({at:impactTime(g.time,w.at-g.time),start:w.start,center:w,radius:w.radius,
+      u:w.strike.u,power:w.strike.power(),slot:1,mark:aim?.source===w?aim.mark:undefined})
+  if(aim&&!aim.source){
+    if(aim.burst)single({...aim.burst,u:aim.u,slot:-1,mark:aim.mark,start:Infinity})
+    if(aim.field)add(aim.field,aim.u,aim.slot,aim.power,aim.slow,aim.mark)
+    else single({...aim,start:aim.slot===0?-Infinity:Infinity})
+  }
+  if(!events.length)return
+  events.sort((a,b)=>a.at-b.at||a.start-b.start)
+  let index=0
+  function resolve(frame,hit){
+    while(index<events.length&&events[index].at<=frame.time+1e-8){
+      const z=events[index++],{u,slot}=z
+      for(const b of frame.enemies(u,z.radius,z.center)){
+        if(b.kind!=='minion'||z.eligible&&!z.eligible(b))continue
+        const hp=b.hp
+        if(!hit(u,b,z.power,'pulse',{stun:slot===1?freezeDuration:0,freeze:slot===1,burst:slot===-1}))continue
+        if(u.hero.id===110)slowFeather(frame,b,z.slow)
+        else chill(u,b,frame.time)
+        if(hp>b.hp)z.mark?.(b,hp,z.at,slot)
+      }
+    }
+  }
+  return {last:events.at(-1).at,resolve}
+}
