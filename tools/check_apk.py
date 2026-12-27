@@ -11,6 +11,20 @@ APK = Path('HonorOfKings-12.1.1.10-EN.apk')
 APK_SHA256 = 'a72ebfe064f77393bdabe2ed1bece0b9dc65e97ca8ea0ac542d3783d3ca6b1e4'
 
 
+def read_metadata(data):
+    # json.loads would otherwise keep only the last declaration, before
+    # source_index has a chance to detect conflicting records or hashes.
+    def unique_fields(pairs):
+        obj = {}
+        for field, value in pairs:
+            if field in obj:
+                raise ValueError(f'Duplicate APK metadata key: {field!r}')
+            obj[field] = value
+        return obj
+
+    return json.loads(data, object_pairs_hook=unique_fields)
+
+
 def check_derived(name, source, manifest):
     # A derived asset can precede its source. The main loop validates every
     # referenced record's key, package and digest, regardless of their order.
@@ -74,7 +88,7 @@ def module_sources():
     result = subprocess.run(['node', script], stdout=subprocess.PIPE)
     if result.returncode:
         raise ValueError('Could not read JavaScript APK sources')
-    return json.loads(result.stdout)
+    return read_metadata(result.stdout)
 
 
 def verify(apk, packages):
@@ -101,7 +115,7 @@ if __name__ == '__main__':
                         help='also check action and control sources in web/assets/*.js (requires Node.js)')
     args = parser.parse_args()
     try:
-        packages = source_index(json.loads(Path('web/assets/sources.json').read_bytes()),
+        packages = source_index(read_metadata(Path('web/assets/sources.json').read_bytes()),
                                 module_sources() if args.include_exports else None)
         count = sum(map(len, packages.values()))
         if args.manifest_only:

@@ -9,17 +9,27 @@ export async function moduleSources(){
   const records={}
   for(const file of readdirSync(assets).filter(name=>name.endsWith('.js'))){
     const module=await import(new URL(file,assets))
-    for(const [name,data] of Object.entries(module)){
-      const sources=name.endsWith('Sources')?data:data?.sources
-      if(sources!==undefined)visit(file+'#'+name,sources)
-    }
+    collectSources(records,file,module)
   }
   return records
+}
+
+export function collectSources(records,file,module){
+  for(const [name,data] of Object.entries(module)){
+    if(name.endsWith('Sources'))visit(file+'#'+name,data)
+    else if(data&&Object.hasOwn(data,'sources'))visit(file+'#'+name,data.sources)
+  }
+
+  function add(path,source){
+    // A dotted key can otherwise overwrite a nested path with the same name.
+    if(Object.hasOwn(records,path))throw Error('Duplicate APK source path: '+path)
+    records[path]=source
+  }
 
   function visit(path,entry){
     if(!entry||typeof entry!=='object'||!Object.keys(entry).length)throw Error('Invalid APK sources in '+path)
     if('key' in entry||'sha256' in entry||'package' in entry){
-      records[path]=entry
+      add(path,entry)
       return
     }
     for(const [key,value] of Object.entries(entry)){
@@ -27,7 +37,7 @@ export async function moduleSources(){
       if(typeof value==='string'){
         // joystick.py and battle_info.py also read the English string table.
         const english=key==='3cd364534e742e9d'&&(path==='joystick.js#joystickSources'||path==='battle-info.js#infoSources')
-        records[name]={key,sha256:value,package:english?'2000000000':'0'}
+        add(name,{key,sha256:value,package:english?'2000000000':'0'})
       }else visit(name,value)
     }
   }

@@ -1,5 +1,6 @@
 """Run with .work/env/bin/python tests/check-apk.py. No reference APK required."""
 from hashlib import sha256
+import json
 from pathlib import Path
 from struct import pack, pack_into
 import subprocess
@@ -42,6 +43,24 @@ def write_group(archive, group, payload):
 
 
 class CheckApk(unittest.TestCase):
+    def test_cli_rejects_shadowed_source_names_and_fields(self):
+        record = json.dumps(RECORD)
+        other = json.dumps(dict(RECORD, sha256='b'*64))
+        with TemporaryDirectory() as folder:
+            manifest = Path(folder)/'web/assets/sources.json'
+            manifest.parent.mkdir(parents=True)
+            for field, text in [
+                ('sprite', '{"sprite":' + record + ',"sprite":' + other + '}'),
+                ('sha256', '{"sprite":{"sha256":"' + 'b'*64 + '",' + record[1:] + '}'),
+                ('key', r'{"sprite":{"\u006bey":"invalid",' + record[1:] + '}'),
+            ]:
+                with self.subTest(field=field):
+                    manifest.write_text(text)
+                    run = subprocess.run([sys.executable, Path(check_apk.__file__).resolve(), '--manifest-only'],
+                                         cwd=folder, capture_output=True, text=True)
+                    self.assertNotEqual(run.returncode, 0)
+                    self.assertIn(f'Duplicate APK metadata key: {field!r}', run.stderr)
+
     def test_manifest(self):
         index = check_apk.source_index({'a': RECORD, 'b': RECORD, 'crop': {'atlas': 'a'}})
         self.assertEqual(list(index['0']), [KEY])

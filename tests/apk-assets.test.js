@@ -1,11 +1,25 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {moduleSources} from '../tools/apk-sources.mjs'
+import {collectSources,moduleSources} from '../tools/apk-sources.mjs'
 
 const assets=new URL('../web/assets/',import.meta.url)
 const read=name=>readFileSync(new URL(name,assets))
 const manifest=JSON.parse(read('sources.json'))
+
+test('flat and nested APK sources cannot overwrite one another',()=>{
+  const key='0123456789abcdef'
+  const flat={['group.'+key]:{key,sha256:'a'.repeat(64)}}
+  const nested={group:{[key]:'b'.repeat(64)}}
+  for(const sources of [{...flat,...nested},{...nested,...flat}])
+    assert.throws(()=>collectSources({},'sample.js',{actions:{sources}}),
+      /Duplicate APK source path: sample\.js#actions\.group\.0123456789abcdef/)
+})
+
+test('explicitly undefined APK source declarations cannot silently disappear',()=>{
+  for(const module of [{inputSources:undefined},{actions:{sources:undefined}}])
+    assert.throws(()=>collectSources({},'sample.js',module),/Invalid APK sources in sample\.js#/)
+})
 
 test('exported PNGs retain their APK crop dimensions, including rotated sprites',()=>{
   for(const [name,{atlas,stream,rect,rotation=0}] of Object.entries(manifest)){
