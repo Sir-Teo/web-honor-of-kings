@@ -93,6 +93,24 @@ export function oakTargets(g,u,v,origin=u,from=oakPath.spawn-oakPath.front,to=oa
   return piercingTargets(g,u,origin,v,{lo:from,hi:to,width:oakPath.radius},seen,true)
 }
 
+// Trace only the remaining sweep. Between release and the child action's
+// first movement the muzzle is fixed but the box cannot hit yet.
+export function oakContact(g,p,h,team){
+  if(p.done||p.seen.has(h))return
+  const {spawn,front,speed,radius}=oakPath
+  const x=h.x-p.x,y=h.y-p.y,d=x*p.v.x+y*p.v.y
+  if(d< -front-1e-8||d>p.reach-p.distance+front+1e-8||Math.abs(x*p.v.y-y*p.v.x)>radius+1e-8)return
+  let count=p.seen.size
+  for(const e of oakTargets(g,p.u,p.v,p.origin,spawn+p.distance-front,spawn+p.reach+front,p.seen)){
+    if(g.concealed(e,team))continue
+    if(e===h){
+      const delay=Math.max(0,p.flyAt-g.time)
+      return {wait:delay+Math.max(0,d-front)/speed,power:p.damage*oakScale(count)}
+    }
+    count++
+  }
+}
+
 export function advanceYu(g){
   for(const u of g.heroes){
     if(u.vault)advanceVault(g,u)

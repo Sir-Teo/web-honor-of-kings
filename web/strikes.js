@@ -25,6 +25,7 @@ import {iceDamage,iciclesReady} from './zhaojun.js'
 import {frozenBonus} from './common.js'
 import {frozenBreathDamage,echoDamage} from './magic-items.js'
 import {defenseMultiplier} from './mitigation.js'
+import {advanceTime,tickRate} from './match-clock.js'
 
 // Inspect the next attack without rolling a crit, advancing a passive or
 // consuming a buff. Additional weapon effects require a landed hit first.
@@ -103,19 +104,22 @@ export function lastHitDamage(g,v,u=g.player,hp=v.hp){
 // Incoming damage is indexed by contact, not by damage component. Keep
 // the first strike's item procs together. A later allied shot can lower
 // the next HP threshold, steal the kill, or arrive after our lethal hit.
-export function forecastDamage(g,v,u,hp,between){
+export function forecastDamage(g,v,u,hp,{between,defender=v,at,delay=0}={}){
   const t=g.time
   if(!u.hp||hp<=0||v.team===u.team||v.kind!=='minion'||v.invulnerable>t||g.winner!==null)return {hp,damage:0}
   // Keep a local running balance. The first contact can put the target
   // below half HP for Siege Breaker and add a Tempest stack before the
   // weapon damage or remaining hits. Never modify a live unit to preview.
-  let damage=0,tempest=tempestStacks(u,t)
+  let damage=0,tempest=tempestStacks(u,t),index=0
   attackParts(g,u,v,hp,(power,magic,secondary,pure)=>{
     if(!power)return
     if(pure){damage+=power;return}
     const adjusted=adjustedDamage(g,u,v,power,hp-damage,tempest)
-    damage+=(adjusted+frozenBonus(u,v,t))*defenseMultiplier(u,v,t,magic,secondary)
+    // Captivate can expire between a volley’s first and last contacts.
+    const time=magic&&at?advanceTime(t,(at[index]+delay)/tickRate):t
+    damage+=(adjusted+frozenBonus(u,v,t))*defenseMultiplier(u,defender,time,magic,secondary)
   },i=>{
+    index=i
     if(!between||!i)return true
     if(damage>=hp)return false
     hp-=between(i,hp-damage)

@@ -24,12 +24,10 @@ import {cinderContact,cinderFrames,inCinders} from './cinder-contacts.js'
 import {dajiContact} from './daji-contacts.js'
 import {repeatRate} from './cai-yan.js'
 import {fieldDamage,fieldBlast,bombHit} from './sun-bin.js'
-import {oakTargets} from './consort-yu.js'
-import {oakPath,oakScale} from './yu-timing.js'
+import {oakContact} from './consort-yu.js'
 import {airBomb,blowfish} from './projectiles.js'
 
 export const horizon=.9
-const along=(p,e)=>(e.x-p.x)*p.v.x+(e.y-p.y)*p.v.y
 
 export function echoThreat(g,h,shot,at,from,struck){
   return echoContact(g,h,shot,at,h.team,from,struck,g.time+horizon)
@@ -251,16 +249,8 @@ export function skillThreats(g,h,add){
   }
   if(g.oakBolts.length)for(const p of g.oakBolts){
     if(p.flyAt>t||p.seen.has(h)||!visible(p))continue
-    const {spawn,front,speed}=oakPath
-    let count=p.seen.size
-    for(const e of oakTargets(g,p.u,p.v,p.origin,spawn+p.distance-front,spawn+p.reach+front,p.seen)){
-      if(hidden.has(e))continue
-      if(e===h){
-        hit(p,Math.max(0,along(p,h)-front)/speed,p.damage*oakScale(count),0)
-        break
-      }
-      count++
-    }
+    const contact=oakContact(g,p,h,h.team)
+    if(contact)hit(p,contact.wait,contact.power,0)
   }
   if(g.sunArrows.length)for(const p of g.sunArrows){
     if(!visible(p))continue

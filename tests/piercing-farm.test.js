@@ -289,3 +289,193 @@ test('Volley checks Siege Breaker between shafts and only its primary gains Temp
     assert.ok(Math.abs(m.hp-hp)<1e-7,[primary,m.hp,hp].join(' '))
   }
 })
+
+function castLane({g,a,m},slot=0){
+  a.ranks=[1,1,1]
+  g.sample=values=>values.includes(m)?m:values.at(-1)
+  assert.ok(g.cast(a,slot,{x:1,y:0,distance:6}))
+}
+
+for(const [name,id,slot,release,impact] of [
+  ['Oak Bolt',174,0,20,25],['Soul Impact',109,0,11,18],['charm',109,1,8,20]
+]){
+  test(name+' switches the helmet and bot on release, keeping manual aim and the actual gold award',()=>{
+    const state=scene(id)
+    const {a,g,u,m,other,step,forecast}=state
+    other.y=53
+    castLane(state,slot)
+    step(release-1)
+    assert.equal(lastHitGuide(g).unit,m)
+    assert.equal(forecast().hp,m.hp)
+    step()
+    assert.ok(forecast().hp<=0)
+    assert.equal(lanePlan(g,u,m).target,other)
+    assert.equal(lastHitGuide(g).unit,other)
+    assert.equal(lastHitHint(g,m),false)
+    g.input.hover=m
+    assert.equal(g.auxiliaryTarget('minion'),m)
+    g.input.hover=null
+    a.stun=g.time+1
+    const {unit,gold}=lastHitGuide(g)
+    g.attack(u,unit)
+    step(impact-release-1)
+    assert.equal(m.hp,36)
+    step()
+    assert.equal(m.hp,0)
+    step(12)
+    assert.equal(other.hp,0)
+    assert.deepEqual(g.fx.filter(f=>f.lastHit).map(f=>f.text),['+'+gold+'g'])
+  })
+
+  test(name+' excludes interrupted draws, retired casters and enemy projectiles',()=>{
+    const state=scene(id)
+    const {g,a,m,step,forecast}=state
+    castLane(state,slot)
+    step(release-1)
+    a.silence=g.time+1
+    step(2)
+    assert.equal(g.oakBolts.length+g.dajiShots.length,0)
+    assert.equal(forecast().hp,m.hp)
+    const next=scene(id)
+    castLane(next,slot)
+    next.step(release)
+    next.a.retired=true
+    assert.equal(next.forecast().hp,next.m.hp)
+    next.a.retired=false
+    next.a.team=next.m.team
+    assert.equal(next.forecast().hp,next.m.hp)
+  })
+}
+
+test('Oak Bolt counts visible units ahead in travel order, remembers contacts and caps the damage loss',()=>{
+  const hits=[]
+  for(const count of [0,1,2,4,5]){
+    const state=scene(174)
+    const {g,m,a,step,minion,forecast}=state
+    m.hp=m.max
+    const line=Array.from({length:count},(_,i)=>minion(a.x+5-i,50,5000))
+    minion(m.x+.25,50,5000)
+    castLane(state)
+    step(20)
+    const p=g.oakBolts[0]
+    assert.ok(p.flyAt>g.time)
+    const hp=forecast().hp
+    hits.push(m.hp-hp)
+    assert.equal(p.seen.size,0)
+    const concealed=g.concealed.bind(g)
+    g.concealed=(e,team)=>line.includes(e)&&team===a.team||concealed(e,team)
+    assert.ok(Math.abs(m.hp-forecast().hp-hits[0])<1e-7)
+    g.concealed=concealed
+    step(4)
+    assert.equal(forecast().hp,hp)
+    step()
+    assert.ok(p.seen.has(m))
+    assert.ok(Math.abs(m.hp-hp)<1e-7)
+    assert.equal(forecast().hp,m.hp)
+  }
+  assert.deepEqual(hits.map(d=>Math.round(100*d/hits[0])),[100,85,70,40,40])
+})
+
+test('the edges of both released waves agree with the match after the caster moves',()=>{
+  for(const [id,width] of [[174,1],[109,2.25]])for(const miss of [false,true]){
+    const state=scene(id)
+    const {a,m,forecast,step}=state
+    m.hp=m.max
+    m.y+=width+(miss?.001:0)
+    castLane(state)
+    step(id===174?20:11)
+    a.y+=5
+    const hp=forecast().hp
+    assert.equal(hp===m.hp,miss)
+    step(10)
+    assert.ok(Math.abs(hp-m.hp)<1e-7)
+  }
+})
+
+test('only launched hearts count, with one repeat penalty per cast and Captivate after each hit',()=>{
+  const state=scene(109)
+  const {g,m,step,forecast}=state
+  m.hp=m.max
+  m.baseDefense.resist=270
+  castLane(state,2)
+  step(2)
+  assert.equal(forecast(15).hp,m.hp)
+  step()
+  const first=forecast(15).hp
+  assert.ok(first<m.hp)
+  step(12)
+  assert.equal(g.dajiShots.length,5)
+  const seed=g.seed
+  const all=forecast(15).hp
+  assert.ok(all<first)
+  assert.equal(g.seed,seed)
+  assert.equal(g.dajiShots[0].struck.size,0)
+  assert.ok(!m.captivated)
+  step()
+  assert.ok(Math.abs(first-m.hp)<1e-7)
+  assert.ok(Math.abs(all-forecast(15).hp)<1e-7)
+  assert.equal(m.stacksMagic,1)
+  step(12)
+  assert.equal(m.stacksMagic,3)
+  assert.ok(Math.abs(all-m.hp)<1e-7)
+})
+
+test('a heart loses its lock when a minion respawns, while a released wave can strike a new life',()=>{
+  for(const slot of [0,1,2]){
+    const state=scene(109)
+    const {m,step,forecast}=state
+    castLane(state,slot)
+    step([11,8,3][slot])
+    m.life++
+    assert.equal(forecast(2).hp===m.hp,slot!==0)
+  }
+})
+
+test('Captivate can lower resistance between icicles without altering the target during preview',()=>{
+  const state=scene(109,152)
+  const {u,g,m,step,forecast}=state
+  m.hp=m.max
+  m.baseDefense.resist=200
+  u.hits=2
+  castLane(state,1)
+  step(8)
+  const expected=forecast()
+  assert.ok(expected.damage>lastHitDamage(g,m))
+  assert.ok(!m.captivated)
+  g.attack(u,m)
+  step(15)
+  assert.ok(Math.abs(expected.hp-expected.damage-m.hp)<1e-7)
+})
+
+test('Consort Yu’s second basic bolt only contributes after leaving her right hand',()=>{
+  const {g,a,m,forecast,step}=scene(174)
+  m.hp=m.max
+  a.nextBolt=3
+  g.attack(a,m)
+  const left=forecast().hp
+  step(3)
+  assert.equal(forecast().hp,left)
+  step()
+  const both=forecast().hp
+  assert.ok(both<left)
+  step()
+  assert.ok(Math.abs(left-m.hp)<1e-7)
+  step(4)
+  assert.ok(Math.abs(both-m.hp)<1e-7)
+})
+
+test('Captivate expires on the contact tick, including between queued icicles',()=>{
+  for(const player of [110,152,537])for(const start of [0,4]){
+    const {g,u,d,m,step,forecast}=scene(109,player)
+    Object.assign(u,{hits:2,thunderHit:5})
+    Object.assign(m,{hp:m.max,stacksMagic:3,resistPerStack:72,captivated:(start+11)/tickRate})
+    m.baseDefense.resist=270
+    const {at}=laneContacts(g,u,m,d)
+    const expected=forecast(start)
+    assert.equal(m.stacksMagic,3)
+    step(start)
+    g.attack(u,m)
+    step(at.at(-1))
+    assert.ok(Math.abs(expected.damage-(m.max-m.hp))<1e-7)
+  }
+})

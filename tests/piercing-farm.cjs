@@ -3,7 +3,7 @@ const {launchChrome}=require('./launch-browser.cjs')
 const webgl=process.env.WEBGL==='1'
 
 async function check(browser,width,height,id,legacy=false){
-  const touch=width<1000
+  const touch=width<1000,spell=id===174||id===109
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
   p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
@@ -15,7 +15,7 @@ async function check(browser,width,height,id,legacy=false){
   await p.route('**/game.js',async route=>{
     const response=await route.fetch()
     const body=(await response.text()).replace('matchTeams(pick,pool)',
-      '[[169,'+id+',166,184,167],[118,152,174,105,142]].map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
+      '[[169,'+id+',166,184,167],[118,152,153,105,142]].map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
     await route.fulfill({response,body})
   })
   await p.route('**/battle.js',async route=>{
@@ -55,7 +55,7 @@ async function check(browser,width,height,id,legacy=false){
     window.caster=creep(53,49,38,49)
     window.other=creep(47,52,50,42)
     window.ally=game.heroes[1]
-    Object.assign(ally,{x:47,y:49,barrage:ally.hero.id===112})
+    Object.assign(ally,{x:47,y:49,barrage:ally.hero.id===112,ranks:[1,1,1]})
     window.primary=caster
     if(ally.hero.id===537){
       window.primary=creep(53,49.7,600,42)
@@ -68,18 +68,20 @@ async function check(browser,width,height,id,legacy=false){
   const step=n=>p.evaluate(n=>{
     advance(n)
     return {white,labels,desc:document.querySelector('#lastHit').getAttribute('aria-description'),
-      flying:game.shots.filter(s=>s.thunder).length+game.strafes.length+game.feathers.filter(f=>!f.hand).length}
+      flying:game.shots.filter(s=>s.thunder).length+game.strafes.length+game.feathers.filter(f=>!f.hand).length+
+        game.oakBolts.length+game.dajiShots.filter(s=>!s.drawing).length}
   },n)
   const capture=async name=>{
     if(process.env.CAPTURE)await p.screenshot({path:'.work/farm-'+name+'-'+width+'.png'})
   }
   assert.equal(await p.locator('canvas[data-layer=ground]').count(),Number(webgl))
-  await p.evaluate(()=>game.attack(ally,primary))
+  if(spell)assert.ok(await p.evaluate(()=>game.cast(ally,0,{x:1,y:0,distance:6})))
+  else await p.evaluate(()=>game.attack(ally,primary))
   let info=await step(1)
   assert.equal(info.flying,0)
   assert.equal(info.white,2,JSON.stringify(info))
   assert.deepEqual(info.labels,['Last hit · 63g'])
-  for(let i=0;i<8&&!info.flying;i++)info=await step(1)
+  for(let i=0;i<8&&!info.flying;i++)info=await step(spell?3:1)
   assert.equal(info.flying,1)
   assert.equal(info.white,1,JSON.stringify(info))
   assert.deepEqual(info.labels,['Last hit · 54g'])
@@ -101,8 +103,8 @@ async function check(browser,width,height,id,legacy=false){
 ;(async()=>{
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
-    const screens=webgl?[[844,390,110],[896,414,537,true]]:
-      [[320,568,537],[390,844,110],[740,320,112],[1280,720,112],[412,915,537,true]]
+    const screens=webgl?[[844,390,110],[896,414,537,true],[812,375,109]]:
+      [[320,568,537],[390,844,110],[740,320,112],[1280,720,112],[412,915,537,true],[360,800,174],[932,430,109]]
     for(const args of screens)await check(browser,...args)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

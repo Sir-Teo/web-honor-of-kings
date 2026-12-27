@@ -9,6 +9,9 @@ import {rangedTiming,rangedImpact,icicles,yuImpact} from './ranged.js'
 import {structure} from './melee-area.js'
 import {meleeTiming} from './melee.js'
 import {featherImpact,featherContact,featherSpeed} from './garuda.js'
+import {oakContact} from './consort-yu.js'
+import {dajiContact} from './daji-contacts.js'
+import {captivate,repeatHeart} from './daji.js'
 import {waveContact,echoContact} from './thunder-contacts.js'
 import {tempestStacks,gainTempest} from './item-effects.js'
 import {thunderImpact} from './devara.js'
@@ -77,9 +80,8 @@ export function laneContacts(g,u,m,d,t=g.time){
   return {early:id===110||id===114&&u.slam>t,at:[ticks(delay)]}
 }
 
-// Match.tick resolves hero motion, queued strikes, thunder waves,
-// feathers, Strafe, then homing shots. Older shots win within a list.
-const motion=0,queue=1,wave=2,feather=3,strafe=4,homing=5
+// Match.tick resolves each list in this order. Older shots win ties.
+const motion=0,queue=1,wave=2,feather=3,daji=4,strafe=5,oak=6,homing=7
 function phase(u,contacts){
   if(!contacts.early)return homing
   switch(u.hero.id){
@@ -93,17 +95,28 @@ function phase(u,contacts){
 // Resolve incoming damage in contact order. Siege Breaker checks HP on
 // each shaft, including when our own previous strike crossed half health.
 function project(g,u,m,at,shots,delay,windup=g){
-  let index=0
+  // Only mitigation uses the local copy. Target selection and effects
+  // such as Kaizer's isolation must still recognize the original unit.
+  const defender=shots.some(s=>s.spell)?Object.create(m):m
+  let index=0,hearts
   function incoming(i,hp){
     let total=0
     while(index<shots.length&&shots[index].tick<=at[i]+delay){
-      const {a,power,scale,tempest}=shots[index++]
-      total+=adjustedDamage(g,a,m,power,hp-total,tempest)*scale
+      const {a,power,scale,tempest,magic,time,spell}=shots[index++]
+      let amount=power
+      if(spell?.i===2){
+        hearts??=new Set()
+        if(spell.struck.has(m)||hearts.has(spell.struck))amount*=repeatHeart
+        hearts.add(spell.struck)
+      }
+      const factor=magic?defenseMultiplier(a,defender,time,true):scale
+      total+=adjustedDamage(g,a,m,amount,hp-total,tempest)*factor
+      if(spell)captivate(defender,time,spell.reduction)
     }
     return total
   }
   const hp=m.hp-incoming(0,m.hp)
-  return forecastDamage(windup,m,u,hp,incoming)
+  return forecastDamage(windup,m,u,hp,{between:incoming,defender,at,delay})
 }
 
 // A Volley copy can benefit from a stack earned by the main target.
@@ -135,23 +148,26 @@ export function laneForecast(g,u,m,d,start=0){
     windup.tickStart=windup.time-1/tickRate
   }
   let contacts,shots
-  function record(a,n,order,power,magic=false,secondary=false,tempest){
+  function record(a,n,order,power,{magic=false,secondary=false,tempest,spell}={}){
     contacts??=laneContacts(windup,u,m,d)
     if(!contacts)return
     const tick=n+Number(order>phase(u,contacts))-start
     if(tick>contacts.at.at(-1)+(start?0:waitTicks))return
     const at=advanceTime(g.time,n/tickRate)
     if(m.invulnerable>at||m.untargetableUntil>at||!magic&&m.immune>at)return
-    const scale=a.kind==='tower'?towerHitScale(m):a.kind==='base'?1:defenseMultiplier(a,m,at,magic,secondary)
+    // Daji may change magic resistance between contacts.
+    let scale=1
+    if(a.kind==='tower')scale=towerHitScale(m)
+    else if(a.kind!=='base'&&!magic)scale=defenseMultiplier(a,m,at,false,secondary)
     shots??=[]
-    shots.push({tick,n,order,a,power,scale,tempest})
+    shots.push({tick,n,order,a,power,scale,tempest,magic,time:at,spell})
   }
   function echo(shot,at,arc){
     const hit=echoContact(g,m,shot,at,u.team,arc?.from,arc?.seen)
     if(!hit)return
     // Only the first bounce lands in the shot loop.
     const order=arc||hit.at>at?queue:homing
-    record(hit.u,ticks(hit.at-g.time),order,hit.power,false,true)
+    record(hit.u,ticks(hit.at-g.time),order,hit.power,{secondary:true})
   }
   for(const s of g.shots){
     const a=s.u
@@ -173,12 +189,12 @@ export function laneForecast(g,u,m,d,start=0){
       let tempest=bowStacks(g,s,n)
       for(const [i,arrow] of s.arrows.entries()){
         const secondary=s.secondary||i>0
-        record(a,n,homing,arrow.damage,false,secondary,tempest)
+        record(a,n,homing,arrow.damage,{secondary,tempest})
         if(!secondary&&a.weapons?.has(1159))tempest=gainTempest(tempest)
       }
     }else{
-      if(s.thunder&&s.bonus)record(a,n,homing,s.bonus,true,true)
-      record(a,n,homing,s.damage,!!s.ice,!!s.secondary)
+      if(s.thunder&&s.bonus)record(a,n,homing,s.bonus,{magic:true,secondary:true})
+      record(a,n,homing,s.damage,{magic:s.ice,secondary:s.secondary})
     }
   }
   for(const job of g.queue){
@@ -189,21 +205,37 @@ export function laneForecast(g,u,m,d,start=0){
   for(const p of g.thunderWaves){
     if(p.u.team!==u.team||p.u.retired)continue
     const hit=waveContact(g,m,p)
-    if(hit)record(p.u,ticks(hit.at-g.time),wave,hit.power,true,true)
+    if(hit)record(p.u,ticks(hit.at-g.time),wave,hit.power,{magic:true,secondary:true})
   }
   // Only released basic attacks. A hand can still be interrupted, a
   // future muzzle pulse can be canceled, and Wings arrows stop on impact.
   for(const p of g.feathers){
     if(!p.seen||p.hand||p.u.team!==u.team||p.u.retired)continue
     const along=featherContact(p,m)
-    if(along!=null)record(p.u,ticks((along-1e-7)/featherSpeed),feather,p.damage,true)
+    if(along!=null)record(p.u,ticks((along-1e-7)/featherSpeed),feather,p.damage,{magic:true})
   }
   for(const p of g.strafes){
     if(p.u.team!==u.team||p.u.retired)continue
     const at=strafeContact(p,m)
     if(at!=null)record(p.u,ticks(at-g.time),strafe,strafePower(p,m))
   }
-  if(!shots)return {hp:m.hp,damage:lastHitDamage(windup,m,u),wait:false}
+  // A heart must have chosen this life. Future launches can roll a
+  // different recipient. Oak Bolt's direction is fixed at release.
+  for(const p of g.dajiShots){
+    if(p.drawing||p.u.team!==u.team||p.u.retired||p.target&&m.untargetableUntil>g.time+1/tickRate)continue
+    const wait=dajiContact(g.time,p,m)
+    if(wait!=null)record(p.u,ticks(wait),daji,p.power,{magic:true,spell:p})
+  }
+  for(const p of g.oakBolts){
+    if(p.u.team!==u.team||p.u.retired)continue
+    const hit=oakContact(g,p,m,u.team)
+    if(hit)record(p.u,ticks(hit.wait),oak,hit.power)
+  }
+  if(!shots){
+    if(m.captivated>windup.time)contacts??=laneContacts(windup,u,m,d)
+    const {damage}=forecastDamage(windup,m,u,m.hp,contacts)
+    return {hp:m.hp,damage,wait:false}
+  }
   shots.sort((a,b)=>a.n-b.n||a.order-b.order)
   const {at}=contacts
   const {hp,damage}=project(g,u,m,at,shots,0,windup)
@@ -264,7 +296,9 @@ export function survivingLastHit(g,chosen,r,lead,previews){
        !g.queue.some(job=>job.fn.echo&&job.u.team===u.team)&&
        !g.thunderWaves.some(p=>p.u.team===u.team)&&
        !g.feathers.some(p=>p.seen&&!p.hand&&p.u.team===u.team)&&
-       !g.strafes.some(p=>p.u.team===u.team))return chosen
+       !g.strafes.some(p=>p.u.team===u.team)&&
+       !g.oakBolts.some(p=>p.u.team===u.team)&&
+       !g.dajiShots.some(p=>!p.drawing&&p.u.team===u.team&&(!p.target||p.target===chosen)))return chosen
     const hit=forecast(g,chosen,lead,previews)
     if(!hit||hit.hp>0)return chosen
   }

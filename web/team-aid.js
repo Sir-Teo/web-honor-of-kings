@@ -36,7 +36,7 @@ import {swingThreat,pendingMelee} from './melee-threats.js'
 import {horizon,skillThreats,echoThreat} from './skill-threats.js'
 import {staffShield,shroudGuardEnd} from './wukong.js'
 import {repeatFlame} from './angela.js'
-import {repeatHeart} from './daji.js'
+import {captivate,repeatHeart} from './daji.js'
 import {rocketBonus} from './luban.js'
 
 // Resolve the committed hits in match order, including simultaneous volleys.
@@ -448,9 +448,7 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer}={}){
     if(shot?.kind==='rocket'&&missing>0&&hp>0)apply(hit,rocketBonus(shot.rank,missing),true,true)
     if(shot?.reduction){
       if(defender===h)defender=Object.create(h)
-      defender.stacksMagic=defender.captivated>at?Math.min(3,defender.stacksMagic+1):1
-      defender.resistPerStack=shot.reduction
-      defender.captivated=at+3
+      captivate(defender,at,shot.reduction)
     }
     hpLoss+=Math.max(0,beforeHP)-Math.max(0,hp)
     if(events){

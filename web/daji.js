@@ -25,6 +25,13 @@ export function soulPosition(s,age){
   s.age=age
 }
 
+// Captivate lowers resistance only after the spell deals damage.
+export function captivate(v,t,reduction){
+  v.stacksMagic=v.captivated>t?Math.min(3,v.stacksMagic+1):1
+  v.resistPerStack=reduction
+  v.captivated=advanceTime(t,3)
+}
+
 export function captivatePenalty(v,t){
   return v.captivated>t?v.stacksMagic*v.resistPerStack:0
 }
@@ -74,10 +81,8 @@ export function castDaji(g,u,i,{start,v,target,hit}){
     if(i)struck.add(e)
     if(visible)g.effect('heartHit',e,e,null,i===0?.4:.28,repeat?1.4:2.2).spell=i
     if(!e.hp)return
-    e.stacksMagic=e.captivated>g.time?Math.min(3,e.stacksMagic+1):1
+    captivate(e,g.time,reduction)
     e.captivator=u
-    e.resistPerStack=reduction
-    e.captivated=advanceTime(g.time,3)
     if(charm&&e.stun>g.time){
       e.charmEnd=charm
       e.charmAt=g.time
