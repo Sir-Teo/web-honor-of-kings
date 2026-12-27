@@ -58,12 +58,24 @@ test('locked swings withdraw on loss of sight, escape, interruption and a new li
     if(change==='hidden'){u.revealed=0;u.hiddenUntil=4}
     if(change==='brush'){h.revealed=0;h.hiddenUntil=4}
     if(change==='untargetable')h.untargetableUntil=.05
-    if(change==='cancel')assert.ok(g.cast(u,1))
+    if(change==='cancel'){
+      assert.ok(g.cast(u,1))
+      // Whirl cancels the swing but its own next hit remains visible.
+      const hp=h.hp
+      const hits=incomingHits(g,h)
+      assert.equal(hits.length,1)
+      assert.equal(hits[0].source,u.whirls[0])
+      assert.equal(hits[0].at,.9)
+      assert.equal(windsThreat(g,h).hit.source,u.whirls[0])
+      step(9)
+      assert.equal(h.hp,hp)
+      continue
+    }
     if(change==='range')h.x=u.x+u.range+.61
     assert.equal(incomingFire(g,h).damage,0,change)
     assert.equal(windsThreat(g,h),undefined,change)
     step(9)
-    if(!['hidden','cancel'].includes(change))assert.equal(h.hp,h.max,change)
+    if(change!=='hidden')assert.equal(h.hp,h.max,change)
   }
 })
 

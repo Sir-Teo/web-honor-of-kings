@@ -101,6 +101,7 @@ export function skillThreats(g,h,add){
       if(at!=null&&at<=t+horizon+1e-8&&!(h.immune>at))
         add({at,u,power:p.damage,slot:0,spell:true,requiresContact:true,shot:p,source:p})
     }
+    if(u.whirls&&visible(u,u))spinThreats(g,u,h,horizon,add)
     if(u.hurricane&&visible(u,u))hammer=u
     if(u.warrior&&visible(u,u))warrior=u
     if(u.rising>t&&visible(u,u))risingThreats(g,h,u,hidden,add)

@@ -448,7 +448,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   meleeHit.src='assets/melee-hit.png'
   meleeCrit.src='assets/melee-crit.png'
   const hammer=active.some(h=>h.id===117||h.id===114)&&hammerEffects(ctx)
-  const hasSpin=!!hammer||active.some(h=>h.id===193)
+  const hasSpin=!!hammer||active.some(h=>h.id===193||h.id===166)
   const hasDash=active.some(h=>h.id===105||h.id===129||h.id===153||h.id===167||h.id===193||h.id===537||h.id===538)
   const hasYu=active.some(h=>h.id===174)
   const hasFan=active.some(h=>h.id===106)
@@ -1618,8 +1618,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const danger=threats.spin
       if(danger){
         const {first,edge,count,exit}=danger
-        if(first.warrior){
-          const title=first.blast?'Armor blast':'Armor burn'
+        if(first.warrior||first.whirl){
+          const title=first.whirl?(first.marked&&player.immune>first.at?'Whirl mark':'Whirl')+(count>1?' ×'+count:''):
+            first.blast?'Armor blast':'Armor burn'
           labels.push((flashPoint?'Here · ':'')+title+' · '+impactCountdown(first.at,t))
           ring(...screen(first.center),first.radius*s,'#ff735e',2)
         }else{

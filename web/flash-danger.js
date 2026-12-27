@@ -13,6 +13,7 @@ import {coversStrike} from './strike-shapes.js'
 import {dist} from './kits.js'
 import {fanPath,fanArrival} from './fan-contacts.js'
 import {beamHits,beamGap,pulsesLeft,pulseAt} from './beam.js'
+import {whirlContacts} from './whirl-contacts.js'
 import {spinFrames,spinPower,visibleSpin,exposedToSpin} from './spin-contacts.js'
 import {fireLaneHit,barrageHits} from './barrage-contacts.js'
 import {cinderContact,cinderFrames,cinderHits} from './cinder-contacts.js'
@@ -50,6 +51,12 @@ function movingSpells(g,h,point,consider){
     }
     const smash=u.claw||u.mechJump
     if(visibleSpin(g,u,h)||smash&&!g.concealed(u,h.team)&&inSight(g,u,h.team,h)){
+      if(u.whirls){
+        const first=p=>whirlContacts(g,u,h,p).find(f=>!f.blocked)
+        const after=first(point)
+        compare('Whirl',after?.marked&&h.immune>after.at?'Whirl mark':'In Whirl',first(h)?.at,after?.at)
+        continue
+      }
       const frames=spinFrames(g,u)??[]
       if(u.warrior){
         const first=p=>frames.find(f=>exposedToSpin(h,f)&&spinPower(f,p))

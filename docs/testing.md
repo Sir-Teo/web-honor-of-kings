@@ -247,6 +247,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Blossoming Fan, walking guides, bot steering, Flash, split hits and dodges | `node --test tests/fan-danger.test.js`, `node tests/fan-danger.cjs` |
 | Scorching Barrage, split hits, shields, group targeting and sidesteps | `node --test tests/barrage-danger.test.js`, `node tests/barrage-danger.cjs` |
 | Chaos Cinders, moving pulses, assisted aim, stun warnings and escape routes | `node --test tests/cinder-danger.test.js`, `node tests/cinder-danger.cjs` |
+| Whirling Strike entry and repeat timing, Holy Mark, Practice, Shroud, Winds and Flash | `node --test tests/whirl-danger.test.js`, `WHIRL=1 node tests/tempest-danger.cjs`, `WHIRL=1 WEBGL=1 node tests/tempest-danger.cjs` |
 | Hurricane Hammer and Take It for a Spin, dash previews, escape routes and defensive casts | `node --test tests/spin-danger.test.js`, `node tests/spin-danger.cjs` |
 | Flash against melee attacks, lunges, Robo Smash, slams and overlapping spin pulses | `node --test tests/flash-landing.test.js` and `node tests/flash-landing.cjs` |
 | Wall collisions, distance readouts and blocked Flash attempts | `node --test tests/dash.test.js`, `node tests/collision.cjs` and `node tests/flash.cjs` |

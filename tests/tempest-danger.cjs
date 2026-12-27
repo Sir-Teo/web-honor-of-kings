@@ -1,6 +1,7 @@
 const assert=require('node:assert/strict')
 const {launchChrome}=require('./launch-browser.cjs')
 const skillGesture=require('./skill-gesture.cjs')
+const whirl=process.env.WHIRL==='1'
 const webgl=process.env.WEBGL==='1'
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
@@ -26,13 +27,13 @@ async function check(browser,width,height,warrior=false){
       return drawImage.call(this,img,...args)
     }
     c.fillText=function(label,...args){
-      if(/^(Here · |Armor blast · |Armor burn · |In blast|Clears blast|In burn|Clears burn|Blade Tempest · |Tempest launch · |In Tempest|Clears Tempest|In Blade Tempest|Clears Blade)/.test(label))guides.push(label)
+      if(/^(Here · |Whirl|In Whirl|Clears Whirl|Armor blast · |Armor burn · |In blast|Clears blast|In burn|Clears burn|Blade Tempest · |Tempest launch · |In Tempest|Clears Tempest|In Blade Tempest|Clears Blade)/.test(label))guides.push(label)
       return fillText.call(this,label,...args)
     }
   },webgl)
   const press=s=>touch?p.tap(s):p.click(s)
   const capture=async name=>{
-    if(process.env.CAPTURE)await p.screenshot({path:'.work/'+(warrior?'warrior-':'tempest-')+name+'-'+width+'.png'})
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/'+(whirl?'whirl-':warrior?'warrior-':'tempest-')+name+'-'+width+'.png'})
   }
   const step=n=>p.evaluate(async n=>{
     while(n-->0)document.querySelector('#practiceStep').click()
@@ -44,9 +45,9 @@ async function check(browser,width,height,warrior=false){
   },n)
   await p.goto(url)
   await press('#solo')
-  await press('.roster button:has-text("'+(flash?'Arthur':'Wukong')+'")')
+  await press('.roster button:has-text("'+(flash?'Arthur':whirl&&!touch?'Consort Yu':'Wukong')+'")')
   await press('#practice')
-  await press('.opponents [value="193"]')
+  await press(whirl?'.opponents [value="166"]':'.opponents [value="193"]')
   await press('.practicePicker .gold')
   await p.waitForSelector('#score time')
   assert.equal(await p.locator('canvas[data-layer=ground]').count(),Number(webgl))
@@ -55,7 +56,10 @@ async function check(browser,width,height,warrior=false){
   await press('#enemyCast')
   await press('.castSlots [value="'+(warrior?2:1)+'"]')
   const note=()=>p.innerText('.castNotes small')
-  if(warrior){
+  if(whirl){
+    assert.match(await note(),/Whirl range 3\.5 · Move 2\.2 units closer.*First hit within 0\.1s/)
+    await capture('menu')
+  }else if(warrior){
     assert.match(await note(),/Blast after 1s within 5 units. Move 0\.7 units closer. Burns every 0\.5s within 3 units./)
     await capture('menu')
   }else{
@@ -68,7 +72,7 @@ async function check(browser,width,height,warrior=false){
   await press('.castMenu .gold')
   await p.waitForSelector('#training.casting')
   const guard=()=>p.locator('.spell.s0').getAttribute('aria-description')
-  if(warrior){
+  if(warrior||whirl){
     // Use the stick or keyboard to move inside both radii during the countdown.
     if(touch){
       const walk=await skillGesture(p,p.locator('#stick'),touch)
@@ -84,6 +88,39 @@ async function check(browser,width,height,warrior=false){
       await p.keyboard.up('w')
     }
     assert.deepEqual(await step(4),[])
+    if(whirl){
+      const start=await step(1)
+      assert.ok(start.includes('Whirl ×5 · 0.9s')&&start.includes('exit'),start)
+      await capture('start')
+      if(flash){
+        const {down,move,up}=await skillGesture(p,p.locator('#common'),touch)
+        await down()
+        await move(40,-40)
+        const toward=await step(0)
+        assert.ok(toward.includes('Here · Whirl ×5 · 0.9s')&&toward.includes('In Whirl · 0.9s'),toward)
+        await capture('unsafe')
+        await move(-40,40)
+        const away=await step(0)
+        assert.ok(away.includes('Clears Whirl'),away)
+        await capture('clear')
+        await up()
+        assert.deepEqual(await step(28),[])
+      }else{
+        const skill=touch?'.spell.s0':'.spell.s1'
+        const hint=()=>p.locator(skill).getAttribute('aria-description')
+        assert.match(await hint(),touch?/Block Whirling Strike in 0\.9s/:/Guard physical hit in 0\.9s/)
+        assert.ok((await step(25)).includes('Whirl ×5 · 0.07s'))
+        await press(skill)
+        const guarded=await step(2)
+        assert.ok(guarded.includes(touch?'Whirl ×4 · 0.9s':'Whirl ×2 · 2.7s'),guarded)
+        assert.doesNotMatch(await hint(),/Block Whirling Strike|Guard physical hit/)
+        await capture('guard')
+      }
+      assert.deepEqual(errors,[])
+      console.log(width,height,webgl?'WebGL':'Canvas','Whirl',flash?'Flash':touch?'Shroud':'Winds')
+      await p.close()
+      return
+    }
     const blast=await step(1)
     assert.ok(blast.includes('Armor blast · 1.0s')&&blast.includes('exit'),blast)
     await capture('blast')
@@ -165,7 +202,7 @@ async function check(browser,width,height,warrior=false){
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
     const screens=webgl?[[844,390]]:[[320,568],[1280,720],[390,844]]
-    for(const warrior of process.env.WARRIOR?[true]:[false,true])
+    for(const warrior of whirl?[false]:process.env.WARRIOR?[true]:[false,true])
       for(const args of screens)await check(browser,...args,warrior)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

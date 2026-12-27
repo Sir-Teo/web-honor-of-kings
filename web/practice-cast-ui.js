@@ -4,6 +4,7 @@ import {dist} from './kits.js'
 import {phantomRadius,impactRadius,impactDelay,impactSlowRate} from './defensive-actives.js'
 import {scatterDread,scatterReach,volleyRecovery} from './garuda-motion.js'
 import {transformDelay,burnRadius,burnInterval} from './kaizer-motion.js'
+import {whirl} from './arthur-timing.js'
 import {slamLastScan} from './wukong.js'
 import {tenthsLeft} from './match-clock.js'
 
@@ -65,6 +66,7 @@ export function enemyCastMenu(dialog,g,resume,back){
       const advice=closer?'Move '+closer+' '+(closer===1?'unit':'units')+' closer.':'Stay in range.'
       note.textContent=action+' range '+reach+' · '+advice
       if(cudgel)note.textContent=advice+' Late entries can be hit up to '+slamLastScan.toFixed(2)+'s after cast.'
+      if(action==='Whirl')note.textContent+=' First hit within '+whirl.scan+'s of entry.'
       if(action==='Armor blast'){
         const burn=dist(g.player,u)<=burnRadius?'Inside burn range.':'Outside burn range.'
         note.textContent='Blast after '+transformDelay+'s within '+reach+' units. '+(closer?advice:burn)+

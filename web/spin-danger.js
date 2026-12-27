@@ -50,7 +50,7 @@ export function spinDanger(g,h,dt){
     const spin=spinSource(u)
     if(!spin||!visibleSpin(g,u,h))continue
     if(dt!=null&&!reacted(g,h,spin,dt))continue
-    const remaining=spinFrames(g,u)
+    const remaining=spinFrames(g,u,Infinity,undefined,h)
     const frames=remaining?.filter(f=>exposedToSpin(h,f))
     if(!frames?.length||escapesSpin(h,frames))continue
     let standing=0,first,edge=false
@@ -63,7 +63,7 @@ export function spinDanger(g,h,dt){
       }
       standing+=damage
     }
-    if(first&&(!danger||first.at<danger.first.at))danger={frames,first,edge,count:remaining.length,standing}
+    if(first&&(!danger||first.at<danger.first.at))danger={frames,first,edge,count:first.whirl?frames.length:remaining.length,standing}
   }
   if(!danger)return
   if(!(h.stun>t||h.beam>t||h.teleport||h.hammerDash||h.mechJump))

@@ -1,3 +1,4 @@
+import {whirlContacts} from './whirl-contacts.js'
 import {impactTime} from './match-clock.js'
 import {mechPulseAt,spinRadius,spinTicks} from './mech-timing.js'
 import {hammerDuration,hammerLanding,hammerPoint,hammerPulseAt,hammerPowerAt,hurricaneHammer,spinPulses} from './wuyan.js'
@@ -6,7 +7,7 @@ import {inSight} from './vision.js'
 import {tempestPoint,armorBonus,burnPower} from './kaizer.js'
 import {armorDuration,blastRadius,burnRadius,burnInterval} from './kaizer-motion.js'
 
-export const spinSource=u=>u.hurricane||u.mechSpin||u.warrior
+export const spinSource=u=>u.hurricane||u.mechSpin||u.warrior||u.whirls?.[0]
 
 // The queued blast and burns follow Kaizer, even while stunned. Only an
 // uninterrupted Blade Tempest has a known future center.
@@ -33,9 +34,10 @@ function warriorFrames(g,u,spin,horizon){
 
 // Walking is still under the player's control. A dash already in flight
 // has a known path. Sample it at the contact tick, including wall slides.
-export function spinFrames(g,u,horizon=Infinity,aim){
+export function spinFrames(g,u,horizon=Infinity,aim,h=g.player){
   const spin=spinSource(u)
   if(!spin||!u.hp||u.retired)return
+  if(u.whirls)return whirlContacts(g,u,h,h,horizon)
   if(u.warrior)return warriorFrames(g,u,spin,horizon)
   const hammer=!!u.hurricane
   const pulse=hammer?hammerPulseAt:mechPulseAt
@@ -64,7 +66,7 @@ export function spinFrames(g,u,horizon=Infinity,aim){
 export function spinPower(frame,p){
   const d=dist(frame.center,p)
   if(d>frame.radius)return 0
-  if(frame.warrior)return frame.power
+  if(frame.warrior||frame.whirl)return frame.power
   return frame.hammer?hammerPowerAt(frame.spin,d):frame.spin.damage
 }
 
@@ -76,6 +78,7 @@ export function visibleSpin(g,u,h){
 // Invincible Warrior deals direct magic damage. Neither physical
 // immunity nor Shroud stops a pulse, even on the transformation tick.
 export function exposedToSpin(h,f){
+  if(f.whirl)return !f.blocked
   return !(h.invulnerable>f.at||h.untargetableUntil>f.at||!f.warrior&&h.immune>f.at)
 }
 
@@ -87,17 +90,23 @@ export function escapesSpin(h,frames){
   for(const f of frames){
     if(h.recall<f.at-1e-8)return true
     if(!exposedToSpin(h,f)||!spinPower(f,h))continue
-    if(!f.warrior&&shroud>f.at){shroud=0;continue}
+    if(!f.warrior&&!f.whirl&&shroud>f.at){shroud=0;continue}
     return false
   }
   return true
 }
 
 export function spinThreats(g,u,h,horizon,add){
-  const frames=spinFrames(g,u,horizon)
+  const frames=spinFrames(g,u,horizon,undefined,h)
   if(!frames||escapesSpin(h,frames))return
   for(const frame of frames){
     const {at,spin,hammer}=frame
+    if(frame.whirl){
+      const contact={at,u,source:spin,attackPoint:frame.center}
+      add({...contact,slot:1,power:frame.power,spell:true})
+      if(frame.marked)add({...contact,magic:true,power:.01*h.max,secondary:true})
+      continue
+    }
     if(frame.warrior){
       const power=spinPower(frame,h)
       if(power&&exposedToSpin(h,frame))add({at,u,power,slot:2,magic:true,source:spin,attackPoint:frame.center})

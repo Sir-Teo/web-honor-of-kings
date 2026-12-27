@@ -67,8 +67,17 @@ function beginCharge(g,u,to,end,shot){
   u.chargeDash={to,end,shot,wave,samples:chargeMotion[u.action]}
 }
 
+export function chargePoint({wave,samples,to},t){
+  const {start,p}=wave
+  // A charged strike reaches its destination before the sword hits.
+  const frame=(samples.length-1)*Math.min(1,(t-start)/chargeDash)
+  const i=Math.floor(frame)
+  const progress=i===samples.length-1?1:samples[i]+(samples[i+1]-samples[i])*(frame-i)
+  return destination(p,{x:p.x+(to.x-p.x)*progress,y:p.y+(to.y-p.y)*progress})
+}
+
 export function advanceCharge(g,u){
-  const {to,end,shot,wave,samples}=u.chargeDash
+  const {end,shot,wave}=u.chargeDash
   const t=g.time
   if(!u.hp||u.stun>t||shot&&(shot.done||u.life!==shot.sourceLife||!targetable(shot.v,t,shot.life)||
       g.concealed(shot.v,u.team))){
@@ -76,12 +85,7 @@ export function advanceCharge(g,u){
     u.chargeDash=null
     return
   }
-  const {start,p}=wave
-  // A charged strike reaches its destination before the sword hits.
-  const frame=(samples.length-1)*Math.min(1,(t-start)/chargeDash)
-  const i=Math.floor(frame)
-  const progress=i===samples.length-1?1:samples[i]+(samples[i+1]-samples[i])*(frame-i)
-  Object.assign(u,destination(p,{x:p.x+(to.x-p.x)*progress,y:p.y+(to.y-p.y)*progress}))
+  Object.assign(u,chargePoint(u.chargeDash,t))
   wave.end.x=u.x
   wave.end.y=u.y
   if(t+1e-8>=end){
@@ -168,10 +172,15 @@ function contacts(g,u,center,spec,start,visit,field){
   let index=0
   // Keep a single scheduled job even for a long-lived seal. The guide
   // reads the same per-life visits as combat, including blocked burns.
-  if(field){
+  Object.assign(field,spec,{life,start,stride,next:0,visits:victims})
+  if(field.kind==='whirl'){
+    // Practice can refresh the skill before an earlier cast finishes.
+    const spins=u.whirls??=[]
+    spins.push(field)
+  }else{
     const times=[]
     for(let i=0;i*spec.scan<spec.duration;i++)times.push(i?impactTime(g.time,start+i*spec.scan-g.time):g.time)
-    Object.assign(field,spec,center,{u,life,start,show:start,stride,next:0,times,visits:victims})
+    Object.assign(field,center,{u,show:start,times})
     g.pulseFields.push(field)
   }
   function scan(){
@@ -180,7 +189,7 @@ function contacts(g,u,center,spec,start,visit,field){
       const age=index*spec.scan,delay=start+age-g.time
       if(delay>1e-8){g.later(u,delay,scan);return}
       const i=index++
-      if(field)field.next=index
+      field.next=index
       for(const e of g.enemies(u,spec.radius,center)){
         if(structure(e)||e.invulnerable>g.time)continue
         const last=victims.get(e)
@@ -189,6 +198,10 @@ function contacts(g,u,center,spec,start,visit,field){
         victims.set(e,{life:e.life,count:count+1,next:i+stride})
         visit(e,age,!count)
       }
+    }
+    if(field.kind==='whirl'&&u.whirls){
+      u.whirls=u.whirls.filter(f=>f!==field)
+      if(!u.whirls.length)u.whirls=null
     }
   }
   scan()
@@ -213,7 +226,7 @@ export function castArthur(g,u,i,{aim,target,v,hit}){
     u.whirlUntil=advanceTime(t,whirl.duration)
     contacts(g,u,u,whirl,t,e=>{
       if(hit(e,1,0,0,false,whirlDamage(rank,u)))markedHit(g,u,e)
-    })
+    },{kind:'whirl',slot:1,rank})
     return
   }
   u.busy=advanceTime(t,excaliburRecovery)

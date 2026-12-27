@@ -1315,6 +1315,7 @@ export class Match{
     v.magma=v.tremor=null;v.ramHits=v.nextBolt=v.winds=v.immune=0
     clearControl(v)
     v.songEnd=v.tuneEnd=v.wardEnd=v.healPulse=v.hymn=0;v.recipient=null
+    v.whirls=null
     v.charge=v.valiantUntil=v.whirlUntil=0
     v.holyMark=null
     v.hourglass=0

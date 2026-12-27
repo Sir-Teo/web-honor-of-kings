@@ -288,6 +288,7 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer}={}){
   let spin=h.spinBarrier||0,iceReady=h.iceReady,indomitable=protection.indomitable
   let hp=startHP,maximum=h.max,damage=0,hpLoss=0,veil=h.veil||0,veilReady=h.veilReady||0,last=t
   let burning=h.burning,burningUntil=h.burningUntil,shroud=h.shroud,guard=0,groups,furyUntil
+  let holyMark=h.holyMark
   const blade=events&&h.hero.id===193
   let defender=healing||blade||events&&protection!==h?Object.create(protection):h
   let cleansed
@@ -441,8 +442,19 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer}={}){
       furyUntil??=new Map()
       furyUntil.set(hit.u,advanceTime(at,furyDuration))
     }
+    // Whirl and Excalibur already include separate hits for live marks.
+    // A charge that lands during the forecast can add or refresh one
+    // before a later scan. A swing blocked by Winds never applies it.
+    if(hp>0&&hit.u.hero?.id===166){
+      const marked=holyMark?.owner===hit.u&&holyMark.until>at
+      if(hit.melee&&damage>before){
+        if(marked)apply(hit,.01*h.max,true,true)
+        if(hit.source?.valiant)holyMark={owner:hit.u,until:at+5}
+      }else if(hit.spell&&power>0&&marked&&!(h.holyMark?.owner===hit.u&&h.holyMark.until>at)){
+        apply(hit,.01*h.max,true,true)
+      }
+    }
     if(hp>0&&damage>before){
-      if(hit.melee&&hit.u.hero.id===166&&h.holyMark?.owner===hit.u&&h.holyMark.until>at)apply(hit,.01*h.max,true,true)
       if((hit.melee||hit.spell)&&!hit.secondary&&!hit.pure&&(hit.u.fury>at||furyUntil?.get(hit.u)>at))
         apply(hit,furyDamage(h),false,false,true)
     }

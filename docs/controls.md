@@ -700,6 +700,10 @@ Wukong’s **Furious Advance** travels up to 4 map units. The leading edge can c
 
 Wukong’s **Golden Cudgel** follows him until release. The ring then stays in place. Leave before the countdown runs out. Entering late can still get you hit until 0.27 seconds after the cast. Each target can be hit once. **Protective Shroud** blocks the slam and all three marks. **Protecting Winds** can stop the damage and launch while leaving the marks. **Cudgel marks** means only the marks can still reach you. **Cudgel launch** means your control immunity will end too soon.
 
+Arthur’s **Whirling Strike** follows him for 5 seconds. The red ring shows where his shields can hit you next, including during a charge or leap. They check for enemies within 3.5 units every 0.1 seconds. Your first hit can come as soon as you enter. After that, you have 0.9 seconds before the same cast can hit you again, even if you leave and return.
+
+**Whirl ×5 · 0.9s** means five hits remain if you stay in range, with the next one in 0.9 seconds. Aim **Flash** to check the landing or follow the arrow to walk out. **Protective Shroud** blocks one hit. **Protecting Winds** stops the physical damage. **Whirl mark** warns that Holy Mark can still deal magic damage through Winds.
+
 Against a visible Kaizer, **Blade Tempest** marks the opening slash with a solid outline and **Tempest launch** marks the second cut with a dashed one. Each cut can hit you once. Amber arrows lead out of the launch when you can’t dodge both cuts. The second cut can still catch you for 0.1 seconds after the dash ends. When you aim Flash, **Here** marks the risk if you stay. The landing label checks where you’ll arrive.
 
 Kaizer’s **Invincible Warrior** has two ranges. **Armor blast** counts down to the hit 1 second after the cast. Leave the 5-unit ring before it lands. **Armor burn** marks the next pulse within 3 units. It repeats every 0.5 seconds for 8 seconds. Both deal magic damage through Shroud and Protecting Winds. The ring follows visible movement and projects a dash already underway. Aim Flash to check your landing or follow the exit arrow when there’s time to walk out.

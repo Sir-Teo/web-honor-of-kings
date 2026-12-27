@@ -15,6 +15,7 @@ import {barrageShape} from './luban.js'
 import {timeBomb} from './projectiles.js'
 import {splitRadius,slingReach,strikeFront,strikeWidth} from './gao-motion.js'
 import {coversStrike} from './strike-shapes.js'
+import {whirl} from './arthur-timing.js'
 import {chargeReach} from './arthur.js'
 import {brandReach,blastRadius} from './kaizer-motion.js'
 import {tempestDrill} from './tempest-contacts.js'
@@ -52,6 +53,9 @@ export function drillRange(g,i,attack){
   }else if(id===112&&attack&&!drillItem(i)){
     reach=barrageShape.reach
     action='Strafe'
+  }else if(id===166&&i===1){
+    reach=whirl.radius
+    action='Whirl'
   }else if(id===193&&i===0){
     reach=brandReach(u,g.time,advanceTime(g.time,1))
     action='Direct hit'
