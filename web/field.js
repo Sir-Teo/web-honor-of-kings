@@ -21,7 +21,7 @@ import {cinderFrames,cinderHits} from './cinder-contacts.js'
 import {spinDanger} from './spin-danger.js'
 import {spinFrames,spinPower} from './spin-contacts.js'
 import {hurricaneHammer} from './wuyan.js'
-import {remainingPulses,fieldContact} from './pulse-fields.js'
+import {remainingPulses,fieldContact,cudgelLabel} from './pulse-fields.js'
 import {fieldWarning} from './field-danger.js'
 import {swingGuide} from './swing-preview.js'
 import {counterWarning,finishGuide} from './counter-risk.js'
@@ -1567,9 +1567,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const danger=arrivalRisk(arrival)
       if(danger)labels.push(arrival.closes?danger:'Arrival · '+danger)
     }
-    const ground=threats.ground
-    if(ground){
-      const {zone,at,name,exit}=ground
+    function drawImpactRing(zone,at){
       const [x,y]=screen(zone.follow||zone),r=zone.radius*s
       ctx.save()
       if(!zone.follow||zone.kind==='dread'){
@@ -1588,6 +1586,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         ring(x,y,zone.inner*s,'#ffba62',2)
       }
       ctx.restore()
+    }
+    const ground=threats.ground
+    if(ground){
+      const {zone,at,name,exit}=ground
+      drawImpactRing(zone,at)
       if(!exitMarker)exitMarker=drawExitMarker(px,py,exit)
       const hint=exit?.partial?' · Leave center':''
       const title=zone.kind==='timeLapse'?'Lapse blast':name+hint
@@ -1597,7 +1600,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(warning){
       exitMarker??=drawExitMarker(px,py,warning.exit)
       for(const f of warning.fields){
-        if(f.kind==='seal'){
+        if(f.kind==='cudgel'){
+          const at=fieldContact(player,f)
+          drawImpactRing(f,at)
+          labels.push((flashPoint?'Here · ':'')+cudgelLabel(player,at)+' · '+impactCountdown(at,t))
+        }else if(f.kind==='seal'){
           const [x,y]=screen(f)
           ctx.save()
           ring(x,y,f.radius*s,'#ff856d',2)

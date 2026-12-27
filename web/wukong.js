@@ -1,5 +1,5 @@
 import {wukongActions} from './assets/wukong-actions.js'
-import {advanceTime} from './match-clock.js'
+import {advanceTime,impactTime} from './match-clock.js'
 import {directionalAttack,targetable} from './targeting.js'
 import {empoweredSwing} from './attack-speed.js'
 import {markLaunch} from './control.js'
@@ -43,6 +43,9 @@ const {staff,advance,slam,shroud}=wukongActions
 export const staffWindow=staff.window/1000,staffReach=7,staffTravel=staff.travel/1000,staffWindup=staff.contact/1000
 export const staffRate=11/30/staffWindup,doubleRate=2.4
 export const slamRadius=slam.radius/1000,slamRelease=slam.release/1000
+const slamScans=Array.from({length:Math.ceil(slam.active/slam.interval)},(_,i)=>
+  (slam.release+slam.delay+i*slam.interval)/1000)
+export const slamLastScan=impactTime(0,slamScans.at(-1))
 export function staffPoint({from,to,start},t){
   const f=t>=start+staffTravel?1:Math.max(0,(t-start)/staffTravel)
   // Commit to the initial contact point. A target can still evade the swing.
@@ -178,19 +181,26 @@ export function castWukong(g,u,i,v,hit){
     // remembering each body so it cannot take multiple hits or refresh marks.
     const damage=staffSlam(rank,extra),bonus=markDamage(rank,extra)
     const face={...u.face},seen=new Set()
-    let center
+    // All scans share a single visit. The windup follows Wukong until
+    // release, then the detached ring keeps its own position.
+    const field={kind:'cudgel',u,life:u.life,slot:2,power:damage,seen,radius:slamRadius,
+      start:t,show:t,release:impactTime(t,slamRelease),next:0,stride:slamScans.length,
+      times:slamScans.map(delay=>impactTime(t,delay)),
+      get x(){return (this.center||u).x},get y(){return (this.center||u).y}}
+    g.pulseFields.push(field)
     g.later(u,slamRelease,()=>{
-      if(!u.hp||u.stun>g.time)return
-      center={x:u.x,y:u.y}
+      if(!u.hp||u.stun>g.time){field.next=field.times.length;return}
+      const center=field.center={x:u.x,y:u.y}
       const tip={x:center.x+face.x,y:center.y+face.y}
       const fx=g.effect('ring',center,tip,'#ffd263',2.1,slamRadius)
       fx.start=t+slamRelease
       fx.monkey='slam'
     })
-    for(let ms=0;ms<slam.active;ms+=slam.interval){
-      g.later(u,(slam.release+slam.delay+ms)/1000,()=>{
-        if(!center)return
-        for(const e of g.enemies(u,slamRadius,center)){
+    for(const [i,delay] of slamScans.entries()){
+      g.later(u,delay,()=>{
+        if(!field.center)return
+        field.next=i+1
+        for(const e of g.enemies(u,slamRadius,field.center)){
           if(seen.has(e))continue
           seen.add(e)
           if(!hit(e,1,1,0,false,damage)||!e.hp)continue

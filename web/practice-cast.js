@@ -6,7 +6,7 @@ import {advanceTime,impactTime} from './match-clock.js'
 import {dist} from './kits.js'
 import {startCountersiege} from './countersiege.js'
 import {bloodFury,startImpact,impactDelay} from './defensive-actives.js'
-import {endRecall,staffReach,approachDelay,approachDuration,vaultReach,leapPoint} from './wukong.js'
+import {endRecall,staffReach,slamRadius,approachDelay,approachDuration,vaultReach,leapPoint} from './wukong.js'
 import {chargeRange} from './dian-wei.js'
 import {dashGuide,directionalDash} from './dash.js'
 import {lapseReach} from './time-aim.js'
@@ -73,6 +73,9 @@ export function drillRange(g,i,attack){
   }else if(id===129&&i===1){
     reach=stompRadius
     action='Stomp'
+  }else if(id===167&&i===2&&!attack){
+    reach=slamRadius
+    action='Cudgel'
   }else if(attack&&(id===129&&i===0||id===167&&(i===0||i===2))){
     reach=id===129?chargeRange(u):staffReach
     action=id===129?'Cleave':'Staff'

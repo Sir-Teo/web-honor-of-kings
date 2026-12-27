@@ -35,11 +35,16 @@ export function activeField(f){
 // brush. Only the ring is needed for movement, never the hidden hero.
 export function visibleField(g,h,f){
   if(f.u.team===h.team||g.time+1e-8<f.show||!activeField(f))return false
+  if(f.kind==='cudgel'){
+    if(f.seen.has(h))return false
+    if(!f.center&&(f.u.stun>f.release||g.concealed(f.u,h.team,undefined,h)))return false
+  }
   // Phantom moves with its wearer. Don't reveal a path through brush.
   return f.kind==='phantom'?!g.concealed(f.u,h.team,undefined,h):inSight(g,f,h.team,h)
 }
 
 export function nextScan(h,f){
+  if(f.kind==='cudgel'&&f.seen.has(h))return f.times.length
   const last=f.visits?.get(h)
   const same=last&&last.life===h.life
   if(same&&last.count>=f.limit)return f.times.length
@@ -60,9 +65,25 @@ export function remainingPulses(h,f){
   return Math.max(0,Math.ceil((scanEnd(h,f,first)-first)/f.stride))
 }
 
+// Winds can cover damage and the launch while still leaving marks.
+export function cudgelLabel(h,at){
+  if(!(h.immune>at))return 'Cudgel'
+  return h.indomitable>at?'Cudgel marks':'Cudgel launch'
+}
+
+// Untargetability skips a scan. Invulnerability or Shroud consumes
+// the whole slam. Damage projections still need the spell that spends
+// Shroud before any other spell can reach the defender.
+export function cudgelContact(h,f,recall=h.recall,includeBlock=false){
+  const at=f.times[nextScan(h,f)]
+  if(at==null||recall&&recall<at-1e-8||h.invulnerable>at||!includeBlock&&h.shroud>at)return
+  return at
+}
+
 // A pulse on the arrival tick can interrupt Recall. If Shroud blocks
 // it, the next pulse must also arrive before the trip finishes.
 export function fieldContact(h,f,recall=h.recall){
+  if(f.kind==='cudgel')return cudgelContact(h,f,recall)
   let shroud=h.shroud
   for(let i=nextScan(h,f),end=scanEnd(h,f,i);i<end;i+=f.stride){
     const at=f.times[i]

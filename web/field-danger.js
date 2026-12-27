@@ -4,13 +4,21 @@ import {clearLine} from './nav.js'
 import {reacted} from './difficulty.js'
 import {tickRate} from './match-clock.js'
 import {exposed,dodgeFlash} from './bot-common.js'
-import {walkBudget,walkLocked} from './ground-danger.js'
+import {groundExit,walkBudget,walkLocked} from './ground-danger.js'
 import {crossesRing,distanceOut} from './ground-route.js'
 
 // A straight path must clear every overlapping circle. Prefer fewer
 // contacts, then a short walk and, on ties, a step toward home.
 export function fieldExit(g,u,fields,manual=false){
   if(walkLocked(g,u))return
+  // A Cudgel visit cannot repeat. Check the actual movement budget
+  // before the first contact, including attack recovery and input lag.
+  if(fields.length===1&&fields[0].kind==='cudgel'){
+    const f=fields[0]
+    const at=fieldContact(u,f)
+    if(at!=null)return groundExit(g,u,f,at,manual?undefined:1/tickRate)
+    return
+  }
   const first=fields[0],away=dist(first,u)<.01?Math.atan2(u.spawn.y-u.y,u.spawn.x-u.x):
     Math.atan2(u.y-first.y,u.x-first.x)
   let best=Infinity,exit
@@ -75,6 +83,7 @@ export function evadeField(g,u,dt){
   const exit=fieldExit(g,u,fields)
   if(u.common==='flash'&&u.hp<=u.max*.2)for(const f of fields){
     const at=fieldContact(u,f)
+    if(f.kind==='cudgel'&&u.immune>at&&u.indomitable>at)continue
     if(exit&&walkBudget(g,u,exit,at,dt)>distanceOut(u,exit,f)+1e-8)continue
     if(dodgeFlash(g,u,f,at))return true
   }

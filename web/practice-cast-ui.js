@@ -4,6 +4,7 @@ import {dist} from './kits.js'
 import {phantomRadius,impactRadius,impactDelay,impactSlowRate} from './defensive-actives.js'
 import {scatterDread,scatterReach,volleyRecovery} from './garuda-motion.js'
 import {transformDelay,burnRadius,burnInterval} from './kaizer-motion.js'
+import {slamLastScan} from './wukong.js'
 import {tenthsLeft} from './match-clock.js'
 
 const itemName=id=>({1341:'Frigid Charge',1351:'Winter',1350:'Phantom',1327:'Spikemail'})[id]
@@ -57,11 +58,13 @@ export function enemyCastMenu(dialog,g,resume,back){
       hero.id===142&&i===2?(fixed.checked?'Holds the beam on your starting spot.':'Steers the beam toward you while you stay in sight.'):
       fixed.checked?'Aims at the spot where you start, even if you move away.':
       'Aims at you when the timer ends. Stay in sight.'
-    const range=ready&&drillRange(g,i,attack.checked)
+    const cudgel=hero.id===167&&i===2
+    const range=ready&&drillRange(g,i,!cudgel&&attack.checked)
     if(range){
       const {action,reach,closer}=range
       const advice=closer?'Move '+closer+' '+(closer===1?'unit':'units')+' closer.':'Stay in range.'
       note.textContent=action+' range '+reach+' · '+advice
+      if(cudgel)note.textContent=advice+' Late entries can be hit up to '+slamLastScan.toFixed(2)+'s after cast.'
       if(action==='Armor blast'){
         const burn=dist(g.player,u)<=burnRadius?'Inside burn range.':'Outside burn range.'
         note.textContent='Blast after '+transformDelay+'s within '+reach+' units. '+(closer?advice:burn)+
@@ -89,7 +92,10 @@ export function enemyCastMenu(dialog,g,resume,back){
       }
     }else if(range?.action==='Strafe')note.textContent+=' Then three rounds in a fixed line.'
     else if(range?.action==='Feather')note.textContent+=' Then a piercing attack.'
-    else if(ready&&attack.checked)note.textContent+=' The enemy tries one basic attack.'
+    else if(range&&cudgel&&attack.checked){
+      const staff=drillRange(g,i,true)
+      note.textContent+=' Staff follow-up '+(staff.closer?'out of range':'in range')+' ('+staff.reach+' units).'
+    }else if(ready&&attack.checked)note.textContent+=' The enemy tries one basic attack.'
     begin.disabled=!ready
     begin.textContent=d?'Restart cast':'Start cast'
   }

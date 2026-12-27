@@ -5,7 +5,7 @@ import {dashPath,dashContact,queuedDashPath,queuedDashHero} from './dash-contact
 import {tempestPower} from './tempest-contacts.js'
 import {threateningPulses,pulseAt,beamHits} from './beam.js'
 import {dist} from './kits.js'
-import {visibleField,fieldContact,nextScan,scanEnd} from './pulse-fields.js'
+import {visibleField,fieldContact,cudgelContact,nextScan,scanEnd} from './pulse-fields.js'
 import {inSight} from './vision.js'
 import {spinThreats} from './spin-contacts.js'
 import {mechContacts,clawContact,slamContact} from './liu-shan.js'
@@ -155,7 +155,13 @@ export function skillThreats(g,h,add){
     }
   }
   if(g.pulseFields.length)for(const f of g.pulseFields){
-    if(f.kind==='phantom'||!visibleField(g,h,f)||dist(f,h)>f.radius||hidden.has(f.u)||fieldContact(h,f)==null)continue
+    if(f.kind==='phantom'||!visibleField(g,h,f)||dist(f,h)>f.radius||hidden.has(f.u))continue
+    if(f.kind==='cudgel'){
+      const at=cudgelContact(h,f,h.recall,true)
+      if(at!=null)add({at,u:f.u,source:f,slot:f.slot,spell:true,power:f.power,stun:true})
+      continue
+    }
+    if(fieldContact(h,f)==null)continue
     for(let i=nextScan(h,f),end=scanEnd(h,f,i);i<end;i+=f.stride){
       const wait=f.times[i]-t
       if(wait>horizon+1e-8)break

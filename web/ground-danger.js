@@ -5,7 +5,7 @@ import {clearLine} from './nav.js'
 import {crossesRing,distanceOut} from './ground-route.js'
 import {covered} from './structures.js'
 import {inSight,visibleWarning} from './vision.js'
-import {visibleField,fieldContact} from './pulse-fields.js'
+import {visibleField,fieldContact,cudgelLabel} from './pulse-fields.js'
 import {dangerGap,dangerSources} from './river-attacks.js'
 import {speedToward,walkTime} from './movement.js'
 import {walkGround} from './ground-motion.js'
@@ -156,7 +156,7 @@ export function groundWarning(g,flashing=false){
   return first
 }
 
-export const fieldName=f=>f.kind==='seal'?'Excalibur seal':f.kind==='phantom'?'Phantom':f.slot===2?'Winter':'Arrows of Gold'
+export const fieldName=f=>f.kind==='cudgel'?'Cudgel':f.kind==='seal'?'Excalibur seal':f.kind==='phantom'?'Phantom':f.slot===2?'Winter':'Arrows of Gold'
 
 // Flash cancels Recall. Query the real hero's visit history even when
 // the landing is outside the circle where the last pulse hit.
@@ -186,12 +186,17 @@ export function spellLanding(g,point){
       count++
       if(!hit||at<hit.at)hit=entry
     }else if(!escape||at<escape.at){
+      if(zone.kind==='cudgel'&&u.recall&&u.recall<at-1e-8)continue
       if(zone.kind==='dread'?exposedToFear(g,u,zone,at):dist(u,zone)<=warningRadius(zone))escape=entry
     }
   }
   if(!hit)return escape&&{clear:true,label:escape.zone.kind==='dread'?'Clears fear':'Clears '+escape.name}
   const {name,zone}=hit
   if(count>1)return {clear:false,label:'In '+name+' +'+(count-1)}
+  if(zone.kind==='cudgel'){
+    const risk=cudgelLabel(u,hit.at)
+    return {clear:false,label:(risk==='Cudgel'?'In Cudgel':risk)+' · '+impactCountdown(hit.at,g.time)}
+  }
   if(zone.kind==='dread'){
     // Keep only one clock when the player is already in the ring.
     const clock=exposedToFear(g,u,zone,hit.at)?'':' · '+impactCountdown(hit.at,g.time)
