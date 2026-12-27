@@ -260,7 +260,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Sun Bin’s countdown on heroes and camps, Time Flux and Time Lapse | `node tests/sun-clock.cjs`, `node tests/sun-bin.cjs` |
 | Wukong’s seven-second staff preview and combat glow | `node tests/staff-preview.cjs`, `node tests/staff-power.cjs` |
 | Ying’s Spin and Sweep transitions and landing aim | `node tests/ying-aim.cjs` |
-| Cloudchaser aim changes and cancellation around the automatic dash, including grouped moves and interrupted Cancel holds | `node tests/charge-input.cjs` |
+| Cloudchaser charge start after cooldown, mana recovery or silence, plus aim changes, grouped moves and interrupted Cancel holds around the automatic dash | `node tests/charge-input.cjs` |
 
 ### Map and camera
 

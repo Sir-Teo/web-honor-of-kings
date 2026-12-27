@@ -99,7 +99,7 @@ Choose the default in lobby or pause settings. Quick cast and click to cast are 
 
 Hold **Shift** before a skill key to use release-to-cast once. Mouse drags and touch gestures still cast on release.
 
-Ying’s Cloudchaser charges until release or the three-second limit. At the limit, the dash uses the last direction you aimed before time ran out. To cancel, finish the Cancel hold before the timer expires. If a single browser event includes several moves, the last direction before the deadline wins. Leaving Cancel and returning restarts the hold timer.
+Ying’s Cloudchaser charges until release or the three-second limit. If you hold through a cooldown, low mana or silence, charging starts on the first combat tick when the skill is available. Time spent waiting gives no extra range. Full range takes 1.5 seconds of charging. At the limit, the dash uses the last direction you aimed before time ran out. To cancel, finish the Cancel hold before the timer expires. If a single browser event includes several moves, the last direction before the deadline wins. Leaving Cancel and returning restarts the hold timer.
 
 For a custom setup, open **Settings → Skills → Skill settings for** and pick a hero. Choose **On keypress**, **On release**, **On click** or **Use global** separately for each ability and common skill. Save changes in the lobby. Pause menu changes apply immediately.
 

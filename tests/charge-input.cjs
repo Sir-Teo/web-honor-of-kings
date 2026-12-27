@@ -38,18 +38,22 @@ replay({row:5,clip:'Spell2_2',effect:'spear'},async(page,touch,width)=>{
       return ok
     }
   })
-  async function begin(delay=0){
-    const t=await page.evaluate(delay=>{
+  async function begin(delay=0,wait){
+    const t=await page.evaluate(({delay,wait})=>{
       window.at=0
       for(let i=0;i<4;i++)drawAt(8/30)
       const p=game.player
-      p.cd[1]=0
-      Object.assign(p,{x:50,y:48,mana:1000})
+      // Three ticks before the held skill can start charging.
+      const ready=(Math.round(game.time*30)+3)/30
+      p.cd[1]=wait==='cooldown'?ready:0
+      p.silence=wait==='silence'?ready:0
+      const mana=wait==='mana'?p.hero.cost[1]-2.5*p.maxMana*.005/30:1000
+      Object.assign(p,{x:50,y:48,mana})
       game.settings.cancelDelay=delay
       casts.length=0
       drawAt(0)
-      return game.time
-    },delay)
+      return wait?ready:game.time
+    },{delay,wait})
     // WebKit uses a mouse for held drags and switches to the desktop
     // dock on the first press. Measure the visible socket on each hold.
     if(touch)start=await center('.spell.s1')
@@ -57,10 +61,17 @@ replay({row:5,clip:'Spell2_2',effect:'spear'},async(page,touch,width)=>{
     else if(cdp)await finger('touchStart',start)
     else{await page.mouse.move(start.x,start.y);await page.mouse.down()}
     await move(point(-1),.25)
-    const preview=await page.evaluate(()=>{
+    if(wait){
+      const early=await page.evaluate(()=>{drawAt(2/30);return game.player.chargingAt})
+      assert.ok(early==null,wait)
+    }
+    const preview=await page.evaluate(wait=>{
+      // Recovery ends on the first tick of this batch. The charge
+      // deadline must be 90 ticks from that step even in a slow frame.
       for(let i=0;i<10;i++)drawAt(8/30)
+      if(wait)drawAt(1/30)
       return [game.player.chargingAt,game.input.preview?.x]
-    })
+    },wait)
     assert.equal(preview[0],t)
     assert.ok(preview[1]<-.99)
     return t
@@ -81,6 +92,11 @@ replay({row:5,clip:'Spell2_2',effect:'spear'},async(page,touch,width)=>{
     assert.ok(Math.abs(casts[0][0]-t-3)<1e-7)
     assert.deepEqual(casts[0].slice(1,3),[1,true])
     assert.ok(Math.abs(casts[0][3]-(50+5*dir))<1e-5,JSON.stringify(casts))
+  }
+  for(const wait of ['cooldown','mana','silence']){
+    const t=await begin(0,wait)
+    await page.evaluate(()=>drawAt(8/30))
+    await finish(t,-1)
   }
   // Leave two ticks before automatic release. The last draw and the
   // next one are identical, only the time of the pointer move differs.
@@ -115,7 +131,7 @@ replay({row:5,clip:'Spell2_2',effect:'spear'},async(page,touch,width)=>{
       await finish(t,at>2?-1:0)
     }
   }else{
-    const t=await begin(200)
+    const t=await begin(200,'mana')
     await move(await center('#cancelCast'),1)
     await page.evaluate(()=>drawAt(8/30))
     await move(point(1),2.5)

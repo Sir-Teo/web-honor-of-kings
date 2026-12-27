@@ -2437,7 +2437,12 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       }
       if(owner&&g.input.bufferedAttack)owner.buffer=g.input.bufferedAttack
       if(precision.active)precision.afterStep()
-      if(p.chargingAt!=null&&aimOwner!=null)tickCharge(wallDeadline)
+      if(aimOwner!=null&&chargedSkill(pick.id,previewSlot)){
+        if(p.chargingAt!=null)tickCharge(wallDeadline)
+        // Holding through cooldown, mana recovery or a lock can make
+        // Cloudchaser available between draws. Count only playable ticks.
+        else if(!g.input.cancel&&!p.recall&&!p.teleport&&g.portal.channel?.u!==p&&g.winner===null)beginCharge(g,p)
+      }
       g.input.move=move
       if(syncCombatLife())mode=null
       captureFrame(g)
