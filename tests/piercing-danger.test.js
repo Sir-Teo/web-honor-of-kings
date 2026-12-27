@@ -1,12 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {shroudThreat} from '../web/defensive-skills.js'
+import {blastLabel} from '../web/blast-danger.js'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {flashPiercing,piercingDanger} from '../web/piercing-danger.js'
 import {flashLanding} from '../web/common.js'
 import {evadeProjectile} from '../web/bot-combat.js'
 import {inSight} from '../web/vision.js'
-import {incomingHits} from '../web/team-aid.js'
+import {incomingHits,incomingFire} from '../web/team-aid.js'
 import {groundWarning,spellLanding} from '../web/ground-danger.js'
 import {clearLine} from '../web/nav.js'
 
@@ -721,4 +723,73 @@ test('Earworm respects protection expiry and the real life and deadline of a loc
   assert.ok(!incomingHits(g,u))
   step()
   assert.equal(g.notes.length,0)
+})
+
+test('Time Lapse follows late entry and exit without projecting five seconds of steering',()=>{
+  for(const [d,dir,caption,hit] of [
+    [5.5,-1,'Entering',true],[4.5,1,'Moving clear',false],[5.5,1,null,false],[2,-1,'',true]
+  ]){
+    const {g,u,step}=scene(118,6,0,2)
+    step(17)
+    const [zone]=g.warnings
+    g.input.move=east
+    assert.equal(groundWarning(g).route,undefined)
+    g.input.move={x:0,y:0}
+    step(135)
+    u.x=zone.x+d
+    g.input.move={x:dir,y:0}
+    const before=[u.x,u.y,u.taken,g.seed]
+    const w=groundWarning(g)
+    if(caption==null)assert.equal(w,undefined)
+    else{
+      assert.equal(blastLabel(u,w),'Lapse blast'+(caption?' · '+caption:''))
+      assert.equal(w.at,zone.at)
+    }
+    assert.equal(!!incomingHits(g,u),hit)
+    assert.equal(!!shroudThreat(g,u),hit)
+    assert.deepEqual([u.x,u.y,u.taken,g.seed],before)
+    step(15)
+    assert.equal(u.taken>before[2],hit)
+    assert.equal(groundWarning(g),undefined)
+  }
+})
+
+test('Time Lapse Flash shows the deadline on entry and cannot clear a blast while locked',()=>{
+  const {g,u,step}=scene(118,6,0,2)
+  step(166)
+  const [zone]=g.warnings
+  u.x=zone.x+6
+  u.common='flash'
+  const v={x:-1,y:0}
+  const landing=()=>spellLanding(g,flashLanding(u,v))
+  assert.deepEqual(landing(),{clear:false,label:'In Time Lapse · 0.03s'})
+  u.x=zone.x-3
+  u.stun=zone.at
+  assert.deepEqual(landing(),{clear:false,label:'Flash locked · Time Lapse'})
+  u.stun=0
+  assert.deepEqual(landing(),{clear:true,label:'Clears Time Lapse'})
+  const before=u.taken
+  assert.ok(g.useCommon(u,v))
+  step()
+  assert.equal(u.taken,before)
+})
+
+if(process.env.LAPSE_ROUTES)test('720 approaches to the final Time Lapse blast match both the guide and combat',()=>{
+  for(const left of [6,15,24])for(const d of [0,2.1,3.5,4.5,4.9,5,5.2,5.5,6,7]){
+    for(const sign of [-1,1])for(let i=0;i<12;i++){
+      const x=Math.cos(i*Math.PI/6),y=Math.sin(i*Math.PI/6)
+      const {g,u,step}=scene(118,6,0,2)
+      step(17)
+      const [zone]=g.warnings
+      step(Math.round((zone.at-g.time)/dt)-left)
+      Object.assign(u,{x:zone.x+d*x,y:zone.y+d*y})
+      g.input.move={x:sign*x,y:sign*y}
+      const w=groundWarning(g),expected=incomingFire(g,u).damage,before=u.taken
+      const warned=!!w&&blastLabel(u,w)!=='Lapse blast · Moving clear'
+      step(left)
+      const path=[left,d,sign,i].join('/')
+      assert.equal(u.taken-before,expected,path)
+      assert.equal(warned,u.taken>before,path)
+    }
+  }
 })

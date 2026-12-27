@@ -764,7 +764,7 @@ If another unit carries the bomb, keep more than 3 units away. **In bomb blast**
 
 Sun Bin’s **Time Lapse** opens a field on the first unit it hits. If it misses, the field opens at the end of the throw. The dashed circle shows where the first hit can silence you. When you aim Flash, the circle moves to show where the field would open after you blink. **Lapse splash** means you would miss the projectile but still be inside that circle. Look for **Clears Time Lapse** before releasing.
 
-The field stays in place for five seconds. **Lapse blast** counts down to the second hit. Shroud can block the opening silence and still leave you inside the field. Walk out before the blast. To practice, choose Sun Bin’s Skill 3 in **Enemy cast**. The field reaches up to 16 units from him on open ground.
+The field stays in place for five seconds. **Lapse blast** counts down to the second hit. Shroud can block the opening silence and still leave you inside the field. Near the end of the countdown, **Moving clear** means you’ll escape if you keep walking. **Entering** means your path leads back into the 5-unit circle. Stop outside or turn away. Aiming Flash checks the landing instead. To practice, choose Sun Bin’s Skill 3 in **Enemy cast**. The field reaches up to 16 units from him on open ground.
 
 Garuda’s **Feather** warning appears once the shot is visible. Soldiers and heroes cannot shield you from it. Move across the strip or aim Flash until you see **Clears feather**. The attack deals magic damage and bypasses Protecting Winds and Shroud. To practice, select Garuda’s Skill 2 in **Enemy cast** and enable **Then attack**.
 

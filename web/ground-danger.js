@@ -163,14 +163,14 @@ function chooseExit(g,u,w,at,dt,gap,edges){
   return exit
 }
 
-export const warningRadius=w=>w.tremor?w.radius+w.drift:w.kind==='timeLapse'?w.radius+1e-8:contactRadius(w)
+export const warningRadius=w=>w.tremor?w.radius+w.drift:contactRadius(w)
 
 export const insideWarning=(w,p,pad=0)=>insideBlast(w,p,warningRadius(w),pad)
 
 export function groundProtected(g,u,w,at,point=u,walk){
   if(guidedBlast(w))return blastProtected(g,u,w,at,point,walk)
   if(w.tremor)return tremorProtected(g,u,w,at,point)
-  return w.kind==='magma'?(u.immune>at||u.shroud>at):w.kind==='timeLapse'&&u.shroud>at
+  return w.kind==='magma'&&(u.immune>at||u.shroud>at)
 }
 
 function groundContact(g,u,w,point=u,walk){
@@ -209,7 +209,7 @@ export function groundWarning(g,flashing=false){
     const inside=insideWarning(w,u)
     const guided=guidedBlast(w)
     const preview=(guided||w.kind==='dread'||w.magma||w.tremor)&&flashing?.x!=null&&insideWarning(w,flashing)
-    const walking=guided&&!flashing&&steering(g,u)
+    const walking=guided&&!flashing&&steering(g,u)&&imminent(g,u,w)
     if(walking)walk??=steeringPath(g,u)
     if(!inside&&!preview&&!walking)continue
     const at=inside||walking?groundContact(g,u,w,u,walking?walk:undefined):undefined

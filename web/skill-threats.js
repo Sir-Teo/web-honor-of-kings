@@ -285,8 +285,12 @@ export function skillThreats(g,h,add,groundAt){
     const at=projectileImpact(g,h,p,'note')
     if(at!=null)hit(p,at-t,p.damage*(p.visits.has(h)?repeatRate:1),1,{stun:true})
   }
-  if(g.timeFields.length)for(const f of g.timeFields)if(dist(f,h)<=f.radius+1e-8&&visible(f,f.shot.u))
-    hit(f.shot,f.until-t,fieldBlast(f.shot),2)
+  if(g.timeFields.length)for(const f of g.timeFields){
+    const wait=f.until-t
+    if(wait>horizon+1e-8||!visible(f,f.shot.u))continue
+    const position=groundAt||walk
+    if(insideBlast(f.warning,position?position(impactTime(t,wait)):h))hit(f.shot,wait,fieldBlast(f.shot),2)
+  }
   if(hasSunBin)for(let i=0;i<g.units.length;i++){
     const e=g.units[i],b=e.bomb
     if(b&&b.until<=t+horizon+1e-8&&dist(e,h)<=b.radius&&!hidden.has(e)&&visible(e,b.owner))

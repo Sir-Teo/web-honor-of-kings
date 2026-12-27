@@ -16,6 +16,7 @@ export const fluxRate=rank=>(25+5*rank)/100
 export const fluxCovers=(u,a)=>a.hp>0&&a.team===u.team&&Math.hypot(a.x-u.x,a.y-u.y)<=timeFluxRadius
 // Record the rank at cast time. Older recordings always returned 25%.
 export const fluxHealing=flux=>(flux.damage??0)*(flux.rate??fluxRate(0))
+export const lapseDelay=5
 export const fieldDamage=(b)=>500+125*b.rank+.45*b.magic
 export const fieldBlast=(b)=>1500+375*b.rank+1.35*b.magic
 export const timeRelease=i=>i===1?0:(i===2?timeLapse:timeBomb).release
@@ -119,7 +120,7 @@ export function advanceTimeShots(g,dt){
     if(b.ultimate){
       const {x,y}=contact||{x:b.origin.x+b.dx*b.reach,y:b.origin.y+b.dy*b.reach}
       const radius=timeLapse.blast
-      const warning=g.warn(b.u,{x,y},radius,5,'timeLapse')
+      const warning=g.warn(b.u,{x,y},radius,lapseDelay,'timeLapse')
       const field={x,y,shot:b,until:warning.at,radius,warning}
       g.timeFields.push(field)
       affect(g,b,field,radius,fieldDamage(b),1)

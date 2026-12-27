@@ -1647,7 +1647,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       if(ground.route)drawStride(ctx,screen,s,player,ground.route,!insideBlast(zone,ground.route))
       const title=aimingFlash&&flashTooLate(player,ground)?name+' · Flash locked':
         guidedBlast(zone)?blastLabel(player,ground,flashPoint):zone.tremor?tremorLabel(player,ground,flashPoint):zone.magma?(flashPoint?'Here · ':'')+'Magma '+magmaScale(dist(player,zone))+'×'+
-        (exit?.scale?' → '+exit.scale+'×':''):zone.kind==='timeLapse'?'Lapse blast':name+hint
+        (exit?.scale?' → '+exit.scale+'×':''):name+hint
       if(!ground.landingOnly)labels.push(title+' · '+impactCountdown(at,game.time))
     }
     const warning=threats.field

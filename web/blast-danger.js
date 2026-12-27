@@ -64,13 +64,15 @@ export function sunTier(zone,p){
 // A held Flash cannot release until control ends. These strikes land before
 // input on the impact tick, so the previous tick is the last chance.
 export const flashTooLate=(u,{zone,at})=>
-  (leapZone(zone)||zone.swing||zone.kind==='slam'||zone.kind==='judgment')&&!!controlLock(u,at-1/tickRate,'common')
+  (leapZone(zone)||zone.swing||zone.kind==='slam'||zone.kind==='judgment'||zone.kind==='timeLapse')&&!!controlLock(u,at-1/tickRate,'common')
 
 export function blastLabel(u,{zone,route,exit,name,entering,at,cleansed},flash){
   if(zone.kind!=='afterglow'&&zone.kind!=='slam'){
+    if(zone.kind==='timeLapse')name='Lapse blast'
     if(flash)return 'Here · '+name
     if(entering)return name+' · Entering'
     if(route&&!insideBlast(zone,route))return name+' · Moving clear'
+    if(zone.kind==='timeLapse')return name
     if(zone.kind==='judgment')return name+(u.indomitable>at?' · Damage':' · Knockback')
     if(zone.kind==='prison')return name+(cleansed||u.indomitable>at?' · Damage':' · Freeze')
     if(zone.kind==='landing')return name+' · Launch'

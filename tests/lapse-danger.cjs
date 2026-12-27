@@ -44,7 +44,7 @@ async function check(browser,width,height,block){
   await press('.practiceSpeed [aria-keyshortcuts="1"]')
   await press('#enemyCast')
   await press('.castSlots [value="2"]')
-  assert.match(await p.innerText('.castNotes small'),/Time Lapse range 16/)
+  assert.match(await p.innerText('.castNotes small'),/Time Lapse range 16.*5-unit circle.*5s later/)
   await press('.castMenu .gold')
   await p.waitForSelector('#training.casting')
   assert.deepEqual(await step(37),[])
@@ -57,7 +57,23 @@ async function check(browser,width,height,block){
     // Blocking the silence still leaves a field for the second pulse.
     assert.deepEqual(await step(7),['Lapse blast · 5.0s'])
     await capture('blast')
-    assert.deepEqual(await step(149),['Lapse blast · 0.03s'])
+    await step(104)
+    const walk=await skillGesture(p,p.locator('#stick'),touch)
+    await walk.down()
+    await walk.move(-36,36)
+    const leaving=await step(0)
+    await capture('leaving')
+    const outside=await step(40)
+    await walk.move(36,-36)
+    const entering=await step(0)
+    await capture('entering')
+    const last=await step(5)
+    await walk.up()
+    assert.deepEqual(leaving,['Lapse blast · Moving clear · 1.6s'])
+    assert.deepEqual(outside,[])
+    assert.deepEqual(entering,['Lapse blast · Entering · 0.20s'])
+    assert.deepEqual(last,['Lapse blast · 0.03s'])
+    assert.deepEqual(await step(0),['Lapse blast · 0.03s'])
     assert.deepEqual(await step(1),[])
   }else{
     const {down,move,up}=await skillGesture(p,p.locator('#common'),touch)
@@ -85,6 +101,6 @@ async function check(browser,width,height,block){
 ;(async()=>{
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
-    for(const args of webgl?[[844,390,false]]:[[390,844,false],[320,568,true],[1280,720,false]])await check(browser,...args)
+    for(const args of webgl?[[844,390,false],[844,390,true]]:[[390,844,false],[320,568,true],[1280,720,false]])await check(browser,...args)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

@@ -2,7 +2,8 @@ import {slashReach,slashContact,landing as leapLanding,sweepContact,arenaRadius}
 import {shockAndAwe,hammerBonus} from './wuyan.js'
 import {judgmentBlasts,judgmentRadius} from './judgment.js'
 import {windHit,windLast,windRadius} from './qiao-timing.js'
-import {blowfish,airBomb} from './projectiles.js'
+import {lapseDelay} from './sun-bin.js'
+import {blowfish,airBomb,timeLapse} from './projectiles.js'
 import {afterglow} from './aim.js'
 import {art,skillIcon,skillImage} from './heroes.js'
 import {castAim,drillRange,drillLanding,castInterval,drillItems as items,startEnemyCast} from './practice-cast.js'
@@ -130,6 +131,10 @@ export function enemyCastMenu(dialog,g,resume,back){
       if(action==='Magma Slam'){
         const band=closer?advice:magmaScale(dist(g.player,u))+'× damage here. Move outward to reduce it.'
         note.textContent='Blast '+magmaContact+'s after cast within '+reach+' units. '+band
+      }
+      if(action==='Time Lapse'){
+        note.textContent=action+' range '+reach+' · '+(closer?advice+' ':'')+
+          'Leave the '+timeLapse.blast+'-unit circle before it hits again '+lapseDelay+'s later.'
       }
       if(action==='Whirl')note.textContent+=' First hit within '+whirl.scan+'s of entry.'
       if(action==='Armor blast'){
