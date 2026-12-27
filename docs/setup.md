@@ -359,7 +359,7 @@ Hero Selection shows each ally’s common skill beside their portrait. The loadi
 
 On Canvas, the bottom bar tracks the map, HUD and required effects. The match can start while hero cards are still loading. Models that are ready stay in the scene, and a failed early request gets another attempt when the character comes into view. Run `node tests/lineup.cjs` to check individual readiness and spell choices on desktop and touch layouts. Use `CANVAS=1` with either lineup test to exercise the software renderer. The match test holds a hero animation until after play starts and interrupts its first download on the 390 × 844 viewport.
 
-The two Canvas download slots give priority to the allied crystal, towers and the starting team’s models with their Idle and Run clips. While combat clips are loading, these models can already walk, turn and cast shadows. They keep the same skeleton when combat animations become available. Portraits can still appear before the model and movement clips arrive.
+The two Canvas download slots give priority to the allied crystal, towers and the starting team’s models with their Idle and Run clips. While combat clips are loading, these models can already walk, turn and cast shadows. They keep the same skeleton when combat animations become available. Stun and defeat poses can finish loading after a hero starts fighting. The loading card counts those poses before it reaches 100%. Portraits can still appear before the model and movement clips arrive.
 
 Each card shows its own loading percentage in the team color until the spell name replaces it. The percentage colors, portrait shade and gold strip behind your lane come from the APK’s blue and red loading cards.
 

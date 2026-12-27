@@ -53,7 +53,7 @@ async function run(){
           const response=await route.fetch()
           const body=(await response.text()).replace('models.set(u,body);scene.add(body)',`
             models.set(u,body);scene.add(body)
-            if(u===game.player)window.playerReady=true
+            if(u===game.player)window.playerModel=body
           `)
           await route.fulfill({response,body})
         })
@@ -134,9 +134,9 @@ async function run(){
       }else release()
       await p.waitForSelector('#score b')
       if(canvas){
-        assert.equal(await p.evaluate(()=>!!window.playerReady),false)
+        assert.ok(await p.evaluate(()=>window.playerModel?.clips.Atk1&&!playerModel.clips.Dead))
         release()
-        await p.waitForFunction(()=>window.playerReady)
+        await p.waitForFunction(()=>playerModel.clips.Dead)
         assert.equal(attempts,failFirst?2:1)
       }
       assert.equal(await p.locator('#heroHint').count(),0)

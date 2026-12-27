@@ -532,10 +532,20 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const advance=()=>{if(lineup&&!lineup.closed&&u.hero)heroProgress(u,Math.floor(++done*100/total))}
     advance()
     if(legacy.length)body.legacyClips={}
-    await Promise.all([
-      ...legacy.map(async a=>{body.legacyClips[a]=await motion('legacy',a);advance()}),
-      ...actions.map(async a=>{body.clips[a]=await motion(id,a);advance()})
-    ])
+    // A delayed reaction must not occupy a Canvas actor slot or leave
+    // an entire team in its opening walk cycle. WebGL still waits for the
+    // complete set before entry. Keep monster clips together for pooling.
+    const reactions=[],required=[]
+    function collect(model,clips,names){
+      for(const a of names){
+        if(!renderer&&u.hero&&/^(Dead|Stun)(_Suit)?$/.test(a)){
+          reactions.push({model,clips,a})
+        }else required.push(motion(model,a).then(clip=>{clips[a]=clip;advance()}))
+      }
+    }
+    collect('legacy',body.legacyClips,legacy)
+    collect(id,body.clips,actions)
+    await Promise.all(required)
     if(disposed){disposeTree(body);return}
     if(u.kind==='golem'){
       // Float keys extra channels that running and stun clips leave untouched.
@@ -593,7 +603,27 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     arrivals.delete(u)
     loadingPoses.delete(u)
     models.set(u,body);scene.add(body)
-    if(lineup&&!lineup.closed&&u.hero)lineup.show(heroProgress(u,100),body,id)
+    function complete(){
+      if(!disposed&&lineup&&!lineup.closed&&u.hero)lineup.show(heroProgress(u,100),body,id)
+    }
+    if(!reactions.length)complete()
+    else{
+      // The actor is usable now. Retry only the missing file once and
+      // refresh a paused replay as soon as its pose becomes available.
+      async function reaction({model,clips,a}){
+        let clip
+        try{clip=await motion(model,a)}
+        catch{
+          if(disposed)return
+          clip=await motion(model,a)
+        }
+        if(disposed)return
+        clips[a]=clip
+        advance()
+        game.onReplayAsset?.()
+      }
+      Promise.all(reactions.map(reaction)).then(complete).catch(console.warn)
+    }
     if(u===game.player&&hasFollowMe(id)&&!reduced.matches){
       for(const name of ['FollowMe',greeting(id)])motion(id,name).then(clip=>{
         if(disposed)return
@@ -1873,7 +1903,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         m.rotation.y=Math.atan2(facing.x,facing.y)
       }
       if(m.clips){
-        const stunned=m.clips.Stun&&u.stun>t
+        const stunned=u.stun>t
         const attacking=t<u.busy||t<u.swingMotion?.poseEnd&&u.action===u.swingMotion.action
         let a=defeat?'Dead':stunned?'Stun':attacking?u.action:u.moving?'Run':'Idle'
         if(u.hero?.id===142&&!defeat&&!stunned){
@@ -1906,6 +1936,20 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         const releasing=strike?.legacy!=null&&strike.action===a&&(t<strike.contact||t===strike.fired)
         const judgment=a==='Spell2'&&u.thunderCast?.action===a
         const legacy=defeat?defeat.legacy:releasing?strike.legacy:judgment?u.thunderCast.legacy:u.legacyUntil>t
+        const clips=legacy?m.legacyClips:m.clips
+        // While a reaction is in transit keep a controlled hero still.
+        // A defeated hero must never stand upright or replay a strike.
+        if((defeat||stunned)&&!clips[a]){
+          if(m.nimbus)m.nimbus.visible=false
+          if(defeat)m.visible=false
+          else{
+            m.last='Idle'
+            m.since=t
+            m.activeForm=legacy
+            animate(m,clips.Idle,0,legacy)
+          }
+          continue
+        }
         const volley=u.hero?.id===110&&volleyPose(u,a,t)
         const wings=volley?openWings(volley.name,volley.elapsed):!defeat&&!stunned&&u.volley?.end>t
         if(u.hero?.id===110)a=glideAction(m,a,t)
@@ -1928,7 +1972,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           m.rotation.y=pose.yaw??m.rotation.y
         }
         if(m.last!==a||legacy!==m.activeForm){m.last=a;m.since=pose?.since??t;m.activeForm=legacy}
-        const clip=(legacy?m.legacyClips:m.clips)[a]
+        const clip=clips[a]
         let elapsed=t-(defeat?defeat.at:m.since)
         if(game.replay&&attacking&&!stunned&&!defeat&&u.actionStart!=null)elapsed=t-u.actionStart
         if(neutral&&!pose)elapsed=Math.max(0,travelTime-(u.replayStrideAt??m.since))
@@ -1977,7 +2021,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           if(swing){
             m.rotation.y=swing.yaw
             if(swing.weight){
-              const base=(legacy?m.legacyClips:m.clips)[swing.base]
+              const base=clips[swing.base]
               animate(m,base,swing.elapsed,legacy||wings,false,swing.weight,true)
               // Carry the hover cycle across the end of the attack lock.
               if(swing.weight===1){m.last=swing.base;m.since=u.swingMotion.step}

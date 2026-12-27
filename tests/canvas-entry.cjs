@@ -4,7 +4,7 @@ const assert=require('node:assert/strict')
 async function run(){
   const browser=await launch()
   try{
-    for(const [width,height,id] of [[844,390,110],[390,844,537],[1280,720,166]]){
+    for(const [width,height,id] of [[844,390,110],[390,844,537],[1280,720,166],[740,320,193]]){
       const page=await browser.newPage({viewport:{width,height},hasTouch:width<1000})
       const errors=[],requests=[]
       page.on('pageerror',e=>errors.push(e.message))
@@ -16,9 +16,15 @@ async function run(){
           return type.startsWith('webgl')?null:get.call(this,type,...args)
         }
       })
-      let resume,attempts=0
+      let startCombat,resume,attempts=0
+      // The initial walk-only stage lasts until the attack set is ready.
+      const attack=new Promise(done=>startCombat=done)
+      await page.route('**/assets/'+id+'-atk1.json',async route=>{
+        await attack
+        await route.continue()
+      })
       const hold=new Promise(done=>resume=done)
-      await page.route(/\/\d+-dead\.json$/,async route=>{
+      await page.route(/\/(?:\d+|legacy)-(?:dead|stun)(?:_suit)?\.json$/,async route=>{
         await hold
         if(route.request().url().endsWith('/'+id+'-dead.json')&&++attempts===1&&width===390){
           await route.abort()
@@ -63,14 +69,45 @@ async function run(){
       await page.waitForFunction(()=>frame===2&&current?.last==='Run')
       assert.ok(await page.evaluate(()=>drawn.has(game.player)&&current.position.x===7&&current.position.z===93))
       const before=requests.filter(f=>f===id+'-run.json').length
-      resume()
+      startCombat()
       await page.waitForFunction(()=>allies.every(u=>ready.has(u)&&drawn.has(u)))
+      // No hero's stun or defeat clips have arrived. Both loading slots
+      // must still pass to newly visible units, including the enemy.
+      await page.evaluate(()=>{
+        window.enemy=game.heroes[5]
+        Object.assign(enemy,{x:game.player.x+2,y:game.player.y-1,revealed:30})
+        Object.assign(game.player,{moving:false,legacyUntil:game.player.hero.id===537?30:0,
+          armorUntil:game.player.hero.id===193?10:0})
+        game.time=3
+        game.attack(game.player,enemy)
+        game.time=3.1
+      })
+      await page.waitForFunction(()=>frame===3.1&&ready.has(enemy)&&drawn.has(enemy))
+      assert.ok(await page.evaluate(b=>b===ready.get(game.player)&&drawn.has(game.player)&&
+        !b.clips.Dead&&!b.clips.Stun&&b.last===game.player.action+(b.suit?'_Suit':'')&&b.last.startsWith('Atk'),body))
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/entry-'+id+'-swing.png'})
+      await page.evaluate(()=>{
+        game.player.stun=6
+        game.time=3.2
+      })
+      await page.waitForFunction(()=>frame===3.2)
+      assert.ok(await page.evaluate(()=>drawn.has(game.player)&&ready.get(game.player).last==='Idle'))
+      await page.evaluate(()=>{
+        Object.assign(enemy,{hp:0,defeat:{at:game.time,visible:true}})
+        game.time=3.3
+      })
+      await page.waitForFunction(()=>frame===3.3)
+      assert.ok(await page.evaluate(()=>!drawn.has(enemy)&&!ready.get(enemy).visible))
+      resume()
+      await page.waitForFunction(()=>allies.every(u=>ready.get(u)?.clips.Dead)&&
+        ready.get(game.player).last===(game.player.hero.id===193?'Stun_Suit':'Stun')&&
+        ready.get(enemy).last==='Dead'&&drawn.has(enemy))
       assert.ok(await page.evaluate(b=>ready.get(game.player)===b&&!current,body))
       assert.equal(before,1)
       assert.equal(requests.filter(f=>f===id+'-run.json').length,1)
       assert.equal(attempts,width===390?2:1)
       assert.deepEqual(errors,[])
-      console.log(width,id,'all five opening models, live walking and same-body handoff passed')
+      console.log(width,id,'opening walk, combat, enemy streaming, late stun and defeat on the same models passed')
       await page.close()
     }
   }finally{await browser.close()}

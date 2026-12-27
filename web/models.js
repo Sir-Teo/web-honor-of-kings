@@ -253,7 +253,7 @@ class ActorSkeleton extends T.Skeleton{
   }
 }
 
-export function instantiate(nodes,parts,map,suit,wings,hero=false,maps=null){
+export function instantiate(nodes,parts,map=null,suit,wings,hero=false,maps=null){
   const group = new T.Group()
   if(hero)group.bindNodes=nodes
   const bones={}
