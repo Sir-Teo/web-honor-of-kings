@@ -33,6 +33,26 @@ test('holding hero attack never paints a minion hover as a valid target',()=>{
   g.input.hover=g.heroes[5]
   assert.equal(targetMarker(g).target,g.heroes[5])
 })
+test('a held skill keeps the cursor from marking a bystander even after losing its target',()=>{
+  const g=new Match(heroes.find(h=>h.id===109))
+  const [marked,other]=g.heroes.slice(5)
+  const input=g.input
+  Object.assign(input,{hover:other,preview:{x:1,y:0},castTarget:marked})
+  assert.equal(targetMarker(g),undefined)
+  assert.equal(targetMarker(g,marked).target,marked)
+  input.castTarget=null
+  input.castError='Target lost · Aim again'
+  assert.equal(targetMarker(g),undefined)
+  input.order={target:other}
+  assert.equal(targetMarker(g).target,other)
+  input.order=null
+  input.cancel=true
+  assert.equal(targetMarker(g).target,other)
+  input.cancel=false
+  input.preview=null
+  assert.equal(targetMarker(g).target,other)
+})
+
 test('a precision drag supersedes a lock and never falls through to a different target',()=>{
   const g=new Match(heroes[0]),v=g.heroes[5],tower=g.defenses.find(d=>d.team&&d.tier===3)
   g.input.hover=v

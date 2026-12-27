@@ -41,10 +41,22 @@ test('direct skill previews respect locks, portrait overrides and unavailable ta
     assert.equal(g.resolveCast(p,slot,drag).target,[166,129].includes(id)?right:left)
     assert.equal(g.resolveCast(p,slot,drag,right).target,right)
     left.invulnerable=5
-    assert.equal(g.resolveCast(p,slot).error,'Target unavailable')
-    assert.equal(g.cast(p,slot),false)
-    assert.equal(p.cd[slot],0)
-    assert.equal(g.lockedHero(),left)
+    const mana=p.mana
+    for(const reason of ['Target immune','Out of range']){
+      if(reason==='Out of range')left.x=p.x-shape(p.hero,slot).reach-.1
+      assert.equal(g.resolveCast(p,slot).error,reason)
+      assert.equal(g.resolveCast(p,slot,drag,left).error,reason)
+      assert.equal(g.cast(p,slot),false)
+      assert.equal(g.message,reason)
+      assert.equal(p.cd[slot],0)
+      assert.equal(p.mana,mana)
+      assert.equal(g.lockedHero(),left)
+    }
+    left.invulnerable=0
+    left.x=p.x-shape(p.hero,slot).reach
+    assert.equal(g.resolveCast(p,slot).target,left)
+    Object.assign(left,{revealed:0,hiddenUntil:10,invulnerable:10,x:64})
+    assert.equal(g.resolveCast(p,slot,drag,left).error,'Target unavailable')
   }
 })
 

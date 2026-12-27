@@ -36,18 +36,19 @@ async function check(browser,hero,width,height){
   await page.waitForFunction(()=>window.reset instanceof Function)
   const session=await page.context().newCDPSession(page)
   const send=(type,...touchPoints)=>session.send('Input.dispatchTouchEvent',{type,touchPoints})
-  for(const change of ['lost','life','range','empty','cross','refresh','turn','center','flick']){
+  for(const change of ['locked','override','lost','life','range','empty','cross','refresh','turn','center','flick']){
     const mana=await page.evaluate(change=>{
       reset()
       if(change==='empty')marked.x=other.x=75
-      if(change==='cross'&&!game.lockHero(other))throw Error('Missing portrait lock')
+      if(change==='locked'&&!game.lockHero(marked))throw Error('Missing tap lock')
+      if((change==='cross'||change==='override')&&!game.lockHero(other))throw Error('Missing portrait lock')
       return game.player.mana
     },change)
     const b=await page.locator('.spell.s2').boundingBox()
     const down={x:b.x+b.width/2,y:b.y+b.height/2,id:1}
     const left={...down,x:down.x-42},right={...down,x:down.x+42}
     await send('touchStart',down)
-    await send('touchMove',left)
+    if(change!=='locked')await send('touchMove',left)
     if(change!=='flick'){
       assert.ok(await page.evaluate(change=>{
         draw()
@@ -55,7 +56,8 @@ async function check(browser,hero,width,height){
       },change),hero+' '+change+' preview')
       await page.evaluate(change=>{
         if(change==='empty')other.x=46
-        if(change==='lost')marked.hp=0
+        if(change==='lost'||change==='locked')marked.hp=0
+        if(change==='override')other.x=75
         if(change==='life')marked.life++
         if(change==='range')marked.x=35
         if(change==='cross'||change==='refresh'){
@@ -74,11 +76,11 @@ async function check(browser,hero,width,height){
     })
     const label=hero+' '+change+' '+JSON.stringify(actual)
     assert.ok(!actual.aiming&&!actual.preview,label)
-    const cancel=['lost','life','range','empty'].includes(change)
+    const cancel=['locked','lost','life','range','empty'].includes(change)
     assert.equal(actual.spent,!cancel,label)
     assert.equal(actual.mana,mana-(cancel?0:actual.cost),label)
     if(cancel)assert.equal(actual.x,undefined,label)
-    else assert.equal(Math.sign(actual.x-50),['refresh','flick'].includes(change)?-1:1,label)
+    else assert.equal(Math.sign(actual.x-50),['override','refresh','flick'].includes(change)?-1:1,label)
   }
   assert.deepEqual(errors,[])
   console.log(hero,width,height,'target loss, new life, crossing, redraw, final flick and recenter passed')

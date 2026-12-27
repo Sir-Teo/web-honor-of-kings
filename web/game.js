@@ -1753,9 +1753,10 @@ export class Match{
     const switchable=indicatorSlot(id)===i
     const leap=targetedLeap(id,i),direct=switchable||leap
     const useLock=chosen&&direct&&(portrait||!aim||!leap)
-    if(useLock&&(dist(u,chosen)>shape(u.hero,i).reach||chosen.invulnerable>t)){
-      return {error:'Target unavailable'}
-    }
+    // Only a still-visible lock may report range or immunity. Both
+    // can recover during a hold without losing the original hero.
+    if(useLock&&dist(u,chosen)>shape(u.hero,i).reach)return {error:'Out of range'}
+    if(useLock&&chosen.invulnerable>t)return {error:'Target immune'}
     const origin=castOrigin(u,i,t)??u
     // Both sources are already validated. Hiding portrait buttons must
     // not disable a hero lock acquired with the precision wheel.

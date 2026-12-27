@@ -125,7 +125,7 @@ export function infoOverlay(root,g){
     if(!box)return
     const {input,player,time}=g
     const aiming=input.preview&&!input.cancel
-    const casting=aiming&&(input.skillIndicator||input.castTarget)
+    const casting=aiming&&(input.castError||input.skillIndicator||input.castTarget)
     const u=smite?.target??interceptor??(casting?input.castTarget:marker?.engagement?.target??marker?.target)
     if(!player.hp||g.winner!=null||!u||!g.canFocus(u,hidden)){
       if(!panel.hidden)panel.hidden=true

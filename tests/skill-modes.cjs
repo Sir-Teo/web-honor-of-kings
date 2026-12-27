@@ -80,6 +80,20 @@ async function run(){
           }finally{el.setPointerCapture=capture}
         },{type,x:x+w/2+dx,y:y+h/2})
       }
+      // A hero lock overrides the fan even when the thumb points at
+      // another hero. Losing the lock cannot silently activate that fan.
+      assert.ok(await p.evaluate(()=>game.lockTarget(left)))
+      await finger('down')
+      await finger('move',60)
+      await step()
+      assert.ok(await p.evaluate(()=>game.input.castTarget===left))
+      await p.evaluate(()=>{left.x=28})
+      await step()
+      assert.ok(await p.evaluate(()=>!game.input.castTarget&&game.input.castError==='Target lost · Aim again'))
+      await finger('up',60)
+      assert.ok(await p.evaluate(slot=>!game.player.cd[slot]&&!game.input.order&&!game.input.bufferedSkill,slot))
+      await p.evaluate(()=>{left.x=44})
+      await step()
       await finger('down')
       await finger('move',-60)
       await step()

@@ -59,7 +59,7 @@ import {skillReports} from './skill-report-ui.js'
 import {wheelRadius,wheelSkin,minimapWheel,pointerDrag,wheelOrigin,wheelStart,movedFromPress,cancelGuard,cancelRadius,castStyle,castFilters,skillFeedback} from './skill-wheel.js'
 import {skillFlashes} from './skill-flash.js'
 import {skillReady} from './skill-ready.js'
-import {unaimedSkill,shape,burst,targetedLeap,pendingSkillTarget} from './aim.js'
+import {unaimedSkill,shape,burst,indicatorSlot,targetedLeap,pendingSkillTarget} from './aim.js'
 import {loading,scoreboard,scoreDisplay,time as matchTime} from './match-ui.js'
 import {scoreInput} from './score-input.js'
 import {healingForecast} from './recovery.js'
@@ -369,7 +369,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       }
     }else if(owner==null&&g.tapPortrait(target))feedback.press('basic')
   }
-  let previewSlot,gesture=null,shownCast=null,liftedMove=null,smiteTap=null
+  let previewSlot,gesture=null,shownCast=null,liftedMove=null,pressMark=null
   let adjustWheel,castTouch,castDragged,castGuard,cancelState,learning,lockNotice,commonNotice,skillNotice
   let cancelBox,shownQueue=null
   const cancelButton=$('#cancelQueued'),keyHints=$('#keys')
@@ -409,13 +409,38 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   function markedCast(target){
     return {skill:previewSlot,target,life:target?.life,mouse:mouseAim,gesture}
   }
+  function samePoint(mark,aim){
+    if(typeof aimOwner==='number')return aim===mark.gesture
+    return mouseAim&&mark.mouse&&mouseAim[0]===mark.mouse[0]&&mouseAim[1]===mark.mouse[1]
+  }
   function sameCast(i,aim,target){
-    return shownCast&&aim&&!target&&i===shownCast.skill&&
-      (typeof aimOwner==='string'?mouseAim&&shownCast.mouse&&
-        mouseAim[0]===shownCast.mouse[0]&&mouseAim[1]===shownCast.mouse[1]:aim===shownCast.gesture)
+    return shownCast&&aim&&!target&&i===shownCast.skill&&samePoint(shownCast,aim)
+  }
+  // Save the lock before advancing the clock. Even a quick press
+  // can span a simulation step that clears a hidden or defeated hero.
+  function castPress(i){
+    if(i===3)return common==='smite'?smitePress(g):null
+    const lock=g.input.lock
+    if(!lock?.target.hero||indicatorSlot(pick.id)!==i&&!targetedLeap(pick.id,i))return null
+    return {lock,skill:i,mouse:mouseAim,gesture:null}
+  }
+  function lostHeroLock(mark,aim,portrait){
+    // Aimed leaps ignore the saved lock. A portrait is always explicit.
+    if(!mark||portrait||aim&&targetedLeap(pick.id,mark.skill))return false
+    if(g.lockedTarget()&&g.input.lock===mark.lock){
+      // A strip or fan still follows the lock while the cursor moves.
+      mark.mouse=mouseAim
+      mark.gesture=gesture
+      return false
+    }
+    // A fresh swipe can pick another enemy. Returning to the tap buffer
+    // must never hand the old smart cast to an unmarked bystander.
+    if(!aim)return true
+    if(!samePoint(mark,aim))mark.redirected=true
+    return !mark.redirected
   }
   const presses=skillFeedback(signal)
-  function releaseSkill(i,aim,target=portraits.target,move=liftedMove??g.input.move,tap=smiteTap){
+  function releaseSkill(i,aim,target=portraits.target,move=liftedMove??g.input.move,tap=pressMark){
     if(target&&(target===portraits.target&&portraits.expired||!g.portraitVisible(target))){
       g.notice('Target unavailable')
       return
@@ -423,7 +448,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     // A final move, an explicit portrait or returning to the tap buffer
     // supersedes the last visible marker.
     const same=sameCast(i,aim,target)
-    if(same&&shownCast.expired)return g.notice('Target unavailable')
+    if(same&&shownCast.expired||i<3&&lostHeroLock(tap,aim,target))return g.notice('Target unavailable')
     if(i===3){
       cancelPursuit()
       g.input.bufferedSkill=g.input.bufferedAttack=null
@@ -473,7 +498,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     g.input.bufferedSkill=g.input.bufferedAttack=null
     cancelPursuit()
     previewSlot=i
-    smiteTap=tap
+    pressMark=tap
     keyHints.classList.add('casting')
     if(chargedSkill(pick.id,i))beginCharge(g,p)
     if(pick.id===110&&i===2&&p.volley){
@@ -487,9 +512,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     keyHints.classList.remove('casting')
     p.chargingAt=null
     if(typeof aimOwner==='string')root.querySelector('.aiming')?.classList.remove('aiming')
-    smiteTap=shownCast=gesture=adjustWheel=liftedMove=null
+    pressMark=shownCast=gesture=adjustWheel=liftedMove=null
     g.input.dashPath=null
     clearLandingWarning()
+    describeTargetError()
     g.input.castTarget=g.input.skillIndicator=null
     g.input.castError=null
     g.input.aiming=g.input.autoAim=false
@@ -1557,7 +1583,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     let start,radius,edge,lastX,lastY,thumb
     b.onpointerdown=e=>{
       const action=skillAction(i)
-      const tap=i===3&&common==='smite'?smitePress(g):null
+      const tap=castPress(i)
       if(e.button!==0||!beforeAction(e)||action!=='cast'&&p.ranks[i])return
       if(aimOwner==='click'){
         const same=i===previewSlot
@@ -1750,7 +1776,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   function describeControl(button){
     const rank=button.classList.contains('rankedSkill')?button.lastElementChild.textContent:''
     const finish=button.classList.contains('finalHit')?'Final hit ready':''
-    const description=[button.dataset.queueHint||button.dataset.blocked,finish,button.dataset.interrupt,button.dataset.timingHint,button.dataset.lastHit,button.dataset.towerRisk,button.dataset.approach,button.dataset.terrainHint,button.dataset.landingHint,rank,button.dataset.learning,button.dataset.damage,button.dataset.smiteHint,button.dataset.aidHint].filter(Boolean).join(' · ')
+    const description=[button.dataset.queueHint||button.dataset.blocked,finish,button.dataset.interrupt,button.dataset.timingHint,button.dataset.lastHit,button.dataset.towerRisk,button.dataset.approach,button.dataset.targetHint,button.dataset.terrainHint,button.dataset.landingHint,rank,button.dataset.learning,button.dataset.damage,button.dataset.smiteHint,button.dataset.aidHint].filter(Boolean).join(' · ')
     if(description)button.setAttribute('aria-description',description)
     else button.removeAttribute('aria-description')
   }
@@ -2083,7 +2109,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const i=hotkeys.indexOf(k)
     if(i<0||!p.hp)return
     const action=skillAction(i)
-    const tap=i===3&&common==='smite'?smitePress(g):null
+    const tap=castPress(i)
     if(!beforeAction(e))return
     showDesktop()
     if(aimOwner==='click'){
@@ -2385,7 +2411,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       portraits.afterStep()
       if(settings.tapHealthBars)view.checkBarContacts()
       if(aimOwner!=null&&previewSlot===3&&common==='smite'){
-        smiteExpired(g,smiteTap)
+        smiteExpired(g,pressMark)
         smiteExpired(g,shownCast)
       }else if(shownCast?.target&&!shownCast.expired){
         // A marked enemy can leave sight or the aimed region and return
@@ -2439,6 +2465,13 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const life=p.life
     return !!p.hp&&beforeCommand(e)&&p.life===life&&!!p.hp
   }
+  function describeTargetError(error){
+    const button=skills[previewSlot]
+    if(!button||button.dataset.targetHint===error)return
+    if(error)button.dataset.targetHint=error
+    else delete button.dataset.targetHint
+    describeControl(button)
+  }
   let terrainWarning,terrainButton
   function clearLandingWarning(){
     g.input.collision=null
@@ -2458,8 +2491,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         Math.hypot(p.x-dragTarget.x,p.y-dragTarget.y)>spell.radius?'Out of range':null
     }else if(previewSlot===3&&common==='smite'){
       // Preserve a lock that entered cast range during a stationary hold.
-      if(!raw&&!smiteTap)smiteTap=smitePress(g)
-      const mark=raw?(sameCast(previewSlot,raw,null)?shownCast:null):smiteTap
+      if(!raw&&!pressMark)pressMark=smitePress(g)
+      const mark=raw?(sameCast(previewSlot,raw,null)?shownCast:null):pressMark
       g.input.preview=raw||p.face
       g.input.castError=smiteExpired(g,mark)?'Target unavailable':null
     }else if(previewSlot===3||g.input.shape===burst){
@@ -2467,8 +2500,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       g.input.preview=previewSlot===3&&common==='flash'?g.flashAim(p,raw):raw||p.face
     }
     else{
-      let result=portraits.expired?{error:'Target unavailable'}:g.resolveCast(p,previewSlot,raw,dragTarget)
-      const marked=!g.input.cancel&&(result.indicator||raw&&!dragTarget&&targetedLeap(pick.id,previewSlot))
+      const lost=lostHeroLock(pressMark,raw,dragTarget)
+      let result=lost?{error:'Target lost · Aim again'}:
+        portraits.expired?{error:'Target unavailable'}:g.resolveCast(p,previewSlot,raw,dragTarget)
+      const marked=!lost&&!g.input.cancel&&(result.indicator||raw&&!dragTarget&&targetedLeap(pick.id,previewSlot))
       // A fresh draw may update the best visible candidate. If the
       // previous mark became invalid, require a new gesture instead of
       // silently handing the cast to the next enemy under a still finger.
@@ -2482,6 +2517,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       g.input.skillIndicator=result.indicator
       g.input.dashPath=!result.error&&dashGuide(g,p,previewSlot,result.v,!!result.aim)
       g.input.castError=result.error
+      describeTargetError(g.input.cancel?undefined:result.error)
       g.input.preview=result.error?p.face:!result.aim&&(g.input.shape.kind==='area'||pick.id===142&&previewSlot===0)
         ?{...result.v,distance:result.range}:result.aim||result.v
     }
@@ -2585,6 +2621,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       g.input.cancel=true
       g.input.preview=g.input.castTarget=g.input.skillIndicator=g.input.dashPath=null
       clearLandingWarning()
+      describeTargetError()
     }
     const previewing=aimOwner!=null&&!reading
     if(previewing&&!keyboard)updatePreview(gesture)

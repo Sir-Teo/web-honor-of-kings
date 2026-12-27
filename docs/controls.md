@@ -566,6 +566,10 @@ For close combat, Group aim can turn **Impaling Thrust**, **Souleater**, **Robo 
 
 Hold **Souleater** to see the shield from up to three visible enemies, including soldiers and jungle monsters. This works with Group aim on or off. A target inside the half-unit gap in front of Lu Bu gives no shield. A hidden opponent can still be caught on release. Try it in [Practice → Targets → Arc](setup.md#mid-lane-targets).
 
+If you lock a hero before holding Daji’s second skill or the ultimate of Consort Yu, Arthur or Dian Wei, losing that lock cancels a stationary release. **Target lost · Aim again** appears even if the enemy returns immediately. Swipe to choose a new target or lift to cancel without spending mana or starting cooldown. A manually aimed leap follows its own mark. The browser applies this safeguard in both indicator modes.
+
+**Out of range** and **Target immune** mean you still have the lock. Keep holding to wait for the same hero to come within reach or lose immunity. Releasing during either warning cancels the cast.
+
 **Precise Skill Indicator** changes Daji’s second skill and Consort Yu’s ultimate. A tap still follows your targeting preference. A portrait selection takes priority over a drag.
 
 | Indicator | What a drag does |

@@ -33,7 +33,10 @@ function primaryMarker(game,lock,impact,recent,committed,hidden,queued){
   const pending=input.bufferedAttack
   const focus=committed||(pending?queued?.target:
     matchesAttackMode(input.focus,input.attackMode)?input.focus:null)
-  const hover=matchesAttackMode(input.hover,input.attackMode)?input.hover:null
+  // A cursor over a bystander is not a second target. Keep explicit
+  // attack orders, but do not paint a hover ring under a skill preview.
+  const casting=input.preview&&!input.cancel&&(input.castError||input.castTarget||input.skillIndicator)
+  const hover=!casting&&matchesAttackMode(input.hover,input.attackMode)?input.hover:null
   // A new filter can reach the HUD before playerActions clears the follow-up.
   const pin=!input.attackMode||input.attackMode==='basic'?input.autoTarget:null
   const target=aiming?input.precision.target:
