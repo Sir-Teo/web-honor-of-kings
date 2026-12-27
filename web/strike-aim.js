@@ -5,6 +5,7 @@ import {slashArea,slashContact,soulArea,souleaterBox,soulShield} from './lu-bu.j
 import {moonslash,sweepArea,sweepShape,sweep,sweepOrigin} from './ying-timing.js'
 import {coversStrike,strikeRange} from './strike-shapes.js'
 import {impactTime,tickRate} from './match-clock.js'
+import {flashLanding,flashTurn} from './common.js'
 import {blastPoint} from './area-aim.js'
 import {previewWait} from './skill-buffer.js'
 import {steerBefore} from './ground-steering.js'
@@ -113,24 +114,24 @@ export function mechOrigin(g,at,jump,origin=g.player){
 
 // Turning straight at a moving hero can lose a hit if they stop, or
 // miss a runner just beyond the front edge but within a corner's reach.
-function smashHeading(origin,target,point,direct){
+function smashHeading(origin,target,point,direct,area=clawArea){
   const x=point.x-origin.x,y=point.y-origin.y,d=Math.hypot(x,y)
   const lead=d>1e-8?{x:x/d,y:y/d}:direct
-  const centered=coversStrike(clawArea,origin,lead,point)
-  if(centered&&coversStrike(clawArea,origin,lead,target))return lead
+  const centered=coversStrike(area,origin,lead,point)
+  if(centered&&coversStrike(area,origin,lead,target))return lead
   // Use the full corner for the priority hero. Group turns still reserve
   // a degree on each side before adding a secondary hit.
-  const reach=strikeRange(clawArea)
+  const reach=strikeRange(area)
   if(d>reach+1e-8)return
   if(d>=reach-1e-8){
     // At exact corner reach the valid interval shrinks to a point.
-    if(coversStrike(clawArea,origin,direct,point)&&coversStrike(clawArea,origin,direct,target))return direct
-    const angle=Math.atan2(y,x),offset=Math.atan2(clawArea.width,clawArea.hi)
+    if(coversStrike(area,origin,direct,point)&&coversStrike(area,origin,direct,target))return direct
+    const angle=Math.atan2(y,x),offset=Math.atan2(area.width,area.hi)
     const left=facing(angle+offset),right=facing(angle-offset)
-    return coversStrike(clawArea,origin,left,target)?left:right
+    return coversStrike(area,origin,left,target)?left:right
   }
-  const cuts=[],moving=windows(cuts,clawArea,origin,point,0)
-  const stopped=point===target?moving:windows(cuts,clawArea,origin,target,0)
+  const cuts=[],moving=windows(cuts,area,origin,point,0)
+  const stopped=point===target?moving:windows(cuts,area,origin,target,0)
   cuts.sort((a,b)=>a-b)
   let best=0,result=centered?lead:undefined
   for(let i=0;i<cuts.length;i++){
@@ -161,6 +162,29 @@ export function tapSmash(g,target,direct,locked){
   if(locked||!settings.groupAim)return lead
   const predict=e=>e===target?point:blastPoint(g,u,e,at-t)
   return strikeAim(g,u,clawArea,target,lead||direct,settings.leadAim?predict:null,{origin,at})||lead
+}
+
+// Flash turns the box and moves its origin along the same heading.
+// Offset both edges by the reachable blink distance, then check the
+// actual walk from the new landing in case the bank changes the path.
+export function smashFlash(g,u,target,direct){
+  const t=g.time,at=impactTime(t,u.claw.start+clawContact-t)
+  if(!eligible(target,clawArea,at)||target.recall>t&&target.recall<at-1e-8)return direct
+  const point=blastPoint(g,u,target,at-t)
+  if(point===target)return direct
+  const landing=flashLanding(u,direct)
+  if(!landing)return direct
+  const jump=u.mechJump&&impactTime(t,u.mechJump.start+slamContact-t)
+  const center=mechOrigin(g,at,jump,landing)
+  if(coversStrike(clawArea,center,landing.face,point))return direct
+  const d=Math.hypot(landing.x-u.x,landing.y-u.y)
+  const area={lo:clawArea.lo+d,hi:clawArea.hi+d,width:clawArea.width}
+  const origin={x:u.x+(center.x-landing.x),y:u.y+(center.y-landing.y)}
+  const lead=smashHeading(origin,target,point,direct,area)
+  const dest=lead&&flashTurn(u,landing,lead)
+  if(!dest)return direct
+  const actual=mechOrigin(g,at,jump,dest)
+  return coversStrike(clawArea,actual,dest.face,point)?lead:direct
 }
 
 // Never resolve hits to predict them. In particular, a visible Shroud

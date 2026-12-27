@@ -144,7 +144,7 @@ import {setupPortal,claimSide,sideSpawns,sideTick,portalTick,travelBreak,interru
 import {canPetrify,slingMark} from './contact-control.js'
 import {stunWindow,intimidatePenalty} from './area-control.js'
 import {groundSpell,tapArea,groundCast,blastOrigin} from './area-aim.js'
-import {strikeArea,strikeAim,strikeFacing,tapSmash} from './strike-aim.js'
+import {strikeArea,strikeAim,strikeFacing,tapSmash,smashFlash} from './strike-aim.js'
 import {tapPiercing,piercingSkill,piercingFlash} from './piercing-aim.js'
 import {reach,shape,indicatorSlot,targetedLeap} from './aim.js'
 import {golemBuffDuration,leashRemaining,drawAggro,passAggro,setupJungle,awakenCamp,payCamp,claimWild,jungleTarget,firstCamp,wouldReset} from './jungle.js'
@@ -1582,13 +1582,15 @@ export class Match{
       (u.volley?.end>this.time?u.volley.direction:u.face)
     const slot=mode==='smart'?pendingFlashSkill(this,u):null
     if(slot!=null){
-      const radius=flashSearchRange(u,slot)
+      // A diagonal target at exact reach can round just outside the radius.
+      const radius=flashSearchRange(u,slot)+1e-8
       const lock=this.lockedHero()
       const target=lock&&!(lock.invulnerable>this.time)&&dist(u,lock)<=radius?lock:
         this.preferredEnemy(radius,{heroesOnly:true})
       if(target&&dist(u,target)>0){
         const direct=dir(u,target)
         if(!this.settings.leadAim)return direct
+        if(u.hero.id===114)return smashFlash(this,u,target,direct)
         if(piercingSkill(u,slot))return piercingFlash(this,u,target,direct,lock===target)
         if(globalSkill(u,slot))return tapGlobal(this,u,target,direct,lock===target,true)
         if(u.hero.id===106)return tapFan(this,u,target,direct,lock===target,true)

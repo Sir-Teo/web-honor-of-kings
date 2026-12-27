@@ -15,6 +15,7 @@ const combos={
 }
 export function flashHelp(hero){
   if(!hero)return 'Smart targeting aims at a visible enemy hero during supported skill windups.'
+  if(hero.id===114)return 'Hold Flash during Robo Smash to preview the box at the landing. With Lead moving targets on, Smart targeting can turn to catch a runner.'
   if(hero.id===142)return 'Hold Flash as Scorching Barrage or Chaos Cinders starts to preview the turn. Smart targeting can aim ahead with Lead moving targets on.'
   if(hero.id===106||hero.id===109||hero.id===174)return 'Hold Flash during '+hero.skills[0][0]+' to preview the turn. Smart targeting can aim ahead with Lead moving targets on.'
   if(hero.id===112||hero.id===169)return 'Hold Flash before launch to preview the new shot. Smart targeting can aim ahead with Lead moving targets on.'

@@ -401,7 +401,9 @@ With Angela, hold Flash during the first 0.2 seconds of **Scorching Barrage** or
 
 With **Lead moving targets** on, the preview stays visible until launch. Try **Step** in Practice and press Flash within five steps of casting.
 
-With **Lead moving targets** on, **Smart targeting** can turn Flash ahead of a running hero. This works during the windup of Angela’s two spells, Xiao Qiao’s **Blossoming Fan**, Daji’s **Soul Impact**, Consort Yu’s **Oak Bolt**, Hou Yi’s **Burning Sun Arrow** and Luban No.7’s **Shark Cannon**. The correction keeps the same Flash distance and stays on the original side of a wall. A manual drag still sets the angle.
+With **Lead moving targets** on, **Smart targeting** can turn Flash ahead of a running hero. This works during the windup of Angela’s two spells, Xiao Qiao’s **Blossoming Fan**, Daji’s **Soul Impact**, Liu Shan’s **Robo Smash**, Consort Yu’s **Oak Bolt**, Hou Yi’s **Burning Sun Arrow** and Luban No.7’s **Shark Cannon**. The correction keeps the same Flash distance and stays on the original side of a wall. A manual drag still sets the angle.
+
+For **Robo Smash**, Smart targeting keeps the direct landing if the runner will still be inside the box. Otherwise it checks how far you can both walk before the fists meet. Hold Flash to see the projected box, then release before impact. Turning Flash does not restart the windup.
 
 For Blossoming Fan, Soul Impact and Oak Bolt, turn on **Group aim on tap** to try to hit more heroes after Flash. Oak Bolt can also avoid a crossing soldier to keep more damage on the selected hero. A hero lock keeps the turn focused on one opponent. Try **Triangle** with **Strafe** in [Practice](setup.md#mid-lane-targets).
 

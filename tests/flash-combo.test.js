@@ -4,6 +4,7 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {flashLanding,canUseCommon} from '../web/common.js'
 import {shape} from '../web/aim.js'
+import {mechGuide} from '../web/mech-spin-aim.js'
 import {mechTargets} from '../web/liu-shan.js'
 import {castAreas} from '../web/ground-aim.js'
 import {flashLine,pendingFlashSkill} from '../web/flash-combo.js'
@@ -173,4 +174,93 @@ test('Robo Smash measures the preview box and heading from the same landing poin
   for(let i=0;i<14;i++)g.tick(1/30)
   assert.ok(e.stun>g.time)
   assert.ok(!(behind.stun>g.time))
+})
+
+function smashRunner(x=55,speed=7){
+  const {g,u,e}=setup(114)
+  g.input.move={x:0,y:0}
+  g.settings.leadAim=true
+  Object.assign(e,{x,revealed:10})
+  e.observed={x:e.x,y:e.y,dx:0,dy:1,speed,life:e.life,at:g.time}
+  assert.ok(g.cast(u,1,north))
+  return {g,u,e}
+}
+
+test('Smart Flash leads Robo Smash from the landing without restarting the windup',()=>{
+  for(const moving of [true,false]){
+    const {g,u,e}=smashRunner()
+    const cast=u.claw,seed=g.seed
+    const direct=flashLanding(u,east)
+    assert.ok(!mechGuide(g,new Set(),direct).contacts.has(e))
+    const aim=g.flashAim(u),landing=flashLanding(u,aim)
+    assert.ok(aim.y>0)
+    const shown=mechGuide(g,new Set(),landing)
+    assert.equal(shown.plan.slot,3)
+    assert.ok(shown.contacts.has(e))
+    assert.equal(g.seed,seed)
+    assert.equal(u.claw,cast)
+    assert.deepEqual(cast.face,north)
+    assert.ok(g.useCommon(u))
+    assert.equal(u.x,landing.x)
+    assert.equal(u.y,landing.y)
+    assert.equal(u.claw.start,cast.start)
+    assert.equal(u.claw.damage,cast.damage)
+    assert.equal(u.commonReady,120)
+    for(let n=0;n<8;n++){
+      g.tick(1/30)
+      if(moving)e.y+=7/30
+    }
+    assert.equal(e.hp,e.max)
+    g.tick(1/30)
+    assert.equal(e.hp,shown.contacts.get(e).remaining)
+    assert.ok(e.stun>g.time)
+    assert.equal(u.claw,null)
+  }
+})
+
+test('Smart Flash uses the remaining walks and preserves direct hits, guards and manual aim',()=>{
+  const {g,u,e}=smashRunner()
+  assert.deepEqual(g.flashAim(u,west),west)
+  g.settings.leadAim=false
+  assert.deepEqual(g.flashAim(u),east)
+  g.settings.leadAim=true
+  for(const key of ['immune','shroud','recall']){
+    e[key]=key==='recall'?.2:1
+    assert.deepEqual(g.flashAim(u),east)
+    e[key]=0
+  }
+  e.observed.speed=3
+  assert.deepEqual(g.flashAim(u),east)
+  g.input.move=north
+  assert.ok(g.flashAim(u).y>0)
+  g.input.move={x:0,y:0}
+  e.observed.speed=7
+  assert.ok(g.flashAim(u).y>0)
+  for(let n=0;n<2;n++)g.tick(1/30)
+  e.observed={x:e.x,y:e.y,dx:0,dy:1,speed:7,at:g.time,life:e.life}
+  assert.deepEqual(g.flashAim(u),east)
+})
+
+test('a Smash correction cannot extend a shortened Flash or cross a bank',()=>{
+  for(const [x,y,d,angle,reach] of [[43,26,7,0,3],[43,47,4,4*Math.PI/9,4]]){
+    const {g,u,e}=smashRunner()
+    Object.assign(u,{x,y})
+    const dx=Math.cos(angle),dy=Math.sin(angle)
+    Object.assign(e,{x:x+d*dx,y:y+d*dy})
+    Object.assign(e.observed,{x:e.x,y:e.y,dx:-dy,dy:dx})
+    const direct=flashLanding(u,{x:dx,y:dy})
+    assert.ok(Math.abs(Math.hypot(direct.x-x,direct.y-y)-reach)<1e-8)
+    assert.ok(!mechGuide(g,new Set(),direct).contacts.has(e))
+    assert.ok(g.useCommon(u))
+    assert.ok(Math.hypot(u.x-direct.x,u.y-direct.y)<1e-8)
+  }
+})
+
+test('Smart Flash includes a diagonal hero exactly at reach but excludes one beyond it',()=>{
+  const {g,u,e}=smashRunner()
+  const angle=Math.PI/6
+  Object.assign(e,{x:u.x+8.5*Math.cos(angle),y:u.y+8.5*Math.sin(angle),observed:null})
+  assert.ok(Math.abs(g.flashAim(u).y-.5)<1e-8)
+  e.x+=.0001
+  assert.deepEqual(g.flashAim(u),north)
 })
