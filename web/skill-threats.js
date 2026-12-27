@@ -1,9 +1,10 @@
 // Trace only visible attacks. Reuse the collision sweeps used
 // by the match and renderer, never their hit callbacks or random choices.
+import {excaliburThreats,sealThreats} from './excalibur-danger.js'
 import {dashPath,dashContact} from './dash-contacts.js'
 import {threateningPulses,pulseAt,beamHits} from './beam.js'
 import {dist} from './kits.js'
-import {visibleField,fieldContact,nextScan} from './pulse-fields.js'
+import {visibleField,fieldContact,nextScan,scanEnd} from './pulse-fields.js'
 import {inSight} from './vision.js'
 import {spinThreats} from './spin-contacts.js'
 import {mechContacts,clawContact,slamContact} from './liu-shan.js'
@@ -116,12 +117,13 @@ export function skillThreats(g,h,add){
     if(u.fan?.x!=null)hasFan=true
     if(u.meteorUntil>t||u.beam>t)hasBeam=true
     if(!u.hp)continue
+    if(u.excalibur)excaliburThreats(g,u,h,add)
     const dash=dashPath(g,u,h)
     if(dash){
       const frame=dashContact(dash,h)
       if(frame){
         const {source,power,slot,stun,magic}=dash
-        add({at:frame.at,u,power,slot,stun,magic,source,spell:true})
+        add({at:frame.at,u,power,slot,stun,magic,source,spell:true,attackPoint:frame.point})
       }
     }
     if(u.hurricane&&visible(u,u))hammer=u
@@ -162,10 +164,11 @@ export function skillThreats(g,h,add){
   }
   if(g.pulseFields.length)for(const f of g.pulseFields){
     if(f.kind==='phantom'||!visibleField(g,h,f)||dist(f,h)>f.radius||hidden.has(f.u)||fieldContact(h,f)==null)continue
-    for(let i=nextScan(h,f);i<f.times.length;i+=f.stride){
+    for(let i=nextScan(h,f),end=scanEnd(h,f,i);i<end;i+=f.stride){
       const wait=f.times[i]-t
       if(wait>horizon+1e-8)break
-      hit(f,wait,f.power,f.slot)
+      if(f.kind==='seal')sealThreats(f,h,i,add)
+      else hit(f,wait,f.power,f.slot)
     }
   }
   // Ground attacks resolve before projectile flight. A warning linked to

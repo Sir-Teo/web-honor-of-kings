@@ -28,7 +28,7 @@ export function jungleArea(team,p){
 
 // The penalty belongs to the attacking hero, independent of Smite or
 // equipment. Read the position at impact, even for delayed damage.
-export function invading(u,t){
+export function invading(u,t,point=u){
   if(!u.hero||!jungleProtected(t))return false
-  return !!jungleArea(1-u.team,u)
+  return !!jungleArea(1-u.team,point)
 }

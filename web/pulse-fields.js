@@ -41,20 +41,30 @@ export function visibleField(g,h,f){
 
 export function nextScan(h,f){
   const last=f.visits?.get(h)
-  let i=last&&last.life===h.life?Math.max(f.next,last.next):f.next
-  while(i<f.times.length&&h.untargetableUntil>f.times[i])i++
+  const same=last&&last.life===h.life
+  if(same&&last.count>=f.limit)return f.times.length
+  let i=same?Math.max(f.next,last.next):f.next
+  // Arthur skips invulnerable bodies without spending a visit.
+  while(i<f.times.length&&(h.untargetableUntil>f.times[i]||f.kind==='seal'&&h.invulnerable>f.times[i]))i++
   return i
 }
 
+export function scanEnd(h,f,first){
+  if(!f.limit)return f.times.length
+  const last=f.visits.get(h),used=last&&last.life===h.life?last.count:0
+  return Math.min(f.times.length,first+(f.limit-used)*f.stride)
+}
+
 export function remainingPulses(h,f){
-  return Math.max(0,Math.ceil((f.times.length-nextScan(h,f))/f.stride))
+  const first=nextScan(h,f)
+  return Math.max(0,Math.ceil((scanEnd(h,f,first)-first)/f.stride))
 }
 
 // A pulse on the arrival tick can interrupt Recall. If Shroud blocks
 // it, the next pulse must also arrive before the trip finishes.
 export function fieldContact(h,f,recall=h.recall){
   let shroud=h.shroud
-  for(let i=nextScan(h,f);i<f.times.length;i+=f.stride){
+  for(let i=nextScan(h,f),end=scanEnd(h,f,i);i<end;i+=f.stride){
     const at=f.times[i]
     if(recall&&recall<at-1e-8)return
     if(h.invulnerable>at)continue

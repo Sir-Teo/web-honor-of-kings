@@ -186,3 +186,16 @@ test('remaining movement near terrain matches actual contact and damage',()=>{
     assert.equal(h.taken,damage)
   }
 })
+
+test('dash damage uses the contact position after leaving a tower and entering protected jungle',()=>{
+  for(const id of [105,537,538]){
+    const lane=scene(id,5.66,1.44,true)
+    const baseline=incomingFire(lane.g,lane.h).damage
+    const {g,h,u,step}=scene(id,5.66,1.44,true,166,{x:46,y:61})
+    const projected=incomingFire(g,h).damage
+    assert.ok(Math.abs(projected-baseline*.85)<1e-8)
+    assert.equal(u.x,46)
+    step(18)
+    assert.equal(h.taken,projected)
+  }
+})

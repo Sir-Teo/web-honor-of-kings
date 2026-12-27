@@ -4,7 +4,7 @@ import {coversStrike} from './strike-shapes.js'
 import {sweepPoint,sweepStrip} from './dash-sweep.js'
 import {chase,cloudStrips} from './ying-timing.js'
 import {ramPower} from './lian-po.js'
-import {dashDuration,dashTravel} from './devara-motion.js'
+import {dashDuration,dashTravel,thunderPoint} from './devara-motion.js'
 import {thunderBox} from './devara.js'
 
 // Forecast only released, visible moves. Cloudchaser's slash outlives
@@ -25,18 +25,19 @@ export function dashPath(g,u,h){
     const age=at-start
     if(thunder){
       const [back,front,width]=thunderBox,to=dashTravel(d.length,age)
-      frames.push({at,n,origin:d.start,v:d.dir,lo:from+back,hi:to+front,width})
+      const point=thunderPoint(d.start,d.end,d.length,age,{})
+      frames.push({at,n,point,origin:d.start,v:d.dir,lo:from+back,hi:to+front,width})
       from=to
     }else if(cloud){
       const next=d===u.sweepDash?sweepPoint(d,at):d.wave.end
       const {travel,trail,slash}=cloudStrips(d,from,next,age)
-      if(trail)frames.push({at,n,...trail})
-      if(slash)frames.push({at,n,...slash})
+      if(trail)frames.push({at,n,point:next,...trail})
+      if(slash)frames.push({at,n,point:next,...slash})
       from=travel
     }else{
       const next=sweepPoint(d,at)
       if(next===d.wave.p)continue
-      frames.push({at,n,...sweepStrip(d,from,next)})
+      frames.push({at,n,point:next,...sweepStrip(d,from,next)})
       from=next
     }
   }

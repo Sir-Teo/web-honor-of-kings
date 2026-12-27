@@ -8,11 +8,12 @@ import {chargeMotion} from './assets/arthur-motion.js'
 import {slowed} from './traits.js'
 import {reach,shape} from './aim.js'
 import {destination} from './lu-bu.js'
-import {advanceTime} from './match-clock.js'
+import {advanceTime,impactTime} from './match-clock.js'
 import {chargePrime,whirlTrigger,chargeOffset,chargeWindow,chargeDash,chargeDistance,whirl,seal,launchWindow,leapStart,leapDuration,leapOffset,
   excaliburContact,excaliburRecovery} from './arthur-timing.js'
 
 export const whirlDamage=(rank,u)=>145+18*rank+.8*u.atk
+export const sealBurn=rank=>85+20*rank
 export const sealRate=(rank)=>.16+.04*rank
 export {chargeWindow,excaliburContact}
 
@@ -120,9 +121,15 @@ export function excaliburLanding(from,center,progress=1){
   return destination(from,{x:from.x+(center.x-from.x)*scale,y:from.y+(center.y-from.y)*scale})
 }
 
+// Losing sight freezes the impact point for the rest of this leap.
+export function tracksExcalibur(g,u,target,at){
+  const {lost,life,center}=u.excalibur
+  return !lost&&targetable(target,at,life)&&!g.concealed(target,u.team)&&dist(center,target)<=shape(u.hero,2).reach
+}
+
 export function advanceExcalibur(g,u){
   const leap=u.excalibur
-  const {start,from,center,target,life,land}=leap
+  const {start,from,center,target,land}=leap
   if(!u.hp||u.stun>g.time){
     u.excalibur=null
     u.busy=Math.min(u.busy,g.time)
@@ -131,7 +138,7 @@ export function advanceExcalibur(g,u){
   // Preserve the last visible landing point if the victim disappears.
   // Neither a new life nor a teleport across the map can redirect the leap.
   if(!leap.lost){
-    if(!targetable(target,g.time,life)||g.concealed(target,u.team)||dist(center,target)>shape(u.hero,2).reach)
+    if(!tracksExcalibur(g,u,target,g.time))
       leap.lost=true
     else {center.x=target.x;center.y=target.y}
   }
@@ -151,21 +158,30 @@ export function advanceExcalibur(g,u){
 
 // Each contact track samples the current circle. A new entrant need not
 // wait for an earlier victim's repeat timer. Keep one pending scan per field.
-function contacts(g,u,center,spec,start,visit){
-  const victims=new Map(),life=u.life
+function contacts(g,u,center,spec,start,visit,field){
+  const victims=new WeakMap(),life=u.life,stride=Math.round(spec.repeat/spec.scan)
   let index=0
+  // Keep a single scheduled job even for a long-lived seal. The guide
+  // reads the same per-life visits as combat, including blocked burns.
+  if(field){
+    const times=[]
+    for(let i=0;i*spec.scan<spec.duration;i++)times.push(i?impactTime(g.time,start+i*spec.scan-g.time):g.time)
+    Object.assign(field,spec,center,{u,life,start,show:start,stride,next:0,times,visits:victims})
+    g.pulseFields.push(field)
+  }
   function scan(){
     while(index*spec.scan<spec.duration){
       if(!u.hp||u.life!==life)return
       const age=index*spec.scan,delay=start+age-g.time
       if(delay>1e-8){g.later(u,delay,scan);return}
-      index++
+      const i=index++
+      if(field)field.next=index
       for(const e of g.enemies(u,spec.radius,center)){
         if(structure(e)||e.invulnerable>g.time)continue
         const last=victims.get(e)
         const count=last?.life===e.life?last.count:0
-        if(count&&(count>=spec.limit||age+1e-8<last.next))continue
-        victims.set(e,{life:e.life,count:count+1,next:age+spec.repeat})
+        if(count&&(count>=spec.limit||i<last.next))continue
+        victims.set(e,{life:e.life,count:count+1,next:i+stride})
         visit(e,age,!count)
       }
     }
@@ -197,7 +213,7 @@ export function castArthur(g,u,i,{aim,target,v,hit}){
   }
   u.busy=advanceTime(t,excaliburRecovery)
   const center={x:target.x,y:target.y}
-  u.excalibur={start:t,from:{x:u.x,y:u.y},target,life:target.life,center,land(locked,start){
+  u.excalibur={start:t,rank,from:{x:u.x,y:u.y},target,life:target.life,center,land(locked,start){
     const effect=g.effect('seal',center,center,gold,seal.duration,seal.radius)
     effect.arthur='seal'
     effect.owner=u
@@ -210,7 +226,7 @@ export function castArthur(g,u,i,{aim,target,v,hit}){
         }else if(!hit(e,1,.5,0,false,0))return
         markLaunch(e,g.time,.5)
       }
-      if(e.hp&&hit(e,1,0,0,false,85+20*rank,true))markedHit(g,u,e)
-    })
+      if(e.hp&&hit(e,1,0,0,false,sealBurn(rank),true))markedHit(g,u,e)
+    },{kind:'seal',slot:2,power:sealBurn(rank)})
   }}
 }

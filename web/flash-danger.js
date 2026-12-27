@@ -1,3 +1,4 @@
+import {excaliburImpact} from './excalibur-danger.js'
 import {flashDash} from './dash-danger.js'
 import {meleeLanding} from './melee-threats.js'
 import {flashShot} from './shot-danger.js'
@@ -25,6 +26,12 @@ function movingSpells(g,h,point,consider){
   }
   for(const u of g.heroes){
     if(u.team===h.team||!u.hp||u.retired)continue
+    if(u.excalibur){
+      const before=excaliburImpact(g,u,h),after=excaliburImpact(g,u,h,point)
+      const exposed=impact=>impact&&!(h.shroud>impact.at)?impact.at:undefined
+      if(after?.locked&&exposed(after))consider({label:'Still targeted',locked:true,at:after.at,clear:false})
+      else compare('Excalibur','In Excalibur',exposed(before),exposed(after))
+    }
     const fan=u.fan
     if(fan?.x!=null&&inSight(g,fan,h.team,h)){
       // A hidden thrower gives away no return direction. Both positions
@@ -120,7 +127,7 @@ export function landingGuide(g,point,tower,pit){
   const moving=flashThreat(g,point)
   const spell=spellLanding(g,point)
   const entries=[]
-  if(moving)entries.push({clear:moving.clear,label:moving.label+(moving.clear?'':' · '+impactCountdown(moving.at,g.time))})
+  if(moving)entries.push({clear:moving.clear,label:moving.label+(moving.clear||moving.locked?'':' · '+impactCountdown(moving.at,g.time))})
   if(range)entries.push(range)
   if(pit?.flash)entries.push({clear:pit.flash==='Clear',label:(pit.flash==='Clear'?'Clears ':'In ')+pit.flashName.toLowerCase()})
   if(spell)entries.push(spell)

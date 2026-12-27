@@ -1,3 +1,4 @@
+import {excaliburImpact} from './excalibur-danger.js'
 import {fountains,fountainRadius} from './assets/terrain/fountain.js'
 import {dist} from './kits.js'
 import {clearLine} from './nav.js'
@@ -122,9 +123,15 @@ function groundContact(g,u,w){
 
 export function groundWarning(g,flashing=false){
   const u=g.player
-  if(g.replay||g.winner!=null||!u.hp||g.settings.shotWarnings===false||!g.warnings.length||
+  if(g.replay||g.winner!=null||!u.hp||g.settings.shotWarnings===false||
     g.practice?.guard.has(u)||u.teleportGuards)return
   let first
+  for(const enemy of g.heroes){
+    if(!enemy.excalibur)continue
+    const impact=excaliburImpact(g,enemy,u)
+    if(!impact||u.shroud>impact.at||u.recall&&u.recall<impact.at-1e-8)continue
+    if(!first||impact.at<first.at)first=impact
+  }
   for(const w of g.warnings){
     if(dist(u,w)>w.radius)continue
     const at=groundContact(g,u,w)
@@ -132,11 +139,11 @@ export function groundWarning(g,flashing=false){
     first={zone:w,at,name:names[w.kind]||'Impact'}
   }
   if(!first)return
-  if(!flashing&&imminent(g,u,first.zone))first.exit=groundExit(g,u,first.zone,first.at)
+  if(!flashing&&!first.locked&&imminent(g,u,first.zone))first.exit=groundExit(g,u,first.zone,first.at)
   return first
 }
 
-export const fieldName=f=>f.kind==='phantom'?'Phantom':f.slot===2?'Winter':'Arrows of Gold'
+export const fieldName=f=>f.kind==='seal'?'Excalibur seal':f.kind==='phantom'?'Phantom':f.slot===2?'Winter':'Arrows of Gold'
 
 // Flash cancels Recall. Query the real hero's visit history even when
 // the landing is outside the circle where the last pulse hit.

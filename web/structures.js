@@ -48,24 +48,24 @@ export function protectionRate(time,count){
 }
 export const protectionPercent=rate=>Math.round(rate*10000)/100+'%'
 
-function underTower(d,u){
+function underTower(d,u,p=u){
   if(!u.hp||!d.hp||d.team===u.team||d.kind!=='tower')return false
-  const x=d.x-u.x,y=d.y-u.y
+  const x=d.x-p.x,y=d.y-p.y
   return x*x+y*y<=d.range*d.range
 }
 
 // Count each team member once per tower. At a junction, two adjacent
 // ranges can cover the same attacker. Only the stronger effect applies.
-export function towerDivers(g,d){
+export function towerDivers(g,d,moving,point){
   let count=0
-  for(const h of g.heroes)if(underTower(d,h))count++
+  for(const h of g.heroes)if(underTower(d,h,h===moving?point:h))count++
   return count
 }
-export function towerPenalty(g,u,target){
+export function towerPenalty(g,u,target,point=u){
   if(!u.hero||!u.hp)return 0
-  if(target)return underTower(target,u)?protectionRate(g.time,towerDivers(g,target)):0
+  if(target)return underTower(target,u,point)?protectionRate(g.time,towerDivers(g,target,u,point)):0
   let count=0
-  for(const d of g.defenses)if(underTower(d,u))count=Math.max(count,towerDivers(g,d))
+  for(const d of g.defenses)if(underTower(d,u,point))count=Math.max(count,towerDivers(g,d,u,point))
   return protectionRate(g.time,count)
 }
 

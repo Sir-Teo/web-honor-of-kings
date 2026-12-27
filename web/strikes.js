@@ -72,7 +72,7 @@ export function strike(g,u,v,power){
   return {power,critical,hammer,charge,swingPower}
 }
 
-export function adjustedDamage(g,u,v,damage,hp=v.hp,tempest){
+export function adjustedDamage(g,u,v,damage,hp=v.hp,tempest,point){
   const t=g.time
   if(u.kind==='minion'&&v.kind==='minion'&&!u.vanguard&&!v.vanguard)
     damage*=(u.siege?1.5:1.2)*(u.earlyWave?1.1:1)
@@ -84,7 +84,7 @@ export function adjustedDamage(g,u,v,damage,hp=v.hp,tempest){
   if(v.enlightenment)damage*=1-v.enlightenment
   if(u.rageUntil>t)damage*=1.1
   if(u.weakenedUntil>t)damage*=1-u.weakness
-  if(invading(u,t))damage*=1-junglePenalty
+  if(invading(u,t,point))damage*=1-junglePenalty
   if(u.pitWeakness>t)damage*=.85
   if(v.skyUntil>t)damage*=1-skyReduction(v.dome)/100
   if(v.maimed?.until>t&&v.maimed.enemy===u&&v.maimed.life===u.life)damage*=.8

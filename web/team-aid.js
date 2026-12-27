@@ -266,10 +266,11 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer}={}){
     let amount=power
     if(!pure){
       if(!magic&&protection.immune>at)return
-      // Positions are fixed. Timed damage modifiers can expire in flight.
+      // A dash can cross a protection boundary before its first hit.
+      // Keep the real attacker for marks and count it once at contact.
       const scene=at===t?g:{time:at,paths:g.paths,defenses:g.defenses,heroes:g.heroes}
-      amount=adjustedDamage(scene,u,defender,power,hp,hit.tempest)+frozenBonus(u,defender,at)
-      if(!hit.structure)amount*=1-towerPenalty(scene,u)
+      amount=adjustedDamage(scene,u,defender,power,hp,hit.tempest,hit.attackPoint)+frozenBonus(u,defender,at)
+      if(!hit.structure)amount*=1-towerPenalty(scene,u,undefined,hit.attackPoint)
       if(h.boots===1421&&!magic)amount*=1-.06*bootScale(h)
       if(h.armorUntil>at)amount=Math.max(0,amount-armorBlock(h))
       if(!hit.structure)amount*=defenseMultiplier(u,defender,at,magic,secondary)

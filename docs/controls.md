@@ -672,6 +672,10 @@ The warning starts when your team sees the projectile. An enemy winding up a sho
 
 **Hammer** and **Mech spin** count the pulses left in Wuyan’s and Liu Shan’s spins. **Hammer edge** warns that the next contact would deal 50% extra damage. The rings move with the caster. During Wuyan’s dash, a red circle shows where the next threatening pulse will land. Follow the chevrons to reduce the damage. The guide updates as heroes move and assumes they hold their positions after a dash.
 
+**Excalibur follows** means Arthur’s leap is tracking you. If you aim Flash and see **Still targeted**, the seal will land at your destination. Breaking sight before impact can leave the seal at your last visible position. Stay clear of that circle to avoid the launch and burn.
+
+Once Arthur lands, **Seal** counts down to your next burn and shows how many pulses can still hit you. Each hero can take up to five. Blocking the landing with Protective Shroud uses one of those five visits. Leaving and returning keeps your timer. Aim Flash for **Clears Excalibur seal** or follow the chevrons to walk out.
+
 **Winter** and **Arrows of Gold** also show the number of pulses left while you stand in their circles. Follow the chevrons even if you cannot avoid the first hit. Leaving early can spare you several more. The guide uses your current speed and the visible terrain. A new slow or stun can change the suggested route. The last hit clears the guide even while snow or feathers are still fading.
 
 **Impact** moves with the enemy using Frigid Charge or Winter, even through Flash. The red ring marks the freeze radius. Use the exit arrow if you can walk clear in time. Aim Flash to check whether the landing clears the ring. The slow can linger after you cross the edge, but the freeze only hits enemies inside at detonation. The pale frost left behind is safe. [Try the equipment drill in Practice.](setup.md#enemy-cast)

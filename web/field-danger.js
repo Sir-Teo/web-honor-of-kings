@@ -1,15 +1,16 @@
-import {visibleField,fieldContact,nextScan} from './pulse-fields.js'
+import {visibleField,fieldContact,nextScan,scanEnd} from './pulse-fields.js'
 import {dist} from './kits.js'
 import {clearLine} from './nav.js'
 import {reacted} from './difficulty.js'
 import {tickRate} from './match-clock.js'
 import {exposed,dodgeFlash} from './bot-common.js'
-import {walkBudget} from './ground-danger.js'
+import {walkBudget,walkLocked} from './ground-danger.js'
 import {crossesRing,distanceOut} from './ground-route.js'
 
 // A straight path must clear every overlapping circle. Prefer fewer
 // contacts, then a short walk and, on ties, a step toward home.
 export function fieldExit(g,u,fields,manual=false){
+  if(walkLocked(g,u))return
   const first=fields[0],away=dist(first,u)<.01?Math.atan2(u.spawn.y-u.y,u.spawn.x-u.x):
     Math.atan2(u.y-first.y,u.x-first.x)
   let best=Infinity,exit
@@ -24,7 +25,7 @@ export function fieldExit(g,u,fields,manual=false){
       const d=distanceOut(u,v,f)
       distance=Math.max(distance,d)
       const out=start+d/speed
-      for(let j=nextScan(u,f);j<f.times.length;j+=f.stride){
+      for(let j=nextScan(u,f),end=scanEnd(u,f,j);j<end;j+=f.stride){
         if(f.times[j]<=out+1e-8)hits++
         else {avoided=true;break}
       }

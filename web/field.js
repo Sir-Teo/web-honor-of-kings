@@ -13,7 +13,7 @@ import {cinderFrames,cinderHits} from './cinder-contacts.js'
 import {spinDanger} from './spin-danger.js'
 import {spinFrames,spinPower} from './spin-contacts.js'
 import {hurricaneHammer} from './wuyan.js'
-import {remainingPulses} from './pulse-fields.js'
+import {remainingPulses,fieldContact} from './pulse-fields.js'
 import {fieldWarning} from './field-danger.js'
 import {swingGuide} from './swing-preview.js'
 import {counterWarning,finishGuide} from './counter-risk.js'
@@ -1494,7 +1494,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(warning){
       exitMarker??=drawExitMarker(px,py,warning.exit)
       for(const f of warning.fields){
-        labels.push(fieldName(f)+' · '+pulseLabel(remainingPulses(player,f)))
+        if(f.kind==='seal'){
+          const [x,y]=screen(f)
+          ctx.save()
+          ring(x,y,f.radius*s,'#ff856d',2)
+          ctx.restore()
+          labels.push('Seal · '+pulseLabel(remainingPulses(player,f))+' · '+impactCountdown(fieldContact(player,f),t))
+        }else labels.push(fieldName(f)+' · '+pulseLabel(remainingPulses(player,f)))
       }
     }
     if(hammer&&!game.replay&&game.winner==null){
