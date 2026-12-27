@@ -1,0 +1,101 @@
+const assert=require('node:assert/strict')
+const {launchChrome}=require('./launch-browser.cjs')
+const skillGesture=require('./skill-gesture.cjs')
+const webgl=process.env.WEBGL==='1'
+const url=process.argv[2]||'http://127.0.0.1:4180/'
+
+async function check(browser,width,height){
+  const touch=width<1000
+  const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
+  const errors=[]
+  p.setDefaultTimeout(webgl?55000:18000)
+  p.on('pageerror',e=>errors.push(e.message))
+  p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+  await p.addInitScript(webgl=>{
+    if(!webgl){
+      const get=HTMLCanvasElement.prototype.getContext
+      HTMLCanvasElement.prototype.getContext=function(name,...args){
+        return name.startsWith('webgl')?null:get.call(this,name,...args)
+      }
+    }
+    const c=CanvasRenderingContext2D.prototype,{fillText}=c
+    window.labels=[]
+    c.fillText=function(text,x,y,...args){
+      if(/^Launch · /.test(text)){
+        labels.push({text,x,y,color:this.fillStyle,half:this.measureText(text).width/2+5})
+      }
+      return fillText.call(this,text,x,y,...args)
+    }
+  },webgl)
+  const press=s=>touch?p.tap(s):p.click(s)
+  const snap=async name=>{
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/ram-assist-'+name+'-'+width+'.png'})
+  }
+  const sample=n=>p.evaluate(async n=>{
+    while(n-->0)document.querySelector('#practiceStep').click()
+    await new Promise(requestAnimationFrame)
+    labels.length=0
+    await new Promise(requestAnimationFrame)
+    await new Promise(requestAnimationFrame)
+    return {dps:document.querySelector('#training').lastElementChild.textContent,hint:document.querySelector('.spell.s0').getAttribute('aria-description'),
+      marks:[...new Map(labels.map(b=>[b.text+b.x+','+b.y,b])).values()]}
+  },n)
+  await p.goto(url)
+  await press('#settings')
+  await press('[aria-controls=optionsSkills]')
+  await press('[name=groupAim]')
+  await press('[name=leadAim]')
+  await press('[name=holdSkillInfo]')
+  await press('.settings .gold')
+  await press('#solo')
+  await press('.roster button:has-text("Lian Po")')
+  await press('#practice')
+  await press('.opponents [value="166"]')
+  await press('.practicePicker .gold')
+  await p.waitForSelector('#score time')
+  assert.equal(await p.locator('canvas[data-layer=ground]').count(),Number(webgl))
+  await press('#training')
+  await press('.practiceSpeed [aria-keyshortcuts="1"]')
+  await press('[data-targets]')
+  await press('[data-formation=arc]')
+  await p.waitForSelector('#practiceStep:visible')
+  const drag=await skillGesture(p,p.locator('.spell.s0'),touch)
+  await drag.down()
+  const held=await sample(0)
+  assert.match(held.hint,/Launch in 0\.10s · \+1 hero · Arthur/)
+  assert.equal(held.marks.length,2)
+  const [a,b]=held.marks
+  assert.equal(a.color,'#ffda72')
+  assert.equal(b.color,'#9ffff7')
+  assert.ok(Math.abs(a.x-b.x)>=a.half+b.half||Math.abs(a.y-b.y)>=18)
+  for(const {x,y,half} of held.marks)assert.ok(x>=half&&x+half<=width&&y>9&&y+9<height)
+  await snap('held')
+  await drag.move(-44,0)
+  const manual=await sample(0)
+  assert.match(manual.hint,/Dash only/)
+  assert.deepEqual(manual.marks,[])
+  await snap('manual')
+  await drag.up()
+  assert.equal((await sample(20)).dps,'')
+  await press('#training')
+  await press('[data-targets]')
+  await press('[data-formation=arc]')
+  await p.waitForSelector('#practiceStep:visible')
+  await drag.down()
+  assert.equal((await sample(0)).hint,held.hint)
+  await drag.up()
+  const hit=await sample(5)
+  const damage=held.marks.reduce((sum,b)=>sum+Number(b.text.match(/−(\d+) HP/)[1]),0)
+  assert.ok(Math.abs(parseInt(hit.dps)-damage)<=1,JSON.stringify({hit,damage}))
+  assert.deepEqual(hit.marks,[])
+  console.log(width,height,webgl?'WebGL':'Canvas','Arc assisted tap and manual override passed',hit.dps)
+  await snap('hit')
+  assert.deepEqual(errors,[])
+  await p.close()
+}
+;(async()=>{
+  const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
+  try{
+    for(const screen of webgl?[[844,390]]:[[320,568],[740,320],[1280,720]])await check(browser,...screen)
+  }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

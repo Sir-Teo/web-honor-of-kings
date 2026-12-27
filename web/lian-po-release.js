@@ -2,12 +2,19 @@ import {shape,areaLanding,skillLockChange} from './aim.js'
 import {castOrigin,skillDelay} from './skill-buffer.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {steerBefore} from './ground-danger.js'
-import {sweepPoint,sweepStrip} from './dash-sweep.js'
+import {ramPath,ramScans,assistRam} from './ram-assist.js'
 import {coversStrike} from './strike-shapes.js'
 import {ramPower,ramDamage} from './lian-po.js'
-import {ramDistance,ramDepth,ramWidth,ramDuration,ramTravel} from './lian-po-timing.js'
-import {dashLanding} from './nav.js'
 import {dist} from './kits.js'
+
+export function lianOrigin(g,slot,start){
+  const {time:t,player:u}=g
+  // Silence can allow steering before release. The actual skill request
+  // fires before the movement sample on its first playable tick.
+  const landing=castOrigin(u,slot,t)
+  return landing&&u.sweepDash.end<start-1/tickRate?
+    steerBefore(g,{...u,...landing},start,u.sweepDash.end):landing??(start>t?steerBefore(g,u,start):{x:u.x,y:u.y})
+}
 
 // Both follow-ups can be aimed during Burst Ram. Keep the cast point
 // through the handoff from a held gesture to the skill queue.
@@ -21,12 +28,23 @@ export function lianRelease(g,slot){
   if(delay&&(!delay.queue||!delay.ticks))return
   const ticks=delay?.ticks??0,start=advanceTime(t,ticks/tickRate)
   if(!i.preview&&start>q.until+1e-8)return
-  // Silence can allow steering before release. The actual skill request
-  // fires before the movement sample on its first playable tick.
-  const landing=castOrigin(u,slot,t)
-  const origin=landing&&u.sweepDash.end<start-1/tickRate?
-    steerBefore(g,{...u,...landing},start,u.sweepDash.end):landing??(ticks?steerBefore(g,u,start):{x:u.x,y:u.y})
+  const origin=lianOrigin(g,slot,start)
   return {origin,ticks,start,rank:u.ranks[slot]-1}
+}
+
+// Manual directions, joystick taps and portrait picks keep their heading.
+// Locks let Lead follow a runner, while Group aim needs an unlocked tap.
+export function tapRam(g,target,direct,locked,plan){
+  const {leadAim:lead,groupAim}=g.settings,group=groupAim&&!locked
+  if(!lead&&!group)return
+  if(!plan){
+    const delay=skillDelay(g,0)
+    if(delay&&!delay.queue)return
+    const ticks=delay?.ticks??0
+    const origin=ticks?lianOrigin(g,0,advanceTime(g.time,ticks/tickRate)):g.player
+    plan={origin,ticks}
+  }
+  return assistRam(g,g.player,target,direct,{lead,group,origin:plan.origin,wait:plan.ticks})
 }
 
 function lianAim(g,slot){
@@ -51,8 +69,10 @@ function lianAim(g,slot){
     const target=q.portrait??(lock?.target.hero?lock.target:g.tapTarget(slot,spec,false,origin))
     if(target){
       if(!g.canFocus(target))return
+      if(!slot)plan.target=target
       const distance=dist(origin,target)
       aim={x:(target.x-origin.x)/(distance||1),y:(target.y-origin.y)/(distance||1),distance}
+      if(!slot&&!q.portrait&&target.hero)aim=tapRam(g,target,aim,lock?.target===target,plan)??aim
     }else if(!slot)aim=u.face
     else{
       if(g.settings.noTarget==='cancel')return
@@ -75,9 +95,8 @@ export function ramPreview(g){
   const plan=lianAim(g,0)
   if(!plan)return
   const {origin,aim,start,rank}=plan
-  const wave={p:origin,end:origin,r:ramWidth,start}
-  const dash={wave,dir:aim,to:dashLanding(origin,aim,ramDistance),end:start+ramDuration,
-    travel:ramTravel,depth:ramDepth,base:ramDamage(rank,g.player)}
+  const dash=ramPath(origin,aim,start)
+  dash.base=ramDamage(rank,g.player)
   return {...plan,dash}
 }
 
@@ -86,15 +105,7 @@ export function ramPreview(g){
 export function ramFrames(g,ticks,plan){
   const dash=plan?.dash??g.player.sweepDash
   if(!dash||!plan&&castOrigin(g.player,1,g.time)!==dash.to)return
-  const frames=[]
-  let from=dash.wave.end
-  for(let n=(plan?.ticks??0)+1;n<=ticks;n++){
-    const at=advanceTime(g.time,n/tickRate),p=sweepPoint(dash,at)
-    frames[n]={at,n,p,area:sweepStrip(dash,from,p)}
-    if(at+1e-8>=dash.end)break
-    from=p
-  }
-  return frames
+  return ramScans(dash,g.time,ticks,plan?.ticks)
 }
 
 export function ramHit(u,v,f,point,dash=u.sweepDash){

@@ -59,11 +59,14 @@ function contact(g,v,frames,points,hit,point){
   return {target:v,point,at,launch,label,color,remaining,absorbed,blocked:event?.blocked}
 }
 
-function readout(g,contacts){
+function readout(g,contacts,priority){
   const all=[...contacts.values()].sort((a,b)=>a.at-b.at)
   const heroes=all.filter(b=>b.target.hero)
-  const focus=contacts.get(g.input.castTarget)??heroes.find(b=>!b.blocked)??heroes[0]??all[0]
+  const focus=contacts.get(priority)??heroes.find(b=>!b.blocked)??heroes[0]??all[0]
   if(!focus)return {hint:'Dash only',description:'Dash only · No visible contact'}
+  if(priority===focus.target)for(const b of heroes){
+    if(b!==focus&&b.launch)b.color='#9ffff7'
+  }
   const extra=heroes.filter(b=>b!==focus&&!b.blocked).length
   const timing=focus.blocked||(focus.launch?'Launch in ':'Hit in ')+impactCountdown(focus.at,g.time)
   const hint=timing+(extra?' · +'+extra+(extra===1?' hero':' heroes'):'')
@@ -123,7 +126,7 @@ export function ramGuide(g,hidden){
     if(track&&(p||miss))trails.push({target:v,p:p??miss,inside:!!p})
   }
   if(!plan&&!contacts.size)return
-  return {plan,frames,contacts,trails,...readout(g,contacts)}
+  return {plan,frames,contacts,trails,...readout(g,contacts,plan?.target??i.castTarget)}
 }
 
 // During a wall slide the sweep may turn several times. Draw each

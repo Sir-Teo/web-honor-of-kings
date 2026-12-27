@@ -307,7 +307,7 @@ function practiceTargets(dialog,g,actions){
   const moves=[['still','Still'],['strafe','Strafe'],['advance','In & out']]
   let motion=g.practice.patrol?.motion??'still'
   const cards=[['pair','Pair','Split the gap'],['triangle','Triangle','Catch all three'],['line','Line','Pierce the row'],
-    ['arc','Arc','Sweep up close'],['solo','Solo','Track one hero']]
+    ['arc','Arc',g.player.hero.id===105?'Launch two heroes':'Sweep up close'],['solo','Solo','Track one hero']]
   dialog.innerHTML=`<section class="practicePanel targetPractice">
     <header><img src="assets/practice-light.png" alt=""><h2>Mid Lane targets</h2></header>
     <nav aria-label="Target movement" aria-keyshortcuts="M">

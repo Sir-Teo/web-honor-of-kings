@@ -59,6 +59,7 @@ import {slingRelease} from './gao.js'
 import {dajiRelease,soulSpeed,soulDistance,soulFront} from './daji-timing.js'
 import {oakPath,oakRelease} from './yu-timing.js'
 import {oakRate} from './consort-yu.js'
+import {assistRam} from './ram-assist.js'
 import {ramDistance,ramDepth} from './lian-po-timing.js'
 import {judgmentPush} from './devara.js'
 import {judgmentRadius,judgmentBlastTime} from './judgment.js'
@@ -477,6 +478,7 @@ export function combatAim(g,u,v,i,d){
   const aim=lead||{x:(v.x-u.x)/(d||1),y:(v.y-u.y)/(d||1),distance:d}
   const spec=u.hero.id===538&&i===2?ultimateShape(u,g.time):shape(u.hero,i)
   if(v.hero&&opponentLevel(g,u)!=='Easy'){
+    if(u.hero.id===105&&!i)return assistRam(g,u,v,aim,{lead:true,group:true})??aim
     if(piercingSkill(u,i)){
       const facing=strikeFacing(u,aim)
       return piercingAim(g,u,v,facing,predict)||facing

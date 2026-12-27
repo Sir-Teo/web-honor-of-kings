@@ -317,7 +317,9 @@ export async function healthBars(game,reduced){
   }
   function drawControl(ctx,u,state,x,y,t,compact){
     const [scale,label]=badgeFrame(u,state[0],t)
-    if(state[0]==='counter'){
+    if(state[0]==='counter'&&compact){
+      if(spikes.naturalWidth)ctx.drawImage(spikes,x-8,y-21,16,16)
+    }else if(state[0]==='counter'){
       if(label)drawBadge(ctx,'Battle_Wudi_Tag',state[1],x,y)
       const size=label?21:26*scale
       if(spikes.naturalWidth)ctx.drawImage(spikes,x-(label?19:0)-size/2,y-(label?17+size/2:7+size),size,size)
@@ -536,13 +538,14 @@ export async function healthBars(game,reduced){
     const state=channel?['transmitting','Teleport']:status(u,t)
     if(!state)shown.delete(u)
     if(state){
-      drawControl(ctx,u,state,93*k,0,t,false)
+      const center=93*k+(b.controlShift||0),length=b.smallControl?20:64
+      drawControl(ctx,u,state,center,0,t,b.smallControl)
       const remaining=channel?1-portalProgress(channel,t):
         state[0]==='Battle_Wudi_Tag'||state[0]==='Battle_WuliMianYi_Tag'||state[0]==='unyielding'||state[0]==='counter'?
           protectionProgress(u,t,player.team):controlProgress(u,t)
       if(remaining){
-        bar(ctx,'Battle_bgMp',93*k-32,-6,64,3)
-        bar(ctx,'Battle_Img_DurationTimeBar',93*k-32,-6,64*remaining,3)
+        bar(ctx,'Battle_bgMp',center-length/2,-6,length,3)
+        bar(ctx,'Battle_Img_DurationTimeBar',center-length/2,-6,length*remaining,3)
       }
     }else if(cover&&u.traceUntil>t){
       drawTrace(ctx,u,cover.hidden,t,93*k+(b.traceShift||0))
@@ -696,6 +699,39 @@ function stackReadout(bar,box,entries,blockers,strip){
   }
 }
 
+// Prefer full captions. In a pile-up keep the icon and duration strip
+// on the same hero, moving neither its HP fill nor its tap target.
+function separateControls(controls,entries,width){
+  if(controls.length<2)return
+  const taken=[]
+  for(const {bar,box} of controls){
+    const {x,y,heroScale:k}=bar
+    const near=taken.filter(b=>b.y>y-28&&b.y<y+28)
+    const strips=entries.filter(b=>b!==bar&&b.y-17*b.heroScale<y-2&&b.y+43*b.heroScale>y-29)
+    const edges=strips.map(b=>({left:b.x-149*b.heroScale,right:b.x+97*b.heroScale}))
+    // Only turn a label into an icon when a full caption won't fit.
+    // If bars themselves overlap, prioritize avoiding other captions.
+    for(const half of [42,12,0]){
+      const radius=half||12,limit=half===42?0:93*k
+      const blocked=half?[...near,...edges]:near
+      let best
+      for(const center of [x,...blocked.flatMap(b=>[b.left-radius-2,b.right+radius+2])]){
+        if(Math.abs(center-x)>limit||center<radius||center>width-radius||
+          blocked.some(b=>center+radius>b.left&&center-radius<b.right))continue
+        if(best==null||Math.abs(center-x)<Math.abs(best-x))best=center
+      }
+      if(best==null&&half)continue
+      best??=x
+      bar.smallControl=half!==42
+      bar.controlShift=best-x
+      taken.push({y,left:best-radius,right:best+radius})
+      box.left=Math.min(box.left,best-radius)
+      box.right=Math.max(box.right,best+radius)
+      break
+    }
+  }
+}
+
 // Every bar stays at a fixed height above its own hero and keeps its size.
 // Bars may overlap in a crowd, like the heroes under them. Moving one to a
 // free gap makes it read as someone else's health. The return order is the
@@ -705,11 +741,13 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
   // Draw the selection over other enemies so a second tap on the same
   // bar unlocks it. Other bars still follow camera depth.
   entries.sort((a,b)=>priority(a)-priority(b)||b.y-a.y)
-  const blockers=[...placed,...hud],named=[]
+  const blockers=[...placed,...hud],named=[],controls=[]
   let tracing,selected
   for(const bar of entries){
     const {u,width}=bar
     bar.readout=null
+    bar.smallControl=false
+    bar.controlShift=0
     const k=bar.heroScale=Math.max(.32,width/186)
     const control=bar.channel||status(u,t)
     const trace=bar.cover&&u.traceUntil>t
@@ -764,12 +802,14 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     const box={x:bar.x,left:bar.x-left,right:bar.x+right,top:bar.y-top,bottom:bar.y+bottom}
     if(bar.selection&&u.team!==player.team&&!control&&!trace&&!bar.timer&&!bar.will&&!bar.warningSize)
       selected={bar,box}
+    if(control)controls.push({bar,box})
     if(trace&&!control)tracing={bar,box}
     placed.push(box)
     blockers.push(box)
     bar.hideName=false
     if(name&&top<Math.ceil(17*k)+20)named.push({bar,box})
   }
+  separateControls(controls,entries,screenWidth)
   if(tracing){
     const {bar,box}=tracing
     const shift=bar.traceShift=traceShift(bar,entries,screenWidth)

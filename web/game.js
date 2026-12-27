@@ -94,6 +94,7 @@ import {castAngela,advanceFire,burnPerStack} from './angela.js'
 import {castDian,advanceDian,leapTarget,leapFacing,chargeRange as dianReach,beginCleave,outburstHeal,furyDamage} from './dian-wei.js'
 import {castKaizer,beginTempest,advanceTempest,advanceBlade,armorBlock,kaizerFlatMove,tempestReach} from './kaizer.js'
 import {leaveSweep,brandReach} from './kaizer-motion.js'
+import {tapRam} from './lian-po-release.js'
 import {tapBrand} from './brand-aim.js'
 import {castGao,advanceGao,shadowCooldown,shadowRadius,shadowRemaining} from './gao.js'
 import {advanceMech,castMech,mechSpeed,slamMech} from './liu-shan.js'
@@ -1847,7 +1848,9 @@ export class Match{
     }
     const strike=strikeArea(u,spec),pierce=piercingSkill(u,i)
     if((strike||pierce)&&aim)aim=strikeFacing(u,aim)
-    if(id===118&&i!==1&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&
+    if(id===105&&!i&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)){
+      aim=tapRam(this,target,aim||dir(origin,target),lockedAim)??aim
+    }else if(id===118&&i!==1&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&
       (this.settings.leadAim||this.settings.groupAim&&!lockedAim)){
       aim=tapTime(this,u,i,target,aim||dir(u,target),lockedAim)
     }else if(id===537&&i===1&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&this.settings.leadAim){

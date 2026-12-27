@@ -3,7 +3,7 @@ import {tempestDistance} from './kaizer-motion.js'
 import {advanceTime} from './match-clock.js'
 import {castOrigin,previewWait} from './skill-buffer.js'
 import {dashLanding} from './nav.js'
-import {steerBefore} from './ground-danger.js'
+import {lianOrigin} from './lian-po-release.js'
 import {hammerLanding,hammerReach} from './wuyan.js'
 import {commonSkills,flashLanding} from './common.js'
 import {areaLanding,reach,shape as skillShape} from './aim.js'
@@ -53,7 +53,7 @@ export function dashGuide(g,u,i,v,manual){
       const distance=skillShape(u.hero,i).reach
       const wait=u===g.player&&previewWait(g,i)
       if(!wait)return straight(distance)
-      const origin=steerBefore(g,u,advanceTime(g.time,wait))
+      const origin=lianOrigin(g,i,advanceTime(g.time,wait))
       return {origin,end:dashLanding(origin,v,distance),distance}
     }
     case 538:return straight(i===1?cloudReach(u,g.time):starburn.reach)
