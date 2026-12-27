@@ -576,7 +576,7 @@ The APK’s English help describes the release rule. Its buffer demonstration us
 
 Hold a supported spell to see a dotted path from a visible hero to their estimated position at first impact. A cyan diamond means your aim covers that position. A coral diamond means they could escape. The estimate uses recent visible steps and follows walls. It resets when you lose sight of the hero. A sudden turn, stop or change in speed can still make a shot miss.
 
-Lead works with Wang Zhaojun’s three spells, **Honeysweet Breeze**, **Arrows of Gold**, **Blowfish Grenade**, **Shark Cannon**, **Earworm**, **Time Bomb**, **Time Lapse**, **Divine Judgment**, **Shock and Awe**, **Afterglow**, **Burning Sun Arrow**, **Blossoming Fan**, **Vortex Brand**, **Burst Ram**, **Soul Impact**, **Oak Bolt**, **Scorching Barrage** and **Chaos Cinders**. When possible, the browser tries to cover both a stop and a continued run. Wuyan can only rotate her hammer’s landing point. With Group aim also on, an unlocked tap can favor several projected hits. Try [moving targets in Practice](setup.md#mid-lane-targets).
+Lead works with Wang Zhaojun’s three spells, **Honeysweet Breeze**, **Arrows of Gold**, **Blowfish Grenade**, **Shark Cannon**, **Earworm**, **Time Bomb**, **Time Lapse**, **Divine Judgment**, **Shock and Awe**, **Hurricane Hammer**, **Afterglow**, **Burning Sun Arrow**, **Blossoming Fan**, **Vortex Brand**, **Burst Ram**, **Soul Impact**, **Oak Bolt**, **Scorching Barrage** and **Chaos Cinders**. When possible, the browser tries to cover both a stop and a continued run. For Shock and Awe, Wuyan can only rotate the landing point. With Group aim also on, an unlocked tap can favor several projected hits. Try [moving targets in Practice](setup.md#mid-lane-targets).
 
 Turn on **Settings → Skills → Group aim on tap** to try to catch several visible enemy heroes with one skill. Hold the skill still to check coverage, then release. Drag to choose a different spot. A portrait selection, target lock or mouse aim keeps its usual placement. The setting starts off.
 
@@ -607,6 +607,10 @@ Try **Practice → Targets → Strafe → Triangle** with both Lead and Group ai
 Try **Frigid Prison** with two enemies close together. The gold ring marks the first target chosen under your targeting preference. Green rings show other heroes inside the circle. For **Afterglow** and **Shock and Awe**, gold instead marks everyone in the stronger center. If the first target already takes center damage, group aim keeps that bonus. Rings stay under each hero. Their colors reflect projected hits when Lead is on.
 
 For **Wuyan**, dash toward **Practice → Targets → Pair** with **Storm and Stress**, then hold **Shock and Awe** during the dash. The circles show where the hammer will land, even if a wall shortens the dash. **Slam** counts down to impact, including time spent waiting to cast. A short drag still places the center 2.5 units ahead. The center deals 50% extra damage.
+
+Try **Hurricane Hammer** against **Practice → Targets → Line**. Hold the ultimate to preview the first pulse, then release and aim **Storm and Stress** along the line. The teal circle follows the next pulse, even partway through a dash. Walking or aiming Flash also moves the preview. Turn on **Lead** to account for visible enemies moving before impact.
+
+**Hammer** counts down to the next hit. Each HP label covers just that pulse. **Edge** deals 50% more damage than **Inner**. The eight pulses land 0.4 seconds apart. The browser estimates the stronger band as the last half unit of the 3.5-unit radius.
 
 A range such as **−760–1160 HP** means petrification could trigger Ice Armor before the hit. The health bar shades the lower loss. **KO possible** means that shield could save the target. The game rolls for petrification only on impact.
 

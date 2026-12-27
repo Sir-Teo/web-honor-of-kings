@@ -8,11 +8,12 @@ import {fanPreview} from './fan-aim.js'
 import {qiaoDamage} from './xiao-qiao.js'
 import {controlDuration} from './boots.js'
 import {afterglowDamage,afterglowScale,afterglowSlow} from './hou-yi.js'
-import {shockAndAwe,hammerDamage,slamScale} from './wuyan.js'
+import {hammerPlan} from './hammer-aim.js'
+import {shockAndAwe,hammerDamage,slamScale,hurricaneHammer,hammerScale} from './wuyan.js'
 import {grenadeDamage,ordnanceSlow} from './luban.js'
 import {airBomb,blowfish} from './projectiles.js'
 import {skillDelay} from './skill-buffer.js'
-import {tickRate,advanceTime,impactTime,impactCountdown} from './match-clock.js'
+import {tickRate,advanceTime,impactTime,impactCountdown,pulseLabel} from './match-clock.js'
 import {dist,shieldTotal} from './kits.js'
 import {enemyDistance} from './targeting.js'
 import {canPetrify,iceArmorGrant,visibleIceAbsorption} from './contact-control.js'
@@ -151,23 +152,26 @@ function beforeGold(g,v,plan,at){
 function contact(g,v,plan,point,priority,at,fan){
   const {center,rank,bonus}=plan,grenade=plan.spec===blowfish,wind=plan.spec===breeze
   const gold=plan.spec===arrowsOfGold,slam=plan.spec===shockAndAwe
-  const scale=slam?slamScale(center,point):grenade||wind||gold?1:afterglowScale(center,point)
-  const power=plan.damage??(slam?plan.base*scale:grenade?grenadeDamage(rank,bonus):
+  const spin=plan.spec===hurricaneHammer,hammer=slam||spin
+  const scale=spin?hammerScale(Math.hypot(center.x-point.x,center.y-point.y)):
+    slam?slamScale(center,point):grenade||wind||gold?1:afterglowScale(center,point)
+  const power=plan.damage??(hammer?plan.base*scale:grenade?grenadeDamage(rank,bonus):
     plan.power?plan.power(point):afterglowDamage(rank,bonus)*scale)
   const guard=v.teleportGuards||g.practice?.guard.has(v)
   const hits=grenade?priorBombs(g,v,plan):wind?beforeBreeze(g,v,plan,at,fan):gold?beforeGold(g,v,plan,at):[]
-  const strike={at,u:g.player,spell:true,magic:!grenade&&!slam,stun:wind,slowAfterDamage:!wind&&!slam,power}
+  const strike={at,u:g.player,spell:true,magic:!grenade&&!hammer,stun:wind,slowAfterDamage:!wind&&!hammer,power}
+  if(spin)strike.attackPoint=center
   hits.push(strike)
   if(guard)for(const hit of hits)hit.power=0
   const event=projectSequence(g,v,hits).find(e=>e.hit===strike)
   if(!event||event.blocked==='Recall')return
   let result=event.blocked,remaining=event.hp??v.hp,absorbed=0
   const launch=wind&&!result&&remaining>0&&!event.controlImmune&&!event.cleansed?windLaunch*controlDuration(v,at):0
-  const rate=wind||slam?0:gold?plan.slow:grenade?ordnanceSlow(rank):afterglowSlow(rank,scale)
+  const rate=wind||hammer?0:gold?plan.slow:grenade?ordnanceSlow(rank):afterglowSlow(rank,scale)
   const slow=!result&&remaining>0&&!event.controlImmune?rate:0
   if(!result){
     if(guard)result='Guarded'
-    else if((grenade||slam)&&v.immune>at)result='Immune'
+    else if((grenade||hammer)&&v.immune>at)result='Immune'
     else{
       absorbed=Math.min(shieldTotal(v,g.time),Math.max(0,event.damage-event.hpLoss))
       if(!remaining){
@@ -182,10 +186,11 @@ function contact(g,v,plan,point,priority,at,fan){
   if(wind)effect=launch?'Launch':event.cleansed?'Cleanse':event.controlImmune?'Resist':''
   else if(grenade)effect=event.blocked?'':'Reveal'
   else if(gold)effect=''
+  else if(spin)effect=scale>1?'Edge':'Inner'
   else effect=(slam?scale>1:scale===1)?'Center':'Rim'
   // Petrification rolls only in combat. A fresh Ice Armor barrier can
   // turn a finishing blow into a survivable one. Shade the guaranteed loss.
-  const grant=slam&&!guard&&!event.blocked&&!(v.immune>at)&&canPetrify(g.player,v,at)&&iceArmorGrant(v,at)
+  const grant=hammer&&!guard&&!event.blocked&&!(v.immune>at)&&canPetrify(g.player,v,at)&&iceArmorGrant(v,at)
   let hpWithoutIce
   if(grant){
     const [protectedHit]=projectSequence(g,v,[{...strike,stun:true}])
@@ -200,9 +205,10 @@ function contact(g,v,plan,point,priority,at,fan){
       protectedHit.damage,protectedHit.damage-protectedHit.hpLoss))
   }
   const label=(effect?effect+' · ':'')+(result||'−'+Math.round(event.hpLoss)+' HP')
-  const strong=grenade||wind||gold?v===priority:effect==='Center'
+  const strong=grenade||wind||gold?v===priority:effect==='Center'||effect==='Edge'
   const color=result==='KO'?'#ffab98':result?'#b5d9ec':strong?'#ffda72':'#a3ffb7'
-  return {target:v,at,point,label,color,remaining,absorbed,slow,scale,launch,hpWithoutIce}
+  const edge=spin&&scale>1&&!guard&&!event.blocked&&!(v.immune>at)
+  return {target:v,at,point,label,color,remaining,absorbed,slow,scale,launch,hpWithoutIce,edge}
 }
 
 const percent=rate=>Math.round(rate*1000)/10+'%'
@@ -234,20 +240,21 @@ function goldGuide(t,plan,contacts,trails,hits){
   return {plan,contacts,trails,hint:timer+detail,description:[timer,...lines].join(' · ')}
 }
 
-export function blastGuide(g,hidden,preview){
+export function blastGuide(g,hidden,preview,flash){
   const {player:u,input:i,time:t}=g,slot=blastSlot(u.hero.id)
   if(slot==null||!u.hp||g.replay||g.botPlayer||g.winner!=null||i.cancel||i.castError)return
-  const plan=preview||pending(g,slot)
+  const plan=preview||(u.hero.id===117&&hammerPlan(g,flash))||pending(g,slot)
   if(!plan)return
   const {center,spec}=plan,contacts=new Map(),trails=[]
+  const spin=spec===hurricaneHammer,radius=spin?spec.reach:spec.width
   const fan=spec===breeze&&u.fan?fanPreview(g,u,null,e=>hidden.has(e)):undefined
   for(const v of g.heroes){
     if(v.team===u.team||!v.hp||hidden.has(v)||plan.zone?.struck?.has(v))continue
     const scan=plan.field?pulsePoint(g,v,plan.field):spec===breeze&&breezePoint(g,v,plan.zone)
     const at=scan?scan.at:plan.at
     const point=scan?scan.point:groundPoint(g,v,at-t)
-    const inside=scan?at!=null:enemyDistance(u,v,center,spec.width,at,point)>=0
-    if(point!==v&&(inside||v===i.castTarget||dist(v,center)<=spec.width))
+    const inside=scan?at!=null:enemyDistance(u,v,center,radius,at,point)>=0
+    if(point!==v&&(inside||v===i.castTarget||dist(v,center)<=radius))
       trails.push({target:v,p:point,inside})
     if(!inside)continue
     const hit=contact(g,v,plan,point,i.castTarget,at,fan)
@@ -262,9 +269,14 @@ export function blastGuide(g,hidden,preview){
   const rates=[...new Set(hits.map(h=>h.slow).filter(Boolean))].sort((a,b)=>b-a)
   const grenade=spec===blowfish
   const detail=rates.length?' · '+rates.map(percent).join('/')+' slow':grenade?' · Sight 2s':''
-  const timer=(grenade?'Grenade ':spec===shockAndAwe?'Slam ':'Afterglow ')+impactCountdown(plan.at,t)
+  const timer=(spin?'Hammer ':grenade?'Grenade ':spec===shockAndAwe?'Slam ':'Afterglow ')+impactCountdown(plan.at,t)
   const lines=hits.map(h=>h.target.hero.name+' · '+h.label+(h.slow?' · '+percent(h.slow)+' slow':'')+
     (h.hpWithoutIce!=null?' · Petrify may trigger Ice Armor':''))
+  if(spin){
+    const edge=hits.some(h=>h.edge)
+    const pulses=(edge?'Edge ×1.5 · ':'')+pulseLabel(plan.left)
+    return {plan,contacts,trails,pulses,hint:timer,description:[timer,pulses,...lines].join(' · ')}
+  }
   const motion=u.swingMotion
   const cancel=grenade&&preview&&!plan.wait&&motion?.strafe!=null&&motion.pulse<2
   const warning=cancel?'Stops Strafe':undefined

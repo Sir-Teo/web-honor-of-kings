@@ -32,7 +32,7 @@ import {cinderDanger} from './cinder-danger.js'
 import {cinderFrames,cinderHits} from './cinder-contacts.js'
 import {spinDanger} from './spin-danger.js'
 import {spinFrames,spinPower} from './spin-contacts.js'
-import {hurricaneHammer} from './wuyan.js'
+import {hurricaneHammer,spinPulses} from './wuyan.js'
 import {remainingPulses,fieldContact,cudgelLabel,groundPulse} from './pulse-fields.js'
 import {fieldWarning,pulseCaption} from './field-danger.js'
 import {swingGuide} from './swing-preview.js'
@@ -1339,7 +1339,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     defenseCache.shot=active&&warn?shotWarning(game):undefined
     return defenseCache
   }
-  function drawDefenses(t,reflection,threats,flight,timed,flashPoint,landingPlan,aimingFlash){
+  function drawDefenses(t,reflection,threats,flight,timed,flashPoint,landingPlan,aimingFlash,spinAim){
     const {pit,tower}=threats
     const incoming=flight?.label
     const timer=flight?.at!=null?'~'+impactCountdown(flight.at,t):''
@@ -1692,27 +1692,24 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           ring(...screen(first.center),hurricaneHammer.inner*s,'#ffb496ad',1)
         }
       }
-      if(player.hurricane||player.mechSpin){
-        const input=game.input
-        const aim=input.dashPath&&!input.cancel&&!input.castError?input.preview:null
-        const frames=spinFrames(game,player,Infinity,aim)
+      if(spinAim&&dist(spinAim.plan.center,player)>1e-8){
+        const point=screen(spinAim.plan.center)
+        ring(...point,hurricaneHammer.reach*s,'#a2ffed',2)
+        ring(...point,hurricaneHammer.inner*s,'#ffdc86',1.5)
+      }
+      if(player.hurricane){
+        spinHint=spinAim?.pulses??pulseLabel(spinPulses-player.hurricane.count)
+        labels.push(spinHint)
+      }else if(player.mechSpin){
+        const frames=spinFrames(game,player)
         if(frames){
           const first=frames[0]
-          if(first.center!==player){
-            ring(...screen(first.center),first.radius*s,'#a2ffed',2)
-            ring(...screen(first.center),hurricaneHammer.inner*s,'#ffdc86',1.5)
-          }
-          let edge=false
           for(const h of game.heroes){
             if(h.team===player.team||hidden.has(h)||!h.hp||h.untargetableUntil>first.at||
               h.invulnerable>first.at||h.immune>first.at)continue
-            const damage=spinPower(first,h)
-            if(!damage)continue
-            const bonus=first.hammer&&damage>first.spin.power
-            if(bonus)edge=true
-            ring(...screen(h),s*1.2,bonus?'#ffe67f':'#a3ffed',bonus?2.5:1.5)
+            if(spinPower(first,h))ring(...screen(h),s*1.2,'#a3ffed',1.5)
           }
-          spinHint=(edge?'Edge ×1.5 · ':'')+pulseLabel(frames.length)
+          spinHint=pulseLabel(frames.length)
           labels.push(spinHint)
         }
       }
@@ -2452,7 +2449,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const strikeGuide=player.hero.id===166?chargeStrikeGuide(game,hidden):undefined
     const strikeTimer=player.hero.id===166?chargeStrikeTimer(game,hidden,strikeGuide):undefined
     const iceAim=!impact&&player.hero.id===152?iceGuide(game,hidden,blastPlan):undefined
-    const blastAim=!impact?blastGuide(game,hidden,blastPlan):undefined
+    const blastAim=!impact?blastGuide(game,hidden,blastPlan,flashPoint):undefined
+    const spinAim=blastAim?.plan.spec===hurricaneHammer?blastAim:undefined
     const ram=!impact&&player.hero.id===105?ramGuide(game,hidden):undefined
     const tremor=!impact&&player.hero.id===105?tremorGuide(game,hidden,jumpPlan,flashPoint):undefined
     const magma=!ram&&!impact&&player.hero.id===105?magmaGuide(game,hidden,slamPlan):undefined
@@ -2839,7 +2837,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       ring(...screen(flashPoint),player.bomb.radius*s,'#ff8876',2)
       ctx.restore()
     }
-    const drawWarnings=drawDefenses(t,reflection,threats,flight,timed,flashPoint,landingPlan,aimingFlash)
+    const drawWarnings=drawDefenses(t,reflection,threats,flight,timed,flashPoint,landingPlan,aimingFlash,spinAim)
     // Only outline the most urgent camp boundary in a multi-monster pull.
     let warning=null,margin=1
     for(const c of game.camps){
@@ -4096,7 +4094,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         const [x,y]=hudPoint(target)
         if(x<0||x>w||y<0||y>h)continue
         reserve(x,y)
-        labels.push({x,y,text:label,color})
+        // A close spin can stack several badges below the same hero.
+        const text=spinAim?.contacts.size>1?target.hero.name+' · '+label:label
+        labels.push({x,y,text,color})
       }
       else if(ice)for(const hit of ice){
         const [x,y]=hudPoint(hit.target)
@@ -4193,7 +4193,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(flat&&adaptive&&ending==null)adaptive.painted()
     return {healing,healingAim,smiteAim,smiteIdle,timing,finish,pursuit,flashGuide:flashPoint&&landingPlan,
       tremorHint:tremor?.description,tremorFlash:flashPoint?tremor?.description:undefined,
-      iceSlot:iceAim?.slot,blastHint:iceAim?.description??blastAim?.description,magmaHint:magma?.description,whirlHint:whirl?.description??(!flashPoint?rotations?.description:undefined),
+      blastButton:iceAim?.slot??spinAim?.plan.slot,blastHint:iceAim?.description??blastAim?.description,magmaHint:magma?.description,whirlHint:whirl?.description??(!flashPoint?rotations?.description:undefined),
       whirlFlash:flashPoint?rotations?.description:undefined,
       brandHint:brand?.description,strikeGuide:strikeTimer??strikeGuide,dashHint:ram?.description??tempest?.description??advance?.description,
       vaultHint:vaultHit?.label?vaultHit.label+' · '+vaultHit.hint:vaultHit?.hint,

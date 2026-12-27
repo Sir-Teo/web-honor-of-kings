@@ -200,3 +200,16 @@ test('simultaneous Robo Smash and spin resolve in order against Shroud',()=>{
   assert.ok(!h.stun)
   assert.ok(!h.mechSlow)
 })
+
+test('a stun that ends Storm and Stress leaves Hurricane Hammer at the interrupted position',()=>{
+  const {g,u,h,step}=scene(117,167,3.25)
+  assert.ok(g.cast(u,0,{x:-1,y:0}))
+  assert.equal(spinDanger(g,h),undefined)
+  u.stun=.2
+  const danger=spinDanger(g,h)
+  assert.equal(danger.first.center,u)
+  assert.equal(danger.edge,true)
+  const hp=h.hp
+  step(12)
+  assert.ok(h.hp<hp)
+})

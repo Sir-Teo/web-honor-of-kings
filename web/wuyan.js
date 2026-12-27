@@ -30,7 +30,9 @@ export const spinPulses=spin.duration/spin.interval
 export const spinInterval=spin.interval/1000
 export const spinDuration=spin.duration/1000
 export const hammerPulseAt=(cast,index)=>cast.start+(index+1)*spinInterval
-export const hammerPowerAt=(cast,d)=>cast.power*(d>hurricaneHammer.inner?hammerBonus:1)
+export const hammerScale=d=>d>hurricaneHammer.inner?hammerBonus:1
+export const hammerPowerAt=(cast,d)=>cast.power*hammerScale(d)
+export const initialSpinSpeed=u=>.1+.05*(u.ranks[2]-1)
 export const spinAngle=age=>age*(2*Math.PI/spinInterval)
 export const hammerReach=dash.distance/1000
 export const hammerDuration=spinning=>(spinning?spinDash:dash).travel/1000
@@ -86,7 +88,7 @@ export function castHammer(g,u,i,{center,v,area,hit}){
     u.busy=t+slam.recovery/1000
     return
   }
-  u.hurricane={start:t,face:u.face,count:0,area,hit,power,speed:.1+.05*(u.ranks[2]-1)}
+  u.hurricane={start:t,face:u.face,count:0,area,hit,power,speed:initialSpinSpeed(u)}
 }
 
 // Track the part of the combined shield that expires with Hurricane Hammer.

@@ -44,12 +44,13 @@ export function spinFrames(g,u,horizon=Infinity,aim,h=g.player){
   const radius=hammer?hurricaneHammer.reach:spinRadius
   const end=hammer?spinPulses:spinTicks
   const t=g.time
+  const sliding=hammer&&(u.hammerDash||aim)&&!(u.stun>impactTime(t,0))
   let frames,landing
   for(let i=spin.count;i<end;i++){
     const at=impactTime(t,pulse(spin,i)-t)
     if(at>t+horizon+1e-8)break
     let center=u
-    if(hammer&&(u.hammerDash||aim)){
+    if(sliding){
       if(landing)center=landing
       else{
         center=u.hammerDash?hammerPoint(u,t,at-t):hammerLanding(u,aim,at-t)
@@ -64,10 +65,14 @@ export function spinFrames(g,u,horizon=Infinity,aim,h=g.player){
 }
 
 export function spinPower(frame,p){
+  if(frame.hammer){
+    const dx=frame.center.x-p.x,dy=frame.center.y-p.y
+    return dx*dx+dy*dy<=frame.radius**2?hammerPowerAt(frame.spin,Math.hypot(dx,dy)):0
+  }
   const d=dist(frame.center,p)
   if(d>frame.radius)return 0
   if(frame.warrior||frame.whirl)return frame.power
-  return frame.hammer?hammerPowerAt(frame.spin,d):frame.spin.damage
+  return frame.spin.damage
 }
 
 export function visibleSpin(g,u,h){

@@ -5,9 +5,9 @@ const webgl=process.env.WEBGL==='1'
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
 async function check(browser,width,height,name){
-  const slam=name==='slam',grenade=name==='grenade',wind=name==='breeze',gold=name==='arrows'
-  const skill=grenade||gold?'.spell.s0':'.spell.s1'
-  const title=slam?'Slam':gold?'Arrows':wind?'Breeze':grenade?'Grenade':'Afterglow'
+  const hammer=name==='hammer',slam=name==='slam',grenade=name==='grenade',wind=name==='breeze',gold=name==='arrows'
+  const skill=hammer?'.spell.s2':grenade||gold?'.spell.s0':'.spell.s1'
+  const title=hammer?'Hammer':slam?'Slam':gold?'Arrows':wind?'Breeze':grenade?'Grenade':'Afterglow'
   const touch=width<1000
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
@@ -24,7 +24,7 @@ async function check(browser,width,height,name){
     const c=CanvasRenderingContext2D.prototype,{fillText}=c
     window.labels=[]
     c.fillText=function(text,x,y,...args){
-      if(/^(Center|Rim|Reveal|Launch|Pulse) · /.test(text)){
+      if(/^(Center|Rim|Reveal|Launch|Pulse|(?:.+ · )?(?:Edge|Inner)) · /.test(text)){
         labels.push({text,x,y,color:this.fillStyle,half:this.measureText(text).width/2+5})
       }
       return fillText.call(this,text,x,y,...args)
@@ -63,7 +63,7 @@ async function check(browser,width,height,name){
   await press('[name=holdSkillInfo]')
   await press('.settings .gold')
   await press('#solo')
-  const hero=slam?'Wuyan':gold?'Garuda':wind?'Xiao Qiao':grenade?'Luban No.7':'Hou Yi'
+  const hero=slam||hammer?'Wuyan':gold?'Garuda':wind?'Xiao Qiao':grenade?'Luban No.7':'Hou Yi'
   await press('.roster button:has-text("'+hero+'")')
   await press('#practice')
   await press('.opponents [value="166"]')
@@ -73,7 +73,7 @@ async function check(browser,width,height,name){
   await press('#training')
   await press('.practiceSpeed [aria-keyshortcuts="1"]')
   await press('[data-targets]')
-  await press('[data-formation=pair]')
+  await press(hammer?'[data-formation=line]':'[data-formation=pair]')
   await p.waitForSelector('#practiceStep:visible')
   const dash=async()=>{
     const gesture=await skillGesture(p,p.locator('.spell.s0'),touch)
@@ -85,6 +85,45 @@ async function check(browser,width,height,name){
   const drag=await skillGesture(p,p.locator(skill),touch)
   await drag.down()
   const held=await sample(0)
+  if(hammer){
+    assert.match(held.hint,/Hammer 0\.4s · 8 pulses left · Arthur · Inner · −\d+ HP/)
+    assert.equal(held.bars,1)
+    await snap('held')
+    await drag.up()
+    await sample(4)
+    const steer=await skillGesture(p,p.locator('.spell.s0'),touch)
+    await steer.down()
+    await steer.move(40,-40)
+    const aimed=await sample(0)
+    assert.match(await p.getAttribute('.spell.s0','aria-description'),/Hammer 0\.3s · Edge ×1\.5 · 8 pulses left · Arthur · Inner · −\d+ HP · Hou Yi · Edge · −\d+ HP/)
+    assert.equal(aimed.bars,2)
+    assert.equal(aimed.marks.length,2)
+    const [a,b]=aimed.marks
+    assert.match(a.text,/^Arthur · Inner/)
+    assert.match(b.text,/^Hou Yi · Edge/)
+    assert.ok(Math.abs(a.x-b.x)>=a.half+b.half||Math.abs(a.y-b.y)>=18)
+    for(const {x,y,half} of aimed.marks)assert.ok(x>=half&&x+half<=width&&y>9&&y+9<height)
+    await snap('dash')
+    await steer.up()
+    const last=await sample(7)
+    assert.match(last.hint,/Hammer 0\.03s · Edge ×1\.5 · 8 pulses left/)
+    assert.deepEqual(last.marks.map(b=>b.text).sort(),aimed.marks.map(b=>b.text).sort())
+    await snap('last')
+    const hit=await sample(1)
+    const damage=last.marks.reduce((sum,b)=>sum+Number(b.text.match(/−(\d+) HP/)[1]),0)
+    assert.ok(Math.abs(parseInt(hit.dps)-damage)<=1,JSON.stringify({hit,damage}))
+    assert.match(hit.hint,/Hammer 0\.4s · 7 pulses left/)
+    await snap('next')
+    assert.match((await sample(83)).hint,/Hammer 0\.03s · 1 pulse left/)
+    const done=await sample(1)
+    assert.equal(done.bars,0)
+    assert.deepEqual(done.marks,[])
+    assert.doesNotMatch(done.hint||'',/pulses? left/)
+    assert.deepEqual(errors,[])
+    console.log(width,height,webgl?'WebGL':'Canvas','Line, dash, edge and final pulse',hit.dps)
+    await p.close()
+    return
+  }
   if(slam)assert.match(held.hint,/Slam 1\.0s · Arthur · Center · −1143 HP · Hou Yi · Rim · −809 HP/)
   else if(gold)assert.match(held.hint,/Arrows 0\.8s · Arthur · Pulse · −\d+ HP · 15% slow · Up to 5 pulses · Hou Yi · Pulse · −\d+ HP · 15% slow · Up to 5 pulses/)
   else if(wind)assert.match(held.hint,/Breeze 0\.6s · Arthur · Launch · −\d+ HP · 1\.5s airborne · Hou Yi · Launch · −\d+ HP · 1\.5s airborne/)
