@@ -4,6 +4,7 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {indexOf,purchase} from '../web/equipment.js'
 import {campFinishes,hunterFinishes,smiteWindow} from '../web/hunt-forecast.js'
+import {huntContacts} from '../web/hunt-fields.js'
 import {smitePreview} from '../web/common.js'
 import {awakenCamp} from '../web/jungle.js'
 import {startHunt} from '../web/hunting.js'
@@ -517,13 +518,14 @@ function pierce(state,id,d=6,ally=true){
   const {g,u,v}=state
   const a=ally?Object.assign(g.heroes[1],g.makeHero(heroes.find(h=>h.id===id),u.team,1)):u
   Object.assign(a,{x:v.x-d,y:v.y,barrage:id===112,ranks:[1,1,1]})
-  if(id===174)assert.ok(g.cast(a,0,{x:1,y:0,distance:d}))
+  if(id===174||id===153)assert.ok(g.cast(a,id===153?1:0,{x:1,y:0,distance:d}))
   else g.attack(a,v)
-  const flying=()=>g.strafes[0]||g.feathers.find(p=>p.seen&&!p.hand)||g.oakBolts[0]
+  const flying=()=>g.strafes[0]||g.feathers.find(p=>p.seen&&!p.hand)||g.oakBolts[0]||g.daggers[0]
   return {a,flying}
 }
 
-for(const [id,name,release,travel] of [[110,'Feathers',6,4],[112,'Strafe',3,2],[174,'Oak Bolt',20,5]]){
+for(const [id,name,release,travel] of [[110,'Feathers',6,4],[112,'Strafe',3,2],[174,'Oak Bolt',20,5],[153,'Sling',3,8]]){
+  const basic=id===110||id===112
   test(name+' opens Smite only after release and keeps the exact landing tick after interruption',()=>{
     const state=scene(),{g,u,v,cue,preview,step,aim}=state
     v.hp=1650
@@ -540,7 +542,7 @@ for(const [id,name,release,travel] of [[110,'Feathers',6,4],[112,'Strafe',3,2],[
     const seed=g.seed
     for(let n=travel;n>0;n--){
       const current=cue()
-      assert.equal(current.text,name+' → Smite · '+(n/30).toFixed(2)+'s')
+      assert.equal(current.text,name+' → Smite · '+(n/30).toFixed(n<8?2:1)+'s')
       assert.equal(current.at,next.at)
       assert.equal(current.remaining,next.remaining)
       assert.ok(!preview().lethal&&!p.seen.has(v))
@@ -570,7 +572,7 @@ for(const [id,name,release,travel] of [[110,'Feathers',6,4],[112,'Strafe',3,2],[
       assert.equal(cue().text,'Smite now',key)
       obj[key]=old
     }
-    if(id!==174){
+    if(basic){
       p.roll={life:a.life}
       assert.equal(cue().text,'Smite now')
       assert.ok(!p.roll.used)
@@ -616,12 +618,13 @@ for(const [id,name,release,travel] of [[110,'Feathers',6,4],[112,'Strafe',3,2],[
     assert.equal(cue().reason,'Hunter → Smite')
     v.hp+=74
     const next=cue()
-    assert.equal(next.reason,id===174?'Hunter → Smite':'Crimson → Smite')
+    assert.equal(next.reason,basic?'Crimson → Smite':'Hunter → Smite')
     assert.ok(!v.hunters&&!v.burn)
     step(travel)
     assert.ok(v.hunters.has(a))
-    assert.equal(!!v.burn,id!==174)
+    assert.equal(!!v.burn,basic)
     assert.equal(cue().at,next.at)
+    // The melee Hunter tick has twice the ranged strength.
     step(id===174?45:30)
     assert.equal(g.time,next.at)
     assert.equal(v.hp,next.remaining)
@@ -733,4 +736,191 @@ test('a boar that walks past the leading edge stays inside the feather until the
   assert.equal(g.time,next.at)
   assert.equal(v.hp,next.remaining)
   assert.ok(p.seen.has(v))
+})
+
+test('a hero can intercept Sling even while immune, but fog cannot reveal the stop',()=>{
+  for(const [offset,until,hidden,expected,lands=expected] of [
+    [-1,0,false,false],[0,0,false,false],[.01,0,false,true],
+    [-2,11,false,false],[-2,12,false,true],[-1,0,true,true,false]
+  ]){
+    const state=scene(),{g,v,step,cue}=state
+    pierce(state,153)
+    v.hp=1650
+    const e=g.heroes[5]
+    Object.assign(e,{x:v.x+offset,y:v.y,immune:270,untargetableUntil:g.time+until/30,
+      hiddenUntil:hidden?270:0,revealed:hidden?0:270})
+    step(3)
+    const next=cue()
+    assert.equal(next.reason,expected?'Sling → Smite':undefined,JSON.stringify([offset,until,hidden]))
+    step(8)
+    assert.equal(!!v.dagger,lands)
+    assert.equal(v.hp,lands?next.remaining:1650)
+    assert.ok(!e.dagger)
+  }
+})
+
+test('Sling counts a target that becomes vulnerable behind the blade before the last edge passes',()=>{
+  for(const [until,hit] of [[14,true],[15,false]]){
+    const state=scene(),{g,v,step,cue}=state
+    pierce(state,153,5)
+    v.hp=1650
+    v.untargetableUntil=g.time+until/30
+    step(3)
+    assert.equal(cue(),undefined,'Smite cannot currently target the camp')
+    const [contact]=huntContacts(g,g.player,v,g.time+1)
+    assert.equal(contact?.name,hit?'Sling':undefined)
+    step(until-3)
+    assert.equal(!!v.dagger,hit)
+    if(hit)assert.equal(g.time,contact.at)
+  }
+})
+
+test('Sling follows a pulled boar and leaves its current route and the live dagger alone',()=>{
+  const state=scene(167,1511,'boar'),{g,v,step,cue}=state
+  const {flying}=pierce(state,153,7)
+  v.hp=1650
+  step(3)
+  const p=flying(),x=v.x,next=cue()
+  assert.equal(next.reason,'Sling → Smite')
+  assert.deepEqual(cue(),next)
+  assert.ok(!p.seen.size&&v.x===x)
+  for(let i=0;i<10&&!v.dagger;i++){
+    assert.equal(cue().at,next.at)
+    step()
+  }
+  assert.ok(v.x<x&&p.seen.has(v.wild.pack[1]))
+  assert.equal(g.time,next.at)
+  assert.equal(v.hp,next.remaining)
+})
+
+function markedCamp(){
+  const state=scene(),{v,step}=state
+  const {a}=pierce(state,153,1)
+  step(3)
+  assert.ok(v.dagger)
+  return {...state,a}
+}
+
+test('the attached burst follows a moving camp, ignores Shroud and only appears inside the forecast window',()=>{
+  const {g,v,step,cue}=markedCamp()
+  v.hp=1700
+  step(29)
+  assert.equal(cue().text,'100 HP to Smite')
+  step()
+  v.moving=true
+  v.shroud=g.time+3
+  const next=cue()
+  assert.equal(next.text,'Sling burst → Smite · 2.0s')
+  step(59)
+  assert.equal(cue().text,'Sling burst → Smite · 0.03s')
+  step()
+  assert.equal(g.time,next.at)
+  assert.equal(v.hp,next.remaining)
+  assert.ok(!v.dagger&&v.shroud>g.time)
+})
+
+test('Sling burst uses health after earlier Hunter damage and resolves before an equal-tick pulse',()=>{
+  const {g,u,v,step,cue}=markedCamp()
+  step(60)
+  v.hp=2100
+  startHunt(g,u,v)
+  const before=v.hp,mark=v.dagger,seed=g.seed
+  const next=cue()
+  assert.equal(next.text,'Sling burst → Smite · 1.0s')
+  assert.deepEqual(cue(),next)
+  assert.equal(v.hp,before)
+  assert.equal(g.seed,seed)
+  assert.ok(v.dagger===mark&&!mark.triggered)
+  step(15)
+  assert.ok(v.hp<before)
+  assert.equal(cue().remaining,next.remaining)
+  step(15)
+  assert.equal(g.time,next.at)
+  assert.equal(v.hp,next.remaining)
+})
+
+test('an allied mark can secure the camp, while a retired or hostile mark cannot advise Smite',()=>{
+  const {g,v,a,step,cue}=markedCamp()
+  v.hp=50
+  step(74)
+  assert.equal(cue().text,'Smite now')
+  step()
+  assert.equal(cue().text,'Sling burst KO · 0.5s')
+  a.retired=true
+  assert.equal(cue().text,'Smite now')
+  a.retired=false
+  const owner=v.dagger.owner
+  v.dagger.owner=g.heroes[5]
+  assert.equal(cue().text,'Smite now')
+  v.dagger.owner=owner
+  v.immune=g.time+1
+  assert.equal(cue().text,'Smite now')
+  v.immune=0
+  step(15)
+  assert.equal(v.hp,0)
+})
+
+test('a reset at home clears Sling and Hunter, but handing aggro to another attacker keeps both',()=>{
+  for(const handoff of [true,false]){
+    const state=scene(153),{g,u,v,step}=state
+    const ally=g.heroes[1]
+    if(handoff){
+      Object.assign(ally,v.spawn)
+      g.hurt(ally,v,1)
+    }
+    pierce(state,153,0,false)
+    step(3)
+    assert.ok(v.dagger&&v.hunters&&v.daggerSlow>g.time)
+    u.x+=14
+    step()
+    assert.equal(!!v.dagger,handoff)
+    assert.equal(!!v.hunters,handoff)
+    assert.equal(v.daggerSlow>g.time,handoff)
+    if(handoff){
+      assert.ok(v.aggro===ally)
+    }else{
+      assert.ok(!v.aggro&&!v.returning)
+      step(88)
+      Object.assign(u,v.spawn)
+      step()
+      assert.equal(v.hp,v.max)
+      assert.ok(!v.aggro)
+    }
+  }
+})
+
+test('the cub pulls the cheetah along a bank, delaying Sling or taking it beyond the last sweep',()=>{
+  const v={x:Math.cos(7*Math.PI/8),y:Math.sin(7*Math.PI/8)}
+  for(const d of [7.5,9.5]){
+    const {g,u,v:camp,step,cue}=scene(167,1511,'cheetah')
+    const a=Object.assign(g.heroes[1],g.makeHero(heroes.find(h=>h.id===153),u.team,1))
+    Object.assign(a,{x:camp.x-v.x*d,y:camp.y-v.y*d,ranks:[1,1,1]})
+    assert.ok(g.cast(a,1,v))
+    step(3)
+    camp.hp=1650
+    const next=cue()
+    if(d===7.5){
+      assert.equal(next.reason,'Sling → Smite')
+      assert.equal(Math.round((next.at-g.time)*30),11)
+    }else assert.equal(next.text,'50 HP to Smite')
+    while(g.daggers.length){
+      if(!camp.dagger)assert.equal(cue().at,next.at)
+      step()
+    }
+    assert.equal(!!camp.dagger,d===7.5)
+    assert.equal(camp.hp,next.remaining??1650)
+  }
+})
+
+test('a jungler saves Smite for its own imminent burst only while the camp stays safe',()=>{
+  const state=scene(153),{g,u,v,step,cue}=state
+  pierce(state,153,1,false)
+  step(78)
+  v.hp=95
+  assert.equal(cue().text,'Sling burst KO · 0.5s')
+  assert.ok(campFinishes(g,u,v))
+  Object.assign(g.heroes[5],{x:v.x+3,y:v.y,revealed:g.time+1})
+  assert.ok(!campFinishes(g,u,v))
+  step(15)
+  assert.equal(v.hp,0)
 })

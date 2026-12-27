@@ -169,13 +169,7 @@ function sweep(g,p,length){
   return p.left>1e-7
 }
 
-export function advanceGao(g,dt){
-  for(const e of g.units){
-    const mark=e.dagger
-    if(!mark||mark.until>g.time)continue
-    e.dagger=null
-    if(e.hp)g.hurt(mark.owner,e,slingBurst(mark,e.max,e.hp),false,false,false,'Sling')
-  }
+export function advanceDaggers(g,dt){
   if(g.daggers.length)g.daggers=g.daggers.filter(p=>{
     let elapsed=dt
     if(p.drawing){
@@ -186,6 +180,16 @@ export function advanceGao(g,dt){
     }
     return sweep(g,p,Math.min(p.left,daggerSpeed*elapsed))
   })
+}
+
+export function advanceGao(g,dt){
+  for(const e of g.units){
+    const mark=e.dagger
+    if(!mark||mark.until>g.time)continue
+    e.dagger=null
+    if(e.hp)g.hurt(mark.owner,e,slingBurst(mark,e.max,e.hp),false,false,false,'Sling')
+  }
+  advanceDaggers(g,dt)
   for(const u of g.heroes){
     const p=u.strike
     if(!p)continue

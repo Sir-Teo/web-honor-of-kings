@@ -4,6 +4,9 @@ import {enemyDistance,targetable} from './targeting.js'
 import {bombRadius,strafeContact,strafePower} from './luban.js'
 import {featherContact,featherSpeed} from './garuda.js'
 import {oakContact,oakWait} from './consort-yu.js'
+import {slingAlong} from './gao-motion.js'
+import {slingReachesCamp} from './sling-aim.js'
+import {daggerSpeed} from './projectiles.js'
 import {oakScale} from './yu-timing.js'
 import {inSight} from './vision.js'
 import {leashRemaining} from './jungle.js'
@@ -26,18 +29,27 @@ function featherWait(g,p,e){
   if(d!=null)return (d-1e-7)/featherSpeed
 }
 
+function slingWait(g,p,e){
+  if(p.seen.has(e))return
+  const d=slingAlong(p,e)
+  if(d<=p.left+p.front+1e-8)
+    return Math.max(0,(d-p.front-1e-8)/daggerSpeed,(e.untargetableUntil||0)-g.time)
+}
+
 function roundWait(g,p,e){
   const at=strafeContact(p,e)
   if(at!=null)return at-g.time
 }
 
-// A piercing hit draws the entire pack. When it hits the smaller monster
-// first, its partner can walk into the same shot one tick early. Walk a
-// private route from that hit until contact, before each next camp step.
-function pierceTime(g,p,v,wait,delay=wait(g,p,v)){
-  if(delay==null)return
-  const at=impactTime(g.time,delay),a=p.u
-  if(!v.wild||v.monsterStrike||dist(v,a)<=v.range)return at
+// The first hit draws the entire pack. Follow a private route before
+// each subsequent sweep. A bank can push contact later as well as earlier.
+function pierceHit(g,p,v,wait,delay=wait(g,p,v)){
+  const a=p.u,still=delay==null?null:{at:impactTime(g.time,delay),point:v}
+  if(!v.wild||v.monsterStrike||dist(v,a)<=v.range||p.seen.has(v))return still
+  // Sling can pull another monster into the strip from outside its
+  // initial reach. The final sweep still ends at the original range.
+  const end=wait===slingWait?impactTime(g.time,p.left/daggerSpeed):null
+  if(!still&&!end)return
   for(const mate of v.wild.pack){
     if(mate===v)continue
     // After the pull, count the next movement only after the next
@@ -47,31 +59,48 @@ function pierceTime(g,p,v,wait,delay=wait(g,p,v)){
     const first=pulled?0:wait(g,p,mate)
     if(first==null)continue
     const pull=impactTime(g.time,first)
-    if(pull>=at||!pulled&&!targetable(mate,pull))continue
+    if(pull>=(still?.at??end)||!pulled&&!targetable(mate,pull))continue
     const camp=Object.assign(Object.create(v),{aggro:a,route:v.route?.slice()})
     const sim=Object.create(g),dt=1/tickRate
-    for(let t=pull;t<at;t=advanceTime(t,dt)){
+    let until=end??still.at
+    for(let t=pull;t<until;t=advanceTime(t,dt)){
       if(leashRemaining(camp)<0)return
       sim.time=t
       if(t>=v.stun&&targetable(a,t)&&dist(camp,a)>v.range)sim.walkTo(camp,a,dt)
       const remaining=wait(g,p,camp)
-      if(remaining==null)return
-      const next=advanceTime(t,dt)
-      if(impactTime(g.time,remaining)<=next)return next
+      if(remaining==null){
+        if(end)continue
+        return
+      }
+      const next=advanceTime(t,dt),arrival=impactTime(g.time,remaining)
+      if(arrival<=next)return {at:next,point:camp}
+      if(!end)until=arrival
     }
     return
   }
-  return at
+  return still
 }
 
-// Match.tick runs queued fields, Feathers, Strafe, marked bombs and Oak
-// Bolt before homing shots. Stable sorting keeps ties in that order.
+// Match.tick resolves attached daggers before new throws, then queued
+// fields, Feathers, Strafe, bombs and Oak Bolt. Keep this order on ties.
 // Read only committed sites. A future Air Support roll has no site yet.
 export function huntContacts(g,u,v,horizon){
   const hits=[],still=stationaryCamp(g,u,v)
-  if(!still&&(!v.wild||!v.aggro?.hp||v.aggro.team!==u.team))return hits
   const allied=a=>a.team===u.team&&!a.retired
+  const mark=v.dagger
+  if(mark&&allied(mark.owner)&&mark.until<=horizon+1e-8){
+    const at=impactTime(g.time,mark.until-g.time)
+    if(!(mark.owner.fury>at))hits.push({u:mark.owner,at,mark,magic:false,name:'Sling burst'})
+  }
+  if(!still&&(!v.wild||!v.aggro?.hp||v.aggro.team!==u.team))return hits
   const follows=p=>allied(p.u)&&(still||v.aggro===p.u&&v.wild.pack.some(m=>m!==v&&p.seen.has(m)))
+  for(const p of g.daggers){
+    if(p.drawing||!follows(p)||!inSight(g,p,u.team,u))continue
+    const hit=pierceHit(g,p,v,slingWait)
+    if(!hit||hit.at>horizon||p.u.fury>hit.at||!targetable(v,hit.at)||v.immune>hit.at)continue
+    if(slingReachesCamp(g,p,v,hit.point,hit.at))
+      hits.push({u:p.u,at:hit.at,power:p.damage,magic:false,sling:true,name:'Sling'})
+  }
   if(still)for(const {fn,at:due} of g.queue){
     if(due>horizon+1e-8)continue
     const {zone,pulseField:field,scan}=fn
@@ -96,13 +125,13 @@ export function huntContacts(g,u,v,horizon){
   for(const p of g.feathers){
     if(!p.seen||p.hand||!follows(p))continue
     if(!inSight(g,p,u.team,u))continue
-    const at=pierceTime(g,p,v,featherWait)
+    const at=pierceHit(g,p,v,featherWait)?.at
     if(at==null||at>horizon||uncertainBasic(p,at))continue
     hits.push({u:p.u,at,power:p.damage,magic:true,basic:true,name:'Feathers'})
   }
   for(const p of g.strafes){
     if(!follows(p))continue
-    const at=pierceTime(g,p,v,roundWait)
+    const at=pierceHit(g,p,v,roundWait)?.at
     if(at==null||at>horizon||uncertainBasic(p,at))continue
     const center={x:p.start.x+p.v.x*p.distance,y:p.start.y+p.v.y*p.distance}
     if(inSight(g,center,u.team,u))
@@ -118,7 +147,7 @@ export function huntContacts(g,u,v,horizon){
     if(!follows(p)||!inSight(g,p,u.team,u))continue
     const hit=oakContact(g,p,v,u.team)
     if(!hit)continue
-    const at=pierceTime(g,p,v,oakWait,hit.wait)
+    const at=pierceHit(g,p,v,oakWait,hit.wait)?.at
     if(at==null||at>horizon||p.u.fury>at)continue
     // Display the current visible path. A bot can only bank a kill
     // that survives even the largest possible piercing penalty.

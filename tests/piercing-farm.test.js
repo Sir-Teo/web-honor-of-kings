@@ -25,20 +25,25 @@ function scene(id=110,player=169,d=6,forward=6){
   })
   const m=minion(50+d,50,36),other=minion(50,52,60)
   const step=(n=1)=>{while(n-->0)g.tick(1/tickRate)}
-  const released=()=>g.strafes[0]||g.feathers.find(f=>f.seen&&!f.hand)
+  const released=()=>g.strafes[0]||g.feathers.find(f=>f.seen&&!f.hand)||g.daggers.find(p=>!p.drawing)
+  function fire(target=m){
+    if(id===153){
+      a.ranks[1]=1
+      assert.ok(g.cast(a,1,{x:1,y:0}))
+    }else g.attack(a,target)
+  }
   function launch(target=m){
-    g.attack(a,target)
+    fire(target)
     for(let n=0;n<20&&!released();n++)step()
     return released()
   }
-  return {g,u,a,m,other,d,step,launch,minion,forecast:(start=0)=>laneForecast(g,u,m,d,start)}
+  return {g,u,a,m,other,d,step,launch,fire,released,minion,forecast:(start=0)=>laneForecast(g,u,m,d,start)}
 }
 
-for(const [id,name,delay] of [[110,'Keen Feathers',5],[112,'Strafe',2]]){
+for(const [id,name,delay] of [[110,'Keen Feathers',5],[112,'Strafe',2],[153,'Sling',8]]){
   test(name+' switches the bar, helmet and bot only at release and preserves manual hover',()=>{
-    const {g,a,u,m,other,step,forecast}=scene(id)
-    g.attack(a,m)
-    const flying=()=>g.strafes.length||g.feathers.some(p=>!p.hand)
+    const {g,u,m,other,step,forecast,fire,released:flying}=scene(id)
+    fire()
     for(let n=0;n<10&&!flying();n++){
       assert.equal(forecast().hp,m.hp)
       assert.equal(lastHitGuide(g)?.unit,m)
@@ -1473,5 +1478,92 @@ test('marching soldiers can enter a later scan and leave again under the actual 
     }
     assert.deepEqual(actual,next)
     assert.ok(m.y>50+radius)
+  }
+})
+
+test('a protected hero in front of the wave stops Sling, without disclosing a hidden blocker',()=>{
+  for(const hidden of [false,true]){
+    const {g,u,a,m,other,step,forecast,launch}=scene(153)
+    const p=launch(),e=g.heroes[5]
+    Object.assign(e,{x:a.x+4,y:a.y,immune:3,revealed:hidden?0:3,hiddenUntil:hidden?3:0})
+    const seed=g.seed
+    assert.equal(forecast().hp>0,!hidden)
+    assert.ok(lastHitGuide(g).unit===(hidden?other:m))
+    assert.ok(!p.seen.size&&!e.dagger&&!m.dagger)
+    assert.equal(g.seed,seed)
+    step(8)
+    assert.ok(!g.daggers.length&&!e.dagger&&!m.dagger)
+    assert.equal(m.hp,36)
+    assert.ok(lastHitHint(g,m))
+  }
+})
+
+test('Sling reads each soldier position before walking and never slows the live wave during a preview',()=>{
+  for(const toward of [true,false]){
+    const {g,u,a,m,launch,step,forecast}=scene(153)
+    a.y=u.y=53.65
+    m.y=toward?55.6:54.85
+    m.hp=3000
+    const bait=g.add(0,'minion',{x:m.x,y:m.y+(toward?-4:4)},4000,0,1)
+    Object.assign(bait,{lane:u.lane,speed:0})
+    const p=launch(),start=m.y
+    m.speed=3.5
+    g.bot=(e,dt)=>{if(e===m)Match.prototype.bot.call(g,e,dt)}
+    const expected=forecast().hp
+    assert.equal(expected<m.hp,toward)
+    assert.equal(m.y,start)
+    assert.ok(!m.daggerSlow&&!m.dagger&&!p.seen.size)
+    step(12)
+    assert.equal(m.hp,expected)
+    assert.equal(!!m.dagger,toward)
+  }
+})
+
+test('a marked soldier is skipped only if the burst beats or ties the player attack',()=>{
+  for(const offset of [0,1]){
+    const {g,u,a,m,d,step,forecast,other}=scene(153)
+    const n=laneContacts(g,u,m,d).at[0]
+    m.dagger={owner:a,life:a.life,base:140,rate:.12,until:(n+offset)/30}
+    m.shroud=2
+    assert.equal(forecast().hp>0,!!offset)
+    assert.equal(lanePlan(g,u,m).target===other,!offset)
+    assert.equal(m.shroud,2)
+    assert.ok(m.dagger)
+    g.attack(u,m)
+    step(n)
+    assert.equal(m.hp,0)
+    assert.equal(g.fx.some(f=>f.lastHit),!!offset)
+  }
+})
+
+test('a Sling burst between icicles includes damage already dealt by the first icicle',()=>{
+  const {g,u,a,m,d,step,forecast}=scene(153,152,2)
+  u.hits=2
+  m.hp=2500
+  const at=laneContacts(g,u,m,d).at
+  assert.ok(at[1]>at[0])
+  const mark=m.dagger={owner:a,life:a.life,base:140,rate:.12,until:at[1]/30}
+  const hit=forecast()
+  assert.equal(m.hp,2500)
+  assert.ok(m.dagger===mark)
+  g.attack(u,m)
+  step(at.at(-1))
+  assert.ok(!m.dagger)
+  assert.ok(Math.abs(m.hp-(hit.hp-hit.damage))<1e-7,[m.hp,hit.hp,hit.damage])
+})
+
+test('an attached dagger needs no new target lock, while physical immunity still prevents the burst',()=>{
+  for(const immune of [false,true]){
+    const {g,a,m,step,forecast}=scene(153)
+    m.hp=3000
+    m.untargetableUntil=.2
+    m.immune=immune ? .2 : 0
+    m.dagger={owner:a,life:a.life,base:140,rate:.12,until:.1}
+    const expected=forecast().hp
+    assert.equal(expected<3000,!immune)
+    assert.ok(m.dagger)
+    step(3)
+    assert.equal(m.hp,expected)
+    assert.ok(!m.dagger)
   }
 })

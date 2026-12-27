@@ -1,5 +1,6 @@
 import {huntContacts,stationaryCamp,uncertainBasic} from './hunt-fields.js'
 import {freezeDuration,freezePrison} from './zhaojun.js'
+import {slingBurst} from './contact-control.js'
 import {controlDuration} from './boots.js'
 import {shroudGuardEnd} from './wukong.js'
 import {huntPower,huntTick,startHunt} from './hunting.js'
@@ -14,6 +15,9 @@ import {frozenBonus,smiteThreshold} from './common.js'
 import {advanceTime,impactTime,impactCountdown,tickRate} from './match-clock.js'
 import {leashRemaining} from './jungle.js'
 import {dist} from './kits.js'
+
+// Recompute the detonation from the health left by earlier contacts.
+const contactPower=(hit,v)=>hit.mark?slingBurst(hit.mark,v.max,v.hp):hit.power
 
 function damage(g,u,v,power,at,hp,magic,pure,secondary){
   if(v.invulnerable>at||!magic&&!pure&&v.immune>at)return 0
@@ -52,7 +56,7 @@ export function campFinishes(g,u,v){
   if(v.boss||v.sideObjective||!v.hp||v.returning||v.aggro!==u||leashRemaining(v)<1||
     u.retired||g.concealed(v,u.team)||g.damageBlocked(v,false)||v.shroud>g.time)return false
   for(const h of huntContacts(g,u,v,advanceTime(g.time,.5))){
-    if(h.u===u&&damage(g,u,v,h.minimum??h.power,h.at,v.hp,h.magic,false,false)>=v.hp)
+    if(h.u===u&&damage(g,u,v,h.minimum??contactPower(h,v),h.at,v.hp,h.magic,false,false)>=v.hp)
       return uncontested(g,u,v,h.at)
   }
   return false
@@ -110,14 +114,18 @@ function opening(g,u,v,lethal){
     let threshold=smiteThreshold(u,target,at)
     let reason=target.hp<=threshold?'Bond ends':undefined
     while(contacts[0]?.at<=at+1e-8){
-      const {u:a,power,magic,name,prison,basic}=contacts.shift(),before=target.hp
+      const hit=contacts.shift(),{u:a,magic,name,prison,basic}=hit,before=target.hp
       if(target.invulnerable>at)continue
-      if(!basic&&target.shroud>at){
+      if(!basic&&!hit.mark&&target.shroud>at){
         target.shroud=0
         target.invulnerable=shroudGuardEnd(at)
         continue
       }
-      scene.hurt(a,target,power,magic,false,false)
+      // A second throw replaces the mark. Its own burst is three
+      // seconds away, beyond this forecast.
+      if(hit.sling&&target.dagger)target.dagger=null
+      if(hit.mark&&hit.mark!==target.dagger)continue
+      scene.hurt(a,target,contactPower(hit,target),magic,false,false)
       if(!target.hp)return {at,reason:name+' KO'}
       if(target.hp<before){
         if(a.jungle)startHunt(scene,a,target)
@@ -156,7 +164,7 @@ function opening(g,u,v,lethal){
     // An impact can pull a stationary camp out of a spell or shot path. Continue
     // to track attached burns, but stop guessing fixed landing sites.
     if(contacts.length&&!v.boss&&!v.sideObjective&&target.aggro&&dist(v,target.aggro)>v.range)
-      contacts.length=0
+      for(let i=contacts.length-1;i>=0;i--)if(!contacts[i].mark)contacts.splice(i,1)
   }
 }
 

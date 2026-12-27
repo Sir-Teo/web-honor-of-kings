@@ -47,6 +47,19 @@ function trace(g,u,origin,v,steps,point,hidden,shot,units=g.units){
   return hits
 }
 
+// A camp may have stepped toward a pack mate’s attacker. Compare its
+// projected position with the visible hero stop on the same sweep.
+export function slingReachesCamp(g,p,target,point,at){
+  const steps=slingFrames(g,p),step=steps.find(s=>Math.abs(s.at-at)<1e-8)
+  if(!step||!coversStrike(step,p,p.v,point))return false
+  const [stop]=trace(g,p.u,p,p.v,steps,null,e=>g.concealed(e,p.u.team),p,g.heroes)
+  if(!stop||stop.at>at+1e-8)return true
+  if(stop.at<at-1e-8)return false
+  const d=(point.x-p.x)*p.v.x+(point.y-p.y)*p.v.y
+  const order=contactOrder(d,stop.d)
+  return order<0||order===0&&g.units.indexOf(target)<g.units.indexOf(stop.target)
+}
+
 export function slingPreview(g,flash,hidden){
   const {player:u,input}=g
   if(u.hero.id!==153||!u.hp||g.botPlayer||g.replay||g.winner!=null||input.cancel||input.castError)return

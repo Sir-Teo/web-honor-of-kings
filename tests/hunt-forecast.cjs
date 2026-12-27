@@ -52,7 +52,7 @@ async function check(browser,width,height,canvas){
         return clear.apply(this,a)
       }
       proto.fillText=function(text,x,y,...a){
-        if(this.canvas.id==='overlay'&&/HP to Smite|Hunter → Smite|Hunter KO|Afterglow|Oak Bolt|Feathers →|Strafe →|Smite now|Bond ends/.test(text))
+        if(this.canvas.id==='overlay'&&/HP to Smite|Hunter → Smite|Hunter KO|Afterglow|Sling|Oak Bolt|Feathers →|Strafe →|Smite now|Bond ends/.test(text))
           labels.push({x,y,text,w:this.measureText(text).width+10})
         return fill.call(this,text,x,y,...a)
       }
@@ -133,7 +133,7 @@ async function check(browser,width,height,canvas){
     await page.evaluate(()=>{v.hp=1700;step(15)})
     await cue('Smite now',false)
     assert.ok(await page.evaluate(()=>v.hp>0&&v.hp<1600&&!incoming.length))
-    // Keep holding through three releases at different flight speeds.
+    // Keep holding through four releases at different flight speeds.
     await page.evaluate(()=>{
       const a=Object.assign(g.heroes[2],{x:v.x+6,y:v.y,ranks:[1,1,1]})
       Object.assign(v,{hunters:null,hp:1700})
@@ -168,6 +168,35 @@ async function check(browser,width,height,canvas){
     if(process.env.CAPTURE)await page.screenshot({path:'.work/strafe-aim-'+width+'.png'})
     await page.evaluate(()=>step(1))
     await cue('Smite now',false)
+    await page.evaluate(()=>{
+      // Put the loaded Gao on the player's side for the allied throw.
+      const a=Object.assign(g.heroes[7],{team:u.team,x:v.spawn.x+6,y:v.spawn.y,ranks:[1,1,1]})
+      Object.assign(v,v.spawn,{aggro:g.heroes[1],hp:1650,hunters:null,moving:false})
+      if(!g.cast(a,1,{x:-1,y:0,distance:6}))throw Error('Sling')
+      step(2)
+    })
+    await cue('50 HP to Smite')
+    await page.evaluate(()=>step(1))
+    await cue('Sling → Smite · 0.3s')
+    assert.equal(await page.evaluate(()=>incoming.length),1)
+    if(process.env.CAPTURE)await page.screenshot({path:'.work/sling-smite-'+width+'.png'})
+    await page.evaluate(()=>step(7))
+    await cue('Sling → Smite · 0.03s')
+    await page.evaluate(()=>step(1))
+    await cue('Smite now',false)
+    await page.evaluate(()=>{
+      const a=g.heroes[7]
+      Object.assign(a,v.spawn)
+      Object.assign(v,v.spawn,{aggro:a,hp:1700,moving:false})
+      step(75)
+    })
+    await cue('Sling burst → Smite · 0.5s')
+    if(process.env.CAPTURE)await page.screenshot({path:'.work/sling-burst-'+width+'.png'})
+    await page.evaluate(()=>v.hp=50)
+    await cue('Sling burst KO · 0.5s',false)
+    await page.evaluate(()=>{v.hp=1700;step(15)})
+    await cue('Smite now',false)
+    assert.ok(await page.evaluate(()=>!v.dagger&&v.hp>0&&v.hp<1600))
     await page.evaluate(()=>{Object.assign(v,v.spawn,{aggro:g.heroes[1],hunters:null,hp:1900.1})})
     await cue('301 HP to Smite')
     await page.evaluate(()=>g.settings.monsterHealth='hide')

@@ -6,7 +6,7 @@ async function check(browser,width,height,id,variant){
   const wukong=id===167,arthur=id===166
   const landing={grenade:18,afterglow:23,air:22,gold:24,winter:21,prison:36}[variant]
   const melee=['swing','arc','follow'].includes(variant)
-  const touch=width<1000,spell=[184,142,106,174,109,193].includes(id),tempest=variant==='tempest'
+  const touch=width<1000,spell=[153,184,142,106,174,109,193].includes(id),tempest=variant==='tempest'
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
   p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
@@ -74,7 +74,7 @@ async function check(browser,width,height,id,variant){
     advance(n)
     return {white,labels,desc:document.querySelector('#lastHit').getAttribute('aria-description'),
       flying:game.shots.filter(s=>s.thunder).length+game.strafes.length+game.feathers.filter(f=>!f.hand).length+
-        game.oakBolts.length+game.dajiShots.filter(s=>!s.drawing).length+Number(ally.blade?.x!=null)+
+        game.daggers.filter(s=>!s.drawing).length+game.oakBolts.length+game.dajiShots.filter(s=>!s.drawing).length+Number(ally.blade?.x!=null)+
         Number(game.notes.some(n=>!n.drawing&&n.u===ally))+Number(ally.fan?.x!=null)+Number(game.fireballs.some(p=>p.launched&&p.u===ally))+
         game.warnings.filter(w=>w.kind==='breeze'&&w.strike?.u===ally).length}
   },n)
@@ -156,14 +156,14 @@ async function check(browser,width,height,id,variant){
       game.sample=values=>values.includes(caster)?caster:values.at(-1)
       return game.cast(ally,slot,{x:1,y:0,distance:6})
     },{grenade:0,afterglow:1,air:2,gold:0,winter:2,prison:1}[variant]))
-  }else if(spell)assert.ok(await p.evaluate(i=>game.cast(ally,i,{x:1,y:0,distance:6}),Number(tempest||id===184||variant==='breeze'||variant==='cinders')))
+  }else if(spell)assert.ok(await p.evaluate(i=>game.cast(ally,i,{x:1,y:0,distance:6}),Number(tempest||id===153||id===184||variant==='breeze'||variant==='cinders')))
   else await p.evaluate(()=>game.attack(ally,primary))
   let info=await step(id===118?0:1)
   assert.equal(info.flying,0)
   if(!wukong&&!arthur&&!melee||variant==='slam'){
     assert.equal(info.white,2,JSON.stringify(info))
     assert.deepEqual(info.labels,['Last hit · 63g'])
-    if(id===106||id===142||id===118||id===184){
+    if(id===153||id===106||id===142||id===118||id===184){
       assert.equal(info.desc,'Last hit ready · 63 gold')
       await capture('before')
     }
@@ -254,9 +254,10 @@ async function check(browser,width,height,id,variant){
       [[320,568,112,'grenade'],[1280,720,169,'afterglow'],[390,844,112,'air']]
     const pulses=webgl?[[844,390,110,'gold'],[896,414,152,'winter']]:
       [[320,568,110,'gold'],[1280,720,152,'winter'],[390,844,152,'prison']]
-    const groups={PULSES:pulses,BLASTS:blasts,CAI_YAN:caiYan,SUN_BIN:sunBin,ANGELA:angela,QIAO:qiao,MELEE:swings,ARTHUR:swords,WUKONG:staff,KAIZER:blades}
+    const sling=webgl?[[844,390,153]]:[[320,568,153],[1280,720,153]]
+    const groups={SLING:sling,PULSES:pulses,BLASTS:blasts,CAI_YAN:caiYan,SUN_BIN:sunBin,ANGELA:angela,QIAO:qiao,MELEE:swings,ARTHUR:swords,WUKONG:staff,KAIZER:blades}
     const selected=Object.keys(groups).find(key=>process.env[key])
-    const cases=selected?groups[selected]:screens.concat(blades,staff,swords,swings,qiao,angela,sunBin,caiYan,blasts,pulses)
+    const cases=selected?groups[selected]:screens.concat(sling,blades,staff,swords,swings,qiao,angela,sunBin,caiYan,blasts,pulses)
     for(const args of cases)await check(browser,...args)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

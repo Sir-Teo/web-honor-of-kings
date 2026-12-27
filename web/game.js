@@ -2213,7 +2213,10 @@ export class Match{
     const t=this.time
     if(!this.spawnCamp(u))return
     if(leashRemaining(u)<0&&!passAggro(u,t)){
-      u.aggro=u.threat=null;u.returning=true;u.burn=null
+      // A reset can finish on this tick when the monster is already
+      // home. Retire attached damage before it can start a new fight.
+      u.aggro=u.threat=null;u.returning=true
+      u.burn=u.hunters=u.dagger=null;u.daggerSlow=0
     }
     const enemy=u.aggro
     if(u.monsterStrike){

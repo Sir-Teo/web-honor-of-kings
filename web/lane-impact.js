@@ -1,3 +1,4 @@
+import {slingBurst} from './contact-control.js'
 import {frozenBonus} from './common.js'
 import {homingWait} from './projectiles.js'
 import {staffWindup,advanceExecutes,advanceFrames} from './wukong.js'
@@ -92,7 +93,7 @@ export function laneContacts(g,u,m,d,t=g.time){
 
 // Match.tick resolves each list in this order. Older shots win ties.
 const motion=0,queue=1,fan=2,wave=3,feather=4,fire=5,daji=6,note=7,timeShot=8,strafe=9,ordnance=10,oak=11,homing=12
-const spellOrder={wind:queue,fuse:queue,sun:queue,pulse:queue,fan,fire,note,timeShot,ordnance,homing}
+const spellOrder={sling:-1,wind:queue,fuse:queue,sun:queue,pulse:queue,fan,fire,note,timeShot,ordnance,homing}
 function phase(u,contacts){
   if(!contacts.early)return homing
   switch(u.hero.id){
@@ -113,7 +114,7 @@ function project(g,u,m,at,shots,delay,windup=g){
   function incoming(i,hp){
     let total=0
     while(index<shots.length&&shots[index].tick<=at[i]+delay){
-      const {a,power,scale,tempest,magic,time,spell,point,advance,pure,freezeEnd}=shots[index++]
+      const {a,power,scale,tempest,magic,time,spell,point,advance,pure,freezeEnd,mark}=shots[index++]
       if(pure){total+=power;continue}
       // Check the live 15% threshold after earlier allied fire and any
       // previous hits in our own burst. Executions bypass armor.
@@ -121,7 +122,9 @@ function project(g,u,m,at,shots,delay,windup=g){
         if(advanceExecutes(m,hp-total))return hp
         if(m.immune>time)continue
       }
-      let amount=power
+      // A dagger may detonate between shafts. Include earlier allied
+      // and player damage in the missing-health term at this contact.
+      let amount=mark?slingBurst(mark,m.max,Math.max(0,hp-total)):power
       if(spell?.i===2){
         hearts??=new Set()
         if(spell.struck.has(m)||hearts.has(spell.struck))amount*=repeatHeart
@@ -154,19 +157,20 @@ export function laneForecast(g,u,m,d,start=0,previews){
     windup.tickStart=windup.time-1/tickRate
   }
   let contacts,shots
-  function record(a,n,order,power,{magic=false,secondary=false,tempest,spell,point,advance,pure,freezeEnd}={}){
+  function record(a,n,order,power,{magic=false,secondary=false,tempest,spell,point,advance,pure,freezeEnd,mark}={}){
     contacts??=laneContacts(windup,u,m,d)
     if(!contacts)return
     const tick=n+Number(order>phase(u,contacts))-start
     if(tick>contacts.at.at(-1)+(start?0:waitTicks))return
     const at=advanceTime(g.time,n/tickRate)
-    if(m.invulnerable>at||m.untargetableUntil>at||!magic&&!advance&&!pure&&m.immune>at)return
+    // A dagger already attached to this life needs no new target lock.
+    if(m.invulnerable>at||!mark&&m.untargetableUntil>at||!magic&&!advance&&!pure&&m.immune>at)return
     // Daji may change magic resistance between contacts.
     let scale=1
     if(a.kind==='tower')scale=towerHitScale(m)
     else if(a.kind!=='base'&&!magic&&!pure)scale=defenseMultiplier(a,m,at,false,secondary)
     shots??=[]
-    shots.push({tick,n,order,a,power,scale,tempest,magic,time:at,spell,point,advance,pure,freezeEnd})
+    shots.push({tick,n,order,a,power,scale,tempest,magic,time:at,spell,point,advance,pure,freezeEnd,mark})
   }
   function swing(s){
     laneSwing(g,m,s,hit=>record(s.u,ticks(hit.at-g.time),homing,hit.power,{
@@ -202,13 +206,13 @@ export function laneForecast(g,u,m,d,start=0,previews){
     if(arc&&job.u.team===u.team&&!job.u.retired&&job.life===job.u.life)
       echo(arc.shot,impactTime(g.time,job.at-g.time),arc)
   }
-  if(pendingLaneSpells(g,u.team)){
+  if(pendingLaneSpells(g,u.team,m)){
     contacts??=laneContacts(windup,u,m,d)
     if(contacts){
       const limit=start+contacts.at.at(-1)+(start?0:waitTicks)
       const hits=laneSpellContacts(g,u.team,limit,previews).get(m)
       if(hits)for(const hit of hits)
-        record(hit.a,hit.tick,spellOrder[hit.kind],hit.power,{magic:hit.magic,point:hit.point,freezeEnd:hit.freezeEnd})
+        record(hit.a,hit.tick,spellOrder[hit.kind],hit.power,{magic:hit.magic,point:hit.point,freezeEnd:hit.freezeEnd,mark:hit.mark})
     }
   }
   for(const p of g.thunderWaves){
@@ -408,7 +412,7 @@ export function survivingLastHit(g,chosen,r,lead,previews){
        !g.oakBolts.some(p=>p.u.team===u.team)&&
        !g.heroes.some(a=>movingCast(a,u.team))&&
        !g.pulseFields.some(f=>releasedField(f,u.team))&&
-       !pendingLaneSpells(g,u.team)&&!pendingBlades(g,u.team)&&
+       !pendingLaneSpells(g,u.team,chosen)&&!pendingBlades(g,u.team)&&
        !g.dajiShots.some(p=>!p.drawing&&p.u.team===u.team&&(!p.target||p.target===chosen)))return chosen
     const hit=forecast(g,chosen,lead,previews)
     if(!hit||hit.hp>0&&!hit.reach?.escape)return chosen

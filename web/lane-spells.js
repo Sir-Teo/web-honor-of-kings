@@ -1,3 +1,5 @@
+import {advanceDaggers} from './gao.js'
+import {slingBurst} from './contact-control.js'
 import {freezePrison} from './zhaojun.js'
 import {pendingPulses,lanePulses} from './lane-pulses.js'
 import {frozenBonus} from './common.js'
@@ -27,9 +29,13 @@ const releasedFire=(p,team)=>p.launched&&friendly(p,team)
 const activeVortex=(c,team)=>c.ticks<cinderPulses&&friendly(c,team)
 const cacheKey=Symbol('Lane spell contacts')
 
-export function pendingLaneSpells(g,team){
+const releasedSling=(p,team)=>!p.drawing&&friendly(p,team)
+const attached=(m,team)=>m?.dagger?.owner?.team===team&&!m.dagger.owner.retired
+
+export function pendingLaneSpells(g,team,m){
   return g.heroes.some(a=>releasedFan(a,team))||g.warnings.some(w=>releasedWind(w,team))||
     g.fireballs.some(p=>releasedFire(p,team))||g.cinders.some(c=>activeVortex(c,team))||
+    attached(m,team)||g.daggers.some(p=>releasedSling(p,team))||
     g.notes.some(n=>releasedNote(g,n,team))||pendingTime(g,team)||pendingBlasts(g,team)||pendingPulses(g,team)
 }
 
@@ -51,17 +57,19 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   const zones=flames.map(p=>({center:p,radius:p.left+Math.hypot(p.front,p.width)+
     (p.slot?cinderPath.radius+drift:0)}))
   for(const c of vortices)zones.push({center:c,radius:c.radius+drift})
+  const daggers=g.daggers.filter(p=>releasedSling(p,team))
+  for(const p of daggers)zones.push({center:p,radius:Math.hypot(p.left+p.front,p.width)})
+  const due=e=>e.kind==='minion'&&attached(e,team)&&e.dagger.until<=g.time+seconds+1e-8
   const travel=e=>e.kind==='minion'?seconds*(e.flight?flightSpeed:vanguardSpeed):0
   const pulseAim=aim?.slot!=null
   const blasts=laneBlasts(g,team,seconds,zones,pulseAim?undefined:aim)
   const pulses=lanePulses(g,team,seconds,zones,pulseAim?aim:undefined)
   const notes=noteZones(g,team,seconds,zones)
   const plan=timeZones(g,team,seconds,zones,travel)
-  if(!zones.length&&!winds.length&&!fans.length)return contacts
   const visible=g.units.filter(e=>{
     if(!e.hp||e.team===team||e.retired||e.returning||e.kind==='base'||e.kind==='tower')return false
     const reach=travel(e)
-    return (zones.some(z=>dist(e,z.center)<=z.radius+reach+1e-8)||
+    return (due(e)||zones.some(z=>dist(e,z.center)<=z.radius+reach+1e-8)||
       winds.some(w=>dist(e,w)<=w.radius+reach+1e-8)||
       fans.some(a=>dist(e,a.fan)<=reach+fanSpeed*seconds+Math.hypot(fanFront,a.fan.width)+1e-8))&&
       !aim?.hidden.has(e)&&!g.concealed(e,team)
@@ -82,7 +90,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     return units.filter(e=>enemyDistance(a,e,p,r,this.time)>=0)
   }}
   let tick
-  function hit(a,b,power,kind,{stun=0,burn=0,point=a,magic=true,burst=false,freeze=false}={}){
+  function hit(a,b,power,kind,{stun=0,burn=0,point=a,magic=true,burst=false,freeze=false,mark}={}){
     const at=frame.time,m=b.original
     if(b.invulnerable>at)return false
     if(!burst&&b.shroud>at){
@@ -99,16 +107,22 @@ export function laneSpellContacts(g,team,limit,previews,aim){
       b.hp=Math.max(0,b.hp-minionSpellDamage(g,a,m,power,at,magic,b.hp,point,bonus))
       if(freeze)freezePrison(frame,b)
       if(!contacts.has(m))contacts.set(m,[])
-      contacts.get(m).push({a,tick,kind,power,point,magic,freezeEnd:freeze?b.frozen:undefined})
+      contacts.get(m).push({a,tick,kind,power,point,magic,mark,freezeEnd:freeze?b.frozen:undefined})
       if(!b.hp)clock?.explode(b,kind)
     }
     return true
   }
-  const schedule=(pulses||blasts||notes.length||plan?.shots.length||plan?.carriers.length)&&g.shots.length?shotSchedule(g,team,bodies):null
+  const marked=units.filter(due)
+  // Only copy released throws. Keep seen units and strike callbacks
+  // private so a forecast cannot mark, slow or spend a live target.
+  frame.daggers=daggers.map(p=>({...p,seen:visits(p.seen),
+    strike:b=>!(b.immune>frame.time)&&hit(p.u,b,p.damage,'sling',{magic:false})}))
+  const trackShots=marked.length||daggers.length||pulses||blasts||notes.length||plan?.shots.length||plan?.carriers.length
+  const schedule=trackShots&&g.shots.length?shotSchedule(g,team,bodies):null
   const clock=plan&&laneTime(plan,frame,bodies,hit,schedule)
   const chain=notes.length?laneNotes(g,notes,bodies,frame,hit):null
   const fields=winds.map(w=>({w,seen:visits(w.struck),last:impactTime(g.time,w.lastScan-g.time)}))
-  const lastField=Math.max(pulses?.last??0,blasts?.last??0,...fields.map(f=>f.last))
+  const lastField=Math.max(...marked.map(b=>b.dagger.until),pulses?.last??0,blasts?.last??0,...fields.map(f=>f.last))
   const throws=fans.map(a=>{
     const caster=Object.create(a)
     caster.fan={...a.fan,seen:visits(a.fan.seen),hit:(b,m,stun,slow,pure,power)=>hit(a,b,power,'fan',{point:{x:caster.x,y:caster.y}})}
@@ -133,9 +147,18 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   // Match.tick resolves notes after fire and before time shots and arrows.
   for(tick=1;tick<=limit;tick++){
     frame.time=advanceTime(g.time,tick/tickRate)
-    if(!chain?.flights.length&&!clock?.pending()&&frame.time>lastField&&
+    if(!frame.daggers.length&&!chain?.flights.length&&!clock?.pending()&&frame.time>lastField&&
       !frame.fireballs.length&&!frame.cinders.length&&!throws.some(t=>t.caster.fan))break
     if(march&&tick>lead)march.step(tick-1)
+    // Detonations run before new throws and before queued spells. An
+    // intervening throw can replace the mark on the private body.
+    for(const b of marked){
+      const mark=b.dagger
+      if(!b.hp||!mark||mark.until>frame.time)continue
+      b.dagger=null
+      hit(mark.owner,b,slingBurst(mark,b.max,b.hp),'sling',{burst:true,magic:false,mark})
+    }
+    if(frame.daggers.length)advanceDaggers(frame,1/tickRate)
     clock?.fuses()
     pulses?.resolve(frame,hit)
     blasts?.resolve(frame,hit,blasts.sun)
