@@ -2389,7 +2389,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const charge=game.input.chargeGuide
     const strikeGuide=player.hero.id===166?chargeStrikeGuide(game,hidden):undefined
     const strikeTimer=player.hero.id===166?chargeStrikeTimer(game,hidden,strikeGuide):undefined
-    const whirl=whirlAim(game,hidden),rotations=whirlTimers(game,hidden,flashPoint)
+    const whirl=whirlAim(game,hidden),rotations=whirlTimers(game,hidden,flashPoint,strikeTimer)
     const threats=threatSnapshot(t,flashPoint,leap??vault)
     const {tower,pit}=threats
     for(const boss of dangerSources(game)){
@@ -3187,7 +3187,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const boltHit=vaultHit?.remaining!=null&&vault.target===b.u?vaultHit:undefined
       const bladeHit=brand?.path.find(hit=>hit.target===b.u&&hit.remaining!=null)
       const dashHit=advance?.target===b.u?advance:tempest?.contacts.get(b.u)??whirl?.contacts.get(b.u)
-      drawHealth(ctx,b,impactHit??boltHit??bladeHit??dashHit??leapHit?.splash?.get(b.u)??finishers?.find(hit=>hit.target===b.u))
+      const charged=strikeTimer?.target===b.u?strikeTimer.forecast:undefined
+      drawHealth(ctx,b,impactHit??boltHit??bladeHit??dashHit??charged??leapHit?.splash?.get(b.u)??finishers?.find(hit=>hit.target===b.u))
       if(b.timer)fx.time.timer(ctx,b.timer,b.x,b.y-b.timerTop,reduced.matches)
       attributes.draw(ctx,b)
       will?.draw(ctx,b)
@@ -3712,7 +3713,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       ctx.globalAlpha=.32
       if(!strikeGuide&&!range)drawAim(ctx,origin,s,aspect,{kind:'self',reach:staff?staffReach:tempestReach},null,player)
       if(guide&&!hidden.has(guide.target)){
-        const {target,landing}=guide
+        const {target}=guide,landing=strikeTimer?.forecast?.stop??guide.landing
         const v={x:landing.x-start.x,y:landing.y-start.y}
         const reach=Math.hypot(v.x,v.y)
         ctx.globalAlpha=.6
@@ -4053,11 +4054,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       }
       reserve(player)
       for(const bar of sorted)if(bar.body)taken.push(bar.body)
-      if(strikeGuide?.landing)reserve(strikeGuide.landing)
+      if(strikeGuide?.landing)reserve(strikeTimer?.forecast?.stop??strikeGuide.landing)
       if(strikeTimer)reserve(strikeTimer.point)
-      const timers=rotations?.timers??[]
-      for(const timer of strikeTimer?[strikeTimer,...timers]:timers){
+      const spins=rotations?.timers??[]
+      const timers=strikeTimer?[...spins,strikeTimer].sort((a,b)=>a.at-b.at):spins
+      for(const timer of timers){
         const {target,label,color}=timer
+        if(timer!==strikeTimer&&target===strikeTimer?.target&&strikeTimer.forecast?.whirlFinish===timer.at)continue
         const [x,y]=hudPoint(target)
         if(x<0||x>w||y<0||y>h)continue
         reserve(target)

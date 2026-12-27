@@ -248,6 +248,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Blossoming Fan, walking guides, bot steering, Flash, split hits and dodges | `node --test tests/fan-danger.test.js`, `node tests/fan-danger.cjs` |
 | Scorching Barrage, split hits, shields, group targeting and sidesteps | `node --test tests/barrage-danger.test.js`, `node tests/barrage-danger.cjs` |
 | Chaos Cinders, moving pulses, assisted aim, stun warnings and escape routes | `node --test tests/cinder-danger.test.js`, `node tests/cinder-danger.cjs` |
+| Arthur’s Whirl and charged attack together, including the damage report, Shroud, shield breaks and early stops | `node --test tests/charge-aim.test.js`, `CHARGE=combo node tests/tempest-aim.cjs`, `CHARGE=combo WEBGL=1 node tests/tempest-aim.cjs` |
 | Arthur’s Valiant Charge range, queued release, free dash, moving targets and strike countdown | `node --test tests/charge-aim.test.js`, `CHARGE=1 node tests/tempest-aim.cjs`, `CHARGE=1 WEBGL=1 node tests/tempest-aim.cjs` |
 | Arthur’s Whirl opening damage, queued casts, individual timers and Flash landing | `node --test tests/whirl-aim.test.js`, `WHIRL=1 node tests/tempest-aim.cjs`, `WHIRL=1 WEBGL=1 node tests/tempest-aim.cjs` |
 | Whirling Strike entry and repeat timing, Holy Mark, Practice, Shroud, Winds and Flash | `node --test tests/whirl-danger.test.js`, `WHIRL=1 node tests/tempest-danger.cjs`, `WHIRL=1 WEBGL=1 node tests/tempest-danger.cjs` |

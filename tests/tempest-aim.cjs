@@ -3,7 +3,8 @@
 const assert=require('node:assert/strict')
 const {launchChrome}=require('./launch-browser.cjs')
 const skillGesture=require('./skill-gesture.cjs')
-const charge=process.env.CHARGE==='1'
+const combo=process.env.CHARGE==='combo'
+const charge=combo||process.env.CHARGE==='1'
 const whirl=process.env.WHIRL==='1'
 const advance=process.env.ADVANCE==='1'
 const webgl=process.env.WEBGL==='1'
@@ -33,6 +34,7 @@ async function run(browser,width,height,line){
       return strokeRect.apply(this,args)
     }
     ctx.fillText=function(text,...args){
+      if(/^Whirl \+ Strike · /.test(text))window.comboLabel=text
       if(/^(Flash · )?(Whirl|Strike) · /.test(text))(window.timers??={})[text]=true
       if(/^((2 hits|Launch|Slash) · )?−[0-9]+ HP$/.test(text))(window.labels??={})[text]=true
       return fillText.call(this,text,...args)
@@ -47,7 +49,7 @@ async function run(browser,width,height,line){
   await p.waitForSelector('#score time')
   await press('#training')
   await press('.practiceSpeed [aria-keyshortcuts="1"]')
-  const runner=charge&&(width===390||webgl)
+  const runner=charge&&!combo&&(width===390||webgl)
   async function place(moving=runner){
     await press('[data-targets]')
     if(runner)await press(moving?'[data-motion=strafe]':'[data-motion=still]')
@@ -87,6 +89,46 @@ async function run(browser,width,height,line){
       await move(-32,20)
       assert.equal(await settle(),'No dash · Attack within 3s')
       assert.match(await skill.getAttribute('aria-description'),/No dash · Wukong in range/)
+      if(combo){
+        await up()
+        await press('.spell.s1')
+        await step(4)
+        await settle()
+        const forecast=await p.evaluate(()=>window.comboLabel)
+        assert.match(forecast,/^Whirl \+ Strike · −[0-9]+ HP$/)
+        assert.ok((await attack.getAttribute('aria-description')).includes(forecast))
+        const damage=Number(forecast.match(/−([0-9]+)/)[1])
+        await capture('combo')
+        await press('#attack')
+        await step(4)
+        await settle()
+        const strike=await attack.getAttribute('aria-description')
+        const whirl=await p.locator('.spell.s1').getAttribute('aria-description')
+        assert.ok(strike.includes(forecast))
+        assert.match(strike,/Strike · 0\.20s/)
+        assert.match(whirl,/Wukong · Whirl · 0\.13s/)
+        assert.ok(await p.evaluate(()=>window.timers?.['Whirl · 0.13s']&&window.timers?.['Strike · 0.20s']))
+        await capture('both')
+        await step(4)
+        await settle()
+        const left=await attack.getAttribute('aria-description')
+        assert.ok(left.includes('Strike · 0.07s')&&!left.includes('Whirl + Strike'))
+        assert.ok(Number(left.match(/−([0-9]+)/)[1])<damage)
+        await capture('remaining')
+        await step(2)
+        await settle()
+        assert.doesNotMatch((await attack.getAttribute('aria-description'))||'',/Charged strike/)
+        await press('#training')
+        await press('#damageToggle')
+        const report=p.locator('#damageStats .practiceDamage tbody tr')
+        const total=Number((await report.first().locator('td').first().innerText()).replace(/\D/g,''))
+        assert.ok(Math.abs(damage-total)<=1,damage+' vs '+total)
+        assert.equal(await report.nth(3).locator('td').first().innerText(),'2')
+        console.log(width,height,webgl?'WebGL':'Canvas',forecast,'actual',total)
+        assert.deepEqual(errors,[])
+        await p.close()
+        return
+      }
       await capture('hold')
       await up()
       await step(4)

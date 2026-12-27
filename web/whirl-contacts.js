@@ -37,8 +37,10 @@ export function whirlHits({u,spin,center,at,power,marked},h,add){
 
 // A missed scan never spends a visit. Invulnerability delays contact,
 // while physical immunity and Shroud spend the full repeat interval.
-export function whirlContacts(g,u,h,point=h,horizon=Infinity,origin=u){
-  const move=origin===u&&movement(g,u,h,point)
+// A strike preview may supply the caster and victim paths separately.
+// Read each at scan time, including skipped scans before the first hit.
+export function whirlContacts(g,u,h,point=h,horizon=Infinity,origin=u,path){
+  const move=path?.centerAt??(origin===u&&movement(g,u,h,point))
   const frames=[],pending=[]
   function schedule(spin,i){
     if(i*spin.scan>=spin.duration)return
@@ -46,7 +48,7 @@ export function whirlContacts(g,u,h,point=h,horizon=Infinity,origin=u){
     if(at<=g.time+horizon+1e-8)pending.push({spin,i,at})
   }
   for(const spin of u.whirls){
-    if(spin.life!==u.life||!move&&dist(origin,point)>spin.radius)continue
+    if(spin.life!==u.life||!move&&!path&&dist(origin,point)>spin.radius)continue
     const last=spin.visits.get(h)
     schedule(spin,last?.life===h.life?Math.max(spin.next,last.next):spin.next)
   }
@@ -57,7 +59,7 @@ export function whirlContacts(g,u,h,point=h,horizon=Infinity,origin=u){
     if(pending.length>1)pending.sort((a,b)=>a.at-b.at)
     const {spin,i,at}=pending.shift()
     const center=move?move(at):origin
-    if(guard>at||h.untargetableUntil>at||h.invulnerable>at||dist(center,point)>spin.radius){
+    if(guard>at||h.untargetableUntil>at||h.invulnerable>at||dist(center,path?.targetAt(at)??point)>spin.radius){
       schedule(spin,i+1)
       continue
     }

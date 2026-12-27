@@ -1,4 +1,4 @@
-import {chargeCandidate,chargeDamage,chargeLanding,chargeReach} from './arthur.js'
+import {chargeCandidate,chargeLanding,chargeReach} from './arthur.js'
 import {chargeDistance,chargeWindow,chargeContact} from './arthur-timing.js'
 import {arthurPosition,arthurRelease} from './arthur-release.js'
 import {advanceTime,impactCountdown,impactTime,tickRate} from './match-clock.js'
@@ -7,7 +7,7 @@ import {directionalAttack,enemyDistance,targetable} from './targeting.js'
 import {actionBlocked,attackTapWindow,basicDeadline,swingBlocked} from './attack-speed.js'
 import {projectileStride,strideSamples} from './stride.js'
 import {swingActive,swingInReach} from './melee.js'
-import {attackParts} from './strikes.js'
+import {strikeForecast} from './charge-forecast.js'
 import {tapPosition} from './attack-reach.js'
 import {dashLanding} from './nav.js'
 import {projectSequence} from './team-aid.js'
@@ -78,18 +78,6 @@ export function chargeStrikeGuide(g,hidden){
   return {origin,target,landing,mode,description,available,windup:at,leaving,point}
 }
 
-// Silence is checked after damage and weapon effects. Breaking the beam
-// shield can remove its immunity during this very swing.
-function resistsSilence(g,target,landing,at,shot){
-  if(!(target.indomitable>at))return false
-  if(target.hero.id!==142||!target.shield||target.indomitable!==target.shieldUntil)return true
-  const u=g.player,hits=[]
-  attackParts({time:at},u,target,target.hp,(power,magic,secondary)=>{
-    if(power)hits.push({u,at,power,magic,secondary,melee:!secondary,silence:true,attackPoint:landing})
-  },()=>true,()=>{},!shot||!!shot.roll,shot?.damage??chargeDamage(u))
-  return !!projectSequence(g,target,hits).at(-1)?.controlImmune
-}
-
 // Follow the committed shot independently of the buff, which was consumed
 // at windup. Point-blank hits have a shot but no movement record.
 export function chargeStrikeTimer(g,hidden,ready){
@@ -108,15 +96,19 @@ export function chargeStrikeTimer(g,hidden,ready){
   const landing=shot?u.chargeDash?.to??u:ready.landing
   const point=ready?.leaving?ready.point:arthurPosition(g,target,Math.round((at-t)*tickRate))
   const miss=!landing||!swingInReach(shot??{reach:u.range},landing,point)
-  const blocked=ready?.leaving?'Leaving range':miss?'Miss':
-    target.recall&&target.recall<at-1e-8?'Recall':
-    target.teleportGuards||g.practice?.guard.has(target)?'Guarded':
-    target.immune>at||target.invulnerable>at?'Immune':undefined
-  const control=!blocked&&resistsSilence(g,target,landing,at,shot)
+  const guarded=target.teleportGuards||g.practice?.guard.has(target)
+  const forecast=landing&&!guarded?strikeForecast(g,target,ready,shot,landing,at,miss):undefined
+  const protection=guarded?'Guarded':target.immune>at||target.invulnerable>at?'Immune':undefined
+  const blocked=ready?.leaving?'Leaving range':forecast?.finish??(miss?'Miss':forecast?.blocked??protection)
+  const control=forecast?.control
   const title=blocked||(control?'No silence':'Strike')
-  const label=ready?.leaving?title:title+' · '+(shot?impactCountdown(at,t):chargeContact+'s')
-  const color=miss?'#ffab94':blocked||control?'#b5d9ec':'#ffda72'
+  const total=forecast?.loss>0?'−'+Math.round(forecast.loss)+' HP':forecast?.absorbed?'Shielded':undefined
+  const combo=ready&&forecast?.combined&&!blocked&&!control&&total
+  const wait=forecast?.whirlFinish?impactCountdown(forecast.whirlFinish,t):shot?impactCountdown(at,t):chargeContact+'s'
+  const label=combo?'Whirl + Strike · '+total:ready?.leaving?title:title+' · '+wait
+  const color=miss||forecast?.finish?'#ffab94':blocked||control?'#b5d9ec':'#ffda72'
   const detail=blocked||(control?'Control immune':'Silence on hit')
-  const description=ready?ready.description+' · '+detail:'Charged strike · '+target.hero.name+' · '+label+(!blocked?' · '+detail:'')
-  return {target,at,point,miss,label,color,description,mode:ready?.mode}
+  let description=ready?ready.description+' · '+detail:'Charged strike · '+target.hero.name+' · '+label+(!blocked?' · '+detail:'')
+  if(total)description+=' · '+(forecast.combined?'Whirl + Strike · ':forecast.onlyWhirl?'Whirl · ':'')+total
+  return {target,at,point,miss,label,color,description,mode:ready?.mode,forecast,committed:!!shot}
 }

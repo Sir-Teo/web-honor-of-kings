@@ -79,13 +79,20 @@ export function whirlAim(g,hidden){
 
 // Moving the caster with Flash preserves each victim's visit clock.
 // Show the next contact, including one that will spend a spell block.
-export function whirlTimers(g,hidden,flashPoint){
+export function whirlTimers(g,hidden,flashPoint,strike){
   const {player:u,input:i,time:t}=g
   if(!u.whirls||!u.hp||g.replay||g.botPlayer||g.winner!=null||i.cancel||i.preview&&!flashPoint)return
   const timers=[]
   for(const v of g.heroes){
     if(!v.hp||v.team===u.team||v.retired||hidden.has(v)||guarded(g,v))continue
-    const [hit]=whirlContacts(g,u,v,v,Infinity,flashPoint||u)
+    let [hit]=whirlContacts(g,u,v,v,Infinity,flashPoint||u)
+    // During a committed attack, use the exact same moving victim as
+    // the strike preview. Later visits still use the ordinary timer.
+    if(strike?.committed&&strike.target===v&&strike.forecast){
+      const first=strike.forecast.whirl
+      if(first||hit?.at<=strike.at)hit=first
+      if(strike.forecast.finish&&!first)continue
+    }
     if(!hit||v.recall&&v.recall<hit.at-1e-8)continue
     const {at,marked}=hit
     const title=v.shroud>at?'Shroud':v.immune>at?(marked?'Mark':'Immune'):'Whirl'

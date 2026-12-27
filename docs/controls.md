@@ -710,6 +710,8 @@ With **Attack timing meter** on, **Strike · 0.3s** shows the windup against an 
 
 With **Lead moving targets** on, a diamond estimates where the hero will be when the sword falls. **Leaving range** warns that a queued attack could lose its target before Arthur starts. **Miss** means the hero could escape the sword after Arthur commits to his landing. A turn or sudden change in speed can change either prediction.
 
+If **Whirling Strike** is already active, **Whirl + Strike** estimates the HP your target will lose from both attacks through sword contact. The shaded part of the health bar includes shield damage. Once you attack, the timers count down separately. A spin on the same tick hits first, so it can break a shield or trigger Shroud before the sword lands. If Whirl defeats the target during the dash, the landing circle shows where Arthur should stop.
+
 As Arthur, hold **Whirling Strike** to see which visible enemies are in the opening circle. The damage badge shows the first hit only. If you queue the skill during a charge or leap, the circle moves to your expected landing. The health bar includes the earlier strike. **Lead Aim** uses visible movement to estimate who will be inside when you land.
 
 While the shields orbit, each nearby enemy hero has a separate countdown. **Shroud** or **Immune** means the next contact is likely to be blocked. **Mark** means Holy Mark can still deal magic damage through physical immunity. Aim **Flash** to see the circle at your landing. A new target can take a hit sooner than one you just struck, even when both are inside the same circle.

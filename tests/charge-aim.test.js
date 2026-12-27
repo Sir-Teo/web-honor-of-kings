@@ -8,6 +8,7 @@ import {observeMovement} from '../web/bot-combat.js'
 import {requestSkill} from '../web/skill-buffer.js'
 import {skillPath} from '../web/movement-preview.js'
 import {rangeHint,towerDanger} from '../web/tower-danger.js'
+import {whirlTimers} from '../web/whirl-aim.js'
 
 const hero=id=>heroes.find(h=>h.id===id)
 const east={x:1,y:0}
@@ -368,5 +369,161 @@ test('breaking a beam shield restores silence unless independent control immunit
     assert.equal(!!v.silence,silence)
     assert.equal(ready.label,(silence?'Strike':'No silence')+' · 0.3s')
     assert.equal(committed.label,(silence?'Strike':'No silence')+' · 0.20s')
+  }
+})
+
+function overlap(d=5.65,id=167,wait=4){
+  const drill=scene(d,id),{g,u,step,cast,hidden,timer}=drill
+  cast(null)
+  assert.ok(g.cast(u,1))
+  step(wait)
+  const press=()=>{
+    Object.assign(g.input,{attack:true,attackPressed:true,attackMode:'basic'})
+    step()
+    g.input.attack=false
+  }
+  const spin=()=>whirlTimers(g,hidden,undefined,timer())?.timers[0]
+  return {...drill,press,spin}
+}
+
+test('Whirl and the charged sword share a damage preview without consuming marks or shields',()=>{
+  for(const shield of [0,320,1500])for(const marked of [false,true]){
+    const {g,u,v,timer,spin,press,step}=overlap()
+    Object.assign(v,{shield,shieldUntil:4})
+    if(marked)v.holyMark={owner:u,until:2}
+    const state=()=>[g.time,g.seed,u.charge,u.whirls[0].next,u.whirls[0].visits.has(v),v.hp,v.shield,v.holyMark?.until]
+    const before=state()
+    const view=timer(),plan=view.forecast
+    assert.ok(plan.combined)
+    assert.equal(plan.whirl.at,12/30)
+    assert.match(view.label,/^Whirl \+ Strike · (−\d+ HP|Shielded)$/)
+    assert.equal(spin(),undefined)
+    assert.deepEqual(state(),before)
+    press()
+    assert.equal(spin().at,plan.whirl.at)
+    assert.equal(timer().forecast.remaining,plan.remaining)
+    step(7)
+    assert.equal(g.time,plan.whirl.at)
+    const left=timer().forecast
+    assert.equal(left.remaining,plan.remaining)
+    assert.equal(left.combined,false)
+    assert.ok(spin().at>view.at)
+    step(2)
+    assert.equal(v.hp,plan.remaining)
+    assert.ok(Math.abs(plan.loss-(9000-v.hp))<1e-7)
+    assert.ok(Math.abs(plan.absorbed-(shield-v.shield))<1e-7)
+    assert.ok(v.holyMark.until>5)
+  }
+})
+
+test('alternating APK sword motion can enter the same Whirl radius on different scans',()=>{
+  for(const second of [false,true]){
+    const {g,u,v,timer,press,spin,step}=overlap(4.8)
+    if(second)Object.assign(u,{attackAt:-1,swing:0})
+    const plan=timer().forecast,scan=second?9:12
+    assert.equal(plan.whirl.at,scan/30)
+    press()
+    assert.equal(u.action,second?'Atk2':'Atk1')
+    assert.equal(spin().at,plan.whirl.at)
+    step(scan-6)
+    assert.equal(v.hp,9000)
+    step()
+    assert.equal(g.time,plan.whirl.at)
+    assert.ok(v.hp<9000)
+  }
+})
+
+test('an equal-tick Whirl can trigger Shroud before the sword, never after the sword lands',()=>{
+  for(const same of [true,false]){
+    const {v,timer,press,spin,step}=overlap(2,167,same?17:16)
+    v.shroud=2
+    const view=timer()
+    if(same){
+      assert.equal(view.forecast.whirl.at,view.at)
+      assert.equal(view.label,'Immune · 0.3s')
+    }else{
+      assert.equal(view.forecast.whirl,undefined)
+      assert.equal(view.label,'Strike · 0.3s')
+    }
+    press()
+    assert.equal(spin().label.startsWith('Shroud'),true)
+    step(9)
+    assert.equal(v.hp,view.forecast.remaining)
+    assert.equal(!!v.holyMark,!same)
+    assert.equal(!!v.silence,!same)
+    assert.equal(!!v.shroud,!same)
+  }
+})
+
+test('a Whirl visit can remove the last protection from a strike that could not break the beam alone',()=>{
+  const {g,u,v,timer,press,step}=overlap(5,142)
+  Object.assign(v,{shield:350,shieldUntil:2,indomitable:2})
+  const view=timer()
+  assert.match(view.description,/Silence on hit/)
+  assert.equal(view.forecast.absorbed,350)
+  press()
+  step(9)
+  assert.equal(v.shield,0)
+  assert.equal(view.forecast.remaining,v.hp)
+  assert.ok(v.silence>g.time)
+  assert.equal(v.holyMark.owner,u)
+})
+
+test('Lead Aim samples the moving victim at each Whirl scan even if the sword will miss',()=>{
+  for(const speed of [8.2,10]){
+    const {g,u,v,timer,spin,press,step}=overlap(4.6,167,0)
+    g.practice.ai=true
+    g.bot=enemy=>{
+      if(enemy!==v)return
+      v.x+=speed/30
+      v.moving=true
+    }
+    step(4)
+    const view=timer()
+    assert.equal(view.miss,true)
+    if(speed===8.2)assert.match(view.description,/Miss · Whirl · −[0-9]+ HP/)
+    assert.equal(!!view.forecast.whirl,speed===8.2)
+    press()
+    assert.equal(spin()?.at,view.forecast.whirl?.at)
+    step(9)
+    assert.equal(v.hp,view.forecast.remaining)
+    assert.equal(v.hp<9000,speed===8.2)
+    assert.equal(v.silence,0)
+    assert.ok(!u.chargeDash)
+  }
+})
+
+test('a Whirl kill cancels the pending sword and stops the target countdown',()=>{
+  const {v,timer,press,step,spin}=overlap()
+  v.hp=50
+  const view=timer()
+  assert.equal(view.forecast.finish,'Whirl KO')
+  assert.equal(view.forecast.loss,50)
+  press()
+  step(7)
+  assert.equal(v.hp,0)
+  assert.equal(timer(),undefined)
+  assert.equal(spin(),undefined)
+})
+
+test('a lethal early visit shortens the lunge unless Destiny preserves the target',()=>{
+  for(const item of ['none','destiny','revive']){
+    const {g,u,v,press,step,timer,strike}=overlap(4.8)
+    Object.assign(u,{attackAt:-1,swing:0})
+    v.hp=50
+    if(item==='destiny')v.weapons=new Set([1127])
+    if(item==='revive')v.defenseItems=new Set([1337])
+    const guide=strike(),plan=timer().forecast
+    assert.equal(plan.whirlFinish,9/30)
+    assert.equal(!!plan.stop,item!=='destiny')
+    assert.equal(plan.remaining,item==='destiny'?1:0)
+    if(plan.stop)assert.ok(plan.stop.x<guide.landing.x)
+    press()
+    assert.ok(timer().label.endsWith('0.13s'))
+    step(9)
+    assert.equal(v.hp,plan.remaining)
+    assert.equal(u.x,(plan.stop??guide.landing).x)
+    assert.equal(!!v.revives,item==='revive')
+    assert.equal(g.time,14/30)
   }
 })
