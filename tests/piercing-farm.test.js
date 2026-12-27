@@ -866,3 +866,209 @@ test('a fan can clear the first interceptor before the incoming orb chooses its 
   assert.equal(g.cinders[0].first,m)
   assert.ok(Math.abs(expected-m.hp)<1e-7)
 })
+
+for(const [slot,name,first,last] of [[0,'Time Bomb',15,105],[2,'Time Lapse',17,167]]){
+  test(name+' forecasts the released shot and both deadlines without advancing the real cast',()=>{
+    const {g,a,m,u,step,forecast}=scene(118)
+    a.ranks=[1,1,1]
+    m.hp=4000
+    assert.ok(g.cast(a,slot,forwardCast))
+    step(7)
+    assert.equal(forecast().hp,m.hp)
+    step()
+    const shot=g.timeShots[0],left=shot.left,seed=g.seed,jobs=g.queue.length
+    const hits=laneSpellContacts(g,u.team,last).get(m)
+    assert.deepEqual(hits.map(h=>[h.tick,h.power]),slot?[[9,500],[159,1500]]:[[7,200],[97,575]])
+    const expected=forecast().hp
+    assert.ok(expected<m.hp)
+    assert.equal(g.seed,seed)
+    assert.equal(shot.left,left)
+    assert.equal(g.timeFields.length,0)
+    assert.equal(g.queue.length,jobs)
+    assert.ok(!m.bomb)
+    assert.equal(m.silence,0)
+    step(first-9)
+    assert.equal(m.hp,4000)
+    step()
+    assert.equal(m.hp,expected)
+    assert.equal(forecast().hp,m.hp)
+    assert.equal(slot?g.timeFields[0].until:m.bomb.until,last/30)
+    a.magic+=500
+    g.hurt(m,a,1e6,true,true)
+    step(last-first-12)
+    const closing=forecast().hp
+    assert.ok(closing<expected)
+    step(11)
+    assert.equal(m.hp,expected)
+    step()
+    assert.equal(m.hp,closing)
+    assert.equal(laneSpellContacts(g,u.team,20).size,0)
+  })
+
+  test(name+' keeps the faster last hit and switches the HUD one tick before a bot must switch',()=>{
+    const {g,a,m,u,other,step,forecast}=scene(118)
+    a.ranks=[1,1,1]
+    m.hp=4000
+    assert.ok(g.cast(a,slot,forwardCast))
+    step(last-14)
+    m.hp=36
+    assert.equal(lastHitGuide(g)?.unit,m)
+    step()
+    const previews=new Map()
+    assert.equal(forecast().hp,m.hp)
+    assert.equal(lastHitHint(g,m,previews),false)
+    assert.equal(lastHitGuide(g,g.attackReach(),previews)?.unit,other)
+    assert.equal(lanePlan(g,u,m).target,m)
+    step()
+    assert.equal(lanePlan(g,u,m).target,other)
+    g.input.attackMode='minion'
+    assert.equal(g.attackTarget(),other)
+    g.input.hover=m
+    assert.equal(g.attackTarget(),m)
+    g.input.hover=null
+    g.attack(u,g.attackTarget())
+    step(11)
+    assert.equal(m.hp,36)
+    step()
+    assert.equal(m.hp,0)
+    assert.equal(other.hp,0)
+    assert.ok(g.fx.some(f=>f.lastHit&&f.text==='+54g'))
+  })
+
+  test(name+' ignores unseen targets, retired owners and protected soldiers at both impacts',()=>{
+    const {g,u,a,m,step,forecast}=scene(118)
+    a.ranks=[1,1,1]
+    m.hp=4000
+    assert.ok(g.cast(a,slot,forwardCast))
+    step(8)
+    for(const at of [first,last]){
+      assert.ok(forecast().hp<m.hp)
+      const concealed=g.concealed.bind(g)
+      g.concealed=(e,team)=>e===m&&team===u.team||concealed(e,team)
+      assert.equal(forecast().hp,m.hp)
+      g.concealed=concealed
+      for(const [unit,key,value] of [[a,'retired',true],[m,'teleportGuards',1],[m,'shroud',9],[m,'invulnerable',9],[m,'untargetableUntil',9]]){
+        const old=unit[key]
+        unit[key]=value
+        assert.equal(forecast().hp,m.hp,key)
+        assert.equal(unit[key],value)
+        unit[key]=old
+      }
+      if(at===first)step(last-8-10)
+    }
+  })
+}
+
+test('a lethal Time Bomb impact immediately blasts bystanders and never schedules another explosion',()=>{
+  const {g,a,m,u,minion,step}=scene(118)
+  const rim=minion(56,53,3000),outside=minion(56,53.001,3000)
+  assert.ok(g.cast(a,0,forwardCast))
+  step(8)
+  const trace=laneSpellContacts(g,u.team,105)
+  assert.deepEqual(trace.get(m).map(h=>h.power),[200])
+  assert.deepEqual(trace.get(rim).map(h=>[h.tick,h.power]),[[7,575]])
+  assert.ok(!trace.has(outside))
+  const expected=laneForecast(g,u,rim,Math.hypot(6,3)).hp
+  assert.ok(!rim.timeSlow)
+  step(7)
+  assert.equal(m.hp,0)
+  assert.equal(rim.hp,expected)
+  assert.equal(outside.hp,3000)
+  assert.ok(rim.timeSlow>g.time)
+  step(90)
+  assert.equal(rim.hp,expected)
+})
+
+test('a released arrow that kills the carrier brings the blast forward without double-counting its damage',()=>{
+  const {g,a,u,m,other,step,forecast}=scene(118)
+  m.hp=3000
+  other.x=55
+  assert.ok(g.cast(a,0,forwardCast))
+  step(16)
+  const bomb=m.bomb
+  assert.ok(bomb)
+  g.attack(u,m)
+  for(let i=0;i<12&&!g.shots.some(s=>s.u===u&&!s.launch);i++)step()
+  const shot=g.shots.find(s=>s.u===u&&!s.launch)
+  assert.ok(shot)
+  assert.equal(laneSpellContacts(g,u.team,15).size,0)
+  const before=m.hp,expected=forecast().hp
+  assert.ok(expected<before)
+  m.hp=1
+  const trace=laneSpellContacts(g,u.team,15)
+  assert.equal(trace.has(m),false)
+  const [splash]=trace.get(other)
+  assert.equal(splash.kind,'homing')
+  assert.equal(splash.power,575)
+  assert.equal(m.bomb,bomb)
+  assert.equal(other.hp,60)
+  step(splash.tick-1)
+  assert.equal(other.hp,60)
+  step()
+  assert.equal(other.hp,0)
+  assert.equal(m.hp,0)
+})
+
+test('a moving carrier brings the blast into range or walks it away while Time Lapse stays at the landing point',()=>{
+  for(const slot of [0,2])for(const toward of [true,false]){
+    const {g,u,a,m,minion,step}=scene(118)
+    a.ranks=[1,1,1]
+    m.hp=4000
+    assert.ok(g.cast(a,slot,forwardCast))
+    step((slot?167:105)-11)
+    const start=m.y=53.65
+    const target=minion(56,toward?50.05:51.25,3000)
+    const bait=g.add(0,'minion',{x:m.x,y:start+(toward?-4:4)},4000,0,1)
+    Object.assign(bait,{lane:u.lane,speed:0})
+    m.speed=3.5
+    g.bot=(e,dt)=>{if(e===m)Match.prototype.bot.call(g,e,dt)}
+    const expected=laneForecast(g,u,target,Math.hypot(6,target.y-50)).hp
+    assert.equal(expected<target.hp,!!slot||toward)
+    assert.equal(m.y,start)
+    step(10)
+    assert.equal(target.hp,3000)
+    assert.ok(Math.abs(m.y-start)>1)
+    step()
+    assert.equal(target.hp,expected)
+  }
+})
+
+test('a hidden carrier never gives away a blast to the helmet, even when the bystander is visible',()=>{
+  const {g,u,m,a,other,step}=scene(118)
+  m.hp=4000
+  other.x=55
+  assert.ok(g.cast(a,0,forwardCast))
+  step(97)
+  const bomb=m.bomb
+  assert.ok(bomb)
+  assert.equal(lastHitHint(g,other),false)
+  const concealed=g.concealed.bind(g)
+  g.concealed=(e,team)=>e===m&&team===u.team||concealed(e,team)
+  assert.equal(lastHitHint(g,other),true)
+  assert.equal(laneSpellContacts(g,u.team,12).size,0)
+  assert.equal(m.bomb,bomb)
+  g.concealed=concealed
+  assert.equal(lastHitHint(g,other),false)
+  step(8)
+  assert.equal(other.hp,0)
+})
+
+test('an unobstructed Time Lapse covers its endpoint and a missed Time Bomb has no splash',()=>{
+  for(const slot of [0,2]){
+    const {g,u,a,m,other,step}=scene(118,169,6,10)
+    a.ranks=[1,1,1]
+    m.y=53
+    other.y=56
+    m.hp=4000
+    assert.ok(g.cast(a,slot,forwardCast))
+    step(8)
+    const trace=laneSpellContacts(g,u.team,25)
+    assert.equal(trace.has(m),!!slot)
+    if(slot)assert.deepEqual(trace.get(m).map(h=>h.tick),[25])
+    assert.equal(trace.has(other),false)
+    step(25)
+    assert.equal(m.hp<4000,!!slot)
+    assert.equal(other.hp,60)
+    assert.equal(g.timeFields.length,slot?1:0)
+  }
+})

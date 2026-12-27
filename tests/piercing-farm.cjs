@@ -16,8 +16,9 @@ async function check(browser,width,height,id,variant){
   // and advance one frame at a time to catch the short flight window.
   await p.route('**/game.js',async route=>{
     const response=await route.fetch()
+    const teams=[[169,id,arthur?193:166,184,wukong?193:167],[id===118?193:118,152,153,105,id===142?106:142]]
     const body=(await response.text()).replace('matchTeams(pick,pool)',
-      '[[169,'+id+','+(arthur?193:166)+',184,'+(wukong?193:167)+'],[118,152,153,105,'+(id===142?106:142)+']].map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
+      JSON.stringify(teams)+'.map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
     await route.fulfill({response,body})
   })
   await p.route('**/battle.js',async route=>{
@@ -133,20 +134,36 @@ async function check(browser,width,height,id,variant){
       }
       return game.cast(ally,variant==='slam'?2:1,{x:1,y:0})
     },variant))
+  }else if(id===118){
+    // Use the real opening hit and timer. Set up two finishable
+    // soldiers ten ticks before the blast. A tap still beats it by one tick.
+    assert.ok(await p.evaluate(slot=>{
+      caster.hp=caster.max=2000
+      if(!game.cast(ally,slot,{x:1,y:0,distance:6}))return false
+      const ticks=slot?157:95
+      for(let i=0;i<ticks;i++)game.tick(1/30)
+      const deadline=slot?game.timeFields[0]?.until:caster.bomb?.until
+      if(!caster.hp||caster.hp===caster.max||Math.round((deadline-game.time)*30)!==10)return false
+      caster.hp=38
+      return true
+    },variant==='lapse'?2:0))
   }else if(spell)assert.ok(await p.evaluate(i=>game.cast(ally,i,{x:1,y:0,distance:6}),Number(tempest||variant==='breeze'||variant==='cinders')))
   else await p.evaluate(()=>game.attack(ally,primary))
-  let info=await step(1)
+  let info=await step(id===118?0:1)
   assert.equal(info.flying,0)
   if(!wukong&&!arthur&&!melee||variant==='slam'){
     assert.equal(info.white,2,JSON.stringify(info))
     assert.deepEqual(info.labels,['Last hit · 63g'])
-    if(id===106||id===142){
+    if(id===106||id===142||id===118){
       assert.equal(info.desc,'Last hit ready · 63 gold')
       await capture('before')
     }
   }
   if(wukong||arthur||melee){
     if(variant==='slam')info=await step(1)
+    assert.ok(await p.evaluate(()=>caster.hp===38))
+  }else if(id===118){
+    info=await step(1)
     assert.ok(await p.evaluate(()=>caster.hp===38))
   }else if(tempest){
     // The launch is already committed, but a tap at first can beat it.
@@ -205,9 +222,10 @@ async function check(browser,width,height,id,variant){
     const swings=webgl?[[844,390,123,'arc']]:[[320,568,117,'swing'],[390,844,193,'follow'],[1280,720,105,'arc']]
     const qiao=webgl?[[844,390,106,'fan'],[896,414,106,'breeze']]:[[320,568,106,'fan'],[1280,720,106,'breeze']]
     const angela=webgl?[[844,390,142,'barrage'],[896,414,142,'cinders']]:[[320,568,142,'barrage'],[1280,720,142,'cinders']]
-    const groups={ANGELA:angela,QIAO:qiao,MELEE:swings,ARTHUR:swords,WUKONG:staff,KAIZER:blades}
+    const sunBin=webgl?[[844,390,118,'bomb'],[896,414,118,'lapse']]:[[320,568,118,'bomb'],[1280,720,118,'lapse']]
+    const groups={SUN_BIN:sunBin,ANGELA:angela,QIAO:qiao,MELEE:swings,ARTHUR:swords,WUKONG:staff,KAIZER:blades}
     const selected=Object.keys(groups).find(key=>process.env[key])
-    const cases=selected?groups[selected]:screens.concat(blades,staff,swords,swings,qiao,angela)
+    const cases=selected?groups[selected]:screens.concat(blades,staff,swords,swings,qiao,angela,sunBin)
     for(const args of cases)await check(browser,...args)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

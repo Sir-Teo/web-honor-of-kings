@@ -8,7 +8,7 @@ import {cleaveTime} from './dian-motion.js'
 import {pendingBlades,bladeContacts} from './kaizer-farm.js'
 import {followContact} from './kaizer-motion.js'
 import {chargeContact} from './arthur-timing.js'
-import {laneFlight} from './waves.js'
+import {directShot} from './lane-projectiles.js'
 import {attackBuffer,attackRate,basicDeadline,basicReady} from './attack-speed.js'
 import {rangedTiming,rangedImpact,icicles,yuImpact} from './ranged.js'
 import {structure} from './melee-area.js'
@@ -23,7 +23,6 @@ import {fallingMeteor} from './meteor-contacts.js'
 import {dajiContact} from './daji-contacts.js'
 import {captivate,repeatHeart} from './daji.js'
 import {waveContact,echoContact} from './thunder-contacts.js'
-import {tempestStacks,gainTempest} from './item-effects.js'
 import {thunderImpact} from './devara.js'
 import {slamContact} from './liu-shan.js'
 import {fireDelay} from './ying-timing.js'
@@ -91,8 +90,8 @@ export function laneContacts(g,u,m,d,t=g.time){
 }
 
 // Match.tick resolves each list in this order. Older shots win ties.
-const motion=0,queue=1,fan=2,wave=3,feather=4,fire=5,daji=6,strafe=7,oak=8,homing=9
-const spellOrder={wind:queue,fan,fire}
+const motion=0,queue=1,fan=2,wave=3,feather=4,fire=5,daji=6,timeShot=7,strafe=8,oak=9,homing=10
+const spellOrder={wind:queue,fuse:queue,fan,fire,timeShot,homing}
 function phase(u,contacts){
   if(!contacts.early)return homing
   switch(u.hero.id){
@@ -135,24 +134,6 @@ function project(g,u,m,at,shots,delay,windup=g){
   }
   const hp=m.hp-incoming(0,m.hp)
   return forecastDamage(windup,m,u,hp,{between:incoming,defender,at,delay})
-}
-
-// A Volley copy can benefit from a stack earned by the main target.
-// The main arrow is registered first and wins a tied arrival tick.
-function bowStacks(g,s,n){
-  const t=g.time,a=s.u
-  let count=tempestStacks(a,advanceTime(t,n/tickRate))
-  if(!s.secondary||!a.weapons?.has(1159))return count
-  for(const p of g.shots){
-    if(p===s)break
-    if(p.u!==a||!p.bow||p.secondary||p.done||p.launch||p.sourceLife!==s.sourceLife)continue
-    const v=p.v
-    if(!v.hp||v.life!==p.life||structure(v)||v.teleportGuards||g.concealed(v,a.team))continue
-    const at=impactTime(t,homingWait(p,t))
-    if(at>advanceTime(t,n/tickRate)||v.invulnerable>at||v.immune>at||v.untargetableUntil>t+1/tickRate)continue
-    count=gainTempest(tempestStacks(a,at))
-  }
-  return count
 }
 
 const trackedSwing=s=>s.meleeAt!=null&&s.u.hero!=null
@@ -207,26 +188,7 @@ export function laneForecast(g,u,m,d,start=0,previews){
       if(s.thunder&&s.legacy&&!s.launch)echo(s,impactTime(g.time,homingWait(s,g.time)))
       continue
     }
-    // A pending cast can still lose its target.
-    if(a.kind!=='tower'&&a.kind!=='base'&&a.kind!=='minion'&&!(a.hero&&s.handX!=null&&!s.launch))continue
-    let time
-    if(a.windup===s){
-      const gap=dist(a,m)
-      if(!a.hp||a.stun>g.time||a.life!==s.sourceLife||gap>a.range+.5)continue
-      time=s.release-g.time+laneFlight(s.laneType,gap)/s.speed
-    }else time=homingWait(s,g.time)
-    const n=ticks(time)
-    if(s.arrows){
-      let tempest=bowStacks(g,s,n)
-      for(const [i,arrow] of s.arrows.entries()){
-        const secondary=s.secondary||i>0
-        record(a,n,homing,arrow.damage,{secondary,tempest})
-        if(!secondary&&a.weapons?.has(1159))tempest=gainTempest(tempest)
-      }
-    }else{
-      if(s.thunder&&s.bonus)record(a,n,homing,s.bonus,{magic:true,secondary:true})
-      record(a,n,homing,s.damage,{magic:s.ice,secondary:s.secondary})
-    }
+    directShot(g,s,(n,power,options)=>record(a,n,homing,power,options))
   }
   for(const job of g.queue){
     // Only the fall is committed. Later searches can still choose a hero.

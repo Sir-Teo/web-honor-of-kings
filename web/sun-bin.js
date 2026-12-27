@@ -16,7 +16,7 @@ export const fluxRate=rank=>(25+5*rank)/100
 export const fluxCovers=(u,a)=>a.hp>0&&a.team===u.team&&Math.hypot(a.x-u.x,a.y-u.y)<=timeFluxRadius
 // Record the rank at cast time. Older recordings always returned 25%.
 export const fluxHealing=flux=>(flux.damage??0)*(flux.rate??fluxRate(0))
-export const lapseDelay=5
+export const bombDelay=3,lapseDelay=5
 export const fieldDamage=(b)=>500+125*b.rank+.45*b.magic
 export const fieldBlast=(b)=>1500+375*b.rank+1.35*b.magic
 export const timeRelease=i=>i===1?0:(i===2?timeLapse:timeBomb).release
@@ -66,34 +66,61 @@ export function castTime(g,u,i,{start,v,hit,color}){
     rank,hit,color,ultimate:i===2,magic:u.magic||0},timeRelease(i)))
 }
 
+// Keep diagonal points on the outer rim inside both field pulses.
+export function timeTargets(g,u,center,radius,ultimate){
+  return g.enemies(u,ultimate?radius+1e-8:radius,center)
+}
+
+export function timeSlow(e,t,ultimate,slow){
+  if(!e.hp||!slow||e.indomitable>t)return
+  const duration=(ultimate?1:2)*controlDuration(e,t)
+  if(ultimate)e.lapseSlow=t+duration
+  else{
+    e.timeSlow=t+duration
+    e.timeRate=slow
+  }
+  return t+duration
+}
+
 function affect(g,b,center,radius,damage,slow=0){
   g.effect('ring',center,center,b.color,.4,radius).timeSpell=b.ultimate?'lapse':'bomb'
-  // Keep diagonal points on the outer rim inside both field pulses.
-  for(const e of g.enemies(b.u,b.ultimate?radius+1e-8:radius,center)){
-    if(!b.hit(e,0,0,0,false,damage)||!e.hp||!slow||e.indomitable>g.time)continue
-    const duration=(b.ultimate?1:2)*controlDuration(e,g.time)
-    if(b.ultimate){
-      e.lapseSlow=g.time+duration
-      disable(g,b.u,e,g.time+duration,'silence',b.hit)
+  for(const e of timeTargets(g,b.u,center,radius,b.ultimate)){
+    if(!b.hit(e,0,0,0,false,damage))continue
+    const until=timeSlow(e,g.time,b.ultimate,slow)
+    if(b.ultimate&&until){
+      disable(g,b.u,e,until,'silence',b.hit)
       if(e.beam>g.time){e.beam=e.busy=e.beamEnd=g.time}
-    }else{
-      e.timeSlow=g.time+duration
-      e.timeRate=slow
     }
   }
 }
 
+export function bombPayload(b,t){
+  return {owner:b.u,until:advanceTime(t,bombDelay),radius:timeBomb.blast,color:b.color,
+    damage:bombDamage(b.rank,b.magic),slow:bombSlow(b.rank)}
+}
+
 function attach(g,b,e){
-  const {rank,magic}=b
-  if(!b.hit(e,0,0,0,false,bombHit(rank,magic)))return
-  const bomb=e.bomb={owner:b.u,until:advanceTime(g.time,3),radius:timeBomb.blast,color:b.color,damage:bombDamage(rank,magic),slow:bombSlow(rank),explode(){
+  if(!b.hit(e,0,0,0,false,bombHit(b.rank,b.magic)))return
+  const bomb=e.bomb=bombPayload(b,g.time)
+  bomb.explode=()=>{
     if(e.bomb!==bomb)return
     e.bomb=null
     affect(g,b,e,bomb.radius,bomb.damage,bomb.slow)
-  }}
+  }
   g.bombUntil=bomb.until
   if(!e.hp)bomb.explode()
-  else g.later(e,3,bomb.explode)
+  else g.later(e,bombDelay,bomb.explode)
+}
+
+// A flight ends on contact or at the clipped endpoint. Time Bomb can
+// miss there, while Time Lapse always leaves a stationary field.
+export function advanceTimeFlight(g,b,elapsed){
+  const step=Math.min(b.left,elapsed*b.speed)
+  const contact=unitContact(g,b,step)?.first
+  b.x+=b.dx*step;b.y+=b.dy*step;b.left-=step
+  if(!contact&&b.left>1e-8)return
+  const center=contact||{x:b.origin.x+b.dx*b.reach,y:b.origin.y+b.dy*b.reach}
+  return {contact,center}
 }
 
 export function advanceTimeShots(g,dt){
@@ -113,18 +140,16 @@ export function advanceTimeShots(g,dt){
       b.origin={x:b.x,y:b.y}
       Object.assign(b,timeRange(b,b.dx,b.dy,b.ultimate?timeLapse:timeBomb))
     }
-    const step=Math.min(b.left,elapsed*b.speed)
-    const contact=unitContact(g,b,step)?.first
-    b.x+=b.dx*step;b.y+=b.dy*step;b.left-=step
-    if(!contact&&b.left>1e-8)return true
+    const impact=advanceTimeFlight(g,b,elapsed)
+    if(!impact)return true
     if(b.ultimate){
-      const {x,y}=contact||{x:b.origin.x+b.dx*b.reach,y:b.origin.y+b.dy*b.reach}
+      const {x,y}=impact.center
       const radius=timeLapse.blast
       const warning=g.warn(b.u,{x,y},radius,lapseDelay,'timeLapse')
       const field={x,y,shot:b,until:warning.at,radius,warning}
       g.timeFields.push(field)
       affect(g,b,field,radius,fieldDamage(b),1)
-    }else if(contact)attach(g,b,contact)
+    }else if(impact.contact)attach(g,b,impact.contact)
     return false
   })
 }
