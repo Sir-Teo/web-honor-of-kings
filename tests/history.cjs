@@ -2,11 +2,18 @@ const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 async function main(){
-  const browser=await launch()
+  const canvas=process.env.CANVAS==='1'
+  const browser=canvas?await launch.launchChrome({canvas}):await launch()
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[320,568,true],[740,320,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
       const press=s=>hasTouch?p.tap(s):p.click(s)
+      const loading={timeout:60000}
+      async function enterMatch(){
+        await press('.confirm button')
+        await p.waitForSelector('#score b',loading)
+        await p.waitForFunction(()=>window.game?.time>0,null,loading)
+      }
       const errors=[]
       p.on('pageerror',e=>errors.push(e.message))
       p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
@@ -28,17 +35,20 @@ async function main(){
         const tick=Match.prototype.tick
         Match.prototype.tick=function(dt){window.game=this;tick.call(this,dt)}
       })
-      await press('.confirm button')
-      await p.waitForSelector('#score b')
-      await p.waitForFunction(()=>window.game?.time>0)
+      await enterMatch()
       await press('#score')
       await press('[data-panel="1"]')
       await press('.metric-tabs button:text-is("Lead")')
       await press('[data-lead="3"]')
       assert.equal(await p.getAttribute('.leadPlot','aria-label'),'XP lead over time')
-      assert.equal(await p.evaluate(()=>game.trend.at(-1)[0]<game.time),true)
-      assert.equal(await p.evaluate(()=>document.querySelector('.leadPlot').getAttribute('aria-valuetext').slice(0,5)),
-        await p.evaluate(async()=>(await import('./match-ui.js')).time(game.time)))
+      // The match runs under the scoreboard. Read both clocks in one frame.
+      const [betweenSamples,displayed,current]=await p.evaluate(async()=>{
+        const {time}=await import('./match-ui.js')
+        const label=document.querySelector('.leadPlot').getAttribute('aria-valuetext')
+        return [game.trend.at(-1)[0]<game.time,label.slice(0,5),time(game.time)]
+      })
+      assert.ok(betweenSamples)
+      assert.equal(displayed,current)
       await press('#resume')
       await p.evaluate(()=>{
         game.time=125
@@ -151,9 +161,7 @@ async function main(){
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
         Match.prototype.tick=function(dt){window.game=this;tick.call(this,dt)}
       })
-      await press('.confirm button')
-      await p.waitForSelector('#score b')
-      await p.waitForFunction(()=>window.game?.time>0)
+      await enterMatch()
       assert.deepEqual(await lineup(),saved)
       assert.equal(await p.evaluate(()=>game.difficulty),'Hard')
       assert.equal(await p.evaluate(()=>game.winner),null)
@@ -163,7 +171,7 @@ async function main(){
         game.hurt(game.player,game.bases[1],1e6)
       })
       await press('#replay')
-      await p.waitForFunction(()=>game!==previous&&game.time>0)
+      await p.waitForFunction(()=>game!==previous&&game.time>0,null,loading)
       assert.equal(await p.evaluate(()=>game.difficulty),'Hard')
       assert.deepEqual(errors,[])
       console.log(width,height,'completed report, reload, battle details and hero filter OK')
