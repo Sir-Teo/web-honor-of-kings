@@ -271,6 +271,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Ground coverage, camera picking and nine painted landmarks at two zoom levels | `node tests/battle-projection.cjs` |
 | Two-finger minimap aiming, release order and projectile contact in Chrome | `node tests/minimap-aim.cjs` |
 | Incoming shot warnings, fog, splash damage, teammate interceptions and bot dodges | `node --test tests/shot-danger.test.js tests/bot-projectiles.test.js`, `node tests/shot-danger.cjs` |
+| Millennium Echo bolt priority, safe landing, moving targets, shield timing and visible threats | `node --test tests/echo-guide.test.js tests/skill-threats.test.js`, `node tests/resolve-queue.cjs`, `WEBGL=1 node tests/resolve-queue.cjs` |
 | Devara’s free casts, the Legacy transition, chained dash landings and tower warnings | `node --test tests/resolve-queue.test.js tests/movement-danger.test.js`, `node tests/resolve-queue.cjs`, `WEBGL=1 node tests/resolve-queue.cjs` |
 | Divine Judgment after Thunderblaze, crossing units, both blast times, skill camera and projected HP against the Practice damage report | `node --test tests/judgment-lead.test.js tests/camera.test.js`, `node tests/judgment-lead.cjs`, `WEBGL=1 node tests/judgment-lead.cjs` |
 | Burning Sun Arrow and Shark Cannon against moving targets, splash, Smart Flash and windup | `node --test tests/global-lead.test.js` and `node tests/global-lead.cjs` |

@@ -1,3 +1,4 @@
+import {boltCount} from './millennium-echo.js'
 import {daybreakBonus,daybreakSpeed} from './daybreak.js'
 import {rangePoints} from './movement.js'
 import {skyReduction} from './sky.js'
@@ -363,7 +364,12 @@ export function statusList(g,{movement='Steer',castLock,queueSlot}={}){
   if(p.mark?.until>t&&p.mark.left)add('mark','Golden Cudgel ×'+p.mark.left,skill(167,2),p.mark.until,'',true)
   if(id===537){
     timed('thunderHit','Enhanced',skill(id))
-    if(p.rising>t)add('rising','Ascending',skill(id,2),p.rising)
+    if(p.rising>t){
+      const bolts=boltCount-(p.thunderCast?.fired??0)
+      const label=bolts?bolts+(bolts===1?' bolt left':' bolts left'):'Landing'
+      const detail='Lightning prioritizes heroes in the blue circle. The gold circle shows where you’ll land if you stop moving.'
+      add('rising',[label,Math.ceil(p.shield)+' shield'],{...skill(id,2),detail},p.rising)
+    }
     if(g.canRecast(p,0)||g.canRecast(p,1))add('free','Free cast',skill(id))
   }
   if(id===129){

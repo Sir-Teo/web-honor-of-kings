@@ -1,4 +1,5 @@
 import {damageDirections} from './damage-direction.js'
+import {echoGuide,drawEchoGuide} from './echo-guide.js'
 import {drawStride} from './stride-guide.js'
 import {pursuitGuide,drawPursuit} from './pursuit-guide.js'
 import {awakened,boltInterval,boltRange} from './awakening.js'
@@ -2507,6 +2508,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       if(gearAim.ally)drawLink(ctx,screen,player,t,true,gearAim.ally)
       for(const {target,color} of gearAim.targets)ring(...screen(target),1.6*s,color??gearAim.color,2)
     }
+    const echo=ending==null&&!gearAim&&echoGuide(game,hidden)
+    if(echo)drawEchoGuide(ctx,screen,ring,s,aspect,echo)
     const groundAim=aim&&!impact&&!game.input.cancel&&!game.input.castError&&
       (spec?.kind==='area'||spec===airSupport)&&!game.input.dashPath&&!game.input.collision
     if(groundAim&&spec===airSupport){
@@ -3558,7 +3561,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         hud.restore()
       }
     }
-    if(aim&&!groundAim&&!impact&&!shotGuide&&!game.input.cancel&&game.input.shape!==burst){
+    if(aim&&!echo&&!groundAim&&!impact&&!shotGuide&&!game.input.cancel&&game.input.shape!==burst){
       let spec=game.input.shape,direction=aim
       if(game.input.castError)spec={kind:'self',reach:spec.reach}
       if(spec===shape(player.hero,3,player.common)){
@@ -3823,7 +3826,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     saveBarFrame(hidden)
     if(flat&&adaptive&&ending==null)adaptive.painted()
     return {healing,healingAim,smiteAim,smiteIdle,timing,finish,pursuit,flashGuide:flashPoint&&landingPlan,
-      shotHint:longShot?.forecast?shotCaption(longShot.forecast):blast?.hint}
+      echoHint:echo?.hint,shotHint:longShot?.forecast?shotCaption(longShot.forecast):blast?.hint??echo?.hint}
   }
   function dewIcon(y){
     const size=flowers?Math.max(23,s):Math.max(23,s*1.85)

@@ -17,9 +17,11 @@ async function run(browser,width,height,echo){
     const button=document.querySelector('#practiceStep')
     while(n-->0)button.click()
   },n)
-  await p.addInitScript(()=>{
-    localStorage.setItem('hok.preferences',JSON.stringify({leadAim:true,holdSkillInfo:true,autoAttack:false,followSkills:true}))
-  })
+  // Software WebGL can spend the entire inspection timeout on one frame.
+  // Exercise both settings without racing touch dispatch against rendering.
+  await p.addInitScript(holdSkillInfo=>{
+    localStorage.setItem('hok.preferences',JSON.stringify({leadAim:true,holdSkillInfo,autoAttack:false,followSkills:true}))
+  },!webgl)
   await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
   await press('#solo')
   await press('.roster button:has-text("Devara")')
@@ -44,14 +46,45 @@ async function run(browser,width,height,echo){
       wait:el.firstChild.dataset.recastWait,queue:el.firstChild.dataset.queueWait,
       name:el.getAttribute('aria-label'),description:el.getAttribute('aria-description'),classes:el.className}))
   }
+  async function land(ticks){
+    const button=p.locator('.spell.s2')
+    const {down,move,up}=await skillGesture(p,button,touch)
+    const caption=p.locator('#status span')
+    const rising=p.locator('#buffs [data-effect=rising]')
+    const show=async(name,wait,label,shield)=>{
+      await paint()
+      const hint='Land in '+wait+'s · 1 in range'
+      assert.equal(await caption.textContent(),hint)
+      assert.ok((await button.getAttribute('aria-description')).includes(hint))
+      if(label)assert.deepEqual(await rising.locator('b').allTextContents(),[label,shield+' shield'])
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/echo-'+name+'-'+width+'.png'})
+    }
+    await down()
+    // A stationary one-second hold opens skill details on touch.
+    if(touch)await move(-40)
+    await show('held',1.5)
+    await up()
+    await step(9)
+    // The touch drill also carries the shield from the opening dash.
+    await show('flight',1.2,'3 bolts left',echo?770:329)
+    await step(27)
+    await show('last',0.3,'Landing',echo?1263:822)
+    if(ticks>36){
+      await step(9)
+      await paint()
+      assert.equal(await rising.count(),0)
+      assert.doesNotMatch(await caption.textContent(),/Land in/)
+      assert.doesNotMatch(await button.getAttribute('aria-description'),/Land in/)
+      await step(ticks-45)
+    }
+  }
   if(echo){
     // A close attack earns one segment and the five bolts fill the rest.
     await press('.spell.s0')
     await step(6)
     await press('#attack')
     await step(18)
-    await press('.spell.s2')
-    await step(36)
+    await land(36)
     if(process.env.CAPTURE)await p.screenshot({path:'.work/resolve-rise-'+width+'.png'})
     assert.equal((await state()).wait,'0.6s')
     await press('.spell.s0')
@@ -59,8 +92,7 @@ async function run(browser,width,height,echo){
     await step(3)
   }else{
     // Leave Q ready until a Legacy attack tops up Resolve.
-    await press('.spell.s2')
-    await step(54)
+    await land(54)
     await press('#attack')
     await step(26)
     await press('.spell.s0')

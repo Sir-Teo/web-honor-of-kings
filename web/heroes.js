@@ -53,7 +53,7 @@ export const heroes=[
   {id:110,cdStep:[.3,.4,3.5],mana:640,cost:[60,40,100],name:'Garuda',role:'Mage',lane:'Mid Lane',hp:3270,regen:44,atk:167,move:360,range:casterRange,
    skills:[['Arrows of Gold',8.5,'After 0.8s, strike five times at 0.5s intervals and slow enemies in the formation.'],['Golden Winged Blessing',10,'Gain a shield and a burst of speed while damaging nearby enemies.'],['Wings of Judgment',35,'Open your wings, then fire 90 arrows over 4.5s with 20% more movement speed. Cast again to scatter the rest in 12 directions. Nearby enemies flee briefly and lose physical attack from equipment for 2s.']]},
   {id:537,cdStep:[.3,.3,6],mana:0,cost:[0,0,0],name:'Devara',role:'Fighter',lane:'Clash Lane',hp:3376,regen:50,atk:172,move:370,range:8,
-   skills:[['Thunderblaze',8,'Dash through enemies and gain a shield. Basic skills empower your next attack.'],['Divine Judgment',8,'Launch lightning that explodes and knocks enemies back. Closer enemies are pushed farther.'],['Millennium Echo',60,'Move over terrain with control immunity for 1.5s. Lightning strikes grant shields and Resolve. For 8s, attacks grant 2 Resolve and ranged attacks chain lightning.']]}
+   skills:[['Thunderblaze',8,'Dash through enemies and gain a shield. Basic skills empower your next attack.'],['Divine Judgment',8,'Launch lightning that explodes and knocks enemies back. Closer enemies are pushed farther.'],['Millennium Echo',60,'Fly over walls for 1.5s with control immunity. Five bolts grant shields and Resolve on hit. Land to damage nearby enemies. For 8s, attacks grant 2 Resolve and ranged attacks chain lightning.']]}
 ]
 export function draftPool(random=Math.random){
   const pool=heroes.slice()

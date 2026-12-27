@@ -1,0 +1,200 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Match,dist} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {shape} from '../web/aim.js'
+import {devaraActions} from '../web/assets/devara-actions.js'
+import {requestSkill} from '../web/skill-buffer.js'
+import {skillAtRank} from '../web/skill-details.js'
+import {echoGuide} from '../web/echo-guide.js'
+import {incomingHits,incomingFire,utilityThreats} from '../web/team-aid.js'
+import {travel} from '../web/nav.js'
+
+const east={x:1,y:0},west={x:-1,y:0}
+const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,a+' vs '+b)
+function scene(range=5){
+  const g=new Match(heroes.find(h=>h.id===537),{autoAttack:false,arcana:{}})
+  g.bot=g.defend=()=>{}
+  g.wave=Infinity
+  const {player:u,input}=g,e=g.heroes[5],hidden=new Set()
+  Object.assign(u,{x:50,y:50,ranks:[1,1,1],level:4,revealed:10})
+  Object.assign(e,{x:50+range,y:50,hp:10000,max:10000,revealed:10})
+  Object.assign(input,{preview:east,shape:shape(u.hero,2)})
+  const step=n=>{for(let i=0;i<n;i++)g.tick(1/30)}
+  const cast=()=>{
+    input.preview=null
+    assert.ok(requestSkill(g,2))
+  }
+  return {g,u,e,hidden,input,step,cast,guide:()=>echoGuide(g,hidden)}
+}
+
+test('the two inclusive Echo boundaries match live bolts and landing damage',()=>{
+  const {search,radius,rise}=devaraActions.echo
+  for(const range of [radius/1000,radius/1000+.01,search/1000,search/1000+.01]){
+    const {g,u,e,step,guide,cast}=scene(range)
+    const bolt=range<=search/1000,land=range<=radius/1000
+    const plan=guide()
+    assert.equal(plan.at,rise/1000)
+    assert.equal(plan.bolts,5)
+    assert.equal(plan.next===e,bolt)
+    assert.equal(plan.targets.includes(e),land)
+    const hits=[]
+    g.hurt=(_,v,power)=>{if(v===e)hits.push([g.time,power])}
+    cast()
+    step(36)
+    assert.equal(guide().bolts,0)
+    assert.equal(guide().next,undefined)
+    assert.equal(guide().hint,'Land in 0.3s · '+Number(land)+' in range')
+    assert.equal(u.resolve||0,bolt?5:0)
+    step(9)
+    const expected=bolt?[1,9,18,27,36].map(tick=>[tick/30,100]):[]
+    if(land)expected.push([plan.at,200])
+    assert.deepEqual(hits,expected)
+    assert.equal(guide(),undefined)
+  }
+})
+
+test('Echo forecasts preserve hero priority, skip concealed units and never redirect a live bolt',()=>{
+  const {g,u,e,hidden,step,guide,cast}=scene()
+  const soldier=g.add(1,'minion',{x:51,y:50},2000,0,0)
+  const other=g.heroes[6]
+  Object.assign(other,{x:56,y:50,hp:5000,max:5000})
+  hidden.add(other)
+  assert.equal(guide().next,e)
+  assert.deepEqual(guide().targets,[e,soldier])
+  cast()
+  step(1)
+  assert.equal(guide().next,e)
+  hidden.clear()
+  assert.equal(guide().next,other)
+  assert.equal(guide().next,other)
+  assert.deepEqual([...u.thunderCast.struck],[e])
+  step(8)
+  assert.ok(other.hp<5000)
+  assert.equal(guide().next,e)
+  e.x=other.x=70
+  assert.equal(guide().next,soldier)
+  hidden.add(soldier)
+  assert.ok(!guide().next&&!guide().targets.length)
+})
+
+test('an early bolt does not shorten a dash shield when the target leaves before the second bolt',()=>{
+  const {g,u,e,step,guide,cast}=scene(7)
+  assert.ok(g.cast(u,0,east))
+  const end=u.shieldUntil,shield=u.shield
+  const plan=guide()
+  assert.equal(plan.at,1.7)
+  close(plan.origin.x,53.52)
+  cast()
+  step(5)
+  assert.equal(guide().at,plan.at)
+  step(2)
+  e.x=80
+  close(u.shield,shield+160+.025*(u.bonus?.health||0))
+  assert.equal(u.shieldUntil,end)
+  step(67)
+  close(u.shield,shield+160+.025*(u.bonus?.health||0))
+  step(1)
+  assert.equal(g.time,end)
+  assert.equal(u.shield,0)
+})
+
+test('steering over a wall keeps lightning airborne and returns the blast to the last open tile',()=>{
+  const {u,e,step,cast,guide,input}=scene()
+  Object.assign(u,{x:46,y:41})
+  Object.assign(e,{x:54.5,y:41})
+  cast()
+  step(24)
+  input.move=east
+  step(10)
+  input.move={x:0,y:0}
+  const plan=guide()
+  assert.ok(dist(plan.origin,plan.center)>.5)
+  assert.equal(plan.next,e)
+  assert.equal(plan.targets.length,0)
+  assert.match(plan.hint,/Return in/)
+  step(2)
+  const hp=e.hp
+  assert.ok(hp<10000)
+  step(9)
+  assert.equal(e.hp,hp)
+  close(dist(u,plan.center),0)
+})
+
+test('leading an entering or leaving runner uses the position before the landing tick',()=>{
+  for(const [range,v,inside] of [[8.5,west,true],[6,east,false]]){
+    const {g,u,e,step,cast,guide}=scene(range)
+    Object.assign(u,{x:43,y:48})
+    Object.assign(e,{x:43+range,y:48})
+    g.settings.leadAim=true
+    e.observed={x:e.x,y:e.y,dx:v.x,dy:0,speed:2,at:g.time,life:e.life}
+    const plan=guide()
+    assert.equal(plan.trails[0].inside,inside)
+    g.settings.leadAim=false
+    assert.equal(guide().targets.includes(e),!inside)
+    assert.deepEqual(guide().trails,[])
+    cast()
+    for(let i=1;i<=44;i++){step(1);travel(e,v,2/30)}
+    close(dist(plan.trails[0].p,e),0)
+    const before=e.hp
+    step(1)
+    assert.equal(e.hp<before,inside)
+  }
+})
+
+test('Echo leaves captions to a new aim, cancel, long lock or replay',()=>{
+  const {g,u,input,guide,cast}=scene()
+  input.cancel=true
+  assert.equal(guide(),undefined)
+  input.cancel=false
+  u.silence=.6
+  assert.equal(guide(),undefined)
+  u.silence=0
+  cast()
+  assert.ok(guide())
+  Object.assign(input,{preview:east,shape:shape(u.hero,1)})
+  assert.equal(guide(),undefined)
+  input.preview=null
+  g.replay=true
+  assert.equal(guide(),undefined)
+})
+
+test('rank details use the live magic and bonus HP formulas for all three effects',()=>{
+  const {u}=scene()
+  u.magic=200
+  u.bonus={health:800}
+  assert.deepEqual(skillAtRank(u,2,3,0).details,['244 per bolt','340 shield per hit','490 landing damage'])
+})
+
+test('visible Echo threats match each remaining impact in the aid window without consuming any',()=>{
+  const {g,u,e,step,cast}=scene()
+  cast()
+  const forecasts=[],damage=[0]
+  for(let tick=0;tick<45;tick++){
+    const fired=u.thunderCast.fired
+    const fire=incomingFire(g,e)
+    if(fire.damage)forecasts.push({tick,end:Math.round(fire.last*30),loss:fire.hpLoss})
+    assert.deepEqual(incomingFire(g,e),fire)
+    assert.equal(u.thunderCast.fired,fired)
+    step(1)
+    damage.push(10000-e.hp)
+  }
+  assert.equal(forecasts.length,45)
+  for(const {tick,end,loss} of forecasts){
+    assert.ok(end<=tick+27&&end>tick)
+    close(damage[end]-damage[tick],loss)
+  }
+  assert.equal(incomingHits(g,e),undefined)
+})
+
+test('a hidden caster cannot warn of a recovery interruption and leaving the radius clears the warning',()=>{
+  const {g,u,e,step,cast}=scene()
+  cast()
+  step(36)
+  assert.equal(utilityThreats(g,e).recovery,1.5)
+  Object.assign(u,{revealed:0,hiddenUntil:4})
+  assert.equal(incomingHits(g,e),undefined)
+  u.hiddenUntil=0
+  e.x=57.01
+  assert.equal(utilityThreats(g,e),undefined)
+})

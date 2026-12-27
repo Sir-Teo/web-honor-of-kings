@@ -13,6 +13,7 @@ import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {magicSkill} from './strikes.js'
 import {fanTrace} from './fan-contacts.js'
 import {meteorContact} from './meteor-contacts.js'
+import {boltCount,boltDelay,nextBolt,echoLanding,inLanding} from './millennium-echo.js'
 import {thunderSlices,echoTarget,echoDelay,echoLimit,echoDamage} from './devara.js'
 import {coversStrike} from './strike-shapes.js'
 import {targetable} from './targeting.js'
@@ -71,6 +72,27 @@ export function echoThreat(g,h,shot,at,from=shot.v,struck){
   }
 }
 
+// Keep the current steering position until another tick changes it.
+// Simulate priority on a copy so checking a shield cannot divert a bolt.
+function risingThreats(g,h,u,hidden,add){
+  const cast=u.thunderCast,t=g.time
+  if(!cast?.struck)return
+  function warn(at,power){
+    add({at,u,power,magic:true,spell:true,slot:2,source:cast})
+  }
+  const struck=new Set(cast.struck)
+  for(let j=cast.fired;j<boltCount;j++){
+    const at=impactTime(t,cast.at+boltDelay(j)-t)
+    if(at>t+horizon+1e-8)break
+    const target=nextBolt(g,u,struck,u,hidden)
+    if(!target)break
+    struck.add(target)
+    if(target===h)warn(at,cast.bolt)
+  }
+  if(u.rising<=t+horizon+1e-8&&inLanding(u,h,echoLanding(u),u.rising))
+    warn(u.rising,cast.blast)
+}
+
 export function skillThreats(g,h,add){
   const t=g.time
   const hidden={has:e=>g.concealed(e,h.team)}
@@ -94,6 +116,7 @@ export function skillThreats(g,h,add){
     if(u.meteorUntil>t||u.beam>t)hasBeam=true
     if(!u.hp)continue
     if(u.hurricane&&visible(u,u))hammer=u
+    if(u.rising>t&&visible(u,u))risingThreats(g,h,u,hidden,add)
     if(!(u.mechJump||u.claw||u.mechSpin)||!visible(u,u))continue
     // Liu Shan's empowered attack checks physical immunity before
     // spell blocking and launching the target, just like Robo Smash.

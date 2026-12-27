@@ -23,7 +23,8 @@ import {bombHit,bombDamage,bombSlow,fieldDamage,fieldBlast,fluxSpeed,fluxRate,ti
 import {staffShield,vaultStrike,staffSlam,markDamage} from './wukong.js'
 import {spearDamage,starDamage} from './ying.js'
 import {starReduction,burnDamage} from './starburn.js'
-import {legacyDamage,thunderDamage,thunderShield} from './devara.js'
+import {thunderDamage,thunderShield} from './devara.js'
+import {boltPower,boltShield,landingPower} from './millennium-echo.js'
 import {garudaDamage,wingShield,featherSlow} from './garuda.js'
 import {pulsesLeft} from './beam.js'
 import {beamShield,cinderSlow,flameDamage} from './angela.js'
@@ -95,7 +96,8 @@ export function skillDetails(p,i,t){
       return [value(main,'per dash'),value(main/2,'per stab'),percent(starReduction(r+1))+' damage reduction',
         value(main*2/3,'spin damage'),value(burnDamage(r,a),'per burn tick')]
     }
-    case 537:if(i===2)return [value(legacyDamage(r,m),'per bolt')]
+    case 537:if(i===2)return [value(boltPower(r,m),'per bolt'),value(boltShield(r,p),'shield per hit'),
+      value(landingPower(r,m),'landing damage')]
   }
   const detail=[],rank=r+1
   if(h.id===110){

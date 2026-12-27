@@ -1788,7 +1788,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   function describeControl(button){
     const rank=button.classList.contains('rankedSkill')?button.lastElementChild.textContent:''
     const finish=button.dataset.crystal
-    const description=[button.dataset.queueHint||button.dataset.blocked,button.dataset.manaHint,button.dataset.recastHint,finish,button.dataset.interrupt,button.dataset.precisionHint||button.dataset.timingHint,button.dataset.lastHit,button.dataset.towerRisk,button.dataset.approach,button.dataset.targetHint,button.dataset.terrainHint,button.dataset.landingHint,rank,button.dataset.learning,button.dataset.damage,button.dataset.smiteHint,button.dataset.aidHint].filter(Boolean).join(' · ')
+    const description=[button.dataset.queueHint||button.dataset.blocked,button.dataset.manaHint,button.dataset.recastHint,finish,button.dataset.interrupt,button.dataset.precisionHint||button.dataset.timingHint,button.dataset.lastHit,button.dataset.towerRisk,button.dataset.approach,button.dataset.targetHint,button.dataset.terrainHint,button.dataset.echoHint,button.dataset.landingHint,rank,button.dataset.learning,button.dataset.damage,button.dataset.smiteHint,button.dataset.aidHint].filter(Boolean).join(' · ')
     if(description)button.setAttribute('aria-description',description)
     else button.removeAttribute('aria-description')
   }
@@ -2706,7 +2706,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       !recapOpen()&&(roamHover&&desktop()||taps.holding(roam)))
     const mouse=desktop()
     showOpening(mouse)
-    const {healing,healingAim,smiteAim,smiteIdle,timing,finish:finisherGuide,shotHint,pursuit:walkPlan,flashGuide}=view.render(undefined,previews=>updateAttackHints(steps,acc,previews))
+    const {healing,healingAim,smiteAim,smiteIdle,timing,finish:finisherGuide,shotHint,echoHint,pursuit:walkPlan,flashGuide}=view.render(undefined,previews=>updateAttackHints(steps,acc,previews))
     describeApproach(walkPlan)
     if(flashGuide){
       const hint=flashGuide.labels.join(' · ')
@@ -2754,6 +2754,11 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     shownHits=p.hits
     stopRoute.update(mouse)
     updateSkills(acc,queued,mouse)
+    if(pick.id===537&&skills[2].dataset.echoHint!==echoHint){
+      if(echoHint)skills[2].dataset.echoHint=echoHint
+      else delete skills[2].dataset.echoHint
+      describeControl(skills[2])
+    }
     const smiteHint=aimOwner!=null&&previewSlot===3?smiteAim:smiteIdle??undefined
     const {canFly,recallChanged,effectsChanged,aid,aidChanged}=updateUtilities(mouse,bindings,smiteHint,acc,finisherGuide)
     // Keep the portrait and effect strip in step with the field even
@@ -2769,7 +2774,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     destinations.draw()
     // The normal HUD interval spans three combat ticks. Refresh the
     // effect strip on each charge tick and once more on release or cancel.
-    const chargeTick=p.oak||p.chargingAt!=null?g.time:null
+    const chargeTick=p.oak||p.chargingAt!=null||p.rising>g.time?g.time:null
     const approaching=g.input.cancel?null:g.input.skillIndicator?.approach??(g.input.order?.skill!=null?g.input.order:null)
     const prompt=touchPrompt()
     const promptChanged=prompt?.text!==lastCastPrompt?.text||prompt?.queueSlot!==lastCastPrompt?.queueSlot

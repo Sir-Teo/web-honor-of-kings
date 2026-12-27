@@ -9,6 +9,7 @@ import {excaliburContact} from './arthur-timing.js'
 import {slamContact} from './mech-timing.js'
 import {open} from './nav.js'
 import {dashDuration} from './devara-motion.js'
+import {echoLanding} from './millennium-echo.js'
 import {advanceTime,tenthsLeft,tickRate} from './match-clock.js'
 
 // Deadlines shared by point-blank staff strikes and travelling ones.
@@ -105,12 +106,12 @@ export function skillDelay(g,i){
 // Aim from the landing while a dash is in progress. The hammer slides
 // along terrain, unless a stun will end the dash on the next combat tick.
 export function castOrigin(u,i,t){
-  if(i<2&&u.lightningDash){
+  if(i<3&&u.lightningDash){
     const dash=u.lightningDash
     if(u.stun>t+1/tickRate)return open(u.x,u.y)?u:dash.safe??dash.start
     return dash.end
   }
-  if(i<2&&u.rising>t&&!open(u.x,u.y))return u.landing
+  if(i<2&&u.rising>t)return echoLanding(u)
   if(i===1&&u.hammerDash&&!(u.stun>t+1/tickRate))return hammerPoint(u,t,Infinity)
   return sweepOrigin(u,i)
 }

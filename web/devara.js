@@ -17,8 +17,9 @@ import {open,travel} from './nav.js'
 import {destination} from './lu-bu.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {projectileStride,strideSamples} from './stride.js'
+import {boltCount,boltDelay,boltPower,boltShield,landingPower,echoLanding,nextBolt} from './millennium-echo.js'
 
-export const legacyDamage=(rank,magic)=>100+50*rank+.22*magic
+export {boltPower as legacyDamage}
 export const punchInterval=interval=>interval*.7
 
 const unit=e=>e.kind!=='tower'&&e.kind!=='base'
@@ -248,26 +249,33 @@ export function castDevara(g,u,i,{start,v,shift,hit,shield,color}){
   u.rising=landing
   u.indomitable=Math.max(u.indomitable||0,u.rising)
   u.busy=recovery;u.landing=start
-  const struck=new Set()
-  for(let j=0;j<5;j++)g.later(u,j*echoRise/5,()=>{
-    const enemies=g.enemies(u,echo.search/1000).filter(unit).sort((a,b)=>Number(!!b.hero)-Number(!!a.hero)||
-      Number(struck.has(a))-Number(struck.has(b))||dist(u,a)-dist(u,b))
-    const foe=enemies[0]
+  const cast=u.thunderCast
+  cast.struck=new Set()
+  cast.fired=0
+  cast.bolt=boltPower(rank,magic)
+  cast.blast=landingPower(rank,magic)
+  for(let j=0;j<boltCount;j++)g.later(u,boltDelay(j),()=>{
+    cast.fired++
+    const foe=nextBolt(g,u,cast.struck)
     if(!foe)return
-    struck.add(foe)
+    cast.struck.add(foe)
     g.effect('bolt',u,foe,color,.32)
-    if(hit(foe,1,0,0,false,legacyDamage(rank,magic))){
+    if(hit(foe,1,0,0,false,cast.bolt)){
       resolve(u,1)
-      u.shield+=160+80*rank+.025*(u.bonus?.health||0)
-      u.shieldUntil=g.time+2
+      // An early bolt must not shorten a still-active dash shield.
+      const until=u.shield?u.shieldUntil:0
+      u.shield+=boltShield(rank,u)
+      u.shieldUntil=Math.max(until,advanceTime(g.time,2))
     }
   })
   g.later(u,echoRise,()=>{
-    if(!open(u.x,u.y))Object.assign(u,u.landing)
+    cast.struck.clear()
+    const point=echoLanding(u)
+    if(point!==u)Object.assign(u,point)
     u.legacyUntil=advanceTime(landing,echo.legacy/1000)
     u.shotReady=recovery
     g.effect('thunder',u,u,color,.45,echoRadius).echo=true
-    for(const e of g.enemies(u,echoRadius))if(unit(e))hit(e,1,0,0,false,200+rank*100+.45*magic)
+    for(const e of g.enemies(u,echoRadius))if(unit(e))hit(e,1,0,0,false,cast.blast)
   })
 }
 

@@ -566,6 +566,8 @@ Turn on **Settings → Skills → Group aim on tap** to try to catch several vis
 
 For [Devara](heroes.md#devara), try **Q → E**. Hold Divine Judgment during Thunderblaze to aim from the dash landing. A small blue ring marks where the orb will start. A soldier can slow the orb and still walk out of the blast. The dotted paths show where visible units are expected to be when it explodes. **Hit in** includes the queue delay. If several heroes are in the circle, check their health bars for predicted damage.
 
+Hold **R**, drag **Millennium Echo** on touch or steer during the flight. The dashed blue ring shows lightning range and the smaller dashed ring marks the next likely target. The gold circle shows where the landing blast will hit if you stop steering now. **Return in** means you’re over a wall. The gold line leads back to the last open ground. The count includes visible enemies in the landing area. With **Lead moving targets** on, it uses their expected positions at landing.
+
 For [Sun Bin](heroes.md#sun-bin), Lead checks whether a hero, soldier or monster will catch the projectile. Time Bomb can aim past a blocker. With Group aim on, Time Lapse looks for a field that hits several heroes while keeping the selected hero inside. If nobody is in the normal search range, either setting lets a tap reach a visible hero with the outer edge of the field. Flash during the throw moves the launch point and preserves the direction.
 
 For [Xiao Qiao’s Blossoming Fan](heroes.md#xiao-qiao), Lead checks the outward and return passes separately. With Group aim on, a tap tries to keep both hits on your target while catching other heroes. Soldiers crossing the path can reduce later hits. After launch, walk or Flash to change where the fan returns.
