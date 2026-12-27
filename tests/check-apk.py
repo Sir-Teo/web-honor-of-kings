@@ -67,6 +67,8 @@ class CheckApk(unittest.TestCase):
 
     def test_module_exports_are_checked_with_their_package(self):
         module = {'control.js#source': dict(RECORD, package='1', sha256='b'*64)}
+        with self.assertRaisesRegex(ValueError, 'No APK source records'):
+            check_apk.source_index({}, module)
         index = check_apk.source_index({'a': RECORD}, module)
         self.assertEqual(index['1'][KEY], ('b'*64, 'control.js#source'))
         self.assertEqual(index['0'][KEY], (RECORD['sha256'], 'a'))

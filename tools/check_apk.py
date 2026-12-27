@@ -39,6 +39,8 @@ def check_crop(name, source):
 def source_index(manifest, exports=None):
     if not isinstance(manifest, dict):
         raise ValueError('Expected a JSON object in sources.json')
+    if not manifest:
+        raise ValueError('No APK source records found in sources.json')
     records = manifest
     if exports is not None:
         if not isinstance(exports, dict) or not exports or manifest.keys() & exports.keys():
@@ -64,8 +66,6 @@ def source_index(manifest, exports=None):
         if key in entries and entries[key][0] != digest:
             raise ValueError(f'Conflicting hashes for {entries[key][1]} and {name} in package {group}, key {key}')
         entries[key] = digest, name
-    if not packages:
-        raise ValueError('No APK source records found')
     return packages
 
 
