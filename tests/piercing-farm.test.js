@@ -6,7 +6,7 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {laneForecast,lastHitHint,laneContacts} from '../web/lane-impact.js'
 import {lanePlan} from '../web/bot-lane.js'
-import {qiaoContacts} from '../web/qiao-farm.js'
+import {laneSpellContacts} from '../web/lane-spells.js'
 import {lastHitGuide} from '../web/attack-hints.js'
 import {lastHitDamage} from '../web/strikes.js'
 import {tickRate,advanceTime} from '../web/match-clock.js'
@@ -508,12 +508,12 @@ test('Meteor Storm reserves only a selected soldier and releases it when the hit
   assert.equal(m.hp,36)
 })
 
-const forwardFan={x:1,y:0,distance:6}
+const forwardCast={x:1,y:0,distance:6}
 for(const [slot,name,at] of [[0,'Blossoming Fan',19],[1,'Honeysweet Breeze',17]]){
   test(name+' switches the bar, helmet and bot on release, leaving manual selection intact',()=>{
     const {g,u,a,m,other,step,forecast}=scene(106)
     a.ranks=[1,1,1]
-    assert.ok(g.cast(a,slot,forwardFan))
+    assert.ok(g.cast(a,slot,forwardCast))
     step(7)
     assert.equal(forecast().hp,m.hp)
     assert.equal(lastHitGuide(g)?.unit,m)
@@ -544,7 +544,7 @@ for(const [slot,name,at] of [[0,'Blossoming Fan',19],[1,'Honeysweet Breeze',17]]
   test(name+' ignores hidden targets, retired owners and protected soldiers',()=>{
     const {g,u,m,a,step,forecast}=scene(106)
     a.ranks=[1,1,1]
-    assert.ok(g.cast(a,slot,forwardFan))
+    assert.ok(g.cast(a,slot,forwardCast))
     step(8)
     assert.ok(forecast().hp<=0)
     const concealed=g.concealed.bind(g)
@@ -571,7 +571,7 @@ test('wind checks all six scans, spends one contact on immunity and keeps workin
     a.ranks=[1,1,1]
     m.hp=3000
     m.untargetableUntil=until
-    assert.ok(g.cast(a,1,forwardFan))
+    assert.ok(g.cast(a,1,forwardCast))
     step(12)
     const wind=g.warnings.find(w=>w.kind==='breeze')
     const expected=forecast().hp
@@ -589,7 +589,7 @@ test('wind checks all six scans, spends one contact on immunity and keeps workin
   const {g,a,m,step,forecast}=scene(106)
   a.ranks=[1,1,1]
   m.invulnerable=18/30
-  assert.ok(g.cast(a,1,forwardFan))
+  assert.ok(g.cast(a,1,forwardCast))
   step(10)
   assert.equal(forecast().hp,m.hp)
   step(12)
@@ -600,10 +600,10 @@ test('the turn can strike twice on one tick, but only one hit spends a defeated 
   for(const hp of [36,3000]){
     const {g,a,u,m,step,forecast}=scene(106,169,6,11.75)
     m.hp=hp
-    assert.ok(g.cast(a,0,forwardFan))
+    assert.ok(g.cast(a,0,forwardCast))
     step(26)
     const seen=a.fan.seen
-    const hits=qiaoContacts(g,u.team,12).get(m)
+    const hits=laneSpellContacts(g,u.team,12).get(m)
     assert.deepEqual(hits.map(h=>h.tick),hp===36?[7]:[7,7])
     const expected=forecast().hp
     assert.equal(seen.size,0)
@@ -621,13 +621,13 @@ test('a live return follows the catcher after displacement without repeating the
   for(const shift of [0,7]){
     const {g,a,m,u,step,forecast}=scene(106)
     m.hp=m.max
-    assert.ok(g.cast(a,0,forwardFan))
+    assert.ok(g.cast(a,0,forwardCast))
     step(24)
     const hp=m.hp
     assert.ok(hp<m.max&&a.fan.seen.has(m))
     const previews=new Map()
-    const trace=qiaoContacts(g,u.team,18,previews)
-    assert.equal(qiaoContacts(g,u.team,12,previews),trace)
+    const trace=laneSpellContacts(g,u.team,18,previews)
+    assert.equal(laneSpellContacts(g,u.team,12,previews),trace)
     assert.deepEqual(trace.get(m).map(h=>h.tick),[15])
     assert.equal(forecast().hp,hp)
     step(3)
@@ -650,7 +650,7 @@ test('a marching soldier can enter the last wind scan or walk clear without cons
     const {g,u,a,m,step,forecast}=scene(106)
     a.ranks=[1,1,1]
     m.hp=3000
-    assert.ok(g.cast(a,1,forwardFan))
+    assert.ok(g.cast(a,1,forwardCast))
     step(10)
     const start=m.y=toward?53.65:52.1
     m.speed=3.5
@@ -666,4 +666,203 @@ test('a marching soldier can enter the last wind scan or walk clear without cons
     step()
     assert.equal(m.hp,expected)
   }
+})
+
+for(const [slot,name,at] of [[0,'Scorching Barrage',20],[1,'Chaos Cinders',17]]){
+  test(name+' switches at the last possible arrow, including the HUD input tick',()=>{
+    const {g,u,a,m,other,step,forecast}=scene(142)
+    a.ranks=[1,1,1]
+    assert.ok(g.cast(a,slot,forwardCast))
+    step(5)
+    assert.equal(laneSpellContacts(g,u.team,20).size,0)
+    assert.equal(lastHitGuide(g)?.unit,m)
+    step(slot?1:2)
+    if(!slot){
+      // The outer lane can also take the nearby alternative.
+      assert.equal(lastHitHint(g,other),false)
+      assert.ok(!lastHitGuide(g))
+      other.y=53
+    }
+    assert.ok(g.fireballs.every(p=>p.launched))
+    const seed=g.seed
+    const previews=new Map()
+    assert.equal(lastHitHint(g,m,previews),false)
+    assert.equal(lastHitGuide(g,g.attackReach(),previews)?.unit,other)
+    if(!slot){
+      assert.equal(forecast().hp,m.hp)
+      assert.equal(lanePlan(g,u,m).target,m)
+      step()
+    }
+    assert.ok(forecast().hp<=0)
+    assert.equal(lanePlan(g,u,m).target,other)
+    g.input.attackMode='minion'
+    assert.equal(g.attackTarget(),other)
+    g.input.hover=m
+    assert.equal(g.attackTarget(),m)
+    assert.equal(g.seed,seed)
+    g.input.hover=null
+    g.attack(u,g.attackTarget())
+    step(slot?10:11)
+    assert.equal(m.hp,36)
+    step()
+    assert.equal(m.hp,0)
+    step(3)
+    assert.equal(other.hp,0)
+    assert.ok(g.fx.some(f=>f.lastHit&&f.text==='+54g'))
+  })
+
+  test(name+' persists after defeat, ignores retired casters and preserves hidden or protected troops',()=>{
+    const {g,u,a,m,step,forecast}=scene(142)
+    a.ranks=[1,1,1]
+    assert.ok(g.cast(a,slot,forwardCast))
+    step(9)
+    assert.ok(forecast().hp<=0)
+    const concealed=g.concealed.bind(g)
+    g.concealed=(e,team)=>e===m&&team===u.team||concealed(e,team)
+    assert.equal(forecast().hp,m.hp)
+    g.concealed=concealed
+    for(const [unit,key,value] of [[a,'retired',true],[m,'teleportGuards',1],[m,'invulnerable',2],[m,'untargetableUntil',2],[m,'shroud',1]]){
+      const old=unit[key]
+      unit[key]=value
+      assert.equal(forecast().hp,m.hp,key)
+      assert.equal(unit[key],value)
+      unit[key]=old
+    }
+    g.hurt(m,a,1e6,true,true)
+    assert.ok(forecast().hp<=0)
+    step(at-9)
+    assert.equal(m.hp,0)
+  })
+}
+
+test('split fireball impacts share repeat damage, preserve earlier hits and cap Burning at ten',()=>{
+  const d=Math.sqrt(32)
+  const {g,u,a,m,step,forecast}=scene(142,169,d,d)
+  Object.assign(m,{hp:4500,burning:8,burningUntil:1})
+  assert.ok(g.cast(a,0,{x:1,y:0,distance:d}))
+  step(8)
+  const {power,burn}=g.fireballs[0]
+  a.magic+=200
+  const hits=laneSpellContacts(g,u.team,12).get(m)
+  assert.deepEqual(hits.map(h=>h.tick),[11,11,11,12,12])
+  assert.deepEqual(hits.map(h=>h.power),[8,9,10,10,10].map((n,i)=>power*(i?.3:1)+burn*n))
+  const expected=forecast().hp
+  assert.equal(m.burning,8)
+  assert.equal(a.blaze||0,0)
+  assert.ok(g.fireballs.every(p=>!p.seen.size&&!p.struck.size))
+  step(11)
+  assert.equal(m.burning,10)
+  assert.ok(g.fireballs[0].struck.has(m))
+  assert.equal(g.fireballs.filter(p=>p.seen.has(m)).length,3)
+  const remaining=laneSpellContacts(g,u.team,4).get(m)
+  assert.deepEqual(remaining.map(h=>h.power),hits.slice(3).map(h=>h.power))
+  assert.ok(Math.abs(forecast().hp-expected)<1e-7)
+  step()
+  assert.ok(Math.abs(m.hp-expected)<1e-7)
+  assert.equal(forecast().hp,m.hp)
+})
+
+test('a soldier lets the volley through, a visible hero stops it, and either can detonate the orb',()=>{
+  for(const slot of [0,1])for(const heroBlock of [false,true]){
+    const {g,u,a,m,minion,step,forecast}=scene(142)
+    a.ranks=[1,1,1]
+    const block=heroBlock?g.makeHero(hero(166),1,1):minion(53,50,4000)
+    if(heroBlock){g.heroes.push(block);g.units.push(block)}
+    Object.assign(block,{x:53,y:50,hp:4000,max:4000,revealed:3})
+    assert.ok(g.cast(a,slot,forwardCast))
+    step(8)
+    const visible=forecast().hp
+    assert.equal(visible<=0,!heroBlock&&!slot)
+    const concealed=g.concealed.bind(g)
+    g.concealed=(e,team)=>e===block&&team===u.team||concealed(e,team)
+    assert.ok(forecast().hp<=0)
+    g.concealed=concealed
+    step(12)
+    assert.equal(m.hp,Math.max(0,visible))
+    assert.ok(block.hp<4000)
+  }
+})
+
+test('all six vortex pulses drift through new arrivals and never replay a spent scan',()=>{
+  const {g,u,a,m,minion,step,forecast}=scene(142)
+  a.ranks=[1,1,1]
+  m.hp=4000
+  const late=minion(59.9,50,4000)
+  assert.ok(g.cast(a,1,forwardCast))
+  step(6)
+  const trace=laneSpellContacts(g,u.team,90)
+  assert.deepEqual(trace.get(m).map(h=>h.tick),[11,26,41,56,71,86])
+  assert.deepEqual(trace.get(late).map(h=>h.tick),[86])
+  assert.equal(m.stun,0)
+  assert.equal(g.cinders.length,0)
+  assert.equal(g.fireballs[0].x,a.x)
+  for(let i=0;i<6;i++){
+    if(i)step(3)
+    const before=m.hp
+    const expected=forecast().hp
+    assert.ok(expected<before)
+    assert.equal(m.burning||0,i)
+    if(i)assert.equal(g.cinders[0].ticks,i)
+    step(i?11:10)
+    assert.equal(m.hp,before)
+    assert.equal(late.hp,4000)
+    step()
+    assert.ok(Math.abs(expected-m.hp)<1e-7)
+    assert.equal(forecast().hp,m.hp)
+  }
+  assert.ok(late.hp<4000)
+  assert.equal(late.stun,0)
+  assert.equal(laneSpellContacts(g,u.team,15).size,0)
+})
+
+test('the direct stun and splash slow change which marching soldiers stay for the next pulse',()=>{
+  const {g,u,a,m,minion,step}=scene(142)
+  a.ranks=[1,1,1]
+  m.hp=4000
+  assert.ok(g.cast(a,1,forwardCast))
+  step(16)
+  const splash=minion(55.25,50.84,4000)
+  const bait=g.add(0,'minion',{x:55.25,y:55},4000,0,1)
+  Object.assign(bait,{lane:u.lane,speed:0})
+  m.speed=splash.speed=3.5
+  g.bot=(e,dt)=>{if(e===m||e===splash)Match.prototype.bot.call(g,e,dt)}
+  const trace=laneSpellContacts(g,u.team,16)
+  for(const e of [m,splash]){
+    assert.deepEqual(trace.get(e).map(h=>h.tick),[1,16])
+    assert.equal(e.stun,0)
+    assert.ok(!e.cinderSlow)
+    assert.equal(e.hp,4000)
+  }
+  step()
+  assert.ok(m.stun>g.time)
+  assert.equal(splash.stun,0)
+  assert.ok(splash.cinderSlow>g.time)
+  step(15)
+  assert.equal(m.y,50)
+  assert.ok(splash.y>52)
+  for(const e of [m,splash])assert.equal(e.burning,2)
+})
+
+test('a fan can clear the first interceptor before the incoming orb chooses its center',()=>{
+  const {g,u,a,m,minion,step,forecast}=scene(142)
+  a.ranks=[1,1,1]
+  m.hp=4000
+  const blocker=minion(53,50,36)
+  const fan=Object.assign(g.makeHero(hero(106),0,1),{x:51,y:50})
+  g.heroes.push(fan)
+  g.units.push(fan)
+  assert.ok(g.cast(a,1,forwardCast))
+  assert.ok(g.cast(fan,0,forwardCast))
+  step(8)
+  const trace=laneSpellContacts(g,u.team,12)
+  assert.deepEqual(trace.get(blocker).map(h=>h.kind),['fan'])
+  assert.deepEqual(trace.get(m).map(h=>[h.tick,h.kind]),[[9,'fan'],[9,'fire']])
+  const expected=forecast().hp
+  assert.equal(blocker.hp,36)
+  assert.equal(fan.fan.seen.size,0)
+  assert.equal(g.cinders.length,0)
+  step(9)
+  assert.equal(blocker.hp,0)
+  assert.equal(g.cinders[0].first,m)
+  assert.ok(Math.abs(expected-m.hp)<1e-7)
 })

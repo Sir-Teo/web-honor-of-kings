@@ -58,6 +58,15 @@ export const beamShield=u=>850+450*(u.ranks[2]-1)+.88*(u.magic||0)
 export const cinderSlow=u=>.3+.06*(u.ranks[1]-1)
 export const burnPerStack=u=>10+(u.level-1)*10/14+.02*(u.magic||0)
 
+// Burning belongs to the target. Separate casts share the stack count
+// but each cast keeps the bonus damage it had at launch.
+export function addBurning(e,at,burn){
+  const stacks=e.burningUntil>at?e.burning:0
+  e.burning=Math.min(10,stacks+1)
+  e.burningUntil=advanceTime(at,3)
+  return stacks*burn
+}
+
 export function castAngela(g,u,i,{start,v,aim,range,hit,shield}){
   const power=flameDamage(u,i),t=g.time
   if(i===2){

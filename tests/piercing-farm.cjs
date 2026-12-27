@@ -5,7 +5,7 @@ const webgl=process.env.WEBGL==='1'
 async function check(browser,width,height,id,variant){
   const wukong=id===167,arthur=id===166
   const melee=['swing','arc','follow'].includes(variant)
-  const touch=width<1000,spell=id===106||id===174||id===109||id===193,tempest=variant==='tempest'
+  const touch=width<1000,spell=[142,106,174,109,193].includes(id),tempest=variant==='tempest'
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
   p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
@@ -17,7 +17,7 @@ async function check(browser,width,height,id,variant){
   await p.route('**/game.js',async route=>{
     const response=await route.fetch()
     const body=(await response.text()).replace('matchTeams(pick,pool)',
-      '[[169,'+id+','+(arthur?193:166)+',184,'+(wukong?193:167)+'],[118,152,153,105,142]].map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
+      '[[169,'+id+','+(arthur?193:166)+',184,'+(wukong?193:167)+'],[118,152,153,105,'+(id===142?106:142)+']].map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
     await route.fulfill({response,body})
   })
   await p.route('**/battle.js',async route=>{
@@ -72,7 +72,8 @@ async function check(browser,width,height,id,variant){
     return {white,labels,desc:document.querySelector('#lastHit').getAttribute('aria-description'),
       flying:game.shots.filter(s=>s.thunder).length+game.strafes.length+game.feathers.filter(f=>!f.hand).length+
         game.oakBolts.length+game.dajiShots.filter(s=>!s.drawing).length+Number(ally.blade?.x!=null)+
-        Number(ally.fan?.x!=null)+game.warnings.filter(w=>w.kind==='breeze'&&w.strike?.u===ally).length}
+        Number(ally.fan?.x!=null)+Number(game.fireballs.some(p=>p.launched&&p.u===ally))+
+        game.warnings.filter(w=>w.kind==='breeze'&&w.strike?.u===ally).length}
   },n)
   const capture=async name=>{
     if(process.env.CAPTURE)await p.screenshot({path:'.work/farm-'+name+'-'+width+'.png'})
@@ -132,14 +133,14 @@ async function check(browser,width,height,id,variant){
       }
       return game.cast(ally,variant==='slam'?2:1,{x:1,y:0})
     },variant))
-  }else if(spell)assert.ok(await p.evaluate(i=>game.cast(ally,i,{x:1,y:0,distance:6}),Number(tempest||variant==='breeze')))
+  }else if(spell)assert.ok(await p.evaluate(i=>game.cast(ally,i,{x:1,y:0,distance:6}),Number(tempest||variant==='breeze'||variant==='cinders')))
   else await p.evaluate(()=>game.attack(ally,primary))
   let info=await step(1)
   assert.equal(info.flying,0)
   if(!wukong&&!arthur&&!melee||variant==='slam'){
     assert.equal(info.white,2,JSON.stringify(info))
     assert.deepEqual(info.labels,['Last hit · 63g'])
-    if(id===106){
+    if(id===106||id===142){
       assert.equal(info.desc,'Last hit ready · 63 gold')
       await capture('before')
     }
@@ -154,6 +155,15 @@ async function check(browser,width,height,id,variant){
   }else{
     for(let i=0;i<8&&!info.flying;i++)info=await step(spell?3:1)
     assert.equal(info.flying,1)
+    if(id===142){
+      // The next tap takes nine ticks. The orb lands on tick 17,
+      // the accelerating volley on tick 20. Fire wins a tied tick.
+      if(variant==='barrage')info=await step(3)
+      assert.equal(info.white,2)
+      assert.equal(info.desc,'Last hit ready · 63 gold')
+      info=await step(1)
+      assert.ok(await p.evaluate(()=>caster.hp===38))
+    }
   }
   assert.equal(info.white,1,JSON.stringify(info))
   if(variant==='arc'){
@@ -194,7 +204,10 @@ async function check(browser,width,height,id,variant){
     const swords=webgl?[[844,390,166,'whirl']]:[[320,568,166,'whirl'],[1280,720,166,'seal'],[390,844,166,'charge']]
     const swings=webgl?[[844,390,123,'arc']]:[[320,568,117,'swing'],[390,844,193,'follow'],[1280,720,105,'arc']]
     const qiao=webgl?[[844,390,106,'fan'],[896,414,106,'breeze']]:[[320,568,106,'fan'],[1280,720,106,'breeze']]
-    const cases=process.env.QIAO?qiao:process.env.MELEE?swings:process.env.ARTHUR?swords:process.env.WUKONG?staff:process.env.KAIZER?blades:screens.concat(blades,staff,swords,swings,qiao)
+    const angela=webgl?[[844,390,142,'barrage'],[896,414,142,'cinders']]:[[320,568,142,'barrage'],[1280,720,142,'cinders']]
+    const groups={ANGELA:angela,QIAO:qiao,MELEE:swings,ARTHUR:swords,WUKONG:staff,KAIZER:blades}
+    const selected=Object.keys(groups).find(key=>process.env[key])
+    const cases=selected?groups[selected]:screens.concat(blades,staff,swords,swings,qiao,angela)
     for(const args of cases)await check(browser,...args)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

@@ -91,7 +91,7 @@ import {tapJudgment} from './judgment-aim.js'
 import {castDevara,thunderRange,advanceJudgment,advanceThunder,thunderAttack,advanceThunderAttack,advanceThunderWaves,landThunder,inPunchRange,punchInterval} from './devara.js'
 import {beamAim,evadeBeam} from './bot-beam.js'
 import {expireBeam} from './beam.js'
-import {castAngela,advanceFire,burnPerStack} from './angela.js'
+import {castAngela,advanceFire,burnPerStack,addBurning} from './angela.js'
 import {castDian,advanceDian,leapTarget,leapFacing,chargeRange as dianReach,beginCleave,outburstHeal,furyDamage} from './dian-wei.js'
 import {castKaizer,beginTempest,advanceTempest,advanceBlade,armorBlock,kaizerFlatMove,tempestReach} from './kaizer.js'
 import {leaveSweep,brandReach} from './kaizer-motion.js'
@@ -2011,10 +2011,7 @@ export class Match{
       }
       if(slow&&!(e.indomitable>this.time))e.slow=Math.max(e.slow,this.time+slow*controlDuration(e,this.time))
       if(id===142){
-        const stacks=e.burningUntil>this.time?e.burning:0
-        damage+=stacks*burnPower
-        e.burning=Math.min(10,stacks+1)
-        e.burningUntil=advanceTime(this.time,3)
+        damage+=addBurning(e,this.time,burnPower)
         if(u.life===castLife&&u.hp){
           u.blaze=u.blazeUntil>this.time?Math.min(10,u.blaze+1):1
           u.blazeUntil=e.burningUntil
