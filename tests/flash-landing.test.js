@@ -315,3 +315,136 @@ test('a Flash warning counts only spear passes after immunity ends',()=>{
   h.immune=1
   assert.equal(flashThreat(g,inside),undefined)
 })
+
+function thunderScene(y,enhanced,legacy,relay=false){
+  const scene=meleeScene(537,7),{g,h,u}=scene
+  function ally(y,i){
+    const a=g.makeHero(hero(117),h.team,i)
+    Object.assign(a,{x:49,y,revealed:10})
+    g.units.push(a)
+    g.heroes.push(a)
+    return a
+  }
+  const v=ally(50,1)
+  if(relay)ally(51,2)
+  h.y=y
+  Object.assign(u,{baseSpeed:0,thunderHit:enhanced?3:0,legacyUntil:legacy?3:0})
+  g.attack(u,v)
+  return scene
+}
+
+test('Flash checks both sides of the visible lightning wave and preserves its hit list',()=>{
+  for(const clear of [false,true]){
+    const {g,h,step}=thunderScene(clear?50:54,true,false)
+    const dir=clear?south:north,point=flashLanding(h,dir)
+    for(let i=0;i<7;i++)step()
+    assert.equal(flashThreat(g,point),undefined)
+    step()
+    const wave=g.thunderWaves[0],seen=[...wave.seen],age=wave.age
+    const cue=flashThreat(g,point)
+    assert.equal(cue.label,clear?'Clears lightning wave':'In lightning wave')
+    assert.equal(cue.at,12/30)
+    assert.equal(wave.age,age)
+    assert.deepEqual([...wave.seen],seen)
+    assert.ok(g.useCommon(h,dir))
+    const hp=h.hp
+    while(g.time<cue.at){assert.equal(h.hp,hp);step()}
+    assert.equal(h.hp===hp,clear)
+    if(!clear){
+      assert.ok(wave.seen.has(h))
+      assert.equal(flashThreat(g,flashLanding(h,south)),undefined)
+    }
+  }
+})
+
+test('escaping the wave still warns about a later physical Legacy bounce',()=>{
+  const {g,h,step}=thunderScene(50,true,true)
+  for(let i=0;i<8;i++)step()
+  const point=flashLanding(h,south)
+  h.immune=1
+  assert.equal(flashThreat(g,point).label,'Clears lightning wave')
+  h.immune=0
+  h.shroud=1
+  const cue=flashThreat(g,point)
+  assert.deepEqual(cue,{label:'In Echo chain',at:14/30,clear:false})
+  assert.deepEqual(landingGuide(g,point).labels,['In Echo chain · '+impactCountdown(cue.at,g.time)])
+  assert.ok(g.useCommon(h,south))
+  const hp=h.hp
+  while(g.time<cue.at){assert.equal(h.hp,hp);step()}
+  assert.ok(h.hp<hp)
+})
+
+test('Flash reevaluates queued Echo links after the main bolt and never revisits a struck hero',()=>{
+  for(const clear of [false,true]){
+    const {g,h,u,step}=thunderScene(clear?52:56,false,true,true)
+    const dir=clear?south:north,point=flashLanding(h,dir)
+    for(let i=0;i<14;i++)step()
+    const before=flashThreat(g,point)
+    step()
+    assert.equal(g.shots.some(s=>s.thunder),false)
+    const job=g.queue.find(j=>j.fn.echo),seen=job.fn.echo.seen
+    assert.equal(seen.size,2)
+    h.untargetableUntil=19/30
+    const cue=flashThreat(g,point)
+    assert.deepEqual(cue,before)
+    assert.deepEqual(cue,{label:clear?'Clears Echo':'In Echo chain',at:19/30,clear})
+    assert.equal(seen.size,2)
+    h.untargetableUntil=20/30
+    assert.equal(flashThreat(g,point),undefined)
+    h.untargetableUntil=0
+    u.life++
+    assert.equal(flashThreat(g,point),undefined)
+    u.life--
+    assert.ok(g.useCommon(h,dir))
+    const hp=h.hp
+    while(g.time<cue.at){assert.equal(h.hp,hp);step()}
+    assert.equal(h.hp===hp,clear)
+    if(!clear){
+      assert.ok(seen.has(h))
+      assert.equal(flashThreat(g,flashLanding(h,south)),undefined)
+    }
+  }
+})
+
+test('a released Devara bolt follows Flash and keeps its primary out of the wave and Echo',()=>{
+  for(const enhanced of [false,true]){
+    const {g,u,h,step}=meleeScene(537,7)
+    Object.assign(u,{baseSpeed:0,legacyUntil:3,thunderHit:enhanced?3:0})
+    g.attack(u,h)
+    for(let i=0;i<9;i++)step()
+    const point=flashLanding(h,south)
+    const cue=flashThreat(g,point)
+    assert.equal(cue.label,'Still targeted')
+    assert.ok(cue.locked)
+    assert.deepEqual(landingGuide(g,point).labels,['Still targeted'])
+    h.immune=1
+    assert.equal(!!flashThreat(g,point),enhanced)
+    h.immune=0
+    h.invulnerable=1
+    assert.equal(flashThreat(g,point),undefined)
+    h.invulnerable=0
+    assert.ok(g.useCommon(h,south))
+    const hp=h.hp
+    while(g.time<cue.at){assert.equal(h.hp,hp);step()}
+    assert.ok(h.hp<hp)
+  }
+})
+
+test('lightning landing checks honor team vision, warning settings and Recall cancellation',()=>{
+  const {g,h,u,step}=thunderScene(56,false,true)
+  for(let i=0;i<9;i++)step()
+  const point=flashLanding(h,north)
+  h.recall=g.time+.05
+  assert.equal(flashThreat(g,point).label,'In Echo chain')
+  g.settings.shotWarnings=false
+  assert.equal(flashThreat(g,point),undefined)
+  assert.equal(flashThreat(g,point,h).label,'In Echo chain')
+  g.settings.shotWarnings=true
+  Object.assign(u,{revealed:0,hiddenUntil:2})
+  assert.equal(flashThreat(g,point),undefined)
+  u.revealed=10
+  h.y=52
+  assert.equal(flashThreat(g,flashLanding(h,south)),undefined)
+  h.recall=0
+  assert.equal(flashThreat(g,flashLanding(h,south)).label,'Clears Echo')
+})

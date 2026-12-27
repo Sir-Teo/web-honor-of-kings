@@ -2,6 +2,9 @@ import {vaultRisk} from './vault-danger.js'
 import {excaliburImpact} from './excalibur-danger.js'
 import {flashDash} from './dash-danger.js'
 import {meleeLanding} from './melee-threats.js'
+import {waveContact,echoContact} from './thunder-contacts.js'
+import {homingWait} from './projectiles.js'
+import {targetable} from './targeting.js'
 import {flashShot} from './shot-danger.js'
 import {flashBomb} from './bomb-safety.js'
 import {flashPiercing} from './piercing-danger.js'
@@ -9,13 +12,43 @@ import {judgmentImpact} from './judgment.js'
 import {blastProtected,flashTooLate} from './blast-danger.js'
 import {spellLanding} from './ground-danger.js'
 import {inSight} from './vision.js'
-import {impactCountdown} from './match-clock.js'
+import {impactCountdown,impactTime} from './match-clock.js'
 import {fanPath,fanArrival} from './fan-contacts.js'
 import {beamHits,beamGap,pulsesLeft,pulseAt} from './beam.js'
 import {whirlContacts} from './whirl-contacts.js'
 import {spinFrames,spinPower,visibleSpin,exposedToSpin,physicalSpinFrames,spinExposure} from './spin-contacts.js'
 import {fireLaneHit,barrageHits} from './barrage-contacts.js'
 import {cinderContact,cinderFrames,cinderHits} from './cinder-contacts.js'
+
+// A visible bolt follows its lock, but its wave and each Legacy bounce
+// can hit different bodies after Flash. Recheck both before calling it safe.
+function flashThunder(g,h,point,consider,compare){
+  const t=g.time
+  const visible=(p,u)=>u.team!==h.team&&!u.retired&&!g.concealed(u,h.team)&&inSight(g,p,h.team,h)
+  const exposed=hit=>hit?.power>0&&!(h.invulnerable>hit.at||!hit.magic&&h.immune>hit.at)?hit.at:undefined
+  function chain(shot,at,from,seen){
+    const first=p=>exposed(echoContact(g,h,shot,at,h.team,from,seen,Infinity,p))
+    compare('Echo','In Echo chain',first(),first(point))
+  }
+  // A queued link survives the disappearance of the original bolt.
+  for(const job of g.queue){
+    const arc=job.fn.echo
+    if(arc&&job.life===job.u.life&&visible(arc.from,job.u))
+      chain(arc.shot,impactTime(t,job.at-t),arc.from,arc.seen)
+  }
+  for(const p of g.thunderWaves){
+    const first=pos=>exposed(waveContact(g,h,p,visible,pos))
+    compare('lightning wave','In lightning wave',first(h),first(point))
+  }
+  for(const s of g.shots){
+    if(!s.thunder||s.done||s.launch||!visible(s,s.u)||!targetable(s.v,impactTime(t,0),s.life))continue
+    if(s.v===h){
+      const at=impactTime(t,homingWait(s,t,point))
+      if(!(h.invulnerable>at)&&(!(h.immune>at)||s.bonus>0))
+        consider({label:'Still targeted',locked:true,at,clear:false})
+    }else if(s.legacy)chain(s,impactTime(t,homingWait(s,t)))
+  }
+}
 
 // Compare the current position with the reachable landing. Flash cancels
 // Recall. Only an actual hit before the return warrants a "Clears" cue.
@@ -26,6 +59,7 @@ function movingSpells(g,h,point,consider){
     else if(before!=null&&(!h.recall||h.recall>=before-1e-8))
       consider({label:'Clears '+name,at:before,clear:true})
   }
+  if(g.heroes.some(u=>u.team!==h.team&&u.hero.id===537))flashThunder(g,h,point,consider,compare)
   // A locked orb already has a ground warning. Until then Flash can
   // change which body slows it, including a change of blast time.
   for(const p of g.judgments){

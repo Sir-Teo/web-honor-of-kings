@@ -1,11 +1,12 @@
 import {thunderSlices,echoTarget,echoDelay,echoLimit,echoDamage} from './devara.js'
 import {coversStrike} from './strike-shapes.js'
 import {targetable} from './targeting.js'
+import {dist} from './kits.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 
 // The primary bolt has a separate lock. Its released wave keeps travelling
 // along the original direction, widening in Legacy and striking each unit once.
-export function waveContact(g,h,p,visible){
+export function waveContact(g,h,p,visible,point=h){
   const {origin,dir,wave}=p
   let last=p.age
   if(!h.hp||h.retired||p.seen.has(h))return
@@ -22,7 +23,7 @@ export function waveContact(g,h,p,visible){
     if(age+1e-6<wave.launch)continue
     let hit=false
     if(targetable(h,at))thunderSlices(wave,last,age,(lo,hi,width)=>{
-      if(coversStrike({lo,hi,width},origin,dir,h))hit=true
+      if(coversStrike({lo,hi,width},origin,dir,point))hit=true
     })
     if(hit)return {at,u:p.u,source:p,power:.75*p.bonus,magic:true,secondary:true}
     last=age
@@ -31,16 +32,22 @@ export function waveContact(g,h,p,visible){
 
 // The first arc lands with the locked bolt. Later links run as queued
 // effects and keep their own origin even after the primary disappears.
-export function echoContact(g,h,shot,at,team,from=shot.v,struck,until=Infinity){
+export function echoContact(g,h,shot,at,team,from=shot.v,struck,until=Infinity,landing){
   const t=g.time
   if(g.concealed(from,team))return
   if(!struck&&(from.kind==='tower'||from.kind==='base'||
      !targetable(from,advanceTime(t,1/tickRate),shot.life)||from.recall>t&&from.recall<at-1e-8))return
   const seen=new Set(struck??[from])
   if(seen.has(h))return
-  const visible=e=>!g.concealed(e,team)&&!(e.recall>t&&e.recall<at-1e-8)
+  // Keep unit identity and tie order intact. Flash cancels only the
+  // moving hero's Recall. Eligibility can change between bounces.
+  const scene=Object.create(g)
+  const position=landing&&(e=>e===h?landing:e)
+  const margin=landing?dist(h,landing):0
+  const visible=e=>!g.concealed(e,team)&&(landing&&e===h||!(e.recall>t&&e.recall<at-1e-8))
   while(seen.size<echoLimit&&at<=until+1e-8){
-    from=echoTarget(g,shot.u,from,seen,visible)
+    scene.time=at
+    from=echoTarget(scene,shot.u,from,seen,visible,position,margin)
     if(!from)return
     if(from===h)return {at,u:shot.u,source:shot,power:echoDamage(shot.damage),secondary:true}
     seen.add(from)
