@@ -5,7 +5,7 @@ import {matchClock,tickRate,matchSecond,normalBatch,tenthsLeft} from './match-cl
 import {loadingScreen} from './loading.js'
 import {openingCheer,updateCheer} from './loading-cheer.js'
 import {statusStrip} from './status-ui.js'
-import {requestSkill,pendingCast,cancelCastRequest,skillWait} from './skill-buffer.js'
+import {requestSkill,pendingCast,cancelCastRequest,skillWait,skillDelay} from './skill-buffer.js'
 import {attacker} from './recap.js'
 import {needsDew} from './dew.js'
 import {inSight} from './vision.js'
@@ -310,10 +310,17 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   // Pointer events already handle the gesture, including taps on bars.
   overlay.addEventListener('click',e=>e.preventDefault(),{signal})
   const statuses=statusStrip(root,g,signal)
-  function updateStatuses(){
+  let lastCastPrompt
+  function touchPrompt(){
+    if(aimOwner==null||desktop()||g.input.cancel)return
+    if(previewSlot===3)return {text:heldLock(3)}
+    return delayHint(previewSlot,'Release')
+  }
+  function updateStatuses(prompt){
+    lastCastPrompt=prompt
     statuses.update({
       movement:desktop()?bindings.move:'Steer',
-      castLock:aimOwner!=null&&!desktop()&&!g.input.cancel&&heldLock(previewSlot)
+      castLock:prompt?.text,queueSlot:prompt?.queueSlot
     })
   }
   const precision=precisionControl(g,view,$('#attack'),wheel,beforeAction,()=>portraits.cancelPresses())
@@ -363,7 +370,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }else if(owner==null&&g.tapPortrait(target))feedback.press('basic')
   }
   let previewSlot,gesture=null,shownCast=null,liftedMove=null,smiteTap=null
-  let adjustWheel,castTouch,castDragged,castGuard,cancelState,learning,lockNotice,commonNotice
+  let adjustWheel,castTouch,castDragged,castGuard,cancelState,learning,lockNotice,commonNotice,skillNotice
   let cancelBox,shownQueue=null
   const cancelButton=$('#cancelQueued'),keyHints=$('#keys')
   // A command can cross the automatic upgrade deadline, either during
@@ -436,7 +443,15 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         }
       }
     }else{
-      requestSkill(g,i,aim,target,same?shownCast:null,move)
+      skillNotice=null
+      if(!requestSkill(g,i,aim,target,same?shownCast:null,move)){
+        const delay=skillDelay(g,i)
+        if(delay&&!delay.queue){
+          const reason=skillCostHint(i)||delay.reason
+          skillNotice={i,reason,until:g.time+1}
+        }
+        nextHud=0
+      }
     }
   }
   const casting=i=>castMode(settings,pick.id,i)
@@ -447,6 +462,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     castHint(i)
   }
   function startPreview(i,tap){
+    skillNotice=null
     showQueuedCancel(null)
     g.input.previewAt=g.time
     // A drag can reveal Cancel before the next HUD refresh. Retire the
@@ -1785,16 +1801,28 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const reason=blocked(action,i)
     return reason&&(castLockHint(p,g.time,action)||reason)
   }
+  function skillCostHint(i){
+    if(skillForm(p,i,g.time)?.mode)return ''
+    return p.cd[i]>g.time?'Cooling down':p.mana<pick.cost[i]?'Not enough mana':''
+  }
+  function delayHint(i,confirm){
+    const delay=skillDelay(g,i)
+    if(!delay)return
+    const cost=skillCostHint(i)
+    if(cost)return {text:cost}
+    if(!delay.queue)return {text:delay.wait?delay.reason+' · Locked '+delay.wait:heldLock(i)||delay.reason}
+    if(g.input.castError)return {text:g.input.castError}
+    const landing=i===2&&p.star?.returning?' for landing':''
+    return {queueSlot:i,text:confirm+' to queue'+landing+(delay.wait?' · '+delay.wait:'')}
+  }
   function castHint(i){
-    const ready=i===3?p.commonReady:p.cd[i]
     const form=i<3?skillForm(p,i,g.time):undefined
-    const reason=heldLock(i)||
-      (form?.mode?null:ready>g.time?'Cooling down':i<3&&p.mana<pick.cost[i]?'Not enough mana':g.input.castError)||
-      (i===3&&common==='flash'&&!flashLanding(p,g.input.preview)?'No room to Flash':'')
-    const name=i===3?(common==='smite'&&p.jungle?'Smite Aura':spell.name):skillTitle(pick,i,form)
     const confirm=aimOwner==='click'?'Left-click':'Release'
-    const action=form?.action??(form?.mode==='sweep'&&p.star.returning?'queue for landing':
-      g.input.skillIndicator?.approach!=null?'approach and cast':'cast')
+    const reason=i===3?heldLock(i)||(p.commonReady>g.time?'Cooling down':g.input.castError)||
+      (common==='flash'&&!flashLanding(p,g.input.preview)?'No room to Flash':''):
+      delayHint(i,confirm)?.text||skillCostHint(i)||(!form?.mode&&g.input.castError)
+    const name=i===3?(common==='smite'&&p.jungle?'Smite Aura':spell.name):skillTitle(pick,i,form)
+    const action=form?.action??(g.input.skillIndicator?.approach!=null?'approach and cast':'cast')
     const timer=p.chargingAt!=null?'Auto in '+chargeRemaining(p,g.time)+' · ':''
     const warning=g.input.collision?'Short landing · ':timer
     const where=onMap(i)?(mapMouse?'Minimap':'Aim on field or map'):name
@@ -1938,7 +1966,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
     if(!recapOpen()&&picker.hidden&&!calls.open&&aimOwner==null){
       // F3 pins the current list, even between the regular HUD refreshes.
-      if(k==='f3'&&!e.repeat)updateStatuses()
+      if(k==='f3'&&!e.repeat)updateStatuses(touchPrompt())
       if(statuses.key(k,e.repeat)){
         e.preventDefault()
         return
@@ -2642,10 +2670,12 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     // effect strip on each charge tick and once more on release or cancel.
     const chargeTick=p.oak||p.chargingAt!=null?g.time:null
     const approaching=g.input.cancel?null:g.input.skillIndicator?.approach??(g.input.order?.skill!=null?g.input.order:null)
-    if(now>=nextHud||effectsChanged||attackChanged||chargeTick!==lastChargeTick||approaching!==lastApproach){
+    const prompt=touchPrompt()
+    const promptChanged=prompt?.text!==lastCastPrompt?.text||prompt?.queueSlot!==lastCastPrompt?.queueSlot
+    if(now>=nextHud||effectsChanged||attackChanged||chargeTick!==lastChargeTick||approaching!==lastApproach||promptChanged){
       lastChargeTick=chargeTick
       lastApproach=approaching
-      updateStatuses()
+      updateStatuses(prompt)
     }
     const second=matchSecond(g.time)
     // A change of aim or vision must retire the old forecast in the
@@ -2659,7 +2689,16 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     // one tick. Keep the held caption on the same frame as the button.
     const aimingCommon=aimOwner!=null&&previewSlot===3&&!g.input.cancel
     const commonHint=aimingCommon&&(common==='cleanse'||common==='stun'||common==='intimidate')&&commonButton.dataset.damage
-    const aimForecast=lostAim||shotHint||itemHint||smiteError||commonHint||(heldSkill?.dataset.block?heldSkill.dataset.aidHint:undefined)
+    // A compact or paged effects strip can hide the instruction. Keep it
+    // readable in the field caption only when the strip has no text.
+    const delay=heldSkill&&prompt?.text&&!$('#buffs .caption[data-effect="castLock"]')&&prompt.text
+    if(skillNotice){
+      const {i,reason,until}=skillNotice
+      const block=skillDelay(g,i)
+      if(!p.hp||g.time>=until||!block||block.queue||(skillCostHint(i)||block.reason)!==reason)skillNotice=null
+    }
+    const failed=skillNotice&&'Cast blocked · '+skillNotice.reason
+    const aimForecast=lostAim||delay||failed||shotHint||itemHint||smiteError||commonHint||(heldSkill?.dataset.block?heldSkill.dataset.aidHint:undefined)
     const channeling=p.teleport||laneTravel()
     if(recallPrompt){
       const prompt=p.hp&&!p.recall&&!channeling?channelHint('recall'):''

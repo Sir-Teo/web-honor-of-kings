@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {shape} from '../web/aim.js'
+import {requestSkill} from '../web/skill-buffer.js'
 import {dist} from '../web/kits.js'
 import {placeTargets} from '../web/practice.js'
 import {combatAim} from '../web/bot-combat.js'
@@ -31,6 +32,33 @@ function scene(id,formation,enemy=166){
 }
 
 for(const [id,formation,ticks] of [[109,'pair',[17,17]],[174,'line',[23,25,28]]]){
+  test(hero(id).skills[0][0]+' includes queued recovery in the forecast and hits at the predicted time',()=>{
+    for(const leadAim of [false,true]){
+      const {g,u,a,preview,step}=scene(id,formation)
+      g.settings.leadAim=leadAim
+      const {v}=g.resolveCast(u,0)
+      Object.assign(g.input,{shape:shape(u.hero,0),preview:v})
+      const contact=()=>preview().contacts.find(c=>c.target===a)
+      const direct=contact().at
+      u.stun=.14
+      u.silence=.24
+      const at=contact().at
+      close(at,direct+8/30)
+      step(3)
+      close(contact().at,at)
+      g.input.preview=null
+      assert.ok(requestSkill(g,0,v))
+      step(5)
+      assert.ok(preview().draw)
+      close(contact().at,at)
+      const hp=a.hp
+      step(Math.round(at*30)-9)
+      assert.equal(a.hp,hp)
+      step(1)
+      assert.ok(a.hp<hp)
+    }
+  })
+
   test(hero(id).skills[0][0]+' previews match every impact tick and HP change',()=>{
     const {g,u,a,trace,preview,step}=scene(id,formation)
     const seed=g.seed

@@ -75,7 +75,7 @@ const percentCharged=fraction=>Math.floor(100*fraction+1e-7)
 // Each entry has a stable identity even when its label or icon changes.
 // Only expose effects the player can feel. Never include a hidden caster's
 // position or read another player's bag to identify an ambiguous source.
-export function statusList(g,{movement='Steer',castLock}={}){
+export function statusList(g,{movement='Steer',castLock,queueSlot}={}){
   const p=g.player,t=g.time,id=p.hero.id,list=[]
   const left=end=>secondsLeft(end,t)+'s'
   function stacked(id,key){
@@ -130,7 +130,9 @@ export function statusList(g,{movement='Steer',castLock}={}){
   const penalty=towerPenalty(g,p)
   if(penalty)add('towerPenalty','Damage dealt −'+protectionPercent(penalty),
     source('Enemy tower','notify-tower-red',towerGuidance(g)),null,'danger towerPenalty',true)
-  if(castLock)add('castLock',castLock,source('Skill unavailable','skill-locked','The selected skill cannot be released yet.'),null,'',true)
+  if(castLock&&queueSlot!=null)add('castLock',castLock,{...skill(id,queueSlot),
+    detail:'Release to queue this skill. Its target and cost are checked again when the lock ends.'},null)
+  else if(castLock)add('castLock',castLock,source('Skill unavailable','skill-locked','The selected skill cannot be released yet.'),null,'',true)
   if(azureActive(p,t)){
     const total=1-cooldownFactor(p,t),gain=total-(1-cooldownFactor(p))
     const mana=p.maxMana?' Restore '+Number((p.maxMana*azureMana).toFixed(2))+' extra mana per second.':''

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {disable} from '../web/rewards.js'
-import {requestSkill,pendingCast,cancelCastRequest,skillWait} from '../web/skill-buffer.js'
+import {requestSkill,pendingCast,cancelCastRequest,skillWait,skillDelay} from '../web/skill-buffer.js'
 
 function setup(id=117){
   const g=new Match(heroes.find(h=>h.id===id),{autoAttack:false})
@@ -15,6 +15,69 @@ function setup(id=117){
   return {g,u,input,e,step}
 }
 const forward={x:1,y:0}
+
+test('holding through overlapping locks predicts the first legal release without reserving a skill',()=>{
+  const {g,u,input,step}=setup()
+  Object.assign(u,{stun:.21,silence:.53333333333334})
+  const mana=u.mana
+  assert.deepEqual(skillDelay(g,1),{reason:'Stunned',ticks:16,wait:'0.6s',queue:false})
+  assert.equal(requestSkill(g,1),false)
+  step(1)
+  assert.deepEqual(skillDelay(g,1),{reason:'Stunned',ticks:15,wait:'0.5s',queue:true})
+  assert.ok(!input.bufferedSkill&&u.cd[1]===0&&u.mana>=mana)
+  step(7)
+  assert.deepEqual(skillDelay(g,1),{reason:'Silenced',ticks:8,wait:'0.3s',queue:true})
+  assert.ok(requestSkill(g,1,forward))
+  assert.equal(skillWait(g).wait,skillDelay(g,1).wait)
+  step(8)
+  assert.equal(skillDelay(g,1)?.reason,'Recovering')
+  assert.ok(u.cd[1]>0)
+})
+
+test('control breaks, beam stop and stasis have distinct release rules',()=>{
+  const {g,u}=setup(129)
+  u.stun=.4
+  assert.equal(skillDelay(g,1),undefined)
+  u.moonUntil=.2
+  assert.equal(skillDelay(g,1).queue,false)
+  const {g:beam,u:caster}=setup(142)
+  assert.ok(requestSkill(beam,2,forward))
+  beam.time=caster.beam-.2
+  assert.deepEqual(skillDelay(beam,0),{reason:'Channeling',queue:false})
+  caster.stun=caster.beam
+  assert.equal(skillDelay(beam,2),undefined)
+  assert.ok(requestSkill(beam,2))
+})
+
+test('a target entering range after an empty tap cannot inherit a rejected skill',()=>{
+  for(const [id,slot] of [[109,1],[109,2],[166,2],[174,2],[105,2],[123,2]]){
+    const {g,u,input,e,step}=setup(id)
+    if(id===105||id===123)g.settings.noTarget='cancel'
+    const {error}=g.resolveCast(u,slot)
+    assert.ok(error)
+    const mana=u.mana
+    u.stun=.3
+    assert.equal(requestSkill(g,slot),false)
+    assert.equal(g.message,error)
+    assert.ok(!input.bufferedSkill)
+    Object.assign(e,{x:52,y:50,revealed:10})
+    step(10)
+    assert.equal(u.cd[slot],0)
+    assert.equal(u.mana,mana)
+    assert.ok(requestSkill(g,slot))
+  }
+})
+
+test('a valid smart tap still checks range at recovery without reserving a victim',()=>{
+  const {g,u,e,step}=setup(109)
+  u.stun=.2
+  Object.assign(e,{x:53,y:50,revealed:10})
+  assert.ok(requestSkill(g,1))
+  e.x=75
+  const other=Object.assign(g.heroes[6],{x:52,y:50,revealed:10})
+  step(6)
+  assert.ok(g.dajiShots[0]?.target===other)
+})
 
 test('queue timing follows both control effects and clears on the actual release tick',()=>{
   const {g,u,step}=setup()
@@ -83,6 +146,7 @@ test('Storm and Stress into Shock and Awe uses the landing position and original
   assert.ok(requestSkill(g,0,forward))
   const mana=u.mana
   assert.ok(u.hammerDash)
+  assert.deepEqual(skillDelay(g,1),{reason:'Recovering',ticks:8,wait:'0.3s',queue:true})
   assert.equal(g.cast(u,1,aim),false,'casting itself never stores attempts, including bot probes')
   assert.ok(!input.bufferedSkill)
   assert.ok(requestSkill(g,1,aim))
@@ -111,6 +175,8 @@ test('No queue before the final half second of a long cast, but first skill can 
   for(const id of [117,105]){
     const {g,u,input,step}=setup(id)
     assert.ok(requestSkill(g,2,forward))
+    assert.equal(skillDelay(g,1).queue,false)
+    assert.equal(skillDelay(g,0),undefined)
     assert.equal(requestSkill(g,1),false)
     assert.ok(!input.bufferedSkill)
     assert.ok(requestSkill(g,0,forward))
@@ -208,8 +274,10 @@ test('Unlearned and cooling skills cannot be reserved during a lock',()=>{
   const {g,u,input}=setup()
   u.stun=.2
   u.ranks[0]=0;u.cd[1]=.1
+  assert.ok(!skillDelay(g,0).queue&&!skillDelay(g,1).queue)
   assert.ok(!requestSkill(g,0)&&!requestSkill(g,1))
   u.mana=0
+  assert.equal(skillDelay(g,2).queue,false)
   assert.ok(!requestSkill(g,2)&&!input.bufferedSkill)
 })
 
@@ -224,6 +292,7 @@ test('a quick Arthur drag through a stun keeps the chosen enemy even over a diff
     u.stun=.1
     assert.equal(requestSkill(g,2,{...forward,distance:4}),change!=='empty')
     if(change!=='empty')assert.equal(input.bufferedSkill.selection.target,e)
+    else assert.equal(g.message,g.resolveCast(u,2,{...forward,distance:4}).error)
     if(change==='cross')e.x=47
     if(change==='life')e.life++
     if(change==='death')e.hp=0
@@ -514,6 +583,7 @@ test('Roaring Sun queues a free sweep on the return and starts at the landing on
   step(33)
   const aim={x:0,y:1}
   assert.ok(u.star.returning)
+  assert.deepEqual(skillDelay(g,2),{reason:'Recovering',ticks:6,wait:'0.2s',queue:true})
   assert.ok(requestSkill(g,2,aim))
   aim.y=-1
   assert.ok(input.bufferedSkill.follow)

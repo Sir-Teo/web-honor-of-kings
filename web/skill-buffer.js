@@ -46,22 +46,29 @@ function canFinish(u,i,t,until){
   return lock!=='Moonguard'&&releaseTime(u,i,t,lock)<=until+epsilon
 }
 
-// Count to the first simulation tick that can release the skill. A
-// returning fan has no fixed arrival, and a walk uses its path estimate.
-export function skillWait(g){
-  const {input,player:u,time:t}=g,q=input.bufferedSkill
-  if(!q||!u.hp||q.life!==u.life||g.winner!=null||u.fan&&q.i===0)return
-  const lock=controlLock(u,t,'skill')
-  if(lock==='Moonguard')return
-  let end=releaseTime(u,q.i,t,lock)
+// Use the same first playable tick for a held input and a reservation.
+// A moving fan has no fixed arrival. Never promise a time beyond expiry.
+function waitTicks(u,i,t,lock,until){
+  if(lock==='Moonguard'||u.fan&&i===0)return
+  let end=releaseTime(u,i,t,lock)
   if(u.excalibur)end=Math.max(end,u.excalibur.start+excaliburContact)
   if(u.mechJump)end=Math.max(end,u.mechJump.start+slamContact)
   if(u.lightningDash)end=Math.max(end,u.lightningDash.at+dashDuration)
   if(u.star?.returning)end=Math.max(end,u.star.returnAt)
   const ticks=Math.ceil((end-t-epsilon)*tickRate)
-  if(!(ticks>0)||t+ticks/tickRate>q.until+epsilon)return
+  if(ticks>0&&t+ticks/tickRate<=until+epsilon)return ticks
+}
+
+const waitLabel=ticks=>tenthsLeft(ticks/tickRate,0)+'s'
+
+export function skillWait(g){
+  const {input,player:u,time:t}=g,q=input.bufferedSkill
+  if(!q||!u.hp||q.life!==u.life||g.winner!=null)return
+  const lock=controlLock(u,t,'skill')
+  const ticks=waitTicks(u,q.i,t,lock,q.until)
+  if(!ticks)return
   const elapsed=Math.max(0,Math.round((t-(q.until-skillWindow))*tickRate))
-  return {wait:tenthsLeft(ticks/tickRate,0)+'s',reason:lock||'Recovering',
+  return {wait:waitLabel(ticks),reason:lock||'Recovering',
     fraction:elapsed/(elapsed+ticks)}
 }
 
@@ -70,6 +77,21 @@ function eligible(g,u,i,until,follow){
   if(!u.hp||g.winner!==null||u.recall||u.teleport||g.portal.channel?.u===u||
      u.beam>t||!u.ranks[i]||!canFinish(u,i,t,until))return false
   return !!follow||u.cd[i]<=t&&u.mana>=u.hero.cost[i]
+}
+
+// A held skill can be aimed through a lock. Check the same resource and
+// motion rules as release, without reserving a target or changing orders.
+export function skillDelay(g,i){
+  const {player:u,time:t}=g
+  const follow=recastMode(u,i,t)
+  if(follow==='stop')return
+  const lock=controlLock(u,t,'skill')
+  if(!lock&&u.beam>t)return {reason:'Channeling',queue:false}
+  if(!lock&&!motionBlocksSkill(u,i,t))return
+  const until=t+skillWindow
+  const queue=eligible(g,u,i,until,follow)
+  const ticks=waitTicks(u,i,t,lock,queue?until:Infinity)
+  return {reason:lock||'Recovering',queue,ticks,wait:ticks&&waitLabel(ticks)}
 }
 
 // Only a deliberate player release may queue. An unlearned, unaffordable
@@ -83,16 +105,16 @@ export function requestSkill(g,i,aim=null,portrait=null,selection=null,move=g.in
   if(!blocked||u.hero.id===142&&g.canRecast(u,i))return g.cast(u,i,aim,portrait,selection,move)
   const until=t+skillWindow,follow=recastMode(u,i,t)
   if(!eligible(g,u,i,until,follow)||portrait&&!g.portraitVisible(portrait))return false
-  // A canceled tap must not come back to life when a new target walks
-  // into range during a brief stun.
-  if(!aim&&!portrait&&g.settings.noTarget==='cancel'&&shape(u.hero,i).snap&&g.resolveCast(u,i).error)return false
-  const leap=targetedLeap(u.hero.id,i)
-  if(aim&&!portrait&&(indicatorSlot(u.hero.id)===i||leap)){
-    // A fast swipe may arrive before the first preview. Resolve it now
-    // so a different enemy cannot inherit the cast during a short stun.
-    const result=g.resolveCast(u,i,aim,null,selection)
-    if(result.error)return false
-    if(result.indicator||leap)selection={skill:i,target:result.target,life:result.target.life}
+  // Validate required targets at release. An empty tap cannot come back
+  // to life when a new enemy enters range before the disable ends.
+  const id=u.hero.id,leap=targetedLeap(id,i),direct=indicatorSlot(id)===i||leap
+  const placement=!aim&&!portrait&&g.settings.noTarget==='cancel'&&shape(u.hero,i).snap
+  if(direct||placement||id===109&&i===2){
+    const result=g.resolveCast(u,i,aim,portrait,selection,move)
+    if(result.error){g.notice(result.error);return false}
+    // A fast swipe may arrive before the first preview. Keep its mark,
+    // while a valid smart tap still ranks targets again on the firing tick.
+    if(aim&&!portrait&&(result.indicator||leap))selection={skill:i,target:result.target,life:result.target.life}
   }
   // Preserve the released heading independently of explicit aim. A ground
   // jump still looks for targets before using its movement fallback.

@@ -2,6 +2,7 @@
 // a missed target, a replacement and the handoff to an approach order.
 const assert=require('node:assert/strict')
 const {launchChrome}=require('./launch-browser.cjs')
+const sendTouch=require('./send-touch.cjs')
 const webgl=process.env.WEBGL==='1'
 
 async function check(browser,width,height){
@@ -86,6 +87,59 @@ async function check(browser,width,height){
       advance(0)
       return drawn.has(game.player)&&drawn.has(foe)
     })
+    // Hold across the exact half-second boundary, including a disable
+    // that changes type before the queued skill can fire.
+    const send=touch&&await sendTouch(page)
+    const pressSkill=async()=>{
+      if(!touch)return page.keyboard.down('q')
+      const b=await page.locator('.spell.s0').boundingBox()
+      await send('touchStart',{id:1,x:b.x+b.width/2,y:b.y+b.height/2})
+    }
+    const liftSkill=()=>touch?send('touchEnd'):page.keyboard.up('q')
+    const prompt=async(n,caption=false)=>{
+      await page.evaluate(n=>advance(n),n)
+      if(touch&&!caption)return page.locator('#buffs [data-effect="castLock"].caption').textContent()
+      return page.locator(caption?'#status span':'#castHint').textContent()
+    }
+    await page.evaluate(()=>{Object.assign(game.player,{stun:game.time+.3,silence:game.time+.7})})
+    await pressSkill()
+    assert.match(await prompt(0),/Stunned · Locked 0.7s/)
+    await liftSkill()
+    assert.match(await prompt(0,true),/Cast blocked · Stunned/)
+    assert.ok(await page.evaluate(()=>!game.input.bufferedSkill&&!game.player.cd[0]))
+    if(!touch){
+      await page.evaluate(()=>{game.settings.clickCast=true})
+      await page.keyboard.press('q')
+      assert.match(await prompt(0),/Locked 0.7s/)
+      await page.evaluate(()=>{game.player.silence=game.time+.5})
+      assert.match(await prompt(0),/Left-click to queue · 0.5s/)
+      await page.evaluate(()=>{game.player.silence=game.time+.7})
+      await page.keyboard.press('Escape')
+      await page.evaluate(()=>{game.settings.clickCast=false})
+    }
+    await pressSkill()
+    assert.match(await prompt(5),/Stunned · Locked 0.6s/)
+    assert.match(await prompt(1),/Release to queue · 0.5s/)
+    assert.doesNotMatch(await page.locator('#status span').textContent(),/to queue|Cast blocked/)
+    await capture('hold')
+    await page.evaluate(()=>{game.player.mana=0})
+    assert.match(await prompt(0),/Not enough mana/)
+    await page.evaluate(()=>{game.player.mana=game.player.maxMana})
+    assert.match(await prompt(0),/Release to queue · 0.5s/)
+    if(touch){
+      // Fill the strip with an additional active effect for one frame.
+      await page.evaluate(()=>{game.player.azure=game.time+2})
+      assert.match(await prompt(3,true),/Release to queue · 0.4s/)
+      await page.evaluate(()=>{game.player.azure=0})
+    }
+    assert.match(await prompt(touch?3:6),/Release to queue · 0.3s/)
+    await liftSkill()
+    assert.doesNotMatch(await prompt(0,true),/to queue|Cast blocked/)
+    assert.equal(await page.locator('.spell.s0 span').getAttribute('data-queue-wait'),'0.3s')
+    await page.evaluate(()=>advance(8))
+    assert.ok(await page.evaluate(()=>game.input.bufferedSkill?.i===0&&!game.player.cd[0]))
+    await page.evaluate(()=>advance(1))
+    assert.ok(await page.evaluate(()=>!game.input.bufferedSkill&&game.player.cd[0]>game.time))
     await page.evaluate(()=>queue())
     assert.equal((await step(0,'0.4s','Stunned')).turn,'0.0000turn')
     assert.equal((await step(6,'0.2s','Silenced')).turn,'0.5000turn')
