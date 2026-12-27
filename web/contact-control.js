@@ -3,6 +3,8 @@
 export const canPetrify=(u,v,t)=>u.hero?.id===117&&v.kind!=='tower'&&v.kind!=='base'&&
   !(v.stoneUntil>t||v.indomitable>t)
 
+export const slingBurst=(mark,max,hp)=>mark.base+mark.rate*(max-hp)
+
 export function slingMark(u,v,t){
   const mark=v.dagger
   return mark&&mark.owner===u&&mark.life===u.life&&mark.until>t&&!mark.triggered?mark:null

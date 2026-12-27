@@ -1,8 +1,10 @@
+import {slingBurst} from './contact-control.js'
 import {controlDuration} from './boots.js'
 import {advanceTime} from './match-clock.js'
 import {gaoActions} from './assets/gao-actions.js'
 import {gaoRecovery,splitStart,splitSelect,splitRadius,slingRelease,strikeLaunch,strikeTravel,
-  strikePoint,strikeRetreat,strikeReach} from './gao-motion.js'
+  strikePoint,strikeRetreat,strikeReach,strikeActive,strikeBox,strikeStep,advanceCursor} from './gao-motion.js'
+import {piercingTargets} from './strike-shapes.js'
 import {contactField} from './contact-field.js'
 import {castPoint,open} from './nav.js'
 import {targetable} from './targeting.js'
@@ -93,7 +95,8 @@ export function castGao(g,u,i,{start,v,shift,hit}){
     return
   }
   const {sweep}=strikeRoute(start,v),launch=t+strikeLaunch
-  u.strike={...path,...sweep,...sweep.origin,start,life:u.life,launch,finish:launch+strikeTravel}
+  u.strike={...path,...sweep,...sweep.origin,start,life:u.life,power:damage,
+    launch,finish:launch+strikeTravel,until:launch+strikeActive}
   u.action='Spell3_1'
 }
 
@@ -127,17 +130,18 @@ export function slingFrame(g,p,elapsed,hidden){
 function sweep(g,p,length){
   const {v,width,u}=p
   const along=e=>contact(p,e)
-  const targets=g.enemies(u,Math.hypot(length+p.front,width)+1e-8,p).filter(e=>!p.seen.has(e)&&
-    e.kind!=='tower'&&e.kind!=='base'&&along(e)<=length+p.front+1e-8)
-  for(const e of targets.sort((a,b)=>along(a)-along(b))){
+  const targets=p.mark?g.enemies(u,Math.hypot(length+p.front,width)+1e-8,p).filter(e=>!p.seen.has(e)&&
+    e.kind!=='tower'&&e.kind!=='base'&&along(e)<=length+p.front+1e-8).sort((a,b)=>along(a)-along(b)):
+    piercingTargets(g,u,p,v,strikeBox(p,length),p.seen,true)
+  for(const e of targets){
     p.seen.add(e)
     if(p.strike(e)&&e.hp&&p.mark){
-      e.dagger={...p.mark,until:g.time+3}
+      e.dagger={...p.mark,until:advanceTime(g.time,3)}
       if(!(e.indomitable>g.time))e.daggerSlow=g.time+2*controlDuration(e,g.time)
     }
     if(p.mark&&e.hero)return false
   }
-  p.x+=length*v.x;p.y+=length*v.y;p.left-=length
+  advanceCursor(p,length)
   return p.left>1e-7
 }
 
@@ -146,7 +150,7 @@ export function advanceGao(g,dt){
     const mark=e.dagger
     if(!mark||mark.until>g.time)continue
     e.dagger=null
-    if(e.hp)g.hurt(mark.owner,e,mark.base+mark.rate*(e.max-e.hp),false,false,false,'Sling')
+    if(e.hp)g.hurt(mark.owner,e,slingBurst(mark,e.max,e.hp),false,false,false,'Sling')
   }
   if(g.daggers.length)g.daggers=g.daggers.filter(p=>{
     let elapsed=dt
@@ -171,18 +175,19 @@ export function advanceGao(g,dt){
     if(open(u.x,u.y))p.safe={x:u.x,y:u.y}
     if(g.time+1e-8<p.launch)continue
     u.action='Spell3_2'
-    sweep(g,p,Math.min(p.left,Math.hypot(u.x-p.x,u.y-p.y)))
+    sweep(g,p,strikeStep(p,u))
     if(g.time+1e-8<p.finish)continue
     p.x=u.x=p.end.x;p.y=u.y=p.end.y
     g.effect('strike',p.origin,p,'#84bcff',.5,p.width).gao='strike'
     u.walkFrom=p.finish
     u.strike=null
-    const until=p.launch+gaoActions.strike.active/1000
+    const {until}=p
     function tail(){
       if(g.time+1e-8>=until)return
       sweep(g,p,0)
       g.later(u,0,tail)
     }
+    tail.field={kind:'gao',strike:p}
     if(g.time<until)g.later(u,0,tail)
   }
 }

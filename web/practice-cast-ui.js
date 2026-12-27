@@ -1,5 +1,5 @@
 import {art,skillIcon,skillImage} from './heroes.js'
-import {castAim,drillRange,castInterval,drillItems as items,startEnemyCast} from './practice-cast.js'
+import {castAim,drillRange,drillLanding,castInterval,drillItems as items,startEnemyCast} from './practice-cast.js'
 import {dist} from './kits.js'
 import {phantomRadius,impactRadius,impactDelay,impactSlowRate} from './defensive-actives.js'
 import {tenthsLeft} from './match-clock.js'
@@ -60,7 +60,17 @@ export function enemyCastMenu(dialog,g,resume,back){
       note.textContent=action+' range '+reach+' · '+advice
       if(kind==='target')note.textContent+=' Stay visible.'
     }
-    if(ready&&attack.checked)note.textContent+=' The enemy tries one basic attack.'
+    const landing=ready&&drillLanding(g,i,attack.checked)
+    if(landing){
+      note.textContent=fixed.checked?'Aim fixed here.':'Aims at you in 1s. Stay visible.'
+      if(landing.strike!=null)note.textContent+=landing.strike?' In Strike’s path.':' Outside Strike’s path.'
+      if(attack.checked){
+        const {gap,reach,inRange}=landing
+        const distance=!inRange&&Number(gap.toFixed(1))<=reach?'over '+reach:gap.toFixed(1)
+        note.textContent+=' Then one basic attack. Here you’re '+(inRange?'in range':'out of range')+
+          ' ('+distance+' away · '+reach+' reach).'
+      }
+    }else if(ready&&attack.checked)note.textContent+=' The enemy tries one basic attack.'
     begin.disabled=!ready
     begin.textContent=d?'Restart cast':'Start cast'
   }

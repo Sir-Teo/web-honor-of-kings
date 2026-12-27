@@ -2,12 +2,20 @@ import {shape,indicatorSlot,targetedLeap} from './aim.js'
 import {controlLock} from './control.js'
 import {basicReady} from './attack-speed.js'
 import {targetable} from './targeting.js'
-import {advanceTime} from './match-clock.js'
+import {advanceTime,impactTime} from './match-clock.js'
 import {dist} from './kits.js'
 import {startCountersiege} from './countersiege.js'
 import {bloodFury,startImpact,impactDelay} from './defensive-actives.js'
-import {endRecall,staffReach} from './wukong.js'
+import {endRecall,staffReach,approachDelay,approachDuration,vaultReach,leapPoint} from './wukong.js'
 import {chargeRange} from './dian-wei.js'
+import {dashGuide,directionalDash} from './dash.js'
+import {splitRadius,strikeFront,strikeWidth} from './gao-motion.js'
+import {coversStrike} from './strike-shapes.js'
+import {chargeReach} from './arthur.js'
+import {tempestReach} from './kaizer.js'
+import {spearCount,spearForms} from './ying.js'
+import {thunderRange} from './devara.js'
+import {dashDuration} from './devara-motion.js'
 import {stompRadius} from './dian-motion.js'
 
 export const castInterval=6
@@ -29,6 +37,9 @@ export function drillRange(g,i,attack){
   if(castAim(u.hero,i)==='target'){
     reach=shape(u.hero,i).reach
     action='Cast'
+  }else if(id===153&&i===0){
+    reach=splitRadius
+    action='Split'
   }else if(id===129&&i===1){
     reach=stompRadius
     action='Stomp'
@@ -39,6 +50,45 @@ export function drillRange(g,i,attack){
   if(g.concealed(u,p.team))return
   const gap=dist(p,u)-reach
   return {action,reach,closer:gap>1e-8?Math.ceil(gap*10-1e-8)/10:0}
+}
+
+function aimAt(u,target,distance=dist(u,target)){
+  return distance?{x:(target.x-u.x)/distance,y:(target.y-u.y)/distance,distance}:{...u.face,distance}
+}
+
+// Assume both heroes stay put until release. A short dash can overshoot
+// the player, so measuring just the starting distance can give bad advice.
+export function drillLanding(g,i,attack){
+  const [p,u]=g.heroes,id=u.hero.id,t=advanceTime(g.time,1)
+  if(!directionalDash(u,i,g.time)||!attack&&id!==153||id===538&&i===2||
+     g.concealed(u,p.team)||g.concealed(p,u.team))return
+  // Starting a drill cancels a held Cloudchaser.
+  const caster=u.chargingAt==null?u:{...u,chargingAt:null}
+  const path=dashGuide(g,caster,i,aimAt(u,p),true)
+  let end=path?.end??u
+  if(path?.victim){
+    // Staff cancels a vault on the first playable tick. The leap has
+    // already moved a fraction of a step by the time Attack is checked.
+    const delay=approachDelay+approachDuration*path.approach/vaultReach
+    const leap={...path.contact,v:aimAt(u,p),start:t+delay}
+    end=leapPoint(leap,impactTime(t,delay))
+  }
+  const gap=dist(p,end)
+  let reach=g.attackReach(u,t)
+  if(id===537){
+    const at=advanceTime(t,dashDuration)
+    reach=g.attackReach({...u,range:thunderRange(u,at,true)},at)
+  }
+  if(id===166)reach=chargeReach
+  if(id===167)reach=staffReach
+  if(id===193)reach=tempestReach
+  if(id===538)reach=spearForms[Math.min(3,spearCount(u,t)+1)].reach
+  const result={gap,reach,inRange:gap<=reach}
+  if(path?.sweep){
+    const {origin,v,left}=path.sweep
+    result.strike=coversStrike({lo:0,hi:left+strikeFront,width:strikeWidth},origin,v,p)
+  }
+  return result
 }
 
 export function idleOpponent(g){
@@ -78,8 +128,7 @@ function attempt(g,u,p,{i,point,kind}){
   const target=point||p
   if(!point&&kind!=='self'&&g.concealed(p,u.team))return 'Out of sight'
   const distance=dist(u,target)
-  const aim=kind==='self'?null:distance?
-    {x:(target.x-u.x)/distance,y:(target.y-u.y)/distance,distance}:{...u.face,distance}
+  const aim=kind==='self'?null:aimAt(u,target,distance)
   if(kind==='target'){
     if(distance>shape(u.hero,i).reach)return 'Out of range'
     if(p.invulnerable>g.time)return 'Target unavailable'

@@ -222,12 +222,14 @@ export function landThunder(g,s){
   }
 }
 
+export const thunderRange=(u,t,enhanced=u.thunderHit>t)=>u.hero.range+(u.legacyUntil>t&&enhanced?3:0)
+
 export function castDevara(g,u,i,{start,v,shift,hit,shield,color}){
   const t=g.time,rank=u.ranks[i]-1,magic=u.magic||0
   u.thunderCast={action:u.action,at:t,yaw:Math.atan2(v.x,v.y),legacy:u.legacyUntil>t}
   if(i<2){
     u.thunderHit=advanceTime(t,devaraActions.enhancedWindow/1000);u.thunderUntil=0;u.next=t
-    if(u.legacyUntil>t)u.range=u.hero.range+3
+    u.range=thunderRange(u,t)
     const spec=shape(u.hero,i),power=thunderDamage(u,i)
     if(!i){
       const end=destination(start,shift(start,v,spec.reach))

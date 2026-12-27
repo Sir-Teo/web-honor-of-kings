@@ -4,7 +4,7 @@ const webgl=process.env.WEBGL==='1'
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
 async function check(browser,width,height,id,slot=id===538?1:0){
-  const touch=width<1000,canvas=!webgl
+  const touch=width<1000,canvas=!webgl,sling=id===153&&slot===1
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
   p.setDefaultTimeout(15000)
@@ -21,7 +21,7 @@ async function check(browser,width,height,id,slot=id===538?1:0){
     const c=CanvasRenderingContext2D.prototype,{fillText,drawImage}=c
     window.guides=[]
     c.fillText=function(label,...args){
-      if(/^(Thunderblaze|Cloudchaser|Burst Ram|Leap of Fury|Outburst) · /.test(label))guides.push(label)
+      if(/^(Thunderblaze|Cloudchaser|Burst Ram|Leap of Fury|Outburst|Strike) · /.test(label))guides.push(label)
       return fillText.call(this,label,...args)
     }
     c.drawImage=function(img,...args){
@@ -32,7 +32,7 @@ async function check(browser,width,height,id,slot=id===538?1:0){
   const press=s=>touch?p.tap(s):p.click(s)
   await p.goto(url)
   await press('#solo')
-  await press('.roster button:has-text("Wukong")')
+  await press('.roster button:has-text("'+(sling?'Consort Yu':'Wukong')+'")')
   await press('#practice')
   await press('.opponents [value="'+id+'"]')
   await press('.practicePicker .gold')
@@ -41,6 +41,17 @@ async function check(browser,width,height,id,slot=id===538?1:0){
   await press('.practiceSpeed [aria-keyshortcuts="1"]')
   await press('#enemyCast')
   await press('.castSlots [value="'+slot+'"]')
+  if(id===153&&!sling){
+    const note=()=>p.innerText('.castNotes small')
+    assert.match(await note(),/In Strike’s path/)
+    await press('.castOptions [aria-keyshortcuts=A]')
+    assert.match(await note(),/one basic attack.*in range \(0\.7 away · 3\.3 reach\)/)
+    await press('.castOptions [aria-keyshortcuts=F]')
+    assert.match(await note(),/Aim fixed here/)
+    assert.ok(await p.evaluate(()=>document.querySelector('.castMenu').scrollWidth<=innerWidth))
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/strike-practice-'+width+'.png'})
+    await press('.castOptions [aria-keyshortcuts=A]')
+  }
   await press('.castMenu .gold')
   await p.waitForSelector('#training.casting')
   const step=n=>p.evaluate(async n=>{
@@ -52,7 +63,30 @@ async function check(browser,width,height,id,slot=id===538?1:0){
     return [...new Set(guides)]
   },n)
 
+  if(sling){
+    const guard=()=>p.locator('.spell.s1').getAttribute('aria-description')
+    await step(75)
+    assert.ok(!(await guard())?.includes('detonation'))
+    await step(35)
+    const badge=p.locator('#buffs [data-effect=dagger]')
+    assert.match(await guard(),/Guard Sling detonation in 0\.7s/)
+    assert.equal(await badge.getAttribute('data-timer'),'0.7s')
+    assert.match(await badge.getAttribute('aria-label'),/Sling 0\.7s/)
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/sling-guard-'+width+'.png'})
+    await step(19)
+    assert.match(await guard(),/Guard Sling detonation in 0\.03s/)
+    assert.equal(await badge.getAttribute('data-timer'),'0.03s')
+    await press('.spell.s1')
+    await step(2)
+    assert.equal(await badge.count(),0)
+    assert.ok(!(await guard())?.includes('detonation'))
+    assert.deepEqual(errors,[])
+    console.log(width+' × '+height,'Sling detonation guarded')
+    await p.close()
+    return
+  }
   const [name,ticks,timer]=id===129?(slot===2?['Leap of Fury',18,'0.6s']:['Outburst',8,'0.3s']):
+    id===153?['Strike',16,'0.6s']:
     id===105?['Burst Ram',9,'0.3s']:
     id===537?['Thunderblaze',4,'0.13s']:['Cloudchaser',11,'0.4s']
   const prompt=()=>p.locator('.spell.s0').getAttribute('aria-description')
@@ -89,6 +123,6 @@ async function check(browser,width,height,id,slot=id===538?1:0){
 ;(async()=>{
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
-    for(const args of webgl?[[844,390,129,2],[844,390,538]]:[[320,568,129,2],[1280,720,129,1],[320,568,105],[1280,720,537],[1024,680,538]])await check(browser,...args)
+    for(const args of webgl?[[844,390,153,2],[844,390,129,2],[844,390,538]]:[[844,390,153,1],[320,568,153,2],[1280,720,153,2],[320,568,129,2],[1280,720,129,1],[320,568,105],[1280,720,537],[1024,680,538]])await check(browser,...args)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

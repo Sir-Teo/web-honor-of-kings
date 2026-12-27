@@ -1,6 +1,7 @@
 import {advanceTime,tickRate} from './match-clock.js'
 import {inSight} from './vision.js'
 import {leapBox,stompRadius,cleaveRadius,dianPoint} from './dian-motion.js'
+import {strikePoint,strikeBox,strikeStep,advanceCursor} from './gao-motion.js'
 import {coversStrike} from './strike-shapes.js'
 import {sweepPoint,sweepStrip} from './dash-sweep.js'
 import {chase,cloudStrips} from './ying-timing.js'
@@ -11,6 +12,7 @@ import {thunderBox} from './devara.js'
 // Forecast only released, visible moves. Cloudchaser's slash outlives
 // its movement, but retains the dash's one-hit history and original aim.
 export function dashPath(g,u,h){
+  if(u.strike)return gaoPath(g,u.strike,h,false)
   const cloud=u.cloudStrike,thunder=u.lightningDash
   const d=cloud||thunder||(u.hero?.id===105&&u.sweepDash)
   if(!d||!u.hp||u.team===h.team||u.retired||d.seen.has(h))return
@@ -48,10 +50,34 @@ export function dashPath(g,u,h){
     source:d,frames,name:u.hero.skills[slot][0]}
 }
 
+// Advance a private cursor from the last scanned point. After landing,
+// the last box stays fixed even if the caster is moved or stunned.
+function gaoPath(g,p,h,landed){
+  const {u}=p
+  if(!u.hp||u.team===h.team||u.retired||p.life!==u.life||p.seen.has(h)||
+     g.concealed(u,h.team)||!inSight(g,u,h.team,h))return
+  const frames=[],cursor={x:p.x,y:p.y,left:p.left,v:p.v,front:p.front,width:p.width}
+  for(let n=1;;n++){
+    const at=advanceTime(g.time,n/tickRate)
+    if(at+1e-8>=p.until||!landed&&u.stun>at)break
+    if(at+1e-8<p.launch)continue
+    const point=landed?p.end:strikePoint(p,at)
+    const length=landed?0:strikeStep(cursor,point)
+    frames.push({at,n,point:landed&&!u.strike?u:point,...strikeBox(cursor,length)})
+    if(at+1e-8>=p.finish){
+      landed=true
+      cursor.x=p.end.x;cursor.y=p.end.y
+    }else advanceCursor(cursor,length)
+  }
+  if(frames.length)return {u,slot:2,power:p.power,source:p,frames,
+    requiresContact:true,name:u.hero.skills[2][0]}
+}
+
 // These contacts run in the combat queue, including the delay between
 // landing and striking. A second skill can start before the last scan.
-export function dianPath(g,job,h){
+export function queuedDashPath(g,job,h){
   const source=job.fn.field
+  if(source?.kind==='gao')return gaoPath(g,source.strike,h,true)
   if(source?.kind!=='dian')return
   const {u}=job,{area,slot,power,seen,until}=source
   if(u.team===h.team||!u.hp||u.retired||job.life!==u.life||seen.has(h)||
@@ -96,7 +122,7 @@ export function dashContact(path,h,point=h){
   if(path.visibleLock&&!path.visibleLock(point))return
   for(const f of path.frames){
     if(h.untargetableUntil>f.at||!coversStrike(f,f.origin,f.v,point))continue
-    if(path.melee&&h.immune>f.at)return
+    if(path.requiresContact&&h.immune>f.at)return
     return f
   }
 }

@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {startEnemyCast,drillRange} from '../web/practice-cast.js'
+import {startEnemyCast,drillRange,drillLanding} from '../web/practice-cast.js'
 import {practiceCommand,practiceTeleport,changePracticeHero,placeTargets} from '../web/practice.js'
 import {tickRate} from '../web/match-clock.js'
 
@@ -250,4 +250,43 @@ test('the enemy drill measures real cast and enhanced attack reach without movin
   assert.ok(u.dianMotion.cleave)
   assert.ok(!drillRange(scene(167).g,1,true))
   assert.ok(!drillRange(scene(167).g,1351,true))
+})
+
+test('Practice compares the actual dash endpoint with the next basic or enhanced attack',()=>{
+  for(const [id,i] of [[105,0],[117,0],[153,2],[166,0],[167,1],[193,1],[537,0],[538,1]]){
+    for(const d of [1,5,8,11]){
+      const {g,u,p,step}=scene(id)
+      Object.assign(u,{x:44,y:50,revealed:10})
+      Object.assign(p,{x:44+d,y:50,revealed:10})
+      g.wave=Infinity
+      const result=drillLanding(g,i,true)
+      const label=id+' at '+d
+      assert.ok(result,label)
+      if(id===153){
+        assert.equal(result.strike,d<=8,label)
+        assert.equal(result.inRange,d>=5&&d<=8,label)
+      }
+      assert.ok(startEnemyCast(g,i,false,false,true))
+      for(let n=0;n<90&&g.practice.enemyCast;n++)step()
+      assert.equal(u.attackAt===g.time,result.inRange,label)
+      assert.ok(Math.abs(Math.hypot(p.x-u.x,p.y-u.y)-result.gap)<1e-7,label)
+    }
+  }
+})
+
+test('Practice separates Split radius, Strike coverage and the follow-up across terrain',()=>{
+  const {g,p,u}=scene(153)
+  Object.assign(u,{x:52,y:50,revealed:10})
+  Object.assign(p,{x:59.25,y:50,revealed:10})
+  assert.deepEqual(drillRange(g,0,false),{action:'Split',reach:3.5,closer:3.8})
+  assert.equal(drillLanding(g,2,false).strike,false)
+  p.x=59.15
+  const preview=drillLanding(g,2,true)
+  assert.equal(preview.strike,false)
+  assert.equal(preview.inRange,true)
+  p.x=59.125
+  assert.equal(drillLanding(g,2,false).strike,true)
+  u.hiddenUntil=2
+  u.revealed=0
+  assert.ok(!drillRange(g,0,false)&&!drillLanding(g,2,true))
 })

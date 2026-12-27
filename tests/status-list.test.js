@@ -347,3 +347,20 @@ test('Frozen Heart countdown drops on the same ticks as other timed effects',()=
     assert.equal(find(g,'heart').label[0],'Shield in '+Math.ceil((154-tick)/30)+'s')
   }
 })
+
+test('Sling counts down to detonation in both badge layouts and tracks the spent stun',()=>{
+  const g=new Match(hero(174))
+  g.player.dagger={until:1}
+  g.time=10/30
+  const badge=find(g,'dagger')
+  assert.equal(badge.label,'Sling 0.7s')
+  assert.equal(badge.timer,'0.7s')
+  assert.match(badge.detail,/next hit can stun/)
+  g.player.dagger.triggered=true
+  g.time=29/30
+  const spent=find(g,'dagger')
+  assert.equal(spent.timer,'0.03s')
+  assert.match(spent.detail,/spent its stun/)
+  g.time=1
+  assert.ok(!find(g,'dagger'))
+})

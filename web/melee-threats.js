@@ -42,9 +42,7 @@ export function swingThreat(g,h,s,add,body=h){
     }
   }
   const pure=u.hero.id===123&&u.enchant>at
-  const mark=h.dagger
-  const stun=mark?.owner===u&&mark.life===u.life&&mark.until>at&&!mark.triggered
-  add({at,u,power,source:s,melee:true,secondary,pure,stun,silence:s.valiant,requiresContact:true})
+  add({at,u,power,source:s,melee:true,secondary,pure,silence:s.valiant,requiresContact:true})
 }
 
 function flurryThreat(g,u,h,f,add,body){

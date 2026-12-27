@@ -1,4 +1,4 @@
-import {dashPath,dashContact,dianPath} from './dash-contacts.js'
+import {dashPath,dashContact,queuedDashPath} from './dash-contacts.js'
 import {coversStrike} from './strike-shapes.js'
 import {walkLocked,walkStep,unsafeWalk} from './ground-danger.js'
 import {clearLine} from './nav.js'
@@ -8,15 +8,15 @@ import {shroudGuardEnd} from './wukong.js'
 
 function incoming(g,h,dt){
   const paths=[]
-  let dian=false
+  let queued=false
   function include(path){
     if(path&&(dt==null||reacted(g,h,path.source,dt)))paths.push(path)
   }
   for(const u of g.heroes){
-    if(u.hero?.id===129&&u.team!==h.team)dian=true
+    if((u.hero?.id===129||u.hero?.id===153)&&u.team!==h.team)queued=true
     include(dashPath(g,u,h))
   }
-  if(dian)for(const job of g.queue)include(dianPath(g,job,h))
+  if(queued)for(const job of g.queue)include(queuedDashPath(g,job,h))
   return paths
 }
 

@@ -32,7 +32,7 @@ export function purifyForecast(g,u=g.player){
   for(const event of projectIncoming(g,u,hits)){
     const {hit,blocked,hp,cleansed}=event
     if(blocked)continue
-    if(!hp)return
+    if(!hp&&!hit.dagger)return
     // A later impact can clear earlier control on this very tick.
     if(cleansed&&first?.at===hit.at)first=undefined
     if(first||event.controlImmune||!preventable(hit))continue
@@ -45,6 +45,8 @@ export function purifyForecast(g,u=g.player){
   const protectedUnit=Object.assign(Object.create(u),{
     indomitable:Math.max(u.indomitable||0,until),purifyUntil:until,recall:0
   })
-  if(projectIncoming(g,u,hits,protectedUnit).some(event=>event.hp===0))return
+  // Purify also removes Sling's timed detonation immediately.
+  const remaining=u.dagger?hits.filter(hit=>!hit.dagger):hits
+  if(projectIncoming(g,u,remaining,protectedUnit).some(event=>event.hp===0))return
   return first
 }

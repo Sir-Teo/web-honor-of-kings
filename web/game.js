@@ -87,7 +87,7 @@ import {recallDuration} from './recall.js'
 import {combatNumber} from './combat-text.js'
 import {castGaruda,advanceFeathers,wingSpeed,scatter,keenFeathers,clearDread} from './garuda.js'
 import {tapJudgment} from './judgment-aim.js'
-import {castDevara,advanceJudgment,advanceThunder,thunderAttack,advanceThunderAttack,advanceThunderWaves,landThunder,inPunchRange,punchInterval} from './devara.js'
+import {castDevara,thunderRange,advanceJudgment,advanceThunder,thunderAttack,advanceThunderAttack,advanceThunderWaves,landThunder,inPunchRange,punchInterval} from './devara.js'
 import {beamAim,evadeBeam} from './bot-beam.js'
 import {expireBeam} from './beam.js'
 import {castAngela,advanceFire,burnPerStack} from './angela.js'
@@ -2998,7 +2998,7 @@ export class Match{
         if(u.defenseItems)defenseTick(this,u,dt)
         if(u.leap)advanceLeap(u,t)
         stormTick(this,u)
-        if(u.hero.id===537)u.range=u.hero.range+(u.legacyUntil>t&&u.thunderHit>t?3:0)
+        if(u.hero.id===537)u.range=thunderRange(u,t)
         if(u.hero.id===129&&!(u.rageEnd>t))u.range=u.hero.range
         if(u.hero.id===193){
           if(u.armorHealth&&t>=u.armorUntil){

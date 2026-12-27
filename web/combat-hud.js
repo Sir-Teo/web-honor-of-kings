@@ -75,7 +75,7 @@ function defenseHint(g,p){
   const wait=impactCountdown(hit.at,g.time)
   const label=control?'Resist':'Guard'
   const action=control?hit.silence?'Resist silence':'Resist control':hit.structure?
-    hit.u.kind==='tower'?'Guard tower shot':'Guard crystal shot':hit.melee?'Guard '+hit.u.hero.name+'’s attack':'Guard physical hit'
+    hit.u.kind==='tower'?'Guard tower shot':'Guard crystal shot':hit.melee?'Guard '+hit.u.hero.name+'’s attack':hit.dagger?'Guard Sling detonation':'Guard physical hit'
   const hint=[action+' in '+wait,saved&&'Save ~'+saved+' HP',loss&&'Still lose ~'+loss+' HP'].filter(Boolean).join(' · ')
   return {label,wait,hint}
 }

@@ -77,7 +77,7 @@ export function skillDetails(p,i,t){
     case 174:return [!i?value(oakDamage(r,a),'first hit'):i===1?percent(windSpeed(r+1))+' passive attack speed':value(vaultDamage(r,a),'first bolt')]
     case 153:{
       const {split,sling,strike}=gaoActions
-      const timing=[split.contact+' ms to hit',sling.release+' ms to throw',strike.dash+' ms to dash']
+      const timing=[split.contact+' ms to hit',sling.release+' ms to throw',strike.dash+' ms to dash · '+strike.active+' ms active · Once per enemy']
       return [value(shadowDamage(r,a,i),i?'damage':'per hit'),timing[i]]
     }
     case 152:{

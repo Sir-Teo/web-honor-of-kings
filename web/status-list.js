@@ -6,7 +6,7 @@ import {linkPartner,linkEnd,linkRange} from './starburst.js'
 import {teamHealing,healingForecast,pulseEstimate} from './recovery.js'
 import {awakeningStatus,boltInterval,shieldDelay} from './awakening.js'
 import {nearbyBomb,bombAdvice} from './bomb-safety.js'
-import {secondsLeft,tenthsLeft} from './match-clock.js'
+import {secondsLeft,tenthsLeft,impactCountdown} from './match-clock.js'
 import {spinEnd} from './mech-timing.js'
 import {cooldownFactor,azureActive,azureMana,azureReduction} from './skill-cooldown.js'
 import {campPenalty} from './traits.js'
@@ -356,7 +356,12 @@ export function statusList(g,{movement='Steer',castLock,queueSlot}={}){
   timed('shadowSpeed','Attack speed',shadow)
   timed('winds','Protecting Winds',skill(174,1))
   timed('breeze','Encouraging Thoughts',skill(106))
-  if(p.dagger)add('dagger','Sling '+left(p.dagger.until),skill(153,1),p.dagger.until,'danger',true)
+  if(p.dagger?.until>t){
+    const {until,triggered}=p.dagger,timer=impactCountdown(until,t)
+    const stun=triggered?'The mark has spent its stun.':'Gao’s next hit can stun you.'
+    const detail=stun+' The dagger explodes for physical damage that increases with your missing HP. Purify removes the dagger.'
+    list.push({...skill(153,1),key:'dagger',label:'Sling '+timer,detail,end:until,timer,style:'danger',negative:true})
+  }
   const penaltyMagic=captivatePenalty(p,t)
   if(penaltyMagic)add('captivated','Captivate −'+penaltyMagic+' · '+left(p.captivated),{
     ...skill(109),detail:stackReadout(p,t,'captivated')+'. Each stack removes '+p.resistPerStack+

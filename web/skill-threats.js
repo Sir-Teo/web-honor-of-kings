@@ -1,7 +1,7 @@
 // Trace only visible attacks. Reuse the collision sweeps used
 // by the match and renderer, never their hit callbacks or random choices.
 import {excaliburThreats,sealThreats} from './excalibur-danger.js'
-import {dashPath,dashContact,dianPath} from './dash-contacts.js'
+import {dashPath,dashContact,queuedDashPath} from './dash-contacts.js'
 import {threateningPulses,pulseAt,beamHits} from './beam.js'
 import {dist} from './kits.js'
 import {visibleField,fieldContact,nextScan,scanEnd} from './pulse-fields.js'
@@ -107,13 +107,13 @@ export function skillThreats(g,h,add){
   }
   // Match.tick resolves claw and slam, then the mech spin. Wuyan's
   // hammer follows the mech impacts even if her hero is listed first.
-  let hammer,hasDian=false,hasBeam=false,hasFan=false,hasSunBin=false,hasThunder=false
+  let hammer,hasQueuedDash=false,hasBeam=false,hasFan=false,hasSunBin=false,hasThunder=false
   const heroes=g.heroes
   for(let i=0;i<heroes.length;i++){
     const u=heroes[i]
     if(u.team===h.team)continue
     if(u.hero?.id===118)hasSunBin=true
-    if(u.hero?.id===129)hasDian=true
+    if(u.hero?.id===129||u.hero?.id===153)hasQueuedDash=true
     if(u.hero?.id===537)hasThunder=true
     if(u.fan?.x!=null)hasFan=true
     if(u.meteorUntil>t||u.beam>t)hasBeam=true
@@ -123,8 +123,8 @@ export function skillThreats(g,h,add){
     if(dash){
       const frame=dashContact(dash,h)
       if(frame){
-        const {source,power,slot,stun,magic}=dash
-        add({at:frame.at,u,power,slot,stun,magic,source,spell:true,attackPoint:frame.point})
+        const {source,power,slot,stun,magic,requiresContact}=dash
+        add({at:frame.at,u,power,slot,stun,magic,source,requiresContact,spell:true,attackPoint:frame.point})
       }
     }
     if(u.hurricane&&visible(u,u))hammer=u
@@ -148,8 +148,8 @@ export function skillThreats(g,h,add){
   // Cleave enqueues a basic hit. Skills such as Outburst can trigger
   // Shroud on the same tick before the match resolves those shots.
   let cleaves
-  if(hasDian)for(const job of g.queue){
-    const path=dianPath(g,job,h)
+  if(hasQueuedDash)for(const job of g.queue){
+    const path=queuedDashPath(g,job,h)
     const frame=path&&dashContact(path,h)
     if(!frame)continue
     const {u,source,slot,power,pure,requiresContact}=path

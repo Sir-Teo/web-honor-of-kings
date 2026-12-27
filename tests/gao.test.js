@@ -223,7 +223,7 @@ test('skill menus identify each delay and distinguish Split’s two hits',()=>{
   const {g}=scene()
   assert.match(skillSummary(g,0),/800 per hit · 186 ms to hit/)
   assert.match(skillSummary(g,1),/400 damage · 100 ms to throw/)
-  assert.match(skillSummary(g,2),/1500 damage · 450 ms to dash/)
+  assert.match(skillSummary(g,2),/1500 damage · 450 ms to dash · 250 ms active · Once per enemy/)
 })
 
 test('Shadow enters stealth after 45 ticks even when the cast starts between seconds',()=>{

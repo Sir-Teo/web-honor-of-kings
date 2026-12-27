@@ -1,5 +1,5 @@
 import {homingWait} from './projectiles.js'
-import {iceArmorGrant,iceArmorDuration,iceArmorCooldown} from './contact-control.js'
+import {iceArmorGrant,iceArmorDuration,iceArmorCooldown,slingMark,slingBurst} from './contact-control.js'
 import {canUseCommon,commonSkills,frozenBonus,healAmount} from './common.js'
 import {curtainReady} from './weapons.js'
 import {sanctuaryReady} from './sanctuary.js'
@@ -48,6 +48,15 @@ export function incomingHits(g,h,includeWave=false){
     if(hit.at<=t+horizon+1e-8&&!(h.untargetableUntil>hit.at)&&!(h.invulnerable>hit.at))
       (hits??=[]).push(hit)
   }
+  // The attached dagger resolves before the dash on its expiry tick.
+  // It needs no new target lock and does not consume a spell block.
+  const mark=h.dagger
+  if(mark?.base>0&&!mark.owner.retired&&mark.until<=t+horizon+1e-8&&
+     !g.concealed(mark.owner,h.team)){
+    const at=impactTime(t,mark.until-t)
+    if(!(h.invulnerable>at||h.immune>at))
+      hits=[{at,u:mark.owner,slot:1,power:mark.base,source:mark,dagger:mark,requiresContact:true}]
+  }
   if(g.warnings.length||g.pulseFields.length)equipmentThreats(g,h,add)
   pendingMelee(g,h,add)
   skillThreats(g,h,add)
@@ -78,6 +87,16 @@ export function incomingHits(g,h,includeWave=false){
       if(s.thunder&&s.enhanced)add({at,u,power:s.bonus,magic:true,secondary:true,source:s})
       add({at,u,power:s.damage,magic:!!s.ice,secondary:s.secondary,structure,source:s})
     }
+  }
+  // The next hit from Gao spends Sling's mark before damage. A skill
+  // and a basic swing can overlap, so choose by contact time.
+  if(mark&&!mark.triggered&&hits){
+    let first
+    for(const hit of hits){
+      if(hit.dagger||!(hit.power>0)||h.immune>hit.at||!slingMark(hit.u,h,hit.at))continue
+      if(!first||hit.at<first.at)first=hit
+    }
+    if(first)first.stun=true
   }
   return hits
 }
@@ -361,7 +380,7 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer}={}){
       maximum+=hit.counterGrowth
       hp+=hit.counterGrowth
     }
-    if(events&&(at<guard||h.invulnerable>at||h.untargetableUntil>at)){
+    if(events&&(at<guard||h.invulnerable>at||!hit.dagger&&h.untargetableUntil>at)){
       events.push({hit,blocked:'Immune'})
       continue
     }
@@ -377,7 +396,7 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer}={}){
       layers[layers.length-1]=[staffShield(h),Infinity]
       continue
     }
-    let power=hit.power
+    let power=hit.dagger?slingBurst(hit.dagger,maximum,hp):hit.power
     if(hit.wildfire)power*=2-hp/h.max
     if(shot?.struck){
       groups??=new Set()
