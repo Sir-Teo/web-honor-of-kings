@@ -20,7 +20,7 @@ import {bladeDamage,tempestDamage,bladeDashBonus,armorAttack,armorBlock} from '.
 import {ramDamage,magmaShield,tremorDamage} from './lian-po.js'
 import {slashDamage,soulDamage,leapDamage,sweepHealing,shieldPerSoul,soulSlow,ringDefense} from './lu-bu.js'
 import {recoveryRate} from './kits.js'
-import {grenadeDamage,rocketDamage,airDamage} from './luban.js'
+import {grenadeDamage,rocketDamage,airDamage,ordnanceSlow} from './luban.js'
 import {bombHit,bombDamage,bombSlow,fieldDamage,fieldBlast,fluxSpeed,fluxRate,timeReduction} from './sun-bin.js'
 import {staffShield,vaultStrike,staffSlam,markDamage} from './wukong.js'
 import {spearDamage,starDamage} from './ying.js'
@@ -100,7 +100,9 @@ export function skillDetails(p,i,t){
       if(!i)return [value(slashDamage(r,a)),value(heal,'HP per enchanted hit')]
       return [value(leapDamage(r,a)),'+'+ringDefense(r)+' defenses',value(heal,'HP per hero')]
     }
-    case 112:return [value([grenadeDamage,rocketDamage,airDamage][i](r,a),i===2?'per bomb':'damage')]
+    case 112:
+      if(i===1)return [value(rocketDamage(r,a),'damage')]
+      return [value(i===2?airDamage(r,a):grenadeDamage(r,a),i===2?'per bomb':'damage'),percent(ordnanceSlow(r))+' slow']
     case 118:{
       if(!i)return [value(bombHit(r,m),'on hit'),value(bombDamage(r,m),'explosion damage'),percent(bombSlow(r))+' slow']
       if(i===1)return ['+'+fluxSpeed(r)+' move speed',percent(timeReduction(p))+' cooldown reduction',percent(fluxRate(r))+' damage restored']

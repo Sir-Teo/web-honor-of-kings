@@ -11,6 +11,7 @@ import {travel,inField} from './nav.js'
 import {intercept,mapContact,rocketStep,rocketWindup,rocketBox,rocketCenter,rocketBlast,cannonPush,cannonKnockback,recoilRange,airSupport,airBomb,blowfish,supportDistance} from './projectiles.js'
 import {blockSkill} from './wukong.js'
 
+export const ordnanceSlow=rank=>.25+.05*rank
 export const grenadeDamage=(rank,bonus)=>520+104*rank+1.2*bonus
 export const rocketDamage=(rank,bonus)=>450+90*rank+1.25*bonus
 export const rocketBonus=(rank,missing)=>missing*(.05+.01*rank)
@@ -166,7 +167,7 @@ function explode(g,b){
       const duration=(grenade?2:1)*controlDuration(e,g.time)
       const key=grenade?'grenade':'bomb'
       e[key+'Slow']=advanceTime(g.time,duration)
-      e[key+'Rate']=.25+.05*rank
+      e[key+'Rate']=ordnanceSlow(rank)
     }
   }
 }

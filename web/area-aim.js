@@ -34,19 +34,23 @@ function leadDelay(g,spec){
   return slot==null?delay:delay+previewWait(g,slot)
 }
 
+export const blastSlot=id=>id===112?0:id===169?1:undefined
+
+// Both ground blasts resolve before the impact tick's walk. Follow the
+// last visible bearing one step at a time, including a slide along a wall.
+export function blastPoint(g,u,v,delay){
+  const track=projectileStride(g,u,v)
+  const n=Math.ceil(delay*tickRate-1e-8)
+  if(!track||n<=1)return v
+  // A displaced hero may start inside terrain, where the next small
+  // walking step cannot leave the wall. Keep the last visible bearing.
+  if(!open(v.x,v.y))return stridePoint(v,track,(n-1)/tickRate)
+  return strideSamples(v,track,[{n}])[0]
+}
+
 export function groundPoint(g,v,delay){
   if(!g.settings?.leadAim||!delay)return v
-  // Afterglow fires from the task queue before the impact tick's walk.
-  // Follow walls one step at a time, including a previously observed slide.
-  if(g.player.hero.id===169){
-    const track=projectileStride(g,g.player,v)
-    const n=Math.ceil(delay*tickRate-1e-8)
-    if(!track||n<=1)return v
-    // A displaced hero may start inside terrain, where the next small
-    // walking step cannot leave the wall. Keep the last visible bearing.
-    if(!open(v.x,v.y))return stridePoint(v,track,(n-1)/tickRate)
-    return strideSamples(v,track,[{n}])[0]
-  }
+  if(blastSlot(g.player.hero.id)!=null)return blastPoint(g,g.player,v,delay)
   const track=trackedStride(g,g.player,v)
   return track?stridePoint(v,track,delay):v
 }
@@ -92,14 +96,15 @@ function balancedLead(u,spec,target,p,direct){
   return spec.fixed?fixedLead(u,spec,target,p,direct,full,balanced):balanced
 }
 
-// A silence can delay the cast without stopping the archer's feet.
-export function afterglowOrigin(g,wait=previewWait(g,1)){
+// A silence can delay the cast without stopping the caster's feet.
+export function blastOrigin(g,slot,wait=previewWait(g,slot)){
   return wait?steerBefore(g,g.player,advanceTime(g.time,wait)):g.player
 }
 
 export function previewCenter(g,spec,aim){
   const u=g.player
-  const origin=u.hero.id===169?afterglowOrigin(g):spec.fixed&&castOrigin(u,1,g.time)
+  const slot=blastSlot(u.hero.id)
+  const origin=slot!=null&&spec===shape(u.hero,slot)?blastOrigin(g,slot):spec.fixed&&castOrigin(u,1,g.time)
   return areaLanding(origin||u,spec,aim)
 }
 
@@ -110,7 +115,7 @@ export function tapArea(g,spec,target,direct,locked,origin=g.player){
   const p=predict?predict(target):target
   const lead=p!==target?balancedLead(u,spec,target,p,direct):undefined
   if(!locked&&g.settings.groupAim)
-    return groupAim(g,u,spec,target,lead||direct,predict,{protectStop:!!spec.fixed||g.player.hero.id===169&&p!==target})||lead
+    return groupAim(g,u,spec,target,lead||direct,predict,{protectStop:!!spec.fixed||blastSlot(g.player.hero.id)!=null&&p!==target})||lead
   return lead
 }
 

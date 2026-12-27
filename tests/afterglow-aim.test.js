@@ -4,7 +4,7 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {placeTargets} from '../web/practice.js'
 import {afterglow} from '../web/aim.js'
-import {afterglowGuide,afterglowPreview} from '../web/afterglow-aim.js'
+import {blastGuide,blastPreview} from '../web/blast-aim.js'
 import {groundPoint,areaHighlights} from '../web/area-aim.js'
 import {skillRing} from '../web/skill-indicators.js'
 import {castAreas} from '../web/ground-aim.js'
@@ -12,7 +12,7 @@ import {requestSkill} from '../web/skill-buffer.js'
 import {houYiActions} from '../web/assets/hou-yi-actions.js'
 import {dist} from '../web/kits.js'
 import {tickRate} from '../web/match-clock.js'
-import {travel} from '../web/nav.js'
+import {blastSweep} from './blast-sweep.js'
 
 const hero=id=>heroes.find(h=>h.id===id)
 const point=({x,y})=>({x,y})
@@ -24,7 +24,7 @@ function practice(form='pair',motion='still'){
   const g=new Match(hero(169),{leadAim:true,groupAim:true,portraits:true},null,heroes,null,'Standard',null,hero(166))
   assert.ok(placeTargets(g,form,motion))
   const [u,v,b]=g.heroes,i=g.input
-  const guide=(hidden=new Set())=>afterglowGuide(g,hidden,afterglowPreview(g))
+  const guide=(hidden=new Set())=>blastGuide(g,hidden,blastPreview(g))
   function hold(aim=null){
     const r=g.resolveCast(u,1,aim)
     Object.assign(i,{preview:{...r.v,distance:r.range},shape:afterglow,castTarget:r.target})
@@ -199,48 +199,4 @@ test('breaking Angela’s beam shield before applying the slow respects separate
   }
 })
 
-// Replay movement after the damage queue on every tick. The runner has
-// no patrol order or future path available to the targeting code.
-if(process.env.AFTERGLOW_SWEEP)test('open ground, clipped casts and bank slides match the visible runner forecast',()=>{
-  const cases=[[52,48,[2.8,4.5,5.6]],[55,50,[3.5,5.7,7.1]]]
-  const outcomes=new Set()
-  for(const [x,y,speeds] of cases)for(const speed of speeds)for(let j=0;j<24;j++)for(const offset of [-2,2]){
-    const g=new Match(hero(169),{groupAim:true,leadAim:true,target:'absolute'})
-    g.time=30
-    g.wave=Infinity
-    g.bot=g.defend=()=>{}
-    const u=Object.assign(g.player,{x:48,y:52,ranks:[1,2,1],mana:500})
-    const [a,b]=g.heroes.slice(5)
-    const theta=j*Math.PI/12,dx=Math.cos(theta),dy=Math.sin(theta)
-    Object.assign(a,{x,y,hp:5000,max:5000,exposed:60})
-    Object.assign(b,{x:x+dx*3-dy*offset,y:y+dy*3+dx*offset,hp:6000,max:6000,exposed:60})
-    a.observed={life:a.life,at:g.time,x,y,speed,dx,dy}
-    const show=()=>{
-      const r=g.resolveCast(u,1)
-      assert.ok(r.target===a)
-      Object.assign(g.input,{preview:{...r.v,distance:r.range},shape:afterglow,castTarget:a})
-      return afterglowGuide(g,new Set(),afterglowPreview(g))
-    }
-    const shown=show()
-    g.settings.groupAim=false
-    const solo=show()
-    if(solo.contacts.has(a))assert.ok(shown.contacts.has(a))
-    if(dist(solo.plan.center,a)<=afterglow.width)assert.ok(dist(shown.plan.center,a)<=afterglow.width)
-    g.settings.groupAim=true
-    g.input.preview=null
-    assert.ok(g.cast(u,1))
-    assert.deepEqual(shown.plan.center,u.afterglow.center)
-    for(let n=1;n<=23;n++){
-      g.tick(1/tickRate)
-      if(n<23)travel(a,{x:dx,y:dy},speed/tickRate)
-    }
-    if(dist(a,{x,y})<speed*22/tickRate-1e-6)outcomes.add('wall')
-    const forecast=shown.contacts.get(a)
-    if(forecast)assert.ok(dist(a,forecast.point)<1e-8)
-    assert.equal(a.hp,forecast?.remaining??5000)
-    assert.equal(a.sunRate,forecast?.slow)
-    assert.equal(b.hp,shown.contacts.get(b)?.remaining??6000)
-    outcomes.add(!forecast?'miss':forecast.scale===1?'center':'rim')
-  }
-  assert.deepEqual(outcomes,new Set(['wall','center','rim','miss']))
-})
+if(process.env.AFTERGLOW_SWEEP)blastSweep(169,1,afterglow,23,'afterglow','sunRate')

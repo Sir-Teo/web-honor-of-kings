@@ -608,6 +608,10 @@ For **Hou Yi**, hold **Afterglow** to see **Center** or **Rim** and the estimate
 
 Try **Practice → Targets → Pair** with Group aim on. A tap can catch Arthur in the center and Angela on the rim. Hold and drag away to see both estimates clear. In Step mode, release a tap and advance eight steps to see the field, then 15 more to see the damage. Turn on Lead and select **Strafe** to follow a moving target up to the last step before the hit.
 
+For **Luban No.7**, hold **Blowfish Grenade** to check who will lose HP and who will be revealed. **Sight 2s** means the landing area stays visible for two seconds, even on a miss. **Stops Strafe** warns that throwing now will cancel the remaining rounds of Suppressive Fire. Let the last round fire first to keep all three.
+
+With Group aim on, try **Practice → Targets → Pair**. A tap can reveal both heroes. Drag the circle away to clear the estimates. In Step mode the grenade leaves Luban’s hand after three steps and hits 15 steps later. An earlier Air Support bomb can use up some of a shield or trigger Shroud before the grenade arrives.
+
 Hold any of [Wang Zhaojun’s skills](heroes.md#wang-zhaojun) to see estimated HP loss on visible enemy heroes, even with Group aim off. **Freeze 1.9s** is how long the target would stay frozen after impact. **Resist** means the target can ignore the freeze. **Cleanse** means Mana Shield would clear it. Try **Practice → Targets → Line** and drag **Winter Is Here** away from the nearest hero. The label changes from **Burst + 1st** to **Burst** if the hero stays inside your shield burst but leaves the storm.
 
 The assist also works with **Shattered Ice**, **Winter Is Here**, **Honeysweet Breeze**, **Blowfish Grenade** and **Arrows of Gold**. Wuyan’s hammer keeps its fixed distance. Leaps and dashes keep their normal controls. This browser option uses the [spell shapes and timings](assets.md#combat-action-timings) from the supplied APK.

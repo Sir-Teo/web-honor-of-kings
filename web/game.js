@@ -143,7 +143,7 @@ import {reviewSiege,updateSiege} from './siege-teleport.js'
 import {setupPortal,claimSide,sideSpawns,sideTick,portalTick,travelBreak,interruptTravel,botPortal,returnToLane,beginTeleport,cancelTeleport,botTeleport} from './portal.js'
 import {canPetrify,slingMark} from './contact-control.js'
 import {stunWindow,intimidatePenalty} from './area-control.js'
-import {groundSpell,tapArea,afterglowOrigin} from './area-aim.js'
+import {groundSpell,tapArea,blastSlot,blastOrigin} from './area-aim.js'
 import {strikeArea,strikeAim,strikeFacing} from './strike-aim.js'
 import {tapPiercing,piercingSkill,piercingFlash} from './piercing-aim.js'
 import {reach,shape,indicatorSlot,targetedLeap} from './aim.js'
@@ -1784,7 +1784,7 @@ export class Match{
     // can recover during a hold without losing the original hero.
     if(useLock&&dist(u,chosen)>shape(u.hero,i).reach)return {error:'Out of range'}
     if(useLock&&chosen.invulnerable>t)return {error:'Target immune'}
-    const origin=u===human&&id===169&&i===1?afterglowOrigin(this):castOrigin(u,i,t)??u
+    const origin=u===human&&i===blastSlot(id)?blastOrigin(this,i):castOrigin(u,i,t)??u
     // Both sources are already validated. Hiding portrait buttons must
     // not disable a hero lock acquired with the precision wheel.
     const lockedAim=chosen&&(portrait||!aim||useLock)

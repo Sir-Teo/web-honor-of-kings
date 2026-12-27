@@ -1,3 +1,4 @@
+import {lubanActions} from './assets/luban-actions.js'
 import {wukongActions} from './assets/wukong-actions.js'
 import {luBuActions} from './assets/lu-bu-actions.js'
 import {iceContact,winterInterval} from './zhaojun-timing.js'
@@ -8,6 +9,7 @@ import {movingCasts} from './assets/hero-transitions.js'
 
 // Published basic attack distances use the same units as a second of
 // walking. Barrages and empowered attacks apply their own reach in Match.
+const grenadeDelay=(lubanActions.grenade.release+lubanActions.grenade.flight)/1000
 const marksmanRange=825/movementScale
 const casterRange=650/movementScale
 
@@ -35,7 +37,7 @@ export const heroes=[
   {id:123,cdStep:[0,.3,5],mana:0,cost:[0,0,0],name:'Lu Bu',role:'Fighter',lane:'Clash Lane',hp:3587,regen:54,atk:182,move:380,range:4,
    skills:[['Impaling Thrust',5,`Sweep a ${luBuActions.slash.degrees}° arc after ${(luBuActions.slash.contact/1000).toFixed(2)}s. Move or Flash during windup to shift the arc without turning. Hit a hero to enchant for 8s. A miss ends the enchantment.`],['Souleater',8.5,'Slow enemies in a square ahead for 3s. Gain a shield for up to three souls. Each second, convert 25% of the remaining shield into health at half value.'],['Tremble, Mortals',50,'Resist control during windup. Become untargetable in the air. Launch enemies for 1s on landing. Move or Flash to shift the sweep. Gain 150–300 defenses inside the ring. Enemies touching the edge take damage and slow for 2s.']]},
   {id:112,cdStep:[.3,.6,7.5],mana:600,cost:[40,70,80],name:'Luban No.7',role:'Marksman',lane:'Farm Lane',hp:3366,regen:42,atk:174,move:370,range:marksmanRange,
-   skills:[['Blowfish Grenade',7.5,'Lob a grenade that explodes after 0.3s. It slows foes and reveals the area for 2s.'],['Shark Cannon',12,'After 0.2s, push back enemies ahead and fire. The first hero hit detonates the rocket, dealing physical damage and 5–10% of missing health as magic damage.'],['Air Support',35,'Scout a moving area for 14s. Bombs land on enemy positions, slowing targets by 25–35% for 1s.']]},
+   skills:[['Blowfish Grenade',7.5,'Lob a grenade that explodes after '+grenadeDelay+'s. It slows foes and reveals the area for 2s.'],['Shark Cannon',12,'After 0.2s, push back enemies ahead and fire. The first hero hit detonates the rocket, dealing physical damage and 5–10% of missing health as magic damage.'],['Air Support',35,'Scout a moving area for 14s. Bombs land on enemy positions, slowing targets by 25–35% for 1s.']]},
   {id:114,cdStep:[.4,.3,5],mana:600,cost:[50,40,100],name:'Liu Shan',role:'Tank',lane:'Roaming',hp:3539,regen:84,atk:180,move:375,range:3.4,
    skills:[['Overcharge!',9,'Gain a shield and fading speed for 3s. Attack within 5.5s to leap and launch nearby enemies for 1s.'],['Robo Smash',7.5,'Claw a rectangular area in front of you for 400–800 damage plus 100% physical attack. Stun enemies for 1s.'],['Take It for a Spin',40,'Wind up for 0.6s, then spin for 3s. Deal damage every 0.5s and slow nearby enemies every second. You can still use your other skills.']]},
   {id:117,cdStep:[.2,.3,5],mana:580,cost:[30,40,70],name:'Wuyan',role:'Fighter',lane:'Clash Lane',hp:3582,regen:48,atk:178,move:380,range:3.5,
