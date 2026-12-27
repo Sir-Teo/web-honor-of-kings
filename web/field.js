@@ -106,7 +106,7 @@ import {mechTargets} from './liu-shan.js'
 import {fallingMeteor,meteorContact,meteorTally,meteorWarning} from './meteor-contacts.js'
 import {fanMotion} from './assets/fan-motion.js'
 import {stormTargets} from './xiao-qiao.js'
-import {heartCaption} from './heart-forecast.js'
+import {heartCaption,heartDraws} from './heart-forecast.js'
 import {heartStep} from './heart-step.js'
 import {heartTargets,dajiPoint} from './daji.js'
 import {overheadTimer} from './sun-clock.js'
@@ -3840,7 +3840,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       drawAim(ctx,screen(player),s,aspect,{kind:'self',reach:dianReach(player)},player.face,player)
       ctx.restore()
     }
-    let healingAim
+    let healingAim,heartHint
     if(gearAim){
       if(gearAim.name!=='Mirror Domain')healingAim=gearAim
       const labels=[]
@@ -3975,17 +3975,21 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         }
         reserve(player)
         const target=game.input.castTarget
-        const targets=storm?stormTargets(game,player):hearts?heartTargets(game,player,2):target?[target]:[]
+        const current=storm?stormTargets(game,player):hearts?heartTargets(game,player,2):target?[target]:[]
+        const volley=hearts?heartDraws(game,player,current):undefined
+        const targets=volley?.targets??current,last=volley?.draws.at(-1)
         if(charm){
           if(target)ring(...screen(target),1.8*s,'#ffda72',3)
         }
-        const plan=hearts&&!danger&&!game.botPlayer&&player.ranks[2]&&heartStep(game,player,targets,lock)
-        // The odds are identical for every candidate. Anchor one badge
-        // to the highlighted hero, with a fallback if they are offscreen.
+        const plan=hearts&&!volley?.changed&&!danger&&!game.botPlayer&&player.ranks[2]&&heartStep(game,player,targets,lock)
+        // A portrait chooses whose odds to show, never the actual rolls.
+        // Use another visible hero if the requested one is offscreen.
         const focus=plan?.target||lock
         for(const e of targets){
-          const gold=charm||hearts&&(targets.length===1||plan?.target===e)
-          if(!charm)ring(...screen(e),1.5*s,gold?'#ffda72':'#ff98d0',gold?3:2)
+          const out=volley?.changed&&!volley.draws.some(draw=>draw.pool.includes(e))
+          const gold=charm||hearts&&!out&&(targets.length===1||plan?.target===e)
+          if(!charm)ring(...screen(e),1.5*s,out?'#ffab94':gold?'#ffda72':'#ff98d0',gold?3:2)
+          if(volley?.position&&(e.hero||volley.changed))markStride(e,volley.position(e,last.at),last.pool.includes(e))
           if(!e.hero||!player.ranks[charm?1:2]||charm&&dist(player,e)>spec.reach)continue
           const [x,y]=hudPoint(e)
           if(x<0||x>w||y<0||y>h)continue
@@ -3999,8 +4003,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
               if(e!==focus)continue
               labels.length=0
             }
-            const hit=heartCaption(game,player,e,charm?1:2,targets.length)
-            labels.push({x,y,text:hit.text,color:hit.lethal?'#ffab98':gold?'#ffda72':'#ffc1e5'})
+            const slot=charm?1:2
+            const hit=heartCaption(game,player,e,slot,targets.length,volley)
+            if(hit.point)markStride(e,hit.point,true)
+            heartHint={slot,text:e.hero.name+' · '+hit.text}
+            labels.push({x,y,text:hit.text,color:hit.lethal||hit.out?'#ffab98':gold?'#ffda72':'#ffc1e5'})
           }
         }
         if(labels.length){
@@ -4213,7 +4220,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       whirlFlash:flashPoint?rotations?.description:undefined,
       brandHint:brand?.description,strikeGuide:strikeTimer??strikeGuide,dashHint:ram?.description??tempest?.description??advance?.description,
       vaultHint:vaultHit?.label?vaultHit.label+' · '+vaultHit.hint:vaultHit?.hint,
-      echoHint:echo?.hint,shotHint:longShot?.forecast?shotCaption(longShot.forecast):blast?.hint??leapHit?.hint??vaultHit?.hint??brand?.hint??iceAim?.hint??blastAim?.hint??ram?.hint??tempest?.hint??advance?.hint??whirl?.hint??magma?.hint??tremor?.hint??charge?.hint??echo?.hint}
+      heartHint,echoHint:echo?.hint,shotHint:longShot?.forecast?shotCaption(longShot.forecast):blast?.hint??leapHit?.hint??vaultHit?.hint??heartHint?.text??brand?.hint??iceAim?.hint??blastAim?.hint??ram?.hint??tempest?.hint??advance?.hint??whirl?.hint??magma?.hint??tremor?.hint??charge?.hint??echo?.hint}
   }
   function dewIcon(y){
     const size=flowers?Math.max(23,s):Math.max(23,s*1.85)

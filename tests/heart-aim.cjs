@@ -2,7 +2,7 @@ const launch=require('./launch-browser.cjs')
 const sendTouch=require('./send-touch.cjs')
 const assert=require('node:assert/strict')
 
-async function check(browser,width,height){
+async function check(browser,width,height,moving=false){
   const touch=width<1000,canvas=width<600
   const page=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,
     reducedMotion:canvas?'reduce':'no-preference'})
@@ -14,6 +14,17 @@ async function check(browser,width,height){
   const capture=async label=>{
     if(process.env.CAPTURE)await page.screenshot({path:'.work/heart-check-'+label+width+'.jpg'})
   }
+  // Keep a slow frame during a touch hold from opening the skill
+  // information panel and canceling the aim before the assertion.
+  await page.addInitScript(moving=>{
+    localStorage.setItem('hok.preferences',JSON.stringify({leadAim:moving,holdSkillInfo:false,autoAttack:false}))
+    if(!moving)return
+    const c=CanvasRenderingContext2D.prototype,{stroke}=c
+    c.stroke=function(...args){
+      if(this.strokeStyle==='#9ffff7'&&this.getLineDash().join()==='1,5')window.lead=true
+      return stroke.apply(this,args)
+    }
+  },moving)
   await page.addInitScript(canvas=>{
     if(canvas){
       const get=HTMLCanvasElement.prototype.getContext
@@ -44,7 +55,11 @@ async function check(browser,width,height){
     await new Promise(requestAnimationFrame)
     return readings.slice()
   },n)
-  await press('#resume')
+  if(moving){
+    await press('[data-targets]')
+    await press('[data-motion=strafe]')
+    await press('[data-formation=line]')
+  }else await press('#resume')
   await page.waitForSelector('#practiceStep:visible')
   const send=touch&&await sendTouch(page)
   async function hold(slot){
@@ -57,9 +72,31 @@ async function check(browser,width,height){
     await send('touchStart',{x:b.x+b.width/2,y:b.y+b.height/2,id:1})
     return ()=>send('touchEnd')
   }
+  if(moving){
+    await step(15)
+    const release=await hold(2)
+    const hint='1 in 3 → 1 in 2'
+    const labels=await step(0)
+    assert.ok(labels.includes(hint),labels.join())
+    assert.ok(!labels.includes('Step to isolate'))
+    assert.ok(await page.evaluate(()=>window.lead))
+    const button=page.locator('.spell.s2')
+    assert.ok((await button.getAttribute('aria-description'))?.includes(hint))
+    assert.ok((await page.innerText('#status span')).includes(hint))
+    await capture('moving')
+    await release()
+    await step(1)
+    assert.ok(!(await button.getAttribute('aria-description'))?.includes(hint))
+    assert.ok(!(await page.innerText('#status span')).includes(hint))
+    assert.deepEqual(errors,[])
+    console.log(width,height,'moving heart odds and release')
+    await page.close()
+    return
+  }
   const charm=await hold(1)
   const first=await step(0)
   await capture('charm')
+  assert.ok((await page.getAttribute('.spell.s1','aria-description'))?.includes(first[0]))
   assert.match(first.join(),/Charm 1.5s · −(\d+) HP/)
   await charm()
   await step(12)
@@ -95,7 +132,7 @@ async function check(browser,width,height){
   await split()
   assert.deepEqual(await step(1),[])
   assert.deepEqual(errors,[])
-  console.log(width,height,canvas?'Canvas':'WebGL')
+  console.log(width,height,await page.locator('canvas[data-layer=ground]').count()?'WebGL':'Canvas')
   await page.close()
 }
 
@@ -104,6 +141,7 @@ async function check(browser,width,height){
   try{
     for(const [width,height] of [[1280,720],[740,320],[320,568]]){
       await check(browser,width,height)
+      await check(browser,width,height,true)
     }
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

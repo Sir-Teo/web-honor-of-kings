@@ -1,38 +1,120 @@
 import {projectSequence} from './team-aid.js'
 import {dajiDamage,reductionPerStack,charmDuration} from './daji.js'
-import {heartCount,dajiRelease} from './daji-timing.js'
-import {dajiContact,heartTravel} from './daji-contacts.js'
+import {heartCount,dajiRelease,heartRadius,charmReach} from './daji-timing.js'
+import {dajiContact,heartArrival} from './daji-contacts.js'
 import {controlDuration} from './boots.js'
 import {curtainReady} from './weapons.js'
 import {sanctuaryReady} from './sanctuary.js'
-import {impactTime} from './match-clock.js'
-import {dist} from './kits.js'
+import {impactTime,advanceTime} from './match-clock.js'
+import {enemyDistance} from './targeting.js'
+import {stridePositions,maxStrideSpeed} from './stride.js'
+import {previewWait} from './skill-buffer.js'
+import {steering,steeringPath,steerBefore} from './ground-steering.js'
 
-// Let earlier contacts consume shields and stack Captivate. Only charge
-// HP loss to the held spell. A wave already drawing is itself the preview.
-export function dajiForecast(g,u,v,i,wave){
-  if(v.teleportGuards||g.practice?.guard.has(v))return {protection:'Immune'}
+function earlierHits(g,u,v,i,position){
   const hits=[],t=g.time
   for(const p of g.dajiShots){
     if(p.u!==u||p.drawing&&(!i&&!p.i||u.life!==p.sourceLife))continue
-    const wait=dajiContact(t,p,v)
-    if(wait!=null)hits.push({at:impactTime(t,wait),u,shot:p,power:p.power,magic:true,spell:true,stun:p.i===1})
+    let at
+    if(p.target){
+      if(p.target!==v||p.life!==v.life)continue
+      at=heartArrival(t,p.i,p.drawing?u:p,p.start,v,position)
+    }else{
+      const wait=dajiContact(t,p,v)
+      if(wait!=null)at=impactTime(t,wait)
+    }
+    if(at!=null)hits.push({at,u,shot:p,power:p.power,magic:true,spell:true,stun:p.i===1})
   }
+  return hits
+}
+
+// A Charm already flying can stop a runner before the next draw.
+// Keep the observed path when the stun would be blocked or cleansed.
+function heartPositions(g,u){
+  if(!g.settings?.leadAim)return
+  const path=stridePositions(g,u)
+  const charm=g.dajiShots.find(p=>p.u===u&&p.i===1&&p.life===p.target.life)
+  const v=charm?.target
+  if(!v||!v.hp||g.concealed(v,u.team)||v.teleportGuards||g.practice?.guard.has(v))return path
+  const hits=earlierHits(g,u,v,2,path)
+  const event=projectSequence(g,v,hits).find(e=>e.hit.shot===charm)
+  if(!event||event.blocked||event.cleansed||v.indomitable>event.hit.at)return path
+  const at=event.hit.at,duration=charmDuration*controlDuration(v,at)
+  return (e,t)=>path(e,e===v&&t>at?Math.max(at,t-duration):t)
+}
+
+// No eligible target now means the cast itself would fail. Once cast,
+// every launch samples a new pool before movement and before impacts.
+export function heartDraws(g,u,current){
+  if(!current.length)return
+  const position=heartPositions(g,u)
+  const steer=position&&steering(g,u)&&steeringPath(g,u)
+  const wait=u===g.player?previewWait(g,2):0
+  const cast=advanceTime(g.time,wait),center=steer&&wait?steer(cast):u
+  const draws=Array.from({length:heartCount},(_,order)=>{
+    const start=advanceTime(cast,dajiRelease(2,order)),at=impactTime(g.time,start-g.time)
+    return {start,at,origin:steer?steer(at):u,pool:[]}
+  })
+  const last=draws.at(-1),targets=new Set(current)
+  const horizon=last.at-g.time
+  const reach=heartRadius+(position?maxStrideSpeed*horizon:0)+(steer?maxStrideSpeed*horizon:0)
+  let changed=false,ready=!wait
+  for(const e of g.units){
+    if(e.kind==='base'||e.kind==='tower'||e.invulnerable>last.at||
+      enemyDistance(u,e,u,reach,last.at)<0||g.concealed(e,u.team))continue
+    if(!ready&&!(e.invulnerable>cast)&&enemyDistance(u,e,center,heartRadius,cast,position?.(e,cast))>=0)ready=true
+    const initial=targets.has(e)
+    for(const draw of draws){
+      const {origin,at,pool}=draw
+      const inside=!(e.invulnerable>at)&&enemyDistance(u,e,origin,heartRadius,at,position?.(e,at))>=0
+      if(inside){pool.push(e);targets.add(e)}
+      if(initial!==inside)changed=true
+    }
+  }
+  // The buffer validates again on the firing tick. A later arrival
+  // cannot restart a cast canceled for lack of targets.
+  if(!ready){
+    for(const draw of draws)draw.pool.length=0
+    return {draws,position,targets:current,changed:true,canceled:true}
+  }
+  return {draws,position,targets:[...targets],changed}
+}
+
+// Let earlier contacts consume shields and stack Captivate. Only charge
+// HP loss to the held spell. A wave already drawing is itself the preview.
+export function dajiForecast(g,u,v,i,wave,plan){
+  if(v.teleportGuards||g.practice?.guard.has(v))return {protection:'Immune'}
+  const t=g.time,position=plan?.position??heartPositions(g,u)
+  const wait=i&&u===g.player&&!plan?previewWait(g,i):0
+  const cast=advanceTime(t,wait)
+  const origin=wait&&position&&steering(g,u)?steerBefore(g,u,cast):u
+  if(i===1&&wait&&enemyDistance(u,v,origin,charmReach,cast,position?.(v,cast))<0)
+    return {contacts:0,protection:'Leaving range'}
+  const hits=earlierHits(g,u,v,i,position)
   const shot={struck:new Set(),reduction:reductionPerStack(u)}
   const power=wave?.power??dajiDamage(u,i)
-  const travel=i?heartTravel(i,dist(u,v)):0
   const count=i===2?heartCount:1
+  let contacts=0,point
   for(let order=0;order<count;order++){
-    const at=wave?.at??impactTime(t,dajiRelease(i,order)+travel)
+    const draw=plan?.draws[order]
+    if(draw&&!draw.pool.includes(v))continue
+    const start=draw?.start??advanceTime(cast,dajiRelease(i,order))
+    const at=i?heartArrival(t,i,draw?.origin??origin,start,v,position):wave?.at??impactTime(t,start-t)
+    if(at==null)continue
+    if(i===1)point=position?.(v,at)
+    contacts++
     hits.push({at,u,shot,power,magic:true,spell:true,stun:i===1})
   }
+  if(!contacts)return {protection:'Out of reach',contacts}
   const result={hpLoss:0}
+  if(i===2)result.contacts=contacts
+  if(point&&point!==v)result.point=point
   let blocked,landed=false
   for(const event of projectSequence(g,v,hits)){
     const {hit,hp,cleansed}=event
     if(event.blocked==='Recall'){blocked='Recall';break}
     if(hit.shot!==shot){
-      if(hp===0&&!landed)return {protection:'Earlier hit'}
+      if(hp===0&&!landed)return {protection:'Earlier hit',contacts,point}
       continue
     }
     if(event.blocked){blocked??=event.blocked;continue}
@@ -55,10 +137,24 @@ export function dajiForecast(g,u,v,i,wave){
   return result
 }
 
-export function heartCaption(g,u,v,i,size){
-  if(i===2&&size>1)return {text:'1 in '+size+' per heart'}
-  const {protection,lethal,hpLoss,control}=dajiForecast(g,u,v,i)
-  const prefix=i===2?heartCount+' hearts':control||'Charm'
+export function heartCaption(g,u,v,i,size,plan){
+  if(plan){
+    if(plan.canceled)return {text:'No target at cast',out:true}
+    const odds=plan.draws.map(({pool})=>pool.includes(v)?pool.length:0)
+    const solo=odds.filter(n=>n===1).length,shared=odds.filter(n=>n>1).length
+    if(!solo&&!shared)return {text:'Out at launch',out:true}
+    if(shared===heartCount){
+      const changes=odds.filter((n,i)=>n!==odds[i-1])
+      if(changes.length===1)return {text:'1 in '+odds[0]+' per heart'}
+      if(changes.length===2)return {text:'1 in '+changes.join(' → 1 in ')}
+    }
+    if(shared)return {text:(solo?solo+' solo · ':'')+shared+' shared'+
+      (solo+shared<heartCount?' · '+(heartCount-solo-shared)+' out':'')}
+  }else if(i===2&&size>1)return {text:'1 in '+size+' per heart'}
+  const {protection,lethal,hpLoss,control,contacts,point}=dajiForecast(g,u,v,i,null,plan)
+  if(contacts===0)return {text:protection,out:true}
+  const n=contacts??plan?.draws.filter(d=>d.pool.includes(v)).length??heartCount
+  const prefix=i===2?n+(n===1?' heart':' hearts'):control||'Charm'
   const outcome=protection||(lethal?'KO':'−'+Math.round(hpLoss)+' HP')
-  return {text:prefix+' · '+outcome,lethal}
+  return {text:prefix+' · '+outcome,lethal,point}
 }

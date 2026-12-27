@@ -6,7 +6,8 @@ import {placeTargets} from '../web/practice.js'
 import {dist} from '../web/kits.js'
 import {clearLine} from '../web/nav.js'
 import {heartTargets} from '../web/daji.js'
-import {dajiForecast,heartCaption} from '../web/heart-forecast.js'
+import {dajiForecast,heartCaption,heartDraws} from '../web/heart-forecast.js'
+import {requestSkill} from '../web/skill-buffer.js'
 import {heartStep,isolateHearts} from '../web/heart-step.js'
 import {piercingTrace} from '../web/piercing-aim.js'
 import {piercingForecast} from '../web/shot-forecast.js'
@@ -275,4 +276,175 @@ test('outside Charm range a bot can close on one hero without following a moving
     else steer()
     assert.equal(u.heartApproachUntil,2.4)
   }
+})
+
+test('five Heartbreaker releases check a strafing group before each walk without rolling',()=>{
+  const {g,u,v,pool,step}=scene()
+  g.settings.leadAim=true
+  assert.ok(placeTargets(g,'line','strafe'))
+  step(15)
+  const seed=g.seed,rolls=[]
+  const sample=g.sample.bind(g)
+  g.sample=list=>{rolls.push(list.slice());return sample(list)}
+  const plan=heartDraws(g,u,pool())
+  assert.deepEqual(plan.draws.map(d=>d.pool.length),[3,3,3,2,2])
+  assert.equal(heartCaption(g,u,v,2,3,plan).text,'1 in 3 → 1 in 2')
+  assert.equal(heartCaption(g,u,g.heroes[3],2,3,plan).text,'3 shared · 2 out')
+  assert.equal(g.seed,seed)
+  assert.equal(rolls.length,0)
+  assert.ok(g.cast(u,2))
+  step(15)
+  assert.equal(rolls.length,5)
+  for(const [i,list] of rolls.entries())assert.deepEqual(list,plan.draws[i].pool)
+})
+
+test('a hero crossing out keeps the hearts that already launched, including repeat damage',()=>{
+  const {g,u,v,pool,step}=scene()
+  g.settings.leadAim=true
+  assert.ok(placeTargets(g,'solo','strafe'))
+  Object.assign(u,{x:47,y:53})
+  step(31)
+  const plan=heartDraws(g,u,pool())
+  assert.deepEqual(plan.draws.map(d=>d.pool.length),[1,1,1,1,0])
+  const expected=dajiForecast(g,u,v,2,null,plan)
+  assert.equal(expected.contacts,4)
+  assert.equal(heartCaption(g,u,v,2,1,plan).text,'4 hearts · −'+Math.round(expected.hpLoss)+' HP')
+  g.settings.leadAim=false
+  assert.ok(!heartDraws(g,u,pool()).changed)
+  g.settings.leadAim=true
+  assert.ok(g.cast(u,2))
+  step(50)
+  assert.equal(g.practice.recentHits.length,4)
+  close(expected.hpLoss,g.practice.recentHits.reduce((sum,h)=>sum+h.hp,0))
+})
+
+test('Daji’s own steps move the draw circle between releases and never move a launched shot',()=>{
+  const {g,u,v,pool,step}=scene()
+  g.settings.leadAim=true
+  Object.assign(v,{x:56,y:52,revealed:10})
+  g.input.move={x:-1,y:0}
+  const plan=heartDraws(g,u,pool())
+  assert.equal(u.x,48)
+  assert.deepEqual(plan.draws.map(d=>d.pool.length),[1,1,1,0,0])
+  const expected=dajiForecast(g,u,v,2,null,plan)
+  assert.ok(g.cast(u,2))
+  for(const {pool,origin} of plan.draws){
+    step(2)
+    close(u.x,origin.x)
+    close(u.y,origin.y)
+    step(1)
+    assert.equal(g.dajiShots.some(p=>p.start===g.time),!!pool.length)
+  }
+  step(30)
+  close(expected.hpLoss,v.max-v.hp)
+})
+
+test('a visible soldier can enter the draw, while hidden or stale tracks never change the odds',()=>{
+  const {g,u,v,pool}=scene()
+  g.settings.leadAim=true
+  u.y=53
+  const m=g.add(1,'minion',{x:58,y:53},3000,1,1)
+  m.revealed=5
+  const track={at:g.time,x:m.x,y:m.y,life:m.life,speed:4,dx:-1,dy:0}
+  g.projectileTracks=new WeakMap([[m,track]])
+  const read=()=>heartDraws(g,u,pool())
+  assert.equal(heartCaption(g,u,v,2,1,read()).text,'2 solo · 3 shared')
+  track.at=-1
+  assert.ok(!read().changed)
+  track.at=0
+  m.returning=true
+  m.buff='red'
+  assert.ok(!read().changed)
+  m.returning=false
+  m.untargetableUntil=.4
+  assert.equal(heartCaption(g,u,v,2,1,read()).text,'3 solo · 2 shared')
+  m.invulnerable=.5
+  assert.equal(heartCaption(g,u,v,2,1,read()).text,'4 solo · 1 shared')
+  m.hp=0
+  assert.ok(placeTargets(g,'pair'))
+  const other=g.heroes[2]
+  other.hiddenUntil=2
+  assert.deepEqual(read().targets,[v])
+  other.hiddenUntil=0
+  other.invulnerable=.3
+  g.settings.leadAim=false
+  assert.deepEqual(read().draws.map(d=>d.pool.length),[1,1,2,2,2])
+  other.hp=v.hp=0
+  assert.equal(read(),undefined)
+})
+
+test('Charm follows a strafing hero until impact, then holds the target for the follow-up hearts',()=>{
+  const {g,u,v,pool,step}=scene()
+  assert.ok(placeTargets(g,'solo','strafe'))
+  g.settings.leadAim=true
+  step(12)
+  v.shield=120
+  v.shieldUntil=g.time+.7
+  v.baseDefense={resist:350}
+  const charm=dajiForecast(g,u,v,1)
+  assert.ok(charm.point&&dist(v,charm.point)>2)
+  g.settings.leadAim=false
+  assert.ok(dajiForecast(g,u,v,1).hpLoss<charm.hpLoss)
+  g.settings.leadAim=true
+  assert.ok(g.cast(u,1))
+  step(12)
+  const shot=g.dajiShots[0],before=[shot.x,shot.y]
+  const plan=heartDraws(g,u,pool())
+  const hearts=dajiForecast(g,u,v,2,null,plan)
+  assert.deepEqual([shot.x,shot.y],before)
+  close(dist(plan.position(v,plan.draws.at(-1).at),charm.point),0)
+  assert.ok(g.cast(u,2))
+  step(14)
+  close(dist(v,charm.point),0)
+  close(v.max-v.hp,charm.hpLoss)
+  step(38)
+  close(g.practice.recentHits.reduce((sum,h)=>sum+h.hp,0),charm.hpLoss+hearts.hpLoss)
+})
+
+test('a buffered Heartbreaker waits for Charm to release without shifting Charm’s own flight',()=>{
+  const {g,u,v,pool,step}=scene()
+  g.settings.leadAim=true
+  assert.ok(g.cast(u,1))
+  const m=g.add(1,'minion',{x:52,y:51},3000,1,1)
+  m.invulnerable=.55
+  const plan=heartDraws(g,u,pool())
+  assert.deepEqual(plan.draws.map(d=>d.pool.length),[1,1,2,2,2])
+  assert.equal(heartCaption(g,u,v,2,1,plan).text,'2 solo · 3 shared')
+  const rolls=[],sample=g.sample.bind(g)
+  g.sample=list=>{rolls.push([g.time,list.length]);return sample(list)}
+  assert.ok(requestSkill(g,2))
+  step(23)
+  assert.deepEqual(rolls,plan.draws.map(d=>[d.at,d.pool.length]))
+  assert.equal(v.charmAt,19/30)
+})
+
+test('a queued cast can lose its last target before the first heart is picked',()=>{
+  const {g,u,v,pool,step}=scene()
+  g.settings.leadAim=true
+  assert.ok(placeTargets(g,'solo','strafe'))
+  Object.assign(u,{x:47,y:53})
+  step(40)
+  u.stun=g.time+.3
+  const plan=heartDraws(g,u,pool())
+  assert.equal(heartCaption(g,u,v,2,1,plan).text,'No target at cast')
+  assert.ok(requestSkill(g,2))
+  step(25)
+  assert.ok(!g.input.bufferedSkill)
+  assert.equal(g.dajiShots.length,0)
+  assert.equal(v.hp,v.max)
+})
+
+test('a queued Charm warns when the runner will leave acquisition range before release',()=>{
+  const {g,u,v,step}=scene()
+  g.settings.leadAim=true
+  assert.ok(placeTargets(g,'solo','strafe'))
+  step(42)
+  assert.ok(dist(u,v)<8)
+  u.stun=g.time+.2
+  assert.equal(heartCaption(g,u,v,1,1).text,'Leaving range')
+  assert.ok(requestSkill(g,1))
+  step(10)
+  assert.ok(dist(u,v)>8)
+  assert.equal(g.dajiShots.length,0)
+  assert.ok(!g.input.bufferedSkill)
 })

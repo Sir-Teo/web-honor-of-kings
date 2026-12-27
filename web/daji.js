@@ -2,8 +2,9 @@ import {piercingTargets} from './strike-shapes.js'
 import {targetable} from './targeting.js'
 import {controlDuration} from './boots.js'
 import {shape} from './aim.js'
+import {stepHeart} from './daji-contacts.js'
 import {advanceTime} from './match-clock.js'
-import {dajiRecovery,dajiRelease,soulActive,soulProgress,soulFront,heartCount,heartSpeed,heartFront,heartLifetime} from './daji-timing.js'
+import {dajiRecovery,dajiRelease,soulActive,soulProgress,soulFront,heartCount,heartSpeed} from './daji-timing.js'
 import {dajiOrigins} from './assets/shot-origins.js'
 import {prepareShot,releaseShot,launchPoint} from './global-shot.js'
 
@@ -122,12 +123,9 @@ function advance(g,s,dt){
   const e=s.target
   if(e){
     if(!targetable(e,g.time,s.life))return false
-    const age=g.time-s.start,life=heartLifetime(s.i)
-    dt=Math.max(0,Math.min(dt,age)-Math.max(0,age-life))
-    const dx=e.x-s.x,dy=e.y-s.y,d=Math.hypot(dx,dy),step=dt*heartSpeed(s.i)
-    if(d<=step+heartFront(s.i)+1e-8){s.impact(e);return false}
-    s.x+=dx*step/d;s.y+=dy*step/d
-    return age<life
+    const state=stepHeart(s,e,g.time,dt)
+    if(state==='hit')s.impact(e)
+    return state==='flight'
   }
   // Sweep the full width between frames so a dropped frame cannot skip a hit.
   const age=s.age+dt,step=s.left-s.reach*(1-soulProgress(age))
