@@ -17,6 +17,7 @@ import {advanceTime,tickRate} from './match-clock.js'
 import {canSpread,contactOrigin,counterContacts,spreadsWithoutContact} from './counter-contacts.js'
 import {startDaybreak} from './daybreak.js'
 import {basicBlocked} from './strikes.js'
+import {iciclesReady} from './zhaojun.js'
 import {projectSequence} from './team-aid.js'
 import {attackDrain,magicDrain,curtainReady,lightningRecovery} from './weapons.js'
 import {firstlightShield} from './item-effects.js'
@@ -31,7 +32,9 @@ export function counterRisk(g,u,v){
   if(!u?.hero||!v?.hp||!u.hp||u.team===v.team||g.winner!=null||
      !basicReady(u,t)||g.practice?.guard.has(u)||u.teleportGuards)return
   if(!(v.counterUntil>t)&&(!canSpread(u,t)||!g.heroes.some(h=>h.team!==u.team&&h.hp&&h.counterUntil>t)))return
-  if((basicBlocked(u,v,t)||g.practice?.guard.has(v))&&!spreadsWithoutContact(u,t))return
+  // A later icicle can land when immunity expires between releases.
+  const icicles=u.hero.id===152&&iciclesReady(u)
+  if((!icicles&&basicBlocked(u,v,t)||g.practice?.guard.has(v))&&!spreadsWithoutContact(u,t))return
   const d=dist(u,v)
   if(d>g.attackReach(u)||g.concealed(v,u.team))return
   const normal=projectAttack(g,u,v,d)

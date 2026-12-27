@@ -234,3 +234,59 @@ test('Countersiege only reflects the Suppressive Fire rounds that steering allow
     near(risk.loss,fire(g,u,v))
   }
 })
+
+for(const id of [112,152])test(hero(id).name+' warns about Sunpool on the first unblocked round',()=>{
+  for(const round of [1,2,3]){
+    const {g,u,v,a,b}=setup(id)
+    if(id===112)u.barrage=true
+    else Object.assign(u,{hits:2,shield:0,combatUntil:10})
+    b.hp=0
+    const times=attackContacts(g,u,v,5)[0].at
+    v.invulnerable=times[round]??times[2]+.01
+    startCountersiege(g,a)
+    const risk=counterRisk(g,u,v)
+    assert.equal(risk?.source,round<3?'Sunpool':undefined)
+    near(risk?.loss??0,fire(g,u,v))
+  }
+})
+
+test('Strafe avoids a lethal reflection on a later burst unless steering cuts it short',()=>{
+  const {g,u,v,a,b}=setup(112)
+  b.hp=0
+  Object.assign(u,{hp:3,barrage:true})
+  v.immune=.4
+  startCountersiege(g,a)
+  assert.equal(counterWarning(g,v),'Reflect · Self KO · Sunpool')
+  assert.ok(unsafeCounter(g,u,v))
+  g.input.move.x=1
+  assert.equal(unsafeCounter(g,u,v),false)
+  near(fire(g,u,v),0)
+})
+
+test('the first unprotected enemy in a Strafe lane can spend the roll before a closer one',()=>{
+  const {g,u,v,a,b}=setup(112)
+  u.barrage=true
+  Object.assign(v,{x:52,y:50,immune:.4})
+  Object.assign(a,{x:58,y:50})
+  Object.assign(b,{x:58,y:52})
+  startCountersiege(g,b)
+  assert.equal(weaponContact(g,u,attackContacts(g,u,v,2)).target,a)
+  const risk=counterRisk(g,u,v)
+  assert.equal(risk.source,'Sunpool')
+  near(risk.loss,fire(g,u,v))
+})
+
+test('icicles count a late direct reflection and respect the expiry tick of Countersiege',()=>{
+  for(const active of [false,true]){
+    const {g,u,v,a,b}=setup(152)
+    Object.assign(u,{hits:2,shield:0,combatUntil:10})
+    a.hp=b.hp=0
+    startCountersiege(g,v)
+    const [,second]=attackContacts(g,u,v,5)[0].at
+    v.invulnerable=second
+    v.counterUntil=second+(active?1/30:0)
+    const risk=counterRisk(g,u,v)
+    assert.equal(!!risk,active)
+    near(risk?.loss??0,fire(g,u,v))
+  }
+})

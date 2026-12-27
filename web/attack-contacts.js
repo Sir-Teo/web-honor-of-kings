@@ -16,8 +16,13 @@ export function attackContacts(g,u,v,d,t=g.time,hidden,swing){
   function add(target,along){
     const ticks=laneContacts(g,u,target,along,t)?.at
     if(!ticks)return
-    const at=ticks.map(n=>advanceTime(t,n/tickRate))
-    hits.push({target,along,at})
+    let at=ticks.map(n=>advanceTime(t,n/tickRate))
+    // Strafe and the three icicles repeat the same damage. Remove blocked
+    // rounds before sorting so another unit can spend the one weapon roll
+    // first. Yu's two hands have different effects and must keep their slots.
+    if(at.length>1&&(u.hero.id===112||u.hero.id===152))
+      at=at.filter(time=>!basicBlocked(u,target,time))
+    if(at.length)hits.push({target,along,at})
   }
   if(!line){
     add(v,d)
