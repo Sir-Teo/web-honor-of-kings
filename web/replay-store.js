@@ -1,14 +1,37 @@
 // Keep large binary tracks out of the synchronous match history. A denied
 // database or exhausted disk quota must never interrupt the results screen.
 const recent=new Map()
+const database='hok.map-replays'
+let queue=Promise.resolve()
+
+// Quota recovery spans several IndexedDB transactions. Keep other tabs
+// from reading a temporary gap or saving a track that rollback would evict.
+async function locked(mode,run){
+  let started=false
+  try{
+    const locks=globalThis.navigator?.locks
+    if(locks)return await locks.request(database,{mode},()=>{
+      started=true
+      return run()
+    })
+  }catch(error){if(started)throw error}
+  // Web Locks may be unavailable on a LAN preview or in a restricted tab.
+  const work=queue.then(run)
+  queue=work.catch(()=>{})
+  return work
+}
 
 function access(mode,request){
   return new Promise((resolve,reject)=>{
-    const open=indexedDB.open('hok.map-replays',1)
+    const open=indexedDB.open(database,1)
+    let blocked=false
     open.onupgradeneeded=()=>open.result.createObjectStore('tracks')
-    open.onerror=open.onblocked=()=>reject()
+    open.onerror=()=>reject()
+    open.onblocked=()=>{blocked=true;reject()}
     open.onsuccess=()=>{
       const db=open.result
+      // A blocked open can still succeed after the lock has been released.
+      if(blocked)return db.close()
       try{
         const tx=db.transaction('tracks',mode)
         tx.onabort=()=>reject(tx.error)
@@ -23,7 +46,7 @@ function access(mode,request){
 export function saveReplay(key,track,limit){
   recent.set(key,track)
   if(recent.size>2)recent.delete(recent.keys().next().value)
-  return store(key,track,limit)
+  return locked('exclusive',()=>store(key,track,limit))
 }
 
 async function store(key,track,limit){
@@ -66,5 +89,5 @@ function write(key,track,limit){
 }
 
 export async function loadReplay(key){
-  return recent.get(key)??access('readonly',store=>store.get(key)).catch(()=>null)
+  return recent.get(key)??locked('shared',()=>access('readonly',store=>store.get(key))).catch(()=>null)
 }

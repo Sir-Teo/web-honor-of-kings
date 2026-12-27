@@ -75,3 +75,48 @@ test('a synchronous cloning error does not evict a replay',async t=>{
   await saveReplay('b',{size:1,invalid:()=>{}},1)
   assert.deepEqual([...saved.keys()],['a'])
 })
+
+test('an oversized replay cannot roll back a newer save that fits',async t=>{
+  const {saveReplay,loadReplay}=await import('../web/replay-store.js?concurrent')
+  const saved=database(t,3)
+  for(const id of ['a','b','c'])await saveReplay(id,{size:1},3)
+  await Promise.all([saveReplay('d',{size:4},3),saveReplay('e',{size:1},3)])
+  assert.deepEqual([...saved.keys()].sort(),['b','c','e'])
+  assert.deepEqual(await loadReplay('d'),{size:4})
+})
+
+test('opening an older replay waits for a temporary eviction to roll back',async t=>{
+  const writer=await import('../web/replay-store.js?writer')
+  // Separate modules share the database but have independent memory caches.
+  const reader=globalThis.navigator?.locks?await import('../web/replay-store.js?reader'):writer
+  const saved=database(t,3)
+  for(const id of ['a','b','c'])await writer.saveReplay(id,{id,size:1},3)
+  const open=indexedDB.open
+  let reading
+  indexedDB.open=()=>{
+    if(!saved.has('a')){
+      indexedDB.open=open
+      reading=reader.loadReplay('a')
+    }
+    return open()
+  }
+  await writer.saveReplay('d',{size:4},3)
+  assert.deepEqual(await reading,{id:'a',size:1})
+})
+
+test('a blocked database open cannot write after it has given up',async t=>{
+  const {saveReplay,loadReplay}=await import('../web/replay-store.js?blocked')
+  let request,closed=false,written=false
+  globalThis.indexedDB={open(){
+    request={result:{transaction(){written=true},close(){closed=true}}}
+    queueMicrotask(()=>request.onblocked())
+    return request
+  }}
+  t.after(()=>{delete globalThis.indexedDB})
+  const track={size:1}
+  await saveReplay('a',track,3)
+  assert.equal(await loadReplay('a'),track)
+  request.onsuccess()
+  assert.equal(closed,true)
+  assert.equal(written,false)
+})
