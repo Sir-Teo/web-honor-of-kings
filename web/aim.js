@@ -40,7 +40,7 @@ export const burst={...self(scatterReach),dread:scatterDread}
 export {burstAngle}
 const kits={
   110:[area(formationRadius),self(blessingRadius),barrage],
-  537:[dash(devaraActions.dash.distance/1000),line(judgmentReach,judgmentRadius),self(devaraActions.echo.search/1000)],
+  537:[dash(devaraActions.dash.distance/1000),{...line(judgmentReach,judgmentRadius),front:judgmentRadius},self(devaraActions.echo.search/1000)],
   129:[self(5.3),self(stompRadius),area(leapWidth,8)],
   184:[self(hymnRadius),{...line(noteDistance+noteBox.front,noteBox.radius),front:noteBox.front},self(tuneRadius)],
   118:[line(timeBomb.reach,timeBomb.radius),self(timeFluxRadius),line(timeLapse.reach,timeLapse.radius)],

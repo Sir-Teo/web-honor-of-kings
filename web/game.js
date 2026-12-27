@@ -86,6 +86,7 @@ import {autoSkills,skillDeadline,maxLevel,maxRank,skillOrder,botOrder,defaultOrd
 import {recallDuration} from './recall.js'
 import {combatNumber} from './combat-text.js'
 import {castGaruda,advanceFeathers,wingSpeed,scatter,keenFeathers,clearDread} from './garuda.js'
+import {tapJudgment} from './judgment-aim.js'
 import {castDevara,advanceJudgment,advanceThunder,thunderAttack,advanceThunderAttack,advanceThunderWaves,landThunder,inPunchRange,punchInterval} from './devara.js'
 import {beamAim,evadeBeam} from './bot-beam.js'
 import {expireBeam} from './beam.js'
@@ -1764,7 +1765,7 @@ export class Match{
   }
   // Resolve from the original gesture. A stationary hold has no explicit
   // aim, even while its indicator follows a moving enemy.
-  resolveCast(u,i,aim=null,portrait=null,selection=null,move=this.input.move){
+  resolveCast(u,i,aim=null,portrait=null,selection=null,move=this.input.move,queued=null){
     const t=this.time,id=u.hero.id,human=manualHero(this)
     if(portrait&&(u!==human||!this.portraitVisible(portrait)))return {error:'Target unavailable'}
     if(u===human&&!aim&&!portrait&&this.settings.dashAim==='move'&&directionalDash(u,i,t)){
@@ -1845,6 +1846,8 @@ export class Match{
     if(id===118&&i!==1&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&
       (this.settings.leadAim||this.settings.groupAim&&!lockedAim)){
       aim=tapTime(this,u,i,target,aim||dir(u,target),lockedAim)
+    }else if(id===537&&i===1&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&this.settings.leadAim){
+      aim=tapJudgment(this,u,target,aim||dir(origin,target),queued)
     }else if(globalSkill(u,i)&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&this.settings.leadAim){
       aim=tapGlobal(this,u,target,aim||dir(u,target),lockedAim)
     }else if((id===142&&i<2||id===106&&!i)&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&
@@ -1905,7 +1908,7 @@ export class Match{
     }
     const bonusCast=this.canRecast(u,i)
     if(u.cd[i]>t&&!bonusCast)return false
-    const result=this.resolveCast(u,i,aim,portrait,selection,move)
+    const result=this.resolveCast(u,i,aim,portrait,selection,move,queued)
     if(result.error){
       if(u===this.player)this.notice(result.error)
       return false

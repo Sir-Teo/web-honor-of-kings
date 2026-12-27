@@ -141,11 +141,13 @@ test('Judgment aims down the cast line and skips unseen interceptors until relea
   const preview=()=>judgmentPreview(g,hidden)
   const entry=4-Math.sqrt(4-1.5**2)
   const distance=entry+(.3-(entry-.5)/16)*2.5
-  assert.deepEqual(preview(),{target:e,distance,center:{x:50+distance,y:50},radius:2})
+  assert.deepEqual(preview(),{target:e,distance,center:{x:50+distance,y:50},radius:2,
+    origin:p,blast:.3,at:.3,victims:[e],trails:[]})
   hidden.add(e)
   assert.equal(preview().target,behind)
   hidden.add(behind)
-  assert.deepEqual(preview(),{target:undefined,distance:6.9,center:{x:56.9,y:50},radius:2})
+  assert.deepEqual(preview(),{target:undefined,distance:6.9,center:{x:56.9,y:50},radius:2,
+    origin:p,blast:.5,at:.5,victims:[],trails:[]})
   assert.equal(g.judgments.length,0)
   for(const key of ['cancel','castError']){
     g.input[key]=true

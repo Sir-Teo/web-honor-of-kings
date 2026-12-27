@@ -1,7 +1,8 @@
 import {devaraActions} from './assets/devara-actions.js'
 import {thunderHands,judgmentOrigins} from './assets/shot-origins.js'
 import {dashDuration,echoRise,echoRadius} from './devara-motion.js'
-import {judgmentGuide,judgmentStep,judgmentRelease,judgmentRadius,judgmentRecovery} from './judgment.js'
+import {judgmentPlan} from './judgment-aim.js'
+import {judgmentStep,judgmentRelease,judgmentRadius,judgmentRecovery} from './judgment.js'
 export {judgmentSpeed,judgmentDelay,judgmentStep,judgmentRadius} from './judgment.js'
 import {finishDraw} from './movement.js'
 import {prepareShot,releaseShot,launchPoint} from './global-shot.js'
@@ -14,13 +15,15 @@ import {shape} from './aim.js'
 import {dist,restore,shieldTotal} from './kits.js'
 import {open,travel} from './nav.js'
 import {destination} from './lu-bu.js'
-import {advanceTime} from './match-clock.js'
+import {advanceTime,tickRate} from './match-clock.js'
+import {projectileStride,strideSamples} from './stride.js'
 
 export const legacyDamage=(rank,magic)=>100+50*rank+.22*magic
 export const punchInterval=interval=>interval*.7
 
 const unit=e=>e.kind!=='tower'&&e.kind!=='base'
 const resolve=(u,n)=>u.resolve=Math.min(6,(u.resolve||0)+n)
+export const judgmentStun=.35
 export const thunderDamage=(u,i)=>240+48*(u.ranks[i]-1)+.5*(u.magic||0)
 export const thunderShield=u=>360+72*(u.ranks[0]-1)+.055*(u.bonus?.health||0)
 export const enhancedHeal=u=>75+Math.round(75*(u.level-1)/14)+.012*(u.bonus?.health||0)
@@ -64,11 +67,15 @@ export function thunderAttack(g,u,v,power,rate){
 
 // Intersect enemy centers with the swept horizontal footprint. The primary
 // has a separate target lock, so it can never also receive a secondary hit.
+function inSweep(e,start,dir,back,front,width){
+  const x=e.x-start.x,y=e.y-start.y,along=x*dir.x+y*dir.y
+  return along>=back-1e-8&&along<=front+1e-8&&Math.abs(x*dir.y-y*dir.x)<=width+1e-8
+}
+
 function sweep(g,u,start,dir,back,front,width,seen,hit){
   for(const e of g.enemies(u,Math.hypot(front,width)+1e-8,start)){
     if(!unit(e)||seen.has(e))continue
-    const x=e.x-start.x,y=e.y-start.y,along=x*dir.x+y*dir.y
-    if(along<back-1e-8||along>front+1e-8||Math.abs(x*dir.y-y*dir.x)>width+1e-8)continue
+    if(!inSweep(e,start,dir,back,front,width))continue
     seen.add(e)
     hit(e)
   }
@@ -264,6 +271,29 @@ export function castDevara(g,u,i,{start,v,shift,hit,shield,color}){
   })
 }
 
+const dashTravel=(length,age)=>Math.min(length,age*dash.speed/1000)
+
+// The active dash can spend a spell shield before the queued blast.
+// Ignore bodies already swept, and stop if control interrupts the dash.
+export function thunderContact(g,u,v){
+  const d=u.lightningDash
+  if(!d||d.seen.has(v))return
+  const [back,front,width]=edges(dash.box)
+  const track=g.settings.leadAim&&projectileStride(g,u,v)
+  const count=Math.ceil((d.at+dashDuration-g.time)*tickRate-1e-8)
+  const points=track&&strideSamples(v,track,Array.from({length:count},(_,i)=>({n:i+1})))
+  let from=dist(u,d.start)
+  for(let i=0;i<count;i++){
+    const at=advanceTime(g.time,(i+1)/tickRate)
+    if(u.stun>at)return
+    const to=dashTravel(d.length,at-d.at)
+    const p=points?.[i]??v
+    if(!(v.untargetableUntil>at)&&inSweep(p,d.start,d.dir,from+back,to+front,width))
+      return {at,u,power:d.power,spell:true,magic:true}
+    from=to
+  }
+}
+
 export function advanceThunder(g,u){
   const dashState=u.lightningDash,{start,end,length,at,seen,hit,power,dir}=dashState
   if(!u.hp||u.stun>g.time){
@@ -273,7 +303,7 @@ export function advanceThunder(g,u){
   }
   const age=g.time-at
   const from=dist(u,start)
-  const travel=Math.min(length,age*dash.speed/1000)
+  const travel=dashTravel(length,age)
   const f=length?travel/length:1
   u.x=start.x+f*(end.x-start.x)
   u.y=start.y+f*(end.y-start.y)
@@ -293,7 +323,7 @@ export function judgmentPreview(g,hidden){
   const length=Math.hypot(v.x,v.y)
   if(!length)return
   const dir={x:v.x/length,y:v.y/length}
-  return judgmentGuide(g,u,dir,hidden)
+  return judgmentPlan(g,u,dir,hidden)
 }
 
 export function judgmentPush(u,e,heading){
@@ -345,7 +375,7 @@ export function advanceJudgment(g,dt){
     g.cue(p,p.legacy?'537-legacy-blast':'537-blast')
     g.effect('thunder',p,p,'#8fdaff',.7,judgmentRadius).judgment=true
     for(const e of g.enemies(p.u,judgmentRadius,p)){
-      if(!unit(e)||!p.hit(e,1,.35,0,false,p.power)||!e.hp||e.indomitable>g.time)continue
+      if(!unit(e)||!p.hit(e,1,judgmentStun,0,false,p.power)||!e.hp||e.indomitable>g.time)continue
       judgmentPush(p.u,e,p.v)
     }
     return false

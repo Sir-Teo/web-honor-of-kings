@@ -7,6 +7,7 @@ import {spinDuration,hammerPoint} from './wuyan.js'
 import {sweepOrigin} from './ying-timing.js'
 import {excaliburContact} from './arthur-timing.js'
 import {slamContact} from './mech-timing.js'
+import {open} from './nav.js'
 import {dashDuration} from './devara-motion.js'
 import {tenthsLeft,tickRate} from './match-clock.js'
 
@@ -54,7 +55,7 @@ function waitTicks(u,i,t,lock,until){
   let end=releaseTime(u,i,t,lock)
   if(u.excalibur)end=Math.max(end,u.excalibur.start+excaliburContact)
   if(u.mechJump)end=Math.max(end,u.mechJump.start+slamContact)
-  if(u.lightningDash)end=Math.max(end,u.lightningDash.at+dashDuration)
+  if(u.lightningDash&&!(u.stun>t+1/tickRate))end=Math.max(end,u.lightningDash.at+dashDuration)
   if(u.star?.returning)end=Math.max(end,u.star.returnAt)
   const ticks=Math.ceil((end-t-epsilon)*tickRate)
   if(ticks>0&&t+ticks/tickRate<=until+epsilon)return ticks
@@ -104,6 +105,11 @@ export function skillDelay(g,i){
 // Aim from the landing while a dash is in progress. The hammer slides
 // along terrain, unless a stun will end the dash on the next combat tick.
 export function castOrigin(u,i,t){
+  if(i===1&&u.lightningDash){
+    const dash=u.lightningDash
+    if(u.stun>t+1/tickRate)return open(u.x,u.y)?u:dash.safe??dash.start
+    return dash.end
+  }
   if(i===1&&u.hammerDash&&!(u.stun>t+1/tickRate))return hammerPoint(u,t,Infinity)
   return sweepOrigin(u,i)
 }

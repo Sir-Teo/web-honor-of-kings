@@ -271,6 +271,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Ground coverage, camera picking and nine painted landmarks at two zoom levels | `node tests/battle-projection.cjs` |
 | Two-finger minimap aiming, release order and projectile contact in Chrome | `node tests/minimap-aim.cjs` |
 | Incoming shot warnings, fog, splash damage, teammate interceptions and bot dodges | `node --test tests/shot-danger.test.js tests/bot-projectiles.test.js`, `node tests/shot-danger.cjs` |
+| Divine Judgment after Thunderblaze, crossing units, both blast times, skill camera and projected HP against the Practice damage report | `node --test tests/judgment-lead.test.js tests/camera.test.js`, `node tests/judgment-lead.cjs`, `WEBGL=1 node tests/judgment-lead.cjs` |
 | Burning Sun Arrow and Shark Cannon against moving targets, splash, Smart Flash and windup | `node --test tests/global-lead.test.js` and `node tests/global-lead.cjs` |
 | Long-range impact forecasts, desktop map casting, distant view, fog and interception | `node --test tests/shot-forecast.test.js tests/bot-marksman.test.js`, `node tests/map-shot.cjs`, `node tests/aim-inset.cjs`, `node tests/global-aim.cjs` |
 | Touch aim preview, nine hero health bars, effect expiry, incoming votes, safe areas and dragging to Cancel | `node tests/aim-hud.cjs` |

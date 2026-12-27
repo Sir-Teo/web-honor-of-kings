@@ -1,5 +1,6 @@
 // AGE action times are milliseconds. Keep them in the same clock for
-// live collision, the stationary aim guide and interpolated field frames.
+// live collision, the aim guide and interpolated field frames.
+import {tickRate} from './match-clock.js'
 import {devaraActions} from './assets/devara-actions.js'
 const {judgment:j}=devaraActions
 export const judgmentReach=(j.forward+j.travel)/1000
@@ -25,15 +26,17 @@ const point=(origin,v,d)=>({x:origin.x+v.x*d,y:origin.y+v.y*d})
 
 // The enemy center enters the moving circle at the near intersection
 // with the aim line. A hit changes speed without retargeting the orb.
-function firstContact(g,u,origin,v,from,to,hidden){
+function firstContact(g,u,origin,v,from,to,hidden,paths,index){
   let found
   for(const w of windows){
     const start=Math.max(w.start,from),end=Math.min(w.end,to)
     if(start>end+1e-6)continue
     const front=along(end),back=along(start)
-    for(const e of g.enemies(u,front+w.r+1e-8,origin)){
+    for(const body of paths??g.enemies(u,front+w.r+1e-8,origin)){
+      const e=paths?body.e:body
       if(e.kind==='tower'||e.kind==='base'||hidden?.has(e))continue
-      const x=e.x-origin.x,y=e.y-origin.y
+      const p=paths&&body.points?body.points[index]:e
+      const x=p.x-origin.x,y=p.y-origin.y
       const axis=x*v.x+y*v.y,side=x*v.y-y*v.x
       if(Math.abs(side)>w.r)continue
       const half=Math.sqrt(w.r*w.r-side*side)
@@ -45,10 +48,23 @@ function firstContact(g,u,origin,v,from,to,hidden){
   }
 }
 
-export function judgmentGuide(g,u,v,hidden){
-  const hit=firstContact(g,u,u,v,0,j.span,hidden)
+export const judgmentBlasts=[early.blast/1000,late.blast/1000]
+
+export function judgmentGuide(g,u,v,hidden,origin=u,paths){
+  let hit
+  if(paths){
+    // Match judgmentStep's swept circle against bodies at the start of
+    // each combat tick. A new body can enter on the previous rear edge.
+    let from=j.spawn
+    for(let i=0;from<=late.end&&!hit;i++){
+      const to=(i+1)*1000/tickRate
+      hit=firstContact(g,u,origin,v,from,to,hidden,paths,i)
+      from=to
+    }
+  }else hit=firstContact(g,u,origin,v,0,j.span,hidden)
   const distance=hit?slowed(hit.blast,hit.at):judgmentReach
-  return {target:hit?.target,distance,center:point(u,v,distance),radius:judgmentRadius}
+  return {target:hit?.target,distance,center:point(origin,v,distance),radius:judgmentRadius,
+    blast:(hit?.blast??late.blast)/1000}
 }
 
 // No damage or vision changes here. Projecting the next frame runs this

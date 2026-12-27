@@ -529,6 +529,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     describeTargetError()
     g.input.castTarget=g.input.skillIndicator=null
     g.input.castError=null
+    g.input.castOrigin=null
     g.input.aiming=g.input.autoAim=false
     hint.textContent=''
     portraits.endAim();aimOwner=null;g.input.preview=null;g.input.cancel=false
@@ -2675,6 +2676,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     // pointer events and catch-up ticks after the shortcut was released.
     if(g.input.camera?.hero)heldView??={...view.aim(view.width/2,view.height/2),steering,beam:p.beam}
     else heldView=null
+    g.input.castOrigin=followAim?castOrigin(p,previewSlot,g.time):null
     view.positionCamera(elapsed,keyboard?mouseAim:null,followAim,speed?acc:null)
     const request=pendingCast(g.input),queued=request?.i??request?.skill
     showQueuedCancel(request&&p.hp&&!desktop()&&aimOwner==null&&!dialog.open&&!calls.open&&picker.hidden?request:null)
@@ -2806,7 +2808,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       if(!p.hp||g.time>=until||!why)skillNotice=null
       else failed='Cast blocked · '+why
     }
-    // A global shot has two clocks. Keep the time to impact visible
+    // A queued shot has two clocks. Keep the time to impact visible
     // when the passive icon forces the queue cue out of the effects strip.
     const combined=shotHint&&delay&&prompt.queueSlot!=null&&shotHint+'\n'+delay
     const terrain=previewing&&!keyboard&&!prompt?.text&&terrainWarning?.text

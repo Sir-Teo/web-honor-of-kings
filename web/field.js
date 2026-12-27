@@ -62,7 +62,7 @@ import {fanPreview} from './fan-aim.js'
 import {fanStep} from './fan-steering.js'
 import {fanDanger} from './fan-danger.js'
 import {fanFront,windActive,stormLimit} from './qiao-timing.js'
-import {fanForecast,fanCaption,firstMeteor,shotCaption,barrageForecast,cinderForecast,barrageCaption,piercingForecast,piercingCaption} from './shot-forecast.js'
+import {fanForecast,fanCaption,firstMeteor,shotCaption,judgmentForecast,barrageForecast,cinderForecast,barrageCaption,piercingForecast,piercingCaption} from './shot-forecast.js'
 import {globalGuide,aimWindow} from './global-aim.js'
 import {aimInset} from './aim-inset.js'
 import {airSupport} from './projectiles.js'
@@ -2102,7 +2102,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     if(hudMoved||enemyHud?.moved)measureHud()
     const shotGuide=globalGuide(game,hidden),longShot=shotGuide?.hit
-    const impact=longShot||judgmentPreview(game,hidden)
+    const judgment=judgmentPreview(game,hidden)
+    const impact=longShot||judgment
+    const blast=judgment&&judgmentForecast(game,player,judgment)
     const portrait=ending==null?enemyHud?.castTarget:null
     const marker=targetMarker(game,lock,impact?.target??portrait,hidden)
     hud.clearRect(0,0,w,h)
@@ -2555,7 +2557,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(shotGuide||impact){
       const reach=shotGuide?.distance??impact.distance
       if(shotGuide?.blink)drawAim(ctx,screen(player),s,aspect,spec,aim,player)
-      const origin=shotGuide?.origin||player
+      const origin=shotGuide?.origin||judgment?.origin||player
+      if(judgment&&origin!==player)ring(...screen(origin),s*.65,'#9defff',2)
       const direction=shotGuide?{x:shotGuide.dx,y:shotGuide.dy}:aim
       if(reach>0)drawAim(ctx,screen(origin),s,aspect,{...(shotGuide?.shape??spec),reach},direction,origin)
     }
@@ -2821,7 +2824,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         ctx.strokeStyle=color;ctx.lineWidth=thickness;ctx.stroke()
       }else ring(...screen(v),s*(strong?1.6:1.25),color,thickness)
     }
-    if(shotGuide?.trails)for(const {target,p,inside} of shotGuide.trails)markStride(target,p,inside)
+    const trails=shotGuide?.trails||judgment?.trails
+    if(trails)for(const {target,p,inside} of trails)markStride(target,p,inside)
     if(groundAim&&(game.settings.groupAim||game.settings.leadAim)&&groundSpell(player.hero,spec))
       areaHighlights(game,spec,previewCenter(game,spec,aim),hidden,markHero,markStride)
     if(aim&&!game.input.cancel&&!game.input.castError&&!game.replay&&player.hp&&
@@ -3007,7 +3011,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     root.classList.toggle('leaping',!!player.leap||!!player.halberd||!!player.excalibur||!!player.dianMotion&&player.action==='Spell3'||player.beam>t&&h<420)
     for(const b of sorted){
       const ctx=hud
-      drawHealth(ctx,b,longShot?.target===b.u?longShot.forecast:longShot?.splash?.get(b.u)??finishers?.find(hit=>hit.target===b.u))
+      drawHealth(ctx,b,longShot?.target===b.u?longShot.forecast:longShot?.splash?.get(b.u)??blast?.splash.get(b.u)??finishers?.find(hit=>hit.target===b.u))
       if(b.timer)fx.time.timer(ctx,b.timer,b.x,b.y-b.timerTop,reduced.matches)
       attributes.draw(ctx,b)
       will?.draw(ctx,b)
@@ -3816,7 +3820,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     saveBarFrame(hidden)
     if(flat&&adaptive&&ending==null)adaptive.painted()
     return {healing,healingAim,smiteAim,smiteIdle,timing,finish,pursuit,flashGuide:flashPoint&&landingPlan,
-      shotHint:longShot?.forecast&&shotCaption(longShot.forecast)}
+      shotHint:longShot?.forecast?shotCaption(longShot.forecast):blast?.hint}
   }
   function dewIcon(y){
     const size=flowers?Math.max(23,s):Math.max(23,s*1.85)

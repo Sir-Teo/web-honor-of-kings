@@ -1,6 +1,7 @@
 import {flameDamage,burnPerStack} from './angela.js'
 import {barrageHits} from './barrage-contacts.js'
-import {projectCast} from './team-aid.js'
+import {thunderDamage,thunderContact,judgmentStun} from './devara.js'
+import {projectCast,projectSequence} from './team-aid.js'
 import {sunRelease,sunSpeed,sunDamage,sunStun} from './hou-yi.js'
 import {rocketDamage} from './luban.js'
 import {rocketWindup,rocketContact} from './projectiles.js'
@@ -147,9 +148,47 @@ export function shotForecast(g,u,v,distance,arrival,splash=false){
   return result
 }
 
-export function shotCaption(hit){
+export function shotCaption(hit,stunDecimals=1){
   if(hit.recalling)return 'Recall before impact · '+hit.delay.toFixed(1)+'s'
   const outcome=hit.protection||(hit.lethal?'KO':Math.ceil(hit.remaining)+' HP')
-  const stun=hit.stun?' · '+hit.stun.toFixed(1)+'s stun':''
+  const stun=hit.stun?' · '+hit.stun.toFixed(stunDecimals)+'s stun':''
   return 'Hit in '+hit.delay.toFixed(1)+'s · '+outcome+stun
+}
+
+function judgmentHit(g,u,v,at){
+  const result={at,delay:at-g.time,stun:0,remaining:v.hp,lethal:false}
+  if(v.teleportGuards||g.practice?.guard.has(v))return {...result,protection:'Immune'}
+  const dash=thunderContact(g,u,v)
+  const blast={at,u,power:thunderDamage(u,1),spell:true,magic:true,stun:judgmentStun}
+  for(const event of projectSequence(g,v,dash?[dash,blast]:[blast])){
+    const {hit,hp,blocked}=event
+    if(blocked==='Recall')return {...result,recalling:true}
+    if(blocked){
+      if(hit===blast)result.protection=blocked
+      continue
+    }
+    result.remaining=hp
+    if(!hp){
+      result.at=hit.at
+      result.delay=hit.at-g.time
+      if(curtainReady(v,hit.at)){result.remaining=1;result.protection='Destiny'}
+      else if(sanctuaryReady(v,hit.at))result.protection='Revive'
+      else result.lethal=true
+      break
+    }
+    if(hit===blast){
+      if(!event.hpLoss)result.protection='Shielded'
+      if(!event.cleansed&&!event.controlImmune)result.stun=judgmentStun*controlDuration(v,at)
+    }
+  }
+  return result
+}
+
+export function judgmentForecast(g,u,plan){
+  if(!u.ranks[1]||g.replay||g.winner!=null)return
+  const splash=new Map()
+  for(const v of plan.victims)if(v.hero)splash.set(v,judgmentHit(g,u,v,plan.at))
+  const hint=splash.size===1?shotCaption(splash.values().next().value,2):
+    'Blast in '+(plan.at-g.time).toFixed(1)+'s'+(splash.size?' · '+splash.size+' heroes':'')
+  return {splash,hint}
 }

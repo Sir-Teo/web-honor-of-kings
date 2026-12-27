@@ -436,3 +436,16 @@ test('rounding a stationary lift does not change a field tap into a pan',()=>{
     }
   }
 })
+
+test('skill follow frames the launch after a dash while preserving the hero and cancel position',()=>{
+  const rig=cameraRig(),view={width:22,height:25,portrait:false}
+  const skill={shape:{kind:'line',reach:6.9},preview:{x:1,y:0,fraction:1}}
+  const frame=(input,mouse)=>rig.frame(player,input,view,1,true,mouse)
+  assert.equal(frame(skill).x,50)
+  skill.castOrigin={x:53.52,y:50}
+  const end=frame(skill)
+  assert.ok(end.x>52&&end.x<54)
+  assert.ok(Math.abs(frame(skill,{x:10,y:0}).x-end.x)<1e-6)
+  assert.ok(Math.abs(frame({...skill,cancel:true}).x-50)<.001)
+  assert.equal(frame({...skill,preview:{x:-1,y:0}}).x,50)
+})

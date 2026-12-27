@@ -57,17 +57,25 @@ export function cameraRig(){
     const spec=input.shape
     const indicator=input.skillIndicator
     if(assist&&!input.cancel&&(mouse||input.preview)&&(indicator||spec?.kind==='line'||spec?.kind==='area')){
+      const origin=input.castOrigin??player
       let aim=indicator??input.preview
       // Measure pointer intent from the unshifted view. Feeding the previous
       // frame's offset back into this calculation would steer a stationary mouse.
       if(mouse){
-        const rx=x+mouse.x-player.x,ry=y+mouse.y-player.y
+        const rx=x+mouse.x-origin.x,ry=y+mouse.y-origin.y
         const distance=Math.hypot(rx,ry)
         aim={x:rx/(distance||1),y:ry/(distance||1),distance}
       }
       const length=indicator?(indicator.fan?indicator.range:Math.min(indicator.range,aim.distance)):reach(spec,aim)
-      const distance=Math.min(length,Math.max(width,height))
+      let distance=Math.min(length,Math.max(width,height))
       const weight=mouse?clamp(aim.distance/6,0,1):clamp((aim.fraction??1)*1.5,0,1)
+      // A queued skill can launch several units ahead. Frame its endpoint
+      // while keeping the same edge limits around the current player.
+      if(origin!==player){
+        const rx=origin.x-player.x+aim.x*distance,ry=origin.y-player.y+aim.y*distance
+        distance=Math.hypot(rx,ry)
+        aim={x:rx/(distance||1),y:ry/(distance||1)}
+      }
       // Shift along the aim ray so diagonal mouse shots keep their heading.
       // Leave extra space for Cancel and the skill cluster in landscape.
       let needed=0,limit=Infinity
