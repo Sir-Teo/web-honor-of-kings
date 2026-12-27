@@ -1,3 +1,4 @@
+import {afterglowPreview} from './afterglow-aim.js'
 import {tremorPreview} from './lian-po-release.js'
 import {magmaPreview} from './magma-aim.js'
 import {previewCenter} from './area-aim.js'
@@ -16,11 +17,15 @@ import {lockRange} from './targeting.js'
 import {rangeLayer} from './range-layer.js'
 import {precisionArt,paintGuide} from './precision-art.js'
 
-export function castAreas(g,displayPoint=u=>u,leap,magma=magmaPreview(g),tremor=tremorPreview(g)){
+export function castAreas(g,displayPoint=u=>u,leap,magma=magmaPreview(g),tremor=tremorPreview(g),sun=afterglowPreview(g)){
   const {player:u,input:i}=g,{shape:spec,preview:v,castTarget:target}=i
   if(!u.hp||g.winner!=null||i.cancel)return
   if(i.precision?.fan&&!i.precision.pending)
     return sector(displayPoint(u),i.precision,{texture:'sector90',reach:lockRange})
+  if(sun){
+    const {width,inner}=shape(u.hero,1)
+    return [width,inner].map(radius=>({name:'zone',point:sun.center,radius,angle:0,opacity:.8}))
+  }
   if(tremor){
     const {width,inner}=shape(u.hero,2)
     return [width,inner].map(radius=>({name:'zone',point:tremor.goal,radius,angle:0,opacity:.8}))

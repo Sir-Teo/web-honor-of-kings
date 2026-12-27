@@ -1,9 +1,12 @@
+import {open} from './nav.js'
 import {previewWait,castOrigin} from './skill-buffer.js'
 import {areaLanding,shape,targetedLeap} from './aim.js'
 import {windHit} from './qiao-timing.js'
 import {formationStart} from './garuda-motion.js'
 import {iceContact} from './zhaojun-timing.js'
-import {trackedStride,stridePoint} from './stride.js'
+import {tickRate,advanceTime} from './match-clock.js'
+import {steerBefore} from './ground-danger.js'
+import {trackedStride,stridePoint,projectileStride,strideSamples} from './stride.js'
 import {targetable} from './targeting.js'
 
 // Ground spells only. Moving the center of a leap would move the hero.
@@ -33,6 +36,17 @@ function leadDelay(g,spec){
 
 export function groundPoint(g,v,delay){
   if(!g.settings?.leadAim||!delay)return v
+  // Afterglow fires from the task queue before the impact tick's walk.
+  // Follow walls one step at a time, including a previously observed slide.
+  if(g.player.hero.id===169){
+    const track=projectileStride(g,g.player,v)
+    const n=Math.ceil(delay*tickRate-1e-8)
+    if(!track||n<=1)return v
+    // A displaced hero may start inside terrain, where the next small
+    // walking step cannot leave the wall. Keep the last visible bearing.
+    if(!open(v.x,v.y))return stridePoint(v,track,(n-1)/tickRate)
+    return strideSamples(v,track,[{n}])[0]
+  }
   const track=trackedStride(g,g.player,v)
   return track?stridePoint(v,track,delay):v
 }
@@ -78,9 +92,14 @@ function balancedLead(u,spec,target,p,direct){
   return spec.fixed?fixedLead(u,spec,target,p,direct,full,balanced):balanced
 }
 
+// A silence can delay the cast without stopping the archer's feet.
+export function afterglowOrigin(g,wait=previewWait(g,1)){
+  return wait?steerBefore(g,g.player,advanceTime(g.time,wait)):g.player
+}
+
 export function previewCenter(g,spec,aim){
   const u=g.player
-  const origin=spec.fixed&&castOrigin(u,1,g.time)
+  const origin=u.hero.id===169?afterglowOrigin(g):spec.fixed&&castOrigin(u,1,g.time)
   return areaLanding(origin||u,spec,aim)
 }
 
@@ -91,7 +110,7 @@ export function tapArea(g,spec,target,direct,locked,origin=g.player){
   const p=predict?predict(target):target
   const lead=p!==target?balancedLead(u,spec,target,p,direct):undefined
   if(!locked&&g.settings.groupAim)
-    return groupAim(g,u,spec,target,lead||direct,predict,{protectStop:!!spec.fixed})||lead
+    return groupAim(g,u,spec,target,lead||direct,predict,{protectStop:!!spec.fixed||g.player.hero.id===169&&p!==target})||lead
   return lead
 }
 

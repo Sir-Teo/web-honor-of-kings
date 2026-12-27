@@ -1792,7 +1792,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   function describeControl(button){
     const rank=button.classList.contains('rankedSkill')?button.lastElementChild.textContent:''
     const finish=button.dataset.crystal
-    const description=[button.dataset.queueHint||button.dataset.blocked,button.dataset.manaHint,button.dataset.recastHint,finish,button.dataset.interrupt,button.dataset.precisionHint||button.dataset.timingHint,button.dataset.lastHit,button.dataset.towerRisk,button.dataset.approach,button.dataset.targetHint,button.dataset.terrainHint,button.dataset.echoHint,button.dataset.brandHint,button.dataset.chargeHint,button.dataset.dashHint,button.dataset.magmaHint,button.dataset.tremorHint,button.dataset.whirlHint,button.dataset.vaultHint,button.dataset.landingHint,rank,button.dataset.learning,button.dataset.damage,button.dataset.smiteHint,button.dataset.aidHint].filter(Boolean).join(' · ')
+    const description=[button.dataset.queueHint||button.dataset.blocked,button.dataset.manaHint,button.dataset.recastHint,finish,button.dataset.interrupt,button.dataset.precisionHint||button.dataset.timingHint,button.dataset.lastHit,button.dataset.towerRisk,button.dataset.approach,button.dataset.targetHint,button.dataset.terrainHint,button.dataset.echoHint,button.dataset.brandHint,button.dataset.chargeHint,button.dataset.dashHint,button.dataset.afterglowHint,button.dataset.magmaHint,button.dataset.tremorHint,button.dataset.whirlHint,button.dataset.vaultHint,button.dataset.landingHint,rank,button.dataset.learning,button.dataset.damage,button.dataset.smiteHint,button.dataset.aidHint].filter(Boolean).join(' · ')
     if(description)button.setAttribute('aria-description',description)
     else button.removeAttribute('aria-description')
   }
@@ -2712,7 +2712,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       !recapOpen()&&(roamHover&&desktop()||taps.holding(roam)))
     const mouse=desktop()
     showOpening(mouse)
-    const {healing,healingAim,smiteAim,smiteIdle,timing,finish:finisherGuide,shotHint,echoHint,brandHint,strikeGuide,dashHint,magmaHint,tremorHint,tremorFlash,whirlHint,whirlFlash,vaultHint,pursuit:walkPlan,flashGuide}=view.render(undefined,previews=>updateAttackHints(steps,acc,previews))
+    const {healing,healingAim,smiteAim,smiteIdle,timing,finish:finisherGuide,shotHint,echoHint,brandHint,strikeGuide,dashHint,afterglowHint,magmaHint,tremorHint,tremorFlash,whirlHint,whirlFlash,vaultHint,pursuit:walkPlan,flashGuide}=view.render(undefined,previews=>updateAttackHints(steps,acc,previews))
     describeApproach(walkPlan)
     if(flashGuide){
       const hint=flashGuide.labels.join(' · ')
@@ -2783,6 +2783,11 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         else delete button.dataset.tremorHint
         describeControl(button)
       }
+    }
+    if(pick.id===169&&skills[1].dataset.afterglowHint!==afterglowHint){
+      if(afterglowHint)skills[1].dataset.afterglowHint=afterglowHint
+      else delete skills[1].dataset.afterglowHint
+      describeControl(skills[1])
     }
     if(pick.id===105&&skills[1].dataset.magmaHint!==magmaHint){
       if(magmaHint)skills[1].dataset.magmaHint=magmaHint

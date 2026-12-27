@@ -420,7 +420,7 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer}={}){
       burning=Math.min(10,burning+1)
       burningUntil=at+3
     }
-    // Stuns resolve before damage. A silence checks immunity after it.
+    // Stuns resolve before damage. Silence and Afterglow's slow check immunity after it.
     const resistsStun=indomitable>at
     const barrier=hit.stun&&!resistsStun&&iceArmorGrant(h,at,iceReady)
     if(barrier){
@@ -467,7 +467,7 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer}={}){
     if(events){
       recall=0
       const event={hit,damage:damage-before,hpLoss:beforeHP-Math.max(0,hp),hp:Math.max(0,hp)}
-      if(hit.silence?indomitable>at:hit.stun&&resistsStun)event.controlImmune=true
+      if(hit.silence||hit.slowAfterDamage?indomitable>at:hit.stun&&resistsStun)event.controlImmune=true
       events.push(event)
       if(hp<=0)break
       if(cleansed){

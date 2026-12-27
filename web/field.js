@@ -1,3 +1,4 @@
+import {afterglowPreview,afterglowGuide} from './afterglow-aim.js'
 import {ramGuide,drawRam} from './ram-aim.js'
 import {tremorLabel} from './tremor-danger.js'
 import {tremorPreview} from './lian-po-release.js'
@@ -2301,11 +2302,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     targets.place(marker,hidden,visible,ending==null&&player,shieldTotal(player,t)>0||player.veil>0,
       ending==null&&game.input.spectator)
     const range=ending==null?rangePose(game):undefined
+    const sunPlan=!impact&&player.hero.id===169&&afterglowPreview(game)
     const slamPlan=!impact&&player.hero.id===105&&magmaPreview(game)
     const jumpPlan=!impact&&player.hero.id===105&&tremorPreview(game)
-    const indicator=!impact&&skillRing(game,slamPlan,jumpPlan)
+    const indicator=!impact&&skillRing(game,slamPlan,jumpPlan,sunPlan)
     const ringOrigin=indicator?.origin??displayPoint(player)
-    const areas=!impact&&(castAreas(game,displayPoint,leap,slamPlan,jumpPlan)??swingGuide(game,marker,displayPoint))
+    const areas=!impact&&(castAreas(game,displayPoint,leap,slamPlan,jumpPlan,sunPlan)??swingGuide(game,marker,displayPoint))
     const crosshair=!impact&&precisionPose(game,displayPoint)
     if(renderer){
       placeAreas(areas)
@@ -2407,6 +2409,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const charge=game.input.chargeGuide
     const strikeGuide=player.hero.id===166?chargeStrikeGuide(game,hidden):undefined
     const strikeTimer=player.hero.id===166?chargeStrikeTimer(game,hidden,strikeGuide):undefined
+    const sunField=!impact&&player.hero.id===169?afterglowGuide(game,hidden,sunPlan):undefined
     const ram=!impact&&player.hero.id===105?ramGuide(game,hidden):undefined
     const tremor=!impact&&player.hero.id===105?tremorGuide(game,hidden,jumpPlan,flashPoint):undefined
     const magma=!ram&&!impact&&player.hero.id===105?magmaGuide(game,hidden,slamPlan):undefined
@@ -2675,6 +2678,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     const echo=ending==null&&!gearAim&&echoGuide(game,hidden)
     if(advance)drawAdvance(ctx,screen,s,aspect,game.input.dashPath.origin??player,game.input.dashPath,aim)
+    if(sunField?.plan.drawing){
+      const [x,y]=screen(sunField.plan.center)
+      ring(x,y,afterglow.width*s,'#ffb948',2)
+      ring(x,y,afterglow.inner*s,'#ffdf94',1.5)
+    }
     if(ram)drawRam(ctx,screen,s,aspect,ram,drawAim)
     if(tempest)drawTempest(ctx,screen,s,aspect,tempest,drawAim)
     if(echo)drawEchoGuide(ctx,screen,ring,s,aspect,echo)
@@ -3029,11 +3037,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(brand)for(const {target,p} of brand.path)markStride(target,p,true)
     if(advance?.target&&game.input.dashPath.point)markStride(advance.target,game.input.dashPath.point,true)
     if(vault?.track)markStride(vault.target,vault.impact,true)
-    const trails=shotGuide?.trails||judgment?.trails||leapHit?.trails||ram?.trails||tempest?.trails||whirl?.trails||magma?.trails||tremor?.trails||charge?.trails
+    const trails=shotGuide?.trails||judgment?.trails||leapHit?.trails||ram?.trails||tempest?.trails||whirl?.trails||sunField?.trails||magma?.trails||tremor?.trails||charge?.trails
     if(trails)for(const {target,p,inside} of trails)markStride(target,p,inside)
     if(strikeTimer&&strikeTimer.point!==strikeTimer.target)
       markStride(strikeTimer.target,strikeTimer.point,!strikeTimer.miss)
-    if(groundAim&&(game.settings.groupAim||game.settings.leadAim)&&groundSpell(player.hero,spec))
+    if(!sunField&&groundAim&&(game.settings.groupAim||game.settings.leadAim)&&groundSpell(player.hero,spec))
       areaHighlights(game,spec,previewCenter(game,spec,aim),hidden,markHero,markStride)
     if(aim&&!game.input.cancel&&!game.input.castError&&!game.replay&&player.hp&&
         (game.settings.groupAim||spec===souleaterBox)){
@@ -4015,7 +4023,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     const ice=groundAim&&player.hero.id===152&&icePreview(game,hidden)
     if(pierce)for(const {target,p,inside} of pierce.trails)markStride(target,p,inside)
-    if(pierce||ice?.length||clock?.center||ram?.contacts.size||tempest||whirl||magma?.contacts.length||tremor?.contacts.length||advance?.target){
+    if(pierce||ice?.length||clock?.center||sunField?.contacts.size||ram?.contacts.size||tempest||whirl||magma?.contacts.length||tremor?.contacts.length||advance?.target){
       const taken=occupied.concat(barControls),labels=[]
       const reserve=(x,y)=>taken.push({left:x-s*.6,right:x+s*.6,top:y-1.8*s,bottom:y+s*.3})
       reserve(...hudPoint(player))
@@ -4030,7 +4038,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           reserve(x,y)
           labels.push({x,y,text:label,color})
         }
-      }else if(ram||tempest||whirl||magma||tremor)for(const {target,label,color,count,remaining} of (ram||tempest||whirl||magma||tremor).contacts.values()){
+      }else if(ram||tempest||whirl||magma||tremor||sunField)for(const {target,label,color,count,remaining} of (ram||tempest||whirl||magma||tremor||sunField).contacts.values()){
         ring(...screen(target),s*(target.hero?1.4:.85),color,count===2?3:2)
         if(!target.hero&&target!==game.input.castTarget&&remaining>0)continue
         const [x,y]=hudPoint(target)
@@ -4133,11 +4141,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(flat&&adaptive&&ending==null)adaptive.painted()
     return {healing,healingAim,smiteAim,smiteIdle,timing,finish,pursuit,flashGuide:flashPoint&&landingPlan,
       tremorHint:tremor?.description,tremorFlash:flashPoint?tremor?.description:undefined,
-      magmaHint:magma?.description,whirlHint:whirl?.description??(!flashPoint?rotations?.description:undefined),
+      afterglowHint:sunField?.description,magmaHint:magma?.description,whirlHint:whirl?.description??(!flashPoint?rotations?.description:undefined),
       whirlFlash:flashPoint?rotations?.description:undefined,
       brandHint:brand?.description,strikeGuide:strikeTimer??strikeGuide,dashHint:ram?.description??tempest?.description??advance?.description,
       vaultHint:vaultHit?.label?vaultHit.label+' · '+vaultHit.hint:vaultHit?.hint,
-      echoHint:echo?.hint,shotHint:longShot?.forecast?shotCaption(longShot.forecast):blast?.hint??leapHit?.hint??vaultHit?.hint??brand?.hint??ram?.hint??tempest?.hint??advance?.hint??whirl?.hint??magma?.hint??tremor?.hint??charge?.hint??echo?.hint}
+      echoHint:echo?.hint,shotHint:longShot?.forecast?shotCaption(longShot.forecast):blast?.hint??leapHit?.hint??vaultHit?.hint??brand?.hint??sunField?.hint??ram?.hint??tempest?.hint??advance?.hint??whirl?.hint??magma?.hint??tremor?.hint??charge?.hint??echo?.hint}
   }
   function dewIcon(y){
     const size=flowers?Math.max(23,s):Math.max(23,s*1.85)
