@@ -21,6 +21,14 @@ async function check(browser,width,height,canvas){
   },{canvas,eco:width===844})
   const press=s=>touch?page.tap(s):page.click(s)
   try{
+    // Load Hou Yi's portrait and rig before the allied cast.
+    await page.route('**/game.js',async route=>{
+      const response=await route.fetch()
+      const teams=[[167,169,166,184,193],[118,152,153,105,142]]
+      const body=(await response.text()).replace('matchTeams(pick,pool)',
+        JSON.stringify(teams)+'.map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
+      await route.fulfill({response,body})
+    })
     await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
     await press('#play')
     await press('.roster button:has-text("Wukong")')
@@ -36,16 +44,20 @@ async function check(browser,width,height,canvas){
         return add.apply(this,items)
       }
       window.active=()=>layers.filter(m=>m.visible).map(m=>m.name).sort()
-      const proto=CanvasRenderingContext2D.prototype,clear=proto.clearRect,fill=proto.fillText,draw=proto.drawImage
+      const proto=CanvasRenderingContext2D.prototype,clear=proto.clearRect,fill=proto.fillText,rect=proto.fillRect,draw=proto.drawImage
       const [sx,sy]=(await fetch('assets/bars.json').then(r=>r.json())).Battle_redHp_deductionHigh
       proto.clearRect=function(...a){
-        if(this.canvas.id==='overlay'){window.labels=[];window.shading=[]}
+        if(this.canvas.id==='overlay'){window.labels=[];window.shading=[];window.incoming=[]}
         return clear.apply(this,a)
       }
       proto.fillText=function(text,x,y,...a){
-        if(this.canvas.id==='overlay'&&/HP to Smite|Hunter → Smite|Hunter KO|Smite now|Bond ends/.test(text))
+        if(this.canvas.id==='overlay'&&/HP to Smite|Hunter → Smite|Hunter KO|Afterglow|Smite now|Bond ends/.test(text))
           labels.push({x,y,text,w:this.measureText(text).width+10})
         return fill.call(this,text,x,y,...a)
+      }
+      proto.fillRect=function(x,y,w,h){
+        if(this.canvas.id==='overlay'&&this.fillStyle==='#89ebff'&&h===2)incoming.push(w)
+        return rect.call(this,x,y,w,h)
       }
       proto.drawImage=function(img,...a){
         if(this.canvas.id==='overlay'&&img.src?.endsWith('/bars.png')&&a[0]===sx&&a[1]===sy)shading.push(a[6])
@@ -63,6 +75,11 @@ async function check(browser,width,height,canvas){
         this.golem(v,0)
         Object.assign(u,v.spawn,{x:v.x-4})
         Object.assign(v,{hp:1900.1,aggro:u,next:Infinity})
+        window.sun=()=>{
+          const a=Object.assign(g.heroes[1],{x:v.x,y:v.y+3,ranks:[1,1,1]})
+          Object.assign(v,{aggro:a,hp:1700})
+          if(!g.cast(a,1,{x:0,y:-1,distance:3}))throw Error('Afterglow')
+        }
         window.hunt=()=>startHunt(g,u,v)
         window.step=n=>{while(n-->0)tick.call(g,1/30)}
       }
@@ -92,7 +109,23 @@ async function check(browser,width,height,canvas){
     await page.evaluate(()=>{v.hunters=null;v.hp=1900.1})
     await noCue()
     assert.doesNotMatch(await button.getAttribute('aria-description'),/Hunter → Smite|HP to Smite/)
+    await page.evaluate(()=>{sun();step(7)})
+    await noCue()
+    await page.evaluate(()=>step(1))
+    await cue('Afterglow → Smite · 0.5s',null)
+    assert.ok(await page.evaluate(()=>incoming.length===1&&incoming[0]>0))
+    if(process.env.CAPTURE)await page.screenshot({path:'.work/field-ready-'+width+'.png'})
     await down()
+    await cue('Afterglow → Smite · 0.5s')
+    if(process.env.CAPTURE)await page.screenshot({path:'.work/field-aim-'+width+'.png'})
+    await page.evaluate(()=>v.hp=120)
+    await cue('Afterglow KO · 0.5s',false)
+    assert.equal(await page.evaluate(()=>incoming.length),0)
+    if(process.env.CAPTURE)await page.screenshot({path:'.work/field-ko-'+width+'.png'})
+    await page.evaluate(()=>{v.hp=1700;step(15)})
+    await cue('Smite now',false)
+    assert.ok(await page.evaluate(()=>v.hp>0&&v.hp<1600&&!incoming.length))
+    await page.evaluate(()=>{v.hunters=null;v.hp=1900.1})
     await cue('301 HP to Smite')
     await page.evaluate(()=>g.settings.monsterHealth='hide')
     await noCue()

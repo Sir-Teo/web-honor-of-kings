@@ -3025,7 +3025,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           b.label=showHealth?name+' · '+Math.ceil(u.hp):name
         }else if(showHealth&&!(u.stun>t))b.label=String(Math.ceil(u.hp))
         b.smite=monsterSmite(game,u,sight)
-        if(b.smite&&smiteAim?.target===u)b.smite.aimed=true
+        if(b.smite&&!b.smite.ally){
+          if(smiteAim?.target===u)b.smite.aimed=true
+          const marked=smiteAim||smiteIdle
+          if(marked?.target===u)b.smite.projected=marked.window?.remaining
+        }
         if(b.smite?.ally)b.smiteLabel='Ally Smite'+(showHealth?' · '+b.smite.damage:'')
         if(b.label){
           hud.font='bold 12px HoK'

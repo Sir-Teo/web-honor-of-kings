@@ -15,7 +15,7 @@ import {basicBlocked} from './strikes.js'
 import {slowed} from './traits.js'
 import {riverOrder} from './river-team.js'
 import {activeCall} from './signals.js'
-import {hunterFinishes} from './hunt-forecast.js'
+import {campFinishes} from './hunt-forecast.js'
 import {canUseCommon,commonSkills,disruptTarget,executeTargets,flashLanding,smitePreview,smiteThreshold} from './common.js'
 import {dist,shieldTotal} from './kits.js'
 import {inSight,visibleWarning} from './vision.js'
@@ -254,7 +254,7 @@ export function secureObjective(g,u,monstersOnly=false){
   const camp=call?call.objective:monstersOnly?u.camp:null
   if(camp?.kind==='golem'&&!call?.spawnAt&&camp.hp&&!camp.returning&&dist(u,camp)<=range&&
     !g.concealed(camp,u.team)&&camp.hp<=smiteThreshold(u,camp,g.time)&&
-    (call||!reserveSmite(g,u))&&!hunterFinishes(g,u,camp))return g.useCommon(u,{smiteUnit:camp})
+    (call||!reserveSmite(g,u))&&!campFinishes(g,u,camp))return g.useCommon(u,{smiteUnit:camp})
   if(monstersOnly||!u.jungle)return false
   for(const enemy of g.heroes){
     if(enemy.team===u.team||!enemy.hp||dist(u,enemy)>range)continue

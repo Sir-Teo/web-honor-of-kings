@@ -374,11 +374,23 @@ export async function healthBars(game,reduced){
         ctx.restore()
       }
       if(b.smite&&!b.smite.ally){
-        const {damage:limit,lethal}=b.smite
+        const {damage:limit,lethal,projected}=b.smite
         if(lethal)bar(ctx,'Excute_nl_'+monster,x-width/2,y,filled,h)
         else if(b.smite.aimed){
           const loss=width*limit/u.max
           bar(ctx,'Battle_redHp_deductionHigh',x-width/2+filled-loss,y,loss,h)
+        }
+        // Keep the damage from pressing now separate from the allied
+        // damage expected before the indicated opening.
+        if(projected>0&&projected<u.hp){
+          const left=x-width/2+width*projected/u.max
+          const loss=filled-width*projected/u.max
+          ctx.save()
+          ctx.fillStyle='#032941'
+          ctx.fillRect(left-1,y+h,loss+2,4)
+          ctx.fillStyle='#89ebff'
+          ctx.fillRect(left,y+h+1,loss,2)
+          ctx.restore()
         }
         if(limit<u.max)bar(ctx,lethal?'bl_killable':'bl_killunable',Math.round(x-width/2+width*limit/u.max)-2,y-1,4,h+2)
       }

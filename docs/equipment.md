@@ -222,7 +222,13 @@ With **Last-hit, tower, camp and sharing hints** on, a finish or countdown can a
 
 **Hunter → Smite**, **Crimson → Smite** and **Shot → Smite** count down to the first hit expected to bring the target within finishing range. **KO** means the indicated damage could finish the monster without Smite. **Bond ends** marks a lethal opening when Primal Bond expires. Hits on the same tick resolve together before you can cast.
 
-These estimates look up to two seconds ahead. They include active allied Hunter and Crimson damage and visible allied basic shots already flying toward a stationary target. Movement can change the forecast. It leaves out enemy attacks, swings still winding up and shots with uncertain equipment effects. You decide when to cast.
+A cyan strip below the monster’s bar shows how much HP allied hits should remove by the opening. The shaded area inside the bar still shows the damage from releasing Smite now. For example, **Grenade → Smite · 0.5s** means the grenade should bring the monster into range in half a second. A coral **Grenade KO** warns that the grenade itself could finish it.
+
+The guide looks up to two seconds ahead. When Smite is already lethal, it checks the next half second for a KO. For stationary monsters, it counts visible allied shots, Afterglow, Blowfish Grenade, marked Air Support shells, Arrows of Gold, Frigid Prison and Winter Is Here. Each monster has its own repeat timer. A prison can raise Wang Zhaojun’s Smite damage if it freezes the target. River bosses resist the freeze.
+
+Movement can change the forecast. If a monster starts chasing a distant attacker, the guide drops later ground hits and keeps tracking attached Hunter and Crimson damage. It leaves out enemy attacks, draws that can still be interrupted, future Air Support selections and shots with uncertain equipment effects. You decide when to cast.
+
+A bot can save Smite if its own released spell will finish a stationary, uncontested camp within half a second. It still tries to secure a contested camp or river objective.
 
 Primal Bond and frozen-target bonus damage affect the number. A gold outline means the current target is within lethal range. The HUD uses the APK’s monster escape badge and separate health strips for camps, golems and river bosses.
 

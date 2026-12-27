@@ -54,7 +54,7 @@ import {heroVoice} from './voices.js'
 import {recordLoss} from './health-loss.js'
 import {recordHurt} from './hurt.js'
 import {closingForSmite} from './objective-smite.js'
-import {hunterFinishes} from './hunt-forecast.js'
+import {campFinishes} from './hunt-forecast.js'
 import {applyPurify} from './purify.js'
 import {secureObjective,reserveSmite,stealSpeed,escapeFlash,rescueTeam,combatSpell,purifyBot} from './bot-common.js'
 import {dispelEquipped,dispelPlan} from './dispel.js'
@@ -2463,7 +2463,7 @@ export class Match{
     }
     const hunt=u.camp
     if(hunt&&!hunt.boss&&u.common==='smite'&&hunt.hp<=smiteThreshold(u,hunt,t)){
-      if(dist(u,hunt)<=commonSkills.smite.radius&&!reserveSmite(this,u)&&!hunterFinishes(this,u,hunt)&&
+      if(dist(u,hunt)<=commonSkills.smite.radius&&!reserveSmite(this,u)&&!campFinishes(this,u,hunt)&&
         this.useCommon(u,{smiteUnit:hunt}))return
     }
     let holding=false

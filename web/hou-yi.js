@@ -157,21 +157,24 @@ export function advanceAfterglow(g,u,dt){
   // Preserve the original deadline when a tick straddles field creation.
   const remaining=shot.release+warning-g.time
   g.scout(u,center,width,2-elapsed)
+  let zone
   if(remaining>0){
-    const zone=g.warn(u,center,width,remaining,'afterglow')
+    zone=g.warn(u,center,width,remaining,'afterglow')
     zone.inner=inner
     zone.strike={u,slot:1,power,rank}
     Object.assign(g.effect('ring',center,center,gold,warning,width),
       {solar:'aim',team:u.team,start:shot.release})
   }
-  g.later(null,remaining,()=>{
+  const land=()=>{
     if(u.retired)return
     g.cue(center,'169-afterglow')
     Object.assign(g.effect('ring',center,center,gold,.5,width),{solar:'strike',team:u.team})
     for(const e of g.enemies(u,width,center)){
       if(hit(e,0,0,0,false,power(e)))sunSlow(g,e,afterglowSlow(rank,scale(e)),2)
     }
-  })
+  }
+  land.zone=zone
+  g.later(null,remaining,land)
 }
 
 // Sweep the whole segment so a long frame cannot skip a nearby interceptor.

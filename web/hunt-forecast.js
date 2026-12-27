@@ -1,3 +1,7 @@
+import {huntFields,stationaryCamp} from './hunt-fields.js'
+import {freezeDuration,freezePrison} from './zhaojun.js'
+import {controlDuration} from './boots.js'
+import {shroudGuardEnd} from './wukong.js'
 import {huntPower,huntTick,startHunt} from './hunting.js'
 import {burnTick,crimsonHit} from './crimson.js'
 import {homingWait} from './projectiles.js'
@@ -12,7 +16,7 @@ import {leashRemaining} from './jungle.js'
 import {dist} from './kits.js'
 
 function damage(g,u,v,power,at,hp,magic,pure,secondary){
-  if(!magic&&!pure&&v.immune>at)return 0
+  if(v.invulnerable>at||!magic&&!pure&&v.immune>at)return 0
   const raw=power*bossMultiplier(u,v,at)
   if(pure)return raw+frozenBonus(u,v,at)
   const scene={time:at,paths:g.paths}
@@ -28,21 +32,37 @@ export function hunterFinishes(g,u,v){
      h.next>g.time+.5+1e-8||g.damageBlocked(v,!h.magic)||g.concealed(v,u.team)||leashRemaining(v)<1)return false
   const due=h.next<=g.time+1e-8?g.time:impactTime(g.time,h.next-g.time)
   if(damage(g,u,v,huntPower(u,v,h),due,v.hp,h.magic,false,true)<v.hp)return false
+  return uncontested(g,u,v,due)
+}
+
+function uncontested(g,u,v,due){
   // An opposing mark still contests this visible camp after its owner
   // leaves. Only check the mark's timing, never the opponent's build.
-  for(const [owner,rival] of v.hunters){
+  if(v.hunters)for(const [owner,rival] of v.hunters){
     if(owner.team!==u.team&&!owner.retired&&rival.life===v.life&&rival.left&&rival.next<=due+1e-8)return false
   }
   return !g.heroes.some(e=>e.team!==u.team&&e.hp&&dist(e,v)<=12&&!g.concealed(e,u.team))
+}
+
+// Save Smite only for our own committed finish on a safe ordinary camp.
+// A teammate's spell, a future random scan or a chain of several hits is
+// never enough to make the bot give up a secure.
+export function campFinishes(g,u,v){
+  if(hunterFinishes(g,u,v))return true
+  if(v.boss||v.sideObjective||!v.hp||v.returning||v.aggro!==u||leashRemaining(v)<1||
+    u.retired||g.concealed(v,u.team)||g.damageBlocked(v,false)||v.shroud>g.time)return false
+  for(const h of huntFields(g,u,v,advanceTime(g.time,.5))){
+    if(h.u===u&&damage(g,u,v,h.power,h.at,v.hp,h.magic,false,false)>=v.hp)
+      return uncontested(g,u,v,h.at)
+  }
+  return false
 }
 
 // A released homing basic is independent of its caster. Only time it
 // against a stationary target, without guessing a chase or a Falcon dodge.
 function incoming(g,u,v){
   const shots=[]
-  if(!g.shots.length||v.moving)return shots
-  if(!v.boss&&v!==g.sprite&&v.aggro&&
-     (v===g.falcon||g.concealed(v.aggro,u.team)||dist(v,v.aggro)>v.range))return shots
+  if(!g.shots.length||!stationaryCamp(g,u,v))return shots
   for(const s of g.shots){
     if(s.v!==v||s.done||s.life!==v.life||s.launch||s.handX==null||s.yuBolt||!(s.speed>0))continue
     const a=s.u
@@ -56,7 +76,7 @@ function incoming(g,u,v){
   return shots.sort((a,b)=>a.at-b.at)
 }
 
-// Match.tick resolves released shots, Hunter pulses, then Crimson burns.
+// Match.tick resolves spells, released shots, Hunter pulses, then Crimson.
 // Copy just the timers a contact can refresh. All damage and visibility
 // decisions still use the real actors, without consuming any live effects.
 function opening(g,u,v,lethal){
@@ -65,21 +85,22 @@ function opening(g,u,v,lethal){
   if(!v.boss&&!v.sideObjective&&leashRemaining(v)<0)return
   if(v.boss&&(!v.aggro||g.concealed(v.aggro,u.team)||!v.aggro.hp||dist(v,v.aggro)>v.range))return
   const horizon=advanceTime(t,lethal ? .5 : 2)
-  const shots=incoming(g,u,v)
+  const fields=huntFields(g,u,v,horizon),shots=incoming(g,u,v)
   let bond=!lethal&&v.boss&&u.primalUntil>t?u.primalUntil:Infinity
-  if(!shots.length&&!v.hunters&&!v.burn&&bond>horizon)return
+  if(!fields.length&&!shots.length&&!v.hunters&&!v.burn&&bond>horizon)return
   const allied=a=>a.team===u.team&&!a.retired
-  const target={hp:v.hp,max:v.max,life:v.life,buff:v.buff,indomitable:v.indomitable,hunters:new Map()}
+  const target=Object.assign(Object.create(v),{hp:v.hp,hunters:new Map(),burn:null})
   if(v.hunters)for(const [owner,h] of v.hunters){
     if(allied(owner)&&h.life===v.life&&h.left)target.hunters.set(owner,{...h})
   }
   if(v.burn?.left&&allied(v.burn.owner))target.burn={...v.burn}
   const scene={time:t,hurt(owner,_,power,magic,pure,secondary){
     if(target.hp<=0)return
-    target.hp=Math.max(0,target.hp-damage(g,owner,v,power,scene.time,target.hp,magic,pure,secondary))
+    target.aggro=owner
+    target.hp=Math.max(0,target.hp-damage(g,owner,target,power,scene.time,target.hp,magic,pure,secondary))
   }}
   for(;;){
-    let next=Math.min(shots[0]?.at??Infinity,target.burn?.next??Infinity,bond)
+    let next=Math.min(fields[0]?.at??Infinity,shots[0]?.at??Infinity,target.burn?.next??Infinity,bond)
     if(target.hunters)for(const h of target.hunters.values())next=Math.min(next,h.next)
     if(next>horizon+1e-8)return
     const at=scene.time=impactTime(t,next-t)
@@ -87,8 +108,28 @@ function opening(g,u,v,lethal){
     // Unlike periodic effects, bossMultiplier compares its deadline strictly.
     if(bond<=at)bond=Infinity
     else if(bond<=at+1e-8)bond=advanceTime(at,1/tickRate)
-    const threshold=smiteThreshold(u,v,at)
+    let threshold=smiteThreshold(u,target,at)
     let reason=target.hp<=threshold?'Bond ends':undefined
+    while(fields[0]?.at<=at+1e-8){
+      const {u:a,power,magic,name,prison}=fields.shift(),before=target.hp
+      if(target.invulnerable>at)continue
+      if(target.shroud>at){
+        target.shroud=0
+        target.invulnerable=shroudGuardEnd(at)
+        continue
+      }
+      scene.hurt(a,target,power,magic,false,false)
+      if(!target.hp)return {at,reason:name+' KO'}
+      if(target.hp<before&&a.jungle)startHunt(scene,a,target)
+      // Prison itself has no new bonus. Its freeze applies to later
+      // contacts and to a Smite that can be cast after this tick.
+      if(prison&&!(target.indomitable>at)){
+        target.stun=advanceTime(at,freezeDuration*controlDuration(target,at))
+        freezePrison(scene,target)
+        threshold=smiteThreshold(u,target,at)
+      }
+      if(target.hp<=threshold)reason??=name+' → Smite'
+    }
     while(shots[0]?.at<=at+1e-8){
       const {s}=shots.shift(),before=target.hp
       if(s.thunder&&s.enhanced)scene.hurt(s.u,target,s.bonus,true,false,true)
@@ -109,7 +150,11 @@ function opening(g,u,v,lethal){
     if(target.hp<=0)return {at,reason:'Crimson KO'}
     if(target.hp<=threshold)reason??='Crimson → Smite'
     // A release cannot split contacts on the same simulation tick.
-    if(!lethal&&reason)return {at,reason}
+    if(!lethal&&reason)return {at,reason,remaining:target.hp}
+    // An impact can pull a stationary camp out of the circle. Continue
+    // to track attached burns, but stop guessing fixed landing sites.
+    if(fields.length&&!v.boss&&!v.sideObjective&&target.aggro&&dist(v,target.aggro)>v.range)
+      fields.length=0
   }
 }
 
@@ -117,7 +162,7 @@ export function smiteWindow(g,hit){
   const u=g.player,v=hit?.target
   if(!v?.buff||g.replay||g.botPlayer||!v.hp||v.returning||g.concealed(v,u.team))return
   const next=opening(g,u,v,hit.lethal)
-  if(next)return {...next,text:next.reason+' · '+tenthsLeft(next.at,g.time)+'s',color:'#89ebff'}
+  if(next)return {...next,text:next.reason+' · '+tenthsLeft(next.at,g.time)+'s',color:next.remaining==null?'#ffae94':'#89ebff'}
   if(hit.lethal)return {text:'Smite now',color:'#ffdc79'}
   if(g.settings.monsterHealth!=='hide')
     return {text:Math.ceil(v.hp-hit.damage)+' HP to Smite',color:'#ffdb83'}

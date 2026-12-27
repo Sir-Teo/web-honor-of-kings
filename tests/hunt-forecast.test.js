@@ -3,11 +3,12 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {indexOf,purchase} from '../web/equipment.js'
-import {hunterFinishes,smiteWindow} from '../web/hunt-forecast.js'
+import {campFinishes,hunterFinishes,smiteWindow} from '../web/hunt-forecast.js'
 import {smitePreview} from '../web/common.js'
 import {awakenCamp} from '../web/jungle.js'
 import {startHunt} from '../web/hunting.js'
 import {crimsonHit} from '../web/crimson.js'
+import {secureObjective} from '../web/bot-common.js'
 import {opening} from '../web/river-clock.js'
 
 function scene(id=167,gear=1511,buff='azure'){
@@ -304,4 +305,209 @@ test('a competing Hunter mark can contest a finish away from its attacker',()=>{
     assert.ok(hunterFinishes(g,u,v),key)
     obj[key]=old
   }
+})
+
+function castField(state,id,slot,ally=false){
+  const {g,u,v}=state
+  const a=ally?Object.assign(g.heroes[1],g.makeHero(heroes.find(h=>h.id===id),u.team,1)):u
+  Object.assign(a,{ranks:[1,1,1],shield:0,combatUntil:g.time+5,x:v.x-1,y:v.y})
+  g.sample=values=>values.includes(v)?v:values.at(-1)
+  assert.ok(g.cast(a,slot,{x:1,y:0,distance:1}))
+  return a
+}
+
+const spells=[[169,1,8,23,'Afterglow'],[112,0,3,18,'Grenade'],[112,2,1,22,'Air Support'],
+  [110,0,0,24,'Arrows'],[152,1,9,36,'Prison'],[152,2,6,21,'Storm']]
+for(const [id,slot,release,impact,name] of spells){
+  test(name+' predicts the allied opening at the first lethal Smite tick without touching the match',()=>{
+    const state=scene(),{g,u,v,preview,cue,step,aim}=state
+    v.hp=1680
+    const a=castField(state,id,slot,true)
+    if(release){
+      step(release-1)
+      assert.equal(cue().text,'80 HP to Smite')
+      step()
+    }
+    const seed=g.seed,queue=g.queue.length,field=g.pulseFields[0]
+    g.sample=()=>assert.fail('the HUD cannot roll an impact')
+    const next=cue()
+    assert.equal(next.reason,name+' → Smite')
+    assert.deepEqual(cue(),next)
+    assert.equal(g.seed,seed)
+    assert.equal(g.queue.length,queue)
+    assert.ok(!v.hunters&&!v.burn&&!v.frozen)
+    assert.equal(field?.visits.has(v)??false,false)
+    assert.equal(v.hp,1680)
+    g.sample=values=>values.at(-1)
+    a.ranks[slot]++
+    step(impact-release-1)
+    assert.ok(!preview().lethal)
+    assert.equal(cue().at,next.at)
+    step()
+    assert.equal(g.time,next.at)
+    assert.equal(v.hp,next.remaining)
+    assert.ok(preview().lethal&&g.useCommon(u,aim))
+    assert.equal(v.hp,0)
+  })
+
+  test(name+' ignores a chase, a hidden camp, enemy casts, retired casters and a closing pit',()=>{
+    const state=scene(),{g,v,cue,step}=state
+    const a=castField(state,id,slot,true)
+    step(release)
+    v.hp=1650
+    assert.equal(cue().reason,name+' → Smite')
+    for(const [o,key,value] of [[a,'team',1],[a,'retired',true],[v,'moving',true],[v,'x',v.x+5]]){
+      const old=o[key]
+      o[key]=value
+      assert.equal(cue()?.at,undefined,key)
+      o[key]=old
+    }
+    const concealed=g.concealed
+    g.concealed=e=>e===v
+    assert.equal(cue(),undefined)
+    g.concealed=concealed
+    const pit=scene(167,1511,'overlord')
+    pit.g.time=opening.until-impact/30
+    pit.v.hp=1610
+    castField(pit,id,slot,true)
+    pit.step(release)
+    assert.equal(pit.cue().text,'10 HP to Smite')
+  })
+}
+
+test('a repeat field uses the remaining scans and the Hunter clock started by its first pulse',()=>{
+  const state=scene(110),{g,v,cue,step,preview}=state
+  v.hp=1860
+  castField(state,110,0)
+  const next=cue()
+  assert.equal(next.text,'Hunter → Smite · 1.3s')
+  assert.ok(!v.hunters)
+  step(24)
+  const field=g.pulseFields[0],visit=field.visits.get(v)
+  assert.equal(v.hp,1740)
+  assert.equal(cue().at,next.at)
+  assert.equal(field.visits.get(v),visit)
+  step(14)
+  assert.equal(preview().lethal,false)
+  step()
+  assert.equal(g.time,next.at)
+  assert.equal(v.hp,next.remaining)
+  assert.ok(preview().lethal)
+})
+
+test('a prison can open Smite via its freeze bonus even when its raw damage is insufficient',()=>{
+  const state=scene(152),{g,u,v,cue,step,preview,aim}=state
+  v.hp=1900
+  castField(state,152,1)
+  step(9)
+  const next=cue()
+  assert.equal(next.reason,'Prison → Smite')
+  assert.equal(next.remaining,1700)
+  assert.equal(preview().damage,1600)
+  assert.ok(!v.frozen)
+  v.indomitable=Infinity
+  assert.equal(cue().reason,undefined)
+  v.indomitable=0
+  step(27)
+  assert.equal(g.time,next.at)
+  assert.equal(v.hp,next.remaining)
+  assert.ok(preview().lethal&&g.useCommon(u,aim))
+  assert.equal(v.hp,0)
+})
+
+test('an incoming grenade refreshes Hunter before its tied pulse and a KO supersedes the opening',()=>{
+  const state=scene(112),{g,u,v,cue,step}=state
+  castField(state,112,0)
+  step(3)
+  startHunt(g,u,v)
+  v.hp=400
+  const before={...v.hunters.get(u)}
+  assert.equal(cue().text,'Hunter KO · 0.5s')
+  assert.deepEqual(v.hunters.get(u),before)
+  v.immune=g.time+1
+  assert.equal(cue().text,'Smite now')
+  v.immune=0
+  step(15)
+  assert.equal(v.hp,0)
+})
+
+test('a safe, committed solo finish saves bot Smite while visible contest forces an immediate secure',()=>{
+  for(const contested of [false,true]){
+    const state=scene(169),{g,u,v,cue,step}=state
+    castField(state,169,1)
+    u.camp=v
+    v.hp=95
+    step(7)
+    assert.ok(!campFinishes(g,u,v))
+    step()
+    assert.equal(cue().text,'Afterglow KO · 0.5s')
+    assert.ok(campFinishes(g,u,v))
+    const rival=g.heroes[5]
+    Object.assign(rival,{x:v.x+5,y:v.y,hiddenUntil:g.time+2,revealed:contested?g.time+2:0})
+    assert.equal(campFinishes(g,u,v),!contested)
+    assert.equal(!!secureObjective(g,u,true),contested)
+    assert.equal(v.hp,contested?0:95)
+    step(15)
+    assert.equal(v.hp,0)
+    assert.equal(u.commonReady>g.time,contested)
+  }
+})
+
+test('a ranged attacker drawing a golem out of reach invalidates later ground hits',()=>{
+  const state=scene(),{v,cue,step}=state
+  const ally=castField(state,110,0,true)
+  v.hp=1800
+  assert.equal(cue().reason,'Arrows → Smite')
+  ally.x=v.x-6
+  assert.equal(cue().text,'200 HP to Smite')
+  step(24)
+  assert.equal(v.aggro,ally)
+  assert.ok(v.moving)
+  assert.equal(cue().at,undefined)
+})
+
+test('a teammate’s KO is useful on the HUD but cannot make the jungler hold Smite',()=>{
+  const state=scene(),{g,u,v,cue,step}=state
+  castField(state,112,0,true)
+  v.hp=90
+  step(3)
+  assert.equal(cue().text,'Grenade KO · 0.5s')
+  assert.ok(!campFinishes(g,u,v))
+})
+
+test('an indomitable boss keeps its threshold and a departing storm cannot promise another pulse',()=>{
+  const state=scene(152,1511,'overlord'),{g,u,v,cue,step,preview}=state
+  castField(state,152,2)
+  v.hp=preview().damage+60
+  step(6)
+  const next=cue()
+  assert.equal(next.reason,'Storm → Smite')
+  u.life++
+  assert.equal(cue().at,undefined)
+  u.life--
+  step(15)
+  assert.equal(g.time,next.at)
+  assert.equal(v.hp,next.remaining)
+  assert.ok(!v.frozen)
+  assert.equal(preview().damage,1600)
+})
+
+test('Air Support updates on the next random mark without revealing the selection early',()=>{
+  const state=scene(),{g,v,cue,step}=state
+  castField(state,112,2,true)
+  v.hp=2050
+  step()
+  assert.equal(g.bombs.length,1)
+  assert.equal(cue().reason,undefined)
+  step(28)
+  assert.ok(v.hp>1600)
+  assert.equal(g.bombs.length,0)
+  assert.equal(cue().reason,undefined)
+  step()
+  const next=cue()
+  assert.equal(next.text,'Air Support → Smite · 0.7s')
+  step(21)
+  assert.equal(g.time,next.at)
+  assert.equal(v.hp,next.remaining)
+  assert.equal(cue().text,'Smite now')
 })

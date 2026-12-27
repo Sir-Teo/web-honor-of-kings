@@ -19,7 +19,7 @@ export function scheduleField(g,u,center,spec,strike,onScan){
   const {stride,times}=field
   g.pulseFields.push(field)
   for(let i=0;i<times.length;i++){
-    g.later(u,first+i*scan,()=>{
+    const visit=()=>{
       field.next=i+1
       onScan?.(i,stride)
       for(const e of g.enemies(u,radius,center)){
@@ -29,7 +29,11 @@ export function scheduleField(g,u,center,spec,strike,onScan){
         field.visits.set(e,{life:e.life,next:i+stride})
         strike(e,i)
       }
-    })
+    }
+    // Read the registered scan order without firing a queued callback.
+    visit.pulseField=field
+    visit.scan=i
+    g.later(u,first+i*scan,visit)
   }
 }
 

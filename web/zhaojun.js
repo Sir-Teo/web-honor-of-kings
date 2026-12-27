@@ -108,12 +108,15 @@ export function castIce(g,u,i,at,area,hit){
       g.effect('frost',at,at,'#aff8ff',frostDuration,radius).iceBurst=true
       strike()
     }else if(i===1){
-      g.warn(u,at,radius,prisonWarning,'prison').strike={u,life:u.life,slot:i,power:()=>damage,stun:true}
+      const zone=g.warn(u,at,radius,prisonWarning,'prison')
+      zone.strike={u,life:u.life,slot:i,power:()=>damage,stun:true}
       Object.assign(g.effect('prison',at,at,'#97e9ff',prisonWarning,radius),{team:u.team,caster:u})
-      g.later(u,prisonWarning,()=>{
+      const land=()=>{
         g.effect('frost',at,at,'#aff8ff',crackDuration,radius).prisonHit=true
         strike()
-      })
+      }
+      land.zone=zone
+      g.later(u,prisonWarning,land)
     }else{
       if(u.shield>0)burstIce(g,u)
       iceShield(u)
