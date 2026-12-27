@@ -3768,12 +3768,16 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       for(const {target,p,inside} of sweep.trails??[])markStride(target,p,inside)
       if(sweep.chain?.length)drawBounceGuide(sweep.chain,ctx,hud,screen,hudPoint,ring,s,w,h,occupied.concat(barControls))
     }
-    if(sweep?.plan.kind==='feather'&&areas&&
-      (sweep.plan.draw||game.input.attack||game.input.movePreview||game.input.precision&&!game.input.precision.pending)){
-      for(const {target,p,inside} of sweep.trails)markStride(target,p,inside)
+    const bow=marker?.bow
+    const feather=sweep?.plan.kind==='feather'&&areas?sweep:null
+    if((bow||feather)&&(bow?.draw||feather?.plan.draw||game.input.attack||game.input.movePreview||
+      game.input.precision&&!game.input.precision.pending)){
+      const preview=bow||feather
+      for(const {target,p,inside} of preview.trails??[])markStride(target,p,inside)
       const [x,y]=hudPoint(marker.engagement?.target??marker.target)
-      const {primary,warning}=sweep.plan
-      const text=warning||(primary&&sweep.targets.length?'Pierce ×'+(sweep.targets.length+1):null)
+      const warning=bow?bow.warning:feather.plan.warning
+      const text=warning||(bow?'Volley · '+(bow.targets.length+1)+' targets':
+        feather.plan.primary&&feather.targets.length?'Pierce ×'+(feather.targets.length+1):null)
       if(text&&x>=0&&x<=w&&y>=0&&y<=h){
         hud.save()
         hud.font='bold 12px HoK'

@@ -3,7 +3,7 @@ import {pendingSkillTarget} from './aim.js'
 import {sunpoolActive} from './daybreak.js'
 import {sunpoolPreview} from './sunpool-preview.js'
 import {effectPool} from './effect-pool.js'
-import {volleyTargets} from './hou-yi.js'
+import {bowPreview} from './bow-preview.js'
 import {matchesAttackMode,auxiliaryMode,allowsSwing,queuedAttack} from './targeting.js'
 import {striking} from './attack-motion.js'
 import * as T from './lib/three.module.min.js'
@@ -99,13 +99,14 @@ export function targetMarker(game,lock,impact,hidden){
     if(second&&second!==target&&second!==marker.target)marker.sunpool=second
   }
   if(u.hero.id!==169)return marker
-  let extra
-  if(fired&&strike.volley){
-    extra=strike.volley.filter(({v,life})=>v.life===life&&game.canFocus(v,hidden)).map(({v})=>v)
-  }else if(Math.hypot(target.x-u.x,target.y-u.y)<=game.attackReach()){
-    extra=volleyTargets(game,u,target,hidden)
+  // A buffered follow-up can select the same target while the previous
+  // marker still lingers. Only a live windup takes priority over it.
+  const showStrike=fired&&(committed||!queued)
+  const bow=bowPreview(game,u,target,showStrike?strike:null,hidden)
+  if(bow){
+    marker.bow=bow
+    if(bow.targets.length)marker.volley=bow.targets.filter(e=>e!==marker.target)
   }
-  if(extra?.length)marker.volley=extra.filter(e=>e!==marker.target)
   return marker
 }
 

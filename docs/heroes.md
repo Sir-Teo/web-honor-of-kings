@@ -366,11 +366,15 @@ In Hero Selection and in battle, Garuda opens Wings of Judgment over 25 frame in
 
 Hou Yi’s [Chastising Shot and skills](https://hub-game.com/hok/en/heroes/hou-yi) build attack speed on impact. At three stacks, each attack fires three arrows and Arrow Volley can hit two additional targets. Afterglow scouts before its delayed strike. The inner ring marks full damage and slow. Both effects are halved between the rings.
 
-The APK’s normal, triple and Volley attack actions all fire at 200 ms before attack-speed adjustments. The browser holds the bow through frame six, then allows movement for the rest of the firing tick. The last-hit indicator uses the same release time. Scaling the windup inversely with attack speed, the recovery animation and the 32-unit-per-second basic arrow speed are estimates.
+The APK’s normal, triple and Volley attacks release at 200 ms before attack-speed adjustments. The exported arrows travel at 18 units per second. They start 0.8 units ahead of Hou Yi, with the leading edge another unit forward. The browser scales the windup with attack speed, holds the bow through frame six and lets Hou Yi walk for the rest of the firing tick. The last-hit indicator uses the same release time.
 
 Arrow Volley’s rank table shows damage per attack, the total at three stacks and the damage to each extra target. At level one with Crit Hunt, those values are 265, 318 and 159 before critical hits and defense. Toggle Arcana in the hero preview to compare the base values.
 
-The Attack button lights up for Triple Shot and Arrow Volley. When both are active, selecting an enemy previews up to two more targets with dimmer APK rings. The shot uses the closest visible targets in the forward half-circle. Sunchaser and Haste · Sunpool extend the range of all three volleys. Once fired, the rings track the original targets through windup and drop immediately when an enemy leaves vision. The extra target preview is a browser control aid.
+The Attack button lights up for Triple Shot and Arrow Volley. When both are active, selecting an enemy previews up to two more targets with dimmer APK rings. The shot uses the closest visible targets in the forward half-circle. Sunchaser and Haste · Sunpool extend the range of all three volleys. Once fired, the rings track the original targets through windup and drop immediately when an enemy leaves vision. If a copy loses its target before release, its ring disappears even if that enemy comes back into view.
+
+Hold **Attack** during recovery. **Volley · 3 targets** counts your main target and two copies. The preview checks whether Volley, Chastising Shot and your range boost will still be active when you can attack again. A primary arrow already on the way can earn your third stack in time. A blocked hit or a secondary arrow cannot.
+
+With **Lead moving targets** on, the rings use visible movement to estimate which enemies will be in front when the attack starts. Diamonds mark predicted hero positions. **Leaving range** warns that your main target may be too far away by then. Once the attack starts, the arrows keep their original targets.
 
 Hou Yi bots favor Afterglow before Arrow Volley until Triple Shot is ready. While Volley is active, a basic attack that is ready and in range takes priority over the next ordinary skill cast. During a siege, Hou Yi can use Volley to attack a tower or crystal and save the other two skills for enemies. The usual tower retreat rules take priority. These are browser AI decisions.
 

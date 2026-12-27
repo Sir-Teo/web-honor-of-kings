@@ -19,7 +19,7 @@ export function rangedImpact(id,rate,d,event){
   return release+Math.max(0,d-type.forward/1000-type.depth/2000)/(type.speed/1000)
 }
 
-function arrowOrigin(u,v,arrow,yaw){
+export function arrowOrigin(u,v,arrow,yaw){
   const dx=Math.sin(yaw),dy=Math.cos(yaw)
   const ahead=Math.min(arrow.forward/1000,Math.hypot(v.x-u.x,v.y-u.y)),side=(arrow.side??0)/1000
   return {x:u.x+dx*ahead+dy*side,y:u.y+dy*ahead-dx*side}

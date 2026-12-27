@@ -300,7 +300,7 @@ export function jungleThreat(g,u){
 }
 
 // These attacks and spells can hit lane units along their flight path.
-const trackedProjectiles=new Set([106,110,118,142,166,167,184,193,537])
+const trackedProjectiles=new Set([106,110,118,142,166,167,169,184,193,537])
 
 // One track per hero, shared by the opposing team. Sample after everyone
 // moves so initiative order doesn't change the measured speed. Discard
@@ -336,8 +336,8 @@ export function observeMovement(g,dt){
       else tracks.set(h,sampleStride(g,h,dt,tracks.get(h)))
     }
   }else g.healingTracks=null
-  // A visible lane unit can intercept a projectile before the selected
-  // hero. Keep these samples private to the player's team.
+  // Visible lane units can intercept a projectile or take a Volley
+  // slot. Keep these samples private to the player's team.
   const p=g.player
   if(!g.settings?.leadAim||!p||g.botPlayer||!trackedProjectiles.has(p.hero.id)&&!piercingSkill(p,0)){
     if(g.projectileTracks)g.projectileTracks=null

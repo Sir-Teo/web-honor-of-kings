@@ -29,6 +29,7 @@ export const phoenixPoint=shot=>launchPoint(shot,sunOrigin,1.8)
 const gold='#ffb948'
 export const stacks=(u,t)=>u.chastiseUntil>t?u.chastise:0
 
+export const chastiseDuration=3
 export const volleyDuration=4
 export const volleyPower=(rank,attack)=>125+25*rank+.8*attack
 export const bowPower=(power,enhanced,secondary=false)=>power*(enhanced?1.2:1)*(secondary?.5:1)
@@ -55,28 +56,49 @@ export function tripleShot(u,target,swingPower){
 // archer turns. Range buffs apply to the entire attack at windup.
 export function volleyTargets(g,u,target,hidden){
   if(!(u.multi>g.time)||stacks(u,g.time)!==3)return []
-  const x=target.x-u.x,y=target.y-u.y
+  return volleyFan(g,u,target,hidden,g.time)
+}
+
+// A held attack can use projected centers. Keep the same forward
+// half-circle and stable distance ordering as the live selection.
+export function volleyFan(g,u,target,hidden,at,position,margin=0){
+  const aim=position?position(target):target
+  const x=aim.x-u.x,y=aim.y-u.y
   const face=x||y?{x,y}:u.face
-  return g.enemies(u,g.attackReach(u)).filter(e=>e!==target&&!(hidden?hidden.has(e):g.concealed(e,u.team))&&
-    (e.x-u.x)*face.x+(e.y-u.y)*face.y>0&&
-    (!(e.kind==='base'||e.kind==='tower')||!g.locked(e)))
-    .sort((a,b)=>dist(a,u)-dist(b,u)).slice(0,2)
+  const reach=g.attackReach(u,at)
+  const hits=[]
+  for(const e of g.enemies(u,reach+margin)){
+    if(e===target||(hidden?hidden.has(e):g.concealed(e,u.team))||
+      (e.kind==='base'||e.kind==='tower')&&g.locked(e))continue
+    const p=position?position(e):e
+    if((p.x-u.x)*face.x+(p.y-u.y)*face.y<=0)continue
+    const d=dist(p,u)
+    if(!position||d<=reach)hits.push({e,d})
+  }
+  return hits.sort((a,b)=>a.d-b.d).slice(0,2).map(hit=>hit.e)
 }
 
 export function bowAttack(g,u,target,{power,critical,arrows,swingPower}){
   const t=g.time,enhanced=!!arrows,volley=u.multi>t
   if(enhanced||volley)u.action='Atk2'
   const others=volleyTargets(g,u,target)
-  if(u===g.player&&u.lastStrike)u.lastStrike.volley=others.map(v=>({v,life:v.life}))
+  const strike=u===g.player&&u.lastStrike
+  if(strike)strike.volley=[]
   for(const v of [target,...others]){
     // Volley copies the attack at half power. A structure can never
     // inherit a critical hit from the main target.
     const secondary=v!==target,building=v.kind==='tower'||v.kind==='base'
     const split=secondary&&!building?arrows.map(a=>({...a,damage:a.damage/2})):arrows
     const damage=building?bowPower(swingPower,enhanced,secondary):secondary?power/2:power
-    g.shots.push(rangedShot({u,v,life:v.life,x:u.x,y:u.y,bow:true,volley,enhanced,
+    const shot=rangedShot({u,v,life:v.life,x:u.x,y:u.y,bow:true,volley,enhanced,
       sourceLife:u.life,roll:secondary?null:u.weaponRoll,critical:!building&&critical,secondary,damage,
-      arrows:building?undefined:split}))
+      arrows:building?undefined:split})
+    if(secondary&&strike){
+      // Each copy can lose its own lock before the hand releases.
+      shot.volleyLock={v,life:v.life}
+      strike.volley.push(shot.volleyLock)
+    }
+    g.shots.push(shot)
   }
 }
 
@@ -94,7 +116,7 @@ export function bowHit(g,shot){
   g.cue(v,shot.volley?'169-volley':'169-hit')
   if(!u.hp||u.life!==shot.sourceLife)return
   u.chastise=Math.min(3,stacks(u,g.time)+1)
-  u.chastiseUntil=g.time+3
+  u.chastiseUntil=g.time+chastiseDuration
 }
 
 function slow(g,e,rate,duration){

@@ -413,3 +413,111 @@ test('phoenix flight advances 17.5 units per second through seven timed contact 
   assert.equal(sunStun(26.25),3.5)
   assert.equal(sunStun(110),3.5)
 })
+
+function volleyScene(){
+  const scene=duel(),{g,p,e}=scene
+  const a=g.heroes[6],b=g.heroes[7]
+  Object.assign(a,{x:22,y:50,revealed:5})
+  Object.assign(b,{x:24,y:50,revealed:5})
+  Object.assign(p,{chastise:3,chastiseUntil:3,multi:4})
+  g.input.hover=e
+  return {...scene,a,b}
+}
+
+test('Volley checks stack, skill and range deadlines on the first playable attack tick',()=>{
+  const {g,p,e,a,b}=volleyScene()
+  p.next=.19
+  for(const key of ['chastiseUntil','multi']){
+    p[key]=.2
+    assert.equal(targetMarker(g).volley,undefined)
+    p[key]=.201
+    assert.deepEqual(targetMarker(g).volley,[a,b])
+  }
+  p.daybreakUntil=.2
+  b.x=29
+  assert.deepEqual(targetMarker(g).volley,[a])
+  e.x=29
+  const leaving=targetMarker(g)
+  assert.equal(leaving.volley,undefined)
+  assert.equal(leaving.bow.warning,'Leaving range')
+  p.daybreakUntil=.201
+  assert.deepEqual(targetMarker(g).volley,[a,b])
+})
+
+test('Arrow Volley can earn the third stack on the next attack tick but never a tick late',()=>{
+  for(const [d,blocked,ready] of [[6.6,false,true],[6.61,false,false],[6.6,true,false]]){
+    const {g,p,e,step}=volleyScene()
+    e.x=p.x+d
+    p.baseSpeed=200
+    p.chastise=2
+    if(blocked)e.immune=1
+    g.attack(p,e)
+    const shot=g.shots[0]
+    assert.equal(shot.speed,18)
+    assert.equal(shot.launch.at,2/30)
+    g.input.precision={target:e}
+    const charge=p.critCharge
+    assert.equal(!!targetMarker(g).volley,ready)
+    assert.equal(p.chastise,2)
+    assert.equal(p.critCharge,charge)
+    assert.ok(shot.launch)
+    step(6)
+    assert.ok(!shot.launch)
+    const before=[shot.x,shot.y,shot.travel]
+    g.input.precision=null
+    g.reserveAttack(e,'basic',1/30)
+    assert.equal(!!targetMarker(g).volley,ready)
+    assert.deepEqual([shot.x,shot.y,shot.travel],before)
+    step(4)
+    assert.equal(p.attackAt,10/30)
+    assert.equal(g.shots.filter(s=>s.u===p&&s.secondary).length,ready?2:0)
+  }
+})
+
+test('a secondary arrow cannot refresh Chastising Shot before the next Volley',()=>{
+  const {g,p,e,step}=volleyScene()
+  p.baseSpeed=200
+  p.chastiseUntil=.3
+  e.immune=1
+  g.attack(p,e)
+  assert.equal(g.shots.filter(s=>s.secondary).length,2)
+  g.input.precision={target:e}
+  assert.equal(targetMarker(g).volley,undefined)
+  step(10)
+  assert.equal(stacks(p,g.time),0)
+})
+
+test('Volley projects the forward half-circle and ranks moving soldiers at windup',()=>{
+  const {g,p,e,a,b}=volleyScene()
+  const m=g.add(1,'minion',{x:25,y:50},2000,1,1)
+  p.next=11/30
+  Object.assign(a,{x:20.2,y:48})
+  const track=(e,dx,dy)=>({x:e.x,y:e.y,life:e.life,at:g.time,dx,dy,speed:6})
+  e.x=24
+  e.observed=track(e,0,1)
+  g.projectileTracks=new WeakMap([[m,track(m,-1,0)]])
+  assert.deepEqual(targetMarker(g).volley,[a,b])
+  g.settings.leadAim=true
+  const preview=targetMarker(g)
+  assert.deepEqual(preview.volley,[m,b])
+  assert.ok(preview.bow.trails.some(t=>t.target===e&&Math.abs(t.p.y-52)<1e-6))
+  assert.deepEqual(targetMarker(g,null,null,new Set([m])).volley,[b])
+  assert.deepEqual([e.y,m.x],[50,25])
+  e.y=52;m.x=23;g.time=p.next
+  g.attack(p,e)
+  assert.deepEqual(g.shots.slice(1).map(s=>s.v),preview.volley)
+  m.x=15;b.x=32
+  assert.deepEqual(targetMarker(g).volley,[m,b])
+})
+
+test('a lost Volley copy never reappears when vision returns before release',()=>{
+  const {g,p,e,a,b,step}=volleyScene()
+  g.attack(p,e)
+  assert.deepEqual(targetMarker(g).volley,[a,b])
+  const visible=g.concealed.bind(g)
+  g.concealed=(unit,...args)=>unit===a||visible(unit,...args)
+  step(1)
+  g.concealed=visible
+  assert.ok(!g.shots.some(s=>s.v===a))
+  assert.deepEqual(targetMarker(g).volley,[b])
+})
