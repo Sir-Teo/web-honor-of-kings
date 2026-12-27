@@ -30,11 +30,21 @@ async function run(){
           return drawImage.call(this,img,...args)
         }
         proto.fillText=function(text,x,y,...rest){
-          if(this.canvas.id==='overlay'&&String(text).startsWith('Final hit'))window.hint={x,y,text,half:this.measureText(text).width/2+5}
+          if(this.canvas.id==='overlay'&&/^(Final hit|Queue final hit|Stop to stay in range)/.test(text))window.hint={x,y,text,half:this.measureText(text).width/2+5}
+          if(this.canvas.id==='overlay'&&text==='+55 HP/s')window.repair={x,y,half:this.measureText(text).width/2}
           return fillText.call(this,text,x,y,...rest)
         }
         Match.prototype.tick=function(dt){
-          if(window.live)return tick.call(this,dt)
+          if(window.live){
+            // Start on the sampled press, even on a slow renderer. Running
+            // during Playwright's tap preparation would skip the queue.
+            if(!window.started&&!this.input.attackPressed)return
+            const first=!window.started
+            window.started=true
+            tick.call(this,dt)
+            if(first)window.reserved=this.input.bufferedAttack?.target===window.base
+            return
+          }
           if(window.g)return
           const g=window.g=this,b=window.base=g.bases[1]
           g.bot=()=>{}
@@ -59,11 +69,12 @@ async function run(){
       assert.ok(await p.evaluate(()=>hint.x>=hint.half&&hint.x<=innerWidth-hint.half&&hint.y>=11&&hint.y<=innerHeight-11))
       await p.waitForFunction(()=>window.baseBar&&window.towerBar&&document.querySelector('#buffs [data-effect]'))
       // Allow the DOM effects row to resize and the canvas to reflow.
-      await p.waitForFunction(()=>['#score','#allies','#buffs','#directSignals'].every(selector=>{
+      const unobstructed=()=>['#score','#allies','#buffs','#directSignals'].every(selector=>{
         const r=document.querySelector(selector)?.getBoundingClientRect()
         return !r||!r.width||!r.height||r.left>=baseBar.right||r.right<=baseBar.left||
           r.top>=baseBar.bottom||r.bottom<=baseBar.top
-      }))
+      })
+      await p.waitForFunction(unobstructed)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/overlap-'+(webgl?'3d-':'')+width+'.png'})
       if(!touch){
         const {x,y}=await p.evaluate(()=>towerBar)
@@ -106,9 +117,59 @@ async function run(){
         await ready.waitFor()
         await p.waitForFunction(()=>!!window.hint)
       }
+      // The earliest reservable swing can finish a repairing crystal
+      // even though another high-ground tower is closer.
+      await p.evaluate(()=>{
+        g.time+=1/30
+        g.player.next=g.time+.18
+        base.hp=30
+        base.repairAt=g.time
+        window.hint=null
+      })
+      const queue=p.locator('#attackTower.finalHit[aria-description="Queue final hit"]')
+      await queue.waitFor()
+      await p.waitForFunction(()=>window.hint?.text==='Queue final hit · 30 HP')
+      assert.ok(await p.evaluate(()=>hint.x>=hint.half&&hint.x<=innerWidth-hint.half))
+      await p.waitForFunction(unobstructed)
+      assert.ok(await p.evaluate(()=>{
+        const r=document.querySelector('#buffs').getBoundingClientRect()
+        return window.repair&&(repair.x+repair.half<=r.left||repair.x-repair.half>=r.right||
+          repair.y+3<=r.top||repair.y-12>=r.bottom)&&
+          (repair.y+3<=baseBar.top||repair.y-12>=baseBar.bottom)
+      }),'repair rate clears both the effects and the crystal bar')
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/crystal-queue-'+(webgl?'3d-':'')+width+'.png'})
+      await p.evaluate(()=>{
+        const d=(g.attackReach()-.1)*Math.SQRT1_2
+        Object.assign(g.player,{x:base.x-d,y:base.y+d})
+        base.repairAt=g.time+8
+        g.time+=1/30
+        window.hint=null
+      })
+      const send=touch&&await require('./send-touch.cjs')(p)
+      if(touch){
+        const box=await p.locator('#stick').boundingBox()
+        const center={id:1,x:box.x+box.width/2,y:box.y+box.height/2}
+        await send('touchStart',center)
+        await send('touchMove',{...center,x:center.x-32})
+      }else await p.keyboard.down('a')
+      await p.waitForFunction(()=>window.hint?.text==='Stop to stay in range')
+      assert.equal(await p.locator('#attackTower').getAttribute('aria-description'),'Stop to stay in range')
+      assert.equal(await p.locator('#attackTower.finalHit').count(),0)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/crystal-stop-'+(webgl?'3d-':'')+width+'.png'})
+      if(touch)await send('touchEnd')
+      else await p.keyboard.up('a')
+      await p.evaluate(()=>{
+        Object.assign(g.player,{x:base.x-5,y:base.y+5,next:g.time+.18})
+        g.time+=1/30
+        window.hint=null
+      })
+      await queue.waitFor()
+      await p.waitForFunction(()=>window.hint?.text==='Queue final hit · 30 HP')
       await p.evaluate(()=>window.live=true)
       if(touch)await press('#attackTower')
       else await p.keyboard.press('c')
+      await p.waitForFunction(()=>window.started)
+      assert.equal(await p.evaluate(()=>window.reserved),true)
       await p.waitForFunction(()=>g.winner===0)
       assert.equal(await p.evaluate(()=>base.hp),0)
       assert.ok(await p.evaluate(()=>tower.hp===tower.max))

@@ -940,7 +940,7 @@ export class Match{
     }
     // Preserve an explicit cursor choice above. A press without one can
     // finish the match even if a high ground tower is closer.
-    if(base&&best!==base&&crystalFinish(this,u,attackBuffer))return base
+    if(base&&best!==base&&crystalFinish(this,u,attackBuffer,lead))return base
     if(best?.kind==='minion'&&(this.shots.length||best.teleportGuards))return survivingLastHit(this,best,r,lead,previews)
     return best
   }

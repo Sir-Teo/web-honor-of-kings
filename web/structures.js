@@ -4,7 +4,9 @@ import {adjustedDamage,attackParts,basicBlocked} from './strikes.js'
 import {targetable} from './targeting.js'
 import {motionBlocksSkill} from './skill-buffer.js'
 import {basicDeadline,basicReady,unitAttackInterval} from './attack-speed.js'
-import {matchSecond,impactTime} from './match-clock.js'
+import {matchSecond,impactTime,advanceTime,tickRate} from './match-clock.js'
+import {laneContacts} from './lane-impact.js'
+import {tapPosition} from './attack-reach.js'
 import {homingWait} from './projectiles.js'
 import {speedToward} from './movement.js'
 import {firstRespawn} from './ace.js'
@@ -79,26 +81,39 @@ export function structureBlocked(g,u,d){
   return !!(basicBlocked(u,d,g.time)||g.practice?.guard?.has(d))
 }
 
-// Take a finishing attack from the current position before retreating.
-// Budget for losing all cover during windup and a second of possible
-// repairs. Count only the first contact, without bonus item triggers.
-export function crystalFinish(g,u,lookahead=0){
+// Count only the first contact, with no cover or item triggers. A live
+// choice runs before this tick's repairs. A HUD tap starts next tick.
+export function crystalFinish(g,u,lookahead=0,lead=0){
   const base=g.bases[1-u.team],t=g.time
-  if(!base.hp||base.hp>u.atk||!u.hp||g.winner!=null||u.retreat||u.recall||u.teleport||u.stun>t||u.moonUntil>t||
-     u.beam>t||u.magma||u.chargingAt!=null||u.claw||u.mechSpin&&!(u.slam>t)||g.portal?.channel?.u===u||motionBlocksSkill(u,1,t)||
-     !basicReady(u,t+lookahead)||dist(u,base)>g.attackReach(u)||g.locked(base)||!targetable(base,t)||
+  // Skill-enhanced basics can finish above the hero's displayed attack.
+  if(!base.hp||!u.hp||g.winner!=null||u.retreat||u.recall||u.teleport||u.stun>t||u.moonUntil>t)return
+  const gap=dist(u,base)
+  if(gap>g.attackReach(u)||
+     u.beam>t||u.magma||u.chargingAt!=null||u.claw||u.mechSpin&&!(u.slam>t)||g.portal?.channel?.u===u||motionBlocksSkill(u,1,t))return
+  const press=advanceTime(t,lead/tickRate)
+  if(!basicReady(u,press+lookahead)||g.locked(base)||!targetable(base,t)||
      structureBlocked(g,u,base)||g.concealed(base,u.team))return
-  // A Tower tap can reserve an attack during recovery. Check the first
-  // eligible tick so a range or damage boost cannot outlive its timer.
-  const at=basicReady(u,t)?t:impactTime(t,basicDeadline(u)-t)
-  if(at>t&&(dist(u,base)>g.attackReach(u,at)||basicBlocked(u,base,at)))return
-  const forecast=at>t?{time:at,paths:g.paths}:g
-  const repair=base.repairAt<=at+1?repairRate*(1+(at-t)):0
+  const at=basicReady(u,press)?press:impactTime(t,basicDeadline(u)-t)
+  if(at>t&&(gap>g.attackReach(u,at)||basicBlocked(u,base,at)))return
+  // The action supplies the contact frame or the projectile's release and
+  // flight. Unknown contacts retain the conservative one-second budget.
+  // A step can move contact across a repair tick. If steering would
+  // cancel the reservation, keep the stationary finish for the stop cue.
+  const start=lookahead&&u===g.player&&!g.botPlayer&&!g.replay?tapPosition(g,base,at,lead):null
+  // Devara also uses the projected gap to choose between punch and bolt.
+  const actor=start&&start!==u&&u.hero.id===537?Object.assign(Object.create(u),{x:start.x,y:start.y}):u
+  const ticks=laneContacts(g,actor,base,start?dist(start,base):gap,at)?.at[0]??tickRate
+  const impact=advanceTime(at,ticks/tickRate)
+  const lastRepair=advanceTime(impact,-1/tickRate)
+  const from=Math.max(base.repairAt??0,advanceTime(press,-1/tickRate))
+  const hp=base.hp+repairRate*Math.max(0,lastRepair-from)
+  const windup=at===t?g:{time:at,paths:g.paths}
+  const hit={time:impact,paths:g.paths}
   let damage=0
-  attackParts(forecast,u,base,base.hp,power=>{
-    damage+=adjustedDamage(forecast,u,base,power)*unsupportedDamage
+  attackParts(windup,u,base,hp,power=>{
+    damage+=adjustedDamage(hit,u,base,power,hp)*unsupportedDamage
   },i=>i===0,()=>{},false)
-  if(damage>=base.hp+(base.shield||0)+repair)return base
+  if(damage>=hp+(base.shield||0))return base
 }
 
 // Join a wave on the final approach. The normal siege check holds the

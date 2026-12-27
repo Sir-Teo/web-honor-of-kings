@@ -85,6 +85,7 @@ function dread(g,u,volley){
 }
 
 export const featherPower=(u,power)=>120+Math.round(120*(u.level-1)/14)+power+.35*(u.magic||0)
+export const featherDamage=(power,target)=>structure(target)?power/2:power
 export function keenFeathers(g,u,power){
   const damage=featherPower(u,power),roll=u.weaponRoll
   const hand=launches[110][u.swing]
@@ -94,7 +95,7 @@ export function keenFeathers(g,u,power){
   const {reach,side,width}=featherBox(u.swing)
   g.feathers.push({x:u.x,y:u.y,v:u.face,u,life:u.life,left:reach,
     side,width,release,hand,damage,seen:new Set(),
-    strike:e=>basicHit(g,u,e,roll,damage*(structure(e)?.5:1),true)})
+    strike:e=>basicHit(g,u,e,roll,featherDamage(damage,e),true)})
 }
 
 export function castGaruda(g,u,i,{start,v,range,shift,hit,shield,color}){

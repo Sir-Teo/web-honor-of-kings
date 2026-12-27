@@ -3,6 +3,7 @@ import {outsideLaneShare,outsideCampShare} from './farming.js'
 import {guarded,repairing} from './structures.js'
 
 export const towerLabelHeight=14
+export const repairLabelHeight=18
 
 // Measure the complete group, including indicators drawn outside the
 // clickable strip. The atlas and the layout use the same pixel scale.
@@ -58,7 +59,7 @@ export function unitBar(game,u,x,y,scale,width,selection,threat){
   if(repair){
     left=Math.max(left,38)
     right=Math.max(right,38)
-    above+=18
+    above+=repairLabelHeight
   }
   const priority=selection?0:tower||u.boss?1:small&&!u.vanguard?3:2
   return {u,x,y,width,h,scale,style,monster,selection,highlight,guard,threat,bonus,missed,repair,

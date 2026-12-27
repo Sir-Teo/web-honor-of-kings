@@ -76,6 +76,30 @@ export function lastHitGuide(g,reach,previews,unit){
   return {unit,gold:lastHitGold(g,unit)}
 }
 
+// The button and field share the next input tick, including the early
+// queue window. A basic-only layout must respect the saved hero lock.
+export function crystalGuide(g,target){
+  const {player:u,time:t,input,settings}=g
+  if(target!==undefined&&target?.kind!=='base')return
+  if(settings.lastHitHints===false||g.replay||g.botPlayer||g.winner!=null||!u.hp||u.windup||
+     input.bufferedAttack||input.bufferedSkill||input.aiming||input.preview||input.cancel||input.movePreview||
+     actionBlocked(g,u,t)||swingBlocked(u,t))return
+  const base=crystalFinish(g,u,attackBuffer,1)
+  if(!base)return
+  if(settings.advanced){
+    if(target===undefined)target=g.auxiliaryTarget('tower')
+  }else{
+    if(input.precision)return
+    const scene=Object.create(g)
+    scene.input={...input,attackMode:'basic',autoTarget:null}
+    target=scene.attackTarget()
+  }
+  if(target!==base)return
+  const risk=tapRangeRisk(g,base)
+  const ready=basicReady(u,t+1/tickRate)
+  return {base,risk,label:risk||(ready?'Final hit ready':'Queue final hit')}
+}
+
 // Manual taps remain available. Evaluate all three filters independently
 // at the first possible windup, even if only one of them has a lock.
 export function attackRisks(g,reach,previews,lane,structure){
@@ -126,11 +150,12 @@ export function bindAttackHints(g,buttons,reduced,describeControl){
   tower.style.setProperty('--light-size',lightSize)
   let tick,hover,shots,unitCount,aiming,buffer,enabled=false,structure=null
   let lock,precision,mode,advanced,warnings,display,moveX,moveY,flick
-  let start,paint,index=-1,finishing=false
+  let start,paint,index=-1,finishing
   const end=clip.frames.length-1
   return (steps,remainder,previews)=>{
     const {settings,player,input,time}=g
-    const active=settings.advanced&&settings.lastHitHints&&player.hp>0
+    const show=settings.lastHitHints!==false&&player.hp>0
+    const active=settings.advanced&&show
     const warn=settings.shotWarnings!==false&&player.hp>0
     // Input can switch targets between simulation ticks. Avoid repeating
     // the lane forecast and both scans for identical presentation frames.
@@ -140,7 +165,7 @@ export function bindAttackHints(g,buttons,reduced,describeControl){
       hover!==input.hover||shots!==g.shots||unitCount!==g.units.length||
       aiming!==aim||buffer!==input.bufferedAttack||lock!==input.lock||precision!==precise||
       mode!==input.attackMode||advanced!==settings.advanced
-    if(active!==enabled||warn!==warnings||(active||warn)&&changed){
+    if(show!==enabled||warn!==warnings||(show||warn)&&changed){
       tick=time
       flick=input.flick
       moveX=input.move.x
@@ -155,7 +180,7 @@ export function bindAttackHints(g,buttons,reduced,describeControl){
       mode=input.attackMode
       advanced=settings.advanced
       warnings=warn
-      enabled=active
+      enabled=show
       const reach=g.attackReach()
       const lane=active?g.auxiliaryTarget('minion',reach,1,previews):undefined
       const target=active?g.auxiliaryTarget('tower',reach):undefined
@@ -169,7 +194,8 @@ export function bindAttackHints(g,buttons,reduced,describeControl){
         describeControl(button)
       }
       const guide=display?.lastHit
-      display={risk,lastHit:hint}
+      const crystal=show?crystalGuide(g,target):undefined
+      display={risk,lastHit:hint,crystal}
       if(hint?.wait!==guide?.wait||hint?.gold!==guide?.gold||hint?.stop!==guide?.stop){
         minion.classList.toggle('empowered',!!hint?.unit)
         if(hint?.wait)minion.dataset.wait=hint.wait
@@ -180,10 +206,12 @@ export function bindAttackHints(g,buttons,reduced,describeControl){
         describeControl(minion)
       }
       const next=target&&!structureBlocked(g,player,target)?target:null
-      const finish=next?.kind==='base'&&crystalFinish(g,player)===next
+      const finish=active?crystal?.label:undefined
       if(finish!==finishing){
         finishing=finish
-        tower.classList.toggle('finalHit',finish)
+        tower.classList.toggle('finalHit',!!finish&&!crystal.risk)
+        if(finish)tower.dataset.crystal=finish
+        else delete tower.dataset.crystal
         describeControl(tower)
       }
       if(next!==structure){

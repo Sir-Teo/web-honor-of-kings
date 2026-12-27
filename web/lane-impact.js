@@ -6,6 +6,7 @@ import {chargeContact} from './arthur-timing.js'
 import {laneFlight} from './waves.js'
 import {attackBuffer,attackRate,basicDeadline,basicReady} from './attack-speed.js'
 import {rangedTiming,rangedImpact,icicles,yuImpact} from './ranged.js'
+import {structure} from './melee-area.js'
 import {meleeTiming} from './melee.js'
 import {featherImpact} from './garuda.js'
 import {thunderImpact} from './devara.js'
@@ -28,12 +29,12 @@ export function impactDelay(u,m,t,d){
   if(id===166&&u.charge>t)return chargeContact
   if(id===167&&u.empowered>t)return staffWindup
   if(u.empowered>t||id===112&&barrageReady(u,t)||
-    id===152&&iciclesReady(u)||id===174&&u.nextBolt>t)return
+    id===152&&iciclesReady(u)||id===174&&u.nextBolt>t&&!structure(m))return
   if(id===114&&u.slam>t)return slamContact
   const rate=attackRate(u,t)
   if(id===537)return thunderImpact(u,m,t,rate,d).delay
   if(id===538&&spearCount(u,t))return spearCount(u,t)===3?fireDelay(rate,d):undefined
-  if(u.hero.range<=4)return (u.hammer>t?meleeTiming.hammer:meleeTiming[id]).contact/(1000*rate)
+  if(u.hero.range<=4)return (u.hammer>t&&!structure(m)?meleeTiming.hammer:meleeTiming[id]).contact/(1000*rate)
   if(id===174)return yuImpact('basic',rangedTiming[174].recovery/(1000*rate),d)
   if(id===110)return featherImpact(rate,d)
   return rangedImpact(id,rate,d)
@@ -62,7 +63,7 @@ export function laneContacts(g,u,m,d,t=g.time){
     const rate=attackRate(u,t)
     return {early:false,at:icicles.map(at=>ticks(rangedImpact(id,rate,d,at)))}
   }
-  if(id===174&&u.nextBolt>t){
+  if(id===174&&u.nextBolt>t&&!structure(m)){
     const duration=rangedTiming[id].recovery/(1000*attackRate(u,t))
     return {early:false,at:[
       ticks(yuImpact('left',duration,d)),

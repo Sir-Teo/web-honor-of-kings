@@ -1,38 +1,47 @@
 import {basicDeadline,attackTapWindow} from './attack-speed.js'
-import {impactTime,tickRate} from './match-clock.js'
-import {steerBefore,walkStep} from './ground-danger.js'
+import {impactTime,tickRate,advanceTime} from './match-clock.js'
+import {walkStep} from './ground-danger.js'
 import {walkGround} from './ground-motion.js'
 import {dist} from './kits.js'
+import {chaseGap} from './targeting.js'
 
 export const stopToStay='Stop to stay in range'
 
-// A reservation must survive each step of recovery. On the ready tick
-// the player can hold a step to fire, or walk into a newly shorter range.
-// Use only the visible position. Never change the actual command or lock.
-export function tapRangeRisk(g,target){
+// Simulate a tap against a stationary target. Live input can take this
+// step, while a tap from the HUD starts on the next tick. A reservation
+// must stay in reach throughout recovery. A completed flick moves once.
+export function tapPosition(g,target,at,lead=1){
   const {player:u,time:t,input:{move,flick}}=g
+  const held=move.x||move.y,dir=held?move:lead&&flick
+  const reach=g.attackReach(u,at)
+  if(!dir)return dist(u,target)<=reach?u:null
+  const point={x:u.x,y:u.y},last=Math.round((at-t)*tickRate)
+  for(let i=lead;i<=last;i++){
+    const time=advanceTime(t,i/tickRate)
+    // A ready attack takes precedence over a step out of range. With
+    // chase while moving enabled the initial press fires in place.
+    if(i===last&&dist(point,target)<=reach){
+      if(i===lead&&g.settings.chaseWhenMove&&chaseGap(g.settings.chase)&&
+         !g.input.precision&&!g.input.aiming&&!g.input.preview)return point
+      const next={x:point.x,y:point.y}
+      walkGround(next,dir,walkStep(g,u,dir,time,1/tickRate))
+      return dist(next,target)>reach?point:next
+    }
+    walkGround(point,dir,walkStep(g,u,dir,time,1/tickRate))
+    if(dist(point,target)>g.attackReach(u,time))return null
+    if(!held)break
+  }
+  return dist(point,target)<=reach?point:null
+}
+
+export function tapRangeRisk(g,target){
+  const {player:u,time:t,input:{move}}=g
   const due=basicDeadline(u)
   if(!target||due>t+attackTapWindow+1e-8||u.chargeDash||u.sweepDash||u.rising>t)return
-  const at=impactTime(t,due-t),reach=g.attackReach(u,at),gap=dist(u,target)
-  const short=gap>reach
+  const at=impactTime(t,due-t)
+  const short=dist(u,target)>g.attackReach(u,at)
   if(!short&&due<=t+1/tickRate+1e-8)return
-  if(!(move.x||move.y)){
-    if(flick){
-      const point={x:u.x,y:u.y}
-      walkGround(point,flick,walkStep(g,u,flick,t+1/tickRate,1/tickRate))
-      if(dist(point,target)>reach)return short?'Range boost ending':'Step leaves range'
-      return
-    }
-    return short?'Range boost ending':undefined
-  }
-  let lost=false
-  const pos=steerBefore(g,u,at,(p,time)=>{
-    lost=dist(p,target)>g.attackReach(u,time)
-    return lost
-  })
-  if(!lost&&dist(pos,target)>reach){
-    walkGround(pos,move,walkStep(g,u,move,at,1/tickRate))
-    lost=dist(pos,target)>reach
-  }
-  if(lost)return short?'Range boost ending':stopToStay
+  if(tapPosition(g,target,at))return
+  if(short)return 'Range boost ending'
+  return move.x||move.y?stopToStay:'Step leaves range'
 }

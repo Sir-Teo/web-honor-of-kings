@@ -141,7 +141,7 @@ import {groundPass} from './ground-pass.js'
 import {battleCamera} from './assets/terrain/camera.js'
 import {splitFan,vortexBlade} from './fan.js'
 import {splitArrow} from './archer.js'
-import {repairRate,crystalFinish,nextShotLabel,defenseLight,defenseWarning} from './structures.js'
+import {repairRate,nextShotLabel,defenseLight,defenseWarning} from './structures.js'
 import {lightBody,shadowStage} from './lighting.js'
 import {bindHurt,updateHurt} from './hurt.js'
 import {landing,arenaRadius,souleaterBox} from './lu-bu.js'
@@ -173,7 +173,7 @@ import {monsterSmite} from './objective-smite.js'
 import {smiteWindow} from './hunt-forecast.js'
 import {idleSmiteWindow} from './smite-aim.js'
 import {attackTiming} from './attack-timing.js'
-import {unitBar,placeUnitBars,fitBossBar,campLabelX,towerLabelHeight} from './unit-bars.js'
+import {unitBar,placeUnitBars,fitBossBar,campLabelX,towerLabelHeight,repairLabelHeight} from './unit-bars.js'
 import {healthBars,placeBars,barHeight,heroBounds,threatIcon} from './health.js'
 import {autoPurchase} from './auto-purchase.js'
 import {groundTexture} from './terrain-data.js'
@@ -2760,7 +2760,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         }
       }
       if(u.boss||u.kind==='base')fitBossBar(b,baseY,w,h,barControls)
-      if(u.kind==='base'&&baseX>=0&&baseX<=w&&baseY>0&&baseY<h&&!b.labels&&!b.repair&&
+      if(u.kind==='base'&&baseX>=0&&baseX<=w&&baseY>0&&baseY<h&&!b.labels&&
          barControls.some(r=>r.left<b.x+b.right&&r.right>b.x-b.left&&r.top<b.y+b.below&&r.bottom>b.y-b.above))
         crowdedCrystal={b,baseX,baseY}
       otherBars.push(b)
@@ -2879,8 +2879,16 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(crowdedCrystal){
       const {b,baseX,baseY}=crowdedCrystal
       const small=unitBar(game,b.u,baseX,b.y,.18,b.width,b.selection,b.threat)
+      // Keep the compact bar beside the hero when repair starts. The
+      // rate fits below it, clear of the status row above the crystal.
+      const extra=small.repair?repairLabelHeight:0
+      if(extra){
+        small.repairBelow=true
+        small.above-=extra
+        small.below+=extra
+      }
       const safe={left:Math.max(0,baseX-small.left-24),right:Math.min(w,baseX+small.right+24),
-        top:Math.max(2,b.y-b.above),bottom:Math.min(h,baseY+16)}
+        top:Math.max(2,b.y-b.above),bottom:Math.min(h,baseY+16+extra)}
       const slot=topSlot(safe,occupied.concat(barControls),small.left+small.right,small.above+small.below,
         baseX-small.left,0,{gap:1,depth:1})
       if(slot)Object.assign(b,small,{x:slot.left+small.left,y:slot.top+small.above})
@@ -2913,7 +2921,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       }
       if(b.repair){
         ctx.font='bold 12px HoK';ctx.textAlign='center';ctx.fillStyle='#91ffb3'
-        ctx.fillText('+'+repairRate+' HP/s',x,barY-b.style.top*b.scale-5)
+        const row=b.repairBelow?b.bounds.bottom-5:barY-b.style.top*b.scale-5
+        ctx.fillText('+'+repairRate+' HP/s',x,row)
       }
       if(b.label){
         if(b.reset)bar(ctx,'Battle_Monster_Escape',x-width/2-21,barY-6,19,18)
@@ -3326,14 +3335,15 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }else if(!desktop&&aim&&!game.input.cancel&&game.input.castError&&game.input.shape!==shape(player.hero,3,player.common)){
       groundLabel(player,game.input.castError,'#ffb095',Math.max(22,s*1.3))
     }
-    const finalCrystal=!game.replay&&!game.botPlayer&&game.settings.lastHitHints!==false&&crystalFinish(game,player)
+    const crystal=hints?.crystal
     // Use the same draw's health previews and the helmet's actual target.
     const lastHit=hints?.lastHit
     if(timing?.risk){
       groundLabel(player,timing.risk,'#ffab80',Math.max(22,s*1.3))
-    }else if(finalCrystal&&sight.sees(finalCrystal)&&(!game.settings.advanced||game.auxiliaryTarget('tower')===finalCrystal)){
-      const title=w<400?'Final hit':'Final hit ready'
-      groundLabel(finalCrystal,title+' · '+Math.ceil(finalCrystal.hp)+' HP','#ffe087',s*1.4)
+    }else if(crystal&&sight.sees(crystal.base)){
+      const {base,label,risk}=crystal
+      const title=w<400&&label==='Final hit ready'?'Final hit':label
+      groundLabel(base,risk||title+' · '+Math.ceil(base.hp)+' HP',risk?'#ffab80':'#ffe087',s*1.4)
     }else if(lastHit?.unit&&!game.input.aiming&&!game.input.preview&&sight.sees(lastHit.unit)){
       groundLabel(lastHit.unit,'Last hit · '+lastHit.gold+'g',hints.risk?.minion?'#ffb18a':'#96faff',s*1.1)
     }else if(lastHit?.stop&&!game.input.aiming&&!game.input.preview&&sight.sees(lastHit.stop)){

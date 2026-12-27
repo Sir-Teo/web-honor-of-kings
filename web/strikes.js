@@ -8,14 +8,14 @@ import {boltPower} from './traits.js'
 import {chargeDamage} from './arthur.js'
 import {enhancedDamage,inPunchRange} from './devara.js'
 import {rageAttack,dianDamage} from './dian-wei.js'
-import {featherPower} from './garuda.js'
+import {featherPower,featherDamage} from './garuda.js'
 import {tripleShot,stacks,volleyPower} from './hou-yi.js'
 import {armorAttack,isolatedMultiplier,bladeDashBonus,tempestNeighbors} from './kaizer.js'
 import {heavyDamage} from './lian-po.js'
 import {mechDamage} from './liu-shan.js'
 import {barrageReady,barrageRounds,barragePower,barrageBase,barrageRatio} from './luban.js'
 import {onPath} from './shadow.js'
-import {besideTarget} from './melee-area.js'
+import {besideTarget,structure} from './melee-area.js'
 import {staffDamage,staffBonus} from './wukong.js'
 import {criticalStep,criticalMultiplier} from './attack-limits.js'
 export {criticalRate,criticalMultiplier} from './attack-limits.js'
@@ -26,7 +26,6 @@ import {frozenBonus} from './common.js'
 import {frozenBreathDamage,echoDamage} from './magic-items.js'
 import {defenseMultiplier} from './mitigation.js'
 
-const structure=v=>v.kind==='tower'||v.kind==='base'
 // Inspect the next attack without rolling a crit, advancing a passive or
 // consuming a buff. Additional weapon effects require a landed hit first.
 export function basicBlocked(u,v,t){
@@ -36,7 +35,7 @@ export function basicBlocked(u,v,t){
 export function windsBlocksBasic(u,v,t){
   if(!(v.immune>t))return false
   const id=u.hero?.id
-  return !(id===110||id===152&&iciclesReady(u)||id===537&&u.thunderHit>t||
+  return !(id===110||id===152&&iciclesReady(u)||id===537&&u.thunderHit>t&&!structure(v)||
     id===123&&u.enchant>t&&!structure(v))
 }
 
@@ -132,7 +131,7 @@ export function attackParts(g,u,v,hp,apply,begin,gain,weapon=true,powerOverride)
   const t=g.time,id=u.hero.id
   // Strafe rolls its weapon once. Devara's enhanced ranged strike
   // bypasses both primary hooks and the on-hit weapon roll.
-  const primary=!(id===112&&barrageReady(u,t)||id===537&&u.thunderHit>t&&!inPunchRange(u,v,t))
+  const primary=!(id===112&&barrageReady(u,t)||id===537&&u.thunderHit>t&&!structure(v)&&!inPunchRange(u,v,t))
   let contact=0,first=true
   const hit=(power,magic=false,secondary=false,arrows)=>{
     if(!begin(contact++))return
@@ -185,13 +184,14 @@ function prediction(g,v,u,t,id,hit,apply,hp){
     return
   }
   const base=basePower(u,t)
-  if(id===110)return hit(featherPower(u,base),true)
+  if(id===110)return hit(featherDamage(featherPower(u,base),v),true)
   if(id===537){
+    if(structure(v))return hit(base)
     if(u.thunderHit>t)apply(enhancedDamage(u),true,!inPunchRange(u,v,t))
     if(u.thunderHit>t&&!inPunchRange(u,v,t))return hit(base,false,true)
     return hit(base)
   }
   const {power,arrows}=strike(g,u,v,base)
   hit(arrows?arrows[0].damage:power,false,false,arrows)
-  if(id===174&&u.nextBolt>t)hit(boltPower(u),false,true)
+  if(id===174&&u.nextBolt>t&&!structure(v))hit(boltPower(u),false,true)
 }

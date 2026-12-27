@@ -2,10 +2,12 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Match,dist} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
+import {crystalGuide} from '../web/attack-hints.js'
+import {laneContacts} from '../web/lane-impact.js'
 import {coverHealth,crystalFinish,siege} from '../web/structures.js'
 import {towerDanger} from '../web/tower-danger.js'
 import {activeCall,sendSignal} from '../web/signals.js'
-import {fortifyStructure} from '../web/attack-speed.js'
+import {fortifyStructure,attackTapWindow} from '../web/attack-speed.js'
 import {cancelTeleport} from '../web/portal.js'
 
 function endgame(team=0,pick=heroes.find(h=>h.id===169)){
@@ -198,6 +200,7 @@ function crossing(){
   g.player=u
   g.bot=()=>{}
   g.settings.autoAttack=false
+  g.settings.advanced=true
   const tower=g.defenses.find(d=>d.team===1&&d.tier===1&&d.lane===1)
   Object.assign(tower,{hp:tower.max,next:g.time+10})
   Object.assign(base,{hp:40,next:g.time+10,repairAt:g.time+10})
@@ -211,7 +214,7 @@ function crossing(){
   return {g,u,base,tower,step,press,point}
 }
 
-for(const delay of [0,.15])test('a Tower press with '+delay+'s recovery finishes the crystal past a nearer tower',()=>{
+for(const delay of [0,.15,attackTapWindow])test('a Tower press with '+delay+'s recovery finishes the crystal past a nearer tower',()=>{
   const {g,u,base,tower,step,press}=crossing()
   const enemy=g.heroes[5]
   Object.assign(enemy,{x:u.x+1,y:u.y})
@@ -280,14 +283,156 @@ test('a reserved finish budgets for expiring range, expiring damage and repairs 
   u.daybreakUntil=g.time+.17
   assert.equal(choose(),base)
   assert.equal(crystalFinish(g,u),undefined)
+  // Repairs after contact cannot save the crystal.
   base.repairAt=g.time+1.1
+  assert.equal(choose(),base)
+  base.repairAt=g.time
   assert.equal(choose(),tower)
   base.repairAt=g.time+5
   base.hp=u.atk*.46
   u.rageUntil=g.time+.16
   assert.equal(choose(),tower)
   u.rageUntil=g.time+.17
+  assert.equal(choose(),tower) // Buff survives windup but not the flight.
+  u.rageUntil=g.time+1
   assert.equal(choose(),base)
+  u.daybreakUntil=g.time+1
   u.next=g.time+.151
+  assert.equal(g.auxiliaryTarget('tower',g.attackReach(),0),tower)
+  assert.equal(choose(),base)
+  u.next=g.time+attackTapWindow+.001
   assert.equal(choose(),tower)
+})
+
+test('the crystal cue follows the actual Tower tap and only appears for an uncommitted swing',()=>{
+  for(const delay of [0,1/30,.18,attackTapWindow,attackTapWindow+.001]){
+    const {g,u,base,tower,press,step}=crossing()
+    u.next=g.time+delay
+    const expected=delay<=1/30?'Final hit ready':delay<=attackTapWindow?'Queue final hit':undefined
+    assert.equal(crystalGuide(g)?.label,expected)
+    g.input.hover=tower
+    assert.equal(crystalGuide(g),undefined)
+    g.input.hover=null
+    press()
+    assert.equal(g.input.focus,expected?base:tower)
+    // An early rejected tap can enter the queue window on the next draw.
+    assert.equal(crystalGuide(g)?.label,expected?undefined:'Queue final hit')
+    step(50)
+    assert.equal(g.winner===0,!!expected)
+    assert.equal(tower.hp,tower.max)
+  }
+})
+
+test('the crystal cue respects the basic-only target, input previews, protection and a buff lost on the press tick',()=>{
+  const {g,u,base,tower,point}=crossing()
+  for(const key of ['preview','aiming','bufferedSkill','movePreview','cancel']){
+    g.input[key]={}
+    assert.equal(crystalGuide(g),undefined,key)
+    g.input[key]=null
+  }
+  Object.assign(u,point(u.range+.4),{daybreakUntil:g.time+.02})
+  assert.equal(crystalGuide(g),undefined)
+  assert.equal(g.auxiliaryTarget('tower'),tower)
+  Object.assign(u,point(7))
+  const foe=Object.assign(g.heroes[5],{x:u.x+1,y:u.y,revealed:400})
+  assert.ok(g.lockHero(foe))
+  const lock=g.input.lock
+  assert.equal(crystalGuide(g).base,base)
+  g.settings.advanced=false
+  assert.equal(crystalGuide(g),undefined)
+  assert.equal(g.input.lock,lock)
+  g.lockHero(null)
+  g.input.hover=base
+  assert.equal(crystalGuide(g).base,base)
+  base.shield=100
+  assert.equal(crystalGuide(g),undefined)
+})
+
+test('steering off the edge changes the queue prompt without changing the lock or issuing a command',()=>{
+  for(const release of [true,false]){
+    const {g,u,base,point,press,step}=crossing()
+    Object.assign(u,point(g.attackReach()-.1),{next:g.time+.16})
+    g.input.move={x:-Math.SQRT1_2,y:Math.SQRT1_2}
+    const cue=crystalGuide(g)
+    assert.equal(cue.base,base)
+    assert.equal(cue.risk,'Stop to stay in range')
+    assert.ok(!g.input.bufferedAttack)
+    if(release){
+      g.input.move={x:0,y:0}
+      assert.equal(crystalGuide(g).label,'Queue final hit')
+    }
+    press()
+    step(40)
+    assert.equal(g.winner===0,release)
+  }
+})
+
+test('repair, attack speed and structure-specific attacks agree at both sides of the first-contact threshold',()=>{
+  for(const [id,bonus] of [[169,{}],[110,{}],[117,{hammer:310}],[174,{nextBolt:310}],[537,{thunderHit:310}]]){
+    for(const speed of [0,160])for(const offset of [-.5,.5]){
+      const {g,u,base,point,step}=endgame(0,heroes.find(h=>h.id===id))
+      g.bot=g.defend=()=>{}
+      g.player=u
+      Object.assign(g.settings,{advanced:true,autoAttack:false})
+      Object.assign(u,point(g.attackReach()-.28),bonus,{next:g.time+5/30})
+      u.bonus.speed=speed
+      const ticks=laneContacts(g,u,base,dist(u,base),u.next).at[0]
+      // The first impact resolves before the repair at the end of its tick.
+      const gain=55*(5+ticks-1)/30
+      const power=id===110?(120+u.atk+.35*u.magic)/2:u.atk
+      Object.assign(base,{hp:.45*power-gain+offset,repairAt:g.time})
+      const context=[id,speed,offset].join(' ')
+      assert.ok(base.hp>0,context)
+      assert.equal(!!crystalGuide(g),offset<0,context)
+      Object.assign(g.input,{attack:true,attackPressed:true,attackMode:'tower'})
+      step()
+      Object.assign(g.input,{attack:false,attackMode:null})
+      step(5+ticks-2)
+      assert.equal(g.winner,null,context)
+      assert.ok(Math.abs(base.hp-(.45*power+offset))<1e-6,context)
+      step()
+      assert.equal(g.winner===0,offset<0,context)
+      assert.ok(Math.abs(base.hp-Math.max(0,offset))<1e-6,context)
+    }
+  }
+})
+
+test('moving during recovery shifts the firing position across the last repair tick',()=>{
+  for(const heading of [-1,1]){
+    const {g,u,base,tower,press,step}=crossing()
+    g.defend=()=>{}
+    // Hou Yi releases at 200 ms. At seven units his arrow contacts
+    // after 15 ticks, one earlier while advancing or later on retreat.
+    Object.assign(base,{hp:39.9,repairAt:g.time})
+    u.next=g.time+5/30
+    g.input.move={x:heading*Math.SQRT1_2,y:-heading*Math.SQRT1_2}
+    const x=u.x,y=u.y
+    assert.equal(crystalGuide(g)?.label,heading>0?'Queue final hit':undefined)
+    assert.equal(g.auxiliaryTarget('tower'),heading>0?base:tower)
+    assert.deepEqual([u.x,u.y],[x,y])
+    press()
+    assert.equal(g.input.bufferedAttack.target,heading>0?base:tower)
+    step(17)
+    assert.equal(g.winner,null)
+    step(1)
+    assert.equal(g.winner===0,heading>0)
+    step(12)
+    if(heading<0)assert.ok(tower.hp<tower.max)
+  }
+})
+
+test('Overcharge can finish above the displayed attack without spending the slam in the preview',()=>{
+  const {g,u,base,point,step}=endgame(0,heroes.find(h=>h.id===114))
+  g.player=u
+  g.bot=g.defend=()=>{}
+  Object.assign(g.settings,{advanced:true,autoAttack:false})
+  Object.assign(u,point(1.5),{ranks:[1,1,0],slam:g.time+2})
+  Object.assign(base,{hp:u.atk+12,repairAt:g.time+5})
+  assert.equal(crystalGuide(g).label,'Final hit ready')
+  assert.equal(u.slam,g.time+2)
+  Object.assign(g.input,{attack:true,attackPressed:true,attackMode:'tower'})
+  step()
+  Object.assign(g.input,{attack:false,attackMode:null})
+  step(25)
+  assert.equal(g.winner,0)
 })
