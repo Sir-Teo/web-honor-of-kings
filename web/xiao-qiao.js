@@ -36,6 +36,16 @@ export function stormTargets(g,u,hits){
     stormEligible(e,g.time,hits)&&!g.concealed(e,u.team)))
 }
 
+// Every scan consumes a target's one contact, including a block. The
+// lane forecast supplies private bodies and a separate set of visits.
+export function sweepWind(g,u,center,radius,seen,contact){
+  for(const e of g.enemies(u,radius,center)){
+    if(seen.has(e))continue
+    seen.add(e)
+    contact(e)
+  }
+}
+
 export function castQiao(g,u,i,{v,range,shift,hit}){
   const spec=shape(u.hero,i),power=qiaoDamage(u,i)
   u.busy=g.time+qiaoRecovery[i]
@@ -85,12 +95,9 @@ export function castQiao(g,u,i,{v,range,shift,hit}){
         wind.start=start+windHit
         wind.duration=windEnd-windHit
       }
-      for(const e of g.enemies(u,spec.width,center)){
-        if(seen.has(e))continue
-        seen.add(e)
-        if(!hit(e,1,windLaunch,0,false,power)||!e.hp||e.indomitable>g.time)continue
-        markLaunch(e,g.time,windLaunch)
-      }
+      sweepWind(g,u,center,spec.width,seen,e=>{
+        if(hit(e,1,windLaunch,0,false,power))markLaunch(e,g.time,windLaunch)
+      })
     })
     return
   }

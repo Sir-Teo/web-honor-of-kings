@@ -482,6 +482,8 @@ A white minion bar means the minion is weak enough to finish. The helmet counts 
 
 **Target falls first** warns that another hit is due to finish the minion before your queued attack can. Tap Last Hit again to pick another available target. The helmet checks allied melee swings already in progress, including nearby troops inside the weapon’s sweep. If the attacker is stunned or loses the primary target, the warning can clear.
 
+Once Xiao Qiao releases **Blossoming Fan** or **Honeysweet Breeze**, the white bars and helmet follow visible minions through both fan passes and all six wind checks. A turn can bend the fan’s return. If Xiao Qiao falls, the fan disappears but a released wind can still finish a minion. Hidden units and changes in movement can affect the estimate.
+
 The helmet checks each minion’s own timer for Arthur’s **Whirling Strike** and the seal left by **Might of Excalibur**. His shields follow him, while the seal stays where he landed. A hit from the shields on the same tick as your arrow can take the minion first. The helmet also checks sword swings and **Valiant Charge**. You can still aim at a specific minion to keep it selected.
 
 When an allied Wukong dashes, the helmet checks which visible unit will intercept **Furious Advance**. If an earlier hit brings a minion below 15% HP, the dash can execute it before your next shot. The helmet also accounts for **Golden Cudgel** once the ring appears and for staff swings that can hit several minions. A moving blocker or an interrupted swing can change the prediction.

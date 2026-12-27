@@ -340,3 +340,29 @@ test('bots can bend the return through an observed sidestep in either movement o
     assert.equal(f.hits,2,JSON.stringify({first,speed}))
   }
 })
+
+test('a soldier defeated on the way out cannot spend falloff again on the return',()=>{
+  for(const mode of ['defeated','resistant','protected','immune']){
+    const {g,u,h,plan,cast,step}=scene(7)
+    const m=g.add(1,'minion',{x:53,y:50},300,1,1)
+    m.revealed=10
+    if(mode==='resistant')m.baseDefense={resist:1200}
+    if(mode==='protected')m.teleportGuards=1
+    if(mode==='immune')m.invulnerable=3
+    const {contacts}=plan()
+    const heroHits=contacts.get(h),soldier=contacts.get(m)
+    const factor=mode==='defeated'?.6:mode==='immune'?.8:.5
+    close(heroHits.hits[1].power,heroHits.hits[0].power*factor)
+    assert.equal(soldier.hits.length,mode==='defeated'?1:mode==='immune'?0:2)
+    const expected=fanForecast(g,h,heroHits)
+    assert.equal(m.hp,300)
+    cast()
+    step(17)
+    assert.equal(u.fan.hits,0)
+    const live=fanTrace(g,u,u.fan,()=>false).contacts.get(h)
+    close(fanForecast(g,h,live).hpLoss,expected.hpLoss)
+    step(29)
+    close(h.max-h.hp,expected.hpLoss)
+    if(mode==='defeated')assert.equal(m.hp,0)
+  }
+})

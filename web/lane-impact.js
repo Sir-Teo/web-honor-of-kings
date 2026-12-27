@@ -18,6 +18,7 @@ import {tapPosition} from './attack-reach.js'
 import {steerBefore} from './ground-danger.js'
 import {featherImpact,featherContact,featherSpeed} from './garuda.js'
 import {oakContact} from './consort-yu.js'
+import {pendingQiao,qiaoContacts} from './qiao-farm.js'
 import {fallingMeteor} from './meteor-contacts.js'
 import {dajiContact} from './daji-contacts.js'
 import {captivate,repeatHeart} from './daji.js'
@@ -90,7 +91,7 @@ export function laneContacts(g,u,m,d,t=g.time){
 }
 
 // Match.tick resolves each list in this order. Older shots win ties.
-const motion=0,queue=1,wave=2,feather=3,daji=4,strafe=5,oak=6,homing=7
+const motion=0,queue=1,fan=2,wave=3,feather=4,daji=5,strafe=6,oak=7,homing=8
 function phase(u,contacts){
   if(!contacts.early)return homing
   switch(u.hero.id){
@@ -234,6 +235,15 @@ export function laneForecast(g,u,m,d,start=0,previews){
     const arc=job.fn.echo
     if(arc&&job.u.team===u.team&&!job.u.retired&&job.life===job.u.life)
       echo(arc.shot,impactTime(g.time,job.at-g.time),arc)
+  }
+  if(pendingQiao(g,u.team)){
+    contacts??=laneContacts(windup,u,m,d)
+    if(contacts){
+      const limit=start+contacts.at.at(-1)+(start?0:waitTicks)
+      const hits=qiaoContacts(g,u.team,limit,previews).get(m)
+      if(hits)for(const hit of hits)
+        record(hit.a,hit.tick,hit.wind?queue:fan,hit.power,{magic:true,point:hit.point})
+    }
   }
   for(const p of g.thunderWaves){
     if(p.u.team!==u.team||p.u.retired)continue
@@ -432,7 +442,7 @@ export function survivingLastHit(g,chosen,r,lead,previews){
        !g.oakBolts.some(p=>p.u.team===u.team)&&
        !g.heroes.some(a=>movingCast(a,u.team))&&
        !g.pulseFields.some(f=>releasedField(f,u.team))&&
-       !pendingBlades(g,u.team)&&
+       !pendingQiao(g,u.team)&&!pendingBlades(g,u.team)&&
        !g.dajiShots.some(p=>!p.drawing&&p.u.team===u.team&&(!p.target||p.target===chosen)))return chosen
     const hit=forecast(g,chosen,lead,previews)
     if(!hit||hit.hp>0&&!hit.reach?.escape)return chosen

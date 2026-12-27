@@ -1,4 +1,5 @@
 import {previewWait} from './skill-buffer.js'
+import {minionMagicDamage} from './strikes.js'
 import {movingFanArrival} from './fan-motion.js'
 import {fanCrossing,fanPower,qiaoDamage} from './xiao-qiao.js'
 import {fanRelease,fanSpeed,fanFront,fanWidth,fanDistance} from './qiao-timing.js'
@@ -64,7 +65,7 @@ export function fanTrace(g,u,f,hidden,catcher=u,horizon=Infinity,motion){
       const {at,target:e}=event
       let entry=contacts.get(e)
       if(!entry)contacts.set(e,entry={hits:[],guard:0,shroud:e.shroud})
-      if(e.invulnerable>at||entry.guard>at)continue
+      if(entry.fallen||e.invulnerable>at||entry.guard>at)continue
       const blocked=entry.shroud>at
       if(blocked){
         entry.shroud=0
@@ -74,6 +75,10 @@ export function fanTrace(g,u,f,hidden,catcher=u,horizon=Infinity,motion){
       entry.hits.push({at,power,u,slot:0,spell:true,magic:true,source:f,back:leg.back,blocked})
       if(!blocked){
         if(event.point)entry.point??=event.point
+        // A lethal outward hit spends power once, even at a turn where
+        // the two sweeps share a tick. A protected soldier stays in play.
+        if(!leg.back&&e.kind==='minion'&&!e.teleportGuards&&!g.practice?.guard.has(e)&&
+          minionMagicDamage(g,u,e,power,at)>=e.hp)entry.fallen=true
         count++
       }
     }

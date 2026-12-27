@@ -6,6 +6,7 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {laneForecast,lastHitHint,laneContacts} from '../web/lane-impact.js'
 import {lanePlan} from '../web/bot-lane.js'
+import {qiaoContacts} from '../web/qiao-farm.js'
 import {lastHitGuide} from '../web/attack-hints.js'
 import {lastHitDamage} from '../web/strikes.js'
 import {tickRate,advanceTime} from '../web/match-clock.js'
@@ -505,4 +506,164 @@ test('Meteor Storm reserves only a selected soldier and releases it when the hit
   assert.ok(lastHitHint(g,m))
   step(3)
   assert.equal(m.hp,36)
+})
+
+const forwardFan={x:1,y:0,distance:6}
+for(const [slot,name,at] of [[0,'Blossoming Fan',19],[1,'Honeysweet Breeze',17]]){
+  test(name+' switches the bar, helmet and bot on release, leaving manual selection intact',()=>{
+    const {g,u,a,m,other,step,forecast}=scene(106)
+    a.ranks=[1,1,1]
+    assert.ok(g.cast(a,slot,forwardFan))
+    step(7)
+    assert.equal(forecast().hp,m.hp)
+    assert.equal(lastHitGuide(g)?.unit,m)
+    step()
+    const seed=g.seed,previews=new Map()
+    assert.equal(lastHitHint(g,m,previews),false)
+    assert.equal(lastHitGuide(g,g.attackReach(),previews)?.unit,other)
+    assert.equal(lanePlan(g,u,m).target,other)
+    g.input.attackMode='minion'
+    assert.equal(g.attackTarget(),other)
+    g.input.hover=m
+    assert.equal(g.attackTarget(),m)
+    assert.ok(!lastHitGuide(g))
+    g.input.hover=null
+    assert.equal(g.seed,seed)
+    assert.equal(m.hp,36)
+    assert.equal(slot?a.windCast.zone.struck.size:a.fan.seen.size,0)
+    g.attack(u,g.attackTarget())
+    step(at-9)
+    assert.equal(m.hp,36)
+    step()
+    assert.equal(m.hp,0)
+    step(10)
+    assert.equal(other.hp,0)
+    assert.ok(g.fx.some(f=>f.lastHit&&f.text==='+54g'))
+  })
+
+  test(name+' ignores hidden targets, retired owners and protected soldiers',()=>{
+    const {g,u,m,a,step,forecast}=scene(106)
+    a.ranks=[1,1,1]
+    assert.ok(g.cast(a,slot,forwardFan))
+    step(8)
+    assert.ok(forecast().hp<=0)
+    const concealed=g.concealed.bind(g)
+    g.concealed=(e,team)=>e===m&&team===u.team||concealed(e,team)
+    assert.equal(forecast().hp,m.hp)
+    g.concealed=concealed
+    for(const [unit,key,value] of [[a,'retired',true],[m,'teleportGuards',1],[m,'invulnerable',2],[m,'untargetableUntil',2]]){
+      const old=unit[key]
+      unit[key]=value
+      assert.equal(forecast().hp,m.hp,key)
+      unit[key]=old
+    }
+    assert.ok(forecast().hp<=0)
+    g.hurt(m,a,1e6,true,true)
+    assert.equal(forecast().hp<=0,slot===1)
+    step(at-8)
+    assert.equal(m.hp===0,slot===1)
+  })
+}
+
+test('wind checks all six scans, spends one contact on immunity and keeps working after a missed opener',()=>{
+  for(const [until,lands] of [[17/30,17],[22/30,22],[22/30+.001,0]]){
+    const {g,a,m,step,forecast}=scene(106)
+    a.ranks=[1,1,1]
+    m.hp=3000
+    m.untargetableUntil=until
+    assert.ok(g.cast(a,1,forwardFan))
+    step(12)
+    const wind=g.warnings.find(w=>w.kind==='breeze')
+    const expected=forecast().hp
+    assert.equal(expected<m.hp,!!lands)
+    assert.equal(m.stun,0)
+    step((lands||22)-13)
+    assert.equal(m.hp,3000)
+    step()
+    assert.equal(m.hp,expected)
+    assert.equal(!!wind.struck?.has(m),!!lands)
+    assert.equal(forecast().hp,m.hp)
+    step(6)
+    assert.equal(m.hp,expected)
+  }
+  const {g,a,m,step,forecast}=scene(106)
+  a.ranks=[1,1,1]
+  m.invulnerable=18/30
+  assert.ok(g.cast(a,1,forwardFan))
+  step(10)
+  assert.equal(forecast().hp,m.hp)
+  step(12)
+  assert.equal(m.hp,36)
+})
+
+test('the turn can strike twice on one tick, but only one hit spends a defeated soldier',()=>{
+  for(const hp of [36,3000]){
+    const {g,a,u,m,step,forecast}=scene(106,169,6,11.75)
+    m.hp=hp
+    assert.ok(g.cast(a,0,forwardFan))
+    step(26)
+    const seen=a.fan.seen
+    const hits=qiaoContacts(g,u.team,12).get(m)
+    assert.deepEqual(hits.map(h=>h.tick),hp===36?[7]:[7,7])
+    const expected=forecast().hp
+    assert.equal(seen.size,0)
+    assert.equal(a.fan.hits,0)
+    step(6)
+    assert.equal(m.hp,hp)
+    step()
+    assert.equal(m.hp,Math.max(0,expected))
+    assert.equal(a.fan.hits,hits.length)
+    assert.equal(forecast().hp,m.hp)
+  }
+})
+
+test('a live return follows the catcher after displacement without repeating the outward hit',()=>{
+  for(const shift of [0,7]){
+    const {g,a,m,u,step,forecast}=scene(106)
+    m.hp=m.max
+    assert.ok(g.cast(a,0,forwardFan))
+    step(24)
+    const hp=m.hp
+    assert.ok(hp<m.max&&a.fan.seen.has(m))
+    const previews=new Map()
+    const trace=qiaoContacts(g,u.team,18,previews)
+    assert.equal(qiaoContacts(g,u.team,12,previews),trace)
+    assert.deepEqual(trace.get(m).map(h=>h.tick),[15])
+    assert.equal(forecast().hp,hp)
+    step(3)
+    const expected=forecast().hp
+    assert.ok(expected<hp)
+    a.y+=shift
+    const result=shift?hp:expected
+    assert.equal(forecast().hp,result)
+    step(11)
+    assert.equal(m.hp,hp)
+    step()
+    assert.equal(m.hp,result)
+    step(8)
+    assert.equal(m.hp,result)
+  }
+})
+
+test('a marching soldier can enter the last wind scan or walk clear without consuming the live path',()=>{
+  for(const toward of [true,false]){
+    const {g,u,a,m,step,forecast}=scene(106)
+    a.ranks=[1,1,1]
+    m.hp=3000
+    assert.ok(g.cast(a,1,forwardFan))
+    step(10)
+    const start=m.y=toward?53.65:52.1
+    m.speed=3.5
+    const bait=g.add(0,'minion',{x:m.x,y:m.y+(toward?-4:4)},4000,0,1)
+    Object.assign(bait,{lane:u.lane,speed:0})
+    g.bot=(e,dt)=>{if(e===m)Match.prototype.bot.call(g,e,dt)}
+    const expected=forecast().hp
+    assert.equal(expected<m.hp,toward)
+    assert.equal(m.y,start)
+    assert.equal(m.stun,0)
+    step(11)
+    assert.equal(m.hp,3000)
+    step()
+    assert.equal(m.hp,expected)
+  }
 })

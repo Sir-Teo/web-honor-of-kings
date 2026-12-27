@@ -8,8 +8,7 @@ import {steering,steerBefore} from './ground-steering.js'
 import {stridePositions,maxStrideSpeed} from './stride.js'
 import {shroudGuardEnd} from './wukong.js'
 import {projectSequence} from './team-aid.js'
-import {adjustedDamage} from './strikes.js'
-import {defenseMultiplier} from './mitigation.js'
+import {minionMagicDamage} from './strikes.js'
 
 // A fall already in flight can fill the last slot, defeat the target,
 // or trigger Shroud's immunity before the next search. Only the newest
@@ -30,7 +29,7 @@ function unavailable(g,u,e,storm,at){
     let hp=e.hp
     for(const hit of hits){
       if(fourth(hit.source))return true
-      hp-=adjustedDamage({time:hit.at,paths:g.paths},u,e,hit.power,hp)*defenseMultiplier(u,e,hit.at,true)
+      hp-=minionMagicDamage(g,u,e,hit.power,hit.at,hp)
     }
     return hp<=0
   }
