@@ -2770,10 +2770,11 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       else delete skills[0].dataset.brandHint
       describeControl(skills[0])
     }
-    if((pick.id===193||pick.id===167)&&skills[1].dataset.dashHint!==dashHint){
-      if(dashHint)skills[1].dataset.dashHint=dashHint
-      else delete skills[1].dataset.dashHint
-      describeControl(skills[1])
+    const dashButton=pick.id===105?skills[0]:pick.id===193||pick.id===167?skills[1]:null
+    if(dashButton&&dashButton.dataset.dashHint!==dashHint){
+      if(dashHint)dashButton.dataset.dashHint=dashHint
+      else delete dashButton.dataset.dashHint
+      describeControl(dashButton)
     }
     if(pick.id===105){
       for(const [button,hint] of [[skills[2],tremorHint],[commonButton,tremorFlash]]){

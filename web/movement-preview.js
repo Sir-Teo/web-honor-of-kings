@@ -1,4 +1,4 @@
-import {tremorPreview} from './lian-po-release.js'
+import {ramPreview,tremorPreview} from './lian-po-release.js'
 import {areaLanding,shape as skillShape} from './aim.js'
 import {vaultPlan} from './vault-plan.js'
 import {leapPlan} from './leap-plan.js'
@@ -49,6 +49,15 @@ function vaultSteps(u,v,path){
 export function skillPath(g,leap){
   const {player:u,input}=g
   const {shape,preview,castTarget:target,dashPath:path}=input
+  if(u.hero.id===105&&(!preview?input.bufferedSkill?.i===0:shape===skillShape(u.hero,0))){
+    const plan=ramPreview(g)
+    if(plan){
+      const {dash,start,origin}=plan
+      const steps=sample(ramTravel,t=>sweepPoint(dash,start+t))
+      if(plan.ticks)steps.unshift(origin)
+      return {end:dash.to,steps}
+    }
+  }
   if(u.hero.id===105&&(!preview?input.bufferedSkill?.i===2:shape===skillShape(u.hero,2))){
     const plan=tremorPreview(g)
     if(!plan)return

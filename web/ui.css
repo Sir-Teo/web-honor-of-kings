@@ -961,6 +961,12 @@ dialog:has(.results){width:100vw;height:100dvh;max-height:none;max-width:none;bo
   font:bold clamp(10px,calc(var(--cancel-size) * .21),14px)/1.1 HoK,sans-serif
 }
 #cancelQueued::before{content:'×';font:1.75em/.85 sans-serif;color:#ffcfbd}
+#cancelCast.overEnemy:not(.active,.waiting){background:transparent}
+#cancelCast.overEnemy:not(.active,.waiting) .wheelCancel{opacity:.47}
+#cancelCast.overEnemy #cancelQueued:not([hidden],:active){
+  background:radial-gradient(circle,#33192940 30%,#943f4aad);
+  text-shadow:0 1px 2px #1f0713,0 0 4px #1f0713
+}
 #cancelQueued:active{background:#9e4144}
 #cancelCast.active{box-shadow:0 0 14px #ff7463}
 #cancelCast.waiting,.gestureTarget.waiting{box-shadow:0 0 12px #ffc85899}

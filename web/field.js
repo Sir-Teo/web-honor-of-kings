@@ -1,3 +1,4 @@
+import {ramGuide,drawRam} from './ram-aim.js'
 import {tremorLabel} from './tremor-danger.js'
 import {tremorPreview} from './lian-po-release.js'
 import {tremorGuide} from './tremor-aim.js'
@@ -806,7 +807,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   if(game.replay)hudElements.push(...root.querySelectorAll(
     '.watchTeam,.watchDeck,.watchScore,.watchClock,.watchFeed,.watchVision,.watchPin,.watchExit,[data-layer=mini]'))
   const aimElements=[...root.querySelectorAll('#cancelCast,#aimInset,#skillWheel')]
-  let wheelBounds
+  let wheelBounds,cancelBounds
+  const cancelCast=root.querySelector('#cancelCast')
   let shopRight=0,shopBottom=0,strip,scoreBounds,hudBounds=[],numberBounds=[],numberElements=[],touchButtons=[],barControls=[],aimBounds=[]
   const structureBars=[],heroBars=[]
   let castReport,holdMeters=[],hudMoved=false
@@ -838,10 +840,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     enemyHud?.measure(hudBounds)
     // A skill drag reveals Cancel and sometimes a distant aim preview.
     // Measure them on visibility/size changes, never on every draw.
-    wheelBounds=null
+    wheelBounds=cancelBounds=null
     aimBounds=aimElements.filter(el=>!el.hidden).map(el=>{
       const rect=el.getBoundingClientRect()
       if(el.id==='skillWheel')wheelBounds=rect
+      if(el===cancelCast)cancelBounds=rect
       return rect
     })
     aimBounds.sort((a,b)=>a.top-b.top)
@@ -1297,7 +1300,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   function threatSnapshot(t,flashPoint,leap){
     const fx=flashPoint?.x,fy=flashPoint?.y,warn=game.settings.shotWarnings!==false
     const active=!game.replay&&game.winner==null&&player.hp>0
-    const aiming=!!game.input.preview||player.hero.id===105&&game.input.bufferedSkill?.i===2
+    const aiming=!!game.input.preview||player.hero.id===105&&[0,2].includes(game.input.bufferedSkill?.i)
     if(!game.practice&&!game.replay&&defenseCache.t===t&&defenseCache.px===player.x&&defenseCache.py===player.y&&
        defenseCache.hp===player.hp&&defenseCache.fx===fx&&defenseCache.fy===fy&&defenseCache.warn===warn){
       // Dash paths, leap targets and cancel gestures can all change
@@ -2404,8 +2407,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const charge=game.input.chargeGuide
     const strikeGuide=player.hero.id===166?chargeStrikeGuide(game,hidden):undefined
     const strikeTimer=player.hero.id===166?chargeStrikeTimer(game,hidden,strikeGuide):undefined
+    const ram=!impact&&player.hero.id===105?ramGuide(game,hidden):undefined
     const tremor=!impact&&player.hero.id===105?tremorGuide(game,hidden,jumpPlan,flashPoint):undefined
-    const magma=!impact&&player.hero.id===105?magmaGuide(game,hidden,slamPlan):undefined
+    const magma=!ram&&!impact&&player.hero.id===105?magmaGuide(game,hidden,slamPlan):undefined
     const whirl=whirlAim(game,hidden),rotations=whirlTimers(game,hidden,flashPoint,strikeTimer)
     const threats=threatSnapshot(t,flashPoint,leap??vault)
     const {tower,pit}=threats
@@ -2671,6 +2675,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     const echo=ending==null&&!gearAim&&echoGuide(game,hidden)
     if(advance)drawAdvance(ctx,screen,s,aspect,game.input.dashPath.origin??player,game.input.dashPath,aim)
+    if(ram)drawRam(ctx,screen,s,aspect,ram,drawAim)
     if(tempest)drawTempest(ctx,screen,s,aspect,tempest,drawAim)
     if(echo)drawEchoGuide(ctx,screen,ring,s,aspect,echo)
     const groundAim=aim&&!impact&&!game.input.cancel&&!game.input.castError&&
@@ -2738,6 +2743,14 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       if(reach>0)drawAim(ctx,screen(origin),s,aspect,{...(shotGuide?.shape??spec),reach},direction,origin)
     }
     if(ending==null&&marker)enemyHud?.drawLink(hud,hudPoint,marker.target,hidden,w,h,s)
+    // Leave the cancel target under the thumb. Fade only its fill if
+    // it covers a visible opponent, without measuring during a drag.
+    if(cancelCast&&!cancelCast.hidden)cancelCast.classList.toggle('overEnemy',!!cancelBounds&&game.heroes.some(v=>{
+      if(v.team===player.team||!v.hp||v.retired||hidden.has(v))return false
+      const [x,y]=screen(v)
+      const r=cancelBounds.width/2
+      return Math.hypot(x-cancelBounds.left-r,y-s*.6-cancelBounds.top-r)<r+s
+    }))
     const bars=[],otherBars=[],occupied=[]
     let crowdedCrystal
     const peek=game.input.camera?.hero?game.input.camera:null
@@ -3016,7 +3029,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(brand)for(const {target,p} of brand.path)markStride(target,p,true)
     if(advance?.target&&game.input.dashPath.point)markStride(advance.target,game.input.dashPath.point,true)
     if(vault?.track)markStride(vault.target,vault.impact,true)
-    const trails=shotGuide?.trails||judgment?.trails||leapHit?.trails||tempest?.trails||whirl?.trails||magma?.trails||tremor?.trails||charge?.trails
+    const trails=shotGuide?.trails||judgment?.trails||leapHit?.trails||ram?.trails||tempest?.trails||whirl?.trails||magma?.trails||tremor?.trails||charge?.trails
     if(trails)for(const {target,p,inside} of trails)markStride(target,p,inside)
     if(strikeTimer&&strikeTimer.point!==strikeTimer.target)
       markStride(strikeTimer.target,strikeTimer.point,!strikeTimer.miss)
@@ -3208,7 +3221,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const impactHit=longShot?.target===b.u?longShot.forecast:longShot?.splash?.get(b.u)??blast?.splash.get(b.u)
       const boltHit=vaultHit?.remaining!=null&&vault.target===b.u?vaultHit:undefined
       const bladeHit=brand?.path.find(hit=>hit.target===b.u&&hit.remaining!=null)
-      const dashHit=advance?.target===b.u?advance:tempest?.contacts.get(b.u)??whirl?.contacts.get(b.u)
+      const dashHit=advance?.target===b.u?advance:ram?.contacts.get(b.u)??tempest?.contacts.get(b.u)??whirl?.contacts.get(b.u)
       const charged=strikeTimer?.target===b.u?strikeTimer.forecast:undefined
       drawHealth(ctx,b,impactHit??boltHit??bladeHit??dashHit??charged??leapHit?.splash?.get(b.u)??finishers?.find(hit=>hit.target===b.u))
       if(b.timer)fx.time.timer(ctx,b.timer,b.x,b.y-b.timerTop,reduced.matches)
@@ -3933,7 +3946,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         if(vaultHit?.label)groundLabel(e,vaultHit.label,vaultHit.blocked?'#ffab94':'#ffe087',2*s)
       }
       const flameGuide=flame&&(blink||flame.spec===spec)
-      if(!tempest&&!flameGuide&&(!clock||clock.shot)&&!indicator&&spec.kind!=='sector'&&spec.kind!=='area'&&spec.kind!=='box')
+      if(!ram&&!tempest&&!flameGuide&&(!clock||clock.shot)&&!indicator&&spec.kind!=='sector'&&spec.kind!=='area'&&spec.kind!=='box')
         drawAim(ctx,screen(launch),s,aspect,spec,direction,launch,!!indicator)
       healingAim=healAim(game,spec)
       if(healingAim){
@@ -4002,7 +4015,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     const ice=groundAim&&player.hero.id===152&&icePreview(game,hidden)
     if(pierce)for(const {target,p,inside} of pierce.trails)markStride(target,p,inside)
-    if(pierce||ice?.length||clock?.center||tempest||whirl||magma?.contacts.length||tremor?.contacts.length||advance?.target){
+    if(pierce||ice?.length||clock?.center||ram?.contacts.size||tempest||whirl||magma?.contacts.length||tremor?.contacts.length||advance?.target){
       const taken=occupied.concat(barControls),labels=[]
       const reserve=(x,y)=>taken.push({left:x-s*.6,right:x+s*.6,top:y-1.8*s,bottom:y+s*.3})
       reserve(...hudPoint(player))
@@ -4017,7 +4030,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           reserve(x,y)
           labels.push({x,y,text:label,color})
         }
-      }else if(tempest||whirl||magma||tremor)for(const {target,label,color,count,remaining} of (tempest||whirl||magma||tremor).contacts.values()){
+      }else if(ram||tempest||whirl||magma||tremor)for(const {target,label,color,count,remaining} of (ram||tempest||whirl||magma||tremor).contacts.values()){
         ring(...screen(target),s*(target.hero?1.4:.85),color,count===2?3:2)
         if(!target.hero&&target!==game.input.castTarget&&remaining>0)continue
         const [x,y]=hudPoint(target)
@@ -4122,9 +4135,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       tremorHint:tremor?.description,tremorFlash:flashPoint?tremor?.description:undefined,
       magmaHint:magma?.description,whirlHint:whirl?.description??(!flashPoint?rotations?.description:undefined),
       whirlFlash:flashPoint?rotations?.description:undefined,
-      brandHint:brand?.description,strikeGuide:strikeTimer??strikeGuide,dashHint:tempest?.description??advance?.description,
+      brandHint:brand?.description,strikeGuide:strikeTimer??strikeGuide,dashHint:ram?.description??tempest?.description??advance?.description,
       vaultHint:vaultHit?.label?vaultHit.label+' · '+vaultHit.hint:vaultHit?.hint,
-      echoHint:echo?.hint,shotHint:longShot?.forecast?shotCaption(longShot.forecast):blast?.hint??leapHit?.hint??vaultHit?.hint??brand?.hint??tempest?.hint??advance?.hint??whirl?.hint??magma?.hint??tremor?.hint??charge?.hint??echo?.hint}
+      echoHint:echo?.hint,shotHint:longShot?.forecast?shotCaption(longShot.forecast):blast?.hint??leapHit?.hint??vaultHit?.hint??brand?.hint??ram?.hint??tempest?.hint??advance?.hint??whirl?.hint??magma?.hint??tremor?.hint??charge?.hint??echo?.hint}
   }
   function dewIcon(y){
     const size=flowers?Math.max(23,s):Math.max(23,s*1.85)

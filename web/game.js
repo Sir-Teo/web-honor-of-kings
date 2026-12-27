@@ -1892,6 +1892,9 @@ export class Match{
       }
     }
     let v=aim||(target?dir(origin,target):u.face)
+    // An overlapping tap target supplies no direction. Keep the dash
+    // and its rectangular collision axes aligned with the last facing.
+    if(id===105&&!i&&!v.x&&!v.y)aim=v=u.face
     if((strike||pierce)&&!aim)v=strikeFacing(u,v)
     const limit=spec.kind==='area'?spec.reach:9
     const range=spec.fixed?spec.reach:aim&&spec.kind==='area'?reach(spec,aim):!aim&&target?Math.min(limit,dist(origin,target)):limit

@@ -814,6 +814,8 @@ When you lift both thumbs together, a held dash or Flash set to **Movement** kee
 
 **No target on tap** controls Lu Bu’s and Lian Po’s placement ultimates when no enemy is available. **Cancel cast** preserves mana and cooldown. **Farthest point** jumps along the movement direction or, at rest, the hero’s facing. A manual placement overrides this setting. The APK describes this rule under `SkillNoTargetUse`. Applying it to these two ground-targeted jumps and defaulting to **Farthest point** are browser choices. A queued jump checks for targets again when it fires. If the field is still empty, it uses the direction you held at release.
 
+Hold or queue Lian Po’s **Burst Ram** to see the area that can launch enemies. The arrow points to the landing. The blue outline follows the dash around terrain and includes the short reach behind you. **Dash only** means no visible target is predicted to be hit. An enemy can still step into the box just after you stop. A tap directly on top of an enemy uses your facing direction.
+
 When you hold or queue **Magma Slam** during Lian Po’s **Burst Ram**, all three rings center on the expected landing, including a slide along a wall. **Ram resets** means a visible enemy should be inside when the slam starts. A hidden enemy can still trigger the reset. **No visible reset** means the preview found none.
 
 The slam hits one second later. Its center stays fixed even if you dash back. The labels show the expected damage multiplier at impact, from **2×** in the center through **1.5×** in the middle to **1×** at the edge. With **Lead moving targets** enabled, a trail shows where a visible runner could be if they keep going. Canceling a queued slam clears its rings.
