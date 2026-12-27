@@ -3,6 +3,7 @@ import test from 'node:test'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {placeTargets} from '../web/practice.js'
+import {requestSkill} from '../web/skill-buffer.js'
 import {fanPreview} from '../web/fan-aim.js'
 import {fanStep} from '../web/fan-steering.js'
 import {fanForecast} from '../web/shot-forecast.js'
@@ -59,6 +60,22 @@ function scene(formation){
   }
   return {g,u,a,step,aim,view,hidden,predict,actual,fire,verify}
 }
+
+test('a queued fan keeps its predicted outward and return ticks through release',()=>{
+  for(const moving of [false,true]){
+    const {g,u,a,aim,predict,verify}=scene(moving?'solo':undefined)
+    if(!moving)g.bot=g.defend=()=>{}
+    g.settings.leadAim=moving
+    u.silence=g.time+.4
+    const v=moving?aim():east
+    const preview=predict(v)
+    assert.ok(preview.contacts.has(a))
+    if(!moving)assert.equal(preview.contacts.get(a).hits.length,2)
+    assert.ok(requestSkill(g,0,v))
+    assert.ok(g.input.bufferedSkill)
+    verify(preview)
+  }
+})
 
 test('a fan tap leads a visible strafe, keeping portrait and drag aim exact',()=>{
   const {g,u,a,aim,view,fire}=scene('solo')

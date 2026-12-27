@@ -1,4 +1,4 @@
-import {flameIntercept} from './flame-motion.js'
+import {flameIntercept,flameRelease} from './flame-motion.js'
 import {controlDuration} from './boots.js'
 import {movementPoints,movementScale} from './movement.js'
 import {travel} from './nav.js'
@@ -20,8 +20,8 @@ export function cinderContact(g,p,hidden){
 }
 
 export function cinderAim(g,u,v,hidden,motion,draw){
-  const {distance,width,front,release,radius}=cinderPath
-  const p=draw??{u,x:u.x,y:u.y,v,width,front,left:distance,release:g.time+release}
+  const {distance,width,front,radius}=cinderPath
+  const p=draw??{u,x:u.x,y:u.y,v,width,front,left:distance,release:flameRelease(g,u,1)}
   if(!motion)return cinderContact(g,p,hidden)
   const hit=flameIntercept(motion,p)
   // A body stepping sideways into the nose can't move the orb back.

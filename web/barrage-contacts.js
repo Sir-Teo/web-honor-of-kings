@@ -1,4 +1,4 @@
-import {flameIntercept} from './flame-motion.js'
+import {flameIntercept,flameRelease} from './flame-motion.js'
 import {shroudGuardEnd} from './wukong.js'
 import {firePath,fireLanes,fireFocus,fireContact,maxFocus} from './angela-path.js'
 import {flameTargets} from './angela.js'
@@ -16,10 +16,11 @@ export function fireLaneHit(g,p,hidden,skip){
 
 export function barrageAim(g,u,aim,hidden,motion,pending){
   const lanes=pending??fireLanes(u,aim,fireFocus(aim))
+  const release=pending?.[0]?.release??flameRelease(g,u,0)
   const contacts=new Map(),positions=motion?new Map():null
   for(const p of lanes){
     p.u=u
-    p.release??=g.time+firePath.release
+    p.release??=release
     const hit=motion?flameIntercept(motion,p):fireLaneHit(g,p,hidden)
     p.length=hit?.reach??p.left+p.front
     if(!hit)continue

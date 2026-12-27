@@ -1,8 +1,9 @@
+import {previewWait} from './skill-buffer.js'
 import {movingFanArrival} from './fan-motion.js'
 import {fanCrossing,fanPower,qiaoDamage} from './xiao-qiao.js'
 import {fanRelease,fanSpeed,fanFront,fanWidth,fanDistance} from './qiao-timing.js'
 import {shroudGuardEnd} from './wukong.js'
-import {impactTime,tickRate} from './match-clock.js'
+import {advanceTime,impactTime,tickRate} from './match-clock.js'
 
 // Flash turns the windup. Once the fan has left, moving its owner can
 // only change the catch point. Never change the live projectile here.
@@ -81,7 +82,8 @@ export function fanTrace(g,u,f,hidden,catcher=u,horizon=Infinity,motion){
 }
 
 export function fanThrow(g,u,v){
-  return {dx:v.x,dy:v.y,release:g.time+fanRelease,left:fanDistance,width:fanWidth,
+  const wait=u===g.player?previewWait(g,0):0
+  return {dx:v.x,dy:v.y,release:advanceTime(g.time,wait+fanRelease),left:fanDistance,width:fanWidth,
     hits:0,power:qiaoDamage(u,0)}
 }
 

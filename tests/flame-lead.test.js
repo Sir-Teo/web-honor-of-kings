@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {placeTargets} from '../web/practice.js'
+import {requestSkill} from '../web/skill-buffer.js'
 import {flameMotion,markFlamePaths} from '../web/flame-motion.js'
 import {barrageAim} from '../web/barrage-contacts.js'
 import {cinderAim,cinderFrames,cinderHits} from '../web/cinder-contacts.js'
@@ -41,7 +42,7 @@ function scene(slot,formation){
     markFlamePaths(motion,u,v,plan.positions??positions,(e,p,inside)=>marks.push({e,p,inside}))
     return {plan,predicted,marks}
   }
-  function fire(v){
+  function fire(v,queuedTicks=0){
     const {plan,predicted}=trace(v)
     const actual=[],hurt=g.hurt.bind(g),seen=new Map()
     g.hurt=(src,e,...args)=>{
@@ -54,8 +55,9 @@ function scene(slot,formation){
       }
       return result
     }
-    assert.ok(g.cast(u,slot,v))
-    step(28)
+    assert.ok(queuedTicks?requestSkill(g,slot,v):g.cast(u,slot,v))
+    if(queuedTicks)assert.ok(g.input.bufferedSkill)
+    step(28+queuedTicks)
     if(slot){
       const [zone]=g.cinders
       assert.equal(zone.first===plan.first,true)
@@ -72,6 +74,21 @@ function scene(slot,formation){
 
 for(const slot of [0,1]){
   const name=hero(142).skills[slot][0]
+  test(name+' uses the queue delay for both the first impact and subsequent hits',()=>{
+    for(const moving of [false,true]){
+      const {g,u,a,aim,step,fire,trace}=scene(slot)
+      // Keep a steady visible heading for the entire vortex. A patrol
+      // would reverse at the end of its route during the last two pulses.
+      g.bot=(e,dt)=>{if(moving&&e===a)g.walk(a,{x:0,y:-1},dt)}
+      g.settings.leadAim=moving
+      step(6)
+      u.silence=g.time+.4
+      const v=moving?aim():east
+      if(moving)assert.ok(trace(v).marks.some(m=>m.inside))
+      assert.ok(fire(v,12).length)
+    }
+  })
+
   test(name+' leads a strafe, respects drag, portrait and lock, and distinguishes misses',()=>{
     const {g,u,a,aim,trace,step,fire}=scene(slot,'solo')
     step(6)

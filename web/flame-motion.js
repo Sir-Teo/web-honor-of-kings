@@ -1,14 +1,22 @@
+import {previewWait} from './skill-buffer.js'
 import {firePath,fireDistance,fireLanes,fireFocus,cinderPath} from './angela-path.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {stridePaths} from './stride.js'
 import {dist} from './kits.js'
+
+// Use one release deadline for stationary contacts and moving sweeps.
+// An existing draw already includes the wait before the skill fired.
+export function flameRelease(g,u,slot){
+  const wait=u===g.player?previewWait(g,slot):0
+  return advanceTime(g.time,wait+(slot?cinderPath:firePath).release)
+}
 
 // The first sweep includes the nose at release even before the first
 // full movement tick. The last sweep may be a fraction of a tick.
 export function flameMotion(g,u,slot,hidden,draw){
   if(!g.settings?.leadAim)return
   const path=slot?cinderPath:firePath
-  const wait=draw?draw.release-g.time:path.release
+  const wait=(draw?.release??flameRelease(g,u,slot))-g.time
   const steps=[]
   let before=0
   for(let n=Math.max(1,Math.ceil(wait*tickRate-1e-8));;n++){
