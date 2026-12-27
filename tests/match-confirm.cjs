@@ -37,11 +37,30 @@ async function main(){
       assert.equal(await p.locator('.readyPlayer').count(),10)
       assert.equal(await p.locator('.readyTeam .own').count(),1)
       assert.match(await p.locator('.readyHeading').innerText(),/Hard AI · Hero Selection/)
-      const clipped=await p.evaluate(()=>[...document.querySelectorAll('.readyBoard button,.readyHeading,.readyPlayer,.readyCount')].some(el=>{
-        const r=el.getBoundingClientRect()
-        return r.left<-.5||r.top<-.5||r.right>innerWidth+.5||r.bottom>innerHeight+.5
-      }))
-      assert.equal(clipped,false)
+      // Rotate the same open dialog through compact screens and both sides
+      // of the team layout breakpoint. Confirm and Cancel must never share a tap.
+      const sizes=width===320?[[740,260],[480,320],[384,320],[385,320],[480,400],[480,401],[640,530],[320,260]]:[]
+      for(const [w,h] of [[width,height],...sizes]){
+        if(w!==width||h!==height)await p.setViewportSize({width:w,height:h})
+        assert.deepEqual(await p.evaluate(()=>{
+          const nodes=document.querySelectorAll('.readyBoard button,.readyHeading,.readyPlayer,.readyPlayer span,.readyClock,.readyCount')
+          const seen=[],bad=[]
+          for(const el of nodes){
+            const r=el.getBoundingClientRect(),name=el.className||el.tagName
+            if(r.left<-.5||r.top<-.5||r.right>innerWidth+.5||r.bottom>innerHeight+.5)bad.push(name+' clipped')
+            for(const [other,s] of seen)if(Math.min(r.right,s.right)>Math.max(r.left,s.left)+.5&&
+              Math.min(r.bottom,s.bottom)>Math.max(r.top,s.top)+.5)bad.push(name+' overlaps '+other)
+            seen.push([name,r])
+          }
+          return bad
+        }),[],w+'×'+h+' match confirmation')
+      }
+      if(sizes.length){
+        await p.keyboard.press('ArrowRight')
+        assert.ok(await p.locator('.readyCancel').evaluate(el=>document.activeElement===el))
+        await p.keyboard.press('ArrowLeft')
+        assert.ok(await p.locator('.readyAccept').evaluate(el=>document.activeElement===el))
+      }
       if(touch)await press('.readyCancel')
       else{
         await p.keyboard.press('ArrowDown')
@@ -49,6 +68,7 @@ async function main(){
         await p.keyboard.press('Escape')
       }
       await p.waitForSelector('dialog',{state:'hidden'})
+      if(sizes.length)await p.setViewportSize({width,height})
       assert.ok(await p.locator('#play').evaluate(el=>document.activeElement===el))
       assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('hok.preferences')).prepick),plan)
       await press('#play')

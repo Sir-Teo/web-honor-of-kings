@@ -48,10 +48,14 @@ export function confirmMatch(dialog,trigger,pick,level,competitive,enter){
       <img class="readyOrbit" src="assets/match-orbit.png" alt="">
     </div>
     ${team(false,pick)}${team(true,pick)}
-    <div class="readyClock" role="timer" aria-label="Seconds remaining"></div>
-    <div class="readyCount">9 / 10 ready</div>
-    <div class="readyAction"><button class="readyAccept" aria-keyshortcuts="Enter">Confirm</button></div>
-    <button class="readyCancel" aria-keyshortcuts="Escape">Cancel</button>
+    <div class="readyStatus">
+      <div class="readyClock" role="timer" aria-label="Seconds remaining"></div>
+      <div class="readyCount">9 / 10 ready</div>
+    </div>
+    <div class="readyAction">
+      <button class="readyAccept" aria-keyshortcuts="Enter">Confirm</button>
+      <button class="readyCancel" aria-keyshortcuts="Escape">Cancel</button>
+    </div>
   </div>`
   dialog.replaceChildren(panel)
   const timer=panel.querySelector('.readyClock'),accept=panel.querySelector('.readyAccept')
@@ -92,7 +96,7 @@ export function confirmMatch(dialog,trigger,pick,level,competitive,enter){
   accept.onclick=()=>finish(true)
   cancel.onclick=()=>finish(false)
   panel.onkeydown=e=>{
-    if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){
       e.preventDefault()
       const next=e.target===accept?cancel:accept
       next.focus()
