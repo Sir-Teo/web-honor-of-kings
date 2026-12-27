@@ -111,6 +111,8 @@ Basic attacks and walking use the same distance scale. The [global March 5 adjus
 
 The same regional update gives towers 890 points (8.9 units) of firing range. A standard marksman needs to enter that ring to attack the tower. Daybreak reaches beyond it. Center distances, tower range and the two regional hero values are estimates for the global 12.1.1.10 build. The crystal retains its own 11-unit range.
 
+With Sunpool active, hold or drag **Attack** to see **Sunpool · 0.4s** beside the enemy likely to take the extra hit. The countdown estimates when your attack will connect. The nearest visible enemy within 4 units of the first victim wins the extra hit. A protected enemy can absorb it. For homing basic attacks, **Lead aim** follows visible movement through windup and flight. A turn can change the gold ring. Wang Zhaojun’s later icicles can still trigger Sunpool if an earlier one is blocked. Consort Yu’s preview assumes a normal shot until her double shot is guaranteed or fires.
+
 Hold **Space** or **Attack** to see basic attack reach. The [brighter arc follows the hero’s facing](https://www.taptap.cn/moment/98570111845140465). With precise attack enabled, drag Attack to select a target. The wider selection circle can reach enemies outside your attack range. A long-range empowered strike can also reach past that selection circle. Aiming a skill hides the attack indicator.
 
 With Garuda, hold **Attack** on a target in range. The circle shows who you can aim at. The blue strip shows where the feather can keep going. **Pierce ×3** means the selected target and two other visible enemies are lined up. Try **Practice → Targets → Line** and watch the strip shift between the three swings.

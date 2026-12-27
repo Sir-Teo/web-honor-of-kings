@@ -2,31 +2,8 @@ import {boltSpeed,echoDelay,echoLimit,echoTarget,thunderSlices} from './devara.j
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {structure} from './melee-area.js'
 import {coversStrike,strikeRange} from './strike-shapes.js'
-import {maxStrideSpeed,projectileStride} from './stride.js'
-import {travel} from './nav.js'
+import {maxStrideSpeed,stridePositions} from './stride.js'
 import {dist} from './kits.js'
-
-// The wave and chain can visit the same unit in either order. Cache
-// each visible path for this draw, using positions before the tick's walk.
-function paths(g,u){
-  const routes=new Map()
-  return (e,at)=>{
-    if(!routes.has(e)){
-      const track=projectileStride(g,u,e)
-      routes.set(e,track&&{points:[e],dir:{x:track.dx,y:track.dy},step:track.speed/tickRate})
-    }
-    const path=routes.get(e)
-    if(!path)return e
-    const n=Math.max(0,Math.round((at-g.time)*tickRate)-1)
-    const {points,dir,step}=path
-    while(points.length<=n){
-      const {x,y}=points.at(-1),p={x,y}
-      travel(p,dir,step)
-      points.push(p)
-    }
-    return points[n]
-  }
-}
 
 // The locked bolt steers every tick. A moving primary changes both
 // the first bounce's center and the time at which it chooses a target.
@@ -81,7 +58,7 @@ export function thunderHits(g,u,v,plan,hidden,point){
 }
 
 export function thunderPreview(g,u,v,plan,hidden){
-  const point=g.settings?.leadAim&&paths(g,u)
+  const point=g.settings?.leadAim&&stridePositions(g,u)
   const hits=thunderHits(g,u,v,plan,hidden,point)
   const wave=new Set(),targets=new Set(),chain=[],trails=[]
   for(const {target,source} of hits){

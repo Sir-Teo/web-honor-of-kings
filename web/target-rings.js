@@ -1,7 +1,7 @@
 import {canSweep,swingPreview} from './swing-preview.js'
 import {pendingSkillTarget} from './aim.js'
 import {sunpoolActive} from './daybreak.js'
-import {sunpoolPreview} from './sunpool-preview.js'
+import {sunpoolGuide} from './sunpool-preview.js'
 import {effectPool} from './effect-pool.js'
 import {bowPreview} from './bow-preview.js'
 import {matchesAttackMode,auxiliaryMode,allowsSwing,queuedAttack} from './targeting.js'
@@ -94,14 +94,18 @@ export function targetMarker(game,lock,impact,hidden){
     const sweep=swingPreview(game,u,target,fired?strike:null,hidden)
     if(sweep)marker.sweep=sweep
   }
-  if(sunpoolActive(u,time)){
-    const second=sunpoolPreview(game,u,target,fired?strike:null,hidden)
-    if(second&&second!==target&&second!==marker.target)marker.sunpool=second
-  }
-  if(u.hero.id!==169)return marker
   // A buffered follow-up can select the same target while the previous
   // marker still lingers. Only a live windup takes priority over it.
   const showStrike=fired&&(committed||!queued)
+  if(sunpoolActive(u,time)){
+    const follow=!queued&&!input.movePreview&&!input.precision
+    const guide=sunpoolGuide(game,u,target,showStrike?strike:null,hidden,follow)
+    if(guide&&guide.target!==target&&guide.target!==marker.target){
+      marker.sunpool=guide.target
+      marker.sunpoolGuide=guide
+    }
+  }
+  if(u.hero.id!==169)return marker
   const bow=bowPreview(game,u,target,showStrike?strike:null,hidden)
   if(bow){
     marker.bow=bow

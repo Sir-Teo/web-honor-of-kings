@@ -3770,22 +3770,29 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     const bow=marker?.bow
     const feather=sweep?.plan.kind==='feather'&&areas?sweep:null
-    if((bow||feather)&&(bow?.draw||feather?.plan.draw||game.input.attack||game.input.movePreview||
-      game.input.precision&&!game.input.precision.pending)){
+    const pool=marker?.sunpoolGuide,labels=[]
+    const aimingAttack=game.input.attack||game.input.movePreview||game.input.precision&&!game.input.precision.pending
+    if(pool&&aimingAttack){
+      if(pool.target.hero&&pool.p!==pool.target)markStride(pool.target,pool.p,true)
+      const [x,y]=hudPoint(pool.target)
+      if(x>=0&&x<=w&&y>=0&&y<=h)labels.push({x,y,text:'Sunpool · '+impactCountdown(pool.at,game.time),color:'#ffda83'})
+    }
+    if((bow||feather)&&(bow?.draw||feather?.plan.draw||aimingAttack)){
       const preview=bow||feather
       for(const {target,p,inside} of preview.trails??[])markStride(target,p,inside)
       const [x,y]=hudPoint(marker.engagement?.target??marker.target)
       const warning=bow?bow.warning:feather.plan.warning
       const text=warning||(bow?'Volley · '+(bow.targets.length+1)+' targets':
         feather.plan.primary&&feather.targets.length?'Pierce ×'+(feather.targets.length+1):null)
-      if(text&&x>=0&&x<=w&&y>=0&&y<=h){
-        hud.save()
-        hud.font='bold 12px HoK'
-        hud.textAlign='center'
-        hud.textBaseline='middle'
-        aimMarkers(hud,[{x,y,text,color:warning?'#ffab94':'#97ffea'}],s*1.35,w,h,occupied.concat(barControls))
-        hud.restore()
-      }
+      if(text&&x>=0&&x<=w&&y>=0&&y<=h)labels.unshift({x,y,text,color:warning?'#ffab94':'#97ffea'})
+    }
+    if(labels.length){
+      hud.save()
+      hud.font='bold 12px HoK'
+      hud.textAlign='center'
+      hud.textBaseline='middle'
+      aimMarkers(hud,labels,s*1.35,w,h,occupied.concat(barControls))
+      hud.restore()
     }
     if(!aim&&!shotGuide&&!hidden.has(player)&&player.hero.id===112&&barrageReady(player,t)){
       const from=screen(player)

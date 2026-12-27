@@ -22,13 +22,19 @@ export const sunpoolActive=(u,t)=>u.sunpool&&u.daybreakUntil>t&&u.hero?.range>4
 
 // The extra hit is chosen at contact around the original victim, even
 // when that hit defeated it. Keep spawn order for equal distances.
-export function sunpoolTarget(g,u,v,t=g.time,hidden){
+export function sunpoolTarget(g,u,v,t=g.time,hidden,point,margin=0){
   if(!sunpoolActive(u,t)||v.kind==='tower'||v.kind==='base')return
+  const center=point?point(v,t):v
   let target,best=Infinity
   for(const e of g.units){
     if(e===v||e.kind==='tower'||e.kind==='base')continue
-    const d=enemyDistance(u,e,v,sunpoolRadius,t)
-    if(d<0||d>=best||(hidden?hidden.has(e):g.concealed(e,u.team)))continue
+    // Only trace visible units close enough to enter before contact.
+    let d=enemyDistance(u,e,center,sunpoolRadius+margin,t)
+    if(d<0||d>=best+margin||(hidden?hidden.has(e):g.concealed(e,u.team)))continue
+    if(point){
+      d=enemyDistance(u,e,center,sunpoolRadius,t,point(e,t))
+      if(d<0||d>=best)continue
+    }
     best=d
     target=e
   }

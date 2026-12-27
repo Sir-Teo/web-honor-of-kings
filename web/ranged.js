@@ -1,3 +1,4 @@
+import {advanceTime,tickRate} from './match-clock.js'
 import {releaseLubanShot} from './luban-chain.js'
 import {fieldLift,weaponOffset,confirmShot} from './attack-motion.js'
 import {launches,rightHand,icicleHand} from './assets/shot-origins.js'
@@ -66,12 +67,48 @@ function delayedHand([frame,last],samples,fraction){
 export const rightBolt=duration=>delayedHand(launches[174][3],rightHand,boltDelay/duration)
 export const iceOrigin=fraction=>delayedHand(launches[152][2],icicleHand,fraction)
 
-export function rangedShot(shot){
-  const {u}=shot,duration=u.busy-u.attackAt
-  const id=u.hero.id,index=Number(u.action.at(-1))-1
+export function rangedLaunch(id,index,duration,shot){
   const arrow=id===174?(index===3?(shot.dryad?arrows.right:arrows.left):arrows.basic):flights[id]
   const delay=id===174?arrowStart(arrow,duration)+arrow.spawn/1000:
     rangedRelease(id,duration,shot.ice?icicles[shot.offset+1]:undefined)
+  return {arrow,delay}
+}
+
+// Trace a primary basic attack without advancing the real projectile.
+// Pending releases use only the remainder of their first tick. A released
+// shot can still land if the caster is stunned during its flight.
+export function rangedContact(g,u,s,from,until,point){
+  const {v,launch}=s
+  let x=s.x,y=s.y,radius=s.hitRadius,waiting=!!launch
+  for(let n=1;;n++){
+    const at=advanceTime(from,n/tickRate)
+    if(!(at<=until+1e-8)||v.untargetableUntil>at||v.recall>g.time&&v.recall<at-1e-8)return
+    let dt=1/tickRate
+    if(waiting){
+      if(u.stun>at)return
+      if(at+1e-8<launch.at)continue
+    }
+    const p=point?point(v,at):v
+    if(waiting){
+      const start=arrowOrigin(u,p,launch.arrow,launch.yaw)
+      x=start.x;y=start.y;radius=launch.arrow.depth/2000
+      dt=Math.max(0,Math.min(dt,at-launch.at))
+      waiting=false
+    }
+    const dx=p.x-x,dy=p.y-y,d=Math.hypot(dx,dy),step=s.speed*dt
+    if(d-radius<=step+1e-8){
+      if(!(v.invulnerable>at||!s.ice&&v.immune>at))return at
+      return
+    }
+    x+=dx/d*step
+    y+=dy/d*step
+  }
+}
+
+export function rangedShot(shot){
+  const {u}=shot,duration=u.busy-u.attackAt
+  const id=u.hero.id,index=Number(u.action.at(-1))-1
+  const {arrow,delay}=rangedLaunch(id,index,duration,shot)
   const origin=shot.dryad?rightBolt(duration):shot.ice?iceOrigin(delay/duration):launches[id][index]
   shot.sourceLife=u.life
   shot.speed=arrow.speed/1000

@@ -300,7 +300,7 @@ export function jungleThreat(g,u){
 }
 
 // These attacks and spells can hit lane units along their flight path.
-const trackedProjectiles=new Set([106,110,118,142,166,167,169,184,193,537])
+const trackedProjectiles=new Set([106,110,112,118,142,152,166,167,169,184,193,537])
 
 // One track per hero, shared by the opposing team. Sample after everyone
 // moves so initiative order doesn't change the measured speed. Discard

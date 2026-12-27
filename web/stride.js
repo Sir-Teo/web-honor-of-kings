@@ -53,6 +53,28 @@ export function projectileStride(g,u,e){
   return trackedStride(g,u,e,sample,sample?.slide??sample)
 }
 
+// A projectile or chain may revisit a unit at several times. Cache
+// each visible path for this draw, before the impact tick's walk.
+export function stridePositions(g,u){
+  const routes=new Map()
+  return (e,at)=>{
+    if(!routes.has(e)){
+      const track=projectileStride(g,u,e)
+      routes.set(e,track&&{points:[e],dir:{x:track.dx,y:track.dy},step:track.speed/tickRate})
+    }
+    const path=routes.get(e)
+    if(!path)return e
+    const n=Math.max(0,Math.round((at-g.time)*tickRate)-1)
+    const {points,dir,step}=path
+    while(points.length<=n){
+      const {x,y}=points.at(-1),p={x,y}
+      travel(p,dir,step)
+      points.push(p)
+    }
+    return points[n]
+  }
+}
+
 export function stridePoint(v,track,seconds,maxLead=9){
   const point={x:v.x,y:v.y}
   travel(point,{x:track.dx,y:track.dy},Math.min(maxLead,track.speed*seconds))

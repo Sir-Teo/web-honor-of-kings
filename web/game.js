@@ -1460,7 +1460,8 @@ export class Match{
         u.lastStrike={target:v,life:v.life,until:t+.35,lock:this.input.lock,mode:manualMode??this.input.attackMode}
         const sweep=swingPlan(u,v,t,sequence[u.swing])
         if(sweep)u.lastStrike.sweep=sweep
-        if(sunpoolActive(u,t)){
+        // Homing shots carry their own release and live flight state.
+        if(sunpoolActive(u,t)&&(barrage||u.hero.id===110||u.hero.id===537)){
           const hit=sunpoolContact(this,u,v,t,undefined,u.swing)
           if(hit){
             u.lastStrike.sunpoolAt=hit.at[0]
