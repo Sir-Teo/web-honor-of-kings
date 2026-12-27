@@ -1,5 +1,8 @@
 import {homingWait} from './projectiles.js'
-import {staffWindup} from './wukong.js'
+import {staffWindup,advanceExecutes,advanceFrames} from './wukong.js'
+import {activeField,cudgelContact} from './pulse-fields.js'
+import {swingThreat} from './melee-threats.js'
+import {dashContact} from './dash-contacts.js'
 import {cleaveTime} from './dian-motion.js'
 import {pendingBlades,bladeContacts} from './kaizer-farm.js'
 import {followContact} from './kaizer-motion.js'
@@ -103,7 +106,13 @@ function project(g,u,m,at,shots,delay,windup=g){
   function incoming(i,hp){
     let total=0
     while(index<shots.length&&shots[index].tick<=at[i]+delay){
-      const {a,power,scale,tempest,magic,time,spell,point}=shots[index++]
+      const {a,power,scale,tempest,magic,time,spell,point,advance}=shots[index++]
+      // Check the live 15% threshold after earlier allied fire and any
+      // previous hits in our own burst. Executions bypass armor.
+      if(advance){
+        if(advanceExecutes(m,hp-total))return hp
+        if(m.immune>time)continue
+      }
       let amount=power
       if(spell?.i===2){
         hearts??=new Set()
@@ -138,6 +147,10 @@ function bowStacks(g,s,n){
   return count
 }
 
+const staffSwing=s=>s.meleeAt!=null&&s.u.hero?.id===167
+const advancing=(a,team)=>a.team===team&&a.sweepDash?.kind==='advance'
+const releasedSlam=(f,team)=>f.kind==='cudgel'&&f.u.team===team&&f.center&&activeField(f)
+
 const waitTicks=6
 // Bots decide during the current tick. The HUD predicts a press sampled
 // on the next tick, after any incoming shots and the remaining cooldown.
@@ -149,19 +162,19 @@ export function laneForecast(g,u,m,d,start=0){
     windup.tickStart=windup.time-1/tickRate
   }
   let contacts,shots
-  function record(a,n,order,power,{magic=false,secondary=false,tempest,spell,point}={}){
+  function record(a,n,order,power,{magic=false,secondary=false,tempest,spell,point,advance}={}){
     contacts??=laneContacts(windup,u,m,d)
     if(!contacts)return
     const tick=n+Number(order>phase(u,contacts))-start
     if(tick>contacts.at.at(-1)+(start?0:waitTicks))return
     const at=advanceTime(g.time,n/tickRate)
-    if(m.invulnerable>at||m.untargetableUntil>at||!magic&&m.immune>at)return
+    if(m.invulnerable>at||m.untargetableUntil>at||!magic&&!advance&&m.immune>at)return
     // Daji may change magic resistance between contacts.
     let scale=1
     if(a.kind==='tower')scale=towerHitScale(m)
     else if(a.kind!=='base'&&!magic)scale=defenseMultiplier(a,m,at,false,secondary)
     shots??=[]
-    shots.push({tick,n,order,a,power,scale,tempest,magic,time:at,spell,point})
+    shots.push({tick,n,order,a,power,scale,tempest,magic,time:at,spell,point,advance})
   }
   function echo(shot,at,arc){
     const hit=echoContact(g,m,shot,at,u.team,arc?.from,arc?.seen)
@@ -173,6 +186,11 @@ export function laneForecast(g,u,m,d,start=0){
   for(const s of g.shots){
     const a=s.u
     if(s.done||s.life!==s.v.life||a.team!==u.team||a.retired)continue
+    if(staffSwing(s)){
+      if(!m.teleportGuards&&!g.practice?.guard.has(m))
+        swingThreat(g,m,s,hit=>record(a,ticks(hit.at-g.time),homing,hit.power,{point:hit.attackPoint}),m,u.team)
+      continue
+    }
     if(s.v!==m){
       if(s.thunder&&s.legacy&&!s.launch)echo(s,impactTime(g.time,homingWait(s,g.time)))
       continue
@@ -231,6 +249,24 @@ export function laneForecast(g,u,m,d,start=0){
     if(p.u.team!==u.team||p.u.retired)continue
     const hit=oakContact(g,p,m,u.team)
     if(hit)record(p.u,ticks(hit.wait),oak,hit.power)
+  }
+  // The first visible interception ends the dash, even against a
+  // protected body. The released slam keeps its own center and visits.
+  if(!m.teleportGuards&&!g.practice?.guard.has(m)){
+    for(const a of g.heroes){
+      if(!advancing(a,u.team)||!a.hp||a.retired)continue
+      const dash=a.sweepDash
+      if(dash.life!==a.life||dash.action!==a.action||g.concealed(m,u.team))continue
+      const frames=advanceFrames(g,a,m,dash,{viewer:a})
+      const frame=dashContact({source:dash,frames},m)
+      if(frame&&!(m.shroud>frame.at))
+        record(a,frame.n,motion,dash.power,{advance:true,secondary:true,point:frame.point})
+    }
+    for(const f of g.pulseFields){
+      if(!releasedSlam(f,u.team)||dist(m,f.center)>f.radius||g.concealed(m,u.team))continue
+      const at=cudgelContact(m,f)
+      if(at!=null)record(f.u,ticks(at-g.time),queue,f.power,{point:f.u})
+    }
   }
   if(pendingBlades(g,u.team)){
     contacts??=laneContacts(windup,u,m,d)
@@ -309,12 +345,14 @@ export function lastHitHint(g,m,previews){
 export function survivingLastHit(g,chosen,r,lead,previews){
   const u=g.player
   if(!chosen.teleportGuards){
-    if(!g.shots.some(s=>(s.v===chosen||s.thunder&&s.legacy)&&s.u.team===u.team&&!s.done)&&
+    if(!g.shots.some(s=>(s.v===chosen||s.thunder&&s.legacy||staffSwing(s))&&s.u.team===u.team&&!s.done)&&
        !g.queue.some(job=>job.fn.echo&&job.u.team===u.team)&&
        !g.thunderWaves.some(p=>p.u.team===u.team)&&
        !g.feathers.some(p=>p.seen&&!p.hand&&p.u.team===u.team)&&
        !g.strafes.some(p=>p.u.team===u.team)&&
        !g.oakBolts.some(p=>p.u.team===u.team)&&
+       !g.heroes.some(a=>advancing(a,u.team))&&
+       !g.pulseFields.some(f=>releasedSlam(f,u.team))&&
        !pendingBlades(g,u.team)&&
        !g.dajiShots.some(p=>!p.drawing&&p.u.team===u.team&&(!p.target||p.target===chosen)))return chosen
     const hit=forecast(g,chosen,lead,previews)

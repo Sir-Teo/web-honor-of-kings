@@ -122,8 +122,11 @@ export function forecastDamage(g,v,u,hp,{between,defender=v,at,delay=0}={}){
     index=i
     if(!between||!i)return true
     if(damage>=hp)return false
-    hp-=between(i,hp-damage)
-    if(damage>=hp){hp=0;return false}
+    // An execute deals exactly the remaining HP. Subtracting it from
+    // the original HP first can leave a rounding error and a phantom hit.
+    const remaining=hp-damage,incoming=between(i,remaining)
+    if(incoming>=remaining){hp=0;return false}
+    hp-=incoming
     return true
   },()=>{tempest=gainTempest(tempest)})
   return {hp,damage}

@@ -12,12 +12,12 @@ import {enhancedDamage,punchReach,punchSweep} from './devara.js'
 // beside it. Use only visible bodies to forecast isolation and crit order.
 // Keep the actual target for life checks and attack ownership. A Flash
 // preview can supply a different position for contact and vision checks.
-export function swingThreat(g,h,s,add,body=h){
+export function swingThreat(g,h,s,add,body=h,viewer=h.team){
   const {u,v}=s,t=g.time,primary=h===v
   const lock=primary?body:v
   if(!primary&&s.arcYaw==null&&!s.hammer)return
   if(s.done||u.retired||u.team===h.team||
-    !swingActive(s,t)||!targetable(v,t)||g.concealed(u,h.team)||g.concealed(lock,u.team)||g.concealed(v,h.team))return
+    !swingActive(s,t)||!targetable(v,t)||g.concealed(u,viewer)||g.concealed(lock,u.team)||g.concealed(v,viewer))return
   const dash=u.tempestDash
   const origin=dash?.shot===s?dash.to:u.chargeDash?.shot===s?u.chargeDash.to:
     u.staffDash?.target===v?u.staffDash.to:u
@@ -29,7 +29,7 @@ export function swingThreat(g,h,s,add,body=h){
     power=s.hammer.damage
     secondary=true
   }else if(!primary||u.hero.id===193&&s.arcYaw!=null){
-    const others=meleeNeighbors(g,s,origin).filter(e=>e!==lock&&!g.concealed(e,h.team))
+    const others=meleeNeighbors(g,s,origin).filter(e=>e!==lock&&!g.concealed(e,viewer))
     if(primary)power=isolatedPower(s,others)
     else{
       if(!others.includes(body))return
@@ -42,7 +42,7 @@ export function swingThreat(g,h,s,add,body=h){
     }
   }
   const pure=u.hero.id===123&&u.enchant>at
-  add({at,u,power,source:s,melee:true,secondary,pure,silence:s.valiant,requiresContact:true})
+  add({at,u,power,source:s,melee:true,secondary,pure,silence:s.valiant,requiresContact:true,attackPoint:origin})
 }
 
 function flurryThreat(g,u,h,f,add,body){

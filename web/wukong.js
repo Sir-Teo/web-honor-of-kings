@@ -193,8 +193,11 @@ export function vaultPath(g,u,v,{start=g.time,viewer=u,leadAim=false,origin}={})
     at:victim?last.at:undefined,point:last.block?.p,width:side,front:last.hi}
 }
 
+export const advanceExecutes=(victim,hp=victim.hp)=>
+  !victim.boss&&(victim.kind==='minion'||!!victim.buff)&&hp<victim.max*.15
+
 export function advanceHit(victim,rank,power){
-  const pure=!victim.boss&&(victim.kind==='minion'||!!victim.buff)&&victim.hp<victim.max*.15
+  const pure=advanceExecutes(victim)
   return {pure,power:pure?victim.hp:power*(victim.boss?1.25+.05*rank:1)}
 }
 
