@@ -2,7 +2,7 @@ import {scheduleField} from './pulse-fields.js'
 import {finishDraw} from './movement.js'
 import {advanceTime,impactTime,secondsLeft} from './match-clock.js'
 import {iceRadius,iceRelease,iceRecovery,iceBurstRadius,iceSight,prisonWarning,
-  winterDelay,winterDuration,winterScan,winterInterval,winterPulses} from './zhaojun-timing.js'
+  winterSchedule,winterDuration,winterInterval,winterPulses} from './zhaojun-timing.js'
 import {controlDuration} from './boots.js'
 
 export {iceBurstRadius,winterInterval,winterPulses}
@@ -116,8 +116,7 @@ export function castIce(g,u,i,at,area,hit){
       const storm=g.effect('winter',at,at,'#9ae8ff',winterDuration,radius)
       storm.caster=u;storm.life=u.life;storm.pulse=-1
       storm.scan=-1;storm.impacts=[]
-      scheduleField(g,u,at,{slot:i,power:damage,radius,
-        first:winterDelay,scan:winterScan,interval:winterInterval,count:winterPulses},(e,scan)=>{
+      scheduleField(g,u,at,{...winterSchedule,slot:i,power:damage},(e,scan)=>{
         const struck=hit(e,0,0,0,false,damage,true)
         // Keep recent landing points independent of the moving victims.
         // Blocked contacts advance the same clock but draw no ice.

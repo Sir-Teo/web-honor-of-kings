@@ -1,5 +1,5 @@
 import {areaLanding,arrowsOfGold,breeze,shape,skillLockChange} from './aim.js'
-import {areaSlot,groundDelay,blastSlot,blastOrigin,tapArea,groundPoint,breezePoint,goldZone,goldPoint} from './area-aim.js'
+import {areaSlot,groundDelay,blastSlot,blastOrigin,tapArea,groundPoint,breezePoint,goldZone,pulsePoint} from './area-aim.js'
 import {garudaDamage,featherSlow} from './garuda.js'
 import {activeField} from './pulse-fields.js'
 import {windZone,windWarning,windHit,windLaunch} from './qiao-timing.js'
@@ -131,7 +131,7 @@ function beforeGold(g,v,plan,at){
     if(f.u!==g.player||f.slot!==0||!activeField(f))continue
     let start=f.next
     while(f.times[start]<=at){
-      const scan=goldPoint(g,v,f,start)
+      const scan=pulsePoint(g,v,f,start)
       if(scan.at==null||scan.at>at)break
       hits.push({at:scan.at,u:f.u,power:f.power,magic:true,spell:true,slowAfterDamage:true})
       start=scan.index+f.stride
@@ -219,7 +219,7 @@ export function blastGuide(g,hidden,preview){
   const fan=spec===breeze&&u.fan?fanPreview(g,u,null,e=>hidden.has(e)):undefined
   for(const v of g.heroes){
     if(v.team===u.team||!v.hp||hidden.has(v)||plan.zone?.struck?.has(v))continue
-    const scan=plan.field?goldPoint(g,v,plan.field):spec===breeze&&breezePoint(g,v,plan.zone)
+    const scan=plan.field?pulsePoint(g,v,plan.field):spec===breeze&&breezePoint(g,v,plan.zone)
     const at=scan?scan.at:plan.at
     const point=scan?scan.point:groundPoint(g,v,at-t)
     const inside=scan?at!=null:enemyDistance(u,v,center,spec.width,at,point)>=0

@@ -1,10 +1,10 @@
-import {open} from './nav.js'
+import {open,travel} from './nav.js'
 import {previewWait,castOrigin} from './skill-buffer.js'
 import {areaLanding,arrowsOfGold,breeze,shape,targetedLeap} from './aim.js'
 import {windZone,windContact} from './qiao-timing.js'
 import {goldSchedule} from './garuda-motion.js'
 import {fieldClock,nextScan} from './pulse-fields.js'
-import {iceContact} from './zhaojun-timing.js'
+import {iceContact,iceRelease,winterSchedule} from './zhaojun-timing.js'
 import {tickRate,advanceTime} from './match-clock.js'
 import {steerBefore} from './ground-danger.js'
 import {trackedStride,stridePoint,projectileStride,strideSamples} from './stride.js'
@@ -73,25 +73,34 @@ export function goldZone(center,start){
   return {x:center.x,y:center.y,radius:goldSchedule.radius,...fieldClock(start,goldSchedule)}
 }
 
-// A visit skips the following scan for that hero alone. Someone arriving
-// half a pulse later has a different clock for the rest of the field.
-export function goldPoint(g,v,field,start=0){
+export function winterZone(center,release){
+  return {x:center.x,y:center.y,radius:winterSchedule.radius,...fieldClock(release,winterSchedule)}
+}
+
+// A late arrival has its own repeat clock. Walk only as far as the
+// first eligible contact, using the position before that tick's walk.
+export function pulsePoint(g,v,field,start=0,speedAt){
   const first=Math.max(start,nextScan(v,field)),{times,stride,radius}=field
   if(first>=times.length)return {point:v}
   const track=g.settings?.leadAim&&projectileStride(g,g.player,v)
-  let points
-  if(track){
-    const steps=times.slice(first).map(at=>({n:Math.round((at-g.time)*tickRate)}))
-    points=open(v.x,v.y)?strideSamples(v,track,steps):
-      steps.map(({n})=>stridePoint(v,track,(n-1)/tickRate,Infinity))
-  }
+  const point=track?{x:v.x,y:v.y}:v
+  const dir=track&&{x:track.dx,y:track.dy}
+  let walked=0,initial
   for(let i=first;i<times.length;i++){
-    const point=points?.[i-first]??v
+    if(track){
+      const tick=Math.round((times[i]-g.time)*tickRate)
+      while(walked<tick-1){
+        walked++
+        const speed=speedAt?speedAt(advanceTime(g.time,walked/tickRate),track.speed,dir):track.speed
+        travel(point,dir,speed/tickRate)
+      }
+    }
     if(enemyDistance(g.player,v,field,radius,times[i],point)>=0)
       return {point,index:i,at:times[i],left:Math.ceil((times.length-i)/stride)}
-    if(!points)break
+    if(!track)break
+    initial??={...point}
   }
-  return {point:points?.[0]??v}
+  return {point:initial??v}
 }
 
 export function groundPoint(g,v,delay){
@@ -273,10 +282,12 @@ export function groupAim(g,u,spec,primary,original,predict,{drift=0,protectStop=
 export function areaHighlights(g,spec,center,hidden,mark,trace){
   const delay=leadDelay(g,spec)
   const zone=spec===breeze&&windZone(center,g.time+previewWait(g,1))
-  const gold=spec===arrowsOfGold&&goldZone(center,g.time+previewWait(g,0))
+  const hero=g.player.hero
+  const field=spec===arrowsOfGold?goldZone(center,g.time+previewWait(g,0)):
+    hero.id===152&&spec===shape(hero,2)&&winterZone(center,advanceTime(g.time,previewWait(g,2)+iceRelease[2]))
   for(const v of g.heroes){
     if(hidden.has(v)||!eligible(g,g.player,v))continue
-    const scan=gold?goldPoint(g,v,gold):zone&&breezePoint(g,v,zone)
+    const scan=field?pulsePoint(g,v,field):zone&&breezePoint(g,v,zone)
     const p=scan?scan.point:groundPoint(g,v,delay),d=distance(center,p)
     const inside=scan?scan.at!=null:d<=spec.width
     if(p!==v&&trace&&(v===g.input.castTarget||inside||distance(center,v)<=spec.width))

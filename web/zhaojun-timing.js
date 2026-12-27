@@ -12,6 +12,7 @@ export const prisonWarning=prison.delay/1000
 export const winterDelay=winter.delay/1000,winterDuration=(winter.delay+winter.active)/1000
 export const winterScan=winter.scan/1000
 export const winterInterval=winter.interval/1000,winterPulses=winter.active/winter.interval
+export const winterSchedule={radius:iceRadius[2],first:winterDelay,scan:winterScan,interval:winterInterval,count:winterPulses}
 
 // Spell3 is a long channel clip. Its ordinary action plays only the
 // opening second at 1x. The snowstorm continues independently.

@@ -1,9 +1,10 @@
 import {blastPreview} from './blast-aim.js'
-import {groundPoint} from './area-aim.js'
+import {groundPoint,winterZone,pulsePoint} from './area-aim.js'
+import {activeField} from './pulse-fields.js'
 import {shape} from './aim.js'
 import {enemyDistance} from './targeting.js'
 import {iceContact,iceRelease} from './zhaojun-timing.js'
-import {freezeDuration,frostDamage,iceBurstPower,iceBurstRadius,willBurst} from './zhaojun.js'
+import {chill,freezeDuration,frostDamage,iceBurstPower,iceBurstRadius,willBurst} from './zhaojun.js'
 import {controlDuration} from './boots.js'
 import {impactTime,advanceTime,impactCountdown,tickRate} from './match-clock.js'
 import {projectSequence} from './team-aid.js'
@@ -14,25 +15,39 @@ function prison(u,v,at,power){
   return {u,at,power,spell:true,magic:true,chill:true,stun:true,freeze:freezeDuration*controlDuration(v,at)}
 }
 
-// During a combo, spend the earlier prison against the same defenses.
-// Only show HP lost to the skill being aimed. On a tie Shattered Ice
-// resolves in advanceIce, before queued prison, burst and storm contacts.
-function forecast(g,u,v,slot,hits){
+// Spend protection on earlier spells without including their HP loss
+// in the new label. Shattered Ice resolves before the queue. Tied
+// queued hits follow the order in which their fields were released.
+function forecast(g,u,v,plan,hits){
   if(v.teleportGuards||g.practice?.guard.has(v))return {protection:'Immune'}
-  const end=hits.at(-1).at
-  if(slot!==1)for(const w of g.warnings){
-    if(w.kind!=='prison'||w.strike?.u!==u||w.strike.life!==u.life||w.at<=g.time+1e-8)continue
+  const {slot,field,center}=plan,end=hits.at(-1).at
+  const registered=slot===0?-Infinity:field?.show??center.start??Infinity
+  const prior=[]
+  for(const w of g.warnings){
+    if(w===center||w.kind!=='prison'||w.strike?.u!==u||w.strike.life!==u.life||w.at<=g.time+1e-8)continue
     const at=impactTime(g.time,w.at-g.time)
-    if(enemyDistance(u,v,w,w.radius,at,groundPoint(g,v,at-g.time))<0)continue
-    if(at<end||slot===2&&at===end)
-      hits.unshift({...prison(u,v,at,w.strike.power()),pending:true})
+    if(at>end||at===end&&w.start>=registered)continue
+    if(enemyDistance(u,v,w,w.radius,at,groundPoint(g,v,at-g.time))>=0)
+      prior.push({...prison(u,v,at,w.strike.power()),pending:'Prison',start:w.start})
   }
+  for(const f of g.pulseFields){
+    if(f===field||f.u!==u||f.slot!==2||!activeField(f))continue
+    let index=f.next
+    const pace=winterPace(g,v)
+    while(f.times[index]<=end){
+      const scan=pulsePoint(g,v,f,index,pace)
+      if(scan.at==null||scan.at>end||scan.at===end&&f.show>=registered)break
+      prior.push({u,at:scan.at,power:f.power,spell:true,magic:true,chill:true,pending:'Storm',start:f.show})
+      index=scan.index+f.stride
+    }
+  }
+  if(prior.length)hits.unshift(...prior.sort((a,b)=>a.start-b.start))
   let hpLoss=0,freeze=0,cleansed=false,burst=false,storm=false,blocked
   for(const event of projectSequence(g,v,hits)){
     const {hit}=event
     if(hit.pending){
       if(event.blocked==='Recall')return {protection:'Recall'}
-      if(event.hp===0)return {protection:'Prison first'}
+      if(event.hp===0)return {protection:hit.pending+' first'}
       continue
     }
     if(event.blocked){blocked=event.blocked;continue}
@@ -67,42 +82,82 @@ function pendingIce(g){
     if(w.kind!=='prison'||w.strike?.u!==u||w.strike.life!==u.life||w.at<=t+1e-8)continue
     if(!pending||w.at<pending.at)pending={slot:1,center:w,power:w.strike.power(),at:impactTime(t,w.at-t)}
   }
-  for(const f of g.pulseFields){
-    if(f.u!==u||f.life!==u.life||f.slot!==2||f.next||f.times[0]<=t+1e-8)continue
-    if(!pending||f.times[0]<pending.at)pending={slot:2,center:f,power:f.power,at:f.times[0]}
-  }
-  return pending
+  // Prefer the single freeze deadline over a repeating storm. If
+  // several Practice storms overlap, follow the most recent cast.
+  if(pending)return pending
+  const field=g.pulseFields.findLast(f=>f.u===u&&f.slot===2&&activeField(f))
+  if(field)return {slot:2,center:field,field,power:field.power,at:field.times[field.next]}
 }
 
-// Only the opening storm scan belongs in the estimate. Once the shield
-// bursts, its damage is already reflected in the live health bars.
+// A burst applies chill before the first walk on its release tick.
+// Preserve the observed heading and let the movement penalty wear off.
+// Never change a live target while testing a hypothetical burst.
+function winterPace(g,v,burst){
+  if(!g.settings?.leadAim||!v.observed||!g.walkSpeed)return
+  let chilled
+  if(burst){
+    const event=projectSequence(g,v,[burst])[0]
+    if(event?.hp&&!event.cleansed){
+      chilled=Object.create(v)
+      chill(g.player,chilled,burst.at)
+    }
+  }
+  if(!chilled&&!(v.frostEnd>g.time))return
+  return (at,speed,dir)=>{
+    if(chilled&&at>=burst.at)return g.walkSpeed(chilled,dir,at)
+    return v.frostEnd>g.time?g.walkSpeed(v,dir,at):speed
+  }
+}
+
+// Show only the next eligible storm pulse for each hero. Once the
+// shield bursts, its damage is already reflected in the health bars.
 export function iceGuide(g,hidden,preview=blastPreview(g)){
   const {player:u,input:i,time:t}=g
   if(u.hero.id!==152||!u.hp||g.replay||g.botPlayer||g.winner!=null||i.cancel||i.castError)return
   const plan=preview||pendingIce(g)
   if(!plan)return
-  const {slot,center,at,origin,wait=0}=plan,delay=at-t
+  const {slot,center,at,origin,wait=0}=plan
   const radius=shape(u.hero,slot).width
   const power=plan.power??frostDamage(u.ranks[slot]-1,u.magic||0,slot)
   const release=plan.release??impactTime(t,wait+iceRelease[slot])
   const burst=slot===2&&origin&&willBurst(u,t,release)
+  const field=slot===2&&(plan.field??winterZone(center,release))
+  let earliest=Infinity
   const contacts=[],trails=[]
   for(const v of g.heroes){
     if(!v.hp||v.team===u.team||hidden.has(v))continue
     const hits=[]
     if(burst&&enemyDistance(u,v,origin,iceBurstRadius,release,groundPoint(g,v,release-t))>=0)
       hits.push({u,at:release,power:iceBurstPower(u),magic:true,chill:true,burst:true})
-    const point=groundPoint(g,v,delay)
-    const inside=enemyDistance(u,v,center,radius,at,point)>=0
+    const scan=field&&pulsePoint(g,v,field,0,winterPace(g,v,hits[0]))
+    const point=field?scan.point:groundPoint(g,v,at-t)
+    const inside=field?scan.at!=null:enemyDistance(u,v,center,radius,at,point)>=0
     if(point!==v&&(inside||v===i.castTarget||Math.hypot(v.x-center.x,v.y-center.y)<=radius))
       trails.push({target:v,p:point,inside})
-    if(inside)hits.push(slot===1?prison(u,v,at,power):{u,at,power,magic:true,chill:true,spell:true})
-    if(hits.length)contacts.push({target:v,slot,delay,inside,...forecast(g,u,v,slot,hits)})
+    const due=scan?.at??at
+    if(inside){
+      hits.push(slot===1?prison(u,v,due,power):{u,at:due,power,magic:true,chill:true,spell:true})
+      earliest=Math.min(earliest,due)
+    }
+    if(!hits.length)continue
+    const hit={target:v,slot,delay:due-t,inside,...forecast(g,u,v,plan,hits)}
+    if(field&&inside){
+      hit.left=scan.left
+      hit.repeat=field.visits?.get(v)?.life===v.life
+    }
+    contacts.push(hit)
   }
-  const timer=impactCountdown(at,t)
-  const hint=slot===0?'Ice '+timer:slot===1?'Prison '+timer:
+  if(field?.next&&!contacts.length)return
+  const timer=impactCountdown(earliest===Infinity?at:earliest,t)
+  let hint=slot===0?'Ice '+timer:slot===1?'Prison '+timer:
     (burst?'Burst '+impactCountdown(release,t)+' · ':'')+'Storm '+timer
-  const description=[hint,...contacts.map(h=>h.target.hero.name+' · '+iceCaption(h))].join(' · ')
+  const left=contacts[0]?.left
+  if(field?.next&&left&&contacts.every(h=>h.left===left))
+    hint+=left===1?' · Last pulse':' · Up to '+left+' left'
+  const description=[hint,...contacts.map(h=>{
+    if(h.left&&h.delay>earliest-t+1e-8)h.later=impactCountdown(h.delay,0)
+    return h.target.hero.name+' · '+iceCaption(h)
+  })].join(' · ')
   return {slot,center,radius,drawing:plan.drawing,contacts,trails,hint,description}
 }
 
@@ -110,11 +165,14 @@ export function icePreview(g,hidden){
   return iceGuide(g,hidden)?.contacts
 }
 
-export function iceCaption({slot,delay,hpLoss,burst,storm,protection,freeze,cleansed,lethal}){
+export function iceCaption({slot,delay,hpLoss,burst,storm,protection,freeze,cleansed,lethal,repeat,later}){
   const result=protection||(lethal?'KO':'−'+Math.round(hpLoss)+' HP')
   if(protection&&protection!=='Shielded')return result
   let detail
-  if(slot===2)detail=burst?storm?'Burst + 1st':'Burst':'1st hit'
+  if(slot===2){
+    const pulse=later||(repeat?'Pulse':'1st hit')
+    detail=burst?storm?'Burst + '+(later||'1st'):'Burst':pulse
+  }
   else if(slot===1&&!lethal)detail=freeze?'Freeze '+freeze.toFixed(1)+'s':cleansed?'Cleanse':'Resist'
   else detail=impactCountdown(delay??iceContact[slot],0)
   return detail+' · '+result

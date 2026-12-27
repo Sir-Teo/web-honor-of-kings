@@ -15,6 +15,7 @@ import {commonActionLock,commonCooldown,smiteDamage} from './common.js'
 import {learnHint,learnLevel,maxRank,maxLevel} from './skill-order.js'
 import {skillCooldown,manaHint} from './skill-cooldown.js'
 import {frostDamage,iceCapacity} from './zhaojun.js'
+import {winterInterval,winterPulses,iceContact} from './zhaojun-timing.js'
 import {bladeSpeed} from './movement.js'
 import {bladeDamage,tempestDamage,bladeDashBonus,armorAttack,armorBlock} from './kaizer.js'
 import {ramDamage,magmaShield,tremorDamage} from './lian-po.js'
@@ -87,7 +88,8 @@ export function skillDetails(p,i,t){
     }
     case 152:{
       const damage=frostDamage(r,m,i)
-      return i===2?[value(damage,'per pulse'),Math.ceil(iceCapacity(p))+' shield']:[value(damage)]
+      return i===2?[value(damage,'per pulse'),Math.ceil(iceCapacity(p))+' shield',
+        'First pulse at '+iceContact[2]+'s','Up to '+winterPulses+' pulses at '+winterInterval+'s intervals']:[value(damage)]
     }
     case 193:{
       const attack=a+armorAttack(p,t)

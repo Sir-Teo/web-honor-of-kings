@@ -13,7 +13,8 @@ import {requestSkill} from '../web/skill-buffer.js'
 import {castAreas} from '../web/ground-aim.js'
 import {iceGuide,icePreview,iceCaption} from '../web/ice-forecast.js'
 import {frostDamage,iceBurstPower} from '../web/zhaojun.js'
-import {iceContact} from '../web/zhaojun-timing.js'
+import {iceContact,winterPulses,winterScan,winterInterval} from '../web/zhaojun-timing.js'
+import {skillDetails} from '../web/skill-details.js'
 import {frozenBonus} from '../web/common.js'
 
 const hero=id=>heroes.find(h=>h.id===id)
@@ -229,8 +230,21 @@ test('placement, damage and countdown follow the locked spell through release an
       if(n===frames-1)assert.match(current.hint,/0\.03s$/)
       step(1)
     }
-    assert.ok(!guide())
     close(a.max-a.hp,loss)
+    if(slot===2){
+      assert.equal(guide().hint,'Storm 0.5s · Up to 9 left')
+      assert.equal(iceCaption(guide().contacts[0]),'Pulse · −470 HP')
+      // Measure each pulse separately from health regeneration at 5s.
+      for(let n=9;n>0;n--){
+        step(14)
+        const hp=a.hp,hit=guide().contacts[0]
+        assert.equal(hit.left,n)
+        assert.equal(hit.hpLoss,470)
+        step(1)
+        close(hp-a.hp,hit.hpLoss)
+      }
+    }
+    assert.ok(!guide())
   }
 })
 
@@ -277,22 +291,110 @@ test('queued ice circles, range and shield burst follow the caster through a mov
 })
 
 test('untargetability is checked independently on the shield burst and opening storm scan',()=>{
-  for(const [until,label] of [[.2,'Burst + 1st · −1420 HP'],[.21,'1st hit · −470 HP'],[.7,'1st hit · −470 HP'],[.71,undefined]]){
+  for(const [until,label] of [[.2,'Burst + 1st · −1420 HP'],[.21,'1st hit · −470 HP'],[.7,'1st hit · −470 HP'],
+    [.71,'1st hit · −470 HP'],[5.61,undefined]]){
     const {g,u,a,aim,first,step}=setup()
     a.untargetableUntil=until
     const hit=first()
     assert.equal(hit&&iceCaption(hit),label)
     assert.ok(g.cast(u,2,aim))
     step(21)
-    close(a.max-a.hp,hit?.hpLoss??0)
+    close(a.max-a.hp,until>.7?0:hit.hpLoss)
+    if(until===.71){
+      close(hit.delay,.8)
+      step(3)
+      close(a.max-a.hp,hit.hpLoss)
+    }
   }
 })
 
-if(process.env.ICE_SWEEP)for(const slot of [0,1,2])test('ice placement, trail and damage across 720 routes for slot '+slot,()=>{
+test('Winter tracks different arrival times, Shroud and the last entry on scan 50',()=>{
+  const {g,u,a,b,c,aim,hidden,step}=setup()
+  hidden.delete(b)
+  hidden.delete(c)
+  Object.assign(u,{shield:0,combatUntil:10})
+  Object.assign(b,{untargetableUntil:.8,shroud:1})
+  c.untargetableUntil=5.6
+  const guide=()=>iceGuide(g,hidden)
+  const held=guide()
+  assert.deepEqual(skillDetails(u,2,0),['470 per pulse','1016 shield','First pulse at 0.7s','Up to 10 pulses at 0.5s intervals'])
+  assert.deepEqual(held.contacts.map(h=>h.left),[10,10,1])
+  assert.deepEqual(held.contacts.map(iceCaption),['1st hit · −470 HP','Shroud','5.6s · −470 HP'])
+  g.input.preview=null
+  assert.ok(g.cast(u,2,aim))
+  const frames=[21,24,168]
+  for(let n=0;n<168;n++){
+    const marks=guide().contacts
+    for(const [j,v] of [a,b,c].entries()){
+      const h=marks.find(h=>h.target===v)
+      if(frames[j]>168){assert.ok(!h);continue}
+      close(h.delay,(frames[j]-n)/tickRate)
+      if(frames[j]===n+1)frames[j]+=15
+    }
+    const hp=marks.map(h=>h.target.hp)
+    step(1)
+    for(const [k,h] of marks.entries())if(h.delay<.034)
+      close(hp[k]-h.target.hp,h.hpLoss||0)
+  }
+  assert.ok(!guide())
+  assert.equal(c.max-c.hp,470)
+})
+
+test('the shield burst slows a runner before storm entry and chill fades between scans',()=>{
+  for(const [offset,tick] of [[-5.2,30],[-4.7,27],[-4.5,24],[3.8,21]]){
+    const g=new Match(hero(152),{leadAim:true},null,heroes,null,'Standard',null,hero(166))
+    assert.ok(placeTargets(g,'solo','strafe'))
+    const [u,v]=g.heroes
+    for(let n=0;n<6;n++)g.tick(1/tickRate)
+    Object.assign(u,{x:50,y:49})
+    const {dx,dy,speed}=v.observed
+    const reach=iceContact[2]*speed-offset
+    const p={x:v.x+dx*reach,y:v.y+dy*reach},distance=dist(u,p)
+    const aim={x:(p.x-u.x)/distance,y:(p.y-u.y)/distance,distance}
+    Object.assign(g.input,{shape:shape(u.hero,2),preview:aim})
+    const hp=v.hp,held=iceGuide(g,new Set()),hit=held.contacts[0]
+    assert.ok(hit.burst&&hit.storm)
+    close(hit.delay,tick/tickRate)
+    assert.ok(!v.frostEnd)
+    g.input.preview=null
+    assert.ok(g.cast(u,2,aim))
+    for(let n=0;n<tick-1;n++)g.tick(1/tickRate)
+    close(dist(v,held.trails[0].p),0)
+    close(hp-v.hp,iceBurstPower(u))
+    assert.equal(iceGuide(g,new Set()).hint.split(' · ')[0],'Storm 0.03s')
+    g.tick(1/tickRate)
+    close(hp-v.hp,hit.hpLoss)
+  }
+})
+
+test('existing storm hits spend shields before later spells and respect same-tick release order',()=>{
+  for(const [slot,wait,shield,loss,total] of [
+    [0,12,500,300,770],[0,13,500,770,770],
+    [1,9,1000,540,540],[1,15,1000,600,1010],[2,15,1200,690,1160]
+  ]){
+    const {g,u,a,aim,first,step}=setup(slot)
+    Object.assign(u,{shield:0,combatUntil:10})
+    assert.ok(g.cast(u,2,aim))
+    step(wait)
+    if(slot===2)u.cd[2]=0
+    Object.assign(a,{shield,shieldUntil:5})
+    const hp=a.hp
+    close(first().hpLoss,loss)
+    assert.equal(a.shield,shield)
+    g.input.preview=null
+    assert.ok(g.cast(u,slot,aim))
+    step(iceContact[slot]*tickRate)
+    close(hp-a.hp,total)
+  }
+})
+
+if(process.env.ICE_SWEEP)for(const [slot,late] of [[0],[1],[2],[2,true]])test('ice placement, trail and damage across 720 routes for slot '+slot+(late?' with late entries':''),()=>{
   const mage=hero(152),spec=shape(mage,slot),delay=iceContact[slot]
-  let count=0,hits=0
+  const last=slot===2?delay+winterPulses*winterInterval-winterScan:delay
+  const offsets=late?[-9,-6.2,-5.1,-1,5.05]:[-spec.width-.05,-spec.width+.05,-1,spec.width-.05,spec.width+.05]
+  let count=0,hits=0,opening=0
   for(const [x,y] of [[52,48],[55,50]])for(const speed of [3.85,5.7,7.1])for(let j=0;j<24;j++)
-  for(const offset of [-spec.width-.05,-spec.width+.05,-1,spec.width-.05,spec.width+.05]){
+  for(const offset of offsets){
     const g=new Match(mage,{groupAim:true,leadAim:true,target:'absolute'})
     g.time=30
     g.wave=Infinity
@@ -308,11 +410,11 @@ if(process.env.ICE_SWEEP)for(const slot of [0,1,2])test('ice placement, trail an
     let marked=false,pred
     areaHighlights(g,spec,center,new Set(),v=>{if(v===a)marked=true},(v,p)=>{if(v===a)pred=p})
     Object.assign(g.input,{preview:aim,shape:spec})
-    const entry=icePreview(g,new Set()).find(h=>h.target===a)
+    const guide=iceGuide(g,new Set()),entry=guide.contacts.find(h=>h.target===a)
     g.input.preview=null
     assert.ok(g.cast(u,slot,aim))
     let hit=0
-    for(let n=1;n<=Math.round(delay*tickRate);n++){
+    for(let n=1;n<=Math.round(last*tickRate);n++){
       g.tick(1/tickRate)
       if(a.hp<5000){hit=n;break}
       travel(a,{x:dx,y:dy},speed/tickRate)
@@ -322,11 +424,14 @@ if(process.env.ICE_SWEEP)for(const slot of [0,1,2])test('ice placement, trail an
     assert.equal(!!hit,!!entry)
     if(hit){
       hits++
+      if(hit===Math.round(delay*tickRate))opening++
       close(dist(pred,a),0)
+      close(dist(guide.trails.find(h=>h.target===a).p,a),0)
       close(entry.hpLoss,5000-a.hp)
       close(entry.delay,hit/tickRate)
     }
   }
   assert.equal(count,720)
-  assert.equal(hits,[539,428,605][slot])
+  assert.equal(opening,late?527:[539,428,605][slot])
+  if(late)assert.equal(hits-opening,192)
 })

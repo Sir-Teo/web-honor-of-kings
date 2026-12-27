@@ -59,7 +59,7 @@ async function check(browser,width,height,slot){
     const c=CanvasRenderingContext2D.prototype,{fillText}=c
     window.labels=[]
     c.fillText=function(text,x,y,...args){
-      if(/^(0\.\d+s|Freeze [\d.]+s|Burst( \+ 1st)?|1st hit) · −\d+ HP$/.test(text))labels.push({text,x,y,half:Math.ceil(this.measureText(text).width/2)+5})
+      if(/^(0\.\d+s|Freeze [\d.]+s|Burst( \+ 1st)?|1st hit|Pulse) · −\d+ HP$/.test(text))labels.push({text,x,y,half:Math.ceil(this.measureText(text).width/2)+5})
       return fillText.call(this,text,x,y,...args)
     }
   },canvas)
@@ -148,6 +148,19 @@ async function check(browser,width,height,slot){
   assert.ok(last.includes(title+' 0.03s'),last)
   if(!slot)assert.ok((await sample()).every(m=>m.text.startsWith('0.03s')))
   if(process.env.CAPTURE)await p.screenshot({path:'.work/ice-last-'+width+'-'+slot+'.png'})
+  if(slot===2){
+    const pulses=await sample(1)
+    assert.equal(pulses.length,count)
+    assert.ok(pulses.every(m=>m.text.startsWith('Pulse · ')))
+    await checkLayout(pulses)
+    assert.ok((await hint()).includes('Storm 0.5s · Up to 9 left'))
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/winter-next-'+width+'.png'})
+    const final=await sample(134)
+    assert.equal(final.length,count)
+    assert.ok((await hint()).includes('Storm 0.03s · Last pulse'))
+    await checkLayout(final)
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/winter-final-'+width+'.png'})
+  }
   assert.deepEqual(await sample(1),[])
   assert.ok(!(await hint())?.includes(title+' 0.'))
   if(slot!==2){
