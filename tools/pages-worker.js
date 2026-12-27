@@ -7,12 +7,14 @@ const store='hok-assets-v1'
 const scope=new URL('./',self.location).href
 const index=scope+'index.html',listing=scope+'manifest.json'
 let manifest
+// A stalled entry fetch can hold up every tab waiting for the lobby.
+const updateOptions=()=>({cache:'no-cache',signal:self.AbortSignal?.timeout?.(10000)})
 
 self.addEventListener('install',()=>self.skipWaiting())
 // The first page opened before this worker existed. Fetch its manifest and
 // entry page here so that the same session already fills the cache.
 self.addEventListener('activate',e=>{
-  const response=fetch(index,{cache:'no-cache'})
+  const response=fetch(index,updateOptions())
   e.waitUntil(Promise.all([refresh(response),self.clients.claim()]))
 })
 
@@ -73,7 +75,13 @@ function refresh(page,allowRetry=true){
   const update=Promise.all([page.then(r=>r.clone()),previous])
     .then(async([entry,old])=>{
       if(!entry.ok)return old.files
-      const html=await entry.clone().text()
+      // A connection can drop after a successful status but before the
+      // HTML body finishes. The original response is then unreadable too.
+      const html=await entry.clone().text().catch(()=>null)
+      if(html===null){
+        fallback=old.page
+        return old.files
+      }
       const expected=revision(html)
       const key=expected&&keyFor('manifest.json',expected)
       // An unchanged page revision already has a verified local listing.
@@ -83,7 +91,7 @@ function refresh(page,allowRetry=true){
         return old.files
       }
       // Bound the extra work for an update on a connection that has stalled.
-      const options={cache:'no-cache',signal:self.AbortSignal?.timeout?.(10000)}
+      const options=updateOptions()
       const response=await fetch(listing,options).catch(()=>null)
       const files=await parseManifest(response?.clone())
       // Older pages lack the revision tag. They can still fill the asset
@@ -135,7 +143,7 @@ async function page(url){
   return (await opening).clone()
 }
 async function navigate(url){
-  const request=fetch(url,{cache:'no-cache'})
+  const request=fetch(url,updateOptions())
   const fallback=await refresh(request)
   if(fallback)return fallback
   try{
@@ -170,7 +178,7 @@ async function currentManifest(){
   // before deciding whether we need the shared retry.
   const files=await manifest
   if(files)return files
-  if(manifest===null)refresh(fetch(index,{cache:'no-cache'}),false)
+  if(manifest===null)refresh(fetch(index,updateOptions()),false)
   return manifest??=cachedVersion().then(version=>version.files)
 }
 // Use the normal byte check for pre-activation requests and the bundled

@@ -181,7 +181,7 @@ Use the filename from the link in the appropriate command.
 | Topic | Simulation | Browser |
 | --- | --- | --- |
 | [APK source records](assets.md#check-against-the-apk) | [apk-assets](../tests/apk-assets.test.js) | — |
-| [Servers and preview](testing.md#development-preview) | [server](../tests/server.test.js) · [pages-build](../tests/pages-build.test.js) · [warm-match](../tests/warm-match.test.js) | [dev-preview](../tests/dev-preview.cjs) · [pages-offline](../tests/pages-offline.cjs) |
+| [Servers and preview](testing.md#development-preview) | [server](../tests/server.test.js) · [pages-build](../tests/pages-build.test.js) · [warm-match](../tests/warm-match.test.js) | [dev-preview](../tests/dev-preview.cjs) · [pages-offline](../tests/pages-offline.cjs) · [pages-update](../tests/pages-update.cjs) |
 | [Guides and test runner](testing.md#simulation) | [bug-hunt-fixes](../tests/bug-hunt-fixes.test.js) · [documentation](../tests/documentation.test.js) · [test-runner](../tests/test-runner.test.js) | — |
 
 ## Standalone checks

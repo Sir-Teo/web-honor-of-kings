@@ -310,7 +310,7 @@ test('a stalled manifest cannot delay a navigation error or its cached lobby',{t
   assert.equal((await visit()).response.status,404)
 })
 
-test('a stalled update falls back when the manifest or startup download times out',{timeout:2000},async()=>{
+test('a stalled update falls back during navigation, manifest and startup downloads',{timeout:2000},async()=>{
   const files={'manifest.json':await listed({'first.js':'first'}),'first.js':'first'}
   const {net,visit,request}=worker(files)
   const old=files['index.html']=lobbyPage(files['manifest.json'],'first.js')
@@ -325,12 +325,36 @@ test('a stalled update falls back when the manifest or startup download times ou
     if(signal.aborted)stop()
     else signal.addEventListener('abort',stop,{once:true})
   })
+  const updated=files['index.html']
+  files['index.html']=stall
+  assert.equal((await visit()).text,old)
+  files['index.html']=updated
   files['manifest.json']=stall
   assert.equal((await visit()).text,old)
   files['manifest.json']=next
   files['next.js']=stall
   assert.equal((await visit()).text,old)
-  assert.equal(aborted,2)
+  assert.equal(aborted,3)
+  files['next.js']='next'
+  assert.equal((await visit()).text,updated)
+})
+
+test('an interrupted HTML response after the headers reopens the saved page',async()=>{
+  const files={'manifest.json':await listed({'first.js':'first'}),'first.js':'first'}
+  const {visit,request,net}=worker(files)
+  const old=files['index.html']=lobbyPage(files['manifest.json'],'first.js')
+  await visit()
+  await request('first.js')
+  files['index.html']=()=>new Response(new ReadableStream({
+    start(stream){
+      stream.enqueue(new TextEncoder().encode('<head>'))
+      setImmediate(()=>stream.error(new TypeError('connection lost')))
+    }
+  }))
+  assert.equal((await visit()).text,old)
+  net.online=false
+  assert.equal((await visit()).text,old)
+  assert.equal((await request('first.js')).text,'first')
 })
 
 test('concurrent lobby URLs use the working version during a broken update and recover on retry',async()=>{
