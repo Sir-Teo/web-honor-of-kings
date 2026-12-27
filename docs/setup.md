@@ -56,6 +56,8 @@ Try **Winter Is Here** or Garuda’s **Arrows of Gold** to practice leaving a da
 
 Select **Then attack** (**A**) to have the enemy try one basic attack after the skill. **ATK** appears during recovery. Stay visible and in range. The enemy can use the skill’s dash or enhanced attack but won’t chase you or switch targets. A stun during recovery cancels the attempt. With Repeat on, the six-second interval still starts at the cast.
 
+The menu shows how much closer to move for targeted casts, Dian Wei’s stomp and selected enhanced attacks. For a cleave drill, choose Dian Wei as the enemy, select **Holding On to Sanity** and turn on **Then attack**. From the starting position, walk 0.4 units toward him during the countdown. Flash away when **Cleave** appears. With **No cooldown** on, aim Flash back into the circle to see when it becomes safe to return.
+
 For a melee drill, play Consort Yu against Arthur in Mid Lane. Choose **Valiant Charge** and **Then attack**. Watch for **Guard** on **Protecting Winds**, then cast before the sword lands. Check **Recent hits** to see how much damage got through.
 
 For a block drill, play Wukong against Daji and choose **Strike a Pose**. Tap **Protective Shroud** when its button reads **Block**. Check **Practice → Damage → Recent hits → Taken** for the result. Turn on **No cooldown** for your hero to practice on every repeat.

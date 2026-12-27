@@ -1,5 +1,5 @@
 import {art,skillIcon,skillImage} from './heroes.js'
-import {castAim,castInterval,drillItems as items,startEnemyCast} from './practice-cast.js'
+import {castAim,drillRange,castInterval,drillItems as items,startEnemyCast} from './practice-cast.js'
 import {dist} from './kits.js'
 import {phantomRadius,impactRadius,impactDelay,impactSlowRate} from './defensive-actives.js'
 import {tenthsLeft} from './match-clock.js'
@@ -43,7 +43,8 @@ export function enemyCastMenu(dialog,g,resume,back){
       'For 3s, the enemy reflects up to 35% of HP lost as true damage. Distance reduces the amount.':phantom?
       `The enemy trades HP for a shield. Four magic pulses hit within ${radius} units, one per second.`:item?
       `${Math.round(impactSlowRate(u,i===1351)*100)}% slow within ${radius} units. Magic damage and a freeze after ${impactDelay}s.`:hero.skills[i][2]
-    menu.querySelector('.castNotes small').textContent=!ready?(item?'Revive both heroes first.':'Revive both heroes and learn this skill first.'):
+    const note=menu.querySelector('.castNotes small')
+    note.textContent=!ready?(item?'Revive both heroes first.':'Revive both heroes and learn this skill first.'):
       kind==='counter'?'Attack while Reflect is visible, then check Recent hits.':
       item?(dist(g.player,u)>radius?'Move closer to enter the ring.':g.player.common==='flash'?
         'You are in range. Walk or use Flash to escape.':phantom?'Leave the ring before the next pulse.':'You are in range. Leave the ring before it freezes.'):
@@ -52,7 +53,14 @@ export function enemyCastMenu(dialog,g,resume,back){
       hero.id===142&&i===2?(fixed.checked?'Holds the beam on your starting spot.':'Steers the beam toward you while you stay in sight.'):
       fixed.checked?'Aims at the spot where you start, even if you move away.':
       'Aims at you when the timer ends. Stay in sight.'
-    if(ready&&attack.checked)menu.querySelector('.castNotes small').textContent+=' One basic attack follows if in range.'
+    const range=ready&&drillRange(g,i,attack.checked)
+    if(range){
+      const {action,reach,closer}=range
+      const advice=closer?'Move '+closer+' '+(closer===1?'unit':'units')+' closer.':'Stay in range.'
+      note.textContent=action+' range '+reach+' · '+advice
+      if(kind==='target')note.textContent+=' Stay visible.'
+    }
+    if(ready&&attack.checked)note.textContent+=' The enemy tries one basic attack.'
     begin.disabled=!ready
     begin.textContent=d?'Restart cast':'Start cast'
   }

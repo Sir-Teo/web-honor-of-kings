@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {startEnemyCast} from '../web/practice-cast.js'
+import {startEnemyCast,drillRange} from '../web/practice-cast.js'
 import {practiceCommand,practiceTeleport,changePracticeHero,placeTargets} from '../web/practice.js'
 import {tickRate} from '../web/match-clock.js'
 
@@ -224,4 +224,30 @@ test('a drill cannot borrow Pure Sky’s control exception, and a follow-up wait
   assert.ok(p.frozen>g.time)
   assert.equal(u.attackAt,g.time)
   assert.ok(!g.practice.enemyCast.follow)
+})
+
+test('the enemy drill measures real cast and enhanced attack reach without moving either hero',()=>{
+  for(const [id,i,attack,action,reach] of [[129,0,true,'Cleave',5.3],[129,1,false,'Stomp',4.2],
+      [129,2,true,'Cast',8],[167,0,true,'Staff',7],[167,2,true,'Staff',7],[109,1,false,'Cast',8],
+      [109,2,true,'Cast',9],[174,2,false,'Cast',12],[166,2,false,'Cast',9]]){
+    const {g,p,u}=scene(id)
+    Object.assign(u,{x:50,y:50,revealed:1})
+    Object.assign(p,{x:50+reach+.36,y:50})
+    assert.deepEqual(drillRange(g,i,attack),{action,reach,closer:.4})
+    assert.equal(p.x,50+reach+.36)
+    p.x-=.4
+    assert.equal(drillRange(g,i,attack).closer,0)
+    Object.assign(u,{revealed:0,hiddenUntil:2})
+    assert.ok(!drillRange(g,i,attack))
+  }
+  const {g,u,p,step}=scene(129)
+  assert.equal(drillRange(g,0,true).closer,.4)
+  assert.ok(!drillRange(g,0,false))
+  assert.ok(startEnemyCast(g,0,false,false,true))
+  p.x+=.3;p.y-=.3
+  assert.equal(drillRange(g,0,true).closer,0)
+  step(31)
+  assert.ok(u.dianMotion.cleave)
+  assert.ok(!drillRange(scene(167).g,1,true))
+  assert.ok(!drillRange(scene(167).g,1351,true))
 })

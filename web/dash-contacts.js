@@ -1,6 +1,6 @@
 import {advanceTime,tickRate} from './match-clock.js'
 import {inSight} from './vision.js'
-import {leapBox,stompRadius,dianPoint} from './dian-motion.js'
+import {leapBox,stompRadius,cleaveRadius,dianPoint} from './dian-motion.js'
 import {coversStrike} from './strike-shapes.js'
 import {sweepPoint,sweepStrip} from './dash-sweep.js'
 import {chase,cloudStrips} from './ying-timing.js'
@@ -56,6 +56,16 @@ export function dianPath(g,job,h){
   const {u}=job,{area,slot,power,seen,until}=source
   if(u.team===h.team||!u.hp||u.retired||job.life!==u.life||seen.has(h)||
      g.concealed(u,h.team)||!inSight(g,u,h.team,h))return
+  const melee=slot===0
+  let visibleLock
+  if(source.lock){
+    const {lostTarget,cleave}=source.lock,{shot}=cleave,v=shot.v
+    if(lostTarget||u.stun>g.time||!v.hp||v.life!==shot.life||g.concealed(v,h.team))return
+    // Flash into brush can break the primary lock. Bystanders moving
+    // into cover cannot change the visibility of the marked unit.
+    if(v===h)visibleLock=p=>!g.concealed(p===h?h:Object.assign(Object.create(h),p),u.team)
+    else if(g.concealed(v,u.team))return
+  }
   const first=Math.max(1,Math.ceil((job.at-g.time)*tickRate-1e-8))
   const frames=[]
   let origin=source.center||area?.center
@@ -67,20 +77,26 @@ export function dianPath(g,job,h){
     origin??=point
     // Physical immunity prevents a stomp contact entirely. On expiry
     // the same hero may still enter a later scan. Fury deals true damage.
-    if(!area&&h.immune>at)continue
+    // A cleave spends its one contact even against a physical guard.
+    if(slot===1&&h.immune>at)continue
     if(area)frames.push({at,n,origin,point,v:area.dir,...leapBox})
     else{
       const x=h.x-origin.x,y=h.y-origin.y,d=Math.hypot(x,y)
       const v=d?{x:y/d,y:-x/d}:{x:1,y:0}
-      frames.push({at,n,origin,point,v,radius:stompRadius,cos:-1})
+      frames.push({at,n,origin,point,v,radius:melee?cleaveRadius:stompRadius,cos:-1})
     }
   }
-  if(frames.length)return {u,slot,power,source,frames,name:u.hero.skills[slot][0],pure:!!area,requiresContact:!area}
+  if(frames.length)return {u,slot,power,source,frames,melee,visibleLock,
+    name:melee?'Cleave':u.hero.skills[slot][0],pure:!!area,requiresContact:!area}
 }
 
 // An untargetable body can still enter a later box. Immunity and spell
 // shields instead consume the contact, even when no damage gets through.
 export function dashContact(path,h,point=h){
-  for(const f of path.frames)
-    if(!(h.untargetableUntil>f.at)&&coversStrike(f,f.origin,f.v,point))return f
+  if(path.visibleLock&&!path.visibleLock(point))return
+  for(const f of path.frames){
+    if(h.untargetableUntil>f.at||!coversStrike(f,f.origin,f.v,point))continue
+    if(path.melee&&h.immune>f.at)return
+    return f
+  }
 }

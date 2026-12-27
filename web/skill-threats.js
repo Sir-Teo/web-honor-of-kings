@@ -145,12 +145,16 @@ export function skillThreats(g,h,add){
     if(u.mechSpin)spinThreats(g,u,h,horizon,add)
   }
   if(hammer)spinThreats(g,hammer,h,horizon,add)
+  // Cleave enqueues a basic hit. Skills such as Outburst can trigger
+  // Shroud on the same tick before the match resolves those shots.
+  let cleaves
   if(hasDian)for(const job of g.queue){
     const path=dianPath(g,job,h)
     const frame=path&&dashContact(path,h)
     if(!frame)continue
     const {u,source,slot,power,pure,requiresContact}=path
-    add({at:frame.at,u,source,slot,power,pure,requiresContact,grantsFury:pure,spell:true,attackPoint:frame.point})
+    if(path.melee)(cleaves??=[]).push({at:frame.at,u,source,power,melee:true,requiresContact,attackPoint:frame.point})
+    else add({at:frame.at,u,source,slot,power,pure,requiresContact,grantsFury:pure,spell:true,attackPoint:frame.point})
   }
   // Angela's queued pulses precede projectile flight. Project the
   // current facing only, with a fresh check after every turn or Stop.
@@ -310,4 +314,5 @@ export function skillThreats(g,h,add){
     const contact=shotContact(g,p,false)
     if(contact&&exposedToShot(h,contact))hit(p,contact.wait,p.damage,2,{stun:contact.first===h})
   }
+  if(cleaves)for(const hit of cleaves)add(hit)
 }

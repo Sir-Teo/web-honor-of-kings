@@ -14,6 +14,7 @@ export const leapForward=fury.forward/1000
 const lift=fury.lift/1000,dash=fury.dash/1000
 
 export const cleaveTime=cleave.contact/1000
+export const cleaveActive=cleave.active/1000
 export const cleaveRadius=cleave.radius/1000
 export const cleaveForward=cleave.forward/1000
 export const previewRush=dianWeiActions.rush/1000

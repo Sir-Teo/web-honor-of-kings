@@ -12,7 +12,7 @@ import {clearDread} from './garuda.js'
 import {open} from './nav.js'
 import {destination} from './lu-bu.js'
 import {swingRelease} from './attack-motion.js'
-import {cleaveForward,cleaveRadius,stompTime,stompWave,leapStart,leapTime,cleaveTime,dianPoint,
+import {cleaveForward,cleaveRadius,cleaveActive,stompTime,stompWave,leapStart,leapTime,cleaveTime,dianPoint,
   stompRadius,stompShock,leapImpact,leapHit,leapWidth,leapDepth,leapBox,leapForward,leapRetreat,leapOffset} from './dian-motion.js'
 
 const unit=e=>e.kind!=='base'&&e.kind!=='tower'
@@ -180,24 +180,34 @@ export function beginCleave(g,u,v,shot){
   swingRelease(u,at)
   // A point-blank strike holds its footing through contact. During a
   // charge the axe lands while the hero is still travelling.
-  const center=cleaveCenter(motion,v)
+  const center=cleaveCenter(motion,v),sweep=u.lastStrike?.sweep
   motion.cleave={at,center,shot}
-  g.later(u,cleaveTime,()=>{
+  // The lock only controls release. Once the axe lands, the circle
+  // keeps checking new arrivals independently of the charge or target.
+  const field={kind:'dian',slot:0,power:shot.damage,center,until:at+cleaveActive,seen:new Set(),lock:motion}
+  function impact(){
     motion.cleave=null
+    field.lock=null
     if(!u.hp||u.stun>g.time||motion.lostTarget||v.life!==shot.life||!v.hp||g.concealed(v,u.team))return
-    const fx=g.effect('ring',center,center,'#ffc071',action.active/1000,cleaveRadius)
+    const fx=g.effect('ring',center,center,'#ffc071',cleaveActive,cleaveRadius)
     fx.start=at
     fx.dian='cleave'
-    contactField(g,u,center,cleaveRadius,at+action.active/1000,e=>e===v||unit(e),e=>{
+    if(sweep?.kind==='cleave')sweep.field=field
+    contactField(g,u,center,cleaveRadius,field.until,e=>e===v||unit(e),e=>{
       g.shots.push({...shot,x:e.x,y:e.y,v:e,life:e.life})
-    })
-  })
+    },field)
+  }
+  impact.field=field
+  g.later(u,cleaveTime,impact)
 }
 
 export function advanceDian(g,u){
   const motion=u.dianMotion
   const {until,cleaveTarget}=motion
   if(cleaveTarget&&(!u.hp||u.stun>g.time)){
+    // The contact job can outlive a short stun. Cancel its lock along
+    // with the interrupted movement, but leave released circles alone.
+    if(motion.cleave)motion.lostTarget=true
     if(!open(u.x,u.y))Object.assign(u,motion.safe??motion.start)
     u.dianMotion=null
     return

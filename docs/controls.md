@@ -666,6 +666,10 @@ When a visible enemy releases **Burst Ram**, **Thunderblaze** or **Cloudchaser**
 
 Against a visible Dian Wei, **Leap of Fury** marks a rectangle ahead of his landing. **Outburst** marks a circle around him until the stomp lands. The circle then stays in place. Both attacks can catch you for 0.2 seconds after the first check. Aim Flash to test the destination even after the axe lands. Each attack can hit you only once. Wukong can block either attack. Consort Yu can avoid the stomp with Protecting Winds, but the leap still deals true damage.
 
+**Cleave** is the enhanced basic attack after **Holding On to Sanity**. The axe hits after 100 ms and can catch new enemies for 300 ms. Each enemy can take one hit. The circle stays in place when Dian Wei finishes charging. Hold Attack as Dian Wei to see which bystanders can still be hit. When facing him, use Protecting Winds to guard it. Wukong’s Shroud only blocks skills.
+
+While aiming Flash, a red outline also marks a dangerous landing even when your current position is safe. Turn until the landing clears the attack.
+
 For **Soul Impact** and **Oak Bolt**, the red outline shows everywhere the visible shot can still hit. The pale line marks its leading edge. The timer assumes you stand still. If you see teal chevrons, walk in that direction to clear the side or the far end. Amber chevrons mean you can avoid one of two crossing shots. A timer without chevrons means the guide found no walking escape.
 
 The warning starts when your team sees the projectile. An enemy winding up a shot can still turn it with Flash. At point-blank range the first visible frame may already be the hit. Practice against Daji or Consort Yu using **Practice → Enemy cast → Skill 1**. Turn on **Fix aim here** to practice moving toward the edge during the windup.

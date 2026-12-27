@@ -788,7 +788,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   const hudElements=[...root.querySelectorAll('#allies,#allyPeek,#score,#summon,#portal,#vote,#announcement')]
   if(game.replay)hudElements.push(...root.querySelectorAll(
     '.watchTeam,.watchDeck,.watchScore,.watchClock,.watchFeed,.watchVision,.watchPin,.watchExit,[data-layer=mini]'))
-  const aimElements=[...root.querySelectorAll('#cancelCast,#aimInset')]
+  const aimElements=[...root.querySelectorAll('#cancelCast,#aimInset,#skillWheel')]
+  let wheelBounds
   let shopRight=0,shopBottom=0,strip,scoreBounds,hudBounds=[],numberBounds=[],numberElements=[],touchButtons=[],barControls=[],aimBounds=[]
   const structureBars=[],heroBars=[]
   let castReport,holdMeters=[],hudMoved=false
@@ -820,7 +821,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     enemyHud?.measure(hudBounds)
     // A skill drag reveals Cancel and sometimes a distant aim preview.
     // Measure them on visibility/size changes, never on every draw.
-    aimBounds=aimElements.filter(el=>!el.hidden).map(el=>el.getBoundingClientRect())
+    wheelBounds=null
+    aimBounds=aimElements.filter(el=>!el.hidden).map(el=>{
+      const rect=el.getBoundingClientRect()
+      if(el.id==='skillWheel')wheelBounds=rect
+      return rect
+    })
     aimBounds.sort((a,b)=>a.top-b.top)
     hudBounds.push(...aimBounds)
     const detail=root.querySelector('#announcement small')
@@ -1288,7 +1294,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     defenseCache.aiming=aiming
     defenseCache.tower=active&&warn?towerDanger(game,flashPoint,leap):undefined
     defenseCache.pit=active&&warn?riverWarning(game,flashPoint):undefined
-    defenseCache.dash=active&&warn&&hasDash?dashDanger(game,player):undefined
+    defenseCache.dash=active&&warn&&hasDash?dashDanger(game,player,undefined,flashPoint):undefined
     defenseCache.piercing=active&&warn?piercingDanger(game,player):undefined
     defenseCache.meteor=active&&warn&&hasFan?meteorWarning(game,player):undefined
     defenseCache.fan=active&&warn&&hasFan?fanDanger(game,player):undefined
@@ -1330,9 +1336,17 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const extra=urgent&&timer?ctx.measureText(timer).width+6+chip:0
       const margin=(ctx.measureText(label).width+icon+extra)/2+8
       const right=w>h&&py>h*.36?w-Math.min(176,w*.24):w
-      const x=Math.max(margin,Math.min(right-margin,px))
+      let x=Math.max(margin,Math.min(right-margin,px))
       const first=Math.min(h-8,top+size)
       if(top+size<=h-8||top===start){
+        // A wheel near the bottom edge leaves no row below it. Keep
+        // the warning alongside it, on the side nearest the hero.
+        const wheel=wheelBounds
+        if(wheel&&first+4>wheel.top&&first-size-3<wheel.bottom&&x-margin<wheel.right&&x+margin>wheel.left){
+          const before=wheel.left-margin,after=wheel.right+margin
+          if(before>=margin&&(after>right-margin||x-before<=after-x))x=before
+          else if(after<=right-margin)x=after
+        }
         // The touch caption can occupy the row under the hero. Slide
         // the whole stack below it using the cached control rectangles.
         const left=x-margin,rightEdge=x+margin
@@ -1377,7 +1391,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       ctx.restore()
     }
     if(threats.dash){
-      for(const hit of threats.dash.hits){
+      const {hits,landing}=threats.dash
+      if(landing&&!hits.some(hit=>hit.path===landing.path))drawDashWarning(ctx,screen,s,aspect,landing)
+      for(const hit of hits){
         drawDashWarning(ctx,screen,s,aspect,hit)
         labels.push(hit.path.name+' · '+impactCountdown(hit.at,t))
       }
@@ -3854,7 +3870,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const color=state==='clear'?'#93ffe2':state==='partial'?'#ffd282':'#ff9987'
       ring(...screen(point),s,color,2)
       // Keep the label beyond the tip when aiming up through our HP bar.
-      const [,y]=hudPoint(point),[,py]=hudPoint(player)
+      const [x,y]=hudPoint(point),[,py]=hudPoint(player)
+      // Preserve the landing ring when the preferred row is occupied.
+      occupied.push({left:x-s-2,right:x+s+2,top:y-s*aspect-2,bottom:y+s*aspect+2})
       const offset=y<py-s&&y>56?-Math.max(44,2*s):1.4*s
       for(const text of landingPlan.labels)groundLabel(point,text,color,offset)
     }

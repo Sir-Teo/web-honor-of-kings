@@ -29,7 +29,7 @@ import {boltPower,boltShield,landingPower} from './millennium-echo.js'
 import {garudaDamage,wingShield,featherSlow} from './garuda.js'
 import {pulsesLeft} from './beam.js'
 import {beamShield,cinderSlow,flameDamage} from './angela.js'
-import {cleaveTime,stompTime,leapHit} from './dian-motion.js'
+import {cleaveTime,cleaveActive,stompTime,leapHit} from './dian-motion.js'
 import {dianCastPreview,dianSlow,outburstBase,outburstRate} from './dian-wei.js'
 import {mechDamage,mechShield,mechSlow} from './liu-shan.js'
 import {hammerDamage,hammerBonus,hammerSlow,spinShield} from './wuyan.js'
@@ -136,7 +136,7 @@ export function skillDetails(p,i,t){
     detail.push(value(power,['extra damage','damage','true damage'][i]))
     if(gained)detail.push('Includes +'+gained+' Rage')
     if(i)detail.push(contact(i===1?stompTime:leapHit),percent(dianSlow(i,r))+' slow')
-    else detail.push(contact(cleaveTime,'cleave after Attack'))
+    else detail.push(contact(cleaveTime,'cleave after Attack'),Math.round(cleaveActive*1000)+' ms active · Once per enemy')
     if(i===1)detail.push(...outburstDetails(p,t,1))
   }
   if(h.id===114){

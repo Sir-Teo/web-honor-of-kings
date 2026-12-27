@@ -163,6 +163,7 @@ test('Dian Wei previews all three skills after clearing Dread, stun and slows wi
       u.ranks[i]=rank
       assert.equal(parseInt(details[0]),Math.round(dianDamage(u,i,g.time)))
       if(i)assert.ok(details.includes((i===1?20+5*rank:15+15*rank)+'% slow'))
+      else assert.match(details.join(' · '),/100 ms to cleave after Attack · 300 ms active · Once per enemy/)
     }
   }
 })

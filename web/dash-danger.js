@@ -29,9 +29,11 @@ function impacts(h,paths,point){
   // Movement contacts precede Cloudchaser's scheduled slash. Shroud
   // consumes one skill, then protects every hit inside its guard window.
   let guard=h.invulnerable,shroud=h.shroud
-  return hits.sort((a,b)=>a.at-b.at||a.path.slot-b.path.slot).filter(({path,at})=>{
+  // Cleave queues basic hits after skill contacts on the same tick.
+  const order=path=>path.melee?3:path.slot
+  return hits.sort((a,b)=>a.at-b.at||order(a.path)-order(b.path)).filter(({path,at})=>{
     if(guard>at)return false
-    if(shroud>at){
+    if(!path.melee&&shroud>at){
       shroud=0;guard=shroudGuardEnd(at)
       return false
     }
@@ -75,14 +77,19 @@ function escape(g,h,paths,first,dt){
   return exit
 }
 
-export function dashDanger(g,h,dt){
+export function dashDanger(g,h,dt,flashPoint){
   if(g.replay||g.winner!=null||!h.hp||h.teleportGuards||g.practice?.guard.has(h)||
      dt==null&&g.settings.shotWarnings===false)return
   const paths=incoming(g,h,dt)
   if(!paths.length)return
   const hits=impacts(h,paths,h)
-  if(!hits.length||h.recall&&h.recall<hits[0].at-1e-8)return
-  return {hits,exit:escape(g,h,paths,hits[0],dt)}
+  if(hits.length&&h.recall&&h.recall<hits[0].at-1e-8)hits.length=0
+  // Outline a hazard at the landing even if we are currently safe.
+  // Flash has its own caption and replaces the walking arrow.
+  if(flashPoint){
+    const [landing]=impacts(h,paths,flashPoint)
+    if(hits.length||landing)return {hits,landing}
+  }else if(hits.length)return {hits,exit:escape(g,h,paths,hits[0],dt)}
 }
 
 // A Flash keeps the same one-hit history. A body already struck by

@@ -254,3 +254,23 @@ test('a defender beside a moving minion stays marked only while the committed sp
     assert.equal(tower.focus===u,inside,label)
   }
 })
+
+test('the held cleave shows its fixed circle and marks only unhit bystanders until the last scan',()=>{
+  const {g,u,v,a,b}=setup(129)
+  u.empowered=1
+  g.input.attack=true
+  b.y=55
+  g.attack(u,v)
+  const first=guide(g)
+  assert.equal(first.radius,4)
+  assert.ok(marked(g,a)&&!marked(g,b))
+  for(let j=0;j<10;j++)g.tick(1/30)
+  assert.ok(a.hp<a.max&&!marked(g,a))
+  b.y=51
+  assert.deepEqual(guide(g),first)
+  assert.ok(marked(g,b)&&!marked(g,b,new Set([b])))
+  g.tick(1/30)
+  assert.ok(b.hp<b.max)
+  // Holding Attack now previews the next ordinary axe swing.
+  assert.equal(guide(g).name,'line')
+})

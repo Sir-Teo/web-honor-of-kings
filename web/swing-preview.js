@@ -109,9 +109,14 @@ export function swingPreview(g,u,v,strike,hidden){
   const plan=strike?strike.sweep:swingPlan(u,v,t)
   if(!plan)return
   if(strike){
-    // The primary marker may linger after the hit. The footprint ends
-    // when the attack connects, is interrupted or loses its lock.
-    if(plan.kind==='slam'&&!u.mechJump||plan.kind==='cleave'&&!u.dianMotion?.cleave||
+    // Cleave stays fixed after impact. Only show bystanders that can
+    // still enter on a future tick, even after the charge has ended.
+    if(plan.kind==='cleave'){
+      if(plan.field){
+        if(impactTime(t,0)+1e-8>=plan.field.until)return
+      }else if(!u.dianMotion?.cleave||u.dianMotion.lostTarget)return
+    }
+    if(plan.kind==='slam'&&!u.mechJump||
       (plan.kind==='punch'||plan.kind==='thunder')&&!u.thunderWindup)return
     if(plan.kind==='punch'&&dist(u,v)>punchReach(u.thunderWindup.enhanced))return
     if(plan.kind==='arc'||plan.kind==='hammer'){
@@ -120,9 +125,8 @@ export function swingPreview(g,u,v,strike,hidden){
       // Blade Tempest requires full reach at landing before it queues the swing.
       if(u.tempestDash?.shot?.v===v&&dist(origin,v)>u.range)return
     }
-    if(plan.kind==='cleave'&&u.dianMotion?.lostTarget)return
   }
-  const targets=swingTargets(g,u,v,plan,hidden).filter(e=>e!==v)
+  const targets=swingTargets(g,u,v,plan,hidden).filter(e=>e!==v&&!plan.field?.seen.has(e))
   return {plan,targets}
 }
 

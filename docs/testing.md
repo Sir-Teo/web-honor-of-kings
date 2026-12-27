@@ -217,7 +217,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Mana shortfalls during aim and inspection, cooldown expiry before mana recovery, cast rejection, retry and the delayed ready effect | `node --test tests/skill-tip.test.js`, `node tests/skill-mana.cjs`, `WEBGL=1 node tests/skill-mana.cjs` |
 | Free follow-up countdowns, last arrow, queued cast expiry, early cleanse and lifting after a cooldown reset | `node --test tests/recast.test.js tests/skill-form.test.js tests/skill-buffer.test.js`, `node tests/recast-input.cjs`, `WEBGL=1 node tests/recast-input.cjs` |
 | Queued skills, release timing and cancellation | `node tests/skill-buffer.cjs`, `node tests/skill-modes.cjs`, `node tests/skill-wait.cjs` |
-| Enemy cast timing, aim, repeat, interruptions and a Shroud block in Recent hits | `node --test tests/practice-cast.test.js`, `node tests/practice-cast.cjs` |
+| Enemy cast range, timing, aim, repeat, interruptions and a Shroud block in Recent hits | `node --test tests/practice-cast.test.js`, `node tests/practice-cast.cjs` |
 | Practice speed, single ticks, quick taps between draws, two-finger input and projectile release | `node --test tests/match-clock.test.js`, `node tests/practice-speed.cjs` |
 | Recent practice hits, shields, immunity and damage filters | `node --test tests/practice.test.js tests/combat-text.test.js`, `node tests/practice-hits.cjs`, `node tests/combat-text.cjs` |
 | Lead moving targets, patrols, coverage and predicted freeze damage | `node --test tests/lead-aim.test.js` and `node tests/lead-aim.cjs` |
@@ -231,7 +231,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Xiao Qiao’s combo, returning fan, hostile whirlwind, reduced motion and meteor impacts | `node tests/xiao-qiao.cjs`, `node tests/fan-motion.cjs`, `node tests/meteor-storm.cjs` |
 | First meteor damage, four-hit counter, incoming warning and Shroud timing | `node tests/meteor-guard.cjs` |
 | Excalibur tracking, Flash into brush, Shroud, seal timing and burn limits | `node --test tests/excalibur-danger.test.js`, `node tests/excalibur-danger.cjs` |
-| Burst Ram, Thunderblaze, Cloudchaser, Leap of Fury and Outburst warnings, walking exits, Flash and Shroud | `node --test tests/dash-danger.test.js tests/dian-danger.test.js`, `node tests/flash-danger.cjs`, `node tests/dash-danger.cjs`, `WEBGL=1 node tests/dash-danger.cjs` |
+| Burst Ram, Thunderblaze, Cloudchaser, Cleave, Leap of Fury and Outburst warnings, walking exits, Flash and Shroud | `node --test tests/dash-danger.test.js tests/dian-danger.test.js`, `node tests/flash-danger.cjs`, `node tests/dash-danger.cjs`, `WEBGL=1 node tests/dash-danger.cjs` |
 | Soul Impact and Oak Bolt warnings, crossing shots, Shroud and walking exits | `node --test tests/piercing-danger.test.js`, `node tests/piercing-danger.cjs` |
 | Blossoming Fan against moving heroes and soldiers, return timing and Smart Flash | `node --test tests/fan-lead.test.js` and `node tests/fan-lead.cjs` |
 | Blossoming Fan, walking guides, bot steering, Flash, split hits and dodges | `node --test tests/fan-danger.test.js`, `node tests/fan-danger.cjs` |
@@ -240,7 +240,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Hurricane Hammer and Take It for a Spin, dash previews, escape routes and defensive casts | `node --test tests/spin-danger.test.js`, `node tests/spin-danger.cjs` |
 | Flash against melee attacks, lunges, Robo Smash, slams and overlapping spin pulses | `node --test tests/flash-landing.test.js` and `node tests/flash-landing.cjs` |
 | Wall collisions, distance readouts and blocked Flash attempts | `node --test tests/dash.test.js`, `node tests/collision.cjs` and `node tests/flash.cjs` |
-| Flash landings against 11 spells, overlapping warnings, repeat hits and bot escapes | `node --test tests/flash-danger.test.js` and `node tests/flash-danger.cjs` |
+| Flash landings, late cleave contacts, overlapping warnings, repeat hits and bot escapes | `node --test tests/flash-danger.test.js`, `node tests/flash-danger.cjs`, `WEBGL=1 node tests/flash-danger.cjs` |
 | Nine ground attack countdowns, full and partial dodges, walls, reaction times and interrupted casts | `node --test tests/ground-danger.test.js`, `node tests/ground-danger.cjs` |
 | Winter Is Here and Arrows of Gold, overlapping fields, defensive skills and bot routes | `node --test tests/pulse-fields.test.js`, `node tests/pulse-fields.cjs` |
 | Angela’s beam, pulse damage, safe exits, Shroud and fixed Practice aim | `node --test tests/beam-danger.test.js tests/bot-beam.test.js`, `node tests/beam-danger.cjs` |

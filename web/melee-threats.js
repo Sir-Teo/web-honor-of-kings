@@ -6,7 +6,6 @@ import {targetable} from './targeting.js'
 import {impactTime} from './match-clock.js'
 import {arcPower,isolatedPower,meleeNeighbors,swingActive,swingInReach} from './melee.js'
 import {meleeArea} from './melee-area.js'
-import {cleaveRadius} from './dian-motion.js'
 import {enhancedDamage,punchReach,punchSweep} from './devara.js'
 
 // A primary lock must survive until contact, even to hit somebody else
@@ -77,12 +76,6 @@ export function pendingMelee(g,h,add,body=h){
     }
     const dash=u.tempestDash
     if(dash?.shot&&dash.life===u.life&&u.action==='Spell2_1')swingThreat(g,h,dash.shot,add,body)
-    const motion=u.dianMotion,cleave=motion?.cleave
-    if(cleave&&!(u.stun>g.time)&&!motion.lostTarget&&motion.life===u.life&&dist(cleave.center,body)<=cleaveRadius+1e-8){
-      const {shot}=cleave,v=shot.v
-      if(v.hp&&v.life===shot.life&&!g.concealed(u,h.team)&&!g.concealed(v===h?body:v,u.team)&&!g.concealed(v,h.team))
-        add({at:impactTime(g.time,cleave.at-g.time),u,power:shot.damage,source:shot,melee:true})
-    }
     const a=u.thunderWindup
     const lock=a?.v===h?body:a?.v
     if(!a?.melee||!a.v.hp||a.life!==a.v.life||u.stun>g.time||u.action!==a.action||
@@ -104,7 +97,7 @@ export function pendingMelee(g,h,add,body=h){
 // when checking whether an attacker can be shown.
 export function meleeLanding(g,h,point){
   if(!g.shots.some(s=>s.meleeAt!=null&&s.u.team!==h.team)&&
-     !g.heroes.some(u=>u.team!==h.team&&(u.tempestDash?.shot||u.dianMotion?.cleave||
+     !g.heroes.some(u=>u.team!==h.team&&(u.tempestDash?.shot||
        u.thunderWindup?.melee||u.hero.id===538&&pendingFlurry(u,g.time))))return
   function first(scene,body){
     let earliest

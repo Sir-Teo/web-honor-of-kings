@@ -6,7 +6,9 @@ import {advanceTime} from './match-clock.js'
 import {dist} from './kits.js'
 import {startCountersiege} from './countersiege.js'
 import {bloodFury,startImpact,impactDelay} from './defensive-actives.js'
-import {endRecall} from './wukong.js'
+import {endRecall,staffReach} from './wukong.js'
+import {chargeRange} from './dian-wei.js'
+import {stompRadius} from './dian-motion.js'
 
 export const castInterval=6
 
@@ -17,6 +19,26 @@ export function castAim(hero,i){
   if(drillItem(i))return i===1327?'counter':i===1350?'phantom':'impact'
   if(indicatorSlot(hero.id)===i||targetedLeap(hero.id,i)||hero.id===109&&i===2)return 'target'
   return shape(hero,i).kind==='self'?'self':'aim'
+}
+
+// Only measure stationary attacks. A dash can change the separation
+// before the follow-up, and a self-buff's visual radius is not its reach.
+export function drillRange(g,i,attack){
+  const [p,u]=g.heroes,id=u.hero.id
+  let reach,action
+  if(castAim(u.hero,i)==='target'){
+    reach=shape(u.hero,i).reach
+    action='Cast'
+  }else if(id===129&&i===1){
+    reach=stompRadius
+    action='Stomp'
+  }else if(attack&&(id===129&&i===0||id===167&&(i===0||i===2))){
+    reach=id===129?chargeRange(u):staffReach
+    action=id===129?'Cleave':'Staff'
+  }else return
+  if(g.concealed(u,p.team))return
+  const gap=dist(p,u)-reach
+  return {action,reach,closer:gap>1e-8?Math.ceil(gap*10-1e-8)/10:0}
 }
 
 export function idleOpponent(g){
