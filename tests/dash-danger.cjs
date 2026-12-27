@@ -3,7 +3,7 @@ const {launchChrome}=require('./launch-browser.cjs')
 const webgl=process.env.WEBGL==='1'
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
-async function check(browser,width,height,id){
+async function check(browser,width,height,id,slot=id===538?1:0){
   const touch=width<1000,canvas=!webgl
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
@@ -21,7 +21,7 @@ async function check(browser,width,height,id){
     const c=CanvasRenderingContext2D.prototype,{fillText,drawImage}=c
     window.guides=[]
     c.fillText=function(label,...args){
-      if(/^(Thunderblaze|Cloudchaser|Burst Ram) · /.test(label))guides.push(label)
+      if(/^(Thunderblaze|Cloudchaser|Burst Ram|Leap of Fury|Outburst) · /.test(label))guides.push(label)
       return fillText.call(this,label,...args)
     }
     c.drawImage=function(img,...args){
@@ -40,7 +40,7 @@ async function check(browser,width,height,id){
   await press('#training')
   await press('.practiceSpeed [aria-keyshortcuts="1"]')
   await press('#enemyCast')
-  await press('.castSlots [value="'+(id===538?1:0)+'"]')
+  await press('.castSlots [value="'+slot+'"]')
   await press('.castMenu .gold')
   await p.waitForSelector('#training.casting')
   const step=n=>p.evaluate(async n=>{
@@ -52,16 +52,25 @@ async function check(browser,width,height,id){
     return [...new Set(guides)]
   },n)
 
-  const [name,ticks,timer]=id===105?['Burst Ram',9,'0.3s']:
+  const [name,ticks,timer]=id===129?(slot===2?['Leap of Fury',18,'0.6s']:['Outburst',8,'0.3s']):
+    id===105?['Burst Ram',9,'0.3s']:
     id===537?['Thunderblaze',4,'0.13s']:['Cloudchaser',11,'0.4s']
   const prompt=()=>p.locator('.spell.s0').getAttribute('aria-description')
   assert.equal(await p.locator('canvas[data-layer=ground]').count(),Number(webgl))
-  assert.deepEqual(await step(29),[])
+  if(id===129&&slot===1){
+    // Move just inside the stomp before release.
+    await p.keyboard.down('w')
+    await p.keyboard.down('d')
+    assert.deepEqual(await step(15),[])
+    await p.keyboard.up('d')
+    await p.keyboard.up('w')
+    assert.deepEqual(await step(14),[])
+  }else assert.deepEqual(await step(29),[])
   const cues=await step(1)
-  assert.ok(cues.includes(name+' · '+timer))
-  assert.equal(cues.includes('exit'),id===105)
+  assert.ok(cues.includes(name+' · '+timer),name+' '+JSON.stringify(cues))
+  assert.equal(cues.includes('exit'),id===105||id===129,name)
   assert.ok((await prompt()).includes('Block '+name+' in '+timer))
-  if(process.env.CAPTURE)await p.screenshot({path:'.work/dash-danger-'+width+'.png'})
+  if(process.env.CAPTURE)await p.screenshot({path:'.work/dash-danger-'+id+'-'+width+'.png'})
   if(touch){
     await press('.spell.s0')
     assert.deepEqual(await step(1),[])
@@ -80,6 +89,6 @@ async function check(browser,width,height,id){
 ;(async()=>{
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
-    for(const args of webgl?[[844,390,538]]:[[320,568,105],[1280,720,537],[1024,680,538]])await check(browser,...args)
+    for(const args of webgl?[[844,390,129,2],[844,390,538]]:[[320,568,129,2],[1280,720,129,1],[320,568,105],[1280,720,537],[1024,680,538]])await check(browser,...args)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

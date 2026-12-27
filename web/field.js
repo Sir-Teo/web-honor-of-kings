@@ -441,7 +441,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   meleeHit.src='assets/melee-hit.png'
   meleeCrit.src='assets/melee-crit.png'
   const hammer=active.some(h=>h.id===117||h.id===114)&&hammerEffects(ctx)
-  const hasDash=active.some(h=>h.id===105||h.id===537||h.id===538)
+  const hasDash=active.some(h=>h.id===105||h.id===129||h.id===537||h.id===538)
   const hasFan=active.some(h=>h.id===106)
   const exitArrow=new Image()
   exitArrow.src='assets/lane-arrow.png'
@@ -1302,14 +1302,21 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     defenseCache.shot=active&&warn?shotWarning(game):undefined
     return defenseCache
   }
-  function drawDefenses(t,reflection,threats,flight,timed){
+  function drawDefenses(t,reflection,threats,flight,timed,flashPoint,landingPlan){
     const {pit,tower}=threats
     const incoming=flight?.label
     const timer=flight?.at!=null?'~'+impactCountdown(flight.at,t):''
     const pose=incomingPose(player,incoming,t,reduced.matches)
     const [px,py]=hudPoint(player)
     const labels=[]
-    const start=py+2*s*aspect
+    let start=py+2*s*aspect
+    // A downward Flash crosses the normal warning row. Leave room
+    // for its arrow, destination ring and first landing caption.
+    if(flashPoint){
+      const [,y]=hudPoint(flashPoint)
+      const edge=y+(landingPlan?1.4*s+17:s*aspect+3)
+      if(y>py&&edge<h-28)start=Math.max(start,edge)
+    }
     let top=start,exitMarker,spinHint
     function drawLabel(label,urgent,occupied){
       const ctx=hud
@@ -2622,7 +2629,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     // Refresh basic reflection with the rings even on a paused clock.
     // A queued skill or a lock excluded by the active filter cannot trigger a basic hit.
     const reflection=marker?.skill==null&&!marker?.filtered&&counterWarning(game,marker?.engagement?.target??selected)
-    const drawWarnings=drawDefenses(t,reflection,threats,flight,timed)
+    const landingPlan=landingGuide(game,flashPoint,tower,pit)
+    const drawWarnings=drawDefenses(t,reflection,threats,flight,timed,flashPoint,landingPlan)
     // Only outline the most urgent camp boundary in a multi-monster pull.
     let warning=null,margin=1
     for(const c of game.camps){
@@ -3841,7 +3849,6 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       aimMarkers(hud,labels,s*1.3,w,h,taken)
       hud.restore()
     }
-    const landingPlan=landingGuide(game,flashPoint,tower,pit)
     if(landingPlan){
       const {point,state}=landingPlan
       const color=state==='clear'?'#93ffe2':state==='partial'?'#ffd282':'#ff9987'

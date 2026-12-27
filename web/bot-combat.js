@@ -646,14 +646,16 @@ function entersShot(p,{shot,shape,first}){
 }
 
 export function evadeProjectile(g,u,dt){
-  let caster,dashing=false
+  let caster,dashing=false,dian=false
   const heroes=g.heroes
   for(let i=0;i<heroes.length;i++){
     const h=heroes[i]
     if(h.team===u.team)continue
     if(h.fan?.x!=null)caster??=h
     if(h.cloudStrike||h.lightningDash||h.sweepDash?.depth)dashing=true
+    if(h.hero?.id===129)dian=true
   }
+  if(dian&&!dashing)dashing=g.queue.some(job=>job.fn.field?.kind==='dian'&&job.u.team!==u.team)
   if(!dashing&&!caster&&!g.feathers.length&&!g.sunArrows.length&&!g.rockets.length&&!g.oakBolts.length&&!g.daggers.length&&
     !g.fireballs.length&&!g.notes.length&&!g.timeShots.length&&!g.dajiShots.length)return false
   let danger,hold=false

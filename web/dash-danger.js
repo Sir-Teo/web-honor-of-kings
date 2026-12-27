@@ -1,4 +1,4 @@
-import {dashPath,dashContact} from './dash-contacts.js'
+import {dashPath,dashContact,dianPath} from './dash-contacts.js'
 import {coversStrike} from './strike-shapes.js'
 import {walkLocked,walkStep,unsafeWalk} from './ground-danger.js'
 import {clearLine} from './nav.js'
@@ -8,10 +8,15 @@ import {shroudGuardEnd} from './wukong.js'
 
 function incoming(g,h,dt){
   const paths=[]
-  for(const u of g.heroes){
-    const path=dashPath(g,u,h)
+  let dian=false
+  function include(path){
     if(path&&(dt==null||reacted(g,h,path.source,dt)))paths.push(path)
   }
+  for(const u of g.heroes){
+    if(u.hero?.id===129&&u.team!==h.team)dian=true
+    include(dashPath(g,u,h))
+  }
+  if(dian)for(const job of g.queue)include(dianPath(g,job,h))
   return paths
 }
 
@@ -31,7 +36,7 @@ function impacts(h,paths,point){
       return false
     }
     // Physical immunity alone does not prevent a launch or a slow.
-    return path.magic||!(h.immune>at&&h.indomitable>at)
+    return path.pure||path.magic||!(h.immune>at&&h.indomitable>at)
   })
 }
 
@@ -113,6 +118,20 @@ export function dashStrips(frames){
 }
 
 export function drawDashWarning(ctx,screen,s,aspect,{path,frame}){
+  if(frame.radius){
+    ctx.save()
+    ctx.translate(...screen(frame.origin))
+    ctx.scale(s,s*aspect)
+    ctx.beginPath()
+    ctx.arc(0,0,frame.radius,0,2*Math.PI)
+    ctx.fillStyle='#ff704033'
+    ctx.fill()
+    ctx.strokeStyle='#ff8679'
+    ctx.lineWidth=1.7/s
+    ctx.stroke()
+    ctx.restore()
+    return
+  }
   for(const {origin,v,width,lo,hi} of dashStrips(path.frames)){
     ctx.save()
     ctx.translate(...screen(origin))

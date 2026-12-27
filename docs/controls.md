@@ -664,6 +664,8 @@ The same setting warns you when you stand in a visible enemy Angela’s beam. Th
 
 When a visible enemy releases **Burst Ram**, **Thunderblaze** or **Cloudchaser** toward you, the red outline shows where the dash can still hit. Amber marks the area at the instant of contact if you stay put. Follow the teal chevrons to walk clear, or aim Flash to check the landing. Watch for Cloudchaser’s wider slash even after Ying stops moving. Once the dash hits or you block it, that cast cannot hit you again.
 
+Against a visible Dian Wei, **Leap of Fury** marks a rectangle ahead of his landing. **Outburst** marks a circle around him until the stomp lands. The circle then stays in place. Both attacks can catch you for 0.2 seconds after the first check. Aim Flash to test the destination even after the axe lands. Each attack can hit you only once. Wukong can block either attack. Consort Yu can avoid the stomp with Protecting Winds, but the leap still deals true damage.
+
 For **Soul Impact** and **Oak Bolt**, the red outline shows everywhere the visible shot can still hit. The pale line marks its leading edge. The timer assumes you stand still. If you see teal chevrons, walk in that direction to clear the side or the far end. Amber chevrons mean you can avoid one of two crossing shots. A timer without chevrons means the guide found no walking escape.
 
 The warning starts when your team sees the projectile. An enemy winding up a shot can still turn it with Flash. At point-blank range the first visible frame may already be the hit. Practice against Daji or Consort Yu using **Practice → Enemy cast → Skill 1**. Turn on **Fix aim here** to practice moving toward the edge during the windup.

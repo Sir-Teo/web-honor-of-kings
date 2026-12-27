@@ -27,6 +27,7 @@ import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {shieldDelay,stormCapacity} from './awakening.js'
 import {bladeRested} from './movement.js'
 import {pendingHymn,hymnCooldown,hymnHeal} from './cai-yan.js'
+import {furyDamage,furyDuration} from './dian-wei.js'
 import {vanguardHeal} from './arthur.js'
 import {healthRegen} from './progression.js'
 import {manaShield,manaShieldReady} from './magic-items.js'
@@ -257,7 +258,7 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer}={}){
   let refresh=ice||earth?impactTime(t,((ice?h.combatUntil:h.earth)??t)-t):Infinity
   let spin=h.spinBarrier||0,iceReady=h.iceReady,indomitable=protection.indomitable
   let hp=startHP,maximum=h.max,damage=0,hpLoss=0,veil=h.veil||0,veilReady=h.veilReady||0,last=t
-  let burning=h.burning,burningUntil=h.burningUntil,shroud=h.shroud,guard=0,groups
+  let burning=h.burning,burningUntil=h.burningUntil,shroud=h.shroud,guard=0,groups,furyUntil
   const blade=events&&h.hero.id===193
   let defender=healing||blade||events&&protection!==h?Object.create(protection):h
   let cleansed
@@ -405,9 +406,16 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer}={}){
     const before=damage
     cleansed=false
     if(power>0)apply(hit,power)
-    if(hit.melee&&hp>0&&damage>before){
-      if(hit.u.hero.id===166&&h.holyMark?.owner===hit.u&&h.holyMark.until>at)apply(hit,.01*h.max,true,true)
-      if(hit.u.fury>at&&!hit.secondary&&!hit.pure)apply(hit,.02*h.max,false,false,true)
+    // A blocked leap never starts Fury. The stomp can already be
+    // committed while the axe is still waiting for first contact.
+    if(hit.grantsFury){
+      furyUntil??=new Map()
+      furyUntil.set(hit.u,advanceTime(at,furyDuration))
+    }
+    if(hp>0&&damage>before){
+      if(hit.melee&&hit.u.hero.id===166&&h.holyMark?.owner===hit.u&&h.holyMark.until>at)apply(hit,.01*h.max,true,true)
+      if((hit.melee||hit.spell)&&!hit.secondary&&!hit.pure&&(hit.u.fury>at||furyUntil?.get(hit.u)>at))
+        apply(hit,furyDamage(h),false,false,true)
     }
     if(shot?.kind==='rocket'&&missing>0&&hp>0)apply(hit,rocketBonus(shot.rank,missing),true,true)
     if(shot?.reduction){

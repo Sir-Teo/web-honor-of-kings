@@ -1,5 +1,6 @@
 import {advanceTime,tickRate} from './match-clock.js'
 import {inSight} from './vision.js'
+import {leapBox,stompRadius,dianPoint} from './dian-motion.js'
 import {coversStrike} from './strike-shapes.js'
 import {sweepPoint,sweepStrip} from './dash-sweep.js'
 import {chase,cloudStrips} from './ying-timing.js'
@@ -45,6 +46,36 @@ export function dashPath(g,u,h){
   const slot=cloud?1:0,stun=u.hero.id===105
   return {u,slot,stun,magic:!!thunder,power:stun?ramPower(d.base,u,h):d.power,
     source:d,frames,name:u.hero.skills[slot][0]}
+}
+
+// These contacts run in the combat queue, including the delay between
+// landing and striking. A second skill can start before the last scan.
+export function dianPath(g,job,h){
+  const source=job.fn.field
+  if(source?.kind!=='dian')return
+  const {u}=job,{area,slot,power,seen,until}=source
+  if(u.team===h.team||!u.hp||u.retired||job.life!==u.life||seen.has(h)||
+     g.concealed(u,h.team)||!inSight(g,u,h.team,h))return
+  const first=Math.max(1,Math.ceil((job.at-g.time)*tickRate-1e-8))
+  const frames=[]
+  let origin=source.center||area?.center
+  for(let n=first;;n++){
+    const at=advanceTime(g.time,n/tickRate)
+    if(at+1e-8>=until)break
+    const m=u.dianMotion
+    const point=m?dianPoint(m,at):u
+    origin??=point
+    // Physical immunity prevents a stomp contact entirely. On expiry
+    // the same hero may still enter a later scan. Fury deals true damage.
+    if(!area&&h.immune>at)continue
+    if(area)frames.push({at,n,origin,point,v:area.dir,...leapBox})
+    else{
+      const x=h.x-origin.x,y=h.y-origin.y,d=Math.hypot(x,y)
+      const v=d?{x:y/d,y:-x/d}:{x:1,y:0}
+      frames.push({at,n,origin,point,v,radius:stompRadius,cos:-1})
+    }
+  }
+  if(frames.length)return {u,slot,power,source,frames,name:u.hero.skills[slot][0],pure:!!area,requiresContact:!area}
 }
 
 // An untargetable body can still enter a later box. Immunity and spell

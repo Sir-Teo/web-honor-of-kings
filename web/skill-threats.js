@@ -1,7 +1,7 @@
 // Trace only visible attacks. Reuse the collision sweeps used
 // by the match and renderer, never their hit callbacks or random choices.
 import {excaliburThreats,sealThreats} from './excalibur-danger.js'
-import {dashPath,dashContact} from './dash-contacts.js'
+import {dashPath,dashContact,dianPath} from './dash-contacts.js'
 import {threateningPulses,pulseAt,beamHits} from './beam.js'
 import {dist} from './kits.js'
 import {visibleField,fieldContact,nextScan,scanEnd} from './pulse-fields.js'
@@ -107,12 +107,13 @@ export function skillThreats(g,h,add){
   }
   // Match.tick resolves claw and slam, then the mech spin. Wuyan's
   // hammer follows the mech impacts even if her hero is listed first.
-  let hammer,hasBeam=false,hasFan=false,hasSunBin=false,hasThunder=false
+  let hammer,hasDian=false,hasBeam=false,hasFan=false,hasSunBin=false,hasThunder=false
   const heroes=g.heroes
   for(let i=0;i<heroes.length;i++){
     const u=heroes[i]
     if(u.team===h.team)continue
     if(u.hero?.id===118)hasSunBin=true
+    if(u.hero?.id===129)hasDian=true
     if(u.hero?.id===537)hasThunder=true
     if(u.fan?.x!=null)hasFan=true
     if(u.meteorUntil>t||u.beam>t)hasBeam=true
@@ -144,6 +145,13 @@ export function skillThreats(g,h,add){
     if(u.mechSpin)spinThreats(g,u,h,horizon,add)
   }
   if(hammer)spinThreats(g,hammer,h,horizon,add)
+  if(hasDian)for(const job of g.queue){
+    const path=dianPath(g,job,h)
+    const frame=path&&dashContact(path,h)
+    if(!frame)continue
+    const {u,source,slot,power,pure,requiresContact}=path
+    add({at:frame.at,u,source,slot,power,pure,requiresContact,grantsFury:pure,spell:true,attackPoint:frame.point})
+  }
   // Angela's queued pulses precede projectile flight. Project the
   // current facing only, with a fresh check after every turn or Stop.
   if(hasBeam)for(let i=0;i<heroes.length;i++){

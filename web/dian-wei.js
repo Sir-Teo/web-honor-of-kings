@@ -1,3 +1,4 @@
+import {coversStrike} from './strike-shapes.js'
 import {contactField} from './contact-field.js'
 import {dianWeiActions} from './assets/dian-wei-actions.js'
 import {timerTracks} from './assets/charge-timers.js'
@@ -12,9 +13,11 @@ import {open} from './nav.js'
 import {destination} from './lu-bu.js'
 import {swingRelease} from './attack-motion.js'
 import {cleaveForward,cleaveRadius,stompTime,stompWave,leapStart,leapTime,cleaveTime,dianPoint,
-  stompRadius,stompShock,leapImpact,leapHit,leapWidth,leapDepth,leapForward,leapRetreat,leapOffset} from './dian-motion.js'
+  stompRadius,stompShock,leapImpact,leapHit,leapWidth,leapDepth,leapBox,leapForward,leapRetreat,leapOffset} from './dian-motion.js'
 
 const unit=e=>e.kind!=='base'&&e.kind!=='tower'
+export const furyDuration=timerTracks.fury.duration/1000
+export const furyDamage=v=>v.max*.02
 export const ragePerStack=u=>14+u.level
 export const rageAttack=(u,t)=>u.rageEnd>t?u.rage*ragePerStack(u):0
 const reachPerStack=.35
@@ -73,9 +76,7 @@ export function leapBack(start,dir){
 }
 
 export function inLeapArea({center,dir},p){
-  const x=p.x-center.x,y=p.y-center.y
-  return Math.abs(x*dir.x+y*dir.y)<=leapDepth+1e-8&&
-    Math.abs(x*dir.y-y*dir.x)<=leapWidth+1e-8
+  return coversStrike(leapBox,center,dir,p)
 }
 
 // The cast turns existing control into Rage before snapshotting power.
@@ -127,8 +128,11 @@ export function castDian(g,u,i,{start,target,hit,color}){
     fx.dian=leap?'leap':'stomp'
     fx.start=t+cue
   })
-  g.later(u,contact,()=>{
-    const center=leap?area.center:{x:u.x,y:u.y}
+  // Fury commits on cast. Outburst follows the caster until the first
+  // scan, then keeps that exact circle through the active window.
+  const field={kind:'dian',slot:i,power,area,until,seen:new Set()}
+  function impact(){
+    const center=field.center=leap?area.center:{x:u.x,y:u.y}
     const radius=leap?Math.hypot(leapDepth,leapWidth):stompRadius
     let landed=false
     if(!leap){u.outburst=advanceTime(g.time,3);u.intensity=.5}
@@ -142,11 +146,13 @@ export function castDian(g,u,i,{start,target,hit,color}){
       if(!leap)u.intensity=1
       else{
         if(e.hero)gainRage(u,g.time,1)
-        if(!landed)u.fury=advanceTime(g.time,timerTracks.fury.duration/1000)
+        if(!landed)u.fury=advanceTime(g.time,furyDuration)
       }
       landed=true
-    })
-  })
+    },field)
+  }
+  impact.field=field
+  g.later(u,contact,impact)
 }
 
 export function cleaveMotion(u,v,t){

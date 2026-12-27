@@ -91,7 +91,7 @@ import {castDevara,advanceJudgment,advanceThunder,thunderAttack,advanceThunderAt
 import {beamAim,evadeBeam} from './bot-beam.js'
 import {expireBeam} from './beam.js'
 import {castAngela,advanceFire,burnPerStack} from './angela.js'
-import {castDian,advanceDian,leapTarget,leapFacing,chargeRange as dianReach,beginCleave,outburstHeal} from './dian-wei.js'
+import {castDian,advanceDian,leapTarget,leapFacing,chargeRange as dianReach,beginCleave,outburstHeal,furyDamage} from './dian-wei.js'
 import {castKaizer,beginTempest,advanceTempest,advanceBlade,armorBlock,kaizerFlatMove,tempestReach} from './kaizer.js'
 import {leaveSweep} from './kaizer-motion.js'
 import {castGao,advanceGao,shadowCooldown,shadowRadius,shadowRemaining} from './gao.js'
@@ -1272,7 +1272,7 @@ export class Match{
     if(!secondary&&u.reign>t+1e-8&&u.boltReady<=t)this.later(u,.01,()=>lightning(this,u,v))
     if(alive(v)){
       if(u.jungle&&!pure&&!secondary&&damage>0)startHunt(this,u,v)
-      if(u.fury>t&&!pure&&!secondary&&!buildings(v))this.hurt(u,v,v.max*.02,false,true,false,'Fury')
+      if(u.fury>t&&!pure&&!secondary&&!buildings(v))this.hurt(u,v,furyDamage(v),false,true,false,'Fury')
       return dealt
     }
     if(v.hero){
