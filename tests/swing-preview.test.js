@@ -355,12 +355,14 @@ test('a queued feather checks range and facing at attack start, then keeps the c
   const preview=targetMarker(g).sweep
   assert.ok(preview.plan.dir.y<-.2)
   v.observed={...v.observed,dx:1,dy:0,speed:4}
+  // The east edge at y=50 runs into a bank before the range boundary.
+  v.y=v.observed.y=49
   v.x=v.observed.x=u.x+g.attackReach()-.2
   const leaving=targetMarker(g).sweep
   assert.equal(leaving.plan.warning,'Leaving range')
   assert.equal(leaving.targets.length,0)
   u.next=0
-  v.x=54
+  v.x=54;v.y=50
   g.attack(u,v)
   v.y=52
   assert.equal(targetMarker(g).sweep.plan.dir.y,0)

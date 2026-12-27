@@ -3,7 +3,7 @@ import {tremorPreview} from './lian-po-release.js'
 import {magmaPreview} from './magma-aim.js'
 import {previewCenter} from './area-aim.js'
 import {previewWait} from './skill-buffer.js'
-import {canSweep} from './swing-preview.js'
+import {piercingLane,canSweep} from './swing-preview.js'
 import {sweepShape,sweepOrigin} from './ying-timing.js'
 import {aimStyle} from './assets/aim-style.js'
 import {clawShape,ahead} from './mech-timing.js'
@@ -102,7 +102,7 @@ export async function groundAim(scene,tex,active,game,disposed){
   const {player}=game
   const sprites={},meshes={},layers=[]
   const names=['zone']
-  if(canSweep(player)||player.hero.id===110)names.push('line')
+  if(canSweep(player)||piercingLane(player))names.push('line')
   if(player.hero.id===538)names.push('sector120')
   if(active.some(h=>h.id===123))names.push('sector200')
   async function load(name){

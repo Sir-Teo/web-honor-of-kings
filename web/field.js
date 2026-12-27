@@ -3769,21 +3769,22 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       if(sweep.chain?.length)drawBounceGuide(sweep.chain,ctx,hud,screen,hudPoint,ring,s,w,h,occupied.concat(barControls))
     }
     const bow=marker?.bow
-    const feather=sweep?.plan.kind==='feather'&&areas?sweep:null
+    const lane=areas&&(sweep?.plan.kind==='feather'||sweep?.plan.kind==='strafe')?sweep:null
     const pool=marker?.sunpoolGuide,labels=[]
     const aimingAttack=game.input.attack||game.input.movePreview||game.input.precision&&!game.input.precision.pending
-    if(pool&&aimingAttack){
+    if(pool&&(aimingAttack||lane?.plan.draw)){
       if(pool.target.hero&&pool.p!==pool.target)markStride(pool.target,pool.p,true)
       const [x,y]=hudPoint(pool.target)
       if(x>=0&&x<=w&&y>=0&&y<=h)labels.push({x,y,text:'Sunpool · '+impactCountdown(pool.at,game.time),color:'#ffda83'})
     }
-    if((bow||feather)&&(bow?.draw||feather?.plan.draw||aimingAttack)){
-      const preview=bow||feather
+    if((bow||lane)&&(bow?.draw||lane?.plan.draw||aimingAttack)){
+      const preview=bow||lane
       for(const {target,p,inside} of preview.trails??[])markStride(target,p,inside)
       const [x,y]=hudPoint(marker.engagement?.target??marker.target)
-      const warning=bow?bow.warning:feather.plan.warning
+      const warning=bow?bow.warning:lane.plan.warning
       const text=warning||(bow?'Volley · '+(bow.targets.length+1)+' targets':
-        feather.plan.primary&&feather.targets.length?'Pierce ×'+(feather.targets.length+1):null)
+        lane.plan.kind==='strafe'&&lane.plan.count?'Strafe ×'+lane.plan.count:
+        lane.plan.primary&&lane.targets.length?'Pierce ×'+(lane.targets.length+1):null)
       if(text&&x>=0&&x<=w&&y>=0&&y<=h)labels.unshift({x,y,text,color:warning?'#ffab94':'#97ffea'})
     }
     if(labels.length){
@@ -3796,7 +3797,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     if(!aim&&!shotGuide&&!hidden.has(player)&&player.hero.id===112&&barrageReady(player,t)){
       const from=screen(player)
-      const target=directionalAttack(game,barrageShape.reach,hidden)?.target
+      const target=lane?null:directionalAttack(game,barrageShape.reach,hidden)?.target
       ctx.save()
       ctx.globalAlpha=.34
       if(!range)drawAim(ctx,from,s,aspect,{kind:'self',reach:barrageShape.reach},player.face,player)

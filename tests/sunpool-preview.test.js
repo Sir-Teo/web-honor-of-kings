@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {heroes} from '../web/heroes.js'
 import {Match} from '../web/game.js'
+import {travel} from '../web/nav.js'
 import {targetMarker} from '../web/target-rings.js'
 import {startDaybreak} from '../web/daybreak.js'
 
@@ -103,4 +104,147 @@ test('a canceled launch or spent roll cannot paint another Sunpool hit',()=>{
   primary.done=false
   p.weaponRoll.used=true
   assert.equal(targetMarker(g).sunpool,undefined)
+})
+
+test('a runner crosses the feather ahead of the lock and moves the Sunpool center',()=>{
+  const {g,p,v,a,b,step}=scene(110)
+  Object.assign(p,{x:50,y:50})
+  Object.assign(v,{x:56,y:50})
+  Object.assign(a,{x:52,y:52})
+  Object.assign(b,{x:52,y:53})
+  a.observed={x:a.x,y:a.y,at:0,life:a.life,dx:0,dy:-1,speed:6}
+  g.attack(p,v)
+  assert.equal(targetMarker(g).sunpool,undefined)
+  g.settings.leadAim=true
+  const marker=targetMarker(g)
+  assert.equal(marker.sunpool,b)
+  assert.equal(marker.sweep.hits[0].target,a)
+  assert.equal(targetMarker(g,null,null,new Set([a])).sunpool,undefined)
+  const shot=g.feathers[0]
+  assert.equal(shot.seen.size,0)
+  const ticks=Math.round(marker.sunpoolGuide.at*30)
+  for(let i=0;i<ticks;i++){
+    assert.equal(b.hp,b.max)
+    step(1)
+    a.y-=.2
+  }
+  assert.ok(shot.seen.has(a))
+  assert.ok(b.hp<b.max)
+  assert.equal(targetMarker(g).sunpool,undefined)
+  assert.ok(!targetMarker(g).sweep.targets.includes(a))
+})
+
+test('a blocked first Strafe round leaves Sunpool for a later round, including after the tap ring',()=>{
+  const {g,p,v,a,b,step}=scene(112)
+  Object.assign(p,{x:40,barrage:true})
+  Object.assign(v,{x:47,immune:.5})
+  Object.assign(a,{x:47,y:52})
+  b.x=60
+  g.attack(p,v)
+  const marker=targetMarker(g)
+  assert.equal(marker.sweep.plan.count,3)
+  assert.equal(marker.sunpool,a)
+  assert.equal(marker.sunpoolGuide.at,21/30)
+  step(12)
+  g.input.hover=null
+  const next=targetMarker(g)
+  assert.equal(next.sweep.plan.count,2)
+  assert.equal(next.sunpoolGuide.at,21/30)
+  assert.equal(a.hp,a.max)
+  step(9)
+  assert.ok(a.hp<a.max)
+  assert.equal(targetMarker(g).sweep.plan.count,1)
+  assert.equal(targetMarker(g).sunpool,undefined)
+  const hp=a.hp
+  step(15)
+  assert.equal(a.hp,hp)
+})
+
+test('two Strafe contacts on the same tick spend the roll in spawn order',()=>{
+  const {g,p,v,a,b,step}=scene(112)
+  Object.assign(p,{x:40,barrage:true})
+  Object.assign(v,{x:46})
+  Object.assign(a,{x:44.5})
+  Object.assign(b,{x:44.5,y:51.2})
+  g.attack(p,v)
+  const {sunpoolGuide,sweep}=targetMarker(g)
+  assert.equal(sweep.hits[0].target,v)
+  assert.equal(sweep.hits[1].target,a)
+  assert.equal(sunpoolGuide.target,a)
+  assert.equal(sunpoolGuide.at,5/30)
+  step(5)
+  assert.ok(p.weaponRoll.used)
+  assert.equal(b.hp,b.max)
+})
+
+test('turning away interrupts the queued lane but preserves the released Strafe round',()=>{
+  const {g,p,v,a,b,step}=scene(112)
+  Object.assign(p,{x:40,barrage:true})
+  Object.assign(v,{x:49})
+  Object.assign(a,{x:49,y:52})
+  b.x=60
+  g.attack(p,v)
+  step(3)
+  g.input.move={x:0,y:-1}
+  const lane=targetMarker(g)
+  assert.equal(lane.sweep.plan.count,1)
+  assert.equal(lane.sunpool,a)
+  step(1)
+  assert.ok(!p.swingMotion)
+  assert.equal(targetMarker(g).sweep.plan.count,1)
+  step(3)
+  assert.ok(a.hp<a.max)
+  assert.equal(targetMarker(g).sweep,undefined)
+  assert.equal(targetMarker(g).sunpool,undefined)
+})
+
+test('a movement order on the muzzle tick keeps that round and drops later ones',()=>{
+  for(const windup of [1,2]){
+    const {g,p,v,a,b,step}=scene(112)
+    Object.assign(p,{x:40,barrage:true})
+    Object.assign(v,{x:47})
+    Object.assign(a,{x:47,y:52})
+    b.x=60
+    g.attack(p,v)
+    step(windup)
+    g.input.move={x:0,y:-1}
+    const marker=targetMarker(g)
+    const fires=windup===2
+    assert.equal(marker.sweep?.plan.count??0,Number(fires))
+    assert.equal(!!marker.sunpool,fires)
+    step(6)
+    assert.equal(a.hp<a.max,fires)
+    assert.ok(!p.swingMotion)
+  }
+})
+
+test('Strafe samples a moving target separately for each round of the committed lane',()=>{
+  const {g,p,v,a,b,step}=scene(112)
+  Object.assign(p,{x:40,barrage:true})
+  Object.assign(v,{x:47})
+  Object.assign(a,{x:44,y:52})
+  b.x=60
+  g.attack(p,v)
+  const direction=e=>({x:e.x,y:e.y,at:g.time,life:e.life,dx:0,dy:-1,speed:3})
+  v.observed=direction(v)
+  a.observed=direction(a)
+  const fixed=targetMarker(g).sweep
+  assert.equal(fixed.plan.count,3)
+  assert.ok(!fixed.targets.includes(a))
+  g.settings.leadAim=true
+  const moving=targetMarker(g).sweep
+  assert.equal(moving.plan.count,1)
+  assert.ok(moving.targets.includes(a))
+  assert.ok(!targetMarker(g,null,null,new Set([a])).sweep.targets.includes(a))
+  const expected=moving.hits.map(h=>[h.target===v,h.at[0]])
+  const hits=[],hurt=g.hurt.bind(g)
+  g.hurt=(actor,target,...args)=>{
+    if(actor===p&&args[4]==='Strafe')hits.push([target===v,g.time])
+    return hurt(actor,target,...args)
+  }
+  for(let i=0;i<38;i++){
+    step(1)
+    for(const e of [v,a])travel(e,{x:0,y:-1},.1)
+  }
+  assert.deepEqual(hits,expected)
 })

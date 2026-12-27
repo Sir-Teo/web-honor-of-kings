@@ -1,3 +1,4 @@
+import {piercingActive} from './pierce-preview.js'
 import {swingPlan} from './swing-preview.js'
 import {sunpoolContact} from './sunpool-preview.js'
 import {daybreakBonus,daybreakSpeed,sunpoolActive,extraReach} from './daybreak.js'
@@ -1460,13 +1461,17 @@ export class Match{
         u.lastStrike={target:v,life:v.life,until:t+.35,lock:this.input.lock,mode:manualMode??this.input.attackMode}
         const sweep=swingPlan(u,v,t,sequence[u.swing])
         if(sweep)u.lastStrike.sweep=sweep
-        // Homing shots carry their own release and live flight state.
-        if(sunpoolActive(u,t)&&(barrage||u.hero.id===110||u.hero.id===537)){
+        if(barrage)u.lastStrike.strafe=true
+        if(sunpoolActive(u,t)){
           const hit=sunpoolContact(this,u,v,t,undefined,u.swing)
           if(hit){
             u.lastStrike.sunpoolAt=hit.at[0]
-            u.lastStrike.sunpoolOrigin=hit.target
-            u.lastStrike.sunpoolLife=hit.target.life
+            // Keep the initial estimate for every swing. Homing shots
+            // update their preview from the live projectile instead.
+            if(u.hero.id===537){
+              u.lastStrike.sunpoolOrigin=hit.target
+              u.lastStrike.sunpoolLife=hit.target.life
+            }
           }
         }
         // Carry an intentional basic attack past the end of the windup.
@@ -2804,7 +2809,8 @@ export class Match{
     this.input.bufferedAttack=null
     this.input.focus=null
     const recent=this.player.lastStrike
-    if(recent&&(recent.until<=this.time&&!striking(this.player,this.time)||!this.player.hp||recent.life!==recent.target.life||
+    if(recent&&(recent.until<=this.time&&!striking(this.player,this.time)&&!piercingActive(this,this.player)||
+      !this.player.hp||recent.life!==recent.target.life||
       !this.canFocus(recent.target)))this.player.lastStrike=null
     const pin=this.input.autoTarget
     if(pin){

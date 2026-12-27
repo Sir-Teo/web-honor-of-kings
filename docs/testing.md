@@ -280,7 +280,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Melee area previews, reflection and hidden targets | `node --test tests/swing-preview.test.js`, `node tests/swing-preview.cjs` (development server) |
 | Melee windups, collateral hits, mixed damage, bot reactions and Practice follow-ups | `node --test tests/melee-threats.test.js`, `node tests/melee-threats.cjs` |
 | Impact rings, Flash escapes, enemy equipment drills and replay seeking | `node --test tests/impact.test.js tests/practice-cast.test.js`, `node tests/impact.cjs`, `node tests/practice-cast.cjs` |
-| Daybreak reach, Sunpool secondary targets, bot openings and replay seeking | `node --test tests/daybreak.test.js`, `node tests/daybreak.cjs`, `node tests/attack-move.cjs` |
+| Daybreak reach, Sunpool secondary targets, bot openings and replay seeking | `node --test tests/daybreak.test.js tests/sunpool-preview.test.js`, `node tests/daybreak.cjs`, `node tests/attack-move.cjs` |
 | Traceless healing, visibility under Shattered Ice, early expiry and replay seeking | `node --test tests/traceless.test.js`, `node tests/traceless.cjs` |
 | Multi-target reflection, weapon contacts, automatic holds and visible warnings in 5v5 | `node --test tests/counter-spread.test.js`, `node tests/counter-spread.cjs` (development server) |
 | Spikemail return damage, lethal attack holds, vision, replay and Practice drill | `node --test tests/countersiege.test.js`, `node tests/countersiege.cjs` |

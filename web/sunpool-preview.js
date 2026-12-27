@@ -5,6 +5,7 @@ import {advanceTime,tickRate} from './match-clock.js'
 import {arrowOrigin,icicles,rangedContact,rangedLaunch,rangedTiming} from './ranged.js'
 import {maxStrideSpeed,stridePositions} from './stride.js'
 import {iciclesReady} from './zhaojun.js'
+import {piercePreview} from './pierce-preview.js'
 import {barrageReady} from './luban-chain.js'
 
 // Preserve the first impact estimate before the attack consumes its
@@ -50,15 +51,23 @@ function liveContact(g,u,v,point){
   return first
 }
 
-export function sunpoolGuide(g,u,v,shot,hidden,follow=false){
+export function sunpoolGuide(g,u,v,shot,hidden,follow=false,sweep){
   const t=g.time,id=u.hero.id
   const start=advanceTime(t,Math.max(1,Math.ceil((basicDeadline(u)-t-1e-8)*tickRate))/tickRate)
   let origin=v,at,point
-  if(shot?.sunpoolOrigin){
+  if(id===110||id===112&&(shot?shot.strafe:barrageReady(u,start))){
+    if(shot&&u.weaponRoll?.used)return
+    const lane=sweep??piercePreview(g,u,v,shot,hidden)
+    const hit=lane&&weaponContact(g,u,lane.hits)
+    if(!hit)return
+    origin=hit.target
+    at=hit.at[0]
+    point=lane.point
+  }else if(shot?.sunpoolOrigin){
     origin=shot.sunpoolOrigin
     at=shot.sunpoolAt
     if(u.weaponRoll?.used||origin.life!==shot.sunpoolLife||!g.canFocus(origin,hidden))return
-  }else if(id===110||id===537||id===112&&!shot&&barrageReady(u,start)){
+  }else if(id===537){
     if(shot)return
     const hit=sunpoolContact(g,u,v,start,hidden)
     if(!hit)return

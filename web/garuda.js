@@ -113,7 +113,7 @@ export function keenFeathers(g,u,power){
   u.swingMotion.releasePose=hand[0]/hand[1]
   const {reach,side,width}=featherBox(u.swing)
   g.feathers.push({x:u.x,y:u.y,v:u.face,u,life:u.life,left:reach,
-    side,width,release,hand,damage,seen:new Set(),
+    side,width,release,hand,damage,attackAt:u.attackAt,seen:new Set(),
     strike:e=>basicHit(g,u,e,roll,featherDamage(damage,e),true)})
 }
 

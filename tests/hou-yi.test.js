@@ -493,7 +493,10 @@ test('Volley projects the forward half-circle and ranks moving soldiers at windu
   p.next=11/30
   Object.assign(a,{x:20.2,y:48})
   const track=(e,dx,dy)=>({x:e.x,y:e.y,life:e.life,at:g.time,dx,dy,speed:6})
+  // This part of the lane is brush. Only a visible primary can lead a Volley.
   e.x=24
+  assert.equal(targetMarker(g).volley,undefined)
+  e.revealed=5
   e.observed=track(e,0,1)
   g.projectileTracks=new WeakMap([[m,track(m,-1,0)]])
   assert.deepEqual(targetMarker(g).volley,[a,b])

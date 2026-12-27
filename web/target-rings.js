@@ -1,4 +1,5 @@
-import {canSweep,swingPreview} from './swing-preview.js'
+import {piercingActive} from './pierce-preview.js'
+import {piercingLane,canSweep,swingPreview} from './swing-preview.js'
 import {pendingSkillTarget} from './aim.js'
 import {sunpoolActive} from './daybreak.js'
 import {sunpoolGuide} from './sunpool-preview.js'
@@ -68,7 +69,7 @@ export function targetMarker(game,lock,impact,hidden){
   }
   const strike=u.lastStrike
   const active=strike&&striking(u,time)
-  const recent=strike&&(active||strike.until>time)&&strike.life===strike.target.life&&
+  const recent=strike&&(active||strike.until>time||piercingActive(game,u))&&strike.life===strike.target.life&&
     matchesAttackMode(strike.target,input.attackMode)&&game.canFocus(strike.target,hidden)?strike.target:null
   const committed=active&&strike.lock===input.lock&&allowsSwing(input,strike.mode)&&recent
   const queued=input.bufferedAttack&&queuedAttack(game,hidden)
@@ -83,25 +84,27 @@ export function targetMarker(game,lock,impact,hidden){
     marker.filtered=true
     return marker
   }
-  const line=canSweep(u)||u.hero.id===110
+  const pierce=piercingLane(u)
+  const line=canSweep(u)||pierce
   if(!line&&u.hero.id!==169&&!sunpoolActive(u,time))return marker
   if(!game.canFocus(target,hidden))return marker
   // A new drag previews the next attack. Otherwise hold the actual arrows
   // through windup even if the three-stack buff expires or enemies move.
   const fired=recent===target&&
     !input.movePreview&&(!input.precision||input.precision.pending||marker.engagement)
-  if(line){
-    const sweep=swingPreview(game,u,target,fired?strike:null,hidden)
-    if(sweep)marker.sweep=sweep
-  }
   // A buffered follow-up can select the same target while the previous
   // marker still lingers. Only a live windup takes priority over it.
   const showStrike=fired&&(committed||!queued)
+  if(line){
+    const swing=pierce?showStrike:fired
+    const sweep=swingPreview(game,u,target,swing?strike:null,hidden)
+    if(sweep)marker.sweep=sweep
+  }
   if(sunpoolActive(u,time)){
     const follow=!queued&&!input.movePreview&&!input.precision
-    const guide=sunpoolGuide(game,u,target,showStrike?strike:null,hidden,follow)
-    if(guide&&guide.target!==target&&guide.target!==marker.target){
-      marker.sunpool=guide.target
+    const guide=sunpoolGuide(game,u,target,showStrike?strike:null,hidden,follow,marker.sweep)
+    if(guide){
+      if(guide.target!==target&&guide.target!==marker.target)marker.sunpool=guide.target
       marker.sunpoolGuide=guide
     }
   }

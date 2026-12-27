@@ -8,10 +8,10 @@ import {tempestLanding} from './kaizer.js'
 import {cleaveCenter,cleaveMotion,leapFacing} from './dian-wei.js'
 import {cleaveRadius} from './dian-motion.js'
 import {ahead,slamForward,slamRadius} from './mech-timing.js'
-import {featherBox,featherOrigin,featherCovers,featherImpact,featherReach,featherSpeed} from './garuda.js'
-import {blastPoint,maxStrideSpeed,projectileStride,strideSamples,sweepFrames} from './stride.js'
+import {piercePreview} from './pierce-preview.js'
+import {blastPoint,maxStrideSpeed} from './stride.js'
 import {attackRate,basicDeadline} from './attack-speed.js'
-import {advanceTime,impactTime,tickRate} from './match-clock.js'
+import {impactTime} from './match-clock.js'
 import {inPunchRange,punchBox,punchReach,thunderWave,thunderImpact,thunderRange} from './devara.js'
 import {thunderHits,thunderPreview} from './thunder-preview.js'
 export {thunderHits}
@@ -19,6 +19,7 @@ import {spearCount,spearForms} from './ying.js'
 import {dist} from './kits.js'
 
 export const canSweep=u=>u.hero.range<=4||u.hero.id===537
+export const piercingLane=u=>u.hero.id===110||u.hero.id===112
 
 // Capture the facing and weapon at windup, but not the bystanders.
 // Ordinary swings follow the owner. Leaps use the projected landing.
@@ -71,71 +72,6 @@ export function swingTargets(g,u,v,plan,hidden){
   })
 }
 
-// The first frame sweeps out from Garuda's body. Later frames begin
-// at the last leading edge, so a late crossing behind the dart misses.
-function featherSteps(t,release,reach,width){
-  const front=featherReach,speed=featherSpeed
-  const steps=sweepFrames(t,{release,front,speed,duration:(reach-front)/speed,
-    area:{lo:front,hi:reach,width}})
-  steps[0].lo=0
-  return steps
-}
-
-function featherPass(plan,e,track,steps,trails){
-  const {origin,dir,width,hi}=plan
-  const along=p=>(p.x-origin.x)*dir.x+(p.y-origin.y)*dir.y
-  const across=p=>(p.x-origin.x)*dir.y-(p.y-origin.y)*dir.x
-  const inside=featherCovers(along(e),across(e),hi,width)
-  if(!track)return inside
-  const points=strideSamples(e,track,steps)
-  let near
-  for(let i=0;i<steps.length;i++){
-    const p=points[i],d=along(p),step=steps[i]
-    if(featherCovers(d-step.lo,across(p),step.hi-step.lo,width)){
-      if(e.hero)trails.push({target:e,p,inside:true})
-      return true
-    }
-    if(!near&&d<=step.hi)near=p
-  }
-  if(e.hero&&inside)trails.push({target:e,p:near??points.at(-1),inside:false})
-  return false
-}
-
-// Dragging selects a future swing. A committed feather keeps its
-// heading while the release point follows Garuda until the hand opens.
-function featherPreview(g,u,v,strike,hidden){
-  const shot=strike&&g.feathers.find(p=>p.u===u&&p.hand&&p.life===u.life)
-  if(strike&&!shot)return
-  const next=impactTime(g.time,basicDeadline(u)-g.time)
-  if(!shot&&!Number.isFinite(next))return
-  const swing=shot?u.swing:nextSwing(u,next)
-  const lead=g.settings?.leadAim
-  const lock=lead&&!shot?blastPoint(g,u,v,next-g.time):v
-  const dir=shot?shot.v:leapFacing(u,lock)
-  const {side,width,reach}=featherBox(swing)
-  const origin=featherOrigin(u,dir,side)
-  const plan={kind:'feather',dir,origin,lo:0,hi:reach,width,swing,draw:!!shot}
-  const targets=[],trails=[]
-  if(lock!==v&&dist(u,lock)>g.attackReach(u,next)){
-    plan.warning='Leaving range'
-    if(v.hero)trails.push({target:v,p:lock,inside:false})
-    return {plan,targets,trails}
-  }
-  const steps=lead&&featherSteps(g.time,shot?.release??next+featherImpact(attackRate(u,next),0),reach,width)
-  const horizon=steps?(steps.at(-1).n-1)/tickRate:0
-  const radius=Math.hypot(reach,width)+1e-7
-  for(const e of g.enemies(u,radius+maxStrideSpeed*horizon,origin)){
-    if(!g.canFocus(e,hidden))continue
-    const track=lead&&projectileStride(g,u,e)
-    if(lead&&dist(origin,e)>radius+(track?.speed??0)*horizon)continue
-    if(!featherPass(plan,e,track,steps,trails))continue
-    if(e===v)plan.primary=true
-    else targets.push(e)
-  }
-  if(lead&&!plan.primary)plan.warning='Likely miss'
-  return {plan,targets,trails}
-}
-
 // A held attack can change from punch to bolt or lose its enhancement
 // during recovery. Once committed, use the stored direction and release.
 function devaraPreview(g,u,v,strike,hidden){
@@ -171,9 +107,9 @@ function devaraPreview(g,u,v,strike,hidden){
 
 export function swingPreview(g,u,v,strike,hidden){
   const t=g.time
-  if(u.stun>t||u.moonUntil>t||u.recall>t)return
   if(!strike&&dist(u,v)>g.attackReach(u))return
-  if(u.hero.id===110)return featherPreview(g,u,v,strike,hidden)
+  if(piercingLane(u))return piercePreview(g,u,v,strike,hidden)
+  if(u.stun>t||u.moonUntil>t||u.recall>t)return
   if(u.hero.id===537)return devaraPreview(g,u,v,strike,hidden)
   const plan=strike?strike.sweep:swingPlan(u,v,t)
   if(!plan)return

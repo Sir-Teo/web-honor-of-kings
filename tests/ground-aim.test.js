@@ -1,7 +1,8 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {areaLanding,shape} from '../web/aim.js'
-import {castAreas} from '../web/ground-aim.js'
+import {Group} from '../web/lib/three.module.min.js'
+import {castAreas,groundAim} from '../web/ground-aim.js'
 import {heroes} from '../web/heroes.js'
 import {iceBurstRadius} from '../web/zhaojun.js'
 
@@ -87,4 +88,24 @@ test('Lian Po previews the three damage bands and a reachable Tremor landing',()
   assert.deepEqual(marks.map(m=>m.radius),[5,3.5])
   assert.ok(marks[0].point.x<48)
   assert.deepEqual(marks[0].point,marks[1].point)
+})
+
+test('WebGL prepares the basic attack strip for both piercing ranged heroes',async t=>{
+  const previous=globalThis.Image
+  globalThis.Image=class {}
+  t.after(()=>{
+    if(previous)globalThis.Image=previous
+    else delete globalThis.Image
+  })
+  for(const id of [110,112]){
+    const g=preview(id,0),scene=new Group()
+    g.settings={}
+    const tex=async()=>({image:{width:256,height:256}})
+    const view=await groundAim(scene,tex,[],g,()=>false)
+    view.place([{name:'line',point:g.player,radius:1,depth:5,angle:0,opacity:.6}])
+    const strip=scene.getObjectByName('Cast area line0')
+    assert.ok(strip.visible)
+    view.place(null)
+    assert.ok(!strip.visible)
+  }
 })

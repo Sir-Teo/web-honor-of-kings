@@ -92,7 +92,7 @@ export function suppress(g,u,rate){
   motion.lane=g.effect('strafeLane',start,end,'#ffe598',last+.18,width)
   for(let n=0;n<pattern.releases.length;n++){
     const delay=strafeDelay(rate,n),release=motion.start+delay
-    const shot={u,start,v,release,base,ratio,other,roll,distance:0,seen:new Set(),lane:motion.lane}
+    const shot={u,start,v,release,base,ratio,other,roll,attackAt:u.attackAt,distance:0,seen:new Set(),lane:motion.lane}
     const fire=()=>{
       if(motion!==u.swingMotion)return
       if(!canStrafe(u,g.time))return interruptBarrage(g,u)
