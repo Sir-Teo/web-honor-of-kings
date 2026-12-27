@@ -8,7 +8,8 @@ import {dist} from './kits.js'
 import {destination} from './lu-bu.js'
 import {open,travel} from './nav.js'
 import {walkTime} from './movement.js'
-import {beginSweep} from './dash-sweep.js'
+import {impactTime,tickRate} from './match-clock.js'
+import {beginSweep,sweepPoint} from './dash-sweep.js'
 import {ramMotion} from './assets/ram-motion.js'
 
 export const ramDamage=(rank,u)=>55+11*rank+.15*bonus(u)
@@ -51,9 +52,9 @@ export function heavyImpact(g,u,v,next){
   if(!next)g.effect('ring',v,v,color,.25,2).slam='heavy'
 }
 
-function slow(g,e,rate,end){
-  if(e.indomitable>g.time||e.invulnerable>g.time)return
-  if(e.slamSlow>g.time&&e.slamRate>rate)return
+function slow(t,e,rate,end){
+  if(e.indomitable>t||e.invulnerable>t)return
+  if(e.slamSlow>t&&e.slamRate>rate)return
   e.slamSlow=end;e.slamRate=rate
 }
 
@@ -100,6 +101,10 @@ function charge(g,u,hit,rank){
   })
 }
 
+export function tremorSlow(e,rank,i,t){
+  slow(t,e,(i+1)*(.15+.075*rank),t+controlDuration(e,t))
+}
+
 export function tremorPower(u,e,rank,i,gap){
   const center=gap<=tremorCenter+1e-8?[.6,.9,1.5][i]*bonus(u):0
   return (i+1)*tremorDamage(rank,u)+center+(i===2?.1*collision(u,e):0)
@@ -107,9 +112,45 @@ export function tremorPower(u,e,rank,i,gap){
 
 export const tremorTail=1.5
 export const tremorEnd=contacts[2]+tremorTail
+const steerRate=.55
+
+// Only the current fist owns a ground warning. Later contacts remain
+// committed for defenses that need to price more than one hit at once.
+function warnTremor(g,u,state,index){
+  const at=impactTime(g.time,contacts[index])
+  const w=g.warn(u,state.goal,tremorRadius,contacts[index],'tremor')
+  w.tremor=state
+  w.index=index
+  if(index)w.start=impactTime(g.time,contacts[index-1])
+  // A bot that has seen the windup recognizes the rest of this cast.
+  w.seen=state.seen??=w.seen
+  const ram=()=>{
+    const d=u.sweepDash
+    if(d&&d.life===u.life&&u.action===d.action&&!(u.stun>g.time+1/tickRate))return d
+  }
+  // A committed dash owns the position even on a mid-sweep contact.
+  // Future steering is unknown. Never read the caster’s target or input.
+  function center(){
+    const d=ram()
+    return d?sweepPoint(d,at):state.landed?u:state.goal
+  }
+  function drift(){
+    if(!index||state.stage!==index)return 0
+    const from=Math.max(g.time,ram()?.end??0,u.stun||0,u.moonUntil||0)
+    const time=steeringTime(at-state.start,Math.max(0,at-from))
+    return time>1e-8?time*g.walkSpeed(u)*steerRate:0
+  }
+  Object.defineProperties(w,{
+    x:{get:()=>center().x},y:{get:()=>center().y},
+    drift:{get:drift},inner:{get:()=>bonus(u)>0?tremorCenter:undefined}
+  })
+  w.strike={u,life:u.life,slot:2,stun:index===2,power:e=>tremorPower(u,e,state.rank,index,dist(w,e))}
+}
+
 function tremor(g,u,{v,range,hit,shift},rank){
   const start=g.time
   const state=u.tremor={start,origin:point(u),goal:destination(u,shift(u,v,range)),rank,landed:false,stage:0}
+  for(let i=0;i<contacts.length;i++)warnTremor(g,u,state,i)
   for(const [i,at] of contacts.entries())g.later(u,at,()=>{
     state.stage=i+1
     if(i)g.cue(u,'105-'+(i+2))
@@ -118,7 +159,7 @@ function tremor(g,u,{v,range,hit,shift},rank){
       const damage=tremorPower(u,e,rank,i,dist(e,u))
       if(!hit(e,1,i===2?1:0,0,false,damage))continue
       if(i===2)markLaunch(e,g.time,1)
-      else slow(g,e,(i+1)*(.15+.075*rank),g.time+controlDuration(e,g.time))
+      else tremorSlow(e,rank,i,g.time)
     }
     if(i===2)u.tremor=null
   })
@@ -141,7 +182,7 @@ function tremorMove(g,u,dt){
   const foe=g.target(u,10,false,true)||g.target(u,10)
   const aim=foe&&ground(foe)&&dist(u,foe)>.5?direction(u,foe):null
   const next=point(u)
-  if(aim)travel(next,aim,dt*g.walkSpeed(u,aim)*.55)
+  if(aim)travel(next,aim,dt*g.walkSpeed(u,aim)*steerRate)
   for(const d of g.defenses){
     if(!d.hp||d.team===u.team||d.stun>g.time)continue
     const gap=dist(u,d)
@@ -166,7 +207,7 @@ export function advanceLianPo(g,u,dt){
   const pull=charging?Math.min(m.end,g.time)-Math.max(from,m.end-magmaContact+magmaPull):0
   if(charging)for(const e of near(g,u,m,magmaRadius)){
     if(e.invulnerable>g.time||e.indomitable>g.time)continue
-    slow(g,e,magmaSlow(m.rank),m.end)
+    slow(g.time,e,magmaSlow(m.rank),m.end)
     if(pull>0&&!e.hero&&!e.boss&&!e.flight&&!e.sideObjective)
       travel(e,direction(e,m),Math.min(9*pull,Math.max(0,dist(e,m)-.8)))
   }
@@ -198,6 +239,6 @@ export function tremorStep(g,u,t,dt,move,live=false){
   if(aim){
     if(live&&move&&(move.x||move.y))g.input.order=null
     u.face=aim
-    travel(u,aim,dt*g.walkSpeed(u,aim,t)*.55)
+    travel(u,aim,dt*g.walkSpeed(u,aim,t)*steerRate)
   }
 }

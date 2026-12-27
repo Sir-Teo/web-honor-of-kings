@@ -175,6 +175,12 @@ export function skillThreats(g,h,add){
   if(g.warnings.length)for(const w of g.warnings){
     const s=w.strike
     if(!s||w.struck?.has(h)||w.at<=t||s.life!=null&&s.life!==s.u.life||dist(w,h)>w.radius)continue
+    if(w.tremor){
+      const at=impactTime(t,w.at-t)
+      if(w.team!==h.team&&at<=t+horizon+1e-8&&visibleWarning(g,w,h,true))
+        add({at,u:s.u,source:s,slot:s.slot,spell:true,magic:false,power:s.power(h),stun:s.stun,attackPoint:{x:w.x,y:w.y}})
+      continue
+    }
     if(w.magma?w.team===h.team||!visibleWarning(g,w,h):!visible(w,s.u))continue
     // Dread makes no damage contact and cannot spend a spell block
     // while the target is immune to control.

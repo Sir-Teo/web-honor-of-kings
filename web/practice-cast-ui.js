@@ -5,10 +5,10 @@ import {phantomRadius,impactRadius,impactDelay,impactSlowRate} from './defensive
 import {scatterDread,scatterReach,volleyRecovery} from './garuda-motion.js'
 import {transformDelay,burnRadius,burnInterval} from './kaizer-motion.js'
 import {magmaScale} from './lian-po.js'
-import {magmaContact} from './lian-po-timing.js'
+import {magmaContact,contacts,tremorRadius} from './lian-po-timing.js'
 import {whirl} from './arthur-timing.js'
 import {slamLastScan} from './wukong.js'
-import {tenthsLeft} from './match-clock.js'
+import {tenthsLeft,impactTime} from './match-clock.js'
 
 const itemName=id=>({1341:'Frigid Charge',1351:'Winter',1350:'Phantom',1327:'Spikemail'})[id]
 const itemImage=id=>'assets/items/'+id+'.png'
@@ -61,6 +61,11 @@ export function enemyCastMenu(dialog,g,resume,back){
       hero.id===142&&i===2?(fixed.checked?'Holds the beam on your starting spot.':'Steers the beam toward you while you stay in sight.'):
       fixed.checked?'Aims at the spot where you start, even if you move away.':
       'Aims at you when the timer ends. Stay in sight.'
+    if(ready&&hero.id===105&&i===2){
+      const times=contacts.map(t=>impactTime(0,t).toFixed(2)+'s')
+      note.textContent=(fixed.checked?'Jumps here.':'Jumps toward you.')+' Hits after '+times.slice(0,2).join(', ')+
+        ' and '+times[2]+'. Leave the '+tremorRadius+'-unit ring before the launch.'
+    }
     const cudgel=hero.id===167&&i===2
     const range=ready&&drillRange(g,i,!cudgel&&attack.checked)
     if(range){

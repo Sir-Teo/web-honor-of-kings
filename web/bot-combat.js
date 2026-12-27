@@ -526,14 +526,15 @@ export function evadeSpell(g,u,dt){
   let first=Infinity,exit,hold=false
   for(const w of g.warnings){
     if(w.team===u.team||w.struck?.has(u)||!(w.at>g.time+1e-8))continue
+    if(w.tremor&&w.tremor.stage!==w.index)continue
     const distance=dist(w,u)
     if(distance>w.radius+3||!visibleWarning(g,w,u)){w.seen.delete(u);continue}
     if(!w.seen.has(u))w.seen.set(u,g.time)
-    if(g.time-w.seen.get(u)+1e-8<reactionTime(g,u)||distance>w.radius+.5||!imminent(g,u,w))continue
+    if(g.time-w.seen.get(u)+1e-8<reactionTime(g,u)||distance>warningRadius(w)+.5||!imminent(g,u,w))continue
     const at=impactTime(g.time,w.at-g.time)
     if(at>=first||u.invulnerable>at||u.untargetableUntil>at||u.recall&&u.recall<at-1e-8)continue
     // Never let a near miss prevent escape from a second, direct hit.
-    if(groundProtected(u,w,at)||w.kind==='dread'&&dreadProtected(g,u,at))continue
+    if(groundProtected(g,u,w,at)||w.kind==='dread'&&dreadProtected(g,u,at))continue
     if(distance>warningRadius(w)){hold=true;continue}
     const heading=groundExit(g,u,w,at,dt)
     if((!heading||heading.partial)&&dodgeFlash(g,u,w,at,dt,heading))return true

@@ -1,3 +1,4 @@
+import {tremorLabel} from './tremor-danger.js'
 import {tremorPreview} from './lian-po-release.js'
 import {tremorGuide} from './tremor-aim.js'
 import {magmaScale} from './lian-po.js'
@@ -1589,6 +1590,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       ctx.strokeStyle='#fff2bd'
       ctx.lineWidth=2.5
       ctx.stroke()
+      if(zone.drift){
+        ctx.setLineDash([4,4])
+        ring(x,y,(zone.radius+zone.drift)*s,'#ffd384',1.5)
+      }
       if(zone.inner){
         ctx.setLineDash([5,4])
         ring(x,y,zone.inner*s,'#ffba62',2)
@@ -1602,7 +1607,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       drawImpactRing(zone,at)
       if(!exitMarker)exitMarker=drawExitMarker(px,py,exit)
       const hint=exit?.partial?' · Leave center':''
-      const title=zone.magma?(flashPoint?'Here · ':'')+'Magma '+magmaScale(dist(player,zone))+'×'+
+      const title=zone.tremor?tremorLabel(player,ground,flashPoint):zone.magma?(flashPoint?'Here · ':'')+'Magma '+magmaScale(dist(player,zone))+'×'+
         (exit?.scale?' → '+exit.scale+'×':''):zone.kind==='timeLapse'?'Lapse blast':name+hint
       if(!ground.landingOnly)labels.push(title+' · '+impactCountdown(at,game.time))
     }
@@ -2834,7 +2839,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         ring(cx,cy,tremorRadius*s,'#ffbf57',2)
         ring(cx,cy,tremorCenter*s,'#ffe292',1.5)
         if(Math.hypot(x-cx,y-cy)>s*.3)ring(cx,cy,s*.32,'#fff4c4',2)
-      }else if(u.tremor){
+      }else if(u.tremor&&threats.ground?.zone.tremor!==u.tremor){
         const ally=u.team===player.team
         ring(x,y,tremorRadius*s,ally?'#ffb64d':'#ff5252',fx.slam?1:2)
         ring(x,y,tremorCenter*s,ally?'#ffdf94':'#ff9684',1)

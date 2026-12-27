@@ -1,6 +1,6 @@
 import {visibleField} from './pulse-fields.js'
 import {insideFountain} from './fountain.js'
-import {flashZones,unsafeWalk,walkBudget,walkLocked} from './ground-danger.js'
+import {flashZones,unsafeWalk,walkBudget,walkLocked,warningRadius} from './ground-danger.js'
 import {flashThreat} from './flash-danger.js'
 import {clearLine} from './nav.js'
 import {unsafeFinish} from './counter-risk.js'
@@ -78,7 +78,7 @@ function lethalStrike(g,u,zone,exit){
   const strike=hits?.find(hit=>hit.source===zone.strike)
   if(!strike)return false
   // A partial walk can still escape the higher damage at the center.
-  if(exit)strike.power=zone.strike.power({x:u.x+exit.x*exit.d,y:u.y+exit.y*exit.d})
+  if(exit)strike.power=zone.strike.power(Object.assign(Object.create(u),{x:u.x+exit.x*exit.d,y:u.y+exit.y*exit.d}))
   return projectIncoming(g,u,hits).some(({hit,hp})=>hit===strike&&hp===0)
 }
 
@@ -134,7 +134,7 @@ function blinkAway(g,u,home,threats,minGain,zones,escape,approach){
       if(!d||!clearLine(u,from)||unsafeWalk(g,u,escape,v,from,true))continue
     }
     const p=flashLanding(from,v)
-    if(!p||dist(p,from)<2.5||unsafeGround(g,u,p)||zones.some(({zone})=>dist(p,zone)<=zone.radius+.3))continue
+    if(!p||dist(p,from)<2.5||unsafeGround(g,u,p)||zones.some(({zone})=>dist(p,zone)<=warningRadius(zone)+.3))continue
     const gain=clearance(p)-before
     const progress=dist(u,home)-dist(p,home)
     if(gain<minGain||!escape&&progress< -1)continue

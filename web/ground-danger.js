@@ -1,4 +1,7 @@
-import {magmaScale,magmaSlow} from './lian-po.js'
+import {tremorProtected,tremorName,tremorLanding} from './tremor-danger.js'
+import {dashPath} from './dash-contacts.js'
+import {coversStrike} from './strike-shapes.js'
+import {magmaScale,magmaSlow,contacts,tremorSlow} from './lian-po.js'
 import {excaliburImpact} from './excalibur-danger.js'
 import {fountains,fountainRadius} from './assets/terrain/fountain.js'
 import {dist} from './kits.js'
@@ -57,9 +60,20 @@ export function steerBefore(g,u,until,resume=g.time){
 export function walkBudget(g,u,v,at,dt,zone){
   let distance=0,walker=u
   const m=zone?.magma,rate=m&&magmaSlow(m.rank)
+  const tremor=zone?.tremor
+  let strike=zone?.index
   const ticks=Math.round((at-g.time)*tickRate)
   for(let i=dt?0:1;i<ticks;i++){
     const t=advanceTime(g.time,i/tickRate)
+    // When planning past a fist, assume it connects before walking.
+    // Simulate both slows on a private copy, preserving stronger slows.
+    if(tremor&&strike<2&&t>=tremor.start+contacts[strike]-1e-8){
+      if(!(u.untargetableUntil>t||u.shroud>t)){
+        if(walker===u)walker=Object.create(u)
+        tremorSlow(walker,tremor.rank,strike,t)
+      }
+      strike++
+    }
     // The first slow scan may still be pending on the cast frame.
     // A protected hero can cross the rim before protection wears off.
     if(m&&i&&walker===u&&!(u.invulnerable>t||u.indomitable>t||u.untargetableUntil>t)&&
@@ -83,26 +97,60 @@ export function unsafeWalk(g,u,w,v,end,bot,escaping){
   return enters(u,end,v,fountains[1-u.team],fountainRadius)||
     g.defenses.some(d=>d!==w&&d.team!==u.team&&d.hp&&!(d.stun>g.time)&&
       enters(u,end,v,d,d.range)&&!escaping?.includes(d)&&(!bot||!covered(g,d)))||
-    g.warnings.some(z=>z!==w&&z.team!==u.team&&visibleWarning(g,z,u)&&enters(u,end,v,z,z.radius))||
+    g.warnings.some(z=>z!==w&&z.team!==u.team&&visibleWarning(g,z,u)&&enters(u,end,v,z,warningRadius(z)))||
     g.pulseFields.some(f=>visibleField(g,u,f)&&enters(u,end,v,f,f.radius))||
     dangerSources(g).some(b=>b.hp&&b.impact&&b.impact!==w&&!b.impact.hit&&b.impact.at>=g.time&&
       dangerGap(end,b.impact)<=.3&&inSight(g,b.impact,u.team,u))
 }
 
+// A Ram can launch the walker before they reach the advertised edge.
+function ramInterrupts(g,u,v,path,at,dt){
+  for(const frame of path.frames){
+    if(frame.at>at)return false
+    if(u.untargetableUntil>frame.at)continue
+    const d=Math.min(v.d,walkBudget(g,u,v,frame.at,dt))
+    if(coversStrike(frame,frame.origin,frame.v,{x:u.x+v.x*d,y:u.y+v.y*d}))
+      return !(u.indomitable>frame.at||u.shroud>frame.at||u.invulnerable>frame.at)
+  }
+  return false
+}
+
 export function groundExit(g,u,w,at,dt){
-  const t=g.time
   if(walkLocked(g,u))return
   const gap=dist(u,w),edges=[w.radius??w.range]
-  if(w.magma){
+  if(w.tremor){
+    // Prefer clearing all remaining steering distance. Leaving only
+    // the current footprint is useful, but the caster can still turn.
+    const drift=w.drift
+    if(drift){
+      edges[0]+=drift
+      if(gap<=w.radius)edges.push(w.radius)
+    }
+    if(gap<=w.inner+1e-8&&!(u.immune>at)&&w.inner+drift<w.radius)edges.push(w.inner+drift)
+  }else if(w.magma){
     const scale=magmaScale(gap)
     if(scale>1)edges.push(w.middle)
     if(scale===2)edges.push(w.inner)
   }else if(gap<=w.inner)edges.push(w.inner)
+  const exit=chooseExit(g,u,w,at,dt,gap,edges)
+  if(exit||!w.tremor||w.index===2||gap>w.radius||!dt&&at-g.time<=1/tickRate+1e-8)return exit
+  // If this hit is unavoidable, begin moving now to avoid the launch.
+  // This amber direction never claims to clear the upcoming strike.
+  const finish=impactTime(g.time,w.tremor.start+contacts[2]-g.time)
+  const prep=chooseExit(g,u,w,finish,dt,gap,[w.radius])
+  if(prep){
+    prep.d=Math.min(prep.d,walkBudget(g,u,prep,at,dt))
+    if(prep.d>1e-8)return {...prep,partial:true,prep:true}
+  }
+}
+
+function chooseExit(g,u,w,at,dt,gap,edges){
   const away=gap<.01?Math.atan2(u.spawn.y-u.y,u.spawn.x-u.x):Math.atan2(u.y-w.y,u.x-w.x)
   // Gao's pursuit and crossing a slow field depend on direction.
   const pending=w.magma&&!(u.slamSlow>=w.magma.end&&u.slamRate>=magmaSlow(w.magma.rank))
-  const reach=u.hero.id===153||pending?null:walkBudget(g,u,u.face,at,dt)
+  const reach=u.hero.id===153||pending?null:walkBudget(g,u,u.face,at,dt,w)
   if(reach!=null&&reach<=Math.max(0,edges.at(-1)-gap)+1e-8)return
+  const path=w.tremor&&w.strike.u.sweepDash&&dashPath(g,w.strike.u,u)
   let best=Infinity,exit
   for(let i=0;i<24;i++){
     const angle=away+i*Math.PI/12
@@ -120,8 +168,10 @@ export function groundExit(g,u,w,at,dt){
       const end={x:u.x+v.x*probe,y:u.y+v.y*probe}
       const cost=tier*10+distance/budget+.003*dist(end,u.spawn)
       if(cost>=best||!clearLine(u,end)||unsafeWalk(g,u,w,v,end,!!dt))continue
+      if(path&&ramInterrupts(g,u,v,path,at,dt))continue
       best=cost
       exit={...v,partial:tier>0}
+      if(w.tremor&&tier&&edges[tier]===w.radius)exit.turn=true
       if(w.magma&&tier)exit.scale=magmaScale(dist(end,w))
       break
     }
@@ -129,18 +179,19 @@ export function groundExit(g,u,w,at,dt){
   return exit
 }
 
-export const warningRadius=w=>w.kind==='timeLapse'?w.radius+1e-8:w.radius
+export const warningRadius=w=>w.tremor?w.radius+w.drift:w.kind==='timeLapse'?w.radius+1e-8:w.radius
 
-export function groundProtected(u,w,at){
+export function groundProtected(g,u,w,at,point=u){
+  if(w.tremor)return tremorProtected(g,u,w,at,point)
   return w.kind==='magma'?(u.immune>at||u.shroud>at):w.kind==='timeLapse'&&u.shroud>at
 }
 
-function groundContact(g,u,w){
+function groundContact(g,u,w,point=u){
   const t=g.time
   if(w.team===u.team||w.struck?.has(u)||!(w.at>t+1e-8)||!visibleWarning(g,w,u)||
     w.strike?.life!=null&&w.strike.u.life!==w.strike.life)return
   const at=impactTime(t,w.at-t)
-  if(groundProtected(u,w,at)||w.kind==='dread'&&u.indomitable>at)return
+  if(groundProtected(g,u,w,at,point)||w.kind==='dread'&&u.indomitable>at)return
   if(!(u.untargetableUntil>at||u.invulnerable>at))return at
 }
 
@@ -161,14 +212,16 @@ export function groundWarning(g,flashing=false){
   }
   for(const w of g.warnings){
     const inside=dist(u,w)<=warningRadius(w)
-    const preview=(w.kind==='dread'||w.magma)&&flashing?.x!=null&&dist(flashing,w)<=w.radius
+    const preview=(w.kind==='dread'||w.magma||w.tremor)&&flashing?.x!=null&&dist(flashing,w)<=warningRadius(w)
     if(!inside&&!preview)continue
-    const at=groundContact(g,u,w)
-    if(at==null||first&&first.at<=at)continue
-    if(w.kind==='dread'?exposedToFear(g,u,w,at):inside&&!(u.recall&&u.recall<at-1e-8))
-      first={zone:w,at,name:names[w.kind]||'Impact'}
-    else if(preview&&(!landing||at<landing.at)&&(w.magma||!dreadProtected(g,u,at,flashing)))
-      landing={zone:w,at,landingOnly:true}
+    const at=inside?groundContact(g,u,w):undefined
+    if(at!=null&&(!first||at<first.at)&&(w.kind==='dread'?exposedToFear(g,u,w,at):!(u.recall&&u.recall<at-1e-8))){
+      first={zone:w,at,name:w.tremor?tremorName(u,w,at):names[w.kind]||'Impact'}
+    }else if(preview){
+      const arrival=groundContact(g,u,w,flashing)
+      if(arrival!=null&&(!landing||arrival<landing.at)&&(w.kind!=='dread'||!dreadProtected(g,u,arrival,flashing)))
+        landing={zone:w,at:arrival,landingOnly:true}
+    }
   }
   if(!first)return landing
   if(!flashing&&!first.locked&&imminent(g,u,first.zone))first.exit=groundExit(g,u,first.zone,first.at)
@@ -179,12 +232,12 @@ export const fieldName=f=>f.kind==='cudgel'?'Cudgel':f.kind==='seal'?'Excalibur 
 
 // Flash cancels Recall. Query the real hero's visit history even when
 // the landing is outside the circle where the last pulse hit.
-export function flashZones(g,u){
+export function flashZones(g,u,point=u){
   const zones=[]
   if(g.practice?.guard.has(u)||u.teleportGuards)return zones
   for(const zone of g.warnings){
-    const at=groundContact(g,u,zone)
-    if(at!=null)zones.push({zone,at,name:zone.kind==='landing'?'Lu Bu’s landing':names[zone.kind]||'Impact'})
+    const at=groundContact(g,u,zone,point)
+    if(at!=null)zones.push({zone,at,name:zone.tremor?tremorName(u,zone,at):zone.kind==='landing'?'Lu Bu’s landing':names[zone.kind]||'Impact'})
   }
   for(const zone of g.pulseFields){
     if(!visibleField(g,u,zone))continue
@@ -199,19 +252,21 @@ export function spellLanding(g,point){
   if(!point||g.replay||g.winner!=null||!u.hp||g.settings.shotWarnings===false||
     !g.warnings.length&&!g.pulseFields.length)return
   let hit,escape,count=0
-  for(const entry of flashZones(g,u)){
+  for(const entry of flashZones(g,u,point)){
     const {zone,at}=entry
     if(dist(point,zone)<=warningRadius(zone)&&!(zone.kind==='dread'&&dreadProtected(g,u,at,point))){
       count++
       if(!hit||at<hit.at)hit=entry
     }else if(!escape||at<escape.at){
-      if((zone.kind==='cudgel'||zone.magma)&&u.recall&&u.recall<at-1e-8)continue
+      if((zone.kind==='cudgel'||zone.magma||zone.tremor)&&u.recall&&u.recall<at-1e-8)continue
+      if(zone.tremor&&tremorProtected(g,u,zone,at))continue
       if(zone.kind==='dread'?exposedToFear(g,u,zone,at):dist(u,zone)<=warningRadius(zone))escape=entry
     }
   }
   if(!hit)return escape&&{clear:true,label:escape.zone.kind==='dread'?'Clears fear':'Clears '+escape.name}
   const {name,zone}=hit
   if(count>1)return {clear:false,label:'In '+name+' +'+(count-1)}
+  if(zone.tremor)return tremorLanding(g,point,hit)
   if(zone.magma){
     const scale=magmaScale(dist(point,zone))
     const here=dist(u,zone)<=zone.radius&&!(u.recall&&u.recall<hit.at-1e-8)
