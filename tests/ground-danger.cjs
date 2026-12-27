@@ -61,7 +61,7 @@ async function check(browser,width,height,id){
     await p.keyboard.up('s')
     await p.keyboard.up('d')
   }else{
-    assert.deepEqual(await step(prison?26:14),[(prison?'Prison':'Afterglow')+' · 0.03s'])
+    assert.deepEqual(await step(prison?26:14),[(prison?'Prison':'Afterglow · Center')+' · 0.03s'])
     assert.deepEqual(await step(1),[])
   }
   assert.deepEqual(errors,[])

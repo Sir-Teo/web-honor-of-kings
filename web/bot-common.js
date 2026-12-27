@@ -87,7 +87,7 @@ function lethalStrike(g,u,zone,exit){
 // one that had been visible long enough to trigger the dodge.
 export function dodgeFlash(g,u,zone,at,dt,exit){
   const t=g.time
-  if(u.common!=='flash'||at>t+.6+1e-8||u.recall||u.shroud>at&&zone.kind!=='impact'&&zone.kind!=='phantom'||!canUseCommon(g,u))return false
+  if(u.common!=='flash'||at>t+.6+1e-8||u.recall||u.shroud>at&&zone.kind!=='impact'&&zone.kind!=='phantom'&&zone.kind!=='afterglow'||!canUseCommon(g,u))return false
   if(u.immune>at&&['slam','grenade','air'].includes(zone.kind))return false
   const urgent=at<=t+5/tickRate+1e-8
   const wide=dt&&zone.radius+.3>=commonSkills.flash.reach

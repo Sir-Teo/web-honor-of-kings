@@ -248,6 +248,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Escaping Magma Slam, damage tiers, immunity, Flash, bot reactions and practice range | `MAGMA_SWEEP=1 node --test tests/magma-danger.test.js`, `node tests/magma-danger.cjs`, `WEBGL=1 node tests/magma-danger.cjs` |
 | Burst Ram hit timing, wall slides, moving targets and queued releases | `RAM_SWEEP=1 node --test tests/ram-aim.test.js`, `node tests/ram-aim.cjs`, `WEBGL=1 node tests/ram-aim.cjs` |
 | Hou Yi’s Afterglow center and rim, moving targets, queued placement and damage through impact | `AFTERGLOW_SWEEP=1 node --test tests/afterglow-aim.test.js`, `node tests/afterglow-aim.cjs`, `WEBGL=1 node tests/afterglow-aim.cjs` |
+| Incoming Afterglow, entry on foot, protection timing and Flash landings | `AFTERGLOW_ROUTES=1 node --test tests/afterglow-danger.test.js`, `node tests/afterglow-danger.cjs`, `WEBGL=1 node tests/afterglow-danger.cjs` |
 | Burst Ram tap assistance, visible movement, defense exposure and compact status icons | `RAM_SWEEP=1 node --test tests/ram-assist.test.js`, `node tests/ram-assist.cjs`, `WEBGL=1 node tests/ram-assist.cjs` |
 | Queued Tremor Smash, terrain, steering, Flash, hit predictions and launch | `TREMOR_SWEEP=1 node --test tests/tremor-aim.test.js`, `node tests/tremor-aim.cjs`, `WEBGL=1 node tests/tremor-aim.cjs` |
 | Enemy Tremor Smash warnings, early retreat through slows and Flash steering risk | `TREMOR_SWEEP=1 node --test tests/tremor-danger.test.js`, `node tests/tremor-danger.cjs`, `WEBGL=1 node tests/tremor-danger.cjs` |

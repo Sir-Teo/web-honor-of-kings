@@ -56,7 +56,7 @@ function risingThreats(g,h,u,hidden,add){
     warn(u.rising,cast.blast)
 }
 
-export function skillThreats(g,h,add){
+export function skillThreats(g,h,add,groundTarget=h){
   const t=g.time
   const hidden={has:e=>g.concealed(e,h.team)}
   function visible(p,u=p.u){
@@ -172,20 +172,22 @@ export function skillThreats(g,h,add){
   }
   // Ground attacks resolve before projectile flight. A warning linked to
   // a projectile (e.g. Divine Judgment) has no separate strike here.
+  // Flash can change which ground strikes spend Shroud. The real
+  // observer still owns vision, targeted projectiles and hit history.
   if(g.warnings.length)for(const w of g.warnings){
     const s=w.strike
-    if(!s||w.struck?.has(h)||w.at<=t||s.life!=null&&s.life!==s.u.life||dist(w,h)>w.radius)continue
+    if(!s||w.struck?.has(h)||w.at<=t||s.life!=null&&s.life!==s.u.life||dist(w,groundTarget)>w.radius)continue
     if(w.tremor){
       const at=impactTime(t,w.at-t)
       if(w.team!==h.team&&at<=t+horizon+1e-8&&visibleWarning(g,w,h,true))
-        add({at,u:s.u,source:s,slot:s.slot,spell:true,magic:false,power:s.power(h),stun:s.stun,attackPoint:{x:w.x,y:w.y}})
+        add({at,u:s.u,source:s,slot:s.slot,spell:true,magic:false,power:s.power(groundTarget),stun:s.stun,attackPoint:{x:w.x,y:w.y}})
       continue
     }
     if(w.magma?w.team===h.team||!visibleWarning(g,w,h):!visible(w,s.u))continue
     // Dread makes no damage contact and cannot spend a spell block
     // while the target is immune to control.
     if(w.kind==='dread'&&(!s.u.hp||h.indomitable>impactTime(t,w.at-t)))continue
-    hit(s,w.at-t,s.power(h),s.slot,{stun:s.stun})
+    hit(s,w.at-t,s.power(groundTarget),s.slot,{stun:s.stun})
   }
   if(hasThunder)for(const job of g.queue){
     const arc=job.fn.echo

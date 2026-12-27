@@ -1,3 +1,4 @@
+import {afterglow} from './aim.js'
 import {art,skillIcon,skillImage} from './heroes.js'
 import {castAim,drillRange,drillLanding,castInterval,drillItems as items,startEnemyCast} from './practice-cast.js'
 import {dist} from './kits.js'
@@ -65,6 +66,11 @@ export function enemyCastMenu(dialog,g,resume,back){
       const times=contacts.map(t=>impactTime(0,t).toFixed(2)+'s')
       note.textContent=(fixed.checked?'Jumps here.':'Jumps toward you.')+' Hits after '+times.slice(0,2).join(', ')+
         ' and '+times[2]+'. Leave the '+tremorRadius+'-unit ring before the launch.'
+    }
+    if(ready&&hero.id===169&&i===1){
+      const aim=fixed.checked?'Aim fixed here.':'Aims at you in 1s.'
+      note.textContent=aim+' Hit '+impactTime(0,afterglow.delay).toFixed(2)+'s after cast. Leave the '+afterglow.inner+
+        '-unit center for half damage and slow. Move beyond '+afterglow.width+' units to dodge.'
     }
     const cudgel=hero.id===167&&i===2
     const range=ready&&drillRange(g,i,!cudgel&&attack.checked)
