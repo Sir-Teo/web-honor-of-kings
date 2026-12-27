@@ -65,6 +65,63 @@ test('only completed games count once, newest first with a bounded history',()=>
   delete globalThis.localStorage
 })
 
+test('a failed read never replaces saved history, and recovery counts each pending finish once',async()=>{
+  const history=await import('../web/history.js?recover')
+  const id=heroes[0].id,other=heroes[1].id
+  const original=JSON.stringify([{...snapshot(match(),100),totals:{[id]:400,[other]:50}}])
+  let store=original,readable=false,writable=true
+  globalThis.localStorage={
+    getItem(){if(!readable)throw Error('unavailable');return store},
+    setItem(_,value){if(!writable)throw Error('quota');store=value}
+  }
+  try{
+    const win=match()
+    history.recordMatch(win)
+    assert.equal(store,original)
+    assert.ok(history.sessionOnly())
+    assert.equal(history.recent()[0].proficiency,20)
+    readable=true
+    assert.deepEqual(history.recent().map(r=>r.proficiency),[420,400])
+    writable=false
+    const loss=new Match(heroes[1])
+    loss.winner=1
+    history.recordMatch(loss)
+    assert.equal(loss.proficiency,60)
+    assert.equal(store,original)
+    assert.ok(history.sessionOnly())
+    writable=true
+    history.recordMatch(match())
+    assert.equal(history.sessionOnly(),false)
+    const reloaded=await import('../web/history.js?reloaded')
+    assert.deepEqual(reloaded.recent().map(r=>r.proficiency),[440,60,420,400])
+    assert.deepEqual(reloaded.heroTotals(),{[id]:440,[other]:60})
+  }finally{delete globalThis.localStorage}
+})
+
+test('a long storage outage retains cumulative progress and newer matches from another tab',async t=>{
+  const history=await import('../web/history.js?outage')
+  const id=heroes[0].id
+  let now=150
+  t.mock.method(Date,'now',()=>now++)
+  let store=JSON.stringify([{...snapshot(match(),100),totals:{[id]:400}}])
+  globalThis.localStorage={getItem:()=>store,setItem(){throw Error('quota')}}
+  try{
+    for(let i=0;i<limit+2;i++)history.recordMatch(match())
+    assert.equal(history.recent().length,limit)
+    assert.equal(history.heroTotals()[id],400+(limit+2)*20)
+    // A match finished in another tab while our writes were blocked.
+    store=JSON.stringify([{...snapshot(match(),200),totals:{[id]:420}},...JSON.parse(store)])
+    now=250
+    globalThis.localStorage.setItem=(_,value)=>{store=value}
+    history.recordMatch(match())
+    assert.equal(history.heroTotals()[id],420+(limit+3)*20)
+    const [latest,other,earlier]=history.recent()
+    assert.deepEqual([latest.finished,other.finished,earlier.finished],[250,200,150+limit+1])
+    assert.deepEqual([latest.proficiency,other.proficiency,earlier.proficiency],[880,860,840])
+    assert.equal(JSON.parse(store).length,limit)
+  }finally{delete globalThis.localStorage}
+})
+
 test('XP lead tracks cumulative progress, including fractional rewards, through level 15',()=>{
   const g=new Match(heroes[0])
   const [a,b]=g.heroes

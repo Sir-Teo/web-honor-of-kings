@@ -18,7 +18,8 @@ const key='hok.history.v1'
 export const limit=20
 const catalog=new Map(heroes.map(hero=>[hero.id,hero]))
 const recorded=new WeakSet()
-let temporary
+const pending=[]
+let gains={},lastSaved=[]
 
 // Only store report data. Battle objects also reference the renderer, other
 // units, delayed attacks and cyclic combat state.
@@ -270,12 +271,36 @@ export function draftFromReport(report){
   return {pick,assignment,pool,botSpells,botLoadouts:{arcana:botArcana,builds,orders},difficulty:report.difficulty}
 }
 
-function read(){
-  if(temporary)return temporary
+function stored(){
+  // A failed read is different from an empty history. Never write a
+  // replacement until we know which reports and points are on disk.
+  let raw
+  try{raw=localStorage.getItem(key)}catch{return null}
   try{
-    const data=JSON.parse(localStorage.getItem(key)||'[]')
-    return Array.isArray(data)?data.slice(0,limit):[]
-  }catch{return []}
+    const data=JSON.parse(raw||'[]')
+    lastSaved=Array.isArray(data)?data.slice(0,limit):[]
+  }catch{lastSaved=[]}
+  return lastSaved
+}
+function read(saved=stored()??lastSaved){
+  if(!pending.length)return saved
+  // Add this tab's unsaved progress, even if older reports aged out.
+  // Walk backwards in finish order to rebuild only the checkpoints
+  // affected by a game saved in another tab while writes were blocked.
+  const totals=heroTotals(saved),reports=[]
+  for(const [id,points] of Object.entries(gains))totals[id]=(totals[id]||0)+points
+  let i=0,j=0
+  while(i<pending.length&&reports.length<limit){
+    let record
+    if(saved[j]?.finished>pending[i].finished){
+      record=saved[j++]
+      try{restoreReport(record)}catch{continue}
+    }else record=pending[i++]
+    reports.push({...record,totals:{...totals}})
+    totals[record.player]-=earned(record.winner)
+    if(!totals[record.player])delete totals[record.player]
+  }
+  return reports.concat(saved.slice(j)).slice(0,limit)
 }
 export function recent(){
   const reports=[]
@@ -284,7 +309,7 @@ export function recent(){
   }
   return reports
 }
-export const sessionOnly=()=>!!temporary
+export const sessionOnly=()=>pending.length>0
 function validTotal(value){
   return Number.isSafeInteger(value)&&value>0?value:undefined
 }
@@ -315,17 +340,22 @@ export function recordMatch(g){
   recorded.add(g)
   settleFights(g)
   sampleEconomy(g)
-  const previous=read(),totals=heroTotals(previous),id=g.player.hero.id
-  g.proficiency=totals[id]=(totals[id]||0)+earned(g.winner)
-  const record={...snapshot(g),totals}
+  const record=snapshot(g),id=record.player
   const track=finishRecording(g)
   if(track){
     record.replayKey=g.replayKey=record.finished+'-'+Math.random().toString(36).slice(2)
     saveReplay(g.replayKey,track,limit)
   }
-  const records=[record,...previous].slice(0,limit)
+  gains[id]=(gains[id]||0)+earned(g.winner)
+  pending.unshift(record)
+  if(pending.length>limit)pending.pop()
+  const saved=stored(),records=read(saved??lastSaved)
+  g.proficiency=records[0].totals[id]
+  if(!saved)return
   try{
     localStorage.setItem(key,JSON.stringify(records))
-    temporary=null
-  }catch{temporary=records}
+    lastSaved=records
+    gains={}
+    pending.length=0
+  }catch{/* Retry pending reports at the next finish. */}
 }
