@@ -31,7 +31,7 @@ import {barrageDanger} from './barrage-danger.js'
 import {cinderDanger} from './cinder-danger.js'
 import {cinderFrames,cinderHits} from './cinder-contacts.js'
 import {spinDanger} from './spin-danger.js'
-import {mechSpinGuide} from './mech-spin-aim.js'
+import {mechGuide} from './mech-spin-aim.js'
 import {hurricaneHammer,spinPulses} from './wuyan.js'
 import {remainingPulses,fieldContact,cudgelLabel,groundPulse} from './pulse-fields.js'
 import {fieldWarning,pulseCaption} from './field-danger.js'
@@ -2338,7 +2338,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const jumpPlan=!impact&&player.hero.id===105&&tremorPreview(game)
     const indicator=!impact&&skillRing(game,slamPlan,jumpPlan,blastPlan)
     const ringOrigin=indicator?.origin??displayPoint(player)
-    const areas=!impact&&(castAreas(game,displayPoint,leap,slamPlan,jumpPlan,blastPlan)??swingGuide(game,marker,displayPoint))
+    const aimingFlash=game.input.preview&&!game.input.cancel&&!game.input.castError&&player.common==='flash'&&
+      game.input.shape===shape(player.hero,3,'flash')&&!game.replay
+    const flashPoint=aimingFlash&&canUseCommon(game,player)&&flashLanding(player,game.input.preview)
+    const mechAim=!impact&&player.hero.id===114?mechGuide(game,hidden,flashPoint):undefined
+    const smashPlan=mechAim?.plan.smash&&mechAim.plan
+    const areas=!impact&&(castAreas(game,displayPoint,leap,slamPlan,jumpPlan,blastPlan,smashPlan)??swingGuide(game,marker,displayPoint))
     const crosshair=!impact&&precisionPose(game,displayPoint)
     if(renderer){
       placeAreas(areas)
@@ -2435,16 +2440,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         }
       }
     }
-    const aimingFlash=game.input.preview&&!game.input.cancel&&!game.input.castError&&player.common==='flash'&&
-      game.input.shape===shape(player.hero,3,'flash')&&!game.replay
-    const flashPoint=aimingFlash&&canUseCommon(game,player)&&flashLanding(player,game.input.preview)
     const charge=game.input.chargeGuide
     const strikeGuide=player.hero.id===166?chargeStrikeGuide(game,hidden):undefined
     const strikeTimer=player.hero.id===166?chargeStrikeTimer(game,hidden,strikeGuide):undefined
     const iceAim=!impact&&player.hero.id===152?iceGuide(game,hidden,blastPlan):undefined
-    const mechAim=!impact&&player.hero.id===114?mechSpinGuide(game,hidden,flashPoint):undefined
     const blastAim=!impact?mechAim??blastGuide(game,hidden,blastPlan,flashPoint):undefined
-    const spinAim=blastAim?.plan.spec===hurricaneHammer?blastAim:mechAim
+    const spinAim=blastAim?.plan.spec===hurricaneHammer?blastAim:smashPlan?undefined:mechAim
     const ram=!impact&&player.hero.id===105?ramGuide(game,hidden):undefined
     const tremor=!impact&&player.hero.id===105?tremorGuide(game,hidden,jumpPlan,flashPoint):undefined
     const magma=!ram&&!impact&&player.hero.id===105?magmaGuide(game,hidden,slamPlan):undefined
@@ -3090,7 +3091,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const slash=player.halberdSlash
       const blink=slash&&!slash.sweep&&spec===shape(player.hero,3,'flash')&&areas?.[0]?.point
       const area=strikeArea(player,blink?shape(player.hero,0):spec)
-      if(area){
+      if(area&&!smashPlan){
         const {targets,souls,shield}=strikePreview(game,area,blink?slash.dir:aim,e=>hidden.has(e),blink||undefined)
         for(const e of targets){
           if(e.hero)markHero(e,e===game.input.castTarget)
@@ -3938,8 +3939,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       if(player.hero.id===114){
         const landing=player.claw&&spec===shape(player.hero,3,'flash')&&areas?.[0]?.origin
         const slot=landing||spec===shape(player.hero,1)?1:spec===shape(player.hero,2)?2:0
-        if(slot)for(const e of mechTargets(game,player,slot,landing?.face||aim,landing||player)){
-          if(hidden.has(e)||e.hero&&(slot===2&&mechAim||!landing&&slot===1&&game.settings.groupAim))continue
+        const origin=smashPlan?.center||landing||player
+        if(slot)for(const e of mechTargets(game,player,slot,smashPlan?.face||landing?.face||aim,origin)){
+          if(hidden.has(e)||e.hero&&(mechAim||!landing&&slot===1&&game.settings.groupAim))continue
           ring(...screen(e),1.5*s,e.kind==='tower'||e.kind==='base'?'#ffda72':'#76ecff',2)
         }
       }
@@ -4083,13 +4085,14 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           labels.push({x,y,text:label,color})
         }
       }else if(ram||tempest||whirl||magma||tremor||blastAim)for(const {target,label,color,count,remaining} of (ram||tempest||whirl||magma||tremor||blastAim).contacts.values()){
-        ring(...screen(target),s*(target.hero?1.4:.85),color,count===2?3:2)
+        if(smashPlan&&game.settings.groupAim)markHero(target,target===game.input.castTarget)
+        else ring(...screen(target),s*(target.hero?1.4:.85),color,count===2?3:2)
         if(!target.hero&&target!==game.input.castTarget&&remaining>0)continue
         const [x,y]=hudPoint(target)
         if(x<0||x>w||y<0||y>h)continue
         reserve(x,y)
-        // A close spin can stack several badges below the same hero.
-        const text=spinAim?.contacts.size>1?target.hero.name+' · '+label:label
+        // Nearby contacts can stack several badges below the same hero.
+        const text=(mechAim||spinAim)&&blastAim.contacts.size>1?target.hero.name+' · '+label:label
         labels.push({x,y,text,color})
       }
       else if(ice)for(const hit of ice){
@@ -4187,7 +4190,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(flat&&adaptive&&ending==null)adaptive.painted()
     return {healing,healingAim,smiteAim,smiteIdle,timing,finish,pursuit,flashGuide:flashPoint&&landingPlan,
       tremorHint:tremor?.description,tremorFlash:flashPoint?tremor?.description:undefined,
-      blastButton:iceAim?.slot??spinAim?.plan.slot,blastHint:iceAim?.description??blastAim?.description,magmaHint:magma?.description,whirlHint:whirl?.description??(!flashPoint?rotations?.description:undefined),
+      blastButton:iceAim?.slot??mechAim?.plan.slot??spinAim?.plan.slot,blastHint:iceAim?.description??blastAim?.description,magmaHint:magma?.description,whirlHint:whirl?.description??(!flashPoint?rotations?.description:undefined),
       whirlFlash:flashPoint?rotations?.description:undefined,
       brandHint:brand?.description,strikeGuide:strikeTimer??strikeGuide,dashHint:ram?.description??tempest?.description??advance?.description,
       vaultHint:vaultHit?.label?vaultHit.label+' · '+vaultHit.hint:vaultHit?.hint,

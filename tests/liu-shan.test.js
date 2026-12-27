@@ -5,7 +5,8 @@ import {Match} from '../web/game.js'
 import {protectingWinds} from '../web/traits.js'
 import {heroes} from '../web/heroes.js'
 import {shape} from '../web/aim.js'
-import {mechSpinGuide} from '../web/mech-spin-aim.js'
+import {castAreas} from '../web/ground-aim.js'
+import {mechGuide,mechSpinGuide} from '../web/mech-spin-aim.js'
 import {clawStart,clawContact,mechSpeed,repairAmount,mechTargets,slamDuration,spinPulseDuration} from '../web/liu-shan.js'
 
 const skills=JSON.parse(readFileSync(new URL('../web/assets/liu-shan.json',import.meta.url)))
@@ -321,4 +322,113 @@ test('a queued spin rechecks expiry and separates shield loss from slow immunity
   g.input.bufferedSkill.until=.5
   g.input.bufferedSkill.life++
   assert.equal(guide(),undefined)
+})
+
+test('Robo Smash tracks the last walk before contact and keeps cast damage',()=>{
+  const {g,u,e,frames}=scene()
+  const face={x:1,y:0}
+  e.x=55
+  Object.assign(g.input,{shape:shape(u.hero,1),preview:face,move:face})
+  const guide=()=>mechGuide(g,new Set())
+  const held=guide()
+  assert.equal(held.hint,'Smash 0.3s')
+  assert.equal(held.plan.slot,1)
+  assert.equal(held.contacts.get(e).remaining,e.max-1180)
+  assert.equal(u.x,50)
+  g.input.preview=null
+  assert.ok(g.cast(u,1,face))
+  u.atk+=100
+  const shown=guide()
+  const [box]=castAreas(g,undefined,null,null,null,null,shown.plan)
+  assert.equal(box.point.x,shown.plan.center.x+2)
+  assert.equal(box.depth,2.5)
+  assert.equal(box.radius,1.5)
+  assert.equal(shown.contacts.get(e).label,'Stun 1s · −1180 HP')
+  frames(8)
+  assert.ok(Math.abs(u.x-shown.plan.center.x)<1e-8)
+  assert.equal(guide().hint,'Smash 0.03s')
+  frames(1)
+  assert.equal(e.hp,shown.contacts.get(e).remaining)
+  assert.equal(e.stun,g.time+1)
+  assert.equal(guide(),undefined)
+})
+
+test('Smash turns at the Flash landing without rotating the live claw',()=>{
+  const {g,u,e}=scene()
+  const face={x:1,y:0},flash={x:50,y:54,face:{x:0,y:1}}
+  Object.assign(e,{x:51.5,y:58.5,boots:1422})
+  g.cast(u,1,face)
+  assert.ok(!mechGuide(g,new Set()).contacts.has(e))
+  const shown=mechGuide(g,new Set(),flash)
+  assert.equal(shown.plan.slot,3)
+  assert.equal(shown.contacts.get(e).stun,.75)
+  assert.match(shown.description,/Smash 0\.3s .*Stun 0\.75s/)
+  const [box]=castAreas(g,undefined,null,null,null,null,shown.plan)
+  assert.equal(box.angle,0)
+  assert.equal(box.point.y,56)
+  assert.equal(u.claw.face.x,1)
+  e.x+=.001
+  assert.ok(!mechGuide(g,new Set(),flash).contacts.has(e))
+})
+
+test('Smash forecasts a runner crossing the side and drops the trail in fog',()=>{
+  const {g,u,e}=scene()
+  g.cast(u,1,{x:1,y:0})
+  e.y=51.2
+  e.observed={x:e.x,y:e.y,dx:0,dy:1,speed:3,life:e.life,at:g.time}
+  e.revealed=10
+  g.settings.leadAim=true
+  const shown=mechGuide(g,new Set())
+  assert.equal(shown.trails.find(h=>h.target===e).inside,false)
+  assert.ok(!shown.contacts.has(e))
+  const hidden=mechGuide(g,new Set([e]))
+  assert.ok(!hidden.trails.some(h=>h.target===e))
+  assert.ok(!hidden.contacts.has(e))
+  g.settings.leadAim=false
+  assert.ok(mechGuide(g,new Set()).contacts.has(e))
+  g.input.cancel=true
+  assert.equal(mechGuide(g,new Set()),undefined)
+})
+
+test('Smash checks immunity, Shroud and the stun barrier in contact order',()=>{
+  const {g,u,e,frames}=scene()
+  Object.assign(e,{immune:.4,shroud:.4,iceArmor:true})
+  g.cast(u,1,{x:1,y:0})
+  const hit=()=>mechGuide(g,new Set()).contacts.get(e)
+  assert.equal(hit().label,'Smash · Immune')
+  e.immune=.3
+  assert.equal(hit().label,'Smash · Shroud')
+  assert.equal(e.shroud,.4)
+  e.shroud=0
+  e.indomitable=.4
+  assert.equal(hit().stun,0)
+  assert.equal(hit().remaining,e.max-1180)
+  e.indomitable=0
+  e.shield=300
+  e.shieldUntil=1
+  const shown=hit()
+  assert.equal(shown.absorbed,0)
+  assert.equal(shown.label,'Stun 0.9s · Shielded')
+  assert.ok(!e.iceBarrier)
+  frames(9)
+  assert.equal(shown.remaining,e.hp)
+  assert.ok(e.iceBarrier>0)
+  assert.equal(e.shield,300)
+})
+
+test('a queued Smash needs a live heading and waits for earlier but not tied pulses',()=>{
+  const {g,u,e}=scene()
+  u.silence=.2
+  const guide=()=>mechGuide(g,new Set())
+  const q=g.input.bufferedSkill={i:1,life:u.life,until:.5}
+  assert.equal(guide(),undefined)
+  q.aim={x:1,y:0}
+  assert.equal(guide().plan.at,.5)
+  q.until=.1
+  assert.equal(guide(),undefined)
+  q.until=.5
+  u.mechSpin={start:-.1,count:0,damage:870}
+  assert.ok(guide().contacts.has(e))
+  u.mechSpin.start=-.2
+  assert.ok(!guide().contacts.has(e))
 })

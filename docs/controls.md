@@ -614,7 +614,9 @@ Try **Hurricane Hammer** against **Practice → Targets → Line**. Hold the ult
 
 A range such as **−760–1160 HP** means petrification could trigger Ice Armor before the hit. The health bar shades the lower loss. **KO possible** means that shield could save the target. The game rolls for petrification only on impact.
 
-For **Liu Shan**, hold **Take It for a Spin** to preview the first hit. The six pulses start after 0.6 seconds and land half a second apart. The first, third and fifth can slow enemies. Each hero’s label shows the next pulse’s estimated HP loss and any slow that would apply.
+For **Liu Shan**, hold **Robo Smash** and steer. The box shows where the fists will meet after the 0.3-second windup. It follows your movement until the hit. Hold **Flash** during the windup to turn the box from the landing point. With **Lead** on, trails show visible enemies crossing the edges. Each hero’s label shows the expected stun and HP loss or the protection that stops them. If a slam or spin will hit first, the health bars wait for it to land.
+
+Hold **Take It for a Spin** to preview the first hit. The six pulses start after 0.6 seconds and land half a second apart. The first, third and fifth can slow enemies. Each hero’s label shows the next pulse’s estimated HP loss and any slow that would apply.
 
 Steer or aim Flash to see where the next pulse will reach. With **Lead** on, the guide follows visible runners. If **Robo Smash** or the **Overcharge** slam will hit first or on the same tick, HP estimates wait for that attack to resolve. The damage ring clears after the sixth hit while the animation finishes.
 
