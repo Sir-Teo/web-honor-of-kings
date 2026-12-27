@@ -5,7 +5,7 @@ const webgl=process.env.WEBGL==='1'
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
 async function check(browser,width,height,mode){
-  const burst=mode==='burst',touch=width<1000
+  const burst=mode!=='flash',touch=width<1000
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
   p.setDefaultTimeout(15000)
@@ -16,7 +16,7 @@ async function check(browser,width,height,mode){
     const c=CanvasRenderingContext2D.prototype,{fillText}=c
     window.guides=[]
     c.fillText=function(label,...args){
-      if(/^((?:Volley|Burst)(?: ×\d+)? · |In volley|In Burst|Clears arrows)/.test(label))guides.push(label)
+      if(/^((?:Volley|Burst)(?: ×\d+)? · |In volley|In Burst|Clears arrows|Fear · |In fear radius|Clears fear)/.test(label))guides.push(label)
       return fillText.call(this,label,...args)
     }
   })
@@ -68,7 +68,28 @@ async function check(browser,width,height,mode){
   assert.deepEqual(await step(1),['Volley · 0.17s'])
   assert.deepEqual(await step(4),['Volley ×4 · 0.03s'])
   await capture('flight')
-  if(burst){
+  if(mode==='fear'){
+    // Walk into the fear ring after the recast, then aim Flash back out.
+    const stick=await skillGesture(p,p.locator('#stick'),touch)
+    await stick.down()
+    await stick.move(38,-38)
+    const near=await step(9)
+    await stick.up()
+    const {down,move,up}=await skillGesture(p,p.locator('#common'),touch)
+    assert.deepEqual(near,['Fear · 0.20s'])
+    await capture('fear')
+    await down()
+    await move(40,-26)
+    const direct=await step(0)
+    assert.ok(direct.includes('In fear radius')&&direct.includes('Fear · 0.20s'),direct.join(', '))
+    await capture('inside')
+    await move(-40,26)
+    const safe=await step(0)
+    assert.ok(safe.includes('Clears fear'),safe.join(', '))
+    await capture('escape')
+    await up()
+    assert.deepEqual(await step(6),[])
+  }else if(burst){
     // Move out of the gap between two bearings before Burst fires.
     await p.keyboard.down('a')
     await step(12)
@@ -100,7 +121,7 @@ async function check(browser,width,height,mode){
 ;(async()=>{
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
-    const screens=webgl?[[844,390,'burst'],[844,390,'flash']]:[[390,844,'flash'],[320,568,'burst'],[1280,720,'flash']]
+    const screens=webgl?[[844,390,'fear'],[844,390,'burst'],[844,390,'flash']]:[[390,844,'fear'],[390,844,'flash'],[320,568,'burst'],[1280,720,'flash']]
     for(const args of screens)await check(browser,...args)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

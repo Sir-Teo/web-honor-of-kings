@@ -154,7 +154,11 @@ export function inSight(g,p,team,observer){
 // Following an invisible caster with a ground circle would give away
 // their path. A detached ground spell can stay visible on its own.
 export function visibleWarning(g,w,u){
-  if(w.follow&&(!w.follow.hp||w.follow.impactField?.zone!==w||g.concealed(w.follow,u.team)))return false
+  if(w.follow){
+    const caster=w.follow
+    if(!caster.hp||caster.retired||g.concealed(caster,u.team))return false
+    if(w.kind==='dread'?caster.life!==w.strike.life:caster.impactField?.zone!==w)return false
+  }
   return inSight(g,w,u.team,u)
 }
 

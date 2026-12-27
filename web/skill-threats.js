@@ -192,6 +192,9 @@ export function skillThreats(g,h,add){
   if(g.warnings.length)for(const w of g.warnings){
     const s=w.strike
     if(!s||w.struck?.has(h)||w.at<=t||s.life!=null&&s.life!==s.u.life||dist(w,h)>w.radius||!visible(w,s.u))continue
+    // Dread makes no damage contact and cannot spend a spell block
+    // while the target is immune to control.
+    if(w.kind==='dread'&&(!s.u.hp||h.indomitable>impactTime(t,w.at-t)))continue
     hit(s,w.at-t,s.power(h),s.slot,{stun:s.stun})
   }
   if(hasThunder)for(const job of g.queue){

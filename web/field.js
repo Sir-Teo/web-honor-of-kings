@@ -1560,7 +1560,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const {zone,at,name,exit}=ground
       const [x,y]=screen(zone.follow||zone),r=zone.radius*s
       ctx.save()
-      if(!zone.follow){
+      if(!zone.follow||zone.kind==='dread'){
         ring(x,y,r,'#44101abc',4)
         ring(x,y,r,'#ff785e',1.5)
       }
@@ -1579,7 +1579,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       if(!exitMarker)exitMarker=drawExitMarker(px,py,exit)
       const hint=exit?.partial?' · Leave center':''
       const title=zone.kind==='timeLapse'?'Lapse blast':name+hint
-      labels.push(title+' · '+impactCountdown(at,game.time))
+      if(!ground.landingOnly)labels.push(title+' · '+impactCountdown(at,game.time))
     }
     const warning=threats.field
     if(warning){

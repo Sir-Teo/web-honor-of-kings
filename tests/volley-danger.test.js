@@ -2,9 +2,13 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {incomingHits,incomingFire} from '../web/team-aid.js'
+import {incomingHits,incomingFire,utilityThreats} from '../web/team-aid.js'
 import {piercingDanger,flashPiercing} from '../web/piercing-danger.js'
 import {flashLanding} from '../web/common.js'
+import {groundWarning,spellLanding} from '../web/ground-danger.js'
+import {landingGuide} from '../web/flash-danger.js'
+import {evadeSpell} from '../web/bot-combat.js'
+import {shroudThreat} from '../web/defensive-skills.js'
 const hero=id=>heroes.find(h=>h.id===id),east={x:1,y:0},dt=1/30
 function scene(d=8,side=0,burst=false,v=east){
   const g=new Match(hero(167),{autoAttack:false,arcana:{}},null,heroes,null,'Standard',null,hero(110))
@@ -140,5 +144,132 @@ test('Flash distinguishes moving along the fan from crossing it or leaving Burst
     assert.deepEqual(flash(dir),{clear,label,at:n/30})
     assert.ok(g.useCommon(u,dir))
     assert.equal(observe(g,u,step,20)[0],clear?undefined:n)
+  }
+})
+
+test('Dread forecasts fear on the first Burst tick without inventing damage or interrupting Recovery',()=>{
+  for(const d of [5,5.001]){
+    const {g,u,step}=scene(d,0,true)
+    for(let i=0;i<15;i++){
+      const w=groundWarning(g)
+      if(d>5)assert.ok(!w&&!shroudThreat(g,u)&&!utilityThreats(g,u))
+      else{
+        assert.equal(w.name,'Fear')
+        assert.ok(Math.abs(w.zone.radius-5)<1e-7)
+        assert.equal(w.at,1.5)
+        assert.equal(shroudThreat(g,u).at,1.5)
+        assert.deepEqual(utilityThreats(g,u),{recall:1.5})
+        assert.equal(incomingHits(g,u)[0].power,0)
+      }
+      step()
+    }
+    assert.ok(!groundWarning(g))
+    assert.equal(u.taken,0)
+    assert.equal(u.fearUntil,d===5?2:undefined)
+    assert.equal(u.dread,d===5?3.5:undefined)
+  }
+})
+
+test('the visible windup follows Garuda and disappears on loss of vision or caster life',()=>{
+  const {g,u,a,step}=scene(4,0,true)
+  const w=groundWarning(g)
+  assert.equal(w.zone.x,a.x)
+  a.x-=2
+  assert.ok(!groundWarning(g))
+  a.x+=1
+  assert.equal(groundWarning(g).zone.x,a.x)
+  a.hiddenUntil=10
+  a.revealed=0
+  assert.ok(!groundWarning(g)&&!spellLanding(g,a)&&!shroudThreat(g,u))
+  a.revealed=30
+  assert.ok(groundWarning(g))
+  a.hp=0
+  assert.ok(!groundWarning(g)&&!shroudThreat(g,u))
+  a.hp=a.max
+  a.life++
+  assert.ok(!groundWarning(g)&&!spellLanding(g,a)&&!shroudThreat(g,u))
+  step(15)
+  assert.ok(!u.dread)
+})
+
+test('the walk guide expires when too few movement steps remain to clear fear',()=>{
+  for(const walk of [true,false]){
+    const {g,u,step}=scene(4,0,true)
+    const {exit}=groundWarning(g)
+    assert.ok(exit&&!exit.partial)
+    if(walk)g.input.move=exit
+    step(14)
+    if(walk)assert.ok(!groundWarning(g))
+    else assert.ok(!groundWarning(g).exit)
+    step()
+    assert.equal(!!u.dread,!walk)
+  }
+})
+
+test('Flash can enter or leave fear, with a ring at the unsafe landing only',()=>{
+  for(const [d,sign] of [[4,1],[4,-1],[6,-1]]){
+    const {g,u,step}=scene(d,0,true)
+    step(9)
+    const v={x:sign,y:0},point=flashLanding(u,v)
+    const risk=landingGuide(g,point)
+    assert.equal(risk.state,sign===1?'clear':'danger')
+    assert.deepEqual(risk.labels,[sign===1?'Clears fear':d>5?'In fear radius · 0.20s':'In fear radius'])
+    assert.equal(!!groundWarning(g,point)?.landingOnly,d>5)
+    assert.ok(g.useCommon(u,v))
+    step(6)
+    assert.equal(!!u.dread,sign===-1)
+  }
+})
+
+test('control immunity, untargetability and spell block expire on the real fear tick',()=>{
+  for(const key of ['indomitable','untargetableUntil','invulnerable','shroud'])for(const until of [1.5,1.51]){
+    const {g,u,step}=scene(4,0,true)
+    u[key]=until
+    assert.equal(!!groundWarning(g),until===1.5,key)
+    assert.equal(!!spellLanding(g,u),until===1.5,key)
+    step(15)
+    assert.equal(!!u.dread,until===1.5,key)
+  }
+})
+
+test('an earlier visible arrow can consume Shroud, including on a Flash landing',()=>{
+  const {g,u,a,step}=scene(4.9)
+  step(30)
+  assert.ok(g.cast(u,0))
+  assert.ok(g.cast(a,2))
+  assert.ok(groundWarning(g))
+  assert.ok(!spellLanding(g,u).clear)
+  const shroud=u.shroud
+  assert.equal(spellLanding(g,{x:u.x-3,y:u.y+3}).clear,true)
+  assert.equal(u.shroud,shroud)
+  step()
+  assert.equal(u.shroud,0)
+  step(14)
+  assert.ok(u.dread)
+})
+
+test('bots respect the reaction delay and never dodge an unseen windup',()=>{
+  for(const hide of [true,false]){
+    const {g,u,a,step}=scene(4.6,0,true)
+    if(hide){a.hiddenUntil=10;a.revealed=0}
+    for(let n=0;n<15;n++){
+      const reacted=evadeSpell(g,u,dt)
+      if(hide||n<5)assert.equal(reacted,false)
+      if(!hide&&n===5)assert.ok(reacted)
+      step()
+    }
+    assert.equal(!!u.dread,hide)
+  }
+})
+
+test('a diagonal Flash at exactly five units stays inside the inclusive fear radius',()=>{
+  const v={x:Math.SQRT1_2,y:Math.SQRT1_2}
+  for(const d of [1,1.001]){
+    const {g,u,step}=scene(d,0,true,v)
+    assert.equal(spellLanding(g,flashLanding(u,v)).clear,d>1)
+    assert.ok(g.useCommon(u,v))
+    assert.equal(!!groundWarning(g),d===1)
+    step(15)
+    assert.equal(!!u.dread,d===1)
   }
 })

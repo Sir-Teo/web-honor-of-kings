@@ -10,9 +10,10 @@ import {dangerGap,dangerSources} from './river-attacks.js'
 import {speedToward,walkTime} from './movement.js'
 import {walkGround} from './ground-motion.js'
 import {swingWalkTime} from './attack-motion.js'
-import {advanceTime,impactTime,tickRate} from './match-clock.js'
+import {dreadProtected} from './volley-danger.js'
+import {advanceTime,impactTime,tickRate,impactCountdown} from './match-clock.js'
 
-const names={impact:'Impact',prison:'Prison',breeze:'Breeze',landing:'Lu Bu',judgment:'Judgment',
+const names={dread:'Fear',impact:'Impact',prison:'Prison',breeze:'Breeze',landing:'Lu Bu',judgment:'Judgment',
   slam:'Slam',afterglow:'Afterglow',grenade:'Grenade',air:'Air Support',timeLapse:'Time Lapse'}
 
 // Time Lapse is harmless between hits. Keep fighting until there is
@@ -120,15 +121,19 @@ function groundContact(g,u,w){
   if(w.team===u.team||w.struck?.has(u)||!(w.at>t+1e-8)||!visibleWarning(g,w,u)||
     w.strike?.life!=null&&w.strike.u.life!==w.strike.life)return
   const at=impactTime(t,w.at-t)
-  if(w.kind==='timeLapse'&&u.shroud>at)return
+  if(w.kind==='timeLapse'&&u.shroud>at||w.kind==='dread'&&u.indomitable>at)return
   if(!(u.untargetableUntil>at||u.invulnerable>at))return at
+}
+
+function exposedToFear(g,u,zone,at){
+  return dist(u,zone)<=zone.radius&&!(u.recall&&u.recall<at-1e-8)&&!dreadProtected(g,u,at)
 }
 
 export function groundWarning(g,flashing=false){
   const u=g.player
   if(g.replay||g.winner!=null||!u.hp||g.settings.shotWarnings===false||
     g.practice?.guard.has(u)||u.teleportGuards)return
-  let first
+  let first,landing
   for(const enemy of g.heroes){
     if(!enemy.excalibur)continue
     const impact=excaliburImpact(g,enemy,u)
@@ -136,12 +141,17 @@ export function groundWarning(g,flashing=false){
     if(!first||impact.at<first.at)first=impact
   }
   for(const w of g.warnings){
-    if(dist(u,w)>warningRadius(w))continue
+    const inside=dist(u,w)<=warningRadius(w)
+    const preview=w.kind==='dread'&&flashing?.x!=null&&dist(flashing,w)<=w.radius
+    if(!inside&&!preview)continue
     const at=groundContact(g,u,w)
-    if(at==null||u.recall&&u.recall<at-1e-8||first&&first.at<=at)continue
-    first={zone:w,at,name:names[w.kind]||'Impact'}
+    if(at==null||first&&first.at<=at)continue
+    if(w.kind==='dread'?exposedToFear(g,u,w,at):inside&&!(u.recall&&u.recall<at-1e-8))
+      first={zone:w,at,name:names[w.kind]||'Impact'}
+    else if(preview&&(!landing||at<landing.at)&&!dreadProtected(g,u,at,flashing))
+      landing={zone:w,at,landingOnly:true}
   }
-  if(!first)return
+  if(!first)return landing
   if(!flashing&&!first.locked&&imminent(g,u,first.zone))first.exit=groundExit(g,u,first.zone,first.at)
   return first
 }
@@ -172,14 +182,21 @@ export function spellLanding(g,point){
   let hit,escape,count=0
   for(const entry of flashZones(g,u)){
     const {zone,at}=entry
-    if(dist(point,zone)<=warningRadius(zone)){
+    if(dist(point,zone)<=warningRadius(zone)&&!(zone.kind==='dread'&&dreadProtected(g,u,at,point))){
       count++
       if(!hit||at<hit.at)hit=entry
-    }else if(dist(u,zone)<=warningRadius(zone)&&(!escape||at<escape.at))escape=entry
+    }else if(!escape||at<escape.at){
+      if(zone.kind==='dread'?exposedToFear(g,u,zone,at):dist(u,zone)<=warningRadius(zone))escape=entry
+    }
   }
-  if(!hit)return escape&&{clear:true,label:'Clears '+escape.name}
+  if(!hit)return escape&&{clear:true,label:escape.zone.kind==='dread'?'Clears fear':'Clears '+escape.name}
   const {name,zone}=hit
   if(count>1)return {clear:false,label:'In '+name+' +'+(count-1)}
+  if(zone.kind==='dread'){
+    // Keep only one clock when the player is already in the ring.
+    const clock=exposedToFear(g,u,zone,hit.at)?'':' · '+impactCountdown(hit.at,g.time)
+    return {clear:false,label:'In fear radius'+clock}
+  }
   if(dist(point,zone)<=zone.inner)return {clear:false,label:name+' · Center'}
   if(dist(u,zone)<=zone.inner)return {clear:false,partial:true,label:name+' · Outer hit'}
   return {clear:false,label:'In '+name}

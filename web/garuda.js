@@ -62,7 +62,12 @@ export function scatter(g,u){
   const count=volley.left
   u.volley=null
   u.action='Spell3_4';u.busy=g.time+scatterRecovery
-  const start=g.time+scatterStart
+  // Dread follows the caster through the windup. The arrows detach
+  // separately at the start of each wave.
+  // Preserve the inclusive edge after projecting a diagonal Flash.
+  const zone=g.warn(u,null,burst.dread+1e-8,scatterStart,'dread')
+  zone.strike={u,life:u.life,slot:2,power:()=>0,stun:true}
+  const start=zone.at
   // Use the remaining ammo once. The APK sends three groups down the
   // twelve bearings, starting at the caster's position on each release.
   let j=0
@@ -70,7 +75,7 @@ export function scatter(g,u){
     const delay=wave*scatterInterval
     g.later(u,scatterStart+delay,()=>{
       if(!u.hp)return
-      if(!wave)dread(g,u,volley)
+      if(!wave)dread(g,u,volley,zone.radius)
       while(j<count&&scatterWave(j,count)===wave){
         const angle=burstAngle(j++,count)
         volley.fire({x:Math.cos(angle),y:Math.sin(angle)},Math.min(g.time,start+delay),true)
@@ -80,9 +85,9 @@ export function scatter(g,u){
   return true
 }
 
-function dread(g,u,volley){
+function dread(g,u,volley,radius){
   g.effect('ring',u,u,'#ffda83',.6,burst.dread).scatter=true
-  for(const foe of g.enemies(u,burst.dread)){
+  for(const foe of g.enemies(u,radius)){
     if(structure(foe)||foe.invulnerable>g.time||foe.indomitable>g.time||blockSkill(g,foe))continue
     foe.dread=g.time+2
     if(foe.hero)refreshGear(foe)

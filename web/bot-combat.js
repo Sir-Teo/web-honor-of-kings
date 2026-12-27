@@ -1,5 +1,6 @@
 import {daybreakBonus} from './daybreak.js'
 import {dashDanger} from './dash-danger.js'
+import {dreadProtected} from './volley-danger.js'
 import {piercingDanger} from './piercing-danger.js'
 import {fanPath,assistedFan} from './fan-contacts.js'
 import {evadeBarrage} from './barrage-danger.js'
@@ -530,7 +531,7 @@ export function evadeSpell(g,u,dt){
     const at=impactTime(g.time,w.at-g.time)
     if(at>=first||u.invulnerable>at||u.untargetableUntil>at||u.recall&&u.recall<at-1e-8)continue
     // Never let a near miss prevent escape from a second, direct hit.
-    if(w.kind==='timeLapse'&&u.shroud>at)continue
+    if(w.kind==='timeLapse'&&u.shroud>at||w.kind==='dread'&&dreadProtected(g,u,at))continue
     if(distance>warningRadius(w)){hold=true;continue}
     const heading=groundExit(g,u,w,at,dt)
     if((!heading||heading.partial)&&dodgeFlash(g,u,w,at,dt,heading))return true

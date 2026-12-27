@@ -1,7 +1,7 @@
 import {inSight} from './vision.js'
 import {reacted,dodgeClearance} from './difficulty.js'
 import {featherOrigin,featherSpeed,featherCovers} from './garuda.js'
-import {arrowFlight} from './volley-danger.js'
+import {arrowFlight,arrowArrival} from './volley-danger.js'
 import {strafeFlights,strafeAt} from './strafe-danger.js'
 import {lockedNote,noteChoice,bounceRisk} from './note-danger.js'
 import {bounceRadius,noteBox,noteSpeed} from './song-timing.js'
@@ -100,6 +100,7 @@ function flight(g,u,p,kind,dt,point){
 // Test each swept box against the position *before* that tick's walk.
 // Soul Impact stays active briefly after its center stops travelling.
 function contact(g,u,f,v,travel,limit,pad=0){
+  if(f.arrow&&!v)return arrowArrival(g,u,f)
   const {along,side,width,front,back,speed,left,ticks,stop}=f
   const feather=f.kind==='feather'
   if(!v&&(Math.abs(side)>width+1e-8||along< -back-1e-8||along>left+front+(feather?1e-7:1e-8)))return
