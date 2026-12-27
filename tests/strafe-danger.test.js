@@ -1,0 +1,178 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {incomingHits,incomingFire} from '../web/team-aid.js'
+import {piercingDanger,flashPiercing} from '../web/piercing-danger.js'
+import {flashLanding} from '../web/common.js'
+import {evadeProjectile} from '../web/bot-combat.js'
+import {windsThreat,shroudThreat} from '../web/defensive-skills.js'
+import {interruptBarrage} from '../web/luban.js'
+const hero=id=>heroes.find(h=>h.id===id),east={x:1,y:0},dt=1/30
+function scene(d=8,side=0,speed=0,id=167,v=east){
+  const g=new Match(hero(id),{autoAttack:false,arcana:{}},null,heroes,null,'Standard',null,hero(112))
+  const [u,a]=g.heroes
+  Object.assign(a,{x:50-v.x*d,y:50-v.y*d,revealed:30,barrage:true,baseSpeed:speed,nextShop:Infinity})
+  Object.assign(u,{x:50,y:50,hp:8000,max:8000,common:'flash',nextShop:Infinity})
+  g.bot=g.defend=()=>{}
+  g.wave=Infinity
+  g.attack(a,u)
+  u.x-=side*v.y;u.y+=side*v.x
+  const step=(n=1)=>{while(n-->0)g.tick(dt)}
+  return {g,u,a,step,warning:()=>piercingDanger(g,u),flash:v=>flashPiercing(g,flashLanding(u,v))}
+}
+
+const ticks=warning=>warning()?.hits.map(hit=>Math.round(hit.at*30))??[]
+const north={x:0,y:-1}
+
+test('Strafe carries three scheduled rounds through release without double-counting the next hit',()=>{
+  const {g,u,a,step,warning}=scene()
+  const at=[6,20,33],seed=g.seed,shots=warning().hits.map(hit=>hit.f.p)
+  assert.ok(!incomingHits(g,u))
+  let expected=0
+  assert.deepEqual(ticks(warning),at)
+  assert.equal(g.seed,seed)
+  assert.equal(g.strafes.length,0)
+  assert.ok(shots.every(p=>!p.seen.size))
+  // Neither turning nor a change in attack speed rewrites the active lane.
+  a.face=north;a.baseSpeed=1
+  const actual=[]
+  for(let i=0;i<=36;i++){
+    const pending=at.filter(n=>n>i)
+    assert.deepEqual(ticks(warning),pending)
+    const committed=at.filter((n,j)=>n>i&&g.strafes.includes(shots[j]))
+    assert.deepEqual(incomingHits(g,u)?.map(hit=>Math.round(hit.at*30))??[],committed)
+    if(committed[0]===i+1)expected+=incomingFire(g,u).damage
+    if(pending.length)assert.equal(warning().hits[0].f.p,shots[actual.length])
+
+    const before=u.taken
+    step()
+    if(u.taken>before)actual.push(i+1)
+  }
+  assert.deepEqual(actual,at)
+  assert.ok(Math.abs(expected-u.taken)<1e-6)
+})
+
+test('a canceled channel drops only unreleased rounds, even when the gunner disappears',()=>{
+  for(const release of [false,true]){
+    const {g,u,a,step,warning}=scene()
+    step(release?3:2)
+    const first=warning().hits[0].f.p
+    for(const d of g.defenses)if(d.team===u.team&&d.kind==='tower')d.hp=0
+    a.revealed=0;a.hiddenUntil=10
+    assert.ok(g.concealed(a,u.team))
+    assert.deepEqual(ticks(warning),release?[6]:[])
+    assert.ok(!incomingHits(g,u))
+    interruptBarrage(g,a)
+    a.revealed=30
+    assert.deepEqual(ticks(warning),release?[6]:[])
+    if(release)assert.equal(incomingHits(g,u)[0].source,first)
+    step(40)
+    assert.equal(u.taken>0,release)
+  }
+})
+
+test('Suppressive Fire hits physical protection once per round and never spends Shroud',()=>{
+  const {g,u,step,warning}=scene()
+  assert.equal(shroudThreat(g,u),undefined)
+  u.shroud=2
+  u.immune=20/30
+  assert.deepEqual(ticks(warning),[20,33])
+  step(6)
+  assert.equal(u.taken,0)
+  assert.equal(u.shroud,2)
+  step(14)
+  assert.ok(u.taken>0)
+  assert.equal(u.shroud,2)
+  const yu=scene(8,0,0,174)
+  assert.ok(!windsThreat(yu.g,yu.u))
+  yu.step(3)
+  assert.equal(windsThreat(yu.g,yu.u).hit.at,6/30)
+  assert.ok(yu.g.cast(yu.u,1))
+  assert.ok(!yu.warning())
+  yu.step(40)
+  assert.equal(yu.u.taken,0)
+})
+
+test('an untargetable hero can enter the trailing edge on a later tick, while a blocked hit is spent',()=>{
+  for(const key of ['untargetableUntil','invulnerable']){
+    const {g,u,step,warning}=scene(4)
+    u[key]=5/30
+    step(3)
+    const early=key==='untargetableUntil'
+    assert.equal(ticks(warning)[0],early?5:18)
+    assert.equal(incomingHits(g,u)?.[0].at,early?5/30:undefined)
+    step()
+    assert.equal(u.taken,0)
+    step()
+    assert.equal(u.taken>0,early)
+    assert.equal(ticks(warning)[0],18)
+  }
+})
+
+test('a partial exit saves the two later rounds and an early sidestep saves all three at the edge',()=>{
+  for(const side of [0,.7]){
+    const {g,u,step,warning}=scene(8,side)
+    const {exit}=warning()
+    assert.equal(exit.partial,!side)
+    assert.ok(Math.abs(exit.y)>.9)
+    u.stun=2
+    assert.ok(!warning().exit)
+    u.stun=0
+    g.input.move=exit
+    step(10)
+    const first=u.taken
+    assert.equal(first>0,!side)
+    g.input.move={x:0,y:0}
+    assert.ok(!warning())
+    step(30)
+    assert.equal(u.taken,first)
+  }
+})
+
+test('Flash checks each remaining Strafe sweep at the destination, including after an earlier hit',()=>{
+  for(const side of [0,4]){
+    const {g,u,step,flash}=scene(8,side)
+    step(6)
+    const before=u.taken
+    const result=flash(north)
+    // Blinking into a missed round still catches its trailing edge.
+    assert.deepEqual(result,{clear:!side,label:side?'In Strafe':'Clears Strafe',at:(side?7:20)/30})
+    assert.ok(g.useCommon(u,north))
+    if(!side)step(13)
+    assert.equal(u.taken,before)
+    step()
+    assert.equal(u.taken>before,!!side)
+  }
+})
+
+test('a bot reacts to the visible lane in time to clear later rounds, independent of HUD settings',()=>{
+  const {g,u,step,warning,flash}=scene()
+  g.settings.shotWarnings=false
+  assert.ok(!warning()&&!flash(north))
+  for(let n=0;n<36;n++){
+    const moved=evadeProjectile(g,u,dt)
+    if(n<5)assert.equal(moved,false)
+    if(n===5)assert.equal(moved,true)
+    step()
+    if(n===6)assert.ok(u.taken>0)
+  }
+  assert.ok(Math.abs(u.y-50)>1)
+  assert.ok(u.taken<300)
+})
+
+test('diagonal far corners of the APK box stay inside the broad phase at all speeds',()=>{
+  for(const speed of [0,.37,1.2])for(let i=0;i<8;i++){
+    const v={x:Math.cos(i*Math.PI/4),y:Math.sin(i*Math.PI/4)}
+    const {g,u,warning,step}=scene(10,1,speed,167,v)
+    g.scout(u,g.heroes[1],3,2)
+    const expected=ticks(warning),actual=[]
+    assert.equal(expected.length,3)
+    for(let n=1;n<=40;n++){
+      const before=u.taken
+      step()
+      if(u.taken>before)actual.push(n)
+    }
+    assert.deepEqual(actual,expected)
+  }
+})

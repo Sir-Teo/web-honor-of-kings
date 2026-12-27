@@ -692,6 +692,10 @@ Sun Bin’s **Time Lapse** opens a field on the first unit it hits. If it misses
 
 The field stays in place for five seconds. **Lapse blast** counts down to the second hit. Shroud can block the opening silence and still leave you inside the field. Walk out before the blast. To practice, choose Sun Bin’s Skill 3 in **Enemy cast**. The field reaches up to 16 units from him on open ground.
 
+Luban No.7’s **Suppressive Fire** fires three rounds down one fixed lane. **Strafe ×3** counts down to the next hit and shows how many rounds could still reach you. An amber arrow means you can avoid some of them. Even if the first hits, keep walking across the lane to avoid the others. Interrupting Luban cancels the remaining launches. A round already in flight keeps going.
+
+While aiming Flash, **In Strafe** means at least one round can still hit your destination. Look for **Clears Strafe**. Consort Yu’s **Protecting Winds** blocks these physical attacks. Its prompt waits until a round leaves the gun. Wukong’s **Shroud** only blocks spells. To practice the burst, choose Luban’s Skill 2 in **Enemy cast** and turn on **Then attack**. Stay within 10 units until he starts firing.
+
 Cai Yan’s **Earworm** can hit a unit up to 11 units away. **Bounce risk** counts down to the moment the note chooses its next target. Step outside the dashed circle before the timer ends. A closer unit can draw the bounce, so the circle may shrink. **Out of bounce** applies to the next choice only.
 
 **Earworm locked** counts down to impact. Once chosen, the note follows you even if you Flash beyond the 6-unit selection range. **Still targeted** warns that it can reach your landing. **Repeat locked** marks a second hit with a quarter of the usual damage and stun duration.

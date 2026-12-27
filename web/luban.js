@@ -26,7 +26,8 @@ const travelLimit=pattern.travel/1000,velocity=pattern.speed/1000
 const front=(pattern.offset+pattern.depth/2)/1000
 const back=(pattern.offset-pattern.depth/2)/1000
 export const barrageShape={kind:'line',reach:travelLimit+front,width:pattern.width/2000}
-const searchRadius=Math.hypot(barrageShape.reach,barrageShape.width)
+export const strafePath={front,back,travelLimit,velocity}
+const searchRadius=Math.hypot(barrageShape.reach,barrageShape.width)+1e-8
 // A held direction lets the first round leave the muzzle, then walking
 // interrupts the lane. A previous step or a bot's movement is not input.
 export function barrageRounds(g,u){
@@ -88,24 +89,35 @@ export function suppress(g,u,rate){
   const base=barrageBase(u),ratio=barrageRatio(u)
   const other=barragePower(u),roll=u.weaponRoll
   motion.lane=g.effect('strafeLane',start,end,'#ffe598',last+.18,width)
-  for(let n=0;n<3;n++)g.later(u,strafeDelay(rate,n),()=>{
-    if(motion!==u.swingMotion)return
-    if(!u.hp||u.stun>g.time||u.recall||u.teleport||u.moonUntil>g.time||u.action!=='Atk3')
-      return interruptBarrage(g,u)
-    motion.pulse=n
-    motion.fired=g.time
-    const [,,forward,side,h]=bursts[n]
-    const release=motion.start+strafeDelay(rate,n)
-    const flash=g.effect('arrow',start,end,'#ffe598',.18)
-    flash.start=release
-    flash.strafe={
-      x:u.x+v.x*forward+v.y*side,y:u.y+v.y*forward-v.x*side,height:h+fieldLift,
-      flight:travelLimit/velocity
+  for(let n=0;n<pattern.releases.length;n++){
+    const delay=strafeDelay(rate,n),release=motion.start+delay
+    const shot={u,start,v,release,base,ratio,other,roll,distance:0,seen:new Set(),lane:motion.lane}
+    const fire=()=>{
+      if(motion!==u.swingMotion)return
+      if(!canStrafe(u,g.time))return interruptBarrage(g,u)
+      motion.pulse=n
+      motion.fired=g.time
+      const [,,forward,side,h]=bursts[n]
+      const flash=g.effect('arrow',start,end,'#ffe598',.18)
+      flash.start=release
+      flash.strafe={
+        x:u.x+v.x*forward+v.y*side,y:u.y+v.y*forward-v.x*side,height:h+fieldLift,
+        flight:travelLimit/velocity
+      }
+      g.strafes.push(shot)
     }
-    g.strafes.push({u,start,v,release,base,ratio,other,roll,distance:0,seen:new Set()})
-  })
+    // Transfer this exact snapshot from the queue to the active sweep.
+    fire.strafe=shot
+    g.later(u,delay,fire)
+  }
   return true
 }
+
+export function canStrafe(u,t){
+  return u.hp&&!(u.stun>t||u.recall||u.teleport||u.moonUntil>t)&&u.action==='Atk3'
+}
+
+export const strafeDistance=(shot,t)=>Math.min(travelLimit,Math.max(0,t-shot.release)*velocity)
 
 // The three piercing rounds have independent contact sets. Only a round
 // that has left the muzzle survives interruption of the attack.
@@ -113,15 +125,17 @@ export function strafeContact(shot,e,until=travelLimit){
   const {start,v,distance,seen}=shot
   if(seen.has(e))return
   const x=e.x-start.x,y=e.y-start.y,along=x*v.x+y*v.y
-  if(along<distance+back-1e-8||along>until+front+1e-8||
-     Math.abs(x*v.y-y*v.x)>barrageShape.width+1e-8)return
+  if(!strafeCovers(along,x*v.y-y*v.x,distance,until))return
   return shot.release+Math.max(0,along-front)/velocity
+}
+export function strafeCovers(along,side,from,to,pad=0){
+  return along>=from+back-pad-1e-8&&along<=to+front+pad+1e-8&&Math.abs(side)<=barrageShape.width+pad+1e-8
 }
 export const strafePower=(shot,e)=>e.hero?shot.base+e.max*shot.ratio:shot.other
 
 function advanceRound(g,shot){
-  const {u,start,release,roll,seen}=shot
-  const d=Math.min(travelLimit,Math.max(0,g.time-release)*velocity)
+  const {u,start,roll,seen}=shot
+  const d=strafeDistance(shot,g.time)
   for(const e of g.enemies(u,searchRadius,start)){
     if(strafeContact(shot,e,d)==null)continue
     seen.add(e)

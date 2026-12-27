@@ -9,7 +9,8 @@ import {inSight} from './vision.js'
 import {spinThreats} from './spin-contacts.js'
 import {mechContacts,clawContact,slamContact} from './liu-shan.js'
 import {projectileImpact} from './piercing-danger.js'
-import {strafeContact,strafePower} from './luban.js'
+import {strafeFlight,strafeAt} from './strafe-danger.js'
+import {strafePower} from './luban.js'
 import {shotContact,exposedToShot} from './shot-danger.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {magicSkill} from './strikes.js'
@@ -274,11 +275,13 @@ export function skillThreats(g,h,add){
     if(p.ultimate)hit(p,at-t,fieldDamage(p),2,{silence:true})
     else hit(p,at-t,bombHit(p.rank,p.magic),0)
   }
+  // The visible lane is enough to dodge, but only a released round
+  // survives an interruption and warrants spending a defensive skill.
   if(g.strafes.length)for(const p of g.strafes){
-    const at=strafeContact(p,h)
-    if(at==null)continue
-    const point={x:p.start.x+p.v.x*p.distance,y:p.start.y+p.v.y*p.distance}
-    if(visible(point,p.u))hit(p,at-t,strafePower(p,h),null)
+    if(hidden.has(p.u))continue
+    const f=strafeFlight(g,h,p,h)
+    const at=f&&strafeAt(g,h,f)
+    if(at!=null)hit(p,at-t,strafePower(p,h),null)
   }
   if(g.rockets.length)for(const p of g.rockets){
     if(!visible(p))continue

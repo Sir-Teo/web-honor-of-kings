@@ -1407,11 +1407,29 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(piercing){
       const {hits,landing}=piercing
       const showLanding=landing&&!hits.some(hit=>hit.f.p===landing.f.p)
-      for(const hit of showLanding?[...hits,landing]:hits){
+      const shown=showLanding?[...hits,landing]:hits
+      for(const hit of shown){
         const {f,at}=hit,{p,v,front,back,width}=f
-        // Flash can move the opening circle to a different unit or
-        // leave the shot free to reach the map edge. Show that outcome.
+        let origin=p,tip=front
         let end=f.end
+        if(f.kind==='strafe'){
+          // Collapse the remaining rounds into one lane and one timer.
+          // The leading edge continues along it after a cancellation.
+          const rounds=shown.filter(r=>r.f.p.lane===p.lane)
+          if(rounds[0]!==hit)continue
+          let tail=f,lead=p.distance
+          for(const round of rounds){
+            if(round.f.end>tail.end)tail=round.f
+            lead=Math.max(lead,round.f.p.distance)
+          }
+          origin=tail.origin
+          end=tail.end
+          tip+=lead-tail.p.distance
+          if(hit!==landing){
+            const count=rounds.length-Number(rounds.includes(landing))
+            labels.push((count>1?'Strafe ×'+count:'Strafe')+' · '+impactCountdown(at,t))
+          }
+        }
         if(f.kind==='note'){
           const choice=hit.choice??(landing?.f.p===p?landing.choice:null)
           ctx.save()
@@ -1433,6 +1451,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           }
           if(f.homing)continue
         }
+        // Flash can change the first unit caught by Time Lapse.
         if(f.lapse){
           const projected=flashPoint?(landing?.f.p===p?landing:null):hit
           const center=projected?.center??f.center
@@ -1443,7 +1462,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           ctx.restore()
         }
         ctx.save()
-        ctx.translate(...screen(p))
+        ctx.translate(...screen(origin))
         ctx.scale(s,s*aspect)
         ctx.rotate(Math.atan2(v.y,v.x))
         // The APK strip flares at the tip. Outline the actual box so
@@ -1457,9 +1476,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         radar.stripGuide(-back,0,1,0,end+back,width*.7,true,ctx,1)
         ctx.globalAlpha=1
         ctx.fillStyle='#ffcdb5'
-        ctx.fillRect(Math.min(front,end)-1/s,-width,2/s,2*width)
+        ctx.fillRect(Math.min(tip,end)-1/s,-width,2/s,2*width)
         ctx.restore()
-        if(hit!==landing&&f.kind!=='note')labels.push((hit.splash?'Lapse splash':f.name)+' · '+impactCountdown(at,t))
+        if(hit!==landing&&f.kind!=='note'&&f.kind!=='strafe')labels.push((hit.splash?'Lapse splash':f.name)+' · '+impactCountdown(at,t))
       }
       exitMarker??=drawExitMarker(px,py,piercing.exit)
     }

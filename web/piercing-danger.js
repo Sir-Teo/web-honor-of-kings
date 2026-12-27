@@ -1,5 +1,6 @@
 import {inSight} from './vision.js'
 import {reacted,dodgeClearance} from './difficulty.js'
+import {strafeFlights,strafeAt} from './strafe-danger.js'
 import {lockedNote,noteChoice,bounceRisk} from './note-danger.js'
 import {bounceRadius,noteBox,noteSpeed} from './song-timing.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
@@ -116,6 +117,11 @@ function contact(g,u,f,v,travel,limit,pad=0){
 // Missing the moving box can still put the observer inside Time Lapse.
 // Test their position at the opening tick, not where they left the line.
 function impact(g,u,f,v,travel,limit,pad=0){
+  if(f.kind==='strafe'){
+    const at=strafeAt(g,u,f,v,travel,limit,pad)
+    if(at!=null)return {f,at}
+    return
+  }
   if(f.lockAt!=null)return {f,at:f.lockAt,locked:true}
   const direct=f.homing?null:contact(g,u,f,v,travel,limit,pad)
   if(direct!=null)return {f,at:direct,center:f.lapse?f.point:null}
@@ -143,11 +149,12 @@ function impacts(g,u,flights,v,travel,limit,pad=0){
     const hit=impact(g,u,f,v,travel,limit,pad)
     if(hit)hits.push(hit)
   }
-  // Match processes Gao, Daji, Cai Yan, Sun Bin, then Yu on the same tick. Shroud can protect
+  // Match processes Gao, Daji, Cai Yan, Sun Bin, Luban, then Yu on the same tick. Shroud can protect
   // both hits, even when the two projectiles approach from opposite sides.
   let shroud=u.shroud,guard=u.invulnerable
   return hits.sort((a,b)=>a.at-b.at).filter(({at,f})=>{
     if(guard>at||f.sling&&u.immune>at)return false
+    if(f.kind==='strafe')return !(u.immune>at)
     if(shroud>at){shroud=0;guard=shroudGuardEnd(at);return false}
     return !(f.oak&&u.immune>at)
   })
@@ -191,7 +198,7 @@ function escape(g,u,flights,hits,dt){
       // path cannot avoid the hit. Skip the full simulation there.
       if(flights.length===1&&first.lapse&&!(u.shroud>g.time||u.invulnerable>g.time||u.untargetableUntil>g.time)&&
         Math.hypot(u.x+d*v.x-first.center.x,u.y+d*v.y-first.center.y)<=first.radius)continue
-      if(flights.length===1&&Math.abs(side)<=first.width&&first.along+d*forward<=first.end&&
+      if(flights.length===1&&first.kind!=='strafe'&&Math.abs(side)<=first.width&&first.along+d*forward<=first.end&&
         first.along+d*forward>=-first.back&&!(u.invulnerable>g.time||u.shroud>g.time||
         u.untargetableUntil>g.time||(first.oak||first.sling)&&u.immune>g.time))continue
       const end={x:u.x+d*v.x,y:u.y+d*v.y}
@@ -207,7 +214,7 @@ function escape(g,u,flights,hits,dt){
       // Bots need clearance beyond the edge for the next decision.
       // A player following the arrow may hold the direction through
       // contact. Never lead them straight into a different shot.
-      if(dt||first.lapse||first.kind==='note'||flights.length>1){
+      if(dt||first.lapse||first.kind==='note'||first.kind==='strafe'||flights.length>1){
         const check=dt?impacts(g,u,flights,v,travel,d,dodgeClearance):impacts(g,u,flights,v,travel,Infinity)
         if(check.some(h=>!remaining.some(r=>r.f===h.f)))continue
       }
@@ -239,6 +246,7 @@ function flightsAt(g,u,point=u,dt){
     const f=flight(g,u,p,p.ultimate?'lapse':'bomb',dt,point)
     if(f)flights.push(f)
   }
+  if(g.strafes.length||g.queue.length)strafeFlights(g,u,point,dt,flights)
   for(const p of g.oakBolts){
     const f=flight(g,u,p,'oak',dt,point)
     if(f)flights.push(f)
@@ -248,7 +256,8 @@ function flightsAt(g,u,point=u,dt){
 
 function tracking(g,u,bot){
   return !g.replay&&g.winner==null&&u.hp&&!u.teleportGuards&&!g.practice?.guard.has(u)&&
-    (bot||g.settings.shotWarnings!==false)&&(g.daggers.length||g.dajiShots.length||g.oakBolts.length||g.timeShots.length||g.notes.length)
+    (bot||g.settings.shotWarnings!==false)&&(g.daggers.length||g.dajiShots.length||g.oakBolts.length||g.timeShots.length||
+      g.notes.length||g.strafes.length||g.queue.some(job=>job.fn.strafe))
 }
 
 // Project the swept boxes at the resolved Flash landing, but use the
@@ -257,12 +266,14 @@ export function flashPiercing(g,point,actor){
   const u=actor??g.player
   if(!point||!tracking(g,u,!!actor))return
   const [hit]=impacts(g,u,flightsAt(g,u,point))
+  if(hit?.f.kind==='strafe')return {clear:false,label:'In Strafe',at:hit.at}
   if(hit?.locked)return {clear:false,label:'Still targeted',locked:true,at:hit.at}
   if(hit?.f.kind==='note')return {clear:false,label:hit.choice?'Bounce risk':'In Earworm',at:hit.choice?.at??hit.at}
   if(hit?.f.lapse)return {clear:false,label:hit.splash?'Lapse splash':'In Time Lapse',at:hit.at}
   if(hit)return {clear:false,label:hit.f.kind==='bomb'?'In bomb path':hit.f.sling?'In Sling':'In wave path',at:hit.at}
   const [stay]=impacts(g,u,flightsAt(g,u))
   if(!stay||u.recall&&u.recall<stay.at-1e-8)return
+  if(stay.f.kind==='strafe')return {clear:true,label:'Clears Strafe',at:stay.at}
   if(stay.f.kind==='note'){
     const covered=stay.locked&&lockedNote(g,u,stay.f.p,point)!=null
     return {clear:true,label:covered?'Note blocked':stay.locked?'Outlasts note':stay.choice?'Out of bounce':'Clears throw',at:stay.at}

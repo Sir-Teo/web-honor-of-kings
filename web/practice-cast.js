@@ -10,6 +10,7 @@ import {endRecall,staffReach,approachDelay,approachDuration,vaultReach,leapPoint
 import {chargeRange} from './dian-wei.js'
 import {dashGuide,directionalDash} from './dash.js'
 import {lapseReach} from './time-aim.js'
+import {barrageShape} from './luban.js'
 import {timeBomb} from './projectiles.js'
 import {splitRadius,slingReach,strikeFront,strikeWidth} from './gao-motion.js'
 import {coversStrike} from './strike-shapes.js'
@@ -39,6 +40,9 @@ export function drillRange(g,i,attack){
   if(castAim(u.hero,i)==='target'){
     reach=shape(u.hero,i).reach
     action='Cast'
+  }else if(id===112&&attack&&!drillItem(i)){
+    reach=barrageShape.reach
+    action='Strafe'
   }else if(id===184&&i===1){
     reach=shape(u.hero,i).reach
     action='Direct hit'

@@ -27,7 +27,7 @@ export function attackContacts(g,u,v,d,t=g.time,hidden,swing){
   const feather=u.hero.id===110?featherBox(swing??nextSwing(u,t)):null
   const {reach,width}=feather||barrageShape
   const shot={start:u,v:dir,release:t,distance:0,seen:new Set()}
-  for(const e of g.enemies(u,Math.hypot(reach,width+Math.abs(feather?.side??0)))){
+  for(const e of g.enemies(u,Math.hypot(reach,width+Math.abs(feather?.side??0))+1e-8)){
     const x=e.x-u.x,y=e.y-u.y,along=x*dir.x+y*dir.y
     if(feather){
       if(along<0||along>reach+1e-7||Math.abs(x*dir.y-y*dir.x-feather.side)>width)continue
