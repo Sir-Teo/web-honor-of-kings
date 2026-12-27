@@ -82,7 +82,7 @@ export async function groundAim(scene,tex,active,game,disposed){
   const {player}=game
   const sprites={},meshes={},layers=[]
   const names=['zone']
-  if(canSweep(player))names.push('line')
+  if(canSweep(player)||player.hero.id===110)names.push('line')
   if(player.hero.id===538)names.push('sector120')
   if(active.some(h=>h.id===123))names.push('sector200')
   async function load(name){

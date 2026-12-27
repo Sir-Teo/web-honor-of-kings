@@ -113,6 +113,8 @@ The same regional update gives towers 890 points (8.9 units) of firing range. A 
 
 Hold **Space** or **Attack** to see basic attack reach. The [brighter arc follows the hero’s facing](https://www.taptap.cn/moment/98570111845140465). With precise attack enabled, drag Attack to select a target. The wider selection circle can reach enemies outside your attack range. A long-range empowered strike can also reach past that selection circle. Aiming a skill hides the attack indicator.
 
+With Garuda, hold **Attack** on a target in range. The circle shows who you can aim at. The blue strip shows where the feather can keep going. **Pierce ×3** means the selected target and two other visible enemies are lined up. Try **Practice → Targets → Line** and watch the strip shift between the three swings.
+
 ## Aiming and targeting
 
 Hold a skill key or drag a skill button to preview it. A [personal activation pulse](https://www.taptap.cn/moment/98570111845140465) appears for Arthur, Hou Yi, Dian Wei, Wukong and Liu Shan’s first skill, Consort Yu’s second skill, Sprint, Frenzy and Purify. The pulse repeats every two seconds. Reduced motion keeps the base circle still. The browser uses a fixed 3.2-unit visual radius for these buffs. Arthur’s manual dash shows its path instead. A filled area around the hero shows a radial effect’s reach. A hollow ring shows casting range for ground targets and turns red if a required target becomes unavailable.
@@ -691,6 +693,8 @@ If another unit carries the bomb, keep more than 3 units away. **In bomb blast**
 Sun Bin’s **Time Lapse** opens a field on the first unit it hits. If it misses, the field opens at the end of the throw. The dashed circle shows where the first hit can silence you. When you aim Flash, the circle moves to show where the field would open after you blink. **Lapse splash** means you would miss the projectile but still be inside that circle. Look for **Clears Time Lapse** before releasing.
 
 The field stays in place for five seconds. **Lapse blast** counts down to the second hit. Shroud can block the opening silence and still leave you inside the field. Walk out before the blast. To practice, choose Sun Bin’s Skill 3 in **Enemy cast**. The field reaches up to 16 units from him on open ground.
+
+Garuda’s **Feather** warning appears once the shot is visible. Soldiers and heroes cannot shield you from it. Move across the strip or aim Flash until you see **Clears feather**. The attack deals magic damage and bypasses Protecting Winds and Shroud. To practice, select Garuda’s Skill 2 in **Enemy cast** and enable **Then attack**.
 
 Luban No.7’s **Suppressive Fire** fires three rounds down one fixed lane. **Strafe ×3** counts down to the next hit and shows how many rounds could still reach you. An amber arrow means you can avoid some of them. Even if the first hits, keep walking across the lane to avoid the others. Interrupting Luban cancels the remaining launches. A round already in flight keeps going.
 

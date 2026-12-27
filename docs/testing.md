@@ -259,6 +259,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Protecting Winds, incoming physical and magic damage, control immunity, tower retreat and touch captions | `node --test tests/winds.test.js tests/skill-threats.test.js`, `node tests/winds.cjs` |
 | Wukong’s Shroud countdown, bot reactions, ground warnings and Ice Armor | `node --test tests/shroud.test.js tests/skill-threats.test.js`, `node tests/shroud.cjs` |
 | Purify control breaks, bot reactions and early detonation warnings | `node --test tests/purify.test.js`, `node tests/purify.cjs` |
+| Garuda’s three basic attacks, piercing strip, Flash, magic damage and diagonal hits | `node --test tests/feather-danger.test.js tests/garuda-devara.test.js`, `node tests/feather-danger.cjs`, `WEBGL=1 node tests/feather-danger.cjs` |
 | Suppressive Fire round timing, interruption, dodges, Flash and physical immunity | `node --test tests/strafe-danger.test.js tests/luban.test.js`, `node tests/strafe-danger.cjs`, `WEBGL=1 node tests/strafe-danger.cjs` |
 | Earworm direct hits, bounce selection, repeat locks, Shroud and Flash | `node --test tests/piercing-danger.test.js tests/skill-threats.test.js`, `node tests/earworm-danger.cjs`, `RELAY=1 node tests/earworm-danger.cjs` (source server), `WEBGL=1 node tests/earworm-danger.cjs` |
 | Time Lapse opening, splash, diagonal hits, Shroud, Flash and delayed detonation | `node --test tests/piercing-danger.test.js tests/time-lead.test.js tests/bot-projectiles.test.js`, `node tests/lapse-danger.cjs`, `WEBGL=1 node tests/lapse-danger.cjs` |

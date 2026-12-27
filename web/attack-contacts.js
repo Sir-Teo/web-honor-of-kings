@@ -1,6 +1,6 @@
 import {nextSwing} from './heroes.js'
 import {barrageReady,strafeContact,barrageShape} from './luban.js'
-import {featherBox} from './garuda.js'
+import {featherBox,featherCovers} from './garuda.js'
 import {inPunchRange} from './devara.js'
 import {laneContacts} from './lane-impact.js'
 import {basicBlocked} from './strikes.js'
@@ -27,10 +27,10 @@ export function attackContacts(g,u,v,d,t=g.time,hidden,swing){
   const feather=u.hero.id===110?featherBox(swing??nextSwing(u,t)):null
   const {reach,width}=feather||barrageShape
   const shot={start:u,v:dir,release:t,distance:0,seen:new Set()}
-  for(const e of g.enemies(u,Math.hypot(reach,width+Math.abs(feather?.side??0))+1e-8)){
+  for(const e of g.enemies(u,Math.hypot(reach,width+Math.abs(feather?.side??0))+(feather?1e-7:1e-8))){
     const x=e.x-u.x,y=e.y-u.y,along=x*dir.x+y*dir.y
     if(feather){
-      if(along<0||along>reach+1e-7||Math.abs(x*dir.y-y*dir.x-feather.side)>width)continue
+      if(!featherCovers(along,x*dir.y-y*dir.x-feather.side,reach,width))continue
     }else if(strafeContact(shot,e)==null)continue
     if(hidden?hidden.has(e):g.concealed(e,u.team))continue
     add(e,along)

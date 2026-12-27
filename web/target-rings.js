@@ -83,13 +83,14 @@ export function targetMarker(game,lock,impact,hidden){
     marker.filtered=true
     return marker
   }
-  if(!canSweep(u)&&u.hero.id!==169&&!sunpoolActive(u,time))return marker
+  const line=canSweep(u)||u.hero.id===110
+  if(!line&&u.hero.id!==169&&!sunpoolActive(u,time))return marker
   if(!game.canFocus(target,hidden))return marker
   // A new drag previews the next attack. Otherwise hold the actual arrows
   // through windup even if the three-stack buff expires or enemies move.
   const fired=recent===target&&
     !input.movePreview&&(!input.precision||input.precision.pending||marker.engagement)
-  if(canSweep(u)){
+  if(line){
     const sweep=swingPreview(game,u,target,fired?strike:null,hidden)
     if(sweep)marker.sweep=sweep
   }

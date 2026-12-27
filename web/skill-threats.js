@@ -21,7 +21,7 @@ import {thunderSlices,echoTarget,echoDelay,echoLimit,echoDamage} from './devara.
 import {coversStrike} from './strike-shapes.js'
 import {targetable} from './targeting.js'
 import {judgmentStep,judgmentRadius} from './judgment.js'
-import {featherSpeed,firstFeather} from './garuda.js'
+import {firstFeather} from './garuda.js'
 import {forwardArrow,radialArrow} from './garuda-motion.js'
 import {fireLaneHit} from './barrage-contacts.js'
 import {cinderContact,cinderFrames,inCinders} from './cinder-contacts.js'
@@ -222,11 +222,12 @@ export function skillThreats(g,h,add){
   }
   if(g.feathers.length)for(const p of g.feathers){
     if(p.hand||p.release>t||p.seen?.has(h))continue
-    const d=along(p,h)
     if(p.seen){
-      if(d>=0&&d<=p.left+1e-7&&Math.abs(beside(p,h)-p.side)<=p.width&&visible(p))
-        hit(p,d/featherSpeed,p.damage,null,{magic:true})
+      if(hidden.has(p.u))continue
+      const at=projectileImpact(g,h,p,'feather')
+      if(at!=null)hit(p,at-t,p.damage,null,{magic:true})
     }else{
+      const d=along(p,h)
       const box=p.scatter?radialArrow:forwardArrow
       if(p.life!==p.u.life||Math.abs(beside(p,h))>box.width+1e-8||!visible(p))continue
       if(firstFeather(g,p,p.left,hidden)===h)

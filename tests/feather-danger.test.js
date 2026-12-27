@@ -1,0 +1,206 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {attackContacts} from '../web/attack-contacts.js'
+import {swingGuide} from '../web/swing-preview.js'
+import {targetMarker} from '../web/target-rings.js'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {incomingHits,incomingFire} from '../web/team-aid.js'
+import {piercingDanger,flashPiercing} from '../web/piercing-danger.js'
+import {flashLanding} from '../web/common.js'
+import {evadeProjectile} from '../web/bot-combat.js'
+import {windsThreat,shroudThreat} from '../web/defensive-skills.js'
+import {featherBox} from '../web/garuda.js'
+const hero=id=>heroes.find(h=>h.id===id),east={x:1,y:0},dt=1/30
+function scene(d=8,side=0,swing=0,id=167,v=east,speed=0){
+  const g=new Match(hero(id),{autoAttack:false,arcana:{}},null,heroes,null,'Standard',null,hero(110))
+  const [u,a]=g.heroes
+  Object.assign(a,{x:50-v.x*d,y:50-v.y*d,revealed:30,baseSpeed:speed,nextShop:Infinity,attackAt:-.5,swing:(swing+2)%3})
+  Object.assign(u,{x:50,y:50,hp:8000,max:8000,common:'flash',nextShop:Infinity})
+  g.bot=g.defend=()=>{}
+  g.wave=Infinity
+  for(const t of g.defenses)if(t.team===u.team&&t.kind==='tower')t.hp=0
+  const m=g.add(u.team,'minion',{x:a.x+v.x*3,y:a.y+v.y*3},5000,0,0)
+  g.attack(a,m)
+  u.x-=side*v.y;u.y+=side*v.x
+  const step=(n=1)=>{while(n-->0)g.tick(dt)}
+  return {g,u,a,m,step,warning:()=>piercingDanger(g,u),flash:v=>flashPiercing(g,flashLanding(u,v))}
+}
+
+test('Keen Feathers uses each hand offset, pierces a soldier and warns only after release',()=>{
+  for(let swing=0;swing<3;swing++){
+    const {g,u,m,step,warning}=scene(10,0,swing)
+    const {side,width}=featherBox(swing)
+    for(let n=0;n<6;n++){
+      assert.ok(!warning())
+      assert.ok(!incomingHits(g,u))
+      assert.ok(!flashPiercing(g,u))
+      step()
+    }
+    assert.ok(m.hp<5000)
+    const {hits:[hit],exit}=warning(),seed=g.seed
+    assert.equal(hit.at,15/30)
+    assert.equal(hit.f.width,width)
+    assert.equal(hit.f.origin.y,50-side)
+    assert.ok(exit&&exit.y*side>0)
+    assert.ok(!hit.f.p.seen.has(u))
+    const before=incomingFire(g,u)
+    assert.equal(before.last,hit.at)
+    assert.equal(g.seed,seed)
+    step(8)
+    assert.equal(u.taken,0)
+    assert.ok(!warning().exit)
+    step()
+    assert.ok(Math.abs(before.damage-u.taken)<1e-6)
+    assert.ok(!warning()&&!incomingHits(g,u))
+    assert.ok(hit.f.p.seen.has(u))
+    assert.ok(!flashPiercing(g,u))
+  }
+})
+
+test('each hand gives a walkable exit on its shorter side',()=>{
+  for(let i=0;i<3;i++){
+    const {g,u,warning,step}=scene(10,0,i)
+    step(6)
+    const {exit}=warning()
+    u.stun=1
+    assert.ok(!warning().exit)
+    u.stun=0
+    g.input.move=exit
+    step(13)
+    assert.equal(u.taken,0)
+  }
+})
+
+test('the same magical basic hit bypasses spell block and physical immunity',()=>{
+  for(const id of [167,174]){
+    const {g,u,step,warning}=scene(8,0,0,id)
+    step(6)
+    assert.equal(incomingHits(g,u)[0].magic,true)
+    assert.ok(!shroudThreat(g,u)&&!windsThreat(g,u))
+    assert.ok(g.cast(u,id===167?0:1))
+    const hit=warning().hits[0]
+    assert.equal(hit.at,12/30)
+    step(6)
+    assert.ok(u.taken>0)
+    assert.ok(id===167?u.shroud>g.time:u.immune>g.time)
+  }
+})
+
+test('Flash tests the actual shifted strip and ignores unreleased and already spent feathers',()=>{
+  for(const side of [0,4]){
+    const {g,u,step,flash}=scene(8,side)
+    const north={x:0,y:-1}
+    step(5)
+    assert.ok(!flash(north))
+    step()
+    assert.deepEqual(flash(north),{clear:!side,label:side?'In feather path':'Clears feather',at:12/30})
+    assert.ok(g.useCommon(u,north))
+    step(5)
+    assert.equal(u.taken,0)
+    step()
+    assert.equal(u.taken>0,!!side)
+    assert.ok(!flash(north))
+  }
+})
+
+test('a visible projectile survives loss of the shooter without leaking the damage forecast',()=>{
+  const {g,u,a,warning,step}=scene()
+  step(6)
+  a.hiddenUntil=2;a.revealed=0
+  assert.ok(g.concealed(a,u.team))
+  assert.ok(warning()&&!incomingHits(g,u))
+  for(const [obj,key,value] of [[g.settings,'shotWarnings',false],[u,'recall',.3],[u,'untargetableUntil',1],
+    [u,'invulnerable',1],[g,'replay',true],[u,'teleportGuards',1],[a,'retired',true]]){
+    const saved=obj[key]
+    obj[key]=value
+    assert.equal(warning(),undefined,key)
+    obj[key]=saved
+  }
+  g.practice.guard.add(u)
+  assert.ok(!warning())
+  g.practice.guard.delete(u)
+  a.hp=0
+  step(6)
+  assert.ok(u.taken>0)
+})
+
+test('the bot observes a released feather before dodging and ignores unreleased attacks',()=>{
+  const {g,u,step}=scene(11,.97,1)
+  const {side,width}=featherBox(1)
+  u.y=50-side+width-.14
+  for(let i=0;i<11;i++){
+    assert.ok(!evadeProjectile(g,u,dt),i)
+    step()
+  }
+  assert.ok(evadeProjectile(g,u,dt))
+  step()
+  assert.ok(evadeProjectile(g,u,dt))
+  step(8)
+  assert.equal(u.taken,0)
+})
+
+function line(swing=0,v=east){
+  const g=new Match(hero(110),{autoAttack:false},null,heroes,null,'Standard',null,hero(166))
+  const [u,a]=g.heroes
+  g.bot=g.defend=()=>{}
+  g.wave=Infinity
+  Object.assign(u,{x:50,y:50,attackAt:-.5,swing:(swing+2)%3})
+  Object.assign(a,{x:50+4*v.x,y:50+4*v.y,revealed:10})
+  const {side,width}=featherBox(swing)
+  const add=(d,offset)=>g.add(a.team,'minion',{x:50+d*v.x+offset*v.y,y:50+d*v.y-offset*v.x},5000,0,0)
+  const edge=add(11.5,side+width),outside=add(11.5,side+width+.001)
+  const hidden=new Set()
+  g.input.hover=a;g.input.attack=true
+  const marker=()=>targetMarker(g,null,null,hidden)
+  const guide=()=>swingGuide(g,marker(),p=>p)?.[0]
+  return {g,u,a,edge,outside,hidden,guide,marker,add}
+}
+
+test('attacker strip, collateral rings and live damage agree at diagonal outer corners for all three hands',()=>{
+  for(let swing=0;swing<3;swing++)for(let k=0;k<8;k++){
+    const v={x:Math.cos(k*Math.PI/4),y:Math.sin(k*Math.PI/4)}
+    const {g,u,a,edge,outside,guide,marker}=line(swing,v)
+    const {width,side}=featherBox(swing)
+    const strip=guide()
+    assert.equal(strip.radius,width)
+    assert.equal(strip.depth,5.75)
+    assert.ok(Math.hypot(strip.point.x-50-5.75*v.x-side*v.y,strip.point.y-50-5.75*v.y+side*v.x)<1e-7)
+    assert.deepEqual(marker().sweep.targets,[edge])
+    const contacts=attackContacts(g,u,a,4,g.time,new Set())
+    assert.deepEqual(contacts.map(e=>e.target),[a,edge])
+    g.input.attack=false
+    g.attack(u,a)
+    for(let n=0;n<20;n++)g.tick(dt)
+    assert.ok(edge.hp<5000)
+    assert.equal(outside.hp,5000)
+  }
+})
+
+test('the guide follows selection and hand reset, then keeps the committed direction through windup',()=>{
+  const {g,u,a,marker,hidden,edge,guide}=line(1)
+  hidden.add(edge)
+  assert.deepEqual(marker().sweep.targets,[])
+  hidden.clear()
+  g.input.precision={target:a}
+  a.x=57
+  assert.ok(!guide())
+  a.x=54
+  assert.equal(guide().radius,1.1)
+  u.attackAt=-1.99
+  assert.equal(guide().radius,1)
+  u.attackAt=-.5
+  g.input.precision=null
+  g.attack(u,a)
+  g.input.attack=false
+  a.y+=3
+  u.y+=.1
+  assert.equal(guide().radius,1.1)
+  assert.ok(Math.abs(guide().point.y-49.6)<1e-8)
+  assert.ok(!marker().sweep.plan.primary)
+  assert.ok(!marker().sweep.targets.includes(edge))
+  edge.y+=.1
+  assert.ok(marker().sweep.targets.includes(edge))
+  for(let n=0;n<7;n++)g.tick(dt)
+  assert.ok(!guide())
+})

@@ -1410,7 +1410,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const shown=showLanding?[...hits,landing]:hits
       for(const hit of shown){
         const {f,at}=hit,{p,v,front,back,width}=f
-        let origin=p,tip=front
+        let origin=f.origin??p,tip=front
         let end=f.end
         if(f.kind==='strafe'){
           // Collapse the remaining rounds into one lane and one timer.
@@ -3614,6 +3614,20 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       ctx.globalAlpha=.5
       drawAim(ctx,screen(blink?.origin||player),s,aspect,blink?.spec||shape(player.hero,0),blink?.v||pierce.v,player)
       ctx.globalAlpha=1
+    }
+    const sweep=marker?.sweep
+    if(sweep?.plan.kind==='feather'&&sweep.plan.primary&&sweep.targets.length&&areas&&
+      (game.input.attack||game.input.movePreview||game.input.precision&&!game.input.precision.pending)){
+      const [x,y]=hudPoint(marker.engagement?.target??marker.target)
+      const text='Pierce ×'+(sweep.targets.length+1)
+      if(x>=0&&x<=w&&y>=0&&y<=h){
+        hud.save()
+        hud.font='bold 12px HoK'
+        hud.textAlign='center'
+        hud.textBaseline='middle'
+        aimMarkers(hud,[{x,y,text,color:'#97ffea'}],s*1.35,w,h,occupied.concat(barControls))
+        hud.restore()
+      }
     }
     if(!aim&&!shotGuide&&!hidden.has(player)&&player.hero.id===112&&barrageReady(player,t)){
       const from=screen(player)

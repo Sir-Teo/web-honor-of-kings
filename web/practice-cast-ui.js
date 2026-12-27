@@ -72,6 +72,7 @@ export function enemyCastMenu(dialog,g,resume,back){
           ' ('+distance+' away · '+reach+' reach).'
       }
     }else if(range?.action==='Strafe')note.textContent+=' Then three rounds in a fixed line.'
+    else if(range?.action==='Feather')note.textContent+=' Then a piercing attack.'
     else if(ready&&attack.checked)note.textContent+=' The enemy tries one basic attack.'
     begin.disabled=!ready
     begin.textContent=d?'Restart cast':'Start cast'

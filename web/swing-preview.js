@@ -8,7 +8,8 @@ import {tempestLanding} from './kaizer.js'
 import {cleaveCenter,cleaveMotion,leapFacing} from './dian-wei.js'
 import {cleaveRadius} from './dian-motion.js'
 import {ahead,slamForward,slamRadius} from './mech-timing.js'
-import {attackRate} from './attack-speed.js'
+import {featherBox,featherOrigin,featherCovers} from './garuda.js'
+import {attackRate,basicDeadline} from './attack-speed.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {inPunchRange,punchBox,punchReach,thunderSlices,thunderWave,thunderImpact,echoTarget} from './devara.js'
 import {spearCount,spearForms} from './ying.js'
@@ -102,10 +103,33 @@ export function swingTargets(g,u,v,plan,hidden){
   })
 }
 
+// Dragging selects a future swing. A committed feather keeps its
+// heading while the release point follows Garuda until the hand opens.
+function featherPreview(g,u,v,strike,hidden){
+  const shot=strike&&g.feathers.find(p=>p.u===u&&p.hand&&p.life===u.life)
+  if(strike&&!shot)return
+  const next=impactTime(g.time,basicDeadline(u)-g.time)
+  const swing=shot?u.swing:nextSwing(u,next)
+  const dir=shot?shot.v:leapFacing(u,v)
+  const {side,width,reach}=featherBox(swing)
+  const origin=featherOrigin(u,dir,side)
+  const plan={kind:'feather',dir,origin,lo:0,hi:reach,width,swing,draw:!!shot}
+  const targets=[]
+  for(const e of g.enemies(u,Math.hypot(reach,width)+1e-7,origin)){
+    if(!g.canFocus(e,hidden))continue
+    const x=e.x-origin.x,y=e.y-origin.y
+    if(!featherCovers(x*dir.x+y*dir.y,x*dir.y-y*dir.x,reach,width))continue
+    if(e===v)plan.primary=true
+    else targets.push(e)
+  }
+  return {plan,targets}
+}
+
 export function swingPreview(g,u,v,strike,hidden){
   const t=g.time
   if(u.stun>t||u.moonUntil>t||u.recall>t)return
   if(!strike&&dist(u,v)>g.attackReach(u))return
+  if(u.hero.id===110)return featherPreview(g,u,v,strike,hidden)
   const plan=strike?strike.sweep:swingPlan(u,v,t)
   if(!plan)return
   if(strike){
@@ -134,7 +158,7 @@ export function swingPreview(g,u,v,strike,hidden){
 // circle still represents how far the primary lock can reach.
 export function swingGuide(g,marker,displayPoint){
   const plan=marker?.sweep?.plan,i=g.input
-  if(!plan||plan.kind==='thunder'||!i.attack&&!i.movePreview&&(!i.precision||i.precision.pending))return
+  if(!plan||plan.kind==='thunder'||!plan.draw&&!i.attack&&!i.movePreview&&(!i.precision||i.precision.pending))return
   if(plan.radius)return [{name:'zone',point:plan.center,radius:plan.radius,angle:0,opacity:.55}]
   const {origin,dir,lo,hi,width}=plan
   const point=ahead(origin??displayPoint(g.player),dir,(lo+hi)/2)

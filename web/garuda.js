@@ -25,6 +25,14 @@ export function featherBox(swing){
   const box=featherBoxes[swing]
   return {side:box.side/1000,width:box.width/2000,reach:featherReach+box.distance/1000}
 }
+// The hand mesh converges on the centerline. The collision strip keeps
+// the same lateral offset through the entire sweep, including diagonals.
+export function featherOrigin(p,v,side){
+  return {x:p.x+v.y*side,y:p.y-v.x*side}
+}
+export function featherCovers(along,across,reach,width){
+  return along>=-1e-8&&along<=reach+1e-7&&Math.abs(across)<=width+1e-8
+}
 export const featherImpact=(rate,d)=>rangedActions.timings[110].release/(1000*rate)+
   Math.max(0,d-featherReach)/featherSpeed
 const structure=e=>e.kind==='tower'||e.kind==='base'
@@ -235,9 +243,8 @@ export function advanceFeathers(g,dt){
     const step=Math.min(p.left,reach+featherSpeed*Math.max(0,Math.min(dt,g.time-p.release)))
     const {v,width,side}=p
     const along=e=>(e.x-p.x)*v.x+(e.y-p.y)*v.y
-    const targets=g.enemies(p.u,step+width+Math.abs(side),p).filter(e=>
-      !p.seen.has(e)&&along(e)>=0&&along(e)<=step+1e-7&&
-      Math.abs((e.x-p.x)*v.y-(e.y-p.y)*v.x-side)<=width)
+    const targets=g.enemies(p.u,step+width+Math.abs(side)+1e-7,p).filter(e=>
+      !p.seen.has(e)&&featherCovers(along(e),(e.x-p.x)*v.y-(e.y-p.y)*v.x-side,step,width))
     for(const e of targets.sort((a,b)=>along(a)-along(b))){
       p.strike(e)
       p.seen.add(e)
