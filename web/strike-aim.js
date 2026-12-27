@@ -1,10 +1,13 @@
 import {turn,facing,windows,contains} from './aim-windows.js'
 import {shape} from './aim.js'
-import {clawArea,clawShape,clawContact} from './mech-timing.js'
+import {clawArea,clawShape,clawContact,slamContact} from './mech-timing.js'
 import {slashArea,slashContact,soulArea,souleaterBox,soulShield} from './lu-bu.js'
 import {moonslash,sweepArea,sweepShape,sweep,sweepOrigin} from './ying-timing.js'
 import {coversStrike,strikeRange} from './strike-shapes.js'
-import {impactTime} from './match-clock.js'
+import {impactTime,tickRate} from './match-clock.js'
+import {blastPoint} from './area-aim.js'
+import {previewWait} from './skill-buffer.js'
+import {steerBefore} from './ground-steering.js'
 import {targetable} from './targeting.js'
 
 // Match by shape identity. A Starburn dash or early spin must never
@@ -41,13 +44,13 @@ function eligible(e,area,at){
   return !(e.immune>at)||area===slashArea||area===soulArea
 }
 
-function candidates(g,u,area,origin,hidden,predict){
-  const result=[],at=contactTime(area,g.time,u),radius=strikeRange(area)+1e-8
+function candidates(g,u,area,origin,hidden,predict,at=contactTime(area,g.time,u)){
+  const result=[],radius=strikeRange(area)+1e-8
   // Only Souleater benefits from adding soldiers and jungle monsters.
   const pool=area===soulArea?g.enemies(u,radius,origin):g.heroes
   for(const e of pool){
     if(e.team===u.team||e.kind==='tower'||e.kind==='base'||!targetable(e,g.time))continue
-    // A bot can lead a visible runner by up to nine units.
+    // A visible runner can be led by up to nine units.
     if(Math.hypot(e.x-origin.x,e.y-origin.y)>radius+(predict?9:0))continue
     if(hidden(e)||!eligible(e,area,at))continue
     const p=predict&&e.hero?predict(e):e
@@ -56,14 +59,13 @@ function candidates(g,u,area,origin,hidden,predict){
   return result
 }
 
-export function strikeAim(g,u,area,target,original,predict){
-  const origin=area===sweepArea?sweepOrigin(u,2)||u:u
-  const contacts=candidates(g,u,area,origin,e=>g.concealed(e,u.team),predict)
+export function strikeAim(g,u,area,target,original,predict,{origin,at}={}){
+  origin??=(area===sweepArea&&sweepOrigin(u,2))||u
+  const contacts=candidates(g,u,area,origin,e=>g.concealed(e,u.team),predict,at)
   if(contacts.length<2)return
   const primary=contacts.find(c=>c.e===target)
   if(!primary||!coversStrike(area,origin,original,primary.p))return
-  // A bot that can catch a moving target even if it stops should keep
-  // both positions covered. A manual tap uses visible positions only.
+  // Preserve a hit on a stopped primary when turning for extra heroes.
   const retain=predict&&coversStrike(area,origin,original,target)
   const cuts=[]
   for(const c of contacts)c.ranges=windows(cuts,area,origin,c.p)
@@ -97,6 +99,68 @@ export function strikeAim(g,u,area,target,original,predict){
     }
   }
   return result
+}
+
+// The slam releases movement before the walk on its own tick. A queued
+// input fires before the movement pass, while an ordinary tap is between ticks.
+export function mechOrigin(g,at,jump,origin=g.player){
+  const {player:u,input:{move},time:t}=g
+  if(!move.x&&!move.y)return origin
+  const pending=g.nextWalker!=null&&g.units.indexOf(u)>=g.nextWalker
+  const resume=jump?jump-1/tickRate:pending?t-1/tickRate:t
+  return steerBefore(g,u,at,resume,origin,pending?0:1)
+}
+
+// Turning straight at a moving hero can lose a hit if they stop, or
+// miss a runner just beyond the front edge but within a corner's reach.
+function smashHeading(origin,target,point,direct){
+  const x=point.x-origin.x,y=point.y-origin.y,d=Math.hypot(x,y)
+  const lead=d>1e-8?{x:x/d,y:y/d}:direct
+  const centered=coversStrike(clawArea,origin,lead,point)
+  if(centered&&coversStrike(clawArea,origin,lead,target))return lead
+  // Use the full corner for the priority hero. Group turns still reserve
+  // a degree on each side before adding a secondary hit.
+  const reach=strikeRange(clawArea)
+  if(d>reach+1e-8)return
+  if(d>=reach-1e-8){
+    // At exact corner reach the valid interval shrinks to a point.
+    if(coversStrike(clawArea,origin,direct,point)&&coversStrike(clawArea,origin,direct,target))return direct
+    const angle=Math.atan2(y,x),offset=Math.atan2(clawArea.width,clawArea.hi)
+    const left=facing(angle+offset),right=facing(angle-offset)
+    return coversStrike(clawArea,origin,left,target)?left:right
+  }
+  const cuts=[],moving=windows(cuts,clawArea,origin,point,0)
+  const stopped=point===target?moving:windows(cuts,clawArea,origin,target,0)
+  cuts.sort((a,b)=>a-b)
+  let best=0,result=centered?lead:undefined
+  for(let i=0;i<cuts.length;i++){
+    const width=(cuts[i+1]??cuts[0]+turn)-cuts[i]
+    const angle=(cuts[i]+width/2)%turn
+    if(width<1e-8||!contains(moving,angle))continue
+    const both=contains(stopped,angle)
+    if(centered&&!both)continue
+    const score=(both?turn:0)+width
+    if(score>best){best=score;result=facing(angle)}
+  }
+  return result
+}
+
+export function tapSmash(g,target,direct,locked){
+  const {player:u,time:t,settings}=g
+  const at=impactTime(t,previewWait(g,1)+clawContact)
+  if(!eligible(target,clawArea,at))return
+  const jump=u.mechJump&&impactTime(t,u.mechJump.start+slamContact-t)
+  const origin=mechOrigin(g,at,jump)
+  const point=settings.leadAim?blastPoint(g,u,target,at-t):target
+  let lead
+  if(origin!==u||point!==target){
+    lead=smashHeading(origin,target,point,direct)
+    // The runner can leave the box entirely. Retain a hit if they stop.
+    if(!lead&&point!==target)lead=smashHeading(origin,target,target,direct)
+  }
+  if(locked||!settings.groupAim)return lead
+  const predict=e=>e===target?point:blastPoint(g,u,e,at-t)
+  return strikeAim(g,u,clawArea,target,lead||direct,settings.leadAim?predict:null,{origin,at})||lead
 }
 
 // Never resolve hits to predict them. In particular, a visible Shroud

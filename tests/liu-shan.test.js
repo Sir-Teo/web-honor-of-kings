@@ -5,6 +5,9 @@ import {Match} from '../web/game.js'
 import {protectingWinds} from '../web/traits.js'
 import {heroes} from '../web/heroes.js'
 import {shape} from '../web/aim.js'
+import {requestSkill} from '../web/skill-buffer.js'
+import {clawArea} from '../web/mech-timing.js'
+import {coversStrike} from '../web/strike-shapes.js'
 import {castAreas} from '../web/ground-aim.js'
 import {mechGuide,mechSpinGuide} from '../web/mech-spin-aim.js'
 import {clawStart,clawContact,mechSpeed,repairAmount,mechTargets,slamDuration,spinPulseDuration} from '../web/liu-shan.js'
@@ -431,4 +434,86 @@ test('a queued Smash needs a live heading and waits for earlier but not tied pul
   assert.ok(guide().contacts.has(e))
   u.mechSpin.start=-.2
   assert.ok(!guide().contacts.has(e))
+})
+
+function runner(){
+  const fight=scene(),{g,e}=fight
+  Object.assign(g.settings,{leadAim:true,groupAim:false,portraits:true,target:'weak'})
+  e.revealed=10
+  e.observed={x:e.x,y:e.y,at:g.time,life:e.life,dx:0,dy:1,speed:7}
+  return fight
+}
+
+test('Robo Smash leads a crossing runner without losing a hit on a stop',()=>{
+  for(const moving of [true,false]){
+    const {g,u,e,frames}=runner()
+    const next={x:e.x,y:e.y+8*7/30}
+    const seed=g.seed
+    const {v,target}=g.resolveCast(u,1)
+    assert.equal(target,e)
+    assert.ok(coversStrike(clawArea,u,v,e))
+    assert.ok(coversStrike(clawArea,u,v,next))
+    assert.equal(g.seed,seed)
+    assert.ok(g.cast(u,1))
+    assert.ok(mechGuide(g,new Set()).contacts.has(e))
+    frames(8)
+    if(moving)Object.assign(e,next)
+    frames(1)
+    assert.ok(e.hp<e.max)
+  }
+})
+
+test('Robo Smash can use the last reachable corner on a lateral run',()=>{
+  const {g,u,e}=runner()
+  e.x=e.observed.x=54.5
+  e.observed.speed=1.5*30/8
+  const {v}=g.resolveCast(u,1)
+  assert.ok(coversStrike(clawArea,u,v,e))
+  assert.ok(coversStrike(clawArea,u,v,{x:e.x,y:e.y+1.5}))
+  e.observed.speed=8
+  assert.equal(g.resolveCast(u,1).v.y,0)
+})
+
+test('Robo Smash preserves direct gestures, and group turns respect locks and fog',()=>{
+  const {g,u,e}=runner()
+  const other=g.heroes[6]
+  Object.assign(other,{x:53,y:52.7,hp:other.max,revealed:10})
+  const resolve=(...args)=>g.resolveCast(u,1,...args).v
+  const single=resolve()
+  assert.ok(!coversStrike(clawArea,u,single,other))
+  g.settings.groupAim=true
+  const group=resolve()
+  assert.ok(coversStrike(clawArea,u,group,other))
+  assert.ok(coversStrike(clawArea,u,group,e))
+  assert.ok(coversStrike(clawArea,u,group,{x:53,y:50+8*7/30}))
+  other.revealed=0
+  other.hiddenUntil=10
+  assert.equal(resolve().y,single.y)
+  other.hiddenUntil=0
+  other.revealed=10
+  assert.ok(g.lockHero(e))
+  assert.equal(resolve().y,single.y)
+  assert.equal(resolve(null,e).y,0)
+  assert.equal(resolve({x:0,y:-1}).y,-1)
+  g.settings.leadAim=false
+  assert.equal(resolve().y,0)
+  g.settings.leadAim=true
+  e.observed.at=-1
+  assert.equal(resolve().y,0)
+})
+
+test('a queued Smash includes the release tick walk when choosing its heading',()=>{
+  const {g,u,e,frames}=runner()
+  e.observed=null
+  g.input.move={x:0,y:1}
+  u.silence=.2
+  assert.ok(requestSkill(g,1))
+  assert.ok(g.input.bufferedSkill)
+  frames(6)
+  const {face}=u.claw
+  assert.ok(face.y<0)
+  frames(8)
+  assert.ok(Math.abs((e.x-u.x)*face.y-(e.y-u.y)*face.x)<1e-7)
+  frames(1)
+  assert.ok(e.hp<e.max)
 })

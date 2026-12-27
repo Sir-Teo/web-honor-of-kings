@@ -3,7 +3,7 @@ import {controlDuration} from './boots.js'
 import {coversStrike} from './strike-shapes.js'
 import {shape} from './aim.js'
 import {blastPoint} from './area-aim.js'
-import {steerBefore} from './ground-steering.js'
+import {mechOrigin} from './strike-aim.js'
 import {skillDelay} from './skill-buffer.js'
 import {mechDamage,mechSlow} from './liu-shan.js'
 import {ahead,clawArea,clawShape,clawContact,slamContact,mechPulseAt,slowingPulse,spinRadius,spinTicks} from './mech-timing.js'
@@ -80,9 +80,7 @@ function forecast(g,hidden,flash,slot){
   if(!cast||!smash&&cast.count>=spinTicks)return
   const at=impactTime(t,(smash?cast.start+clawContact:mechPulseAt(cast,cast.count))-t)
   const jump=u.mechJump&&impactTime(t,u.mechJump.start+slamContact-t)
-  // An Overcharge slam releases movement before the walk on its own tick.
-  const origin=flash||u,resume=jump?jump-1/tickRate:t
-  const center=i.move.x||i.move.y?steerBefore(g,u,at,resume,origin):origin
+  const center=mechOrigin(g,at,jump,flash||u)
   const slow=!smash&&slowingPulse(cast.count)?mechSlow(u):0
   const face=smash?(flash?.face||cast.face):undefined
   const plan={center,at,damage:cast.damage,slow,smash,face,slot:flash?3:slot}

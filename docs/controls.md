@@ -616,6 +616,8 @@ A range such as **−760–1160 HP** means petrification could trigger Ice Armor
 
 For **Liu Shan**, hold **Robo Smash** and steer. The box shows where the fists will meet after the 0.3-second windup. It follows your movement until the hit. Hold **Flash** during the windup to turn the box from the landing point. With **Lead** on, trails show visible enemies crossing the edges. Each hero’s label shows the expected stun and HP loss or the protection that stops them. If a slam or spin will hit first, the health bars wait for it to land.
 
+With **Lead moving targets** on, tap **Robo Smash** to aim ahead of a visible runner. The turn accounts for your own steps during the windup and can catch a runner with the corner of the box. It keeps a stopped target in reach when both positions fit. A hero lock allows Lead and prevents group turns. Drag to choose the heading yourself, or tap a portrait to aim at that hero’s current position.
+
 Hold **Take It for a Spin** to preview the first hit. The six pulses start after 0.6 seconds and land half a second apart. The first, third and fifth can slow enemies. Each hero’s label shows the next pulse’s estimated HP loss and any slow that would apply.
 
 Steer or aim Flash to see where the next pulse will reach. With **Lead** on, the guide follows visible runners. If **Robo Smash** or the **Overcharge** slam will hit first or on the same tick, HP estimates wait for that attack to resolve. The damage ring clears after the sixth hit while the animation finishes.

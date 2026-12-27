@@ -144,7 +144,7 @@ import {setupPortal,claimSide,sideSpawns,sideTick,portalTick,travelBreak,interru
 import {canPetrify,slingMark} from './contact-control.js'
 import {stunWindow,intimidatePenalty} from './area-control.js'
 import {groundSpell,tapArea,groundCast,blastOrigin} from './area-aim.js'
-import {strikeArea,strikeAim,strikeFacing} from './strike-aim.js'
+import {strikeArea,strikeAim,strikeFacing,tapSmash} from './strike-aim.js'
 import {tapPiercing,piercingSkill,piercingFlash} from './piercing-aim.js'
 import {reach,shape,indicatorSlot,targetedLeap} from './aim.js'
 import {golemBuffDuration,leashRemaining,drawAggro,passAggro,setupJungle,awakenCamp,payCamp,claimWild,jungleTarget,firstCamp,wouldReset} from './jungle.js'
@@ -1850,6 +1850,9 @@ export class Match{
     if((strike||pierce)&&aim)aim=strikeFacing(u,aim)
     if(id===105&&!i&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)){
       aim=tapRam(this,target,aim||dir(origin,target),lockedAim)??aim
+    }else if(id===114&&i===1&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&
+      (this.settings.leadAim||this.settings.groupAim&&!lockedAim)){
+      aim=tapSmash(this,target,aim||strikeFacing(u,dir(u,target)),lockedAim)??aim
     }else if(id===118&&i!==1&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&
       (this.settings.leadAim||this.settings.groupAim&&!lockedAim)){
       aim=tapTime(this,u,i,target,aim||dir(u,target),lockedAim)
