@@ -1,5 +1,6 @@
 import {recastMode,recastOpening} from './recast.js'
 import {indicatorSlot,shape,targetedLeap,skillLockChange} from './aim.js'
+import {targetable} from './targeting.js'
 import {controlLock} from './control.js'
 import {sweepContact} from './lu-bu.js'
 import {contacts} from './lian-po.js'
@@ -106,6 +107,8 @@ export function skillDelay(g,i){
 // Aim from the landing while a dash is in progress. The hammer slides
 // along terrain, unless a stun will end the dash on the next combat tick.
 export function castOrigin(u,i,t){
+  if(i===1&&u.staffDash&&!(u.stun>t+1/tickRate)&&
+    targetable(u.staffDash.target,t+1/tickRate,u.staffDash.targetLife))return u.staffDash.to
   if(i<3&&u.lightningDash){
     const dash=u.lightningDash
     if(u.stun>t+1/tickRate)return open(u.x,u.y)?u:dash.safe??dash.start

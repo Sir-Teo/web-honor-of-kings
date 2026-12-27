@@ -3,6 +3,7 @@
 const assert=require('node:assert/strict')
 const {launchChrome}=require('./launch-browser.cjs')
 const skillGesture=require('./skill-gesture.cjs')
+const advance=process.env.ADVANCE==='1'
 const webgl=process.env.WEBGL==='1'
 
 async function run(browser,width,height,line){
@@ -26,13 +27,13 @@ async function run(browser,width,height,line){
       return strokeRect.apply(this,args)
     }
     ctx.fillText=function(text,...args){
-      if(/^(2 hits|Launch|Slash) · −[0-9]+ HP$/.test(text))(window.labels??={})[text]=true
+      if(/^((2 hits|Launch|Slash) · )?−[0-9]+ HP$/.test(text))(window.labels??={})[text]=true
       return fillText.call(this,text,...args)
     }
   })
   await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
   await press('#solo')
-  await press('.roster button:has-text("Kaizer")')
+  await press(advance?'.roster button:has-text("Wukong")':'.roster button:has-text("Kaizer")')
   await press('#practice')
   await press('.opponents [value="167"]')
   await press('.practicePicker .gold')
@@ -62,31 +63,33 @@ async function run(browser,width,height,line){
   const {down,move,up}=await skillGesture(p,skill,touch)
   const caption=p.locator('#status span')
   await down()
-  const text=line?'2 hits · Launch in 0.5s · +1 hero':'Launch in 0.5s'
+  const text=advance?(line?'Vault in 0.13s':'Vault in 0.3s'):
+    line?'2 hits · Launch in 0.5s · +1 hero':'Launch in 0.5s'
   await p.waitForFunction(text=>document.querySelector('#status span').textContent===text,text)
   const description=await skill.getAttribute('aria-description')
   const {labels,slash,launch}=await p.evaluate(()=>({labels:Object.keys(window.labels||{}),slash:window.slash,launch:window.launch}))
-  assert.ok(slash&&launch)
+  assert.ok(slash&&(advance||launch))
   assert.ok(description.includes(text))
-  assert.deepEqual(labels.sort(),line?['2 hits · −338 HP','Launch · −137 HP']:['Launch · −203 HP'])
+  if(advance)assert.deepEqual(labels,['−322 HP'])
+  else assert.deepEqual(labels.sort(),line?['2 hits · −338 HP','Launch · −137 HP']:['Launch · −203 HP'])
   for(const label of labels)assert.ok(description.includes(label))
-  if(process.env.CAPTURE)await p.screenshot({path:'.work/tempest-aim-'+width+'.png'})
+  if(process.env.CAPTURE)await p.screenshot({path:'.work/'+(advance?'advance':'tempest')+'-aim-'+width+'.png'})
   await move(-32,-18)
-  await p.waitForFunction(()=>document.querySelector('#status span').textContent==='No visible hit')
+  await p.waitForFunction(label=>document.querySelector('#status span').textContent===label,advance?'Dash only':'No visible hit')
   await move(0)
   await p.waitForFunction(text=>document.querySelector('#status span').textContent===text,text)
   await up()
   await step(23)
   await p.waitForSelector('.spell.s1.cool')
-  assert.ok(!(await skill.getAttribute('aria-description'))?.includes('Launch in'))
-  assert.ok(!(await caption.textContent()).includes('Launch in'))
+  assert.ok(!(await skill.getAttribute('aria-description'))?.includes(advance?'Vault in':'Launch in'))
+  assert.ok(!(await caption.textContent()).includes(advance?'Vault in':'Launch in'))
   const damage=labels.reduce((sum,label)=>sum+Number(label.match(/−(\d+)/)[1]),0)
   await press('#training')
   await press('#damageToggle')
   const report=p.locator('#damageStats .practiceDamage tbody tr')
   const total=Number((await report.first().locator('td').first().innerText()).replace(/\D/g,''))
   assert.ok(Math.abs(damage-total)<=1,damage+' vs '+total)
-  assert.equal(await report.nth(3).locator('td').first().innerText(),line?'3':'1')
+  assert.equal(await report.nth(3).locator('td').first().innerText(),line&&!advance?'3':'1')
   console.log(width,height,webgl?'WebGL':'Canvas',text,'damage',total)
   assert.deepEqual(errors,[])
   await p.close()

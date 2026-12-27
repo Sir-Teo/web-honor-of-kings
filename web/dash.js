@@ -1,6 +1,7 @@
 import {tempestPath} from './kaizer.js'
 import {tempestDistance} from './kaizer-motion.js'
-import {castOrigin} from './skill-buffer.js'
+import {advanceTime} from './match-clock.js'
+import {castOrigin,previewWait} from './skill-buffer.js'
 import {dashLanding} from './nav.js'
 import {hammerLanding,hammerReach} from './wuyan.js'
 import {commonSkills,flashLanding} from './common.js'
@@ -31,7 +32,10 @@ export function dashGuide(g,u,i,v,manual){
       return {origin,mid,end:to,distance:tempestDistance}
     }
     case 167:{
-      const path=vaultPath(g,u,v)
+      const player=u===g.player
+      const start=player?advanceTime(g.time,previewWait(g,i)):g.time
+      const origin=player?castOrigin(u,i,g.time):undefined
+      const path=vaultPath(g,u,v,{start,origin,leadAim:player&&g.settings.leadAim})
       // Hitting a visible unit starts a second jump, not a wall collision.
       if(!path.victim)path.distance=vaultReach
       return path

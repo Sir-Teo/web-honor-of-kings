@@ -55,7 +55,11 @@ export function skillPath(g,leap){
   if(path){
     const {end}=path
     if(id===537)return {end,steps:thunderSteps(u,g.time,path)}
-    if(id===167)return {end,steps:vaultSteps(u,preview,path)}
+    if(id===167){
+      const steps=vaultSteps(path.origin??u,preview,path)
+      if(path.origin)steps.unshift(path.origin)
+      return {end,steps}
+    }
     if(id===105||id===538&&slot===1){
       const duration=id===105?ramTravel:chase.travel
       const sweep={wave:{p:u,start:0},to:end,duration,progress:id===538?cloudProgress:null}

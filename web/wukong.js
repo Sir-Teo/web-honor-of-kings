@@ -1,6 +1,7 @@
 import {wukongActions} from './assets/wukong-actions.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {directionalAttack,targetable,enemyDistance} from './targeting.js'
+import {maxStrideSpeed,projectileStride,strideSamples} from './stride.js'
 import {empoweredSwing} from './attack-speed.js'
 import {markLaunch} from './control.js'
 import {cloudJumps} from './nimbus.js'
@@ -128,32 +129,46 @@ function firstContact(g,u,origin,v,from,until,visibleOnly){
 
 // Remove only the defender from the collision order, so walking and
 // Flash can put them ahead of a blocker. Practice keeps every body.
-export function advanceFrames(g,u,h,d,t=g.time){
-  const {p:origin,start}=d.wave,v=d.dir,viewer=h??g.player
+export function advanceFrames(g,u,h,d,{start:t=g.time,viewer=h,leadAim=false}={}){
+  const {p:origin,start}=d.wave,v=d.dir
   const frames=[],bodies=[]
   let lo=d.covered,before=true
   const ticks=Math.ceil((start+approachDuration-t)*tickRate-1e-8)
   const end=advanceTime(t,ticks/tickRate)
-  for(const e of g.units){
-    if(e===h){before=false;continue}
-    if(e.kind==='tower'||e.kind==='base'||enemyDistance(u,e,origin,scan,end)<0)continue
-    const along=depth(origin,v,e,lo,vaultContactReach)
-    if(along===Infinity||g.concealed(e,viewer.team,undefined,viewer))continue
-    bodies.push({e,along,before})
-  }
+  const wait=Math.round((t-g.time)*tickRate)
+  const range=scan+(leadAim?maxStrideSpeed*(wait+ticks-1)/tickRate:0)
   for(let n=1;n<=ticks;n++){
     const at=advanceTime(t,n/tickRate)
     if(h&&u.stun>at)break
     if(at<start)continue
-    const until=approachAt(start,at),front=until+lead
+    const until=approachAt(start,at)
+    frames.push({n:n+wait,at,origin,v,lo,hi:until+lead,width:side})
+    lo=until
+  }
+  if(!frames.length)return frames
+  for(const e of g.units){
+    if(e===h){before=false;continue}
+    if(e.kind==='tower'||e.kind==='base'||enemyDistance(u,e,origin,range,end)<0)continue
+    if(g.concealed(e,viewer.team,undefined,viewer))continue
+    const track=leadAim&&projectileStride(g,u,e)
+    const along=depth(origin,v,e,d.covered,vaultContactReach)
+    if(!track&&along===Infinity)continue
+    bodies.push({e,along,before,points:track&&strideSamples(e,track,frames)})
+  }
+  for(const [i,f] of frames.entries()){
     let block
     for(const b of bodies){
-      if(b.e.untargetableUntil>at||b.along<lo-1e-8||b.along>front+1e-8)continue
-      if(!block||b.along<block.along)block=b
+      if(b.e.untargetableUntil>f.at||b.e.recall&&b.e.recall<f.at-1e-8)continue
+      const p=b.points?.[i],along=p?depth(origin,v,p,f.lo,f.hi):b.along
+      if(along<f.lo-1e-8||along>f.hi+1e-8)continue
+      if(!block||along<block.along)block={e:b.e,before:b.before,along,p}
     }
-    frames.push({n,at,origin,v,lo,hi:block?.along??front,width:side,block})
-    if(block)break
-    lo=until
+    if(block){
+      f.block=block
+      f.hi=block.along
+      frames.length=i+1
+      break
+    }
   }
   return frames
 }
@@ -166,20 +181,21 @@ export function advanceContact(f,p){
   return Math.max(f.lo,d-lead)
 }
 
-export function advanceDrill(g,u,v,t){
-  const wave={p:u,start:t+approachDelay}
-  const last=advanceFrames(g,u,null,{wave,dir:v,covered:0},t).at(-1)
-  const victim=last.block?.e
-  if(!victim)return {end:dashLanding(u,v,reach)}
-  const approach=Math.max(last.lo,last.block.along-lead)
-  return {victim,approach,contact:dashLanding(u,v,approach),at:last.at}
+// Aim, tower risk and Practice must agree on which scan starts the vault.
+// A concealed unit can intercept the cast, but cannot change its preview.
+export function vaultPath(g,u,v,{start=g.time,viewer=u,leadAim=false,origin}={}){
+  const wave={p:origin??u,start:start+approachDelay}
+  const frames=advanceFrames(g,u,null,{wave,dir:v,covered:0},{start,viewer,leadAim})
+  const last=frames.at(-1),victim=last.block?.e
+  const approach=victim?Math.max(last.lo,last.block.along-lead):reach
+  const contact=dashLanding(wave.p,v,approach)
+  return {victim,origin,contact,approach,end:victim?vaultPoint(contact,v,1):contact,
+    at:victim?last.at:undefined,point:last.block?.p,width:side,front:last.hi}
 }
 
-// A concealed unit can intercept the cast, but cannot change its preview.
-export function vaultPath(g,u,v,visibleOnly=true){
-  const {victim,distance=reach}=firstContact(g,u,u,v,0,vaultContactReach,visibleOnly)||{}
-  const contact=dashLanding(u,v,distance)
-  return {victim,contact,approach:distance,end:victim?vaultPoint(contact,v,1):contact}
+export function advanceHit(victim,rank,power){
+  const pure=!victim.boss&&(victim.kind==='minion'||!!victim.buff)&&victim.hp<victim.max*.15
+  return {pure,power:pure?victim.hp:power*(victim.boss?1.25+.05*rank:1)}
 }
 
 // Keep a legal position at every interruption point, even over a wall.
@@ -298,10 +314,9 @@ export function castWukong(g,u,i,v,hit){
     hero.double={...contact,v:dash.dir,start}
     hero.leap={...hero.double,life:hero.life}
     hero.action='Spell2_2';hero.busy=start;hero.leapSpeed=start+1
-    const execute=!victim.boss&&(victim.kind==='minion'||victim.buff)&&victim.hp<victim.max*.15
-    hero.double.execute=!!execute
-    const damage=dash.power*(victim.boss?1.25+.05*rank:1)
-    hit(victim,1,0,0,!!execute,execute?victim.hp:damage,false,true)
+    const {pure,power}=advanceHit(victim,rank,dash.power)
+    hero.double.execute=pure
+    hit(victim,1,0,0,pure,power,false,true)
     return true
   }
 }

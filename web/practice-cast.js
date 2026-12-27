@@ -6,7 +6,7 @@ import {advanceTime} from './match-clock.js'
 import {dist} from './kits.js'
 import {startCountersiege} from './countersiege.js'
 import {bloodFury,startImpact,impactDelay} from './defensive-actives.js'
-import {endRecall,staffReach,slamRadius,approachDelay,approachDuration,vaultReach,leapPoint,advanceDrill} from './wukong.js'
+import {endRecall,staffReach,slamRadius,approachDelay,approachDuration,vaultReach,leapPoint,vaultPath} from './wukong.js'
 import {chargeRange} from './dian-wei.js'
 import {dashGuide,directionalDash} from './dash.js'
 import {lapseReach} from './time-aim.js'
@@ -97,7 +97,7 @@ export function drillLanding(g,i,attack){
      g.concealed(u,p.team)||g.concealed(p,u.team))return
   // Starting a drill cancels a held Cloudchaser.
   const caster=u.chargingAt==null?u:{...u,chargingAt:null}
-  const aim=aimAt(u,p),path=id===167?advanceDrill(g,u,aim,t):dashGuide(g,caster,i,aim,true)
+  const aim=aimAt(u,p),path=id===167?vaultPath(g,u,aim,{start:t,viewer:p}):dashGuide(g,caster,i,aim,true)
   let end=path?.end??u
   if(path?.victim){
     // Staff cancels a vault on the first playable tick. The leap has
