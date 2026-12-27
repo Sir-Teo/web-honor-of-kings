@@ -2,7 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {attackRisks} from '../web/attack-hints.js'
+import {barAction} from '../web/bar-picker.js'
+import {attackRisks,directAttackRisk} from '../web/attack-hints.js'
 import {losesCover,provokesDefense} from '../web/tower-risk.js'
 
 function lane(id=166){
@@ -273,5 +274,68 @@ test('chase while moving holds the last step only if the attack button is still 
     Object.assign(g.input,{attack:false,attackMode:null})
     for(let i=0;i<16;i++)g.tick(1/30)
     assert.equal(d.focus===u,!held)
+  }
+})
+
+test('a bar slide forecasts the new enemy without replacing a safe or risky reservation until release',()=>{
+  for(const danger of [true,false])for(const delay of [0,.15]){
+    const {g,u,h,d,hints}=lane(169)
+    g.settings.tapHealthBars=true
+    g.defend=()=>{}
+    const safe=Object.assign(g.heroes[6],{x:44,y:50,revealed:5})
+    const [first,selected]=danger?[safe,h]:[h,safe]
+    u.next=delay
+    assert.ok(g.tapLock(first,'bar'))
+    assert.equal(hints()?.basic,danger?undefined:'tower')
+    const {lock,bufferedAttack}=g.input
+    assert.ok(g.canTapAttack(selected))
+    const action=barAction(g,selected,true)
+    assert.equal(action.text,danger?(delay?'Queue · Tower risk':'Attack · Tower risk'):
+      (delay?'Queue attack':'Attack on release'))
+    assert.equal(!!action.warning,danger)
+    assert.equal(g.input.lock,lock)
+    assert.equal(g.input.bufferedAttack,bufferedAttack)
+    assert.ok(g.tapLock(selected,'bar'))
+    let hit
+    for(let i=0;i<25;i++){
+      g.tick(1/30)
+      hit??=u.lastStrike?.target
+    }
+    assert.ok(hit===selected)
+    assert.equal(d.focus===u,danger)
+  }
+})
+
+test('the bar picker keeps timing and incoming shot warnings independent',()=>{
+  const {g,u,h,d,cover}=lane(169)
+  Object.assign(g.bases[1],{x:d.x+1,y:d.y,focus:cover})
+  assert.equal(barAction(g,h,true).text,'Attack · Tower + crystal risk')
+  d.stun=1
+  g.settings.attackTiming=false
+  assert.deepEqual(barAction(g,h,true),{text:'Crystal risk',warning:true})
+  g.settings.shotWarnings=false
+  assert.equal(barAction(g,h,true).text,'Release to lock')
+  g.settings.attackTiming=true
+  assert.equal(barAction(g,h,true).text,'Attack on release')
+  g.settings.shotWarnings=true
+  u.next=.25
+  assert.equal(barAction(g,h,g.canTapAttack(h)).text,'Lock only · Recovering')
+  u.next=0
+  u.stun=.25
+  assert.equal(barAction(g,h,g.canTapAttack(h)).text,'Lock only')
+})
+
+test('a queued bar choice checks movement before the shot and after the exported release frame',()=>{
+  for(const heading of [-1,1])for(const delay of [0,.16])for(const offset of [.7,1.1,1.6]){
+    const {g,u,h,d}=perimeter(169,heading,offset,delay)
+    g.settings.tapHealthBars=true
+    g.lockTarget(null)
+    const before=[u.x,u.y,g.seed,g.input.lock,g.input.bufferedAttack]
+    const risk=directAttackRisk(g,h)
+    assert.deepEqual([u.x,u.y,g.seed,g.input.lock,g.input.bufferedAttack],before)
+    assert.ok(g.tapLock(h,'bar'))
+    for(let i=0;i<30;i++)g.tick(1/30)
+    assert.ok(h.hp<h.max)
+    assert.equal(risk,d.focus===u?'tower':undefined,[heading,delay,offset].join(' '))
   }
 })

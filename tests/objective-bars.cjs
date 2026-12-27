@@ -100,7 +100,11 @@ async function check(browser,width,height){
       assert.ok(await page.evaluate(()=>!g.input.camera&&!g.input.move.x&&!g.input.move.y))
     }
     await select('Lock')
+    assert.match(await picker.locator('b').innerText(),/Overlord · [0-9]+%$/)
     await capture('picker')
+    await page.evaluate(()=>g.settings.monsterHealth='hide')
+    await picker.getByText('Lock Overlord',{exact:true}).waitFor()
+    assert.equal(await picker.locator('em').innerText(),'Attack on release')
     await release()
     assert.deepEqual(await state(),['boss','boss'])
     assert.deepEqual(await page.evaluate(()=>{
@@ -111,6 +115,8 @@ async function check(browser,width,height){
       return [exact,boss.hp<hp,foe.taken===taken]
     }),[true,true,true])
     await select('Unlock')
+    assert.equal(await picker.locator('b').innerText(),'Unlock Overlord')
+    assert.equal(await picker.locator('em').innerText(),'Release to unlock')
     await release()
     assert.deepEqual(await state(),[null,null])
 

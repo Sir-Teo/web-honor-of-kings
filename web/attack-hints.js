@@ -111,6 +111,24 @@ export function attackRisks(g,reach,previews,lane,structure){
      !basicReady(u,t+attackTapWindow))return
   const queued=input.bufferedAttack&&queuedAttack(g)
   if(input.bufferedAttack&&!queued?.target)return
+  return defenseRisks(g,queued,reach,previews,lane,structure)
+}
+
+// A direct tap replaces any reservation. Forecast just the highlighted
+// target, even when Attack would use a different lock or priority.
+// Call after canTapAttack, so lock-only gestures never warn.
+export function directAttackRisk(g,target){
+  if(g.settings.shotWarnings===false||g.replay||g.botPlayer||g.winner!=null)return
+  if(g.input.bufferedAttack){
+    const scene=Object.create(g)
+    scene.input={...g.input,bufferedAttack:null}
+    g=scene
+  }
+  return defenseRisks(g,{mode:'basic',target})?.basic
+}
+
+function defenseRisks(g,queued,reach,previews,lane,structure){
+  const {player:u,time:t,input,settings}=g
   const moving=input.move.x||input.move.y||input.flick
   let risk,scene
   let choices

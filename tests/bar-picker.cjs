@@ -2,14 +2,26 @@ const {observeBars}=require('./bar-anchors.cjs')
 const assert=require('node:assert/strict')
 const {launchChrome}=require('./launch-browser.cjs')
 async function run(){
-  const browser=await launchChrome({canvas:true})
+  const webgl=process.env.WEBGL==='1'
+  const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
-    for(const [width,height,count] of [[320,568,5],[740,320,2],[390,844,3]]){
+    for(const [width,height,count] of webgl?[[740,320,2]]:[[320,568,5],[740,320,2],[390,844,3]]){
       const page=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true})
-      page.setDefaultTimeout(10000)
+      page.setDefaultTimeout(webgl?45000:10000)
       const errors=[]
       page.on('pageerror',e=>errors.push(e.message))
       await observeBars(page)
+      if(webgl){
+        // Give software WebGL time to finish each draw. Otherwise queued
+        // frames alone can delay input past the 350 ms stale tap guard.
+        await page.addInitScript(()=>localStorage.setItem('hok.preferences',JSON.stringify({quality:'eco',shadows:false})))
+        await page.route('**/battle.js',async route=>{
+          const response=await route.fetch()
+          const body=(await response.text()).replace('raf=requestAnimationFrame(frame)',
+            'setTimeout(()=>raf=requestAnimationFrame(frame),480)')
+          await route.fulfill({response,body})
+        })
+      }
       await page.addInitScript(()=>{
         let seed=83
         Math.random=()=>(seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296
@@ -43,9 +55,25 @@ async function run(){
       },count)
       await page.tap('.confirm button')
       await page.waitForFunction(()=>window.g&&window.bars&&enemies.every(u=>bars.has(u)))
+      if(webgl){
+        await page.waitForSelector('.loading',{state:'detached'})
+        assert.ok(await page.evaluate(()=>!!document.querySelector('#world').getContext('webgl2')))
+        // Wait for the projected bars to settle after the entry camera.
+        await page.waitForFunction(()=>{
+          const bar=bars.get(enemies[0])
+          if(!bar||window.prevBar===bar)return false
+          window.prevBar=bar
+          return (window.paints=(window.paints||0)+1)>=5
+        })
+      }
       const session=await page.context().newCDPSession(page)
       const send=(type,...touchPoints)=>session.send('Input.dispatchTouchEvent',{type,touchPoints})
       const picker=page.locator('#barPicker'),choices=picker.locator('span')
+      const action=async text=>{
+        await picker.locator('em').filter({hasText:text}).waitFor()
+        assert.equal(await picker.locator('em').innerText(),text)
+        assert.ok(await picker.locator('header').evaluate(el=>[...el.children].every(line=>line.scrollWidth<=line.clientWidth)))
+      }
       const names=()=>choices.locator('img').evaluateAll(imgs=>imgs.map(img=>img.alt))
       const point=()=>page.evaluate(()=>{
         const {x,y}=bars.get(enemies[0])
@@ -59,7 +87,7 @@ async function run(){
         assert.equal(await choices.count(),count)
         const box=await picker.boundingBox()
         assert.ok(box.x>=0&&box.y>=0&&box.x+box.width<=width&&box.y+box.height<=height)
-        if(finger.y>=box.height+16)assert.ok(box.y+box.height<=finger.y-12,'picker should clear the fight')
+        if(height===320&&finger.y>=104||finger.y>=box.height+16)assert.ok(box.y+box.height<=finger.y-12,'picker should clear the fight')
         assert.ok(await page.evaluate(()=>!g.input.move.x&&!g.input.move.y&&!g.input.camera))
       }
       const aim=async i=>{
@@ -148,10 +176,26 @@ async function run(){
       assert.deepEqual(await state(),['',''])
       await open()
       assert.equal(await choices.first().locator('img').getAttribute('alt'),front)
+      if(width===320){
+        const top=(await picker.boundingBox()).y
+        for(const hud of ['#allies','#mini']){
+          const box=await page.locator(hud).boundingBox()
+          assert.ok(top>=box.y+box.height,'picker should clear '+hud)
+        }
+      }
       const name=await aim(1)
       assert.notEqual(name,front)
       assert.ok((await picker.innerText()).includes('Lock '+name))
       assert.equal(await picker.locator('[data-attack-ready]').count(),count)
+      await action('Attack on release')
+      const title=await picker.locator('b').innerText(),boxBefore=await choices.nth(1).boundingBox()
+      assert.match(title,/ · [0-9]+%$/)
+      await page.evaluate(()=>g.player.next=g.time+.25)
+      await action('Lock only · Recovering')
+      await page.evaluate(()=>g.player.next=g.time+.15)
+      await action('Queue attack')
+      await page.evaluate(()=>position(g.player.x+g.attackReach()+.25,g.player.y))
+      await action('Lock only · Out of range')
       // A range buff ending before recovery affects all overlapping
       // targets. The row keeps their order and hit areas while warning.
       await page.evaluate(()=>{
@@ -162,14 +206,21 @@ async function run(){
       })
       await picker.locator('[data-range-risk]').first().waitFor({state:'attached'})
       assert.equal(await picker.locator('[data-range-risk]').count(),count)
-      assert.equal(await picker.locator('b').innerText(),'Range boost ending')
+      await action('Range boost ending')
+      assert.equal(await picker.locator('b').innerText(),title)
+      assert.deepEqual(await choices.nth(1).boundingBox(),boxBefore)
       assert.equal(await picker.locator('.chosen img').getAttribute('alt'),name)
       if(process.env.CAPTURE)await page.screenshot({path:'.work/choose-risk-'+width+'.png'})
+      await page.evaluate(()=>g.settings.attackTiming=false)
+      await action('Release to lock')
+      assert.equal(await picker.locator('[data-attack-ready]').count(),0)
       await page.evaluate(()=>{
+        g.settings.attackTiming=true
         Object.assign(g.player,{daybreakUntil:0,next:0})
         position(54,50)
       })
-      await picker.locator('[data-range-risk]').first().waitFor({state:'detached'})
+      await action('Attack on release')
+      assert.deepEqual(await choices.nth(1).boundingBox(),boxBefore)
       assert.ok((await picker.innerText()).includes('Lock '+name))
       if(process.env.CAPTURE)await page.screenshot({path:'.work/choose-'+width+'.png'})
       await end()
@@ -188,6 +239,7 @@ async function run(){
       await aim(locked)
       assert.ok((await picker.innerText()).includes('Unlock '+name))
       assert.equal(await picker.locator('[data-attack-ready]').count(),count-1)
+      await action('Release to unlock')
       assert.equal(await choices.nth(locked).getAttribute('data-attack-ready'),null)
       await end()
       assert.deepEqual(await state(),['',''])
@@ -201,6 +253,18 @@ async function run(){
       if(count===2){
         await open()
         await aim(1)
+        await page.evaluate(()=>{
+          const d=g.defenses.find(d=>d.team===1&&d.kind==='tower')
+          const cover=Object.assign(g.add(0,'minion',{x:54,y:48},4000,0,0),{skin:'warrior0',lane:1,speed:0})
+          const {x,y,focus}=d
+          window.restoreTower=()=>{Object.assign(d,{x,y,focus});cover.hp=0}
+          Object.assign(d,{x:56,y:50,focus:cover})
+        })
+        await action('Attack · Tower risk')
+        assert.equal(await picker.locator('em[data-warning]').count(),1)
+        if(process.env.CAPTURE)await page.screenshot({path:'.work/choose-fire-'+width+'.png'})
+        await page.evaluate(()=>restoreTower())
+        await action('Attack on release')
         await page.keyboard.press('x')
         await end()
         assert.deepEqual(await state(),['',''])
@@ -245,6 +309,8 @@ async function run(){
       const last=await choices.last().boundingBox()
       await page.evaluate(name=>{enemies.find(u=>u.hero.name===name).life++},lost)
       await picker.locator('span.lost').waitFor()
+      await action('Slide to another target')
+      assert.equal(await picker.locator('b').innerText(),'Target lost')
       assert.deepEqual(await choices.last().boundingBox(),last)
       await end()
       assert.deepEqual(await state(),['',''])

@@ -1,3 +1,7 @@
+import {directAttackRisk} from './attack-hints.js'
+import {basicReady,swingBlocked,attackTapWindow} from './attack-speed.js'
+import {tickRate} from './match-clock.js'
+import {dist} from './kits.js'
 import {tapRangeRisk} from './attack-reach.js'
 import {art} from './heroes.js'
 import {barTapMs} from './health.js'
@@ -25,15 +29,39 @@ function portrait(el,u){
   return img.alt
 }
 
+// The heading stays visible even when the next swing becomes unsafe.
+export function barAction(g,target,ready,risk){
+  const {player:u,time:t,settings}=g
+  const timing=settings.attackTiming!==false
+  if(risk)return {text:risk,warning:true}
+  if(!ready){
+    if(!timing)return {text:'Release to lock'}
+    if(dist(u,target)>g.attackReach())return {text:'Lock only · Out of range'}
+    if(!basicReady(u,t+attackTapWindow))return {text:'Lock only · Recovering'}
+    return {text:'Lock only'}
+  }
+  const next=t+1/tickRate
+  const queue=!basicReady(u,next)||swingBlocked(u,next)
+  const fire=directAttackRisk(g,target)
+  if(fire){
+    const source=fire==='tower and crystal'?'Tower + crystal':fire==='tower'?'Tower':'Crystal'
+    const action=timing?(queue?'Queue · ':'Attack · '):''
+    return {text:action+source+' risk',warning:true}
+  }
+  if(!timing)return {text:'Release to lock'}
+  return {text:queue?'Queue attack':'Attack on release'}
+}
+
 // Keep the original paint order and the same slots for the whole drag.
 // A hidden or defeated enemy leaves a gap, never a different target.
 export function barPicker(hud,g){
   const panel=document.createElement('div')
   panel.id='barPicker'
   panel.hidden=true
-  panel.innerHTML='<b role="status"></b><div></div>'
+  panel.innerHTML='<header role="status"><b></b><em></em></header><div></div>'
   hud.append(panel)
-  const [caption,row]=panel.children
+  const [header,row]=panel.children
+  const [caption,detail]=header.children
   let press,slots=[],selected,lastX,lastY
   function close(){
     panel.hidden=true
@@ -64,8 +92,18 @@ export function barPicker(hud,g){
     // picker below the bar, where it can conceal the whole fight.
     const above=y-height
     const label=choices.find(c=>c.labelTop!=null)
-    const top=label?Math.min(above-32,label.labelTop-safe.top-height-4):above-32
-    panel.style.left=Math.max(4,Math.min(x-width/2,safe.width-width-4))+'px'
+    const left=Math.max(4,Math.min(x-width/2,safe.width-width-4))
+    const limit=label?Math.min(above-16,label.labelTop-safe.top-height-4):above-16
+    let top=Math.min(above-32,limit)
+    // Spend spare space above the finger to clear teammate health and
+    // the map. Never move the row after the player starts sliding.
+    for(const el of hud.querySelectorAll('#allies,#mini')){
+      const box=el.getBoundingClientRect()
+      const below=box.bottom-safe.top+2
+      if(box.left<safe.left+left+width&&box.right>safe.left+left&&below<=limit)
+        top=Math.max(top,below)
+    }
+    panel.style.left=left+'px'
     panel.style.top=Math.max(4,Math.min(above>=16?top:y+32,safe.height-height-4))+'px'
     for(const slot of slots)slot.box=slot.el.getBoundingClientRect()
     return true
@@ -82,12 +120,12 @@ export function barPicker(hud,g){
         slot.el.removeAttribute('data-attack-ready')
         slot.el.removeAttribute('data-range-risk')
         slot.el.className='lost'
-        if(selected===slot)selected=null
         continue
       }
       const u=slot.contact.target
       slot.el.toggleAttribute('data-locked',u===locked)
-      const ready=g.settings.attackTiming!==false&&u!==locked&&g.canTapAttack(u)
+      slot.ready=u!==locked&&g.canTapAttack(u)
+      const ready=g.settings.attackTiming!==false&&slot.ready
       slot.risk=ready?tapRangeRisk(g,u):undefined
       slot.el.toggleAttribute('data-attack-ready',ready)
       slot.el.toggleAttribute('data-range-risk',!!slot.risk)
@@ -96,11 +134,25 @@ export function barPicker(hud,g){
       slot.hp=hp
       slot.el.classList.toggle('chosen',slot===selected)
     }
-    const target=selected?.contact.target
-    const text=selected?.risk??(target?(locked===target?'Unlock ':'Lock ')+selected.name+
-      (target.hero||g.settings.monsterHealth!=='hide'?' · '+selected.hp+'%':''):
-      slots.some(s=>s.contact)?'Slide to a target':'Targets lost')
-    if(caption.textContent!==text)caption.textContent=text
+    const target=selected?.contact?.target
+    let title,action
+    if(target){
+      title=(locked===target?'Unlock ':'Lock ')+selected.name
+      if(target.hero||g.settings.monsterHealth!=='hide')title+=' · '+selected.hp+'%'
+      action=locked===target?{text:'Release to unlock'}:barAction(g,target,selected.ready,selected.risk)
+    }else if(!slots.some(s=>s.contact)){
+      title='Targets lost'
+      action={text:'Lift to cancel'}
+    }else if(selected){
+      title='Target lost'
+      action={text:'Slide to another target'}
+    }else{
+      title='Slide to a target'
+      action={text:'Lift outside to cancel'}
+    }
+    if(caption.textContent!==title)caption.textContent=title
+    if(detail.textContent!==action.text)detail.textContent=action.text
+    detail.toggleAttribute('data-warning',!!action.warning)
   }
   function move(e){
     if(!press||press.id!==e.pointerId)return false
@@ -109,7 +161,7 @@ export function barPicker(hud,g){
     if(!roundedLift(e,lastX,lastY)){
       lastX=e.clientX
       lastY=e.clientY
-      selected=slots.find(({contact,box})=>contact&&lastX>=box.left&&lastX<box.right&&
+      selected=slots.find(({box})=>lastX>=box.left&&lastX<box.right&&
         lastY>=box.top&&lastY<box.bottom)
     }
     refresh()
@@ -118,7 +170,7 @@ export function barPicker(hud,g){
   // Use the lift itself, including when the browser drops the last move.
   function release(e){
     let hit
-    if(e?.type==='pointerup'&&move(e)&&selected){
+    if(e?.type==='pointerup'&&move(e)&&selected?.contact){
       // A change to screen cutouts can precede the resize notification.
       // A shifted row must not turn a lift into a different selection.
       const {left,top}=selected.el.getBoundingClientRect()

@@ -6416,17 +6416,26 @@ dialog:has(>.playerRecord){width:min(390px,94vw);max-height:96dvh;background:non
   position:absolute;z-index:40;pointer-events:none;padding:5px 8px 7px;
   background:linear-gradient(#102f49f7,#051426f7);border:1px solid #72b9dcb8;
   border-radius:10px;box-shadow:0 3px 12px #0009;text-align:center;
-  width:max-content;min-width:min(204px,100% - 8px);max-width:calc(100% - 8px)
+  width:max-content;min-width:min(220px,100% - 8px);max-width:calc(100% - 8px)
 }
 #barPicker.mixed{min-width:min(248px,100% - 8px)}
-#barPicker b{
-  display:block;contain:inline-size;font-size:clamp(10px,var(--safe-width)/20,13px);line-height:20px;
-  color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+#barPicker header{contain:inline-size}
+#barPicker b,#barPicker em{
+  display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
 }
+#barPicker b{font-size:13px;line-height:17px;color:var(--gold)}
+#barPicker em{font-size:12px;line-height:16px;font-weight:600;font-style:normal;color:#b8e3ff}
+#barPicker em[data-warning]{color:#ffad70}
 #barPicker div{display:flex;justify-content:center}
 #barPicker span{
   display:grid;grid-template:100% / 100%;place-items:center;position:relative;min-width:0;
   width:clamp(40px,(var(--safe-width) - 32px)/var(--slots),56px);aspect-ratio:1;contain:size
+}
+@media(max-height:600px){
+  #barPicker{padding-block:2px}
+  #barPicker b{line-height:16px}
+  #barPicker em{line-height:14px}
+  #barPicker span{max-width:52px}
 }
 #barPicker span::before,#barPicker img{grid-area:1 / 1;border-radius:50%;aspect-ratio:1}
 #barPicker span::before{content:"";width:86%;background:conic-gradient(#ff7977 var(--hp),#455975 0)}
