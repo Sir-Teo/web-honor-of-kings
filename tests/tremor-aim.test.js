@@ -241,3 +241,25 @@ if(process.env.TREMOR_SWEEP==='1')test('Ram during the leap, steering windows an
     }
   }
 })
+
+test('a stun during Ram drops the remaining charge from the queued Tremor path',()=>{
+  const {g,u,hold,release,step}=setup()
+  assert.ok(g.cast(u,0,east))
+  step(2)
+  u.stun=g.time+.2
+  hold({x:0,y:1,distance:3})
+  const preview=tremorPreview(g)
+  assert.equal(preview.ticks,6)
+  close(preview.origin,u)
+  const path=skillPath(g)
+  release()
+  step(6)
+  close(u.tremor.goal,path.end)
+  // The canceled dash must not add any steps to the path through tower range.
+  const normal=setup()
+  Object.assign(normal.u,preview.origin)
+  normal.hold({x:0,y:1,distance:3})
+  const expected=skillPath(normal.g).steps
+  assert.equal(path.steps.length,expected.length)
+  path.steps.forEach((p,i)=>close(p,expected[i]))
+})

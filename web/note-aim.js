@@ -1,9 +1,10 @@
+import {drawInterrupted} from './control.js'
 import {advanceNote,earwormDamage,notePath,noteRate,noteStun,noteBodyHealth} from './cai-yan.js'
 import {noteRelease,noteBox,noteDistance,noteSpeed} from './song-timing.js'
 import {controlDuration} from './boots.js'
 import {projectSequence} from './team-aid.js'
 import {enemyDistance} from './targeting.js'
-import {advanceTime,tickRate} from './match-clock.js'
+import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {projectileStride,sweepFrames,strideSamples} from './stride.js'
 import {walkTime} from './movement.js'
 import {travel} from './nav.js'
@@ -176,7 +177,7 @@ export function notePreview(g,flash,hidden){
   const held=input.preview&&input.shape===shape(u.hero,1)
   if(input.preview&&!held&&!flash)return
   const shot=held?null:g.notes.findLast(n=>n.u===u&&n.sourceLife===u.life)
-  if(!held&&!shot)return
+  if(!held&&!shot||shot?.drawing&&drawInterrupted(u,impactTime(g.time,0)))return
   const origin=shot?.drawing?flash||u:shot||u
   const path=noteForecast(g,u,input.preview,hidden,shot,origin)
   const trails=[],seen=new Set()

@@ -1,3 +1,4 @@
+import {drawInterrupted} from './control.js'
 import {motionPlan,motionHits,interceptAim} from './piercing-motion.js'
 import {shape} from './aim.js'
 import {flashLanding,flashTurn} from './common.js'
@@ -16,7 +17,7 @@ export const piercingSkill=(u,i)=>i===0&&(u.hero.id===109||u.hero.id===174)
 
 function timing(g,u,draw){
   // A held cast starts on the first playable tick. A shot already in
-  // windup keeps its original release even if the caster is disabled.
+  // windup keeps its original release unless the draw is interrupted.
   const start=!draw&&u===g.player?advanceTime(g.time,previewWait(g,0)):g.time
   if(u.hero.id===174)return {area:oakLane,oak:true,duration:oakPath.distance/oakPath.speed,front:oakPath.spawn+oakPath.front,speed:oakPath.speed,
     release:(draw?.release??start+oakRelease/oakRate(u,start))+oakPath.delay}
@@ -77,6 +78,7 @@ export function piercingPreview(g,blink,hidden){
   if(!piercingSkill(u,0)||!u.hp||g.replay||g.winner!=null)return
   const oak=u.hero.id===174
   const draw=pendingShot(g,u)
+  if(draw&&drawInterrupted(u,impactTime(g.time,0)))return
   const origin=blink?.origin||u
   const v=blink?.v||(draw?(oak?draw.v:{x:draw.dx,y:draw.dy}):
     !i.cancel&&!i.castError&&i.shape===shape(u.hero,0)&&i.preview)

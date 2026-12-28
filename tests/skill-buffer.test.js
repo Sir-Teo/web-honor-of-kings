@@ -733,3 +733,101 @@ test('a follow-up expiring on the unlock tick warns before lift, then clears on 
     }
   }
 })
+
+test('a stun that interrupts movement releases the next input on its first legal tick',()=>{
+  // Include short dashes and actions longer than the reservation window.
+  for(const [id,first,next,distance] of [
+    [166,2,1,3],[166,0,1,12],[174,0,1,5],[153,2,1,5],[193,1,0,5],
+    [167,1,0,12],[105,0,1,6],[538,1,0,7],[117,0,1,5],[537,0,1,5]
+  ]){
+    const {g,u,e,input,step}=setup(id)
+    Object.assign(e,{x:u.x+distance,y:u.y,revealed:10})
+    assert.ok(g.cast(u,first,forward),u.hero.name)
+    disable(g,e,u,.1)
+    const mana=u.mana
+    assert.deepEqual(skillDelay(g,next),{reason:'Stunned',ticks:3,wait:'0.1s',queue:true},u.hero.name)
+    assert.ok(requestSkill(g,next,forward),u.hero.name)
+    assert.equal(skillWait(g).wait,'0.1s')
+    assert.equal(u.mana,mana)
+    step(2)
+    assert.ok(input.bufferedSkill)
+    assert.equal(u.cd[next],0)
+    assert.ok(u.mana>=mana)
+    assert.equal(skillDelay(g,next).ticks,1)
+    step(1)
+    assert.equal(input.bufferedSkill,null)
+    assert.ok(u.cd[next]>g.time,u.hero.name)
+    assert.equal(g.time,.1)
+  }
+})
+
+test('Oak Bolt is interrupted by silence but a dash continues through silence',()=>{
+  for(const id of [174,166]){
+    const {g,u,e,input,step}=setup(id)
+    assert.ok(g.cast(u,0,forward))
+    const ticks=id===174?3:6
+    disable(g,e,u,.1,'silence')
+    assert.equal(skillDelay(g,1).ticks,ticks)
+    assert.ok(requestSkill(g,1))
+    step(ticks-1)
+    assert.ok(input.bufferedSkill)
+    step(1)
+    assert.ok(!input.bufferedSkill&&u.cd[1]>g.time)
+    assert.equal(g.oakBolts.length,0)
+    if(id===166)assert.ok(u.x>53)
+  }
+})
+
+test('a disable expiring on the very next tick does not interrupt the pending action',()=>{
+  for(const id of [174,193,153]){
+    const {g,u,e,step}=setup(id)
+    g.time=30+2/30
+    const first=id===174?0:id===193?1:2,next=first===0?1:0
+    assert.ok(g.cast(u,first,forward))
+    const original=skillDelay(g,next)
+    disable(g,e,u,g.time+1/30)
+    assert.equal(skillDelay(g,next).ticks,original.ticks)
+    assert.equal(requestSkill(g,next,forward),false)
+    step(1)
+    assert.equal(skillDelay(g,next).ticks,original.ticks-1)
+  }
+})
+
+test('interruptible draws give up the remaining windup when silenced before launch',()=>{
+  for(const [id,first,next] of [
+    [109,0,1],[109,1,0],[112,0,1],[112,1,0],[169,1,0],[169,2,0],[153,1,0],
+    [152,0,1],[152,1,0],[152,2,0],[537,1,0],[184,1,0],[118,0,1],[118,2,1]
+  ]){
+    const {g,u,e,input,step}=setup(id)
+    Object.assign(e,{x:54,y:50,revealed:10})
+    assert.ok(g.cast(u,first,forward))
+    assert.ok(u.shotReady>2/30)
+    disable(g,e,u,2/30,'silence')
+    assert.equal(skillDelay(g,next).ticks,2,u.hero.name)
+    assert.ok(requestSkill(g,next,forward))
+    step(1)
+    assert.equal(u.shotReady,0)
+    assert.ok(input.bufferedSkill)
+    assert.equal(u.cd[next],0)
+    step(1)
+    assert.ok(u.cd[next]>g.time&&!input.bufferedSkill)
+  }
+})
+
+test('a launched Divine Judgment and a landed Millennium Echo retain their recovery under silence',()=>{
+  for(const slot of [1,2]){
+    const {g,u,e,step}=setup(537)
+    assert.ok(g.cast(u,slot,forward))
+    if(slot===1)step(1)
+    else step(Math.ceil(u.rising*30))
+    assert.ok(u.shotReady>g.time+.1)
+    const delay=skillDelay(g,0)
+    disable(g,e,u,g.time+.1,'silence')
+    assert.equal(skillDelay(g,0).ticks,delay.ticks)
+    assert.ok(requestSkill(g,0,forward))
+    step(delay.ticks-1)
+    assert.equal(u.cd[0],0)
+    step(1)
+    assert.ok(u.cd[0]>g.time)
+  }
+})

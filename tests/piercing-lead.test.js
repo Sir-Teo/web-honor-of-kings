@@ -118,7 +118,10 @@ for(const id of [109,174]){
     const stopped=scene(id,'solo')
     stopped.step(5)
     assert.ok(stopped.g.cast(stopped.u,0))
+    stopped.u.silence=stopped.g.time+1/30
+    assert.ok(stopped.preview()?.draw)
     stopped.u.silence=3
+    assert.equal(stopped.preview(),undefined)
     stopped.step(1)
     assert.equal(stopped.preview(),undefined)
   })

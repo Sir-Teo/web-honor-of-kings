@@ -1,10 +1,11 @@
+import {drawInterrupted} from './control.js'
 import {shape} from './aim.js'
 import {slingRelease,slingBox,slingDistance,slingBack} from './gao-motion.js'
 import {shadowDamage} from './gao.js'
 import {facing,margin,sweepWindows} from './aim-windows.js'
 import {contactOrder,daggerSpeed} from './projectiles.js'
 import {sweepFrames,stridePositions,maxStrideSpeed} from './stride.js'
-import {advanceTime,tickRate} from './match-clock.js'
+import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {previewWait} from './skill-buffer.js'
 import {coversStrike} from './strike-shapes.js'
 
@@ -67,7 +68,7 @@ export function slingPreview(g,flash,hidden){
   if(input.preview&&!held&&!flash)return
   const shot=g.daggers.findLast(p=>p.u===u&&p.sourceLife===u.life)
   if(!held&&!shot)return
-  if(shot?.drawing&&(u.stun>g.time||u.silence>g.time||u.moonUntil>g.time))return
+  if(shot?.drawing&&drawInterrupted(u,impactTime(g.time,0)))return
   // Flash relocates the hands, never the committed bearing or a flying dagger.
   const origin=shot?.drawing?flash||u:shot||u,v=shot?.v||input.preview
   const point=g.settings.leadAim&&stridePositions(g,u)

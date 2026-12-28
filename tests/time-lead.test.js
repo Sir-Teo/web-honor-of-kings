@@ -134,6 +134,7 @@ for(const slot of [0,2]){
     assert.equal(view(v).trails.length,0)
     cast(v)
     u.stun=g.time+1
+    assert.equal(view(),undefined)
     step()
     assert.equal(view(),undefined)
   })

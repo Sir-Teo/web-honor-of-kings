@@ -15,6 +15,10 @@ export function launchPhase(u,t){
   return Math.max(0,Math.min(1,1-(u.launchedUntil-t)/(u.launchDuration||.5)))
 }
 
+// Test the tick that resolves the draw, including exact expiry. Once
+// a projectile has launched, control cannot recall it.
+export const drawInterrupted=(u,t)=>u.stun>t||u.silence>t||u.moonUntil>t
+
 export function controlStatus(u,t){
   if(u.launchedUntil>t)return ['knock_up','Airborne']
   if(u.petrifiedUntil>t)return ['petrify','Petrified']

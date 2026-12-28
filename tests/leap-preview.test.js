@@ -281,3 +281,35 @@ test('Dread restores weapon attack when Fury breaks control, including a queued 
     close(v.taken,power)
   }
 })
+
+test('a queued leap starts at the interrupted charge position, including a control break',()=>{
+  for(const id of [166,129]){
+    const {g,u,v,preview,cast,step}=duel(id)
+    if(id===166){
+      v.x=55
+      assert.ok(g.cast(u,0,east))
+      assert.ok(u.chargeDash)
+    }else{
+      v.x=49
+      Object.assign(u,{rush:23,empowered:24})
+      g.attack(u,v)
+      assert.ok(u.dianMotion?.cleaveTarget)
+    }
+    step()
+    Object.assign(v,{x:u.x,y:u.y-4,observed:null})
+    const stopped={x:u.x,y:u.y}
+    u.stun=g.time+.1
+    const {plan}=preview()
+    const wait=id===166?3:1
+    close(plan.start,g.time+wait/30)
+    close(dist(plan.steps[0],stopped),0)
+    assert.ok(cast())
+    for(let j=0;j<wait;j++)step()
+    assert.ok(!g.input.bufferedSkill)
+    close(dist(id===166?u.excalibur.from:u.dianMotion.start,stopped),0)
+    for(const p of plan.steps){
+      step()
+      close(dist(u,p),0)
+    }
+  }
+})

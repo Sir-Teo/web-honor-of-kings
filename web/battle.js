@@ -1874,7 +1874,12 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const timer=p.chargingAt!=null?'Auto in '+chargeRemaining(p,g.time)+' · ':''
     const warning=terrainWarning?terrainWarning.text+' · ':timer
     const where=onMap(i)?(mapMouse?'Minimap':'Aim on field or map'):name
-    const text=where+' · '+(reason||warning+confirm+' to '+action+' · Right-click to cancel')
+    // A stationary mouse press with click confirmation enters aiming
+    // on release. Dragging that same button commits on release instead.
+    const clickPending=typeof aimOwner==='number'&&!castDragged&&casting(i)==='click'
+    const prompt=g.input.cancel?'Release to cancel':clickPending?'Release to aim':
+      reason||warning+confirm+' to '+action+' · Right-click to cancel'
+    const text=where+' · '+prompt
     if(hint.textContent!==text)hint.textContent=text
   }
   const touchNodes=controlNodes(root)
@@ -2688,10 +2693,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const request=pendingCast(g.input),queued=request?.i??request?.skill
     showQueuedCancel(request&&p.hp&&!desktop()&&aimOwner==null&&!dialog.open&&!calls.open&&picker.hidden?request:null)
     updateLocks(queued)
-    if(previewing&&keyboard){
-      updatePreview(aimCursor(previewSlot))
-      castHint(previewSlot)
-    }
+    if(previewing&&keyboard)updatePreview(aimCursor(previewSlot))
+    if(previewing&&(keyboard||!castTouch))castHint(previewSlot)
     // Render the map at the picker resolution only while it is expanded.
     const mapSize=calls.open||!picker.hidden?480:240
     if(mini.width!==mapSize){

@@ -1,3 +1,4 @@
+import {drawInterrupted} from './control.js'
 import {shape} from './aim.js'
 import {timeLanding} from './time-aim.js'
 import {bombHit,bombDamage,fieldDamage} from './sun-bin.js'
@@ -64,7 +65,8 @@ export function timeGuide(g,flash,hidden){
   const bomb=shape(u.hero,0),lapse=shape(u.hero,2)
   const held=input.preview&&(input.shape===bomb||input.shape===lapse)
   if(input.preview&&!held&&!flash)return
-  const shots=g.timeShots.filter(b=>b.u===u&&b.sourceLife===u.life)
+  const next=impactTime(g.time,0)
+  const shots=g.timeShots.filter(b=>b.u===u&&b.sourceLife===u.life&&!(b.drawing&&drawInterrupted(u,next)))
   const shot=!held&&g.settings.leadAim&&shots.at(-1)
   if(!held&&!shot)return
   function flight(b){

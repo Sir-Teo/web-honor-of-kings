@@ -1,3 +1,4 @@
+import {drawInterrupted} from './control.js'
 import {pulseWave} from './pulse-aim.js'
 import {afterglow,areaLanding,arrowsOfGold,goldenBlessing,breeze,shape,skillLockChange} from './aim.js'
 import {areaSlot,groundDelay,blastSlot,blastOrigin,tapArea,groundPoint,breezePoint,goldZone,pulsePoint} from './area-aim.js'
@@ -96,8 +97,7 @@ function pending(g,slot){
   }
   const shot=grenade?u.grenadeCast:u.afterglow
   if(shot){
-    const next=advanceTime(t,1/tickRate)
-    if(shot.sourceLife!==u.life||u.stun>next||u.silence>next||u.moonUntil>next)return
+    if(shot.sourceLife!==u.life||drawInterrupted(u,impactTime(t,0)))return
     const at=impactTime(t,shot.release+(grenade?spec.flight:spec.warning)-t)
     return {spec,center:shot.center,at,rank:shot.rank,bonus:shot.bonus,damage:shot.damage,drawing:true}
   }

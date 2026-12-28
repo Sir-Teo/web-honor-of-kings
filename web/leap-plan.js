@@ -3,7 +3,8 @@ import {excaliburLanding,swordProgress,excaliburContact} from './arthur.js'
 import {leapArea,leapBack} from './dian-wei.js'
 import {dianPoint,leapTime,leapStart,leapHit,leapActive} from './dian-motion.js'
 import {skillDelay} from './skill-buffer.js'
-import {advanceTime,tickRate} from './match-clock.js'
+import {open} from './nav.js'
+import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {projectileStride,strideSamples} from './stride.js'
 import {nimbusBefore} from './wukong.js'
 import {dist} from './kits.js'
@@ -30,7 +31,13 @@ export function leapPlan(g,hidden){
   const delay=skillDelay(g,2)
   if(delay&&(!delay.queue||!delay.ticks))return
   const wait=delay?.ticks??0,start=advanceTime(t,wait/tickRate)
-  const origin=point(u.chargeDash?.to??u.dianMotion?.end??u)
+  // The charge resolves before the reservation. A stopped Cleave can
+  // return to its last safe sample when interrupted over a wall.
+  const motion=u.dianMotion,stopped=u.stun>impactTime(t,0)
+  let from=u.chargeDash?.to??motion?.end??u
+  if(stopped&&u.chargeDash)from=u
+  if(stopped&&motion?.cleaveTarget)from=open(u.x,u.y)?u:motion.safe??motion.start
+  const origin=point(from)
   const first=ticks(sword?excaliburContact:leapHit)
   const endTick=sword?first:ticks(leapHit+leapActive)-1
   const frames=Array.from({length:endTick+1},(_,j)=>({n:wait+j,at:advanceTime(start,j/tickRate)}))

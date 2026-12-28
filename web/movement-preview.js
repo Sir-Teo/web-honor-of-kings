@@ -1,3 +1,4 @@
+import {castOrigin} from './skill-buffer.js'
 import {ramPreview,tremorPreview} from './lian-po-release.js'
 import {areaLanding,shape as skillShape} from './aim.js'
 import {vaultPlan} from './vault-plan.js'
@@ -64,7 +65,8 @@ export function skillPath(g,leap){
     const leap={...plan,start:0}
     const steps=sample(tremorStart+tremorTravel,t=>tremorPoint(leap,t)).filter(p=>open(p.x,p.y))
     // A queued jump can leave tower range after the ram has crossed it.
-    if(plan.ticks&&u.sweepDash)steps.unshift(...sample(plan.ticks/tickRate,t=>sweepPoint(u.sweepDash,g.time+t)))
+    if(plan.ticks&&u.sweepDash&&castOrigin(u,2,g.time)===u.sweepDash.to)
+      steps.unshift(...sample(plan.ticks/tickRate,t=>sweepPoint(u.sweepDash,g.time+t)))
     return {end:plan.goal,steps}
   }
   if(!preview||!shape||input.cancel||input.castError||input.skillIndicator?.approach!=null)return

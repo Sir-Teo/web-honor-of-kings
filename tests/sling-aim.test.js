@@ -119,6 +119,8 @@ test('an interrupted Sling drops its marker and a buffered one includes the rema
   assert.ok(requestSkill(g,1,east))
   step(6)
   assert.equal(ticks(preview().contacts[0].at),17)
+  u.silence=g.time+1/30
+  assert.ok(preview()?.draw)
   u.silence=1
   assert.equal(preview(),undefined)
   step(1)

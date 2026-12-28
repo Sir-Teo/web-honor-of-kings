@@ -1,7 +1,7 @@
 import {recastMode,recastOpening} from './recast.js'
 import {indicatorSlot,shape,targetedLeap,skillLockChange} from './aim.js'
 import {targetable} from './targeting.js'
-import {controlLock} from './control.js'
+import {controlLock,drawInterrupted} from './control.js'
 import {sweepContact} from './lu-bu.js'
 import {contacts} from './lian-po.js'
 import {spinDuration,hammerPoint} from './wuyan.js'
@@ -11,7 +11,7 @@ import {slamContact} from './mech-timing.js'
 import {open} from './nav.js'
 import {dashDuration} from './devara-motion.js'
 import {echoLanding} from './millennium-echo.js'
-import {advanceTime,tenthsLeft,tickRate} from './match-clock.js'
+import {advanceTime,impactTime,tenthsLeft,tickRate} from './match-clock.js'
 
 // Deadlines shared by point-blank staff strikes and travelling ones.
 // Queue the next skill through impact even after the staff dash has ended.
@@ -32,13 +32,38 @@ export function motionBlocksSkill(u,i,t){
 const skillWindow=.5
 const epsilon=1e-8
 
+// A recovery lock can outlast the projectile draw (Divine Judgment)
+// or start on landing (Millennium Echo). Only a live draw can be lost.
+function pendingDraw(g,u){
+  if(u.iceCast||u.grenadeCast||u.afterglow)return true
+  for(const shots of [g.dajiShots,g.notes,g.timeShots,g.rockets,g.sunArrows,g.daggers,g.judgments]){
+    if(shots?.some(p=>p.drawing&&p.u===u&&p.sourceLife===u.life))return true
+  }
+  return false
+}
+
 // Stun, silence and a skill in progress can overlap. The last of their
 // deadlines governs when the queued input can be used.
-function releaseTime(u,i,t,lock){
+function releaseTime(g,i,lock){
+  const {player:u,time:t}=g
   let end=lock?Math.max(u.stun||0,u.silence||0):t
-  for(const at of [monkeyLock(u),u.chargeDash?.end,u.sweepDash?.end,u.strike?.finish,u.dianMotion?.until,
-    !(u.stun>t+1/tickRate)&&u.hammerDash?.end,u.tempestDash?.end,
-    u.quake?.end,u.oak?.release,u.shotReady,u.vault&&u.busy,u.rising>t?u.busy:u.rising,u.halberdSlash?.at,
+  // Motion runs before advanceSkill. Only a stun still active on the
+  // next simulation tick cancels travel. Silence also cancels Oak Bolt,
+  // but leaves a dash and already committed impacts alone.
+  const next=impactTime(t,0),stopped=u.stun>next
+  if(!stopped){
+    for(const at of [u.chargeDash?.end,u.sweepDash?.end,u.tempestDash?.end,u.hammerDash?.end,
+      u.strike?.finish,u.excalibur&&u.excalibur.start+excaliburContact,
+      u.lightningDash&&u.lightningDash.at+dashDuration])if(at>end)end=at
+  }
+  const interrupted=drawInterrupted(u,next)
+  if(u.oak&&!interrupted)end=Math.max(end,u.oak.release)
+  if(u.shotReady>end&&!(interrupted&&pendingDraw(g,u)))end=u.shotReady
+  // Dian Wei can cleanse on release. A stopped cleave still has to
+  // leave the motion slot first. Leap of Fury completes through control.
+  if(u.dianMotion)end=Math.max(end,stopped&&u.dianMotion.cleaveTarget?next:u.dianMotion.until)
+  for(const at of [monkeyLock(u),u.quake?.end,u.vault&&u.busy,
+    u.rising>t?u.busy:u.rising,u.halberdSlash?.at,
     u.halberd&&u.halberd.start+sweepContact,i!==0&&u.hurricane&&u.hurricane.start+spinDuration,
     i!==0&&u.tremor&&u.tremor.start+contacts[2],i!==2&&u.star?.returnAt])if(at>end)end=at
   return end
@@ -46,19 +71,18 @@ function releaseTime(u,i,t,lock){
 
 // Reject long actions immediately. For short lunges, check the actual
 // motion object each tick, since collisions can end them early.
-function canFinish(u,i,t,until){
-  const lock=controlLock(u,t,'skill')
-  return lock!=='Moonguard'&&releaseTime(u,i,t,lock)<=until+epsilon
+function canFinish(g,i,until){
+  const lock=controlLock(g.player,g.time,'skill')
+  return lock!=='Moonguard'&&releaseTime(g,i,lock)<=until+epsilon
 }
 
 // Use the same first playable tick for a held input and a reservation.
 // A moving fan has no fixed arrival. Never promise a time beyond expiry.
-function waitTicks(u,i,t,lock,until){
+function waitTicks(g,i,lock,until){
+  const {player:u,time:t}=g
   if(lock==='Moonguard'||u.fan&&i===0)return
-  let end=releaseTime(u,i,t,lock)
-  if(u.excalibur)end=Math.max(end,u.excalibur.start+excaliburContact)
+  let end=releaseTime(g,i,lock)
   if(u.mechJump)end=Math.max(end,u.mechJump.start+slamContact)
-  if(u.lightningDash&&!(u.stun>t+1/tickRate))end=Math.max(end,u.lightningDash.at+dashDuration)
   if(u.star?.returning)end=Math.max(end,u.star.returnAt)
   const ticks=Math.ceil((end-t-epsilon)*tickRate)
   if(ticks>0&&t+ticks/tickRate<=until+epsilon)return ticks
@@ -70,7 +94,7 @@ export function skillWait(g){
   const {input,player:u,time:t}=g,q=input.bufferedSkill
   if(!q||!u.hp||q.life!==u.life||g.winner!=null)return
   const lock=controlLock(u,t,'skill')
-  const ticks=waitTicks(u,q.i,t,lock,q.until)
+  const ticks=waitTicks(g,q.i,lock,q.until)
   if(!ticks)return
   const elapsed=Math.max(0,Math.round((t-(q.until-skillWindow))*tickRate))
   const clock={wait:waitLabel(ticks),reason:lock||'Recovering',
@@ -82,7 +106,7 @@ export function skillWait(g){
 function eligible(g,u,i,until,follow){
   const t=g.time
   if(!u.hp||g.winner!==null||u.recall||u.teleport||g.portal.channel?.u===u||
-     u.beam>t||!u.ranks[i]||!canFinish(u,i,t,until))return false
+     u.beam>t||!u.ranks[i]||!canFinish(g,i,until))return false
   return !!follow||u.cd[i]<=t&&u.mana>=u.hero.cost[i]&&recastOpening(u,i,t)==null
 }
 
@@ -97,7 +121,7 @@ export function skillDelay(g,i){
   if(!lock&&!motionBlocksSkill(u,i,t))return
   const until=t+skillWindow
   const queue=eligible(g,u,i,until,follow)
-  const ticks=waitTicks(u,i,t,lock,queue?until:Infinity)
+  const ticks=waitTicks(g,i,lock,queue?until:Infinity)
   const delay={reason:lock||'Recovering',queue,ticks,wait:ticks&&waitLabel(ticks)}
   // A cleanse can still save a short reservation. Warn when waiting
   // out the full lock would cross into another form or lose the cast.
@@ -108,18 +132,19 @@ export function skillDelay(g,i){
 // Aim from the landing while a dash is in progress. The hammer slides
 // along terrain, unless a stun will end the dash on the next combat tick.
 export function castOrigin(u,i,t){
+  const next=impactTime(t,0)
   if(i<3&&u.hero.id===105&&u.sweepDash&&u.sweepDash.life===u.life&&
-    u.sweepDash.action===u.action&&!(u.stun>t+1/tickRate))return u.sweepDash.to
-  if(i===1&&u.staffDash&&!(u.stun>t+1/tickRate)&&
-    targetable(u.staffDash.target,t+1/tickRate,u.staffDash.targetLife))return u.staffDash.to
+    u.sweepDash.action===u.action&&!(u.stun>next))return u.sweepDash.to
+  if(i===1&&u.staffDash&&!(u.stun>next)&&
+    targetable(u.staffDash.target,next,u.staffDash.targetLife))return u.staffDash.to
   if(i<3&&u.lightningDash){
     const dash=u.lightningDash
-    if(u.stun>t+1/tickRate)return open(u.x,u.y)?u:dash.safe??dash.start
+    if(u.stun>next)return open(u.x,u.y)?u:dash.safe??dash.start
     return dash.end
   }
-  if(i<2&&u.tempestDash&&!(u.stun>t+1/tickRate))return u.tempestDash.to
+  if(i<2&&u.tempestDash&&!(u.stun>next))return u.tempestDash.to
   if(i<2&&u.rising>t)return echoLanding(u)
-  if(i===1&&u.hammerDash&&!(u.stun>t+1/tickRate))return hammerPoint(u,t,Infinity)
+  if(i===1&&u.hammerDash&&!(u.stun>next))return hammerPoint(u,t,Infinity)
   return sweepOrigin(u,i)
 }
 

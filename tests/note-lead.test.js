@@ -223,6 +223,7 @@ test('cancellation, interruption and Flash during draw respect the launch bounda
   const {u,cast,view,step}=scene()
   cast(east)
   u.stun=1
+  assert.equal(view(),undefined)
   step()
   assert.equal(view(),undefined)
 })

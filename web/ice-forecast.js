@@ -1,3 +1,4 @@
+import {drawInterrupted} from './control.js'
 import {pulseWave} from './pulse-aim.js'
 import {blastPreview} from './blast-aim.js'
 import {groundPoint,winterZone,pulsePoint} from './area-aim.js'
@@ -7,7 +8,7 @@ import {enemyDistance} from './targeting.js'
 import {iceContact,iceRelease} from './zhaojun-timing.js'
 import {chill,freezeDuration,frostDamage,iceBurstPower,iceBurstRadius,willBurst} from './zhaojun.js'
 import {controlDuration} from './boots.js'
-import {impactTime,advanceTime,impactCountdown,tickRate} from './match-clock.js'
+import {impactTime,impactCountdown} from './match-clock.js'
 import {projectSequence} from './team-aid.js'
 import {curtainReady} from './weapons.js'
 import {sanctuaryReady} from './sanctuary.js'
@@ -72,8 +73,7 @@ function forecast(g,u,v,plan,hits){
 function pendingIce(g){
   const {player:u,input:i,time:t}=g,cast=u.iceCast
   if(i.preview||i.aiming||i.bufferedSkill)return
-  const next=advanceTime(t,1/tickRate)
-  if(cast&&cast.life===u.life&&!(u.stun>next||u.silence>next||u.moonUntil>next)){
+  if(cast&&cast.life===u.life&&!drawInterrupted(u,impactTime(t,0))){
     const {slot,center,power}=cast
     const at=impactTime(t,u.shotReady-t+iceContact[slot]-iceRelease[slot])
     return {slot,center,power,at,origin:u,release:u.shotReady,drawing:true}

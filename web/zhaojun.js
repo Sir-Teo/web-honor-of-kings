@@ -1,3 +1,4 @@
+import {drawInterrupted} from './control.js'
 import {scheduleField} from './pulse-fields.js'
 import {finishDraw} from './movement.js'
 import {advanceTime,impactTime,secondsLeft} from './match-clock.js'
@@ -65,7 +66,7 @@ export const frostDuration=1.5,crackDuration=1.7
 // ground field can finish while the caster moves or is controlled.
 export function advanceIce(g,u){
   const cast=u.iceCast
-  if(!u.hp||u.life!==cast.life||u.stun>g.time||u.silence>g.time||u.moonUntil>g.time){
+  if(!u.hp||u.life!==cast.life||drawInterrupted(u,g.time)){
     u.iceCast=null
     u.shotReady=u.busy=0
     u.castMotion=null

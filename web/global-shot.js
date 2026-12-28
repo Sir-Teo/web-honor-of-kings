@@ -1,3 +1,4 @@
+import {drawInterrupted} from './control.js'
 import {finishDraw} from './movement.js'
 import {advanceTime} from './match-clock.js'
 import {fieldLift} from './attack-motion.js'
@@ -15,7 +16,7 @@ export function prepareShot(g,shot,delay,hold=delay){
 export function releaseShot(g,shot,dt){
   const {u}=shot
   if(!u.hp||u.life!==shot.sourceLife)return null
-  if(u.stun>g.time||u.silence>g.time||u.moonUntil>g.time){
+  if(drawInterrupted(u,g.time)){
     u.shotReady=u.busy=0
     u.castMotion=null
     return null
