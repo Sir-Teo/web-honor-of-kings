@@ -5,7 +5,9 @@ import {attackTiming} from '../web/attack-timing.js'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {lastHitGuide} from '../web/attack-hints.js'
-import {lastHitHint,laneContacts} from '../web/lane-impact.js'
+import {staffGuide} from '../web/wukong.js'
+import {tempestGuide} from '../web/kaizer.js'
+import {laneDashGuide,lastHitHint,laneContacts} from '../web/lane-impact.js'
 const hero=id=>heroes.find(h=>h.id===id)
 function lane(id=166,d){
   const g=new Match(hero(id),{autoAttack:false,arcana:{}},null,heroes,null,'Standard',null,hero(152))
@@ -316,6 +318,61 @@ test('Spear Will switches to a reachable soldier without disclosing a concealed 
     if(!hidden){
       finish()
       assert.ok(m.hp>0&&!other.hp)
+    }
+  }
+})
+
+test('empowered strikes track the march through reservation, landing and contact',()=>{
+  const full=process.env.LANE_SWEEP==='1'
+  for(const id of [114,129,167,193])for(const speed of [3.5,9]){
+    const gaps=full?[.03,.25,.5,1,1.5,2]:[.03,1]
+    const delays=full&&speed===3.5?[0,2,4,5]:[0,4]
+    const angles=full?[0,Math.PI/2,Math.PI/4,Math.PI]:[0]
+    const distances=full&&speed===3.5?[2.5,6]:[6]
+    for(const gap of gaps)for(const delay of delays)for(const move of [-1,0,1])
+      for(const angle of angles)for(const distance of distances){
+        const {g,u,m,ally,press,step,guide}=lane(id)
+        g.heroes[1].x=80
+        u.y=m.y=47
+        u[id===114?'slam':'empowered']=66
+        u.next=g.time+delay/30
+        m.x=u.x+g.attackReach()-gap
+        m.speed=speed
+        ally.x=m.x+Math.cos(angle)*distance
+        ally.y=m.y+Math.sin(angle)*distance
+        g.input.move.x=move
+        const state=()=>[u.x,u.y,u.slam,u.empowered,u.swing,m.x,m.y,m.hp,ally.x,ally.y,g.seed]
+        const saved=state(),hint=guide(),white=lastHitHint(g,m)
+        assert.deepEqual(state(),saved)
+        const key=JSON.stringify({id,speed,gap,delay,move,angle,distance})
+        assert.equal(!!hint?.gold,white,key)
+        press()
+        step(26)
+        assert.equal(white,!m.hp,key)
+      }
+  }
+})
+
+test('staff and Tempest arrows point at the queued landing and vanish on a lost reservation',()=>{
+  for(const id of [167,193])for(const d of [6.2,6.8]){
+    const {g,u,m,ally,press,step}=lane(id,d)
+    g.heroes[1].x=80
+    u.y=m.y=ally.y=47
+    Object.assign(u,{empowered:66,next:g.time+.14})
+    press()
+    assert.ok(g.input.bufferedAttack?.target===m)
+    const plan=laneDashGuide(g,id===167?staffGuide(g):tempestGuide(g))
+    if(d===6.8){
+      assert.equal(attackTiming(g).risk,'Minion leaving range')
+      assert.equal(plan,undefined)
+      step(5)
+      assert.ok(!g.input.bufferedAttack&&u.empowered>g.time)
+    }else{
+      assert.ok(plan.target===m)
+      step(4)
+      assert.deepEqual(plan.landing,(u.staffDash??u.tempestDash).to)
+      step(15)
+      assert.equal(m.hp,0)
     }
   }
 })

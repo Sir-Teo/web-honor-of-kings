@@ -529,6 +529,8 @@ For attacks with known timing, Last Hit checks equipment at impact. Frostbite an
 
 Arthur’s **Valiant Charge** checks whether the minion will stay close enough for the dash to start and whether the sword will reach it from Arthur’s landing. If the queued minion is getting away, the dash arrow disappears. Tap **Last Hit** again to choose another minion in reach.
 
+For Liu Shan’s slam and Dian Wei’s cleave, **Last Hit** checks where the soldier will be when the blow lands. Wukong’s staff and Kaizer’s **Blade Tempest** follow-up also check reach from the landing point. If a queued target gets away, the dash arrow disappears. Tap again to select a closer soldier.
+
 Ying can keep walking through a thrust. **Last Hit** counts the spear passes that can reach a moving minion. If **Stand still to finish** appears, release the stick so a later pass can connect. **Minion leaving range** means stopping alone won’t secure the kill. A visible ice shield can slow Ying mid-attack, and an allied shot can reach the minion before Wildfire does.
 
 **Target falls first** warns that another hit is due to finish the minion before your queued attack can. Tap Last Hit again to pick another available target. The helmet checks allied melee swings already in progress, including nearby troops inside the weapon’s sweep. If the attacker is stunned or loses the primary target, the warning can clear.

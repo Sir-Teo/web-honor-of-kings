@@ -206,7 +206,7 @@ import {castTimer} from './charge-timer.js'
 import {monsterSmite} from './objective-smite.js'
 import {smiteWindow} from './hunt-forecast.js'
 import {idleSmiteWindow,smiteBarTarget} from './smite-aim.js'
-import {leavingRange,lastHitHint} from './lane-impact.js'
+import {laneDashGuide,leavingRange,lastHitHint} from './lane-impact.js'
 import {attackTiming} from './attack-timing.js'
 import {unitBar,markSmiteBar,placeUnitBars,fitTowerBar,fitBossBar,campLabelX,towerLabelHeight,repairLabelHeight} from './unit-bars.js'
 import {fitCombatBars,captionShift} from './crowd-bars.js'
@@ -4185,8 +4185,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     if((strikeGuide?.landing||(player.hero.id===193||player.hero.id===167)&&player.empowered>t)&&!hidden.has(player)&&!aim&&!preview&&!game.input.precision){
       const staff=player.hero.id===167
-      const guide=strikeGuide??(staff?staffGuide(game,hidden):tempestGuide(game,hidden))
-      const start=strikeGuide?.origin??player,origin=screen(start)
+      const guide=strikeGuide??laneDashGuide(game,staff?staffGuide(game,hidden):tempestGuide(game,hidden))
+      const start=guide?.origin??player,origin=screen(start)
       ctx.save()
       ctx.globalAlpha=.32
       if(!strikeGuide&&!range)drawAim(ctx,origin,s,aspect,{kind:'self',reach:staff?staffReach:tempestReach},null,player)

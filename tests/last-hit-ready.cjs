@@ -5,7 +5,8 @@ async function run(){
   const gear=process.env.GEAR==='1',spear=process.env.SPEAR==='1'
   const piercer={110:'Garuda',112:'Luban No.7'}[process.env.PIERCER]
   const charge=process.env.CHARGE==='1',flurry=process.env.FLURRY==='1'
-  const movingWave=charge||process.env.MOVING==='1'
+  const boost={114:'Liu Shan',129:'Dian Wei',167:'Wukong',193:'Kaizer'}[process.env.BOOST]
+  const movingWave=charge||boost||process.env.MOVING==='1'
   const webgl=process.env.WEBGL==='1'
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
@@ -43,7 +44,8 @@ async function run(){
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       const luban=!movingWave&&width!==320
-      if(piercer)await press('.roster button:has-text("'+piercer+'")')
+      if(boost)await press('.roster button:has-text("'+boost+'")')
+      else if(piercer)await press('.roster button:has-text("'+piercer+'")')
       else if(spear||flurry)await press('.roster button:has-text("Ying")')
       else if(gear)await press('.roster button:has-text("Hou Yi")')
       else if(luban)await press('.roster button:has-text("Luban No.7")')
@@ -201,28 +203,51 @@ async function run(){
         await p.close()
         continue
       }
-      if(charge){
-        // Valiant Charge has a longer reservation radius than sword
-        // reach. An escaping wave can break the reservation before the
-        // dash begins. A second tap can finish a different soldier.
-        await p.evaluate(()=>{
-          Object.assign(game.player,{y:47,charge:game.time+3,next:game.time+.14,revealed:100})
+      if(charge||boost){
+        // Test the same reservation against each weapon's actual range.
+        const tag=boost?'boost-'+process.env.BOOST:'charge'
+        const buff=charge?'charge':boost==='Liu Shan'?'slam':'empowered'
+        await p.evaluate(buff=>{
+          Object.assign(game.player,{y:47,[buff]:game.time+3,next:game.time+.14,revealed:100})
           game.bot=(u,dt)=>{if(u.kind==='minion')runTroops(u,dt)}
-          Object.assign(caster,{x:56.8,y:47,range:1.5,speed:3.5,moving:true,lane:1,skin:'warrior1'})
-          window.cover=Object.assign(game.add(0,'minion',{x:61.8,y:47},800,10,1.5),{speed:0,lane:1,skin:'warrior0'})
+          const x=50+game.attackReach()-.2
+          Object.assign(caster,{x,y:47,range:1.5,speed:3.5,moving:true,lane:1,skin:'warrior1'})
+          window.cover=Object.assign(game.add(0,'minion',{x:x+5,y:47},800,10,1.5),{speed:0,lane:1,skin:'warrior0'})
           other.hp=0
-        })
+        },buff)
         const escape=await step(0)
         assert.equal(escape.desc,'Minion leaving range')
         assert.ok(!escape.ready&&escape.labels.some(l=>l.text===escape.desc))
-        await snap('charge-escape')
+        await snap(tag+'-escape')
         if(touch)await press('#lastHit')
         else await p.keyboard.press('z')
         const reservation=await step(1)
         assert.equal(reservation.desc,'Last Hit queued · Minion leaving range')
-        await snap('charge-queue')
+        await snap(tag+'-queue')
         await step(5)
-        assert.ok(await p.evaluate(()=>!game.input.bufferedAttack&&caster.hp===38&&game.player.charge>game.time))
+        assert.ok(await p.evaluate(buff=>!game.input.bufferedAttack&&caster.hp===38&&game.player[buff]>game.time,buff))
+        if(boost){
+          await p.evaluate(()=>{
+            caster.x=50+game.attackReach()-1.5
+            cover.x=caster.x+5
+            game.player.next=game.time+.14
+          })
+          const ready=await step(0)
+          assert.equal(ready.desc,'Last hit ready · 73 gold')
+          assert.ok(ready.ready&&ready.labels.some(l=>l.text==='Last hit · 73g'))
+          if(touch)await press('#lastHit')
+          else await p.keyboard.press('z')
+          await step(1)
+          assert.ok(await p.evaluate(()=>game.input.bufferedAttack?.target===caster))
+          await snap(tag+'-landing')
+          for(let i=0;i<4&&await p.evaluate(()=>caster.hp>0);i++)await step(6)
+          assert.ok(await p.evaluate(()=>!caster.hp&&game.fx.some(f=>f.lastHit&&f.text==='+73g')))
+          await snap(tag+'-payout')
+          assert.deepEqual(errors,[])
+          console.log(width,height,webgl?'WebGL':'Canvas',boost,'lost reservation, requeue and payout passed')
+          await p.close()
+          continue
+        }
         await p.evaluate(()=>{
           caster.x=56.8
           game.player.next=game.time+.14
