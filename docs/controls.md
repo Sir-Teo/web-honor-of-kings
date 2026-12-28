@@ -866,9 +866,11 @@ Sun Bin’s **Time Lapse** opens a field on the first unit it hits. If it misses
 
 The field stays in place for five seconds. **Lapse blast** counts down to the second hit. Shroud can block the opening silence and still leave you inside the field. Near the end of the countdown, **Moving clear** means you’ll escape if you keep walking. **Entering** means your path leads back into the 5-unit circle. Stop outside or turn away. Aiming Flash checks the landing instead. To practice, choose Sun Bin’s Skill 3 in **Enemy cast**. The field reaches up to 16 units from him on open ground.
 
+For Garuda’s **Feather**, **Volley** and **Burst** and Luban’s **Strafe**, the dotted line ends where the next hit would catch you. The hit count changes as you steer. **Entering** means stopping now avoids every hit in that group. If turning only reduces the count, watch for the next arrow or round.
+
 Garuda’s **Feather** warning appears once the shot is visible. Soldiers and heroes cannot shield you from it. Move across the strip or aim Flash until you see **Clears feather**. The attack deals magic damage and bypasses Protecting Winds and Shroud. To practice, select Garuda’s Skill 2 in **Enemy cast** and enable **Then attack**.
 
-**Volley ×4** means four arrows already in flight will hit if you stay put. The countdown is for the first one. An ally in front of you can intercept these arrows. In **Practice → Enemy cast**, select Garuda’s ultimate and turn on **Use Burst** (B) to scatter the remaining arrows after one second. **Clears arrows** checks visible shots already in flight. More can launch after you land.
+**Volley ×4** means four arrows already in flight will hit if you keep your current heading. The countdown is for the first one. An ally in front of you can intercept these arrows. In **Practice → Enemy cast**, select Garuda’s ultimate and turn on **Use Burst** (B) to scatter the remaining arrows after one second. **Clears arrows** checks visible shots already in flight. More can launch after you land.
 
 When Garuda starts Burst, **Fear** counts down the half-second before Dread hits. The red ring follows Garuda. Step outside its 5-unit radius or aim Flash until you see **Clears fear**. Watch for the next rays after the ring disappears. Shroud can block Dread, but a volley arrow can spend it first.
 

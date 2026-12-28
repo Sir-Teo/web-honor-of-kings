@@ -48,7 +48,7 @@ export function arrowFlight(g,u,p,point,dt){
   const stop=interception(g,u,p,open,close,box,stride,ticks)
   const previous=stop?.n>1?(stop.n-1)*stride:0
   const end=stop?Math.max(stop.order,previous>=open&&stop.n>1?previous+depth:open-depth):close+depth
-  return {p,v,arrow:true,kind:p.scatter?'burst':'volley',width,speed,along,side,open,
+  return {p,v,origin:p,arrow:true,kind:p.scatter?'burst':'volley',width,speed,along,side,open,
     left:close,front:depth,back:depth,stop,ticks:stop?.n??ticks,end}
 }
 

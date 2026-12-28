@@ -273,3 +273,37 @@ test('a diagonal Flash at exactly five units stays inside the inclusive fear rad
     assert.equal(!!u.dread,d===1)
   }
 })
+
+test('steering across Wings updates the count without promising that stopping clears every arrow',()=>{
+  const {g,u,a,step,warning,flash}=scene(8,1.5)
+  step(30)
+  a.volley=null
+  assert.deepEqual(ticks(warning().hits),[37])
+  g.input.move={x:0,y:-1}
+  const {hits}=warning()
+  assert.deepEqual(ticks(hits),[36,37,39])
+  assert.ok(hits[0].route.y<u.y&&!hits[0].entering)
+  assert.deepEqual(ticks(incomingHits(g,u)),ticks(hits))
+  assert.equal(flash({x:0,y:1}).label,'Clears arrows')
+  g.input.move={x:0,y:1}
+  assert.ok(!warning()&&!incomingHits(g,u))
+  g.input.move={x:0,y:-1}
+  assert.deepEqual(observe(g,u,step,15),ticks(hits))
+})
+
+test('Burst checks each ray along a walk, including late entry through the trailing edge',()=>{
+  const {g,u,step,warning}=scene(8,1.5,true)
+  step(19)
+  assert.ok(!warning()&&!incomingHits(g,u))
+  const {seed}=g
+  g.input.move={x:0,y:-1}
+  const {hits,exit}=warning()
+  assert.ok(hits[0].entering&&hits[0].route.y<u.y&&!exit)
+  assert.deepEqual(ticks(hits),[54,54,54,54,54,56,56,56])
+  assert.deepEqual(ticks(incomingHits(g,u)),ticks(hits))
+  g.input.move={x:0,y:1}
+  assert.ok(!warning()&&!incomingHits(g,u))
+  assert.equal(g.seed,seed)
+  g.input.move={x:0,y:-1}
+  assert.deepEqual(observe(g,u,step,12),ticks(hits))
+})

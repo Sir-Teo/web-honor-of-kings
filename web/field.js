@@ -1548,10 +1548,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const shown=showLanding?[...hits,landing]:hits
       for(const hit of shown){
         const {f,at}=hit,{p,v,front,back,width}=f
+        if(f.arrow&&shown.find(r=>r.f.kind===f.kind)!==hit)continue
+        if(f.kind==='strafe'&&shown.find(r=>r.f.p.lane===p.lane)!==hit)continue
+        const timer=(hit.entering?' · Entering':'')+' · '+impactCountdown(hit.choice?.at??at,t)
         if(f.arrow){
-          if(shown.find(r=>r.f.kind===f.kind)!==hit)continue
           const name=drawVolley(ctx,screen,s,aspect,shown,landing,f.kind)
-          if(hit!==landing)labels.push(name+' · '+impactCountdown(at,t))
+          if(hit.route&&!aimingFlash)drawStride(ctx,screen,s,player,hit.route,false)
+          if(hit!==landing)labels.push(name+timer)
           continue
         }
         let origin=f.origin??p,tip=front
@@ -1560,7 +1563,6 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           // Collapse the remaining rounds into one lane and one timer.
           // The leading edge continues along it after a cancellation.
           const rounds=shown.filter(r=>r.f.p.lane===p.lane)
-          if(rounds[0]!==hit)continue
           let tail=f,lead=p.distance
           for(const round of rounds){
             if(round.f.end>tail.end)tail=round.f
@@ -1571,7 +1573,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           tip+=lead-tail.p.distance
           if(hit!==landing){
             const count=rounds.length-Number(rounds.includes(landing))
-            labels.push((count>1?'Strafe ×'+count:'Strafe')+' · '+impactCountdown(at,t))
+            labels.push((count>1?'Strafe ×'+count:'Strafe')+timer)
           }
         }
         const brand=f.kind==='brand'
@@ -1596,7 +1598,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           if(hit!==landing){
             const name=brand?(hit.choice?'Brand bounce':hit.locked?'Brand locked':f.name):
               hit.choice?'Bounce risk':hit.locked?(p.visits.has(player)?'Repeat locked':'Earworm locked'):f.name
-            labels.push(name+(hit.entering?' · Entering':'')+' · '+impactCountdown(hit.choice?.at??at,t))
+            labels.push(name+timer)
           }
           if(f.homing){
             if(hit.route&&!aimingFlash)drawStride(ctx,screen,s,player,hit.route,false)
@@ -1633,7 +1635,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         if(hit.route&&!aimingFlash)drawStride(ctx,screen,s,player,hit.route,false)
         if(hit!==landing&&!brand&&f.kind!=='note'&&f.kind!=='strafe'){
           const name=hit.splash?'Lapse splash':f.name
-          labels.push(name+(hit.entering?' · Entering':'')+' · '+impactCountdown(at,t))
+          labels.push(name+timer)
         }
       }
       exitMarker??=drawExitMarker(px,py,piercing.exit)

@@ -68,6 +68,16 @@ async function check(browser,width,height,mode){
   assert.deepEqual(await step(1),['Volley · 0.17s'])
   assert.deepEqual(await step(4),['Volley ×4 · 0.03s'])
   await capture('flight')
+  if(touch){
+    const stick=await skillGesture(p,p.locator('#stick'),touch)
+    await stick.down()
+    await stick.move(16,16)
+    assert.deepEqual(await step(0),['Volley ×3 · 0.03s'])
+    await capture('crossing')
+    await stick.move(0,0)
+    assert.deepEqual(await step(0),['Volley ×4 · 0.03s'])
+    await stick.up()
+  }
   if(mode==='fear'){
     // Walk into the fear ring after the recast, then aim Flash back out.
     const stick=await skillGesture(p,p.locator('#stick'),touch)

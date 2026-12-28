@@ -176,3 +176,36 @@ test('diagonal far corners of the APK box stay inside the broad phase at all spe
     assert.deepEqual(actual,expected)
   }
 })
+
+test('steering across Strafe counts future rounds but only released shots prompt Winds',()=>{
+  const {g,u,step,warning,flash}=scene(8,1.2,0,174)
+  step(3)
+  assert.ok(!warning()&&!windsThreat(g,u))
+  g.input.move=north
+  const {hits,exit}=warning()
+  assert.ok(hits[0].entering&&!exit)
+  assert.deepEqual(ticks(warning),[6,20])
+  assert.equal(incomingHits(g,u).length,1)
+  assert.equal(windsThreat(g,u).hit.at,hits[0].at)
+  assert.equal(flash({x:0,y:1}).label,'Clears Strafe')
+  g.input.move={x:0,y:1}
+  assert.ok(!warning()&&!incomingHits(g,u)&&!windsThreat(g,u))
+  g.input.move=north
+  const actual=[]
+  for(let i=4;i<=36;i++){
+    const before=u.taken
+    step()
+    if(u.taken>before)actual.push(i)
+  }
+  assert.deepEqual(actual,[6,20])
+})
+
+test('a flick is a single step even in a three-round lane',()=>{
+  const {g,warning}=scene()
+  g.input.flick=north
+  assert.deepEqual(ticks(warning),[6,20,33])
+  g.input.move=north
+  assert.deepEqual(ticks(warning),[6])
+  g.botPlayer=true
+  assert.deepEqual(ticks(warning),[6,20,33])
+})

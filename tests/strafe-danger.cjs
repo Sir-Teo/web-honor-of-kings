@@ -51,6 +51,16 @@ async function check(browser,width,height,watch){
   assert.deepEqual(await step(41),[])
   assert.deepEqual(await step(1),['Strafe ×3 · 0.17s'])
   await capture('three')
+  if(touch){
+    const stick=await skillGesture(p,p.locator('#stick'),touch)
+    await stick.down()
+    await stick.move(16,16)
+    assert.deepEqual(await step(0),['Strafe · 0.17s'])
+    await capture('crossing')
+    await stick.move(0,0)
+    assert.deepEqual(await step(0),['Strafe ×3 · 0.17s'])
+    await stick.up()
+  }
   assert.deepEqual(await step(5),['Strafe ×2 · 0.4s'])
   await capture('two')
   if(watch){

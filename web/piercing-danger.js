@@ -104,7 +104,7 @@ function flight(g,u,p,kind,dt,point){
 // Test each swept box against the position *before* that tick's walk.
 // Soul Impact stays active briefly after its center stops travelling.
 function contact(g,u,f,{v,travel,limit,pad=0,walk}={}){
-  if(f.arrow&&!v)return arrowArrival(g,u,f)
+  if(f.arrow&&!v&&!walk)return arrowArrival(g,u,f)
   const {along,side,width,front,back,speed,left,ticks,stop}=f
   const feather=f.kind==='feather'
   if(!v&&!walk&&(Math.abs(side)>width+pad+1e-8||along< -back-1e-8||along>left+front+(feather?1e-7:1e-8)))return
@@ -149,8 +149,8 @@ function contact(g,u,f,{v,travel,limit,pad=0,walk}={}){
 function impact(g,u,f,plan={}){
   const {v,travel,limit,pad=0,walk}=plan
   if(f.kind==='strafe'){
-    const at=strafeAt(g,u,f,v,travel,limit,pad)
-    if(at!=null)return {f,at}
+    const at=strafeAt(g,u,f,plan)
+    if(at!=null)return {f,at,route:walk&&walk(at)}
     return
   }
   if(f.lockWait!=null){
@@ -173,12 +173,10 @@ function impact(g,u,f,plan={}){
   if(Math.hypot(x,y)<=f.radius+pad+1e-8)return {f,at,center:f.center,splash:true,route}
 }
 
-const followsWalk=kind=>kind==='note'||kind==='brand'||kind==='sling'||kind==='soul'||kind==='oak'||kind==='bomb'||kind==='lapse'
-
 // Use the same intercept and expiry ticks for defensive skill prompts.
 // A supplied ground path can be a Flash landing outside the walk margin.
 export function projectileImpact(g,u,p,kind,groundAt){
-  const walk=followsWalk(kind)&&(groundAt||defenseMotion(g,u))
+  const walk=groundAt??defenseMotion(g,u)
   const point=walk?walk(impactTime(g.time,0)):u
   const f=flight(g,u,p,kind,undefined,point)
   if(!f)return
@@ -214,7 +212,7 @@ export function oakThreat(g,u,p,groundAt){
 function impacts(g,u,flights,plan){
   const hits=[]
   for(const f of flights){
-    const hit=impact(g,u,f,plan?.walk&&!followsWalk(f.kind)?undefined:plan)
+    const hit=impact(g,u,f,plan)
     if(hit)hits.push(hit)
   }
   // Match processes Gao, Kaizer, Garuda, Daji, Cai Yan, Sun Bin, Luban, then Yu on the same tick. Shroud can protect
@@ -371,13 +369,19 @@ export function flashPiercing(g,point,actor){
 export function piercingDanger(g,u,dt,flashPoint,previousShot){
   if(!tracking(g,u,dt!=null))return
   const flights=flightsAt(g,u,u,dt)
-  const walk=dt==null&&flights.some(f=>followsWalk(f.kind))&&defenseMotion(g,u)
+  const walk=dt==null&&flights.length&&defenseMotion(g,u)
   const hits=impacts(g,u,flights,{walk})
   if(walk&&hits.length){
     // A route-only threat is avoidable by stopping. Do not point
     // toward another shot if standing still is already safe.
     const stopped=impacts(g,u,flights)
-    for(const hit of hits)if(hit.route)hit.entering=!stopped.some(s=>s.f===hit.f)
+    // Volley, Burst and Strafe each share a counter. Stopping can
+    // avoid the first arrow while another in that group still hits.
+    for(const hit of hits)if(hit.route){
+      const {f}=hit
+      hit.entering=!stopped.some(s=>s.f===f||f.arrow&&s.f.kind===f.kind||
+        f.kind==='strafe'&&s.f.p.lane===f.p.lane)
+    }
     if(!flashPoint&&!stopped.length)return {hits}
   }
   if(flashPoint){

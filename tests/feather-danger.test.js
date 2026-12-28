@@ -262,3 +262,24 @@ test('Garuda’s active aim preview includes a late entrant behind the tip once,
   assert.equal(outside.hp,5000)
   assert.ok(!marker().sweep?.targets.includes(rear))
 })
+
+test('walking into a released feather accounts for the hand offset and leaves Flash at its landing',()=>{
+  const {g,u,step,warning,flash}=scene(8,1.5)
+  step(6)
+  assert.ok(!warning())
+  g.input.move={x:0,y:-1}
+  const {hits:[hit],exit}=warning()
+  assert.ok(hit.entering&&!exit&&hit.route.y<u.y)
+  assert.equal(hit.at,12/30)
+  assert.equal(incomingHits(g,u)[0].at,hit.at)
+  assert.equal(flash({x:0,y:1}).label,'Clears feather')
+  assert.ok(!shroudThreat(g,u))
+  g.input.move={x:0,y:1}
+  assert.ok(!warning()&&!incomingHits(g,u))
+  g.input.move={x:0,y:-1}
+  step(5)
+  assert.equal(u.taken,0)
+  assert.equal(u.y,hit.route.y)
+  step()
+  assert.ok(u.taken>0)
+})
