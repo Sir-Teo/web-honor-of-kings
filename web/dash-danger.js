@@ -22,10 +22,10 @@ function incoming(g,h,dt){
   return paths
 }
 
-function impacts(h,paths,point){
+function impacts(h,paths,point,track=false){
   const hits=[]
   for(const path of paths){
-    const frame=dashContact(path,h,point)
+    const frame=track&&path.tracked?path.contact:dashContact(path,h,point)
     if(frame)hits.push({path,frame,at:frame.at})
   }
   // Movement contacts precede Cloudchaser's scheduled slash. Shroud
@@ -90,8 +90,15 @@ export function dashDanger(g,h,dt,flashPoint){
      dt==null&&g.settings.shotWarnings===false)return
   const paths=incoming(g,h,dt)
   if(!paths.length)return
-  const hits=impacts(h,paths,h)
+  const hits=impacts(h,paths,h,true)
   if(hits.length&&h.recall&&h.recall<hits[0].at-1e-8)hits.length=0
+  // Compare only the player's actual heading with a stop. Flash has
+  // a separate landing check and never inherits the walking projection.
+  if(dt==null&&!flashPoint&&paths.some(p=>p.tracked)){
+    const stopped=impacts(h,paths,h)
+    if(!hits.length&&stopped[0]?.path.star)return {hits,clearing:stopped[0]}
+    if(hits[0]?.path.star&&!stopped.length)return {hits,entering:true}
+  }
   // Outline a hazard at the landing even if we are currently safe.
   // Flash has its own caption and replaces the walking arrow.
   if(flashPoint){
@@ -134,7 +141,7 @@ export function flashDash(g,h,point){
   const [after]=impacts(h,paths,point)
   if(after?.path.locked)return {label:'Still targeted',locked:true,at:after.at,clear:false}
   if(after)return {label:'In '+after.path.name,at:after.frame.chooseAt??after.at,clear:false}
-  const [before]=impacts(h,paths,h)
+  const [before]=impacts(h,paths,h,true)
   if(before&&(!h.recall||h.recall>=before.at-1e-8))
     return {label:'Clears '+before.path.name,at:before.at,clear:true}
 }

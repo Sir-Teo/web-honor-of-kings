@@ -1,5 +1,6 @@
 const assert=require('node:assert/strict')
 const {launchChrome}=require('./launch-browser.cjs')
+const skillGesture=require('./skill-gesture.cjs')
 const webgl=process.env.WEBGL==='1'
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
@@ -99,6 +100,26 @@ async function check(browser,width,height,id,slot=id===538?1:0){
     assert.deepEqual(await step(1),['Starburn · 0.5s'])
     assert.match(await prompt(),/Block Starburn in 0\.5s/)
     await capture('launch')
+    if(width===390){
+      await press('.spell.s0')
+      assert.ok((await step(1)).includes('Stab ×4 · 0.7s'))
+      const stick=await skillGesture(p,p.locator('#stick'),touch)
+      await stick.down()
+      await stick.move(38,38)
+      assert.deepEqual(await step(0),['Stab · Moving clear · 0.7s'])
+      await capture('leaving')
+      assert.deepEqual(await step(16),[])
+      await stick.move(-38,-38)
+      assert.deepEqual(await step(0),['Return · Entering · 0.6s'])
+      await capture('entering')
+      await stick.move(38,38)
+      assert.deepEqual(await step(0),[])
+      await stick.up()
+      assert.deepEqual(errors,[])
+      console.log(width+' × '+height,'Starburn steering and Shroud')
+      await p.close()
+      return
+    }
     if(width===320){
       await press('.spell.s0')
       assert.ok((await step(1)).includes('Stab ×4 · 0.7s'))
@@ -157,6 +178,7 @@ async function check(browser,width,height,id,slot=id===538?1:0){
   try{
     await check(browser,webgl?844:568,webgl?390:320,538,2)
     if(!webgl)await check(browser,320,568,538,2)
+    await check(browser,390,844,538,2)
     for(const args of webgl?[[844,390,153,2],[844,390,129,2],[844,390,538]]:[[844,390,153,1],[320,568,153,2],[1280,720,153,2],[320,568,129,2],[1280,720,129,1],[320,568,105],[1280,720,537],[1024,680,538]])await check(browser,...args)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

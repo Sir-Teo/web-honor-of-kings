@@ -4,6 +4,7 @@ import {markLaunch} from './control.js'
 import {starburn,inStrip} from './ying-timing.js'
 
 export {starburn}
+export const starLaunch=.4
 export const starReduction=rank=>.15+.15*rank
 export const burnDamage=(rank,bonus)=>50+25*rank+.16*bonus
 export const starProgress=age=>Math.max(0,Math.min(1,(age-starburn.windup)/(starburn.out-starburn.windup),
@@ -60,7 +61,7 @@ function pass(g,u,s,returning){
   for(const e of inStrip(g,u,origin,dir,starPass(s,returning))){
     if(s.seen.has(e)||e.kind==='tower'||e.kind==='base')continue
     s.seen.add(e)
-    if(s.hit(e,0,.4,0,false,main))markLaunch(e,g.time,.4)
+    if(s.hit(e,0,starLaunch,0,false,main))markLaunch(e,g.time,starLaunch)
     if(!u.hp||u.star!==s)return
   }
 }

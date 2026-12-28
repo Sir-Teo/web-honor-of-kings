@@ -73,7 +73,7 @@ export function skillThreats(g,h,add,groundAt){
       add({at:impactTime(t,wait),u:p.u,power,magic,spell:slot!=null,slot,shot:p,source,stun,silence})
   }
   function warnDash(path){
-    const frame=dashContact(path,h)
+    const frame=path.tracked?path.contact:dashContact(path,h)
     if(!frame||path.star&&frame.at>t+horizon+1e-8)return
     const {u,source,power,slot,stun,magic,requiresContact,secondary}=path
     add({at:frame.at,u,power,slot,stun,magic,source,requiresContact,secondary,spell:true,attackPoint:frame.point})
@@ -103,7 +103,7 @@ export function skillThreats(g,h,add,groundAt){
     if(u.excalibur)excaliburThreats(g,u,h,add)
     const dash=dashPath(g,u,h)
     if(dash)warnDash(dash)
-    if(u.star)starPaths(g,u,h,warnDash)
+    if(u.star)starPaths(g,u,h,warnDash,groundAt)
     if(u.blade){
       const p=u.blade,at=projectileImpact(g,h,p,'brand',groundAt)
       if(at!=null&&at<=t+horizon+1e-8&&!(h.immune>at))

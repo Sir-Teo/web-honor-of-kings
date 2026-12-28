@@ -1,6 +1,6 @@
 import {advanceTime,tickRate} from './match-clock.js'
 import {inSight} from './vision.js'
-import {advanceFrames,advanceContact} from './wukong.js'
+import {advanceFrames,advanceContact,shroudGuardEnd} from './wukong.js'
 import {dashLanding} from './nav.js'
 import {leapBox,stompRadius,cleaveRadius,dianPoint} from './dian-motion.js'
 import {tempestPathWarning} from './tempest-contacts.js'
@@ -9,7 +9,9 @@ import {strikePoint,strikeBox,strikeStep,advanceCursor} from './gao-motion.js'
 import {coversStrike} from './strike-shapes.js'
 import {sweepPoint,sweepStrip} from './dash-sweep.js'
 import {chase,cloudStrips} from './ying-timing.js'
-import {starPass,starburn} from './starburn.js'
+import {defenseMotion} from './homing-arrival.js'
+import {controlDuration} from './boots.js'
+import {starPass,starburn,starLaunch} from './starburn.js'
 import {ramPower} from './lian-po.js'
 import {dashDuration,dashTravel,thunderPoint} from './devara-motion.js'
 import {thunderBox} from './devara.js'
@@ -62,17 +64,42 @@ export function dashPath(g,u,h){
 
 // A Starburn pass has its own one-hit history. Future scans disappear
 // as soon as a Spin cuts the dash short. Never look ahead at drill inputs.
-export function starPaths(g,u,h,include){
+export function starPaths(g,u,h,include,position){
   const s=u.star
   if(!s?.hit||!u.hp||u.team===h.team||u.retired||s.life!==u.life||
      g.concealed(u,h.team)||!inSight(g,u,h.team,h))return
+  // Scans are chronological. Apply a launch to the private walker only
+  // after sampling contact, before the walk on that very tick.
+  const runner=!position&&h===g.player&&Object.create(h)
+  const walk=position||runner&&defenseMotion(g,h,undefined,runner)
   const step=age=>Math.max(1,Math.ceil((s.start+age-g.time)*tickRate-1e-8))
   function frame(n,origin,area){
     const at=advanceTime(g.time,n/tickRate)
     return {at,n,point:s.preview(s,at),origin,v:s.dir,...area}
   }
   function warn(frames,name,stun){
-    if(frames.length)include({u,source:s,star:true,slot:2,frames,name,stun,power:stun?s.main:s.main/2})
+    if(!frames.length)return
+    const path={u,source:s,star:true,slot:2,frames,name,stun,power:stun?s.main:s.main/2}
+    if(walk){
+      path.tracked=true
+      path.contact=dashContact(path,h,walk)
+      if(runner&&path.contact)recordHit(path.contact.at,stun)
+    }
+    include(path)
+  }
+  function recordHit(at,stun){
+    if(runner.invulnerable>at)return
+    if(runner.shroud>at){
+      runner.shroud=0
+      runner.invulnerable=shroudGuardEnd(at)
+      return
+    }
+    if(stun&&!(runner.indomitable>at))
+      runner.stun=Math.max(runner.stun||0,advanceTime(at,starLaunch*controlDuration(h,at)))
+    if(!(runner.immune>at)){
+      runner.lastFight=at
+      runner.combatUntil=at+5
+    }
   }
   function scan(returning,age){
     // The return clears the outward pass's seen set on launch.
@@ -168,7 +195,8 @@ export function dashContact(path,h,point=h){
       if(distance!=null)return {...f,point:dashLanding(f.origin,f.v,distance)}
       continue
     }
-    if(!path.locked&&!coversStrike(f,f.origin,f.v,point))continue
+    const target=typeof point==='function'?point(f.at):point
+    if(!path.locked&&!coversStrike(f,f.origin,f.v,target))continue
     if(path.requiresContact&&h.immune>f.at)return
     return f
   }

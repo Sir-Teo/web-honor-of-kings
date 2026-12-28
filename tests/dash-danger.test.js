@@ -290,3 +290,74 @@ test('a Starburn sidestep clears both passes and the tip, with a reaction delay 
     assert.equal(h.taken,0)
   }
 })
+
+test('Starburn follows a held step, a single flick and a reversal without changing the match',()=>{
+  const {g,h,u,warning,step}=starScene(1.7)
+  g.input.move=south
+  assert.equal(warning().clearing.path.name,'Starburn')
+  assert.ok(!shroudThreat(g,h)&&!incomingHits(g,h))
+  assert.ok(!flashThreat(g,flashLanding(h,south)))
+  g.input.move={x:0,y:0}
+  g.input.flick=south
+  assert.deepEqual(starTicks(warning),[15,21,24,26,28,33])
+  assert.equal(shroudThreat(g,h).at,.5)
+  assert.equal(flashThreat(g,flashLanding(h,south)).label,'Clears Starburn')
+  g.input.flick=undefined
+  g.input.move=south
+  step(4)
+  assert.ok(!warning())
+  g.input.move={x:0,y:-1}
+  assert.ok(warning().entering)
+  assert.equal(shroudThreat(g,h).at,.5)
+  assert.equal(u.star.seen.size,0)
+  assert.equal(h.taken,0)
+  step(10)
+  assert.equal(h.taken,0)
+  step()
+  assert.ok(h.taken>0)
+})
+
+test('the predicted launch pauses walking only if it lands, with the target’s control duration',()=>{
+  for(const [buff,ticks] of [
+    ['normal',[15,21,24,26,28]],['tough',[15,21,24,26]],['resist',[15]],['shroud',[]]
+  ]){
+    const {g,h,step,warning}=starScene()
+    if(buff==='tough')h.boots=1422
+    if(buff==='resist')h.indomitable=3
+    if(buff==='shroud')g.cast(h,0)
+    g.input.move=south
+    const snapshot=()=>[h.x,h.y,h.stun,h.lastFight,h.shroud,h.invulnerable]
+    const before=snapshot()
+    assert.deepEqual(starTicks(warning),ticks)
+    if(buff==='shroud')assert.equal(warning().clearing.path.name,'Stab')
+    else assert.deepEqual(incomingHits(g,h).map(hit=>Math.round(hit.at*30)),ticks.filter(n=>n<=27))
+    assert.deepEqual(snapshot(),before)
+    const damage=[]
+    for(let n=1;n<=39;n++){
+      const prior=h.taken-(h.shield||0)
+      step()
+      if(h.taken-(h.shield||0)>prior)damage.push(n)
+    }
+    assert.deepEqual(damage,ticks,buff)
+  }
+})
+
+test('Flash checks the landing separately from a moving Starburn contact',()=>{
+  const {g,h,warning,step}=starScene(-2.1)
+  assert.ok(g.cast(h,0))
+  g.input.move=south
+  assert.ok(warning().entering)
+  assert.deepEqual(starTicks(warning),[21])
+  const point=flashLanding(h,south)
+  assert.equal(flashThreat(g,point).label,'In Stab')
+  assert.equal(dashDanger(g,h,undefined,point).landing.at,.7)
+  g.input.move={x:0,y:-1}
+  assert.ok(!warning())
+  assert.equal(flashThreat(g,point).label,'In Stab')
+  g.input.move=south
+  step(21)
+  assert.ok(h.shield>0)
+  const shield=h.shield
+  step(18)
+  assert.equal(h.shield,shield)
+})

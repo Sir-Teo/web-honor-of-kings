@@ -1411,6 +1411,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const changed=move.x!==defenseCache.mx||move.y!==defenseCache.my||attack!==defenseCache.attack||flick!==defenseCache.flick
       if(active&&warn&&(changed||aiming||defenseCache.aiming))defenseCache.tower=towerDanger(game,flashPoint,leap)
       if(active&&warn&&changed){
+        if(hasDash&&game.heroes.some(u=>u.star?.hit))defenseCache.dash=dashDanger(game,player,undefined,flashPoint)
         defenseCache.piercing=piercingDanger(game,player,undefined,flashPoint)
         if(hasFan)defenseCache.fan=fanDanger(game,player)
         if(hasYu)defenseCache.vault=vaultWarning(game)
@@ -1528,7 +1529,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     if(threats.vault)labels.push(threats.vault.name+' · '+impactCountdown(threats.vault.at,t))
     if(threats.dash){
-      const {hits,landing}=threats.dash
+      const {hits,landing,clearing,entering}=threats.dash
+      if(clearing){
+        drawDashWarning(ctx,screen,s,aspect,clearing)
+        labels.push(clearing.path.name+' · Moving clear · '+impactCountdown(clearing.at,t))
+      }
       if(landing&&!hits.some(hit=>hit.path===landing.path))drawDashWarning(ctx,screen,s,aspect,landing)
       for(const hit of hits){
         const {path,frame,at}=hit
@@ -1536,7 +1541,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           if(hits.find(other=>other.path.source===path.source)!==hit)continue
           drawDashWarning(ctx,screen,s,aspect,hit)
           const count=hits.filter(other=>other.path.source===path.source&&other.path.name===path.name).length
-          labels.push((flashPoint?'Here · ':'')+path.name+(count>1?' ×'+count:'')+' · '+impactCountdown(at,t))
+          const status=entering&&hit===hits[0]?' · Entering':''
+          labels.push((flashPoint?'Here · ':'')+path.name+(count>1?' ×'+count:'')+status+' · '+impactCountdown(at,t))
           continue
         }
         if(path.shadow&&!path.locked&&hits.some(h=>h.path.source===path.split))continue
