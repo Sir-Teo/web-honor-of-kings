@@ -33,6 +33,10 @@ export function globalGuide(game,hidden){
   ray.hit=globalImpact(game,hidden,ray)
   ray.distance=ray.hit?.distance??ray.range
   const hit=ray.hit
+  if(ray.recall&&!game.replay&&game.winner==null){
+    const {at}=ray.recall
+    ray.recall.forecast={at,delay:at-game.time,recalling:true}
+  }
   if(hit&&!game.replay&&game.winner==null){
     hit.forecast=shotForecast(game,game.player,hit.target,hit.distance,hit.at,false,hit.prior)
     if(hit.victims)for(const {target,prior} of hit.victims){
@@ -51,12 +55,12 @@ export function globalImpact(game,hidden,ray=globalRay(game)){
   // Immunity can expire after the nose arrives and before the back
   // of the projectile passes. Resolve those ticks even with lead off,
   // keeping every visible hero at their current position.
-  const timedGuard=!ray.lead&&game.heroes.some(e=>
-    e.team!==u.team&&e.hp&&!hidden.has(e)&&e.invulnerable>game.time)
-  const marked=rocket&&game.bombs?.some(b=>b.u===u)
-  if(ray.lead||timedGuard||marked){
+  const timed=!ray.lead&&game.heroes.some(e=>
+    e.team!==u.team&&e.hp&&!hidden.has(e)&&(e.invulnerable>game.time||e.recall))
+  const marked=game.bombs?.some(b=>b.u.team===u.team&&!b.u.retired)
+  if(ray.lead||timed||marked){
     const plan=globalMotion(game,u,rocket,e=>hidden.has(e),ray.draw)
-    const hit=globalSweep(plan,ray.origin,dx,dy,range,!ray.lead)
+    const hit=globalSweep(plan,ray.origin,dx,dy,range,!ray.lead,ray)
     if(!ray.lead)return hit
     ray.trails=[]
     for(const path of plan.paths){

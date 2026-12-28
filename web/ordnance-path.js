@@ -39,6 +39,12 @@ export function slowedRunner(e,{b,time},event,runner=Object.create(e)){
   return runner
 }
 
+// A shield can absorb a shell that still interrupts Recall. Physical
+// immunity lets the slow through without interrupting the channel.
+function interruptsRecall(g,e,time){
+  return !(e.immune>time)&&!e.teleportGuards&&!g.practice?.guard.has(e)
+}
+
 // Project each impact before extending the path to the following one.
 // Never give the live unit a slow or consume its shields while aiming.
 function candidate(g,e,at,drops,position,runners){
@@ -46,10 +52,11 @@ function candidate(g,e,at,drops,position,runners){
   if(!drops.length)return recall?undefined:position(e,at)
   const hits=[]
   for(const drop of drops){
+    if(recall&&e.recall<drop.time-1e-8)return
     const last=projectDrop(g,e,position(e,drop.time),drop,hits)
     if(!last||last.blocked)continue
     if(last.hp===0&&(!e.hero||!curtainReady(e,last.hit.at)))return
-    if(!e.teleportGuards&&!g.practice?.guard.has(e))recall=false
+    if(recall&&interruptsRecall(g,e,drop.time))recall=false
     if(runners&&last.hp)runners.set(e,slowedRunner(e,drop,last,runners.get(e)))
   }
   if(!recall)return position(e,at)
@@ -83,7 +90,7 @@ export function applyDrop(g,body,drop){
     body.invulnerable=shroudGuardEnd(drop.time)
   }
   if(event.blocked)return
-  if(!e.teleportGuards&&!g.practice?.guard.has(e))body.recall=0
+  if(body.recall&&interruptsRecall(g,e,drop.time))body.recall=0
   if(!event.hp){
     if(!curtainReady(e,drop.time)){body.hp=0;return}
     const copy=Object.create(e)

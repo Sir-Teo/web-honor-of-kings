@@ -4292,21 +4292,22 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     pass?.draw(projection)
     saveBarFrame(hidden)
     if(flat&&adaptive&&ending==null)adaptive.painted()
-    let cannonHint
-    if(shotGuide?.rocket&&longShot?.forecast){
+    let globalHint
+    const shotResult=longShot??shotGuide?.recall
+    if(shotResult?.forecast){
       const sources=new Set()
-      for(const h of longShot.prior??[])if(h.ordnance)sources.add(h.ordnance==='air'?'Air Support':'Blowfish Grenade')
-      cannonHint=longShot.target.hero.name+' · '+shotCaption(longShot.forecast)
-      if(sources.size)cannonHint+=' · Includes '+[...sources].join(' and ')
+      for(const h of shotResult.prior??[])if(h.ordnance)sources.add(h.ordnance==='air'?'Air Support':'Blowfish Grenade')
+      globalHint=shotResult.target.hero.name+' · '+shotCaption(shotResult.forecast)
+      if(sources.size)globalHint+=' · Includes '+[...sources].join(' and ')
     }
     return {healing,healingAim,smiteAim,smiteIdle,timing,finish,pursuit,flashGuide:flashPoint&&landingPlan,
       tremorHint:tremor?.description,tremorFlash:flashPoint?tremor?.description:undefined,
-      blastButton:cannonHint?1:iceAim?.slot??mechAim?.plan.slot??spinAim?.plan.slot??blastAim?.plan.slot,blastHint:cannonHint??iceAim?.description??blastAim?.description,magmaHint:magma?.description,whirlHint:whirl?.description??(!flashPoint?rotations?.description:undefined),
+      blastButton:globalHint?(shotGuide.rocket?1:2):iceAim?.slot??mechAim?.plan.slot??spinAim?.plan.slot??blastAim?.plan.slot,blastHint:globalHint??iceAim?.description??blastAim?.description,magmaHint:magma?.description,whirlHint:whirl?.description??(!flashPoint?rotations?.description:undefined),
       whirlFlash:flashPoint?rotations?.description:undefined,
       brandHint:brand?.description,strikeGuide:strikeTimer??strikeGuide,dashHint:ram?.description??tempest?.description??advance?.description,
       vaultHint:vaultHit?.label?vaultHit.label+' · '+vaultHit.hint:vaultHit?.hint,
       searchHint:scan?.description??stormHint,nextSearch:!danger&&scan&&!scan.held?scan.hint:nextSearch?.hint,
-      heartHint,echoHint:echo?.hint,shotHint:longShot?.forecast?shotCaption(longShot.forecast):blast?.hint??leapHit?.hint??vaultHit?.hint??heartHint?.text??stormHint??(scan?.held?scan.hint:undefined)??brand?.hint??iceAim?.hint??blastAim?.hint??ram?.hint??tempest?.hint??advance?.hint??whirl?.hint??magma?.hint??tremor?.hint??charge?.hint??echo?.hint}
+      heartHint,echoHint:echo?.hint,shotHint:shotResult?.forecast?shotCaption(shotResult.forecast):blast?.hint??leapHit?.hint??vaultHit?.hint??heartHint?.text??stormHint??(scan?.held?scan.hint:undefined)??brand?.hint??iceAim?.hint??blastAim?.hint??ram?.hint??tempest?.hint??advance?.hint??whirl?.hint??magma?.hint??tremor?.hint??charge?.hint??echo?.hint}
   }
   function dewIcon(y){
     const size=flowers?Math.max(23,s):Math.max(23,s*1.85)

@@ -6,7 +6,7 @@ import {shape} from '../web/aim.js'
 import {globalGuide} from '../web/global-aim.js'
 import {shotCaption,shotArrival} from '../web/shot-forecast.js'
 import {bloodFury} from '../web/defensive-actives.js'
-import {tickRate} from '../web/match-clock.js'
+import {advanceTime,tickRate} from '../web/match-clock.js'
 import {sunRelease,sunSpeed} from '../web/hou-yi.js'
 import {leadAim} from '../web/bot-combat.js'
 import {travel} from '../web/nav.js'
@@ -145,15 +145,112 @@ test('close cannon checks Shroud and control immunity on release before predicti
 })
 
 test('a visible recall must finish strictly before contact to escape',()=>{
-  const {g,v,preview,land}=setup(169)
+  const {g,v,preview,land,hidden}=setup(169)
   const at=preview().at
   v.recall=at-1/tickRate
-  assert.match(shotCaption(preview()),/Recall before impact/)
-  assert.ok(!preview().lethal&&!preview().stun)
+  const guide=globalGuide(g,hidden)
+  assert.equal(guide.hit,undefined)
+  assert.equal(guide.distance,guide.range)
+  assert.equal(guide.recall.target,v)
+  assert.equal(guide.recall.at,at)
+  assert.match(shotCaption(guide.recall.forecast),/Recall before impact/)
+  assert.ok(!guide.recall.forecast.lethal&&!guide.recall.forecast.stun)
   v.recall=at
   assert.ok(land().stun)
   assert.ok(!v.recall&&v.hp<v.max&&g.time===at)
 })
+
+function recallLine(id,lead,d=12,gap=6){
+  const scene=setup(id,d),{g,u,v,hidden}=scene
+  g.settings.leadAim=lead
+  const back=Object.assign(g.heroes[6],{x:v.x+gap,y:v.y,hp:4000,max:5000,revealed:200})
+  hidden.delete(back)
+  const guide=()=>globalGuide(g,hidden)
+  const step=n=>{while(n-->0)g.tick(1/tickRate)}
+  function check(hit){
+    assert.ok(g.cast(u,id===112?1:2,g.input.preview))
+    step(Math.round((hit.at-g.time)*tickRate)-1)
+    assert.equal(g.rockets.length+g.sunArrows.length,1)
+    step(1)
+    assert.equal(g.rockets.length+g.sunArrows.length,0)
+    assert.equal(g.time,hit.at)
+    assert.ok(Math.abs(hit.target.hp-hit.forecast.remaining)<1e-7)
+  }
+  return {...scene,back,guide,step,check}
+}
+
+for(const id of [112,169]){
+  test(id+' retargets past a return one tick before contact but breaks a tied Recall',()=>{
+    for(const lead of [false,true])for(const early of [true,false]){
+      const {g,v,back,guide,check}=recallLine(id,lead)
+      const initial=guide().hit
+      v.recall=early?advanceTime(initial.at,-1/tickRate):initial.at
+      // Stale steps from just before Recall must not carry the hero off the line.
+      v.observed={x:v.x,y:v.y,dx:0,dy:1,speed:5,at:g.time,life:v.life}
+      const ray=guide()
+      assert.ok(ray.hit.target===(early?back:v))
+      assert.equal(ray.hit.at>initial.at,early)
+      assert.equal(ray.recall,undefined)
+      assert.ok(!ray.trails?.length)
+      check(ray.hit)
+      assert.equal(v.x===v.spawn.x,early)
+    }
+  })
+
+  test(id+' excludes a returned hero from splash and hides missed contacts in fog',()=>{
+    const {g,v,back,hidden,guide,check}=recallLine(id,true,12,.7)
+    v.recall=g.time+.1
+    hidden.add(back)
+    const miss=guide()
+    assert.ok(miss.recall?.target===v)
+    assert.equal(miss.distance,miss.range)
+    hidden.add(v)
+    assert.equal(guide().recall,undefined)
+    hidden.delete(v)
+    hidden.delete(back)
+    const {hit}=guide()
+    assert.ok(hit.target===back)
+    assert.deepEqual(hit.victims.map(b=>b.target===back),[true])
+    assert.ok(!hit.splash?.has(v))
+    check(hit)
+  })
+
+  test(id+' resolves a lethal allied grenade on the contact tick in match order',()=>{
+    const {g,v,back,guide,step,check}=recallLine(id,true,9)
+    const ally=Object.assign(g.heroes[1],g.makeHero(hero(112),0,1),{x:v.x-6,y:50,ranks:[1,1,1]})
+    assert.ok(g.cast(ally,0,{x:1,y:0,distance:6}))
+    step(4)
+    const at=guide().hit.at
+    v.hp=20
+    g.bombs[0].at=v.recall=at
+    const {hit}=guide()
+    assert.ok(hit.target===(id===112?v:back))
+    check(hit)
+    assert.equal(v.hp,0)
+  })
+
+  test(id+' respects friendly grenade interruptions, Shroud, absorption and physical immunity during Recall',()=>{
+    for(const mode of ['early','tie','immune','shroud','shield','killed']){
+      const {g,v,back,guide,step,check}=recallLine(id,false,15)
+      const ally=Object.assign(g.heroes[1],g.makeHero(hero(112),0,1),{x:v.x-6,y:50,ranks:[1,1,1]})
+      v.recall=g.time+(mode==='early'?.5:mode==='tie'?.6:.7)
+      if(mode==='immune'||mode==='shroud')v[mode]=g.time+.65
+      if(mode==='shield')Object.assign(v,{shield:640,shieldUntil:g.time+1})
+      if(mode==='killed')v.hp=50
+      assert.ok(g.cast(ally,0,{x:1,y:0,distance:6}))
+      step(4)
+      const state=()=>[g.time,g.seed,v.hp,v.x,v.recall,v.shield,v.shroud,back.hp,g.bombs[0].at]
+      const before=state()
+      const {hit}=guide()
+      const interrupted=mode==='tie'||mode==='shield'
+      assert.ok(hit.target===(interrupted?v:back),mode)
+      assert.equal(!!hit.prior?.some(h=>h.ordnance==='grenade'),interrupted)
+      assert.deepEqual(guide().hit.forecast,hit.forecast)
+      assert.deepEqual(state(),before)
+      check(hit)
+    }
+  })
+}
 
 test('a cross-map lead converges on the contact tick of a moving target',()=>{
   for(const id of [169,112]){

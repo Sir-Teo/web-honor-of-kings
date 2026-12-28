@@ -21,11 +21,11 @@ export function globalMotion(g,u,rocket,hidden,draw,shift=0){
   const wait=!draw&&u===g.player?previewWait(g,rocket?1:2):0
   const release=draw?.release??advanceTime(g.time,wait+(rocket?rocketWindup:sunRelease))
   const shape=rocket?rocketBox:sunBox
-  const drops=rocket&&u===g.player&&g.bombs?.length?dropsBefore(g):[]
+  const drops=u===g.player&&g.bombs?.length?dropsBefore(g,Infinity,u.team):[]
   const paths=[]
   for(const target of g.heroes){
     if(!target.hp||target.team===u.team||hidden(target))continue
-    const track=projectileStride(g,u,target)
+    const track=!target.recall&&projectileStride(g,u,target)
     const dir=track&&{x:track.dx,y:track.dy}
     paths.push({target,dir,speed:track?.speed,points:[],p:{x:target.x,y:target.y}})
   }
@@ -54,8 +54,8 @@ export function globalMotion(g,u,rocket,hidden,draw,shift=0){
   const plan={u,rocket,shape,steps,paths,shift}
   if(drops.length){
     plan.game=g
-    // Cannon collision precedes ordnance on ties. Only process a
-    // release-tick drop once the rocket has cleared its first sample.
+    // Keep release-tick drops with the flight. On a tie they land
+    // after Shark Cannon but before Burning Sun Arrow.
     for(const drop of drops){
       const index=Math.round((drop.time-g.time)*tickRate)-first
       if(index<0)(plan.before??=[]).push(drop)
@@ -70,7 +70,7 @@ export function globalMotion(g,u,rocket,hidden,draw,shift=0){
 function candidate(path,origin,dx,dy,plan,stopped){
   const {target:e}=path
   const start=stopped?e:path.points[0]
-  const body={x:start.x,y:start.y,hp:e.hp,team:e.team,invulnerable:e.invulnerable,target:e}
+  const body={x:start.x,y:start.y,hp:e.hp,team:e.team,invulnerable:e.invulnerable,target:e,recall:e.recall}
   const launch=plan.steps[0]
   if(plan.before){
     const g=plan.game
@@ -79,12 +79,13 @@ function candidate(path,origin,dx,dy,plan,stopped){
     for(let n=1;;n++){
       const time=advanceTime(g.time,n/tickRate)
       if(time>=launch.time)break
+      if(departed(body,time))return body
       while(plan.before[index]?.time===time)applyDrop(g,body,plan.before[index++])
       if(!body.hp)return body
       if(!stopped&&path.dir)walkAfterDrop(g,body,path,time)
     }
   }
-  if(!plan.rocket||e.untargetableUntil>launch.time||dist(body,origin)>recoilRange||
+  if(departed(body,launch.time)||!plan.rocket||e.untargetableUntil>launch.time||dist(body,origin)>recoilRange||
     !cannonPush(launch,origin,dx,dy,{...body,indomitable:e.indomitable}))return body
   if(!body.spent&&e.shroud>launch.time){
     body.invulnerable=shroudGuardEnd(launch.time)
@@ -98,23 +99,42 @@ function candidate(path,origin,dx,dy,plan,stopped){
   return body
 }
 
-export function globalSweep(plan,origin,dx,dy,range,stopped=false){
+// A shot can interrupt Recall on the return tick. The following
+// sweep no longer sees the hero at their previous position.
+const departed=(body,time)=>body.recall&&body.recall<time-1e-8
+
+function landDrops(plan,frame,bodies){
+  for(const drop of frame.drops)for(const body of bodies)applyDrop(plan.game,body,drop)
+}
+
+export function globalSweep(plan,origin,dx,dy,range,stopped=false,guide){
   const {u,rocket,paths,steps,shape}=plan
   const bodies=paths.map(path=>candidate(path,origin,dx,dy,plan,stopped))
   const ray={u,x:origin.x,y:origin.y,dx,dy}
+  let gone,miss
   for(let i=0;i<steps.length;i++){
     const frame=steps[i]
     if(frame.lo>range+1e-8)break
-    if(i&&!stopped)for(let j=0;j<paths.length;j++){
+    for(let j=0;j<paths.length;j++){
       const body=bodies[j],path=paths[j]
-      if(!path.dir||!body.hp)continue
+      if(!body.hp)continue
+      if(departed(body,frame.time)){
+        // Keep the last visible point only for the missed-shot caption.
+        // A departure cannot trigger splash or score a tap target.
+        if(guide&&!miss)(gone??=[]).push({...body})
+        body.hp=0
+        continue
+      }
+      if(!i||stopped||!path.dir)continue
       if(body.pushed||body.runner)walkAfterDrop(plan.game,body,path,steps[i-1].time)
       else{
         body.x=path.points[i].x
         body.y=path.points[i].y
       }
     }
-    const hit=intercept(frame,ray,Math.min(frame.length,range-frame.lo),shape,bodies)
+    if(!rocket&&frame.drops)landDrops(plan,frame,bodies)
+    const step=Math.min(frame.length,range-frame.lo)
+    const hit=intercept(frame,ray,step,shape,bodies)
     if(hit){
       const {first}=hit,distance=frame.lo+hit.distance
       const center=rocket?rocketCenter(ray,dx,dy,hit.distance):{x:first.x,y:first.y}
@@ -122,11 +142,15 @@ export function globalSweep(plan,origin,dx,dy,range,stopped=false){
       const victims=bodies.filter(b=>b.hp&&!(b.invulnerable>frame.time||b.target.untargetableUntil>frame.time)&&dist(b,center)<=radius)
       return {target:first.target,center,distance,radius,at:frame.time,victims,prior:first.prior}
     }
-    if(frame.drops)for(const drop of frame.drops)
-      for(const body of bodies)applyDrop(plan.game,body,drop)
+    if(gone&&!miss){
+      const past=intercept(frame,ray,step,shape,gone)
+      if(past)miss={target:past.first.target,at:frame.time}
+    }
+    if(rocket&&frame.drops)landDrops(plan,frame,bodies)
     ray.x+=frame.length*dx
     ray.y+=frame.length*dy
   }
+  if(miss)guide.recall=miss
 }
 
 // Sample the center of each distinct contact window. Other heroes can
@@ -172,7 +196,7 @@ export function tapGlobal(g,u,target,direct,locked,flash=false){
     const stop=globalSweep(plan,origin,v.x,v.y,range,true)
     const covers=stop?.victims.some(b=>b.target===target)
     const extra=group?hit.victims.filter(({target:e,spent})=>e!==target&&!e.teleportGuards&&
-      !g.practice?.guard.has(e)&&!(!spent&&e.shroud>hit.at||e.recall>g.time&&e.recall<hit.at)).length:0
+      !g.practice?.guard.has(e)&&(spent||!(e.shroud>hit.at))).length:0
     return {main:+(hit.target===target),extra,stop:Number(!!covers)}
   }
   let best=score(direct,landing),aim=direct,room=0

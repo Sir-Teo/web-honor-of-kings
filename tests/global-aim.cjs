@@ -58,8 +58,9 @@ async function run(){
         if(hasTouch){
           const b=await p.locator('.spell.s'+slot).boundingBox()
           const point={x:b.x+b.width/2,y:b.y+b.height/2,id:1}
-          await touch('touchStart',point)
-          await touch('touchMove',{...point,x:point.x+36})
+          // Dispatch the drag without waiting for a rendered frame.
+          // Slow WebGL readback can otherwise turn it into a long press.
+          await Promise.all([touch('touchStart',point),touch('touchMove',{...point,x:point.x+36})])
         }else{
           await p.mouse.move(950,360)
           await p.keyboard.down(key)
@@ -82,9 +83,33 @@ async function run(){
         if(!local){
           assert.match(await forecast.innerText(),/^Hit in .*s · \d+ HP/)
           if(slot===2)assert.match(await forecast.innerText(),/s stun$/)
+          const direct=parseFloat((await forecast.textContent()).slice(7))
+          const description=()=>p.locator('.spell.s'+slot).getAttribute('aria-description')
+          assert.ok((await description()).includes(await p.evaluate(()=>nearby.hero.name+' · Hit in')))
+          // A return before launch opens the rest of the line. The
+          // nearer hero is still visible and the gesture never moves.
+          await p.evaluate(()=>{nearby.recall=game.time+.1})
+          await p.waitForFunction(()=>window.mark===76&&window.guide?.red&&guide.end>80&&guide.end<84)
+          await panel('distant')
+          const farther=parseFloat((await forecast.textContent()).slice(7))
+          assert.ok(farther>direct)
+          assert.ok((await description()).includes(await p.evaluate(()=>distant.hero.name+' · Hit in')))
+          if(process.env.CAPTURE)await p.screenshot({path:'.work/recall-target-'+slot+'-'+width+'.jpg'})
+          await p.evaluate(()=>Object.assign(distant,{revealed:0,hiddenUntil:99}))
+          await p.waitForFunction(()=>window.mark===null&&window.blast===null&&window.guide?.red===false&&
+            Math.abs(guide.end-144)<.01&&!arc.length)
+          await panel(null)
+          assert.match(await forecast.textContent(),/^Recall before impact/)
+          assert.match(await description(),/Recall before impact/)
+          if(process.env.CAPTURE)await p.screenshot({path:'.work/recall-clear-'+slot+'-'+width+'.jpg'})
+          await p.evaluate(()=>{
+            nearby.recall=0
+            Object.assign(distant,{revealed:90,hiddenUntil:0})
+          })
+          await check()
+          await panel('nearby')
           // The delay before firing and the total flight estimate share
           // one timeline. A held preview must update even on a frozen tick.
-          const direct=parseFloat((await forecast.textContent()).slice(7))
           const hint=p.locator(hasTouch?'#buffs [data-effect="castLock"]':'#castHint')
           await p.evaluate(()=>{game.player.silence=game.time+.4})
           await p.waitForFunction(d=>Math.abs(parseFloat(document.querySelector('#status span').textContent.slice(7))-d-.4)<.01,direct)

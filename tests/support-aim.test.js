@@ -120,6 +120,20 @@ test('The next scan accounts for earlier lethal bombs and still sees a hero on a
   }
 })
 
+test('The next scan excludes a completed Recall through physical immunity but not an absorb shield',()=>{
+  for(const immune of [true,false]){
+    const {g,u,v,step,view,release}=practice()
+    Object.assign(v,{x:u.x+4,y:u.y,recall:.9,immune:immune?1:0,shield:800,shieldUntil:2})
+    release(east)
+    step(1)
+    assert.ok(g.bombs[0].at<v.recall)
+    assert.equal(view().pool.includes(v),!immune)
+    assert.equal(v.recall,.9)
+    step(29)
+    assert.equal(g.bombs.some(b=>b.kind==='air'&&b.at>1),!immune)
+  }
+})
+
 test('Lead uses an observed crossing only until the next scan and forgets it in fog',()=>{
   const {g,u,v,step,view,release}=practice()
   Object.assign(v,{x:u.x+3,y:u.y-6,revealed:5})
