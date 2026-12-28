@@ -3,7 +3,7 @@ import {advanceBlade,bladeFrame,brandShot} from './kaizer.js'
 import {armorDuration,returnSpeed,brandBoxes,brandDistance,brandSpeed,brandRelease} from './kaizer-motion.js'
 import {skillCooldown} from './skill-cooldown.js'
 import {castOrigin,skillDelay} from './skill-buffer.js'
-import {projectileStride,sweepFrames} from './stride.js'
+import {projectileStride,sweepFrames,walkPending} from './stride.js'
 import {travel} from './nav.js'
 import {windows,sweepWindows,facing,turn,margin} from './aim-windows.js'
 import {intercept} from './projectiles.js'
@@ -29,10 +29,10 @@ export function brandReturn(g){
 
 // Cache each observed route once for all headings. Contact is checked
 // before the corresponding walk. Cap extrapolation at nine map units.
-function runner(target,track){
+function runner(target,track,pending){
   const points=[{x:target.x,y:target.y}],v={x:track.dx,y:track.dy},step=track.speed*dt
   return n=>{
-    const k=Math.min(n-1,Math.floor(9/step))
+    const k=Math.min(pending?n:n-1,Math.floor(9/step))
     while(points.length<=k){
       const point={...points.at(-1)}
       travel(point,v,step)
@@ -52,7 +52,7 @@ function scene(g,u,wait,hidden){
   const frame=bladeFrame(g,u.team,hidden),moving=[]
   for(const b of frame.units){
     const track=g.settings.leadAim&&projectileStride(g,u,b.target)
-    if(track)moving.push({b,point:runner(b.target,track)})
+    if(track)moving.push({b,point:runner(b.target,track,walkPending(g,b.target))})
   }
   const visible=frame.units.map(b=>b.target).filter(e=>!(e.untargetableUntil>t))
   return {frame,moving,visible,origin,t,start,caster,duration,wait,box}

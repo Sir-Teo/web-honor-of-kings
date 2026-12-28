@@ -27,7 +27,7 @@ function slingFrames(g,p){
 // dagger. A completed Recall or an untargetable hero leaves it flying.
 function trace(g,u,origin,v,steps,point,hidden,shot,units=g.units){
   const last=steps.at(-1)
-  const range=Math.hypot(last.hi,last.width)+1e-8+(point?maxStrideSpeed*(last.n-1)/tickRate:0)
+  const range=Math.hypot(last.hi,last.width)+1e-8+(point?maxStrideSpeed*(last.n-(g.nextWalker==null?1:0))/tickRate:0)
   const hits=[]
   for(const e of units){
     if(e.team===u.team||!e.hp||e.kind==='tower'||e.kind==='base'||e.returning||shot?.seen.has(e)||

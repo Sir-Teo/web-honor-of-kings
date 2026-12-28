@@ -53,6 +53,11 @@ export function projectileStride(g,u,e){
   return trackedStride(g,u,e,sample,sample?.slide??sample)
 }
 
+// Casts from the input queue resolve before any unit walks. Later in
+// the same tick only runners whose turn is still ahead get that stride.
+// This affects position only, never projectile speed or release time.
+export const walkPending=(g,e)=>g.nextWalker!=null&&g.units.indexOf(e)>=g.nextWalker
+
 // A projectile or chain may revisit a unit at several times. Cache
 // each visible path for this draw, before the impact tick's walk.
 export function stridePositions(g,u,pace){
@@ -60,14 +65,12 @@ export function stridePositions(g,u,pace){
   return (e,at)=>{
     if(!routes.has(e)){
       const track=projectileStride(g,u,e)
-      routes.set(e,track&&{points:[e],dir:{x:track.dx,y:track.dy},speed:track.speed})
+      routes.set(e,track&&{points:[e],dir:{x:track.dx,y:track.dy},speed:track.speed,pending:walkPending(g,e)?1:0})
     }
     const path=routes.get(e)
     if(!path)return e
-    // A queued ground cast can resolve just before this tick’s walks.
-    const pending=pace&&g.nextWalker!=null&&g.units.indexOf(e)>=g.nextWalker?1:0
+    const {points,dir,speed,pending}=path
     const n=Math.max(0,Math.round((at-g.time)*tickRate)-1+pending)
-    const {points,dir,speed}=path
     while(points.length<=n){
       const {x,y}=points.at(-1),p={x,y}
       const walk=pace?pace(e,advanceTime(g.time,(points.length-pending)/tickRate),dir,speed):speed
@@ -101,14 +104,15 @@ export function sweepFrames(t,shot){
   return steps
 }
 
-export function strideSamples(e,track,steps){
+export function strideSamples(e,track,steps,pending=false){
   const p={x:e.x,y:e.y},dir={x:track.dx,y:track.dy}
   const points=[]
   // Projectiles resolve before walking in Match.tick. Each sample
   // therefore uses the position at the end of the preceding tick.
+  const skip=pending?0:1
   let ticks=0
   for(const step of steps){
-    while(ticks<step.n-1){
+    while(ticks<step.n-skip){
       travel(p,dir,track.speed/tickRate)
       ticks++
     }
@@ -124,7 +128,7 @@ export function blastPoint(g,u,v,delay){
   if(!track)return v
   // A runner later in the movement pass still has this tick's stride.
   // Between ticks and after that runner's turn only future walks count.
-  const pending=g.nextWalker!=null&&g.units.indexOf(v)>=g.nextWalker
+  const pending=walkPending(g,v)
   const n=Math.ceil(delay*tickRate-1e-8)+(pending?1:0)
   if(n<=1)return v
   // A displaced hero may start inside terrain, where the next small
@@ -137,7 +141,7 @@ export function blastPoint(g,u,v,delay){
 // heading, including all five lanes of a single barrage.
 export function stridePaths(g,u,origin,steps,range,hidden){
   const paths=[]
-  const horizon=(steps.at(-1).n-1)/tickRate
+  const horizon=(steps.at(-1).n-(g.nextWalker==null?1:0))/tickRate
   let moving=false
   for(const e of g.enemies(u,range+maxStrideSpeed*horizon,origin)){
     if(e.kind==='tower'||e.kind==='base'||hidden(e))continue
@@ -146,7 +150,7 @@ export function stridePaths(g,u,origin,steps,range,hidden){
     const path={e,track}
     if(track){
       moving=true
-      path.points=strideSamples(e,track,steps)
+      path.points=strideSamples(e,track,steps,walkPending(g,e))
     }
     paths.push(path)
   }

@@ -4,7 +4,7 @@ import {sunRelease,sunSpeed} from './hou-yi.js'
 import {intercept,rocketStep,rocketBox,sunBox,rocketBlast,sunBlast,rocketWindup,rocketCenter,
   cannonPush,cannonKnockback,pushBox,recoilRange} from './projectiles.js'
 import {fieldDiagonal,flightRange,travel} from './nav.js'
-import {projectileStride} from './stride.js'
+import {projectileStride,walkPending} from './stride.js'
 import {advanceNimbus,copyNimbus,nimbusPoint,recallTick,shroudGuardEnd} from './wukong.js'
 import {dist} from './kits.js'
 import {dropsBefore,applyDrop,walkAfterDrop} from './ordnance-path.js'
@@ -27,7 +27,7 @@ export function globalMotion(g,u,rocket,hidden,draw,shift=0){
     if(!target.hp||target.team===u.team||hidden(target))continue
     const track=!target.recall&&projectileStride(g,u,target)
     const dir=track&&{x:track.dx,y:track.dy}
-    paths.push({target,recall:recallTick(target,g.time),dir,speed:track?.speed,points:[],p:{x:target.x,y:target.y}})
+    paths.push({target,pending:walkPending(g,target),recall:recallTick(target,g.time),dir,speed:track?.speed,points:[],p:{x:target.x,y:target.y}})
   }
   const first=Math.max(1,Math.ceil((release-g.time)*tickRate-1e-8))
   const steps=[],body={travel:0}
@@ -41,7 +41,7 @@ export function globalMotion(g,u,rocket,hidden,draw,shift=0){
     let far=stopped
     for(const path of paths){
       const {p,dir,speed}=path
-      if(n>1){
+      if(n>1||path.pending){
         if(path.target.nimbus)nimbusPoint(path.target,advanceTime(g.time,(n-1)/tickRate),p)
         else if(dir)travel(p,dir,speed/tickRate)
       }
@@ -81,7 +81,7 @@ function candidate(path,origin,dx,dy,plan,stopped){
     const g=plan.game
     body.x=e.x;body.y=e.y
     let index=0
-    for(let n=1;;n++){
+    for(let n=path.pending?0:1;;n++){
       const time=advanceTime(g.time,n/tickRate)
       if(time>=launch.time)break
       if(departed(body,time))return body

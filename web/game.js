@@ -12,7 +12,7 @@ import {steerFan} from './fan-steering.js'
 import {flameFlash} from './flame-preview.js'
 import {flameMotion,flameLead} from './flame-motion.js'
 import {assistedBarrage} from './barrage-contacts.js'
-import {assistedCinders} from './cinder-contacts.js'
+import {assistedCinders,leadCinders} from './cinder-contacts.js'
 import {evadeCinders} from './cinder-danger.js'
 import {evadeSpin} from './spin-danger.js'
 import {evadeField,skirtField} from './field-danger.js'
@@ -1880,7 +1880,7 @@ export class Match{
       (this.settings.leadAim||!lockedAim&&this.settings.groupAim)){
       aim=tapVolley(this,u,target,aim||dir(origin,target),{queued,locked:lockedAim})
     }else if(id===537&&i===1&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&this.settings.leadAim){
-      aim=tapJudgment(this,u,target,aim||dir(origin,target),queued)
+      aim=tapJudgment(this,u,target,aim||dir(origin,target))
     }else if(globalSkill(u,i)&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&this.settings.leadAim){
       aim=tapGlobal(this,u,target,aim||dir(u,target),lockedAim)
     }else if((id===142||id===106&&!i)&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&
@@ -1890,7 +1890,7 @@ export class Match{
       else if(i===2)aim=tapBeam(this,u,target,direct,lockedAim)
       else{
         const motion=flameMotion(this,u,i,e=>this.concealed(e,u.team))
-        aim=flameLead(motion,u,target,direct)
+        aim=i?leadCinders(this,u,target,direct,motion):flameLead(motion,u,target,direct)
         if(this.settings.groupAim&&!lockedAim){
           const assist=i?assistedCinders:assistedBarrage
           aim=assist(this,u,target,aim,motion)

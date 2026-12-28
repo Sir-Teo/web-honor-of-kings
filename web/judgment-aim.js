@@ -39,11 +39,9 @@ export function judgmentPlan(g,u,v,hidden){
 // A closer body may shorten the flight. Test both blast times and a
 // halfway lead against the same visible interceptors. Prefer a heading
 // covering both a stop and continued movement, then the larger margin.
-export function tapJudgment(g,u,target,direct,queued){
+export function tapJudgment(g,u,target,direct){
   const origin=castOrigin(u,1,g.time)??u
-  // A reservation fires before the movement pass of the unlocking tick.
-  // A fresh tap comes between ticks and has no such extra stride.
-  const wait=queued?1/tickRate:previewWait(g,1)
+  const wait=previewWait(g,1)
   const paths=motion(g,u,origin,wait,e=>g.concealed(e,u.team))
   const points=paths?.find(p=>p.e===target)?.points
   if(!points)return direct

@@ -1,4 +1,4 @@
-import {flameIntercept,flameRelease} from './flame-motion.js'
+import {flameIntercept,flameLead,flameRelease} from './flame-motion.js'
 import {controlDuration} from './boots.js'
 import {movementPoints,movementScale} from './movement.js'
 import {travel} from './nav.js'
@@ -82,6 +82,24 @@ export function cinderHits(frames,h,zone){
     count++
   }
   if(first)return times?{first,stun,count,times,position}:{first,stun,count}
+}
+
+// A runner can outrange the orb but still be inside the opening
+// vortex. Check actual interceptors before turning toward that point.
+export function leadCinders(g,u,target,direct,motion){
+  const aim=flameLead(motion,u,target,direct)
+  if(aim!==direct)return aim
+  const end=motion?.paths.find(path=>path.e===target)?.points?.at(-1)
+  if(!end)return direct
+  const distance=dist(u,end)
+  if(distance<=cinderPath.distance+cinderPath.front||distance>cinderPath.distance+cinderPath.radius)return direct
+  const lead={x:(end.x-u.x)/distance,y:(end.y-u.y)/distance,distance}
+  function score(v){
+    const zone=cinderAim(g,u,v,null,motion)
+    const hit=cinderHits(cinderFrames(g,zone),target,zone)
+    return hit?(hit.stun?cinderPulses:0)+hit.count:0
+  }
+  return score(lead)>score(direct)?lead:direct
 }
 
 // Check nearby rays within the selected hero's collision width. Keep a
