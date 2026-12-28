@@ -236,6 +236,35 @@ async function run(){
     await level()
     await p.waitForFunction(()=>!g.lockedHero())
     console.log('Portrait, HP, level and precision locks keep the side caption clear at 568 × 320')
+    // Back in portrait, the usual right-side dial would sit under
+    // the portrait itself. A nearby Reflect badge opens below it.
+    await p.setViewportSize({width:320,height:568})
+    await p.evaluate(()=>{
+      Object.assign(foe,{x:55,y:50})
+      Object.assign(other,{x:52.8,y:55.75})
+    })
+    await draw()
+    await face.waitFor()
+    await draw()
+    await p.waitForFunction(()=>plates.get(foe)?.rightLevel&&plates.get(other)?.sideStatus)
+    const placement=()=>p.evaluate(()=>{
+      const {rightLevel,y}=plates.get(foe)
+      const {sideStatus}=plates.get(other)
+      return {rightLevel,y,sideStatus}
+    })
+    const layout=await placement()
+    const inset=layout.rightLevel
+    const buttonBounds=await face.boundingBox()
+    assert.ok(inset.left+242*inset.k<=buttonBounds.x)
+    const dial=()=>tap(inset.left+212*inset.k,Math.round(layout.y)+12*inset.k)
+    await dial()
+    await p.waitForFunction(()=>g.lockedHero()===foe&&g.input.lock?.source==='bar'&&plates.get(foe).selection)
+    assert.deepEqual(await placement(),layout)
+    await save('portrait-dial')
+    await dial()
+    await p.waitForFunction(()=>!g.lockedHero()&&!plates.get(foe).selection)
+    assert.deepEqual(await placement(),layout)
+    console.log('Inset level badge locks and unlocks beside the portrait and Reflect timer')
     assert.deepEqual(errors,[])
   }finally{await browser.close()}
 }

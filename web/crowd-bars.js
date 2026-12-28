@@ -99,6 +99,19 @@ function threeLifts(group,blocks,w,h){
   }
 }
 
+// The settled icon is 16 px wide, with a 20 px timer directly under
+// it. Keep both clear of other bars without extending the tap target.
+function sideBadge(b,x,y,w,blocks){
+  if(x-10<2||x+10>w-2)return false
+  const slot={left:x-10,right:x+10,top:y-14,bottom:y+7}
+  if(blocks.some(o=>o!==b.bounds&&crosses(slot,o)))return false
+  b.sideStatus=x
+  b.smallControl=true
+  b.bounds.left=Math.min(slot.left,b.bounds.left)
+  b.bounds.right=Math.max(slot.right,b.bounds.right)
+  return true
+}
+
 // A control badge on a second enemy can be completely covered by
 // the first strip. Fit the two rows as a unit, keeping both tap areas
 // fixed when selection changes. The badge sits over the level dial.
@@ -158,14 +171,7 @@ function fitStatusPair(pair,blocks,w,h){
   const right=Math.ceil(Math.max(a.bounds.right,b.bounds.right))
   const left=Math.floor(Math.min(a.bounds.left,b.bounds.left))
   for(const x of [right+10,left-10]){
-    if(x-10<2||x+10>w-2||Math.abs(x-b.x)>64)continue
-    const slot={left:x-10,right:x+10,top:y-14,bottom:y+7}
-    if(fixed.some(o=>crosses(slot,o)))continue
-    b.sideStatus=x
-    b.smallControl=true
-    b.bounds.left=Math.min(slot.left,b.bounds.left)
-    b.bounds.right=Math.max(slot.right,b.bounds.right)
-    return
+    if(Math.abs(x-b.x)<=64&&sideBadge(b,x,y,w,fixed))return
   }
 }
 
@@ -322,11 +328,11 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     if(!b.statusEnemy||b.compact||b.sideStatus||b.smallControl||b.readout)continue
     const y=Math.round(b.y)
     const front=heroes.find(a=>a.primary&&a.u.team!==b.u.team&&
-      y-17*b.heroScale>=a.bounds.bottom&&y-29<a.bounds.bottom&&
+      y-17*b.heroScale>=a.bounds.bottom&&b.bounds.top<a.bounds.bottom&&
       b.x+42>a.bounds.left&&b.x-42<a.bounds.right)
     if(!front)continue
     const side=b.x>=front.x?1:-1
-    for(const sign of [side,-side]){
+    if(y-29<front.bounds.bottom)for(const sign of [side,-side]){
       const shift=sign*(93*b.heroScale-8),x=b.x+shift
       const icon={left:x-12,right:x+12,top:y-30,bottom:y-2}
       if(icon.left<2||icon.right>w-2||icon.top<2||
@@ -335,6 +341,18 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
       b.controlShift=shift
       b.bounds.left=Math.min(b.bounds.left,icon.left)
       b.bounds.right=Math.max(b.bounds.right,icon.right)
+      break
+    }
+    // The opening animation can also block the other enemy's level
+    // badge. Fit a settled icon beside the strip if neither end clears
+    // the player. Its duration stays attached below the icon.
+    if(b.smallControl||b.selection||b.pairRecall||y<16||y+7>h-2)continue
+    if(y-29>=front.bounds.bottom&&!heroes.some(a=>a.plainEnemy&&!a.compact&&
+      a.x>front.x&&a.x-149*a.heroScale<front.bounds.right&&crosses(a.bounds,b.bounds)))continue
+    for(const sign of [side,-side]){
+      const x=sign>0?Math.ceil(b.x+97*b.heroScale)+11:Math.floor(b.x-149*b.heroScale)-11
+      if(!sideBadge(b,x,y,w,obstacles()))continue
+      b.bounds.top=Math.min(y-14,Math.floor(y-17*b.heroScale)-2)
       break
     }
   }
@@ -404,8 +422,14 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
       const anchor=Math.round(b.x+93*scale-186*k)
       // On a narrow screen even the smallest frame can leave a few
       // pixels of low HP under the player. Allow up to one dial radius.
-      const left=k===.32&&Math.floor(anchor-4*k)<front.bounds.right?Math.ceil(front.bounds.right+1+4*k):anchor
-      if(left-anchor>30*k)continue
+      let left=k===.32&&Math.floor(anchor-4*k)<front.bounds.right?Math.ceil(front.bounds.right+1+4*k):anchor
+      // A portrait can clip the outer pixels of the new level badge.
+      // Inset it just enough to keep the whole tap target on the field.
+      if(k===.32)for(const p of hud){
+        if(p.enemyPortrait&&p.left>b.x&&p.top<dial.bottom&&p.bottom>dial.top)
+          left=Math.min(left,Math.floor(p.left)-Math.ceil(242*k))
+      }
+      if(Math.abs(left-anchor)>30*k)continue
       const slot={left:Math.floor(left-4*k),right:Math.ceil(left+242*k),
         top:Math.floor(y-17*k),bottom:Math.ceil(y+Math.max(43*k,b.recallEnemy?32*k+5:0))}
       if(slot.top<2||slot.bottom>h-2||slot.left<2||slot.right>w-2||slot.left>b.x)continue

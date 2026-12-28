@@ -938,7 +938,61 @@ test('a Reflect icon below the player keeps its duration clear without changing 
   assert.ok(center<other.x+93*other.heroScale)
   const blocker={left:center-13,right:center+13,top:other.y-30,bottom:other.y}
   const blocked=hammerFight(22,true,[blocker])
-  assert.equal(blocked.other.smallControl,false)
+  assert.ok(blocked.other.sideStatus<other.x)
+  assert.ok(blocked.other.sideStatus+10<=blocker.left)
+  const x=blocked.other.sideStatus
+  const busy=hammerFight(22,true,[blocker,{left:x-1,right:x+1,top:other.y-14,bottom:other.y}])
+  assert.equal(busy.other.smallControl,false)
   assert.deepEqual(blocked.enemy.compact,enemy.compact)
   assert.equal(blocked.other.y,other.y)
+})
+
+test('a portrait edge and an opening Reflect badge leave the same level dial free before and after a tap',()=>{
+  const {self,enemy,draw}=fight(320)
+  Object.assign(self,{x:160,y:210.5,width:69.6})
+  Object.assign(enemy,{x:229.6,y:212.6,width:69.6})
+  const other={x:199,y:263.3,width:69.6,u:{...enemy.u,counterUntil:62}}
+  const face={left:281.3,right:313.6,top:209.4,bottom:241.7,enemyPortrait:true}
+  const opts={bars:[self,enemy,other],units:[],hud:[face]}
+  let saved
+  for(const locked of [false,true,false]){
+    Object.assign(enemy,{selection:locked?'Battle_bgHp_Select2':null,barLock:locked})
+    draw(opts)
+    const {left,k}=enemy.rightLevel
+    assert.ok(left-4*k>self.bounds.right)
+    assert.ok(left+242*k<=face.left)
+    assert.ok(other.sideStatus)
+    assert.ok(!overlaps(other.bounds,enemy.bounds))
+    assert.ok(!overlaps(other.bounds,self.bounds))
+    saved??={left,k,status:other.sideStatus}
+    assert.deepEqual({left,k,status:other.sideStatus},saved)
+  }
+  // Do not push the red fill back under the player's resources.
+  face.left=275
+  draw(opts)
+  assert.ok(!enemy.rightLevel)
+  face.left=281.3
+  delete face.enemyPortrait
+  draw(opts)
+  assert.ok(!enemy.rightLevel)
+})
+
+test('a compact status beside the lower bar avoids the player, bodies and HUD',()=>{
+  const {self,enemy,draw}=fight(568)
+  Object.assign(self,{x:284,y:118,width:63})
+  Object.assign(enemy,{x:269,y:150,width:63})
+  enemy.u.counterUntil=62
+  const opts={bars:[enemy,self],units:[]}
+  draw(opts)
+  const side=enemy.sideStatus
+  assert.ok(side+10<enemy.x-149*enemy.heroScale)
+  assert.ok(!overlaps(enemy.bounds,self.bounds))
+  const left={left:side-10,right:side+10,top:136,bottom:157}
+  draw({...opts,hud:[left]})
+  const right=enemy.sideStatus
+  assert.ok(right-10>enemy.x+97*enemy.heroScale)
+  self.body={...left,left:right-10,right:right+10}
+  draw({...opts,hud:[left]})
+  assert.equal(enemy.sideStatus,null)
+  assert.ok(!enemy.smallControl)
 })
