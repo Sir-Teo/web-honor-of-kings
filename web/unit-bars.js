@@ -86,7 +86,7 @@ export function markSmiteBar(b,hit){
 // Keep the strip close to its tower when the camera cuts through one
 // side. The shield faces into the field. Its offset belongs to the
 // instance, since the shared prefab is also used by the opposite team.
-function sidePlate(b,plate,w,h,blocked,drift){
+function sidePlate(b,plate,w,h,blocked,drift,lift=0){
   const flip=b.x>w/2&&plate.guard
   const left=flip?plate.right:plate.left,right=flip?plate.left:plate.right
   const {above,below}=plate
@@ -96,11 +96,14 @@ function sidePlate(b,plate,w,h,blocked,drift){
   // A team report just below the tower can cover the bottom of the
   // frame. Try raising it one row if there is no room beneath.
   const fit=area=>topSlot(area,blocked,left+right,height,b.x-left,0,{depth:1})
-  const slot=fit(safe)||fit({...safe,top:Math.max(3,safe.top-height)})
+  // With the obstacles reflected vertically, the first slot is
+  // the closest clear row at or above the original anchor.
+  const slot=lift?fit({...safe,top:Math.max(-h+3,-b.y-below),bottom:-Math.max(3,b.y-above-lift)}):
+    fit(safe)||fit({...safe,top:Math.max(3,safe.top-height)})
   if(!slot)return false
   const x=slot.left+left
   const guard=flip?[-plate.guard[0],plate.guard[1],plate.guard[2]]:plate.guard
-  Object.assign(b,plate,{x,y:slot.top+above,timerX:x,left,right,guard})
+  Object.assign(b,plate,{x,y:lift?-slot.top-below:slot.top+above,timerX:x,left,right,guard})
   return true
 }
 
@@ -112,9 +115,9 @@ export function fitTowerBar(game,b,w,h,controls,occupied,spare){
   const outside=x<0||x>w
   if(outside&&(!b.body||b.body.left>=w||b.body.right<=0))return
   const edge=x-b.left<2||x+b.right>w-2
-  if(!edge&&y-b.above>h*.22)return
   const covered=a=>a.left<x+b.right&&a.right>x-b.left&&a.top<y+b.below&&a.bottom>y-b.above
-  if(!edge&&y-b.above>=2&&!controls.some(covered))return
+  const overlap=controls.some(covered)
+  if(!edge&&y-b.above>=2&&!overlap)return
   const blocked=controls.concat(occupied)
   const extra=labels?labels.length*towerLabelHeight+3:0
   function compact(){
@@ -123,6 +126,19 @@ export function fitTowerBar(game,b,w,h,controls,occupied,spare){
     small.left=Math.max(small.left,labelHalf)
     small.right=Math.max(small.right,labelHalf)
     return small
+  }
+  // Touch controls can cover the fill even far below the score.
+  // At a clipped edge allow up to one tower height of clearance,
+  // only while the tower itself still projects into the viewport.
+  if(y-b.above>h*.22){
+    const lift=edge?Math.min(80,baseY-y):40
+    if(overlap&&!b.timer&&lift>0){
+      const reverse=blocked.map(a=>({left:a.left,right:a.right,top:-a.bottom,bottom:-a.top}))
+      const fit=plate=>sidePlate(b,plate,w,h,reverse,edge?plate.left+plate.right:plate.width*.4,lift)
+      if(!outside&&fit(b))return
+      if((outside||b.scale>.32)&&fit(compact()))return
+    }
+    if(!edge)return
   }
   if(edge&&!b.timer){
     const avoids=core?blocked.concat(core):blocked

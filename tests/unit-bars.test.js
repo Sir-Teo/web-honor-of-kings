@@ -246,3 +246,38 @@ test('only a tower still projecting into view can bring a side plate and its tim
     assert.equal(b.labels.length,2)
   }
 })
+
+test('the tower beside Azure Golem clears the skill buttons in both phone projections',()=>{
+  const portrait=[[198,434,243,479],[254,402,299,447],[286,446,317,477]]
+  const landscape=[[706,135,734,163],[662,166,706,211],[693,211,725,242],[605,199,650,244]]
+  for(const [w,x,y,baseY,scale] of [[320,273,402,468,.374],[320,309,443,512,.374],
+    [740,624,199,275,.442],[740,741,221,307,.442]]){
+    const h=w===320?568:320
+    const hud=(w===320?portrait:landscape).map(([left,top,right,bottom])=>({left,top,right,bottom}))
+    const match={...game,locked:()=>w===320}
+    const b=unitBar(match,{kind:'tower',hp:800,max:1200,team:0},x,y,scale,93)
+    b.baseY=baseY
+    b.body={left:x-58,right:x+8,top:y+15,bottom:baseY+10}
+    const hero={left:x-160,right:x-85,top:y-35,bottom:y-4}
+    fitTowerBar(match,b,w,h,hud,[hero])
+    placeUnitBars([b],[],w,h)
+    const r=b.bounds
+    assert.ok(r.left>=2&&r.right<=w-2)
+    assert.ok(b.y<y&&y-b.y<baseY-y)
+    assert.ok(Math.abs(x-b.x)<=b.left+b.right)
+    if(w===740)assert.equal(b.guard[0],-145)
+    else assert.equal(b.guard,null)
+    for(const a of [...hud,hero])assert.ok(r.left>=a.right||r.right<=a.left||r.top>=a.bottom||r.bottom<=a.top)
+  }
+})
+
+test('tower bars stay anchored if the controls are clear or a nearby hero fills the only free row',()=>{
+  const skill={left:180,right:240,top:380,bottom:440}
+  const hero={left:30,right:290,top:280,bottom:380}
+  for(const hud of [[],[skill]]){
+    const b=measure(155,394,{kind:'tower'})
+    b.baseY=460
+    fitTowerBar(game,b,320,568,hud,[hero])
+    assert.deepEqual([b.x,b.y,b.scale,b.guard],[155,394,.5,b.style.guard])
+  }
+})

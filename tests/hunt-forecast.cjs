@@ -42,6 +42,16 @@ async function check(browser,width,height,canvas){
         JSON.stringify(teams)+'.map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
       await route.fulfill({response,body})
     })
+    if(strike)await page.route('**/field.js',async route=>{
+      const response=await route.fetch()
+      const body=(await response.text()).replace('placeUnitBars(otherBars,occupied,w,h)',`$&
+        window.towerLayout=otherBars.filter(b=>b.u.kind==='tower'&&b.bounds&&b.x>w*.8&&b.y>h*.4).map(b=>{
+          const r=b.bounds
+          return r.left>0&&r.right<w&&r.top>0&&r.bottom<h&&
+            !barControls.some(c=>r.left<c.right&&r.right>c.left&&r.top<c.bottom&&r.bottom>c.top)
+        })`)
+      await route.fulfill({response,body})
+    })
     if(split||globalShot&&width===740)await page.route('**/health.js',async route=>{
       const response=await route.fetch()
       const body=(await response.text()).replace('function clearBars(){',
@@ -143,6 +153,7 @@ async function check(browser,width,height,canvas){
       assert.equal(await page.evaluate(()=>incoming.length),1)
       await page.evaluate(()=>step(15))
       await cue('Strike → Smite · 0.03s')
+      assert.deepEqual(await page.evaluate(()=>towerLayout),[true])
       if(process.env.CAPTURE)await page.screenshot({path:'.work/strike-smite-'+width+'.png'})
       await page.evaluate(()=>step(1))
       await cue('Smite now',false)
