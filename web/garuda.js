@@ -1,3 +1,4 @@
+import {advanceTime} from './match-clock.js'
 import {scheduleField} from './pulse-fields.js'
 import {wingPassive} from './movement.js'
 import {recastFraction} from './recast.js'
@@ -106,10 +107,10 @@ function dread(g,u,volley,radius){
   g.effect('ring',u,u,'#ffda83',.6,burst.dread).scatter=true
   for(const foe of g.enemies(u,radius)){
     if(structure(foe)||foe.invulnerable>g.time||foe.indomitable>g.time||blockSkill(g,foe))continue
-    foe.dread=g.time+2
+    foe.dread=advanceTime(g.time,2)
     if(foe.hero)refreshGear(foe)
     foe.fleeDir=fleeDirection(u,foe,volley.direction)
-    foe.fearUntil=g.time+fearDuration(foe,g.time)
+    foe.fearUntil=advanceTime(g.time,fearDuration(foe,g.time))
     disable(g,u,foe,foe.fearUntil,'stun',volley)
   }
 }

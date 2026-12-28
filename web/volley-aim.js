@@ -356,7 +356,7 @@ function dreadGuide(g,plan,units,caster,march){
     const troop=body.kind==='minion'&&march?.copies.get(v)
     const copy=troop||Object.assign(Object.create(v),point)
     copy.fleeDir=fleeDirection(center,body,plan.direction)
-    copy.fearUntil=at+fear
+    copy.fearUntil=advanceTime(at,fear)
     copy.stun=Math.max(copy.stun||0,copy.fearUntil)
     if(!troop){
       body.fleeing=copy

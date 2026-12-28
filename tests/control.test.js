@@ -89,6 +89,24 @@ test('held casts count the full overlapping control interval and respect escapes
   assert.equal(castLockHint(u,11.5,'skill'),'')
 })
 
+test('held controls count down to the first usable tick under overlapping effects',()=>{
+  const u={hero:{id:166},hp:500,stun:.4,silence:.7}
+  assert.equal(castLockHint(u,.1,'attack'),'Stunned · Locked 0.3s')
+  assert.equal(castLockHint(u,.4,'attack'),'')
+  assert.equal(castLockHint(u,.1,'skill'),'Stunned · Locked 0.6s')
+  u.silence=0
+  assert.equal(castLockHint(u,.1,'skill'),'Stunned · Locked 0.3s')
+  assert.equal(castLockHint(u,.099,'skill'),'Stunned · Locked 0.4s')
+  assert.equal(castLockHint(u,.4,'skill'),'')
+})
+
+test('a short launch hands off to an existing stun on the exact landing tick',()=>{
+  const u={hp:500,stun:3}
+  markLaunch(u,50/30,.5)
+  assert.equal(launchPhase(u,65/30),1)
+  assert.equal(u.launchedUntil,65/30)
+})
+
 test('an overlapping knock-up respects resistance without inheriting a longer ground stun',()=>{
   const u={hp:500,boots:1422,stun:4}
   markLaunch(u,1,1)

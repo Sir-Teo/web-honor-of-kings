@@ -59,6 +59,40 @@ test('Garuda disperses remaining arrows without paying twice or restarting coold
   assert.equal(g.feathers.length,0)
 })
 
+test('Dread stops forced movement with the stun and returns equipment attack on the two-second boundary',()=>{
+  const {g,p,e}=duel(110)
+  const step=n=>{for(let i=0;i<n;i++)g.tick(1/30)}
+  g.defend=()=>{}
+  g.settings.autoAttack=false
+  Object.assign(e,{x:52,gold:1000,nextShop:100})
+  const base=e.atk
+  assert.ok(purchase(e,1))
+  const equipped=e.atk
+  assert.ok(equipped>base)
+  // Impact on tick 50 puts both deadlines just above the tick in floating point.
+  g.time=5/30
+  assert.ok(g.cast(p,2,{x:-1,y:0}))
+  step(30)
+  assert.ok(g.cast(p,2))
+  step(15)
+  assert.equal(g.time,50/30)
+  assert.equal(e.atk,base)
+  assert.equal(e.stun,65/30)
+  step(14)
+  const x=e.x
+  assert.ok(x>52)
+  step(1)
+  assert.equal(g.time,e.stun)
+  assert.equal(e.x,x)
+  assert.equal(e.fearUntil,e.stun)
+  step(44)
+  assert.equal(e.atk,base)
+  step(1)
+  assert.equal(g.time,110/30)
+  assert.equal(e.atk,equipped)
+  assert.equal(e.dread,0)
+})
+
 test('Devara earns an extra basic cast and keeps the original cooldown',()=>{
   const {g,p,e}=duel(537)
   e.x=52

@@ -1,10 +1,11 @@
+import {advanceTime,tenthsLeft} from './match-clock.js'
 import {controlDuration} from './boots.js'
 
 // Apply after resolving the stun. A cleanse on impact cancels the launch,
 // and a shorter follow-up cannot bring a longer launch down early.
 export function markLaunch(u,t,duration){
   if(!u.hp||u.indomitable>t||!(u.stun>t))return
-  const end=Math.min(u.stun,t+duration*controlDuration(u,t))
+  const end=Math.min(u.stun,advanceTime(t,duration*controlDuration(u,t)))
   if(u.launchedUntil>=end)return
   u.launchDuration=end-t
   u.launchedUntil=end
@@ -47,8 +48,8 @@ export function castLockHint(u,t,action){
   const reason=controlLock(u,t,action)
   if(!reason)return ''
   const bypass=breaksControl(u,action)
-  const end=Math.max(u.moonUntil||0,bypass?0:u.stun||0,bypass?0:u.silence||0)
-  return reason+' · Locked '+(Math.ceil((end-t)*10)/10).toFixed(1)+'s'
+  const end=Math.max(u.moonUntil||0,bypass?0:u.stun||0,bypass||action==='attack'?0:u.silence||0)
+  return reason+' · Locked '+tenthsLeft(end,t)+'s'
 }
 
 // A right-click chase is a stored command. Held buttons, portrait locks,

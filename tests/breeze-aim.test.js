@@ -63,7 +63,7 @@ test('Breeze keeps the pair placement and cast damage until both targets launch 
   assert.ok(!guide())
   for(const target of [v,b]){
     assert.equal(target.hp,shown.contacts.get(target).remaining)
-    assert.equal(target.launchedUntil,17/tickRate+1.5)
+    assert.equal(target.launchedUntil,62/tickRate)
   }
   step(5)
   assert.ok(!u.windCast)
@@ -129,7 +129,7 @@ test('Breeze distinguishes skipped scans, blocked spells, control immunity and s
     release(aim)
     step(22)
     assert.equal(v.hp,hit.remaining)
-    assert.equal(v.launchedUntil||0,launch?hit.at+launch:0)
+    assert.equal(v.launchedUntil||0,launch?(frame+launch*tickRate)/tickRate:0)
   }
 })
 
