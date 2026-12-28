@@ -1,3 +1,7 @@
+import {rangedArrival,rangedTiming} from './ranged.js'
+import {rangedTimes} from './ranged-preview.js'
+import {tapPosition} from './attack-reach.js'
+import {marchPreview} from './march-preview.js'
 import {chill} from './zhaojun.js'
 import {frozenBonus} from './common.js'
 import {adjustedDamage} from './strikes.js'
@@ -7,7 +11,7 @@ import {homingWait} from './projectiles.js'
 import {tempestStacks,gainTempest} from './item-effects.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {structure} from './melee-area.js'
-import {laneFlight} from './waves.js'
+import {laneFlight,releaseShot} from './waves.js'
 import {dist} from './kits.js'
 
 // A Volley copy can benefit from a stack earned by the main target.
@@ -28,14 +32,77 @@ function bowStacks(g,s,n){
   return count
 }
 
+// The HUD starts before the next tick. A real press can also see
+// the wave's pending walk on this tick. Share one path across shots.
+export function waveFlight(g,m,lead,start,contacts){
+  // A training dummy can have a nominal speed but no lane movement.
+  if(!m.squad&&!m.vanguard&&!m.flight&&!(m.speed>0&&(m.moving||m.route||m.skin)))return
+  const u=g.player,ranged=!contacts.early&&rangedTiming[u.hero.id]
+  let limit=start+contacts.at.at(-1)
+  const scene=marchPreview(g,[m],u.team,(ranged?start+2*tickRate:limit)-lead)
+  const body=scene.copies.get(m)
+  if(!body)return
+  const path=[]
+  function point(v,t){
+    const n=Math.round((t-g.time)*tickRate)
+    while(path.length<n){
+      const i=path.length
+      if(i>=lead)scene.step(i)
+      path.push({x:body.x,y:body.y})
+    }
+    return path[n-1]??m
+  }
+  // Trace the player's own homing shots over the same route. Aim locks
+  // at windup, then both sides can turn in flight before each step.
+  let at=contacts.at,reach
+  if(ranged){
+    const t=advanceTime(g.time,start/tickRate),aim=point(m,t)
+    const origin=tapPosition(g,m,t,lead,path)
+    reach=origin?{inside:true}:{escape:aim}
+    if(origin){
+      const actor=origin===u?u:Object.assign(Object.create(u),origin)
+      const times=rangedTimes(g,actor,m,t,aim,t+2,point,true,(shot,time)=>{
+        if(shot.ice&&!m.teleportGuards&&!g.practice?.guard.has(m))chill(u,body,time)
+      })
+      if(times.every(time=>time!=null)){
+        at=times.map(time=>Math.round((time-t)*tickRate))
+        limit=start+at.at(-1)
+      }
+    }
+  }
+  const end=advanceTime(g.time,limit/tickRate)
+  function arrival(s){
+    let shot=s
+    if(s.u.windup===s){
+      // A winding-up troop checks its lock every tick. Keep the
+      // release pose and any interruption on copies of both units.
+      const u=Object.create(s.u),v=Object.create(m)
+      const frame={time:g.time,concealed:()=>false}
+      u.windup=shot={...s,u,v,flyAt:s.release}
+      for(let i=1;i<=limit&&u.windup;i++){
+        frame.time=advanceTime(g.time,i/tickRate)
+        Object.assign(v,point(m,frame.time))
+        releaseShot(frame,shot)
+      }
+      if(shot.done||u.windup)return
+    }
+    return rangedArrival(g,shot.u,shot,g.time,end,point)
+  }
+  return {arrival,at,reach}
+}
+
 // A shot can also finish a bomb carrier next to the chosen soldier.
 // Use the same contact tick and arrow strengths in both forecasts.
-export function directShot(g,s,record){
+export function directShot(g,s,record,arrival){
   const {u:a,v:m}=s
   // A pending cast can still lose its target.
   if(a.kind!=='tower'&&a.kind!=='base'&&a.kind!=='minion'&&!(a.hero&&s.handX!=null&&!s.launch))return
   let time
-  if(a.windup===s){
+  if(arrival){
+    const at=arrival(s)
+    if(at==null||s.expires!=null&&at>s.expires+1e-8)return
+    time=at-g.time
+  }else if(a.windup===s){
     const gap=dist(a,m)
     if(!a.hp||a.stun>g.time||a.life!==s.sourceLife||gap>a.range+.5)return
     time=s.release-g.time+laneFlight(s.laneType,gap)/s.speed

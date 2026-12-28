@@ -537,6 +537,8 @@ Ying can keep walking through a thrust. **Last Hit** counts the spear passes tha
 
 **Target falls first** warns that another hit is due to finish the minion before your queued attack can. Tap Last Hit again to pick another available target. The helmet checks allied melee swings already in progress, including nearby troops inside the weapon’s sweep. If the attacker is stunned or loses the primary target, the warning can clear.
 
+The white bar and **Last Hit** reward follow a marching soldier through the flight of a tower bolt or arrow. A shot chasing the soldier can arrive later than one coming head-on. If you queue a ranged attack, the forecast also accounts for where you’ll be when it starts. Zhaojun’s first icicle can slow the soldier before the next two arrive.
+
 Devara’s lightning bolt follows its target. The wave from **Wish of the Living** keeps going even if the bolt loses its target. Last Hit tracks soldiers crossing the wave as it widens in **Legacy**. Each bounce picks the closest visible candidate in the forecast when it’s due. An unseen enemy can change the result.
 
 For **Keen Feathers** and **Strafe**, the white bar and helmet follow soldiers crossing a shot’s path. Each feather uses the path of that swing. Only rounds already fired count toward a Strafe finish. Interrupting Luban leaves those rounds in flight.

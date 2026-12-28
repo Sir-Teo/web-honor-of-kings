@@ -481,3 +481,120 @@ test('Last Hit prefers an isolated soldier but keeps an explicit choice in the c
     assert.ok(m.hp>0)
   }
 })
+
+function raceLane(id,d,speed,delay){
+  const scene=lane(id,d)
+  const {g,u,m,ally}=scene
+  g.heroes[1].x=80
+  // Ordinary attacks cannot count on a random extra bolt.
+  g.sample=values=>values.at(-1)
+  u.y=m.y=ally.y=47
+  m.speed=speed
+  u.next=g.time+delay/30
+  return scene
+}
+
+function checkRace({g,u,m,ally,step,press,guide},key){
+  const state=()=>[g.time,g.seed,u.x,u.next,u.hits,m.hp,m.x,m.frostEnd,ally.x,ally.next,
+    ...g.shots.map(s=>[s.x,s.y,s.flyAt,s.release,s.done,s.u.windup===s])]
+  const before=state(),white=lastHitHint(g,m),gold=!!guide()?.gold
+  assert.deepEqual(state(),before,key)
+  // The target dies either way. Record which attacker took the reward.
+  let killer
+  const hurt=g.hurt.bind(g)
+  g.hurt=(a,b,...args)=>{
+    const alive=b.hp
+    const result=hurt(a,b,...args)
+    if(b===m&&alive&&!m.hp)killer=a
+    return result
+  }
+  press()
+  step(40)
+  assert.ok(killer,key)
+  assert.deepEqual([white,gold],[killer===u,killer===u],key)
+}
+
+function towerRace(scene,delay,dx,fly,offset){
+  const {g,u,m}=scene
+  const impact=Math.max(1,delay)+laneContacts(g,u,m,m.x-u.x).at.at(-1)
+  const tower=g.defenses.find(a=>a.kind==='tower'&&a.team===u.team)
+  g.shots.push({u:tower,v:m,life:m.life,x:m.x+dx*(impact+offset-fly-.25),y:m.y,
+    speed:30,damage:800,flyAt:g.time+fly/30})
+}
+
+test('opposing bolts compete by arrival time and an expired threat restores the reward',()=>{
+  const scene=raceLane(166,1.5,3.5,4)
+  const {g,m,ally,guide}=scene
+  ally.next=100
+  towerRace(scene,4,-1,0,0)
+  assert.equal(lastHitHint(g,m),true)
+  towerRace(scene,4,1,0,1)
+  const incoming=g.shots.at(-1)
+  for(let i=0;i<2;i++){
+    assert.equal(lastHitHint(g,m),false)
+    assert.ok(!guide()?.gold)
+    g.shots.reverse()
+  }
+  incoming.expires=g.time+1/30
+  assert.equal(guide()?.gold,63)
+  checkRace(scene,'expired incoming bolt')
+})
+
+test('a tower bolt chases the marching target before each melee or ranged last hit',()=>{
+  const full=process.env.LANE_SWEEP==='1'
+  const ranged=[142,169,174,106,109,152,112,184,118]
+  for(const id of full?[...melee,...ranged]:[166,169])for(const delay of [0,4])
+    for(const speed of full?[3.5,4.95]:[3.5])for(const dx of [-1,1])
+      for(const fly of [0,2.4])for(const offset of full?[-1,0,1,2]:[0,1]){
+        const scene=raceLane(id,ranged.includes(id)?4:1.5,speed,delay)
+        scene.ally.next=100
+        towerRace(scene,delay,dx,fly,offset)
+        checkRace(scene,JSON.stringify({id,delay,speed,dx,fly,offset}))
+      }
+})
+
+test('ranged reservations and shots agree near the edge of range while steering',()=>{
+  const full=process.env.LANE_SWEEP==='1'
+  for(const id of full?[142,169,174,106,109,152,112,184,118]:[112,142])
+    for(const delay of full?[0,4]:[4])for(const speed of full?[3.5,4.95]:[3.5])
+      for(const dx of [-1,1])for(const offset of [0,3])
+        for(const near of full?[true,false]:[false])for(const dir of [-1,1]){
+          const scene=raceLane(id,near?4:undefined,speed,delay)
+          scene.ally.next=100
+          scene.g.input.move.x=dir
+          towerRace(scene,delay,dx,0,offset)
+          checkRace(scene,JSON.stringify({id,delay,speed,dx,offset,near,dir}))
+        }
+})
+
+test('the first icicle slows the race for later impacts and both Dryad hands keep separate release times',()=>{
+  const full=process.env.LANE_SWEEP==='1'
+  for(const id of [152,174])for(const delay of full?[0,4]:[0])for(const speed of [3.5,4.95])
+    for(const dx of full?[-1,1]:[-1])for(const fly of [0,2.4])for(const offset of full?[-1,0,1,2]:[0,1]){
+      const scene=raceLane(id,4,speed,delay)
+      const {u,m,ally}=scene
+      ally.next=100
+      if(id===174)u.nextBolt=65
+      else u.hits=2
+      m.hp=id===174?205:130
+      towerRace(scene,delay,dx,fly,offset)
+      checkRace(scene,JSON.stringify({id,delay,speed,dx,fly,offset}))
+    }
+})
+
+test('a winding-up soldier checks reach until release and a detached bolt follows the next steps',()=>{
+  const full=process.env.LANE_SWEEP==='1'
+  for(const type of ['archer','cannon','warrior'])for(const delay of full?[0,4]:[0])
+    for(const speed of full?[3.5,4.95]:[3.5])for(const dx of [-1,1])
+      for(const d of full?[.9,1.5,2,2.5,3,3.5,4,5]:[1.5,2])for(const left of [1.5,4.5,6]){
+        const scene=raceLane(166,1.5,speed,delay)
+        const {g,m,ally,creep}=scene
+        m.range=.5
+        Object.assign(ally,{x:m.x+dx*d,skin:type+'0',range:d,atk:100})
+        if(dx===-1)Object.assign(creep(m.x+d-.2,800,0),{y:47,next:99})
+        g.attack(ally,m)
+        assert.equal(ally.windup.laneType,type)
+        ally.windup.release=g.time+left/30
+        checkRace(scene,JSON.stringify({type,delay,speed,dx,d,left}))
+      }
+})

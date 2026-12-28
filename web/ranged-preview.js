@@ -5,7 +5,7 @@ import {iciclesReady} from './zhaojun.js'
 // Trace the next homing attack from its windup pose. The item preview
 // needs the first unblocked primary. Defense checks need every arrival,
 // including Yu's secondary bolt, before applying immunity per damage type.
-export function rangedTimes(g,u,v,start,p,until,point,all){
+export function rangedTimes(g,u,v,start,p,until,point,all,onArrival){
   const id=u.hero.id
   const yaw=p.x===u.x&&p.y===u.y?Math.atan2(u.face.x,u.face.y):Math.atan2(p.x-u.x,p.y-u.y)
   const duration=rangedTiming[id].recovery/(1000*attackRate(u,start))
@@ -21,6 +21,8 @@ export function rangedTimes(g,u,v,start,p,until,point,all){
     else Object.assign(s,arrowOrigin(u,p,arrow,yaw),{hitRadius:arrow.depth/2000})
     const at=all?rangedArrival(g,u,s,start,until,point):
       rangedContact(g,u,s,start,times[0]??until,point)
+    // Each later icicle follows the path left by earlier hits.
+    if(at!=null&&onArrival)onArrival(s,at)
     if(all)times.push(at)
     else if(at!=null)times[0]=at
   }

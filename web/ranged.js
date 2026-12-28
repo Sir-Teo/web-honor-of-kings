@@ -80,7 +80,7 @@ export function rangedLaunch(id,index,duration,shot){
 // shot can still land if the caster is stunned during its flight.
 export function rangedArrival(g,u,s,from,until,point){
   const {v,launch}=s,recall=recallTick(v,g.time)
-  let x=s.x,y=s.y,radius=s.hitRadius,waiting=!!launch,flyAt=s.flyAt
+  let x=s.x,y=s.y,radius=s.hitRadius??0,waiting=!!launch,flyAt=s.flyAt
   for(let n=1;;n++){
     const at=advanceTime(from,n/tickRate)
     if(!(at<=until+1e-8)||v.untargetableUntil>at||recall>g.time&&recall<at-1e-8)return

@@ -5,9 +5,9 @@ async function run(){
   const gear=process.env.GEAR==='1',spear=process.env.SPEAR==='1'
   const piercer={110:'Garuda',112:'Luban No.7'}[process.env.PIERCER]
   const charge=process.env.CHARGE==='1',flurry=process.env.FLURRY==='1'
-  const isolation=process.env.ISOLATION==='1'
+  const isolation=process.env.ISOLATION==='1',homing=process.env.HOMING==='1'
   const boost={114:'Liu Shan',129:'Dian Wei',167:'Wukong',193:'Kaizer'}[process.env.BOOST]
-  const movingWave=charge||boost||process.env.MOVING==='1'
+  const movingWave=homing||charge||boost||process.env.MOVING==='1'
   const webgl=process.env.WEBGL==='1'
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
@@ -31,7 +31,7 @@ async function run(){
             Object.assign(g.player,{x:50,y:50,next:60.7})
             const proto=CanvasRenderingContext2D.prototype,draw=proto.fillText
             proto.fillText=function(text,x,y,...rest){
-              if(String(text).startsWith('Last hit · ')||text==='Stand still to finish'||text==='Minion leaving range'||text==='Needs isolation'){
+              if(String(text).startsWith('Last hit · ')||text==='Stand still to finish'||text==='Minion leaving range'||text==='Needs isolation'||text==='Target falls first'){
                 const half=this.measureText(text).width/2+5
                 window.labels.push({text,left:x-half,right:x+half,top:y-9,bottom:y+9})
               }
@@ -86,6 +86,51 @@ async function run(){
       },n)
       const snap=async name=>{
         if(process.env.CAPTURE)await p.screenshot({path:'.work/last-'+name+'-'+width+(webgl?'-3d':'')+'.png'})
+      }
+      if(homing){
+        await p.evaluate(()=>{
+          Object.assign(game.player,{y:47,next:game.time+.14,revealed:100})
+          game.bot=(u,dt)=>{if(u.kind==='minion')runTroops(u,dt)}
+          Object.assign(caster,{x:51.5,y:47,range:1.5,lane:1,speed:3.5,moving:true,skin:'warrior1'})
+          Object.assign(game.add(0,'minion',{x:56.5,y:47},800,10,1.5),{lane:1,speed:0,skin:'warrior0',next:100})
+          other.hp=0
+          const tower=game.defenses.find(a=>a.kind==='tower'&&a.team===0)
+          window.bolt={u:tower,v:caster,life:caster.life,x:caster.x-10.75,y:47,speed:30,damage:800,
+            height:2,flyAt:game.time,towerAt:game.time-.2,towerPath:[],towerStage:0}
+          game.shots.push(bolt)
+        })
+        // A bolt from behind needs an extra step. An approaching one
+        // covers the gap early enough to take the same soldier first.
+        const ready=await step(0)
+        assert.equal(ready.desc,'Last hit ready · 73 gold')
+        assert.ok(ready.ready&&ready.hit&&ready.labels.some(l=>l.text==='Last hit · 73g'))
+        await snap('homing-ready')
+        await p.evaluate(()=>{
+          window.incoming={...bolt,x:caster.x+11.75,towerPath:[]}
+          game.shots=[...game.shots,incoming]
+        })
+        const blocked=await step(0)
+        assert.ok(!blocked.ready&&!blocked.desc&&!blocked.labels.length)
+        if(touch)await press('#lastHit')
+        else await p.keyboard.press('z')
+        const queued=await step(1)
+        assert.equal(queued.desc,'Last Hit queued · Target falls first')
+        assert.ok(queued.labels.some(l=>l.text==='Target falls first'&&l.left>=0&&l.right<=width))
+        assert.equal((await step(0)).changes,0)
+        await snap('homing-queue')
+        await p.evaluate(()=>game.shots=game.shots.filter(s=>s!==incoming))
+        assert.equal((await step(0)).desc,'Last Hit queued')
+        assert.ok(await p.evaluate(()=>game.input.bufferedAttack?.target===caster))
+        await step(6)
+        await step(3)
+        assert.ok(await p.evaluate(()=>caster.hp===38&&!bolt.done))
+        await step(2)
+        assert.ok(await p.evaluate(()=>!caster.hp&&game.fx.some(f=>f.lastHit&&f.text==='+73g')))
+        await snap('homing-payout')
+        assert.deepEqual(errors,[])
+        console.log(width,height,webgl?'WebGL':'Canvas','Approaching bolt, queued warning and retreating target payout passed')
+        await p.close()
+        continue
       }
       if(isolation){
         await p.evaluate(()=>{

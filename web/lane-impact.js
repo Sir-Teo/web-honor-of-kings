@@ -16,7 +16,7 @@ import {pendingBlades,bladeContacts} from './kaizer-farm.js'
 import {isolatedMultiplier} from './kaizer.js'
 import {followContact} from './kaizer-motion.js'
 import {chargeContact} from './arthur-timing.js'
-import {directShot} from './lane-projectiles.js'
+import {directShot,waveFlight} from './lane-projectiles.js'
 import {attackBuffer,attackTapWindow,attackRate,basicDeadline,basicReady} from './attack-speed.js'
 import {rangedTiming,rangedImpact,icicles,yuImpact} from './ranged.js'
 import {structure} from './melee-area.js'
@@ -194,7 +194,7 @@ export function laneForecast(g,u,m,d,start=0,previews,lead){
     windup.time=advanceTime(g.time,start/tickRate)
     windup.tickStart=windup.time-1/tickRate
   }
-  let contacts,shots,sword
+  let contacts,shots,sword,flight
   const spear=lead!=null&&start<=tickRate&&u===g.player&&u.hero.id===538&&spearCount(u,windup.time)
   if(spear&&m.lane!=null&&(m.speed>0||m.squad||m.vanguard||g.input.move.x||g.input.move.y||lead&&g.input.flick)){
     const prediction=spearFarm(g,u,m,start,lead)
@@ -208,7 +208,8 @@ export function laneForecast(g,u,m,d,start=0,previews,lead){
   function result(hp,damage,needsIsolation){
     const hit={hp,damage,wait:false}
     if(hp<=0)return hit
-    if(sword?.inside)hit.reach=needsIsolation?{inside:true,needsIsolation}:{inside:true}
+    if(flight?.reach&&hp<=damage)hit.reach=flight.reach
+    else if(sword?.inside)hit.reach=needsIsolation?{inside:true,needsIsolation}:{inside:true}
     else if(sword?.escape&&hp<=damage)hit.reach=sword
     else if(spear&&contacts?.hits){
       if(hp<=damage)hit.reach={inside:true}
@@ -246,6 +247,14 @@ export function laneForecast(g,u,m,d,start=0,previews,lead){
       seq,point:hit.attackPoint,pure:hit.pure,secondary:hit.secondary
     }),previews)
   }
+  if(lead!=null&&start<=tickRate&&u===g.player&&m.lane!=null&&
+     (start>lead&&rangedTiming[u.hero.id]||g.shots.some(s=>s.v===m&&!s.done&&s.life===m.life&&s.u.team===u.team&&!s.u.retired))){
+    contacts??=laneContacts(windup,u,m,d)
+    if(contacts){
+      flight=waveFlight(g,m,lead,start,contacts)
+      if(flight)contacts.at=flight.at
+    }
+  }
   for(const [seq,s] of g.shots.entries()){
     const a=s.u
     if(s.done||s.life!==s.v.life||a.team!==u.team||a.retired)continue
@@ -254,7 +263,7 @@ export function laneForecast(g,u,m,d,start=0,previews,lead){
       continue
     }
     if(s.v!==m||s.thunder)continue
-    directShot(g,s,(n,power,options)=>record(a,n,homing,power,{...options,seq}))
+    directShot(g,s,(n,power,options)=>record(a,n,homing,power,{...options,seq}),flight?.arrival)
   }
   for(const job of g.queue){
     // Only the fall is committed. Later searches can still choose a hero.
