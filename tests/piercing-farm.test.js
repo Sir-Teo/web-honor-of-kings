@@ -1567,3 +1567,105 @@ test('an attached dagger needs no new target lock, while physical immunity still
     assert.ok(!m.dagger)
   }
 })
+
+function marchingDaji(slot,dx,dy,side=0){
+  const state=scene(109),{g,u,a,m,step}=state
+  state.other.y=57
+  a.y=u.y=53.65
+  m.y=a.y+side
+  m.hp=m.max
+  m.baseDefense.resist=270
+  const bait=g.add(0,'minion',{x:m.x+dx,y:m.y+dy},4000,0,1)
+  Object.assign(bait,{lane:u.lane,speed:0})
+  castLane(state,slot)
+  step([11,8,15][slot])
+  m.speed=3.5
+  g.bot=(e,dt)=>{if(e===m)Match.prototype.bot.call(g,e,dt)}
+  return state
+}
+
+test('a soldier crossing Soul Impact can take or escape a lethal hit before the next tap',()=>{
+  for(const toward of [true,false]){
+    const {g,u,m,step,forecast,other}=marchingDaji(0,0,toward?-4:4,toward?2.65:1.9)
+    m.hp=36
+    const y=m.y,p=g.dajiShots[0],target=toward?other:m
+    assert.equal(forecast().hp<=0,toward)
+    assert.equal(lastHitHint(g,m),!toward)
+    assert.equal(lastHitGuide(g).unit,target)
+    assert.equal(lanePlan(g,u,m).target,target)
+    assert.ok(m.y===y&&!p.struck.has(m))
+    step(12)
+    assert.equal(m.hp===0,toward)
+    assert.equal(p.struck.has(m),toward)
+  }
+})
+
+for(const [slot,name,closing,fleeing] of [
+  [0,'Soul Impact',[6],[8]],
+  [1,'Strike a Pose',[10],[16]],
+  [2,'Heartbreaker',[1,3,6,8,10],[1,5,9,13,18]]
+]){
+  test(name+' follows approaching and retreating soldiers without moving them in the preview',()=>{
+    for(const [dx,ticks] of [[-4,closing],[4,fleeing]]){
+      const {g,u,m,step,forecast}=marchingDaji(slot,dx,0)
+      const x=m.x,seed=g.seed,p=g.dajiShots[0],cache=new Map()
+      const hits=laneSpellContacts(g,u.team,24,cache)
+      assert.deepEqual(hits.get(m).map(h=>h.tick),ticks)
+      assert.equal(laneSpellContacts(g,u.team,20,cache),hits)
+      const expected=forecast(15).hp
+      assert.ok(!m.captivated&&!m.stun&&m.x===x&&!p.struck.size&&g.seed===seed)
+      const actual=[]
+      for(let n=1;n<=20;n++){
+        const hp=m.hp
+        step()
+        if(m.hp<hp)actual.push(n)
+      }
+      assert.deepEqual(actual,ticks)
+      assert.ok(Math.abs(expected-m.hp)<1e-7)
+      assert.equal(m.stun>g.time,slot===1)
+      assert.equal(m.stacksMagic,slot===2?3:1)
+    }
+  })
+}
+
+test('an immune soldier spends a crossing wave but saves full power for the first unblocked heart',()=>{
+  for(const slot of [0,2]){
+    const {g,u,m,step,forecast}=marchingDaji(slot,-4,0)
+    const p=g.dajiShots[0]
+    m.invulnerable=advanceTime(g.time,(slot?2:7)/30)
+    const hits=laneSpellContacts(g,u.team,20).get(m)??[]
+    assert.deepEqual(hits.map(h=>h.power),slot?[p.power,p.power/2,p.power/2,p.power/2]:[])
+    const hp=forecast(15).hp
+    assert.ok(!p.struck.has(m))
+    step(20)
+    assert.ok(Math.abs(hp-m.hp)<1e-7)
+    assert.ok(p.struck.has(m))
+  }
+})
+
+test('Soul Impact advances a carried Time Bomb only if it defeats the carrier',()=>{
+  for(const lethal of [true,false]){
+    const {g,u,m,a,other,step}=scene(118)
+    m.hp=4000
+    m.baseDefense.resist=270
+    Object.assign(other,{x:56,y:52.7,hp:2000})
+    assert.ok(g.cast(a,0,forwardCast))
+    step(16)
+    const bomb=m.bomb
+    assert.ok(bomb)
+    const fox=Object.assign(g.makeHero(hero(109),u.team,2),{x:50,y:50,ranks:[1,1,1]})
+    g.units.push(fox)
+    g.heroes.push(fox)
+    assert.ok(g.cast(fox,0,forwardCast))
+    step(11)
+    m.hp=lethal?440:460
+    const hp=laneForecast(g,u,other,Math.hypot(6,2.7)).hp
+    assert.equal(hp<other.hp,lethal)
+    assert.equal(m.bomb,bomb)
+    step(6)
+    assert.equal(other.hp,2000)
+    step()
+    assert.equal(m.hp===0,lethal)
+    assert.equal(other.hp,hp)
+  }
+})

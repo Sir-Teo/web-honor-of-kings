@@ -22,8 +22,7 @@ import {featherImpact,featherContact,featherSpeed} from './garuda.js'
 import {oakContact} from './consort-yu.js'
 import {pendingLaneSpells,laneSpellContacts} from './lane-spells.js'
 import {fallingMeteor} from './meteor-contacts.js'
-import {dajiContact} from './daji-contacts.js'
-import {captivate,repeatHeart} from './daji.js'
+import {captivate} from './daji.js'
 import {waveContact,echoContact} from './thunder-contacts.js'
 import {thunderImpact} from './devara.js'
 import {slamContact} from './liu-shan.js'
@@ -93,7 +92,7 @@ export function laneContacts(g,u,m,d,t=g.time){
 
 // Match.tick resolves each list in this order. Older shots win ties.
 const motion=0,queue=1,fan=2,wave=3,feather=4,fire=5,daji=6,note=7,timeShot=8,strafe=9,ordnance=10,oak=11,homing=12
-const spellOrder={sling:-1,wind:queue,fuse:queue,sun:queue,pulse:queue,fan,fire,note,timeShot,ordnance,homing}
+const spellOrder={sling:-1,wind:queue,fuse:queue,sun:queue,pulse:queue,fan,fire,daji,note,timeShot,ordnance,homing}
 function phase(u,contacts){
   if(!contacts.early)return homing
   switch(u.hero.id){
@@ -110,7 +109,7 @@ function project(g,u,m,at,shots,delay,windup=g){
   // Only mitigation uses the local copy. Target selection and effects
   // such as Kaizer's isolation must still recognize the original unit.
   const defender=shots.some(s=>s.spell||s.freezeEnd)?Object.create(m):m
-  let index=0,hearts
+  let index=0
   function incoming(i,hp){
     let total=0
     while(index<shots.length&&shots[index].tick<=at[i]+delay){
@@ -124,12 +123,7 @@ function project(g,u,m,at,shots,delay,windup=g){
       }
       // A dagger may detonate between shafts. Include earlier allied
       // and player damage in the missing-health term at this contact.
-      let amount=mark?slingBurst(mark,m.max,Math.max(0,hp-total)):power
-      if(spell?.i===2){
-        hearts??=new Set()
-        if(spell.struck.has(m)||hearts.has(spell.struck))amount*=repeatHeart
-        hearts.add(spell.struck)
-      }
+      const amount=mark?slingBurst(mark,m.max,Math.max(0,hp-total)):power
       const factor=magic?defenseMultiplier(a,defender,time,true):scale
       const adjusted=adjustedDamage(point?{time,paths:g.paths}:g,a,m,amount,hp-total,tempest,point)
       total+=(adjusted+frozenBonus(a,defender,time))*factor
@@ -212,7 +206,7 @@ export function laneForecast(g,u,m,d,start=0,previews){
       const limit=start+contacts.at.at(-1)+(start?0:waitTicks)
       const hits=laneSpellContacts(g,u.team,limit,previews).get(m)
       if(hits)for(const hit of hits)
-        record(hit.a,hit.tick,spellOrder[hit.kind],hit.power,{magic:hit.magic,point:hit.point,freezeEnd:hit.freezeEnd,mark:hit.mark})
+        record(hit.a,hit.tick,spellOrder[hit.kind],hit.power,hit)
     }
   }
   for(const p of g.thunderWaves){
@@ -231,13 +225,6 @@ export function laneForecast(g,u,m,d,start=0,previews){
     if(p.u.team!==u.team||p.u.retired)continue
     const at=strafeContact(p,m)
     if(at!=null)record(p.u,ticks(at-g.time),strafe,strafePower(p,m))
-  }
-  // A heart must have chosen this life. Future launches can roll a
-  // different recipient. Oak Bolt's direction is fixed at release.
-  for(const p of g.dajiShots){
-    if(p.drawing||p.u.team!==u.team||p.u.retired||p.target&&m.untargetableUntil>g.time+1/tickRate)continue
-    const wait=dajiContact(g.time,p,m)
-    if(wait!=null)record(p.u,ticks(wait),daji,p.power,{magic:true,spell:p})
   }
   for(const p of g.oakBolts){
     if(p.u.team!==u.team||p.u.retired)continue
@@ -412,8 +399,7 @@ export function survivingLastHit(g,chosen,r,lead,previews){
        !g.oakBolts.some(p=>p.u.team===u.team)&&
        !g.heroes.some(a=>movingCast(a,u.team))&&
        !g.pulseFields.some(f=>releasedField(f,u.team))&&
-       !pendingLaneSpells(g,u.team,chosen)&&!pendingBlades(g,u.team)&&
-       !g.dajiShots.some(p=>!p.drawing&&p.u.team===u.team&&(!p.target||p.target===chosen)))return chosen
+       !pendingLaneSpells(g,u.team,chosen)&&!pendingBlades(g,u.team))return chosen
     const hit=forecast(g,chosen,lead,previews)
     if(!hit||hit.hp>0&&!hit.reach?.escape)return chosen
   }

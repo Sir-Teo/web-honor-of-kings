@@ -73,7 +73,7 @@ export function shotSchedule(g,team,bodies){
 export function advanceLaneShots(g,schedule,tick,at,clock){
   for(const {a,m,b,power,magic,secondary,tempest} of schedule?.get(tick)??[]){
     if(!b.hp||b.invulnerable>at||b.untargetableUntil>at||!magic&&b.immune>at)continue
-    const factor=a.kind==='tower'?towerHitScale(m):a.kind==='base'?1:defenseMultiplier(a,m,at,magic,secondary)
+    const factor=a.kind==='tower'?towerHitScale(m):a.kind==='base'?1:defenseMultiplier(a,b,at,magic,secondary)
     const damage=adjustedDamage(g,a,m,power,b.hp,tempest)+frozenBonus(a,b,at)
     b.hp=Math.max(0,b.hp-damage*factor)
     if(magic&&a.hero?.id===152)chill(a,b,at)

@@ -1,3 +1,5 @@
+import {advanceDaji,captivate,charmDuration,repeatHeart} from './daji.js'
+import {soulFront} from './daji-timing.js'
 import {advanceDaggers} from './gao.js'
 import {slingBurst} from './contact-control.js'
 import {freezePrison} from './zhaojun.js'
@@ -29,13 +31,15 @@ const releasedFire=(p,team)=>p.launched&&friendly(p,team)
 const activeVortex=(c,team)=>c.ticks<cinderPulses&&friendly(c,team)
 const cacheKey=Symbol('Lane spell contacts')
 
-const releasedSling=(p,team)=>!p.drawing&&friendly(p,team)
+const releasedShot=(p,team)=>!p.drawing&&friendly(p,team)
+const releasedDaji=(p,team)=>releasedShot(p,team)&&(!p.target||p.target.kind==='minion')
 const attached=(m,team)=>m?.dagger?.owner?.team===team&&!m.dagger.owner.retired
 
 export function pendingLaneSpells(g,team,m){
   return g.heroes.some(a=>releasedFan(a,team))||g.warnings.some(w=>releasedWind(w,team))||
     g.fireballs.some(p=>releasedFire(p,team))||g.cinders.some(c=>activeVortex(c,team))||
-    attached(m,team)||g.daggers.some(p=>releasedSling(p,team))||
+    g.dajiShots.some(p=>releasedDaji(p,team))||
+    attached(m,team)||g.daggers.some(p=>releasedShot(p,team))||
     g.notes.some(n=>releasedNote(g,n,team))||pendingTime(g,team)||pendingBlasts(g,team)||pendingPulses(g,team)
 }
 
@@ -57,8 +61,12 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   const zones=flames.map(p=>({center:p,radius:p.left+Math.hypot(p.front,p.width)+
     (p.slot?cinderPath.radius+drift:0)}))
   for(const c of vortices)zones.push({center:c,radius:c.radius+drift})
-  const daggers=g.daggers.filter(p=>releasedSling(p,team))
+  const daggers=g.daggers.filter(p=>releasedShot(p,team))
   for(const p of daggers)zones.push({center:p,radius:Math.hypot(p.left+p.front,p.width)})
+  const spells=g.dajiShots.filter(p=>releasedDaji(p,team)&&
+    (!p.target||p.target.life===p.life&&!aim?.hidden.has(p.target)&&!g.concealed(p.target,team)))
+  for(const p of spells)zones.push(p.target?{center:p.target,radius:0}:
+    {center:p,radius:Math.hypot(p.left+soulFront,p.width)})
   const due=e=>e.kind==='minion'&&attached(e,team)&&e.dagger.until<=g.time+seconds+1e-8
   const travel=e=>e.kind==='minion'?seconds*(e.flight?flightSpeed:vanguardSpeed):0
   const pulseAim=aim?.slot!=null
@@ -86,11 +94,11 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     return body
   })
   const visits=seen=>new Set(Array.from(seen??[],e=>bodies.get(e)))
-  const frame={time:g.time,enemies(a,r,p){
+  const frame={time:g.time,effect:()=>({}),enemies(a,r,p){
     return units.filter(e=>enemyDistance(a,e,p,r,this.time)>=0)
   }}
   let tick
-  function hit(a,b,power,kind,{stun=0,burn=0,point=a,magic=true,burst=false,freeze=false,mark}={}){
+  function hit(a,b,power,kind,{stun=0,burn=0,point=a,magic=true,burst=false,freeze=false,mark,spell}={}){
     const at=frame.time,m=b.original
     if(b.invulnerable>at)return false
     if(!burst&&b.shroud>at){
@@ -104,10 +112,11 @@ export function laneSpellContacts(g,team,limit,previews,aim){
       if(stun&&!(b.indomitable>at))b.stun=Math.max(b.stun,advanceTime(at,stun*controlDuration(b,at)))
       if(burn)power+=addBurning(b,at,burn)
       const bonus=frozenBonus(a,b,at)
-      b.hp=Math.max(0,b.hp-minionSpellDamage(g,a,m,power,at,magic,b.hp,point,bonus))
+      b.hp=Math.max(0,b.hp-minionSpellDamage(g,a,b,power,at,magic,b.hp,point,bonus))
+      if(spell&&b.hp)captivate(b,at,spell.reduction)
       if(freeze)freezePrison(frame,b)
       if(!contacts.has(m))contacts.set(m,[])
-      contacts.get(m).push({a,tick,kind,power,point,magic,mark,freezeEnd:freeze?b.frozen:undefined})
+      contacts.get(m).push({a,tick,kind,power,point,magic,mark,spell,freezeEnd:freeze?b.frozen:undefined})
       if(!b.hp)clock?.explode(b,kind)
     }
     return true
@@ -117,7 +126,22 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   // private so a forecast cannot mark, slow or spend a live target.
   frame.daggers=daggers.map(p=>({...p,seen:visits(p.seen),
     strike:b=>!(b.immune>frame.time)&&hit(p.u,b,p.damage,'sling',{magic:false})}))
-  const trackShots=marked.length||daggers.length||pulses||blasts||notes.length||plan?.shots.length||plan?.carriers.length
+  // A wave touches each body once. Hearts from the same cast share
+  // only successful hits. A future launch can still pick another target.
+  const hearts=new Map()
+  frame.dajiShots=[]
+  for(const p of spells){
+    if(p.target&&!bodies.has(p.target))continue
+    if(!hearts.has(p.struck))hearts.set(p.struck,visits(p.struck))
+    const struck=hearts.get(p.struck)
+    frame.dajiShots.push({...p,target:bodies.get(p.target),struck,impact(b){
+      const power=p.i===2&&struck.has(b)?p.power*repeatHeart:p.power
+      const landed=hit(p.u,b,power,'daji',{spell:p,stun:p.i===1?charmDuration:0})
+      if(!p.i||landed)struck.add(b)
+    }})
+  }
+  const trackShots=frame.dajiShots.length||marked.length||daggers.length||pulses||blasts||
+    notes.length||plan?.shots.length||plan?.carriers.length
   const schedule=trackShots&&g.shots.length?shotSchedule(g,team,bodies):null
   const clock=plan&&laneTime(plan,frame,bodies,hit,schedule)
   const chain=notes.length?laneNotes(g,notes,bodies,frame,hit):null
@@ -144,10 +168,10 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   })
   frame.cinders=vortices.map(c=>({...c,first:bodies.get(c.first),hit:fireHit(c)}))
   // In a bot or player decision the current walk is still outstanding.
-  // Match.tick resolves notes after fire and before time shots and arrows.
+  // Match.tick resolves Daji between fire and notes, before time shots and arrows.
   for(tick=1;tick<=limit;tick++){
     frame.time=advanceTime(g.time,tick/tickRate)
-    if(!frame.daggers.length&&!chain?.flights.length&&!clock?.pending()&&frame.time>lastField&&
+    if(!frame.daggers.length&&!frame.dajiShots.length&&!chain?.flights.length&&!clock?.pending()&&frame.time>lastField&&
       !frame.fireballs.length&&!frame.cinders.length&&!throws.some(t=>t.caster.fan))break
     if(march&&tick>lead)march.step(tick-1)
     // Detonations run before new throws and before queued spells. An
@@ -173,6 +197,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
       advanceFan(frame,caster,1/tickRate)
     }
     advanceFire(frame,1/tickRate)
+    advanceDaji(frame,1/tickRate)
     chain?.advance()
     clock?.advance()
     blasts?.resolve(frame,hit,blasts.bombs)
