@@ -723,3 +723,111 @@ test('a last-hit strip fits between a defender, a neighboring soldier and the to
     }else assert.equal(soldier.y,257)
   }
 })
+
+// Measured positions while a Nimbus rider and a stunned enemy cross
+// in front of Devara. Each render starts from the same world anchors.
+function statusFight(w=320,selected,change=()=>{}){
+  const [h,k,positions]=w===320?[568,.374,[[160,202],[230,213],[233,216]]]:
+    w===568?[320,.339,[[284,111],[347,120],[347,138]]]:
+      [390,.504,[[422,121],[522,136],[533,141]]]
+  const player={hero:{id:537},team:0,hp:3000,max:3000}
+  const enemy={team:1,hp:2500,max:3000}
+  const [self,top,rider]=[player,{...enemy,hero:{id:109},stun:65},
+    {...enemy,hero:{id:167},counterUntil:63,recall:65}].map((u,i)=>({
+      u,x:positions[i][0],y:positions[i][1],width:186*k,screenBottom:h,
+      selection:i===selected?'lock':null,barLock:i===selected
+    }))
+  const rect=(left,right,top,bottom)=>({left,right,top,bottom})
+  const hud=w===320?[rect(281,313,209,241),rect(281,313,168,200),rect(170,278,100,132)]:
+    w===568?[rect(387,513,84,122),rect(410,439,146,174),rect(106,311,50,78)]:[]
+  const tower={u:{kind:'tower'},x:w===320?218:403,y:w===320?144:67,left:45,right:45,above:9,below:9}
+  const units=w===844?[]:[tower]
+  if(w===320)top.body=rect(219,238,230,250)
+  change({self,top,rider,units,hud})
+  const placed=[]
+  const order=placeBars([self,top,rider],player,60,placed,'off',null,w,player,hud)
+  fitCombatBars(order,units,placed,hud,null,w,h)
+  placeUnitBars(units,placed,w,h)
+  return {self,top,rider,hud,placed}
+}
+
+test('two status rows keep both HP tracks, level dials and the full Recall meter clear of every obstacle',()=>{
+  for(const w of [320,844]){
+    let before
+    for(const selected of [null,2,1,null]){
+      const {top,rider,placed,hud}=statusFight(w,selected)
+      const current=[top,rider].map(b=>[b.x,b.compact?.y])
+      before??=current
+      assert.deepEqual(current,before)
+      for(const b of [top,rider]){
+        assert.ok(b.compact.status&&b.smallControl&&!b.readout)
+        const {k,y}=b.compact
+        assert.ok(b.x-149*k>=b.bounds.left&&b.x+102*k<=b.bounds.right)
+        assert.ok(y-21>=b.bounds.top&&y+32*k+5<=b.bounds.bottom)
+        for(const obstacle of placed.concat(hud))if(obstacle!==b.bounds)
+          assert.ok(!overlaps(b.bounds,obstacle))
+      }
+    }
+  }
+})
+
+test('the short landscape layout keeps both tap centers as the Nimbus model loads',()=>{
+  for(const y of [138,126])for(const lock of [null,1,2]){
+    const {top,rider,placed,hud}=statusFight(568,lock,({rider,top})=>{
+      rider.y=y
+      top.body={left:340,right:355,top:135,bottom:155}
+    })
+    assert.deepEqual([top,rider].map(b=>[b.x,b.compact.y,b.compact.k]),[[356,93,.25],[356,121,.25]])
+    for(const b of [top,rider])for(const block of placed.concat(hud,top.body))
+      if(block!==b.bounds)assert.ok(!overlaps(block,b.bounds))
+  }
+})
+
+test('blocked rows can move just the status icon and duration to a clear side of the lower strip',()=>{
+  for(const lock of [null,1,2]){
+    const {top,rider,placed,hud}=statusFight(568,lock,({hud})=>{hud[0].left=378})
+    assert.equal(top.compact,null)
+    assert.equal(rider.compact,null)
+    assert.deepEqual([rider.x,rider.y],[347,138])
+    const x=rider.sideStatus
+    assert.ok(x>rider.x+93*rider.heroScale+10)
+    const badge={left:x-10,right:x+10,top:124,bottom:145}
+    for(const obstacle of placed.concat(hud))if(obstacle!==rider.bounds)
+      assert.ok(!overlaps(badge,obstacle))
+    assert.ok(rider.bounds.right>=badge.right)
+  }
+})
+
+test('status rows yield to timers, blocked slots and ordinary separation',()=>{
+  for(const change of [
+    ({rider})=>{rider.timer={height:14}},
+    ({rider})=>{rider.x-=90},
+    ({top})=>{top.u.stun=0},
+    ({hud})=>hud.push({left:0,right:320,top:145,bottom:232})
+  ]){
+    const {top,rider}=statusFight(320,1,change)
+    assert.ok(!top.compact?.status&&!rider.compact?.status&&!rider.sideStatus)
+  }
+})
+
+test('status rows keep the same order when both enemy centers coincide and the selected hero changes',()=>{
+  for(const lock of [1,2]){
+    const {top,rider}=statusFight(844,lock,({top,rider})=>{top.x=rider.x;top.y=rider.y})
+    assert.ok(top.compact.y<rider.compact.y)
+  }
+})
+
+test('an expanding tower plate cannot cover a row or change either tap center',()=>{
+  let original
+  for(const [lock,expanded] of [[null,false],[2,false],[null,true],[1,true]]){
+    const {top,rider,placed}=statusFight(844,lock,({top,units})=>{
+      top.body={left:505,right:530,top:158.31,bottom:186}
+      units.push({u:{kind:'tower'},x:585,y:65,left:expanded?64:45,right:45,above:10,below:expanded?17.85:8})
+    })
+    const rows=[top,rider].map(b=>[b.x,b.compact.y])
+    original??=rows
+    assert.deepEqual(rows,original)
+    for(const bar of [top,rider])for(const block of placed)
+      if(block!==bar.bounds)assert.ok(!overlaps(block,bar.bounds))
+  }
+})

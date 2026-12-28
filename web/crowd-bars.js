@@ -82,6 +82,70 @@ function threeLifts(group,blocks,w,h){
   }
 }
 
+// A control badge on a second enemy can be completely covered by
+// the first strip. Fit the two rows as a unit, keeping both tap areas
+// fixed when selection changes. The badge sits over the level dial.
+function fitStatusPair(pair,blocks,w,h){
+  const [a,b]=pair.sort((a,b)=>a.y-b.y||a.x-b.x||a.u.hero?.id-b.u.hero?.id)
+  const fixed=blocks.filter(o=>o!==a.bounds&&o!==b.bounds)
+  // Include the level dial, the selection border and the five-pixel
+  // Recall track. Size both states alike, including the hidden HP label.
+  function fit(bar,y,k,rise,depth){
+    const top=y-rise,bottom=y+depth
+    if(top<2||bottom>h-2||bar.y-y>52)return
+    const l=Math.ceil(149*k)+1,r=Math.ceil(102*k)
+    let left=l+2,right=w-r-2
+    const anchor=Math.round(bar.x)
+    for(const obstacle of fixed){
+      if(obstacle.bottom<=top||obstacle.top>=bottom)continue
+      if(obstacle.left+obstacle.right<2*anchor)
+        left=Math.max(left,Math.ceil(obstacle.right)+l)
+      else right=Math.min(right,Math.floor(obstacle.left)-r)
+    }
+    const x=Math.max(left,Math.min(right,anchor))
+    if(left>right||Math.abs(x-bar.x)>20)return
+    return {bar,x,y,left:x-l,right:x+r,top,bottom}
+  }
+  // Keep a narrow pair attached to the higher anchor when a rider's
+  // projected height changes as the full animation finishes loading.
+  for(const k of [.32,.25]){
+    const narrow=k===.25,rise=narrow?16:21
+    const depth=narrow?(a.u.recall?13:12):16
+    const start=Math.round(narrow?Math.min(b.y,a.y+1):b.y)
+    for(let y=start;y>=b.y-24;y--){
+      const lower=fit(b,y,k,rise,narrow?13:16)
+      if(!lower)continue
+      const upper=fit(a,y-rise-depth,k,rise,depth)
+      if(!upper)continue
+      for(const {bar,x,y,...box} of [upper,lower]){
+        bar.x=bar.bounds.x=x
+        bar.compact={y,k,status:true,rise}
+        bar.smallControl=true
+        bar.controlShift=0
+        bar.readout=null
+        Object.assign(bar.bounds,box)
+      }
+      return
+    }
+  }
+  // A tower and the HUD can leave less than two rows. If both HP
+  // strips are already readable, move just the obscured badge.
+  const y=Math.round(b.y)
+  if(y<16||y+7>h-2||y-22>a.y+43*a.heroScale||y<a.y+28*a.heroScale)return
+  const right=Math.ceil(Math.max(a.bounds.right,b.bounds.right))
+  const left=Math.floor(Math.min(a.bounds.left,b.bounds.left))
+  for(const x of [right+10,left-10]){
+    if(x-10<2||x+10>w-2||Math.abs(x-b.x)>64)continue
+    const slot={left:x-10,right:x+10,top:y-14,bottom:y+7}
+    if(fixed.some(o=>crosses(slot,o)))continue
+    b.sideStatus=x
+    b.smallControl=true
+    b.bounds.left=Math.min(slot.left,b.bounds.left)
+    b.bounds.right=Math.max(slot.right,b.bounds.right)
+    return
+  }
+}
+
 // Run after anchoring and before recording touch targets. Names can
 // be offset beside a team message, so account for both edges.
 export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
@@ -108,6 +172,20 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
       }
     }
     return blocks
+  }
+
+  // Reserve the same footprint for a locked or unlocked pair. Only
+  // simple enemy effects can move, leaving active cast timers attached.
+  const effects=heroes.filter(b=>b.statusEnemy&&b.u.hp&&b.x>=0&&b.x<w&&b.y>=0&&b.y<h)
+  const near=(a,b)=>a!==b&&Math.abs(a.x-b.x)<48&&Math.abs(a.y-b.y)<32
+  for(let i=0;i<effects.length-1;i++){
+    const a=effects[i]
+    const b=effects.find((e,j)=>j>i&&near(a,e))
+    if(!b||a.compact||b.compact||a.sideStatus||b.sideStatus)continue
+    if(effects.some(e=>e!==a&&e!==b&&(near(a,e)||near(b,e))))continue
+    const fixed=obstacles().slice()
+    for(const bar of units)if(bar.u.kind==='tower'||bar.u.kind==='base')fixed.push(bounds(bar))
+    fitStatusPair([a,b],fixed,w,h)
   }
 
   // Resolve candidates against the original frames, before a nearby

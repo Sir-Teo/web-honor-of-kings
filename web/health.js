@@ -458,7 +458,8 @@ export async function healthBars(game,reduced){
     // Include the level badge and resource strip, excluding floating labels.
     // Keep the selected HP label clear of the picker without making
     // the label itself part of the tap target.
-    const labelTop=selection?Math.round(y)+(b.readout?.top??-26):undefined
+    const paired=b.compact?.status,narrow=paired&&scale<.32
+    const labelTop=selection?Math.round(y)+(paired?-b.compact.rise:b.readout?.top??-26):undefined
     // Preserve the original tap area when the dial moves to the right.
     targets.push({u,life:u.life,left:start-56*scale,right:b.rightLevel?left+242*k:start+190*scale,
       top:Math.round(y)-17*scale,bottom:Math.round(y)+43*scale,labelTop})
@@ -467,7 +468,7 @@ export async function healthBars(game,reduced){
     const color=u===player?'green':u.team===player.team?'blue':'red'
     ctx.save()
     ctx.translate(left,Math.round(y))
-    if(selection)bar(ctx,selection,-17*k,-22*k,220*k,70*k)
+    if(selection)bar(ctx,selection,-17*k,-22*k,(paired?212:220)*k,70*k)
     // Mirror only the backing plate. Damage, shields, resources and
     // threshold markers continue to read from left to right.
     if(b.rightLevel){
@@ -572,20 +573,36 @@ export async function healthBars(game,reduced){
     const state=channel?['transmitting','Teleport']:status(u,t)
     if(!state)shown.delete(u)
     if(state){
-      const center=93*k+(b.controlShift||0),length=b.smallControl?20:64
-      drawControl(ctx,u,state,center,0,t,b.smallControl)
+      const side=b.sideStatus!=null
+      const center=side?b.sideStatus-left:93*k+(b.controlShift||0)
+      const length=paired?186*k:b.smallControl?20:64
+      if(paired||side){
+        // Use the settled badge. The opening frame would otherwise grow
+        // into the adjacent hero's resource bar.
+        badgeFrame(u,state[0],t)
+        const size=narrow?12:16
+        const x=(side?center:-26*k)-size/2,y=side?-14:-b.compact.rise
+        if(state[0]!=='counter')badge(ctx,state[0],x,y,size,size,true)
+        else if(spikes.naturalWidth)ctx.drawImage(spikes,x,y,size,size)
+      }else drawControl(ctx,u,state,center,0,t,b.smallControl)
       const remaining=channel?1-portalProgress(channel,t):
         state[0]==='Battle_Wudi_Tag'||state[0]==='Battle_WuliMianYi_Tag'||state[0]==='unyielding'||state[0]==='counter'?
           protectionProgress(u,t,player.team):controlProgress(u,t)
       if(remaining){
-        bar(ctx,'Battle_bgMp',center-length/2,-6,length,3)
-        bar(ctx,'Battle_Img_DurationTimeBar',center-length/2,-6,length*remaining,3)
+        const top=side?4:narrow?-4:-6,height=narrow?2:3
+        bar(ctx,'Battle_bgMp',center-length/2,top,length,height)
+        bar(ctx,'Battle_Img_DurationTimeBar',center-length/2,top,length*remaining,height)
       }
     }
     // Keep the lock caption centered over its hero even if the level
     // moved to the free side of the fight.
     if(selection&&b.rightLevel)ctx.translate(x-left-93*k,0)
-    if(selection&&b.readout){
+    if(selection&&paired){
+      const label=Math.ceil(u.hp)+' / '+Math.ceil(u.max)
+      bar(ctx,'Battle_bgHp_Value2',0,-b.compact.rise,186*k,narrow?11:14)
+      ctx.font=narrow?'bold 9px HoK':'bold 10px HoK'
+      ctx.fillText(label,93*k,narrow?-8:-11,186*k-4)
+    }else if(selection&&b.readout){
       const {width:w,top}=b.readout
       ctx.translate(93*k-w/2,top)
       ctx.fillStyle='#091728f5'
@@ -808,6 +825,7 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     const {u,width}=bar
     bar.readout=null
     bar.smallControl=false
+    bar.sideStatus=null
     bar.controlShift=0
     const k=bar.heroScale=Math.max(.32,width/186)
     const control=bar.channel||status(u,t)
@@ -873,6 +891,7 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     // A recall needs room below the strip for its five-pixel track.
     const enemy=simple&&u.team!==player.team
     const movable=enemy&&(!badge||bar.barLock&&selectedOnly)
+    bar.statusEnemy=enemy&&!!control&&!bar.channel&&!bar.cover&&!(u.mirrorRevealedUntil>t)
     bar.recallEnemy=movable&&!!recall
     bar.plainEnemy=movable&&!recall
     // The lock caption can inset the right edge. Test the original

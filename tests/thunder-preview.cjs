@@ -1,6 +1,44 @@
 const assert=require('node:assert/strict')
 const {launchChrome}=require('./launch-browser.cjs')
 
+const statusBars=process.env.STATUS_BARS==='1'
+
+// Check both the painted rows and real touch dispatch. A second tap
+// at the original coordinates must unlock the same enemy.
+async function checkBars(p,width){
+  await p.evaluate(()=>{
+    game.settings.tapHealthBars=true
+    game.tick=()=>{}
+    game.player.next=game.time+2
+    game.lockHero(null)
+    fly(53,.25)
+    paint()
+    paint()
+  })
+  const rows=async()=>{
+    await p.screenshot() // Let the compositor finish before timing a tap.
+    return p.evaluate(()=>game.heroes.slice(5,7).map(u=>{
+      const b=plates.get(u)
+      return {x:b.x,y:(b.compact?.y??b.y)+3,pair:!!b.compact?.status,side:b.sideStatus}
+    }))
+  }
+  const initial=await rows()
+  assert.ok(initial.every(b=>b.pair)&&initial[0].y-initial[1].y>=(width===568?28:37))
+  for(const [i,{x,y}] of initial.entries()){
+    for(const locked of [true,false]){
+      await p.touchscreen.tap(x,y)
+      const target=await p.evaluate(()=>{
+        paint()
+        return game.lockedHero()?.hero.id
+      })
+      assert.equal(target,locked?[167,109][i]:undefined)
+      assert.deepEqual(await rows(),initial)
+      if(locked&&process.env.CAPTURE)
+        await p.screenshot({path:'.work/status-'+i+'-'+width+'.jpg'})
+    }
+  }
+}
+
 // Hold the first frame still so a cloud can cross the bolt and wave
 // exactly one tick apart. Keep the real match, HUD and renderer.
 async function check(browser,width,height){
@@ -24,6 +62,12 @@ async function check(browser,width,height){
       return fillText.call(this,text,x,y,...args)
     }
   },canvas)
+  if(statusBars)await p.route('**/health.js',async route=>{
+    const response=await route.fetch()
+    const body=(await response.text()).replace('const y=b.compact?.y??b.y',
+      '$&;if(u.hero)(window.plates??=new Map()).set(u,b)')
+    await route.fulfill({response,body})
+  })
   await p.route('**/game.js',async route=>{
     const response=await route.fetch()
     const teams=[[537,169,110,112,118],[167,109,153,105,142]]
@@ -66,6 +110,12 @@ async function check(browser,width,height){
         return paint()
       }
     })
+    if(statusBars){
+      await checkBars(p,width)
+      assert.deepEqual(errors,[])
+      console.log(width,height,canvas?'Canvas':'WebGL','status placement, both locks and repeat taps OK')
+      return
+    }
     const cdp=await p.context().newCDPSession(p)
     const touch=(type,...touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints})
     const center=async(selector,id)=>{
