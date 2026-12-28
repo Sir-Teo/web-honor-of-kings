@@ -244,6 +244,8 @@ The guide looks up to two seconds ahead. When Smite is already lethal, it checks
 
 **Split → Smite** counts Gao’s opening cut once while the monster stays in the circle. **Shadow → Smite** appears only after the shadow picks that monster. A hero can draw the shadow away, and several monsters in the circle can split the odds. Once locked, the shadow follows its target even if it moves.
 
+**Strike → Smite** tracks Gao’s dash and the short damage window at his landing. The countdown covers stationary monsters and counts each one once. A stun during the dash cancels the prediction. A stun after landing leaves the remaining hits active for monsters the dash missed.
+
 **Sling → Smite** means the dagger should put the monster within Smite range on impact. A hero can intercept it even through immunity. A hidden hero can change the result. **Sling burst → Smite** refers to the detonation three seconds after the mark lands. The guide estimates the burst using the monster’s missing HP at that moment, including earlier Hunter damage. The mark follows a moving monster until it detonates or the camp resets.
 
 **Wish → Smite** follows Devara’s released wave, including its wider edges during Legacy. The wave keeps traveling if the locked bolt loses its target. **Shot** counts the bolt on its primary target. **Echo** counts a lightning bounce. A closer unit can redirect the next jump. Bots keep Smite available when a finish depends on a bounce.

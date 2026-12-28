@@ -8,6 +8,7 @@ import {campFinishes,hunterFinishes,smiteWindow} from '../web/hunt-forecast.js'
 import {huntContacts} from '../web/hunt-fields.js'
 import {smitePreview} from '../web/common.js'
 import {awakenCamp,drawAggro} from '../web/jungle.js'
+import {invading} from '../web/jungle-guard.js'
 import {startHunt} from '../web/hunting.js'
 import {crimsonHit} from '../web/crimson.js'
 import {secureObjective} from '../web/bot-common.js'
@@ -2356,4 +2357,126 @@ if(process.env.SPLIT_SWEEP==='1')test('Gao’s Smite predictions match both gole
   }
   assert.equal(count,504)
   assert.ok(checks>1500)
+})
+
+function strikeCamp(distance=6,buff='azure',side=0,rank=1){
+  const state=scene(167,1511,buff),{g,u,v,preview}=state
+  const a=Object.assign(g.heroes[1],g.makeHero(heroes.find(h=>h.id===153),u.team,1))
+  Object.assign(a,{x:v.x-distance,y:v.y+side,ranks:[1,1,rank]})
+  v.hp=preview().damage+100
+  assert.ok(g.cast(a,2,{x:1,y:0}))
+  const hits=()=>huntContacts(g,u,v,261).filter(h=>h.name==='Strike')
+  return {...state,a,dash:a.strike,hits}
+}
+
+test('Smite counts Strike once, at the first sweep across the golem, without advancing its cursor',()=>{
+  const {g,u,v,cue,step,dash,hits}=strikeCamp()
+  const saved={...dash,seen:new Set(dash.seen)},hp=v.hp
+  const first=cue()
+  assert.equal(first.text,'Strike → Smite · 0.6s')
+  assert.deepEqual(cue(),first)
+  assert.deepEqual(dash,saved)
+  step(15)
+  assert.equal(cue().text,'Strike → Smite · 0.03s')
+  assert.equal(hits().length,1)
+  v.hp=50
+  assert.equal(cue().reason,'Strike KO')
+  assert.equal(campFinishes(g,u,v),false)
+  v.hp=hp
+  step()
+  assert.equal(v.hp,first.remaining)
+  assert.equal(g.time,first.at)
+  assert.equal(cue().text,'Smite now')
+  assert.ok(dash.seen.has(v))
+  step()
+  assert.equal(hits().length,0)
+})
+
+test('Strike drops an interrupted approach but keeps a committed landing until the last active scan',()=>{
+  for(const mode of ['interrupt','immune','late','expired']){
+    const {g,a,v,step,dash,hits,cue}=strikeCamp()
+    if(mode==='interrupt')a.stun=261
+    if(mode==='immune')v.immune=260.54
+    if(mode==='late'||mode==='expired')v.untargetableUntil=260+(mode==='late'?20:21)/30
+    const hit=hits()[0],hp=v.hp
+    assert.equal(!!hit,mode==='late',mode)
+    step(17)
+    a.stun=261
+    assert.equal(a.strike,null)
+    assert.equal(dash.seen.has(v),mode==='immune')
+    assert.equal(v.hp,hp)
+    if(hit){
+      assert.equal(hits()[0].at,hit.at)
+      assert.equal(hit.conditional,true)
+      assert.equal(hits()[0].conditional,false)
+      assert.equal(g.queue.find(j=>j.fn.field?.kind==='gao').fn.field.strike,dash)
+    }
+    step(2)
+    if(hit)assert.equal(cue(),undefined)
+    step()
+    assert.equal(v.hp<hp,!!hit)
+    if(hit)assert.equal(cue().text,'Smite now')
+    assert.equal(hits().length,0)
+    step()
+    assert.equal(dash.seen.has(v),mode==='immune'||mode==='late')
+  }
+})
+
+test('Smite omits Strike for hidden or chasing camps, hostile casters and stale casts',()=>{
+  const {u,g,v,a,cue,hits}=strikeCamp()
+  for(const [actor,key,value] of [[v,'moving',true],[v,'returning',true],[a,'team',1-u.team],
+    [a,'retired',true],[a,'life',a.life+1],[a,'hp',0],[v,'y',v.y+2.51]]){
+    const old=actor[key]
+    actor[key]=value
+    assert.equal(hits().length,0,key)
+    actor[key]=old
+  }
+  assert.equal(hits().length,1)
+  g.concealed=e=>e===v
+  assert.equal(cue(),undefined)
+})
+
+test('Strike uses the invasion penalty where Gao reaches the camp, even when he starts outside',()=>{
+  const {g,u,step}=scene()
+  g.time=120
+  const v=g.camps.find(c=>c.side!==u.team&&c.buff==='lizard')
+  awakenCamp(v,g.time)
+  Object.assign(u,v.spawn)
+  Object.assign(v,{hp:1700,next:Infinity,aggro:u})
+  const a=Object.assign(g.heroes[1],g.makeHero(heroes.find(h=>h.id===153),u.team,1))
+  Object.assign(a,{x:v.x+6,y:v.y,ranks:[1,1,1]})
+  assert.equal(invading(a,g.time),false)
+  assert.ok(g.cast(a,2,{x:-1,y:0}))
+  const first=smiteWindow(g,smitePreview(g,u,{smiteUnit:v}))
+  assert.equal(first.reason,'Strike → Smite')
+  step(Math.round((first.at-g.time)*30))
+  assert.equal(invading(a,g.time),true)
+  assert.equal(v.hp,first.remaining)
+})
+
+if(process.env.STRIKE_SWEEP==='1')test('Smite forecasts match Strike across both golems and river pits on each scan',()=>{
+  let checks=0
+  for(const buff of ['azure','crimson','tyrant','overlord'])for(const rank of [1,3]){
+    for(const distance of [1,4,6,8,8.26])for(const side of [0,2.5,2.51])for(const mode of ['plain','late','immune','stun']){
+      const {g,v,a,step,cue,hits}=strikeCamp(distance,buff,side,rank)
+      if(mode==='late')v.untargetableUntil=260.62
+      if(mode==='immune')v.immune=260.55
+      if(mode==='stun')a.stun=260.25
+      const pending=[]
+      for(let n=0;n<21;n++){
+        const next=cue()
+        if(next?.reason==='Strike → Smite')pending.push(next)
+        const hp=v.hp,contact=hits()[0]
+        step()
+        const detail=[buff,rank,distance,side,mode,n].join(' ')
+        assert.equal(v.hp<hp,contact?.at===g.time,detail)
+        if(next&&contact)assert.equal(next.at,contact.at,detail)
+        for(const h of pending)if(h.at===g.time){
+          checks++
+          assert.ok(Math.abs(v.hp-h.remaining)<1e-6,detail)
+        }
+      }
+    }
+  }
+  assert.ok(checks>1000)
 })

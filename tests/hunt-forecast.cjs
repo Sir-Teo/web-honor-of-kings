@@ -2,6 +2,7 @@ const assert=require('node:assert/strict')
 const launch=require('./launch-browser.cjs')
 const gesture=require('./skill-gesture.cjs')
 
+const strike=process.env.STRIKE==='1'
 const split=process.env.SPLIT==='1'
 const globalShot=process.env.SPLASH==='1'
 const volley=process.env.VOLLEY==='1'
@@ -77,7 +78,7 @@ async function check(browser,width,height,canvas){
         }
         if(this.canvas.id==='overlay'&&this.textAlign==='left'&&text==='0.5s')
           timers.push({x,y,w:this.measureText(text).width})
-        if(this.canvas.id==='overlay'&&/HP to Smite|Close in for Smite|Hunter → Smite|Hunter KO|(?:Shark Cannon|Sun Arrow|Volley|Burst|Beam|Judgment|Earworm(?: bounce| repeat)?|Time Bomb|Bomb burst|Time Lapse|Lapse burst|Fan(?: return)?|Breeze|Meteor|Fireballs) (?:→|KO)|Cinders (?:→|KO)|Wish (?:→|KO)|Echo (?:→|KO)|Afterglow|Sling|(?:Split|Shadow) (?:→|KO)|Soul Impact →|Strike a Pose →|Heartbreaker (?:→|KO)|Oak Bolt|Feathers →|Strafe →|Smite now|Bond ends/.test(text))
+        if(this.canvas.id==='overlay'&&/HP to Smite|Close in for Smite|Hunter → Smite|Hunter KO|(?:Shark Cannon|Sun Arrow|Volley|Burst|Beam|Judgment|Earworm(?: bounce| repeat)?|Time Bomb|Bomb burst|Time Lapse|Lapse burst|Fan(?: return)?|Breeze|Meteor|Fireballs) (?:→|KO)|Cinders (?:→|KO)|Wish (?:→|KO)|Echo (?:→|KO)|Afterglow|Sling|(?:Split|Shadow|Strike) (?:→|KO)|Soul Impact →|Strike a Pose →|Heartbreaker (?:→|KO)|Oak Bolt|Feathers →|Strafe →|Smite now|Bond ends/.test(text))
           labels.push({x,y,text,w:this.measureText(text).width+10})
         return fill.call(this,text,x,y,...a)
       }
@@ -129,6 +130,28 @@ async function check(browser,width,height,canvas){
       const description=await button.getAttribute('aria-description')
       assert.ok(description.includes(text),description)
       assert.match(description,/^Azure Golem · /)
+    }
+    if(strike){
+      assert.equal(await page.locator('canvas[data-layer="ground"]').count(),Number(!canvas))
+      await page.evaluate(()=>{
+        const a=Object.assign(g.heroes[7],v.spawn,{x:v.spawn.x-6,team:u.team,ranks:[1,1,1]})
+        Object.assign(v,v.spawn,{aggro:Object.assign(g.heroes[1],v.spawn),hp:1700,moving:false})
+        if(!g.cast(a,2,{x:1,y:0}))throw Error('Strike')
+      })
+      await down()
+      await cue('Strike → Smite · 0.6s')
+      assert.equal(await page.evaluate(()=>incoming.length),1)
+      await page.evaluate(()=>step(15))
+      await cue('Strike → Smite · 0.03s')
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/strike-smite-'+width+'.png'})
+      await page.evaluate(()=>step(1))
+      await cue('Smite now',false)
+      assert.equal(await page.evaluate(()=>incoming.length),0)
+      await up()
+      await page.waitForFunction(()=>!v.hp&&!labels.length&&u.commonReady>g.time)
+      assert.deepEqual(errors,[])
+      console.log(width,height,'Strike, Smite secured')
+      return
     }
     if(split){
       assert.equal(await page.locator('canvas[data-layer="ground"]').count(),Number(!canvas))
@@ -786,7 +809,7 @@ async function check(browser,width,height,canvas){
 ;(async()=>{
   const browser=await launch()
   try{
-    if(split){
+    if(strike||split){
       for(const [w,h] of [[320,568],[740,320]])await check(browser,w,h,process.env.WEBGL!=='1')
       return
     }

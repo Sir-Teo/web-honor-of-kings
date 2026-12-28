@@ -21,12 +21,12 @@ import {dist} from './kits.js'
 // Recompute the detonation from the health left by earlier contacts.
 const contactPower=(hit,v)=>hit.mark?slingBurst(hit.mark,v.max,v.hp):hit.power
 
-function damage(g,u,v,power,at,hp,magic,pure,secondary){
+function damage(g,u,v,power,at,hp,magic,pure,secondary,point){
   if(v.invulnerable>at||!magic&&!pure&&v.immune>at)return 0
   const raw=power*bossMultiplier(u,v,at)
   if(pure)return raw+frozenBonus(u,v,at)
   const scene={time:at,paths:g.paths}
-  const hit=adjustedDamage(scene,u,v,raw,hp)+frozenBonus(u,v,at)
+  const hit=adjustedDamage(scene,u,v,raw,hp,undefined,point)+frozenBonus(u,v,at)
   return hit*defenseMultiplier(u,v,at,magic,secondary)
 }
 
@@ -59,7 +59,7 @@ export function campFinishes(g,u,v){
     u.retired||g.concealed(v,u.team)||g.damageBlocked(v,false)||v.shroud>g.time)return false
   for(const h of huntContacts(g,u,v,advanceTime(g.time,.5))){
     if(!h.echo&&!h.orb&&!h.fanReturn&&!h.conditional&&h.u===u&&
-       damage(g,u,v,h.minimum??contactPower(h,v),h.at,v.hp,h.magic,false,h.secondary)>=v.hp)
+       damage(g,u,v,h.minimum??contactPower(h,v),h.at,v.hp,h.magic,false,h.secondary,h.point)>=v.hp)
       return uncontested(g,u,v,h.at)
   }
   return false
@@ -105,10 +105,10 @@ function opening(g,u,v,lethal){
     if(allied(owner)&&h.life===v.life&&h.left)target.hunters.set(owner,{...h})
   }
   if(v.burn?.left&&allied(v.burn.owner))target.burn={...v.burn}
-  const scene={time:t,hurt(owner,_,power,magic,pure,secondary){
+  const scene={time:t,hurt(owner,_,power,magic,pure,secondary,_source,point){
     if(target.hp<=0)return
     target.aggro=owner
-    target.hp=Math.max(0,target.hp-damage(g,owner,target,power,scene.time,target.hp,magic,pure,secondary))
+    target.hp=Math.max(0,target.hp-damage(g,owner,target,power,scene.time,target.hp,magic,pure,secondary,point))
   }}
   for(;;){
     let next=Math.min(contacts[0]?.at??Infinity,shots[0]?.at??Infinity,target.burn?.next??Infinity,bond)
@@ -143,7 +143,7 @@ function opening(g,u,v,lethal){
         if(p.struck.has(v)||volleys.has(p.struck))power*=repeatHeart
         volleys.add(p.struck)
       }
-      scene.hurt(a,target,power,magic,false,hit.secondary)
+      scene.hurt(a,target,power,magic,false,hit.secondary,undefined,hit.point)
       const landed=target.hp<before
       if(target.hp&&hit.global?.rocket&&before<target.max)
         scene.hurt(a,target,rocketBonus(hit.global.rank,target.max-before),true,false,true)

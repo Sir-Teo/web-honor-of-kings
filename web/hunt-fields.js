@@ -5,7 +5,8 @@ import {enemyDistance,targetable} from './targeting.js'
 import {bombRadius,strafeContact,strafePower} from './luban.js'
 import {featherContact,featherSpeed} from './garuda.js'
 import {oakContact,oakWait} from './consort-yu.js'
-import {slingAlong,splitRadius} from './gao-motion.js'
+import {coversStrike} from './strike-shapes.js'
+import {slingAlong,splitRadius,strikeFrames} from './gao-motion.js'
 import {slingReachesCamp} from './sling-aim.js'
 import {daggerSpeed} from './projectiles.js'
 import {oakScale} from './yu-timing.js'
@@ -82,6 +83,23 @@ function pierceHit(g,p,v,wait,delay=wait(g,p,v)){
   return still
 }
 
+// The dash and its queued landing share a single visit history.
+// Committed landing scans persist if the caster is then stunned.
+function strikeHit(g,v,dash,horizon,hits,landed=false,order){
+  const {u,life,seen,power}=dash
+  if(!u.hp||u.life!==life||seen.has(v)||v.returning)return
+  for(const area of strikeFrames(g.time,dash,landed)){
+    const {at,point,origin}=area
+    if(at>horizon+1e-8)break
+    if(!targetable(v,at)||!coversStrike(area,origin,area.v,v))continue
+    // A blocked visit still spends this target. An interruptible
+    // approach can inform the player but cannot reserve a bot's Smite.
+    if(u.fury>at||v.immune>at)return
+    hits.push({u,at,power,point,order,magic:false,conditional:!landed,name:'Strike'})
+    return
+  }
+}
+
 // A cut scans each stationary target until its first contact. Only
 // a shadow already assigned by combat can follow a moving monster.
 function splitHit(g,a,v,field,due,still,horizon){
@@ -97,8 +115,8 @@ function splitHit(g,a,v,field,due,still,horizon){
   return {u:a,at,power:shadow?field.field.power:field.power,magic:false,shadow,name:shadow?'Shadow':'Split'}
 }
 
-// Match.tick resolves attached daggers before new throws, then queued
-// fields and fuses, Fan, Wish, Judgment, Feathers, Fire, Daji, notes, time shots, Strafe, rockets, bombs, Oak Bolt and Sun Arrow.
+// Match.tick resolves attached daggers before new throws, then Strike,
+// queued fields and fuses, Fan, Wish, Judgment, Feathers, Fire, Daji, notes, time shots, Strafe, rockets, bombs, Oak Bolt and Sun Arrow.
 // Read only committed sites. A future Air Support roll has no site yet.
 export function huntContacts(g,u,v,horizon,homing=[]){
   const hits=[],still=stationaryCamp(g,u,v)
@@ -117,6 +135,8 @@ export function huntContacts(g,u,v,horizon,homing=[]){
     if(slingReachesCamp(g,p,v,hit.point,hit.at))
       hits.push({u:p.u,at:hit.at,power:p.damage,magic:false,sling:true,name:'Sling'})
   }
+  if(still)for(const a of g.heroes)if(a.strike&&allied(a))
+    strikeHit(g,v,a.strike,horizon,hits)
   for(const [order,{fn,u:a,life,at:due}] of g.queue.entries()){
     if(due>horizon+1e-8)continue
     const {zone,pulseField:field,scan,field:split}=fn
@@ -127,6 +147,10 @@ export function huntContacts(g,u,v,horizon,homing=[]){
       continue
     }
     if(!still)continue
+    if(split?.kind==='gao'){
+      if(allied(a)&&life===a.life)strikeHit(g,v,split.strike,horizon,hits,true,order)
+      continue
+    }
     if(field){
       if(!groundPulse(field)||!allied(field.u)||!activeField(field))continue
       const at=field.times[scan]
