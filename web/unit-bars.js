@@ -85,8 +85,8 @@ export function markSmiteBar(b,hit){
 
 // Keep a visible tower's strip, shield and Disrupt timers together at
 // the top edge. Only search when the natural anchor would be clipped.
-// Keep the tower under its strip, even if no complete group will fit.
-export function fitTowerBar(game,b,w,h,controls,occupied){
+// Leave the anchor alone if the group cannot fit near its tower.
+export function fitTowerBar(game,b,w,h,controls,occupied,spare){
   const {x,y,baseY,labels,labelHalf=0,core}=b
   if(x<0||x>w||!(baseY>0&&baseY<=h)||y-b.above>h*.22)return
   const covered=a=>a.left<x+b.right&&a.right>x-b.left&&a.top<y+b.below&&a.bottom>y-b.above
@@ -115,12 +115,30 @@ export function fitTowerBar(game,b,w,h,controls,occupied){
       left:Math.max(left,center-timerX+labelHalf),right:Math.max(right,timerX-center+labelHalf)})
     return true
   }
-  if(place(b)||b.scale<=.32)return
+  if(place(b))return
   const small=unitBar(game,b.u,x,y,.32,b.width,b.selection,b.threat)
   small.above+=extra
   small.left=Math.max(small.left,labelHalf)
   small.right=Math.max(small.right,labelHalf)
-  place(small)
+  if(b.scale>.32&&place(small))return
+  // The score and Cancel can leave less than one row below the
+  // emitter. Fit the compact frame beside it, with the guard outside.
+  if(!core||labels||b.repair||b.timer||baseY<=core.top)return
+  const avoids=blocked.filter(a=>a!==spare)
+  avoids.push(core)
+  const {above,below,width}=small
+  const top=Math.max(3,core.top)
+  function beside(left,right,guard){
+    const safe={left:Math.max(0,x-width-left),right:Math.min(w,x+width+right),
+      top,bottom:baseY-6}
+    const slot=topSlot(safe,avoids,left+right,above+below,x-left,0,{depth:1})
+    if(!slot)return false
+    Object.assign(b,small,{x:slot.left+left,y:slot.top+above,left,right,guard})
+    return true
+  }
+  if(beside(small.left,small.right,small.guard)||!small.guard)return
+  const [dx,dy,size]=small.guard
+  beside(small.right,small.left,[-dx,dy,size])
 }
 
 // Tall bosses and crystals can project bars above the screen even with

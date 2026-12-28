@@ -153,3 +153,27 @@ test('a tower never moves into view from outside the camera or through a full HU
     assert.deepEqual([b.x,b.y,b.scale],[200,y,.5])
   }
 })
+
+test('tower guard fits beside Cancel and only borrows an empty team alert slot',()=>{
+  const rect=(left,top,right,bottom)=>({left,top,right,bottom})
+  const alert=rect(525,41,651,79),score=rect(564,3,680,39),cancel=rect(632,58,685,112)
+  const controls=[alert,score,cancel,rect(683,3,725,39),rect(698,49,725,134)]
+  const guard=[...unitBars.tower.guard]
+  for(const live of [false,true]){
+    const b=unitBar(game,{kind:'tower',hp:800,max:1200,team:1},644,-6,740/9/186,82)
+    b.baseY=71
+    b.core=rect(638,4,658,24)
+    fitTowerBar(game,b,740,320,controls,[],live?null:alert)
+    if(live){
+      assert.deepEqual([b.x,b.y],[644,-6])
+      continue
+    }
+    placeUnitBars([b],[],740,320)
+    assert.equal(b.scale,.32)
+    assert.ok(b.bounds.top>score.bottom&&b.bounds.right<cancel.left&&b.bounds.right<b.core.left)
+    assert.ok(b.bounds.bottom<b.baseY&&b.x>=644-b.width)
+    assert.deepEqual(b.guard,[-guard[0],guard[1],guard[2]])
+    assert.equal(b.bounds.left,b.x+(b.guard[0]-b.guard[2]/2)*b.scale)
+    assert.deepEqual(unitBars.tower.guard,guard)
+  }
+})

@@ -805,6 +805,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   const openingWalk=root.querySelector('#openingWalk')
   const controlsLayer=root.querySelector('#battleControls')
   let safeField
+  const announcement=root.querySelector('#announcement')
+  let noticeBox
   const caption=root.querySelector('#status')
   let captionSlot,captionOffset=0
   function moveCaption(dx){
@@ -853,6 +855,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       if(origin)return {left:rect.left-origin.left,right:rect.right-origin.left,
         top:rect.top-origin.top,bottom:rect.bottom-origin.top,width:rect.width,height:rect.height}
       if(el.id==='score')scoreBounds=rect
+      if(el===announcement)noticeBox=rect
       return rect
     }).filter(b=>b?.width&&b.height)
     enemyHud?.measure(hudBounds)
@@ -1009,7 +1012,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     info?.layout(numberBounds,shop,scoreBounds)
     // Crowded frames test the same edges hundreds of times. Resolve
     // DOMRect getters once per layout change, outside the placement loop.
-    barControls=barControls.map(b=>b===captionSlot?b:{left:b.left,right:b.right,top:b.top,bottom:b.bottom})
+    barControls=barControls.map(b=>{
+      if(b===captionSlot)return b
+      const box={left:b.left,right:b.right,top:b.top,bottom:b.bottom}
+      if(b===noticeBox)noticeBox=box
+      return box
+    })
   }
   const barWidth=()=>Math.max(48,Math.min(105,s*5))
   // Both camera presets use the same projection for the scene, aim,
@@ -3029,7 +3037,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const b=unitBar(game,u,anchorX,anchorY-8,Math.max(.32,width/186),width,
         u===selected&&selection,threatIcon(u,player,t))
       if(u===smiteFocus)markSmiteBar(b,smiteAim||smiteIdle)
-      if(b.style?.guard&&models.get(u)?.visible){
+      if(b.style?.guard&&(u.kind==='tower'||models.get(u)?.visible)){
         // The objective banner makes room for a visible emitter.
         const core=defenseCore(u),[px,py]=hudPoint(core,core.height)
         const radius=s*(u.kind==='base'?1.18:.61)
@@ -3267,7 +3275,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         baseX-small.left,0,{gap:1,depth:1})
       if(slot)Object.assign(b,small,{x:slot.left+small.left,y:slot.top+small.above})
     }
-    for(const b of otherBars)if(b.baseY!=null)fitTowerBar(game,b,w,h,barControls,occupied)
+    // The empty team alert keeps a fixed slot through a drag. Only
+    // borrow it for an otherwise hidden plate, never over a live alert.
+    const spare=cancelBounds&&!announcement?.firstChild?noticeBox:null
+    for(const b of otherBars)if(b.baseY!=null)fitTowerBar(game,b,w,h,barControls,occupied,spare)
     fitCombatBars(sorted,otherBars,occupied,barControls,strip,w,h)
     placeUnitBars(otherBars,occupied,w,h)
     if(captionSlot||captionOffset){
