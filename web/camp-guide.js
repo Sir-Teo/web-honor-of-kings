@@ -18,15 +18,27 @@ function soloCamp(g,c){
   return soloRewards(g,(c.wild?.pack??[c]).map(m=>campReward(m,g.time)))
 }
 
+// Give a nonnumeric equivalent of the bar to readers of the map and
+// objective report. Only call this for a visible, living monster.
+export function healthBand(u){
+  if(u.hp>=u.max)return 'Full health'
+  if(u.hp*2===u.max)return 'Half health'
+  return u.hp*2>u.max?'Above half':'Below half'
+}
+
 // Show only public openings, witnessed clears and the HP of visible
 // members. Value the entire pack even if a member is hidden or gone.
 export function campDetails(g,c){
   const members=c.wild?.pack??[c]
   const seconds=knownCampSeconds(g,c)
   const visible=members.filter(m=>m.hp&&!g.concealed(m,g.player.team))
-  const hp=visible.reduce((n,m)=>n+Math.ceil(m.hp),0)
-  const state=seconds?'Spawns in '+seconds+'s':!hp?'Out of sight':
-    visible.every(m=>m.returning)?'Resetting':hp.toLocaleString('en-US')+' HP in sight'
+  let state
+  if(seconds)state='Spawns in '+seconds+'s'
+  else if(!visible.length)state='Out of sight'
+  else if(visible.every(m=>m.returning))state='Resetting'
+  else if(g.settings.monsterHealth==='hide')
+    state=members.length===1?healthBand(c):visible.length+' in sight'
+  else state=visible.reduce((n,m)=>n+Math.ceil(m.hp),0).toLocaleString('en-US')+' HP in sight'
   return {name:campName(c),state,...soloCamp(g,c),count:members.length,respawn:c.respawn}
 }
 

@@ -202,6 +202,33 @@ test('practice resets cannot run during control effects, after victory or in a n
   assert.equal(g.camps[0].hp,0)
 })
 
+test('hidden monster HP preserves visible pack counts, health bands and reset states',()=>{
+  const g=new Match(heroes[1],{monsterHealth:'hide'})
+  const c=g.camps[0],[head,mate]=g.camps.find(m=>m.buff==='boar').wild.pack
+  g.time=36
+  for(const m of [c,head,mate])g.golem(m,0)
+  g.concealed=()=>false
+  const state=()=>campDetails(g,c).state
+  assert.equal(state(),'Full health')
+  c.hp=c.max/2+0.1
+  assert.equal(state(),'Above half')
+  c.hp=c.max/2
+  assert.equal(state(),'Half health')
+  c.hp-=0.1
+  assert.equal(state(),'Below half')
+  c.returning=true
+  assert.equal(state(),'Resetting')
+  const pack=()=>campDetails(g,head).state
+  assert.equal(pack(),'2 in sight')
+  g.concealed=m=>m!==mate
+  assert.equal(pack(),'1 in sight')
+  assert.equal(state(),'Out of sight')
+  mate.returning=true
+  assert.equal(pack(),'Resetting')
+  g.concealed=()=>true
+  assert.equal(pack(),'Out of sight')
+})
+
 test('camp details hide unwitnessed deaths and include only the visible part of a pack',()=>{
   const g=new Match(heroes[1])
   const [c,mate]=g.camps.find(m=>m.buff==='boar').wild.pack

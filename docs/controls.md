@@ -328,7 +328,7 @@ Open **Settings → Battle → Battle information** before a match or from Pause
 | Show Gold next to avatar | Total gold value including gear for allies and visible enemies. Timers take priority on small portraits. |
 | Show Skill Labels | A short effect name on each available hero skill. Ying’s follow-up changes from Spin to Sweep. |
 | Skill Cooldown Decimals | Tenths of a second during the last five seconds of a skill or common spell cooldown. |
-| Monster Health | Toggle HP numbers over monsters and in the target panel. With numbers hidden, the panel shows the monster’s name. Bars, reset warnings and Smite thresholds remain visible. |
+| Monster Health | Toggle HP numbers over monsters, in the target panel, on the Jungle map and in Objectives. With numbers hidden, the panel shows the monster’s name. The map shows a single monster’s health relative to half or how many members of a pack are in sight. Bars, reset warnings and Smite thresholds remain visible. |
 | Highlight vision range | Sharpen the edge of allied sight. Adjust **Fog intensity** on both the field and minimap. |
 
 The browser keeps monster numbers on for existing and new profiles. The APK’s settings prefab opens that slider at Hide. The five-second cutoff, compact skill names and gold placement are browser choices. The APK provides the example images and panel geometry.

@@ -10,7 +10,7 @@ import {versus} from './loading.js'
 import {respawnSeconds} from './respawn.js'
 import {combatPanel} from './fight-report.js'
 import {golemState} from './jungle.js'
-import {bindCampGuide} from './camp-guide.js'
+import {bindCampGuide,healthBand} from './camp-guide.js'
 import {reportKeys} from './report-keys.js'
 import {revealReport,revealHighlights} from './report-motion.js'
 import {matchRanks} from './match-ranks.js'
@@ -306,7 +306,7 @@ function buffReport(g){
     const {name,seen,pit}=golemState(g,camp)
     const ready=seen&&!camp.returning
     const state=pit?'Spawns in '+time(pit.seconds):!seen?'Out of sight':
-      camp.returning?'Returning':Math.ceil(camp.hp).toLocaleString('en-US')+' HP'
+      camp.returning?'Returning':g.settings.monsterHealth==='hide'?healthBand(camp):Math.ceil(camp.hp).toLocaleString('en-US')+' HP'
     if(!objectiveOrder(g,camp))return `<td>${state}</td>`
     const side=camp.side===g.player.team?'allied':'enemy'
     const action=ready?'Attack':'Assemble'
@@ -350,6 +350,16 @@ function awakeningReport(g){
     ${waves?`<small>${waves} Tempest Vanguard ${waves===1?'wave':'waves'} left · First hit disables each tower for 5s</small>`:''}</caption>
     <thead><tr><th>Ally</th><th>Shield</th><th>Lightning</th></tr></thead><tbody>${rows}</tbody></table>`
 }
+function pitHealth(g,unit,name,seen){
+  if(!unit.hp)return ''
+  if(!seen)return '<div class="pit-health unseen">Out of sight</div>'
+  const hide=g.settings.monsterHealth==='hide'
+  const reading=hide?`value="${unit.hp/unit.max}" aria-valuetext="${healthBand(unit)}"`:
+    `max="${unit.max}" value="${unit.hp}"`
+  const text=hide?'':Math.ceil(unit.hp).toLocaleString('en-US')+' HP'
+  return `<div class="pit-health"><meter min="0" ${reading} aria-label="${name} health"></meter>${text}</div>`
+}
+
 function riverReport(g,walks){
   if(g.winner!==null)return ''
   const remaining=end=>time(secondsLeft(end,g.time))
@@ -358,7 +368,7 @@ function riverReport(g,walks){
     const order=objectiveOrder(g,unit)
     const soon=order?.pit
     const seen=unit.hp&&(unit.sideObjective?!g.concealed(unit,g.player.team):inSight(g,unit,g.player.team))
-    const health=seen?`<div class="pit-health"><meter min="0" max="${unit.max}" value="${unit.hp}" aria-label="${name} health"></meter>${Math.ceil(unit.hp).toLocaleString('en-US')} HP</div>`:unit.hp?'<div class="pit-health unseen">Out of sight</div>':''
+    const health=pitHealth(g,unit,name,seen)
     const wait=signalCooling(g)
     const action=soon?'Assemble':'Call attack'
     const rally=order?`<button data-rally="${key}" aria-label="${action} on ${name}" ${wait?'disabled':''}><img src="assets/signal-${soon?'gather':'attack'}.png" alt="">${wait?'Signal cooling down':action}</button>`:''

@@ -90,6 +90,21 @@ async function run(){
       const status='[data-pit="0"] .pit-smite'
       assert.equal(await p.locator('.pit-smite').count(),1)
       assert.match(await p.innerText(status),/In range/)
+      const toggleHP=mode=>p.evaluate(mode=>{
+        game.settings.monsterHealth=mode
+        game.time+=.25
+      },mode)
+      await toggleHP('hide')
+      const health=p.locator('[data-pit="0"] .pit-health')
+      await health.locator('meter[aria-valuetext="Above half"]').waitFor()
+      assert.equal(await health.textContent(),'')
+      assert.equal(await health.locator('meter').evaluate(m=>m.value/m.max),12500/16000)
+      assert.equal(await p.locator('.pit-health.unseen').count(),3)
+      assert.match(await p.innerText(status),/In range/)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/river-hide-'+width+'.jpg'})
+      await toggleHP('display')
+      await health.locator('meter:not([aria-valuetext])').waitFor()
+      assert.equal(await health.textContent(),'12,500 HP')
       const limit=await p.evaluate(()=>{
         const b=game.bosses[0]
         window.jungler=game.heroes.find(u=>u.team===game.player.team&&u.hero.lane==='Jungle')
@@ -190,6 +205,21 @@ async function run(){
       assert.match(await p.textContent('[data-rally=camp-1]'),/Spawns in 00:10Assemble/)
       assert.ok(await buffs.evaluate(el=>el.scrollWidth<=el.parentElement.clientWidth+1))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/buffs'+width+'.jpg'})
+      await toggleHP('hide')
+      const golem=buffs.locator('[data-rally=camp-0]')
+      await golem.filter({hasText:'Below half'}).waitFor()
+      assert.match(await golem.getAttribute('aria-label'),/Azure Golem · Below half$/)
+      assert.doesNotMatch(await buffs.innerText(),/HP/)
+      assert.match(await buffs.innerText(),/In range/)
+      assert.equal(await buffs.locator('td:has-text("Out of sight")').count(),2)
+      assert.ok(await buffs.evaluate(el=>el.scrollWidth<=el.parentElement.clientWidth+1))
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/buffs-hide-'+width+'.jpg'})
+      await press('[data-jungle]')
+      await p.waitForSelector('.campInfo')
+      assert.equal(await p.textContent('.campInfo span'),'Below half')
+      await press('[data-back]')
+      await toggleHP('display')
+      await golem.filter({hasText:'2,312 HP'}).waitFor()
       await press('[data-rally=camp-1]')
       await p.waitForFunction(()=>game.call.objective===game.camps[1]&&game.call.spawnAt===611&&!document.querySelector('dialog[open]'))
       await p.evaluate(()=>game.time+=2)
