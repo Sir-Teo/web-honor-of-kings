@@ -4349,6 +4349,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       blastButton:globalHint?(shotGuide.rocket?1:2):iceAim?.slot??mechAim?.plan.slot??spinAim?.plan.slot??blastAim?.plan.slot,blastHint:globalHint??iceAim?.description??blastAim?.description,magmaHint:magma?.description,whirlHint:whirl?.description??(!flashPoint?rotations?.description:undefined),
       whirlFlash:flashPoint?rotations?.description:undefined,
       brandHint:brand?.description,strikeGuide:strikeTimer??strikeGuide,dashHint:ram?.description??tempest?.description??advance?.description,
+      leapHint:leapHit?.hint,
       vaultHint:vaultHit?.label?vaultHit.label+' · '+vaultHit.hint:vaultHit?.hint,
       searchHint:scan?.description??stormHint,nextSearch:!danger&&scan&&!scan.held?scan.hint:nextSearch?.hint,
       heartHint,echoHint:echo?.hint,shotHint:shotResult?.forecast?shotCaption(shotResult.forecast):blast?.hint??leapHit?.hint??vaultHit?.hint??heartHint?.text??stormHint??(scan?.held?scan.hint:undefined)??brand?.hint??iceAim?.hint??blastAim?.hint??ram?.hint??tempest?.hint??advance?.hint??whirl?.hint??magma?.hint??tremor?.hint??charge?.hint??echo?.hint}

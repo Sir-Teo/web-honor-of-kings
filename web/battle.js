@@ -2713,7 +2713,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       !recapOpen()&&(roamHover&&desktop()||taps.holding(roam)))
     const mouse=desktop()
     showOpening(mouse)
-    const {healing,healingAim,smiteAim,smiteIdle,timing,finish:finisherGuide,shotHint,echoHint,brandHint,strikeGuide,dashHint,blastButton,blastHint,magmaHint,tremorHint,tremorFlash,whirlHint,whirlFlash,vaultHint,heartHint,searchHint,nextSearch,pursuit:walkPlan,flashGuide}=view.render(undefined,previews=>updateAttackHints(steps,acc,previews))
+    const {healing,healingAim,smiteAim,smiteIdle,timing,finish:finisherGuide,shotHint,echoHint,brandHint,strikeGuide,dashHint,blastButton,blastHint,magmaHint,tremorHint,tremorFlash,whirlHint,whirlFlash,leapHint,vaultHint,heartHint,searchHint,nextSearch,pursuit:walkPlan,flashGuide}=view.render(undefined,previews=>updateAttackHints(steps,acc,previews))
     describeApproach(walkPlan)
     if(flashGuide){
       const hint=flashGuide.labels.join(' · ')
@@ -2834,6 +2834,11 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       if(hint)button.dataset.heartHint=hint
       else delete button.dataset.heartHint
       describeControl(button)
+    }
+    if((pick.id===166||pick.id===129)&&skills[2].dataset.landingHint!==leapHint){
+      if(leapHint)skills[2].dataset.landingHint=leapHint
+      else delete skills[2].dataset.landingHint
+      describeControl(skills[2])
     }
     if(pick.id===174&&skills[2].dataset.vaultHint!==vaultHint){
       if(vaultHint)skills[2].dataset.vaultHint=vaultHint

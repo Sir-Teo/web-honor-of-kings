@@ -44,7 +44,8 @@ async function run(browser,width,height,hero,moving){
   await step(6)
   assert.equal(await p.locator('canvas[data-layer=ground]').count(),Number(webgl))
 
-  const {down,move,up}=await skillGesture(p,p.locator('.spell.s2'),touch)
+  const ultimate=p.locator('.spell.s2')
+  const {down,move,up}=await skillGesture(p,ultimate,touch)
   const caption=p.locator('#status span')
   await down()
   if(touch)await move(34,-24)
@@ -53,12 +54,14 @@ async function run(browser,width,height,hero,moving){
   const miss=moving&&hero==='Dian Wei'
   const expected=miss?'Likely miss · 0.6s':hero==='Arthur'?'Hit in 0.4s':'Hit in 0.6s'
   assert.ok(text.startsWith(expected),text)
+  assert.ok((await ultimate.getAttribute('aria-description'))?.includes(text))
   assert.ok(await p.evaluate(()=>window.landing))
   if(moving)assert.ok(await p.evaluate(miss=>miss?window.missed:window.lead,miss))
   if(process.env.CAPTURE)await p.screenshot({path:'.work/leap-'+hero.replace(' ','')+'-'+width+'.png'})
   await up()
   await step(hero==='Arthur'?11:24)
   await p.waitForSelector('.spell.s2.cool')
+  assert.doesNotMatch(await ultimate.getAttribute('aria-description')||'',/Hit in|Likely miss/)
   await press('#training')
   await press('#damageToggle')
   const report=p.locator('#damageStats .practiceDamage tbody tr')
