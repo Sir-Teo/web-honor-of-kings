@@ -258,3 +258,25 @@ test('an assisted tap turns for a crossing Nimbus while a fixed bearing stays ma
     assert.equal(e.hp,manual?5000:4400)
   }
 })
+
+test('a completed flick can cross the tip of a queued Thrust only on its original tick',()=>{
+  for(const lock of ['silence','stun'])for(const wait of [0,1,5]){
+    const {g,u,e,guide,hold,cast,step}=scene(55.35)
+    u[lock]=g.time+wait/30
+    g.input.flick=east
+    const view=hold(east)
+    const expected=!wait||lock==='silence'
+    assert.equal(view.contacts.has(e),expected)
+    cast(east)
+    close(guide().plan.frame.origin,view.plan.frame.origin)
+    g.input.move=east
+    step(1)
+    g.input.flick=undefined
+    g.input.move={x:0,y:0}
+    close(u,view.plan.frame.origin)
+    step(18+wait)
+    close(u,view.plan.frame.origin)
+    step(1)
+    assert.equal(e.hp,expected?view.contacts.get(e).remaining:5000)
+  }
+})

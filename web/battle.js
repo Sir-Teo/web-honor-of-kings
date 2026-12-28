@@ -2481,6 +2481,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         else if(!g.input.cancel&&!p.recall&&!p.teleport&&g.portal.channel?.u!==p&&g.winner===null)beginCharge(g,p)
       }
       g.input.move=move
+      g.input.sampledFlick=false
       if(syncCombatLife())mode=null
       captureFrame(g)
     }
@@ -2514,7 +2515,11 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       simulate(steps,simulatedThrough)
       if(!p.hp||p.life!==life||g.winner!==null)stopAim()
     }
+    previewFlick()
     return g.winner===null
+  }
+  function previewFlick(){
+    g.input.flick=g.input.move.x||g.input.move.y?undefined:movement.flick(speed?clock.tickEnd(simulationTime(),-1):0)
   }
   function finishAim(e,owner){
     // beforeAction may already have finished a charge during catch-up.
@@ -2632,7 +2637,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     g.input.dewHover=picking?view.pickDew(...mouseAim):null
     g.input.spiritHover=picking&&!g.input.dewHover?view.pickSpirit(...mouseAim):null
     simulate(steps,simulationTime(),mouseAim)
-    g.input.flick=g.input.move.x||g.input.move.y?undefined:movement.flick(speed?clock.tickEnd(simulationTime(),-1):0)
+    previewFlick()
     if(steps)precision.refresh()
     if(training){updateCast();updatePracticeDps(training.lastElementChild,g)}
     if(speed===0){

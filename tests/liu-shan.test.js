@@ -7,7 +7,7 @@ import {protectingWinds} from '../web/traits.js'
 import {heroes} from '../web/heroes.js'
 import {shape} from '../web/aim.js'
 import {requestSkill} from '../web/skill-buffer.js'
-import {clawArea} from '../web/mech-timing.js'
+import {clawArea,spinRadius} from '../web/mech-timing.js'
 import {coversStrike} from '../web/strike-shapes.js'
 import {castAreas} from '../web/ground-aim.js'
 import {mechGuide,mechSpinGuide} from '../web/mech-spin-aim.js'
@@ -556,5 +556,26 @@ test('Robo Smash leads a locked Nimbus crossing without changing a direct drag',
     assert.equal(!!hit,!manual)
     frames(9)
     assert.equal(e.hp,hit?.remaining??e.max)
+  }
+})
+
+test('a short step moves Robo Smash and the next spin pulse without projecting a held run',()=>{
+  for(const slot of [1,2])for(const gap of [.05,.25]){
+    const {g,u,e,frames}=scene()
+    e.x=u.x+(slot===1?clawArea.hi:spinRadius)+gap
+    const face={x:1,y:0}
+    Object.assign(g.input,{shape:shape(u.hero,slot),preview:face,flick:face})
+    const plan=mechGuide(g,new Set())
+    assert.equal(plan.contacts.has(e),gap===.05)
+    g.input.preview=null
+    assert.ok(g.cast(u,slot,face))
+    assert.deepEqual(mechGuide(g,new Set()).plan.center,plan.plan.center)
+    g.input.flick=undefined
+    g.input.move=face
+    frames(1)
+    g.input.move={x:0,y:0}
+    assert.equal(u.x,plan.plan.center.x)
+    frames(Math.round(plan.plan.at*30)-1)
+    assert.equal(e.hp,plan.contacts.get(e)?.remaining??e.max)
   }
 })

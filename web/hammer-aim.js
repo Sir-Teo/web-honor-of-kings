@@ -1,6 +1,6 @@
 import {hammerDamage,hammerLanding,hammerPoint,hammerPulseAt,hurricaneHammer,initialSpinSpeed,spinPulses} from './wuyan.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
-import {steerBefore} from './ground-steering.js'
+import {steerBefore,steeringInput} from './ground-steering.js'
 import {skillDelay} from './skill-buffer.js'
 
 function release(g,slot){
@@ -27,7 +27,7 @@ export function hammerPlan(g,flash){
     resume=u.hammerDash.end
   }
   if(u.quake)resume=impactTime(t,u.quake.end-t)-1/tickRate
-  const moving=i.move.x||i.move.y
+  const moving=steeringInput(g)
   const walk=(walker,end)=>moving&&end>resume?steerBefore(g,walker,end,resume,center):center
   if(spin){
     const aim=i.preview?i.dashPath&&i.preview:i.bufferedSkill?.i===0&&i.bufferedSkill.aim

@@ -11,6 +11,8 @@ export function movementInput(game){
   function clear(){
     queue.length=0
     current=idle
+    game.input.flick=undefined
+    game.input.sampledFlick=false
   }
   // A respawn or new destination (including a minimap click) supersedes
   // unsampled movement. Walking can itself clear the current order.
@@ -56,11 +58,15 @@ export function movementInput(game){
     }
     // A held pointer can change direction as the camera moves.
     if(n===queue.length)heading=physical
+    const flick=tap&&!moving(heading)?tap:undefined
     if(consume){
       if(n)queue.splice(0,n)
       current=heading
+      // A buffered cast can resolve before this sample is walked.
+      game.input.flick=undefined
+      game.input.sampledFlick=!!flick
     }
-    return tap&&!moving(heading)?tap:heading
+    return flick??heading
   }
   function sample(deadline,physical){
     sync()

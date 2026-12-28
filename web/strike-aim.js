@@ -7,7 +7,7 @@ import {coversStrike,strikeRange} from './strike-shapes.js'
 import {impactTime,tickRate,advanceTime} from './match-clock.js'
 import {flashLanding,flashTurn} from './common.js'
 import {previewWait} from './skill-buffer.js'
-import {steerBefore} from './ground-steering.js'
+import {steerBefore,steeringInput} from './ground-steering.js'
 import {blastPoint,walkPending,maxStrideSpeed} from './stride.js'
 import {nimbusBefore,recallTick} from './wukong.js'
 import {targetable} from './targeting.js'
@@ -119,11 +119,11 @@ export function strikeAim(g,u,area,target,original,predict,{origin,at}={}){
 // Impaling Thrust resolves before either hero walks on the contact
 // tick. A queued release still has the rest of its own tick to walk.
 export function thrustFrame(g,wait=previewWait(g,0),blink,live){
-  const {player:u,time:t,input:{move}}=g
+  const {player:u,time:t}=g
   const at=impactTime(t,live?live.at-t:wait+slashContact)
   let origin=blink||u
   let releaseOrigin=origin
-  if(move.x||move.y){
+  if(steeringInput(g)){
     // Casting cancels a basic windup. Keep its walk lock only for
     // the steps before the queued skill actually releases.
     const release=advanceTime(t,wait)
@@ -162,9 +162,9 @@ export function tapThrust(g,target,direct,locked,frame=thrustFrame(g)){
 // The slam releases movement before the walk on its own tick. A queued
 // input fires before the movement pass, while an ordinary tap is between ticks.
 export function mechOrigin(g,at,jump,origin=g.player){
-  const {player:u,input:{move},time:t}=g
-  if(!move.x&&!move.y)return origin
-  const pending=g.nextWalker!=null&&g.units.indexOf(u)>=g.nextWalker
+  const {player:u,time:t}=g
+  if(!steeringInput(g))return origin
+  const pending=walkPending(g,u)
   const resume=jump?jump-1/tickRate:pending?t-1/tickRate:t
   return steerBefore(g,u,at,resume,origin,pending?0:1)
 }

@@ -177,3 +177,28 @@ test('an early rim can consume Shroud before the sweep spends the new shield',()
   step(18)
   assert.equal(e.hp,hit.remaining)
 })
+
+test('a released flick shifts the sweep by one step only when it precedes contact',()=>{
+  for(const [x,left,hit] of [[55.4,9,true],[55.45,9,false],[55.4,2,true],[55.4,1,false]]){
+    const {g,u,e,guide,step,launch}=scene(x)
+    launch()
+    step(18-left)
+    assert.ok(!guide().contacts.has(e))
+    const before=[u.x,u.y,u.runDistance,g.seed]
+    g.input.flick=east
+    const preview=guide()
+    assert.equal(preview.contacts.has(e),hit)
+    assert.deepEqual(guide().plan.point,preview.plan.point)
+    const [zone]=castAreas(g)??[]
+    if(left>1)close(zone.point,preview.plan.point)
+    else assert.ok(!zone)
+    assert.deepEqual([u.x,u.y,u.runDistance,g.seed],before)
+    g.input.flick=undefined
+    g.input.move=east
+    step(1)
+    g.input.move={x:0,y:0}
+    if(left>1)close(u,preview.plan.point)
+    step(left-1)
+    assert.equal(e.hp,hit?preview.contacts.get(e).remaining:5000)
+  }
+})

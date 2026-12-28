@@ -212,8 +212,8 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Cai Yan’s movement between pulses, shared healing, defense and Tune target changes | `node --test tests/song-flow.test.js tests/song-position.test.js` and `node tests/song-position.cjs` |
 | Earworm against moving targets, bounce order, remaining damage and Flash during the throw | `node --test tests/note-lead.test.js` and `node tests/note-lead.cjs` |
 | Earworm prediction, blocks, minion interception, fog and group aim | `node --test tests/earworm-guide.test.js` and `node tests/earworm-guide.cjs` |
-| Tremble, Mortals sweep countdown, rim crossings, Nimbus and two-finger Flash | `node --test tests/arena-aim.test.js` and `node tests/arena-aim.cjs` |
-| Impaling Thrust crossing, queued steering, Flash and damage at contact | `THRUST_SWEEP=1 node --test tests/thrust-aim.test.js` and `node tests/thrust-aim.cjs` |
+| Tremble, Mortals sweep countdown, rim crossings, Nimbus, joystick flicks and two-finger Flash | `node --test tests/arena-aim.test.js` and `node tests/arena-aim.cjs`, `WEBGL=1 node tests/arena-aim.cjs` |
+| Impaling Thrust crossing, queued flicks through silence and stun, Flash and damage at contact | `THRUST_SWEEP=1 node --test tests/thrust-aim.test.js` and `node tests/thrust-aim.cjs` |
 | Melee group aim, Souleater shield, queued Sweep and the Arc drill | `node --test tests/strike-aim.test.js` and `node tests/strike-aim.cjs` |
 | Daji’s charm, Heartbreaker odds, isolation steps and combo damage | `node --test tests/heart-aim.test.js` and `node tests/heart-aim.cjs` |
 | Angela’s five fireballs, moving blockers, vortex damage and Smart Flash | `node --test tests/flame-lead.test.js tests/flame-flash.test.js` and `node tests/flame-lead.cjs` |
@@ -334,7 +334,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Garuda’s three basic attacks, piercing strip, Flash, magic damage and diagonal hits | `node --test tests/feather-danger.test.js tests/garuda-devara.test.js`, `node tests/feather-danger.cjs`, `WEBGL=1 node tests/feather-danger.cjs` |
 | Wings of Judgment with Group and Lead on a strafing Pair, priority colors, hit counts, manual override and combined Practice damage | `GROUP=1 node tests/volley-aim.cjs` and `GROUP=1 WEBGL=1 node tests/volley-aim.cjs` |
 | Wings of Judgment against a strafing hero, including tap, drag, queued release, moving caster, blockers and measured damage | `LEAD=1 node tests/volley-aim.cjs` and `LEAD=1 WEBGL=1 node tests/volley-aim.cjs` |
-| Wings of Judgment forward spread, moving blockers, queues, final flights, two-finger Burst steering, Dread, Flash, Shroud and all three radial waves against the Practice damage report | `node --test tests/volley-aim.test.js`, `node tests/volley-aim.cjs`, `WEBGL=1 node tests/volley-aim.cjs` |
+| Wings of Judgment forward spread, moving blockers, queues, joystick flicks, Sprint, Divine Wind, final flights, two-finger Burst steering, Dread, Flash, Shroud and all three radial waves against the Practice damage report | `node --test tests/volley-aim.test.js`, `node tests/volley-aim.cjs`, `WEBGL=1 node tests/volley-aim.cjs` |
 | Wings of Judgment, Burst, moving fear radius, interception, Shroud, Flash and Practice recast | `node --test tests/volley-danger.test.js tests/practice-cast.test.js`, `node tests/volley-danger.cjs`, `WEBGL=1 node tests/volley-danger.cjs` |
 | Air Support scans, landscape caption clearance, Nimbus Cloud crossings, moving targets, queued release, marked shell damage, slows, shields and minion kills | `SUPPORT_SWEEP=1 node --test tests/support-aim.test.js`, `node tests/support-aim.cjs`, `WEBGL=1 node tests/support-aim.cjs`, `node tests/scan-caption.cjs`, `WEBGL=1 node tests/scan-caption.cjs` |
 | Air Support scan timing across all 30 cast phases, status countdown, scouting, movement and expiry | `node --test tests/luban.test.js`, `node tests/air-support.cjs` |

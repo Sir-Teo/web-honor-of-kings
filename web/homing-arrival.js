@@ -8,13 +8,7 @@ import {steering,steeringPath} from './ground-steering.js'
 // A caller projecting a launch can update a private runner between scans.
 export function defenseMotion(g,u,fightAt,runner=u){
   if(!g||g.replay||g.botPlayer||u!==g.player||u.nimbus||!g.input?.move)return false
-  const {move,flick}=g.input
-  const held=move.x||move.y,dir=held?move:flick
-  if(!dir||!steering(g,u,dir))return false
-  const walk=steeringPath(g,runner,dir,fightAt)
-  // A released flick has one step left. The shot checks that position
-  // on the following tick, before the next movement pass.
-  return held?walk:at=>walk(Math.min(at,g.time+2/tickRate))
+  return steering(g,u)&&steeringPath(g,runner,fightAt)
 }
 
 // A released bolt follows its target even if its source changes focus or falls.

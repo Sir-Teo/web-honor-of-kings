@@ -1,7 +1,7 @@
 import {shape} from './aim.js'
 import {arenaRadius} from './lu-bu.js'
 import {dist} from './kits.js'
-import {steerBefore} from './ground-steering.js'
+import {steerBefore,steeringInput} from './ground-steering.js'
 import {advanceTime,impactCountdown,impactTime,tickRate} from './match-clock.js'
 import {stridePositions} from './stride.js'
 import {strikePoint} from './strike-aim.js'
@@ -17,7 +17,7 @@ export function arenaPlan(g,blink){
   if(!live?.sweep||!u.hp||g.replay||g.botPlayer||g.winner!=null||i.cancel||i.castError)return
   if(!blink&&(i.preview||i.aiming||i.bufferedSkill))return
   const at=impactTime(t,live.at-t),start=blink||u
-  const point=i.move.x||i.move.y?steerBefore(g,u,at,t,start):start
+  const point=steeringInput(g)?steerBefore(g,u,at,t,start):start
   const center=u.arena?.center
   // The stationary arena already shows the exact reach until we move.
   const showZone=!!blink||!!center&&dist(point,center)>1e-8

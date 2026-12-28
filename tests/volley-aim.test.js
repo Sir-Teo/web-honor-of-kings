@@ -713,3 +713,64 @@ test('Group and Lead combine on a strafing Pair and preserve the priority runner
   step(70)
   for(const e of [a,b])assert.equal(actual.get(e).length,guide.contacts.get(e).count)
 })
+
+test('a completed sidestep shifts the opening spread once, including through a short queue',()=>{
+  for(const wait of [0,4]){
+    const {g,u,v,i,view,step,cast,record}=practice()
+    Object.assign(v,{x:u.x+4,y:u.y-1.25})
+    u.silence=wait/tickRate
+    assert.equal(view().contacts.get(v).count,3)
+    i.flick={x:0,y:1}
+    // A step before cast lacks the wing movement bonus.
+    const shown=view(),hits=ticks(shown.contacts.get(v))
+    assert.equal(hits.length,wait?1:0)
+    cast()
+    if(wait)assert.equal(view().hint,shown.hint)
+    i.move=i.flick
+    i.flick=undefined
+    step(1)
+    i.move={x:0,y:0}
+    if(wait)step(wait-1)
+    const actual=record()
+    step(75)
+    assert.deepEqual(actual.get(v)??[],hits)
+    assert.ok(u.y>50&&u.y<50.2)
+  }
+})
+
+test('first contact slows later launches from Sprint or Divine Wind even against a shield',()=>{
+  for(const sprint of [true,false])for(const dy of [-.75,-.5,0,.5,.75]){
+    const {g,u,v,i,view,step,cast,record}=practice()
+    if(sprint)u.sprintUntil=5
+    else u.boots=1426
+    i.move=east
+    Object.assign(v,{x:u.x+10,y:u.y+dy,shield:2000,shieldUntil:4})
+    const before=[u.lastFight,u.x,u.y,v.shield,g.seed]
+    const mark=view().contacts.get(v)
+    assert.deepEqual([u.lastFight,u.x,u.y,v.shield,g.seed],before)
+    cast()
+    const actual=record()
+    step(75)
+    assert.deepEqual(actual.get(v),ticks(mark))
+    assert.ok(v.shield<2000&&v.hp===v.max)
+  }
+})
+
+test('Burst projects a flick to the edge of Dread and stops after that step',()=>{
+  for(const gap of [.05,.25]){
+    const {u,v,i,step,view,release}=recast()
+    v.y=u.y+burst.dread+gap
+    i.flick={x:0,y:1}
+    const held=view()
+    assert.equal(!!held.contacts.get(v)?.fear,gap===.05)
+    release()
+    assert.deepEqual(view().plan.center,held.plan.center)
+    i.move=i.flick
+    i.flick=undefined
+    step(1)
+    i.move={x:0,y:0}
+    assert.deepEqual({x:u.x,y:u.y},held.plan.center)
+    step(14)
+    assert.equal(!!v.dread,gap===.05)
+  }
+})

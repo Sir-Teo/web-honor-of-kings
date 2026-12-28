@@ -194,3 +194,22 @@ if(process.env.HAMMER_SWEEP)test('432 moving targets agree with contact on foot 
     assert.equal(v.hp,expected,[dash,d,speed,n].join(' '))
   }
 })
+
+test('one flick uses the speed on its own tick before or after Hurricane Hammer starts',()=>{
+  for(const wait of [0,1,4]){
+    const {u,v,g,i,hold,release,step}=practice()
+    u.silence=g.time+wait/tickRate
+    Object.assign(v,{x:u.x+hurricaneHammer.reach+.05,y:u.y})
+    i.flick=east
+    const preview=hold()
+    assert.ok(preview.contacts.has(v))
+    release()
+    i.move=east
+    i.flick=undefined
+    step()
+    i.move={x:0,y:0}
+    assert.ok(dist(u,preview.plan.center)<1e-8)
+    step(frames+wait-1)
+    assert.ok(v.taken>0)
+  }
+})

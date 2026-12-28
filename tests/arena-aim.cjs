@@ -3,6 +3,7 @@ const {launchChrome}=require('./launch-browser.cjs')
 const webgl=process.env.WEBGL==='1'
 
 async function run(browser,width,height){
+  const flick=width>height
   const p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:'reduce'})
   const errors=[]
   p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
@@ -24,7 +25,7 @@ async function run(browser,width,height){
         g.wave=Infinity
         g.settings.autoBuy=g.settings.autoAttack=g.settings.holdSkillInfo=false
         Object.assign(p,{x:45,y:50,level:4,common:'flash',ranks:[1,1,1],nextShop:100})
-        Object.assign(g.heroes[5],{x:59.5,y:50,hp:5000,max:5000,nextShop:100,revealed:100})
+        Object.assign(g.heroes[5],{x:${flick?59.38:59.5},y:50,hp:5000,max:5000,nextShop:100,revealed:100})
         if(!g.cast(p,2,{x:1,y:0,distance:5}))throw Error('launch')
         for(let i=0;i<54;i++)g.tick(1/30)
         window.draw=n=>frame(last+n*1000/tickRate)
@@ -74,13 +75,31 @@ async function run(browser,width,height){
   assert.match(caption.text,/Sweep in 0\.3s/)
   assert.ok(caption.gap>=0&&caption.top>=0,JSON.stringify(caption))
   if(process.env.CAPTURE)await p.screenshot({path:'.work/sweep-damage-'+width+'.png'})
-  const zone=result.marks.find(m=>Math.abs(m.r-5.3)<.01)
-  assert.ok(zone.x>4.1)
+  const sweep=frame=>frame.marks.find(m=>Math.abs(m.r-5.3)<.01)
+  const held=sweep(result)
+  assert.ok(held.x>4.8)
+  // A second finger can finish steering before the Flash finger lifts.
+  // Only one walk remains, already enough to reach the nearer target.
+  await send('touchEnd',right)
+  const lifted=await step(0)
+  const short=sweep(lifted)
+  assert.ok(short.x>4.1&&short.x<4.2,JSON.stringify(short))
+  if(flick)assert.equal(lifted.flash,result.flash)
+  else assert.match(lifted.flash,/No visible hit/)
+  if(process.env.CAPTURE)await p.screenshot({path:'.work/sweep-flick-'+width+'.png'})
+  if(!flick){
+    await send('touchStart',flash,stick)
+    await send('touchMove',flash,right)
+    assert.equal((await step(0)).flash,result.flash)
+  }
+  const zone=flick?short:held
   await send('touchEnd',flash)
   const after=await step(0)
   assert.ok(after.sweep.startsWith(result.flash))
   assert.doesNotMatch(after.flash??'',/Sweep in/)
-  await step(5)
+  const walked=await step(1)
+  if(flick)assert.ok(Math.abs(walked.x-50-short.x)<.01)
+  await step(4)
   const late=await step(3)
   assert.match(late.sweep,/Sweep in 0\.03s/)
   const done=await step(1)
@@ -91,7 +110,7 @@ async function run(browser,width,height){
   assert.ok(hit.hp<5000)
   assert.ok(Math.abs(hit.center-50-zone.x)<.01)
   assert.deepEqual(errors,[])
-  console.log(width,height,webgl?'WebGL':'Canvas',result.flash,'matched contact')
+  console.log(width,height,webgl?'WebGL':'Canvas',flick?'flick':'resumed',result.flash,'matched contact')
   await p.close()
 }
 ;(async()=>{

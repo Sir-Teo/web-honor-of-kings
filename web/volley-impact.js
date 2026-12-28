@@ -62,6 +62,8 @@ export function arrowContact(g,u,body,at,point,power,scatter){
     }else if(v.hero&&sanctuaryReady(v,at))mark.protection='Revive'
     else mark.protection='KO'
   }
+  // A hit absorbed by a shield also ends out-of-combat movement.
+  return true
 }
 
 // Keep the hero's shield and survival timeline separate from the lane

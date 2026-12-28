@@ -596,6 +596,8 @@ Diagonal joystick and skill drags follow the direction on screen. The controls a
 
 All three joystick modes use the [Season 15 movement adjustment](https://www.memuplay.com/blog/honor-of-kings-s15-the-grand-venture-everything-you-need-to-know.html). A centered touch starts neutral. With the dead zone off, even a one-pixel drag selects a direction, and releasing the stick stops movement.
 
+If you flick the stick and lift between two combat ticks, the game keeps one step. Lu Bu’s sweep and thrust, Liu Shan’s smash and spin, and Wuyan’s hammer preview include that step. Ground warnings also show when a flick will carry you into or out of a marked area. A stun can prevent the step, and a hit due on the very next tick lands before you move.
+
 ### Multitouch and rotation
 
 You can steer, aim a skill and attack with three fingers. The skill keeps its aim until release, including when [Precise Basic Attack](#precise-basic-attacks) is enabled. The separate minion and tower buttons stay available during skill aim.

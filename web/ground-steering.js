@@ -1,5 +1,6 @@
 import {nimbusPoint} from './wukong.js'
 import {coversStrike} from './strike-shapes.js'
+import {walkPending} from './stride.js'
 import {walkTime} from './movement.js'
 import {walkGround} from './ground-motion.js'
 import {swingWalkTime} from './attack-motion.js'
@@ -70,12 +71,30 @@ export function walkStep(g,u,v,t,dt){
   return swingWalkTime(u,t,step)*g.walkSpeed(u,v,t)
 }
 
+// A new hold wins over an older flick, even in the same direction.
+export function steeringInput(g){
+  const {move,flick}=g.input
+  if(move.x||move.y)return move
+  if(!g.botPlayer&&!g.replay)return flick
+}
+
+// Between ticks, a released flick is only a preview. During the tick
+// the input queue supplies it as a move so a queued cast can see it.
+export function singleStep(g){
+  const {move,flick,sampledFlick}=g.input
+  return sampledFlick||!!flick&&!move.x&&!move.y
+}
+
 // Attacks and queued hits resolve before the steering step on their tick.
 // Keep the preview off the live unit, including its facing and run cycle.
 // A buffered cast released before the movement pass can include step zero.
 export function steerBefore(g,u,until,resume=g.time,origin=u,first=1){
-  const pos={x:origin.x,y:origin.y},move=g.input.move
-  const ticks=Math.ceil((until-g.time-1e-8)*tickRate)
+  const pos={x:origin.x,y:origin.y},move=steeringInput(g)
+  if(!move)return pos
+  let ticks=Math.ceil((until-g.time-1e-8)*tickRate)
+  // A lock can consume the flick. Never postpone it until a later
+  // release, or repeat it in the second half of a split cast preview.
+  if(singleStep(g))ticks=Math.min(ticks,walkPending(g,g.player)?1:2)
   for(let i=first;i<ticks;i++){
     const at=advanceTime(g.time,i/tickRate)
     if(at>resume)walkGround(pos,move,walkStep(g,u,move,at,Math.min(at-resume,1/tickRate)))
@@ -83,17 +102,16 @@ export function steerBefore(g,u,until,resume=g.time,origin=u,first=1){
   return pos
 }
 
-// Only the local player can supply a held direction. Do not infer
+// Only the local player can supply a direction. Do not infer
 // steering from bot orders, targeting input or forced displacements.
-export function steering(g,u,move){
+export function steering(g,u){
   if(u!==g.player||g.botPlayer||u.recall||u.fearUntil>g.time||u.rising>g.time)return false
-  move??=g.input.move
-  return !g.input.attack&&!!(move.x||move.y)&&!walkLocked(g,u)
+  return !g.input.attack&&!!steeringInput(g)&&!walkLocked(g,u)
 }
 
 // Share the same pre-walk positions across overlapping fields. Only
 // advance as far as the next requested scan, never the full spell.
-export function steeringPath(g,u,dir,fightAt){
+export function steeringPath(g,u,fightAt){
   if(u.nimbus){
     // A committed ride needs no joystick direction. Sample the pose
     // immediately before the impact tick, including the launch delay.
@@ -105,14 +123,15 @@ export function steeringPath(g,u,dir,fightAt){
       return p
     }
   }
-  dir??=g.input.move
+  const dir=steeringInput(g)
+  const limit=!dir?0:singleStep(g)?1:Infinity
   const dt=1/tickRate
   // A damaging hit removes out-of-combat speed before that tick's
   // walk. Never advance the player’s real combat or recovery clocks.
   const fighting=fightAt!=null&&{...u,lastFight:fightAt,combatUntil:fightAt+5}
   const points=[{x:u.x,y:u.y}]
   return at=>{
-    const step=Math.max(0,Math.ceil((at-g.time)*tickRate-1e-8)-1)
+    const step=Math.min(limit,Math.max(0,Math.ceil((at-g.time)*tickRate-1e-8)-1))
     while(points.length<=step){
       const t=advanceTime(g.time,points.length*dt)
       const p={...points.at(-1)}

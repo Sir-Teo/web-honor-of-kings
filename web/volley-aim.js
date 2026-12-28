@@ -1,3 +1,4 @@
+import {windBonus} from './boots.js'
 import {arrowContact} from './volley-impact.js'
 import {shape,skillLockChange,burst} from './aim.js'
 import {garudaDamage,volleyArrow,advanceArrow,fearDuration,fleeDirection} from './garuda.js'
@@ -6,7 +7,7 @@ import {volleyPattern,volleyCount,volleyTime,volleyDue,volleyRelease,volleyDirec
 import {advanceTime,tickRate,impactCountdown} from './match-clock.js'
 import {recastMode} from './recast.js'
 import {skillDelay,previewWait} from './skill-buffer.js'
-import {walkStep} from './ground-steering.js'
+import {singleStep,steeringInput,walkStep} from './ground-steering.js'
 import {walkGround,flee} from './ground-motion.js'
 import {marchPreview} from './march-preview.js'
 import {projectileStride,stridePositions} from './stride.js'
@@ -19,7 +20,7 @@ const dt=1/tickRate
 // end of the opening spread. Each candidate must get past the same
 // visible interceptors as the held preview. Never steer after release.
 export function tapVolley(g,u,target,direct,{queued,locked,hidden}={}){
-  const {time:t,input:{move}}=g
+  const t=g.time,move=steeringInput(g)
   direct=strikeFacing(u,direct)
   if(hidden?.has(target)||g.concealed(target,u.team))return direct
   const lead=g.settings.leadAim&&projectileStride(g,u,target)
@@ -29,9 +30,10 @@ export function tapVolley(g,u,target,direct,{queued,locked,hidden}={}){
   const start=advanceTime(t,previewWait(g,2)),point=g.settings.leadAim?stridePositions(g,u):e=>e
   const caster=Object.create(u),extra=queued?1:0
   let tick=1-extra
+  const stop=singleStep(g)?tick+1:Infinity
   function walkUntil(until){
-    if(!move.x&&!move.y)return
-    while(tick<(until-t)*tickRate-1e-8){
+    if(!move)return
+    while(tick<stop&&tick<(until-t)*tickRate-1e-8){
       const at=advanceTime(t,tick++*dt)
       walkCaster(g,caster,move,at,start)
     }
@@ -79,6 +81,9 @@ export function tapVolley(g,u,target,direct,{queued,locked,hidden}={}){
   let best=direct,units
   if(headings.length>1){
     const ranked=headings.map((direction,index)=>{
+      // An earlier hit on a blocker can slow the caster and shift every
+      // later launch. An empty lane is then no longer an upper bound.
+      if(move&&!singleStep(g)&&(u.sprintUntil>start||windBonus(u)))return {direction,index,possibleHits:volleyPattern}
       const {possibleHits}=predict(g,hidden,{...plan,direction,arrows:[],only:target})
       return {direction,index,possibleHits}
     }).sort((a,b)=>b.possibleHits-a.possibleHits)
@@ -244,7 +249,7 @@ function burstWindow(g,u,flash){
 }
 
 function predict(g,hidden,plan,flash){
-  const {player:u,input:i,time:t}=g
+  const {player:u,time:t}=g
   const {start,direction,first,count,arrows,power,ammo=0}=plan
   const end=first+count-arrows.length
   const last=end>first?start+volleyRelease(end-1):t
@@ -266,7 +271,7 @@ function predict(g,hidden,plan,flash){
     }
   }
   // A queued release runs just before the unlocking tick's walk.
-  const firstStep=plan.beforeWalk?0:1
+  const firstStep=plan.beforeWalk?0:1,move=steeringInput(g),once=singleStep(g)
   const march=troops.length?marchPreview(g,troops,u.team,ticks):null
   const frame={time:t,units},caster=Object.create(u)
   if(dread&&flash){caster.x=flash.x;caster.y=flash.y}
@@ -299,7 +304,7 @@ function predict(g,hidden,plan,flash){
       const b=advanceArrow(frame,p,dt)
       if(b){
         if(plan.only){possibleHits++;continue}
-        arrowContact(g,u,b,at,point,p.damage??power,p.scatter)
+        if(arrowContact(g,u,b,at,point,p.damage??power,p.scatter))caster.lastFight=at
         const m=b.kind==='minion'&&march?.copies.get(b.target)
         if(m)m.hp=b.hp
       }
@@ -309,7 +314,7 @@ function predict(g,hidden,plan,flash){
     // The caster can move at boosted speed during the opening animation.
     // Launch and contact both precede this tick's movement pass.
     if(dread&&at>=plan.recast)caster.volley=null
-    if(i.move.x||i.move.y)walkCaster(g,caster,i.move,at,dread||plan.live?Infinity:start)
+    if(move&&(!once||n===firstStep))walkCaster(g,caster,move,at,dread||plan.live?Infinity:start)
     for(const {body,dir,step} of moving)if(body.hp&&!body.fleeing)travel(body,dir,step)
     if(!effect)continue
     effect.scene.time=at

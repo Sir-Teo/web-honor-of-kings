@@ -600,3 +600,30 @@ if(process.env.LEAP_ROUTES)test('the rim forecast matches 768 Flash and walking 
     assert.ok(contacts>0)
   }
 })
+
+test('one released joystick step updates Prison entry, escape and the last safe tick',()=>{
+  for(const [gap,left,label,hit] of [
+    [.05,8,'Entering',true],[-.05,8,'Moving clear',false],
+    [.25,8,null,false],[-.25,8,'Freeze',true],
+    [.05,1,null,false],[-.05,1,'Freeze',true]
+  ]){
+    const {g,u,step}=scene()
+    step(contact-left)
+    const [zone]=g.warnings
+    u.x=zone.x+zone.radius+gap
+    const dir=gap>0?west:east
+    g.input.flick=dir
+    const before=[u.x,u.y,g.seed,u.hp]
+    const warning=groundWarning(g)
+    if(label)assert.equal(blastLabel(u,warning),'Prison · '+label)
+    else assert.equal(warning,undefined)
+    assert.deepEqual([u.x,u.y,g.seed,u.hp],before)
+    g.input.flick=undefined
+    g.input.move=dir
+    step()
+    g.input.move={x:0,y:0}
+    if(warning?.route&&left>1)assert.ok(dist(warning.route,u)<1e-8)
+    step(left-1)
+    assert.equal(u.frozen>g.time,hit)
+  }
+})

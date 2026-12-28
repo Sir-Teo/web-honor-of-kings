@@ -4,7 +4,7 @@ import {armorDuration,brandBoxes,brandDistance,brandSpeed,brandRelease} from './
 import {skillCooldown} from './skill-cooldown.js'
 import {castOrigin,skillDelay} from './skill-buffer.js'
 import {projectileStride,sweepFrames,walkPending} from './stride.js'
-import {walkStep} from './ground-steering.js'
+import {singleStep,steeringInput,walkStep} from './ground-steering.js'
 import {walkGround} from './ground-motion.js'
 import {travel} from './nav.js'
 import {windows,sweepWindows,facing,turn,margin} from './aim-windows.js'
@@ -35,10 +35,9 @@ function follow(g,caster,at){
     }
     caster.tempestDash=null
   }
-  const {move:held,attack,flick}=g.input
-  // A completed flick between two simulation ticks still walks once.
-  const move=flick&&!held.x&&!held.y&&at===advanceTime(g.time,walkPending(g,g.player)?0:dt)?flick:held
-  if(attack||!move.x&&!move.y)return
+  const move=steeringInput(g)
+  if(!move||g.input.attack)return
+  if(singleStep(g)&&at!==advanceTime(g.time,walkPending(g,g.player)?0:dt))return
   // Armor can arrive between the cast and release. It adds movement
   // immediately, while the shot keeps its original form.
   const stats=caster.summoning>g.time&&caster.summoning<=at?
