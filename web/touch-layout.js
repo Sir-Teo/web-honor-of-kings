@@ -131,11 +131,13 @@ export function bindBattleTaps(signal,root,dialog){
     }
   }
   // Shadow and Teleport decide between inspection and activation at
-  // the button. A native click can hit a different target after unpinning.
+  // the button. Even a primary tap can lose its click when a second
+  // thumb starts steering. Commit held controls on the physical lift.
   function finishTap(el,e,consumed,point){
-    const redirected=!el.contains(e.target)||anchors.has(el)&&!!el.style.position
-    if(redirected&&e.isPrimary&&e.type==='pointerup')pendingClick=e.pointerId
-    const activate=!consumed&&(redirected||!e.isPrimary&&e.pointerType==='touch')&&
+    const forward=anchors.get(el)?.owners.has(e.pointerId)||!el.contains(e.target)||
+      !e.isPrimary&&e.pointerType==='touch'
+    if(forward&&e.isPrimary&&e.type==='pointerup')pendingClick=e.pointerId
+    const activate=!consumed&&forward&&
       el.contains(document.elementFromPoint(point.x,point.y))
     releaseTap(e)
     if(activate)el.click()

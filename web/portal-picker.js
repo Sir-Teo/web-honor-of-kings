@@ -209,23 +209,28 @@ export function portalPicker(g,picker,mini,canStart,onStart,channelHint,bindComm
       pen.lineWidth=3
       pen.stroke()
     }
-    confirm.disabled=!valid()
-    const retry=!confirm.disabled&&choice.retry
-    labelText(keyGuide,retry?'Target changed · Confirm with Go or Enter':'↑ ↓ Lane　 ← → Target　 Enter to go')
-    labelText(touchGuide,retry?'Target changed · Tap Go again':'Hold to inspect · Release to go')
-    const plan=confirm.disabled?null:preview()
+    // A held movement or attack input blocks the channel, but the
+    // player can still browse destinations and inspect the forecast.
+    const available=valid(),instruction=channelHint()
+    confirm.disabled=!available||!!instruction
+    const retry=available&&choice.retry
+    labelText(keyGuide,confirm.disabled?'↑ ↓ Lane　 ← → Target':
+      retry?'Target changed · Confirm with Go or Enter':'↑ ↓ Lane　 ← → Target　 Enter to go')
+    labelText(touchGuide,!available?'Choose a target':instruction?'Hold to inspect · Lift to select':
+      retry?'Target changed · Tap Go again':'Hold to inspect · Release to go')
+    const plan=available?preview():null
     const moving=selected?.kind==='minion'
-    const instruction=channelHint()
     const loss=plan?.lostAt&&!plan.closes&&!instruction
     const estimate=plan?.point&&!plan.closes&&!instruction&&(moving||plan.fog)
     const duration=spell?teleportDuration:channelDuration
     const text=plan?.fog?'Landing in fog · '+duration+'s':'Estimated landing in '+duration+'s'
+    hint.toggleAttribute('data-blocked',!!instruction)
     hint.toggleAttribute('data-loss',!!loss)
     hint.toggleAttribute('data-estimate',!!estimate)
     hint.toggleAttribute('data-fog',!!estimate&&plan.fog)
     labelText(hint,loss?'Lethal hit in '+tenthsLeft(plan.lostAt,g.time)+'s':instruction||(estimate?text:
       spell?'Choose an allied tower, ruin, crystal or minion':'Select an allied tower or minion'))
-    if(confirm.disabled){
+    if(!available){
       labelText(line,'Destination')
       labelText(title,selected?'Target lost':'No target selected')
       labelText(risk,'Select another target')

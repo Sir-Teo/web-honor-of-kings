@@ -1502,7 +1502,7 @@ dialog:has(.gallery){
 .travelTarget[data-danger] :is(.travelRisk,.travelState){color:#ffbc97}
 #portalMap b{font-size:.94em;line-height:1.15;min-height:2.3em}
 #portalMap b[data-estimate]{color:#96f4ed}
-#portalMap b[data-fog]{color:#ffcf7e}
+#portalMap b[data-fog],#portalMap b[data-blocked]{color:#ffcf7e}
 #portalMap b[data-loss]{color:#ffbc97}
 #portalMap b[data-loss]::before{content:'!';display:inline-block;width:1.1em;line-height:1.1em;text-align:center;margin-right:.45em;border:1px solid;border-radius:50%}
 #portalMap b[data-estimate]::before{content:'';display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:.45em;background:url(assets/map-exit-lit.png) center/contain no-repeat}

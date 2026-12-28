@@ -996,16 +996,20 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     // Keep the original release time even when it forwards a second thumb.
     let press
     b.addEventListener('pointerdown',e=>{
-      if(!e.button)press={id:e.pointerId,down:read()}
+      // The inspector accepts only the first finger on this button.
+      // A second press must not replace its life or channel identity.
+      if(!e.button&&(!press||press.up))press={id:e.pointerId,down:read()}
     },{capture:true,signal})
     // On a layout change the lift can land on the field. Keep the
     // timestamp with the original press before the inspector forwards it.
     document.addEventListener('pointerup',e=>{
       if(e.pointerId===press?.id)press.up=e
     },{capture:true,signal})
-    document.addEventListener('pointercancel',e=>{
-      if(e.pointerId===press?.id)press=null
-    },{capture:true,signal})
+    for(const type of ['pointercancel','lostpointercapture']){
+      document.addEventListener(type,e=>{
+        if(e.pointerId===press?.id&&!press.up)press=null
+      },{capture:true,signal})
+    }
     b.onclick=e=>{
       const tap=press
       press=null

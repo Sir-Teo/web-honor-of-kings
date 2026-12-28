@@ -67,8 +67,12 @@ async function check(browser,width,height,mode){
     await p.keyboard.down('w')
     await p.keyboard.press('Enter')
     await p.waitForFunction(()=>document.querySelector('#portalMap b').textContent.startsWith('Release'))
-    assert.ok(await map.isVisible())
+    assert.ok(await map.isVisible()&&await p.isDisabled('.travelGo'))
+    assert.doesNotMatch(await p.innerText('.travelKeys'),/Enter/)
+    await expect('Clash Lane','Outer tower')
     await p.keyboard.up('w')
+    await p.waitForSelector('.travelGo:enabled')
+    assert.match(await p.innerText('.travelKeys'),/Enter to go/)
     await p.keyboard.press('ArrowRight')
     await expect('Mid Lane','High ground tower')
     // A movement and attack tap completed between ticks before Enter

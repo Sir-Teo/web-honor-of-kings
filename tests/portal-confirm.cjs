@@ -39,6 +39,21 @@ async function check(browser,width,height){
     await tap(spell?'#common':'#portal')
     await page.waitForSelector('.travelGo:enabled')
     await target('Outer tower')
+    if(!touch){
+      // An attack hold blocks both channels without clearing the target.
+      await page.keyboard.down('Space')
+      await page.waitForSelector('.travelGo:disabled')
+      assert.match(await page.innerText('#portalMap b'),/Release Attack/)
+      await page.keyboard.press('ArrowRight')
+      await target('High ground tower')
+      await page.keyboard.press('Enter')
+      assert.ok(await stillChoosing())
+      await page.keyboard.up('Space')
+      await page.waitForSelector('.travelGo:enabled')
+      await target('High ground tower')
+      await page.keyboard.press('ArrowLeft')
+      await target('Outer tower')
+    }
     const go=await center('.travelGo',2)
     if(touch){
       // Keep both buttons on secondary fingers. Chromium can suppress

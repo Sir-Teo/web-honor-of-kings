@@ -49,6 +49,59 @@ async function run(){
         for(const key of ['x','y','width','height'])assert.ok(Math.abs(now[key]-box[key])<.1,
           selector+' changed '+key+' under the finger')
       }
+      // A second contact on the same button cannot make an old touch
+      // valid after defeat. The following fresh taps must still work.
+      for(const id of ['shadow','common']){
+        const first=await center('#'+id,1),second={...first,id:2,x:first.x+7}
+        await touch('touchStart',first)
+        await p.evaluate(()=>game.player.life++)
+        await touch('touchStart',first,second)
+        await touch('touchEnd',first)
+        await touch('touchEnd')
+        assert.ok(await p.evaluate(()=>!game.player.shadowReady))
+        assert.ok(await p.isHidden('#portalMap'))
+      }
+      // Reverse the usual order. Starting the stick after the button
+      // suppresses the primary compatibility click, even without a resize.
+      for(const enabled of [false,true]){
+        for(const id of ['shadow','common']){
+          await p.evaluate(enabled=>{
+            game.settings.holdSkillInfo=enabled
+            actions.length=0
+          },enabled)
+          const press=await center('#'+id,1),other={...stick,id:2},steer={...move,id:2}
+          await touch('touchStart',press)
+          await touch('touchStart',press,other)
+          await touch('touchMove',press,steer)
+          // Lift immediately so waiting for a slow draw cannot turn
+          // the short press into an intentional one-second inspection.
+          await touch('touchEnd',press)
+          assert.deepEqual(await p.evaluate(()=>actions),[id])
+          assert.ok(await p.evaluate(()=>game.input.move.x>.9))
+          if(id==='shadow')assert.ok(await p.evaluate(()=>game.player.shadowReady>game.time))
+          else{
+            await p.waitForSelector('#portalMap b[data-blocked]')
+            assert.match(await p.innerText('#portalMap b'),/Release the joystick/)
+            assert.match(await p.innerText('.travelTouch'),/Lift to select/)
+            assert.ok(await p.isDisabled('.travelGo'))
+            assert.match(await p.innerText('.travelTarget strong'),/tower/i)
+            if(process.env.CAPTURE)await p.screenshot({path:'.work/travel-steering-'+width+'.jpg'})
+          }
+          await touch('touchEnd')
+          assert.deepEqual(await p.evaluate(()=>actions),[id])
+          if(id==='common'){
+            await p.waitForSelector('.travelGo:enabled')
+            assert.match(await p.innerText('.travelTouch'),/Release to go/)
+            assert.ok(await p.evaluate(()=>!game.player.teleport))
+            await p.tap('.travelCancel')
+          }
+          await p.evaluate(()=>{
+            actions.length=0
+            game.player.shadowReady=game.player.fade=0
+            game.settings.holdSkillInfo=false
+          })
+        }
+      }
       await touch('touchStart',stick)
       await touch('touchMove',move)
       const tap=async selector=>{
