@@ -11,6 +11,7 @@ import {shape} from '../web/aim.js'
 import {leapPlan} from '../web/leap-plan.js'
 import {leapForecast} from '../web/leap-forecast.js'
 import {requestSkill} from '../web/skill-buffer.js'
+import {rideNimbus} from '../web/wukong.js'
 import {travel} from '../web/nav.js'
 const hero=id=>heroes.find(h=>h.id===id)
 const east={x:1,y:0,distance:6},south={x:0,y:1}
@@ -64,6 +65,72 @@ for(const id of [166,129]){
       }
       assert.equal(at,mark?.at)
       close(v.hp,mark?.remaining??5000)
+    }
+  })
+
+  test(name+' samples Nimbus before each leap step and contact, even with walking prediction off',()=>{
+    for(const lead of [false,true])for(const [age,wait] of [[0,0],[.65,0],[.4,6],[.65,12]]){
+      const {g,u,v,preview,cast,step}=duel(id)
+      g.settings.leadAim=lead
+      v.recall=g.time+5
+      rideNimbus(v,g.time-age)
+      const before=structuredClone(v.nimbus)
+      if(wait)u.shotReady=g.time+wait/30
+      const {plan,hint,splash,trails}=preview()
+      const path=skillPath(g)
+      assert.deepEqual(v.nimbus,before)
+      if(wait===12){
+        assert.equal(hint,'Out of range at release')
+        assert.ok(!path&&!castAreas(g,undefined,plan))
+        assert.ok(cast())
+        for(let i=0;i<=wait;i++)step()
+        assert.ok(u.cd[2]<=g.time&&!g.input.bufferedSkill)
+        continue
+      }
+      const hit=splash.get(v)
+      assert.equal(!!hit,sword||age===0)
+      assert.equal(trails[0].inside,!!hit)
+      assert.equal(hint.startsWith('Likely miss'),!hit)
+      close(dist(castAreas(g,undefined,plan)[0].point,plan.center),0)
+      assert.ok(cast())
+      let at
+      for(let n=1;n<=plan.frames.at(-1).n;n++){
+        if(n===plan.frames[0].n)close(dist(v,trails[0].p),0)
+        step()
+        if(n>wait)close(dist(u,path.steps[n-wait-1]??path.end),0)
+        if(v.taken)at??=g.time
+      }
+      assert.equal(at,hit?.at)
+      close(v.hp,hit?.remaining??5000)
+    }
+  })
+
+  test(name+' counts a visible Nimbus rider crossing the strike and ignores a rider already past it',()=>{
+    for(const inside of [true,false]){
+      const {g,hidden,preview,cast,step}=duel(id)
+      g.settings.leadAim=false
+      const w=g.makeHero(hero(167),1,1)
+      Object.assign(w,{x:46,y:54,hp:5000,max:5000,shield:0,revealed:40,recall:g.time+5})
+      g.heroes.push(w)
+      g.units.push(w)
+      const crossingAge=sword?.5:.2
+      rideNimbus(w,g.time-(inside?crossingAge:.65))
+      hidden.add(w)
+      assert.ok(!preview().splash.has(w)&&!preview().trails.length)
+      hidden.clear()
+      const {plan,splash,hint,trails}=preview()
+      assert.equal(hint.endsWith('+1 hero'),inside)
+      assert.equal(trails.length,Number(inside))
+      const hit=splash.get(w)
+      if(inside)close(hit.at,g.time+(sword?11:19)/30)
+      assert.ok(cast())
+      let at
+      for(let i=0;i<plan.frames.at(-1).n;i++){
+        step()
+        if(w.taken)at??=g.time
+      }
+      assert.equal(at,hit?.at)
+      close(w.hp,hit?.remaining??5000)
     }
   })
 

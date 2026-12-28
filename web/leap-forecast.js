@@ -2,7 +2,7 @@ import {inLeapArea,dianCastPreview} from './dian-wei.js'
 import {sealRate,sealBurn} from './arthur.js'
 import {seal} from './arthur-timing.js'
 import {sealHits} from './excalibur-danger.js'
-import {projectileStride,strideSamples} from './stride.js'
+import {leapSamples} from './leap-plan.js'
 import {projectSequence} from './team-aid.js'
 import {curtainReady} from './weapons.js'
 import {sanctuaryReady} from './sanctuary.js'
@@ -40,8 +40,7 @@ export function leapForecast(g,plan,hidden){
   const splash=new Map(),trails=[]
   for(const v of g.heroes){
     if(!v.hp||v.retired||v.team===u.team||hidden.has(v))continue
-    const track=v!==target&&g.settings.leadAim&&projectileStride(g,u,v)
-    const path=v===target?plan.path:track&&strideSamples(v,track,frames)
+    const path=v===target?plan.path:leapSamples(g,v,frames)
     // Late entrants can be hit once while the axe is still active.
     const index=frames.findIndex(({at},j)=>{
       const p=path?.[j]??v

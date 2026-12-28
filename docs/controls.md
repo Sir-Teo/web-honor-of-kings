@@ -749,6 +749,8 @@ The small cyan ring marks where your hero should land. **Hit in** includes the q
 
 With **Lead moving targets** on, Arthur’s circle follows the runner’s projected position. Dian Wei commits to the rectangle when he launches. A coral diamond and **Likely miss** mean the runner should clear that rectangle. A turn or stop can change the result. Try each ultimate against **Practice → Targets → Strafe → Solo** and compare the estimate with the damage report.
 
+Both ultimates account for Wukong’s visible Nimbus flight even with **Lead moving targets** off. The preview checks his position when a queued leap starts and again at impact. It also counts him if he flies into a strike aimed at someone else.
+
 Circular spells and cones appear beneath the characters. Arthur’s ultimate follows the targeted enemy, while Dian Wei’s marks the point where his leap stops. Wang Zhaojun’s shield burst stays centered on her when she moves the storm. For Wuyan and Hou Yi the inner circle follows the outer one.
 
 The [APK checks](assets.md#check-against-the-apk) cover the `Circle_01A` LOD3 and LOD4 prefabs, `Sector_90A`, `Sector_120A` and `Sector_180` in 12.1.1.10. The exporter projects their UVs, vertex alpha and original emitter sizes once. The detached ASTC sheet is a visual match to `YH_B2_02`. Both renderers scale the outer rim to the hit radius. WebGL uses depth-tested planes and Canvas draws the same projections before the characters. The browser sets the ground height and relative opacity.
