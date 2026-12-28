@@ -334,7 +334,7 @@ export async function healthBars(game,reduced){
     ctx.fillText(label,x+12,y-13)
   }
   function drawHealth(ctx,b,hit){
-    const {u,x,y,width,selection,hideName,cover,casting}=b
+    const {u,x,y,width,selection,casting}=b
     const t=game.time,player=game.player
     const marked=u.dagger?.until>t&&(u.dagger.owner===player||u===player)
     const timer=(left,top,w)=>bar(ctx,u.dagger.triggered?'Battle_whiteHp':'Battle_YellowShieldHp',left,top,w*(u.dagger.until-t)/3,2)
@@ -570,9 +570,8 @@ export async function healthBars(game,reduced){
         bar(ctx,'Battle_bgMp',center-length/2,-6,length,3)
         bar(ctx,'Battle_Img_DurationTimeBar',center-length/2,-6,length*remaining,3)
       }
-    }else if(cover&&u.traceUntil>t){
-      drawTrace(ctx,u,cover.hidden,t,93*k+(b.traceShift||0))
-    }else if(selection&&b.readout){
+    }
+    if(selection&&b.readout){
       const {width:w,top}=b.readout
       ctx.translate(93*k-w/2,top)
       ctx.fillStyle='#091728f5'
@@ -590,6 +589,15 @@ export async function healthBars(game,reduced){
       ctx.fillRect(4,16,w-8,3)
       ctx.fillStyle='#ff8263'
       ctx.fillRect(4,16,(w-8)*u.hp/u.max,3)
+    }else if(!state){
+      drawCaption(ctx,b,k,t,player)
+    }
+    ctx.restore()
+  }
+  function drawCaption(ctx,b,k,t,player){
+    const {u,cover,selection,hideName}=b
+    if(cover&&u.traceUntil>t){
+      drawTrace(ctx,u,cover.hidden,t,93*k+(b.traceShift||0))
     }else if(selection){
       const label=Math.ceil(u.hp)+' / '+Math.ceil(u.max)
       ctx.font='bold '+Math.max(10,20*k)+'px HoK'
@@ -642,7 +650,6 @@ export async function healthBars(game,reduced){
       ctx.strokeText(u.hero.name,93*k,top,204*k)
       ctx.fillText(u.hero.name,93*k,top,204*k)
     }
-    ctx.restore()
   }
   return {drawHealth,bar,drawBadge,clearBars,saveBarFrame,barContact:contacts.pick,checkBarContacts:contacts.check,pickBar,attributes,lanePreviews}
 }
@@ -703,14 +710,15 @@ function traceShift(bar,entries,width){
 
 // Keep the selected target's HP readable if another bar covers the fill.
 // Only its number plate can move. Give other badges and controls a clear row.
-function stackReadout(bar,box,entries,blockers,strip){
+function stackReadout(bar,box,entries,blockers,strip,control){
   const k=bar.heroScale
   if(!entries.some(b=>b!==bar&&Math.abs(b.x-bar.x)<93*Math.max(k,b.heroScale)&&
     Math.abs(b.y-bar.y)<=30*Math.max(k,b.heroScale)))return
   const width=Math.max(66,Math.min(102,186*k))
   const left=bar.x-width/2-1,right=bar.x+width/2+1,y=Math.round(bar.y)
-  let top=y-33
-  while(top>=2&&y-top<=56){
+  // Fit the entire plate above the badge, including its first frame.
+  let top=control?Math.floor(box.top)-24:y-33
+  while(top>=2&&y-top<=(control?76:56)){
     if(strip&&left<strip.right&&right>strip.left&&top-1<strip.bottom)return
     const obstacle=blockers.find(b=>b!==box&&b.right>left&&b.left<right&&b.top<top+22&&b.bottom>top-1)
     if(!obstacle){
@@ -823,9 +831,9 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     if(bar.y>=0||bar.body?.bottom>0)bar.y=Math.max(top,bar.y)
     if(bar.screenBottom<Infinity)bar.y=Math.min(bar.screenBottom-bottom-2,bar.y)
     const box={x:bar.x,left:bar.x-left,right:bar.x+right,top:bar.y-top,bottom:bar.y+bottom}
-    if(bar.selection&&u.team!==player.team&&!control&&!trace&&!bar.timer&&!bar.will&&!bar.warningSize)
-      selected={bar,box}
-    if(control)controls.push({bar,box})
+    if(bar.selection&&u.team!==player.team&&!trace&&!bar.timer&&!bar.will&&!bar.warningSize)
+      selected={bar,box,control}
+    if(control)controls.push({bar,box,control})
     if(trace&&!control)tracing={bar,box}
     placed.push(box)
     blockers.push(box)
@@ -839,7 +847,15 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     box.left=Math.min(box.left,bar.x+shift-48)
     box.right=Math.max(box.right,bar.x+shift+48)
   }
-  if(selected)stackReadout(selected.bar,selected.box,entries,blockers,strip)
+  if(selected){
+    // Reserve the 146% opening frame from status-motion for the whole
+    // effect. Do this after anchoring so a new stun cannot move a bar.
+    for(const {bar,box,control} of controls){
+      const rise=bar.smallControl?30:control[0]==='counter'?46:42
+      box.top=Math.min(box.top,Math.round(bar.y)-rise)
+    }
+    stackReadout(selected.bar,selected.box,entries,blockers,strip,selected.control)
+  }
   // A name is optional. Drop it if it would cover another bar or a control.
   for(const {bar,box} of named){
     const top=box.top-18

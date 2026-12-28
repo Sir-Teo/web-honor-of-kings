@@ -87,7 +87,8 @@ async function run(){
         assert.equal(await choices.count(),count)
         const box=await picker.boundingBox()
         assert.ok(box.x>=0&&box.y>=0&&box.x+box.width<=width&&box.y+box.height<=height)
-        if(height===320&&finger.y>=104||finger.y>=box.height+16)assert.ok(box.y+box.height<=finger.y-12,'picker should clear the fight')
+        if(height===320&&finger.y>=104||finger.y>=box.height+16)
+          assert.ok(box.y+box.height<=finger.y-12||box.y>=finger.y+31,'picker should clear the fight')
         assert.ok(await page.evaluate(()=>!g.input.move.x&&!g.input.move.y&&!g.input.camera))
       }
       const aim=async i=>{
@@ -168,6 +169,66 @@ async function run(){
         assert.deepEqual(await state(),[others[0],others[0]])
         await page.evaluate(()=>g.lockTarget(null))
       }
+      if(process.env.CROWD){
+        const unit=await page.evaluate(()=>{
+          const u=enemies[1]
+          g.lockTarget(u)
+          const proto=CanvasRenderingContext2D.prototype
+          const {fillText,clearRect}=proto
+          window.plates=[]
+          proto.clearRect=function(...args){
+            if(this.canvas.id==='overlay')window.plates=[]
+            return clearRect.apply(this,args)
+          }
+          proto.fillText=function(text,x,y,...args){
+            if(this.canvas.id==='overlay'&&(text==='Stunned'||/^\d+ \/ \d+$/.test(text))){
+              const m=this.getTransform(),scale=this.canvas.width/innerWidth
+              plates.push({text,x:(m.e+x*m.a)/scale,y:(m.f+y*m.d)/scale})
+            }
+            return fillText.call(this,text,x,y,...args)
+          }
+          return {label:Math.ceil(u.hp)+' / '+Math.ceil(u.max),name:u.hero.name}
+        })
+        const health=()=>page.waitForFunction(label=>plates.some(p=>p.text===label),unit.label)
+        await health()
+        const before=await point()
+        await page.evaluate(()=>{
+          const u=g.lockedHero()
+          u.stunStart=g.time-.5
+          u.stun=g.time+1
+        })
+        await page.waitForFunction(()=>plates.some(p=>p.text==='Stunned'))
+        await health()
+        const labels=await page.evaluate(()=>plates)
+        const hp=labels.find(p=>p.text===unit.label),badge=labels.find(p=>p.text==='Stunned')
+        assert.ok(hp.y+23<badge.y)
+        assert.deepEqual(await point(),before)
+        if(process.env.CAPTURE)await page.screenshot({path:'.work/crowd-stun-'+width+'.png'})
+        await open()
+        const box=await picker.boundingBox()
+        assert.ok(box.y+box.height<=hp.y-14||box.y>=before.y+31,JSON.stringify({box,hp,before}))
+        for(const id of ['#mini','#allies','#recall','#recovery','#common','#stick','#attack']){
+          const b=await page.locator(id).boundingBox()
+          if(!b)continue
+          assert.ok(b.x>=box.x+box.width||b.x+b.width<=box.x||b.y>=box.y+box.height||b.y+b.height<=box.y,id)
+        }
+        if(process.env.CAPTURE)await page.screenshot({path:'.work/crowd-picker-'+width+'.png'})
+        const locked=(await names()).indexOf(unit.name)
+        assert.ok(locked>=0)
+        await aim(locked)
+        await action('Release to unlock')
+        // A change in the badge stack must not move a held choice.
+        await page.evaluate(()=>{g.lockedHero().stun=0})
+        await page.waitForFunction(()=>!plates.some(p=>p.text==='Stunned'))
+        assert.deepEqual(await picker.boundingBox(),box)
+        await end()
+        assert.deepEqual(await state(),['',''])
+        await page.waitForFunction(()=>!plates.some(p=>p.text.includes('/')))
+        assert.deepEqual(errors,[])
+        console.log(width,height,'stun, selected HP, picker clearance and unlock passed')
+        await page.close()
+        continue
+      }
       const {x,y}=await point()
       await page.touchscreen.tap(x,y)
       const [front]=await state()
@@ -233,7 +294,7 @@ async function run(){
       if(height>width){
         const box=await picker.boundingBox()
         const anchor=await page.evaluate(()=>bars.get(g.lockedHero()).y)
-        assert.ok(box.y+box.height<=anchor-36,'picker covers the selected HP label')
+        assert.ok(box.y+box.height<=anchor-36||box.y>=anchor+31,'picker covers the selected HP label')
       }
       if(process.env.CAPTURE)await page.screenshot({path:'.work/locked-choice-'+width+'.png'})
       await aim(locked)

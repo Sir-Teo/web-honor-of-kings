@@ -97,14 +97,28 @@ export function barPicker(hud,g){
     let top=Math.min(above-32,limit)
     // Spend spare space above the finger to clear teammate health and
     // the map. Never move the row after the player starts sliding.
+    let blocked=limit<4
     for(const el of hud.querySelectorAll('#allies,#mini')){
       const box=el.getBoundingClientRect()
       const below=box.bottom-safe.top+2
-      if(box.left<safe.left+left+width&&box.right>safe.left+left&&below<=limit)
-        top=Math.max(top,below)
+      if(box.left>=safe.left+left+width||box.right<=safe.left+left)continue
+      if(below<=limit)top=Math.max(top,below)
+      else if(box.top<safe.top+Math.max(4,top)+height)blocked=true
+    }
+    // A raised HP plate can leave no row between the fight and the
+    // minimap. Keep it readable and leave a gap for the hero below it.
+    if(above<16)top=y+32
+    if(label&&blocked&&y+32+height<=safe.height-4){
+      let bottom=safe.height-4
+      for(const el of hud.querySelectorAll('#combat button,.utility,#stick')){
+        const box=el.getBoundingClientRect()
+        if(box.width&&box.left<safe.left+left+width&&box.right>safe.left+left&&box.bottom>tap.y+32)
+          bottom=Math.min(bottom,box.top-safe.top-4)
+      }
+      if(y+32+height<=bottom)top=Math.min(y+68,bottom-height)
     }
     panel.style.left=left+'px'
-    panel.style.top=Math.max(4,Math.min(above>=16?top:y+32,safe.height-height-4))+'px'
+    panel.style.top=Math.max(4,Math.min(top,safe.height-height-4))+'px'
     for(const slot of slots)slot.box=slot.el.getBoundingClientRect()
     return true
   }

@@ -190,6 +190,10 @@ test('crowded HP leaves priority to the HUD, status badges and countdowns',()=>{
   assert.equal(bar.readout,null)
   bar.u.stun=2
   show()
+  assert.ok(bar.readout)
+  show(obstacle)
+  assert.equal(bar.readout,null)
+  show(null,[obstacle])
   assert.equal(bar.readout,null)
   bar.u.stun=0
   bar.timer={height:16}
@@ -198,6 +202,58 @@ test('crowded HP leaves priority to the HUD, status badges and countdowns',()=>{
   bar.timer=null
   show()
   assert.ok(bar.readout)
+})
+
+test('the selected HP plate clears every opening frame of a status and stays put until it ends',()=>{
+  const clips=JSON.parse(readFileSync('web/assets/status-motion.json'))
+  const player={team:0},self={u:player,x:173,y:130,width:80}
+  for(const [key,color] of [['stun','red'],['silence','purple'],['immune','gold'],['counterUntil','gold']]){
+    const bar={u:{team:1,hp:80,[key]:3},x:175,y:130,width:80,selection:'lock'}
+    let offset
+    for(const [i,[scale,text]] of clips[color].frames.entries()){
+      const boxes=[]
+      placeBars([self,bar],player,1+i/clips[color].rate,boxes)
+      const {top}=bar.readout
+      offset??=top
+      assert.equal(top,offset)
+      const rise=text?29:26*scale+(key==='counterUntil'?7:3)
+      assert.ok(top+22<-rise)
+      assert.equal(boxes[1].top,bar.y+top-1)
+      assert.deepEqual([bar.x,bar.y,bar.width],[175,130,80])
+    }
+    placeBars([self,bar],player,3)
+    assert.ok(bar.readout.top>offset)
+    bar.selection=null
+    placeBars([self,bar],player,1)
+    assert.equal(bar.readout,null)
+  }
+})
+
+test('crowded status HP clears a second badge and yields to timers, trace and the screen edge',()=>{
+  const player={team:0,stun:2},self={u:player,x:174,y:136,width:80}
+  const bar={u:{team:1,stun:2},x:175,y:140,width:80,selection:'lock'}
+  const paint=()=>placeBars([self,bar],player,1)
+  paint()
+  assert.ok(bar.smallControl&&self.smallControl)
+  assert.ok(bar.y+bar.readout.top+22<self.y-30)
+  for(const key of ['timer','will','warningSize']){
+    bar[key]=key==='timer'?{height:16}:key==='will'?{size:16}:16
+    paint()
+    assert.equal(bar.readout,null)
+    delete bar[key]
+  }
+  bar.cover={hidden:false}
+  bar.u.traceUntil=2
+  paint()
+  assert.equal(bar.readout,null)
+  bar.u.traceUntil=0
+  bar.y=self.y=55
+  paint()
+  assert.equal(bar.readout,null)
+  assert.equal(bar.y,55)
+  bar.y=140
+  paint()
+  assert.equal(bar.readout,null)
 })
 
 test('status, level, lock and control changes never move a bar',()=>{
