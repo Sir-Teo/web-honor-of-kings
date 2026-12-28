@@ -331,15 +331,25 @@ export function observeMovement(g,dt){
     u.lostSight=null
     u.observed=sampleStride(g,u,dt,old)
   }
-  // Allied healing must never depend on whether an opponent has sight
-  // of a teammate. Keep separate samples for friendly song coverage.
-  if(g.settings?.leadAim&&g.heroes.some(u=>u.hero.id===184||u.link||u.roam?.skill?.name==='Starburst')){
-    const tracks=g.healingTracks??=new WeakMap()
+  // Friendly tracks must never depend on an opponent's vision. Start
+  // sampling during the windup so even the first launched wave can
+  // account for a teammate stepping into or out of the lane.
+  const healing=g.settings?.leadAim&&g.heroes.some(u=>u.hero.id===184||u.link||u.roam?.skill?.name==='Starburst')
+  const cover=g.heroes.some(u=>u.volley)||g.feathers?.some(p=>!p.seen)
+  const friendly=healing||cover?g.healingTracks??g.coverTracks??new WeakMap():null
+  g.healingTracks=healing?friendly:null
+  g.coverTracks=cover?friendly:null
+  if(friendly){
     for(const h of g.heroes){
-      if(!h.hp||dt<=0||dt>.15)tracks.delete(h)
-      else tracks.set(h,sampleStride(g,h,dt,tracks.get(h)))
+      if(!h.hp||dt<=0||dt>.15){friendly.delete(h);continue}
+      const old=friendly.get(h),sample=sampleStride(g,h,dt,old)
+      // Two measured steps can include a reversal. Keep the new
+      // heading for cover without changing when healing leads a walk.
+      if(cover&&old?.dx!=null&&sample.dx!=null&&!sample.speed)
+        sample.turn={dx:sample.dx,dy:sample.dy,speed:Math.hypot(sample.x-old.x,sample.y-old.y)/dt}
+      friendly.set(h,sample)
     }
-  }else g.healingTracks=null
+  }
   // Visible lane units can intercept a projectile or take a Volley
   // slot. Keep these samples private to the player's team.
   const p=g.player

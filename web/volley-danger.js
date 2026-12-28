@@ -1,5 +1,9 @@
 import {advanceArrow,releasedArrow} from './garuda.js'
 import {arrowContact} from './volley-impact.js'
+import {trackedStride} from './stride.js'
+import {restedBonus} from './movement.js'
+import {travel} from './nav.js'
+import {combatRunner,walkStep} from './ground-steering.js'
 import {marchPreview} from './march-preview.js'
 import {flightSpeed} from './shadow.js'
 import {vanguardSpeed} from './waves.js'
@@ -16,6 +20,23 @@ function stationaryTick(t,e,along,open,depth,stride,ticks,first=1){
   if(n<=ticks&&along>=(n-1)*stride-depth-1e-8&&!(e.untargetableUntil>advanceTime(t,n/tickRate)))return n
 }
 
+// Consume each shot at its first crossing on this path. Keep a
+// private flight copy so the next sweep uses the match's exact edge.
+function sweepCrossings(frame,shots,n,e,earlier,events,branch){
+  const point=frame.units[0]
+  let keep=0,first
+  for(const shot of shots){
+    const {f,copy}=shot
+    if(advanceArrow(frame,copy,1/tickRate)){
+      const order=(point.x-f.p.x)*f.v.x+(point.y-f.p.y)*f.v.y
+      events.push({f,n,order,earlier,e,...branch})
+      first??=f.index
+    }else if(n<f.ticks)shots[keep++]=shot
+  }
+  shots.length=keep
+  return first
+}
+
 // Sample the rider before each movement pass. Any wave can stop the
 // flight, even a ray which never reaches the observer. Cache the swept
 // crossings for each possible landing once for all dodge candidates.
@@ -26,16 +47,7 @@ function riderCrossings(g,e,earlier,rays,ticks,events){
   for(let n=1;n<=ticks&&shots.length;n++){
     const at=frame.time=advanceTime(g.time,n/tickRate)
     if(at>until)break
-    let keep=0,first
-    for(const shot of shots){
-      const {f,copy}=shot
-      if(advanceArrow(frame,copy,1/tickRate)){
-        const order=(rider.x-f.p.x)*f.v.x+(rider.y-f.p.y)*f.v.y
-        events.push({f,n,order,earlier,e,airborne:true,route:{x:rider.x,y:rider.y}})
-        first??=f.index
-      }else if(n<f.ticks)shots[keep++]=shot
-    }
-    shots.length=keep
+    const first=sweepCrossings(frame,shots,n,e,earlier,events,{airborne:true,route:{x:rider.x,y:rider.y}})
     if(first!=null){
       // An interruption over terrain returns to the last open point.
       // The rest of this tick's arrows already see that landing.
@@ -59,6 +71,29 @@ function riderCrossings(g,e,earlier,rays,ticks,events){
   }
 }
 
+// Project only the last observed heading, never a teammate's destination.
+// A hit changes Sprint or rested speed before that tick's movement pass.
+// Branch once per possible first hit, sharing those paths across dodges.
+function runnerCrossings(g,e,earlier,track,shots,ticks,events){
+  const dir={x:track.dx,y:track.dy},dt=1/tickRate
+  const slows=e.sprintUntil>g.time||restedBonus(e)
+  function trace(runner,active,start,afterHit){
+    const frame={units:[runner]},branch={slows,afterHit}
+    for(let n=start;n<=ticks&&active.length;n++){
+      const at=frame.time=advanceTime(g.time,n*dt)
+      const contact=sweepCrossings(frame,active,n,e,earlier,events,branch)
+      if(!active.length)break
+      if(contact!=null&&slows&&!afterHit){
+        const slower=combatRunner(runner,at)
+        travel(slower,dir,walkStep(g,slower,dir,at,dt))
+        trace(slower,active.map(({f,copy})=>({f,copy:{...copy}})),n+1,n)
+      }
+      travel(runner,dir,walkStep(g,runner,dir,at,dt))
+    }
+  }
+  trace({...e},shots,1)
+}
+
 // A soldier can step across a ray or fall to an earlier arrow. Collect
 // the first crossing of each visible body with each released arrow once,
 // then reuse that order for every candidate dodge.
@@ -76,15 +111,21 @@ function crossings(g,u,rays,ticks,ride){
       continue
     }
     const moving=e.kind==='minion'&&e.lane!=null&&(e.speed||e.squad||e.flight)
-    const margin=moving?(e.flight?flightSpeed:Math.max(e.speed||0,vanguardSpeed))*ticks/tickRate:0
-    let troop
+    const sample=e.hero&&!e.recall&&g.coverTracks?.get(e)
+    const track=sample&&trackedStride(g,u,e,sample,sample.slide??sample.turn??sample)
+    const maxSpeed=track?8:moving?(e.flight?flightSpeed:Math.max(e.speed||0,vanguardSpeed)):0
+    const margin=maxSpeed*ticks/tickRate
+    let troop,shots
     for(const f of rays){
       const {p,v,width,front,open,left,speed}=f
       const x=e.x-p.x,y=e.y-p.y,order=x*v.x+y*v.y
       if(order<open-front-margin-1e-8||order>left+front+margin+1e-8||
         Math.abs(x*v.y-y*v.x)>width+margin+1e-8)continue
       if(g.concealed(e,u.team))break
-      if(moving){
+      if(track){
+        shots??=[]
+        shots.push({f,copy:{...p}})
+      }else if(moving){
         if(!troop)troops.push(troop={e,earlier,shots:[]})
         troop.shots.push({f,copy:{...p}})
       }else{
@@ -92,6 +133,7 @@ function crossings(g,u,rays,ticks,ride){
         if(n)events.push({f,n,order,earlier,e})
       }
     }
+    if(shots)runnerCrossings(g,e,earlier,track,shots,ticks,events)
   }
   if(troops.length){
     const march=marchPreview(g,troops.map(t=>t.e),u.team,ticks)
@@ -103,15 +145,7 @@ function crossings(g,u,rays,ticks,ride){
         if(!shots.length)continue
         const m=march.copies.get(e)??e
         frame.units[0]=m
-        let keep=0
-        for(const shot of shots){
-          const {f,copy}=shot
-          if(advanceArrow(frame,copy,1/tickRate)){
-            const order=(m.x-f.p.x)*f.v.x+(m.y-f.p.y)*f.v.y
-            events.push({f,n,order,earlier,e})
-          }else if(n<f.ticks)shots[keep++]=shot
-        }
-        shots.length=keep
+        sweepCrossings(frame,shots,n,e,earlier,events)
       }
     }
   }
@@ -149,13 +183,16 @@ function coverFor(g,events,viewer){
 function resolveCrossings(g,events,viewer,rider){
   const blocked=new Set(),ends=new Map()
   const bodies=new Map()
-  for(const {f,e,n,order,before,airborne,afterLanding,route} of events){
+  for(const {f,e,n,order,before,airborne,afterLanding,route,slows,afterHit} of events){
     if(blocked.has(f)||ends.has(f))continue
     let body=bodies.get(e)
     if(!body)bodies.set(e,body={target:e,x:e.x,y:e.y,hp:e.hp,recall:recallTick(e,g.time)})
     // A rider follows exactly one branch. Only a confirmed hit
     // selects the grounded crossings for this and later sweeps.
     if(!body.hp||body.landingTick!==afterLanding)continue
+    // Unlike a Nimbus landing, the slower walk first changes position
+    // on the following sweep. Simultaneous rays see the same runner.
+    if(slows&&(body.hitTick<n?body.hitTick:undefined)!==afterHit)continue
     // Flight resolves before Recall on a tie. A damaging contact
     // cancels the return on this copy, even through a shield.
     const at=advanceTime(g.time,n/tickRate)
@@ -170,7 +207,10 @@ function resolveCrossings(g,events,viewer,rider){
     if(e===rider)f.ride={at,route}
     blocked.add(f)
     const {p}=f
-    if(arrowContact(g,p.u,body,at,p.u,p.damage,p.scatter,viewer)&&airborne)body.landingTick=n
+    if(arrowContact(g,p.u,body,at,p.u,p.damage,p.scatter,viewer)){
+      if(airborne)body.landingTick=n
+      if(slows)body.hitTick??=n
+    }
   }
   return {blocked,ends}
 }

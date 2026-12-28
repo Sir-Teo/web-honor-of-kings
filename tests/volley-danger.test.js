@@ -659,3 +659,65 @@ test('the last Nimbus tick resolves the arrow before landing even for a fraction
     assert.equal(u.landedAt,x===48?1.1:undefined)
   }
 })
+
+function walkingCover(burst,y,mode){
+  const match=scene(10,0,burst)
+  const {g,u,a,step}=match
+  step(burst?16:29)
+  const ally=g.makeHero(hero(166),u.team,1)
+  if(['sprint','shield','shroud'].includes(mode))ally.sprintUntil=10
+  if(mode==='boots')ally.boots=1426
+  if(mode==='hidden')ally.hiddenUntil=10
+  let dir={x:0,y:1}
+  Object.assign(ally,{x:48,y:y-3*g.walkSpeed(ally,dir)*dt,nextShop:Infinity})
+  g.heroes.push(ally)
+  g.units.push(ally)
+  g.practice.ai=true
+  g.bot=(e,t)=>{if(e===ally)g.walk(e,dir,t)}
+  step(2)
+  if(mode==='turn')dir={x:0,y:-1}
+  if(mode==='stop')dir=null
+  step()
+  a.volley=null
+  if(mode==='shield')Object.assign(ally,{shield:5000,shieldUntil:10})
+  if(mode==='shroud')ally.shroud=g.time+.12
+  return {...match,ally}
+}
+
+test('friendly cover follows a walk, stop or turn without using enemy sight',()=>{
+  for(const [burst,y,mode,expected] of [
+    [false,48.4,'walk',[38,39,42]],
+    [false,48.4,'hidden',[38,39,42]],
+    [false,50.75,'walk',[36,41]],
+    [false,50.75,'stop',[36]],
+    [false,50.75,'turn',[39,42]],
+    [true,48.4,'hidden',[54,54,54]],
+    [true,50.75,'walk',[56,56,58,58,58]],
+    [true,50.75,'stop',[]]
+  ]){
+    const {g,u,ally,step,warning}=walkingCover(burst,y,mode)
+    assert.ok(!g.settings.leadAim&&!g.healingTracks)
+    if(mode==='hidden')assert.ok(!ally.observed&&g.concealed(ally,1-u.team))
+    const state=()=>[ally.x,ally.y,ally.hp,ally.lastFight,{...g.coverTracks.get(ally)}]
+    const before=state()
+    assert.deepEqual(ticks(warning()?.hits),expected)
+    assert.deepEqual(ticks(incomingHits(g,u)),expected)
+    assert.deepEqual(state(),before)
+    assert.deepEqual(observe(g,u,step,16),expected)
+    step(30)
+    assert.equal(g.coverTracks,null)
+  }
+})
+
+test('walking cover slows after a shielded hit but retains its speed through Shroud',()=>{
+  for(const [mode,y,expected] of [
+    ['sprint',48.75,[39]],['shield',48.75,[39]],['shroud',48.75,[]],['boots',50.75,[36,38,41]]
+  ]){
+    const {g,u,ally,step,warning}=walkingCover(false,y,mode)
+    const before=[ally.lastFight,ally.shroud,ally.shield]
+    assert.deepEqual(ticks(warning()?.hits),expected)
+    assert.deepEqual([ally.lastFight,ally.shroud,ally.shield],before)
+    assert.deepEqual(observe(g,u,step,16),expected)
+    if(mode==='shield')assert.ok(ally.shield<5000&&ally.taken===0)
+  }
+})

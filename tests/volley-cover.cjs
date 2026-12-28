@@ -3,6 +3,7 @@ const {launchChrome}=require('./launch-browser.cjs')
 const webgl=process.env.WEBGL==='1'
 
 async function run(browser,width,height,mode='volley'){
+  const walking=mode==='walk'
   const riding=mode.startsWith('ride'),burst=mode==='burst'||mode==='ride-burst',sprint=mode==='sprint'
   const p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:'reduce'})
   const errors=[]
@@ -30,6 +31,12 @@ async function run(browser,width,height,mode='volley'){
     let seed=83
     Math.random=()=>(seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296
   })
+  if(walking)await p.route('**/game.js',async route=>{
+    const response=await route.fetch()
+    const body=(await response.text()).replace('matchTeams(pick,pool)',
+      '[[pick,...[166,112,174,118].map(id=>heroes.find(h=>h.id===id))],[110,152,153,105,142].map(id=>heroes.find(h=>h.id===id))]')
+    await route.fulfill({response,body})
+  })
   if(sprint)await p.route('**/field.js',async route=>{
     const response=await route.fetch()
     const body=(await response.text()).replace('const exitArrow=new Image()',
@@ -51,7 +58,7 @@ async function run(browser,width,height,mode='volley'){
         g.wave=Infinity
         g.settings.autoBuy=g.settings.autoAttack=g.settings.holdSkillInfo=false
         Object.assign(p,{x:50,y:${sprint?49.4:50},hp:15000,max:15000,common:'flash',nextShop:100})
-        const a=g.heroes[1]
+        const a=g.heroes.find(h=>h.hero.id===110)
         Object.assign(a,{x:40,y:50,revealed:100,nextShop:100,ranks:[1,1,1]})
         const burst=${burst}
         // Stop launching after the first five shots or all three radial waves.
@@ -61,11 +68,18 @@ async function run(browser,width,height,mode='volley'){
           tick(30)
           if(!g.cast(a,2))throw Error('Burst')
         }
-        tick(burst?19:32)
+        tick(${walking}?29:burst?19:32)
+        if(${walking}){
+          const ally=g.heroes[1],dir={x:0,y:1}
+          Object.assign(ally,{x:48,y:48.23,nextShop:100})
+          ally.y-=3*g.walkSpeed(ally,dir)/tickRate
+          g.bot=(e,dt)=>{if(e===ally)g.walk(e,dir,dt)}
+          tick(3)
+        }
         a.volley=null
         if(${riding})Object.assign(p,{x:48,y:48,recall:g.time+6})
         else if(${sprint})p.sprintUntil=60
-        else{
+        else if(!${walking}){
           window.soldier=g.add(p.team,'minion',{x:46,y:50},5000,0,0)
           Object.assign(soldier,{hp:10,skin:'warrior0',lane:1})
         }
@@ -81,11 +95,14 @@ async function run(browser,width,height,mode='volley'){
     await route.fulfill({response,body})
   })
   await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
-  await press('#solo')
+  await press(walking?'#play':'#solo')
   await press('.roster button:has-text("'+(riding?'Wukong':'Arthur')+'")')
-  await press('#practice')
-  await press('.opponents [value="110"]')
-  await press('.practicePicker .gold')
+  if(walking)await press('.confirm button')
+  else{
+    await press('#practice')
+    await press('.opponents [value="110"]')
+    await press('.practicePicker .gold')
+  }
   await p.waitForFunction(()=>!!window.draw)
   await p.waitForLoadState('networkidle')
   if(sprint)await p.evaluate(()=>testArrow.decode())
@@ -108,7 +125,18 @@ async function run(browser,width,height,mode='volley'){
   const b=await p.locator(sprint?'#stick':'#common').boundingBox()
   const a={x:b.x+b.width/2,y:b.y+b.height/2,id:1}
   const before=await step(0)
-  if(riding){
+  if(walking){
+    // The ally crosses in time to catch the first and fourth shots.
+    assert.deepEqual(before.labels,['Volley ×3 · 0.20s'])
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/volley-walk-'+width+'.png'})
+    const first=await step(6)
+    assert.deepEqual(first.labels,['Volley ×2 · 0.03s'])
+    assert.deepEqual(first.hits,[38])
+    const last=await step(5)
+    assert.deepEqual(last.labels,[])
+    assert.deepEqual(last.hits,[38,39,42])
+    console.log(width,height,before.labels,last.hits)
+  }else if(riding){
     const status=p.locator('#status>span')
     const label=burst?'Burst ×8 · Entering · 0.10s':'Volley · Entering · 0.07s'
     assert.deepEqual(before.labels,[label])
@@ -180,7 +208,8 @@ async function run(browser,width,height,mode='volley'){
 ;(async()=>{
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
-    for(const size of webgl?[[844,390,'ride-burst'],[844,390,'burst'],[844,390,'sprint']]:
-      [[320,568,'ride'],[740,320,'ride-burst'],[740,320],[390,844,'burst'],[320,568],[740,320,'sprint'],[320,568,'sprint'],[390,844,'sprint']])await run(browser,...size)
+    for(const size of webgl?[[844,390,'walk'],[844,390,'ride-burst'],[844,390,'burst'],[844,390,'sprint']]:
+      [[740,320,'walk'],[320,568,'ride'],[740,320,'ride-burst'],
+       [740,320],[390,844,'burst'],[320,568],[740,320,'sprint'],[320,568,'sprint'],[390,844,'sprint']])await run(browser,...size)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
