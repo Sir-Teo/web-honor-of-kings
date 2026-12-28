@@ -199,7 +199,7 @@ import {smiteWindow} from './hunt-forecast.js'
 import {idleSmiteWindow,smiteBarTarget} from './smite-aim.js'
 import {leavingRange} from './lane-impact.js'
 import {attackTiming} from './attack-timing.js'
-import {unitBar,markSmiteBar,placeUnitBars,fitBossBar,campLabelX,towerLabelHeight,repairLabelHeight} from './unit-bars.js'
+import {unitBar,markSmiteBar,placeUnitBars,fitTowerBar,fitBossBar,campLabelX,towerLabelHeight,repairLabelHeight} from './unit-bars.js'
 import {fitCombatBars,captionShift} from './crowd-bars.js'
 import {healthBars,placeBars,barHeight,heroBounds,threatIcon} from './health.js'
 import {autoPurchase} from './auto-purchase.js'
@@ -3107,6 +3107,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           b.right=Math.max(b.right,b.timer.size)
         }
       }
+      if(u.kind==='tower')b.baseY=baseY
       if(u.boss||u.kind==='base')fitBossBar(b,baseY,w,h,barControls)
       if(u.kind==='base'&&baseX>=0&&baseX<=w&&baseY>0&&baseY<h&&!b.labels&&
          barControls.some(r=>r.left<b.x+b.right&&r.right>b.x-b.left&&r.top<b.y+b.below&&r.bottom>b.y-b.above))
@@ -3266,6 +3267,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         baseX-small.left,0,{gap:1,depth:1})
       if(slot)Object.assign(b,small,{x:slot.left+small.left,y:slot.top+small.above})
     }
+    for(const b of otherBars)if(b.baseY!=null)fitTowerBar(game,b,w,h,barControls,occupied)
     fitCombatBars(sorted,otherBars,occupied,barControls,strip,w,h)
     placeUnitBars(otherBars,occupied,w,h)
     if(captionSlot||captionOffset){
@@ -3287,6 +3289,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       if(timer)fx.time.timer(ctx,timer,x,b.bounds.top,reduced.matches)
       if(b.attribute)attributes.draw(ctx,b)
       if(labels){
+        const x=b.timerX??b.x
         ctx.save()
         ctx.font='bold 12px HoK';ctx.textAlign='center'
         ctx.lineWidth=3;ctx.strokeStyle='#071328';ctx.lineJoin='round'

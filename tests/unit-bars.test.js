@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {unitBars,unitParts,barSources} from '../web/assets/unit-bars.js'
-import {unitBar,markSmiteBar,placeUnitBars,fitBossBar,campLabelX} from '../web/unit-bars.js'
+import {unitBar,markSmiteBar,placeUnitBars,fitTowerBar,fitBossBar,campLabelX} from '../web/unit-bars.js'
 
 const game={time:90,player:{hp:100,team:0,x:0,y:0},settings:{},units:[],locked:()=>false}
 const measure=(x,y,props={},selection=false,threat=null)=>unitBar(game,
@@ -113,5 +113,43 @@ test('Smite swords follow the exact damage threshold and stay clear of the proje
       placeUnitBars(pile,[],320,568)
       assert.equal(pile.at(-1),b)
     }
+  }
+})
+
+test('tower timers clear the top HUD, emitter and player while retaining the guard',()=>{
+  const controls=[{left:332,right:560,top:4,bottom:32},{left:525,right:651,top:41,bottom:79}]
+  const hero={left:304,right:413,top:81,bottom:113}
+  for(const count of [0,1,2]){
+    const b=unitBar(game,{kind:'tower',hp:800,max:1200,team:1},475,16,740/9/186,82)
+    b.baseY=92
+    b.core={left:469,right:489,top:25,bottom:45}
+    if(count){
+      b.labels=Array(count)
+      b.labelHalf=41
+      b.above+=14*count+3
+    }
+    fitTowerBar(game,b,740,320,controls,[hero])
+    placeUnitBars([b],[],740,320)
+    assert.ok(Math.abs(b.x-475)<b.width/2)
+    assert.ok(b.bounds.top>=34&&b.bounds.bottom<=b.baseY-6)
+    assert.ok(b.bounds.right<controls[1].left)
+    assert.ok(b.y-b.style.top*b.scale>b.core.bottom)
+    assert.ok(b.bounds.bottom<hero.top||b.x-b.width/2>hero.right)
+    assert.equal(b.guard,b.style.guard)
+    if(count){
+      assert.ok(b.timerX+b.labelHalf<b.core.left)
+      assert.ok(b.timerX-b.labelHalf>=b.bounds.left)
+    }
+    if(count===2)assert.equal(b.scale,.32)
+  }
+})
+
+test('a tower never moves into view from outside the camera or through a full HUD',()=>{
+  for(const [y,baseY] of [[-90,-3],[22,0],[120,195],[10,80],[16,340]]){
+    const b=measure(200,y,{kind:'tower'})
+    b.baseY=baseY
+    const controls=y===10?[{left:0,top:0,right:740,bottom:100}]:[]
+    fitTowerBar(game,b,740,320,controls,[])
+    assert.deepEqual([b.x,b.y,b.scale],[200,y,.5])
   }
 })

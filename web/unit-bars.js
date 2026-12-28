@@ -1,3 +1,4 @@
+import {topSlot} from './target-info.js'
 import {unitBars,unitParts} from './assets/unit-bars.js'
 import {outsideLaneShare,outsideCampShare} from './farming.js'
 import {guarded,repairing} from './structures.js'
@@ -80,6 +81,46 @@ export function markSmiteBar(b,hit){
   b.above=Math.max(b.above,-y)
   b.below=Math.max(b.below,y+2*width)
   b.priority=0
+}
+
+// Keep a visible tower's strip, shield and Disrupt timers together at
+// the top edge. Only search when the natural anchor would be clipped.
+// Keep the tower under its strip, even if no complete group will fit.
+export function fitTowerBar(game,b,w,h,controls,occupied){
+  const {x,y,baseY,labels,labelHalf=0,core}=b
+  if(x<0||x>w||!(baseY>0&&baseY<=h)||y-b.above>h*.22)return
+  const covered=a=>a.left<x+b.right&&a.right>x-b.left&&a.top<y+b.below&&a.bottom>y-b.above
+  if(y-b.above>=2&&!controls.some(covered))return
+  const blocked=controls.concat(occupied)
+  const extra=labels?labels.length*towerLabelHeight+3:0
+  function place(plate){
+    const {left,right,above,below}=plate
+    const drift=plate.width*.4
+    const safe={left:Math.max(0,x-left-drift-3),right:Math.min(w,x+right+drift+3),
+      top:Math.max(3,y-above,(core?.bottom??0)+3-extra),bottom:baseY-6}
+    const slot=topSlot(safe,blocked,left+right,above+below,x-left,0,{depth:1})
+    if(!slot)return false
+    const center=slot.left+left
+    let timerX=center
+    // The emitter can sit beside the text even when the HP bar has
+    // room below it. Slide just the text clear of its projected rim.
+    if(labels&&core&&slot.top<core.bottom+3&&slot.top+extra>core.top-3){
+      timerX=center<=(core.left+core.right)/2?Math.min(center,core.left-labelHalf-3):
+        Math.max(center,core.right+labelHalf+3)
+      if(Math.abs(timerX-center)>plate.width*.75||timerX-labelHalf<2||timerX+labelHalf>w-2||
+        blocked.some(a=>a.top<slot.top+extra&&a.bottom>slot.top&&
+          a.left<timerX+labelHalf&&a.right>timerX-labelHalf))return false
+    }
+    Object.assign(b,plate,{x:center,y:slot.top+above,timerX,
+      left:Math.max(left,center-timerX+labelHalf),right:Math.max(right,timerX-center+labelHalf)})
+    return true
+  }
+  if(place(b)||b.scale<=.32)return
+  const small=unitBar(game,b.u,x,y,.32,b.width,b.selection,b.threat)
+  small.above+=extra
+  small.left=Math.max(small.left,labelHalf)
+  small.right=Math.max(small.right,labelHalf)
+  place(small)
 }
 
 // Tall bosses and crystals can project bars above the screen even with

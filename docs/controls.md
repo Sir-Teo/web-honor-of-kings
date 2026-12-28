@@ -399,7 +399,7 @@ Hold **Disrupt** to see which nearby tower or crystal will be fortified or disab
 
 WebGL and Canvas use five meshes and two animation clips from the APK’s ZhanSha, Xuanyun and Ruohua resources. The browser adapts the size, rotation, opacity and material offsets, using APK light textures from other effects.
 
-Disrupt shows a gold shell around a fortified tower or crystal. The structure takes no damage and recharges its next shot twice as fast while the spell lasts. A cooldown that crosses expiry finishes at normal speed. A second cast can extend the protection without replaying the opening flash. A disabled structure stops firing. Both countdowns appear above the health bar if the two effects overlap.
+Disrupt shows a gold shell around a fortified tower or crystal. The structure takes no damage and recharges its next shot twice as fast while the spell lasts. A cooldown that crosses expiry finishes at normal speed. A second cast can extend the protection without replaying the opening flash. A disabled structure stops firing. Both countdowns appear above the health bar if the two effects overlap. Near the top edge, a tower’s bar can shrink or shift to clear the score and active effects. Mouse targeting follows the displayed HP strip. On touch, use the tower attack button.
 
 WebGL and Canvas use the two shield meshes, seven emitters and material motion from `fangyutahudun_01` in 12.1.1.10. The browser adapts the emitter timing to the spell duration, samples the spark paths deterministically and uses light textures from other APK effects. The disabled structure shows the APK common skill icon because the detached `ganrao_cpmj_hjj_002` image has no confirmed match. Reduced motion keeps the shell steady and omits the burst and sparks.
 

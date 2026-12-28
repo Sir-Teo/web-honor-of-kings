@@ -11,6 +11,12 @@ async function run(){
       const errors=[]
       p.on('pageerror',e=>errors.push(e.message))
       const press=s=>touch?p.tap(s):p.click(s)
+      if(width===740)await p.route('**/health.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text()).replace('function clearBars(){',
+          '$& window.barBoxes=targets;window.pickBar=pickBar')
+        await route.fulfill({response,body})
+      })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       await press(width===740?'.roster button:has-text("Wukong")':'.roster button:has-text("Arthur")')
@@ -22,6 +28,7 @@ async function run(){
         proto.fillText=function(label,...args){
           if(this.canvas.id==='overlay'){
             labels.push(label)
+            if(label==='Fortified · 4s')window.timerTop=args[1]-12
             if(label==='Your hero'){
               const m=this.getTransform()
               window.alertAt={x:m.e/m.a,y:m.f/m.d}
@@ -158,6 +165,16 @@ async function run(){
         const box=await flight.boundingBox()
         assert.ok(box.x+box.width<600&&box.y>180&&box.y+box.height<230)
         await capture('flight')
+        await p.evaluate(()=>{tower.fortifiedUntil=g.time+4;labels.length=0})
+        await check('Fortified · 4s')
+        await check('Disabled · 10s')
+        const plate=await p.evaluate(()=>{
+          const b=barBoxes.find(b=>b.u===tower)
+          return {timerTop,bottom:b.bottom,strip:document.querySelector('#buffs').getBoundingClientRect().bottom,
+            target:pickBar((b.left+b.right)/2,(b.top+b.bottom)/2,true)?.u===tower}
+        })
+        assert.ok(plate.timerTop>plate.strip&&plate.bottom<92&&plate.target,JSON.stringify(plate))
+        await capture('timers')
         await p.evaluate(()=>step(5))
         await p.waitForFunction(()=>document.querySelector('#status>span[data-recall="broken"]')?.textContent==='Flight interrupted · Hit')
         assert.ok(await flight.isVisible())
