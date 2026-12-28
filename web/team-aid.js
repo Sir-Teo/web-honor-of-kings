@@ -430,12 +430,12 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer}={}){
     const barrier=hit.stun&&!resistsStun&&iceArmorGrant(h,at,iceReady)
     if(barrier){
       iceBarrier[0]=barrier
-      iceBarrier[1]=at+iceArmorDuration
-      iceReady=at+iceArmorCooldown
+      iceBarrier[1]=advanceTime(at,iceArmorDuration)
+      iceReady=advanceTime(at,iceArmorCooldown)
     }
     if(hit.item==='Impact'&&!resistsStun){
       if(defender===h)defender=Object.create(h)
-      defender.frozen=Math.max(defender.frozen||0,at+hit.freeze)
+      defender.frozen=Math.max(defender.frozen||0,advanceTime(at,hit.freeze))
     }
     const beforeHP=hp,missing=h.max-hp
     const before=damage
@@ -493,7 +493,7 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer}={}){
       if(hit.freeze&&!resistsStun){
         if(defender===h)defender=Object.create(h)
         event.freeze=hit.freeze
-        defender.frozen=Math.max(defender.frozen||0,at+hit.freeze)
+        defender.frozen=Math.max(defender.frozen||0,advanceTime(at,hit.freeze))
       }
     }
   }

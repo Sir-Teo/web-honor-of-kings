@@ -152,6 +152,24 @@ test('Ice Armor shows both petrification outcomes and only shades damage that is
   }
 })
 
+test('Slam can trigger petrification and Ice Armor again at the eight-second boundary',()=>{
+  const {g,u,v,hold,release,step}=practice('solo')
+  Object.assign(v,{x:u.x+2.5,y:u.y,hp:4000,max:4000})
+  g.sample=()=>true
+  g.time=37/tickRate
+  g.hurt(u,v,10,true)
+  v.iceArmor=true
+  g.time=(277-frames-1)/tickRate
+  assert.equal(hold(east).contacts.get(v).hpWithoutIce,undefined)
+  g.time=(277-frames)/tickRate
+  const hit=hold(east).contacts.get(v)
+  assert.equal(hit.hpWithoutIce,hit.remaining-400)
+  release(east)
+  step(frames)
+  assert.ok(v.petrifiedUntil>g.time)
+  assert.equal(v.hp,hit.remaining)
+})
+
 test('a spent barrier, petrification cooldown or control immunity leaves one damage estimate',()=>{
   for(const key of ['iceReady','stoneUntil','indomitable']){
     const {u,v,hold}=practice('solo')

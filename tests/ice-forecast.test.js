@@ -5,6 +5,7 @@ import {heroes} from '../web/heroes.js'
 import {shape,areaLanding} from '../web/aim.js'
 import {areaHighlights} from '../web/area-aim.js'
 import {skillRing} from '../web/skill-indicators.js'
+import {projectSequence} from '../web/team-aid.js'
 import {tickRate} from '../web/match-clock.js'
 import {dist} from '../web/kits.js'
 import {travel} from '../web/nav.js'
@@ -166,6 +167,30 @@ test('winter spends sequential shields, timed freeze and mitigation without muta
   close(hit.hpLoss,(950+340+470)/1.2-1020)
   assert.deepEqual([a.rescue,a.shield,a.frozen],[220,800,.7])
   land()
+})
+
+test('a longer stun cannot extend the Prison bonus through the first thawed tick',()=>{
+  for(const [tick,expected] of [[117,1140],[118,800]]){
+    const {g,u,a,first,step,aim}=setup(0)
+    g.time=7/tickRate
+    a.stun=5
+    const hits=[{u,at:43/tickRate,spell:true,magic:true,power:600,stun:true,freeze:2.5},
+      {u,at:tick/tickRate,spell:true,magic:true,power:800}]
+    assert.equal(projectSequence(g,a,hits)[1].hpLoss,expected)
+    assert.ok(!a.frozen)
+    assert.ok(g.cast(u,1,aim))
+    step(36)
+    assert.equal(a.prisonAt,43/tickRate)
+    assert.equal(a.prisonUntil,118/tickRate)
+    step(tick-43-9)
+    const hp=a.hp
+    assert.equal(first().hpLoss,expected)
+    assert.ok(g.cast(u,0,aim))
+    step(9)
+    assert.equal(g.time,tick/tickRate)
+    assert.ok(a.stun>g.time)
+    assert.equal(hp-a.hp,expected)
+  }
 })
 
 test('a prison already on the ground buffs only later contacts and does not inflate the label',()=>{

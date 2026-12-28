@@ -80,7 +80,7 @@ export function freezePrison(g,e){
   // The freeze bonus only starts after the prison hit. A cleanse on
   // that same hit has already removed its stun and must also prevent ice.
   if(e.stun>g.time&&!(e.indomitable>g.time)&&e.hp){
-    const end=g.time+freezeDuration*controlDuration(e,g.time)
+    const end=advanceTime(g.time,freezeDuration*controlDuration(e,g.time))
     // Keep the prison's own clock. Another stun can reset stunStart
     // and an equipment freeze can outlast the prison.
     e.prisonAt=g.time

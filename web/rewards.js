@@ -66,8 +66,8 @@ export function disable(g,u,v,end,key='stun',action){
   const barrier=key==='stun'&&end>g.time&&iceArmorGrant(v,g.time)
   if(barrier){
     v.iceBarrier=barrier
-    v.iceUntil=g.time+iceArmorDuration
-    v.iceReady=g.time+iceArmorCooldown
+    v.iceUntil=advanceTime(g.time,iceArmorDuration)
+    v.iceReady=advanceTime(g.time,iceArmorCooldown)
   }
   const before=Math.max(g.time,v.stun||0,v.silence||0)
   const event=contribute(g,u,v,100*(end-before),'control')

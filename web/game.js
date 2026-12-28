@@ -1090,7 +1090,9 @@ export class Match{
     if(u.kind==='tower')damage*=towerHitScale(v)
     const t=this.time
     if(canPetrify(u,v,t)&&this.sample([true,false])){
-      v.petrifiedUntil=t+.75*controlDuration(v,t);disable(this,u,v,v.petrifiedUntil);v.stoneUntil=t+8
+      v.petrifiedUntil=advanceTime(t,.75*controlDuration(v,t))
+      disable(this,u,v,v.petrifiedUntil)
+      v.stoneUntil=advanceTime(t,8)
     }
     const sling=slingMark(u,v,t)
     if(sling){

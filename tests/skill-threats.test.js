@@ -2,9 +2,10 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {incomingFire,incomingHits,teamAid} from '../web/team-aid.js'
+import {incomingFire,incomingHits,teamAid,projectSequence} from '../web/team-aid.js'
 import {intimidateForecast} from '../web/intimidate-forecast.js'
 import {rescueTeam} from '../web/bot-common.js'
+import {disable} from '../web/rewards.js'
 import {tickRate} from '../web/match-clock.js'
 
 const hero=id=>heroes.find(h=>h.id===id)
@@ -228,6 +229,23 @@ test('cancelled ground attacks cannot prompt intervention and a released breeze 
     assert.equal(f.damage>0,released)
     advance(32)
     close(h.taken,f.damage)
+  }
+})
+
+test('Ice Armor expires after five seconds and can trigger again exactly fifteen seconds after contact',()=>{
+  const g=new Match(hero(142)),u=g.player,h=g.heroes[5]
+  Object.assign(u,{x:50,y:50})
+  Object.assign(h,{x:52,y:50,iceArmor:true,hp:10000,max:10000,shield:0,baseDefense:null})
+  g.time=339/tickRate
+  const hits=[340,490,790].map((tick,i)=>({u,at:tick/tickRate,stun:i!==1,power:300,magic:true,spell:true}))
+  const expected=[0,300,0]
+  assert.deepEqual(projectSequence(g,h,hits).map(e=>e.hpLoss),expected)
+  for(const [i,hit] of hits.entries()){
+    g.time=hit.at
+    if(hit.stun)disable(g,u,h,g.time+.5)
+    const hp=h.hp
+    g.hurt(u,h,hit.power,true)
+    assert.equal(hp-h.hp,expected[i])
   }
 })
 
