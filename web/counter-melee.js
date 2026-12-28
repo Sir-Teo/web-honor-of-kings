@@ -3,7 +3,6 @@ import {basePower,strike} from './strikes.js'
 import {arcPower} from './melee.js'
 import {structure} from './melee-area.js'
 import {swingTargets,thunderHits} from './swing-preview.js'
-import {spearPower} from './ying.js'
 import {enhancedDamage} from './devara.js'
 import {laneContacts} from './lane-impact.js'
 import {advanceTime,tickRate} from './match-clock.js'
@@ -63,12 +62,5 @@ function spearHits(g,u,v,group,plan,ticks){
       hits.push({target,at:[advanceTime(g.time,tick/tickRate)],pass,n,source:target===v?undefined:'Spear'})
   }
   hits.sort((a,b)=>a.at[0]-b.at[0]||a.pass-b.pass)
-  let charge=u.critCharge
-  for(const hit of hits){
-    const step=criticalStep(u,hit.target,charge)
-    charge=step.charge
-    // Wildfire checks missing health after earlier weapon procs land.
-    hit.power=spearPower(u,hit.target,n,hit.pass,hit.target.max)*(step.critical?criticalMultiplier(u):1)
-  }
   return hits
 }

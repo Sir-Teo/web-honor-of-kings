@@ -113,23 +113,23 @@ export function lastHitDamage(g,v,u=g.player,hp=v.hp){
 // Incoming damage is indexed by contact, not by damage component. Keep
 // the first strike's item procs together. A later allied shot can lower
 // the next HP threshold, steal the kill, or arrive after our lethal hit.
-export function forecastDamage(g,v,u,hp,{between,defender=v,at,delay=0}={}){
+export function forecastDamage(g,v,u,hp,{between,defender=v,at,delay=0,hits}={}){
   const t=g.time
   if(!u.hp||hp<=0||v.team===u.team||v.kind!=='minion'||v.invulnerable>t||g.winner!==null)return {hp,damage:0}
   // Keep a local running balance. The first contact can put the target
   // below half HP for Siege Breaker and add a Tempest stack before the
   // weapon damage or remaining hits. Never modify a live unit to preview.
   const timeAt=i=>at?advanceTime(t,(at[i]+delay)/tickRate):t
-  let damage=0,tempest=tempestStacks(u,timeAt(0)),index=0
-  attackParts(g,u,v,hp,(power,magic,secondary,pure)=>{
+  let time=timeAt(0),damage=0,tempest=tempestStacks(u,time)
+  function apply(power,magic,secondary,pure){
     if(!power)return
     if(pure){damage+=power;return}
     const adjusted=adjustedDamage(g,u,v,power,hp-damage,tempest)
     // Captivate and Prison can expire between consecutive icicles.
-    const time=timeAt(index)
     damage+=(adjusted+frozenBonus(u,defender,time))*defenseMultiplier(u,defender,time,magic,secondary)
-  },i=>{
-    index=i
+  }
+  function begin(i){
+    if(!hits)time=timeAt(i)
     if(!between||!i)return true
     if(damage>=hp)return false
     // An execute deals exactly the remaining HP. Subtracting it from
@@ -138,7 +138,17 @@ export function forecastDamage(g,v,u,hp,{between,defender=v,at,delay=0}={}){
     if(incoming>=remaining){hp=0;return false}
     hp-=incoming
     return true
-  },()=>{tempest=gainTempest(tempest)},{timeAt})
+  }
+  if(hits){
+    let pass=0
+    for(const hit of hits){
+      if(hit.part==='basic'&&!begin(pass++))break
+      time=hit.at
+      tempest=hit.tempest
+      const power=hit.wildfire?hit.power*(2-(hp-damage)/v.max):hit.power
+      apply(power,hit.magic,hit.secondary,hit.pure)
+    }
+  }else attackParts(g,u,v,hp,apply,begin,()=>{tempest=gainTempest(tempest)},{timeAt})
   return {hp,damage}
 }
 
@@ -154,7 +164,9 @@ export function attackParts(g,u,v,hp,apply,begin,gain,{weapon=true,powerOverride
     const i=contact++
     if(!begin(i))return
     if(secondary)return apply(power,magic,true)
-    apply(power,magic,false,id===123&&u.enchant>t,primary?'basic':'strafe')
+    // A lethal primary still spends the weapon roll. Only survivors
+    // can trigger the delayed Frostbite and Dragon’s Rage hits.
+    const survived=apply(power,magic,false,id===123&&u.enchant>t,primary?'basic':'strafe')!==false
     if(primary&&u.weapons?.has(1159))gain()
     // A bow burst resolves its three shafts before its single item trigger.
     if(arrows)for(let i=1;i<arrows.length;i++)apply(arrows[i].damage,false,true,false,'shaft')
@@ -170,7 +182,7 @@ export function attackParts(g,u,v,hp,apply,begin,gain,{weapon=true,powerOverride
     }
     // A weapon roll is shared by the swing. Frostbite and Dragon’s
     // Rage check each primary hit, including later icicles and spears.
-    if(!primary||!spent)return
+    if(!primary||!spent||!survived)return
     const pool=v.buff||v.kind==='minion'?'farm':'divine'
     if(!spent[pool]){
       const amount=dragonDamage(u,v,gearTime)

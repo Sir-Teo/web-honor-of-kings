@@ -1,6 +1,8 @@
 import {barrageReady,barrageRounds} from './luban.js'
 import {steerBefore} from './ground-danger.js'
 import {canSweep,swingPlan} from './swing-preview.js'
+import {criticalStep,criticalMultiplier} from './attack-limits.js'
+import {spearPower} from './ying.js'
 import {meleeHits} from './counter-melee.js'
 import {attackContacts,piercing,weaponContact} from './attack-contacts.js'
 import {counterWitnessed} from './countersiege.js'
@@ -55,18 +57,23 @@ function splashes(g,u,contact,tempest,add,include){
   }
 }
 
+function farmDamage(g,v,hit,hp){
+  const {u,at,magic,secondary,tempest}=hit
+  if(v.invulnerable>at||!magic&&v.immune>at)return 0
+  const scene={time:at,paths:g.paths,defenses:g.defenses,heroes:g.heroes}
+  const power=hit.power*bossMultiplier(u,v,at)*(hit.wildfire?2-hp/v.max:1)
+  return hit.pure?power:(adjustedDamage(scene,u,v,power,hp,tempest)+frozenBonus(u,v,at))*
+    defenseMultiplier(u,v,at,magic,secondary)
+}
+
 // Minions and monsters cannot reflect. Their health still limits how
 // much lifesteal can save the attacker from an indirect return.
 export function farmHits(g,v,hits){
   let hp=v.hp
   const events=[]
   for(const hit of hits){
-    const {u,at,magic,secondary,tempest}=hit
-    if(v.invulnerable>at||!magic&&v.immune>at)continue
-    const scene={time:at,paths:g.paths,defenses:g.defenses,heroes:g.heroes}
-    const power=hit.power*bossMultiplier(u,v,at)*(hit.wildfire?2-hp/v.max:1)
-    const damage=hit.pure?power:(adjustedDamage(scene,u,v,power,hp,tempest)+frozenBonus(u,v,at))*
-      defenseMultiplier(u,v,at,magic,secondary)
+    const damage=farmDamage(g,v,hit,hp)
+    if(!damage)continue
     const hpLoss=Math.min(damage,hp)
     hp-=hpLoss
     events.push({hit,damage,hpLoss,hp})
@@ -89,7 +96,7 @@ export function attackHits(g,u,v,d,include){
   }
   let tempest=tempestStacks(u,contacts[0]?.at[0]??t)
   // Spear passes visit the group in contact order across separate calls.
-  const spear=plan?.kind==='spear'?{}:undefined
+  const spear=plan?.kind==='spear'?{spent:{},remaining:new Map(),charge:u.critCharge}:null
   for(const contact of contacts){
     const {target,at:times}=contact
     if(target.kind==='tower'||target.kind==='base')continue
@@ -102,7 +109,17 @@ export function attackHits(g,u,v,d,include){
       continue
     }
     if(contact.slam&&target.shroud>at)continue
-    const spent=spear&&!basicBlocked(u,target,at)&&!g.practice?.guard.has(target)?spear:undefined
+    // The first pass can kill a soldier. Skip its later turns before
+    // spending another critical step or an item that just came ready.
+    let powerOverride=contact.power,spent
+    if(spear){
+      if(spear.remaining.get(target)<=0)continue
+      const step=criticalStep(u,target,spear.charge)
+      spear.charge=step.charge
+      // Wildfire applies the missing-health factor during mitigation.
+      powerOverride=spearPower(u,target,contact.n,contact.pass,target.max)*(step.critical?criticalMultiplier(u):1)
+      if(!basicBlocked(u,target,at)&&!g.practice?.guard.has(target))spent=spear.spent
+    }
     attackParts(g,u,target,target.hp,(power,magic,secondary,pure,part)=>{
       if(!power)return
       if(part&&u.hero.id===123)pure=u.enchant>at
@@ -114,11 +131,17 @@ export function attackHits(g,u,v,d,include){
         if(contact.slam)hit.stun=true
       }
       add(target,hit)
+      if(spear&&!target.hero&&spent){
+        const hp=spear.remaining.get(target)??target.hp
+        const remaining=hp-farmDamage(g,target,hit,hp)
+        spear.remaining.set(target,remaining)
+        return remaining>0
+      }
     },i=>{
       at=times[i]
       return at!=null
     },()=>{tempest=gainTempest(tempest)},{
-      weapon:contact===roll,powerOverride:contact.power,timeAt:i=>times[i],spent
+      weapon:contact===roll,powerOverride,timeAt:i=>times[i],spent
     })
     if(contact===roll&&spreadsOnHit(u,t))splashes(g,u,contact,tempest,add,include)
   }

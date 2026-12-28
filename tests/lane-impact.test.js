@@ -648,3 +648,90 @@ test('one Frostbite is shared across a group caught by the second spear pass',()
   for(let i=0;i<=at.at(-1);i++)g.tick(1/tickRate)
   for(const [i,v] of [m,other].entries())assert.ok(Math.abs(v.max-v.hp-expected[i])<1e-6)
 })
+
+test('Last Hit chooses the spear recipient even when another soldier has less HP',()=>{
+  const {g,u,m,d,minion}=setup(538),other=minion()
+  u.gold=5000
+  assert.ok(purchase(u,indexOf(1128)))
+  Object.assign(u,{stacks:1,willUntil:5})
+  u.frostbiteReady=laneContacts(g,u,m,d).at[1]/tickRate
+  m.hp=660
+  other.hp=590
+  other.x-=1
+  const before=JSON.stringify([u,m,other])
+  assert.equal(lastHitHint(g,other),false)
+  assert.equal(lastHitHint(g,m),true)
+  assert.equal(g.auxiliaryTarget('minion'),m)
+  g.input.hover=other
+  assert.equal(g.auxiliaryTarget('minion'),other)
+  g.input.hover=null
+  assert.equal(JSON.stringify([u,m,other]),before)
+  u.next=.8
+  assert.equal(lastHitHint(g,other),false)
+  u.next=0
+  g.attack(u,g.auxiliaryTarget('minion',u.range,0))
+  for(let i=0;i<26;i++)g.tick(1/tickRate)
+  assert.equal(m.hp,0)
+  assert.ok(other.hp>0)
+})
+
+test('all spear forms share item triggers and critical steps in visible contact order',()=>{
+  for(const n of [1,2,3])for(const item of [1128,1234,1534,1728,1134,1133,1159]){
+    const {g,u,m,minion}=setup(538),other=minion()
+    // The earlier spawn receives the strip first. Wildfire travels
+    // far enough to reach the nearer second spawn a tick earlier.
+    if(n===3)m.x+=4
+    other.x-=1.5
+    u.gold=5000
+    assert.ok(purchase(u,indexOf(item)))
+    Object.assign(u,{stacks:n,willUntil:5,critCharge:50})
+    if(item===1134)armSword(u,0)
+    const {at}=laneContacts(g,u,m,m.x-u.x)
+    if(item===1128||item===1234)u.frostbiteReady=(at[1]||0)/tickRate
+    const forecast=[m,other].map(v=>laneForecast(g,u,v,v.x-u.x).damage)
+    g.attack(u,m)
+    for(let i=0;i<=at.at(-1)+1;i++)g.tick(1/tickRate)
+    for(const [i,v] of [m,other].entries())
+      assert.ok(Math.abs(v.max-v.hp-forecast[i])<1e-6,[n,item,i,forecast[i],v.max-v.hp].join(' '))
+  }
+})
+
+test('a fallen soldier cannot spend Frostbite or a critical step on later passes',()=>{
+  for(const n of [1,2,3]){
+    const {g,u,m,minion}=setup(538),other=minion()
+    u.gold=8000
+    assert.ok(purchase(u,indexOf(1128)))
+    assert.ok(purchase(u,indexOf(1133)))
+    Object.assign(u,{stacks:n,willUntil:5,critCharge:50})
+    m.hp=1
+    m.x-=1
+    if(n===3)other.x+=4
+    const d=other.x-u.x
+    u.frostbiteReady=(laneContacts(g,u,m,m.x-u.x).at[1]||0)/tickRate
+    const {damage}=laneForecast(g,u,other,d)
+    const {at}=laneContacts(g,u,other,d)
+    g.attack(u,other)
+    for(let i=0;i<=at.at(-1)+1;i++)g.tick(1/tickRate)
+    assert.equal(m.hp,0)
+    assert.ok(Math.abs(other.max-other.hp-damage)<1e-6,[n,other.max-other.hp,damage].join(' '))
+  }
+})
+
+test('a hidden, protected or off-axis bystander cannot take a forecasted Frostbite',()=>{
+  const {g,u,m,d}=setup(538)
+  u.gold=5000
+  assert.ok(purchase(u,indexOf(1128)))
+  Object.assign(u,{stacks:2,willUntil:5})
+  const hit=()=>laneForecast(g,u,m,d).damage
+  const full=hit(),enemy=g.heroes[5]
+  Object.assign(enemy,{x:u.x+1,y:u.y,hp:5000,invulnerable:0,hiddenUntil:5})
+  assert.ok(g.concealed(enemy,u.team))
+  assert.equal(hit(),full)
+  enemy.hiddenUntil=0
+  enemy.immune=5
+  assert.equal(hit(),full)
+  enemy.immune=0
+  assert.ok(hit()<full)
+  enemy.y+=1.501
+  assert.equal(hit(),full)
+})

@@ -3,6 +3,7 @@ import {frozenBonus} from './common.js'
 import {staffWindup,advanceExecutes,advanceFrames} from './wukong.js'
 import {whirlContacts} from './whirl-contacts.js'
 import {activeField,cudgelContact,nextScan,scanEnd} from './pulse-fields.js'
+import {attackHits} from './counter-contacts.js'
 import {laneSwing} from './lane-swings.js'
 import {dashContact} from './dash-contacts.js'
 import {cleaveTime} from './dian-motion.js'
@@ -100,6 +101,24 @@ function phase(u,contacts){
   }
 }
 
+// All three of Ying's spear forms can reach several targets. Use
+// the same visible group, critical meter and item order as reflection.
+function laneDamage(g,u,m,hp,options){
+  if(u.hero.id===538&&spearCount(u,g.time)&&hp>0){
+    let scene=g
+    if(options?.delay){
+      scene=Object.create(g)
+      scene.time=advanceTime(g.time,options.delay/tickRate)
+    }
+    if(spearCount(u,scene.time)){
+      const {targets}=attackHits(scene,u,m,dist(u,m),()=>false)
+      const hits=targets.get(m)
+      if(hits)return forecastDamage(g,m,u,hp,{...options,hits})
+    }
+  }
+  return forecastDamage(g,m,u,hp,options)
+}
+
 // Resolve incoming damage in contact order. Siege Breaker checks HP on
 // each shaft, including when our own previous strike crossed half health.
 function project(g,u,m,at,shots,delay,windup=g){
@@ -137,7 +156,7 @@ function project(g,u,m,at,shots,delay,windup=g){
     return total
   }
   const hp=m.hp-incoming(0,m.hp)
-  return forecastDamage(windup,m,u,hp,{between:incoming,defender,at,delay})
+  return laneDamage(windup,u,m,hp,{between:incoming,defender,at,delay})
 }
 
 const trackedSwing=s=>s.meleeAt!=null&&s.u.hero!=null
@@ -265,7 +284,7 @@ export function laneForecast(g,u,m,d,start=0,previews){
     const t=windup.time
     if(m.captivated>t||u.hero.id===152&&m.frozen>t||u.frostbiteReady>t||u.blowReady>t||
       u.echoReady>t||u.master?.until>t||u.excaliburUntil>t||u.tempestUntil>t)contacts??=laneContacts(windup,u,m,d)
-    const {damage}=forecastDamage(windup,m,u,m.hp,contacts)
+    const {damage}=laneDamage(windup,u,m,m.hp,contacts)
     return {hp:m.hp,damage,wait:false}
   }
   shots.sort((a,b)=>a.n-b.n||a.order-b.order||a.seq-b.seq)
@@ -364,22 +383,26 @@ export function lastHitHint(g,m,previews){
   const u=g.player
   if(!u.hp||m.kind!=='minion'||m.team===u.team||!m.hp||m.teleportGuards||m.immune>g.time||m.untargetableUntil>g.time)return false
   const hit=forecast(g,m,1,previews)
-  return hit?!hit.reach?.escape&&hit.hp>0&&hit.hp<=hit.damage:m.hp<=lastHitDamage(g,m)
+  if(hit)return !hit.reach?.escape&&hit.hp>0&&hit.hp<=hit.damage
+  // Keep the white threshold consistent while waiting for recovery.
+  if(u.hero.id===538&&spearCount(u,g.time))return m.hp<=laneDamage(g,u,m,m.hp).damage
+  return m.hp<=lastHitDamage(g,m)
 }
 
 // Reconsider a minion lost to allied fire, movement or Teleport.
 // Never chase a substitute or change manual aim.
 export function survivingLastHit(g,chosen,r,lead,previews){
   const u=g.player
+  const spear=u.hero.id===538&&spearCount(u,g.time)
   if(!chosen.teleportGuards){
-    if(!checkReach(u,chosen)&&
+    if(!spear&&!checkReach(u,chosen)&&
        !g.shots.some(s=>(s.v===chosen||trackedSwing(s))&&s.u.team===u.team&&!s.done)&&
        !g.queue.some(job=>job.fn.meteor?.target===chosen&&job.u.team===u.team)&&
        !g.heroes.some(a=>movingCast(a,u.team))&&
        !g.pulseFields.some(f=>releasedField(f,u.team))&&
        !pendingLaneSpells(g,u.team,chosen)&&!pendingBlades(g,u.team))return chosen
     const hit=forecast(g,chosen,lead,previews)
-    if(!hit||hit.hp>0&&!hit.reach?.escape)return chosen
+    if(!hit||hit.hp>0&&!hit.reach?.escape&&(!spear||hit.hp<=hit.damage))return chosen
   }
   let best,distance=Infinity
   for(const m of g.units){
