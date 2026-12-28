@@ -74,6 +74,8 @@ Destroyed towers disappear from targeting immediately. In WebGL the tower tips a
 
 A red or blue shield beside a tower or crystal’s health bar means the structure takes 55% less damage until an attacking minion enters range. The marks on outer tower bars show the remaining quarter-health thresholds for temporary shields during the first four minutes. Both the shield emblems and the marks use the APK’s battle health atlas.
 
+When **Disabled** or **Fortified** is active, the tower timer and health bar move together to clear nearby hero bars and controls. On a crowded phone screen, look just below the tower for the compact bar. The shield can switch sides to clear the target portraits.
+
 When a friendly tower or crystal comes under fire, tap **Defend** or press **Shift+I** to rally nearby teammates. The browser shows the structure’s current HP and shares the minimap cooldown. Kill and objective banners take precedence. The shortcut never sends a fallback signal when the warning has expired. Defenders try to clear minions in the firing ring before chasing enemy heroes. Removing the last covering minion restores the structure’s damage reduction.
 
 Scout an allied wave’s lead minion or the enemy structure ahead of it. When the wave is within four seconds of firing range, the minimap traces the approach in mint green. Tap **Attack** or press **Shift+I** to call the push. You have 1.5 seconds after lifting your finger while the same minion and target remain eligible. A [teammate with Teleport](teamplay.md#signals-and-chat) can wait for the wave before joining.

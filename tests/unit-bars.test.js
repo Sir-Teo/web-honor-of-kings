@@ -144,6 +144,50 @@ test('tower timers clear the top HUD, emitter and player while retaining the gua
   }
 })
 
+test('a timed tower clears the damage badge, signal column and hero bars on a narrow phone',()=>{
+  const guard=[...unitBars.tower.guard]
+  for(const mirror of [false,true])for(const count of [1,2]){
+    const rect=(x1,y1,x2,y2)=>({left:mirror?320-x2:x1,right:mirror?320-x1:x2,top:y1,bottom:y2})
+    const controls=[rect(100,51,232,89),rect(170,100,278,132),rect(282,54,314,162),
+      rect(282,168,314,200),rect(281,209,314,242)]
+    const heroes=[rect(104,199,196,227),rect(196,137,288,165)]
+    const x=mirror?77:243
+    const b=unitBar(game,{kind:'tower',hp:800,max:1200,team:1},x,135,.374,82)
+    b.core=rect(237,144,254,161)
+    b.baseY=201
+    b.labels=Array(count)
+    b.labelHalf=37
+    b.above+=14*count+3
+    fitTowerBar(game,b,320,568,controls,heroes)
+    placeUnitBars([b],[],320,568)
+    const a=b.bounds
+    assert.equal(b.scale,.32)
+    assert.deepEqual(b.guard,mirror?guard:[-guard[0],guard[1],guard[2]])
+    assert.ok(Math.abs(b.x-x)<b.width/4)
+    assert.ok(a.top>b.baseY&&a.bottom<b.baseY+2*(b.above+b.below))
+    assert.ok(a.left<=b.x-b.labelHalf&&a.right>=b.x+b.labelHalf)
+    for(const r of [...controls,...heroes,b.core])
+      assert.ok(a.bottom<r.top||a.top>r.bottom||a.left>r.right||a.right<r.left)
+    assert.deepEqual(unitBars.tower.guard,guard)
+  }
+})
+
+test('two active tower timers can lift a full row above a hero without an overlapping control',()=>{
+  const hero={left:70,right:250,top:200,bottom:228}
+  const b=unitBar(game,{kind:'tower',hp:800,max:1200,team:1},160,235,.374,82)
+  b.baseY=301
+  b.core={left:154,right:171,top:244,bottom:261}
+  b.labels=Array(2)
+  b.labelHalf=37
+  b.above+=31
+  fitTowerBar(game,b,320,568,[],[hero])
+  placeUnitBars([b],[],320,568)
+  assert.ok(b.bounds.bottom<hero.top)
+  assert.ok(b.bounds.top>=3)
+  assert.equal(b.x,160)
+  assert.equal(b.scale,.374)
+})
+
 test('a tower never moves into view from outside the camera or through a full HUD',()=>{
   for(const [y,baseY] of [[-90,-3],[22,0],[120,195],[10,80],[16,340]]){
     const b=measure(200,y,{kind:'tower'})

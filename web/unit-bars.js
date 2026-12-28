@@ -116,7 +116,8 @@ export function fitTowerBar(game,b,w,h,controls,occupied,spare){
   if(outside&&(!b.body||b.body.left>=w||b.body.right<=0))return
   const edge=x-b.left<2||x+b.right>w-2
   const covered=a=>a.left<x+b.right&&a.right>x-b.left&&a.top<y+b.below&&a.bottom>y-b.above
-  const overlap=controls.some(covered)
+  // A live Disrupt timer must also clear nearby hero health bars.
+  const overlap=controls.some(covered)||labels&&occupied.some(covered)
   if(!edge&&y-b.above>=2&&!overlap)return
   const blocked=controls.concat(occupied)
   const extra=labels?labels.length*towerLabelHeight+3:0
@@ -131,14 +132,15 @@ export function fitTowerBar(game,b,w,h,controls,occupied,spare){
   // At a clipped edge allow up to one tower height of clearance,
   // only while the tower itself still projects into the viewport.
   if(y-b.above>h*.22){
-    const lift=edge?Math.min(80,baseY-y):40
+    const row=labels?Math.max(40,b.above+b.below+3):40
+    const lift=edge?Math.min(80,baseY-y):row
     if(overlap&&!b.timer&&lift>0){
       const reverse=blocked.map(a=>({left:a.left,right:a.right,top:-a.bottom,bottom:-a.top}))
       const fit=plate=>sidePlate(b,plate,w,h,reverse,edge?plate.left+plate.right:plate.width*.4,lift)
       if(!outside&&fit(b))return
       if((outside||b.scale>.32)&&fit(compact()))return
     }
-    if(!edge)return
+    if(!edge&&!labels)return
   }
   if(edge&&!b.timer){
     const avoids=core?blocked.concat(core):blocked
@@ -174,7 +176,7 @@ export function fitTowerBar(game,b,w,h,controls,occupied,spare){
   if(b.scale>.32&&place(small))return
   // The score and Cancel can leave less than one row below the
   // emitter. Fit the compact frame beside it, with the guard outside.
-  if(!core||labels||b.repair||b.timer||baseY<=core.top)return
+  if(!core||b.repair||b.timer||baseY<=core.top)return
   const avoids=blocked.filter(a=>a!==spare)
   avoids.push(core)
   const {above,below,width}=small
@@ -197,10 +199,18 @@ export function fitTowerBar(game,b,w,h,controls,occupied,spare){
   // A live alert can fill the entire space above a short tower.
   // Try one row just below its feet, still centered over the tower.
   const height=above+below,drift=width/4
-  const safe={left:Math.max(0,x-left-drift),right:Math.min(w,x+right+drift),
-    top:baseY+6,bottom:Math.min(h-3,baseY+height*2)}
-  const slot=topSlot(safe,blocked,left+right,height,x-left,0,{depth:1})
-  if(slot)Object.assign(b,small,{x:slot.left+left,y:slot.top+above})
+  function beneath(left,right,shield){
+    const safe={left:Math.max(0,x-left-drift),right:Math.min(w,x+right+drift),
+      top:baseY+6,bottom:Math.min(h-3,baseY+height*2)}
+    const slot=topSlot(safe,blocked,left+right,height,x-left,0,{depth:1})
+    if(!slot)return false
+    Object.assign(b,small,{x:slot.left+left,y:slot.top+above,left,right,guard:shield})
+    return true
+  }
+  // Timers can extend below the team signal column into the portrait
+  // row. Keep the shield on the field side when that saves the group.
+  if(labels&&flipped&&x>w/2&&beneath(right,left,flipped))return
+  if(!beneath(left,right,guard)&&labels&&flipped&&x<=w/2)beneath(right,left,flipped)
 }
 
 // Tall bosses and crystals can project bars above the screen even with

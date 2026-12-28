@@ -19,9 +19,9 @@ async function check(browser,width,height,webgl){
         g.bot=(v,dt)=>{if(v===window.cover)run(v,dt)}
         const pen=CanvasRenderingContext2D.prototype,{fillText,drawImage}=pen
         pen.fillText=function(text,x,y,...args){
-          if(/^(Last minion|Tower fires in|Tower shot incoming)/.test(text)){
+          if(/^(Fortified|Last minion|Tower fires in|Tower shot incoming)/.test(text)){
             const half=this.measureText(text).width/2
-            window.labels.push({text,left:x-half,right:x+half})
+            window.labels.push({text,left:x-half,right:x+half,top:y-12,bottom:y+3})
           }
           return fillText.call(this,text,x,y,...args)
         }
@@ -71,7 +71,7 @@ async function check(browser,width,height,webgl){
   // A change in pursuit during the charge can save the last soldier.
   await p.evaluate(()=>turn(-1))
   const chase=await step(2)
-  assert.ok(!chase.labels.length&&!chase.exitArrow)
+  assert.ok(chase.labels.every(l=>l.text.startsWith('Fortified'))&&!chase.exitArrow)
   await snap('chase')
   await p.evaluate(()=>turn(1))
   const back=await step(3)
@@ -82,6 +82,16 @@ async function check(browser,width,height,webgl){
   const fired=await step(1)
   assert.ok(fired.labels.some(l=>l.text==='Tower shot incoming'))
   assert.ok(!fired.labels.some(l=>l.text.startsWith('Last minion')))
+  if(width===320){
+    // The first hit removes the covering soldier and gives the hero
+    // a damage penalty. Both the badge and the tower timer must fit.
+    const timer=fired.labels.find(l=>l.text.startsWith('Fortified'))
+    const badge=await p.locator('#buffs').boundingBox()
+    assert.ok(timer&&badge?.height)
+    assert.ok(timer.left>=0&&timer.right<=width)
+    assert.ok(timer.top>badge.y+badge.height||timer.bottom<badge.y||
+      timer.left>badge.x+badge.width||timer.right<badge.x)
+  }
   await snap('fired')
   assert.deepEqual(errors,[])
   console.log(width,height,webgl?'WebGL':'Canvas','Moving cover, exit arrow and incoming shot passed')
