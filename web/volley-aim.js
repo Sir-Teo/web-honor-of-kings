@@ -169,9 +169,11 @@ function walkCaster(g,caster,move,at,start){
 
 // Count one spread in launch order, including arrows already in flight.
 // Burst ends this read immediately. Its radial arrows have a different box.
-function windowFor(g,u,hidden){
+function windowFor(g,u,hidden,flash){
   const {time:t,input:i}=g,spec=shape(u.hero,2),q=i.bufferedSkill
-  if(i.preview||q){
+  if(flash){
+    if(!u.volley?.left||q?.follow==='burst')return
+  }else if(i.preview||q){
     if(u.volley||u.teleport||u.recall||!u.ranks[2]||u.cd[2]>t||u.mana<u.hero.cost[2])return
     if(i.preview?i.shape!==spec:q.i!==2||q.life!==u.life||q.until<t||q.follow)return
     const delay=skillDelay(g,2)
@@ -197,7 +199,7 @@ function windowFor(g,u,hidden){
     return {spec,slot:2,start,direction,target:i.preview?i.castTarget:assist,power:garudaDamage(u,2),
       live:false,arrows:[],first:0,count:volleyPattern}
   }
-  if(i.aiming)return
+  if(i.aiming&&!flash)return
   const volley=u.volley
   if(!volley&&!(u.wingFinish+forwardArrow.distance/forwardArrow.speed>t))return
   if(volley&&volley.life!==u.life)return
@@ -274,7 +276,7 @@ function predict(g,hidden,plan,flash){
   const firstStep=plan.beforeWalk?0:1,move=steeringInput(g),once=singleStep(g)
   const march=troops.length?marchPreview(g,troops,u.team,ticks):null
   const frame={time:t,units},caster=Object.create(u)
-  if(dread&&flash){caster.x=flash.x;caster.y=flash.y}
+  if(flash){caster.x=flash.x;caster.y=flash.y}
   let next=first,radial=0,possibleHits=0,effect
   for(let n=firstStep;n<=ticks&&(radial<ammo||arrows.length||next<end);n++){
     const at=frame.time=advanceTime(t,n*dt)
@@ -293,7 +295,11 @@ function predict(g,hidden,plan,flash){
       if(release>at+1e-8)break
       arrows.push(volleyArrow(u,caster,burstDirection(radial++,ammo),Math.min(at,release),true))
     }
-    const due=Math.min(end,volleyDue(at-start))
+    // The first launch after Flash may fall just outside this spread
+    // when all 15 arrows are airborne. Keep the lane visible on that tick.
+    const released=volleyDue(at-start)
+    if(flash&&!dread&&!plan.launch&&released>first)plan.launch={x:caster.x,y:caster.y}
+    const due=Math.min(end,released)
     while(next<due){
       const release=Math.min(at,start+volleyRelease(next))
       arrows.push(volleyArrow(u,caster,volleyDirection(direction,next++),release))
@@ -398,8 +404,11 @@ function burstGuide(plan,{units,effect}){
 export function volleyGuide(g,hidden,flash){
   const {player:u,input:i}=g
   if(u.hero.id!==110||!u.hp||g.botPlayer||g.replay||g.winner!=null||i.cancel||i.castError)return
-  const plan=burstWindow(g,u,flash)??windowFor(g,u,hidden)
+  if(flash&&(!i.preview||u.common!=='flash'||i.shape!==shape(u.hero,3,'flash')))return
+  const plan=burstWindow(g,u,flash)??windowFor(g,u,hidden,flash)
   if(!plan)return
+  if(flash)plan.slot=3
+  const inFlight=plan.arrows.length
   const projected=predict(g,hidden,plan,flash)
   if(plan.spec===burst)return burstGuide(plan,projected)
   const {units}=projected,{count}=plan
@@ -418,13 +427,15 @@ export function volleyGuide(g,hidden,flash){
     details.push(target.hero.name+' · '+mark.label)
     if(Math.hypot(point.x-target.x,point.y-target.y)>.05)trails.push({target,p:point,inside:true})
   }
-  if(plan.live&&!contacts.size)return
+  if(plan.live&&!contacts.size&&!flash)return
   if(heroes>1&&g.settings.groupAim){
     const main=contacts.get(plan.target)
     if(main&&!main.protection)main.color='#ffda72'
   }
-  const window='Next '+count+(count===1?' arrow':' arrows')
+  const airborne=flash&&inFlight===count
+  const window=airborne?count+' in flight':'Next '+count+(count===1?' arrow':' arrows')
   const hint=window+' · '+landed+(landed===1?' hit':' hits')+(heroes>1?' · '+heroes+' heroes':'')
   const summary=contacts.size===1&&details.length&&landed?window:hint
+  if(flash&&inFlight&&!airborne)details.unshift(inFlight+' in flight · '+(count-inFlight)+' after Flash')
   return {plan,contacts,trails,hint,description:[summary,...details].join(' · ')}
 }

@@ -2952,6 +2952,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       spec===shape(player.hero,3,'cleanse')&&!game.replay&&canUseCommon(game,player)?purifyBlast(game,player):null
     const finishers=executeAim??(smiteAim?.target.hero?[smiteAim]:null)
     const finish=finishers&&finishGuide(game,finishers)
+    if(flashPoint&&player.hero.id===110&&blastAim?.plan.launch){
+      const {launch,spec,direction}=blastAim.plan
+      ctx.save()
+      ctx.globalAlpha=.65
+      drawAim(ctx,screen(launch),s,aspect,spec,direction,player)
+      ctx.restore()
+    }
     const dread=blastAim?.plan.spec===burst&&blastAim.plan
     if(aim&&!game.input.cancel&&game.input.shape===burst){
       ctx.save()

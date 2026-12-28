@@ -161,6 +161,108 @@ test('Moving through the opening shifts successive launches and Burst retires th
   assert.equal(view(),undefined)
 })
 
+function aimFlash({g,u,i}){
+  const aim={x:0,y:1}
+  Object.assign(i,{shape:shape(u.hero,3,'flash'),preview:aim,aiming:true})
+  const landing=flashLanding(u,aim)
+  const held=(hidden=new Set())=>volleyGuide(g,hidden,landing)
+  const release=()=>{
+    Object.assign(i,{preview:null,aiming:false})
+    assert.ok(g.useCommon(u,aim))
+  }
+  return {landing,held,release}
+}
+
+test('Flash splits a live spread across two lanes without turning or moving airborne arrows',()=>{
+  const scene=practice(true),{u,v,b,c,g,step,cast,record,view}=scene
+  u.common='flash'
+  Object.assign(b,{x:v.x,y:v.y+4})
+  c.y+=10
+  cast()
+  const actual=record()
+  step(27)
+  const before=g.feathers.map(p=>[p.x,p.y,p.left])
+  assert.equal(before.length,2)
+  const {landing,held,release}=aimFlash(scene)
+  const forecast=held()
+  assert.equal(forecast.plan.slot,3)
+  assert.deepEqual(forecast.plan.launch,{x:landing.x,y:landing.y})
+  assert.match(forecast.description,/2 in flight · 13 after Flash/)
+  assert.equal(forecast.contacts.get(v).count,2)
+  assert.equal(forecast.contacts.get(b).count,13)
+  assert.equal(held(new Set([b])).hint,'Next 15 arrows · 2 hits')
+  assert.equal(u.y,50)
+  assert.deepEqual(g.feathers.map(p=>[p.x,p.y,p.left]),before)
+  release()
+  assert.equal(u.face.y,1)
+  assert.equal(u.volley.direction.x,1)
+  const live=view()
+  assert.equal(live.plan.slot,2)
+  step(36)
+  for(const target of [v,b]){
+    const predicted=ticks(forecast.contacts.get(target))
+    assert.deepEqual(ticks(live.contacts.get(target)),predicted)
+    assert.deepEqual(actual.get(target),predicted)
+  }
+})
+
+test('Flash uses the shortened landing and samples steering up to the first launch',()=>{
+  for(const steer of [false,true]){
+    const scene=practice(),{u,v,i,cast,step,record}=scene
+    Object.assign(u,{common:'flash',x:50,y:53})
+    Object.assign(v,{x:56,y:56})
+    cast()
+    const actual=record()
+    step(16)
+    if(steer)i.move={x:0,y:-1}
+    const {landing,held,release}=aimFlash(scene)
+    assert.equal(landing.y,56)
+    const forecast=held(),predicted=ticks(forecast.contacts.get(v))
+    assert.ok(steer?predicted.length<15:predicted.length===15)
+    assert.equal(forecast.plan.launch.y<landing.y,steer)
+    release()
+    step(9)
+    assert.deepEqual(forecast.plan.launch,{x:u.x,y:u.y})
+    step(40)
+    assert.deepEqual(actual.get(v)??[],predicted)
+  }
+})
+
+test('The next lane stays visible when all 15 arrows are already airborne',()=>{
+  const scene=practice(),{u,v,cast,step}=scene
+  u.common='flash'
+  v.y+=4
+  cast()
+  step(47)
+  const {held,landing}=aimFlash(scene)
+  for(const n of [47,48,49]){
+    const forecast=held()
+    assert.deepEqual(forecast.plan.launch,{x:landing.x,y:landing.y})
+    assert.equal(forecast.hint,n===48?'15 in flight · 0 hits':'Next 15 arrows · 1 hit')
+    step(1)
+  }
+})
+
+test('Flash reports a miss but drops canceled, invalid, stale and completed casts',()=>{
+  const scene=practice(),{u,i,view,cast,step}=scene
+  u.common='flash'
+  cast()
+  assert.equal(view().contacts.size,1)
+  const {held}=aimFlash(scene)
+  assert.equal(held().hint,'Next 15 arrows · 0 hits')
+  assert.equal(view(),undefined)
+  for(const [obj,key,value] of [[i,'cancel',true],[i,'castError',true],[i,'shape',burst],
+    [i,'bufferedSkill',{follow:'burst'}],[u,'life',u.life+1]]){
+    const original=obj[key]
+    obj[key]=value
+    assert.equal(held(),undefined)
+    obj[key]=original
+  }
+  step(159)
+  assert.equal(u.volley.left,0)
+  assert.equal(held(),undefined)
+})
+
 test('The final window counts only remaining arrows and follows the last flight past wing closure',()=>{
   const {u,v,view,step,cast}=practice()
   v.x=59.5
@@ -303,6 +405,7 @@ test('Flash changes the next Dread center and the guide does not move the caster
   const before=u.x,landing=flashLanding(u,east)
   Object.assign(i,{shape:shape(u.hero,3,'flash'),preview:east})
   const projected=volleyGuide(g,new Set(),landing)
+  assert.equal(projected.plan.slot,3)
   assert.equal(projected.plan.center.x,landing.x)
   assert.ok(projected.contacts.get(v)?.fear)
   assert.equal(u.x,before)
