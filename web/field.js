@@ -1210,7 +1210,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         ctx.restore()
       }else ring(cx,cy,r,'#ff675c',2)
     }
-    return (rocket?'Cannon':'Arrow')+(direct?'':' splash')+' · '+impactCountdown(hit.at,game.time)
+    let entering=false
+    if(hit.walker){
+      entering=direct?Math.abs((player.x-shot.x)*shot.dy-(player.y-shot.y)*shot.dx)>shape.radius+1e-8:
+        dist(player,center)>radius
+      drawStride(ctx,screen,s,player,hit.walker,false)
+    }
+    return (rocket?'Cannon':'Arrow')+(direct?'':' splash')+(entering?' · Entering':'')+' · '+impactCountdown(hit.at,game.time)
   }
   // The solid ring is the next pulse. The dashed ring marks the last
   // damaging position, before the tail of the particle fades away.
@@ -1406,6 +1412,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       if(active&&warn&&(changed||aiming||defenseCache.aiming))defenseCache.tower=towerDanger(game,flashPoint,leap)
       if(active&&warn&&changed){
         if(hasYu)defenseCache.vault=vaultWarning(game)
+        if(game.rockets.length||game.sunArrows.length)defenseCache.shot=shotWarning(game)
         if(game.warnings.length)defenseCache.ground=groundWarning(game,flashPoint)
         if(game.pulseFields.length)defenseCache.field=fieldWarning(game,flashPoint)
         defenseCache.mx=move.x;defenseCache.my=move.y;defenseCache.attack=attack;defenseCache.flick=flick

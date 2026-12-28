@@ -1,5 +1,6 @@
 const assert=require('node:assert/strict')
 const launch=require('./launch-browser.cjs')
+const skillGesture=require('./skill-gesture.cjs')
 
 async function run(){
   const browser=await launch()
@@ -50,7 +51,7 @@ async function run(){
           return clearRect.apply(this,args)
         }
         proto.fillText=function(text,x,y,...args){
-          if(this.canvas.id==='overlay'&&/^(Cannon|Arrow)( splash)? · \d\.\d{1,2}s$/.test(text))
+          if(this.canvas.id==='overlay'&&/^(Cannon|Arrow)( splash)?( · Entering)? · \d\.\d{1,2}s$/.test(text))
             Object.assign(warning,{text,x,y,half:this.measureText(text).width/2})
           return fillText.call(this,text,x,y,...args)
         }
@@ -73,9 +74,36 @@ async function run(){
         assert.ok(x>=half&&x<=width-half&&y>12&&y<=height-7)
         if(process.env.CAPTURE)await p.screenshot({path:'.work/incoming-'+width+'-'+(splash?'splash':'direct')+'.jpg'})
       }
+      // Reverse direction on a frozen match tick. The cached path,
+      // countdown and splash ring must respond to each new gesture.
+      const cross=async splash=>{
+        const time=await p.evaluate(y=>{me.y=y;return game.time},splash?(id===169?53.8:52.75):52)
+        await clear()
+        const stick=touch&&await skillGesture(p,p.locator('#stick'),true)
+        if(touch){await stick.down();await stick.move(0,-30)}
+        else await p.keyboard.down('w')
+        const title=(id===169?'Arrow':'Cannon')+(splash?' splash':'')+' · Entering · '
+        await p.waitForFunction(({title,splash})=>warning.text?.startsWith(title)&&
+          warning.strips>0&&!!warning.rims===splash,{title,splash})
+        const {x,y,half}=await p.evaluate(()=>warning)
+        assert.ok(x>=half&&x<=width-half&&y>12&&y<=height-7)
+        if(process.env.CAPTURE){
+          const layer=await p.locator('canvas[data-layer=ground]').count()?'3d-':''
+          await p.screenshot({path:'.work/crossing-'+layer+width+'-'+(splash?'splash':'direct')+'.png'})
+        }
+        if(touch)await stick.move(0,30)
+        else{await p.keyboard.up('w');await p.keyboard.down('s')}
+        await clear()
+        if(touch)await stick.up()
+        else await p.keyboard.up('s')
+        assert.equal(await p.evaluate(()=>game.time),time)
+      }
       await clear()
       assert.ok(await p.evaluate(()=>game.concealed(caster,0)))
       await p.evaluate(()=>{for(let i=0;i<25&&shot.x<40;i++)step(1)})
+      await check(false)
+      await cross(false)
+      await p.evaluate(()=>me.y=50)
       await check(false)
       await press('#pause')
       await press('.pauseMenu nav button:nth-child(3)')
@@ -106,6 +134,7 @@ async function run(){
       await p.evaluate(()=>{ally.invulnerable=0})
       await p.evaluate(id=>{me.y=52;ally.x=id===169?49:51.5},id)
       await check(true)
+      await cross(true)
       await p.evaluate(()=>me.y=54)
       await clear()
       await p.evaluate(()=>{window.hp=me.hp;step(40)})

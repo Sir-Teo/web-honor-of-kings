@@ -314,7 +314,7 @@ export function skillThreats(g,h,add,groundAt){
   }
   if(g.rockets.length)for(const p of g.rockets){
     if(!visible(p))continue
-    const contact=shotContact(g,p,true)
+    const contact=shotContact(g,p,true,h,groundAt)
     if(contact&&exposedToShot(h,contact))hit(p,contact.wait,p.damage,1,{stun:false})
   }
   if(g.bombs.length)for(const p of g.bombs){
@@ -336,7 +336,7 @@ export function skillThreats(g,h,add,groundAt){
   }
   if(g.sunArrows.length)for(const p of g.sunArrows){
     if(!visible(p))continue
-    const contact=shotContact(g,p,false)
+    const contact=shotContact(g,p,false,h,groundAt)
     if(contact&&exposedToShot(h,contact))hit(p,contact.wait,p.damage,2,{stun:contact.first===h})
   }
   if(cleaves)for(const hit of cleaves)add(hit)

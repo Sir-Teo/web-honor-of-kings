@@ -432,3 +432,87 @@ test('a Nimbus rider can enter splash range of a teammate intercepting the arrow
   step(1)
   assert.ok(u.hp<hp&&!u.nimbus)
 })
+
+for(const id of [112,169]){
+  for(const splash of [false,true]){
+    test(id+' predicts a walk into '+(splash?'an intercepted blast':'a direct hit')+' and updates on a turn before the next tick',()=>{
+      const {g,u,source,shot,ally,step,approach}=lane(id,splash?'splash':'direct')
+      approach()
+      delete g.playerActions
+      g.settings.autoAttack=false
+      u.y=splash?(id===112?52.8:53.8):52
+      const safe={x:u.x,y:u.y+3}
+      assert.ok(!shotWarning(g)&&!flashShot(g,safe))
+      g.input.move.y=-1
+      const state=()=>[u.x,u.y,u.hp,shot.x,shot.y,shot.travel,g.seed,g.time]
+      const before=state(),hit=shotWarning(g)
+      assert.equal(hit.first,splash?ally:u)
+      assert.ok(hit.walker.y<u.y)
+      assert.equal(incomingFire(g,u).damage,0)
+      assert.deepEqual(flashShot(g,safe),{clear:true,label:id===112?'Clears cannon':'Clears arrow',at:hit.at})
+      assert.deepEqual(state(),before)
+      source.revealed=g.time+5
+      const fire=incomingFire(g,u)
+      assert.equal(fire.last,hit.at)
+      assert.ok(fire.hpLoss>0)
+      g.input.move.y=1
+      assert.ok(!shotWarning(g)&&!flashShot(g,safe))
+      assert.equal(incomingFire(g,u).damage,0)
+      g.input.move.y=-1
+      const hp=u.hp
+      step(Math.round((hit.at-g.time)*tickRate)-1)
+      assert.equal(u.hp,hp)
+      assert.deepEqual([u.x,u.y],[hit.walker.x,hit.walker.y])
+      step(1)
+      assert.equal(g.time,hit.at)
+      assert.equal(u.hp,hp-fire.hpLoss)
+      assert.equal(!!u.stun,id===169&&!splash)
+    })
+  }
+}
+
+test('one flick can dodge the edge but a late turn cannot cancel a hit on the next tick',()=>{
+  for(const id of [112,169]){
+    const {g,u,step,approach}=lane(id)
+    approach()
+    delete g.playerActions
+    g.settings.autoAttack=false
+    const edge=50+shotWarning(g).shape.radius
+    u.y=edge-.05
+    assert.ok(shotWarning(g))
+    g.input.flick={x:0,y:1}
+    assert.ok(!shotWarning(g))
+    u.y=edge-.25
+    const hit=shotWarning(g)
+    assert.ok(hit)
+    g.input.move=g.input.flick
+    delete g.input.flick
+    assert.ok(!shotWarning(g))
+    step(1)
+    g.input.move.y=0
+    assert.equal(shotWarning(g).at,hit.at)
+    step(Math.round((hit.at-g.time)*tickRate)-1)
+    g.input.move.y=1
+    assert.equal(shotWarning(g).at,hit.at)
+    const hp=u.hp
+    step(1)
+    assert.ok(u.hp<hp)
+  }
+})
+
+test('held attack, stun and bot control suppress a speculative sidestep',()=>{
+  const {g,u,shot,approach}=lane(169)
+  approach()
+  const hit=shotWarning(g)
+  g.input.move.y=1
+  assert.ok(!shotWarning(g))
+  // The same function also serves bots and portals without access
+  // to the local player's planned walk.
+  assert.equal(shotContact(g,shot,false).at,hit.at)
+  for(const [object,key,value] of [[g.input,'attack',true],[g,'botPlayer',true],[u,'stun',hit.at]]){
+    object[key]=value
+    assert.equal(shotWarning(g).at,hit.at)
+    object[key]=0
+    assert.ok(!shotWarning(g))
+  }
+})

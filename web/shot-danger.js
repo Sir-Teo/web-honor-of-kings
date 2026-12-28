@@ -1,3 +1,4 @@
+import {defenseMotion} from './homing-arrival.js'
 import {dist} from './kits.js'
 import {inSight} from './vision.js'
 import {fieldDiagonal,inField} from './nav.js'
@@ -38,14 +39,27 @@ function advanceReturn(h,at){
   h.x=h.unit.spawn.x;h.y=h.unit.spawn.y
 }
 
-function timedContact(g,p,rocket,shape){
+// Interception and splash use the same pose. Sample before the sweep
+// so the hero cannot dodge with the walk on the impact tick.
+function placeWalker(walker,walk,at){
+  const point=walk(at)
+  walker.x=point.x
+  walker.y=point.y
+}
+
+function timedContact(g,p,rocket,shape,subject,walk){
   const frame={time:g.time,heroes:[]}
   for(const h of g.heroes)if(h.team!==p.u.team&&h.hp){
     frame.heroes.push({unit:h,x:h.x,y:h.y,hp:h.hp,team:h.team,invulnerable:h.invulnerable,recall:recallTick(h,g.time)})
   }
+  const walker=walk&&frame.heroes.find(h=>h.unit===subject)
   const path=flight(p,rocket)
   for(let n=1;!path.done&&path.travel<fieldDiagonal;n++){
     const at=frame.time=advanceTime(g.time,n/tickRate)
+    if(walker){
+      if(n>horizon*tickRate)return
+      placeWalker(walker,walk,at)
+    }
     const hit=fly(frame,path)
     if(hit){
       const {first,distance}=hit
@@ -54,19 +68,21 @@ function timedContact(g,p,rocket,shape){
       // round it back onto the last protected frame in team forecasts.
       const part=rocket?rocketContact(path,distance):distance/sunSpeed
       const wait=n>1&&part<1e-8?n/tickRate:(n-1)/tickRate+part
-      return {first:first.unit,point:first,positions:frame.heroes,center,wait,at,shot:p,shape,rocket,radius:rocket?rocketBlast:sunBlast}
+      return {first:first.unit,point:first,walker,positions:frame.heroes,center,wait,at,shot:p,shape,rocket,radius:rocket?rocketBlast:sunBlast}
     }
     // A projectile gets the last chance to interrupt a tied Recall.
     for(const h of frame.heroes)advanceReturn(h,at)
   }
 }
 
-// Only heroes on the defending team can intercept these shots. Their
-// positions are known even when the shooter is still in fog.
-export function shotContact(g,p,rocket){
+// Defenders know their teammates' positions even when the shooter is
+// in fog. Only project movement for the subject of a local forecast.
+// Bot dodges and portal checks never receive player steering.
+export function shotContact(g,p,rocket,subject,route){
+  const walk=subject&&(route??defenseMotion(g,subject))
   const shape=rocket?rocketBox:sunBox
-  if(g.heroes.some(h=>h.team!==p.u.team&&h.hp&&(h.invulnerable>g.time||h.recall)))
-    return timedContact(g,p,rocket,shape)
+  if(walk||g.heroes.some(h=>h.team!==p.u.team&&h.hp&&(h.invulnerable>g.time||h.recall)))
+    return timedContact(g,p,rocket,shape,subject,walk)
   const hit=intercept(g,p,rocket?Infinity:fieldDiagonal-(p.travel||0),shape)
   if(!hit)return
   const {first,distance}=hit
@@ -76,7 +92,8 @@ export function shotContact(g,p,rocket){
 }
 
 export function exposedToShot(u,hit){
-  const point=u.nimbus&&hit.positions?.find(h=>h.unit===u)||u
+  const moving=u.nimbus||hit.walker?.unit===u
+  const point=moving&&hit.positions?.find(h=>h.unit===u)||u
   return !(u.untargetableUntil>hit.at||u.invulnerable>hit.at||u.recall&&point.recall<hit.at-1e-8)&&
     dist(point,hit.center)<=hit.radius
 }
@@ -90,7 +107,7 @@ export function shotWarning(g){
   let first
   function check(p,rocket){
     if(!visible(g,u,p))return
-    const hit=shotContact(g,p,rocket)
+    const hit=shotContact(g,p,rocket,u)
     if(!hit||hit.at>g.time+horizon+1e-8||first&&first.at<=hit.at||!exposedToShot(u,hit))return
     first=hit
   }
@@ -112,12 +129,16 @@ function flashContact(g,u,point,shots){
       untargetableUntil:h.untargetableUntil,recall:landing?0:recallTick(h,g.time)}
     frame.heroes.push(hero)
   }
-  // Check timed immunity on each swept segment. A blocker can become
-  // vulnerable again while the front of the projectile overlaps them.
+  // Compare the held walk with a fixed Flash landing. Never carry
+  // current movement into the destination preview.
+  const walk=!point&&defenseMotion(g,u)
+  const walker=walk&&frame.heroes.find(h=>h.unit===u)
+  // Immunity can expire while the projectile still overlaps a blocker.
   const flights=shots.map(s=>({...s}))
   let left=flights.length
   for(let i=1;left&&i<=horizon*tickRate;i++){
     const at=frame.time=advanceTime(g.time,i/tickRate)
+    if(walker)placeWalker(walker,walk,at)
     for(const p of flights){
       if(p.done)continue
       const hit=fly(frame,p)
