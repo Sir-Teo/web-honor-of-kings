@@ -19,6 +19,34 @@ export function strideLimit([x,y],[a,b],pad,{safe,controls,spare,structures}){
   return 0
 }
 
+// Keep the dodge cue on the projected escape ray. Step past the
+// far edge of each obstruction, then try closer to the hero if the
+// safe area ends before there's room on the far side.
+export function exitSlot(x,y,angle,offset,r,safe,blocks){
+  if(x<safe.left||x>safe.right||y<safe.top||y>safe.bottom)return
+  const dx=Math.cos(angle),dy=Math.sin(angle),pad=r+2
+  // A shallow ray from the screen edge may need extra distance
+  // before the entire marker is inside the safe area.
+  const enter=Math.max(30,
+    dx?((dx>0?safe.left+pad:safe.right-pad)-x)/dx:0,
+    dy?((dy>0?safe.top+pad:safe.bottom-pad)-y)/dy:0)
+  const limit=Math.min(offset+9*r,
+    dx?((dx>0?safe.right-pad:safe.left+pad)-x)/dx:Infinity,
+    dy?((dy>0?safe.bottom-pad:safe.top+pad)-y)/dy:Infinity)
+  for(const sign of [1,-1]){
+    let d=sign>0?Math.max(enter,offset):Math.min(limit,offset)
+    while(d>=enter&&d<=limit){
+      const a=x+d*dx,b=y+d*dy
+      if(a<safe.left+pad-.01||a>safe.right-pad+.01||b<safe.top+pad-.01||b>safe.bottom-pad+.01)break
+      const box=blocks.find(c=>a>c.left-pad&&a<c.right+pad&&b>c.top-pad&&b<c.bottom+pad)
+      if(!box)return {left:a-r,right:a+r,top:b-r,bottom:b+r}
+      const tx=dx?((sign*dx>0?box.right+pad:box.left-pad)-a)/dx:Infinity
+      const ty=dy?((sign*dy>0?box.bottom+pad:box.top-pad)-b)/dy:Infinity
+      d+=sign*(Math.min(Math.abs(tx),Math.abs(ty))+1e-6)
+    }
+  }
+}
+
 // Draw each estimate on the floor, behind the running model and HP
 // bar. An open coral diamond means the current aim would fall short.
 export function drawStride(ctx,screen,s,v,p,inside,view){

@@ -10,13 +10,29 @@ async function run(browser,width,height,mode='volley'){
   p.setDefaultTimeout(webgl?50000:18000)
   const press=s=>p.tap(s)
   await p.addInitScript(()=>{
-    const c=CanvasRenderingContext2D.prototype,{fillText}=c
+    const c=CanvasRenderingContext2D.prototype,{fillText,drawImage}=c
+    c.drawImage=function(img,...args){
+      if(img.src?.endsWith('/lane-arrow.png')&&args[0]===32&&args[1]===51){
+        const {a,b,e,f}=this.getTransform(),scale=Math.hypot(a,b)
+        window.tips?.push({x:e/scale,y:f/scale,r:args[6]/1.52,dx:b/scale,dy:-a/scale})
+      }
+      return drawImage.call(this,img,...args)
+    }
     c.fillText=function(label,...args){
       if(/^(Volley|Burst|In volley|In Burst|Clears arrows)/.test(label))window.guides?.push(label)
       return fillText.call(this,label,...args)
     }
     let seed=83
     Math.random=()=>(seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296
+  })
+  if(sprint)await p.route('**/field.js',async route=>{
+    const response=await route.fetch()
+    const body=(await response.text()).replace('for(const exit of exits){',`
+      const rect=({left,right,top,bottom})=>({left,right,top,bottom})
+      window.layout={px,py,blocks:blocks.map(rect),safe:rect(safeField),
+        hero:rect(bars.find(b=>b.u===player).body)}
+      for(const exit of exits){`)
+    await route.fulfill({response,body})
   })
   await p.route('**/battle.js',async route=>{
     const response=await route.fetch()
@@ -69,6 +85,7 @@ async function run(browser,width,height,mode='volley'){
   const step=n=>p.evaluate(async n=>{
     await new Promise(requestAnimationFrame)
     window.guides=[]
+    window.tips=[]
     draw(n)
     return {labels:[...new Set(guides)],hp:window.soldier?.hp,hits}
   },n)
@@ -85,6 +102,15 @@ async function run(browser,width,height,mode='volley'){
     await send('touchMove',down)
     const aimed=await step(0)
     assert.deepEqual(aimed.labels,['Volley ×5 · 0.13s'])
+    const {tips,layout}=await p.evaluate(()=>({tips,layout}))
+    assert.equal(tips.length,2)
+    assert.deepEqual(tips[0],tips[1])
+    const {x,y,r,dx,dy}=tips[0],{px,py,blocks,safe,hero}=layout
+    assert.ok(dy<0&&y+r<hero.top)
+    assert.ok(Math.abs((x-px)*dy-(y-py)*dx)<.01)
+    assert.ok(x-r>=safe.left&&x+r<=safe.right&&y-r>=safe.top&&y+r<=safe.bottom)
+    for(const box of blocks)assert.ok(x+r<=box.left||x-r>=box.right||y+r<=box.top||y-r>=box.bottom,
+      JSON.stringify({x,y,r,box}))
     if(process.env.CAPTURE)await p.screenshot({path:'.work/volley-sprint-'+width+'.png'})
     const first=await step(4)
     assert.deepEqual(first.hits,[36])
@@ -92,6 +118,7 @@ async function run(browser,width,height,mode='volley'){
     const last=await step(6)
     assert.deepEqual(last.hits,[36,38,39,41,42])
     assert.deepEqual(last.labels,[])
+    assert.equal(await p.evaluate(()=>tips.length),0)
     await send('touchEnd')
     console.log(width,height,aimed.labels,last.hits)
   }else{
@@ -101,6 +128,7 @@ async function run(browser,width,height,mode='volley'){
     await send('touchStart',a)
     await send('touchMove',{...a,y:a.y-44})
     assert.deepEqual((await step(0)).labels,[label,'Clears arrows'])
+    assert.equal(await p.evaluate(()=>tips.length),0)
     await send('touchCancel')
     assert.deepEqual(await step(0),before)
     const after=burst?'Burst ×7 · 0.03s':'Volley ×4 · 0.07s'
@@ -116,6 +144,6 @@ async function run(browser,width,height,mode='volley'){
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
     for(const size of webgl?[[844,390,'burst'],[844,390,'sprint']]:
-      [[740,320],[390,844,'burst'],[320,568],[740,320,'sprint']])await run(browser,...size)
+      [[740,320],[390,844,'burst'],[320,568],[740,320,'sprint'],[320,568,'sprint'],[390,844,'sprint']])await run(browser,...size)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

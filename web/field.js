@@ -26,7 +26,7 @@ import {vaultPlan} from './vault-plan.js'
 import {vaultForecast} from './vault-forecast.js'
 import {leapPlan} from './leap-plan.js'
 import {leapForecast} from './leap-forecast.js'
-import {drawStride} from './stride-guide.js'
+import {drawStride,exitSlot} from './stride-guide.js'
 import {pursuitGuide,drawPursuit} from './pursuit-guide.js'
 import {awakened,boltInterval,boltRange} from './awakening.js'
 import {dashDanger,drawDashWarning} from './dash-danger.js'
@@ -1378,33 +1378,27 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     hud.restore()
     aimMarker(hud,cx,cy+r+14,label,color,w,h,taken)
   }
-  function drawExitMarker(x,y,v){
+  function drawExitMarker(x,y,v,blocks){
     if(!v||!exitArrow.naturalWidth||defenseCache.fx!=null)return
     const r=Math.max(10,Math.min(s*.56,14))
     const angle=Math.atan2(v.y*aspect,v.x)
     const offset=Math.max(30,s*Math.min(2.7,v.d+.5)+r)
-    // Keep the marker on the exit vector if the touch caption or
-    // another control covers the first spot on the escape route.
-    for(let d=offset;d<=offset+6*r;d+=r){
-      const cx=x+d*Math.cos(angle),cy=y+d*Math.sin(angle)
-      const left=cx-r,right=cx+r,top=cy-r,bottom=cy+r
-      if(left<0||right>w||top<0||bottom>h)break
-      if(barControls.some(b=>left<b.right&&right>b.left&&top<b.bottom&&bottom>b.top))continue
-      hud.save()
-      hud.translate(cx,cy)
-      hud.rotate(angle+Math.PI/2)
-      hud.beginPath()
-      hud.arc(0,0,r,0,2*Math.PI)
-      hud.fillStyle=v.partial?'#502a0ae6':'#06363ee6'
-      hud.fill()
-      hud.strokeStyle=v.partial?'#ffce76':'#95ffea'
-      hud.lineWidth=1.5
-      hud.stroke()
-      // Sample the chevron in the middle of the lane particle.
-      for(const dy of [-.6,-.06])hud.drawImage(exitArrow,32,51,64,36,-.76*r,dy*r,1.52*r,.81*r)
-      hud.restore()
-      return {left,right,top,bottom}
-    }
+    const box=exitSlot(x,y,angle,offset,r,safeField??{left:0,top:0,right:w,bottom:h},blocks)
+    if(!box)return
+    hud.save()
+    hud.translate(box.left+r,box.top+r)
+    hud.rotate(angle+Math.PI/2)
+    hud.beginPath()
+    hud.arc(0,0,r,0,2*Math.PI)
+    hud.fillStyle=v.partial?'#502a0ae6':'#06363ee6'
+    hud.fill()
+    hud.strokeStyle=v.partial?'#ffce76':'#95ffea'
+    hud.lineWidth=1.5
+    hud.stroke()
+    // Sample the chevron in the middle of the lane particle.
+    for(const dy of [-.6,-.06])hud.drawImage(exitArrow,32,51,64,36,-.76*r,dy*r,1.52*r,.81*r)
+    hud.restore()
+    return box
   }
   const defenseCache={t:-1}
   function threatSnapshot(t,flashPoint,leap){
@@ -1462,7 +1456,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const timer=flight?.at!=null?'~'+impactCountdown(flight.at,t):''
     const pose=incomingPose(player,incoming,t,reduced.matches)
     const [px,py]=hudPoint(player)
-    const labels=[]
+    const labels=[],exits=[]
     let start=py+2*s*aspect
     // A downward Flash crosses the normal warning row. Leave room
     // for its arrow, destination ring and first landing caption.
@@ -1566,7 +1560,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         const status=entering&&hit===hits[0]?' · Entering':''
         labels.push(here+name+status+' · '+impactCountdown(frame.chooseAt??at,t))
       }
-      exitMarker=drawExitMarker(px,py,threats.dash.exit)
+      exits.push(threats.dash.exit)
     }
     const piercing=threats.piercing
     if(piercing){
@@ -1665,7 +1659,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           labels.push(name+timer)
         }
       }
-      exitMarker??=drawExitMarker(px,py,piercing.exit)
+      exits.push(piercing.exit)
     }
     if(hasFan){
       const strike=threats.meteor
@@ -1675,7 +1669,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         const {hits,exit}=danger
         drawFanGuide(hits.map(hit=>hit.leg),true)
         if(hits[0].point&&!aimingFlash)drawStride(ctx,screen,s,player,hits[0].point,false)
-        exitMarker??=drawExitMarker(px,py,exit)
+        exits.push(exit)
         const name=hits.length>1?'Fan ×2':hits[0].leg.back?'Fan return':'Fan out'
         labels.push(name+(danger.entering?' · Entering':'')+' · '+impactCountdown(hits[0].at,game.time))
       }
@@ -1701,7 +1695,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           radar.stripGuide(0,0,p.v.x,p.v.y,reach,.27,true,ctx,s)
           ctx.restore()
         }
-        exitMarker??=drawExitMarker(px,py,exit)
+        exits.push(exit)
         labels.push('Fireball'+(count>1?'s ×'+count:'')+' · '+impactCountdown(first,game.time))
       }
       const vortex=threats.vortex
@@ -1715,18 +1709,18 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           ctx.restore()
         }
         drawVortex(frames,true)
-        exitMarker??=drawExitMarker(px,py,exit)
+        exits.push(exit)
         labels.push(stun?'Cinders stun · '+impactCountdown(first.at,game.time):'Vortex · '+cinderCount(count))
       }
       const danger=threats.beam
       if(danger){
         drawBeamGuide(danger.caster,true)
-        exitMarker??=drawExitMarker(px,py,danger.exit)
+        exits.push(danger.exit)
         labels.push('Beam · '+pulseLabel(danger.count))
       }
     }
     if(pit?.inside){
-      exitMarker??=drawExitMarker(px,py,pit.exit)
+      exits.push(pit.exit)
       labels.push(pit.name+(pit.count>1?' ×'+pit.count:'')+' · '+impactCountdown(pit.at,t))
     }
     const arrival=threats.arrival
@@ -1787,7 +1781,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(ground){
       const {zone,at,name,exit}=ground
       drawImpactRing(zone,at)
-      if(!exitMarker)exitMarker=drawExitMarker(px,py,exit)
+      exits.push(exit)
       const hint=exit?.partial?' · Leave center':''
       if(ground.route)drawStride(ctx,screen,s,player,ground.route,!insideBlast(zone,ground.route))
       const title=aimingFlash&&flashTooLate(player,ground)?name+' · Flash locked':
@@ -1797,7 +1791,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     const warning=threats.field
     if(warning){
-      exitMarker??=drawExitMarker(px,py,warning.exit)
+      exits.push(warning.exit)
       for(const hit of warning.pulses){
         ring(...screen(hit.zone),hit.zone.radius*s,hit.leaving?'#9ffff7':'#ff856d',2)
         if(hit.route)drawStride(ctx,screen,s,player,hit.route,hit.leaving)
@@ -1832,7 +1826,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           labels.push(title+' · '+pulseLabel(count))
           if(danger.blocked)labels.push('After Shroud · '+impactCountdown(first.at,t))
         }
-        exitMarker??=drawExitMarker(px,py,exit)
+        exits.push(exit)
         if(first.hammer&&first.center!==first.u){
           ring(...screen(first.center),first.radius*s,'#ff735e',2)
           ring(...screen(first.center),hurricaneHammer.inner*s,'#ffb496ad',1)
@@ -1861,7 +1855,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     if(tower?.d){
       if(tower.route&&!aimingFlash)drawStride(ctx,screen,s,player,tower.route,false)
-      exitMarker??=drawExitMarker(px,py,tower.exit)
+      exits.push(tower.exit)
       const name=tower.d.kind==='tower'?'Tower':'Crystal'
       const time=impactCountdown(tower.at,t)
       if(tower.d.stun>t&&!tower.route)labels.push(name+' resumes · '+time)
@@ -1914,8 +1908,17 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       }
       ctx.restore()
     }
-    return (occupied,risk)=>{
-      if(exitMarker)occupied.push(exitMarker)
+    return (occupied,risk,bars)=>{
+      // Wait for this frame's projected bodies and health bars. Try
+      // each threat in priority order until its direction fits.
+      if(exits.length){
+        const blocks=occupied.concat(barControls)
+        for(const b of bars)if(b.body)blocks.push(b.body)
+        for(const exit of exits){
+          exitMarker=drawExitMarker(px,py,exit,blocks)
+          if(exitMarker){occupied.push(exitMarker);break}
+        }
+      }
       if(timed&&(incoming||tower?.d)&&(px<0||px>w||py<0||py>h)){
         const box=drawRemoteFire(hud,px,py,safeField,barControls,occupied,flight,tower,t)
         if(box)occupied.push(box)
@@ -3915,7 +3918,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     // Keep incoming fire warnings above the Canvas structure portraits.
     const hints=attackHints?.(lanePreviews)
-    const danger=drawWarnings(occupied,hints?.risk)
+    const danger=drawWarnings(occupied,hints?.risk,sorted)
     // Ground labels stay close to their targets even if the health bar
     // is above the viewport. Keep clear of controls, heroes and warnings.
     function groundLabel(point,text,color,offset,defer){

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {PerspectiveCamera,Vector3} from '../web/lib/three.module.min.js'
-import {drawStride,strideLimit} from '../web/stride-guide.js'
+import {drawStride,exitSlot,strideLimit} from '../web/stride-guide.js'
 import {battleCamera} from '../web/assets/terrain/camera.js'
 import {battleProjection,groundAspect,fitGroundLayer} from '../web/battle-projection.js'
 
@@ -93,4 +93,38 @@ test('a clipped guide follows the same projected ray on flat and perspective gro
     assert.equal(tips.length,1)
     assert.deepEqual(lines[0],screen(visible))
   }
+})
+
+const clears=(edge,obstacle)=>assert.ok(obstacle-edge>=2&&obstacle-edge<2.01)
+test('dodge chevrons clear the head, HP strip and nearby hero without changing direction',()=>{
+  const safe={left:10,top:5,right:730,bottom:315}
+  const head={left:359,top:125,right:379,bottom:151}
+  const hp={left:302,top:96,right:415,bottom:121}
+  const hero={left:350,top:65,right:372,bottom:101}
+  const slot=blocks=>exitSlot(370,160,-Math.PI/2,30,10,safe,blocks)
+  assert.deepEqual(slot([]),{left:360,right:380,top:120,bottom:140})
+  clears(slot([head]).bottom,head.top)
+  clears(slot([head,hp]).bottom,hp.top)
+  const above=slot([head,hp,hero])
+  clears(above.bottom,hero.top)
+  near(above.left,360)
+  assert.deepEqual(above,slot([hero,hp,head]))
+  assert.equal(slot([head,hp,hero,{...safe,bottom:65}]),undefined)
+})
+
+test('dodge arrows stay in the safe area and can tuck inside a covered endpoint',()=>{
+  const safe={left:20,top:8,right:300,bottom:554}
+  const skill={left:257,top:440,right:300,bottom:554}
+  const slot=exitSlot(201,480,0,72,10,safe,[skill])
+  clears(slot.right,skill.left)
+  near(slot.top,470)
+  near(exitSlot(201,480,0,102,10,safe,[]).right,safe.right-2)
+  assert.equal(exitSlot(266,480,0,30,10,safe,[]),undefined)
+  assert.equal(exitSlot(10,200,0,30,10,safe,[]),undefined)
+  const shallow=exitSlot(21,160,Math.acos(.15),30,10,safe,[])
+  near(shallow.left,safe.left+2)
+  assert.ok(shallow.top>210)
+  const diagonal=exitSlot(200,200,Math.PI*.75,45,10,safe,[{left:131,top:215,right:186,bottom:241}])
+  near(diagonal.left+diagonal.top,380)
+  assert.ok(diagonal.top>243&&diagonal.top<244)
 })

@@ -848,7 +848,7 @@ When Ying casts **Starburn**, the warning follows the next hit. **Starburn** mar
 
 **Spin** leaves a 3.5-unit circle at the end of the dash. **Sweep** leaves a 120° arc with 5.5 units of reach. The outline stays where Ying cast the skill. **Burn ×4** means four more fire pulses will hit on your current path. Each pulse deals magic damage. Shroud blocks the weapon strike and briefly protects you from fire, but fire alone won’t trigger it.
 
-A teal arrow points to a way out before the next hit. An amber arrow helps you avoid some of the remaining hits. **Burn ×14 → 3** means you’re on course for 14 burns and should take only three if you follow the arrow now. The estimate includes time spent airborne and the loss of out-of-combat speed after a hit.
+A teal arrow points to a way out before the next hit. An amber arrow helps you avoid some of the remaining hits. Follow the direction of the chevrons. The marker can slide along that line to clear heroes, health bars and touch controls. If there’s no room for the marker, the countdown still warns you about the hit. **Burn ×14 → 3** means you’re on course for 14 burns and should take only three if you follow the arrow now. The estimate includes time spent airborne and the loss of out-of-combat speed after a hit.
 
 **Entering** means stopping now avoids Starburn, but your current path crosses it. **Moving clear** means you’ll avoid the remaining hits if you keep walking. The countdown accounts for time in the air and the shorter launch with Resistance Boots. Try the [Starburn drill](setup.md#enemy-cast) in Step mode to see when you can block again.
 
