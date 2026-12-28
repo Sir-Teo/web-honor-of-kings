@@ -269,6 +269,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Xiao Qiao’s combo, returning fan, hostile whirlwind, reduced motion and meteor impacts | `node tests/xiao-qiao.cjs`, `node tests/fan-motion.cjs`, `node tests/meteor-storm.cjs` |
 | First meteor damage, four-hit counter, incoming warning and Shroud timing | `node tests/meteor-guard.cjs` |
 | Excalibur tracking, Flash into brush, Shroud, seal timing and burn limits | `node --test tests/excalibur-danger.test.js`, `node tests/excalibur-danger.cjs` |
+| Gao’s Strike tap, visible strides, group aim, queued turns, manual overrides, bot casts and tower safety on both legs | `GAO_SWEEP=1 node --test tests/gao-aim.test.js`, `STRIKE=1 node tests/ram-assist.cjs`, `STRIKE=1 WEBGL=1 node tests/ram-assist.cjs` |
 | Strike retreat, moving contacts, Sling stun, queued aim and tower range | `GAO_SWEEP=1 node --test tests/gao-aim.test.js`, `node tests/gao-aim.cjs`, `WEBGL=1 node tests/gao-aim.cjs` |
 | Battle Spirit between contacts, damage resistance and healing on decay | `node --test tests/lian-po.test.js tests/battle-spirit.test.js` |
 | Split selection after shielded or lethal cuts, partial escapes, Flash before and after lock, Shroud and Sling | `node --test tests/gao-danger.test.js`, `node tests/split-danger.cjs`, `WEBGL=1 node tests/split-danger.cjs` |

@@ -4,7 +4,7 @@ import {crossesRing} from './ground-route.js'
 import {enemyRanges} from './tower-route.js'
 import {dist} from './kits.js'
 import {coversStrike} from './strike-shapes.js'
-import {projectileStride,strideSamples,maxStrideSpeed} from './stride.js'
+import {projectileStride,strideSamples,maxStrideSpeed,walkPending} from './stride.js'
 import {sweepWindows,facing,margin} from './aim-windows.js'
 
 // Score the first actual contact. A blocked pass spends this dash's
@@ -24,6 +24,15 @@ function safeTurn(origin,before,after,ranges,corner){
   const end=after.at(-1).p,original=before.at(-1).p
   if(dist(end,original)>corner||!clearLine(original,end)||
     clearLine(origin,original)&&!clearLine(origin,end))return false
+  // Strike backs up before the first damaging frame. Include that leg
+  // in the wall and tower checks without adding an extra contact.
+  if(after[0].retreat){
+    const a=before[0].retreat,b=after[0].retreat
+    if(!clearLine(a,b)||clearLine(origin,a)&&!clearLine(origin,b)||
+       clearLine(a,original)&&!clearLine(b,end))return false
+    before=[{p:a},...before]
+    after=[{p:b},...after]
+  }
   for(const d of ranges)for(let n=0;n<after.length;n++){
     const from=n?after[n-1].p:origin,to=after[n].p
     const gap=dist(to,d)
@@ -47,8 +56,9 @@ export function assistSweep(g,u,target,direct,{lead,group,origin,wait,steps,corn
     if(!e.hp||e.retired||e.returning||e.team===u.team||e.untargetableUntil>g.time||
       dist(e,origin)>reach+maxStrideSpeed*(ticks+wait)/tickRate||g.concealed(e,u.team))continue
     const track=lead&&projectileStride(g,u,e)
-    if(dist(e,origin)>reach+(track?.speed??0)*(ticks+wait-1)/tickRate+1e-8)continue
-    paths.push({e,guard:guardUntil(e),points:track&&strideSamples(e,track,samples)})
+    const pending=track&&walkPending(g,e)
+    if(dist(e,origin)>reach+(track?.speed??0)*(ticks+wait-(pending?0:1))/tickRate+1e-8)continue
+    paths.push({e,guard:guardUntil(e),points:track&&strideSamples(e,track,samples,pending)})
   }
   const primary=paths.find(p=>p.e===target)
   if(!primary||!primary.points&&paths.length<2)return

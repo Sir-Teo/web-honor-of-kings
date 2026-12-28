@@ -1,6 +1,8 @@
 const assert=require('node:assert/strict')
 const {launchChrome}=require('./launch-browser.cjs')
 const skillGesture=require('./skill-gesture.cjs')
+const strike=process.env.STRIKE==='1'
+const hero=strike?'Gao':'Lian Po',slot=strike?'.spell.s2':'.spell.s0'
 const webgl=process.env.WEBGL==='1'
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
@@ -11,7 +13,7 @@ async function check(browser,width,height){
   p.setDefaultTimeout(webgl?55000:18000)
   p.on('pageerror',e=>errors.push(e.message))
   p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
-  await p.addInitScript(webgl=>{
+  await p.addInitScript(({webgl,strike})=>{
     if(!webgl){
       const get=HTMLCanvasElement.prototype.getContext
       HTMLCanvasElement.prototype.getContext=function(name,...args){
@@ -21,25 +23,25 @@ async function check(browser,width,height){
     const c=CanvasRenderingContext2D.prototype,{fillText}=c
     window.labels=[]
     c.fillText=function(text,x,y,...args){
-      if(/^Launch · /.test(text)){
+      if(strike?/^−[0-9]+ HP$/.test(text):/^Launch · /.test(text)){
         labels.push({text,x,y,color:this.fillStyle,half:this.measureText(text).width/2+5})
       }
       return fillText.call(this,text,x,y,...args)
     }
-  },webgl)
+  },{webgl,strike})
   const press=s=>touch?p.tap(s):p.click(s)
   const snap=async name=>{
-    if(process.env.CAPTURE)await p.screenshot({path:'.work/ram-assist-'+name+'-'+width+'.png'})
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/'+(strike?'gao':'ram')+'-assist-'+name+'-'+width+'.png'})
   }
-  const sample=n=>p.evaluate(async n=>{
+  const sample=n=>p.evaluate(async ({n,slot})=>{
     while(n-->0)document.querySelector('#practiceStep').click()
     await new Promise(requestAnimationFrame)
     labels.length=0
     await new Promise(requestAnimationFrame)
     await new Promise(requestAnimationFrame)
-    return {dps:document.querySelector('#training').lastElementChild.textContent,hint:document.querySelector('.spell.s0').getAttribute('aria-description'),
+    return {dps:document.querySelector('#training').lastElementChild.textContent,hint:document.querySelector(slot).getAttribute('aria-description'),
       marks:[...new Map(labels.map(b=>[b.text+b.x+','+b.y,b])).values()]}
-  },n)
+  },{n,slot})
   await p.goto(url)
   await press('#settings')
   await press('[aria-controls=optionsSkills]')
@@ -48,7 +50,7 @@ async function check(browser,width,height){
   await press('[name=holdSkillInfo]')
   await press('.settings .gold')
   await press('#solo')
-  await press('.roster button:has-text("Lian Po")')
+  await press('.roster button:has-text("'+hero+'")')
   await press('#practice')
   await press('.opponents [value="166"]')
   await press('.practicePicker .gold')
@@ -59,10 +61,10 @@ async function check(browser,width,height){
   await press('[data-targets]')
   await press('[data-formation=arc]')
   await p.waitForSelector('#practiceStep:visible')
-  const drag=await skillGesture(p,p.locator('.spell.s0'),touch)
+  const drag=await skillGesture(p,p.locator(slot),touch)
   await drag.down()
   const held=await sample(0)
-  assert.match(held.hint,/Launch in 0\.10s · \+1 hero · Arthur/)
+  assert.match(held.hint,strike?/Hit in 0\.5s · \+1 hero · Arthur/:/Launch in 0\.10s · \+1 hero · Arthur/)
   assert.equal(held.marks.length,2)
   const [a,b]=held.marks
   assert.equal(a.color,'#ffda72')
@@ -76,7 +78,7 @@ async function check(browser,width,height){
   assert.deepEqual(manual.marks,[])
   await snap('manual')
   await drag.up()
-  assert.equal((await sample(20)).dps,'')
+  assert.equal((await sample(strike?25:20)).dps,'')
   await press('#training')
   await press('[data-targets]')
   await press('[data-formation=arc]')
@@ -84,7 +86,7 @@ async function check(browser,width,height){
   await drag.down()
   assert.equal((await sample(0)).hint,held.hint)
   await drag.up()
-  const hit=await sample(5)
+  const hit=await sample(strike?20:5)
   const damage=held.marks.reduce((sum,b)=>sum+Number(b.text.match(/−(\d+) HP/)[1]),0)
   assert.ok(Math.abs(parseInt(hit.dps)-damage)<=1,JSON.stringify({hit,damage}))
   assert.deepEqual(hit.marks,[])

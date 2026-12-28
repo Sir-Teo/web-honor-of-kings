@@ -68,7 +68,9 @@ export function leapPhase(u,t){
 
 export function destination(start,end){
   if(open(end.x,end.y))return end
-  const steps=Math.ceil(Math.hypot(end.x-start.x,end.y-start.y)*8)
+  // Ignore rounding at exact eighths of a unit so a tap and a drag
+  // along the same heading use the same number of wall samples.
+  const steps=Math.ceil(Math.hypot(end.x-start.x,end.y-start.y)*8-1e-10)
   for(let i=1;i<steps;i++){
     const x=end.x+(start.x-end.x)*i/steps,y=end.y+(start.y-end.y)*i/steps
     if(open(x,y))return {x,y}

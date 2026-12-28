@@ -2,6 +2,7 @@ import {skillDelay} from './skill-buffer.js'
 import {shape} from './aim.js'
 import {gaoOrigin,queuedHeading} from './dash.js'
 import {strikeCast,strikeRoute,shadowDamage} from './gao.js'
+import {tapStrike} from './gao-assist.js'
 import {strikeFrames} from './gao-motion.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {sweepGuide} from './sweep-aim.js'
@@ -30,7 +31,9 @@ export function strikePlan(g){
     const aim=queuedHeading(g,q,origin)
     if(!aim)return
     target=aim.target
-    path=strikeRoute(origin,aim.dir)
+    let dir=aim.dir
+    if(target?.hero&&!q.portrait)dir=tapStrike(g,target,dir,q.lock?.target===target,origin,wait)??dir
+    path=strikeRoute(origin,dir)
   }
   const dash=strikeCast(u,path,at,shadowDamage(u.ranks[2]-1,u.bonus?.attack||0,2))
   return {origin:path.origin,to:path.end,dash,target,wait,path,spec}
@@ -86,5 +89,12 @@ export function gaoGuide(g,hidden){
   }
   if(!frames.length)return
   const reach=Math.hypot(dist(dash.origin,dash.end)+dash.front,dash.width)
-  return sweepGuide(g,hidden,{plan,frames,dash,origin:dash.origin,reach,hitAt,preceding})
+  const view=sweepGuide(g,hidden,{plan,frames,dash,origin:dash.origin,reach,hitAt,preceding})
+  if(plan?.target?.hero&&g.settings.groupAim){
+    for(const [v,hit] of view.contacts)if(v.hero){
+      hit.primary=v===plan.target
+      if(hit.primary&&hit.color==='#9ffff7')hit.color='#ffda72'
+    }
+  }
+  return view
 }

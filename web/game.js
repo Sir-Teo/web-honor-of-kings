@@ -46,6 +46,7 @@ import {recastMode,recastOpening} from './recast.js'
 import {difficulty,manualHero,needsRetreat} from './difficulty.js'
 import {directionalDash,gaoOrigin,thunderOrigin,yingOrigin} from './dash.js'
 import {tapThunder} from './thunder-assist.js'
+import {tapStrike} from './gao-assist.js'
 import {tapCloud} from './cloud-assist.js'
 import {tapMoon} from './moon-assist.js'
 import {recoverSwing,swingWalkTime,cancelBasicWindup,striking} from './attack-motion.js'
@@ -1880,6 +1881,8 @@ export class Match{
       aim=tapMoon(this,target,aim||strikeFacing(u,dir(origin,target)),lockedAim,origin)??aim
     }else if(thunder&&target?.hero&&!portrait&&(!aim||lockedAim)){
       aim=tapThunder(this,target,aim||dir(origin,target),lockedAim,origin)??aim
+    }else if(id===153&&i===2&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)){
+      aim=tapStrike(this,target,aim||dir(origin,target),lockedAim,origin)??aim
     }else if(cloud&&target?.hero&&!portrait&&(!aim||lockedAim)){
       aim=tapCloud(this,target,aim||dir(origin,target),lockedAim,origin)??aim
     }else if(id===105&&!i&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)){

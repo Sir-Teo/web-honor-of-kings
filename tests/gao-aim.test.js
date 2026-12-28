@@ -1,4 +1,6 @@
 import test from 'node:test'
+import {combatAim,observeMovement} from '../web/bot-combat.js'
+import {enemyRanges} from '../web/tower-route.js'
 import assert from 'node:assert/strict'
 import {Match,dist} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
@@ -7,7 +9,7 @@ import {dashGuide} from '../web/dash.js'
 import {gaoGuide} from '../web/gao-aim.js'
 import {requestSkill} from '../web/skill-buffer.js'
 import {skillPath} from '../web/movement-preview.js'
-import {travel,open} from '../web/nav.js'
+import {travel,open,clearLine} from '../web/nav.js'
 
 const east={x:1,y:0}
 function scene(d=6){
@@ -225,4 +227,207 @@ test('a wounded minion loses the missing-HP portion of Sling before Strike on th
   cast(east)
   step(16)
   assert.equal(m.hp,hit.remaining)
+})
+
+function crossing(){
+  const state=scene(),{g,u,e}=state
+  Object.assign(u,{x:46,y:52})
+  Object.assign(e,{x:52,y:52})
+  runner(g,e,{x:0,y:1},8)
+  return state
+}
+
+test('Strike can cover a visible crossing and the same hero stopping during windup',()=>{
+  for(const lead of [false,true])for(const stop of [false,true]){
+    const {g,u,e,hold,cast,step}=crossing()
+    g.settings.leadAim=lead
+    const seed=g.seed,old={...e.observed},view=hold()
+    assert.equal(view.plan.to.y>u.y,lead)
+    assert.deepEqual(hold().plan.to,view.plan.to)
+    assert.equal(g.seed,seed)
+    assert.deepEqual(e.observed,old)
+    cast()
+    assert.deepEqual(u.strike.end,view.plan.to)
+    let first
+    for(let n=1;n<=20;n++){
+      step()
+      if(e.hp<5000)first??=g.time
+      if(!stop)travel(e,{x:0,y:1},8/30)
+    }
+    assert.equal(!!first,lead||stop)
+    if(lead&&!stop){
+      assert.equal(first,view.contacts.get(e).at)
+      assert.equal(e.hp,view.contacts.get(e).remaining)
+    }
+  }
+})
+
+test('Strike respects drag, portrait, movement and lock choices and loses stale movement',()=>{
+  const {g,u,e}=crossing()
+  g.settings.portraits=true
+  assert.ok(g.lockHero(e))
+  const aim=()=>g.resolveCast(u,2).v
+  assert.ok(aim().y>0)
+  assert.equal(g.resolveCast(u,2,east).v.y,0)
+  assert.equal(g.resolveCast(u,2,null,e).v.y,0)
+  g.settings.dashAim='move'
+  g.input.move={x:-1,y:0}
+  assert.equal(aim().x,-1)
+  g.settings.dashAim='target'
+  e.observed.at-=.2
+  assert.equal(aim().y,0)
+  e.observed.at=g.time
+  e.observed.life++
+  assert.equal(aim().y,0)
+  e.observed.life=e.life
+  e.stun=g.time+.3
+  assert.equal(aim().y,0)
+  e.stun=0
+  g.concealed=target=>target===e
+  assert.equal(combatAim(g,u,e,2,6).y,0)
+})
+
+test('the queued Strike preview updates when its runner stops without changing the saved tap',()=>{
+  const {g,u,e,hold,cast,guide,step}=crossing()
+  e.observed.speed=6
+  u.silence=g.time+.2
+  const view=hold()
+  assert.ok(view.plan.to.y>u.y)
+  cast()
+  const q=g.input.bufferedSkill
+  assert.deepEqual(guide().plan.to,view.plan.to)
+  assert.equal(q.aim,null)
+  e.observed=null
+  const stopped=guide()
+  assert.equal(stopped.plan.to.y,u.y)
+  assert.equal(q,g.input.bufferedSkill)
+  step(6)
+  assert.deepEqual(u.strike.end,stopped.plan.to)
+})
+
+test('only a visible, vulnerable second hero can turn an unlocked Strike tap',()=>{
+  const {g,u,e,hold}=crossing()
+  g.settings.leadAim=false
+  const b=Object.assign(g.heroes[6],{x:52,y:55,revealed:100,hp:6000,max:6000})
+  assert.equal(hold().contacts.size,1)
+  g.settings.groupAim=true
+  const view=hold()
+  assert.equal(view.contacts.size,2)
+  assert.equal(view.contacts.get(e).primary,true)
+  assert.equal(view.contacts.get(b).primary,false)
+  for(const key of ['immune','shroud','invulnerable','untargetableUntil','retired','teleportGuards']){
+    const old=b[key]
+    b[key]=100
+    assert.equal(hold().plan.to.y,u.y,key)
+    b[key]=old
+  }
+  g.concealed=v=>v===b
+  assert.equal(hold().plan.to.y,u.y)
+  g.concealed=()=>false
+  assert.ok(g.lockHero(e))
+  assert.equal(hold().contacts.size,1)
+})
+
+test('Strike checks tower exposure on both legs and a bot preserves its rescue link',()=>{
+  const {g,u,e,hold}=crossing()
+  const bot=()=>combatAim(g,u,e,2,6)
+  for(const [x,y,range] of [[44.75,51.5,.47],[51,53.25,1.24]]){
+    const tower={x,y,range,team:1,hp:1000,kind:'tower'}
+    g.defenses.push(tower)
+    assert.equal(hold().plan.to.y,u.y)
+    assert.equal(bot().y,0)
+    tower.hp=0
+    assert.ok(bot().y>0)
+  }
+  const ally=Object.assign(g.heroes[1],{x:46,y:41.2,hp:100})
+  u.link={ally,life:ally.life,left:3}
+  assert.equal(bot().y,0)
+  ally.hp=ally.max
+  assert.ok(bot().y>0)
+})
+
+test('allies and Standard or Hard opponents lead Strike before and after the runner’s turn',()=>{
+  for(const level of ['Easy','Standard','Hard'])for(const team of [1,0]){
+    const g=new Match(heroes.find(h=>h.id===166),{leadAim:false},null,heroes,null,level)
+    const index=team?5:1
+    const u=Object.assign(g.heroes[index],g.makeHero(heroes.find(h=>h.id===153),team,index%5))
+    const e=team?g.player:g.heroes[5]
+    g.wave=Infinity
+    g.time=50
+    Object.assign(u,{x:46,y:52,ranks:[1,1,1],level:4,cd:[80,80,0],nextShop:90})
+    Object.assign(e,{x:52,y:51.4,revealed:99,moving:true,nextShop:90})
+    const walk=()=>{travel(e,{x:0,y:1},.2);e.moving=true}
+    for(let n=0;n<4;n++){
+      if(n)walk()
+      g.time+=1/30
+      observeMovement(g,1/30)
+    }
+    const bot=g.bot,hp=e.hp,lead=!team||level!=='Easy'
+    g.bot=(hero,dt)=>{
+      if(hero===u)bot.call(g,hero,dt)
+      else if(hero===e)walk()
+    }
+    g.playerActions=()=>{if(team)walk()}
+    g.tick(1/30)
+    assert.equal(u.strike.v.y>.1,lead)
+    for(let n=1;n<=20;n++)g.tick(1/30)
+    assert.equal(e.hp<hp,lead)
+  }
+})
+
+if(process.env.GAO_SWEEP==='1')test('Strike assists improve live hits across headings without crossing a bank or adding tower exposure',()=>{
+  let turns=0
+  for(const [x,y] of [[46,52],[43,41],[50,48],[48,52]]){
+    for(let i=0;i<36;i++)for(const side of [-1,1])for(const speed of [0,8]){
+      const {g,u,e,hold,cast,step}=scene()
+      g.settings.groupAim=true
+      const angle=i*Math.PI/18,dx=Math.cos(angle),dy=Math.sin(angle)
+      const dir={x:-dy*side,y:dx*side}
+      Object.assign(u,{x,y})
+      Object.assign(e,{x:x+6*dx,y:y+6*dy})
+      if(!open(e.x,e.y))continue
+      const b=g.heroes[6]
+      Object.assign(b,{x:e.x+dir.x*3,y:e.y+dir.y*3,hp:5000,max:5000,nextShop:100,revealed:100})
+      if(!open(b.x,b.y))continue
+      if(speed)runner(g,e,dir,speed)
+      const direct=hold({x:dx,y:dy}),view=hold()
+      if(g.input.castTarget!==e||dist(direct.plan.to,view.plan.to)<1e-8)continue
+      turns++
+      const label=[x,y,i,side,speed].join(' ')
+      assert.ok(view.contacts.has(e),label)
+      assert.ok(!direct.contacts.has(e)||view.contacts.size>direct.contacts.size,label)
+      assert.ok(clearLine(direct.plan.to,view.plan.to),label)
+      assert.ok(clearLine(direct.plan.dash.origin,view.plan.dash.origin),label)
+      for(const d of enemyRanges(g)){
+        function safe(a,b){
+          const gap=dist(b,d)
+          assert.ok(gap>d.range||gap+1e-8>=dist(a,d),label)
+        }
+        safe(direct.plan.dash.origin,view.plan.dash.origin)
+        for(const f of view.frames)if(f)safe(direct.frames[f.n].p,f.p)
+      }
+      cast()
+      const contacts=new Map()
+      for(let n=0;n<20;n++){
+        step()
+        for(const target of [e,b])if(target.hp<5000&&!contacts.has(target))contacts.set(target,g.time)
+        if(speed)travel(e,dir,speed/30)
+      }
+      for(const target of [e,b])assert.equal(contacts.get(target),view.contacts.get(target)?.at,label)
+      assert.ok(dist(u,view.plan.to)<1e-7,label)
+    }
+  }
+  assert.ok(turns>80,String(turns))
+})
+
+test('equivalent tap and drag headings sample the same wall at an exact five-unit dash',()=>{
+  const {g,u,e,hold}=scene()
+  u.y=48
+  const angle=28*Math.PI/18,x=Math.cos(angle),y=Math.sin(angle)
+  Object.assign(e,{x:u.x+6*x,y:u.y+6*y})
+  g.settings.leadAim=g.settings.groupAim=false
+  const drag=hold({x,y}),tap=hold()
+  assert.equal(g.input.castTarget,e)
+  assert.ok(dist(drag.plan.to,u)<5)
+  assert.ok(dist(drag.plan.to,tap.plan.to)<1e-8)
 })
