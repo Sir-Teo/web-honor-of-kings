@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {dist} from '../web/kits.js'
 import {shroudThreat} from '../web/defensive-skills.js'
 import {blastLabel} from '../web/blast-danger.js'
 import {Match} from '../web/game.js'
@@ -820,4 +821,97 @@ test('Sling cannot clip a hero behind the release point',()=>{
   assert.ok(!warning())
   step(14)
   assert.ok(!u.dagger)
+})
+
+for(const [id,slot,release,side,tick] of [
+  [109,0,11,2.5,21],[153,1,3,1.6,14],[118,0,8,1.6,18],[174,0,22,1.15,27],[118,2,8,5,33]
+]){
+  test(hero(id).skills[slot][0]+' follows the defending stick through entry, reversal and impact',()=>{
+    const {g,u,a,step,warning}=scene(id,8,side,slot)
+    g.settings.leadAim=false
+    step(release)
+    assert.ok(!warning()&&!incomingHits(g,u))
+    const seed=g.seed,start={x:u.x,y:u.y},safe=flashLanding(u,{x:0,y:1})
+    g.input.move=north
+    const {hits:[hit],exit}=warning()
+    assert.equal(hit.at,tick/30)
+    assert.ok(hit.entering&&hit.route.y<u.y&&!exit)
+    assert.equal(!!hit.splash,slot===2)
+    assert.equal(incomingHits(g,u)[0].at,hit.at)
+    assert.ok(flashPiercing(g,safe).clear)
+    g.input.move={x:0,y:1}
+    assert.ok(!warning()&&!incomingHits(g,u)&&!flashPiercing(g,safe))
+    g.input.move=north
+    g.botPlayer=true
+    assert.ok(!warning()&&!incomingHits(g,u))
+    g.botPlayer=false
+    Object.assign(a,{hiddenUntil:10,revealed:0})
+    assert.equal(warning().hits[0].at,hit.at)
+    assert.ok(!incomingHits(g,u))
+    assert.equal(g.seed,seed)
+    assert.equal(dist(start,u),0)
+    step(tick-release-1)
+    assert.equal(u.taken,0)
+    assert.ok(dist(hit.route,u)<1e-7)
+    step()
+    assert.ok(u.taken>0)
+  })
+}
+
+test('Time Lapse centers the opening on the projected interception and checks the fixed Flash separately',()=>{
+  const {g,u,step,warning}=scene(118,8,0,2)
+  step(8)
+  g.input.move=east
+  const {hits:[direct]}=warning()
+  assert.ok(!direct.splash&&direct.center.x>u.x)
+  const point=flashLanding(u,north)
+  const {landing}=piercingDanger(g,u,undefined,point)
+  // Four units sideways and three short of the endpoint is exactly
+  // the inclusive splash radius, even while running down the lane.
+  assert.ok(landing.splash)
+  assert.equal(dist(point,landing.center),5)
+  assert.deepEqual(flashPiercing(g,point),{label:'Lapse splash',clear:false,at:33/30})
+  step(Math.round((direct.at-g.time)/dt))
+  const [zone]=g.timeFields
+  assert.ok(dist(zone,direct.center)<1e-7)
+  assert.ok(u.silence>g.time)
+})
+
+test('a late side entry into Oak Bolt retains earlier visits even behind an immune soldier',()=>{
+  const {g,u,a,step,warning}=scene(174,7,1.4)
+  const first=g.add(u.team,'minion',{x:a.x+2,y:a.y},9000,0,0)
+  const soldier=g.add(u.team,'minion',{x:49.75,y:a.y},9000,0,0)
+  soldier.immune=4
+  step(22)
+  const [p]=g.oakBolts
+  assert.ok(p.seen.has(first)&&!p.seen.has(soldier))
+  g.input.move={x:-Math.SQRT1_2,y:-Math.SQRT1_2}
+  const [hit]=incomingHits(g,u)
+  assert.equal(hit.at,28/30)
+  assert.equal(hit.power,p.damage*.7)
+  assert.ok(warning().hits[0].route.x<soldier.x)
+  assert.equal(p.seen.size,1)
+  const visible=g.concealed.bind(g)
+  g.concealed=(e,...args)=>e===soldier||visible(e,...args)
+  assert.equal(incomingHits(g,u)[0].power,p.damage*.85)
+  g.concealed=visible
+  step(5)
+  assert.ok(p.seen.has(soldier)&&!p.seen.has(u))
+  assert.equal(incomingHits(g,u)[0].power,hit.power)
+  step()
+  assert.ok(p.seen.has(u))
+})
+
+test('a held walk clears Sling while a Flash into the same lane keeps the original collision order',()=>{
+  const {g,u,step,warning}=scene(153,8,1)
+  step(3)
+  assert.ok(warning())
+  g.input.move={x:0,y:1}
+  assert.ok(!warning()&&!shroudThreat(g,u))
+  const point=flashLanding(u,{x:-1,y:0})
+  assert.equal(flashPiercing(g,point).label,'In Sling')
+  assert.equal(piercingDanger(g,u,undefined,point).landing.at,flashPiercing(g,point).at)
+  assert.ok(!flashPiercing(g,flashLanding(u,{x:0,y:1})))
+  step(15)
+  assert.equal(u.taken,0)
 })

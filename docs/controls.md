@@ -852,7 +852,9 @@ Against a visible Dian Wei, **Leap of Fury** marks a rectangle ahead of his land
 
 While aiming Flash, a red outline also marks a dangerous landing even when your current position is safe. Turn until the landing clears the attack.
 
-For **Vortex Brand**, **Earworm**, **Time Bomb**, **Sling**, **Soul Impact** and **Oak Bolt**, the red outline shows everywhere the visible shot can still hit. The pale line marks its leading edge. The timer assumes you stand still. If you see teal chevrons, walk in that direction to clear the side or the far end. Amber chevrons mean you can avoid one of two crossing shots. A timer without chevrons means the guide found no walking escape.
+For **Vortex Brand**, **Earworm**, **Time Bomb**, **Sling**, **Soul Impact** and **Oak Bolt**, the red outline shows everywhere the visible shot can still hit. The pale line marks its leading edge. If you see teal chevrons, walk in that direction to clear the side or the far end. Amber chevrons mean you can avoid one of two crossing shots. When the guide finds no walking escape, only the timer appears.
+
+For **Sling**, **Soul Impact**, **Oak Bolt**, **Time Bomb** and the opening of **Time Lapse**, the timer follows your current direction. A dotted line ends at the predicted hit. **Entering** means stopping avoids that shot. Turn or release the stick to check your new route. Flash compares the landing with the path you’re on. Oak Bolt loses damage for each earlier hit, even if you enter the path behind that target.
 
 The warning starts when your team sees the projectile. An enemy winding up a shot can still turn it with Flash. At point-blank range the first visible frame may already be the hit. In **Practice → Enemy cast**, try Skill 1 against Sun Bin, Daji or Consort Yu, or Skill 2 against Gao Changgong or Cai Yan. Turn on **Fix aim here** to practice moving toward the edge during the windup.
 

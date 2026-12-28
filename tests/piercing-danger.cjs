@@ -4,6 +4,7 @@ const skillGesture=require('./skill-gesture.cjs')
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
 async function check(browser,width,height,id,edge=false,flash=false){
+  const crossing=edge==='cross'
   const touch=width<1000,canvas=width<600,oak=id===174,sling=id===153,bomb=id===118
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
@@ -59,7 +60,7 @@ async function check(browser,width,height,id,edge=false,flash=false){
   const start=bomb?38:sling?33:oak?52:41,count=bomb||sling?7:oak?3:6
   if(edge){
     // Step toward a flank during the windup. The heading stays private.
-    const moves=bomb?5:sling?8:oak?6:14
+    const moves=crossing?(bomb?10:sling?12:oak?9:18):(bomb?5:sling?8:oak?6:14)
     assert.deepEqual(await step(start-1-moves),[])
     await p.keyboard.down('s')
     await p.keyboard.down('d')
@@ -67,6 +68,28 @@ async function check(browser,width,height,id,edge=false,flash=false){
     await p.keyboard.up('s')
     await p.keyboard.up('d')
   }else assert.deepEqual(await step(start-1),[])
+  if(crossing){
+    // Stand outside the fixed cast, turn into it, then reverse without
+    // advancing the simulation. No dodge arrow is needed at rest.
+    assert.deepEqual(await step(1),[])
+    const stick=touch&&await skillGesture(p,p.locator('#stick'),true)
+    if(touch){await stick.down();await stick.move(-30,-30)}
+    else{await p.keyboard.down('w');await p.keyboard.down('a')}
+    const expected=name+' · Entering · '+(sling?'0.23s':oak?'0.10s':'0.20s')
+    assert.deepEqual(await step(0),[expected])
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/pierce-cross-'+width+'-'+id+'.jpg'})
+    if(touch)await stick.move(30,30)
+    else{
+      await p.keyboard.up('w');await p.keyboard.up('a')
+      await p.keyboard.down('s');await p.keyboard.down('d')
+    }
+    assert.deepEqual(await step(0),[])
+    assert.deepEqual(await step(count+4),[])
+    assert.deepEqual(errors,[])
+    console.log(width,height,name,'reversed')
+    await p.close()
+    return
+  }
   const opening=await step(1)
   if(process.env.CAPTURE)await p.screenshot({path:'.work/incoming-'+width+'.jpg'})
   assert.ok(opening.includes(name+(bomb||sling?' · 0.23s':oak?' · 0.10s':' · 0.20s')),opening.join(' '))
@@ -125,6 +148,7 @@ async function check(browser,width,height,id,edge=false,flash=false){
   const browser=await launch()
   try{
     for(const scenario of [
+      [740,320,109,'cross'],[1280,720,153,'cross'],[390,844,118,'cross'],[844,390,174,'cross'],
       [390,844,118,false,true],[320,568,118],[844,390,118,true],[390,844,118,false,'carry'],
       [390,844,153,false,true],[320,568,153],[844,390,153,true],[1280,720,153],
       [1280,720,109,true],[1024,680,174,true],[390,844,109],[844,390,174],[320,568,174],[1366,768,109]])await check(browser,...scenario)

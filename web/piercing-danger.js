@@ -1,3 +1,4 @@
+import {defenseMotion} from './homing-arrival.js'
 import {inSight} from './vision.js'
 import {reacted,dodgeClearance} from './difficulty.js'
 import {featherOrigin,featherSpeed,featherCovers,featherBack,featherDepth} from './garuda.js'
@@ -11,7 +12,7 @@ import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {soulActive,soulFront,soulSpeed} from './daji-timing.js'
 import {slingAlong,slingBox,slingBack} from './gao-motion.js'
 import {contactOrder,daggerSpeed,timeBomb,timeLapse} from './projectiles.js'
-import {oakPath} from './yu-timing.js'
+import {oakPath,oakScale} from './yu-timing.js'
 import {shroudGuardEnd} from './wukong.js'
 import {clearLine} from './nav.js'
 import {dist} from './kits.js'
@@ -102,15 +103,30 @@ function flight(g,u,p,kind,dt,point){
 
 // Test each swept box against the position *before* that tick's walk.
 // Soul Impact stays active briefly after its center stops travelling.
-function contact(g,u,f,v,travel,limit,pad=0){
+function contact(g,u,f,{v,travel,limit,pad=0,walk}={}){
   if(f.arrow&&!v)return arrowArrival(g,u,f)
   const {along,side,width,front,back,speed,left,ticks,stop}=f
   const feather=f.kind==='feather'
-  if(!v&&(Math.abs(side)>width+pad+1e-8||along< -back-1e-8||along>left+front+(feather?1e-7:1e-8)))return
+  if(!v&&!walk&&(Math.abs(side)>width+pad+1e-8||along< -back-1e-8||along>left+front+(feather?1e-7:1e-8)))return
   const forward=v?v.x*f.v.x+v.y*f.v.y:0,lateral=v?v.y*f.v.x-v.x*f.v.y:0
+  // A live stick can slide along terrain. Test the actual projected
+  // position, reserving the straight-line budget for candidate exits.
+  let px=f.p.x,py=f.p.y
   for(let i=1;i<=ticks;i++){
     const d=v?Math.min(limit,travel[i]):0
-    const x=along+d*forward
+    let x=along+d*forward,y=side+d*lateral
+    if(walk){
+      const point=walk(advanceTime(g.time,i*step))
+      const dx=point.x-f.origin.x,dy=point.y-f.origin.y
+      x=dx*f.v.x+dy*f.v.y
+      y=dy*f.v.x-dx*f.v.y
+      // unitContact rejects even a tiny negative projection. Accumulate
+      // each step as in the match when entering at the trailing edge.
+      if(f.unitStop){
+        if(i>1){px+=step*speed*f.v.x;py+=step*speed*f.v.y}
+        if((point.x-px)*f.v.x+(point.y-py)*f.v.y<0)continue
+      }
+    }
     if(i===stop?.n){
       const order=f.unitStop?Math.max(stop.edge,x):x
       const difference=contactOrder(order,stop.order)
@@ -120,9 +136,9 @@ function contact(g,u,f,v,travel,limit,pad=0){
     const end=Math.min(left,i*step*speed)
     if(f.arrow&&start>end+1e-8)continue
     if(feather){
-      if(!featherCovers(x-start,side+d*lateral,end-start+pad,width+pad,Math.min(featherDepth,back+start)))continue
-    }else if(x<start-(f.sling?slingBack(f.p,start):back)-(f.unitStop?0:1e-8)||x>end+front+pad+1e-8||
-      Math.abs(side+d*lateral)>width+pad+1e-8)continue
+      if(!featherCovers(x-start,y,end-start+pad,width+pad,Math.min(featherDepth,back+start)))continue
+    }else if(x<start-(f.sling?slingBack(f.p,start):back)-(f.unitStop&&!walk?0:1e-8)||x>end+front+pad+1e-8||
+      Math.abs(y)>width+pad+1e-8)continue
     const at=advanceTime(g.time,i*step)
     if(!(u.untargetableUntil>at||f.unitStop&&u.invulnerable>at))return at
   }
@@ -130,37 +146,71 @@ function contact(g,u,f,v,travel,limit,pad=0){
 
 // Missing the moving box can still put the observer inside Time Lapse.
 // Test their position at the opening tick, not where they left the line.
-function impact(g,u,f,v,travel,limit,pad=0){
+function impact(g,u,f,plan={}){
+  const {v,travel,limit,pad=0,walk}=plan
   if(f.kind==='strafe'){
     const at=strafeAt(g,u,f,v,travel,limit,pad)
     if(at!=null)return {f,at}
     return
   }
   if(f.lockAt!=null)return {f,at:f.lockAt,locked:true}
-  const direct=f.homing?null:contact(g,u,f,v,travel,limit,pad)
-  if(direct!=null)return {f,at:direct,center:f.lapse?f.point:null}
+  const direct=f.homing?null:contact(g,u,f,plan)
+  if(direct!=null){
+    const route=walk&&walk(direct)
+    return {f,at:direct,center:f.lapse?route||f.point:null,route}
+  }
   if(f.choice)return bounceRisk(g,f,v,travel,limit,pad)
   if(!f.lapse)return
   const at=advanceTime(g.time,f.ticks*step)
   if(u.untargetableUntil>at||u.invulnerable>at)return
   const d=v?Math.min(limit,travel[f.ticks]):0
-  const x=f.point.x-f.center.x+(v?d*v.x:0),y=f.point.y-f.center.y+(v?d*v.y:0)
-  if(Math.hypot(x,y)<=f.radius+pad+1e-8)return {f,at,center:f.center,splash:true}
+  const route=walk&&walk(at),point=route||f.point
+  const x=point.x-f.center.x+(v?d*v.x:0),y=point.y-f.center.y+(v?d*v.y:0)
+  if(Math.hypot(x,y)<=f.radius+pad+1e-8)return {f,at,center:f.center,splash:true,route}
 }
 
+const followsWalk=kind=>kind==='sling'||kind==='soul'||kind==='oak'||kind==='bomb'||kind==='lapse'
+
 // Use the same intercept and expiry ticks for defensive skill prompts.
-export function projectileImpact(g,u,p,kind){
-  const f=flight(g,u,p,kind,undefined,u)
+// A supplied ground path can be a Flash landing outside the walk margin.
+export function projectileImpact(g,u,p,kind,groundAt){
+  const walk=followsWalk(kind)&&(groundAt||defenseMotion(g,u))
+  const point=walk?walk(impactTime(g.time,0)):u
+  const f=flight(g,u,p,kind,undefined,point)
   if(!f)return
   // A possible bounce is not a committed hit for shield decisions.
   if(kind==='note'||kind==='brand')return f.homing?f.lockAt:contact(g,u,f)
-  return impact(g,u,f)?.at
+  return impact(g,u,f,{walk})?.at
 }
 
-function impacts(g,u,flights,v,travel,limit,pad=0){
+// A late side entry can be closer to the muzzle than an earlier victim.
+// Count prior sweeps first, then break same-tick ties by distance and
+// unit order. Immunity still spends a visit. Never sample a hidden body.
+export function oakThreat(g,u,p,groundAt){
+  const walk=groundAt||defenseMotion(g,u)
+  const f=flight(g,u,p,'oak',undefined,walk?walk(impactTime(g.time,0)):u)
+  if(!f)return
+  const at=contact(g,u,f,{walk})
+  if(at==null)return
+  const point=walk?walk(at):u
+  const along=(point.x-p.x)*f.v.x+(point.y-p.y)*f.v.y
+  let count=p.seen.size,earlier=true
+  for(const e of g.units){
+    if(e===u){earlier=false;continue}
+    if(!e.hp||e.team===p.u.team||e.kind==='tower'||e.kind==='base'||e.buff&&e.returning||p.seen.has(e))continue
+    const x=e.x-p.x,y=e.y-p.y
+    const d=x*f.v.x+y*f.v.y,side=y*f.v.x-x*f.v.y
+    if(Math.abs(side)>f.width+1e-8||d< -f.back-1e-8||d>f.end+1e-8||g.concealed(e,u.team))continue
+    const when=contact(g,e,{...f,along:d,side})
+    if(when<at||when===at&&(d<along||d===along&&earlier))count++
+  }
+  return {at,power:p.damage*oakScale(count)}
+}
+
+function impacts(g,u,flights,plan){
   const hits=[]
   for(const f of flights){
-    const hit=impact(g,u,f,v,travel,limit,pad)
+    const hit=impact(g,u,f,plan?.walk&&!followsWalk(f.kind)?undefined:plan)
     if(hit)hits.push(hit)
   }
   // Match processes Gao, Kaizer, Garuda, Daji, Cai Yan, Sun Bin, Luban, then Yu on the same tick. Shroud can protect
@@ -226,13 +276,13 @@ function escape(g,u,flights,hits,dt){
       const bias=hits[0].choice?.from ? .1*(1-Math.cos(a-angle)) : dt ? .1*Math.abs(forward) : 0
       const cost=d+.01*dist(end,u.spawn)+endPenalty+bias
       if(cost>=best)continue
-      const remaining=impacts(g,u,flights,v,travel,d)
+      const remaining=impacts(g,u,flights,{v,travel,limit:d})
       if(remaining.length>=hits.length||remaining.some(h=>!hits.some(old=>old.f===h.f)))continue
       // Bots need clearance beyond the edge for the next decision.
       // A player following the arrow may hold the direction through
       // contact. Never lead them straight into a different shot.
       if(dt||first.lapse||first.arrow||first.kind==='note'||first.kind==='brand'||first.kind==='strafe'||flights.length>1){
-        const check=dt?impacts(g,u,flights,v,travel,d,dodgeClearance):impacts(g,u,flights,v,travel,Infinity)
+        const check=dt?impacts(g,u,flights,{v,travel,limit:d,pad:dodgeClearance}):impacts(g,u,flights,{v,travel,limit:Infinity})
         if(check.some(h=>!remaining.some(r=>r.f===h.f)))continue
       }
       const score=remaining.length*20+cost
@@ -300,7 +350,7 @@ export function flashPiercing(g,point,actor){
   if(hit?.f.kind==='note')return {clear:false,label:hit.choice?'Bounce risk':'In Earworm',at:hit.choice?.at??hit.at}
   if(hit?.f.lapse)return {clear:false,label:hit.splash?'Lapse splash':'In Time Lapse',at:hit.at}
   if(hit)return {clear:false,label:hit.f.kind==='bomb'?'In bomb path':hit.f.sling?'In Sling':'In wave path',at:hit.at}
-  const [stay]=impacts(g,u,flightsAt(g,u))
+  const [stay]=impacts(g,u,flightsAt(g,u),{walk:!actor&&defenseMotion(g,u)})
   if(!stay||u.recall&&u.recall<stay.at-1e-8)return
   if(stay.f.arrow)return {clear:true,label:'Clears arrows',at:stay.at}
   if(stay.f.kind==='feather')return {clear:true,label:'Clears feather',at:stay.at}
@@ -317,7 +367,15 @@ export function flashPiercing(g,point,actor){
 export function piercingDanger(g,u,dt,flashPoint,previousShot){
   if(!tracking(g,u,dt!=null))return
   const flights=flightsAt(g,u,u,dt)
-  const hits=impacts(g,u,flights)
+  const walk=dt==null&&flights.some(f=>followsWalk(f.kind))&&defenseMotion(g,u)
+  const hits=impacts(g,u,flights,{walk})
+  if(walk&&hits.length){
+    // A route-only threat is avoidable by stopping. Do not point
+    // toward another shot if standing still is already safe.
+    const stopped=impacts(g,u,flights)
+    for(const hit of hits)if(hit.route)hit.entering=!stopped.some(s=>s.f===hit.f)
+    if(!flashPoint&&!stopped.length)return {hits}
+  }
   if(flashPoint){
     const [landing]=impacts(g,u,flightsAt(g,u,flashPoint))
     if(hits.length||landing)return {hits,landing}
@@ -330,7 +388,7 @@ export function piercingDanger(g,u,dt,flashPoint,previousShot){
     if(dt&&previousShot&&!u.recall){
       const f=flights.find(f=>f.p===previousShot&&!f.homing&&!f.lapse&&
         Math.abs(f.side)>f.width&&Math.abs(f.side)<=f.width+dodgeClearance)
-      const at=f&&contact(g,u,f,null,null,0,dodgeClearance)
+      const at=f&&contact(g,u,f,{pad:dodgeClearance})
       if(at!=null){
         const finish=escape(g,u,flights,[{f,at}],dt)
         if(finish)return {hold:true,finish}

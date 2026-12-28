@@ -9,7 +9,7 @@ import {visibleField,fieldContact,cudgelContact,nextScan,scanEnd,groundPulse,ins
 import {inSight,visibleWarning} from './vision.js'
 import {spinThreats} from './spin-contacts.js'
 import {mechContacts,clawContact,slamContact} from './liu-shan.js'
-import {projectileImpact} from './piercing-danger.js'
+import {oakThreat,projectileImpact} from './piercing-danger.js'
 import {strafeFlight,strafeAt} from './strafe-danger.js'
 import {strafePower} from './luban.js'
 import {shotContact,exposedToShot} from './shot-danger.js'
@@ -27,7 +27,6 @@ import {dajiContact} from './daji-contacts.js'
 import {repeatRate} from './cai-yan.js'
 import {fieldDamage,fieldBlast,bombHit} from './sun-bin.js'
 import {vaultImpact} from './vault-danger.js'
-import {oakContact} from './consort-yu.js'
 import {guidedBlast,insideBlast,steering,steeringPath} from './ground-steering.js'
 import {arenaRadius} from './lu-bu.js'
 import {windContact} from './qiao-timing.js'
@@ -76,7 +75,7 @@ export function skillThreats(g,h,add,groundAt){
   // In that case it cannot apply damage or spend a spell block.
   for(const p of g.daggers){
     if(hidden.has(p.u))continue
-    const at=projectileImpact(g,h,p,'sling')
+    const at=projectileImpact(g,h,p,'sling',groundAt)
     if(at!=null&&!(h.immune>at))add({at,u:p.u,power:p.damage,slot:1,spell:true,requiresContact:true,shot:p,source:p})
   }
   // Match.tick resolves claw and slam, then the mech spin. Wuyan's
@@ -280,6 +279,11 @@ export function skillThreats(g,h,add,groundAt){
   }
   if(g.dajiShots.length)for(const p of g.dajiShots){
     if(!visible(p))continue
+    if(!p.i){
+      const at=projectileImpact(g,h,p,'soul',groundAt)
+      if(at!=null)hit(p,at-t,p.power,0)
+      continue
+    }
     const wait=dajiContact(t,p,h)
     if(wait!=null)hit(p,wait,p.power,p.i,{stun:p.i===1})
   }
@@ -301,7 +305,7 @@ export function skillThreats(g,h,add,groundAt){
   }
   if(g.timeShots.length)for(const p of g.timeShots){
     if(hidden.has(p.u))continue
-    const at=projectileImpact(g,h,p,p.ultimate?'lapse':'bomb')
+    const at=projectileImpact(g,h,p,p.ultimate?'lapse':'bomb',groundAt)
     if(at==null)continue
     if(p.ultimate)hit(p,at-t,fieldDamage(p),2,{silence:true})
     else hit(p,at-t,bombHit(p.rank,p.magic),0)
@@ -333,8 +337,8 @@ export function skillThreats(g,h,add,groundAt){
   }
   if(g.oakBolts.length)for(const p of g.oakBolts){
     if(p.flyAt>t||p.seen.has(h)||!visible(p))continue
-    const contact=oakContact(g,p,h,h.team)
-    if(contact)hit(p,contact.wait,contact.power,0)
+    const contact=oakThreat(g,h,p,groundAt)
+    if(contact)hit(p,contact.at-t,contact.power,0)
   }
   if(g.sunArrows.length)for(const p of g.sunArrows){
     if(!visible(p))continue

@@ -1411,6 +1411,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const changed=move.x!==defenseCache.mx||move.y!==defenseCache.my||attack!==defenseCache.attack||flick!==defenseCache.flick
       if(active&&warn&&(changed||aiming||defenseCache.aiming))defenseCache.tower=towerDanger(game,flashPoint,leap)
       if(active&&warn&&changed){
+        defenseCache.piercing=piercingDanger(game,player,undefined,flashPoint)
         if(hasFan)defenseCache.fan=fanDanger(game,player)
         if(hasYu)defenseCache.vault=vaultWarning(game)
         if(game.rockets.length||game.sunArrows.length)defenseCache.shot=shotWarning(game)
@@ -1600,7 +1601,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         if(f.lapse){
           const projected=flashPoint?(landing?.f.p===p?landing:null):hit
           const center=projected?.center??f.center
-          if(projected&&!projected.splash)end=Math.max(0,projected.f.along)
+          if(projected&&!projected.splash)end=Math.max(0,(center.x-origin.x)*v.x+(center.y-origin.y)*v.y)
           ctx.save()
           ctx.setLineDash([6,4])
           ring(...screen(center),f.radius*s,'#ff8876',2)
@@ -1623,7 +1624,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         ctx.fillStyle='#ffcdb5'
         ctx.fillRect(Math.min(tip,end)-1/s,-width,2/s,2*width)
         ctx.restore()
-        if(hit!==landing&&!brand&&f.kind!=='note'&&f.kind!=='strafe')labels.push((hit.splash?'Lapse splash':f.name)+' · '+impactCountdown(at,t))
+        if(hit.route&&!aimingFlash)drawStride(ctx,screen,s,player,hit.route,false)
+        if(hit!==landing&&!brand&&f.kind!=='note'&&f.kind!=='strafe'){
+          const name=hit.splash?'Lapse splash':f.name
+          labels.push(name+(hit.entering?' · Entering':'')+' · '+impactCountdown(at,t))
+        }
       }
       exitMarker??=drawExitMarker(px,py,piercing.exit)
     }
