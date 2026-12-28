@@ -197,3 +197,120 @@ test('unavailable casts and cancel gestures cannot keep projected damage on the 
   }
   assert.ok(forecast())
 })
+
+test('steering moves the release edge and every catch tick even without Lead aim',()=>{
+  for(const formation of ['solo','pair','line','triangle']){
+    for(const move of [east,{x:-1,y:0},{x:0,y:1},{x:0,y:-1}]){
+      const {g,u,cast,step,forecast}=setup(formation)
+      g.settings.leadAim=false
+      g.input.move=move
+      u.combatUntil=0
+      u.sprintUntil=1
+      const {x,y,runDistance}=u,seed=g.seed
+      const plan=forecast()
+      assert.deepEqual(forecast(),plan)
+      assert.deepEqual([u.x,u.y,u.runDistance,u.combatUntil,g.seed],[x,y,runDistance,0,seed])
+      assert.ok(plan.caught&&cast())
+      step(3)
+      close(plan.origin.x,u.blade.x)
+      close(plan.origin.y,u.blade.y)
+      while(u.blade&&g.time<3){
+        if(u.blade.target===u){
+          const {x,y,expires}=u.blade,cd=u.cd[0]
+          assert.equal(brandReturn(g),'Catch · '+impactCountdown(plan.caught,g.time))
+          assert.deepEqual([u.blade.x,u.blade.y,u.blade.expires,u.cd[0]],[x,y,expires,cd])
+        }
+        step()
+      }
+      assert.ok(u.brand>g.time)
+      assert.equal(g.time,plan.caught)
+    }
+  }
+})
+
+test('a sidestep before release changes which side of the strip catches the target',()=>{
+  for(const y of [-1,1]){
+    const {g,u,a,v,cast,step,forecast}=setup()
+    Object.assign(u,{x:45,y:50})
+    Object.assign(a,{x:51,y:51.6})
+    Object.assign(v,east)
+    g.input.move={x:0,y}
+    const plan=forecast()
+    assert.equal(plan.path.length,Number(y>0))
+    assert.ok(cast())
+    step(30)
+    assert.equal(a.taken>0,y>0)
+    assert.equal(!!u.brand,y>0)
+  }
+})
+
+test('a throw queued through Blade Tempest starts walking only after the landing',()=>{
+  const {g,u,a,v,step,forecast,cast}=setup()
+  Object.assign(u,{x:44,y:50})
+  Object.assign(a,{x:54,y:50})
+  Object.assign(v,east)
+  assert.ok(g.cast(u,1,east))
+  step(8)
+  g.input.move=east
+  const dash=u.tempestDash,plan=forecast()
+  assert.equal(u.tempestDash,dash)
+  assert.ok(plan.origin.x>dash.to.x)
+  assert.ok(cast()&&g.input.bufferedSkill)
+  while(u.blade?.x==null&&g.time<1)step()
+  close(u.blade.x,plan.origin.x)
+  while(u.blade&&g.time<3)step()
+  assert.equal(g.time,plan.caught)
+  assert.ok(u.brand>g.time)
+})
+
+test('an escaping four-hit return promises no rewards until steering back into reach',()=>{
+  for(const turn of [false,true]){
+    const {g,u,a,v,cast,step,forecast}=setup()
+    Object.assign(u,{x:40,y:50,speed:4.25})
+    Object.assign(a,{x:60,y:50})
+    Object.assign(v,east)
+    for(const x of [47,51,55,59])g.add(1,'minion',{x,y:50},5000,0,0)
+    g.input.move={x:-1,y:0}
+    const plan=forecast()
+    assert.equal(plan.description,'4 hits · Out of reach')
+    assert.deepEqual([plan.caught,plan.healing,plan.refund],[undefined,0,0])
+    assert.ok(cast())
+    const cd=u.cd[0]
+    step(60)
+    assert.equal(brandReturn(g),'Out of reach')
+    if(turn)g.input.move=east
+    const hint=brandReturn(g),at=g.time
+    while(u.blade&&g.time<4)step()
+    assert.equal(!!u.brand,turn)
+    assert.equal(u.cd[0]<cd,turn)
+    if(turn)assert.equal(hint,'Catch · '+impactCountdown(g.time,at))
+    assert.equal(brandReturn(g),undefined)
+  }
+})
+
+test('a completed flick moves the launch once and a second flick moves the returning catch once',()=>{
+  const {g,u,forecast,cast,step}=setup()
+  const flick={x:-1,y:0}
+  g.input.flick=flick
+  const plan=forecast()
+  assert.equal(g.input.flick,flick)
+  function spend(){
+    g.input.move=g.input.flick
+    g.input.flick=undefined
+    step()
+    g.input.move={x:0,y:0}
+  }
+  assert.ok(cast())
+  spend()
+  close(u.x,plan.origin.x)
+  step(2)
+  close(u.blade.x,plan.origin.x)
+  while(u.blade?.target!==u&&g.time<1)step()
+  assert.equal(g.time,plan.path[0].at)
+  assert.equal(brandReturn(g),'Catch · '+impactCountdown(plan.caught,g.time))
+  g.input.flick=flick
+  const timer=brandReturn(g),at=g.time
+  spend()
+  while(u.blade&&g.time<2)step()
+  assert.equal(timer,'Catch · '+impactCountdown(g.time,at))
+})

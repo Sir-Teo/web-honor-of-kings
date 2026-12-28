@@ -55,7 +55,20 @@ async function run(browser,width,height,line){
   assert.equal(await p.locator('canvas[data-layer=ground]').count(),Number(webgl))
 
   const skill=p.locator('.spell.s0')
-  const {down,move,up}=await skillGesture(p,skill,touch)
+  const fingers=touch&&process.env.WEBKIT!=='1'
+  const client=fingers&&await p.context().newCDPSession(p)
+  const send=(type,...touchPoints)=>client.send('Input.dispatchTouchEvent',{type,touchPoints})
+  const center=async (selector,id)=>{
+    const b=await p.locator(selector).boundingBox()
+    return {x:b.x+b.width/2,y:b.y+b.height/2,id}
+  }
+  const finger=fingers&&await center('.spell.s0',1)
+  const aimed=fingers&&{...finger,x:finger.x+34,y:finger.y-24}
+  const stick=fingers&&await center('#stick',2)
+  const left=fingers&&{...stick,x:stick.x-30}
+  const {down,move,up}=fingers?{
+    down:()=>send('touchStart',finger),move:()=>send('touchMove',aimed),up:()=>send('touchEnd')
+  }:await skillGesture(p,skill,touch)
   const caption=p.locator('#status span')
   await down()
   if(touch)await move(34,-24)
@@ -68,15 +81,47 @@ async function run(browser,width,height,line){
   assert.deepEqual(Object.keys(labels),line?['1','2','3']:['1'])
   const damage=Object.values(labels).reduce((total,label)=>total+Number(label.match(/−(\d+)/)[1]),0)
   if(process.env.CAPTURE)await p.screenshot({path:'.work/brand-aim-'+width+'.png'})
+  const steer=async (moving,live=false)=>{
+    if(touch){
+      const held=live?[]:[aimed]
+      if(moving){
+        await send('touchStart',...held,stick)
+        await send('touchMove',...held,left)
+      }else await send('touchEnd',left)
+    }else if(moving)await p.keyboard.down('a')
+    else await p.keyboard.up('a')
+    await p.evaluate(async()=>{for(let i=0;i<3;i++)await new Promise(requestAnimationFrame)})
+    return skill.getAttribute('aria-description')
+  }
+  const steering=fingers||!touch
+  if(steering){
+    const moving=line?'3 hits · Catch in 1.6s':'1 hit · Catch in 0.7s'
+    assert.ok((await steer(true)).includes(moving))
+    assert.equal(await caption.textContent(),moving)
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/brand-steer-'+width+'.png'})
+    assert.equal(await steer(false),description)
+  }
   await up()
-  await step(line?30:10)
+  // A completed flick between Practice steps still moves once. The
+  // solo throw reaches its first target one tick later from there.
+  await step(line?30:steering?11:10)
   await p.waitForSelector('.spell.s0.cool')
-  assert.ok(!(await skill.getAttribute('aria-description'))?.includes('Catch in'))
+  const resting=line?'Catch · 0.3s':'Catch · 0.23s'
   await p.waitForFunction(()=>window.catching)
-  assert.equal(await p.evaluate(()=>window.catching),line?'Catch · 0.3s':'Catch · 0.23s')
+  const live=await skill.getAttribute('aria-description')
+  assert.ok(live.includes(resting)&&!live.includes('Catch in'))
+  assert.equal(await p.evaluate(()=>window.catching),resting)
   assert.ok(!(await caption.textContent()).includes('Catch in'))
   if(process.env.CAPTURE)await p.screenshot({path:'.work/brand-return-'+width+'.png'})
+  if(steering){
+    const moving=line?'Catch · 0.4s':'Catch · 0.3s'
+    assert.ok((await steer(true,true)).includes(moving))
+    assert.equal(await p.evaluate(()=>window.catching),moving)
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/brand-moving-'+width+'.png'})
+    assert.equal(await steer(false,true),live)
+  }
   await step(15)
+  await p.waitForFunction(()=>!document.querySelector('.spell.s0').dataset.brandHint)
   await press('#training')
   await press('#damageToggle')
   const report=p.locator('#damageStats .practiceDamage tbody tr')

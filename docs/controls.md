@@ -763,7 +763,9 @@ The crosshair marks where you aimed. The gold ring shows which enemy will receiv
 
 Hold Kaizer’s **Vortex Brand** to see up to four numbered hits. The gold ring marks the first target. Dashed links show the next bounces. Each label estimates HP lost after shields and defenses. **Lead aim** uses visible movement to predict where the blade will meet each runner. A hidden unit can change the order.
 
-**Catch in** assumes Kaizer stays at the casting spot. The estimate includes healing if he’s missing HP. Blocking the first hit prevents the return. A block later in the chain sends the blade back early. Once the blade turns back, the **Catch** countdown follows Kaizer’s movement. Catching it refunds 30% of the original cooldown. **Out of reach** means he needs to move toward the blade before it expires.
+**Catch in** follows your current steering through the throw, bounces and return. A sidestep before the blade leaves Kaizer’s hand can change the first hit. This works with Lead aim off. Blocking the first hit prevents the return. A block later in the chain sends the blade back early.
+
+The **Catch** countdown above Kaizer and on the skill’s accessible description updates as you turn. Catching the blade heals missing HP and refunds 30% of the original cooldown. If you see **Out of reach**, turn toward the blade before its 1.5-second return window closes. The preview shows the hit count and leaves out the rewards until a catch is possible.
 
 Hold Kaizer’s **Blade Tempest** to check both cuts. The solid blue outline shows the opening slash. The dashed gold outline shows the second cut, which can launch a hero even if their shield absorbs the damage. Arrows follow both steps around terrain. The small circle marks Kaizer’s landing.
 

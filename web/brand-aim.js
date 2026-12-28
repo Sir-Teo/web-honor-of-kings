@@ -1,9 +1,11 @@
 import {shape} from './aim.js'
-import {advanceBlade,bladeFrame,brandShot} from './kaizer.js'
-import {armorDuration,returnSpeed,brandBoxes,brandDistance,brandSpeed,brandRelease} from './kaizer-motion.js'
+import {advanceBlade,bladeFrame,brandShot,tempestPoint} from './kaizer.js'
+import {armorDuration,brandBoxes,brandDistance,brandSpeed,brandRelease} from './kaizer-motion.js'
 import {skillCooldown} from './skill-cooldown.js'
 import {castOrigin,skillDelay} from './skill-buffer.js'
 import {projectileStride,sweepFrames,walkPending} from './stride.js'
+import {walkStep} from './ground-steering.js'
+import {walkGround} from './ground-motion.js'
 import {travel} from './nav.js'
 import {windows,sweepWindows,facing,turn,margin} from './aim-windows.js'
 import {intercept} from './projectiles.js'
@@ -12,19 +14,52 @@ import {farmHits} from './counter-contacts.js'
 import {dist,restorePreview,shieldTotal} from './kits.js'
 import {curtainReady} from './weapons.js'
 import {sanctuaryReady} from './sanctuary.js'
-import {advanceTime,impactTime,impactCountdown,tickRate} from './match-clock.js'
+import {advanceTime,impactCountdown,tickRate} from './match-clock.js'
 
 const dt=1/tickRate
 const ignoreCatch=()=>{}
 
-// The return can start in the middle of a tick. Once it is in flight,
-// update the catch estimate from the blade's actual position.
+// The blade advances before Blade Tempest and the walking pass. Keep
+// both movement and cooldown changes on a private copy of the caster.
+function walker(u,cd){
+  return Object.assign(Object.create(u),{x:u.x,y:u.y,cd})
+}
+
+function follow(g,caster,at){
+  const dash=caster.tempestDash
+  if(dash){
+    if(!(caster.stun>at)){
+      Object.assign(caster,tempestPoint(dash,at))
+      if(at+1e-8<dash.end)return
+      caster.walkFrom=dash.end
+    }
+    caster.tempestDash=null
+  }
+  const {move:held,attack,flick}=g.input
+  // A completed flick between two simulation ticks still walks once.
+  const move=flick&&!held.x&&!held.y&&at===advanceTime(g.time,walkPending(g,g.player)?0:dt)?flick:held
+  if(attack||!move.x&&!move.y)return
+  // Armor can arrive between the cast and release. It adds movement
+  // immediately, while the shot keeps its original form.
+  const stats=caster.summoning>g.time&&caster.summoning<=at?
+    Object.assign(Object.create(caster),{armorUntil:caster.summoning+armorDuration}):caster
+  walkGround(caster,move,walkStep(g,stats,move,at,dt))
+}
+
+// A return can start partway through a tick. Preserve its exact expiry
+// and check each next contact against Kaizer's position before he walks.
 export function brandReturn(g){
   const {player:u,time:t}=g,b=u.blade
   if(!b||b.target!==u||!u.hp||g.replay||g.botPlayer||g.winner!=null||g.input.preview)return
-  const wait=dist(b,u)/returnSpeed
-  if(t+wait>b.expires+1e-8)return 'Out of reach'
-  return 'Catch · '+impactCountdown(impactTime(t,wait),t)
+  const caster=walker(u,u.cd.slice()),frame={}
+  let caught
+  caster.blade={...b,u:caster,target:caster,restore:()=>{caught=frame.time}}
+  for(let n=1;caster.blade;n++){
+    frame.time=advanceTime(t,n*dt)
+    advanceBlade(frame,caster,dt)
+    if(caster.blade)follow(g,caster,frame.time)
+  }
+  return caught?'Catch · '+impactCountdown(caught,t):'Out of reach'
 }
 
 // Cache each observed route once for all headings. Contact is checked
@@ -44,10 +79,20 @@ function runner(target,track,pending){
 
 function scene(g,u,wait,hidden){
   const t=g.time,start=advanceTime(t,wait*dt)
-  const origin=castOrigin(u,0,t)??u
   const duration=skillCooldown(u,0,start)
-  const caster=Object.assign(Object.create(u),{x:origin.x,y:origin.y,cd:[start+duration]})
+  const caster=walker(u,[start+duration])
+  // A queued cast can still walk on its firing tick. A fresh input
+  // between ticks has only two walks before the 100 ms release.
+  const first=walkPending(g,u)?0:1
+  for(let n=first;n<wait;n++)follow(g,caster,advanceTime(t,n*dt))
   if(u.summoning>t&&u.summoning<=start)caster.armorUntil=u.summoning+armorDuration
+  caster.swingMotion=null
+  caster.shotReady=0
+  const release=advanceTime(start,brandRelease)
+  for(let n=Math.max(first,wait);advanceTime(t,n*dt)<release-1e-8;n++)
+    follow(g,caster,advanceTime(t,n*dt))
+  const base=castOrigin(u,0,t)??u
+  const origin=caster.x===base.x&&caster.y===base.y?base:{x:caster.x,y:caster.y}
   const box=brandBoxes[Number(caster.armorUntil>start)]
   const frame=bladeFrame(g,u.team,hidden),moving=[]
   for(const b of frame.units){
@@ -55,7 +100,7 @@ function scene(g,u,wait,hidden){
     if(track)moving.push({b,point:runner(b.target,track,walkPending(g,b.target))})
   }
   const visible=frame.units.map(b=>b.target).filter(e=>!(e.untargetableUntil>t))
-  return {frame,moving,visible,origin,t,start,caster,duration,wait,box}
+  return {g,frame,moving,visible,origin,t,start,caster,duration,wait,box}
 }
 
 // Run the same flight for the tap search and the damage guide. Only
@@ -68,6 +113,7 @@ function trace(plan,v,land,restore){
     for(const {b,point} of moving)Object.assign(b,point(n))
     advanceBlade(frame,caster,dt,land)
     if(!restore&&shot.target===caster)break
+    if(restore&&caster.blade&&frame.time>=shot.release-1e-8)follow(plan.g,caster,frame.time)
   }
   return shot
 }
@@ -167,6 +213,8 @@ export function brandAim(g,hidden){
     const [event]=target.hero?projectSequence(g,target,[damage]):farmHits(g,target,[damage])
     if(event?.blocked){hit.blocked=event.blocked;return false}
     if(target.teleportGuards||g.practice?.guard.has(target)){hit.protection='Immune';return true}
+    caster.lastFight=at
+    caster.combatUntil=at+5
     if(event){
       hit.remaining=event.hp
       hit.absorbed=Math.min(shieldTotal(target,t),Math.max(0,event.damage-event.hpLoss))
@@ -184,6 +232,7 @@ export function brandAim(g,hidden){
   const blocked=path.at(-1)?.blocked
   let hint=blocked?blocked+' · No catch':'No visible hit'
   let healing=0
+  if(count&&!caught)hint=count+(count===1?' hit':' hits')+' · Out of reach'
   if(caught){
     healing=restorePreview(u,shot.heal,caught)
     hint=count+(count===1?' hit':' hits')+' · Catch in '+impactCountdown(caught,t)
