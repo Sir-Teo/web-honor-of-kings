@@ -442,3 +442,133 @@ test('Attack and Last Hit on the same minion can land on opposite sides of tower
     assert.equal(d.focus===u,!!risk[mode])
   }
 })
+
+// Put the defender on the far side of a covered tower. At the time
+// of the press, positive headings are inside and negative are outside.
+function crossing(id,heading,margin,ticks=1,distance=5.5){
+  const state=lane(id),{g,u,h,d,cover}=state
+  const dt=1/30,x=u.x+distance
+  g.settings.leadAim=true
+  g.defend=()=>{}
+  u.y=h.y=d.y=48
+  h.x=x-heading*.45
+  d.x=x-d.range+heading*margin
+  Object.assign(cover,{x:d.x,y:d.y,speed:0})
+  g.walkSpeed=()=>4.5
+  g.bot=e=>{if(e===h)g.walk(h,{x:heading,y:0},dt)}
+  for(let i=0;i<3;i++)g.tick(dt)
+  assert.ok(h.observed.speed)
+  u.next=g.time+ticks*dt
+  const fire=()=>{
+    assert.ok(g.tapPortrait(h))
+    const cue=state.hints()?.basic
+    for(let i=0;i<48;i++)g.tick(dt)
+    return {cue,drew:d.focus===u,hit:h.hp<h.max}
+  }
+  return {...state,fire}
+}
+
+test('a moving defender can enter or leave tower range during a homing shot, even on an immediate tap',()=>{
+  for(const id of [106,109,112,118,142,152,169,174,184])for(const heading of [1,-1])for(const ticks of [1,5]){
+    const {g,u,h,fire}=crossing(id,heading,.4,ticks)
+    if(id===174)u.nextBolt=3
+    const before=[g.seed,h.x,h.y,{...h.observed},u.nextBolt,u.hits]
+    g.settings.leadAim=false
+    assert.equal(directAttackRisk(g,h),heading===1?'tower':undefined)
+    g.settings.leadAim=true
+    const expected=heading===-1?'tower':undefined
+    assert.equal(directAttackRisk(g,h),expected)
+    assert.equal(!!barAction(g,h,true).warning,!!expected)
+    assert.deepEqual([g.seed,h.x,h.y,h.observed,u.nextBolt,u.hits],before)
+    assert.deepEqual(fire(),{cue:expected,hit:true,drew:!!expected},[id,heading,ticks].join('/'))
+  }
+})
+
+test('the impact check follows both sides of the perimeter up to the exported contact tick',()=>{
+  // The shot takes longer to catch a fleeing hero and reaches an
+  // approaching one earlier. Both change which side of the rim wins.
+  for(const [heading,margin,expected] of [[1,3.5,false],[-1,2.7,false],[-1,1.8,true]]){
+    const {g,h,fire}=crossing(106,heading,margin)
+    assert.equal(!!directAttackRisk(g,h),expected)
+    assert.deepEqual(fire(),{cue:expected?'tower':undefined,hit:true,drew:expected})
+  }
+})
+
+test('a reservation lost before windup and a melee miss at contact cannot draw fire',()=>{
+  for(const [id,distance,started] of [[169,7.9,false],[166,2.35,true]]){
+    const {g,u,h,d,cover,fire}=crossing(id,1,5,5,distance)
+    d.x=cover.x=u.x+4
+    assert.ok(g.canTapAttack(h))
+    assert.equal(directAttackRisk(g,h),undefined)
+    assert.deepEqual(fire(),{cue:undefined,hit:false,drew:false})
+    assert.equal(u.attackAt!=null,started)
+  }
+})
+
+test('portrait projections use painted sight and discard stale steps without exposing hidden heroes',()=>{
+  const {g,h}=crossing(169,-1,.4,5)
+  g.concealed=()=>assert.fail('rechecked a painted sight pass')
+  const risk=hidden=>directAttackRisks(g,[h],new Set(hidden))
+  assert.deepEqual(risk([]),{0:'tower'})
+  assert.equal(risk([h]),undefined)
+  h.observed.at-=.2
+  assert.equal(risk([]),undefined)
+})
+
+test('a swept feather and a steering lightning bolt check the tower on their own arrival tick',()=>{
+  for(const [id,margin] of [[110,1.6],[537,2.3]]){
+    const {g,h,fire}=crossing(id,1,margin)
+    assert.equal(directAttackRisk(g,h),undefined)
+    assert.deepEqual(fire(),{cue:undefined,hit:true,drew:false})
+  }
+})
+
+test('a delayed hand can draw fire after the first projectile lands outside the circle',()=>{
+  for(const [id,margin] of [[174,.85],[152,1.45]]){
+    const {g,u,h,d,cover}=crossing(id,-1,margin)
+    if(id===174)u.nextBolt=3
+    else u.hits=2
+    assert.equal(directAttackRisk(g,h),'tower')
+    assert.ok(g.tapPortrait(h))
+    for(let i=0;i<24&&h.hp===h.max;i++)g.tick(1/30)
+    assert.ok(h.hp<h.max)
+    assert.equal(d.focus,cover)
+    for(let i=0;i<12;i++)g.tick(1/30)
+    assert.equal(d.focus,u)
+  }
+})
+
+test('idle attacks and attack-move preserve cover against a closing defender even with the HUD off',()=>{
+  for(const mode of ['idle','move','tap','chase'])for(const kind of ['tower','base']){
+    const {g,u,h,d,cover}=crossing(169,-1,1.3)
+    const defense=kind==='tower'?d:Object.assign(g.bases[1],{x:d.x,y:d.y,focus:cover})
+    if(defense!==d)d.hp=0
+    const direct=mode==='tap'||mode==='chase'
+    g.settings.shotWarnings=false
+    g.settings.autoAttack=mode==='idle'
+    assert.ok(g.lockHero(h))
+    assert.equal(losesCover(g,u,h),defense)
+    assert.notEqual(g.attackMoveScan().target,h)
+    if(mode==='move')g.order({x:48,y:48},null,false,true)
+    if(mode==='chase')g.order(null,h)
+    if(mode==='tap')Object.assign(g.input,{attack:true,attackMode:'basic',attackPressed:true})
+    g.tick(1/30)
+    assert.equal(u.lastStrike?.target===h,direct,mode)
+    Object.assign(g.input,{attack:false,attackMode:null,order:null})
+    g.settings.autoAttack=false
+    for(let i=0;i<30;i++)g.tick(1/30)
+    assert.equal(defense.focus===u,direct,mode)
+  }
+})
+
+test('automatic shots stay conservative on a potential stop but still fire outside the tower',()=>{
+  for(const [dir,margin,lead,safe] of [[1,.4,true,false],[-1,3.5,true,true],[-1,.4,false,true]]){
+    const {g,u,h}=crossing(169,dir,margin)
+    g.settings.leadAim=lead
+    g.settings.autoAttack=true
+    assert.ok(g.lockHero(h))
+    assert.equal(g.canAutoAttack(u,h),safe)
+    g.tick(1/30)
+    assert.equal(u.lastStrike?.target===h,safe)
+  }
+})

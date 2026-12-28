@@ -84,10 +84,10 @@ export function farmHits(g,v,hits){
 
 // Project contacts before shield absorption. A hit can draw tower
 // fire even if a shield prevents it from returning any damage.
-export function attackHits(g,u,v,d,include){
+export function attackHits(g,u,v,d,include,forecast){
   const t=g.time,targets=new Map()
-  const plan=canSweep(u)&&swingPlan(u,v,t)
-  const contacts=plan?meleeHits(g,u,v,d,plan):attackContacts(g,u,v,d)
+  const plan=canSweep(u)&&swingPlan(u,forecast?.aim??v,t)
+  const contacts=forecast?.contacts??(plan?meleeHits(g,u,v,d,plan,forecast):attackContacts(g,u,v,d))
   const roll=weaponContact(g,u,contacts)
   const add=(target,hit)=>{
     if(target.teleportGuards||g.practice?.guard.has(target))return

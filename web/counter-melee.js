@@ -3,21 +3,24 @@ import {basePower,strike} from './strikes.js'
 import {arcPower} from './melee.js'
 import {structure} from './melee-area.js'
 import {swingTargets,thunderHits} from './swing-preview.js'
+import {thunderArrival} from './thunder-preview.js'
 import {enhancedDamage} from './devara.js'
 import {laneContacts} from './lane-impact.js'
 import {advanceTime,tickRate} from './match-clock.js'
 
 // Model only the first contact with each visible body. A moving enemy
 // can still enter a lingering hitbox after this snapshot.
-export function meleeHits(g,u,v,d,plan){
+export function meleeHits(g,u,v,d,plan,forecast){
   const t=g.time,{kind}=plan
-  const ticks=laneContacts(g,u,v,d)?.at
+  const ticks=laneContacts(g,u,forecast?.aim??v,d)?.at
   if(!ticks)return []
   const at=advanceTime(t,ticks[0]/tickRate)
   if(kind==='thunder'){
-    const extra=thunderHits(g,u,v,plan).map(hit=>({...hit,secondary:true,
+    const point=forecast?.point
+    const main=point?thunderArrival(g,u,v,t+plan.release,point):at
+    const extra=thunderHits(g,u,v,plan,undefined,point).map(hit=>({...hit,secondary:true,
       power:hit.magic ? .75*enhancedDamage(u) : .5*basePower(u,t)}))
-    return [{target:v,at:[at]},...extra]
+    return [{target:v,at:[main]},...extra]
   }
   const group=swingTargets(g,u,v,plan)
   if(kind==='spear')return spearHits(g,u,v,group,plan,ticks)

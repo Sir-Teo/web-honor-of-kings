@@ -77,13 +77,12 @@ export function rangedLaunch(id,index,duration,shot){
 // Trace a primary basic attack without advancing the real projectile.
 // Pending releases use only the remainder of their first tick. A released
 // shot can still land if the caster is stunned during its flight.
-export function rangedContact(g,u,s,from,until,point){
+export function rangedArrival(g,u,s,from,until,point){
   const {v,launch}=s
-  let x=s.x,y=s.y,radius=s.hitRadius,waiting=!!launch
+  let x=s.x,y=s.y,radius=s.hitRadius,waiting=!!launch,flyAt=s.flyAt
   for(let n=1;;n++){
     const at=advanceTime(from,n/tickRate)
     if(!(at<=until+1e-8)||v.untargetableUntil>at||v.recall>g.time&&v.recall<at-1e-8)return
-    let dt=1/tickRate
     if(waiting){
       if(u.stun>at)return
       if(at+1e-8<launch.at)continue
@@ -92,17 +91,26 @@ export function rangedContact(g,u,s,from,until,point){
     if(waiting){
       const start=arrowOrigin(u,p,launch.arrow,launch.yaw)
       x=start.x;y=start.y;radius=launch.arrow.depth/2000
-      dt=Math.max(0,Math.min(dt,at-launch.at))
+      flyAt=flightStart(launch)
       waiting=false
     }
+    if(flyAt>at+1e-8)continue
+    const dt=flyAt>at-1/tickRate?Math.max(0,at-flyAt):1/tickRate
     const dx=p.x-x,dy=p.y-y,d=Math.hypot(dx,dy),step=s.speed*dt
-    if(d-radius<=step+1e-8){
-      if(!(v.invulnerable>at||!s.ice&&v.immune>at))return at
-      return
-    }
+    if(d-radius<=step+1e-8)return at
     x+=dx/d*step
     y+=dy/d*step
   }
+}
+
+// The delayed Dryad hand spawns before it starts flying.
+function flightStart({at,arrow}){
+  return arrow.launch===arrow.spawn?at:at+(arrow.launch-arrow.spawn)/1000
+}
+
+export function rangedContact(g,u,s,from,until,point){
+  const at=rangedArrival(g,u,s,from,until,point)
+  if(at!=null&&!(s.v.invulnerable>at||!s.ice&&s.v.immune>at))return at
 }
 
 export function rangedShot(shot){
@@ -154,7 +162,7 @@ export function releaseRanged(shot,t,dt){
     shot.handY=shot.y-y
     shot.x=x;shot.y=y
     shot.hitRadius=arrow.depth/2000
-    if(arrow.launch!==arrow.spawn)shot.flyAt=launch.at+(arrow.launch-arrow.spawn)/1000
+    if(arrow.launch!==arrow.spawn)shot.flyAt=flightStart(launch)
   }
   shot.height=height+fieldLift
   shot.travel=0

@@ -5,7 +5,7 @@ import {laneForecast,lastHitHint,leavingRange,minionReach} from './lane-impact.j
 import {lastHitGold} from './farming.js'
 import {actionBlocked,swingBlocked,attackBuffer,attackTapWindow,basicDeadline,basicReady} from './attack-speed.js'
 import {tickRate,tenthsLeft,impactTime} from './match-clock.js'
-import {canLoseCover,tapProvokesDefense} from './tower-risk.js'
+import {canLoseCover,defensePath,tapProvokesDefense} from './tower-risk.js'
 import {dist} from './kits.js'
 import {barrageReady,barrageRounds} from './luban.js'
 import {queuedAttack,auxiliaryMode} from './targeting.js'
@@ -129,7 +129,8 @@ export function directAttackRisk(g,target){
 // A direct tap replaces any reservation. Forecast only attackable
 // choices, sharing one scan and the field's current sight across the arc.
 export function directAttackRisks(g,targets,hidden){
-  if(!targets.length||g.settings.shotWarnings===false||g.replay||g.botPlayer||g.winner!=null)return
+  if(!targets.length||g.settings.shotWarnings===false||g.replay||g.botPlayer||g.winner!=null||
+     !basicReady(g.player,g.time+attackTapWindow))return
   if(g.input.bufferedAttack){
     const scene=Object.create(g)
     scene.input={...g.input,bufferedAttack:null}
@@ -141,8 +142,7 @@ export function directAttackRisks(g,targets,hidden){
 function defenseRisks(g,{queued,reach,previews,lane,structure,targets,hidden}){
   const {player:u,time:t,input,settings}=g
   const moving=input.move.x||input.move.y||input.flick
-  let risk,scene
-  let choices
+  let risk,scene,point,choices
   function add(key,target){
     if(!target)return
     // Even for the same unit, lifting Attack can hold a step that an
@@ -150,12 +150,17 @@ function defenseRisks(g,{queued,reach,previews,lane,structure,targets,hidden}){
     const lift=!!(moving&&input.precision&&!queued&&key==='basic')
     const same=choices.find(c=>c.target===target&&c.lift===lift)
     if(same){same.keys.push(key);return}
-    const start=moving?tapPosition(lift?afterPrecisionLift(g):g,target,scene.time):u
+    // A ready swing sees the current position. The second sample is
+    // the first to include a walk, even when no queue is needed.
+    const track=point&&target.hero&&point(target,t+2/tickRate)!==target?point:undefined
+    const ticks=Math.round((scene.time-t)*tickRate)
+    const steps=track&&ticks>1?Array.from({length:ticks},(_,i)=>track(target,t+(i+1)/tickRate)):undefined
+    const start=moving||steps?tapPosition(lift?afterPrecisionLift(g):g,target,scene.time,1,steps):u
     if(!start)return
     // A step during recovery can change the angle of a splash or
     // cancel the attack. Keep live positions and facing untouched.
     const actor=start===u?u:Object.assign(Object.create(u),start)
-    choices.push({keys:[key],actor,target,lift})
+    choices.push({keys:[key],actor,target,lift,track})
   }
   for(const d of g.defenses){
     if(!canLoseCover(g,u,d,moving))continue
@@ -165,6 +170,11 @@ function defenseRisks(g,{queued,reach,previews,lane,structure,targets,hidden}){
       // Predict attack buffs at windup without revealing hidden defenders.
       const at=impactTime(t,basicDeadline(u)-t)
       scene.concealed=hidden?unit=>hidden.has(unit):g.concealed.bind(g)
+      if(settings.leadAim){
+        // Read movement at the painted tick, before advancing to windup.
+        const sight=hidden?Object.assign(Object.create(g),{concealed:scene.concealed}):g
+        point=defensePath(sight,u)
+      }
       if(targets){
         scene.time=at
         for(let i=0;i<targets.length;i++)add(i,targets[i])
@@ -193,9 +203,9 @@ function defenseRisks(g,{queued,reach,previews,lane,structure,targets,hidden}){
       }
     }
     const name=d.kind==='tower'?'tower':'crystal'
-    for(const {keys,actor,target} of choices){
+    for(const {keys,actor,target,track} of choices){
       scene.player=actor
-      if(!tapProvokesDefense(scene,actor,target,d))continue
+      if(!tapProvokesDefense(scene,actor,target,d,track))continue
       risk??={}
       for(const key of keys)risk[key]=risk[key]&&risk[key]!==name?'tower and crystal':name
     }
@@ -208,7 +218,7 @@ export function bindAttackHints(g,buttons,reduced,describeControl){
   minion.style.setProperty('--light-size',lightSize)
   tower.style.setProperty('--light-size',lightSize)
   let tick,hover,shots,unitCount,bag,aiming,buffer,enabled=false,structure=null
-  let lock,precision,mode,advanced,warnings,display,moveX,moveY,flick,deadline
+  let lock,precision,mode,advanced,warnings,display,moveX,moveY,flick,deadline,lead
   let start,paint,index=-1,finishing
   const end=clip.frames.length-1
   return (steps,remainder,previews)=>{
@@ -227,10 +237,11 @@ export function bindAttackHints(g,buttons,reduced,describeControl){
     const changed=steps||flick!==input.flick||moveX!==input.move.x||moveY!==input.move.y||tick!==time||
       hover!==input.hover||shots!==g.shots||unitCount!==g.units.length||bag!==player.bag||
       aiming!==aim||buffer!==input.bufferedAttack||lock!==input.lock||precision!==precise||
-      mode!==input.attackMode||advanced!==settings.advanced||deadline!==due
+      mode!==input.attackMode||advanced!==settings.advanced||deadline!==due||lead!==settings.leadAim
     if(show!==enabled||warn!==warnings||(show||warn)&&changed){
       tick=time
       deadline=due
+      lead=settings.leadAim
       flick=input.flick
       moveX=input.move.x
       moveY=input.move.y

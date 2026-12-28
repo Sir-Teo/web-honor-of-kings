@@ -78,6 +78,12 @@ export function piercePreview(g,u,v,strike,hidden){
   const start=strike?g.time:impactTime(g.time,basicDeadline(u)-g.time)
   if(!Number.isFinite(start)||!strike&&u.hero.id===112&&!barrageReady(u,start))return
   const point=g.settings?.leadAim&&stridePositions(g,u)
+  return pierceAt(g,u,v,start,point,strike,hidden)
+}
+
+// The defense preview already has a windup clock and a shared path
+// from the current tick. Do not insert another tick before the sweep.
+export function pierceAt(g,u,v,start,point,strike,hidden){
   const lock=point&&!strike?point(v,start):v
   const dir=leapFacing(u,lock)
   const feather=u.hero.id===110

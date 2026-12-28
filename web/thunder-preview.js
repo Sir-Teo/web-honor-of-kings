@@ -7,7 +7,7 @@ import {dist} from './kits.js'
 
 // The locked bolt steers every tick. A moving primary changes both
 // the first bounce's center and the time at which it chooses a target.
-function arrival(g,u,v,release,point){
+export function thunderArrival(g,u,v,release,point){
   const bolt={x:u.x,y:u.y}
   let at=impactTime(g.time,release-g.time)
   const limit=at+dist(u,point(v,at))/(boltSpeed-maxStrideSpeed)+2/tickRate
@@ -45,7 +45,7 @@ export function thunderHits(g,u,v,plan,hidden,point){
   }
   if(legacy){
     const seen=new Set([v])
-    let target=v,at=point?arrival(g,u,v,t+release,point):main
+    let target=v,at=point?thunderArrival(g,u,v,t+release,point):main
     while(at!=null&&seen.size<echoLimit){
       target=echoTarget(g,u,target,seen,visible,point&&(e=>point(e,at)),margin(at))
       if(!target)break

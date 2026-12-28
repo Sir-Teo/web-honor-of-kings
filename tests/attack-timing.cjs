@@ -165,6 +165,45 @@ async function check(browser,width,height){
     assert.equal(lost.queued,false)
     assert.equal(await risk(),false)
     assert.equal(await page.evaluate(()=>game.pursuitHint?.text),'Out of range · Attack canceled')
+    // The archer is under a tower with minion cover. An approaching
+    // hero steps inside the circle between the release and impact.
+    await page.evaluate(()=>{
+      const u=game.player
+      game.lockTarget(null)
+      game.bot=()=>{}
+      advance(40)
+      window.tower=game.defenses.find(d=>d.team===1&&d.lane===1&&d.tier===3)
+      Object.assign(tower,{x:u.x+4.2-Math.sqrt(tower.range**2-4),y:46})
+      tower.focus=Object.assign(game.add(0,'minion',{x:tower.x+2,y:45},4000,0,0),
+        {skin:'warrior0',lane:1,speed:0})
+      foe.x=u.x+5.5+.45
+      game.bot=h=>{if(h===foe)game.walk(foe,{x:-1,y:0},1/30)}
+      advance(3)
+      u.next=game.time+5/30
+      game.settings.leadAim=false
+    })
+    const towerRisk=()=>page.locator('#attack').getAttribute('data-tower-risk')
+    await step(0,'tap')
+    assert.equal(await towerRisk(),null)
+    assert.equal(await portrait.getAttribute('data-tower-risk'),null)
+    await page.evaluate(()=>game.settings.leadAim=true)
+    const danger=await step(0,'tap')
+    assert.match(danger.hint,/Draws tower fire/)
+    assert.equal(await portrait.getAttribute('data-tower-risk'),'Draws tower fire')
+    await capture('crossing')
+    await press('#portraits button:first-child')
+    assert.match((await step(0,'queued')).hint,/Draws tower fire/)
+    await capture('tower')
+    await page.evaluate(()=>game.settings.leadAim=false)
+    await step(0,'queued')
+    assert.equal(await towerRisk(),null)
+    await page.evaluate(()=>game.settings.leadAim=true)
+    await step(0,'queued')
+    assert.equal(await towerRisk(),'Draws tower fire')
+    await step(5,'windup')
+    assert.ok(await page.evaluate(()=>tower.focus!==game.player))
+    await step((await deadlines()).ready)
+    assert.ok(await page.evaluate(()=>tower.focus===game.player))
     await page.evaluate(()=>{
       game.bot=()=>{}
       delete game.walkSpeed
@@ -176,7 +215,7 @@ async function check(browser,width,height){
     assert.equal(await page.evaluate(()=>{game.hurt(foe,game.player,1e6,false,true);return game.player.hp}),0)
     await step(1)
     assert.deepEqual(errors,[])
-    console.log(width,height,webgl?'WebGL':'Canvas','attack timing, queue, moving target warning, recovery and defeat passed')
+    console.log(width,height,webgl?'WebGL':'Canvas','attack timing, queue, moving target and tower warnings, recovery and defeat passed')
   }finally{await page.close()}
 }
 

@@ -1,10 +1,10 @@
 import {attackContacts,weaponContact} from './attack-contacts.js'
-import {attackRate,basicDeadline} from './attack-speed.js'
+import {basicDeadline} from './attack-speed.js'
 import {sunpoolTarget} from './daybreak.js'
 import {advanceTime,tickRate} from './match-clock.js'
-import {arrowOrigin,icicles,rangedContact,rangedLaunch,rangedTiming} from './ranged.js'
+import {rangedContact} from './ranged.js'
 import {maxStrideSpeed,stridePositions} from './stride.js'
-import {iciclesReady} from './zhaojun.js'
+import {rangedTimes} from './ranged-preview.js'
 import {piercePreview} from './pierce-preview.js'
 import {barrageReady} from './luban-chain.js'
 
@@ -19,24 +19,10 @@ export function sunpoolContact(g,u,v,t=g.time,hidden,swing){
 // Model the next press without consuming a charge or rolling Yu's passive.
 // Zero-delay hands leave on the input tick and first travel one tick later.
 function nextContact(g,u,v,start,point){
-  const id=u.hero.id,p=point?point(v,start):v
+  const p=point?point(v,start):v
   if(u.stun>start||u.moonUntil>start||u.recall>g.time||
     Math.hypot(p.x-u.x,p.y-u.y)>g.attackReach(u,start))return
-  const yaw=p.x===u.x&&p.y===u.y?Math.atan2(u.face.x,u.face.y):Math.atan2(p.x-u.x,p.y-u.y)
-  const duration=rangedTiming[id].recovery/(1000*attackRate(u,start))
-  const index=id===174&&u.nextBolt>start?3:0
-  const ice=id===152&&iciclesReady(u)
-  let first
-  for(let i=0;i<(ice?icicles.length:1);i++){
-    const s={v,ice,offset:i-1}
-    const {arrow,delay}=rangedLaunch(id,index,duration,s)
-    s.speed=arrow.speed/1000
-    if(delay)s.launch={arrow,yaw,at:start+delay}
-    else Object.assign(s,arrowOrigin(u,p,arrow,yaw),{hitRadius:arrow.depth/2000})
-    const at=rangedContact(g,u,s,start,first??u.daybreakUntil,point)
-    if(at!=null)first=at
-  }
-  return first
+  return rangedTimes(g,u,v,start,p,u.daybreakUntil,point,false)[0]
 }
 
 function liveContact(g,u,v,point){
