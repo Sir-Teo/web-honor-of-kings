@@ -31,6 +31,7 @@ export function aimShot(u,at){
 // progress keeps its own recipient through the final release sample. A
 // directional barrage has no locked victim once the lane has been chosen.
 export function striking(u,t){
+  if(u.mechJump&&u.mechJump.start===u.attackAt&&u.lastStrike?.sweep?.kind==='slam')return !(u.stun>t)
   const m=u.swingMotion
   return !!m&&m.strafe==null&&m.start===u.attackAt&&m.action===u.action&&
     !(u.stun>t)&&(t<m.contact||t-m.contact<1/tickRate&&(m.landed===t||m.fired===t))

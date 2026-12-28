@@ -2,6 +2,9 @@ const assert=require('node:assert/strict')
 const launch=require('./launch-browser.cjs')
 const hammer=process.env.HAMMER_CROSSING==='1'
 
+const slam=process.env.SLAM_CROSSING==='1'
+const crossing=hammer||slam
+
 async function check(browser,width,height){
   const touch=width<1000,canvas=width===568
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch})
@@ -12,7 +15,7 @@ async function check(browser,width,height){
   const press=s=>touch?p.tap(s):p.click(s)
   const capture=name=>process.env.CAPTURE?p.screenshot({path:'.work/sweep-'+name+width+'.jpg'}):null
   if(!canvas)await require('./watch-actor.cjs')(p)
-  await p.addInitScript(canvas=>{
+  await p.addInitScript(({canvas,slam})=>{
     if(canvas){
       const get=HTMLCanvasElement.prototype.getContext
       HTMLCanvasElement.prototype.getContext=function(type,...args){
@@ -27,23 +30,23 @@ async function check(browser,width,height){
       return clearRect.apply(this,args)
     }
     ctx.fillText=function(text,...args){
-      if(text==='Likely miss'){window.miss=true;window.missLayer=this.canvas}
+      if(text===(slam?'Likely miss · +1 hero':'Likely miss')){window.miss=true;window.missLayer=this.canvas}
       if(/^Reflect · /.test(text)){window.warning=text;window.labels=this.canvas}
       return fillText.call(this,text,...args)
     }
     ctx.drawImage=function(image,...args){
-      if(image.src?.endsWith('/aim-line.png')){
+      if(image.src?.endsWith(slam?'/aim-zone.png':'/aim-line.png')){
         window.strip=args
         window.floorLayer=this.canvas
       }
       return drawImage.call(this,image,...args)
     }
-  },canvas)
+  },{canvas,slam})
   try{
     await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
     await press('#play')
-    await press('.roster button:has-text("'+(hammer?'Wuyan':'Wukong')+'")')
-    await p.evaluate(async hammer=>{
+    await press('.roster button:has-text("'+(slam?'Liu Shan':hammer?'Wuyan':'Wukong')+'")')
+    await p.evaluate(async ({crossing,slam})=>{
       const {Match}=await import('./game.js')
       const {startCountersiege}=await import('./countersiege.js')
       const tick=Match.prototype.tick
@@ -58,10 +61,10 @@ async function check(browser,width,height){
         window.u=Object.assign(this.player,{x:50,y:50,empowered:125,critCharge:0})
         window.foe=Object.assign(v,{x:56,y:50,revealed:130})
         window.wearer=Object.assign(other,{x:56,y:51.45,revealed:130})
-        if(hammer){
+        if(crossing){
           this.sample=()=>false
           Object.assign(this.settings,{leadAim:true,autoAttack:false,shotWarnings:true})
-          Object.assign(u,{empowered:0,baseSpeed:0,hammer:125,earth:130,shield:0,nextShop:Infinity})
+          Object.assign(u,{empowered:0,baseSpeed:0,hammer:slam?0:125,slam:slam?125:0,earth:130,shield:0,nextShop:Infinity})
           u.ranks[0]=1
           Object.assign(v,{x:52,nextShop:Infinity})
           Object.assign(other,{x:52,y:54.2,nextShop:Infinity})
@@ -73,11 +76,11 @@ async function check(browser,width,height){
         this.lockHero(v)
         startCountersiege(this,other)
         window.rings=()=>world.children.filter(m=>m.visible&&m.name==='Melee target')
-        window.area=()=>world.children.find(m=>m.visible&&m.name==='Cast area line0')
+        window.area=()=>world.children.find(m=>m.visible&&m.name===(slam?'Cast area zone0':'Cast area line0'))
       }
-    },hammer)
+    },{crossing,slam})
     await press('.confirm button')
-    await p.waitForFunction(name=>window.game&&window.warning?.endsWith('HP · '+name),hammer?'Hammer':'Swing')
+    await p.waitForFunction(name=>window.game&&window.warning?.endsWith('HP · '+name),slam?'Overcharge':hammer?'Hammer':'Swing')
     const amount=await p.evaluate(()=>parseInt(warning.split('~')[1]))
     const cdp=touch&&!process.env.WEBKIT&&await p.context().newCDPSession(p)
     if(touch){
@@ -95,15 +98,17 @@ async function check(browser,width,height){
     }
     if(canvas)await p.waitForFunction(()=>window.strip?.length)
     else await p.waitForFunction(()=>area()&&rings().length===1&&rings()[0].position.z===wearer.y)
-    if(hammer){
-      await capture('crossing')
+    if(crossing){
+      await capture(slam?'slam':'crossing')
       await p.evaluate(()=>{
         foe.x=u.x+u.range-.05
         track(foe,1,0)
       })
-      await p.waitForFunction(()=>window.miss&&!window.warning)
-      if(!canvas)await p.waitForFunction(()=>!rings().length)
-      await capture('escaping')
+      // The hammer depends on its lock. A slam still lands in its
+      // original circle and can draw reflection from the bystander.
+      await p.waitForFunction(slam=>window.miss&&!!window.warning===slam,slam)
+      if(!canvas)await p.waitForFunction(slam=>rings().length===Number(slam),slam)
+      await capture(slam?'slam-escape':'escaping')
       await p.evaluate(()=>{
         foe.x=52
         foe.observed=null
@@ -112,21 +117,21 @@ async function check(browser,width,height){
       await p.waitForFunction(()=>!window.miss&&!window.warning)
       if(!canvas)await p.waitForFunction(()=>!rings().length)
       await p.evaluate(()=>{wearer.hiddenUntil=0;wearer.revealed=130})
-      await p.waitForFunction(()=>window.warning?.endsWith('HP · Hammer'))
-      const result=await p.evaluate(()=>{
+      await p.waitForFunction(name=>window.warning?.endsWith('HP · '+name),slam?'Overcharge':'Hammer')
+      const result=await p.evaluate(slam=>{
         const hp=u.hp,other=wearer.hp
         step()
         game.input.attack=false
-        for(let i=0;i<13;i++)step()
+        for(let i=0;i<(slam?14:13);i++)step()
         const before=wearer.hp
         step()
         const hit=wearer.hp<before
         step()
         return {early:other!==before,hit,loss:Math.round(hp-u.hp)}
-      })
+      },slam)
       assert.deepEqual(result,{early:false,hit:true,loss:amount})
       assert.deepEqual(errors,[])
-      console.log(width,height,canvas?'Canvas':'WebGL','hammer entry, escape, stealth, contact and reflection OK')
+      console.log(width,height,canvas?'Canvas':'WebGL',slam?'slam':'hammer','entry, escape, stealth, contact and reflection OK')
       return
     }
     await capture('aim')
@@ -163,6 +168,6 @@ async function check(browser,width,height){
 ;(async()=>{
   const browser=await launch()
   try{
-    for(const size of hammer?[[568,320],[320,568],[844,390]]:[[1280,720],[568,320],[320,568],[844,390]])await check(browser,...size)
+    for(const size of crossing?[[568,320],[320,568],[844,390]]:[[1280,720],[568,320],[320,568],[844,390]])await check(browser,...size)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

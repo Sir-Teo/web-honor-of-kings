@@ -7,7 +7,7 @@ import {flightPositions,staffLanding} from './wukong.js'
 import {tempestLanding} from './kaizer.js'
 import {cleaveCenter,cleaveMotion,leapFacing} from './dian-wei.js'
 import {cleaveRadius} from './dian-motion.js'
-import {ahead,slamForward,slamRadius} from './mech-timing.js'
+import {ahead,slamForward,slamRadius,slamContact} from './mech-timing.js'
 import {piercePreview} from './pierce-preview.js'
 import {stridePositions} from './stride.js'
 import {attackRate,basicDeadline} from './attack-speed.js'
@@ -62,6 +62,10 @@ export function swingPlan(u,v,t,action){
   return {kind:'arc',dir,origin,reach:u.range,...boxArea(box,axeExtension(u,u.range))}
 }
 
+function inSwing(plan,origin,e){
+  return plan.radius!=null?dist(origin,e)<=plan.radius:coversStrike(plan,origin,plan.dir,e)
+}
+
 export function swingTargets(g,u,v,plan,hidden,position){
   if(plan.kind==='thunder')return [...new Set(thunderHits(g,u,v,plan,hidden).map(hit=>hit.target))]
   const origin=plan.center??plan.origin??u
@@ -71,7 +75,7 @@ export function swingTargets(g,u,v,plan,hidden,position){
   return g.enemies(u,reach,origin).filter(e=>{
     if(structure(e)&&e!==v&&(plan.kind!=='slam'||g.locked(e)))return false
     if(hidden?hidden.has(e):g.concealed(e,u.team))return false
-    return !!plan.radius||coversStrike(plan,origin,plan.dir,position?position(e):e)
+    return inSwing(plan,origin,position?position(e):e)
   })
 }
 
@@ -124,8 +128,9 @@ function devaraPreview(g,u,v,strike,hidden){
 
 // These attacks keep their feet planted through contact. Ying can
 // walk mid-swing, and staff and sword lunges have their own origins.
-export function plantedSwing(u,t){
-  return u.hero.range<=4&&u.hero.id!==538&&!(u.empowered>t||u.charge>t||u.slam>t)
+export function plantedSwing(u,t,v){
+  return u.hero.range<=4&&u.hero.id!==538&&!(u.empowered>t||u.charge>t)&&
+    (!v||!structure(v)||u.hero.id===114&&u.slam>t)
 }
 
 function plantedPreview(g,u,v,strike,hidden){
@@ -134,8 +139,9 @@ function plantedPreview(g,u,v,strike,hidden){
   const point=track&&flightPositions(g,lead&&stridePositions(g,u))
   let at,plan=strike?.sweep
   if(strike){
-    if(!(u.swingMotion?.contact>t))return
-    at=impactTime(t,u.swingMotion.contact-t)
+    const contact=plan.kind==='slam'?u.mechJump&&u.mechJump.start+slamContact:u.swingMotion?.contact
+    if(!(contact>t))return
+    at=impactTime(t,contact-t)
   }else{
     const start=impactTime(t,basicDeadline(u)-t)
     if(!Number.isFinite(start))return
@@ -147,26 +153,35 @@ function plantedPreview(g,u,v,strike,hidden){
     if(!origin)return
     const actor=origin===u?u:Object.assign(Object.create(u),origin)
     plan=swingPlan(actor,aim===v?v:Object.assign(Object.create(v),aim),start)
+    if(!plan)return
     if(origin!==u)plan.origin=origin
     u=actor
     const timing=meleeTiming[plan.kind==='hammer'?'hammer':u.hero.id]
-    at=impactTime(start,timing.contact/(1000*attackRate(u,start)))
+    at=impactTime(start,plan.kind==='slam'?slamContact:timing.contact/(1000*attackRate(u,start)))
   }
   const position=point&&(e=>point(e,at))
   const lock=position?position(v):v
-  const connects=swingInReach(plan,u,lock)
-  if(!connects&&lock===v)return
-  const targets=connects?swingTargets(g,u,v,plan,hidden,position).filter(e=>e!==v):[]
+  // Overcharge strikes a fixed circle. Losing the primary never cancels
+  // the hit on a second enemy entering the circle during the windup.
+  const slam=plan.kind==='slam',origin=plan.center??u
+  const connects=slam?inSwing(plan,origin,lock):swingInReach(plan,u,lock)
+  if(!slam&&!connects&&lock===v)return
+  const active=slam||connects
+  const targets=active?swingTargets(g,u,v,plan,hidden,position).filter(e=>e!==v):[]
   const trails=[]
   if(v.hero&&lock!==v)trails.push({target:v,p:lock,inside:connects})
-  if(point&&connects){
+  if(point&&active){
     for(const e of g.heroes){
       if(e===v||!g.canFocus(e,hidden))continue
       const p=position(e),inside=targets.includes(e)
-      if(p!==e&&(inside||coversStrike(plan,u,plan.dir,e)))trails.push({target:e,p,inside})
+      if(p!==e&&(inside||inSwing(plan,origin,e)))trails.push({target:e,p,inside})
     }
   }
-  if(!connects)plan={...plan,warning:'Likely miss'}
+  if(!connects){
+    const extra=targets.filter(e=>e.hero).length
+    const others=extra?' · +'+extra+(extra===1?' hero':' heroes'):''
+    plan={...plan,warning:'Likely miss'+others}
+  }
   return {plan,targets,trails,at}
 }
 
@@ -176,7 +191,7 @@ export function swingPreview(g,u,v,strike,hidden){
   if(piercingLane(u))return piercePreview(g,u,v,strike,hidden)
   if(u.stun>t||u.moonUntil>t||u.recall>t)return
   if(u.hero.id===537)return devaraPreview(g,u,v,strike,hidden)
-  if(!strike&&plantedSwing(u,t)&&!structure(v))return plantedPreview(g,u,v,null,hidden)
+  if(!strike&&plantedSwing(u,t,v))return plantedPreview(g,u,v,null,hidden)
   const plan=strike?strike.sweep:swingPlan(u,v,t)
   if(!plan)return
   if(strike){
@@ -187,7 +202,7 @@ export function swingPreview(g,u,v,strike,hidden){
         if(impactTime(t,0)+1e-8>=plan.field.until)return
       }else if(!u.dianMotion?.cleave||u.dianMotion.lostTarget)return
     }
-    if(plan.kind==='slam'&&!u.mechJump)return
+    if(plan.kind==='slam')return plantedPreview(g,u,v,strike,hidden)
     if(plan.kind==='arc'||plan.kind==='hammer'){
       if(!plan.origin&&u.hero.id!==538)return plantedPreview(g,u,v,strike,hidden)
       const origin=plan.origin??u

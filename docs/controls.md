@@ -401,6 +401,8 @@ Smaller cyan rings mark visible secondary targets, including enemies in the path
 
 For a melee swing that keeps your hero in place, turn on **Lead moving targets** to see where enemies are likely to be when the weapon lands. This includes Wuyan’s enhanced hammer. A filled diamond marks a predicted hit. An open diamond shows an enemy moving clear. **Likely miss** means the primary target may escape before contact, taking the whole swing out of play. The guide follows a visible Nimbus Cloud even with Lead off.
 
+Liu Shan’s **Overcharge** lands in a fixed circle half a second after the swing starts. If the main target escapes, the slam can still hit others. **Likely miss · +1 hero** means another visible hero is in the predicted impact area. Check the Reflect and tower warnings before committing.
+
 During Devara’s **Legacy**, hold **Attack** on a distant enemy. Dashed links show the expected lightning path. **1** is your main target. **2 · Wave** means the first bounce and the widening wave can both hit that enemy. Each bounce picks the closest eligible enemy when it lands, so the order can change. The guide follows a visible **Nimbus Cloud** even with **Lead moving targets** off. If the first hit interrupts the flight, the guide checks later hits from the landing spot. A plain **2** means the bounce should hit without the wave.
 
 With **Lead moving targets** on, the preview follows visible heroes and soldiers. A diamond on a moving hero marks their first predicted secondary hit. If you hold Attack during recovery, the preview also checks whether your target will be close enough for a punch when the attack starts.

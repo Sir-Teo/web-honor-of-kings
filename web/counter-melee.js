@@ -21,7 +21,7 @@ export function meleeHits(g,u,v,d,plan,forecast){
     return main==null?extra:[{target:v,at:[main]},...extra]
   }
   const planted=(kind==='arc'||kind==='hammer')&&!plan.origin&&u.hero.id!==538
-  const point=(planted||kind==='punch')&&forecast?.point
+  const point=(planted||kind==='punch'||kind==='slam')&&forecast?.point
   if(planted&&point&&!swingInReach(plan,u,point(v,at)))return []
   const group=swingTargets(g,u,v,plan,undefined,point&&(e=>point(e,at)))
   if(kind==='spear')return spearHits(g,u,v,group,plan,ticks)

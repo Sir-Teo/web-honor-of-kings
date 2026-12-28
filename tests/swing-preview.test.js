@@ -691,3 +691,59 @@ test('automatic melee respects a visible rider leaving the arc and does not read
     assert.equal(unsafeCounter(g,u,v),false)
   }
 })
+
+test('Overcharge checks the fixed slam circle on contact, even if the main target escapes',()=>{
+  const full=process.env.MELEE_CROSSINGS
+  for(const kind of ['walk','ride','escape'])for(const steer of full?[-1,0,1]:[0,1]){
+    const offsets=kind==='escape'?[0]:full?Array.from({length:12},(_,i)=>i):[0,6,9,10]
+    for(const i of offsets)for(const aim of kind==='escape'||!full?['hero']:['hero','tower','minion']){
+      const {g,u,v,a}=crossingSwing(114,kind,i*.6,80,steer)
+      u.slam=4
+      let target=v
+      if(aim!=='hero'){
+        v.hp=0
+        target=aim==='tower'?g.defenses.find(d=>d.team===1&&d.tier===3&&d.lane===1):
+          g.add(1,'minion',{x:52,y:50},1000,0,0)
+        Object.assign(target,{x:52,y:50})
+        g.input.hover=target
+      }
+      const label=[aim,kind,steer,i].join(' ')
+      const hp=a.hp,predicted=counterRisk(g,u,target,true)?.loss??0
+      const marker=targetMarker(g).sweep
+      assert.equal(marker.at,46/30)
+      assert.equal(marker.plan.radius,3)
+      const damage=fire(g,u,target,true)
+      assert.equal(marker.targets.includes(a),a.hp<hp,label)
+      assert.ok(Math.abs(damage-predicted)<1e-6,label+' expected '+predicted+' got '+damage)
+      assert.equal(marker.plan.warning,target.hp===target.max?'Likely miss · +1 hero':undefined,label)
+      if(kind==='escape')assert.ok(a.hp<hp)
+    }
+  }
+})
+
+test('Overcharge retains the original circle beyond the tap marker and respects visibility and Lead',()=>{
+  const {g,u,v,a}=crossingSwing(114,'walk',4.2)
+  u.slam=4
+  g.attack(u,v)
+  g.input.hover=null
+  const sweep=()=>targetMarker(g)?.sweep
+  assert.equal(sweep().at,1.5)
+  assert.deepEqual(sweep().plan.center,{x:51.5,y:50})
+  assert.equal(sweep().trails.find(p=>p.target===a).inside,true)
+  assert.ok(!marked(g,a,new Set([a])))
+  g.settings.leadAim=false
+  assert.ok(!marked(g,a))
+  g.settings.leadAim=true
+  v.y+=4
+  u.face={x:0,y:-1}
+  for(let i=0;i<14;i++)g.tick(1/30)
+  assert.deepEqual(sweep().plan.center,{x:51.5,y:50})
+  assert.ok(marked(g,a))
+  assert.equal(sweep().plan.warning,'Likely miss · +1 hero')
+  assert.equal(targetMarker(g,null,null,new Set([a])).sweep.plan.warning,'Likely miss')
+  assert.equal(a.hp,a.max)
+  g.tick(1/30)
+  assert.equal(v.hp,v.max)
+  assert.ok(a.hp<a.max)
+  assert.ok(!sweep())
+})

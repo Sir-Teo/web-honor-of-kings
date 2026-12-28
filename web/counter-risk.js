@@ -16,7 +16,6 @@ import {frozenBonus} from './common.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {afterPrecisionLift,tapPosition} from './attack-reach.js'
 import {nimbusLanding} from './wukong.js'
-import {structure} from './melee-area.js'
 import {plantedSwing} from './swing-preview.js'
 import {rangedTiming} from './ranged.js'
 import {defensePath,movingContacts,positionAtHit} from './attack-forecast.js'
@@ -49,7 +48,7 @@ export function counterRisk(g,u,v,tap=false){
   // already have a start tick and can still precede the defender's walk.
   let path
   const manual=u===g.player&&!g.botPlayer&&!g.replay
-  const planted=plantedSwing(u,t)&&!structure(v)
+  const planted=plantedSwing(u,t,v)
   if(manual&&(planted||u.hero.id===537||rangedTiming[u.hero.id])){
     const start=tap?advanceTime(t,1/tickRate):t
     const motion=defensePath(g,u,g.settings.leadAim,start)
