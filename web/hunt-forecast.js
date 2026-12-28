@@ -118,7 +118,7 @@ function opening(g,u,v,lethal){
     // Unlike periodic effects, bossMultiplier compares its deadline strictly.
     if(bond<=at)bond=Infinity
     else if(bond<=at+1e-8)bond=advanceTime(at,1/tickRate)
-    let displaced=false
+    let displaced=false,reset=false
     let threshold=smiteThreshold(u,target,at)
     let reason=target.hp<=threshold?'Bond ends':undefined
     while(contacts[0]?.at<=at+1e-8){
@@ -144,6 +144,7 @@ function opening(g,u,v,lethal){
       }
       scene.hurt(a,target,power,magic,false,hit.secondary)
       if(!target.hp)return {at,reason:name+' KO'}
+      if(hit.campReset)reset=true
       if(hit.judgment?.x!=null){
         Object.assign(target,hit.judgment)
         displaced=true
@@ -188,6 +189,7 @@ function opening(g,u,v,lethal){
     if(target.hp<=0)return {at,reason:'Crimson KO'}
     if(target.hp<=threshold)reason??='Crimson → Smite'
     // A release cannot split contacts on the same simulation tick.
+    if(reset)return
     if(displaced){
       // Check the final point after all hits this tick. A monster that
       // starts returning cannot be secured even if its HP just fell.

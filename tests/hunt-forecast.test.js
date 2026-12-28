@@ -7,7 +7,7 @@ import {indexOf,purchase} from '../web/equipment.js'
 import {campFinishes,hunterFinishes,smiteWindow} from '../web/hunt-forecast.js'
 import {huntContacts} from '../web/hunt-fields.js'
 import {smitePreview} from '../web/common.js'
-import {awakenCamp} from '../web/jungle.js'
+import {awakenCamp,drawAggro} from '../web/jungle.js'
 import {startHunt} from '../web/hunting.js'
 import {crimsonHit} from '../web/crimson.js'
 import {secureObjective} from '../web/bot-common.js'
@@ -1246,13 +1246,13 @@ test('a queued Echo and a ground hit on the same tick name the actual finisher i
   }
 })
 
-function castFire(i,{buff='azure',own=false,hp=i?1840:2000}={}){
+function castFire(i,{buff='azure',own=false,distance=6,hp=i?1840:2000}={}){
   const state=scene(own?142:167,1511,buff)
   const {g,u,v}=state
   const a=own?u:Object.assign(g.heroes[1],g.makeHero(heroes.find(h=>h.id===142),u.team,1))
-  Object.assign(a,{x:v.x-6,y:v.y,ranks:[1,1,1]})
+  Object.assign(a,{x:v.x-distance,y:v.y,ranks:[1,1,1]})
   v.hp=hp
-  assert.ok(g.cast(a,i,{x:1,y:0,distance:6}))
+  assert.ok(g.cast(a,i,{x:1,y:0,distance}))
   return {...state,a}
 }
 
@@ -1872,5 +1872,90 @@ test('an orb that misses the camp or can still be intercepted never makes a bot 
   assert.equal(cue().reason,'Judgment KO')
   assert.equal(campFinishes(g,u,v),false)
   step(8)
+  assert.equal(v.hp,0)
+})
+
+test('the third Beam pulse opens Smite at 800 ms with the launch stats and two prior Burning stacks',()=>{
+  const {g,v,a,step,cue}=castFire(2,{hp:1950})
+  const state=()=>[g.seed,g.queue.length,v.hp,v.burning,v.burningUntil,v.aggro,v.threat,a.blaze,a.face]
+  const before=state(),hint=cue()
+  assert.equal(hint.text,'Beam → Smite · 0.8s')
+  assert.equal(hint.remaining,1566)
+  a.magic=900
+  a.ranks[2]=3
+  assert.deepEqual(cue(),hint)
+  assert.deepEqual(state(),before)
+  for(const [ticks,hp,burning] of [[9,1830,1],[8,1702,2],[7,1566,3]]){
+    assert.equal(cue().at,hint.at)
+    step(ticks)
+    assert.equal(v.hp,hp)
+    assert.equal(v.burning,burning)
+  }
+  assert.equal(g.time,hint.at)
+  assert.equal(cue().text,'Smite now')
+})
+
+test('turning, channel cancellation and lost caster life retire pending Beam contacts',()=>{
+  const {g,a,v,step,cue}=castFire(2,{hp:1950})
+  step(15)
+  assert.equal(cue().reason,'Beam → Smite')
+  a.face={x:0,y:1}
+  assert.equal(cue().text,'230 HP to Smite')
+  a.face={x:1,y:0}
+  for(const key of ['life','retired','silence','stun']){
+    const prev=a[key]
+    a[key]=key==='life'?prev+1:key==='retired'?true:g.time+1
+    assert.equal(cue().at,undefined)
+    a[key]=prev
+  }
+  assert.equal(cue().reason,'Beam → Smite')
+  assert.ok(g.cast(a,2))
+  assert.ok(g.queue.some(job=>job.fn.beamShot))
+  assert.equal(cue().at,undefined)
+  step(24)
+  assert.equal(v.hp,1830)
+})
+
+test('a Beam beyond the leash cannot promise Smite unless another live attacker holds the camp',()=>{
+  for(const hold of [false,true]){
+    const {g,a,u,v,step,cue}=castFire(2,{distance:12.25,hp:1680})
+    if(hold)drawAggro(v,u,g.time)
+    const threat=v.threat&&new Map(Array.from(v.threat,([k,r])=>[k,{...r}]))
+    const hint=cue()
+    assert.equal(hint.text,hold?'Beam → Smite · 0.3s':'80 HP to Smite')
+    assert.deepEqual(v.threat,threat)
+    assert.ok(!v.threat?.has(a))
+    step(9)
+    assert.equal(v.hp,hold?1560:v.max)
+    if(hold)assert.equal(v.aggro,u)
+  }
+  const kill=castFire(2,{distance:12.25,hp:70})
+  assert.equal(kill.cue().reason,'Beam KO')
+  kill.step(9)
+  assert.equal(kill.v.hp,0)
+})
+
+test('Beam and a second Angela share Burning in actual contact order',()=>{
+  for(const [slot,hp,tick] of [[0,3000,39],[1,2100,24]]){
+    const {g,u,v,a,step,cue}=castFire(2,{hp})
+    const ally=Object.assign(g.heroes[2],g.makeHero(a.hero,u.team,2),{x:a.x,y:a.y,ranks:[1,1,1]})
+    assert.ok(g.cast(ally,slot,{x:1,y:0,distance:6}))
+    step(6)
+    const hint=cue()
+    assert.equal(hint.reason,'Beam → Smite')
+    assert.ok(!v.burning)
+    step(tick-6)
+    assert.equal(g.time,hint.at)
+    assert.equal(v.hp,hint.remaining)
+    assert.equal(cue().text,'Smite now')
+  }
+})
+
+test('a channel blocks Smite and a bot never holds the spell for a steerable finish',()=>{
+  const {g,u,v,step,cue}=castFire(2,{own:true,hp:100})
+  assert.equal(cue(),undefined)
+  assert.equal(huntContacts(g,u,v,g.time+.5)[0].name,'Beam')
+  assert.equal(campFinishes(g,u,v),false)
+  step(9)
   assert.equal(v.hp,0)
 })

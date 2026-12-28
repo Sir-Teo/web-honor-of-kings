@@ -6,7 +6,8 @@ const judgment=process.env.JUDGMENT==='1'
 const note=process.env.NOTE==='1'
 const time=process.env.TIME==='1'
 const qiao=process.env.QIAO==='1'
-const angela=process.env.ANGELA==='1'
+const beam=process.env.BEAM==='1'
+const angela=beam||process.env.ANGELA==='1'
 const thunder=process.env.THUNDER==='1'
 const daji=process.env.DAJI==='1'
 
@@ -62,7 +63,7 @@ async function check(browser,width,height,canvas){
       proto.fillText=function(text,x,y,...a){
         if(this.canvas.id==='overlay'&&this.textAlign==='left'&&text==='0.5s')
           timers.push({x,y,w:this.measureText(text).width})
-        if(this.canvas.id==='overlay'&&/HP to Smite|Close in for Smite|Hunter → Smite|Hunter KO|(?:Judgment|Earworm(?: bounce| repeat)?|Time Bomb|Bomb burst|Time Lapse|Lapse burst|Fan(?: return)?|Breeze|Meteor|Fireballs) (?:→|KO)|Cinders (?:→|KO)|Wish (?:→|KO)|Echo (?:→|KO)|Afterglow|Sling|Soul Impact →|Strike a Pose →|Heartbreaker (?:→|KO)|Oak Bolt|Feathers →|Strafe →|Smite now|Bond ends/.test(text))
+        if(this.canvas.id==='overlay'&&/HP to Smite|Close in for Smite|Hunter → Smite|Hunter KO|(?:Beam|Judgment|Earworm(?: bounce| repeat)?|Time Bomb|Bomb burst|Time Lapse|Lapse burst|Fan(?: return)?|Breeze|Meteor|Fireballs) (?:→|KO)|Cinders (?:→|KO)|Wish (?:→|KO)|Echo (?:→|KO)|Afterglow|Sling|Soul Impact →|Strike a Pose →|Heartbreaker (?:→|KO)|Oak Bolt|Feathers →|Strafe →|Smite now|Bond ends/.test(text))
           labels.push({x,y,text,w:this.measureText(text).width+10})
         return fill.call(this,text,x,y,...a)
       }
@@ -307,6 +308,38 @@ async function check(browser,width,height,canvas){
       await page.waitForFunction(()=>!v.hp&&!labels.length&&u.commonReady>g.time)
       assert.deepEqual(errors,[])
       console.log(width,height,canvas?'Canvas':'WebGL','Fan, return, Breeze, Meteor and Smite release passed')
+      return
+    }
+    if(beam){
+      await page.evaluate(()=>{
+        const a=Object.assign(g.heroes[1],{x:v.x-6,y:v.y,ranks:[1,1,1]})
+        Object.assign(v,v.spawn,{aggro:null,hp:1950,moving:false,stun:0})
+        if(!g.cast(a,2,{x:1,y:0,distance:6}))throw Error('Blazing Brilliance')
+      })
+      await down()
+      await cue('Beam → Smite · 0.8s')
+      assert.equal(await page.evaluate(()=>incoming.length),1)
+      await page.evaluate(()=>{v.hp=50})
+      await cue('Beam KO · 0.3s',false)
+      assert.equal(await page.evaluate(()=>incoming.length),0)
+      await page.evaluate(()=>{v.hp=1950;g.heroes[1].face={x:0,y:1}})
+      await cue('350 HP to Smite')
+      assert.equal(await page.evaluate(()=>incoming.length),0)
+      await page.evaluate(()=>{g.heroes[1].face={x:1,y:0};step(9)})
+      await cue('Beam → Smite · 0.5s')
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/beam-smite-'+width+'.png'})
+      await page.evaluate(()=>step(8))
+      await cue('Beam → Smite · 0.23s')
+      assert.ok(await page.evaluate(()=>v.hp>1600&&v.burning===2))
+      await page.evaluate(()=>step(6))
+      await cue('Beam → Smite · 0.03s')
+      await page.evaluate(()=>step(1))
+      await cue('Smite now',false)
+      assert.ok(await page.evaluate(()=>v.hp>0&&v.hp<=1600&&v.burning===3&&!incoming.length))
+      await up()
+      await page.waitForFunction(()=>!v.hp&&!labels.length&&u.commonReady>g.time)
+      assert.deepEqual(errors,[])
+      console.log(width,height,canvas?'Canvas':'WebGL','Beam steering, pulses, KO warning and Smite release passed')
       return
     }
     if(angela){

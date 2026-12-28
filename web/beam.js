@@ -63,6 +63,16 @@ export function expireBeam(u,t){
   }
 }
 
+// Beam steering is capped at half a turn per second. Forecasts call
+// this on their own facing, after resolving that tick's pulse.
+export function turnBeam(u,aim,dt){
+  if(!aim||!aim.x&&!aim.y)return
+  const from=Math.atan2(u.face.y,u.face.x),angle=Math.atan2(aim.y,aim.x)-from
+  const turn=Math.atan2(Math.sin(angle),Math.cos(angle))
+  const heading=from+Math.sign(turn)*Math.min(Math.abs(turn),dt*Math.PI)
+  u.face={x:Math.cos(heading),y:Math.sin(heading)}
+}
+
 // Signed clearance from the damage strip, including its two ends.
 export function beamGap(u,p,reach=beamReach,width=beamWidth){
   const dx=p.x-u.x,dy=p.y-u.y,{x,y}=u.face

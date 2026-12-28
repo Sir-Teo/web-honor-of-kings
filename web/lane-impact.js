@@ -89,7 +89,7 @@ export function laneContacts(g,u,m,d,t=g.time){
 
 // Match.tick resolves each list in this order. Older shots win ties.
 const motion=0,queue=1,fan=2,wave=3,judgment=4,feather=5,fire=6,daji=7,note=8,timeShot=9,strafe=10,ordnance=11,oak=12,homing=13
-const spellOrder={sling:-1,echo:queue,wind:queue,fuse:queue,sun:queue,pulse:queue,fan,wave,judgment,feather,fire,daji,note,timeShot,strafe,ordnance,oak,homing}
+const spellOrder={sling:-1,echo:queue,wind:queue,fuse:queue,sun:queue,pulse:queue,beam:queue,fan,wave,judgment,feather,fire,daji,note,timeShot,strafe,ordnance,oak,homing}
 function phase(u,contacts){
   if(!contacts.early)return homing
   switch(u.hero.id){

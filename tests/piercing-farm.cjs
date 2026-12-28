@@ -97,7 +97,7 @@ async function check(browser,width,height,id,variant){
         game.warnings.filter(w=>w.kind==='breeze'&&w.strike?.u===ally).length}
   },n)
   const capture=async name=>{
-    const label=thunder||push||variant==='judgment'?variant+'-':variant==='crossing'&&(id===110||id===112)?id+'-':''
+    const label=thunder||push||variant==='judgment'||variant==='beam'?variant+'-':variant==='crossing'&&(id===110||id===112)?id+'-':''
     if(process.env.CAPTURE)await p.screenshot({path:'.work/farm-'+label+name+'-'+width+'.png'})
   }
   assert.equal(await p.locator('canvas[data-layer=ground]').count(),Number(webgl))
@@ -128,7 +128,20 @@ async function check(browser,width,height,id,variant){
     await p.close()
     return
   }
-  if(wukong||arthur||melee){
+  if(variant==='beam'){
+    const before=await step(0)
+    assert.equal(before.desc,'Last hit ready · 63 gold')
+    assert.ok(await p.evaluate(()=>game.cast(ally,2,{x:1,y:0,distance:6})))
+    // The first pulse beats a new tap. Rotating the strip away
+    // makes the original archer available again on the next tick.
+    const first=await step(1)
+    assert.equal(first.desc,'Last hit ready · 54 gold')
+    await p.evaluate(()=>{ally.face={x:0,y:-1}})
+    const turned=await step(1)
+    assert.equal(turned.white,2)
+    assert.equal(turned.desc,'Last hit ready · 63 gold')
+    await p.evaluate(()=>{ally.face={x:1,y:0}})
+  }else if(wukong||arthur||melee){
     const before=await step(0)
     assert.equal(before.white,2)
     assert.deepEqual(before.labels,['Last hit · 63g'])
@@ -206,7 +219,7 @@ async function check(browser,width,height,id,variant){
   else await p.evaluate(()=>game.attack(ally,primary))
   let info=await step(id===118?0:1)
   assert.equal(info.flying,0)
-  if(!wukong&&!arthur&&!melee||variant==='slam'){
+  if(!wukong&&!arthur&&!melee&&variant!=='beam'||variant==='slam'){
     assert.equal(info.white,2,JSON.stringify(info))
     assert.deepEqual(info.labels,['Last hit · 63g'])
     if(thunder||variant==='crossing'||id===153||id===106||id===142||id===118||id===184){
@@ -214,7 +227,9 @@ async function check(browser,width,height,id,variant){
       await capture('before')
     }
   }
-  if(wukong||arthur||melee){
+  if(variant==='beam'){
+    assert.ok(await p.evaluate(()=>caster.hp===38&&ally.beam>game.time))
+  }else if(wukong||arthur||melee){
     if(variant==='slam')info=await step(1)
     assert.ok(await p.evaluate(()=>caster.hp===38))
   }else if(id===118){
@@ -352,9 +367,10 @@ async function check(browser,width,height,id,variant){
       [[320,568,537,'wish'],[1280,720,537,'wide'],[390,844,537,'echo']]
     const judgment=webgl?[[844,390,537,'judgment']]:
       [[320,568,537,'push'],[320,568,537,'judgment'],[1280,720,537,'judgment']]
-    const groups={JUDGMENT:judgment,THUNDER:thunder,PIERCING:piercing,DAJI:daji,OAK:oak,SLING:sling,PULSES:pulses,BLASTS:blasts,CAI_YAN:caiYan,SUN_BIN:sunBin,ANGELA:angela,QIAO:qiao,MELEE:swings,ARTHUR:swords,WUKONG:staff,KAIZER:blades}
+    const beam=webgl?[[844,390,142,'beam']]:[[320,568,142,'beam'],[1280,720,142,'beam']]
+    const groups={BEAM:beam,JUDGMENT:judgment,THUNDER:thunder,PIERCING:piercing,DAJI:daji,OAK:oak,SLING:sling,PULSES:pulses,BLASTS:blasts,CAI_YAN:caiYan,SUN_BIN:sunBin,ANGELA:angela,QIAO:qiao,MELEE:swings,ARTHUR:swords,WUKONG:staff,KAIZER:blades}
     const selected=Object.keys(groups).find(key=>process.env[key])
-    const cases=selected?groups[selected]:screens.concat(judgment,thunder,daji,oak,piercing,sling,blades,staff,swords,swings,qiao,angela,sunBin,caiYan,blasts,pulses)
+    const cases=selected?groups[selected]:screens.concat(beam,judgment,thunder,daji,oak,piercing,sling,blades,staff,swords,swings,qiao,angela,sunBin,caiYan,blasts,pulses)
     for(const args of cases)await check(browser,...args)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

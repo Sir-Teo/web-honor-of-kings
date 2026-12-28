@@ -1,3 +1,4 @@
+import {beamForecast,channeling} from './beam-forecast.js'
 import {judgmentZones,forecastJudgment} from './judgment-forecast.js'
 import {noteZones,noteFlight} from './lane-notes.js'
 import {shotSchedule,advanceLaneShots} from './lane-projectiles.js'
@@ -16,7 +17,7 @@ import {advanceTime,tickRate} from './match-clock.js'
 import {dist} from './kits.js'
 import {enemyDistance,targetable} from './targeting.js'
 import {inSight} from './vision.js'
-import {leashRemaining} from './jungle.js'
+import {drawAggro,leashRemaining,passAggro} from './jungle.js'
 import {shroudGuardEnd} from './wukong.js'
 
 const dt=1/tickRate
@@ -28,7 +29,8 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
   const lightning=g.thunderWaves.length||g.shots.some(s=>s.thunder)||g.queue.some(j=>j.fn.echo)
   const hasQiao=g.heroes.some(a=>a.fan?.x!=null)||g.queue.some(j=>j.fn.breeze?.strike||j.fn.meteor)
   const hasTime=g.timeShots.length||g.timeFields.length||g.bombUntil>g.time
-  if(!lightning&&!g.judgments.length&&!g.notes.length&&!hasTime&&!hasQiao&&!g.dajiShots.length&&!g.fireballs.length&&!g.cinders.length)return
+  const hasBeam=g.heroes.some(a=>channeling(a,u.team,g.time))
+  if(!hasBeam&&!lightning&&!g.judgments.length&&!g.notes.length&&!hasTime&&!hasQiao&&!g.dajiShots.length&&!g.fireballs.length&&!g.cinders.length)return
   const pack=v.wild?.pack??[v]
   const zones=[],seconds=horizon-g.time
   const travel=e=>e.kind==='minion'?seconds*(e.flight?flightSpeed:vanguardSpeed):e.buff?seconds*(e.speed||0):0
@@ -47,12 +49,13 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
   const vortices=g.cinders.filter(c=>c.ticks<cinderPulses&&include(c,c.radius+drift))
   const qiaoPlan=hasQiao?campQiao(g,pack,horizon,include):null
   const timePlan=hasTime?timeZones(g,u.team,seconds,travel,include):null
+  const beam=hasBeam?beamForecast(g,u.team,seconds,include):null
   const orbs=judgmentZones(g,u.team,include)
   const notes=noteZones(g,u.team,seconds,include)
   const relays=!!timePlan||notes.length>0||orbs.length>0
   const shots=g.dajiShots.filter(p=>!p.drawing&&p.u.team===u.team&&!p.u.retired&&
     (relays||(p.target?pack.includes(p.target):!p.struck.has(v)))&&inSight(g,p,u.team,u))
-  if(!shots.length&&!plan&&!flames.length&&!vortices.length&&!qiaoPlan&&!relays)return
+  if(!beam&&!shots.length&&!plan&&!flames.length&&!vortices.length&&!qiaoPlan&&!relays)return
   let bodies=new Map()
   for(const m of pack){
     if(!m.hp||m.returning||g.concealed(m,u.team))continue
@@ -63,6 +66,14 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
   const target=bodies.get(v)
   if(!target)return
   const members=[...bodies.values()]
+  // A long beam can reach past the leash. Keep the attack history
+  // private, including the timestamps drawAggro updates in place.
+  if(beam)for(const [original,m] of bodies){
+    m.threat=new Map()
+    for(const [a,entry] of original.threat??[]){
+      if(!g.concealed(a,u.team))m.threat.set(a,{...entry})
+    }
+  }
   const sim=Object.create(g)
   let march,thunder
   if(plan)plan.bolts=plan.bolts.filter(({s})=>inSight(g,s,u.team,u))
@@ -114,7 +125,10 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
       return false
     }
     if(stun&&!(m.indomitable>at))m.stun=Math.max(m.stun,advanceTime(at,stun*controlDuration(m,at)))
-    if(members.includes(m))for(const member of members)member.aggro=a
+    if(members.includes(m))for(const member of members){
+      if(beam)drawAggro(member,a,at)
+      else member.aggro=a
+    }
     return true
   }
   // An impact on a weak soldier or cub can trigger an immediate blast.
@@ -172,6 +186,18 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
     return landed
   },members):null
   const qiao=qiaoPlan&&qiaoFlight(g,qiaoPlan,sim,bodies,target,waves,spellLands,damageOther)
+  function beamHit(a,m,power,kind,{burn,order}){
+    const at=sim.time
+    if(m.invulnerable>at||!m.hp)return
+    const landed=spellLands(m,a,0,at)
+    if(landed)power+=addBurning(m,at,burn)
+    if(m.teleportGuards||guarded?.has(m))return
+    // The beam can turn or be canceled. Never bank a bot's Smite
+    // on the assumption that a future pulse will stay on target.
+    if(m===target&&!(a.fury>at))
+      waves.push({u:a,at,power,magic:true,order,fire:true,conditional:true,name:'Beam'})
+    else if(landed)damageOther(a,m,power,kind)
+  }
   const flameHit=p=>(m,mult,stun,slow,pure,power)=>{
     const at=sim.time
     if(m.invulnerable>at)return false
@@ -208,13 +234,14 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
     }})
   }
   const pending=()=>sim.dajiShots.length||sim.fireballs.length||sim.cinders.length||
-    qiao?.pending()||orbs.length||chain?.flights.length||clock?.pending()||thunder?.pending()
+    beam?.pending()||qiao?.pending()||orbs.length||chain?.flights.length||clock?.pending()||thunder?.pending()
   for(let n=1;pending();n++){
     sim.time=advanceTime(g.time,n*dt)
     if(sim.time>horizon+1e-8)break
     if(march&&n>1)march.step(n-1)
     thunder?.queued()
     clock?.fuses()
+    beam?.advance(sim,beamHit)
     qiao?.advance()
     thunder?.wave()
     if(orbs.length)forecastJudgment(sim,orbs,judgmentHit)
@@ -229,14 +256,19 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
     }
     qiao?.walk(members)
     for(const m of members){
-      const a=m.aggro
-      if(!a||!m.hp||m.returning||m.boss||m.sideObjective)continue
-      if(leashRemaining(m)<0){
+      if(!m.aggro||!m.hp||m.returning||m.boss||m.sideObjective)continue
+      if(leashRemaining(m)<0&&!(beam&&passAggro(m,sim.time))){
         // A cub can reset while the adult stays inside the same vortex.
-        if(m===target)return
+        if(m===target){
+          // The hit still deals damage and can kill. Only a survivor
+          // resets before the player can release Smite.
+          if(beam)for(const hit of waves)if(hit.at===sim.time)hit.campReset=true
+          return
+        }
         m.returning=true
         continue
       }
+      const a=m.aggro
       if(m.monsterStrike&&m.monsterStrike.at>=sim.time&&!(m.stun>sim.time))continue
       if(!(m.stun>sim.time)&&targetable(a,sim.time)&&dist(m,a)>m.range)sim.walkTo(m,a,dt)
     }

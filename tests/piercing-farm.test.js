@@ -2031,3 +2031,67 @@ test('a melee swing loses a soldier pushed out of reach, including on its exact 
     assert.equal(m.y,hit.landing.y)
   }
 })
+
+test('Beam counts each soldier independently, including a blocked pulse and an expired stack',()=>{
+  const {g,u,a,m,minion,step}=scene(142)
+  a.ranks=[1,1,1]
+  m.hp=4000
+  m.burning=4
+  m.burningUntil=g.time+.3
+  const edge=minion(m.x,51,4000),outside=minion(m.x,51.001,4000)
+  edge.invulnerable=g.time+.4
+  assert.ok(g.cast(a,2,forwardCast))
+  const trace=laneSpellContacts(g,u.team,100)
+  const hits=trace.get(m)
+  assert.deepEqual(hits.map(h=>h.tick),[9,17,24,32,39,47,54,62,69,77,84,92])
+  const {power,burn}=a.beamShot
+  assert.deepEqual(hits.map(h=>h.power),[0,1,2,3,4,5,6,7,8,9,10,10].map(n=>power+n*burn))
+  assert.equal(trace.get(edge).length,11)
+  assert.equal(trace.get(edge)[0].power,power)
+  assert.ok(!trace.has(outside))
+  assert.equal(m.burning,4)
+  assert.equal(edge.burning,undefined)
+  step(92)
+  assert.equal(m.burning,10)
+  assert.equal(edge.burning,10)
+  assert.equal(outside.hp,4000)
+})
+
+test('a beam turns after each pulse check and shares the live turn cap without steering the caster',()=>{
+  const {g,u,m,step}=scene(537,142)
+  u.ranks=[1,1,1]
+  m.hp=4000
+  assert.ok(g.cast(u,2,{x:0,y:1,distance:6}))
+  const face={...u.face}
+  g.input.beamAim={x:1,y:0}
+  assert.deepEqual(laneSpellContacts(g,u.team,32).get(m).map(h=>h.tick),[17,24,32])
+  assert.deepEqual(u.face,face)
+  step(16)
+  assert.equal(m.hp,4000)
+  step()
+  assert.equal(m.burning,1)
+  g.input.beamAim={x:0,y:1}
+  assert.ok(!laneSpellContacts(g,u.team,60).has(m))
+  step(15)
+  assert.equal(m.burning,1)
+})
+
+test('turning away gives the helmet its first target back, manual hover stays explicit',()=>{
+  const {g,u,a,m,other,step}=scene(142,169,3,6)
+  a.ranks=[1,1,1]
+  assert.ok(g.cast(a,2,forwardCast))
+  step(2)
+  assert.equal(lastHitHint(g,m),false)
+  assert.equal(lastHitGuide(g)?.unit,other)
+  g.input.attackMode='minion'
+  assert.equal(g.attackTarget(),other)
+  g.input.hover=m
+  assert.equal(g.attackTarget(),m)
+  g.input.hover=null
+  a.face={x:0,y:-1}
+  assert.ok(lastHitHint(g,m))
+  assert.equal(lastHitGuide(g)?.unit,m)
+  assert.equal(g.attackTarget(),m)
+  step(8)
+  assert.equal(m.hp,36)
+})

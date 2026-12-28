@@ -238,6 +238,8 @@ The guide looks up to two seconds ahead. When Smite is already lethal, it checks
 
 **Fireballs → Smite** counts Angela’s five lanes after release. A hero can block individual lanes. The guide includes reduced damage from repeat hits and any Burning stacks still active at impact. **Cinders → Smite** tracks the orb to its first collision, then follows the drifting field as it pulses every half second. A monster can walk out of the field while its partner stays inside.
 
+**Beam → Smite** counts the remaining pulses of Angela’s Blazing Brilliance along the current beam. Burning stacks from Fireballs and Cinders increase later hits. The countdown updates as Angela turns or the monster moves. It clears when the channel stops or the camp resets. A bot keeps Smite available because Angela can turn away.
+
 **Judgment → Smite** tracks Devara’s released orb. A nearby soldier or monster can trigger the early blast at 0.3 seconds. The late blast lands at 0.5 seconds. If knockback would push the monster beyond Smite range, **Close in for Smite** replaces the damage preview. A monster that would start returning home gets no countdown.
 
 **Earworm → Smite** follows Cai Yan’s note after release. **Earworm bounce** means the note reaches the monster through another unit. **Earworm repeat** counts a second visit at one quarter of the original damage and stun duration. The guide drops a locked bounce if its target dies or leaves sight.

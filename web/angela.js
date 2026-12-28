@@ -78,12 +78,14 @@ export function castAngela(g,u,i,{start,v,aim,range,hit,shield}){
     // Keep the cast snapshot for defensive reads. A rank change during
     // the channel doesn't alter either the base hit or the burn per stack.
     u.beamShot={start:t,life:u.life,power,burn:burnPerStack(u)}
-    for(let j=0;j<beamHits;j++)g.later(u,pulseDelay(j),()=>{
+    const pulse=()=>{
       if(u.beam<=g.time||u.beamStart!==t)return
       for(const e of g.enemies(u,reach+width)){
         if(beamGap(u,e,reach,width)<=0)hit(e,1,0,0,false,power)
       }
-    })
+    }
+    pulse.beamShot=u.beamShot
+    for(let j=0;j<beamHits;j++)g.later(u,pulseDelay(j),pulse)
     return
   }
   const path=i?cinderPath:firePath

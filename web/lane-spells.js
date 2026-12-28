@@ -1,3 +1,4 @@
+import {beamForecast,channeling} from './beam-forecast.js'
 import {releasedJudgment,judgmentZones,forecastJudgment} from './judgment-forecast.js'
 import {pendingThunder,thunderZones,thunderFlight} from './thunder-flight.js'
 import {sweepFeather,featherBack} from './garuda.js'
@@ -43,7 +44,7 @@ const releasedDaji=(p,team)=>releasedShot(p,team)&&(!p.target||p.target.kind==='
 const attached=(m,team)=>m?.dagger?.owner?.team===team&&!m.dagger.owner.retired
 
 export function pendingLaneSpells(g,team,m){
-  return g.heroes.some(a=>releasedFan(a,team))||g.warnings.some(w=>releasedWind(w,team))||
+  return g.heroes.some(a=>releasedFan(a,team)||channeling(a,team,g.time))||g.warnings.some(w=>releasedWind(w,team))||
     g.fireballs.some(p=>releasedFire(p,team))||g.cinders.some(c=>activeVortex(c,team))||
     pendingThunder(g,team)||g.judgments.some(p=>releasedJudgment(p,team))||
     g.feathers.some(p=>releasedFeather(p,team))||g.strafes.some(p=>friendly(p,team))||
@@ -90,6 +91,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   const blasts=laneBlasts(g,team,seconds,zones,pulseAim?undefined:aim)
   const pulses=lanePulses(g,team,seconds,zones,pulseAim?aim:undefined)
   const include=(center,radius)=>zones.push({center,radius})
+  const beam=beamForecast(g,team,seconds,include)
   const orbs=judgmentZones(g,team,include)
   const notes=noteZones(g,team,seconds,include)
   const plan=timeZones(g,team,seconds,travel,include)
@@ -185,7 +187,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   // Match.tick resolves feathers before fire and Strafe between time shots and bombs.
   for(tick=1;tick<=limit;tick++){
     frame.time=advanceTime(g.time,tick/tickRate)
-    if(!thunder?.pending()&&!frame.daggers.length&&!frame.dajiShots.length&&!frame.oakBolts.length&&!darts.length&&!strafes.length&&
+    if(!beam?.pending()&&!thunder?.pending()&&!frame.daggers.length&&!frame.dajiShots.length&&!frame.oakBolts.length&&!darts.length&&!strafes.length&&
       !orbs.length&&!chain?.flights.length&&!clock?.pending()&&frame.time>lastField&&
       !frame.fireballs.length&&!frame.cinders.length&&!throws.some(t=>t.caster.fan))break
     if(march&&tick>lead)march.step(tick-1)
@@ -200,6 +202,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     if(frame.daggers.length)advanceDaggers(frame,1/tickRate)
     thunder?.queued()
     clock?.fuses()
+    beam?.advance(frame,hit)
     pulses?.resolve(frame,hit)
     blasts?.resolve(frame,hit,blasts.sun)
     for(const {w,seen,last} of fields){
