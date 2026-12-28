@@ -201,3 +201,48 @@ test('a clipped tower clears a live team alert and keeps the same empty slot thr
   assert.ok(live.bounds.right<signals.left&&Math.abs(live.x-644)<live.width/4)
   assert.equal(fit(true,false,[live.bounds]).y,-6)
 })
+
+test('side towers fit the APK shield between team reports, signals and the screen edge',()=>{
+  const buttons=[{left:282,right:314,top:54,bottom:162},{left:172,right:262,top:94,bottom:129},
+    {left:282,right:314,top:168,bottom:200},{left:6,right:186,top:277,bottom:306}]
+  const enemy={left:160,right:252,top:204,bottom:232}
+  for(const x of [11,309]){
+    const right=x>160
+    const b=measure(x,right?115:266,{kind:'tower'},'Battle_bgHp_Select')
+    b.baseY=right?180:332
+    b.core=right?{left:303,right:320,top:124,bottom:141}:{left:-3,right:14,top:280,bottom:297}
+    fitTowerBar(game,b,320,568,buttons,[enemy])
+    placeUnitBars([b],[],320,568)
+    const a=b.bounds
+    assert.ok(a.left>=2&&a.right<=318)
+    assert.ok(Math.abs(b.x-x)<=b.left+b.right)
+    assert.ok(b.guard&&b.highlight)
+    assert.equal(b.guard[0],right?-145:145)
+    for(const r of [...buttons,b.core,enemy]){
+      assert.ok(a.left>=r.right||a.right<=r.left||a.top>=r.bottom||a.bottom<=r.top)
+    }
+  }
+})
+
+test('only a tower still projecting into view can bring a side plate and its timers back onscreen',()=>{
+  for(const x of [391,420]){
+    const b=measure(x,201,{kind:'tower'})
+    b.baseY=285
+    b.body={left:x-11,right:x+15,top:211,bottom:297}
+    b.core={left:x-7,right:x+15,top:211,bottom:233}
+    b.labels=[{},{}]
+    b.labelHalf=41
+    b.above+=31
+    fitTowerBar(game,b,390,844,[{left:343,right:382,top:60,bottom:238}],[])
+    placeUnitBars([b],[],390,844)
+    if(x===420){
+      assert.equal(b.x,x)
+      assert.equal(b.bounds,null)
+      continue
+    }
+    assert.ok(b.bounds.right<=341&&b.bounds.left>=2)
+    assert.ok(b.bounds.top<=b.y-31)
+    assert.equal(b.timerX,b.x)
+    assert.equal(b.labels.length,2)
+  }
+})

@@ -83,16 +83,54 @@ export function markSmiteBar(b,hit){
   b.priority=0
 }
 
-// Keep a visible tower's strip, shield and Disrupt timers together at
-// the top edge. Only search when the natural anchor would be clipped.
+// Keep the strip close to its tower when the camera cuts through one
+// side. The shield faces into the field. Its offset belongs to the
+// instance, since the shared prefab is also used by the opposite team.
+function sidePlate(b,plate,w,h,blocked,drift){
+  const flip=b.x>w/2&&plate.guard
+  const left=flip?plate.right:plate.left,right=flip?plate.left:plate.right
+  const {above,below}=plate
+  const height=above+below
+  const safe={left:Math.max(0,b.x-left-drift-3),right:Math.min(w,b.x+right+drift+3),
+    top:Math.max(3,b.y-above),bottom:Math.min(h-3,b.baseY-6,b.y+below+height+8)}
+  // A team report just below the tower can cover the bottom of the
+  // frame. Try raising it one row if there is no room beneath.
+  const fit=area=>topSlot(area,blocked,left+right,height,b.x-left,0,{depth:1})
+  const slot=fit(safe)||fit({...safe,top:Math.max(3,safe.top-height)})
+  if(!slot)return false
+  const x=slot.left+left
+  const guard=flip?[-plate.guard[0],plate.guard[1],plate.guard[2]]:plate.guard
+  Object.assign(b,plate,{x,y:slot.top+above,timerX:x,left,right,guard})
+  return true
+}
+
+// Keep a visible tower's strip, shield and Disrupt timers together.
 // Leave the anchor alone if the group cannot fit near its tower.
 export function fitTowerBar(game,b,w,h,controls,occupied,spare){
   const {x,y,baseY,labels,labelHalf=0,core}=b
-  if(x<0||x>w||!(baseY>0&&baseY<=h)||y-b.above>h*.22)return
+  if(!(baseY>0&&baseY<=h))return
+  const outside=x<0||x>w
+  if(outside&&(!b.body||b.body.left>=w||b.body.right<=0))return
+  const edge=x-b.left<2||x+b.right>w-2
+  if(!edge&&y-b.above>h*.22)return
   const covered=a=>a.left<x+b.right&&a.right>x-b.left&&a.top<y+b.below&&a.bottom>y-b.above
-  if(y-b.above>=2&&!controls.some(covered))return
+  if(!edge&&y-b.above>=2&&!controls.some(covered))return
   const blocked=controls.concat(occupied)
   const extra=labels?labels.length*towerLabelHeight+3:0
+  function compact(){
+    const small=unitBar(game,b.u,x,y,.32,b.width,b.selection,b.threat)
+    small.above+=extra
+    small.left=Math.max(small.left,labelHalf)
+    small.right=Math.max(small.right,labelHalf)
+    return small
+  }
+  if(edge&&!b.timer){
+    const avoids=core?blocked.concat(core):blocked
+    if(sidePlate(b,b,w,h,avoids,b.width*.4))return
+    const small=compact()
+    if(sidePlate(b,small,w,h,avoids,small.left+small.right))return
+    if(outside||y-b.above>h*.22)return
+  }
   function place(plate){
     const {left,right,above,below}=plate
     const drift=plate.width*.4
@@ -116,10 +154,7 @@ export function fitTowerBar(game,b,w,h,controls,occupied,spare){
     return true
   }
   if(place(b))return
-  const small=unitBar(game,b.u,x,y,.32,b.width,b.selection,b.threat)
-  small.above+=extra
-  small.left=Math.max(small.left,labelHalf)
-  small.right=Math.max(small.right,labelHalf)
+  const small=compact()
   if(b.scale>.32&&place(small))return
   // The score and Cancel can leave less than one row below the
   // emitter. Fit the compact frame beside it, with the guard outside.
@@ -200,6 +235,7 @@ export function placeUnitBars(units,occupied,w,h){
   units.sort((a,b)=>b.priority-a.priority)
   for(const b of units){
     b.bounds=null
+    if(b.baseY!=null&&b.body&&(b.body.left>=w||b.body.right<=0))continue
     if(b.x+b.right<0||b.x-b.left>w||b.y+b.below<0||b.y-b.above>h)continue
     b.bounds={left:b.x-b.left,right:b.x+b.right,top:b.y-b.above,bottom:b.y+b.below}
     occupied.push(b.bounds)

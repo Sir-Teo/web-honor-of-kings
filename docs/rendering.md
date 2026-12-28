@@ -199,7 +199,7 @@ In a crowd, an obscured teammate’s bar can use the smallest Battle_Atlas layou
 
 The screen edge can hold a hero bar back only while its hero is in view. Controls draw over the battlefield, so a hero walking behind a button takes their bar along. While spectating, damage numbers account for the full respawn panel, the camera button and any team report.
 
-Disrupt can leave a tower both fortified and disabled. The health bar, shield and both countdowns move together.
+Disrupt can leave a tower both fortified and disabled. The health bar, shield and both countdowns move together. At the side edges, the browser can turn the shield toward the field and use a smaller frame to clear signal buttons, reports and the floating core. The strip disappears once the whole tower passes beyond the side of the screen.
 
 Floating numbers use the supplied APK’s FloatText font atlas and 33 animation clips. Outgoing physical hits are orange, magic hits are magenta, true damage is white and healing is green. Critical hits have larger animations. When you attack a tower, white plate numbers show what the shield absorbed and orange physical numbers show what reached the tower. On heroes, a cyan shield and amount show what the shields absorbed after mitigation. A hit that breaks through shows a separate damage number. The browser adapts the two APK `TowerShield_Physics` clips and tints their shield icon and digits cyan. Destiny’s lethal save is excluded from shield totals. Gray **Immune** appears on blocked hits involving your hero, including damaging skills caught by Protective Shroud. The browser groups repeated immunity messages for 650 milliseconds. Turn off **Damage numbers** to hide damage and healing while keeping gold visible.
 
