@@ -281,6 +281,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Blade Tempest slash and launch timing, late entries, walking exits, Flash and Shroud | `node --test tests/tempest-danger.test.js`, `node tests/tempest-danger.cjs`, `WEBGL=1 node tests/tempest-danger.cjs` |
 | Lian Po’s queued Magma Slam, damage bands, reset, landing, cancel button and return dash | `MAGMA_SWEEP=1 node --test tests/magma-aim.test.js`, `node tests/magma-aim.cjs`, `WEBGL=1 node tests/magma-aim.cjs` |
 | Escaping Magma Slam, damage tiers, immunity, Flash, bot reactions and practice range | `MAGMA_SWEEP=1 node --test tests/magma-danger.test.js`, `node tests/magma-danger.cjs`, `WEBGL=1 node tests/magma-danger.cjs` |
+| Cloudchaser and Thunderblaze bot casts, movement order, group turns, protection, tower safety and rescue links | `node --test tests/bot-dash-aim.test.js` |
 | Devara’s Thunderblaze hit timing, tap lead, group aim, shield blocks and queued tower warnings | `THUNDER_SWEEP=1 node --test tests/thunder-aim.test.js tests/thunder-assist.test.js tests/movement-danger.test.js`, `node tests/thunder-aim.cjs`, `WEBGL=1 node tests/thunder-aim.cjs` |
 | Burst Ram hit timing, wall slides, moving targets and queued releases | `RAM_SWEEP=1 node --test tests/ram-aim.test.js`, `node tests/ram-aim.cjs`, `WEBGL=1 node tests/ram-aim.cjs` |
 | Incoming grenades and Air Support, Nimbus Cloud, movement near the edge, Shroud and Flash | `ORDNANCE_ROUTES=1 node --test tests/grenade-danger.test.js`, `node tests/grenade-danger.cjs`, `WEBGL=1 node tests/grenade-danger.cjs` |

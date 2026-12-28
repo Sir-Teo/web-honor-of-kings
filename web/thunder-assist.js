@@ -12,10 +12,8 @@ const reach=Math.hypot(distance+front,corner),limit=Math.atan2(corner,distance)
 const start={x:0,y:0}
 const steps=thunderFrames(0,{start,end:{x:distance,y:0},length:distance,at:0,dir:{x:1,y:0}},0)
 
-export function tapThunder(g,target,direct,locked,origin,wait){
-  const u=g.player,{groupAim,leadAim:lead}=g.settings,group=groupAim&&!locked
+export function assistThunder(g,u,target,direct,{lead,group,origin=u,wait=0}){
   if(!lead&&!group||!target?.hero||origin.x===target.x&&origin.y===target.y)return
-  wait??=Math.round(previewWait(g,0)*tickRate)
   const at=advanceTime(g.time,wait/tickRate)
   function scans(dir){
     const path=strikePath(origin,dir,distance)
@@ -33,4 +31,11 @@ export function tapThunder(g,target,direct,locked,origin,wait){
     return e.shroud
   }
   return assistSweep(g,u,target,direct,{lead,group,origin,wait,steps,corner,limit,distance,reach,scans,guardUntil})
+}
+
+export function tapThunder(g,target,direct,locked,origin,wait){
+  const u=g.player,{groupAim,leadAim:lead}=g.settings,group=groupAim&&!locked
+  if(!lead&&!group)return
+  wait??=Math.round(previewWait(g,0)*tickRate)
+  return assistThunder(g,u,target,direct,{lead,group,origin,wait})
 }

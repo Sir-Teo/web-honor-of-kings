@@ -59,6 +59,8 @@ import {slingRelease} from './gao.js'
 import {dajiRelease,soulSpeed,soulDistance,soulFront} from './daji-timing.js'
 import {oakPath,oakRelease} from './yu-timing.js'
 import {oakRate} from './consort-yu.js'
+import {assistThunder} from './thunder-assist.js'
+import {assistCloud} from './cloud-assist.js'
 import {assistStrike} from './gao-assist.js'
 import {assistRam} from './ram-assist.js'
 import {ramDistance,ramDepth} from './lian-po-timing.js'
@@ -482,6 +484,16 @@ const warningTime={
   112:[blowfish.flight],117:[0,shockAndAwe.delay],
   152:[0,prisonWarning,0],169:[0,afterglow.warning]
 }
+// A group turn can break a rescue link even when the direct dash
+// would keep it. Check the turn here, then let the normal cast checks
+// decide whether the original heading is safe.
+const dashAssists={
+  105:[assistRam],
+  153:[null,null,assistStrike],
+  537:[assistThunder],
+  538:[null,assistCloud]
+}
+
 // Predict all visible heroes at the same impact time. Keep the original
 // aim when a second hit would cost the selected opponent or center damage.
 export function combatAim(g,u,v,i,d){
@@ -489,11 +501,11 @@ export function combatAim(g,u,v,i,d){
   const aim=lead||{x:(v.x-u.x)/(d||1),y:(v.y-u.y)/(d||1),distance:d}
   const spec=u.hero.id===538&&i===2?ultimateShape(u,g.time):shape(u.hero,i)
   if(v.hero&&opponentLevel(g,u)!=='Easy'){
-    if(u.hero.id===153&&i===2){
-      const turn=assistStrike(g,u,v,aim,{lead:true,group:true})
+    const dash=dashAssists[u.hero.id]?.[i]
+    if(dash){
+      const turn=dash(g,u,v,aim,{lead:true,group:true})
       return turn&&!unsafeEngage(g,u,i,turn,v)?turn:aim
     }
-    if(u.hero.id===105&&!i)return assistRam(g,u,v,aim,{lead:true,group:true})??aim
     if(piercingSkill(u,i)){
       const facing=strikeFacing(u,aim)
       return piercingAim(g,u,v,facing,predict)||facing

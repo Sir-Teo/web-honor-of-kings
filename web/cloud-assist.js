@@ -31,14 +31,19 @@ function straightSteps(length){
   return steps
 }
 
-export function tapCloud(g,target,direct,locked,origin,wait){
-  const u=g.player,{groupAim,leadAim:lead}=g.settings,group=groupAim&&!locked
+export function assistCloud(g,u,target,direct,{lead,group,origin=u,wait=0}){
   if(!lead&&!group||!target?.hero||!direct.x&&!direct.y||origin.x===target.x&&origin.y===target.y)return
-  wait??=Math.round(previewWait(g,1)*tickRate)
   const start=advanceTime(g.time,wait/tickRate),distance=cloudReach(u,g.time)
   const steps=straightSteps(distance)
   const scans=dir=>cloudScans(start,cloudPath(origin,dashLanding(origin,dir,distance),dir,start,0,0,0))
   const reach=Math.hypot(distance+chase.slash.hi,chase.slash.width)
   const corner=chase.trail.width,limit=Math.atan2(corner,distance)
   return assistSweep(g,u,target,direct,{lead,group,origin,wait,steps,corner,limit,distance,reach,scans})
+}
+
+export function tapCloud(g,target,direct,locked,origin,wait){
+  const u=g.player,{groupAim,leadAim:lead}=g.settings,group=groupAim&&!locked
+  if(!lead&&!group)return
+  wait??=Math.round(previewWait(g,1)*tickRate)
+  return assistCloud(g,u,target,direct,{lead,group,origin,wait})
 }
