@@ -4,11 +4,12 @@ import {clawArea,clawShape,clawContact,slamContact} from './mech-timing.js'
 import {slashArea,slashContact,soulArea,souleaterBox,soulShield} from './lu-bu.js'
 import {moonslash,sweepArea,sweepShape,sweep,sweepOrigin} from './ying-timing.js'
 import {coversStrike,strikeRange} from './strike-shapes.js'
-import {impactTime,tickRate} from './match-clock.js'
+import {impactTime,tickRate,advanceTime} from './match-clock.js'
 import {flashLanding,flashTurn} from './common.js'
 import {blastPoint} from './area-aim.js'
 import {previewWait} from './skill-buffer.js'
 import {steerBefore} from './ground-steering.js'
+import {walkPending,maxStrideSpeed} from './stride.js'
 import {targetable} from './targeting.js'
 
 // Match by shape identity. A Starburn dash or early spin must never
@@ -45,17 +46,18 @@ function eligible(e,area,at){
   return !(e.immune>at)||area===slashArea||area===soulArea
 }
 
-function candidates(g,u,area,origin,hidden,predict,at=contactTime(area,g.time,u)){
+function candidates(g,u,area,origin,hidden,predict,at=contactTime(area,g.time,u),includeExits=false){
   const result=[],radius=strikeRange(area)+1e-8
+  const lead=area===slashArea?maxStrideSpeed*(at-g.time):9
   // Only Souleater benefits from adding soldiers and jungle monsters.
   const pool=area===soulArea?g.enemies(u,radius,origin):g.heroes
   for(const e of pool){
     if(e.team===u.team||e.retired||e.returning||e.kind==='tower'||e.kind==='base'||!targetable(e,g.time))continue
-    // A visible runner can be led by up to nine units.
-    if(Math.hypot(e.x-origin.x,e.y-origin.y)>radius+(predict?9:0))continue
-    if(hidden(e)||!eligible(e,area,at))continue
+    if(Math.hypot(e.x-origin.x,e.y-origin.y)>radius+(predict?lead:0))continue
+    if(hidden(e)||!eligible(e,area,at)||area===slashArea&&e.recall>g.time&&e.recall<at-1e-8)continue
     const p=predict&&e.hero?predict(e):e
-    if(!predict||Math.hypot(p.x-origin.x,p.y-origin.y)<=radius)result.push({e,p})
+    if(predict&&!includeExits&&Math.hypot(p.x-origin.x,p.y-origin.y)>radius)continue
+    result.push({e,p})
   }
   return result
 }
@@ -100,6 +102,52 @@ export function strikeAim(g,u,area,target,original,predict,{origin,at}={}){
     }
   }
   return result
+}
+
+// Impaling Thrust resolves before either hero walks on the contact
+// tick. A queued release still has the rest of its own tick to walk.
+export function thrustFrame(g,wait=previewWait(g,0),blink,live){
+  const {player:u,time:t,input:{move}}=g
+  const at=impactTime(t,live?live.at-t:wait+slashContact)
+  let origin=blink||u
+  let releaseOrigin=origin
+  if(move.x||move.y){
+    // Casting cancels a basic windup. Keep its walk lock only for
+    // the steps before the queued skill actually releases.
+    const release=advanceTime(t,wait)
+    if(wait)releaseOrigin=steerBefore(g,u,release,t,origin)
+    const pending=walkPending(g,u)
+    const walker=u.swingMotion?{...u,swingMotion:null}:u
+    origin=steerBefore(g,walker,at,wait?release-1/tickRate:pending?t-1/tickRate:t,
+      releaseOrigin,wait?Math.round(wait*tickRate):pending?0:1)
+  }
+  const predict=g.settings.leadAim?e=>blastPoint(g,u,e,at-t):null
+  return {origin,releaseOrigin,at,predict}
+}
+
+// A runner can pass directly through Lu Bu during the windup. His
+// 200-degree arc can cover both sides, even on an exact reversal.
+export function tapThrust(g,target,direct,locked,frame=thrustFrame(g)){
+  const {origin,at,predict}=frame
+  if(!eligible(target,slashArea,at)||target.recall>g.time&&target.recall<at-1e-8)return
+  const point=predict?predict(target):target
+  const inside=p=>coversStrike(slashArea,origin,direct,p)
+  const reachable=p=>Math.hypot(p.x-origin.x,p.y-origin.y)<=slashArea.radius
+  let lead=direct
+  if(reachable(point)&&!inside(point)||reachable(target)&&!inside(target)){
+    const angle=p=>Math.atan2(p.y-origin.y,p.x-origin.x)
+    let a=angle(target)
+    if(reachable(point)){
+      const b=angle(point),delta=b-a
+      a=reachable(target)?a+Math.atan2(Math.sin(delta),Math.cos(delta))/2:b
+    }
+    lead=facing(a)
+  }
+  if(!locked&&g.settings.groupAim){
+    const group=strikeAim(g,g.player,slashArea,target,lead,predict,frame)
+    if(group)return group
+  }
+  return lead===direct?undefined:lead
 }
 
 // The slam releases movement before the walk on its own tick. A queued
@@ -189,8 +237,18 @@ export function smashFlash(g,u,target,direct){
 
 // Never resolve hits to predict them. In particular, a visible Shroud
 // cannot supply a soul, and previewing a skill must not consume it.
-export function strikePreview(g,area,v,hidden,origin){
+export function strikePreview(g,area,v,hidden,origin,frame){
   const u=g.player
+  if(area===slashArea){
+    frame??=thrustFrame(g,undefined,origin,origin&&u.halberdSlash)
+    const targets=[],trails=[]
+    for(const {e,p} of candidates(g,u,area,frame.origin,hidden,frame.predict,frame.at,true)){
+      const inside=coversStrike(area,frame.origin,v,p)
+      if(inside)targets.push(e)
+      if(e!==p&&(inside||coversStrike(area,frame.origin,v,e)))trails.push({target:e,p,inside})
+    }
+    return {targets,trails,souls:0,shield:0}
+  }
   origin??=(area===sweepArea&&sweepOrigin(u,2))||u
   const targets=[]
   for(const {e} of candidates(g,u,area,origin,hidden)){

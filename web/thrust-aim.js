@@ -1,0 +1,57 @@
+import {shape} from './aim.js'
+import {queuedHeading} from './dash.js'
+import {slashArea,slashDamage} from './lu-bu.js'
+import {advanceTime,impactCountdown,tickRate} from './match-clock.js'
+import {skillDelay} from './skill-buffer.js'
+import {skillDamage} from './skill-damage.js'
+import {strikePreview,tapThrust,thrustFrame} from './strike-aim.js'
+import {projectSequence} from './team-aid.js'
+
+function thrustPlan(g,blink){
+  const {player:u,input:i,time:t}=g,spec=shape(u.hero,0)
+  const held=i.preview&&i.shape===spec
+  const q=!i.preview&&i.bufferedSkill?.i===0&&i.bufferedSkill
+  if(held||q){
+    if(!u.ranks[0]||u.cd[0]>t||u.mana<u.hero.cost[0]||u.teleport||u.recall)return
+    const delay=skillDelay(g,0)
+    if(delay&&(!delay.queue||!delay.ticks))return
+    const wait=(delay?.ticks??0)/tickRate
+    if(q&&q.until<advanceTime(t,wait)-1e-8)return
+    const frame=thrustFrame(g,wait)
+    const aim=q?queuedHeading(g,q,frame.releaseOrigin):{dir:i.preview,target:i.castTarget}
+    if(!aim)return
+    if(q&&aim.target?.hero&&!q.portrait&&(g.settings.leadAim||g.settings.groupAim))
+      aim.dir=tapThrust(g,aim.target,aim.dir,q.lock?.target===aim.target,frame)??aim.dir
+    const power=slashDamage(u.ranks[0]-1,u.bonus?.attack||0)
+    return {spec,slot:0,frame,held,queued:!!q,power,...aim}
+  }
+  const live=u.halberdSlash
+  if(!live||live.sweep||!blink&&(i.preview||i.aiming||i.bufferedSkill))return
+  // Flash changes the swing's center, never its heading or its deadline.
+  return {spec,slot:blink?3:0,frame:thrustFrame(g,0,blink,live),dir:live.dir,power:live.power}
+}
+
+export function thrustGuide(g,hidden,blink){
+  const {player:u,input:i}=g
+  if(!u.hp||g.botPlayer||g.replay||g.winner!=null||i.cancel||i.castError)return
+  const plan=thrustPlan(g,blink)
+  if(!plan)return
+  const {dir,power,frame,target}=plan,{origin,at}=frame
+  const {targets,trails}=strikePreview(g,slashArea,dir,e=>hidden.has(e),origin,frame)
+  const contacts=new Map()
+  // A visible hero contact enchants the halberd before damage. Physical
+  // immunity and magic-only shields cannot absorb the resulting true hit.
+  for(const e of targets){
+    const guard=e.teleportGuards||g.practice?.guard.has(e)
+    const hit={u,at,slot:0,spell:true,pure:true,power:guard?0:power,attackPoint:origin}
+    const result=skillDamage(g,e,projectSequence(g,e,[hit]),0,guard)
+    if(!result)continue
+    const primary=e===target
+    const color=!result.remaining?'#ffab98':primary?'#ffda72':'#9ffff7'
+    contacts.set(e,{...result,target:e,primary,label:result.outcome,color})
+  }
+  const count=contacts.size
+  const hint=count?'Thrust in '+impactCountdown(at,g.time)+(count>1?' · '+count+' heroes':''):'No visible hero hit'
+  const details=[...contacts.values()].map(b=>b.target.hero.name+' · '+b.label)
+  return {plan,contacts,trails,hint,description:[hint,...details].join(' · ')}
+}

@@ -2,7 +2,7 @@ import {starRoute,starScans,starLaunch,starburn} from './starburn.js'
 import {starShape} from './ying-timing.js'
 import {activeCloud,cloudHit,slowPath,followStride} from './cloud-aim.js'
 import {starDamage,cloudFrames} from './ying.js'
-import {yingDamage} from './ying-damage.js'
+import {skillDamage} from './skill-damage.js'
 import {skillDelay} from './skill-buffer.js'
 import {queuedHeading,yingOrigin} from './dash.js'
 import {advanceTime,impactCountdown,tickRate} from './match-clock.js'
@@ -83,7 +83,7 @@ function predict(g,v,points,track,segments,star,dash,cloud){
     }
     if(events?.at(-1)?.hp===0||events?.at(-1)?.blocked==='Recall')break
   }
-  const result=yingDamage(g,v,events,2,guard)
+  const result=skillDamage(g,v,events,2,guard)
   if(!result)return
   const {name,launch}=result.events[0].hit
   const label=(result.count>1?'×'+result.count+' · ':'')+result.outcome

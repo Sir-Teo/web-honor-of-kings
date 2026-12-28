@@ -2,9 +2,9 @@ import {curtainReady} from './weapons.js'
 import {sanctuaryReady} from './sanctuary.js'
 import {shieldTotal} from './kits.js'
 
-// Only the aimed skill contributes to the caption. Include pending
-// Cloudchaser damage and shield spending in the projected bars.
-export function yingDamage(g,v,events,slot,guard){
+// Only the aimed skill contributes to the caption. Include earlier
+// damage and shield spending in the projected bars.
+export function skillDamage(g,v,events,slot,guard){
   const strikes=events?.filter(e=>e.hit.slot===slot&&e.blocked!=='Recall')
   if(!strikes?.length)return
   const landed=strikes.filter(e=>!e.blocked)

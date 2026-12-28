@@ -1,5 +1,5 @@
 import {shape} from './aim.js'
-import {yingDamage} from './ying-damage.js'
+import {skillDamage} from './skill-damage.js'
 import {skillDelay} from './skill-buffer.js'
 import {queuedHeading,yingOrigin} from './dash.js'
 import {moonslash} from './ying-timing.js'
@@ -100,7 +100,7 @@ function predict(g,plan,frames,v,points,track){
       airborne={point,until:at+moonslash.launch*controlDuration(v,at)}
     }
   }
-  const result=yingDamage(g,v,events,0,guard)
+  const result=skillDamage(g,v,events,0,guard)
   if(!result)return
   const label=(launch?'Launch · ':'')+result.outcome
   return {...result,target:v,label,launch,color:!result.remaining?'#ffab98':launch?'#ffda72':'#9ffff7'}

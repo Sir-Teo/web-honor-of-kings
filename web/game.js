@@ -151,7 +151,7 @@ import {setupPortal,claimSide,sideSpawns,sideTick,portalTick,travelBreak,interru
 import {canPetrify,slingMark} from './contact-control.js'
 import {stunWindow,intimidatePenalty} from './area-control.js'
 import {groundSpell,tapArea,groundCast,blastOrigin} from './area-aim.js'
-import {strikeArea,strikeAim,strikeFacing,tapSmash,smashFlash} from './strike-aim.js'
+import {strikeArea,strikeAim,strikeFacing,tapThrust,tapSmash,smashFlash} from './strike-aim.js'
 import {tapSling} from './sling-aim.js'
 import {tapPiercing,piercingSkill,piercingFlash} from './piercing-aim.js'
 import {reach,shape,indicatorSlot,targetedLeap} from './aim.js'
@@ -1887,6 +1887,9 @@ export class Match{
       aim=tapCloud(this,target,aim||dir(origin,target),lockedAim,origin)??aim
     }else if(id===105&&!i&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)){
       aim=tapRam(this,target,aim||dir(origin,target),lockedAim)??aim
+    }else if(id===123&&!i&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&
+      (this.settings.leadAim||this.settings.groupAim&&!lockedAim)){
+      aim=tapThrust(this,target,aim||strikeFacing(u,dir(u,target)),lockedAim)??aim
     }else if(id===114&&i===1&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&
       (this.settings.leadAim||this.settings.groupAim&&!lockedAim)){
       aim=tapSmash(this,target,aim||strikeFacing(u,dir(u,target)),lockedAim)??aim

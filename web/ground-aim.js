@@ -17,7 +17,7 @@ import {lockRange} from './targeting.js'
 import {rangeLayer} from './range-layer.js'
 import {precisionArt,paintGuide} from './precision-art.js'
 
-export function castAreas(g,displayPoint=u=>u,leap,magma=magmaPreview(g),tremor=tremorPreview(g),blast=blastPreview(g),smashPlan){
+export function castAreas(g,displayPoint=u=>u,leap,magma=magmaPreview(g),tremor=tremorPreview(g),blast=blastPreview(g),smashPlan,thrust){
   const {player:u,input:i}=g,{shape:spec,preview:v,castTarget:target}=i
   if(!u.hp||g.winner!=null||i.cancel)return
   if(i.precision?.fan&&!i.precision.pending)
@@ -37,6 +37,10 @@ export function castAreas(g,displayPoint=u=>u,leap,magma=magmaPreview(g),tremor=
   if(magma){
     const {inner,middle}=shape(u.hero,1)
     return [inner,middle].map(radius=>({name:'zone',point:magma.origin,radius,angle:0,opacity:.8}))
+  }
+  if(thrust){
+    const center=thrust.frame.origin
+    return sector(center===u?displayPoint(u):center,thrust.dir,thrust.spec,thrust.held?1:.65)
   }
   if(smashPlan&&!i.skillIndicator?.fan)
     return smash(smashPlan.center,smashPlan.face,v&&smashPlan.slot===1?1:.65)

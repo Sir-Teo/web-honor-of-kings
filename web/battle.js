@@ -2805,8 +2805,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       }
     }
     const blastIndex=blastButton??blastSlot(pick.id)
-    const spinButton=pick.id===117||pick.id===114
-    if(pick.id===152||pick.id===153||spinButton||blastIndex!=null)for(let i=0;i<(spinButton?4:3);i++){
+    const usesFlashHint=pick.id===117||pick.id===114||pick.id===123
+    if(pick.id===152||pick.id===153||usesFlashHint||blastIndex!=null)for(let i=0;i<(usesFlashHint?4:3);i++){
       const button=i===3?commonButton:skills[i],hint=i===blastIndex?blastHint:undefined
       if(button.dataset.blastHint===hint)continue
       if(hint)button.dataset.blastHint=hint
