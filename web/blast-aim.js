@@ -13,7 +13,9 @@ import {hammerPlan} from './hammer-aim.js'
 import {shockAndAwe,hammerDamage,slamScale,hurricaneHammer,hammerScale} from './wuyan.js'
 import {bombRadius,grenadeDamage,ordnanceSlow} from './luban.js'
 import {laneSpellContacts} from './lane-spells.js'
-import {blowfish} from './projectiles.js'
+import {campName} from './jungle.js'
+import {bossName} from './river.js'
+import {airBomb,blowfish} from './projectiles.js'
 import {skillDelay} from './skill-buffer.js'
 import {tickRate,advanceTime,impactTime,impactCountdown,pulseLabel} from './match-clock.js'
 import {dist,shieldTotal} from './kits.js'
@@ -102,6 +104,11 @@ function pending(g,slot){
   if(grenade){
     const bomb=g.bombs.find(b=>b.kind==='grenade'&&b.u===u&&b.sourceLife===u.life&&b.at>t+1e-8)
     if(bomb)return {spec,bomb,center:bomb.center,at:impactTime(t,bomb.at-t),rank:bomb.rank,damage:bomb.damage}
+    // Give a manual throw priority. A scout has no impact site until
+    // the scan has rolled and registered a real ground warning.
+    if(u.recall||u.teleport)return
+    const air=g.bombs.find(b=>b.kind==='air'&&b.u===u&&b.at>t+1e-8)
+    if(air)return {spec:airBomb,slot:2,bomb:air,center:air.center,at:impactTime(t,air.at-t),rank:air.rank,damage:air.damage}
     return
   }
   const zone=g.warnings.find(w=>w.kind==='afterglow'&&w.strike?.u===u&&w.at>t+1e-8)
@@ -160,16 +167,17 @@ function beforeGold(g,v,plan,at){
 }
 
 function contact(g,v,plan,point,priority,at,fan){
-  const {center,rank,bonus}=plan,grenade=plan.spec===blowfish,wind=plan.spec===breeze
+  const {center,rank,bonus}=plan,air=plan.spec===airBomb,wind=plan.spec===breeze
+  const ordnance=air||plan.spec===blowfish
   const blessing=plan.spec===goldenBlessing,gold=plan.spec===arrowsOfGold||blessing,slam=plan.spec===shockAndAwe
   const spin=plan.spec===hurricaneHammer,hammer=slam||spin
   const scale=spin?hammerScale(Math.hypot(center.x-point.x,center.y-point.y)):
-    slam?slamScale(center,point):grenade||wind||gold?1:afterglowScale(center,point)
-  const power=plan.damage??(hammer?plan.base*scale:grenade?grenadeDamage(rank,bonus):
+    slam?slamScale(center,point):ordnance||wind||gold?1:afterglowScale(center,point)
+  const power=plan.damage??(hammer?plan.base*scale:plan.spec===blowfish?grenadeDamage(rank,bonus):
     plan.power?plan.power(point):afterglowDamage(rank,bonus)*scale)
   const guard=v.teleportGuards||g.practice?.guard.has(v)
-  const hits=grenade?priorBombs(g,v,plan):wind?beforeBreeze(g,v,plan,at,fan):gold?beforeGold(g,v,plan,at):[]
-  const strike={at,u:g.player,spell:true,magic:!grenade&&!hammer,stun:wind,slowAfterDamage:!wind&&!hammer&&!blessing,power}
+  const hits=ordnance?priorBombs(g,v,plan):wind?beforeBreeze(g,v,plan,at,fan):gold?beforeGold(g,v,plan,at):[]
+  const strike={at,u:g.player,spell:true,magic:!ordnance&&!hammer,stun:wind,slowAfterDamage:!wind&&!hammer&&!blessing,power}
   if(spin||blessing)strike.attackPoint=center
   hits.push(strike)
   if(guard)for(const hit of hits)hit.power=0
@@ -178,11 +186,12 @@ function contact(g,v,plan,point,priority,at,fan){
   if(!event||event.blocked==='Recall')return
   let result=event.blocked,remaining=event.hp??v.hp,absorbed=0
   const launch=wind&&!result&&remaining>0&&!event.controlImmune&&!event.cleansed?windLaunch*controlDuration(v,at):0
-  const rate=wind||hammer||blessing?0:gold?plan.slow:grenade?ordnanceSlow(rank):afterglowSlow(rank,scale)
-  const slow=!result&&remaining>0&&!event.controlImmune?rate:0
+  const rate=wind||hammer||blessing?0:gold?plan.slow:ordnance?ordnanceSlow(rank):afterglowSlow(rank,scale)
+  const controlImmune=v.hero?event.controlImmune:v.indomitable>at
+  const slow=!result&&remaining>0&&!controlImmune?rate:0
   if(!result){
     if(guard)result='Guarded'
-    else if((grenade||hammer)&&v.immune>at)result='Immune'
+    else if((ordnance||hammer)&&v.immune>at)result=air?'No damage':'Immune'
     else{
       absorbed=Math.min(shieldTotal(v,g.time),Math.max(0,event.damage-event.hpLoss))
       if(!remaining){
@@ -195,8 +204,8 @@ function contact(g,v,plan,point,priority,at,fan){
   // invulnerability prevents the grenade from revealing its victim.
   let effect
   if(wind)effect=launch?'Launch':event.cleansed?'Cleanse':event.controlImmune?'Resist':''
-  else if(grenade)effect=event.blocked?'':'Reveal'
-  else if(gold)effect=''
+  else if(air||gold)effect=''
+  else if(ordnance)effect=event.blocked?'':'Reveal'
   else if(spin)effect=scale>1?'Edge':'Inner'
   else effect=(slam?scale>1:scale===1)?'Center':'Rim'
   // Petrification rolls only in combat. A fresh Ice Armor barrier can
@@ -216,7 +225,7 @@ function contact(g,v,plan,point,priority,at,fan){
       protectedHit.damage,protectedHit.damage-protectedHit.hpLoss))
   }
   const label=(effect?effect+' · ':'')+(result||'−'+Math.round(event.hpLoss)+' HP')
-  const strong=grenade||wind||gold?v===priority:effect==='Center'||effect==='Edge'
+  const strong=ordnance||wind||gold?air||v===priority:effect==='Center'||effect==='Edge'
   const color=result==='KO'?'#ffab98':result?'#b5d9ec':strong?'#ffda72':'#a3ffb7'
   const edge=spin&&scale>1&&!guard&&!event.blocked&&!(v.immune>at)
   return {target:v,at,point,label,color,remaining,absorbed,slow,scale,launch,hpWithoutIce,edge}
@@ -259,17 +268,18 @@ function goldGuide(g,hidden,plan,contacts,trails,hits){
 // damage. After release, annotate the existing field instead of adding it twice.
 function markWave(g,hidden,plan,contacts){
   const {spec,center,at,rank,bonus}=plan,grenade=spec===blowfish
-  const blessing=spec===goldenBlessing
-  if(!grenade&&!blessing&&spec!==afterglow)return
+  const blessing=spec===goldenBlessing,air=spec===airBomb
+  if(!grenade&&!air&&!blessing&&spec!==afterglow)return
   const u=g.player,limit=Math.round((at-g.time)*tickRate)
   let count=0,kos=0
-  const aim={kind:blessing?'blessing':grenade?'grenade':'afterglow',u,hidden,at,rank,center,radius:blessing?spec.reach:spec.width,
-    source:grenade?plan.bomb:plan.power?center:undefined,
+  const aim={kind:blessing?'blessing':air?'air':grenade?'grenade':'afterglow',u,hidden,at,rank,center,
+    radius:blessing?spec.reach:air?spec.radius:spec.width,
+    source:plan.bomb??(plan.power?center:undefined),
     damage:plan.damage??(grenade?grenadeDamage(rank,bonus):undefined),
     power:plan.power??(b=>afterglowDamage(rank,bonus)*afterglowScale(center,b)),
     mark(b,hp){
       const target=b.original,remaining=b.hp
-      const tier=blessing?'Blessing':grenade?'Grenade':afterglowScale(center,b)===1?'Center':'Rim'
+      const tier=blessing?'Blessing':air?'Bomb':grenade?'Grenade':afterglowScale(center,b)===1?'Center':'Rim'
       const label=tier+' · '+(remaining?'−'+Math.round(hp-remaining)+' HP':'KO')
       contacts.set(target,{target,at,remaining,point:{x:b.x,y:b.y},label,color:remaining?'#97ffea':'#ffab98'})
       count++
@@ -285,10 +295,11 @@ export function blastGuide(g,hidden,preview,flash){
   const plan=preview||(u.hero.id===117&&hammerPlan(g,flash))||pending(g,slot)
   if(!plan)return
   const {center,spec}=plan,contacts=new Map(),trails=[]
-  const spin=spec===hurricaneHammer,radius=spin||spec===goldenBlessing?spec.reach:spec.width
+  const spin=spec===hurricaneHammer,air=spec===airBomb
+  const radius=spin||spec===goldenBlessing?spec.reach:air?spec.radius:spec.width
   const fan=spec===breeze&&u.fan?fanPreview(g,u,null,e=>hidden.has(e)):undefined
-  for(const v of g.heroes){
-    if(v.team===u.team||!v.hp||v.retired||hidden.has(v)||plan.zone?.struck?.has(v))continue
+  for(const v of air?g.units:g.heroes){
+    if(!v.hero&&!v.buff||v.team===u.team||!v.hp||v.retired||hidden.has(v)||plan.zone?.struck?.has(v))continue
     const scan=plan.field?pulsePoint(g,v,plan.field):spec===breeze&&breezePoint(g,v,plan.zone)
     const at=scan?scan.at:plan.at
     const point=scan?scan.point:groundPoint(g,v,at-t)
@@ -318,6 +329,21 @@ export function blastGuide(g,hidden,preview,flash){
     const count=contacts.size,duration=blessingDuration+'s'
     const hint=(count?count+(count===1?' target':' targets'):'No visible hit')+' · '+duration+' shield'
     return {plan,contacts,trails,shieldLabel,hint,description:[shieldLabel+' for '+duration,...lines].join(' · ')}
+  }
+  if(air){
+    // Keep the next scan in the status line. The impact estimate belongs
+    // on each visible victim and on the Air Support button alone.
+    const lines=[]
+    for(const hit of hits){
+      const v=hit.target,name=v.hero?.name??(v.boss?bossName(v):campName(v))
+      if(hit.slow)hit.label+=' · '+percent(hit.slow)+' slow'
+      lines.push(name+' · '+hit.label)
+      hit.label='Bomb · '+hit.label
+    }
+    const wave=markWave(g,hidden,plan,contacts)
+    if(wave)lines.push(wave)
+    const timer='Bomb in '+impactCountdown(plan.at,t)
+    return {plan,contacts,trails,description:[timer,...lines].join(' · ')}
   }
   if(spec===arrowsOfGold)return goldGuide(g,hidden,plan,contacts,trails,hits)
   if(spec===breeze)return breezeGuide(t,plan,contacts,trails,hits,fan)

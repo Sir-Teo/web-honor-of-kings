@@ -5,7 +5,9 @@ import {heroes} from '../web/heroes.js'
 import {placeTargets} from '../web/practice.js'
 import {requestSkill} from '../web/skill-buffer.js'
 import {supportAim} from '../web/support-aim.js'
-import {airSupport} from '../web/projectiles.js'
+import {blastGuide,blastPreview} from '../web/blast-aim.js'
+import {lubanActions} from '../web/assets/luban-actions.js'
+import {airBomb,airSupport,blowfish} from '../web/projectiles.js'
 import {tickRate} from '../web/match-clock.js'
 
 const east={x:1,y:0}
@@ -158,4 +160,184 @@ test('Cancel, another skill, a stale reservation, replay and the final vision-on
   step(1)
   assert.equal(view(),undefined)
   assert.equal(g.airships.length,1)
+})
+
+const bombTicks=Math.ceil(lubanActions.air.delay*tickRate/1000)
+function marked(patch={}){
+  const scene=practice()
+  const {g,u,v,step,release}=scene
+  const guide=(hidden=new Set())=>blastGuide(g,hidden,blastPreview(g))
+  Object.assign(v,{x:u.x+4,y:u.y},patch)
+  release(east)
+  assert.equal(guide(),undefined)
+  step(1)
+  return {...scene,guide,bomb:g.bombs[0]}
+}
+
+test('A marked shell keeps its site, rank and damage until impact without steering the next scan',()=>{
+  const {g,u,v,step,view,guide,bomb}=marked()
+  const {air}=lubanActions
+  assert.equal(bomb.release,1/tickRate+air.release/1000)
+  assert.equal(bomb.at,1/tickRate+air.delay/1000)
+  const hp=v.hp,center={...bomb.center},first=guide()
+  assert.equal(first.plan.spec,airBomb)
+  assert.equal(first.plan.slot,2)
+  assert.equal(first.hint,undefined)
+  assert.equal(first.description,'Bomb in 0.7s · Arthur · −520 HP · 25% slow')
+  assert.equal(first.contacts.get(v).label,'Bomb · −520 HP · 25% slow')
+  assert.equal(first.contacts.get(v).remaining,hp-520)
+  u.ranks[2]++
+  u.bonus={attack:100}
+  u.x++
+  v.y+=air.blast/1000
+  for(let tick=0;tick<bombTicks;tick++){
+    const state=[g.seed,u.mana,v.hp,v.bombSlow,g.bombs.length,g.airships[0].next]
+    const {plan,contacts}=guide()
+    assert.deepEqual(plan.center,center)
+    assert.equal(plan.at,(1+bombTicks)/tickRate)
+    assert.equal(contacts.get(v).remaining,hp-520)
+    assert.equal(contacts.get(v).slow,.25)
+    assert.match(view().hint,/Scan 2\/14/)
+    assert.deepEqual([g.seed,u.mana,v.hp,v.bombSlow,g.bombs.length,g.airships[0].next],state)
+    step(1)
+  }
+  assert.equal(guide(),undefined)
+  assert.equal(v.hp,hp-520)
+  assert.equal(v.bombRate,.25)
+  assert.equal(v.revealed>0,false)
+})
+
+test('Air Support distinguishes damage protection, control immunity, spell blocks and KOs',()=>{
+  for(const [patch,label,rate] of [
+    [{immune:2},'No damage',.25],[{indomitable:2},'−520 HP',0],
+    [{shroud:2},'Shroud',0],[{invulnerable:2},'Immune',0],
+    [{shield:700,shieldUntil:2},'Shielded',.25],[{shield:150,shieldUntil:2},'−370 HP',.25],
+    [{shield:700,shieldUntil:(1+bombTicks)/tickRate},'−520 HP',.25],
+    [{hp:200},'KO',0],[{},'Guarded',.25]
+  ]){
+    const {g,v,step,guide}=marked(patch)
+    if(label==='Guarded')g.practice.guard.add(v)
+    const hit=guide().contacts.get(v)
+    assert.equal(hit.label,'Bomb · '+label+(rate?' · 25% slow':''))
+    assert.equal(hit.slow,rate)
+    for(const key in patch)assert.equal(v[key],patch[key])
+    step(bombTicks)
+    assert.equal(v.hp,hit.remaining,label)
+    assert.equal(v.bombRate||0,rate,label)
+  }
+})
+
+test('An escaping runner can miss the bomb and still be in range of the next scan',()=>{
+  const {g,v,step,guide,view}=marked()
+  g.practice.ai=true
+  g.bot=(e,dt)=>{if(e===v)g.walk(e,{x:0,y:-1},dt)}
+  g.settings.leadAim=true
+  const hp=v.hp
+  step(4)
+  assert.ok(!guide().contacts.has(v))
+  assert.equal(guide().trails[0].inside,false)
+  assert.ok(view().pool.includes(v))
+  g.settings.leadAim=false
+  assert.ok(guide().contacts.has(v))
+  g.settings.leadAim=true
+  const hidden=guide(new Set([v]))
+  assert.equal(hidden.contacts.size,0)
+  assert.deepEqual(hidden.trails,[])
+  assert.doesNotMatch(hidden.description,/Arthur/)
+  step(bombTicks-4)
+  assert.equal(v.hp,hp)
+  assert.equal(v.bombSlow>g.time,false)
+})
+
+test('A shell can catch a new arrival and only bills each visible soldier once',()=>{
+  const {g,u,v,step,guide,bomb}=marked()
+  v.y+=airBomb.radius+.001
+  const add=hp=>Object.assign(g.add(1,'minion',bomb.center,2000,1,1),{
+    speed:0,hp,lane:u.lane,baseDefense:{armor:340,resist:0}
+  })
+  const low=add(50),high=add(1700)
+  const shown=guide(),hit=shown.contacts.get(high)
+  assert.ok(!shown.contacts.has(v))
+  assert.equal(shown.contacts.get(low).label,'Bomb · KO')
+  assert.match(shown.description,/2 minions · 1 KO/)
+  assert.ok(!guide(new Set([low])).contacts.has(low))
+  assert.equal(low.hp,50)
+  assert.equal(high.hp,1700)
+  step(bombTicks-1)
+  v.y=bomb.center.y
+  const last=guide()
+  assert.equal(last.contacts.get(high).remaining,hit.remaining)
+  assert.equal(last.contacts.get(v).slow,.25)
+  step(1)
+  assert.equal(low.hp,0)
+  assert.equal(high.hp,hit.remaining)
+  assert.equal(v.hp,last.contacts.get(v).remaining)
+})
+
+test('A held skill and a queued grenade take priority over the passive shell forecast',()=>{
+  const {g,i,u,guide}=marked()
+  i.preview=east
+  i.shape=airSupport
+  assert.equal(guide(),undefined)
+  i.shape=blowfish
+  assert.equal(guide().plan.spec,blowfish)
+  i.preview=null
+  assert.equal(guide().plan.spec,airBomb)
+  i.cancel=true
+  assert.equal(guide(),undefined)
+  i.cancel=false
+  u.silence=.2
+  assert.ok(requestSkill(g,0))
+  assert.ok(i.bufferedSkill)
+  assert.equal(guide().plan.spec,blowfish)
+})
+
+test('A shell at a monster spawn shows damage and respects the Tyrant’s control immunity',()=>{
+  for(const boss of [false,true]){
+    const {g,u,v,step,release}=practice()
+    const m=boss?g.bosses.find(b=>b.buff==='tyrant'):g.camps.find(c=>c.buff==='azure')
+    Object.assign(u,m.spawn)
+    Object.assign(v,m.spawn)
+    m.hp=m.max
+    release(east)
+    step(1)
+    const shown=blastGuide(g,new Set()),hit=shown.contacts.get(m)
+    const name=boss?'Tyrant':'Azure Golem'
+    assert.ok(shown.description.includes(name+' · −520 HP'))
+    assert.ok(!blastGuide(g,new Set([m])).description.includes(name))
+    assert.equal(hit.slow,boss?0:.25)
+    step(bombTicks)
+    assert.equal(m.hp,hit.remaining)
+    assert.equal(m.bombRate||0,hit.slow)
+  }
+})
+
+if(process.env.SUPPORT_SWEEP)test('Final Air Support forecasts match damage and slow application across moving formations',()=>{
+  let hits=0,misses=0
+  for(const motion of ['still','strafe','advance'])for(const formation of ['solo','triangle','pair','line','arc']){
+    for(const offset of [0,7,15,29]){
+      const {g,u,step,release}=practice()
+      g.settings.leadAim=true
+      placeTargets(g,formation,motion)
+      step(offset)
+      release()
+      for(let frame=0;frame<airSupport.duration*tickRate;frame++){
+        const bomb=g.bombs[0]
+        if(!bomb||bomb.at>g.time+1/tickRate+1e-8){step(1);continue}
+        const hidden=new Set(g.units.filter(e=>g.concealed(e,u.team)))
+        const {contacts}=blastGuide(g,hidden)
+        const checks=g.heroes.filter(e=>e.team!==u.team&&e.hp&&!hidden.has(e))
+          .map(e=>({e,hit:contacts.get(e),hp:e.hp,slow:e.bombSlow}))
+        step(1)
+        for(const {e,hit,hp,slow} of checks){
+          const context=[formation,motion,offset,g.time,e.hero.name].join(' ')
+          assert.equal(e.hp,hit?.remaining??hp,context)
+          assert.equal(e.bombSlow>g.time&&e.bombSlow!==slow,!!hit?.slow,context)
+          if(hit)hits++
+          else misses++
+        }
+      }
+    }
+  }
+  assert.ok(hits&&misses)
 })

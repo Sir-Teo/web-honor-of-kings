@@ -3107,10 +3107,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       ring(...screen(scan.center),s*scan.radius,'#9ffff7',1.5)
       ctx.restore()
       for(const v of scan.pool){
+        if(blastAim?.contacts.has(v))continue
         if(v.hero)markHero(v,false)
         else ring(...screen(v),s*.85,'#a3ffb7',1.5)
       }
-      for(const {target,p,inside} of scan.trails)markStride(target,p,inside)
+      for(const {target,p,inside} of scan.trails){
+        if(!blastAim?.trails.some(path=>path.target===target))markStride(target,p,inside)
+      }
     }
     if(brand?.miss)markStride(brand.miss.target,brand.miss.p,false)
     if(brand)for(const {target,p} of brand.path)markStride(target,p,true)

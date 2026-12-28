@@ -14,6 +14,14 @@ async function check(browser,width,height){
   const capture=async label=>{
     if(process.env.CAPTURE)await p.screenshot({path:'.work/support-'+label+'-'+width+'.png'})
   }
+  await p.addInitScript(()=>{
+    window.bombMarks=[]
+    const proto=CanvasRenderingContext2D.prototype,draw=proto.fillText
+    proto.fillText=function(text,x,y,...args){
+      if(/^Bomb · /.test(text))bombMarks.push({text,x,y,half:this.measureText(text).width/2+5})
+      return draw.call(this,text,x,y,...args)
+    }
+  })
   await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
   await press('#settings')
   await press('[aria-controls=optionsSkills]')
@@ -32,8 +40,12 @@ async function check(browser,width,height){
   assert.equal(await p.locator('canvas[data-layer=ground]').count(),Number(webgl))
   const sample=n=>p.evaluate(async n=>{
     while(n-->0)document.querySelector('#practiceStep').click()
-    for(let i=0;i<3;i++)await new Promise(requestAnimationFrame)
-    return {hint:document.querySelector('.spell.s2').getAttribute('aria-description'),
+    await new Promise(requestAnimationFrame)
+    bombMarks.length=0
+    for(let i=0;i<2;i++)await new Promise(requestAnimationFrame)
+    return {mark:bombMarks.at(-1),dps:document.querySelector('#training').lastElementChild.textContent,
+      grenade:document.querySelector('.spell.s0').getAttribute('aria-description'),
+      hint:document.querySelector('.spell.s2').getAttribute('aria-description'),
       caption:document.querySelector('#status>span').innerText}
   },n)
   // Let the formation notice clear before checking the live caption.
@@ -43,6 +55,7 @@ async function check(browser,width,height){
   const held=await sample(0)
   await capture('held')
   assert.deepEqual(errors,[])
+  assert.equal(held.mark,undefined)
   assert.equal(held.caption,'Scan 1/14 · 1 in range',JSON.stringify(held))
   assert.ok(held.hint.includes(held.caption+' · Arthur'))
   assert.doesNotMatch(held.hint,/Hou Yi|Angela/)
@@ -56,8 +69,24 @@ async function check(browser,width,height){
   const next=await sample(1)
   assert.equal(next.caption,'Scan 2/14 · 3 in range')
   assert.ok(next.hint.includes(next.caption+' · Arthur · Hou Yi · Angela'))
+  const {text,x,y,half}=next.mark
+  assert.match(text,/^Bomb · −\d+ HP · 25% slow$/)
+  const outcome=text.slice('Bomb · '.length)
+  assert.ok(next.hint.includes('Bomb in 0.7s · Arthur · '+outcome))
+  assert.doesNotMatch(next.grenade,/Bomb/)
+  const controls=await p.evaluate(()=>[...document.querySelectorAll('#portraits button,#combat button,#stick,#mini')]
+    .map(el=>el.getBoundingClientRect().toJSON()).filter(b=>b.width))
+  assert.ok(x>=half&&x+half<=width&&y>9&&y+9<height)
+  assert.ok(!controls.some(b=>x-half<b.right&&x+half>b.left&&y-9<b.bottom&&y+9>b.top))
   await capture('next')
-  assert.equal((await sample(29)).caption,'Scan 3/14 · 3 in range')
+  const last=await sample(20),hit=await sample(1)
+  assert.equal(last.mark?.text,text)
+  assert.ok(last.hint.includes('Bomb in 0.03s · Arthur · '+outcome))
+  assert.equal(hit.mark,undefined)
+  assert.doesNotMatch(hit.hint,/Bomb/)
+  assert.equal(hit.caption,next.caption)
+  assert.equal(parseInt(hit.dps),Number(text.match(/−(\d+) HP/)[1]))
+  assert.equal((await sample(8)).caption,'Scan 3/14 · 3 in range')
   assert.equal((await sample(30)).caption,'Scan 4/14 · 3 in range')
   await capture('live')
   assert.equal((await sample(329)).caption,'Scan 14/14 · 0 in range')
