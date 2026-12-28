@@ -508,3 +508,100 @@ test('Moonslash measures the visible strip and opens on the third and eleventh c
   step()
   assert.ok(p.taken>first)
 })
+
+test('Cloudchaser can chain Moonslash on landing, recover into Devastation and repeat',()=>{
+  const {g,p,u,step}=scene(538)
+  p.hp=p.max=50000
+  u.cd[0]=90
+  startEnemyCast(g,1,true,false,true,'moon')
+  step(30)
+  const {enemyCast:d}=g.practice
+  assert.equal(d.recastAt,42/tickRate)
+  assert.equal(u.cd[0],90)
+  step(11)
+  assert.ok(u.sweepDash)
+  const end=u.sweepDash.to
+  step()
+  assert.deepEqual([u.x,u.y],[end.x,end.y])
+  assert.equal(u.stacks,2)
+  assert.equal(u.action,'Spell1')
+  assert.ok(u.cd[0]>g.time&&u.cd[0]<90)
+  assert.equal(d.recastAt,null)
+  step(11)
+  assert.ok(d.follow)
+  step()
+  assert.equal(u.attackAt,g.time)
+  assert.equal(u.action,'Spell5')
+  assert.equal(d.follow,false)
+  step(156)
+  assert.equal(u.sweepDash.wave.start,7)
+  step(12)
+  assert.equal(u.action,'Spell1')
+  assert.equal(u.stacks,2)
+})
+
+test('Moonslash checks the landing, sight and fixed aim before the follow-up',()=>{
+  for(const fixed of [true,false])for(const hide of [true,false]){
+    const {g,p,u,step}=scene(538)
+    const notices=[]
+    g.notice=s=>notices.push(s)
+    startEnemyCast(g,1,false,fixed,false,'moon')
+    step(41)
+    const end=u.sweepDash.to
+    Object.assign(p,{x:end.x+2.5,y:end.y+2.5})
+    if(hide)Object.assign(p,{hiddenUntil:10,revealed:0})
+    step()
+    assert.equal(g.practice.enemyCast,null)
+    if(hide&&!fixed){
+      assert.deepEqual(notices,['Moonslash skipped · Out of sight'])
+      assert.equal(u.stacks,1)
+      continue
+    }
+    assert.equal(u.stacks,2)
+    assert.equal(u.face.x>0,!fixed)
+    const before=p.taken
+    step(3)
+    assert.equal(p.taken>before,!fixed)
+  }
+})
+
+test('no Moonslash or enhanced attack follows an interrupted or replaced dash',()=>{
+  for(const reason of ['stun','silence','stop','replace']){
+    const {g,u,p,step}=scene(538)
+    const notices=[]
+    g.notice=s=>notices.push(s)
+    u.cd[0]=90
+    startEnemyCast(g,1,false,false,true,'moon')
+    step(33)
+    if(reason==='stun')u.stun=g.time+.05
+    if(reason==='stop')g.practice.enemyCast=null
+    if(reason==='replace')startEnemyCast(g,2)
+    step(8)
+    if(reason==='silence')u.silence=g.time+.1
+    const mana=u.mana
+    step(14)
+    assert.ok(u.mana>=mana)
+    assert.equal(u.cd[0],90)
+    assert.equal(u.stacks,1)
+    assert.ok(!u.attackAt)
+    assert.deepEqual(notices,['stun','silence'].includes(reason)?['Moonslash skipped · Enemy interrupted']:[])
+  }
+})
+
+test('the combo preview uses actual dash travel and two stacks for enhanced attack reach',()=>{
+  for(const [x,gap] of [[44,5],[44,9.5],[44,9.51],[44,11.1],[52,7.25]]){
+    const {g,p,u,step}=scene(538)
+    Object.assign(u,{x,y:50,revealed:10})
+    Object.assign(p,{x:x+gap,y:50,revealed:10})
+    const landing=drillLanding(g,1,true,true)
+    assert.equal(landing.reach,7)
+    startEnemyCast(g,1,false,false,true,'moon')
+    step(42)
+    assert.ok(Math.abs(Math.hypot(p.x-u.x,p.y-u.y)-landing.gap)<1e-7)
+    const before=p.taken
+    step(3)
+    assert.equal(p.taken>before,landing.moon)
+    step(9)
+    assert.equal(u.attackAt===g.time,landing.inRange)
+  }
+})

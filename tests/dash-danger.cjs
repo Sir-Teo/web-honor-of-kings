@@ -53,7 +53,23 @@ async function check(browser,width,height,id,slot=id===538?1:0,ending){
     if(process.env.CAPTURE)await p.screenshot({path:'.work/strike-practice-'+width+'.png'})
     await press('.castOptions [aria-keyshortcuts=A]')
   }
-  if(ending)await press('.castTiming [value='+ending+']')
+  const chain=ending==='moon'
+  if(chain){
+    await press('.castOptions [aria-keyshortcuts=B]')
+    await press('.castSlots [value="2"]')
+    assert.equal(await p.locator('.castTiming [aria-pressed=true]').getAttribute('value'),'full')
+    assert.ok(await p.locator('.castOptions [aria-keyshortcuts=B]').isHidden())
+    await press('.castSlots [value="1"]')
+    assert.ok(await p.locator('.castOptions [aria-keyshortcuts=B]').isChecked())
+    await press('.castOptions [aria-keyshortcuts=A]')
+    assert.match(await p.innerText('.castNotes p'),/Cloudchaser → Moonslash after 0\.4s/)
+    assert.match(await p.innerText('.castNotes small'),/In Moonslash range\. Devastation is in range \(1\.7 away · 7 reach\)/)
+    await press('.castOptions [aria-keyshortcuts=F]')
+    assert.match(await p.innerText('.castNotes small'),/Both casts aim here/)
+    await press('.castOptions [aria-keyshortcuts=F]')
+    assert.ok(await p.locator('.castMenu').evaluate(x=>x.scrollWidth<=x.clientWidth&&x.getBoundingClientRect().bottom<=innerHeight))
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/cloud-moon-menu-'+width+'.png'})
+  }else if(ending)await press('.castTiming [value='+ending+']')
   if(id===538&&slot===0){
     assert.match(await p.innerText('.castNotes small'),/Move 0\.2 units closer\. Launch at 0\.1s, second hit at 0\.37s after cast\./)
     if(process.env.CAPTURE)await p.screenshot({path:'.work/moonslash-menu-'+width+'.png'})
@@ -69,6 +85,24 @@ async function check(browser,width,height,id,slot=id===538?1:0,ending){
     return [...new Set(guides)]
   },n)
 
+  if(chain){
+    assert.match(await p.getAttribute('#training','aria-description'),/Cloudchaser then Moonslash after 0\.4s then attack/)
+    assert.deepEqual(await step(30),['Cloudchaser · 0.4s'])
+    assert.equal(await p.innerText('#training time'),'0.4s')
+    assert.deepEqual(await step(11),[])
+    assert.deepEqual(await step(1),['Moonslash ×2 · 0.10s'])
+    assert.equal(await p.innerText('#training time'),'ATK')
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/cloud-moon-hit-'+width+'.png'})
+    assert.deepEqual(await step(3),['Moonslash · 0.3s'])
+    assert.deepEqual(await step(8),[])
+    assert.equal(await p.innerText('#training time'),'ATK')
+    await step(1)
+    assert.ok(!await p.locator('#training.casting').count())
+    assert.deepEqual(errors,[])
+    console.log(width+' × '+height,'Cloudchaser into Moonslash and Devastation')
+    await p.close()
+    return
+  }
   if(sling){
     const guard=()=>p.locator('.spell.s1').getAttribute('aria-description')
     await step(75)
@@ -234,6 +268,8 @@ async function check(browser,width,height,id,slot=id===538?1:0,ending){
 ;(async()=>{
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
+    if(!webgl)await check(browser,320,568,538,1,'moon')
+    await check(browser,568,320,538,1,'moon')
     if(!webgl)await check(browser,568,320,538,0)
     await check(browser,390,844,538,0)
     await check(browser,568,320,538,2,'spin')

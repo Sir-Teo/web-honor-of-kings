@@ -6,7 +6,7 @@ import {lapseDelay} from './sun-bin.js'
 import {blowfish,airBomb,timeLapse} from './projectiles.js'
 import {afterglow} from './aim.js'
 import {art,skillIcon,skillImage} from './heroes.js'
-import {castAim,drillRange,drillLanding,castInterval,burstDelays,starEndings,drillItems as items,startEnemyCast} from './practice-cast.js'
+import {castAim,drillRange,drillLanding,castInterval,burstDelays,starEndings,moonFollow,drillItems as items,startEnemyCast} from './practice-cast.js'
 import {dist} from './kits.js'
 import {phantomRadius,impactRadius,impactDelay,impactSlowRate} from './defensive-actives.js'
 import {freezeDuration} from './zhaojun.js'
@@ -50,14 +50,16 @@ export function enemyCastMenu(dialog,g,resume,back){
       <label><input type="checkbox" aria-keyshortcuts="F" ${d?.point?'checked':''}>Fix aim here</label>
       <label title="Try one basic attack after recovery"><input type="checkbox" aria-keyshortcuts="A" ${d?.attack?'checked':''}>Then attack</label>
       <label><input type="checkbox" aria-keyshortcuts="R" ${d?.repeat?'checked':''}>Repeat every ${castInterval}s</label>
-      ${hero.id===110?`<label hidden><input type="checkbox" aria-keyshortcuts="B" ${d?.burst?'checked':''}>Use Burst</label>`:''}
+      ${hero.id===110?`<label hidden><input type="checkbox" aria-keyshortcuts="B" ${d?.burst?'checked':''}>Use Burst</label>`:
+        hero.id===538?`<label hidden><input type="checkbox" aria-keyshortcuts="B" ${d?.ending?.value===moonFollow.value?'checked':''}>Add Moonslash</label>`:''}
     </div>
     <footer><button data-back>Back</button>${d?'<button data-stop>Stop</button>':''}<button class="gold" aria-keyshortcuts="Enter"></button></footer>
   </section>`
   const menu=dialog.firstElementChild,buttons=[...menu.querySelectorAll('.castSlots button,.castItems button')]
-  const [fixed,attack,repeat,burst]=menu.querySelectorAll('input')
+  const [fixed,attack,repeat,extra]=menu.querySelectorAll('input')
+  const burst=hero.id===110?extra:null,moon=hero.id===538?extra:null
   const timing=menu.querySelector('.castTiming')
-  let choice=burst?String(d?.burstDelay??burstDelays[0]):d?.ending?.value??starEndings[0].value
+  let choice=burst?String(d?.burstDelay??burstDelays[0]):(d?.i===2&&d.ending?.value)||starEndings[0].value
   const begin=menu.querySelector('.gold')
   function show(i){
     slot=i
@@ -65,7 +67,8 @@ export function enemyCastMenu(dialog,g,resume,back){
     const ready=g.player.hp&&u.hp&&(item||u.ranks[i])
     const radius=phantom?phantomRadius:item&&impactRadius(i===1351)
     buttons.forEach(b=>b.setAttribute('aria-pressed',i===Number(b.value)))
-    if(burst)burst.parentElement.hidden=burst.disabled=i!==2
+    if(extra)extra.parentElement.hidden=extra.disabled=burst?i!==2:i!==1||!u.ranks[0]
+    const chain=moon?.checked&&!moon.disabled
     if(timing)timing.hidden=i!==2||!ready||burst?.checked===false
     fixed.disabled=kind!=='aim'
     fixed.parentElement.hidden=fixed.disabled
@@ -187,9 +190,14 @@ export function enemyCastMenu(dialog,g,resume,back){
       menu.querySelector('p').textContent=(fixed.checked?'Aim fixed. ':'')+'Fear hits '+scatterStart+'s after Burst.'
       note.textContent=`Burst after ${choice}s. Fear within ${scatterDread} units. Arrows reach ${scatterReach} units.`
     }
-    const landing=ready&&drillLanding(g,i,attack.checked)
+    const landing=ready&&drillLanding(g,i,attack.checked,chain)
+    if(ready&&chain){
+      menu.querySelector('p').textContent='Cloudchaser → Moonslash after '+moonFollow.delay+'s.'
+      note.textContent=fixed.checked?'Both casts aim here.':'Ying aims again on landing.'
+    }
     if(landing){
-      note.textContent=fixed.checked?'Aim fixed here.':'Aims at you in 1s. Stay visible.'
+      if(chain)note.textContent+=landing.moon?' In Moonslash range.':' Outside Moonslash range.'
+      else note.textContent=fixed.checked?'Aim fixed here.':'Aims at you in 1s. Stay visible.'
       if(landing.advance){
         const hit=landing.advance
         note.textContent+=hit==='blocked'?' Another unit intercepts the dash.':hit==='miss'?
@@ -203,7 +211,8 @@ export function enemyCastMenu(dialog,g,resume,back){
       if(attack.checked){
         const {gap,reach,inRange}=landing
         const distance=!inRange&&Number(gap.toFixed(1))<=reach?'over '+reach:gap.toFixed(1)
-        note.textContent+=' Then one basic attack. Here you’re '+(inRange?'in range':'out of range')+
+        const next=chain?' '+landing.form+' is ':' Then one basic attack. Here you’re '
+        note.textContent+=next+(inRange?'in range':'out of range')+
           ' ('+distance+' away · '+reach+' reach).'
       }
     }else if(range?.action==='Strafe')note.textContent+=' Then three rounds in a fixed line.'
@@ -219,12 +228,12 @@ export function enemyCastMenu(dialog,g,resume,back){
   }
   buttons.forEach(b=>b.onclick=()=>show(Number(b.value)))
   fixed.onchange=attack.onchange=()=>show(slot)
-  if(burst)burst.onchange=()=>show(slot)
+  if(extra)extra.onchange=()=>show(slot)
   if(timing)for(const b of timing.querySelectorAll('button'))b.onclick=()=>{choice=b.value;show(slot)}
   menu.querySelector('[data-back]').onclick=back
   if(d)menu.querySelector('[data-stop]').onclick=()=>{state.enemyCast=null;resume()}
   begin.onclick=()=>{
-    const ending=burst?burst.checked:hero.id===538&&choice
+    const ending=burst?burst.checked:slot===1&&moon?.checked?moonFollow.value:slot===2&&hero.id===538&&choice
     const delay=burst?Number(choice):undefined
     if(!startEnemyCast(g,slot,repeat.checked,fixed.checked,attack.checked,ending,delay))return
     state.lastEnemySkill=slot

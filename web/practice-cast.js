@@ -20,7 +20,7 @@ import {chargeReach} from './arthur.js'
 import {brandReach,blastRadius} from './kaizer-motion.js'
 import {tempestDrill} from './tempest-contacts.js'
 import {tempestReach} from './kaizer.js'
-import {starburn,starMode,sweep,moonslash} from './ying-timing.js'
+import {starburn,starMode,sweep,moonslash,chase} from './ying-timing.js'
 import {spearCount,spearForms} from './ying.js'
 import {thunderRange} from './devara.js'
 import {dashDuration} from './devara-motion.js'
@@ -31,6 +31,9 @@ export const castInterval=6
 // Early, middle and late recasts all leave time for Burst to finish
 // before the six-second repeat. The last arrow would fire at 5.3s.
 export const burstDelays=[volleyRecovery,3,5]
+
+// The dash can hand off to a skill on landing, before basic attacks recover.
+export const moonFollow={value:'moon',name:'Moonslash',delay:impactTime(0,chase.travel)}
 
 // Spin on the first tick at the tip, or Sweep on the landing tick.
 export const starEndings=[
@@ -120,9 +123,10 @@ function aimAt(u,target,distance=dist(u,target)){
 
 // Assume both heroes stay put until release. A short dash can overshoot
 // the player, so measuring just the starting distance can give bad advice.
-export function drillLanding(g,i,attack){
+export function drillLanding(g,i,attack,moon=false){
   const [p,u]=g.heroes,id=u.hero.id,t=advanceTime(g.time,1)
-  if(!directionalDash(u,i,g.time)||!attack&&id!==153&&id!==167&&id!==193||id===538&&i===2||
+  const chain=moon&&id===538&&i===1&&u.ranks[0]>0
+  if(!directionalDash(u,i,g.time)||!attack&&!chain&&id!==153&&id!==167&&id!==193||id===538&&i===2||
      g.concealed(u,p.team)||g.concealed(p,u.team))return
   // Starting a drill cancels a held Cloudchaser.
   const caster=u.chargingAt==null?u:{...u,chargingAt:null}
@@ -144,8 +148,13 @@ export function drillLanding(g,i,attack){
   if(id===166)reach=chargeReach
   if(id===167)reach=staffReach
   if(id===193)reach=tempestReach
-  if(id===538)reach=spearForms[Math.min(3,spearCount(u,t)+1)].reach
+  const form=id===538&&spearForms[Math.min(3,spearCount(u,t)+(chain?2:1))]
+  if(form)reach=form.reach
   const result={gap,reach,inRange:gap<=reach}
+  if(chain){
+    result.moon=gap<=moonslash.hi+1e-8
+    result.form=form.name
+  }
   if(id===167)result.advance=path.victim===p?(path.at-t).toFixed(2)+'s':path.victim?'blocked':'miss'
   if(id===193)result.tempest=tempestDrill(g.time,t,u,p,aim,path)
   if(path?.sweep){
@@ -178,6 +187,7 @@ export function startEnemyCast(g,i,repeat=false,fixed=false,attack=false,recast=
     const ending=starEndings.find(e=>e.value===recast)
     if(ending?.delay)g.practice.enemyCast.ending=ending
   }
+  if(i===1&&u.hero.id===538&&recast===moonFollow.value&&u.ranks[0])g.practice.enemyCast.ending=moonFollow
   if(burst)g.practice.enemyCast.burstDelay=burstDelays.includes(burstDelay)?burstDelay:volleyRecovery
   return true
 }
@@ -237,8 +247,14 @@ function followUp(g,u,p,d){
 }
 
 // Never consume a replacement cast or turn an interrupted recast into
-// a fresh ultimate. Only Sweep needs to reacquire the player's position.
+// a fresh ultimate. Moonslash is a separate skill and uses the same
+// cooldown and mana rules as any other scheduled practice cast.
 function finishCast(g,u,p,d){
+  if(d.ending?.value===moonFollow.value){
+    const dash=u.cloudStrike
+    if(!dash||dash.wave.start!==d.recastStart||u.walkFrom!==dash.end)return 'Enemy interrupted'
+    return attempt(g,u,p,{...d,i:0})
+  }
   if(!g.canRecast(u,2))return 'Enemy interrupted'
   let aim
   if(d.burst){

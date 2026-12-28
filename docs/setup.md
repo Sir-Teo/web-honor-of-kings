@@ -40,6 +40,8 @@ For Garuda’s **Wings of Judgment**, turn on **Use Burst** (**B**). Pick a **Bu
 
 To practice against Ying’s **Moonslash**, pick Wukong and move 0.2 units closer from the Mid Lane starting spot. In **Step** mode, advance 30 ticks to start the cast. The first cut opens three ticks later and the second opens eight ticks after that. Each can catch you for six ticks. Try activating **Shroud** when you see **Moonslash ×2**, then walk out before the second cut.
 
+For a longer drill, choose **Cloudchaser** and turn on **Add Moonslash** (**B**). Ying dashes after one second and aims again on landing, 12 ticks later. **Fix aim here** keeps both casts aimed at the original spot. With **Then attack** enabled, check the menu for the enhanced attack and its reach. Starting with no Spear Will, Ying gains two stacks and follows up with **Devastation**. Interrupt the dash to cancel the rest of the combo.
+
 For Ying’s **Starburn**, tap an **Ending** or press **T** to cycle. **Full** lets her dash out, stab four times and return. **Spin** stops her at the tip 20 ticks after casting. Leave the 3.5-unit circle to avoid the fire. **Sweep** lets her return, then she aims a 120° arc at you on tick 39. **Fix aim here** keeps both casts aimed at the original spot.
 
 At the starting positions, Sweep can miss even if both passes hit. Step 0.2 units closer to get inside its 5.5-unit reach. Try **Step** mode with **Sweep** selected. Advance 30 ticks to start Starburn, 39 more to see Ying turn, then six more for the strike and first burn. Open **Damage → Recent hits** to compare the results.
