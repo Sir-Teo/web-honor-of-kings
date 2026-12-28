@@ -141,6 +141,34 @@ test('Lead uses an observed crossing only until the next scan and forgets it in 
   assert.ok(g.bombs.some(b=>Math.hypot(b.center.x-p.x,b.center.y-p.y)<1e-6))
 })
 
+test('A committed slow can keep a runner inside scan two without changing the real walk',()=>{
+  for(const [name,patch,inside] of [
+    ['hit',{},true],['guard',{},true],['shield',{shield:800,shieldUntil:3},true],
+    ['physical',{immune:2},true],['shroud',{shroud:2},false],['invulnerable',{invulnerable:2},false],
+    ['indomitable',{indomitable:2},false],['sprint',{sprintUntil:2},false],
+    ['overlap',{grenadeSlow:26/tickRate,grenadeRate:.45},true],
+    ['expiry',{grenadeSlow:24/tickRate,grenadeRate:.45,indomitable:2},true]
+  ]){
+    const {g,u,v,step,view,release}=practice()
+    Object.assign(v,{x:u.x+3,y:u.y-3.75,revealed:5},patch)
+    if(name==='guard')g.practice.guard.add(v)
+    g.settings.leadAim=g.practice.ai=true
+    g.bot=(e,dt)=>{if(e===v&&g.time>.6)g.walk(e,{x:0,y:-1},dt)}
+    release(east)
+    step(21)
+    const state=()=>[v.x,v.y,v.hp,v.shroud,v.shield,v.lastFight,v.bombSlow,v.bombRate,v.grenadeSlow,g.seed]
+    const before=state(),shown=view(),path=shown.trails.find(p=>p.target===v)
+    assert.equal(shown.pool.includes(v),inside,name)
+    assert.equal(path.inside,inside,name)
+    assert.deepEqual(state(),before,name)
+    assert.deepEqual(view(new Set([v])).trails,[])
+    step(8)
+    assert.ok(Math.hypot(path.p.x-v.x,path.p.y-v.y)<1e-7,name)
+    step(1)
+    assert.equal(g.bombs.some(b=>b.kind==='air'),inside,name)
+  }
+})
+
 test('Cancel, another skill, a stale reservation, replay and the final vision-only second clear the scan',()=>{
   const {g,u,i,step,hold,view,release}=practice()
   hold()

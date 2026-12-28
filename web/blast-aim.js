@@ -117,7 +117,7 @@ function pending(g,slot){
 
 // Earlier Air Support bombs and unlimited Practice throws can use up
 // Shroud or a shield. Equal-tick blasts resolve in launch order.
-export function priorBombs(g,v,plan,position){
+function priorBombs(g,v,plan){
   const hits=[]
   for(const b of g.bombs){
     if(b===plan.bomb)break
@@ -125,7 +125,7 @@ export function priorBombs(g,v,plan,position){
     const at=impactTime(g.time,b.at-g.time)
     if(at>plan.at)continue
     const radius=bombRadius(b.kind)
-    const p=position?position(v,at):groundPoint(g,v,at-g.time)
+    const p=groundPoint(g,v,at-g.time)
     if(enemyDistance(b.u,v,b.center,radius,at,p)<0)continue
     hits.push({at,u:b.u,power:b.damage,spell:true})
   }
