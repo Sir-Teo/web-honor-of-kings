@@ -183,7 +183,7 @@ export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,colo
     for(const e of area(center,arenaRadius+1e-8)){
       if(hit(e,0,1,0,false,0))markLaunch(e,g.time,1)
     }
-    u.halberdSlash={at:t+sweepContact,dir:v,sweep:true,strike(){
+    u.halberdSlash={at:t+sweepContact,dir:v,sweep:true,power:leapDamage(rank,bonus),strike(){
       const fx=g.effect('ring',u,u,color,sweepLifetime,arenaRadius)
       fx.halberd='sweep'
       fx.yaw=Math.atan2(u.face.x,u.face.y)
@@ -196,7 +196,7 @@ export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,colo
     let inside=null,next=t+landing
     // A Flash may leave and re-enter between scans. Compare its reachable
     // endpoint with the last scan, preserving the once-per-enemy hit.
-    const until=next+arenaDuration,rimDamage=150+75*rank+.75*bonus
+    const until=next+arenaDuration,rimDamage=150+75*rank+.75*bonus,rimSlow=.3+.15*rank
     function rimAt(e,position,end=next){
       if(!inside||crossed.has(e))return
       let wasInside=inside.has(e)
@@ -210,7 +210,7 @@ export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,colo
         if(!position)return
       }
     }
-    u.arena={center,until,defense:ringDefense(rank),rimAt,rimDamage,check(){
+    u.arena={center,until,defense:ringDefense(rank),rimAt,rimDamage,rimSlow,check(){
       if(g.time+1e-8<next)return
       next+=edgeInterval
       // Compare consecutive field samples. A dash can cross the rim
@@ -227,7 +227,7 @@ export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,colo
         if(crossed.has(e))continue
         crossed.add(e)
         if(!hit(e,0,0,0,false,rimDamage))continue
-        slow(e,2,.3+.15*rank)
+        slow(e,2,rimSlow)
         if(e.hero)restore(g,u,sweepHealing(u,rank,true))
       }
     }}

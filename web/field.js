@@ -189,6 +189,7 @@ import {piercingPreview} from './piercing-aim.js'
 import {chargeReach} from './arthur.js'
 import {castAreas,groundAim as loadGroundAim} from './ground-aim.js'
 import {groundSpell,areaHighlights,previewCenter} from './area-aim.js'
+import {arenaGuide} from './arena-aim.js'
 import {thrustGuide} from './thrust-aim.js'
 import {strikeArea,strikePreview} from './strike-aim.js'
 import {afterglow,shape,burst} from './aim.js'
@@ -2501,8 +2502,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const flashPoint=aimingFlash&&canUseCommon(game,player)&&flashLanding(player,game.input.preview)
     const mechAim=!impact&&player.hero.id===114?mechGuide(game,hidden,flashPoint):undefined
     const smashPlan=mechAim?.plan.smash&&mechAim.plan
-    const thrust=!impact&&player.hero.id===123?thrustGuide(game,hidden,flashPoint):undefined
-    const areas=!impact&&(castAreas(game,displayPoint,leap,slamPlan,jumpPlan,blastPlan,smashPlan,thrust?.plan)??swingGuide(game,marker,displayPoint))
+    const halberd=!impact&&player.hero.id===123?thrustGuide(game,hidden,flashPoint)??arenaGuide(game,hidden,flashPoint):undefined
+    const areas=!impact&&(castAreas(game,displayPoint,leap,slamPlan,jumpPlan,blastPlan,smashPlan,halberd?.plan)??swingGuide(game,marker,displayPoint))
     const crosshair=!impact&&precisionPose(game,displayPoint)
     if(renderer){
       placeAreas(areas)
@@ -2604,7 +2605,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const strikeTimer=player.hero.id===166?chargeStrikeTimer(game,hidden,strikeGuide):undefined
     const iceAim=!impact&&player.hero.id===152?iceGuide(game,hidden,blastPlan):undefined
     const split=!impact&&player.hero.id===153?splitGuide(game,hidden):undefined
-    const blastAim=!impact?thrust??split??mechAim??volleyGuide(game,hidden,flashPoint)??blastGuide(game,hidden,blastPlan,flashPoint):undefined
+    const blastAim=!impact?halberd??split??mechAim??volleyGuide(game,hidden,flashPoint)??blastGuide(game,hidden,blastPlan,flashPoint):undefined
     const spinAim=blastAim?.plan.spec===hurricaneHammer?blastAim:smashPlan?undefined:mechAim
     const moon=!impact&&player.hero.id===538?moonGuide(game,hidden):undefined
     const starAim=!impact&&!moon&&player.hero.id===538?starGuide(game,hidden):undefined
@@ -3363,7 +3364,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const slash=player.halberdSlash
       const blink=slash&&!slash.sweep&&spec===shape(player.hero,3,'flash')&&areas?.[0]?.point
       const area=strikeArea(player,blink?shape(player.hero,0):spec)
-      if(area&&!smashPlan&&!moon&&!thrust){
+      if(area&&!smashPlan&&!moon&&!halberd){
         const {targets,souls,shield}=strikePreview(game,area,blink?slash.dir:aim,e=>hidden.has(e),blink||undefined)
         for(const e of targets){
           if(e.hero)markHero(e,e===game.input.castTarget)

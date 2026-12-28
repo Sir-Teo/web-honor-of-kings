@@ -212,6 +212,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Cai Yan’s movement between pulses, shared healing, defense and Tune target changes | `node --test tests/song-flow.test.js tests/song-position.test.js` and `node tests/song-position.cjs` |
 | Earworm against moving targets, bounce order, remaining damage and Flash during the throw | `node --test tests/note-lead.test.js` and `node tests/note-lead.cjs` |
 | Earworm prediction, blocks, minion interception, fog and group aim | `node --test tests/earworm-guide.test.js` and `node tests/earworm-guide.cjs` |
+| Tremble, Mortals sweep countdown, rim crossings, Nimbus and two-finger Flash | `node --test tests/arena-aim.test.js` and `node tests/arena-aim.cjs` |
 | Impaling Thrust crossing, queued steering, Flash and damage at contact | `THRUST_SWEEP=1 node --test tests/thrust-aim.test.js` and `node tests/thrust-aim.cjs` |
 | Melee group aim, Souleater shield, queued Sweep and the Arc drill | `node --test tests/strike-aim.test.js` and `node tests/strike-aim.cjs` |
 | Daji’s charm, Heartbreaker odds, isolation steps and combo damage | `node --test tests/heart-aim.test.js` and `node tests/heart-aim.cjs` |

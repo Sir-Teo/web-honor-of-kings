@@ -930,7 +930,7 @@ dialog:has(.results){width:100vw;height:100dvh;max-height:none;max-width:none;bo
    Keep captions above the row of common skills on short phones. */
 @media(orientation:portrait){
   .battle:not(.respawning) :is(#cancelCast,#aimInset):where(:not([hidden]))~#announcement~#status:not(.rewardNotice){
-    top:auto;bottom:var(--caption-bottom,36%);margin-top:0;width:max-content;max-width:calc(96% - var(--enemy-size));
+    top:auto;bottom:max(var(--caption-bottom,36%),100% - var(--wheel-top,100%));margin-top:0;width:max-content;max-width:calc(96% - var(--enemy-size));
     left:calc(50% - var(--enemy-size)/2);white-space:normal;text-wrap:balance
   }
   .desktop :is(#cancelCast,#aimInset):not([hidden])~#status:not(.rewardNotice){padding:.25em 1em;font-size:clamp(12px,3.35vw,16px)}
@@ -6267,7 +6267,7 @@ dialog:has(>.playerRecord){width:min(390px,94vw);max-height:96dvh;background:non
   /* The utility row starts 3.5 button widths above the lower 7% inset. */
   .battle:not(.desktop){--caption-bottom:max(36%,calc(7% + 3.5 * var(--b) + 6px))}
   .battle:not(.desktop,.respawning) #announcement~#status:not(.lesson){
-    font-size:clamp(12px,3.35vw,16px);top:auto;bottom:var(--caption-bottom);left:calc(50% - var(--enemy-size)/2);max-width:calc(96% - var(--enemy-size))
+    font-size:clamp(12px,3.35vw,16px);top:auto;bottom:max(var(--caption-bottom),100% - var(--wheel-top,100%));left:calc(50% - var(--enemy-size)/2);max-width:calc(96% - var(--enemy-size))
   }
   .battle:not(.desktop,.respawning) #announcement~#status:not(.lesson,.rewardNotice){
     padding:0 1em;width:max-content;white-space:normal;text-wrap:balance

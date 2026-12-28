@@ -540,6 +540,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     cancelState=null
     wheel.classList.remove('active','waiting','locked','canceling')
     wheel.hidden=true
+    status.parentElement.style.removeProperty('--wheel-top')
     showQueuedCancel(null)
     cancel.hidden=true;cancel.classList.remove('active','waiting')
     releaseControl(cancel)
@@ -1664,6 +1665,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
           wheel.style.width=radius*2+'px'
           wheel.classList.toggle('edge',!!edge)
           wheel.hidden=false
+          fitWheelCaption()
         }
       }
       const x=manual?e.clientX-start.x:0,y=manual?e.clientY-start.y:0
@@ -2220,6 +2222,14 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     resource.style.setProperty('--fill',(p.maxMana?100*p.mana/p.maxMana:pick.id===537?(p.resolve||0)*100/6:p.spirit)+'%')
     labelText(resource.firstChild,p.maxMana?Math.floor(p.mana)+' / '+p.maxMana:pick.id===537?'Resolve '+(p.resolve||0)+' / 6':'Spirit '+Math.floor(p.spirit))
   }
+  // A held common skill can extend above the utility row on short
+  // phones. The wheel stays fixed while the safe area can move.
+  function fitWheelCaption(){
+    if(wheel.hidden||previewSlot!==3||!safeBounds)return
+    const radius=parseFloat(wheel.style.width)/2
+    const top=parseFloat(wheel.style.top)-safeBounds.top-radius-6
+    status.parentElement.style.setProperty('--wheel-top',top+'px')
+  }
   function pinActiveControls(){
     if(desktop())return
     for(const contact of attackPointers.values())contact.slide?.resize()
@@ -2230,6 +2240,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     mapLayout.pin()
     calls.pin()
     if(stickHome&&!stick.style.position)holdControl(stick,stickHome)
+    fitWheelCaption()
     if(castTouch&&cancelBox){
       if(!cancel.style.position)holdControl(cancel,cancelBox)
       // A toolbar can raise the message stack into the held circle.
