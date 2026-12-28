@@ -1051,3 +1051,54 @@ test('the space below a level dial yields to bodies, units, controls and the scr
     assert.equal(rider.statusDrop,0)
   }
 })
+
+test('a status beside the player clears both resource tracks and keeps the level and HP taps through selection',()=>{
+  for(const [w,k,dx,y] of [[320,.374,55.65,208],[568,.339,50.49,116],[844,.504,75,134],[1280,.7,112,206]]){
+    for(const side of [-1,1])for(const status of ['counterUntil','immune','stun']){
+      const {self,enemy,draw}=fight(w)
+      const x=w/2+side*dx
+      Object.assign(self,{x:w/2,y,width:186*k})
+      enemy.u[status]=63
+      let stable
+      for(const lock of [false,true,false]){
+        Object.assign(enemy,{x,y:y+4,width:186*k,barLock:lock,selection:lock?'Battle_bgHp_Select2':null})
+        enemy.u.hp=lock?5:enemy.u.max
+        const boxes=draw({bars:[self,enemy],units:[],names:'all'})
+        const {compact,bounds}=enemy
+        assert.ok(compact?.status&&enemy.hideName&&!enemy.readout)
+        assert.ok(boxes.includes(bounds)&&!overlaps(bounds,self.bounds))
+        assert.ok(bounds.bottom<self.bounds.top)
+        const start=Math.round(enemy.x-93*compact.k)
+        assert.ok(start-56*compact.k>=bounds.left&&start+195*compact.k<=bounds.right)
+        assert.ok(compact.y-compact.rise>=bounds.top&&compact.y+48*compact.k<=bounds.bottom)
+        stable??={...bounds}
+        assert.deepEqual(bounds,stable)
+      }
+    }
+  }
+})
+
+test('single status rows respect small gaps, centered stacks, grazing edges and unavailable space',()=>{
+  for(const mode of ['narrow','blocked','body','center','graze','recall','cast','timer','stack']){
+    const {self,enemy,draw}=fight(568)
+    Object.assign(self,{x:284,y:120,width:63})
+    Object.assign(enemy,{x:334,y:122,width:63})
+    enemy.u.counterUntil=63
+    const bars=[self,enemy],hud=[]
+    const wall={left:260,right:410,top:0,bottom:108}
+    if(mode==='narrow')hud.push({...wall,bottom:78})
+    if(mode==='blocked')hud.push(wall)
+    if(mode==='body')self.body=wall
+    if(mode==='center')enemy.x=292
+    if(mode==='graze')enemy.x=366
+    if(mode==='recall')enemy.u.recall=63
+    if(mode==='cast')enemy.casting={}
+    if(mode==='timer')enemy.timer={height:11}
+    if(mode==='stack')bars.push({x:349,y:122,width:63,u:{...enemy.u,counterUntil:0}})
+    draw({bars,hud,units:[]})
+    if(mode==='narrow'){
+      assert.equal(enemy.compact?.k,.25)
+      assert.ok(!overlaps(enemy.bounds,hud[0])&&!overlaps(enemy.bounds,self.bounds))
+    }else assert.ok(!enemy.compact?.status,mode)
+  }
+})

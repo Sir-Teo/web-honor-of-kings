@@ -75,6 +75,36 @@ async function run(){
     assert.deepEqual(await p.evaluate(()=>plates.get(foe).rightLevel),pos.rightLevel)
     await badge()
     await p.waitForFunction(()=>!g.lockedHero())
+    const save=async name=>{
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/duel-'+name+'.png'})
+    }
+    // A lone Reflect wearer beside the player needs both the low
+    // end of the HP strip and the level dial clear of our resources.
+    await p.evaluate(()=>{Object.assign(foe,{counterUntil:g.time+3,counterSeenAt:g.time})})
+    await draw()
+    await p.waitForFunction(()=>plates.get(foe)?.compact?.status)
+    const statusRow=()=>p.evaluate(()=>{
+      const {compact,x,bounds}=plates.get(foe)
+      const start=Math.round(x-93*compact.k)
+      if(bounds.bottom>=plates.get(g.player).bounds.top)throw Error('Reflect overlaps player')
+      return {level:[start-26*compact.k,compact.y+12*compact.k],hp:[start+2,compact.y+2]}
+    })
+    const exposed=await statusRow()
+    await save('single-reflect')
+    for(const [first,second] of [['level','hp'],['hp','level']]){
+      await tap(...exposed[first])
+      await p.waitForFunction(()=>g.lockedHero()===foe&&plates.get(foe).barLock)
+      assert.deepEqual(await statusRow(),exposed)
+      await save('single-reflect-lock')
+      await tap(...exposed[second])
+      await p.waitForFunction(()=>!g.lockedHero()&&!plates.get(foe).barLock)
+      assert.deepEqual(await statusRow(),exposed)
+    }
+    await p.evaluate(()=>{foe.counterUntil=g.time})
+    await draw()
+    await p.waitForFunction(()=>plates.get(foe)?.rightLevel)
+    assert.deepEqual(await p.evaluate(()=>plates.get(foe).rightLevel),pos.rightLevel)
+    console.log('Reflect level and low HP taps stay clear beside the player')
     // Bring the nearly defeated target directly under the player.
     // The tap target must move with its compact bar and stay put when locked.
     await p.evaluate(()=>{foe.x=51.4})
@@ -85,9 +115,6 @@ async function run(){
       return {x,compact,bounds,player:plates.get(g.player).bounds}
     })
     assert.ok(target.bounds.bottom<target.player.top)
-    const save=async name=>{
-      if(process.env.CAPTURE)await p.screenshot({path:'.work/duel-'+name+'.png'})
-    }
     await save('near')
     const pick=()=>tap(target.x,target.compact.y+3)
     await pick()

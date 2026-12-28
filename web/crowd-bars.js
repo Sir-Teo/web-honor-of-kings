@@ -64,9 +64,9 @@ function pairedLifts(pair,blocks,w){
 
 // Measure the level dial and strip without optional names or lock captions.
 // These must give the same answer before and after tapping any of the three.
-function framesOverlap(a,b){
-  return a.x+97*a.heroScale>b.x-149*b.heroScale&&b.x+97*b.heroScale>a.x-149*a.heroScale&&
-    a.y+43*a.heroScale>b.y-17*b.heroScale&&b.y+43*b.heroScale>a.y-17*a.heroScale
+function framesOverlap(a,b,min=0){
+  return a.x+97*a.heroScale>b.x-149*b.heroScale+min&&b.x+97*b.heroScale>a.x-149*a.heroScale+min&&
+    a.y+43*a.heroScale>b.y-17*b.heroScale+min&&b.y+43*b.heroScale>a.y-17*a.heroScale+min
 }
 
 // In a tight cluster, leave the lowest strip over its hero and split
@@ -112,6 +112,17 @@ function sideBadge(b,x,y,w,blocks){
   return true
 }
 
+function statusRow(bar,x,y,k,rise,box){
+  bar.x=bar.bounds.x=x
+  bar.compact={y,k,status:true,rise}
+  bar.smallControl=bar.statusEnemy
+  bar.hideName=true
+  delete bar.bounds.barTop
+  bar.controlShift=0
+  bar.readout=null
+  Object.assign(bar.bounds,box)
+}
+
 // A control badge on a second enemy can be completely covered by
 // the first strip. Fit the two rows as a unit, keeping both tap areas
 // fixed when selection changes. The badge sits over the level dial.
@@ -150,16 +161,7 @@ function fitStatusPair(pair,blocks,w,h){
       if(!lower)continue
       const upper=fit(a,y-rise-depth,k,rise,depth)
       if(!upper)continue
-      for(const {bar,x,y,...box} of [upper,lower]){
-        bar.x=bar.bounds.x=x
-        bar.compact={y,k,status:true,rise}
-        bar.smallControl=bar.statusEnemy
-        bar.hideName=true
-        delete bar.bounds.barTop
-        bar.controlShift=0
-        bar.readout=null
-        Object.assign(bar.bounds,box)
-      }
+      for(const {bar,x,y,...box} of [upper,lower])statusRow(bar,x,y,k,rise,box)
       return
     }
   }
@@ -217,6 +219,28 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
       const fixed=obstacles().slice()
       for(const bar of units)if(bar.u.kind==='tower'||bar.u.kind==='base')fixed.push(bounds(bar))
       fitStatusPair([a,b],fixed,w,h)
+    }
+  }
+
+  // Beside the player, a status can be readable while the entire
+  // level dial and the low end of the HP fill are behind our resources.
+  // Keep centered stacks together for the picker. Reserve the same row
+  // for the icon, duration and selected HP before and after a tap.
+  for(const b of heroes){
+    if(!b.statusEnemy||b.compact||b.sideStatus||b.pairRecall||!b.u.hp||b.y<0||b.y>=h)continue
+    const front=heroes.some(a=>a.primary&&a.u.team!==b.u.team&&
+      Math.abs(a.x-b.x)>=93*Math.max(a.heroScale,b.heroScale)&&framesOverlap(a,b,3))
+    if(!front||heroes.some(a=>a!==b&&a.pairEnemy&&framesOverlap(a,b)))continue
+    const x=Math.round(b.x),y=Math.round(b.y)
+    const fixed=obstacles().slice()
+    for(const m of units)fixed.push(bounds(m))
+    const scale=Math.min(.4,b.heroScale)
+    for(const k of scale>.32?[scale,.32,.25]:[.32,.25]){
+      const rise=k<.32?16:21
+      const row=above(x,y,149*k,102*k,rise,48*k,fixed,w,52,b.bounds)
+      if(!row||row.bottom>h-2)continue
+      statusRow(b,x,row.y,k,rise,row)
+      break
     }
   }
 
