@@ -473,3 +473,71 @@ test('Shroud lasts until Dread only if the soldier intercepts the entire group',
     assert.equal(!!u.dread,exposed)
   }
 })
+
+test('Sprint and Divine Wind slow on the first unblocked arrow even through a shield',()=>{
+  for(const sprint of [true,false])for(const shield of [0,2000]){
+    const {g,u,a,step,warning}=scene(10,sprint?-.6:0)
+    step(32)
+    a.volley=null
+    if(sprint)u.sprintUntil=10
+    else u.boots=1426
+    Object.assign(u,{shield,shieldUntil:4})
+    g.input.move=sprint?{x:0,y:1}:{x:-.5,y:Math.sqrt(.75)}
+    const before=[u.x,u.y,u.hp,u.shield,u.lastFight,u.combatUntil]
+    const expected=sprint?[36,38,39,41,42]:[37,39,40,42]
+    assert.deepEqual(ticks(warning().hits),expected)
+    assert.deepEqual(ticks(incomingHits(g,u)).sort((a,b)=>a-b),expected)
+    assert.deepEqual([u.x,u.y,u.hp,u.shield,u.lastFight,u.combatUntil],before)
+    const actual=observe(g,u,step,expected[0]-32)
+    assert.deepEqual(actual,[expected[0]])
+    assert.deepEqual(ticks(warning().hits),expected.slice(1))
+    assert.deepEqual(observe(g,u,step,12),expected.slice(1))
+    if(shield)assert.ok(u.hp===u.max&&u.shield<shield)
+  }
+})
+
+test('Only an exposed hit changes the predicted stride and a flick stays one step',()=>{
+  for(const mode of ['shroud','cover','flick']){
+    const {g,u,a,step,warning}=scene(10,-.6)
+    step(32)
+    a.volley=null
+    u.sprintUntil=10
+    const down={x:0,y:1}
+    if(mode==='flick')g.input.flick=down
+    else g.input.move=down
+    if(mode==='shroud')u.shroud=1.3
+    if(mode==='cover')g.add(u.team,'minion',{x:46,y:50},10,0,0)
+    const expected=mode==='shroud'?[42]:mode==='cover'?[38,39,41,42]:[36,38,41]
+    assert.deepEqual(ticks(warning()?.hits),expected)
+    if(mode==='shroud'){
+      // The damage forecast needs the blocked contacts to spend Shroud.
+      assert.deepEqual(ticks(incomingHits(g,u)),[36,38,39,42])
+      assert.equal(u.shroud,1.3)
+    }
+    if(mode==='flick'){
+      g.input.move=down
+      g.input.flick=null
+      step()
+      g.input.move={x:0,y:0}
+    }
+    assert.deepEqual(observe(g,u,step,16),expected)
+  }
+})
+
+test('Dodge candidates reuse combat movement only within one forecast',()=>{
+  const {g,u,a,step,warning}=scene(10,-.6)
+  step(32)
+  a.volley=null
+  u.sprintUntil=10
+  g.input.move={x:0,y:1}
+  const speed=g.walkSpeed
+  let samples=0
+  g.walkSpeed=function(...args){samples++;return speed.apply(this,args)}
+  assert.equal(warning().hits.length,5)
+  // Replaying all 20 steps for each candidate used over 10,000 samples.
+  assert.ok(samples<500,samples)
+  g.input.move={x:0,y:-1}
+  const predicted=ticks(warning()?.hits)
+  assert.ok(predicted.length<5)
+  assert.deepEqual(observe(g,u,step,16),predicted)
+})

@@ -2,7 +2,8 @@ const assert=require('node:assert/strict')
 const {launchChrome}=require('./launch-browser.cjs')
 const webgl=process.env.WEBGL==='1'
 
-async function run(browser,width,height,burst=false){
+async function run(browser,width,height,mode='volley'){
+  const burst=mode==='burst',sprint=mode==='sprint'
   const p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:'reduce'})
   const errors=[]
   p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
@@ -27,7 +28,7 @@ async function run(browser,width,height,burst=false){
         g.time=30
         g.wave=Infinity
         g.settings.autoBuy=g.settings.autoAttack=g.settings.holdSkillInfo=false
-        Object.assign(p,{x:50,y:50,hp:15000,max:15000,common:'flash',nextShop:100})
+        Object.assign(p,{x:50,y:${sprint?49.4:50},hp:15000,max:15000,common:'flash',nextShop:100})
         const a=g.heroes[1]
         Object.assign(a,{x:40,y:50,revealed:100,nextShop:100,ranks:[1,1,1]})
         const burst=${burst}
@@ -40,8 +41,11 @@ async function run(browser,width,height,burst=false){
         }
         tick(burst?19:32)
         a.volley=null
-        window.soldier=g.add(p.team,'minion',{x:46,y:50},5000,0,0)
-        Object.assign(soldier,{hp:10,skin:'warrior0',lane:1})
+        if(${sprint})p.sprintUntil=60
+        else{
+          window.soldier=g.add(p.team,'minion',{x:46,y:50},5000,0,0)
+          Object.assign(soldier,{hp:10,skin:'warrior0',lane:1})
+        }
         window.hits=[]
         const hurt=g.hurt
         g.hurt=function(source,target,...args){
@@ -66,33 +70,52 @@ async function run(browser,width,height,burst=false){
     await new Promise(requestAnimationFrame)
     window.guides=[]
     draw(n)
-    return {labels:[...new Set(guides)],hp:soldier.hp,hits}
+    return {labels:[...new Set(guides)],hp:window.soldier?.hp,hits}
   },n)
   assert.equal(await p.locator('canvas[data-layer=ground]').count(),Number(webgl))
-  const before=await step(0)
-  const label=burst?'Burst ×7 · 0.17s':'Volley ×4 · 0.20s'
-  assert.deepEqual(before,{labels:[label],hp:10,hits:[]})
-  if(process.env.CAPTURE)await p.screenshot({path:'.work/volley-cover-'+width+'.png'})
   const client=await p.context().newCDPSession(p)
   const send=(type,...touchPoints)=>client.send('Input.dispatchTouchEvent',{type,touchPoints})
-  const b=await p.locator('#common').boundingBox()
+  const b=await p.locator(sprint?'#stick':'#common').boundingBox()
   const a={x:b.x+b.width/2,y:b.y+b.height/2,id:1}
-  await send('touchStart',a)
-  await send('touchMove',{...a,y:a.y-44})
-  assert.deepEqual((await step(0)).labels,[label,'Clears arrows'])
-  await send('touchCancel')
-  assert.deepEqual(await step(0),before)
-  const after=burst?'Burst ×7 · 0.03s':'Volley ×4 · 0.07s'
-  assert.deepEqual(await step(4),{labels:[after],hp:0,hits:[]})
-  const hits=burst?[54,54,56,56,58,58,58]:[38,39,41,42]
-  assert.deepEqual(await step(6),{labels:[],hp:0,hits})
-  console.log(width,height,label,hits)
+  const before=await step(0)
+  if(sprint){
+    // Crossing the lane at full speed would clear one more arrow.
+    const down={...a,y:a.y+44}
+    await send('touchStart',a)
+    await send('touchMove',down)
+    const aimed=await step(0)
+    assert.deepEqual(aimed.labels,['Volley ×5 · 0.13s'])
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/volley-sprint-'+width+'.png'})
+    const first=await step(4)
+    assert.deepEqual(first.hits,[36])
+    assert.deepEqual(first.labels,['Volley ×4 · 0.07s'])
+    const last=await step(6)
+    assert.deepEqual(last.hits,[36,38,39,41,42])
+    assert.deepEqual(last.labels,[])
+    await send('touchEnd')
+    console.log(width,height,aimed.labels,last.hits)
+  }else{
+    const label=burst?'Burst ×7 · 0.17s':'Volley ×4 · 0.20s'
+    assert.deepEqual(before,{labels:[label],hp:10,hits:[]})
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/volley-cover-'+width+'.png'})
+    await send('touchStart',a)
+    await send('touchMove',{...a,y:a.y-44})
+    assert.deepEqual((await step(0)).labels,[label,'Clears arrows'])
+    await send('touchCancel')
+    assert.deepEqual(await step(0),before)
+    const after=burst?'Burst ×7 · 0.03s':'Volley ×4 · 0.07s'
+    assert.deepEqual(await step(4),{labels:[after],hp:0,hits:[]})
+    const hits=burst?[54,54,56,56,58,58,58]:[38,39,41,42]
+    assert.deepEqual(await step(6),{labels:[],hp:0,hits})
+    console.log(width,height,label,hits)
+  }
   assert.deepEqual(errors,[])
   await p.close()
 }
 ;(async()=>{
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
-    for(const size of webgl?[[844,390,true]]:[[740,320],[390,844,true],[320,568]])await run(browser,...size)
+    for(const size of webgl?[[844,390,'burst'],[844,390,'sprint']]:
+      [[740,320],[390,844,'burst'],[320,568],[740,320,'sprint']])await run(browser,...size)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

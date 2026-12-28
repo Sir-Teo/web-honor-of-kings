@@ -109,6 +109,12 @@ export function steering(g,u){
   return !g.input.attack&&!!steeringInput(g)&&!walkLocked(g,u)
 }
 
+// A damaging hit removes out-of-combat speed before that tick's walk.
+// Never advance the player's real combat or recovery clocks.
+export function combatRunner(u,at){
+  return at!=null&&{...u,lastFight:at,combatUntil:at+5}
+}
+
 // Share the same pre-walk positions across overlapping fields. Only
 // advance as far as the next requested scan, never the full spell.
 export function steeringPath(g,u,fightAt){
@@ -126,9 +132,7 @@ export function steeringPath(g,u,fightAt){
   const dir=steeringInput(g)
   const limit=!dir?0:singleStep(g)?1:Infinity
   const dt=1/tickRate
-  // A damaging hit removes out-of-combat speed before that tick's
-  // walk. Never advance the player’s real combat or recovery clocks.
-  const fighting=fightAt!=null&&{...u,lastFight:fightAt,combatUntil:fightAt+5}
+  const fighting=combatRunner(u,fightAt)
   const points=[{x:u.x,y:u.y}]
   return at=>{
     const step=Math.min(limit,Math.max(0,Math.ceil((at-g.time)*tickRate-1e-8)-1))

@@ -1,3 +1,5 @@
+import {restedBonus} from './movement.js'
+import {combatRunner} from './ground-steering.js'
 import {defenseMotion} from './homing-arrival.js'
 import {inSight} from './vision.js'
 import {reacted,dodgeClearance} from './difficulty.js'
@@ -8,7 +10,7 @@ import {lockedBrand,brandChoice} from './brand-danger.js'
 import {brandSpeed,bounceRange} from './kaizer-motion.js'
 import {lockedArrival,lockedNote,noteChoice,bounceRisk} from './note-danger.js'
 import {bounceRadius,noteBox,noteSpeed} from './song-timing.js'
-import {advanceTime,impactTime,tickRate} from './match-clock.js'
+import {advanceTime,impactTime,tickRate,inCombat} from './match-clock.js'
 import {soulActive,soulFront,soulSpeed} from './daji-timing.js'
 import {slingAlong,slingBox,slingBack} from './gao-motion.js'
 import {contactOrder,daggerSpeed,timeBomb,timeLapse} from './projectiles.js'
@@ -172,16 +174,14 @@ function impact(g,u,f,plan={}){
   if(Math.hypot(x,y)<=f.radius+pad+1e-8)return {f,at,center:f.center,splash:true,route}
 }
 
-export function arrowThreats(g,u,walk,hidden){
+// Keep shielded and spell-blocked contacts in the damage timeline.
+// Only live steering can lose speed. An explicit Flash landing is fixed.
+export function arrowThreats(g,u,walk,hidden,steering){
   const point=walk?walk(impactTime(g.time,0)):u
-  const hits=[]
-  for(const f of arrowFlights(g,u,point,undefined,hidden)){
-    const hit=impact(g,u,f,{walk})
-    if(hit)hits.push(hit)
-  }
-  const blocked=blockedArrows(hits)
+  const flights=arrowFlights(g,u,point,undefined,hidden)
+  const hits=steering?movingContacts(g,u,flights,{walk}):contacts(g,u,flights,{walk})
   const arrivals=new Map()
-  for(const {f,at} of hits)if(!blocked?.has(f))arrivals.set(f.p,at)
+  for(const {f,at} of hits)arrivals.set(f.p,at)
   return arrivals
 }
 
@@ -221,18 +221,22 @@ export function oakThreat(g,u,p,groundAt){
   return {at,power:p.damage*oakScale(count)}
 }
 
-function impacts(g,u,flights,plan){
+function contacts(g,u,flights,plan){
   const hits=[]
   for(const f of flights){
     const hit=impact(g,u,f,plan)
     if(hit)hits.push(hit)
   }
   const blocked=blockedArrows(hits,plan)
+  return blocked?.size?hits.filter(hit=>!blocked.has(hit.f)):hits
+}
+
+function exposed(u,hits){
   // Match processes Gao, Kaizer, Garuda, Daji, Cai Yan, Sun Bin, Luban, then Yu on the same tick. Shroud can protect
   // both hits, even when the two projectiles approach from opposite sides.
   let shroud=u.shroud,guard=u.invulnerable
   return hits.sort((a,b)=>a.at-b.at).filter(({at,f})=>{
-    if(blocked?.has(f)||guard>at||(f.sling||f.kind==='brand')&&u.immune>at)return false
+    if(guard>at||(f.sling||f.kind==='brand')&&u.immune>at)return false
     // Keen Feathers is a magical basic attack. Neither a spell block
     // nor physical immunity can absorb it.
     if(f.kind==='feather')return true
@@ -242,11 +246,42 @@ function impacts(g,u,flights,plan){
   })
 }
 
-function distances(g,u,v,ticks,dt){
+// Combat removes rested movement before the walk on the first damaging
+// tick. A shield still counts, but an arrow stopped by Shroud does not.
+// The first contact cannot change, so one replay covers the whole group.
+function movingContacts(g,u,flights,plan){
+  const hits=contacts(g,u,flights,plan)
+  if(!hits.length||flights.length<2||!plan?.walk&&!plan?.v||
+    !(u.sprintUntil>g.time||restedBonus(u))||!flights.some(f=>f.arrow))return hits
+  const first=exposed(u,hits)[0]
+  if(!first)return hits
+  const ticks=plan.travel?plan.travel.length-1:Math.max(...flights.map(f=>f.ticks))
+  const until=advanceTime(g.time,ticks*step)
+  if(first.at>=until||inCombat(u,until)&&(u.hero.id!==193||u.combatUntil>until))return hits
+  if(plan.walk)return contacts(g,u,flights,{walk:defenseMotion(g,u,first.at)})
+  const n=Math.round((first.at-g.time)*tickRate)
+  if(plan.travel[n]>=plan.limit)return hits
+  // Many dodge lengths share a first hit. Reuse their walk budgets
+  // for this forecast only, including the full-stride clearance check.
+  let travel=plan.budgets.get(n)
+  if(!travel){
+    travel=distances(g,u,plan.v,ticks,plan.dt,first.at)
+    plan.budgets.set(n,travel)
+  }
+  return contacts(g,u,flights,{...plan,travel})
+}
+
+function impacts(g,u,flights,plan){
+  return exposed(u,movingContacts(g,u,flights,plan))
+}
+
+function distances(g,u,v,ticks,dt,fightAt){
   const travel=[0]
+  const fighting=combatRunner(u,fightAt)
   let d=0
   for(let i=0;i<ticks;i++){
-    if(i||dt)d+=walkStep(g,u,v,advanceTime(g.time,i*step),i?step:dt)
+    const t=advanceTime(g.time,i*step)
+    if(i||dt)d+=walkStep(g,fighting&&t>=fightAt?fighting:u,v,t,i?step:dt)
     travel.push(d)
   }
   return travel
@@ -256,6 +291,7 @@ function escape(g,u,flights,hits,dt){
   if(walkLocked(g,u)||hits.length===1&&hits[0].locked)return
   const ticks=Math.max(...flights.map(f=>f.ticks))
   const common=u.hero.id===153?null:distances(g,u,u.face,ticks,dt)
+  const shared=common&&new Map()
   if(common&&!common[ticks])return
   // A center hit that precedes the first available step cannot be
   // avoided. A second incoming shot can still make movement worthwhile.
@@ -268,6 +304,7 @@ function escape(g,u,flights,hits,dt){
   for(let i=0;i<16;i++){
     const a=angle+i*Math.PI/8,v={x:Math.cos(a),y:Math.sin(a)}
     const travel=common??distances(g,u,v,ticks,dt)
+    const budgets=shared??new Map()
     const lateral=v.y*first.v.x-v.x*first.v.y
     const forward=v.x*first.v.x+v.y*first.v.y
     // Try stopping after each step. This also finds routes out of the
@@ -291,13 +328,13 @@ function escape(g,u,flights,hits,dt){
       const bias=hits[0].choice?.from ? .1*(1-Math.cos(a-angle)) : dt ? .1*Math.abs(forward) : 0
       const cost=d+.01*dist(end,u.spawn)+endPenalty+bias
       if(cost>=best)continue
-      const remaining=impacts(g,u,flights,{v,travel,limit:d})
+      const remaining=impacts(g,u,flights,{v,travel,budgets,dt,limit:d})
       if(remaining.length>=hits.length||remaining.some(h=>!hits.some(old=>old.f===h.f)))continue
       // Bots need clearance beyond the edge for the next decision.
       // A player following the arrow may hold the direction through
       // contact. Never lead them straight into a different shot.
       if(dt||first.lapse||first.arrow||first.kind==='note'||first.kind==='brand'||first.kind==='strafe'||flights.length>1){
-        const check=dt?impacts(g,u,flights,{v,travel,limit:d,pad:dodgeClearance}):impacts(g,u,flights,{v,travel,limit:Infinity})
+        const check=dt?impacts(g,u,flights,{v,travel,budgets,dt,limit:d,pad:dodgeClearance}):impacts(g,u,flights,{v,travel,budgets,limit:Infinity})
         if(check.some(h=>!remaining.some(r=>r.f===h.f)))continue
       }
       const score=remaining.length*20+cost
