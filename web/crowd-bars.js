@@ -22,7 +22,7 @@ function crosses(a,b,gap=0){
 
 // Run after anchoring and before recording touch targets. Names can
 // be offset beside a team message, so account for both edges.
-export function fitCombatBars(heroes,units,occupied,hud,strip,w,h){
+export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
   if(!heroes.length)return
   const bounds=b=>{
     const x=b.labelX??b.x
@@ -44,7 +44,7 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h){
   }
 
   // Keep a marked camp's sword, number and incoming damage strip
-  // together. Its clickable area follows the paint. Minions stay put.
+  // together. Its clickable area follows the paint.
   if(focus&&focus.y>0&&focus.y<h&&heroes.some(b=>crosses(focusBox,b.bounds))){
     const {x,y,above:up,below:down}=focus
     const row=above(x,y,x-focusBox.left,focusBox.right-x,up,down,obstacles(),w,48,focusBox)
@@ -105,6 +105,51 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h){
       if(b.selection)box.right=Math.max(box.right,slot.right)
       else Object.assign(box,slot)
       break
+    }
+  }
+
+  // A soldier at the player's feet can lose its entire HP fill behind
+  // the resource strip. Check the strip itself, not a name or timer.
+  // Keep the column fixed and never displace a neighboring soldier.
+  // The 16 px row fits the plain frame and its selection highlight.
+  // Control, reward and threat icons keep their original anchor.
+  let lanes
+  function soldierLift(b){
+    const {u,x,y,width}=b
+    if(!(u.hp<u.max)||y<=0||y>=h||b.timer||b.above+b.below>16)return 0
+    const left=x-width/2,end=left+width*u.hp/u.max
+    if(!heroes.some(a=>a.primary&&a.u.team!==u.team&&end>a.x-149*a.heroScale&&left<a.x+97*a.heroScale&&
+      y+b.h>Math.round(a.y)-17*a.heroScale&&y<Math.round(a.y)+43*a.heroScale))return 0
+    if(!lanes){
+      lanes=new Map()
+      const blocked=obstacles()
+      for(const m of units)if(m.u.kind==='minion'){
+        const box=bounds(m)
+        lanes.set(m,box)
+        blocked.push(box)
+      }
+    }
+    const row=above(x,y,b.left,b.right,b.above,b.below,blocks,w,40,lanes.get(b))
+    return row&&row.bottom<=h-2?y-row.y:0
+  }
+  for(const b of units){
+    const {u}=b
+    if(u.kind!=='minion')continue
+    let lift=soldierLift(b)
+    // Only smooth the offset. The camera and the marching soldier
+    // still feed the anchor directly, even at a low frame rate.
+    if(offsets){
+      let prev=offsets.get(u)
+      if(prev&&prev.life===u.life&&prev.w===w&&prev.h===h&&time>=prev.time&&time-prev.time<.25){
+        const step=Math.min(5,(time-prev.time)*150)
+        lift=Math.max(prev.lift-step,Math.min(prev.lift+step,lift))
+      }
+      if(!prev)offsets.set(u,prev={})
+      Object.assign(prev,{time,lift,w,h,life:u.life})
+    }
+    if(lift){
+      b.y-=lift
+      if(lanes)Object.assign(lanes.get(b),bounds(b))
     }
   }
 }

@@ -831,7 +831,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   let wheelBounds,cancelBounds
   const cancelCast=root.querySelector('#cancelCast')
   let shopRight=0,shopBottom=0,strip,scoreBounds,hudBounds=[],numberBounds=[],numberElements=[],touchButtons=[],barControls=[],aimBounds=[]
-  const structureBars=[],heroBars=[]
+  const structureBars=[],heroBars=[],soldierOffsets=new WeakMap()
   let castReport,holdMeters=[],hudMoved=false
   function invalidateHud(){hudMoved=true}
   function measureHud(){
@@ -3299,7 +3299,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     // The empty team alert keeps a fixed slot through a drag. Only
     // borrow it for an otherwise hidden plate, never over a live alert.
     for(const b of otherBars)if(b.baseY!=null)fitTowerBar(game,b,w,h,barControls,occupied,spare)
-    fitCombatBars(sorted,otherBars,occupied,barControls,strip,w,h)
+    fitCombatBars(sorted,otherBars,occupied,barControls,strip,w,h,reduced.matches?null:soldierOffsets,frames.flight.time)
     placeUnitBars(otherBars,occupied,w,h)
     if(captionSlot||captionOffset){
       const text=caption.firstElementChild

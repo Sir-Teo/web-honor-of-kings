@@ -16,10 +16,10 @@ function fight(width=740){
   markSmiteBar(camp,{damage:1600})
   camp.above+=16
   camp.left=camp.right=55
-  function draw({bars=[self,ally,archer,enemy],units=[camp],hud=[],strip,watch=player,names='off'}={}){
+  function draw({bars=[self,ally,archer,enemy],units=[camp],hud=[],strip,watch=player,names='off',offsets,time}={}){
     const placed=[]
     const order=placeBars(bars,player,g.time,placed,names,strip,width,watch,hud)
-    fitCombatBars(order,units,placed,hud,strip,width,340)
+    fitCombatBars(order,units,placed,hud,strip,width,340,offsets,time)
     placeUnitBars(units,placed,width,340)
     return placed
   }
@@ -196,4 +196,56 @@ test('flight captions clear bars and controls and stop at the safe inset',()=>{
   assert.equal(shift(),0)
   // No available row is preferable to an offscreen clock.
   assert.equal(captionShift(slot,[{body}],[],[],{left:305,right:475}),0)
+})
+
+test('an injured soldier under the player resource strip can lift into one clear row',()=>{
+  const {self,draw}=fight(320)
+  Object.assign(self,{x:160,y:209,width:70})
+  const game={player:self.u,time:60,settings:{},units:[]}
+  const soldier=(x,y,changes={})=>unitBar(game,{kind:'minion',hp:300,max:1000,team:1,x:51,y:50,...changes},x,y,70/186,70)
+  const other=soldier(205,236)
+  for(const mode of ['free','covered','neighbor','healthy','ally','offscreen','stunned','timer','edge']){
+    const b=soldier(mode==='offscreen'?12:mode==='edge'?210:180,222,mode==='stunned'?{stun:62}:{})
+    if(mode==='timer')b.timer={height:12}
+    if(mode==='healthy')b.u.hp=b.u.max
+    if(mode==='ally')b.u.team=0
+    const hud=mode==='covered'?[{left:128,right:220,top:164,bottom:197}]:[]
+    const units=[b,other]
+    if(mode==='neighbor')units.push(soldier(180,190))
+    const placed=draw({bars:[self],units,hud})
+    assert.equal(other.y,236)
+    if(mode==='free'){
+      assert.equal(b.x,180)
+      assert.ok(b.bounds.bottom<self.bounds.top&&b.y>=222-40)
+      for(const box of placed)if(box!==b.bounds)assert.ok(!overlaps(b.bounds,box))
+    }else assert.equal(b.y,222,mode)
+  }
+})
+
+test('a moving soldier eases in and out of the free row without lagging behind its march',()=>{
+  const {self,draw}=fight(320)
+  Object.assign(self,{x:160,y:209,width:70})
+  const g={player:self.u,time:60,settings:{},units:[]},offsets=new WeakMap()
+  const u={kind:'minion',hp:300,max:1000,life:1,team:1,x:51,y:50}
+  function frame(tick,x,y){
+    const b=unitBar(g,u,x,y,70/186,70)
+    draw({bars:[self],units:[b],offsets,time:tick/30})
+    assert.equal(b.x,x)
+    return y-b.y
+  }
+  assert.equal(frame(0,180,230),0)
+  const first=frame(1,180,222)
+  assert.ok(first>0&&first<=5)
+  assert.equal(frame(1,182,222),first)
+  let lift=first
+  for(let i=2;i<=9;i++){
+    const next=frame(i,182,222)
+    assert.ok(next>=lift&&next<=lift+5)
+    lift=next
+  }
+  assert.ok(lift>25)
+  const lower=frame(10,216,225)
+  assert.ok(lower<lift&&lower>=lift-5)
+  u.life++
+  assert.equal(frame(11,216,225),0)
 })
