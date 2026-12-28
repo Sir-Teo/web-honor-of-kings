@@ -2,6 +2,7 @@ import {blastPreview} from './blast-aim.js'
 import {tremorPreview} from './lian-po-release.js'
 import {magmaPreview} from './magma-aim.js'
 import {previewCenter} from './area-aim.js'
+import {steerBefore} from './ground-steering.js'
 import {previewWait} from './skill-buffer.js'
 import {piercingLane,canSweep} from './swing-preview.js'
 import {sweepShape,sweepOrigin} from './ying-timing.js'
@@ -16,6 +17,18 @@ import {iceBurstRadius,willBurst} from './zhaojun.js'
 import {lockRange} from './targeting.js'
 import {rangeLayer} from './range-layer.js'
 import {precisionArt,paintGuide} from './precision-art.js'
+
+// The arena stays at the jump destination. The delayed sweep follows
+// Lu Bu, including any steps after landing or a wall-adjusted Flash.
+function sweepZone(g,blink){
+  const {player:u,input:{move}}=g
+  const start=blink||u
+  const point=move.x||move.y?steerBefore(g,u,u.halberdSlash.at,g.time,start):start
+  const center=u.arena?.center
+  // Keep the fixed arena clear while it already shows the exact reach.
+  if(!blink&&(!center||Math.hypot(point.x-center.x,point.y-center.y)<1e-8))return
+  return [{name:'zone',point,radius:shape(u.hero,2).width,opacity:.65,angle:0}]
+}
 
 export function castAreas(g,displayPoint=u=>u,leap,magma=magmaPreview(g),tremor=tremorPreview(g),blast=blastPreview(g),smashPlan,thrust){
   const {player:u,input:i}=g,{shape:spec,preview:v,castTarget:target}=i
@@ -44,6 +57,8 @@ export function castAreas(g,displayPoint=u=>u,leap,magma=magmaPreview(g),tremor=
   }
   if(smashPlan&&!i.skillIndicator?.fan)
     return smash(smashPlan.center,smashPlan.face,v&&smashPlan.slot===1?1:.65)
+  if(!v&&u.halberdSlash?.sweep&&!g.replay&&!g.botPlayer&&!i.aiming&&!i.bufferedSkill&&!i.castError)
+    return sweepZone(g)
   if(!v||!spec||i.dashPath)return
   if(i.skillIndicator?.fan)return sector(displayPoint(u),i.skillIndicator,{texture:'sector90',reach:spec.reach})
   if(i.castError||leap?.out)return
@@ -64,8 +79,7 @@ export function castAreas(g,displayPoint=u=>u,leap,magma=magmaPreview(g),tremor=
   if((u.halberdSlash||u.claw)&&spec===shape(u.hero,3,'flash')&&canUseCommon(g,u)){
     const point=flashLanding(u,v)
     if(point&&u.claw)return smash(point,point.face,.65)
-    if(point&&u.halberdSlash.sweep)
-      return [{name:'zone',point,radius:shape(u.hero,2).width,opacity:.65,angle:0}]
+    if(point&&u.halberdSlash.sweep)return sweepZone(g,point)
     if(point)return sector(point,u.halberdSlash.dir,shape(u.hero,0),.65)
   }
   if(spec.kind==='self'&&spec.inner){

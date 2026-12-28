@@ -44,8 +44,10 @@ async function run(){
       async function drag(selector,dx,dy){
         const rect=await page.locator(selector).boundingBox()
         const x=rect.x+rect.width/2,y=rect.y+rect.height/2
-        await send('touchStart',{x,y})
-        await send('touchMove',{x:x+dx,y:y+dy})
+        await send('touchStart',{x,y,id:1})
+        const finger={x:x+dx,y:y+dy,id:1}
+        await send('touchMove',finger)
+        return finger
       }
       if(touch){
         await drag('.spell.s0',0,-42)
@@ -91,7 +93,8 @@ async function run(){
         return game.cast(p,2,{x:1,y:0,distance:5})
       }))
       await page.waitForFunction(()=>game.player.halberdSlash?.sweep&&game.player.halberdSlash.at-game.time<=.3)
-      if(touch)await drag('#common',42,0)
+      let flash,stick
+      if(touch)flash=await drag('#common',42,0)
       else{
         await page.mouse.move(width/2+100,height/2)
         await page.keyboard.down('g')
@@ -99,6 +102,20 @@ async function run(){
       await page.waitForFunction(()=>castMarks().some(m=>m.name==='aim-zone.png'&&Math.abs(m.r-5.3)<.01))
       const zone=await page.evaluate(()=>castMarks().find(m=>Math.abs(m.r-5.3)<.01))
       assert.ok(Math.hypot(zone.x-4,zone.y)<.01)
+      // Flash still lands four units away. Only the wider sweep moves
+      // with a held walk during the remaining fraction of a second.
+      if(touch){
+        const box=await page.locator('#stick').boundingBox()
+        stick={x:box.x+box.width/2,y:box.y+box.height/2,id:2}
+        await send('touchStart',flash,stick)
+        await send('touchMove',flash,{...stick,x:stick.x+38})
+      }else await page.keyboard.down('d')
+      await page.waitForFunction(()=>castMarks().some(m=>Math.abs(m.r-5.3)<.01&&m.x>4.1))
+      assert.deepEqual(await page.evaluate(()=>[game.player.x,game.player.arena.center.x]),[50,50])
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/steered-sweep-'+width+'.png'})
+      if(touch)await send('touchMove',flash,stick)
+      else await page.keyboard.up('d')
+      await page.waitForFunction(()=>castMarks().some(m=>Math.abs(m.r-5.3)<.01&&Math.abs(m.x-4)<.01))
       if(touch)await send('touchEnd')
       else await page.keyboard.up('g')
       await page.waitForFunction(()=>game.player.commonReady>0&&!game.player.halberdSlash)

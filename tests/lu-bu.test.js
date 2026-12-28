@@ -415,3 +415,54 @@ test('a leap drops locks and homing spells while ordinary damage immunity keeps 
   for(let i=0;i<27;i++)g.tick(1/30)
   assert.ok(g.lockHero(e))
 })
+
+test('the Flash circle includes steering up to the sweep tick and follows the actual hit',()=>{
+  for(const n of [45,56,62])for(const dx of [-1,0,1]){
+    const {g,p,e,tick}=setup()
+    e.x=dx>0?59.45:59.2
+    assert.ok(g.cast(p,2,east))
+    tick(n)
+    const pose={x:p.x,y:p.y}
+    Object.assign(g.input,{move:{x:dx,y:0},preview:east,shape:shape(p.hero,3,'flash')})
+    const [zone]=castAreas(g)
+    assert.equal(zone.radius,5.3)
+    assert.deepEqual({x:p.x,y:p.y},pose)
+    assert.equal(Math.sign(zone.point.x-54),n===62?0:dx)
+    const inside=Math.hypot(e.x-zone.point.x,e.y-zone.point.y)<=zone.radius
+    assert.ok(g.useCommon(p,east))
+    assert.equal(p.x,54)
+    g.input.preview=null
+    const [live]=castAreas(g)
+    assert.equal(live.point.x,zone.point.x)
+    tick(63-n)
+    const hit=g.fx.find(f=>f.halberd==='sweep').p
+    assert.ok(Math.hypot(hit.x-zone.point.x,hit.y-zone.point.y)<1e-7)
+    assert.equal(e.hp<e.max,inside)
+    assert.deepEqual(p.arena.center,{x:50,y:50})
+    assert.equal(castAreas(g),undefined)
+  }
+})
+
+test('a displaced sweep updates on turns and yields to other gestures or defeat',()=>{
+  const {g,p,e,tick}=setup()
+  e.x=56
+  assert.ok(g.cast(p,2,east))
+  tick(45)
+  assert.equal(castAreas(g),undefined)
+  g.input.move=east
+  const [first]=castAreas(g)
+  assert.ok(first.point.x>50)
+  tick(59-45)
+  g.input.move={x:-1,y:0}
+  const [second]=castAreas(g)
+  assert.ok(second.point.x<p.x&&second.point.x<first.point.x)
+  for(const flag of ['cancel','aiming','bufferedSkill','castError']){
+    g.input[flag]=true
+    assert.equal(castAreas(g),undefined,flag)
+    g.input[flag]=null
+  }
+  tick(3)
+  assert.ok(Math.abs(p.x-second.point.x)<1e-7)
+  g.hurt(e,p,1e6,false,true)
+  assert.equal(castAreas(g),undefined)
+})
