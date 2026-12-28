@@ -1,9 +1,43 @@
 const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
+// Skip straight to the middle of a hold, past its deadline and into the
+// gap between swipes. No dependence on the host display frame rate.
+async function playback(browser){
+  const p=await browser.newPage({viewport:{width:740,height:320},hasTouch:true})
+  const start=Date.now()
+  await p.clock.install({time:new Date(start)})
+  await p.goto('http://127.0.0.1:4180/')
+  await p.tap('#settings')
+  await p.locator('[name=cancelDelay]').press('End')
+  await p.tap('.gestureGuide summary')
+  await p.waitForFunction(()=>document.querySelector('.gestureHand').style.opacity==='1')
+  await p.clock.pauseAt(new Date(start+60000))
+  for(const edge of [false,true]){
+    if(edge)await p.locator('[name=edgeCancel]').evaluate(b=>b.click())
+    await p.locator('.gestureChoices button:last-child').evaluate(b=>b.click())
+    const zone=p.locator(edge?'.gestureWheel':'.gestureTarget')
+    const cue=p.locator('.gestureCue')
+    await p.clock.fastForward(925)
+    assert.equal(await cue.textContent(),'Hold to cancel')
+    const progress=await zone.evaluate(el=>Number(el.style.getPropertyValue('--cancel-progress')))
+    assert.ok(progress>0&&progress<1)
+    if(process.env.BOW_CAPTURE)await p.screenshot({path:process.env.BOW_CAPTURE+(edge?'ring':'target')+'-hold.jpg'})
+    await p.clock.fastForward(300)
+    assert.equal(await cue.textContent(),'Release to cancel')
+    assert.ok(await zone.evaluate(el=>el.classList.contains('active')))
+    if(process.env.BOW_CAPTURE)await p.screenshot({path:process.env.BOW_CAPTURE+(edge?'ring':'target')+'-ready.jpg'})
+    await p.clock.fastForward(400)
+    assert.equal(await cue.textContent(),'')
+    assert.ok(!await zone.evaluate(el=>el.matches('.waiting,.active')))
+  }
+  await p.close()
+}
+
 async function run(){
   const browser=await launch()
   try{
+    await playback(browser)
     for(const [width,height] of [[1280,720],[320,568],[740,320],[390,844]]){
       const hasTouch=width<1000,reduce=width===320
       const p=await browser.newPage({viewport:{width,height},hasTouch,reducedMotion:reduce?'reduce':'no-preference'})
@@ -73,8 +107,10 @@ async function run(){
       assert.match(await p.innerText('.gestureHint'),/Daji · Strike a Pose/)
       await press('.gestureChoices button:last-child')
       await p.waitForSelector('.gestureTarget.active')
+      assert.equal(await p.textContent('.gestureCue'),'Release to cancel')
       if(process.env.BOW_CAPTURE)await p.screenshot({path:process.env.BOW_CAPTURE+'gesture-'+width+'.jpg'})
       await drag('cancel')
+      assert.equal(await p.textContent('.gestureCue'),'')
       await drag('cast')
       await p.selectOption('[name=wheelOrigin]','finger')
       await drag('cast','finger')

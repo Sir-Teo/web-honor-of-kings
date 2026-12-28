@@ -1,22 +1,45 @@
 import {earlierMoves,roundedLift} from './pointer-samples.js'
+import {skillCursor} from './assets/skill-controls.js'
 import {skillImage} from './heroes.js'
-import {pointerDrag,wheelSkin,wheelStart,movedFromPress,edgeRatio,cancelGuard,skillPresentation} from './skill-wheel.js'
+import {wheelDrag,cancelDelay,pointerDrag,wheelSkin,wheelStart,movedFromPress,edgeRatio,cancelGuard,skillPresentation} from './skill-wheel.js'
 
-// Fit the three bootcamp clips to the selected wheel size. Position the
-// hand relative to its first touch so the fingertip follows the same path
-// in a compact settings panel as in the full-screen APK guide.
-export function gestureFrame(clip,seconds,radius,target,edge){
-  const row=clip.frames[Math.min(clip.frames.length-1,Math.floor(seconds*clip.rate))]
-  const [scale,alpha,cancelAlpha,x,y,hx,hy,handAlpha,red]=row
-  const dx=hx-clip.frames[0][5],dy=clip.frames[0][6]-hy
-  const k=radius/105
-  let handX=dx*k*.58,handY=dy*k*.58
+const center={x:0,y:0,startX:0,startY:0}
+function gesturePose(clip,index,radius,target,edge,buffer){
+  const [scale,alpha,cancelAlpha,x,y,hx,hy,handAlpha]=clip.frames[index]
+  // Follow the APK thumb for ordinary casts. Its separate hand track
+  // can stray outside the browser's outer cancel ring during Skill 2.
+  const k=2*radius/skillCursor.size
+  let handX=x*k,handY=-y*k,distance=Infinity
   if(target){
-    const end=clip.frames.at(-1)
-    handX=dx/(end[5]-clip.frames[0][5])*(edge?radius*.67:target.x)
-    handY=dy/(clip.frames[0][6]-end[6])*(edge?-radius*1.5:target.y)
+    // A Cancel swipe continues beyond the thumb. Fit the hand's full
+    // path to the selected destination in the smaller practice field.
+    const first=clip.frames[0],end=clip.frames.at(-1)
+    handX=(hx-first[5])/(end[5]-first[5])*(edge?radius*.67:target.x)
+    handY=(hy-first[6])/(end[6]-first[6])*(edge?-radius*1.5:target.y)
+    distance=Math.hypot(handX-target.x,handY-target.y)
   }
-  return {scale,alpha,cancelAlpha,x:x*k,y:-y*k,handX,handY,handAlpha,cancel:red>.65}
+  // The hand stays at the destination during the release fade.
+  const aiming=scale<1&&alpha>0&&movedFromPress({clientX:handX,clientY:handY},center,buffer)
+  const drag=wheelDrag(aiming?handX:0,aiming?handY:0,radius,edge,distance,target?.width??0)
+  return {scale,alpha,cancelAlpha,x:drag.x,y:drag.y,handX,handY,handAlpha,cancel:aiming&&drag.cancel}
+}
+
+export function gestureFrame(clip,seconds,radius,target,edge,{delay,buffer}={}){
+  // Allow for roundoff when converting exact frame and hold deadlines.
+  const frame=seconds*clip.rate+1e-9
+  const index=Math.min(clip.frames.length-1,Math.floor(frame))
+  const pose=gesturePose(clip,index,radius,target,edge,buffer)
+  // Recover uninterrupted time in the zone from the clip, even on a
+  // skipped frame or a direct seek to the reduced-motion pose.
+  if(!pose.cancel||!cancelDelay(delay))return pose
+  let entry=index
+  const limit=Math.max(0,index-Math.ceil(delay*clip.rate/1000))
+  while(entry>limit&&gesturePose(clip,entry-1,radius,target,edge,buffer).cancel)entry--
+  const guard=cancelGuard(delay)
+  guard.move(true,0)
+  const elapsed=(frame-entry)*1000/clip.rate
+  const waiting=guard.state(elapsed)==='waiting'
+  return {...pose,cancel:!waiting,waiting,progress:guard.progress(elapsed)}
 }
 
 export function gestureGuide(box,edgeSetting,read){
@@ -30,22 +53,27 @@ export function gestureGuide(box,edgeSetting,read){
       <button type="button" class="gestureSkill"><img alt="" draggable="false"></button>
       <div class="gestureWheel" aria-hidden="true">${wheelSkin('wheelBase')}<img src="assets/stick.png" alt=""></div>
       <div class="gestureHand" aria-hidden="true"><img alt="" draggable="false">${wheelSkin('wheelShine')}</div>
+      <b class="gestureCue" aria-hidden="true"></b>
     </div>
     <div class="gestureHint" role="status"></div></div>`
   box.querySelector('.cancelDelay').after(guide)
   const [first,second,cancel]=guide.querySelectorAll('.gestureChoices button')
   const field=guide.querySelector('.gestureField'),hint=guide.querySelector('.gestureHint')
   const skill=field.querySelector('button'),target=field.querySelector('.gestureTarget')
+  const cue=field.querySelector('.gestureCue')
   const present=skillPresentation(skill)
   const wheel=field.querySelector('.gestureWheel'),hand=field.querySelector('.gestureHand')
   let slot=0,lesson='first',data,loading,raf,drag,radius,goal,edge,label
   const move=(el,x,y)=>el.style.transform=`translate(calc(-50% + ${x}px),calc(-50% + ${y}px))`
-  function paint({scale=1,x=0,y=0,alpha=1,cancel=false,waiting=false,cancelAlpha=1,handAlpha=0,handX=0,handY=0}={}){
+  function paint({scale=1,x=0,y=0,alpha=1,cancel=false,waiting=false,progress=0,cancelAlpha=1,handAlpha=0,handX=0,handY=0}={}){
     skill.firstChild.style.transform=`scale(${scale})`
     wheel.classList.toggle('active',cancel)
     target.classList.toggle('active',cancel)
     wheel.classList.toggle('waiting',waiting)
     target.classList.toggle('waiting',waiting)
+    if(waiting)(edge?wheel:target).style.setProperty('--cancel-progress',progress)
+    const message=drag?'':waiting?'Hold to cancel':cancel?'Release to cancel':''
+    if(cue.textContent!==message)cue.textContent=message
     target.style.opacity=cancelAlpha
     wheel.style.opacity=alpha
     move(wheel.lastChild,x,y)
@@ -89,13 +117,13 @@ export function gestureGuide(box,edgeSetting,read){
   function play(){
     reset()
     if(!data||!guide.open||!field.clientWidth)return
-    const clip=data[lesson],start=performance.now()
+    const clip=data[lesson],start=performance.now(),settings=read()
     const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
     function draw(now){
       if(!field.isConnected||!field.clientWidth||!guide.open)return
-      const time=reduced?1.1:Math.max(0,(now-start)/1000)
+      const time=reduced?(lesson==='cancel'?1.3:1.1):Math.max(0,(now-start)/1000)
       if(time*clip.rate>=clip.frames.length){paint();return}
-      paint(gestureFrame(clip,time,radius,lesson==='cancel'?goal:null,edge))
+      paint(gestureFrame(clip,time,radius,lesson==='cancel'?goal:null,edge,settings))
       if(!reduced)raf=requestAnimationFrame(draw)
     }
     draw(start)
@@ -131,8 +159,7 @@ export function gestureGuide(box,edgeSetting,read){
   function showDrag(){
     if(!drag||!guide.open||!field.isConnected)return
     const state=drag.guard.state(),waiting=state==='waiting'
-    if(waiting)(edge?wheel:target).style.setProperty('--cancel-progress',drag.guard.progress())
-    paint({...drag.aim,cancel:state==='active',waiting})
+    paint({...drag.aim,cancel:state==='active',waiting,progress:drag.guard.progress()})
     const text=waiting?'Hold to cancel':state?'Release to cancel':drag.range?label+' · '+drag.range+'% of wheel radius':'Tap · Auto aim'
     if(hint.textContent!==text)hint.textContent=text
     if(waiting)raf=requestAnimationFrame(showDrag)

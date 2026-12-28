@@ -57,3 +57,55 @@ test('the cancel demo reaches the actual cancel region for both touch modes acro
   assert.equal(wheelDrag(135.1,0,100,false,26.1,40).cancel,false)
   assert.equal(wheelDrag(135.1,0,100,false,26,40).cancel,true)
 })
+
+test('Cancel playback uses the live buffer and wheel displacement throughout both strokes',()=>{
+  const target={x:110,y:-80,width:36}
+  for(const radius of [28,55,95])for(const edge of [false,true])for(const buffer of [3,8]){
+    for(let i=0;i<clips.cancel.frames.length;i++){
+      const f=gestureFrame(clips.cancel,i/60,radius,target,edge,{buffer})
+      const {handX,handY}=f
+      const aiming=f.scale<1&&f.alpha>0&&Math.hypot(handX,handY)>2*buffer
+      const d=wheelDrag(aiming?handX:0,aiming?handY:0,radius,edge,Math.hypot(handX-target.x,handY-target.y),target.width)
+      assert.equal(f.x,d.x)
+      assert.equal(f.y,d.y)
+      assert.equal(f.cancel,aiming&&d.cancel)
+    }
+  }
+})
+
+test('seeking through Cancel playback respects both hold deadlines and clears on lift',()=>{
+  const target={x:110,y:-80,width:36}
+  for(const edge of [false,true])for(const delay of [99,200]){
+    const at=t=>gestureFrame(clips.cancel,t,50,target,edge,{delay})
+    // These samples cross the two different hit areas for this layout.
+    for(const start of [110,0]){
+      const entry=(start+(edge?48:50))/60
+      assert.equal(at(entry+delay/1000).cancel,true)
+      assert.equal(at(entry+(delay-.01)/1000).waiting,true)
+      const halfway=at(entry+delay/2000)
+      assert.ok(Math.abs(halfway.progress-.5)<1e-8)
+      assert.equal(halfway.cancel,false)
+      assert.equal(at(entry).waiting,true)
+      assert.ok(!at(entry-.001).waiting)
+      for(const frame of [87,90,110]){
+        const f=at((start+frame)/60)
+        assert.ok(!f.cancel&&!f.waiting)
+      }
+    }
+  }
+})
+
+test('both ordinary lessons keep the fingertip on the APK wheel path and outside Cancel',()=>{
+  for(const clip of [clips.first,clips.second])for(const radius of [28,95]){
+    for(let i=0;i<clip.frames.length;i++){
+      const f=gestureFrame(clip,i/clip.rate,radius,null,true,{buffer:8})
+      const distance=Math.hypot(f.handX,f.handY)
+      assert.ok(distance<=radius)
+      assert.ok(!f.cancel&&!f.waiting)
+      if(f.scale<1&&f.alpha>0&&distance>16){
+        assert.equal(f.x,f.handX)
+        assert.equal(f.y,f.handY)
+      }else assert.equal(Math.hypot(f.x,f.y),0)
+    }
+  }
+})

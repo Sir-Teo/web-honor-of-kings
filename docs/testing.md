@@ -277,7 +277,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Cooldown completion, delayed sparks, rapid reuse, overlap and reduced motion | `node --test tests/skill-ready.test.js` and `node tests/skill-ready.cjs` |
 | Follow-up icons, cyan timers, costs, damage and team reports | `node tests/skill-forms.cjs`, `node tests/skill-sweep.cjs` |
 | Press timing, Cancel placement, final release and cancellation delay | `node tests/touch-cast.cjs`, `node tests/skill-cursor.cjs`, `node tests/wheel-cancel.cjs` |
-| Touch aiming lessons and the practice Cancel target | `node tests/gesture-guide.cjs` |
+| Touch aiming lessons, timed Cancel cues for both zones and practice drags | `node tests/gesture-guide.cjs` |
 | Honeysweet Breeze launch timing, late entries, queued placement and damage after Fan or Meteor Storm | `BREEZE_SWEEP=1 node --test tests/breeze-aim.test.js`, `node tests/breeze-aim.cjs`, `WEBGL=1 node tests/breeze-aim.cjs` |
 | Honeysweet Breeze entry, all six launch checks, Flash and expiring protection | `BREEZE_ROUTES=1 node --test tests/breeze-danger.test.js`, `node tests/breeze-danger.cjs`, `WEBGL=1 node tests/breeze-danger.cjs` |
 | Xiao Qiao’s combo, returning fan, hostile whirlwind, reduced motion and meteor impacts | `node tests/xiao-qiao.cjs`, `node tests/fan-motion.cjs`, `node tests/meteor-storm.cjs` |
