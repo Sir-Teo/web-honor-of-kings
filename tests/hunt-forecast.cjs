@@ -2,6 +2,7 @@ const assert=require('node:assert/strict')
 const launch=require('./launch-browser.cjs')
 const gesture=require('./skill-gesture.cjs')
 
+const judgment=process.env.JUDGMENT==='1'
 const note=process.env.NOTE==='1'
 const time=process.env.TIME==='1'
 const qiao=process.env.QIAO==='1'
@@ -31,7 +32,7 @@ async function check(browser,width,height,canvas){
     // Load the allied portraits and rigs before casting.
     await page.route('**/game.js',async route=>{
       const response=await route.fetch()
-      const teams=[[167,note?184:time?118:qiao?106:angela?142:thunder?537:daji?109:169,174,110,112],[time?109:118,152,153,105,angela?109:142]]
+      const teams=[[167,judgment?537:note?184:time?118:qiao?106:angela?142:thunder?537:daji?109:169,174,110,112],[time?109:118,152,153,105,angela?109:142]]
       const body=(await response.text()).replace('matchTeams(pick,pool)',
         JSON.stringify(teams)+'.map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
       await route.fulfill({response,body})
@@ -61,7 +62,7 @@ async function check(browser,width,height,canvas){
       proto.fillText=function(text,x,y,...a){
         if(this.canvas.id==='overlay'&&this.textAlign==='left'&&text==='0.5s')
           timers.push({x,y,w:this.measureText(text).width})
-        if(this.canvas.id==='overlay'&&/HP to Smite|Hunter → Smite|Hunter KO|(?:Earworm(?: bounce| repeat)?|Time Bomb|Bomb burst|Time Lapse|Lapse burst|Fan(?: return)?|Breeze|Meteor|Fireballs) (?:→|KO)|Cinders (?:→|KO)|Wish (?:→|KO)|Echo (?:→|KO)|Afterglow|Sling|Soul Impact →|Strike a Pose →|Heartbreaker (?:→|KO)|Oak Bolt|Feathers →|Strafe →|Smite now|Bond ends/.test(text))
+        if(this.canvas.id==='overlay'&&/HP to Smite|Close in for Smite|Hunter → Smite|Hunter KO|(?:Judgment|Earworm(?: bounce| repeat)?|Time Bomb|Bomb burst|Time Lapse|Lapse burst|Fan(?: return)?|Breeze|Meteor|Fireballs) (?:→|KO)|Cinders (?:→|KO)|Wish (?:→|KO)|Echo (?:→|KO)|Afterglow|Sling|Soul Impact →|Strike a Pose →|Heartbreaker (?:→|KO)|Oak Bolt|Feathers →|Strafe →|Smite now|Bond ends/.test(text))
           labels.push({x,y,text,w:this.measureText(text).width+10})
         return fill.call(this,text,x,y,...a)
       }
@@ -113,6 +114,52 @@ async function check(browser,width,height,canvas){
       const description=await button.getAttribute('aria-description')
       assert.ok(description.includes(text),description)
       assert.match(description,/^Azure Golem · /)
+    }
+    if(judgment){
+      const early=width===320||width===844
+      const ticks=early?9:15
+      await page.evaluate(distance=>{
+        const a=Object.assign(g.heroes[1],{x:v.x-distance,y:v.y,ranks:[1,1,1]})
+        Object.assign(v,v.spawn,{hp:1750,aggro:null,moving:false})
+        if(!g.cast(a,1,{x:1,y:0,distance}))throw Error('Judgment')
+      },early?4:6)
+      await down()
+      await cue('150 HP to Smite')
+      await page.evaluate(()=>step(1))
+      const left=early?'0.3s':'0.5s'
+      await cue('Judgment → Smite · '+left)
+      // Move back without letting a nearer camp take the tap.
+      await page.evaluate(()=>{
+        window.neighbors=g.camps.filter(m=>m!==v&&m.hp).map(m=>[m,m.hp])
+        for(const [m] of neighbors)m.hp=0
+        u.x=v.x-6
+      })
+      await cue('Close in for Smite · '+left)
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/judgment-range-smite-'+width+'.png'})
+      assert.equal(await page.evaluate(()=>incoming.length),0)
+      await page.evaluate(()=>{
+        u.x=v.x-4
+        for(const [m,hp] of neighbors)m.hp=hp
+      })
+      await cue('Judgment → Smite · '+left)
+      assert.equal(await page.evaluate(()=>incoming.length),1)
+      await page.evaluate(()=>{v.hp=80})
+      await cue('Judgment KO · '+left,false)
+      assert.equal(await page.evaluate(()=>incoming.length),0)
+      await page.evaluate(n=>{v.hp=1750;step(n)},ticks-6)
+      await cue('Judgment → Smite · 0.17s')
+      assert.ok(await page.evaluate(()=>g.judgments[0].detonate&&v.hp===1750))
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/judgment-smite-'+width+'.png'})
+      await page.evaluate(()=>step(4))
+      await cue('Judgment → Smite · 0.03s')
+      await page.evaluate(()=>step(1))
+      await cue('Smite now',false)
+      assert.ok(await page.evaluate(()=>v.hp>0&&v.hp<=1600&&v.stun>g.time&&!incoming.length))
+      await up()
+      await page.waitForFunction(()=>!v.hp&&!labels.length&&u.commonReady>g.time)
+      assert.deepEqual(errors,[])
+      console.log(width,height,canvas?'Canvas':'WebGL','Judgment',ticks,'ticks, KO warning and Smite release passed')
+      return
     }
     if(note){
       await page.evaluate(()=>{

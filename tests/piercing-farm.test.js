@@ -1976,3 +1976,58 @@ test('Last Hit steers the return with the speed gained from the outgoing fan',()
     assert.deepEqual(actual,ticks)
   }
 })
+
+test('Judgment changes last-hit priority only when the blast will beat a tap',()=>{
+  for(const [distance,tick] of [[4,9],[6,15]]){
+    const {g,u,a,m,other,step}=scene(537,169,3,distance)
+    other.y=53.5
+    a.ranks=[1,1,1]
+    assert.ok(g.cast(a,1,{x:1,y:0,distance}))
+    assert.ok(!laneSpellContacts(g,u.team,20).has(m))
+    assert.ok(lastHitHint(g,m))
+    step()
+    const [hit]=laneSpellContacts(g,u.team,20).get(m)
+    assert.equal(hit.kind,'judgment')
+    assert.equal(hit.tick,tick-1)
+    assert.equal(hit.power,240)
+    if(tick===15){
+      assert.ok(lastHitHint(g,m))
+      step(6)
+    }
+    assert.equal(lastHitHint(g,m),false)
+    assert.equal(lastHitGuide(g).unit,other)
+    // The helmet samples the next tap. The command itself runs one tick later.
+    step()
+    g.input.attackMode='minion'
+    assert.equal(g.attackTarget(),other)
+    g.input.hover=m
+    assert.equal(g.attackTarget(),m)
+    step(7)
+    assert.equal(m.hp,0)
+  }
+})
+
+test('a melee swing loses a soldier pushed out of reach, including on its exact impact tick',()=>{
+  for(const delay of [2,5]){
+    const {g,u,a,m,other,step}=scene(537,166,2,4)
+    a.ranks=[1,1,1]
+    m.hp=275
+    other.hp=0
+    assert.ok(g.cast(a,1,{x:1,y:0,distance:4}))
+    step(delay)
+    const before=[m.hp,m.x,m.y,m.stun,g.seed]
+    const [hit]=laneSpellContacts(g,u.team,12).get(m)
+    const guide=lastHitGuide(g)
+    assert.equal(guide?.escaping,m)
+    assert.equal(guide.point.x,hit.landing.x)
+    assert.equal(guide.point.y,hit.landing.y)
+    assert.equal(lastHitHint(g,m),false)
+    assert.deepEqual([m.hp,m.x,m.y,m.stun,g.seed],before)
+    step()
+    g.attack(u,m)
+    step(12)
+    assert.equal(m.hp,35)
+    assert.equal(m.x,hit.landing.x)
+    assert.equal(m.y,hit.landing.y)
+  }
+})

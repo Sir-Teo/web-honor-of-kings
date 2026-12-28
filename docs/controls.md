@@ -496,6 +496,8 @@ For **Arrows of Gold** and **Winter Is Here**, Last Hit tracks each visible sold
 
 Last Hit checks **Afterglow** and **Blowfish Grenade** after launch. You can still finish a minion if your attack will arrive first. If the blast will beat your attack or finish the minion on the same tick as your arrow, the helmet looks for another target. For **Air Support**, it checks only shells with a marked landing point.
 
+Once Devara releases **Divine Judgment**, the Last Hit button checks when and where the orb will explode. A soldier that will die to the blast loses its white bar. If a soldier will survive the blast but move beyond an ordinary melee swing, **Minion leaving range** marks the predicted landing point.
+
 After Cai Yan releases **Earworm**, the helmet checks the initial throw and the remaining bounces. A soldier can pass the note on even if that hit defeats it. If an allied arrow clears the soldier first, the note can travel straight to the next target. The estimate follows visible lane movement and stops if the selected bounce target disappears from sight.
 
 When Sun Bin releases **Time Bomb**, the helmet follows the first visible interceptor. The blast moves with a marching soldier and can go off early if an allied shot finishes the carrier. **Time Lapse** hits on landing and again five seconds later at the same spot. You can still take the last hit if your attack will land before the blast. Hidden blockers, a cleanse or a sudden change of direction can change the timing.

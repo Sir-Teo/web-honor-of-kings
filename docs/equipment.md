@@ -238,6 +238,8 @@ The guide looks up to two seconds ahead. When Smite is already lethal, it checks
 
 **Fireballs → Smite** counts Angela’s five lanes after release. A hero can block individual lanes. The guide includes reduced damage from repeat hits and any Burning stacks still active at impact. **Cinders → Smite** tracks the orb to its first collision, then follows the drifting field as it pulses every half second. A monster can walk out of the field while its partner stays inside.
 
+**Judgment → Smite** tracks Devara’s released orb. A nearby soldier or monster can trigger the early blast at 0.3 seconds. The late blast lands at 0.5 seconds. If knockback would push the monster beyond Smite range, **Close in for Smite** replaces the damage preview. A monster that would start returning home gets no countdown.
+
 **Earworm → Smite** follows Cai Yan’s note after release. **Earworm bounce** means the note reaches the monster through another unit. **Earworm repeat** counts a second visit at one quarter of the original damage and stun duration. The guide drops a locked bounce if its target dies or leaves sight.
 
 **Time Bomb → Smite** and **Time Lapse → Smite** follow Sun Bin’s shots after release. **Bomb burst** tracks the carrier for the three-second fuse. If a visible allied attack kills a soldier carrying the bomb, the blast can open a Smite window early. A new bomb on the same target replaces the old fuse. **Lapse burst** checks which monsters are still inside the field when it collapses after five seconds.

@@ -1773,3 +1773,104 @@ test('a lethal Earworm warns the player but a bot will not depend on a possible 
   step(9)
   assert.equal(v.hp,0)
 })
+
+function judgmentCast({distance=6,hp=1750,buff='azure',angle=0,side=0,own=false}={}){
+  const state=scene(own?537:167,1511,buff)
+  const {g,u,v}=state
+  const a=own?u:Object.assign(g.heroes[1],g.makeHero(heroes.find(h=>h.id===537),u.team,1))
+  const x=Math.cos(angle),y=Math.sin(angle)
+  Object.assign(a,{x:v.x-distance*x-side*y,y:v.y-distance*y+side*x,ranks:[1,1,1]})
+  v.hp=hp
+  assert.ok(g.cast(a,1,{x,y,distance}))
+  return {...state,a}
+}
+
+test('Judgment follows both release branches without locking the live orb or moving its victim',()=>{
+  for(const [distance,ticks] of [[4,9],[6,15]]){
+    const {g,a,v,step,cue}=judgmentCast({distance})
+    assert.equal(cue().text,'150 HP to Smite')
+    step()
+    a.magic=999
+    const p=g.judgments[0],before={...p}
+    const state=()=>[v.hp,v.x,v.y,v.stun,g.fx.length,g.warnings.length,g.seed,a.thunderCast.follow]
+    const live=state()
+    const hint=cue()
+    assert.equal(hint.reason,'Judgment → Smite')
+    assert.equal(hint.remaining,1558)
+    assert.deepEqual(cue(),hint)
+    assert.deepEqual(p,before)
+    assert.deepEqual(state(),live)
+    step(ticks-2)
+    assert.equal(cue().text,'Judgment → Smite · 0.03s')
+    assert.equal(p.detonate,hint.at)
+    step()
+    assert.equal(g.time,hint.at)
+    assert.equal(v.hp,hint.remaining)
+    assert.ok(v.stun>g.time&&v.x>v.spawn.x)
+    assert.equal(cue().text,'Smite now')
+  }
+})
+
+test('Judgment loses a replaced caster life, respects a locked blast and excludes a hidden blocker',()=>{
+  const {g,a,v,step,cue}=judgmentCast()
+  const m=g.add(1,'minion',{x:v.x-3,y:v.y},600,0,1)
+  step()
+  assert.equal(cue().at,undefined)
+  const hidden=g.concealed.bind(g)
+  g.concealed=(e,t)=>e===m||hidden(e,t)
+  assert.equal(cue().reason,'Judgment → Smite')
+  a.life++
+  assert.equal(cue().at,undefined)
+  a.life--
+  g.concealed=hidden
+  step(4)
+  const p=g.judgments[0]
+  assert.ok(p.detonate)
+  const point={...p.center}
+  m.y+=5
+  assert.equal(cue().at,undefined)
+  assert.deepEqual(p.center,point)
+  step(4)
+  assert.equal(v.hp,1750)
+  assert.equal(m.hp,600)
+})
+
+test('Judgment warns about a knockback beyond Smite reach but keeps lethal hits and resets distinct',()=>{
+  const {v,u,step,cue}=judgmentCast({distance:4})
+  v.aggro=null
+  u.x=v.x-6
+  step()
+  const warning=cue()
+  assert.equal(warning.reason,'Close in for Smite')
+  assert.equal(warning.remaining,undefined)
+  v.hp=70
+  assert.equal(cue().reason,'Judgment KO')
+  v.hp=1750
+  u.x+=2
+  assert.equal(cue().reason,'Judgment → Smite')
+  u.x-=2
+  step(8)
+  assert.equal(v.hp,1558)
+  assert.ok(!v.returning)
+  assert.equal(cue(),undefined)
+
+  const c=judgmentCast({buff:'cheetah',distance:3.5,side:-1,angle:Math.PI/2})
+  c.step()
+  assert.equal(c.cue().at,undefined)
+  c.step(8)
+  assert.ok(c.v.returning)
+})
+
+test('an orb that misses the camp or can still be intercepted never makes a bot bank Smite',()=>{
+  const miss=judgmentCast({distance:9})
+  miss.step()
+  assert.equal(miss.cue().at,undefined)
+  miss.step(14)
+  assert.equal(miss.v.hp,1750)
+  const {g,u,v,step,cue}=judgmentCast({hp:70,distance:4,own:true})
+  step()
+  assert.equal(cue().reason,'Judgment KO')
+  assert.equal(campFinishes(g,u,v),false)
+  step(8)
+  assert.equal(v.hp,0)
+})

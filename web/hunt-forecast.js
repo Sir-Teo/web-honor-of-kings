@@ -12,7 +12,7 @@ import {bossMultiplier} from './river-rewards.js'
 import {phaseOf} from './river-clock.js'
 import {adjustedDamage} from './strikes.js'
 import {defenseMultiplier} from './mitigation.js'
-import {frozenBonus,smiteThreshold} from './common.js'
+import {commonSkills,frozenBonus,smiteThreshold} from './common.js'
 import {advanceTime,impactTime,impactCountdown,tickRate} from './match-clock.js'
 import {leashRemaining} from './jungle.js'
 import {dist} from './kits.js'
@@ -118,6 +118,7 @@ function opening(g,u,v,lethal){
     // Unlike periodic effects, bossMultiplier compares its deadline strictly.
     if(bond<=at)bond=Infinity
     else if(bond<=at+1e-8)bond=advanceTime(at,1/tickRate)
+    let displaced=false
     let threshold=smiteThreshold(u,target,at)
     let reason=target.hp<=threshold?'Bond ends':undefined
     while(contacts[0]?.at<=at+1e-8){
@@ -143,6 +144,10 @@ function opening(g,u,v,lethal){
       }
       scene.hurt(a,target,power,magic,false,hit.secondary)
       if(!target.hp)return {at,reason:name+' KO'}
+      if(hit.judgment?.x!=null){
+        Object.assign(target,hit.judgment)
+        displaced=true
+      }
       if(p)captivate(target,at,p.reduction)
       if(!hit.secondary&&target.hp<before){
         if(a.jungle)startHunt(scene,a,target)
@@ -183,13 +188,20 @@ function opening(g,u,v,lethal){
     if(target.hp<=0)return {at,reason:'Crimson KO'}
     if(target.hp<=threshold)reason??='Crimson → Smite'
     // A release cannot split contacts on the same simulation tick.
+    if(displaced){
+      // Check the final point after all hits this tick. A monster that
+      // starts returning cannot be secured even if its HP just fell.
+      if(leashRemaining(target)<0)return
+      if(dist(u,target)>commonSkills.smite.radius)
+        return !lethal&&reason?{at,reason:'Close in for Smite'}:undefined
+    }
     if(!lethal&&reason)return {at,reason,remaining:target.hp}
     // An impact can pull a stationary camp out of a spell or shot path. Continue
     // to track attached burns, but stop guessing fixed landing sites.
     if(contacts.length&&!v.boss&&!v.sideObjective&&target.aggro&&dist(v,target.aggro)>v.range)
       for(let i=contacts.length-1;i>=0;i--){
         const hit=contacts[i]
-        if(!hit.mark&&!hit.daji&&!hit.qiao&&!hit.fire&&!hit.note&&!hit.timeSpell&&!hit.secondary)contacts.splice(i,1)
+        if(!hit.mark&&!hit.daji&&!hit.qiao&&!hit.fire&&!hit.judgment&&!hit.note&&!hit.timeSpell&&!hit.secondary)contacts.splice(i,1)
       }
   }
 }

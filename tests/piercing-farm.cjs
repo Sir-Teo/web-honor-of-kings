@@ -3,8 +3,8 @@ const {launchChrome}=require('./launch-browser.cjs')
 const webgl=process.env.WEBGL==='1'
 
 async function check(browser,width,height,id,variant){
-  const wukong=id===167,arthur=id===166
-  const landing={grenade:18,afterglow:23,air:22,gold:24,winter:21,prison:36}[variant]
+  const wukong=id===167,arthur=id===166,push=variant==='push'
+  const landing={judgment:15,grenade:18,afterglow:23,air:22,gold:24,winter:21,prison:36}[variant]
   const thunder=['wish','wide','echo'].includes(variant)
   const melee=['swing','arc','follow'].includes(variant)
   const touch=width<1000,spell=[153,184,142,106,174,109,193].includes(id),tempest=variant==='tempest'
@@ -18,7 +18,7 @@ async function check(browser,width,height,id,variant){
   // and advance one frame at a time to catch the short flight window.
   await p.route('**/game.js',async route=>{
     const response=await route.fetch()
-    const teams=[[169,id,arthur?193:166,id===184?106:184,wukong?193:167],[id===118?193:118,152,153,105,id===142?106:142]]
+    const teams=[[push?166:169,id,arthur||push?193:166,id===184?106:184,wukong?193:167],[id===118?193:118,152,153,105,id===142?106:142]]
     const body=(await response.text()).replace('matchTeams(pick,pool)',
       JSON.stringify(teams)+'.map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
     await route.fulfill({response,body})
@@ -40,14 +40,14 @@ async function check(browser,width,height,id,variant){
   })
   await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
   await press('#play')
-  await press('.roster button:has-text("Hou Yi")')
+  await press(push?'.roster button:has-text("Arthur")':'.roster button:has-text("Hou Yi")')
   await press('.confirm button')
   await p.waitForFunction(()=>!!window.advance)
   await p.evaluate(async variant=>{
     const atlas=await (await fetch('./assets/bars.json')).json()
     const proto=CanvasRenderingContext2D.prototype,{fillText,drawImage}=proto
     proto.fillText=function(text,...args){
-      if(String(text).startsWith('Last hit · ')||text==='Target falls first')labels.push(text)
+      if(String(text).startsWith('Last hit · ')||text==='Target falls first'||text==='Minion leaving range')labels.push(text)
       return fillText.call(this,text,...args)
     }
     proto.drawImage=function(img,...args){
@@ -76,7 +76,11 @@ async function check(browser,width,height,id,variant){
       })
     }
     if(variant==='bounce')window.relay=creep(51,49,600,42)
-    if(ally.hero.id===537&&primary===caster){
+    if(variant==='push'){
+      Object.assign(caster,{x:52,y:50})
+      Object.assign(ally,{x:48,y:50})
+      other.hp=0
+    }else if(ally.hero.id===537&&primary===caster&&variant!=='judgment'){
       window.primary=creep(53,49.7,600,42)
       if(variant==='legacy')ally.legacyUntil=65
       else ally.thunderHit=65
@@ -93,10 +97,37 @@ async function check(browser,width,height,id,variant){
         game.warnings.filter(w=>w.kind==='breeze'&&w.strike?.u===ally).length}
   },n)
   const capture=async name=>{
-    const label=thunder?variant+'-':variant==='crossing'&&(id===110||id===112)?id+'-':''
+    const label=thunder||push||variant==='judgment'?variant+'-':variant==='crossing'&&(id===110||id===112)?id+'-':''
     if(process.env.CAPTURE)await p.screenshot({path:'.work/farm-'+label+name+'-'+width+'.png'})
   }
   assert.equal(await p.locator('canvas[data-layer=ground]').count(),Number(webgl))
+  if(push){
+    // At the first pulse a 32 HP survivor will be outside the
+    // ordinary melee swing. With immunity to control the swing lands.
+    await p.evaluate(()=>{
+      if(!game.cast(ally,1,{x:1,y:0,distance:4}))throw Error('Judgment')
+      caster.hp=game.judgments[0].power+32
+      caster.indomitable=game.time+1
+    })
+    const steady=await step(5)
+    assert.equal(steady.desc,'Last hit ready · 63 gold')
+    await p.evaluate(()=>{caster.indomitable=0})
+    const leaving=await step(1)
+    assert.equal(leaving.white,0)
+    assert.equal(leaving.desc,'Minion leaving range',JSON.stringify(leaving))
+    assert.deepEqual(leaving.labels,[leaving.desc])
+    await capture('escape')
+    if(touch)await press('#lastHit')
+    else await p.keyboard.press('z')
+    await step(1)
+    assert.ok(await p.evaluate(()=>game.shots.some(s=>s.u===game.player&&s.v===caster)))
+    await step(7)
+    assert.ok(await p.evaluate(()=>caster.hp===32&&caster.x>54&&!game.fx.some(f=>f.lastHit)))
+    assert.deepEqual(errors,[])
+    console.log(width,height,webgl?'WebGL':'Canvas','Judgment melee miss and range warning passed')
+    await p.close()
+    return
+  }
   if(wukong||arthur||melee){
     const before=await step(0)
     assert.equal(before.white,2)
@@ -170,7 +201,7 @@ async function check(browser,width,height,id,variant){
       if(ally.hero.id===152)Object.assign(ally,{shield:0,combatUntil:game.time+5})
       game.sample=values=>values.includes(caster)?caster:values.at(-1)
       return game.cast(ally,slot,{x:1,y:0,distance:6})
-    },{grenade:0,afterglow:1,air:2,gold:0,winter:2,prison:1}[variant]))
+    },{judgment:1,grenade:0,afterglow:1,air:2,gold:0,winter:2,prison:1}[variant]))
   }else if(spell)assert.ok(await p.evaluate(i=>game.cast(ally,i,{x:1,y:0,distance:6}),Number(tempest||id===153||id===184||variant==='breeze'||variant==='cinders')))
   else await p.evaluate(()=>game.attack(ally,primary))
   let info=await step(id===118?0:1)
@@ -319,9 +350,11 @@ async function check(browser,width,height,id,variant){
     const piercing=[...crossing(110),...crossing(112)]
     const thunder=webgl?[[844,390,537,'wide'],[896,414,537,'echo']]:
       [[320,568,537,'wish'],[1280,720,537,'wide'],[390,844,537,'echo']]
-    const groups={THUNDER:thunder,PIERCING:piercing,DAJI:daji,OAK:oak,SLING:sling,PULSES:pulses,BLASTS:blasts,CAI_YAN:caiYan,SUN_BIN:sunBin,ANGELA:angela,QIAO:qiao,MELEE:swings,ARTHUR:swords,WUKONG:staff,KAIZER:blades}
+    const judgment=webgl?[[844,390,537,'judgment']]:
+      [[320,568,537,'push'],[320,568,537,'judgment'],[1280,720,537,'judgment']]
+    const groups={JUDGMENT:judgment,THUNDER:thunder,PIERCING:piercing,DAJI:daji,OAK:oak,SLING:sling,PULSES:pulses,BLASTS:blasts,CAI_YAN:caiYan,SUN_BIN:sunBin,ANGELA:angela,QIAO:qiao,MELEE:swings,ARTHUR:swords,WUKONG:staff,KAIZER:blades}
     const selected=Object.keys(groups).find(key=>process.env[key])
-    const cases=selected?groups[selected]:screens.concat(thunder,daji,oak,piercing,sling,blades,staff,swords,swings,qiao,angela,sunBin,caiYan,blasts,pulses)
+    const cases=selected?groups[selected]:screens.concat(judgment,thunder,daji,oak,piercing,sling,blades,staff,swords,swings,qiao,angela,sunBin,caiYan,blasts,pulses)
     for(const args of cases)await check(browser,...args)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

@@ -1,3 +1,4 @@
+import {releasedJudgment,judgmentZones,forecastJudgment} from './judgment-forecast.js'
 import {pendingThunder,thunderZones,thunderFlight} from './thunder-flight.js'
 import {sweepFeather,featherBack} from './garuda.js'
 import {advanceStrafeRound,barrageShape} from './luban.js'
@@ -44,7 +45,7 @@ const attached=(m,team)=>m?.dagger?.owner?.team===team&&!m.dagger.owner.retired
 export function pendingLaneSpells(g,team,m){
   return g.heroes.some(a=>releasedFan(a,team))||g.warnings.some(w=>releasedWind(w,team))||
     g.fireballs.some(p=>releasedFire(p,team))||g.cinders.some(c=>activeVortex(c,team))||
-    pendingThunder(g,team)||
+    pendingThunder(g,team)||g.judgments.some(p=>releasedJudgment(p,team))||
     g.feathers.some(p=>releasedFeather(p,team))||g.strafes.some(p=>friendly(p,team))||
     g.dajiShots.some(p=>releasedDaji(p,team))||g.oakBolts.some(p=>friendly(p,team))||
     attached(m,team)||g.daggers.some(p=>releasedShot(p,team))||
@@ -89,6 +90,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   const blasts=laneBlasts(g,team,seconds,zones,pulseAim?undefined:aim)
   const pulses=lanePulses(g,team,seconds,zones,pulseAim?aim:undefined)
   const include=(center,radius)=>zones.push({center,radius})
+  const orbs=judgmentZones(g,team,include)
   const notes=noteZones(g,team,seconds,include)
   const plan=timeZones(g,team,seconds,travel,include)
   const visible=g.units.filter(e=>{
@@ -115,7 +117,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     return units.filter(e=>enemyDistance(a,e,p,r,this.time)>=0)
   }}
   let tick
-  function hit(a,b,power,kind,{stun=0,burn=0,point=a,magic=true,basic=false,secondary=false,burst=false,freeze=false,mark,spell,seq}={}){
+  function hit(a,b,power,kind,{stun=0,burn=0,point=a,magic=true,basic=false,secondary=false,burst=false,freeze=false,mark,spell,seq,landing}={}){
     const at=frame.time,m=b.original
     if(b.invulnerable>at)return false
     if(!burst&&!basic&&!secondary&&b.shroud>at){
@@ -133,7 +135,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
       if(spell&&b.hp)captivate(b,at,spell.reduction)
       if(freeze)freezePrison(frame,b)
       if(!contacts.has(m))contacts.set(m,[])
-      contacts.get(m).push({a,tick,kind,power,point,magic,secondary,mark,spell,seq,freezeEnd:freeze?b.frozen:undefined})
+      contacts.get(m).push({a,tick,kind,power,point,magic,secondary,mark,spell,seq,landing,freezeEnd:freeze?b.frozen:undefined})
       if(!b.hp)clock?.explode(b,kind)
     }
     return true
@@ -169,7 +171,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   let strafes=rounds.map(p=>({...p,seen:visits(p.seen)}))
   const strafeHit=(_,a,b,roll,power)=>hit(a,b,power,'strafe',{basic:true,magic:false})
   const trackShots=thunder||darts.length||strafes.length||bolts.length||frame.dajiShots.length||
-    marked.length||daggers.length||pulses||blasts||notes.length||plan?.shots.length||plan?.carriers.length
+    marked.length||daggers.length||pulses||blasts||notes.length||orbs.length||plan?.shots.length||plan?.carriers.length
   const schedule=trackShots&&g.shots.length?shotSchedule(g,team,bodies):null
   const clock=plan&&timeFlight(plan,frame,bodies,hit,schedule)
   const chain=notes.length?noteFlight(g,notes,bodies,frame,hit):null
@@ -184,7 +186,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   for(tick=1;tick<=limit;tick++){
     frame.time=advanceTime(g.time,tick/tickRate)
     if(!thunder?.pending()&&!frame.daggers.length&&!frame.dajiShots.length&&!frame.oakBolts.length&&!darts.length&&!strafes.length&&
-      !chain?.flights.length&&!clock?.pending()&&frame.time>lastField&&
+      !orbs.length&&!chain?.flights.length&&!clock?.pending()&&frame.time>lastField&&
       !frame.fireballs.length&&!frame.cinders.length&&!throws.some(t=>t.caster.fan))break
     if(march&&tick>lead)march.step(tick-1)
     // Detonations run before new throws and before queued spells. An
@@ -211,6 +213,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
       advanceFan(frame,caster,1/tickRate)
     }
     thunder?.wave()
+    if(orbs.length)forecastJudgment(frame,orbs,hit)
     if(darts.length)darts=darts.filter(p=>sweepFeather(frame,p,1/tickRate))
     advanceFire(frame,1/tickRate)
     advanceDaji(frame,1/tickRate)

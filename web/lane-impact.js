@@ -88,8 +88,8 @@ export function laneContacts(g,u,m,d,t=g.time){
 }
 
 // Match.tick resolves each list in this order. Older shots win ties.
-const motion=0,queue=1,fan=2,wave=3,feather=4,fire=5,daji=6,note=7,timeShot=8,strafe=9,ordnance=10,oak=11,homing=12
-const spellOrder={sling:-1,echo:queue,wind:queue,fuse:queue,sun:queue,pulse:queue,fan,wave,feather,fire,daji,note,timeShot,strafe,ordnance,oak,homing}
+const motion=0,queue=1,fan=2,wave=3,judgment=4,feather=5,fire=6,daji=7,note=8,timeShot=9,strafe=10,ordnance=11,oak=12,homing=13
+const spellOrder={sling:-1,echo:queue,wind:queue,fuse:queue,sun:queue,pulse:queue,fan,wave,judgment,feather,fire,daji,note,timeShot,strafe,ordnance,oak,homing}
 function phase(u,contacts){
   if(!contacts.early)return homing
   switch(u.hero.id){
@@ -280,30 +280,40 @@ export function laneForecast(g,u,m,d,start=0,previews){
 }
 
 export const leavingRange='Minion leaving range'
-const checkReach=(u,m)=>m.kind==='minion'&&m.lane!=null&&meleeTiming[u.hero.id]&&
-  (m.speed>0||m.squad||m.vanguard||u.hero.id===538)
+const checkReach=(u,m,mayMove=false)=>m.kind==='minion'&&m.lane!=null&&meleeTiming[u.hero.id]&&
+  (m.speed>0||m.squad||m.vanguard||u.hero.id===538||mayMove)
 
 // A reserved tap needs normal reach up to windup. After that the weapon
 // gets the same grace distance as meleeReady. Contact resolves before
 // troops walk on the final tick. Dashes and special attacks have their
 // own movement and hit rules.
-export function minionReach(g,m,lead,start){
+export function minionReach(g,m,lead,start,previews){
   const u=g.player
-  if(!checkReach(u,m)||start>tickRate||u.chargeDash||u.sweepDash)return
+  if(!checkReach(u,m,g.judgments.length)||start>tickRate||u.chargeDash||u.sweepDash)return
   const at=advanceTime(g.time,start/tickRate)
   if(u.charge>at||u.empowered>at||u.slam>at||u.hero.id===538&&spearCount(u,at))return
   const end=start+ticks(impactDelay(u,m,at,dist(u,m)))
+  // A blast resolves before the player's next movement sample and
+  // even before a melee hit due on that same tick.
+  const pushes=g.judgments.length&&laneSpellContacts(g,u.team,end,previews).get(m)
+    ?.filter(h=>h.landing?.x!=null&&h.tick<=end)
+  if(!pushes?.length&&!checkReach(u,m))return
   const scene=marchPreview(g,[m],u.team,end-lead),body=scene.copies.get(m)
   if(!body)return
-  const path=lead?[m]:[]
+  function move(i){
+    if(i>=lead)scene.step(i)
+    if(pushes)for(const hit of pushes)if(hit.tick===i+1)Object.assign(body,hit.landing)
+  }
+  if(lead)move(0)
+  const path=lead?[{x:body.x,y:body.y}]:[]
   for(let i=lead;i<start;i++){
-    scene.step(i)
+    move(i)
     path.push({x:body.x,y:body.y})
   }
   const origin=tapPosition(g,m,at,lead,path)
   const inside=path.every(v=>dist(u,v)<=u.range)
   if(!origin&&!inside)return {escape:{x:body.x,y:body.y}}
-  for(let i=start;i<end;i++)scene.step(i)
+  for(let i=start;i<end;i++)move(i)
   const swing={reach:u.range}
   if(origin){
     // Ying keeps walking during her ordinary thrust. Count held input
@@ -325,7 +335,7 @@ function tapForecast(g,m,lead,previews){
   const start=deadline<=g.time+1e-8?lead:ticks(deadline-g.time)
   if(d>g.attackReach(u,g.time+start/tickRate))return {hp:m.hp,damage:0}
   const hit=laneForecast(g,u,m,d,start,previews)
-  if(hit.hp>0&&hit.hp<=hit.damage)hit.reach=minionReach(g,m,lead,start)
+  if(hit.hp>0&&hit.hp<=hit.damage)hit.reach=minionReach(g,m,lead,start,previews)
   return hit
 }
 
