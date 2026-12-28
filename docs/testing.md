@@ -225,6 +225,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Execute and Smite Aura previews, Ice Armor, Spikemail returns, Destiny, Sanctuary, vision and cooldown refunds | `node --test tests/finish-preview.test.js` and `node tests/finish-preview.cjs` |
 | Held Smite timing, allied Hunter pulses, Sling interception and detonation, pack movement, Primal Bond expiry and safe camp finishes | `node --test tests/hunt-forecast.test.js` and `node tests/hunt-forecast.cjs` |
 | Devara’s wave and Legacy bounces in the Smite guide, including the HP strip, KO warning, accessible countdown and release | `THUNDER=1 node tests/hunt-forecast.cjs` |
+| Cai Yan’s Earworm, intercepted shots, return visits, broken locks and camp resets in the Smite guide | `NOTE=1 node tests/hunt-forecast.cjs` and `node --test tests/hunt-forecast.test.js tests/piercing-farm.test.js tests/cai-yan.test.js tests/note-lead.test.js` |
 | Sun Bin’s Smite windows, intercepted bombs, early blasts, field collapse and separate HUD timers | `TIME=1 node tests/hunt-forecast.cjs` and `node --test tests/hunt-forecast.test.js tests/piercing-farm.test.js tests/sun-bin.test.js` |
 | Xiao Qiao’s outward and returning fan, Breeze scans, and selected meteors in the Smite guide | `QIAO=1 node tests/hunt-forecast.cjs` and `node --test tests/hunt-forecast.test.js tests/piercing-farm.test.js` |
 | Angela’s Fireballs, Burning and Cinders in the Smite guide, including the HP strip, KO warning, accessible countdown and release | `ANGELA=1 node tests/hunt-forecast.cjs` |

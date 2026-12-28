@@ -83,7 +83,7 @@ function pierceHit(g,p,v,wait,delay=wait(g,p,v)){
 }
 
 // Match.tick resolves attached daggers before new throws, then queued
-// fields and fuses, Fan, Wish, Feathers, Fire, Daji, time shots, Strafe, bombs and Oak Bolt.
+// fields and fuses, Fan, Wish, Feathers, Fire, Daji, notes, time shots, Strafe, bombs and Oak Bolt.
 // Read only committed sites. A future Air Support roll has no site yet.
 export function huntContacts(g,u,v,horizon,homing=[]){
   const hits=[],still=stationaryCamp(g,u,v)

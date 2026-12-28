@@ -1680,3 +1680,96 @@ test('a bot saves Smite for its own attached fuse only inside the safe half seco
   Object.assign(g.heroes.find(h=>h.team!==u.team),v.spawn)
   assert.equal(campFinishes(g,u,v),false)
 })
+
+function noteCast({buff='azure',hp=1750,angle=0,distance=6,side=0,own=false}={}){
+  const state=scene(own?184:167,1511,buff)
+  const {g,u,v}=state
+  const a=own?u:Object.assign(g.heroes[1],g.makeHero(heroes.find(h=>h.id===184),u.team,1))
+  const x=Math.cos(angle),y=Math.sin(angle)
+  Object.assign(a,{x:v.x-distance*x-side*y,y:v.y-distance*y+side*x,ranks:[1,1,1]})
+  v.hp=hp
+  assert.ok(g.cast(a,1,{x,y,distance}))
+  return {...state,a}
+}
+
+test('Earworm forecasts the released note without advancing the real chain or changing launch damage',()=>{
+  const {g,a,v,step,cue}=noteCast()
+  step(5)
+  assert.equal(cue().text,'150 HP to Smite')
+  step()
+  const n=g.notes[0],before={...n,trail:n.trail.slice(),visits:new Map(n.visits)}
+  a.magic=1000
+  const hint=cue()
+  assert.equal(hint.text,'Earworm → Smite · 0.3s')
+  assert.equal(hint.remaining,1534)
+  assert.deepEqual(cue(),hint)
+  assert.deepEqual(n,before)
+  assert.equal(v.hp,1750)
+  a.retired=true
+  assert.equal(cue().at,undefined)
+  a.retired=false
+  step(9)
+  assert.equal(v.hp,hint.remaining)
+  assert.equal(g.time,hint.at)
+  assert.equal(cue().text,'Smite now')
+})
+
+test('a soldier can intercept Earworm and a locked bounce cannot follow a replacement life',()=>{
+  const {g,v,step,cue}=noteCast()
+  const soldier=g.add(1,'minion',{x:v.x-3,y:v.y},1500,0,0)
+  step(6)
+  const hint=cue()
+  assert.equal(hint.reason,'Earworm bounce → Smite')
+  step(4)
+  assert.equal(g.notes[0].visits.get(soldier),1)
+  assert.equal(g.notes[0].target,v)
+  assert.equal(cue().at,hint.at)
+  v.life++
+  assert.equal(cue().at,undefined)
+  step(15)
+  assert.equal(v.hp,1750)
+  assert.equal(g.notes.length,0)
+})
+
+test('an Earworm return keeps its quarter damage and disappears if the relay is hidden',()=>{
+  const {g,v,step,cue}=noteCast({hp:1850})
+  const soldier=g.add(1,'minion',{x:v.x,y:v.y+2},1500,0,0)
+  step(6)
+  const hint=cue()
+  assert.equal(hint.reason,'Earworm repeat → Smite')
+  assert.equal(hint.remaining,1580)
+  step(9)
+  assert.equal(v.hp,1634)
+  assert.equal(cue().at,hint.at)
+  const visible=g.concealed.bind(g)
+  g.concealed=(e,t)=>e===soldier||visible(e,t)
+  assert.equal(cue().text,'34 HP to Smite')
+  g.concealed=visible
+  step(10)
+  assert.equal(g.notes[0].visits.get(v),1)
+  assert.equal(cue().remaining,1580)
+  step(10)
+  assert.equal(g.time,hint.at)
+  assert.equal(v.hp,hint.remaining)
+  assert.equal(cue().text,'Smite now')
+})
+
+test('no Earworm window when a chasing cheetah crosses the leash on the return tick',()=>{
+  const {g,v,step,cue}=noteCast({buff:'cheetah',angle:7*Math.PI/4,distance:8.5,side:1.375,hp:1850})
+  step(6)
+  for(let i=6;i<63;i++){
+    assert.equal(cue()?.at,undefined)
+    step()
+  }
+  assert.equal(g.notes.length,0)
+  assert.ok(v.returning&&v.hp>1600)
+})
+
+test('a lethal Earworm warns the player but a bot will not depend on a possible interception',()=>{
+  const {g,u,v,step,cue}=noteCast({hp:100,own:true})
+  step(6)
+  assert.equal(cue().reason,'Earworm KO')
+  assert.equal(campFinishes(g,u,v),false)
+  step(9)
+  assert.equal(v.hp,0)
+})

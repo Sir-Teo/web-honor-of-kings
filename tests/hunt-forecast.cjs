@@ -2,6 +2,7 @@ const assert=require('node:assert/strict')
 const launch=require('./launch-browser.cjs')
 const gesture=require('./skill-gesture.cjs')
 
+const note=process.env.NOTE==='1'
 const time=process.env.TIME==='1'
 const qiao=process.env.QIAO==='1'
 const angela=process.env.ANGELA==='1'
@@ -30,7 +31,7 @@ async function check(browser,width,height,canvas){
     // Load the allied portraits and rigs before casting.
     await page.route('**/game.js',async route=>{
       const response=await route.fetch()
-      const teams=[[167,time?118:qiao?106:angela?142:thunder?537:daji?109:169,174,110,112],[time?109:118,152,153,105,angela?109:142]]
+      const teams=[[167,note?184:time?118:qiao?106:angela?142:thunder?537:daji?109:169,174,110,112],[time?109:118,152,153,105,angela?109:142]]
       const body=(await response.text()).replace('matchTeams(pick,pool)',
         JSON.stringify(teams)+'.map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
       await route.fulfill({response,body})
@@ -60,7 +61,7 @@ async function check(browser,width,height,canvas){
       proto.fillText=function(text,x,y,...a){
         if(this.canvas.id==='overlay'&&this.textAlign==='left'&&text==='0.5s')
           timers.push({x,y,w:this.measureText(text).width})
-        if(this.canvas.id==='overlay'&&/HP to Smite|Hunter → Smite|Hunter KO|(?:Time Bomb|Bomb burst|Time Lapse|Lapse burst|Fan(?: return)?|Breeze|Meteor|Fireballs) (?:→|KO)|Cinders (?:→|KO)|Wish (?:→|KO)|Echo (?:→|KO)|Afterglow|Sling|Soul Impact →|Strike a Pose →|Heartbreaker (?:→|KO)|Oak Bolt|Feathers →|Strafe →|Smite now|Bond ends/.test(text))
+        if(this.canvas.id==='overlay'&&/HP to Smite|Hunter → Smite|Hunter KO|(?:Earworm(?: bounce| repeat)?|Time Bomb|Bomb burst|Time Lapse|Lapse burst|Fan(?: return)?|Breeze|Meteor|Fireballs) (?:→|KO)|Cinders (?:→|KO)|Wish (?:→|KO)|Echo (?:→|KO)|Afterglow|Sling|Soul Impact →|Strike a Pose →|Heartbreaker (?:→|KO)|Oak Bolt|Feathers →|Strafe →|Smite now|Bond ends/.test(text))
           labels.push({x,y,text,w:this.measureText(text).width+10})
         return fill.call(this,text,x,y,...a)
       }
@@ -112,6 +113,45 @@ async function check(browser,width,height,canvas){
       const description=await button.getAttribute('aria-description')
       assert.ok(description.includes(text),description)
       assert.match(description,/^Azure Golem · /)
+    }
+    if(note){
+      await page.evaluate(()=>{
+        const a=Object.assign(g.heroes[1],{x:v.x-6,y:v.y,ranks:[1,1,1]})
+        Object.assign(v,v.spawn,{hp:1750,aggro:null,moving:false})
+        if(!g.cast(a,1,{x:1,y:0,distance:6}))throw Error('Earworm')
+        step(5)
+      })
+      await down()
+      await cue('150 HP to Smite')
+      await page.evaluate(()=>step(1))
+      await cue('Earworm → Smite · 0.3s')
+      assert.equal(await page.evaluate(()=>incoming.length),1)
+      await page.evaluate(()=>{
+        window.relay=Object.assign(g.add(1,'minion',{x:v.x-3,y:v.y},1500,0,0),
+          {skin:'warrior1',lane:2,speed:0})
+        step(4)
+      })
+      await cue('Earworm bounce → Smite · 0.5s')
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/earworm-bounce-smite-'+width+'.png'})
+      await page.evaluate(()=>{v.hp=100})
+      await cue('Earworm bounce KO · 0.5s',false)
+      assert.equal(await page.evaluate(()=>incoming.length),0)
+      await page.evaluate(()=>{v.hp=1850;step(15)})
+      const first=await page.evaluate(()=>v.hp)
+      assert.ok(first>1600&&first<1850)
+      await page.evaluate(()=>step(15))
+      await cue('Earworm repeat → Smite · 0.4s')
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/earworm-repeat-smite-'+width+'.png'})
+      await page.evaluate(()=>step(11))
+      await cue('Earworm repeat → Smite · 0.03s')
+      await page.evaluate(()=>step(1))
+      await cue('Smite now',false)
+      assert.ok(await page.evaluate(first=>Math.abs(v.hp-(first-(1850-first)/4))<1e-8&&!incoming.length,first))
+      await up()
+      await page.waitForFunction(()=>!v.hp&&!labels.length&&u.commonReady>g.time)
+      assert.deepEqual(errors,[])
+      console.log(width,height,canvas?'Canvas':'WebGL','Earworm, bounce, repeat, KO warning and Smite release passed')
+      return
     }
     if(time){
       async function clearTimer(){

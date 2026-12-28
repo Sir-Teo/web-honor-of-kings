@@ -8,18 +8,17 @@ import {tickRate} from './match-clock.js'
 export const releasedNote=(g,n,team)=>!g.replay&&!n.drawing&&!n.u.retired&&n.u.team===team&&
   (!n.target||n.target.hp&&n.target.life===n.life&&!g.concealed(n.target,team))
 
-export function noteZones(g,team,seconds,zones){
-  const notes=g.notes.filter(n=>releasedNote(g,n,team))
-  for(const n of notes){
+export function noteZones(g,team,seconds,include){
+  return g.notes.filter(n=>{
+    if(!releasedNote(g,n,team))return false
     const first=n.target?0:Math.hypot(Math.min(n.left,seconds*noteSpeed)+n.front,n.width)
     // A competitor outside the remaining travel distance can still win
     // the next choice, preventing a bounce to a closer marching soldier.
-    zones.push({center:n,radius:first+seconds*bounceSpeed+bounceRadius})
-  }
-  return notes
+    return include(n,first+seconds*bounceSpeed+bounceRadius,n.u)
+  })
 }
 
-export function laneNotes(g,notes,bodies,frame,hit){
+export function noteFlight(g,notes,bodies,frame,hit,pack){
   // Copy the visits by identity. The real note's damage callback and
   // visual trail must never run during a HUD draw or a bot decision.
   const flights=[]
@@ -32,7 +31,8 @@ export function laneNotes(g,notes,bodies,frame,hit){
   }
   function land({time:at},n,b,elapsed,count){
     const e=b.original,rate=noteRate(count),power=n.damage*rate
-    if(e.kind==='minion')return hit(n.u,b,power,'note',{stun:noteStun*rate})
+    if(e.kind==='minion'||pack?.includes(b))
+      return hit(n.u,b,power,'note',{stun:noteStun*rate,repeat:!!count,bounce:n.contacts>0})
     // Heroes and monsters can also carry a return, die or stop the chain.
     if(b.invulnerable>at||b.shroud>at)return hit(n.u,b,power,'note')
     if(e.hero){

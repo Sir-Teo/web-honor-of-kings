@@ -11,7 +11,7 @@ import {freezePrison} from './zhaojun.js'
 import {pendingPulses,lanePulses} from './lane-pulses.js'
 import {frozenBonus} from './common.js'
 import {pendingBlasts,laneBlasts} from './lane-blasts.js'
-import {releasedNote,noteZones,laneNotes} from './lane-notes.js'
+import {releasedNote,noteZones,noteFlight} from './lane-notes.js'
 import {shotSchedule,advanceLaneShots} from './lane-projectiles.js'
 import {pendingTime,timeZones,timeFlight} from './lane-time.js'
 import {advanceFire,copyFlames,addBurning,cinderPulses} from './angela.js'
@@ -88,8 +88,9 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   const pulseAim=aim?.slot!=null
   const blasts=laneBlasts(g,team,seconds,zones,pulseAim?undefined:aim)
   const pulses=lanePulses(g,team,seconds,zones,pulseAim?aim:undefined)
-  const notes=noteZones(g,team,seconds,zones)
-  const plan=timeZones(g,team,seconds,travel,(center,radius)=>zones.push({center,radius}))
+  const include=(center,radius)=>zones.push({center,radius})
+  const notes=noteZones(g,team,seconds,include)
+  const plan=timeZones(g,team,seconds,travel,include)
   const visible=g.units.filter(e=>{
     if(!e.hp||e.team===team||e.retired||e.returning||e.kind==='base'||e.kind==='tower')return false
     const reach=travel(e)
@@ -171,7 +172,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     marked.length||daggers.length||pulses||blasts||notes.length||plan?.shots.length||plan?.carriers.length
   const schedule=trackShots&&g.shots.length?shotSchedule(g,team,bodies):null
   const clock=plan&&timeFlight(plan,frame,bodies,hit,schedule)
-  const chain=notes.length?laneNotes(g,notes,bodies,frame,hit):null
+  const chain=notes.length?noteFlight(g,notes,bodies,frame,hit):null
   const fields=winds.map(w=>({w,seen:visits(w.struck),last:impactTime(g.time,w.lastScan-g.time)}))
   const lastField=Math.max(...marked.map(b=>b.dagger.until),pulses?.last??0,blasts?.last??0,...fields.map(f=>f.last))
   const throws=fans.map(a=>copyFan(g,frame,a,bodies,(caster,b,power)=>
