@@ -524,6 +524,8 @@ Once **Oak Bolt** leaves Consort Yu’s bow, Last Hit tracks soldiers moving int
 
 Last Hit checks whether a marching soldier will enter or leave **Soul Impact** before the wave reaches it. **Strike a Pose** can stop a soldier in another spell’s path. Each **Heartbreaker** heart counts once it picks a target. The guide follows the heart as the soldier moves and applies Captivate to later hits.
 
+For **Split**, the white HP bar and Last Hit helmet account for soldiers walking into Gao’s opening cut. The shadow counts once it picks a soldier. If either hit will defeat your target before your attack lands, Last Hit can switch to another soldier. You can still choose a target manually.
+
 When an ally throws **Sling**, Last Hit checks which visible soldiers the dagger should reach before a hero stops it. It also checks when each attached mark will detonate. The helmet can switch to another soldier if either hit will finish your target first. A manual selection stays on the soldier you chose.
 
 For **Arrows of Gold** and **Winter Is Here**, Last Hit tracks each visible soldier’s next eligible pulse. A soldier entering late can take damage between hits on its neighbors. A blocked pulse spends that soldier’s turn. Last Hit also checks a released **Frigid Prison** and applies the freeze bonus to each of Wang Zhaojun’s icicles that lands during the freeze.

@@ -2338,3 +2338,160 @@ test('a bomb killing the interceptor on the impact tick lands after Shark Cannon
     assert.ok(Math.abs(expected-m.hp)<1e-7)
   }
 })
+
+function splitScene(){
+  const state=scene(153,169,6,1)
+  const {g,u,a}=state
+  a.ranks[0]=1
+  g.input.attackMode='minion'
+  state.cut=()=>assert.ok(g.cast(a,0,{x:1,y:0}))
+  state.hits=m=>laneSpellContacts(g,u.team,20).get(m)??[]
+  return state
+}
+
+test('the white bar, helmet, bot and tap leave a soldier doomed by Split, while hover wins',()=>{
+  const {g,u,m,other,cut,hits,step}=splitScene()
+  assert.equal(g.attackTarget(),m)
+  cut()
+  const field=g.queue.find(j=>j.fn.field?.kind==='split').fn.field
+  const seed=g.seed,cache=new Map()
+  assert.deepEqual(hits(m).map(h=>h.tick),[6])
+  assert.equal(lastHitHint(g,m,cache),false)
+  assert.equal(lastHitGuide(g,g.attackReach(),cache).unit,other)
+  assert.equal(g.attackTarget(),other)
+  assert.equal(lanePlan(g,u,m).target,other)
+  assert.equal(field.seen.size,0)
+  assert.equal(g.seed,seed)
+  g.input.hover=m
+  assert.equal(g.attackTarget(),m)
+  g.input.hover=null
+  g.attack(u,g.attackTarget())
+  step(5)
+  assert.equal(m.hp,36)
+  step()
+  assert.equal(m.hp,0)
+  step(12)
+  assert.equal(other.hp,0)
+  assert.equal(g.fx.filter(f=>f.lastHit).length,1)
+})
+
+test('the shadow does not spend a random roll and follows only its selected visible life',()=>{
+  const {g,u,a,m,other,cut,hits,step,forecast}=splitScene()
+  m.hp=460
+  const nearby=Object.assign(g.add(1,'minion',{x:a.x,y:a.y+1},3000,1,1),{lane:u.lane,speed:0})
+  cut()
+  const expected=forecast().hp
+  assert.ok(expected>0&&expected<100)
+  step(7)
+  assert.equal(m.hp,expected)
+  let rolls=0
+  g.sample=list=>{
+    if(list.includes(m)){rolls++;assert.ok(list.includes(nearby));return m}
+    return list.at(-1)
+  }
+  assert.equal(hits(m).length,0)
+  assert.ok(lastHitHint(g,m))
+  assert.equal(g.attackTarget(),m)
+  assert.equal(rolls,0)
+  step()
+  assert.equal(rolls,1)
+  assert.equal(hits(nearby).length,0)
+  assert.equal(lastHitHint(g,m),false)
+  assert.equal(g.attackTarget(),other)
+  assert.equal(lanePlan(g,u,m).target,other)
+  m.x=a.x+5
+  assert.deepEqual(hits(m).map(h=>h.tick),[5])
+  const concealed=g.concealed
+  g.concealed=e=>e===m
+  assert.equal(hits(m).length,0)
+  g.concealed=concealed
+  for(const [obj,key,val] of [[a,'life',a.life+1],[m,'life',m.life+1],[a,'retired',true],[a,'team',1],
+    [g,'replay',true],[m,'untargetableUntil',2],[m,'immune',2]]){
+    const old=obj[key]
+    obj[key]=val
+    assert.equal(hits(m).length,0,key)
+    obj[key]=old
+  }
+  step(5)
+  assert.equal(m.hp,0)
+})
+
+test('Split keeps the cast center and consumes one visit even through immunity',()=>{
+  for(const n of [6,8,11,12]){
+    const {g,a,m,cut,hits,step}=splitScene()
+    m.hp=4000
+    m.x=a.x+3.5
+    m.untargetableUntil=n/30
+    cut()
+    a.x-=5
+    const field=g.queue.find(j=>j.fn.field?.kind==='split').fn.field
+    assert.deepEqual(hits(m).map(h=>h.tick),n<12?[n]:[])
+    assert.ok(!field.seen.has(m))
+    m.immune=(n+1)/30
+    assert.equal(hits(m).length,0)
+    step(n)
+    assert.equal(field.seen.has(m),n<12)
+    assert.equal(m.hp,4000)
+    assert.equal(hits(m).filter(h=>h.tick<=11-n).length,0)
+  }
+})
+
+test('a delayed cut reads the soldier before it walks and spends a Sling mark on the copy only',()=>{
+  for(const toward of [true,false]){
+    const {g,u,a,m,cut,hits,step}=splitScene()
+    a.x=m.x
+    m.hp=3000
+    m.y=toward?54.3:53.2
+    const mark=m.dagger={owner:a,life:a.life,base:140,rate:.12,heal:20,until:3}
+    Object.assign(g.add(0,'minion',{x:m.x,y:m.y+(toward?-3:3)},4000,0,1),{lane:u.lane,speed:0})
+    m.speed=3.5
+    g.bot=(e,dt)=>{if(e===m)Match.prototype.bot.call(g,e,dt)}
+    cut()
+    const saved=m.y
+    const predicted=hits(m)
+    assert.equal(predicted.length,Number(toward))
+    assert.equal(m.y,saved)
+    assert.ok(!mark.triggered&&!m.stun)
+    for(let n=1;n<=11;n++){
+      step()
+      assert.equal(!!mark.triggered,toward&&n>=predicted[0].tick)
+    }
+    assert.equal(m.hp<3000,toward)
+  }
+})
+
+if(process.env.SPLIT_SWEEP==='1')test('visible Split contacts match each step across moving lanes and the final scan',()=>{
+  let checked=0
+  for(const offset of [0,2.8,3.4,3.5,3.51,3.9,4.3,4.6,5])for(const dir of [-1,1])
+    for(const speed of [0,1.8,3.5,4])for(const mode of ['plain','immune','mark','late','KO','block','delay']){
+      const {g,a,m,u,step}=scene(153,169,6,0)
+      a.ranks[0]=1
+      Object.assign(m,{hp:4000,y:50+offset,speed})
+      Object.assign(g.add(0,'minion',{x:m.x,y:m.y+dir*3},5000,0,1),{lane:m.lane,speed:0})
+      g.bot=(e,dt)=>{if(e===m)Match.prototype.bot.call(g,e,dt)}
+      if(mode==='immune')m.immune=.23
+      if(mode==='mark')m.dagger={owner:a,life:a.life,until:2,base:140,rate:.12,heal:10}
+      if(mode==='late')m.untargetableUntil=8/30
+      if(mode==='delay')m.untargetableUntil=11/30
+      if(mode==='block')m.invulnerable=.3
+      if(mode==='KO')m.hp=38
+      assert.ok(g.cast(a,0,{x:1,y:0}))
+      const live=[],records=[]
+      for(let n=0;n<16;n++){
+        const before=m.hp
+        const locked=g.queue.some(j=>j.fn.field?.kind==='shadow'&&j.fn.field.target===m)
+        const hits=laneSpellContacts(g,u.team,16-n).get(m)??[]
+        records.push([n,locked,hits.map(h=>n+h.tick)])
+        step()
+        if(m.hp<before)live.push(n+1)
+      }
+      for(const [n,locked,predicted] of records){
+        // The cut closes before tick 12. Only a confirmed follow-up
+        // is knowable at the time of each observation.
+        const expected=live.filter(i=>i>n&&(locked||i<=11))
+        assert.deepEqual(predicted,expected,[offset,dir,speed,mode,n].join(' '))
+      }
+      checked++
+    }
+  assert.equal(checked,504)
+})
