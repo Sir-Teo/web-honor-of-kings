@@ -176,13 +176,13 @@ export function attackHits(g,u,v,d,include,forecast){
 // Resolve each victim's shields and remaining health independently, even
 // when a weapon hit and a copied arrow land on the same enemy. Merge the
 // results by time before applying recovery or spending the shooter's shields.
-export function counterContacts(g,u,v,d){
-  const t=g.time,reflecting=e=>e.counterUntil>t
-  const {targets,plan}=attackHits(g,u,v,d,reflecting)
+export function counterContacts(g,u,v,d,forecast,observedAt=g.time){
+  const reflecting=e=>e.counterUntil>observedAt
+  const {targets,plan}=attackHits(g,u,v,d,reflecting,forecast)
   if(!Array.from(targets.keys()).some(reflecting))return []
   const contactsByTime=[]
   for(const [target,hits] of targets){
-    const until=!(target.counterUntil>t)?0:counterWitnessed(target,u.team)?target.counterUntil:Infinity
+    const until=!reflecting(target)?0:counterWitnessed(target,u.team)?target.counterUntil:Infinity
     const events=target.hero?projectSequence(g,target,hits):farmHits(g,target,hits)
     for(const event of events){
       if(!event.damage)continue

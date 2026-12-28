@@ -14,7 +14,11 @@ import {dist,recoveryRate} from './kits.js'
 import {canPetrify,iceArmorGrant,slingMark} from './contact-control.js'
 import {frozenBonus} from './common.js'
 import {advanceTime,tickRate} from './match-clock.js'
-import {canSpread,contactOrigin,counterContacts,spreadsWithoutContact} from './counter-contacts.js'
+import {tapPosition} from './attack-reach.js'
+import {nimbusLanding} from './wukong.js'
+import {rangedTiming} from './ranged.js'
+import {defensePath,movingContacts,positionAtHit} from './attack-forecast.js'
+import {canSpread,counterContacts,spreadsWithoutContact} from './counter-contacts.js'
 import {startDaybreak} from './daybreak.js'
 import {basicBlocked} from './strikes.js'
 import {iciclesReady} from './zhaojun.js'
@@ -25,23 +29,45 @@ import {sanctuaryReady} from './sanctuary.js'
 import {basicRecovery} from './lu-bu.js'
 import {outburstHeal} from './dian-wei.js'
 
-// Forecast a basic attack against visible, stationary targets. A blocked
+// Forecast a basic attack against visible targets. A blocked
 // main shot can still send a Volley copy or pierce into another enemy.
-export function counterRisk(g,u,v){
+export function counterRisk(g,u,v,tap=false){
   const t=g.time
   if(!u?.hero||!v?.hp||!u.hp||u.team===v.team||g.winner!=null||
      !basicReady(u,t)||g.practice?.guard.has(u)||u.teleportGuards)return
-  if(!(v.counterUntil>t)&&(!canSpread(u,t)||!g.heroes.some(h=>h.team!==u.team&&h.hp&&h.counterUntil>t)))return
+  if(!(v.counterUntil>t)){
+    const pending=tap&&u.hero.id===169&&u.multi>t
+    if(!pending&&!canSpread(u,t)||!g.heroes.some(h=>h.team!==u.team&&h.hp&&h.counterUntil>t))return
+  }
   // A later icicle can land when immunity expires between releases.
   const icicles=u.hero.id===152&&iciclesReady(u)
-  if((!icicles&&basicBlocked(u,v,t)||g.practice?.guard.has(v))&&!spreadsWithoutContact(u,t))return
-  const d=dist(u,v)
+  let d=dist(u,v)
   if(d>g.attackReach(u)||g.concealed(v,u.team))return
-  const normal=projectAttack(g,u,v,d)
-  if(u.hero.id!==174||u.nextBolt>t)return normal
+  // The HUD reads the field before the next input step. Idle swings
+  // already have a start tick and can still precede the defender's walk.
+  let path
+  if(u===g.player&&!g.botPlayer&&!g.replay&&rangedTiming[u.hero.id]){
+    const start=tap?advanceTime(t,1/tickRate):t
+    const motion=defensePath(g,u,g.settings.leadAim,start)
+    if(motion.tracks(v))path=motion
+    if(tap){
+      const origin=tapPosition(g,v,start)
+      if(!origin)return
+      u=origin===u?motion.actor:Object.assign(Object.create(motion.actor),origin)
+      d=dist(u,v)
+      // Keep sight and unwitnessed timers at the painted tick. An enemy
+      // about to leave stealth is still hidden when this warning is drawn.
+      g=Object.assign(Object.create(g),{time:start,player:u,concealed:g.concealed.bind(g)})
+    }
+  }
+  if((!icicles&&basicBlocked(u,v,t)||g.practice?.guard.has(v))&&!spreadsWithoutContact(u,g.time))return
+  const normal=projectAttack(g,u,v,d,path,t)
+  if(u.hero.id!==174||u.nextBolt>g.time)return normal
   // Dryad's Blessing can add a bolt. Evaluate both branches without
   // reading or advancing the random sequence. Only hold a certain KO.
-  const enhanced=projectAttack(g,Object.assign(Object.create(u),{nextBolt:t+5}),v,d)
+  const archer=Object.assign(Object.create(u),{nextBolt:t+5})
+  const scene=u===g.player?Object.assign(Object.create(g),{player:archer}):g
+  const enhanced=projectAttack(scene,archer,v,d,path,t)
   return combinedRisk(normal,enhanced)
 }
 
@@ -85,10 +111,16 @@ function projectGrowth(g,u,returns,kills){
   }
 }
 
-function projectAttack(g,u,v,d){
+function projectAttack(g,u,v,d,path,observedAt){
   const t=g.time,returns=[],benefits=[],kills=[]
   let first=true,granted=false,source,drain,pass
-  for(const {hit,target,origin,reflect,hpLoss,hp} of counterContacts(g,u,v,d)){
+  const forecast=path&&movingContacts(g,u,v,v,path)
+  let landings
+  for(const {hit,target,origin,reflect,hpLoss,hp} of counterContacts(g,u,v,d,forecast,observedAt)){
+    // The first damaging contact interrupts Nimbus even if a shield
+    // absorbs the entire hit. Later returns use the same landing.
+    if(path&&target.nimbus&&!landings?.has(target))
+      (landings??=new Map()).set(target,nimbusLanding(path.clock,target,hit.at))
     let restored=0,light
     const saved=!hp&&target.hero&&curtainReady(target,hit.at)
     if(!hp&&!saved&&!sanctuaryReady(target,hit.at))kills.push({at:hit.at,target})
@@ -117,7 +149,8 @@ function projectAttack(g,u,v,d){
     }
     if(restored||light)benefits.push({at:hit.at,restored,light})
     if(!dealt||!reflect)continue
-    const distance=dist(origin??contactOrigin(g,u,v,hit.at)??u,target)
+    const position=landings?.get(target)??forecast?.point?.(target,hit.at)??target
+    const distance=dist(origin??positionAtHit(g,u,v,hit.at)??u,position)
     returns.push({at:advanceTime(hit.at,1/tickRate),u:target,pure:true,secondary:true,
       power:reflectedDamage(dealt,distance),source:hit.source})
   }
@@ -226,7 +259,7 @@ export function unsafeDaybreak(g,u,v){
 export function counterWarning(g,selected){
   if(g.replay||g.botPlayer||g.winner!=null||g.settings.shotWarnings===false||!g.player.hp||
      g.input.aiming||g.input.preview||g.input.cancel||!g.heroes.some(v=>v.counterUntil>g.time&&v.team!==g.player.team))return
-  return counterSummary(counterRisk(g,g.player,selected||g.attackTarget()))
+  return counterSummary(counterRisk(g,g.player,selected||g.attackTarget(),true))
 }
 
 export function counterSummary(risk){

@@ -66,7 +66,6 @@ async function check(browser,width,height){
     await p.waitForFunction(()=>window.warning?.text.endsWith(' HP · Sunpool'))
     const shown=await p.evaluate(()=>warning)
     assert.ok(shown.left>0&&shown.right<width&&shown.bottom<height)
-    const amount=Number(shown.text.match(/~(\d+)/)[1])
     if(!touch){
       // Last Hit has no minion nearby. The portrait remains selected, but
       // that hero cannot trigger a reflected hit from this command.
@@ -76,7 +75,24 @@ async function check(browser,width,height){
       await p.keyboard.up('z')
       await p.waitForFunction(()=>window.warning?.text.endsWith(' HP · Sunpool'))
     }
-    await p.evaluate(()=>game.player.hp=3)
+    // Start outside Sunpool. A runner can still reach its radius before
+    // impact, and a turn away should clear the warning immediately.
+    await p.evaluate(()=>{
+      const v=game.lockedHero()
+      Object.assign(game.player,{x:46,y:50,hp:3})
+      Object.assign(v,{x:52,y:50})
+      Object.assign(wearer,{x:52,y:55})
+      wearer.observed={x:52,y:55,life:wearer.life,at:game.time,dx:0,dy:-1,speed:4.5}
+      game.settings.leadAim=false
+      game.walkSpeed=()=>4.5
+      game.bot=e=>{if(e===wearer)game.walk(e,{x:0,y:-1},1/30)}
+    })
+    await p.waitForFunction(()=>!window.warning)
+    await p.evaluate(()=>game.settings.leadAim=true)
+    await p.waitForFunction(()=>window.warning?.text==='Reflect · Self KO · Sunpool')
+    await p.evaluate(()=>wearer.observed.dy=1)
+    await p.waitForFunction(()=>!window.warning)
+    await p.evaluate(()=>wearer.observed.dy=-1)
     await p.waitForFunction(()=>window.warning?.text==='Reflect · Self KO · Sunpool')
     if(process.env.CAPTURE)await p.screenshot({path:'.work/reflect-spread-'+width+'.jpg'})
     assert.ok(await p.evaluate(()=>{
@@ -87,16 +103,19 @@ async function check(browser,width,height){
     await p.waitForFunction(()=>!window.warning)
     await p.evaluate(()=>{wearer.hiddenUntil=0;wearer.revealed=130;game.player.hp=game.player.max})
     await p.waitForFunction(()=>window.warning?.text.endsWith(' HP · Sunpool'))
+    const amount=await p.evaluate(()=>Number(warning.text.match(/~(\d+)/)[1]))
     const hpLost=await p.evaluate(()=>{
       const u=game.player,before=u.hp
-      game.playerActions(1/30)
       game.settings.autoAttack=false
+      Object.assign(game.input,{attack:true,attackPressed:true,attackMode:'basic'})
+      step()
+      Object.assign(game.input,{attack:false,attackPressed:false,attackMode:null})
       for(let i=0;i<21;i++)step()
       return Math.round(before-u.hp)
     })
     assert.equal(hpLost,amount)
     assert.deepEqual(errors,[])
-    console.log(width,height,canvas?'Canvas':'WebGL','Sunpool warning, auto hold, stealth and returned HP OK')
+    console.log(width,height,canvas?'Canvas':'WebGL','Moving Sunpool warning, auto hold, stealth and returned HP OK')
   }catch(e){
     if(process.env.CAPTURE)await p.screenshot({path:'.work/spread-error'+width+'.jpg'})
     throw e

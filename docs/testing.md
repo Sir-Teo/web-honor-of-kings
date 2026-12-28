@@ -321,7 +321,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Daybreak reach, Sunpool targets on Nimbus crossings and landing ticks, bot openings and replay seeking | `node --test tests/daybreak.test.js tests/sunpool-preview.test.js`, `node tests/daybreak.cjs`, `node tests/attack-move.cjs` |
 | Item cooldowns, Maim and slow timers, desktop and phone healing previews, replay seeking | `node --test tests/item-deadlines.test.js`, `node tests/item-healing.cjs` (development server) |
 | Traceless healing, visibility under Shattered Ice, early expiry and replay seeking | `node --test tests/traceless.test.js`, `node tests/traceless.cjs` |
-| Multi-target reflection, weapon contacts, automatic holds and visible warnings in 5v5 | `node --test tests/counter-spread.test.js`, `node tests/counter-spread.cjs` (development server) |
+| Multi-target reflection, walking and flying targets, weapon contacts, automatic holds and visible warnings in 5v5 | `node --test tests/counter-spread.test.js`, `node tests/counter-spread.cjs` (development server) |
 | Spikemail return damage, lethal attack holds, vision, replay and Practice drill | `node --test tests/countersiege.test.js`, `node tests/countersiege.cjs` |
 | Phantom pulse timing, shield payments, bot escapes, replay seeking and the Practice hit log | `node --test tests/phantom.test.js`, `node tests/phantom.cjs`, `node tests/defensive-actives.cjs` |
 | Pure Sky and Sky Dome activation, visibility, item swaps, kill refresh and replay seeking | `node --test tests/sky.test.js`, `node tests/sky.cjs`, `node tests/moon-guard.cjs` |

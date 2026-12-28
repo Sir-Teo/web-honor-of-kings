@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {purchase,indexOf} from '../web/equipment.js'
+import {rideNimbus} from '../web/wukong.js'
 import {startCountersiege} from '../web/countersiege.js'
 import {counterRisk,counterWarning,unsafeCounter,unsafeDaybreak} from '../web/counter-risk.js'
 import {useActive} from '../web/active-items.js'
@@ -27,7 +28,7 @@ function setup(id=169,item=1156){
 
 // Accumulate actual reflected HP separately from level-up health, drains
 // and other recovery. Let the real projectiles, hooks and queue all run.
-function fire(g,u,v){
+function fire(g,u,v,tap=false){
   const hurt=g.hurt.bind(g)
   let returned=0
   g.hurt=(actor,target,...args)=>{
@@ -37,8 +38,13 @@ function fire(g,u,v){
     return value
   }
   g.sample=()=>false
-  g.attack(u,v)
-  for(let n=0;n<35;n++)g.tick(1/30)
+  if(tap){
+    g.lockTarget(v)
+    Object.assign(g.input,{attack:true,attackPressed:true,attackMode:'basic'})
+    g.tick(1/30)
+    Object.assign(g.input,{attack:false,attackPressed:false,attackMode:null})
+  }else g.attack(u,v)
+  for(let n=0;n<40;n++)g.tick(1/30)
   return returned
 }
 
@@ -100,7 +106,13 @@ test('secondary vision and witnessed deadlines never disclose hidden Countersieg
   assert.equal(counterWarning(g,v),undefined)
   a.counterSeenAt=null
   assert.match(counterWarning(g,v),/Sunpool/)
+  const deadline=a.counterUntil
+  a.counterUntil=1/30
+  assert.match(counterWarning(g,v),/Sunpool/)
+  a.counterUntil=deadline
   a.revealed=0
+  a.hiddenUntil=1/30
+  assert.equal(counterWarning(g,v),undefined)
   a.hiddenUntil=2
   assert.equal(counterWarning(g,v),undefined)
   assert.equal(unsafeCounter(g,u,v),false)
@@ -288,5 +300,120 @@ test('icicles count a late direct reflection and respect the expiry tick of Coun
     const risk=counterRisk(g,u,v)
     assert.equal(!!risk,active)
     near(risk?.loss??0,fire(g,u,v))
+  }
+})
+
+function crossing(id,y=55,dir=-1){
+  const {g,u,v,a,b}=setup(id,null)
+  a.hp=b.hp=0
+  g.settings.leadAim=true
+  Object.assign(u,{x:46,y:50,nextShop:Infinity,baseSpeed:0,combatUntil:10,shield:0})
+  Object.assign(v,{hero:hero(167),x:52,y,nextShop:Infinity})
+  v.observed={x:v.x,y,life:v.life,at:0,dx:0,dy:dir,speed:4.5}
+  g.walkSpeed=()=>4.5
+  g.bot=e=>{if(e===v)g.walk(v,{x:0,y:dir},1/30)}
+  const m=g.add(1,'minion',{x:52,y:50},2000,1,1)
+  Object.assign(m,{speed:0,stun:6})
+  startCountersiege(g,v)
+  return {g,u,v,m}
+}
+
+test('a visible runner entering Sunpool can stop automatic last hits even with warnings off',()=>{
+  const {g,u,v,m}=crossing(109)
+  Object.assign(u,{sunpool:true,daybreakUntil:5,hp:3})
+  g.settings.leadAim=false
+  assert.equal(counterWarning(g,m),undefined)
+  g.settings.leadAim=true
+  assert.equal(counterWarning(g,m),'Reflect · Self KO · Sunpool')
+  v.revealed=0
+  v.hiddenUntil=3
+  assert.equal(counterWarning(g,m),undefined)
+  v.hiddenUntil=0
+  v.revealed=10
+  g.settings.shotWarnings=false
+  assert.equal(counterWarning(g,m),undefined)
+  assert.ok(unsafeCounter(g,u,m))
+  assert.equal(fire(g,u,m,true),3)
+})
+
+test('a runner leaving Sunpool clears a stale reflection warning before launch',()=>{
+  const {g,u,m}=crossing(109,53,1)
+  Object.assign(u,{sunpool:true,daybreakUntil:5})
+  g.settings.leadAim=false
+  assert.match(counterWarning(g,m),/Sunpool/)
+  g.settings.leadAim=true
+  assert.equal(counterWarning(g,m),undefined)
+  assert.equal(fire(g,u,m,true),0)
+})
+
+test('moving bystanders reflect from the actual splash, copy or piercing impact',()=>{
+  for(const [id,source,load] of [
+    [109,'Spark',{weapons:new Set([1135]),sparks:2}],
+    [109,'Frostscar',{weapons:new Set([13310]),master:{scar:true,until:5}}],
+    [169,'Volley',{multi:5,chastise:3,chastiseUntil:5}],
+    [110,'Feathers',{}],
+    [112,'Strafe',{barrage:true}]
+  ])for(const tap of [false,true]){
+    const {g,u,m}=crossing(id,id===110?53:55)
+    Object.assign(u,load)
+    const risk=counterRisk(g,u,m,tap)
+    assert.equal(risk?.source,source)
+    near(risk.loss,fire(g,u,m,tap))
+  }
+})
+
+test('a grounded Nimbus rider reflects later bolts from the landing even with lead off',()=>{
+  for(const tap of [false,true])for(const shield of [0,100]){
+    const {g,u,v}=crossing(174,52)
+    g.bot=()=>{}
+    g.settings.leadAim=false
+    u.nextBolt=3
+    Object.assign(v,{x:49,recall:6,shield,shieldUntil:5})
+    rideNimbus(v,-.5)
+    const flight=structuredClone(v.nimbus)
+    const risk=counterRisk(g,u,v,tap)
+    assert.ok(risk.loss>0)
+    assert.deepEqual(v.nimbus,flight)
+    near(risk.loss,fire(g,u,v,tap))
+    assert.equal(v.nimbus,null)
+  }
+})
+
+test('icicles and double shots measure distance again on each hit against a runner',()=>{
+  for(const id of [152,174]){
+    const {g,u,v}=crossing(id,52)
+    if(id===152)u.hits=2
+    else u.nextBolt=3
+    const risk=counterRisk(g,u,v)
+    assert.ok(risk.loss>0)
+    near(risk.loss,fire(g,u,v))
+  }
+})
+
+test('a tap accounts for the first steering step and the walk after release without moving the live hero',()=>{
+  for(const id of [109,110,112,169,174])for(const [x,y] of [[1,0],[-1,0],[0,1]]){
+    const {g,u,v}=crossing(id,52)
+    if(id===112)u.barrage=true
+    if(id===174)u.nextBolt=3
+    Object.assign(g.input.move,{x,y})
+    const risk=counterRisk(g,u,v,true)
+    assert.deepEqual([u.x,u.y],[46,50])
+    near(risk?.loss??0,fire(g,u,v,true))
+  }
+})
+
+test('the next input tick counts an incoming third stack without consuming it in the HUD',()=>{
+  for(const [distance,ready] of [[7.2,true],[7.21,false]]){
+    const {g,u,v,m}=crossing(169,52)
+    g.bot=()=>{}
+    v.observed=null
+    Object.assign(u,{baseSpeed:200,multi:5,chastise:2,chastiseUntil:5,next:0})
+    m.x=u.x+distance
+    g.attack(u,m)
+    for(let i=0;i<10;i++)g.tick(1/30)
+    const risk=counterRisk(g,u,m,true)
+    assert.equal(risk?.source,ready?'Volley':undefined)
+    assert.equal(u.chastise,2)
+    near(risk?.loss??0,fire(g,u,m,true))
   }
 })

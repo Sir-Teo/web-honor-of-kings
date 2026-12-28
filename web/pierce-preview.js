@@ -1,14 +1,14 @@
 import {nextSwing} from './heroes.js'
 import {attackRate,basicDeadline} from './attack-speed.js'
-import {advanceTime,impactTime,tickRate} from './match-clock.js'
+import {impactTime,tickRate} from './match-clock.js'
 import {leapFacing} from './dian-wei.js'
 import {featherBox,featherOrigin,featherCovers,featherImpact,featherReach,featherSpeed,featherBack,featherDepth} from './garuda.js'
 import {barrageReady,barrageRounds,barrageShape,canStrafe,strafeImpact,strafePath,strafeCovers} from './luban.js'
-import {maxStrideSpeed,stridePositions,sweepFrames,walkPending} from './stride.js'
+import {maxStrideSpeed,stridePositions,sweepFrames} from './stride.js'
 import {dist} from './kits.js'
 import {enemyDistance} from './targeting.js'
 import {basicBlocked} from './strikes.js'
-import {advanceNimbus,copyNimbus,endRecall,recallTick} from './wukong.js'
+import {ridePath} from './wukong.js'
 
 // The tap ring normally lasts 350 ms. Keep the committed bearing for
 // the rest of that attack, including a released round after interruption.
@@ -82,31 +82,6 @@ export function piercePreview(g,u,v,strike,hidden){
   if(!Number.isFinite(start)||!strike&&u.hero.id===112&&!barrageReady(u,start))return
   const point=g.settings?.leadAim&&stridePositions(g,u)
   return pierceAt(g,u,v,start,point,{strike,hidden})
-}
-
-// Cache each position before movement. A damaging round grounds the
-// rider before later rounds, including when the hit is over a wall.
-function ridePath(g,e){
-  const body={x:e.x,y:e.y},points=[e],until=recallTick(e,g.time)
-  const pending=walkPending(g,e)?1:0
-  copyNimbus(body,e)
-  let landed
-  function before(at){
-    if(landed&&at>=landed.at)return landed.p
-    if(at>until)return e.spawn
-    const n=Math.round((at-g.time)*tickRate)-1+pending
-    while(points.length<=n){
-      advanceNimbus(body,advanceTime(g.time,(points.length-pending)/tickRate))
-      points.push({x:body.x,y:body.y})
-    }
-    return points[Math.max(0,n)]
-  }
-  function ground(at){
-    if(landed)return
-    endRecall(body)
-    landed={at,p:{x:body.x,y:body.y}}
-  }
-  return {before,ground,away:at=>!landed&&at>until}
 }
 
 // The defense preview already has a windup clock and a shared path

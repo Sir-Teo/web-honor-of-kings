@@ -394,3 +394,37 @@ export function endRecall(u){
   }
   u.recall=0
 }
+
+// Cache each position before movement. A damaging round grounds the
+// rider before later rounds, including when the hit is over a wall.
+export function ridePath(g,e){
+  const body={x:e.x,y:e.y},points=[e],until=recallTick(e,g.time)
+  const pending=walkPending(g,e)?1:0
+  copyNimbus(body,e)
+  let landed
+  function before(at){
+    if(landed&&at>=landed.at)return landed.p
+    if(at>until)return e.spawn
+    const n=Math.round((at-g.time)*tickRate)-1+pending
+    while(points.length<=n){
+      advanceNimbus(body,advanceTime(g.time,(points.length-pending)/tickRate))
+      points.push({x:body.x,y:body.y})
+    }
+    return points[Math.max(0,n)]
+  }
+  function ground(at){
+    if(landed)return
+    endRecall(body)
+    landed={at,p:{x:body.x,y:body.y}}
+  }
+  return {before,ground,away:at=>!landed&&at>until}
+}
+
+// Reflection uses the position after the hit interrupted recall. Trace
+// only as far as this contact to preserve the last safe point over a wall.
+export function nimbusLanding(g,e,at){
+  const path=ridePath(g,e)
+  path.before(at)
+  path.ground(at)
+  return path.before(at)
+}
