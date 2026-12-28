@@ -1,14 +1,14 @@
 import {coversStrike} from './strike-shapes.js'
 import {controlDuration} from './boots.js'
 import {sampleCharge} from './charge-path.js'
-import {advanceTime} from './match-clock.js'
+import {advanceTime,tickRate} from './match-clock.js'
 import {contact} from './impact-audio.js'
 import {basicHit} from './weapons.js'
 import {criticalStep,criticalMultiplier} from './attack-limits.js'
 import {restore,shieldTotal} from './kits.js'
 import {startStar,interruptStar,burnDamage} from './starburn.js'
 import {markLaunch} from './control.js'
-import {beginSweep} from './dash-sweep.js'
+import {beginSweep,sweepPoint} from './dash-sweep.js'
 import {moonslash,chargeLevel,chase,cloudProgress,cloudSplit,cloudStrips,sweep,spin,sweepArea,inStrip,wildfireSweep,peaceTiming,thrustTiming,fireTiming} from './ying-timing.js'
 
 export const spearDamage=(rank,bonus)=>180+36*rank+.6*bonus
@@ -188,6 +188,32 @@ export function castYing(g,u,i,{start,v,hit,repeat}){
   roaringSun(g,u,start,v,hit,main,rank,bonus)
 }
 
+// The landing can slide along terrain. Both strips use the resulting
+// heading, including the wider slash that stays behind after landing.
+export function cloudSweep(start,to,v,damage,strength,rank){
+  const length=Math.hypot(to.x-start.x,to.y-start.y)
+  const dir=length?{x:(to.x-start.x)/length,y:(to.y-start.y)/length}:v
+  return {length,v:dir,split:cloudSplit(length),previous:0,progress:cloudProgress,
+    power:damage*(1+strength),slow:.15+.03*rank}
+}
+
+// The transition from trail to slash can produce two boxes on one
+// tick. Test both against the same pre-walk position and hit only once.
+export function cloudFrames(t,d,stun,wait=0){
+  const frames=[],start=d.wave.start,end=start+chase.active,landed=t>=d.end-1e-8
+  let previous=d.previous
+  for(let n=wait+1;;n++){
+    const at=advanceTime(t,n/tickRate)
+    if(stun>at||at>=end-1e-8)break
+    const point=landed?d.wave.end:sweepPoint(d,at)
+    const {travel,trail,slash}=cloudStrips(d,previous,point,at-start)
+    if(trail)frames.push({at,n,point,...trail})
+    if(slash)frames.push({at,n,point,...slash})
+    previous=travel
+  }
+  return frames
+}
+
 function cloudchaser(g,u,start,v,hit,damage,rank){
   const t=g.time
   const strength=chargeLevel(u,t),distance=cloudReach(u,t)
@@ -197,22 +223,16 @@ function cloudchaser(g,u,start,v,hit,damage,rank){
   const wave=spear(g,'rush',start,start,chase.active,chase.trail.width)
   beginSweep(u,wave,v,distance,chase.travel)
   const dash=u.sweepDash
-  dash.progress=cloudProgress
-  const seen=dash.seen
-  dash.power=damage*(1+strength)
+  Object.assign(dash,cloudSweep(start,dash.to,v,damage,strength,rank))
+  const {seen,v:dir}=dash
   const strike=e=>{
     if(seen.has(e)||building(e))return
     seen.add(e)
     if(hit(e,0,0,0,false,dash.power)&&!(e.indomitable>g.time)){
       e.featherSlow=g.time+controlDuration(e,g.time)
-      e.featherRate=.15+.03*rank
+      e.featherRate=dash.slow
     }
   }
-  // The rear box travels with the body, then switches to a forward slash.
-  // Sweep the space between samples, including the fraction before the switch.
-  const length=Math.hypot(dash.to.x-start.x,dash.to.y-start.y)
-  const dir=length?{x:(dash.to.x-start.x)/length,y:(dash.to.y-start.y)/length}:v
-  Object.assign(dash,{length,v:dir,split:cloudSplit(length),previous:0})
   u.cloudStrike=dash
   function check(){
     const age=g.time-t

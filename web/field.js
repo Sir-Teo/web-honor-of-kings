@@ -2,6 +2,7 @@ import {insideBlast} from './ground-steering.js'
 import {guidedBlast,flashTooLate,blastLabel} from './blast-danger.js'
 import {blastPreview,blastGuide} from './blast-aim.js'
 import {ramGuide} from './ram-aim.js'
+import {cloudGuide} from './cloud-aim.js'
 import {thunderGuide} from './thunder-aim.js'
 import {drawSweep} from './sweep-aim.js'
 import {tremorLabel} from './tremor-danger.js'
@@ -2599,7 +2600,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const blastAim=!impact?mechAim??volleyGuide(game,hidden,flashPoint)??blastGuide(game,hidden,blastPlan,flashPoint):undefined
     const spinAim=blastAim?.plan.spec===hurricaneHammer?blastAim:smashPlan?undefined:mechAim
     const sweepAim=impact?undefined:player.hero.id===105?ramGuide(game,hidden):
-      player.hero.id===537?thunderGuide(game,hidden):undefined
+      player.hero.id===537?thunderGuide(game,hidden):player.hero.id===538?cloudGuide(game,hidden):undefined
     const tremor=!impact&&player.hero.id===105?tremorGuide(game,hidden,jumpPlan,flashPoint):undefined
     const magma=!sweepAim&&!impact&&player.hero.id===105?magmaGuide(game,hidden,slamPlan):undefined
     const whirl=whirlAim(game,hidden),rotations=whirlTimers(game,hidden,flashPoint,strikeTimer)
@@ -2875,7 +2876,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       ring(x,y,width*s,'#ffb948',2)
       if(inner)ring(x,y,inner*s,'#ffdf94',1.5)
     }
-    if(sweepAim)drawSweep(ctx,screen,s,aspect,sweepAim,drawAim)
+    if(sweepAim&&player.hero.id!==538)drawSweep(ctx,screen,s,aspect,sweepAim,drawAim)
+    if(player.hero.id===538&&sweepAim?.plan?.queued){
+      const {origin,to,dash}=sweepAim.plan
+      drawAim(ctx,screen(origin),s,aspect,{...cloudShape(dash.length),landing:to},dash.v,origin)
+    }
     if(tempest)drawTempest(ctx,screen,s,aspect,tempest,drawAim)
     if(echo)drawEchoGuide(ctx,screen,ring,s,aspect,echo)
     const groundAim=aim&&!impact&&!game.input.cancel&&!game.input.castError&&
@@ -4181,15 +4186,15 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           spec={...spec,reach:reach-tempestDistance+Math.hypot(path.end.x-player.x,path.end.y-player.y),width}
         }
       }
-      // A second Thunderblaze begins where the first dash will stop.
-      const launch=charge?.origin||whirl?.origin||brand?.origin||(player.hero.id===537||player.hero.id===167)&&path?.origin||player
+      // A buffered dash can begin at the landing of the current move.
+      const launch=charge?.origin||whirl?.origin||brand?.origin||(player.hero.id===537||player.hero.id===167||player.hero.id===538)&&path?.origin||player
       if(path){
         if(launch!==player&&dist(launch,player)>.1)ring(...screen(launch),s*.65,'#9defff',2)
         const length=Math.hypot(path.end.x-launch.x,path.end.y-launch.y)
         if(spec.trail)spec=cloudShape(length)
         if(spec===starShape)spec={...spec,reach:length+starburn.pass.hi-starburn.reach}
         spec={...spec,landing:path.end,sweep:path.sweep}
-        if(player.hero.id===538&&length)direction={x:(path.end.x-player.x)/length,y:(path.end.y-player.y)/length}
+        if(player.hero.id===538&&length)direction={x:(path.end.x-launch.x)/length,y:(path.end.y-launch.y)/length}
         if(spec.kind==='dash'||path.v||player.hero.id===105){
           spec.reach=length
           if(length)direction={x:(path.end.x-launch.x)/length,y:(path.end.y-launch.y)/length}
@@ -4278,7 +4283,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         if(vaultHit?.label)groundLabel(e,vaultHit.label,vaultHit.blocked?'#ffab94':'#ffe087',2*s)
       }
       const flameGuide=flame&&(blink||flame.spec===spec)
-      if(!sweepAim&&!tempest&&!flameGuide&&(!clock||clock.shot)&&!indicator&&spec.kind!=='sector'&&spec.kind!=='area'&&spec.kind!=='box')
+      if((!sweepAim||player.hero.id===538)&&!tempest&&!flameGuide&&(!clock||clock.shot)&&!indicator&&spec.kind!=='sector'&&spec.kind!=='area'&&spec.kind!=='box')
         drawAim(ctx,screen(launch),s,aspect,pierce?.spec===spec?pierce.guide:spec,direction,launch,!!indicator)
       healingAim=healAim(game,spec)
       if(healingAim){

@@ -31,10 +31,12 @@ function contact(g,v,frames,points,hit,point,preceding){
       }else if(!event.hpLoss)result='Shielded'
     }
   }
+  const slow=hit.slow&&remaining>0&&event&&!event.blocked&&!event.controlImmune&&!(v.indomitable>at)
+    ?Math.round(hit.slow*100):0
   const outcome=result||'−'+Math.round(event.hpLoss)+' HP'
   const label=launch?'Launch · '+outcome:outcome
   const color=result==='KO'?'#ffab98':launch?'#ffda72':result?'#b5d9ec':'#9ffff7'
-  return {target:v,point,at,launch,label,color,remaining,absorbed,blocked:event?.blocked}
+  return {target:v,point,at,launch,slow,label,color,remaining,absorbed,blocked:event?.blocked}
 }
 
 function readout(g,contacts,priority){
@@ -50,7 +52,7 @@ function readout(g,contacts,priority){
   const hint=timing+(extra?' · +'+extra+(extra===1?' hero':' heroes'):'')
   const details=(focus.target.hero?heroes:[focus,...heroes]).map(b=>{
     const v=b.target
-    return (v.hero?.name??(v.kind==='minion'?'Minion':v.boss?'Boss':'Monster'))+' · '+b.label
+    return (v.hero?.name??(v.kind==='minion'?'Minion':v.boss?'Boss':'Monster'))+' · '+b.label+(b.slow?' · Slow '+b.slow+'%':'')
   })
   return {hint,description:[hint,...details].join(' · ')}
 }
@@ -58,7 +60,7 @@ function readout(g,contacts,priority){
 // For every visible target, test the position just before each sweep.
 // A unit can step into the rear of the box on its last stationary tick.
 export function sweepGuide(g,hidden,{plan,frames,dash,origin,reach,hitAt,preceding}){
-  const {player:u,input:i}=g,ticks=frames.length-1
+  const {player:u,input:i}=g,ticks=frames.at(-1).n
   const radius=reach+maxStrideSpeed*ticks/tickRate
   const targets=g.units.filter(v=>v.hp&&v.team!==u.team&&!v.retired&&!v.returning&&!dash.seen?.has(v)&&
     v.kind!=='base'&&v.kind!=='tower'&&!hidden.has(v)&&dist(v,origin)<=radius)

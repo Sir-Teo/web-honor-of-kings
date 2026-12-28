@@ -14,7 +14,7 @@ import {dashDuration,thunderPoint} from './devara-motion.js'
 import {tickRate} from './match-clock.js'
 import {dashLanding,open} from './nav.js'
 import {approachDelay,approachDuration,vaultReach,leapPoint,vaultDuration} from './wukong.js'
-import {chase,cloudProgress} from './ying-timing.js'
+import {cloudPlan} from './cloud-aim.js'
 
 // During a wall crossing the simulation can jump from one bank to the
 // other. A defense only sees the positions occupied on simulation ticks.
@@ -50,6 +50,14 @@ function vaultSteps(u,v,path){
 export function skillPath(g,leap){
   const {player:u,input}=g
   const {shape,preview,castTarget:target,dashPath:path}=input
+  if(u.hero.id===538&&(preview?shape?.trail:input.bufferedSkill?.i===1)){
+    const plan=cloudPlan(g)
+    if(!plan)return
+    const {dash,origin,to,wait}=plan
+    const steps=sample(dash.duration,t=>sweepPoint(dash,dash.wave.start+t))
+    if(wait)steps.unshift(origin)
+    return {end:to,steps}
+  }
   if(u.hero.id===105&&(!preview?input.bufferedSkill?.i===0:shape===skillShape(u.hero,0))){
     const plan=ramPreview(g)
     if(plan){
@@ -91,9 +99,9 @@ export function skillPath(g,leap){
       if(path.origin)steps.unshift(path.origin)
       return {end,steps}
     }
-    if(id===105||id===538&&slot===1){
-      const duration=id===105?ramTravel:chase.travel
-      const sweep={wave:{p:u,start:0},to:end,duration,progress:id===538?cloudProgress:null}
+    if(id===105){
+      const duration=ramTravel
+      const sweep={wave:{p:u,start:0},to:end,duration}
       return {end,steps:sample(duration,t=>sweepPoint(sweep,t))}
     }
     if(path.steps)return {end,steps:path.steps}

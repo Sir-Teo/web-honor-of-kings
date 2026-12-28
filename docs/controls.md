@@ -103,6 +103,10 @@ Hold **Shift** before a skill key to use release-to-cast once. Mouse drags and t
 
 Ying’s Cloudchaser charges until release or the three-second limit. If you hold through a cooldown, low mana or silence, charging starts on the first combat tick when the skill is available. Time spent waiting gives no extra range. Full range takes 1.5 seconds of charging. At the limit, the dash uses the last direction you aimed before time ran out. To cancel, finish the Cancel hold before the timer expires. If a single browser event includes several moves, the last direction before the deadline wins. Leaving Cancel and returning restarts the hold timer.
 
+Hold **Cloudchaser (E)** to see the damage and time to contact for visible enemies. The small circle marks Ying’s landing. The narrow trail can hit behind her and the wider slash reaches 5 units beyond the landing. Each enemy can be hit once, even where the two areas meet. The slash stays active for 0.2s after Ying stops. With **Lead** enabled, the guide accounts for enemies walking into or out of that area.
+
+**Dash only** means the guide predicts no visible contact. The skill button’s accessible description includes the slow percentage when it applies. An enemy who ignores physical damage can still be slowed. Queue **E** during Starburn’s return to preview the dash from the return point.
+
 For a custom setup, open **Settings → Skills → Skill settings for** and pick a hero. Choose **On keypress**, **On release**, **On click** or **Use global** separately for each ability and common skill. Save changes in the lobby. Pause menu changes apply immediately.
 
 Hold **Ctrl** with the mouse over the battlefield to preview basic attack range and the first target an attack-move would engage now. The preview follows temporary range bonuses and visibility changes, keeps your lock and does not issue an order. Release Ctrl to dismiss it.

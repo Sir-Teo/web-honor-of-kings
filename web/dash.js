@@ -54,6 +54,13 @@ export function thunderOrigin(g,u,wait){
   return steerBefore(g,u,advanceTime(g.time,wait),resume,origin)
 }
 
+export function cloudOrigin(g,u,wait){
+  const origin=castOrigin(u,1,g.time)??u
+  if(!wait)return origin
+  const resume=origin===u?g.time:u.star?.returnAt>g.time?u.star.returnAt:u.sweepDash.end
+  return steerBefore(g,u,advanceTime(g.time,wait),resume,origin)
+}
+
 export function dashGuide(g,u,i,v,manual){
   if(!directionalDash(u,i,g.time))return
   const straight=distance=>({end:dashLanding(u,v,distance),distance})
@@ -89,7 +96,13 @@ export function dashGuide(g,u,i,v,manual){
       const origin=lianOrigin(g,i,advanceTime(g.time,wait))
       return {origin,end:dashLanding(origin,v,distance),distance}
     }
-    case 538:return straight(i===1?cloudReach(u,g.time):starburn.reach)
+    case 538:{
+      if(i!==1)return straight(starburn.reach)
+      const distance=cloudReach(u,g.time),wait=u===g.player&&previewWait(g,i)
+      if(!wait)return straight(distance)
+      const origin=cloudOrigin(g,u,wait)
+      return {origin,end:dashLanding(origin,v,distance),distance}
+    }
     case 117:{
       const steps=u===g.player?[]:undefined
       return {end:hammerLanding(u,v,Infinity,steps),distance:hammerReach,steps}

@@ -8,33 +8,24 @@ import {splitPath} from './split-danger.js'
 import {strikePoint,strikeBox,strikeStep,advanceCursor} from './gao-motion.js'
 import {coversStrike} from './strike-shapes.js'
 import {sweepPoint,sweepStrip} from './dash-sweep.js'
-import {chase,cloudStrips,moonslash} from './ying-timing.js'
+import {cloudFrames} from './ying.js'
+import {moonslash} from './ying-timing.js'
 import {defenseMotion} from './homing-arrival.js'
 import {controlDuration} from './boots.js'
 import {starPass,starburn,starLaunch} from './starburn.js'
 import {ramPower} from './lian-po.js'
 import {thunderFrames} from './devara.js'
 
-function sweepFrames(t,u,d,cloud){
-  const frames=[],start=d.wave.start
-  const end=cloud?start+chase.active:d.end
-  let from=cloud?d.previous:d.wave.end
-  for(let n=1;n<=Math.ceil((end-t)*tickRate-1e-8);n++){
+function sweepFrames(t,u,d){
+  const frames=[]
+  let from=d.wave.end
+  for(let n=1;n<=Math.ceil((d.end-t)*tickRate-1e-8);n++){
     const at=advanceTime(t,n/tickRate)
-    if(u.stun>at||cloud&&at>=end-1e-8)break
-    const age=at-start
-    if(cloud){
-      const next=d===u.sweepDash?sweepPoint(d,at):d.wave.end
-      const {travel,trail,slash}=cloudStrips(d,from,next,age)
-      if(trail)frames.push({at,n,point:next,...trail})
-      if(slash)frames.push({at,n,point:next,...slash})
-      from=travel
-    }else{
-      const next=sweepPoint(d,at)
-      if(next===d.wave.p)continue
-      frames.push({at,n,point:next,...sweepStrip(d,from,next)})
-      from=next
-    }
+    if(u.stun>at)break
+    const next=sweepPoint(d,at)
+    if(next===d.wave.p)continue
+    frames.push({at,n,point:next,...sweepStrip(d,from,next)})
+    from=next
   }
   return frames
 }
@@ -54,7 +45,8 @@ export function dashPath(g,u,h,position){
     return
   }
   const t=g.time
-  const frames=thunder?thunderFrames(t,d,Math.hypot(u.x-d.start.x,u.y-d.start.y),0,u.stun):sweepFrames(t,u,d,cloud)
+  const frames=thunder?thunderFrames(t,d,Math.hypot(u.x-d.start.x,u.y-d.start.y),0,u.stun):
+    cloud?cloudFrames(t,d,u.stun):sweepFrames(t,u,d)
   if(!frames.length)return
   const slot=cloud?1:0,stun=u.hero.id===105
   const path={u,slot,stun,magic:!!thunder,power:stun?ramPower(d.base,u,h):d.power,
