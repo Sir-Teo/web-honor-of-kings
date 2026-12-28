@@ -28,7 +28,7 @@ async function run(){
           const hero=this.player,foe=this.heroes[5]
           Object.assign(hero,{x:50,y:50,gold:30000,common:'flash'})
           Object.assign(foe,{x:54,y:50,gold:30000,exposed:1500,roamClock:this.time})
-          for(const id of [1242,1127,1111,1112,1311,1114]){
+          for(const id of [1242,1127,1227,1112,1311,1114]){
             if(!purchase(foe,indexOf(id)))throw Error('Could not equip '+id)
           }
           if(!purchase(hero,indexOf(1239))||!purchase(hero,indexOf(1724)))throw Error('Player build')
@@ -53,17 +53,59 @@ async function run(){
       await p.waitForSelector('#castReport[aria-label$="used Destiny"]')
       await ping()
       await p.waitForSelector('#scoreMessage img[data-icon="1127"]')
+      await p.evaluate(()=>game.time++)
+      await p.waitForSelector('#castReport[aria-label$="used Ardent Dominion"]')
+      assert.ok(await cast.evaluate(b=>b.scrollWidth<=b.clientWidth+1))
+      const checkMessage=async()=>{
+        await p.waitForSelector('#scoreMessage:not([hidden])')
+        assert.deepEqual(await p.evaluate(()=>{
+          const r=document.querySelector('#scoreMessage').getBoundingClientRect()
+          const conflicts=[]
+          for(const button of document.querySelectorAll('#moon,#roam,#recall,#recovery,#common,#stick,#combat button')){
+            const b=button.getBoundingClientRect()
+            if(b.width&&b.height&&r.left<b.right&&r.right>b.left&&r.top<b.bottom&&r.bottom>b.top)
+              conflicts.push(button.id||button.className)
+          }
+          return conflicts
+        }),[],width+'×'+height+' report overlaps controls')
+      }
+      await checkMessage()
+      await capture('ardent')
+      await ping()
+      await p.waitForSelector('#scoreMessage img[data-icon="1227"]')
+      await checkMessage()
+      await capture('reported')
+      if(width===568){
+        // Toolbar, home indicator and camera cutouts leave a narrow gap
+        // between Rescue and the first skill for a long report.
+        const original=await p.evaluate(()=>{
+          const text=game.scoreMessage.text
+          game.scoreMessage.text='Enemy Wang Zhaojun used Ardent Dominion'
+          return text
+        })
+        const insets=await p.addStyleTag({content:':root{--safe-insets:0px 60px 21px;--safe-width:448px;--safe-height:261px}'})
+        await p.setViewportSize({width,height:282})
+        await p.waitForSelector('#battleControls.compactScore')
+        await p.waitForFunction(()=>document.querySelector('#scoreMessage b').textContent===game.scoreMessage.text)
+        await checkMessage()
+        await capture('cutouts')
+        await insets.evaluate(el=>el.remove())
+        await p.setViewportSize({width,height})
+        await p.evaluate(text=>game.scoreMessage.text=text,original)
+        await p.waitForSelector('#battleControls:not(.portraitRow)')
+      }
+      assert.ok(await p.evaluate(()=>game.manaShieldReports.get(game.heroes[5])===1303))
       await p.keyboard.down('Tab')
       await p.waitForSelector('#liveScore:visible')
       const timers='#liveScore section:nth-of-type(2) .liveHero:first-of-type .liveSlots i b'
-      assert.deepEqual((await p.locator(timers).allTextContents()).slice(0,2),['~72','~120'])
+      assert.deepEqual((await p.locator(timers).allTextContents()).slice(0,3),['~71','~119','~89'])
       await capture('live')
       await p.keyboard.up('Tab')
       await p.waitForSelector('#liveScore',{state:'hidden'})
       await press('#score')
       const gear=p.locator('.board [data-player="5"] .gearTimer')
       await gear.first().scrollIntoViewIfNeeded()
-      assert.deepEqual(await gear.allTextContents(),['~72s','~120s'])
+      assert.deepEqual(await gear.allTextContents(),['~71s','~119s','~89s'])
       assert.ok(await gear.first().evaluate(el=>{
         const row=el.closest('[data-player]').getBoundingClientRect()
         return [...el.parentElement.children].every(c=>{
@@ -78,13 +120,15 @@ async function run(){
       await press('#scoreSignals')
       const target=p.locator('[data-sender="5"] .pingGear [data-ping=curtain]')
       await target.scrollIntoViewIfNeeded()
-      assert.equal(await target.innerText(),'~120')
+      assert.equal(await target.innerText(),'~119')
+      assert.equal(await p.innerText('[data-sender="5"] [data-ping=manaShield]'),'~89')
       await capture('signals')
       await press('[data-sender="5"] [data-ping=curtain]')
       await p.waitForFunction(()=>!game.curtainReports.has(game.heroes[5]))
       assert.ok(await p.evaluate(()=>game.moonReports.has(game.heroes[5])))
+      assert.ok(await p.evaluate(()=>game.manaShieldReports.has(game.heroes[5])))
       await p.evaluate(()=>game.time++)
-      for(const [key,text] of [['n','Moonguard · Ready'],['y','Rescue · 25s']]){
+      for(const [key,text] of [['n','Moonguard · Ready'],['y','Rescue · 24s']]){
         if(touch){
           await press('#shareSkill')
           await p.waitForSelector('[data-share='+key+']')

@@ -48,7 +48,7 @@ export function skillReports(root,g,view,signal,allowed,bindCommand,beforeAction
       cast.classList.toggle('scouting',!!shown.scouting)
       cast.children[0].src=art(target.hero)
       cast.children[1].src=shown.scouting?'assets/signal-'+icon+'.png':reportIcon(icon)
-      cast.querySelector('b').textContent=' '+(icon===1242?'Enigma':label)
+      cast.querySelector('b').textContent=' '+(icon===1242?'Enigma':icon===1227?'Ardent':label)
       if(cast.hidden){
         cast.style.visibility='hidden'
         view.invalidateHud()

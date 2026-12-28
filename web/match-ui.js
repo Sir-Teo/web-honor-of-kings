@@ -126,7 +126,7 @@ function readiness(g,u){
   const form=ally&&u.hp?skillForm(u,2,g.time):undefined
   const ult=(ally?u.hp:left)?tag('Ultimate · '+reportTitle(u.hero,2,form),skillIcon(u.hero,2,form),ally?ultimate(g,u):'~'+left+'s'):''
   let gear=''
-  if(!ally&&(g.moonReports||g.curtainReports)){
+  if(!ally&&(g.moonReports||g.curtainReports||g.manaShieldReports)){
     for(const i of new Set(u.bag)){
       const item=items[i],seconds=itemEstimate(g,u,item.id)
       if(item.id===1239&&u.bag.includes(indexOf(1242)))continue

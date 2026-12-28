@@ -6256,19 +6256,37 @@ dialog:has(>.playerRecord){width:min(390px,94vw);max-height:96dvh;background:non
     max-width:calc(.96 * var(--safe-width) - var(--enemy-size))
   }
 }
-/* A held roaming item sits one row higher than Recovery. Keep the
-   reason for the recommendation clear of both the button and thumb. */
+/* Active items sit above Recovery. Keep the report next to the
+   buttons, with room for a level notice or reward on the other side. */
 @media(orientation:portrait){
-  .battle:not(.desktop,.respawning) #status.roamHint{
+  .battle:not(.desktop,.respawning) #status.roamHint,
+  .battle:not(.desktop,.respawning) :is(#roam,#moon):not([hidden])~#status:has(#scoreMessage:not([hidden],.openingCheer)){
     --caption-bottom:max(36%,calc(7% + 4.7 * var(--b) + 12px))
+  }
+  .battle:not(.desktop,.respawning) :is(#roam,#moon):not([hidden])~#status:has(#scoreMessage:not([hidden],.openingCheer)){
+    grid-template-rows:var(--primary-slot) auto;
+    & #scoreMessage{order:0}
   }
 }
 @media(orientation:landscape){
+  .battle:not(.desktop,.respawning) #battleControls :is(#roam,#moon):not([hidden])~#status:not(.lesson):has(#scoreMessage:not([hidden],.openingCheer)),
   .battle:not(.desktop,.respawning) #battleControls #announcement~#status.roamHint:not(.lesson){
     --hint-end:calc(.95 * var(--safe-width) - 5.75 * var(--b) - 10px);
     --hint-width:min(21em,calc(var(--hint-end) - .24 * var(--safe-width)));
     left:min(50%,calc(var(--hint-end) - var(--hint-width) / 2));
-    width:var(--hint-width);max-width:none;padding-inline:.3em;white-space:normal;text-wrap:balance
+    width:var(--hint-width);max-width:none;padding-inline:.3em;white-space:normal;text-wrap:balance;
+    & #scoreMessage:not(.openingCheer){max-width:100%}
+  }
+  /* Leave three lines for a long item report above Recall. */
+  .battle:not(.desktop,.respawning) #battleControls :is(#roam,#moon):not([hidden])~#status:not(.lesson):has(#scoreMessage:not([hidden],.openingCheer)){
+    top:min(61%,calc(95% - var(--b) - 88px))
+  }
+  /* On narrow screens the stick can reach the item column. Use the
+     gap between that column and the second skill instead. */
+  .battle:not(.desktop,.respawning) #battleControls.portraitRow :is(#roam,#moon):not([hidden])~#status:not(.lesson):has(#scoreMessage:not([hidden],.openingCheer)){
+    --caption-start:calc(.95 * var(--safe-width) - 4.75 * var(--b) + 4px);
+    width:var(--caption-width);padding:0;left:calc(var(--caption-start) + var(--caption-width) / 2);
+    top:min(58%,calc(95% - 1.1 * var(--b) - 88px))
   }
 }
 /* Keep a column free for Cancel before a drag starts. If the toolbar

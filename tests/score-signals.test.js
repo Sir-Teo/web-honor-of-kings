@@ -289,10 +289,10 @@ test('ending a beam does not offer another ultimate report',()=>{
 })
 
 test('a held enemy timer stays valid while counting down but not after expiry or replacement',()=>{
-  for(const [key,field] of [['spell','spellReports'],['ult','ultimateReports'],['moon','moonReports'],['curtain','curtainReports']]){
+  for(const [key,field] of [['spell','spellReports'],['ult','ultimateReports'],['moon','moonReports'],['curtain','curtainReports'],['manaShield','manaShieldReports']]){
     const {g,e}=setup()
-    Object.assign(e,{level:8,hiddenUntil:999,bag:[indexOf(1239),indexOf(1127)]})
-    for(const prop of ['commonReady','cd','ranks','moonReady','curtainReady','mana'])
+    Object.assign(e,{level:8,hiddenUntil:999,bag:[indexOf(1239),indexOf(1127),indexOf(1227)]})
+    for(const prop of ['commonReady','cd','ranks','moonReady','curtainReady','manaShieldReady','mana'])
       Object.defineProperty(e,prop,{get(){throw Error('private '+prop)}})
     const report=scoreOffer(g,e,key)
     assert.ok(scoreSignal(g,e,key))

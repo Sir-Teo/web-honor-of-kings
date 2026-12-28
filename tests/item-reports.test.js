@@ -85,6 +85,59 @@ test('a lethal hit triggers a distinct Destiny report without changing existing 
   assert.ok(!reportCast(g,c))
 })
 
+test('a visible Mana Shield offers a report only after the hit and times it from activation',()=>{
+  const {g,p,e}=setup(1227)
+  const item=items[indexOf(1227)]
+  e.hp=.3*e.max+10
+  g.hurt(p,e,10,false,true)
+  assert.equal(recentCast(g),undefined)
+  g.hurt(p,e,1,false,true)
+  assert.ok(e.manaShield>0)
+  const c=recentCast(g)
+  assert.equal(c.label,'Ardent Dominion')
+  assert.equal(c.icon,1227)
+  assert.equal(itemTimer(g,e,item),'')
+  assert.ok(!g.focusCall&&!g.teamMessages)
+  g.time+=2.5
+  e.hiddenUntil=g.time+5
+  assert.ok(reportCast(g,c))
+  assert.equal(g.teamMessages.at(-1).image,item.icon)
+  assert.match(g.scoreMessage.text,/used Ardent Dominion$/)
+  assert.equal(itemTimer(g,e,item),'~88')
+  assert.match(signalBoard(g),/Clear .* Ardent Dominion estimate/)
+  g.time=c.at+90
+  assert.equal(itemTimer(g,e,item),'')
+})
+
+test('a hidden, distant or fatal hit never suggests Mana Shield',()=>{
+  for(const mode of ['distant','hidden','fatal']){
+    const {g,p,e}=setup(1227)
+    e.hp=100
+    if(mode==='distant')e.x=p.x+15
+    if(mode==='hidden')e.hiddenUntil=g.time+2
+    g.hurt(p,e,mode==='fatal'?100:1,false,true)
+    assert.equal(!!e.manaShield,mode!=='fatal')
+    assert.equal(g.seenCasts,undefined)
+  }
+})
+
+test('when Destiny and Ardent Dominion trigger together, offer the life save first',()=>{
+  const {g,p,e}=setup(1227,1127)
+  g.hurt(p,e,1e6,false,true)
+  assert.equal(e.hp,1)
+  assert.ok(e.manaShield>0)
+  assert.equal(recentCast(g).icon,1127)
+  assert.ok(reportCast(g,recentCast(g)))
+  g.time++
+  assert.equal(recentCast(g).icon,1227)
+  assert.ok(reportCast(g,recentCast(g)))
+  assert.equal(itemEstimate(g,e,1227),89)
+  assert.equal(itemEstimate(g,e,1127),119)
+  assert.ok(scoreSignal(g,e,'manaShield'))
+  assert.equal(itemEstimate(g,e,1227),0)
+  assert.equal(itemEstimate(g,e,1127),119)
+})
+
 test('a failed, hidden or distant activation never offers a defensive report',()=>{
   for(const mode of ['stun','distant','hidden','practice','replay','observer']){
     const {g,p,e}=setup(1239,1127)
@@ -107,15 +160,17 @@ test('a failed, hidden or distant activation never offers a defensive report',()
 })
 
 test('manual gear reports and live scores rely only on the public build and the reported time',()=>{
-  const {g,a,e}=setup(1127,1242)
-  for(const key of ['moonReady','curtainReady','moonUntil','invulnerable','magicItems','weapons'])
+  const {g,a,e}=setup(1127,1242,1227)
+  for(const key of ['manaShieldReady','manaShield','manaShieldUntil','moonReady','curtainReady','moonUntil','invulnerable','magicItems','weapons'])
     Object.defineProperty(e,key,{get(){throw Error('read private field '+key)}})
   assert.equal(itemTimer(g,e,items[indexOf(1242)]),'')
   assert.ok(!scoreSignal(g,a,'moon'))
   assert.match(signalBoard(g),/Report .* used Moon Goddess/)
   assert.ok(scoreSignal(g,e,'moon'))
   assert.ok(scoreSignal(g,e,'curtain'))
+  assert.ok(scoreSignal(g,e,'manaShield'))
   g.time+=4.5
+  assert.equal(itemTimer(g,e,items[indexOf(1227)]),'~86')
   assert.match(signalBoard(g),/~116/)
   assert.equal(itemTimer(g,e,items[indexOf(1242)]),'~71')
   assert.equal(itemEstimate(g,e,1111),0)

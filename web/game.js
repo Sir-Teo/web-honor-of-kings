@@ -1118,7 +1118,7 @@ export class Match{
       if(!pure)damage*=1-spiritReduction(v)
     }
     if(u.stormUntil>t)u.refreshStorm=advanceTime(t,shieldDelay)
-    let layers,savedByCurtain=false
+    let layers,savedByCurtain=false,triggeredManaShield=false
     if(v.hero){
       if(cause==='Countersiege'&&damage>0&&v.counterHitAt!==t&&!this.concealed(v,this.player.team)){
         v.counterHitAt=t
@@ -1191,7 +1191,6 @@ export class Match{
         if(block&&!v.shield)burstIce(this,v)
       }
       if(damage>=v.hp&&curtainReady(v,t)){
-        if(canWitness(this,v))witnessCast(this,v,'curtain')
         darkCurtain(v,t)
         savedByCurtain=true
         damage=Math.max(0,v.hp-1)
@@ -1253,11 +1252,17 @@ export class Match{
     if(u.magicItems&&dealt>0&&!secondary&&!buildings(v))magicHit(this,u,v,cause)
     if(v.hero&&dealt>0&&v.hp){
       if(manaShield(v,t)){
+        triggeredManaShield=true
         clearDread(v);clearSlows(v);clearControl(v)
       }
       defenseHit(this,v,u,dealt)
       punisher(v,t)
       if(u.weapons?.has(11210)&&!secondary)applyImperil(v,t,11210)
+    }
+    if((savedByCurtain||triggeredManaShield)&&canWitness(this,v)){
+      // The newest suggestion is first. Prioritize the lethal save if both fire.
+      if(triggeredManaShield)witnessCast(this,v,'manaShield')
+      if(savedByCurtain)witnessCast(this,v,'curtain')
     }
     if(v.kind==='tower'&&damage>0&&v.hp)this.cue(v,'tower-damage')
     if(v.tier===3&&matchSecond(this.time)<plateWindow&&v.hp){

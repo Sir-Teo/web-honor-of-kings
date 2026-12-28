@@ -5,6 +5,7 @@ import {allyState} from './allies.js'
 import {equippedSpell} from './common.js'
 import {indexOf,items,wealth} from './equipment.js'
 import {activeCooldown} from './item-effects.js'
+import {manaShieldCooldown} from './magic-items.js'
 import {curtainCooldown} from './weapons.js'
 import {art} from './heroes.js'
 import {rememberMessage} from './team-messages.js'
@@ -15,10 +16,16 @@ export const estimate=(g,u)=>remaining(g,g.spellReports?.get(u))
 export const ultimateEstimate=(g,u)=>remaining(g,g.ultimateReports?.get(u))
 // Splendor and Moon Goddess share the same cooldown, including when
 // upgraded mid-timer. Index estimates by effect, never by inventory slot.
-const protectionKey=id=>id===1127?'curtain':id===1239||id===1242?'moon':null
-const reportFields={spell:'spellReports',ult:'ultimateReports',moon:'moonReports',curtain:'curtainReports'}
+const protections={
+  moon:{ids:[1242,1239],duration:activeCooldown},
+  curtain:{ids:[1127],duration:curtainCooldown},
+  manaShield:{ids:[1227],duration:manaShieldCooldown}
+}
+const protectionKeys=new Map(Object.entries(protections).flatMap(([key,{ids}])=>ids.map(id=>[id,key])))
+const reportFields={spell:'spellReports',ult:'ultimateReports',moon:'moonReports',
+  curtain:'curtainReports',manaShield:'manaShieldReports'}
 export function itemEstimate(g,u,id){
-  const key=protectionKey(id)
+  const key=protectionKeys.get(id)
   return key&&g.winner===null&&u.team!==g.player.team?remaining(g,g[reportFields[key]]?.get(u)):0
 }
 
@@ -63,14 +70,13 @@ export function canWitness(g,u){
 // Both the scoreboard and quick reports use public estimates. Snapshot
 // level and equipment now so buying boots or leveling up cannot retime a cast.
 function estimateCast(u,key){
-  if(key==='moon'||key==='curtain'){
-    // Moonguard uses the upgraded effect if both versions are owned.
-    const id=key==='curtain'?1127:u.bag.includes(indexOf(1242))?1242:1239
-    const index=indexOf(id)
-    if(!u.bag.includes(index))return
-    const item=items[index]
-    const label=item.id===1242?'Moon Goddess':item.name
-    return {label,icon:item.id,duration:key==='moon'?activeCooldown:curtainCooldown}
+  if(Object.hasOwn(protections,key)){
+    // Prefer the upgrade when both versions are equipped.
+    const {ids,duration}=protections[key]
+    const id=ids.find(id=>u.bag.includes(indexOf(id)))
+    if(!id)return
+    const item=items[indexOf(id)]
+    return {label:id===1242?'Moon Goddess':item.name,icon:id,duration}
   }
   if(key==='ult'){
     const rank=maxRank(u.level,2)
@@ -259,7 +265,7 @@ export function signalBoard(g){
         ?send('ult',ultLabel,icon('assets/report-ultimate.png')+'<small>'+(left?'~'+left+'s':'Ult?')+'</small>')
         :'<small class="ultLocked">Lv. 4</small>'
       const gear=u.bag.map((index,j)=>{
-        const item=items[index],key=!ally&&protectionKey(item.id)
+        const item=items[index],key=!ally&&protectionKeys.get(item.id)
         const report=key&&estimateCast(u,key)
         if(!report||report.icon!==item.id||u.bag.indexOf(index)!==j)
           return send('item'+j,name+' · '+item.name,icon(item.icon))

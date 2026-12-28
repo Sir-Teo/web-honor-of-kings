@@ -270,7 +270,7 @@ The same exporter checks `KDASettingOpenType` in `OpSettingConvenienceWidget` an
 
 With `--check`, `tools/battle_info.py` checks the 48 × 48 `Button_AutoMsg` control and click event 80451. It compares ten common spell badges and the ultimate badge against the pixels referenced by `Type_NoSkill_*` and `Type_NoUniqueSkill`. Teleport uses the portal sprite. The portrait, key hint and four-second window are browser adaptations.
 
-The same check verifies the 38 × 38 defensive item controls. Both `Type_NoSkill_huiyue` and `Type_NoSkill_yueshen` reference the `mingdao` badge, while `Type_NoSkill_mingdao` references `chengji`. The browser uses the shop icons for Splendor, Moon Goddess and Destiny to distinguish the three reports.
+The same check verifies the 38 × 38 defensive item controls. Both `Type_NoSkill_huiyue` and `Type_NoSkill_yueshen` reference the `mingdao` badge, while `Type_NoSkill_mingdao` references `chengji`. The browser uses the shop icons for Splendor, Moon Goddess and Destiny to distinguish the three reports. The web client also offers a report for Ardent Dominion when a visible hit triggers Mana Shield. It uses the item’s shop icon and the same cooldown as the protection crest.
 
 The same check follows the 38 × 38 `Type_Disappear`, `Type_EnemyHide` and `Type_EnterArea` controls under `Button_AutoMsg/IconNode`. Two reuse the missing and brush markers. The invasion badge comes from `Battle_AutoMsg_EnemyEnterArea.png` in the GroupCommon LOD3 atlas. The [scouting suggestions](teamplay.md#signals-and-chat) use the browser’s team vision and the PVP_16 jungle boundaries.
 
