@@ -58,6 +58,11 @@ export const scatterWave=(i,count)=>Math.floor(i*scatterWaves/count)
 export const scatterRelease=(i,count)=>scatterStart+scatterInterval*scatterWave(i,count)
 export const burstAngle=(i,count)=>bearings[Math.floor(i*scatterRays/Math.min(count,scatterRays))%scatterRays]
 
+export function burstDirection(index,count){
+  const angle=burstAngle(index,count)
+  return {x:Math.cos(angle),y:Math.sin(angle)}
+}
+
 const spread=Math.abs(volleyAngle(0))
 const slope=Math.tan(spread),padding=volleyRadius/Math.cos(spread)
 export const volleyWidth=depth=>depth*slope+padding

@@ -7,13 +7,13 @@ import {fieldLift,aimShot,confirmShot,cancelBasicWindup} from './attack-motion.j
 import {controlDuration} from './boots.js'
 import {basicHit} from './weapons.js'
 import {blockSkill} from './wukong.js'
-import {shape,burst,burstAngle} from './aim.js'
+import {shape,burst} from './aim.js'
 import {refreshGear} from './equipment.js'
 import {disable} from './rewards.js'
 export {flee} from './ground-motion.js'
 import {formationWarning,goldSchedule,formationFade,goldRecovery,blessingRecovery,
   volleyTime,volleyCount,volleyRelease,volleyDue,volleyDirection,volleyRecovery,forwardArrow,radialArrow,arrowWindow,
-  scatterRecovery,scatterWaves,scatterInterval,scatterStart,scatterWave} from './garuda-motion.js'
+  scatterRecovery,scatterWaves,scatterInterval,scatterStart,scatterWave,burstDirection} from './garuda-motion.js'
 import {contactOrder} from './projectiles.js'
 import {targetable} from './targeting.js'
 
@@ -77,6 +77,7 @@ export function scatter(g,u){
   // Preserve the inclusive edge after projecting a diagonal Flash.
   const zone=g.warn(u,null,burst.dread+1e-8,scatterStart,'dread')
   zone.strike={u,life:u.life,slot:2,power:()=>0,stun:true}
+  zone.scatter={count,power:volley.damage,direction:volley.direction}
   const start=zone.at
   // Use the remaining ammo once. The APK sends three groups down the
   // twelve bearings, starting at the caster's position on each release.
@@ -87,8 +88,7 @@ export function scatter(g,u){
       if(!u.hp)return
       if(!wave)dread(g,u,volley,zone.radius)
       while(j<count&&scatterWave(j,count)===wave){
-        const angle=burstAngle(j++,count)
-        volley.fire({x:Math.cos(angle),y:Math.sin(angle)},Math.min(g.time,start+delay),true)
+        volley.fire(burstDirection(j++,count),Math.min(g.time,start+delay),true)
       }
     })
   }
@@ -97,14 +97,18 @@ export function scatter(g,u){
 
 export const fearDuration=(foe,at)=>.5*controlDuration(foe,at)
 
+export function fleeDirection(origin,foe,fallback){
+  const x=foe.x-origin.x,y=foe.y-origin.y,d=Math.hypot(x,y)
+  return d?{x:x/d,y:y/d}:fallback
+}
+
 function dread(g,u,volley,radius){
   g.effect('ring',u,u,'#ffda83',.6,burst.dread).scatter=true
   for(const foe of g.enemies(u,radius)){
     if(structure(foe)||foe.invulnerable>g.time||foe.indomitable>g.time||blockSkill(g,foe))continue
     foe.dread=g.time+2
     if(foe.hero)refreshGear(foe)
-    const x=foe.x-u.x,y=foe.y-u.y,d=Math.hypot(x,y)
-    foe.fleeDir=d?{x:x/d,y:y/d}:volley.direction
+    foe.fleeDir=fleeDirection(u,foe,volley.direction)
     foe.fearUntil=g.time+fearDuration(foe,g.time)
     disable(g,u,foe,foe.fearUntil,'stun',volley)
   }

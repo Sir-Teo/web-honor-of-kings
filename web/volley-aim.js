@@ -1,12 +1,13 @@
 import {shape,skillLockChange,burst} from './aim.js'
-import {garudaDamage,volleyArrow,advanceArrow,fearDuration} from './garuda.js'
-import {volleyPattern,volleyCount,volleyTime,volleyDue,volleyRelease,volleyDirection,forwardArrow,scatterStart} from './garuda-motion.js'
+import {garudaDamage,volleyArrow,advanceArrow,fearDuration,fleeDirection} from './garuda.js'
+import {volleyPattern,volleyCount,volleyTime,volleyDue,volleyRelease,volleyDirection,forwardArrow,
+  scatterStart,scatterRelease,burstDirection,radialArrow} from './garuda-motion.js'
 import {advanceTime,tickRate,impactCountdown} from './match-clock.js'
 import {recastMode} from './recast.js'
 import {shroudGuardEnd} from './wukong.js'
 import {skillDelay} from './skill-buffer.js'
 import {walkStep} from './ground-steering.js'
-import {walkGround} from './ground-motion.js'
+import {walkGround,flee} from './ground-motion.js'
 import {marchPreview} from './march-preview.js'
 import {projectileStride} from './stride.js'
 import {travel} from './nav.js'
@@ -65,7 +66,7 @@ function windowFor(g,u){
 // tick. After release only the arrows already in flight can reach Shroud.
 function burstWindow(g,u,flash){
   const {time:t,input:i}=g,q=i.bufferedSkill,v=u.volley
-  let recast,at
+  let recast,at,scatter
   if(v){
     if(v.life!==u.life||u.teleport||u.recall||recastMode(u,2,t)!=='burst')return
     if(i.preview?i.shape!==burst:q?.follow!=='burst'||q.i!==2||q.life!==u.life||q.until<t)return
@@ -80,7 +81,8 @@ function burstWindow(g,u,flash){
   }else{
     if((i.preview||q||i.aiming)&&!flash)return
     const zone=g.warnings.find(w=>w.kind==='dread'&&w.follow===u&&w.strike.life===u.life&&w.at>t+1e-8)
-    if(!zone)return
+    if(!zone?.scatter)return
+    scatter=zone.scatter
     recast=zone.start
     at=advanceTime(zone.at,0)
   }
@@ -90,22 +92,48 @@ function burstWindow(g,u,flash){
   }
   const first=v?volleyCount-v.left:0
   const extra=v?Math.max(0,volleyDue(recast-v.start)-first):0
-  return {spec:burst,slot:2,live:!v,at,recast,start:v?.start??recast,direction:v?.direction,
-    power:v?.damage,arrows,first,count:arrows.length+extra}
+  return {spec:burst,slot:2,live:!v,at,recast,start:v?.start??recast,direction:v?.direction??scatter.direction,
+    power:v?.damage??scatter.power,ammo:v?v.left-extra:scatter.count,arrows,first,count:arrows.length+extra}
+}
+
+// At point-blank range an entire wave may collide on one tick. After
+// a repeat, evaluate identical contacts together. Consume only confirmed
+// hits, one at a time, so a KO still exposes the next blocker immediately.
+function arrowEvent(g,body,mark,hit,scatter){
+  const v=body.target,sequence=body.sequence??=[]
+  const repeat=scatter&&v.hero&&mark.hits.at(-1)?.at===hit.at
+  if(repeat){
+    if(!body.batch?.length||body.batch.at(-1).hit.at!==hit.at){
+      const extra=Array.from({length:12},()=>({...hit}))
+      body.batch=projectSequence(g,v,sequence.concat(extra)).slice(sequence.length).reverse()
+    }
+    const event=body.batch.pop()
+    if(!event)return
+    sequence.push(event.hit)
+    mark.hits.push(event.hit)
+    return event
+  }
+  sequence.push(hit)
+  mark.hits.push(hit)
+  const events=v.hero?projectSequence(g,v,sequence):farmHits(g,v,sequence)
+  const event=events.at(-1)
+  if(event?.hit===hit)return event
 }
 
 // Resolve on private bodies, in impact order. A defeated blocker no
 // longer intercepts the arrows behind it, even on the same tick.
-function contact(g,u,body,at,point,power){
+function contact(g,u,body,at,point,power,scatter){
   const v=body.target
-  const mark=body.mark??={target:v,at,point:{x:body.x,y:body.y},hits:[],count:0,remaining:v.hp,absorbed:0,loss:0}
-  if(mark.protection==='Destiny')return
+  if(body.saved)return
+  const key=scatter?'radial':'mark'
+  const mark=body[key]??={target:v,at,point:{x:body.x,y:body.y},hits:[],count:0,remaining:v.hp,absorbed:0,loss:0}
   if(!body.guardEnd&&v.shroud>at&&!(v.invulnerable>at))body.guardEnd=shroudGuardEnd(at)
   if(v.teleportGuards||g.practice?.guard.has(v)){mark.protection='Guarded';return}
-  mark.hits.push({u,at,power,magic:true,spell:true,attackPoint:point})
-  const events=v.hero?projectSequence(g,v,mark.hits):farmHits(g,v,mark.hits)
-  const event=events.at(-1)
-  if(!event||event.hit!==mark.hits.at(-1)||event.blocked){
+  // Forward shots and Dread can spend protection before Burst arrives.
+  // Keep one defense timeline but bill damage only to the matching shot.
+  const hit={u,at,power,magic:true,spell:true,attackPoint:point}
+  const event=arrowEvent(g,body,mark,hit,scatter)
+  if(!event||event.blocked){
     if(!mark.count)mark.protection??=event?.blocked||'Immune'
     return
   }
@@ -118,6 +146,7 @@ function contact(g,u,body,at,point,power){
   if(!body.hp){
     if(v.hero&&curtainReady(v,at)){
       // The saved hero still screens the rest of the spread.
+      body.saved=true
       body.hp=mark.remaining=1
       mark.loss--
       mark.protection='Destiny'
@@ -128,11 +157,14 @@ function contact(g,u,body,at,point,power){
 
 function predict(g,hidden,plan,flash){
   const {player:u,input:i,time:t}=g
-  const {start,direction,first,count,arrows,power}=plan
+  const {start,direction,first,count,arrows,power,ammo=0}=plan
   const end=first+count-arrows.length
   const last=end>first?start+volleyRelease(end-1):t
   const dread=plan.spec===burst
-  const ticks=dread?Math.ceil((plan.at-t-1e-8)*tickRate):Math.ceil((last-t+forwardArrow.distance/forwardArrow.speed)*tickRate)+1
+  const impact=dread&&Math.ceil((plan.at-t-1e-8)*tickRate)
+  const horizon=dread?plan.recast+scatterRelease(ammo-1,ammo)+radialArrow.distance/radialArrow.speed:
+    last+forwardArrow.distance/forwardArrow.speed
+  const ticks=Math.ceil((horizon-t)*tickRate)+1
   const units=[],troops=[],moving=[]
   for(const target of g.units){
     if(!target.hp||target.retired||target.team===u.team||target.returning||target.kind==='tower'||target.kind==='base'||hidden.has(target))continue
@@ -148,8 +180,8 @@ function predict(g,hidden,plan,flash){
   const march=troops.length?marchPreview(g,troops,u.team,ticks):null
   const frame={time:t,units},caster=Object.create(u)
   if(dread&&flash){caster.x=flash.x;caster.y=flash.y}
-  let next=first
-  for(let n=1;n<=ticks&&(dread||arrows.length||next<end);n++){
+  let next=first,radial=0,effect
+  for(let n=1;n<=ticks&&(radial<ammo||arrows.length||next<end);n++){
     const at=frame.time=advanceTime(t,n*dt)
     if(march&&n>1)march.step(n-1)
     for(const b of units){
@@ -158,7 +190,14 @@ function predict(g,hidden,plan,flash){
       if(m){b.x=m.x;b.y=m.y}
     }
     // Scheduled Dread runs before projectile contact and movement on a tie.
-    if(dread&&n===ticks)break
+    if(n===impact)effect=dreadGuide(g,plan,units,caster,march)
+    // Each release has its own origin. Use the fractional first flight
+    // step when a 66 ms interval falls between two simulation ticks.
+    while(radial<ammo){
+      const release=plan.recast+scatterRelease(radial,ammo)
+      if(release>at+1e-8)break
+      arrows.push(volleyArrow(u,caster,burstDirection(radial++,ammo),Math.min(at,release),true))
+    }
     const due=Math.min(end,volleyDue(at-start))
     while(next<due){
       const release=Math.min(at,start+volleyRelease(next))
@@ -169,7 +208,7 @@ function predict(g,hidden,plan,flash){
     for(const p of arrows){
       const b=advanceArrow(frame,p,dt)
       if(b){
-        contact(g,u,b,at,point,p.damage??power)
+        contact(g,u,b,at,point,p.damage??power,p.scatter)
         const m=b.kind==='minion'&&march?.copies.get(b.target)
         if(m)m.hp=b.hp
       }
@@ -182,14 +221,25 @@ function predict(g,hidden,plan,flash){
       if(at>=plan.recast)caster.volley=null
     }else if(!plan.live&&at>=start&&!caster.volley)caster.volley={end:start+volleyTime}
     if(i.move.x||i.move.y)walkGround(caster,i.move,walkStep(g,caster,i.move,at,dt))
-    for(const {body,dir,step} of moving)if(body.hp)travel(body,dir,step)
+    for(const {body,dir,step} of moving)if(body.hp&&!body.fleeing)travel(body,dir,step)
+    if(!effect)continue
+    effect.scene.time=at
+    for(const b of effect.runners){
+      if(!b.hp)continue
+      const copy=b.fleeing
+      copy.hp=b.hp
+      flee(effect.scene,copy,dt)
+      b.x=copy.x;b.y=copy.y
+    }
   }
-  return {units,center:{x:caster.x,y:caster.y}}
+  return {units,effect}
 }
 
-function dreadGuide(g,plan,{units,center}){
-  const {at}=plan,contacts=new Map(),trails=[],details=[]
-  plan.center=center
+function dreadGuide(g,plan,units,caster,march){
+  const {at}=plan,contacts=new Map(),trails=[],runners=[]
+  const center=plan.center={x:caster.x,y:caster.y}
+  const scene=Object.create(g)
+  scene.time=at
   let heroes=0
   for(const body of units){
     const {target:v,x,y,guardEnd}=body
@@ -204,12 +254,50 @@ function dreadGuide(g,plan,{units,center}){
     const fear=protection?0:fearDuration(v,at)
     const label=protection||'Fear '+Number(fear.toFixed(2))+'s'
     const color=protection?'#b5d9ec':'#ffda72'
-    contacts.set(v,{target:v,point,at,remaining:v.hp,label,color,fear,protection})
-    if(!v.hero)continue
-    if(fear)heroes++
-    details.push(v.hero.name+' · '+label)
+    contacts.set(v,{target:v,point,at,remaining:v.hp,label,color,fear,control:label})
+    if(v.hero&&(fear||protection==='Shroud')){
+      const sequence=body.sequence??=[]
+      sequence.push({u:g.player,at,power:0,magic:true,spell:true,stun:true})
+    }
+    if(!fear)continue
+    if(v.hero)heroes++
+    body.recall=0
+    // Camp and river actors do not use the lane or hero flee pass.
+    if(!v.hero&&body.kind!=='minion')continue
+    const troop=body.kind==='minion'&&march?.copies.get(v)
+    const copy=troop||Object.assign(Object.create(v),point)
+    copy.fleeDir=fleeDirection(center,body,plan.direction)
+    copy.fearUntil=at+fear
+    copy.stun=Math.max(copy.stun||0,copy.fearUntil)
+    if(!troop){
+      body.fleeing=copy
+      runners.push(body)
+    }
   }
   const hint='Dread in '+impactCountdown(at,g.time)+' · '+heroes+(heroes===1?' hero':' heroes')
+  return {contacts,trails,hint,runners,scene}
+}
+
+function burstGuide(plan,{units,effect}){
+  const {contacts,trails,hint}=effect,details=[]
+  for(const {target,radial} of units){
+    const dread=contacts.get(target)
+    if(!dread&&!radial)continue
+    let description=dread?.control
+    if(radial){
+      const {loss,count,protection}=radial
+      const damage=protection||'−'+Math.round(loss)+' HP'
+      const hits=count+(count===1?' hit':' hits')
+      const outcome=count?hits+' · '+damage:damage
+      const control=dread?.control
+      const label=control?control+(count?' · '+damage:''):outcome
+      description=control?control+(count?' · '+outcome:''):outcome
+      const mark={...radial,...dread,label,remaining:Math.max(0,target.hp-loss),
+        color:protection==='KO'?'#ffab98':dread?.color??'#97ffea'}
+      contacts.set(target,mark)
+    }
+    if(target.hero)details.push(target.hero.name+' · '+description)
+  }
   return {plan,contacts,trails,hint,description:[hint,...details].join(' · ')}
 }
 
@@ -219,7 +307,7 @@ export function volleyGuide(g,hidden,flash){
   const plan=burstWindow(g,u,flash)??windowFor(g,u)
   if(!plan)return
   const projected=predict(g,hidden,plan,flash)
-  if(plan.spec===burst)return dreadGuide(g,plan,projected)
+  if(plan.spec===burst)return burstGuide(plan,projected)
   const {units}=projected,{count}=plan
   const contacts=new Map(),trails=[],details=[]
   let landed=0

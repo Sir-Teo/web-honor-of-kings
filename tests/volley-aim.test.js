@@ -12,7 +12,7 @@ import {tickRate} from '../web/match-clock.js'
 
 const hero=id=>heroes.find(h=>h.id===id)
 const east={x:1,y:0,distance:6}
-const ticks=mark=>mark?.hits.map(hit=>Math.round(hit.at*tickRate))??[]
+const ticks=mark=>mark?.hits?.map(hit=>Math.round(hit.at*tickRate))??[]
 function practice(line=false){
   const g=new Match(hero(110),{leadAim:true,groupAim:true},null,heroes,null,'Standard',null,hero(166))
   if(line)placeTargets(g,'line')
@@ -207,12 +207,12 @@ test('Burst follows steering before release, through a buffer and up to the last
   for(const wait of [0,9]){
     const {g,u,v,i,step,view,release}=recast()
     v.y=u.y+5.5
-    assert.equal(view().contacts.has(v),false)
+    assert.equal(!!view().contacts.get(v)?.fear,false)
     i.move={x:0,y:1}
     u.silence=g.time+wait/tickRate
     const held=view()
     assert.equal(held.hint,wait?'Dread in 0.8s · 1 hero':'Dread in 0.5s · 1 hero')
-    assert.equal(held.contacts.get(v).label,'Fear 0.5s')
+    assert.equal(held.contacts.get(v).control,'Fear 0.5s')
     assert.equal(view(new Set([v])).contacts.size,0)
     const {center,at}=held.plan
     release()
@@ -248,10 +248,10 @@ test('Dread checks the inclusive edge, spell block, immunity and control resista
     }else Object.assign(v,state)
     const shroud=v.shroud
     v.y=u.y+5.01
-    assert.equal(view().contacts.has(v),false)
+    assert.equal(!!view().contacts.get(v)?.fear,false)
     v.y=u.y+5
     const hit=view().contacts.get(v)
-    assert.equal(hit.label,label)
+    assert.equal(hit.control,label)
     assert.equal(v.shroud,shroud)
     release()
     step(15)
@@ -270,10 +270,10 @@ test('An earlier arrow can spend Shroud, but Dread wins a same-tick tie',()=>{
     Object.assign(shot,{v:east,x:v.x-1.5-(frame-.5)*28/tickRate,y:v.y,left:20,release:g.time})
     g.feathers=[shot]
     const held=view().contacts.get(v)
-    assert.equal(held.label,label)
+    assert.equal(held.control,label)
     assert.equal(v.shroud,3)
     release()
-    assert.equal(view().contacts.get(v).label,label)
+    assert.equal(view().contacts.get(v).control,label)
     step(15)
     assert.equal(v.shroud,0)
     assert.equal(!!v.dread,!!held.fear)
@@ -285,7 +285,7 @@ test('A lethal flight removes its victim from Dread while Destiny can keep a pro
     const {u,v,view,release,step}=recast()
     Object.assign(v,{x:u.x+4.9,y:u.y,hp:1})
     if(saved)v.weapons=new Set([1127])
-    assert.equal(view().contacts.get(v)?.label,saved?'Immune':undefined)
+    assert.equal(view().contacts.get(v)?.control,saved?'Immune':undefined)
     release()
     step(15)
     assert.ok(!v.dread)
@@ -299,12 +299,12 @@ test('Flash changes the next Dread center and the guide does not move the caster
   Object.assign(v,{x:u.x+7,y:u.y})
   release()
   step(8)
-  assert.equal(view().contacts.has(v),false)
+  assert.equal(!!view().contacts.get(v)?.fear,false)
   const before=u.x,landing=flashLanding(u,east)
   Object.assign(i,{shape:shape(u.hero,3,'flash'),preview:east})
   const projected=volleyGuide(g,new Set(),landing)
   assert.equal(projected.plan.center.x,landing.x)
-  assert.ok(projected.contacts.has(v))
+  assert.ok(projected.contacts.get(v)?.fear)
   assert.equal(u.x,before)
   i.preview=null
   assert.ok(g.useCommon(u,east))
@@ -341,10 +341,10 @@ test('Lead Aim follows a visible runner across the edge without reading future m
     g.bot=(e,dt)=>{if(e===v)g.walk(e,{x:0,y:sign},dt)}
     step(4)
     g.settings.leadAim=false
-    assert.equal(view().contacts.has(v),sign>0)
+    assert.equal(!!view().contacts.get(v)?.fear,sign>0)
     g.settings.leadAim=true
     const held=view()
-    assert.equal(held.contacts.has(v),sign<0)
+    assert.equal(!!held.contacts.get(v)?.fear,sign<0)
     assert.equal(held.trails[0].inside,sign<0)
     assert.equal(view(new Set([v])).trails.length,0)
     release()
@@ -353,4 +353,124 @@ test('Lead Aim follows a visible runner across the edge without reading future m
     step(1)
     assert.equal(!!v.dread,sign<0)
   }
+})
+
+// Record only the radial callbacks. Forward arrows may still be in flight
+// when the player holds Burst or while its buffered input is waiting.
+function recordBurst(g,u){
+  const shots=new Map(),fire=u.volley.fire
+  u.volley.fire=(...args)=>{
+    fire(...args)
+    const shot=g.feathers.at(-1)
+    if(!shot.scatter)return
+    const strike=shot.strike
+    shot.strike=v=>{
+      if(!shots.has(v))shots.set(v,{ticks:[],loss:0})
+      const result=shots.get(v),hp=v.hp
+      result.ticks.push(Math.round(g.time*tickRate))
+      const ok=strike(v)
+      result.loss+=hp-v.hp
+      return ok
+    }
+  }
+  return shots
+}
+
+function compareBurst(shots,shown,targets){
+  for(const v of targets){
+    const mark=shown.contacts.get(v),actual=shots.get(v)
+    assert.deepEqual(ticks(mark),actual?.ticks??[])
+    assert.ok(Math.abs((mark?.loss??0)-(actual?.loss??0))<1e-6)
+  }
+}
+
+test('All three radial waves use their own release position, remaining ammo and original power',()=>{
+  for(const frames of [30,49,150])for(const walk of [0,1]){
+    const g=new Match(hero(110),{leadAim:true,groupAim:true},null,heroes,null,'Standard',null,hero(166))
+    placeTargets(g,'line')
+    g.bot=g.defend=()=>{}
+    const [u,...targets]=g.heroes
+    for(const v of targets)Object.assign(v,{hp:10000,max:10000})
+    const step=n=>{while(n-->0)g.tick(1/tickRate)}
+    assert.ok(requestSkill(g,2))
+    step(frames)
+    Object.assign(g.input,{move:{x:walk,y:0},preview:u.face,shape:burst})
+    const guide=()=>volleyGuide(g,new Set())
+    const held=guide(),shots=recordBurst(g,u)
+    assert.equal(held.plan.ammo,u.volley.left)
+    if(frames===49){
+      const [front,back]=targets
+      assert.equal(held.contacts.get(front).count,walk?8:12)
+      assert.equal(held.contacts.get(back)?.count??0,walk?4:0)
+    }
+    if(frames===150&&walk){
+      assert.ok(held.contacts.get(targets[0]).fear)
+      assert.equal(held.contacts.get(targets[0]).label,'Fear 0.5s')
+    }
+    g.input.preview=null
+    assert.ok(requestSkill(g,2))
+    u.magic=900
+    u.ranks[2]=3
+    step(14)
+    const last=guide()
+    assert.equal(last.plan.ammo,held.plan.ammo)
+    step(16)
+    compareBurst(shots,held,targets)
+    compareBurst(shots,last,targets)
+  }
+})
+
+test('A queued Burst spends forward shots during the lock and never bills them as radial hits',()=>{
+  const {g,u,v,step,view,release}=recast()
+  Object.assign(v,{x:u.x+3,y:u.y,shield:80,shieldUntil:3})
+  u.silence=g.time+.3
+  const held=view(),shots=recordBurst(g,u)
+  assert.equal(held.plan.ammo,80)
+  assert.equal(v.shield,80)
+  release()
+  const queued=view()
+  step(9)
+  const active=view()
+  assert.equal(active.plan.ammo,held.plan.ammo)
+  step(30)
+  for(const hint of [held,queued,active])compareBurst(shots,hint,[v])
+  assert.ok(shots.get(v).loss<g.practice.combo.total)
+})
+
+test('Point-blank waves spend shields once and respect Dread triggering Shroud or Ice Armor',()=>{
+  for(const defense of [{},{shroud:3},{iceArmor:true},{shield:150,shieldUntil:4},{hp:730}]){
+    const {g,u,v,step,view,release}=recast()
+    // Isolate the radial contacts. Equip real items so Dread's gear
+    // refresh preserves the HP pool and the control-triggered barrier.
+    g.feathers=[]
+    v.gold=5000
+    assert.ok(purchase(v,indexOf(defense.iceArmor?1341:1311)))
+    Object.assign(v,{x:u.x,y:u.y,hp:v.max})
+    if(!defense.iceArmor)Object.assign(v,defense)
+    const before={x:v.x,y:v.y,hp:v.hp,shield:v.shield,shroud:v.shroud}
+    const held=view(),mark=held.contacts.get(v),shots=recordBurst(g,u)
+    assert.deepEqual({x:v.x,y:v.y,hp:v.hp,shield:v.shield,shroud:v.shroud},before)
+    if(defense.hp)assert.equal(mark.label,'Fear 0.5s · KO')
+    else assert.equal(mark.hits.length,86)
+    if(defense.shroud)assert.equal(mark.count,0)
+    if(defense.shield)assert.equal(mark.absorbed,150)
+    release()
+    step(30)
+    compareBurst(shots,held,[v])
+  }
+})
+
+test('A defeated blocker exposes a target outside the fear radius to later radial shots',()=>{
+  const {g,u,v,view,release,step}=recast()
+  v.y=u.y+8
+  const m=Object.assign(g.add(1,'minion',{x:u.x,y:u.y+4},500,1,1),{hp:20,speed:0,lane:u.lane})
+  const hidden=view(new Set([m]))
+  const held=view(),shots=recordBurst(g,u)
+  assert.equal(held.contacts.get(m).label,'Fear 0.5s · KO')
+  assert.equal(held.contacts.get(v).fear,undefined)
+  assert.equal(held.contacts.get(v).count+1,hidden.contacts.get(v).count)
+  assert.equal(held.hint,'Dread in 0.5s · 0 heroes')
+  release()
+  step(30)
+  compareBurst(shots,held,[m,v])
 })
