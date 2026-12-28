@@ -242,6 +242,8 @@ The guide looks up to two seconds ahead. When Smite is already lethal, it checks
 
 **Feathers**, **Strafe**, **Oak Bolt** and **Sling** appear once the projectile is in flight. The last quarter second shows hundredths so you can tell consecutive ticks apart. Each Strafe round counts separately, even if Luban stops firing. Keen Feathers and Strafe can refresh Crimson. Oak Bolt loses power for each target it pierces.
 
+**Split → Smite** counts Gao’s opening cut once while the monster stays in the circle. **Shadow → Smite** appears only after the shadow picks that monster. A hero can draw the shadow away, and several monsters in the circle can split the odds. Once locked, the shadow follows its target even if it moves.
+
 **Sling → Smite** means the dagger should put the monster within Smite range on impact. A hero can intercept it even through immunity. A hidden hero can change the result. **Sling burst → Smite** refers to the detonation three seconds after the mark lands. The guide estimates the burst using the monster’s missing HP at that moment, including earlier Hunter damage. The mark follows a moving monster until it detonates or the camp resets.
 
 **Wish → Smite** follows Devara’s released wave, including its wider edges during Legacy. The wave keeps traveling if the locked bolt loses its target. **Shot** counts the bolt on its primary target. **Echo** counts a lightning bounce. A closer unit can redirect the next jump. Bots keep Smite available when a finish depends on a bounce.

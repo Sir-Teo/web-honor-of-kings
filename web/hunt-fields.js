@@ -5,7 +5,7 @@ import {enemyDistance,targetable} from './targeting.js'
 import {bombRadius,strafeContact,strafePower} from './luban.js'
 import {featherContact,featherSpeed} from './garuda.js'
 import {oakContact,oakWait} from './consort-yu.js'
-import {slingAlong} from './gao-motion.js'
+import {slingAlong,splitRadius} from './gao-motion.js'
 import {slingReachesCamp} from './sling-aim.js'
 import {daggerSpeed} from './projectiles.js'
 import {oakScale} from './yu-timing.js'
@@ -82,6 +82,21 @@ function pierceHit(g,p,v,wait,delay=wait(g,p,v)){
   return still
 }
 
+// A cut scans each stationary target until its first contact. Only
+// a shadow already assigned by combat can follow a moving monster.
+function splitHit(g,a,v,field,due,still,horizon){
+  const shadow=field.kind==='shadow'
+  if(v.returning||!a.hp)return
+  const start=shadow?due:Math.max(due,v.untargetableUntil||0)
+  const at=impactTime(g.time,start-g.time)
+  if(at>horizon+1e-8||a.fury>at||v.immune>at)return
+  if(shadow){
+    if(field.target!==v||!targetable(v,at,field.life))return
+  }else if(!still||field.seen.has(v)||at+1e-8>=field.until||
+    enemyDistance(a,v,field.center,splitRadius+1e-8,at)<0)return
+  return {u:a,at,power:shadow?field.field.power:field.power,magic:false,shadow,name:shadow?'Shadow':'Split'}
+}
+
 // Match.tick resolves attached daggers before new throws, then queued
 // fields and fuses, Fan, Wish, Judgment, Feathers, Fire, Daji, notes, time shots, Strafe, rockets, bombs, Oak Bolt and Sun Arrow.
 // Read only committed sites. A future Air Support roll has no site yet.
@@ -93,21 +108,25 @@ export function huntContacts(g,u,v,horizon,homing=[]){
     const at=impactTime(g.time,mark.until-g.time)
     if(!(mark.owner.fury>at))hits.push({u:mark.owner,at,mark,magic:false,name:'Sling burst'})
   }
-  if(!still&&(!v.wild||!v.aggro?.hp||v.aggro.team!==u.team)){
-    campWaves(g,u,v,horizon,hits,hits,homing)
-    return hits.sort((a,b)=>a.at-b.at||(a.phase??0)-(b.phase??0))
-  }
+  const movingAway=!still&&(!v.wild||!v.aggro?.hp||v.aggro.team!==u.team)
   const follows=p=>allied(p.u)&&(still||v.aggro===p.u&&v.wild.pack.some(m=>m!==v&&p.seen.has(m)))
-  for(const p of g.daggers){
+  if(!movingAway)for(const p of g.daggers){
     if(p.drawing||!follows(p)||!inSight(g,p,u.team,u))continue
     const hit=pierceHit(g,p,v,slingWait)
     if(!hit||hit.at>horizon||p.u.fury>hit.at||!targetable(v,hit.at)||v.immune>hit.at)continue
     if(slingReachesCamp(g,p,v,hit.point,hit.at))
       hits.push({u:p.u,at:hit.at,power:p.damage,magic:false,sling:true,name:'Sling'})
   }
-  if(still)for(const [order,{fn,at:due}] of g.queue.entries()){
+  for(const [order,{fn,u:a,life,at:due}] of g.queue.entries()){
     if(due>horizon+1e-8)continue
-    const {zone,pulseField:field,scan}=fn
+    const {zone,pulseField:field,scan,field:split}=fn
+    if(split?.kind==='split'||split?.kind==='shadow'){
+      if(!allied(a)||life!==a.life)continue
+      const hit=splitHit(g,a,v,split,due,still,horizon)
+      if(hit)hits.push({...hit,order})
+      continue
+    }
+    if(!still)continue
     if(field){
       if(!groundPulse(field)||!allied(field.u)||!activeField(field))continue
       const at=field.times[scan]
@@ -123,6 +142,10 @@ export function huntContacts(g,u,v,horizon,homing=[]){
       const prison=zone.kind==='prison'
       hits.push({u:a,at,order,power:power(v),magic:true,prison,name:prison?'Prison':'Afterglow'})
     }
+  }
+  if(movingAway){
+    campWaves(g,u,v,horizon,hits,hits,homing)
+    return hits.sort((a,b)=>a.at-b.at||(a.phase??0)-(b.phase??0))
   }
   const spells=[]
   campWaves(g,u,v,horizon,hits,spells,homing)

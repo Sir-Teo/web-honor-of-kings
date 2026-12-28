@@ -320,7 +320,7 @@ function castField(state,id,slot,ally=false){
 }
 
 const spells=[[169,1,8,23,'Afterglow'],[112,0,3,18,'Grenade'],[112,2,1,22,'Air Support'],
-  [110,0,0,24,'Arrows'],[152,1,9,36,'Prison'],[152,2,6,21,'Storm']]
+  [110,0,0,24,'Arrows'],[152,1,9,36,'Prison'],[152,2,6,21,'Storm'],[153,0,0,6,'Split']]
 for(const [id,slot,release,impact,name] of spells){
   test(name+' predicts the allied opening at the first lethal Smite tick without touching the match',()=>{
     const state=scene(),{g,u,v,preview,cue,step,aim}=state
@@ -2203,3 +2203,157 @@ for(const [id,name,ticks] of [[112,'Shark Cannon',5],[169,'Sun Arrow',8]]){
     }
   })
 }
+
+test('Smite sees the opening cut only once and waits for a real shadow lock',()=>{
+  for(const extra of [150,500]){
+    const {g,u,v,preview,cue,step}=scene(153)
+    u.ranks[0]=1
+    v.hp=preview().damage+extra
+    assert.ok(g.cast(u,0,{x:1,y:0}))
+    const queue=g.queue.slice(),hp=v.hp
+    const first=cue()
+    assert.equal(first.text,extra===150?'Split → Smite · 0.20s':'500 HP to Smite')
+    assert.deepEqual(cue(),first)
+    assert.deepEqual(g.queue,queue)
+    assert.equal(v.hp,hp)
+    step(5)
+    if(extra===150)assert.equal(cue().text,'Split → Smite · 0.03s')
+    step()
+    if(extra===150){
+      assert.equal(cue().text,'Smite now')
+      assert.equal(v.hp,first.remaining)
+    }
+    assert.ok(!huntContacts(g,u,v,261).some(h=>h.shadow||h.name==='Split'))
+    step(2)
+    const shadow=cue()
+    if(extra===500){
+      assert.equal(shadow.text,'Shadow → Smite · 0.17s')
+      step(4)
+      assert.equal(cue().text,'Shadow → Smite · 0.03s')
+      step()
+      assert.equal(v.hp,shadow.remaining)
+      assert.equal(cue().text,'Smite now')
+    }
+  }
+})
+
+test('a real shadow follows its camp, while resets, immunity and stale lives clear the cue',()=>{
+  const {g,u,v,preview,cue,step}=scene(153)
+  u.ranks[0]=1
+  v.hp=preview().damage+500
+  assert.ok(g.cast(u,0,{x:1,y:0}))
+  const hits=()=>huntContacts(g,u,v,261)
+  v.moving=true
+  assert.equal(hits().length,0)
+  v.moving=false
+  step(8)
+  const job=g.queue.find(j=>j.fn.field?.kind==='shadow')
+  const hit=cue()
+  v.moving=true
+  u.x=v.x+4
+  assert.equal(hits().filter(h=>h.shadow).length,1)
+  for(const [obj,key,value] of [[u,'life',u.life+1],[v,'life',v.life+1],[v,'immune',261],[u,'retired',true],[u,'fury',261],[job.fn.field,'target',g.heroes[5]]]){
+    const old=obj[key]
+    obj[key]=value
+    assert.ok(!hits().some(h=>h.shadow),key)
+    obj[key]=old
+  }
+  v.returning=true
+  assert.equal(smiteWindow(g,{target:v}),undefined)
+  v.returning=false
+  assert.equal(cue().at,hit.at)
+  v.hp=50
+  assert.equal(cue().text,'Shadow KO · 0.17s')
+  step(5)
+  assert.equal(v.hp,0)
+})
+
+test('Split checks late availability until the last scan and consumes a physically blocked visit',()=>{
+  for(const n of [6,7,11,12]){
+    const state=scene(153),{g,u,v,step}=state
+    v.untargetableUntil=260+n/30
+    castField(state,153,0)
+    const contact=()=>huntContacts(g,u,v,261).find(h=>h.name==='Split')
+    assert.equal(contact()?.at,n<12?v.untargetableUntil:undefined)
+    const before=v.hp
+    step(n-1)
+    assert.equal(v.hp,before)
+    step()
+    assert.equal(v.hp<before,n<12)
+    assert.ok(!contact())
+  }
+  const state=scene(153),{g,u,v,step}=state
+  v.immune=260.21
+  castField(state,153,0)
+  const hp=v.hp
+  assert.deepEqual(huntContacts(g,u,v,261),[])
+  step(7)
+  assert.deepEqual(huntContacts(g,u,v,261),[])
+  assert.equal(v.hp,hp)
+})
+
+test('a nearby hero can take the shadow and an unassigned pack hit never reserves Smite',()=>{
+  for(const hero of [false,true]){
+    const state=scene(153,1511,'boar'),{g,u,v,step}=state
+    const mate=v.wild.pack.find(m=>m!==v)
+    awakenCamp(mate,g.time)
+    Object.assign(mate,v.spawn,{next:Infinity})
+    if(hero)Object.assign(g.heroes[5],v.spawn,{hp:5000,revealed:270})
+    castField(state,153,0)
+    step(6)
+    v.hp=130 // A single Hunter pulse cannot finish this camp.
+    assert.equal(campFinishes(g,u,v),false)
+    g.sample=values=>values.includes(mate)?mate:values.at(-1)
+    step(2)
+    const locked=g.queue.find(j=>j.fn.field?.kind==='shadow').fn.field
+    assert.equal(locked.target,hero?g.heroes[5]:mate)
+    assert.equal(campFinishes(g,u,v),false)
+    assert.ok(!huntContacts(g,u,v,261).some(h=>h.shadow))
+    assert.equal(huntContacts(g,u,mate,261).some(h=>h.shadow),!hero)
+  }
+})
+
+test('only a guaranteed personal Split finish can save Smite at a safe ordinary camp',()=>{
+  for(const ally of [false,true])for(const locked of [false,true]){
+    const state=scene(153),{g,u,v,step,cue}=state
+    castField(state,153,0,ally)
+    if(locked)step(8)
+    v.hp=50
+    assert.equal(cue().reason,locked?'Shadow KO':'Split KO')
+    assert.equal(campFinishes(g,u,v),!ally)
+    Object.assign(g.heroes[5],v.spawn,{revealed:270})
+    assert.equal(campFinishes(g,u,v),false)
+    step(locked?5:6)
+    assert.equal(v.hp,0)
+  }
+})
+
+if(process.env.SPLIT_SWEEP==='1')test('Gao’s Smite predictions match both golems and both river bosses at the promised tick',()=>{
+  let checks=0,count=0
+  for(const buff of ['azure','crimson','tyrant','overlord'])for(const ally of [false,true])for(const rank of [1,3,6]){
+    for(const offset of [-40,50,150,275,370,480,600])for(const mode of ['plain','late','block']){
+      const {g,u,v,step,cue,preview}=scene(153,1511,buff)
+      const a=ally?Object.assign(g.heroes[1],g.makeHero(u.hero,u.team,1)):u
+      Object.assign(a,{...v.spawn,ranks:[rank,1,1],nextShop:999})
+      v.hp=preview().damage+offset
+      if(mode==='late')v.untargetableUntil=260+7/30
+      if(mode==='block')v.immune=260.21
+      assert.ok(g.cast(a,0,{x:1,y:0}))
+      const hits=[]
+      for(let i=0;i<=13;i++){
+        for(const h of hits)if(h.at===g.time){
+          checks++
+          assert.ok(Math.abs(v.hp-(h.remaining??0))<1e-6,
+            [buff,ally,rank,offset,mode,g.time,h.text,h.remaining,v.hp].join(' '))
+        }
+        if(!v.hp)break
+        const next=cue()
+        if(/^(Split|Shadow)/.test(next?.text))hits.push(next)
+        step()
+      }
+      count++
+    }
+  }
+  assert.equal(count,504)
+  assert.ok(checks>1500)
+})

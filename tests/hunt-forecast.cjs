@@ -2,6 +2,7 @@ const assert=require('node:assert/strict')
 const launch=require('./launch-browser.cjs')
 const gesture=require('./skill-gesture.cjs')
 
+const split=process.env.SPLIT==='1'
 const globalShot=process.env.SPLASH==='1'
 const volley=process.env.VOLLEY==='1'
 const judgment=process.env.JUDGMENT==='1'
@@ -76,7 +77,7 @@ async function check(browser,width,height,canvas){
         }
         if(this.canvas.id==='overlay'&&this.textAlign==='left'&&text==='0.5s')
           timers.push({x,y,w:this.measureText(text).width})
-        if(this.canvas.id==='overlay'&&/HP to Smite|Close in for Smite|Hunter → Smite|Hunter KO|(?:Shark Cannon|Sun Arrow|Volley|Burst|Beam|Judgment|Earworm(?: bounce| repeat)?|Time Bomb|Bomb burst|Time Lapse|Lapse burst|Fan(?: return)?|Breeze|Meteor|Fireballs) (?:→|KO)|Cinders (?:→|KO)|Wish (?:→|KO)|Echo (?:→|KO)|Afterglow|Sling|Soul Impact →|Strike a Pose →|Heartbreaker (?:→|KO)|Oak Bolt|Feathers →|Strafe →|Smite now|Bond ends/.test(text))
+        if(this.canvas.id==='overlay'&&/HP to Smite|Close in for Smite|Hunter → Smite|Hunter KO|(?:Shark Cannon|Sun Arrow|Volley|Burst|Beam|Judgment|Earworm(?: bounce| repeat)?|Time Bomb|Bomb burst|Time Lapse|Lapse burst|Fan(?: return)?|Breeze|Meteor|Fireballs) (?:→|KO)|Cinders (?:→|KO)|Wish (?:→|KO)|Echo (?:→|KO)|Afterglow|Sling|(?:Split|Shadow) (?:→|KO)|Soul Impact →|Strike a Pose →|Heartbreaker (?:→|KO)|Oak Bolt|Feathers →|Strafe →|Smite now|Bond ends/.test(text))
           labels.push({x,y,text,w:this.measureText(text).width+10})
         return fill.call(this,text,x,y,...a)
       }
@@ -128,6 +129,35 @@ async function check(browser,width,height,canvas){
       const description=await button.getAttribute('aria-description')
       assert.ok(description.includes(text),description)
       assert.match(description,/^Azure Golem · /)
+    }
+    if(split){
+      assert.equal(await page.locator('canvas[data-layer="ground"]').count(),Number(!canvas))
+      await page.evaluate(()=>{
+        const a=Object.assign(g.heroes[7],v.spawn,{team:u.team,ranks:[1,1,1]})
+        Object.assign(v,v.spawn,{aggro:a,hp:1700,moving:false})
+        if(!g.cast(a,0,{x:-1,y:0}))throw Error('Split')
+      })
+      await down()
+      await cue('Split → Smite · 0.20s')
+      assert.equal(await page.evaluate(()=>incoming.length),1)
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/split-smite-'+width+'.png'})
+      await page.evaluate(()=>step(5))
+      await cue('Split → Smite · 0.03s')
+      await page.evaluate(()=>step(1))
+      await cue('Smite now',false)
+      await page.evaluate(()=>{v.hp=1700;step(2)})
+      await cue('Shadow → Smite · 0.17s')
+      assert.equal(await page.evaluate(()=>incoming.length),1)
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/shadow-smite-'+width+'.png'})
+      await page.evaluate(()=>step(4))
+      await cue('Shadow → Smite · 0.03s')
+      await page.evaluate(()=>step(1))
+      await cue('Smite now',false)
+      await up()
+      await page.waitForFunction(()=>!v.hp&&!labels.length&&u.commonReady>g.time)
+      assert.deepEqual(errors,[])
+      console.log(width,height,'Split, Shadow, Smite secured')
+      return
     }
     if(globalShot&&width===740){
       // Keep Smite held while the blocker gains control immunity.
@@ -740,6 +770,10 @@ async function check(browser,width,height,canvas){
 ;(async()=>{
   const browser=await launch()
   try{
+    if(split){
+      for(const [w,h] of [[320,568],[740,320]])await check(browser,w,h,process.env.WEBGL!=='1')
+      return
+    }
     if(globalShot)await check(browser,740,320,true)
     for(const [w,h,canvas=false] of [[1280,720],[320,568,true],[844,390],[390,844]])await check(browser,w,h,canvas)
   }finally{await browser.close()}
