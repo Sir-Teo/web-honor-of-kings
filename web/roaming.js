@@ -58,9 +58,9 @@ export function roamDuration(g,u){
   return u.roam?.skill?.name==='Starburst'&&u.stars===0&&u.nextStar>team.ready?recharge:team.duration
 }
 
-export function roamReadyAt(g,u){
+export function roamReadyAt(g,u,skill=u.roam?.skill){
   const team=g.roaming[u.team]
-  const charge=u.roam?.skill?.name==='Starburst'&&u.stars===0?u.nextStar:0
+  const charge=skill?.name==='Starburst'&&u.stars===0?u.nextStar:0
   return Math.max(team.ready,charge)
 }
 

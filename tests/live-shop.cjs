@@ -249,6 +249,52 @@ async function run(){
       await p.evaluate(()=>advance())
       assert.ok(await p.isHidden(auto))
       assert.deepEqual(await bag(),[1212,1212,1212,1212,1212,1121])
+      // Inventory timers follow effect families. An upgrade preview must
+      // also show the wait before the player commits gold to it.
+      await p.evaluate(async()=>{
+        const {purchase,sell,indexOf}=await import('./equipment.js')
+        const u=game.player
+        game.settings.autoBuy=false
+        while(u.bag.length)sell(u,0)
+        u.gold=30000
+        for(const id of [11311,1141,1127,1227,1337,1724]){
+          if(!purchase(u,indexOf(id)))throw Error('Cannot buy '+id)
+        }
+        const t=game.time
+        Object.assign(u,{skyReady:t+54.5,curtainReady:t+120,manaShieldReady:t+2,reviveReady:t+150})
+        game.roaming[u.team].ready=t+33
+        advance()
+      })
+      const clocks=()=>p.locator('.inventory .gearClock').evaluateAll(icons=>icons.map(i=>i.dataset.clock||''))
+      assert.deepEqual(await clocks(),['54','','119','1','149','32'])
+      const sky='.inventory [aria-label="Pure Sky"]'
+      assert.equal(await p.getAttribute(sky,'aria-description'),'Dispel cooldown · 54s')
+      await press(sky)
+      const detail='.gearDetail .gearClock'
+      assert.equal(await p.getAttribute(detail,'data-clock'),'54')
+      assert.ok(await p.locator('.inventory').evaluate(row=>{
+        const slots=[...row.querySelectorAll('[data-frame]')]
+        const sale=row.querySelector('#sell').getBoundingClientRect()
+        return slots.length===6&&slots.every(b=>b.getBoundingClientRect().width>=31.9)&&
+          sale.right<=innerWidth&&sale.bottom<=innerHeight
+      }),'all six inventory icons stay legible beside Sell with an active selected')
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/shop-timers-'+width+'.png'})
+      await p.evaluate(()=>{window.sellButton=document.querySelector('#sell');advance()})
+      assert.ok(await p.evaluate(()=>sellButton===document.querySelector('#sell')))
+      assert.deepEqual(await clocks(),['53','','118','','148','31'])
+      assert.equal(await p.getAttribute('.inventory [aria-label="Ardent Dominion"]','aria-description'),null)
+      await press('#viewOwned')
+      await press('.upgrades button:has(img[src$="/1157.png"])')
+      const recipe='.goods .recipeInfo .gearClock'
+      assert.equal(await p.getAttribute(recipe,'data-clock'),'53')
+      await p.evaluate(()=>{window.buyButton=document.querySelector('#buyPart');advance()})
+      assert.ok(await p.evaluate(()=>buyButton===document.querySelector('#buyPart')))
+      assert.equal(await p.getAttribute(recipe+' img','alt'),'Dispel cooldown · 52s')
+      await press('#recipeBack')
+      await press('.inventory [aria-label="Sunchaser"]')
+      await press('#bindItem')
+      assert.deepEqual(await clocks(),['52','','117','','147','30'])
+      assert.equal(await p.getAttribute(detail,'data-clock'),null)
       assert.deepEqual(errors,[])
       await p.close()
       console.log(width,height,'5v5 live movement, recipe income, purchase, presets, suspend and resume OK')

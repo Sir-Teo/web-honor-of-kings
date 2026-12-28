@@ -50,6 +50,7 @@ async function run(){
           if(!purchase(u,indexOf(id)))throw Error('Failed to fill inventory')
         }
         u.gold=637
+        u.reviveReady=game.time+150
         advance()
         u.gold=637
       })
@@ -80,6 +81,7 @@ async function run(){
       const before=await state()
       assert.equal(await p.innerText(trigger),'Replace…')
       await press(trigger)
+      assert.equal(await p.getAttribute(choice(6),'aria-description'),'Revive cooldown · 149s')
       await press(choice(2))
       assert.ok(await p.isDisabled(confirm))
       assert.match(await p.innerText(modal+' p'),/18 gold short/)
@@ -95,6 +97,7 @@ async function run(){
       await holdConfirm()
       await p.evaluate(()=>advance())
       assert.ok(await p.isEnabled(confirm))
+      assert.equal(await p.getAttribute(choice(6)+' .gearClock','data-clock'),'148')
       const funded=await state()
       await release()
       assert.deepEqual(await state(),funded)

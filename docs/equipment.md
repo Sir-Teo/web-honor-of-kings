@@ -88,6 +88,8 @@ The layout follows the 1280 × 650 `Form_Battle_Equip` panel and the `Equip_Left
 
 Browse 115 items by category in the lobby or open the shop during battle. The price shown in battle already credits owned components. Upgrades consume those components, including duplicate ingredients. Select a bag slot and press Sell to recover 60% of the price. Each role has a separate bot purchase plan.
 
+The numbers over inventory icons show seconds left on active equipment, roaming skills, Dark Curtain, Mana Shield and Revive. Check the recipe or hold a Quick Buy offer before buying an upgrade to see any cooldown it inherits. The replacement window shows the timers on both the incoming item and the items you could sell. A **×** on Sage’s Sanctuary means both revives are spent. Starburst waits for the team cooldown and a charge. The web shop reuses the APK’s `Battle_SkillCd_2` overlay inside the equipment frames.
+
 ## Roaming and support
 
 Start with Knowledge Gem and upgrade to Guardian for defense and regeneration or Crimson Shadow for attack speed, cooldown reduction and mana. The finished items add an active skill. Press **Y** on desktop or tap the item above Recovery on a phone. Redemption shields allies, Starspring links to an injured ally, Howl accelerates the team and Radiance reveals hidden enemies. Teammates share one active cooldown. Switch for free within the same branch once every five minutes.

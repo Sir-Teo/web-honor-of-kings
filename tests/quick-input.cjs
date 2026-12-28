@@ -59,7 +59,11 @@ async function main(){
         const prices=await p.locator('#purchaseArea').boundingBox()
         assert.ok(box.x>=0&&box.x+box.width<=width&&box.y>=0&&box.y+box.height<=height)
         assert.ok(box.y+box.height<=prices.y||box.y>=prices.y+prices.height,'keep prices clear')
-        if(width>height)assert.ok(box.y+box.height<height/3,'keep center health bar clear')
+        if(width>height){
+          assert.ok(box.y+box.height<height/3,'keep center health bar clear')
+          const clock=await p.locator('#score time').boundingBox()
+          assert.ok(box.x+box.width<=clock.x,'keep match time clear')
+        }
         if(process.env.CAPTURE)await p.screenshot({path:'.work/quick-'+name+'-'+width+'.png'})
       }
       const read=()=>p.evaluate(()=>{for(let i=0;i<4;i++)draw(8)})
@@ -179,6 +183,27 @@ async function main(){
       assert.ok(await panel.isHidden())
       await send('touchEnd')
       assert.equal(await p.evaluate(()=>u.gold),760)
+      // Rebuying an active does not clear its timer. A long press shows
+      // the inherited cooldown even when no price or income changes.
+      await p.evaluate(async()=>{
+        const {preorder}=await import('./equipment.js')
+        u.gold=2200
+        preorder(u,11311)
+        u.skyReady=g.time+3
+        draw(5)
+      })
+      await send('touchStart',await center('#quick img',1))
+      await read()
+      const clock=panel.locator('.gearClock')
+      assert.equal(await clock.getAttribute('data-clock'),'2')
+      assert.equal(await clock.locator('img').getAttribute('alt'),'Dispel cooldown · 2s')
+      await shot('timer')
+      await read()
+      assert.equal(await clock.getAttribute('data-clock'),'1')
+      await read()
+      assert.equal(await clock.getAttribute('data-clock'),null)
+      await send('touchEnd')
+      assert.equal(await p.evaluate(()=>u.bag.length),0)
       if(width===740){
         // Wide tablets change between a row of icons and a labeled
         // column at 510px. Both fingers share the original layout.

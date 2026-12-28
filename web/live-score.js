@@ -11,8 +11,7 @@ import {time} from './match-ui.js'
 import {reportUnit} from './skill-preview.js'
 import {basePower} from './strikes.js'
 import {defense} from './mitigation.js'
-import {actives} from './item-skills.js'
-import {roamCooldown} from './roaming.js'
+import {itemClock} from './item-cooldown.js'
 
 // HeroValueInfo uses this order on both sides. Rebuild public stats from
 // the loadout just as the hero report does, even for a hidden enemy.
@@ -23,17 +22,13 @@ export function buildStats(record){
   return [u.max,basePower(u,0),u.magic,defense(u,0,false),defense(u,0,true)].map(Math.round)
 }
 
-const passiveTimers={1127:'curtainReady',1227:'manaShieldReady',1337:'reviveReady'}
 export function itemTimer(g,u,item){
   if(!item)return ''
   if(u.team!==g.player.team){
     const left=itemEstimate(g,u,item.id)
     return left?'~'+left:''
   }
-  if(u.inactiveRoam===item.id)return ''
-  if(item.roam?.skill)return secondsLeft(roamCooldown(g,u))||''
-  const ready=actives[item.id]?.ready||passiveTimers[item.id]
-  return ready&&secondsLeft(u[ready],g.time)||''
+  return itemClock(g,u,item)
 }
 
 function field(root,selector){

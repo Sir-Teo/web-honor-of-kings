@@ -1,3 +1,4 @@
+import {bindItemClock} from './item-cooldown.js'
 import {items,quote} from './equipment.js'
 import {changeSummary} from './gear-change.js'
 import {inspectionMeter} from './skill-tip.js'
@@ -16,13 +17,14 @@ export function offerDetails(player,offer,target,seconds){
   const changes=item.jungle?.tier===1?'Smite Aura · +20% monster XP':changeSummary(player,offer.i,deal)
   const after=Math.floor(player.gold-offer.cost)
   const hint=seconds?'Auto-buy in '+seconds:'Release to close'
-  return `<img src="${item.icon}" alt=""><strong>${item.name}</strong><b>${cost}</b>
+  return `<i class="gearClock"><img src="${item.icon}" alt=""></i><strong>${item.name}</strong><b>${cost}</b>
     <small>${goal}</small>
     <div class="gearDelta">${changes}</div>
     <footer><span>${credit&&!deal.swap?credit+' credit · ':''}${after} gold left</span><b>${hint}</b></footer>`
 }
 
-export function quickInspection(root,player,buttons,shown){
+export function quickInspection(root,game,buttons,shown){
+  const player=game.player
   const hud=root.querySelector('#battleControls')
   const meter=inspectionMeter(hud,'Hold to inspect')
   const panel=document.createElement('aside')
@@ -53,13 +55,14 @@ export function quickInspection(root,player,buttons,shown){
     const {i,offer,deadline}=active
     if(!offer||shown[i]!==offer)return clear()
     if(now<deadline)return meter.update(now,deadline)
-    if(!panel.hidden&&!refresh)return
+    if(!panel.hidden&&!refresh)return active.clock?.()
     meter.hide()
     const html=offerDetails(player,offer,target,buttons[i].dataset.seconds)
     if(active.html!==html){
       active.html=html
       panel.innerHTML=html
-    }
+      active.clock=bindItemClock(game,panel.querySelector('.gearClock'),items[offer.i])
+    }else active.clock?.()
     if(panel.hidden){
       active.read=true
       panel.hidden=false

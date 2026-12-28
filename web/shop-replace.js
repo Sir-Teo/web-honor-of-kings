@@ -1,19 +1,20 @@
 import {items,quote,resale,replaceGear} from './equipment.js'
+import {bindItemClock} from './item-cooldown.js'
 import {changeSummary} from './gear-change.js'
 
 // Keep confirmation separate from the running catalog. A live purchase can
 // replace the underlying buttons while the player is choosing a sale.
-export function chooseReplacement(player,i,ready,done,status){
+export function chooseReplacement(player,i,ready,done,status,game){
   const bag=player.bag.slice(),item=items[i],price=quote(player,i).cost
   const dialog=document.createElement('dialog')
   dialog.className='gearReplace'
   dialog.setAttribute('aria-labelledby','replaceTitle')
-  dialog.innerHTML=`<header><img src="${item.icon}" alt="">
+  dialog.innerHTML=`<header><i class="gearClock"><img src="${item.icon}" alt=""></i>
       <div><small>Inventory full</small><h2 id="replaceTitle">Buy ${item.name}</h2></div>
       <b>${price} gold</b></header>
     <div class="salePrompt">Choose an item to sell <span></span></div>
     <section>${bag.map((k,n)=>`<button aria-pressed="false" aria-keyshortcuts="${n+1}" ${k===i?'disabled':''}>
-      <img src="${items[k].icon}" alt=""><span>${items[k].name}</span>
+      <i class="gearClock"><img src="${items[k].icon}" alt=""></i><span>${items[k].name}</span>
       <b>${k===i?'Same item':'+'+resale(k)+' gold'}</b><small></small></button>`).join('')}</section>
     <div role="status"><p></p><div class="gearDelta"></div></div>
     <footer><button autofocus>Cancel</button><button class="gold" disabled>Sell &amp; buy</button></footer>`
@@ -23,6 +24,11 @@ export function chooseReplacement(player,i,ready,done,status){
   const balance=dialog.querySelector('.salePrompt span'),summary=dialog.querySelector('p')
   const delta=dialog.querySelector('.gearDelta')
   let selected=-1,stale=false
+  const clocks=[item,...bag.map(k=>items[k])]
+  const timers=[...dialog.querySelectorAll('.gearClock')].map((icon,n)=>bindItemClock(game,icon,clocks[n])).filter(Boolean)
+  function refreshClocks(){
+    if(dialog.open&&!stale)for(const update of timers)update()
+  }
   function update(){
     if(!dialog.open||stale)return
     const gold=Math.floor(player.gold)
@@ -95,5 +101,5 @@ export function chooseReplacement(player,i,ready,done,status){
   status?.watch(dialog.querySelector('header small'))
   dialog.showModal()
   update()
-  return {update,close:()=>dialog.close(),get open(){return dialog.open}}
+  return {update,refreshClocks,close:()=>dialog.close(),get open(){return dialog.open}}
 }

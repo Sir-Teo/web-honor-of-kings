@@ -1307,7 +1307,8 @@ dialog:has(.gallery){
   background:linear-gradient(110deg,#133756fa,#07192bfa);border:1px solid #7ab8e0a8;
   border-radius:.42em;box-shadow:0 .3em 1em #020b1b99
 }
-#quickInfo img{grid-row:1/3;width:2.55em;aspect-ratio:1;border:2px solid #f8dc95;border-radius:50%}
+#quickInfo .gearClock{grid-row:1/3}
+#quickInfo img{width:2.55em;aspect-ratio:1;border:2px solid #f8dc95;border-radius:50%}
 #quickInfo strong{font-size:1.08em;overflow-wrap:anywhere}
 #quickInfo>b{color:var(--gold)}
 #quickInfo small{grid-column:2/-1;color:#afd9ff;font-size:.98em}
@@ -1320,10 +1321,15 @@ dialog:has(.gallery){
 @media(orientation:portrait) and (min-height:700px){
   #quickInfo:not([hidden]){top:calc(var(--map-bottom) + 5 * var(--button-font) + 22px);padding:.72em .9em;row-gap:.3em}
 }
-@media(orientation:portrait) and (max-height:699px){
-  #quickInfo:not([hidden]){font-size:11px;gap:.09em .5em;padding:.38em .6em;top:2px;width:min(98%,36em)}
+/* Keep a two-line stat comparison above prices and the hero bar on
+   short battlefields. Preserve warnings when space is tight. */
+@media(orientation:portrait) and (max-height:699px),(orientation:landscape) and (max-height:420px){
+  #quickInfo:not([hidden]){font-size:clamp(11px,1.6vw,12px);gap:.09em .5em;padding:.38em .6em;top:2px}
   #quickInfo .gearDelta{line-height:1.15}
   #quickInfo .gearDelta strong:not(.gearPriority){display:none}
+}
+@media(orientation:portrait) and (max-height:699px){
+  #quickInfo:not([hidden]){width:min(98%,36em)}
 }
 #purchaseArea button{-webkit-touch-callout:none}
 #purchaseArea button:active img{filter:brightness(1.38)}

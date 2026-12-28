@@ -3,7 +3,9 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {items,indexOf} from '../web/equipment.js'
+import {itemClock} from '../web/item-cooldown.js'
+import {useActive} from '../web/active-items.js'
+import {items,indexOf,purchase,sell} from '../web/equipment.js'
 import {scoreDisplay} from '../web/match-ui.js'
 import {buildStats,itemTimer,liveHealth} from '../web/live-score.js'
 import {scoreSignal,signalBoard} from '../web/score-signals.js'
@@ -141,4 +143,50 @@ test('Protect uses the shared cooldown and the chosen living ally without replac
 test('river counter excludes summoned vanguards and tower events',()=>{
   for(const name of ['Tempest Dragon','Dark Tyrant','Overlord','Shadow Overlord','Tyrant'])assert.ok(riverObjective(name))
   for(const name of ['Shadow Vanguard','Outer tower','Crystal','Surrender'])assert.ok(!riverObjective(name))
+})
+
+test('item clocks follow the effect through sale, repurchase and Pearl upgrades',()=>{
+  const g=new Match(heroes[0]),u=g.player
+  g.time=u.roamClock=1200
+  u.gold=30000
+  const left=id=>itemClock(g,u,items[indexOf(id)])
+  assert.ok(purchase(u,indexOf(11311)))
+  assert.ok(useActive(g,u))
+  assert.equal(left(11311),75)
+  assert.equal(left(1141),'')
+  g.time+=.75
+  assert.ok(sell(u,0))
+  assert.equal(left(1157),75)
+  assert.ok(purchase(u,indexOf(11311)))
+  assert.ok(purchase(u,indexOf(1157)))
+  g.time=1275-1/30
+  assert.equal(left(1157),1)
+  assert.equal(itemTimer(g,u,items[indexOf(1157)]),1)
+  g.time=1275
+  assert.equal(left(1157),'')
+  assert.equal(itemTimer(g,u,items[indexOf(1157)]),'')
+})
+
+test('preview clocks use the prospective roaming skill and never promise a spent revive',()=>{
+  const g=new Match(heroes[0]),u=g.player
+  const left=id=>itemClock(g,u,items[indexOf(id)])
+  g.time=40
+  Object.assign(u,{roam:items[indexOf(1724)].roam,stars:0,nextStar:63.5,
+    revives:1,reviveReady:160,curtainReady:121,manaShieldReady:50})
+  g.roaming[u.team].ready=46
+  assert.equal(left(1725),24)
+  assert.equal(left(1724),6)
+  u.roam=items[indexOf(1725)].roam
+  assert.equal(left(1724),6)
+  assert.equal(left(1725),24)
+  u.stars=1
+  assert.equal(left(1725),6)
+  u.inactiveRoam=1725
+  assert.equal(left(1725),'')
+  assert.equal(left(1127),81)
+  assert.equal(left(1227),10)
+  assert.equal(left(1337),120)
+  u.revives=2
+  assert.equal(left(1337),'×')
+  assert.equal(itemTimer(g,g.heroes[5],items[indexOf(1337)]),'')
 })

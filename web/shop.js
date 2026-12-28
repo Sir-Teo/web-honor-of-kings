@@ -1,3 +1,4 @@
+import {bindItemClock} from './item-cooldown.js'
 import {chooseReplacement} from './shop-replace.js'
 import {changeSummary} from './gear-change.js'
 import {bindShopStatus} from './shop-status.js'
@@ -73,7 +74,8 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
   let balance,bag,state,bonus,wing,roamGap,updateBlocked,updatePresets,updateReport,replacement
   // Catalog prices change with gear and exchange deadlines. Between
   // those changes income only matters at an affordable price crossing.
-  const costs=[],prices=[]
+  const costs=[],prices=[],slotClocks=[]
+  let previewClock
   function offer(i){
     const deal=quote(player,i)
     costs[i]=deal.allowed?deal.cost:Infinity
@@ -240,7 +242,7 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
       el.setAttribute('aria-haspopup','dialog')
       el.onclick=()=>{
         if(replacement?.open)return
-        replacement=chooseReplacement(player,i,currentDeal,done,status)
+        replacement=chooseReplacement(player,i,currentDeal,done,status,game)
       }
     }else{
       el.textContent=deal.swap?'Switch':'Buy · '+deal.cost
@@ -254,7 +256,7 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
       item.stats.move?(player.bag.includes(indexOf(item.id))?'Only one pair of boots per hero.':'Sell your current boots first'):
       'Only one jungle or roaming item per hero.'
     const compare=deal.allowed&&(deal.used.length||item.roam)
-    return `<div>${icon(item)}<span>${item.name}<b>${deal.cost} gold</b></span></div>
+    return `<div><i class="gearClock">${icon(item)}</i><span>${item.name}<b>${deal.cost} gold</b></span></div>
         ${compare?`<section class="gearDelta">${changeSummary(player,indexOf(item.id),deal)}</section>`:''}
         <p${item.id===1337?' data-revive':''}>${note(item)}</p>
         ${deal.swap?`<p>Replaces ${items[deal.used[0]].name} for free · 300s cooldown</p>`:
@@ -262,6 +264,7 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
         <p${deal.swapWait?' data-switch="'+indexOf(item.id)+'"':''}>${reason||(queued?'Preordered for Quick Buy.':'Preorder to prioritize this item in Quick Buy.')}</p>`
   }
   function attachReport(info,i){
+    previewClock=bindItemClock(game,info.querySelector('.gearClock'),items[i])
     if(!game)return
     const owned=player.bag[selected]===i||category==='Key'&&player.bag.includes(i)
     const report=gearReport(game,i,owned)
@@ -377,6 +380,9 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
       render()
       return false
     }
+    for(const update of slotClocks)update()
+    previewClock?.()
+    replacement?.refreshClocks()
     // A level or hunt can change the result without changing the price.
     // Keep the current focus and the held purchase button intact.
     const gap=player.ownedRoam||items[preview]?.roam?roamingGap(player):Infinity
@@ -427,7 +433,8 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
     }
   }
   function render(){
-    prices.length=0
+    slotClocks.length=prices.length=0
+    previewClock=null
     updateReport=updateBlocked=null
     if(clock){
       time=game.time
@@ -572,7 +579,7 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
     footer.innerHTML=`<p>${player.bag.length}/6 · ${item?(inactive(item)?'Inactive · ':'')+item.name:player.bag.map(i=>items[i].name).join(' · ')||'Inventory'}</p>
     <div class="inventory">${Array.from({length:6},(_,slot)=>{
       const entry=items[player.bag[slot]]
-      return entry?`<button data-frame="${tier(entry)}" ${inactive(entry)?'class="roamInactive"':''} aria-label="${entry.name}${inactive(entry)?' · Inactive':''}" aria-pressed="${selected===slot}">${icon(entry)}</button>`:'<span></span>'
+      return entry?`<button data-frame="${tier(entry)}" ${inactive(entry)?'class="roamInactive"':''} aria-label="${entry.name}${inactive(entry)?' · Inactive':''}" aria-pressed="${selected===slot}"><i class="gearClock">${icon(entry)}</i></button>`:'<span></span>'
     }).join('')}${item?`<button id="sell">Sell +${resale(player.bag[selected])}</button>`:''}</div>`
     if(!item){
       footer.prepend(toggle)
@@ -605,9 +612,13 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
         updateBlocked(blocked)
       }
     }
-    footer.querySelectorAll('.inventory [aria-label]').forEach((b,slot)=>b.onclick=()=>{
-      target=part=-1
-      selected=slot===selected?-1:slot;render()
+    footer.querySelectorAll('.inventory [aria-label]').forEach((b,slot)=>{
+      const update=bindItemClock(game,b.querySelector('.gearClock'),items[player.bag[slot]])
+      if(update)slotClocks.push(update)
+      b.onclick=()=>{
+        target=part=-1
+        selected=slot===selected?-1:slot;render()
+      }
     })
     if(item){
       const view=document.createElement('button')

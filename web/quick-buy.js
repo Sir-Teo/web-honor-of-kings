@@ -37,7 +37,7 @@ export function quickBuy(root,game,settings,beforeCommand,bindCommand,openShop,b
   const same=(a,b)=>a?.i===b?.i&&a?.cost===b?.cost
   let shown=[],inventory,preorder,gold,blocked=null
   const instruction='Hold to inspect on touch screens.'
-  const inspection=quickInspection(root,player,buttons,shown)
+  const inspection=quickInspection(root,game,buttons,shown)
   let waiting,previous,obscured=false
   function showPlan(status,changed){
     if(previous!==status||changed){

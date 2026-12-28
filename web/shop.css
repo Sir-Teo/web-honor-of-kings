@@ -30,6 +30,18 @@
 .inventory .roamInactive img{filter:grayscale(1);opacity:.55}
 .battleShop footer :is(.fullBag,#blockedOrder){height:2.2em;line-height:1.2}
 .battleShop footer p.fullBag{line-height:2.2}
+.gearClock{position:relative;display:block;flex:none;font-style:normal}
+.gearClock img{display:block}
+.gearClock[data-clock]::before{
+  content:attr(data-clock) / "";position:absolute;inset:0;z-index:1;
+  pointer-events:none;display:grid;place-items:center;border-radius:50%;
+  background:#041326a6 url(assets/skill-cooldown.png) center/100% no-repeat;
+  font-weight:700;font-variant-numeric:tabular-nums;line-height:1;color:#fff;text-shadow:0 1px 3px #000
+}
+.inventory .gearClock{width:100%;container-type:inline-size}
+.inventory .gearClock[data-clock]::before{inset:8%;font-size:36cqw}
+.gearReplace section .gearClock{grid-row:1/4}
+.gearReplace section .gearClock::before{font-size:.9em}
 .inventory .roamInactive{position:relative}
 .inventory .roamInactive:after{
   content:"";position:absolute;bottom:0;right:0;width:46%;height:46%;
@@ -314,6 +326,14 @@
   .battleShop[data-mode=detailed] .shopCatalog{grid-template-columns:minmax(0,554fr) minmax(9em,320fr)}
   .shopTiers button{font-size:.88em;min-width:max-content}
 }
+/* The floated Equip and Recipe controls can otherwise squeeze a full
+   inventory to half its width when a player selects an active item. */
+@media(max-width:480px){
+  .battleShop footer{padding-inline:.55em}
+  .battleShop .inventory{clear:both;padding-top:.35em;margin-top:0}
+  .battleShop .inventory>*:not(#sell){width:min(10vw,44px)}
+  .battleShop #sell{padding-inline:.4em;white-space:nowrap}
+}
 @media(max-width:390px){
   .battleShop header strong{white-space:nowrap}
   .shopTiers button{font-size:.86em}
@@ -494,7 +514,7 @@ dialog.gearReplace[open]{
   display:grid;grid-template-columns:auto 1fr;align-items:center;gap:.18em .55em;text-align:left;
   padding:.66em;background:#071c34c9;border:1px solid #719cca78
 }
-.gearReplace section img{grid-row:1/4;width:2.55em;height:2.55em;border-radius:50%;outline:1px solid #709bc3}
+.gearReplace section img{width:2.55em;height:2.55em;border-radius:50%;outline:1px solid #709bc3}
 .gearReplace section span{overflow-wrap:anywhere;font-weight:bold;line-height:1.2}
 .gearReplace section b{color:var(--gold);font-size:.92em}
 .gearReplace section small{font-size:.85em;color:#8cecc4}
