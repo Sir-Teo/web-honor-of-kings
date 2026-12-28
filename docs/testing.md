@@ -405,7 +405,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Read and save replays in two tabs while an oversized recording forces a rollback under a 12 MB quota | `node tests/replay-store.cjs` |
 | Repeated Escape on the results, a draft that is loading its match and replays on a full disk | `node tests/menu-recovery.cjs` |
 | Attack calls, moving siege waves, late interruptions, visible defenders and high ground defense | `node --test tests/siege-teleport.test.js` and `node tests/siege-teleport.cjs` |
-| Moving landings, fog, changing tower risk, lethal crossfire on portal targets, Teleport guards, Shadow Vanguard flight and portal closure | `node --test tests/portal-preview.test.js` and `node tests/portal-preview.cjs` |
+| Moving landings, fog, changing tower risk, minion windups and lethal crossfire on portal targets, Teleport guards, Shadow Vanguard flight and portal closure | `node --test tests/portal-preview.test.js` and `node tests/portal-preview.cjs` |
 | Teleport and portal selection, moving targets, keyboard navigation, secondary touches and defense calls | `node --test tests/portal-picker.test.js`, `node tests/portal-picker.cjs`, `node tests/teleport.cjs` and `node tests/battle-multitouch.cjs` |
 | A still cursor after closing a menu, held keys whose character changes, Teleport with a held key and Enter on a focused button | `node tests/desktop-keys.cjs` |
 | Camera slider, saved speeds and keyboard adjustment | `node tests/camera-sensitivity.cjs` |

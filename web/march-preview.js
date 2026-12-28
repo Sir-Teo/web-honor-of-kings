@@ -1,3 +1,4 @@
+import {homingStep} from './ranged.js'
 import {dist} from './kits.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {laneRadius,vanguardSpeed,marchSpeed,beginLaneMoves,moveMinion,finishLaneMoves,releaseShot} from './waves.js'
@@ -7,6 +8,30 @@ import {brush} from './vision.js'
 import {insideFountain} from './fountain.js'
 
 const dt=1/tickRate
+
+// A lane weapon can lose its lock until release. Keep both the
+// release pose and projectile travel independent of the live match.
+export function followShot(s,body){
+  const shot={...s,v:body}
+  let frame
+  if(s.u.windup===s){
+    frame={concealed:()=>false}
+    shot.u=Object.create(s.u)
+    shot.u.windup=shot
+    shot.flyAt=s.release
+  }
+  return at=>{
+    if(!body.hp||body.untargetableUntil>at||shot.expires!=null&&at>shot.expires+1e-8)return 'cancel'
+    if(frame){
+      frame.time=at
+      releaseShot(frame,shot)
+      if(shot.done)return 'cancel'
+      if(shot.u.windup)return
+      frame=null
+    }
+    if(!(shot.speed>0)||homingStep(shot,body,at))return 'hit'
+  }
+}
 
 // Freeze vision at the start of the forecast. Even for an incoming
 // enemy wave, only use actors known to the viewer. Never query enemy

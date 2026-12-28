@@ -1,7 +1,7 @@
-import {homingStep,rangedTiming} from './ranged.js'
+import {rangedTiming} from './ranged.js'
 import {rangedTimes} from './ranged-preview.js'
 import {tapPosition} from './attack-reach.js'
-import {marchPreview} from './march-preview.js'
+import {marchPreview,followShot} from './march-preview.js'
 import {chill} from './zhaojun.js'
 import {frozenBonus} from './common.js'
 import {adjustedDamage} from './strikes.js'
@@ -11,7 +11,7 @@ import {homingWait} from './projectiles.js'
 import {tempestStacks,gainTempest} from './item-effects.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {structure} from './melee-area.js'
-import {laneFlight,releaseShot} from './waves.js'
+import {laneFlight} from './waves.js'
 import {dist} from './kits.js'
 
 // A Volley copy can benefit from a stack earned by the main target.
@@ -36,30 +36,6 @@ function bowStacks(g,s,n){
 function committed(s){
   const a=s.u
   return a.kind==='tower'||a.kind==='base'||a.kind==='minion'||a.hero&&s.handX!=null&&!s.launch
-}
-
-// A lane weapon can lose its lock until release. Keep both the
-// release pose and projectile travel independent of the live match.
-function followShot(s,body){
-  const shot={...s,v:body}
-  let frame
-  if(s.u.windup===s){
-    frame={concealed:()=>false}
-    shot.u=Object.create(s.u)
-    shot.u.windup=shot
-    shot.flyAt=s.release
-  }
-  return at=>{
-    if(!body.hp||body.untargetableUntil>at||shot.expires!=null&&at>shot.expires+1e-8)return 'cancel'
-    if(frame){
-      frame.time=at
-      releaseShot(frame,shot)
-      if(shot.done)return 'cancel'
-      if(shot.u.windup)return
-      frame=null
-    }
-    if(homingStep(shot,body,at))return 'hit'
-  }
 }
 
 // The HUD starts before the next tick. A real press can also see

@@ -165,7 +165,7 @@ test('a portal closing on the arrival tick takes priority over the estimated lan
   }
 })
 
-function underFire(dir=1){
+function underFire(dir=1,tower=true){
   const state=scene(60),{g,openPortal}=state
   openPortal()
   const d=g.defenses.find(a=>a.team&&a.tier===3&&a.lane===1)
@@ -176,7 +176,7 @@ function underFire(dir=1){
   const attacker=g.heroes.find(v=>v.team===d.team)
   Object.assign(attacker,{x:m.x+dir*5,y:m.y,revealed:100})
   m.retaliation={attacker,life:attacker.life,until:g.time+2}
-  g.attack(d,m)
+  if(tower)g.attack(d,m)
   return {...state,m,d,shot:g.shots[0]}
 }
 
@@ -260,4 +260,104 @@ test('the portal counts crystal crossfire on its final tick, through the last ti
     assert.equal(m.hp===0,lost)
     if(!lost)assert.equal(dist(p,plan.point),0)
   }
+})
+
+function laneAttack(type,dir=1){
+  const state=underFire(dir,false),{g,m}=state
+  const close=type==='warrior'||type==='super'
+  const enemy=Object.assign(g.add(1,'minion',{x:m.x+(close?1.4:4),y:m.y},2000,400,close?2.2:6),{
+    lane:1,step:4,skin:type+'1',speed:3.5,siege:['cannon','ballista','siege'].includes(type)
+  })
+  g.attack(enemy,m)
+  enemy.next=100
+  return {...state,enemy,shot:g.shots[0]}
+}
+
+test('lane portal follows each lane weapon through draw, release, pursuit and a missed melee swing',()=>{
+  for(const type of ['warrior','super','archer','wizard','cannon','ballista','siege','vanguard']){
+    for(const dir of [1,-1]){
+      const {g,p,m,enemy,shot,step}=laneAttack(type,dir)
+      const before={...shot},pose={...enemy},target={...m}
+      const plan=portalForecast(g,m,false)
+      const miss=type==='warrior'&&dir<0
+      assert.equal(!!plan.lostAt,!miss,type+' '+dir)
+      assert.ok(portalForecast(g,m,true).point)
+      assert.deepEqual(shot,before)
+      assert.deepEqual(enemy,pose)
+      assert.deepEqual(m,target)
+      assert.ok(beginPortal(g,p,m))
+      while(g.portal.channel){
+        assert.equal(channelForecast(g).lostAt,plan.lostAt,type+' '+dir+' '+g.time)
+        step(1)
+      }
+      if(miss){
+        assert.ok(enemy.interrupted)
+        assert.equal(p.teleportedAt,63)
+        assert.ok(dist(plan.point,p)<1e-7)
+      }else{
+        assert.equal(m.hp,0)
+        assert.equal(g.time,plan.lostAt)
+        assert.equal(g.travelHint.reason,'Target lost')
+      }
+    }
+  }
+})
+
+test('an interrupted draw is safe, but a visible released arrow survives its shooter',()=>{
+  for(const released of [false,true]){
+    const {g,p,m,enemy,shot,step}=laneAttack('archer',-1)
+    assert.ok(beginPortal(g,p,m))
+    const deadline=channelForecast(g).lostAt
+    assert.ok(deadline)
+    if(released){
+      while(enemy.windup)step(1)
+      enemy.hp=0
+    }else enemy.stun=g.time+1
+    step(1)
+    assert.equal(g.shots.includes(shot),released)
+    assert.equal(channelForecast(g).lostAt,released?deadline:undefined)
+    assert.equal(travelReadout(g).state,released?'danger':'active')
+    step(30)
+    assert.equal(!m.hp,released)
+  }
+})
+
+test('minion damage respects armor and can combine with a tower bolt within the same channel',()=>{
+  const {g,p,m,d,step}=laneAttack('archer',-1)
+  m.baseDefense={armor:600}
+  assert.ok(portalForecast(g,m,false).point)
+  d.atk=230
+  g.attack(d,m)
+  const plan=portalForecast(g,m,false)
+  assert.ok(plan.lostAt)
+  assert.ok(beginPortal(g,p,m))
+  step(22)
+  assert.equal(m.hp,220)
+  assert.equal(channelForecast(g).lostAt,plan.lostAt)
+  step(7)
+  assert.equal(g.time,plan.lostAt)
+  assert.equal(g.travelHint.reason,'Target lost')
+})
+
+test('a hidden bow draw stays private and a detached arrow must be in team sight',()=>{
+  const {g,m,enemy,shot,step}=laneAttack('archer',-1)
+  const plan=()=>portalForecast(g,m,false)
+  const x=enemy.x
+  enemy.x=m.x+10
+  enemy.range=12
+  assert.ok(g.concealed(enemy,m.team))
+  assert.ok(plan().point)
+  enemy.x=x
+  enemy.range=6
+  const deadline=plan().lostAt
+  assert.ok(deadline)
+  while(enemy.windup)step(1)
+  enemy.x=80
+  assert.ok(g.concealed(enemy,m.team))
+  assert.equal(plan().lostAt,deadline)
+  const arrowX=shot.x
+  shot.x=m.x+10
+  assert.ok(plan().point)
+  shot.x=arrowX
+  assert.equal(plan().lostAt,deadline)
 })

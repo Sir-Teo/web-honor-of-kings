@@ -2,7 +2,7 @@ import {dist} from './kits.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {channelDuration,teleportDuration,teleportLanding} from './portal.js'
 import {marchPreview} from './march-preview.js'
-import {marchUnderFire} from './structures.js'
+import {coverBolt,marchUnderFire} from './structures.js'
 import {inSight} from './vision.js'
 import {open} from './nav.js'
 import {enemyRanges} from './tower-route.js'
@@ -10,11 +10,19 @@ import {enemyRanges} from './tower-route.js'
 const dt=1/tickRate
 const position=({x,y})=>({x,y})
 
+// During the draw the weapon must still be visible. Once a missile
+// leaves the weapon it can cross into sight without its shooter.
+function visibleAttack(g,v,s){
+  if(s.v!==v||s.done||s.life!==v.life||s.u.team===v.team||s.u.retired)return false
+  if(s.u.kind!=='minion'&&!coverBolt(s))return false
+  return s.u.windup===s?!g.concealed(s.u,v.team):inSight(g,s,v.team)
+}
+
 function march(g,v,ticks,path,spell){
   // Teleport protects its destination through the last impact tick.
-  // The shared portal grants no guard. Count only bolts in team sight.
-  const scene=!spell&&g.settings.shotWarnings!==false&&g.shots.length?
-    marchUnderFire(g,[v],v.team,ticks,s=>s.v===v&&inSight(g,s,v.team)&&!g.practice?.guard.has(v)):
+  // The shared portal grants no guard. Count only visible attacks.
+  const scene=!spell&&g.settings.shotWarnings!==false&&g.shots.length&&!g.practice?.guard.has(v)?
+    marchUnderFire(g,[v],v.team,ticks,s=>visibleAttack(g,v,s)):
     marchPreview(g,[v],v.team,ticks)
   const unit=scene.copies.get(v)
   for(let i=1;i<=ticks;i++){

@@ -83,31 +83,41 @@ async function check(browser,width,height,spell){
   if(spell)assert.doesNotMatch(await p.innerText('.travelRisk'),/Tower range/)
   // The shared portal cannot guard a minion against a committed shot.
   // The spell can, even before the player confirms the selection.
-  const fire=()=>p.evaluate(()=>{
-    const u=game.defenses.find(d=>d.team&&d.tier===3&&d.lane===1)
+  const fire=lane=>p.evaluate(lane=>{
     window.pin=null
     window.trail=false
     window.arrivals=[]
-    window.bolt={u,v:troop,x:troop.x+3,y:troop.y,life:troop.life,damage:9999,speed:15,flyAt:game.time+.3}
-    game.shots.push(bolt)
+    if(lane){
+      const archer=game.add(1,'minion',{x:troop.x+4,y:troop.y},2000,9999,6)
+      Object.assign(archer,{lane:1,skin:'archer1',speed:3.5})
+      game.attack(archer,troop)
+      window.bolt=archer.windup
+    }else{
+      const u=game.defenses.find(d=>d.team&&d.tier===3&&d.lane===1)
+      window.bolt={u,v:troop,x:troop.x+3,y:troop.y,life:troop.life,damage:9999,speed:15,flyAt:game.time+.3}
+      game.shots.push(bolt)
+    }
     step(1)
-  })
-  await fire()
+  },lane)
+  await fire(true)
   if(!spell){
     await p.waitForSelector('#portalMap b[data-loss]')
-    assert.match(await p.innerText('#portalMap b'),/^Lethal shot in /)
+    assert.match(await p.innerText('#portalMap b'),/^Lethal hit in /)
     assert.equal(await p.innerText('.travelRisk'),'Minion may fall before arrival')
     assert.ok(await p.evaluate(()=>!window.pin&&!document.querySelector('.travelGo').disabled))
     await capture('loss')
   }else{
-    await p.waitForFunction(()=>window.pin)
+    // Teleport protects the target. It stops to fight the archer so
+    // close to its current position that a second pin would overlap.
+    await p.waitForFunction(()=>document.querySelector('#portalMap b')?.textContent==='Estimated landing in 2s')
     assert.equal(await p.locator('#portalMap b[data-loss]').count(),0)
+    assert.ok(!await p.evaluate(()=>window.pin))
   }
   // The same minion keeps its confirmation while its landing point and
   // risk estimate change under a stationary finger.
   const confirm=await gesture(p,p.locator('.travelGo'),touch)
   await confirm.down()
-  await p.evaluate(()=>{window.pin=null;game.shots.splice(game.shots.indexOf(bolt),1);step(49)})
+  await p.evaluate(()=>{window.pin=null;bolt.u.hp=0;step(49)})
   await p.waitForFunction(()=>window.pin&&document.querySelector('.travelRisk').textContent.includes('Tower range'))
   await capture('tower')
   assert.ok(await p.evaluate(()=>game.defenses.every(d=>!d.team||Math.hypot(d.x-troop.x,d.y-troop.y)>d.range)))
@@ -117,7 +127,7 @@ async function check(browser,width,height,spell){
   await confirm.up()
   await map.waitFor({state:'hidden'})
   assert.ok(await p.evaluate(()=>game.player.teleport?.v===troop||game.portal.channel?.v===troop))
-  await fire()
+  await fire(false)
   if(!spell){
     const status=p.locator('#status > span[data-travel="danger"]')
     await status.waitFor()

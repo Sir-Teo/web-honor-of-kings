@@ -223,7 +223,7 @@ export function portalPicker(g,picker,mini,canStart,onStart,channelHint,bindComm
     hint.toggleAttribute('data-loss',!!loss)
     hint.toggleAttribute('data-estimate',!!estimate)
     hint.toggleAttribute('data-fog',!!estimate&&plan.fog)
-    labelText(hint,loss?'Lethal shot in '+tenthsLeft(plan.lostAt,g.time)+'s':instruction||(estimate?text:
+    labelText(hint,loss?'Lethal hit in '+tenthsLeft(plan.lostAt,g.time)+'s':instruction||(estimate?text:
       spell?'Choose an allied tower, ruin, crystal or minion':'Select an allied tower or minion'))
     if(confirm.disabled){
       labelText(line,'Destination')

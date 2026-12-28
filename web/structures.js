@@ -1,12 +1,11 @@
 import {daybreakBonus} from './daybreak.js'
 import {battlefieldActions} from './assets/battlefield-actions.js'
-import {adjustedDamage,attackParts,basicBlocked} from './strikes.js'
+import {adjustedDamage,attackParts,basicBlocked,minionSpellDamage} from './strikes.js'
 import {defenseTarget,targetable} from './targeting.js'
 import {motionBlocksSkill} from './skill-buffer.js'
 import {basicDeadline,basicReady,unitAttackInterval} from './attack-speed.js'
 import {matchSecond,impactTime,advanceTime,tickRate} from './match-clock.js'
-import {homingStep} from './ranged.js'
-import {marchPreview} from './march-preview.js'
+import {marchPreview,followShot} from './march-preview.js'
 import {vanguardSpeed} from './waves.js'
 import {flightSpeed} from './shadow.js'
 import {laneContacts} from './lane-impact.js'
@@ -181,6 +180,7 @@ export function coverDamage(g,d,m,at,power,body=m){
   if(m.teleportGuards&&g.heroes.some(h=>h.teleport?.v===m&&h.teleport.end>=at))return 0
   // Shadow Path protection uses the projected position. Teleport above
   // still points to the live soldier.
+  if(d.kind==='minion')return minionSpellDamage(g,d,body,power,at,false)
   const amount=adjustedDamage({time:at,paths:g.paths},d,body,power)
   return d.kind==='tower'?amount*towerHitScale(m):amount
 }
@@ -218,22 +218,24 @@ export function coverMarch(g,d,team,ticks){
 
 // Lane portals and siege warnings use the same homing steps, including
 // charge time, crossfire and guards that expire while a bolt is moving.
-export function marchUnderFire(g,troops,team,ticks,include){
+export function marchUnderFire(g,troops,team,ticks,include=coverBolt){
   const {copies,step}=marchPreview(g,troops,team,ticks)
   const bolts=[]
   for(const s of g.shots){
-    if(coverBolt(s)&&copies.has(s.v)&&(!include||include(s)))bolts.push({...s})
+    if(!include(s)||!copies.has(s.v))continue
+    const body=copies.get(s.v)
+    bolts.push({s,body,follow:followShot(s,body)})
   }
   function advance(i,at){
     // A bolt hits before this tick's walk, even on the firing tick.
     // At bot decision time the current bolts have already advanced.
-    if(i>0)for(const s of bolts){
-      if(s.done)continue
-      const b=copies.get(s.v)
-      if(!targetable(b,at,s.life)||s.expires!=null&&s.expires+1e-8<at){s.done=true;continue}
-      if(s.speed>0&&!homingStep(s,b,at))continue
-      s.done=true
-      b.hp=Math.max(0,b.hp-coverDamage(g,s.u,s.v,at,s.damage,b))
+    if(i>0)for(const bolt of bolts){
+      if(bolt.done)continue
+      const {s,body,follow}=bolt
+      const result=follow(at)
+      if(!result)continue
+      bolt.done=true
+      if(result==='hit')body.hp=Math.max(0,body.hp-coverDamage(g,s.u,s.v,at,s.damage,body))
     }
     step(i)
   }
