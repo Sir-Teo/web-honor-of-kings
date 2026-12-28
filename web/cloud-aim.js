@@ -1,5 +1,5 @@
 import {skillDelay} from './skill-buffer.js'
-import {queuedDash,cloudOrigin} from './dash.js'
+import {queuedHeading,yingOrigin} from './dash.js'
 import {sweepGuide} from './sweep-aim.js'
 import {coversStrike} from './strike-shapes.js'
 import {chase,chargeLevel} from './ying-timing.js'
@@ -11,7 +11,7 @@ function showCloud({player:u,input:i,botPlayer,replay,winner}){
   return u.hero.id===538&&u.hp&&!botPlayer&&!replay&&winner==null&&!i.cancel&&!i.castError&&!u.teleport
 }
 
-function hitAt(u,v,{at,area,p},point,dash){
+export function cloudHit(u,v,{at,area,p},point,dash){
   if(v.untargetableUntil>at||!coversStrike(area,area.origin,area.v,point))return
   return {u,at,slot:1,source:dash,attackPoint:p,power:dash.power,spell:true,slowAfterDamage:true,slow:dash.slow}
 }
@@ -27,11 +27,11 @@ export function cloudPlan(g){
   const delay=skillDelay(g,1)
   if(delay&&(!delay.queue||!delay.ticks))return
   const wait=delay?.ticks??0,start=advanceTime(t,wait/tickRate)
-  const origin=held?.origin??(wait?cloudOrigin(g,u,wait/tickRate):{x:u.x,y:u.y})
+  const origin=held?.origin??(wait?yingOrigin(g,u,1,wait/tickRate):{x:u.x,y:u.y})
   let dir=i.preview,target=i.castTarget
   if(q){
     if(q.until<start-1e-8)return
-    const aim=queuedDash(g,q,origin)
+    const aim=queuedHeading(g,q,origin)
     if(!aim)return
     dir=aim.dir
     target=aim.target
@@ -43,14 +43,19 @@ export function cloudPlan(g){
   return {origin,to,dash,target,wait,queued:!!q}
 }
 
+// A queued follow-up can start while the final slash is still live.
+export function activeCloud(u){
+  const d=u.cloudStrike
+  if(d&&d.life===u.life&&(d===u.sweepDash?d.action===u.action:u.walkFrom===d.end))return d
+}
+
 export function cloudGuide(g,hidden){
   const {player:u,input:i,time:t}=g
   if(!showCloud(g))return
-  const plan=cloudPlan(g),dash=plan?.dash??u.cloudStrike
-  if(!plan&&(!dash||i.preview||i.aiming||i.bufferedSkill||dash.life!==u.life||
-    (dash===u.sweepDash?dash.action!==u.action:u.walkFrom!==dash.end)))return
+  const plan=cloudPlan(g),dash=plan?.dash??activeCloud(u)
+  if(!dash||!plan&&(i.preview||i.aiming||i.bufferedSkill))return
   const frames=cloudFrames(t,dash,u.stun,plan?.wait).map(area=>({area,n:area.n,p:area.point,at:area.at}))
   if(!frames.length)return
   const reach=Math.hypot(dash.length+chase.slash.hi,chase.slash.width)
-  return sweepGuide(g,hidden,{plan,frames,dash,origin:dash.wave.p,reach,hitAt})
+  return sweepGuide(g,hidden,{plan,frames,dash,origin:dash.wave.p,reach,hitAt:cloudHit})
 }

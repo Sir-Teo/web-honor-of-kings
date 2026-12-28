@@ -59,10 +59,10 @@ function readout(g,contacts,priority){
 
 // For every visible target, test the position just before each sweep.
 // A unit can step into the rear of the box on its last stationary tick.
-export function sweepGuide(g,hidden,{plan,frames,dash,origin,reach,hitAt,preceding}){
-  const {player:u,input:i}=g,ticks=frames.at(-1).n
+export function* sweepTargets(g,hidden,origin,reach,ticks,seen){
+  const u=g.player
   const radius=reach+maxStrideSpeed*ticks/tickRate
-  const targets=g.units.filter(v=>v.hp&&v.team!==u.team&&!v.retired&&!v.returning&&!dash.seen?.has(v)&&
+  const targets=g.units.filter(v=>v.hp&&v.team!==u.team&&!v.retired&&!v.returning&&!seen?.has(v)&&
     v.kind!=='base'&&v.kind!=='tower'&&!hidden.has(v)&&dist(v,origin)<=radius)
   const steps=Array.from({length:ticks},(_,j)=>({n:j+1}))
   const troops=targets.filter(v=>v.kind==='minion'&&v.lane!=null&&v.speed)
@@ -78,10 +78,17 @@ export function sweepGuide(g,hidden,{plan,frames,dash,origin,reach,hitAt,precedi
       }
     }
   }
-  const contacts=new Map(),trails=[]
   for(const v of targets){
     const track=!paths.has(v)&&g.settings.leadAim&&projectileStride(g,u,v)
     const points=paths.get(v)??(track?[null,...strideSamples(v,track,steps)]:null)
+    yield {v,points,track}
+  }
+}
+
+export function sweepGuide(g,hidden,{plan,frames,dash,origin,reach,hitAt,preceding}){
+  const {player:u,input:i}=g,ticks=frames.at(-1).n
+  const contacts=new Map(),trails=[]
+  for(const {v,points,track} of sweepTargets(g,hidden,origin,reach,ticks,dash.seen)){
     let miss
     for(const frame of frames){
       if(!frame)continue

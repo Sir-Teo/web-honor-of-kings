@@ -1,7 +1,7 @@
 import {recastMode} from './recast.js'
 import {shape} from './aim.js'
 import {skillDelay} from './skill-buffer.js'
-import {queuedDash,thunderOrigin} from './dash.js'
+import {queuedHeading,thunderOrigin} from './dash.js'
 import {strikePath} from './gao.js'
 import {thunderBox,thunderDamage,thunderContact,thunderFrames} from './devara.js'
 import {sweepGuide} from './sweep-aim.js'
@@ -35,7 +35,7 @@ export function thunderGuide(g,hidden){
     if(q){
       if(q.until<at-1e-8||q.follow!==recastMode(u,0,t))return
       const origin=thunderOrigin(g,u,wait/tickRate)
-      const aim=queuedDash(g,q,origin)
+      const aim=queuedHeading(g,q,origin)
       if(!aim)return
       dir=aim.dir
       target=aim.target

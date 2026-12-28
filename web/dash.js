@@ -27,14 +27,14 @@ export function directionalDash(u,i,t){
 
 // A queued tap rechecks its target at release. Preserve the joystick
 // heading captured on release and leave the live lock untouched.
-export function queuedDash(g,q,origin){
+export function queuedHeading(g,q,origin){
   const {player:u}=g
   const change=skillLockChange(g,q)
   if(q.life!==u.life||change==='changed'||change==='lost')return
   const {portrait,move,aim}=q
   if(portrait&&(portrait.life!==q.portraitLife||!g.portraitVisible(portrait)))return
   if(!portrait&&aim)return {dir:aim.x||aim.y?aim:u.face}
-  if(!portrait&&g.settings.dashAim==='move'&&(move.x||move.y)){
+  if(!portrait&&directionalDash(u,q.i,g.time)&&g.settings.dashAim==='move'&&(move.x||move.y)){
     const length=Math.hypot(move.x,move.y)
     return {dir:{x:move.x/length,y:move.y/length}}
   }
@@ -54,8 +54,8 @@ export function thunderOrigin(g,u,wait){
   return steerBefore(g,u,advanceTime(g.time,wait),resume,origin)
 }
 
-export function cloudOrigin(g,u,wait){
-  const origin=castOrigin(u,1,g.time)??u
+export function yingOrigin(g,u,slot,wait){
+  const origin=castOrigin(u,slot,g.time)??u
   if(!wait)return origin
   const resume=origin===u?g.time:u.star?.returnAt>g.time?u.star.returnAt:u.sweepDash.end
   return steerBefore(g,u,advanceTime(g.time,wait),resume,origin)
@@ -100,7 +100,7 @@ export function dashGuide(g,u,i,v,manual){
       if(i!==1)return straight(starburn.reach)
       const distance=cloudReach(u,g.time),wait=u===g.player&&previewWait(g,i)
       if(!wait)return straight(distance)
-      const origin=cloudOrigin(g,u,wait)
+      const origin=yingOrigin(g,u,i,wait)
       return {origin,end:dashLanding(origin,v,distance),distance}
     }
     case 117:{

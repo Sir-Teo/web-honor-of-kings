@@ -2,6 +2,7 @@ import {insideBlast} from './ground-steering.js'
 import {guidedBlast,flashTooLate,blastLabel} from './blast-danger.js'
 import {blastPreview,blastGuide} from './blast-aim.js'
 import {ramGuide} from './ram-aim.js'
+import {moonGuide} from './moon-aim.js'
 import {cloudGuide} from './cloud-aim.js'
 import {thunderGuide} from './thunder-aim.js'
 import {drawSweep} from './sweep-aim.js'
@@ -2599,8 +2600,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const iceAim=!impact&&player.hero.id===152?iceGuide(game,hidden,blastPlan):undefined
     const blastAim=!impact?mechAim??volleyGuide(game,hidden,flashPoint)??blastGuide(game,hidden,blastPlan,flashPoint):undefined
     const spinAim=blastAim?.plan.spec===hurricaneHammer?blastAim:smashPlan?undefined:mechAim
+    const moon=!impact&&player.hero.id===538?moonGuide(game,hidden):undefined
     const sweepAim=impact?undefined:player.hero.id===105?ramGuide(game,hidden):
-      player.hero.id===537?thunderGuide(game,hidden):player.hero.id===538?cloudGuide(game,hidden):undefined
+      player.hero.id===537?thunderGuide(game,hidden):player.hero.id===538?moon??cloudGuide(game,hidden):undefined
     const tremor=!impact&&player.hero.id===105?tremorGuide(game,hidden,jumpPlan,flashPoint):undefined
     const magma=!sweepAim&&!impact&&player.hero.id===105?magmaGuide(game,hidden,slamPlan):undefined
     const whirl=whirlAim(game,hidden),rotations=whirlTimers(game,hidden,flashPoint,strikeTimer)
@@ -2877,7 +2879,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       if(inner)ring(x,y,inner*s,'#ffdf94',1.5)
     }
     if(sweepAim&&player.hero.id!==538)drawSweep(ctx,screen,s,aspect,sweepAim,drawAim)
-    if(player.hero.id===538&&sweepAim?.plan?.queued){
+    if(moon?.plan.queued){
+      const {origin,v}=moon.plan
+      drawAim(ctx,screen(origin),s,aspect,shape(player.hero,0),v,origin)
+    }else if(player.hero.id===538&&sweepAim?.plan?.queued){
       const {origin,to,dash}=sweepAim.plan
       drawAim(ctx,screen(origin),s,aspect,{...cloudShape(dash.length),landing:to},dash.v,origin)
     }
@@ -3309,7 +3314,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const slash=player.halberdSlash
       const blink=slash&&!slash.sweep&&spec===shape(player.hero,3,'flash')&&areas?.[0]?.point
       const area=strikeArea(player,blink?shape(player.hero,0):spec)
-      if(area&&!smashPlan){
+      if(area&&!smashPlan&&!moon){
         const {targets,souls,shield}=strikePreview(game,area,blink?slash.dir:aim,e=>hidden.has(e),blink||undefined)
         for(const e of targets){
           if(e.hero)markHero(e,e===game.input.castTarget)
@@ -4187,7 +4192,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         }
       }
       // A buffered dash can begin at the landing of the current move.
-      const launch=charge?.origin||whirl?.origin||brand?.origin||(player.hero.id===537||player.hero.id===167||player.hero.id===538)&&path?.origin||player
+      const launch=moon?.plan.held&&moon.plan.origin||charge?.origin||whirl?.origin||brand?.origin||(player.hero.id===537||player.hero.id===167||player.hero.id===538)&&path?.origin||player
       if(path){
         if(launch!==player&&dist(launch,player)>.1)ring(...screen(launch),s*.65,'#9defff',2)
         const length=Math.hypot(path.end.x-launch.x,path.end.y-launch.y)
@@ -4368,7 +4373,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           labels.push({x,y,text:label,color})
         }
       }else if(sweepAim||tempest||whirl||magma||tremor||blastAim)for(const {target,label,color,count,remaining} of (sweepAim||tempest||whirl||magma||tremor||blastAim).contacts.values()){
-        if(smashPlan&&game.settings.groupAim)markHero(target,target===game.input.castTarget)
+        if(game.settings.groupAim&&(smashPlan||moon&&target.hero&&(moon.plan.held||moon.plan.queued)))
+          markHero(target,target===(moon?.plan.target??game.input.castTarget))
         else ring(...screen(target),s*(target.hero?1.4:.85),color,count===2?3:2)
         if(!target.hero&&target!==game.input.castTarget&&remaining>0)continue
         const [x,y]=hudPoint(target)
@@ -4491,7 +4497,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       tremorHint:tremor?.description,tremorFlash:flashPoint?tremor?.description:undefined,
       blastButton:globalHint?(shotGuide.rocket?1:2):iceAim?.slot??mechAim?.plan.slot??spinAim?.plan.slot??blastAim?.plan.slot,blastHint:globalHint??iceAim?.description??blastAim?.description,magmaHint:magma?.description,whirlHint:whirl?.description??(!flashPoint?rotations?.description:undefined),
       whirlFlash:flashPoint?rotations?.description:undefined,
-      brandHint:brand?.description,strikeGuide:strikeTimer??strikeGuide,dashHint:sweepAim?.description??tempest?.description??advance?.description,
+      brandHint:brand?.description,strikeGuide:strikeTimer??strikeGuide,moonHint:moon?.description,dashHint:moon?undefined:sweepAim?.description??tempest?.description??advance?.description,
       leapHint:leapHit?.hint,
       vaultHint:vaultHit?.label?vaultHit.label+' · '+vaultHit.hint:vaultHit?.hint,
       searchHint:scan?.description??stormHint,nextSearch:!danger&&scan&&!scan.held?scan.hint:nextSearch?.hint,
