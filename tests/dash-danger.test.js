@@ -6,11 +6,12 @@ import {incomingFire,incomingHits} from '../web/team-aid.js'
 import {dashDanger,dashStrips} from '../web/dash-danger.js'
 import {flashThreat} from '../web/flash-danger.js'
 import {flashLanding} from '../web/common.js'
+import {shroudThreat} from '../web/defensive-skills.js'
 import {evadeProjectile} from '../web/bot-combat.js'
 
 const hero=id=>heroes.find(h=>h.id===id)
 const east={x:1,y:0},south={x:0,y:1},dt=1/30
-function scene(id,x,y,charge=false,target=166,origin={x:46,y:50}){
+function scene(id,x,y,charge=false,target=166,origin={x:46,y:50},slot=id===538?1:0){
   const g=new Match(hero(target),{autoAttack:false,arcana:{}},null,heroes,null,'Standard',null,hero(id))
   const [h,u]=g.heroes
   Object.assign(h,{x:origin.x+x,y:origin.y+y,hp:4000,max:4000,nextShop:100,ranks:[1,1,1],common:'flash'})
@@ -18,7 +19,7 @@ function scene(id,x,y,charge=false,target=166,origin={x:46,y:50}){
   g.wave=Infinity
   g.defend=g.bot=()=>{}
   if(charge)u.chargingAt=-1.5
-  assert.ok(g.cast(u,id===538?1:0,east))
+  assert.ok(g.cast(u,slot,east))
   function step(n=1){while(n-->0)g.tick(dt)}
   return {g,h,u,step,warning:()=>dashDanger(g,h)}
 }
@@ -197,5 +198,95 @@ test('dash damage uses the contact position after leaving a tower and entering p
     assert.equal(u.x,46)
     step(18)
     assert.equal(h.taken,projected)
+  }
+})
+
+const starScene=(y=0,x=5.66)=>scene(538,x,y,false,167,undefined,2)
+const starTicks=warning=>warning()?.hits.map(hit=>Math.round(hit.at*30))??[]
+
+test('Starburn uses separate launch histories and counts the four live tip scans',()=>{
+  for(const block of [false,true]){
+    const {g,h,u,step,warning}=starScene()
+    const ticks=[15,21,24,26,28,33]
+    const seed=g.seed
+    assert.equal(shroudThreat(g,h).at,.5)
+    assert.deepEqual(incomingHits(g,h).map(hit=>hit.at),ticks.slice(0,4).map(n=>n/30))
+    assert.equal(u.star.seen.size,0)
+    assert.equal(g.seed,seed)
+    if(block){
+      assert.ok(g.cast(h,0))
+      ticks.shift()
+    }
+    for(let n=1;n<=39;n++){
+      assert.deepEqual(starTicks(warning),ticks)
+      const before=h.taken-(h.shield||0)
+      step()
+      if(h.taken-(h.shield||0)>before)assert.equal(ticks.shift(),n)
+      if(n===28&&!block)assert.equal(shroudThreat(g,h).at,1.1)
+    }
+    assert.equal(ticks.length,0)
+    assert.ok(!warning()&&!incomingHits(g,h))
+  }
+})
+
+test('Starburn forecasts late entry, a missed tip and withdrawal of the return on Spin',()=>{
+  const {g,h,u,step,warning}=starScene(-3)
+  step(18)
+  assert.ok(!warning())
+  h.y+=3
+  assert.deepEqual(starTicks(warning),[19,21,24,26,28,33])
+  step(2)
+  assert.ok(h.taken>0)
+  assert.deepEqual(starTicks(warning),[21,24,26,28,33])
+  assert.ok(g.cast(u,2))
+  assert.ok(!warning()?.hits.some(hit=>hit.path.star))
+  const edge=starScene(0,2.99)
+  assert.deepEqual(starTicks(edge.warning),[15,33])
+  edge.h.untargetableUntil=.7
+  assert.deepEqual(starTicks(edge.warning),[33])
+  edge.step(32)
+  assert.equal(edge.h.taken,0)
+  edge.step()
+  assert.ok(edge.h.taken>0)
+})
+
+test('Starburn checks Flash in both directions, visibility and brief physical immunity',()=>{
+  for(const clear of [true,false]){
+    const {g,h,u,step,warning}=starScene(clear?0:-4)
+    const flash=()=>flashThreat(g,flashLanding(h,south))
+    u.hiddenUntil=2
+    u.revealed=0
+    assert.ok(!warning()&&!flash()&&!shroudThreat(g,h)&&!incomingHits(g,h))
+    u.revealed=10
+    g.settings.shotWarnings=false
+    assert.ok(!warning()&&!flash())
+    g.settings.shotWarnings=true
+    if(clear){
+      h.immune=2
+      assert.deepEqual(starTicks(warning),[15,33])
+      h.indomitable=2
+      assert.ok(!warning())
+      h.immune=h.indomitable=0
+    }
+    assert.deepEqual(flash(),{clear,at:.5,label:clear?'Clears Starburn':'In Starburn'})
+    assert.ok(g.useCommon(h,south))
+    step(39)
+    assert.equal(h.taken>0,!clear)
+  }
+})
+
+test('a Starburn sidestep clears both passes and the tip, with a reaction delay for bots',()=>{
+  for(const bot of [false,true]){
+    const {g,h,step,warning}=starScene(1.9)
+    if(bot){
+      for(let i=0;i<5;i++){
+        step()
+        assert.ok(!evadeProjectile(g,h,dt))
+      }
+      step()
+      assert.ok(evadeProjectile(g,h,dt))
+    }else g.input.move=warning().exit
+    step(39)
+    assert.equal(h.taken,0)
   }
 })

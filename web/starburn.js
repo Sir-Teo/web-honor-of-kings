@@ -49,11 +49,15 @@ export function interruptStar(u,t){
 
 // The two 9-unit boxes are fixed at their respective launch points.
 // A shortened dash should still cover the spear tip beyond the landing.
-function pass(g,u,s,returning){
-  const {origin,dir,length,main}=s,{lo,hi,width}=starburn.pass
+export function starPass({length},returning){
+  const {lo,hi,width}=starburn.pass
   const front=Math.min(hi,length+hi-starburn.reach)
-  const area=returning?{lo:length-front,hi:length-lo,width}:{lo,hi:front,width}
-  for(const e of inStrip(g,u,origin,dir,area)){
+  return returning?{lo:length-front,hi:length-lo,width}:{lo,hi:front,width}
+}
+
+function pass(g,u,s,returning){
+  const {origin,dir,main}=s
+  for(const e of inStrip(g,u,origin,dir,starPass(s,returning))){
     if(s.seen.has(e)||e.kind==='tower'||e.kind==='base')continue
     s.seen.add(e)
     if(s.hit(e,0,.4,0,false,main))markLaunch(e,g.time,.4)

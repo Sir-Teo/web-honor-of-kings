@@ -21,7 +21,7 @@ async function check(browser,width,height,id,slot=id===538?1:0){
     const c=CanvasRenderingContext2D.prototype,{fillText,drawImage}=c
     window.guides=[]
     c.fillText=function(label,...args){
-      if(/^(Thunderblaze|Cloudchaser|Burst Ram|Leap of Fury|Outburst|Strike) · /.test(label))guides.push(label)
+      if(/^(Starburn|Return|Stab(?: ×\d+)?|Thunderblaze|Cloudchaser|Burst Ram|Leap of Fury|Outburst|Strike) · /.test(label))guides.push(label)
       return fillText.call(this,label,...args)
     }
     c.drawImage=function(img,...args){
@@ -91,6 +91,38 @@ async function check(browser,width,height,id,slot=id===538?1:0){
     id===537?['Thunderblaze',4,'0.13s']:['Cloudchaser',11,'0.4s']
   const prompt=()=>p.locator('.spell.s0').getAttribute('aria-description')
   assert.equal(await p.locator('canvas[data-layer=ground]').count(),Number(webgl))
+  if(id===538&&slot===2){
+    const capture=async name=>{
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/starburn-'+name+'-'+width+'.png'})
+    }
+    assert.deepEqual(await step(29),[])
+    assert.deepEqual(await step(1),['Starburn · 0.5s'])
+    assert.match(await prompt(),/Block Starburn in 0\.5s/)
+    await capture('launch')
+    if(width===320){
+      await press('.spell.s0')
+      assert.ok((await step(1)).includes('Stab ×4 · 0.7s'))
+      await step(14)
+      assert.doesNotMatch(await prompt(),/Airborne/)
+    }else{
+      assert.deepEqual(await step(14),['Starburn · 0.03s'])
+      assert.deepEqual(await step(1),['Stab ×4 · 0.20s'])
+      assert.match(await prompt(),/Airborne/)
+    }
+    await capture('tip')
+    assert.ok((await step(6)).includes('Stab ×3 · 0.10s'))
+    assert.ok((await step(3)).includes('Stab ×2 · 0.07s'))
+    assert.ok((await step(2)).includes('Stab · 0.07s'))
+    assert.ok((await step(2)).includes('Return · 0.17s'))
+    if(width!==320)assert.match(await prompt(),/Block Starburn in 0\.17s/)
+    await capture('return')
+    assert.deepEqual(await step(4),['Return · 0.03s'])
+    assert.deepEqual(await step(1),[])
+    assert.deepEqual(errors,[])
+    console.log(width+' × '+height,'Starburn, four stabs and return')
+    await p.close()
+    return
+  }
   if(id===129&&slot===1){
     // Move just inside the stomp before release.
     await p.keyboard.down('w')
@@ -123,6 +155,8 @@ async function check(browser,width,height,id,slot=id===538?1:0){
 ;(async()=>{
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
+    await check(browser,webgl?844:568,webgl?390:320,538,2)
+    if(!webgl)await check(browser,320,568,538,2)
     for(const args of webgl?[[844,390,153,2],[844,390,129,2],[844,390,538]]:[[844,390,153,1],[320,568,153,2],[1280,720,153,2],[320,568,129,2],[1280,720,129,1],[320,568,105],[1280,720,537],[1024,680,538]])await check(browser,...args)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

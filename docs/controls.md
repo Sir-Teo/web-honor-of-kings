@@ -802,6 +802,8 @@ The setting also shows [tower and crystal shot timers](map.md#tower-attacks-and-
 
 The same setting warns you when you stand in a visible enemy Angela’s beam. The red strip shows its current direction and **Beam** counts the pulses left in the channel. Follow the white chevrons to walk out through a side or an end. They disappear if you cannot walk clear in time. Watch for Angela turning the beam.
 
+When Ying casts **Starburn**, the warning follows the next hit. **Starburn** marks the outward launch, **Stab ×4** counts the strikes left at the tip, and **Return** marks the second launch. A single Shroud can block the opening and still leave you exposed to all four stabs. A Spin cancels the return. Try the [Starburn drill](setup.md#enemy-cast) in Step mode to see when you can block again.
+
 When a visible enemy releases **Burst Ram**, **Thunderblaze** or **Cloudchaser** toward you, the red outline shows where the dash can still hit. Amber marks the area at the instant of contact if you stay put. Follow the teal chevrons to walk clear, or aim Flash to check the landing. Watch for Cloudchaser’s wider slash even after Ying stops moving. Once the dash hits or you block it, that cast cannot hit you again.
 
 Gao Changgong’s **Split ×2** means both the opening cut and the shadow are likely to hit if you stay in the circle. The timer counts down to the first hit. Teal chevrons show a route out before both attacks. Amber chevrons show a chance to avoid just the shadow.

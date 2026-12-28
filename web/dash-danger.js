@@ -1,4 +1,4 @@
-import {dashPath,dashContact,queuedDashPath,queuedDashHero} from './dash-contacts.js'
+import {dashPath,starPaths,dashContact,queuedDashPath,queuedDashHero} from './dash-contacts.js'
 import {coversStrike} from './strike-shapes.js'
 import {walkLocked,walkStep,unsafeWalk} from './ground-danger.js'
 import {clearLine} from './nav.js'
@@ -16,6 +16,7 @@ function incoming(g,h,dt){
   for(const u of g.heroes){
     if(queuedDashHero(u.hero?.id)&&u.team!==h.team)queued=true
     include(dashPath(g,u,h))
+    if(u.star)starPaths(g,u,h,include)
   }
   if(queued)for(const job of g.queue)include(queuedDashPath(g,job,h))
   return paths
@@ -30,8 +31,8 @@ function impacts(h,paths,point){
   // Movement contacts precede Cloudchaser's scheduled slash. Shroud
   // consumes one skill, then protects every hit inside its guard window.
   let guard=h.invulnerable,shroud=h.shroud
-  // Cleave queues basic hits after skill contacts on the same tick.
-  const order=path=>path.melee?3:path.slot
+  // Starburn scans before other dashes. Cleave queues a basic hit last.
+  const order=path=>path.star?-1:path.melee?3:path.slot
   return hits.sort((a,b)=>a.at-b.at||order(a.path)-order(b.path)).filter(({path,at})=>{
     if(guard>at)return false
     if(!path.melee&&shroud>at){
@@ -39,7 +40,7 @@ function impacts(h,paths,point){
       return false
     }
     // Physical immunity alone does not prevent a launch or a slow.
-    return path.pure||path.magic||!(h.immune>at&&(path.source.kind==='advance'||h.indomitable>at))
+    return path.pure||path.magic||!(h.immune>at&&(path.source.kind==='advance'||path.star&&!path.stun||h.indomitable>at))
   })
 }
 

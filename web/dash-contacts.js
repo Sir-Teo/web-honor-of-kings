@@ -9,6 +9,7 @@ import {strikePoint,strikeBox,strikeStep,advanceCursor} from './gao-motion.js'
 import {coversStrike} from './strike-shapes.js'
 import {sweepPoint,sweepStrip} from './dash-sweep.js'
 import {chase,cloudStrips} from './ying-timing.js'
+import {starPass,starburn} from './starburn.js'
 import {ramPower} from './lian-po.js'
 import {dashDuration,dashTravel,thunderPoint} from './devara-motion.js'
 import {thunderBox} from './devara.js'
@@ -57,6 +58,33 @@ export function dashPath(g,u,h){
   const slot=cloud?1:0,stun=u.hero.id===105
   return {u,slot,stun,magic:!!thunder,power:stun?ramPower(d.base,u,h):d.power,
     source:d,frames,name:u.hero.skills[slot][0]}
+}
+
+// A Starburn pass has its own one-hit history. Future scans disappear
+// as soon as a Spin cuts the dash short. Never look ahead at drill inputs.
+export function starPaths(g,u,h,include){
+  const s=u.star
+  if(!s?.hit||!u.hp||u.team===h.team||u.retired||s.life!==u.life||
+     g.concealed(u,h.team)||!inSight(g,u,h.team,h))return
+  const step=age=>Math.max(1,Math.ceil((s.start+age-g.time)*tickRate-1e-8))
+  function frame(n,origin,area){
+    const at=advanceTime(g.time,n/tickRate)
+    return {at,n,point:s.preview(s,at),origin,v:s.dir,...area}
+  }
+  function warn(frames,name,stun){
+    if(frames.length)include({u,source:s,star:true,slot:2,frames,name,stun,power:stun?s.main:s.main/2})
+  }
+  function scan(returning,age){
+    // The return clears the outward pass's seen set on launch.
+    if((!returning||s.returning)&&s.seen.has(h))return
+    const area=starPass(s,returning),frames=[]
+    for(let n=step(age),end=step(age+starburn.active);n<end;n++)frames.push(frame(n,s.origin,area))
+    warn(frames,returning?'Return':'Starburn',true)
+  }
+  if(!s.returning)scan(false,starburn.windup)
+  for(let j=s.stabs;j<starburn.stabs.length;j++)
+    warn([frame(step(starburn.stabs[j]),s.tip,starburn.stab)],'Stab',false)
+  scan(true,starburn.back)
 }
 
 // Advance a private cursor from the last scanned point. After landing,

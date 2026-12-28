@@ -1532,6 +1532,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       if(landing&&!hits.some(hit=>hit.path===landing.path))drawDashWarning(ctx,screen,s,aspect,landing)
       for(const hit of hits){
         const {path,frame,at}=hit
+        if(path.star){
+          if(hits.find(other=>other.path.source===path.source)!==hit)continue
+          drawDashWarning(ctx,screen,s,aspect,hit)
+          const count=hits.filter(other=>other.path.source===path.source&&other.path.name===path.name).length
+          labels.push((flashPoint?'Here · ':'')+path.name+(count>1?' ×'+count:'')+' · '+impactCountdown(at,t))
+          continue
+        }
         if(path.shadow&&!path.locked&&hits.some(h=>h.path.source===path.split))continue
         drawDashWarning(ctx,screen,s,aspect,hit)
         const pair=path.split&&!path.shadow&&hits.some(h=>h.path.shadow&&!h.path.locked&&h.path.split===path.split)

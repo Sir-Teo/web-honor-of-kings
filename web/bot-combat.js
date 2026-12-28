@@ -687,7 +687,7 @@ export function evadeProjectile(g,u,dt){
     if(h.team===u.team)continue
     if(h.fan?.x!=null)caster??=h
     if(h.swingMotion?.strafe!=null&&h.swingMotion.pulse<2)strafing=true
-    if(h.strike||h.cloudStrike||h.lightningDash||h.sweepDash?.depth||h.sweepDash?.kind==='advance')dashing=true
+    if(h.star?.hit||h.strike||h.cloudStrike||h.lightningDash||h.sweepDash?.depth||h.sweepDash?.kind==='advance')dashing=true
     if(queuedDashHero(h.hero?.id))queued=true
   }
   if(queued&&!dashing)dashing=g.queue.some(job=>job.fn.field&&job.u.team!==u.team)

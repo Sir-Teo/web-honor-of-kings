@@ -1,7 +1,7 @@
 // Trace only visible attacks. Reuse the collision sweeps used
 // by the match and renderer, never their hit callbacks or random choices.
 import {excaliburThreats,sealThreats} from './excalibur-danger.js'
-import {dashPath,dashContact,queuedDashPath,queuedDashHero} from './dash-contacts.js'
+import {dashPath,starPaths,dashContact,queuedDashPath,queuedDashHero} from './dash-contacts.js'
 import {tempestPower} from './tempest-contacts.js'
 import {threateningPulses,pulseAt,beamHits} from './beam.js'
 import {dist} from './kits.js'
@@ -72,6 +72,12 @@ export function skillThreats(g,h,add,groundAt){
     if(wait<=horizon+1e-8&&(power>0||stun))
       add({at:impactTime(t,wait),u:p.u,power,magic,spell:slot!=null,slot,shot:p,source,stun,silence})
   }
+  function warnDash(path){
+    const frame=dashContact(path,h)
+    if(!frame||path.star&&frame.at>t+horizon+1e-8)return
+    const {u,source,power,slot,stun,magic,requiresContact,secondary}=path
+    add({at:frame.at,u,power,slot,stun,magic,source,requiresContact,secondary,spell:true,attackPoint:frame.point})
+  }
   // The dagger stops even when the target has physical immunity.
   // In that case it cannot apply damage or spend a spell block.
   for(const p of g.daggers){
@@ -96,13 +102,8 @@ export function skillThreats(g,h,add,groundAt){
     if(u.arena?.rimAt)hasArena=true
     if(u.excalibur)excaliburThreats(g,u,h,add)
     const dash=dashPath(g,u,h)
-    if(dash){
-      const frame=dashContact(dash,h)
-      if(frame){
-        const {source,power,slot,stun,magic,requiresContact,secondary}=dash
-        add({at:frame.at,u,power,slot,stun,magic,source,requiresContact,secondary,spell:true,attackPoint:frame.point})
-      }
-    }
+    if(dash)warnDash(dash)
+    if(u.star)starPaths(g,u,h,warnDash)
     if(u.blade){
       const p=u.blade,at=projectileImpact(g,h,p,'brand',groundAt)
       if(at!=null&&at<=t+horizon+1e-8&&!(h.immune>at))
