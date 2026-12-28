@@ -7,6 +7,8 @@ import {piercingDanger,flashPiercing} from '../web/piercing-danger.js'
 import {flashLanding} from '../web/common.js'
 import {evadeProjectile} from '../web/bot-combat.js'
 import {windsThreat,shroudThreat} from '../web/defensive-skills.js'
+import {rideNimbus} from '../web/wukong.js'
+import {recallThreat} from '../web/recall-hud.js'
 import {interruptBarrage} from '../web/luban.js'
 const hero=id=>heroes.find(h=>h.id===id),east={x:1,y:0},dt=1/30
 function scene(d=8,side=0,speed=0,id=167,v=east){
@@ -208,4 +210,105 @@ test('a flick is a single step even in a three-round lane',()=>{
   assert.deepEqual(ticks(warning),[6])
   g.botPlayer=true
   assert.deepEqual(ticks(warning),[6,20,33])
+})
+
+function crossing(y=47,d=10,elapsed=.65,speed=0){
+  const match=scene(d,0,speed)
+  const {g,u,step}=match
+  step(3)
+  Object.assign(u,{y,recall:g.time+6})
+  assert.ok(rideNimbus(u,g.time-elapsed))
+  return match
+}
+
+test('a shielded Strafe interrupts Nimbus and the next rounds catch the grounded rider',()=>{
+  const {g,u,warning,flash,step}=crossing()
+  Object.assign(u,{shield:5000,shieldUntil:10,shroud:2})
+  const snapshot=structuredClone(u.nimbus),round=g.strafes[0],distance=round.distance
+  const {hits,exit}=warning()
+  assert.ok(hits[0].entering&&!exit)
+  assert.deepEqual(ticks(warning),[7,20,33])
+  assert.equal(flash(north).label,'Clears Strafe')
+  assert.deepEqual(incomingHits(g,u).map(h=>h.at),[7/30])
+  assert.equal(recallThreat(g),7/30)
+  const expected=incomingFire(g,u).damage
+  assert.ok(expected>0)
+  assert.deepEqual(u.nimbus,snapshot)
+  assert.equal(round.distance,distance)
+  assert.equal(round.seen.size,0)
+  step(3)
+  assert.deepEqual(hits[0].route,{x:u.x,y:u.y})
+  step()
+  assert.ok(!u.nimbus&&!u.recall)
+  assert.equal(u.hp,u.max)
+  assert.equal(u.shroud,2)
+  assert.ok(Math.abs(5000-u.shield-expected)<1e-6)
+  assert.deepEqual(ticks(warning),[20,33])
+  const actual=[]
+  for(let n=8;n<=36;n++){
+    const before=u.shield
+    step()
+    if(u.shield<before)actual.push(n)
+  }
+  assert.deepEqual(actual,[20,33])
+})
+
+test('an immune rider spends the round without landing and can fly clear of later shots',()=>{
+  for(const key of ['immune','invulnerable']){
+    const {g,u,warning,step}=crossing()
+    u[key]=g.time+.2
+    const round=g.strafes[0]
+    assert.deepEqual(incomingHits(g,u)?.map(h=>h.at),key==='immune'?[7/30]:undefined)
+    assert.equal(incomingFire(g,u).damage,0)
+    assert.ok(!warning()&&!recallThreat(g))
+    step(4)
+    assert.ok(round.seen.has(u)&&u.nimbus)
+    step(30)
+    assert.ok(u.nimbus)
+    assert.equal(u.hp,u.max)
+  }
+})
+
+test('Nimbus clears a formerly occupied lane while Flash still checks its destination',()=>{
+  const {g,u,warning,step}=crossing(50)
+  assert.ok(!warning()&&!incomingHits(g,u)&&!recallThreat(g))
+  assert.equal(flashPiercing(g,{x:49,y:50}).label,'In Strafe')
+  step(36)
+  assert.ok(u.nimbus)
+  assert.equal(u.hp,u.max)
+})
+
+test('unreleased rounds can cross a flight but never prompt an early recall warning',()=>{
+  for(const [speed,y,at] of [[0,45,[17,30]],[37,48,[13,23]],[120,48,[15]]]){
+    for(const cancel of [true,false]){
+      const {g,u,a,warning,step}=crossing(y,4,.4,speed)
+      assert.deepEqual(ticks(warning),at)
+      assert.ok(!incomingHits(g,u)&&!recallThreat(g))
+      if(cancel)interruptBarrage(g,a)
+      const actual=[]
+      for(let n=4;n<=36;n++){
+        const before=u.hp
+        step()
+        if(u.hp<before)actual.push(n)
+      }
+      assert.deepEqual(actual,cancel?[]:at)
+      assert.equal(!!u.nimbus,cancel)
+    }
+  }
+})
+
+test('the sweep on the first tick after a fractional Nimbus deadline precedes landing',()=>{
+  for(const d of [4,5]){
+    const {g,u,step,warning}=scene(d)
+    step(3)
+    u.recall=g.time+.025
+    assert.ok(rideNimbus(u,g.time))
+    const hit=d===4
+    assert.deepEqual(ticks(warning),hit?[4,18,31]:[])
+    assert.equal(recallThreat(g),hit?4/30:undefined)
+    step()
+    assert.equal(u.hp<u.max,hit)
+    assert.equal(u.x===u.spawn.x,!hit)
+    assert.ok(!u.nimbus)
+  }
 })

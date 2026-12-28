@@ -1,5 +1,6 @@
-import {barrageShape,canStrafe,strafePath,strafeDistance,strafeCovers} from './luban.js'
+import {barrageShape,canStrafe,strafePath,strafeDistance,strafeCovers,strafeContact,strafePower} from './luban.js'
 import {advanceTime,tickRate} from './match-clock.js'
+import {advanceNimbus,copyNimbus,endRecall,recallTick} from './wukong.js'
 import {inSight} from './vision.js'
 import {reacted} from './difficulty.js'
 
@@ -9,12 +10,14 @@ const {reach,width}=barrageShape
 // The windup is visible as a fixed firing lane. Once launched, the
 // round itself can be visible even if the shooter disappears.
 export function strafeFlights(g,u,point,dt,flights){
+  const first=flights.length
   for(const p of g.strafes)add(p)
   for(const job of g.queue){
     const p=job.fn.strafe
     if(p&&job.life===p.u.life&&p.u.swingMotion?.lane===p.lane&&canStrafe(p.u,g.time)&&
       !g.concealed(p.u,u.team))add(p)
   }
+  if(u.nimbus&&point===u&&dt==null&&flights.length>first)traceRide(g,u,flights.slice(first))
   function add(p){
     const f=strafeFlight(g,u,p,point,dt)
     if(f)flights.push(f)
@@ -50,5 +53,53 @@ export function strafeAt(g,u,f,{v,travel,limit,pad=0,walk}={}){
     }
     if(strafeCovers(x,y,from,to,pad)&&!(u.untargetableUntil>at))return at
     from=to
+  }
+}
+
+// Rounds sweep before movement, including the tick a rider reaches
+// the fountain. A shielded hit still returns the rider to open ground.
+// Resolve subsequent rounds there, even on the same tick.
+function traceRide(g,u,rounds){
+  const rider={x:u.x,y:u.y},until=recallTick(u,g.time)
+  copyNimbus(rider,u)
+  const shots=rounds.map(f=>({f,shot:{...f.p}}))
+  for(let n=1;shots.length;n++){
+    const at=advanceTime(g.time,n/tickRate)
+    if(rider.nimbus&&at>until)break
+    let keep=0
+    for(const entry of shots){
+      const {f,shot}=entry
+      if(n>=f.startTick){
+        const distance=strafeDistance(shot,at)
+        if(!(u.untargetableUntil>at)&&strafeContact(shot,rider,distance)!=null){
+          f.ride={at,route:{x:rider.x,y:rider.y}}
+          if(rider.nimbus&&!(u.invulnerable>at||u.immune>at))endRecall(rider)
+          continue
+        }
+        shot.distance=distance
+      }
+      if(n<f.ticks)shots[keep++]=entry
+    }
+    shots.length=keep
+    if(rider.nimbus)advanceNimbus(rider,at)
+  }
+}
+
+// The visible windup helps with dodging. Only a released round
+// survives a cancelled attack and belongs in the damage forecast.
+export function strafeThreats(g,u,add,walk){
+  const ride=u.nimbus&&!walk
+  const rounds=[]
+  for(const p of g.strafes){
+    if(g.concealed(p.u,u.team))continue
+    const f=strafeFlight(g,u,p,u)
+    if(f)rounds.push(f)
+  }
+  if(ride&&rounds.length)traceRide(g,u,rounds)
+  for(const f of rounds){
+    const at=ride?f.ride?.at:strafeAt(g,u,f,{walk})
+    if(at==null)continue
+    const {p}=f
+    add({at,u:p.u,power:strafePower(p,u),magic:false,spell:false,slot:null,shot:p,source:p})
   }
 }

@@ -150,7 +150,7 @@ function contact(g,u,f,{v,travel,limit,pad=0,walk}={}){
 // Test their position at the opening tick, not where they left the line.
 function impact(g,u,f,plan={}){
   const {v,travel,limit,pad=0,walk}=plan
-  if(plan.ride&&(f.arrow||f.kind==='feather'))return f.ride&&{f,...f.ride}
+  if(plan.ride&&(f.arrow||f.kind==='feather'||f.kind==='strafe'))return f.ride&&{f,...f.ride}
   if(f.kind==='strafe'){
     const at=strafeAt(g,u,f,plan)
     if(at!=null)return {f,at,route:walk&&walk(at)}

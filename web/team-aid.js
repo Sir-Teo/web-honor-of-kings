@@ -1,3 +1,4 @@
+import {strafeThreats} from './strafe-danger.js'
 import {arrowThreats} from './piercing-danger.js'
 import {defenseMotion,homingArrival} from './homing-arrival.js'
 import {iceArmorGrant,iceArmorDuration,iceArmorCooldown,slingMark,slingBurst} from './contact-control.js'
@@ -63,12 +64,13 @@ export function incomingHits(g,h,includeWave=false,flightOnly=false){
     if(g.warnings.length||g.pulseFields.length)equipmentThreats(g,h,add)
     pendingMelee(g,h,add)
     skillThreats(g,h,add)
-  }else if(h.nimbus&&g.feathers?.length){
-    // Include only released arrows traced along the committed flight.
+  }else if(h.nimbus){
+    // Include only released shots traced along the committed flight.
     // Keep spell blocks in the timeline for subsequent waves.
     const hidden={has:e=>g.concealed(e,h.team)}
-    for(const [p,at] of arrowThreats(g,h,null,hidden,true))
+    if(g.feathers?.length)for(const [p,at] of arrowThreats(g,h,null,hidden,true))
       add({at,u:p.u,power:p.damage,magic:true,slot:p.seen?null:2,spell:!p.seen,shot:p,source:p})
+    if(g.strafes?.length)strafeThreats(g,h,add)
   }
   for(const s of g.shots){
     const u=s.u
@@ -158,7 +160,7 @@ export function utilityThreats(g,p,until=Infinity){
   // Only include threats that follow the ride. A ground check at
   // the boarding point can be stale by impact.
   if(p.nimbus&&!g.shots.some(s=>s.v===p&&!s.done)&&
-    !g.feathers?.some(f=>!f.hand&&f.u.team!==p.team))return
+    !g.feathers?.some(f=>!f.hand&&f.u.team!==p.team)&&!g.strafes?.length)return
   const hits=incomingHits(g,p,true,!!p.nimbus)?.filter(hit=>hit.at<=until+1e-8)
   if(!hits?.length)return
   let recall

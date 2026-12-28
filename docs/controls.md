@@ -946,6 +946,8 @@ When Garuda starts Burst, **Fear** counts down the half-second before Dread hits
 
 Luban No.7’s **Suppressive Fire** fires three rounds down one fixed lane. **Strafe ×3** counts down to the next hit and shows how many rounds could still reach you. An amber arrow means you can avoid some of them. Even if the first hits, keep walking across the lane to avoid the others. Interrupting Luban cancels the remaining launches. A round already in flight keeps going.
 
+On **Nimbus Cloud**, the Strafe count follows your flight. A hit can bring you down even if your shield absorbs all the damage. The count then follows the remaining rounds at your landing spot. The **Hit in** timer waits for a round that has already left the gun.
+
 While aiming Flash, **In Strafe** means at least one round can still hit your destination. Look for **Clears Strafe**. Consort Yu’s **Protecting Winds** blocks these physical attacks. Its prompt waits until a round leaves the gun. Wukong’s **Shroud** only blocks spells. To practice the burst, choose Luban’s Skill 2 in **Enemy cast** and turn on **Then attack**. Stay within 10 units until he starts firing.
 
 For **Vortex Brand** and **Earworm**, the dashed circle shows where the next bounce can pick you. The dotted line ends at your expected position when the projectile chooses a target. **Entering** means you can stop or turn away before that choice. Once you see **locked**, the timer follows your movement until impact. Running away can delay the hit. Running toward it can bring it forward. Aim Flash to check how the landing changes the timing.

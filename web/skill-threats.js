@@ -11,8 +11,7 @@ import {spinThreats} from './spin-contacts.js'
 import {mechContacts,clawContact,slamContact} from './liu-shan.js'
 import {arrowThreats,oakThreat,projectileImpact} from './piercing-danger.js'
 import {defenseMotion} from './homing-arrival.js'
-import {strafeFlight,strafeAt} from './strafe-danger.js'
-import {strafePower} from './luban.js'
+import {strafeThreats} from './strafe-danger.js'
 import {shotContact,exposedToShot} from './shot-danger.js'
 import {impactTime} from './match-clock.js'
 import {magicSkill} from './strikes.js'
@@ -319,14 +318,7 @@ export function skillThreats(g,h,add,groundAt){
     if(p.ultimate)hit(p,at-t,fieldDamage(p),2,{silence:true})
     else hit(p,at-t,bombHit(p.rank,p.magic),0)
   }
-  // The visible lane is enough to dodge, but only a released round
-  // survives an interruption and warrants spending a defensive skill.
-  if(g.strafes.length)for(const p of g.strafes){
-    if(hidden.has(p.u))continue
-    const f=strafeFlight(g,h,p,h)
-    const at=f&&strafeAt(g,h,f,{walk:trajectory})
-    if(at!=null)hit(p,at-t,strafePower(p,h),null)
-  }
+  if(g.strafes.length)strafeThreats(g,h,add,trajectory)
   if(g.rockets.length)for(const p of g.rockets){
     if(!visible(p))continue
     const contact=shotContact(g,p,true,h,groundAt)
