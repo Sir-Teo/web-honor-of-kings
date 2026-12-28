@@ -122,36 +122,29 @@ export function shotArrival(t,rocket,distance){
 }
 
 // Distance is travel to first box contact, not center-to-center distance.
-export function shotForecast(g,u,v,distance,arrival,splash=false){
+export function shotForecast(g,u,v,distance,arrival,splash=false,prior){
   const rocket=u.hero.id===112,rank=u.ranks[rocket?1:2]-1
   if(rank<0||!v.hp)return
   const at=arrival??shotArrival(g.time,rocket,distance)
   const result={at,delay:at-g.time,stun:0,remaining:v.hp,lethal:false}
-  if(v.recall>g.time&&v.recall<at-1e-8){
-    result.recalling=true
-    return result
-  }
-  if(v.invulnerable>at||v.untargetableUntil>at||v.teleportGuards||g.practice?.guard.has(v)){
-    result.protection='Immune'
-    return result
-  }
-  if(v.shroud>at){
-    result.protection='Shroud'
-    return result
-  }
+  if(v.teleportGuards||g.practice?.guard.has(v))return {...result,protection:'Immune'}
   const bonus=u.bonus?.attack||0
   const power=rocket?rocketDamage(rank,bonus):sunDamage(rank,bonus)
   const stun=!rocket&&!splash&&!(v.indomitable>at)?sunStun(distance)*controlDuration(v,at):0
   const shot=rocket?{kind:'rocket',rank}:null
-  const hit=projectCast(g,v,[{u,at,power,spell:true,shot,stun}])
-  result.remaining=hit.health
+  const strike={u,at,power,spell:true,shot,stun}
+  const events=projectSequence(g,v,prior?.length?[...prior,strike]:[strike])
+  const hit=events.at(-1)
+  if(hit.blocked==='Recall')return {...result,recalling:true}
+  if(hit.blocked)return {...result,protection:hit.blocked}
+  result.remaining=hit.hp
   if(!result.remaining){
     if(curtainReady(v,at)){
       result.remaining=1
       result.protection='Destiny'
     }else if(sanctuaryReady(v,at))result.protection='Revive'
     else result.lethal=true
-  }else if(!hit.hpLoss)result.protection=v.immune>at&&(!rocket||hit.health===v.max)?'Physical':'Shielded'
+  }else if(!hit.hpLoss)result.protection=v.immune>at&&(!rocket||hit.hp===v.max)?'Physical':'Shielded'
   if(result.remaining&&!hit.cleansed)result.stun=stun
   return result
 }

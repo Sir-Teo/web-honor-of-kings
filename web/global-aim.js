@@ -34,11 +34,11 @@ export function globalGuide(game,hidden){
   ray.distance=ray.hit?.distance??ray.range
   const hit=ray.hit
   if(hit&&!game.replay&&game.winner==null){
-    hit.forecast=shotForecast(game,game.player,hit.target,hit.distance,hit.at)
-    if(hit.victims)for(const {target} of hit.victims){
+    hit.forecast=shotForecast(game,game.player,hit.target,hit.distance,hit.at,false,hit.prior)
+    if(hit.victims)for(const {target,prior} of hit.victims){
       if(target===hit.target)continue
       hit.splash??=new Map()
-      hit.splash.set(target,shotForecast(game,game.player,target,hit.distance,hit.at,true))
+      hit.splash.set(target,shotForecast(game,game.player,target,hit.distance,hit.at,true,prior))
     }
   }
   return ray
@@ -53,10 +53,11 @@ export function globalImpact(game,hidden,ray=globalRay(game)){
   // keeping every visible hero at their current position.
   const timedGuard=!ray.lead&&game.heroes.some(e=>
     e.team!==u.team&&e.hp&&!hidden.has(e)&&e.invulnerable>game.time)
-  if(ray.lead||timedGuard){
+  const marked=rocket&&game.bombs?.some(b=>b.u===u)
+  if(ray.lead||timedGuard||marked){
     const plan=globalMotion(game,u,rocket,e=>hidden.has(e),ray.draw)
-    const hit=globalSweep(plan,ray.origin,dx,dy,range,timedGuard)
-    if(timedGuard)return hit
+    const hit=globalSweep(plan,ray.origin,dx,dy,range,!ray.lead)
+    if(!ray.lead)return hit
     ray.trails=[]
     for(const path of plan.paths){
       const e=path.target

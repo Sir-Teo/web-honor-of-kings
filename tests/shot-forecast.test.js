@@ -194,3 +194,97 @@ test('Mana Shield clears the arrow stun and can absorb the magic part of Shark C
     assert.ok(v.manaShield>0)
   }
 })
+
+function cannonCombo({lead=false,d=5.8,phase=16,slot=2,patch={}}={}){
+  const scene=setup(112,d),{g,u,v,hidden}=scene
+  g.settings.leadAim=lead
+  Object.assign(v,patch)
+  assert.ok(g.cast(u,slot,{x:1,y:0,distance:d}))
+  const step=n=>{while(n-->0)g.tick(1/tickRate)}
+  step(phase)
+  const guide=()=>globalGuide(g,hidden).hit
+  return {...scene,step,guide}
+}
+
+test('Shark Cannon spends only earlier shells and uses missing HP immediately before the rocket',()=>{
+  for(const lead of [false,true])for(const [patch,hp,protection] of [
+    [{},854],[{hp:880},0],[{shield:650,shieldUntil:94},1530],[{immune:94},1850],
+    [{shroud:94},2000,'Shielded'],[{recall:90.8},854]
+  ]){
+    const {g,v,land,guide}=cannonCombo({lead,patch})
+    const state=()=>[v.hp,v.x,v.shroud,v.shield,v.recall,v.bombSlow,g.seed,g.bombs[0].at]
+    const live=state()
+    const hit=guide()
+    assert.deepEqual(state(),live)
+    assert.equal(hit.forecast.remaining,hp)
+    assert.equal(hit.forecast.lethal,!hp)
+    assert.equal(hit.forecast.protection,protection)
+    assert.equal(hit.at,90+(patch.shroud?28:27)/tickRate)
+    land()
+  }
+})
+
+test('A tied rocket strikes first and a launch shove can move the enemy out of the marked circle',()=>{
+  const {g,u,v,guide,step}=cannonCombo({phase:11})
+  const hit=guide()
+  assert.equal(hit.at,90+22/tickRate)
+  assert.equal(hit.forecast.remaining,1400)
+  assert.ok(g.cast(u,1,g.input.preview))
+  step(11)
+  assert.equal(g.time,hit.at)
+  assert.equal(v.hp,880)
+  for(const phase of [16,17]){
+    const close=cannonCombo({d:2,phase,lead:true})
+    const start=close.v.x
+    assert.equal(close.land().remaining,phase===16?1400:854)
+    assert.ok(close.v.x>start)
+  }
+})
+
+test('A grenade changes each splash victim independently and a fallen blocker leaves a clear shot',()=>{
+  for(const lead of [false,true])for(const fallen of [false,true]){
+    const {g,u,v,hidden,guide,step}=cannonCombo({slot:0,phase:12,lead})
+    const w=g.heroes[6]
+    Object.assign(w,{x:fallen?29:v.x,y:fallen?50:51.1,hp:2000,max:5000,revealed:200})
+    if(fallen)v.hp=300
+    else Object.assign(w,{shield:650,shieldUntil:94})
+    assert.equal(guide()?.target,fallen?undefined:v)
+    assert.ok(!guide()?.splash?.has(w))
+    hidden.delete(w)
+    const hit=guide()
+    assert.ok(hit.target===(fallen?w:v))
+    const forecast=fallen?hit.forecast:hit.splash.get(w)
+    assert.equal(forecast.remaining,fallen?1400:1530)
+    assert.ok(g.cast(u,1,g.input.preview))
+    step(Math.round((hit.at-g.time)*tickRate))
+    assert.equal(g.rockets.length,0)
+    assert.equal(w.hp,forecast.remaining)
+    assert.equal(v.hp,fallen?0:854)
+  }
+})
+
+test('A shell slows an observed bank slide before the launcher finishes drawing',()=>{
+  const {g,u,v,land}=setup(112,5.8)
+  Object.assign(u,{x:53,y:50})
+  Object.assign(v,{x:58.8,y:50})
+  g.settings.leadAim=true
+  g.bot=(e,dt)=>{if(e===v&&g.time>90.4)g.walk(e,{x:-1,y:0},dt)}
+  assert.ok(g.cast(u,2,g.input.preview))
+  for(let i=0;i<21;i++)g.tick(1/tickRate)
+  assert.ok(v.observed.slide)
+  assert.equal(land().at,91+1/tickRate)
+})
+
+test('Holy Vanguard doubles only when the shell has slowed Arthur before his heal',()=>{
+  for(const [tick,immune,hp] of [[21,false,959],[22,false,1064],[24,false,1064],[24,true,959]]){
+    const {g,u,v,preview,land}=setup(112,5.8,166)
+    v.vanguardAt=g.time+tick/tickRate
+    if(immune)v.indomitable=92
+    assert.ok(g.cast(u,2,g.input.preview))
+    for(let i=0;i<16;i++)g.tick(1/tickRate)
+    assert.equal(preview().remaining,hp)
+    assert.ok(!v.bombSlow)
+    land()
+    assert.equal(v.bombSlow>g.time,!immune)
+  }
+})

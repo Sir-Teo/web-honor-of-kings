@@ -37,7 +37,7 @@ import {horizon,skillThreats,echoThreat} from './skill-threats.js'
 import {staffShield,shroudGuardEnd} from './wukong.js'
 import {repeatFlame} from './angela.js'
 import {captivate,repeatHeart} from './daji.js'
-import {rocketBonus} from './luban.js'
+import {rocketBonus,slowOrdnance} from './luban.js'
 
 // Resolve the committed hits in match order, including simultaneous volleys.
 // Nothing here advances a cooldown, consumes a shield or rolls an item proc.
@@ -474,6 +474,11 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer}={}){
         event.cleansed=true
         event.freeze=0
         continue
+      }
+      // Holy Vanguard samples slows after impacts on the same tick.
+      if(hit.ordnance&&h.hero.id===166&&!event.controlImmune){
+        if(defender===h)defender=Object.create(h)
+        slowOrdnance({time:at},defender,hit.ordnance,hit.rank)
       }
       // Freeze only amplifies later impacts.
       if(hit.chill&&h.hero.id===166){

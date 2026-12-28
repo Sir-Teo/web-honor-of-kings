@@ -4292,9 +4292,16 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     pass?.draw(projection)
     saveBarFrame(hidden)
     if(flat&&adaptive&&ending==null)adaptive.painted()
+    let cannonHint
+    if(shotGuide?.rocket&&longShot?.forecast){
+      const sources=new Set()
+      for(const h of longShot.prior??[])if(h.ordnance)sources.add(h.ordnance==='air'?'Air Support':'Blowfish Grenade')
+      cannonHint=longShot.target.hero.name+' · '+shotCaption(longShot.forecast)
+      if(sources.size)cannonHint+=' · Includes '+[...sources].join(' and ')
+    }
     return {healing,healingAim,smiteAim,smiteIdle,timing,finish,pursuit,flashGuide:flashPoint&&landingPlan,
       tremorHint:tremor?.description,tremorFlash:flashPoint?tremor?.description:undefined,
-      blastButton:iceAim?.slot??mechAim?.plan.slot??spinAim?.plan.slot??blastAim?.plan.slot,blastHint:iceAim?.description??blastAim?.description,magmaHint:magma?.description,whirlHint:whirl?.description??(!flashPoint?rotations?.description:undefined),
+      blastButton:cannonHint?1:iceAim?.slot??mechAim?.plan.slot??spinAim?.plan.slot??blastAim?.plan.slot,blastHint:cannonHint??iceAim?.description??blastAim?.description,magmaHint:magma?.description,whirlHint:whirl?.description??(!flashPoint?rotations?.description:undefined),
       whirlFlash:flashPoint?rotations?.description:undefined,
       brandHint:brand?.description,strikeGuide:strikeTimer??strikeGuide,dashHint:ram?.description??tempest?.description??advance?.description,
       vaultHint:vaultHit?.label?vaultHit.label+' · '+vaultHit.hint:vaultHit?.hint,

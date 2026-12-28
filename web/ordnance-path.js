@@ -8,7 +8,7 @@ import {curtainReady} from './weapons.js'
 
 // Only registered drops can change a runner's pace. On ties the scout
 // searches before damage, then shells land in registration order.
-function dropsBefore(g,at){
+export function dropsBefore(g,at=Infinity){
   const drops=[]
   for(const b of g.bombs??[]){
     if(b.u!==g.player)continue
@@ -18,29 +18,37 @@ function dropsBefore(g,at){
   return drops.sort((a,b)=>a.time-b.time)
 }
 
+// Test the fixed site against the position before the impact tick's
+// walk. Replaying earlier hits spends shields and Shroud only on copies.
+export function projectDrop(g,e,p,{b,time},hits){
+  if(enemyDistance(b.u,e,b.center,bombRadius(b.kind),time,p)<0)return
+  const guarded=e.teleportGuards||g.practice?.guard.has(e)
+  const hit={at:time,u:b.u,ordnance:b.kind,rank:b.rank,power:guarded?0:b.damage,spell:true,slowAfterDamage:true}
+  hits.push(hit)
+  const events=e.hero?projectSequence(g,e,hits,e,g.player.team):farmHits(g,e,hits)
+  const last=events.at(-1)
+  if(last?.hit===hit)return last
+}
+
+export function slowedRunner(e,{b,time},event,runner=Object.create(e)){
+  // Entering combat reduces Sprint even through an absorb shield.
+  if(event.damage>0)runner.lastFight=time
+  if(!event.controlImmune)slowOrdnance({time},runner,b.kind,b.rank)
+  return runner
+}
+
 // Project each impact before extending the path to the following one.
 // Never give the live unit a slow or consume its shields while aiming.
 function candidate(g,e,at,drops,position,runners){
   let recall=e.recall>g.time&&e.recall<at-1e-8
   if(!drops.length)return recall?undefined:position(e,at)
-  const guarded=e.teleportGuards||g.practice?.guard.has(e)
   const hits=[]
-  for(const {b,time} of drops){
-    const p=position(e,time)
-    if(enemyDistance(b.u,e,b.center,bombRadius(b.kind),time,p)<0)continue
-    hits.push({at:time,u:b.u,power:guarded?0:b.damage,spell:true,slowAfterDamage:true})
-    const events=e.hero?projectSequence(g,e,hits,e,g.player.team):farmHits(g,e,hits)
-    const last=events.at(-1)
-    if(last?.hp===0&&(!e.hero||!curtainReady(e,last.hit.at)))return
-    if(last?.hit!==hits.at(-1)||last.blocked)continue
-    if(!guarded)recall=false
-    if(runners&&last.hp){
-      const runner=runners.get(e)??Object.create(e)
-      // Entering combat reduces Sprint even through an absorb shield.
-      if(last.damage>0)runner.lastFight=time
-      if(!last.controlImmune)slowOrdnance({time},runner,b.kind,b.rank)
-      runners.set(e,runner)
-    }
+  for(const drop of drops){
+    const last=projectDrop(g,e,position(e,drop.time),drop,hits)
+    if(!last||last.blocked)continue
+    if(last.hp===0&&(!e.hero||!curtainReady(e,last.hit.at)))return
+    if(!e.teleportGuards&&!g.practice?.guard.has(e))recall=false
+    if(runners&&last.hp)runners.set(e,slowedRunner(e,drop,last,runners.get(e)))
   }
   if(!recall)return position(e,at)
 }

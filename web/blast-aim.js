@@ -127,7 +127,7 @@ function priorBombs(g,v,plan){
     const radius=bombRadius(b.kind)
     const p=groundPoint(g,v,at-g.time)
     if(enemyDistance(b.u,v,b.center,radius,at,p)<0)continue
-    hits.push({at,u:b.u,power:b.damage,spell:true})
+    hits.push({at,u:b.u,power:b.damage,spell:true,ordnance:b.kind,rank:b.rank,slowAfterDamage:true})
   }
   return hits
 }

@@ -7,6 +7,8 @@ import {fieldDiagonal,flightRange,travel} from './nav.js'
 import {projectileStride} from './stride.js'
 import {shroudGuardEnd} from './wukong.js'
 import {dist} from './kits.js'
+import {dropsBefore,projectDrop,slowedRunner} from './ordnance-path.js'
+import {curtainReady,darkCurtain} from './weapons.js'
 import {windows,sweepWindows,turn,margin,facing} from './aim-windows.js'
 import {flashLanding,flashTurn} from './common.js'
 import {drawing} from './flash-windup.js'
@@ -20,6 +22,7 @@ export function globalMotion(g,u,rocket,hidden,draw,shift=0){
   const wait=!draw&&u===g.player?previewWait(g,rocket?1:2):0
   const release=draw?.release??advanceTime(g.time,wait+(rocket?rocketWindup:sunRelease))
   const shape=rocket?rocketBox:sunBox
+  const drops=rocket&&u===g.player&&g.bombs?.length?dropsBefore(g):[]
   const paths=[]
   for(const target of g.heroes){
     if(!target.hp||target.team===u.team||hidden(target))continue
@@ -49,7 +52,52 @@ export function globalMotion(g,u,rocket,hidden,draw,shift=0){
     steps.push({time,lo:body.travel,hi:body.travel+length+shape.front,width:shape.radius,length})
     body.travel+=length
   }
-  return {u,rocket,shape,steps,paths,shift}
+  const plan={u,rocket,shape,steps,paths,shift}
+  if(drops.length){
+    plan.game=g
+    // Cannon collision precedes ordnance on ties. Only process a
+    // release-tick drop once the rocket has cleared its first sample.
+    for(const drop of drops){
+      const index=Math.round((drop.time-g.time)*tickRate)-first
+      if(index<0)(plan.before??=[]).push(drop)
+      else if(steps[index])(steps[index].drops??=[]).push(drop)
+    }
+  }
+  return plan
+}
+
+// The shove can send a hero out of a marked shell or into another.
+// Only a shell that actually connects can change the interception.
+function applyDrop(g,body,drop){
+  if(!body.hp||body.invulnerable>drop.time)return
+  const e=body.target
+  const event=projectDrop(g,e,body,drop,body.prior??=[])
+  if(!event)return
+  if(event.blocked==='Shroud'){
+    body.spent=true
+    body.invulnerable=shroudGuardEnd(drop.time)
+  }
+  if(event.blocked)return
+  if(!event.hp){
+    if(!curtainReady(e,drop.time)){body.hp=0;return}
+    const copy=Object.create(e)
+    darkCurtain(copy,drop.time)
+    body.invulnerable=copy.invulnerable
+    body.hp=1
+    return
+  }
+  body.runner=slowedRunner(e,drop,event,body.runner)
+}
+
+function walkAfterDrop(g,body,path,time){
+  let speed=path.speed
+  if(body.runner){
+    // A bank slide may already have reduced the measured approach.
+    // Preserve that fraction as the bomb changes the walking speed.
+    const base=g.walkSpeed(body.target,path.dir,g.time)
+    if(base>0)speed*=g.walkSpeed(body.runner,path.dir,time)/base
+  }
+  travel(body,path.dir,speed/tickRate)
 }
 
 // A push depends on the proposed heading and the victim's position at
@@ -59,10 +107,26 @@ function candidate(path,origin,dx,dy,plan,stopped){
   const start=stopped?e:path.points[0]
   const body={x:start.x,y:start.y,hp:e.hp,team:e.team,invulnerable:e.invulnerable,target:e}
   const launch=plan.steps[0]
-  if(!plan.rocket||e.untargetableUntil>launch.time||dist(start,origin)>recoilRange||
+  if(plan.before){
+    const g=plan.game
+    body.x=e.x;body.y=e.y
+    let index=0
+    for(let n=1;;n++){
+      const time=advanceTime(g.time,n/tickRate)
+      if(time>=launch.time)break
+      while(plan.before[index]?.time===time)applyDrop(g,body,plan.before[index++])
+      if(!body.hp)return body
+      if(!stopped&&path.dir)walkAfterDrop(g,body,path,time)
+    }
+  }
+  if(!plan.rocket||e.untargetableUntil>launch.time||dist(body,origin)>recoilRange||
     !cannonPush(launch,origin,dx,dy,{...body,indomitable:e.indomitable}))return body
-  if(e.shroud>launch.time)body.invulnerable=shroudGuardEnd(launch.time)
-  else{
+  if(!body.spent&&e.shroud>launch.time){
+    body.invulnerable=shroudGuardEnd(launch.time)
+    body.spent=true
+    body.prior??=[]
+    body.prior.push({u:plan.u,at:launch.time,power:0,spell:true})
+  }else{
     travel(body,{x:dx,y:dy},cannonKnockback)
     body.pushed=true
   }
@@ -78,8 +142,8 @@ export function globalSweep(plan,origin,dx,dy,range,stopped=false){
     if(frame.lo>range+1e-8)break
     if(i&&!stopped)for(let j=0;j<paths.length;j++){
       const body=bodies[j],path=paths[j]
-      if(!path.dir)continue
-      if(body.pushed)travel(body,path.dir,path.speed/tickRate)
+      if(!path.dir||!body.hp)continue
+      if(body.pushed||body.runner)walkAfterDrop(plan.game,body,path,steps[i-1].time)
       else{
         body.x=path.points[i].x
         body.y=path.points[i].y
@@ -90,9 +154,11 @@ export function globalSweep(plan,origin,dx,dy,range,stopped=false){
       const {first}=hit,distance=frame.lo+hit.distance
       const center=rocket?rocketCenter(ray,dx,dy,hit.distance):{x:first.x,y:first.y}
       const radius=rocket?rocketBlast:sunBlast
-      const victims=bodies.filter(b=>!(b.invulnerable>frame.time||b.target.untargetableUntil>frame.time)&&dist(b,center)<=radius)
-      return {target:first.target,center,distance,radius,at:frame.time,victims}
+      const victims=bodies.filter(b=>b.hp&&!(b.invulnerable>frame.time||b.target.untargetableUntil>frame.time)&&dist(b,center)<=radius)
+      return {target:first.target,center,distance,radius,at:frame.time,victims,prior:first.prior}
     }
+    if(frame.drops)for(const drop of frame.drops)
+      for(const body of bodies)applyDrop(plan.game,body,drop)
     ray.x+=frame.length*dx
     ray.y+=frame.length*dy
   }
@@ -140,8 +206,8 @@ export function tapGlobal(g,u,target,direct,locked,flash=false){
     if(!hit?.victims.some(b=>b.target===target))return
     const stop=globalSweep(plan,origin,v.x,v.y,range,true)
     const covers=stop?.victims.some(b=>b.target===target)
-    const extra=group?hit.victims.filter(({target:e})=>e!==target&&!e.teleportGuards&&
-      !g.practice?.guard.has(e)&&!(e.shroud>hit.at||e.recall>g.time&&e.recall<hit.at)).length:0
+    const extra=group?hit.victims.filter(({target:e,spent})=>e!==target&&!e.teleportGuards&&
+      !g.practice?.guard.has(e)&&!(!spent&&e.shroud>hit.at||e.recall>g.time&&e.recall<hit.at)).length:0
     return {main:+(hit.target===target),extra,stop:Number(!!covers)}
   }
   let best=score(direct,landing),aim=direct,room=0

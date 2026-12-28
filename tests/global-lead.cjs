@@ -1,6 +1,7 @@
 const assert=require('node:assert/strict')
 const launch=require('./launch-browser.cjs')
 const skillGesture=require('./skill-gesture.cjs')
+const combo=process.env.COMBO==='1'
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
 async function check(browser,width,height,slot,flash=false){
@@ -52,11 +53,19 @@ async function check(browser,width,height,slot,flash=false){
   await press('#training')
   await press('.practiceSpeed [aria-keyshortcuts="1"]')
   await press('[data-targets]')
-  await press('[data-motion=strafe]')
+  if(!combo)await press('[data-motion=strafe]')
   await press('[data-formation=solo]')
   await p.getByText('Solo target · Mid Lane',{exact:true}).waitFor()
   await p.waitForSelector('#practiceStep:visible')
-  await step(6)
+  if(combo){
+    // The report totals damage. Keep both hits between Arthur's
+    // two-second heals and the five-second HP regeneration ticks.
+    await p.waitForFunction(()=>document.querySelector('#practiceStep small').textContent.endsWith('s'))
+    const tick=Math.round(30*parseFloat(await p.textContent('#practiceStep small')))
+    await step(Math.ceil((tick+76+12)/60)*60-12-tick)
+    await press('.spell.s2')
+    await step(16)
+  }else await step(6)
   const {down,up,move}=await skillGesture(p,p.locator('.spell.s'+slot),touch)
   const sample=()=>p.evaluate(async()=>{
     await new Promise(requestAnimationFrame)
@@ -80,9 +89,11 @@ async function check(browser,width,height,slot,flash=false){
     assert.doesNotMatch(state.caption,/Hit in/)
   }
   await down()
-  await p.waitForFunction(()=>window.trail)
-  const remaining=await checkHit()
-  await capture('global-lead-')
+  if(!combo)await p.waitForFunction(()=>window.trail)
+  const remaining=await checkHit(!combo)
+  const ability=p.locator('.spell.s1')
+  if(combo)assert.ok((await ability.getAttribute('aria-description')).includes(remaining+' HP · Includes Air Support'))
+  await capture(combo?'cannon-combo-':'global-lead-')
   await move(42)
   await checkClear('miss')
   if(flash){
@@ -100,36 +111,43 @@ async function check(browser,width,height,slot,flash=false){
     await blink.up()
   }else{
     await move(0)
-    assert.equal(await checkHit(),remaining)
+    assert.equal(await checkHit(!combo),remaining)
     await up()
   }
   const launch=slot===2?9:6
   await step(launch-1-(flash?2:0))
-  await capture('global-draw-')
+  await capture(combo?'cannon-windup-':'global-draw-')
   // In the last frame before a point-blank hit the projected stride
   // may be too short for a separate diamond.
   assert.equal(await checkHit(false),remaining)
   await step(1)
-  await checkClear(null)
-  await step(30)
+  if(combo){
+    assert.match((await sample()).caption,/^Scan 2\/14/)
+    assert.doesNotMatch(await ability.getAttribute('aria-description'),/Includes Air Support/)
+  }else await checkClear(null)
+  await step(combo?12:30)
   await press('#training')
   await press('#damageToggle')
   await press('#actionDamage')
   const row=p.locator('#damageStats .practiceDamage tbody tr')
-  assert.equal(await row.count(),1)
-  const loss=Number((await row.locator('strong').innerText()).replace(/\D/g,''))
+  assert.equal(await row.count(),combo?3:1)
+  if(combo){
+    const report=(await row.allInnerTexts()).map(label=>label.split('\n')[0])
+    for(const source of ['Air Support','Shark Cannon','Rocket'])assert.ok(report.includes(source))
+  }
+  const loss=(await row.locator('strong').allInnerTexts()).reduce((sum,text)=>sum+Number(text.replace(/\D/g,'')),0)
   // Practice Arthur starts at level four with the default arcana.
   // The forecast rounds up and the damage report rounds to nearest.
   const startingHP=5766
-  assert.ok(Math.abs(Number(remaining)+loss-startingHP)<=1)
+  assert.ok(Math.abs(Number(remaining)+loss-startingHP)<=1,JSON.stringify({remaining,loss,startingHP}))
   assert.deepEqual(errors,[])
-  console.log(name,width,height,canvas?'Canvas':'3D',flash?'Flash':'tap',remaining,loss)
+  console.log(name,width,height,(await p.locator('canvas[data-layer=ground]').count())?'WebGL':'Canvas',combo?'Air Support':flash?'Flash':'tap',remaining,loss)
   await p.close()
 }
 ;(async()=>{
   const b=await launch()
   try{
-    for(const viewport of [[844,390,2],[320,568,1,true],[1280,720,2,true],[568,320,1],
+    for(const viewport of combo?[[320,568,1],[844,390,1],[1280,720,1]]:[[844,390,2],[320,568,1,true],[1280,720,2,true],[568,320,1],
       [320,568,2,true],[844,390,1,true],[1280,720,1],[390,844,2]])
       await check(b,...viewport)
   }finally{await b.close()}
