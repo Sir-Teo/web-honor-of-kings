@@ -57,27 +57,26 @@ export function campFinishes(g,u,v){
   if(v.boss||v.sideObjective||!v.hp||v.returning||v.aggro!==u||leashRemaining(v)<1||
     u.retired||g.concealed(v,u.team)||g.damageBlocked(v,false)||v.shroud>g.time)return false
   for(const h of huntContacts(g,u,v,advanceTime(g.time,.5))){
-    if(h.u===u&&damage(g,u,v,h.minimum??contactPower(h,v),h.at,v.hp,h.magic,false,false)>=v.hp)
+    if(!h.echo&&h.u===u&&damage(g,u,v,h.minimum??contactPower(h,v),h.at,v.hp,h.magic,false,h.secondary)>=v.hp)
       return uncontested(g,u,v,h.at)
   }
   return false
 }
 
-// A released homing basic is independent of its caster. Only time it
-// against a stationary target, without guessing a chase or a Falcon dodge.
+// Devara's bolts follow the same private path as the wave and bounces.
+// Other homing basics require a stationary target.
 function incoming(g,u,v){
   const shots=[]
   if(!g.shots.length||!stationaryCamp(g,u,v))return shots
-  for(const s of g.shots){
-    if(s.v!==v||s.done||s.life!==v.life||s.launch||s.handX==null||s.yuBolt||!(s.speed>0))continue
+  for(const [seq,s] of g.shots.entries()){
+    if(s.thunder||s.v!==v||s.done||s.life!==v.life||s.launch||s.handX==null||s.yuBolt||!(s.speed>0))continue
     const a=s.u
     if(!a.hero||a.team!==u.team||a.retired||!inSight(g,s,u.team,u))continue
     const at=impactTime(g.time,homingWait(s,g.time))
     if(s.expires<at-1e-8)continue
-    if(!s.secondary&&uncertainBasic(s,at))continue
-    shots.push({at,s})
+    shots.push({at,s,seq})
   }
-  return shots.sort((a,b)=>a.at-b.at)
+  return shots
 }
 
 // Match.tick resolves spells, released shots, Hunter pulses, then Crimson.
@@ -89,7 +88,12 @@ function opening(g,u,v,lethal){
   if(!v.boss&&!v.sideObjective&&leashRemaining(v)<0)return
   if(v.boss&&(!v.aggro||g.concealed(v.aggro,u.team)||!v.aggro.hp||dist(v,v.aggro)>v.range))return
   const horizon=advanceTime(t,lethal ? .5 : 2)
-  const contacts=huntContacts(g,u,v,horizon),shots=incoming(g,u,v)
+  const shots=incoming(g,u,v),contacts=huntContacts(g,u,v,horizon,shots)
+  for(let i=shots.length-1;i>=0;i--){
+    const {s,at}=shots[i]
+    if(s&&!s.secondary&&uncertainBasic(s,at))shots.splice(i,1)
+  }
+  shots.sort((a,b)=>a.at-b.at||a.seq-b.seq)
   let volleys
   let bond=!lethal&&v.boss&&u.primalUntil>t?u.primalUntil:Infinity
   if(!contacts.length&&!shots.length&&!v.hunters&&!v.burn&&bond>horizon)return
@@ -118,7 +122,7 @@ function opening(g,u,v,lethal){
     while(contacts[0]?.at<=at+1e-8){
       const hit=contacts.shift(),{u:a,magic,name,prison,basic}=hit,before=target.hp
       if(target.invulnerable>at)continue
-      if(!basic&&!hit.mark&&target.shroud>at){
+      if(!basic&&!hit.mark&&!hit.secondary&&target.shroud>at){
         target.shroud=0
         target.invulnerable=shroudGuardEnd(at)
         continue
@@ -136,10 +140,10 @@ function opening(g,u,v,lethal){
         if(p.struck.has(v)||volleys.has(p.struck))power*=repeatHeart
         volleys.add(p.struck)
       }
-      scene.hurt(a,target,power,magic,false,false)
+      scene.hurt(a,target,power,magic,false,hit.secondary)
       if(!target.hp)return {at,reason:name+' KO'}
       if(p)captivate(target,at,p.reduction)
-      if(target.hp<before){
+      if(!hit.secondary&&target.hp<before){
         if(a.jungle)startHunt(scene,a,target)
         if(basic)crimsonHit(a,target,at)
       }
@@ -153,7 +157,13 @@ function opening(g,u,v,lethal){
       if(target.hp<=threshold)reason??=name+' → Smite'
     }
     while(shots[0]?.at<=at+1e-8){
-      const {s}=shots.shift(),before=target.hp
+      const hit=shots.shift(),{s}=hit,before=target.hp
+      if(hit.echo){
+        scene.hurt(hit.u,target,hit.power,false,false,true)
+        if(!target.hp)return {at,reason:'Echo KO'}
+        if(target.hp<=threshold)reason??='Echo → Smite'
+        continue
+      }
       if(s.thunder&&s.enhanced)scene.hurt(s.u,target,s.bonus,true,false,true)
       if(s.arrows){
         for(const [i,a] of s.arrows.entries())scene.hurt(s.u,target,a.damage,false,false,s.secondary||i>0)
@@ -178,7 +188,7 @@ function opening(g,u,v,lethal){
     if(contacts.length&&!v.boss&&!v.sideObjective&&target.aggro&&dist(v,target.aggro)>v.range)
       for(let i=contacts.length-1;i>=0;i--){
         const hit=contacts[i]
-        if(!hit.mark&&!hit.daji)contacts.splice(i,1)
+        if(!hit.mark&&!hit.daji&&!hit.secondary)contacts.splice(i,1)
       }
   }
 }

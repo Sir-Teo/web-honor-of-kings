@@ -2,6 +2,7 @@ const assert=require('node:assert/strict')
 const launch=require('./launch-browser.cjs')
 const gesture=require('./skill-gesture.cjs')
 
+const thunder=process.env.THUNDER==='1'
 const daji=process.env.DAJI==='1'
 
 async function check(browser,width,height,canvas){
@@ -26,7 +27,7 @@ async function check(browser,width,height,canvas){
     // Load the allied portraits and rigs before casting.
     await page.route('**/game.js',async route=>{
       const response=await route.fetch()
-      const teams=[[167,daji?109:169,174,110,112],[118,152,153,105,142]]
+      const teams=[[167,thunder?537:daji?109:169,174,110,112],[118,152,153,105,142]]
       const body=(await response.text()).replace('matchTeams(pick,pool)',
         JSON.stringify(teams)+'.map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
       await route.fulfill({response,body})
@@ -54,7 +55,7 @@ async function check(browser,width,height,canvas){
         return clear.apply(this,a)
       }
       proto.fillText=function(text,x,y,...a){
-        if(this.canvas.id==='overlay'&&/HP to Smite|Hunter → Smite|Hunter KO|Afterglow|Sling|Soul Impact →|Strike a Pose →|Heartbreaker (?:→|KO)|Oak Bolt|Feathers →|Strafe →|Smite now|Bond ends/.test(text))
+        if(this.canvas.id==='overlay'&&/HP to Smite|Hunter → Smite|Hunter KO|Wish (?:→|KO)|Echo (?:→|KO)|Afterglow|Sling|Soul Impact →|Strike a Pose →|Heartbreaker (?:→|KO)|Oak Bolt|Feathers →|Strafe →|Smite now|Bond ends/.test(text))
           labels.push({x,y,text,w:this.measureText(text).width+10})
         return fill.call(this,text,x,y,...a)
       }
@@ -104,6 +105,42 @@ async function check(browser,width,height,canvas){
       const {x,y,w}=await page.evaluate(()=>labels[0])
       assert.ok(x>w/2&&x<width-w/2&&y>9&&y<height-9)
       assert.ok((await button.getAttribute('aria-description')).includes(text))
+    }
+    if(thunder){
+      await page.evaluate(()=>{
+        const a=Object.assign(g.heroes[1],{x:v.x-6,y:v.y+1,legacyUntil:g.time+3,thunderHit:g.time+3})
+        Object.assign(v,v.spawn,{aggro:null,hp:1630,moving:false})
+        const primary=g.add(1,'minion',{x:v.x,y:a.y},5000,0,1)
+        Object.assign(primary,{skin:'warrior1',lane:2,speed:0})
+        g.attack(a,primary)
+        while(g.time+1/30<a.thunderWindup.at-1e-8)step(1)
+      })
+      await down()
+      await cue('30 HP to Smite')
+      await page.evaluate(()=>step(1))
+      await cue('Wish → Smite · 0.13s')
+      assert.equal(await page.evaluate(()=>incoming.length),1)
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/wish-smite-'+width+'.png'})
+      await page.evaluate(()=>v.hp=50)
+      await cue('Wish KO · 0.13s',false)
+      assert.equal(await page.evaluate(()=>incoming.length),0)
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/wish-ko-'+width+'.png'})
+      await page.evaluate(()=>v.hp=1690)
+      await cue('Echo → Smite · 0.23s')
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/echo-smite-'+width+'.png'})
+      await page.evaluate(()=>step(4))
+      await cue('Echo → Smite · 0.10s')
+      assert.ok(await page.evaluate(()=>v.hp>1600&&v.hp<1690))
+      await page.evaluate(()=>step(2))
+      await cue('Echo → Smite · 0.03s')
+      await page.evaluate(()=>step(1))
+      await cue('Smite now',false)
+      assert.ok(await page.evaluate(()=>v.hp>0&&v.hp<1600&&!incoming.length))
+      await up()
+      await page.waitForFunction(()=>!v.hp&&!labels.length&&u.commonReady>g.time)
+      assert.deepEqual(errors,[])
+      console.log(width,height,canvas?'Canvas':'WebGL','Wish, KO warning, Echo and Smite release passed')
+      return
     }
     if(daji){
       await page.evaluate(()=>{

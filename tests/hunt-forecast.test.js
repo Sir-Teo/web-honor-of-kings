@@ -1079,3 +1079,169 @@ test('a full camp reset clears charm and Captivate while a threat handoff keeps 
     else assert.ok(!v.captivator&&!v.aggro&&v.hp===v.max)
   }
 })
+
+function wish({buff='azure',hp=1630,legacy=false,enhanced=true,angle=0,offset=0,d=6,lock=false,own=false,relay=false}={}){
+  const state=scene(own?537:167,1511,buff)
+  const {g,u,v}=state
+  const a=own?u:Object.assign(g.heroes[1],g.makeHero(heroes.find(h=>h.id===537),u.team,1))
+  const point=(along,side)=>({x:v.x+along*Math.cos(angle)-side*Math.sin(angle),y:v.y+along*Math.sin(angle)+side*Math.cos(angle)})
+  Object.assign(a,point(-d,offset),{thunderHit:enhanced?g.time+3:0,legacyUntil:legacy?g.time+3:0})
+  const minion=(x,y)=>g.add(1,'minion',point(x,y),5000,0,1)
+  const primary=lock?v:minion(0,offset)
+  const middle=relay?minion(0,offset/2):null
+  v.hp=hp
+  g.attack(a,primary)
+  const launch=()=>{for(let i=0;i<20&&a.thunderWindup;i++)state.step()}
+  return {...state,primary,middle,a,launch}
+}
+
+test('Wish opens Smite after the primary lock is lost, without consuming the wave, Shroud or Hunter',()=>{
+  const {g,v,a,primary,step,cue,launch,preview}=wish()
+  step(5)
+  assert.equal(cue().text,'30 HP to Smite')
+  launch()
+  primary.life++
+  Object.assign(a,{stun:g.time+1,magic:700,jungle:1511})
+  v.shroud=g.time+1
+  const wave=g.thunderWaves[0],end=v.shroud
+  const first=cue()
+  assert.equal(first.text,'Wish → Smite · 0.17s')
+  assert.equal(first.remaining,1579)
+  while(g.time<first.at){
+    const age=wave.age
+    assert.equal(cue().at,first.at)
+    assert.equal(wave.age,age)
+    assert.deepEqual([...wave.seen],[primary])
+    assert.ok(!preview().lethal)
+    step()
+  }
+  assert.ok(wave.seen.has(v))
+  assert.equal(v.hp,first.remaining)
+  assert.equal(cue().text,'Smite now')
+  assert.equal(v.shroud,end)
+  assert.ok(!v.hunters?.size)
+})
+
+test('Legacy opens the outer strip only at the wider sweep and never counts a spent or hostile wave',()=>{
+  for(const [legacy,d,offset,hit] of [[false,6,1.9,false],[true,6,1.9,true],[true,8,2.4,true],[true,4.3,2.4,false]]){
+    const {g,v,a,primary,launch,step,cue}=wish({legacy,d,offset})
+    launch()
+    primary.life++
+    const wave=g.thunderWaves[0]
+    const gap=()=>assert.equal(cue().text,'30 HP to Smite')
+    a.team=1
+    gap()
+    a.team=0
+    a.retired=true
+    gap()
+    a.retired=false
+    wave.seen.add(v)
+    gap()
+    wave.seen.delete(v)
+    v.invulnerable=g.time+1
+    assert.equal(cue(),undefined)
+    v.invulnerable=0
+    const next=cue()
+    assert.equal(next.reason,hit?'Wish → Smite':undefined)
+    step(9)
+    assert.equal(v.hp,hit?next.remaining:1630)
+  }
+})
+
+test('a primary drawn by a boar pack is only hit by the bolt and takes both damage parts exactly once',()=>{
+  for(const angle of [0,Math.PI*.75,Math.PI]){
+    const {g,v,launch,step,cue}=wish({buff:'boar',lock:true,angle})
+    launch()
+    const first=cue(),shot=g.shots.find(s=>s.thunder)
+    assert.equal(first.reason,'Shot → Smite')
+    while(g.time<first.at){
+      const {x,y}=shot,route=v.route?.slice()
+      assert.equal(cue().at,first.at)
+      assert.deepEqual(v.route,route)
+      assert.deepEqual([shot.x,shot.y],[x,y])
+      step()
+    }
+    assert.equal(v.hp,first.remaining)
+    assert.ok(v.hp<=1600&&!v.hunters?.size)
+  }
+})
+
+test('the wave can pull a monster before an immediate Legacy arc opens Smite',()=>{
+  const {g,v,cue,step,launch}=wish({legacy:true,offset:1,hp:1690})
+  launch()
+  const next=cue()
+  assert.equal(next.text,'Echo → Smite · 0.23s')
+  v.hp=50
+  assert.equal(cue().text,'Wish KO · 0.13s')
+  v.hp=1690
+  step(4)
+  assert.equal(v.hp,1639)
+  assert.equal(cue().at,next.at)
+  assert.equal(cue().remaining,next.remaining)
+  step(3)
+  assert.equal(v.hp,next.remaining)
+  assert.equal(cue().text,'Smite now')
+  assert.ok(g.queue.some(j=>j.fn.echo))
+})
+
+test('a queued Echo follows a defeated relay but cannot reveal a hidden relay or survive a canceled job',()=>{
+  const {g,v,cue,step,launch,middle,a}=wish({legacy:true,offset:6,enhanced:false,relay:true})
+  launch()
+  const next=cue()
+  assert.equal(next.text,'Echo → Smite · 0.4s')
+  const concealed=g.concealed
+  g.concealed=(e,team)=>e===middle||concealed.call(g,e,team)
+  assert.equal(cue().text,'30 HP to Smite')
+  g.concealed=concealed
+  step(7)
+  const job=g.queue.find(j=>j.fn.echo)
+  middle.hp=0
+  a.life++
+  assert.equal(cue().text,'30 HP to Smite')
+  a.life--
+  v.immune=g.time+1
+  assert.equal(cue().text,'30 HP to Smite')
+  v.immune=0
+  assert.equal(cue().at,next.at)
+  assert.ok(!job.fn.echo.seen.has(v))
+  step(4)
+  assert.ok(job.fn.echo.seen.has(v))
+  assert.equal(v.hp,next.remaining)
+})
+
+test('only a committed solo Wish can save a bot Smite, never a teammate or a predicted bounce',()=>{
+  for(const own of [true,false]){
+    const {g,v,u,launch,cue}=wish({hp:25,own})
+    launch()
+    assert.equal(cue().reason,'Wish KO')
+    assert.equal(campFinishes(g,u,v),own)
+  }
+  const {g,v,u,launch,cue}=wish({hp:25,own:true,legacy:true,offset:6,enhanced:false,relay:true})
+  launch()
+  Object.assign(u,v.spawn)
+  assert.equal(cue().reason,'Echo KO')
+  assert.equal(campFinishes(g,u,v),false)
+})
+
+test('a queued Echo and a ground hit on the same tick name the actual finisher in queue order',()=>{
+  for(const early of [false,true]){
+    const {g,u,v,cue,step,launch}=wish({legacy:true,offset:6,enhanced:false,relay:true})
+    launch()
+    step(7)
+    const link=g.queue.find(j=>j.fn.echo)
+    const strike={u,power:()=>200}
+    const blast=()=>g.hurt(u,v,strike.power(),true)
+    blast.zone={kind:'afterglow',x:v.x,y:v.y,radius:2,strike}
+    const field={at:link.at,u,life:u.life,fn:blast}
+    if(early)g.queue.unshift(field)
+    else g.queue.push(field)
+    v.hp=40
+    const next=cue()
+    assert.equal(next.reason,early?'Afterglow KO':'Echo KO')
+    step(3)
+    assert.equal(v.hp,40)
+    step()
+    assert.equal(g.time,next.at)
+    assert.equal(v.hp,0)
+  }
+})

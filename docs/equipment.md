@@ -230,6 +230,8 @@ The guide looks up to two seconds ahead. When Smite is already lethal, it checks
 
 **Sling → Smite** means the dagger should put the monster within Smite range on impact. A hero can intercept it even through immunity. A hidden hero can change the result. **Sling burst → Smite** refers to the detonation three seconds after the mark lands. The guide estimates the burst using the monster’s missing HP at that moment, including earlier Hunter damage. The mark follows a moving monster until it detonates or the camp resets.
 
+**Wish → Smite** follows Devara’s released wave, including its wider edges during Legacy. The wave keeps traveling if the locked bolt loses its target. **Shot** counts the bolt on its primary target. **Echo** counts a lightning bounce. A closer unit can redirect the next jump. Bots keep Smite available when a finish depends on a bounce.
+
 **Soul Impact** follows the wave through a moving pack. **Strike a Pose** can stop a chasing monster. **Heartbreaker** counts each heart once it launches and picks its target. If several hearts hit the same monster, the first successful hit deals full damage and later hits from that cast deal half before defenses. Each hit can lower magic defense for the next one through Captivate.
 
 A camp that loses its last attacker and resets clears Captivate, crowd control and slows. Those effects keep their usual timers if the camp switches attackers.

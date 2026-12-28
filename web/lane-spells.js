@@ -1,4 +1,4 @@
-import {pendingThunder,thunderZones,laneThunder} from './lane-thunder.js'
+import {pendingThunder,thunderZones,thunderFlight} from './thunder-flight.js'
 import {sweepFeather,featherBack} from './garuda.js'
 import {advanceStrafeRound,barrageShape} from './luban.js'
 import {advanceOakBolts} from './consort-yu.js'
@@ -160,7 +160,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   // died or left vision. Keep each spent contact distinct in the copy.
   frame.oakBolts=bolts.map(p=>({...p,seen:new Set(Array.from(p.seen,e=>bodies.get(e)??e)),
     hit:(b,m,stun,slow,pure,power)=>hit(p.u,b,power,'oak',{magic:false})}))
-  const thunder=lightning&&laneThunder(g,lightning,frame,bodies,hit)
+  const thunder=lightning&&thunderFlight(g,lightning,frame,bodies,hit)
   // Only released basic attacks. Never fire a later muzzle pulse,
   // draw a weapon roll or mutate the live dart's visual flight.
   let darts=feathers.map(p=>({...p,seen:visits(p.seen),flight:null,

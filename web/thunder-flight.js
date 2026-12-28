@@ -3,8 +3,8 @@ import {impactTime,tickRate} from './match-clock.js'
 import {targetable} from './targeting.js'
 
 const friendly=(u,team)=>u.team===team&&!u.retired
-const bolt=(s,team)=>s.thunder&&!s.launch&&!s.done&&s.life===s.v.life&&friendly(s.u,team)&&
-  (s.v.kind==='minion'||s.legacy&&s.v.kind!=='base'&&s.v.kind!=='tower')
+const bolt=(s,team,pack)=>s.thunder&&!s.launch&&!s.done&&s.life===s.v.life&&friendly(s.u,team)&&
+  ((pack?pack.includes(s.v):s.v.kind==='minion')||s.legacy&&s.v.kind!=='base'&&s.v.kind!=='tower')
 const arc=(j,team)=>j.fn.echo&&j.u.life===j.life&&friendly(j.u,team)
 
 export function pendingThunder(g,team){
@@ -13,7 +13,7 @@ export function pendingThunder(g,team){
 
 // Include all visible candidates up to the last possible link. A hero
 // or monster can be the nearest relay even when only soldiers need bars.
-export function thunderZones(g,team,zones,travel){
+export function thunderZones(g,team,zones,travel,pack){
   const waves=g.thunderWaves.filter(p=>friendly(p.u,team))
   for(const p of waves){
     let radius=0
@@ -27,21 +27,21 @@ export function thunderZones(g,team,zones,travel){
     zones.push({center,radius:echoReach*left+travel(center)})
   }
   for(const [seq,s] of g.shots.entries()){
-    if(!bolt(s,team)||!s.v.hp||g.concealed(s.v,team))continue
+    if(!bolt(s,team,pack)||!s.v.hp||g.concealed(s.v,team))continue
     zone(s.v,s.legacy?echoLimit-1:0)
     bolts.push({s,seq,x:s.x,y:s.y})
   }
-  for(const j of g.queue){
+  for(const [order,j] of g.queue.entries()){
     if(!arc(j,team))continue
     const {from,seen,shot}=j.fn.echo
     if(g.concealed(from,team))continue
     zone(from,echoLimit-seen.size)
-    arcs.push({from,seen,shot,at:j.at})
+    arcs.push({from,seen,shot,order,at:j.at})
   }
   if(waves.length||bolts.length||arcs.length)return {waves,bolts,arcs}
 }
 
-export function laneThunder(g,plan,frame,bodies,hit){
+export function thunderFlight(g,plan,frame,bodies,hit){
   const {waves,bolts}=plan
   const copy=e=>bodies.get(e)??e
   const visits=seen=>new Set(Array.from(seen,copy))
@@ -52,11 +52,11 @@ export function laneThunder(g,plan,frame,bodies,hit){
   const arcs=plan.arcs.filter(j=>!j.from.hp||bodies.has(j.from))
     .map(j=>({...j,from:copy(j.from),seen:visits(j.seen)}))
   const present=b=>!(b.recall>g.time&&b.recall<frame.time-1e-8)
-  function bounce(shot,from,seen,kind,seq){
+  function bounce(shot,from,seen,kind,seq,order){
     const b=echoTarget(frame,shot.u,from,seen,present)
     if(!b)return
     seen.add(b)
-    hit(shot.u,b,echoDamage(shot.damage),kind,{magic:false,secondary:true,seq})
+    hit(shot.u,b,echoDamage(shot.damage),kind,{magic:false,secondary:true,seq,echo:true,order})
     if(seen.size<echoLimit)arcs.push({shot,from:b,seen,at:impactTime(frame.time,echoDelay)})
   }
   function queued(){
@@ -64,7 +64,7 @@ export function laneThunder(g,plan,frame,bodies,hit){
       const j=arcs[i]
       if(j.at>frame.time+1e-8){i++;continue}
       arcs.splice(i,1)
-      bounce(j.shot,j.from,j.seen,'echo')
+      bounce(j.shot,j.from,j.seen,'echo',undefined,j.order)
     }
   }
   function land(s,b,seq){

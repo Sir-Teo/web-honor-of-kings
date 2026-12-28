@@ -1,5 +1,5 @@
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
-import {dajiCampHits} from './hunt-daji.js'
+import {campWaves} from './hunt-waves.js'
 import {activeField,groundPulse,nextScan} from './pulse-fields.js'
 import {enemyDistance,targetable} from './targeting.js'
 import {bombRadius,strafeContact,strafePower} from './luban.js'
@@ -83,9 +83,9 @@ function pierceHit(g,p,v,wait,delay=wait(g,p,v)){
 }
 
 // Match.tick resolves attached daggers before new throws, then queued
-// fields, Feathers, Daji, Strafe, bombs and Oak Bolt. Keep this order on ties.
+// fields, Wish, Feathers, Daji, Strafe, bombs and Oak Bolt. Keep this order on ties.
 // Read only committed sites. A future Air Support roll has no site yet.
-export function huntContacts(g,u,v,horizon){
+export function huntContacts(g,u,v,horizon,homing=[]){
   const hits=[],still=stationaryCamp(g,u,v)
   const allied=a=>a.team===u.team&&!a.retired
   const mark=v.dagger
@@ -94,7 +94,7 @@ export function huntContacts(g,u,v,horizon){
     if(!(mark.owner.fury>at))hits.push({u:mark.owner,at,mark,magic:false,name:'Sling burst'})
   }
   if(!still&&(!v.wild||!v.aggro?.hp||v.aggro.team!==u.team)){
-    dajiCampHits(g,u,v,horizon,hits)
+    campWaves(g,u,v,horizon,hits,hits,homing)
     return hits.sort((a,b)=>a.at-b.at)
   }
   const follows=p=>allied(p.u)&&(still||v.aggro===p.u&&v.wild.pack.some(m=>m!==v&&p.seen.has(m)))
@@ -105,7 +105,7 @@ export function huntContacts(g,u,v,horizon){
     if(slingReachesCamp(g,p,v,hit.point,hit.at))
       hits.push({u:p.u,at:hit.at,power:p.damage,magic:false,sling:true,name:'Sling'})
   }
-  if(still)for(const {fn,at:due} of g.queue){
+  if(still)for(const [order,{fn,at:due}] of g.queue.entries()){
     if(due>horizon+1e-8)continue
     const {zone,pulseField:field,scan}=fn
     if(field){
@@ -114,16 +114,18 @@ export function huntContacts(g,u,v,horizon){
       if(enemyDistance(field.u,v,field,field.radius,at)<0)continue
       const first=nextScan(v,field)
       if(scan<first||(scan-first)%field.stride)continue
-      hits.push({u:field.u,at,power:field.power,magic:true,name:field.slot?'Storm':'Arrows'})
+      hits.push({u:field.u,at,order,power:field.power,magic:true,name:field.slot?'Storm':'Arrows'})
     }else if(zone?.strike&&(zone.kind==='afterglow'||zone.kind==='prison')){
       const {u:a,power,life}=zone.strike
       if(!allied(a)||life!=null&&life!==a.life)continue
       const at=impactTime(g.time,due-g.time)
       if(enemyDistance(a,v,zone,zone.radius,at)<0)continue
       const prison=zone.kind==='prison'
-      hits.push({u:a,at,power:power(v),magic:true,prison,name:prison?'Prison':'Afterglow'})
+      hits.push({u:a,at,order,power:power(v),magic:true,prison,name:prison?'Prison':'Afterglow'})
     }
   }
+  const daji=[]
+  campWaves(g,u,v,horizon,hits,daji,homing)
   // Only released basics persist through an interrupt. Each round
   // remembers what it pierced, even during a later swing by the same hero.
   for(const p of g.feathers){
@@ -133,7 +135,7 @@ export function huntContacts(g,u,v,horizon){
     if(at==null||at>horizon||uncertainBasic(p,at))continue
     hits.push({u:p.u,at,power:p.damage,magic:true,basic:true,name:'Feathers'})
   }
-  dajiCampHits(g,u,v,horizon,hits)
+  hits.push(...daji)
   for(const p of g.strafes){
     if(!follows(p))continue
     const at=pierceHit(g,p,v,roundWait)?.at
@@ -158,5 +160,7 @@ export function huntContacts(g,u,v,horizon){
     // that survives even the largest possible piercing penalty.
     hits.push({u:p.u,at,power:hit.power,minimum:p.damage*oakScale(Infinity),magic:false,name:'Oak Bolt'})
   }
-  return hits.sort((a,b)=>a.at-b.at)
+  // A queued bounce competes with existing ground fields in registration
+  // order. New links follow those jobs. All other ties retain phase order.
+  return hits.sort((a,b)=>a.at-b.at||(a.order!=null&&b.order!=null?a.order-b.order:0))
 }
