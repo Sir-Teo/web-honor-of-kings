@@ -176,7 +176,7 @@ import {repairRate,nextShotLabel,defenseLight,defenseWarning} from './structures
 import {lightBody,shadowStage} from './lighting.js'
 import {bindHurt,updateHurt} from './hurt.js'
 import {landing,arenaRadius,souleaterBox} from './lu-bu.js'
-import {actorMarker} from './actor-marker.js'
+import {actorMarker,structureRadius} from './actor-marker.js'
 import {mobileResolution} from './mobile-resolution.js'
 import {liveWaveSkins,formation,laneClips,laneAction,laneStride,laneAttackFraction} from './waves.js'
 import {flashEffects} from './flash-effects.js'
@@ -304,7 +304,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     groundLayer.dataset.layer='ground'
     overlay.before(groundLayer)
   }
-  let disposed=false,drawBreak,loading=0
+  let disposed=false,drawBreak,loading=0,promoting=0
   function disposeTree(root){
     if(!root)return
     root.traverse(m=>{
@@ -763,10 +763,17 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   function requestActor(u,lineup){
     const building=u.kind==='tower'||u.kind==='base'
     const key=building?u.kind+u.team:u.skin||u
-    if(loading>=2||requested.has(key))return
+    if(requested.has(key))return
+    // A pair of slow attack clips must not block the first pose of a
+    // tower, wave or opponent. Once a hero can walk, promote that same
+    // model separately. The next draw chooses from heroes still in view.
+    const hero=!renderer&&u.hero,promote=hero&&arrivals.has(u)
+    if((promote?promoting:loading)>=2)return
     requested.add(key)
-    loading++
-    const job=building?prepareStructure(key,u.team):u.skin?prepareMinions(u.skin):prepareActor(u,lineup)
+    if(promote)promoting++
+    else loading++
+    const job=hero&&!promote?openingActor(u).then(()=>requested.delete(key)):
+      building?prepareStructure(key,u.team):u.skin?prepareMinions(u.skin):prepareActor(u,lineup)
     return job.catch(error=>{
       // Failed clips leave the shared cache. Retry only on a subsequent
       // visible frame and only once per model or shared wave skin.
@@ -776,7 +783,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       }
       console.warn(error)
     }).finally(()=>{
-      loading--
+      if(promote)promoting--
+      else loading--
       if(!disposed)game.onReplayAsset?.()
     })
   }
@@ -3150,6 +3158,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           const size=insideFountain(u,u.team)&&u!==player?s*.63:s
           ctx.save();ctx.beginPath();ctx.arc(x,y,1.5*size,0,7);ctx.clip()
           ctx.drawImage(portraits[u.hero.id],x-1.5*size,y-1.5*size,3*size,3*size);ctx.restore()
+        }else if(u.kind==='tower'||u.kind==='base'){
+          // Match the APK emitter so the first bolt leaves the icon and
+          // the target stays under the finger when the model arrives.
+          const core=defenseCore(u),[px,py]=hudPoint(core,core.height)
+          placeholder(ctx,u,px,py,s,color)
+          if(!game.replay&&game.canFocus(u,hidden))rememberHit(u,px,py,structureRadius(u,s))
         }else placeholder(ctx,u,x,y,s,color)
       }
       if(u.hero&&t-u.levelAt<1.5&&!reduced.matches){

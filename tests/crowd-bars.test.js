@@ -701,3 +701,25 @@ test('a blocked Recall row can move the level dial without clipping the five-pix
     assert.ok(!enemy.rightLevel&&!enemy.compact)
   }
 })
+
+test('a last-hit strip fits between a defender, a neighboring soldier and the tower core',()=>{
+  for(const finish of [false,true])for(const blocked of [false,true]){
+    const {self,enemy,draw}=fight(320)
+    Object.assign(self,{x:118,y:234,width:70})
+    Object.assign(enemy,{x:174,y:259,width:70})
+    const game={player:self.u,time:60,settings:{},units:[]}
+    const make=(x,y,team)=>unitBar(game,{kind:'minion',hp:40,max:600,team,x:51,y:50},x,y,70/186,70)
+    const ally=make(146,238,0),soldier=make(174,257,1)
+    soldier.finish=finish
+    const tower={...make(190,211,1),u:{kind:'tower'},style:{guard:true},priority:1,
+      core:{left:180,right:200,top:217,bottom:blocked?246:235}}
+    draw({bars:[self,enemy],units:[ally,soldier,tower]})
+    assert.equal(ally.y,238)
+    assert.equal(soldier.x,174)
+    if(finish&&!blocked){
+      assert.ok(soldier.bounds.bottom<enemy.bounds.top)
+      assert.ok(soldier.bounds.top>tower.core.bottom)
+      assert.ok(soldier.x-soldier.width/2-1>ally.x+ally.width/2+1)
+    }else assert.equal(soldier.y,257)
+  }
+})

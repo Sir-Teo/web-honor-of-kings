@@ -406,6 +406,8 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Visible terrain pixels, triangle counts, zoom and secondary views on all three quality settings | `node tests/terrain-culling.cjs` |
 | Hero visibility and shadows on lanes, jumps and cliffs | `node tests/lighting.cjs`, `node tests/battle-shadow.cjs` |
 | Compare reused Canvas shadows with fresh depth tests during motion, clipping, fading and camera changes | `node --test tests/battle-shadow.test.js` |
+| Delayed Canvas hero attacks, picking the tower before and after its mesh arrives, and attacking it with the Tower button | `node tests/canvas-siege.cjs` (development server) |
+| Temporary unit symbols before portraits arrive and after failed downloads | `node tests/actor-marker.cjs` (development server) |
 | Canvas tower loading, delayed rubble, texture fallback, collapse and rewind | `node tests/canvas-tower.cjs` (development server) |
 | Canvas wave deployment, delayed strikes and stuns, clip retry and soldier reuse | `node tests/canvas-wave.cjs` (development server) |
 | Canvas combat, model retry, portraits and fog | `node tests/canvas-match.cjs` |

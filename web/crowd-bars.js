@@ -286,8 +286,8 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     }
   }
 
-  // A soldier at the player's feet can lose its entire HP fill behind
-  // the resource strip. Check the strip itself, not a name or timer.
+  // A hero standing behind the soldier can cover the last-hit strip.
+  // Check the painted frame without extending it to names or timers.
   // Keep the column fixed and never displace a neighboring soldier.
   // The 16 px row fits the plain frame and its selection highlight.
   // Control, reward and threat icons keep their original anchor.
@@ -296,8 +296,15 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     const {u,x,y,width}=b
     if(!(u.hp<u.max||b.finish)||y<=0||y>=h||b.timer||b.above+b.below>16)return 0
     const left=x-width/2,end=left+width*u.hp/u.max
-    const covered=heroes.some(a=>a.primary&&a.u.team!==u.team&&end>a.x-149*a.heroScale&&left<a.x+97*a.heroScale&&
-      y+b.h>Math.round(a.y)-17*a.heroScale&&y<Math.round(a.y)+43*a.heroScale)
+    const covered=heroes.some(a=>{
+      if(!b.finish&&(!a.primary||a.u.team===u.team))return false
+      // Use the final APK frame, including the shifted level dial and
+      // compact rows. A name or lock caption alone need not move a fill.
+      const k=a.rightLevel?.k??a.compact?.k??a.heroScale
+      const top=Math.round(a.compact?.y??a.y)-17*k
+      const start=a.rightLevel?a.rightLevel.left-4*k:Math.round(a.x-93*k)-56*k
+      return end>start&&left<start+246*k&&y+b.h>top&&y<top+60*k
+    })
     // Only separate a last-hit strip when a neighbor crosses the fill.
     // Leave overlapping empty tails anchored.
     if(!covered&&!b.finish)return 0
@@ -306,9 +313,17 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
       lanes??=new Map()
       for(const m of units)if(m.u.kind==='minion'&&!lanes.has(m)){
         const box=bounds(m)
+        // Two ordinary strips may fit beside each other when only
+        // their layout padding overlaps. Reserve both one-pixel rims.
+        if(!m.timer&&!m.highlight&&m.above+m.below<=16&&m.style){
+          const half=Math.max(m.width/2+1,m.style.frame[0]*m.scale/2)
+          box.left=m.x-half
+          box.right=m.x+half
+        }
         lanes.set(m,box)
         blocked.push(box)
       }
+      for(const m of units)if(m.core)blocked.push(m.core)
       measured=true
     }
     if(!covered){
@@ -321,7 +336,10 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
       if(!hidden)return 0
     }
     const own=lanes.get(b)
-    const row=above(x,y,b.left,b.right,b.above,b.below,blocks,w,covered?40:20,own)
+    // above() already adds a one-pixel rim to the candidate.
+    const tight=covered&&b.finish&&!b.highlight&&b.style
+    const half=tight?Math.max(width/2,b.style.frame[0]*b.scale/2-1):0
+    const row=above(x,y,half||b.left,half||b.right,b.above,b.below,blocks,w,covered?40:20,own)
     if(!row||row.bottom>h-2)return 0
     // Reserve the destination before easing. A second white strip must
     // not chase its neighbor while that neighbor moves into the free row.
