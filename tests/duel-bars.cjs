@@ -96,7 +96,28 @@ async function run(){
     await save('locked')
     await pick()
     await p.waitForFunction(()=>!g.lockedHero())
-    await p.evaluate(()=>{foe.x=56.5})
+    // A Recall adds a five-pixel progress meter below the resource
+    // strip. Keep its whole track visible through both taps.
+    await p.evaluate(()=>{foe.recall=g.time+3.5})
+    await draw()
+    await p.waitForFunction(()=>plates.get(foe).recallEnemy)
+    const recall=()=>p.evaluate(()=>{
+      const {x,compact,bounds}=plates.get(foe)
+      if(!compact||compact.y+32*compact.k+5>bounds.bottom||
+        bounds.bottom>plates.get(g.player).bounds.top)throw Error('Recall overlap')
+      return {x,y:compact.y}
+    })
+    const meter=await recall()
+    await save('recall')
+    const lock=()=>tap(meter.x,meter.y+3)
+    await lock()
+    await p.waitForFunction(()=>g.lockedHero()===foe&&plates.get(foe).barLock)
+    assert.deepEqual(await recall(),meter)
+    await save('recall-lock')
+    await lock()
+    await p.waitForFunction(()=>!g.lockedHero())
+    assert.deepEqual(await recall(),meter)
+    await p.evaluate(()=>{foe.recall=0;foe.x=56.5})
     await draw()
     await p.waitForFunction(()=>!plates.get(foe).compact&&!plates.get(foe).rightLevel)
     // The right edge of the HP strip is directly behind the first

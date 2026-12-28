@@ -611,3 +611,46 @@ test('a close arc needs two clear rows, overlapping frames, simple strips and di
     assert.ok(!foes.some(b=>b.compact?.beside),mode)
   }
 })
+
+test('Recall and Nimbus keep the five-pixel progress track above a player crossing the HP strip',()=>{
+  for(const flight of [false,true])for(const dy of [5,-23]){
+    const {self,enemy,draw}=fight(844)
+    Object.assign(self,{x:422,y:125})
+    Object.assign(enemy,{x:355,y:125+dy})
+    enemy.u.recall=62
+    if(flight)enemy.u.nimbus={duration:3}
+    const opts={bars:[self,enemy],units:[]}
+    const boxes=draw(opts)
+    const row=enemy.compact
+    assert.ok(row&&row.y<enemy.y)
+    assert.equal(enemy.x,355)
+    assert.equal(enemy.rightLevel,null)
+    assert.ok(boxes.includes(enemy.bounds))
+    assert.ok(enemy.bounds.bottom>=row.y+32*row.k+5)
+    assert.ok(enemy.bounds.bottom<self.bounds.top)
+    Object.assign(enemy,{selection:'Battle_bgHp_Select2',barLock:true})
+    draw(opts)
+    assert.deepEqual(enemy.compact,row)
+    assert.ok(enemy.bounds.top<=row.y-26)
+    assert.ok(enemy.bounds.bottom<self.bounds.top)
+    enemy.x=240
+    draw(opts)
+    assert.equal(enemy.compact,null)
+  }
+})
+
+test('a recall strip stays anchored when the only row is occupied or a second indicator needs space',()=>{
+  for(const mode of ['hud','cast','status','mark','watched']){
+    const {self,enemy,draw}=fight()
+    enemy.x=self.x
+    enemy.u.recall=62
+    const opts={bars:[self,enemy],units:[]}
+    if(mode==='hud')opts.hud=[{left:300,right:440,top:40,bottom:100}]
+    if(mode==='cast')enemy.casting={}
+    if(mode==='status')enemy.u.stun=61
+    if(mode==='mark')enemy.u.mark={until:61,left:1}
+    if(mode==='watched')opts.watch=enemy.u
+    draw(opts)
+    assert.equal(enemy.compact,null,mode)
+  }
+})

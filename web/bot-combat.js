@@ -8,14 +8,14 @@ import {evadeBarrage} from './barrage-danger.js'
 import {assistedBarrage} from './barrage-contacts.js'
 import {assistedCinders} from './cinder-contacts.js'
 import {ultimateShape,sweepShape,sweep,moonslash} from './ying-timing.js'
-import {clawContact} from './mech-timing.js'
+import {clawContact,clawArea} from './mech-timing.js'
 import {splitRadius,slingBox} from './gao-motion.js'
 import {movementScale,speedToward} from './movement.js'
 import {opponentLevel,reactionTime,reacted,dodgeClearance} from './difficulty.js'
 import {targetable} from './targeting.js'
 import {groundSpell,groupAim,groundCast,blastPoint} from './area-aim.js'
 import {sampleStride,trackedStride,stridePoint} from './stride.js'
-import {strikeArea,strikeAim,strikeFacing} from './strike-aim.js'
+import {strikeArea,strikeAim,strikeFacing,botStrike} from './strike-aim.js'
 import {piercingAim,piercingSkill} from './piercing-aim.js'
 import {formationStart,formationWarning,volleyCount,volleyWidth,volleySpeed,screensVolley} from './garuda-motion.js'
 import {firePath,cinderPath,fireContact} from './angela-path.js'
@@ -49,7 +49,7 @@ import {shockAndAwe} from './wuyan.js'
 import {travel,clearLine,waypoint} from './nav.js'
 import {retreatRoute} from './tower-escape.js'
 import {crossesRing,groundRoute,approachLength} from './ground-route.js'
-import {slashContact,souleaterBox,landing} from './lu-bu.js'
+import {slashArea,slashContact,souleaterBox,landing} from './lu-bu.js'
 import {iceContact,prisonWarning} from './zhaojun-timing.js'
 import {windContact,fanRelease,fanSpeed,fanFront,fanDistance,windHit,windWarning,stormRadius} from './qiao-timing.js'
 import {sunRelease,sunSpeed,stacks as bowStacks} from './hou-yi.js'
@@ -498,11 +498,12 @@ const dashAssists={
 // Predict all visible heroes at the same impact time. Keep the original
 // aim when a second hit would cost the selected opponent or center damage.
 export function combatAim(g,u,v,i,d){
-  // Aim both Moonslash windows from the same bearing. The initial
-  // launch can hold the target still, but control immunity lets it walk.
-  if(u.hero.id===538&&i===0&&v.hero&&opponentLevel(g,u)!=='Easy'){
+  const id=u.hero.id
+  if(v.hero&&opponentLevel(g,u)!=='Easy'&&
+     (i===0&&(id===538||id===123)||i===1&&id===114)){
     const direct=strikeFacing(u,{x:(v.x-u.x)/(d||1),y:(v.y-u.y)/(d||1)})
-    return assistMoon(g,u,v,direct,{lead:true,group:true})??direct
+    if(id===538)return assistMoon(g,u,v,direct,{lead:true,group:true})??direct
+    return botStrike(g,u,id===123?slashArea:clawArea,v,direct)??direct
   }
   const lead=leadAim(g,u,v,i,d)
   const aim=lead||{x:(v.x-u.x)/(d||1),y:(v.y-u.y)/(d||1),distance:d}

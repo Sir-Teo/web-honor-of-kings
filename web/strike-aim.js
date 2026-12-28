@@ -48,12 +48,12 @@ function eligible(e,area,at){
 
 // A visible Nimbus follows its committed route even with walking lead
 // disabled. During a queued release the rider may still move this tick.
-export function strikePoint(g,e,at){
+export function strikePoint(g,e,at,u=g.player,lead=g.settings.leadAim){
   if(e.nimbus){
     const steps=Math.round((at-g.time)*tickRate)+(walkPending(g,e)?1:0)
     return steps>1?nimbusBefore(e,g.time,steps):e
   }
-  return g.settings.leadAim?blastPoint(g,g.player,e,at-g.time):e
+  return lead?blastPoint(g,u,e,at-g.time):e
 }
 
 const leftBefore=(g,e,at)=>e.recall>g.time&&recallTick(e,g.time)<at-1e-8
@@ -139,10 +139,7 @@ export function thrustFrame(g,wait=previewWait(g,0),blink,live){
 
 // A runner can pass directly through Lu Bu during the windup. His
 // 200-degree arc can cover both sides, even on an exact reversal.
-export function tapThrust(g,target,direct,locked,frame=thrustFrame(g)){
-  const {origin,at,predict}=frame
-  if(!eligible(target,slashArea,at)||leftBefore(g,target,at))return
-  const point=predict(target)
+function thrustHeading(origin,target,point,direct){
   const inside=p=>coversStrike(slashArea,origin,direct,p)
   const reachable=p=>Math.hypot(p.x-origin.x,p.y-origin.y)<=slashArea.radius
   let lead=direct
@@ -155,11 +152,11 @@ export function tapThrust(g,target,direct,locked,frame=thrustFrame(g)){
     }
     lead=facing(a)
   }
-  if(!locked&&g.settings.groupAim){
-    const group=strikeAim(g,g.player,slashArea,target,lead,predict,frame)
-    if(group)return group
-  }
-  return lead===direct?undefined:lead
+  return lead
+}
+
+export function tapThrust(g,target,direct,locked,frame=thrustFrame(g)){
+  return aimedStrike(g,g.player,slashArea,target,direct,frame,!locked&&g.settings.groupAim)
 }
 
 // The slam releases movement before the walk on its own tick. A queued
@@ -209,19 +206,36 @@ function smashHeading(origin,target,point,direct,area=clawArea){
 export function tapSmash(g,target,direct,locked){
   const {player:u,time:t,settings}=g
   const at=impactTime(t,previewWait(g,1)+clawContact)
-  if(!eligible(target,clawArea,at)||leftBefore(g,target,at))return
   const jump=u.mechJump&&impactTime(t,u.mechJump.start+slamContact-t)
   const origin=mechOrigin(g,at,jump)
-  const point=strikePoint(g,target,at)
+  const predict=e=>strikePoint(g,e,at)
+  return aimedStrike(g,u,clawArea,target,direct,{origin,at,predict},!locked&&settings.groupAim)
+}
+
+// Bots cast immediately from their own position. Never use the local
+// player's joystick, skill queue or assist preferences to aim for them.
+export function botStrike(g,u,area,target,direct){
+  if(g.concealed(target,u.team))return
+  const at=contactTime(area,g.time,u)
+  const predict=e=>strikePoint(g,e,at,u,true)
+  return aimedStrike(g,u,area,target,direct,{origin:u,at,predict},true)
+}
+
+function aimedStrike(g,u,area,target,direct,{origin,at,predict},group){
+  if(!eligible(target,area,at)||leftBefore(g,target,at))return
+  const point=predict(target)
   let lead
-  if(origin!==u||point!==target){
+  if(area===slashArea)lead=thrustHeading(origin,target,point,direct)
+  else if(origin!==u||point!==target){
     lead=smashHeading(origin,target,point,direct)
     // The runner can leave the box entirely. Retain a hit if they stop.
     if(!lead&&point!==target)lead=smashHeading(origin,target,target,direct)
   }
-  if(locked||!settings.groupAim)return lead
-  const predict=e=>e===target?point:strikePoint(g,e,at)
-  return strikeAim(g,u,clawArea,target,lead||direct,predict,{origin,at})||lead
+  if(group){
+    const turn=strikeAim(g,u,area,target,lead||direct,e=>e===target?point:predict(e),{origin,at})
+    if(turn)return turn
+  }
+  return lead===direct?undefined:lead
 }
 
 // Flash turns the box and moves its origin along the same heading.

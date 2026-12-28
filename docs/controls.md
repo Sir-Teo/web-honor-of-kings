@@ -275,7 +275,7 @@ Turn on **Settings → Attack → Tap enemy health bars** to target a nearby her
 
 Tap the health bar or a hero’s level badge to lock on. Your hero attacks once if the target is in reach and the attack is ready or almost ready. You can keep steering with your other thumb. Tap the same bar again to unlock.
 
-If your bar covers an enemy’s remaining HP, their level badge can move to the right or their bar can rise a short distance. If a portrait blocks the bar, the bar can fit above or beside the portrait. The portrait stays in its usual slot. Tap the visible bar or badge to lock on. The layout leaves room for the HP number so you can tap the same spot again to unlock while both heroes stay still.
+If your bar covers an enemy’s remaining HP, their level badge can move to the right or their bar can rise a short distance. During Recall or a Nimbus Cloud flight, the progress meter moves with the health bar so you can see how much time is left to interrupt. If a portrait blocks the bar, the bar can fit above or beside the portrait. The portrait stays in its usual slot. Tap the visible bar or badge to lock on. The layout leaves room for the HP number so you can tap the same spot again to unlock while both heroes stay still.
 
 When three enemy bars crowd yours, they can split into two rows. The two higher bars sit side by side. The lowest stays over its hero. Each leaves space for the HP number, so you can tap again in the same place to unlock. If a control effect or HUD button blocks the layout, you can still hold where bars overlap to choose a target.
 

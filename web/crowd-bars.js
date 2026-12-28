@@ -116,19 +116,28 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
   const scale=.32
   let lifts,pair,frontBar
   for(const b of heroes){
-    if(!b.plainEnemy&&!b.underPortrait||b.y<0||b.y>=h||!b.u.hp)continue
+    if(!b.plainEnemy&&!b.recallEnemy&&!b.underPortrait||b.y<0||b.y>=h||!b.u.hp)continue
     const x=b.x,y=Math.round(b.y),k=b.heroScale
     const left=Math.round(x-93*k),fill=186*k*b.u.hp/healthSegments(b.u,time,false).total
     let buried=false
     if(!b.underPortrait)for(const a of heroes){
       if(!a.primary||a.u.team===b.u.team)continue
+      const row=Math.round(a.y),front=a.heroScale
+      const overlap=Math.min(y+16*k,row+43*front)-Math.max(y,row-17*front)
+      const covered=Math.min(left+fill,a.x+97*front)-Math.max(left,a.x-149*front)
+      if(b.recallEnemy){
+        // The APK casting bar sits 32 scaled pixels below HP and is
+        // five CSS pixels high. Reserve the entire track as it fills.
+        const meter=y+32*k
+        const height=Math.min(meter+5,row+43*front)-Math.max(meter,row-17*front)
+        const span=Math.min(left+186*k,a.x+97*front)-Math.max(left,a.x-149*front)
+        if(height>=2&&span>=8||overlap>=8*k&&covered>=Math.min(8,fill/2)){buried=true;break}
+        continue
+      }
       // Prefer the right-side dial if the narrow strip can clear
       // the player with a shift of at most one dial radius.
       if(a.x<x&&x+93*k-(186-30)*scale>a.bounds.right)continue
-      const row=Math.round(a.y),front=a.heroScale
-      const overlap=Math.min(y+16*k,row+43*front)-Math.max(y,row-17*front)
       if(overlap<8*k)continue
-      const covered=Math.min(left+fill,a.x+97*front)-Math.max(left,a.x-149*front)
       // A pair can share a row even when the edge of one fill
       // falls just short of the normal half-strip threshold.
       if(covered*overlap<fill*6*k)continue

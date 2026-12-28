@@ -867,14 +867,18 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     bar.compact=null
     bar.rightLevel=null
     const simple=u!==player&&u!==watched&&!bar.attribute&&!bar.timer&&
-      !bar.warningSize&&!bar.will&&!bar.meteors&&!lower&&!marked&&!protectedLevel
-    bar.plainAlly=simple&&!badge&&u.team===player.team
+      !bar.warningSize&&!bar.will&&!bar.meteors&&!marks&&!casting&&!marked&&!protectedLevel
+    bar.plainAlly=simple&&!recall&&!badge&&u.team===player.team
     const selectedOnly=bar.selection&&!control&&!bar.cover&&!(u.mirrorRevealedUntil>t)
+    // A recall (including Nimbus) fits below a compact strip, but
+    // needs a full row of its own rather than a mirrored dial.
     const enemy=simple&&u.team!==player.team
-    bar.plainEnemy=enemy&&(!badge||bar.barLock&&selectedOnly)
+    const movable=enemy&&(!badge||bar.barLock&&selectedOnly)
+    bar.recallEnemy=movable&&!!recall
+    bar.plainEnemy=movable&&!recall
     // The lock caption can inset the right edge. Test the original
     // strip both times so it cannot drop back under a stationary tap.
-    bar.underPortrait=enemy&&(!badge||selectedOnly)&&anchor>=0&&anchor<=screenWidth&&
+    bar.underPortrait=enemy&&!recall&&(!badge||selectedOnly)&&anchor>=0&&anchor<=screenWidth&&
       underPortrait(hud,Math.min(screenWidth-97*k-2,Math.max(left+2,anchor)),bar.y,k)
     bar.primary=u===player||u===watched
     if(bar.selection&&u.team!==player.team&&!trace&&!bar.timer&&!bar.will&&!bar.warningSize)

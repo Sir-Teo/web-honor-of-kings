@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
+import {rideNimbus} from '../web/wukong.js'
+import {travel} from '../web/nav.js'
 import {heroes} from '../web/heroes.js'
 import {dist} from '../web/kits.js'
 import {shape} from '../web/aim.js'
@@ -226,3 +228,62 @@ test('nearby corner grazes do not hide a stable third soul',()=>{
     assert.ok(plan.targets.includes(target))
   }
 })
+
+function closeFight(id,team=1,difficulty='Standard'){
+  const g=new Match(hero(167),{leadAim:false,groupAim:false,autoAttack:false},null,heroes,null,difficulty)
+  const index=team?5:1
+  const u=Object.assign(g.heroes[index],g.makeHero(hero(id),team,index%5))
+  const e=team?g.player:g.heroes[5]
+  const slot=id===123?0:1,ticks=slot?9:20
+  g.wave=Infinity
+  g.time=30
+  g.bot=g.defend=g.playerActions=()=>{}
+  Object.assign(u,{x:50,y:48,ranks:[1,1,1],nextShop:99})
+  Object.assign(e,{x:51.5,y:48,hp:5000,max:5000,revealed:99,nextShop:99})
+  e.observed={x:e.x,y:e.y,dx:-1,dy:0,at:g.time,speed:9,life:e.life}
+  const aim=()=>combatAim(g,u,e,slot,dist(u,e))
+  return {g,u,e,aim,slot,ticks}
+}
+
+for(const [id,skill] of [[123,'Thrust'],[114,'Smash']]){
+  test(skill+' bots keep a stop and a crossing covered in either movement order',()=>{
+    for(const team of [0,1])for(const level of ['Easy','Standard','Hard'])for(const stop of [true,false]){
+      const {g,u,e,aim,slot,ticks}=closeFight(id,team,level)
+      const walk=()=>{if(!stop){travel(e,{x:-1,y:0},9/30);e.moving=true}}
+      let dir
+      g.bot=h=>{
+        if(h===e)walk()
+        if(h!==u||dir)return
+        dir=aim()
+        assert.ok(g.cast(u,slot,dir))
+      }
+      if(team)g.playerActions=walk
+      for(let n=0;n<=ticks;n++)g.tick(1/30)
+      const assisted=!team||level!=='Easy'
+      assert.equal(e.hp<e.max,assisted||stop,JSON.stringify({team,level,stop}))
+      if(!assisted)assert.equal(dir.x,1)
+    }
+  })
+
+  test(skill+' bots follow visible Nimbus and ignore local controls, lost sight and stale tracks',()=>{
+    const {g,u,e,aim,slot,ticks}=closeFight(id)
+    e.observed.at-=.2
+    assert.equal(aim().x,1)
+    Object.assign(e,{x:52,y:46,recall:g.time+6})
+    assert.ok(rideNimbus(e,g.time-(slot?.55:.2)))
+    const v=aim()
+    assert.ok(v.y>0)
+    g.settings.leadAim=g.settings.groupAim=true
+    g.input.move=east
+    assert.deepEqual(aim(),v)
+    g.input.move={x:0,y:0}
+    const concealed=g.concealed
+    g.concealed=h=>h===e
+    assert.ok(aim().y<0)
+    g.concealed=concealed
+    assert.ok(g.cast(u,slot,v))
+    for(let n=0;n<ticks;n++)g.tick(1/30)
+    assert.ok(e.hp<e.max)
+    assert.ok(!e.nimbus)
+  })
+}
