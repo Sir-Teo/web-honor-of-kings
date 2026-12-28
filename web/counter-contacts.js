@@ -111,6 +111,7 @@ export function attackHits(g,u,v,d,include,forecast){
     let at=times[0]
     if(contact.secondary){
       const hit={u,at,tempest,source,secondary:true,power:contact.power,magic:contact.magic}
+      if(contact.position)hit.position=contact.position
       if(contact.bonus)add(target,{...hit,magic:true,power:contact.bonus})
       add(target,hit)
       continue

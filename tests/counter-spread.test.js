@@ -417,3 +417,72 @@ test('the next input tick counts an incoming third stack without consuming it in
     near(risk?.loss??0,fire(g,u,m,true))
   }
 })
+
+test('Devara follows runners entering a punch, wave or Legacy bounce on the actual contact tick',()=>{
+  for(const [source,x,y,load] of [
+    ['Punch',48,52,{}],['Wave',52,53,{thunderHit:5}],['Echo',52,55,{legacyUntil:5}]
+  ])for(const tap of [false,true]){
+    const {g,u,v,m}=crossing(537,y)
+    m.x=v.x=v.observed.x=x
+    Object.assign(u,load)
+    const risk=counterRisk(g,u,m,tap)
+    assert.equal(risk?.source,source)
+    near(risk.loss,fire(g,u,m,tap))
+  }
+})
+
+test('Devara holds automatic fire when a runner can reflect a lethal punch',()=>{
+  const {g,u,v,m}=crossing(537,52)
+  m.x=v.x=v.observed.x=48
+  u.hp=3
+  g.settings.leadAim=false
+  assert.equal(counterWarning(g,m),undefined)
+  g.settings.leadAim=true
+  assert.equal(counterWarning(g,m),'Reflect · Self KO · Punch')
+  assert.ok(unsafeCounter(g,u,m))
+  v.observed.at=-2
+  assert.equal(counterWarning(g,m),undefined)
+  assert.equal(unsafeCounter(g,u,m),false)
+  v.observed.at=0
+  near(fire(g,u,m,true),3)
+})
+
+test('Devara measures range on each moving bolt without spending Wish or Legacy',()=>{
+  for(const load of [{},{thunderHit:5},{legacyUntil:5},{thunderHit:5,legacyUntil:5}]){
+    const {g,u,v}=crossing(537,52)
+    Object.assign(u,load)
+    g.input.move.x=1
+    const before=[u.x,u.y,u.thunderHit,u.legacyUntil,u.thunderWindup,g.queue.length]
+    const risk=counterRisk(g,u,v,true)
+    assert.ok(risk.loss>0)
+    assert.deepEqual([u.x,u.y,u.thunderHit,u.legacyUntil,u.thunderWindup,g.queue.length],before)
+    near(risk.loss,fire(g,u,v,true))
+  }
+})
+
+test('a Legacy bounce grounds Nimbus before the next wave slice, even with walking lead off',()=>{
+  for(const lead of [false,true])for(const [y,elapsed,label] of [
+    [53,.25,2],[52,.4,2],[55,.4,'2 · Wave']
+  ]){
+    const {g,u,v,m}=crossing(537,y)
+    g.bot=()=>{}
+    g.settings.leadAim=lead
+    Object.assign(u,{x:52,thunderHit:5,legacyUntil:5})
+    m.x=v.x=57
+    v.recall=6
+    rideNimbus(v,-elapsed)
+    g.lockTarget(m)
+    g.input.move.y=-1
+    const before=structuredClone(v.nimbus)
+    const guide=targetMarker(g,m).sweep
+    assert.equal(guide.chain[1]?.target,v)
+    assert.equal(guide.chain[1].step,label)
+    const hidden=targetMarker(g,m,null,new Set([v])).sweep
+    assert.ok(!hidden.targets.includes(v)&&!hidden.trails.some(e=>e.target===v))
+    const risk=counterRisk(g,u,m,true)
+    assert.deepEqual(v.nimbus,before)
+    assert.ok(risk.loss>0)
+    near(risk.loss,fire(g,u,m,true))
+    assert.equal(v.nimbus,null)
+  }
+})

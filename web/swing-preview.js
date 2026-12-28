@@ -3,15 +3,16 @@ import {swingInReach} from './melee.js'
 import {axeExtension,boxArea,structure,swingBox} from './melee-area.js'
 import {meleeActions} from './assets/melee-actions.js'
 import {coversStrike,strikeRange} from './strike-shapes.js'
-import {staffLanding} from './wukong.js'
+import {flightPositions,staffLanding} from './wukong.js'
 import {tempestLanding} from './kaizer.js'
 import {cleaveCenter,cleaveMotion,leapFacing} from './dian-wei.js'
 import {cleaveRadius} from './dian-motion.js'
 import {ahead,slamForward,slamRadius} from './mech-timing.js'
 import {piercePreview} from './pierce-preview.js'
-import {blastPoint,maxStrideSpeed} from './stride.js'
+import {stridePositions} from './stride.js'
 import {attackRate,basicDeadline} from './attack-speed.js'
-import {impactTime} from './match-clock.js'
+import {impactTime,tickRate,advanceTime} from './match-clock.js'
+import {tapPosition} from './attack-reach.js'
 import {inPunchRange,punchBox,punchReach,thunderWave,thunderImpact,thunderRange} from './devara.js'
 import {thunderHits,thunderPreview} from './thunder-preview.js'
 export {thunderHits}
@@ -61,14 +62,16 @@ export function swingPlan(u,v,t,action){
   return {kind:'arc',dir,origin,reach:u.range,...boxArea(box,axeExtension(u,u.range))}
 }
 
-export function swingTargets(g,u,v,plan,hidden){
+export function swingTargets(g,u,v,plan,hidden,position){
   if(plan.kind==='thunder')return [...new Set(thunderHits(g,u,v,plan,hidden).map(hit=>hit.target))]
   const origin=plan.center??plan.origin??u
   // Mech attacks can also disable a nearby, unlocked defense.
-  return g.enemies(u,strikeRange(plan)+1e-8,origin).filter(e=>{
+  // A cloud can enter the punch from beyond normal walking range.
+  const reach=position?Infinity:strikeRange(plan)+1e-8
+  return g.enemies(u,reach,origin).filter(e=>{
     if(structure(e)&&e!==v&&(plan.kind!=='slam'||g.locked(e)))return false
-    if(!plan.radius&&!coversStrike(plan,origin,plan.dir,e))return false
-    return !(hidden?hidden.has(e):g.concealed(e,u.team))
+    if(hidden?hidden.has(e):g.concealed(e,u.team))return false
+    return !!plan.radius||coversStrike(plan,origin,plan.dir,position?position(e):e)
   })
 }
 
@@ -78,28 +81,42 @@ function devaraPreview(g,u,v,strike,hidden){
   const t=g.time,lead=g.settings?.leadAim
   const windup=strike&&u.thunderWindup
   if(strike&&(!windup||windup.v!==v||windup.life!==v.life||windup.action!==u.action))return
-  const start=!strike&&lead?impactTime(t,basicDeadline(u)-t):t
+  const track=lead||g.heroes.some(e=>e.nimbus&&g.canFocus(e,hidden))
+  const point=track&&flightPositions(g,lead&&stridePositions(g,u))
+  const moving=g.input.move.x||g.input.move.y||g.input.flick
+  const start=!strike&&(track||moving)?impactTime(t,basicDeadline(u)-t):t
   if(!Number.isFinite(start))return
-  const lock=start===t?v:blastPoint(g,u,v,start-t)
-  if(!strike&&lead&&dist(u,lock)>g.attackReach(u,start)-u.range+thunderRange(u,start))return
+  const lock=start===t||!point?v:point(v,start)
+  // A tap can take one steering step before committing the heading.
+  // Reuse the same approach as the tower and reflection warnings.
+  let origin
+  if(!strike&&moving){
+    const ticks=Math.round((start-t)*tickRate)
+    const steps=point&&ticks>1?Array.from({length:ticks},(_,i)=>point(v,advanceTime(t,(i+1)/tickRate))):undefined
+    origin=tapPosition(g,v,start,1,steps)
+    if(!origin)return
+    u=Object.assign(Object.create(u),origin)
+  }
+  if(!strike&&dist(u,lock)>g.attackReach(u,start)-u.range+thunderRange(u,start))return
   const aim=lock===v?v:Object.assign(Object.create(v),lock)
   const plan=strike?strike.sweep:swingPlan(u,aim,start)
   if(!plan)return
-  if(plan.kind==='thunder')return thunderPreview(g,u,v,plan,hidden)
+  if(origin)plan.origin=origin
+  if(plan.kind==='thunder')return thunderPreview(g,u,v,plan,hidden,point)
   const enhanced=windup?windup.enhanced:u.thunderHit>start
-  if(!lead){
+  if(!point){
     if(strike&&dist(u,v)>punchReach(enhanced))return
     return {plan,targets:swingTargets(g,u,v,plan,hidden).filter(e=>e!==v)}
   }
   const release=windup?windup.at:start+thunderImpact(u,aim,start,attackRate(u,start),0).delay
-  const delay=impactTime(t,release-t)-t
-  if(dist(u,blastPoint(g,u,v,delay))>punchReach(enhanced))return
+  const at=impactTime(t,release-t)
+  if(dist(u,point(v,at))>punchReach(enhanced))return
   const targets=[],trails=[]
-  for(const e of g.enemies(u,strikeRange(plan)+maxStrideSpeed*delay+1e-8)){
-    if(e===v||structure(e)||(hidden?hidden.has(e):g.concealed(e,u.team)))continue
-    const p=blastPoint(g,u,e,delay)
-    if(!coversStrike(plan,u,plan.dir,p))continue
+  const position=e=>point(e,at)
+  for(const e of swingTargets(g,u,v,plan,hidden,position)){
+    if(e===v)continue
     targets.push(e)
+    const p=position(e)
     if(e.hero&&p!==e)trails.push({target:e,p,inside:true})
   }
   return {plan,targets,trails}

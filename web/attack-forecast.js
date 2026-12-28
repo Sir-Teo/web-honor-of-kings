@@ -45,7 +45,7 @@ export function defensePath(g,u,lead=g.settings.leadAim,start=g.time){
   function tracks(v){
     // A moving soldier can win one of the two extra Volley locks.
     if(moving(v)||canVolley(actor,start)||canVolley(u,g.time))return true
-    if(!piercing(u,start)&&!spreadsOnHit(u,start))return false
+    if(u.hero.id!==537&&!piercing(u,start)&&!spreadsOnHit(u,start))return false
     return crossing??=g.heroes.some(e=>e.team!==u.team&&e.hp&&(lead||e.nimbus)&&!g.concealed(e,u.team)&&moving(e))
   }
   return {point,tracks,clock:g,actor}
@@ -87,13 +87,11 @@ function trace(g,u,v,aim,path){
   }
   if(id===537){
     const {melee,delay}=thunderImpact(u,aim,t,attackRate(u,t),0)
-    if(melee){
-      const at=impactTime(t,delay)
-      if(dist(u,point(v,at))>punchReach(u.thunderHit>t))return {contacts:[]}
-    }else if(!(u.thunderHit>t||u.legacyUntil>t)){
-      const at=thunderArrival(g,u,v,t+delay,point)
-      return {aim,contacts:[{target:v,at:[at]}]}
-    }
+    const main=melee?impactTime(t,delay):thunderArrival(g,u,v,t+delay,point)
+    if(melee&&dist(u,point(v,main))>punchReach(u.thunderHit>t))return {contacts:[]}
+    if(!melee&&!(u.thunderHit>t||u.legacyUntil>t))
+      return {aim,point,contacts:main==null?[]:[{target:v,at:[main]}]}
+    return {aim,point,main,clock}
   }
   return {aim,point}
 }

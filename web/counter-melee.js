@@ -3,7 +3,6 @@ import {basePower,strike} from './strikes.js'
 import {arcPower} from './melee.js'
 import {structure} from './melee-area.js'
 import {swingTargets,thunderHits} from './swing-preview.js'
-import {thunderArrival} from './thunder-preview.js'
 import {enhancedDamage} from './devara.js'
 import {laneContacts} from './lane-impact.js'
 import {advanceTime,tickRate} from './match-clock.js'
@@ -16,13 +15,13 @@ export function meleeHits(g,u,v,d,plan,forecast){
   if(!ticks)return []
   const at=advanceTime(t,ticks[0]/tickRate)
   if(kind==='thunder'){
-    const point=forecast?.point
-    const main=point?thunderArrival(g,u,v,t+plan.release,point):at
-    const extra=thunderHits(g,u,v,plan,undefined,point).map(hit=>({...hit,secondary:true,
+    const main=forecast?forecast.main:at
+    const extra=thunderHits(g,u,v,plan,undefined,forecast).map(hit=>({...hit,secondary:true,
       power:hit.magic ? .75*enhancedDamage(u) : .5*basePower(u,t)}))
-    return [{target:v,at:[main]},...extra]
+    return main==null?extra:[{target:v,at:[main]},...extra]
   }
-  const group=swingTargets(g,u,v,plan)
+  const point=kind==='punch'&&forecast?.point
+  const group=swingTargets(g,u,v,plan,undefined,point&&(e=>point(e,at)))
   if(kind==='spear')return spearHits(g,u,v,group,plan,ticks)
   if(kind==='slam'||kind==='cleave'){
     const power=kind==='cleave'?strike(g,u,v,basePower(u,t)).power:undefined

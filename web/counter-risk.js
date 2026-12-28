@@ -46,7 +46,7 @@ export function counterRisk(g,u,v,tap=false){
   // The HUD reads the field before the next input step. Idle swings
   // already have a start tick and can still precede the defender's walk.
   let path
-  if(u===g.player&&!g.botPlayer&&!g.replay&&rangedTiming[u.hero.id]){
+  if(u===g.player&&!g.botPlayer&&!g.replay&&(u.hero.id===537||rangedTiming[u.hero.id])){
     const start=tap?advanceTime(t,1/tickRate):t
     const motion=defensePath(g,u,g.settings.leadAim,start)
     if(motion.tracks(v))path=motion
@@ -158,8 +158,8 @@ function projectAttack(g,u,v,d,path,observedAt){
   projectGrowth(g,u,returns,kills)
   if(drain)benefits.push(drain)
   if(u.hero.id===537&&u.thunderHit>t){
-    const at=advanceTime(t,laneContacts(g,u,v,d).at[0]/tickRate)
-    benefits.push({at,restored:enhancedHeal(u)})
+    const at=forecast?forecast.main:advanceTime(t,laneContacts(g,u,v,d).at[0]/tickRate)
+    if(at!=null)benefits.push({at,restored:enhancedHeal(u)})
   }
   // Finish all impacts on the same tick before applying any returns.
   // A closer arrow can come back before the main shot provides a shield.
