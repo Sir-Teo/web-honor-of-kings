@@ -488,3 +488,23 @@ test('an interrupted Starburn cannot spend another recast or schedule an attack'
     assert.equal(u.cd[2],cd)
   }
 })
+
+test('Moonslash measures the visible strip and opens on the third and eleventh cast ticks',()=>{
+  const {g,u,p,step}=scene(538)
+  assert.deepEqual(drillRange(g,0,false),{action:'Moonslash',reach:5.5,closer:.2})
+  Object.assign(u,{hiddenUntil:10,revealed:0})
+  assert.equal(drillRange(g,0,false),undefined)
+  u.revealed=10
+  Object.assign(p,{x:u.x-5.5,y:u.y})
+  assert.equal(drillRange(g,0,true).closer,0)
+  startEnemyCast(g,0)
+  step(32)
+  assert.equal(p.taken,0)
+  step()
+  const first=p.taken
+  assert.ok(first>0&&p.stun>g.time)
+  step(7)
+  assert.equal(p.taken,first)
+  step()
+  assert.ok(p.taken>first)
+})

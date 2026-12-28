@@ -138,8 +138,8 @@ export function skillThreats(g,h,add,groundAt){
     const frame=path.tracked?path.contact:dashContact(path,h)
     if(!frame)return
     const {u,source,slot,power,pure,requiresContact}=path
-    if(source.kind==='spearFire'){
-      if(frame.at<=t+horizon+1e-8)add({at:frame.at,u,source,slot,power,magic:path.burn,spell:!path.burn})
+    if(path.spear){
+      if(frame.at<=t+horizon+1e-8)add({at:frame.at,u,source,slot,power,stun:path.stun,magic:path.burn,spell:!path.burn})
     }else if(source.kind==='tempest'){
       add({at:frame.at,u,source,slot,power:tempestPower(g,u,h,source,frame),stun:source.launch,
         requiresContact,spell:true,attackPoint:frame.point})

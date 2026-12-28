@@ -22,7 +22,7 @@ async function check(browser,width,height,id,slot=id===538?1:0,ending){
     const c=CanvasRenderingContext2D.prototype,{fillText,drawImage}=c
     window.guides=[]
     c.fillText=function(label,...args){
-      if(/^(Starburn|Return|Spin|Sweep|(?:Burn|Stab)(?: ×\d+)?(?: → \d+)?|Thunderblaze|Cloudchaser|Burst Ram|Leap of Fury|Outburst|Strike) · /.test(label))guides.push(label)
+      if(/^(Starburn|Return|Spin|Sweep|(?:Moonslash|Burn|Stab)(?: ×\d+)?(?: → \d+)?|Thunderblaze|Cloudchaser|Burst Ram|Leap of Fury|Outburst|Strike) · /.test(label))guides.push(label)
       return fillText.call(this,label,...args)
     }
     c.drawImage=function(img,...args){
@@ -54,6 +54,10 @@ async function check(browser,width,height,id,slot=id===538?1:0,ending){
     await press('.castOptions [aria-keyshortcuts=A]')
   }
   if(ending)await press('.castTiming [value='+ending+']')
+  if(id===538&&slot===0){
+    assert.match(await p.innerText('.castNotes small'),/Move 0\.2 units closer\. Launch at 0\.1s, second hit at 0\.37s after cast\./)
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/moonslash-menu-'+width+'.png'})
+  }
   await press('.castMenu .gold')
   await p.waitForSelector('#training.casting')
   const step=n=>p.evaluate(async n=>{
@@ -93,6 +97,31 @@ async function check(browser,width,height,id,slot=id===538?1:0,ending){
     id===537?['Thunderblaze',4,'0.13s']:['Cloudchaser',11,'0.4s']
   const prompt=()=>p.locator('.spell.s0').getAttribute('aria-description')
   assert.equal(await p.locator('canvas[data-layer=ground]').count(),Number(webgl))
+  if(id===538&&slot===0){
+    const block=width===390
+    const stick=await skillGesture(p,p.locator('#stick'),touch)
+    await stick.down()
+    await stick.move(38,-38)
+    await step(6)
+    await stick.up()
+    assert.deepEqual(await step(23),[])
+    assert.deepEqual(await step(1),['Moonslash ×2 · 0.10s'])
+    assert.match(await prompt(),/Block Moonslash in 0\.10s/)
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/moonslash-first-'+width+'.png'})
+    if(block){
+      await press('.spell.s0')
+      assert.deepEqual(await step(1),['exit','Moonslash · 0.4s'])
+    }
+    assert.deepEqual(await step(block?2:3),block?['exit','Moonslash · 0.3s']:['Moonslash · 0.3s'])
+    assert.equal((await prompt()).includes('Airborne'),!block)
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/moonslash-second-'+width+'.png'})
+    assert.deepEqual(await step(7),['Moonslash · 0.03s'])
+    assert.deepEqual(await step(1),[])
+    assert.deepEqual(errors,[])
+    console.log(width+' × '+height,'Moonslash',block?'first hit blocked':'both hits landed')
+    await p.close()
+    return
+  }
   if(id===538&&slot===2){
     const capture=async name=>{
       if(process.env.CAPTURE)await p.screenshot({path:'.work/starburn-'+name+'-'+width+'.png'})
@@ -205,6 +234,8 @@ async function check(browser,width,height,id,slot=id===538?1:0,ending){
 ;(async()=>{
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
+    if(!webgl)await check(browser,568,320,538,0)
+    await check(browser,390,844,538,0)
     await check(browser,568,320,538,2,'spin')
     await check(browser,390,844,538,2,'sweep')
     await check(browser,webgl?844:568,webgl?390:320,538,2)

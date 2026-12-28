@@ -15,7 +15,7 @@ import {scatterDread,scatterReach,scatterStart,volleyCount,volleyDue,goldSchedul
 import {transformDelay,burnRadius,burnInterval} from './kaizer-motion.js'
 import {magmaScale} from './lian-po.js'
 import {magmaContact,contacts,tremorRadius} from './lian-po-timing.js'
-import {starburn,spin,sweep} from './ying-timing.js'
+import {starburn,spin,sweep,moonslash} from './ying-timing.js'
 import {whirl} from './arthur-timing.js'
 import {slamLastScan} from './wukong.js'
 import {tenthsLeft,impactTime} from './match-clock.js'
@@ -141,6 +141,10 @@ export function enemyCastMenu(dialog,g,resume,back){
       const advice=closer?'Move '+closer+' '+(closer===1?'unit':'units')+' closer.':'Stay in range.'
       note.textContent=action+' range '+reach+' · '+advice
       if(cudgel)note.textContent=advice+' Late entries can be hit up to '+slamLastScan.toFixed(2)+'s after cast.'
+      if(action==='Moonslash'){
+        const [first,second]=moonslash.hits.map(t=>Number(impactTime(0,t).toFixed(2)))
+        note.textContent=(closer?advice+' ':'')+'Launch at '+first+'s, second hit at '+second+'s after cast.'
+      }
       if(action==='Magma Slam'){
         const band=closer?advice:magmaScale(dist(g.player,u))+'× damage here. Move outward to reduce it.'
         note.textContent='Blast '+magmaContact+'s after cast within '+reach+' units. '+band

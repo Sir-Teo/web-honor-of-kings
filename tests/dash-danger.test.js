@@ -527,3 +527,110 @@ test('bots can reduce fire damage after a reaction delay even with no perfect do
   assert.equal(first,6)
   assert.equal(burns,2)
 })
+
+const moonScene=(x=3,y=0)=>scene(538,x,y,false,167,undefined,0)
+
+test('Moonslash scans two independent windows and launches only on the first',()=>{
+  for(const entry of [1,8,9,11,16,17]){
+    const {g,h,u,step,warning}=moonScene(5.5,1.51)
+    step(entry-1)
+    assert.ok(!warning())
+    h.y=u.y+1.5
+    const ticks=[...(entry<=8?[Math.max(3,entry)]:[]),...(entry<=16?[Math.max(11,entry)]:[])]
+    const projected=incomingFire(g,h)?.damage??0
+    assert.deepEqual(incomingHits(g,h)?.map(hit=>Math.round(hit.at*30))??[],ticks)
+    assert.equal(shroudThreat(g,h)?.at,ticks.length?ticks[0]/30:undefined)
+    for(let n=entry;n<=17;n++){
+      assert.deepEqual(starTicks(warning),ticks)
+      const before=h.taken
+      step()
+      if(h.taken>before)assert.equal(n,ticks.shift())
+    }
+    assert.equal(ticks.length,0)
+    assert.equal(h.stun>g.time,entry<=8)
+    assert.equal(h.taken,projected)
+  }
+})
+
+test('Shroud can guard both Moonslash cuts on late entry but leaves time to escape after an early block',()=>{
+  for(const entry of [3,5,6,8]){
+    const {g,h,u,step,warning}=moonScene(3,2)
+    assert.ok(g.cast(h,0))
+    step(entry-1)
+    h.y=u.y+1
+    const second=entry<=5
+    assert.deepEqual(starTicks(warning),second?[11]:[])
+    if(second)assert.ok(warning().exit)
+    step()
+    const shield=h.shield
+    assert.ok(shield>0&&!(h.stun>g.time))
+    step(11-entry)
+    assert.equal(h.shield<shield,second)
+    assert.ok(!warning())
+  }
+})
+
+test('following the arrow before Shroud triggers clears the follow-up without spending shield health',()=>{
+  const {g,h,step,warning}=moonScene()
+  assert.ok(!warning().exit)
+  g.cast(h,0)
+  g.input.move=warning().exit
+  assert.equal(warning().clearing.path.name,'Moonslash')
+  step(3)
+  const shield=h.shield
+  assert.ok(shield>0)
+  step(14)
+  assert.equal(h.shield,shield)
+  assert.ok(!warning())
+})
+
+test('Moonslash respects vision, Flash, physical immunity and control immunity',()=>{
+  for(const clear of [true,false]){
+    const {g,h,u,step,warning}=moonScene(3,clear?0:-4)
+    const flash=()=>flashThreat(g,flashLanding(h,south))
+    Object.assign(u,{hiddenUntil:2,revealed:0})
+    assert.ok(!warning()&&!flash()&&!shroudThreat(g,h)&&!incomingHits(g,h))
+    u.revealed=10
+    assert.deepEqual(flash(),{clear,at:.1,label:(clear?'Clears ':'In ')+'Moonslash'})
+    h.immune=2
+    assert.deepEqual(starTicks(warning),clear?[3]:[])
+    h.indomitable=2
+    assert.ok(!warning())
+    step(17)
+    assert.equal(h.taken,0)
+    assert.ok(!(h.stun>g.time))
+  }
+})
+
+test('walking into a late cut and reversing the stick update the forecast between ticks',()=>{
+  const {g,h,step,warning}=moonScene(3,-2)
+  step(8)
+  g.input.move=south
+  assert.ok(warning().entering)
+  const [hit]=warning().hits
+  assert.ok(!hit.path.stun)
+  assert.equal(shroudThreat(g,h).at,hit.at)
+  g.input.move=east
+  assert.ok(!warning()&&!shroudThreat(g,h))
+  g.input.move=south
+  step(hit.frame.n-1)
+  assert.equal(h.taken,0)
+  step()
+  assert.equal(g.time,hit.at)
+  assert.ok(h.taken>0&&!(h.stun>g.time))
+  assert.ok(!warning())
+})
+
+test('a bot can react to the second Moonslash after blocking the first',()=>{
+  const {g,h,step}=moonScene(3,1)
+  assert.ok(g.cast(h,0))
+  let first,shield
+  for(let n=1;n<=17;n++){
+    step()
+    if(n===3)shield=h.shield
+    if(evadeProjectile(g,h,dt))first??=n
+  }
+  assert.equal(first,6)
+  assert.ok(shield>0)
+  assert.equal(h.shield,shield)
+})

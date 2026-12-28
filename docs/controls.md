@@ -802,6 +802,8 @@ The setting also shows [tower and crystal shot timers](map.md#tower-attacks-and-
 
 The same setting warns you when you stand in a visible enemy Angela’s beam. The red strip shows its current direction and **Beam** counts the pulses left in the channel. Follow the white chevrons to walk out through a side or an end. They disappear if you cannot walk clear in time. Watch for Angela turning the beam.
 
+**Moonslash ×2** means both cuts will hit if you stay on course. The red strip stays where Ying aimed. Only the first cut launches you. If you block it with Shroud, watch for the second countdown and follow the teal arrow to walk clear. A late block can protect you from both cuts.
+
 When Ying casts **Starburn**, the warning follows the next hit. **Starburn** marks the outward launch, **Stab ×4** counts the strikes left at the tip, and **Return** marks the second launch. A single Shroud can block the opening and still leave you exposed to all four stabs. A Spin cancels the return.
 
 **Spin** leaves a 3.5-unit circle at the end of the dash. **Sweep** leaves a 120° arc with 5.5 units of reach. The outline stays where Ying cast the skill. **Burn ×4** means four more fire pulses will hit on your current path. Each pulse deals magic damage. Shroud blocks the weapon strike and briefly protects you from fire, but fire alone won’t trigger it.

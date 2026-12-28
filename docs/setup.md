@@ -38,6 +38,8 @@ Open **Practice → Enemy cast** or press **8** in battle. Pick a skill with **1
 
 For Garuda’s **Wings of Judgment**, turn on **Use Burst** (**B**). Pick a **Burst delay** or press **T** to cycle through the choices. The delay starts when Garuda casts Wings. At **1s**, he scatters 86 arrows. At **3s**, he has 46 left. At **5s**, only 6 remain. Wait for the ring, then leave its 5-unit radius within half a second to dodge Fear. **Then attack** waits for Burst to finish. **Repeat** keeps your delay and starts the next volley six seconds after the previous one.
 
+To practice against Ying’s **Moonslash**, pick Wukong and move 0.2 units closer from the Mid Lane starting spot. In **Step** mode, advance 30 ticks to start the cast. The first cut opens three ticks later and the second opens eight ticks after that. Each can catch you for six ticks. Try activating **Shroud** when you see **Moonslash ×2**, then walk out before the second cut.
+
 For Ying’s **Starburn**, tap an **Ending** or press **T** to cycle. **Full** lets her dash out, stab four times and return. **Spin** stops her at the tip 20 ticks after casting. Leave the 3.5-unit circle to avoid the fire. **Sweep** lets her return, then she aims a 120° arc at you on tick 39. **Fix aim here** keeps both casts aimed at the original spot.
 
 At the starting positions, Sweep can miss even if both passes hit. Step 0.2 units closer to get inside its 5.5-unit reach. Try **Step** mode with **Sweep** selected. Advance 30 ticks to start Starburn, 39 more to see Ying turn, then six more for the strike and first burn. Open **Damage → Recent hits** to compare the results.

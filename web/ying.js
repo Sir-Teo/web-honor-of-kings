@@ -168,13 +168,17 @@ export function castYing(g,u,i,{start,v,hit,repeat}){
   const damage=spearDamage(rank,bonus)
   if(i===0){
     u.busy=t+moonslash.recovery
+    const field={kind:'moonslash',origin:start,v,power:damage}
     for(const [j,at] of moonslash.hits.entries()){
-      windowHit(g,u,at,moonslash.active[j],opening=>{
+      const seen=new Set()
+      const check=windowHit(g,u,at,moonslash.active[j],opening=>{
         if(opening)spear(g,'cut',start,ahead(start,v,moonslash.hi),.24,moonslash.width)
         return inStrip(g,u,start,v,moonslash)
       },e=>{
-        if(hit(e,0,j?0:.5,0,false,damage)&&!j)markLaunch(e,g.time,.5)
-      })
+        if(hit(e,0,j?0:moonslash.launch,0,false,damage)&&!j)markLaunch(e,g.time,moonslash.launch)
+      },null,seen)
+      check.field=field
+      check.cut={seen,first:!j,until:t+at+moonslash.active[j]}
     }
     return
   }

@@ -8,7 +8,7 @@ import {splitPath} from './split-danger.js'
 import {strikePoint,strikeBox,strikeStep,advanceCursor} from './gao-motion.js'
 import {coversStrike} from './strike-shapes.js'
 import {sweepPoint,sweepStrip} from './dash-sweep.js'
-import {chase,cloudStrips} from './ying-timing.js'
+import {chase,cloudStrips,moonslash} from './ying-timing.js'
 import {defenseMotion} from './homing-arrival.js'
 import {controlDuration} from './boots.js'
 import {starPass,starburn,starLaunch} from './starburn.js'
@@ -62,7 +62,7 @@ export function dashPath(g,u,h){
     source:d,frames,name:u.hero.skills[slot][0]}
 }
 
-// Both Starburn and the fire scan before walking. Change only the private
+// Spear hits scan before walking. Change only the private
 // runner after a contact. A block preserves speed and a burn bypasses
 // Shroud, but still respects the guard left behind by a blocked strike.
 function spearMotion(g,h,position){
@@ -80,8 +80,8 @@ function spearMotion(g,h,position){
       runner.invulnerable=shroudGuardEnd(at)
       return
     }
-    if(path.stun&&!(runner.indomitable>at))
-      runner.stun=Math.max(runner.stun||0,advanceTime(at,starLaunch*controlDuration(h,at)))
+    if(path.launch&&!(runner.indomitable>at))
+      runner.stun=Math.max(runner.stun||0,advanceTime(at,path.launch*controlDuration(h,at)))
     if(path.magic||!(runner.immune>at)){
       runner.lastFight=at
       runner.combatUntil=at+5
@@ -103,7 +103,8 @@ export function starPaths(g,u,h,include,position){
   }
   function warn(frames,name,stun){
     if(!frames.length)return
-    const path={u,source:s,star:true,slot:2,frames,name,stun,power:stun?s.main:s.main/2}
+    const path={u,source:s,star:true,spear:true,slot:2,frames,name,stun,launch:stun?starLaunch:0,
+      power:stun?s.main:s.main/2}
     if(track)track(path)
     include(path)
   }
@@ -145,23 +146,26 @@ function gaoPath(g,p,h,landed){
 
 export const queuedDashHero=id=>id===129||id===153||id===193||id===538
 
-function spearFirePath(g,{u,life,at,fn},h,source){
-  const burn=!!fn.spearBurn
-  if(u.team===h.team||!u.hp||u.retired||life!==u.life||!burn&&source.seen.has(h))return
-  // Before ignition only the visible caster gives away the aim. Once
+function spearPath(g,{u,life,at,fn},h,source){
+  const burn=!!fn.spearBurn,cut=fn.cut??source
+  if(u.team===h.team||!u.hp||u.retired||life!==u.life||!burn&&cut.seen.has(h))return
+  // A visible caster gives away the aim of each weapon strike. Once
   // lit, the fire stays visible at either endpoint even if Ying leaves.
   if(source.lit){
     if(!inSight(g,source.origin,h.team,h)&&!inSight(g,source.end,h.team,h))return
   }else if(g.concealed(u,h.team)||!inSight(g,u,h.team,h))return
   const {origin,v,radius,cos}=source,frames=[]
+  const area=fn.cut?{lo:moonslash.lo,hi:moonslash.hi,width:moonslash.width}:{radius,cos}
   for(let n=Math.max(1,Math.ceil((at-g.time)*tickRate-1e-8));;n++){
     const tick=advanceTime(g.time,n/tickRate)
-    if(!burn&&tick+1e-8>=source.until)break
-    frames.push({n,at:tick,origin,v,radius,cos,point:u})
+    if(!burn&&tick+1e-8>=cut.until)break
+    frames.push({n,at:tick,origin,v,...area,point:u})
     if(burn)break
   }
   if(!frames.length)return
-  return {u,source,slot:2,frames,power:burn?source.burn:source.power,magic:burn,
+  if(fn.cut)return {u,source,slot:0,frames,spear:true,stun:cut.first,launch:cut.first?moonslash.launch:0,
+    power:source.power,name:u.hero.skills[0][0]}
+  return {u,source,slot:2,frames,spear:true,power:burn?source.burn:source.power,magic:burn,
     burn,name:burn?'Burn':source.circle?'Spin':'Sweep'}
 }
 
@@ -172,7 +176,7 @@ export function queuedDashPaths(g,h,include,position){
   for(const job of g.queue){
     const path=queuedDashPath(g,job,h)
     if(!path)continue
-    if(path.source.kind==='spearFire'){
+    if(path.spear){
       track??=spearMotion(g,h,position)
       if(track)track(path)
     }
@@ -182,7 +186,7 @@ export function queuedDashPaths(g,h,include,position){
 
 function queuedDashPath(g,job,h){
   const source=job.fn.field
-  if(source?.kind==='spearFire')return spearFirePath(g,job,h,source)
+  if(source?.kind==='spearFire'||source?.kind==='moonslash')return spearPath(g,job,h,source)
   if(source?.kind==='tempest')return tempestPathWarning(g,job,h,source)
   if(source?.kind==='gao')return gaoPath(g,source.strike,h,true)
   if(source?.kind==='split'||source?.kind==='shadow')return splitPath(g,job,h,source)

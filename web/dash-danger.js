@@ -41,7 +41,7 @@ function impacts(h,paths,point,track=false){
     }
     // Physical immunity alone does not prevent a launch or a slow.
     if(path.pure||path.magic||!(h.immune>at))return true
-    return !(h.indomitable>at||path.source.kind==='advance'||path.source.kind==='spearFire'||path.star&&!path.stun)
+    return !(h.indomitable>at||path.source.kind==='advance'||path.spear&&!path.stun)
   })
 }
 
@@ -145,6 +145,11 @@ export function dashDanger(g,h,dt,flashPoint){
     const routes=path.shadow?paths.filter(p=>p.source!==path.split):paths
     if(path.source.kind==='spearFire'&&paths.every(p=>p.source===path.source))
       return {hits,exit:fireExit(g,h,hits,dt)}
+    // Both cuts share one fixed strip. A straight walk out cannot
+    // re-enter it. When Shroud covers the opener, start walking now
+    // instead of waiting for the block to remove that cut from the queue.
+    if(path.source.kind==='moonslash'&&!path.stun&&paths.every(p=>p.source===path.source))
+      return {hits,exit:escape(g,h,[path],first,dt)}
     const exit=escape(g,h,routes,first,dt)
     // A late sidestep may still clear the launch after an unavoidable
     // first slash. A blocked opener was already excluded above.

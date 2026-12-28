@@ -7,7 +7,7 @@ const seconds=ms=>ms/1000
 function box({width,length,offset}){
   return {width:width/2000,lo:(offset-length/2)/1000,hi:(offset+length/2)/1000}
 }
-export const moonslash={...box(moon.box),hits:moon.hits.map(seconds),active:moon.active.map(seconds),
+export const moonslash={...box(moon.box),launch:.5,hits:moon.hits.map(seconds),active:moon.active.map(seconds),
   recovery:seconds(moon.recovery)}
 export const chase={travel:seconds(cloud.travel),finish:seconds(cloud.finish),active:seconds(cloud.active),
   recovery:seconds(cloud.recovery),hold:seconds(cloud.hold),closing:seconds(cloud.closing),

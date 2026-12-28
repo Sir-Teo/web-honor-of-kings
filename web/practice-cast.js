@@ -20,7 +20,7 @@ import {chargeReach} from './arthur.js'
 import {brandReach,blastRadius} from './kaizer-motion.js'
 import {tempestDrill} from './tempest-contacts.js'
 import {tempestReach} from './kaizer.js'
-import {starburn,starMode,sweep} from './ying-timing.js'
+import {starburn,starMode,sweep,moonslash} from './ying-timing.js'
 import {spearCount,spearForms} from './ying.js'
 import {thunderRange} from './devara.js'
 import {dashDuration} from './devara-motion.js'
@@ -59,6 +59,9 @@ export function drillRange(g,i,attack,ending){
   }else if(id===123&&i===0){
     reach=shape(u.hero,i).reach
     action='Impaling Thrust'
+  }else if(id===538&&i===0){
+    reach=moonslash.hi
+    action='Moonslash'
   }else if(id===538&&i===2&&ending==='sweep'){
     // Sweep fires from the original spot after the return.
     reach=sweep.radius
