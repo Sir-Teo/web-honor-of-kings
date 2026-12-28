@@ -565,7 +565,7 @@ export function scoreboard(dialog,g,actions){
       refresh=displayTable(report,objectives,()=>{
         walks?.bind(report)
         bindPitGuides(report,g,actions.drill)
-        bindCampGuide(report.querySelector('[data-jungle]'),g,actions.drill,update=>refreshCamp=update)
+        bindCampGuide(report.querySelector('[data-jungle]'),g,actions.drill,update=>refreshCamp=update,actions.running&&actions)
         for(const button of report.querySelectorAll('[data-rally]')){
           const key=button.dataset.rally
           // The units array is compacted after a death. Hold the target

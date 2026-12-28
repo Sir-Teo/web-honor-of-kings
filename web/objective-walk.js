@@ -1,6 +1,6 @@
 import {objectivePlan,objectiveRadius} from './objective-route.js'
 import {routeOrigin,awaitingSpawn,routeOrder} from './respawn.js'
-import {travelSeconds} from './map-route.js'
+import {travelSeconds,spawnTiming} from './map-route.js'
 import {impactTime,secondsLeft} from './match-clock.js'
 import {nextPit,bossName} from './river.js'
 import {arrivingSite} from './river-clock.js'
@@ -72,8 +72,7 @@ export function objectiveTrip(g,site,last){
   const departure=objectiveDeparture(site)
   if(departure!=null&&departure<=g.time+eta+1e-8)return
   const seconds=Math.ceil(eta)
-  const delta=site.spawnAt!=null?seconds-secondsLeft(site.spawnAt,g.time):null
-  const timing=delta==null?'':delta===0?'At spawn':Math.abs(delta)+'s '+(delta<0?'early':'after spawn')
+  const timing=spawnTiming(seconds,site.spawnAt!=null?secondsLeft(site.spawnAt,g.time):null)
   return {site,plan,seconds,timing,live,radius}
 }
 

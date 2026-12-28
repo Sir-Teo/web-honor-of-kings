@@ -5,6 +5,7 @@ import {jungleZones} from './assets/terrain/jungle-guard.js'
 import {jungleProtected} from './jungle-guard.js'
 import {campAction} from './monster-motion.js'
 import {knownCampSeconds,campName,campReward,golemBuffDuration} from './jungle.js'
+import {awaitingSpawn,routeOrder} from './respawn.js'
 import {campWalkPlan} from './camp-route.js'
 import {practiceCamp,refreshCamps} from './practice.js'
 import {canTeleport} from './common.js'
@@ -71,7 +72,7 @@ function drawCampRoute(svg,plan,camps){
   dot.setAttribute('cy',from.y)
 }
 
-export function bindCampGuide(button,g,resume,onView){
+export function bindCampGuide(button,g,resume,onView,controls){
   if(!button)return
   const dialog=button.closest('dialog')
   button.onclick=()=>{
@@ -119,19 +120,24 @@ export function bindCampGuide(button,g,resume,onView){
     const sides=[...guide.querySelectorAll('[data-side]')]
     const start=guide.querySelector('[data-start]'),info=guide.querySelector('.campInfo')
     const path=guide.querySelector('.campPath')
-    let description,preview
+    const names=sites.map(b=>b.getAttribute('aria-label'))
+    let description,preview,offer
     function refresh(){
       const {buff}=selected
       const plan=campWalkPlan(g,selected,preview)
       if(path&&(preview?.stops!==plan?.stops||!!preview?.seconds!==!!plan?.seconds))
         drawCampRoute(path,plan,camps)
       preview=plan
-      let blocked=!g.player.hp?'Revive first':g.player.moonUntil>g.time||g.practice&&!canTeleport(g,g.player)?
-        'Finish your current action first':''
-      if(!blocked&&!g.practice)blocked=!plan?'No route here':!plan.seconds?'In position':''
+      const waiting=!g.practice&&awaitingSpawn(g)
+      let blocked=''
+      if(!g.player.hp&&!waiting)blocked='Revive first'
+      else if(!waiting&&(g.player.moonUntil>g.time||g.practice&&!canTeleport(g,g.player)))
+        blocked='Finish your current action first'
+      else if(!g.practice)blocked=!plan?'No route here':!plan.seconds?'In position':''
       start.disabled=!!blocked
+      const note=plan?.risk?'Enemy range':plan?.timing
       const action=blocked||(g.practice?'Start camp drill':
-        `Walk · ~${plan.seconds}s${plan.risk?' · Enemy range':''}`)
+        `${waiting?'Route':'Walk'} · ~${plan.seconds}s${waiting?' with respawn':''}`+(note?' · '+note:''))
       if(start.textContent!==action)start.textContent=action
       if(guard&&!jungleProtected(g.time)){
         guide.querySelector('.jungleRule')?.remove()
@@ -144,17 +150,35 @@ export function bindCampGuide(button,g,resume,onView){
       })
       const {name,state,gold,xp,count,respawn}=campDetails(g,selected)
       if(!g.practice){
+        // A pack gets one clock, using exactly the minimap's public
+        // opening and witnessed final-kill rules on both sides.
+        sites.forEach((site,i)=>{
+          const left=knownCampSeconds(g,camps[i])
+          if(+(site.dataset.seconds||0)===left)return
+          if(left)site.dataset.seconds=left
+          else delete site.dataset.seconds
+          site.setAttribute('aria-label',names[i]+(left?' · Spawns in '+left+'s':''))
+        })
+        // Keep a held command through timer ticks and speed changes,
+        // but retire it on a different destination, route, life or risk.
+        const order=routeOrder(g),life=g.player.life
+        if(blocked)offer=null
+        else if(offer?.selected!==selected||offer.waiting!==waiting||offer.life!==life||
+                offer.order!==order||offer.risk!==plan.risk)
+          offer={selected,waiting,life,order,risk:plan.risk}
         const destination=(selected.side===g.player.team?'allied ':'enemy ')+name
         const label=blocked?`${blocked} · ${destination}`:
-          `Walk to ${destination}, about ${plan.seconds} second${plan.seconds===1?'':'s'}`+
+          `${waiting?'Plan return to':'Walk to'} ${destination}, about ${plan.seconds} second${plan.seconds===1?'':'s'}`+
+          (waiting?' including respawn':'')+(plan.timing?', '+plan.timing:'')+
           (plan.risk?'. Route crosses enemy defense range':'')
         if(start.getAttribute('aria-label')!==label)start.setAttribute('aria-label',label)
       }
       const effect=selected.wild?campAttack(buff):golemBuffDuration+'s · '+(buff==='azure'?
         `${100*azureReduction}% cooldown reduction · ${100*azureMana}% mana/s`:
         `15–30% slow · ${crimsonDamage(g.player.level)} true damage/s`)
-      const html=`<strong>${name}</strong><span>${state}</span>
-        <small>${count>1?count+' monsters · ':''}<b>${gold} solo gold</b> · ${xp} XP · ${respawn}s respawn</small>
+      const pack=count>1?'<span class="campCount"> · '+count+' monsters</span>':''
+      const html=`<strong>${name}${pack}</strong><span>${state}</span>
+        <small><b>${gold} solo gold</b> · ${xp} XP · ${respawn}s respawn</small>
         <small>${effect}</small>`
       if(html!==description)info.innerHTML=description=html
       return plan
@@ -193,21 +217,37 @@ export function bindCampGuide(button,g,resume,onView){
     if(g.practice)guide.querySelector('[data-refresh]').onclick=()=>{
       if(refreshCamps(g))resume()
     }
-    start.onclick=()=>{
-      // Never send a newly unsafe route before showing the warning.
-      const warned=preview?.risk
+    function activate(e,pressed){
+      if(!dialog.open||!dialog.contains(guide)||!pressed||pressed!==offer||!controls.beforeCommand(e))return
       const plan=refresh()
-      if(start.disabled||plan?.risk&&!warned)return
-      if(g.practice){
-        if(!practiceCamp(g,selected))return
-        g.notice(campName(selected)+' · Camp reset')
-      }else{
-        const oldOrder=g.input.order
-        g.orderStops(plan.stops,false)
-        if(!g.input.order||g.input.order===oldOrder)return
-        g.notice('Moving to '+campName(selected))
-      }
+      if(pressed!==offer)return
+      g.mapOrder(plan.stops,false)
+      const order=routeOrder(g)
+      if(!order||order===pressed.order)return
+      g.notice((pressed.waiting?'Route after respawn · ':'Moving to ')+campName(selected))
       resume(true)
+    }
+    if(g.practice)start.onclick=()=>{
+      if(!practiceCamp(g,selected))return
+      g.notice(campName(selected)+' · Camp reset')
+      resume(true)
+    }
+    else if(controls){
+      controls.bindCommand(start,activate,()=>offer)
+      // Space commits on release, which can land after respawn.
+      let space
+      start.onkeydown=e=>{
+        if(e.key!==' ')return
+        e.preventDefault()
+        if(!e.repeat)space=offer
+      }
+      start.onblur=()=>space=null
+      start.onkeyup=e=>{
+        if(e.key!==' ')return
+        e.preventDefault()
+        activate(e,space)
+        space=null
+      }
     }
     guide.onkeydown=e=>{
       if(e.altKey||e.metaKey||e.ctrlKey||e.isComposing)return

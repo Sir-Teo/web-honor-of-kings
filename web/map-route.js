@@ -30,6 +30,14 @@ export function planStops(g,points,append,attackMove,avoid=false){
   return {from:{x:from.x,y:from.y},stops}
 }
 
+// Compare the same whole seconds that the player sees on the route
+// button and spawn clock. An unknown spawn has no arrival prediction.
+export function spawnTiming(seconds,remaining){
+  if(remaining==null)return ''
+  const delta=seconds-remaining
+  return delta===0?'At spawn':Math.abs(delta)+'s '+(delta<0?'early':'after spawn')
+}
+
 // A long segment can cross a firing circle without either end inside.
 // Only inspect fixed public structures. Dots under fog and the tower's
 // current target should never change the planned line.

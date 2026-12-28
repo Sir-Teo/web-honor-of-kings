@@ -400,6 +400,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Boss countdowns, Falcon gust, roar beats, Flash landing, escape timing and drill results | `node --test tests/river-danger.test.js` and `node tests/river-danger.cjs` |
 | Practice river stages, pit selection, attack drills, clock restoration and full jungle refresh | `node tests/river-practice.cjs` |
 | Jungle map, camp navigation, practice reset and walking orders | `node tests/camp-guide.cjs` |
+| Camp clocks, scouting after an unseen clear, arrival estimates, held commands across defeat and routes from the fountain | `node --test tests/camp-guide.test.js tests/minimap-camps.test.js`, `node tests/camp-return.cjs`, `WEBGL=1 node tests/camp-return.cjs` |
 | Long-shot camera follow, impact markers and replay seeking | `node tests/map-flights.cjs` |
 | Scouting and signaling while steering, teammate view, and camera shift after a safe area change | `node tests/scouting-capture.cjs` |
 | Touch camera shift and wheel position during toolbar changes, confirmation and multitouch | `node tests/camera-controls.cjs` |

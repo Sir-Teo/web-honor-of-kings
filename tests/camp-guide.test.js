@@ -326,3 +326,63 @@ test('resetting a pack removes its flying shots and preserves unrelated combat',
     assert.deepEqual(g.shots,[outside])
   }
 })
+
+test('camp return routes start at the fountain, include respawn and stay passive on arrival',()=>{
+  const g=new Match(heroes[0],{autoAttack:false}),p=g.player
+  g.time=240
+  g.wave=Infinity
+  g.bot=g.defend=()=>{}
+  Object.assign(p,{x:45,y:55})
+  g.hurt(g.heroes[5],p,1e6)
+  const camp=g.camps.find(c=>c.buff==='boar'&&c.side===p.team)
+  const start=g.time,plan=campWalkPlan(g,camp)
+  assert.deepEqual(plan.from,p.spawn)
+  assert.ok(plan.seconds>p.deadUntil-g.time)
+  assert.equal(plan.risk,false)
+  assert.equal(plan.stops[0].attackMove,false)
+  const eta=travelSeconds(g,plan,false)
+  g.time+=1
+  const later=campWalkPlan(g,camp,plan)
+  assert.equal(later.stops,plan.stops)
+  assert.equal(later.seconds,plan.seconds-1)
+  g.mapOrder(later.stops,false)
+  assert.deepEqual(g.input.respawnRoute.goal,plan.stops[0].goal)
+  assert.equal(dist(p,{x:45,y:55}),0)
+  assert.ok(!p.hp&&!g.input.order)
+  g.time=p.deadUntil-1/30
+  g.tick(1/30)
+  assert.ok(p.hp&&g.input.order.avoid&&!g.input.respawnRoute)
+  for(let i=0;i<900&&g.input.order;i++)g.tick(1/30)
+  assert.equal(dist(p,plan.stops[0].goal),0)
+  assert.ok(Math.abs(g.time-start-eta)<.08)
+  for(const m of camp.wild.pack)assert.ok(dist(p,m)<p.range&&!m.aggro&&m.hp===m.max)
+})
+
+test('a local Sanctuary revival, spectators and replays cannot queue a fountain camp walk',()=>{
+  const g=new Match(heroes[0]),p=g.player,c=g.camps[0]
+  g.time=45
+  Object.assign(p,{hp:0,deadUntil:55,sanctuary:true})
+  assert.equal(campWalkPlan(g,c),undefined)
+  p.sanctuary=false
+  assert.ok(campWalkPlan(g,c))
+  for(const flag of ['botPlayer','replay']){
+    g[flag]=true
+    assert.equal(campWalkPlan(g,c),undefined)
+    g[flag]=false
+  }
+})
+
+test('camp arrival timing follows public clocks while the path stays cached',()=>{
+  const g=new Match(heroes[0]),camp=g.camps[0]
+  const plan=campWalkPlan(g,camp)
+  assert.equal(plan.timing,(30-plan.seconds)+'s early')
+  g.time=30-plan.seconds
+  const onTime=campWalkPlan(g,camp,plan)
+  assert.equal(onTime.stops,plan.stops)
+  assert.equal(onTime.timing,'At spawn')
+  g.time=29
+  const late=campWalkPlan(g,camp,onTime)
+  assert.equal(late.timing,(late.seconds-1)+'s after spawn')
+  g.time=30
+  assert.equal(campWalkPlan(g,camp,late).timing,'')
+})

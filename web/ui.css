@@ -5536,6 +5536,14 @@ dialog:has(.campGuide){width:fit-content;padding:0;max-height:min(96dvh,var(--sa
   filter:drop-shadow(0 1px 3px black)
 }
 .campTerrain [data-site][aria-pressed=true]::before{inset:14%}
+.campTerrain [data-site][data-seconds] img{visibility:hidden}
+.campTerrain [data-site][data-seconds]::before{
+  content:attr(data-seconds);inset:6%;display:grid;place-items:center;
+  font-size:clamp(10px,calc(var(--size)*.043),17px);font-variant-numeric:tabular-nums;
+  font-weight:bold;line-height:1;color:#fff;text-shadow:0 1px 2px #000
+}
+.campTerrain [data-site][data-seconds][aria-pressed=true]::before{border:2px solid var(--gold);color:#ffebbc}
+.campTerrain [data-seconds].otherSide{opacity:.8}
 .campChoices{width:min(42vw,24em);display:grid;align-content:center;gap:.8em}
 .campSides,.campList{display:grid;grid-template-columns:1fr 1fr;gap:.4em}
 .campSides button:first-child{color:#9bdeff}
@@ -5547,6 +5555,7 @@ dialog:has(.campGuide){width:fit-content;padding:0;max-height:min(96dvh,var(--sa
 .campList kbd{font:inherit;font-size:.85em;border:1px solid #8eabc478;padding:.08em .35em;background:#071931ac;border-radius:3px}
 .campInfo{display:grid;grid-template-columns:1fr auto;gap:.25em;padding:.55em .6em;background:#071d35bd}
 .campInfo strong,.campInfo b,.campGold{color:var(--gold)}
+.campCount{font-size:.86em;font-weight:normal;color:var(--pale)}
 .campGold{margin-left:auto;font-size:.92em;font-variant-numeric:tabular-nums}
 @media(min-width:920px){
   .campChoices{width:min(42vw,29em)}
@@ -5590,6 +5599,9 @@ dialog:has(.campGuide){width:fit-content;padding:0;max-height:min(96dvh,var(--sa
 }
 
 .campActions{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:.4em}
+@media(max-width:680px){
+  .campGuide:has(.campPath) [data-start]{letter-spacing:normal;padding-inline:.25em;font-size:12px}
+}
 .riverPractice .stages{grid-template-columns:repeat(3,1fr)}
 .riverPractice .stages button{justify-content:center;padding-inline:.25em}
 .riverPractice .pits button{padding:.75em .3em;justify-content:center}

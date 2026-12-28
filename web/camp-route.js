@@ -1,6 +1,7 @@
 import {open,clearLine} from './nav.js'
 import {knownCampSeconds,openingRoute} from './jungle.js'
-import {planStops,travelSeconds} from './map-route.js'
+import {awaitingSpawn,routeOrigin} from './respawn.js'
+import {planStops,travelSeconds,spawnTiming} from './map-route.js'
 
 // Leave room for the monster to spawn. A temporary attack buff may
 // expire on the walk, so use the hero's normal reach for the approach.
@@ -25,8 +26,10 @@ function campEntrance({spawn,homeFace},mate,range){
 // enters the route, even if a monster moves or dies outside vision.
 export function campWalkPlan(g,c,previous){
   const u=g.player
-  if(g.practice||g.winner!==null||!u.hp||u.moonUntil>g.time||!open(u.x,u.y)||
-     !g.camps.includes(c)||c.wild?.small)return
+  if(g.practice||g.replay||g.botPlayer||g.winner!==null||!g.camps.includes(c)||c.wild?.small)return
+  if(u.hp?u.moonUntil>g.time:!awaitingSpawn(g))return
+  const from=routeOrigin(g)
+  if(!open(from.x,from.y))return
   const mate=c.wild?.pack[1]?.spawn
   const goal=campEntrance(c,mate,campWalkRange(u))
   if(!clearLine(goal,c.spawn)||mate&&!clearLine(goal,mate))return
@@ -35,13 +38,15 @@ export function campWalkPlan(g,c,previous){
   const live=g.defenses.filter(d=>d.team!==u.team&&d.hp).length
   const last=previous?.stops[0].goal
   let plan=previous
-  if(!plan||plan.live!==live||plan.from.x!==u.x||plan.from.y!==u.y||
+  if(!plan||plan.live!==live||plan.from.x!==from.x||plan.from.y!==from.y||
      last.x!==goal.x||last.y!==goal.y){
     plan=planStops(g,[goal],false,false,true)??planStops(g,[goal],false,false)
   }
   if(!plan)return
   const seconds=Math.ceil(travelSeconds(g,plan,false))
-  if(Number.isFinite(seconds))return {...plan,seconds,live,risk:!plan.stops[0].avoid}
+  if(!Number.isFinite(seconds))return
+  const timing=spawnTiming(seconds,knownCampSeconds(g,c)||null)
+  return {...plan,seconds,timing,live,risk:!plan.stops[0].avoid}
 }
 
 // Follow public camp sites, never the bot's list of living monsters.

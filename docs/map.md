@@ -8,6 +8,10 @@
 
 Open **Objectives → Jungle map** from the scoreboard or press **Tab**, **3**, **J**. Pick a side, then tap the camp on the map or choose its name. The dotted line shows your route from your current position. **Walk** shows the estimated travel time and stops within basic attack range of the spawn point. The route avoids enemy defenses when possible. An amber line and **Enemy range** warn you when the route crosses a firing zone. You choose when to attack. If a monster has moved, the route still leads to its camp.
 
+In live 5v5, the Jungle map shows seconds until spawn on each site with a known timer. A number covers the whole pack. A plain camp icon marks the site even if the monsters are out of sight. Select a timed site to compare the walk with the spawn. **8s early** means you can expect to wait about eight seconds after arrival. A warning about enemy defenses takes priority over that estimate.
+
+While waiting to respawn at the fountain, choose a camp and press **Route**. The estimate includes the wait and the speed boost on departure. This replaces your planned return route. The hero stays at the defeat location until respawn, then walks to the camp without starting a fight. If you change sites or respawn while holding the button, press again to confirm the new route. An in-place revival from Sage’s Sanctuary has no fountain route.
+
 In 5v5, the nearest visible camp shows a ring during the last 20 seconds before a known spawn. The timer counts tenths in the final three seconds. The opening time is public. After that, your team must see the last member of a pack fall to get its timer. Combat and skill aiming hide the hint. You can turn it off under **Last-hit, tower, camp and sharing hints**.
 
 Junglers who arrive early at their Azure Golem see **Hold Attack** or **Hold Space** when a basic attack can hit it. With precise touch targeting, tap **Attack**. A single tap on the 0:30 spawn tick works. An earlier tap expires without starting a fight.
