@@ -1,3 +1,4 @@
+import {advanceNimbus,copyNimbus,endRecall,nimbusBefore,recallTick} from './wukong.js'
 import {windBonus} from './boots.js'
 import {arrowContact} from './volley-impact.js'
 import {shape,skillLockChange,burst} from './aim.js'
@@ -23,12 +24,13 @@ export function tapVolley(g,u,target,direct,{queued,locked,hidden}={}){
   const t=g.time,move=steeringInput(g)
   direct=strikeFacing(u,direct)
   if(hidden?.has(target)||g.concealed(target,u.team))return direct
-  const lead=g.settings.leadAim&&projectileStride(g,u,target)
+  const lead=g.settings.leadAim&&(target.nimbus||projectileStride(g,u,target))
   const others=!locked&&g.settings.groupAim?g.heroes.filter(e=>e!==target&&e.team!==u.team&&e.hp&&!e.retired&&
     !e.teleportGuards&&!g.practice?.guard.has(e)&&!hidden?.has(e)&&!g.concealed(e,u.team)):[]
   if(!lead&&!others.length)return direct
-  const start=advanceTime(t,previewWait(g,2)),point=g.settings.leadAim?stridePositions(g,u):e=>e
+  const start=advanceTime(t,previewWait(g,2)),walk=g.settings.leadAim?stridePositions(g,u):e=>e
   const caster=Object.create(u),extra=queued?1:0
+  const point=(e,at)=>g.settings.leadAim&&e.nimbus?nimbusBefore(e,t,Math.round((at-t)*tickRate)):walk(e,at)
   let tick=1-extra
   const stop=singleStep(g)?tick+1:Infinity
   function walkUntil(until){
@@ -50,6 +52,26 @@ export function tapVolley(g,u,target,direct,{queued,locked,hidden}={}){
   // caster. The first contact is at the front of the swept box.
   function bearing(e,release){
     let x,y,d=0,at
+    // A cloud can outrun an arrow or cross its lane during windup.
+    // Check each sweep for the first reachable center. Iterating a
+    // travel-time estimate can bounce between opposite bearings.
+    if(e.nimbus&&g.settings.leadAim){
+      const {open,close,speed,forward,depth}=forwardArrow
+      const until=recallTick(e,t)
+      const first=Math.ceil((release-t+open/speed)*tickRate-1e-8)
+      const last=Math.ceil((release-t+close/speed)*tickRate-1e-8)
+      for(let n=first;n<=last;n++){
+        at=advanceTime(t,n*dt)
+        if(at>until)break
+        const p=point(e,at),distance=(at-release)*speed
+        x=p.x-caster.x
+        y=p.y-caster.y
+        d=Math.hypot(x,y)
+        if(d>=forward+Math.max(open,distance-dt*speed)-depth-1e-8&&
+          d<=forward+Math.min(close,distance)+depth+1e-8)return {x,y,d,e,at}
+      }
+      return {x:0,y:0,d:0,e,at,miss:true}
+    }
     for(let n=0;n<3;n++){
       const distance=Math.max(forwardArrow.open,d-forwardArrow.forward-forwardArrow.depth)
       const steps=Math.ceil((release-t+distance/forwardArrow.speed)*tickRate-1e-8)
@@ -83,7 +105,9 @@ export function tapVolley(g,u,target,direct,{queued,locked,hidden}={}){
     const ranked=headings.map((direction,index)=>{
       // An earlier hit on a blocker can slow the caster and shift every
       // later launch. An empty lane is then no longer an upper bound.
-      if(move&&!singleStep(g)&&(u.sprintUntil>start||windBonus(u)))return {direction,index,possibleHits:volleyPattern}
+      // An intercepted flight can also leave the rider in the lane.
+      if(target.nimbus||move&&!singleStep(g)&&(u.sprintUntil>start||windBonus(u)))
+        return {direction,index,possibleHits:volleyPattern}
       const {possibleHits}=predict(g,hidden,{...plan,direction,arrows:[],only:target})
       return {direction,index,possibleHits}
     }).sort((a,b)=>b.possibleHits-a.possibleHits)
@@ -132,7 +156,7 @@ function groupVolley(target,shots,base,units,trace){
         let first,nearest=volleyReach
         for(const p of shots[i]){
           const along=p.x*v.x+p.y*v.y
-          if(along<0||along>nearest||p.e.untargetableUntil>p.at||Math.abs(p.x*v.y-p.y*v.x)>forwardArrow.width)continue
+          if(p.miss||along<0||along>nearest||p.e.untargetableUntil>p.at||Math.abs(p.x*v.y-p.y*v.x)>forwardArrow.width)continue
           first=p
           nearest=along
         }
@@ -260,13 +284,17 @@ function predict(g,hidden,plan,flash){
   const horizon=dread?plan.recast+scatterRelease(ammo-1,ammo)+radialArrow.distance/radialArrow.speed:
     last+forwardArrow.distance/forwardArrow.speed
   const ticks=Math.ceil((horizon-t)*tickRate)+1
-  const units=[],troops=[],moving=[]
+  const units=[],troops=[],moving=[],riders=[]
   for(const target of plan.only?[plan.only]:g.units){
     if(!target.hp||target.retired||target.team===u.team||target.returning||target.kind==='tower'||target.kind==='base'||hidden.has(target))continue
     const {x,y,hp,team,kind,life,recall,untargetableUntil}=target
     const body={target,x,y,hp,team,kind,life,recall,untargetableUntil}
     units.push(body)
-    if(target.kind==='minion'&&target.lane!=null&&(target.speed||target.squad||target.flight))troops.push(target)
+    if(target.nimbus){
+      copyNimbus(body,target)
+      body.recall=recallTick(target,t)
+      riders.push(body)
+    }else if(target.kind==='minion'&&target.lane!=null&&(target.speed||target.squad||target.flight))troops.push(target)
     else if(g.settings.leadAim&&target.hero){
       const track=projectileStride(g,u,target)
       if(track)moving.push({body,dir:{x:track.dx,y:track.dy},step:track.speed*dt})
@@ -310,7 +338,12 @@ function predict(g,hidden,plan,flash){
       const b=advanceArrow(frame,p,dt)
       if(b){
         if(plan.only){possibleHits++;continue}
-        if(arrowContact(g,u,b,at,point,p.damage??power,p.scatter))caster.lastFight=at
+        if(arrowContact(g,u,b,at,point,p.damage??power,p.scatter)){
+          caster.lastFight=at
+          // A damaging hit grounds the rider before the next arrow,
+          // including a second ray on this tick.
+          if(b.nimbus)endRecall(b)
+        }
         const m=b.kind==='minion'&&march?.copies.get(b.target)
         if(m)m.hp=b.hp
       }
@@ -322,11 +355,18 @@ function predict(g,hidden,plan,flash){
     if(dread&&at>=plan.recast)caster.volley=null
     if(move&&(!once||n===firstStep))walkCaster(g,caster,move,at,dread||plan.live?Infinity:start)
     for(const {body,dir,step} of moving)if(body.hp&&!body.fleeing)travel(body,dir,step)
+    // Dread interrupts in the movement pass, after this tick's arrows.
+    for(const b of riders){
+      if(!b.hp||!b.nimbus)continue
+      if(b.recall)advanceNimbus(b,at)
+      else endRecall(b)
+    }
     if(!effect)continue
     effect.scene.time=at
     for(const b of effect.runners){
       if(!b.hp)continue
       const copy=b.fleeing
+      copy.x=b.x;copy.y=b.y
       copy.hp=b.hp
       flee(effect.scene,copy,dt)
       b.x=copy.x;b.y=copy.y

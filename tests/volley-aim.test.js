@@ -8,13 +8,14 @@ import {flashLanding} from '../web/common.js'
 import {shape,burst} from '../web/aim.js'
 import {requestSkill} from '../web/skill-buffer.js'
 import {volleyGuide} from '../web/volley-aim.js'
+import {rideNimbus} from '../web/wukong.js'
 import {tickRate} from '../web/match-clock.js'
 
 const hero=id=>heroes.find(h=>h.id===id)
 const east={x:1,y:0,distance:6}
 const ticks=mark=>mark?.hits?.map(hit=>Math.round(hit.at*tickRate))??[]
-function practice(line=false){
-  const g=new Match(hero(110),{leadAim:true,groupAim:true},null,heroes,null,'Standard',null,hero(166))
+function practice(line=false,opponent=166){
+  const g=new Match(hero(110),{leadAim:true,groupAim:true},null,heroes,null,'Standard',null,hero(opponent))
   if(line)placeTargets(g,'line')
   const [u,v,b,c]=g.heroes,i=g.input
   Object.assign(u,{x:49.5,y:50,face:east,ranks:[1,1,1]})
@@ -291,8 +292,8 @@ test('Invalid casts, canceled input, replay, automation and an old life leave no
   assert.equal(view(),undefined)
 })
 
-function recast(frames=30){
-  const scene=practice(),{g,u,v,i,cast,step}=scene
+function recast(frames=30,opponent=166){
+  const scene=practice(false,opponent),{g,u,v,i,cast,step}=scene
   // Keep the forward shots away from this target unless a test moves it.
   Object.assign(v,{x:u.x,y:u.y+4})
   cast()
@@ -876,4 +877,100 @@ test('Burst projects a flick to the edge of Dread and stops after that step',()=
     step(14)
     assert.equal(!!v.dread,gap===.05)
   }
+})
+
+test('tap and queue lead Nimbus across the lane without steering a drag or altering the flight',()=>{
+  for(const wait of [0,5]){
+    const {g,u,v,i,step,view,record}=practice(false,167)
+    Object.assign(v,{x:38,y:56,recall:6})
+    assert.ok(rideNimbus(v,g.time))
+    const before=structuredClone(v.nimbus)
+    g.settings.leadAim=false
+    const direct=i.preview=g.resolveCast(u,2).v
+    assert.equal(view().contacts.size,0)
+    g.settings.leadAim=true
+    assert.equal(view().contacts.size,0)
+    assert.deepEqual(g.resolveCast(u,2,direct).v,direct)
+    u.silence=wait/tickRate
+    if(wait){
+      i.preview=null
+      assert.ok(requestSkill(g,2))
+    }else i.preview=g.resolveCast(u,2).v
+    const held=view(),hits=ticks(held.contacts.get(v))
+    assert.equal(hits.length,15)
+    assert.equal(hits[0],wait?34:30)
+    assert.ok(held.plan.direction.y<0&&direct.y>0)
+    assert.equal(view(new Set([v])).contacts.size,0)
+    assert.deepEqual(v.nimbus,before)
+    if(wait)step(wait)
+    else{
+      i.preview=null
+      assert.ok(requestSkill(g,2))
+    }
+    const {x,y}=u.volley.direction
+    assert.ok(Math.hypot(x-held.plan.direction.x,y-held.plan.direction.y)<1e-8)
+    const actual=record()
+    step(65)
+    assert.deepEqual(actual.get(v),hits)
+  }
+})
+
+test('manual volleys follow visible flight through Shroud and ground a shielded rider on contact',()=>{
+  for(const guard of ['shield','shroud','immune']){
+    const {g,v,view,step,cast,record}=practice(false,167)
+    g.settings.leadAim=false
+    Object.assign(v,{x:43,y:56,recall:6})
+    assert.ok(rideNimbus(v,g.time))
+    if(guard==='shroud')v.shroud=4
+    else if(guard==='immune')v.invulnerable=1.26
+    else Object.assign(v,{shield:5000,shieldUntil:5})
+    const held=view(),hits=ticks(held.contacts.get(v))
+    assert.equal(hits.length,guard==='shield'?15:2)
+    assert.equal(held.trails[0].target,v)
+    assert.equal(held.contacts.get(v).loss,0)
+    cast()
+    const actual=record()
+    step(26)
+    assert.deepEqual(ticks(view().contacts.get(v)),hits)
+    step(40)
+    assert.deepEqual(actual.get(v),hits)
+    assert.equal(!!v.nimbus,guard!=='shield')
+  }
+})
+
+test('Burst rechecks the last safe Nimbus landing before simultaneous rays',()=>{
+  for(const guard of ['shield','shroud']){
+    const {g,u,v,step,view,release}=recast(30,167)
+    Object.assign(v,{x:55,y:56,recall:7})
+    assert.ok(rideNimbus(v,g.time-.1))
+    if(guard==='shroud')v.shroud=4
+    else Object.assign(v,{shield:5000,shieldUntil:5})
+    const before=structuredClone(v.nimbus)
+    const held=view(),shots=recordBurst(g,u)
+    assert.deepEqual(ticks(held.contacts.get(v)),guard==='shield'?[54]:[54,54,54])
+    assert.deepEqual(v.nimbus,before)
+    release()
+    step(14)
+    const live=view()
+    step(20)
+    compareBurst(shots,held,[v])
+    compareBurst(shots,live,[v])
+    assert.equal(!!v.nimbus,guard!=='shield')
+  }
+})
+
+test('a rider entering Dread flees from the contact point before the later waves',()=>{
+  const {g,u,v,step,view,release}=recast(30,167)
+  Object.assign(v,{x:43,y:52,recall:7})
+  assert.ok(rideNimbus(v,g.time-.4))
+  const held=view(),shots=recordBurst(g,u)
+  assert.equal(held.contacts.get(v).fear,.5)
+  assert.equal(held.trails[0].inside,true)
+  assert.deepEqual(ticks(held.contacts.get(v)),[47,47,49,49,49,52,52])
+  release()
+  step(15)
+  assert.equal(v.fearUntil,2)
+  assert.equal(v.nimbus,null)
+  step(18)
+  compareBurst(shots,held,[v])
 })
