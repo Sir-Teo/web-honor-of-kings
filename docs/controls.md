@@ -531,7 +531,7 @@ Arthur’s **Valiant Charge** checks whether the minion will stay close enough f
 
 For Liu Shan’s slam and Dian Wei’s cleave, **Last Hit** checks where the soldier will be when the blow lands. Wukong’s staff and Kaizer’s **Blade Tempest** follow-up also check reach from the landing point. If a queued target gets away, the dash arrow disappears. Tap again to select a closer soldier.
 
-Kaizer’s **Needs isolation** means the selected soldier will survive if another enemy shares the sword swing. Wait for the group to split, or change your angle. **Stand still to finish** appears if releasing movement will secure the kill. The helmet can choose another soldier before you tap. Once you queue a strike, it keeps your choice and warns if another enemy moves into the swing.
+Kaizer’s **Needs isolation** means the selected soldier will survive if another enemy shares the sword swing. Wait for the group to split, or change your angle. An allied shot can clear the second soldier in time. The warning follows that soldier as it moves toward or away from the shot. **Stand still to finish** appears if releasing movement will secure the kill. The helmet can choose another soldier before you tap. Once you queue a strike, it keeps your choice and warns if another enemy moves into the swing.
 
 Ying can keep walking through a thrust. **Last Hit** counts the spear passes that can reach a moving minion. If **Stand still to finish** appears, release the stick so a later pass can connect. **Minion leaving range** means stopping alone won’t secure the kill. A visible ice shield can slow Ying mid-attack, and an allied shot can reach the minion before Wildfire does.
 

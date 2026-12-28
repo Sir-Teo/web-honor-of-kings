@@ -1642,6 +1642,35 @@ test('a soldier can intercept Time Bomb, trigger its blast, or carry the fuse ou
   }
 })
 
+test('Smite follows a moving bomb carrier until a tower bolt actually reaches it',()=>{
+  for(const side of [-1,1]){
+    const {g,u,v,step,cue}=sunBinCast(0,{hp:1850})
+    const m=g.add(1,'minion',{x:v.x-2,y:v.y},220,0,1)
+    step(16)
+    Object.assign(m,{speed:3.5,lane:1,skin:'warrior1',moving:true})
+    Object.assign(g.add(0,'minion',{x:v.x+3,y:v.y},800,0,1),{speed:0,lane:1,skin:'warrior0',next:Infinity})
+    g.bot=(unit,dt)=>{if(unit.kind==='minion')Match.prototype.bot.call(g,unit,dt)}
+    const tower=g.defenses.find(a=>a.team===u.team&&a.kind==='tower')
+    const bolt={u:tower,v:m,life:m.life,x:m.x+side*6.75,y:m.y,speed:30,damage:800}
+    g.shots.push(bolt)
+    const state=()=>[g.time,m.x,m.hp,m.bomb?.until,v.hp,bolt.x,bolt.done]
+    const before=state(),hint=cue()
+    assert.deepEqual(state(),before)
+    assert.equal(hint.reason,'Bomb burst → Smite')
+    const ticks=side===-1?8:7
+    step(ticks-1)
+    assert.equal(m.hp,20)
+    assert.equal(v.hp,1850)
+    assert.equal(cue().at,hint.at)
+    step()
+    assert.equal(g.time,hint.at)
+    assert.equal(m.hp,0)
+    assert.equal(v.hp,1390)
+    assert.equal(v.hp,hint.remaining)
+    assert.equal(cue().text,'Smite now')
+  }
+})
+
 test('a released allied spell or shot can detonate a bomb before its fuse without changing live HP',()=>{
   for(const [id,release] of [[109,11],[106,8],[142,6],[169,6]]){
     const {g,u,a,v,step,cue}=sunBinCast(0,{hp:1850})

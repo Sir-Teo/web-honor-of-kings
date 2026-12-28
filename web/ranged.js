@@ -75,12 +75,25 @@ export function rangedLaunch(id,index,duration,shot){
   return {arrow,delay}
 }
 
+// Advance a private missile toward this tick's target position.
+// Release can leave only a fraction of the first tick for travel.
+export function homingStep(shot,p,at){
+  if(shot.flyAt>at+1e-8)return false
+  const dt=shot.flyAt>at-1/tickRate?Math.max(0,at-shot.flyAt):1/tickRate
+  const dx=p.x-shot.x,dy=p.y-shot.y,d=Math.hypot(dx,dy),step=shot.speed*dt
+  if(d-(shot.hitRadius??0)<=step+1e-8)return true
+  shot.x+=dx/d*step
+  shot.y+=dy/d*step
+  return false
+}
+
 // Trace a primary basic attack without advancing the real projectile.
 // Pending releases use only the remainder of their first tick. A released
 // shot can still land if the caster is stunned during its flight.
 export function rangedArrival(g,u,s,from,until,point){
   const {v,launch}=s,recall=recallTick(v,g.time)
-  let x=s.x,y=s.y,radius=s.hitRadius??0,waiting=!!launch,flyAt=s.flyAt
+  const shot={x:s.x,y:s.y,hitRadius:s.hitRadius,speed:s.speed,flyAt:s.flyAt}
+  let waiting=!!launch
   for(let n=1;;n++){
     const at=advanceTime(from,n/tickRate)
     if(!(at<=until+1e-8)||v.untargetableUntil>at||recall>g.time&&recall<at-1e-8)return
@@ -91,16 +104,11 @@ export function rangedArrival(g,u,s,from,until,point){
     const p=point?point(v,at):v
     if(waiting){
       const start=arrowOrigin(u,p,launch.arrow,launch.yaw)
-      x=start.x;y=start.y;radius=launch.arrow.depth/2000
-      flyAt=flightStart(launch)
+      shot.x=start.x;shot.y=start.y;shot.hitRadius=launch.arrow.depth/2000
+      shot.flyAt=flightStart(launch)
       waiting=false
     }
-    if(flyAt>at+1e-8)continue
-    const dt=flyAt>at-1/tickRate?Math.max(0,at-flyAt):1/tickRate
-    const dx=p.x-x,dy=p.y-y,d=Math.hypot(dx,dy),step=s.speed*dt
-    if(d-radius<=step+1e-8)return at
-    x+=dx/d*step
-    y+=dy/d*step
+    if(homingStep(shot,p,at))return at
   }
 }
 

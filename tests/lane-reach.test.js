@@ -432,6 +432,30 @@ test('an older tower shot frees the isolation bonus on the same tick but not one
   }
 })
 
+test('a tower bolt on a moving bystander changes the isolation bonus at sword contact',()=>{
+  const full=process.env.LANE_SWEEP==='1'
+  for(const empowered of [false,true])for(const delay of [0,4])
+    for(const speed of full?[3.5,4.95]:[3.5])for(const dir of [-1,1])
+      for(const dx of [-1,1])for(const offset of full?[-2,-1,0,1,2]:[0,1]){
+        const {g,u,m,ally,other,guide,press,step}=isolationLane(empowered,delay)
+        other.x-=1.1
+        other.speed=speed
+        ally.x=other.x+dir*5
+        ally.next=100
+        const tick=Math.max(1,delay)+laneContacts(g,u,m,m.x-u.x).at[0]
+        const tower=g.defenses.find(a=>a.kind==='tower'&&a.team===u.team)
+        const bolt={u:tower,v:other,life:other.life,x:other.x+dx*(tick+offset-.25),y:47,speed:30,damage:3000}
+        g.shots.push(bolt)
+        const state=()=>[other.x,other.hp,bolt.x,bolt.done,u.next,u.empowered,m.hp,g.seed]
+        const before=state(),white=lastHitHint(g,m),gold=!!guide()?.gold
+        assert.deepEqual(state(),before)
+        press()
+        step(18)
+        const key=JSON.stringify({empowered,delay,speed,dir,dx,offset})
+        assert.deepEqual([white,gold],[!m.hp,!m.hp],key)
+      }
+})
+
 test('a visible runner changes isolation, a concealed runner cannot reveal its position',()=>{
   for(const empowered of [false,true])for(const hidden of [true,false])for(const dx of [-1,1]){
     const {g,m,other,edge,foe,guide,press,step}=isolationLane(empowered)
@@ -521,6 +545,17 @@ function towerRace(scene,delay,dx,fly,offset){
   g.shots.push({u:tower,v:m,life:m.life,x:m.x+dx*(impact+offset-fly-.25),y:m.y,
     speed:30,damage:800,flyAt:g.time+fly/30})
 }
+
+test('a stationary soldier ignores a projectile that expires before impact',()=>{
+  const scene=raceLane(166,1.5,0,0)
+  const {g,m,guide}=scene
+  towerRace(scene,0,1,0,-1)
+  const incoming=g.shots.at(-1)
+  assert.equal(lastHitHint(g,m),false)
+  incoming.expires=g.time+1/30
+  assert.equal(guide()?.gold,63)
+  checkRace(scene,'expired shot on stationary soldier')
+})
 
 test('opposing bolts compete by arrival time and an expired threat restores the reward',()=>{
   const scene=raceLane(166,1.5,3.5,4)

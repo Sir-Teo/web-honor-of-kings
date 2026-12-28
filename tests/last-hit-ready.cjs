@@ -147,6 +147,24 @@ async function run(){
         assert.ok(!grouped.ready&&grouped.hit&&grouped.labels.some(l=>l.text===grouped.desc&&l.left>=0&&l.right<=width))
         assert.equal((await step(0)).changes,0)
         await snap('isolation-group')
+        // From behind, the tower shot needs one extra tick. A more
+        // distant bolt heading into the wave can clear the bystander in time.
+        await p.evaluate(()=>{
+          const tower=game.defenses.find(a=>a.kind==='tower'&&a.team===0)
+          const bolt={u:tower,v:other,life:other.life,x:other.x+6.75,y:47,speed:30,damage:3000,
+            height:2,flyAt:game.time,towerAt:game.time-.2,towerPath:[],towerStage:0}
+          game.shots=[bolt]
+        })
+        const chase=await step(0)
+        assert.equal(chase.desc,'Needs isolation')
+        assert.ok(!chase.ready&&chase.labels.some(l=>l.text===chase.desc))
+        await snap('isolation-chase')
+        await p.evaluate(()=>game.shots=[{...game.shots[0],x:other.x-7.5}])
+        const freed=await step(0)
+        assert.equal(freed.desc,'Last hit ready · 73 gold')
+        assert.ok(freed.ready&&freed.labels.some(l=>l.text==='Last hit · 73g'))
+        await snap('isolation-freed')
+        await p.evaluate(()=>game.shots=[])
         await p.evaluate(()=>game.settings.lastHitHints=false)
         const quiet=await step(0)
         assert.ok(!quiet.desc&&!quiet.labels.length)

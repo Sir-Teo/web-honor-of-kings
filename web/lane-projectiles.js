@@ -1,4 +1,4 @@
-import {rangedArrival,rangedTiming} from './ranged.js'
+import {homingStep,rangedTiming} from './ranged.js'
 import {rangedTimes} from './ranged-preview.js'
 import {tapPosition} from './attack-reach.js'
 import {marchPreview} from './march-preview.js'
@@ -30,6 +30,36 @@ function bowStacks(g,s,n){
     count=gainTempest(tempestStacks(a,at))
   }
   return count
+}
+
+// Only committed attacks qualify. Pending hero casts can lose their lock.
+function committed(s){
+  const a=s.u
+  return a.kind==='tower'||a.kind==='base'||a.kind==='minion'||a.hero&&s.handX!=null&&!s.launch
+}
+
+// A lane weapon can lose its lock until release. Keep both the
+// release pose and projectile travel independent of the live match.
+function followShot(s,body){
+  const shot={...s,v:body}
+  let frame
+  if(s.u.windup===s){
+    frame={concealed:()=>false}
+    shot.u=Object.create(s.u)
+    shot.u.windup=shot
+    shot.flyAt=s.release
+  }
+  return at=>{
+    if(!body.hp||body.untargetableUntil>at||shot.expires!=null&&at>shot.expires+1e-8)return 'cancel'
+    if(frame){
+      frame.time=at
+      releaseShot(frame,shot)
+      if(shot.done)return 'cancel'
+      if(shot.u.windup)return
+      frame=null
+    }
+    if(homingStep(shot,body,at))return 'hit'
+  }
 }
 
 // The HUD starts before the next tick. A real press can also see
@@ -70,23 +100,14 @@ export function waveFlight(g,m,lead,start,contacts){
       }
     }
   }
-  const end=advanceTime(g.time,limit/tickRate)
   function arrival(s){
-    let shot=s
-    if(s.u.windup===s){
-      // A winding-up troop checks its lock every tick. Keep the
-      // release pose and any interruption on copies of both units.
-      const u=Object.create(s.u),v=Object.create(m)
-      const frame={time:g.time,concealed:()=>false}
-      u.windup=shot={...s,u,v,flyAt:s.release}
-      for(let i=1;i<=limit&&u.windup;i++){
-        frame.time=advanceTime(g.time,i/tickRate)
-        Object.assign(v,point(m,frame.time))
-        releaseShot(frame,shot)
-      }
-      if(shot.done||u.windup)return
+    const target=Object.create(m),follow=followShot(s,target)
+    for(let i=1;i<=limit;i++){
+      const time=advanceTime(g.time,i/tickRate)
+      Object.assign(target,point(m,time))
+      const result=follow(time)
+      if(result)return result==='hit'?time:undefined
     }
-    return rangedArrival(g,shot.u,shot,g.time,end,point)
   }
   return {arrival,at,reach}
 }
@@ -95,12 +116,11 @@ export function waveFlight(g,m,lead,start,contacts){
 // Use the same contact tick and arrow strengths in both forecasts.
 export function directShot(g,s,record,arrival){
   const {u:a,v:m}=s
-  // A pending cast can still lose its target.
-  if(a.kind!=='tower'&&a.kind!=='base'&&a.kind!=='minion'&&!(a.hero&&s.handX!=null&&!s.launch))return
+  if(!committed(s))return
   let time
   if(arrival){
     const at=arrival(s)
-    if(at==null||s.expires!=null&&at>s.expires+1e-8)return
+    if(at==null)return
     time=at-g.time
   }else if(a.windup===s){
     const gap=dist(a,m)
@@ -108,6 +128,12 @@ export function directShot(g,s,record,arrival){
     time=s.release-g.time+laneFlight(s.laneType,gap)/s.speed
   }else time=homingWait(s,g.time)
   const n=Math.max(1,Math.ceil(time*tickRate-1e-8))
+  if(s.expires!=null&&advanceTime(g.time,n/tickRate)>s.expires+1e-8)return
+  shotDamage(g,s,n,record)
+}
+
+function shotDamage(g,s,n,record){
+  const a=s.u
   if(s.arrows){
     let tempest=bowStacks(g,s,n)
     for(const [i,arrow] of s.arrows.entries()){
@@ -129,18 +155,33 @@ export function shotSchedule(g,team,bodies,eligible){
     if(s.thunder||s.done||s.meleeAt!=null||a.team!==team||a.retired||s.life!==m.life||m.kind!=='minion'||
       !bodies.has(m)||m.teleportGuards||g.practice?.guard.has(m)||m.untargetableUntil>g.time+1/tickRate||
       eligible&&!eligible(s))continue
-    directShot(g,s,(n,power,options)=>{
-      if(!schedule.has(n))schedule.set(n,[])
-      schedule.get(n).push({seq,a,m,b:bodies.get(m),power,...options})
-    })
+    if(!committed(s))continue
+    const b=bodies.get(m)
+    if(!schedule.has(1))schedule.set(1,[])
+    schedule.get(1).push({seq,s,b,source:g,follow:followShot(s,b)})
   }
   return schedule
 }
 
 export function advanceLaneShots(g,schedule,tick,at,clock){
-  for(const {a,m,b,power,magic,secondary,tempest,land} of schedule?.get(tick)??[]){
-    if(land){land();continue}
-    if(!b.hp||b.invulnerable>at||b.untargetableUntil>at||!magic&&b.immune>at)continue
+  const due=schedule.get(tick)
+  if(!due)return
+  schedule.delete(tick)
+  // Thunder inserts its contacts in shot order. Keep that order as
+  // surviving missiles chase the copied soldiers into the next tick.
+  for(const entry of due){
+    if(entry.land){entry.land();continue}
+    const result=entry.follow(at)
+    if(!result){
+      if(!schedule.has(tick+1))schedule.set(tick+1,[])
+      schedule.get(tick+1).push(entry)
+    }else if(result==='hit'){
+      const {s,b}=entry
+      shotDamage(entry.source,s,tick,(_,power,options)=>land(s.u,s.v,b,power,options))
+    }
+  }
+  function land(a,m,b,power,{magic,secondary,tempest}){
+    if(!b.hp||b.invulnerable>at||b.untargetableUntil>at||!magic&&b.immune>at)return
     const factor=a.kind==='tower'?towerHitScale(m):a.kind==='base'?1:defenseMultiplier(a,b,at,magic,secondary)
     const damage=adjustedDamage(g,a,m,power,b.hp,tempest)+frozenBonus(a,b,at)
     b.hp=Math.max(0,b.hp-damage*factor)

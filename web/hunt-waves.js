@@ -301,10 +301,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
     clock?.advance()
     while(splashes[0]?.at<=sim.time+1e-8)splash(splashes.shift())
     thunder?.fly(schedule,n)
-    if(schedule.has(n)){
-      advanceLaneShots(sim,schedule,n,sim.time,clock)
-      schedule.delete(n)
-    }
+    if(schedule.size)advanceLaneShots(sim,schedule,n,sim.time,clock)
     qiao?.walk(members)
     for(const m of members){
       if(!m.aggro||!m.hp||m.returning||m.boss||m.sideObjective)continue
