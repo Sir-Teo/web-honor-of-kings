@@ -6,6 +6,7 @@ const url=process.argv[2]||'http://127.0.0.1:4180/'
 
 async function check(browser,width,height,name){
   const volley=name==='volley',blessing=name==='blessing',hammer=name==='hammer',slam=name==='slam',grenade=name==='grenade',wind=name==='breeze',gold=name==='arrows'
+  const runner=volley&&process.env.LEAD==='1'
   const skill=hammer||volley?'.spell.s2':grenade||gold?'.spell.s0':'.spell.s1'
   const title=volley?'Volley':blessing?'Blessing':hammer?'Hammer':slam?'Slam':gold?'Arrows':wind?'Breeze':grenade?'Grenade':'Afterglow'
   const touch=width<1000
@@ -73,8 +74,11 @@ async function check(browser,width,height,name){
   await press('#training')
   await press('.practiceSpeed [aria-keyshortcuts="1"]')
   await press('[data-targets]')
-  await press(hammer||blessing||volley?'[data-formation=line]':'[data-formation=pair]')
+  if(runner)await press('[data-motion=strafe]')
+  await press(runner?'[data-formation=solo]':hammer||blessing||volley?'[data-formation=line]':'[data-formation=pair]')
   await p.waitForSelector('#practiceStep:visible')
+  // Wait for the turn, leaving one uninterrupted run through impact.
+  if(runner)await sample(64)
   const dash=async()=>{
     const gesture=await skillGesture(p,p.locator('.spell.s0'),touch)
     await gesture.down()
@@ -93,6 +97,28 @@ async function check(browser,width,height,name){
       assert.ok(x>=half&&x+half<=width&&y>9&&y+9<height)
       assert.ok(!controls.some(b=>x-half<b.right&&x+half>b.left&&y-9<b.bottom&&y+9>b.top))
     }
+  }
+  if(runner){
+    assert.equal(held.bars,1,JSON.stringify(held))
+    assert.equal(held.marks.length,1)
+    assert.match(held.hint,/Next 15 arrows · Arthur · 11 hits · −(\d+) HP/)
+    await snap('lead')
+    await drag.move(43)
+    const away=await sample(0)
+    assert.match(away.hint,/Next 15 arrows · 0 hits/)
+    assert.equal(away.bars,0)
+    await drag.move(0)
+    assert.equal((await sample(0)).hint,held.hint)
+    await drag.up()
+    const live=await sample(28)
+    assert.equal(live.marks[0]?.text,held.marks[0].text)
+    await snap('lead-live')
+    const end=await sample(23)
+    assert.equal(parseInt(end.dps),Number(held.hint.match(/−(\d+) HP/)[1]))
+    assert.deepEqual(errors,[])
+    console.log(width,height,webgl?'WebGL':'Canvas',held.hint,end.dps)
+    await p.close()
+    return
   }
   if(volley){
     assert.equal(held.bars,1)

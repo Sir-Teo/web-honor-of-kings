@@ -5,18 +5,90 @@ import {volleyPattern,volleyCount,volleyTime,volleyDue,volleyRelease,volleyDirec
   scatterStart,scatterRelease,burstDirection,radialArrow} from './garuda-motion.js'
 import {advanceTime,tickRate,impactCountdown} from './match-clock.js'
 import {recastMode} from './recast.js'
-import {skillDelay} from './skill-buffer.js'
+import {skillDelay,previewWait} from './skill-buffer.js'
 import {walkStep} from './ground-steering.js'
 import {walkGround,flee} from './ground-motion.js'
 import {marchPreview} from './march-preview.js'
-import {projectileStride} from './stride.js'
+import {projectileStride,stridePositions} from './stride.js'
 import {travel} from './nav.js'
+import {strikeFacing} from './strike-aim.js'
 
 const dt=1/tickRate
 
+// Compare the direct shot with bearings through the start, middle and
+// end of the opening spread. Each candidate must get past the same
+// visible interceptors as the held preview. Never steer after release.
+export function tapVolley(g,u,target,direct,queued,hidden){
+  const {time:t,input:{move}}=g
+  direct=strikeFacing(u,direct)
+  if(hidden?.has(target)||!projectileStride(g,u,target))return direct
+  const start=advanceTime(t,previewWait(g,2)),point=stridePositions(g,u)
+  const caster=Object.create(u),extra=queued?1:0
+  let tick=1-extra
+  function walkUntil(until){
+    if(!move.x&&!move.y)return
+    while(tick<(until-t)*tickRate-1e-8){
+      const at=advanceTime(t,tick++*dt)
+      walkCaster(g,caster,move,at,start)
+    }
+  }
+  // Ties keep the direct bearing at the time of release. Both heroes
+  // can move before the skill comes out of the queue.
+  if(start>t){
+    walkUntil(start)
+    const p=point(target,start),x=p.x-caster.x,y=p.y-caster.y,d=Math.hypot(x,y)
+    if(d>1e-8)direct={x:x/d,y:y/d}
+  }
+  const headings=[direct]
+  for(const index of [0,Math.floor(volleyPattern/2),volleyPattern-1]){
+    const release=start+volleyRelease(index)
+    walkUntil(release)
+    let x,y,d=0
+    // Refine the arrival time for a runner approaching or leaving the
+    // caster. The first contact is at the front of the swept box.
+    for(let n=0;n<3;n++){
+      const distance=Math.max(forwardArrow.open,d-forwardArrow.forward-forwardArrow.depth)
+      const steps=Math.ceil((release-t+distance/forwardArrow.speed)*tickRate-1e-8)
+      const p=point(target,advanceTime(t,(steps+extra)*dt))
+      x=p.x-caster.x
+      y=p.y-caster.y
+      d=Math.hypot(x,y)
+    }
+    if(d>1e-8&&!headings.some(v=>v.x*x+v.y*y>d*(1-1e-7)))headings.push({x:x/d,y:y/d})
+  }
+  if(headings.length===1)return direct
+  hidden??=new Set(g.units.filter(e=>e.team!==u.team&&e.hp&&g.concealed(e,u.team)))
+  // A shot that misses the runner in an empty lane cannot reach them
+  // through a blocker. Start with the highest possible hit count to
+  // avoid projecting the whole wave for every angle. Prefer direct ties.
+  const plan={start,first:0,count:volleyPattern,power:garudaDamage(u,2),beforeWalk:!!queued}
+  const ranked=headings.map((direction,index)=>{
+    const {possibleHits}=predict(g,hidden,{...plan,direction,arrows:[],only:target})
+    return {direction,index,possibleHits}
+  }).sort((a,b)=>b.possibleHits-a.possibleHits)
+  let best=direct,hits=0,priority=0
+  for(const {direction,index,possibleHits} of ranked){
+    if(possibleHits<hits)break
+    if(possibleHits===hits&&index>=priority)continue
+    const {units}=predict(g,hidden,{...plan,direction,arrows:[]})
+    const landed=units.find(b=>b.target===target)?.mark?.count??0
+    if(landed>hits||landed===hits&&index<priority){
+      best=direction
+      hits=landed
+      priority=index
+    }
+  }
+  return best
+}
+
+function walkCaster(g,caster,move,at,start){
+  if(at>=start&&!caster.volley)caster.volley={end:start+volleyTime}
+  walkGround(caster,move,walkStep(g,caster,move,at,dt))
+}
+
 // Count one spread in launch order, including arrows already in flight.
 // Burst ends this read immediately. Its radial arrows have a different box.
-function windowFor(g,u){
+function windowFor(g,u,hidden){
   const {time:t,input:i}=g,spec=shape(u.hero,2),q=i.bufferedSkill
   if(i.preview||q){
     if(u.volley||u.teleport||u.recall||!u.ranks[2]||u.cd[2]>t||u.mana<u.hero.cost[2])return
@@ -24,7 +96,7 @@ function windowFor(g,u){
     const delay=skillDelay(g,2)
     if(delay&&(!delay.queue||!delay.ticks))return
     const start=advanceTime(t,(delay?.ticks??0)*dt)
-    let direction=i.preview
+    let direction=i.preview,runner
     if(!direction){
       const change=skillLockChange(g,q)
       if(change==='lost'||change==='changed'||start>q.until+1e-8)return
@@ -33,11 +105,15 @@ function windowFor(g,u){
       if(!direction||q.portrait){
         const target=q.portrait??(q.lock?.target.hero?q.lock.target:g.tapTarget(2,spec,false))
         direction=target?{x:target.x-u.x,y:target.y-u.y}:u.face
+        if(!q.portrait&&target?.hero&&g.settings.leadAim)runner=target
       }
+      direction=strikeFacing(u,direction)
     }
     const d=Math.hypot(direction.x,direction.y)
     if(!d)return
-    return {spec,slot:2,start,direction:{x:direction.x/d,y:direction.y/d},power:garudaDamage(u,2),
+    direction={x:direction.x/d,y:direction.y/d}
+    if(runner)direction=tapVolley(g,u,runner,direction,null,hidden)
+    return {spec,slot:2,start,direction,power:garudaDamage(u,2),
       live:false,arrows:[],first:0,count:volleyPattern}
   }
   if(i.aiming)return
@@ -102,7 +178,7 @@ function predict(g,hidden,plan,flash){
     last+forwardArrow.distance/forwardArrow.speed
   const ticks=Math.ceil((horizon-t)*tickRate)+1
   const units=[],troops=[],moving=[]
-  for(const target of g.units){
+  for(const target of plan.only?[plan.only]:g.units){
     if(!target.hp||target.retired||target.team===u.team||target.returning||target.kind==='tower'||target.kind==='base'||hidden.has(target))continue
     const {x,y,hp,team,kind,life,recall,untargetableUntil}=target
     const body={target,x,y,hp,team,kind,life,recall,untargetableUntil}
@@ -113,13 +189,15 @@ function predict(g,hidden,plan,flash){
       if(track)moving.push({body,dir:{x:track.dx,y:track.dy},step:track.speed*dt})
     }
   }
+  // A queued release runs just before the unlocking tick's walk.
+  const firstStep=plan.beforeWalk?0:1
   const march=troops.length?marchPreview(g,troops,u.team,ticks):null
   const frame={time:t,units},caster=Object.create(u)
   if(dread&&flash){caster.x=flash.x;caster.y=flash.y}
-  let next=first,radial=0,effect
-  for(let n=1;n<=ticks&&(radial<ammo||arrows.length||next<end);n++){
+  let next=first,radial=0,possibleHits=0,effect
+  for(let n=firstStep;n<=ticks&&(radial<ammo||arrows.length||next<end);n++){
     const at=frame.time=advanceTime(t,n*dt)
-    if(march&&n>1)march.step(n-1)
+    if(march&&n>firstStep)march.step(n-1)
     for(const b of units){
       if(b.recall>t&&b.recall<at-1e-8)b.hp=0
       const m=b.kind==='minion'&&march?.copies.get(b.target)
@@ -144,6 +222,7 @@ function predict(g,hidden,plan,flash){
     for(const p of arrows){
       const b=advanceArrow(frame,p,dt)
       if(b){
+        if(plan.only){possibleHits++;continue}
         arrowContact(g,u,b,at,point,p.damage??power,p.scatter)
         const m=b.kind==='minion'&&march?.copies.get(b.target)
         if(m)m.hp=b.hp
@@ -153,10 +232,8 @@ function predict(g,hidden,plan,flash){
     arrows.length=keep
     // The caster can move at boosted speed during the opening animation.
     // Launch and contact both precede this tick's movement pass.
-    if(dread){
-      if(at>=plan.recast)caster.volley=null
-    }else if(!plan.live&&at>=start&&!caster.volley)caster.volley={end:start+volleyTime}
-    if(i.move.x||i.move.y)walkGround(caster,i.move,walkStep(g,caster,i.move,at,dt))
+    if(dread&&at>=plan.recast)caster.volley=null
+    if(i.move.x||i.move.y)walkCaster(g,caster,i.move,at,dread||plan.live?Infinity:start)
     for(const {body,dir,step} of moving)if(body.hp&&!body.fleeing)travel(body,dir,step)
     if(!effect)continue
     effect.scene.time=at
@@ -168,7 +245,7 @@ function predict(g,hidden,plan,flash){
       b.x=copy.x;b.y=copy.y
     }
   }
-  return {units,effect}
+  return {units,effect,possibleHits}
 }
 
 function dreadGuide(g,plan,units,caster,march){
@@ -240,7 +317,7 @@ function burstGuide(plan,{units,effect}){
 export function volleyGuide(g,hidden,flash){
   const {player:u,input:i}=g
   if(u.hero.id!==110||!u.hp||g.botPlayer||g.replay||g.winner!=null||i.cancel||i.castError)return
-  const plan=burstWindow(g,u,flash)??windowFor(g,u)
+  const plan=burstWindow(g,u,flash)??windowFor(g,u,hidden)
   if(!plan)return
   const projected=predict(g,hidden,plan,flash)
   if(plan.spec===burst)return burstGuide(plan,projected)

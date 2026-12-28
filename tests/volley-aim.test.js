@@ -474,3 +474,136 @@ test('A defeated blocker exposes a target outside the fear radius to later radia
   step(30)
   compareBurst(shots,held,[m,v])
 })
+
+function crossingRunner(){
+  const scene=practice()
+  const {g,v,i,step}=scene
+  i.preview=null
+  v.y=51
+  g.practice.ai=true
+  g.settings.autoAttack=false
+  g.settings.groupAim=false
+  g.settings.portraits=true
+  g.bot=(e,dt)=>{if(e===v)g.walk(v,{x:0,y:-1},dt)}
+  step(6)
+  return scene
+}
+
+test('a tap leads the first spread across a runner while drags and portrait picks remain exact',()=>{
+  const {g,u,v,i,step,record,view}=crossingRunner()
+  const aim=()=>g.resolveCast(u,2).v
+  g.settings.leadAim=false
+  const direct=i.preview=aim()
+  g.settings.leadAim=true
+  assert.ok(!view().contacts.has(v))
+  const state=()=>[g.seed,g.time,u.mana,u.face,u.x,u.y,u.runDistance,v.x,v.y,v.hp,v.observed,g.feathers.length]
+  const before=state()
+  const lead=i.preview=aim()
+  const predicted=ticks(view().contacts.get(v))
+  assert.equal(predicted.length,12)
+  assert.ok(lead.y<-.6)
+  assert.deepEqual(state(),before)
+  assert.ok(g.lockHero(v))
+  assert.deepEqual(aim(),lead)
+  assert.deepEqual(g.resolveCast(u,2,direct).v,direct)
+  const portrait=g.resolveCast(u,2,null,v).v
+  assert.deepEqual([portrait.x,portrait.y],[direct.x,direct.y])
+  i.preview=null
+  assert.ok(requestSkill(g,2))
+  assert.deepEqual(u.volley.direction,lead)
+  const actual=record()
+  step(65)
+  assert.deepEqual(actual.get(v),predicted)
+  assert.deepEqual(u.volley.direction,lead)
+})
+
+test('a queued tap includes recovery and the unlocking walk in the first spread',()=>{
+  for(const walk of [0,1])for(const wait of [5,9]){
+    const {g,u,v,i,step,record,view}=crossingRunner()
+    i.move={x:walk,y:0}
+    u.silence=(6+wait)/tickRate
+    assert.ok(requestSkill(g,2))
+    const held=view(),predicted=ticks(held.contacts.get(v))
+    assert.ok(predicted.length>=10)
+    assert.equal(i.bufferedSkill.aim,null)
+    step(wait)
+    const {x,y}=held.plan.direction
+    assert.ok(Math.hypot(x-u.volley.direction.x,y-u.volley.direction.y)<1e-8)
+    const actual=record()
+    step(65)
+    assert.deepEqual(actual.get(v),predicted)
+  }
+})
+
+test('a visible soldier changes the best lead without revealing a hidden blocker',()=>{
+  const {g,u,v,i,step,record,view}=crossingRunner()
+  const aim=()=>g.resolveCast(u,2).v
+  const clear=aim()
+  const m=Object.assign(g.add(1,'minion',{x:53,y:48},5000,1,1),{speed:0,lane:u.lane})
+  i.preview=clear
+  assert.equal(view().contacts.get(v).count,4)
+  const concealed=g.concealed.bind(g)
+  g.concealed=(e,...args)=>e===m||concealed(e,...args)
+  assert.deepEqual(aim(),clear)
+  g.concealed=concealed
+  i.preview=aim()
+  assert.equal(view().contacts.get(v).count,8)
+  i.preview=null
+  assert.ok(requestSkill(g,2))
+  const actual=record()
+  step(65)
+  assert.equal(actual.get(v).length,8)
+})
+
+test('a stale or interrupted stride cannot move the tap off the present position',()=>{
+  const {g,u,v}=crossingRunner()
+  const aim=()=>g.resolveCast(u,2).v
+  g.settings.leadAim=false
+  const {x,y}=aim()
+  g.settings.leadAim=true
+  for(const [obj,key,value] of [[v.observed,'life',v.life+1],[v.observed,'at',g.time-.2],[v,'stun',g.time+1]]){
+    const old=obj[key]
+    obj[key]=value
+    assert.deepEqual(aim(),{x,y})
+    obj[key]=old
+  }
+})
+
+test('a queued tie keeps the direct bearing at release, even if the target has moved',()=>{
+  const {g,u,v,i,step,view,record}=practice()
+  i.preview=null
+  Object.assign(v,{x:u.x+3,y:51})
+  g.practice.ai=true
+  g.settings.autoAttack=false
+  g.bot=(e,dt)=>{if(e===v)g.walk(v,{x:1,y:0},dt)}
+  step(6)
+  u.silence=13/tickRate
+  assert.ok(requestSkill(g,2))
+  const held=view()
+  step(7)
+  const {x,y}=held.plan.direction
+  assert.ok(Math.hypot(x-u.volley.direction.x,y-u.volley.direction.y)<1e-8)
+  const actual=record()
+  step(65)
+  assert.deepEqual(actual.get(v),ticks(held.contacts.get(v)))
+})
+
+test('an overlapping target uses the last facing and cannot hit a hero off the ray',()=>{
+  for(const wait of [0,6]){
+    const {g,u,v,i,step,record,view}=practice(true)
+    i.preview=null
+    g.settings.leadAim=!wait
+    Object.assign(v,{x:u.x,y:u.y})
+    u.silence=wait/tickRate
+    assert.ok(requestSkill(g,2))
+    if(wait){
+      assert.deepEqual(view().plan.direction,{x:1,y:0})
+      step(wait)
+    }
+    assert.deepEqual(u.volley.direction,{x:1,y:0})
+    v.y+=11
+    const actual=record()
+    step(65)
+    assert.ok(!actual.has(v))
+  }
+})

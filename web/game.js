@@ -89,6 +89,7 @@ import {combatNumber} from './combat-text.js'
 import {castGaruda,advanceFeathers,wingSpeed,scatter,keenFeathers,clearDread} from './garuda.js'
 import {tapJudgment} from './judgment-aim.js'
 import {castDevara,thunderRange,advanceJudgment,advanceThunder,thunderAttack,advanceThunderAttack,advanceThunderWaves,landThunder,inPunchRange,punchInterval} from './devara.js'
+import {tapVolley} from './volley-aim.js'
 import {tapBeam} from './beam-aim.js'
 import {beamAim,evadeBeam} from './bot-beam.js'
 import {expireBeam,turnBeam,beamInterrupted} from './beam.js'
@@ -1868,6 +1869,8 @@ export class Match{
       aim=tapTime(this,u,i,target,aim||dir(u,target),lockedAim)
     }else if(sling&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&this.settings.leadAim){
       aim=tapSling(this,u,target,aim||strikeFacing(u,dir(origin,target)))
+    }else if(id===110&&i===2&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&this.settings.leadAim){
+      aim=tapVolley(this,u,target,aim||dir(origin,target),queued)
     }else if(id===537&&i===1&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&this.settings.leadAim){
       aim=tapJudgment(this,u,target,aim||dir(origin,target),queued)
     }else if(globalSkill(u,i)&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&this.settings.leadAim){
@@ -1914,6 +1917,8 @@ export class Match{
     // An overlapping tap target supplies no direction. Keep the dash
     // and its rectangular collision axes aligned with the last facing.
     if(id===105&&!i&&!v.x&&!v.y)aim=v=u.face
+    // A zero axis would put every unit inside every arrow's collision box.
+    if(id===110&&i===2&&!v.x&&!v.y)aim=v=strikeFacing(u,v)
     if((strike||pierce||sling)&&!aim)v=strikeFacing(u,v)
     const limit=spec.kind==='area'?spec.reach:9
     const range=spec.fixed?spec.reach:aim&&spec.kind==='area'?reach(spec,aim):!aim&&target?Math.min(limit,dist(origin,target)):limit
