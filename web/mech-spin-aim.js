@@ -2,8 +2,7 @@ import {iceArmorGrant,visibleIceAbsorption} from './contact-control.js'
 import {controlDuration} from './boots.js'
 import {coversStrike} from './strike-shapes.js'
 import {shape} from './aim.js'
-import {blastPoint} from './area-aim.js'
-import {mechOrigin} from './strike-aim.js'
+import {mechOrigin,strikePoint} from './strike-aim.js'
 import {skillDelay} from './skill-buffer.js'
 import {mechDamage,mechSlow} from './liu-shan.js'
 import {ahead,clawArea,clawShape,clawContact,slamContact,mechPulseAt,slowingPulse,spinRadius,spinTicks} from './mech-timing.js'
@@ -95,7 +94,7 @@ function forecast(g,hidden,flash,slot){
   const insideArea=p=>smash?coversStrike(clawArea,center,face,p):dist(center,p)<=spinRadius
   if(!earlier)for(const v of g.heroes){
     if(v.team===u.team||!v.hp||hidden.has(v))continue
-    const point=g.settings.leadAim?blastPoint(g,u,v,at-t):v
+    const point=strikePoint(g,v,at)
     const inside=enemyDistance(u,v,searchCenter,radius,at,point)>=0&&(!smash||insideArea(point))
     if(point!==v&&(inside||insideArea(v)))trails.push({target:v,p:point,inside})
     if(!inside)continue

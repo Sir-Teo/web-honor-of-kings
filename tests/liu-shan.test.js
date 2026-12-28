@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Match} from '../web/game.js'
+import {rideNimbus} from '../web/wukong.js'
 import {protectingWinds} from '../web/traits.js'
 import {heroes} from '../web/heroes.js'
 import {shape} from '../web/aim.js'
@@ -516,4 +517,44 @@ test('a queued Smash includes the release tick walk when choosing its heading',(
   assert.ok(Math.abs((e.x-u.x)*face.y-(e.y-u.y)*face.x)<1e-7)
   frames(1)
   assert.ok(e.hp<e.max)
+})
+
+test('Smash and the next spin pulse follow Nimbus into and out of reach with either lead setting',()=>{
+  for(const lead of [false,true])for(const [slot,x,y,inside] of [[1,52,48,false],[1,45,54,true],[2,40,60,true],[2,51,48,false]]){
+    const {g,u,e,frames}=scene()
+    g.settings.leadAim=lead
+    u.y=48
+    Object.assign(e,{x,y,recall:6,revealed:10})
+    assert.ok(rideNimbus(e,g.time-.65))
+    const face={x:1,y:0}
+    Object.assign(g.input,{shape:shape(u.hero,slot),preview:face})
+    const view=mechGuide(g,new Set())
+    assert.equal(view.contacts.has(e),inside)
+    assert.equal(view.trails[0].inside,inside)
+    assert.equal(mechGuide(g,new Set([e])).trails.length,0)
+    g.input.preview=null
+    assert.ok(g.cast(u,slot,face))
+    const live=mechGuide(g,new Set())
+    assert.equal(live.contacts.has(e),inside)
+    frames(slot===1?8:17)
+    const p=view.trails[0].p
+    assert.ok(Math.hypot(e.x-p.x,e.y-p.y)<1e-7)
+    frames(1)
+    assert.equal(e.hp,view.contacts.get(e)?.remaining??e.max)
+    assert.equal(!!e.nimbus,!inside)
+  }
+})
+
+test('Robo Smash leads a locked Nimbus crossing without changing a direct drag',()=>{
+  for(const manual of [true,false]){
+    const {g,u,e,frames}=runner()
+    Object.assign(e,{x:48,y:52,recall:6})
+    assert.ok(rideNimbus(e,g.time-.55))
+    assert.ok(g.lockHero(e))
+    assert.ok(g.cast(u,1,manual?{x:-1,y:0}:undefined))
+    const hit=mechGuide(g,new Set()).contacts.get(e)
+    assert.equal(!!hit,!manual)
+    frames(9)
+    assert.equal(e.hp,hit?.remaining??e.max)
+  }
 })

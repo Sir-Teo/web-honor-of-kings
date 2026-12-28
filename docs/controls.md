@@ -744,6 +744,8 @@ For close combat, Group aim can turn **Impaling Thrust**, **Souleater**, **Robo 
 
 Hold **Impaling Thrust** to see where the blade will land if you keep steering. With **Lead moving targets** on, a tap can catch a hero running through Lu Bu and still cover them if they stop. Drag to set the direction yourself. The countdown and estimated HP loss account for the windup and any shield still active at contact. The preview follows a queued cast and stays visible through the swing. After release, steering or Flash shifts the center but keeps the direction and contact time. Hidden heroes can still be hit.
 
+Against a visible Wukong on **Nimbus Cloud**, the previews for **Impaling Thrust**, **Robo Smash** and Liu Shan’s spin follow the flight even with **Lead moving targets** off. Check the diamond to see where Wukong will be at impact. An earlier hit can interrupt the flight and change that position.
+
 Hold **Souleater** to see the shield from up to three visible enemies, including soldiers and jungle monsters. This works with Group aim on or off. A target inside the half-unit gap in front of Lu Bu gives no shield. A hidden opponent can still be caught on release. Try it in [Practice → Targets → Arc](setup.md#mid-lane-targets).
 
 If you lock a hero before holding Daji’s second skill or the ultimate of Consort Yu, Arthur or Dian Wei, losing that lock cancels a stationary release. **Target lost · Aim again** appears even if the enemy returns immediately. Swipe to choose a new target or lift to cancel without spending mana or starting cooldown. A manually aimed leap follows its own mark. The browser applies this safeguard in both indicator modes.

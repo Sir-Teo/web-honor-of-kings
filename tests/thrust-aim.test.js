@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
+import {rideNimbus} from '../web/wukong.js'
 import {heroes} from '../web/heroes.js'
 import {shape} from '../web/aim.js'
 import {thrustGuide} from '../web/thrust-aim.js'
@@ -207,4 +208,53 @@ if(process.env.THRUST_SWEEP)test('Thrust previews match contact across crossing 
   }
   assert.ok(hits>200&&misses>100)
   console.log({hits,misses})
+})
+
+test('Thrust samples visible Nimbus flights beyond normal stride reach and drops an interrupted route',()=>{
+  for(const lead of [false,true])for(const [x,y,age,inside] of [[51.5,48,.65,false],[37,61,.65,true],[47,51,.2,true]]){
+    const {g,e,hold,cast,guide,step}=scene(x)
+    g.settings.leadAim=lead
+    Object.assign(e,{y,recall:g.time+6})
+    assert.ok(rideNimbus(e,g.time-age))
+    const flight=structuredClone(e.nimbus)
+    const held=hold(east)
+    assert.equal(held.contacts.has(e),inside)
+    assert.equal(held.trails[0].inside,inside)
+    assert.equal(guide(new Set([e])).trails.length,0)
+    assert.equal(guide(new Set([e])).contacts.size,0)
+    assert.deepEqual(e.nimbus,flight)
+    cast(east)
+    step(19)
+    close(e,held.trails[0].p)
+    assert.equal(guide().contacts.has(e),inside)
+    step(1)
+    assert.equal(e.hp,held.contacts.get(e)?.remaining??5000)
+    assert.equal(!!e.nimbus,!inside)
+  }
+  const {g,e,guide,cast,step}=scene()
+  e.recall=g.time+6
+  assert.ok(rideNimbus(e,g.time-.65))
+  cast(east)
+  assert.ok(!guide().contacts.has(e))
+  g.interruptRecall(e)
+  const hit=guide()
+  assert.equal(hit.trails.length,0)
+  assert.ok(hit.contacts.has(e))
+  step(20)
+  assert.equal(e.hp,hit.contacts.get(e).remaining)
+})
+
+test('an assisted tap turns for a crossing Nimbus while a fixed bearing stays manual',()=>{
+  for(const manual of [true,false]){
+    const {g,e,hold,cast,step}=scene(47)
+    Object.assign(e,{y:51,recall:g.time+6})
+    assert.ok(rideNimbus(e,g.time-.2))
+    assert.ok(g.lockHero(e))
+    const dir=manual?west:undefined
+    const view=hold(dir)
+    assert.equal(view.contacts.has(e),!manual)
+    cast(dir)
+    step(20)
+    assert.equal(e.hp,manual?5000:4400)
+  }
 })

@@ -6,10 +6,10 @@ import {moonslash,sweepArea,sweepShape,sweep,sweepOrigin} from './ying-timing.js
 import {coversStrike,strikeRange} from './strike-shapes.js'
 import {impactTime,tickRate,advanceTime} from './match-clock.js'
 import {flashLanding,flashTurn} from './common.js'
-import {blastPoint} from './area-aim.js'
 import {previewWait} from './skill-buffer.js'
 import {steerBefore} from './ground-steering.js'
-import {walkPending,maxStrideSpeed} from './stride.js'
+import {blastPoint,walkPending,maxStrideSpeed} from './stride.js'
+import {nimbusBefore,recallTick} from './wukong.js'
 import {targetable} from './targeting.js'
 
 // Match by shape identity. A Starburn dash or early spin must never
@@ -46,6 +46,18 @@ function eligible(e,area,at){
   return !(e.immune>at)||area===slashArea||area===soulArea
 }
 
+// A visible Nimbus follows its committed route even with walking lead
+// disabled. During a queued release the rider may still move this tick.
+export function strikePoint(g,e,at){
+  if(e.nimbus){
+    const steps=Math.round((at-g.time)*tickRate)+(walkPending(g,e)?1:0)
+    return steps>1?nimbusBefore(e,g.time,steps):e
+  }
+  return g.settings.leadAim?blastPoint(g,g.player,e,at-g.time):e
+}
+
+const leftBefore=(g,e,at)=>e.recall>g.time&&recallTick(e,g.time)<at-1e-8
+
 function candidates(g,u,area,origin,hidden,predict,at=contactTime(area,g.time,u),includeExits=false){
   const result=[],radius=strikeRange(area)+1e-8
   const lead=area===slashArea?maxStrideSpeed*(at-g.time):9
@@ -53,8 +65,8 @@ function candidates(g,u,area,origin,hidden,predict,at=contactTime(area,g.time,u)
   const pool=area===soulArea?g.enemies(u,radius,origin):g.heroes
   for(const e of pool){
     if(e.team===u.team||e.retired||e.returning||e.kind==='tower'||e.kind==='base'||!targetable(e,g.time))continue
-    if(Math.hypot(e.x-origin.x,e.y-origin.y)>radius+(predict?lead:0))continue
-    if(hidden(e)||!eligible(e,area,at)||area===slashArea&&e.recall>g.time&&e.recall<at-1e-8)continue
+    if(!(predict&&e.nimbus)&&Math.hypot(e.x-origin.x,e.y-origin.y)>radius+(predict?lead:0))continue
+    if(hidden(e)||!eligible(e,area,at)||(area===slashArea||area===clawArea)&&leftBefore(g,e,at))continue
     const p=predict&&e.hero?predict(e):e
     if(predict&&!includeExits&&Math.hypot(p.x-origin.x,p.y-origin.y)>radius)continue
     result.push({e,p})
@@ -121,7 +133,7 @@ export function thrustFrame(g,wait=previewWait(g,0),blink,live){
     origin=steerBefore(g,walker,at,wait?release-1/tickRate:pending?t-1/tickRate:t,
       releaseOrigin,wait?Math.round(wait*tickRate):pending?0:1)
   }
-  const predict=g.settings.leadAim?e=>blastPoint(g,u,e,at-t):null
+  const predict=e=>strikePoint(g,e,at)
   return {origin,releaseOrigin,at,predict}
 }
 
@@ -129,8 +141,8 @@ export function thrustFrame(g,wait=previewWait(g,0),blink,live){
 // 200-degree arc can cover both sides, even on an exact reversal.
 export function tapThrust(g,target,direct,locked,frame=thrustFrame(g)){
   const {origin,at,predict}=frame
-  if(!eligible(target,slashArea,at)||target.recall>g.time&&target.recall<at-1e-8)return
-  const point=predict?predict(target):target
+  if(!eligible(target,slashArea,at)||leftBefore(g,target,at))return
+  const point=predict(target)
   const inside=p=>coversStrike(slashArea,origin,direct,p)
   const reachable=p=>Math.hypot(p.x-origin.x,p.y-origin.y)<=slashArea.radius
   let lead=direct
@@ -197,10 +209,10 @@ function smashHeading(origin,target,point,direct,area=clawArea){
 export function tapSmash(g,target,direct,locked){
   const {player:u,time:t,settings}=g
   const at=impactTime(t,previewWait(g,1)+clawContact)
-  if(!eligible(target,clawArea,at))return
+  if(!eligible(target,clawArea,at)||leftBefore(g,target,at))return
   const jump=u.mechJump&&impactTime(t,u.mechJump.start+slamContact-t)
   const origin=mechOrigin(g,at,jump)
-  const point=settings.leadAim?blastPoint(g,u,target,at-t):target
+  const point=strikePoint(g,target,at)
   let lead
   if(origin!==u||point!==target){
     lead=smashHeading(origin,target,point,direct)
@@ -208,8 +220,8 @@ export function tapSmash(g,target,direct,locked){
     if(!lead&&point!==target)lead=smashHeading(origin,target,target,direct)
   }
   if(locked||!settings.groupAim)return lead
-  const predict=e=>e===target?point:blastPoint(g,u,e,at-t)
-  return strikeAim(g,u,clawArea,target,lead||direct,settings.leadAim?predict:null,{origin,at})||lead
+  const predict=e=>e===target?point:strikePoint(g,e,at)
+  return strikeAim(g,u,clawArea,target,lead||direct,predict,{origin,at})||lead
 }
 
 // Flash turns the box and moves its origin along the same heading.
@@ -217,8 +229,8 @@ export function tapSmash(g,target,direct,locked){
 // actual walk from the new landing in case the bank changes the path.
 export function smashFlash(g,u,target,direct){
   const t=g.time,at=impactTime(t,u.claw.start+clawContact-t)
-  if(!eligible(target,clawArea,at)||target.recall>t&&target.recall<at-1e-8)return direct
-  const point=blastPoint(g,u,target,at-t)
+  if(!eligible(target,clawArea,at)||leftBefore(g,target,at))return direct
+  const point=strikePoint(g,target,at)
   if(point===target)return direct
   const landing=flashLanding(u,direct)
   if(!landing)return direct
