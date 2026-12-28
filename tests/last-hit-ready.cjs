@@ -2,6 +2,7 @@ const assert=require('node:assert/strict')
 const {launchChrome}=require('./launch-browser.cjs')
 
 async function run(){
+  const incoming=process.env.INCOMING==='1'
   const gear=process.env.GEAR==='1',spear=process.env.SPEAR==='1'
   const piercer={110:'Garuda',112:'Luban No.7'}[process.env.PIERCER]
   const charge=process.env.CHARGE==='1',flurry=process.env.FLURRY==='1'
@@ -11,7 +12,7 @@ async function run(){
   const webgl=process.env.WEBGL==='1'
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
-    for(const [width,height] of webgl||gear||spear||piercer?[[740,320]]:[[740,320],[320,568],[1280,720]]){
+    for(const [width,height] of webgl||gear||incoming||spear||piercer?[[740,320]]:[[740,320],[320,568],[1280,720]]){
       const touch=width<1000
       const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
       p.setDefaultTimeout(webgl?50000:18000)
@@ -49,7 +50,7 @@ async function run(){
       else if(boost)await press('.roster button:has-text("'+boost+'")')
       else if(piercer)await press('.roster button:has-text("'+piercer+'")')
       else if(spear||flurry)await press('.roster button:has-text("Ying")')
-      else if(gear)await press('.roster button:has-text("Hou Yi")')
+      else if(gear||incoming)await press('.roster button:has-text("Hou Yi")')
       else if(luban)await press('.roster button:has-text("Luban No.7")')
       const checkTempest=async selector=>{
         const icon=p.locator(selector+' img[src$="/kaizer-arc.png"]').first()
@@ -291,6 +292,48 @@ async function run(){
         if(piercer)await snap('payout-'+process.env.PIERCER)
         assert.deepEqual(errors,[])
         console.log(piercer||'Ying','target, shared item and gold passed')
+        await p.close()
+        continue
+      }
+      if(incoming){
+        const before=await p.evaluate(async()=>{
+          const {purchase,indexOf}=await import('./equipment.js')
+          const {defenseMultiplier}=await import('./mitigation.js')
+          const u=game.player
+          game.time=239.6
+          Object.assign(u,{atk:600,jungle:{tier:1},revealed:250})
+          const ally=game.heroes.slice(1,5).find(a=>a.hero.range>4&&![110,537].includes(a.hero.id))
+          Object.assign(ally,{x:caster.x-5,y:50,gold:5000,nextShop:250,revealed:250})
+          if(!purchase(ally,indexOf(1155)))throw Error('Missing Precision')
+          game.attack(ally,caster)
+          window.arrow=game.shots.find(s=>s.u===ally)
+          // Bare damage would leave the first minion for the player.
+          caster.hp=arrow.damage*defenseMultiplier(ally,caster,game.time,false)+2
+          other.hp=caster.hp+10
+          const before=Math.ceil((arrow.launch.at-game.time)*30-1e-8)-2
+          u.next=game.time+(before+5)/30
+          return before
+        })
+        const ready=await step(before)
+        assert.equal(ready.desc,'Last hit ready · 63 gold')
+        assert.ok(ready.labels.some(l=>l.text==='Last hit · 63g'))
+        await snap('incoming-ready')
+        await press('#lastHit')
+        assert.equal((await step(1)).desc,'Last Hit queued')
+        const warning=await step(1)
+        assert.equal(warning.desc,'Last Hit queued · Target falls first')
+        assert.ok(warning.labels.some(l=>l.text==='Target falls first'))
+        assert.ok(await p.evaluate(()=>game.input.bufferedAttack?.target===caster&&!arrow.roll.used))
+        await snap('incoming-queue')
+        await press('#lastHit')
+        assert.equal((await step(1)).desc,'Last Hit queued')
+        assert.ok(await p.evaluate(()=>game.input.bufferedAttack?.target===other))
+        for(let i=0;i<24;i++)await step(1)
+        assert.ok(await p.evaluate(()=>!caster.hp&&!other.hp&&arrow.roll.used&&
+          game.fx.some(f=>f.lastHit&&f.text==='+54g')))
+        await snap('incoming-payout')
+        assert.deepEqual(errors,[])
+        console.log(width,height,webgl?'WebGL':'Canvas','Jungle cutoff, Precision, queued warning, retap and payout passed')
         await p.close()
         continue
       }

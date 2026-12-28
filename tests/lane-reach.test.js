@@ -633,3 +633,21 @@ test('a winding-up soldier checks reach until release and a detached bolt follow
         checkRace(scene,JSON.stringify({type,delay,speed,dx,d,left}))
       }
 })
+
+test('a ready tap prices a chasing arrow at the moving contact, including the jungle cutoffs',()=>{
+  for(const end of [240,600]){
+    const {g,u,m,guide,press,step}=raceLane(169,4,3.5,0)
+    const t=laneContacts(g,u,m,4).at[0]
+    g.time=end-(t+2)/30
+    Object.assign(u,{next:0,jungle:{tier:1},revealed:end+1})
+    m.hp=end===240?30:u.atk*.9
+    const gold=guide()?.gold
+    press()
+    step(t)
+    assert.ok(m.hp>0)
+    step(6)
+    assert.equal(m.hp,0)
+    assert.equal(g.fx.find(f=>f.lastHit)?.text,'+63g')
+    assert.equal(gold,63)
+  }
+})

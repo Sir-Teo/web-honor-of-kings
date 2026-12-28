@@ -51,8 +51,19 @@ export function lastHitGuide(g,reach,previews=new Map(),unit){
     if(!dash||dash.end>deadline||basicReady(u,press))return
   }
   if(unit===undefined)unit=g.auxiliaryTarget('minion',reach,1,previews)
-  if(!unit)return
+  if(!unit||unit.kind!=='minion'||unit.teleportGuards||unit.immune>t||unit.untargetableUntil>t)return
   const buffer=input.aiming||input.preview?0:attackBuffer
+  if(!basicReady(u,press+buffer)){
+    // An incoming hit can put a soldier into finishing range before
+    // recovery ends, even while its current health bar is still red.
+    const start=Math.ceil((deadline-t)*tickRate-1e-8),d=dist(u,unit)
+    if(d>g.attackReach(u,t+start/tickRate))return
+    const hit=laneForecast(g,u,unit,d,start,previews,1)
+    if(hit.hp<=0||hit.hp>hit.damage)return
+    const tracked=hit.reach??minionReach(g,unit,1,start,previews)
+    if(tracked?.escape)return tracked.stop?{stop:unit}:{escaping:unit,point:tracked.escape}
+    return {wait:tenthsLeft(deadline-buffer,press)+'s'}
+  }
   if(!lastHitHint(g,unit,previews)){
     const tracked=previews.get(unit)?.reach
     if(tracked?.stop)return {stop:unit}
@@ -68,20 +79,9 @@ export function lastHitGuide(g,reach,previews=new Map(),unit){
     if(lastHitHint(still,unit,full)&&still.auxiliaryTarget('minion',reach,1,full)===unit)return {stop:unit}
     return
   }
-  if(!basicReady(u,press+buffer)){
-    // Don't count down to a minion that will die first, or to a
-    // finishing blow that relies on a buff expiring during recovery.
-    const start=Math.ceil((deadline-t)*tickRate-1e-8),d=dist(u,unit)
-    if(d>g.attackReach(u,t+start/tickRate))return
-    const hit=laneForecast(g,u,unit,d,start,previews,1)
-    if(hit.hp<=0||hit.hp>hit.damage)return
-    const tracked=hit.reach??minionReach(g,unit,1,start,previews)
-    if(tracked?.escape)return tracked.stop?{stop:unit}:{escaping:unit,point:tracked.escape}
-    return {wait:tenthsLeft(deadline-buffer,press)+'s'}
-  }
   const risk=!previews.get(unit)?.reach?.inside&&tapRangeRisk(g,unit)
   if(risk)return risk===stopToStay?{stop:unit}:undefined
-  return {unit,gold:lastHitGold(g,unit)}
+  return {unit,gold:lastHitGold(g,unit,previews.get(unit)?.finish)}
 }
 
 // The button and field share the next input tick, including the early

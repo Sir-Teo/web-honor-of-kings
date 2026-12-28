@@ -4,6 +4,7 @@ import {Match} from '../web/game.js'
 import {purchase,indexOf} from '../web/equipment.js'
 import {attackHits,farmHits} from '../web/counter-contacts.js'
 import {armSword} from '../web/weapons.js'
+import {advanceLaneShots,shotSchedule} from '../web/lane-projectiles.js'
 import {heroes} from '../web/heroes.js'
 import {impactDelay,laneContacts,laneForecast,lastHitHint} from '../web/lane-impact.js'
 import {lanePlan} from '../web/bot-lane.js'
@@ -789,4 +790,111 @@ test('a tower can claim the kill between Strafe rounds with an item equipped',()
   run()
   assert.equal(m.hp,0)
   assert.ok(!g.fx.some(f=>f.lastHit))
+})
+
+test('the last-hit window uses damage modifiers on the impact tick, including the ten-minute boundary',()=>{
+  for(const id of [169,166,152])for(const buff of ['jungle','rageUntil','weakenedUntil','fearlessUntil']){
+    const {g,u,m,d}=setup(id)
+    if(id===152)u.hits=2
+    const {at}=laneContacts(g,u,m,d)
+    const boundary=at.at(-1)
+    g.time=600-boundary/tickRate
+    g.wave=Infinity
+    if(buff==='jungle')u.jungle={tier:1}
+    else Object.assign(u,{[buff]:600,weakness:.25,fearless:8})
+    const initial=lastHitDamage(g,m)
+    const {damage}=laneForecast(g,u,m,d)
+    assert.notEqual(damage,initial,id+' '+buff)
+    if(at.length===1){
+      m.hp=(initial+damage)/2
+      assert.equal(lastHitHint(g,m),damage>initial)
+      m.hp=m.max
+    }
+    g.attack(u,m)
+    for(let i=0;i<boundary;i++)g.tick(1/tickRate)
+    assert.equal(g.time,600)
+    assert.ok(Math.abs(m.max-m.hp-damage)<1e-6,id+' '+buff+' predicted '+damage+' dealt '+(m.max-m.hp))
+  }
+})
+
+test('released arrows include one weapon hit after the shafts without consuming the live roll',()=>{
+  for(const item of [1155,1126,1135,1134,1728])for(const enhanced of [false,true]){
+    const {g,u,m,d}=setup(109)
+    const ally=g.heroes.slice(1,5).find(a=>a.hero.id===169)
+    Object.assign(ally,{x:m.x-5,y:m.y,gold:5000})
+    assert.ok(purchase(ally,indexOf(item)))
+    if(enhanced)Object.assign(ally,{chastise:3,chastiseUntil:5})
+    if(item===1135)ally.sparks=2
+    if(item===1134&&!enhanced)armSword(ally,g.time)
+    if(item===1728)Object.assign(ally,{magic:350,excaliburUntil:5,excaliburStacks:2})
+    m.baseDefense.resist=300
+    g.attack(ally,m)
+    const shot=g.shots.find(s=>s.u===ally)
+    assert.equal(laneForecast(g,u,m,d).hp,m.max)
+    for(let i=0;shot.launch&&i<20;i++)g.tick(1/tickRate)
+    assert.equal(m.hp,m.max)
+    assert.ok(!shot.launch)
+    // A charge earned after release belongs to the next swing.
+    if(item===1134&&enhanced)armSword(ally,g.time)
+    const before=structuredClone(shot.roll)
+    const forecast=laneForecast(g,u,m,d)
+    assert.deepEqual(laneForecast(g,u,m,d),forecast)
+    assert.deepEqual(shot.roll,before)
+    for(let i=0;i<20;i++)g.tick(1/tickRate)
+    assert.ok(shot.roll.used)
+    assert.ok(Math.abs(m.hp-forecast.hp)<1e-6,item+' '+enhanced+' predicted '+forecast.hp+' actual '+m.hp)
+  }
+})
+
+test('a lethal allied Precision hit moves the helmet and the actual press to a surviving minion',()=>{
+  const {g,u,m,minion}=setup(109)
+  const ally=g.heroes.slice(1,5).find(a=>a.hero.id===169)
+  Object.assign(ally,{x:m.x-5,y:m.y,gold:5000})
+  assert.ok(purchase(ally,indexOf(1155)))
+  g.attack(ally,m)
+  const shot=g.shots.find(s=>s.u===ally)
+  for(let i=0;shot.launch&&i<20;i++)g.tick(1/tickRate)
+  const other=minion()
+  m.hp=shot.damage*defenseMultiplier(ally,m,g.time,false)+1
+  other.hp=m.hp+1
+  u.atk=500
+  assert.equal(lastHitHint(g,m),false)
+  assert.equal(g.auxiliaryTarget('minion')===other,true)
+  assert.equal(lanePlan(g,u,m).target===other,true)
+  g.input.attackMode='minion'
+  assert.equal(g.attackTarget()===other,true)
+  g.attack(u,g.attackTarget())
+  for(let i=0;i<30;i++)g.tick(1/tickRate)
+  assert.equal(m.hp,0)
+  assert.equal(other.hp,0)
+  assert.equal(g.fx.filter(f=>f.lastHit).length,1)
+})
+
+test('released icicles share one weapon hit in both the helmet and the interceptor forecast',()=>{
+  for(const state of ['ready','spent','defeated','new life']){
+    const {g,u,m,d}=setup(109)
+    const ally=g.makeHero(heroes.find(h=>h.id===152),0,1)
+    Object.assign(ally,{x:m.x-7,y:m.y,hits:2,gold:5000})
+    g.heroes.push(ally)
+    g.units.push(ally)
+    assert.ok(purchase(ally,indexOf(1155)))
+    g.attack(ally,m)
+    for(let i=0;i<7;i++)g.tick(1/tickRate)
+    const shots=g.shots.filter(s=>s.u===ally)
+    assert.equal(shots.length,3)
+    const roll=shots[0].roll
+    assert.ok(roll&&shots.every(s=>s.roll===roll&&!s.launch))
+    if(state==='spent')roll.used=true
+    if(state==='defeated')Object.assign(ally,{hp:0,respawn:10})
+    if(state==='new life')ally.life++
+    const {hp}=laneForecast(g,u,m,d)
+    const body={...m}
+    const schedule=shotSchedule(g,u.team,new Map([[m,body]]))
+    for(let i=1;i<=20;i++)advanceLaneShots(g,schedule,i,g.time+i/tickRate)
+    assert.ok(Math.abs(body.hp-hp)<1e-6,state)
+    assert.equal(!!roll.used,state==='spent')
+    assert.equal(m.hp,m.max)
+    for(let i=0;i<20;i++)g.tick(1/tickRate)
+    assert.ok(Math.abs(m.hp-hp)<1e-6,state+' predicted '+hp+' actual '+m.hp)
+  }
 })

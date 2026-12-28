@@ -141,10 +141,10 @@ function resolveHits(g,u,v,plan,contacts,include,forecast){
       powerOverride=spearPower(u,target,contact.n,contact.pass,target.max)*(step.critical?criticalMultiplier(u):1)
     }
     if(shared&&!basicBlocked(u,target,at)&&!g.practice?.guard.has(target))spent=shared
-    attackParts(g,u,target,target.hp,(power,magic,secondary,pure,part)=>{
+    attackParts(g,u,target,target.hp,(power,magic,secondary,pure,part,queuedAt)=>{
       if(!power)return
       if(part&&u.hero.id===123)pure=u.enchant>at
-      const hit={at,u,power,magic,secondary,pure,part,tempest,source,melee:part==='basic'&&u.hero.range<=4}
+      const hit={at:queuedAt??at,u,power,magic,secondary,pure,part,tempest,source,melee:part==='basic'&&u.hero.range<=4}
       if(contact.position)hit.position=contact.position
       if(contact.attackPoint)hit.attackPoint=contact.attackPoint
       if(part&&plan){

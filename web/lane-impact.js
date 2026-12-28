@@ -1,3 +1,5 @@
+import {jungleShareEnd,jungleDamageEnd} from './farming.js'
+import {guardEnd} from './jungle-guard.js'
 import {spearFarm} from './spear-farm.js'
 import {strikeReach} from './lane-strike.js'
 import {slingBurst} from './contact-control.js'
@@ -16,7 +18,7 @@ import {pendingBlades,bladeContacts} from './kaizer-farm.js'
 import {isolatedMultiplier} from './kaizer.js'
 import {followContact} from './kaizer-motion.js'
 import {chargeContact} from './arthur-timing.js'
-import {directShot,waveFlight} from './lane-projectiles.js'
+import {directShot,releasedWeapon,waveFlight} from './lane-projectiles.js'
 import {attackBuffer,attackTapWindow,attackRate,basicDeadline,basicReady} from './attack-speed.js'
 import {rangedTiming,rangedImpact,icicles,yuImpact} from './ranged.js'
 import {structure} from './melee-area.js'
@@ -146,11 +148,11 @@ function project(g,u,m,at,shots,delay,windup=g,hits){
   // Only mitigation uses the local copy. Target selection and effects
   // such as Kaizer's isolation must still recognize the original unit.
   const defender=shots.some(s=>s.spell||s.freezeEnd)?Object.create(m):m
-  let index=0
+  let index=0,spent
   function incoming(i,hp){
     let total=0
     while(index<shots.length&&shots[index].tick<=at[i]+delay){
-      const {a,power,scale,tempest,magic,time,spell,point,advance,pure,freezeEnd,mark,rocketRank}=shots[index++]
+      const {a,power,scale,tempest,magic,time,spell,point,advance,pure,freezeEnd,mark,rocketRank,roll}=shots[index++]
       if(pure){total+=power;continue}
       // Check the live 15% threshold after earlier allied fire and any
       // previous hits in our own burst. Executions bypass armor.
@@ -163,8 +165,13 @@ function project(g,u,m,at,shots,delay,windup=g,hits){
       const missing=m.max-(hp-total)
       const amount=mark?slingBurst(mark,m.max,Math.max(0,hp-total)):power
       const factor=magic?defenseMultiplier(a,defender,time,true):scale
-      const adjusted=adjustedDamage(point?{time,paths:g.paths}:g,a,m,amount,hp-total,tempest,point)
+      const adjusted=adjustedDamage({time,paths:g.paths},a,m,amount,hp-total,tempest,point)
       total+=(adjusted+frozenBonus(a,defender,time))*factor
+      if(roll&&total<hp)releasedWeapon(a,m,time,roll,spent??=new Set(),(power,magic,tempest)=>{
+        if(total>=hp||!magic&&m.immune>time)return
+        const extra=adjustedDamage({time,paths:g.paths},a,m,power,hp-total,tempest)
+        total+=(extra+frozenBonus(a,defender,time))*defenseMultiplier(a,defender,time,magic,true)
+      })
       // Both parts land together. The bonus reads HP from before the
       // physical hit, including any earlier shafts of our own attack.
       if(rocketRank!=null&&missing>0&&total<hp){
@@ -184,6 +191,17 @@ const trackedSwing=s=>s.meleeAt!=null&&s.u.hero!=null
 const movingCast=(a,team)=>a.team===team&&(a.whirls||a.tempestDash?.shot||a.sweepDash?.kind==='advance')
 const releasedField=(f,team)=>(f.kind==='cudgel'&&f.center||f.kind==='seal')&&f.u.team===team&&activeField(f)
 
+// A moving target can shift an otherwise uncontested shot across a
+// reward or damage boundary. Only trace the full two-second chase if
+// the clock could change the result.
+function timedFlight(u,m,t){
+  const near=end=>end>t&&end<=t+2
+  return near(guardEnd)||near(jungleShareEnd)||u.jungle&&near(jungleDamageEnd)||u.roam||
+    near(u.rageUntil)||near(u.weakenedUntil)||near(u.fearlessUntil)||near(u.pitWeakness)||
+    near(u.tempestUntil)||near(u.master?.until)||near(u.excaliburUntil)||near(u.excaliburReady)||
+    near(u.blowReady)||near(u.frostbiteReady)||near(m.captivated)||near(m.frozen)
+}
+
 const waitTicks=6
 // Bots decide during the current tick. The HUD predicts a press sampled
 // on the next tick, after any incoming shots and the remaining cooldown.
@@ -202,12 +220,13 @@ export function laneForecast(g,u,m,d,start=0,previews,lead){
       const {hits,point}=prediction
       const at=hits.filter(h=>h.part==='basic').map(h=>ticks(h.at-windup.time))
       contacts={early:true,hits,at,point}
-      if(!at.length)return result(m.hp,0)
+      if(!at.length)return result({hp:m.hp,damage:0})
     }
   }
-  function result(hp,damage,needsIsolation){
+  function result({hp,damage,needsIsolation,finish}){
     const hit={hp,damage,wait:false}
     if(hp<=0)return hit
+    if(lead===1&&finish!=null)hit.finish=finish
     if(flight?.reach&&hp<=damage)hit.reach=flight.reach
     else if(sword?.inside)hit.reach=needsIsolation?{inside:true,needsIsolation}:{inside:true}
     else if(sword?.escape&&hp<=damage)hit.reach=sword
@@ -226,7 +245,7 @@ export function laneForecast(g,u,m,d,start=0,previews,lead){
     }
     return hit
   }
-  function record(a,n,order,power,{magic=false,secondary=false,tempest,spell,point,advance,pure,freezeEnd,mark,rocketRank,seq=0}={}){
+  function record(a,n,order,power,{magic=false,secondary=false,tempest,spell,point,advance,pure,freezeEnd,mark,rocketRank,roll,seq=0}={}){
     contacts??=laneContacts(windup,u,m,d)
     if(!contacts)return
     const tick=n+Number(order>phase(u,contacts))-start
@@ -240,7 +259,7 @@ export function laneForecast(g,u,m,d,start=0,previews,lead){
     else if(a.kind==='tower')scale=towerHitScale(m)
     else if(a.kind!=='base'&&!magic&&!pure)scale=defenseMultiplier(a,m,at,false,secondary)
     shots??=[]
-    shots.push({tick,n,order,seq,a,power,scale,tempest,magic,time:at,spell,point,advance,pure,freezeEnd,mark,rocketRank})
+    shots.push({tick,n,order,seq,a,power,scale,tempest,magic,time:at,spell,point,advance,pure,freezeEnd,mark,rocketRank,roll})
   }
   function swing(s,seq){
     laneSwing(g,m,s,hit=>record(s.u,ticks(hit.at-g.time),homing,hit.power,{
@@ -248,7 +267,8 @@ export function laneForecast(g,u,m,d,start=0,previews,lead){
     }),previews)
   }
   if(lead!=null&&start<=tickRate&&u===g.player&&m.lane!=null&&
-     (start>lead&&rangedTiming[u.hero.id]||g.shots.some(s=>s.v===m&&!s.done&&s.life===m.life&&s.u.team===u.team&&!s.u.retired))){
+     (rangedTiming[u.hero.id]&&(start>lead||timedFlight(u,m,windup.time))||
+      g.shots.some(s=>s.v===m&&!s.done&&s.life===m.life&&s.u.team===u.team&&!s.u.retired))){
     contacts??=laneContacts(windup,u,m,d)
     if(contacts){
       flight=waveFlight(g,m,lead,start,contacts)
@@ -357,16 +377,16 @@ export function laneForecast(g,u,m,d,start=0,previews,lead){
     }
   }
   if(!shots){
-    const t=windup.time
-    if(m.captivated>t||u.hero.id===152&&m.frozen>t||u.frostbiteReady>t||u.blowReady>t||
-      u.echoReady>t||u.master?.until>t||u.excaliburUntil>t||u.tempestUntil>t)contacts??=laneContacts(windup,u,m,d)
-    const {damage,needsIsolation}=laneDamage(windup,u,m,m.hp,contacts)
-    return result(m.hp,damage,needsIsolation)
+    // Buffs, defenses and the early jungle penalties can all expire
+    // between windup and a contact, even with no other shots in play.
+    contacts??=laneContacts(windup,u,m,d)
+    return result(laneDamage(windup,u,m,m.hp,contacts))
   }
   shots.sort((a,b)=>a.n-b.n||a.order-b.order||a.seq-b.seq)
   const {at}=contacts
-  const {hp,damage,needsIsolation}=project(g,u,m,at,shots,0,windup,contacts.hits)
-  if(start||contacts.hits)return result(hp,damage,needsIsolation)
+  const forecast=project(g,u,m,at,shots,0,windup,contacts.hits)
+  if(start||contacts.hits)return result(forecast)
+  const {hp,damage}=forecast
   if(at.length===1){
     // Don't ask a bot to slip a single strike between two impacts.
     if(hp<=damage||shots.at(-1).tick<=at[0])return {hp,damage,wait:false}

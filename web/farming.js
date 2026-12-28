@@ -41,7 +41,8 @@ const fractions=[0,1,.8,.55,.43,.37]
 // Collection distances are estimates independent of spell range.
 export const laneShareRadius=10
 export const campRadius=7
-const earlyJungle=(u,t)=>u.jungle?.tier<3&&matchSecond(t)<240
+export const jungleShareEnd=240,jungleDamageEnd=600
+const earlyJungle=(u,t)=>u.jungle?.tier<3&&matchSecond(t)<jungleShareEnd
 
 // A last hit still pays at any distance. Only warn about the share
 // another ally's kill would give if the player stepped closer.
@@ -133,11 +134,12 @@ function shareVanguard(g,killer,m,total){
 
 const minionReward=(g,m)=>m.reward||waveReward(m.vanguard?'vanguard':'warrior',m.lane,g.time)
 
-// Quote the player's immediate share. Movement or a gear change
-// before contact can change who receives the bonus.
-export function lastHitGold(g,m){
-  const share=recipients(g,g.player,m,true).find(s=>s.hero===g.player)
-  return floorReward(minionReward(g,m).gold*share.gold)
+// Price the lethal contact at current positions. The early jungle
+// split can end between two projectiles in the same burst.
+export function lastHitGold(g,m,time=g.time){
+  const scene={time,heroes:g.heroes}
+  const share=recipients(scene,g.player,m,true).find(s=>s.hero===g.player)
+  return floorReward(minionReward(scene,m).gold*share.gold)
 }
 
 export function rewardMinion(g,killer,m){

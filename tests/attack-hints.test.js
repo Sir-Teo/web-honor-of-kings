@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {attackHint,attackHintSources} from '../web/assets/attack-hints.js'
 import {attackButtons} from '../web/assets/attack-buttons.js'
 import {Match} from '../web/game.js'
+import {purchase,indexOf} from '../web/equipment.js'
 import {heroes} from '../web/heroes.js'
 import {lastHitHint,laneContacts} from '../web/lane-impact.js'
 import {lastHitGuide} from '../web/attack-hints.js'
@@ -303,4 +304,68 @@ test('a wall that holds the player in reach preserves the queued last hit',()=>{
   for(let i=0;i<24;i++)g.tick(1/30)
   assert.equal(m.hp,0)
   assert.equal(g.fx.find(f=>f.lastHit)?.text,'+73g')
+})
+
+test('a recovering helmet counts down to the finishing shot an incoming bolt sets up',()=>{
+  const {g,u,m,guide,press}=lane(169)
+  u.next=.4
+  m.hp=lastHitDamage(g,m)+40
+  const bolt={u:g.bases[0],v:m,life:m.life,x:42,y:50,speed:30,damage:50}
+  g.shots.push(bolt)
+  assert.deepEqual(guide(),{wait:'0.3s'})
+  bolt.done=true
+  assert.equal(guide(),undefined)
+  bolt.done=false
+  m.teleportGuards=1
+  assert.equal(guide(),undefined)
+  m.teleportGuards=0
+  for(let i=0;i<7;i++)g.tick(1/30)
+  assert.ok(m.hp>lastHitDamage(g,m))
+  assert.deepEqual(guide(),{unit:m,gold:73})
+  press()
+  assert.ok(g.input.bufferedAttack?.target===m)
+  for(let i=0;i<22;i++)g.tick(1/30)
+  assert.equal(g.fx.find(f=>f.lastHit)?.text,'+73g')
+})
+
+test('the helmet prices the lethal icicle on either side of the early jungle reward cutoff',()=>{
+  for(const first of [true,false]){
+    const {g,u,m,guide,press}=lane(152)
+    m.stun=250 // Hold the caster still through both contacts.
+    Object.assign(u,{jungle:{tier:1},hits:2})
+    const {at}=laneContacts(g,u,m,3)
+    assert.equal(at.length,3)
+    g.time=240-(1+at[1])/30
+    m.hp=lastHitDamage(g,m)*(first?.2:.5)
+    const gold=first?36:73
+    assert.deepEqual(guide(),{unit:m,gold})
+    press()
+    for(let i=0;i<at[1];i++)g.tick(1/30)
+    assert.equal(g.time,240)
+    assert.equal(g.fx.find(f=>f.lastHit)?.text,'+'+gold+'g')
+  }
+})
+
+test('the jungle share changes between a projectile and its queued item hit, but not a pre-queue slam',()=>{
+  for(const id of [169,110,114,537])for(const item of [1128,1534,1234]){
+    const {g,u,m,guide,press}=lane(id)
+    u.gold=5000
+    assert.ok(purchase(u,indexOf(item)))
+    u.jungle={tier:1}
+    if(id===114)u.slam=245
+    m.speed=0
+    m.x=id===537?51:53
+    const n=laneContacts(g,u,m,m.x-u.x).at[0]
+    g.time=240-(n+2)/30
+    const gold=id===114||id===537?36:73
+    m.hp=lastHitDamage(g,m)-1
+    const name=u.hero.name+' '+item
+    assert.equal(guide()?.gold,gold,name)
+    press()
+    for(let i=0;i<n;i++)g.tick(1/30)
+    assert.equal(m.hp>0,gold===73,name)
+    g.tick(1/30)
+    assert.equal(g.time,240)
+    assert.equal(g.fx.find(f=>f.lastHit)?.text,'+'+gold+'g',name)
+  }
 })

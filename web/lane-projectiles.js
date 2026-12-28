@@ -4,7 +4,7 @@ import {tapPosition} from './attack-reach.js'
 import {marchPreview,followShot} from './march-preview.js'
 import {chill} from './zhaojun.js'
 import {frozenBonus} from './common.js'
-import {adjustedDamage} from './strikes.js'
+import {adjustedDamage,weaponParts} from './strikes.js'
 import {defenseMultiplier} from './mitigation.js'
 import {towerHitScale} from './structures.js'
 import {homingWait} from './projectiles.js'
@@ -109,23 +109,35 @@ export function directShot(g,s,record,arrival){
 }
 
 function shotDamage(g,s,n,record){
-  const a=s.u
+  const a=s.u,roll=!s.secondary&&s.roll
   if(s.arrows){
     let tempest=bowStacks(g,s,n)
     for(const [i,arrow] of s.arrows.entries()){
       const secondary=s.secondary||i>0
-      record(n,arrow.damage,{secondary,tempest})
+      record(n,arrow.damage,{secondary,tempest,roll:i===s.arrows.length-1&&roll})
       if(!secondary&&a.weapons?.has(1159))tempest=gainTempest(tempest)
     }
   }else{
-    record(n,s.damage,{magic:s.ice,secondary:s.secondary})
+    record(n,s.damage,{magic:s.ice,secondary:s.secondary,roll})
   }
+}
+
+// Icicles share a roll. Only the first landed projectile may use it,
+// even when two contacts arrive together or the forecast repeats.
+export function releasedWeapon(a,m,at,roll,spent,apply){
+  if(roll.used||roll.life!==a.life||!a.hp||spent.has(roll))return
+  spent.add(roll)
+  const tempest=a.weapons?.has(1159)?gainTempest(tempestStacks(a,at)):undefined
+  weaponParts(a,m,at,(power,magic)=>{
+    if(power)apply(power,magic,tempest)
+  },roll.master)
 }
 
 // A shot at another soldier can clear an interceptor or trigger a blast.
 // Never return its damage to the HUD a second time.
 export function shotSchedule(g,team,bodies,eligible){
   const schedule=new Map()
+  let spent
   for(const [seq,s] of g.shots.entries()){
     const a=s.u,m=s.v
     if(s.thunder||s.done||s.meleeAt!=null||a.team!==team||a.retired||s.life!==m.life||m.kind!=='minion'||
@@ -134,7 +146,7 @@ export function shotSchedule(g,team,bodies,eligible){
     if(!committed(s))continue
     const b=bodies.get(m)
     if(!schedule.has(1))schedule.set(1,[])
-    schedule.get(1).push({seq,s,b,source:g,follow:followShot(s,b)})
+    schedule.get(1).push({seq,s,b,source:g,follow:followShot(s,b),spent:s.roll&&(spent??=new Set())})
   }
   return schedule
 }
@@ -153,15 +165,20 @@ export function advanceLaneShots(g,schedule,tick,at,clock){
       schedule.get(tick+1).push(entry)
     }else if(result==='hit'){
       const {s,b}=entry
-      shotDamage(entry.source,s,tick,(_,power,options)=>land(s.u,s.v,b,power,options))
+      shotDamage(entry.source,s,tick,(_,power,options)=>{
+        if(land(s.u,s.v,b,power,options)&&options.roll&&b.hp)
+          releasedWeapon(s.u,s.v,at,options.roll,entry.spent,(power,magic,tempest)=>
+            land(s.u,s.v,b,power,{magic,secondary:true,tempest}))
+      })
     }
   }
   function land(a,m,b,power,{magic,secondary,tempest}){
     if(!b.hp||b.invulnerable>at||b.untargetableUntil>at||!magic&&b.immune>at)return
     const factor=a.kind==='tower'?towerHitScale(m):a.kind==='base'?1:defenseMultiplier(a,b,at,magic,secondary)
-    const damage=adjustedDamage(g,a,m,power,b.hp,tempest)+frozenBonus(a,b,at)
+    const damage=adjustedDamage({time:at,paths:g.paths},a,m,power,b.hp,tempest)+frozenBonus(a,b,at)
     b.hp=Math.max(0,b.hp-damage*factor)
-    if(magic&&a.hero?.id===152)chill(a,b,at)
+    if(magic&&!secondary&&a.hero?.id===152)chill(a,b,at)
     if(!b.hp)clock?.explode(b,'homing')
+    return true
   }
 }

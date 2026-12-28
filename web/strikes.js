@@ -1,3 +1,4 @@
+import {jungleDamageEnd} from './farming.js'
 import {skyReduction,maimUntil,maimReduction} from './sky.js'
 import {invading,junglePenalty} from './jungle-guard.js'
 import {starReduction} from './starburn.js'
@@ -77,7 +78,7 @@ export function adjustedDamage(g,u,v,damage,hp=v.hp,tempest,point){
   const t=g.time
   if(u.kind==='minion'&&v.kind==='minion'&&!u.vanguard&&!v.vanguard)
     damage*=(u.siege?1.5:1.2)*(u.earlyWave?1.1:1)
-  if(u.jungle&&v.kind==='minion'&&t<600)damage*=.75
+  if(u.jungle&&v.kind==='minion'&&t<jungleDamageEnd)damage*=.75
   if(u.weapons?.has(1138)&&hp<v.max*.5)damage*=1.3
   damage*=1+tempestBonus(u,t,tempest)
   damage*=1+fearless(u,t)
@@ -120,13 +121,17 @@ export function forecastDamage(g,v,u,hp,{between,defender=v,at,delay=0,hits}={})
   // below half HP for Siege Breaker and add a Tempest stack before the
   // weapon damage or remaining hits. Never modify a live unit to preview.
   const timeAt=i=>at?advanceTime(t,(at[i]+delay)/tickRate):t
-  let time=timeAt(0),damage=0,tempest=tempestStacks(u,time)
-  function apply(power,magic,secondary,pure){
+  let time=timeAt(0),damage=0,tempest=tempestStacks(u,time),finish
+  function apply(power,magic,secondary,pure,part,queuedAt){
     if(!power)return
-    if(pure){damage+=power;return}
-    const adjusted=adjustedDamage(g,u,v,power,hp-damage,tempest)
-    // Captivate and Prison can expire between consecutive icicles.
-    damage+=(adjusted+frozenBonus(u,defender,time))*defenseMultiplier(u,defender,time,magic,secondary)
+    const contact=queuedAt??time
+    if(pure)damage+=power
+    else{
+      const adjusted=adjustedDamage({time:contact,paths:g.paths},u,v,power,hp-damage,tempest)
+      // Captivate and Prison can expire between consecutive icicles.
+      damage+=(adjusted+frozenBonus(u,defender,contact))*defenseMultiplier(u,defender,contact,magic,secondary)
+    }
+    if(damage>=hp)finish??=contact
   }
   function begin(i){
     if(!hits)time=timeAt(i)
@@ -148,8 +153,20 @@ export function forecastDamage(g,v,u,hp,{between,defender=v,at,delay=0,hits}={})
       const power=hit.wildfire?hit.power*(2-(hp-damage)/v.max):hit.power
       apply(power,hit.magic,hit.secondary,hit.pure)
     }
-  }else attackParts(g,u,v,hp,apply,begin,()=>{tempest=gainTempest(tempest)},{timeAt})
-  return {hp,damage}
+  }else attackParts(g,u,v,hp,apply,begin,()=>{tempest=gainTempest(tempest)},{timeAt:at?timeAt:undefined})
+  return {hp,damage,finish}
+}
+
+// Weapon effects land after every shaft of the primary projectile.
+// Resolve them separately so each one sees the remaining HP.
+export function weaponParts(u,v,t,apply,master){
+  const w=weaponDamage(u,v,t,master)
+  apply(w.scar,false,true)
+  apply(w.physical-w.scar,false,true)
+  apply(w.sorcery,true,true)
+  apply(w.excalibur,true,true)
+  apply(w.spark-w.chain,true,true)
+  apply(w.chain,true,true)
 }
 
 // A single contact can deliver several damage components. Keep their
@@ -171,30 +188,30 @@ export function attackParts(g,u,v,hp,apply,begin,gain,{weapon=true,powerOverride
     // A bow burst resolves its three shafts before its single item trigger.
     if(arrows)for(let i=1;i<arrows.length;i++)apply(arrows[i].damage,false,true,false,'shaft')
     const gearTime=timeAt?timeAt(i):t
-    if(!i&&weapon&&hasWeaponEffects(u)){
-      const w=weaponDamage(u,v,gearTime)
-      apply(w.scar,false,true)
-      apply(w.physical-w.scar,false,true)
-      apply(w.sorcery,true,true)
-      apply(w.excalibur,true,true)
-      apply(w.spark-w.chain,true,true)
-      apply(w.chain,true,true)
-    }
+    if(!i&&weapon&&hasWeaponEffects(u))weaponParts(u,v,gearTime,apply)
     // A weapon roll is shared by the swing. Frostbite and Dragon’s
     // Rage check each primary hit, including later icicles and spears.
     if(!primary||!spent||!survived)return
+    // Match.tick drains the queue after Overcharge and close punches
+    // but before ordinary projectiles. Other zero-delay item hits
+    // therefore resolve one tick after the attack that armed them.
+    function follow(power,magic){
+      const early=id===114&&u.slam>t||id===537&&inPunchRange(u,v,t)
+      const queuedAt=timeAt&&v.kind==='minion'&&!early?advanceTime(gearTime,1/tickRate):undefined
+      apply(power,magic,true,undefined,undefined,queuedAt)
+    }
     const pool=v.buff||v.kind==='minion'?'farm':'divine'
     if(!spent[pool]){
       const amount=dragonDamage(u,v,gearTime)
-      if(amount){spent[pool]=true;apply(amount,false,true)}
+      if(amount){spent[pool]=true;follow(amount,false)}
     }
     if(!spent.frost){
       const physical=frostbiteDamage(u,gearTime)
       const amount=physical||frozenBreathDamage(u,gearTime)
-      if(amount){spent.frost=true;apply(amount,!physical,true)}
+      if(amount){spent.frost=true;follow(amount,!physical)}
     }
     // Overcharge and Storm and Stress also count as skill hits.
-    if(!i&&(id===114&&u.slam>t||id===117&&u.hammer>t))apply(echoDamage(u,gearTime),true,true)
+    if(!i&&(id===114&&u.slam>t||id===117&&u.hammer>t))follow(echoDamage(u,gearTime),true)
   }
   if(powerOverride!=null)hit(powerOverride)
   else prediction(g,v,u,t,id,hit,apply,hp)
