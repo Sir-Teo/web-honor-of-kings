@@ -83,7 +83,7 @@ function pierceHit(g,p,v,wait,delay=wait(g,p,v)){
 }
 
 // Match.tick resolves attached daggers before new throws, then queued
-// fields and fuses, Fan, Wish, Judgment, Feathers, Fire, Daji, notes, time shots, Strafe, bombs and Oak Bolt.
+// fields and fuses, Fan, Wish, Judgment, Feathers, Fire, Daji, notes, time shots, Strafe, rockets, bombs, Oak Bolt and Sun Arrow.
 // Read only committed sites. A future Air Support roll has no site yet.
 export function huntContacts(g,u,v,horizon,homing=[]){
   const hits=[],still=stationaryCamp(g,u,v)
@@ -95,7 +95,7 @@ export function huntContacts(g,u,v,horizon,homing=[]){
   }
   if(!still&&(!v.wild||!v.aggro?.hp||v.aggro.team!==u.team)){
     campWaves(g,u,v,horizon,hits,hits,homing)
-    return hits.sort((a,b)=>a.at-b.at)
+    return hits.sort((a,b)=>a.at-b.at||(a.phase??0)-(b.phase??0))
   }
   const follows=p=>allied(p.u)&&(still||v.aggro===p.u&&v.wild.pack.some(m=>m!==v&&p.seen.has(m)))
   for(const p of g.daggers){
@@ -148,7 +148,7 @@ export function huntContacts(g,u,v,horizon,homing=[]){
     if(b.at>horizon+1e-8||!allied(b.u)||b.kind!=='grenade'&&b.kind!=='air')continue
     const at=impactTime(g.time,b.at-g.time)
     if(enemyDistance(b.u,v,b.center,bombRadius(b.kind),at)<0)continue
-    hits.push({u:b.u,at,power:b.damage,magic:false,name:b.kind==='air'?'Air Support':'Grenade'})
+    hits.push({u:b.u,at,power:b.damage,magic:false,phase:2,name:b.kind==='air'?'Air Support':'Grenade'})
   }
   for(const p of g.oakBolts){
     if(!follows(p)||!inSight(g,p,u.team,u))continue
@@ -158,9 +158,9 @@ export function huntContacts(g,u,v,horizon,homing=[]){
     if(at==null||at>horizon||p.u.fury>at)continue
     // Display the current visible path. A bot can only bank a kill
     // that survives even the largest possible piercing penalty.
-    hits.push({u:p.u,at,power:hit.power,minimum:p.damage*oakScale(Infinity),magic:false,name:'Oak Bolt'})
+    hits.push({u:p.u,at,power:hit.power,minimum:p.damage*oakScale(Infinity),magic:false,phase:3,name:'Oak Bolt'})
   }
   // A queued bounce competes with existing ground fields in registration
   // order. New links follow those jobs. All other ties retain phase order.
-  return hits.sort((a,b)=>a.at-b.at||(a.order!=null&&b.order!=null?a.order-b.order:0))
+  return hits.sort((a,b)=>a.at-b.at||(a.phase??0)-(b.phase??0)||(a.order!=null&&b.order!=null?a.order-b.order:0))
 }

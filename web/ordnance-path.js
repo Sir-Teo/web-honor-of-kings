@@ -1,17 +1,19 @@
-import {impactTime} from './match-clock.js'
+import {travel} from './nav.js'
+import {shroudGuardEnd} from './wukong.js'
+import {impactTime,tickRate} from './match-clock.js'
 import {stridePositions} from './stride.js'
 import {enemyDistance} from './targeting.js'
 import {bombRadius,slowOrdnance} from './luban.js'
 import {projectSequence} from './team-aid.js'
 import {farmHits} from './counter-contacts.js'
-import {curtainReady} from './weapons.js'
+import {curtainReady,darkCurtain} from './weapons.js'
 
 // Only registered drops can change a runner's pace. On ties the scout
 // searches before damage, then shells land in registration order.
-export function dropsBefore(g,at=Infinity){
+export function dropsBefore(g,at=Infinity,team){
   const drops=[]
   for(const b of g.bombs??[]){
-    if(b.u!==g.player)continue
+    if(team==null?b.u!==g.player:b.u.team!==team||b.u.retired)continue
     const time=impactTime(g.time,b.at-g.time)
     if(time<at)drops.push({b,time})
   }
@@ -25,7 +27,7 @@ export function projectDrop(g,e,p,{b,time},hits){
   const guarded=e.teleportGuards||g.practice?.guard.has(e)
   const hit={at:time,u:b.u,ordnance:b.kind,rank:b.rank,power:guarded?0:b.damage,spell:true,slowAfterDamage:true}
   hits.push(hit)
-  const events=e.hero?projectSequence(g,e,hits,e,g.player.team):farmHits(g,e,hits)
+  const events=e.hero?projectSequence(g,e,hits,e,b.u.team):farmHits(g,e,hits)
   const last=events.at(-1)
   if(last?.hit===hit)return last
 }
@@ -67,4 +69,39 @@ export function ordnancePath(g,at){
     return speed
   }):e=>e
   return e=>candidate(g,e,at,drops,position,runners)
+}
+
+// The shove can send a hero out of a marked shell or into another.
+// Only a shell that actually connects can change the interception.
+export function applyDrop(g,body,drop){
+  if(!body.hp||body.invulnerable>drop.time)return
+  const e=body.target
+  const event=projectDrop(g,e,body,drop,body.prior??=[])
+  if(!event)return
+  if(event.blocked==='Shroud'){
+    body.spent=true
+    body.invulnerable=shroudGuardEnd(drop.time)
+  }
+  if(event.blocked)return
+  if(!e.teleportGuards&&!g.practice?.guard.has(e))body.recall=0
+  if(!event.hp){
+    if(!curtainReady(e,drop.time)){body.hp=0;return}
+    const copy=Object.create(e)
+    darkCurtain(copy,drop.time)
+    body.invulnerable=copy.invulnerable
+    body.hp=1
+    return
+  }
+  body.runner=slowedRunner(e,drop,event,body.runner)
+}
+
+export function walkAfterDrop(g,body,path,time){
+  let speed=path.speed
+  if(body.runner){
+    // A bank slide may already have reduced the measured approach.
+    // Preserve that fraction as the bomb changes the walking speed.
+    const base=g.walkSpeed(body.target,path.dir,g.time)
+    if(base>0)speed*=g.walkSpeed(body.runner,path.dir,time)/base
+  }
+  travel(body,path.dir,speed/tickRate)
 }

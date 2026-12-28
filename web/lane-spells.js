@@ -1,10 +1,12 @@
+import {globalSplashes,pendingGlobal} from './global-splash.js'
+import {sunSlow} from './hou-yi.js'
 import {screenArrow} from './volley-impact.js'
 import {beamForecast,channeling} from './beam-forecast.js'
 import {releasedJudgment,judgmentZones,forecastJudgment} from './judgment-forecast.js'
 import {pendingThunder,thunderZones,thunderFlight} from './thunder-flight.js'
 import {inSight} from './vision.js'
 import {sweepFeather,featherBack,releasedArrow,arrowRadius,advanceArrow} from './garuda.js'
-import {advanceStrafeRound,barrageShape} from './luban.js'
+import {advanceStrafeRound,barrageShape,rocketBonus} from './luban.js'
 import {advanceOakBolts} from './consort-yu.js'
 import {oakPath} from './yu-timing.js'
 import {advanceDaji,captivate,charmDuration,repeatHeart} from './daji.js'
@@ -53,7 +55,7 @@ export function pendingLaneSpells(g,team,m){
     g.feathers.some(p=>releasedFeather(g,p,team))||g.strafes.some(p=>friendly(p,team))||
     g.dajiShots.some(p=>releasedDaji(p,team))||g.oakBolts.some(p=>friendly(p,team))||
     attached(m,team)||g.daggers.some(p=>releasedShot(p,team))||
-    g.notes.some(n=>releasedNote(g,n,team))||pendingTime(g,team)||pendingBlasts(g,team)||pendingPulses(g,team)
+    g.notes.some(n=>releasedNote(g,n,team))||pendingGlobal(g,team)||pendingTime(g,team)||pendingBlasts(g,team)||pendingPulses(g,team)
 }
 
 // Trace the whole visible group once per HUD draw. An earlier contact
@@ -93,6 +95,8 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   const pulseAim=aim?.slot!=null
   const blessing=aim?.kind==='blessing'?aim:null
   if(blessing)zones.push(blessing)
+  const splashes=globalSplashes(g,team,advanceTime(g.time,seconds),aim?.hidden)
+  zones.push(...splashes)
   const blasts=laneBlasts(g,team,seconds,zones,pulseAim||blessing?undefined:aim)
   const pulses=lanePulses(g,team,seconds,zones,pulseAim?aim:undefined)
   const include=(center,radius)=>zones.push({center,radius})
@@ -124,7 +128,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     return units.filter(e=>enemyDistance(a,e,p,r,this.time)>=0)
   }}
   let tick
-  function hit(a,b,power,kind,{stun=0,burn=0,point=a,magic=true,basic=false,secondary=false,burst=false,freeze=false,mark,spell,seq,landing}={}){
+  function hit(a,b,power,kind,{stun=0,burn=0,point=a,magic=true,basic=false,secondary=false,burst=false,freeze=false,mark,spell,seq,rocketRank,landing}={}){
     const at=frame.time,m=b.original
     if(b.invulnerable>at)return false
     if(!burst&&!basic&&!secondary&&b.shroud>at){
@@ -133,19 +137,33 @@ export function laneSpellContacts(g,team,limit,previews,aim){
       return false
     }
     // Physical immunity prevents grenade damage but leaves the slow.
-    if(!magic&&b.immune>at)return true
+    const immune=!magic&&b.immune>at
+    if(immune&&rocketRank==null)return true
     if(m.kind==='minion'&&!m.teleportGuards&&!g.practice?.guard.has(m)){
       if(stun&&!(b.indomitable>at))b.stun=Math.max(b.stun,advanceTime(at,stun*controlDuration(b,at)))
       if(burn)power+=addBurning(b,at,burn)
       const bonus=frozenBonus(a,b,at)
-      b.hp=Math.max(0,b.hp-minionSpellDamage(g,a,b,power,at,magic,b.hp,point,bonus))
+      const missing=b.max-b.hp
+      if(!immune)b.hp=Math.max(0,b.hp-minionSpellDamage(g,a,b,power,at,magic,b.hp,point,bonus))
+      if(rocketRank!=null&&missing>0&&b.hp)
+        b.hp=Math.max(0,b.hp-minionSpellDamage(g,a,b,rocketBonus(rocketRank,missing),at,true,b.hp,point,bonus))
       if(spell&&b.hp)captivate(b,at,spell.reduction)
       if(freeze)freezePrison(frame,b)
       if(!contacts.has(m))contacts.set(m,[])
-      contacts.get(m).push({a,tick,kind,power,point,magic,secondary,mark,spell,seq,landing,freezeEnd:freeze?b.frozen:undefined})
+      contacts.get(m).push({a,tick,kind,power,point,magic,secondary,mark,spell,seq,rocketRank,landing,freezeEnd:freeze?b.frozen:undefined})
       if(!b.hp)clock?.explode(b,kind)
     }
     return true
+  }
+  function splash(rocket){
+    while(splashes[0]?.at<=frame.time+1e-8&&splashes[0].rocket===rocket){
+      const z=splashes.shift()
+      for(const b of frame.enemies(z.u,z.radius,z.center)){
+        if(b.kind!=='minion')continue
+        const landed=hit(z.u,b,z.power,rocket?'rocket':'sunArrow',{magic:false,rocketRank:rocket?z.rank:undefined})
+        if(landed&&!rocket)sunSlow(frame,b,.3+.15*z.rank,1)
+      }
+    }
   }
   const marked=units.filter(due)
   // Only copy released throws. Keep seen units and strike callbacks
@@ -177,13 +195,13 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     strike:b=>hit(p.u,b,p.damage,'feather',{basic:true})}:{...p})
   let strafes=rounds.map(p=>({...p,seen:visits(p.seen)}))
   const strafeHit=(_,a,b,roll,power)=>hit(a,b,power,'strafe',{basic:true,magic:false})
-  const trackShots=blessing||thunder||darts.length||strafes.length||bolts.length||frame.dajiShots.length||
+  const trackShots=splashes.length||blessing||thunder||darts.length||strafes.length||bolts.length||frame.dajiShots.length||
     marked.length||daggers.length||pulses||blasts||notes.length||orbs.length||plan?.shots.length||plan?.carriers.length
   const schedule=trackShots&&g.shots.length?shotSchedule(g,team,bodies):null
   const clock=plan&&timeFlight(plan,frame,bodies,hit,schedule)
   const chain=notes.length?noteFlight(g,notes,bodies,frame,hit):null
   const fields=winds.map(w=>({w,seen:visits(w.struck),last:impactTime(g.time,w.lastScan-g.time)}))
-  const lastField=Math.max(blessing?.at??0,...marked.map(b=>b.dagger.until),pulses?.last??0,blasts?.last??0,...fields.map(f=>f.last))
+  const lastField=Math.max(splashes.at(-1)?.at??0,blessing?.at??0,...marked.map(b=>b.dagger.until),pulses?.last??0,blasts?.last??0,...fields.map(f=>f.last))
   const throws=fans.map(a=>copyFan(g,frame,a,bodies,(caster,b,power)=>
     hit(a,b,power,'fan',{point:{x:caster.x,y:caster.y}})))
   const fireHit=p=>(b,m,stun,slow,pure,power)=>hit(p.u,b,power,'fire',{stun,burn:p.burn})
@@ -235,8 +253,10 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     chain?.advance()
     clock?.advance()
     if(strafes.length)strafes=strafes.filter(p=>advanceStrafeRound(frame,p,strafeHit))
+    splash(true)
     blasts?.resolve(frame,hit,blasts.bombs)
     if(frame.oakBolts.length)advanceOakBolts(frame)
+    splash(false)
     thunder?.fly(schedule,tick)
     if(schedule)advanceLaneShots(g,schedule,tick,frame.time,clock)
   }

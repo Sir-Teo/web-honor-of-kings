@@ -1,3 +1,4 @@
+import {rocketBonus} from './luban.js'
 import {huntContacts,stationaryCamp,uncertainBasic} from './hunt-fields.js'
 import {captivate,repeatHeart} from './daji.js'
 import {freezeDuration,freezePrison} from './zhaojun.js'
@@ -143,6 +144,9 @@ function opening(g,u,v,lethal){
         volleys.add(p.struck)
       }
       scene.hurt(a,target,power,magic,false,hit.secondary)
+      const landed=target.hp<before
+      if(target.hp&&hit.global?.rocket&&before<target.max)
+        scene.hurt(a,target,rocketBonus(hit.global.rank,target.max-before),true,false,true)
       if(!target.hp)return {at,reason:name+' KO'}
       if(hit.campReset)reset=true
       if(hit.judgment?.x!=null){
@@ -150,7 +154,7 @@ function opening(g,u,v,lethal){
         displaced=true
       }
       if(p)captivate(target,at,p.reduction)
-      if(!hit.secondary&&target.hp<before){
+      if(!hit.secondary&&landed){
         if(a.jungle)startHunt(scene,a,target)
         if(basic)crimsonHit(a,target,at)
       }
@@ -203,7 +207,7 @@ function opening(g,u,v,lethal){
     if(contacts.length&&!v.boss&&!v.sideObjective&&target.aggro&&dist(v,target.aggro)>v.range)
       for(let i=contacts.length-1;i>=0;i--){
         const hit=contacts[i]
-        if(!hit.mark&&!hit.daji&&!hit.qiao&&!hit.arrow&&!hit.fire&&!hit.judgment&&!hit.note&&!hit.timeSpell&&!hit.secondary)contacts.splice(i,1)
+        if(!hit.mark&&!hit.global&&!hit.daji&&!hit.qiao&&!hit.arrow&&!hit.fire&&!hit.judgment&&!hit.note&&!hit.timeSpell&&!hit.secondary)contacts.splice(i,1)
       }
   }
 }

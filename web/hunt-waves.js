@@ -1,3 +1,6 @@
+import {globalSplashes} from './global-splash.js'
+import {sunSlow} from './hou-yi.js'
+import {rocketBonus} from './luban.js'
 import {screenArrow} from './volley-impact.js'
 import {releasedArrow,arrowRadius,advanceArrow} from './garuda.js'
 import {beamForecast,channeling} from './beam-forecast.js'
@@ -33,7 +36,8 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
   const hasTime=g.timeShots.length||g.timeFields.length||g.bombUntil>g.time
   const hasBeam=g.heroes.some(a=>channeling(a,u.team,g.time))
   const hasArrows=g.feathers.some(p=>releasedArrow(p,u.team,g.time))
-  if(!hasArrows&&!hasBeam&&!lightning&&!g.judgments.length&&!g.notes.length&&!hasTime&&!hasQiao&&!g.dajiShots.length&&!g.fireballs.length&&!g.cinders.length)return
+  let splashes=globalSplashes(g,u.team,horizon)
+  if(!splashes.length&&!hasArrows&&!hasBeam&&!lightning&&!g.judgments.length&&!g.notes.length&&!hasTime&&!hasQiao&&!g.dajiShots.length&&!g.fireballs.length&&!g.cinders.length)return
   const pack=v.wild?.pack??[v]
   const zones=[],seconds=horizon-g.time
   const travel=e=>e.kind==='minion'?seconds*(e.flight?flightSpeed:vanguardSpeed):e.buff?seconds*(e.speed||0):0
@@ -47,6 +51,8 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
     zones.push({center,radius})
     return true
   }
+  splashes=splashes.filter(z=>pack.some(m=>dist(m,z.center)<=z.radius+travel(m)+1e-8))
+  zones.push(...splashes)
   let arrows=hasArrows?g.feathers.filter(p=>releasedArrow(p,u.team,g.time)&&include(p,arrowRadius(p))).map(p=>({...p})):[]
   const flames=g.fireballs.filter(p=>p.launched&&include(p,Math.hypot(p.left+p.front,p.width)+
     (p.slot?cinderPath.radius+drift:0)))
@@ -56,7 +62,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
   const beam=hasBeam?beamForecast(g,u.team,seconds,include):null
   const orbs=judgmentZones(g,u.team,include)
   const notes=noteZones(g,u.team,seconds,include)
-  const relays=arrows.length>0||!!timePlan||notes.length>0||orbs.length>0
+  const relays=splashes.length>0||arrows.length>0||!!timePlan||notes.length>0||orbs.length>0
   const shots=g.dajiShots.filter(p=>!p.drawing&&p.u.team===u.team&&!p.u.retired&&
     (relays||(p.target?pack.includes(p.target):!p.struck.has(v)))&&inSight(g,p,u.team,u))
   if(!beam&&!shots.length&&!plan&&!flames.length&&!vortices.length&&!qiaoPlan&&!relays)return
@@ -70,7 +76,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
   const target=bodies.get(v)
   if(!target)return
   const members=[...bodies.values()]
-  const trackAggro=!!beam||arrows.length>0
+  const trackAggro=splashes.length>0||!!beam||arrows.length>0
   // Beams and arrows can reach past the leash. Keep the attack history
   // private, including the timestamps drawAggro updates in place.
   if(trackAggro)for(const [original,m] of bodies){
@@ -256,7 +262,24 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
     }else if(landed)damageOther(a,m,p.damage,p.scatter?'burst':'volley')
     return false
   }
-  const pending=()=>arrows.length||sim.dajiShots.length||sim.fireballs.length||sim.cinders.length||
+  function splash(z){
+    const at=sim.time,a=z.u
+    for(const m of units){
+      if(m.invulnerable>at||enemyDistance(a,m,z.center,z.radius,at)<0)continue
+      const missing=m.max-m.hp
+      const landed=spellLands(m,a,0,at)
+      if(m===target){
+        if(!(a.fury>at)&&!m.teleportGuards&&!guarded?.has(m))
+          hits.push({u:a,at,power:z.power,magic:false,conditional:true,global:z,
+            phase:z.rocket?1:4,name:z.rocket?'Shark Cannon':'Sun Arrow'})
+      }else if(landed){
+        damageOther(a,m,z.power,'splash',a,false)
+        if(missing>0&&z.rocket&&m.hp)damageOther(a,m,rocketBonus(z.rank,missing),'splash')
+      }
+      if(landed&&!z.rocket)sunSlow(sim,m,.3+.15*z.rank,1)
+    }
+  }
+  const pending=()=>splashes.length||arrows.length||sim.dajiShots.length||sim.fireballs.length||sim.cinders.length||
     beam?.pending()||qiao?.pending()||orbs.length||chain?.flights.length||clock?.pending()||thunder?.pending()
   for(let n=1;pending();n++){
     sim.time=advanceTime(g.time,n*dt)
@@ -276,6 +299,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
     if(sim.dajiShots.length)advanceDaji(sim,dt)
     chain?.advance()
     clock?.advance()
+    while(splashes[0]?.at<=sim.time+1e-8)splash(splashes.shift())
     thunder?.fly(schedule,n)
     if(schedule.has(n)){
       advanceLaneShots(sim,schedule,n,sim.time,clock)

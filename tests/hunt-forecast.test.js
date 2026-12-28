@@ -2088,3 +2088,86 @@ test('simultaneous Burst arrows spend a hero shield only once before reaching th
     assert.ok(Math.abs(v.hp-(hint.remaining??1630))<1e-7)
   }
 })
+
+function castGlobal(id,distance=6){
+  const setup=scene(),{g,u,v,step}=setup
+  const a=Object.assign(g.heroes[1],g.makeHero(heroes.find(h=>h.id===id),u.team,1),
+    {x:v.x-distance,y:v.y,ranks:[1,1,1]})
+  Object.assign(v,{hp:1630,aggro:null})
+  const blocker=Object.assign(g.heroes[5],{x:v.x,y:v.y,hp:5000,revealed:270})
+  assert.ok(g.cast(a,id===112?1:2,{x:1,y:0}))
+  step(id===112?5:8)
+  return {...setup,a,blocker}
+}
+
+for(const [id,name,ticks] of [[112,'Shark Cannon',5],[169,'Sun Arrow',8]]){
+  test(name+' opens Smite on the visible hero impact, with no change to the flight or camp',()=>{
+    const {g,u,v,blocker,step,cue,preview}=castGlobal(id)
+    assert.equal(cue().text,'30 HP to Smite')
+    step()
+    const state=()=>[g.seed,v.hp,v.aggro,v.hunters,v.sunSlow,blocker.hp,
+      [...g.rockets,...g.sunArrows].map(p=>[p.x,p.y,p.travel])]
+    const before=state(),hint=cue()
+    assert.equal(hint.reason,name+' → Smite')
+    assert.equal(hint.at,advanceTime(g.time,ticks/30))
+    assert.equal(huntContacts(g,u,v,hint.at-.001).length,0)
+    const hits=huntContacts(g,u,v,hint.at)
+    assert.equal(hits.length,1)
+    assert.ok(hits[0].conditional)
+    assert.deepEqual(cue(),hint)
+    assert.deepEqual(state(),before)
+    v.hp=10
+    assert.equal(cue().reason,name+' KO')
+    v.hp=1630
+    step(ticks-1)
+    assert.equal(preview().lethal,false)
+    assert.equal(cue().text,name+' → Smite · 0.03s')
+    step()
+    assert.ok(Math.abs(v.hp-hint.remaining)<1e-7)
+    assert.equal(cue().text,'Smite now')
+  })
+
+  test(name+' needs a visible intercept and respects independent protection on the monster',()=>{
+    const {g,v,step,cue,blocker}=castGlobal(id)
+    step()
+    const concealed=g.concealed.bind(g)
+    g.concealed=(e,t)=>e===blocker||concealed(e,t)
+    assert.equal(cue().text,'30 HP to Smite')
+    g.concealed=concealed
+    blocker.y+=4
+    assert.equal(cue().text,'30 HP to Smite')
+    blocker.y=v.y
+    blocker.invulnerable=g.time+1
+    assert.equal(cue().text,'30 HP to Smite')
+    blocker.invulnerable=0
+    blocker.shroud=g.time+1
+    v.shroud=g.time+1
+    assert.equal(cue().text,'30 HP to Smite')
+    assert.equal(v.shroud,g.time+1)
+    v.shroud=0
+    const hint=cue()
+    assert.equal(hint.reason,name+' → Smite')
+    assert.equal(blocker.shroud,g.time+1)
+    step(ticks)
+    assert.equal(blocker.shroud,0)
+    assert.ok(Math.abs(v.hp-hint.remaining)<1e-7)
+  })
+
+  test(name+' cannot promise a secure after a leash reset but can predict a killing blow',()=>{
+    for(const hold of [false,true]){
+      const {g,u,v,step,cue}=castGlobal(id,12.25)
+      step(6) // Inside the half-second KO warning window for either projectile.
+      if(hold)drawAggro(v,u,g.time)
+      const threat=v.threat&&new Map(Array.from(v.threat,([a,r])=>[a,{...r}]))
+      v.hp=10
+      const ko=cue()
+      assert.equal(ko.reason,name+' KO')
+      v.hp=1630
+      if(hold)assert.equal(cue().reason,name+' → Smite')
+      else assert.equal(cue().text,'30 HP to Smite')
+      assert.deepEqual(v.threat,threat)
+      step(Math.round((ko.at-g.time)*30))
+      assert.equal(v.hp===v.max,!hold)
+    }
+  })
+}

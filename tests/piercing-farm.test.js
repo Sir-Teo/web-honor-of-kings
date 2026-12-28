@@ -2199,3 +2199,102 @@ test('a hero can screen the second Volley arrow only if the first leaves them al
     assert.equal(m.hp,survive?36:0)
   }
 })
+
+function globalLane(id){
+  const setup=scene(id),{g,a,m,step}=setup
+  a.ranks=[1,1,1]
+  setup.other.x=48 // Keep the alternative outside the launch knockback.
+  const blocker=Object.assign(g.heroes[5],{x:m.x,y:m.y,hp:5000,revealed:270})
+  assert.ok(g.cast(a,id===112?1:2,{x:1,y:0}))
+  step(id===112?5:8)
+  return {...setup,blocker}
+}
+
+for(const [id,name,ticks] of [[112,'Shark Cannon',5],[169,'Sun Arrow',8]]){
+  test(name+' redirects Last Hit only after release, and only when a hero will trigger the blast',()=>{
+    const {g,u,m,other,step,blocker}=globalLane(id)
+    g.input.attackMode='minion'
+    assert.equal(lastHitGuide(g)?.unit,m)
+    step()
+    const seed=g.seed
+    assert.equal(lastHitGuide(g)?.unit,other)
+    assert.equal(g.attackTarget(),other)
+    assert.equal(lanePlan(g,u,m).target,other)
+    g.input.hover=m
+    assert.equal(g.attackTarget(),m)
+    g.input.hover=null
+    blocker.y+=4
+    assert.equal(lastHitGuide(g)?.unit,m)
+    blocker.y=m.y
+    assert.equal(g.seed,seed)
+    step(ticks-1)
+    assert.equal(m.hp,36)
+    step()
+    assert.equal(m.hp,0)
+    assert.equal(other.hp,60)
+  })
+
+  test(name+' accounts for armor, physical immunity and missing HP before the explosion',()=>{
+    for(const [hp,immune] of [[5000,0],[1200,0],[1200,5]]){
+      const {g,u,m,step,forecast}=globalLane(id)
+      Object.assign(m,{hp,immune})
+      step()
+      const expected=forecast().hp
+      assert.equal(expected<hp,!immune||id===112)
+      assert.equal(laneSpellContacts(g,u.team,ticks-1).has(m),false)
+      assert.equal(m.hp,hp)
+      step(ticks)
+      assert.ok(Math.abs(expected-m.hp)<1e-7)
+      if(id===169)assert.ok(m.sunSlow>g.time)
+    }
+  })
+
+  test(name+' follows recent visible steps out of the collision box, without reading an enemy order',()=>{
+    const {g,m,step,forecast,blocker}=globalLane(id)
+    m.hp=1200
+    step()
+    blocker.y+=1.4
+    assert.ok(forecast().hp<m.hp)
+    blocker.observed={x:blocker.x,y:blocker.y,at:g.time,life:blocker.life,dx:0,dy:1,speed:6}
+    assert.equal(forecast().hp,m.hp)
+    blocker.observed.at-=1
+    assert.ok(forecast().hp<m.hp)
+  })
+}
+
+test('two rockets can share a tick, the second reaching a soldier only if the first clears the blocker',()=>{
+  for(const shield of [0,2000]){
+    const {g,u,m,step,forecast}=globalLane(112)
+    m.hp=1200
+    step()
+    const front=Object.assign(g.heroes[6],g.makeHero(hero(167),1,0),
+      {x:m.x-4,y:m.y,hp:1,shield,shieldUntil:g.time+1})
+    g.rockets.push({...g.rockets[0]})
+    assert.equal(laneSpellContacts(g,u.team,5).get(m)?.length??0,shield?0:1)
+    const expected=forecast().hp
+    assert.deepEqual([front.hp,front.shield],[1,shield])
+    step(5)
+    assert.equal(!!front.hp,!!shield)
+    assert.ok(Math.abs(expected-m.hp)<1e-7)
+  }
+})
+
+test('a bomb killing the interceptor on the impact tick lands after Shark Cannon and before Sun Arrow',()=>{
+  for(const id of [112,169]){
+    const {g,u,a,m,step,forecast,blocker}=globalLane(id)
+    m.hp=1200
+    step()
+    blocker.hp=1
+    const ticks=id===112?5:8
+    const center={x:m.x,y:m.y}
+    g.bombs.push({kind:'grenade',u:a,center,damage:50,rank:0,at:advanceTime(g.time,ticks/tickRate),
+      hit:(b,i,s,d,pure,power)=>g.hurt(a,b,power,false)})
+    const kinds=laneSpellContacts(g,u.team,ticks).get(m).map(hit=>hit.kind)
+    assert.deepEqual(kinds,id===112?['rocket','ordnance']:['ordnance'])
+    const expected=forecast().hp
+    assert.equal(blocker.hp,1)
+    step(ticks)
+    assert.ok(!blocker.hp)
+    assert.ok(Math.abs(expected-m.hp)<1e-7)
+  }
+})

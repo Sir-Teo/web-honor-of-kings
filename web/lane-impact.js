@@ -26,7 +26,7 @@ import {slamContact} from './liu-shan.js'
 import {fireDelay} from './ying-timing.js'
 import {spearCount,spearContact,spearHits} from './ying.js'
 import {iciclesReady} from './zhaojun.js'
-import {barrageReady,barrageRounds,strafeImpact} from './luban.js'
+import {barrageReady,barrageRounds,strafeImpact,rocketBonus} from './luban.js'
 import {adjustedDamage,lastHitDamage,forecastDamage} from './strikes.js'
 import {defenseMultiplier} from './mitigation.js'
 import {towerHitScale} from './structures.js'
@@ -88,8 +88,8 @@ export function laneContacts(g,u,m,d,t=g.time){
 }
 
 // Match.tick resolves each list in this order. Older shots win ties.
-const motion=0,queue=1,fan=2,wave=3,judgment=4,feather=5,fire=6,daji=7,note=8,timeShot=9,strafe=10,ordnance=11,oak=12,homing=13
-const spellOrder={sling:-1,echo:queue,wind:queue,fuse:queue,sun:queue,pulse:queue,beam:queue,fan,wave,judgment,feather,volley:feather,burst:feather,fire,daji,note,timeShot,strafe,ordnance,oak,homing}
+const motion=0,queue=1,fan=2,wave=3,judgment=4,feather=5,fire=6,daji=7,note=8,timeShot=9,strafe=10,rocket=11,ordnance=12,oak=13,sunArrow=14,homing=15
+const spellOrder={sling:-1,echo:queue,wind:queue,fuse:queue,sun:queue,pulse:queue,beam:queue,fan,wave,judgment,feather,volley:feather,burst:feather,fire,daji,note,timeShot,strafe,rocket,ordnance,oak,sunArrow,homing}
 function phase(u,contacts){
   if(!contacts.early)return homing
   switch(u.hero.id){
@@ -110,7 +110,7 @@ function project(g,u,m,at,shots,delay,windup=g){
   function incoming(i,hp){
     let total=0
     while(index<shots.length&&shots[index].tick<=at[i]+delay){
-      const {a,power,scale,tempest,magic,time,spell,point,advance,pure,freezeEnd,mark}=shots[index++]
+      const {a,power,scale,tempest,magic,time,spell,point,advance,pure,freezeEnd,mark,rocketRank}=shots[index++]
       if(pure){total+=power;continue}
       // Check the live 15% threshold after earlier allied fire and any
       // previous hits in our own burst. Executions bypass armor.
@@ -120,10 +120,17 @@ function project(g,u,m,at,shots,delay,windup=g){
       }
       // A dagger may detonate between shafts. Include earlier allied
       // and player damage in the missing-health term at this contact.
+      const missing=m.max-(hp-total)
       const amount=mark?slingBurst(mark,m.max,Math.max(0,hp-total)):power
       const factor=magic?defenseMultiplier(a,defender,time,true):scale
       const adjusted=adjustedDamage(point?{time,paths:g.paths}:g,a,m,amount,hp-total,tempest,point)
       total+=(adjusted+frozenBonus(a,defender,time))*factor
+      // Both parts land together. The bonus reads HP from before the
+      // physical hit, including any earlier shafts of our own attack.
+      if(rocketRank!=null&&missing>0&&total<hp){
+        const extra=adjustedDamage({time,paths:g.paths},a,m,rocketBonus(rocketRank,missing),hp-total,undefined,point)
+        total+=(extra+frozenBonus(a,defender,time))*defenseMultiplier(a,defender,time,true,true)
+      }
       if(freezeEnd)defender.frozen=freezeEnd
       if(spell)captivate(defender,time,spell.reduction)
     }
@@ -148,20 +155,21 @@ export function laneForecast(g,u,m,d,start=0,previews){
     windup.tickStart=windup.time-1/tickRate
   }
   let contacts,shots
-  function record(a,n,order,power,{magic=false,secondary=false,tempest,spell,point,advance,pure,freezeEnd,mark,seq=0}={}){
+  function record(a,n,order,power,{magic=false,secondary=false,tempest,spell,point,advance,pure,freezeEnd,mark,rocketRank,seq=0}={}){
     contacts??=laneContacts(windup,u,m,d)
     if(!contacts)return
     const tick=n+Number(order>phase(u,contacts))-start
     if(tick>contacts.at.at(-1)+(start?0:waitTicks))return
     const at=advanceTime(g.time,n/tickRate)
     // A dagger already attached to this life needs no new target lock.
-    if(m.invulnerable>at||!mark&&m.untargetableUntil>at||!magic&&!advance&&!pure&&m.immune>at)return
+    if(m.invulnerable>at||!mark&&m.untargetableUntil>at||rocketRank==null&&!magic&&!advance&&!pure&&m.immune>at)return
     // Daji may change magic resistance between contacts.
     let scale=1
-    if(a.kind==='tower')scale=towerHitScale(m)
+    if(rocketRank!=null&&m.immune>at)scale=0
+    else if(a.kind==='tower')scale=towerHitScale(m)
     else if(a.kind!=='base'&&!magic&&!pure)scale=defenseMultiplier(a,m,at,false,secondary)
     shots??=[]
-    shots.push({tick,n,order,seq,a,power,scale,tempest,magic,time:at,spell,point,advance,pure,freezeEnd,mark})
+    shots.push({tick,n,order,seq,a,power,scale,tempest,magic,time:at,spell,point,advance,pure,freezeEnd,mark,rocketRank})
   }
   function swing(s,seq){
     laneSwing(g,m,s,hit=>record(s.u,ticks(hit.at-g.time),homing,hit.power,{

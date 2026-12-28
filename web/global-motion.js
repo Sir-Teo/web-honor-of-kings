@@ -7,8 +7,7 @@ import {fieldDiagonal,flightRange,travel} from './nav.js'
 import {projectileStride} from './stride.js'
 import {shroudGuardEnd} from './wukong.js'
 import {dist} from './kits.js'
-import {dropsBefore,projectDrop,slowedRunner} from './ordnance-path.js'
-import {curtainReady,darkCurtain} from './weapons.js'
+import {dropsBefore,applyDrop,walkAfterDrop} from './ordnance-path.js'
 import {windows,sweepWindows,turn,margin,facing} from './aim-windows.js'
 import {flashLanding,flashTurn} from './common.js'
 import {drawing} from './flash-windup.js'
@@ -64,40 +63,6 @@ export function globalMotion(g,u,rocket,hidden,draw,shift=0){
     }
   }
   return plan
-}
-
-// The shove can send a hero out of a marked shell or into another.
-// Only a shell that actually connects can change the interception.
-function applyDrop(g,body,drop){
-  if(!body.hp||body.invulnerable>drop.time)return
-  const e=body.target
-  const event=projectDrop(g,e,body,drop,body.prior??=[])
-  if(!event)return
-  if(event.blocked==='Shroud'){
-    body.spent=true
-    body.invulnerable=shroudGuardEnd(drop.time)
-  }
-  if(event.blocked)return
-  if(!event.hp){
-    if(!curtainReady(e,drop.time)){body.hp=0;return}
-    const copy=Object.create(e)
-    darkCurtain(copy,drop.time)
-    body.invulnerable=copy.invulnerable
-    body.hp=1
-    return
-  }
-  body.runner=slowedRunner(e,drop,event,body.runner)
-}
-
-function walkAfterDrop(g,body,path,time){
-  let speed=path.speed
-  if(body.runner){
-    // A bank slide may already have reduced the measured approach.
-    // Preserve that fraction as the bomb changes the walking speed.
-    const base=g.walkSpeed(body.target,path.dir,g.time)
-    if(base>0)speed*=g.walkSpeed(body.runner,path.dir,time)/base
-  }
-  travel(body,path.dir,speed/tickRate)
 }
 
 // A push depends on the proposed heading and the victim's position at
