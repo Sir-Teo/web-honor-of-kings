@@ -206,7 +206,7 @@ function aidHits(g,h,capacity,heal){
 export function incomingFire(g,h,capacity,heal){
   const {hits,preferHeal}=capacity||heal?aidHits(g,h,capacity,heal):{hits:incomingHits(g,h)}
   if(!hits)return {damage:0,hpLoss:0,health:h.hp,remaining:h.hp+shieldTotal(h,g.time),last:g.time}
-  const fire=projectHits(g,h,hits)
+  const fire=simulateHits(g,h,hits,h.hp,h,{fluxAt:advanceTime(g.time,2)})
   if(preferHeal)fire.preferHeal=true
   return fire
 }
@@ -327,7 +327,7 @@ export function rescueForecast(g,h,capacity){
   return {absorbed,lethal:lethal&&!backup,saves:!lethal&&!before.health&&!backup}
 }
 
-function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer}={}){
+function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer,fluxAt}={}){
   const t=g.time
   // A shield expiring between two shots can absorb the first but not the
   // second. Spend local copies in the same order as Match.hurt.
@@ -401,6 +401,10 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer}={}){
       if(refill<at)storm[0]=stormCapacity(h,refill)
       refill=advanceTime(at,shieldDelay)
     }
+    if((healing||fluxAt)&&u===g.storm){
+      if(defender===h)defender=Object.create(h)
+      defender.wounded=at+5
+    }
     if(!amount){
       if(healing)healing.interrupt(u,0,at)
       return
@@ -424,7 +428,19 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer}={}){
     }
     if(healing)healing.interrupt(u,amount,at)
     hp-=amount
-    if(amount>0&&hp>0)items?.hit?.(at,hp,amount,u,secondary)
+    if(amount>0&&hp>0){
+      items?.hit?.(at,hp,amount,u,secondary)
+      // The private defender carries new healing penalties into later
+      // queued heals, including Time Flux on its expiration tick.
+      if((healing||fluxAt)&&!secondary){
+        const attack=hit.melee||hit.source?.handX!=null||hit.source?.yuBolt
+        const item=u.weapons?.has(11210)?11210:(attack||hit.spell)&&u.magicItems?.has(12211)?12211:0
+        if(item){
+          if(defender===h)defender=Object.create(h)
+          applyImperil(defender,at,item)
+        }
+      }
+    }
     if(hymn&&amount>0&&hp>0&&at>=hymn.ready){
       hymn.ready=at+hymnCooldown
       hymn.order=Infinity
@@ -577,7 +593,9 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer}={}){
   // Time Flux. A lethal forecast cannot be undone by a delayed heal.
   const health=Math.max(0,hp)
   for(const [value,until] of layers)if(value&&until>last)hp+=value
-  return {damage,hpLoss,health,remaining:hp,last}
+  const result={damage,hpLoss,health,remaining:hp,last}
+  if(fluxAt)result.fluxRecoveryRate=recoveryRate(defender,fluxAt,health)
+  return result
 }
 
 function underAttack(g,h){
@@ -597,9 +615,10 @@ function fluxReady(g,u){
 // Apply the healing modifiers expected at the end of the two-second window.
 export function fluxEstimate(g,u,h,fire){
   if(!fluxCovers(u,h)||!u.ranks[1]||h.teleportGuards||g.practice?.guard.has(h))return 0
-  const {hpLoss,health}=fire??incomingFire(g,h)
+  const {hpLoss,health,fluxRecoveryRate}=fire??incomingFire(g,h)
   if(!hpLoss||!health)return 0
-  return Math.round(hpLoss*fluxRate(u.ranks[1]-1)*recoveryRate(h,g.time+2,health))
+  const rate=fluxRecoveryRate??recoveryRate(h,advanceTime(g.time,2),health)
+  return Math.round(Math.min(h.max-health,hpLoss*fluxRate(u.ranks[1]-1)*rate))
 }
 
 // Speed can help someone escape melee pressure even before the next

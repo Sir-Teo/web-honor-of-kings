@@ -42,7 +42,10 @@ test('Time Flux forecasts fit behind live shields and honor healing penalties wi
   assert.equal(healthSegments(u,1,false).pending,0)
   u.imperil=5
   u.veil=0
+  assert.equal(healthSegments(u,1).preview,200)
+  u.imperil=11
   assert.equal(healthSegments(u,1).preview,130)
+  u.imperil=10
   u.shield=800
   assert.deepEqual(healthSegments(u,5),{current:1300,general:800,veil:0,total:1300,pending:200,preview:0})
   assert.equal(healthSegments(u,10).pending,0)

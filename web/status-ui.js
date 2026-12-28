@@ -8,7 +8,13 @@ import {earlierMoves} from './pointer-samples.js'
 // selection holds the current slots in place.
 const slots=11,pageHoldMs=350
 const sameLabel=(a,b)=>a===b||Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((v,i)=>v===b[i])
-const title=e=>Array.isArray(e.label)?e.label.join(' · '):e.label
+// The inspector and accessible name already include the effect's source.
+// Keep the name on the standalone tile, and retain distinct action cues.
+function title(e){
+  const label=Array.isArray(e.label)?e.label.join(' · '):e.label
+  const prefix=e.name.split(' · ').at(-1)+' · '
+  return label.startsWith(prefix)?label.slice(prefix.length):label
+}
 const text=(el,value)=>{if(el.textContent!==value)el.textContent=value}
 const attr=(el,name,value)=>{if(el.getAttribute(name)!==value)el.setAttribute(name,value)}
 
@@ -60,8 +66,9 @@ export function statusStrip(root,g,signal){
     if(icon.hidden!==!selected)icon.hidden=!selected
     if(selected)attr(icon,'src',selected.icon)
     text(name,selected?.name||'Active effects')
-    const time=live?.end>g.time&&!/\d(s|\.\ds)\b/.test(title(live))?' · '+secondsLeft(live.end,g.time)+'s':''
-    text(label,selected?(live?title(live)+time:'Ended'):'No active effects')
+    const summary=live?title(live):''
+    const time=live?.end>g.time&&!/\d(s|\.\ds)\b/.test(summary)?' · '+secondsLeft(live.end,g.time)+'s':''
+    text(label,selected?(live?summary+time:'Ended'):'No active effects')
     text(detail,selected?.detail||'Power-ups, shields and penalties will appear here during the match.')
     const touchHelp=pages()>1?'Slide to inspect · Hold › for more · Lift to close':'Slide to inspect · Lift to close'
     text(hint,mode==='keys'?'← → Browse · Esc Close':mode==='touch'?touchHelp:'F3 · Browse with the keyboard')

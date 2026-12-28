@@ -4,6 +4,8 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {shape} from '../web/aim.js'
 import {timeSpeed,timePreview,timeRelease,timePoint} from '../web/sun-bin.js'
+import {projectSequence,projectHits} from '../web/team-aid.js'
+import {healingForecast} from '../web/recovery.js'
 import {healthSegments} from '../web/health.js'
 import {clearSlows} from '../web/traits.js'
 import {frameMotion} from '../web/frame-motion.js'
@@ -367,3 +369,81 @@ for(const i of [0,2]){
     assert.ok(Math.abs(g.timeShots[0].x-(i?40.6:40.9))<1e-8)
   })
 }
+
+test('the Time Flux tile, HP bar and actual payout agree across healing-penalty deadlines',()=>{
+  for(const [wounded,imperil,expected] of [[2,2,100],[1,2.1,65],[2.1,3,50]]){
+    const {g,p,e}=arena()
+    assert.ok(g.cast(p,1))
+    Object.assign(p,{shield:100,wounded,imperil,imperilItem:1331})
+    g.hurt(e,p,500,false,true)
+    const flux=()=>statusList(g).find(s=>s.key==='flux')
+    assert.deepEqual(flux().label,['Time Flux · 2.0s','+'+expected+' HP'])
+    assert.match(flux().detail,/400 HP lost after shields/)
+    assert.equal(flux().icon,'assets/skills/118-1.png')
+    assert.equal(healthSegments(p,0).pending,expected)
+    p.ranks[1]=6
+    for(let i=0;i<59;i++)g.tick(1/30)
+    assert.equal(flux().timer,'0.1s')
+    assert.equal(flux().label[1],'+'+expected+' HP')
+    const hp=p.hp
+    g.tick(1/30)
+    assert.equal(p.hp-hp,expected)
+    assert.equal(flux(),undefined)
+  }
+})
+
+test('the scheduled return uses Bloodline after earlier Recovery pulses and respects the cap',()=>{
+  const {g,p,e}=arena()
+  Object.assign(p,{max:5000,hp:3500,defenseItems:new Set([1334])})
+  assert.ok(g.cast(p,1))
+  g.hurt(e,p,400,false,true)
+  g.recover(p)
+  const projected=healingForecast(p,g.time,g)
+  // The first two pulses lift HP past 3400. Flux was registered before
+  // Recovery so the third pulse cannot change its Bloodline tier.
+  assert.ok(Math.abs(projected.flux-115)<1e-8)
+  const read=()=>statusList(g).find(s=>s.key==='flux')
+  assert.equal(read().label[1],'+115 HP')
+  p.hp=p.max-10
+  assert.equal(healingForecast(p,0,g).flux,0)
+  assert.match(read().detail,/0 HP expected/)
+  p.hp=3100
+  for(let i=0;i<59;i++)g.tick(1/30)
+  const hp=p.hp
+  g.tick(1/30)
+  assert.ok(Math.abs(p.hp-hp-115-150*1.1)<1e-8)
+})
+
+test('incoming damage credits only post-shield HP loss before the Time Flux tick, without spending it',()=>{
+  for(const penalty of [false,true]){
+    const {g,p,e}=arena()
+    Object.assign(p,{hp:700,shield:100,shieldUntil:3})
+    if(penalty)e.weapons=new Set([11210])
+    assert.ok(g.cast(p,1))
+    const hits=[[1,500],[2,350]].map(([at,power])=>({u:e,at,power,pure:true}))
+    const expected=penalty?15:50
+    const snapshot=()=>[p.hp,p.shield,p.imperil,p.flux.damage,g.queue.length]
+    const before=snapshot()
+    const forecast=projectSequence(g,p,hits)
+    assert.deepEqual(forecast.map(r=>r.hp),[300,expected])
+    assert.equal(projectHits(g,p,hits).health,expected)
+    assert.deepEqual(snapshot(),before)
+    for(const hit of hits){
+      for(let i=0;i<30;i++)g.tick(1/30)
+      g.hurt(e,p,hit.power,false,true)
+    }
+    assert.equal(p.hp,expected)
+  }
+})
+
+test('Time Flux cannot rescue an earlier lethal hit or use a concealed target in an aim preview',()=>{
+  const {g,p,e}=arena()
+  p.hp=500
+  g.cast(p,1)
+  g.hurt(e,p,400,false,true)
+  const hit=at=>({u:e,at,power:150,pure:true})
+  assert.equal(projectSequence(g,p,[hit(1),hit(2)]).length,1)
+  assert.equal(projectSequence(g,p,[hit(2)])[0].hp,50)
+  g.concealed=()=>true
+  assert.equal(projectSequence(g,p,[hit(2)],p,e.team)[0].hp,0)
+})

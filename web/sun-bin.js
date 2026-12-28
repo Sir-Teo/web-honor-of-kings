@@ -47,12 +47,12 @@ export function timeSpeed(u,t){
 
 export function castTime(g,u,i,{start,v,hit,color}){
   const rank=u.ranks[i]-1
-  u.hourglass=g.time+2
+  u.hourglass=advanceTime(g.time,2)
   if(i===1){
     g.effect('ring',u,u,color,.4,timeFluxRadius).timeSpell='flux'
     for(const a of g.heroes){
       if(!fluxCovers(u,a))continue
-      const flux=a.flux={order:healingOrder(g),damage:0,until:g.time+2,speed:fluxSpeed(rank),rate:fluxRate(rank)}
+      const flux=a.flux={order:healingOrder(g),damage:0,until:u.hourglass,speed:fluxSpeed(rank),rate:fluxRate(rank)}
       g.later(a,2,()=>{
         if(a.flux!==flux)return
         restore(g,a,fluxHealing(flux),u)

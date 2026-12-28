@@ -44,7 +44,7 @@ async function run(){
           Object.assign(d,{x:60,y:50,atk:800})
           this.attack(d,ally)
           this.shots.at(-1).damage=800
-          window.advance=()=>{for(let i=0;i<63;i++)tick.call(this,1/30)}
+          window.advance=n=>{for(let i=0;i<n;i++)tick.call(this,1/30)}
         }
         const proto=CanvasRenderingContext2D.prototype,clear=proto.clearRect,fill=proto.fillText
         proto.clearRect=function(...args){
@@ -93,8 +93,43 @@ async function run(){
       await clear()
       await p.waitForSelector(who+'[data-coverage]',{state:'detached'})
       assert.equal(await p.evaluate(()=>ally.flux?.until),92)
-      await p.evaluate(()=>advance())
+      // Inspect the caster while the ally is taking the tower shot.
+      // The penalty ends before Flux pays, so the full 100 HP is due.
+      await p.evaluate(()=>{
+        const u=game.player
+        u.wounded=91
+        game.hurt(game.heroes[5],u,400,false,true)
+        window.afterHit=u.hp
+      })
+      const tile='#buffs [data-effect=flux]'
+      await p.waitForSelector(tile+'[aria-label*="+100 HP"]')
+      assert.match(await p.getAttribute(tile+' img','src'),/118-1.png$/)
+      await p.evaluate(()=>advance(31))
+      await p.waitForSelector(tile+'[data-timer="1.0s"]')
+      const send=hasTouch&&await require('./send-touch.cjs')(p)
+      if(hasTouch){
+        const {x,y,width:w,height:h}=await p.locator(tile+' img').boundingBox()
+        await send('touchStart',{id:1,x:x+w/2,y:y+h/2})
+      }else await p.hover(tile)
+      await p.waitForSelector('#effectInfo[data-effect=flux]')
+      assert.match(await p.innerText('#effectInfo p'),/400 HP lost after shields.*recover 25%/)
+      await p.evaluate(()=>advance(28))
+      await p.waitForSelector(tile+'[data-timer="0.1s"]')
+      assert.equal(await p.innerText('#effectInfo b'),'0.1s · +100 HP')
+      assert.equal(await p.getAttribute(tile,'aria-label'),'Sun Bin · Time Flux · 0.1s · +100 HP')
+      assert.equal(await p.textContent(tile+' b:first-of-type'),'Time Flux · 0.1s')
+      assert.ok(await p.locator('#effectInfo').evaluate(el=>{
+        const box=el.getBoundingClientRect()
+        return box.left>=0&&box.right<=innerWidth&&box.bottom<=innerHeight&&el.scrollWidth<=el.clientWidth+1
+      }))
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/flux-return-'+width+'.png'})
+      await p.evaluate(()=>advance(4))
       await p.waitForFunction(()=>!window.estimate&&!ally.flux)
+      assert.equal(await p.evaluate(()=>game.player.hp-afterHit),100)
+      await p.waitForFunction(()=>document.querySelector('#effectInfo b').textContent==='Ended')
+      if(hasTouch)await send('touchEnd')
+      else await p.mouse.move(1,1)
+      await p.waitForSelector(tile,{state:'detached'})
       assert.equal(await p.evaluate(()=>game.player.healing),200)
       assert.deepEqual(errors,[])
       console.log(width,height,'Time Flux cue, preview, cast and delayed recovery passed')

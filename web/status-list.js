@@ -53,7 +53,7 @@ const itemEffects=[
   ['scarSlow','Frostscar',13310,true],
   ['moonUntil','Moonguard',1239,false,1242],['curtainUntil','Dark Curtain',1127],
   ['coldUntil','Cold Steel',1333,true],['shockUntil','Frost Shock',1336,true],
-  ['stormStrike','Storm Strike',1136],['manaShieldUntil','Mana Shield',1227]
+  ['stormStrike','Storm Strike',1136]
 ]
 
 // Keep a single touch target when the slow ends before the damage
@@ -289,6 +289,15 @@ export function statusList(g,{movement='Steer',castLock,queueSlot}={}){
   for(const [key,label,base,negative,upgrade] of itemEffects){
     if(p[key]>t)add(key,label+' '+left(p[key]),gear(base,upgrade),p[key],'',negative)
   }
+  function shieldEffect(key,name,item,amount,after){
+    const end=p[key]
+    if(!(end>t+1e-8)||!(amount>0||after))return
+    const timer=tenthsLeft(end,t)+'s'
+    const label=[name+' · '+timer,amount>0?Math.ceil(amount)+' shield':after]
+    list.push({key,name:item.name,icon:item.icon,detail:item.detail,end,timer,label})
+  }
+  // Ardent Dominion keeps its speed boost even after the shield breaks.
+  shieldEffect('manaShieldUntil','Mana Shield',gear(1227),p.manaShield,'+30% move')
   if(p.imperil>t){
     const item=itemIndex.get(p.imperilItem)
     const name=item?.name||'Blazing Cape, Mortal Punisher or Venomous Staff'
@@ -348,8 +357,8 @@ export function statusList(g,{movement='Steer',castLock,queueSlot}={}){
   if(warning)add('warning',warning,shadow,null,'danger',true)
   if(p.hp&&p.defenseItems?.has(1337))add('revive','Revive · '+sanctuaryStatus(p,t),gear(1337))
   if(p.tempestUntil>t)add('tempest','Tempest ×'+p.tempestCount+' · '+left(p.tempestUntil),gear(1159),p.tempestUntil)
-  if(p.lightShield>0)timed('lightUntil','Firstlight ·',gear(1353))
-  if(p.iceBarrier>0)timed('iceUntil','Ice Armor ·',gear(1341,1351))
+  if(p.lightShield>0)shieldEffect('lightUntil','Firstlight',gear(1353),p.lightShield)
+  if(p.iceBarrier>0)shieldEffect('iceUntil','Ice Armor',gear(1341,1351),p.iceBarrier)
   if(p.excaliburUntil>t)add('excalibur','Excalibur ×'+p.excaliburStacks+' · '+left(p.excaliburUntil),gear(1728),p.excaliburUntil)
   if(p.purgeUntil>t)add('purge','Purge ×'+p.purgeStacks+' · '+left(p.purgeUntil),gear(1727),p.purgeUntil)
   if(p.master?.until>t)add('master','Savagery '+left(p.master.until),gear(p.master.scar?13310:p.master.arcane?1236:1134),p.master.until)
@@ -533,14 +542,19 @@ export function statusList(g,{movement='Steer',castLock,queueSlot}={}){
   }
   if(p.lapseSlow>t)add('lapseSlow','Slow −90% · '+left(p.lapseSlow),skill(118,2),p.lapseSlow,'',true)
   else if(p.timeSlow>t)add('timeSlow','Slow −'+Math.round(p.timeRate*100)+'% · '+left(p.timeSlow),skill(118,0),p.timeSlow,'',true)
-  if(p.flux?.until>t){
-    const {speed,rate,until}=p.flux
-    const info=skill(118,1)
-    const detail=speed&&rate?'Gain '+speed+' movement speed for 2s. When the effect ends, recover '+
-      Math.round(100*rate)+'% of the damage you took during it.':info.detail
-    add('flux','Time Flux · '+(until-t).toFixed(1)+'s',{...info,detail},until,'bow')
+  if(p.flux?.until>t+1e-8){
+    const {speed,rate,until,damage=0}=p.flux
+    const info=skill(118,1),timer=tenthsLeft(until,t)+'s',hp=remainingHP('flux')
+    const effect=speed&&rate?'Gain '+speed+' movement speed for 2s, then recover '+
+      Math.round(100*rate)+'% of HP lost before healing modifiers.':info.detail
+    const detail=Math.round(damage)+' HP lost after shields. '+(hp?'':'0 HP expected. ')+effect
+    const title='Time Flux · '+timer
+    list.push({...info,key:'flux',label:hp?[title,'+'+hp+' HP']:title,detail,end:until,timer,style:'bow'})
   }
-  if(p.hourglass>t)add('hourglass','Speed +'+Math.round(hourglassSpeed(p))+' · '+left(p.hourglass),skill(118),p.hourglass)
+  if(p.hourglass>t+1e-8){
+    const timer=tenthsLeft(p.hourglass,t)+'s'
+    list.push({...skill(118),key:'hourglass',label:'Speed +'+Math.round(hourglassSpeed(p))+' · '+timer,end:p.hourglass,timer})
+  }
   if(p.frostEnd>t)add('chill','Chill −'+Math.ceil(100*frostPenalty(p,t))+'%',skill(152),p.frostEnd,'',true)
   if(id===167){
     timed('empowered','Staff ready',skill(id))

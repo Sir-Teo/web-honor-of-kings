@@ -364,3 +364,21 @@ test('Sling counts down to detonation in both badge layouts and tracks the spent
   g.time=1
   assert.ok(!find(g,'dagger'))
 })
+
+test('equipment shields show remaining absorption and tenths, retaining Mana Shield speed when broken',()=>{
+  const g=new Match(hero(118)),p=g.player
+  Object.assign(p,{lightUntil:3,iceUntil:3,manaShieldUntil:3,lightShield:94.4,iceBarrier:180,manaShield:25})
+  g.time=3-1/30
+  for(const [key,label,n] of [['lightUntil','Firstlight',95],['iceUntil','Ice Armor',180],['manaShieldUntil','Mana Shield',25]]){
+    assert.deepEqual(find(g,key).label,[label+' · 0.1s',n+' shield'])
+    assert.equal(find(g,key).timer,'0.1s')
+  }
+  g.hurt(g.heroes[5],p,105,false,true)
+  assert.equal(find(g,'lightUntil'),undefined)
+  assert.equal(find(g,'iceUntil').label[1],'170 shield')
+  g.hurt(g.heroes[5],p,200,false,true)
+  assert.equal(find(g,'iceUntil'),undefined)
+  assert.equal(find(g,'manaShieldUntil').label[1],'+30% move')
+  g.time=3
+  assert.equal(find(g,'manaShieldUntil'),undefined)
+})

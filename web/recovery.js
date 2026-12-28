@@ -70,9 +70,12 @@ function patient(u,t,events,extra,external=false){
   }
   if(u.healPlans)for(const p of u.healPlans)if(p.key!==extra?.key&&active(u,p,t)&&!(external&&p.key==='hymn'))add(p)
   if(extra)add(extra)
-  // Flux counts damage already taken and uses the current healing rate.
-  const flux=!external&&u.flux?.until>t&&fluxHealing(u.flux)*recoveryRate(u,t)
-  if(flux)events.push({at:u.flux.until,order:u.flux.order,a,flux})
+  // Only an incoming hit sequence can add to the recorded damage.
+  // Resolve Bloodline, healing reductions and the HP cap at payout.
+  if(u.flux?.until>t&&(external||u.flux.damage)){
+    a.timeFlux=external?{...u.flux}:u.flux
+    events.push({at:u.flux.until,order:u.flux.order,a})
+  }
   return a
 }
 
@@ -135,10 +138,13 @@ function grant(a,row,at,health,mana){
   row.mana+=mp
 }
 
-function personal({a,at,plan,row,flux}){
+function personal({a,at,plan,row}){
   before(a,at)
-  if(!plan){a.flux=projectHeal(a,flux);return}
   const {u}=a
+  if(!plan){
+    a.flux=projectHeal(a,fluxHealing(a.timeFlux)*recoveryRate(u,at,a.hp))
+    return
+  }
   if(plan.key==='recoverUntil'&&a.hit||plan.key==='dewUntil'&&a.lostHP)return
   grant(a,row,at,hpPulse(u,plan),mpPulse(u,plan))
 }
@@ -177,6 +183,7 @@ function teamQueue(g,events,focus,extras){
   for(const e of events)for(const u of e.targets){
     if(!members.has(u)||e.key==='starburst')members.set(u,e.key==='starburst')
   }
+  if(focus&&!members.has(focus))members.set(focus,false)
   for(const [u,link] of members){
     const a=patient(u,g.time,events,extras?.get(u),u===focus)
     // Incoming damage projections advance passive clocks independently.
@@ -223,8 +230,14 @@ export function teamHealing(g,team,extras,trial){
 // Reinsert that HP before every scheduled pulse so later damage can
 // change the recipient of both the next heal and its defense buff.
 export function incomingHealing(g,h,viewer,until){
-  const events=teamEvents(g,h.team,viewer,until)
-  if(!events?.some(e=>e.targets.includes(h)))return
+  let events=teamEvents(g,h.team,viewer,until)
+  if(!events?.some(e=>e.targets.includes(h))){
+    // A cast can already be on the victim with no other team pulses
+    // nearby. Even an empty damage counter can fill before the deadline.
+    if(!(h.flux?.until>g.time&&h.flux.until<=until+1e-8)||g.replay||
+        viewer!==h.team&&g.concealed?.(h,viewer))return
+    events=[]
+  }
   const queue=teamQueue(g,events,h)
   const a=queue.members.get(h)
   return {
@@ -232,11 +245,14 @@ export function incomingHealing(g,h,viewer,until){
     get order(){return queue.order},
     interrupt(source,amount,at){
       a.hit=true
+      if(amount>0&&a.timeFlux?.until>at+1e-8)a.timeFlux.damage=(a.timeFlux.damage||0)+amount
       if(source.hero&&source.team!==h.team)a.combat=at
       if(amount>0&&source.team!==h.team&&(source.hero||source.kind==='base'||source.kind==='tower'))a.lostHP=true
     },
     apply(hp,defender){
       a.hp=hp
+      a.u=defender
+      a.max=defender.max
       queue.step()
       if(a.wardEnd){
         defender.ward=a.ward

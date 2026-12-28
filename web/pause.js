@@ -38,7 +38,7 @@ import {timeReduction,timeSpeed} from './sun-bin.js'
 import {arcana,summary} from './arcana.js'
 import {teamPickups} from './equipment.js'
 import {linkPartner,linkRange,linkStart} from './starburst.js'
-import {secondsLeft,impactCountdown} from './match-clock.js'
+import {secondsLeft,impactCountdown,tenthsLeft} from './match-clock.js'
 import {roamCooldown,pickupLimit,roamShare,roamRecipient,rallySpeed} from './roaming.js'
 import {oakRelease} from './yu-timing.js'
 import {yuTier,oakRate} from './consort-yu.js'
@@ -118,8 +118,8 @@ function stats(g){
   const {general,veil}=healthSegments(p,g.time,true,forecast)
   if(general)list.push(['General shield',Math.ceil(general)])
   if(veil)list.push(['Magic-only shield',Math.ceil(veil)])
-  if(p.bomb?.until>g.time)list.push(['Time Bomb',Math.round(p.bomb.damage)+' before defenses in '+(p.bomb.until-g.time).toFixed(1)+'s'])
-  if(p.flux?.until>g.time&&p.flux.speed)list.push(['Time Flux speed','+'+p.flux.speed+' for '+(p.flux.until-g.time).toFixed(1)+'s'])
+  if(p.bomb?.until>g.time)list.push(['Time Bomb',Math.round(p.bomb.damage)+' before defenses in '+impactCountdown(p.bomb.until,g.time)])
+  if(p.flux?.until>g.time&&p.flux.speed)list.push(['Time Flux speed','+'+p.flux.speed+' for '+tenthsLeft(p.flux.until,g.time)+'s'])
   if(p.traceUntil>g.time)list.push(['Traceless healing',Math.round(forecast?.trace||0)+' HP expected'])
   if(forecast?.flux)list.push(['Time Flux healing',Math.round(forecast.flux)+' HP expected'])
   for(const row of forecast?.rows??[]){

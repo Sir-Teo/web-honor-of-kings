@@ -183,3 +183,27 @@ test('Time Flux excludes Blood Fury payments and cannot rescue a lethal hit duri
   shot.damage=400
   assert.equal(fluxEstimate(g,u,h),100)
 })
+
+test('a visible attack can apply Imperil before a new Time Flux pays, without modifying the target',()=>{
+  for(const item of [11210,12211]){
+    const {g,u,h}=scene()
+    const enemy=Object.assign(g.heroes[5],{x:57,y:50,gold:5000})
+    assert.ok(purchase(enemy,indexOf(item)))
+    const shot={u:enemy,v:h,life:h.life,handX:0,speed:30,x:56,y:50,damage:900}
+    g.shots.push(shot)
+    const state=()=>[h.hp,h.imperil,h.imperilItem,h.flux]
+    const before=state()
+    const fire=incomingFire(g,h)
+    const expected=Math.round(fire.hpLoss*.25*.65)
+    assert.ok(expected>0)
+    assert.equal(fluxEstimate(g,u,h,fire),expected)
+    assert.equal(teamAid(g,u).recovery,expected)
+    assert.deepEqual(state(),before)
+    shot.secondary=true
+    assert.equal(fluxEstimate(g,u,h),Math.round(incomingFire(g,h).hpLoss*.25))
+    shot.secondary=false
+    h.shield=2000
+    h.shieldUntil=92
+    assert.equal(fluxEstimate(g,u,h),0)
+  }
+})

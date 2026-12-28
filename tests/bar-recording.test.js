@@ -113,7 +113,7 @@ test('Shield layers, Time Flux recovery and silence progress match the live bar 
   at(g,1.02)
   const second=healthSegments(p,1.02)
   assert.equal(first.pending,130)
-  assert.equal(second.pending,75)
+  assert.equal(second.pending,150) // Wounded ends before the return.
   p.flux=null
   Object.assign(p,{shield:0,veil:0,immune:5})
   at(g,4)
@@ -175,12 +175,16 @@ test('Time Flux retains Bloodline tiers at fractional HP thresholds through over
     assert.ok(Math.abs(pending-expected)<1e-8)
     frames.push([t,pending,p.imperilItem])
   }
-  sample(1,34.125)
-  Object.assign(p,{hp:800.01,wounded:2,imperilItem:12211})
+  sample(1,52.5)
+  p.imperil=5.5
+  sample(1.01,34.125)
+  Object.assign(p,{hp:800.01,wounded:6,imperilItem:12211})
   sample(1.02,27.5)
+  p.wounded=5 // Exactly at payout, only Imperil will still apply.
   sample(2.2,35.75)
   p.defenseItems=null
   sample(2.3,32.5)
+  p.imperil=5
   sample(3.2,50)
   sample(6,0)
   const {game,seek,track}=replay(g)
