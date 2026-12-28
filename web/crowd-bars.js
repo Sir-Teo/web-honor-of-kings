@@ -54,7 +54,7 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     return {left:Math.min(b.x,x)-b.left,right:Math.max(b.x,x)+b.right,top:b.y-b.above,bottom:b.y+b.below}
   }
   const focus=units.find(b=>b.sword&&b.u.buff)
-  const focusBox=focus&&bounds(focus)
+  const focusBox=focus&&bounds(focus),focusY=focus?.y
   let blocks,lanes
   function obstacles(){
     if(blocks)return blocks
@@ -169,7 +169,23 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     if(!covered)continue
     // Reuse the minimum Battle_Atlas scale, including the level dial.
     const k=.32
-    const row=above(b.x,b.y,149*k,97*k,17*k,43*k,obstacles(),w,44,box)
+    let row=above(b.x,b.y,149*k,97*k,17*k,43*k,obstacles(),w,44,box)
+    // A marked camp directly above the player can occupy the only
+    // available ally row. Move the camp up with its sword and HP
+    // label only if both rows fit within their original limits.
+    if(!row&&focus&&focus.y<focusY&&box.left<focusBox.right&&box.right>focusBox.left){
+      const fixed=obstacles().filter(o=>o!==focusBox&&o!==box)
+      const ally=above(b.x,b.y,149*k,97*k,17*k,43*k,fixed,w,44)
+      if(ally&&ally.bottom<=h&&crosses(ally,focusBox)){
+        const {x,above:up,below:down}=focus
+        const camp=above(x,focusY,x-focusBox.left,focusBox.right-x,up,down,[...fixed,ally],w,48)
+        if(camp&&camp.bottom<=ally.top){
+          focus.y=camp.y
+          Object.assign(focusBox,camp)
+          row=ally
+        }
+      }
+    }
     if(!row||row.bottom>h)continue
     b.compact={y:row.y,k}
     b.hideName=true

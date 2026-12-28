@@ -520,3 +520,41 @@ test('a paired row yields to the HUD, hero bodies, control labels and narrow gap
     for(const b of [enemy,other])if(b.compact)assert.ok(!overlaps(b.bounds,self.bounds))
   }
 })
+
+test('a marked camp can rise with the ally under it, keeping all three health bars clear',()=>{
+  for(const [width,x,y,heroWidth] of [[320,216,210,70],[740,436,107,82]]){
+    const {self,ally,camp,draw}=fight(width)
+    Object.assign(ally,{x,y,width:heroWidth})
+    Object.assign(self,{x:width/2,y:y+3,width:heroWidth})
+    Object.assign(camp,{x,y:y-6,above:26,below:14,left:55,right:55})
+    const start=camp.y,sword={...camp.sword}
+    draw({bars:[self,ally]})
+    assert.ok(ally.compact)
+    assert.ok(ally.bounds.bottom<self.bounds.top)
+    assert.ok(camp.bounds.bottom<ally.bounds.top)
+    assert.ok(camp.y>=start-48)
+    assert.ok(ally.compact.y>=y-44)
+    assert.deepEqual(camp.sword,sword)
+    assert.equal(ally.x,x)
+    assert.equal(camp.x,x)
+    assert.equal(self.y,y+3)
+  }
+})
+
+test('an obstructed stack preserves the original camp row and the full ally bar',()=>{
+  for(const mode of ['control','drift','body','other']){
+    const {self,ally,camp,draw}=fight(320)
+    Object.assign(ally,{x:216,y:210,width:70})
+    Object.assign(self,{x:160,y:213,width:70})
+    Object.assign(camp,{x:216,y:mode==='drift'?216:204,above:26,below:14,left:55,right:55})
+    const block={left:165,right:250,top:130,bottom:150}
+    const options={bars:[self,ally]}
+    if(mode==='control')options.hud=[block]
+    if(mode==='body')self.body=block
+    if(mode==='other')options.units=[camp,{...camp,x:200,y:138,above:8,below:12,sword:null}]
+    draw(options)
+    assert.equal(ally.compact,null,mode)
+    assert.equal(camp.y,185,mode)
+    assert.equal(camp.bounds.bottom,199,mode)
+  }
+})

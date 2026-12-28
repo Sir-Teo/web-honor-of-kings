@@ -41,7 +41,7 @@ async function check(browser,width,height,canvas){
         JSON.stringify(teams)+'.map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
       await route.fulfill({response,body})
     })
-    if(globalShot&&width===740)await page.route('**/health.js',async route=>{
+    if(split||globalShot&&width===740)await page.route('**/health.js',async route=>{
       const response=await route.fetch()
       const body=(await response.text()).replace('function clearBars(){',
         '$& window.barBoxes=targets;window.pickBar=pickBar')
@@ -132,6 +132,20 @@ async function check(browser,width,height,canvas){
     }
     if(split){
       assert.equal(await page.locator('canvas[data-layer="ground"]').count(),Number(!canvas))
+      async function stack(){
+        const layout=await page.evaluate(()=>{
+          const ally=barBoxes.find(b=>b.u===g.heroes[7])
+          const self=barBoxes.find(b=>b.u===u)
+          const camp=barBoxes.find(b=>b.u===v)
+          const x=(camp.left+camp.right)/2,y=(camp.top+camp.bottom)/2
+          return {
+            clear:camp.bottom<ally.top&&ally.bottom<self.top,
+            selectable:pickBar(x,y,true)?.u===v,
+            allyClear:pickBar(x,(ally.top+ally.bottom)/2,true)==null
+          }
+        })
+        assert.deepEqual(layout,{clear:true,selectable:true,allyClear:true})
+      }
       await page.evaluate(()=>{
         const a=Object.assign(g.heroes[7],v.spawn,{team:u.team,ranks:[1,1,1]})
         Object.assign(v,v.spawn,{aggro:a,hp:1700,moving:false})
@@ -139,6 +153,7 @@ async function check(browser,width,height,canvas){
       })
       await down()
       await cue('Split → Smite · 0.20s')
+      await stack()
       assert.equal(await page.evaluate(()=>incoming.length),1)
       if(process.env.CAPTURE)await page.screenshot({path:'.work/split-smite-'+width+'.png'})
       await page.evaluate(()=>step(5))
@@ -147,6 +162,7 @@ async function check(browser,width,height,canvas){
       await cue('Smite now',false)
       await page.evaluate(()=>{v.hp=1700;step(2)})
       await cue('Shadow → Smite · 0.17s')
+      await stack()
       assert.equal(await page.evaluate(()=>incoming.length),1)
       if(process.env.CAPTURE)await page.screenshot({path:'.work/shadow-smite-'+width+'.png'})
       await page.evaluate(()=>step(4))
