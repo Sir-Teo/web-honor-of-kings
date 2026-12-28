@@ -5,6 +5,10 @@ import {targetable} from './targeting.js'
 import {motionBlocksSkill} from './skill-buffer.js'
 import {basicDeadline,basicReady,unitAttackInterval} from './attack-speed.js'
 import {matchSecond,impactTime,advanceTime,tickRate} from './match-clock.js'
+import {homingStep} from './ranged.js'
+import {marchPreview} from './march-preview.js'
+import {vanguardSpeed} from './waves.js'
+import {flightSpeed} from './shadow.js'
 import {laneContacts} from './lane-impact.js'
 import {tapPosition} from './attack-reach.js'
 import {homingWait} from './projectiles.js'
@@ -197,15 +201,57 @@ export function coverHealth(g,m,until){
   return hp
 }
 
+// A soldier can cross the perimeter or outrun a lethal bolt before
+// acquisition. Use visible opposition and keep live shots untouched.
+export function coverMarch(g,d,team,ticks,currentOnly=false){
+  const wait=ticks/tickRate
+  let troops
+  for(const m of g.units){
+    if(m.kind!=='minion'||m.team!==team||!m.hp||m.lane==null)continue
+    const reach=wait*(m.flight?flightSpeed:vanguardSpeed)+1e-8
+    const gap=dist(m,d)-d.range
+    if(gap>(currentOnly?0:reach))continue
+    if(gap>=-reach||g.shots.some(s=>s.v===m&&coverBolt(s)))(troops??=[]).push(m)
+  }
+  if(!troops)return
+  const {copies,step}=marchPreview(g,troops,team,ticks)
+  const bolts=[]
+  for(const s of g.shots){
+    if(coverBolt(s)&&copies.has(s.v))bolts.push({...s})
+  }
+  function advance(i,at){
+    // A bolt hits before this tick's walk, even on the firing tick.
+    // At bot decision time the current bolts have already advanced.
+    if(i>0)for(const s of bolts){
+      if(s.done)continue
+      const b=copies.get(s.v)
+      if(!targetable(b,at,s.life)||s.expires!=null&&s.expires+1e-8<at){s.done=true;continue}
+      if(s.speed>0&&!homingStep(s,b,at))continue
+      s.done=true
+      b.hp=Math.max(0,b.hp-coverDamage(g,s.u,s.v,at,s.damage,b))
+    }
+    step(i)
+  }
+  return {copies,step:advance}
+}
+
 // Reserve one swing and a walk out. Ignore troops already facing lethal
 // bolts, then check whether this defense can finish the last survivor.
 function losingCover(g,d,u,exit,ready){
   const focus=d.focus
   if(focus?.hero&&focus!==u&&targetable(focus,g.time)&&dist(focus,d)<=d.range)return false
+  // Between ticks the next walk follows a round of impacts. During a
+  // bot decision the current tick's simultaneous lane move is pending.
+  const pending=g.laneCount>=0
+  const ticks=Math.floor((exit-g.time)*tickRate+1e-8)
+  const march=coverMarch(g,d,u.team,ticks+Number(pending),true)
+  if(march)for(let i=pending?0:1;i<=ticks;i++)march.step(i,advanceTime(g.time,i/tickRate))
   let m,hp
   for(const v of g.units){
     if(v.kind!=='minion'||v.team!==u.team||!targetable(v,g.time)||dist(v,d)>d.range)continue
-    const remaining=coverHealth(g,v,exit)
+    const body=march?.copies.get(v)
+    if(body&&dist(body,d)>d.range)continue
+    const remaining=body?.hp??coverHealth(g,v,exit)
     if(remaining<=0)continue
     if(m)return false
     m=v

@@ -4,11 +4,70 @@ import {Match,dist} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {crystalGuide} from '../web/attack-hints.js'
 import {laneContacts} from '../web/lane-impact.js'
-import {coverHealth,crystalFinish,siege} from '../web/structures.js'
+import {coverHealth,crystalFinish,siege,towerCharge,towerSpeed} from '../web/structures.js'
+import {evadeDefense} from '../web/tower-escape.js'
 import {towerDanger} from '../web/tower-danger.js'
 import {activeCall,sendSignal} from '../web/signals.js'
 import {fortifyStructure,attackTapWindow} from '../web/attack-speed.js'
 import {cancelTeleport} from '../web/portal.js'
+
+function movingCover(team,dir,gap){
+  const g=new Match(heroes[0],{auto:false})
+  const u=g.heroes.find(h=>h.team===team),d=g.defenses.find(a=>a.team!==team&&a.tier===3&&a.lane===1)
+  g.wave=Infinity
+  g.time=60
+  g.playerActions=()=>{}
+  Object.assign(d,{x:55,y:47,next:62})
+  Object.assign(u,{x:d.x-d.range+.1,y:47,next:100,speed:5})
+  const m=Object.assign(g.add(team,'minion',{x:d.x-gap,y:47},450,20,1.2),{
+    lane:1,step:5,skin:'warrior'+team,speed:3.5,moving:true,next:100
+  })
+  const attacker=g.heroes.find(v=>v.team===d.team)
+  Object.assign(attacker,{x:m.x+dir*5,y:m.y,revealed:100})
+  m.retaliation={attacker,life:attacker.life,until:g.time+2}
+  d.focus=m
+  g.bot=(v,dt)=>{if(v===m)Match.prototype.bot.call(g,v,dt)}
+  const step=n=>{while(n-->0)g.tick(1/30)}
+  const shot={u:d,v:m,life:m.life,x:d.x,y:m.y,speed:towerSpeed,damage:510,flyAt:g.time+towerCharge}
+  g.shots.push(shot)
+  return {g,d,u,m,step,shot}
+}
+
+// A half-second swing plus the walk out leaves 18 complete ticks.
+// Hold the next shot until after the decision to isolate committed fire.
+for(const team of [0,1])test('team '+team+' predicts moving cover through the last tick of a siege',()=>{
+  for(const [dir,gap,leave] of [[-1,4,false],[1,5.5,true],[-1,8,true]]){
+    const {g,d,u,m,step,shot}=movingCover(team,dir,gap)
+    if(gap===8)shot.damage=10 // Survives, but walks out of the ring.
+    const before={...m},bolt={...shot}
+    assert.equal(siege(g,u,d),leave?'leave':null)
+    assert.deepEqual(m,before)
+    assert.deepEqual(shot,bolt)
+    g.player=u // Compare the bot order with the same hero's HUD.
+    d.next=g.time+18/30
+    assert.equal(!!towerDanger(g)?.cover,leave)
+    step(18)
+    assert.equal(d.focus,leave?u:m)
+    assert.equal(m.hp>0,dir<0)
+  }
+})
+
+test('an in-tick escape counts the pending walk without advancing the bolt twice',()=>{
+  for(const [gap,leave] of [[7.05,true],[7.15,false]]){
+    const {g,d,u,m,step}=movingCover(0,1,gap)
+    assert.equal(siege(g,u,d),null)
+    let escaped
+    g.playerActions=()=>{
+      escaped=evadeDefense(g,u,1/30)
+      g.playerActions=()=>{}
+    }
+    step(1)
+    assert.equal(escaped,leave)
+    assert.equal(dist(u,d)>d.range,leave)
+    step(18)
+    assert.equal(m.hp===0,leave)
+  }
+})
 
 function endgame(team=0,pick=heroes.find(h=>h.id===169)){
   const g=new Match(pick),base=g.bases[1-team]

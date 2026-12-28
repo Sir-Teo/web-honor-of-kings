@@ -5,48 +5,11 @@ import {dist} from './kits.js'
 import {basicDeadline} from './attack-speed.js'
 import {impactTime,advanceTime,tickRate} from './match-clock.js'
 import {defenseTarget,targetable} from './targeting.js'
-import {coverBolt,coverDamage,coverHealth} from './structures.js'
-import {homingStep} from './ranged.js'
+import {coverMarch,coverHealth} from './structures.js'
 import {groundExit} from './ground-danger.js'
 import {skillPath} from './movement-preview.js'
 import {enemyRanges} from './tower-route.js'
 import {closestFraction} from './ground-route.js'
-import {marchPreview} from './march-preview.js'
-import {vanguardSpeed} from './waves.js'
-import {flightSpeed} from './shadow.js'
-
-// A soldier can cross the perimeter or outrun a lethal bolt before
-// acquisition. Use visible opposition and keep live shots untouched.
-function coverMarch(g,d,ticks){
-  const wait=ticks/tickRate
-  let troops
-  for(const m of g.units){
-    if(m.kind!=='minion'||m.team!==g.player.team||!m.hp||m.lane==null)continue
-    const reach=wait*(m.flight?flightSpeed:vanguardSpeed)+1e-8
-    const gap=dist(m,d)-d.range
-    if(gap>reach)continue
-    if(gap>=-reach||g.shots.some(s=>s.v===m&&coverBolt(s)))(troops??=[]).push(m)
-  }
-  if(!troops)return
-  const {copies,step}=marchPreview(g,troops,g.player.team,ticks)
-  const bolts=[]
-  for(const s of g.shots){
-    if(coverBolt(s)&&copies.has(s.v))bolts.push({...s})
-  }
-  function advance(i,at){
-    // A bolt hits before this tick's walk, even on the firing tick.
-    for(const s of bolts){
-      if(s.done)continue
-      const b=copies.get(s.v)
-      if(!targetable(b,at,s.life)||s.expires!=null&&s.expires+1e-8<at){s.done=true;continue}
-      if(!homingStep(s,b,at))continue
-      s.done=true
-      b.hp=Math.max(0,b.hp-coverDamage(g,s.u,s.v,at,s.damage,b))
-    }
-    step(i)
-  }
-  return {copies,step:advance}
-}
 
 // Towers acquire after movement. The pre-impact path for the following
 // tick includes the walk on the firing tick itself.
@@ -89,7 +52,7 @@ function nextThreat(g,d,path,outside){
   const ready=Math.round((due-t)*tickRate)
   const ticks=path?crossingTick(g,d,ready,path):ready
   if(!ticks)return
-  const march=coverMarch(g,d,ticks)
+  const march=coverMarch(g,d,g.player.team,ticks)
   const positions=march?.copies??(path?new Map():undefined)
   let lost,held=focus
   for(let i=march?1:ready;i<=ticks;i++){
