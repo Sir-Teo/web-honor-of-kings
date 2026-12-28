@@ -920,6 +920,8 @@ Against Xiao Qiao’s **Honeysweet Breeze**, **Entering** counts down to the fir
 
 Against Luban’s **Grenade** and **Air Support**, **Entering** means you will walk into a hit if you keep moving in this direction. **Moving clear** means you should be outside when it lands. Watch the dotted line as you turn. Air Support picks a new target for each bomb. Once a circle appears, the landing point stays fixed.
 
+On **Nimbus Cloud**, the dotted line follows your flight. **Entering** and **Moving clear** use your position at impact, including the next pulse of **Winter Is Here** or **Arrows of Gold**. Moving the stick cancels the ride. Flash checks its landing point against the route you would have flown.
+
 Hold **Flash** to check a new landing. **In Grenade** or **In Air Support** shows the time left if only the destination is dangerous. One Shroud can block the first blast and still leave you exposed to the next. Physical immunity alone leaves you vulnerable to the slow and the grenade’s reveal.
 
 Against **Afterglow**, the dotted line follows your movement stick or keys to your estimated position when the shot hits. **Entering rim** warns that your current route will take you into the field. **Center → Rim** means you can halve the damage and slow by holding that direction. **Rim → Clear** means you can walk out before impact. Check again after a turn, a slow or an attack. Holding Flash switches the marker to the landing point and shows a countdown even if you start outside the circle. A landing on the rim still takes a hit.

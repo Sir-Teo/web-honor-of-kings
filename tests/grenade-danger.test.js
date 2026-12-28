@@ -11,6 +11,7 @@ import {flashLanding} from '../web/common.js'
 import {evadeSpell} from '../web/bot-combat.js'
 import {incomingHits} from '../web/team-aid.js'
 import {tickRate} from '../web/match-clock.js'
+import {rideNimbus} from '../web/wukong.js'
 
 const hero=id=>heroes.find(h=>h.id===id)
 const east={x:1,y:0},west={x:-1,y:0}
@@ -218,3 +219,36 @@ test('Shroud is spent at the earlier bomb position along the walk, even before r
     assert.equal(!!u.grenadeRate,enter)
   }
 })
+
+for(const [slot,name,first,last,power] of [
+  [0,'Grenade',frames(grenade.release),frames(grenade.release+grenade.flight),624],
+  [2,'Air Support',1,1+frames(air.delay),520]
+]){
+  test(name+' follows Nimbus into and out of danger and rechecks an immediate Flash',()=>{
+    for(const entering of [true,false]){
+      const {g,u,step}=scene(slot)
+      step(first)
+      const {x,y}=g.warnings[0]
+      const d=entering?32*5/tickRate:0,r=Math.hypot(x-u.spawn.x,y-u.spawn.y)
+      Object.assign(u,{x:x+(x-u.spawn.x)*d/r,y:y+(y-u.spawn.y)*d/r,recall:5})
+      assert.ok(rideNimbus(u,(last-6)/tickRate-.65))
+      step(6)
+      const state=()=>[u.x,u.y,u.recall,u.nimbus.safe.x,u.nimbus.safe.y,g.seed]
+      const before=state(),warning=groundWarning(g)
+      assert.equal(blastLabel(u,warning),name+(entering?' · Entering':' · Moving clear'))
+      assert.equal(warning.at,last/tickRate)
+      assert.equal(warning.exit,undefined)
+      assert.equal(incomingHits(g,u)?.[0].power,entering?power:undefined)
+      const away=flashLanding(u,east)
+      if(entering)assert.equal(spellLanding(g,away)?.label,'Clears '+name)
+      else assert.equal(spellLanding(g,away),undefined)
+      assert.deepEqual(state(),before)
+      step(last-first-7)
+      assert.equal(u.taken,0)
+      assert.deepEqual([u.x,u.y],[warning.route.x,warning.route.y])
+      step()
+      assert.equal(u.taken,entering?power:0)
+      assert.equal(!!u.nimbus,!entering)
+    }
+  })
+}

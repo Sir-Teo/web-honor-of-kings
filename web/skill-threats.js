@@ -164,7 +164,8 @@ export function skillThreats(g,h,add,groundAt){
   // A Flash preview supplies an explicit destination. For ordinary
   // defense prompts use the same held direction as the ground guide.
   // Vision and targeted attacks still belong to the real observer.
-  const walk=!groundAt&&(hasArena||g.judgments.length||g.warnings.length||g.bombs.length||g.pulseFields.length)&&steering(g,h)?steeringPath(g,h):undefined
+  const ground=hasArena||g.judgments.length||g.warnings.length||g.bombs.length||g.pulseFields.length
+  const walk=!groundAt&&ground&&(h.nimbus||steering(g,h))?steeringPath(g,h):undefined
   if(g.pulseFields.length)for(const f of g.pulseFields){
     if(f.kind==='phantom'||!visibleField(g,h,f)||hidden.has(f.u))continue
     const route=walk&&groundPulse(f)

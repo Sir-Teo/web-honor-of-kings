@@ -2,11 +2,11 @@ import {windContact} from './qiao-timing.js'
 import {dist} from './kits.js'
 import {controlLock} from './control.js'
 import {tickRate,impactTime,impactCountdown} from './match-clock.js'
-import {shroudGuardEnd} from './wukong.js'
+import {recallTick,shroudGuardEnd} from './wukong.js'
 import {skillThreats} from './skill-threats.js'
 import {groundPulse,visibleField,fieldContact} from './pulse-fields.js'
 import {visibleWarning} from './vision.js'
-import {leapZone,guidedBlast,insideBlast} from './ground-steering.js'
+import {leapZone,guidedBlast,insideBlast,steeringPath} from './ground-steering.js'
 export {guidedBlast}
 
 // A detached circle stays committed even after the caster leaves sight.
@@ -93,10 +93,11 @@ export function blastLabel(u,{zone,route,exit,name,entering,at,cleansed},flash){
 
 export function blastLanding(g,point,{zone,at,name}){
   const u=g.player
-  const exposed=insideBlast(zone,u)&&!(u.recall&&u.recall<at-1e-8)&&!blastProtected(g,u,zone,at)
+  const ride=u.nimbus&&steeringPath(g,u),origin=ride?ride(at):u,recall=recallTick(u,g.time)
+  const exposed=insideBlast(zone,origin)&&!(recall&&recall<at-1e-8)&&!blastProtected(g,u,zone,at,origin,ride)
   const clock=exposed?'':' · '+impactCountdown(at,g.time)
   if(zone.kind!=='afterglow'&&zone.kind!=='slam')return {clear:false,label:'In '+name+clock}
-  const here=sunTier(zone,u),tier=sunTier(zone,point)
+  const here=sunTier(zone,origin),tier=sunTier(zone,point)
   const partial=exposed&&here==='Center'&&tier==='Rim'
   const label=name+' · '+(partial&&zone.kind==='slam'?'Outer hit':tier)+clock
   return partial?{clear:false,partial:true,label}:{clear:false,label}

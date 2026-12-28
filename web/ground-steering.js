@@ -1,3 +1,4 @@
+import {nimbusPoint} from './wukong.js'
 import {coversStrike} from './strike-shapes.js'
 import {walkTime} from './movement.js'
 import {walkGround} from './ground-motion.js'
@@ -93,6 +94,17 @@ export function steering(g,u){
 // Share the same pre-walk positions across overlapping fields. Only
 // advance as far as the next requested scan, never the full spell.
 export function steeringPath(g,u){
+  if(u.nimbus){
+    // A committed ride needs no joystick direction. Sample the pose
+    // immediately before the impact tick, including the launch delay.
+    return at=>{
+      const n=Math.ceil((at-g.time)*tickRate-1e-8)-1
+      if(n<1)return u
+      const p={}
+      nimbusPoint(u,advanceTime(g.time,n/tickRate),p)
+      return p
+    }
+  }
   const dir=g.input.move,dt=1/tickRate
   const points=[{x:u.x,y:u.y}]
   return at=>{

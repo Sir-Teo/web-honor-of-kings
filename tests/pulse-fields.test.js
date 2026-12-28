@@ -5,12 +5,13 @@ import {heroes} from '../web/heroes.js'
 import {dist} from '../web/kits.js'
 import {clearLine} from '../web/nav.js'
 import {fieldWarning,fieldExit,evadeField,pulseCaption} from '../web/field-danger.js'
-import {groundWarning,groundProtected} from '../web/ground-danger.js'
+import {groundWarning,groundProtected,spellLanding} from '../web/ground-danger.js'
 import {flashLanding} from '../web/common.js'
 import {fieldContact,remainingPulses} from '../web/pulse-fields.js'
 import {incomingHits,incomingFire,teamAid} from '../web/team-aid.js'
 import {shroudThreat,windsThreat} from '../web/defensive-skills.js'
 import {changePracticeHero} from '../web/practice.js'
+import {rideNimbus} from '../web/wukong.js'
 
 const hero=id=>heroes.find(h=>h.id===id)
 const winter={id:152,slot:2,start:6,first:21,end:156,radius:5,count:10,kind:'winter'}
@@ -446,3 +447,32 @@ test('a visible formation spends Shroud on the walking or Flash route before a g
     assert.equal(!!u.grenadeRate,exposed)
   }
 })
+
+for(const spec of [winter,gold]){
+  test(spec.kind+' checks a Nimbus crossing on the pulse tick before suggesting Flash',()=>{
+    for(const entering of [false,true]){
+      const {g,u,step}=scene(spec)
+      step(spec.start)
+      const {x,y}=g.pulseFields[0]
+      const d=entering?32*7/30:0,r=Math.hypot(x-u.spawn.x,y-u.spawn.y)
+      Object.assign(u,{x:x+(x-u.spawn.x)*d/r,y:y+(y-u.spawn.y)*d/r,recall:5})
+      assert.ok(rideNimbus(u,(spec.first-8)/30-.65))
+      const hp=u.hp,{pulses:[warning],exit}=fieldWarning(g)
+      assert.equal(exit,null)
+      assert.equal(warning.entering,entering)
+      assert.equal(warning.leaving,!entering)
+      assert.equal(warning.at,spec.first/30)
+      assert.equal(incomingHits(g,u)?.[0].at,entering?warning.at:undefined)
+      const point=flashLanding(u,{x:1,y:0}),flash=spellLanding(g,point)
+      if(entering)assert.equal(flash?.clear,true)
+      else if(dist(point,{x,y})<=spec.radius)assert.match(flash.label,/0\.5s$/)
+      else assert.equal(flash,undefined)
+      step(spec.first-spec.start-1)
+      assert.equal(u.hp,hp)
+      assert.ok(dist(u,warning.route)<1e-8)
+      step()
+      assert.equal(u.hp<hp,entering)
+      assert.equal(!!u.nimbus,!entering)
+    }
+  })
+}

@@ -3,6 +3,7 @@ import {dist} from './kits.js'
 import {clearLine} from './nav.js'
 import {reacted} from './difficulty.js'
 import {tickRate,impactCountdown,pulseLabel} from './match-clock.js'
+import {recallTick} from './wukong.js'
 import {steering,steeringPath} from './ground-steering.js'
 import {horizon} from './skill-threats.js'
 import {exposed,dodgeFlash} from './bot-common.js'
@@ -78,20 +79,21 @@ export function fieldWarning(g,flashing=false){
   const u=g.player
   if(g.replay||!g.pulseFields.length||g.winner!=null||!u.hp||g.settings.shotWarnings===false||
     g.practice?.guard.has(u)||u.teleportGuards)return
-  const walking=!flashing&&steering(g,u)
+  const walking=!flashing&&(u.nimbus||steering(g,u))
+  const recall=recallTick(u,g.time)
   const fields=[],pulses=[]
   let path,clearing=0
   for(const f of g.pulseFields){
     if(!visibleField(g,u,f))continue
     const inside=dist(u,f)<=f.radius
-    const here=inside?fieldContact(u,f):undefined
+    const here=inside?fieldContact(u,f,recall):undefined
     if(here!=null)fields.push(f)
     if(!groundPulse(f))continue
     let at=here,route,leaving=false
     if(walking){
       path??=steeringPath(g,u)
       const until=g.time+horizon
-      const contact=fieldContact(u,f,0,path,until)
+      const contact=fieldContact(u,f,recall,path,until)
       if(contact!=null){
         at=contact
         route=path(at)
@@ -108,7 +110,7 @@ export function fieldWarning(g,flashing=false){
   // A second arrow pointing in a different direction can turn a
   // successful exit back into a hit. Keep it for unresolved hazards.
   const clear=fields.length===clearing
-  const exit=clear||flashing||u.stun>g.time||u.beam>g.time||u.teleport?null:fieldExit(g,u,fields,true)
+  const exit=clear||flashing||u.nimbus||u.stun>g.time||u.beam>g.time||u.teleport?null:fieldExit(g,u,fields,true)
   return {fields,pulses,exit}
 }
 

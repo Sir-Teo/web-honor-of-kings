@@ -1,3 +1,4 @@
+import {recallTick} from './wukong.js'
 import {windContact} from './qiao-timing.js'
 import {guidedBlast,flashTooLate,blastProtected,blastLanding} from './blast-danger.js'
 import {tremorProtected,tremorName,tremorLanding} from './tremor-danger.js'
@@ -197,6 +198,7 @@ export function groundWarning(g,flashing=false){
   const u=g.player
   if(g.replay||g.winner!=null||!u.hp||g.settings.shotWarnings===false||
     g.practice?.guard.has(u)||u.teleportGuards)return
+  const recall=recallTick(u,g.time)
   let first,landing,entry,leaving
   let walk
   for(const enemy of g.heroes){
@@ -209,12 +211,13 @@ export function groundWarning(g,flashing=false){
     const inside=insideWarning(w,u)
     const guided=guidedBlast(w)
     const preview=(guided||w.kind==='dread'||w.magma||w.tremor)&&flashing?.x!=null&&insideWarning(w,flashing)
-    const walking=guided&&!flashing&&steering(g,u)&&imminent(g,u,w)
+    const walking=guided&&!flashing&&(u.nimbus||steering(g,u))&&imminent(g,u,w)
     if(walking)walk??=steeringPath(g,u)
     if(!inside&&!preview&&!walking)continue
     const at=inside||walking?groundContact(g,u,w,u,walking?walk:undefined):undefined
     // A brief crossing is harmless if the next step takes the hero
     // back out before contact. Never sample a hidden warning.
+    if(walking&&recall&&recall<at-1e-8)continue
     const route=walking&&at!=null?walk(at):undefined
     if(!inside&&route&&insideBlast(w,route)&&(!entry||at<entry.at))
       entry={zone:w,at,name:names[w.kind],route,entering:true}
@@ -223,7 +226,7 @@ export function groundWarning(g,flashing=false){
       if(!leaving||at<leaving.at)leaving={zone:w,at,name:names[w.kind],route}
       continue
     }
-    if(inside&&at!=null&&(!first||at<first.at)&&(w.kind==='dread'?exposedToFear(g,u,w,at):!(u.recall&&u.recall<at-1e-8))){
+    if(inside&&at!=null&&(!first||at<first.at)&&(w.kind==='dread'?exposedToFear(g,u,w,at):!(recall&&recall<at-1e-8))){
       first={zone:w,at,name:w.tremor?tremorName(u,w,at):names[w.kind]||'Impact'}
       if(route)first.route=route
     }else if(preview){
@@ -247,6 +250,8 @@ export function groundWarning(g,flashing=false){
       const hits=incomingHits(g,u)
       if(hits)first.cleansed=projectIncoming(g,u,hits).some(e=>e.hit.source===zone.strike&&e.cleansed)
     }
+    // Steering cancels Nimbus, so a walking arrow cannot describe its route.
+    if(u.nimbus&&route)return first
     first.exit=groundExit(g,u,zone,at)
     // Do not send a player back across the center if the held direction
     // already reaches the best available ring along a safe straight path.
@@ -304,6 +309,7 @@ export function spellLanding(g,point){
     g.practice?.guard.has(u)||u.teleportGuards)return
   const rim=rimLanding(g,u,point)
   if(rim==null&&!g.warnings.length&&!g.pulseFields.length)return
+  const ride=u.nimbus&&steeringPath(g,u),recall=recallTick(u,g.time)
   let hit,escape,count=0
   for(const entry of flashZones(g,u,point)){
     const {zone,at}=entry
@@ -311,10 +317,16 @@ export function spellLanding(g,point){
       count++
       if(!hit||at<hit.at)hit=entry
     }else if(!escape||at<escape.at){
+      if(groundPulse(zone)&&ride){
+        const contact=fieldContact(u,zone,recall,ride)
+        if(contact!=null&&(!escape||contact<escape.at))escape={...entry,at:contact}
+        continue
+      }
       if(groundPulse(zone)&&fieldContact(u,zone)==null)continue
-      if((zone.kind==='cudgel'||guidedBlast(zone)||zone.magma||zone.tremor)&&u.recall&&u.recall<at-1e-8)continue
+      if((zone.kind==='cudgel'||guidedBlast(zone)||zone.magma||zone.tremor)&&recall&&recall<at-1e-8)continue
       if(zone.tremor&&tremorProtected(g,u,zone,at))continue
-      if(zone.kind==='dread'?exposedToFear(g,u,zone,at):insideWarning(zone,u))escape=entry
+      const origin=ride&&guidedBlast(zone)?ride(at):u
+      if(zone.kind==='dread'?exposedToFear(g,u,zone,at):insideWarning(zone,origin))escape=entry
     }
   }
   if(!hit&&escape&&flashTooLate(u,escape))
@@ -331,7 +343,7 @@ export function spellLanding(g,point){
   const {name,zone}=hit
   if(count>1)return {clear:false,label:'In '+name+' +'+(count-1)}
   if(groundPulse(zone)){
-    const here=dist(u,zone)<=zone.radius&&fieldContact(u,zone)===hit.at
+    const here=ride?fieldContact(u,zone,recall,ride)===hit.at:dist(u,zone)<=zone.radius&&fieldContact(u,zone)===hit.at
     return {clear:false,label:'In '+name+(here?'':' · '+impactCountdown(hit.at,g.time))}
   }
   if(guidedBlast(zone))return blastLanding(g,point,hit)
