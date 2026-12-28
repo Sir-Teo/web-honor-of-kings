@@ -1,7 +1,7 @@
 import {daybreakBonus} from './daybreak.js'
 import {battlefieldActions} from './assets/battlefield-actions.js'
 import {adjustedDamage,attackParts,basicBlocked} from './strikes.js'
-import {targetable} from './targeting.js'
+import {defenseTarget,targetable} from './targeting.js'
 import {motionBlocksSkill} from './skill-buffer.js'
 import {basicDeadline,basicReady,unitAttackInterval} from './attack-speed.js'
 import {matchSecond,impactTime,advanceTime,tickRate} from './match-clock.js'
@@ -203,14 +203,14 @@ export function coverHealth(g,m,until){
 
 // A soldier can cross the perimeter or outrun a lethal bolt before
 // acquisition. Use visible opposition and keep live shots untouched.
-export function coverMarch(g,d,team,ticks,currentOnly=false){
+export function coverMarch(g,d,team,ticks){
   const wait=ticks/tickRate
   let troops
   for(const m of g.units){
     if(m.kind!=='minion'||m.team!==team||!m.hp||m.lane==null)continue
     const reach=wait*(m.flight?flightSpeed:vanguardSpeed)+1e-8
     const gap=dist(m,d)-d.range
-    if(gap>(currentOnly?0:reach))continue
+    if(gap>reach)continue
     if(gap>=-reach||g.shots.some(s=>s.v===m&&coverBolt(s)))(troops??=[]).push(m)
   }
   if(!troops)return
@@ -235,6 +235,21 @@ export function coverMarch(g,d,team,ticks,currentOnly=false){
   return {copies,step:advance}
 }
 
+function coverAt(g,d,v,team,at,march){
+  if(v.kind!=='minion'||v.team!==team)return 0
+  const body=march?.copies.get(v)
+  if(!targetable(body??v,at)||dist(body??v,d)>d.range)return 0
+  return body?.hp??coverHealth(g,v,at)
+}
+
+// Reserve the damage of a shot fired during the escape window even if
+// the bolt itself lands later. Crystals skip the tower charge and scale.
+function shotCost(g,d,m,at,body=m){
+  const tower=d.kind==='tower'
+  const flight=tower?towerCharge+dist(d,body)/towerSpeed:dist(d,body)/30
+  return coverDamage(g,d,m,impactTime(at,flight),tower?towerAttack(d.tier,at):d.atk,body)
+}
+
 // Reserve one swing and a walk out. Ignore troops already facing lethal
 // bolts, then check whether this defense can finish the last survivor.
 function losingCover(g,d,u,exit,ready){
@@ -244,31 +259,48 @@ function losingCover(g,d,u,exit,ready){
   // bot decision the current tick's simultaneous lane move is pending.
   const pending=g.laneCount>=0
   const ticks=Math.floor((exit-g.time)*tickRate+1e-8)
-  const march=coverMarch(g,d,u.team,ticks+Number(pending),true)
-  if(march)for(let i=pending?0:1;i<=ticks;i++)march.step(i,advanceTime(g.time,i/tickRate))
+  const march=coverMarch(g,d,u.team,ticks+Number(pending))
+  if(march){
+    // A replacement may arrive on the acquisition tick. A gap while the
+    // tower can lock is unsafe even if the wave reaches it before exit.
+    // Animation recovery can delay firing without delaying acquisition.
+    let acquire=Math.max(d.next,d.stun),due=ready,held=focus,costs
+    for(let i=pending?0:1;i<=ticks;i++){
+      const at=advanceTime(g.time,i/tickRate)
+      march.step(i,at)
+      if(held&&coverAt(g,d,held,u.team,at,march)<=0)held=null
+      if(at+1e-8<acquire)continue
+      if(!held){
+        const candidates=g.units.filter(v=>coverAt(g,d,v,u.team,at,march)>0)
+        held=defenseTarget(d,candidates,at,null,march.copies)
+        if(!held)return true
+      }
+      if(at+1e-8<due)continue
+      // The outgoing soldier keeps its own shots. Never charge a later
+      // replacement for a bolt aimed at the previous wave.
+      costs??=new Map()
+      const damage=shotCost(g,d,held,at,march.copies.get(held))
+      costs.set(held,(costs.get(held)??0)+damage)
+      due+=unitAttackInterval(d,at)
+      acquire=due
+    }
+    return !g.units.some(v=>coverAt(g,d,v,u.team,exit,march)>(costs?.get(v)??0))
+  }
   let m,hp
   for(const v of g.units){
-    if(v.kind!=='minion'||v.team!==u.team||!targetable(v,g.time)||dist(v,d)>d.range)continue
-    const body=march?.copies.get(v)
-    if(body&&dist(body,d)>d.range)continue
-    const remaining=body?.hp??coverHealth(g,v,exit)
+    const remaining=coverAt(g,d,v,u.team,exit,march)
     if(remaining<=0)continue
     if(m)return false
     m=v
     hp=remaining
   }
   if(!m)return true
-  // Towers charge before firing. Crystals fire immediately and do not
-  // apply the tower-specific siege and Vanguard damage reductions.
-  const tower=d.kind==='tower'
-  const flight=tower?towerCharge+dist(d,m)/towerSpeed:dist(d,m)/30
   // Keep fractional cooldowns between shots, but start each flight on
   // the actual firing tick. A ready defense can still act this tick.
   for(let due=ready;due<=exit+1e-8;){
     const at=due<=g.time+1e-8?g.time:impactTime(g.time,due-g.time)
     if(at>exit+1e-8)break
-    const impact=impactTime(at,flight)
-    hp-=coverDamage(g,d,m,impact,tower?towerAttack(d.tier,at):d.atk)
+    hp-=shotCost(g,d,m,at)
     if(hp<=0)return true
     due+=unitAttackInterval(d,at)
   }
@@ -281,7 +313,11 @@ export function exposedToDefense(g,d,u,gap){
   const ready=Math.max(g.time,basicDeadline(d),d.stun)
   const exit=g.time+.5+Math.max(0,.5-gap)/speedToward(g,u,d,true)
   if(d.stun>g.time&&ready>exit)return false
-  return gap<=0&&d.focus===u||!covered(g,d)||losingCover(g,d,u,exit,ready)
+  if(gap<=0&&d.focus===u)return true
+  // Wait outside for actual cover. Heroes already inside can hold through
+  // a brief gap between waves if the next lock still goes to a minion.
+  if((gap>0||d.focus?.hero)&&!covered(g,d))return true
+  return losingCover(g,d,u,exit,ready)
 }
 
 // Avoid walking into unsupported fire, but keep farming targets outside the ring.

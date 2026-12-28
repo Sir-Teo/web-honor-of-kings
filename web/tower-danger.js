@@ -49,28 +49,32 @@ function nextThreat(g,d,path,outside){
   // another hero dropping focus or a defender being provoked.
   if(due>t+1+1e-8||!path&&!targetable(u,due))return
   if(focus?.hero&&targetable(focus,t)&&dist(d,focus)<=d.range)return
+  // Match.defend can lock while the previous animation still blocks
+  // attack(). A later wave cannot take that lock away from the hero.
+  const acquire=Math.round((impactTime(t,Math.max(d.next,d.stun)-t)-t)*tickRate)
   const ready=Math.round((due-t)*tickRate)
   const ticks=path?crossingTick(g,d,ready,path):ready
   if(!ticks)return
   const march=coverMarch(g,d,g.player.team,ticks)
   const positions=march?.copies??(path?new Map():undefined)
   let lost,held=focus
-  for(let i=march?1:ready;i<=ticks;i++){
+  for(let i=march?1:acquire;i<=ticks;i++){
     const at=advanceTime(t,i/tickRate)
     march?.step(i,at)
-    if(held&&(!targetable(held,at)||dist(d,positions?.get(held)??held)>d.range))held=null
-    if(i<ready)continue
     if(path)positions.set(u,path(at))
+    if(held&&(!targetable(held,at)||dist(d,positions?.get(held)??held)>d.range))held=null
+    if(i<acquire)continue
     // If the tower can fire at another target before the hero
     // arrives, the apparent opening is already taken.
     let next=held||defenseTarget(d,g.units,at,lost,positions)
     while(next?.kind==='minion'){
-      if((march?.copies.get(next)?.hp??coverHealth(g,next,at))>0)return
+      if((march?.copies.get(next)?.hp??coverHealth(g,next,at))>0)break
       lost??=new Set()
       lost.add(next)
       held=null
       next=defenseTarget(d,g.units,at,lost,positions)
     }
+    if(i<ready){held=next;continue}
     if(next===u){
       const leaving=march&&defenseTarget(d,g.units,t)?.kind==='minion'
       let route

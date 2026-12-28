@@ -11,9 +11,11 @@ import {activeCall,sendSignal} from '../web/signals.js'
 import {fortifyStructure,attackTapWindow} from '../web/attack-speed.js'
 import {cancelTeleport} from '../web/portal.js'
 
-function movingCover(team,dir,gap){
+function movingCover(team,dir,gap,crystal=false){
   const g=new Match(heroes[0],{auto:false})
-  const u=g.heroes.find(h=>h.team===team),d=g.defenses.find(a=>a.team!==team&&a.tier===3&&a.lane===1)
+  const u=g.heroes.find(h=>h.team===team)
+  const d=crystal?g.bases[1-team]:g.defenses.find(a=>a.team!==team&&a.tier===3&&a.lane===1)
+  if(crystal)for(const v of g.defenses)if(v.team!==team&&v.kind==='tower')v.hp=0
   g.wave=Infinity
   g.time=60
   g.playerActions=()=>{}
@@ -49,6 +51,63 @@ for(const team of [0,1])test('team '+team+' predicts moving cover through the la
     step(18)
     assert.equal(d.focus,leave?u:m)
     assert.equal(m.hp>0,dir<0)
+  }
+})
+
+function replacement(team,crystal,arrival){
+  const {g,d,u,m,step}=movingCover(team,-1,crystal?10.1:8,crystal)
+  g.shots.length=0
+  const point={x:d.x-d.range-(arrival-.5)*m.speed/30,y:d.y}
+  const b=Object.assign(g.add(team,'minion',point,3200,10,1.2),{
+    lane:1,step:5,skin:m.skin,speed:m.speed,moving:true,next:100
+  })
+  const attacker=g.heroes.find(v=>v.team===d.team&&v!==m.retaliation.attacker)
+  Object.assign(attacker,{x:b.x+5,y:b.y,revealed:100})
+  b.retaliation={attacker,life:attacker.life,until:g.time+2}
+  g.bot=(v,dt)=>{if(v===m||v===b)Match.prototype.bot.call(g,v,dt)}
+  return {g,d,u,m,step,b}
+}
+
+test('a wounded replacement does not inherit the departing minion’s shot',()=>{
+  for(const tick of [6,12]){
+    const {g,d,u,m,step,b}=replacement(0,false,10)
+    b.hp=300
+    d.next=g.time+tick/30
+    assert.equal(siege(g,u,d),tick===6?null:'leave')
+    step(tick)
+    assert.equal(g.shots.find(s=>s.u===d)?.v,tick===6?m:b)
+    step(30)
+    assert.equal(b.hp,tick===6?300:0)
+  }
+})
+
+for(const crystal of [false,true])test((crystal?'crystal':'tower')+' cover changes hands at acquisition, even during recovery',()=>{
+  for(const team of [0,1])for(const arrival of [7,12,13,17]){
+    const {g,d,u,m,step,b}=replacement(team,crystal,arrival)
+    // The first soldier leaves on tick 8. Lock on tick 12 and fire on 16.
+    d.next=g.time+11.5/30
+    d.busy=g.time+15.5/30
+    const exposed=arrival>12
+    assert.equal(siege(g,u,d),exposed?'leave':null)
+    g.player=u
+    const warning=towerDanger(g)
+    assert.equal(!!warning,exposed)
+    if(exposed)assert.ok(warning.cover&&warning.at===60+16/30)
+    step(9)
+    assert.ok(dist(m,d)>d.range)
+    assert.equal(siege(g,u,d),exposed?'leave':null)
+    if(arrival===12){
+      // Do not initiate a dive during the gap between waves.
+      u.x-=.2
+      assert.equal(siege(g,u,d),'wait')
+      u.x+=.2
+    }
+    step(3)
+    assert.equal(d.focus,exposed?u:b)
+    assert.equal(d.attackAt,undefined)
+    step(4)
+    assert.equal(d.focus,exposed?u:b)
+    assert.equal(d.attackAt,60+16/30)
   }
 })
 
