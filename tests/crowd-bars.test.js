@@ -1,0 +1,97 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {placeBars} from '../web/health.js'
+import {unitBar,markSmiteBar,placeUnitBars} from '../web/unit-bars.js'
+import {fitCombatBars} from '../web/crowd-bars.js'
+
+const overlaps=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top
+function fight(width=740){
+  const player={team:0,hp:3000,max:3000,x:50,y:50},g={player,time:60,units:[],settings:{}}
+  const hero=(u,x,y)=>({u,x,y,width:width/9,screenBottom:340})
+  const self=hero(player,370,110)
+  const ally=hero({...player,hp:900},337,103)
+  const archer=hero({...player},271,110)
+  const enemy=hero({...player,team:1},436,110)
+  const camp=unitBar(g,{kind:'golem',buff:'azure',team:2,x:54,y:50,hp:1630,max:5000},436,122,.44,82)
+  markSmiteBar(camp,{damage:1600})
+  camp.above+=16
+  camp.left=camp.right=55
+  function draw({bars=[self,ally,archer,enemy],units=[camp],hud=[],strip,watch=player,names='off'}={}){
+    const placed=[]
+    const order=placeBars(bars,player,g.time,placed,names,strip,width,watch,hud)
+    fitCombatBars(order,units,placed,hud,strip,width,340)
+    placeUnitBars(units,placed,width,340)
+    return placed
+  }
+  return {self,ally,archer,enemy,camp,draw}
+}
+
+test('a crowded Smite target keeps the sword and name together above the hero layers',()=>{
+  const {self,ally,archer,enemy,camp,draw}=fight()
+  const original=[camp.x,camp.width,camp.sword.x,camp.sword.y]
+  const placed=draw()
+  assert.equal(placed.length,5)
+  assert.deepEqual([camp.x,camp.width,camp.sword.x,camp.sword.y],original)
+  assert.equal(camp.bounds.top,camp.y-camp.above)
+  assert.equal(camp.bounds.bottom,camp.y+camp.below)
+  assert.ok(camp.bounds.bottom<enemy.bounds.top)
+  assert.ok(camp.y>=122-48)
+  assert.ok(ally.compact&&ally.compact.y<ally.y)
+  assert.ok(archer.compact)
+  assert.ok(!self.compact&&!enemy.compact)
+  for(const b of [ally,archer]){
+    assert.ok(placed.includes(b.bounds))
+    for(const box of placed)if(box!==b.bounds)assert.ok(!overlaps(b.bounds,box))
+  }
+  assert.deepEqual([self.x,self.y,enemy.x,enemy.y],[370,110,436,110])
+})
+
+test('an unobstructed ally returns to full size and only a marked camp can lift',()=>{
+  const {self,ally,camp,draw}=fight()
+  const plain={...camp,sword:null}
+  draw({bars:[self,ally],units:[plain]})
+  assert.equal(plain.y,122)
+  assert.ok(ally.compact)
+  ally.x=170
+  const lane={...camp,u:{kind:'minion'}}
+  draw({bars:[self,ally],units:[lane]})
+  assert.equal(lane.y,122)
+  assert.equal(ally.compact,null)
+  camp.x=560
+  draw({bars:[self,ally]})
+  assert.equal(camp.y,122)
+})
+
+test('a covered ally retains the full plate when watched, selected, controlled or channeling',()=>{
+  for(const patch of [{selection:'lock'},{channel:true},{timer:{height:10}},{casting:{}},
+    {warningSize:16},{meteors:{count:1}},{will:{size:12}},{attribute:true}]){
+    const {self,ally,draw}=fight()
+    Object.assign(ally,patch)
+    draw({bars:[self,ally],units:[]})
+    assert.ok(!ally.compact)
+  }
+  for(const patch of [{stun:62},{levelAt:59},{recall:62},{mark:{until:62,left:1}},{replayProtection:'frame'}]){
+    const {self,ally,draw}=fight()
+    Object.assign(ally.u,patch)
+    draw({bars:[self,ally],units:[]})
+    assert.ok(!ally.compact)
+  }
+  const {self,ally,draw}=fight()
+  draw({bars:[self,ally],units:[],watch:ally.u})
+  assert.ok(!ally.compact&&!self.compact)
+})
+
+test('a blocked row never falls through to the minimap, a hero body or another objective',()=>{
+  for(const mode of ['hud','strip','body','camp']){
+    const {self,ally,enemy,camp,draw}=fight()
+    const area={left:280,right:540,top:40,bottom:99}
+    const opts={bars:[self,ally,enemy]}
+    if(mode==='hud')opts.hud=[area]
+    if(mode==='strip')opts.strip=area
+    if(mode==='body')enemy.body=area
+    if(mode==='camp')opts.units=[camp,{...camp,x:410,y:85,left:140,right:130,above:45,sword:null}]
+    draw(opts)
+    assert.equal(camp.y,122,mode)
+    assert.equal(ally.compact,null,mode)
+  }
+})

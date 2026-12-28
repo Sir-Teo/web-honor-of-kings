@@ -200,6 +200,7 @@ import {idleSmiteWindow,smiteBarTarget} from './smite-aim.js'
 import {leavingRange} from './lane-impact.js'
 import {attackTiming} from './attack-timing.js'
 import {unitBar,markSmiteBar,placeUnitBars,fitBossBar,campLabelX,towerLabelHeight,repairLabelHeight} from './unit-bars.js'
+import {fitCombatBars} from './crowd-bars.js'
 import {healthBars,placeBars,barHeight,heroBounds,threatIcon} from './health.js'
 import {autoPurchase} from './auto-purchase.js'
 import {groundTexture} from './terrain-data.js'
@@ -3242,6 +3243,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         baseX-small.left,0,{gap:1,depth:1})
       if(slot)Object.assign(b,small,{x:slot.left+small.left,y:slot.top+small.above})
     }
+    fitCombatBars(sorted,otherBars,occupied,barControls,strip,w,h)
     placeUnitBars(otherBars,occupied,w,h)
     // Alerts paint last. Place them around the actual health bars and
     // reserve their space before hit directions, signals and labels.

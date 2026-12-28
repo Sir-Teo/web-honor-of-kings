@@ -1,0 +1,76 @@
+// Keep the horizontal anchor. Try the closest complete row, stepping
+// just above each obstruction. Never clamp a distant bar into the HUD.
+function above(x,y,left,right,up,down,blocks,w,limit,own){
+  const l=Math.floor(x-left)-1,r=Math.ceil(x+right)+1
+  if(l<2||r>w-2)return
+  for(let row=Math.round(y);y-row<=limit;){
+    const top=Math.floor(row-up)-1,bottom=Math.ceil(row+down)+1
+    if(top<2)return
+    let next=row
+    for(const b of blocks){
+      if(b===own||b.right<=l||b.left>=r||b.bottom<=top||b.top>=bottom)continue
+      next=Math.min(next,Math.floor(b.top-down-2))
+    }
+    if(next===row)return {left:l,right:r,top,bottom,y:row}
+    row=next
+  }
+}
+
+function crosses(a,b,gap=0){
+  return a.right>b.left+gap&&a.left<b.right-gap&&a.bottom>b.top+gap&&a.top<b.bottom-gap
+}
+
+// Run after anchoring and before recording touch targets. Names can
+// be offset beside a team message, so account for both edges.
+export function fitCombatBars(heroes,units,occupied,hud,strip,w,h){
+  if(!heroes.length)return
+  const bounds=b=>{
+    const x=b.labelX??b.x
+    return {left:Math.min(b.x,x)-b.left,right:Math.max(b.x,x)+b.right,top:b.y-b.above,bottom:b.y+b.below}
+  }
+  const focus=units.find(b=>b.sword&&b.u.buff)
+  const focusBox=focus&&bounds(focus)
+  let blocks
+  function obstacles(){
+    if(blocks)return blocks
+    blocks=occupied.concat(hud)
+    if(strip)blocks.push({...strip,top:0})
+    for(const hero of heroes)if(hero.body)blocks.push(hero.body)
+    for(const b of units){
+      if(!b.u.buff&&!b.style?.guard&&!b.selection)continue
+      blocks.push(b===focus?focusBox:bounds(b))
+    }
+    return blocks
+  }
+
+  // Keep a marked camp's sword, number and incoming damage strip
+  // together. Its clickable area follows the paint. Minions stay put.
+  if(focus&&focus.y>0&&focus.y<h&&heroes.some(b=>crosses(focusBox,b.bounds))){
+    const {x,y,above:up,below:down}=focus
+    const row=above(x,y,x-focusBox.left,focusBox.right-x,up,down,obstacles(),w,48,focusBox)
+    if(row){
+      focus.y=row.y
+      Object.assign(focusBox,row)
+    }
+  }
+
+  // Work from back to front so an ally tightly wedged between two
+  // heroes vacates its old spot before the next ally tries to fit.
+  for(let i=0;i<heroes.length-1;i++){
+    const b=heroes[i]
+    if(!b.plainAlly||b.y<0||b.y>=h)continue
+    const box=b.bounds
+    let covered=false
+    for(let j=i+1;j<heroes.length;j++){
+      if(crosses(box,heroes[j].bounds,3)){covered=true;break}
+    }
+    if(!covered)continue
+    // Reuse the minimum Battle_Atlas scale, including the level dial.
+    const k=.32
+    const row=above(b.x,b.y,149*k,97*k,17*k,43*k,obstacles(),w,44,box)
+    if(!row||row.bottom>h)continue
+    b.compact={y:row.y,k}
+    b.hideName=true
+    Object.assign(box,row)
+  }
+}

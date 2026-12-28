@@ -334,7 +334,8 @@ export async function healthBars(game,reduced){
     ctx.fillText(label,x+12,y-13)
   }
   function drawHealth(ctx,b,hit){
-    const {u,x,y,width,selection,casting}=b
+    const {u,x,width,selection,casting}=b
+    const y=b.compact?.y??b.y
     const t=game.time,player=game.player
     const marked=u.dagger?.until>t&&(u.dagger.owner===player||u===player)
     const timer=(left,top,w)=>bar(ctx,u.dagger.triggered?'Battle_whiteHp':'Battle_YellowShieldHp',left,top,w*(u.dagger.until-t)/3,2)
@@ -453,7 +454,7 @@ export async function healthBars(game,reduced){
       if(u.shield>0)bar(ctx,'bl_organ_shield',x-width/2,y-3,width*Math.min(1,u.shield/u.max),3)
       return
     }
-    const k=b.heroScale??Math.max(.32,width/186),left=Math.round(x-93*k)
+    const k=b.compact?.k??b.heroScale??Math.max(.32,width/186),left=Math.round(x-93*k)
     // Include the level badge and resource strip, excluding floating labels.
     // Keep the selected HP label clear of the picker without making
     // the label itself part of the tap target.
@@ -808,7 +809,8 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     const name=!badge&&showName(u,player,names)
     let top=badge||Math.ceil(17*k)+2
     if(a)top=Math.max(top,Math.ceil(-a.top))
-    if(protectionFrame(u,t))top=Math.max(top,Math.ceil(27*k)+2)
+    const protectedLevel=protectionFrame(u,t)
+    if(protectedLevel)top=Math.max(top,Math.ceil(27*k)+2)
     if(name&&(bar.timer||bar.will||bar.warningSize))top=Math.max(top,Math.ceil(17*k)+20)
     if(bar.timer){
       top+=bar.timer.height
@@ -831,6 +833,10 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     if(bar.y>=0||bar.body?.bottom>0)bar.y=Math.max(top,bar.y)
     if(bar.screenBottom<Infinity)bar.y=Math.min(bar.screenBottom-bottom-2,bar.y)
     const box={x:bar.x,left:bar.x-left,right:bar.x+right,top:bar.y-top,bottom:bar.y+bottom}
+    bar.bounds=box
+    bar.compact=null
+    bar.plainAlly=u.team===player.team&&u!==player&&u!==watched&&!badge&&!bar.attribute&&!bar.timer&&
+      !bar.warningSize&&!bar.will&&!bar.meteors&&!lower&&!marked&&!protectedLevel
     if(bar.selection&&u.team!==player.team&&!trace&&!bar.timer&&!bar.will&&!bar.warningSize)
       selected={bar,box,control}
     if(control)controls.push({bar,box,control})

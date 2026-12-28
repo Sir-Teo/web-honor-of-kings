@@ -40,6 +40,12 @@ async function check(browser,width,height,canvas){
         JSON.stringify(teams)+'.map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
       await route.fulfill({response,body})
     })
+    if(globalShot&&width===740)await page.route('**/health.js',async route=>{
+      const response=await route.fetch()
+      const body=(await response.text()).replace('function clearBars(){',
+        '$& window.barBoxes=targets;window.pickBar=pickBar')
+      await route.fulfill({response,body})
+    })
     await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
     await press('#play')
     await press('.roster button:has-text("Wukong")')
@@ -144,6 +150,17 @@ async function check(browser,width,height,canvas){
       await page.evaluate(()=>step(2))
       await page.waitForFunction(()=>front.x===front.spawn.x)
       await cue('Shark Cannon → Smite · 0.3s')
+      const layout=await page.evaluate(()=>{
+        const boxes=barBoxes.filter(b=>b.u.hero),camp=barBoxes.find(b=>b.u===v)
+        const covers=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top
+        return {
+          heroes:boxes.length,
+          clear:boxes.every(b=>!covers(camp,b)),
+          allies:boxes.filter(b=>b.u.team===u.team&&b.u!==u&&boxes.every(a=>a===b||!covers(a,b))).length,
+          target:pickBar((camp.left+camp.right)/2,(camp.top+camp.bottom)/2,true)?.u===v
+        }
+      })
+      assert.deepEqual(layout,{heroes:4,clear:true,allies:2,target:true})
       if(process.env.CAPTURE)await page.screenshot({path:'.work/recall-smite-'+width+'.jpg'})
       await page.evaluate(()=>step(7))
       await cue('Shark Cannon → Smite · 0.03s')

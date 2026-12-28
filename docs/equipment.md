@@ -220,7 +220,7 @@ The sword artwork comes from `Battle_punishLine_line` and `Battle_punishLine_lin
 
 If your locked or marked target dies, disappears from sight, becomes protected or leaves range during a hold, the button shows a dash and **Target unavailable**. Releasing saves the cooldown, even if the target returns before you lift. Aim again to choose another target. An ordinary tap without a lock still follows live priorities.
 
-Hold Smite over a visible monster to see how much more HP it needs to lose. The highlighted bar segment shows the damage a release would do now. **Smite now** means the current hit can finish it. **Monster Health → Hide** hides the numeric gap.
+Hold Smite over a visible monster to see how much more HP it needs to lose. If a hero covers the marked monster’s bar, the bar and sword can rise together. Tap the bar where you see it. The highlighted bar segment shows the damage a release would do now. **Smite now** means the current hit can finish it. **Monster Health → Hide** hides the numeric gap.
 
 With **Last-hit, tower, camp and sharing hints** on, a finish or countdown can appear before you press Smite. It follows the one visible major monster a tap would hit. Hold Smite for the full preview even with hints off.
 
