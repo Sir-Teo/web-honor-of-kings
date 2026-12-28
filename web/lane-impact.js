@@ -18,7 +18,7 @@ import {meleeTiming,swingInReach} from './melee.js'
 import {marchPreview} from './march-preview.js'
 import {tapPosition} from './attack-reach.js'
 import {steerBefore} from './ground-danger.js'
-import {featherImpact,featherContact,featherSpeed} from './garuda.js'
+import {featherImpact} from './garuda.js'
 import {pendingLaneSpells,laneSpellContacts} from './lane-spells.js'
 import {fallingMeteor} from './meteor-contacts.js'
 import {captivate} from './daji.js'
@@ -28,7 +28,7 @@ import {slamContact} from './liu-shan.js'
 import {fireDelay} from './ying-timing.js'
 import {spearCount,spearContact,spearHits} from './ying.js'
 import {iciclesReady} from './zhaojun.js'
-import {barrageReady,barrageRounds,strafeImpact,strafeContact,strafePower} from './luban.js'
+import {barrageReady,barrageRounds,strafeImpact} from './luban.js'
 import {adjustedDamage,lastHitDamage,forecastDamage} from './strikes.js'
 import {defenseMultiplier} from './mitigation.js'
 import {towerHitScale} from './structures.js'
@@ -91,7 +91,7 @@ export function laneContacts(g,u,m,d,t=g.time){
 
 // Match.tick resolves each list in this order. Older shots win ties.
 const motion=0,queue=1,fan=2,wave=3,feather=4,fire=5,daji=6,note=7,timeShot=8,strafe=9,ordnance=10,oak=11,homing=12
-const spellOrder={sling:-1,wind:queue,fuse:queue,sun:queue,pulse:queue,fan,fire,daji,note,timeShot,ordnance,oak,homing}
+const spellOrder={sling:-1,wind:queue,fuse:queue,sun:queue,pulse:queue,fan,feather,fire,daji,note,timeShot,strafe,ordnance,oak,homing}
 function phase(u,contacts){
   if(!contacts.early)return homing
   switch(u.hero.id){
@@ -212,18 +212,6 @@ export function laneForecast(g,u,m,d,start=0,previews){
     if(p.u.team!==u.team||p.u.retired)continue
     const hit=waveContact(g,m,p)
     if(hit)record(p.u,ticks(hit.at-g.time),wave,hit.power,{magic:true,secondary:true})
-  }
-  // Only released basic attacks. A hand can still be interrupted, a
-  // future muzzle pulse can be canceled, and Wings arrows stop on impact.
-  for(const p of g.feathers){
-    if(!p.seen||p.hand||p.u.team!==u.team||p.u.retired)continue
-    const along=featherContact(p,m)
-    if(along!=null)record(p.u,ticks((along-1e-7)/featherSpeed),feather,p.damage,{magic:true})
-  }
-  for(const p of g.strafes){
-    if(p.u.team!==u.team||p.u.retired)continue
-    const at=strafeContact(p,m)
-    if(at!=null)record(p.u,ticks(at-g.time),strafe,strafePower(p,m))
   }
   // Whirl follows Arthur. Each soldier has an independent repeat timer
   // for both the moving shields and the stationary Excalibur seal.
@@ -388,8 +376,6 @@ export function survivingLastHit(g,chosen,r,lead,previews){
        !g.shots.some(s=>(s.v===chosen||s.thunder&&s.legacy||trackedSwing(s))&&s.u.team===u.team&&!s.done)&&
        !g.queue.some(job=>(job.fn.echo||job.fn.meteor?.target===chosen)&&job.u.team===u.team)&&
        !g.thunderWaves.some(p=>p.u.team===u.team)&&
-       !g.feathers.some(p=>p.seen&&!p.hand&&p.u.team===u.team)&&
-       !g.strafes.some(p=>p.u.team===u.team)&&
        !g.heroes.some(a=>movingCast(a,u.team))&&
        !g.pulseFields.some(f=>releasedField(f,u.team))&&
        !pendingLaneSpells(g,u.team,chosen)&&!pendingBlades(g,u.team))return chosen

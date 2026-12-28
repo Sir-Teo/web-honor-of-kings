@@ -1,3 +1,5 @@
+import {sweepFeather,featherBack} from './garuda.js'
+import {advanceStrafeRound,barrageShape} from './luban.js'
 import {advanceOakBolts} from './consort-yu.js'
 import {oakPath} from './yu-timing.js'
 import {advanceDaji,captivate,charmDuration,repeatHeart} from './daji.js'
@@ -34,12 +36,14 @@ const activeVortex=(c,team)=>c.ticks<cinderPulses&&friendly(c,team)
 const cacheKey=Symbol('Lane spell contacts')
 
 const releasedShot=(p,team)=>!p.drawing&&friendly(p,team)
+const releasedFeather=(p,team)=>p.seen&&!p.hand&&friendly(p,team)
 const releasedDaji=(p,team)=>releasedShot(p,team)&&(!p.target||p.target.kind==='minion')
 const attached=(m,team)=>m?.dagger?.owner?.team===team&&!m.dagger.owner.retired
 
 export function pendingLaneSpells(g,team,m){
   return g.heroes.some(a=>releasedFan(a,team))||g.warnings.some(w=>releasedWind(w,team))||
     g.fireballs.some(p=>releasedFire(p,team))||g.cinders.some(c=>activeVortex(c,team))||
+    g.feathers.some(p=>releasedFeather(p,team))||g.strafes.some(p=>friendly(p,team))||
     g.dajiShots.some(p=>releasedDaji(p,team))||g.oakBolts.some(p=>friendly(p,team))||
     attached(m,team)||g.daggers.some(p=>releasedShot(p,team))||
     g.notes.some(n=>releasedNote(g,n,team))||pendingTime(g,team)||pendingBlasts(g,team)||pendingPulses(g,team)
@@ -71,6 +75,11 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     {center:p,radius:Math.hypot(p.left+soulFront,p.width)})
   const bolts=g.oakBolts.filter(p=>friendly(p,team)&&!p.done)
   for(const p of bolts)zones.push({center:p,radius:Math.hypot(p.reach-p.distance+oakPath.front,oakPath.radius)})
+  const feathers=g.feathers.filter(p=>releasedFeather(p,team))
+  for(const p of feathers)zones.push({center:p,
+    radius:Math.hypot(Math.max(p.left,featherBack(p)),p.width+Math.abs(p.side))+1e-7})
+  const rounds=g.strafes.filter(p=>friendly(p,team))
+  for(const p of rounds)zones.push({center:p.start,radius:Math.hypot(barrageShape.reach,barrageShape.width)})
   const due=e=>e.kind==='minion'&&attached(e,team)&&e.dagger.until<=g.time+seconds+1e-8
   const travel=e=>e.kind==='minion'?seconds*(e.flight?flightSpeed:vanguardSpeed):0
   const pulseAim=aim?.slot!=null
@@ -102,10 +111,10 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     return units.filter(e=>enemyDistance(a,e,p,r,this.time)>=0)
   }}
   let tick
-  function hit(a,b,power,kind,{stun=0,burn=0,point=a,magic=true,burst=false,freeze=false,mark,spell}={}){
+  function hit(a,b,power,kind,{stun=0,burn=0,point=a,magic=true,basic=false,burst=false,freeze=false,mark,spell}={}){
     const at=frame.time,m=b.original
     if(b.invulnerable>at)return false
-    if(!burst&&b.shroud>at){
+    if(!burst&&!basic&&b.shroud>at){
       b.shroud=0
       b.invulnerable=shroudGuardEnd(at)
       return false
@@ -148,8 +157,14 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   // died or left vision. Keep each spent contact distinct in the copy.
   frame.oakBolts=bolts.map(p=>({...p,seen:new Set(Array.from(p.seen,e=>bodies.get(e)??e)),
     hit:(b,m,stun,slow,pure,power)=>hit(p.u,b,power,'oak',{magic:false})}))
-  const trackShots=bolts.length||frame.dajiShots.length||marked.length||daggers.length||pulses||blasts||
-    notes.length||plan?.shots.length||plan?.carriers.length
+  // Only released basic attacks. Never fire a later muzzle pulse,
+  // draw a weapon roll or mutate the live dart's visual flight.
+  let darts=feathers.map(p=>({...p,seen:visits(p.seen),flight:null,
+    strike:b=>hit(p.u,b,p.damage,'feather',{basic:true})}))
+  let strafes=rounds.map(p=>({...p,seen:visits(p.seen)}))
+  const strafeHit=(_,a,b,roll,power)=>hit(a,b,power,'strafe',{basic:true,magic:false})
+  const trackShots=darts.length||strafes.length||bolts.length||frame.dajiShots.length||
+    marked.length||daggers.length||pulses||blasts||notes.length||plan?.shots.length||plan?.carriers.length
   const schedule=trackShots&&g.shots.length?shotSchedule(g,team,bodies):null
   const clock=plan&&laneTime(plan,frame,bodies,hit,schedule)
   const chain=notes.length?laneNotes(g,notes,bodies,frame,hit):null
@@ -176,10 +191,10 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   })
   frame.cinders=vortices.map(c=>({...c,first:bodies.get(c.first),hit:fireHit(c)}))
   // In a bot or player decision the current walk is still outstanding.
-  // Match.tick resolves Daji between fire and notes, before time shots and arrows.
+  // Match.tick resolves feathers before fire and Strafe between time shots and bombs.
   for(tick=1;tick<=limit;tick++){
     frame.time=advanceTime(g.time,tick/tickRate)
-    if(!frame.daggers.length&&!frame.dajiShots.length&&!frame.oakBolts.length&&
+    if(!frame.daggers.length&&!frame.dajiShots.length&&!frame.oakBolts.length&&!darts.length&&!strafes.length&&
       !chain?.flights.length&&!clock?.pending()&&frame.time>lastField&&
       !frame.fireballs.length&&!frame.cinders.length&&!throws.some(t=>t.caster.fan))break
     if(march&&tick>lead)march.step(tick-1)
@@ -205,10 +220,12 @@ export function laneSpellContacts(g,team,limit,previews,aim){
       if(walk)Object.assign(caster,walk(frame.time))
       advanceFan(frame,caster,1/tickRate)
     }
+    if(darts.length)darts=darts.filter(p=>sweepFeather(frame,p,1/tickRate))
     advanceFire(frame,1/tickRate)
     advanceDaji(frame,1/tickRate)
     chain?.advance()
     clock?.advance()
+    if(strafes.length)strafes=strafes.filter(p=>advanceStrafeRound(frame,p,strafeHit))
     blasts?.resolve(frame,hit,blasts.bombs)
     if(frame.oakBolts.length)advanceOakBolts(frame)
     if(schedule)advanceLaneShots(g,schedule,tick,frame.time,clock)

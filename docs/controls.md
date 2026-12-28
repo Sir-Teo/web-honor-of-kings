@@ -482,6 +482,8 @@ A white minion bar means the minion is weak enough to finish. The helmet counts 
 
 **Target falls first** warns that another hit is due to finish the minion before your queued attack can. Tap Last Hit again to pick another available target. The helmet checks allied melee swings already in progress, including nearby troops inside the weapon’s sweep. If the attacker is stunned or loses the primary target, the warning can clear.
 
+For **Keen Feathers** and **Strafe**, the white bar and helmet follow soldiers crossing a shot’s path. Each feather uses the path of that swing. Only rounds already fired count toward a Strafe finish. Interrupting Luban leaves those rounds in flight.
+
 Once **Oak Bolt** leaves Consort Yu’s bow, Last Hit tracks soldiers moving into or out of its path. Each enemy pierced reduces the next hit by 15% of the original damage, down to 40%. A soldier that dies before the bolt arrives leaves its power intact.
 
 Last Hit checks whether a marching soldier will enter or leave **Soul Impact** before the wave reaches it. **Strike a Pose** can stop a soldier in another spell’s path. Each **Heartbreaker** heart counts once it picks a target. The guide follows the heart as the soldier moves and applies Captivate to later hits.

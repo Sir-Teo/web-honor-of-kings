@@ -256,18 +256,22 @@ export function advanceFeathers(g,dt){
       const ring=g.effect('featherRelease',hand,hand,'#ffde90',.23)
       ring.height=height+fieldLift;ring.yaw=Math.atan2(p.v.x,p.v.y)
     }
-    // Sweep from the body through the release point so an enemy at
-    // point-blank range is still pierced.
-    const step=Math.min(p.left,reach+featherSpeed*Math.max(0,Math.min(dt,g.time-p.release)))
-    const {v,width,side}=p
-    const along=e=>(e.x-p.x)*v.x+(e.y-p.y)*v.y
-    const radius=Math.hypot(Math.max(step,featherBack(p)),width+Math.abs(side))+1e-7
-    const targets=g.enemies(p.u,radius,p).filter(e=>featherContact(p,e,step)!=null)
-    for(const e of targets.sort((a,b)=>along(a)-along(b))){
-      p.strike(e)
-      p.seen.add(e)
-    }
-    fly(p,step)
-    return p.left>1e-7
+    return sweepFeather(g,p,dt,reach)
   })
+}
+
+export function sweepFeather(g,p,dt,reach=0){
+  // Sweep from the body through the release point so an enemy at
+  // point-blank range is still pierced.
+  const step=Math.min(p.left,reach+featherSpeed*Math.max(0,Math.min(dt,g.time-p.release)))
+  const {v,width,side}=p
+  const along=e=>(e.x-p.x)*v.x+(e.y-p.y)*v.y
+  const radius=Math.hypot(Math.max(step,featherBack(p)),width+Math.abs(side))+1e-7
+  const targets=g.enemies(p.u,radius,p).filter(e=>featherContact(p,e,step)!=null)
+  for(const e of targets.sort((a,b)=>along(a)-along(b))){
+    p.strike(e)
+    p.seen.add(e)
+  }
+  fly(p,step)
+  return p.left>1e-7
 }

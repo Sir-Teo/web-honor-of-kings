@@ -134,13 +134,13 @@ export function strafeCovers(along,side,from,to,pad=0){
 }
 export const strafePower=(shot,e)=>e.hero?shot.base+e.max*shot.ratio:shot.other
 
-function advanceRound(g,shot){
+export function advanceStrafeRound(g,shot,strike=basicHit){
   const {u,start,roll,seen}=shot
   const d=strafeDistance(shot,g.time)
   for(const e of g.enemies(u,searchRadius,start)){
     if(strafeContact(shot,e,d)==null)continue
     seen.add(e)
-    basicHit(g,u,e,roll,strafePower(shot,e),false,false,false,'Strafe')
+    strike(g,u,e,roll,strafePower(shot,e),false,false,false,'Strafe')
   }
   shot.distance=d
   return d<travelLimit-1e-8
@@ -226,7 +226,7 @@ export function advanceGrenade(g,u,dt){
 
 export function advanceLuban(g,dt){
   const t=g.time
-  if(g.strafes.length)g.strafes=g.strafes.filter(shot=>advanceRound(g,shot))
+  if(g.strafes.length)g.strafes=g.strafes.filter(shot=>advanceStrafeRound(g,shot))
   if(g.rockets.length)g.rockets=g.rockets.filter(r=>{
     let elapsed=dt
     if(r.drawing){

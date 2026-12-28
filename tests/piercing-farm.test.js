@@ -1742,3 +1742,85 @@ test('the helmet and bot keep a soldier walking out of Oak Bolt and skip one ent
     assert.equal(!m.hp,toward)
   }
 })
+
+function crossingBasic(id,toward,swing=0){
+  const state=scene(id)
+  const {g,u,a,m,launch,minion}=state
+  a.y=u.y=53.65
+  if(swing)Object.assign(a,{swing:swing-1,attackAt:-.2})
+  const p=launch(minion(56,a.y,4000))
+  m.y=a.y-(p.side??0)+(p.width??1)+(toward?.1:-.1)
+  const bait=g.add(0,'minion',{x:m.x,y:m.y+(toward?-4:4)},4000,0,1)
+  Object.assign(bait,{lane:u.lane,speed:0})
+  m.speed=3.5
+  g.bot=(e,dt)=>{if(e===m)Match.prototype.bot.call(g,e,dt)}
+  return {...state,p}
+}
+
+for(const [id,name] of [[110,'Keen Feathers'],[112,'Strafe']]){
+  test(name+' switches Last Hit and the bot only for a soldier inside the strip at contact',()=>{
+    for(const swing of id===110?[0,1,2]:[0])for(const toward of [true,false]){
+      const {g,u,a,m,p,other,forecast,step}=crossingBasic(id,toward,swing)
+      const target=toward?other:m,y=m.y,seed=g.seed
+      const before=[p.x,p.y,p.left,p.distance,p.flight&&{...p.flight}]
+      const cache=new Map()
+      assert.equal(lastHitHint(g,m,cache),!toward)
+      assert.equal(lastHitGuide(g,g.attackReach(),cache).unit,target)
+      assert.equal(lanePlan(g,u,m).target,target)
+      const hp=forecast().hp
+      assert.equal(hp<=0,toward)
+      assert.equal(m.y,y)
+      assert.equal(g.seed,seed)
+      assert.ok(!p.seen.has(m))
+      assert.deepEqual([p.x,p.y,p.left,p.distance,p.flight],before)
+      if(id===112)interruptBarrage(g,a)
+      step(12)
+      assert.equal(!m.hp,toward)
+      assert.equal(p.seen.has(m),toward)
+    }
+  })
+
+  test(name+' bypasses a spell guard and never spends a blocked basic a second time',()=>{
+    for(const blocked of [true,false]){
+      const {g,u,m,p,step,forecast}=crossingBasic(id,true)
+      m.hp=3000
+      m.shroud=g.time+1
+      const [hit]=laneSpellContacts(g,u.team,12).get(m)
+      if(blocked)m.invulnerable=advanceTime(g.time,(hit.tick+1)/tickRate)
+      const expected=forecast().hp
+      assert.equal(expected===m.hp,blocked)
+      assert.ok(m.shroud>g.time&&!p.seen.has(m))
+      step(hit.tick)
+      assert.ok(m.shroud>g.time&&p.seen.has(m))
+      assert.equal(m.hp,expected)
+      step(6)
+      assert.equal(m.hp,expected)
+    }
+  })
+}
+
+test('each Strafe round joins the forecast on release and a canceled round never does',()=>{
+  for(const count of [1,2,3]){
+    const {g,u,a,m,launch,step,forecast}=scene(112)
+    m.hp=m.max
+    launch()
+    const times=[g.time,...g.queue.filter(j=>j.fn.strafe).map(j=>j.at)]
+    assert.equal(times.length,3)
+    for(const [n,at] of times.entries()){
+      while(g.time+1e-8<at){
+        assert.equal(forecast(40).hp,m.hp)
+        step()
+      }
+      const p=g.strafes[0]
+      assert.equal(!!p,n<count)
+      if(!p)continue
+      const predicted=forecast(40).hp
+      assert.ok(predicted<m.hp&&!p.seen.has(m))
+      assert.equal(laneSpellContacts(g,u.team,50).get(m).length,1)
+      if(n+1===count)interruptBarrage(g,a)
+      step(5)
+      assert.equal(m.hp,predicted)
+      assert.ok(p.seen.has(m))
+    }
+  }
+})

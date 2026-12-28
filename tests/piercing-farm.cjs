@@ -62,7 +62,8 @@ async function check(browser,width,height,id,variant){
     Object.assign(ally,{x:47,y:49,barrage:ally.hero.id===112,ranks:[1,1,1]})
     window.primary=caster
     if(variant==='crossing'){
-      caster.y=ally.hero.id===174?50.3:51.65
+      caster.y={174:50.3,109:51.65,110:50.55,112:50.2}[ally.hero.id]
+      if(ally.hero.id===110||ally.hero.id===112)window.primary=creep(53,49,600,42)
       Object.assign(game.add(0,'minion',{x:53,y:caster.y-2.95},600,0,1),{
         lane:2,skin:'warrior1',speed:0
       })
@@ -85,7 +86,8 @@ async function check(browser,width,height,id,variant){
         game.warnings.filter(w=>w.kind==='breeze'&&w.strike?.u===ally).length}
   },n)
   const capture=async name=>{
-    if(process.env.CAPTURE)await p.screenshot({path:'.work/farm-'+name+'-'+width+'.png'})
+    const label=variant==='crossing'&&(id===110||id===112)?id+'-':''
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/farm-'+label+name+'-'+width+'.png'})
   }
   assert.equal(await p.locator('canvas[data-layer=ground]').count(),Number(webgl))
   if(wukong||arthur||melee){
@@ -188,6 +190,22 @@ async function check(browser,width,height,id,variant){
     await capture('before')
     info=await step(1)
     assert.ok(await p.evaluate(()=>caster.hp===38))
+  }else if(variant==='crossing'&&!spell){
+    // Start outside the strip and approach it from the release tick.
+    await p.evaluate(()=>{
+      game.bot=(e,dt)=>{
+        if(e!==caster||!game.strafes.length&&!game.feathers.some(p=>!p.hand))return
+        caster.speed=3.5
+        game.constructor.prototype.bot.call(game,e,dt)
+      }
+    })
+    for(let i=0;i<8&&!info.flying;i++)info=await step(1)
+    assert.equal(info.flying,1)
+    assert.ok(await p.evaluate(()=>{
+      const dart=game.feathers[0]
+      const edge=ally.y+(dart?dart.width-dart.side:1)
+      return caster.y>edge&&caster.y<edge+.2&&caster.hp===38
+    }))
   }else if(variant==='crossing'){
     // Start walking on the release tick, still outside the box.
     for(let n=id===174?18:9;n>0;n-=6)info=await step(Math.min(n,6))
@@ -276,9 +294,10 @@ async function check(browser,width,height,id,variant){
     const sling=webgl?[[844,390,153]]:[[320,568,153],[1280,720,153]]
     const crossing=id=>webgl?[[844,390,id,'crossing']]:[[320,568,id,'crossing'],[1280,720,id,'crossing']]
     const daji=crossing(109),oak=crossing(174)
-    const groups={DAJI:daji,OAK:oak,SLING:sling,PULSES:pulses,BLASTS:blasts,CAI_YAN:caiYan,SUN_BIN:sunBin,ANGELA:angela,QIAO:qiao,MELEE:swings,ARTHUR:swords,WUKONG:staff,KAIZER:blades}
+    const piercing=[...crossing(110),...crossing(112)]
+    const groups={PIERCING:piercing,DAJI:daji,OAK:oak,SLING:sling,PULSES:pulses,BLASTS:blasts,CAI_YAN:caiYan,SUN_BIN:sunBin,ANGELA:angela,QIAO:qiao,MELEE:swings,ARTHUR:swords,WUKONG:staff,KAIZER:blades}
     const selected=Object.keys(groups).find(key=>process.env[key])
-    const cases=selected?groups[selected]:screens.concat(daji,oak,sling,blades,staff,swords,swings,qiao,angela,sunBin,caiYan,blasts,pulses)
+    const cases=selected?groups[selected]:screens.concat(daji,oak,piercing,sling,blades,staff,swords,swings,qiao,angela,sunBin,caiYan,blasts,pulses)
     for(const args of cases)await check(browser,...args)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
