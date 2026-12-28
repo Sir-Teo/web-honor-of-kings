@@ -144,7 +144,7 @@ For an existing Chromium installation, set `CHROME_EXECUTABLE_PATH` to the brows
 | Tower and crystal geometry, visible power changes and targeting | `node --test tests/structure-light.test.js`, `node tests/structure-light.cjs` |
 | Bot escapes around walls, between overlapping firing circles and behind the crystal | `node --test tests/tower-escape.test.js` |
 | Movement skills entering or crossing enemy range, terrain collisions, returns and vaults | `node --test tests/movement-danger.test.js` and `node tests/tower-danger.cjs` |
-| Tower and crystal deadlines, last-minion cover, overlapping firing circles and Flash landings | `node --test tests/tower-danger.test.js` and `node tests/tower-danger.cjs` |
+| Tower and crystal deadlines, Nimbus crossings and bolt arrivals, last-minion cover, overlapping firing circles and Flash landings | `node --test tests/tower-danger.test.js tests/defense-alert.test.js`, `node tests/tower-danger.cjs`, `node tests/defense-alert.cjs` |
 | Tower warnings, simultaneous Disrupt timers and camp reset labels | `node tests/tower-aim.cjs`, `node tests/disrupt.cjs`, `node tests/jungle-hud.cjs` |
 | Death recaps, shield absorption, immunity and Tempest Dragon objectives | `node --test tests/recap.test.js`, `node tests/recap.cjs`, `node tests/recap-replay.cjs`, `node tests/storm.cjs` |
 

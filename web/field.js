@@ -142,7 +142,7 @@ import {strideWeight,signalPose,hasFollowMe,greeting,glideAction,groundRun,runSe
 import {rangedHeight,rangedRise,rangedPoint} from './ranged.js'
 import {overlordEffect} from './overlord-effect.js'
 import {dangerSources} from './river-attacks.js'
-import {towerDanger} from './tower-danger.js'
+import {leavingDefenseRange,towerDanger} from './tower-danger.js'
 import {riverWarning} from './river-danger.js'
 import {monsterClips,arriving,departing,monsterPose,campEntering} from './monster-motion.js'
 import {arrivingSite,shadowSpawn,riverEntrance} from './river-clock.js'
@@ -1721,10 +1721,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       if(!incoming)labels.push('Enemy fountain')
     }
     if(tower?.d){
+      if(tower.route&&!aimingFlash)drawStride(ctx,screen,s,player,tower.route,false)
       exitMarker??=drawExitMarker(px,py,tower.exit)
       const name=tower.d.kind==='tower'?'Tower':'Crystal'
       const time=impactCountdown(tower.at,t)
-      if(tower.d.stun>t)labels.push(name+' resumes · '+time)
+      if(tower.d.stun>t&&!tower.route)labels.push(name+' resumes · '+time)
       else if(!tower.locked)labels.push((tower.cover?'Last minion · ':'')+name+' fires in '+time)
     }
     for(const d of game.defenses){
@@ -1766,8 +1767,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         ctx.restore()
         continue
       }
-      const label=(d.kind==='base'?'Crystal':'Tower')+' · '+nextShotLabel(d)
-      labels.push(tower?.d===d&&tower.locked?label+' · '+impactCountdown(tower.at,t):label)
+      if(timed&&player.nimbus&&leavingDefenseRange(game,d)){
+        labels.push(d.kind==='base'?'Leaving crystal range':'Leaving tower range')
+      }else{
+        const label=(d.kind==='base'?'Crystal':'Tower')+' · '+nextShotLabel(d)
+        labels.push(tower?.d===d&&tower.locked?label+' · '+impactCountdown(tower.at,t):label)
+      }
       ctx.restore()
     }
     return (occupied,risk)=>{

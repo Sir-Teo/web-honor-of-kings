@@ -13,7 +13,7 @@ async function run(){
       const press=s=>touch?p.tap(s):p.click(s)
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
-      await press('.roster button:has-text("Arthur")')
+      await press(width===740?'.roster button:has-text("Wukong")':'.roster button:has-text("Arthur")')
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js')
         const tick=Match.prototype.tick
@@ -96,6 +96,46 @@ async function run(){
       await p.evaluate(()=>{g.input.camera=null;step(0)})
       await check('Tower shot incoming')
       assert.ok(!await p.evaluate(()=>labels.includes('Your hero')))
+      if(width===740){
+        // Isolate a second encounter. A safe Flash avoids acquisition,
+        // but a bolt that already launched keeps its own countdown.
+        await p.evaluate(async()=>{
+          const {rideNimbus}=await import('./wukong.js')
+          const {shape}=await import('./aim.js')
+          const u=g.player,d=tower,r=Math.hypot(d.x-u.spawn.x,d.y-u.spawn.y)
+          for(const other of g.defenses)if(other!==d)other.stun=g.time+10
+          g.shots.length=0
+          Object.assign(d,{focus:null,next:0,busy:0,chain:0})
+          Object.assign(u,{common:'flash',x:d.x+(d.x-u.spawn.x)*11.5/r,y:d.y+(d.y-u.spawn.y)*11.5/r,recall:g.time+5})
+          rideNimbus(u,g.time-.42)
+          window.aim=v=>{
+            g.input.preview=v
+            g.input.shape=v?shape(u.hero,3,'flash'):null
+            labels.length=0
+          }
+          step(1)
+        })
+        await check('Tower fires in 0.3s')
+        await p.evaluate(()=>aim({x:Math.SQRT1_2,y:-Math.SQRT1_2}))
+        // The other Mid tower still covers that landing even when
+        // disabled. Its removal should clear the same held direction.
+        await check('In tower range')
+        await p.evaluate(()=>{
+          for(const other of g.defenses)if(other!==tower&&other.kind==='tower')other.hp=0
+          labels.length=0
+        })
+        await check('Avoids tower lock')
+        assert.ok(!await p.evaluate(()=>labels.includes('Tower fires in 0.3s')))
+        await p.evaluate(()=>aim({x:-Math.SQRT1_2,y:Math.SQRT1_2}))
+        await check('In tower range')
+        await p.evaluate(()=>aim(null))
+        await check('Tower fires in 0.3s')
+        await p.evaluate(()=>step(25))
+        await check('Leaving tower range')
+        await check('Tower shot incoming')
+        assert.ok(!await p.evaluate(()=>labels.some(l=>/^Tower · Next/.test(l))))
+        await capture('nimbus')
+      }
       assert.deepEqual(errors,[])
       console.log(width,height,'damage, protection, impact, stats, camera pan, next shot, settings and return passed')
       await p.close()

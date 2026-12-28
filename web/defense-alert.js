@@ -1,10 +1,11 @@
 import {impactCountdown,impactTime} from './match-clock.js'
+import {recallTick} from './wukong.js'
 import {defenseFlight} from './structures.js'
 import {projectSequence} from './team-aid.js'
 import {curtainReady} from './weapons.js'
 import {sanctuaryReady} from './sanctuary.js'
 
-// Predict just the first volley at the hero's current position. Later
+// Predict the first volley at the current position or along a Nimbus ride. Later
 // shots may be seconds away after a blink. They still count in the alert.
 export function defenseAlert(g,timed=true){
   const u=g.player,t=g.time
@@ -14,7 +15,7 @@ export function defenseAlert(g,timed=true){
   const {at}=flight
   // A completed return changes the flight path. Keep the incoming
   // indicator without treating a pending relocation as protection.
-  if(u.recall>t&&u.recall<at-1e-8||first.some(s=>!Number.isFinite(s.damage)))return flight
+  if(u.recall>t&&recallTick(u,t)<at-1e-8||first.some(s=>!Number.isFinite(s.damage)))return flight
   let remaining=u.hp,label,lethal=false,loss=0
   if(g.practice?.guard.has(u)||u.teleportGuards||u.invulnerable>at||u.immune>at||
      u.untargetableUntil>impactTime(t,0)){

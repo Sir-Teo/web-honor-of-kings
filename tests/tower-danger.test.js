@@ -6,13 +6,14 @@ import {flashLanding} from '../web/common.js'
 import {fortifyStructure} from '../web/attack-speed.js'
 import {incomingDefense} from '../web/structures.js'
 import {towerDanger} from '../web/tower-danger.js'
+import {rideNimbus} from '../web/wukong.js'
 import {dist} from '../web/kits.js'
 import {clearLine,open} from '../web/nav.js'
 import {fountains} from '../web/assets/terrain/fountain.js'
 
 const dt=1/30
-function setup(){
-  const g=new Match(heroes.find(h=>h.id===166),{auto:false},null,heroes,null,'Standard',null,heroes[1])
+function setup(id=166){
+  const g=new Match(heroes.find(h=>h.id===id),{auto:false},null,heroes,null,'Standard',null,heroes[1])
   const u=g.player,d=g.defenses.find(d=>d.team&&d.tier===3&&d.lane===1)
   g.bot=()=>{}
   Object.assign(u,{x:d.x-6,y:d.y+6})
@@ -333,4 +334,76 @@ test('holding the suggested heading keeps every full step clear of the adjacent 
   }
   assert.ok(dist(u,d)>d.range)
   assert.equal(d.attackAt,undefined)
+})
+
+function flyBy(gap,age=.65){
+  const scene=setup(167),{g,d,u}=scene
+  for(const other of g.defenses)if(other!==d)other.hp=0
+  const r=dist(d,u.spawn)
+  Object.assign(u,{x:d.x+(d.x-u.spawn.x)*gap/r,y:d.y+(d.y-u.spawn.y)*gap/r,recall:5})
+  assert.ok(rideNimbus(u,g.time-age))
+  return scene
+}
+
+test('a tower acquires Nimbus after the firing step, including an entry after cooldown',()=>{
+  for(const [gap,ticks] of [[-8.4,0],[-7.6,1],[9.4,1],[10.4,2],[12.2,4]]){
+    const {g,d,u,warn,step}=flyBy(gap)
+    const state=()=>[g.time,g.seed,d.focus,d.next,u.x,u.y,u.nimbus.safe.x,u.nimbus.safe.y]
+    const before=state(),risk=warn()
+    assert.deepEqual(state(),before)
+    if(!ticks){
+      assert.equal(risk,undefined)
+      step(10)
+      assert.ok(!d.focus)
+      continue
+    }
+    assert.equal(risk.at,ticks/30)
+    assert.equal(risk.exit,undefined)
+    step(ticks-1)
+    assert.ok(!d.focus)
+    assert.equal(warn().at,risk.at)
+    step(1)
+    assert.equal(d.attackAt,risk.at)
+    assert.ok(d.focus===u)
+    assert.deepEqual(risk.route,{x:u.x,y:u.y})
+    assert.equal(warn(),undefined)
+    assert.equal(incomingDefense(g.shots,u),'Tower shot incoming')
+  }
+})
+
+test('Nimbus respects a disabled tower, launch delay, vision, and a Flash away from an approaching ring',()=>{
+  const {g,u,d,step,warn}=flyBy(10.4,0)
+  const away=flashLanding(u,{x:1,y:-1})
+  assert.deepEqual(warn(away),{flash:{clear:true,label:'Avoids tower lock'}})
+  assert.equal(warn(flashLanding(u,{x:-1,y:1})).flash.clear,false)
+  assert.equal(warn().at,21/30)
+  d.stun=.8
+  const risk=warn()
+  assert.equal(risk.at,.8)
+  step(24)
+  assert.equal(d.attackAt,risk.at)
+  assert.ok(d.focus===u)
+  const far=flyBy(15)
+  assert.equal(far.warn(),undefined)
+  far.step(3)
+  assert.equal(far.warn().at,6/30)
+  g.settings.shotWarnings=false
+  assert.equal(warn(),undefined)
+})
+
+test('a tower cannot reuse a shot taken on cover before a Nimbus crossing',()=>{
+  for(const waiting of [true,false]){
+    const {g,u,d,step,warn,cover}=flyBy(11.5)
+    const m=cover(100,5)
+    // A previously committed bolt eliminates cover on tick two.
+    g.shots.push({u:d,v:m,life:m.life,x:m.x-1,y:m.y,speed:15,damage:500})
+    if(waiting)d.next=.1
+    const risk=warn()
+    assert.equal(risk?.at,waiting ? .1 : undefined)
+    assert.equal(m.hp,100)
+    step(3)
+    assert.equal(m.hp,0)
+    assert.equal(d.attackAt,waiting ? .1 : dt)
+    assert.equal(d.focus===u,waiting)
+  }
 })

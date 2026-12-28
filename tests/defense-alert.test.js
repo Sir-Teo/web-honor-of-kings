@@ -4,6 +4,8 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {defenseFlight} from '../web/structures.js'
 import {towerDanger} from '../web/tower-danger.js'
+import {rideNimbus} from '../web/wukong.js'
+import {battlefieldActions} from '../web/assets/battlefield-actions.js'
 import {incomingHits} from '../web/team-aid.js'
 import {defenseAlert,fireSlot} from '../web/defense-alert.js'
 import {fountains} from '../web/assets/terrain/fountain.js'
@@ -232,4 +234,59 @@ test('an alert points back from a free part of the safe area even on short phone
   const next=fireSlot(450,-200,safe,[],[])
   assert.ok(!overlaps(next,fireSlot(450,-200,safe,[],[next])))
   assert.equal(fireSlot(0,0,safe,[safe],[]),undefined)
+})
+
+test('a charged tower shot follows Nimbus until contact or all the way home',()=>{
+  for(const gap of [-6,6]){
+    const {g,u,d,step,flight}=scene(heroes.find(h=>h.id===167))
+    const [bolt]=g.shots
+    for(const other of g.defenses)if(other!==d)other.hp=0
+    assert.equal(bolt.speed,battlefieldActions.tower.speed/1000)
+    assert.ok(Math.abs(bolt.flyAt-g.time-battlefieldActions.tower.charge/1000)<1e-8)
+    d.hp=0
+    const r=Math.hypot(d.x-u.spawn.x,d.y-u.spawn.y)
+    Object.assign(u,{x:d.x+(d.x-u.spawn.x)*gap/r,y:d.y+(d.y-u.spawn.y)*gap/r,recall:g.time+5})
+    assert.ok(rideNimbus(u,g.time-.5))
+    const state=()=>[g.time,g.seed,bolt.x,bolt.y,bolt.towerPath.length,u.x,u.y,u.nimbus.safe.x,u.nimbus.safe.y]
+    const before=state(),{at,impact}=defenseAlert(g),hp=u.hp
+    assert.deepEqual(state(),before)
+    const caught=gap>0
+    assert.equal(at<u.recall,caught)
+    assert.equal(!!impact,caught)
+    assert.equal(incomingHits(g,u)?.find(hit=>hit.structure)?.at,caught?at:undefined)
+    assert.ok(at<g.time+7)
+    while(g.time<at){
+      assert.equal(flight()?.at,at)
+      assert.equal(u.hp,hp)
+      step()
+    }
+    assert.equal(!!u.landedAt,!caught)
+    assert.equal(flight(),undefined)
+    assert.ok(u.hp<hp)
+    if(caught)assert.equal(u.hp,impact.remaining)
+  }
+})
+
+test('a crystal still tracks the rider after Nimbus breaks its lock',()=>{
+  const {g,u,step,flight}=scene(heroes.find(h=>h.id===167))
+  const base=g.bases[1]
+  for(const d of g.defenses)if(d.kind==='tower')d.hp=0
+  g.shots.length=0
+  Object.assign(u,{x:base.x-7,y:base.y+5,recall:g.time+5})
+  assert.ok(rideNimbus(u,g.time-.65))
+  const warning=towerDanger(g)
+  assert.ok(warning?.d===base)
+  step()
+  assert.equal(base.attackAt,warning.at)
+  assert.equal(towerDanger(g),undefined)
+  const {at,name}=flight(),hp=u.hp
+  assert.equal(name,'Crystal')
+  assert.ok(at>u.recall&&at<g.time+6)
+  while(g.time<at){
+    assert.equal(flight()?.at,at)
+    assert.equal(u.hp,hp)
+    step()
+  }
+  assert.ok(u.landedAt&&u.hp<hp)
+  assert.equal(flight(),undefined)
 })

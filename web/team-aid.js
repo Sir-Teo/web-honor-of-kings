@@ -11,7 +11,7 @@ import {motionBlocksSkill} from './skill-buffer.js'
 import {fluxCovers,fluxRate} from './sun-bin.js'
 import {lanes} from './lane-routes.js'
 import {adjustedDamage} from './strikes.js'
-import {towerPenalty} from './structures.js'
+import {defenseArrival,towerPenalty} from './structures.js'
 import {iceCapacity,chill} from './zhaojun.js'
 import {earthShield} from './wuyan.js'
 import {armorBlock} from './kaizer.js'
@@ -74,8 +74,7 @@ export function incomingHits(g,h,includeWave=false){
       if(!wave&&(!u.hero||s.handX==null&&!s.yuBolt))continue
       if(g.concealed(u,h.team)||!inSight(g,s,h.team,h))continue
     }
-    const wait=homingWait(s,t)
-    const at=impactTime(t,wait)
+    const at=structure||u.kind==='fountain'?defenseArrival(s,t):impactTime(t,homingWait(s,t))
     if(s.expires<at-1e-8)continue
     if(s.v!==h){
       const arc=echoThreat(g,h,s,at)
