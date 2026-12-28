@@ -21,9 +21,11 @@ async function main(){
       // Record warmups even when the build editor already cached the image.
       await p.evaluate(()=>{
         window.openingIcons=[]
+        window.warmed=new Set()
         const proto=HTMLImageElement.prototype
         const src=Object.getOwnPropertyDescriptor(proto,'src')
         Object.defineProperty(proto,'src',{...src,set(value){
+          if(this.fetchPriority==='low'&&!document.querySelector('#score b'))warmed.add(this)
           // The battlefield also uses an item icon for the revive marker.
           if(this.fetchPriority==='low'&&value.startsWith('assets/items/')&&!document.querySelector('#score b')){
             openingIcons.push(value)
@@ -38,6 +40,12 @@ async function main(){
         images.map(img=>img.getAttribute('src')))
       assert.ok(offers.length>0)
       assert.deepEqual(await p.evaluate(()=>openingIcons),offers)
+      // The button must reuse the loaded node. A fresh image pointing at
+      // the same URL can still be blank when the first battle frame paints.
+      const opening=p.locator('#quick img'+(hasTouch?',#directSignals img,#shareSkill img':''))
+      assert.equal(await opening.count(),hasTouch?5:1)
+      assert.ok(await opening.evaluateAll(list=>list.every(img=>warmed.has(img))))
+      await opening.evaluateAll(list=>Promise.all(list.map(img=>img.decode())))
       if(hasTouch){
         const cdp=await p.context().newCDPSession(p)
         const center=async(selector,id)=>{

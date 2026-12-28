@@ -437,7 +437,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           if(!disposed)game.onReplayAsset?.()
         }
       }
-      while(queue.length&&lineup&&!lineup.closed&&canvas.isConnected)await requestActor(queue.shift(),lineup)
+      while(queue.length&&lineup&&!lineup.closed&&canvas.isConnected){
+        const unit=queue.shift()
+        await requestActor(unit,lineup)
+        // Enemies join this queue without an opening pose. If the field
+        // is still loading, promote the pose so their card can finish too.
+        if(lineup&&!lineup.closed&&arrivals.has(unit))await requestActor(unit,lineup)
+      }
     }
     next();next()
     let done=0

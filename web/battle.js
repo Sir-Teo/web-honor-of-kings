@@ -42,7 +42,7 @@ import {defensePing} from './base-defense.js'
 import {cameraDrag,fieldTapRadius,scrollCamera} from './camera.js'
 import {cameraMarkup,touchCamera} from './camera-touch.js'
 import {allyKeys,allyPortraits} from './allies.js'
-import {signalPanel} from './signal-ui.js'
+import {openingSignalIcons,signalPanel} from './signal-ui.js'
 import {breakdown,bindRecaps} from './recap-ui.js'
 import {bindRecapGear} from './recap-gear.js'
 import {respawnClock,awaitingSpawn,routeOrder} from './respawn.js'
@@ -57,7 +57,7 @@ import {beginCharge,cloudReach,spearForms,spearCount} from './ying.js'
 import {portalMarkup,portalPicker} from './portal-picker.js'
 import {interruptTravel} from './portal.js'
 import {reportIcon} from './score-signals.js'
-import {skillReports} from './skill-report-ui.js'
+import {chatIcon,skillReports} from './skill-report-ui.js'
 import {wheelRadius,wheelSkin,minimapWheel,pointerDrag,wheelOrigin,wheelStart,movedFromPress,cancelGuard,cancelRadius,castStyle,castFilters,skillFeedback} from './skill-wheel.js'
 import {skillFlashes} from './skill-flash.js'
 import {manaHint} from './skill-cooldown.js'
@@ -212,19 +212,39 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   if(pick.id===538)badges.push(53809)
   if(g.heroes.some(h=>h.hero.id===142))badges.push(14202)
   const panels=['score-center','score-blue','score-red','board-blue','board-red','victory','defeat']
-  function primeImages(urls){
+  function primeImages(urls,keep){
     for(const src of urls){
       const image=new Image()
       image.fetchPriority='low'
+      image.alt=''
       image.src=src
+      keep?.set(src,image)
     }
   }
+  // Keep the actual first-frame images. Rebuilding them after loading
+  // can leave empty buttons even with a warm HTTP cache.
+  const opening=new Map()
+  function buttonIcon(src){
+    const image=opening.get(src)
+    if(image){
+      opening.delete(src)
+      // Retry a failed warmup once when the control actually appears.
+      if(!image.complete||image.naturalWidth)return image
+    }
+    const icon=new Image()
+    icon.alt=''
+    icon.src=src
+    return icon
+  }
+  const icons=openingOfferIcons(p,settings)
+  if(!g.practice&&!desktop())icons.push(...openingSignalIcons,chatIcon)
+  primeImages(icons,opening)
   primeImages([
     'assets/joystick-direction.png',
     ...['back','hp','lock'].map(key=>'assets/portrait-'+key+'.png'),
     ...['wheel','cancel','edge','edge-active'].map(key=>'assets/cast-'+key+'.png'),
     ...['notify-tower-blue','notify-crystal-blue','signal-gather','signal-attack','signal-coming'].map(key=>'assets/'+key+'.png'),
-    ...openingOfferIcons(p,settings),...panels.map(key=>'assets/'+key+'.png'),
+    ...panels.map(key=>'assets/'+key+'.png'),
     ...['dial','ring','meter','killer'].map(key=>'assets/recap-'+key+'.png'),
     ...badges.map(id=>'assets/status-'+id+'.png'),
     'assets/skills/'+pick.id+'-passive.png'
@@ -934,7 +954,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     syncResume()
   }
   const vanguard=vanguardControls($('#summon'),g,bindCommand,beforeAction)
-  const {refresh:refreshShop,buy:buyOffer,inspect:inspectOffer}=quickBuy(root,g,settings,beforeCommand,bindCommand,shop)
+  const {refresh:refreshShop,buy:buyOffer,inspect:inspectOffer}=quickBuy(root,g,settings,beforeCommand,bindCommand,shop,buttonIcon)
   function shop(initialRecipe){
     if(g.winner!==null)return
     // Keep only steering that already belongs to the field. An undecided
@@ -1060,9 +1080,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
     return true
   }
-  const calls=signalPanel(root,g,view,()=>clear({keepRoute:true,keepStick:true}),signal,walkMap,mapLayout,bindCommand,beforeRoute,beforeCommand)
+  const calls=signalPanel(root,g,view,()=>clear({keepRoute:true,keepStick:true}),signal,walkMap,mapLayout,bindCommand,beforeRoute,beforeCommand,buttonIcon)
   const portal=$('#portal'),picker=$('#portalMap')
-  const reports=skillReports(root,g,view,signal,()=>!paused&&!liveMenu&&!recapOpen()&&picker.hidden&&!calls.open&&aimOwner==null,bindCommand,beforeAction)
+  const reports=skillReports(root,g,view,signal,()=>!paused&&!liveMenu&&!recapOpen()&&picker.hidden&&!calls.open&&aimOwner==null,bindCommand,beforeAction,buttonIcon)
   const destinations=portalPicker(g,picker,mini,e=>!paused&&!channelHint()&&beforeAction(e),startChannel,channelHint,bindCommand)
   let spellMap=false
   function toggleMap(spell){

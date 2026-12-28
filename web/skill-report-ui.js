@@ -6,9 +6,11 @@ import {recentScout,reportScout} from './scout-reports.js'
 import {art} from './heroes.js'
 import {battleChat} from './battle-chat.js'
 
+export const chatIcon='assets/ping-chat.png'
+
 // Button_Chat in the battle form. Keep pointer capture on the reporting
 // control, including when a second finger is already moving the stick.
-export function skillReports(root,g,view,signal,allowed,bindCommand,beforeAction){
+export function skillReports(root,g,view,signal,allowed,bindCommand,beforeAction,buttonIcon){
   if(g.practice)return
   const controls=root.querySelector('#battleControls')
   controls.insertAdjacentHTML('beforeend',`
@@ -16,12 +18,13 @@ export function skillReports(root,g,view,signal,allowed,bindCommand,beforeAction
       <img alt=""><img alt=""><span><strong>Ping</strong><b></b><small>Shift + Enter</small></span><i></i>
     </button>
     <button id="shareSkill" aria-label="Team chat and skill status" aria-keyshortcuts="Enter" aria-pressed="false"
-      title="Tap for team chat or drag to a skill, shop, score or target · Enter then ↑ for objectives, skill, B, Tab or number"><img src="assets/ping-chat.png" alt=""></button>
+      title="Tap for team chat or drag to a skill, shop, score or target · Enter then ↑ for objectives, skill, B, Tab or number"></button>
     <div id="shareLayer" hidden>
       <div class="shareHint" role="status"></div>
       <div class="shareLine" hidden></div>
     </div>`)
   const button=controls.querySelector('#shareSkill'),layer=controls.querySelector('#shareLayer')
+  button.append(buttonIcon(chatIcon))
   const hint=layer.querySelector('.shareHint'),line=layer.querySelector('.shareLine')
   const cast=controls.querySelector('#castReport')
   let shown

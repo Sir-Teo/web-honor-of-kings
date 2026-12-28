@@ -27,7 +27,7 @@ export function savingOffer(player,{offers,blocked,target}){
 
 // Both buttons use the same ordered recipe as auto-buy. Recheck the
 // displayed price on release in case a countdown just spent the gold.
-export function quickBuy(root,game,settings,beforeCommand,bindCommand,openShop){
+export function quickBuy(root,game,settings,beforeCommand,bindCommand,openShop,buttonIcon){
   const player=game.player
   const shop=root.querySelector('#shop'),total=shop.querySelector('b')
   const label=shop.getAttribute('aria-label'),title=shop.title
@@ -112,7 +112,8 @@ export function quickBuy(root,game,settings,beforeCommand,bindCommand,openShop){
       const plan=preorder?'Preordered · '+items[indexOf(preorder)].name+' · ':''
       button.title=plan+item.name+' · '+item.note
       button.setAttribute('aria-label',offer.cost===0?`Exchange for ${item.name} at no cost`:`Buy ${item.name} for ${offer.cost} gold`)
-      button.innerHTML=`<span class="itemSlot"><img src="${item.icon}" alt=""><b>${offer.cost}</b></span><span class="itemName">${item.name}</span>`
+      button.innerHTML=`<span class="itemSlot"><b>${offer.cost}</b></span><span class="itemName">${item.name}</span>`
+      button.firstElementChild.prepend(buttonIcon(item.icon))
     })
     inspection.update(now,status.target,true)
   }

@@ -19,7 +19,7 @@ async function run(){
       })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
-      await press('.roster button:nth-child('+(id===537?21:20)+')')
+      await press('.roster button:has-text("'+(id===537?'Devara':'Garuda')+'")')
       await press('#commonPick')
       await press('[data-common=intimidate]')
       const spells=await p.locator('.ally .draftSpell').evaluateAll(badges=>badges.map(b=>b.title))
@@ -60,8 +60,19 @@ async function run(){
       }
       const offlineSky=width===844
       if(offlineSky)await p.route('**/lineup-sky.png',route=>route.abort())
+      // The held field keeps the signal controls out of the DOM.
+      // Their artwork should already be on its way on a phone.
+      const signals=new Set()
+      // A failed warmup must not block entry or leave an empty chat button.
+      if(offlineSky)await p.route('**/ping-chat.png',r=>r.abort(),{times:1})
+      p.on('request',req=>{
+        const icon=req.url().match(/\/ping-(attack|retreat|gather|chat)\.png$/)
+        if(icon)signals.add(icon[1])
+      })
       await press('.confirm button')
       await p.waitForFunction(()=>document.querySelectorAll('.lineup [aria-busy=false]').length===9)
+      assert.equal(await p.locator('#directSignals').count(),0)
+      if(touch)assert.deepEqual([...signals].sort(),['attack','chat','gather','retreat'])
       assert.equal(await p.getAttribute('.lineup [aria-busy=true]','data-hero'),String(id))
       assert.equal(await p.getAttribute('.lineup .you img','src'),'./assets/'+id+'-card.png')
       assert.deepEqual(await p.locator('.lineup span').evaluateAll(nodes=>nodes.slice(0,5).map(n=>n.textContent)),spells)
@@ -138,6 +149,11 @@ async function run(){
         release()
         await p.waitForFunction(()=>playerModel.clips.Dead)
         assert.equal(attempts,failFirst?2:1)
+      }
+      if(touch){
+        const icons=p.locator('#directSignals img,#shareSkill img')
+        assert.equal(await icons.count(),4)
+        await icons.evaluateAll(list=>Promise.all(list.map(i=>i.decode())))
       }
       assert.equal(await p.locator('#heroHint').count(),0)
       assert.equal(await p.getAttribute('#common','aria-label'),'Intimidate')

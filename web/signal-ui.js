@@ -7,18 +7,21 @@ import {commands,mapSignal,sendSignal,signalIcon,latestSignal,signalCooling,sign
 
 const commandArt=type=>'assets/'+(type==='caution'||reports.some(c=>c[0]===type)?'signal-':'ping-')+type+'.png'
 const pages=[commands.slice(0,3),[...reports,commands[3]]]
+const directArt=type=>type==='caution'?'assets/ping-alert.png':commandArt(type)
+
+export const openingSignalIcons=pages[0].map(([type])=>directArt(type))
 
 function locationOn(el,x,y,b=el.getBoundingClientRect()){
   if(x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom)
     return {x:100*(x-b.left)/b.width,y:100*(y-b.top)/b.height}
 }
 
-export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout,bindCommand,beforeRoute,beforeCommand){
+export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout,bindCommand,beforeRoute,beforeCommand,buttonIcon){
   const mini=root.querySelector('#mini')
   mini.parentElement.insertAdjacentHTML('beforeend',`
     <button id="expandMap" title="M · Team signals" aria-label="Team signals">+</button>
     <div id="directSignals" role="group" aria-label="Quick team signals" ${g.practice?'hidden':''}>
-      ${pages[0].map(()=>'<button><img alt=""></button>').join('')}
+      ${pages[0].map(()=>'<button></button>').join('')}
       <small hidden></small>
     </div>
     <aside id="pingTarget" hidden aria-hidden="true">
@@ -175,7 +178,8 @@ export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout,bindComma
       button.dataset.ping=type
       button.setAttribute('aria-label',name+' signal')
       button.title=name+' here · Drag to mark the map · Swipe vertically for more signals'
-      button.firstElementChild.src=type==='caution'?'assets/ping-alert.png':commandArt(type)
+      if(button.firstElementChild)button.firstElementChild.src=directArt(type)
+      else button.append(buttonIcon(directArt(type)))
     })
   }
   setPage(0)

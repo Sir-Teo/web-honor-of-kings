@@ -123,7 +123,8 @@ For an existing Chromium installation, set `CHROME_EXECUTABLE_PATH` to the brows
 | Defensive item estimates, equipment signals, roaming charges and shared cooldowns | `node --test tests/item-reports.test.js` and `node tests/item-reports.cjs` |
 | Lane, brush and jungle warnings | `node --test tests/scout-reports.test.js`, `node tests/scout-reports.cjs` |
 | Team messages, visible cast reports and revival timers | `node --test tests/score-signals.test.js`, `node tests/score-signals.cjs`, `node tests/cast-report.cjs` |
-| Quick-buy icon loading, saved builds, buying while steering and aiming, two fingers on separate offers during a tablet toolbar change, and taps spanning auto-buy | `node tests/quick-buy.cjs`, `node tests/quick-input.cjs`, `node tests/quick-options.cjs` |
+| Check that touch signal images start loading before the buttons appear and recover after a failed chat icon request. Hold a hero clip and the terrain to check the other nine lineup cards. | `CANVAS=1 node tests/lineup.cjs`, `node tests/lineup.cjs` |
+| Reuse of the loaded quick-buy and touch signal images, saved builds, buying while steering and aiming, two fingers on separate offers during a tablet toolbar change, and taps spanning auto-buy | `node tests/quick-buy.cjs`, `node tests/quick-input.cjs`, `node tests/quick-options.cjs` |
 | Equipment load order, item details and purchases | `node tests/equipment-shop.cjs`, `CANVAS=1 node tests/equipment-shop.cjs`, `node tests/purchase-confirmation.cjs` |
 | Stat changes from upgrades, free switches, roaming transfers and full inventory trades | `node --test tests/gear-change.test.js`, `node tests/gear-change.cjs`, `WEBGL=1 node tests/gear-change.cjs` and `node tests/shop-replace.cjs` |
 | Tower protection, changing attacker counts, the full penalty percentage in narrow landscape views and pixel comparisons of cached tower effects across resolution changes | `node tests/tower-protection.cjs` |
