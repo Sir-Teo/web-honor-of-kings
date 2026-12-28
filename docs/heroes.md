@@ -440,6 +440,8 @@ During a match the windup follows the sword’s animation clock. A hit to health
 
 ## Lian Po
 
+**Battle Spirit** builds during combat and reduces physical and magic damage by up to 20%. Hits on the same tick face the same resistance. Between hits, the health forecast tracks changes to Spirit. After five seconds out of combat, Lian Po starts converting Spirit into health every half second.
+
 Lian Po’s three regular punches use the two emitters in `LianPo_attack_01_LOD3` and `LianPo_attack_04_LOD3`. The second swing rises from below and the third mirrors the first. **Actions → Heavy punch** and **Critical punch** play the shield mesh and 39-frame animation from `LianPo_attack_03_LOD3`. These assignments are inferred from the attacking hand’s path. The browser reuses the APK’s blaze, dust and glow textures. The windup follows the attack speed until contact, then the afterimage stays at the strike point on the original bearing. Run `node tests/swing-effects.cjs` or `CANVAS=1 node tests/swing-effects.cjs` to check both rendering paths.
 
 Release **Q** or the first skill to use [Burst Ram](https://hub-game.com/hok/en/heroes/lian-po). The dash launches each enemy once as it reaches them. Press **E** during the charge to queue Magma Slam at the landing. If the slam catches a nearby enemy, **Q** becomes available again. During Tremor Smash, **Q** moves the remaining blows without resetting their timing.

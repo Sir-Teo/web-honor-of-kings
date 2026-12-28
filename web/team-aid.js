@@ -15,7 +15,7 @@ import {towerPenalty} from './structures.js'
 import {iceCapacity,chill} from './zhaojun.js'
 import {earthShield} from './wuyan.js'
 import {armorBlock} from './kaizer.js'
-import {spiritReduction} from './lian-po.js'
+import {spiritTick,spiritReduction} from './lian-po.js'
 import {bootScale,windBonus} from './boots.js'
 import {bloodPayment,equipmentThreats} from './defensive-actives.js'
 import {defenseMultiplier} from './mitigation.js'
@@ -232,11 +232,12 @@ function projectedItems(h,t,hits){
 function passiveHeals(v,t,convert,includeRegen,hymn,healing,items){
   let regen=includeRegen?5*(Math.floor((t+1e-8)/5)+1):Infinity
   let holy=includeRegen&&v.hero.id===166?Math.max(t+1/tickRate,v.vanguardAt??2):Infinity
+  let spirit=v.hero.id===105?advanceTime(t,1/tickRate):Infinity
   let blade=includeRegen&&v.hero.id===193?advanceTime(t,1/tickRate):Infinity
   return (hp,at,unit=v)=>{
     if(!Number.isFinite(at))return hp
     while(true){
-      const next=Math.min(regen,holy,blade,items?.next??Infinity,hymn?.next??Infinity,healing?.next??Infinity)
+      const next=Math.min(regen,holy,blade,spirit,items?.next??Infinity,hymn?.next??Infinity,healing?.next??Infinity)
       const queued=next===hymn?.next||next===healing?.next
       if(queued?next>at+1e-8:next>=at-1e-8)break
       if(convert)hp=convert(hp,next)
@@ -246,7 +247,11 @@ function passiveHeals(v,t,convert,includeRegen,hymn,healing,items){
         hp=Math.min(v.max,hp+hymnHeal(v)*recoveryRate(v,next,hp))
         hymn.next=--hymn.left?next+1:Infinity
       }else if(next===items?.next)hp=items.apply(hp)
-      else if(next===blade){
+      else if(next===spirit&&spirit<regen){
+        const amount=spiritTick(unit,next,1/tickRate)
+        if(amount)hp=Math.min(unit.max,hp+amount*recoveryRate(unit,next,hp))
+        spirit=advanceTime(next,1/tickRate)
+      }else if(next===blade){
         // Armor expires before the passive heal, after shots on this tick.
         if(unit.armorHealth&&next>=unit.armorUntil){
           unit.max-=unit.armorHealth
@@ -331,7 +336,7 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer}={}){
   const healing=until>t&&incomingHealing(g,h,viewer,until)
   const hymn=h.hero.id===184&&{ready:h.hymnReady||0,next:Infinity,...pendingHymn(h,t)}
   const items=projectedItems(h,t,hits)
-  const heal=(events||items||hymn||healing)&&passiveHeals(h,t,blood&&convert,!!events,hymn,healing,items)
+  const heal=(h.hero.id===105||events||items||hymn||healing)&&passiveHeals(h,t,blood&&convert,!!events,hymn,healing,items)
   const mana=[h.manaShield,h.manaShieldUntil]
   const iceBarrier=[h.iceBarrier,h.iceUntil]
   const light=[h.lightShield,h.lightUntil]
@@ -351,7 +356,8 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer}={}){
   let burning=h.burning,burningUntil=h.burningUntil,shroud=h.shroud,guard=0,groups,furyUntil
   let holyMark=h.holyMark
   const blade=events&&h.hero.id===193
-  let defender=healing||blade||events&&protection!==h?Object.create(protection):h
+  const spirit=h.hero.id===105
+  let defender=spirit||healing||blade||events&&protection!==h?Object.create(protection):h
   let cleansed
   function apply(hit,power,magic=hit.magic,secondary=hit.secondary,pure=hit.pure){
     const {u,at}=hit
@@ -366,7 +372,7 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer}={}){
       if(h.boots===1421&&!magic)amount*=1-.06*bootScale(h)
       if(h.armorUntil>at)amount=Math.max(0,amount-armorBlock(h))
       if(!hit.structure)amount*=defenseMultiplier(u,defender,at,magic,secondary)
-      if(h.hero.id===105)amount*=1-spiritReduction(h)
+      if(h.hero.id===105)amount*=1-spiritReduction(defender)
       if(magic&&(veil||h.defenseItems)){
         if(at>=veilReady&&h.defenseItems?.has(1335)){
           veil=veilBeforeHit(h,at)
@@ -378,6 +384,7 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer}={}){
       }
     }
     if(blade)defender.combatUntil=at+5
+    if(spirit)defender.combatUntil=advanceTime(at,5)
     // Storm refills after shots on its tick. A contact restarts the
     // timer even when another shield absorbs all of the damage.
     if(h.stormUntil>at){

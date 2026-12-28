@@ -4,6 +4,7 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {contacts} from '../web/lian-po.js'
 import {requestSkill} from '../web/skill-buffer.js'
+import {projectSequence,projectHits,incomingFire,incomingHits} from '../web/team-aid.js'
 import {open} from '../web/nav.js'
 import {dashGuide} from '../web/dash.js'
 
@@ -290,5 +291,51 @@ test('Spirit decay starts on the 150th tick after combat and repeats every 15 ti
       const losses=tick<150?0:1+Math.floor((tick-150)/15)
       assert.equal(u.spirit,100-10*losses,'combat at '+start+', tick '+tick)
     }
+  }
+})
+
+test('Spirit builds between the opening cut and the shadow without changing a live bar',()=>{
+  const {g,u,e}=setup()
+  Object.assign(e,{hero:heroes.find(h=>h.id===153),ranks:[1,1,1],revealed:30,nextShop:100})
+  Object.assign(u,{hp:3000,max:5000,nextShop:100})
+  assert.ok(g.cast(e,0,east))
+  const state=()=>[u.hp,u.spirit,u.fullSpiritAt,u.combatUntil,u.decay]
+  const before=state()
+  const cuts=projectSequence(g,u,incomingHits(g,u))
+  assert.deepEqual(cuts.map(e=>e.hit.at),[6/30,13/30])
+  assert.ok(cuts[1].damage<cuts[0].damage)
+  assert.deepEqual(state(),before)
+  for(let n=0;n<13;n++){
+    const now=state()
+    assert.equal(incomingFire(g,u).health,cuts[1].hp)
+    assert.deepEqual(state(),now)
+    g.tick(1/30)
+    if(n===5)assert.equal(u.hp,cuts[0].hp)
+  }
+  assert.equal(u.hp,cuts[1].hp)
+})
+
+test('Spirit projects decay, recovery, capped resistance and contact order on the combat clock',()=>{
+  for(const mode of ['decay','blocked','shield','pure','magic','cap','simultaneous']){
+    const {g,u,e}=setup()
+    Object.assign(u,{hp:2500,max:5000,nextShop:100,spirit:mode==='cap'?99:30,combatUntil:mode==='cap'?5:3/30})
+    e.nextShop=100
+    if(mode==='blocked')u.invulnerable=4/30
+    if(mode==='shield')Object.assign(u,{shield:500,shieldUntil:2})
+    const first=mode==='decay'?19:3
+    const hits=[first,mode==='simultaneous'?first:26].map((tick,i)=>({
+      u:e,power:400,at:tick/30,pure:mode==='pure'&&!i,magic:mode==='magic'
+    }))
+    const copy=()=>[u.hp,u.spirit,u.fullSpiritAt,u.decay,u.shield,u.combatUntil]
+    const before=copy()
+    const events=projectSequence(g,u,hits)
+    const fire=projectHits(g,u,hits.filter(hit=>!(u.invulnerable>hit.at)))
+    assert.deepEqual(copy(),before)
+    for(const hit of hits)g.later(e,hit.at,()=>g.hurt(e,u,hit.power,hit.magic,hit.pure,false,'Test'))
+    for(let n=1;n<=Math.round(hits[1].at*30);n++)g.tick(1/30)
+    assert.equal(u.hp,events.at(-1).hp,mode)
+    assert.equal(u.hp,fire.health,mode)
+    if(mode==='cap')assert.equal(u.spirit,100)
+    if(mode==='simultaneous')assert.equal(events[0].damage,events[1].damage)
   }
 })

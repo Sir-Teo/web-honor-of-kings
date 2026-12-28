@@ -8,7 +8,7 @@ import {dist} from './kits.js'
 import {destination} from './lu-bu.js'
 import {open,travel} from './nav.js'
 import {walkTime} from './movement.js'
-import {impactTime,tickRate} from './match-clock.js'
+import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {beginSweep,sweepPoint} from './dash-sweep.js'
 import {ramMotion} from './assets/ram-motion.js'
 
@@ -24,6 +24,18 @@ export function gainSpirit(u,amount,t){
   if(u.spirit===100)return
   u.spirit=Math.min(100,u.spirit+amount)
   if(u.spirit===100)u.fullSpiritAt=t
+}
+
+// Combat builds Spirit after this tick's contacts. Outside combat,
+// each decay spends ten Spirit and pays a heal, even at low Spirit.
+export function spiritTick(u,t,dt){
+  if(t<u.combatUntil)gainSpirit(u,dt*8,t)
+  else if(u.spirit>0&&!(u.decay>t)){
+    u.spirit=Math.max(0,u.spirit-10)
+    u.decay=advanceTime(t,.5)
+    return spiritRecovery(u)
+  }
+  return 0
 }
 
 const ground=e=>e.kind!=='tower'&&e.kind!=='base'

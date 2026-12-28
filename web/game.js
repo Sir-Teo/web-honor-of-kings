@@ -134,7 +134,7 @@ import {advanceNimbus,endRecall,rideNimbus,nimbusTime,nimbusDelay,advanceLeap,ad
 import {vaultTarget,castYu,advanceYu} from './consort-yu.js'
 import {rememberVault} from './vault-shot.js'
 import {pursuit,chaseBonus,slowed,clearSlows,campPenalty,slowFromCamp,dryadAttack,dryadHit} from './traits.js'
-import {advanceLianPo,castLianPo,heavyStrike,heavyImpact,spiritRecovery,spiritReduction,gainSpirit} from './lian-po.js'
+import {advanceLianPo,castLianPo,heavyStrike,heavyImpact,spiritTick,spiritReduction,gainSpirit} from './lian-po.js'
 import {chargeReach,chargeStrike,advanceCharge,chargeImpact,markedHit,markedSpeed,holyVanguard,excaliburTarget,advanceExcalibur,castArthur} from './arthur.js'
 import {expireBarrage,resetBarrage} from './luban-chain.js'
 import {advanceLuban,advanceGrenade,castLuban,suppress,strafeDuration,barrageReady,barrageShape,interruptBarrage} from './luban.js'
@@ -3104,11 +3104,8 @@ export class Match{
         }
         regenerate(u,t,dt,regenTicks)
         if(u.hero.id===105){
-          if(t<u.combatUntil)gainSpirit(u,dt*8,t)
-          else if(u.spirit>0&&!(u.decay>t)){
-            restore(this,u,spiritRecovery(u))
-            u.spirit=Math.max(0,u.spirit-10);u.decay=advanceTime(t,.5)
-          }
+          const heal=spiritTick(u,t,dt)
+          if(heal)restore(this,u,heal)
         }
         springRecovery(u,t,dt)
         if(u.hero.id===166)holyVanguard(this,u)
