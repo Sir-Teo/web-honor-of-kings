@@ -224,7 +224,9 @@ A sword on the health bar marks the monster a tap will hit. Red means the monste
 
 The sword artwork comes from `Battle_punishLine_line` and `Battle_punishLine_line2` in the APK’s Battle_Atlas. The browser assigns the colors and positions the blade at the damage threshold.
 
-If your locked or marked target dies, disappears from sight, becomes protected or leaves range during a hold, the button shows a dash and **Target unavailable**. Releasing saves the cooldown, even if the target returns before you lift. Aim again to choose another target. An ordinary tap without a lock still follows live priorities.
+If your locked or drag-aimed target dies, disappears from sight, becomes protected or leaves range during a hold, the button shows a dash and **Target unavailable**. Releasing saves the cooldown, even if the target returns before you lift. Aim again to choose another target.
+
+Without a lock, a quick tap uses live priority. Hold the button still and the ring follows the current tap target. Release to hit the last unit the ring showed. If that unit becomes unavailable before the next frame, you keep the cooldown.
 
 Hold Smite over a visible monster to see how much more HP it needs to lose. If a hero covers the marked monster’s bar, the bar and sword can rise together. Tap the bar where you see it. The highlighted bar segment shows the damage a release would do now. **Smite now** means the current hit can finish it. **Monster Health → Hide** hides the numeric gap.
 

@@ -418,7 +418,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     return mouseAim&&mark.mouse&&mouseAim[0]===mark.mouse[0]&&mouseAim[1]===mark.mouse[1]
   }
   function sameCast(i,aim,target){
-    return shownCast&&aim&&!target&&i===shownCast.skill&&samePoint(shownCast,aim)
+    return shownCast&&!shownCast.autoAim&&aim&&!target&&i===shownCast.skill&&samePoint(shownCast,aim)
   }
   // Save the lock before advancing the clock. Even a quick press
   // can span a simulation step that clears a hidden or defeated hero.
@@ -466,6 +466,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       g.input.bufferedSkill=g.input.bufferedAttack=null
       if(!aim&&common==='flash'&&settings.flashAim==='move'&&(move.x||move.y))aim=move
       if(common==='smite'&&!target){
+        if(shownCast?.autoAim)tap??=shownCast
         const mark=aim?(same?shownCast:null):tap
         if(smiteExpired(g,mark))return g.notice('Target unavailable')
         target=mark?.target
@@ -2731,14 +2732,19 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       describeControl(commonButton)
     }
     allies.preview(healingAim)
-    // Keep a lost ring unavailable until the player changes their aim.
-    // Unlocked taps and unmarked blind casts retain live priorities.
+    // A stationary hold follows live priorities on each paint. Keep the
+    // last visible recipient through any catch-up ticks on pointerup.
+    // Quick taps and blind casts have no painted target to reserve.
     if(previewing&&previewSlot===3&&common==='smite'){
-      if(g.input.autoAim||portraits.target||g.input.cancel)shownCast=null
-      else if(smiteAim)shownCast=markedCast(smiteAim.target)
-      // A stun can hide the ring while its original target is valid.
-      // Keep watching that unit until control returns or the aim moves.
-      else if(!g.input.castError&&(canUseCommon(g,p)||!sameCast(previewSlot,g.input.preview,null)))shownCast=null
+      if(portraits.target||g.input.cancel||g.input.autoAim&&pressMark)shownCast=null
+      else if(smiteAim){
+        shownCast=markedCast(smiteAim.target)
+        shownCast.autoAim=g.input.autoAim
+      }else if(!g.input.castError){
+        // During a stun retain the ring until control returns or the aim moves.
+        const still=g.input.autoAim?shownCast?.autoAim:sameCast(previewSlot,g.input.preview,null)
+        if(!still||canUseCommon(g,p))shownCast=null
+      }
     }
     updateWarning(acc)
     if(recapOpen()){

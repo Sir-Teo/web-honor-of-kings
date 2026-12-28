@@ -1,5 +1,6 @@
 const assert=require('node:assert/strict')
 const launch=require('./launch-browser.cjs')
+const skillGesture=require('./skill-gesture.cjs')
 
 async function check(browser,width,height){
   const touch=width<1000
@@ -64,6 +65,79 @@ async function check(browser,width,height){
     Object.assign(near,near.spawn,{hp:0})
     return hit
   }),'tap follows the locked objective instead of the nearest camp')
+  // A stationary hold can update its priority on every paint. A lift
+  // between paints must still agree with the last visible sword.
+  // Expected boss HP, hero HP, camp damage and cooldown deadline.
+  const taps={
+    nearer:    [4360,3000,   0,210],
+    gone:      [   0,3000,   0,  0],
+    respawn:   [5000,3000,   0,  0],
+    refresh:   [5000,3000,1600,210],
+    quick:     [   0,2800,   0,210],
+    flick:     [5000,2800,   0,210],
+    stun:      [4360,3000,   0,210],
+    immune:    [5000,3000,   0,  0],
+    hidden:    [5000,3000,   0,  0],
+    transient: [5000,3000,   0,  0],
+    hero:      [5000,2800,   0,210]
+  }
+  for(const [change,expected] of Object.entries(taps)){
+    const onHero=change==='hero'||change==='hidden'
+    await page.evaluate(onHero=>{
+      reset()
+      if(onHero){boss.x=40;draw()}
+    },onHero)
+    const button=page.locator('#common')
+    const {down,move,up}=await skillGesture(page,button,touch)
+    await down()
+    if(change!=='quick'){
+      await page.evaluate(()=>draw())
+      assert.match(await button.getAttribute('data-damage'),onHero?/^200 damage/:/^640 damage$/,change)
+      if(process.env.CAPTURE&&change==='nearer')await page.screenshot({path:'.work/smite-tap-'+width+'.png'})
+    }
+    await page.evaluate(change=>{
+      const near=game.camps[0]
+      if(change==='gone'||change==='quick')boss.hp=0
+      else if(change==='respawn')boss.life++
+      else if(change==='immune')boss.invulnerable=200
+      else if(change==='hero'||change==='hidden'){
+        if(change==='hidden')Object.assign(hero,{revealed:0,hiddenUntil:200})
+        boss.x=45
+      }
+      else if(change==='transient'){
+        // Two ticks on pointerup, without another preview.
+        window.at=2.1
+        window.tick=game.tick
+        window.steps=0
+        game.tick=()=>boss.x=++steps===1?40:45
+      }else{
+        Object.assign(near,{x:51,y:50,hp:near.max})
+        if(change==='refresh')draw()
+        if(change==='stun'){
+          game.player.stun=200
+          draw()
+          game.player.stun=0
+        }
+      }
+    },change)
+    if(change==='refresh')assert.equal(await button.getAttribute('data-damage'),'1600 damage')
+    if(change==='stun')assert.equal(await button.getAttribute('data-damage'),null)
+    if(change==='flick')await move(44)
+    await up()
+    const actual=await page.evaluate(change=>{
+      const near=game.camps[0]
+      const damage=near.hp?near.max-near.hp:0
+      Object.assign(near,near.spawn,{hp:0})
+      if(change==='transient'){
+        if(steps!==2)throw Error('Expected two release ticks, got '+steps)
+        window.at=0
+        skip() // Align the render clock with the lift before the next case.
+        game.tick=window.tick
+      }
+      return [boss.hp,hero.hp,damage,game.player.commonReady]
+    },change)
+    assert.deepEqual(actual,expected,width+' tap '+change)
+  }
   // Hold the simulation clock between the last painted target and the input event.
   const cases=['cross','loss','life','range','immune','refresh','turn','hero','hidden',
     'lostMark','recoverMark','immuneMark','newAim']
@@ -152,7 +226,7 @@ async function check(browser,width,height){
       hitHero?2800:3000,canceled?0:210,hitHero?182:0],width+' '+change)
   }
   assert.deepEqual(errors,[])
-  console.log(width+'x'+height,cases.length,'Smite releases passed')
+  console.log(width+'x'+height,cases.length+Object.keys(taps).length,'Smite releases passed')
   await page.close()
 }
 async function run(){
