@@ -62,8 +62,8 @@ async function check(browser,width,height,id,variant){
     Object.assign(ally,{x:47,y:49,barrage:ally.hero.id===112,ranks:[1,1,1]})
     window.primary=caster
     if(variant==='crossing'){
-      caster.y=51.65
-      window.bait=Object.assign(game.add(0,'minion',{x:53,y:48.7},600,0,1),{
+      caster.y=ally.hero.id===174?50.3:51.65
+      Object.assign(game.add(0,'minion',{x:53,y:caster.y-2.95},600,0,1),{
         lane:2,skin:'warrior1',speed:0
       })
     }
@@ -189,15 +189,18 @@ async function check(browser,width,height,id,variant){
     info=await step(1)
     assert.ok(await p.evaluate(()=>caster.hp===38))
   }else if(variant==='crossing'){
-    await step(6)
-    info=await step(3)
+    // Start walking on the release tick, still outside the box.
+    for(let n=id===174?18:9;n>0;n-=6)info=await step(Math.min(n,6))
     assert.equal(info.white,2)
     await p.evaluate(()=>{
       caster.speed=3.5
       game.bot=(e,dt)=>{if(e===caster)game.constructor.prototype.bot.call(game,e,dt)}
     })
     info=await step(1)
-    assert.ok(await p.evaluate(()=>caster.y>ally.y+game.dajiShots[0].width&&caster.y<51.65))
+    assert.ok(await p.evaluate(()=>{
+      if(ally.hero.id===174)return caster.y>ally.y+1&&caster.y<50.3&&game.oakBolts[0].flyAt>game.time
+      return caster.y>ally.y+game.dajiShots[0].width&&caster.y<51.65
+    }))
   }else if(tempest){
     // The launch is already committed, but a tap at first can beat it.
     for(let i=0;i<12&&info.white===2;i++)info=await step(1)
@@ -271,10 +274,11 @@ async function check(browser,width,height,id,variant){
     const pulses=webgl?[[844,390,110,'gold'],[896,414,152,'winter']]:
       [[320,568,110,'gold'],[1280,720,152,'winter'],[390,844,152,'prison']]
     const sling=webgl?[[844,390,153]]:[[320,568,153],[1280,720,153]]
-    const daji=webgl?[[844,390,109,'crossing']]:[[320,568,109,'crossing'],[1280,720,109,'crossing']]
-    const groups={DAJI:daji,SLING:sling,PULSES:pulses,BLASTS:blasts,CAI_YAN:caiYan,SUN_BIN:sunBin,ANGELA:angela,QIAO:qiao,MELEE:swings,ARTHUR:swords,WUKONG:staff,KAIZER:blades}
+    const crossing=id=>webgl?[[844,390,id,'crossing']]:[[320,568,id,'crossing'],[1280,720,id,'crossing']]
+    const daji=crossing(109),oak=crossing(174)
+    const groups={DAJI:daji,OAK:oak,SLING:sling,PULSES:pulses,BLASTS:blasts,CAI_YAN:caiYan,SUN_BIN:sunBin,ANGELA:angela,QIAO:qiao,MELEE:swings,ARTHUR:swords,WUKONG:staff,KAIZER:blades}
     const selected=Object.keys(groups).find(key=>process.env[key])
-    const cases=selected?groups[selected]:screens.concat(daji,sling,blades,staff,swords,swings,qiao,angela,sunBin,caiYan,blasts,pulses)
+    const cases=selected?groups[selected]:screens.concat(daji,oak,sling,blades,staff,swords,swings,qiao,angela,sunBin,caiYan,blasts,pulses)
     for(const args of cases)await check(browser,...args)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

@@ -19,7 +19,6 @@ import {marchPreview} from './march-preview.js'
 import {tapPosition} from './attack-reach.js'
 import {steerBefore} from './ground-danger.js'
 import {featherImpact,featherContact,featherSpeed} from './garuda.js'
-import {oakContact} from './consort-yu.js'
 import {pendingLaneSpells,laneSpellContacts} from './lane-spells.js'
 import {fallingMeteor} from './meteor-contacts.js'
 import {captivate} from './daji.js'
@@ -92,7 +91,7 @@ export function laneContacts(g,u,m,d,t=g.time){
 
 // Match.tick resolves each list in this order. Older shots win ties.
 const motion=0,queue=1,fan=2,wave=3,feather=4,fire=5,daji=6,note=7,timeShot=8,strafe=9,ordnance=10,oak=11,homing=12
-const spellOrder={sling:-1,wind:queue,fuse:queue,sun:queue,pulse:queue,fan,fire,daji,note,timeShot,ordnance,homing}
+const spellOrder={sling:-1,wind:queue,fuse:queue,sun:queue,pulse:queue,fan,fire,daji,note,timeShot,ordnance,oak,homing}
 function phase(u,contacts){
   if(!contacts.early)return homing
   switch(u.hero.id){
@@ -225,11 +224,6 @@ export function laneForecast(g,u,m,d,start=0,previews){
     if(p.u.team!==u.team||p.u.retired)continue
     const at=strafeContact(p,m)
     if(at!=null)record(p.u,ticks(at-g.time),strafe,strafePower(p,m))
-  }
-  for(const p of g.oakBolts){
-    if(p.u.team!==u.team||p.u.retired)continue
-    const hit=oakContact(g,p,m,u.team)
-    if(hit)record(p.u,ticks(hit.wait),oak,hit.power)
   }
   // Whirl follows Arthur. Each soldier has an independent repeat timer
   // for both the moving shields and the stationary Excalibur seal.
@@ -396,7 +390,6 @@ export function survivingLastHit(g,chosen,r,lead,previews){
        !g.thunderWaves.some(p=>p.u.team===u.team)&&
        !g.feathers.some(p=>p.seen&&!p.hand&&p.u.team===u.team)&&
        !g.strafes.some(p=>p.u.team===u.team)&&
-       !g.oakBolts.some(p=>p.u.team===u.team)&&
        !g.heroes.some(a=>movingCast(a,u.team))&&
        !g.pulseFields.some(f=>releasedField(f,u.team))&&
        !pendingLaneSpells(g,u.team,chosen)&&!pendingBlades(g,u.team))return chosen

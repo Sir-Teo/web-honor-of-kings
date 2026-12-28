@@ -138,6 +138,10 @@ export function advanceYu(g){
       hit:a.hit,damage:a.damage,seen:new Set(),distance:0,reach:oakPath.distance,
       release:a.release,flyAt:a.release+oakPath.delay})
   }
+  advanceOakBolts(g)
+}
+
+export function advanceOakBolts(g){
   for(const b of g.oakBolts){
     if(g.time+1e-8<b.flyAt)continue
     const {reach,v}=b,{spawn,front,speed}=oakPath

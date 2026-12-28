@@ -1,3 +1,5 @@
+import {advanceOakBolts} from './consort-yu.js'
+import {oakPath} from './yu-timing.js'
 import {advanceDaji,captivate,charmDuration,repeatHeart} from './daji.js'
 import {soulFront} from './daji-timing.js'
 import {advanceDaggers} from './gao.js'
@@ -38,7 +40,7 @@ const attached=(m,team)=>m?.dagger?.owner?.team===team&&!m.dagger.owner.retired
 export function pendingLaneSpells(g,team,m){
   return g.heroes.some(a=>releasedFan(a,team))||g.warnings.some(w=>releasedWind(w,team))||
     g.fireballs.some(p=>releasedFire(p,team))||g.cinders.some(c=>activeVortex(c,team))||
-    g.dajiShots.some(p=>releasedDaji(p,team))||
+    g.dajiShots.some(p=>releasedDaji(p,team))||g.oakBolts.some(p=>friendly(p,team))||
     attached(m,team)||g.daggers.some(p=>releasedShot(p,team))||
     g.notes.some(n=>releasedNote(g,n,team))||pendingTime(g,team)||pendingBlasts(g,team)||pendingPulses(g,team)
 }
@@ -67,6 +69,8 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     (!p.target||p.target.life===p.life&&!aim?.hidden.has(p.target)&&!g.concealed(p.target,team)))
   for(const p of spells)zones.push(p.target?{center:p.target,radius:0}:
     {center:p,radius:Math.hypot(p.left+soulFront,p.width)})
+  const bolts=g.oakBolts.filter(p=>friendly(p,team)&&!p.done)
+  for(const p of bolts)zones.push({center:p,radius:Math.hypot(p.reach-p.distance+oakPath.front,oakPath.radius)})
   const due=e=>e.kind==='minion'&&attached(e,team)&&e.dagger.until<=g.time+seconds+1e-8
   const travel=e=>e.kind==='minion'?seconds*(e.flight?flightSpeed:vanguardSpeed):0
   const pulseAim=aim?.slot!=null
@@ -140,7 +144,11 @@ export function laneSpellContacts(g,team,limit,previews,aim){
       if(!p.i||landed)struck.add(b)
     }})
   }
-  const trackShots=frame.dajiShots.length||marked.length||daggers.length||pulses||blasts||
+  // Earlier hits still reduce the bolt even if the soldier has since
+  // died or left vision. Keep each spent contact distinct in the copy.
+  frame.oakBolts=bolts.map(p=>({...p,seen:new Set(Array.from(p.seen,e=>bodies.get(e)??e)),
+    hit:(b,m,stun,slow,pure,power)=>hit(p.u,b,power,'oak',{magic:false})}))
+  const trackShots=bolts.length||frame.dajiShots.length||marked.length||daggers.length||pulses||blasts||
     notes.length||plan?.shots.length||plan?.carriers.length
   const schedule=trackShots&&g.shots.length?shotSchedule(g,team,bodies):null
   const clock=plan&&laneTime(plan,frame,bodies,hit,schedule)
@@ -171,7 +179,8 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   // Match.tick resolves Daji between fire and notes, before time shots and arrows.
   for(tick=1;tick<=limit;tick++){
     frame.time=advanceTime(g.time,tick/tickRate)
-    if(!frame.daggers.length&&!frame.dajiShots.length&&!chain?.flights.length&&!clock?.pending()&&frame.time>lastField&&
+    if(!frame.daggers.length&&!frame.dajiShots.length&&!frame.oakBolts.length&&
+      !chain?.flights.length&&!clock?.pending()&&frame.time>lastField&&
       !frame.fireballs.length&&!frame.cinders.length&&!throws.some(t=>t.caster.fan))break
     if(march&&tick>lead)march.step(tick-1)
     // Detonations run before new throws and before queued spells. An
@@ -201,6 +210,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     chain?.advance()
     clock?.advance()
     blasts?.resolve(frame,hit,blasts.bombs)
+    if(frame.oakBolts.length)advanceOakBolts(frame)
     if(schedule)advanceLaneShots(g,schedule,tick,frame.time,clock)
   }
   return contacts

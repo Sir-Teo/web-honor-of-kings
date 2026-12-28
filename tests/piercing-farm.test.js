@@ -1669,3 +1669,76 @@ test('Soul Impact advances a carried Time Bomb only if it defeats the carrier',(
     assert.equal(other.hp,hp)
   }
 })
+
+test('Oak Bolt weakens only for soldiers still crossing its path when the bolt reaches them',()=>{
+  for(const toward of [true,false])for(const count of [1,2,3]){
+    const state=scene(174,169,6,9)
+    const {g,u,a,m,step,forecast,minion}=state
+    a.y=u.y=m.y=53.65
+    m.hp=3000
+    const line=Array.from({length:count},(_,i)=>minion(m.x-3+i*.7,m.y+(toward?1.3:.75),3000))
+    const bait=g.add(0,'minion',{x:m.x-3,y:line[0].y+(toward?-4:4)},4000,0,1)
+    Object.assign(bait,{lane:u.lane,speed:0})
+    castLane(state)
+    step(20)
+    const p=g.oakBolts[0],x=p.x
+    for(const b of line)b.speed=3.5
+    g.bot=(e,dt)=>{if(line.includes(e))Match.prototype.bot.call(g,e,dt)}
+    const expected=forecast().hp
+    const [hit]=laneSpellContacts(g,u.team,12).get(m)
+    assert.equal(hit.power,p.damage*(toward?1-.15*count:1))
+    assert.ok(!p.seen.size&&p.x===x&&line.every(b=>b.hp===3000))
+    for(let n=0;n<hit.tick;n++){
+      assert.equal(forecast().hp,expected)
+      step()
+    }
+    assert.equal(p.seen.size,toward?count+1:1)
+    assert.equal(m.hp,expected)
+  }
+})
+
+test('Oak Bolt keeps its penalty for fallen targets but skips soldiers an earlier burst defeats',()=>{
+  for(const burst of [true,false]){
+    const state=scene(174,169,6,10)
+    const {g,u,m,a,step,forecast,minion}=state
+    m.hp=3000
+    const line=[2,3,4].map(d=>minion(a.x+d,a.y,10))
+    castLane(state)
+    step(20)
+    const p=g.oakBolts[0]
+    if(burst)for(const b of line)
+      b.dagger={owner:a,life:a.life,base:140,rate:.12,until:advanceTime(g.time,2/30)}
+    const expected=forecast().hp
+    const [hit]=laneSpellContacts(g,u.team,14).get(m)
+    assert.equal(hit.power,p.damage*(burst?1:1-.15*line.length))
+    assert.ok(line.every(b=>b.hp===10)&&!p.seen.size)
+    step(5)
+    assert.ok(line.every(b=>!b.hp))
+    assert.equal(p.seen.size,burst?0:line.length)
+    assert.equal(forecast().hp,expected)
+    assert.equal(m.hp,3000)
+    step(hit.tick-5)
+    assert.equal(m.hp,expected)
+  }
+})
+
+test('the helmet and bot keep a soldier walking out of Oak Bolt and skip one entering it',()=>{
+  for(const toward of [true,false]){
+    const state=scene(174)
+    const {g,u,m,a,step,other}=state
+    a.y=u.y=53.65
+    m.y=toward?54.95:54.4
+    const bait=g.add(0,'minion',{x:m.x,y:m.y+(toward?-4:4)},4000,0,1)
+    Object.assign(bait,{lane:u.lane,speed:0})
+    castLane(state)
+    step(20)
+    m.speed=3.5
+    g.bot=(e,dt)=>{if(e===m)Match.prototype.bot.call(g,e,dt)}
+    const target=toward?other:m
+    assert.equal(lastHitGuide(g).unit,target)
+    assert.equal(lanePlan(g,u,m).target,target)
+    assert.equal(lastHitHint(g,m),!toward)
+    step(12)
+    assert.equal(!m.hp,toward)
+  }
+})
