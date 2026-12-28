@@ -81,11 +81,33 @@ async function check(browser,width,height,spell){
   await p.waitForFunction(()=>window.pin)
   await capture('march')
   if(spell)assert.doesNotMatch(await p.innerText('.travelRisk'),/Tower range/)
+  // The shared portal cannot guard a minion against a committed shot.
+  // The spell can, even before the player confirms the selection.
+  const fire=()=>p.evaluate(()=>{
+    const u=game.defenses.find(d=>d.team&&d.tier===3&&d.lane===1)
+    window.pin=null
+    window.trail=false
+    window.arrivals=[]
+    window.bolt={u,v:troop,x:troop.x+3,y:troop.y,life:troop.life,damage:9999,speed:15,flyAt:game.time+.3}
+    game.shots.push(bolt)
+    step(1)
+  })
+  await fire()
+  if(!spell){
+    await p.waitForSelector('#portalMap b[data-loss]')
+    assert.match(await p.innerText('#portalMap b'),/^Lethal shot in /)
+    assert.equal(await p.innerText('.travelRisk'),'Minion may fall before arrival')
+    assert.ok(await p.evaluate(()=>!window.pin&&!document.querySelector('.travelGo').disabled))
+    await capture('loss')
+  }else{
+    await p.waitForFunction(()=>window.pin)
+    assert.equal(await p.locator('#portalMap b[data-loss]').count(),0)
+  }
   // The same minion keeps its confirmation while its landing point and
   // risk estimate change under a stationary finger.
   const confirm=await gesture(p,p.locator('.travelGo'),touch)
   await confirm.down()
-  await p.evaluate(()=>{window.pin=null;step(50)})
+  await p.evaluate(()=>{window.pin=null;game.shots.splice(game.shots.indexOf(bolt),1);step(49)})
   await p.waitForFunction(()=>window.pin&&document.querySelector('.travelRisk').textContent.includes('Tower range'))
   await capture('tower')
   assert.ok(await p.evaluate(()=>game.defenses.every(d=>!d.team||Math.hypot(d.x-troop.x,d.y-troop.y)>d.range)))
@@ -95,7 +117,17 @@ async function check(browser,width,height,spell){
   await confirm.up()
   await map.waitFor({state:'hidden'})
   assert.ok(await p.evaluate(()=>game.player.teleport?.v===troop||game.portal.channel?.v===troop))
-  await p.evaluate(()=>step(6))
+  await fire()
+  if(!spell){
+    const status=p.locator('#status > span[data-travel="danger"]')
+    await status.waitFor()
+    assert.match(await status.innerText(),/Minion falls in /)
+    assert.ok(await p.evaluate(()=>!window.trail&&!arrivals.length))
+    const box=await status.boundingBox()
+    assert.ok(box.x>=0&&box.x+box.width<=width&&box.y>=0&&box.y+box.height<=height)
+    await capture('danger')
+  }
+  await p.evaluate(()=>{game.shots.splice(game.shots.indexOf(bolt),1);step(5)})
   await p.waitForFunction(()=>window.trail&&arrivals.includes('Arrival · Tower range'))
   await capture('channel')
   await p.evaluate(spell=>step(spell?54:84),spell)

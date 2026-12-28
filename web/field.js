@@ -1755,7 +1755,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       labels.push(pit.name+(pit.count>1?' ×'+pit.count:'')+' · '+impactCountdown(pit.at,t))
     }
     const arrival=threats.arrival
-    if(arrival){
+    if(arrival&&!arrival.lostAt){
       const danger=arrivalRisk(arrival)
       if(danger)labels.push(arrival.closes?danger:'Arrival · '+danger)
     }

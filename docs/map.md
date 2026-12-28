@@ -160,6 +160,8 @@ The destination card shows the target’s current HP and whether it is moving, p
 
 The card checks the estimated landing for enemy tower, crystal and fountain range and counts visible enemy heroes within 11 units of it. A red circle marks the defense covering the landing. **Landing in fog** means your team cannot see that spot yet. **Portal closes before arrival** warns that the Teleportation Sprite will return or the clock will reach 10:00 during the channel.
 
+With **Incoming shot warnings** on, **Minion may fall before arrival** means visible tower or crystal shots could kill the selected troop before the lane portal completes. The card shows when the lethal shot could land. The map hides the landing flower and the channel bar counts down to the hit. You can still choose the minion. A change in its route or an ally’s Teleport can save it. The estimate covers shots already committed, including hits on the final tick. Teleport itself guards its target throughout the channel.
+
 The progress bar names the destination and counts down to arrival. With incoming shot warnings on, **Hit in** warns when a visible attack could break the lane portal, even through a shield. Teleport continues through ordinary damage. Watch for a predicted stun, silence or lethal hit. The estimate assumes heroes stay in place. **Closes in** warns when the portal will close before you arrive, including a tie on the last tick.
 
 After an interruption, the bar briefly shows the reason and any remaining Teleport cooldown. A movement or attack command can interrupt either channel and take effect on that same tick. Releasing a held **Cancel** after a hit or arrival leaves the next action alone.

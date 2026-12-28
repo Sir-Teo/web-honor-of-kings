@@ -1,6 +1,7 @@
 import {incomingHits,projectSequence} from './team-aid.js'
 import {secondsLeft,tenthsLeft} from './match-clock.js'
 import {portalProgress,travelArrow} from './portal.js'
+import {channelForecast} from './portal-preview.js'
 import {laneNames} from './shadow.js'
 
 // Ordinary hits interrupt a lane portal through a shield. Teleport can
@@ -37,7 +38,11 @@ export function travelReadout(g){
   if(c){
     const spell=c===p.teleport,verb=spell?'Teleport':'Portal'
     const left=tenthsLeft(c.end,t)+'s'
-    const hit=travelThreat(g,p,c,spell)
+    let hit=travelThreat(g,p,c,spell)
+    if(!spell&&c.v.kind==='minion'&&g.settings.shotWarnings!==false){
+      const plan=channelForecast(g)
+      if(plan?.lostAt&&!plan.closes&&(!hit||plan.lostAt<hit.at))hit={at:plan.lostAt,reason:'Minion falls'}
+    }
     const closing=!spell&&Math.min(g.sprite.deadUntil,600)
     const warning=closing&&closing<=c.end&&(!hit||closing<hit.at)?'Closes in '+tenthsLeft(closing,t)+'s':
       hit&&hit.reason+' in '+tenthsLeft(hit.at,t)+'s'

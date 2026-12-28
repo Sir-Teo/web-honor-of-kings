@@ -213,11 +213,16 @@ export function coverMarch(g,d,team,ticks){
     if(gap>reach)continue
     if(gap>=-reach||g.shots.some(s=>s.v===m&&coverBolt(s)))(troops??=[]).push(m)
   }
-  if(!troops)return
+  if(troops)return marchUnderFire(g,troops,team,ticks)
+}
+
+// Lane portals and siege warnings use the same homing steps, including
+// charge time, crossfire and guards that expire while a bolt is moving.
+export function marchUnderFire(g,troops,team,ticks,include){
   const {copies,step}=marchPreview(g,troops,team,ticks)
   const bolts=[]
   for(const s of g.shots){
-    if(coverBolt(s)&&copies.has(s.v))bolts.push({...s})
+    if(coverBolt(s)&&copies.has(s.v)&&(!include||include(s)))bolts.push({...s})
   }
   function advance(i,at){
     // A bolt hits before this tick's walk, even on the firing tick.

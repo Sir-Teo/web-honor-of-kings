@@ -1,4 +1,5 @@
 import {beginPortal,channelDuration,teleportDuration,destination,teleportTarget} from './portal.js'
+import {tenthsLeft} from './match-clock.js'
 import {portalForecast,drawArrival,arrivalRisk} from './portal-preview.js'
 import {laneNames} from './shadow.js'
 import {labelText} from './hud-text.js'
@@ -103,8 +104,9 @@ export function portalPicker(g,picker,mini,canStart,onStart,channelHint,bindComm
   flower.src='assets/map-exit-lit.png'
   let spell,selected,choice,drag,forecast
   function preview(){
-    if(forecast?.time!==g.time||forecast.v!==selected||forecast.spell!==spell)
-      forecast={time:g.time,v:selected,spell,plan:portalForecast(g,selected,spell)}
+    const warnings=g.settings.shotWarnings
+    if(forecast?.time!==g.time||forecast.v!==selected||forecast.spell!==spell||forecast.warnings!==warnings)
+      forecast={time:g.time,v:selected,spell,warnings,plan:portalForecast(g,selected,spell)}
     return forecast.plan
   }
   function choose(v){
@@ -214,12 +216,14 @@ export function portalPicker(g,picker,mini,canStart,onStart,channelHint,bindComm
     const plan=confirm.disabled?null:preview()
     const moving=selected?.kind==='minion'
     const instruction=channelHint()
+    const loss=plan?.lostAt&&!plan.closes&&!instruction
     const estimate=plan?.point&&!plan.closes&&!instruction&&(moving||plan.fog)
     const duration=spell?teleportDuration:channelDuration
     const text=plan?.fog?'Landing in fog · '+duration+'s':'Estimated landing in '+duration+'s'
+    hint.toggleAttribute('data-loss',!!loss)
     hint.toggleAttribute('data-estimate',!!estimate)
     hint.toggleAttribute('data-fog',!!estimate&&plan.fog)
-    labelText(hint,instruction||(estimate?text:
+    labelText(hint,loss?'Lethal shot in '+tenthsLeft(plan.lostAt,g.time)+'s':instruction||(estimate?text:
       spell?'Choose an allied tower, ruin, crystal or minion':'Select an allied tower or minion'))
     if(confirm.disabled){
       labelText(line,'Destination')
@@ -255,7 +259,7 @@ export function portalPicker(g,picker,mini,canStart,onStart,channelHint,bindComm
         pen.arc(0,0,21,a+.19,a+Math.PI/2-.19)
       }
       pen.stroke()
-      pen.strokeStyle='#fff5bf'
+      pen.strokeStyle=loss?'#ff9377':'#fff5bf'
     }
     pen.restore()
     drawArrival(pen,plan,4.8,flower)

@@ -107,7 +107,7 @@ export function portalPainter(ctx,icons,size,game,reduced){
     ctx.restore()
     ctx.beginPath()
     ctx.arc(x,y,12,end,start+2*Math.PI)
-    ctx.strokeStyle=allied&&!plan?.defense?'#96ffff':'#ff7973'
+    ctx.strokeStyle=allied&&!plan?.defense&&!plan?.lostAt?'#96ffff':'#ff7973'
     ctx.lineWidth=2
     ctx.stroke()
     if(plan)drawArrival(ctx,plan,scale,lit,true)

@@ -6,6 +6,7 @@ import {dist} from '../web/kits.js'
 import {deployWave} from '../web/waves.js'
 import {grantVanguard,summon} from '../web/shadow.js'
 import {beginPortal,cancelTeleport,teleportLanding} from '../web/portal.js'
+import {travelReadout} from '../web/travel-hud.js'
 import {portalForecast,channelForecast,arrivalRisk} from '../web/portal-preview.js'
 
 function scene(time=300){
@@ -161,5 +162,102 @@ test('a portal closing on the arrival tick takes priority over the estimated lan
     step(90)
     assert.ok(!g.portal.open&&!g.portal.channel)
     assert.equal(p.teleportedAt,undefined)
+  }
+})
+
+function underFire(dir=1){
+  const state=scene(60),{g,openPortal}=state
+  openPortal()
+  const d=g.defenses.find(a=>a.team&&a.tier===3&&a.lane===1)
+  Object.assign(d,{x:55,y:47,atk:510})
+  const m=Object.assign(g.add(0,'minion',{x:51,y:47},450,20,1.2),{
+    lane:1,step:5,skin:'warrior0',speed:3.5,moving:true,next:100
+  })
+  const attacker=g.heroes.find(v=>v.team===d.team)
+  Object.assign(attacker,{x:m.x+dir*5,y:m.y,revealed:100})
+  m.retaliation={attacker,life:attacker.life,until:g.time+2}
+  g.attack(d,m)
+  return {...state,m,d,shot:g.shots[0]}
+}
+
+test('a visible charged bolt can cost the lane portal its moving target, while Teleport guards it',()=>{
+  for(const dir of [-1,1])for(const spell of [false,true]){
+    const {g,p,m,step,shot}=underFire(dir)
+    const before={...shot},start={...m},seed=g.seed
+    const plan=portalForecast(g,m,spell)
+    assert.deepEqual(shot,before)
+    assert.deepEqual(m,start)
+    assert.equal(g.seed,seed)
+    assert.ok(spell?g.useCommon(p,{destination:m}):beginPortal(g,p,m))
+    if(spell){
+      assert.ok(plan.point&&!plan.lostAt)
+      assert.equal(travelReadout(g).state,'active')
+      step(60)
+      assert.equal(m.hp,m.max)
+      assert.ok(dist(plan.point,p)<1e-7)
+    }else{
+      const ticks=dir===1?14:22
+      assert.equal(plan.lostAt,60+ticks/30)
+      assert.equal(plan.point,null)
+      assert.equal(arrivalRisk(plan),'Minion may fall before arrival')
+      for(let i=1;i<=ticks;i++){
+        assert.equal(channelForecast(g).lostAt,plan.lostAt)
+        assert.equal(travelReadout(g).state,'danger')
+        step(1)
+      }
+      assert.equal(m.hp,0)
+      assert.equal(g.time,plan.lostAt)
+      assert.equal(travelReadout(g).text,'Portal · Target lost')
+      assert.equal(g.portal.ready,0)
+    }
+  }
+})
+
+test('portal loss respects sight, stale projectiles, closure and same-tick warning settings',()=>{
+  const {g,p,m,shot}=underFire()
+  const forecast=()=>portalForecast(g,m,false)
+  const x=shot.x
+  shot.x=80
+  assert.ok(forecast().point)
+  shot.x=x
+  shot.life++
+  assert.ok(forecast().point)
+  shot.life--
+  shot.expires=g.time+.3
+  assert.ok(forecast().point)
+  delete shot.expires
+  g.sprite.deadUntil=g.time+.4
+  assert.equal(arrivalRisk(forecast()),'Portal closes before arrival')
+  g.sprite.deadUntil=g.time+2
+  assert.equal(arrivalRisk(forecast()),'Minion may fall before arrival')
+  g.sprite.deadUntil=g.time+60
+  assert.ok(beginPortal(g,p,m))
+  assert.equal(travelReadout(g).state,'danger')
+  g.settings.shotWarnings=false
+  assert.ok(channelForecast(g).point)
+  assert.equal(travelReadout(g).state,'active')
+  g.settings.shotWarnings=true
+  assert.equal(travelReadout(g).state,'danger')
+})
+
+test('the portal counts crystal crossfire on its final tick, through the last tick of an allied guard',()=>{
+  for(const tick of [60,61,90,91]){
+    const {g,p,m,shot,step}=underFire()
+    m.stun=65
+    shot.damage=250
+    const ally=g.heroes[1]
+    ally.common='teleport'
+    if(tick<=61)assert.ok(g.useCommon(ally,{destination:m}))
+    else m.hp=550
+    const base=g.bases[1]
+    g.shots.push({u:base,v:m,life:m.life,x:m.x+4,y:m.y,speed:30,damage:480,flyAt:60+(tick-4)/30})
+    const lost=tick===61||tick===90
+    assert.ok(beginPortal(g,p,m))
+    const plan=channelForecast(g)
+    assert.equal(plan.lostAt,lost?60+tick/30:undefined)
+    step(90)
+    assert.equal(p.teleportedAt,lost?undefined:63)
+    assert.equal(m.hp===0,lost)
+    if(!lost)assert.equal(dist(p,plan.point),0)
   }
 })

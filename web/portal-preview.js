@@ -2,6 +2,7 @@ import {dist} from './kits.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {channelDuration,teleportDuration,teleportLanding} from './portal.js'
 import {marchPreview} from './march-preview.js'
+import {marchUnderFire} from './structures.js'
 import {inSight} from './vision.js'
 import {open} from './nav.js'
 import {enemyRanges} from './tower-route.js'
@@ -9,28 +10,34 @@ import {enemyRanges} from './tower-route.js'
 const dt=1/tickRate
 const position=({x,y})=>({x,y})
 
-function march(g,v,ticks,path){
-  const scene=marchPreview(g,[v],v.team,ticks)
+function march(g,v,ticks,path,spell){
+  // Teleport protects its destination through the last impact tick.
+  // The shared portal grants no guard. Count only bolts in team sight.
+  const scene=!spell&&g.settings.shotWarnings!==false&&g.shots.length?
+    marchUnderFire(g,[v],v.team,ticks,s=>s.v===v&&inSight(g,s,v.team)&&!g.practice?.guard.has(v)):
+    marchPreview(g,[v],v.team,ticks)
   const unit=scene.copies.get(v)
   for(let i=1;i<=ticks;i++){
-    scene.step(i)
+    const at=advanceTime(g.time,i*dt)
+    scene.step(i,at)
+    if(!unit.hp)return {target:position(unit),lostAt:at}
     if(i%5===0&&dist(path.at(-1),unit)>.1)path.push(position(unit))
   }
-  return position(unit)
+  return {target:position(unit)}
 }
 
 export function portalForecast(g,v,spell,remaining=spell?teleportDuration:channelDuration,caster=g.player){
   const ticks=Math.max(0,Math.ceil(remaining*tickRate-1e-8))
   const path=[position(v)]
-  const target=v.kind==='minion'?march(g,v,ticks,path):path[0]
-  const point=spell?teleportLanding(caster,target):open(target.x,target.y)?target:null
-  const closes=!spell&&advanceTime(g.time,ticks*dt)>=Math.min(g.sprite.deadUntil,600)
+  const {target,lostAt}=v.kind==='minion'?march(g,v,ticks,path,spell):{target:path[0]}
+  const point=lostAt?null:spell?teleportLanding(caster,target):open(target.x,target.y)?target:null
+  const closes=!spell&&(lostAt??advanceTime(g.time,ticks*dt))>=Math.min(g.sprite.deadUntil,600)
   const defense=point&&enemyRanges(g,caster).find(d=>dist(d,point)<=d.range)
   const nearby=point?g.heroes.filter(h=>h.team!==caster.team&&h.hp&&dist(h,point)<=11&&
     !g.concealed(h,caster.team)).length:0
   const fog=!!point&&!inSight(g,point,caster.team)
   if(point)path.push(point)
-  return {path,point,target,defense,nearby,closes,fog}
+  return {path,point,target,defense,nearby,closes,fog,lostAt}
 }
 
 // The field and minimap share one projection per channel tick.
@@ -40,15 +47,17 @@ export function channelForecast(g){
   const u=g.player,c=u.teleport||(g.portal.channel?.u===u&&g.portal.channel)
   if(!c)return
   let cached=channels.get(c)
-  if(cached?.time!==g.time){
-    cached={time:g.time,plan:portalForecast(g,c.v,c===u.teleport,c.end-g.time)}
+  const warnings=g.settings.shotWarnings
+  if(cached?.time!==g.time||cached.warnings!==warnings){
+    cached={time:g.time,warnings,plan:portalForecast(g,c.v,c===u.teleport,c.end-g.time)}
     channels.set(c,cached)
   }
   return cached.plan
 }
 
-export function arrivalRisk({point,nearby,defense,closes}){
+export function arrivalRisk({point,nearby,defense,closes,lostAt}){
   if(closes)return 'Portal closes before arrival'
+  if(lostAt)return 'Minion may fall before arrival'
   if(!point)return 'No open landing'
   const range=defense?.kind==='base'?'Crystal range':defense?.kind==='fountain'?'Enemy fountain':defense?'Tower range':''
   const risk=nearby?nearby+' visible '+(nearby===1?'enemy':'enemies'):''
