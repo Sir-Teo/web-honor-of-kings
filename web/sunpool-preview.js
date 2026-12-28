@@ -3,8 +3,8 @@ import {basicDeadline} from './attack-speed.js'
 import {sunpoolTarget} from './daybreak.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {rangedContact} from './ranged.js'
-import {nimbusBefore,recallTick} from './wukong.js'
-import {maxStrideSpeed,stridePositions,walkPending} from './stride.js'
+import {flightPositions} from './wukong.js'
+import {maxStrideSpeed,stridePositions} from './stride.js'
 import {rangedTimes} from './ranged-preview.js'
 import {piercePreview} from './pierce-preview.js'
 import {barrageReady} from './luban-chain.js'
@@ -43,12 +43,7 @@ function liveContact(g,u,v,point){
 function sunpoolPath(g,u,hidden,lead){
   const walk=lead&&stridePositions(g,u)
   if(!g.heroes.some(e=>e.nimbus&&g.canFocus(e,hidden)))return walk
-  const t=g.time
-  return (e,at)=>{
-    if(!e.nimbus)return walk?walk(e,at):e
-    if(at>recallTick(e,t))return e.spawn
-    return nimbusBefore(e,t,Math.round((at-t)*tickRate)+(walkPending(g,e)?1:0))
-  }
+  return flightPositions(g,walk)
 }
 
 export function sunpoolGuide(g,u,v,shot,hidden,follow=false,sweep){

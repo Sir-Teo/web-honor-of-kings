@@ -142,7 +142,7 @@ export function directAttackRisks(g,targets,hidden){
 function defenseRisks(g,{queued,reach,previews,lane,structure,targets,hidden}){
   const {player:u,time:t,input,settings}=g
   const moving=input.move.x||input.move.y||input.flick
-  let risk,scene,point,choices
+  let risk,scene,path,choices
   function add(key,target){
     if(!target)return
     // Even for the same unit, lifting Attack can hold a step that an
@@ -152,9 +152,9 @@ function defenseRisks(g,{queued,reach,previews,lane,structure,targets,hidden}){
     if(same){same.keys.push(key);return}
     // A ready swing sees the current position. The second sample is
     // the first to include a walk, even when no queue is needed.
-    const track=point&&target.hero&&point(target,t+2/tickRate)!==target?point:undefined
+    const track=path.tracks(target,scene.time)?path:undefined
     const ticks=Math.round((scene.time-t)*tickRate)
-    const steps=track&&ticks>1?Array.from({length:ticks},(_,i)=>track(target,t+(i+1)/tickRate)):undefined
+    const steps=track&&ticks>1?Array.from({length:ticks},(_,i)=>track.point(target,t+(i+1)/tickRate)):undefined
     const start=moving||steps?tapPosition(lift?afterPrecisionLift(g):g,target,scene.time,1,steps):u
     if(!start)return
     // A step during recovery can change the angle of a splash or
@@ -170,11 +170,9 @@ function defenseRisks(g,{queued,reach,previews,lane,structure,targets,hidden}){
       // Predict attack buffs at windup without revealing hidden defenders.
       const at=impactTime(t,basicDeadline(u)-t)
       scene.concealed=hidden?unit=>hidden.has(unit):g.concealed.bind(g)
-      if(settings.leadAim){
-        // Read movement at the painted tick, before advancing to windup.
-        const sight=hidden?Object.assign(Object.create(g),{concealed:scene.concealed}):g
-        point=defensePath(sight,u)
-      }
+      // Read visible motion at the painted tick, before advancing to windup.
+      const sight=hidden?Object.assign(Object.create(g),{concealed:scene.concealed}):g
+      path=defensePath(sight,u)
       if(targets){
         scene.time=at
         for(let i=0;i<targets.length;i++)add(i,targets[i])

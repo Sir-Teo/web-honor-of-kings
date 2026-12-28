@@ -81,7 +81,7 @@ export function piercePreview(g,u,v,strike,hidden){
   const start=strike?g.time:impactTime(g.time,basicDeadline(u)-g.time)
   if(!Number.isFinite(start)||!strike&&u.hero.id===112&&!barrageReady(u,start))return
   const point=g.settings?.leadAim&&stridePositions(g,u)
-  return pierceAt(g,u,v,start,point,strike,hidden)
+  return pierceAt(g,u,v,start,point,{strike,hidden})
 }
 
 // Cache each position before movement. A damaging round grounds the
@@ -111,11 +111,11 @@ function ridePath(g,e){
 
 // The defense preview already has a windup clock and a shared path
 // from the current tick. Do not insert another tick before the sweep.
-export function pierceAt(g,u,v,start,point,strike,hidden){
+export function pierceAt(g,u,v,start,point,{strike,hidden,clock=g}={}){
   // A visible flight is committed even with walking lead disabled.
   let rides
   for(const e of g.heroes)if(e.nimbus&&g.canFocus(e,hidden))
-    (rides??=new Map()).set(e,ridePath(g,e))
+    (rides??=new Map()).set(e,ridePath(clock,e))
   const walk=point
   if(rides)point=(e,at)=>rides.get(e)?.before(at)??(walk?walk(e,at):e)
   const gone=!strike&&rides?.get(v)?.away(start)
@@ -158,7 +158,10 @@ export function pierceAt(g,u,v,start,point,strike,hidden){
           if(miss<gap){gap=miss;near=p}
         }else if(!near&&d<=step.hi)near=p
         if(!covers(d,across(p),step.lo,step.hi))continue
-        hits.push({target:e,along:d,at:[step.at]})
+        const hit={target:e,along:d,at:[step.at]}
+        // Tower aggression is checked before a rider lands on safe ground.
+        if(ride)hit.position=p
+        hits.push(hit)
         if(!count&&e.hero&&p!==e)trails.push({target:e,p,inside:true})
         if(ride&&!basicBlocked(u,e,step.at)&&!g.practice?.guard.has(e))ride.ground(step.at)
         count++

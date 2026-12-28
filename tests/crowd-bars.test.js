@@ -674,3 +674,30 @@ test('a flight countdown leaves the contact diamond visible until it clears the 
   tip.strideTip=false
   assert.equal(shift(),0)
 })
+
+test('a blocked Recall row can move the level dial without clipping the five-pixel meter',()=>{
+  for(const nimbus of [false,true]){
+    const {self,enemy,draw}=fight(844)
+    Object.assign(self,{x:422,y:139})
+    Object.assign(enemy,{x:497,y:141})
+    enemy.u.recall=62
+    if(nimbus)enemy.u.nimbus={duration:3}
+    const hud=[{left:443,right:546,top:52,bottom:97}]
+    const opts={bars:[self,enemy],units:[],hud}
+    draw(opts)
+    assert.ok(!enemy.compact)
+    const dial=enemy.rightLevel
+    assert.ok(dial&&dial.k===.32)
+    assert.ok(enemy.bounds.left>self.bounds.right)
+    const bottom=enemy.y+32*dial.k+5
+    assert.ok(enemy.bounds.bottom>=bottom)
+    Object.assign(enemy,{barLock:true,selection:'Battle_bgHp_Select2'})
+    draw(opts)
+    assert.deepEqual(enemy.rightLevel,dial)
+    assert.ok(enemy.bounds.bottom>=bottom)
+    // A control covering only the very bottom of the meter still blocks it.
+    hud.push({left:dial.left,right:dial.left+60,top:Math.floor(bottom),bottom:bottom+5})
+    draw(opts)
+    assert.ok(!enemy.rightLevel&&!enemy.compact)
+  }
+})

@@ -5,6 +5,7 @@ import {heroes} from '../web/heroes.js'
 import {barAction} from '../web/bar-picker.js'
 import {attackRisks,directAttackRisk,directAttackRisks,fireWarning} from '../web/attack-hints.js'
 import {losesCover,provokesDefense} from '../web/tower-risk.js'
+import {rideNimbus} from '../web/wukong.js'
 
 function lane(id=166){
   const g=new Match(heroes.find(h=>h.id===id),{autoAttack:false,target:'absolute',advanced:true})
@@ -570,5 +571,83 @@ test('automatic shots stay conservative on a potential stop but still fire outsi
     assert.equal(g.canAutoAttack(u,h),safe)
     g.tick(1/30)
     assert.equal(u.lastStrike?.target===h,safe)
+  }
+})
+
+// The soldier is the only intended target. The defender can cross
+// either the line of fire or the edge of the defense before contact.
+function bystander(id,edge,y,n=1){
+  const scene=lane(id),{g,u,h,d,cover,m}=scene
+  g.defend=()=>{}
+  Object.assign(u,{x:46,y:50,barrage:true,baseSpeed:0,next:n/30,nextShop:Infinity})
+  if(id===109)Object.assign(u,{sunpool:true,daybreakUntil:5})
+  Object.assign(m,{x:50,y:50,speed:0,hp:2000,max:2000})
+  Object.assign(h,{x:50,y,hero:heroes.find(e=>e.id===167),nextShop:Infinity})
+  Object.assign(d,{x:edge-d.range,y:50})
+  Object.assign(cover,{x:d.x,y:49,speed:0})
+  function fire(){
+    Object.assign(g.input,{attack:true,attackMode:'minion',attackPressed:true})
+    g.tick(1/30)
+    Object.assign(g.input,{attack:false,attackMode:null})
+    let at
+    for(let k=2;k<=45;k++){
+      g.tick(1/30)
+      if(!at&&h.hp<h.max)at=k
+    }
+    return {at,drew:d.focus===u}
+  }
+  return {...scene,fire}
+}
+
+test('Last Hit and direct taps check a Nimbus crossing on the actual piercing or Sunpool contact tick',()=>{
+  for(const lead of [false,true])for(const [id,n,edge,elapsed,y,at,drew] of [
+    [110,1,52,.35,52,11,true],[110,1,49,.35,52,11,false],[110,1,52,.5,50,undefined,false],
+    [112,1,52,0,52,22,true],[112,5,55,.5,54,11,true],[112,5,55,.5,52,undefined,false],
+    [109,1,55,.35,56,14,true],[109,1,52,.35,48,undefined,false]
+  ]){
+    const {g,u,h,m,hints,fire}=bystander(id,edge,y,n)
+    h.recall=6
+    assert.ok(rideNimbus(h,-elapsed))
+    g.settings.leadAim=lead
+    const expected=drew?'tower':undefined
+    const state=()=>structuredClone([h.x,h.y,h.nimbus,h.hp,u.barrage,u.next,g.seed,g.input.lock,g.queue.length])
+    const before=state()
+    assert.equal(hints()?.minion,expected)
+    assert.equal(directAttackRisk(g,m),expected)
+    assert.equal(directAttackRisks(g,[m],new Set([h])),undefined)
+    assert.deepEqual(state(),before)
+    g.settings.shotWarnings=false
+    assert.equal(g.canAutoAttack(u,m),!drew)
+    assert.deepEqual(fire(),{at,drew})
+  }
+})
+
+test('a walking bystander can draw fire on a queued Strafe or dodge a feather by continuing to walk',()=>{
+  for(const [id,y,at] of [[112,53,24],[110,50,undefined]]){
+    const {g,u,h,m,hints,fire}=bystander(id,50.5,y,5)
+    h.observed={x:h.x,y:h.y,at:g.time,life:h.life,dx:0,dy:-1,speed:4.5}
+    g.walkSpeed=()=>4.5
+    g.bot=e=>{if(e===h)g.walk(h,{x:0,y:-1},1/30)}
+    g.settings.leadAim=false
+    assert.equal(!!hints()?.minion,!at)
+    g.settings.leadAim=true
+    assert.equal(!!hints()?.minion,!!at)
+    assert.ok(!g.canAutoAttack(u,m))
+    assert.deepEqual(fire(),{at,drew:!!at})
+  }
+})
+
+test('an idle Sunpool shot samples the same Nimbus step as a manual preview between ticks',()=>{
+  for(const lead of [false,true])for(const y of [52,56])for(const elapsed of [.35,.65]){
+    const {g,u,h,m}=bystander(109,55,y)
+    h.recall=6
+    assert.ok(rideNimbus(h,-elapsed))
+    g.settings.leadAim=lead
+    g.settings.autoAttack=true
+    assert.ok(g.lockTarget(m))
+    const safe=elapsed===.65
+    assert.equal(g.canAutoAttack(u,m),safe)
+    g.tick(1/30)
+    assert.equal(u.lastStrike?.target===m,safe)
   }
 })

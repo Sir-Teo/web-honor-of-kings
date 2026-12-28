@@ -2,10 +2,12 @@ const assert=require('node:assert/strict')
 const {launchChrome}=require('./launch-browser.cjs')
 
 async function run(){
-  const webgl=process.env.WEBGL==='1'
+  const webgl=process.env.WEBGL==='1',crossing=process.env.CROSSING==='1'
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
-    for(const [width,height] of webgl?[[740,320]]:[[740,320],[320,568],[1280,720]]){
+    const screens=crossing?(webgl?[[844,390]]:[[740,320],[320,568]]):
+      webgl?[[740,320]]:[[740,320],[320,568],[1280,720]]
+    for(const [width,height] of screens){
       const touch=width<1000
       const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
       p.setDefaultTimeout(webgl?50000:18000)
@@ -24,12 +26,22 @@ async function run(){
             const d=window.defense=g.defenses.find(d=>d.team===1&&d.lane===1&&d.tier===3)
             Object.assign(g.player,{x:d.x-5.5,y:d.y+4.9})
             const {x,y}=g.player
-            const h=window.defender=g.heroes[5]
+            const h=window.defender=g.heroes[${crossing?1:5}]
             Object.assign(h,{x:x+2,y:y-1.45,hp:4000,max:4000,revealed:90})
             window.caster=Object.assign(g.add(1,'minion',{x:x+2.75,y},600,1,1),{
               hp:40,lane:2,skin:'archer1',reward:{gold:49,xp:40},speed:0
             })
             window.cover=Object.assign(g.add(0,'minion',{x:x+1,y:y-4},4000,1,1),{lane:2,skin:'warrior0',speed:0})
+            if(${crossing}){
+              g.defend=()=>{}
+              g.settings.leadAim=false
+              g.settings.advanced=g.settings.tapHealthBars=true
+              Object.assign(d,{x:49,y:44,focus:cover})
+              Object.assign(g.player,{x:46,y:50,barrage:true,baseSpeed:0,nextShop:Infinity})
+              Object.assign(h,{x:50,y:52})
+              Object.assign(caster,{x:50,y:50})
+              Object.assign(cover,{x:47,y:46})
+            }
             window.labels=[]
             const proto=CanvasRenderingContext2D.prototype,draw=proto.fillText
             proto.fillText=function(text,x,y,...rest){
@@ -39,14 +51,34 @@ async function run(){
               }
               return draw.call(this,text,x,y,...rest)
             }
-            window.advance=n=>{window.labels=[];frame(last+n*1000/tickRate)}
+            window.advance=n=>{
+              window.labels=[]
+              window.frameStamp=last+n*1000/tickRate
+              frame(window.frameStamp)
+            }
           }`)
+        await route.fulfill({response,body})
+      })
+      if(crossing)await p.route('**/health.js',async route=>{
+        const response=await route.fetch()
+        // Bar history and the input events above must use the same clock.
+        const body=(await response.text()).replaceAll('now=performance.now()','now=window.frameStamp')
+          .replace('const y=b.compact?.y??b.y',
+          '$&;if(u.hero)(window.plates??=new Map()).set(u,b)')
         await route.fulfill({response,body})
       })
       const press=s=>touch?p.tap(s):p.click(s)
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
-      await press('#play')
-      await press('.confirm button')
+      if(crossing){
+        await press('#solo')
+        await press('.roster button:has-text("Luban No.7")')
+        await press('#practice')
+        await press('.opponents [value="167"]')
+        await press('.practicePicker .gold')
+      }else{
+        await press('#play')
+        await press('.confirm button')
+      }
       await p.waitForFunction(()=>!!window.advance)
       const step=n=>p.evaluate(n=>{
         const buttons=[...document.querySelectorAll('#attack,#lastHit,#attackTower')]
@@ -64,12 +96,53 @@ async function run(){
         return {labels,flagged,changes,cover:defense.focus===cover,
           desc:document.querySelector('#lastHit').getAttribute('aria-description')}
       },n)
-      await step(1)
+      await step(crossing?0:1)
       if(process.env.CAPTURE){
         // Stream visible actors through the bounded loader while time is frozen.
         if(!webgl)await p.evaluate(()=>{game.onReplayAsset=()=>advance(0);advance(0)})
         await p.waitForLoadState('networkidle')
         await p.evaluate(()=>{game.onReplayAsset=null})
+      }
+      if(crossing){
+        const clear=await step(0)
+        assert.deepEqual(clear.flagged,['attack'])
+        assert.equal(clear.desc,'Last hit ready · 73 gold')
+        await p.evaluate(async()=>{
+          const {rideNimbus}=await import('./wukong.js')
+          defender.recall=game.time+6
+          if(!rideNimbus(defender,game.time-.5))throw Error('Nimbus')
+        })
+        const risk=await step(1)
+        assert.ok(risk.cover)
+        assert.deepEqual(risk.flagged,['lastHit'])
+        assert.equal(risk.desc,'Last hit ready · 73 gold · Draws tower fire')
+        assert.equal(await p.locator('canvas[data-layer="ground"]').count(),Number(webgl))
+        if(process.env.CAPTURE)await p.screenshot({path:'.work/tower-crossing-'+width+'.png'})
+        if(width>height){
+          const plate=()=>p.evaluate(()=>{
+            const {rightLevel,y,bounds}=plates.get(defender)
+            if(!rightLevel)throw Error('Covered level')
+            const {left,k}=rightLevel
+            if(left<=plates.get(game.player).bounds.right||bounds.bottom<Math.round(y)+32*k+5)
+              throw Error('Covered health or recall progress')
+            return {x:left+212*k,y:y+13*k}
+          })
+          const dial=await plate()
+          for(const locked of [true,false]){
+            await p.touchscreen.tap(dial.x,dial.y)
+            await step(0)
+            assert.equal(await p.evaluate(()=>game.lockedHero()===defender),locked)
+            assert.deepEqual(await plate(),dial)
+          }
+        }
+        await press('#lastHit')
+        for(let n=0;n<5;n++)await step(5)
+        assert.ok(await p.evaluate(()=>!caster.hp&&!defender.nimbus&&defender.hp<defender.max&&
+          defense.focus===game.player&&cover.hp>0))
+        assert.deepEqual(errors,[])
+        console.log(width,height,webgl?'WebGL':'Canvas',risk.desc)
+        await p.close()
+        continue
       }
       const hot=await step(0)
       assert.ok(hot.cover)

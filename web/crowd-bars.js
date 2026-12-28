@@ -251,10 +251,11 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
 
   // When the player covers the left end of a nearby enemy strip,
   // keep its right HP edge fixed and put the dial on the free side.
-  // A wider overlap or a busy status plate keeps its normal layout.
+  // Try this after a recall fails to fit above the player. Reserve
+  // the full casting track even at the smallest dial size.
   for(let i=0;i<heroes.length-1;i++){
     const b=heroes[i]
-    if(!b.plainEnemy||b.compact)continue
+    if(b.compact||!b.plainEnemy&&!b.recallEnemy)continue
     const box=b.bounds,y=Math.round(b.y),scale=b.heroScale
     const dial={left:box.left,right:b.x-93*scale,top:y-17*scale,bottom:y+43*scale}
     const front=heroes.find(a=>a.primary&&a.x<b.x&&crosses(dial,a.bounds,3))
@@ -269,7 +270,7 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
       const left=k===.32&&Math.floor(anchor-4*k)<front.bounds.right?Math.ceil(front.bounds.right+1+4*k):anchor
       if(left-anchor>30*k)continue
       const slot={left:Math.floor(left-4*k),right:Math.ceil(left+242*k),
-        top:Math.floor(y-17*k),bottom:Math.ceil(y+43*k)}
+        top:Math.floor(y-17*k),bottom:Math.ceil(y+Math.max(43*k,b.recallEnemy?32*k+5:0))}
       if(slot.top<2||slot.bottom>h-2||slot.left<2||slot.right>w-2||slot.left>b.x)continue
       const extra={left:b.x+97*scale,right:slot.right,top:dial.top,bottom:dial.bottom}
       if(obstacles().some(a=>a!==box&&a!==b.body&&(crosses(slot,a)||crosses(extra,a))))continue
@@ -277,8 +278,10 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
       b.hideName=true
       // A second tap on the same dial releases the lock. Reserve the
       // centered HP caption and the new badge while selected.
-      if(b.selection)box.right=Math.max(box.right,slot.right)
-      else Object.assign(box,slot)
+      if(b.selection){
+        box.right=Math.max(box.right,slot.right)
+        box.bottom=Math.max(box.bottom,slot.bottom)
+      }else Object.assign(box,slot)
       break
     }
   }

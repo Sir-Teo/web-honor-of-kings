@@ -3,7 +3,7 @@ import {attackHits,canSpread,contactOrigin} from './counter-contacts.js'
 import {targetable} from './targeting.js'
 import {dist} from './kits.js'
 import {steerBefore} from './ground-danger.js'
-import {attackRate} from './attack-speed.js'
+import {attackRate,basicDeadline} from './attack-speed.js'
 import {boltDelay,rangedTiming} from './ranged.js'
 import {structure} from './melee-area.js'
 import {rangedTimes} from './ranged-preview.js'
@@ -12,8 +12,9 @@ import {piercing} from './attack-contacts.js'
 import {pierceAt} from './pierce-preview.js'
 import {thunderArrival} from './thunder-preview.js'
 import {impactTime,tickRate} from './match-clock.js'
-import {stridePositions,walkPending} from './stride.js'
-import {nimbusBefore} from './wukong.js'
+import {stridePositions} from './stride.js'
+import {sunpoolActive} from './daybreak.js'
+import {flightPositions,recallTick} from './wukong.js'
 import {punchReach,thunderImpact} from './devara.js'
 
 export function covered(g,d){
@@ -42,19 +43,32 @@ function positionAtHit(g,u,v,at){
 
 // A manual forecast starts between ticks. An idle attack is evaluated
 // inside the movement pass, possibly before the defender's current step.
-export function defensePath(g,u){
-  const walk=stridePositions(g,u)
-  return (v,at)=>v.nimbus?nimbusBefore(v,g.time,Math.round((at-g.time)*tickRate)+(walkPending(g,v)?1:0)):walk(v,at)
+export function defensePath(g,u,lead=g.settings.leadAim){
+  const point=flightPositions(g,lead&&stridePositions(g,u))
+  // A stationary target can put a moving bystander in the line of fire.
+  const moving=e=>e.hero&&(e.nimbus||lead&&point(e,g.time+2/tickRate)!==e)
+  let crossing
+  function tracks(v,start){
+    if(moving(v))return true
+    if(!piercing(u,start)&&!sunpoolActive(u,start))return false
+    return crossing??=g.heroes.some(e=>e.team!==u.team&&e.hp&&(lead||e.nimbus)&&!g.concealed(e,u.team)&&moving(e))
+  }
+  return {point,tracks,clock:g}
 }
 
-function movingContacts(g,u,v,aim,point){
-  const t=g.time,id=u.hero.id
-  if(piercing(u,t))return {contacts:pierceAt(g,u,v,t,point).hits}
+function movingContacts(g,u,v,aim,path){
+  const t=g.time,id=u.hero.id,{point,clock}=path
+  if(piercing(u,t)){
+    const lane=pierceAt(g,u,v,t,point,{clock})
+    return {contacts:lane.hits,point:lane.point}
+  }
   if(rangedTiming[id]){
     // Bound work if a very fast runner outpaces the shot. Outside the
     // prediction window retain the ordinary contact estimate.
-    const at=rangedTimes(g,u,v,t,aim,t+2,point,true)
-    if(at.every(time=>time!=null))return {contacts:[{target:v,at}]}
+    const until=v.nimbus?recallTick(v,clock.time):t+2
+    const at=rangedTimes(g,u,v,t,aim,until,point,true)
+    if(at.every(time=>time!=null))return {contacts:[{target:v,at}],point}
+    if(v.nimbus)return {contacts:at[0]!=null?[{target:v,at}]:[],point}
     return
   }
   if(id===537){
@@ -72,17 +86,18 @@ function movingContacts(g,u,v,aim,point){
 
 // Manual taps can follow the marked hero through windup and flight.
 // Preserve victim identity for guards, splash effects and visibility.
-export function provokesDefense(g,u,v,d,point){
-  const t=g.time
+export function provokesDefense(g,u,v,d,path){
+  const t=g.time,point=path?.point
   if(!v?.hp||!u.hp||v.team===u.team||!d.hp||d.team===u.team||d.focus?.hero||
      !v.hero&&!canSpread(u,t)||!targetable(v,t))return
   if(g.concealed(v,u.team))return
   const aim=point?point(v,t):v
   const gap=dist(u,aim)
   if(gap>g.attackReach(u))return
-  const nearby=h=>h.hp&&h.team===d.team&&(point&&h===v||dist(d,h)<=d.range)&&!g.concealed(h,u.team)
+  const nearby=h=>h.hp&&h.team===d.team&&(point||dist(d,h)<=d.range)&&!g.concealed(h,u.team)
   if(!g.heroes.some(nearby))return
-  const forecast=point?movingContacts(g,u,v,aim,point):undefined
+  const forecast=path&&movingContacts(g,u,v,aim,path)
+  if(forecast?.point)forecast.observedAt=path.clock.time
   const {targets,plan}=attackHits(g,u,v,gap,nearby,forecast)
   // An ordinary weapon swing that misses its lock never applies the
   // secondary arc either. Use the same reach tolerance as meleeReady.
@@ -90,6 +105,7 @@ export function provokesDefense(g,u,v,d,point){
     const at=targets.values().next().value?.[0]?.at
     if(at!=null&&!swingInReach(plan,plan.origin??positionAtHit(g,u,aim,at),point(v,at)))return
   }
+  const positionAt=forecast?.point??point
   for(const [target,hits] of targets){
     if(!target.hero||!nearby(target))continue
     for(const hit of hits){
@@ -97,19 +113,20 @@ export function provokesDefense(g,u,v,d,point){
       if(!targetable(u,at)||!targetable(target,at)||target.invulnerable>at||
         target.immune>at&&!hit.magic&&!hit.pure)continue
       const from=plan?.origin??positionAtHit(g,u,aim,at)??u
-      if(drawsFire(d,from,target,point&&target===v?point(v,at):target))return target
+      const position=hit.position??positionAt?.(target,at)
+      if(drawsFire(d,from,target,position))return target
     }
   }
 }
 
 // An unprimed Dryad bolt can still trigger at random. Check both
 // release schedules for the warning without sampling the combat RNG.
-export function tapProvokesDefense(g,u,v,d,point){
-  if(provokesDefense(g,u,v,d,point))return true
+export function tapProvokesDefense(g,u,v,d,path){
+  if(provokesDefense(g,u,v,d,path))return true
   if(u.hero.id!==174||u.nextBolt>g.time||structure(v))return false
   const scene=Object.create(g)
   scene.player=Object.assign(Object.create(u),{nextBolt:Infinity})
-  return !!provokesDefense(scene,scene.player,v,d,point)
+  return !!provokesDefense(scene,scene.player,v,d,path)
 }
 
 // A green targeting line is safe only until a basic hits a defender.
@@ -124,17 +141,24 @@ export function canLoseCover(g,u,d,steering=false){
 
 export function losesCover(g,u,v){
   if(!v?.hp||!v.hero&&!canSpread(u,g.time))return
-  let point,scene
+  let scene,flight,lead
   for(const d of g.defenses){
     if(!canLoseCover(g,u,d))continue
-    // An automatic attack must be safe even if the runner stops now.
-    // A deliberate tap or chase remains the player's decision.
-    if(provokesDefense(g,u,v,d))return d
-    if(u!==g.player||g.botPlayer||!v.hero||!g.settings.leadAim)continue
-    point??=defensePath(g,u)
-    if(point(v,g.time+2/tickRate)===v)continue
-    // Between ticks the attack-move preview shows the next input step.
-    scene??=g.nextWalker==null?Object.assign(Object.create(g),{time:impactTime(g.time,0)}):g
-    if(tapProvokesDefense(scene,u,v,d,point))return d
+    if(u!==g.player||g.botPlayer){
+      if(provokesDefense(g,u,v,d))return d
+      continue
+    }
+    // Walkers can stop immediately. A rider keeps flying even with
+    // walking lead off. Check both outcomes before spending cover.
+    if(!scene){
+      const time=impactTime(g.time,basicDeadline(u)-g.time)
+      scene=g.nextWalker==null?Object.assign(Object.create(g),{time}):g
+    }
+    flight??=defensePath(g,u,false)
+    const ride=flight.tracks(v,scene.time)
+    if(ride?tapProvokesDefense(scene,u,v,d,flight):provokesDefense(g,u,v,d))return d
+    if(!g.settings.leadAim)continue
+    lead??=defensePath(g,u,true)
+    if(lead.tracks(v,scene.time)&&tapProvokesDefense(scene,u,v,d,lead))return d
   }
 }

@@ -1,7 +1,7 @@
 import {wukongActions} from './assets/wukong-actions.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {directionalAttack,targetable,enemyDistance} from './targeting.js'
-import {maxStrideSpeed,projectileStride,strideSamples} from './stride.js'
+import {maxStrideSpeed,projectileStride,strideSamples,walkPending} from './stride.js'
 import {empoweredSwing} from './attack-speed.js'
 import {markLaunch} from './control.js'
 import {cloudJumps} from './nimbus.js'
@@ -359,6 +359,19 @@ export function nimbusBefore(u,t,n){
   const p={x:u.x,y:u.y}
   if(n>1)nimbusPoint(u,advanceTime(t,(n-1)/tickRate),p)
   return p
+}
+
+// A cloud follows a known path even if walking lead is disabled.
+// A target later in the current movement pass still gets that step.
+export function flightPositions(g,walk){
+  const t=g.time
+  return (e,at)=>{
+    if(!e.nimbus)return walk?walk(e,at):e
+    if(at>recallTick(e,t))return e.spawn
+    // Count a pending step without advancing the absolute flight clock.
+    const start=walkPending(g,e)?advanceTime(t,-1/tickRate):t
+    return nimbusBefore(e,start,Math.round((at-start)*tickRate))
+  }
 }
 
 // The flight origin and jumps are fixed. Only the last safe landing

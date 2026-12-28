@@ -10,6 +10,7 @@ import {sunpoolActive,sunpoolPower,sunpoolTarget} from './daybreak.js'
 import {volleyTargets,stacks} from './hou-yi.js'
 import {gainTempest,tempestStacks} from './item-effects.js'
 import {attackRate} from './attack-speed.js'
+import {maxStrideSpeed} from './stride.js'
 import {impactTime} from './match-clock.js'
 import {volleyImpact} from './ranged.js'
 import {attackParts,basicBlocked,strike,basePower,adjustedDamage} from './strikes.js'
@@ -37,7 +38,7 @@ const spreadsOnHit=(u,t)=>sunpoolActive(u,t)||u.master?.scar&&u.master.until>t||
   u.sparks===2&&u.weapons?.has(1135)
 export const canSpread=(u,t)=>spreadsWithoutContact(u,t)||spreadsOnHit(u,t)
 
-function splashes(g,u,contact,tempest,add,include){
+function splashes(g,u,contact,tempest,add,include,forecast){
   const {target:v,at:[at]}=contact
   const {scar,chain}=weaponDamage(u,v,at)
   function extra(target,power,source,magic=false){
@@ -45,7 +46,10 @@ function splashes(g,u,contact,tempest,add,include){
       add(target,{u,at,power,secondary:true,magic,tempest,source})
   }
   if(scar)for(const e of g.enemies(u,frostscarRadius,v))if(e!==v)extra(e,scar,'Frostscar')
-  extra(sunpoolTarget(g,u,v,at),sunpoolPower(u),'Sunpool')
+  if(sunpoolActive(u,at)){
+    const margin=forecast?.point?maxStrideSpeed*(at-forecast.observedAt):0
+    extra(sunpoolTarget(g,u,v,at,undefined,forecast?.point,margin),sunpoolPower(u),'Sunpool')
+  }
   if(chain){
     const seen=new Set([v])
     for(let from=v;seen.size<4;){
@@ -126,6 +130,7 @@ export function attackHits(g,u,v,d,include,forecast){
       if(!power)return
       if(part&&u.hero.id===123)pure=u.enchant>at
       const hit={at,u,power,magic,secondary,pure,part,tempest,source,melee:part==='basic'&&u.hero.range<=4}
+      if(contact.position)hit.position=contact.position
       if(part&&plan){
         hit.groupDrain=contact.groupDrain
         if(contact.n===2)hit.spearPass=contact.pass
@@ -145,7 +150,7 @@ export function attackHits(g,u,v,d,include,forecast){
     },()=>{tempest=gainTempest(tempest)},{
       weapon:contact===roll,powerOverride,timeAt:i=>times[i],spent
     })
-    if(contact===roll&&spreadsOnHit(u,t))splashes(g,u,contact,tempest,add,include)
+    if(contact===roll&&spreadsOnHit(u,t))splashes(g,u,contact,tempest,add,include,forecast)
   }
   if(volley(u,t)){
     const {arrows}=strike(g,u,v,basePower(u,t))
