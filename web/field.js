@@ -1101,9 +1101,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     // A direct hit follows the hero until they sidestep. Only draw a
     // fixed splash circle when a different hero will stop the shot.
     const direct=hit.first===player
-    const {shot,shape,radius,center,rocket}=hit
+    const {shot,shape,radius,center,rocket,point=hit.first}=hit
     const [x,y]=screen(shot)
-    const reach=(hit.first.x-shot.x)*shot.dx+(hit.first.y-shot.y)*shot.dy
+    const reach=(point.x-shot.x)*shot.dx+(point.y-shot.y)*shot.dy
     ctx.save()
     ctx.translate(x,y)
     ctx.scale(1,aspect)

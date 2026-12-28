@@ -340,7 +340,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Fog intensity, minimap, brush and detection | `node tests/vision-range.cjs` |
 | Ground coverage, camera picking and nine painted landmarks at two zoom levels | `node tests/battle-projection.cjs` |
 | Two-finger minimap aiming, release order and projectile contact in Chrome | `node tests/minimap-aim.cjs` |
-| Incoming shot warnings, fog, splash damage, teammate interceptions and bot dodges | `node --test tests/shot-danger.test.js tests/bot-projectiles.test.js`, `node tests/shot-danger.cjs` |
+| Incoming shot warnings, fog, splash damage, Recall and immunity timing, teammate interceptions and bot dodges | `node --test tests/shot-danger.test.js tests/bot-projectiles.test.js`, `node tests/shot-danger.cjs` |
 | Millennium Echo bolt priority, safe landing, moving targets, shield timing and visible threats | `node --test tests/echo-guide.test.js tests/skill-threats.test.js`, `node tests/resolve-queue.cjs`, `WEBGL=1 node tests/resolve-queue.cjs` |
 | Devara’s free casts, the Legacy transition, chained dash landings and tower warnings | `node --test tests/resolve-queue.test.js tests/movement-danger.test.js`, `node tests/resolve-queue.cjs`, `WEBGL=1 node tests/resolve-queue.cjs` |
 | Vaulting Shot contact, bolt tiers, target protection and Practice damage totals | `node --test tests/vault-aim.test.js`, `node tests/vault-aim.cjs`, `WEBGL=1 node tests/vault-aim.cjs` |

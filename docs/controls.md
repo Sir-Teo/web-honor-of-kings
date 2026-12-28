@@ -778,6 +778,8 @@ A tap tries to hit the selected hero directly. If another hero intercepts the sh
 
 **Incoming shot warnings** are on by default under **Settings → Battle**. When your team sees an enemy Burning Sun Arrow or Shark Cannon that could hit you within 0.9 seconds, a red path and countdown show which shot will land first. Sidestep the path for **Arrow** or **Cannon**. If a teammate will intercept the shot close enough to hurt you, the label adds **splash**. Move outside the red circle. The forecast uses current positions and updates as heroes move. It works even when the shooter is hidden.
 
+A teammate who finishes Recall before the shot reaches them can leave you exposed. If the shot arrives on the same tick as Recall, the hit resolves first. Invulnerability must last until the projectile has passed. The countdown can appear while you’re still protected if the shot will hit as protection ends.
+
 The setting also shows [tower and crystal shot timers](map.md#tower-attacks-and-warnings). In **Practice**, walk northeast from Mid Lane with Arthur. Once the tower targets you, follow the teal chevrons back toward the river or drag Flash to check the landing. Watch for **Tower shot incoming** even after you leave the ring.
 
 The same setting warns you when you stand in a visible enemy Angela’s beam. The red strip shows its current direction and **Beam** counts the pulses left in the channel. Follow the white chevrons to walk out through a side or an end. They disappear if you cannot walk clear in time. Watch for Angela turning the beam.

@@ -9,10 +9,57 @@ import {intercept,sunBox,sunBlast,rocketBox,rocketCenter,rocketContact,rocketSte
 const horizon=.9
 const visible=(g,u,p)=>p.u.team!==u.team&&!p.u.retired&&!p.drawing&&inSight(g,p,u.team,u)
 
+// Advance one private flight through the same pre-walk segment as the
+// match. An immunity can expire while a hero is already inside the box.
+function fly(frame,p){
+  const step=p.rocket?rocketStep(p,1/tickRate):sunSpeed/tickRate
+  const hit=intercept(frame,p,step,p.rocket?rocketBox:sunBox)
+  if(!hit){
+    p.x+=p.dx*step;p.y+=p.dy*step;p.travel+=step
+    if(inField(p)&&(p.rocket||p.travel<fieldDiagonal))return
+  }
+  p.done=true
+  return hit
+}
+
+function flight(p,rocket){
+  return {u:p.u,x:p.x,y:p.y,dx:p.dx,dy:p.dy,travel:p.travel||0,rocket}
+}
+
+function home(h){
+  h.recall=0
+  h.x=h.unit.spawn.x;h.y=h.unit.spawn.y
+}
+
+function timedContact(g,p,rocket,shape){
+  const frame={time:g.time,heroes:[]}
+  for(const h of g.heroes)if(h.team!==p.u.team&&h.hp){
+    frame.heroes.push({unit:h,x:h.x,y:h.y,hp:h.hp,team:h.team,invulnerable:h.invulnerable,recall:h.recall})
+  }
+  const path=flight(p,rocket)
+  for(let n=1;!path.done&&path.travel<fieldDiagonal;n++){
+    const at=frame.time=advanceTime(g.time,n/tickRate)
+    const hit=fly(frame,path)
+    if(hit){
+      const {first,distance}=hit
+      const center=rocket?rocketCenter(path,path.dx,path.dy,distance):{x:first.x,y:first.y}
+      // A late entry at distance zero belongs to this tick. Never
+      // round it back onto the last protected frame in team forecasts.
+      const part=rocket?rocketContact(path,distance):distance/sunSpeed
+      const wait=n>1&&part<1e-8?n/tickRate:(n-1)/tickRate+part
+      return {first:first.unit,point:first,center,wait,at,shot:p,shape,rocket,radius:rocket?rocketBlast:sunBlast}
+    }
+    // A projectile gets the last chance to interrupt a tied Recall.
+    for(const h of frame.heroes)if(h.recall&&h.recall<=at)home(h)
+  }
+}
+
 // Only heroes on the defending team can intercept these shots. Their
 // positions are known even when the shooter is still in fog.
 export function shotContact(g,p,rocket){
   const shape=rocket?rocketBox:sunBox
+  if(g.heroes.some(h=>h.team!==p.u.team&&h.hp&&(h.invulnerable>g.time||h.recall)))
+    return timedContact(g,p,rocket,shape)
   const hit=intercept(g,p,rocket?Infinity:fieldDiagonal-(p.travel||0),shape)
   if(!hit)return
   const {first,distance}=hit
@@ -36,11 +83,12 @@ export function shotWarning(g){
   function check(p,rocket){
     if(!visible(g,u,p))return
     const hit=shotContact(g,p,rocket)
-    if(!hit||hit.wait>horizon||first&&first.wait<=hit.wait||!exposedToShot(u,hit))return
+    if(!hit||hit.at>g.time+horizon+1e-8||first&&first.at<=hit.at||!exposedToShot(u,hit))return
     first=hit
   }
-  for(const p of g.sunArrows)check(p,false)
+  // Keep the match's impact order when both projectiles land this tick.
   for(const p of g.rockets)check(p,true)
+  for(const p of g.sunArrows)check(p,false)
   return first
 }
 
@@ -64,13 +112,8 @@ function flashContact(g,u,point,shots){
     const at=frame.time=advanceTime(g.time,i/tickRate)
     for(const p of flights){
       if(p.done)continue
-      const step=p.rocket?rocketStep(p,1/tickRate):sunSpeed/tickRate
-      const hit=intercept(frame,p,step,p.rocket?rocketBox:sunBox)
-      if(!hit){
-        p.x+=p.dx*step;p.y+=p.dy*step;p.travel+=step
-        if(inField(p)&&(p.rocket||p.travel<fieldDiagonal))continue
-      }
-      p.done=true
+      const hit=fly(frame,p)
+      if(!p.done)continue
       left--
       if(!hit)continue
       const center=p.rocket?rocketCenter(p,p.dx,p.dy,hit.distance):hit.first
@@ -92,8 +135,7 @@ function flashContact(g,u,point,shots){
     // All shots on the return tick resolve before Recall moves the hero.
     for(const h of frame.heroes)if(h.recall&&h.recall<=at){
       if(h.unit===u)return
-      h.recall=0
-      h.x=h.unit.spawn.x;h.y=h.unit.spawn.y
+      home(h)
     }
   }
 }
@@ -105,7 +147,7 @@ export function flashShot(g,point,actor){
     !actor&&(g.botPlayer||g.settings.shotWarnings===false)||!g.rockets.length&&!g.sunArrows.length)return
   const shots=[]
   function add(p,rocket){
-    if(visible(g,u,p))shots.push({u:p.u,x:p.x,y:p.y,dx:p.dx,dy:p.dy,travel:p.travel||0,rocket})
+    if(visible(g,u,p))shots.push(flight(p,rocket))
   }
   // Match resolves cannons before arrows on a tied tick.
   for(const p of g.rockets)add(p,true)

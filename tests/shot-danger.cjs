@@ -87,8 +87,23 @@ async function run(){
       await check(false)
       // The fixture freezes Match.tick. Ally movement normally advances
       // the simulation before the HUD samples the next interception.
-      await p.evaluate(()=>{Object.assign(ally,{x:44,y:50});step(1)})
+      // A recall due before contact leaves the shot heading for us.
+      // An immunity ending on the impact tick restores that cover.
+      await p.evaluate(()=>{
+        window.warning={}
+        Object.assign(ally,{x:46.45,y:50,recall:game.time+.1})
+        step(1)
+      })
+      await check(false)
+      assert.ok(await p.evaluate(()=>ally.recall>game.time&&game.concealed(caster,0)))
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/recall-danger-'+width+'.jpg'})
+      await p.evaluate(()=>{
+        Object.assign(ally,{recall:0,invulnerable:Math.round(game.time*30+3)/30})
+        step(1)
+      })
       await clear()
+      assert.ok(await p.evaluate(()=>ally.invulnerable>game.time&&shot.x<ally.x))
+      await p.evaluate(()=>{ally.invulnerable=0})
       await p.evaluate(id=>{me.y=52;ally.x=id===169?49:51.5},id)
       await check(true)
       await p.evaluate(()=>me.y=54)
@@ -97,7 +112,7 @@ async function run(){
       await clear()
       assert.ok(await p.evaluate(()=>ally.hp<ally.max&&me.hp===hp&&!game.rockets.length&&!game.sunArrows.length))
       assert.deepEqual(errors,[])
-      console.log(id,width,height,'direct, splash, fog, settings and sidestep passed')
+      console.log(id,width,height,'direct, splash, Recall, immunity, fog, settings and sidestep passed')
       await p.close()
     }
   }finally{await browser.close()}

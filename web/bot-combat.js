@@ -656,10 +656,10 @@ function splashExit(g,u,hit,gap){
   if(escapes.length)return {contact:wait,exits:escapes,splash:hit}
 }
 
-function entersShot(p,{shot,shape,first}){
+function entersShot(p,{shot,shape,first,point=first}){
   const {dx,dy}=shot
   const across=(p.x-shot.x)*dy-(p.y-shot.y)*dx
-  return Math.abs(across)<=shape.radius&&(p.x-first.x)*dx+(p.y-first.y)*dy<0
+  return Math.abs(across)<=shape.radius&&(p.x-point.x)*dx+(p.y-point.y)*dy<0
 }
 
 export function evadeProjectile(g,u,dt){
@@ -677,8 +677,10 @@ export function evadeProjectile(g,u,dt){
   if(!dashing&&!strafing&&!caster&&!g.strafes.length&&!g.feathers.length&&!g.sunArrows.length&&!g.rockets.length&&!g.oakBolts.length&&!g.daggers.length&&
     !g.fireballs.length&&!g.notes.length&&!g.timeShots.length&&!g.dajiShots.length)return false
   let danger,hold=false
-  function consider(dx,dy,side,width,contact){
-    if(contact<=0||contact>.48||u.invulnerable>g.time+contact||u.recall&&u.recall<g.time+contact)return
+  function consider(dx,dy,side,width,contact,at=g.time+contact){
+    // Plan walking distance from the remaining flight, but check
+    // immunity and Recall on the tick that actually resolves the hit.
+    if(contact<=0||contact>.48||u.invulnerable>at||u.recall&&u.recall<at)return
     // Keep the safety margin without letting a near miss mask a direct hit.
     if(Math.abs(side)>=width+.15){hold=true;return}
     if(danger&&contact>=danger.contact)return
@@ -712,7 +714,7 @@ export function evadeProjectile(g,u,dt){
       return
     }
     if(hit){
-      if(exposedToShot(u,hit))consider(dx,dy,side,width,hit.wait)
+      if(exposedToShot(u,hit))consider(dx,dy,side,width,hit.wait,hit.at)
     }else if(Math.abs(side)<=width+.45){
       // Once clear, don't immediately walk back across a passing shot.
       const distance=along-(rocket?rocketBox:sunBox).front

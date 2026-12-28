@@ -198,6 +198,89 @@ for(const id of [169,112]){
     assert.equal(shotWarning(g),undefined)
   })
 
+  test(name+' warnings keep a recalling blocker until the end of the impact tick',()=>{
+    for(const tied of [false,true]){
+      const {g,u,ally,shot,source,step,approach}=lane(id,'blocked')
+      approach()
+      ally.x=46
+      const at=shotContact(g,shot,id===112).at
+      ally.recall=advanceTime(at,tied?0:-1/tickRate)
+      const state=()=>[g.seed,shot.x,shot.y,shot.travel,ally.x,ally.y,ally.recall,ally.hp,u.hp]
+      const before=state(),warning=shotWarning(g)
+      assert.equal(!!warning,!tied)
+      assert.equal(shotContact(g,shot,id===112).first,tied?ally:u)
+      assert.deepEqual(state(),before)
+      assert.ok(g.concealed(source,u.team))
+      assert.equal(incomingFire(g,u).damage,0)
+      source.revealed=g.time+3
+      const fire=incomingFire(g,u)
+      assert.equal(fire.hpLoss>0,!tied)
+      if(!tied)assert.equal(fire.last,warning.at)
+      step(Math.round(((tied?at:warning.at)-g.time)*tickRate))
+      assert.equal(ally.hp<ally.max,tied)
+      assert.equal(u.hp,u.max-fire.hpLoss)
+    }
+  })
+
+  test(name+' warns at immunity expiry while the projectile still overlaps the hero',()=>{
+    for(const offset of [0,1,6]){
+      const {g,u,source,shot,step,approach}=lane(id)
+      approach()
+      const at=advanceTime(shotWarning(g).at,offset/tickRate)
+      u.invulnerable=at
+      const warning=shotWarning(g)
+      assert.equal(!!warning,offset<6)
+      if(warning){
+        assert.equal(warning.first,u)
+        assert.equal(warning.at,at)
+        assert.equal(warning.shot,shot)
+      }
+      source.revealed=g.time+3
+      const fire=incomingFire(g,u)
+      if(warning)assert.equal(fire.last,at)
+      step(Math.round((at-g.time)*tickRate)-1)
+      assert.equal(u.hp,u.max)
+      step(1)
+      assert.equal(u.hp<u.max,!!warning)
+      assert.equal(u.hp,u.max-fire.hpLoss)
+    }
+  })
+
+  test(name+' respects a blocker whose protection ends inside the box or after it passes',()=>{
+    for(const offset of [0,1,5]){
+      const {g,u,ally,shot,approach,step}=lane(id,'blocked')
+      approach()
+      ally.x=46
+      const at=shotContact(g,shot,id===112).at
+      ally.invulnerable=advanceTime(at,offset/tickRate)
+      const contact=shotContact(g,shot,id===112)
+      assert.equal(contact.first,offset===5?u:ally)
+      assert.equal(!!shotWarning(g),offset===5)
+      step(Math.round((contact.at-g.time)*tickRate))
+      assert.equal(u.hp<u.max,offset===5)
+      assert.equal(ally.hp<ally.max,offset!==5)
+    }
+  })
+
+  test(name+' evasion distinguishes a departing blocker from protection that lasts through the hit',()=>{
+    for(const state of ['departing','blocking','expiring','protected']){
+      const blocked=state==='departing'||state==='blocking'
+      const {g,u,ally,shot,step,release,actions}=lane(id,blocked?'blocked':'direct',true)
+      g.scout(u,{x:36,y:50},7,2)
+      release()
+      const {at}=shotContact(g,shot,id===112)
+      if(state==='departing')ally.recall=advanceTime(at,-1/tickRate)
+      else if(state==='blocking')ally.invulnerable=at
+      else u.invulnerable=advanceTime(at,state==='protected'?1:0)
+      step(48)
+      const dodge=state==='departing'||state==='expiring'
+      assert.equal(actions()>0,dodge,state)
+      assert.equal(u.y>51,dodge,state)
+      assert.equal(u.hp,u.max,state)
+      if(blocked)assert.equal(ally.hp<ally.max,!dodge,state)
+    }
+  })
+
   test(id+' bots avoid an intercepted blast but stay put behind distant cover',()=>{
     for(const mode of ['blocked','splash','direct']){
       const {g,u,ally,step,actions}=lane(id,mode,true)
@@ -279,4 +362,18 @@ test('warning priorities use impact time and respect team, life, vision and sett
     obj[key]=initial
   }
   assert.equal(shotWarning(g).shot,shot)
+})
+
+test('a cannon landing on the same tick as a phoenix takes warning priority',()=>{
+  const {g,u,shot,approach}=lane(169)
+  approach()
+  shot.x=48.2
+  const cannon={...shot,kind:'rocket',x:47,travel:0}
+  g.rockets.push(cannon)
+  const a=shotContact(g,shot,false),b=shotContact(g,cannon,true)
+  assert.ok(a.wait<b.wait)
+  assert.equal(a.at,b.at)
+  assert.equal(shotWarning(g).shot,cannon)
+  u.invulnerable=b.at
+  assert.equal(shotWarning(g).shot,cannon)
 })
