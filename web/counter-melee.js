@@ -2,7 +2,7 @@ import {criticalMultiplier,criticalStep} from './attack-limits.js'
 import {basePower,strike} from './strikes.js'
 import {arcPower,isolatedPower} from './melee.js'
 import {structure} from './melee-area.js'
-import {swingConnects,swingTargets,thunderHits} from './swing-preview.js'
+import {movingSwing,swingConnects,swingTargets,thunderHits} from './swing-preview.js'
 import {cleaveHits} from './cleave-preview.js'
 import {enhancedDamage} from './devara.js'
 import {laneContacts} from './lane-impact.js'
@@ -25,7 +25,8 @@ export function meleeHits(g,u,v,d,plan,forecast){
       power:hit.magic ? .75*enhancedDamage(u) : .5*basePower(u,t)}))
     return main==null?extra:[{target:v,at:[main]},...extra]
   }
-  const swing=(kind==='arc'||kind==='hammer')&&u.hero.id!==538
+  const swing=kind==='arc'||kind==='hammer'
+  if(swing&&g.player===u)plan=movingSwing(g,u,plan,at)
   const point=(swing||kind==='punch'||kind==='slam')&&forecast?.point
   if(swing&&!swingConnects(plan,plan.origin??u,point?point(v,at):v))return []
   const group=swingTargets(g,u,v,plan,undefined,point&&(e=>point(e,at)))

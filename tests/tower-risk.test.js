@@ -814,3 +814,19 @@ test('staff and sword dashes check tower fire from the landing on a minion tap',
     assert.ok(u.x>53)
   }
 })
+
+test('Ying can steer an ordinary minion swing into or away from a tower defender',()=>{
+  for(const dir of [-1,0,1])for(const y of [51.15,52.2,53]){
+    const {g,h,m,hit}=lane(538)
+    g.defend=()=>{}
+    g.walkSpeed=()=>4.5
+    g.settings.leadAim=false
+    Object.assign(h,{x:52,y,nextShop:Infinity})
+    Object.assign(m,{hp:1500,max:1500,stun:5})
+    g.input.move.y=dir
+    const contact=dir===0?y===51.15:dir===1&&y<53
+    assert.equal(directAttackRisk(g,m),contact?'tower':undefined)
+    assert.equal(hit('minion'),contact)
+    assert.equal(h.hp<h.max,contact)
+  }
+})

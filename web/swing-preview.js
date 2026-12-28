@@ -1,3 +1,4 @@
+import {steerBefore} from './ground-steering.js'
 import {basicAttacks,nextSwing} from './heroes.js'
 import {meleeTiming,swingInReach} from './melee.js'
 import {axeExtension,boxArea,structure,swingBox} from './melee-area.js'
@@ -132,15 +133,22 @@ function devaraPreview(g,u,v,strike,hidden){
 // axe and the mech can catch bystanders while targeting a structure.
 export function trackedSwing(u,t,v){
   if(u.hero.id===129&&u.empowered>t)return true
-  return u.hero.range<=4&&u.hero.id!==538&&!(u.charge>t)&&
+  return u.hero.range<=4&&!(u.hero.id===538&&spearCount(u,t))&&!(u.charge>t)&&
     (!v||!structure(v)||u.hero.id===114&&u.slam>t)
+}
+
+// Ying can keep walking while the weapon falls. Preserve its heading
+// and translate only the origin, up to the step before contact.
+export function movingSwing(g,u,plan,at,start=g.time){
+  if(u.hero.id!==538||plan.kind!=='arc'||g.botPlayer||g.replay||!(g.input.move.x||g.input.move.y))return plan
+  return {...plan,origin:steerBefore(g,u,at,start)}
 }
 
 function trackedPreview(g,u,v,strike,hidden){
   const t=g.time,lead=g.settings?.leadAim
   const track=lead||g.heroes.some(e=>e.nimbus&&g.canFocus(e,hidden))
   const point=track&&flightPositions(g,lead&&stridePositions(g,u))
-  let at,plan=strike?.sweep
+  let at,start=t,plan=strike?.sweep
   if(strike){
     if(plan.kind==='cleave'){
       if(!plan.field&&(!u.dianMotion?.cleave||u.dianMotion.lostTarget))return
@@ -150,7 +158,7 @@ function trackedPreview(g,u,v,strike,hidden){
     if(!(contact>t))return
     at=impactTime(t,contact-t)
   }else{
-    const start=impactTime(t,basicDeadline(u)-t)
+    start=impactTime(t,basicDeadline(u)-t)
     if(!Number.isFinite(start))return
     const ticks=Math.round((start-t)*tickRate)
     const steps=point&&ticks>1?Array.from({length:ticks},(_,i)=>point(v,advanceTime(t,(i+1)/tickRate))):undefined
@@ -170,12 +178,13 @@ function trackedPreview(g,u,v,strike,hidden){
     at=impactTime(start,delay)
   }
   const position=point&&(e=>point(e,at))
+  plan=movingSwing(g,u,plan,at,start)
   const lock=position?position(v):v
   // Overcharge strikes a fixed circle. Losing the primary never cancels
   // the hit on a second enemy entering the circle during the windup.
   const slam=plan.kind==='slam',origin=plan.center??plan.origin??u
   const connects=slam?inSwing(plan,origin,lock):swingConnects(plan,origin,lock)
-  if(!slam&&!connects&&lock===v)return
+  if(!slam&&!connects&&lock===v&&u.hero.id!==538)return
   const active=slam||connects
   const targets=active?swingTargets(g,u,v,plan,hidden,position).filter(e=>e!==v):[]
   const trails=[]
@@ -221,14 +230,8 @@ export function swingPreview(g,u,v,strike,hidden){
   if(!strike&&trackedSwing(u,t,v))return trackedPreview(g,u,v,null,hidden)
   const plan=strike?strike.sweep:swingPlan(u,v,t)
   if(!plan)return
-  if(strike){
-    if(plan.kind==='cleave'||plan.kind==='slam')return trackedPreview(g,u,v,strike,hidden)
-    if(plan.kind==='arc'||plan.kind==='hammer'){
-      if(u.hero.id!==538)return trackedPreview(g,u,v,strike,hidden)
-      const origin=plan.origin??u
-      if(!(u.swingMotion?.contact>t)||!swingInReach({v,reach:plan.reach},origin))return
-    }
-  }
+  if(strike&&(plan.kind==='cleave'||plan.kind==='slam'||plan.kind==='arc'||plan.kind==='hammer'))
+    return trackedPreview(g,u,v,strike,hidden)
   const targets=swingTargets(g,u,v,plan,hidden).filter(e=>e!==v&&!plan.field?.seen.has(e))
   return {plan,targets}
 }

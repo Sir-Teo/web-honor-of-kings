@@ -627,9 +627,9 @@ function crossingSwing(id,kind,offset,speed=0,steer=0){
   return {g,u,v,a}
 }
 
-test('planted melee uses the APK contact tick for moving bystanders, Nimbus and escaping locks',()=>{
+test('ordinary melee uses the APK contact tick for moving bystanders, Nimbus and escaping locks',()=>{
   const full=process.env.MELEE_CROSSINGS
-  for(const id of [117,166,193,105,123,129,153,167,114])for(const kind of ['walk','ride','escape']){
+  for(const id of [117,166,193,105,123,129,153,167,114,538])for(const kind of ['walk','ride','escape']){
     for(const speed of full?[0,80]:[0])for(const steer of full?[-1,0,1]:[0]){
       for(const i of full?[0,1,2,3,4,5,6,7,8]:kind==='escape'?[0]:[0,4,7]){
         const {g,u,v,a}=crossingSwing(id,kind,kind==='escape'?0:i*.6,speed,steer)
@@ -882,4 +882,52 @@ test('the committed dash keeps its landing and timing through the final approach
     g.tick(1/30)
     assert.ok(a.hp<a.max)
   }
+})
+
+test('Ying can steer the swing into a stationary enemy during windup without changing her aim',()=>{
+  const {g,u,v,a}=crossingSwing(538,'walk',2.1,0,1)
+  delete a.observed
+  g.bot=()=>{}
+  g.settings.leadAim=false
+  const sweep=()=>targetMarker(g).sweep
+  assert.ok(marked(g,a))
+  assert.ok(counterRisk(g,u,v,true)?.loss>0)
+  g.input.move.y=-1
+  assert.ok(!marked(g,a))
+  assert.ok(!counterRisk(g,u,v,true))
+  g.input.move.y=1
+  g.attack(u,v)
+  const saved=structuredClone(u.lastStrike.sweep)
+  assert.equal(sweep().at,1.2)
+  assert.ok(Math.abs(sweep().plan.origin.y-50.75)<1e-8)
+  g.tick(1/30)
+  g.input.move.y=-1
+  assert.ok(!marked(g,a))
+  g.tick(1/30)
+  g.input.move.y=1
+  assert.ok(marked(g,a))
+  assert.ok(!marked(g,a,new Set([a])))
+  const plan=sweep().plan
+  assert.deepEqual(plan.dir,saved.dir)
+  assert.deepEqual(u.lastStrike.sweep,saved)
+  for(let i=0;i<3;i++)g.tick(1/30)
+  assert.equal(a.hp,a.max)
+  assert.equal(u.y,plan.origin.y)
+  g.tick(1/30)
+  assert.ok(a.hp<a.max)
+})
+
+test('Ying stepping out of reach of a stationary lock cancels collateral damage',()=>{
+  const {g,u,v,a}=crossingSwing(538,'walk',.4)
+  g.bot=()=>{}
+  a.observed=null
+  v.x=u.x+u.range-.02
+  g.input.move.x=-1
+  const marker=targetMarker(g).sweep
+  assert.equal(marker.plan.warning,'Likely miss')
+  assert.deepEqual(marker.targets,[])
+  assert.ok(!counterRisk(g,u,v,true))
+  assert.equal(fire(g,u,v,true),0)
+  assert.equal(a.hp,a.max)
+  assert.equal(v.hp,v.max)
 })
