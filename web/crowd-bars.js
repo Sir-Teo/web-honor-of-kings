@@ -2,20 +2,37 @@ import {healthSegments} from './health.js'
 
 // Keep the horizontal anchor. Try the closest complete row, stepping
 // just above each obstruction. Never clamp a distant bar into the HUD.
-function above(x,y,left,right,up,down,blocks,w,limit,own,ignoreNames=false){
+function above(x,y,left,right,up,down,blocks,w,limit,own,ignoreNames=false,pad=1){
   const l=Math.floor(x-left)-1,r=Math.ceil(x+right)+1
   if(l<2||r>w-2)return
   for(let row=Math.round(y);y-row<=limit;){
-    const top=Math.floor(row-up)-1,bottom=Math.ceil(row+down)+1
+    const top=Math.floor(row-up)-pad,bottom=Math.ceil(row+down)+pad
     if(top<2)return
     let next=row
     for(const b of blocks){
       const edge=ignoreNames?b.barTop??b.top:b.top
       if(b===own||b.right<=l||b.left>=r||b.bottom<=top||edge>=bottom)continue
-      next=Math.min(next,Math.floor(edge-down-2))
+      next=Math.min(next,pad?Math.floor(edge-down-2):Math.floor(edge)-Math.ceil(down))
     }
     if(next===row)return {left:l,right:r,top,bottom,y:row}
     row=next
+  }
+}
+
+// A close fight can leave room for the bar, but no row for its HP
+// number. Reserve a side caption even before the first tap. Measure
+// the atlas selection frame from the same rounded origin as drawHealth.
+function inlineLift(bar,blocks,w){
+  const width=66
+  for(const k of [.32,.30,.25]){
+    const start=Math.round(bar.x-93*k)
+    const left=Math.ceil(56*k),right=Math.ceil(203*k)
+    for(const before of [true,false]){
+      const caption={left:before?-left-width-2:right+2,width}
+      const row=above(start,Math.round(bar.y),before?left+width+2:left,before?right:right+width+2,
+        22*k,48*k,blocks,w,48,bar.bounds,true,0)
+      if(row)return {bar,row,center:bar.x,k,caption}
+    }
   }
 }
 
@@ -249,6 +266,14 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
       row=above(center,y,48,32,26,48*scale,obstacles(),w,48,b.bounds,true)
       beside=true
     }
+    if(!row&&buried&&b.plainEnemy){
+      const lift=inlineLift(b,obstacles(),w)
+      if(lift&&lift.row.y<y&&lift.row.bottom<=h-2){
+        lifts??=[]
+        lifts.push(lift)
+      }
+      continue
+    }
     if(!row||row.bottom>h-2||!b.underPortrait&&row.y>=y)continue
     lifts??=[]
     lifts.push({bar:b,row,center,beside})
@@ -273,7 +298,7 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     // Give the tapped enemy the same row even if its selection now
     // prevents a neighboring bar from fitting. Optional names yield.
     lifts.sort(({bar:a},{bar:b})=>Number(!!b.barLock)-Number(!!a.barLock)||a.y-b.y||a.x-b.x)
-    for(const {bar:b,row,center,beside} of lifts){
+    for(const {bar:b,row,center,beside,k=scale,caption} of lifts){
       if(heroes.some(a=>a.compact&&crosses(row,a.bounds)))continue
       for(const a of heroes)if(a.bounds.barTop!=null&&crosses(row,a.bounds)){
         a.bounds.top=a.bounds.barTop
@@ -281,11 +306,36 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
       }
       b.x=b.bounds.x=center
       b.readout=null
-      b.compact={y:row.y,k:scale}
+      b.compact={y:row.y,k}
+      if(caption)b.compact.caption=caption
       if(beside)b.compact.beside=true
       b.hideName=true
       Object.assign(b.bounds,row)
       delete b.bounds.barTop
+    }
+  }
+
+  // A status directly below the player can be half hidden by the
+  // resource strip. Keep the icon and its duration together over a
+  // free end of the owner's HP bar. Leave overlapped taps to the picker.
+  for(const b of heroes){
+    if(!b.statusEnemy||b.compact||b.sideStatus||b.smallControl||b.readout)continue
+    const y=Math.round(b.y)
+    const front=heroes.find(a=>a.primary&&a.u.team!==b.u.team&&
+      y-17*b.heroScale>=a.bounds.bottom&&y-29<a.bounds.bottom&&
+      b.x+42>a.bounds.left&&b.x-42<a.bounds.right)
+    if(!front)continue
+    const side=b.x>=front.x?1:-1
+    for(const sign of [side,-side]){
+      const shift=sign*(93*b.heroScale-8),x=b.x+shift
+      const icon={left:x-12,right:x+12,top:y-30,bottom:y-2}
+      if(icon.left<2||icon.right>w-2||icon.top<2||
+         obstacles().some(o=>o!==b.bounds&&crosses(icon,o)))continue
+      b.smallControl=true
+      b.controlShift=shift
+      b.bounds.left=Math.min(b.bounds.left,icon.left)
+      b.bounds.right=Math.max(b.bounds.right,icon.right)
+      break
     }
   }
 

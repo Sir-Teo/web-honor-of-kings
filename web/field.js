@@ -3270,7 +3270,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         const meteors=stormOwner?.meteorUntil>t?meteorTally(game,stormOwner,u):undefined
         bars.push({u,x,body,timer,cover,casting,screenBottom,meteors,impact:u===player?flight?.impact:null,
           timing:u===player?timing:null,
-          barLock:u===lock&&game.input.lock?.source==='bar',
+          // A persistent lock needs the same clear strip whether acquired
+          // through the bar, a portrait or a precision attack.
+          barLock:u===lock,
           channel:!!u.teleport||game.portal.channel?.u===u,y:headY-8,width,selection:u===selected&&selection})
         continue
       }

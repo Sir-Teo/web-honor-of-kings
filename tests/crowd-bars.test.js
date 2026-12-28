@@ -370,7 +370,16 @@ test('the enemy lift follows the red fill, leaves an empty tail alone and reserv
   draw(opts)
   assert.ok(enemy.compact)
   const y=enemy.compact.y
-  draw({...opts,hud:[{left:280,right:440,top:y-24,bottom:y-13}]})
+  const hud=[{left:280,right:440,top:y-24,bottom:y-13}]
+  draw({...opts,hud})
+  assert.ok(enemy.compact.caption)
+  assert.ok(!overlaps(enemy.bounds,hud[0]))
+  const first=enemy.compact
+  Object.assign(enemy,{barLock:true,selection:'Battle_bgHp_Select2'})
+  draw({...opts,hud})
+  assert.deepEqual(enemy.compact,first)
+  hud[0].bottom=self.bounds.top-16
+  draw({...opts,hud})
   assert.equal(enemy.compact,null)
 })
 
@@ -866,4 +875,70 @@ test('a lone control without an active Recall leaves the original overlapping ta
     for(const b of [top,rider])assert.ok(!b.compact&&!b.sideStatus)
     assert.ok(overlaps(top.bounds,rider.bounds))
   }
+})
+
+// Geometry from the two-thumb hammer preview. The HUD and the opening
+// Reflect badge leave only 18–28 pixels for the locked enemy.
+function hammerFight(gap,lock,extra=[]){
+  const {self,enemy,draw}=fight(568)
+  const width=186*.3393
+  Object.assign(self,{x:284,y:116.66,width})
+  Object.assign(enemy,{x:309.24,y:116.03,width,barLock:lock,selection:lock?'Battle_bgHp_Select2':null})
+  const other={x:309.24,y:81+gap+46,width,u:{...enemy.u,counterUntil:62}}
+  const strip={left:106,right:311,bottom:81}
+  const hud=[{left:387,right:513,top:84,bottom:122},...extra]
+  const placed=draw({bars:[self,enemy,other],strip,hud,units:[],names:'all'})
+  return {enemy,other,self,others:[...placed.filter(o=>o!==enemy.bounds),...hud,{...strip,top:0}]}
+}
+
+test('a side caption keeps both the HP strip and the level tappable in a short landscape gap',()=>{
+  for(const [gap,k] of [[18,.25],[21,.25],[22,.30],[23,.30],[24,.32],[28,.32]]){
+    let original
+    for(const locked of [false,true,false]){
+      const {enemy,others}=hammerFight(gap,locked)
+      const {x,compact,bounds}=enemy
+      assert.equal(compact?.k,k)
+      original??=compact
+      assert.deepEqual(compact,original)
+      assert.ok(enemy.hideName&&!enemy.readout)
+      const {caption,y}=compact,start=Math.round(x-93*k)
+      assert.ok(start+caption.left>=bounds.left&&caption.left+caption.width < -56*k)
+      assert.ok(start+203*k<=bounds.right&&y-22*k>=bounds.top&&y+48*k<=bounds.bottom)
+      assert.ok(y-4>=bounds.top&&y+12<=bounds.bottom)
+      for(const other of others)assert.ok(!overlaps(bounds,other))
+    }
+  }
+  assert.equal(hammerFight(17,true).enemy.compact,null)
+})
+
+test('a side caption uses the free edge and yields to blockers on both sides',()=>{
+  const left={left:180,right:254,top:80,bottom:108}
+  const right={left:352,right:440,top:80,bottom:108}
+  // The tower callout begins at x=387, leaving too little room for
+  // the right-hand number if the opposite edge is also reserved.
+  assert.equal(hammerFight(24,true,[left]).enemy.compact,null)
+  const {self,enemy,draw}=fight(568)
+  Object.assign(self,{x:284,y:116,width:64})
+  Object.assign(enemy,{x:309,y:116,width:64,barLock:true,selection:'Battle_bgHp_Select2'})
+  const opts={bars:[self,enemy],units:[],strip:{left:100,right:410,bottom:83}}
+  draw({...opts,hud:[left]})
+  const {k,caption}=enemy.compact
+  assert.ok(caption.left>203*k)
+  assert.ok(Math.round(enemy.x-93*k)+caption.left+caption.width<=enemy.bounds.right)
+  draw({...opts,hud:[left,right]})
+  assert.equal(enemy.compact,null)
+})
+
+test('a Reflect icon below the player keeps its duration clear without changing either HP target',()=>{
+  const {self,enemy,other}=hammerFight(22,true)
+  assert.ok(other.smallControl)
+  const center=other.x+other.controlShift
+  assert.ok(center-12>=self.bounds.right)
+  assert.ok(center+12<=other.bounds.right)
+  assert.ok(center<other.x+93*other.heroScale)
+  const blocker={left:center-13,right:center+13,top:other.y-30,bottom:other.y}
+  const blocked=hammerFight(22,true,[blocker])
+  assert.equal(blocked.other.smallControl,false)
+  assert.deepEqual(blocked.enemy.compact,enemy.compact)
+  assert.equal(blocked.other.y,other.y)
 })

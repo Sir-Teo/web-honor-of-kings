@@ -459,7 +459,7 @@ export async function healthBars(game,reduced){
     // Keep the selected HP label clear of the picker without making
     // the label itself part of the tap target.
     const paired=b.compact?.status,narrow=paired&&scale<.32
-    const labelTop=selection?Math.round(y)+(paired?-b.compact.rise:b.readout?.top??-26):undefined
+    const labelTop=selection?Math.round(y)+(b.compact?.caption?-4:paired?-b.compact.rise:b.readout?.top??-26):undefined
     // Preserve the original tap area when the dial moves to the right.
     targets.push({u,life:u.life,left:start-56*scale,right:b.rightLevel?left+242*k:start+190*scale,
       top:Math.round(y)-17*scale,bottom:Math.round(y)+43*scale,labelTop})
@@ -632,6 +632,12 @@ export async function healthBars(game,reduced){
     }else if(selection){
       const label=Math.ceil(u.hp)+' / '+Math.ceil(u.max)
       ctx.font='bold '+Math.max(10,20*k)+'px HoK'
+      const caption=b.compact?.caption
+      if(caption){
+        bar(ctx,'Battle_bgHp_Value2',caption.left,-4,caption.width,16)
+        ctx.fillText(label,caption.left+caption.width/2,8,caption.width-6)
+        return
+      }
       // Fit the number over the dial side when a portrait occupies
       // the right margin of the compact frame.
       const beside=b.compact?.beside
@@ -919,15 +925,13 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     box.left=Math.min(box.left,bar.x+shift-48)
     box.right=Math.max(box.right,bar.x+shift+48)
   }
-  if(selected){
-    // Reserve the 146% opening frame from status-motion for the whole
-    // effect. Do this after anchoring so a new stun cannot move a bar.
-    for(const {bar,box,control} of controls){
-      const rise=bar.smallControl?30:control[0]==='counter'?46:42
-      box.top=Math.min(box.top,Math.round(bar.y)-rise)
-    }
-    stackReadout(selected.bar,selected.box,entries,blockers,strip,selected.control)
+  // Reserve the 146% opening frame before and after selection. Otherwise
+  // tapping a lifted bar can shift it under the finger as a badge grows.
+  for(const {bar,box,control} of controls){
+    const rise=bar.smallControl?30:control[0]==='counter'?46:42
+    box.top=Math.min(box.top,Math.round(bar.y)-rise)
   }
+  if(selected)stackReadout(selected.bar,selected.box,entries,blockers,strip,selected.control)
   // A name is optional. Drop it if it would cover another bar or a control.
   for(const {bar,box} of named){
     const top=box.top-18

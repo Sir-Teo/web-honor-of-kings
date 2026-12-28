@@ -187,6 +187,55 @@ async function run(){
       assert.deepEqual(await pair(),positions)
     }
     console.log("Enemy HP, badge, portrait and second-tap release passed at 320 × 568")
+    // Rotate into the narrow gap between the team strip and an opening
+    // Reflect badge. All three lock sources must use the same bar.
+    await p.setViewportSize({width:568,height:320})
+    const name=await p.evaluate(()=>{
+      g.settings.portraits=true
+      g.player.next=g.time+2
+      g.player.multi=g.time+4
+      Object.assign(foe,{x:52,y:50,hp:foe.max*.7})
+      Object.assign(other,{x:52,y:54.2,counterUntil:g.time+3,counterSeenAt:g.time})
+      return foe.hero.name
+    })
+    await draw()
+    const face=p.getByRole('button',{name:'Lock '+name,exact:true})
+    await face.waitFor()
+    await draw()
+    await p.waitForFunction(()=>plates.get(foe)?.compact?.caption)
+    const inline=()=>p.evaluate(()=>{
+      const {x,compact,bounds}=plates.get(foe)
+      for(const e of [g.player,other]){
+        const b=plates.get(e).bounds
+        if(b.left<bounds.right&&b.right>bounds.left&&b.top<bounds.bottom&&b.bottom>bounds.top)
+          throw Error('Side caption overlap')
+      }
+      return {x,compact}
+    })
+    const initial=await inline()
+    const {x,compact:{k:scale,y}}=initial
+    const hp=()=>tap(x,y+2)
+    const level=()=>tap(Math.round(x-93*scale)-26*scale,y+12*scale)
+    const rect=await face.boundingBox()
+    await tap(rect.x+rect.width/2,rect.y+rect.height/2)
+    await p.waitForFunction(()=>g.input.lock?.source==='portrait'&&plates.get(foe).selection)
+    assert.deepEqual(await inline(),initial)
+    await save('side-caption')
+    await hp()
+    await p.waitForFunction(()=>!g.lockedHero()&&!plates.get(foe).selection)
+    assert.deepEqual(await inline(),initial)
+    await level()
+    await p.waitForFunction(()=>g.input.lock?.source==='bar'&&plates.get(foe).selection)
+    assert.deepEqual(await inline(),initial)
+    await hp()
+    await p.waitForFunction(()=>!g.lockedHero())
+    await p.evaluate(()=>g.lockTarget(foe))
+    await draw()
+    await p.waitForFunction(()=>g.input.lock?.source==='precise'&&plates.get(foe).selection)
+    assert.deepEqual(await inline(),initial)
+    await level()
+    await p.waitForFunction(()=>!g.lockedHero())
+    console.log('Portrait, HP, level and precision locks keep the side caption clear at 568 × 320')
     assert.deepEqual(errors,[])
   }finally{await browser.close()}
 }
