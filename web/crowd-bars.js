@@ -100,3 +100,27 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h){
     }
   }
 }
+
+// A short touch caption can obscure the rider even when its HP bar
+// is well clear. Keep the same row and use discrete shifts so the
+// label doesn't follow every small change in a shoulder animation.
+export function captionShift(slot,heroes,occupied,hud,safe){
+  const {home,width,top,bottom,offset}=slot
+  const box={left:home,right:home+width,top,bottom}
+  // Require a little more clearance before returning to center.
+  if(!heroes.some(b=>b.body&&crosses(box,b.body,offset?-10:0)))return 0
+  const step=Math.round((safe.right-safe.left)*.06)
+  const blocks=a=>a!==slot&&crosses(box,a,-5)
+  function fits(dx){
+    box.left=home+dx
+    box.right=box.left+width
+    return box.left>=safe.left+6&&box.right<=safe.right-6&&
+      !heroes.some(b=>b.body&&blocks(b.body))&&!hud.some(blocks)&&!occupied.some(blocks)
+  }
+  if(offset&&fits(offset))return offset
+  for(let i=1;i<=3;i++){
+    if(fits(i*step))return i*step
+    if(fits(-i*step))return -i*step
+  }
+  return 0
+}

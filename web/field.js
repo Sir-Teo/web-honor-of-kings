@@ -200,7 +200,7 @@ import {idleSmiteWindow,smiteBarTarget} from './smite-aim.js'
 import {leavingRange} from './lane-impact.js'
 import {attackTiming} from './attack-timing.js'
 import {unitBar,markSmiteBar,placeUnitBars,fitBossBar,campLabelX,towerLabelHeight,repairLabelHeight} from './unit-bars.js'
-import {fitCombatBars} from './crowd-bars.js'
+import {fitCombatBars,captionShift} from './crowd-bars.js'
 import {healthBars,placeBars,barHeight,heroBounds,threatIcon} from './health.js'
 import {autoPurchase} from './auto-purchase.js'
 import {groundTexture} from './terrain-data.js'
@@ -806,6 +806,17 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   const controlsLayer=root.querySelector('#battleControls')
   let safeField
   const caption=root.querySelector('#status')
+  let captionSlot,captionOffset=0
+  function moveCaption(dx){
+    if(dx===captionOffset)return
+    captionOffset=dx
+    caption.style.translate=dx?dx+'px':''
+    if(captionSlot){
+      captionSlot.offset=dx
+      captionSlot.left=captionSlot.home+dx
+      captionSlot.right=captionSlot.left+captionSlot.width
+    }else invalidateHud()
+  }
   const teamReport=root.querySelector('#scoreMessage')
   const info=infoOverlay(root,game)
   const peek=root.querySelector('#allyPeek'),vote=root.querySelector('#vote')
@@ -867,6 +878,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       .filter(b=>b&&b.right>b.left&&b.bottom>b.top)
     // Share the visible message bounds between health bars and floating
     // numbers. The transparent ends of the gradient can still be used.
+    captionSlot=null
     if(touch&&caption){
       const text=caption.firstElementChild
       const report=teamReport&&!teamReport.hidden?teamReport:null
@@ -882,7 +894,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const rect=primary.getBoundingClientRect()
       if(report&&report!==primary)numberBounds.push(report.getBoundingClientRect())
       if(rect.width&&rect.height){
-        numberBounds.push(rect)
+        // ResizeObserver reports the translated span. Retain its base
+        // position so countdown text changes cannot accumulate offsets.
+        if(w>h&&!watching&&primary===text&&!report&&rect.top>h*.45){
+          const {left,right,top,bottom,width}=rect
+          captionSlot={left,right,top,bottom,width,home:left-captionOffset,offset:captionOffset}
+        }
+        numberBounds.push(captionSlot??rect)
         // A nameplate above the message would jump a full row as soon
         // as an effect appeared. Keep the slot reserved while it is empty.
         if(w>h&&rect.top<h*.2)strip={
@@ -991,7 +1009,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     info?.layout(numberBounds,shop,scoreBounds)
     // Crowded frames test the same edges hundreds of times. Resolve
     // DOMRect getters once per layout change, outside the placement loop.
-    barControls=barControls.map(({left,right,top,bottom})=>({left,right,top,bottom}))
+    barControls=barControls.map(b=>b===captionSlot?b:{left:b.left,right:b.right,top:b.top,bottom:b.bottom})
   }
   const barWidth=()=>Math.max(48,Math.min(105,s*5))
   // Both camera presets use the same projection for the scene, aim,
@@ -3250,6 +3268,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     fitCombatBars(sorted,otherBars,occupied,barControls,strip,w,h)
     placeUnitBars(otherBars,occupied,w,h)
+    if(captionSlot||captionOffset){
+      const text=caption.firstElementChild
+      const shift=captionSlot&&(text.hasAttribute('data-search')||text.hasAttribute('data-recall'))
+      moveCaption(shift?captionShift(captionSlot,sorted,occupied,barControls,safeField):0)
+    }
     // Alerts paint last. Place them around the actual health bars and
     // reserve their space before hit directions, signals and labels.
     const edgeSlots=placeEdges(root,edges,w,h,safeField,barControls,occupied)

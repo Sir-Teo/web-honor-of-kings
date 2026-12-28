@@ -152,6 +152,11 @@ async function run(){
         await p.waitForFunction(()=>document.querySelector('#status>span[data-recall="active"]')?.textContent.startsWith('Nimbus Cloud'))
         await p.evaluate(()=>arrow(6))
         await p.waitForFunction(()=>document.querySelector('#status>span[data-recall="danger"]')?.textContent.endsWith('Hit in 0.2s'))
+        // The wider warning can arrive after the first measurement.
+        // Leave room for the archer to the left of the cloud.
+        await p.waitForFunction(()=>document.querySelector('#status>span[data-recall="danger"]')?.getBoundingClientRect().left>320)
+        const box=await flight.boundingBox()
+        assert.ok(box.x+box.width<600&&box.y>180&&box.y+box.height<230)
         await capture('flight')
         await p.evaluate(()=>step(5))
         await p.waitForFunction(()=>document.querySelector('#status>span[data-recall="broken"]')?.textContent==='Flight interrupted · Hit')

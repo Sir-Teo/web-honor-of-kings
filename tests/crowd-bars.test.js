@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {placeBars} from '../web/health.js'
 import {unitBar,markSmiteBar,placeUnitBars} from '../web/unit-bars.js'
-import {fitCombatBars} from '../web/crowd-bars.js'
+import {captionShift,fitCombatBars} from '../web/crowd-bars.js'
 
 const overlaps=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top
 function fight(width=740){
@@ -134,4 +134,34 @@ test('the enemy dial stays put when the move would cover another target or lose 
     draw(opts)
     assert.equal(enemy.rightLevel,null,mode)
   }
+})
+
+test('scan captions stay in a clear lane until the hero moves away',()=>{
+  const safe={left:0,right:844}
+  const slot={home:362,width:120,top:238,bottom:253,offset:0}
+  const body={left:353,right:383,top:216,bottom:247}
+  const shift=()=>captionShift(slot,[{body}],[],[slot],safe)
+  assert.equal(shift(),51)
+  Object.assign(slot,{offset:51,left:413,right:533})
+  // Leave an adequate gap even when the head moves a few pixels.
+  body.bottom=234
+  assert.equal(shift(),51)
+  body.bottom=223
+  assert.equal(shift(),0)
+  assert.equal(captionShift(slot,[],[],[slot],safe),0)
+})
+
+test('flight captions clear bars and controls and stop at the safe inset',()=>{
+  const safe={left:90,right:690}
+  const slot={home:305,width:170,top:192,bottom:212,offset:0}
+  const body={left:452,right:488,top:183,bottom:226}
+  const hud={left:240,right:282,top:191,bottom:215}
+  const shift=(occupied=[],controls=[])=>captionShift(slot,[{body}],occupied,controls,safe)
+  assert.equal(shift(),-36)
+  assert.equal(shift([],[hud]),0)
+  assert.equal(shift([hud]),0)
+  safe.left=270
+  assert.equal(shift(),0)
+  // No available row is preferable to an offscreen clock.
+  assert.equal(captionShift(slot,[{body}],[],[],{left:305,right:475}),0)
 })
