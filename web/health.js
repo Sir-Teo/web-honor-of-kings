@@ -584,6 +584,9 @@ export async function healthBars(game,reduced){
         bar(ctx,'Battle_Img_DurationTimeBar',center-length/2,-6,length*remaining,3)
       }
     }
+    // Keep the lock caption centered over its hero even if the level
+    // moved to the free side of the fight.
+    if(selection&&b.rightLevel)ctx.translate(x-left-93*k,0)
     if(selection&&b.readout){
       const {width:w,top}=b.readout
       ctx.translate(93*k-w/2,top)
@@ -846,10 +849,11 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     bar.bounds=box
     bar.compact=null
     bar.rightLevel=null
-    const plain=u!==player&&u!==watched&&!badge&&!bar.attribute&&!bar.timer&&
+    const simple=u!==player&&u!==watched&&!bar.attribute&&!bar.timer&&
       !bar.warningSize&&!bar.will&&!bar.meteors&&!lower&&!marked&&!protectedLevel
-    bar.plainAlly=plain&&u.team===player.team
-    bar.plainEnemy=plain&&u.team!==player.team
+    bar.plainAlly=simple&&!badge&&u.team===player.team
+    const locked=bar.barLock&&bar.selection&&!control&&!bar.cover&&!(u.mirrorRevealedUntil>t)
+    bar.plainEnemy=simple&&(!badge||locked)&&u.team!==player.team
     bar.primary=u===player||u===watched
     if(bar.selection&&u.team!==player.team&&!trace&&!bar.timer&&!bar.will&&!bar.warningSize)
       selected={bar,box,control}

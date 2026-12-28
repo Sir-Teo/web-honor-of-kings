@@ -115,6 +115,38 @@ test('a covered enemy keeps its HP endpoint and fits the level beside the strip'
   }
 })
 
+test('a phone duel can clear the low HP end by at most one level radius',()=>{
+  for(const [width,x,heroWidth] of [[320,216,70],[568,340,62]]){
+    const {self,enemy,draw}=fight(width)
+    self.x=width/2
+    self.width=enemy.width=heroWidth
+    enemy.x=x
+    enemy.u.hp=150
+    const opts={bars:[self,enemy],units:[]}
+    draw(opts)
+    assert.ok(enemy.rightLevel)
+    const {k,left}=enemy.rightLevel
+    assert.equal(k,.32)
+    const shift=left-Math.round(x+heroWidth/2-186*k)
+    assert.ok(shift>0&&shift<=30*k)
+    assert.ok(enemy.bounds.left>self.bounds.right)
+    assert.ok(left<x&&enemy.bounds.right<width)
+    assert.equal(enemy.y,self.y)
+    const right=enemy.bounds.right
+    Object.assign(enemy,{barLock:true,selection:'Battle_bgHp_Select2'})
+    draw(opts)
+    assert.deepEqual(enemy.rightLevel,{left,k})
+    assert.ok(enemy.bounds.top<=enemy.y-26&&enemy.bounds.right>=right)
+    enemy.u.stun=62
+    draw(opts)
+    assert.equal(enemy.rightLevel,null)
+    enemy.u.stun=0
+    // Keep the dial in place if the extension would cover a button.
+    draw({...opts,hud:[{left:right-1,right:width,top:100,bottom:140}]})
+    assert.equal(enemy.rightLevel,null)
+  }
+})
+
 test('the enemy dial stays put when the move would cover another target or lose status details',()=>{
   for(const mode of ['hud','extension','body','edge','close','left','watch','selection','casting','stun','recall','timer']){
     const {self,enemy,draw}=fight()

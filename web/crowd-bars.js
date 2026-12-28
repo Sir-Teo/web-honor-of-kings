@@ -82,20 +82,28 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h){
     if(!b.plainEnemy)continue
     const box=b.bounds,y=Math.round(b.y),scale=b.heroScale
     const dial={left:box.left,right:b.x-93*scale,top:y-17*scale,bottom:y+43*scale}
-    if(!heroes.some(a=>a.primary&&a.x<b.x&&crosses(dial,a.bounds,3)))continue
+    const front=heroes.find(a=>a.primary&&a.x<b.x&&crosses(dial,a.bounds,3))
+    if(!front)continue
     // Use stable sizes while moving. Reserve the original touch height
     // wherever the new badge extends past the old right edge.
     for(const k of [.4,.32]){
       if(k>scale)continue
-      const left=Math.round(b.x+93*scale-186*k)
+      const anchor=Math.round(b.x+93*scale-186*k)
+      // On a narrow screen even the smallest frame can leave a few
+      // pixels of low HP under the player. Allow up to one dial radius.
+      const left=k===.32&&Math.floor(anchor-4*k)<front.bounds.right?Math.ceil(front.bounds.right+1+4*k):anchor
+      if(left-anchor>30*k)continue
       const slot={left:Math.floor(left-4*k),right:Math.ceil(left+242*k),
         top:Math.floor(y-17*k),bottom:Math.ceil(y+43*k)}
       if(slot.top<2||slot.bottom>h-2||slot.left<2||slot.right>w-2||slot.left>b.x)continue
-      const extra={left:box.right,right:slot.right,top:dial.top,bottom:dial.bottom}
+      const extra={left:b.x+97*scale,right:slot.right,top:dial.top,bottom:dial.bottom}
       if(obstacles().some(a=>a!==box&&a!==b.body&&(crosses(slot,a)||crosses(extra,a))))continue
       b.rightLevel={left,k}
       b.hideName=true
-      Object.assign(box,slot)
+      // A second tap on the same dial releases the lock. Reserve the
+      // centered HP caption and the new badge while selected.
+      if(b.selection)box.right=Math.max(box.right,slot.right)
+      else Object.assign(box,slot)
       break
     }
   }

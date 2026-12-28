@@ -3049,6 +3049,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         const meteors=stormOwner?.meteorUntil>t?meteorTally(game,stormOwner,u):undefined
         bars.push({u,x,body,timer,cover,casting,screenBottom,meteors,impact:u===player?flight?.impact:null,
           timing:u===player?timing:null,
+          barLock:u===lock&&game.input.lock?.source==='bar',
           channel:!!u.teleport||game.portal.channel?.u===u,y:headY-8,width,selection:u===selected&&selection})
         continue
       }
