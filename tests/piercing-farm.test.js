@@ -2279,6 +2279,46 @@ test('two rockets can share a tick, the second reaching a soldier only if the fi
   }
 })
 
+test('A hero starting Recall stops moving even if the last two steps would have left the blast line',()=>{
+  for(const id of [112,169]){
+    const {g,m,step,forecast,blocker}=globalLane(id)
+    m.hp=1200
+    step()
+    blocker.y+=1.4
+    blocker.observed={x:blocker.x,y:blocker.y,at:g.time,life:blocker.life,dx:0,dy:1,speed:6}
+    assert.equal(forecast().hp,m.hp)
+    blocker.recall=advanceTime(g.time,1)
+    const expected=forecast().hp
+    assert.ok(expected<m.hp)
+    step(id===112?5:8)
+    assert.equal(blocker.recall,0)
+    assert.ok(Math.abs(expected-m.hp)<1e-7)
+  }
+})
+
+test('Last Hit follows a second rocket past Recall only if the first rocket cannot interrupt it',()=>{
+  for(const mode of ['immune','wounded','shield']){
+    const {g,u,m,step,forecast}=globalLane(112)
+    step()
+    m.hp=1200
+    const front=Object.assign(g.heroes[6],g.makeHero(hero(174),1,1),
+      {x:m.x-4,y:m.y,revealed:20,hp:5000,max:5000,recall:advanceTime(g.time,2/tickRate)})
+    if(mode==='shield')Object.assign(front,{shield:2000,shieldUntil:2})
+    else front.immune=2
+    if(mode==='wounded')front.hp-=100
+    g.rockets.push({...g.rockets[0],x:g.rockets[0].x-3})
+    const clear=mode==='immune'
+    const before=[front.hp,front.shield,front.recall,m.hp,g.seed]
+    assert.equal(laneSpellContacts(g,u.team,9).has(m),clear)
+    const expected=forecast().hp
+    assert.equal(expected<m.hp,clear)
+    assert.deepEqual([front.hp,front.shield,front.recall,m.hp,g.seed],before)
+    step(9)
+    assert.equal(front.x===front.spawn.x,clear)
+    assert.ok(Math.abs(expected-m.hp)<1e-7)
+  }
+})
+
 test('a bomb killing the interceptor on the impact tick lands after Shark Cannon and before Sun Arrow',()=>{
   for(const id of [112,169]){
     const {g,u,a,m,step,forecast,blocker}=globalLane(id)

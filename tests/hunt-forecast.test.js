@@ -2100,6 +2100,38 @@ function castGlobal(id,distance=6){
   return {...setup,a,blocker}
 }
 
+test('Smite follows a second projectile when a physically immune blocker resists the first arrow’s stun and returns',()=>{
+  for(const resist of [true,false]){
+    const {g,u,v,step,cue}=scene()
+    function shooter(id,i,d){
+      return Object.assign(g.heroes[i],g.makeHero(heroes.find(h=>h.id===id),u.team,i),
+        {x:v.x-d,y:v.y,ranks:[1,1,1]})
+    }
+    Object.assign(v,{hp:1630,aggro:null})
+    const arrow=shooter(169,1,6),cannon=shooter(112,2,10)
+    Object.assign(g.heroes[5],{x:v.x,y:v.y,hp:5000,revealed:270})
+    assert.ok(g.cast(arrow,2,{x:1,y:0}))
+    step(3)
+    assert.ok(g.cast(cannon,1,{x:1,y:0}))
+    step(6)
+    const front=Object.assign(g.heroes[6],{x:v.x-4,y:v.y,hp:5000,max:5000,revealed:270,
+      immune:270,indomitable:resist?270:0,recall:advanceTime(g.time,2/30)})
+    const before=[front.hp,front.stun,front.recall,v.hp,g.seed]
+    const hint=cue()
+    assert.deepEqual([front.hp,front.stun,front.recall,v.hp,g.seed],before)
+    if(resist){
+      assert.equal(hint.reason,'Shark Cannon → Smite')
+      assert.equal(hint.at,advanceTime(g.time,10/30))
+    }else assert.equal(hint.text,'30 HP to Smite')
+    step()
+    assert.equal(front.stun>g.time,!resist)
+    step(9)
+    assert.equal(front.x===front.spawn.x,resist)
+    assert.ok(Math.abs(v.hp-(hint.remaining??1630))<1e-7)
+    assert.equal(cue().text,resist?'Smite now':'30 HP to Smite')
+  }
+})
+
 for(const [id,name,ticks] of [[112,'Shark Cannon',5],[169,'Sun Arrow',8]]){
   test(name+' opens Smite on the visible hero impact, with no change to the flight or camp',()=>{
     const {g,u,v,blocker,step,cue,preview}=castGlobal(id)

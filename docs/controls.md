@@ -490,7 +490,7 @@ For **Keen Feathers** and **Strafe**, the white bar and helmet follow soldiers c
 
 For Garuda’s **Volley** and **Burst**, Last Hit counts each arrow as it leaves the wings. A soldier or hero in front can take the hit and leave the soldier behind them available. If the first arrow defeats the blocker, a second arrow can reach the next soldier. A shield or Destiny can keep the blocker in the way. Manual targeting still takes priority.
 
-For **Shark Cannon** and **Burning Sun Arrow**, a visible enemy hero must be in the shot’s path for Last Hit or Smite to predict splash damage. The rocket explodes on its flight line. The arrow explodes on the hero. Check the countdown again if the hero turns or disappears. **Sun Arrow → Smite** means the blast should bring the monster into Smite range. **Sun Arrow KO** means the blast is likely to finish it first.
+For **Shark Cannon** and **Burning Sun Arrow**, a visible enemy hero must be in the shot’s path for Last Hit or Smite to predict splash damage. The rocket explodes on its flight line. The arrow explodes on the hero. With two shots in flight, the second can pass a hero who finishes Recall. Even through physical immunity, a direct arrow stun or the rocket’s missing-health magic damage can interrupt Recall. Check the countdown again if the hero turns or disappears. **Sun Arrow → Smite** means the blast should bring the monster into Smite range. **Sun Arrow KO** means the blast is likely to finish it first.
 
 Once **Oak Bolt** leaves Consort Yu’s bow, Last Hit tracks soldiers moving into or out of its path. Each enemy pierced reduces the next hit by 15% of the original damage, down to 40%. A soldier that dies before the bolt arrives leaves its power intact.
 

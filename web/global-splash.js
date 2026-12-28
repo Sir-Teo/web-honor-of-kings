@@ -34,7 +34,10 @@ function screen(g,body,shot,at,stun){
     body.hp=1
     body.invulnerable=saved.invulnerable
   }
-  if(!guard)body.recall=0
+  // A shield still takes a hit. Under physical immunity the rocket
+  // needs missing HP for its magic hit, and the arrow needs its stun.
+  const interrupts=rocket?event.hp<e.max:stun&&!event.controlImmune&&!event.cleansed
+  if(!guard&&(!(e.immune>at)||interrupts))body.recall=0
   if(!rocket&&body.hp&&!event.cleansed){
     const runner=body.runner??=Object.create(e)
     if(stun&&!event.controlImmune)body.stun=at+stun*controlDuration(e,at)
@@ -57,7 +60,7 @@ export function globalSplashes(g,team,horizon,hidden){
   const bodies=[]
   for(const e of g.heroes){
     if(!e.hp||e.retired||e.team===team||hidden?.has(e)||g.concealed(e,team))continue
-    const track=team===g.player.team&&projectileStride(g,g.player,e)
+    const track=!e.recall&&team===g.player.team&&projectileStride(g,g.player,e)
     const dir=track&&{x:track.dx,y:track.dy}
     bodies.push({x:e.x,y:e.y,hp:e.hp,team:e.team,target:e,invulnerable:e.invulnerable,
       recall:e.recall,path:track&&{dir,speed:track.speed},prior:[]})

@@ -118,6 +118,45 @@ async function check(browser,width,height,canvas){
       assert.ok(description.includes(text),description)
       assert.match(description,/^Azure Golem · /)
     }
+    if(globalShot&&width===740){
+      // Keep Smite held while the blocker gains control immunity.
+      // The arrow can no longer cancel Recall before the cannon arrives.
+      await page.evaluate(()=>{
+        const a=Object.assign(g.heroes[1],{x:v.x-6,y:v.y,ranks:[1,1,1]})
+        const c=Object.assign(g.heroes[4],{x:v.x-10,y:v.y,ranks:[1,1,1]})
+        Object.assign(v,v.spawn,{hp:1630,aggro:null,moving:false})
+        Object.assign(g.heroes[5],{x:v.x,y:v.y,hp:5000,revealed:270})
+        if(!g.cast(a,2,{x:1,y:0}))throw Error('Arrow')
+        step(3)
+        if(!g.cast(c,1,{x:1,y:0}))throw Error('Cannon')
+        step(6)
+        window.front=Object.assign(g.heroes[6],{x:v.x-4,y:v.y,hp:5000,max:5000,revealed:270,immune:270,indomitable:0,recall:Math.round(g.time*30+2)/30})
+      })
+      await down()
+      await cue('30 HP to Smite')
+      await page.evaluate(()=>front.indomitable=270)
+      await cue('Shark Cannon → Smite · 0.4s')
+      const expected=await page.evaluate(async()=>{
+        const {smiteWindow}=await import('./hunt-forecast.js')
+        const {smitePreview}=await import('./common.js')
+        return smiteWindow(g,smitePreview(g,u,{smiteUnit:v})).remaining
+      })
+      await page.evaluate(()=>step(2))
+      await page.waitForFunction(()=>front.x===front.spawn.x)
+      await cue('Shark Cannon → Smite · 0.3s')
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/recall-smite-'+width+'.jpg'})
+      await page.evaluate(()=>step(7))
+      await cue('Shark Cannon → Smite · 0.03s')
+      await page.evaluate(()=>step(1))
+      await cue('Smite now',false)
+      const actual=await page.evaluate(()=>v.hp)
+      assert.ok(Math.abs(actual-expected)<1e-6)
+      await up()
+      await page.waitForFunction(()=>!v.hp&&!labels.length&&u.commonReady>g.time)
+      assert.deepEqual(errors,[])
+      console.log(width,height,canvas?'Canvas':'WebGL','Arrow, Recall and Shark Cannon into Smite passed')
+      return
+    }
     if(globalShot){
       const rocket=width===320||width===844
       const name=rocket?'Shark Cannon':'Sun Arrow',delay=rocket?'0.17s':'0.3s'
@@ -675,6 +714,7 @@ async function check(browser,width,height,canvas){
 ;(async()=>{
   const browser=await launch()
   try{
+    if(globalShot)await check(browser,740,320,true)
     for(const [w,h,canvas=false] of [[1280,720],[320,568,true],[844,390],[390,844]])await check(browser,w,h,canvas)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
