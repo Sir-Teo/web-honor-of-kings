@@ -726,7 +726,7 @@ test('a last-hit strip fits between a defender, a neighboring soldier and the to
 
 // Measured positions while a Nimbus rider and a stunned enemy cross
 // in front of Devara. Each render starts from the same world anchors.
-function statusFight(w=320,selected,change=()=>{}){
+function statusFight(w=320,selected,change=()=>{},names='off'){
   const [h,k,positions]=w===320?[568,.374,[[160,202],[230,213],[233,216]]]:
     w===568?[320,.339,[[284,111],[347,120],[347,138]]]:
       [390,.504,[[422,121],[522,136],[533,141]]]
@@ -745,7 +745,7 @@ function statusFight(w=320,selected,change=()=>{}){
   if(w===320)top.body=rect(219,238,230,250)
   change({self,top,rider,units,hud})
   const placed=[]
-  const order=placeBars([self,top,rider],player,60,placed,'off',null,w,player,hud)
+  const order=placeBars([self,top,rider],player,60,placed,names,null,w,player,hud)
   fitCombatBars(order,units,placed,hud,null,w,h)
   placeUnitBars(units,placed,w,h)
   return {self,top,rider,hud,placed}
@@ -802,7 +802,7 @@ test('status rows yield to timers, blocked slots and ordinary separation',()=>{
   for(const change of [
     ({rider})=>{rider.timer={height:14}},
     ({rider})=>{rider.x-=90},
-    ({top})=>{top.u.stun=0},
+    ({top,rider})=>{top.u.stun=rider.u.counterUntil=rider.u.recall=0},
     ({hud})=>hud.push({left:0,right:320,top:145,bottom:232})
   ]){
     const {top,rider}=statusFight(320,1,change)
@@ -829,5 +829,41 @@ test('an expanding tower plate cannot cover a row or change either tap center',(
     assert.deepEqual(rows,original)
     for(const bar of [top,rider])for(const block of placed)
       if(block!==bar.bounds)assert.ok(!overlaps(block,bar.bounds))
+  }
+})
+
+test('a stun or reflection expiring during Nimbus leaves both HP strips at the original tap positions',()=>{
+  for(const w of [320,568,844]){
+    let first
+    for(const stun of [true,false])for(const spikes of [true,false])for(const lock of [null,2,1]){
+      const {top,rider,placed,hud}=statusFight(w,lock,({top,rider})=>{
+        if(!stun)top.u.stun=60
+        // WebGL head position when the stunned pose returns to idle.
+        if(w===320)top.body.top=stun?230.08:229.56
+        if(!spikes)rider.u.counterUntil=60
+        // A portrait lock can also outlast the effect.
+        if(lock===1)top.barLock=false
+      },'enemy')
+      const rows=[top,rider].map(b=>[b.x,b.compact.y,b.compact.k])
+      first??=rows
+      assert.deepEqual(rows,first)
+      assert.equal(top.smallControl,stun)
+      assert.equal(rider.smallControl,spikes)
+      for(const b of [top,rider]){
+        assert.ok(b.hideName&&b.bounds.barTop==null)
+        for(const block of placed.concat(hud))
+          if(block!==b.bounds)assert.ok(!overlaps(b.bounds,block))
+      }
+    }
+  }
+})
+
+test('a lone control without an active Recall leaves the original overlapping targets for the picker',()=>{
+  for(const lock of [null,1,2]){
+    const {top,rider}=statusFight(844,lock,({rider})=>{
+      rider.u.counterUntil=rider.u.recall=60
+    })
+    for(const b of [top,rider])assert.ok(!b.compact&&!b.sideStatus)
+    assert.ok(overlaps(top.bounds,rider.bounds))
   }
 })

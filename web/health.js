@@ -891,7 +891,11 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     // A recall needs room below the strip for its five-pixel track.
     const enemy=simple&&u.team!==player.team
     const movable=enemy&&(!badge||bar.barLock&&selectedOnly)
-    bar.statusEnemy=enemy&&!!control&&!bar.channel&&!bar.cover&&!(u.mirrorRevealedUntil>t)
+    // Ordinary locks and bar taps must reserve the same space when
+    // an enemy loses its control badge mid-flight.
+    bar.pairEnemy=enemy&&!bar.channel&&!bar.cover&&!(u.mirrorRevealedUntil>t)
+    bar.pairRecall=bar.pairEnemy&&!!recall
+    bar.statusEnemy=bar.pairEnemy&&!!control
     bar.recallEnemy=movable&&!!recall
     bar.plainEnemy=movable&&!recall
     // The lock caption can inset the right edge. Test the original

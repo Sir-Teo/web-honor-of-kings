@@ -35,6 +35,17 @@ async function checkBars(p,width){
       assert.deepEqual(await rows(),initial)
       if(locked&&process.env.CAPTURE)
         await p.screenshot({path:'.work/status-'+i+'-'+width+'.jpg'})
+      // End an effect between the tap to lock and the tap to release.
+      if(locked){
+        await p.evaluate(i=>{
+          if(i===0)game.heroes[6].stun=game.time
+          else game.heroes[5].counterUntil=game.time
+          paint()
+        },i)
+        assert.deepEqual(await rows(),initial)
+        if(process.env.CAPTURE)
+          await p.screenshot({path:'.work/expired-'+i+'-'+width+'.jpg'})
+      }
     }
   }
 }
@@ -113,7 +124,7 @@ async function check(browser,width,height){
     if(statusBars){
       await checkBars(p,width)
       assert.deepEqual(errors,[])
-      console.log(width,height,canvas?'Canvas':'WebGL','status placement, both locks and repeat taps OK')
+      console.log(width,height,canvas?'Canvas':'WebGL','status expiry mid-flight, both locks and repeat taps OK')
       return
     }
     const cdp=await p.context().newCDPSession(p)

@@ -110,8 +110,11 @@ function fitStatusPair(pair,blocks,w,h){
   // projected height changes as the full animation finishes loading.
   for(const k of [.32,.25]){
     const narrow=k===.25,rise=narrow?16:21
-    const depth=narrow?(a.u.recall?13:12):16
-    const start=Math.round(narrow?Math.min(b.y,a.y+1):b.y)
+    const depth=narrow?(a.pairRecall?13:12):16
+    // Stop at the higher hero’s original dial edge. A subpixel change
+    // in the head joint as a stun ends must not shift the whole pair.
+    const floor=Math.round(a.y)+Math.floor(43*a.heroScale)
+    const start=Math.min(Math.round(b.y),floor-(narrow?13:16))
     for(let y=start;y>=b.y-24;y--){
       const lower=fit(b,y,k,rise,narrow?13:16)
       if(!lower)continue
@@ -120,7 +123,9 @@ function fitStatusPair(pair,blocks,w,h){
       for(const {bar,x,y,...box} of [upper,lower]){
         bar.x=bar.bounds.x=x
         bar.compact={y,k,status:true,rise}
-        bar.smallControl=true
+        bar.smallControl=bar.statusEnemy
+        bar.hideName=true
+        delete bar.bounds.barTop
         bar.controlShift=0
         bar.readout=null
         Object.assign(bar.bounds,box)
@@ -130,6 +135,7 @@ function fitStatusPair(pair,blocks,w,h){
   }
   // A tower and the HUD can leave less than two rows. If both HP
   // strips are already readable, move just the obscured badge.
+  if(!b.statusEnemy)return
   const y=Math.round(b.y)
   if(y<16||y+7>h-2||y-22>a.y+43*a.heroScale||y<a.y+28*a.heroScale)return
   const right=Math.ceil(Math.max(a.bounds.right,b.bounds.right))
@@ -174,18 +180,21 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     return blocks
   }
 
-  // Reserve the same footprint for a locked or unlocked pair. Only
-  // simple enemy effects can move, leaving active cast timers attached.
-  const effects=heroes.filter(b=>b.statusEnemy&&b.u.hp&&b.x>=0&&b.x<w&&b.y>=0&&b.y<h)
-  const near=(a,b)=>a!==b&&Math.abs(a.x-b.x)<48&&Math.abs(a.y-b.y)<32
-  for(let i=0;i<effects.length-1;i++){
-    const a=effects[i]
-    const b=effects.find((e,j)=>j>i&&near(a,e))
-    if(!b||a.compact||b.compact||a.sideStatus||b.sideStatus)continue
-    if(effects.some(e=>e!==a&&e!==b&&(near(a,e)||near(b,e))))continue
-    const fixed=obstacles().slice()
-    for(const bar of units)if(bar.u.kind==='tower'||bar.u.kind==='base')fixed.push(bounds(bar))
-    fitStatusPair([a,b],fixed,w,h)
+  // During Recall or Nimbus keep both rows even if a control expires.
+  // A single status on an ordinary stack keeps its full caption and
+  // the existing hold-to-choose gesture.
+  if(heroes.some(b=>b.statusEnemy||b.pairRecall)){
+    const candidates=heroes.filter(b=>b.pairEnemy&&b.u.hp&&b.x>=0&&b.x<w&&b.y>=0&&b.y<h)
+    const near=(a,b)=>Math.abs(a.x-b.x)<48&&Math.abs(a.y-b.y)<32
+    for(let i=0;i<candidates.length-1;i++){
+      const a=candidates[i],b=candidates.find((e,j)=>j>i&&near(a,e))
+      if(!b||a.compact||b.compact||a.sideStatus||b.sideStatus)continue
+      if(!a.pairRecall&&!b.pairRecall&&!(a.statusEnemy&&b.statusEnemy))continue
+      if(candidates.some(e=>e!==a&&e!==b&&(near(a,e)||near(b,e))))continue
+      const fixed=obstacles().slice()
+      for(const bar of units)if(bar.u.kind==='tower'||bar.u.kind==='base')fixed.push(bounds(bar))
+      fitStatusPair([a,b],fixed,w,h)
+    }
   }
 
   // Resolve candidates against the original frames, before a nearby
@@ -194,7 +203,7 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
   const scale=.32
   let lifts,pair,frontBar
   for(const b of heroes){
-    if(!b.plainEnemy&&!b.recallEnemy&&!b.underPortrait||b.y<0||b.y>=h||!b.u.hp)continue
+    if(b.compact||!b.plainEnemy&&!b.recallEnemy&&!b.underPortrait||b.y<0||b.y>=h||!b.u.hp)continue
     const x=b.x,y=Math.round(b.y),k=b.heroScale
     const left=Math.round(x-93*k),fill=186*k*b.u.hp/healthSegments(b.u,time,false).total
     let buried=false
@@ -252,7 +261,7 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
   if(heroes.length>=4){
     const main=heroes.find(a=>a.primary)
     if(main){
-      const group=heroes.filter(b=>b.plainEnemy&&!b.underPortrait&&b.u.hp>0&&b.y>0&&b.y<h&&
+      const group=heroes.filter(b=>!b.compact&&b.plainEnemy&&!b.underPortrait&&b.u.hp>0&&b.y>0&&b.y<h&&
         b.u.team!==main.u.team&&Math.abs(b.x-main.x)<72&&Math.abs(b.y-main.y)<44)
       if(group.length===3&&!lifts?.some(l=>!group.includes(l.bar))&&
         group.filter(b=>framesOverlap(b,main)).length>=2){
