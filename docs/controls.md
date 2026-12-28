@@ -846,6 +846,10 @@ Gao Changgong’s **Split ×2** means both the opening cut and the shadow are li
 
 Gao Changgong’s **Strike** starts with a retreat. His dash begins 450 ms after the cast. The red strip extends 3.25 units past his landing and stays dangerous there until 700 ms after the cast. You can Flash behind him once he passes. If you have already taken or blocked the hit, that cast cannot hit you again.
 
+Hold or queue **Strike (R)** as Gao to check your landing and tower exposure. In open ground you retreat 1.25 units, then dash 5 units past your starting point. The dash takes 90 ms. The blue strip shows how far the hit can reach beyond the landing. Walls can shorten the route.
+
+**Hit in** counts down to contact. **Stun in** means the target has an unused Sling mark that should still be active when you hit. The HP label estimates Strike’s damage alone. The health bar also accounts for a mark that will detonate first. **Dash only** means the guide expects no visible target to be hit.
+
 As Gao Changgong, hold **Sling** to see where the dagger will stop. The gold ring marks the first visible hero in its path. The label counts down to impact and estimates the HP lost on contact. The three-second detonation is separate. A hidden hero can intercept the throw.
 
 **Lead Aim** uses visible movement to adjust a tap that would miss. Drag to choose the direction yourself. During the 100 ms windup, Flash can shift the launch point while the dagger keeps its direction. After release, Flash leaves the dagger on its original path.

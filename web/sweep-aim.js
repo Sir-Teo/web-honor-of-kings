@@ -18,8 +18,8 @@ function contact(g,v,frames,points,hit,point,preceding){
   const event=events.find(e=>e.hit===hit)
   if(event?.blocked==='Recall'||!event&&events.at(-1)?.hp===0)return
   const at=hit.at
-  let result=event?.blocked,remaining=event?.hp??v.hp,absorbed=0
-  const launch=!!hit.stun&&remaining>0&&!result&&!(v.indomitable>at||v.invulnerable>at||event?.controlImmune||event?.cleansed)
+  const prior=event===events.at(-1)?events.at(-2):events.at(-1)
+  let result=event?.blocked,remaining=event?.hp??prior?.hp??v.hp,absorbed=0
   if(!result){
     if(guard)result='Guarded'
     else if(!event||!hit.magic&&v.immune>at)result='Immune'
@@ -31,12 +31,16 @@ function contact(g,v,frames,points,hit,point,preceding){
       }else if(!event.hpLoss)result='Shielded'
     }
   }
+  const controlled=!!hit.stun&&remaining>0&&(!hit.requiresContact||!!event&&!guard)&&
+    !(v.indomitable>at||v.invulnerable>at||event?.blocked||event?.controlImmune||event?.cleansed)
+  const stun=controlled&&!!hit.sling,launch=controlled&&!stun
   const slow=hit.slow&&remaining>0&&event&&!event.blocked&&!event.controlImmune&&!(v.indomitable>at)
     ?Math.round(hit.slow*100):0
   const outcome=result||'−'+Math.round(event.hpLoss)+' HP'
-  const label=launch?'Launch · '+outcome:outcome
-  const color=result==='KO'?'#ffab98':launch?'#ffda72':result?'#b5d9ec':'#9ffff7'
-  return {target:v,point,at,launch,slow,label,color,remaining,absorbed,blocked:event?.blocked}
+  const label=launch?'Launch · '+outcome:stun?'Stun · '+outcome:outcome
+  const color=result==='KO'?'#ffab98':controlled?'#ffda72':result?'#b5d9ec':'#9ffff7'
+  const blocked=event?.blocked??(hit.requiresContact&&!event?'Immune':undefined)
+  return {target:v,point,at,launch,stun,slow,label,color,remaining,absorbed,blocked}
 }
 
 function readout(g,contacts,priority){
@@ -48,7 +52,7 @@ function readout(g,contacts,priority){
     if(b!==focus&&b.launch)b.color='#9ffff7'
   }
   const extra=heroes.filter(b=>b!==focus&&!b.blocked).length
-  const timing=focus.blocked||(focus.launch?'Launch in ':'Hit in ')+impactCountdown(focus.at,g.time)
+  const timing=focus.blocked||(focus.launch?'Launch in ':focus.stun?'Stun in ':'Hit in ')+impactCountdown(focus.at,g.time)
   const hint=timing+(extra?' · +'+extra+(extra===1?' hero':' heroes'):'')
   const details=(focus.target.hero?heroes:[focus,...heroes]).map(b=>{
     const v=b.target
@@ -126,6 +130,11 @@ export function drawSweep(ctx,screen,s,aspect,{plan,frames},drawAim){
     ctx.restore()
   }
   const {origin,to=plan.dash.to}=plan
+  if(plan.path?.sweep){
+    const {sweep,v}=plan.path
+    drawAim(ctx,screen(origin),s,aspect,{...plan.spec,sweep,landing:to},v,origin)
+    return
+  }
   const reach=dist(origin,to)
   if(reach>.1)drawAim(ctx,screen(origin),s,aspect,{kind:'dash',reach},{x:(to.x-origin.x)/reach,y:(to.y-origin.y)/reach},origin)
   drawAim(ctx,screen(to),s,aspect,{kind:'impact',reach:1.2},null,to)

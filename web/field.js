@@ -5,6 +5,7 @@ import {ramGuide} from './ram-aim.js'
 import {starGuide} from './star-aim.js'
 import {moonGuide} from './moon-aim.js'
 import {cloudGuide} from './cloud-aim.js'
+import {gaoGuide} from './gao-aim.js'
 import {thunderGuide} from './thunder-aim.js'
 import {drawSweep} from './sweep-aim.js'
 import {tremorLabel} from './tremor-danger.js'
@@ -2604,7 +2605,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const moon=!impact&&player.hero.id===538?moonGuide(game,hidden):undefined
     const starAim=!impact&&!moon&&player.hero.id===538?starGuide(game,hidden):undefined
     const sweepAim=impact?undefined:player.hero.id===105?ramGuide(game,hidden):
-      player.hero.id===537?thunderGuide(game,hidden):player.hero.id===538?moon??starAim??cloudGuide(game,hidden):undefined
+      player.hero.id===153?gaoGuide(game,hidden):player.hero.id===537?thunderGuide(game,hidden):
+      player.hero.id===538?moon??starAim??cloudGuide(game,hidden):undefined
     const tremor=!impact&&player.hero.id===105?tremorGuide(game,hidden,jumpPlan,flashPoint):undefined
     const magma=!sweepAim&&!impact&&player.hero.id===105?magmaGuide(game,hidden,slamPlan):undefined
     const whirl=whirlAim(game,hidden),rotations=whirlTimers(game,hidden,flashPoint,strikeTimer)
@@ -4214,7 +4216,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         }
       }
       // A buffered dash can begin at the landing of the current move.
-      const launch=moon?.plan.held&&moon.plan.origin||charge?.origin||whirl?.origin||brand?.origin||(player.hero.id===537||player.hero.id===167||player.hero.id===538)&&path?.origin||player
+      const launch=moon?.plan.held&&moon.plan.origin||charge?.origin||whirl?.origin||brand?.origin||(player.hero.id===153||player.hero.id===537||player.hero.id===167||player.hero.id===538)&&path?.origin||player
       if(path){
         if(launch!==player&&dist(launch,player)>.1)ring(...screen(launch),s*.65,'#9defff',2)
         const length=Math.hypot(path.end.x-launch.x,path.end.y-launch.y)

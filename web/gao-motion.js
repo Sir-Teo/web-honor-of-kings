@@ -1,3 +1,4 @@
+import {advanceTime,tickRate} from './match-clock.js'
 import {gaoActions} from './assets/gao-actions.js'
 import {slingOrigin} from './assets/shot-origins.js'
 
@@ -51,4 +52,24 @@ export const strikeStep=(p,point)=>Math.min(p.left,Math.hypot(point.x-p.x,point.
 
 export function advanceCursor(p,length){
   p.x+=length*p.v.x;p.y+=length*p.v.y;p.left-=length
+}
+
+// Advance a private copy from the last contact scan. The stationary
+// box remains at the landing through the end of the active window.
+export function strikeFrames(t,p,landed,wait=0){
+  const {u}=p,tail=landed
+  const frames=[],cursor={x:p.x,y:p.y,left:p.left,v:p.v,front:p.front,width:p.width}
+  for(let n=wait+1;;n++){
+    const at=advanceTime(t,n/tickRate)
+    if(at+1e-8>=p.until||!landed&&u.stun>at)break
+    if(at+1e-8<p.launch)continue
+    const point=landed?p.end:strikePoint(p,at)
+    const length=landed?0:strikeStep(cursor,point)
+    frames.push({at,n,point:tail?u:point,...strikeBox(cursor,length)})
+    if(at+1e-8>=p.finish){
+      landed=true
+      cursor.x=p.end.x;cursor.y=p.end.y
+    }else advanceCursor(cursor,length)
+  }
+  return frames
 }

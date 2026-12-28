@@ -263,6 +263,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Xiao Qiao’s combo, returning fan, hostile whirlwind, reduced motion and meteor impacts | `node tests/xiao-qiao.cjs`, `node tests/fan-motion.cjs`, `node tests/meteor-storm.cjs` |
 | First meteor damage, four-hit counter, incoming warning and Shroud timing | `node tests/meteor-guard.cjs` |
 | Excalibur tracking, Flash into brush, Shroud, seal timing and burn limits | `node --test tests/excalibur-danger.test.js`, `node tests/excalibur-danger.cjs` |
+| Strike retreat, moving contacts, Sling stun, queued aim and tower range | `GAO_SWEEP=1 node --test tests/gao-aim.test.js`, `node tests/gao-aim.cjs`, `WEBGL=1 node tests/gao-aim.cjs` |
 | Split selection, partial escapes, Flash before and after lock, Shroud and Sling | `node --test tests/gao-danger.test.js`, `node tests/split-danger.cjs`, `WEBGL=1 node tests/split-danger.cjs` |
 | Blade Tempest held aim, moving targets, isolation, armor changes, queue timing and Practice damage | `node --test tests/tempest-aim.test.js`, `node tests/tempest-aim.cjs`, `WEBGL=1 node tests/tempest-aim.cjs` |
 | Furious Advance held aim, movement, execution threshold, queue timing and Practice damage | `node --test tests/advance-aim.test.js`, `ADVANCE=1 node tests/tempest-aim.cjs`, `ADVANCE=1 WEBGL=1 node tests/tempest-aim.cjs` |

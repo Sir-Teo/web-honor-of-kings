@@ -55,6 +55,15 @@ export function strikeRoute(start,v){
   return {...landing,distance:strikeReach,sweep}
 }
 
+// The warning, player preview and live movement all start scanning
+// from the actual retreat point, even on a clipped route.
+export function strikeCast(u,path,at,power){
+  const {width,front}=shape(u.hero,2),launch=at+strikeLaunch
+  const {sweep,origin:start}=path
+  return {...sweep,...sweep.origin,u,start,life:u.life,width,front,power,
+    launch,finish:launch+strikeTravel,until:launch+strikeActive}
+}
+
 const splitUnit=e=>e.kind!=='tower'&&e.kind!=='base'
 
 // Match contactField's tolerance on the circular boundary. A projected
@@ -116,17 +125,15 @@ export function castGao(g,u,i,{start,v,shift,hit}){
     g.later(u,splitSelect,choose)
     return
   }
-  const {reach,width,front}=shape(u.hero,i)
-  const path={...start,u,v,width,front,seen:new Set(),strike,left:reach}
   if(i===1){
+    const {reach,width,front}=shape(u.hero,i)
+    const path={...start,u,v,width,front,seen:new Set(),strike,left:reach}
     const mark={owner:u,life:u.life,heal:350+70*rank+.1*(u.bonus?.health||0),
       base:140+28*rank,rate:.12+.01*Math.floor(attack/50)}
     g.daggers.push(prepareShot(g,{...path,mark,damage},slingRelease))
     return
   }
-  const {sweep}=strikeRoute(start,v),launch=t+strikeLaunch
-  u.strike={...path,...sweep,...sweep.origin,start,life:u.life,power:damage,
-    launch,finish:launch+strikeTravel,until:launch+strikeActive}
+  u.strike={...strikeCast(u,strikeRoute(start,v),t,damage),strike,seen:new Set()}
   u.action='Spell3_1'
 }
 

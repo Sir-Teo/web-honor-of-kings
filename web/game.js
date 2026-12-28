@@ -44,7 +44,7 @@ import {comboContact,updateTiming} from './combo-timing.js'
 import {defenseMultiplier} from './mitigation.js'
 import {recastMode,recastOpening} from './recast.js'
 import {difficulty,manualHero,needsRetreat} from './difficulty.js'
-import {directionalDash,thunderOrigin,yingOrigin} from './dash.js'
+import {directionalDash,strikeOrigin,thunderOrigin,yingOrigin} from './dash.js'
 import {tapThunder} from './thunder-assist.js'
 import {tapCloud} from './cloud-assist.js'
 import {tapMoon} from './moon-assist.js'
@@ -1810,6 +1810,7 @@ export class Match{
     const cloud=u===human&&id===538&&i===1
     const thunder=u===human&&id===537&&!i
     const origin=thunder&&(!aim||portrait)?thunderOrigin(this,u,previewWait(this,i)):
+      u===human&&id===153&&i===2&&(!aim||portrait)?strikeOrigin(this,u,previewWait(this,i)):
       (moon||cloud||star)&&!aim&&!portrait?yingOrigin(this,u,i,previewWait(this,i)):
       u===human&&groundCast(id,i)?blastOrigin(this,i):castOrigin(u,i,t)??u
     // Both sources are already validated. Hiding portrait buttons must
@@ -1939,7 +1940,7 @@ export class Match{
     let v=aim||(target?dir(origin,target):u.face)
     // An overlapping tap target supplies no direction. Keep the dash
     // and its rectangular collision axes aligned with the last facing.
-    if(((id===105||id===537)&&!i||id===538&&(i===1||i===2&&!u.star))&&!v.x&&!v.y)aim=v=u.face
+    if(((id===105||id===537)&&!i||id===153&&i===2||id===538&&(i===1||i===2&&!u.star))&&!v.x&&!v.y)aim=v=u.face
     // A zero axis would put every unit inside every arrow's collision box.
     if(id===110&&i===2&&!v.x&&!v.y)aim=v=strikeFacing(u,v)
     if((strike||pierce||sling)&&!aim)v=strikeFacing(u,v)

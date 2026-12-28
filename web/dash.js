@@ -46,6 +46,10 @@ export function queuedHeading(g,q,origin){
   return {target,dir:length?{x:x/length,y:y/length}:u.face}
 }
 
+export function strikeOrigin(g,u,wait){
+  return wait?steerBefore(g,u,advanceTime(g.time,wait)):u
+}
+
 export function thunderOrigin(g,u,wait){
   const origin=castOrigin(u,0,g.time)??u
   if(!wait||u.rising>g.time)return origin
@@ -79,7 +83,7 @@ export function dashGuide(g,u,i,v,manual){
       if(!path.victim)path.distance=vaultReach
       return path
     }
-    case 153:return strikeRoute(u,v)
+    case 153:return strikeRoute(strikeOrigin(g,u,u===g.player&&previewWait(g,i)),v)
     case 537:{
       const distance=skillShape(u.hero,i).reach
       const wait=u===g.player&&previewWait(g,i)

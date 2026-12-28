@@ -5,7 +5,7 @@ import {dashLanding} from './nav.js'
 import {leapBox,stompRadius,cleaveRadius,dianPoint} from './dian-motion.js'
 import {tempestPathWarning} from './tempest-contacts.js'
 import {splitPath} from './split-danger.js'
-import {strikePoint,strikeBox,strikeStep,advanceCursor} from './gao-motion.js'
+import {strikeFrames} from './gao-motion.js'
 import {coversStrike} from './strike-shapes.js'
 import {sweepPoint,sweepStrip} from './dash-sweep.js'
 import {cloudFrames} from './ying.js'
@@ -104,25 +104,11 @@ export function starPaths(g,u,h,include,position){
   })
 }
 
-// Advance a private cursor from the last scanned point. After landing,
-// the last box stays fixed even if the caster is moved or stunned.
 function gaoPath(g,p,h,landed){
   const {u}=p
   if(!u.hp||u.team===h.team||u.retired||p.life!==u.life||p.seen.has(h)||
      g.concealed(u,h.team)||!inSight(g,u,h.team,h))return
-  const frames=[],cursor={x:p.x,y:p.y,left:p.left,v:p.v,front:p.front,width:p.width}
-  for(let n=1;;n++){
-    const at=advanceTime(g.time,n/tickRate)
-    if(at+1e-8>=p.until||!landed&&u.stun>at)break
-    if(at+1e-8<p.launch)continue
-    const point=landed?p.end:strikePoint(p,at)
-    const length=landed?0:strikeStep(cursor,point)
-    frames.push({at,n,point:landed&&!u.strike?u:point,...strikeBox(cursor,length)})
-    if(at+1e-8>=p.finish){
-      landed=true
-      cursor.x=p.end.x;cursor.y=p.end.y
-    }else advanceCursor(cursor,length)
-  }
+  const frames=strikeFrames(g.time,p,landed)
   if(frames.length)return {u,slot:2,power:p.power,source:p,frames,
     requiresContact:true,name:u.hero.skills[2][0]}
 }

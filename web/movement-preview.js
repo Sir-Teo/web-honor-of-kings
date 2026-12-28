@@ -14,6 +14,8 @@ import {dashDuration,thunderPoint} from './devara-motion.js'
 import {tickRate} from './match-clock.js'
 import {dashLanding,open} from './nav.js'
 import {approachDelay,approachDuration,vaultReach,leapPoint,vaultDuration} from './wukong.js'
+import {strikePlan} from './gao-aim.js'
+import {strikeLaunch,strikePoint,strikeTravel} from './gao-motion.js'
 import {thunderPlan} from './thunder-aim.js'
 import {cloudPlan} from './cloud-aim.js'
 
@@ -51,6 +53,14 @@ function vaultSteps(u,v,path){
 export function skillPath(g,leap){
   const {player:u,input}=g
   const {shape,preview,castTarget:target,dashPath:path}=input
+  if(u.hero.id===153&&(preview?shape===skillShape(u.hero,2):input.bufferedSkill?.i===2)){
+    const plan=strikePlan(g)
+    if(!plan)return
+    const {dash,origin,to,wait}=plan
+    const steps=sample(strikeLaunch+strikeTravel,t=>strikePoint(dash,dash.launch-strikeLaunch+t))
+    if(wait)steps.unshift(origin)
+    return {end:to,steps}
+  }
   if(u.hero.id===537&&(preview?shape===skillShape(u.hero,0):input.bufferedSkill?.i===0)){
     const plan=thunderPlan(g)
     if(!plan)return
