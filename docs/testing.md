@@ -341,6 +341,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Starburn landing, four stabs, return timing, Spin interruption and Cloudchaser combos | `node --test tests/star-aim.test.js`, `node tests/star-aim.cjs`, `WEBGL=1 node tests/star-aim.cjs` |
 | Moonslash tap lead, group targeting, locked heroes, sudden stops and manual override | `node --test tests/moon-assist.test.js`, `node tests/moon-assist.cjs`, `WEBGL=1 node tests/moon-assist.cjs` |
 | Moonslash timing, launches, moving targets, shield spending and the queued Cloudchaser combo | `node --test tests/moon-aim.test.js`, `node tests/moon-aim.cjs`, `WEBGL=1 node tests/moon-aim.cjs` |
+| Cloudchaser tap lead, group turns, terrain, tower exposure and manual overrides | `CLOUD_SWEEP=1 node --test tests/cloud-assist.test.js`, `node tests/cloud-assist.cjs`, `WEBGL=1 node tests/cloud-assist.cjs` |
 | Cloudchaser charge, queued landing, slow, moving targets and closing slash | `node --test tests/cloud-aim.test.js`, `node tests/cloud-aim.cjs`, `WEBGL=1 node tests/cloud-aim.cjs` |
 | Cloudchaser charge start after cooldown, mana recovery or silence, plus aim changes, grouped moves and interrupted Cancel holds around the automatic dash | `node tests/charge-input.cjs` |
 

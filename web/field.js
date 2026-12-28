@@ -4394,8 +4394,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           reserve(x,y)
           labels.push({x,y,text:label,color})
         }
-      }else if(sweepAim||tempest||whirl||magma||tremor||blastAim)for(const {target,label,color,count,remaining} of (sweepAim||tempest||whirl||magma||tremor||blastAim).contacts.values()){
-        if(game.settings.groupAim&&(smashPlan||moon&&target.hero&&(moon.plan.held||moon.plan.queued)))
+      }else if(sweepAim||tempest||whirl||magma||tremor||blastAim)for(const {target,label,color,count,remaining,primary} of (sweepAim||tempest||whirl||magma||tremor||blastAim).contacts.values()){
+        if(primary!=null)markHero(target,primary)
+        else if(game.settings.groupAim&&(smashPlan||moon&&target.hero&&(moon.plan.held||moon.plan.queued)))
           markHero(target,target===(moon?.plan.target??game.input.castTarget))
         else ring(...screen(target),s*(target.hero?1.4:.85),color,count===2?3:2)
         if(!target.hero&&target!==game.input.castTarget&&remaining>0)continue

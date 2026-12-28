@@ -3,7 +3,8 @@ import {queuedHeading,yingOrigin} from './dash.js'
 import {sweepGuide} from './sweep-aim.js'
 import {coversStrike} from './strike-shapes.js'
 import {chase,chargeLevel} from './ying-timing.js'
-import {cloudReach,spearDamage,cloudSweep,cloudFrames} from './ying.js'
+import {cloudPath,cloudScans,tapCloud} from './cloud-assist.js'
+import {cloudReach,spearDamage} from './ying.js'
 import {tickRate,advanceTime} from './match-clock.js'
 import {controlDuration} from './boots.js'
 import {dashLanding,travel} from './nav.js'
@@ -57,11 +58,11 @@ export function cloudPlan(g){
     if(!aim)return
     dir=aim.dir
     target=aim.target
+    if(target?.hero&&!q.portrait)dir=tapCloud(g,target,dir,q.lock?.target===target,origin,wait)??dir
   }
   const to=held?held.end:dashLanding(origin,dir,cloudReach(u,t))
   const rank=u.ranks[1]-1,damage=spearDamage(rank,u.bonus?.attack||0)
-  const dash={wave:{start,p:origin,end:origin},duration:chase.travel,end:start+chase.travel,to,
-    ...cloudSweep(origin,to,dir,damage,chargeLevel(u,t),rank)}
+  const dash=cloudPath(origin,to,dir,start,damage,chargeLevel(u,t),rank)
   return {origin,to,dash,target,wait,queued:!!q}
 }
 
@@ -76,8 +77,16 @@ export function cloudGuide(g,hidden){
   if(!showCloud(g))return
   const plan=cloudPlan(g),dash=plan?.dash??activeCloud(u)
   if(!dash||!plan&&(i.preview||i.aiming||i.bufferedSkill))return
-  const frames=cloudFrames(t,dash,u.stun,plan?.wait).map(area=>({area,n:area.n,p:area.point,at:area.at}))
+  const frames=cloudScans(t,dash,u.stun,plan?.wait)
   if(!frames.length)return
   const reach=Math.hypot(dash.length+chase.slash.hi,chase.slash.width)
-  return sweepGuide(g,hidden,{plan,frames,dash,origin:dash.wave.p,reach,hitAt:cloudHit})
+  const view=sweepGuide(g,hidden,{plan,frames,dash,origin:dash.wave.p,reach,hitAt:cloudHit})
+  // Damage badges can stack below the same hero in a close fight.
+  // Match the priority ring, keeping blocked hits and KOs distinct.
+  if(plan?.target?.hero&&g.settings.groupAim)for(const b of view.contacts.values()){
+    if(!b.target.hero||b.blocked)continue
+    b.primary=b.target===plan.target
+    if(b.remaining)b.color=b.primary?'#ffda72':'#a3ffb7'
+  }
+  return view
 }
