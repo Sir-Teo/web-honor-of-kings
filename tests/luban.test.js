@@ -3,7 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {barrageReady,barrageShape,bombFlight,strafeFrame} from '../web/luban.js'
+import {advanceLuban,barrageReady,barrageShape,bombFlight,strafeFrame} from '../web/luban.js'
 import {directionalAttack,queuedAttack} from '../web/targeting.js'
 import {laneContacts,lastHitHint} from '../web/lane-impact.js'
 import {lastHitDamage} from '../web/strikes.js'
@@ -117,6 +117,38 @@ test('the flight path, sight radius and countdown follow the same cast in any di
   advance(2)
   assert.equal(status(),undefined)
   assert.ok(!g.scouts.includes(ship))
+})
+
+test('Air Support scans on the same tick at every cast phase and keeps scouting after the last scan',()=>{
+  for(let phase=0;phase<30;phase++){
+    const {g,u,e}=setup()
+    e.hp=e.max=50000
+    g.time=phase/30
+    assert.ok(g.cast(u,2,east))
+    const ship=g.airships[0]
+    const status=()=>statusList(g).find(x=>x.key==='airSupport')
+    assert.match(status().detail,/Scanning · 14 scans left/)
+    // Follow the center so each scan has a target. Record actual bomb
+    // warnings independently of the timer in the status panel.
+    const scans=[]
+    for(let tick=1;tick<=420;tick++){
+      g.time=(phase+tick)/30
+      e.x=ship.x
+      const previous=g.bombs.at(-1)
+      advanceLuban(g,1/30)
+      if(g.bombs.length&&g.bombs.at(-1)!==previous)scans.push(tick)
+      if(tick===29)assert.match(status().detail,/Next scan in 0.03s · 13 scans left/)
+      if(tick===389)assert.match(status().detail,/Next scan in 0.03s · 1 scan left\./)
+      if(tick===390){
+        assert.match(status().detail,/No more scans/)
+        assert.ok(g.bombs.length)
+      }
+      if(tick===419)assert.equal(status().label,'Air Support 1s')
+    }
+    assert.deepEqual(scans,[1,30,60,90,120,150,180,210,240,270,300,330,360,390])
+    assert.equal(g.airships.length,0)
+    assert.equal(status(),undefined)
+  }
 })
 
 test('Air Support scouts continuously, drops avoidable bombs and expires at 14s',()=>{

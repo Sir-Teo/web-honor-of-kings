@@ -210,7 +210,7 @@ export function castLuban(g,u,i,{start,v,range,shift,hit,color}){
   }else{
     const {offset,width,duration}=airSupport
     const ship={...shot,kind:'air',damage:airDamage(rank,bonus),start,
-      x:start.x+offset*dx,y:start.y+offset*dy,team:u.team,range:width,until:g.time+duration,next:g.time}
+      x:start.x+offset*dx,y:start.y+offset*dy,team:u.team,range:width,until:advanceTime(g.time,duration),next:g.time}
     g.scouts.push(ship)
     g.airships.push(ship)
   }
@@ -252,7 +252,9 @@ export function advanceLuban(g,dt){
     const d=supportDistance(airSupport.duration-(a.until-t))
     a.x=a.start.x+d*a.dx;a.y=a.start.y+d*a.dy
     if(t>=a.next){
-      a.next++
+      // Keep the scan on the cast's tick phase. Adding whole seconds
+      // to a fractional start can otherwise delay a scan by one walk.
+      a.next=advanceTime(a.next,1)
       const targets=enemies(g,a.u,a,a.range)
       if(targets.length)mark(g,a,g.sample(targets))
     }

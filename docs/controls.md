@@ -932,6 +932,8 @@ The browser uses the APK’s aiming strips, lane arrow and danger circle. The co
 
 For Luban’s [Air Support](https://hub-game.com/hok/en/heroes/luban-no-7), aim **R** on the field or minimap, or drag the third skill on touch. The field and map show the first and final scouting areas. The five-unit vision circle moves from 1.5 to 22.5 units ahead over 14 seconds. The allied minimap shows the remaining route and Luban’s status strip counts down the time.
 
+Hold the **Air Support** status icon or hover over it to see when the next scan starts and how many scans remain. Each scan can mark one enemy’s position. A bomb hits that spot 0.67 seconds later, even if the target moves. After the last scan the airship still grants vision until the timer ends.
+
 ### Skill direction and touch controls
 
 Press **F4** and use the arrow keys, or open **Pause → Skills**, to see what the next press does. Spin, Sweep, Burst and Stop cost no extra mana. Burst shows the arrows left and their damage when the volley began. Devara’s free cast spends 6 Resolve and leaves the original cooldown running. The **Ranks** button still compares the underlying skill.

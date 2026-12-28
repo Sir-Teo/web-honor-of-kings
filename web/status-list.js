@@ -35,6 +35,7 @@ import {sanctuaryStatus} from './sanctuary.js'
 import {mechSpeed} from './liu-shan.js'
 import {spinSpeed} from './wuyan.js'
 import {barrageReady} from './luban.js'
+import {airBomb} from './projectiles.js'
 import {heavyReady,spiritReduction,spiritSpeed} from './lian-po.js'
 import {arenaDefense,leapPhase} from './lu-bu.js'
 import {frostPenalty,shieldStatus} from './zhaojun.js'
@@ -414,7 +415,14 @@ export function statusList(g,{movement='Steer',castLock,queueSlot}={}){
     const end=p.barrageUntil
     add('barrage',end>t?label+' · '+left(end):label,skill(id),end||undefined)
     const ship=g.airships.findLast(a=>a.u===p&&a.until>t)
-    if(ship)add('airSupport','Air Support '+left(ship.until),skill(id,2),ship.until)
+    if(ship){
+      const scans=secondsLeft(ship.until,ship.next)
+      const next=ship.next>t?'Next scan in '+impactCountdown(ship.next,t):'Scanning'
+      const detail=scans?next+' · '+scans+(scans===1?' scan left.':' scans left.')+
+        ' Bombs hit the marked spot after '+airBomb.delay+'s and slow enemies by 25–35% for 1s.':
+        'No more scans. The airship still grants vision. Marked bombs can still land.'
+      add('airSupport','Air Support '+left(ship.until),{...skill(id,2),detail},ship.until)
+    }
   }
   if(p.oak)add('oak','Oak Bolt '+percentCharged((t-p.oak.start)/(p.oak.release-p.oak.start))+'%',skill(174,0))
   if(id===105){
