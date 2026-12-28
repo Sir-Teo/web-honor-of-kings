@@ -541,3 +541,30 @@ test('Dodge candidates reuse combat movement only within one forecast',()=>{
   assert.ok(predicted.length<5)
   assert.deepEqual(observe(g,u,step,16),predicted)
 })
+
+test('a recalling ally screens only the arrows that arrive before the return completes',()=>{
+  for(const burst of [false,true])for(const mode of ['early','tie','immune','shield']){
+    const {g,u,a,step,warning,flash}=scene(10,0,burst)
+    step(burst?19:32)
+    a.volley=null
+    const ally=g.makeHero(hero(166),u.team,1)
+    const first=burst?52:34,recall=(first-(mode==='early'?1:0))/30
+    Object.assign(ally,{x:48,y:50,recall,nextShop:Infinity})
+    if(mode==='immune')ally.invulnerable=(first+1)/30
+    if(mode==='shield')Object.assign(ally,{shield:3000,shieldUntil:10})
+    g.heroes.push(ally)
+    g.units.push(ally)
+    // Flight runs first on a tie. An invulnerable ally intercepts a
+    // whole wave and still returns. A normal shield won't save Recall.
+    const all=burst?[54,54,54,56,56,58,58,58]:[36,38,39,41,42]
+    const expected=mode==='early'?all:mode==='immune'?all.slice(burst?3:1):[]
+    const before=[ally.x,ally.y,ally.hp,ally.shield,ally.recall]
+    assert.deepEqual(ticks(warning()?.hits),expected)
+    assert.deepEqual(ticks(incomingHits(g,u)),expected)
+    assert.equal(flash({x:0,y:1})?.label,expected.length?'Clears arrows':undefined)
+    assert.deepEqual([ally.x,ally.y,ally.hp,ally.shield,ally.recall],before)
+    assert.deepEqual(observe(g,u,step,16),expected)
+    assert.equal(ally.returnedAt,expected.length?recall:undefined)
+    if(mode==='shield')assert.ok(ally.shield<3000&&ally.taken===0)
+  }
+})

@@ -8,7 +8,7 @@ import {advanceTime,tickRate} from './match-clock.js'
 import {contactOrder} from './projectiles.js'
 import {inSight} from './vision.js'
 import {reacted} from './difficulty.js'
-import {shroudGuardEnd} from './wukong.js'
+import {recallTick,shroudGuardEnd} from './wukong.js'
 
 function stationaryTick(t,e,along,open,depth,stride,ticks){
   const n=Math.max(1,Math.ceil((Math.max(open,along-depth)-1e-8)/stride),
@@ -101,8 +101,12 @@ function coverFor(g,events,viewer){
     for(const {f,e,n,order,before} of events){
       if(blocked.has(f)||ends.has(f))continue
       let body=bodies.get(e)
-      if(!body)bodies.set(e,body={target:e,x:e.x,y:e.y,hp:e.hp})
+      if(!body)bodies.set(e,body={target:e,x:e.x,y:e.y,hp:e.hp,recall:recallTick(e,g.time)})
       if(!body.hp)continue
+      // Flight resolves before Recall on a tie. A damaging contact
+      // cancels the return on this copy, even through a shield.
+      const at=advanceTime(g.time,n/tickRate)
+      if(body.recall>g.time&&body.recall<at-1e-8)continue
       if(!before){
         // Clip the painted lane behind the observer at surviving cover,
         // keeping the full reach of any preceding sweep.
@@ -112,7 +116,7 @@ function coverFor(g,events,viewer){
       }
       blocked.add(f)
       const {p}=f
-      arrowContact(g,p.u,body,advanceTime(g.time,n/tickRate),p.u,p.damage,p.scatter,viewer)
+      arrowContact(g,p.u,body,at,p.u,p.damage,p.scatter,viewer)
     }
   }
 }
