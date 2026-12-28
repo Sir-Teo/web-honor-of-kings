@@ -44,7 +44,8 @@ import {comboContact,updateTiming} from './combo-timing.js'
 import {defenseMultiplier} from './mitigation.js'
 import {recastMode,recastOpening} from './recast.js'
 import {difficulty,manualHero,needsRetreat} from './difficulty.js'
-import {directionalDash,yingOrigin} from './dash.js'
+import {directionalDash,thunderOrigin,yingOrigin} from './dash.js'
+import {tapThunder} from './thunder-assist.js'
 import {tapCloud} from './cloud-assist.js'
 import {tapMoon} from './moon-assist.js'
 import {recoverSwing,swingWalkTime,cancelBasicWindup,striking} from './attack-motion.js'
@@ -1807,7 +1808,9 @@ export class Match{
     const moon=u===human&&id===538&&!i
     const star=u===human&&id===538&&i===2&&!u.star
     const cloud=u===human&&id===538&&i===1
-    const origin=(moon||cloud||star)&&!aim&&!portrait?yingOrigin(this,u,i,previewWait(this,i)):
+    const thunder=u===human&&id===537&&!i
+    const origin=thunder&&(!aim||portrait)?thunderOrigin(this,u,previewWait(this,i)):
+      (moon||cloud||star)&&!aim&&!portrait?yingOrigin(this,u,i,previewWait(this,i)):
       u===human&&groundCast(id,i)?blastOrigin(this,i):castOrigin(u,i,t)??u
     // Both sources are already validated. Hiding portrait buttons must
     // not disable a hero lock acquired with the precision wheel.
@@ -1874,6 +1877,8 @@ export class Match{
     if((strike||pierce||sling)&&aim)aim=strikeFacing(u,aim)
     if(moon&&target?.hero&&!portrait&&(!aim||lockedAim)){
       aim=tapMoon(this,target,aim||strikeFacing(u,dir(origin,target)),lockedAim,origin)??aim
+    }else if(thunder&&target?.hero&&!portrait&&(!aim||lockedAim)){
+      aim=tapThunder(this,target,aim||dir(origin,target),lockedAim,origin)??aim
     }else if(cloud&&target?.hero&&!portrait&&(!aim||lockedAim)){
       aim=tapCloud(this,target,aim||dir(origin,target),lockedAim,origin)??aim
     }else if(id===105&&!i&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)){

@@ -9,11 +9,11 @@ import {sweepWindows,facing,margin} from './aim-windows.js'
 
 // Score the first actual contact. A blocked pass spends this dash's
 // chance to hit that hero, even if protection expires a tick later.
-function catches(frames,e,points){
+function catches(frames,{e,guard},points){
   for(let i=0;i<frames.length;i++){
     const {at,area}=frames[i]
     if(e.untargetableUntil>at||!coversStrike(area,area.origin,area.v,points?.[i]??e))continue
-    return !(e.invulnerable>at||e.shroud>at||e.immune>at&&e.indomitable>at||e.recall&&e.recall<at-1e-8)
+    return !(e.invulnerable>at||guard>at||e.recall&&e.recall<at-1e-8)
   }
   return false
 }
@@ -35,7 +35,10 @@ function safeTurn(origin,before,after,ranges,corner){
   return true
 }
 
-export function assistSweep(g,u,target,direct,{lead,group,origin,wait,steps,corner,limit,distance,reach,scans}){
+// A physical dash can still launch or slow a damage-immune hero.
+const physicalGuard=e=>Math.max(e.shroud||0,Math.min(e.immune||0,e.indomitable||0))
+
+export function assistSweep(g,u,target,direct,{lead,group,origin,wait,steps,corner,limit,distance,reach,scans,guardUntil=physicalGuard}){
   if(!target?.hero||!lead&&!group||!direct.x&&!direct.y)return
   const ticks=steps.at(-1).n
   const samples=wait?steps.map(s=>({n:s.n+wait})):steps
@@ -45,7 +48,7 @@ export function assistSweep(g,u,target,direct,{lead,group,origin,wait,steps,corn
       dist(e,origin)>reach+maxStrideSpeed*(ticks+wait)/tickRate||g.concealed(e,u.team))continue
     const track=lead&&projectileStride(g,u,e)
     if(dist(e,origin)>reach+(track?.speed??0)*(ticks+wait-1)/tickRate+1e-8)continue
-    paths.push({e,points:track&&strideSamples(e,track,samples)})
+    paths.push({e,guard:guardUntil(e),points:track&&strideSamples(e,track,samples)})
   }
   const primary=paths.find(p=>p.e===target)
   if(!primary||!primary.points&&paths.length<2)return
@@ -53,11 +56,11 @@ export function assistSweep(g,u,target,direct,{lead,group,origin,wait,steps,corn
   // A fully blocked dash can lose the last trail sample. Never compare
   // two different scan timelines or steer away from an in-place cast.
   if(before.length!==steps.length)return
-  const retain=primary.points&&catches(before,target)
+  const retain=primary.points&&catches(before,primary)
   function score(frames){
-    if(frames.length!==steps.length||!catches(frames,target,primary.points)||retain&&!catches(frames,target))return 0
+    if(frames.length!==steps.length||!catches(frames,primary,primary.points)||retain&&!catches(frames,primary))return 0
     let count=1
-    for(const p of paths)if(p!==primary&&catches(frames,p.e,p.points))count++
+    for(const p of paths)if(p!==primary&&catches(frames,p,p.points))count++
     return count
   }
   const initial=score(before)

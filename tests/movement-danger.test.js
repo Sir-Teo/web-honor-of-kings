@@ -168,6 +168,9 @@ test('chaining Thunderblaze back out of tower range still exposes the turn for o
     assert.equal(path.steps.length,11-elapsed)
     assert.equal(path.steps.filter(p=>dist(p,tower)<=tower.range).length,1)
     assert.ok(requestSkill(g,0,away))
+    g.input.preview=null
+    assert.deepEqual(skillPath(g),path)
+    assert.equal(towerDanger(g)?.move?.label,'Crosses tower range')
     let locked=false
     for(const point of [...path.steps,path.end]){
       g.tick(1/30)

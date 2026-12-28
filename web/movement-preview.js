@@ -14,6 +14,7 @@ import {dashDuration,thunderPoint} from './devara-motion.js'
 import {tickRate} from './match-clock.js'
 import {dashLanding,open} from './nav.js'
 import {approachDelay,approachDuration,vaultReach,leapPoint,vaultDuration} from './wukong.js'
+import {thunderPlan} from './thunder-aim.js'
 import {cloudPlan} from './cloud-aim.js'
 
 // During a wall crossing the simulation can jump from one bank to the
@@ -50,6 +51,13 @@ function vaultSteps(u,v,path){
 export function skillPath(g,leap){
   const {player:u,input}=g
   const {shape,preview,castTarget:target,dashPath:path}=input
+  if(u.hero.id===537&&(preview?shape===skillShape(u.hero,0):input.bufferedSkill?.i===0)){
+    const plan=thunderPlan(g)
+    if(!plan)return
+    const steps=thunderSteps(u,g.time,plan.path)
+    if(plan.wait&&!u.lightningDash)steps.unshift(plan.origin)
+    return {end:plan.to,steps}
+  }
   if(u.hero.id===538&&(preview?shape?.trail:input.bufferedSkill?.i===1)){
     const plan=cloudPlan(g)
     if(!plan)return
@@ -93,7 +101,6 @@ export function skillPath(g,leap){
       if(origin!==u)steps.unshift(origin)
       return {end,steps}
     }
-    if(id===537)return {end,steps:thunderSteps(u,g.time,path)}
     if(id===167){
       const steps=vaultSteps(path.origin??u,preview,path)
       if(path.origin)steps.unshift(path.origin)

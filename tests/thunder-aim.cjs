@@ -55,7 +55,7 @@ async function run(browser,width,height){
     const button=document.querySelector('.spell.s0')
     const enemy=game.heroes[5]
     return {labels,occluded:window.occluded,queued:button.hasAttribute('data-queued'),hint:button.getAttribute('aria-description'),
-      x:game.player.x,hp:enemy.hp}
+      x:game.player.x,y:game.player.y,end:game.input.dashPath?.end,hp:enemy.hp}
   },n)
   const snap=async name=>{
     if(process.env.CAPTURE)await p.screenshot({path:'.work/thunder-aim-'+name+'-'+width+'.png'})
@@ -93,8 +93,47 @@ async function run(browser,width,height){
   assert.doesNotMatch(done.hint??'',/Hit in/)
   assert.deepEqual(done.labels,[])
   assert.equal(done.occluded,undefined)
+  // A fast crossing misses the final two boxes on a straight cast.
+  // Dragging off center overrides the tap. Re-centering restores it.
+  for(let n=0;n<6;n++)await step(5)
+  await p.evaluate(()=>{
+    const u=game.player,e=game.heroes[5]
+    Object.assign(u,{x:50,y:48})
+    u.cd[0]=0
+    Object.assign(e,{x:56.4,y:48})
+    Object.assign(game.settings,{leadAim:true,groupAim:false})
+    e.observed={x:e.x,y:e.y,at:game.time,dx:0,dy:1,speed:14,life:e.life}
+    game.bot=(v,dt)=>{
+      if(v!==e)return
+      e.y+=14*dt
+      e.moving=true
+    }
+  })
+  await drag.down()
+  const lead=await step(0)
+  assert.match(lead.hint,/Hit in 0\.17s/)
+  assert.ok(lead.end.y>48)
+  await snap('lead')
+  await drag.move(48)
+  const manual=await step(0)
+  assert.match(manual.hint,/Dash only/)
+  assert.equal(manual.end.y,48)
+  assert.deepEqual(manual.labels,[])
+  await snap('manual')
+  await drag.move(0)
+  assert.deepEqual((await step(0)).end,lead.end)
+  await drag.up()
+  const last=await step(4)
+  assert.equal(last.hp,lead.hp)
+  assert.deepEqual(last.labels,lead.labels)
+  assert.match(last.hint,/Hit in 0\.03s/)
+  await snap('crossing')
+  const contact=await step(1)
+  assert.equal(lead.hp-contact.hp,240)
+  assert.equal((await step(1)).y,lead.end.y)
+  assert.equal(contact.occluded,undefined)
   assert.deepEqual(errors,[])
-  console.log(width,height,'Thunderblaze aim, miss, queue and impact')
+  console.log(width,height,'Thunderblaze aim, miss, queue, lead, drag override and impact')
   await p.close()
 }
 ;(async()=>{
