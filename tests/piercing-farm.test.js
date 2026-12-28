@@ -2174,3 +2174,28 @@ test('turning away gives the helmet its first target back, manual hover stays ex
   step(8)
   assert.equal(m.hp,36)
 })
+
+test('a hero can screen the second Volley arrow only if the first leaves them alive',()=>{
+  for(const defense of ['none','shield','destiny','expired']){
+    const {g,u,a,m,step,forecast}=scene()
+    a.ranks[2]=1
+    assert.ok(g.cast(a,2,{x:1,y:0}))
+    step(28)
+    const v=Object.assign(g.heroes[5],g.makeHero(hero(167),1,0),{
+      x:53,y:50,hp:1,ranks:[1,1,1],shield:defense==='none'?0:300,
+      shieldUntil:g.time+(defense==='shield'?1:.01)
+    })
+    if(defense==='destiny')v.weapons=new Set([1127])
+    const survive=defense==='destiny'||defense==='shield'
+    const state=()=>[g.seed,v.hp,v.shield,v.curtainReady,v.invulnerable,v.recall]
+    const before=state()
+    assert.equal(forecast().hp>0,survive,defense)
+    assert.equal(!!lastHitHint(g,m),survive)
+    assert.deepEqual(laneSpellContacts(g,u.team,10).get(m)?.map(h=>h.tick),survive?undefined:[5])
+    assert.deepEqual(state(),before)
+    step()
+    assert.equal(!!v.hp,survive)
+    step(4)
+    assert.equal(m.hp,survive?36:0)
+  }
+})

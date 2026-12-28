@@ -132,11 +132,29 @@ async function check(browser,width,height,canvas){
       if(process.env.CAPTURE)await page.screenshot({path:'.work/volley-smite-'+width+'.png'})
       await page.evaluate(()=>{v.hp=20})
       await cue('Volley KO · 0.20s',false)
-      await page.evaluate(()=>{v.hp=1630;step(5)})
-      await cue('Volley → Smite · 0.03s')
-      await page.evaluate(()=>step(1))
-      await cue('Smite now',false)
-      assert.ok(await page.evaluate(()=>v.hp>0&&v.hp<=1600&&!incoming.length))
+      if(width===320||width===844){
+        await page.evaluate(()=>{
+          v.hp=1630
+          window.blocker=Object.assign(g.heroes[5],{x:v.x-3,y:v.y})
+          step(1)
+        })
+        await cue('30 HP to Smite')
+        await page.evaluate(()=>{blocker.hp=1;step(1)})
+        await cue('Volley → Smite · 0.17s')
+        assert.ok(await page.evaluate(()=>blocker.hp===1&&v.hp===1630))
+        if(process.env.CAPTURE)await page.screenshot({path:'.work/volley-blocker-'+width+'.png'})
+        // The nearby KO grants 160 XP. Level 2 raises Smite to 1700
+        // before the next arrow reaches the monster.
+        await page.evaluate(()=>step(1))
+        await cue('Smite now',false)
+        assert.ok(await page.evaluate(()=>!blocker.hp&&u.level===2&&v.hp===1630&&!incoming.length))
+      }else{
+        await page.evaluate(()=>{v.hp=1630;step(5)})
+        await cue('Volley → Smite · 0.03s')
+        await page.evaluate(()=>step(1))
+        await cue('Smite now',false)
+        assert.ok(await page.evaluate(()=>v.hp>0&&v.hp<=1600&&!incoming.length))
+      }
       await up()
       await page.waitForFunction(()=>!v.hp&&!labels.length&&u.commonReady>g.time)
       assert.deepEqual(errors,[])

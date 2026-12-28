@@ -2055,3 +2055,36 @@ test('a distant Volley can kill but cannot promise Smite through a camp reset',(
     assert.equal(v.hp,hold?1586.8:v.max)
   }
 })
+
+test('a hero who falls to the first Volley arrow exposes the camp to the next one',()=>{
+  for(const shield of [0,500]){
+    const {g,u,v,step,cue}=castVolley()
+    step(3)
+    const front=Object.assign(g.heroes[5],g.makeHero(heroes.find(h=>h.id===167),1,0),{
+      x:v.x-3,y:v.y,hp:1,shield,shieldUntil:g.time+1,ranks:[1,1,1]
+    })
+    assert.equal(cue().text,shield?'30 HP to Smite':'Volley → Smite · 0.17s')
+    assert.equal(huntContacts(g,u,v,g.time+1).length,shield?0:1)
+    assert.deepEqual([front.hp,front.shield],[1,shield])
+    step(5)
+    assert.equal(!!front.hp,!!shield)
+    assert.equal(v.hp,shield?1630:1586.8)
+  }
+})
+
+test('simultaneous Burst arrows spend a hero shield only once before reaching the monster',()=>{
+  for(const shield of [0,60,500]){
+    const {g,u,v,step,cue}=castVolley({burst:true})
+    step()
+    const front=Object.assign(g.heroes[5],g.makeHero(heroes.find(h=>h.id===167),1,0),{
+      x:v.x-3,y:v.y,hp:1,shield,shieldUntil:g.time+1,ranks:[1,1,1]
+    })
+    const count=shield===500?0:shield?1:2
+    assert.equal(huntContacts(g,u,v,g.time+1).length,count)
+    const hint=cue()
+    assert.equal(hint.text,count?'Burst → Smite · 0.17s':'30 HP to Smite')
+    assert.deepEqual([front.hp,front.shield],[1,shield])
+    step(5)
+    assert.ok(Math.abs(v.hp-(hint.remaining??1630))<1e-7)
+  }
+})

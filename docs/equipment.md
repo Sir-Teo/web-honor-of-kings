@@ -238,7 +238,7 @@ The guide looks up to two seconds ahead. When Smite is already lethal, it checks
 
 **Fireballs → Smite** counts Angela’s five lanes after release. A hero can block individual lanes. The guide includes reduced damage from repeat hits and any Burning stacks still active at impact. **Cinders → Smite** tracks the orb to its first collision, then follows the drifting field as it pulses every half second. A monster can walk out of the field while its partner stays inside.
 
-**Volley → Smite** and **Burst → Smite** count visible arrows Garuda has already fired. Each arrow stops on the first target it hits. If the monster moves after the first hit, the guide follows it through the remaining arrows. **Volley KO** or **Burst KO** warns that the arrows could finish the camp before you release Smite.
+**Volley → Smite** and **Burst → Smite** count visible arrows Garuda has already fired. Each arrow stops on the first target it hits. If an arrow defeats a hero in front of the monster, later arrows can get through, even within the same Burst wave. The guide follows the monster as it moves. **Volley KO** or **Burst KO** warns that the arrows could finish the camp before you release Smite.
 
 **Beam → Smite** counts the remaining pulses of Angela’s Blazing Brilliance along the current beam. Burning stacks from Fireballs and Cinders increase later hits. The countdown updates as Angela turns or the monster moves. It clears when the channel stops or the camp resets. A bot keeps Smite available because Angela can turn away.
 

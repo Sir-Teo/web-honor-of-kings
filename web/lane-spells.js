@@ -1,3 +1,4 @@
+import {screenArrow} from './volley-impact.js'
 import {beamForecast,channeling} from './beam-forecast.js'
 import {releasedJudgment,judgmentZones,forecastJudgment} from './judgment-forecast.js'
 import {pendingThunder,thunderZones,thunderFlight} from './thunder-flight.js'
@@ -225,6 +226,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
       if(p.seen)return sweepFeather(frame,p,1/tickRate)
       const b=advanceArrow(frame,p,1/tickRate)
       if(!b)return p.left>1e-7
+      if(b.hero)screenArrow(g,p,b,frame.time)
       hit(p.u,b,p.damage,p.scatter?'burst':'volley')
       return false
     })

@@ -1,21 +1,16 @@
+import {arrowContact} from './volley-impact.js'
 import {shape,skillLockChange,burst} from './aim.js'
 import {garudaDamage,volleyArrow,advanceArrow,fearDuration,fleeDirection} from './garuda.js'
 import {volleyPattern,volleyCount,volleyTime,volleyDue,volleyRelease,volleyDirection,forwardArrow,
   scatterStart,scatterRelease,burstDirection,radialArrow} from './garuda-motion.js'
 import {advanceTime,tickRate,impactCountdown} from './match-clock.js'
 import {recastMode} from './recast.js'
-import {shroudGuardEnd} from './wukong.js'
 import {skillDelay} from './skill-buffer.js'
 import {walkStep} from './ground-steering.js'
 import {walkGround,flee} from './ground-motion.js'
 import {marchPreview} from './march-preview.js'
 import {projectileStride} from './stride.js'
 import {travel} from './nav.js'
-import {projectSequence} from './team-aid.js'
-import {farmHits} from './counter-contacts.js'
-import {shieldTotal} from './kits.js'
-import {curtainReady} from './weapons.js'
-import {sanctuaryReady} from './sanctuary.js'
 
 const dt=1/tickRate
 
@@ -96,65 +91,6 @@ function burstWindow(g,u,flash){
     power:v?.damage??scatter.power,ammo:v?v.left-extra:scatter.count,arrows,first,count:arrows.length+extra}
 }
 
-// At point-blank range an entire wave may collide on one tick. After
-// a repeat, evaluate identical contacts together. Consume only confirmed
-// hits, one at a time, so a KO still exposes the next blocker immediately.
-function arrowEvent(g,body,mark,hit,scatter){
-  const v=body.target,sequence=body.sequence??=[]
-  const repeat=scatter&&v.hero&&mark.hits.at(-1)?.at===hit.at
-  if(repeat){
-    if(!body.batch?.length||body.batch.at(-1).hit.at!==hit.at){
-      const extra=Array.from({length:12},()=>({...hit}))
-      body.batch=projectSequence(g,v,sequence.concat(extra)).slice(sequence.length).reverse()
-    }
-    const event=body.batch.pop()
-    if(!event)return
-    sequence.push(event.hit)
-    mark.hits.push(event.hit)
-    return event
-  }
-  sequence.push(hit)
-  mark.hits.push(hit)
-  const events=v.hero?projectSequence(g,v,sequence):farmHits(g,v,sequence)
-  const event=events.at(-1)
-  if(event?.hit===hit)return event
-}
-
-// Resolve on private bodies, in impact order. A defeated blocker no
-// longer intercepts the arrows behind it, even on the same tick.
-function contact(g,u,body,at,point,power,scatter){
-  const v=body.target
-  if(body.saved)return
-  const key=scatter?'radial':'mark'
-  const mark=body[key]??={target:v,at,point:{x:body.x,y:body.y},hits:[],count:0,remaining:v.hp,absorbed:0,loss:0}
-  if(!body.guardEnd&&v.shroud>at&&!(v.invulnerable>at))body.guardEnd=shroudGuardEnd(at)
-  if(v.teleportGuards||g.practice?.guard.has(v)){mark.protection='Guarded';return}
-  // Forward shots and Dread can spend protection before Burst arrives.
-  // Keep one defense timeline but bill damage only to the matching shot.
-  const hit={u,at,power,magic:true,spell:true,attackPoint:point}
-  const event=arrowEvent(g,body,mark,hit,scatter)
-  if(!event||event.blocked){
-    if(!mark.count)mark.protection??=event?.blocked||'Immune'
-    return
-  }
-  mark.count++
-  mark.loss+=event.hpLoss
-  mark.absorbed=Math.min(shieldTotal(v,g.time),mark.absorbed+Math.max(0,event.damage-event.hpLoss))
-  body.hp=mark.remaining=event.hp
-  body.recall=0
-  mark.protection=mark.loss?null:'Shielded'
-  if(!body.hp){
-    if(v.hero&&curtainReady(v,at)){
-      // The saved hero still screens the rest of the spread.
-      body.saved=true
-      body.hp=mark.remaining=1
-      mark.loss--
-      mark.protection='Destiny'
-    }else if(v.hero&&sanctuaryReady(v,at))mark.protection='Revive'
-    else mark.protection='KO'
-  }
-}
-
 function predict(g,hidden,plan,flash){
   const {player:u,input:i,time:t}=g
   const {start,direction,first,count,arrows,power,ammo=0}=plan
@@ -208,7 +144,7 @@ function predict(g,hidden,plan,flash){
     for(const p of arrows){
       const b=advanceArrow(frame,p,dt)
       if(b){
-        contact(g,u,b,at,point,p.damage??power,p.scatter)
+        arrowContact(g,u,b,at,point,p.damage??power,p.scatter)
         const m=b.kind==='minion'&&march?.copies.get(b.target)
         if(m)m.hp=b.hp
       }

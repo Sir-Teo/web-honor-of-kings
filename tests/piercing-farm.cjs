@@ -233,7 +233,16 @@ async function check(browser,width,height,id,variant){
   if(variant==='volley'){
     info=await step(1)
     assert.equal(info.flying,1)
-    assert.ok(await p.evaluate(()=>caster.hp===38))
+    assert.equal(info.desc,'Last hit ready · 54 gold')
+    // Both arrows stop at a healthy hero. Leave just enough HP for
+    // the first hit to expose the archer to the second arrow.
+    await p.evaluate(()=>{window.blocker=Object.assign(game.heroes[5],{x:50,y:49})})
+    const blocked=await step(1)
+    assert.equal(blocked.white,2)
+    assert.equal(blocked.desc,'Last hit ready · 63 gold')
+    await p.evaluate(()=>{blocker.hp=1})
+    info=await step(1)
+    assert.ok(await p.evaluate(()=>caster.hp===38&&blocker.hp===1))
   }else if(variant==='beam'){
     assert.ok(await p.evaluate(()=>caster.hp===38&&ally.beam>game.time))
   }else if(wukong||arthur||melee){

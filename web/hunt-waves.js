@@ -1,3 +1,4 @@
+import {screenArrow} from './volley-impact.js'
 import {releasedArrow,arrowRadius,advanceArrow} from './garuda.js'
 import {beamForecast,channeling} from './beam-forecast.js'
 import {judgmentZones,forecastJudgment} from './judgment-forecast.js'
@@ -176,7 +177,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
   // A soldier or a cub can intercept the first leg and carry a
   // reduced repeat back to the chosen monster. Use the same visit
   // history, lock and leftover travel time as a live Earworm.
-  if(notes.length)for(const [e,b] of bodies)b.original=e
+  if(notes.length||arrows.length)for(const [e,b] of bodies)b.original=e
   const chain=notes.length?noteFlight(g,notes,bodies,sim,(a,m,power,kind,{stun,repeat,bounce}={})=>{
     const at=sim.time
     if(m.invulnerable>at||!m.hp)return false
@@ -244,6 +245,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
     const m=advanceArrow(arrowFrame,p,dt)
     if(!m)return p.left>1e-7
     const a=p.u,at=sim.time
+    if(m.hero)screenArrow(g,p,m,at)
     if(m.invulnerable>at)return false
     const landed=spellLands(m,a,0,at)
     if(m===target){
