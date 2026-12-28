@@ -119,16 +119,14 @@ export function forecastDamage(g,v,u,hp,{between,defender=v,at,delay=0}={}){
   // Keep a local running balance. The first contact can put the target
   // below half HP for Siege Breaker and add a Tempest stack before the
   // weapon damage or remaining hits. Never modify a live unit to preview.
-  // Item cooldowns and charged weapons resolve on the first hit.
-  // Keep the hero's attack pattern and swing choice at windup.
-  const gearTime=at?advanceTime(t,(at[0]+delay)/tickRate):t
-  let damage=0,tempest=tempestStacks(u,gearTime),index=0
+  const timeAt=i=>at?advanceTime(t,(at[i]+delay)/tickRate):t
+  let damage=0,tempest=tempestStacks(u,timeAt(0)),index=0
   attackParts(g,u,v,hp,(power,magic,secondary,pure)=>{
     if(!power)return
     if(pure){damage+=power;return}
     const adjusted=adjustedDamage(g,u,v,power,hp-damage,tempest)
     // Captivate and Prison can expire between consecutive icicles.
-    const time=(magic||u.hero.id===152)&&at?advanceTime(t,(at[index]+delay)/tickRate):t
+    const time=timeAt(index)
     damage+=(adjusted+frozenBonus(u,defender,time))*defenseMultiplier(u,defender,time,magic,secondary)
   },i=>{
     index=i
@@ -140,28 +138,28 @@ export function forecastDamage(g,v,u,hp,{between,defender=v,at,delay=0}={}){
     if(incoming>=remaining){hp=0;return false}
     hp-=incoming
     return true
-  },()=>{tempest=gainTempest(tempest)},{gearTime})
+  },()=>{tempest=gainTempest(tempest)},{timeAt})
   return {hp,damage}
 }
 
 // A single contact can deliver several damage components. Keep their
 // order identical for last hits and the reflection forecast.
-export function attackParts(g,u,v,hp,apply,begin,gain,{weapon=true,powerOverride,gearTime=g.time}={}){
+export function attackParts(g,u,v,hp,apply,begin,gain,{weapon=true,powerOverride,timeAt,spent=weapon?{}:null}={}){
   const t=g.time,id=u.hero.id
   // Strafe rolls its weapon once. Devara's enhanced ranged strike
   // bypasses both primary hooks and the on-hit weapon roll.
   const primary=!(id===112&&barrageReady(u,t)||id===537&&u.thunderHit>t&&!structure(v)&&!inPunchRange(u,v,t))
-  let contact=0,first=true
+  let contact=0
   const hit=(power,magic=false,secondary=false,arrows)=>{
-    if(!begin(contact++))return
+    const i=contact++
+    if(!begin(i))return
     if(secondary)return apply(power,magic,true)
     apply(power,magic,false,id===123&&u.enchant>t,primary?'basic':'strafe')
     if(primary&&u.weapons?.has(1159))gain()
     // A bow burst resolves its three shafts before its single item trigger.
     if(arrows)for(let i=1;i<arrows.length;i++)apply(arrows[i].damage,false,true,false,'shaft')
-    if(!first)return
-    first=false
-    if(weapon&&hasWeaponEffects(u)){
+    const gearTime=timeAt?timeAt(i):t
+    if(!i&&weapon&&hasWeaponEffects(u)){
       const w=weaponDamage(u,v,gearTime)
       apply(w.scar,false,true)
       apply(w.physical-w.scar,false,true)
@@ -170,13 +168,21 @@ export function attackParts(g,u,v,hp,apply,begin,gain,{weapon=true,powerOverride
       apply(w.spark-w.chain,true,true)
       apply(w.chain,true,true)
     }
-    if(primary&&weapon){
-      apply(dragonDamage(u,v,gearTime),false,true)
-      apply(frostbiteDamage(u,gearTime),false,true)
-      apply(frozenBreathDamage(u,gearTime),true,true)
-      // Overcharge and Storm and Stress also count as skill hits.
-      if(id===114&&u.slam>t||id===117&&u.hammer>t)apply(echoDamage(u,gearTime),true,true)
+    // A weapon roll is shared by the swing. Frostbite and Dragon’s
+    // Rage check each primary hit, including later icicles and spears.
+    if(!primary||!spent)return
+    const pool=v.buff||v.kind==='minion'?'farm':'divine'
+    if(!spent[pool]){
+      const amount=dragonDamage(u,v,gearTime)
+      if(amount){spent[pool]=true;apply(amount,false,true)}
     }
+    if(!spent.frost){
+      const physical=frostbiteDamage(u,gearTime)
+      const amount=physical||frozenBreathDamage(u,gearTime)
+      if(amount){spent.frost=true;apply(amount,!physical,true)}
+    }
+    // Overcharge and Storm and Stress also count as skill hits.
+    if(!i&&(id===114&&u.slam>t||id===117&&u.hammer>t))apply(echoDamage(u,gearTime),true,true)
   }
   if(powerOverride!=null)hit(powerOverride)
   else prediction(g,v,u,t,id,hit,apply,hp)

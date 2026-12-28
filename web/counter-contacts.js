@@ -10,7 +10,7 @@ import {gainTempest,tempestStacks} from './item-effects.js'
 import {attackRate} from './attack-speed.js'
 import {impactTime} from './match-clock.js'
 import {volleyImpact} from './ranged.js'
-import {attackParts,strike,basePower,adjustedDamage} from './strikes.js'
+import {attackParts,basicBlocked,strike,basePower,adjustedDamage} from './strikes.js'
 import {projectSequence} from './team-aid.js'
 import {defenseMultiplier} from './mitigation.js'
 import {bossMultiplier} from './river-rewards.js'
@@ -88,6 +88,8 @@ export function attackHits(g,u,v,d,include){
     targets.get(target).push(hit)
   }
   let tempest=tempestStacks(u,contacts[0]?.at[0]??t)
+  // Spear passes visit the group in contact order across separate calls.
+  const spear=plan?.kind==='spear'?{}:undefined
   for(const contact of contacts){
     const {target,at:times}=contact
     if(target.kind==='tower'||target.kind==='base')continue
@@ -100,6 +102,7 @@ export function attackHits(g,u,v,d,include){
       continue
     }
     if(contact.slam&&target.shroud>at)continue
+    const spent=spear&&!basicBlocked(u,target,at)&&!g.practice?.guard.has(target)?spear:undefined
     attackParts(g,u,target,target.hp,(power,magic,secondary,pure,part)=>{
       if(!power)return
       if(part&&u.hero.id===123)pure=u.enchant>at
@@ -114,7 +117,9 @@ export function attackHits(g,u,v,d,include){
     },i=>{
       at=times[i]
       return at!=null
-    },()=>{tempest=gainTempest(tempest)},{weapon:contact===roll,powerOverride:contact.power,gearTime:times[0]})
+    },()=>{tempest=gainTempest(tempest)},{
+      weapon:contact===roll,powerOverride:contact.power,timeAt:i=>times[i],spent
+    })
     if(contact===roll&&spreadsOnHit(u,t))splashes(g,u,contact,tempest,add,include)
   }
   if(volley(u,t)){

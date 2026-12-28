@@ -603,3 +603,48 @@ test('Wildfire forecasts include attack speed up to launch, then a fixed wave sp
     }
   }
 })
+
+test('later icicles and spear passes spend each ready item once, independently of the weapon roll',()=>{
+  for(const [id,buffs] of bursts.filter(([id])=>id===152||id===538)){
+    for(const item of [1128,1234,1534,1728])for(const window of ['second','last','miss']){
+      const {g,u,m,d}=setup(id)
+      u.gold=5000
+      assert.ok(purchase(u,indexOf(item)))
+      Object.assign(u,buffs)
+      const {at}=laneContacts(g,u,m,d)
+      const ready=(window==='second'?at[1]:at.at(-1)+Number(window==='miss'))/tickRate
+      if(item===1728)Object.assign(u,{excaliburStacks:2,excaliburUntil:5,excaliburReady:ready})
+      else if(item===1534)u.blowReady=ready
+      else u.frostbiteReady=ready
+      const base=lastHitDamage(g,m)
+      const {damage}=laneForecast(g,u,m,d)
+      const {targets}=attackHits(g,u,m,d,()=>true)
+      const projected=farmHits(g,m,targets.get(m)).reduce((sum,e)=>sum+e.damage,0)
+      const name=[id,u.stacks,item,window].join(' ')
+      assert.equal(damage>base,item!==1728&&window!=='miss',name)
+      assert.ok(Math.abs(projected-damage)<1e-6,name)
+      g.attack(u,m)
+      for(let i=0;i<=at.at(-1);i++)g.tick(1/tickRate)
+      assert.ok(Math.abs(m.max-m.hp-damage)<1e-6,name)
+    }
+  }
+})
+
+test('one Frostbite is shared across a group caught by the second spear pass',()=>{
+  const {g,u,m,d,minion}=setup(538)
+  const other=minion()
+  u.gold=5000
+  assert.ok(purchase(u,indexOf(1128)))
+  Object.assign(u,{stacks:1,willUntil:5})
+  const {at}=laneContacts(g,u,m,d)
+  u.frostbiteReady=at[1]/tickRate
+  const {targets}=attackHits(g,u,other,d,()=>true)
+  const expected=[m,other].map(v=>{
+    const hits=targets.get(v)
+    return farmHits(g,v,hits).reduce((sum,e)=>sum+e.damage,0)
+  })
+  assert.ok(expected[0]>expected[1])
+  g.attack(u,other)
+  for(let i=0;i<=at.at(-1);i++)g.tick(1/tickRate)
+  for(const [i,v] of [m,other].entries())assert.ok(Math.abs(v.max-v.hp-expected[i])<1e-6)
+})
