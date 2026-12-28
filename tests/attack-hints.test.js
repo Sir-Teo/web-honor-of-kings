@@ -369,3 +369,24 @@ test('the jungle share changes between a projectile and its queued item hit, but
     assert.equal(g.fx.find(f=>f.lastHit)?.text,'+'+gold+'g',name)
   }
 })
+
+test('recovery dims a doomed bar and counts down for the surviving soldier before a tap can queue',()=>{
+  const {g,u,m,creep,guide,press}=lane(169)
+  const other=creep(65)
+  const ally=g.heroes.find(a=>a.team===0&&a.hero.id===142)
+  Object.assign(ally,{x:49,y:50,weapons:new Set([1128])})
+  u.next=.7
+  g.hurt(ally,m,1)
+  assert.ok(m.hp>0)
+  assert.equal(lastHitHint(g,m),false)
+  assert.equal(lastHitHint(g,other),true)
+  assert.ok(g.auxiliaryTarget('minion')===other)
+  assert.deepEqual(guide(),{wait:'0.6s'})
+  g.input.hover=m
+  assert.equal(guide(),undefined)
+  g.input.hover=null
+  press()
+  assert.ok(!g.input.bufferedAttack)
+  assert.equal(m.hp,0)
+  assert.equal(other.hp,65)
+})

@@ -2606,3 +2606,32 @@ if(process.env.STRIKE_SWEEP==='1')test('Strike follows each soldier through the 
   }
   assert.equal(checked,600)
 })
+
+test('a queued item hit removes a Time Bomb carrier before the next projectile pass',()=>{
+  const {g,a,u,m,other,step}=scene(118)
+  m.hp=3000
+  other.x=55
+  assert.ok(g.cast(a,0,forwardCast))
+  step(16)
+  const bomb=m.bomb
+  assert.ok(bomb)
+  const ally=g.heroes.find(e=>e.team===u.team&&e.hero.id===142)
+  Object.assign(ally,{x:m.x-4,y:m.y,weapons:new Set([1128])})
+  g.attack(ally,m)
+  const shot=g.shots.find(s=>s.u===ally)
+  m.hp=shot.damage
+  for(let n=0;n<16&&shot.launch;n++)step()
+  const [burst]=laneSpellContacts(g,u.team,15).get(other)
+  assert.equal(burst.kind,'fuse')
+  assert.equal(burst.power,575)
+  assert.equal(m.bomb,bomb)
+  assert.equal(lastHitHint(g,other),false)
+  step(burst.tick-1)
+  assert.ok(m.hp>0&&m.hp<80&&!g.shots.includes(shot))
+  assert.equal(other.hp,60)
+  assert.equal(laneSpellContacts(g,u.team,1).get(other)[0].tick,1)
+  assert.equal(lastHitHint(g,other),false)
+  step()
+  assert.equal(m.hp,0)
+  assert.equal(other.hp,0)
+})

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
-import {purchase,indexOf} from '../web/equipment.js'
+import {purchase,indexOf,sell} from '../web/equipment.js'
 import {attackHits,farmHits} from '../web/counter-contacts.js'
 import {armSword} from '../web/weapons.js'
 import {advanceLaneShots,shotSchedule} from '../web/lane-projectiles.js'
@@ -896,5 +896,123 @@ test('released icicles share one weapon hit in both the helmet and the intercept
     assert.equal(m.hp,m.max)
     for(let i=0;i<20;i++)g.tick(1/tickRate)
     assert.ok(Math.abs(m.hp-hp)<1e-6,state+' predicted '+hp+' actual '+m.hp)
+  }
+})
+
+test('the helmet tracks delayed equipment damage from release through the last queued tick',()=>{
+  for(const item of [1128,1234,1534])for(const kill of [true,false]){
+    const {g,u,m,d,minion}=setup(109)
+    const ally=g.heroes.slice(1,5).find(a=>a.hero.id===169)
+    Object.assign(ally,{x:m.x-5,y:m.y,gold:5000})
+    assert.ok(purchase(ally,indexOf(item)))
+    Object.assign(m.baseDefense,{resist:420})
+    const expected=lastHitDamage(g,m,ally)
+    g.attack(ally,m)
+    const shot=g.shots.find(s=>s.u===ally)
+    const other=minion()
+    m.hp=expected+(kill?-1:1)
+    other.hp=m.hp+1
+    const chosen=kill?other:m
+    u.atk=800
+    assert.ok(g.auxiliaryTarget('minion')===m)
+    for(let i=0;i<20&&shot.launch;i++)g.tick(1/tickRate)
+    const read=()=>{
+      const projected=laneForecast(g,u,m,d)
+      assert.ok(Math.abs(projected.hp-(kill?-1:1))<1e-6,item+' projected '+projected.hp)
+      assert.equal(lastHitHint(g,m),!kill)
+      assert.ok(g.auxiliaryTarget('minion')===chosen)
+      assert.ok(lanePlan(g,u,m).target===chosen)
+      g.input.attackMode='minion'
+      assert.ok(g.attackTarget()===chosen)
+    }
+    const before=m.hp
+    read()
+    assert.equal(m.hp,before)
+    assert.equal(ally.blowReady,undefined)
+    assert.equal(ally.frostbiteReady,undefined)
+    for(let i=0;i<20&&m.hp===before;i++)g.tick(1/tickRate)
+    assert.ok(m.hp>0&&m.hp<before)
+    // The arrow is gone. The follow-up is committed but has not landed.
+    assert.ok(!g.shots.includes(shot))
+    const queued=m.hp
+    read()
+    assert.equal(m.hp,queued)
+    g.tick(1/tickRate)
+    assert.ok(Math.abs(m.hp-(kill?0:1))<1e-6)
+  }
+})
+
+test('a charged item keeps the committed amount after a sale but never follows either unit into a new life',()=>{
+  for(const change of ['sale','source','target','teleport','retired']){
+    const {g,u,m,d}=setup(109)
+    const ally=g.heroes[1]
+    ally.gold=5000
+    assert.ok(purchase(ally,indexOf(1534)))
+    Object.assign(ally,{x:52,y:50,hp:1000})
+    g.hurt(ally,m,1)
+    const damage=ally.max*.07*defenseMultiplier(ally,m,g.time,false,true)
+    if(change==='sale')assert.ok(sell(ally,0))
+    if(change==='source')ally.life++
+    if(change==='target')m.life++
+    if(change==='retired')ally.retired=true
+    if(change==='teleport')m.teleportGuards=1
+    const before=ally.hp,expected=m.hp-(change==='sale'?damage:0)
+    const first=laneForecast(g,u,m,d)
+    assert.deepEqual(laneForecast(g,u,m,d),first)
+    assert.equal(ally.hp,before)
+    assert.ok(Math.abs(first.hp-expected)<1e-6,change)
+    g.tick(1/tickRate)
+    assert.ok(Math.abs(m.hp-expected)<1e-6,change)
+    if(change==='sale')assert.ok(Math.abs(ally.hp-before-damage/2)<1e-6)
+  }
+})
+
+test('a released attack and the next attack cannot both collect the same cooldown',()=>{
+  for(const item of [1128,1234,1534]){
+    const {g,u,m,d}=setup(169)
+    u.gold=5000
+    assert.ok(purchase(u,indexOf(item)))
+    g.attack(u,m)
+    const shot=g.shots.find(s=>s.u===u)
+    for(let i=0;shot.launch&&i<20;i++)g.tick(1/tickRate)
+    const {hp,damage}=laneForecast(g,u,m,d)
+    assert.ok(m.hp-hp>damage)
+    for(let i=0;i<30;i++)g.tick(1/tickRate)
+    assert.ok(Math.abs(m.hp-hp)<1e-6)
+    g.attack(u,m)
+    for(let i=0;i<24;i++)g.tick(1/tickRate)
+    assert.ok(Math.abs(m.hp-hp+damage)<1e-6,item)
+  }
+})
+
+test('a cooldown that ends between released icicles activates only once, even with the weapon roll spent',()=>{
+  for(const item of [1128,1234,1534]){
+    const {g,u,m,d}=setup(109)
+    const ally=g.makeHero(heroes.find(h=>h.id===152),0,1)
+    Object.assign(ally,{x:m.x-7,y:m.y,hits:2,gold:5000})
+    g.heroes.push(ally)
+    g.units.push(ally)
+    assert.ok(purchase(ally,indexOf(item)))
+    assert.ok(purchase(ally,indexOf(1155)))
+    const key=item===1534?'blowReady':'frostbiteReady'
+    const {at}=laneContacts(g,ally,m,7)
+    ally[key]=at[1]/tickRate
+    g.attack(ally,m)
+    for(let i=0;i<=at[0];i++)g.tick(1/tickRate)
+    assert.equal(ally[key],at[1]/tickRate)
+    const shots=g.shots.filter(s=>s.u===ally)
+    assert.equal(shots.length,2)
+    assert.ok(shots.every(s=>!s.launch&&s.roll.used))
+    const before=m.hp
+    const {hp}=laneForecast(g,u,m,d)
+    const body={...m}
+    const schedule=shotSchedule(g,u.team,new Map([[m,body]]))
+    for(let i=1;i<=12;i++)advanceLaneShots(g,schedule,i,g.time+i/tickRate)
+    assert.ok(Math.abs(body.hp-hp)<1e-6)
+    assert.equal(m.hp,before)
+    assert.equal(ally[key],at[1]/tickRate)
+    for(let i=0;i<12;i++)g.tick(1/tickRate)
+    assert.ok(Math.abs(m.hp-hp)<1e-6,item+' predicted '+hp+' actual '+m.hp)
+    assert.ok(ally[key]>g.time)
   }
 })

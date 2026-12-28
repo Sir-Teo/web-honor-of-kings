@@ -6,7 +6,7 @@ import {releasedArrow,arrowRadius,advanceArrow} from './garuda.js'
 import {beamForecast,channeling} from './beam-forecast.js'
 import {judgmentZones,forecastJudgment} from './judgment-forecast.js'
 import {noteZones,noteFlight} from './lane-notes.js'
-import {shotSchedule,advanceLaneShots} from './lane-projectiles.js'
+import {shotSchedule,advanceLaneItems,advanceLaneShots} from './lane-projectiles.js'
 import {timeZones,timeFlight} from './lane-time.js'
 import {minionSpellDamage} from './strikes.js'
 import {campQiao,qiaoFlight} from './qiao-forecast.js'
@@ -107,8 +107,8 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
   }
   // Only released, visible shots can remove a soldier before interception
   // or detonate a bomb on that soldier before its fuse runs out.
-  const schedule=relays&&g.shots.length?shotSchedule(g,u.team,bodies,s=>
-    s.u.windup!==s&&!s.launch&&(!s.roll||s.roll.used)&&inSight(g,s,u.team,u)):new Map()
+  const schedule=relays&&(g.shots.length||g.queue.length)?shotSchedule(g,u.team,bodies,s=>
+    s.u.windup!==s&&!s.launch&&inSight(g,s,u.team,u)):new Map()
   if(plan){
     thunder=thunderFlight(g,plan,sim,bodies,(a,b,power,kind,{seq,echo,magic=true,basic,order})=>{
       if(relays&&b!==target)damageOther(a,b,power,seq==null?'wave':'timeShot',a,magic)
@@ -285,6 +285,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
     sim.time=advanceTime(g.time,n*dt)
     if(sim.time>horizon+1e-8)break
     if(march&&n>1)march.step(n-1)
+    if(schedule.size)advanceLaneItems(sim,schedule,sim.time,clock)
     thunder?.queued()
     clock?.fuses()
     beam?.advance(sim,beamHit)

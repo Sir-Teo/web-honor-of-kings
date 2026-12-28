@@ -52,7 +52,7 @@ export function strikeReach(g,m,lead,start,at,end,pushes,steer){
   if(!body)return
   // Already airborne shots resolve before a newly queued sword hit,
   // even on the same tick. The primary has its own HP timeline.
-  const shots=group&&g.shots.length&&shotSchedule(g,u.team,scene.copies,s=>s.v!==m)
+  const shots=group&&(g.shots.length||g.queue.length)&&shotSchedule(g,u.team,scene.copies,null,m)
   const path=[]
   function step(i,p){
     if(walker&&p){walker.x=p.x;walker.y=p.y}

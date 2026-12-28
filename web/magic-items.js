@@ -1,3 +1,4 @@
+import {queueItemHit} from './item-effects.js'
 import {advanceTime} from './match-clock.js'
 import {restore,applyImperil} from './kits.js'
 import {controlDuration} from './boots.js'
@@ -109,7 +110,7 @@ export function magicHit(g,u,v,cause){
     const amount=frozenBreathDamage(u,t)
     if(amount){
       u.frostbiteReady=advanceTime(t,3)
-      g.later(u,0,()=>{if(v.hp&&v.life===life)hit(v,amount,'Frostbite')})
+      queueItemHit(g,u,v,amount,true,'Frostbite')
     }
   }
   if(!skill)return

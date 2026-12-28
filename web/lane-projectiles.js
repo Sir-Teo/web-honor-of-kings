@@ -4,7 +4,7 @@ import {tapPosition} from './attack-reach.js'
 import {marchPreview,followShot} from './march-preview.js'
 import {chill} from './zhaojun.js'
 import {frozenBonus} from './common.js'
-import {adjustedDamage,weaponParts} from './strikes.js'
+import {adjustedDamage,itemBonuses,weaponParts} from './strikes.js'
 import {defenseMultiplier} from './mitigation.js'
 import {towerHitScale} from './structures.js'
 import {homingWait} from './projectiles.js'
@@ -133,25 +133,72 @@ export function releasedWeapon(a,m,at,roll,spent,apply){
   },roll.master)
 }
 
+export function queuedItem(job,team){
+  const hit=job.fn.laneItem,a=job.u
+  if(hit&&a.team===team&&!a.retired&&job.life===a.life&&hit.target.life===hit.life&&hit.target.hp)return hit
+}
+
+export const hasLaneItems=a=>a.defenseItems?.has(1534)||a.weapons?.has(1128)||a.magicItems?.has(1234)
+
+// A later icicle can find Frostbite ready even after the single weapon
+// roll is spent. Reserve each bonus at the earliest eligible contact.
+export function releasedItems(a,m,at,owners,add){
+  let spent=owners.get(a)
+  if(!spent)owners.set(a,spent={})
+  itemBonuses(a,m,at,spent,(power,magic,pool)=>{
+    const tempest=a.weapons?.has(1159)?gainTempest(tempestStacks(a,at)):undefined
+    add({power,magic,pool,tempest,secondary:true})
+  })
+}
+
 // A shot at another soldier can clear an interceptor or trigger a blast.
 // Never return its damage to the HUD a second time.
-export function shotSchedule(g,team,bodies,eligible){
+export function shotSchedule(g,team,bodies,eligible,exclude){
   const schedule=new Map()
-  let spent
+  let spent,owners
+  for(const job of g.queue){
+    const item=queuedItem(job,team),m=item?.target
+    if(!m||m===exclude||!bodies.has(m)||m.teleportGuards||g.practice?.guard.has(m))continue
+    scheduleItem(schedule,job.u,m,bodies.get(m),item)
+  }
   for(const [seq,s] of g.shots.entries()){
     const a=s.u,m=s.v
-    if(s.thunder||s.done||s.meleeAt!=null||a.team!==team||a.retired||s.life!==m.life||m.kind!=='minion'||
+    if(m===exclude||s.thunder||s.done||s.meleeAt!=null||a.team!==team||a.retired||s.life!==m.life||m.kind!=='minion'||
       !bodies.has(m)||m.teleportGuards||g.practice?.guard.has(m)||m.untargetableUntil>g.time+1/tickRate||
       eligible&&!eligible(s))continue
     if(!committed(s))continue
     const b=bodies.get(m)
     if(!schedule.has(1))schedule.set(1,[])
-    schedule.get(1).push({seq,s,b,source:g,follow:followShot(s,b),spent:s.roll&&(spent??=new Set())})
+    const items=a.hero&&!s.secondary&&hasLaneItems(a)
+    schedule.get(1).push({seq,s,b,source:g,follow:followShot(s,b),
+      spent:s.roll&&(spent??=new Set()),owners:items&&(owners??=new Map())})
   }
   return schedule
 }
 
+// The live queue runs once before projectile motion. A hit from the
+// shot pass always goes into the next batch, including a bomb trigger.
+function scheduleItem(schedule,a,m,b,item){
+  if(!schedule.has('items'))schedule.set('items',[])
+  schedule.get('items').push({a,m,b,item})
+}
+
+export function advanceLaneItems(g,schedule,at,clock){
+  const items=schedule.get('items')
+  if(!items)return
+  schedule.delete('items')
+  for(const {a,m,b,item} of items){
+    const {magic,power,tempest}=item
+    if(!b.hp||b.invulnerable>at||!magic&&b.immune>at)continue
+    const damage=adjustedDamage({time:at,paths:g.paths},a,m,power,b.hp,tempest)+frozenBonus(a,b,at)
+    b.hp=Math.max(0,b.hp-damage*defenseMultiplier(a,b,at,magic,true))
+    if(!b.hp)clock?.explode(b,'fuse')
+  }
+}
+
 export function advanceLaneShots(g,schedule,tick,at,clock){
+  // Standalone sword and bystander checks have no separate spell pass.
+  advanceLaneItems(g,schedule,at,clock)
   const due=schedule.get(tick)
   if(!due)return
   schedule.delete(tick)
@@ -166,8 +213,10 @@ export function advanceLaneShots(g,schedule,tick,at,clock){
     }else if(result==='hit'){
       const {s,b}=entry
       shotDamage(entry.source,s,tick,(_,power,options)=>{
-        if(land(s.u,s.v,b,power,options)&&options.roll&&b.hp)
-          releasedWeapon(s.u,s.v,at,options.roll,entry.spent,(power,magic,tempest)=>
+        if(!land(s.u,s.v,b,power,options)||!b.hp)return
+        if(entry.owners&&!options.secondary)
+          releasedItems(s.u,s.v,at,entry.owners,item=>scheduleItem(schedule,s.u,s.v,b,item))
+        if(options.roll)releasedWeapon(s.u,s.v,at,options.roll,entry.spent,(power,magic,tempest)=>
             land(s.u,s.v,b,power,{magic,secondary:true,tempest}))
       })
     }

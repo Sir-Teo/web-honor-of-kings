@@ -2509,3 +2509,30 @@ if(process.env.STRIKE_SWEEP==='1')test('Smite forecasts match Strike across both
   }
   assert.ok(checks>1000)
 })
+
+test('Smite keeps a carrier explosion on the same tick as a delayed allied Frostbite',()=>{
+  const {g,u,a,v,step,cue}=sunBinCast(0,{hp:1850})
+  const m=g.add(1,'minion',{x:v.x-2,y:v.y},500,0,1)
+  step(16)
+  assert.ok(m.bomb)
+  const ally=Object.assign(g.heroes[2],g.makeHero(heroes.find(h=>h.id===169),u.team,2),
+    {x:a.x,y:a.y,gold:5000})
+  assert.ok(purchase(ally,indexOf(1128)))
+  g.attack(ally,m)
+  const shot=g.shots.find(s=>s.u===ally)
+  m.hp=shot.damage+10
+  assert.equal(cue().text,'250 HP to Smite')
+  for(let n=0;n<12&&shot.launch;n++)step()
+  assert.ok(!shot.launch)
+  const hint=cue()
+  assert.equal(hint.reason,'Bomb burst → Smite')
+  assert.ok(!shot.roll.used)
+  assert.equal(hint.remaining,1390)
+  step(Math.round((hint.at-g.time)*30)-1)
+  assert.ok(m.hp>0&&m.hp<20&&shot.roll.used)
+  assert.equal(v.hp,1850)
+  assert.equal(cue().at,hint.at)
+  step()
+  assert.equal(m.hp,0)
+  assert.equal(v.hp,hint.remaining)
+})

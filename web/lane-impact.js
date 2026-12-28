@@ -18,7 +18,7 @@ import {pendingBlades,bladeContacts} from './kaizer-farm.js'
 import {isolatedMultiplier} from './kaizer.js'
 import {followContact} from './kaizer-motion.js'
 import {chargeContact} from './arthur-timing.js'
-import {directShot,releasedWeapon,waveFlight} from './lane-projectiles.js'
+import {directShot,hasLaneItems,queuedItem,releasedItems,releasedWeapon,waveFlight} from './lane-projectiles.js'
 import {attackBuffer,attackTapWindow,attackRate,basicDeadline,basicReady} from './attack-speed.js'
 import {rangedTiming,rangedImpact,icicles,yuImpact} from './ranged.js'
 import {structure} from './melee-area.js'
@@ -149,10 +149,15 @@ function project(g,u,m,at,shots,delay,windup=g,hits){
   // such as Kaizer's isolation must still recognize the original unit.
   const defender=shots.some(s=>s.spell||s.freezeEnd)?Object.create(m):m
   let index=0,spent
+  const ownItems=shots.some(s=>s.pool&&s.a===u)?{}:undefined
   function incoming(i,hp){
     let total=0
     while(index<shots.length&&shots[index].tick<=at[i]+delay){
-      const {a,power,scale,tempest,magic,time,spell,point,advance,pure,freezeEnd,mark,rocketRank,roll}=shots[index++]
+      const {a,power,scale,tempest,magic,time,spell,point,advance,pure,freezeEnd,mark,rocketRank,roll,pool}=shots[index++]
+      if(pool&&a===u){
+        if(ownItems[pool])continue
+        ownItems[pool]=true
+      }
       if(pure){total+=power;continue}
       // Check the live 15% threshold after earlier allied fire and any
       // previous hits in our own burst. Executions bypass armor.
@@ -184,7 +189,7 @@ function project(g,u,m,at,shots,delay,windup=g,hits){
     return total
   }
   const hp=m.hp-incoming(0,m.hp)
-  return laneDamage(windup,u,m,hp,{between:incoming,defender,at,delay,hits})
+  return laneDamage(windup,u,m,hp,{between:incoming,defender,at,delay,hits,spent:ownItems})
 }
 
 const trackedSwing=s=>s.meleeAt!=null&&s.u.hero!=null
@@ -212,7 +217,7 @@ export function laneForecast(g,u,m,d,start=0,previews,lead){
     windup.time=advanceTime(g.time,start/tickRate)
     windup.tickStart=windup.time-1/tickRate
   }
-  let contacts,shots,sword,flight
+  let contacts,shots,sword,flight,triggers
   const spear=lead!=null&&start<=tickRate&&u===g.player&&u.hero.id===538&&spearCount(u,windup.time)
   if(spear&&m.lane!=null&&(m.speed>0||m.squad||m.vanguard||g.input.move.x||g.input.move.y||lead&&g.input.flick)){
     const prediction=spearFarm(g,u,m,start,lead)
@@ -245,7 +250,7 @@ export function laneForecast(g,u,m,d,start=0,previews,lead){
     }
     return hit
   }
-  function record(a,n,order,power,{magic=false,secondary=false,tempest,spell,point,advance,pure,freezeEnd,mark,rocketRank,roll,seq=0}={}){
+  function record(a,n,order,power,{magic=false,secondary=false,tempest,spell,point,advance,pure,freezeEnd,mark,rocketRank,roll,pool,seq=0}={}){
     contacts??=laneContacts(windup,u,m,d)
     if(!contacts)return
     const tick=n+Number(order>phase(u,contacts))-start
@@ -259,7 +264,8 @@ export function laneForecast(g,u,m,d,start=0,previews,lead){
     else if(a.kind==='tower')scale=towerHitScale(m)
     else if(a.kind!=='base'&&!magic&&!pure)scale=defenseMultiplier(a,m,at,false,secondary)
     shots??=[]
-    shots.push({tick,n,order,seq,a,power,scale,tempest,magic,time:at,spell,point,advance,pure,freezeEnd,mark,rocketRank,roll})
+    shots.push({tick,n,order,seq,a,power,scale,tempest,magic,time:at,spell,point,advance,pure,freezeEnd,mark,rocketRank,roll,pool})
+    return true
   }
   function swing(s,seq){
     laneSwing(g,m,s,hit=>record(s.u,ticks(hit.at-g.time),homing,hit.power,{
@@ -283,9 +289,22 @@ export function laneForecast(g,u,m,d,start=0,previews,lead){
       continue
     }
     if(s.v!==m||s.thunder)continue
-    directShot(g,s,(n,power,options)=>record(a,n,homing,power,{...options,seq}),flight?.arrival)
+    directShot(g,s,(n,power,options)=>{
+      if(record(a,n,homing,power,{...options,seq})&&!options.secondary&&a.hero&&hasLaneItems(a))
+        (triggers??=[]).push({a,n,seq})
+    },flight?.arrival)
+  }
+  if(triggers){
+    const owners=new Map()
+    for(const {a,n,seq} of triggers.sort((x,y)=>x.n-y.n||x.seq-y.seq)){
+      releasedItems(a,m,advanceTime(g.time,n/tickRate),owners,hit=>
+        record(a,n+1,queue,hit.power,{...hit,seq}))
+    }
   }
   for(const job of g.queue){
+    const item=queuedItem(job,u.team)
+    if(item?.target===m&&!m.teleportGuards&&!g.practice?.guard.has(m))
+      record(job.u,1,queue,item.power,{magic:item.magic,secondary:true})
     // Only the fall is committed. Later searches can still choose a hero.
     const meteor=job.fn.meteor
     if(meteor?.target===m&&job.u.team===u.team&&fallingMeteor(meteor,g.time)&&!m.teleportGuards)
@@ -480,12 +499,16 @@ export function laneDashGuide(g,guide){
 // can start now. Both can reserve a swing in the final 150 ms of recovery.
 function tapForecast(g,m,lead,previews){
   const u=g.player,deadline=basicDeadline(u)
-  if(!basicReady(u,g.time+lead/tickRate+attackBuffer)||u.stun>g.time)return
+  // During the final second the HUD can count down to a different
+  // soldier. Live input still waits for the actual reservation window.
+  const recovery=!basicReady(u,g.time+lead/tickRate+attackBuffer)
+  if(u.stun>g.time||recovery&&(lead!==1||deadline>g.time+1))return
   const d=dist(u,m)
   if(d>g.attackReach())return
   const start=deadline<=g.time+1e-8?lead:ticks(deadline-g.time)
   if(d>g.attackReach(u,g.time+start/tickRate))return {hp:m.hp,damage:0}
   const hit=laneForecast(g,u,m,d,start,previews,lead)
+  if(recovery)hit.recovery=true
   if(!hit.reach&&hit.hp>0&&hit.hp<=hit.damage)hit.reach=minionReach(g,m,lead,start,previews)
   return hit
 }
@@ -505,8 +528,12 @@ export function lastHitHint(g,m,previews){
   const u=g.player
   if(!u.hp||m.kind!=='minion'||m.team===u.team||!m.hp||m.teleportGuards||m.immune>g.time||m.untargetableUntil>g.time)return false
   const hit=forecast(g,m,1,previews)
-  if(hit)return !hit.reach?.escape&&hit.hp>0&&hit.hp<=hit.damage
-  // Keep the white threshold consistent while waiting for recovery.
+  if(hit){
+    if(hit.reach?.escape||hit.hp<=0||hit.hp>hit.damage)return false
+    if(!hit.recovery)return true
+  }
+  // A bolt can set up the countdown while the bar is still red.
+  // Only whiten it early if the current HP is already low enough.
   if(sharedStrike(u,g.time))return m.hp<=laneDamage(g,u,m,m.hp).damage
   return m.hp<=lastHitDamage(g,m)
 }
@@ -519,7 +546,7 @@ export function survivingLastHit(g,chosen,r,lead,previews){
   if(!chosen.teleportGuards){
     if(!shared&&!checkReach(u,chosen)&&
        !g.shots.some(s=>(s.v===chosen||trackedSwing(s))&&s.u.team===u.team&&!s.done)&&
-       !g.queue.some(job=>job.fn.meteor?.target===chosen&&job.u.team===u.team)&&
+       !g.queue.some(job=>job.u?.team===u.team&&(job.fn.meteor?.target===chosen||job.fn.laneItem?.target===chosen))&&
        !g.heroes.some(a=>movingCast(a,u.team))&&
        !g.pulseFields.some(f=>releasedField(f,u.team))&&
        !pendingLaneSpells(g,u.team,chosen)&&!pendingBlades(g,u.team))return chosen

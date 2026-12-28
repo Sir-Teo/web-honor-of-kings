@@ -58,7 +58,7 @@ export function lastHitGuide(g,reach,previews=new Map(),unit){
     // recovery ends, even while its current health bar is still red.
     const start=Math.ceil((deadline-t)*tickRate-1e-8),d=dist(u,unit)
     if(d>g.attackReach(u,t+start/tickRate))return
-    const hit=laneForecast(g,u,unit,d,start,previews,1)
+    const hit=previews.get(unit)??laneForecast(g,u,unit,d,start,previews,1)
     if(hit.hp<=0||hit.hp>hit.damage)return
     const tracked=hit.reach??minionReach(g,unit,1,start,previews)
     if(tracked?.escape)return tracked.stop?{stop:unit}:{escaping:unit,point:tracked.escape}

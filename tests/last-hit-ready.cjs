@@ -2,7 +2,8 @@ const assert=require('node:assert/strict')
 const {launchChrome}=require('./launch-browser.cjs')
 
 async function run(){
-  const incoming=process.env.INCOMING==='1'
+  const delayed=process.env.INCOMING==='delayed'
+  const incoming=delayed||process.env.INCOMING==='1'
   const gear=process.env.GEAR==='1',spear=process.env.SPEAR==='1'
   const piercer={110:'Garuda',112:'Luban No.7'}[process.env.PIERCER]
   const charge=process.env.CHARGE==='1',flurry=process.env.FLURRY==='1'
@@ -296,7 +297,7 @@ async function run(){
         continue
       }
       if(incoming){
-        const before=await p.evaluate(async()=>{
+        const {before,impact}=await p.evaluate(async delayed=>{
           const {purchase,indexOf}=await import('./equipment.js')
           const {defenseMultiplier}=await import('./mitigation.js')
           const u=game.player
@@ -304,16 +305,49 @@ async function run(){
           Object.assign(u,{atk:600,jungle:{tier:1},revealed:250})
           const ally=game.heroes.slice(1,5).find(a=>a.hero.range>4&&![110,537].includes(a.hero.id))
           Object.assign(ally,{x:caster.x-5,y:50,gold:5000,nextShop:250,revealed:250})
-          if(!purchase(ally,indexOf(1155)))throw Error('Missing Precision')
+          if(!purchase(ally,indexOf(delayed?1128:1155)))throw Error('Missing weapon')
+          const {laneContacts}=await import('./lane-impact.js')
+          const impact=laneContacts(game,ally,caster,5).at[0]
           game.attack(ally,caster)
           window.arrow=game.shots.find(s=>s.u===ally)
           // Bare damage would leave the first minion for the player.
           caster.hp=arrow.damage*defenseMultiplier(ally,caster,game.time,false)+2
           other.hp=caster.hp+10
           const before=Math.ceil((arrow.launch.at-game.time)*30-1e-8)-2
-          u.next=game.time+(before+5)/30
-          return before
-        })
+          u.next=game.time+(delayed?impact+4:before+5)/30
+          return {before,impact}
+        },delayed)
+        if(delayed){
+          const released=await step(before+2)
+          assert.ok(released.wait&&!released.ready)
+          assert.ok(await p.evaluate(()=>game.auxiliaryTarget('minion')===other))
+          await snap('delayed-countdown')
+          // The target and gold must stay on the second soldier on both
+          // sides of the single tick with no projectile left to inspect.
+          for(let i=before+3;i<=impact+1;i++){
+            const state=await step(1)
+            if(i>=impact-1){
+              assert.equal(state.desc,'Last hit ready · 54 gold')
+              assert.ok(state.labels.some(l=>l.text==='Last hit · 54g'))
+            }
+            if(i===impact){
+              assert.ok(await p.evaluate(()=>caster.hp>0&&caster.hp<4&&!game.shots.includes(arrow)))
+              assert.equal((await step(0)).changes,0)
+              await snap('delayed-held')
+            }
+          }
+          assert.ok(await p.evaluate(()=>!caster.hp))
+          await press('#lastHit')
+          assert.equal((await step(1)).desc,'Last Hit queued')
+          assert.ok(await p.evaluate(()=>game.input.bufferedAttack?.target===other))
+          for(let i=0;i<18;i++)await step(1)
+          assert.ok(await p.evaluate(()=>!other.hp&&game.fx.some(f=>f.lastHit&&f.text==='+54g')))
+          await snap('delayed-payout')
+          assert.deepEqual(errors,[])
+          console.log(width,height,webgl?'WebGL':'Canvas','Frostbite countdown, stable target through impact and payout passed')
+          await p.close()
+          continue
+        }
         const ready=await step(before)
         assert.equal(ready.desc,'Last hit ready · 63 gold')
         assert.ok(ready.labels.some(l=>l.text==='Last hit · 63g'))

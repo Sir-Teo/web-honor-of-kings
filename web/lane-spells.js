@@ -19,7 +19,7 @@ import {pendingPulses,lanePulses} from './lane-pulses.js'
 import {frozenBonus} from './common.js'
 import {pendingBlasts,laneBlasts} from './lane-blasts.js'
 import {releasedNote,noteZones,noteFlight} from './lane-notes.js'
-import {shotSchedule,advanceLaneShots} from './lane-projectiles.js'
+import {shotSchedule,advanceLaneItems,advanceLaneShots} from './lane-projectiles.js'
 import {pendingTime,timeZones,timeFlight} from './lane-time.js'
 import {advanceFire,copyFlames,addBurning,cinderPulses} from './angela.js'
 import {cinderPath} from './angela-path.js'
@@ -199,7 +199,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   const strafeHit=(_,a,b,roll,power)=>hit(a,b,power,'strafe',{basic:true,magic:false})
   const trackShots=splashes.length||blessing||thunder||darts.length||strafes.length||bolts.length||frame.dajiShots.length||
     marked.length||daggers.length||gao||pulses||blasts||notes.length||orbs.length||plan?.shots.length||plan?.carriers.length
-  const schedule=trackShots&&g.shots.length?shotSchedule(g,team,bodies):null
+  const schedule=trackShots&&(g.shots.length||g.queue.length)?shotSchedule(g,team,bodies):null
   const clock=plan&&timeFlight(plan,frame,bodies,hit,schedule)
   const chain=notes.length?noteFlight(g,notes,bodies,frame,hit):null
   const fields=winds.map(w=>({w,seen:visits(w.struck),last:impactTime(g.time,w.lastScan-g.time)}))
@@ -226,6 +226,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     }
     if(frame.daggers.length)advanceDaggers(frame,1/tickRate)
     gao?.advance(frame,hit,bodies,tick)
+    if(schedule)advanceLaneItems(g,schedule,frame.time,clock)
     thunder?.queued()
     clock?.fuses()
     beam?.advance(frame,hit)

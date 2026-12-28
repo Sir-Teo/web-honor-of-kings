@@ -114,7 +114,7 @@ export function lastHitDamage(g,v,u=g.player,hp=v.hp){
 // Incoming damage is indexed by contact, not by damage component. Keep
 // the first strike's item procs together. A later allied shot can lower
 // the next HP threshold, steal the kill, or arrive after our lethal hit.
-export function forecastDamage(g,v,u,hp,{between,defender=v,at,delay=0,hits}={}){
+export function forecastDamage(g,v,u,hp,{between,defender=v,at,delay=0,hits,spent}={}){
   const t=g.time
   if(!u.hp||hp<=0||v.team===u.team||v.kind!=='minion'||v.invulnerable>t||g.winner!==null)return {hp,damage:0}
   // Keep a local running balance. The first contact can put the target
@@ -153,7 +153,7 @@ export function forecastDamage(g,v,u,hp,{between,defender=v,at,delay=0,hits}={})
       const power=hit.wildfire?hit.power*(2-(hp-damage)/v.max):hit.power
       apply(power,hit.magic,hit.secondary,hit.pure)
     }
-  }else attackParts(g,u,v,hp,apply,begin,()=>{tempest=gainTempest(tempest)},{timeAt:at?timeAt:undefined})
+  }else attackParts(g,u,v,hp,apply,begin,()=>{tempest=gainTempest(tempest)},{timeAt:at?timeAt:undefined,spent})
   return {hp,damage,finish}
 }
 
@@ -167,6 +167,21 @@ export function weaponParts(u,v,t,apply,master){
   apply(w.excalibur,true,true)
   apply(w.spark-w.chain,true,true)
   apply(w.chain,true,true)
+}
+
+// Shared by an intended attack and primary shots already in flight.
+// Cooldowns are checked at contact, separately from the weapon roll.
+export function itemBonuses(u,v,at,spent,follow){
+  const pool=v.buff||v.kind==='minion'?'farm':'divine'
+  if(!spent[pool]){
+    const amount=dragonDamage(u,v,at)
+    if(amount){spent[pool]=true;follow(amount,false,pool)}
+  }
+  if(!spent.frost){
+    const physical=frostbiteDamage(u,at)
+    const amount=physical||frozenBreathDamage(u,at)
+    if(amount){spent.frost=true;follow(amount,!physical,'frost')}
+  }
 }
 
 // A single contact can deliver several damage components. Keep their
@@ -200,16 +215,7 @@ export function attackParts(g,u,v,hp,apply,begin,gain,{weapon=true,powerOverride
       const queuedAt=timeAt&&v.kind==='minion'&&!early?advanceTime(gearTime,1/tickRate):undefined
       apply(power,magic,true,undefined,undefined,queuedAt)
     }
-    const pool=v.buff||v.kind==='minion'?'farm':'divine'
-    if(!spent[pool]){
-      const amount=dragonDamage(u,v,gearTime)
-      if(amount){spent[pool]=true;follow(amount,false)}
-    }
-    if(!spent.frost){
-      const physical=frostbiteDamage(u,gearTime)
-      const amount=physical||frozenBreathDamage(u,gearTime)
-      if(amount){spent.frost=true;follow(amount,!physical)}
-    }
+    itemBonuses(u,v,gearTime,spent,follow)
     // Overcharge and Storm and Stress also count as skill hits.
     if(!i&&(id===114&&u.slam>t||id===117&&u.hammer>t))follow(echoDamage(u,gearTime),true)
   }

@@ -46,20 +46,29 @@ export function dragonDamage(u,v,t){
 
 export const frostbiteDamage=(u,t)=>u.weapons?.has(1128)&&!(u.frostbiteReady>t)?135*scale(u)+.45*(u.bonus.attack||0):0
 
+// Keep the committed amount with the job. A last-hit preview must not
+// run the callback, reprice sold equipment or heal the attacker.
+export function queueItemHit(g,u,v,power,magic,cause,heal=false){
+  const life=v.life
+  function land(){
+    if(!v.hp||v.life!==life)return
+    const hp=v.hp
+    g.hurt(u,v,power,magic,false,true,cause)
+    if(heal&&u.hp)restore(g,u,(hp-v.hp)*.5)
+  }
+  if(v.kind==='minion')land.laneItem={target:v,life,power,magic}
+  g.later(u,0,land)
+}
+
 export function gearHit(g,u,v,cause){
   const t=g.time
   if(cause!=='Basic attack'&&!u.hero.skills.some(([name])=>name===cause))return
   if(u.defenseItems?.has(1353)&&v.hero&&!(u.lightReady>t))firstlight(g,u)
   const dragon=dragonDamage(u,v,t)
   if(dragon&&v.hp){
-    const farm=v.kind==='minion'||v.buff,life=v.life
+    const farm=v.kind==='minion'||v.buff
     u[farm?'blowReady':'divinePowerReady']=advanceTime(t,2)
-    g.later(u,0,()=>{
-      if(!v.hp||v.life!==life)return
-      const hp=v.hp
-      g.hurt(u,v,dragon,false,false,true,farm?'Devastating Blow':'Divine Power')
-      if(farm&&u.hp)restore(g,u,(hp-v.hp)*.5)
-    })
+    queueItemHit(g,u,v,dragon,false,farm?'Devastating Blow':'Divine Power',farm)
   }
   if(v.kind==='tower'||v.kind==='base')return
   if(u.weapons?.has(1159)){
@@ -73,9 +82,9 @@ export function gearHit(g,u,v,cause){
       v.freezeSlow=advanceTime(t,1.5*controlDuration(v,t))
     }
     if(!(u.frostbiteReady>t)){
-      const damage=frostbiteDamage(u,t),life=v.life
+      const damage=frostbiteDamage(u,t)
       u.frostbiteReady=advanceTime(t,3)
-      g.later(u,0,()=>{if(v.hp&&v.life===life)g.hurt(u,v,damage,false,false,true,'Frostbite')})
+      queueItemHit(g,u,v,damage,false,'Frostbite')
     }
   }
 }
