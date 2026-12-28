@@ -1,5 +1,6 @@
 const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
+const skillGesture=require('./skill-gesture.cjs')
 async function run(){
   const webgl=process.env.WEBGL==='1'
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
@@ -62,6 +63,32 @@ async function run(){
       const remaining=await p.evaluate(()=>g.player.hp-512)
       assert.equal(await p.locator('canvas[data-layer="ground"]').count(),Number(webgl))
       await capture('near')
+      // Change direction on the same match tick. Walking toward the
+      // bolt catches it before the shield expires. Walking away breaks
+      // the next lock but cannot cancel the projectile in flight.
+      await p.evaluate(()=>{g.player.shield=640;g.player.shieldUntil=g.time+.65;step(0)})
+      const stick=touch&&await skillGesture(p,p.locator('#stick'),true)
+      if(touch){await stick.down();await stick.move(32)}
+      else await p.keyboard.down('d')
+      await p.evaluate(()=>step(0))
+      await check('~0.6s')
+      await check('Shielded')
+      await capture('approach')
+      if(touch)await stick.move(-32)
+      else{await p.keyboard.up('d');await p.keyboard.down('a')}
+      await p.evaluate(()=>step(0))
+      await check('Leaving tower range')
+      await check('~1.0s')
+      await check('−512 HP')
+      await p.evaluate(()=>step(0))
+      await check('Tower shot incoming')
+      assert.ok(!await p.evaluate(()=>labels.some(s=>/^Tower · Next/.test(s))))
+      await capture('withdraw')
+      if(touch)await stick.up()
+      else await p.keyboard.up('a')
+      await p.evaluate(()=>{g.player.shield=0;step(0)})
+      await check('~0.7s')
+      await check('Tower · Next ×1.6 · 1.0s')
       // Re-evaluate on the same tick. A shield that lasts until the
       // impact can save the hero, while an expired one cannot.
       await p.evaluate(()=>{g.player.hp=310;step(0)})
@@ -103,6 +130,26 @@ async function run(){
       await p.evaluate(()=>{g.input.camera=null;step(0)})
       await check('Tower shot incoming')
       assert.ok(!await p.evaluate(()=>labels.includes('Your hero')))
+      // A visible, ready tower can lock on the very step that crosses
+      // the ring. Turning away removes the forecast before a tick runs.
+      await p.evaluate(()=>{
+        g.shots.length=0
+        Object.assign(tower,{focus:null,next:0,busy:0,chain:0})
+        const offset=(tower.range+2.5)*Math.SQRT1_2
+        Object.assign(g.player,{x:tower.x-offset,y:tower.y+offset})
+        step(0)
+      })
+      if(touch){await stick.down();await stick.move(28,-28)}
+      else{await p.keyboard.down('w');await p.keyboard.down('d')}
+      await p.evaluate(()=>step(0))
+      await check('Tower fires in 0.7s')
+      await capture('entry')
+      if(touch)await stick.move(-32)
+      else{await p.keyboard.up('w');await p.keyboard.up('d');await p.keyboard.down('a')}
+      await p.evaluate(()=>{step(0);return new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))})
+      assert.ok(!await p.evaluate(()=>labels.some(s=>/^Tower fires in/.test(s))))
+      if(touch)await stick.up()
+      else await p.keyboard.up('a')
       if(width===740){
         // Isolate a second encounter. A safe Flash avoids acquisition,
         // but a bolt that already launched keeps its own countdown.

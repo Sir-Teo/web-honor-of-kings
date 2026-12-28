@@ -407,3 +407,52 @@ test('a tower cannot reuse a shot taken on cover before a Nimbus crossing',()=>{
     assert.equal(d.focus===u,waiting)
   }
 })
+
+test('walking into sight forecasts acquisition after the crossing step, with cover and same-tick reversals',()=>{
+  for(const kind of ['tower','base']){
+    const {g,u,d,step,warn}=setup()
+    const source=kind==='base'?g.bases[1]:d
+    for(const other of g.defenses)if(other!==source&&other.team)other.hp=0
+    Object.assign(source,{x:50+source.range,y:48})
+    Object.assign(u,{x:49,y:48})
+    g.settings.autoAttack=false
+    g.input.move.x=1
+    const before=[u.x,u.y,u.runDistance,g.time,g.seed]
+    const risk=warn()
+    assert.ok(risk?.d===source)
+    assert.deepEqual([u.x,u.y,u.runDistance,g.time,g.seed],before)
+    assert.ok(risk.route.x>=50)
+    assert.equal(risk.exit,undefined)
+    g.input.move.x=-1
+    assert.equal(warn(),undefined)
+    g.input.move.x=1
+    const m=g.add(0,'minion',{x:52,y:48},4000,0,0)
+    assert.equal(warn(),undefined)
+    m.hp=0
+    assert.equal(warn().at,risk.at)
+    step(Math.round(risk.at*30)-1)
+    assert.ok(!source.focus)
+    step(1)
+    assert.equal(source.focus,u)
+    assert.equal(source.attackAt,risk.at)
+    assert.deepEqual(risk.route,{x:u.x,y:u.y})
+  }
+})
+
+test('a final step can clear the next tower lock while the committed bolt keeps following',()=>{
+  for(const [margin,clear] of [[.05,true],[.18,false]]){
+    const {g,u,d,step,warn}=setup()
+    const gap=(d.range-margin)*Math.SQRT1_2
+    Object.assign(u,{x:d.x-gap,y:d.y+gap})
+    step(1)
+    d.next=d.busy=g.time+dt
+    const bolt=g.shots[0]
+    assert.equal(warn().d,d)
+    g.input.move={x:-Math.SQRT1_2,y:Math.SQRT1_2}
+    assert.equal(!warn(),clear)
+    step(1)
+    assert.equal(d.focus===u,!clear)
+    assert.ok(g.shots.includes(bolt))
+    assert.equal(g.shots.length,clear?1:2)
+  }
+})

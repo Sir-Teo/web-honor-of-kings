@@ -5,12 +5,12 @@ import {projectSequence} from './team-aid.js'
 import {curtainReady} from './weapons.js'
 import {sanctuaryReady} from './sanctuary.js'
 
-// Predict the first volley at the current position or along a Nimbus ride. Later
-// shots may be seconds away after a blink. They still count in the alert.
+// Predict the first volley along the current walk or Nimbus ride.
+// More distant shots still count in the alert.
 export function defenseAlert(g,timed=true){
   const u=g.player,t=g.time
   const first=timed&&g.shots.length?[]:undefined
-  const flight=defenseFlight(g.shots,u,timed?t:null,first)
+  const flight=defenseFlight(g.shots,u,timed?t:null,first,g)
   if(!first?.length||g.botPlayer||g.replay||g.winner!=null)return flight
   const {at}=flight
   // A completed return changes the flight path. Keep the incoming

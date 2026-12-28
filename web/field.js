@@ -1395,23 +1395,24 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   function threatSnapshot(t,flashPoint,leap){
     const fx=flashPoint?.x,fy=flashPoint?.y,warn=game.settings.shotWarnings!==false
     const active=!game.replay&&game.winner==null&&player.hp>0
-    const {move,attack}=game.input
+    const {move,attack,flick}=game.input
     const aiming=!!game.input.preview||player.hero.id===105&&[0,2].includes(game.input.bufferedSkill?.i)
     if(!game.practice&&!game.replay&&defenseCache.t===t&&defenseCache.px===player.x&&defenseCache.py===player.y&&
        defenseCache.hp===player.hp&&defenseCache.shroud===player.shroud&&defenseCache.immune===player.immune&&
        defenseCache.invulnerable===player.invulnerable&&defenseCache.fx===fx&&defenseCache.fy===fy&&defenseCache.warn===warn){
       // Dash paths, leap targets and cancel gestures can all change
       // between ticks. Refresh their warning and clear it on release.
-      if(active&&warn&&(aiming||defenseCache.aiming))defenseCache.tower=towerDanger(game,flashPoint,leap)
-      if(active&&warn&&(move.x!==defenseCache.mx||move.y!==defenseCache.my||attack!==defenseCache.attack)){
+      const changed=move.x!==defenseCache.mx||move.y!==defenseCache.my||attack!==defenseCache.attack||flick!==defenseCache.flick
+      if(active&&warn&&(changed||aiming||defenseCache.aiming))defenseCache.tower=towerDanger(game,flashPoint,leap)
+      if(active&&warn&&changed){
         if(game.warnings.length)defenseCache.ground=groundWarning(game,flashPoint)
         if(game.pulseFields.length)defenseCache.field=fieldWarning(game,flashPoint)
-        defenseCache.mx=move.x;defenseCache.my=move.y;defenseCache.attack=attack
+        defenseCache.mx=move.x;defenseCache.my=move.y;defenseCache.attack=attack;defenseCache.flick=flick
       }
       defenseCache.aiming=aiming
       return defenseCache
     }
-    defenseCache.mx=move.x;defenseCache.my=move.y;defenseCache.attack=attack
+    defenseCache.mx=move.x;defenseCache.my=move.y;defenseCache.attack=attack;defenseCache.flick=flick
     defenseCache.shroud=player.shroud;defenseCache.immune=player.immune;defenseCache.invulnerable=player.invulnerable
     defenseCache.t=t;defenseCache.px=player.x;defenseCache.py=player.y;defenseCache.hp=player.hp
     defenseCache.fx=fx;defenseCache.fy=fy;defenseCache.warn=warn
@@ -1855,7 +1856,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         ctx.restore()
         continue
       }
-      if(timed&&player.nimbus&&leavingDefenseRange(game,d)){
+      if(timed&&tower?.d!==d&&leavingDefenseRange(game,d)){
         labels.push(d.kind==='base'?'Leaving crystal range':'Leaving tower range')
       }else{
         const label=(d.kind==='base'?'Crystal':'Tower')+' · '+nextShotLabel(d)

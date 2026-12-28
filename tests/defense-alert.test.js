@@ -290,3 +290,91 @@ test('a crystal still tracks the rider after Nimbus breaks its lock',()=>{
   assert.ok(u.landedAt&&u.hp<hp)
   assert.equal(flight(),undefined)
 })
+
+test('the incoming countdown tracks a held heading through the APK charge, release and last flight step',()=>{
+  for(const [x,y] of [[1,0],[-1,0],[0,1],[-Math.SQRT1_2,Math.SQRT1_2]]){
+    const {g,u,d,step}=scene(),bolt=g.shots[0]
+    d.hp=0
+    g.input.move={x,y}
+    Object.assign(u,{rescue:700,rescueUntil:g.time+.65})
+    const snapshot=()=>[g.time,u.x,u.y,u.rescue,u.runDistance,bolt.x,bolt.y,bolt.towerPath.length,g.seed]
+    const before=snapshot(),expected=defenseAlert(g)
+    assert.deepEqual(snapshot(),before)
+    assert.equal(bolt.speed,battlefieldActions.tower.speed/1000)
+    assert.equal(expected.impact.label,x===1?'Shielded':'−512 HP')
+    for(let i=0;i<40&&!bolt.done;i++){
+      const {at,impact}=defenseAlert(g)
+      assert.equal(at,expected.at)
+      assert.equal(impact.label,expected.impact.label)
+      if(at<=g.time+.9+1e-8)assert.equal(incomingHits(g,u).find(h=>h.source===bolt).at,at)
+      step()
+    }
+    assert.ok(bolt.done)
+    assert.equal(g.time,expected.at)
+    assert.equal(u.hp,expected.impact.remaining)
+  }
+})
+
+test('turning between ticks changes the earliest defense and which shield the first hit spends',()=>{
+  const {g,u,d,step}=scene()
+  const shot=(source,x,damage)=>({u:source,v:u,life:u.life,x:u.x+x,y:u.y,speed:30,damage})
+  const left=shot(d,-5,120),right=shot(g.bases[1],5,300)
+  g.shots=[left,right]
+  Object.assign(u,{rescue:150,rescueUntil:g.time+.5})
+  const still=defenseAlert(g)
+  assert.equal(still.impact.count,2)
+  assert.equal(still.impact.loss,270)
+  g.input.move.x=-1
+  const away=defenseAlert(g)
+  assert.equal(away.name,'Tower')
+  assert.equal(away.impact.label,'Shielded')
+  g.input.move.x=1
+  const toward=defenseAlert(g)
+  assert.equal(toward.name,'Crystal')
+  assert.equal(toward.label,'2 shots incoming')
+  assert.equal(toward.impact.count,1)
+  assert.equal(toward.impact.loss,150)
+  assert.equal(u.rescue,150)
+  step(5)
+  assert.equal(u.hp,toward.impact.remaining)
+  assert.ok(right.done&&!left.done)
+  assert.equal(defenseAlert(g).name,'Tower')
+})
+
+test('a completed flick contributes one step and cannot move a hero before the impact tick',()=>{
+  const {g,u,step}=scene()
+  const stationary=defenseAlert(g)
+  const flick=g.input.flick={x:-1,y:0}
+  const expected=defenseAlert(g)
+  assert.equal(Math.round((expected.at-stationary.at)*30),1)
+  assert.equal(g.input.flick,flick)
+  g.input.move=flick
+  delete g.input.flick
+  assert.ok(defenseAlert(g).at>expected.at)
+  step()
+  g.input.move={x:0,y:0}
+  assert.equal(defenseAlert(g).at,expected.at)
+  step(20)
+  g.input.move.x=1
+  assert.equal(defenseAlert(g).at,expected.at)
+  step()
+  assert.equal(u.hp,expected.impact.remaining)
+})
+
+test('movement forecasts respect a partial stun and never infer control during a replay or held attack',()=>{
+  const {g,u,step,flight}=scene()
+  const stationary=flight().at
+  g.input.move.x=1
+  for(const [obj,key] of [[g,'botPlayer'],[g,'replay'],[g.input,'attack']]){
+    obj[key]=true
+    assert.equal(defenseAlert(g).at,stationary)
+    obj[key]=false
+  }
+  const free=defenseAlert(g).at
+  u.stun=g.time+.31
+  const held=defenseAlert(g)
+  assert.ok(free<held.at&&held.at<stationary)
+  for(let i=0;i<30&&g.shots.length;i++)step()
+  assert.equal(g.time,held.at)
+  assert.equal(u.hp,held.impact.remaining)
+})

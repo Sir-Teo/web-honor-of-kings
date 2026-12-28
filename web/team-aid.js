@@ -1,4 +1,4 @@
-import {homingArrival} from './homing-arrival.js'
+import {defenseMotion,homingArrival} from './homing-arrival.js'
 import {iceArmorGrant,iceArmorDuration,iceArmorCooldown,slingMark,slingBurst} from './contact-control.js'
 import {canUseCommon,commonSkills,frozenBonus,healAmount} from './common.js'
 import {curtainReady,punisher} from './weapons.js'
@@ -43,7 +43,7 @@ import {rocketBonus,slowOrdnance} from './luban.js'
 // Nothing here advances a cooldown, consumes a shield or rolls an item proc.
 export function incomingHits(g,h,includeWave=false,homingOnly=false){
   const t=g.time
-  let hits
+  let hits,walk
   function add(hit){
     if(hit.at<=t+horizon+1e-8&&!(h.untargetableUntil>hit.at)&&!(h.invulnerable>hit.at))
       (hits??=[]).push(hit)
@@ -77,7 +77,11 @@ export function incomingHits(g,h,includeWave=false,homingOnly=false){
       if(!wave&&(!u.hero||s.handX==null&&!s.yuBolt))continue
       if(g.concealed(u,h.team)||!inSight(g,s,h.team,h))continue
     }
-    const at=homingArrival(s,t)
+    // Defensive items and the health strip must use the same contact
+    // tick, even when steering swaps the order of two incoming shots.
+    const defense=structure||u.kind==='fountain'
+    if(defense)walk??=defenseMotion(g,h)
+    const at=homingArrival(s,t,s.v,s.flyAt,defense&&walk)
     if(s.expires<at-1e-8)continue
     if(s.v!==h){
       const arc=echoThreat(g,h,s,at)

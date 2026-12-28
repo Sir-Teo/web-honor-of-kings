@@ -1,4 +1,5 @@
-import {nimbusPoint} from './wukong.js'
+import {steeringPath} from './ground-steering.js'
+import {defenseMotion} from './homing-arrival.js'
 import {inSight} from './vision.js'
 import {dist} from './kits.js'
 import {basicDeadline} from './attack-speed.js'
@@ -27,57 +28,57 @@ function coverMarch(g,d,ticks){
   return marchPreview(g,edge,g.player.team,ticks)
 }
 
-// Towers acquire after movement, including the step on the firing
-// tick. A rider can cross the entire ring during one cooldown.
-function crossingTick(g,d,ready){
-  const u=g.player,p={}
+// Towers acquire after movement. The pre-impact path for the following
+// tick includes the walk on the firing tick itself.
+function acquisitionPath(g){
+  const u=g.player
+  const walk=u.nimbus?steeringPath(g,u):defenseMotion(g,u)
+  if(walk)return at=>walk(advanceTime(at,1/tickRate))
+}
+
+function crossingTick(g,d,ready,path){
+  const u=g.player
   for(let i=ready;i<=tickRate;i++){
     const at=advanceTime(g.time,i/tickRate)
-    if(at>=u.recall)return
-    nimbusPoint(u,at,p)
-    if(dist(d,p)<=d.range&&targetable(u,at))return i
+    if(u.recall&&at>=u.recall)return
+    if(dist(d,path(at))<=d.range&&targetable(u,at))return i
   }
 }
 
-// The current lock can still be visible while the rider is already
-// on course to break it before the next shot.
-export function leavingDefenseRange(g,d,at=impactTime(g.time,Math.max(basicDeadline(d),d.stun)-g.time)){
-  const u=g.player
-  if(!u.nimbus)return false
-  if(at>=u.recall)return true
-  const p={}
-  nimbusPoint(u,at,p)
-  return dist(d,p)>d.range
+// A live lock can still break before the next shot. Never use this check
+// to dismiss a bolt the tower has already committed.
+export function leavingDefenseRange(g,d,at=impactTime(g.time,Math.max(basicDeadline(d),d.stun)-g.time),path=acquisitionPath(g)){
+  if(!path||!Number.isFinite(at))return false
+  if(g.player.nimbus&&at>=g.player.recall)return true
+  return (!!g.player.nimbus||at<=g.time+2)&&dist(d,path(at))>d.range
 }
 
-function nextThreat(g,d){
-  const u=g.player,t=g.time,ride=u.nimbus
+function nextThreat(g,d,path,outside){
+  const u=g.player,t=g.time
   const due=impactTime(t,Math.max(basicDeadline(d),d.stun)-t)
   if(d.stun>t+1||!Number.isFinite(due)||u.recall&&u.recall<=due)return
   const focus=d.focus
   if(focus===u){
-    if(!targetable(u,due)||leavingDefenseRange(g,d,due))return
+    if(!targetable(u,due)||leavingDefenseRange(g,d,due,path))return
     return {d,at:due,locked:true}
   }
   // With no lock, warn only for imminent acquisition. Do not predict
   // another hero dropping focus or a defender being provoked.
-  if(due>t+1+1e-8||!ride&&!targetable(u,due))return
+  if(due>t+1+1e-8||!path&&!targetable(u,due))return
   if(focus?.hero&&targetable(focus,t)&&dist(d,focus)<=d.range)return
   const ready=Math.round((due-t)*tickRate)
-  const ticks=ride?crossingTick(g,d,ready):ready
+  const ticks=path?crossingTick(g,d,ready,path):ready
   if(!ticks)return
   const march=coverMarch(g,d,ticks)
-  const positions=march?.copies??(ride?new Map():undefined)
-  const route=ride&&{}
-  if(ride)positions.set(u,route)
+  const positions=march?.copies??(path?new Map():undefined)
   let lost,held=focus
   for(let i=march?1:ready;i<=ticks;i++){
     march?.step(i)
     const at=advanceTime(t,i/tickRate)
     if(held&&(!targetable(held,at)||dist(d,positions?.get(held)??held)>d.range))held=null
     if(i<ready)continue
-    if(ride)nimbusPoint(u,at,route)
-    // If the tower can fire at another target before the rider
+    if(path)positions.set(u,path(at))
+    // If the tower can fire at another target before the hero
     // arrives, the apparent opening is already taken.
     let next=held||defenseTarget(d,g.units,at,lost,positions)
     while(next?.kind==='minion'){
@@ -89,6 +90,11 @@ function nextThreat(g,d){
     }
     if(next===u){
       const leaving=march&&defenseTarget(d,g.units,t)?.kind==='minion'
+      let route
+      if(path&&(outside||u.nimbus)){
+        const {x,y}=positions.get(u)
+        route={x,y}
+      }
       return {d,at,cover:!!(lost||leaving),route}
     }
     if(next)return
@@ -136,11 +142,15 @@ export function rangeHint(g,path){
 export function towerDanger(g,landing,leap){
   const u=g.player
   if(g.replay||g.winner!=null||!u.hp||g.settings.shotWarnings===false)return
+  const course=acquisitionPath(g)
   let threat
   for(const d of g.defenses){
     if(!d.hp||d.team===u.team)continue
-    if(dist(d,u)>d.range&&(!u.nimbus||!inSight(g,d,u.team,u)))continue
-    const next=nextThreat(g,d)
+    const gap=dist(d,u)-d.range
+    // Ordinary walking tops out at eight map units in the one-second
+    // lookahead. The fixed Nimbus flight can cover a greater distance.
+    if(gap>0&&(!course||!u.nimbus&&gap>8||!inSight(g,d,u.team,u)))continue
+    const next=nextThreat(g,d,course,gap>0)
     if(next&&(!threat||next.at<threat.at))threat=next
   }
   const path=landing?{end:landing,airborne:true}:skillPath(g,leap)
@@ -155,7 +165,7 @@ export function towerDanger(g,landing,leap){
       return {...threat,move:hint}
     }
   }
-  if(!threat||u.nimbus)return threat
+  if(!threat||u.nimbus||threat.route)return threat
   // Both defenses acquire after movement. The hero can still take the
   // step on the firing tick, unlike a bolt that is already in flight.
   const {d,at}=threat

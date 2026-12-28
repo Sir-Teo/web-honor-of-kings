@@ -8,7 +8,7 @@ import {matchSecond,impactTime,advanceTime,tickRate} from './match-clock.js'
 import {laneContacts} from './lane-impact.js'
 import {tapPosition} from './attack-reach.js'
 import {homingWait} from './projectiles.js'
-import {homingArrival} from './homing-arrival.js'
+import {defenseMotion,homingArrival} from './homing-arrival.js'
 import {speedToward} from './movement.js'
 import {firstRespawn} from './ace.js'
 import {dist} from './kits.js'
@@ -311,9 +311,9 @@ export function defenseLight(d,t,emitter=false){
 
 // Keep every shot on the first impact tick in registration order so the
 // damage preview can spend one shared set of shields.
-export function defenseFlight(shots,player,t,first){
+export function defenseFlight(shots,player,t,first,g){
   if(!player.hp)return
-  let count=0,at,kind
+  let count=0,at,kind,walk
   for(const s of shots){
     if(s.done||s.v!==player||s.life!==player.life||s.u.team===player.team)continue
     const source=s.u.kind
@@ -321,7 +321,8 @@ export function defenseFlight(shots,player,t,first){
     count++
     kind??=source
     if(t==null||!(s.speed>0))continue
-    const hit=homingArrival(s,t)
+    walk??=defenseMotion(g,player)
+    const hit=homingArrival(s,t,player,s.flyAt,walk)
     if(!Number.isFinite(hit))continue
     if(at==null||hit<at){
       at=hit;kind=source

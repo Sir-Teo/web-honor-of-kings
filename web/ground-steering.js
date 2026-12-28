@@ -85,15 +85,15 @@ export function steerBefore(g,u,until,resume=g.time,origin=u,first=1){
 
 // Only the local player can supply a held direction. Do not infer
 // steering from bot orders, targeting input or forced displacements.
-export function steering(g,u){
+export function steering(g,u,move){
   if(u!==g.player||g.botPlayer||u.recall||u.fearUntil>g.time||u.rising>g.time)return false
-  const {move,attack}=g.input
-  return !attack&&!!(move.x||move.y)&&!walkLocked(g,u)
+  move??=g.input.move
+  return !g.input.attack&&!!(move.x||move.y)&&!walkLocked(g,u)
 }
 
 // Share the same pre-walk positions across overlapping fields. Only
 // advance as far as the next requested scan, never the full spell.
-export function steeringPath(g,u){
+export function steeringPath(g,u,dir){
   if(u.nimbus){
     // A committed ride needs no joystick direction. Sample the pose
     // immediately before the impact tick, including the launch delay.
@@ -105,7 +105,8 @@ export function steeringPath(g,u){
       return p
     }
   }
-  const dir=g.input.move,dt=1/tickRate
+  dir??=g.input.move
+  const dt=1/tickRate
   const points=[{x:u.x,y:u.y}]
   return at=>{
     const step=Math.max(0,Math.ceil((at-g.time)*tickRate-1e-8)-1)
