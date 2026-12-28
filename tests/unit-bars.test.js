@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {unitBars,unitParts,barSources} from '../web/assets/unit-bars.js'
-import {unitBar,placeUnitBars,fitBossBar,campLabelX} from '../web/unit-bars.js'
+import {unitBar,markSmiteBar,placeUnitBars,fitBossBar,campLabelX} from '../web/unit-bars.js'
 
 const game={time:90,player:{hp:100,team:0,x:0,y:0},settings:{},units:[],locked:()=>false}
 const measure=(x,y,props={},selection=false,threat=null)=>unitBar(game,
@@ -91,5 +91,27 @@ test('a crystal bar clears the top score and portraits while its base stays in v
     assert.ok(b.bounds.bottom<=feet-16)
     assert.ok(b.bounds.right<signals.left)
     assert.ok(Math.abs(b.x-x)<b.width/2)
+  }
+})
+
+test('Smite swords follow the exact damage threshold and stay clear of the projected HP strip',()=>{
+  const atlas=JSON.parse(readFileSync('web/assets/bars.json','utf8'))
+  for(const props of [{kind:'golem',buff:'azure'},{kind:'wild',buff:'cub',wild:{small:true}},
+    {kind:'boss',buff:'tyrant',boss:true},{kind:'minion'},{kind:'minion',vanguard:true}]){
+    for(const damage of [300,799,800,1200,1600]){
+      const b=measure(145,100,props)
+      const before=[b.x,b.y,b.width,b.h],lethal=damage>=b.u.hp
+      markSmiteBar(b,{damage,lethal})
+      const {x,y,width,key}=b.sword
+      assert.equal(key,lethal?'Battle_punishLine_line2':'Battle_punishLine_line')
+      assert.deepEqual(atlas[key].slice(2),[16,32])
+      assert.ok(Math.abs(x+b.width/2-b.width*Math.min(1,damage/b.u.max))<=.5)
+      assert.ok(y+2*width<=b.h)
+      assert.ok(y>=-b.above&&x-width/2>=-b.left&&x+width/2<=b.right)
+      assert.deepEqual([b.x,b.y,b.width,b.h],before)
+      const pile=[b,measure(145,100)]
+      placeUnitBars(pile,[],320,568)
+      assert.equal(pile.at(-1),b)
+    }
   }
 })

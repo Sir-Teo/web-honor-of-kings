@@ -104,7 +104,9 @@ async function check(browser,width,height,canvas){
         (shade===null||shading.length===Number(shade)),{text,shade})
       const {x,y,w}=await page.evaluate(()=>labels[0])
       assert.ok(x>w/2&&x<width-w/2&&y>9&&y<height-9)
-      assert.ok((await button.getAttribute('aria-description')).includes(text))
+      const description=await button.getAttribute('aria-description')
+      assert.ok(description.includes(text),description)
+      assert.match(description,/^Azure Golem · /)
     }
     if(thunder){
       await page.evaluate(()=>{
@@ -290,17 +292,17 @@ async function check(browser,width,height,canvas){
     await page.evaluate(()=>{v.hp=40})
     await cue('Hunter KO · 0.5s',false)
     const readout=()=>button.evaluate(b=>[b.textContent,b.classList.contains('empowered'),b.getAttribute('aria-description')])
-    assert.deepEqual(await readout(),['1600',true,'1600 damage · Lethal · Hunter KO · 0.5s'])
+    assert.deepEqual(await readout(),['1600',true,'Azure Golem · 1600 damage · Lethal · Hunter KO · 0.5s'])
     // Keep the same hold and lethal HP while the camp becomes untargetable.
     await page.evaluate(()=>v.returning=true)
     await page.waitForFunction(()=>!labels.length&&!shading.length)
     assert.deepEqual(await readout(),['—',false,'No target marked'])
     await page.evaluate(()=>{v.hp=1700;v.returning=false;step(15)})
     await cue('Hunter → Smite · 0.5s')
-    assert.deepEqual(await readout(),['1600',false,'1600 damage · Hunter → Smite · 0.5s'])
+    assert.deepEqual(await readout(),['1600',false,'Azure Golem · 1600 damage · Hunter → Smite · 0.5s'])
     await page.evaluate(()=>step(15))
     await cue('Smite now',false)
-    assert.deepEqual(await readout(),['1600',true,'1600 damage · Lethal · Smite now'])
+    assert.deepEqual(await readout(),['1600',true,'Azure Golem · 1600 damage · Lethal · Smite now'])
     await up()
     await page.waitForFunction(()=>!v.hp&&!labels.length&&u.commonReady>g.time)
     await page.evaluate(()=>step(7))

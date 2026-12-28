@@ -54,7 +54,7 @@ async function check(browser,width,height){
     const normal=button.dataset.damage
     game.lockTarget(boss)
     draw()
-    return [normal,button.dataset.damage,button.dataset.smiteHint]
+    return [normal,button.dataset.damage,button.dataset.smiteTarget]
   })
   assert.deepEqual(locked,['1600 damage','640 damage','Locked · Overlord'])
   await press('#common')

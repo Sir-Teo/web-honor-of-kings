@@ -54,3 +54,45 @@ test('holding Smite shows damage only while the field has a visible target',()=>
   p.commonReady=270
   assert.deepEqual(draw(),['10',undefined,undefined,false])
 })
+
+test('the button describes a change of recipient even with identical damage, time and forecast',()=>{
+  const g=new Match(heroes.find(h=>h.id===167)),p=g.player
+  const [azure,crimson]=g.camps,b=g.bosses[0]
+  Object.assign(p,{x:50,y:50,common:'smite'})
+  g.time=260
+  const commonButton=button(),descriptions=[]
+  const update=utilityHud(g,{commonButton,moon:button(),roam:button(),recovery:button(),recall:button()},
+    b=>{if(b===commonButton)descriptions.push({...b.dataset})},{start(){},stop(){}},()=>{})
+  function mark(v){
+    Object.assign(v,{x:52,y:50,hp:700,invulnerable:0})
+    const preview=smitePreview(g,p,{smiteUnit:v})
+    preview.window=smiteWindow(g,preview)
+    update(false,{},preview,0)
+    return commonButton.dataset.smiteTarget
+  }
+  assert.equal(mark(azure),'Azure Golem')
+  const before=descriptions.length
+  assert.equal(mark(crimson),'Crimson Golem')
+  assert.equal(descriptions.length,before+1)
+  assert.equal(descriptions.at(-1).smiteHint,'Smite now')
+  mark(crimson)
+  assert.equal(descriptions.length,before+1)
+  assert.ok(g.lockTarget(crimson,'objective'))
+  assert.equal(mark(crimson),'Locked · Crimson Golem')
+  const lock=g.input.lock
+  crimson.life++
+  assert.equal(mark(crimson),'Crimson Golem')
+  assert.equal(g.input.lock,lock)
+  assert.equal(mark(b),'Overlord')
+  b.dark=true
+  assert.equal(mark(b),'Shadow Overlord')
+  assert.equal(mark(g.falcon),'Fire Falcon')
+  assert.equal(mark(g.sprite),'Teleportation Sprite')
+  const minion=g.add(1,'minion',{x:52,y:50},800,0,1)
+  minion.siege=true
+  assert.equal(mark(minion),'Siege minion')
+  assert.equal(commonButton.dataset.smiteHint,undefined)
+  update(false,{},null,0)
+  assert.equal(commonButton.dataset.smiteTarget,undefined)
+  assert.equal(commonButton.dataset.smiteHint,'No target marked')
+})

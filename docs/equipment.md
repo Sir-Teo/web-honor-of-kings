@@ -214,6 +214,10 @@ If you lock a visible boss, golem, Fire Falcon or Teleportation Sprite within Sm
 
 The ready Smite button shows damage against the visible target a tap would hit. Drag or hold G and aim to preview a different target. Release to hit the last unit marked by the ring. Sliding back to the center restores tap targeting. Smite skips minions protected by Teleport.
 
+A sword on the health bar marks the monster a tap will hit. Red means the monster would survive. Gold means Smite can finish it. Other monsters keep their ordinary threshold ticks. The button’s accessible description names the current target and keeps its lock status alongside the countdown. Hold Smite to see the sword with hints off or to check a lane minion.
+
+The sword artwork comes from `Battle_punishLine_line` and `Battle_punishLine_line2` in the APK’s Battle_Atlas. The browser assigns the colors and positions the blade at the damage threshold.
+
 If your locked or marked target dies, disappears from sight, becomes protected or leaves range during a hold, the button shows a dash and **Target unavailable**. Releasing saves the cooldown, even if the target returns before you lift. Aim again to choose another target. An ordinary tap without a lock still follows live priorities.
 
 Hold Smite over a visible monster to see how much more HP it needs to lose. The highlighted bar segment shows the damage a release would do now. **Smite now** means the current hit can finish it. **Monster Health → Hide** hides the numeric gap.

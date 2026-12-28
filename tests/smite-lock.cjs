@@ -48,6 +48,24 @@ async function check(browser,width,height){
     await page.waitForFunction(()=>!!window.draw)
     assert.equal(await page.locator('canvas[data-layer="ground"]').count(),Number(webgl))
     await page.evaluate(async()=>{
+      const atlas=await fetch('./assets/bars.json').then(r=>r.json())
+      const bars=['Battle_punishLine_line','Battle_punishLine_line2','bl_killable','bl_killunable']
+      const proto=CanvasRenderingContext2D.prototype,drawImage=proto.drawImage,clear=proto.clearRect,fill=proto.fillRect
+      proto.clearRect=function(...args){
+        if(this.canvas.id==='overlay'){window.marks=[];window.strip=null}
+        return clear.apply(this,args)
+      }
+      proto.fillRect=function(x,y,w,h){
+        if(this.canvas.id==='overlay'&&this.fillStyle==='#89ebff'&&h===2)window.strip={x,y,w}
+        return fill.call(this,x,y,w,h)
+      }
+      proto.drawImage=function(image,...rect){
+        if(this.canvas.id==='overlay'&&image.src?.endsWith('/bars.png')){
+          const i=bars.findIndex(key=>atlas[key].every((v,i)=>v===rect[i]))
+          if(i!==-1)marks.push({i,x:rect[4]+rect[6]/2,bottom:rect[5]+rect[7]})
+        }
+        return drawImage.call(this,image,...rect)
+      }
       const {purchase,indexOf}=await import('./equipment.js')
       if(!purchase(game.player,indexOf(1511)))throw Error('Hunting Knife unavailable')
     })
@@ -65,9 +83,81 @@ async function check(browser,width,height){
       await page.waitForFunction(()=>window.moved)
       await paint()
     }
+    const checkMark=async(name,blade,side)=>{
+      const {label,marks}=await page.evaluate(()=>({label:document.querySelector('#common').getAttribute('aria-description'),marks}))
+      if(name)assert.ok(label?.startsWith(name+' · '),label)
+      const swords=marks.filter(m=>m.i<2)
+      assert.deepEqual(swords.map(m=>m.i),blade==null?[]:[blade],JSON.stringify({label,marks}))
+      if(side)assert.equal(Math.sign(swords[0].x-width/2),side)
+      return label
+    }
+    // Identical damage, HP and clock. The chosen monster alone changes.
+    await page.evaluate(()=>{
+      reset(false)
+      boss.hp=foe.hp=0
+      window.other=game.camps[1]
+      Object.assign(camp,{x:47,y:48,hp:1600})
+      Object.assign(other,{x:54,y:48,hp:1600})
+      draw()
+    })
+    assert.equal(await checkMark('Azure Golem',1,-1),'Azure Golem · 1600 damage · Lethal · Smite now')
+    await page.evaluate(()=>{camp.x=45;draw()})
+    assert.equal(await checkMark('Crimson Golem',1,1),'Crimson Golem · 1600 damage · Lethal · Smite now')
+    await capture('switch')
+    await page.evaluate(()=>{game.lockTarget(camp,'objective');draw()})
+    assert.equal(await checkMark('Locked · Azure Golem',1,-1),'Locked · Azure Golem · 1600 damage · Lethal · Smite now')
+    await page.evaluate(async()=>{
+      const {startHunt}=await import('./hunting.js')
+      for(const m of [camp,other]){
+        m.hp=1630
+        startHunt(game,game.player,m)
+      }
+      draw()
+    })
+    const opening=' · 1600 damage · Hunter → Smite · 0.5s'
+    assert.equal(await checkMark('Locked · Azure Golem',0,-1),'Locked · Azure Golem'+opening)
+    await page.evaluate(()=>{game.lockTarget(other,'objective');draw()})
+    assert.equal(await checkMark('Locked · Crimson Golem',0,1),'Locked · Crimson Golem'+opening)
+    assert.ok(await page.evaluate(()=>{
+      const sword=marks.find(m=>m.i===0)
+      return strip?.w>0&&strip.y>sword.bottom&&sword.x>=strip.x-1&&sword.x<=strip.x+strip.w+1
+    }))
+    await capture('timer')
+    await page.evaluate(()=>{game.settings.lastHitHints=false;draw()})
+    assert.equal(await checkMark('Locked · Crimson Golem',null),'Locked · Crimson Golem · 1600 damage')
+    await page.evaluate(()=>{
+      game.settings.lastHitHints=true
+      camp.hunters=other.hunters=null
+      camp.hp=other.hp=0
+      game.lockTarget(null)
+      window.cub=game.camps.find(u=>u.buff==='cub')
+      Object.assign(cub,{x:46,y:48,hp:cub.max})
+      draw()
+    })
+    assert.equal(await checkMark('Cheetah Cub',1,-1),'Cheetah Cub · 1600 damage · Lethal')
+    await page.evaluate(()=>{
+      cub.hp=0
+      Object.assign(cub,cub.spawn)
+      const m=window.soldier=game.add(1,'minion',{x:54,y:48},500,0,1)
+      Object.assign(m,{skin:'warrior1',lane:2,speed:0})
+      draw()
+    })
+    await checkMark('Minion',null)
+    const box=await button.boundingBox()
+    await send('touchStart',{x:box.x+box.width/2,y:box.y+box.height/2,id:1})
+    await paint()
+    assert.equal(await checkMark('Minion',1,1),'Minion · 1600 damage · Lethal')
+    await page.evaluate(()=>{soldier.teleportGuards=1;draw()})
+    assert.equal(await checkMark(null,null),'No target marked')
+    await send('touchEnd')
+    assert.deepEqual(await page.evaluate(()=>[soldier.hp,game.player.commonReady]),[500,0])
+    await page.evaluate(()=>{
+      soldier.hp=0
+      Object.assign(other,other.spawn)
+    })
     for(const change of ['range','dead','life','between','return','drag','held','recenter','unlocked']){
       await page.evaluate(locked=>reset(locked),change!=='unlocked')
-      if(change!=='unlocked')assert.equal(await button.getAttribute('data-smite-hint'),'Locked · Overlord')
+      if(change!=='unlocked')assert.equal(await button.getAttribute('data-smite-target'),'Locked · Overlord')
       const b=await button.boundingBox()
       const down={x:b.x+b.width/2,y:b.y+b.height/2,id:1}
       await send('touchStart',down)
@@ -75,10 +165,14 @@ async function check(browser,width,height){
         await paint()
         assert.equal(await button.getAttribute('data-damage'),change==='unlocked'?'1600 damage':'640 damage')
       }
-      if(change==='range')await capture('held')
+      if(change==='range'){
+        assert.equal(await checkMark('Locked · Overlord',0,-1),'Locked · Overlord · 640 damage · 4360 HP to Smite')
+        await capture('held')
+      }
       if(change==='return'||change==='recenter'){
         await slide({...down,x:down.x+44})
         assert.match(await button.getAttribute('data-damage'),/^200 damage · /)
+        assert.doesNotMatch(await checkMark(null,null),/Overlord|Golem/)
       }
       if(!['held','recenter','unlocked'].includes(change)){
         const cleared=await page.evaluate(change=>{
@@ -96,7 +190,10 @@ async function check(browser,width,height){
       if(change==='drag')assert.equal(await button.getAttribute('data-smite-hint'),'Target unavailable')
       if(['return','recenter','drag'].includes(change))await slide(change==='drag'?{...down,x:down.x+44}:down)
       const preview=await button.evaluate(b=>[b.dataset.damage??null,b.dataset.smiteHint,b.firstChild.textContent])
-      if(change==='dead')await capture('lost')
+      if(change==='dead'){
+        assert.equal(await checkMark(null,null),'Target unavailable')
+        await capture('lost')
+      }
       await send('touchEnd')
       const actual=await page.evaluate(()=>{
         draw()
@@ -118,7 +215,7 @@ async function check(browser,width,height){
       }
     }
     assert.deepEqual(errors,[])
-    console.log(width,height,webgl?'WebGL':'Canvas','held Smite lock, stale release, drag, return and unlocked priority passed')
+    console.log(width,height,webgl?'WebGL':'Canvas','Smite swords, equal countdowns, held lock, stale release, drag, return and unlocked priority passed')
   }finally{await page.close()}
 }
 

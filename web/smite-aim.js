@@ -2,13 +2,21 @@ import {smiteTarget} from './common.js'
 import {smiteWindow} from './hunt-forecast.js'
 import {objectiveMonster} from './targeting.js'
 
-// While moving or attacking, only highlight an immediate or timed finish
-// on the major monster a tap would actually hit. HP gaps belong on hold.
-export function idleSmiteWindow(g,hit){
+// Use the same recipient as the button and ground ring. Only an
+// intentional hold can mark a lane minion or override hidden hints.
+export function smiteBarTarget(g,held,idle){
+  if(g.botPlayer||g.replay)return
+  if(held)return held.target.hero?undefined:held.target
   const {input:i,player:u}=g
-  if(!objectiveMonster(hit?.target)||g.settings.lastHitHints===false||g.botPlayer||g.replay||
+  if(!idle?.target.buff||g.settings.lastHitHints===false||
      i.aiming||i.preview||i.cancel||i.precision||i.movePreview||i.camera||i.inspectRoam||
      u.recall||u.teleport||g.portal.channel?.u===u||u.moonUntil>g.time)return
+  return idle.target
+}
+
+// Reserve idle countdowns for major monsters. HP gaps belong on hold.
+export function idleSmiteWindow(g,hit){
+  if(!objectiveMonster(smiteBarTarget(g,null,hit)))return
   const cue=smiteWindow(g,hit)
   if(hit.lethal||cue?.at!=null)return cue
 }

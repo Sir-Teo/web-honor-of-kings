@@ -222,7 +222,7 @@ function commonControl(g,button,describe,ring){
   const paint=readout(button,button.firstChild)
   const empowered=flag(button,'empowered')
   const interrupt=flag(button,'interrupt'),reflect=flag(button,'reflect')
-  let channel=false,damageText,aura,purify,smiteHint,response
+  let channel=false,damageText,aura,purify,smiteHint,smiteTarget,response
   return (smiteAim,acc,finish)=>{
     const t=g.time,remaining=cooldownText(p.commonReady,t,g.settings.skillDecimals)
     const channelChanged=channel!==!!p.teleport
@@ -232,7 +232,7 @@ function commonControl(g,button,describe,ring){
       button.setAttribute('aria-label',channel?'Cancel Teleport':'Teleport')
     }
     const cooldownChanged=ring(channel?0:p.commonReady,p.commonDuration,acc,channel)
-    let label=spell.name,detail,hint,action
+    let label=spell.name,detail,hint,action,recipient
     if(common==='smite'){
       // The field has already chosen the aimed target. A null result
       // means a cancelled or invalid aim. Only idle taps need a scan.
@@ -248,8 +248,13 @@ function commonControl(g,button,describe,ring){
           (preview?.lethal?' · Lethal':preview?.target.hero?' · '+hitOutcome(preview):'')
         hint=smiteAim?.window?.text
         const target=preview?.target
-        if(!hint&&objectiveMonster(target)&&g.input.lock?.target===target)
-          hint='Locked · '+(target.boss?bossName(target):campName(target))
+        if(target?.buff){
+          const lock=g.input.lock
+          const locked=lock?.target===target&&lock.life===target.life&&objectiveMonster(target)&&g.canLock(target,lock.source)
+          recipient=(locked?'Locked · ':'')+(target.boss?bossName(target):campName(target))
+        }else if(target?.kind==='minion'){
+          recipient=target.vanguard?'Vanguard':target.siege?'Siege minion':target.super?'Super minion':'Minion'
+        }
       }
       if(aura!==!!p.jungle){
         aura=!!p.jungle
@@ -303,7 +308,13 @@ function commonControl(g,button,describe,ring){
     if(finish?.warning)detail+=' · '+finish.warning
     reflect(!!finish?.danger)
     if(finish?.danger)label='!'
-    if(detail!==damageText||hint!==smiteHint){
+    // Two camps can have identical damage and countdowns on the same tick.
+    if(detail!==damageText||hint!==smiteHint||recipient!==smiteTarget){
+      if(recipient!==smiteTarget){
+        smiteTarget=recipient
+        if(recipient)button.dataset.smiteTarget=recipient
+        else delete button.dataset.smiteTarget
+      }
       if(hint!==smiteHint){
         smiteHint=hint
         if(hint)button.dataset.smiteHint=hint

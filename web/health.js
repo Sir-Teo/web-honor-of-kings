@@ -392,7 +392,7 @@ export async function healthBars(game,reduced){
           ctx.fillRect(left,y+h+1,loss,2)
           ctx.restore()
         }
-        if(limit<u.max)bar(ctx,lethal?'bl_killable':'bl_killunable',Math.round(x-width/2+width*limit/u.max)-2,y-1,4,h+2)
+        if(!b.sword&&limit<u.max)bar(ctx,lethal?'bl_killable':'bl_killunable',Math.round(x-width/2+width*limit/u.max)-2,y-1,4,h+2)
       }
       if(b.smite?.ally&&b.smite.damage<u.max){
         const mark=Math.round(x-width/2+width*b.smite.damage/u.max)
@@ -432,6 +432,10 @@ export async function healthBars(game,reduced){
         const left=x+width/2+4,top=y+(h-size)/2
         bar(ctx,'Battle_coins_bird',left,top,size,size)
         bar(ctx,'bl_base_timer_bar_Tag',left+size*.25,top+size*.3,size*1.5,size*1.2)
+      }
+      if(b.sword){
+        const sword=b.sword
+        bar(ctx,sword.key,x+sword.x-sword.width/2,y+sword.y,sword.width,2*sword.width)
       }
       if(marked)timer(x-width/2,y+h+1,width)
       if(u.mark)marks(ctx,u,x,y+h+2,9)

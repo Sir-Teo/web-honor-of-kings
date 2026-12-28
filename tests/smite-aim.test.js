@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {smitePreview} from '../web/common.js'
-import {idleSmiteWindow,smitePress,smiteExpired} from '../web/smite-aim.js'
+import {idleSmiteWindow,smitePress,smiteExpired,smiteBarTarget} from '../web/smite-aim.js'
 
 function pit(){
   const g=new Match(heroes.find(h=>h.id===167),{autoAttack:false})
@@ -87,4 +87,30 @@ test('idle hints follow one tap target, omit ordinary HP gaps and defer to manua
   assert.equal(cue().text,'Smite now')
   near.kind='small'
   assert.equal(cue(),undefined)
+})
+
+test('a held Smite chooses one sword even with hints off and never restores the tap marker during a drag',()=>{
+  const {g,u,b,near}=pit()
+  const idle=smitePreview(g,u),other=smitePreview(g,u,{smiteUnit:near})
+  assert.equal(smiteBarTarget(g,null,idle),b)
+  assert.equal(smiteBarTarget(g,other,idle),near)
+  const minion=g.add(1,'minion',{x:u.x+1,y:u.y},900,0,1)
+  const tap=smitePreview(g,u,{smiteUnit:minion})
+  assert.equal(smiteBarTarget(g,null,tap),undefined)
+  assert.equal(smiteBarTarget(g,tap,idle),minion)
+  assert.equal(smiteBarTarget(g,{target:g.heroes[5]},idle),undefined)
+  for(const key of ['aiming','preview','cancel','precision','movePreview','camera','inspectRoam']){
+    const saved=g.input[key]
+    g.input[key]=true
+    assert.equal(smiteBarTarget(g,null,idle),undefined,key)
+    g.input[key]=saved
+  }
+  g.settings.lastHitHints=false
+  assert.equal(smiteBarTarget(g,null,idle),undefined)
+  assert.equal(smiteBarTarget(g,other,idle),near)
+  for(const key of ['botPlayer','replay']){
+    g[key]=true
+    assert.equal(smiteBarTarget(g,other,idle),undefined)
+    g[key]=false
+  }
 })

@@ -194,10 +194,10 @@ import {spearBadges} from './spear-will.js'
 import {castTimer} from './charge-timer.js'
 import {monsterSmite} from './objective-smite.js'
 import {smiteWindow} from './hunt-forecast.js'
-import {idleSmiteWindow} from './smite-aim.js'
+import {idleSmiteWindow,smiteBarTarget} from './smite-aim.js'
 import {leavingRange} from './lane-impact.js'
 import {attackTiming} from './attack-timing.js'
-import {unitBar,placeUnitBars,fitBossBar,campLabelX,towerLabelHeight,repairLabelHeight} from './unit-bars.js'
+import {unitBar,markSmiteBar,placeUnitBars,fitBossBar,campLabelX,towerLabelHeight,repairLabelHeight} from './unit-bars.js'
 import {healthBars,placeBars,barHeight,heroBounds,threatIcon} from './health.js'
 import {autoPurchase} from './auto-purchase.js'
 import {groundTexture} from './terrain-data.js'
@@ -2751,6 +2751,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(smiteAim?.target.buff)smiteAim.window=smiteWindow(game,smiteAim)
     const smiteIdle=!aim&&ending==null&&player.common==='smite'?smitePreview(game,player):null
     if(smiteIdle)smiteIdle.window=idleSmiteWindow(game,smiteIdle)
+    const smiteFocus=smiteBarTarget(game,smiteAim,smiteIdle)
     const timing=ending==null?attackTiming(game,hidden):undefined
     const executeAim=aim&&!game.input.cancel&&!game.input.castError&&player.common==='execute'&&
       spec===shape(player.hero,3,'execute')?executeTargets(game):null
@@ -2939,7 +2940,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       // Restore their bars as they leave, take damage or become selected.
       if(u.hero&&u!==player&&u.team===player.team&&u.hp===u.max&&u!==selected&&
         u!==watched&&u!==game.input.spectator&&insideFountain(u,u.team)&&insideFountain(player,u.team))continue
-      if(u.wild?.small&&u.hp===u.max&&!u.aggro&&!u.returning)continue
+      if(u.wild?.small&&u.hp===u.max&&!u.aggro&&!u.returning&&u!==smiteFocus)continue
       const width=u.boss?Math.max(94,Math.min(160,s*8)):u.wild?(u.wild.small?1.45:2.45)*s:barWidth()
       // Clear the Dark Tyrant's crest at the top of the slam windup.
       const bossHeight=u===game.storm?7.1:u.buff==='tyrant'&&u.dark?7.5:6.4
@@ -2981,6 +2982,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       }
       const b=unitBar(game,u,anchorX,anchorY-8,Math.max(.32,width/186),width,
         u===selected&&selection,threatIcon(u,player,t))
+      if(u===smiteFocus)markSmiteBar(b,smiteAim||smiteIdle)
       if(b.style?.guard&&models.get(u)?.visible){
         // The objective banner makes room for a visible emitter.
         const core=defenseCore(u),[px,py]=hudPoint(core,core.height)

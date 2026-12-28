@@ -66,6 +66,22 @@ export function unitBar(game,u,x,y,scale,width,selection,threat){
     left,right,above,below,priority}
 }
 
+// The two Punish lines in Battle_Atlas are 16 × 32. Keep the blade
+// centered on the damage threshold, including when one hit covers
+// the full bar. Its hilt is decorative and never enlarges the tap area.
+export function markSmiteBar(b,hit){
+  const width=Math.max(8,Math.ceil(b.h/2)+5)
+  const edge=Math.min(b.width,b.width*hit.damage/b.u.max)
+  // End at the fill edge so a narrow incoming-damage strip stays visible.
+  const x=Math.round(edge-b.width/2),y=b.h-2*width
+  b.sword={key:hit.lethal?'Battle_punishLine_line2':'Battle_punishLine_line',x,y,width}
+  b.left=Math.max(b.left,width/2-x)
+  b.right=Math.max(b.right,x+width/2)
+  b.above=Math.max(b.above,-y)
+  b.below=Math.max(b.below,y+2*width)
+  b.priority=0
+}
+
 // Tall bosses and crystals can project bars above the screen even with
 // their feet near the center. Keep the full label below the top HUD,
 // but never pull a bar back in from a pit beyond the camera.
