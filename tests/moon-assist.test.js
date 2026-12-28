@@ -1,3 +1,4 @@
+import {combatAim,observeMovement} from '../web/bot-combat.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {travel} from '../web/nav.js'
@@ -165,4 +166,66 @@ test('Lead leaves a near-priority soldier selected even when a hero runs nearby'
   const {target,v}=g.resolveCast(u,0)
   assert.equal(target,m)
   assert.deepEqual(v,{x:0,y:1})
+})
+
+test('bot Moonslash keeps both cuts on a moving launch-resistant hero or a sudden stop',()=>{
+  for(const level of ['Easy','Standard','Hard'])for(const team of [0,1])for(const stop of [false,true]){
+    const g=new Match(heroes.find(h=>h.id===166),{leadAim:false,groupAim:false},null,heroes,null,level)
+    const index=team?5:1
+    const u=Object.assign(g.heroes[index],g.makeHero(heroes.find(h=>h.id===538),team,index%5))
+    const e=team?g.player:g.heroes[5]
+    Object.assign(u,{x:46,y:52,ranks:[1,1,1],cd:[0,90,90],level:4,nextShop:90})
+    Object.assign(e,{x:50,y:51.2,nextShop:90,revealed:90,indomitable:90,moving:true})
+    g.wave=Infinity
+    g.time=50
+    const walk=()=>{travel(e,{x:0,y:1},8/30);e.moving=true}
+    for(let n=0;n<4;n++){
+      if(n)walk()
+      g.time+=1/30
+      observeMovement(g,1/30)
+    }
+    const bot=g.bot
+    g.bot=(h,dt)=>{
+      if(h===u&&!u.cd[0])bot.call(g,h,dt)
+      if(h===e&&!stop)walk()
+    }
+    g.playerActions=()=>{if(team&&!stop)walk()}
+    const hits=[]
+    for(let n=0;n<=16;n++){
+      const hp=e.hp
+      g.tick(1/30)
+      if(hp>e.hp)hits.push(n)
+    }
+    assert.deepEqual(hits,team&&level==='Easy'&&!stop?[3]:[3,11],[team,level,stop].join(' '))
+  }
+})
+
+test('an opposing Ying uses her own team vision to include a second runner',()=>{
+  for(const mode of ['visible','hidden','shroud','stale']){
+    const g=new Match(heroes[0],{},null,heroes,null,'Hard')
+    const u=Object.assign(g.heroes[5],g.makeHero(heroes.find(h=>h.id===538),1,0))
+    g.time=30
+    g.wave=Infinity
+    g.bot=g.defend=g.playerActions=()=>{}
+    Object.assign(u,{x:50,y:48,ranks:[1,1,1],nextShop:90})
+    const e=Object.assign(g.player,{x:54,y:48,revealed:90,nextShop:90})
+    const v=Object.assign(g.heroes[1],{x:54,y:51.6,revealed:90,nextShop:90})
+    runner(g,v,0,-1,5)
+    if(mode==='hidden')g.concealed=(h,team)=>h===v&&team===u.team
+    if(mode==='shroud')v.shroud=31
+    if(mode==='stale')v.observed.at-=.3
+    const aim=combatAim(g,u,e,0,4)
+    assert.equal(aim.y>0,mode==='visible',mode)
+    if(mode!=='visible')continue
+    assert.ok(g.cast(u,0,aim))
+    const hits=new Map([[e,0],[v,0]])
+    for(let n=1;n<=16;n++){
+      const hp=[e.hp,v.hp]
+      g.tick(1/30)
+      for(const [i,h] of [e,v].entries())if(h.hp<hp[i])hits.set(h,hits.get(h)+1)
+      if(!(v.stun>g.time))travel(v,{x:0,y:-1},5/30)
+    }
+    assert.equal(hits.get(e),2)
+    assert.ok(hits.get(v)>0)
+  }
 })

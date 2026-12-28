@@ -60,6 +60,7 @@ import {dajiRelease,soulSpeed,soulDistance,soulFront} from './daji-timing.js'
 import {oakPath,oakRelease} from './yu-timing.js'
 import {oakRate} from './consort-yu.js'
 import {assistThunder} from './thunder-assist.js'
+import {assistMoon} from './moon-assist.js'
 import {assistCloud} from './cloud-assist.js'
 import {assistStrike} from './gao-assist.js'
 import {assistRam} from './ram-assist.js'
@@ -497,6 +498,12 @@ const dashAssists={
 // Predict all visible heroes at the same impact time. Keep the original
 // aim when a second hit would cost the selected opponent or center damage.
 export function combatAim(g,u,v,i,d){
+  // Aim both Moonslash windows from the same bearing. The initial
+  // launch can hold the target still, but control immunity lets it walk.
+  if(u.hero.id===538&&i===0&&v.hero&&opponentLevel(g,u)!=='Easy'){
+    const direct=strikeFacing(u,{x:(v.x-u.x)/(d||1),y:(v.y-u.y)/(d||1)})
+    return assistMoon(g,u,v,direct,{lead:true,group:true})??direct
+  }
   const lead=leadAim(g,u,v,i,d)
   const aim=lead||{x:(v.x-u.x)/(d||1),y:(v.y-u.y)/(d||1),distance:d}
   const spec=u.hero.id===538&&i===2?ultimateShape(u,g.time):shape(u.hero,i)

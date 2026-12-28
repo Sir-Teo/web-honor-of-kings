@@ -5,7 +5,8 @@ import {activeCloud,cloudHit,slowPath} from './cloud-aim.js'
 import {strikeAim} from './strike-aim.js'
 import {coversStrike,strikeRange} from './strike-shapes.js'
 import {windows,turn,facing} from './aim-windows.js'
-import {projectileStride,strideSamples,maxStrideSpeed} from './stride.js'
+import {targetable} from './targeting.js'
+import {projectileStride,strideSamples,maxStrideSpeed,walkPending} from './stride.js'
 import {previewWait} from './skill-buffer.js'
 import {projectSequence} from './team-aid.js'
 import {dist} from './kits.js'
@@ -22,14 +23,15 @@ const launchValue=3,maximum=launchValue+moonslash.hits.length
 
 // A pending dash can slow a crossing target before the first cut.
 // Only adjust the private stride samples, once per visible runner.
-function approach(g,e,track,scans,dash,cloud){
-  if(!cloud?.length)return strideSamples(e,track,scans)
+function approach(g,u,e,track,scans,dash,cloud){
+  const pending=walkPending(g,e)
+  if(!cloud?.length)return strideSamples(e,track,scans,pending)
   const steps=Array.from({length:scans.at(-1).n},(_,i)=>({n:i+1}))
-  const points=[null,...strideSamples(e,track,steps)]
+  const points=[null,...strideSamples(e,track,steps,pending)]
   for(const area of cloud){
     if(area.n>scans[0].n||dash.seen.has(e))break
     const frame={area,n:area.n,p:area.point,at:area.at}
-    const hit=cloudHit(g.player,e,frame,points[area.n],dash)
+    const hit=cloudHit(u,e,frame,points[area.n],dash)
     if(!hit)continue
     const [event]=projectSequence(g,e,[hit])
     if(!event?.hp)return
@@ -58,8 +60,11 @@ function score({e,points},origin,v,times){
 export function tapMoon(g,target,direct,locked,origin,wait){
   const {leadAim:lead,groupAim}=g.settings,group=groupAim&&!locked
   if(!target?.hero||!lead&&!group)return
-  const u=g.player
   const offset=Math.round((wait??previewWait(g,0))*tickRate)
+  return assistMoon(g,g.player,target,direct,{lead,group,origin,offset})
+}
+
+export function assistMoon(g,u,target,direct,{lead,group,origin=u,offset=0}){
   const scans=offset?samples.map(s=>({n:s.n+offset})):samples
   const times=scans.map(s=>advanceTime(g.time,s.n/tickRate))
   const fallback=()=>group?strikeAim(g,u,moonslash,target,direct,null,{origin,at:times[0]}):undefined
@@ -67,10 +72,10 @@ export function tapMoon(g,target,direct,locked,origin,wait){
   const paths=[],reach=strikeRange(moonslash)+maxStrideSpeed*scans.at(-1).n/tickRate
   const dash=activeCloud(u),cloud=dash&&cloudFrames(g.time,dash,u.stun)
   for(const e of group?g.heroes:[target]){
-    if(e.team===u.team||e.retired||dist(origin,e)>reach||!g.canFocus(e)||
+    if(e.team===u.team||e.retired||dist(origin,e)>reach||!targetable(e,g.time)||e.returning||g.concealed(e,u.team)||
       e.shroud>times[0]||e.invulnerable>times[0])continue
     const track=projectileStride(g,u,e)
-    const points=track&&approach(g,e,track,scans,dash,cloud)
+    const points=track&&approach(g,u,e,track,scans,dash,cloud)
     if(track&&!points)continue
     paths.push({e,points})
   }
