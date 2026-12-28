@@ -6,7 +6,7 @@ import {linkPartner,linkEnd,linkRange} from './starburst.js'
 import {teamHealing,healingForecast,pulseEstimate} from './recovery.js'
 import {awakeningStatus,boltInterval,shieldDelay} from './awakening.js'
 import {nearbyBomb,bombAdvice} from './bomb-safety.js'
-import {secondsLeft,tenthsLeft,impactCountdown} from './match-clock.js'
+import {impactTime,secondsLeft,tenthsLeft,impactCountdown,pulseLabel} from './match-clock.js'
 import {spinEnd} from './mech-timing.js'
 import {cooldownFactor,azureActive,azureMana,azureReduction} from './skill-cooldown.js'
 import {campPenalty} from './traits.js'
@@ -579,7 +579,8 @@ export function statusList(g,{movement='Steer',castLock,queueSlot}={}){
     function healing(key,label,detail){
       if(!(p[key]>t))return
       const row=forecast?.rows.find(r=>r.key===key)
-      const estimate=row?' '+row.left+' pulse'+(row.left===1?'':'s')+' left · '+pulseEstimate(row)+' expected.':''
+      const estimate=row?' '+pulseLabel(row.left)+' · '+pulseEstimate(row)+' expected. Next pulse in '+
+        tenthsLeft(impactTime(t,row.next-t),t)+'s.':''
       const dew=key!=='recoverUntil'
       timed(key,label,source(dew?'Healing Dew':'Recovery',dew?'skills/dew':'skills/recovery',detail+estimate),dew?'heal dew':'')
     }

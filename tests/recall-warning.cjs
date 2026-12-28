@@ -47,7 +47,27 @@ async function run(){
         assert.equal(await el.evaluate(b=>getComputedStyle(b,'::before').content),'"!"')
       }
       if(process.env.CAPTURE)await p.screenshot({path:'.work/utility-risk-'+width+'.png'})
+      // Hold or hover to see the part of Recovery that beats the bolt.
+      const send=touch&&await sendTouch(p)
+      const button=p.locator('#recovery')
+      const bounds=await button.boundingBox()
+      if(touch)await send('touchStart',{x:bounds.x+bounds.width/2,y:bounds.y+bounds.height/2,id:1})
+      else await button.hover()
+      await p.waitForSelector('#recovery[aria-describedby=skillTip]')
+      const tip=p.locator('#skillTip')
+      const gain=await p.evaluate(()=>Math.round(game.player.max*.03))
+      assert.match(await tip.textContent(),/At risk · Hit in 0.7s/)
+      assert.ok((await tip.textContent()).includes(gain+' HP expected before impact.'))
+      const box=await tip.boundingBox()
+      assert.ok(box.x>=0&&box.y>=0&&box.x+box.width<=width&&box.y+box.height<=height)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/recovery-risk-'+width+'.png'})
       await p.evaluate(()=>game.settings.shotWarnings=false)
+      await p.waitForFunction(()=>document.querySelector('#skillTip').textContent.includes('Est. '))
+      assert.doesNotMatch(await tip.textContent(),/before impact|Hit in/)
+      if(touch)await send('touchEnd')
+      else await p.mouse.move(0,0)
+      await p.waitForSelector('#skillTip',{state:'hidden'})
+      assert.equal(await p.evaluate(()=>game.player.recoveryReady),0)
       await p.waitForSelector(risks,{state:'detached'})
       await p.evaluate(()=>{
         game.settings.shotWarnings=true
@@ -75,7 +95,6 @@ async function run(){
       // that same press into a new seven-second channel.
       const {x,y,width:w,height:h}=await p.locator('#recall').boundingBox()
       const point={x:x+w/2,y:y+h/2,id:1}
-      const send=touch&&await sendTouch(p)
       if(touch)await send('touchStart',point)
       else{await p.mouse.move(point.x,point.y);await p.mouse.down()}
       await p.evaluate(()=>step(1))

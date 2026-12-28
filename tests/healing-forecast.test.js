@@ -44,7 +44,7 @@ test('the hover grant and all remaining direct and shared pulses account for exp
   p.bonus.health=0
   const first=p.hp,forecast=healingForecast(p,g.time)
   assert.equal(forecast.rows[0].left,4)
-  assert.match(statusList(g).find(s=>s.key==='dewUntil').detail,/4 pulses left/)
+  assert.match(statusList(g).find(s=>s.key==='dewUntil').detail,/4 pulses left .*Next pulse in 1.0s/)
   for(let i=1;i<=4;i++)at(61+i)
   assert.ok(Math.abs(p.hp-first-forecast.hp)<1e-8)
   assert.equal(p.hp-500,preview.direct.hp)
@@ -196,4 +196,38 @@ test('inspecting Recovery previews only its own queued healing and leaves pulse 
     assert.equal(p.hp-before[0],committed.hp)
     assert.equal(p.mana-before[1],committed.mana)
   }
+})
+
+test('Recovery counts the pulse on the strike tick, preserving earlier Dew grants and the real queue',()=>{
+  const {g,p,at}=arena()
+  g.collectDew()
+  assert.ok(g.recover(p))
+  at(61+1/30)
+  Object.assign(p,{hp:4725,mana:576})
+  const plans=structuredClone(p.healPlans)
+  assert.equal(recoveryEstimate(g,62-1/30),undefined)
+  const next=recoveryEstimate(g,62)
+  assert.equal(next.left,1)
+  assert.deepEqual(p.healPlans,plans)
+  const dew=plans.find(plan=>plan.key==='dewUntil')
+  assert.equal(next.hp,275-dew.health)
+  assert.equal(next.mana,24-dew.mana)
+  at(62)
+  assert.equal(p.hp,p.max)
+  assert.equal(p.mana,p.maxMana)
+})
+
+test('a Practice cooldown reset previews a replacement channel without spending the original',()=>{
+  const {g,p,at}=arena()
+  assert.ok(g.recover(p))
+  at(61+1/30)
+  p.recoveryReady=0
+  const next=recoveryEstimate(g,61+2/30)
+  assert.equal(next.hp,150)
+  assert.equal(recoveryEstimate(g).left,5)
+  assert.equal(p.healPlans[0].left,4)
+  const before=p.hp
+  assert.ok(g.recover(p))
+  at(61+2/30)
+  assert.equal(p.hp-before,next.hp)
 })

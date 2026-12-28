@@ -86,6 +86,7 @@ async function run(){
       const r=await cell.boundingBox()
       await finger('touchStart',{id:4,x:r.x+r.width/2,y:r.y+r.height/2})
       await page.waitForFunction(()=>document.querySelector('#effectInfo')?.textContent.includes('4 pulses left'))
+      assert.match(await page.textContent('#effectInfo'),/Next pulse in 1\.0s/)
       await capture('detail')
       await finger('touchEnd')
       await page.tap('#pause')

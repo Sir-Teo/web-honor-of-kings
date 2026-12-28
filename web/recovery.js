@@ -232,10 +232,12 @@ export function teamHealing(g,team,extras,trial){
 export function incomingHealing(g,h,viewer,until){
   let events=teamEvents(g,h.team,viewer,until)
   if(!events?.some(e=>e.targets.includes(h))){
-    // A cast can already be on the victim with no other team pulses
-    // nearby. Even an empty damage counter can fill before the deadline.
-    if(!(h.flux?.until>g.time&&h.flux.until<=until+1e-8)||g.replay||
-        viewer!==h.team&&g.concealed?.(h,viewer))return
+    // Personal pulses also run without a nearby team cast. Hymn's
+    // passive has its own clock in the hit simulation.
+    const flux=h.flux?.until>g.time&&h.flux.until<=until+1e-8
+    if(!flux&&!h.healPlans?.some(p=>p.key!=='hymn'&&active(h,p,g.time)&&
+        impactTime(g.time,p.next-g.time)<=until+1e-8))return
+    if(g.replay||viewer!==h.team&&g.concealed?.(h,viewer))return
     events=[]
   }
   const queue=teamQueue(g,events,h)
@@ -270,11 +272,17 @@ export function healingForecast(u,t,g){
   return teamHealing(g,u.team)?.get(u)??individual(u,t)
 }
 
-// Model a press now without scheduling jobs or advancing the real pulse
-// order. Unlike Dew, Recovery waits until the next simulation tick.
-export function recoveryEstimate(g){
+// Preserve an active channel's queue position or model a new press.
+// A pulse on the impact tick runs before the shot interrupts Recovery.
+export function recoveryEstimate(g,until=Infinity){
   const u=g.player,key='recoverUntil'
-  const extra={key,next:g.time,left:count,order:Infinity}
+  // Resetting cooldowns in Practice makes a press replace the old plan.
+  const current=u.recoveryReady>g.time&&u.healPlans?.find(p=>p.key===key&&active(u,p,g.time))
+  const extra=current?{...current}:{key,next:g.time,left:count,order:Infinity}
+  if(Number.isFinite(until)){
+    while(extra.left&&impactTime(g.time,advanceTime(extra.next,extra.left-1)-g.time)>until+1e-8)extra.left--
+  }
+  if(!extra.left)return
   const plan=teamHealing(g,u.team,new Map([[u,extra]]))?.get(u)??individual(u,g.time,extra)
   return plan.rows.find(row=>row.key===key)
 }

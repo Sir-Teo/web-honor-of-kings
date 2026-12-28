@@ -217,3 +217,39 @@ test('a shielded impact interrupts Recovery while direct Dew lasts until HP loss
     assert.equal(a.sharedDewUntil,25)
   }
 })
+
+test('solo Recovery, Dew and Shared Dew match real hits without a team heal nearby',()=>{
+  for(const key of ['recoverUntil','dewUntil','sharedDewUntil']){
+    const {g,a,e,step}=scene()
+    g.player=e
+    if(key!=='recoverUntil')Object.assign(a,{shield:150,shieldUntil:24})
+    startRecovery(g,a,key,key==='recoverUntil'?undefined:{health:60,mana:0})
+    const hits=[20+1/30,21,22].map(at=>({at,power:150,pure:true,u:e}))
+    const plans=structuredClone(a.healPlans)
+    const expected=projectSequence(g,a,hits)
+    assert.deepEqual(a.healPlans,plans)
+    for(const [i,hit] of hits.entries()){
+      step(Math.round((hit.at-g.time)*30))
+      g.hurt(e,a,hit.power,false,true)
+      near(expected[i].hp,a.hp)
+    }
+  }
+})
+
+test('only observable, current-life pulses due by contact can avert a projected KO',()=>{
+  const {g,a,e}=scene()
+  g.player=e
+  startRecovery(g,a,'sharedDewUntil',{health:60,mana:0})
+  const hp=at=>projectSequence(g,a,[{at,u:e,power:1100,pure:true}])[0].hp
+  assert.equal(hp(21-1/30),0)
+  assert.equal(hp(21),20)
+  g.concealed=h=>h===a
+  assert.equal(hp(21),0)
+  g.player=a
+  assert.equal(hp(21),20)
+  g.replay=true
+  assert.equal(hp(21),0)
+  g.replay=false
+  a.life++
+  assert.equal(hp(21),0)
+})

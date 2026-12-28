@@ -317,12 +317,18 @@ test('utility previews show danger before committing, respect warning settings a
   assert.equal(p.recall,0)
   assert.equal(p.recoveryReady,0)
   assert.match(detail('recovery'),/At risk/)
+  const expected=Math.round(p.max*.03)+' HP · '+Math.round(p.maxMana*.03)+' MP'
+  assert.ok(utilityDetails(g,'recovery').description.includes(expected+' expected before impact.'))
   g.settings.shotWarnings=false
   assert.match(detail('recovery'),/Est\. \d+ HP · \d+ MP/)
   g.settings.shotWarnings=true
   g.recover(p)
   step(1)
   assert.match(detail('recovery'),/60s left · Hit in/)
+  assert.match(utilityDetails(g,'recovery').description,/No pulse before impact/)
+  g.settings.shotWarnings=false
+  assert.match(utilityDetails(g,'recovery').description,/Next pulse in 1.0s/)
+  g.settings.shotWarnings=true
   step(6)
   assert.equal(detail('recovery'),'60s cooldown · 60s left')
 })
