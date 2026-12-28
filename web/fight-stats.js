@@ -40,14 +40,14 @@ export function fightStats(heroes,key,from,to){
 // Invalid or older time series should never make the rest of a saved
 // match inaccessible. A comparison requires all participants' counters.
 export function savedFights(u,end){
-  const copy={}
+  const copy={},lastSecond=matchSecond(end)
   for(const key of fightMetrics){
     const track=u.fights?.[key]
-    if(!Array.isArray(track)||track.length%2||track.length>2*(Math.floor(end)+1))return
+    if(!Array.isArray(track)||track.length%2||track.length>2*(lastSecond+1))return
     let last=-1,value=0
     for(let i=0;i<track.length;i+=2){
       const second=track[i],total=track[i+1]
-      if(!Number.isSafeInteger(second)||second<=last||second>end||
+      if(!Number.isSafeInteger(second)||second<=last||second>lastSecond||
         !Number.isSafeInteger(total)||total<value)return
       last=second;value=total
     }

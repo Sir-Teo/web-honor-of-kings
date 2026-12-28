@@ -1,3 +1,4 @@
+import {matchSecond} from './match-clock.js'
 import {validBearing} from './damage-direction.js'
 import {immunityNames,recapStart,shieldNames} from './recap.js'
 import {validOrder} from './skill-order.js'
@@ -168,7 +169,7 @@ function details(h,end){
     info.buildLog=h.buildLog.map(row=>{
       check(Array.isArray(row)&&row.length===6)
       const [at,action,id,gold,used,bag]=row
-      check(Number.isInteger(at)&&at>=previous&&at<=end)
+      check(Number.isInteger(at)&&at>=previous&&at<=matchSecond(end))
       check(['buy','upgrade','swap','sell','convert'].includes(action)&&Number.isSafeInteger(gold))
       previous=at
       return {at,action,item:itemIndex(id),gold,used:slots(used),bag:slots(bag)}
@@ -314,23 +315,29 @@ function validTotal(value){
   return Number.isSafeInteger(value)&&value>0?value:undefined
 }
 
-// Each report carries a checkpoint so the 20-report limit does not erase
-// progress. Backfill only reports newer than the last valid checkpoint.
+// Checkpoints are cumulative per hero. A damaged or missing total for
+// one hero must not discard their earlier points or count others twice.
 export function heroTotals(entries=read()){
-  const totals={}
+  const totals={},pendingIds=new Set(catalog.keys())
   for(const entry of entries){
+    const saved=entry?.totals
+    const checkpoint=saved&&typeof saved==='object'&&!Array.isArray(saved)
+    // Avoid rebuilding older reports that cannot add any more points.
+    if(!pendingIds.has(entry?.player)&&
+      (!checkpoint||!Object.keys(saved).some(id=>pendingIds.has(Number(id)))))continue
     let report
     try{report=restoreReport(entry)}catch{continue}
-    const saved=entry.totals
-    if(report.proficiency&&!Array.isArray(saved)){
-      for(const {id} of heroes){
+    if(checkpoint){
+      for(const id of pendingIds){
         const points=validTotal(saved[id])
-        if(points)totals[id]=(totals[id]||0)+points
+        if(!points)continue
+        totals[id]=(totals[id]||0)+points
+        pendingIds.delete(id)
       }
-      break
     }
     const id=report.player.hero.id
-    totals[id]=(totals[id]||0)+earned(report.winner)
+    if(pendingIds.has(id))totals[id]=(totals[id]||0)+earned(report.winner)
+    if(!pendingIds.size)break
   }
   return totals
 }

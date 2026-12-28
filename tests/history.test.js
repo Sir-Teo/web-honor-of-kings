@@ -300,6 +300,50 @@ test('saved build events require known items, valid slots, actions and ordered t
   assert.throws(()=>restoreReport(data))
 })
 
+test('each hero recovers from its own latest usable proficiency checkpoint',async()=>{
+  const history=await import('../web/history.js?partial-totals')
+  const id=heroes[0].id,other=heroes[1].id
+  const loss=new Match(heroes[1])
+  loss.winner=1
+  const old={...snapshot(match(),100),totals:{[id]:400,[other]:50}}
+  const newer=snapshot(loss,200)
+  const latest={...snapshot(match(),300),totals:{[id]:420,[other]:'bad'}}
+  const damaged={...old,finished:150,heroes:[],totals:{[other]:900}}
+  const expected={[id]:420,[other]:60}
+  const reports=[latest,newer,damaged,old]
+  assert.deepEqual(history.heroTotals(reports),expected)
+  delete latest.totals[other]
+  assert.deepEqual(history.heroTotals(reports),expected)
+  let store=JSON.stringify(reports)
+  globalThis.localStorage={getItem:()=>store,setItem:(_,value)=>{store=value}}
+  try{
+    history.recordMatch(match())
+    const reloaded=await import('../web/history.js?partial-reloaded')
+    assert.deepEqual(reloaded.heroTotals(),{[id]:440,[other]:60})
+    assert.deepEqual(JSON.parse(store)[0].totals,{[id]:440,[other]:60})
+  }finally{delete globalThis.localStorage}
+})
+
+test('the last displayed second survives fractional clock drift in builds and fight tracks',()=>{
+  const g=new Match(heroes[0])
+  let end=0
+  for(let i=0;i<1800;i++)end+=1/30
+  assert.ok(end<60)
+  g.time=g.player.roamClock=end
+  assert.ok(purchase(g.player,1))
+  g.hurt(g.player,g.heroes[5],100,false,true)
+  g.winner=0
+  const data=JSON.parse(JSON.stringify(snapshot(g)))
+  const restored=restoreReport(data)
+  assert.equal(restored.player.buildLog[0].at,60)
+  assert.deepEqual(restored.player.fights.damage,[60,100])
+  const player=data.heroes.find(h=>h.hero===data.player)
+  player.fights.damage[0]=61
+  assert.equal(restoreReport(data).player.fights,undefined)
+  player.buildLog[0][0]=61
+  assert.throws(()=>restoreReport(data))
+})
+
 test('hero proficiency survives the history limit, backfills old reports and counts each finish once',async()=>{
   const history=await import('../web/history.js?progress')
   const {heroTotals}=history
