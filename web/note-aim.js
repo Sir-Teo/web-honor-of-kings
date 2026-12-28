@@ -9,20 +9,24 @@ import {projectileStride,sweepFrames,strideSamples} from './stride.js'
 import {walkTime} from './movement.js'
 import {travel} from './nav.js'
 import {turn,margin,windows,sweepWindows,facing} from './aim-windows.js'
+import {previewWait} from './skill-buffer.js'
 import {shape} from './aim.js'
 import {unitContact} from './projectiles.js'
 
 const dt=1/tickRate,area={lo:0,hi:noteDistance+noteBox.front,width:noteBox.radius}
-const launchTime=(t,shot)=>shot&&!shot.drawing?t:shot?.release??advanceTime(t,noteRelease)
-function frames(t,shot){
+function launchTime(g,u,shot){
+  if(shot)return shot.drawing?shot.release:g.time
+  return advanceTime(g.time,noteRelease+(u===g.player?previewWait(g,1):0))
+}
+function frames(t,shot,release){
   const left=shot?.left??noteDistance
-  return sweepFrames(t,{area:{...area,hi:left+noteBox.front},release:launchTime(t,shot),
+  return sweepFrames(t,{area:{...area,hi:left+noteBox.front},release,
     front:noteBox.front,speed:noteSpeed,duration:left/noteSpeed})
 }
 
 // Cache by steps actually walked. Two candidate chains may stun the same
 // runner at different times, but both use the same observed route.
-function runners(g,u,hidden){
+function runners(g,u,hidden,queued){
   const routes=[]
   for(const e of g.units){
     if(!e.hp||e.team===u.team||e.kind==='tower'||e.kind==='base'||hidden(e))continue
@@ -30,6 +34,8 @@ function runners(g,u,hidden){
     if(!track){routes.push({e});continue}
     const dir={x:track.dx,y:track.dy},points=[{x:e.x,y:e.y}]
     routes.push({e,dir,speed:track.speed,point(steps){
+      // A smart tap resolves before the release tick's walk.
+      if(queued)steps++
       while(points.length<=steps){
         const p={...points.at(-1)}
         travel(p,dir,track.speed*dt)
@@ -41,9 +47,8 @@ function runners(g,u,hidden){
   return routes
 }
 
-function trace(g,u,routes,origin,v,shot,limit=Infinity,firstOnly=false){
+function trace(g,u,routes,origin,v,shot,release,limit=Infinity,firstOnly=false){
   const path=[],start=g.time
-  const release=launchTime(start,shot)
   const n=shot?{...shot,x:origin.x,y:origin.y,trail:null}:
     {...notePath(u,{x:origin.x,y:origin.y},v),contacts:0,damage:earwormDamage(Math.max(0,u.ranks[1]-1),u.magic||0)}
   n.visits=new Map()
@@ -127,22 +132,25 @@ function trace(g,u,routes,origin,v,shot,limit=Infinity,firstOnly=false){
 
 export function noteForecast(g,u,v,hidden=e=>g.concealed(e,u.team),shot,origin=u){
   if(shot&&!shot.drawing)origin=shot
-  return trace(g,u,runners(g,u,hidden),origin,v,shot)
+  return trace(g,u,runners(g,u,hidden),origin,v,shot,launchTime(g,u,shot))
 }
 
 // Keep a direct shot whenever possible. Only Group aim may deliberately
 // send the note to a different unit to reach the selected hero.
-export function tapNote(g,u,primary,direct,group){
+export function tapNote(g,u,primary,direct,group,queued){
   const hidden=e=>g.concealed(e,u.team)
-  const routes=runners(g,u,hidden)
+  const routes=runners(g,u,hidden,queued)
   if(!routes.some(r=>r.e===primary))return
-  const steps=frames(g.time)
+  const release=launchTime(g,u)
+  // Keep the two-second bounce search relative to cast, even after a wait.
+  const limit=2+release-g.time-noteRelease
+  const steps=frames(g.time,null,release)
   const cuts=[]
   let best
   function consider(v,width){
-    const path=trace(g,u,routes,u,v,null,2,!group)
+    const path=trace(g,u,routes,u,v,null,release,limit,!group)
     const hit=path.find(h=>h.target===primary&&!h.blocked)
-    if(!hit||hit.at>2)return
+    if(!hit||hit.at>limit+1e-8)return
     const straight=hit===path[0]
     const stopped=straight&&unitContact(g,notePath(u,{x:u.x,y:u.y},v),noteDistance,hidden)?.first===primary
     const score=stopped?3:straight?2:1
@@ -153,7 +161,7 @@ export function tapNote(g,u,primary,direct,group){
   consider(direct,Infinity)
   if(best?.score===3)return direct
   for(const {e,point,speed=0} of routes){
-    if(Math.hypot(e.x-u.x,e.y-u.y)>Math.hypot(area.hi,area.width)+speed*steps.at(-1).n*dt)continue
+    if(Math.hypot(e.x-u.x,e.y-u.y)>Math.hypot(area.hi,area.width)+speed*(steps.at(-1).n+(queued?1:0))*dt)continue
     if(!point||e===primary)windows(cuts,area,u,e,0)
     if(point)for(const [a,b] of sweepWindows(u,steps,steps.map(s=>point(s.n-1))))
       cuts.push((a+turn)%turn,b%turn)
@@ -192,7 +200,7 @@ export function notePreview(g,flash,hidden){
     if(e&&!seen.has(e)){
       const track=projectileStride(g,u,e)
       if(track){
-        const steps=frames(g.time,shot)
+        const steps=frames(g.time,shot,launchTime(g,u,shot))
         const along=(e.x-origin.x)*ray.dx+(e.y-origin.y)*ray.dy
         const frame=steps.find(f=>f.hi>=along-1e-8)
         if(frame&&(!path.length||frame.at-g.time<=path[0].at+dt))

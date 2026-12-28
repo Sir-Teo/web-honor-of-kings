@@ -1873,7 +1873,7 @@ export class Match{
       aim=tapSmash(this,target,aim||strikeFacing(u,dir(u,target)),lockedAim)??aim
     }else if(id===118&&i!==1&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&
       (this.settings.leadAim||this.settings.groupAim&&!lockedAim)){
-      aim=tapTime(this,u,i,target,aim||dir(u,target),lockedAim)
+      aim=tapTime(this,u,i,target,aim||dir(u,target),lockedAim,queued)
     }else if(sling&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&this.settings.leadAim){
       aim=tapSling(this,u,target,aim||strikeFacing(u,dir(origin,target)))
     }else if(id===110&&i===2&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&
@@ -1913,7 +1913,7 @@ export class Match{
       const hero=target?.hero?target:group&&this.settings.target!=='near'&&this.preferredEnemy(16,{heroesOnly:true})
       if(hero&&(group||this.settings.leadAim)){
         const direct=aim||{...dir(u,hero),distance:dist(u,hero)}
-        aim=(this.settings.leadAim?tapNote(this,u,hero,direct,group):earwormAim(this,u,hero,direct))??aim
+        aim=(this.settings.leadAim?tapNote(this,u,hero,direct,group,queued):earwormAim(this,u,hero,direct))??aim
         if(aim)target=hero
       }
     }else if(!aim&&u===human&&this.settings.groupAim){

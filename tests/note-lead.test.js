@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {requestSkill} from '../web/skill-buffer.js'
 import {Match} from '../web/game.js'
 import {shape} from '../web/aim.js'
 import {heroes} from '../web/heroes.js'
@@ -248,5 +249,52 @@ test('the moving guide distinguishes a lethal soldier hit from a protected retur
     step(90)
     assert.equal(m.hp,mode==='ko'?0:1)
     assert.deepEqual(actual.map(h=>h.e),path.filter(h=>!h.blocked).map(h=>h.target))
+  }
+})
+
+test('a queued Earworm predicts the first catch and return visits from the delayed release',()=>{
+  for(const wait of [3,12,15]){
+    const {g,u,a,add,step,view,actual}=scene()
+    Object.assign(a,{x:49,y:51})
+    add(48,50)
+    g.bot=(e,dt)=>{if(e===a)g.walk(e,north,dt)}
+    step(4)
+    const start=g.time
+    u.silence=start+wait/30
+    const {path}=view(east)
+    assert.ok(path.length>=2)
+    g.input.preview=null
+    assert.ok(requestSkill(g,1,east))
+    step(wait)
+    const released=view().path
+    assert.equal(released.length,path.length)
+    step(120)
+    assert.equal(actual.length,path.length)
+    for(const [i,h] of path.entries()){
+      assert.ok(Math.abs(h.at-released[i].at-wait/30)<1e-6)
+      assert.equal(h.target,actual[i].e)
+      assert.ok(Math.abs(start+h.at-actual[i].fx.start)<1e-6)
+      assert.ok(dist(h.p,actual[i])<1e-6)
+    }
+  }
+})
+
+test('Earworm leads a moving hero through the wait for a tap or a released heading',()=>{
+  for(const smart of [true,false]){
+    const {g,u,a,step,view,aim,actual}=scene('solo')
+    const start=g.time
+    u.stun=start+.4
+    const v=aim(),held=view(v).path[0]
+    assert.equal(held?.target,a)
+    g.input.preview=null
+    assert.ok(requestSkill(g,1,smart?null:v))
+    step(12)
+    const released=view().path[0]
+    assert.equal(released?.target,a)
+    if(!smart)assert.ok(Math.abs(held.at-released.at-.4)<1e-6)
+    step(40)
+    assert.equal(actual[0].e,a)
+    assert.ok(dist(actual[0],released.p)<1e-6)
+    assert.ok(Math.abs(start+.4+released.at-actual[0].fx.start)<1e-6)
   }
 })

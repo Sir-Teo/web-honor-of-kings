@@ -1,3 +1,4 @@
+import {previewWait} from './skill-buffer.js'
 import {shape} from './aim.js'
 import {dist} from './kits.js'
 import {flightRange} from './nav.js'
@@ -24,15 +25,19 @@ export function trajectory(u,start,v,path){
 
 // Only the release origin can move during the throw. Reuse the actual
 // remaining distance once the bomb has left Sun Bin's hands.
-function prepare(g,u,ultimate,hidden,shot,origin=u){
+function prepare(g,u,ultimate,hidden,shot,origin=u,queued=false){
   const path=ultimate?timeLapse:timeBomb
   const flying=shot&&!shot.drawing
   if(flying)origin=shot
-  const release=flying?g.time:shot?.release??advanceTime(g.time,path.release)
+  const wait=!shot&&u===g.player?previewWait(g,ultimate?2:0):0
+  const release=flying?g.time:shot?.release??advanceTime(g.time,wait+path.release)
   const left=flying?shot.left:path.distance
   const {speed,front,radius:width}=path
   const area={lo:0,hi:left+front,width}
   const steps=sweepFrames(g.time,{area,release,front,speed,duration:left/speed})
+  // A queued smart tap chooses its bearing before this tick's walk.
+  // Include that stride without moving the projectile's contact clock.
+  if(queued)for(const step of steps)step.n++
   const horizon=(steps.at(-1).n-1)/tickRate
   const range=Math.hypot(area.hi,width)+(ultimate?path.blast:0)+1e-8
   const paths=[]
@@ -137,8 +142,8 @@ function bearings(plan,primary,direct){
   return cuts.sort((a,b)=>a-b)
 }
 
-export function tapTime(g,u,slot,primary,direct,locked){
-  const plan=prepare(g,u,slot===2,e=>g.concealed(e,u.team))
+export function tapTime(g,u,slot,primary,direct,locked,queued){
+  const plan=prepare(g,u,slot===2,e=>g.concealed(e,u.team),null,u,queued)
   const group=g.settings.groupAim&&!locked
   if(!plan.paths.some(p=>p.e===primary)||!group&&!plan.paths.some(p=>p.points))return direct
   function rank(v){

@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {requestSkill} from '../web/skill-buffer.js'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {shape} from '../web/aim.js'
@@ -281,5 +282,44 @@ test('Time Lapse includes the diagonal outer rim on both pulses, without extendi
     step(150)
     assert.equal(g.timeFields.length,0)
     assert.equal(actual.filter(h=>h.e===a).length,d===16?2:0)
+  }
+})
+
+for(const slot of [0,2])test((slot?'Time Lapse':'Time Bomb')+' includes queue time without postponing a shot in flight',()=>{
+  for(const wait of [3,12,15]){
+    const {g,u,a,step,view,actual}=scene(slot)
+    const direct=view(east)
+    u.silence=wait/30
+    const held=view(east)
+    assert.equal(tick(held.at-direct.at),wait)
+    g.input.preview=null
+    assert.ok(requestSkill(g,slot,east))
+    step(wait)
+    assert.equal(tick(view().at),tick(held.at))
+    step(9)
+    u.stun=g.time+.4
+    assert.equal(tick(view().at),tick(held.at))
+    step(tick(held.at-g.time))
+    assert.equal(actual.find(hit=>hit.e===a).at,tick(held.at))
+  }
+})
+
+for(const slot of [0,2])test((slot?'Time Lapse':'Time Bomb')+' leads a runner through the queue, including the release walk',()=>{
+  for(const smart of [true,false]){
+    const {g,u,a,step,view,aim,actual}=scene(slot,'solo')
+    u.stun=g.time+.4
+    const v=aim(),held=view(v)
+    assert.equal(held.target,a)
+    g.input.preview=null
+    assert.ok(requestSkill(g,slot,smart?null:v))
+    step(12)
+    const shot=view()
+    assert.equal(shot.target,a)
+    if(!smart){
+      assert.equal(tick(shot.at),tick(held.at))
+      assert.ok(dist(shot.center,held.center)<1e-6)
+    }
+    step(tick(shot.at-g.time))
+    assert.equal(actual.find(hit=>hit.e===a).at,tick(shot.at))
   }
 })
