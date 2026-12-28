@@ -214,3 +214,15 @@ if(process.env.GAO_SWEEP==='1')test('Strike predictions agree with live casts al
   }
   assert.ok(checked>600)
 })
+
+test('a wounded minion loses the missing-HP portion of Sling before Strike on the same tick',()=>{
+  const {g,u,hold,cast,step}=scene()
+  const m=g.add(1-u.team,'minion',{x:56,y:50},5000,1,0)
+  Object.assign(m,{hp:3600,stun:40,dagger:{owner:u,life:u.life,base:140,rate:.12,until:30+16/30,heal:10}})
+  const hit=hold(east).contacts.get(m)
+  assert.equal(hit.label,'−750 HP')
+  assert.equal(hit.remaining,3600-140-.12*1400-750)
+  cast(east)
+  step(16)
+  assert.equal(m.hp,hit.remaining)
+})

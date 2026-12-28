@@ -444,3 +444,40 @@ test('Split keeps guard expiry and the forecast on the same tick after a partial
     assert.deepEqual(predicted,contacts,guard+' at '+phase)
   }
 })
+
+test('Split warns the lowest surviving hero after the opener without spending defenses or changing ties',()=>{
+  for(const mode of ['KO','Shroud','Winds','shield','ally shield','tie','Destiny','late','same tick','Ice Armor','burst before','burst with','burst after']){
+    const {g,h,u,step,warning}=split()
+    const ally=g.makeHero(hero(166),h.team,1)
+    Object.assign(ally,{x:51,y:50,hp:2100,nextShop:100})
+    h.hp=2000
+    if(mode==='KO'||mode==='Destiny')ally.hp=10
+    if(mode==='Destiny')ally.weapons=new Set([1127])
+    if(mode==='Shroud')h.shroud=.22
+    if(mode==='Winds')h.immune=.22
+    if(mode==='shield'||mode==='tie')Object.assign(h,{shield:600,shieldUntil:.22})
+    if(mode==='ally shield'||mode==='tie')Object.assign(ally,{hp:mode==='tie'?2000:1900,shield:600,shieldUntil:.22})
+    if(mode==='late'||mode==='same tick')h.untargetableUntil=(mode==='late'?7:8)/30
+    if(mode.startsWith('burst')){
+      const n=mode==='burst before'?5:mode==='burst with'?8:9
+      ally.dagger={owner:u,life:u.life,until:n/30,base:140,rate:.12,heal:10}
+    }
+    if(mode==='Ice Armor'){
+      h.iceArmor=true
+      h.dagger={owner:u,life:u.life,until:3,heal:10}
+    }
+    g.units.push(ally)
+    const expected=['KO','ally shield','tie','late','same tick','burst after'].includes(mode)
+    const state=()=>[g.seed,h.hp,h.shield,h.iceReady,h.dagger?.triggered,h.shroud,ally.hp,ally.shield,ally.curtainReady]
+    for(let i=0;i<8;i++){
+      const before=state()
+      const hits=warning()?.hits??[]
+      assert.equal(hits.some(hit=>hit.path.shadow),expected,mode+' tick '+i)
+      assert.deepEqual(state(),before)
+      step()
+    }
+    const shadow=g.queue.find(job=>job.fn.field?.kind==='shadow').fn.field
+    assert.equal(shadow.target===h,expected,mode)
+    assert.equal(shadow.target===ally,!expected,mode)
+  }
+})

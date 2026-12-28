@@ -3,11 +3,42 @@ import {targetable} from './targeting.js'
 import {inSight} from './vision.js'
 import {splitHero,splitTargets} from './gao.js'
 import {splitRadius} from './gao-motion.js'
+import {projectIncoming} from './team-aid.js'
+import {slingMark,slingExpiry} from './contact-control.js'
+import {curtainReady} from './weapons.js'
 import {splitContact} from './double-motion.js'
 
 // Match.tick may resume from a partial step. Advance the same way it
 // does so an expiring guard is compared on the exact same frame.
 const tick=t=>advanceTime(t,1/tickRate)
+
+// The shadow chooses the lowest surviving HP. Its opening cut
+// and its rescans run before selection, even on the same tick.
+function shadowChoice(g,u,field,list,chooseAt){
+  const opener=g.queue.find(job=>job.fn.field===field)
+  if(!opener)return splitHero(list)
+  let start=tick(g.time)
+  while(start+1e-8<opener.at)start=tick(start)
+  if(start>chooseAt)return splitHero(list)
+  return splitHero(list,v=>{
+    if(v.teleportGuards||g.practice?.guard.has(v))return v.hp
+    const burst=slingExpiry(g,u,v,chooseAt)
+    const hits=burst?[burst]:[]
+    let at=start
+    while(at<=chooseAt&&v.untargetableUntil>at)at=tick(at)
+    if(!field.seen.has(v)&&at<=chooseAt&&at+1e-8<field.until){
+      hits.push({u,at,power:field.power,source:field,slot:0,spell:true,requiresContact:true,stun:!!slingMark(u,v,at)})
+    }
+    if(!hits.length)return v.hp
+    let hp=v.hp
+    for(const event of projectIncoming(g,v,hits)){
+      if(event.blocked==='Recall')return 0
+      if(event.hp===0)return curtainReady(v,event.hit.at)?1:0
+      hp=event.hp??hp
+    }
+    return hp
+  })
+}
 
 // Split has two separate deadlines. Walking and Flash must beat selection,
 // but a defensive skill can still block the later hit after the lock.
@@ -39,7 +70,7 @@ export function splitPath(g,job,h,source){
     // requested position separately, including a potential Flash landing.
     const list=splitTargets(g,u,origin,at,h)
     if(!list.length)continue
-    if(splitHero(list)!==h)return
+    if(shadowChoice(g,u,split,list,at)!==h)return
     // The initial selection keeps its authored start time. A retry
     // starts on its actual scan tick.
     const start=first&&source.select!=null?source.select:at

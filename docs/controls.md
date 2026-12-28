@@ -842,7 +842,7 @@ When a visible enemy releases **Burst Ram**, **Thunderblaze** or **Cloudchaser**
 
 Gao Changgong’s **Split ×2** means both the opening cut and the shadow are likely to hit if you stay in the circle. The timer counts down to the first hit. Teal chevrons show a route out before both attacks. Amber chevrons show a chance to avoid just the shadow.
 
-**Leave Split** counts down to the moment the shadow picks a target. Walk or Flash out before then. **Split locked** counts down to the shadow’s hit instead. Flash can no longer shake the shadow. Wukong can still use **Protective Shroud** to block it, and Consort Yu can use **Protecting Winds**. The forecast updates as heroes move or lose HP.
+**Leave Split** counts down to the moment the shadow picks a target. Walk or Flash out before then. **Split locked** counts down to the shadow’s hit instead. Flash can no longer shake the shadow. Wukong can still use **Protective Shroud** to block it, and Consort Yu can use **Protecting Winds**. The shadow favors the hero with the least HP left in the circle. The warning accounts for shields, the opening cut and a Sling mark due to burst before the lock. Check again if another hero enters or leaves.
 
 Gao Changgong’s **Strike** starts with a retreat. His dash begins 450 ms after the cast. The red strip extends 3.25 units past his landing and stays dangerous there until 700 ms after the cast. You can Flash behind him once he passes. If you have already taken or blocked the hit, that cast cannot hit you again.
 

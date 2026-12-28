@@ -76,9 +76,12 @@ export function splitTargets(g,u,origin,at,observer){
 
 // Preserve spawn order on ties. Only combat may sample the fallback
 // when there is no hero, so drawing a preview never advances the RNG.
-export function splitHero(list){
-  let first
-  for(const e of list)if(e.hero&&(!first||e.hp<first.hp))first=e
+export function splitHero(list,health){
+  let first,lowest=Infinity
+  for(const e of list)if(e.hero){
+    const hp=health?health(e):e.hp
+    if(hp>0&&hp<lowest){first=e;lowest=hp}
+  }
   return first
 }
 

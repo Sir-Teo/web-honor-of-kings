@@ -3,10 +3,10 @@ import {shape} from './aim.js'
 import {strikeOrigin,queuedHeading} from './dash.js'
 import {strikeCast,strikeRoute,shadowDamage} from './gao.js'
 import {strikeFrames} from './gao-motion.js'
-import {advanceTime,impactTime,tickRate} from './match-clock.js'
+import {advanceTime,tickRate} from './match-clock.js'
 import {sweepGuide} from './sweep-aim.js'
 import {coversStrike} from './strike-shapes.js'
-import {slingMark,slingBurst} from './contact-control.js'
+import {slingMark,slingExpiry} from './contact-control.js'
 import {dist} from './kits.js'
 
 function available({player:u,input:i,botPlayer,replay,winner}){
@@ -39,11 +39,8 @@ export function strikePlan(g){
 // Sling detonates before the moving box on a shared tick. The label
 // counts Strike alone, while the projected HP includes the prior burst.
 function preceding(g,v,frames,points,hit){
-  const mark=v.dagger
-  if(!mark||mark.owner!==g.player||!mark.base||mark.until>hit.at||v.teleportGuards||g.practice?.guard.has(v))return []
-  const at=impactTime(g.time,mark.until-g.time)
-  if(v.invulnerable>at||v.immune>at)return []
-  return [{u:mark.owner,at,slot:1,source:mark,power:slingBurst(mark,v.max,v.hp),dagger:mark,requiresContact:true}]
+  const burst=slingExpiry(g,g.player,v,hit.at)
+  return burst?[burst]:[]
 }
 
 function hitAt(u,v,{at,area,p},point,dash){
