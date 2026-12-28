@@ -2439,7 +2439,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     targets.place(marker,hidden,visible,ending==null&&player,shieldTotal(player,t)>0||player.veil>0,
       ending==null&&game.input.spectator)
-    const range=ending==null?rangePose(game):undefined
+    const timing=ending==null?attackTiming(game,hidden):undefined
+    const range=ending==null?rangePose(game,timing):undefined
     const blastPlan=!impact&&blastPreview(game)
     const slamPlan=!impact&&player.hero.id===105&&magmaPreview(game)
     const jumpPlan=!impact&&player.hero.id===105&&tremorPreview(game)
@@ -2859,7 +2860,6 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const smiteIdle=!aim&&ending==null&&player.common==='smite'?smitePreview(game,player):null
     if(smiteIdle)smiteIdle.window=idleSmiteWindow(game,smiteIdle)
     const smiteFocus=smiteBarTarget(game,smiteAim,smiteIdle)
-    const timing=ending==null?attackTiming(game,hidden):undefined
     const executeAim=aim&&!game.input.cancel&&!game.input.castError&&player.common==='execute'&&
       spec===shape(player.hero,3,'execute')?executeTargets(game):null
     const purifyAim=aim&&!game.input.cancel&&!game.input.castError&&player.common==='cleanse'&&

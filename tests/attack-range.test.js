@@ -198,3 +198,18 @@ test('lane targeting skips redundant vision scans but still checks closer hidden
   assert.equal(g.target(attacker,5),tower)
   assert.deepEqual(scanned,[first,hidden,tower])
 })
+
+test('a threatened hero reservation keeps the attack circle after lift until the warning clears',()=>{
+  const g=setup(169)
+  g.input.attack=false
+  g.input.bufferedAttack={target:g.heroes[5]}
+  const warning={phase:'queued',risk:'Enemy leaving range'}
+  assert.equal(rangePose(g,warning).radius,g.player.range)
+  assert.equal(rangePose(g,{phase:'queued'}),undefined)
+  assert.equal(rangePose(g),undefined)
+  g.input.aiming=true
+  assert.equal(rangePose(g,warning),undefined)
+  g.input.aiming=false
+  g.input.bufferedAttack=null
+  assert.equal(rangePose(g,warning),undefined)
+})

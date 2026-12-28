@@ -30,7 +30,7 @@ async function check(browser,width,height){
         g.until=0
         g.settings.autoAttack=false
         Object.assign(p,{x:50,y:50})
-        window.foe=Object.assign(g.heroes[5],{x:56,y:48,revealed:100})
+        window.foe=Object.assign(g.heroes[5],{x:56,y:48,revealed:g.time+100})
         window.advance=n=>{
           while(n>6){frame(last+200);n-=6}
           frame(last+n*1000/30)
@@ -133,12 +133,50 @@ async function check(browser,width,height){
     // No further input. Let recovery end and verify that the next
     // windup cannot leave a stale cue on the death screen.
     await step((await deadlines()).ready)
+    // A visible runner can escape before the next swing. Check the
+    // portrait, reservation and actual cancellation on separate ticks.
+    await page.evaluate(()=>{
+      const u=game.player
+      game.lockTarget(null)
+      u.y=foe.y=48
+      foe.x=u.x+u.range-.32-.45
+      game.walkSpeed=()=>4.5
+      game.bot=h=>{if(h===foe)game.walk(foe,{x:1,y:0},1/30)}
+      advance(3)
+      u.next=game.time+5/30
+      game.settings.leadAim=true
+    })
+    await step(0,'tap')
+    assert.match(await portrait.getAttribute('title'),/Enemy leaving range/)
+    assert.ok(await portrait.evaluate(b=>b.hasAttribute('data-range-risk')))
+    await capture('runner')
+    await press('#portraits button:first-child')
+    const warning=await step(0,'queued')
+    assert.match(warning.hint,/Enemy leaving range/)
+    const risk=()=>page.locator('#attack').evaluate(b=>b.hasAttribute('data-swing-risk'))
+    assert.ok(await risk())
+    await capture('escape')
+    await page.evaluate(()=>game.settings.leadAim=false)
+    await step(0,'queued')
+    assert.equal(await risk(),false)
+    await page.evaluate(()=>game.settings.leadAim=true)
+    assert.match((await step(2,'queued')).hint,/Enemy leaving range/)
+    const lost=await step(1,'tap')
+    assert.equal(lost.queued,false)
+    assert.equal(await risk(),false)
+    assert.equal(await page.evaluate(()=>game.pursuitHint?.text),'Out of range · Attack canceled')
+    await page.evaluate(()=>{
+      game.bot=()=>{}
+      delete game.walkSpeed
+      foe.x=56
+      advance(2)
+    })
     await attack()
     await step(1,'windup')
     assert.equal(await page.evaluate(()=>{game.hurt(foe,game.player,1e6,false,true);return game.player.hp}),0)
     await step(1)
     assert.deepEqual(errors,[])
-    console.log(width,height,webgl?'WebGL':'Canvas','attack timing, queue, toggle, recovery and defeat passed')
+    console.log(width,height,webgl?'WebGL':'Canvas','attack timing, queue, moving target warning, recovery and defeat passed')
   }finally{await page.close()}
 }
 

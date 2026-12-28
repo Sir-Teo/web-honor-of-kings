@@ -294,3 +294,66 @@ test('a pending flick predicts exactly one step, preserving the firing tick at m
     assert.equal(u.lastStrike?.target===v,ok)
   }
 })
+
+// Use real walking samples. Never tell the predictor where the enemy
+// plans to go. Only the bot's turn advances the runner.
+function runner(gap,dir=1){
+  const fight=scene(),{g,u,v,tick}=fight
+  g.settings.leadAim=true
+  u.y=v.y=48
+  v.x=u.x+u.range-gap-3*dir*.15
+  g.walkSpeed=()=>4.5
+  g.bot=h=>{if(h===v)g.walk(h,{x:dir,y:0},dt)}
+  tick();tick();tick()
+  assert.ok(v.observed.speed)
+  u.next=g.time+5*dt
+  return fight
+}
+
+test('range cues match the last enemy walk before a reserved swing, including a closing runner',()=>{
+  for(const [gap,dir,move,risk] of [
+    [.58,1,0,'Enemy leaving range'],[.62,1,0,undefined],
+    [.22,1,1,undefined],[.22,1,-1,'Enemy leaving range'],
+    [.72,1,-1,'Stop to stay in range'],[.2,-1,-1,undefined],
+    // Walking away loses the reservation before the enemy can follow.
+    [.08,-1,-1,'Stop to stay in range']
+  ]){
+    const {g,u,v,tick,cue}=runner(gap,dir)
+    g.input.move.x=move
+    assert.ok(g.tapPortrait(v))
+    const pending=g.input.bufferedAttack,x=v.x,sample={...v.observed}
+    assert.equal(cue().risk,risk,[gap,dir,move].join('/'))
+    assert.equal(attackTiming(g,new Set([v])),undefined)
+    assert.equal(g.input.bufferedAttack,pending)
+    assert.deepEqual(v.observed,sample)
+    assert.equal(v.x,x)
+    for(let j=0;j<5;j++)tick()
+    assert.equal(u.lastStrike?.target===v,!risk)
+  }
+})
+
+test('a hero closing before Daybreak expires can enter normal range before the first short tick',()=>{
+  for(const [expiry,land] of [[3,false],[4,true]]){
+    const {g,u,v,tick,cue}=runner(-.4,-1)
+    u.daybreakUntil=g.time+expiry*dt
+    assert.ok(g.tapPortrait(v))
+    assert.equal(cue().risk,land?undefined:'Range boost ending')
+    for(let j=0;j<5;j++)tick()
+    assert.equal(u.lastStrike?.target===v,land)
+  }
+})
+
+test('runner warnings follow the Lead setting and disappear when the target stops or turns',()=>{
+  const {g,u,v,tick,cue}=runner(.48)
+  assert.ok(g.tapPortrait(v))
+  assert.equal(cue().risk,'Enemy leaving range')
+  g.settings.leadAim=false
+  assert.equal(cue().risk,undefined)
+  g.settings.leadAim=true
+  assert.equal(cue().risk,'Enemy leaving range')
+  g.bot=h=>{if(h===v)g.walk(h,{x:-1,y:0},dt)}
+  tick()
+  assert.equal(cue().risk,undefined)
+  for(let j=0;j<4;j++)tick()
+  assert.equal(u.lastStrike.target,v)
+})

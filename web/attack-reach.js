@@ -1,6 +1,7 @@
 import {basicDeadline,attackTapWindow} from './attack-speed.js'
 import {impactTime,tickRate,advanceTime} from './match-clock.js'
-import {walkStep} from './ground-danger.js'
+import {walkStep} from './ground-steering.js'
+import {leapSamples} from './leap-plan.js'
 import {walkGround} from './ground-motion.js'
 import {dist} from './kits.js'
 import {chaseGap} from './targeting.js'
@@ -15,27 +16,37 @@ export function afterPrecisionLift(g){
   return scene
 }
 
+// Reuse the short sample schedules across portraits, precision aim and
+// queued strikes. The first sample precedes the enemy's next walk.
+const tapFrames=Array.from({length:1+Math.ceil(attackTapWindow*tickRate)},(_,ticks)=>
+  Array.from({length:ticks},(_,i)=>({n:i+1})))
+export function tapSteps(g,target,ticks){
+  if(ticks>1&&tapFrames[ticks])return leapSamples(g,target,tapFrames[ticks])
+}
+
 // Simulate a tap against a stationary or tracked target. Live input can take this
 // step, while a tap from the HUD starts on the next tick. A reservation
 // must stay in reach throughout recovery. A completed flick moves once.
 // For a tracked enemy, positions[i] is its location after i steps.
 // The player swings before enemies take their next walking step.
-export function tapPosition(g,target,at,lead=1,positions){
+export function tapPosition(g,target,at,lead=1,positions,steer=true){
   const {player:u,time:t,input:{move,flick}}=g
-  const held=move.x||move.y,dir=held?move:lead&&flick
+  const held=steer&&(move.x||move.y)?move:null
+  const first=held||steer&&lead&&flick
   const reach=g.attackReach(u,at)
-  if(!dir){
-    const inside=positions?positions.every(v=>dist(u,v)<=reach):dist(u,target)<=reach
-    return inside?u:null
-  }
-  const point={x:u.x,y:u.y},last=Math.round((at-t)*tickRate)
+  if(!first&&!positions)return dist(u,target)<=reach?u:null
+  // A boost can expire partway through the queue. Even a stationary
+  // attacker must check the reach in effect on each enemy step.
+  const point=first?{x:u.x,y:u.y}:u,last=Math.round((at-t)*tickRate)
   for(let i=lead;i<=last;i++){
     const time=advanceTime(t,i/tickRate)
     const current=positions?.[i-1]??target
+    const dir=i===lead?first:held
     // A ready attack takes precedence over a step out of range. With
     // chase while moving enabled a held button fires in place. A
     // released reservation takes the last step if it stays in reach.
     if(i===last&&dist(point,current)<=reach){
+      if(!dir)return point
       const chasing=g.input.bufferedAttack?g.input.attack:i===lead
       if(chasing&&g.settings.chaseWhenMove&&chaseGap(g.settings.chase)&&
          !g.input.precision&&!g.input.aiming&&!g.input.preview)return point
@@ -43,17 +54,14 @@ export function tapPosition(g,target,at,lead=1,positions){
       walkGround(next,dir,walkStep(g,u,dir,time,1/tickRate))
       return dist(next,current)>reach?point:next
     }
-    walkGround(point,dir,walkStep(g,u,dir,time,1/tickRate))
+    if(dir)walkGround(point,dir,walkStep(g,u,dir,time,1/tickRate))
     const range=g.attackReach(u,time)
     // A fresh minion tap selects before walking. Its first range
     // check follows both steps. Later ticks must also retain the
     // reservation between the player's move and the wave's move.
     const fresh=target.kind==='minion'&&positions&&i===lead&&!g.input.bufferedAttack
     if(!fresh&&dist(point,current)>range||positions?.[i]&&dist(point,positions[i])>range)return null
-    if(!held){
-      if(positions&&positions.slice(i).some(v=>dist(point,v)>reach))return null
-      break
-    }
+    if(!held&&!positions)break
   }
   return dist(point,positions?.at(-1)??target)<=reach?point:null
 }
@@ -65,7 +73,16 @@ export function tapRangeRisk(g,target){
   const at=impactTime(t,due-t)
   const short=dist(u,target)>g.attackReach(u,at)
   if(!short&&due<=t+1/tickRate+1e-8)return
-  if(tapPosition(g,target,at))return
-  if(short)return 'Range boost ending'
+  // Only the walks before windup count. The target can break a
+  // reservation after our step even if we could catch up next tick.
+  const ticks=Math.round((at-t)*tickRate)
+  const path=target.hero&&g.settings.leadAim?tapSteps(g,target,ticks):undefined
+  if(tapPosition(g,target,at,1,path))return
+  if(path){
+    // Never tell a retreating player to stop if the runner will
+    // escape even from the spot where the player is standing now.
+    const canStop=(move.x||move.y||g.input.flick)&&tapPosition(g,target,at,1,path,false)
+    if(!canStop)return short?'Range boost ending':'Enemy leaving range'
+  }else if(short)return 'Range boost ending'
   return move.x||move.y?stopToStay:'Step leaves range'
 }

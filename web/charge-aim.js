@@ -5,10 +5,9 @@ import {advanceTime,impactCountdown,impactTime,tickRate} from './match-clock.js'
 import {skillDelay} from './skill-buffer.js'
 import {directionalAttack,enemyDistance,targetable} from './targeting.js'
 import {actionBlocked,attackTapWindow,basicDeadline,swingBlocked} from './attack-speed.js'
-import {leapSamples} from './leap-plan.js'
 import {swingActive,swingInReach} from './melee.js'
 import {strikeForecast} from './charge-forecast.js'
-import {tapPosition} from './attack-reach.js'
+import {tapPosition,tapSteps} from './attack-reach.js'
 import {dashLanding} from './nav.js'
 import {projectSequence} from './team-aid.js'
 import {farmHits} from './counter-contacts.js'
@@ -66,7 +65,7 @@ export function chargeStrikeGuide(g,hidden){
   // can move before that tick, or leave range before the attack starts.
   const available=basicDeadline(u)<=t+attackTapWindow+1e-8
   const n=Math.round((at-t)*tickRate)
-  const steps=available&&n>1?leapSamples(g,target,Array.from({length:n},(_,i)=>({n:i+1}))):undefined
+  const steps=available?tapSteps(g,target,n):undefined
   const point=steps?.at(-1)??target
   const origin=tapPosition(g,target,at,1,steps)
   if(!origin&&!steps)return

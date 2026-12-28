@@ -4,11 +4,14 @@ import {bake,rangeLayer,paintLayer} from './range-layer.js'
 
 // The forward half points along local +Y in the APK mesh. Rotate it on
 // the ground before the camera foreshortens the circle.
-export function rangePose(game){
+export function rangePose(game,timing){
   const {player,input:i,time:t}=game
   const u=game.replay||game.botPlayer?i.spectator??player:player
   if(!u.hp||game.winner!=null||i.preview||i.aiming||u.moonUntil>t)return
-  if(u!==player||!i.attack&&!i.movePreview&&(!i.precision||i.precision.pending)){
+  // Keep the circle with a threatened hero tap after the finger lifts.
+  // The timing cue has already checked visibility and reservation life.
+  const warning=timing?.risk&&i.bufferedAttack?.target?.hero
+  if(u!==player||!warning&&!i.attack&&!i.movePreview&&(!i.precision||i.precision.pending)){
     if(daybreakBonus(u,t)&&!(u.recall>t))
       return {radius:game.attackReach(u),angle:0,daybreak:true,owner:u}
     return

@@ -538,3 +538,18 @@ test('the precision caption follows release timing, range and target loss withou
     assert.ok(!control.active)
   }
 })
+
+test('precision lift uses visible enemy motion without committing the lock',()=>{
+  const {g,p,hero,down,move}=setup('lift',{leadAim:true})
+  p.y=hero.y=48
+  p.next=5/30
+  hero.x=p.x+g.attackReach()-.2
+  hero.observed={at:g.time,life:hero.life,x:hero.x,y:hero.y,dx:1,dy:0,speed:4.5}
+  down()
+  move(45,20)
+  assert.equal(g.input.precision.target,hero)
+  assert.match(precisionHint(g),/Enemy leaving range$/)
+  hero.observed.life--
+  assert.match(precisionHint(g),/Release to queue$/)
+  assert.ok(!g.input.lock&&!g.input.bufferedAttack)
+})
