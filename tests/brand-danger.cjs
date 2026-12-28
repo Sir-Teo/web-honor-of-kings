@@ -1,5 +1,6 @@
 const assert=require('node:assert/strict')
 const {launchChrome}=require('./launch-browser.cjs')
+const checkBounce=require('./bounce-steering.cjs')
 const skillGesture=require('./skill-gesture.cjs')
 const webgl=process.env.WEBGL==='1'
 const relay=process.env.RELAY==='1'
@@ -71,7 +72,7 @@ async function check(browser,width,height,block){
     })
     assert.deepEqual(await step(1),['Brand bounce · 0.10s'])
     await capture('choice')
-    assert.deepEqual(await step(5),['Brand locked · 0.4s'])
+    await checkBounce(p,step,capture,'Brand',5)
     const {down,move,up}=await skillGesture(p,p.locator('#common'),touch)
     await down()
     await move(40,40)

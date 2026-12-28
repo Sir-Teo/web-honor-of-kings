@@ -103,7 +103,7 @@ export function skillThreats(g,h,add,groundAt){
       }
     }
     if(u.blade){
-      const p=u.blade,at=projectileImpact(g,h,p,'brand')
+      const p=u.blade,at=projectileImpact(g,h,p,'brand',groundAt)
       if(at!=null&&at<=t+horizon+1e-8&&!(h.immune>at))
         add({at,u,power:p.damage,slot:0,spell:true,requiresContact:true,shot:p,source:p})
     }
@@ -289,7 +289,7 @@ export function skillThreats(g,h,add,groundAt){
   }
   if(g.notes.length)for(const p of g.notes){
     if(p.target&&p.target!==h||hidden.has(p.u))continue
-    const at=projectileImpact(g,h,p,'note')
+    const at=projectileImpact(g,h,p,'note',groundAt)
     if(at!=null)hit(p,at-t,p.damage*(p.visits.has(h)?repeatRate:1),1,{stun:true})
   }
   if(g.timeFields.length)for(const f of g.timeFields){

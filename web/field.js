@@ -1579,7 +1579,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           const choice=hit.choice??(landing?.f.p===p?landing.choice:null)
           ctx.save()
           ctx.setLineDash([6,4])
-          if(choice)ring(...screen(choice.from),choice.radius*s,'#ffb076',2)
+          if(choice){
+            const radius=hit.route&&hit.choice?choice.range??choice.radius:choice.radius
+            ring(...screen(choice.from),radius*s,'#ffb076',2)
+          }
           if(f.homing){
             const target=hit.locked&&landing?.f.p===p?flashPoint:p.target
             ctx.beginPath()
@@ -1593,9 +1596,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           if(hit!==landing){
             const name=brand?(hit.choice?'Brand bounce':hit.locked?'Brand locked':f.name):
               hit.choice?'Bounce risk':hit.locked?(p.visits.has(player)?'Repeat locked':'Earworm locked'):f.name
-            labels.push(name+' · '+impactCountdown(hit.choice?.at??at,t))
+            labels.push(name+(hit.entering?' · Entering':'')+' · '+impactCountdown(hit.choice?.at??at,t))
           }
-          if(f.homing)continue
+          if(f.homing){
+            if(hit.route&&!aimingFlash)drawStride(ctx,screen,s,player,hit.route,false)
+            continue
+          }
         }
         // Flash can change the first unit caught by Time Lapse.
         if(f.lapse){

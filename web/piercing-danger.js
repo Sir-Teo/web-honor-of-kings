@@ -6,7 +6,7 @@ import {arrowFlight,arrowArrival} from './volley-danger.js'
 import {strafeFlights,strafeAt} from './strafe-danger.js'
 import {lockedBrand,brandChoice} from './brand-danger.js'
 import {brandSpeed,bounceRange} from './kaizer-motion.js'
-import {lockedNote,noteChoice,bounceRisk} from './note-danger.js'
+import {lockedArrival,lockedNote,noteChoice,bounceRisk} from './note-danger.js'
 import {bounceRadius,noteBox,noteSpeed} from './song-timing.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {soulActive,soulFront,soulSpeed} from './daji-timing.js'
@@ -68,12 +68,12 @@ function flight(g,u,p,kind,dt,point){
     !inSight(g,p,u.team,u)||dt!=null&&!reacted(g,u,p,dt))return
   const v=oak||sling||feather?p.v:{x:p.dx,y:p.dy}
   if((note||brand)&&p.target){
-    const wait=brand?lockedBrand(g,u,p,point):lockedNote(g,u,p,point)
+    const wait=brand?lockedBrand(g,u,p,point):lockedNote(g,u,p,point,p.target===u)
     if(wait==null)return
     const choice=brand?brandChoice(g,u,p,null,wait):noteChoice(g,u,p,null,wait)
     if(p.target!==u&&!choice)return
     return {p,v,kind,point,homing:true,choice,ticks:choice?.n??1,
-      lockAt:p.target===u?impactTime(g.time,wait):undefined}
+      lockWait:p.target===u?wait:undefined}
   }
   const origin=feather?featherOrigin(p,v,p.side):p
   const x=point.x-origin.x,y=point.y-origin.y
@@ -153,13 +153,17 @@ function impact(g,u,f,plan={}){
     if(at!=null)return {f,at}
     return
   }
-  if(f.lockAt!=null)return {f,at:f.lockAt,locked:true}
+  if(f.lockWait!=null){
+    const at=lockedArrival(g,f,walk)
+    if(at!=null)return {f,at,locked:true}
+    return
+  }
   const direct=f.homing?null:contact(g,u,f,plan)
   if(direct!=null){
     const route=walk&&walk(direct)
     return {f,at:direct,center:f.lapse?route||f.point:null,route}
   }
-  if(f.choice)return bounceRisk(g,f,v,travel,limit,pad)
+  if(f.choice)return bounceRisk(g,f,v,travel,limit,pad,walk)
   if(!f.lapse)return
   const at=advanceTime(g.time,f.ticks*step)
   if(u.untargetableUntil>at||u.invulnerable>at)return
@@ -169,7 +173,7 @@ function impact(g,u,f,plan={}){
   if(Math.hypot(x,y)<=f.radius+pad+1e-8)return {f,at,center:f.center,splash:true,route}
 }
 
-const followsWalk=kind=>kind==='sling'||kind==='soul'||kind==='oak'||kind==='bomb'||kind==='lapse'
+const followsWalk=kind=>kind==='note'||kind==='brand'||kind==='sling'||kind==='soul'||kind==='oak'||kind==='bomb'||kind==='lapse'
 
 // Use the same intercept and expiry ticks for defensive skill prompts.
 // A supplied ground path can be a Flash landing outside the walk margin.
@@ -179,7 +183,7 @@ export function projectileImpact(g,u,p,kind,groundAt){
   const f=flight(g,u,p,kind,undefined,point)
   if(!f)return
   // A possible bounce is not a committed hit for shield decisions.
-  if(kind==='note'||kind==='brand')return f.homing?f.lockAt:contact(g,u,f)
+  if(kind==='note'||kind==='brand')return f.homing?lockedArrival(g,f,walk):contact(g,u,f,{walk})
   return impact(g,u,f,{walk})?.at
 }
 

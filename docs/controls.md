@@ -854,7 +854,7 @@ While aiming Flash, a red outline also marks a dangerous landing even when your 
 
 For **Vortex Brand**, **Earworm**, **Time Bomb**, **Sling**, **Soul Impact** and **Oak Bolt**, the red outline shows everywhere the visible shot can still hit. The pale line marks its leading edge. If you see teal chevrons, walk in that direction to clear the side or the far end. Amber chevrons mean you can avoid one of two crossing shots. When the guide finds no walking escape, only the timer appears.
 
-For **Sling**, **Soul Impact**, **Oak Bolt**, **Time Bomb** and the opening of **Time Lapse**, the timer follows your current direction. A dotted line ends at the predicted hit. **Entering** means stopping avoids that shot. Turn or release the stick to check your new route. Flash compares the landing with the path you’re on. Oak Bolt loses damage for each earlier hit, even if you enter the path behind that target.
+For these throws and the opening of **Time Lapse**, the timer follows your current direction. A dotted line ends at the predicted hit. **Entering** means stopping avoids that shot. Turn or release the stick to check your new route. Flash compares the landing with the path you’re on. Oak Bolt loses damage for each earlier hit, even if you enter the path behind that target.
 
 The warning starts when your team sees the projectile. An enemy winding up a shot can still turn it with Flash. At point-blank range the first visible frame may already be the hit. In **Practice → Enemy cast**, try Skill 1 against Sun Bin, Daji or Consort Yu, or Skill 2 against Gao Changgong or Cai Yan. Turn on **Fix aim here** to practice moving toward the edge during the windup.
 
@@ -876,13 +876,15 @@ Luban No.7’s **Suppressive Fire** fires three rounds down one fixed lane. **St
 
 While aiming Flash, **In Strafe** means at least one round can still hit your destination. Look for **Clears Strafe**. Consort Yu’s **Protecting Winds** blocks these physical attacks. Its prompt waits until a round leaves the gun. Wukong’s **Shroud** only blocks spells. To practice the burst, choose Luban’s Skill 2 in **Enemy cast** and turn on **Then attack**. Stay within 10 units until he starts firing.
 
+For **Vortex Brand** and **Earworm**, the dashed circle shows where the next bounce can pick you. The dotted line ends at your expected position when the projectile chooses a target. **Entering** means you can stop or turn away before that choice. Once you see **locked**, the timer follows your movement until impact. Running away can delay the hit. Running toward it can bring it forward. Aim Flash to check how the landing changes the timing.
+
 Kaizer’s **Vortex Brand** reaches 8 units on the first throw, or 8.25 while armored. **Brand bounce** shows how long you have to leave the dashed circle before the blade picks its next target. The circle shrinks if another unit is closer. **Out of bounce** applies to that choice only.
 
 **Brand locked** means the blade will follow you beyond the 4-unit bounce range, even through Flash. The timer now counts down to impact. Protective Shroud or Protecting Winds can still block the hit. The blade can strike up to four different targets. You can safely cross its path on the way back to Kaizer.
 
 Cai Yan’s **Earworm** can hit a unit up to 11 units away. **Bounce risk** counts down to the moment the note chooses its next target. Step outside the dashed circle before the timer ends. A closer unit can draw the bounce, so the circle may shrink. **Out of bounce** applies to the next choice only.
 
-**Earworm locked** counts down to impact. Once chosen, the note follows you even if you Flash beyond the 6-unit selection range. **Still targeted** warns that it can reach your landing. **Repeat locked** marks a second hit with a quarter of the usual damage and stun duration.
+**Earworm locked** counts down to impact. Once chosen, the note follows you even if you Flash beyond the 6-unit selection range. **Still targeted** warns that it can reach your landing. **Outlasts note** means the remaining chain time runs out before the note reaches that spot. **Repeat locked** marks a second hit with a quarter of the usual damage and stun duration.
 
 **Fan ×2** warns that Xiao Qiao’s Blossoming Fan can hit you on both passes. The timer counts down to the next hit. **Fan out** and **Fan return** identify a single incoming pass. The return path updates as Xiao Qiao moves and disappears if you lose sight of her. A dotted line ends at your expected position when the fan hits. **Entering** means your current direction takes you into a pass that would miss you standing still. Release the stick or turn to check a different path. Teal chevrons suggest how to dodge both hits. Amber chevrons help you avoid one.
 

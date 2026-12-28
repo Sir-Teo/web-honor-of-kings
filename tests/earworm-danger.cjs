@@ -1,5 +1,6 @@
 const assert=require('node:assert/strict')
 const {launchChrome}=require('./launch-browser.cjs')
+const checkBounce=require('./bounce-steering.cjs')
 const skillGesture=require('./skill-gesture.cjs')
 const webgl=process.env.WEBGL==='1'
 const relay=process.env.RELAY==='1'
@@ -61,11 +62,11 @@ async function check(browser,width,height,block){
   if(relay){
     await p.evaluate(()=>{
       const [h,c]=match.heroes
-      match.add(h.team,'minion',{x:(h.x+c.x)/2,y:(h.y+c.y)/2},5000,0,0)
+      match.add(h.team,'minion',{x:(h.x+c.x)/2,y:(h.y+c.y)/2},5000,0,0).skin='warrior'+h.team
     })
     assert.deepEqual(await step(1),['Bounce risk · 0.10s'])
     await capture('choice')
-    assert.deepEqual(await step(4),['Earworm locked · 0.5s'])
+    await checkBounce(p,step,capture,'Earworm',4)
     const {down,move,up}=await skillGesture(p,p.locator('#common'),touch)
     await down()
     await move(40,40)

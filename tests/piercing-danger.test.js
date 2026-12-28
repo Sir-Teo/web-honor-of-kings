@@ -824,7 +824,7 @@ test('Sling cannot clip a hero behind the release point',()=>{
 })
 
 for(const [id,slot,release,side,tick] of [
-  [109,0,11,2.5,21],[153,1,3,1.6,14],[118,0,8,1.6,18],[174,0,22,1.15,27],[118,2,8,5,33]
+  [184,1,6,1.6,18],[109,0,11,2.5,21],[153,1,3,1.6,14],[118,0,8,1.6,18],[174,0,22,1.15,27],[118,2,8,5,33]
 ]){
   test(hero(id).skills[slot][0]+' follows the defending stick through entry, reversal and impact',()=>{
     const {g,u,a,step,warning}=scene(id,8,side,slot)
@@ -914,4 +914,52 @@ test('a held walk clears Sling while a Flash into the same lane keeps the origin
   assert.ok(!flashPiercing(g,flashLanding(u,{x:0,y:1})))
   step(15)
   assert.equal(u.taken,0)
+})
+
+test('walking into Earworm selection range predicts a bounce without committing a shield',()=>{
+  const {g,u,n,step,warning}=relayScene(6.2)
+  assert.ok(!warning())
+  g.input.move={x:-1,y:0}
+  const {hits:[risk],exit}=warning()
+  assert.ok(risk.entering&&risk.route.x<u.x&&!exit)
+  assert.equal(risk.choice.at,11/30)
+  assert.ok(!incomingHits(g,u)&&!shroudThreat(g,u))
+  assert.equal(n.visits.size,0)
+  g.input.move=east
+  assert.ok(!warning())
+  g.input.move={x:-1,y:0}
+  step(5)
+  assert.equal(n.target,u)
+  const lock=warning().hits[0]
+  assert.ok(lock.locked&&!lock.entering)
+  assert.equal(lock.at,risk.at)
+  assert.equal(shroudThreat(g,u).at,lock.at)
+  step(Math.round((lock.at-g.time)*30)-1)
+  assert.equal(u.taken,0)
+  step()
+  assert.ok(u.taken>0)
+})
+
+test('a locked Earworm can expire in pursuit or reach a player running toward it before expiry',()=>{
+  for(const toward of [false,true]){
+    const {g,u,n,step,warning}=relayScene()
+    step(5)
+    assert.equal(n.target,u)
+    n.chainEnd=g.time+(toward?.5:.9)
+    assert.equal(!!warning(),!toward)
+    g.input.move=toward?{x:-1,y:0}:east
+    assert.equal(!!warning(),toward)
+    assert.equal(!!incomingHits(g,u),toward)
+    if(toward){
+      const at=warning().hits[0].at
+      assert.equal(flashPiercing(g,flashLanding(u,east)).label,'Outlasts note')
+      step(Math.round((at-g.time)*30)-1)
+      assert.equal(u.taken,0)
+      step()
+    }else{
+      assert.equal(flashPiercing(g,flashLanding(u,{x:-1,y:0})).label,'Still targeted')
+      step(30)
+    }
+    assert.equal(u.taken>0,toward)
+  }
 })

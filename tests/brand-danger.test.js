@@ -172,6 +172,10 @@ test('a locked leg can forecast the next selection without committing a defensiv
   assert.equal(risk.choice.at,20/30)
   assert.equal(risk.at,29/30)
   assert.ok(!incomingHits(g,h))
+  g.input.move={x:-1,y:0}
+  assert.ok(warning().hits[0].choice)
+  assert.ok(!incomingHits(g,h)&&!shroudThreat(g,h))
+  g.input.move={x:0,y:0}
   step(12)
   assert.equal(p.target,h)
   assert.equal(shroudThreat(g,h).at,risk.at)
@@ -249,4 +253,38 @@ test('Shroud on a locked bounce lets Kaizer collect his return without damaging 
   assert.ok(!h.brandSlow&&!h.shroud)
   assert.ok(u.brand>g.time&&!u.blade)
   assert.equal(p.seen.size,1)
+})
+
+test('steering into Brand range predicts the selection before any shield prompt and carries the contact tick into pursuit',()=>{
+  const {g,h,p,add,step,warning}=scene(8.2)
+  const m=add(45.8)
+  step(3)
+  assert.ok(!warning())
+  const {seed}=g
+  g.input.move={x:-1,y:0}
+  const {hits:[risk],exit}=warning()
+  assert.equal(risk.choice.from,m)
+  assert.equal(risk.choice.at,8/30)
+  assert.equal(risk.at,18/30)
+  assert.ok(risk.entering&&risk.route.x<h.x&&!exit)
+  assert.ok(!incomingHits(g,h)&&!shroudThreat(g,h))
+  assert.equal(flashPiercing(g,flashLanding(h,east)).label,'Out of bounce')
+  g.input.move=east
+  assert.ok(!warning())
+  assert.equal(g.seed,seed)
+  assert.equal(p.seen.size,0)
+  g.input.move={x:-1,y:0}
+  step(5)
+  assert.equal(p.target,h)
+  const lock=warning().hits[0]
+  assert.ok(lock.locked&&!lock.entering)
+  assert.equal(lock.at,risk.at)
+  assert.equal(shroudThreat(g,h).at,risk.at)
+  g.input.move=east
+  const away=warning().hits[0]
+  assert.ok(away.locked&&away.at>lock.at)
+  step(Math.round((away.at-g.time)*30)-1)
+  assert.equal(h.taken,0)
+  step()
+  assert.ok(h.taken>0)
 })
