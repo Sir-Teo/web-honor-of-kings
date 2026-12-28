@@ -1,7 +1,7 @@
 import {arrowContact} from './volley-impact.js'
 import {shape,skillLockChange,burst} from './aim.js'
 import {garudaDamage,volleyArrow,advanceArrow,fearDuration,fleeDirection} from './garuda.js'
-import {volleyPattern,volleyCount,volleyTime,volleyDue,volleyRelease,volleyDirection,forwardArrow,
+import {volleyPattern,volleyCount,volleyTime,volleyDue,volleyRelease,volleyDirection,volleyAngle,volleyReach,forwardArrow,
   scatterStart,scatterRelease,burstDirection,radialArrow} from './garuda-motion.js'
 import {advanceTime,tickRate,impactCountdown} from './match-clock.js'
 import {recastMode} from './recast.js'
@@ -18,11 +18,15 @@ const dt=1/tickRate
 // Compare the direct shot with bearings through the start, middle and
 // end of the opening spread. Each candidate must get past the same
 // visible interceptors as the held preview. Never steer after release.
-export function tapVolley(g,u,target,direct,queued,hidden){
+export function tapVolley(g,u,target,direct,{queued,locked,hidden}={}){
   const {time:t,input:{move}}=g
   direct=strikeFacing(u,direct)
-  if(hidden?.has(target)||!projectileStride(g,u,target))return direct
-  const start=advanceTime(t,previewWait(g,2)),point=stridePositions(g,u)
+  if(hidden?.has(target)||g.concealed(target,u.team))return direct
+  const lead=g.settings.leadAim&&projectileStride(g,u,target)
+  const others=!locked&&g.settings.groupAim?g.heroes.filter(e=>e!==target&&e.team!==u.team&&e.hp&&!e.retired&&
+    !e.teleportGuards&&!g.practice?.guard.has(e)&&!hidden?.has(e)&&!g.concealed(e,u.team)):[]
+  if(!lead&&!others.length)return direct
+  const start=advanceTime(t,previewWait(g,2)),point=g.settings.leadAim?stridePositions(g,u):e=>e
   const caster=Object.create(u),extra=queued?1:0
   let tick=1-extra
   function walkUntil(until){
@@ -39,46 +43,118 @@ export function tapVolley(g,u,target,direct,queued,hidden){
     const p=point(target,start),x=p.x-caster.x,y=p.y-caster.y,d=Math.hypot(x,y)
     if(d>1e-8)direct={x:x/d,y:y/d}
   }
-  const headings=[direct]
-  for(const index of [0,Math.floor(volleyPattern/2),volleyPattern-1]){
-    const release=start+volleyRelease(index)
-    walkUntil(release)
-    let x,y,d=0
-    // Refine the arrival time for a runner approaching or leaving the
-    // caster. The first contact is at the front of the swept box.
+  const headings=[direct],shots=[]
+  // Refine the arrival time for a runner approaching or leaving the
+  // caster. The first contact is at the front of the swept box.
+  function bearing(e,release){
+    let x,y,d=0,at
     for(let n=0;n<3;n++){
       const distance=Math.max(forwardArrow.open,d-forwardArrow.forward-forwardArrow.depth)
       const steps=Math.ceil((release-t+distance/forwardArrow.speed)*tickRate-1e-8)
-      const p=point(target,advanceTime(t,(steps+extra)*dt))
+      at=advanceTime(t,steps*dt)
+      const p=point(e,advanceTime(at,extra*dt))
       x=p.x-caster.x
       y=p.y-caster.y
       d=Math.hypot(x,y)
+      if(n&&p===e)break
     }
-    if(d>1e-8&&!headings.some(v=>v.x*x+v.y*y>d*(1-1e-7)))headings.push({x:x/d,y:y/d})
+    return {x,y,d,e,at}
   }
-  if(headings.length===1)return direct
+  for(let index=0;index<volleyPattern;index++){
+    const sample=index===0||index===Math.floor(volleyPattern/2)||index===volleyPattern-1
+    if(!others.length&&!sample)continue
+    const release=start+volleyRelease(index)
+    walkUntil(release)
+    const primary=bearing(target,release),{x,y,d}=primary
+    if(lead&&sample&&d>1e-8&&!headings.some(v=>v.x*x+v.y*y>d*(1-1e-7)))headings.push({x:x/d,y:y/d})
+    if(others.length)shots.push([primary,...others.map(e=>bearing(e,release))])
+  }
+  if(headings.length===1&&!others.length)return direct
   hidden??=new Set(g.units.filter(e=>e.team!==u.team&&e.hp&&g.concealed(e,u.team)))
   // A shot that misses the runner in an empty lane cannot reach them
   // through a blocker. Start with the highest possible hit count to
   // avoid projecting the whole wave for every angle. Prefer direct ties.
   const plan={start,first:0,count:volleyPattern,power:garudaDamage(u,2),beforeWalk:!!queued}
-  const ranked=headings.map((direction,index)=>{
-    const {possibleHits}=predict(g,hidden,{...plan,direction,arrows:[],only:target})
-    return {direction,index,possibleHits}
-  }).sort((a,b)=>b.possibleHits-a.possibleHits)
-  let best=direct,hits=0,priority=0
-  for(const {direction,index,possibleHits} of ranked){
-    if(possibleHits<hits)break
-    if(possibleHits===hits&&index>=priority)continue
-    const {units}=predict(g,hidden,{...plan,direction,arrows:[]})
-    const landed=units.find(b=>b.target===target)?.mark?.count??0
-    if(landed>hits||landed===hits&&index<priority){
-      best=direction
-      hits=landed
-      priority=index
+  const trace=direction=>predict(g,hidden,{...plan,direction,arrows:[]}).units
+  let best=direct,units
+  if(headings.length>1){
+    const ranked=headings.map((direction,index)=>{
+      const {possibleHits}=predict(g,hidden,{...plan,direction,arrows:[],only:target})
+      return {direction,index,possibleHits}
+    }).sort((a,b)=>b.possibleHits-a.possibleHits)
+    let hits=0,priority=0
+    for(const {direction,index,possibleHits} of ranked){
+      if(possibleHits<hits)break
+      if(possibleHits===hits&&index>=priority)continue
+      const bodies=trace(direction)
+      const landed=bodies.find(b=>b.target===target)?.mark?.count??0
+      if(landed>hits||landed===hits&&index<priority){
+        best=direction
+        units=bodies
+        hits=landed
+        priority=index
+      }
     }
   }
-  return best
+  if(!others.length)return best
+  return groupVolley(target,shots,best,units,trace)
+}
+
+// A single arrow can only hit one body. Rank small turns by their
+// first hero on each ray, then check the best turn on each side against
+// the full forecast, including soldiers, shields and defeated blockers.
+function groupVolley(target,shots,base,units,trace){
+  function score(bodies){
+    let hits=0,loss=0,extra=0
+    for(const b of bodies){
+      if(!b.mark||!b.target.hero)continue
+      if(b.target===target){hits=b.mark.count;loss=b.mark.loss}
+      else extra+=b.mark.count
+    }
+    return {hits,loss,extra}
+  }
+  let initial=units&&score(units)
+  if(initial&&initial.hits+initial.extra===volleyPattern)return base
+  const spread=Math.abs(volleyAngle(0)),turns=[]
+  for(const sign of [-1,1]){
+    let best
+    for(let step=1;step<volleyPattern;step++){
+      const angle=sign*step*spread/(volleyPattern-1),c=Math.cos(angle),s=Math.sin(angle)
+      const direction={x:base.x*c-base.y*s,y:base.x*s+base.y*c}
+      let hits=0,extra=0
+      for(let i=0;i<shots.length;i++){
+        const v=volleyDirection(direction,i)
+        let first,nearest=volleyReach
+        for(const p of shots[i]){
+          const along=p.x*v.x+p.y*v.y
+          if(along<0||along>nearest||p.e.untargetableUntil>p.at||Math.abs(p.x*v.y-p.y*v.x)>forwardArrow.width)continue
+          first=p
+          nearest=along
+        }
+        if(!first||first.e.invulnerable>first.at)continue
+        if(first.e===target)hits++
+        else extra++
+      }
+      // Don't simulate the entire lane just because another hero is
+      // visible. At least one heading must reach both heroes first.
+      if(!hits||!extra)continue
+      initial??=score(trace(base))
+      if(hits<initial.hits||extra<=initial.extra)continue
+      if(!best||hits>best.hits||hits===best.hits&&extra>best.extra)best={direction,hits,extra,step}
+    }
+    if(best)turns.push(best)
+  }
+  if(!turns.length)return base
+  let result=base,current=initial
+  for(const {direction} of turns.sort((a,b)=>a.step-b.step)){
+    const next=score(trace(direction))
+    if(!next.hits||next.hits<initial.hits||next.loss<initial.loss||next.extra<=initial.extra)continue
+    if(next.hits>current.hits||next.hits===current.hits&&next.extra>current.extra){
+      current=next
+      result=direction
+    }
+  }
+  return result
 }
 
 function walkCaster(g,caster,move,at,start){
@@ -96,7 +172,7 @@ function windowFor(g,u,hidden){
     const delay=skillDelay(g,2)
     if(delay&&(!delay.queue||!delay.ticks))return
     const start=advanceTime(t,(delay?.ticks??0)*dt)
-    let direction=i.preview,runner
+    let direction=i.preview,assist
     if(!direction){
       const change=skillLockChange(g,q)
       if(change==='lost'||change==='changed'||start>q.until+1e-8)return
@@ -105,15 +181,15 @@ function windowFor(g,u,hidden){
       if(!direction||q.portrait){
         const target=q.portrait??(q.lock?.target.hero?q.lock.target:g.tapTarget(2,spec,false))
         direction=target?{x:target.x-u.x,y:target.y-u.y}:u.face
-        if(!q.portrait&&target?.hero&&g.settings.leadAim)runner=target
+        if(!q.portrait&&target?.hero&&(g.settings.leadAim||g.settings.groupAim&&!q.lock?.target.hero))assist=target
       }
       direction=strikeFacing(u,direction)
     }
     const d=Math.hypot(direction.x,direction.y)
     if(!d)return
     direction={x:direction.x/d,y:direction.y/d}
-    if(runner)direction=tapVolley(g,u,runner,direction,null,hidden)
-    return {spec,slot:2,start,direction,power:garudaDamage(u,2),
+    if(assist)direction=tapVolley(g,u,assist,direction,{locked:q.lock?.target.hero,hidden})
+    return {spec,slot:2,start,direction,target:i.preview?i.castTarget:assist,power:garudaDamage(u,2),
       live:false,arrows:[],first:0,count:volleyPattern}
   }
   if(i.aiming)return
@@ -323,7 +399,7 @@ export function volleyGuide(g,hidden,flash){
   if(plan.spec===burst)return burstGuide(plan,projected)
   const {units}=projected,{count}=plan
   const contacts=new Map(),trails=[],details=[]
-  let landed=0
+  let landed=0,heroes=0
   for(const {mark} of units){
     if(!mark)continue
     const {target,point,count:hits,loss,protection}=mark
@@ -333,12 +409,17 @@ export function volleyGuide(g,hidden,flash){
     contacts.set(target,mark)
     landed+=hits
     if(!target.hero)continue
+    if(hits)heroes++
     details.push(target.hero.name+' · '+mark.label)
     if(Math.hypot(point.x-target.x,point.y-target.y)>.05)trails.push({target,p:point,inside:true})
   }
   if(plan.live&&!contacts.size)return
+  if(heroes>1&&g.settings.groupAim){
+    const main=contacts.get(plan.target)
+    if(main&&!main.protection)main.color='#ffda72'
+  }
   const window='Next '+count+(count===1?' arrow':' arrows')
-  const hint=window+' · '+landed+(landed===1?' hit':' hits')
+  const hint=window+' · '+landed+(landed===1?' hit':' hits')+(heroes>1?' · '+heroes+' heroes':'')
   const summary=contacts.size===1&&details.length&&landed?window:hint
   return {plan,contacts,trails,hint,description:[summary,...details].join(' · ')}
 }

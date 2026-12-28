@@ -607,3 +607,109 @@ test('an overlapping target uses the last facing and cannot hit a hero off the r
     assert.ok(!actual.has(v))
   }
 })
+
+function splitLane(){
+  const scene=practice(true)
+  const {g,u,v,b,c,i}=scene
+  Object.assign(v,{x:u.x+14,hp:1000})
+  Object.assign(b,{x:u.x+15,y:52.5,hp:9000,max:10000})
+  c.hp=0
+  Object.assign(g.settings,{target:'weak',leadAim:false,autoAttack:false,portraits:true})
+  i.preview=null
+  return scene
+}
+
+test('Group aim adds two hits without trading away the chosen hero, including a queued tap',()=>{
+  for(const wait of [0,5]){
+    const {g,u,v,b,i,view,step,record}=splitLane()
+    const aim=()=>{
+      const {v:direction,target}=g.resolveCast(u,2)
+      i.preview=direction
+      i.castTarget=target
+      return view()
+    }
+    const counts=guide=>[v,b].map(e=>guide.contacts.get(e)?.count??0)
+    g.settings.groupAim=false
+    assert.deepEqual(counts(aim()),[11,0])
+    // Turning further would add a third hit at the expense of Arthur.
+    i.preview={x:Math.cos(.032),y:Math.sin(.032)}
+    assert.deepEqual(counts(view()),[10,3])
+    g.settings.groupAim=true
+    const state=()=>[g.seed,g.time,u.mana,u.x,u.y,v.hp,b.hp,g.feathers.length]
+    const before=state()
+    const held=aim()
+    assert.deepEqual(state(),before)
+    assert.equal(i.castTarget,v)
+    assert.deepEqual(counts(held),[11,2])
+    assert.equal(held.hint,'Next 15 arrows · 13 hits · 2 heroes')
+    assert.equal(held.contacts.get(v).color,'#ffda72')
+    assert.equal(held.contacts.get(b).color,'#97ffea')
+    i.preview=i.castTarget=null
+    if(wait)u.silence=wait/tickRate
+    assert.ok(requestSkill(g,2))
+    const guide=wait?view():held
+    assert.deepEqual(counts(guide),[11,2])
+    assert.equal(guide.contacts.get(v).color,'#ffda72')
+    step(wait)
+    assert.deepEqual(u.volley.direction,guide.plan.direction)
+    const actual=record()
+    step(75)
+    for(const e of [v,b])assert.deepEqual(actual.get(e),ticks(guide.contacts.get(e)))
+  }
+})
+
+test('Group aim leaves locked heroes, portrait taps and manual headings alone',()=>{
+  const {g,u,v}=splitLane()
+  assert.ok(g.resolveCast(u,2).v.y>0)
+  assert.equal(g.resolveCast(u,2,null,v).v.y,0)
+  assert.deepEqual(g.resolveCast(u,2,east).v,east)
+  assert.ok(g.lockHero(v))
+  assert.equal(g.resolveCast(u,2).v.y,0)
+})
+
+test('Only a visible, vulnerable second hero past the lane screen can justify a turn',()=>{
+  const {g,u,b}=splitLane()
+  const aim=()=>g.resolveCast(u,2).v
+  const clear=aim()
+  assert.ok(clear.y>0)
+  const concealed=g.concealed.bind(g)
+  g.concealed=(e,...args)=>e===b||concealed(e,...args)
+  assert.equal(aim().y,0)
+  g.concealed=concealed
+  g.practice.guard.add(b)
+  assert.equal(aim().y,0)
+  g.practice.guard.delete(b)
+  b.invulnerable=5
+  assert.equal(aim().y,0)
+  b.invulnerable=0
+  const m=Object.assign(g.add(1,'minion',{x:57,y:51.8},5000,1,1),{speed:0,lane:u.lane})
+  assert.equal(aim().y,0)
+  g.concealed=(e,...args)=>e===m||concealed(e,...args)
+  assert.deepEqual(aim(),clear)
+})
+
+test('Group and Lead combine on a strafing Pair and preserve the priority runner',()=>{
+  const {g,u,step,view,record}=practice()
+  placeTargets(g,'pair','strafe')
+  const [,a,b]=g.heroes,i=g.input
+  Object.assign(g.settings,{target:'weak',autoAttack:false,groupAim:false})
+  i.shape=shape(u.hero,2)
+  step(3)
+  const lead=g.resolveCast(u,2)
+  assert.equal(lead.target,b)
+  i.preview=lead.v
+  assert.equal(view().contacts.get(b).count,12)
+  assert.ok(!view().contacts.has(a))
+  g.settings.groupAim=true
+  const group=g.resolveCast(u,2)
+  assert.equal(group.target,b)
+  i.preview=group.v
+  const guide=view()
+  assert.equal(guide.contacts.get(b).count,13)
+  assert.equal(guide.contacts.get(a).count,1)
+  i.preview=null
+  assert.ok(requestSkill(g,2))
+  const actual=record()
+  step(70)
+  for(const e of [a,b])assert.equal(actual.get(e).length,guide.contacts.get(e).count)
+})

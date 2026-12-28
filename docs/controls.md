@@ -626,6 +626,8 @@ For [Daji](heroes.md#daji), hold **Strike a Pose** to see where the heart should
 
 Turn on **Settings → Skills → Group aim on tap** to try to catch several visible enemy heroes with one skill. Hold the skill still to check coverage, then release. Drag to choose a different spot. A portrait selection, target lock or mouse aim keeps its usual placement. The setting starts off.
 
+For [Garuda](heroes.md#garuda), Group aim can turn **Wings of Judgment** slightly to hit another hero. It keeps the predicted hits and health damage on your priority target. Try **Practice → Targets → Strafe → Pair** with both aim settings on. Hold the skill still to see the number of heroes in the spread. Gold marks your priority target and green marks the other hits. Protection and knockout warnings keep their own colors.
+
 For [Devara](heroes.md#devara), try **Q → E**. Hold Divine Judgment during Thunderblaze to aim from the dash landing. A small blue ring marks where the orb will start. A soldier can slow the orb and still walk out of the blast. The dotted paths show where visible units are expected to be when it explodes. **Hit in** includes the queue delay. If several heroes are in the circle, check their health bars for predicted damage.
 
 Hold **R**, drag **Millennium Echo** on touch or steer during the flight. The dashed blue ring shows lightning range and the smaller dashed ring marks the next likely target. The gold circle shows where the landing blast will hit if you stop steering now. **Return in** means you’re over a wall. The gold line leads back to the last open ground. The count includes visible enemies in the landing area. With **Lead moving targets** on, it uses their expected positions at landing.

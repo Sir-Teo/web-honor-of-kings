@@ -1869,8 +1869,9 @@ export class Match{
       aim=tapTime(this,u,i,target,aim||dir(u,target),lockedAim)
     }else if(sling&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&this.settings.leadAim){
       aim=tapSling(this,u,target,aim||strikeFacing(u,dir(origin,target)))
-    }else if(id===110&&i===2&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&this.settings.leadAim){
-      aim=tapVolley(this,u,target,aim||dir(origin,target),queued)
+    }else if(id===110&&i===2&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&
+      (this.settings.leadAim||!lockedAim&&this.settings.groupAim)){
+      aim=tapVolley(this,u,target,aim||dir(origin,target),{queued,locked:lockedAim})
     }else if(id===537&&i===1&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&this.settings.leadAim){
       aim=tapJudgment(this,u,target,aim||dir(origin,target),queued)
     }else if(globalSkill(u,i)&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&this.settings.leadAim){

@@ -6,6 +6,7 @@ const url=process.argv[2]||'http://127.0.0.1:4180/'
 
 async function check(browser,width,height,name){
   const volley=name==='volley',blessing=name==='blessing',hammer=name==='hammer',slam=name==='slam',grenade=name==='grenade',wind=name==='breeze',gold=name==='arrows'
+  const group=volley&&process.env.GROUP==='1'
   const runner=volley&&process.env.LEAD==='1'
   const skill=hammer||volley?'.spell.s2':grenade||gold?'.spell.s0':'.spell.s1'
   const title=volley?'Volley':blessing?'Blessing':hammer?'Hammer':slam?'Slam':gold?'Arrows':wind?'Breeze':grenade?'Grenade':'Afterglow'
@@ -74,11 +75,12 @@ async function check(browser,width,height,name){
   await press('#training')
   await press('.practiceSpeed [aria-keyshortcuts="1"]')
   await press('[data-targets]')
-  if(runner)await press('[data-motion=strafe]')
-  await press(runner?'[data-formation=solo]':hammer||blessing||volley?'[data-formation=line]':'[data-formation=pair]')
+  if(runner||group)await press('[data-motion=strafe]')
+  await press(group?'[data-formation=pair]':runner?'[data-formation=solo]':hammer||blessing||volley?'[data-formation=line]':'[data-formation=pair]')
   await p.waitForSelector('#practiceStep:visible')
-  // Wait for the turn, leaving one uninterrupted run through impact.
-  if(runner)await sample(64)
+  // Establish a visible stride in Pair. In Solo, wait for the turn.
+  if(group)await sample(3)
+  else if(runner)await sample(64)
   const dash=async()=>{
     const gesture=await skillGesture(p,p.locator('.spell.s0'),touch)
     await gesture.down()
@@ -98,11 +100,18 @@ async function check(browser,width,height,name){
       assert.ok(!controls.some(b=>x-half<b.right&&x+half>b.left&&y-9<b.bottom&&y+9>b.top))
     }
   }
-  if(runner){
-    assert.equal(held.bars,1,JSON.stringify(held))
-    assert.equal(held.marks.length,1)
-    assert.match(held.hint,/Next 15 arrows · Arthur · 11 hits · −(\d+) HP/)
-    await snap('lead')
+  if(group||runner){
+    const mode=group?'group':'lead'
+    assert.equal(held.bars,group?2:1,JSON.stringify(held))
+    assert.equal(held.marks.length,held.bars)
+    if(group){
+      assert.match(held.hint,/Next 15 arrows · 14 hits · 2 heroes · Arthur · 1 hit · −\d+ HP · Hou Yi · 13 hits · −\d+ HP/)
+      const [a,b]=held.marks
+      assert.ok(Math.abs(a.x-b.x)>=a.half+b.half||Math.abs(a.y-b.y)>=18)
+      assert.equal(held.marks.find(m=>m.text.startsWith('13 hits')).color,'#ffda72')
+      assert.equal(held.marks.find(m=>m.text.startsWith('1 hit')).color,'#97ffea')
+    }else assert.match(held.hint,/Next 15 arrows · Arthur · 11 hits · −\d+ HP/)
+    await snap(mode)
     await drag.move(43)
     const away=await sample(0)
     assert.match(away.hint,/Next 15 arrows · 0 hits/)
@@ -111,10 +120,12 @@ async function check(browser,width,height,name){
     assert.equal((await sample(0)).hint,held.hint)
     await drag.up()
     const live=await sample(28)
-    assert.equal(live.marks[0]?.text,held.marks[0].text)
-    await snap('lead-live')
-    const end=await sample(23)
-    assert.equal(parseInt(end.dps),Number(held.hint.match(/−(\d+) HP/)[1]))
+    assert.deepEqual(live.marks.map(m=>m.text),held.marks.map(m=>m.text))
+    await snap(mode+'-live')
+    const end=await sample(group?26:23)
+    const total=held.marks.reduce((sum,m)=>sum+Number(m.text.match(/−(\d+) HP/)[1]),0)
+    // Each badge rounds separately. The Practice counter rounds the sum.
+    assert.ok(Math.abs(parseInt(end.dps)-total)<held.bars,end.dps)
     assert.deepEqual(errors,[])
     console.log(width,height,webgl?'WebGL':'Canvas',held.hint,end.dps)
     await p.close()
