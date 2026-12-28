@@ -298,7 +298,7 @@ test('Use Burst recasts Wings on the first legal tick and preserves the six-seco
   assert.ok(startEnemyCast(g,2,true,false,false,true))
   step(30)
   const d=g.practice.enemyCast,ready=u.cd[2]
-  assert.equal(d.burstAt,2)
+  assert.equal(d.recastAt,2)
   assert.equal(d.at,7)
   step(29)
   assert.ok(u.volley)
@@ -306,14 +306,14 @@ test('Use Burst recasts Wings on the first legal tick and preserves the six-seco
   step()
   assert.equal(u.volley,null)
   assert.equal(u.cd[2],ready)
-  assert.equal(d.burstAt,null)
+  assert.equal(d.recastAt,null)
   step(14)
   assert.ok(!g.feathers.some(f=>f.scatter))
   step()
   assert.ok(g.feathers.some(f=>f.scatter))
   step(135)
   assert.equal(u.volley.start,7)
-  assert.equal(d.burstAt,8)
+  assert.equal(d.recastAt,8)
 })
 
 test('a missed Burst cannot cast fresh Wings or scatter another volley',()=>{
@@ -352,7 +352,7 @@ test('Practice scatters the remaining ammo on the chosen tick and repeats after 
     assert.ok(startEnemyCast(g,2,true,false,true,true,delay))
     step(30)
     const drill=g.practice.enemyCast,ready=u.cd[2]
-    assert.equal(drill.burstAt,1+delay)
+    assert.equal(drill.recastAt,1+delay)
     step(30*delay-1)
     assert.ok(u.volley&&!u.attackAt)
     step()
@@ -369,7 +369,7 @@ test('Practice scatters the remaining ammo on the chosen tick and repeats after 
     assert.equal(drill.follow,false)
     step(180-30*delay-21)
     assert.equal(u.volley.start,7)
-    assert.equal(drill.burstAt,7+delay)
+    assert.equal(drill.recastAt,7+delay)
   }
 })
 
@@ -397,5 +397,94 @@ test('a delayed basic attack cannot move the next Wings cast off the six-second 
   step(30)
   assert.ok(!u.attackAt)
   assert.equal(u.volley.start,7)
-  assert.equal(g.practice.enemyCast.burstAt,12)
+  assert.equal(g.practice.enemyCast.recastAt,12)
+})
+
+test('Starburn endings use the dash tip or the return tick and wait for real spear recovery',()=>{
+  for(const [ending,ticks,attackTick,action] of [['spin',20,62,'Spell3_3'],['sweep',39,86,'Spell3_2']]){
+    const {g,p,u,step}=scene(538)
+    p.hp=p.max=50000
+    assert.ok(startEnemyCast(g,2,true,false,true,ending))
+    step(30)
+    const d=g.practice.enemyCast,ready=u.cd[2],{tip,origin}=u.star
+    const point=ending==='spin'?tip:origin
+    assert.equal(d.recastAt,(30+ticks)/tickRate)
+    u.mana=0
+    step(ticks-1)
+    assert.equal(u.stacks,1)
+    step()
+    assert.equal(u.star,null)
+    assert.equal(u.action,action)
+    assert.equal(u.stacks,2)
+    assert.equal(u.cd[2],ready)
+    assert.deepEqual([u.x,u.y],[point.x,point.y])
+    assert.equal(d.recastAt,null)
+    step(attackTick-30-ticks-1)
+    assert.ok(d.follow)
+    step()
+    assert.equal(u.attackAt,g.time)
+    assert.equal(d.follow,false)
+    step(210-attackTick)
+    assert.equal(u.star.start,7)
+    assert.equal(d.recastAt,(210+ticks)/tickRate)
+  }
+})
+
+test('Sweep measures the return spot only when visible and only for Starburn',()=>{
+  const {g,u,p}=scene(538)
+  assert.deepEqual(drillRange(g,2,true,'sweep'),{action:'Sweep',reach:5.5,closer:.2})
+  assert.equal(drillRange(g,2,false,'spin'),undefined)
+  assert.equal(drillRange(g,2,false,'full'),undefined)
+  Object.assign(p,{x:u.x-5.5,y:u.y})
+  assert.equal(drillRange(g,2,false,'sweep').closer,0)
+  Object.assign(u,{hiddenUntil:10,revealed:0})
+  assert.equal(drillRange(g,2,false,'sweep'),undefined)
+  for(const [id,i,ending] of [[538,0,'spin'],[538,2,'full'],[538,2,true],[110,2,'sweep']]){
+    const {g,step}=scene(id)
+    startEnemyCast(g,i,false,false,false,ending)
+    step(30)
+    assert.equal(g.practice.enemyCast,null)
+  }
+})
+
+test('Sweep tracks on landing, respects fixed aim and loses a hidden target',()=>{
+  for(const fixed of [false,true])for(const hide of [false,true]){
+    const {g,u,p,step}=scene(538)
+    Object.assign(p,{x:u.x-2.8,y:u.y-2.8,hp:50000,max:50000})
+    const notices=[]
+    g.notice=s=>notices.push(s)
+    startEnemyCast(g,2,false,fixed,false,'sweep')
+    step(68)
+    p.x+=5.6
+    p.y+=5.6
+    if(hide)Object.assign(p,{hiddenUntil:10,revealed:0})
+    step()
+    assert.equal(g.practice.enemyCast,null)
+    if(hide&&!fixed){
+      assert.deepEqual(notices,['Sweep skipped · Out of sight'])
+      assert.equal(u.stacks,1)
+      continue
+    }
+    assert.equal(u.stacks,2)
+    assert.equal(u.face.x>0,!fixed)
+    const before=p.taken
+    step(6)
+    assert.equal(p.taken>before,!fixed)
+  }
+})
+
+test('an interrupted Starburn cannot spend another recast or schedule an attack',()=>{
+  for(const [ending,ticks] of [['spin',20],['sweep',39]])for(const reason of ['replace','cancel','stun']){
+    const {g,u,step}=scene(538)
+    startEnemyCast(g,2,false,false,true,ending)
+    step(29+ticks)
+    const cd=u.cd[2]
+    if(reason==='replace')u.star.start-=.1
+    if(reason==='cancel')u.star=null
+    if(reason==='stun')u.stun=4
+    step()
+    assert.equal(g.practice.enemyCast,null)
+    assert.equal(u.stacks,1)
+    assert.equal(u.cd[2],cd)
+  }
 })

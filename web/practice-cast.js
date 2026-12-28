@@ -2,7 +2,7 @@ import {shape,indicatorSlot,targetedLeap} from './aim.js'
 import {controlLock} from './control.js'
 import {basicReady} from './attack-speed.js'
 import {targetable} from './targeting.js'
-import {advanceTime} from './match-clock.js'
+import {advanceTime,impactTime} from './match-clock.js'
 import {dist} from './kits.js'
 import {startCountersiege} from './countersiege.js'
 import {bloodFury,startImpact,impactDelay} from './defensive-actives.js'
@@ -20,6 +20,7 @@ import {chargeReach} from './arthur.js'
 import {brandReach,blastRadius} from './kaizer-motion.js'
 import {tempestDrill} from './tempest-contacts.js'
 import {tempestReach} from './kaizer.js'
+import {starburn,starMode,sweep} from './ying-timing.js'
 import {spearCount,spearForms} from './ying.js'
 import {thunderRange} from './devara.js'
 import {dashDuration} from './devara-motion.js'
@@ -30,6 +31,13 @@ export const castInterval=6
 // Early, middle and late recasts all leave time for Burst to finish
 // before the six-second repeat. The last arrow would fire at 5.3s.
 export const burstDelays=[volleyRecovery,3,5]
+
+// Spin on the first tick at the tip, or Sweep on the landing tick.
+export const starEndings=[
+  {value:'full',name:'Full',delay:0},
+  {value:'spin',name:'Spin',delay:impactTime(0,starburn.out)},
+  {value:'sweep',name:'Sweep',delay:impactTime(0,starburn.duration)}
+]
 
 export const drillItems=[1341,1351,1350,1327]
 const drillItem=i=>drillItems.includes(i)
@@ -42,7 +50,7 @@ export function castAim(hero,i){
 
 // Only measure stationary attacks. A dash can change the separation
 // before the follow-up, and a self-buff's visual radius is not its reach.
-export function drillRange(g,i,attack){
+export function drillRange(g,i,attack,ending){
   const [p,u]=g.heroes,id=u.hero.id
   let reach,action
   if(castAim(u.hero,i)==='target'){
@@ -51,6 +59,10 @@ export function drillRange(g,i,attack){
   }else if(id===123&&i===0){
     reach=shape(u.hero,i).reach
     action='Impaling Thrust'
+  }else if(id===538&&i===2&&ending==='sweep'){
+    // Sweep fires from the original spot after the return.
+    reach=sweep.radius
+    action='Sweep'
   }else if(id===110&&i===2){
     reach=volleyReach
     action='Volley'
@@ -150,15 +162,19 @@ export function idleOpponent(g){
   enemy.moving=false
 }
 
-export function startEnemyCast(g,i,repeat=false,fixed=false,attack=false,burst=false,burstDelay=volleyRecovery){
+export function startEnemyCast(g,i,repeat=false,fixed=false,attack=false,recast=false,burstDelay=volleyRecovery){
   if(!g.practice||g.winner!==null||!Number.isInteger(i)||i<0||i>2&&!drillItem(i))return false
   const [p,u]=g.heroes
   if(!p.hp||!u.hp||!drillItem(i)&&!u.ranks[i])return false
   idleOpponent(g)
   const kind=castAim(u.hero,i)
   const point=kind==='aim'&&fixed?{x:p.x,y:p.y}:null
-  burst=burst&&i===2&&u.hero.id===110
+  const burst=recast===true&&i===2&&u.hero.id===110
   g.practice.enemyCast={i,repeat,kind,point,attack,burst,at:advanceTime(g.time,1),life:u.life,playerLife:p.life}
+  if(i===2&&u.hero.id===538){
+    const ending=starEndings.find(e=>e.value===recast)
+    if(ending?.delay)g.practice.enemyCast.ending=ending
+  }
   if(burst)g.practice.enemyCast.burstDelay=burstDelays.includes(burstDelay)?burstDelay:volleyRecovery
   return true
 }
@@ -217,6 +233,24 @@ function followUp(g,u,p,d){
   if(u.attackAt===t)return true
 }
 
+// Never consume a replacement cast or turn an interrupted recast into
+// a fresh ultimate. Only Sweep needs to reacquire the player's position.
+function finishCast(g,u,p,d){
+  if(!g.canRecast(u,2))return 'Enemy interrupted'
+  let aim
+  if(d.burst){
+    if(u.volley?.start!==d.recastStart)return 'Enemy interrupted'
+  }else{
+    const spin=d.ending.value==='spin'
+    if(u.star?.start!==d.recastStart||starMode(u.star,g.time)!==(spin?'circle':'sweep'))return 'Enemy interrupted'
+    if(!spin){
+      if(!d.point&&g.concealed(p,u.team))return 'Out of sight'
+      aim=aimAt(u,d.point||p)
+    }
+  }
+  if(!g.cast(u,2,aim))return 'Enemy interrupted'
+}
+
 // Run once at the end of a simulation step. A missed beat is skipped,
 // never buffered until the player has stopped dodging or stunning.
 export function tickEnemyCast(g){
@@ -227,14 +261,12 @@ export function tickEnemyCast(g){
     mode.enemyCast=null
     return
   }
-  if(d.burstAt!=null){
-    if(g.time<d.burstAt)return
-    // Never turn a canceled recast into a fresh volley or consume a
-    // different cast that started during this drill.
-    d.burstAt=null
-    if(u.volley?.start!==d.volleyStart||!g.canRecast(u,2)||!g.cast(u,2)){
-      g.notice('Burst skipped · Enemy interrupted')
-    }else if(d.attack){
+  if(d.recastAt!=null){
+    if(g.time<d.recastAt)return
+    d.recastAt=null
+    const error=finishCast(g,u,p,d)
+    if(error)g.notice((d.ending?.name??'Burst')+' skipped · '+error)
+    else if(d.attack){
       d.follow=true
       d.followAt=g.time
     }
@@ -252,13 +284,13 @@ export function tickEnemyCast(g){
   if(g.time<d.at)return
   const error=attempt(g,u,p,d)
   if(error)g.notice('Cast skipped · '+error)
-  else if(d.burst){
-    d.volleyStart=u.volley.start
-    d.burstAt=advanceTime(g.time,d.burstDelay)
+  else if(d.burst||d.ending){
+    d.recastStart=g.time
+    d.recastAt=advanceTime(g.time,d.ending?.delay??d.burstDelay)
   }else if(d.attack){
     d.follow=true
     d.followAt=d.kind==='impact'?advanceTime(g.time,impactDelay):g.time
   }
-  if(d.repeat||d.follow||d.burstAt!=null)d.at=advanceTime(g.time,castInterval)
+  if(d.repeat||d.follow||d.recastAt!=null)d.at=advanceTime(g.time,castInterval)
   else mode.enemyCast=null
 }

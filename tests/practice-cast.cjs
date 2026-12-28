@@ -2,7 +2,7 @@ const assert=require('node:assert/strict')
 const launch=require('./launch-browser.cjs')
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
-async function check(browser,width,height){
+async function openDrill(browser,width,height,id){
   const touch=width<1000
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,reducedMotion:'reduce'})
   p.setDefaultTimeout(12000)
@@ -17,7 +17,7 @@ async function check(browser,width,height){
   await press('#solo')
   await press('.roster button:has-text("Wukong")')
   await press('#practice')
-  await press('.opponents [value="109"]')
+  await press('.opponents [value="'+id+'"]')
   await press('.practicePicker .gold')
   await p.waitForSelector('#score time')
   await press('#training')
@@ -29,6 +29,12 @@ async function check(browser,width,height){
   await menu()
   await p.waitForSelector('.castMenu')
   await p.waitForFunction(()=>[...document.querySelectorAll('.castMenu img')].every(i=>i.naturalWidth))
+  const steps=n=>p.evaluate(n=>{while(n-->0)document.querySelector('#practiceStep').click()},n)
+  return {p,press,steps,touch,errors,capture,fit,menu}
+}
+
+async function check(browser,width,height){
+  const {p,press,steps,touch,errors,capture,fit,menu}=await openDrill(browser,width,height,109)
   await capture('aim')
   assert.ok(await fit())
   await press('.castOptions input[aria-keyshortcuts=F]')
@@ -46,7 +52,6 @@ async function check(browser,width,height){
   assert.equal(await p.textContent('#training time'),'1.0s')
   assert.match(await p.getAttribute('#training','aria-description'),/Strike a Pose · Repeating/)
   await capture('timer')
-  const steps=n=>p.evaluate(n=>{while(n-->0)document.querySelector('#practiceStep').click()},n)
   await steps(29)
   await p.waitForFunction(()=>document.querySelector('#training time').textContent==='0.1s')
   if(touch)await press('#practiceStep')
@@ -111,9 +116,57 @@ async function check(browser,width,height){
   await p.close()
 }
 
+async function starburn(browser,width,height,ending){
+  const {p,press,steps,errors,capture,menu}=await openDrill(browser,width,height,538)
+  const selected=()=>p.getAttribute('.castTiming [aria-pressed=true]','value')
+  const timer=text=>p.waitForFunction(t=>document.querySelector('#training time').textContent===t,text)
+  await press('.castSlots [value="2"]')
+  assert.equal(await selected(),'full')
+  assert.match(await p.textContent('.castNotes small'),/0\.5s and 1\.1s/)
+  await press('.castTiming [value=spin]')
+  assert.match(await p.textContent('.castNotes small'),/3\.5-unit circle/)
+  await p.keyboard.press('t')
+  assert.equal(await selected(),'sweep')
+  assert.match(await p.textContent('.castNotes small'),/Reach 5\.5 units. Move 0\.2 units closer/)
+  await press('.castSlots [value="0"]')
+  assert.ok(await p.isHidden('.castTiming'))
+  await press('.castSlots [value="2"]')
+  assert.equal(await selected(),'sweep')
+  const spin=ending==='spin'
+  if(spin)await press('.castTiming [value=spin]')
+  for(const key of ['F','A','R'])await press('.castOptions [aria-keyshortcuts='+key+']')
+  assert.ok(await p.locator('.castMenu').evaluate(el=>{
+    const panel=el.parentElement
+    return panel.scrollHeight<=panel.clientHeight+1&&panel.scrollWidth<=panel.clientWidth+1
+  }))
+  await capture(ending)
+  await press('.castMenu .gold')
+  await timer('1.0s')
+  assert.match(await p.getAttribute('#training','aria-description'),spin?/then Spin after 0\.67s then attack · Repeating/:
+    /then Sweep after 1\.3s then attack · Repeating/)
+  await steps(30)
+  await timer(spin?'0.7s':'1.3s')
+  await steps(spin?19:38)
+  await timer('0.1s')
+  await steps(1)
+  await timer('ATK')
+  await steps(spin?12:17)
+  await timer(spin?'5.0s':'4.2s')
+  await press('#training')
+  await menu()
+  assert.equal(await selected(),ending)
+  await press('.castMenu [data-stop]')
+  await p.waitForSelector('#training:not(.casting)')
+  assert.deepEqual(errors,[])
+  console.log('Starburn, '+ending+', follow-up and repeat OK',width,height)
+  await p.close()
+}
+
 ;(async()=>{
   const browser=await launch()
   try{
+    await starburn(browser,320,568,'sweep')
+    await starburn(browser,568,320,'spin')
     for(const size of [[1280,720],[320,568],[568,320],[390,844],[844,390]])await check(browser,...size)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

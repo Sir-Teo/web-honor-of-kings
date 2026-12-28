@@ -38,6 +38,10 @@ Open **Practice → Enemy cast** or press **8** in battle. Pick a skill with **1
 
 For Garuda’s **Wings of Judgment**, turn on **Use Burst** (**B**). Pick a **Burst delay** or press **T** to cycle through the choices. The delay starts when Garuda casts Wings. At **1s**, he scatters 86 arrows. At **3s**, he has 46 left. At **5s**, only 6 remain. Wait for the ring, then leave its 5-unit radius within half a second to dodge Fear. **Then attack** waits for Burst to finish. **Repeat** keeps your delay and starts the next volley six seconds after the previous one.
 
+For Ying’s **Starburn**, tap an **Ending** or press **T** to cycle. **Full** lets her dash out, stab four times and return. **Spin** stops her at the tip 20 ticks after casting. Leave the 3.5-unit circle to avoid the fire. **Sweep** lets her return, then she aims a 120° arc at you on tick 39. **Fix aim here** keeps both casts aimed at the original spot.
+
+At the starting positions, Sweep can miss even if both passes hit. Step 0.2 units closer to get inside its 5.5-unit reach. Try **Step** mode with **Sweep** selected. Advance 30 ticks to start Starburn, 39 more to see Ying turn, then six more for the strike and first burn. Open **Damage → Recent hits** to compare the results.
+
 Choose **Frigid Charge** (**4**) or **Winter** (**5**) to practice escaping **Impact**. The opponent uses the active effect without buying the item or gaining its stats. The menu shows the slow and radius. At the starting positions Winter reaches you. For Frigid Charge, walk closer first. In Step mode, advance 30 ticks to see the ring and 22 more for the last chance to escape. The freeze lands on the next tick. **Then attack** waits for the freeze before the enemy tries a basic attack.
 
 Choose **Phantom** (**6**) to practice leaving a moving damage area. Teleport yourself to the middle of the map first. In Step mode the ring appears after 30 ticks. Each additional 30 ticks delivers one pulse. Stay inside for all four and open **Damage → Recent hits** to see the Blood Fury entries. Repeat the drill and leave the ring to compare. The opponent pays HP and gains the shield each time.

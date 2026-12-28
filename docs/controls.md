@@ -446,6 +446,8 @@ The game checks the target, mana, cooldown and skill form before firing. If the 
 
 With **6 Resolve**, Devara’s cooling basic skills show **Free**. The small timer counts down to the end of recovery. Release **Q** or **E** in the last half second to queue it. Cancel or replace the cast to keep all six segments. If the original cooldown ends before the queued cast fires, the queue clears. Press again for a normal cast.
 
+To practice dodging Ying’s **Starburn**, open **Practice → Enemy cast**, select the third skill and press **T** or tap an [ending](setup.md#enemy-cast). **Spin** cancels the return. **Sweep** aims again on landing unless you chose **Fix aim here**. The Practice timer counts down to each cast and shows **ATK** while Ying recovers for a follow-up attack.
+
 Keep holding Ying’s Spin as she starts her return and the aim changes to Sweep. Release Sweep during the return to launch it on landing. A Spin you already queued expires at the switch. Garuda can queue Burst at zero MP while arrows remain.
 
 The [S20 control change](https://www.taptap.cn/moment/30012035009875114) describes discarding a pending skill during hard control longer than half a second. This browser uses a single 0.5-second window for remaining control and the end of movement skills. It leaves immediate combos and control breaks available. This timing is an adaptation.
