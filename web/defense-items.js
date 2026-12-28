@@ -1,3 +1,4 @@
+import {advanceTime} from './match-clock.js'
 import {restore,applyImperil} from './kits.js'
 import {controlDuration} from './boots.js'
 
@@ -75,10 +76,11 @@ export function veilBeforeHit(u,t){
     Math.round(400*scale(u)+.07*(u.bonus.health||0)):u.veil
 }
 
+export const veilCooldown=15
 export function refreshVeil(u,t){
   if(u.defenseItems?.has(1335)&&!(u.veilReady>t)){
     u.veil=veilBeforeHit(u,t)
-    u.veilReady=t+15
+    u.veilReady=advanceTime(t,veilCooldown)
   }
 }
 

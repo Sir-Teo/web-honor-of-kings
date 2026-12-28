@@ -9,6 +9,7 @@ import {executeMarker,smitePreview} from '../web/common.js'
 import {itemTimer} from '../web/live-score.js'
 import {finishSanctuary} from '../web/sanctuary.js'
 import {refreshVeil} from '../web/defense-items.js'
+import {projectSequence} from '../web/team-aid.js'
 
 function duel(...ids){
   const g=new Match(heroes.find(h=>h.id===166)),u=g.player,v=g.heroes[5]
@@ -130,4 +131,70 @@ test('the health layout reserves the crest during crowding and restores the regu
   v.reviveReady=5
   assert.equal(top(4),109)
   assert.equal(top(5),104)
+})
+
+test('Destiny blocks only until the strip ends and can save a life when its score timer clears',()=>{
+  const {g,u,v}=duel(1127)
+  v.hero=heroes.find(h=>h.id===166)
+  const timer=()=>itemTimer({player:v,time:g.time},v,items[indexOf(1127)])
+  g.time=3815/30
+  g.hurt(u,v,1e6,false,true)
+  assert.equal(v.hp,1)
+  v.hp=40
+  g.time=3844/30
+  g.hurt(u,v,1,false,true)
+  assert.equal(v.hp,40)
+  g.time=3845/30
+  g.hurt(u,v,1,false,true)
+  assert.equal(v.hp,39)
+  g.time=7414/30
+  assert.equal(timer(),1)
+  assert.equal(executeMarker(g,v).lethal,true)
+  g.time=7415/30
+  assert.equal(timer(),'')
+  assert.equal(protectionFrame(v,g.time),'Battle_SoulFore_Mingdao')
+  assert.equal(executeMarker(g,v).lethal,false)
+  g.hurt(u,v,1e6,false,true)
+  assert.equal(v.hp,1)
+  assert.equal(timer(),120)
+})
+
+test('Mana Shield ends on the fourth second and cleanses again as its crest returns',()=>{
+  const {g,u,v}=duel(1227)
+  v.hp=150
+  g.time=3725/30
+  g.hurt(u,v,1,false,true)
+  g.time=3844/30
+  assert.ok(healthSegments(v,g.time).general>0)
+  g.time=3845/30
+  assert.equal(healthSegments(v,g.time).general,0)
+  g.hurt(u,v,1,false,true)
+  assert.equal(v.hp,148)
+  v.stun=220
+  g.time=6424/30
+  g.hurt(u,v,1,false,true)
+  assert.equal(v.stun,220)
+  g.time=6425/30
+  assert.equal(itemTimer({player:v,time:g.time},v,items[indexOf(1227)]),'')
+  assert.equal(protectionFrame(v,g.time),'Battle_SoulFore_ChiRe')
+  g.hurt(u,v,1,false,true)
+  assert.equal(v.stun,0)
+  assert.ok(healthSegments(v,g.time).general>0)
+})
+
+test('Mist Veil refills before magic damage on its due tick in forecasts and live combat',()=>{
+  const {g,u,v}=duel(1335)
+  g.time=73/30
+  const hits=[74,523,524].map((tick,i)=>({u,at:tick/30,power:i?50:2000,magic:true,spell:true}))
+  const preview=projectSequence(g,v,hits)
+  assert.ok(preview[1].hpLoss>0)
+  assert.equal(preview[2].hpLoss,0)
+  assert.ok(!v.veilReady)
+  for(const [i,hit] of hits.entries()){
+    const hp=v.hp
+    g.time=hit.at
+    g.hurt(u,v,hit.power,true)
+    assert.ok(Math.abs(hp-v.hp-preview[i].hpLoss)<1e-6)
+  }
+  assert.ok(v.veil>0)
 })

@@ -1,3 +1,4 @@
+import {advanceTime} from './match-clock.js'
 import {reflectedDamage} from './countersiege.js'
 import {restore,dist} from './kits.js'
 import {controlDuration} from './boots.js'
@@ -30,9 +31,9 @@ function firstlight(g,u){
   const shield=firstlightShield(u,ally)
   for(const a of ally?[u,ally]:[u]){
     if(a.lightUntil>t&&a.lightShield>shield)continue
-    a.lightShield=shield;a.lightUntil=t+3;a.lightSource=u
+    a.lightShield=shield;a.lightUntil=advanceTime(t,3);a.lightSource=u
   }
-  u.lightReady=t+(u.hero.range>4?12.5:10)
+  u.lightReady=advanceTime(t,u.hero.range>4?12.5:10)
 }
 
 export function dragonDamage(u,v,t){

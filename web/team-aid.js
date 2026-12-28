@@ -20,7 +20,7 @@ import {bootScale} from './boots.js'
 import {bloodPayment,equipmentThreats} from './defensive-actives.js'
 import {defenseMultiplier} from './mitigation.js'
 import {inSight} from './vision.js'
-import {veilBeforeHit} from './defense-items.js'
+import {veilBeforeHit,veilCooldown} from './defense-items.js'
 import {incomingHealing} from './recovery.js'
 import {traceFlow} from './traceless.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
@@ -314,7 +314,7 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer}={}){
       if(magic&&(veil||h.defenseItems)){
         if(at>=veilReady&&h.defenseItems?.has(1335)){
           veil=veilBeforeHit(h,at)
-          veilReady=at+15
+          veilReady=advanceTime(at,veilCooldown)
         }
         const absorbed=Math.min(veil,amount)
         amount-=absorbed

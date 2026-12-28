@@ -1,3 +1,4 @@
+import {advanceTime} from './match-clock.js'
 import {sunpoolActive,sunpoolPower,sunpoolTarget} from './daybreak.js'
 import {veilBeforeHit} from './defense-items.js'
 import {crimsonHit} from './crimson.js'
@@ -76,9 +77,9 @@ export const curtainReady=(u,t)=>u.weapons?.has(1127)&&!(u.curtainReady>t)
 export function darkCurtain(u,t){
   const bonus=Math.min(.5,Math.floor((u.curtainAge||0)/5)*.01)
   u.hp=Math.max(1,u.hp)
-  u.curtainReady=t+curtainCooldown
+  u.curtainReady=advanceTime(t,curtainCooldown)
   u.curtainAt=t
-  u.curtainUntil=u.invulnerable=t+(ranged(u)?.75:1)+bonus
+  u.curtainUntil=u.invulnerable=advanceTime(t,(ranged(u)?.75:1)+bonus)
 }
 export const curtainSpeed=(u,t)=>u.curtainUntil>t?.15:0
 export const masterSpeed=(u,t)=>u.masterSpeedUntil>t?.12:0
@@ -96,7 +97,7 @@ export function punisher(u,t){
   u.punisherHeal={at:t,rate:75+75*progress(u)}
 }
 export function weaponTick(g,u,dt){
-  if(u.weapons.has(1127))u.curtainAge=Math.min(250,(u.curtainAge||0)+dt)
+  if(u.weapons.has(1127))u.curtainAge=Math.min(250,advanceTime(u.curtainAge||0,dt))
   const heal=u.punisherHeal
   if(heal){
     const end=Math.min(g.time,heal.at+5)

@@ -201,3 +201,13 @@ test('Recuperation only counts HP lost on primary physical skill hits',()=>{
   g.hurt(p,e,500,false,false,false,ability)
   near(p.hp,1003)
 })
+
+test('Destiny earns its first duration bonus at 150 match ticks',()=>{
+  for(const n of [149,150]){
+    const {g,p,e}=duel(166,1127)
+    for(let i=0;i<n;i++)weaponTick(g,p,1/30)
+    g.time=n/30
+    g.hurt(e,p,1e6,false,true)
+    near(p.curtainUntil-g.time,n===150?1.01:1)
+  }
+})

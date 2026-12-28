@@ -147,3 +147,23 @@ test('Dragon’s Rage has separate farming and hero timers with accurate last-hi
   near(p.blowReady,2)
   near(p.divinePowerReady,2)
 })
+
+test('Firstlight expires on both heroes together and refreshes on the first eligible attack',()=>{
+  for(const [id,frame,cooldown] of [[166,155,300],[109,400,375]]){
+    const {g,p,a}=duel(id,1353),ally=g.heroes[1]
+    Object.assign(ally,{x:51,y:50,hp:100})
+    g.time=frame/30
+    g.hurt(p,a,100)
+    for(const v of [p,ally]){
+      assert.ok(shieldTotal(v,(frame+89)/30)>0)
+      assert.equal(shieldTotal(v,(frame+90)/30),0)
+    }
+    g.time=(frame+cooldown-1)/30
+    g.hurt(p,a,100)
+    assert.equal(shieldTotal(p,g.time),0)
+    g.time=(frame+cooldown)/30
+    g.hurt(p,a,100)
+    assert.ok(shieldTotal(p,g.time)>0)
+    assert.equal(ally.lightUntil,p.lightUntil)
+  }
+})
