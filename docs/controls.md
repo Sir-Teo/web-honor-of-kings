@@ -275,6 +275,8 @@ Turn on **Settings → Attack → Tap enemy health bars** to target a nearby her
 
 Tap the health bar or a hero’s level badge to lock on. Your hero attacks once if the target is in reach and the attack is ready or almost ready. You can keep steering with your other thumb. Tap the same bar again to unlock.
 
+If your bar covers an enemy’s remaining HP, their level badge can move to the right or their bar can rise a short distance. Tap the visible bar or badge to lock on. The layout leaves room for the HP number so you can tap the same spot again to unlock while both heroes stay still.
+
 When health bars overlap, the selected enemy’s HP number can appear above their stun, silence or protection badge. The bar stays over the hero. Tap the bar itself to target them. If the minimap or teammate portraits leave too little room above the HP number, the picker can open below the fight. Its choices stay in place while you slide, even when the stun ends.
 
 If enemy bars overlap, a quick tap picks the top bar. A locked hero stays above the other enemies, even if you chose them by portrait. Tap their bar again to unlock without switching to a different hero. To choose another target, hold still for **350 ms** where the bars overlap. A gold padlock marks your current target. Slide onto a portrait or monster icon to check the name and whether lifting will lock or unlock it. Release there to confirm. You can slide to another choice right up to release. A tiny rounding difference at the edge of a portrait keeps your highlighted choice. Lift outside the row to cancel. **Monster Health → Hide** hides the monster’s health percentage in the picker.

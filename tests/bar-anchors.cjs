@@ -23,7 +23,7 @@ module.exports.observeBars=async page=>{
     const start=/function drawHealth\(ctx,b\b[^)]*\)\{/
     if(!start.test(source))throw Error('drawHealth changed')
     const body=source.replace(start,
-      '$& (window.bars??=new Map()).set(b.u,{x:b.x,y:b.y+3,width:b.width});')
+      '$& (window.bars??=new Map()).set(b.u,{x:b.x,y:(b.compact?.y??b.y)+3,width:b.compact?186*b.compact.k:b.width});')
     await route.fulfill({response,body})
   })
 }

@@ -883,7 +883,7 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     const top=box.top-18
     bar.hideName=top<0||blockers.some(b=>b!==box&&box.left<b.right&&box.right>b.left&&top<b.bottom&&box.top>b.top)||
       !!(strip&&top<strip.bottom&&box.left<strip.right&&box.right>strip.left)
-    if(!bar.hideName)box.top=top
+    if(!bar.hideName){box.barTop=box.top;box.top=top}
   }
   return entries.reverse()
 }

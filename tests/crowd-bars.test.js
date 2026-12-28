@@ -311,3 +311,108 @@ test('paired white strips choose one free row without chasing each other during 
   const {a,b}=frame({both:true,dx:-1,offsets,time:0})
   assert.ok(a.bounds.bottom<b.bounds.top)
 })
+
+test('a buried enemy HP fill fits a clear compact row and the second tap stays put',()=>{
+  for(const w of [320,740,1280])for(const dx of [-12,0,18]){
+    const {self,enemy,draw}=fight(w)
+    self.x=w/2
+    enemy.x=self.x+dx
+    self.width=enemy.width=Math.min(94,Math.max(64,w/10))
+    enemy.u.hp=150
+    const opts={bars:[self,enemy],units:[]}
+    const boxes=draw(opts)
+    assert.equal(self.compact,null)
+    const row=enemy.compact
+    assert.ok(row&&row.y<enemy.y&&enemy.y-row.y<=48)
+    assert.equal(row.k,.32)
+    assert.ok(!overlaps(enemy.bounds,self.bounds))
+    assert.ok(boxes.includes(enemy.bounds))
+    assert.equal(enemy.x,w/2+dx)
+    Object.assign(enemy,{selection:'Battle_bgHp_Select2',barLock:true})
+    draw(opts)
+    assert.deepEqual(enemy.compact,row)
+    assert.ok(enemy.bounds.top<=row.y-26)
+    assert.ok(!overlaps(enemy.bounds,self.bounds))
+    enemy.x+=110
+    draw(opts)
+    assert.equal(enemy.compact,null)
+  }
+})
+
+test('a covered enemy HP strip stays put under controls and active status plates',()=>{
+  for(const mode of ['hud','strip','body','status','cast','selection','timer','watch','screen']){
+    const {self,enemy,draw}=fight()
+    enemy.x=self.x+8
+    const settings={bars:[self,enemy],units:[]}
+    const box={left:278,right:540,top:40,bottom:99}
+    if(mode==='hud')settings.hud=[box]
+    if(mode==='strip')settings.strip=box
+    if(mode==='body')self.body=box
+    if(mode==='status')enemy.u.stun=62
+    if(mode==='cast')enemy.casting={}
+    if(mode==='selection')enemy.selection='lock'
+    if(mode==='timer')enemy.timer={height:10}
+    if(mode==='watch')settings.watch=enemy.u
+    if(mode==='screen')self.y=enemy.y=17
+    draw(settings)
+    assert.equal(enemy.compact,null,mode)
+  }
+})
+
+test('the enemy lift follows the red fill, leaves an empty tail alone and reserves room for a lock',()=>{
+  const {self,enemy,draw}=fight()
+  const opts={bars:[self,enemy],units:[]}
+  enemy.x=332
+  enemy.u.hp=100
+  draw(opts)
+  assert.equal(enemy.compact,null)
+  enemy.x=373
+  draw(opts)
+  assert.ok(enemy.compact)
+  const y=enemy.compact.y
+  draw({...opts,hud:[{left:280,right:440,top:y-24,bottom:y-13}]})
+  assert.equal(enemy.compact,null)
+})
+
+test('a crowd cannot hide another raised enemy or the local player',()=>{
+  const {self,enemy,draw}=fight()
+  enemy.x=374
+  const other={...enemy,u:{...enemy.u},x:370}
+  draw({bars:[self,enemy,other],units:[]})
+  const moved=[enemy,other].filter(b=>b.compact)
+  assert.equal(moved.length,1)
+  assert.equal(self.compact,null)
+  for(const b of [enemy,other,self])if(b!==moved[0])assert.ok(!overlaps(moved[0].bounds,b.bounds))
+})
+
+test('the lock caption does not displace the tap when names or a neighboring dial change',()=>{
+  for(const names of ['off','all'])for(const dy of [-12,2,12]){
+    const {self,enemy,draw}=fight(320)
+    Object.assign(self,{x:160,y:155,width:64})
+    Object.assign(enemy,{x:152,y:167,width:64})
+    enemy.u.hp=240
+    const other={...enemy,x:215,y:155+dy,u:{...enemy.u,hp:555}}
+    const opts={bars:[self,enemy,other],units:[],names}
+    draw(opts)
+    const first=enemy.compact
+    Object.assign(enemy,{barLock:true,selection:'Battle_bgHp_Select2'})
+    draw(opts)
+    assert.deepEqual(enemy.compact,first)
+    assert.ok(!first||!overlaps(enemy.bounds,other.bounds))
+  }
+})
+
+test('a visible name yields to the bar, but a one-pixel graze leaves the enemy in place',()=>{
+  const {self,enemy,draw}=fight()
+  enemy.x=self.x+10
+  const opts={bars:[self,enemy],units:[],names:'all'}
+  draw(opts)
+  const first=enemy.compact
+  assert.ok(first&&self.hideName)
+  Object.assign(enemy,{selection:'Battle_bgHp_Select2',barLock:true})
+  draw(opts)
+  assert.deepEqual(enemy.compact,first)
+  enemy.y=Math.floor(self.y+43*self.heroScale)-1
+  draw(opts)
+  assert.equal(enemy.compact,null)
+})

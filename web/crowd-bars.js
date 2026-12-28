@@ -1,6 +1,8 @@
+import {healthSegments} from './health.js'
+
 // Keep the horizontal anchor. Try the closest complete row, stepping
 // just above each obstruction. Never clamp a distant bar into the HUD.
-function above(x,y,left,right,up,down,blocks,w,limit,own){
+function above(x,y,left,right,up,down,blocks,w,limit,own,ignoreNames=false){
   const l=Math.floor(x-left)-1,r=Math.ceil(x+right)+1
   if(l<2||r>w-2)return
   for(let row=Math.round(y);y-row<=limit;){
@@ -8,8 +10,9 @@ function above(x,y,left,right,up,down,blocks,w,limit,own){
     if(top<2)return
     let next=row
     for(const b of blocks){
-      if(b===own||b.right<=l||b.left>=r||b.bottom<=top||b.top>=bottom)continue
-      next=Math.min(next,Math.floor(b.top-down-2))
+      const edge=ignoreNames?b.barTop??b.top:b.top
+      if(b===own||b.right<=l||b.left>=r||b.bottom<=top||edge>=bottom)continue
+      next=Math.min(next,Math.floor(edge-down-2))
     }
     if(next===row)return {left:l,right:r,top,bottom,y:row}
     row=next
@@ -48,6 +51,52 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     return blocks
   }
 
+  // Resolve candidates against the original frames, before a nearby
+  // enemy swaps the level badge to the opposite edge. Changing the
+  // draw order after a tap must not move the target under the finger.
+  const scale=.32
+  let lifts
+  for(const b of heroes){
+    if(!b.plainEnemy||b.y<0||b.y>=h||!b.u.hp)continue
+    const x=b.x,y=Math.round(b.y),k=b.heroScale
+    const left=Math.round(x-93*k),fill=186*k*b.u.hp/healthSegments(b.u,time,false).total
+    if(!heroes.some(a=>{
+      if(!a.primary||a.u.team===b.u.team)return false
+      // Prefer the right-side dial if the narrow strip can clear
+      // the player with a shift of at most one dial radius.
+      if(a.x<x&&x+93*k-(186-30)*scale>a.bounds.right)return false
+      const row=Math.round(a.y),front=a.heroScale
+      const overlap=Math.min(y+16*k,row+43*front)-Math.max(y,row-17*front)
+      if(overlap<8*k)return false
+      const covered=Math.min(left+fill,a.x+97*front)-Math.max(left,a.x-149*front)
+      // A graze or a covered empty tail should not move the bar.
+      return covered*overlap>=fill*8*k
+    }))continue
+    // Check the lock caption before the first tap. If a control
+    // occupies that space, keep the old bar and its touch target.
+    const row=above(x,y,48,48,26,48*scale,obstacles(),w,48,b.bounds,true)
+    if(!row||row.bottom>h-2||row.y>=y)continue
+    lifts??=[]
+    lifts.push({bar:b,row})
+  }
+  if(lifts){
+    // Give the tapped enemy the same row even if its selection now
+    // prevents a neighboring bar from fitting. Optional names yield.
+    lifts.sort(({bar:a},{bar:b})=>Number(!!b.barLock)-Number(!!a.barLock)||a.y-b.y||a.x-b.x)
+    for(const {bar:b,row} of lifts){
+      if(heroes.some(a=>a.compact&&crosses(row,a.bounds)))continue
+      for(const a of heroes)if(a.bounds.barTop!=null&&crosses(row,a.bounds)){
+        a.bounds.top=a.bounds.barTop
+        a.hideName=true
+      }
+      b.readout=null
+      b.compact={y:row.y,k:scale}
+      b.hideName=true
+      Object.assign(b.bounds,row)
+      delete b.bounds.barTop
+    }
+  }
+
   // Keep a marked camp's sword, number and incoming damage strip
   // together. Its clickable area follows the paint.
   if(focus&&focus.y>0&&focus.y<h&&heroes.some(b=>crosses(focusBox,b.bounds))){
@@ -84,7 +133,7 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
   // A wider overlap or a busy status plate keeps its normal layout.
   for(let i=0;i<heroes.length-1;i++){
     const b=heroes[i]
-    if(!b.plainEnemy)continue
+    if(!b.plainEnemy||b.compact)continue
     const box=b.bounds,y=Math.round(b.y),scale=b.heroScale
     const dial={left:box.left,right:b.x-93*scale,top:y-17*scale,bottom:y+43*scale}
     const front=heroes.find(a=>a.primary&&a.x<b.x&&crosses(dial,a.bounds,3))
