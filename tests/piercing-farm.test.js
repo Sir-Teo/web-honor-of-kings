@@ -2495,3 +2495,114 @@ if(process.env.SPLIT_SWEEP==='1')test('visible Split contacts match each step ac
     }
   assert.equal(checked,504)
 })
+
+function strikeScene(){
+  const state=scene(153)
+  const {g,a,u,m,other}=state
+  a.ranks[2]=1
+  other.x=47
+  g.input.attackMode='minion'
+  state.dash=()=>assert.ok(g.cast(a,2,{x:1,y:0}))
+  state.hits=()=>laneSpellContacts(g,u.team,21).get(m)??[]
+  return state
+}
+
+test('Strike retargets the helmet and bot only once the moving sweep beats the player shot',()=>{
+  for(const interrupt of [false,true]){
+    const {g,u,a,m,other,step,dash,hits}=strikeScene()
+    dash()
+    const original={...a.strike}
+    assert.deepEqual(hits().map(h=>[h.kind,h.tick]),[['strike',16]])
+    assert.equal(g.attackTarget(),m)
+    assert.equal(lastHitGuide(g).unit,m)
+    assert.deepEqual(a.strike,original)
+    assert.equal(a.strike.seen.size,0)
+    step(8)
+    assert.equal(g.attackTarget(),other)
+    assert.equal(lastHitHint(g,m),false)
+    assert.equal(lastHitGuide(g).unit,other)
+    assert.equal(lanePlan(g,u,m).target,other)
+    g.input.hover=m
+    assert.equal(g.attackTarget(),m)
+    g.input.hover=null
+    if(interrupt){
+      a.stun=1
+      assert.equal(hits().length,0)
+      assert.equal(g.attackTarget(),m)
+      assert.ok(lastHitHint(g,m))
+    }
+    step(8)
+    assert.equal(m.hp,interrupt?36:0)
+  }
+})
+
+test('a stationary Strike scan stays at the landing through stun, but ends on the last tick or a new life',()=>{
+  for(const n of [18,19,20,21]){
+    const {a,m,step,dash,hits}=strikeScene()
+    m.hp=3000
+    m.untargetableUntil=n/30
+    dash()
+    assert.deepEqual(hits().map(h=>[h.kind,h.tick]),n<21?[['tail',n]]:[])
+    step(17)
+    assert.ok(!a.strike)
+    Object.assign(a,{stun:2,x:45,y:48})
+    a.life++
+    assert.equal(hits().length,0)
+    a.life--
+    assert.deepEqual(hits().map(h=>h.tick),n<21?[n-17]:[])
+    step(n-17)
+    assert.equal(m.hp<3000,n<21)
+    assert.equal(hits().length,0)
+  }
+})
+
+test('a protected soldier consumes its visit and cannot be hit twice on the landing',()=>{
+  for(const mode of ['plain','immune','late']){
+    const {a,m,step,dash,hits,forecast}=strikeScene()
+    m.hp=3500
+    if(mode==='immune')m.immune=17/30
+    if(mode==='late')m.untargetableUntil=18/30
+    dash()
+    step(10)
+    const hit=forecast()
+    assert.equal(hit.hp<m.hp,mode!=='immune')
+    const seen=a.strike.seen
+    assert.equal(seen.size,0)
+    step(6)
+    assert.equal(seen.has(m),mode!=='late')
+    assert.equal(hits().length,mode==='late'?1:0)
+    step(5)
+    assert.equal(m.hp,hit.hp)
+  }
+})
+
+if(process.env.STRIKE_SWEEP==='1')test('Strike follows each soldier through the retreat, moving box and last stationary scan',()=>{
+  let checked=0
+  for(const x of [-1.3,-1.25,0,2.5,5,6,8.25,8.3])for(const dy of [0,2.5,2.501,3.1,4.4])for(const dir of [-1,0,1])for(const mode of ['plain','late','edge','mark','blocked']){
+    const {g,a,m,u,step,other}=scene(153)
+    other.x=47
+    a.ranks[2]=1
+    Object.assign(m,{x:a.x+x,hp:4000,y:a.y+dy,speed:dir?3.5:0})
+    Object.assign(g.add(0,'minion',{x:m.x,y:m.y+dir*3},5000,0,1),{lane:m.lane,speed:0})
+    g.bot=(e,dt)=>{if(e===m)Match.prototype.bot.call(g,e,dt)}
+    if(mode==='late')m.untargetableUntil=18/30
+    if(mode==='edge')m.untargetableUntil=20/30
+    if(mode==='blocked')m.immune=18/30
+    if(mode==='mark')m.dagger={owner:a,life:a.life,until:2,base:140,rate:.12,heal:10}
+    assert.ok(g.cast(a,2,{x:1,y:0}))
+    const live=[],records=[]
+    for(let n=0;n<21;n++){
+      const before=m.hp
+      const hits=laneSpellContacts(g,u.team,21-n).get(m)??[]
+      records.push([n,hits.map(h=>n+h.tick)])
+      step()
+      if(m.hp<before)live.push(n+1)
+    }
+    for(const [n,predicted] of records){
+      const expected=live.filter(i=>i>n)
+      assert.deepEqual(predicted,expected,[x,dy,dir,mode,n].join(' '))
+    }
+    checked++
+  }
+  assert.equal(checked,600)
+})

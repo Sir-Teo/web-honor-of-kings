@@ -5,6 +5,7 @@ const webgl=process.env.WEBGL==='1'
 async function check(browser,width,height,id,variant){
   const wukong=id===167,arthur=id===166,push=variant==='push'
   const split=variant==='split'||variant==='shadow'
+  const strike=variant==='strike'||variant==='landing'
   const globalShot=variant==='rocket'||variant==='sunArrow'
   const landing={judgment:15,grenade:18,afterglow:23,air:22,gold:24,winter:21,prison:36}[variant]
   const thunder=['wish','wide','echo'].includes(variant)
@@ -99,7 +100,7 @@ async function check(browser,width,height,id,variant){
         game.warnings.filter(w=>w.kind==='breeze'&&w.strike?.u===ally).length}
   },n)
   const capture=async name=>{
-    const label=split||globalShot||thunder||push||variant==='judgment'||variant==='beam'||variant==='volley'?variant+'-':variant==='crossing'&&(id===110||id===112)?id+'-':''
+    const label=strike||split||globalShot||thunder||push||variant==='judgment'||variant==='beam'||variant==='volley'?variant+'-':variant==='crossing'&&(id===110||id===112)?id+'-':''
     if(process.env.CAPTURE)await p.screenshot({path:'.work/farm-'+label+name+'-'+width+'.png'})
   }
   assert.equal(await p.locator('canvas[data-layer=ground]').count(),Number(webgl))
@@ -130,7 +131,12 @@ async function check(browser,width,height,id,variant){
     await p.close()
     return
   }
-  if(split){
+  if(strike){
+    assert.ok(await p.evaluate(landing=>{
+      if(landing)ally.y=caster.y-2.6
+      return game.cast(ally,2,{x:1,y:0})
+    },variant==='landing'))
+  }else if(split){
     const before=await step(0)
     assert.equal(before.white,2)
     assert.equal(before.desc,'Last hit ready · 63 gold')
@@ -251,7 +257,28 @@ async function check(browser,width,height,id,variant){
       await capture('before')
     }
   }
-  if(split){
+  if(strike){
+    await capture('before')
+    if(variant==='landing'){
+      // Miss the entire dash, then enter the stationary box once
+      // the caster has landed. A stun no longer cancels this scan.
+      for(const n of [6,6,4])info=await step(n)
+      assert.equal(info.white,2)
+      assert.equal(info.desc,'Last hit ready · 63 gold')
+      await p.evaluate(()=>{
+        if(ally.strike)throw Error('Expected Strike to have landed')
+        ally.stun=game.time+1
+        // Move after this tick's scan, as a walking soldier would.
+        game.bot=e=>{if(e===caster)e.y=ally.y+2.45}
+      })
+      info=await step(1)
+      assert.ok(await p.evaluate(()=>caster.y===ally.y+2.45))
+    }else{
+      info=await step(7)
+      info=await step(2)
+    }
+    assert.ok(await p.evaluate(()=>caster.hp===38))
+  }else if(split){
     if(variant==='shadow'){
       info=await step(6)
       assert.equal(info.desc,'Last hit ready · 63 gold')
@@ -414,6 +441,7 @@ async function check(browser,width,height,id,variant){
       [[320,568,112,'grenade'],[1280,720,169,'afterglow'],[390,844,112,'air']]
     const pulses=webgl?[[844,390,110,'gold'],[896,414,152,'winter']]:
       [[320,568,110,'gold'],[1280,720,152,'winter'],[390,844,152,'prison']]
+    const strike=[[320,568,153,'strike'],[740,320,153,'landing']]
     const split=[[320,568,153,'split'],[740,320,153,'shadow']]
     const sling=webgl?[[844,390,153]]:[[320,568,153],[1280,720,153]]
     const crossing=id=>webgl?[[844,390,id,'crossing']]:[[320,568,id,'crossing'],[1280,720,id,'crossing']]
@@ -426,9 +454,9 @@ async function check(browser,width,height,id,variant){
     const beam=webgl?[[844,390,142,'beam']]:[[320,568,142,'beam'],[1280,720,142,'beam']]
     const volley=webgl?[[844,390,110,'volley']]:[[320,568,110,'volley'],[1280,720,110,'volley']]
     const splash=webgl?[[844,390,112,'rocket'],[896,414,169,'sunArrow']]:[[320,568,112,'rocket'],[1280,720,169,'sunArrow']]
-    const groups={SPLASH:splash,VOLLEY:volley,BEAM:beam,JUDGMENT:judgment,THUNDER:thunder,PIERCING:piercing,DAJI:daji,OAK:oak,SLING:sling,SPLIT:split,PULSES:pulses,BLASTS:blasts,CAI_YAN:caiYan,SUN_BIN:sunBin,ANGELA:angela,QIAO:qiao,MELEE:swings,ARTHUR:swords,WUKONG:staff,KAIZER:blades}
+    const groups={SPLASH:splash,VOLLEY:volley,BEAM:beam,JUDGMENT:judgment,THUNDER:thunder,PIERCING:piercing,DAJI:daji,OAK:oak,SLING:sling,SPLIT:split,STRIKE:strike,PULSES:pulses,BLASTS:blasts,CAI_YAN:caiYan,SUN_BIN:sunBin,ANGELA:angela,QIAO:qiao,MELEE:swings,ARTHUR:swords,WUKONG:staff,KAIZER:blades}
     const selected=Object.keys(groups).find(key=>process.env[key])
-    const cases=selected?groups[selected]:screens.concat(splash,volley,beam,judgment,thunder,daji,oak,piercing,sling,split,blades,staff,swords,swings,qiao,angela,sunBin,caiYan,blasts,pulses)
+    const cases=selected?groups[selected]:screens.concat(splash,volley,beam,judgment,thunder,daji,oak,piercing,sling,split,strike,blades,staff,swords,swings,qiao,angela,sunBin,caiYan,blasts,pulses)
     for(const args of cases)await check(browser,...args)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

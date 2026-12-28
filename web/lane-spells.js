@@ -11,7 +11,7 @@ import {advanceOakBolts} from './consort-yu.js'
 import {oakPath} from './yu-timing.js'
 import {advanceDaji,captivate,charmDuration,repeatHeart} from './daji.js'
 import {soulFront} from './daji-timing.js'
-import {pendingSplit,laneSplit} from './lane-split.js'
+import {pendingGao,laneGao} from './lane-gao.js'
 import {advanceDaggers} from './gao.js'
 import {slingBurst} from './contact-control.js'
 import {freezePrison} from './zhaojun.js'
@@ -55,7 +55,7 @@ export function pendingLaneSpells(g,team,m){
     pendingThunder(g,team)||g.judgments.some(p=>releasedJudgment(p,team))||
     g.feathers.some(p=>releasedFeather(g,p,team))||g.strafes.some(p=>friendly(p,team))||
     g.dajiShots.some(p=>releasedDaji(p,team))||g.oakBolts.some(p=>friendly(p,team))||
-    pendingSplit(g,team)||attached(m,team)||g.daggers.some(p=>releasedShot(p,team))||
+    pendingGao(g,team)||attached(m,team)||g.daggers.some(p=>releasedShot(p,team))||
     g.notes.some(n=>releasedNote(g,n,team))||pendingGlobal(g,team)||pendingTime(g,team)||pendingBlasts(g,team)||pendingPulses(g,team)
 }
 
@@ -98,7 +98,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   if(blessing)zones.push(blessing)
   const splashes=globalSplashes(g,team,advanceTime(g.time,seconds),aim?.hidden)
   zones.push(...splashes)
-  const split=laneSplit(g,team,seconds,zones,aim?.hidden)
+  const gao=laneGao(g,team,seconds,zones,aim?.hidden)
   const blasts=laneBlasts(g,team,seconds,zones,pulseAim||blessing?undefined:aim)
   const pulses=lanePulses(g,team,seconds,zones,pulseAim?aim:undefined)
   const include=(center,radius)=>zones.push({center,radius})
@@ -198,12 +198,12 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   let strafes=rounds.map(p=>({...p,seen:visits(p.seen)}))
   const strafeHit=(_,a,b,roll,power)=>hit(a,b,power,'strafe',{basic:true,magic:false})
   const trackShots=splashes.length||blessing||thunder||darts.length||strafes.length||bolts.length||frame.dajiShots.length||
-    marked.length||daggers.length||split||pulses||blasts||notes.length||orbs.length||plan?.shots.length||plan?.carriers.length
+    marked.length||daggers.length||gao||pulses||blasts||notes.length||orbs.length||plan?.shots.length||plan?.carriers.length
   const schedule=trackShots&&g.shots.length?shotSchedule(g,team,bodies):null
   const clock=plan&&timeFlight(plan,frame,bodies,hit,schedule)
   const chain=notes.length?noteFlight(g,notes,bodies,frame,hit):null
   const fields=winds.map(w=>({w,seen:visits(w.struck),last:impactTime(g.time,w.lastScan-g.time)}))
-  const lastField=Math.max(split?.last??0,splashes.at(-1)?.at??0,blessing?.at??0,...marked.map(b=>b.dagger.until),pulses?.last??0,blasts?.last??0,...fields.map(f=>f.last))
+  const lastField=Math.max(gao?.last??0,splashes.at(-1)?.at??0,blessing?.at??0,...marked.map(b=>b.dagger.until),pulses?.last??0,blasts?.last??0,...fields.map(f=>f.last))
   const throws=fans.map(a=>copyFan(g,frame,a,bodies,(caster,b,power)=>
     hit(a,b,power,'fan',{point:{x:caster.x,y:caster.y}})))
   const fireHit=p=>(b,m,stun,slow,pure,power)=>hit(p.u,b,power,'fire',{stun,burn:p.burn})
@@ -225,7 +225,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
       hit(mark.owner,b,slingBurst(mark,b.max,b.hp),'sling',{burst:true,magic:false,mark})
     }
     if(frame.daggers.length)advanceDaggers(frame,1/tickRate)
-    split?.advance(frame,hit,bodies)
+    gao?.advance(frame,hit,bodies,tick)
     thunder?.queued()
     clock?.fuses()
     beam?.advance(frame,hit)

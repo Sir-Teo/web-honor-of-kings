@@ -65,7 +65,7 @@ export function strikeFrames(t,p,landed,wait=0){
     if(at+1e-8<p.launch)continue
     const point=landed?p.end:strikePoint(p,at)
     const length=landed?0:strikeStep(cursor,point)
-    frames.push({at,n,point:tail?u:point,...strikeBox(cursor,length)})
+    frames.push({at,n,queued:landed,point:tail?u:point,...strikeBox(cursor,length)})
     if(at+1e-8>=p.finish){
       landed=true
       cursor.x=p.end.x;cursor.y=p.end.y
