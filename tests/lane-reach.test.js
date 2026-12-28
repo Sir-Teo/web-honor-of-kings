@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {chargeStrikeGuide} from '../web/charge-aim.js'
 import {attackTiming} from '../web/attack-timing.js'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
@@ -180,6 +181,54 @@ if(process.env.LANE_SWEEP==='1')test('melee last hits agree with combat across 2
         step(contact+Math.max(0,delay-1))
         assert.equal(ready,!m.hp,JSON.stringify({id,approaching,margin,delay,speed,move}))
       }
+    }
+  }
+})
+
+test('charged Last Hit follows the wave through windup, dash and sword contact',()=>{
+  const full=process.env.LANE_SWEEP==='1'
+  const gaps=full?[1,2,3.5,4.5,5.5,6.2,6.5,6.8,6.93,7]:[1,5,6.8]
+  for(const y of [47,50])for(const approaching of full?[false,true]:[false]){
+    for(const d of gaps)for(const delay of full?[0,2,4,5]:[0,5]){
+      for(const speed of full?[3.5,4.95,9]:[3.5,9])for(const move of [-1,0,1]){
+        const {g,u,m,ally,step,press,guide}=lane(166,d)
+        u.y=m.y=ally.y=y
+        if(approaching)ally.hp=0
+        m.speed=speed
+        Object.assign(u,{charge:63,next:g.time+delay/30})
+        g.input.move.x=move
+        const state=()=>[u.x,u.y,u.charge,u.swing,m.x,m.y,m.hp,ally.x,g.seed]
+        const saved=state(),hint=guide(),white=lastHitHint(g,m)
+        assert.deepEqual(state(),saved)
+        const key=[y,approaching,d,delay,speed,move].join(' ')
+        assert.equal(!!hint?.gold,white,key)
+        press()
+        step(Math.max(0,delay-1)+9)
+        assert.equal(white,!m.hp,key)
+      }
+    }
+  }
+})
+
+test('a queued charge keeps its landing on the marching soldier or drops the arrow if it escapes',()=>{
+  for(const d of [6.5,6.8]){
+    const {g,u,m,ally,press,step}=lane(166,d)
+    u.y=m.y=ally.y=47
+    Object.assign(u,{charge:63,next:g.time+.14})
+    press()
+    assert.equal(g.input.bufferedAttack.target,m)
+    const plan=chargeStrikeGuide(g,new Set())
+    if(d===6.8){
+      assert.equal(attackTiming(g).risk,'Minion leaving range')
+      assert.ok(!plan)
+      step(5)
+      assert.ok(!g.input.bufferedAttack&&u.charge>g.time)
+    }else{
+      assert.ok(plan.point.x>m.x)
+      step(4)
+      assert.deepEqual(u.chargeDash.to,plan.landing)
+      step(9)
+      assert.equal(m.hp,0)
     }
   }
 })

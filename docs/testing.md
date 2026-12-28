@@ -173,6 +173,7 @@ For an existing Chromium installation, set `CHROME_EXECUTABLE_PATH` to the brows
 | Allied melee attacks, sweeps, changing isolation, and replacing a doomed queued last hit | `LANE_SWEEP=1 node --test tests/lane-swings.test.js`, `MELEE=1 node tests/piercing-farm.cjs`, `MELEE=1 WEBGL=1 node tests/piercing-farm.cjs` |
 | Ying’s spear hits two minions that need the same Frostbite bonus. Check the selected minion, label and payout. | `SPEAR=1 node tests/last-hit-ready.cjs` |
 | Last Hit when Frostbite becomes ready in flight, including a sale and repurchase between ticks | `GEAR=1 node tests/last-hit-ready.cjs` |
+| Arthur’s charged Last Hit, a fleeing soldier, the queued warning and the replacement payout | `CHARGE=1 node tests/last-hit-ready.cjs`, `CHARGE=1 WEBGL=1 node tests/last-hit-ready.cjs` |
 | Moving minions, melee contact range, manual target selection and the Last Hit reward | `LANE_SWEEP=1 node --test tests/lane-reach.test.js`, `MOVING=1 node tests/last-hit-ready.cjs`, `MOVING=1 WEBGL=1 node tests/last-hit-ready.cjs` |
 | Last-hit forecasts, queued attacks and gold | `node tests/last-hit.cjs`, `node tests/burst-farm.cjs` |
 | Press L during a health bar tap or a slide over overlapping enemies. Check that lifting preserves the new lock and orders no attack. Compare portrait warnings when one hero stands outside tower range. | `node tests/touch-bars.cjs`, `node tests/bar-picker.cjs`, `node tests/tower-risk.cjs`, `WEBGL=1 node tests/tower-risk.cjs` |

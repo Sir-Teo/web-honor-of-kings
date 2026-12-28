@@ -1,7 +1,5 @@
-import {chargeMotion} from './assets/arthur-motion.js'
-import {chargeDamage,chargePoint} from './arthur.js'
+import {chargeDamage,chargePoint,chargeTrack} from './arthur.js'
 import {arthurPosition} from './arthur-release.js'
-import {basicAttacks,nextSwing} from './heroes.js'
 import {steerBefore} from './ground-danger.js'
 import {shieldTotal} from './kits.js'
 import {tickRate,advanceTime} from './match-clock.js'
@@ -20,8 +18,7 @@ function strikePath(g,target,ready){
   const path={targetAt:at=>arthurPosition(g,target,Math.round((at-g.time)*tickRate))}
   if(ready){
     const {origin,landing,windup:start}=ready
-    const action=basicAttacks(u.hero.id)[nextSwing(u,start)]
-    const dash={wave:{p:origin,start},to:landing,samples:chargeMotion[action]}
+    const dash=chargeTrack(u,origin,landing,start)
     path.centerAt=at=>at<=start?steerBefore(g,u,at):chargePoint(dash,at)
   }
   return path

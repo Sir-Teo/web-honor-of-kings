@@ -1,3 +1,4 @@
+import {minionReach} from './lane-impact.js'
 import {chargeCandidate,chargeLanding,chargeReach} from './arthur.js'
 import {chargeDistance,chargeWindow,chargeContact} from './arthur-timing.js'
 import {arthurPosition,arthurRelease} from './arthur-release.js'
@@ -65,9 +66,13 @@ export function chargeStrikeGuide(g,hidden){
   // can move before that tick, or leave range before the attack starts.
   const available=basicDeadline(u)<=t+attackTapWindow+1e-8
   const n=Math.round((at-t)*tickRate)
-  const steps=available?tapSteps(g,target,n):undefined
-  const point=steps?.at(-1)??target
-  const origin=tapPosition(g,target,at,1,steps)
+  // Reuse the Last Hit march so a doomed reservation cannot still
+  // advertise a dash, or point at the soldier's old position.
+  const wave=available&&target.kind==='minion'?minionReach(g,target,1,n):undefined
+  if(wave?.escape)return
+  const steps=available&&!wave?tapSteps(g,target,n):undefined
+  const point=wave?.point??steps?.at(-1)??target
+  const origin=wave?.origin??tapPosition(g,target,at,1,steps)
   if(!origin&&!steps)return
   const leaving=!origin
   const landing=leaving?undefined:chargeLanding(origin,point)??origin

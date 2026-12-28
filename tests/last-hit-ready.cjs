@@ -4,7 +4,8 @@ const {launchChrome}=require('./launch-browser.cjs')
 async function run(){
   const gear=process.env.GEAR==='1',spear=process.env.SPEAR==='1'
   const piercer={110:'Garuda',112:'Luban No.7'}[process.env.PIERCER]
-  const movingWave=process.env.MOVING==='1'
+  const charge=process.env.CHARGE==='1'
+  const movingWave=charge||process.env.MOVING==='1'
   const webgl=process.env.WEBGL==='1'
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
@@ -152,6 +153,52 @@ async function run(){
         assert.ok(await p.evaluate(()=>!caster.hp&&game.fx.some(f=>f.lastHit&&f.text==='+73g')))
         assert.deepEqual(errors,[])
         console.log('Frostbite timing, sale, repurchase and predicted payout passed')
+        await p.close()
+        continue
+      }
+      if(charge){
+        // Valiant Charge has a longer reservation radius than sword
+        // reach. An escaping wave can break the reservation before the
+        // dash begins. A second tap can finish a different soldier.
+        await p.evaluate(()=>{
+          Object.assign(game.player,{y:47,charge:game.time+3,next:game.time+.14,revealed:100})
+          game.bot=(u,dt)=>{if(u.kind==='minion')runTroops(u,dt)}
+          Object.assign(caster,{x:56.8,y:47,range:1.5,speed:3.5,moving:true,lane:1,skin:'warrior1'})
+          window.cover=Object.assign(game.add(0,'minion',{x:61.8,y:47},800,10,1.5),{speed:0,lane:1,skin:'warrior0'})
+          other.hp=0
+        })
+        const escape=await step(0)
+        assert.equal(escape.desc,'Minion leaving range')
+        assert.ok(!escape.ready&&escape.labels.some(l=>l.text===escape.desc))
+        await snap('charge-escape')
+        if(touch)await press('#lastHit')
+        else await p.keyboard.press('z')
+        const reservation=await step(1)
+        assert.equal(reservation.desc,'Last Hit queued · Minion leaving range')
+        await snap('charge-queue')
+        await step(5)
+        assert.ok(await p.evaluate(()=>!game.input.bufferedAttack&&caster.hp===38&&game.player.charge>game.time))
+        await p.evaluate(()=>{
+          caster.x=56.8
+          game.player.next=game.time+.14
+          window.other=Object.assign(game.add(1,'minion',{x:54,y:47},600,10,1.5),{
+            hp:50,stun:game.time+2,lane:1,skin:'warrior1',reward:{gold:42,xp:40},speed:0
+          })
+        })
+        const replacement=await step(0)
+        assert.equal(replacement.desc,'Last hit ready · 63 gold')
+        assert.ok(replacement.ready&&replacement.labels.some(l=>l.text==='Last hit · 63g'))
+        await snap('charge-alternate')
+        if(touch)await press('#lastHit')
+        else await p.keyboard.press('z')
+        await step(1)
+        assert.ok(await p.evaluate(()=>game.input.bufferedAttack?.target===other))
+        await step(6)
+        await step(7)
+        assert.ok(await p.evaluate(()=>!other.hp&&caster.hp===38&&game.fx.some(f=>f.lastHit&&f.text==='+63g')))
+        await snap('charge-payout')
+        assert.deepEqual(errors,[])
+        console.log(width,height,webgl?'WebGL':'Canvas','Charged escape, reservation and alternate payout passed')
         await p.close()
         continue
       }

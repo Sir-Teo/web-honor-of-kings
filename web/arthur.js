@@ -1,3 +1,4 @@
+import {basicAttacks,nextSwing} from './heroes.js'
 import {targetable} from './targeting.js'
 import {markLaunch} from './control.js'
 import {controlDuration} from './boots.js'
@@ -68,6 +69,14 @@ function beginCharge(g,u,to,end,shot){
   wave.arthur='rush'
   wave.dasher=u
   u.chargeDash={to,end,shot,wave,samples:chargeMotion[u.action]}
+}
+
+// Both the spinning shields and lane troops follow the same alternating
+// attack track from the predicted windup to the locked endpoint.
+export function chargeTrack(u,origin,to,start){
+  const sequence=basicAttacks(u.hero.id)
+  const action=sequence[nextSwing(u,start,sequence)]
+  return {wave:{p:origin,start},to,samples:chargeMotion[action]}
 }
 
 export function chargePoint({wave,samples,to},t){

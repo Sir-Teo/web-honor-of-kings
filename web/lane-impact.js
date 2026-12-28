@@ -1,3 +1,4 @@
+import {chargeLanding,chargePoint,chargeTrack} from './arthur.js'
 import {slingBurst} from './contact-control.js'
 import {frozenBonus} from './common.js'
 import {staffWindup,advanceExecutes,advanceFrames} from './wukong.js'
@@ -319,6 +320,37 @@ export const leavingRange='Minion leaving range'
 const checkReach=(u,m,mayMove=false)=>m.kind==='minion'&&m.lane!=null&&meleeTiming[u.hero.id]&&
   (m.speed>0||m.squad||m.vanguard||u.hero.id===538||mayMove)
 
+// A soldier can switch targets when Arthur steps away. If the strike
+// misses, repeat the march without steering before suggesting a stop.
+function chargedReach(g,m,lead,start,at,end,pushes,steer){
+  const u=g.player,scene=marchPreview(g,[m],u.team,end-lead,u)
+  const body=scene.copies.get(m),walker=scene.copies.get(u)
+  if(!body)return
+  const path=[]
+  function step(i,p){
+    if(walker&&p){walker.x=p.x;walker.y=p.y}
+    if(i>=lead)scene.step(i)
+    if(pushes)for(const hit of pushes)if(hit.tick===i+1)Object.assign(body,hit.landing)
+  }
+  for(let i=0;i<start;i++){
+    const p=steer&&i>=lead&&tapPosition(g,m,advanceTime(g.time,i/tickRate),lead,path)
+    step(i,p)
+    path.push({x:body.x,y:body.y})
+  }
+  // The dash locks at windup. The sword tests ordinary reach before
+  // the target's walk on the contact tick, even at point blank.
+  const origin=tapPosition(g,m,at,lead,path,steer)
+  if(origin){
+    const landing=chargeLanding(origin,body)
+    const dash=landing&&chargeTrack(u,origin,landing,at)
+    for(let i=start;i<end;i++)
+      step(i,dash?chargePoint(dash,advanceTime(g.time,i/tickRate)):origin)
+    if(swingInReach({reach:u.range},landing??origin,body))
+      return {inside:true,origin,point:path.at(-1)??m}
+  }
+  return {escape:{x:body.x,y:body.y}}
+}
+
 // A reserved tap needs normal reach up to windup. After that the weapon
 // gets the same grace distance as meleeReady. Contact resolves before
 // troops walk on the final tick. Dashes and special attacks have their
@@ -327,13 +359,20 @@ export function minionReach(g,m,lead,start,previews){
   const u=g.player
   if(!checkReach(u,m,g.judgments.length)||start>tickRate||u.chargeDash||u.sweepDash)return
   const at=advanceTime(g.time,start/tickRate)
-  if(u.charge>at||u.empowered>at||u.slam>at||u.hero.id===538&&spearCount(u,at))return
+  if(u.empowered>at||u.slam>at||u.hero.id===538&&spearCount(u,at))return
   const end=start+ticks(impactDelay(u,m,at,dist(u,m)))
   // A blast resolves before the player's next movement sample and
   // even before a melee hit due on that same tick.
   const pushes=g.judgments.length&&laneSpellContacts(g,u.team,end,previews).get(m)
     ?.filter(h=>h.landing?.x!=null&&h.tick<=end)
   if(!pushes?.length&&!checkReach(u,m))return
+  if(u.charge>at){
+    const {move,flick}=g.input
+    const steer=!!(move.x||move.y||lead&&flick)
+    const hit=chargedReach(g,m,lead,start,at,end,pushes,steer)
+    if(hit?.escape&&steer&&chargedReach(g,m,lead,start,at,end,pushes,false)?.inside)hit.stop=true
+    return hit
+  }
   const scene=marchPreview(g,[m],u.team,end-lead),body=scene.copies.get(m)
   if(!body)return
   function move(i){
