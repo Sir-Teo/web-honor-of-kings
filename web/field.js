@@ -1411,7 +1411,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const changed=move.x!==defenseCache.mx||move.y!==defenseCache.my||attack!==defenseCache.attack||flick!==defenseCache.flick
       if(active&&warn&&(changed||aiming||defenseCache.aiming))defenseCache.tower=towerDanger(game,flashPoint,leap)
       if(active&&warn&&changed){
-        if(spear&&(game.heroes.some(u=>u.star?.hit)||game.queue.some(job=>job.fn.field&&job.u?.hero?.id===538)))
+        if(hasDash&&(game.heroes.some(u=>u.star?.hit||u.cloudStrike||u.lightningDash||u.sweepDash?.depth)||
+           spear&&game.queue.some(job=>job.fn.field&&job.u?.hero?.id===538)))
           defenseCache.dash=dashDanger(game,player,undefined,flashPoint)
         defenseCache.piercing=piercingDanger(game,player,undefined,flashPoint)
         if(hasFan)defenseCache.fan=fanDanger(game,player)
@@ -1553,7 +1554,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         const pair=path.split&&!path.shadow&&hits.some(h=>h.path.shadow&&!h.path.locked&&h.path.split===path.split)
         const name=path.locked?'Split locked':path.shadow?'Leave Split':pair?'Split ×2':path.name
         const here=flashPoint&&(path.source.kind==='tempest'||path.source.kind==='advance')?'Here · ':''
-        labels.push(here+name+' · '+impactCountdown(frame.chooseAt??at,t))
+        const status=entering&&hit===hits[0]?' · Entering':''
+        labels.push(here+name+status+' · '+impactCountdown(frame.chooseAt??at,t))
       }
       exitMarker=drawExitMarker(px,py,threats.dash.exit)
     }

@@ -18,7 +18,7 @@ import {thunderBox} from './devara.js'
 
 // Forecast only released, visible moves. Cloudchaser's slash outlives
 // its movement, but retains the dash's one-hit history and original aim.
-export function dashPath(g,u,h){
+export function dashPath(g,u,h,position){
   if(u.strike)return gaoPath(g,u.strike,h,false)
   const cloud=u.cloudStrike,thunder=u.lightningDash
   const d=cloud||thunder||((u.hero?.id===105||u.sweepDash?.kind==='advance')&&u.sweepDash)
@@ -58,8 +58,16 @@ export function dashPath(g,u,h){
   }
   if(!frames.length)return
   const slot=cloud?1:0,stun=u.hero.id===105
-  return {u,slot,stun,magic:!!thunder,power:stun?ramPower(d.base,u,h):d.power,
+  const path={u,slot,stun,magic:!!thunder,power:stun?ramPower(d.base,u,h):d.power,
     source:d,frames,name:u.hero.skills[slot][0]}
+  // Each dash can hit once. Sample the target before each movement tick,
+  // including late entry into Cloudchaser’s wider closing slash.
+  const walk=position||defenseMotion(g,h)
+  if(walk){
+    path.tracked=true
+    path.contact=dashContact(path,h,walk)
+  }
+  return path
 }
 
 // Spear hits scan before walking. Change only the private

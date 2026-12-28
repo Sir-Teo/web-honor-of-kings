@@ -634,3 +634,59 @@ test('a bot can react to the second Moonslash after blocking the first',()=>{
   assert.ok(shield>0)
   assert.equal(h.shield,shield)
 })
+
+for(const [id,tick,edge,outside] of [[105,9,1.5,1.8],[537,4,1.5,1.74],[538,11,1.8,2.51]]){
+  const name=hero(id).skills[id===538?1:0][0]
+  test(name+' distinguishes steering clear from entering on the same simulation tick',()=>{
+    for(const entering of [false,true]){
+      const {g,h,step,warning}=scene(id,5.66,entering?outside:edge,false,167)
+      const snapshot=()=>[g.seed,h.x,h.y,h.stun,h.lastFight,h.taken]
+      const initial=snapshot()
+      g.input.move=south
+      if(entering)assert.ok(!warning())
+      else{
+        assert.equal(warning().clearing.path.name,name)
+        assert.equal(warning().clearing.frame.n,tick)
+      }
+      assert.ok(!incomingHits(g,h)&&!shroudThreat(g,h))
+      g.input.move={x:0,y:-1}
+      const w=warning()
+      assert.equal(!!w.entering,entering)
+      assert.equal(w.hits[0].at,tick/30)
+      assert.equal(shroudThreat(g,h).at,tick/30)
+      assert.equal(incomingHits(g,h)[0].at,tick/30)
+      assert.deepEqual(snapshot(),initial)
+      if(!entering)g.input.move=south
+      step(tick-1)
+      assert.equal(h.taken,0)
+      step()
+      assert.equal(h.taken>0,entering)
+      step(18)
+      assert.equal(h.taken>0,entering)
+    }
+  })
+  test(name+' compares a Flash landing with the current walk and respects a one-step flick',()=>{
+    const {g,h,warning,step}=scene(id,5.66,edge,false,167)
+    g.input.move=south
+    assert.ok(warning().clearing)
+    const v={x:-Math.sqrt(1-(edge/4)**2),y:-edge/4}
+    const point=flashLanding(h,v)
+    const landing=dashDanger(g,h,undefined,point)?.landing
+    assert.equal(landing.path.name,name)
+    assert.equal(flashThreat(g,point).at,landing.at)
+    const blink=scene(id,5.66,edge,false,167)
+    assert.ok(blink.g.useCommon(blink.h,v))
+    blink.step(landing.frame.n-1)
+    assert.equal(blink.h.taken,0)
+    blink.step()
+    assert.ok(blink.h.taken>0)
+    g.input.move={x:0,y:0}
+    g.input.flick=south
+    const predicted=warning()?.hits[0]?.frame.n
+    g.input.move=south
+    step()
+    g.input.move={x:0,y:0}
+    step(tick-1)
+    assert.equal(h.taken>0,!!predicted)
+  })
+}

@@ -101,7 +101,7 @@ export function skillThreats(g,h,add,groundAt){
     if(!u.hp)continue
     if(u.arena?.rimAt)hasArena=true
     if(u.excalibur)excaliburThreats(g,u,h,add)
-    const dash=dashPath(g,u,h)
+    const dash=dashPath(g,u,h,groundAt)
     if(dash)warnDash(dash)
     if(u.star)starPaths(g,u,h,warnDash,groundAt)
     if(u.blade){

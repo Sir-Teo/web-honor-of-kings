@@ -812,7 +812,7 @@ A teal arrow points to a way out before the next hit. An amber arrow helps you a
 
 **Entering** means stopping now avoids Starburn, but your current path crosses it. **Moving clear** means you’ll avoid the remaining hits if you keep walking. The countdown accounts for time in the air and the shorter launch with Resistance Boots. Try the [Starburn drill](setup.md#enemy-cast) in Step mode to see when you can block again.
 
-When a visible enemy releases **Burst Ram**, **Thunderblaze** or **Cloudchaser** toward you, the red outline shows where the dash can still hit. Amber marks the area at the instant of contact if you stay put. Follow the teal chevrons to walk clear, or aim Flash to check the landing. Watch for Cloudchaser’s wider slash even after Ying stops moving. Once the dash hits or you block it, that cast cannot hit you again.
+When a visible enemy releases **Burst Ram**, **Thunderblaze** or **Cloudchaser** toward you, the red outline shows where the dash can still hit. Amber marks the area at the predicted hit. The countdown follows your movement. **Entering** means you can avoid the hit by stopping now. **Moving clear** means you’ll dodge if you keep going. Follow the teal chevrons to walk clear, or aim Flash to check the landing. Watch for Cloudchaser’s wider slash even after Ying stops moving. Once the dash hits or you block it, that cast cannot hit you again.
 
 Gao Changgong’s **Split ×2** means both the opening cut and the shadow are likely to hit if you stay in the circle. The timer counts down to the first hit. Teal chevrons show a route out before both attacks. Amber chevrons show a chance to avoid just the shadow.
 

@@ -53,8 +53,9 @@ async function check(browser,width,height,id,slot=id===538?1:0,ending){
     if(process.env.CAPTURE)await p.screenshot({path:'.work/strike-practice-'+width+'.png'})
     await press('.castOptions [aria-keyshortcuts=A]')
   }
-  const chain=ending==='moon'
-  if(chain){
+  const chain=ending==='moon',steer=ending==='steer'
+  if(steer)await press('.castOptions [aria-keyshortcuts=F]')
+  else if(chain){
     await press('.castOptions [aria-keyshortcuts=B]')
     await press('.castSlots [value="2"]')
     assert.equal(await p.locator('.castTiming [aria-pressed=true]').getAttribute('value'),'full')
@@ -131,6 +132,40 @@ async function check(browser,width,height,id,slot=id===538?1:0,ending){
     id===537?['Thunderblaze',4,'0.13s']:['Cloudchaser',11,'0.4s']
   const prompt=()=>p.locator('.spell.s0').getAttribute('aria-description')
   assert.equal(await p.locator('canvas[data-layer=ground]').count(),Number(webgl))
+  if(steer){
+    const [travel,more,clear,enter]=id===538?[12,9,'0.4s','0.10s']:
+      id===105?[9,6,'0.4s','0.13s']:[11,2,'0.13s','0.10s']
+    const stick=await skillGesture(p,p.locator('#stick'),touch)
+    const capture=tag=>process.env.CAPTURE&&p.screenshot({path:'.work/dash-'+tag+'-'+id+'.png'})
+    const leaving=[name+' · Moving clear · '+clear]
+    await step(30-travel)
+    await stick.down()
+    await stick.move(38,38)
+    await step(0)
+    assert.deepEqual(await step(travel),leaving)
+    assert.doesNotMatch(await prompt(),/Block /)
+    await capture('clear')
+    // Confirm the new heading before advancing the paused simulation.
+    await stick.move(-38,-38)
+    assert.ok((await step(0)).includes(name+' · '+timer))
+    assert.ok((await prompt()).includes('Block '+name+' in '+timer))
+    await stick.move(38,38)
+    assert.deepEqual(await step(0),leaving)
+    assert.deepEqual(await step(more),[])
+    await stick.move(-38,-38)
+    assert.deepEqual(await step(0),[name+' · Entering · '+enter])
+    assert.ok((await prompt()).includes('Block '+name+' in '+enter))
+    await capture('enter')
+    await stick.move(38,38)
+    assert.deepEqual(await step(0),[])
+    assert.doesNotMatch(await prompt(),/Block /)
+    assert.deepEqual(await step(18),[])
+    await stick.up()
+    assert.deepEqual(errors,[])
+    console.log(width+' × '+height,name,'steering clear and entering')
+    await p.close()
+    return
+  }
   if(id===538&&slot===0){
     const block=width===390
     const stick=await skillGesture(p,p.locator('#stick'),touch)
@@ -268,6 +303,11 @@ async function check(browser,width,height,id,slot=id===538?1:0,ending){
 ;(async()=>{
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
+    if(!webgl){
+      await check(browser,568,320,537,0,'steer')
+      await check(browser,568,320,105,0,'steer')
+    }
+    await check(browser,390,844,538,1,'steer')
     if(!webgl)await check(browser,320,568,538,1,'moon')
     await check(browser,568,320,538,1,'moon')
     if(!webgl)await check(browser,568,320,538,0)
