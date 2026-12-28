@@ -4,6 +4,9 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {coverFire,farmSpacing} from '../web/bot-marksman.js'
 import {protectingWinds} from '../web/traits.js'
+import {shotArrival} from '../web/shot-forecast.js'
+import {advanceTime} from '../web/match-clock.js'
+import {rocketBox,sunBox} from '../web/projectiles.js'
 import {sendSignal} from '../web/signals.js'
 
 function field(id=169){
@@ -106,6 +109,104 @@ test('a visible blocker prevents the shot while an unseen blocker can catch it d
   assert.ok(b.hp<b.max)
   assert.ok(b.stun>g.time)
 })
+
+for(const id of [112,169]){
+  test(id+' takes a clear shot after a visible blocker returns but respects a tied Recall',()=>{
+    for(const early of [true,false]){
+      const {g,u,v,b,step,fire}=field(id)
+      Object.assign(b,{x:30,y:50,max:5000,hp:5000,revealed:200})
+      step(10)
+      v.hp=200
+      const front=(id===112?rocketBox:sunBox).front
+      const contact=shotArrival(g.time,id===112,b.x-u.x-front)
+      b.recall=early?advanceTime(contact,-1/30):contact
+      const before=[b.hp,b.x,b.recall,g.time,g.seed]
+      assert.equal(!!fire(),early)
+      assert.deepEqual([b.hp,b.x,b.recall,g.time,g.seed],before)
+      if(!early)continue
+      step(90)
+      assert.equal(v.hp,0)
+      assert.equal(b.hp,b.max)
+      assert.equal(u.kills,1)
+    }
+  })
+
+  test(id+' checks the entire projectile before shooting past a briefly immune hero',()=>{
+    for(const expires of [true,false]){
+      const {g,u,v,b,step,fire}=field(id)
+      Object.assign(b,{x:30,y:50,max:5000,hp:5000,revealed:200})
+      step(10)
+      v.hp=200
+      const front=(id===112?rocketBox:sunBox).front
+      const contact=shotArrival(g.time,id===112,b.x-u.x-front)
+      b.invulnerable=advanceTime(contact,expires?1/30:2)
+      assert.equal(!!fire(),!expires)
+      if(expires){
+        // A shot committed anyway would hit on the very next sweep.
+        assert.ok(g.cast(u,id===112?1:2,{x:1,y:0,distance:v.x-u.x}))
+        step(Math.round((contact-g.time)*30))
+        assert.equal(b.hp,b.max)
+        step(1)
+        assert.ok(b.hp<b.max)
+        assert.ok(v.hp>0)
+      }else{
+        step(90)
+        assert.equal(v.hp,0)
+        assert.equal(b.hp,b.max)
+      }
+    }
+  })
+
+  test(id+' checks visible movement into and out of a firing lane before committing',()=>{
+    for(const crossing of [true,false]){
+      const {g,u,v,b,step,fire}=field(id)
+      const start=crossing?{x:43,y:id===112?44:42}:{x:48,y:48.6}
+      Object.assign(b,start,{max:5000,hp:5000,revealed:200})
+      g.bot=(bot,dt)=>{if(bot===b)g.walk(bot,{x:0,y:1},dt)}
+      step(10)
+      v.hp=200
+      assert.ok(b.observed.speed>0)
+      assert.equal(!!fire(),!crossing)
+      if(crossing)assert.ok(g.cast(u,id===112?1:2,{x:1,y:0,distance:v.x-u.x}))
+      step(90)
+      assert.equal(b.hp<b.max,crossing)
+      assert.equal(v.hp>0,crossing)
+    }
+  })
+
+  test(id+' respects a friendly grenade about to interrupt a visible blocker’s Recall',()=>{
+    for(const immune of [true,false]){
+      const {g,v,b,step,fire}=field(id)
+      Object.assign(b,{x:30,y:50,max:5000,hp:5000,revealed:200})
+      const ally=Object.assign(g.heroes[2],g.makeHero(heroes.find(h=>h.id===112),0,2),{x:24,y:50,ranks:[1,1,1]})
+      step(10)
+      b.recall=g.time+.7
+      if(immune)b.immune=g.time+.65
+      assert.ok(g.cast(ally,0,{x:1,y:0,distance:6}))
+      step(4)
+      assert.equal(g.bombs.length,1)
+      v.hp=200
+      assert.equal(!!fire(),immune)
+      step(90)
+      assert.equal(v.hp===0,immune)
+      assert.equal(b.hp===b.max,immune)
+    }
+  })
+
+  test(id+' times a finishing shot for the end of immunity without wasting it on a protected target',()=>{
+    for(const protectedAtContact of [true,false]){
+      const {g,u,v,step,fire}=field(id)
+      step(10)
+      v.hp=200
+      v.invulnerable=g.time+(protectedAtContact?4:.3)
+      assert.equal(!!fire(),!protectedAtContact)
+      if(protectedAtContact)continue
+      step(90)
+      assert.equal(v.hp,0)
+      assert.equal(u.kills,1)
+    }
+  })
+}
 
 test('the opposing side has its own visibility and difficulty, and cannot use the player’s call',()=>{
   const {g,a,v,step,fire}=field()

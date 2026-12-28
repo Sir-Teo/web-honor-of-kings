@@ -21,7 +21,7 @@ export function globalMotion(g,u,rocket,hidden,draw,shift=0){
   const wait=!draw&&u===g.player?previewWait(g,rocket?1:2):0
   const release=draw?.release??advanceTime(g.time,wait+(rocket?rocketWindup:sunRelease))
   const shape=rocket?rocketBox:sunBox
-  const drops=u===g.player&&g.bombs?.length?dropsBefore(g,Infinity,u.team):[]
+  const drops=g.bombs?.length?dropsBefore(g,Infinity,u.team):[]
   const paths=[]
   for(const target of g.heroes){
     if(!target.hp||target.team===u.team||hidden(target))continue

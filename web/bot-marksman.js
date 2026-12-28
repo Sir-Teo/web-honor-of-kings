@@ -4,7 +4,8 @@ import {basicReady} from './attack-speed.js'
 import {opponentLevel} from './difficulty.js'
 import {dist} from './kits.js'
 import {shotForecast} from './shot-forecast.js'
-import {intercept,sunBox,rocketBox} from './projectiles.js'
+import {globalMotion,globalSweep} from './global-motion.js'
+import {flightRange,fieldDiagonal} from './nav.js'
 import {liveCall} from './signals.js'
 import {focusBonus} from './score-signals.js'
 
@@ -25,15 +26,19 @@ export function coverFire(g,u,order){
     visible.push(e)
   }
   const call=u.team===g.player.team&&liveCall(g)?g.call:null
-  const shape=slot===2?sunBox:rocketBox
-  let direction,best=-Infinity
+  let plan,direction,best=-Infinity
   for(const v of visible){
-    if(!readyToTrack(g,u,v)||v.invulnerable>t)continue
+    if(!readyToTrack(g,u,v))continue
     const called=call?.type==='attack'&&call.heroTarget===v
     const d=dist(u,v)
-    const aim=leadAim(g,u,v,slot,d,30)||{x:(v.x-u.x)/d,y:(v.y-u.y)/d,distance:d}
-    const distance=Math.max(0,aim.distance-shape.front)
-    const forecast=shotForecast(g,u,v,distance)
+    const aim=!v.recall&&leadAim(g,u,v,slot,d,30)||{x:(v.x-u.x)/d,y:(v.y-u.y)/d,distance:d}
+    // Reuse the visible paths for every bearing in this scan. A blocker
+    // may return to base or lose immunity while the shot is passing.
+    plan??=globalMotion(g,u,slot===1,e=>!visible.includes(e))
+    const range=flightRange(u,aim.x,aim.y,fieldDiagonal)
+    const hit=globalSweep(plan,u,aim.x,aim.y,range)
+    if(hit?.target!==v)continue
+    const forecast=shotForecast(g,u,v,hit.distance,hit.at,false,hit.prior)
     const finish=forecast.lethal
     if(!finish){
       // Reserve Shark Cannon for a finishing shot. A long arrow can also
@@ -41,10 +46,6 @@ export function coverFire(g,u,order){
       if(!forecast.stun||!g.heroes.some(a=>a!==u&&a.team===u.team&&a.hp&&!a.recall&&
         (called||a.heroCombat>t-3)&&dist(a,v)<=12))continue
     }
-    // Other heroes can take the hit. Only test visible blockers here.
-    // Flight uses the real collision sweep, even after vision is lost.
-    const ray={u,x:u.x,y:u.y,dx:aim.x,dy:aim.y}
-    if(intercept(g,ray,distance,shape,visible.filter(e=>e!==v)))continue
     const score=(called?10:0)+(finish?5:0)+focusBonus(g,u,v)+(v.stun>t?1:0)-v.hp/v.max-d/150
     if(score>best){direction=aim;best=score}
   }
