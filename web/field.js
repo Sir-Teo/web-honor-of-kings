@@ -206,7 +206,7 @@ import {castTimer} from './charge-timer.js'
 import {monsterSmite} from './objective-smite.js'
 import {smiteWindow} from './hunt-forecast.js'
 import {idleSmiteWindow,smiteBarTarget} from './smite-aim.js'
-import {laneDashGuide,leavingRange,lastHitHint} from './lane-impact.js'
+import {isolationHint,laneDashGuide,leavingRange,lastHitHint} from './lane-impact.js'
 import {attackTiming} from './attack-timing.js'
 import {unitBar,markSmiteBar,placeUnitBars,fitTowerBar,fitBossBar,campLabelX,towerLabelHeight,repairLabelHeight} from './unit-bars.js'
 import {fitCombatBars,captionShift} from './crowd-bars.js'
@@ -3997,6 +3997,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       groundLabel(lastHit.unit,'Last hit · '+lastHit.gold+'g',hints.risk?.minion?'#ffb18a':'#96faff',s*1.1)
     }else if(lastHit?.stop&&!game.input.aiming&&!game.input.preview&&sight.sees(lastHit.stop)){
       groundLabel(lastHit.stop,'Stand still to finish',hints.risk?.minion?'#ffb18a':'#ffe087',s*1.1)
+    }else if(lastHit?.isolation&&!game.input.aiming&&!game.input.preview&&sight.sees(lastHit.isolation)){
+      groundLabel(lastHit.isolation,isolationHint,'#ffe087',s*1.1)
     }else if(lastHit?.escaping&&!game.input.aiming&&!game.input.preview&&sight.sees(lastHit.escaping)){
       markStride(lastHit.escaping,lastHit.point,false)
       groundLabel(lastHit.escaping,leavingRange,'#ffab94',s*1.1)

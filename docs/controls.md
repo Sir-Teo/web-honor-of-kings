@@ -531,6 +531,8 @@ Arthur’s **Valiant Charge** checks whether the minion will stay close enough f
 
 For Liu Shan’s slam and Dian Wei’s cleave, **Last Hit** checks where the soldier will be when the blow lands. Wukong’s staff and Kaizer’s **Blade Tempest** follow-up also check reach from the landing point. If a queued target gets away, the dash arrow disappears. Tap again to select a closer soldier.
 
+Kaizer’s **Needs isolation** means the selected soldier will survive if another enemy shares the sword swing. Wait for the group to split, or change your angle. **Stand still to finish** appears if releasing movement will secure the kill. The helmet can choose another soldier before you tap. Once you queue a strike, it keeps your choice and warns if another enemy moves into the swing.
+
 Ying can keep walking through a thrust. **Last Hit** counts the spear passes that can reach a moving minion. If **Stand still to finish** appears, release the stick so a later pass can connect. **Minion leaving range** means stopping alone won’t secure the kill. A visible ice shield can slow Ying mid-attack, and an allied shot can reach the minion before Wildfire does.
 
 **Target falls first** warns that another hit is due to finish the minion before your queued attack can. Tap Last Hit again to pick another available target. The helmet checks allied melee swings already in progress, including nearby troops inside the weapon’s sweep. If the attacker is stunned or loses the primary target, the warning can clear.
@@ -573,7 +575,7 @@ The helmet checks each minion’s own timer for Arthur’s **Whirling Strike** a
 
 When an allied Wukong dashes, the helmet checks which visible unit will intercept **Furious Advance**. If an earlier hit brings a minion below 15% HP, the dash can execute it before your next shot. The helmet also accounts for **Golden Cudgel** once the ring appears and for staff swings that can hit several minions. A moving blocker or an interrupted swing can change the prediction.
 
-The helmet tracks **Vortex Brand** once the blade leaves Kaizer’s hand. It follows bounces between visible units and ignores the return. Both **Blade Tempest** cuts count while they can still reach a minion. If a nearby minion falls before Kaizer’s swing lands, his target can take extra damage from isolation. These estimates assume units stay where they are. Movement, hidden units or an interruption can change the outcome.
+The helmet tracks **Vortex Brand** once the blade leaves Kaizer’s hand. It follows bounces between visible units and ignores the return. Both **Blade Tempest** cuts count while they can still reach a minion. For Kaizer’s own next swing, the helmet follows marching soldiers and checks whether a blade or an earlier shot will remove a nearby minion in time for the isolation bonus. **Lead moving targets** also accounts for a visible hero’s recent steps. Blade bounces use current positions. A sudden turn or interruption can change the result.
 
 **Stand still to finish** means steering would take you out of range before the queued swing or cut Luban No.7’s Suppressive Fire short. Release the stick or movement keys, then tap the helmet when it lights up. Keep still for the remaining rounds. The estimate includes allied shots already in flight. A moving target or a new attack can still change the outcome.
 

@@ -4,6 +4,7 @@ import {staffLanding,staffPoint} from './wukong.js'
 import {cleaveMotion,cleaveCenter,leapFacing} from './dian-wei.js'
 import {dianPoint,cleaveRadius} from './dian-motion.js'
 import {chargeLanding,chargePoint,chargeTrack} from './arthur.js'
+import {shotSchedule,advanceLaneShots} from './lane-projectiles.js'
 import {marchPreview} from './march-preview.js'
 import {tapPosition} from './attack-reach.js'
 import {swingInReach} from './melee.js'
@@ -29,6 +30,7 @@ function strikePath(u,from,target,start){
     const dash={from,to,start}
     point=t=>staffPoint(dash,t)
   }else if(u.hero.id===193){
+    if(!(u.empowered>start))return {point:()=>from,connects:m=>swingInReach({reach:u.range},from,m)}
     // Tempest checks strict sword range before creating the melee shot.
     to=tempestLanding(from,target,null,u.armorUntil>start)
     const dash={from,to,start,end:advanceTime(start,followContact)}
@@ -43,15 +45,23 @@ function strikePath(u,from,target,start){
 
 // A soldier can switch targets while the hero moves. If the strike
 // misses, repeat the march without steering before suggesting a stop.
-export function chargedReach(g,m,lead,start,at,end,pushes,steer){
-  const u=g.player,scene=marchPreview(g,[m],u.team,end-lead,u)
+export function strikeReach(g,m,lead,start,at,end,pushes,steer){
+  const u=g.player,group=u.hero.id===193
+  const scene=marchPreview(g,[m],u.team,end-lead,u,group)
   const body=scene.copies.get(m),walker=scene.copies.get(u)
   if(!body)return
+  // Already airborne shots resolve before a newly queued sword hit,
+  // even on the same tick. The primary has its own HP timeline.
+  const shots=group&&g.shots.length&&shotSchedule(g,u.team,scene.copies,s=>s.v!==m)
   const path=[]
   function step(i,p){
     if(walker&&p){walker.x=p.x;walker.y=p.y}
     if(i>=lead)scene.step(i)
-    if(pushes)for(const hit of pushes)if(hit.tick===i+1)Object.assign(body,hit.landing)
+    if(pushes)for(const hit of pushes)if(hit.tick===i+1){
+      const copy=scene.copies.get(hit.target)
+      if(copy)Object.assign(copy,hit.landing)
+    }
+    if(shots)advanceLaneShots(g,shots,i+1,advanceTime(g.time,(i+1)/tickRate))
   }
   for(let i=0;i<start;i++){
     const p=steer&&i>=lead&&tapPosition(g,m,advanceTime(g.time,i/tickRate),lead,path)
@@ -64,7 +74,7 @@ export function chargedReach(g,m,lead,start,at,end,pushes,steer){
     for(let i=start;i<end;i++)
       step(i,strike.point(advanceTime(g.time,i/tickRate)))
     if(strike.connects(body))
-      return {inside:true,origin,landing:strike.landing,point:path.at(-1)??m}
+      return {inside:true,origin,landing:strike.landing,point:path.at(-1)??m,copies:group?scene.copies:undefined}
   }
   return {escape:{x:body.x,y:body.y}}
 }

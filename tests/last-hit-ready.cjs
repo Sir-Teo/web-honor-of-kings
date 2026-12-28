@@ -5,6 +5,7 @@ async function run(){
   const gear=process.env.GEAR==='1',spear=process.env.SPEAR==='1'
   const piercer={110:'Garuda',112:'Luban No.7'}[process.env.PIERCER]
   const charge=process.env.CHARGE==='1',flurry=process.env.FLURRY==='1'
+  const isolation=process.env.ISOLATION==='1'
   const boost={114:'Liu Shan',129:'Dian Wei',167:'Wukong',193:'Kaizer'}[process.env.BOOST]
   const movingWave=charge||boost||process.env.MOVING==='1'
   const webgl=process.env.WEBGL==='1'
@@ -30,7 +31,7 @@ async function run(){
             Object.assign(g.player,{x:50,y:50,next:60.7})
             const proto=CanvasRenderingContext2D.prototype,draw=proto.fillText
             proto.fillText=function(text,x,y,...rest){
-              if(String(text).startsWith('Last hit · ')||text==='Stand still to finish'||text==='Minion leaving range'){
+              if(String(text).startsWith('Last hit · ')||text==='Stand still to finish'||text==='Minion leaving range'||text==='Needs isolation'){
                 const half=this.measureText(text).width/2+5
                 window.labels.push({text,left:x-half,right:x+half,top:y-9,bottom:y+9})
               }
@@ -44,7 +45,8 @@ async function run(){
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       const luban=!movingWave&&width!==320
-      if(boost)await press('.roster button:has-text("'+boost+'")')
+      if(isolation)await press('.roster button:has-text("Kaizer")')
+      else if(boost)await press('.roster button:has-text("'+boost+'")')
       else if(piercer)await press('.roster button:has-text("'+piercer+'")')
       else if(spear||flurry)await press('.roster button:has-text("Ying")')
       else if(gear)await press('.roster button:has-text("Hou Yi")')
@@ -72,6 +74,57 @@ async function run(){
       },n)
       const snap=async name=>{
         if(process.env.CAPTURE)await p.screenshot({path:'.work/last-'+name+'-'+width+(webgl?'-3d':'')+'.png'})
+      }
+      if(isolation){
+        await p.evaluate(()=>{
+          Object.assign(game.player,{y:47,next:0,revealed:100})
+          game.bot=(u,dt)=>{if(u.kind==='minion')runTroops(u,dt)}
+          Object.assign(caster,{x:52,y:47,hp:250,lane:1,stun:66})
+          Object.assign(other,{x:53.85,y:47,hp:600,lane:1,speed:3.5,range:1.5,moving:true})
+          window.cover=Object.assign(game.add(0,'minion',{x:48.85,y:47},800,10,1.5),{
+            next:100,speed:0,lane:1,skin:'warrior0'
+          })
+        })
+        const grouped=await step(0)
+        assert.equal(grouped.desc,'Needs isolation')
+        assert.ok(!grouped.ready&&grouped.hit&&grouped.labels.some(l=>l.text===grouped.desc&&l.left>=0&&l.right<=width))
+        assert.equal((await step(0)).changes,0)
+        await snap('isolation-group')
+        await p.evaluate(()=>game.settings.lastHitHints=false)
+        const quiet=await step(0)
+        assert.ok(!quiet.desc&&!quiet.labels.length)
+        await p.evaluate(()=>{
+          game.settings.lastHitHints=true
+          Object.assign(game.player,{empowered:66,next:game.time+.14})
+          Object.assign(caster,{x:55,hp:450})
+          other.x=58.15
+          cover.x=63.15
+        })
+        const ready=await step(0)
+        assert.equal(ready.desc,'Last hit ready · 73 gold')
+        assert.ok(ready.ready&&ready.labels.some(l=>l.text==='Last hit · 73g'))
+        await snap('isolation-ready')
+        if(touch)await press('#lastHit')
+        else await p.keyboard.press('z')
+        await step(1)
+        assert.ok(await p.evaluate(()=>game.input.bufferedAttack?.target===caster))
+        // A new opponent can turn the marching soldier around during recovery.
+        await p.evaluate(()=>cover.x=53.15)
+        const warning=await step(0)
+        assert.equal(warning.desc,'Last Hit queued · Needs isolation')
+        assert.ok(warning.labels.some(l=>l.text==='Needs isolation'))
+        await snap('isolation-queue')
+        await p.evaluate(()=>cover.x=63.15)
+        assert.equal((await step(0)).desc,'Last Hit queued')
+        await step(6)
+        await step(6)
+        await step(3)
+        assert.ok(await p.evaluate(()=>!caster.hp&&other.hp===600&&game.fx.some(f=>f.lastHit&&f.text==='+73g')))
+        await snap('isolation-payout')
+        assert.deepEqual(errors,[])
+        console.log(width,height,webgl?'WebGL':'Canvas','Isolation warning, queue, recovery and payout passed')
+        await p.close()
+        continue
       }
       if(flurry){
         await p.evaluate(()=>{

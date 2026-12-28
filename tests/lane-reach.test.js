@@ -376,3 +376,108 @@ test('staff and Tempest arrows point at the queued landing and vanish on a lost 
     }
   }
 })
+
+function isolationLane(empowered,delay=0,move=0){
+  const scene=lane(193,empowered?5:2)
+  const {g,u,m,ally,creep}=scene,foe=g.heroes[1]
+  foe.x=80
+  u.y=m.y=ally.y=47
+  g.input.move.x=move
+  Object.assign(m,{stun:66,speed:0,hp:empowered?450:290})
+  if(empowered)u.empowered=66
+  u.next=g.time+delay/30
+  const edge=empowered?58.5:53.5
+  const other=creep(edge,800)
+  other.y=47
+  return {...scene,foe,edge,other}
+}
+
+test('Kaizer checks isolation where the wave meets the sword on ordinary and empowered strikes',()=>{
+  const full=process.env.LANE_SWEEP==='1'
+  for(const empowered of [false,true])for(const delay of [0,4])
+    for(const move of full?[-1,0,1]:[0])for(const speed of full?[3.5,9]:[3.5])
+      for(const wave of [true,false])for(const offset of full?[-1,-.65,-.35,-.05,.05,.35,.65,1]:[-.35,.35])
+        for(const dir of [-1,1]){
+          const {g,u,m,ally,other,guide,press,step}=isolationLane(empowered,delay,move)
+          if(!wave)ally.hp=0
+          other.x+=offset
+          other.speed=speed
+          ally.x=other.x+dir*5
+          const state=()=>[g.seed,u.x,u.critCharge,u.empowered,m.hp,other.x,other.hp,other.next,ally.x]
+          const before=state(),hint=guide(),white=lastHitHint(g,m)
+          assert.deepEqual(state(),before)
+          press()
+          step(18)
+          const key=JSON.stringify({empowered,delay,move,speed,wave,offset,dir})
+          assert.equal(white,!m.hp,key)
+          assert.equal(!!hint?.gold,white,key)
+          if(!white)assert.ok(hint?.isolation===m||hint?.stop===m,key)
+        }
+})
+
+test('an older tower shot frees the isolation bonus on the same tick but not one tick later',()=>{
+  for(const empowered of [false,true])for(const late of [0,1]){
+    const {g,u,m,other,guide,press,step}=isolationLane(empowered)
+    Object.assign(other,{x:other.x-.5,stun:66,speed:0})
+    const tick=1+laneContacts(g,u,m,m.x-u.x).at[0]+late
+    const tower=g.defenses.find(a=>a.kind==='tower'&&a.team===u.team)
+    g.shots.push({u:tower,v:other,life:other.life,x:other.x-tick+.25,y:47,speed:30,damage:3000})
+    assert.equal(lastHitHint(g,m),!late)
+    assert.ok(late?guide().isolation===m:guide().unit===m)
+    assert.equal(other.hp,800)
+    press()
+    step(tick)
+    assert.equal(other.hp,0)
+    assert.equal(!m.hp,!late)
+  }
+})
+
+test('a visible runner changes isolation, a concealed runner cannot reveal its position',()=>{
+  for(const empowered of [false,true])for(const hidden of [true,false])for(const dx of [-1,1]){
+    const {g,m,other,edge,foe,guide,press,step}=isolationLane(empowered)
+    other.hp=0
+    g.settings.leadAim=true
+    g.practice.ai=true
+    Object.assign(foe,{x:edge-.4*dx,y:47,puppet:false,hiddenUntil:hidden?64:0,revealed:hidden?0:100})
+    foe.observed={x:foe.x,y:47,dx,dy:0,speed:3.5,at:g.time,life:foe.life}
+    const bot=g.bot
+    g.bot=(e,dt)=>{if(e===foe)e.x+=dx*3.5*dt;else bot(e,dt)}
+    assert.equal(g.concealed(foe,0),hidden)
+    assert.equal(!!guide()?.gold,hidden||dx>0)
+    assert.equal(lastHitHint(g,m),hidden||dx>0)
+    press()
+    step(16)
+    assert.equal(!m.hp,hidden||dx>0)
+  }
+})
+
+test('isolation advice disappears if stopping wins, or the bonus itself cannot finish',()=>{
+  const {g,m,other,ally,guide,press,step}=isolationLane(false,0,1)
+  other.x-=.65
+  ally.x=other.x+5
+  m.hp=600
+  assert.equal(guide(),undefined)
+  m.hp=290
+  assert.ok(guide().stop===m)
+  g.input.move.x=0
+  assert.equal(guide().gold,63)
+  press()
+  step(10)
+  assert.equal(m.hp,0)
+})
+
+test('Last Hit prefers an isolated soldier but keeps an explicit choice in the crowded group',()=>{
+  for(const empowered of [false,true])for(const hover of [true,false]){
+    const {g,m,creep,other,ally,guide,press,step}=isolationLane(empowered)
+    other.x+=.35
+    ally.x=other.x-5
+    const alone=Object.assign(creep(48,m.hp+5),{y:47,stun:66,speed:0})
+    if(hover)g.input.hover=m
+    const hint=guide()
+    assert.ok(hover?hint.isolation===m:hint.unit===alone)
+    press()
+    step(16)
+    assert.equal(!alone.hp,!hover)
+    assert.ok(m.hp>0)
+  }
+})

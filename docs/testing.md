@@ -171,6 +171,8 @@ For an existing Chromium installation, set `CHROME_EXECUTABLE_PATH` to the brows
 | Last hits through Sling, moving waves, interception, burst timing and gold | `SLING=1 node tests/piercing-farm.cjs` and `SLING=1 WEBGL=1 node tests/piercing-farm.cjs` |
 | Last hits through allied basic attacks, Oak Bolt and Daji’s spells, target switches and shared gold | `node --test tests/piercing-farm.test.js`, `node tests/piercing-farm.cjs`, `WEBGL=1 node tests/piercing-farm.cjs` |
 | Allied melee attacks, sweeps, changing isolation, and replacing a doomed queued last hit | `LANE_SWEEP=1 node --test tests/lane-swings.test.js`, `MELEE=1 node tests/piercing-farm.cjs`, `MELEE=1 WEBGL=1 node tests/piercing-farm.cjs` |
+| Check Kaizer’s isolation bonus across 768 wave crossings, plus tower shot timing, visible and concealed heroes, and explicit target choice. | `LANE_SWEEP=1 node --test tests/lane-reach.test.js` |
+| Check **Needs isolation** on the field and Last Hit button, including a change during recovery, muted hints and the eventual 73 gold payout. | `ISOLATION=1 node tests/last-hit-ready.cjs`, `ISOLATION=1 WEBGL=1 node tests/last-hit-ready.cjs` |
 | Check 2,880 empowered strikes against marching soldiers, including the staff and sword landing arrows. | `LANE_SWEEP=1 node --test tests/lane-reach.test.js` |
 | Lose a queued minion, then requeue and collect 73 gold. Use 114 for Liu Shan, 129 for Dian Wei, 167 for Wukong or 193 for Kaizer. | `BOOST=167 node tests/last-hit-ready.cjs`, `BOOST=167 WEBGL=1 node tests/last-hit-ready.cjs` |
 | Ying’s moving spear passes, ice shield slows, target choice and Wildfire racing a tower shot. The full sweep includes 576 spear encounters. | `LANE_SWEEP=1 node --test tests/lane-reach.test.js` |

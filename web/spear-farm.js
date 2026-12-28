@@ -18,7 +18,7 @@ export function spearFarm(g,u,m,start,lead){
   const windupTime=(form.hits.at(-1)+(form.active?.at(-1)??0))/attackRate(u,time)
   const travel=form.speed?(form.reach-form.hi)/form.speed:0
   const ticks=start+Math.ceil((windupTime+travel)*tickRate)
-  const scene=marchPreview(g,[m],u.team,ticks-lead,u)
+  const scene=marchPreview(g,[m],u.team,ticks-lead,u,true)
   const soldier=scene.copies.get(m),walker=scene.copies.get(u)
   if(!soldier)return
   const moving=!!(g.input.move.x||g.input.move.y)

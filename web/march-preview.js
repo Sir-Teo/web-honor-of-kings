@@ -22,10 +22,11 @@ function hiddenAlly(g,h,team){
 // callbacks run. Only the copies can pop waypoints or release a windup.
 // A moving hero can change which opponent a soldier pursues. Return
 // a private position for that hero so the caller can step it first.
-export function marchPreview(g,subjects,team,ticks,walker){
+export function marchPreview(g,subjects,team,ticks,walker,group=false){
   const copies=new Map(),originals=new Map(),targets=[[],[]]
   const seconds=ticks*dt
-  let opposition=false
+  // Area attacks also need bystanders when there is no opposing wave.
+  let moveAll=group
   for(const actor of g.units){
     if(!actor.hp||actor.buff||actor.team>1)continue
     const troop=actor.kind==='minion'
@@ -38,11 +39,11 @@ export function marchPreview(g,subjects,team,ticks,walker){
     copies.set(actor,body)
     originals.set(body,actor)
     targets[1-actor.team].push(body)
-    if(troop&&actor.team!==subjects[0].team)opposition=true
+    if(troop&&actor.team!==subjects[0].team)moveAll=true
   }
   const moving=[]
   for(const [actor,m] of copies){
-    if(m.kind!=='minion'||!opposition&&!subjects.includes(actor))continue
+    if(m.kind!=='minion'||!moveAll&&!subjects.includes(actor))continue
     if(m.retaliation&&!copies.has(m.retaliation.attacker))m.retaliation=null
     if(walker&&m.retaliation?.attacker===walker)m.retaliation={...m.retaliation,attacker:copies.get(walker)}
     if(m.windup){

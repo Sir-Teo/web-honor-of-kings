@@ -1,4 +1,4 @@
-import {laneForecast,minionReach,leavingRange} from './lane-impact.js'
+import {isolationHint,laneForecast,minionReach,leavingRange} from './lane-impact.js'
 import {dist} from './kits.js'
 import {tickRate} from './match-clock.js'
 import {tapRangeRisk,stopToStay} from './attack-reach.js'
@@ -38,6 +38,7 @@ export function attackTiming(g,hidden){
       // until the player chooses to replace it or the target is lost.
       const hit=laneForecast(g,u,target,dist(u,target),start,undefined,1)
       if(hit.hp<=0)risk='Target falls first'
+      else if(hit.reach?.needsIsolation)risk=hit.reach.stop?'Stand still to finish':isolationHint
       else tracked=hit.reach??minionReach(g,target,1,start)
     }
     if(!risk)risk=tracked?.escape?(tracked.stop?stopToStay:leavingRange):!tracked&&tapRangeRisk(g,target)

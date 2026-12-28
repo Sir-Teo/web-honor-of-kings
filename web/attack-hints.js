@@ -1,7 +1,7 @@
 import {attackHint as clip} from './assets/attack-hints.js'
 import {attackButtons} from './assets/attack-buttons.js'
 import {crystalFinish,structureBlocked} from './structures.js'
-import {laneForecast,lastHitHint,leavingRange,minionReach} from './lane-impact.js'
+import {isolationHint,laneForecast,lastHitHint,leavingRange,minionReach} from './lane-impact.js'
 import {lastHitGold} from './farming.js'
 import {actionBlocked,swingBlocked,attackBuffer,attackTapWindow,basicDeadline,basicReady} from './attack-speed.js'
 import {tickRate,tenthsLeft,impactTime} from './match-clock.js'
@@ -55,7 +55,9 @@ export function lastHitGuide(g,reach,previews=new Map(),unit){
   const buffer=input.aiming||input.preview?0:attackBuffer
   if(!lastHitHint(g,unit,previews)){
     const tracked=previews.get(unit)?.reach
-    if(tracked?.escape)return tracked.stop?{stop:unit}:{escaping:unit,point:tracked.escape}
+    if(tracked?.stop)return {stop:unit}
+    if(tracked?.needsIsolation)return {isolation:unit}
+    if(tracked?.escape)return {escaping:unit,point:tracked.escape}
     // Recommend stopping only if the full volley still wins this minion.
     // The stationary forecast needs its own shot timing and target choice.
     if(u.hero.id!==112||!barrageReady(u,t)||barrageRounds(g,u)!==1||unit.kind!=='minion'||
@@ -73,7 +75,7 @@ export function lastHitGuide(g,reach,previews=new Map(),unit){
     if(d>g.attackReach(u,t+start/tickRate))return
     const hit=laneForecast(g,u,unit,d,start,previews,1)
     if(hit.hp<=0||hit.hp>hit.damage)return
-    const tracked=minionReach(g,unit,1,start)
+    const tracked=hit.reach??minionReach(g,unit,1,start,previews)
     if(tracked?.escape)return tracked.stop?{stop:unit}:{escaping:unit,point:tracked.escape}
     return {wait:tenthsLeft(deadline-buffer,press)+'s'}
   }
@@ -271,11 +273,12 @@ export function bindAttackHints(g,buttons,reduced,describeControl){
       const guide=display?.lastHit
       const crystal=show?crystalGuide(g,target):undefined
       display={risk,lastHit:hint,crystal}
-      if(hint?.wait!==guide?.wait||hint?.gold!==guide?.gold||hint?.stop!==guide?.stop||hint?.escaping!==guide?.escaping){
+      if(hint?.wait!==guide?.wait||hint?.gold!==guide?.gold||hint?.stop!==guide?.stop||hint?.escaping!==guide?.escaping||
+         hint?.isolation!==guide?.isolation){
         minion.classList.toggle('empowered',!!hint?.unit)
         if(hint?.wait)minion.dataset.wait=hint.wait
         else delete minion.dataset.wait
-        if(hint)minion.dataset.lastHit=hint.escaping?leavingRange:hint.stop?'Stand still to finish':hint.wait?
+        if(hint)minion.dataset.lastHit=hint.isolation?isolationHint:hint.escaping?leavingRange:hint.stop?'Stand still to finish':hint.wait?
           'Last hit in '+hint.wait:'Last hit ready · '+hint.gold+' gold'
         else delete minion.dataset.lastHit
         describeControl(minion)

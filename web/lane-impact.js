@@ -1,8 +1,9 @@
 import {spearFarm} from './spear-farm.js'
-import {chargedReach} from './lane-strike.js'
+import {strikeReach} from './lane-strike.js'
 import {slingBurst} from './contact-control.js'
 import {frozenBonus} from './common.js'
-import {staffWindup,advanceExecutes,advanceFrames} from './wukong.js'
+import {stridePositions} from './stride.js'
+import {flightPositions,staffWindup,advanceExecutes,advanceFrames} from './wukong.js'
 import {whirlContacts} from './whirl-contacts.js'
 import {activeField,cudgelContact,nextScan,scanEnd} from './pulse-fields.js'
 import {piercing} from './attack-contacts.js'
@@ -12,6 +13,7 @@ import {laneSwing} from './lane-swings.js'
 import {dashContact} from './dash-contacts.js'
 import {cleaveTime} from './dian-motion.js'
 import {pendingBlades,bladeContacts} from './kaizer-farm.js'
+import {isolatedMultiplier} from './kaizer.js'
 import {followContact} from './kaizer-motion.js'
 import {chargeContact} from './arthur-timing.js'
 import {directShot} from './lane-projectiles.js'
@@ -113,7 +115,16 @@ function sharedStrike(u,t){
 }
 
 function laneDamage(g,u,m,hp,options){
-  if(options?.hits)return forecastDamage(g,m,u,hp,options)
+  if(options?.hits){
+    const hit=forecastDamage(g,m,u,hp,options)
+    // The isolation bonus applies only to the sword. Replay the item
+    // effects at the new HP so Siege Breaker can cross its threshold.
+    if(u.hero.id===193&&hp>hit.damage&&options.hits.some(h=>h.part==='basic'&&h.groupDrain)){
+      const hits=options.hits.map(h=>h.part==='basic'?{...h,power:h.power*isolatedMultiplier}:h)
+      if(hp<=forecastDamage(g,m,u,hp,{hits,defender:options.defender}).damage)hit.needsIsolation=true
+    }
+    return hit
+  }
   if(sharedStrike(u,g.time)&&hp>0){
     let scene=g
     if(options?.delay){
@@ -183,7 +194,7 @@ export function laneForecast(g,u,m,d,start=0,previews,lead){
     windup.time=advanceTime(g.time,start/tickRate)
     windup.tickStart=windup.time-1/tickRate
   }
-  let contacts,shots
+  let contacts,shots,sword
   const spear=lead!=null&&start<=tickRate&&u===g.player&&u.hero.id===538&&spearCount(u,windup.time)
   if(spear&&m.lane!=null&&(m.speed>0||m.squad||m.vanguard||g.input.move.x||g.input.move.y||lead&&g.input.flick)){
     const prediction=spearFarm(g,u,m,start,lead)
@@ -194,20 +205,23 @@ export function laneForecast(g,u,m,d,start=0,previews,lead){
       if(!at.length)return result(m.hp,0)
     }
   }
-  function result(hp,damage){
+  function result(hp,damage,needsIsolation){
     const hit={hp,damage,wait:false}
-    if(!contacts?.hits||hp<=0)return hit
-    if(hp<=damage)hit.reach={inside:true}
-    else if(contacts.at.length<spearHits[spear]&&hp<=forecastDamage(windup,m,u,hp).damage){
-      hit.reach={escape:contacts.point}
-      // Only suggest releasing the stick if the same target can die
-      // without steering, including earlier allied hits.
-      if(g.input.move.x||g.input.move.y||lead&&g.input.flick){
-        const still=Object.create(g)
-        still.input={...g.input,move:{x:0,y:0},flick:null}
-        const stopped=laneForecast(still,u,m,d,start,undefined,lead)
-        if(stopped.hp>0&&stopped.hp<=stopped.damage)hit.reach.stop=true
-      }
+    if(hp<=0)return hit
+    if(sword?.inside)hit.reach=needsIsolation?{inside:true,needsIsolation}:{inside:true}
+    else if(sword?.escape&&hp<=damage)hit.reach=sword
+    else if(spear&&contacts?.hits){
+      if(hp<=damage)hit.reach={inside:true}
+      else if(contacts.at.length<spearHits[spear]&&hp<=forecastDamage(windup,m,u,hp).damage)
+        hit.reach={escape:contacts.point}
+    }
+    // Releasing the stick must save the killing blow, including the
+    // new swing direction, other soldiers and earlier allied shots.
+    if((needsIsolation||hit.reach?.escape)&&(g.input.move.x||g.input.move.y||lead&&g.input.flick)){
+      const still=Object.create(g)
+      still.input={...g.input,move:{x:0,y:0},flick:null}
+      const stopped=laneForecast(still,u,m,d,start,undefined,lead)
+      hit.reach.stop=!stopped.reach?.escape&&stopped.hp>0&&stopped.hp<=stopped.damage
     }
     return hit
   }
@@ -317,17 +331,33 @@ export function laneForecast(g,u,m,d,start=0,previews,lead){
       }
     }
   }
+  // Resolve Kaizer's isolated strike after blade bounces and earlier
+  // projectiles have removed any soldiers that would share the swing.
+  if(u.hero.id===193&&u===g.player&&lead!=null){
+    sword=minionReach(g,m,lead,start,previews)
+    if(sword?.inside){
+      const {origin,point:aim,copies}=sword
+      const actor=origin===u?u:Object.assign(Object.create(u),origin)
+      const clock=Object.assign(Object.create(windup),{player:actor,concealed:g.concealed.bind(g)})
+      clock.enemies=(...args)=>windup.enemies(...args).filter(e=>copies.get(e)?.hp!==0)
+      const heroPoint=flightPositions(g,g.settings.leadAim&&stridePositions(g,u))
+      const point=(e,at)=>e.hero?heroPoint(e,at):copies.get(e)??e
+      const {targets}=attackHits(clock,actor,m,dist(origin,aim),e=>e===m,{point,aim,clock:g})
+      contacts??=laneContacts(windup,u,m,d)
+      contacts.hits=targets.get(m)
+    }
+  }
   if(!shots){
     const t=windup.time
     if(m.captivated>t||u.hero.id===152&&m.frozen>t||u.frostbiteReady>t||u.blowReady>t||
       u.echoReady>t||u.master?.until>t||u.excaliburUntil>t||u.tempestUntil>t)contacts??=laneContacts(windup,u,m,d)
-    const {damage}=laneDamage(windup,u,m,m.hp,contacts)
-    return result(m.hp,damage)
+    const {damage,needsIsolation}=laneDamage(windup,u,m,m.hp,contacts)
+    return result(m.hp,damage,needsIsolation)
   }
   shots.sort((a,b)=>a.n-b.n||a.order-b.order||a.seq-b.seq)
   const {at}=contacts
-  const {hp,damage}=project(g,u,m,at,shots,0,windup,contacts.hits)
-  if(start||contacts.hits)return result(hp,damage)
+  const {hp,damage,needsIsolation}=project(g,u,m,at,shots,0,windup,contacts.hits)
+  if(start||contacts.hits)return result(hp,damage,needsIsolation)
   if(at.length===1){
     // Don't ask a bot to slip a single strike between two impacts.
     if(hp<=damage||shots.at(-1).tick<=at[0])return {hp,damage,wait:false}
@@ -345,9 +375,10 @@ export function laneForecast(g,u,m,d,start=0,previews,lead){
   return {hp,damage,wait:false}
 }
 
+export const isolationHint='Needs isolation'
 export const leavingRange='Minion leaving range'
 const checkReach=(u,m,mayMove=false)=>m.kind==='minion'&&m.lane!=null&&meleeTiming[u.hero.id]&&
-  (m.speed>0||m.squad||m.vanguard||u.hero.id===538||mayMove)
+  (m.speed>0||m.squad||m.vanguard||u.hero.id===538||u.hero.id===193||mayMove)
 
 // A reserved tap needs normal reach up to windup. After that the weapon
 // gets the same grace distance as meleeReady. Contact resolves before
@@ -361,14 +392,20 @@ export function minionReach(g,m,lead,start,previews){
   const end=start+ticks(impactDelay(u,m,at,dist(u,m)))
   // A blast resolves before the player's next movement sample and
   // even before a melee hit due on that same tick.
-  const pushes=g.judgments.length&&laneSpellContacts(g,u.team,end,previews).get(m)
-    ?.filter(h=>h.landing?.x!=null&&h.tick<=end)
-  if(!pushes?.length&&!checkReach(u,m))return
-  if(u.charge>at||u.slam>at||u.empowered>at){
+  let pushes
+  if(g.judgments.length){
+    for(const [target,hits] of laneSpellContacts(g,u.team,end,previews)){
+      if(target!==m&&u.hero.id!==193)continue
+      for(const {tick,landing} of hits)if(landing?.x!=null&&tick<=end)
+        (pushes??=[]).push({target,tick,landing})
+    }
+  }
+  if(!pushes&&!checkReach(u,m))return
+  if(u.charge>at||u.slam>at||u.empowered>at||u.hero.id===193){
     const {move,flick}=g.input
     const steer=!!(move.x||move.y||lead&&flick)
-    const hit=chargedReach(g,m,lead,start,at,end,pushes,steer)
-    if(hit?.escape&&steer&&chargedReach(g,m,lead,start,at,end,pushes,false)?.inside)hit.stop=true
+    const hit=strikeReach(g,m,lead,start,at,end,pushes,steer)
+    if(u.hero.id!==193&&hit?.escape&&steer&&strikeReach(g,m,lead,start,at,end,pushes,false)?.inside)hit.stop=true
     return hit
   }
   const scene=marchPreview(g,[m],u.team,end-lead),body=scene.copies.get(m)
@@ -449,7 +486,7 @@ export function lastHitHint(g,m,previews){
 // Never chase a substitute or change manual aim.
 export function survivingLastHit(g,chosen,r,lead,previews){
   const u=g.player
-  const shared=sharedStrike(u,g.time)
+  const shared=u.hero.id===193||sharedStrike(u,g.time)
   if(!chosen.teleportGuards){
     if(!shared&&!checkReach(u,chosen)&&
        !g.shots.some(s=>(s.v===chosen||trackedSwing(s))&&s.u.team===u.team&&!s.done)&&
