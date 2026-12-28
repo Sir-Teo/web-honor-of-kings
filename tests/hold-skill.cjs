@@ -62,6 +62,7 @@ async function run(){
         const tip=await p.locator('#skillTip').boundingBox()
         if(process.env.CAPTURE)await p.screenshot({path:'.work/skill-hold-'+width+'.jpg'})
         assert.ok(tip.x>=0&&tip.y>=0&&tip.x+tip.width<=width&&tip.y+tip.height<=height,JSON.stringify(tip))
+        if(width<height)assert.ok(tip.y+tip.height<=(await p.locator('#recovery').boundingBox()).y-6)
         assert.match(await p.textContent('#skillTip'),/Valiant Charge.*Rank 1.*Upgrade.*Rank 2.*Lift to close/s)
         assert.ok(await p.evaluate(()=>game.player.x>50&&game.input.move.x>0))
         await touch('touchEnd',held)

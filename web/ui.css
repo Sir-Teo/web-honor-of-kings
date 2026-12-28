@@ -5172,7 +5172,19 @@ dialog:has(.prepick){container-type:inline-size;width:min(96vw,1000px);max-heigh
 }
 .battle:not(.desktop) .spell{-webkit-touch-callout:none}
 @media(orientation:portrait){
-  .battle:not(.desktop) #skillTip:not([hidden]){top:29%;font-size:clamp(13px,3.4vw,16px)}
+  /* Keep short descriptions in place. Lift longer ones by the amount
+     needed to clear the utility row, including the upgrade and lift hints. */
+  .battle:not(.desktop) #skillTip:not([hidden]){
+    --tip-top:calc(.29 * var(--safe-height));
+    --tip-limit:calc(var(--utility-y) - .5 * var(--b) - 8px);
+    top:var(--tip-top);font-size:clamp(13px,3.4vw,16px);
+    transform:translate(50%,clamp(4px - var(--tip-top),var(--tip-limit) - var(--tip-top) - 100%,0px))
+  }
+}
+@media(orientation:portrait) and (max-height:600px){
+  .battle:not(.desktop) #skillTip:not([hidden]){
+    padding:.54em .8em;font-size:12px;line-height:1.22
+  }
 }
 @media(max-height:380px){
   .battle:not(.desktop) #skillTip:not([hidden]){padding:.5em 1.2em .8em;width:min(33em,72%);font-size:11px}

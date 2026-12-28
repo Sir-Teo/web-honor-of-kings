@@ -110,7 +110,13 @@ async function main(){
       await page.setViewportSize({width,height})
       for(const touch of [false,true])assert.deepEqual(await page.evaluate(checkTooltips,touch),[])
     }
-    console.log('All heroes fit five viewport sizes')
+    // Short portrait phones and tablets have less room between the
+    // minimap and the controls than the desktop keyboard dock.
+    for(const [width,height] of [[320,480],[360,640],[390,844],[600,800]]){
+      await page.setViewportSize({width,height})
+      assert.deepEqual(await page.evaluate(checkTooltips,true),[])
+    }
+    console.log('All heroes fit five shared and four additional touch viewport sizes')
   }finally{await browser.close()}
 }
 main().catch(e=>{console.error(e);process.exitCode=1})
@@ -137,15 +143,26 @@ async function checkTooltips(touch){
     const tip=skillTip(g,$('#dock'),casts,upgrades,$('#shadow'),$('#attack'))
     const slots=['passive',0,1,2,...(h.id===153?['shadow']:[]),3,'recovery','recall']
     for(const slot of slots){
+      const start=performance.now()
       if(touch){
-        const start=performance.now()
         tip.hold(slot,start)
         if(tip.held(start+999)||!tip.held(start+1000)||!$('#skillTip').hidden)
           failures.push([h.name,slot,'one-second hold between frames'])
       }
       else tip.key(slot==='passive'?'f4':'arrowright')
       tip.update(performance.now()+1300,true)
+      if(touch){
+        const move=ms=>tip.blocksAim({type:'pointermove',timeStamp:start+ms})
+        if(!move(-1)||move(999)||!move(1000)||!tip.blocksAim({type:'pointerup',timeStamp:start+999}))
+          failures.push([h.name,slot,'inspection after a delayed draw'])
+      }
       const el=$('#skillTip'),r=el.getBoundingClientRect()
+      if(touch&&innerWidth<innerHeight){
+        for(const key of ['#recall','#recovery','#common']){
+          const row=$(key).getBoundingClientRect()
+          if(r.bottom>row.top-6)failures.push([h.name,slot,key,r.bottom,row.top])
+        }
+      }
       const tags=el.querySelectorAll('.skillTags em')
       if(slot!=='passive'&&(!tags.length||tags.length>3))failures.push([h.name,slot,'effect tags'])
       if(!getComputedStyle(el).borderImageSource.includes('skill-panel.png')||

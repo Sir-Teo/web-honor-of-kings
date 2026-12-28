@@ -1665,7 +1665,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       // A single dispatch can straddle the automatic dash. Commit it
       // with the last aim and Cancel state from before its deadline.
       if(p.chargingAt!=null)settleCharge(e)
-      if(e.pointerId!==aimOwner||tip.held(e.timeStamp))return
+      if(e.pointerId!==aimOwner||tip.blocksAim(e))return
       // A fresh portrait may appear under a stationary finger. Keep
       // the last preview for that point, including a pending cancel.
       const manual=movedFromPress(e,start,castTouch?settings.skillBuffer:undefined)

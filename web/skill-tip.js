@@ -74,7 +74,7 @@ export function skillTip(g,dock,casts,upgrades,shadow,basic,taps,signal){
   const slots=['passive',0,1,2,...(shadow?['shadow']:[]),3,'recovery','recall']
   const controls={...casts,passive:basic,shadow,recovery:dock.querySelector('#recovery'),recall:dock.querySelector('#recall')}
   const control=i=>controls[i]
-  let owner,index,showAt,touch=false,keyboard=false,last='',lastHint
+  let owner,index,pressAt,showAt,touch=false,keyboard=false,last='',lastHint
   function hide(){
     if(!owner)return
     meter.hide()
@@ -89,12 +89,20 @@ export function skillTip(g,dock,casts,upgrades,shadow,basic,taps,signal){
     touch=true
     owner=control(i)
     index=i
+    pressAt=at
     showAt=at+skillPress.holdMs
   }
   // Check the real input timestamp as well as the drawn panel. A delayed
   // frame must not turn a completed hold into a cast or a skill upgrade.
   function held(at){
     return touch&&(!panel.hidden||at>=showAt)
+  }
+  function blocksAim(e){
+    // A browser can paint the panel before delivering a batch that
+    // started a drag during this press. Only a move from before the
+    // deadline can override it. A lift still closes a visible panel.
+    if(e.type!=='pointermove')return held(e.timeStamp)
+    return touch&&!(e.timeStamp>=pressAt&&e.timeStamp<showAt)
   }
   function inspectUtility(e){
     if(touch||!g.settings.holdSkillInfo)return
@@ -208,5 +216,5 @@ export function skillTip(g,dock,casts,upgrades,shadow,basic,taps,signal){
       panel.hidden=false
     }
   }
-  return {hide,hold,held,inspectUtility,update,key,get browsing(){return keyboard},get inspecting(){return touch}}
+  return {hide,hold,held,blocksAim,inspectUtility,update,key,get browsing(){return keyboard},get inspecting(){return touch}}
 }

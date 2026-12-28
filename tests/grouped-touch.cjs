@@ -17,7 +17,7 @@ async function check(browser,width,height){
         g.bot=g.defend=()=>{}
         g.wave=Infinity
         Object.assign(g.settings,{autoAttack:false,preciseAttack:'off',slideAttack:true})
-        Object.assign(p,{x:50,y:50})
+        Object.assign(p,{x:50,y:50,level:2,ranks:[1,1,0]})
         syncButtons()
         const tick=g.tick.bind(g)
         const rows=[]
@@ -143,6 +143,37 @@ async function check(browser,width,height){
   }
   await send('touchEnd')
   assert.ok(await page.isHidden('#liveScore'))
+  // Paint the description before a delayed batch arrives. Only a
+  // deliberate drag sampled before the hold deadline may reclaim aim.
+  await advance(1)
+  await page.evaluate(()=>{
+    const cast=game.cast.bind(game)
+    window.fired=[]
+    game.cast=(u,i,aim,...rest)=>{
+      const result=cast(u,i,aim,...rest)
+      if(u===game.player)fired.push([i,result,aim?.x])
+      return result
+    }
+  })
+  for(const [when,dx,aiming] of [[-1.5,2,false],[-.5,24,false],[-32,24,false],[-1.5,24,true]]){
+    await send('touchStart',skill)
+    for(const n of [8,8,8,7])await advance(n)
+    assert.ok(await page.isVisible('#skillTip'))
+    const aim={...skill,x:skill.x-42}
+    await move({skill:[[when,{...skill,x:skill.x-dx}],[.5,aim]]},aim)
+    await advance(1)
+    assert.equal(await page.isVisible('#skillWheel'),aiming,'delayed drag '+when+' '+dx)
+    assert.equal(await page.isVisible('#skillTip'),!aiming)
+    assert.equal(await page.getAttribute('.spell.s0','aria-describedby'),aiming?null:'skillTip')
+    assert.equal(await page.evaluate(()=>game.input.cancel),!aiming)
+    await send('touchEnd')
+    await advance(1)
+    assert.ok(await page.isHidden('#skillTip'))
+    assert.ok(await page.isHidden('#skillWheel'))
+    const shots=await page.evaluate(()=>fired)
+    assert.equal(shots.length,aiming?1:0)
+    if(aiming)assert.ok(shots[0][0]===0&&shots[0][1]&&shots[0][2]<-.99,JSON.stringify(shots))
+  }
   assert.deepEqual(errors,[])
   console.log(width,height,'grouped touches preserve turns, attack slides, floating origins, cancellation, adaptive timing, skill holds and scoreboard gestures')
   await page.close()
