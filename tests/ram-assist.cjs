@@ -42,8 +42,32 @@ async function check(browser,width,height){
     return {dps:document.querySelector('#training').lastElementChild.textContent,hint:document.querySelector(slot).getAttribute('aria-description'),
       marks:[...new Map(labels.map(b=>[b.text+b.x+','+b.y,b])).values()]}
   },{n,slot})
+  if(strike&&touch){
+    await p.route('**/field.js',async route=>{
+      const response=await route.fetch()
+      const body=(await response.text()).replace('    placeUnitBars(otherBars,occupied,w,h)',`$&
+        window.arcBars=sorted.filter(b=>b.plainEnemy).map(b=>[b.u.hero.name,b.x,b.compact?.y]).sort()
+        window.arcLock=game.input.lock?.target.hero?.name??null
+      `)
+      await route.fulfill({response,body})
+    })
+    // As in duel-bars, send taps between software WebGL frames. A single
+    // draw on the test host can take longer than the hold threshold.
+    if(webgl)await p.route('**/battle.js',async route=>{
+      const response=await route.fetch()
+      const body=(await response.text()).replace('raf=requestAnimationFrame(frame)',`
+        window.drawArc=()=>frame(performance.now())
+        if(!window.stepArc)raf=requestAnimationFrame(frame)
+      `)
+      await route.fulfill({response,body})
+    })
+  }
   await p.goto(url)
   await press('#settings')
+  if(strike&&touch){
+    await press('[aria-controls=optionsAttack]')
+    await press('[name=tapHealthBars]')
+  }
   await press('[aria-controls=optionsSkills]')
   await press('[name=groupAim]')
   await press('[name=leadAim]')
@@ -61,6 +85,33 @@ async function check(browser,width,height){
   await press('[data-targets]')
   await press('[data-formation=arc]')
   await p.waitForSelector('#practiceStep:visible')
+  if(strike&&touch){
+    await p.waitForFunction(()=>window.arcBars?.length===3)
+    if(webgl){
+      await p.evaluate(()=>{
+        window.stepArc=true
+        return new Promise(requestAnimationFrame)
+      })
+      await p.screenshot()
+    }
+    const layout=await p.evaluate(()=>arcBars)
+    assert.deepEqual(layout.map(([name])=>name),['Angela','Arthur','Hou Yi'])
+    for(const [name,x,y] of layout){
+      assert.ok(Number.isFinite(y),JSON.stringify(layout))
+      // Angela's level dial and the other two HP strips.
+      for(const lock of [name,null]){
+        await p.touchscreen.tap(name==='Angela'?x-38:x,y+4)
+        if(webgl){
+          await p.evaluate(()=>drawArc())
+          await p.screenshot()
+        }
+        await p.waitForFunction(lock=>arcLock===lock,lock)
+        assert.deepEqual(await p.evaluate(()=>arcBars),layout)
+        if(lock==='Hou Yi')await snap('locked')
+      }
+    }
+    if(webgl)await p.evaluate(()=>{window.stepArc=false;drawArc()})
+  }
   const drag=await skillGesture(p,p.locator(slot),touch)
   await drag.down()
   const held=await sample(0)

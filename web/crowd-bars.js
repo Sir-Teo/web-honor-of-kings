@@ -45,6 +45,43 @@ function pairedLifts(pair,blocks,w){
   })
 }
 
+// Measure the level dial and strip without optional names or lock captions.
+// These must give the same answer before and after tapping any of the three.
+function framesOverlap(a,b){
+  return a.x+97*a.heroScale>b.x-149*b.heroScale&&b.x+97*b.heroScale>a.x-149*a.heroScale&&
+    a.y+43*a.heroScale>b.y-17*b.heroScale&&b.y+43*b.heroScale>a.y-17*a.heroScale
+}
+
+// In a tight cluster, leave the lowest strip over its hero and split
+// the two behind it across one higher row. Reserve all three captions
+// together so locking a different target never changes the formation.
+function threeLifts(group,blocks,w,h){
+  const [a,b,c]=group.sort((a,b)=>a.y-b.y||a.x-b.x)
+  if(!framesOverlap(a,b)||!framesOverlap(b,c))return
+  const [l,r]=a.x<b.x?[a,b]:[b,a]
+  const gap=84 // 49 px for the dial side, 35 for the selected edge
+  const mid=Math.round((l.x+r.x-gap)/2)
+  if(Math.abs(l.x-mid)>30)return
+  const fixed=blocks.filter(o=>!group.some(b=>o===b.bounds))
+  const center=Math.round(c.x)
+  // The one-pixel margin in above also covers the fractional last
+  // pixel of the selected frame (48 * .32).
+  const bottom=above(center,c.y,48,34,26,15,fixed,w,52,null,true)
+  if(!bottom||bottom.bottom>h-2)return
+  fixed.push(bottom)
+  // Allow a small nudge around a HUD edge, keeping each center
+  // within half of its compact HP strip of the original anchor.
+  for(const dx of [0,4,-4,8,-8]){
+    const left=mid+dx
+    if(Math.max(Math.abs(left-l.x),Math.abs(left+gap-r.x))>30)continue
+    const top=above(left,a.y,48,gap+34,26,15,fixed,w,70,null,true)
+    if(!top||b.y-top.y>70)continue
+    return [[l,left,top],[r,left+gap,top],[c,center,bottom]].map(([bar,center,row])=>({
+      bar,center,beside:true,row:{...row,left:center-49,right:center+35}
+    }))
+  }
+}
+
 // Run after anchoring and before recording touch targets. Names can
 // be offset beside a team message, so account for both edges.
 export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
@@ -124,6 +161,17 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     !lifts?.some(l=>!pair.includes(l.bar))){
     const sideBySide=pairedLifts(pair,obstacles(),w)
     if(sideBySide)lifts=sideBySide
+  }
+  if(heroes.length>=4){
+    const main=heroes.find(a=>a.primary)
+    if(main){
+      const group=heroes.filter(b=>b.plainEnemy&&!b.underPortrait&&b.u.hp>0&&b.y>0&&b.y<h&&
+        b.u.team!==main.u.team&&Math.abs(b.x-main.x)<72&&Math.abs(b.y-main.y)<44)
+      if(group.length===3&&!lifts?.some(l=>!group.includes(l.bar))&&
+        group.filter(b=>framesOverlap(b,main)).length>=2){
+        lifts=threeLifts(group,obstacles(),w,h)??lifts
+      }
+    }
   }
   if(lifts){
     // Give the tapped enemy the same row even if its selection now

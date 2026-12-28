@@ -558,3 +558,56 @@ test('an obstructed stack preserves the original camp row and the full ally bar'
     assert.equal(camp.bounds.bottom,199,mode)
   }
 })
+
+function closeArc(width,lock,names,block){
+  const {self,enemy,draw}=fight(width)
+  // Practice Arc in portrait and short landscape, including the
+  // shop edge and the front of the highest hero's model.
+  const small=width===320
+  const size=small?70:82
+  Object.assign(self,{x:width/2,y:small?210:107,width:size})
+  const anchors=small?[[164,180],[198,198],[200,218]]:[[375,72],[414,92],[417,117]]
+  const foes=anchors.map(([x,y])=>({...enemy,x,y,width:size,u:{...enemy.u}}))
+  foes[0].body=small?{left:156,right:173,top:197,bottom:220}:{left:366,right:385,top:90,bottom:117}
+  const hud=small?[{left:52,right:92,top:103,bottom:141}]:[]
+  const wall={left:50,right:270,top:60,bottom:160}
+  if(block==='hud')hud.push(wall)
+  if(block==='body')self.body=wall
+  if(block==='status')foes[1].u.stun=62
+  if(block==='timer')foes[0].timer={height:9}
+  if(block==='separate')foes[0].y-=10
+  if(block==='narrow')foes[1].x=170
+  if(lock!=null)Object.assign(foes[lock],{barLock:true,selection:'Battle_bgHp_Select2'})
+  const placed=draw({bars:[self,...foes],units:[],names,hud})
+  assert.ok(!self.compact)
+  return {foes,anchors,blocks:[...placed,...hud,foes[0].body]}
+}
+
+test('a close arc leaves all three HP strips, dials and lock captions clear at stable tap positions',()=>{
+  for(const width of [320,740]){
+    let first
+    for(const names of ['off','all'])for(const lock of [null,0,1,2]){
+      const {foes,anchors,blocks}=closeArc(width,lock,names)
+      const layout=foes.map((b,i)=>{
+        assert.ok(b.compact?.beside&&b.hideName)
+        assert.ok(Math.abs(b.x-anchors[i][0])<=30)
+        assert.ok(b.y-b.compact.y<=70)
+        assert.ok(b.bounds.top>=2&&b.bounds.top<=b.compact.y-26)
+        assert.ok(b.bounds.right>=b.x+35&&b.bounds.bottom>=b.compact.y+48*.32)
+        for(const box of blocks)if(box!==b.bounds)assert.ok(!overlaps(b.bounds,box))
+        return [b.x,b.compact.y]
+      })
+      assert.equal(layout[0][1],layout[1][1])
+      assert.ok(layout[0][1]<layout[2][1])
+      first??=layout
+      assert.deepEqual(layout,first)
+    }
+  }
+})
+
+test('a close arc needs two clear rows, overlapping frames, simple strips and distinct anchors',()=>{
+  for(const mode of ['hud','body','status','timer','separate','narrow']){
+    const {foes}=closeArc(320,null,'all',mode)
+    assert.ok(!foes.some(b=>b.compact?.beside),mode)
+  }
+})
