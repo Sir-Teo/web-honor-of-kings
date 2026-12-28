@@ -95,6 +95,8 @@ export function scatter(g,u){
   return true
 }
 
+export const fearDuration=(foe,at)=>.5*controlDuration(foe,at)
+
 function dread(g,u,volley,radius){
   g.effect('ring',u,u,'#ffda83',.6,burst.dread).scatter=true
   for(const foe of g.enemies(u,radius)){
@@ -103,7 +105,7 @@ function dread(g,u,volley,radius){
     if(foe.hero)refreshGear(foe)
     const x=foe.x-u.x,y=foe.y-u.y,d=Math.hypot(x,y)
     foe.fleeDir=d?{x:x/d,y:y/d}:volley.direction
-    foe.fearUntil=g.time+.5*controlDuration(foe,g.time)
+    foe.fearUntil=g.time+fearDuration(foe,g.time)
     disable(g,u,foe,foe.fearUntil,'stun',volley)
   }
 }

@@ -2450,7 +2450,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const strikeGuide=player.hero.id===166?chargeStrikeGuide(game,hidden):undefined
     const strikeTimer=player.hero.id===166?chargeStrikeTimer(game,hidden,strikeGuide):undefined
     const iceAim=!impact&&player.hero.id===152?iceGuide(game,hidden,blastPlan):undefined
-    const blastAim=!impact?mechAim??volleyGuide(game,hidden)??blastGuide(game,hidden,blastPlan,flashPoint):undefined
+    const blastAim=!impact?mechAim??volleyGuide(game,hidden,flashPoint)??blastGuide(game,hidden,blastPlan,flashPoint):undefined
     const spinAim=blastAim?.plan.spec===hurricaneHammer?blastAim:smashPlan?undefined:mechAim
     const ram=!impact&&player.hero.id===105?ramGuide(game,hidden):undefined
     const tremor=!impact&&player.hero.id===105?tremorGuide(game,hidden,jumpPlan,flashPoint):undefined
@@ -2765,11 +2765,26 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       spec===shape(player.hero,3,'cleanse')&&!game.replay&&canUseCommon(game,player)?purifyBlast(game,player):null
     const finishers=executeAim??(smiteAim?.target.hero?[smiteAim]:null)
     const finish=finishers&&finishGuide(game,finishers)
+    const dread=blastAim?.plan.spec===burst&&blastAim.plan
     if(aim&&!game.input.cancel&&game.input.shape===burst){
       ctx.save()
       ctx.globalAlpha=.65
-      drawAim(ctx,screen(player),s,aspect,burst,aim,player)
+      drawAim(ctx,screen(dread?.center??player),s,aspect,burst,aim,player)
       ctx.restore()
+    }
+    if(dread){
+      const [x,y]=screen(dread.center)
+      if(Math.hypot(dread.center.x-player.x,dread.center.y-player.y)>.05){
+        const [px,py]=screen(player)
+        ctx.save()
+        ctx.setLineDash([4,4])
+        ctx.strokeStyle='#ffda72'
+        ctx.lineWidth=2
+        ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(x,y);ctx.stroke()
+        ctx.restore()
+        ring(x,y,.25*s,'#ffda72',2)
+      }
+      if(!aim||spec!==burst)ring(x,y,burst.dread*s,'#ffda72',2)
     }
     const markStride=(v,p,inside)=>drawStride(ctx,screen,s,v,p,inside)
     const notes=notePreview(game,flashPoint,e=>hidden.has(e))

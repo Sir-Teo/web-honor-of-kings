@@ -24,7 +24,7 @@ async function check(browser,width,height,name){
     const c=CanvasRenderingContext2D.prototype,{fillText}=c
     window.labels=[]
     c.fillText=function(text,x,y,...args){
-      if(volley?/^\d+ hits? · /.test(text):blessing?/^(−\d+ HP|\d+ shield)$/.test(text):/^(Center|Rim|Reveal|Launch|Pulse|(?:.+ · )?(?:Edge|Inner)) · /.test(text)){
+      if(volley?/^(\d+ hits? · |Fear \d)/.test(text):blessing?/^(−\d+ HP|\d+ shield)$/.test(text):/^(Center|Rim|Reveal|Launch|Pulse|(?:.+ · )?(?:Edge|Inner)) · /.test(text)){
         labels.push({text,x,y,color:this.fillStyle,half:this.measureText(text).width/2+5})
       }
       return fillText.call(this,text,x,y,...args)
@@ -114,15 +114,49 @@ async function check(browser,width,height,name){
     assert.equal(parseInt(live.dps),Number(held.hint.match(/−(\d+) HP/)[1]))
     assert.match(live.hint,/Burst · 74 arrows · Next 15 arrows/)
     await snap('live')
-    const burst=await skillGesture(p,p.locator(skill),touch)
-    await burst.down()
+    const center=async(selector,id)=>{
+      const {x,y,width,height}=await p.locator(selector).boundingBox()
+      return {x:x+width/2,y:y+height/2,id}
+    }
+    const send=touch&&await require('./send-touch.cjs')(p)
+    const button=await center(skill,1)
+    if(touch)await send('touchStart',button)
+    else await p.keyboard.down('r')
     const recast=await sample(0)
     assert.doesNotMatch(recast.hint,/Next 15 arrows/)
-    assert.deepEqual(recast.marks,[])
-    await burst.up()
-    assert.equal((await sample(1)).bars,0)
+    assert.match(recast.hint,/Dread in 0\.5s · 1 hero · Arthur · Fear 0\.5s/)
+    assert.deepEqual(recast.marks.map(m=>m.text),['Fear 0.5s'])
+    await snap('burst')
+    if(touch){
+      const stick=await center('#stick',2)
+      await send('touchStart',button,stick)
+      await send('touchMove',button,{...stick,x:stick.x+40})
+    }else await p.keyboard.down('d')
+    const moving=await sample(0)
+    assert.match(moving.hint,/Dread in 0\.5s · 2 heroes · Arthur · Fear 0\.5s · Hou Yi · Fear 0\.5s/)
+    assert.equal(moving.marks.length,2)
+    assert.equal(moving.bars,0)
+    const caption=await p.locator('#status>span').innerText()
+    assert.ok(caption.includes('Dread in 0.5s · 2 heroes'),caption)
+    if(touch)assert.ok(caption.includes('74 arrows\n'),caption)
+    const [a,b]=moving.marks
+    assert.ok(Math.abs(a.x-b.x)>=a.half+b.half||Math.abs(a.y-b.y)>=18)
+    for(const {x,y,half} of moving.marks)assert.ok(x>=half&&x+half<=width&&y>9&&y+9<height)
+    await snap('steer')
+    if(touch)await send('touchEnd',button)
+    else await p.keyboard.up('r')
+    const last=await sample(14)
+    assert.match(last.hint,/Dread in 0\.03s · 2 heroes/)
+    assert.equal(last.bars,0)
+    assert.equal(last.marks.length,2)
+    await snap('windup')
+    const end=await sample(1)
+    if(touch)await send('touchEnd')
+    else await p.keyboard.up('d')
+    assert.deepEqual(end.marks,[])
+    assert.doesNotMatch(end.hint||'',/Dread in/)
     assert.deepEqual(errors,[])
-    console.log(width,height,webgl?'WebGL':'Canvas',held.hint,live.dps)
+    console.log(width,height,webgl?'WebGL':'Canvas',held.hint,live.dps,moving.hint)
     await p.close()
     return
   }

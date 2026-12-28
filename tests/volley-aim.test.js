@@ -3,7 +3,9 @@ import test from 'node:test'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {placeTargets} from '../web/practice.js'
-import {shape} from '../web/aim.js'
+import {indexOf,purchase} from '../web/equipment.js'
+import {flashLanding} from '../web/common.js'
+import {shape,burst} from '../web/aim.js'
 import {requestSkill} from '../web/skill-buffer.js'
 import {volleyGuide} from '../web/volley-aim.js'
 import {tickRate} from '../web/match-clock.js'
@@ -154,6 +156,8 @@ test('Moving through the opening shifts successive launches and Burst retires th
   step(65)
   assert.deepEqual(actual.get(v),predicted)
   assert.ok(requestSkill(g,2))
+  assert.equal(view().plan.spec,burst)
+  step(15)
   assert.equal(view(),undefined)
 })
 
@@ -183,4 +187,170 @@ test('Invalid casts, canceled input, replay, automation and an old life leave no
   cast()
   u.life++
   assert.equal(view(),undefined)
+})
+
+function recast(frames=30){
+  const scene=practice(),{g,u,v,i,cast,step}=scene
+  // Keep the forward shots away from this target unless a test moves it.
+  Object.assign(v,{x:u.x,y:u.y+4})
+  cast()
+  step(frames)
+  Object.assign(i,{shape:burst,preview:u.face})
+  const release=()=>{
+    i.preview=null
+    assert.ok(requestSkill(g,2))
+  }
+  return {...scene,release}
+}
+
+test('Burst follows steering before release, through a buffer and up to the last pre-impact walk',()=>{
+  for(const wait of [0,9]){
+    const {g,u,v,i,step,view,release}=recast()
+    v.y=u.y+5.5
+    assert.equal(view().contacts.has(v),false)
+    i.move={x:0,y:1}
+    u.silence=g.time+wait/tickRate
+    const held=view()
+    assert.equal(held.hint,wait?'Dread in 0.8s · 1 hero':'Dread in 0.5s · 1 hero')
+    assert.equal(held.contacts.get(v).label,'Fear 0.5s')
+    assert.equal(view(new Set([v])).contacts.size,0)
+    const {center,at}=held.plan
+    release()
+    if(wait){
+      assert.equal(i.bufferedSkill.follow,'burst')
+      assert.deepEqual(view().plan.center,center)
+      step(wait)
+    }
+    assert.equal(u.volley,null)
+    for(let n=0;n<14;n++){
+      assert.equal(view().plan.at,at)
+      assert.deepEqual(view().plan.center,center)
+      step(1)
+    }
+    assert.equal(view().hint,'Dread in 0.03s · 1 hero')
+    assert.deepEqual({x:u.x,y:u.y},center)
+    assert.ok(!v.dread)
+    step(1)
+    assert.equal(v.fearUntil,at+.5)
+    assert.equal(v.dread,at+2)
+    assert.equal(view(),undefined)
+  }
+})
+
+test('Dread checks the inclusive edge, spell block, immunity and control resistance on its contact tick',()=>{
+  for(const [state,label] of [[{},'Fear 0.5s'],[{boots:1422},'Fear 0.38s'],
+    [{shroud:1.51},'Shroud'],[{indomitable:1.51},'Indomitable'],[{invulnerable:1.51},'Immune'],
+    [{shroud:1.5,invulnerable:1.5,indomitable:1.5,untargetableUntil:1.5},'Fear 0.5s']]){
+    const {u,v,view,release,step}=recast()
+    if(state.boots){
+      v.gold=5000
+      assert.ok(purchase(v,indexOf(state.boots)))
+    }else Object.assign(v,state)
+    const shroud=v.shroud
+    v.y=u.y+5.01
+    assert.equal(view().contacts.has(v),false)
+    v.y=u.y+5
+    const hit=view().contacts.get(v)
+    assert.equal(hit.label,label)
+    assert.equal(v.shroud,shroud)
+    release()
+    step(15)
+    assert.equal(!!v.dread,!!hit.fear)
+    if(hit.fear)assert.equal(v.fearUntil,hit.at+hit.fear)
+  }
+})
+
+test('An earlier arrow can spend Shroud, but Dread wins a same-tick tie',()=>{
+  for(const [frame,label] of [[1,'Fear 0.5s'],[9,'Fear 0.5s'],[10,'Immune'],[15,'Shroud']]){
+    const {g,v,view,release,step}=recast()
+    v.shroud=3
+    // Put one real forward shot at the requested number of strides from
+    // contact. Keep its live strike callback, damage snapshot and owner.
+    const shot=g.feathers.at(-1)
+    Object.assign(shot,{v:east,x:v.x-1.5-(frame-.5)*28/tickRate,y:v.y,left:20,release:g.time})
+    g.feathers=[shot]
+    const held=view().contacts.get(v)
+    assert.equal(held.label,label)
+    assert.equal(v.shroud,3)
+    release()
+    assert.equal(view().contacts.get(v).label,label)
+    step(15)
+    assert.equal(v.shroud,0)
+    assert.equal(!!v.dread,!!held.fear)
+  }
+})
+
+test('A lethal flight removes its victim from Dread while Destiny can keep a protected victim in range',()=>{
+  for(const saved of [false,true]){
+    const {u,v,view,release,step}=recast()
+    Object.assign(v,{x:u.x+4.9,y:u.y,hp:1})
+    if(saved)v.weapons=new Set([1127])
+    assert.equal(view().contacts.get(v)?.label,saved?'Immune':undefined)
+    release()
+    step(15)
+    assert.ok(!v.dread)
+    assert.equal(!!v.hp,saved)
+  }
+})
+
+test('Flash changes the next Dread center and the guide does not move the caster',()=>{
+  const {g,u,v,i,release,step,view}=recast()
+  u.common='flash'
+  Object.assign(v,{x:u.x+7,y:u.y})
+  release()
+  step(8)
+  assert.equal(view().contacts.has(v),false)
+  const before=u.x,landing=flashLanding(u,east)
+  Object.assign(i,{shape:shape(u.hero,3,'flash'),preview:east})
+  const projected=volleyGuide(g,new Set(),landing)
+  assert.equal(projected.plan.center.x,landing.x)
+  assert.ok(projected.contacts.has(v))
+  assert.equal(u.x,before)
+  i.preview=null
+  assert.ok(g.useCommon(u,east))
+  assert.deepEqual(view().plan.center,projected.plan.center)
+  step(7)
+  assert.ok(v.dread)
+})
+
+test('An unavailable, canceled, expired or stale Burst cannot promise a fear',()=>{
+  const {g,u,v,i,view,step}=recast(29)
+  assert.equal(view(),undefined)
+  step(1)
+  v.untargetableUntil=2
+  assert.equal(view().contacts.size,0)
+  i.cancel=true
+  assert.equal(view(),undefined)
+  i.cancel=false
+  u.silence=g.time+.6
+  assert.equal(view(),undefined)
+  step(126)
+  u.silence=g.time+.2
+  assert.equal(view(),undefined)
+  u.silence=0
+  assert.equal(view().plan.spec,burst)
+  u.life++
+  assert.equal(view(),undefined)
+})
+
+test('Lead Aim follows a visible runner across the edge without reading future movement orders',()=>{
+  for(const sign of [-1,1]){
+    const {g,u,v,step,view,release}=recast()
+    v.y=u.y+5-sign*1.1
+    g.practice.ai=true
+    g.bot=(e,dt)=>{if(e===v)g.walk(e,{x:0,y:sign},dt)}
+    step(4)
+    g.settings.leadAim=false
+    assert.equal(view().contacts.has(v),sign>0)
+    g.settings.leadAim=true
+    const held=view()
+    assert.equal(held.contacts.has(v),sign<0)
+    assert.equal(held.trails[0].inside,sign<0)
+    assert.equal(view(new Set([v])).trails.length,0)
+    release()
+    step(14)
+    assert.ok(Math.abs(v.y-held.trails[0].p.y)<1e-7)
+    step(1)
+    assert.equal(!!v.dread,sign<0)
+  }
 })

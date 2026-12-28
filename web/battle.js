@@ -2899,7 +2899,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const combined=shotHint&&delay&&prompt.queueSlot!=null&&shotHint+'\n'+delay
     const terrain=previewing&&!keyboard&&!prompt?.text&&terrainWarning?.text
     const follow=heldRecast&&heldSkill&&!keyboard&&!prompt?.text&&heldSkill.dataset.recastHint
-    const aimForecast=lostAim||attackAim||combined||delay||terrain||failed||follow||shotHint||itemHint||smiteError||commonHint||(heldSkill?.dataset.block?heldSkill.dataset.aidHint:undefined)
+    const recastHint=follow&&g.input.shape===burst&&shotHint&&follow+'\n'+shotHint
+    const aimForecast=lostAim||attackAim||combined||delay||terrain||failed||recastHint||follow||shotHint||itemHint||smiteError||commonHint||(heldSkill?.dataset.block?heldSkill.dataset.aidHint:undefined)
     const channeling=p.teleport||laneTravel()
     if(recallPrompt){
       const prompt=p.hp&&!p.recall&&!channeling?channelHint('recall'):''
@@ -3033,7 +3034,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const walking=p.hp&&walk&&!notice&&!guideHint?.text
     const caption=notice||guideHint?.text||(walking?walkText:'')
     showCaption(caption,highlight&&caption===highlight?g.controlHighlight:null)
-    status.toggleAttribute('data-shot-queue',!!combined&&caption===combined)
+    status.toggleAttribute('data-shot-queue',!!combined&&caption===combined||!!recastHint&&caption===recastHint)
     status.toggleAttribute('data-attack-aim',!!attackAim&&caption===attackAim)
     if(walking){
       if(status.dataset.walk!==walk.state)status.dataset.walk=walk.state
