@@ -234,6 +234,9 @@ async function propGeometry(key){
 }
 async function prop(key,skin=key){
   const [g,map]=await Promise.all([propGeometry(key),tex(skin)])
+  return propMesh(g,map)
+}
+function propMesh(g,map){
   map.wrapS=map.wrapT=T.RepeatWrapping
   return new T.Mesh(g,new T.MeshBasicMaterial({map,side:T.DoubleSide}))
 }
@@ -261,7 +264,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   const canvas=layer('world'),overlay=layer('overlay')
   const hud=overlay.getContext('2d'),mini=layer('mini').getContext('2d')
   const scene=new BattleScene(),models=new Map(),props={},portraits={}
-  const arrivals=new Map(),loadingPoses=new Map(),armor=[]
+  const arrivals=new Map(),loadingPoses=new Map(),armor=[],armorMaps=[]
   const quality=game.settings.quality
   const hidden=new Set()
   const frames=frameMotion(game,hidden),displayPoint=frames.point
@@ -683,6 +686,38 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       }).catch(console.warn)
     }
   }
+  // The armor panels use the rubble atlas. They can appear even if
+  // the rubble mesh is still loading. Retry only the missing file.
+  async function streamRuin(body,team,skin){
+    const key='ruin'+team
+    const [geometry,map]=await Promise.all([
+      propGeometry(key).catch(error=>{
+        if(disposed)throw error
+        return propGeometry(key)
+      }),
+      tex(skin).catch(error=>{
+        if(disposed)throw error
+        return tex('ruin')
+      }).then(map=>{
+        if(!disposed){
+          map.wrapS=map.wrapT=T.RepeatWrapping
+          armorMaps[team]=map
+          game.onReplayAsset?.()
+        }
+        return map
+      })
+    ])
+    const ruin=propMesh(geometry,map)
+    if(disposed){disposeTree(ruin);return}
+    ruin.name=key
+    ruin.castShadow=shadows
+    body.add(ruin)
+    // Already visible towers are clones of the original template.
+    for(const [unit,model] of models){
+      if(unit.kind==='tower'&&unit.team===team)model.add(ruin.clone())
+    }
+    game.onReplayAsset?.()
+  }
   async function prepareStructure(key,team){
     if(key==='base'+team){
       const mesh=await prop(key)
@@ -694,12 +729,17 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       armor[team]=data
       if(!disposed)game.onReplayAsset?.()
     }).catch(console.warn)
-    const [tower,ruin]=await Promise.all([prop(key),prop('ruin'+team,quality==='high'?'ruin-hd':'ruin')])
+    const skin=quality==='high'?'ruin-hd':'ruin'
+    const [tower,ruin]=await Promise.all([prop(key),renderer?prop('ruin'+team,skin):null])
     if(disposed){disposeTree(tower);disposeTree(ruin);return}
     tower.name=key
-    ruin.name='ruin'+team
-    tower.castShadow=ruin.castShadow=shadows
-    props[key]=new T.Group().add(tower,ruin)
+    tower.castShadow=shadows
+    const body=props[key]=new T.Group().add(tower)
+    if(ruin){
+      ruin.name='ruin'+team
+      ruin.castShadow=shadows
+      body.add(ruin)
+    }else streamRuin(body,team,skin).catch(console.warn)
   }
   // Canvas streams on visibility. WebGL also uses this bounded queue for
   // monsters and later waves. Heroes can walk before their attack clips arrive.
@@ -2097,7 +2137,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         // PVP_16 points the front of each static tower along local +X.
         // Converting Unity Z to the screen's south axis reverses yaw.
         m.rotation.y=-u.yaw
-        poseTower(m,u,t,armor[u.team],reduced.matches)
+        poseTower(m,u,t,armor[u.team],reduced.matches,armorMaps[u.team])
+        // Skip the empty pose so a paused Canvas replay can draw the
+        // late rubble without invalidating a cached static silhouette.
+        if(!m.children[0].visible&&!m.children[1])m.visible=false
       }
       if(u.skin){
         // A delayed strike joins at the live attack fraction. A missing

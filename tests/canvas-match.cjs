@@ -106,7 +106,7 @@ async function main(){
       await p.waitForFunction(()=>paintedAt===41.2)
       assert.ok(await p.evaluate(()=>models.get(tower).children[0].position.y<0))
       await p.evaluate(()=>game.time=42)
-      await p.waitForFunction(()=>paintedAt===42)
+      await p.waitForFunction(()=>paintedAt===42&&painted.has(tower))
       assert.deepEqual(await p.evaluate(()=>models.get(tower).children.map(m=>m.visible)),[false,true])
       await p.evaluate(()=>game.input.camera={x:game.bases[0].x,y:game.bases[0].y})
       await p.waitForFunction(()=>painted.has(game.bases[0]))

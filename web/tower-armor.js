@@ -5,13 +5,13 @@ const duration=clip=>(clip.rows.length-1)/clip.rate
 
 // Each prefab is a single floating panel. Space the panels around the tower
 // footprint, with one facing the camera. Keep them still as the tower aims.
-function attach(body,data){
-  const [tower,ruin]=body.children
+function attach(body,data,map){
+  const [tower]=body.children
   const armor=new Group()
   armor.name='TowerArmor'
   tower.add(armor)
   for(let i=0;i<3;i++){
-    const panel=instantiate(data.nodes,data.parts,ruin.material.map)
+    const panel=instantiate(data.nodes,data.parts,map)
     const angle=Math.PI/2+i*2*Math.PI/3
     panel.rotation.y=angle
     panel.position.set(-.45*Math.cos(angle),0,.45*Math.sin(angle))
@@ -26,16 +26,16 @@ function attach(body,data){
   return armor
 }
 
-export function poseTower(body,d,t,data,reduced){
+export function poseTower(body,d,t,data,reduced,atlas){
   // A seek may jump from mid-collapse straight back to an intact tower.
   const [tower,ruin]=body.children
   const elapsedFall=d.hp?0:Math.max(0,t-(d.destroyedAt??t-.44))
   const fall=Math.min(1,elapsedFall/.44)
   tower.visible=fall<1
-  ruin.visible=!d.hp
+  if(ruin)ruin.visible=!d.hp
   tower.position.y=-5.5*fall*fall
   tower.rotation.z=.28*fall
-  if(!data||d.tier!==3)return
+  if(!data||d.tier!==3||!ruin&&!atlas)return
   const {Born,Idle,Dead}=data.clips
   const falling=!d.shield&&d.shieldLostAt>=d.shieldAt&&t-d.shieldLostAt<duration(Dead)
   let armor=body.armor
@@ -43,7 +43,7 @@ export function poseTower(body,d,t,data,reduced){
     if(armor)armor.visible=false
     return
   }
-  armor??=attach(body,data)
+  armor??=attach(body,data,atlas??ruin.material.map)
   armor.visible=true
   armor.rotation.y=-body.rotation.y
   const age=d.shieldAt==null?duration(Born):Math.max(0,t-d.shieldAt)
