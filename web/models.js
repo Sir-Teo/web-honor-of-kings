@@ -490,7 +490,7 @@ export function wingCast(model,loop,age,clip,elapsed){
 export function hitReaction(model,u,t,reduced){
   const {Hit,Idle,Stun}=model.clips
   const age=t-u.recoilAt
-  if(!Hit||reduced||!(age>=0&&age<.34)||!u.hp||u.stun>t||u.windup||u.monsterStrike)return
+  if(!Hit||!Stun||reduced||!(age>=0&&age<.34)||!u.hp||u.stun>t||u.windup||u.monsterStrike)return
   const base=model.last
   const strength=base==='Idle'?.9:base.startsWith('Run')?.55:base.startsWith('Atk')?.32:0
   if(!strength)return

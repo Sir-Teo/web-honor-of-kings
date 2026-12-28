@@ -171,7 +171,7 @@ import {bindHurt,updateHurt} from './hurt.js'
 import {landing,arenaRadius,souleaterBox} from './lu-bu.js'
 import {actorMarker} from './actor-marker.js'
 import {mobileResolution} from './mobile-resolution.js'
-import {liveWaveSkins,laneClips,laneAction,laneStride,laneAttackFraction} from './waves.js'
+import {liveWaveSkins,formation,laneClips,laneAction,laneStride,laneAttackFraction} from './waves.js'
 import {flashEffects} from './flash-effects.js'
 import {disruptEffects} from './disrupt-effects.js'
 import {pulseVisible} from './healing-effects.js'
@@ -522,12 +522,39 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       if(part.isMesh&&!part.stormEffect&&!part.defeatLayer)part.castShadow=true
     })
   }
+  // Motion failures leave the model cache. Retry just that track and
+  // let paused replays repaint without waiting for the rest of the set.
+  async function streamMotion(model,clips,key,advance){
+    let clip
+    try{clip=await motion(model,key)}
+    catch{
+      if(disposed)return
+      clip=await motion(model,key)
+    }
+    if(disposed)return
+    clips[key]=clip
+    advance?.()
+    game.onReplayAsset?.()
+  }
   async function prepareMinions(id){
     const rig=id==='tempest'?'vanguard':id
+    const names=laneClips(id)
+    // Canvas only needs the movement poses to deploy a wave. Keep
+    // WebGL entry and the Vanguard's one-shot descent fully staged.
+    const staged=!renderer&&rig!=='vanguard'
+    const required=staged?['Idle','Run']:names
     const [make,...entries]=await Promise.all([bodyFactory(id,false,quality!=='eco'),
-      ...laneClips(id).map(async k=>[k,await motion(rig,k)])])
+      ...required.map(async k=>[k,await motion(rig,k)])])
+    if(disposed)return
     const clips=Object.fromEntries(entries)
+    let pending=staged
     pools[id]={free:[],acquire(){
+      // All lanes share one set of clips. Only fetch the combat and
+      // reaction poses when the first member comes into view.
+      if(pending){
+        pending=false
+        for(const name of names)if(!clips[name])streamMotion(rig,clips,name).catch(console.warn)
+      }
       let body=this.free.pop()
       if(!body){
         body=make()
@@ -639,21 +666,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     if(!reactions.length)complete()
     else{
-      // The actor is usable now. Retry only the missing file once and
-      // refresh a paused replay as soon as its pose becomes available.
-      async function reaction({model,clips,a}){
-        let clip
-        try{clip=await motion(model,a)}
-        catch{
-          if(disposed)return
-          clip=await motion(model,a)
-        }
-        if(disposed)return
-        clips[a]=clip
-        advance()
-        game.onReplayAsset?.()
-      }
-      Promise.all(reactions.map(reaction)).then(complete).catch(console.warn)
+      Promise.all(reactions.map(({model,clips,a})=>streamMotion(model,clips,a,advance)))
+        .then(complete).catch(console.warn)
     }
     if(u===game.player&&hasFollowMe(id)&&!reduced.matches){
       for(const name of ['FollowMe',greeting(id)])motion(id,name).then(clip=>{
@@ -690,6 +704,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   // Canvas streams on visibility. WebGL also uses this bounded queue for
   // monsters and later waves. Heroes can walk before their attack clips arrive.
   const reserves=[]
+  // Warm both colors of the opening formation during spare frames.
+  // The side lanes have one of each rig, including the mid-lane pair.
+  if(flat&&!game.replay&&!game.practice){
+    for(const team of [game.player.team,1-game.player.team]){
+      for(const type of formation(game,team,0,game.wave))reserves.push({skin:type+team})
+    }
+  }
   function requestActor(u,lineup){
     const building=u.kind==='tower'||u.kind==='base'
     const key=building?u.kind+u.team:u.skin||u
@@ -1986,7 +2007,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       // defeated unit immediately, independently of the renderer pool.
       if(!u.hp&&m.visible&&defeatVisible(game,u.defeat)&&visible(u)){
         const age=t-u.defeat.at,clip=m.clips.Dead
-        if(age<=(clip.rows.length-1)/clip.rate){
+        if(clip&&age<=(clip.rows.length-1)/clip.rate){
           m.last='Dead'
           m.position.set(u.x,.08,u.y)
           animate(m,clip,age,false,true)
@@ -2079,7 +2100,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         poseTower(m,u,t,armor[u.team],reduced.matches)
       }
       if(u.skin){
-        const name=laneAction(u,t,m.clips),clip=m.clips[name]
+        // A delayed strike joins at the live attack fraction. A missing
+        // stun holds Idle under its normal control indicator.
+        const action=laneAction(u,t,m.clips)
+        const name=m.clips[action]?action:'Idle',clip=m.clips[name]
         if(m.last!==name){m.last=name;m.since=t}
         if(u.squad&&(name==='Run'||name==='Run2')){
           const {seconds,weight,fastSeconds}=laneStride(u,m.clips,ground.runDistance)
@@ -2357,7 +2381,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     poseActors(t,visible)
     // Let visible requests go first. Leave one slot free even if a
     // background download stalls, and keep work off the first draws.
-    while(reserves.length&&!loading&&t>=2&&ending==null){
+    while(reserves.length&&!loading&&t>=2&&ending==null&&(!flat||Number.isFinite(game.wave))){
       const unit=reserves.shift()
       if(!retried.has(unit.skin||unit))requestActor(unit)
     }

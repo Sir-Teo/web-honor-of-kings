@@ -382,6 +382,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Visible terrain pixels, triangle counts, zoom and secondary views on all three quality settings | `node tests/terrain-culling.cjs` |
 | Hero visibility and shadows on lanes, jumps and cliffs | `node tests/lighting.cjs`, `node tests/battle-shadow.cjs` |
 | Compare reused Canvas shadows with fresh depth tests during motion, clipping, fading and camera changes | `node --test tests/battle-shadow.test.js` |
+| Canvas wave deployment, delayed strikes and stuns, clip retry and soldier reuse | `node tests/canvas-wave.cjs` (development server) |
 | Canvas combat, model retry, portraits and fog | `node tests/canvas-match.cjs` |
 | WebGL projectile trail pixels and draw calls | `node tests/effect-passes.cjs` |
 | Canvas sprite blending, texture wrapping, particle colors, clipping, scaled crops and shrinking effects | `node tests/canvas-particles.cjs` |

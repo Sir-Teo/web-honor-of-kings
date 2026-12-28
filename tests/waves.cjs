@@ -23,7 +23,10 @@ async function main(){
             this.wave=241
             window.game=this
           }
-          tick.call(this,dt)
+          // The report fixtures set the next departure themselves. Stop the
+          // live clock once the first ballistas deploy so a slow WebGL draw
+          // cannot advance the report to the following 33-second wave.
+          if(this.time<241)tick.call(this,dt)
         }
       })
       await press('.confirm button')
