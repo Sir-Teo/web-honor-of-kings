@@ -8,13 +8,13 @@ import {sanctuaryReady} from './sanctuary.js'
 // At point-blank range an entire wave may collide on one tick. After
 // a repeat, evaluate identical contacts together. Consume only confirmed
 // hits, one at a time, so a KO still exposes the next blocker immediately.
-function arrowEvent(g,body,mark,hit,scatter){
+function arrowEvent(g,body,mark,hit,scatter,viewer){
   const v=body.target,sequence=body.sequence??=[]
   const repeat=scatter&&v.hero&&mark.hits.at(-1)?.at===hit.at
   if(repeat){
     if(!body.batch?.length||body.batch.at(-1).hit.at!==hit.at){
       const extra=Array.from({length:12},()=>({...hit}))
-      body.batch=projectSequence(g,v,sequence.concat(extra),v,hit.u.team).slice(sequence.length).reverse()
+      body.batch=projectSequence(g,v,sequence.concat(extra),v,viewer).slice(sequence.length).reverse()
     }
     const event=body.batch.pop()
     if(!event)return
@@ -24,14 +24,14 @@ function arrowEvent(g,body,mark,hit,scatter){
   }
   sequence.push(hit)
   mark.hits.push(hit)
-  const events=v.hero?projectSequence(g,v,sequence,v,hit.u.team):farmHits(g,v,sequence)
+  const events=v.hero?projectSequence(g,v,sequence,v,viewer):farmHits(g,v,sequence)
   const event=events.at(-1)
   if(event?.hit===hit)return event
 }
 
 // Resolve on private bodies, in impact order. A defeated blocker no
 // longer intercepts the arrows behind it, even on the same tick.
-export function arrowContact(g,u,body,at,point,power,scatter){
+export function arrowContact(g,u,body,at,point,power,scatter,viewer=u.team){
   const v=body.target
   if(body.saved)return
   const key=scatter?'radial':'mark'
@@ -41,7 +41,7 @@ export function arrowContact(g,u,body,at,point,power,scatter){
   // Forward shots and Dread can spend protection before Burst arrives.
   // Keep one defense timeline but bill damage only to the matching shot.
   const hit={u,at,power,magic:true,spell:true,attackPoint:point}
-  const event=arrowEvent(g,body,mark,hit,scatter)
+  const event=arrowEvent(g,body,mark,hit,scatter,viewer)
   if(!event||event.blocked){
     if(!mark.count)mark.protection??=event?.blocked||'Immune'
     return

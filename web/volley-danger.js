@@ -1,3 +1,8 @@
+import {advanceArrow,releasedArrow} from './garuda.js'
+import {arrowContact} from './volley-impact.js'
+import {marchPreview} from './march-preview.js'
+import {flightSpeed} from './shadow.js'
+import {vanguardSpeed} from './waves.js'
 import {arrowWindow} from './garuda-motion.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {contactOrder} from './projectiles.js'
@@ -11,56 +16,148 @@ function stationaryTick(t,e,along,open,depth,stride,ticks){
   if(n<=ticks&&along>=(n-1)*stride-depth-1e-8&&!(e.untargetableUntil>advanceTime(t,n/tickRate)))return n
 }
 
-// Find the first visible interception without the observer. Reuse that
-// deadline across all walking paths and keep match order on a tied hit.
-function interception(g,u,p,open,close,box,stride,ticks){
-  const {v}=p
-  let earlier=true,stop
+// A soldier can step across a ray or fall to an earlier arrow. Collect
+// the first crossing of each visible body with each released arrow once,
+// then reuse that order for every candidate dodge.
+function crossings(g,u,rays,ticks){
+  const events=[],troops=[]
+  let earlier=true
   for(const e of g.units){
     if(e===u){earlier=false;continue}
-    if(!e.hp||e.team===p.u.team||e.kind==='tower'||e.kind==='base'||e.buff&&e.returning)continue
-    const x=e.x-p.x,y=e.y-p.y,along=x*v.x+y*v.y
-    if(along<open-box.depth-1e-8||along>close+box.depth+1e-8||
-      Math.abs(x*v.y-y*v.x)>box.width+1e-8||g.concealed(e,u.team))continue
-    const n=stationaryTick(g.time,e,along,open,box.depth,stride,ticks)
-    if(!n)continue
-    if(!stop||n<stop.n||n===stop.n&&contactOrder(along,stop.order)<0)
-      stop={n,order:along,earlier}
+    if(!e.hp||e.team===1-u.team||e.kind==='tower'||e.kind==='base'||e.buff&&e.returning)continue
+    const moving=e.kind==='minion'&&e.lane!=null&&(e.speed||e.squad||e.flight)
+    const margin=moving?(e.flight?flightSpeed:Math.max(e.speed||0,vanguardSpeed))*ticks/tickRate:0
+    let troop
+    for(const f of rays){
+      const {p,v,width,front,open,left,speed}=f
+      const x=e.x-p.x,y=e.y-p.y,order=x*v.x+y*v.y
+      if(order<open-front-margin-1e-8||order>left+front+margin+1e-8||
+        Math.abs(x*v.y-y*v.x)>width+margin+1e-8)continue
+      if(g.concealed(e,u.team))break
+      if(moving){
+        if(!troop)troops.push(troop={e,earlier,shots:[]})
+        troop.shots.push({f,copy:{...p}})
+      }else{
+        const n=stationaryTick(g.time,e,order,open,front,speed/tickRate,f.ticks)
+        if(n)events.push({f,n,order,earlier,e})
+      }
+    }
   }
-  return stop
+  if(troops.length){
+    const march=marchPreview(g,troops.map(t=>t.e),u.team,ticks)
+    const frame={units:[]}
+    for(let n=1;n<=ticks;n++){
+      if(n>1)march.step(n-1)
+      frame.time=advanceTime(g.time,n/tickRate)
+      for(const {e,earlier,shots} of troops){
+        if(!shots.length)continue
+        const m=march.copies.get(e)??e
+        frame.units[0]=m
+        let keep=0
+        for(const shot of shots){
+          const {f,copy}=shot
+          if(advanceArrow(frame,copy,1/tickRate)){
+            const order=(m.x-f.p.x)*f.v.x+(m.y-f.p.y)*f.v.y
+            events.push({f,n,order,earlier,e})
+          }else if(n<f.ticks)shots[keep++]=shot
+        }
+        shots.length=keep
+      }
+    }
+  }
+  return events.sort((a,b)=>a.n-b.n||a.f.index-b.f.index||contactOrder(a.order,b.order))
 }
 
-export function arrowFlight(g,u,p,point,dt){
-  if(p.u.team===u.team||p.u.retired||p.life!==p.u.life||p.release>g.time||!inSight(g,p,u.team,u))return
-  // Bots already steer across the entire sustained fan. A scattered
-  // arrow has a fixed bearing and needs its own reaction clock.
-  if(dt!=null&&(!p.scatter||!reacted(g,u,p,dt)))return
-  const {box,open,close}=arrowWindow(p)
-  if(open>close+1e-8)return
-  const {v}=p,{depth,width,speed}=box
-  const x=point.x-p.x,y=point.y-p.y,along=x*v.x+y*v.y,side=y*v.x-x*v.y
-  const stride=speed/tickRate
-  // On the closing boundary a trailing corner can still touch a late
-  // entrant on the next tick if the projectile has travel left.
-  const ticks=Math.min(Math.ceil((p.left-1e-7)/stride),1+Math.floor((close+1e-8)/stride))
-  const margin=8*ticks/tickRate
-  if(Math.abs(side)>width+margin||along<open-depth-margin||along>close+depth+margin)return
-  const stop=interception(g,u,p,open,close,box,stride,ticks)
-  const previous=stop?.n>1?(stop.n-1)*stride:0
-  const end=stop?Math.max(stop.order,previous>=open&&stop.n>1?previous+depth:open-depth):close+depth
-  return {p,v,origin:p,arrow:true,kind:p.scatter?'burst':'volley',width,speed,along,side,open,
-    left:close,front:depth,back:depth,stop,ticks:stop?.n??ticks,end}
+// If the observer intercepted an earlier shot, the body behind them
+// may survive to block the next one. Recompute damage only when a walk
+// changes which crossings precede the observer.
+function coverFor(g,events,viewer){
+  let blocked,ends
+  return (hits,plan)=>{
+    let changed=false
+    const arrivals=new Map()
+    for(const {at,f,route} of hits){
+      if(!f.arrow)continue
+      const n=Math.round((at-g.time)*tickRate)
+      let order=f.along
+      if(route)order=(route.x-f.p.x)*f.v.x+(route.y-f.p.y)*f.v.y
+      else if(plan?.v)order+=Math.min(plan.limit,plan.travel[n])*(plan.v.x*f.v.x+plan.v.y*f.v.y)
+      arrivals.set(f,{n,order})
+    }
+    for(const event of events){
+      const hit=arrivals.get(event.f)
+      const delta=hit&&contactOrder(event.order,hit.order)
+      const before=!hit||event.n<hit.n||event.n===hit.n&&(delta<0||delta===0&&event.earlier)
+      if(event.before!==before){event.before=before;changed=true}
+    }
+    if(changed)resolve()
+    for(const hit of hits)if(ends.has(hit.f))hit.end=ends.get(hit.f)
+    return blocked
+  }
+  function resolve(){
+    blocked=new Set()
+    ends=new Map()
+    const bodies=new Map()
+    for(const {f,e,n,order,before} of events){
+      if(blocked.has(f)||ends.has(f))continue
+      let body=bodies.get(e)
+      if(!body)bodies.set(e,body={target:e,x:e.x,y:e.y,hp:e.hp})
+      if(!body.hp)continue
+      if(!before){
+        // Clip the painted lane behind the observer at surviving cover,
+        // keeping the full reach of any preceding sweep.
+        const previous=(n-1)*f.speed/tickRate
+        ends.set(f,Math.max(order,n>1&&previous>=f.open?previous+f.front:f.open-f.front))
+        continue
+      }
+      blocked.add(f)
+      const {p}=f
+      arrowContact(g,p.u,body,advanceTime(g.time,n/tickRate),p.u,p.damage,p.scatter,viewer)
+    }
+  }
+}
+
+export function arrowFlights(g,u,point,dt,hidden){
+  const rays=[],near=[]
+  let ticks=0
+  for(const p of g.feathers){
+    if(!releasedArrow(p,1-u.team,g.time)||!inSight(g,p,u.team,u)||hidden?.has(p.u))continue
+    // Bots steer across the whole sustained fan. Detached Burst shots
+    // have their own reaction delay.
+    if(dt!=null&&(!p.scatter||!reacted(g,u,p,dt)))continue
+    const {box,open,close}=arrowWindow(p)
+    if(open>close+1e-8)continue
+    const {v}=p,{depth,width,speed}=box
+    const x=point.x-p.x,y=point.y-p.y,along=x*v.x+y*v.y,side=y*v.x-x*v.y
+    const stride=speed/tickRate
+    const count=Math.min(Math.ceil((p.left-1e-7)/stride),1+Math.floor((close+1e-8)/stride))
+    const f={p,v,origin:p,arrow:true,kind:p.scatter?'burst':'volley',width,speed,along,side,open,
+      left:close,front:depth,back:depth,ticks:count,end:close+depth,index:rays.length}
+    rays.push(f)
+    ticks=Math.max(ticks,count)
+    // A shot outside the walking margin can still remove cover.
+    const margin=8*count/tickRate
+    if(Math.abs(side)<=width+margin&&along>=open-depth-margin&&along<=close+depth+margin)near.push(f)
+  }
+  if(near.length){
+    const events=crossings(g,u,rays,ticks)
+    if(events.length){
+      const cover=coverFor(g,events,u.team)
+      for(const f of near)f.cover=cover
+    }
+  }
+  return near
+}
+
+export function blockedArrows(hits,plan){
+  for(const hit of hits)if(hit.f.cover)return hit.f.cover(hits,plan)
 }
 
 export function arrowArrival(g,u,f){
-  const {along,side,width,open,left,front,speed,ticks,stop}=f
+  const {along,side,width,open,left,front,speed,ticks}=f
   if(Math.abs(side)>width+1e-8||along<open-front-1e-8||along>left+front+1e-8)return
   const n=stationaryTick(g.time,u,along,open,front,speed/tickRate,ticks)
   if(!n)return
-  if(n===stop?.n){
-    const order=contactOrder(along,stop.order)
-    if(order>0||order===0&&stop.earlier)return
-  }
   return advanceTime(g.time,n/tickRate)
 }
 
@@ -69,11 +166,15 @@ export function arrowArrival(g,u,f){
 export function dreadProtected(g,u,at,point=u){
   if(u.indomitable>at)return true
   if(!(u.shroud>g.time))return false
+  const hits=[]
+  for(const f of arrowFlights(g,u,point)){
+    const time=arrowArrival(g,u,f)
+    if(time!=null)hits.push({f,at:time})
+  }
+  const blocked=blockedArrows(hits)
   let first=Infinity
-  for(const p of g.feathers){
-    if(p.seen)continue
-    const f=arrowFlight(g,u,p,point)
-    const hit=f&&arrowArrival(g,u,f)
+  for(const {at:hit,f} of hits){
+    if(blocked?.has(f))continue
     if(hit<at&&hit<u.shroud&&hit<first&&!(u.invulnerable>hit))first=hit
   }
   return first===Infinity?u.shroud>at:shroudGuardEnd(first)>at
@@ -85,8 +186,8 @@ export function drawVolley(ctx,screen,s,aspect,shown,landing,kind){
   const group=shown.filter(hit=>hit.f.kind===kind)
   ctx.save()
   ctx.beginPath()
-  for(const {f} of group){
-    const {p,v,open,back,width,end}=f
+  for(const {f,end=f.end} of group){
+    const {p,v,open,back,width}=f
     ctx.save()
     ctx.translate(...screen(p))
     ctx.scale(s,s*aspect)
@@ -96,7 +197,7 @@ export function drawVolley(ctx,screen,s,aspect,shown,landing,kind){
   }
   ctx.fillStyle='#ff754433'
   ctx.fill()
-  const {f}=group[0],{p,v,open,back,width,end,front}=f
+  const {f,end=f.end}=group[0],{p,v,open,back,width,front}=f
   ctx.translate(...screen(p))
   ctx.scale(s,s*aspect)
   ctx.rotate(Math.atan2(v.y,v.x))

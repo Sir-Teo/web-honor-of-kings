@@ -9,7 +9,7 @@ import {visibleField,fieldContact,cudgelContact,nextScan,scanEnd,groundPulse,ins
 import {inSight,visibleWarning} from './vision.js'
 import {spinThreats} from './spin-contacts.js'
 import {mechContacts,clawContact,slamContact} from './liu-shan.js'
-import {oakThreat,projectileImpact} from './piercing-danger.js'
+import {arrowThreats,oakThreat,projectileImpact} from './piercing-danger.js'
 import {defenseMotion} from './homing-arrival.js'
 import {strafeFlight,strafeAt} from './strafe-danger.js'
 import {strafePower} from './luban.js'
@@ -262,9 +262,11 @@ export function skillThreats(g,h,add,groundAt){
   // All rays and rounds use the same pre-movement positions. A
   // radial Burst can release dozens of arrows on a single tick.
   if(g.strafes.length||g.feathers.length)trajectory??=defenseMotion(g,h)
+  let arrows
   if(g.feathers.length)for(const p of g.feathers){
     if(p.hand||p.release>t||p.seen?.has(h)||p.u.team===h.team||hidden.has(p.u))continue
-    const at=projectileImpact(g,h,p,p.seen?'feather':'arrow',trajectory)
+    const at=p.seen?projectileImpact(g,h,p,'feather',trajectory):
+      (arrows??=arrowThreats(g,h,trajectory,hidden)).get(p)
     if(at!=null)hit(p,at-t,p.damage,p.seen?null:2,{magic:true})
   }
   // The vortex drifts after impact. Its pulses follow the field, even

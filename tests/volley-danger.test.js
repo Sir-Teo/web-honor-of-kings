@@ -387,3 +387,89 @@ test('walking into a visible volley can spend the block that would have stopped 
     assert.equal(!!u.dread,cross)
   }
 })
+
+function behindSoldier(burst,hp,x=46,y=50){
+  const sceneWithArrows=scene(10,0,burst)
+  const {g,u,a,step}=sceneWithArrows
+  step(burst?19:32)
+  a.volley=null
+  const soldier=g.add(u.team,'minion',{x,y},hp,0,0)
+  return {...sceneWithArrows,soldier}
+}
+
+test('A defeated soldier exposes the hero to later arrows, even within one Burst tick',()=>{
+  for(const burst of [false,true])for(const [index,hp] of [10,65,120,5000].entries()){
+    const {g,u,step,warning,soldier}=behindSoldier(burst,hp)
+    const all=burst?[54,54,54,56,56,58,58,58]:[36,38,39,41,42]
+    const expected=hp===5000?[]:all.slice(index+1)
+    const positions=g.feathers.map(p=>[p.x,p.y,p.left])
+    assert.deepEqual(ticks(warning()?.hits),expected)
+    assert.deepEqual(ticks(incomingHits(g,u)),expected)
+    const damage=incomingFire(g,u)?.damage??0
+    assert.equal(soldier.hp,hp)
+    assert.deepEqual(g.feathers.map(p=>[p.x,p.y,p.left]),positions)
+    assert.deepEqual(observe(g,u,step,16),expected)
+    assert.ok(Math.abs(u.taken-damage)<1e-6)
+    assert.equal(soldier.hp>0,hp===5000)
+  }
+})
+
+test('A soldier can walk into or out of the strip before a forward or radial sweep',()=>{
+  for(const [burst,x,y,expected] of [
+    [false,46,49.5,[]],[false,48,49,[38,39,41,42]],
+    [true,48,51.5,[54,54,54]],[true,46,51,[56,56,58,58,58]]
+  ]){
+    const {g,u,step,warning,soldier}=behindSoldier(burst,5000,x,y)
+    Object.assign(soldier,{speed:3.5,lane:1,step:5})
+    g.bot=function(e,dt){if(e.kind==='minion')Match.prototype.bot.call(this,e,dt)}
+    assert.deepEqual(ticks(warning()?.hits),expected)
+    assert.deepEqual(ticks(incomingHits(g,u)),expected)
+    assert.deepEqual([soldier.x,soldier.y,soldier.step],[x,y,5])
+    assert.deepEqual(observe(g,u,step,16),expected)
+    assert.notEqual(soldier.x,x)
+  }
+})
+
+test('Walking past cover can save the soldier for a later wave',()=>{
+  const {g,u,step,warning,soldier}=behindSoldier(true,10,50.75)
+  g.input.move=east
+  const hits=warning().hits
+  assert.equal(hits[0].end,6.75)
+  const expected=[55,55,55,57,59,59,59]
+  assert.deepEqual(ticks(hits),expected)
+  assert.deepEqual(ticks(incomingHits(g,u)),expected)
+  assert.deepEqual(observe(g,u,step,6),[55,55,55])
+  assert.equal(soldier.hp,10)
+  assert.deepEqual(observe(g,u,step,6),expected.slice(3))
+  assert.equal(soldier.hp,0)
+})
+
+test('Flash checks the remaining arrows behind broken cover at the actual landing',()=>{
+  for(const direction of [east,{x:0,y:1}]){
+    const {g,u,step,flash,soldier}=behindSoldier(false,10)
+    const result=flash(direction)
+    assert.equal(result.clear,direction!==east)
+    assert.equal(result.label,result.clear?'Clears arrows':'In volley')
+    assert.equal(soldier.hp,10)
+    assert.ok(g.useCommon(u,direction))
+    const actual=observe(g,u,step,18)
+    assert.equal(actual[0],result.clear?undefined:Math.round(result.at*30))
+  }
+})
+
+test('Shroud lasts until Dread only if the soldier intercepts the entire group',()=>{
+  for(const hp of [10,5000]){
+    const {g,u,a,step}=scene(4.9)
+    step(30)
+    const m=g.add(u.team,'minion',{x:48,y:50},hp,0,0)
+    assert.ok(g.cast(u,0)&&g.cast(a,2))
+    const exposed=hp===10
+    assert.equal(!!groundWarning(g),exposed)
+    assert.equal(spellLanding(g,u)?.label,exposed?'In fear radius':undefined)
+    assert.equal(m.hp,hp)
+    step(14)
+    assert.equal(u.shroud===0,exposed)
+    step(1)
+    assert.equal(!!u.dread,exposed)
+  }
+})

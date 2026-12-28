@@ -2,7 +2,7 @@ import {defenseMotion} from './homing-arrival.js'
 import {inSight} from './vision.js'
 import {reacted,dodgeClearance} from './difficulty.js'
 import {featherOrigin,featherSpeed,featherCovers,featherBack,featherDepth} from './garuda.js'
-import {arrowFlight,arrowArrival} from './volley-danger.js'
+import {arrowFlights,arrowArrival,blockedArrows} from './volley-danger.js'
 import {strafeFlights,strafeAt} from './strafe-danger.js'
 import {lockedBrand,brandChoice} from './brand-danger.js'
 import {brandSpeed,bounceRange} from './kaizer-motion.js'
@@ -60,7 +60,6 @@ const names={brand:'Vortex Brand',feather:'Feather',note:'Earworm',sling:'Sling'
 // Read only the visible projectile. A muzzle flash, a draw in progress
 // and the delay before the child bolt appears give away no heading.
 function flight(g,u,p,kind,dt,point){
-  if(kind==='arrow')return arrowFlight(g,u,p,point,dt)
   const oak=kind==='oak',sling=kind==='sling',lapse=kind==='lapse'
   const brand=kind==='brand',feather=kind==='feather',note=kind==='note',unitStop=lapse||kind==='bomb'||note||brand
   if(brand&&(p.x==null||p.target===p.u||p.u.team===u.team||g.concealed(p.u,u.team)))return
@@ -173,6 +172,19 @@ function impact(g,u,f,plan={}){
   if(Math.hypot(x,y)<=f.radius+pad+1e-8)return {f,at,center:f.center,splash:true,route}
 }
 
+export function arrowThreats(g,u,walk,hidden){
+  const point=walk?walk(impactTime(g.time,0)):u
+  const hits=[]
+  for(const f of arrowFlights(g,u,point,undefined,hidden)){
+    const hit=impact(g,u,f,{walk})
+    if(hit)hits.push(hit)
+  }
+  const blocked=blockedArrows(hits)
+  const arrivals=new Map()
+  for(const {f,at} of hits)if(!blocked?.has(f))arrivals.set(f.p,at)
+  return arrivals
+}
+
 // Use the same intercept and expiry ticks for defensive skill prompts.
 // A supplied ground path can be a Flash landing outside the walk margin.
 export function projectileImpact(g,u,p,kind,groundAt){
@@ -215,11 +227,12 @@ function impacts(g,u,flights,plan){
     const hit=impact(g,u,f,plan)
     if(hit)hits.push(hit)
   }
+  const blocked=blockedArrows(hits,plan)
   // Match processes Gao, Kaizer, Garuda, Daji, Cai Yan, Sun Bin, Luban, then Yu on the same tick. Shroud can protect
   // both hits, even when the two projectiles approach from opposite sides.
   let shroud=u.shroud,guard=u.invulnerable
   return hits.sort((a,b)=>a.at-b.at).filter(({at,f})=>{
-    if(guard>at||(f.sling||f.kind==='brand')&&u.immune>at)return false
+    if(blocked?.has(f)||guard>at||(f.sling||f.kind==='brand')&&u.immune>at)return false
     // Keen Feathers is a magical basic attack. Neither a spell block
     // nor physical immunity can absorb it.
     if(f.kind==='feather')return true
@@ -307,8 +320,14 @@ function flightsAt(g,u,point=u,dt){
     const f=flight(g,u,actor.blade,'brand',dt,point)
     if(f)flights.push(f)
   }
+  const arrows=g.feathers.length&&arrowFlights(g,u,point,dt)
+  let index=0
   for(const p of g.feathers)if(!p.hand&&p.release<=g.time+1e-8){
-    const f=flight(g,u,p,p.seen?'feather':'arrow',dt,point)
+    if(!p.seen){
+      if(arrows[index]?.p===p)flights.push(arrows[index++])
+      continue
+    }
+    const f=flight(g,u,p,'feather',dt,point)
     if(f)flights.push(f)
   }
   for(const p of g.dajiShots)if(!p.i){
