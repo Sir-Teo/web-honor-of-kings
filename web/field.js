@@ -131,7 +131,7 @@ import {timeGuide,timeCaption} from './time-guide.js'
 import {timePoint} from './sun-bin.js'
 import {healAim} from './heal-aim.js'
 import {controlTargets,controlCaption} from './area-control.js'
-import {aimMarker,aimMarkers,placeMarkers,paintMarkers} from './aim-marker.js'
+import {markerPosition,aimMarker,aimMarkers,placeMarkers,paintMarkers} from './aim-marker.js'
 import {iceGuide,iceCaption} from './ice-forecast.js'
 import {glowSheet} from './glow-sheet.js'
 import {shieldTotal,dist} from './kits.js'
@@ -898,7 +898,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   if(game.replay)hudElements.push(...root.querySelectorAll(
     '.watchTeam,.watchDeck,.watchScore,.watchClock,.watchFeed,.watchVision,.watchPin,.watchExit,[data-layer=mini]'))
   const aimElements=[...root.querySelectorAll('#cancelCast,#aimInset,#skillWheel')]
-  let wheelBounds,cancelBounds
+  let cancelBounds
   const cancelCast=root.querySelector('#cancelCast')
   let shopRight=0,shopBottom=0,strip,scoreBounds,hudBounds=[],numberBounds=[],numberElements=[],touchButtons=[],barControls=[],aimBounds=[]
   const structureBars=[],heroBars=[],soldierOffsets=new WeakMap()
@@ -932,10 +932,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     enemyHud?.measure(hudBounds)
     // A skill drag reveals Cancel and sometimes a distant aim preview.
     // Measure them on visibility/size changes, never on every draw.
-    wheelBounds=cancelBounds=null
+    cancelBounds=null
     aimBounds=aimElements.filter(el=>!el.hidden).map(el=>{
       const rect=el.getBoundingClientRect()
-      if(el.id==='skillWheel')wheelBounds=rect
       if(el===cancelCast)cancelBounds=rect
       return rect
     })
@@ -1465,7 +1464,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const edge=y+(landingPlan?1.4*s+17:s*aspect+3)
       if(y>py&&edge<h-28)start=Math.max(start,edge)
     }
-    let top=start,exitMarker,spinHint
+    let top=start,exitMarker,spinHint,blocks,startWarnings
     function drawLabel(label,urgent,occupied){
       const ctx=hud
       if(px<0||px>w||py<0||py>h)return
@@ -1478,30 +1477,29 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const extra=urgent&&timer?ctx.measureText(timer).width+6+chip:0
       const margin=(ctx.measureText(label).width+icon+extra)/2+8
       const right=w>h&&py>h*.36?w-Math.min(176,w*.24):w
-      let x=Math.max(margin,Math.min(right-margin,px))
+      const home=Math.max(margin,Math.min(right-margin,px))
+      const height=size+(urgent?8:6),baseline=size+3
       const first=Math.min(h-8,top+size)
-      if(top+size<=h-8||top===start){
-        // A wheel near the bottom edge leaves no row below it. Keep
-        // the warning alongside it, on the side nearest the hero.
-        const wheel=wheelBounds
-        if(wheel&&first+4>wheel.top&&first-size-3<wheel.bottom&&x-margin<wheel.right&&x+margin>wheel.left){
-          const before=wheel.left-margin,after=wheel.right+margin
-          if(before>=margin&&(after>right-margin||x-before<=after-x))x=before
-          else if(after<=right-margin)x=after
-        }
-        // The touch caption can occupy the row under the hero. Slide
-        // the whole stack below it using the cached control rectangles.
-        const left=x-margin,rightEdge=x+margin
-        let bottom=first
-        while(bottom<h-8){
-          const overlaps=b=>left<b.right&&rightEdge>b.left&&bottom+4>b.top&&bottom-size-3<b.bottom
-          const b=exitMarker&&overlaps(exitMarker)?exitMarker:barControls.find(overlaps)
-          if(!b)break
-          bottom=b.bottom+size+4
-        }
-        if(bottom>h-8)bottom=first
-        top=bottom+4
-        occupied.push({left,right:rightEdge,top:bottom-size-2,bottom:bottom+3})
+      const centerY=first-baseline+height/2
+      const find=(taken,above)=>markerPosition(home,centerY,margin,right,h,taken,{above,height,safe:safeField})
+      // Keep the whole warning together, including the shot icon and
+      // damage badge. Look above the crowded row if there's no room below.
+      let box=find(blocks,false)??find(blocks,true)
+      if(!box){
+        // When the field fills, protect controls, the dodge arrow
+        // and earlier warnings before other battlefield overlays.
+        const essential=barControls.concat(occupied.slice(startWarnings))
+        box=find(essential,false)??find(essential,true)
+      }
+      if(!box&&top===start){
+        // Never lose the first alert, even on a very narrow screen.
+        box={left:home-margin,right:home+margin,top:first-baseline,bottom:first-baseline+height}
+      }
+      if(box){
+        const x=box.left+margin,rightEdge=box.right,bottom=box.top+baseline
+        top=Math.max(top+size+4,box.bottom+2)
+        blocks.push(box)
+        occupied.push(box)
         if(urgent){
           const side=icon*pose.scale,pad=(icon-side)/2
           bar(ctx,'Battle_Hatred',x-margin+7+pad+pose.dx,bottom-size-1+pad+pose.dy,side,side)
@@ -1911,13 +1909,22 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     return (occupied,risk,bars)=>{
       // Wait for this frame's projected bodies and health bars. Try
       // each threat in priority order until its direction fits.
-      if(exits.length){
-        const blocks=occupied.concat(barControls)
+      startWarnings=occupied.length
+      if(exits.length||labels.length||risk||incoming){
+        blocks=occupied.concat(barControls)
+        const bodyStart=blocks.length
         for(const b of bars)if(b.body)blocks.push(b.body)
         for(const exit of exits){
           exitMarker=drawExitMarker(px,py,exit,blocks)
           if(exitMarker){occupied.push(exitMarker);break}
         }
+        // The spine bounds stop above the feet. Extend only the
+        // text exclusion area, keeping the dodge cue close to the hero.
+        for(let i=bodyStart;i<blocks.length;i++){
+          const b=blocks[i]
+          blocks[i]={left:b.left,right:b.right,top:b.top,bottom:b.bottom+s*.8}
+        }
+        if(exitMarker)blocks.push(exitMarker)
       }
       if(timed&&(incoming||tower?.d)&&(px<0||px>w||py<0||py>h)){
         const box=drawRemoteFire(hud,px,py,safeField,barControls,occupied,flight,tower,t)

@@ -20,6 +20,11 @@ async function run(browser,width,height,mode='volley'){
     }
     c.fillText=function(label,...args){
       if(/^(Volley|Burst|In volley|In Burst|Clears arrows)/.test(label))window.guides?.push(label)
+      if(/^Volley ×/.test(label)){
+        const [x,y]=args,m=this.measureText(label)
+        window.warning={left:x-m.actualBoundingBoxLeft-2,right:x+m.actualBoundingBoxRight+2,
+          top:y-m.actualBoundingBoxAscent-2,bottom:y+m.actualBoundingBoxDescent+2}
+      }
       return fillText.call(this,label,...args)
     }
     let seed=83
@@ -27,7 +32,8 @@ async function run(browser,width,height,mode='volley'){
   })
   if(sprint)await p.route('**/field.js',async route=>{
     const response=await route.fetch()
-    const body=(await response.text()).replace('for(const exit of exits){',`
+    const body=(await response.text()).replace('const exitArrow=new Image()',
+      'const exitArrow=window.testArrow=new Image()').replace('for(const exit of exits){',`
       const rect=({left,right,top,bottom})=>({left,right,top,bottom})
       window.layout={px,py,blocks:blocks.map(rect),safe:rect(safeField),
         hero:rect(bars.find(b=>b.u===player).body)}
@@ -81,11 +87,13 @@ async function run(browser,width,height,mode='volley'){
   await press('.practicePicker .gold')
   await p.waitForFunction(()=>!!window.draw)
   await p.waitForLoadState('networkidle')
+  if(sprint)await p.evaluate(()=>testArrow.decode())
 
   const step=n=>p.evaluate(async n=>{
     await new Promise(requestAnimationFrame)
     window.guides=[]
     window.tips=[]
+    window.warning=null
     draw(n)
     return {labels:[...new Set(guides)],hp:window.soldier?.hp,hits}
   },n)
@@ -103,7 +111,7 @@ async function run(browser,width,height,mode='volley'){
     const aimed=await step(0)
     assert.deepEqual(aimed.labels,['Volley ×5 · 0.13s'])
     const {tips,layout}=await p.evaluate(()=>({tips,layout}))
-    assert.equal(tips.length,2)
+    assert.equal(tips.length,2,JSON.stringify({width,height,layout}))
     assert.deepEqual(tips[0],tips[1])
     const {x,y,r,dx,dy}=tips[0],{px,py,blocks,safe,hero}=layout
     assert.ok(dy<0&&y+r<hero.top)
@@ -112,6 +120,16 @@ async function run(browser,width,height,mode='volley'){
     for(const box of blocks)assert.ok(x+r<=box.left||x-r>=box.right||y+r<=box.top||y-r>=box.bottom,
       JSON.stringify({x,y,r,box}))
     if(process.env.CAPTURE)await p.screenshot({path:'.work/volley-sprint-'+width+'.png'})
+    // Move the shooter under the timer after release. The warning
+    // must clear the visible model without changing the five hits.
+    await p.evaluate(()=>{Object.assign(game.heroes[1],{x:50,y:53})})
+    assert.deepEqual(await step(0),aimed)
+    const crowded=await p.evaluate(()=>({warning,blocks:layout.blocks}))
+    const row=crowded.warning
+    assert.ok(row&&row.left>=safe.left&&row.right<=safe.right&&row.top>=safe.top&&row.bottom<=safe.bottom)
+    for(const b of crowded.blocks)assert.ok(row.left>=b.right||row.right<=b.left||row.top>=b.bottom||row.bottom<=b.top,
+      JSON.stringify({row,b}))
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/volley-crowded-'+width+'.png'})
     const first=await step(4)
     assert.deepEqual(first.hits,[36])
     assert.deepEqual(first.labels,['Volley ×4 · 0.07s'])

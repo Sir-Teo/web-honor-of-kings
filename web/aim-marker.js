@@ -1,19 +1,22 @@
 // Stay close to the foot of the model, including when its portrait
 // occupies that spot on a narrow screen. Use the existing HUD measurements.
-function markerPosition(x,y,half,w,h,taken,above=false){
+export function markerPosition(x,y,half,w,h,taken,{above=false,height=18,safe}={}){
   // Check just beyond control edges. If the lower rows fill up, a
   // second pass can use the space above a crowded group.
   // Find the nearest free gap on each of those rows, including gaps
   // narrower than the usual spacing between portrait buttons.
-  const pad=half+2,start=Math.max(11,Math.round(y)),limit=90
+  const pad=half+2,dy=height/2+2,limit=90
+  const x0=(safe?.left??0)+pad,x1=Math.min(w,safe?.right??w)-pad
+  const y0=(safe?.top??0)+dy,y1=Math.min(h,safe?.bottom??h)-dy
+  const start=Math.max(y0,Math.round(y))
   const low=above?start-limit:start,high=above?start:start+limit
-  const nearby=taken.filter(b=>b.bottom>low-11&&b.top<high+11).sort((a,b)=>a.left-b.left)
+  const nearby=taken.filter(b=>b.bottom>low-dy&&b.top<high+dy).sort((a,b)=>a.left-b.left)
   let pos,best=limit
-  const rows=above?[Math.min(h-11,start),...nearby.map(b=>Math.floor(b.top-11))]:
-    [start,...nearby.map(b=>Math.ceil(b.bottom+11))]
+  const rows=above?[Math.min(y1,start),...nearby.map(b=>Math.floor(b.top-dy))]:
+    [start,...nearby.map(b=>Math.ceil(b.bottom+dy))]
   for(const cy of rows){
-    if(cy<11||cy>h-11||Math.abs(cy-start)>=best)continue
-    let left=pad
+    if(cy<y0||cy>y1||Math.abs(cy-start)>=best)continue
+    let left=x0
     function gap(right){
       if(left>right)return
       const cx=Math.min(right,Math.max(left,Math.round(x)))
@@ -21,17 +24,16 @@ function markerPosition(x,y,half,w,h,taken,above=false){
       if(cost<best){best=cost;pos={cx,cy}}
     }
     for(const b of nearby){
-      if(cy-11>=b.bottom||cy+11<=b.top)continue
-      gap(Math.min(w-pad,Math.floor(b.left-pad)))
+      if(cy-dy>=b.bottom||cy+dy<=b.top)continue
+      gap(Math.min(x1,Math.floor(b.left-pad)))
       left=Math.max(left,Math.ceil(b.right+pad))
     }
-    gap(w-pad)
+    gap(x1)
     if(!best)break
   }
   if(pos){
     const {cx,cy}=pos
-    taken.push({left:cx-half,right:cx+half,top:cy-9,bottom:cy+9})
-    return pos
+    return {left:cx-half,right:cx+half,top:cy-height/2,bottom:cy+height/2}
   }
 }
 
@@ -60,9 +62,10 @@ export function aimMarker(hud,x,top,text,color,w,h,taken){
 
 function leader(hud,x,top,text,color,w,h,taken,alternate=false){
   const half=Math.max(9,Math.ceil(hud.measureText(text).width/2)+5)
-  const pos=markerPosition(x,top,half,w,h,taken)||alternate&&markerPosition(x,top,half,w,h,taken,true)
+  const pos=markerPosition(x,top,half,w,h,taken)||alternate&&markerPosition(x,top,half,w,h,taken,{above:true})
   if(!pos)return
-  const {cx,cy}=pos
+  taken.push(pos)
+  const cx=pos.left+half,cy=pos.top+9
   if(Math.hypot(cx-x,cy-top)>12){
     hud.beginPath()
     hud.moveTo(x,top-3)

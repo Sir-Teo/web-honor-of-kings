@@ -7,7 +7,7 @@ import {placeTargets} from '../web/practice.js'
 import {piercingTrace,piercingPreview} from '../web/piercing-aim.js'
 import {piercingForecast} from '../web/shot-forecast.js'
 import {flashLine} from '../web/flash-combo.js'
-import {aimMarkers} from '../web/aim-marker.js'
+import {aimMarkers,markerPosition} from '../web/aim-marker.js'
 
 const hero=id=>heroes.find(h=>h.id===id)
 const east={x:1,y:0}
@@ -357,4 +357,28 @@ test('Smart Flash steers Oak Bolt past a crossing soldier only with an unlocked 
     assert.equal(Math.sign(plan.v.y),y===48?-1:1)
     commit(plan)
   }
+})
+
+test('stacked warnings clear the hero and the skill wheel inside the safe area',()=>{
+  const safe={left:12,right:420,top:10,bottom:240}
+  const hero={left:196,right:224,top:121,bottom:164}
+  const wheel={left:302,right:420,top:173,bottom:240}
+  const taken=[hero,wheel]
+  const shot=markerPosition(210,142,87,440,260,taken,{height:24,safe})
+  assert.deepEqual(shot,{left:123,right:297,top:166,bottom:190})
+  taken.push(shot)
+  const next=markerPosition(237,189,70,440,260,taken,{height:18,safe})
+  assert.ok(next.left>=safe.left&&next.right<=wheel.left-2&&next.top>=shot.bottom+2)
+  assert.deepEqual(taken,[hero,wheel,shot])
+  const edge=markerPosition(0,0,40,440,260,taken,{height:18,safe})
+  assert.equal(edge.left,safe.left+2)
+  assert.equal(edge.top,safe.top+2)
+})
+
+test('a countdown can move above a full lower row while reserving its complete height',()=>{
+  const controls=[{left:0,right:320,top:435,bottom:568}]
+  const find=above=>markerPosition(160,463,89,320,568,controls,{above,height:22})
+  assert.equal(find(false),undefined)
+  assert.deepEqual(find(true),{left:71,right:249,top:411,bottom:433})
+  assert.equal(markerPosition(160,463,160,320,568,controls,{above:true}),undefined)
 })
