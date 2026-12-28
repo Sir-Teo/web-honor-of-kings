@@ -44,7 +44,7 @@ import {comboContact,updateTiming} from './combo-timing.js'
 import {defenseMultiplier} from './mitigation.js'
 import {recastMode,recastOpening} from './recast.js'
 import {difficulty,manualHero,needsRetreat} from './difficulty.js'
-import {directionalDash,strikeOrigin,thunderOrigin,yingOrigin} from './dash.js'
+import {directionalDash,gaoOrigin,thunderOrigin,yingOrigin} from './dash.js'
 import {tapThunder} from './thunder-assist.js'
 import {tapCloud} from './cloud-assist.js'
 import {tapMoon} from './moon-assist.js'
@@ -1810,7 +1810,7 @@ export class Match{
     const cloud=u===human&&id===538&&i===1
     const thunder=u===human&&id===537&&!i
     const origin=thunder&&(!aim||portrait)?thunderOrigin(this,u,previewWait(this,i)):
-      u===human&&id===153&&i===2&&(!aim||portrait)?strikeOrigin(this,u,previewWait(this,i)):
+      u===human&&id===153&&i>0&&(!aim||portrait)?gaoOrigin(this,u,i,previewWait(this,i)):
       (moon||cloud||star)&&!aim&&!portrait?yingOrigin(this,u,i,previewWait(this,i)):
       u===human&&groundCast(id,i)?blastOrigin(this,i):castOrigin(u,i,t)??u
     // Both sources are already validated. Hiding portrait buttons must
@@ -1891,7 +1891,7 @@ export class Match{
       (this.settings.leadAim||this.settings.groupAim&&!lockedAim)){
       aim=tapTime(this,u,i,target,aim||dir(u,target),lockedAim,queued)
     }else if(sling&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&this.settings.leadAim){
-      aim=tapSling(this,u,target,aim||strikeFacing(u,dir(origin,target)))
+      aim=tapSling(this,u,target,aim||strikeFacing(u,dir(origin,target)),origin)
     }else if(id===110&&i===2&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&
       (this.settings.leadAim||!lockedAim&&this.settings.groupAim)){
       aim=tapVolley(this,u,target,aim||dir(origin,target),{queued,locked:lockedAim})

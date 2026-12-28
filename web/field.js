@@ -3009,14 +3009,33 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       if(reach>0)drawAim(ctx,screen(origin),s,aspect,{...(shotGuide?.shape??spec),reach},direction,origin)
     }
     if(ending==null&&marker)enemyHud?.drawLink(hud,hudPoint,marker.target,hidden,w,h,s)
-    // Leave the cancel target under the thumb. Fade only its fill if
-    // it covers a visible opponent, without measuring during a drag.
-    if(cancelCast&&!cancelCast.hidden)cancelCast.classList.toggle('overEnemy',!!cancelBounds&&game.heroes.some(v=>{
-      if(v.team===player.team||!v.hp||v.retired||hidden.has(v))return false
-      const [x,y]=screen(v)
-      const r=cancelBounds.width/2
-      return Math.hypot(x-cancelBounds.left-r,y-s*.6-cancelBounds.top-r)<r+s
-    }))
+    const sling=player.hero.id===153?slingPreview(game,flashPoint,e=>hidden.has(e)):undefined
+    const throwPoint=sling?.planned&&dist(sling.origin,player)>.1&&sling.origin
+    if(throwPoint){
+      const end=screen(throwPoint)
+      ctx.save()
+      ctx.beginPath()
+      ctx.moveTo(...screen(player))
+      ctx.lineTo(...end)
+      ctx.setLineDash([5,4])
+      ctx.strokeStyle='#142034b0';ctx.lineWidth=4;ctx.stroke()
+      ctx.strokeStyle='#9defff';ctx.lineWidth=2;ctx.stroke()
+      ctx.setLineDash([])
+      ring(...end,s*.65,'#142034b0',4)
+      ring(...end,s*.65,'#9defff',2)
+      ctx.restore()
+    }
+    // Keep the cancel target under the thumb while revealing an
+    // opponent or the future throw point underneath its fill.
+    if(cancelCast&&!cancelCast.hidden){
+      const covers=(v,offset)=>{
+        const [x,y]=screen(v),r=cancelBounds.width/2
+        return Math.hypot(x-cancelBounds.left-r,y-offset-cancelBounds.top-r)<r+s
+      }
+      cancelCast.classList.toggle('overEnemy',!!cancelBounds&&(
+        throwPoint&&covers(throwPoint,0)||game.heroes.some(v=>
+          v.team!==player.team&&v.hp&&!v.retired&&!hidden.has(v)&&covers(v,s*.6))))
+    }
     const bars=[],otherBars=[]
     let crowdedCrystal
     const peek=game.input.camera?.hero?game.input.camera:null
@@ -4027,7 +4046,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         hud.restore()
       }
     }
-    const pierce=player.hero.id===153?slingPreview(game,flashPoint,e=>hidden.has(e)):
+    const pierce=player.hero.id===153?sling:
       piercingPreview(game,blink,e=>hidden.has(e))
     if((blink&&!flame&&!shotGuide)||pierce?.draw){
       ctx.globalAlpha=.5
@@ -4216,7 +4235,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         }
       }
       // A buffered dash can begin at the landing of the current move.
-      const launch=moon?.plan.held&&moon.plan.origin||charge?.origin||whirl?.origin||brand?.origin||(player.hero.id===153||player.hero.id===537||player.hero.id===167||player.hero.id===538)&&path?.origin||player
+      const launch=sling?.planned&&sling.origin||moon?.plan.held&&moon.plan.origin||charge?.origin||whirl?.origin||brand?.origin||(player.hero.id===153||player.hero.id===537||player.hero.id===167||player.hero.id===538)&&path?.origin||player
       if(path){
         if(launch!==player&&dist(launch,player)>.1)ring(...screen(launch),s*.65,'#9defff',2)
         const length=Math.hypot(path.end.x-launch.x,path.end.y-launch.y)
@@ -4379,6 +4398,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         groundLabel(ally,'Blast','#ffab98',1.35*s)
       }
     }
+    let slingHint
     const ice=iceAim&&[...iceAim.contacts,...iceAim.wave.values()]
     if(pierce)for(const {target,p,inside} of pierce.trails)markStride(target,p,inside)
     if(pierce||ice?.length||clock?.center||blastAim?.contacts.size||blastAim?.shieldLabel||sweepAim?.contacts.size||tempest||whirl||magma?.contacts.length||tremor?.contacts.length||advance?.target){
@@ -4449,8 +4469,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         const [x,y]=hudPoint(e)
         if(x<0||x>w||y<0||y>h)continue
         const hit=piercingForecast(game,player,contact)
+        const text=piercingCaption(contact,hit,t)
+        if(contact.sling)slingHint=e.hero.name+' · '+text
         reserve(x,y)
-        labels.push({x,y,text:piercingCaption(contact,hit,t),color:hit.lethal?'#ffab98':color})
+        labels.push({x,y,text,color:hit.lethal?'#ffab98':color})
       }
       if(blastAim?.shieldLabel){
         const [x,y]=hudPoint(player)
@@ -4520,7 +4542,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     return {healing,healingAim,smiteAim,smiteIdle,timing,finish,pursuit,flashGuide:flashPoint&&landingPlan,
       tremorHint:tremor?.description,tremorFlash:flashPoint?tremor?.description:undefined,
-      blastButton:globalHint?(shotGuide.rocket?1:2):iceAim?.slot??mechAim?.plan.slot??spinAim?.plan.slot??blastAim?.plan.slot,blastHint:globalHint??iceAim?.description??blastAim?.description,magmaHint:magma?.description,whirlHint:whirl?.description??(!flashPoint?rotations?.description:undefined),
+      blastButton:slingHint?1:globalHint?(shotGuide.rocket?1:2):iceAim?.slot??mechAim?.plan.slot??spinAim?.plan.slot??blastAim?.plan.slot,blastHint:slingHint??globalHint??iceAim?.description??blastAim?.description,magmaHint:magma?.description,whirlHint:whirl?.description??(!flashPoint?rotations?.description:undefined),
       whirlFlash:flashPoint?rotations?.description:undefined,
       brandHint:brand?.description,strikeGuide:strikeTimer??strikeGuide,moonHint:moon?.description,starHint:starAim?.description,dashHint:moon||starAim?undefined:sweepAim?.description??tempest?.description??advance?.description,
       leapHint:leapHit?.hint,

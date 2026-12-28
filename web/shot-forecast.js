@@ -77,9 +77,24 @@ export function barrageCaption({count,hpLoss,protection,lethal}){
   return count?count+(count===1?' hit':' hits')+' · '+outcome:outcome
 }
 
+// Only a surviving hero can intercept the dagger. A spent Shroud
+// can still guard it briefly. Attribute only the second loss to Sling.
+export function slingFollowup(g,u,v,strike,at,power,attackPoint){
+  if(v.teleportGuards||g.practice?.guard.has(v))return {protection:'Immune'}
+  const dagger={u,at,power,attackPoint,slot:1,spell:true,requiresContact:true}
+  const events=projectSequence(g,v,[strike,dagger])
+  const first=events.find(e=>e.hit===strike)
+  if(first?.hp===0)return curtainReady(v,strike.at)?{protection:'Immune'}:undefined
+  const last=events.find(e=>e.hit===dagger)
+  if(!last)return {protection:'Physical'}
+  if(last.blocked)return {protection:last.blocked}
+  return spellResult(v,at,last.hpLoss,last.hp)
+}
+
 // Only visible contacts feed the overlay. Use the snapshotted power
 // during the draw, even if a purchase changes the next cast's stats.
 export function piercingForecast(g,u,contact){
+  if(contact.followup)return contact.followup
   if(contact.sling&&contact.target.immune>contact.at)return {protection:'Physical'}
   if(contact.magic)return dajiForecast(g,u,contact.target,0,contact)
   return spellForecast(g,u,contact)
@@ -100,7 +115,11 @@ function spellForecast(g,u,contact){
     return {protection:'Immune'}
   if(v.shroud>at)return {protection:'Shroud'}
   if(!magic&&v.immune>at)return {protection:'Physical'}
-  const {hpLoss,health}=projectCast(g,v,[{at,u,power,magic,spell:true}])
+  const {hpLoss,health}=projectCast(g,v,[{at,u,power,magic,spell:true,attackPoint:contact.attackPoint}])
+  return spellResult(v,at,hpLoss,health)
+}
+
+function spellResult(v,at,hpLoss,health){
   if(!hpLoss)return {protection:'Shielded'}
   if(health)return {hpLoss}
   if(curtainReady(v,at))return {protection:'Destiny'}

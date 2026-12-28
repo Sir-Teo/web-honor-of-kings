@@ -7,6 +7,7 @@ import {flashLanding} from '../web/common.js'
 import {slingPreview} from '../web/sling-aim.js'
 import {piercingForecast,piercingCaption} from '../web/shot-forecast.js'
 import {requestSkill} from '../web/skill-buffer.js'
+import {open,travel} from '../web/nav.js'
 
 const east={x:1,y:0},north={x:0,y:-1}
 const ticks=t=>Math.round(30*t)
@@ -194,4 +195,162 @@ test('an airborne Sling shows the last rear contact and resolves a diagonal tie 
   assert.equal(ticks(h.at),9)
   step(1)
   assert.ok(a.dagger&&!b.dagger)
+})
+
+function combo(x=50,y=50,dir=east){
+  const s=scene(),{g,u,a,b,step}=s
+  delete g.playerActions
+  Object.assign(u,{x,y,ranks:[1,1,1],nextShop:100})
+  Object.assign(a,{x:59,y:50,hp:5000,max:5000,nextShop:100})
+  b.x=80
+  g.input.preview=null
+  assert.ok(g.cast(u,2,dir))
+  const end=u.strike.end
+  step(10)
+  function queue(aim=dir,portrait){
+    g.input.preview=null
+    assert.ok(requestSkill(g,1,aim,portrait))
+    return g.input.bufferedSkill
+  }
+  return {...s,end,queue}
+}
+
+test('Sling tracks the Strike landing on taps, locks, portrait casts and manual throws',()=>{
+  for(const mode of ['tap','lock','portrait','drag']){
+    const {u,a,g,hold,preview,queue,step,end}=combo()
+    a.y=51.2
+    const aim=mode==='drag'?east:null,portrait=mode==='portrait'?a:null
+    if(mode==='lock')assert.ok(g.lockHero(a))
+    const {v}=g.resolveCast(u,1,aim,portrait)
+    assert.ok(u.x<50)
+    assert.ok(Math.abs(v.y-(aim?0:1.2/Math.hypot(4,1.2)))<1e-8,mode)
+    hold(v)
+    const hit=preview().contacts[0]
+    assert.equal(hit.target,a)
+    queue(aim,portrait)
+    for(let n=10;n<17;n++){
+      const p=preview()
+      assert.ok(p.draw)
+      assert.equal(p.origin.x,end.x)
+      assert.equal(p.origin.y,end.y)
+      assert.equal(p.contacts[0].at,hit.at)
+      assert.ok(Math.abs(p.v.y-v.y)<1e-8)
+      step(1)
+    }
+    assert.equal(u.x,end.x)
+    assert.equal(preview().contacts[0].at,hit.at)
+    step(ticks(hit.at)-18)
+    assert.ok(!a.dagger)
+    step(1)
+    assert.ok(a.dagger)
+  }
+})
+
+test('Sling counts damage after Strike breaks a shield or removes a blocker',()=>{
+  for(const mode of ['shield','KO','Shroud','Destiny','immune']){
+    const {g,u,a,b,hold,preview,queue,step}=combo()
+    a.x=56
+    b.x=60
+    if(mode==='shield')Object.assign(a,{shield:550,shieldUntil:2})
+    if(mode==='Shroud')a.shroud=2
+    if(mode==='immune')a.immune=18/30
+    if(mode==='Destiny'||mode==='KO')a.hp=10
+    if(mode==='Destiny')a.weapons=new Set([1127])
+    hold()
+    const v=mode==='KO'?b:a
+    const hit=preview().contacts[0]
+    assert.equal(hit.target,v,mode)
+    const expected=piercingForecast(g,u,hit)
+    assert.equal(expected.protection,['Shroud','Destiny'].includes(mode)?'Immune':undefined,mode)
+    assert.ok(!u.strike.seen.size)
+    queue()
+    step(ticks(hit.at)-11)
+    const hp=v.hp
+    assert.equal(preview().contacts[0].target,v)
+    step(1)
+    assert.equal(hp-v.hp,expected.hpLoss??0,mode)
+    assert.equal(!!v.dagger,!expected.protection,mode)
+  }
+})
+
+test('Sling leaves behind a rear target and updates a canceled landing through stun or longer silence',()=>{
+  for(const mode of ['rear','stun','silence','stale','expire','cancel','replaced']){
+    const {g,u,a,queue,step,preview}=combo()
+    a.x=50
+    const order=queue()
+    assert.equal(preview().contacts.length,0)
+    if(mode==='stun')u.stun=15/30
+    if(mode==='silence'){
+      u.silence=21/30
+      g.input.move={x:0,y:1}
+    }
+    if(mode==='stale')order.life--
+    if(mode==='expire')order.until=14/30
+    if(mode==='cancel')g.input.cancel=true
+    if(mode==='replaced')g.input.lock={target:a,life:a.life}
+    if(!['stun','silence','rear'].includes(mode)){
+      assert.equal(preview(),undefined,mode)
+      continue
+    }
+    const p=preview()
+    assert.equal(!!p.contacts.length,mode==='stun')
+    if(mode==='silence')assert.ok(p.origin.y>50)
+    step((mode==='stun'?15:mode==='silence'?21:17)-10)
+    assert.ok(Math.hypot(u.x-p.origin.x,u.y-p.origin.y)<1e-7,mode)
+    step(3)
+    assert.equal(!!a.dagger,mode==='stun')
+  }
+})
+
+test('Sling aims from the landing for a moving runner without redirecting a manual throw',()=>{
+  const {g,u,a,queue,step,preview,hold}=combo()
+  a.x=59.5
+  a.observed={life:a.life,x:a.x,y:a.y,dx:0,dy:1,speed:6,at:g.time}
+  const {v}=g.resolveCast(u,1)
+  assert.ok(v.y>.2)
+  hold(east)
+  assert.equal(preview().contacts.length,0)
+  hold(v)
+  assert.equal(preview().contacts[0].target,a)
+  queue(null)
+  assert.deepEqual(preview().v,v)
+  for(let n=10;n<17;n++){
+    step(1)
+    travel(a,{x:0,y:1},.2)
+    Object.assign(a.observed,{life:a.life,x:a.x,y:a.y,dx:0,dy:1,speed:6,at:g.time})
+  }
+  const hit=preview().contacts[0]
+  assert.equal(hit.target,a)
+  for(let n=17;n<ticks(hit.at);n++){
+    step(1)
+    travel(a,{x:0,y:1},.2)
+  }
+  assert.ok(a.dagger)
+})
+
+if(process.env.SLING_COMBO==='1')test('queued and held throws match the first live contact around walls and rear corners',()=>{
+  let checks=0
+  for(const [x,y] of [[50,50],[43,41],[56,46]])for(let i=0;i<12;i++){
+    const dir={x:Math.cos(i*Math.PI/6),y:Math.sin(i*Math.PI/6)}
+    for(const d of [-1,1,4,8,9.5,10])for(const side of [-1.5,0,1.51]){
+      const {g,a,hold,queue,step,preview,end}=combo(x,y,dir)
+      Object.assign(a,{x:end.x+dir.x*d-dir.y*side,y:end.y+dir.y*d+dir.x*side})
+      if(!open(a.x,a.y))continue
+      const time=()=>preview().contacts.find(c=>c.target===a)?.at
+      hold(dir)
+      const held=time()
+      queue()
+      const queued=time()
+      let actual
+      for(let j=0;j<30;j++){
+        step(1)
+        if(a.dagger){actual=g.time;break}
+      }
+      const name=JSON.stringify({x,y,i,d,side})
+      assert.equal(held,actual,name)
+      assert.equal(queued,actual,name)
+      checks++
+    }
+  }
+  assert.ok(checks>500)
 })

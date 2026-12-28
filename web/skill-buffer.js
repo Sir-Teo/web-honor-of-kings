@@ -142,6 +142,11 @@ export function castOrigin(u,i,t){
   }
   if(i===1&&u.staffDash&&!(u.stun>next)&&
     targetable(u.staffDash.target,next,u.staffDash.targetLife))return u.staffDash.to
+  if(i<2&&u.strike&&u.strike.life===u.life){
+    const dash=u.strike
+    if(u.stun>next)return open(u.x,u.y)?u:dash.safe??dash.start
+    return dash.end
+  }
   if(i<3&&u.lightningDash){
     const dash=u.lightningDash
     if(u.stun>next)return open(u.x,u.y)?u:dash.safe??dash.start

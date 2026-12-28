@@ -852,6 +852,8 @@ Hold or queue **Strike (R)** as Gao to check your landing and tower exposure. In
 
 As Gao Changgong, hold **Sling** to see where the dagger will stop. The gold ring marks the first visible hero in its path. The label counts down to impact and estimates the HP lost on contact. The three-second detonation is separate. A hidden hero can intercept the throw.
 
+During **Strike**, hold **Sling (E)** to aim from the landing point. A dashed line connects Gao to the blue ring where he’ll throw the dagger. Drag to choose a direction or tap to let Gao aim when he lands. Release during the final half second to queue the throw. The timer includes the remaining dash. If Strike defeats the first hero in line, look for the gold ring on the next one. The damage label counts the dagger hit after Strike has spent any shields.
+
 **Lead Aim** uses visible movement to adjust a tap that would miss. Drag to choose the direction yourself. During the 100 ms windup, Flash can shift the launch point while the dagger keeps its direction. After release, Flash leaves the dagger on its original path.
 
 **Sling** reaches 9.5 units along its path. The dagger passes through minions and stops at the first hero it can target, even if that hero blocks the hit. If a teammate is shielding you, check the Flash preview before crossing in front of them. **In Sling** means the dagger can hit you at the landing. **Clears Sling** means you escape it.

@@ -1,6 +1,6 @@
 import {skillDelay} from './skill-buffer.js'
 import {shape} from './aim.js'
-import {strikeOrigin,queuedHeading} from './dash.js'
+import {gaoOrigin,queuedHeading} from './dash.js'
 import {strikeCast,strikeRoute,shadowDamage} from './gao.js'
 import {strikeFrames} from './gao-motion.js'
 import {advanceTime,tickRate} from './match-clock.js'
@@ -26,7 +26,7 @@ export function strikePlan(g){
   let path=held,target=i.castTarget
   if(q){
     if(q.until<at-1e-8)return
-    const origin=strikeOrigin(g,u,wait/tickRate)
+    const origin=gaoOrigin(g,u,2,wait/tickRate)
     const aim=queuedHeading(g,q,origin)
     if(!aim)return
     target=aim.target
@@ -43,10 +43,33 @@ function preceding(g,v,frames,points,hit){
   return burst?[burst]:[]
 }
 
-function hitAt(u,v,{at,area,p},point,dash){
+function hitAt(u,v,{area},point,dash){
+  const {at,point:p}=area
   if(v.untargetableUntil>at||!coversStrike(area,area.origin,area.v,point))return
   const stun=!!slingMark(u,v,at)
   return {u,at,slot:2,source:dash,attackPoint:p,power:dash.power,spell:true,requiresContact:true,stun,sling:stun}
+}
+
+// The landing stays active for three scans after movement ends.
+// Its queued callback retains the original cast and hit history.
+function liveStrike(g,u){
+  return u.strike??g.queue.find(job=>job.u===u&&job.life===u.life&&job.fn.field?.kind==='gao')?.fn.field.strike
+}
+
+// Daggers advance before Strike. A shared tick therefore cannot spend
+// a shield or remove a blocker before the dagger reaches it.
+export function strikeBeforeSling(g,point){
+  const u=g.player,dash=liveStrike(g,u)
+  if(!dash||dash.life!==u.life)return
+  const areas=strikeFrames(g.time,dash,!u.strike)
+  return (v,at)=>{
+    if(dash.seen.has(v))return
+    for(const area of areas){
+      if(area.at>=at)break
+      const hit=hitAt(u,v,{area},point?point(v,area.at):v,dash)
+      if(hit)return hit
+    }
+  }
 }
 
 export function gaoGuide(g,hidden){
@@ -54,10 +77,8 @@ export function gaoGuide(g,hidden){
   const {player:u,input:i,time:t}=g
   const plan=strikePlan(g)
   if(!plan&&(i.preview||i.aiming||i.bufferedSkill))return
-  // Movement ends before the last three scans. The queued field owns
-  // the hit history and its position stays fixed through displacement.
   const tail=!plan&&!u.strike
-  const dash=plan?.dash??u.strike??g.queue.find(job=>job.u===u&&job.life===u.life&&job.fn.field?.kind==='gao')?.fn.field.strike
+  const dash=plan?.dash??liveStrike(g,u)
   if(!dash||dash.life!==u.life)return
   const frames=[]
   for(const area of strikeFrames(t,dash,tail,plan?.wait)){

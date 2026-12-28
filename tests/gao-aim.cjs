@@ -29,7 +29,7 @@ async function run(browser,width,height){
             if(window.badges.some(b=>Math.abs(x-b.x)<half+b.half&&Math.abs(y-b.y)<18))window.occluded=text
             window.badges.push({x,y,half})
           }
-          if(/^(Stun · )?−/.test(text)){
+          if(/^(Sling · |(Stun · )?−)/.test(text)){
             window.labels.push(text)
             const cancel=document.querySelector('#cancelCast').getBoundingClientRect()
             const half=this.measureText(text).width/2+5
@@ -54,7 +54,10 @@ async function run(browser,width,height){
     draw(n)
     const button=document.querySelector('.spell.s2')
     const enemy=game.heroes[5]
+    const sling=document.querySelector('.spell.s1')
     return {labels,occluded:window.occluded,queued:button.hasAttribute('data-queued'),hint:button.getAttribute('aria-description'),
+      slingQueued:sling.hasAttribute('data-queued'),slingHint:sling.getAttribute('aria-description'),
+      faded:document.querySelector('#cancelCast').classList.contains('overEnemy'),
       x:game.player.x,y:game.player.y,end:game.input.dashPath?.end,hp:enemy.hp}
   },n)
   const snap=async name=>{
@@ -105,8 +108,52 @@ async function run(browser,width,height){
   assert.ok(await p.evaluate(()=>game.heroes[5].stun>game.time&&game.heroes[5].dagger.triggered))
   assert.equal((await step(1)).x,held.end.x)
   assert.equal(done.occluded,undefined)
+  // A second Strike leaves the old target behind. Only a throw
+  // measured from the landing can reach this new target.
+  await step(8)
+  await p.evaluate(()=>{
+    const u=game.player,e=game.heroes[5]
+    Object.assign(u,{x:50,y:48,mana:u.maxMana})
+    u.cd[2]=0
+    Object.assign(e,{x:59.5,y:48,stun:0,dagger:null,hp:5000})
+    if(!game.cast(u,2,{x:1,y:0}))throw Error('Strike was unavailable')
+  })
+  await step(6)
+  await step(3)
+  const sling=await skillGesture(p,p.locator('.spell.s1'),touch)
+  await sling.down()
+  await sling.move(48)
+  const aiming=await step(1)
+  assert.ok(aiming.x<50)
+  await snap('sling-hold')
+  assert.equal(aiming.labels.length,1)
+  assert.match(aiming.labels[0],/^Sling · 0\.50s · −\d+ HP$/)
+  await sling.move(-48)
+  assert.deepEqual((await step(1)).labels,[])
+  await sling.move(48)
+  await step(1)
+  await sling.up()
+  const order=await step(1)
+  await snap('sling-queued')
+  assert.ok(order.slingQueued)
+  assert.ok(order.slingHint.includes(order.labels[0]))
+  if(width===320)assert.ok(order.faded)
+  assert.deepEqual(order.labels,[aiming.labels[0].replace('0.50s','0.40s')])
+  const landed=await step(4)
+  assert.equal(landed.x,55)
+  assert.ok(!landed.slingQueued)
+  assert.deepEqual(landed.labels,[aiming.labels[0].replace('0.50s','0.27s')])
+  const before=await step(7)
+  await snap('sling-near')
+  assert.deepEqual(before.labels,[aiming.labels[0].replace('0.50s','0.03s')])
+  const marked=await step(1)
+  assert.deepEqual(aiming.labels,['Sling · 0.50s · −'+Math.round(before.hp-marked.hp)+' HP'])
+  assert.deepEqual(marked.labels,[])
+  assert.doesNotMatch(marked.slingHint??'',/Sling ·/)
+  assert.equal(marked.occluded,undefined)
+  assert.ok(await p.evaluate(()=>!!game.heroes[5].dagger))
   assert.deepEqual(errors,[])
-  console.log(width,height,'Strike hold, miss, queued release, retreat and Sling stun')
+  console.log(width,height,'Strike hold, miss, queued release, retreat, Sling stun and queued dagger')
   await p.close()
 }
 ;(async()=>{

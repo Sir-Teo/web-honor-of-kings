@@ -46,8 +46,13 @@ export function queuedHeading(g,q,origin){
   return {target,dir:length?{x:x/length,y:y/length}:u.face}
 }
 
-export function strikeOrigin(g,u,wait){
-  return wait?steerBefore(g,u,advanceTime(g.time,wait)):u
+// Strike can finish before silence wears off. Only the unused part of
+// the landing tick is available to walk before the buffered throw.
+export function gaoOrigin(g,u,i,wait){
+  const origin=castOrigin(u,i,g.time)??u
+  if(!wait)return origin
+  const resume=u.strike&&origin===u.strike.end?u.strike.finish:g.time
+  return steerBefore(g,u,advanceTime(g.time,wait),resume,origin)
 }
 
 export function thunderOrigin(g,u,wait){
@@ -83,7 +88,7 @@ export function dashGuide(g,u,i,v,manual){
       if(!path.victim)path.distance=vaultReach
       return path
     }
-    case 153:return strikeRoute(strikeOrigin(g,u,u===g.player&&previewWait(g,i)),v)
+    case 153:return strikeRoute(gaoOrigin(g,u,i,u===g.player&&previewWait(g,i)),v)
     case 537:{
       const distance=skillShape(u.hero,i).reach
       const wait=u===g.player&&previewWait(g,i)
