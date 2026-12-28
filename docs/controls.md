@@ -946,6 +946,8 @@ For Luban’s [Air Support](https://hub-game.com/hok/en/heroes/luban-no-7), aim 
 
 While aiming, the dashed circle shows where the first scan will search. After launch it moves to the next scan. Green rings mark visible candidates, including soldiers and monsters. **Scan 2/14 · 3 in range** means the second scan could pick any of those three. The skill button also names the heroes. Turn on **Lead moving targets** to estimate where moving enemies will be when the scan runs. A shell that lands before the scan can slow a runner enough to keep them in the circle. The guide accounts for Shroud, control immunity and slows that wear off during the run. A sudden turn or a newly revealed enemy can change the choices.
 
+For a visible Wukong riding **Nimbus Cloud**, the scan count uses his position at scan time. The bomb and **Blowfish Grenade** previews check his position at impact. The rider can leave the blast before it lands or fly into a circle marked for someone else. Turn on **Lead moving targets** to see his projected path.
+
 Once a shell has a landing point, **Bomb · −415 HP · 25% slow** estimates what will happen to a visible hero inside the blast. The number depends on equipment and defenses. **No damage · 25% slow** means physical immunity stops the damage while the slow still applies. **Shroud** blocks both. The scan count stays visible for the next drop. Aiming another skill gives its preview priority.
 
 Try **Practice → Targets → Triangle** against Arthur. Hold Air Support still to see Arthur in range, then release. The second scan can also reach Hou Yi and Angela. For a longer preview on touch, turn off **Settings → Skills → Hold to show skill details**.

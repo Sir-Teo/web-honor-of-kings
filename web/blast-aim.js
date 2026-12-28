@@ -304,7 +304,7 @@ export function blastGuide(g,hidden,preview,flash){
     const at=scan?scan.at:plan.at
     const point=scan?scan.point:groundPoint(g,v,at-t)
     const inside=scan?at!=null:enemyDistance(u,v,center,radius,at,point)>=0
-    if(point!==v&&(inside||v===i.castTarget||dist(v,center)<=radius))
+    if(point!==v&&(!v.nimbus||g.settings.leadAim)&&(inside||v===i.castTarget||dist(v,center)<=radius))
       trails.push({target:v,p:point,inside})
     if(!inside)continue
     const hit=contact(g,v,plan,point,i.castTarget,at,fan)

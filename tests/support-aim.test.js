@@ -9,6 +9,7 @@ import {blastGuide,blastPreview} from '../web/blast-aim.js'
 import {lubanActions} from '../web/assets/luban-actions.js'
 import {airBomb,airSupport,blowfish} from '../web/projectiles.js'
 import {tickRate} from '../web/match-clock.js'
+import {rideNimbus} from '../web/wukong.js'
 
 const east={x:1,y:0}
 const hero=id=>heroes.find(h=>h.id===id)
@@ -382,4 +383,96 @@ if(process.env.SUPPORT_SWEEP)test('Final Air Support forecasts match damage and 
     }
   }
   assert.ok(hits&&misses)
+})
+
+function startFlight(g,v){
+  v.hero=hero(167)
+  v.recall=g.time+5
+  assert.ok(rideNimbus(v,g.time-.65))
+}
+
+test('a visible Nimbus can cross into scan two from outside ordinary walking reach',()=>{
+  for(const lead of [true,false]){
+    const {g,u,v,step,view,release}=practice()
+    g.settings.leadAim=lead
+    release(east)
+    step(19)
+    const {center}=view()
+    const d=32*10/tickRate,r=Math.hypot(center.x-v.spawn.x,center.y-v.spawn.y)
+    Object.assign(v,{x:center.x+(center.x-v.spawn.x)*d/r,y:center.y+(center.y-v.spawn.y)*d/r,revealed:4})
+    startFlight(g,v)
+    const state=()=>[v.x,v.y,v.nimbus.safe.x,v.nimbus.safe.y,v.hp,v.recall,g.seed]
+    const before=state(),scan=view()
+    assert.deepEqual(scan.pool,[v])
+    assert.equal(scan.trails.length,lead?1:0)
+    assert.deepEqual(view(new Set([v])).pool,[])
+    assert.deepEqual(state(),before)
+    step(11)
+    const [bomb]=g.bombs
+    assert.ok(Math.hypot(bomb.center.x-center.x,bomb.center.y-center.y)<1e-6)
+    if(lead)assert.deepEqual(scan.trails[0].p,bomb.center)
+  }
+})
+
+test('the marked shell stays put when Nimbus leaves the blast and the next scan',()=>{
+  for(const lead of [false,true]){
+    const {g,v,step,view,guide,bomb}=marked()
+    g.settings.leadAim=lead
+    startFlight(g,v)
+    const hp=v.hp,forecast=guide()
+    assert.deepEqual(forecast.plan.center,bomb.center)
+    assert.equal(forecast.contacts.has(v),false)
+    assert.equal(forecast.trails.length,lead?1:0)
+    assert.ok(!view().pool.includes(v))
+    step(29)
+    assert.equal(v.hp,hp)
+    assert.ok(v.nimbus)
+    assert.equal(g.bombs.length,0)
+  }
+})
+
+test('a shell can stop the cloud before scan two unless the rider blocks it',()=>{
+  for(const effect of ['damage','shield','shroud','immunity']){
+    const {g,v,step,view,guide}=marked()
+    v.hero=hero(167)
+    v.recall=5
+    if(effect==='shield')Object.assign(v,{shield:900,shieldUntil:2})
+    if(effect==='shroud')v.shroud=2
+    if(effect==='immunity')v.immune=2
+    assert.ok(rideNimbus(v,g.time))
+    const stop=effect==='damage'||effect==='shield'
+    const state=()=>[v.shroud,v.shield,v.hp,v.recall,v.nimbus.safe.x,v.nimbus.safe.y,g.seed]
+    const before=state(),hit=guide().contacts.get(v),scan=view()
+    assert.ok(hit)
+    assert.equal(scan.pool.includes(v),stop,effect)
+    assert.deepEqual(state(),before)
+    step(bombTicks)
+    assert.equal(v.hp,hit.remaining)
+    assert.equal(!!v.nimbus,!stop)
+    step(29-bombTicks)
+    assert.equal(g.bombs.length,stop?1:0,effect)
+  }
+})
+
+test('grenade aim and the released warning catch a cloud entering the marked circle',()=>{
+  for(const lead of [false,true]){
+    const {g,u,v,i,step}=practice()
+    g.settings.leadAim=lead
+    Object.assign(v,{hero:hero(167),x:u.x+4,y:u.y+6,recall:5})
+    assert.ok(rideNimbus(v,11/tickRate-.65))
+    const aim={...east,distance:8}
+    Object.assign(i,{preview:aim,shape:blowfish})
+    const guide=()=>blastGuide(g,new Set(),blastPreview(g))
+    const held=guide(),hit=held.contacts.get(v)
+    assert.ok(hit)
+    assert.equal(held.trails.length,lead?1:0)
+    assert.ok(!blastGuide(g,new Set([v]),blastPreview(g)).contacts.has(v))
+    i.preview=null
+    assert.ok(requestSkill(g,0,aim))
+    step(4)
+    assert.equal(guide().contacts.get(v).remaining,hit.remaining)
+    step(Math.round((held.plan.at-g.time)*tickRate))
+    assert.equal(v.hp,hit.remaining)
+    assert.ok(!v.nimbus&&v.revealed>g.time)
+  }
 })

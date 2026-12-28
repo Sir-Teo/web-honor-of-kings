@@ -58,15 +58,17 @@ export function supportAim(g,hidden){
   const reach=radius+(lead?maxStrideSpeed*(at-t):0)
   const pool=[],trails=[],names=[]
   for(const e of g.units){
-    if(hidden.has(e)||e.retired||e.kind==='tower'||e.kind==='base'||enemyDistance(u,e,center,reach,at)<0)continue
+    if(e.team===u.team||hidden.has(e)||e.retired||e.kind==='tower'||e.kind==='base')continue
+    // A cloud can cross the whole circle faster than the walking limit.
+    if(!e.nimbus&&enemyDistance(u,e,center,reach,at)<0)continue
     const p=point(e)
     if(!p)continue
-    const inside=reach===radius||enemyDistance(u,e,center,radius,at,p)>=0
+    const inside=!e.nimbus&&reach===radius||enemyDistance(u,e,center,radius,at,p)>=0
     if(inside){
       pool.push(e)
       if(e.hero)names.push(e.hero.name)
     }
-    if(e.hero&&p!==e&&(inside||enemyDistance(u,e,center,radius,t)>=0))trails.push({target:e,p,inside})
+    if(lead&&e.hero&&p!==e&&(inside||enemyDistance(u,e,center,radius,t)>=0))trails.push({target:e,p,inside})
   }
   const index=airSupport.scans-scansLeft(plan)+1
   const hint='Scan '+index+'/'+airSupport.scans+' · '+pool.length+' in range'

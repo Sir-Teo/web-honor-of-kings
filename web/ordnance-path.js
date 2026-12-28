@@ -1,6 +1,6 @@
 import {travel} from './nav.js'
-import {endRecall,shroudGuardEnd} from './wukong.js'
-import {impactTime,tickRate} from './match-clock.js'
+import {advanceNimbus,copyNimbus,endRecall,nimbusPoint,recallTick,shroudGuardEnd} from './wukong.js'
+import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {stridePositions} from './stride.js'
 import {enemyDistance} from './targeting.js'
 import {bombRadius,slowOrdnance} from './luban.js'
@@ -62,6 +62,31 @@ function candidate(g,e,at,drops,position,runners){
   if(!recall)return position(e,at)
 }
 
+// Nimbus is a committed route, even without an observed walking
+// speed. A shell can interrupt the ride above a wall, so retain
+// the last safe landing while simulating earlier registered drops.
+function flightPoint(g,e,at,drops){
+  const recall=recallTick(e,g.time)
+  if(!drops.length){
+    if(recall<at-1e-8)return
+    if(at<=g.time+1/tickRate+1e-8)return e
+    const point={}
+    nimbusPoint(e,advanceTime(at,-1/tickRate),point)
+    return point
+  }
+  const body={target:e,x:e.x,y:e.y,hp:e.hp,invulnerable:e.invulnerable,recall}
+  copyNimbus(body,e)
+  let index=0
+  for(let n=1;;n++){
+    const time=advanceTime(g.time,n/tickRate)
+    if(time>=at-1e-8)break
+    while(drops[index]?.time===time)applyDrop(g,body,drops[index++])
+    if(!body.hp||body.recall&&body.recall<=time)return
+    if(body.nimbus)advanceNimbus(body,time)
+  }
+  return {x:body.x,y:body.y}
+}
+
 // A scan and a ground spell both sample the position before that
 // tick's walk. Build a fresh path per forecast, using only visible steps.
 export function ordnancePath(g,at){
@@ -75,7 +100,7 @@ export function ordnancePath(g,at){
       return g.walkSpeed(e,dir,time)
     return speed
   }):e=>e
-  return e=>candidate(g,e,at,drops,position,runners)
+  return e=>e.nimbus?flightPoint(g,e,at,drops):candidate(g,e,at,drops,position,runners)
 }
 
 // The shove can send a hero out of a marked shell or into another.

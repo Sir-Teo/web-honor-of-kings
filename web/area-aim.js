@@ -95,6 +95,7 @@ export function pulsePoint(g,v,field,start=0,speedAt){
 }
 
 export function groundPoint(g,v,delay){
+  if(v.nimbus&&delay&&g.player.hero.id===112)return ordnancePath(g,impactTime(g.time,delay))(v)??v
   if(!g.settings?.leadAim||!delay)return v
   // Predict through an earlier shell or a slow wearing off. Keep the
   // normal stride for an isolated shot and for runners inside terrain.
