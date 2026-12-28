@@ -8,7 +8,6 @@ import {plateThresholds} from './structures.js'
 import {channelDuration,portalProgress} from './portal.js'
 import {visibleLoss} from './health-loss.js'
 import {healingForecast,teamHealing} from './recovery.js'
-import {lastHitHint} from './lane-impact.js'
 import {maxLevel,xpNeeded} from './skill-order.js'
 import {timerPainter,timerHeight,timerHalfWidth} from './charge-timer.js'
 import {recallProgress} from './recall.js'
@@ -343,8 +342,7 @@ export async function healthBars(game,reduced){
       const side=u.team===player.team?'self':'enemy'
       const small=u.kind==='minion'
       const {style,monster,h,scale,highlight,threat,missed,guard,bonus}=b
-      const finish=small&&game.settings.lastHitHints!==false&&lastHitHint(game,u,lanePreviews)
-      const fill=finish?'Battle_whiteHp2':style?style.fill+side:'nl_'+monster
+      const fill=b.finish?'Battle_whiteHp2':style?style.fill+side:'nl_'+monster
       targets.push({u,life:u.life,left:x-width/2-1,right:x+width/2+1,top:y-2,bottom:y+h+2})
       if(highlight){
         const w=highlight[2]*scale,height=highlight[3]*scale

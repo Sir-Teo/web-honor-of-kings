@@ -197,7 +197,7 @@ import {castTimer} from './charge-timer.js'
 import {monsterSmite} from './objective-smite.js'
 import {smiteWindow} from './hunt-forecast.js'
 import {idleSmiteWindow,smiteBarTarget} from './smite-aim.js'
-import {leavingRange} from './lane-impact.js'
+import {leavingRange,lastHitHint} from './lane-impact.js'
 import {attackTiming} from './attack-timing.js'
 import {unitBar,markSmiteBar,placeUnitBars,fitTowerBar,fitBossBar,campLabelX,towerLabelHeight,repairLabelHeight} from './unit-bars.js'
 import {fitCombatBars,captionShift} from './crowd-bars.js'
@@ -3122,6 +3122,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       }
       const b=unitBar(game,u,anchorX,anchorY-8,Math.max(.32,width/186),width,
         u===selected&&selection,threatIcon(u,player,t))
+      // Layout and paint must agree on which narrow fills signal a last hit.
+      if(small&&game.settings.lastHitHints!==false&&b.x+b.right>=0&&b.x-b.left<=w&&b.y+b.below>=0&&b.y-b.above<=h)
+        b.finish=lastHitHint(game,u,lanePreviews)
       if(u===smiteFocus)markSmiteBar(b,smiteAim||smiteIdle)
       if(b.style?.guard&&(u.kind==='tower'||models.get(u)?.visible)){
         // The objective banner makes room for a visible emitter.

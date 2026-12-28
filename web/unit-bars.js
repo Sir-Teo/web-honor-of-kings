@@ -232,7 +232,9 @@ export function campLabelX(b,half,w,controls){
 // Minion, monster and tower bars stay above their own unit. Hero bars are
 // painted later, so they cover these where they cross.
 export function placeUnitBars(units,occupied,w,h){
-  units.sort((a,b)=>b.priority-a.priority)
+  // If there is no spare row, paint the last-hit fill over another
+  // ordinary strip. Keep locks and objectives on their usual layers.
+  units.sort((a,b)=>b.priority-a.priority||(a.priority===3?Number(!!a.finish)-Number(!!b.finish):0))
   for(const b of units){
     b.bounds=null
     if(b.baseY!=null&&b.body&&(b.body.left>=w||b.body.right<=0))continue

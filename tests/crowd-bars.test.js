@@ -249,3 +249,65 @@ test('a moving soldier eases in and out of the free row without lagging behind i
   u.life++
   assert.equal(frame(11,216,225),0)
 })
+
+function lanePair(){
+  const {self,draw}=fight(320)
+  const g={player:self.u,time:60,settings:{},units:[]}
+  const soldier=()=>({kind:'minion',hp:80,max:1000,team:1,x:51,y:50,life:1})
+  const first=soldier(),second=soldier()
+  function frame({finish=true,both=false,selection,hud=[],offsets,time,x=165,y=170,dx=-14,reverse=false}={}){
+    const a=unitBar(g,first,x,y,.5,93,selection)
+    const b=unitBar(g,second,x+dx,y,.5,93)
+    a.finish=finish
+    b.finish=both
+    const units=reverse?[b,a]:[a,b]
+    draw({bars:[],units,hud,offsets,time})
+    return {a,b,front:units.at(-1)}
+  }
+  return {frame,first}
+}
+
+test('a white last-hit fill keeps its column and clears the adjacent frame with or without a lock',()=>{
+  const {frame}=lanePair()
+  for(const selection of [false,'Battle_bgHp_Select','Battle_bgHp_Select2']){
+    for(const reverse of [true,false]){
+      const {a,b}=frame({selection,reverse})
+      assert.equal(a.x,165)
+      assert.equal(b.y,170)
+      assert.ok(a.bounds.bottom<b.bounds.top&&a.y>=150)
+    }
+  }
+  // Only the empty part of the strip overlaps.
+  assert.equal(frame({dx:14}).a.y,170)
+  assert.equal(frame({finish:false}).a.y,170)
+})
+
+test('a white fill paints over a normal wave when controls, the screen edge or an icon prevent lifting',()=>{
+  const {first,frame}=lanePair()
+  const hud=[{left:120,right:210,top:136,bottom:166}]
+  for(const options of [{hud},{y:8},{x:15},{stun:true}]){
+    first.stun=options.stun?62:0
+    const {a,b,front}=frame(options)
+    assert.equal(a.y,b.y)
+    assert.equal(front,a)
+  }
+  first.stun=0
+  const plain=frame({finish:false})
+  assert.equal(plain.front,plain.b)
+})
+
+test('paired white strips choose one free row without chasing each other during easing',()=>{
+  const {frame}=lanePair()
+  const offsets=new WeakMap()
+  frame({finish:false,offsets,time:0})
+  let previous=170
+  for(let tick=1;tick<=12;tick++){
+    const {a,b}=frame({both:true,dx:-1,offsets,time:tick/30})
+    assert.equal(b.y,170)
+    assert.ok(a.y<=previous&&a.y>=previous-5.01)
+    previous=a.y
+    if(tick>=4)assert.ok(a.bounds.bottom<b.bounds.top)
+  }
+  const {a,b}=frame({both:true,dx:-1,offsets,time:0})
+  assert.ok(a.bounds.bottom<b.bounds.top)
+})
