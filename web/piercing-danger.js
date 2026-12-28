@@ -15,7 +15,7 @@ import {soulActive,soulFront,soulSpeed} from './daji-timing.js'
 import {slingAlong,slingBox,slingBack} from './gao-motion.js'
 import {contactOrder,daggerSpeed,timeBomb,timeLapse} from './projectiles.js'
 import {oakPath,oakScale} from './yu-timing.js'
-import {shroudGuardEnd} from './wukong.js'
+import {recallTick,shroudGuardEnd} from './wukong.js'
 import {clearLine} from './nav.js'
 import {dist} from './kits.js'
 import {walkLocked,walkStep,unsafeWalk} from './ground-danger.js'
@@ -149,6 +149,7 @@ function contact(g,u,f,{v,travel,limit,pad=0,walk}={}){
 // Test their position at the opening tick, not where they left the line.
 function impact(g,u,f,plan={}){
   const {v,travel,limit,pad=0,walk}=plan
+  if(f.arrow&&plan.ride)return f.ride&&{f,...f.ride}
   if(f.kind==='strafe'){
     const at=strafeAt(g,u,f,plan)
     if(at!=null)return {f,at,route:walk&&walk(at)}
@@ -178,8 +179,9 @@ function impact(g,u,f,plan={}){
 // Only live steering can lose speed. An explicit Flash landing is fixed.
 export function arrowThreats(g,u,walk,hidden,steering){
   const point=walk?walk(impactTime(g.time,0)):u
-  const flights=arrowFlights(g,u,point,undefined,hidden)
-  const hits=steering?movingContacts(g,u,flights,{walk}):contacts(g,u,flights,{walk})
+  const ride=steering&&!!u.nimbus
+  const flights=arrowFlights(g,u,point,undefined,hidden,ride)
+  const hits=steering?movingContacts(g,u,flights,{walk,ride}):contacts(g,u,flights,{walk})
   const arrivals=new Map()
   for(const {f,at} of hits)arrivals.set(f.p,at)
   return arrivals
@@ -227,6 +229,7 @@ function contacts(g,u,flights,plan){
     const hit=impact(g,u,f,plan)
     if(hit)hits.push(hit)
   }
+  if(plan?.ride)return hits
   const blocked=blockedArrows(hits,plan)
   return blocked?.size?hits.filter(hit=>!blocked.has(hit.f)):hits
 }
@@ -357,7 +360,8 @@ function flightsAt(g,u,point=u,dt){
     const f=flight(g,u,actor.blade,'brand',dt,point)
     if(f)flights.push(f)
   }
-  const arrows=g.feathers.length&&arrowFlights(g,u,point,dt)
+  const ride=dt==null&&point===u&&!!u.nimbus
+  const arrows=g.feathers.length&&arrowFlights(g,u,point,dt,undefined,ride)
   let index=0
   for(const p of g.feathers)if(!p.hand&&p.release<=g.time+1e-8){
     if(!p.seen){
@@ -408,8 +412,8 @@ export function flashPiercing(g,point,actor){
   if(hit?.f.kind==='note')return {clear:false,label:hit.choice?'Bounce risk':'In Earworm',at:hit.choice?.at??hit.at}
   if(hit?.f.lapse)return {clear:false,label:hit.splash?'Lapse splash':'In Time Lapse',at:hit.at}
   if(hit)return {clear:false,label:hit.f.kind==='bomb'?'In bomb path':hit.f.sling?'In Sling':'In wave path',at:hit.at}
-  const [stay]=impacts(g,u,flightsAt(g,u),{walk:!actor&&defenseMotion(g,u)})
-  if(!stay||u.recall&&u.recall<stay.at-1e-8)return
+  const [stay]=impacts(g,u,flightsAt(g,u),{walk:!actor&&defenseMotion(g,u),ride:!!u.nimbus})
+  if(!stay||u.recall&&recallTick(u,g.time)<stay.at-1e-8)return
   if(stay.f.arrow)return {clear:true,label:'Clears arrows',at:stay.at}
   if(stay.f.kind==='feather')return {clear:true,label:'Clears feather',at:stay.at}
   if(stay.f.kind==='strafe')return {clear:true,label:'Clears Strafe',at:stay.at}
@@ -426,8 +430,9 @@ export function piercingDanger(g,u,dt,flashPoint,previousShot){
   if(!tracking(g,u,dt!=null))return
   const flights=flightsAt(g,u,u,dt)
   const walk=dt==null&&flights.length&&defenseMotion(g,u)
-  const hits=impacts(g,u,flights,{walk})
-  if(walk&&hits.length){
+  const ride=dt==null&&!!u.nimbus
+  const hits=impacts(g,u,flights,{walk,ride})
+  if((walk||ride)&&hits.length){
     // A route-only threat is avoidable by stopping. Do not point
     // toward another shot if standing still is already safe.
     const stopped=impacts(g,u,flights)
@@ -464,6 +469,6 @@ export function piercingDanger(g,u,dt,flashPoint,previousShot){
       Math.abs(f.side)<=f.width+.2&&(Math.abs(f.side)>f.width||!f.stop&&f.along>f.end)))return {hold:true}
     return
   }
-  if(u.recall&&u.recall<hits[0].at-1e-8)return
+  if(u.recall&&recallTick(u,g.time)<hits[0].at-1e-8)return
   return {hits,exit:escape(g,u,flights,hits,dt)}
 }

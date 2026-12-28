@@ -10,6 +10,8 @@ import {groundWarning,spellLanding} from '../web/ground-danger.js'
 import {landingGuide} from '../web/flash-danger.js'
 import {evadeSpell} from '../web/bot-combat.js'
 import {shroudThreat} from '../web/defensive-skills.js'
+import {rideNimbus} from '../web/wukong.js'
+import {recallThreat} from '../web/recall-hud.js'
 const hero=id=>heroes.find(h=>h.id===id),east={x:1,y:0},dt=1/30
 function scene(d=8,side=0,burst=false,v=east){
   const g=new Match(hero(167),{autoAttack:false,arcana:{}},null,heroes,null,'Standard',null,hero(110))
@@ -566,5 +568,94 @@ test('a recalling ally screens only the arrows that arrive before the return com
     assert.deepEqual(observe(g,u,step,16),expected)
     assert.equal(ally.returnedAt,expected.length?recall:undefined)
     if(mode==='shield')assert.ok(ally.shield<3000&&ally.taken===0)
+  }
+})
+
+function riding(burst,x,y,teammate=false){
+  const match=scene(10,0,burst)
+  const {g,u,a,step}=match
+  step(burst?19:32)
+  a.volley=null
+  const rider=teammate?g.makeHero(hero(167),u.team,1):u
+  if(teammate){g.heroes.push(rider);g.units.push(rider)}
+  Object.assign(rider,{x,y,recall:g.time+6,nextShop:Infinity})
+  assert.ok(rideNimbus(rider,g.time-.65))
+  return {...match,rider}
+}
+
+test('a Nimbus crossing changes cover before the walk, including a forced landing over a wall',()=>{
+  for(const [burst,x,y,mode,expected] of [
+    [false,48,50,'leaving',[36,38,39,41,42]],
+    [false,48,48,'shield',[38,39,41,42]],
+    [false,48,48,'soldier',[]],
+    [false,45,47,'wall',[36,38,39,42]],
+    [true,48,48,'entering',[]],
+    [true,48,48,'immune',[58,58,58]],
+    [true,48,48,'ko',[54,54,56,56,58,58,58]]
+  ]){
+    const {g,u,rider,step,warning}=riding(burst,x,y,true)
+    if(mode==='shield')Object.assign(rider,{shield:5000,shieldUntil:10})
+    if(mode==='immune')rider.invulnerable=g.time+.14
+    if(mode==='ko')rider.hp=10
+    if(mode==='soldier')g.add(u.team,'minion',{x:46,y:50},65,0,0)
+    const state=()=>[rider.x,rider.y,rider.hp,rider.shield,rider.recall,{...rider.nimbus.safe},
+      g.feathers.map(p=>[p.x,p.y,p.left])]
+    const before=state()
+    assert.deepEqual(ticks(warning()?.hits),expected)
+    assert.deepEqual(ticks(incomingHits(g,u)),expected)
+    assert.deepEqual(state(),before)
+    assert.deepEqual(observe(g,u,step,16),expected)
+    if(mode==='wall')assert.ok(Math.abs(rider.x-43.575948)<1e-5&&Math.abs(rider.y-48.588454)<1e-5)
+    if(mode==='shield')assert.ok(!rider.nimbus&&rider.shield<5000&&rider.taken===0)
+  }
+})
+
+test('the rider sees the interception point and remaining arrows after Nimbus is interrupted',()=>{
+  for(const burst of [false,true])for(const mode of ['normal','shield','immune','shroud']){
+    const {g,u,step,warning,flash}=riding(burst,48,48)
+    if(mode==='shield')Object.assign(u,{shield:5000,shieldUntil:10})
+    if(mode==='immune')u.invulnerable=g.time+.14
+    if(mode==='shroud')u.shroud=g.time+.2
+    const expected=mode==='shroud'?[]:mode==='immune'?(burst?[55,55,55]:[37]):
+      burst?[52,52,52,53,53,55,55,55]:[34]
+    const before={...u.nimbus.safe}
+    const hits=warning()?.hits
+    assert.deepEqual(ticks(hits),expected)
+    assert.equal(recallThreat(g),expected.length?expected[0]/30:undefined)
+    if(expected.length){
+      assert.ok(hits[0].entering&&hits[0].route.y>u.y)
+      assert.equal(flash({x:0,y:-1})?.label,'Clears arrows')
+      assert.deepEqual(ticks(incomingHits(g,u)).sort((a,b)=>a-b),expected)
+    }
+    assert.deepEqual(u.nimbus.safe,before)
+    assert.deepEqual(observe(g,u,step,16),expected)
+    assert.equal(!!u.nimbus,!expected.length)
+    if(hits)assert.deepEqual([u.x,u.y],[hits[0].route.x,hits[0].route.y])
+  }
+})
+
+test('a rider leaving the strip gets no stale warning, but a Flash back into it is unsafe',()=>{
+  const {g,u,step,warning}=riding(false,48,50)
+  assert.equal(warning(),undefined)
+  assert.equal(recallThreat(g),undefined)
+  assert.equal(incomingHits(g,u),undefined)
+  const landing={x:49,y:50}
+  assert.equal(flashPiercing(g,landing).label,'In volley')
+  assert.deepEqual(observe(g,u,step,14),[])
+  assert.ok(u.nimbus)
+})
+
+test('the last Nimbus tick resolves the arrow before landing even for a fractional deadline',()=>{
+  for(const x of [47,48]){
+    const {g,u,a,step,warning}=scene(10)
+    step(32)
+    a.volley=null
+    Object.assign(u,{x,recall:g.time+.025})
+    assert.ok(rideNimbus(u,g.time))
+    const expected=x===47?[33,34,36,37,39]:[]
+    assert.deepEqual(ticks(warning()?.hits),expected)
+    assert.equal(recallThreat(g),x===47?1.1:undefined)
+    assert.deepEqual(observe(g,u,step,12),expected)
+    assert.equal(u.landedAt,x===48?1.1:undefined)
   }
 })

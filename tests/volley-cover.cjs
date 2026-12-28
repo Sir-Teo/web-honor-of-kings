@@ -3,7 +3,7 @@ const {launchChrome}=require('./launch-browser.cjs')
 const webgl=process.env.WEBGL==='1'
 
 async function run(browser,width,height,mode='volley'){
-  const burst=mode==='burst',sprint=mode==='sprint'
+  const riding=mode.startsWith('ride'),burst=mode==='burst'||mode==='ride-burst',sprint=mode==='sprint'
   const p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:'reduce'})
   const errors=[]
   p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
@@ -63,7 +63,8 @@ async function run(browser,width,height,mode='volley'){
         }
         tick(burst?19:32)
         a.volley=null
-        if(${sprint})p.sprintUntil=60
+        if(${riding})Object.assign(p,{x:48,y:48,recall:g.time+6})
+        else if(${sprint})p.sprintUntil=60
         else{
           window.soldier=g.add(p.team,'minion',{x:46,y:50},5000,0,0)
           Object.assign(soldier,{hp:10,skin:'warrior0',lane:1})
@@ -81,13 +82,17 @@ async function run(browser,width,height,mode='volley'){
   })
   await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
   await press('#solo')
-  await press('.roster button:has-text("Arthur")')
+  await press('.roster button:has-text("'+(riding?'Wukong':'Arthur')+'")')
   await press('#practice')
   await press('.opponents [value="110"]')
   await press('.practicePicker .gold')
   await p.waitForFunction(()=>!!window.draw)
   await p.waitForLoadState('networkidle')
   if(sprint)await p.evaluate(()=>testArrow.decode())
+  if(riding)await p.evaluate(async()=>{
+    const {rideNimbus}=await import('./wukong.js')
+    if(!rideNimbus(game.player,game.time-.65))throw Error('Nimbus')
+  })
 
   const step=n=>p.evaluate(async n=>{
     await new Promise(requestAnimationFrame)
@@ -103,7 +108,21 @@ async function run(browser,width,height,mode='volley'){
   const b=await p.locator(sprint?'#stick':'#common').boundingBox()
   const a={x:b.x+b.width/2,y:b.y+b.height/2,id:1}
   const before=await step(0)
-  if(sprint){
+  if(riding){
+    const status=p.locator('#status>span')
+    const label=burst?'Burst ×8 · Entering · 0.10s':'Volley · Entering · 0.07s'
+    assert.deepEqual(before.labels,[label])
+    assert.match(await status.textContent(),/^Nimbus Cloud .*Hit in 0.1s$/)
+    assert.equal(await status.getAttribute('data-recall'),'danger')
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/volley-flight-'+width+'.png'})
+    const first=await step(burst?3:2)
+    assert.deepEqual(first.hits,burst?[52,52,52]:[34])
+    assert.match(await status.textContent(),/Flight interrupted/)
+    const last=await step(6)
+    assert.deepEqual(last.hits,burst?[52,52,52,53,53,55,55,55]:[34])
+    assert.deepEqual(last.labels,[])
+    console.log(width,height,label,last.hits)
+  }else if(sprint){
     // Crossing the lane at full speed would clear one more arrow.
     const down={...a,y:a.y+44}
     await send('touchStart',a)
@@ -161,7 +180,7 @@ async function run(browser,width,height,mode='volley'){
 ;(async()=>{
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
-    for(const size of webgl?[[844,390,'burst'],[844,390,'sprint']]:
-      [[740,320],[390,844,'burst'],[320,568],[740,320,'sprint'],[320,568,'sprint'],[390,844,'sprint']])await run(browser,...size)
+    for(const size of webgl?[[844,390,'ride-burst'],[844,390,'burst'],[844,390,'sprint']]:
+      [[320,568,'ride'],[740,320,'ride-burst'],[740,320],[390,844,'burst'],[320,568],[740,320,'sprint'],[320,568,'sprint'],[390,844,'sprint']])await run(browser,...size)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

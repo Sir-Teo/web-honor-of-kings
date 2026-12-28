@@ -1,3 +1,4 @@
+import {arrowThreats} from './piercing-danger.js'
 import {defenseMotion,homingArrival} from './homing-arrival.js'
 import {iceArmorGrant,iceArmorDuration,iceArmorCooldown,slingMark,slingBurst} from './contact-control.js'
 import {canUseCommon,commonSkills,frozenBonus,healAmount} from './common.js'
@@ -41,7 +42,7 @@ import {rocketBonus,slowOrdnance} from './luban.js'
 
 // Resolve the committed hits in match order, including simultaneous volleys.
 // Nothing here advances a cooldown, consumes a shield or rolls an item proc.
-export function incomingHits(g,h,includeWave=false,homingOnly=false){
+export function incomingHits(g,h,includeWave=false,flightOnly=false){
   const t=g.time
   let hits,walk,volley,first=Infinity
   const eligible=at=>at<=t+horizon+1e-8&&!(h.untargetableUntil>at)&&!(h.invulnerable>at)
@@ -52,7 +53,7 @@ export function incomingHits(g,h,includeWave=false,homingOnly=false){
   // The attached dagger resolves before the dash on its expiry tick.
   // It needs no new target lock and does not consume a spell block.
   const mark=h.dagger
-  if(!homingOnly){
+  if(!flightOnly){
     if(mark?.base>0&&!mark.owner.retired&&mark.until<=t+horizon+1e-8&&
        !g.concealed(mark.owner,h.team)){
       const at=impactTime(t,mark.until-t)
@@ -62,10 +63,16 @@ export function incomingHits(g,h,includeWave=false,homingOnly=false){
     if(g.warnings.length||g.pulseFields.length)equipmentThreats(g,h,add)
     pendingMelee(g,h,add)
     skillThreats(g,h,add)
+  }else if(h.nimbus&&g.feathers?.length){
+    // Include only released arrows traced along the committed flight.
+    // Keep spell blocks in the timeline for subsequent waves.
+    const hidden={has:e=>g.concealed(e,h.team)}
+    for(const [p,at] of arrowThreats(g,h,null,hidden,true))
+      add({at,u:p.u,power:p.damage,magic:true,slot:2,spell:true,shot:p,source:p})
   }
   for(const s of g.shots){
     const u=s.u
-    if(homingOnly&&(s.meleeAt!=null||s.v!==h))continue
+    if(flightOnly&&(s.meleeAt!=null||s.v!==h))continue
     if(s.meleeAt!=null){swingThreat(g,h,s,add);continue}
     if(s.v!==h&&!(s.thunder&&s.legacy))continue
     if(s.yuBolt&&h.untargetableUntil>impactTime(t,0))continue
@@ -148,9 +155,10 @@ export function incomingHits(g,h,includeWave=false,homingOnly=false){
 // alone, but even a fully shielded damaging hit ends its remaining pulses.
 export function utilityThreats(g,p,until=Infinity){
   if(!p.hp||g.winner!==null||g.replay||p.teleportGuards||g.practice?.guard.has(p))return
-  // The flight caption can rely on committed homing paths. A melee
-  // range or ground check at the boarding point can be stale by impact.
-  if(p.nimbus&&!g.shots.some(s=>s.v===p&&!s.done))return
+  // Only include threats that follow the ride. A ground check at
+  // the boarding point can be stale by impact.
+  if(p.nimbus&&!g.shots.some(s=>s.v===p&&!s.done)&&
+    !g.feathers?.some(f=>!f.seen&&f.u.team!==p.team))return
   const hits=incomingHits(g,p,true,!!p.nimbus)?.filter(hit=>hit.at<=until+1e-8)
   if(!hits?.length)return
   let recall
