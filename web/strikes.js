@@ -119,7 +119,10 @@ export function forecastDamage(g,v,u,hp,{between,defender=v,at,delay=0}={}){
   // Keep a local running balance. The first contact can put the target
   // below half HP for Siege Breaker and add a Tempest stack before the
   // weapon damage or remaining hits. Never modify a live unit to preview.
-  let damage=0,tempest=tempestStacks(u,t),index=0
+  // Item cooldowns and charged weapons resolve on the first hit.
+  // Keep the hero's attack pattern and swing choice at windup.
+  const gearTime=at?advanceTime(t,(at[0]+delay)/tickRate):t
+  let damage=0,tempest=tempestStacks(u,gearTime),index=0
   attackParts(g,u,v,hp,(power,magic,secondary,pure)=>{
     if(!power)return
     if(pure){damage+=power;return}
@@ -137,13 +140,13 @@ export function forecastDamage(g,v,u,hp,{between,defender=v,at,delay=0}={}){
     if(incoming>=remaining){hp=0;return false}
     hp-=incoming
     return true
-  },()=>{tempest=gainTempest(tempest)})
+  },()=>{tempest=gainTempest(tempest)},{gearTime})
   return {hp,damage}
 }
 
 // A single contact can deliver several damage components. Keep their
 // order identical for last hits and the reflection forecast.
-export function attackParts(g,u,v,hp,apply,begin,gain,weapon=true,powerOverride){
+export function attackParts(g,u,v,hp,apply,begin,gain,{weapon=true,powerOverride,gearTime=g.time}={}){
   const t=g.time,id=u.hero.id
   // Strafe rolls its weapon once. Devara's enhanced ranged strike
   // bypasses both primary hooks and the on-hit weapon roll.
@@ -159,7 +162,7 @@ export function attackParts(g,u,v,hp,apply,begin,gain,weapon=true,powerOverride)
     if(!first)return
     first=false
     if(weapon&&hasWeaponEffects(u)){
-      const w=weaponDamage(u,v,t)
+      const w=weaponDamage(u,v,gearTime)
       apply(w.scar,false,true)
       apply(w.physical-w.scar,false,true)
       apply(w.sorcery,true,true)
@@ -168,11 +171,11 @@ export function attackParts(g,u,v,hp,apply,begin,gain,weapon=true,powerOverride)
       apply(w.chain,true,true)
     }
     if(primary&&weapon){
-      apply(dragonDamage(u,v,t),false,true)
-      apply(frostbiteDamage(u,t),false,true)
-      apply(frozenBreathDamage(u,t),true,true)
+      apply(dragonDamage(u,v,gearTime),false,true)
+      apply(frostbiteDamage(u,gearTime),false,true)
+      apply(frozenBreathDamage(u,gearTime),true,true)
       // Overcharge and Storm and Stress also count as skill hits.
-      if(id===114&&u.slam>t||id===117&&u.hammer>t)apply(echoDamage(u,t),true,true)
+      if(id===114&&u.slam>t||id===117&&u.hammer>t)apply(echoDamage(u,gearTime),true,true)
     }
   }
   if(powerOverride!=null)hit(powerOverride)

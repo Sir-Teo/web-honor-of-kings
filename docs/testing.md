@@ -168,6 +168,7 @@ For an existing Chromium installation, set `CHROME_EXECUTABLE_PATH` to the brows
 | Last hits through Sling, moving waves, interception, burst timing and gold | `SLING=1 node tests/piercing-farm.cjs` and `SLING=1 WEBGL=1 node tests/piercing-farm.cjs` |
 | Last hits through allied basic attacks, Oak Bolt and Daji’s spells, target switches and shared gold | `node --test tests/piercing-farm.test.js`, `node tests/piercing-farm.cjs`, `WEBGL=1 node tests/piercing-farm.cjs` |
 | Allied melee attacks, sweeps, changing isolation, and replacing a doomed queued last hit | `LANE_SWEEP=1 node --test tests/lane-swings.test.js`, `MELEE=1 node tests/piercing-farm.cjs`, `MELEE=1 WEBGL=1 node tests/piercing-farm.cjs` |
+| Last Hit when Frostbite becomes ready in flight, including a sale and repurchase between ticks | `GEAR=1 node tests/last-hit-ready.cjs` |
 | Moving minions, melee contact range, manual target selection and the Last Hit reward | `LANE_SWEEP=1 node --test tests/lane-reach.test.js`, `MOVING=1 node tests/last-hit-ready.cjs`, `MOVING=1 WEBGL=1 node tests/last-hit-ready.cjs` |
 | Last-hit forecasts, queued attacks and gold | `node tests/last-hit.cjs`, `node tests/burst-farm.cjs` |
 | Press L during a health bar tap or a slide over overlapping enemies. Check that lifting preserves the new lock and orders no attack. Compare portrait warnings when one hero stands outside tower range. | `node tests/touch-bars.cjs`, `node tests/bar-picker.cjs`, `node tests/tower-risk.cjs`, `WEBGL=1 node tests/tower-risk.cjs` |

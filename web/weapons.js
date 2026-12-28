@@ -87,9 +87,9 @@ export function armSword(u,t){
   const arcane=!!u.magicItems?.has(1236)
   const scar=!arcane&&!!u.defenseItems?.has(13310)
   if((!arcane&&!scar&&!u.weapons?.has(1134))||u.masterReady>t)return
-  u.master={start:t,until:t+5,arcane,scar}
-  if(u.weapons?.has(1134))u.masterSpeedUntil=t+2
-  u.masterReady=t+(arcane?2.5:scar?1.2:3)
+  u.master={start:t,until:advanceTime(t,5),arcane,scar}
+  if(u.weapons?.has(1134))u.masterSpeedUntil=advanceTime(t,2)
+  u.masterReady=advanceTime(t,arcane?2.5:scar?1.2:3)
 }
 export function punisher(u,t){
   if(!u.weapons?.has(11210)||u.punisherReady>t||u.hp>=u.max*.3)return
@@ -160,9 +160,9 @@ export function weaponHit(g,u,v,roll){
   const t=g.time
   const {physical,scar,sorcery,excalibur,spark,chain}=weaponDamage(u,v,t,roll.master)
   if(u.magicItems?.has(1728)){
-    if(excalibur)u.excaliburReady=t+.2
+    if(excalibur)u.excaliburReady=advanceTime(t,.2)
     u.excaliburStacks=u.excaliburUntil>t?2:1
-    u.excaliburUntil=t+5
+    u.excaliburUntil=advanceTime(t,5)
   }
   if(roll.master&&roll.master===u.master)u.master=null
   if(scar){

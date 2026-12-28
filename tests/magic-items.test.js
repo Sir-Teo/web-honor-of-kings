@@ -227,3 +227,59 @@ test('Golden Blade grants attack speed on actual impacts including shield hits',
   g.attack(p,e)
   near(p.next-1,1/(1/p.interval+.1))
 })
+
+test('Echo and Frostbite apply again on the exact cooldown tick, including splash damage',()=>{
+  for(const [item,start,ticks] of [[1233,26,150],[1234,13,90]]){
+    const {g,p,e,b,skill}=duel(item)
+    const hit=n=>{g.time=n/30;skill();g.tick(1/30)}
+    const bonus=item===1233?140+.28*p.magic:75+.15*p.magic
+    hit(start)
+    hit(start+ticks-1)
+    near(e.max-e.hp,200+bonus)
+    hit(start+ticks)
+    near(e.max-e.hp,300+bonus*2)
+    near(b.max-b.hp,item===1233?2*bonus:0)
+  }
+})
+
+test('Savagery refreshes on each variant’s cooldown and expires before contact on the last tick',()=>{
+  for(const [item,start,ticks] of [[1134,13,90],[1236,13,75],[13310,23,36]]){
+    const {p}=duel(item)
+    armSword(p,start/30)
+    const first=p.master
+    armSword(p,(start+ticks-1)/30)
+    assert.equal(p.master,first)
+    armSword(p,(start+ticks)/30)
+    assert.notEqual(p.master,first)
+    armSword(p,200/30)
+    assert.ok(weaponRoll(p,349/30).master)
+    assert.equal(weaponRoll(p,350/30).master,null)
+  }
+})
+
+test('Golden Blade can trigger again six ticks after its previous hit',()=>{
+  const {g,p,e}=duel(1728)
+  const hit=n=>{
+    g.time=n/30
+    const hp=e.hp
+    weaponHit(g,p,e,weaponRoll(p,g.time))
+    return hp-e.hp
+  }
+  hit(1);hit(2)
+  near(hit(3),60+.3*p.magic)
+  near(hit(8),60)
+  near(hit(9),60+.3*p.magic)
+})
+
+test('Torment can renew as its previous four-hit burn reaches the last pulse',()=>{
+  const {g,p,e,skill}=duel(1235)
+  g.time=13/30
+  skill()
+  const first=p.torment.get(e)
+  g.time=102/30
+  skill()
+  assert.equal(p.torment.get(e),first)
+  g.time=103/30
+  skill()
+  assert.notEqual(p.torment.get(e),first)
+})

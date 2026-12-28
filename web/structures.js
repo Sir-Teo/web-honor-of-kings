@@ -113,7 +113,7 @@ export function crystalFinish(g,u,lookahead=0,lead=0){
   let damage=0
   attackParts(windup,u,base,hp,power=>{
     damage+=adjustedDamage(hit,u,base,power,hp)*unsupportedDamage
-  },i=>i===0,()=>{},false)
+  },i=>i===0,()=>{},{weapon:false})
   if(damage>=hp+(base.shield||0))return base
 }
 

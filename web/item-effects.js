@@ -53,7 +53,7 @@ export function gearHit(g,u,v,cause){
   const dragon=dragonDamage(u,v,t)
   if(dragon&&v.hp){
     const farm=v.kind==='minion'||v.buff,life=v.life
-    u[farm?'blowReady':'divinePowerReady']=t+2
+    u[farm?'blowReady':'divinePowerReady']=advanceTime(t,2)
     g.later(u,0,()=>{
       if(!v.hp||v.life!==life)return
       const hp=v.hp
@@ -64,17 +64,17 @@ export function gearHit(g,u,v,cause){
   if(v.kind==='tower'||v.kind==='base')return
   if(u.weapons?.has(1159)){
     u.tempestCount=gainTempest(tempestStacks(u,t))
-    u.tempestUntil=t+2.5
+    u.tempestUntil=advanceTime(t,2.5)
   }
   if(u.weapons?.has(1128)&&v.hp){
     if(!(v.indomitable>t)){
       v.freezeCount=v.freezeSlow>t?2:1
       v.freezeRate=.05*scale(u)*v.freezeCount
-      v.freezeSlow=t+1.5*controlDuration(v,t)
+      v.freezeSlow=advanceTime(t,1.5*controlDuration(v,t))
     }
     if(!(u.frostbiteReady>t)){
       const damage=frostbiteDamage(u,t),life=v.life
-      u.frostbiteReady=t+3
+      u.frostbiteReady=advanceTime(t,3)
       g.later(u,0,()=>{if(v.hp&&v.life===life)g.hurt(u,v,damage,false,false,true,'Frostbite')})
     }
   }

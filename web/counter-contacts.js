@@ -87,7 +87,7 @@ export function attackHits(g,u,v,d,include){
     if(!targets.has(target))targets.set(target,[])
     targets.get(target).push(hit)
   }
-  let tempest=tempestStacks(u,t)
+  let tempest=tempestStacks(u,contacts[0]?.at[0]??t)
   for(const contact of contacts){
     const {target,at:times}=contact
     if(target.kind==='tower'||target.kind==='base')continue
@@ -114,7 +114,7 @@ export function attackHits(g,u,v,d,include){
     },i=>{
       at=times[i]
       return at!=null
-    },()=>{tempest=gainTempest(tempest)},contact===roll,contact.power)
+    },()=>{tempest=gainTempest(tempest)},{weapon:contact===roll,powerOverride:contact.power,gearTime:times[0]})
     if(contact===roll&&spreadsOnHit(u,t))splashes(g,u,contact,tempest,add,include)
   }
   if(volley(u,t)){

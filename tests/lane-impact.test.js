@@ -1,6 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
+import {purchase,indexOf} from '../web/equipment.js'
+import {attackHits,farmHits} from '../web/counter-contacts.js'
+import {armSword} from '../web/weapons.js'
 import {heroes} from '../web/heroes.js'
 import {impactDelay,laneContacts,laneForecast,lastHitHint} from '../web/lane-impact.js'
 import {lanePlan} from '../web/bot-lane.js'
@@ -34,6 +37,42 @@ test('lane contact prediction agrees with the first actual damage tick for ordin
         g.tick(1/tickRate)
         assert.equal(m.hp<m.max,i===predicted,u.hero.name+' swing '+swing+' tick '+i)
       }
+    }
+  }
+})
+
+test('a last hit includes equipment ready on contact and excludes a charge expiring in flight',()=>{
+  for(const [hero,item,clock] of [[169,1128,'frostbiteReady'],[109,1234,'frostbiteReady'],
+    [166,1534,'blowReady'],[169,1134,'master'],[109,1728,'excaliburReady'],[169,1159,'tempestUntil']]){
+    for(const late of [false,true]){
+      const {g,u,m,d}=setup(hero)
+      u.gold=5000
+      assert.ok(purchase(u,indexOf(item)))
+      g.time=6
+      if(item===1728)Object.assign(u,{excaliburStacks:2,excaliburUntil:11})
+      if(item===1159)u.tempestCount=4
+      const expires=clock==='master'||clock==='tempestUntil'
+      const n=laneContacts(g,u,m,d).at[0]
+      const at=(6*tickRate+n+Number(late))/tickRate
+      if(clock==='master')armSword(u,at-5)
+      else u[clock]=at
+      const initial=lastHitDamage(g,m)
+      const before=structuredClone(u[clock])
+      const {damage}=laneForecast(g,u,m,d)
+      const {targets}=attackHits(g,u,m,d,()=>true)
+      const reflected=farmHits(g,m,targets.get(m)).reduce((sum,e)=>sum+e.damage,0)
+      assert.ok(Math.abs(damage-reflected)<1e-6,item+' reflection')
+      assert.deepEqual(u[clock],before)
+      // The HUD samples a tap next tick. Its matching cooldown boundary
+      // is one tick later than the immediate attack used by a bot.
+      m.hp=initial+(expires?-1:1)
+      assert.equal(lastHitHint(g,m),!expires,item+' tap')
+      m.hp=m.max
+      g.attack(u,m)
+      for(let i=0;i<=n;i++)g.tick(1/tickRate)
+      const actual=m.max-m.hp
+      assert.ok(Math.abs(damage-actual)<1e-6,item+' '+late+' predicted '+damage+' dealt '+actual)
+      assert.equal(damage===initial,late,item+' boundary')
     }
   }
 })

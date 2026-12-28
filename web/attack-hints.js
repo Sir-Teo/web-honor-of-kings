@@ -207,7 +207,7 @@ export function bindAttackHints(g,buttons,reduced,describeControl){
   const {minion,tower}=buttons
   minion.style.setProperty('--light-size',lightSize)
   tower.style.setProperty('--light-size',lightSize)
-  let tick,hover,shots,unitCount,aiming,buffer,enabled=false,structure=null
+  let tick,hover,shots,unitCount,bag,aiming,buffer,enabled=false,structure=null
   let lock,precision,mode,advanced,warnings,display,moveX,moveY,flick,deadline
   let start,paint,index=-1,finishing
   const end=clip.frames.length-1
@@ -216,7 +216,7 @@ export function bindAttackHints(g,buttons,reduced,describeControl){
     const show=settings.lastHitHints!==false&&player.hp>0
     const active=settings.advanced&&show
     const warn=settings.shotWarnings!==false&&player.hp>0
-    // Input can switch targets between simulation ticks. Avoid repeating
+    // Input and shop transactions can change targets between ticks. Avoid repeating
     // the lane forecast and both scans for identical presentation frames.
     const aim=!!(input.aiming||input.preview||input.cancel||input.movePreview||input.bufferedSkill)
     // Empty red aim clears the lock. The center and an unsampled Tap
@@ -225,7 +225,7 @@ export function bindAttackHints(g,buttons,reduced,describeControl){
     const precise=wheel&&!wheel.pending&&!wheel.opening?wheel.target??false:wheel
     const due=basicDeadline(player)
     const changed=steps||flick!==input.flick||moveX!==input.move.x||moveY!==input.move.y||tick!==time||
-      hover!==input.hover||shots!==g.shots||unitCount!==g.units.length||
+      hover!==input.hover||shots!==g.shots||unitCount!==g.units.length||bag!==player.bag||
       aiming!==aim||buffer!==input.bufferedAttack||lock!==input.lock||precision!==precise||
       mode!==input.attackMode||advanced!==settings.advanced||deadline!==due
     if(show!==enabled||warn!==warnings||(show||warn)&&changed){
@@ -237,6 +237,7 @@ export function bindAttackHints(g,buttons,reduced,describeControl){
       hover=input.hover
       shots=g.shots
       unitCount=g.units.length
+      bag=player.bag
       aiming=aim
       buffer=input.bufferedAttack
       lock=input.lock

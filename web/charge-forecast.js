@@ -58,7 +58,7 @@ export function strikeForecast(g,target,ready,shot,landing,at,point){
   if(!miss&&!(target.immune>at)){
     attackParts({time:at},u,target,target.hp,(power,magic,secondary)=>{
       if(power)hits.push({u,at,source,power,magic,secondary,melee:!secondary,silence:true,attackPoint:landing})
-    },()=>true,()=>{},!shot||!!shot.roll,shot?.damage??chargeDamage(u))
+    },()=>true,()=>{},{weapon:!shot||!!shot.roll,powerOverride:shot?.damage??chargeDamage(u)})
   }
   let remaining=target.hp,absorbed=0,loss=0,spinDamage=0,strikeDamage=0
   let control=false,blocked,finish,whirlFinish,stop

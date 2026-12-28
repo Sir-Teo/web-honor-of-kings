@@ -2,11 +2,12 @@ const assert=require('node:assert/strict')
 const {launchChrome}=require('./launch-browser.cjs')
 
 async function run(){
+  const gear=process.env.GEAR==='1'
   const movingWave=process.env.MOVING==='1'
   const webgl=process.env.WEBGL==='1'
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
-    for(const [width,height] of webgl?[[740,320]]:[[740,320],[320,568],[1280,720]]){
+    for(const [width,height] of webgl||gear?[[740,320]]:[[740,320],[320,568],[1280,720]]){
       const touch=width<1000
       const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
       p.setDefaultTimeout(webgl?50000:18000)
@@ -40,7 +41,8 @@ async function run(){
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       const luban=!movingWave&&width!==320
-      if(luban)await press('.roster button:has-text("Luban No.7")')
+      if(gear)await press('.roster button:has-text("Hou Yi")')
+      else if(luban)await press('.roster button:has-text("Luban No.7")')
       await press('.confirm button')
       await p.waitForFunction(()=>!!window.advance)
       await p.evaluate(()=>{
@@ -64,6 +66,45 @@ async function run(){
       },n)
       const snap=async name=>{
         if(process.env.CAPTURE)await p.screenshot({path:'.work/last-'+name+'-'+width+(webgl?'-3d':'')+'.png'})
+      }
+      if(gear){
+        const ticks=await p.evaluate(async()=>{
+          const {purchase,indexOf,sell}=await import('./equipment.js')
+          const {laneContacts}=await import('./lane-impact.js')
+          const {lastHitDamage}=await import('./strikes.js')
+          const u=game.player,d=u.hero.range-.5
+          Object.assign(u,{next:0,gold:5000})
+          window.buy=()=>purchase(u,indexOf(1128))
+          window.refund=()=>sell(u,u.bag.indexOf(indexOf(1128)))
+          if(!buy())throw Error('Missing Deepfrost')
+          other.hp=0
+          Object.assign(caster,{x:50+d,hp:600})
+          const ticks=laneContacts(game,u,caster,d).at[0]
+          const withFrost=lastHitDamage(game,caster)
+          // A tap now lands one tick too soon for Frostbite.
+          u.frostbiteReady=game.time+(ticks+2)/30
+          caster.hp=Math.round((withFrost+lastHitDamage(game,caster))/2)
+          return ticks
+        })
+        await step(0)
+        const early=await step(0)
+        assert.ok(!early.ready&&!early.labels.length)
+        const ready=await step(1)
+        assert.ok(ready.ready&&ready.labels[0].text==='Last hit · 73g')
+        // A shop transaction can land between two draws of the same tick.
+        assert.ok(await p.evaluate(()=>refund()))
+        const sold=await step(0)
+        assert.ok(!sold.ready&&!sold.labels.length&&!sold.desc)
+        assert.ok(await p.evaluate(()=>buy()))
+        assert.equal((await step(0)).desc,'Last hit ready · 73 gold')
+        assert.equal((await step(0)).changes,0)
+        await press('#lastHit')
+        for(let i=0;i<ticks+3;i++)await step(1)
+        assert.ok(await p.evaluate(()=>!caster.hp&&game.fx.some(f=>f.lastHit&&f.text==='+73g')))
+        assert.deepEqual(errors,[])
+        console.log('Frostbite timing, sale, repurchase and predicted payout passed')
+        await p.close()
+        continue
       }
       if(movingWave){
         await p.evaluate(()=>{

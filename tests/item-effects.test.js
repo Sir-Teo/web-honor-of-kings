@@ -167,3 +167,22 @@ test('Firstlight expires on both heroes together and refreshes on the first elig
     assert.equal(ally.lightUntil,p.lightUntil)
   }
 })
+
+test('Deepfrost and both Dragon’s Rage bonuses refresh on their first eligible tick',()=>{
+  const {g,p,a}=duel(123,1128,1534)
+  const v={kind:'minion',hp:5000,max:5000,x:51,y:50,team:1,life:1}
+  const hit=n=>{
+    g.time=n/30
+    g.hurt(p,v,10);g.hurt(p,a,10)
+    g.tick(1/30)
+  }
+  hit(13)
+  hit(72)
+  near(a.max-a.hp,20+.035*p.max)
+  hit(73)
+  near(a.max-a.hp,30+.07*p.max)
+  hit(102)
+  const hp=v.hp
+  hit(103)
+  near(hp-v.hp,10+135+.45*p.bonus.attack)
+})

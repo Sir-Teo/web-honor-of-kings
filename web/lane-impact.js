@@ -151,7 +151,7 @@ export function laneForecast(g,u,m,d,start=0,previews){
   let windup=g
   if(start){
     windup=Object.create(g)
-    windup.time=g.time+start/tickRate
+    windup.time=advanceTime(g.time,start/tickRate)
     windup.tickStart=windup.time-1/tickRate
   }
   let contacts,shots
@@ -262,7 +262,9 @@ export function laneForecast(g,u,m,d,start=0,previews){
     }
   }
   if(!shots){
-    if(m.captivated>windup.time||u.hero.id===152&&m.frozen>windup.time)contacts??=laneContacts(windup,u,m,d)
+    const t=windup.time
+    if(m.captivated>t||u.hero.id===152&&m.frozen>t||u.frostbiteReady>t||u.blowReady>t||
+      u.echoReady>t||u.master?.until>t||u.excaliburUntil>t||u.tempestUntil>t)contacts??=laneContacts(windup,u,m,d)
     const {damage}=forecastDamage(windup,m,u,m.hp,contacts)
     return {hp:m.hp,damage,wait:false}
   }

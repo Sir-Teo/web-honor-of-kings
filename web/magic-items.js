@@ -104,18 +104,18 @@ export function magicHit(g,u,v,cause){
     if(!(v.indomitable>t)){
       v.freezeCount=v.freezeSlow>t?2:1
       v.freezeRate=.05*scale(u)*v.freezeCount
-      v.freezeSlow=t+1.5*controlDuration(v,t)
+      v.freezeSlow=advanceTime(t,1.5*controlDuration(v,t))
     }
     const amount=frozenBreathDamage(u,t)
     if(amount){
-      u.frostbiteReady=t+3
+      u.frostbiteReady=advanceTime(t,3)
       g.later(u,0,()=>{if(v.hp&&v.life===life)hit(v,amount,'Frostbite')})
     }
   }
   if(!skill)return
   const echo=echoDamage(u,t)
   if(echo){
-    u.echoReady=t+5
+    u.echoReady=advanceTime(t,5)
     const point={x:v.x,y:v.y}
     g.later(u,0,()=>{
       g.effect('ring',point,point,'#94caff',.4,3.75)
@@ -128,7 +128,7 @@ export function magicHit(g,u,v,cause){
     u.torment??=new WeakMap()
     const prev=u.torment.get(v)
     if(prev?.life===life&&prev?.until>t)return
-    u.torment.set(v,{life,until:t+3})
+    u.torment.set(v,{life,until:advanceTime(t,3)})
     for(let i=0;i<4;i++)g.later(u,i,()=>{
       if(v.hp&&v.life===life)hit(v,Math.min(v.buff?200:Infinity,v.hp*.03),'Torment')
     })
