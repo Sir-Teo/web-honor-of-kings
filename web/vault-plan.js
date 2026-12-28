@@ -3,6 +3,7 @@ import {vaultApproach,vaultContact,vaultReach,vaultTracks} from './yu-timing.js'
 import {skillDelay} from './skill-buffer.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {projectileStride,strideSamples} from './stride.js'
+import {advanceNimbus,copyNimbus} from './wukong.js'
 import {dist} from './kits.js'
 
 // Follow the hero selected by tap, portrait or drag. A walk into range
@@ -16,18 +17,32 @@ export function vaultPlan(g,hidden){
   const delay=skillDelay(g,2)
   if(delay&&(!delay.queue||!delay.ticks))return
   const wait=delay?.ticks??0,start=advanceTime(t,wait/tickRate)
-  const origin={x:u.x,y:u.y},track=g.settings.leadAim&&projectileStride(g,u,v)
+  const origin={x:u.x,y:u.y},track=!v.nimbus&&g.settings.leadAim&&projectileStride(g,u,v)
   const last=Math.ceil(vaultContact*tickRate-1e-8)
   const points=track&&strideSamples(v,track,Array.from({length:last+1},(_,j)=>({n:wait+j})))
-  const target=points?.[0]??v
-  if(dist(origin,target)>vaultReach)return {out:true,target:v}
+  // Release and each approach step precede the rider's walk. Keep
+  // the last safe landing as well as the contact pose above terrain.
+  const rider=v.nimbus?{x:v.x,y:v.y,recall:v.recall}:null
+  if(rider)copyNimbus(rider,v)
+  let tick=0
+  function point(n){
+    if(!rider)return points?.[n]??v
+    while(tick<wait+n-1){
+      const time=advanceTime(t,++tick/tickRate)
+      if(time>=rider.recall)return
+      advanceNimbus(rider,time)
+    }
+    return rider
+  }
+  const target=point(0)
+  if(!target||dist(origin,target)>vaultReach)return {out:true,target:v}
   const steps=[]
   for(let n=1;n<=last;n++){
-    const p=points?.[n]??v,k=vaultApproach(n/tickRate)
-    if(!vaultTracks(origin,p))return {out:true,target:v}
+    const p=point(n),k=vaultApproach(n/tickRate)
+    if(!p||!vaultTracks(origin,p))return {out:true,lost:true,target:v}
     steps.push({x:origin.x+(p.x-origin.x)*k,y:origin.y+(p.y-origin.y)*k})
   }
   const impact=steps.at(-1)
   const yaw=dist(origin,impact)?Math.atan2(impact.x-origin.x,impact.y-origin.y):Math.atan2(u.face.x,u.face.y)
-  return {target:v,start,origin,steps,impact,yaw,track,at:advanceTime(start,last/tickRate)}
+  return {target:v,start,origin,steps,impact,yaw,track,rider,at:advanceTime(start,last/tickRate)}
 }

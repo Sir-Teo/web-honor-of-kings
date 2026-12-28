@@ -9,6 +9,7 @@ import {skillPath} from '../web/movement-preview.js'
 import {requestSkill} from '../web/skill-buffer.js'
 import {dist} from '../web/kits.js'
 import {travel} from '../web/nav.js'
+import {rideNimbus} from '../web/wukong.js'
 
 const hero=id=>heroes.find(h=>h.id===id)
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,a+' vs '+b)
@@ -173,4 +174,68 @@ test('the remaining HP preview includes a regeneration tick between bolts',()=>{
   step(45)
   assert.equal(actual.length,2)
   close(hit.remaining,v.hp)
+})
+
+test('Vault follows a visible cloud through queued takeoff, contact and a forced landing over a wall',()=>{
+  for(const lead of [true,false])for(const [gap,wait,age,y] of [[6,6,.4,50],[3,0,.65,42]]){
+    const {g,u,v,preview,cast,step,actual}=duel(5,gap,0,wait)
+    g.settings.leadAim=lead
+    v.y=u.y=y
+    v.recall=g.time+5
+    assert.ok(rideNimbus(v,g.time-age))
+    const saved=structuredClone(v.nimbus)
+    const {plan,hit}=preview()
+    assert.deepEqual(skillPath(g).end,plan.impact)
+    assert.deepEqual(v.nimbus,saved)
+    assert.ok(dist(v,plan.impact)>3)
+    assert.ok(cast())
+    step(wait)
+    for(const point of plan.steps){
+      step()
+      close(dist(point,u),0)
+    }
+    assert.equal(g.time,plan.at)
+    assert.ok(!v.nimbus&&v.stun>g.time)
+    if(y===42)assert.ok(dist(v,plan.impact)>.5)
+    step(50)
+    assert.deepEqual(actual,hit.hits.slice(1).map(h=>[h.at,h.power]))
+    close(hit.remaining,v.hp)
+  }
+})
+
+test('a missed takeoff and a broken approach have different cooldown costs',()=>{
+  for(const wait of [0,6]){
+    const {g,u,v,preview,cast,step,actual,hidden}=duel(5,11,0,wait)
+    v.recall=g.time+5
+    rideNimbus(v,g.time-.65)
+    hidden.add(v)
+    assert.equal(preview().plan,undefined)
+    hidden.clear()
+    const {hit}=preview()
+    assert.equal(hit.hint,wait?'Out of range at release':'Lock breaks before contact')
+    assert.equal(hit.remaining,undefined)
+    assert.equal(skillPath(g),undefined)
+    assert.ok(cast())
+    step(wait+12)
+    assert.equal(u.cd[2]>g.time,!wait)
+    assert.ok(!u.vault&&v.nimbus&&!v.stun)
+    assert.deepEqual(actual,[])
+  }
+})
+
+test('a control-immune cloud can escape the whole volley or be stopped by a shielded bolt',()=>{
+  for(const age of [0,.65]){
+    const {g,v,preview,cast,step,actual}=duel(5,3)
+    Object.assign(v,{recall:g.time+5,indomitable:30,shield:1500,shieldUntil:30})
+    rideNimbus(v,g.time-age)
+    const {hit}=preview()
+    assert.match(hit.label,/No stun/)
+    assert.equal(hit.hint,age?'No bolts before landing':'6 bolts · Shielded')
+    assert.ok(cast())
+    step(50)
+    assert.equal(actual.length,age?0:6)
+    assert.deepEqual(actual,hit.hits.slice(1).map(h=>[h.at,h.power]))
+    assert.equal(!!v.nimbus,!!age)
+    assert.equal(v.hp,5000)
+  }
 })

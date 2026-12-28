@@ -727,6 +727,8 @@ Try **Practice → Targets → Line**. Each badge estimates the HP that enemy wi
 
 Hold **Vaulting Shot** on a hero in range. **Stun in 0.3s** marks first contact. The caption shows how many bolts Consort Yu will fire and the target’s estimated HP after the volley. **No stun** means the target can resist the control and still take damage. **Shroud · No bolts** means the leap would be blocked. A queued cast includes the wait in the timer and uses attack speed at takeoff.
 
+For **Nimbus Cloud**, the dotted line follows Wukong’s visible flight even with **Lead moving targets** off. **Out of range at release** means a queued leap cannot start. **Lock breaks before contact** means the leap starts and spends its cooldown, but Wukong gets too far away before the stun. **No bolts before landing** means he can finish the flight before any bolt reaches him. The HP estimate stops at the fountain return.
+
 With **Lead moving targets** on, the dotted line follows the target’s visible stride to the projected contact point. The forecast assumes they keep that heading, accounting for the stun and slow. A dash, a new shield or a turn can change the result.
 
 Consort Yu requires a hero. Daji can also select a minion or monster. When **Move to cast** appears, releasing queues a pursuit. Your hero casts on the first step that brings the marked target into range, even if the target keeps running. The skill costs mana and goes on cooldown when it fires. Tap **Cancel**, steer, attack, select another skill, right-click or press Escape to cancel. The order also ends if you lose sight of the target, it dies or it leaves lock range.

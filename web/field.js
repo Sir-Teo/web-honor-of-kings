@@ -3143,7 +3143,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(brand?.miss)markStride(brand.miss.target,brand.miss.p,false)
     if(brand)for(const {target,p} of brand.path)markStride(target,p,true)
     if(advance?.target&&game.input.dashPath.point)markStride(advance.target,game.input.dashPath.point,true)
-    if(vault?.track)markStride(vault.target,vault.impact,true)
+    if(vault?.track||vault?.rider)markStride(vault.target,vault.impact,true)
     const trails=shotGuide?.trails||judgment?.trails||leapHit?.trails||ram?.trails||tempest?.trails||whirl?.trails||iceAim?.trails||blastAim?.trails||magma?.trails||tremor?.trails||charge?.trails
     if(trails)for(const {target,p,inside} of trails)markStride(target,p,inside)
     if(strikeTimer&&strikeTimer.point!==strikeTimer.target)
