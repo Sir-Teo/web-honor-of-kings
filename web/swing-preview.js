@@ -1,3 +1,4 @@
+import {spearSweep,pendingSpear} from './spear-preview.js'
 import {steerBefore} from './ground-steering.js'
 import {basicAttacks,nextSwing} from './heroes.js'
 import {meleeTiming,swingInReach} from './melee.js'
@@ -41,7 +42,7 @@ export function swingPlan(u,v,t,action){
     const n=spearCount(u,t)
     if(n){
       const {lo,width,reach}=spearForms[n]
-      return {kind:'spear',dir,n,lo:n===3?0:lo,hi:reach,width}
+      return {kind:'spear',start:t,dir,n,lo:n===3?0:lo,hi:reach,width}
     }
   }
   if(structure(v))return
@@ -129,11 +130,11 @@ function devaraPreview(g,u,v,strike,hidden){
   return {plan,targets,trails}
 }
 
-// These attacks commit to their aim at windup. Only the empowered
-// axe and the mech can catch bystanders while targeting a structure.
+// These attacks commit to their aim at windup. Some enhanced attacks
+// can also catch bystanders while targeting a structure.
 export function trackedSwing(u,t,v){
-  if(u.hero.id===129&&u.empowered>t)return true
-  return u.hero.range<=4&&!(u.hero.id===538&&spearCount(u,t))&&!(u.charge>t)&&
+  if(u.hero.id===129&&u.empowered>t||u.hero.id===538&&spearCount(u,t))return true
+  return u.hero.range<=4&&!(u.charge>t)&&
     (!v||!structure(v)||u.hero.id===114&&u.slam>t)
 }
 
@@ -150,6 +151,7 @@ function trackedPreview(g,u,v,strike,hidden){
   const point=track&&flightPositions(g,lead&&stridePositions(g,u))
   let at,start=t,plan=strike?.sweep
   if(strike){
+    if(plan.kind==='spear')return spearPreview(g,u,v,plan,point,hidden,true)
     if(plan.kind==='cleave'){
       if(!plan.field&&(!u.dianMotion?.cleave||u.dianMotion.lostTarget))return
       return cleavePreview(g,u,v,plan,point,hidden)
@@ -169,6 +171,7 @@ function trackedPreview(g,u,v,strike,hidden){
     const actor=origin===u?u:Object.assign(Object.create(u),origin)
     plan=swingPlan(actor,aim===v?v:Object.assign(Object.create(v),aim),start)
     if(!plan)return
+    if(plan.kind==='spear')return spearPreview(g,actor,v,plan,point,hidden)
     if(plan.kind==='cleave')return cleavePreview(g,actor,v,plan,point,hidden)
     if(origin!==u)plan.origin??=origin
     u=actor
@@ -212,6 +215,29 @@ function missWarning(plan,targets){
   return {...plan,warning:'Likely miss'+others}
 }
 
+function spearPreview(g,u,v,plan,point,hidden,committed=false){
+  const live=committed?pendingSpear(g,u):undefined
+  if(committed&&!live)return
+  const {hits,origin,first}=spearSweep(g,u,v,plan,{point,hidden,live,manual:true})
+  if(first==null)return
+  const counts=new Map(),trails=[]
+  for(const {target,position} of hits){
+    if(target.hero&&!counts.has(target)&&position!==target)trails.push({target,p:position,inside:true})
+    counts.set(target,(counts.get(target)??0)+1)
+  }
+  const targets=[...counts.keys()].filter(e=>e!==v)
+  const past=live?.seen?.has(v)||live?.windows?.some(w=>w.seen.has(v))
+  // Only the guide uses the launch point. Reflection and tower fire
+  // still follow Ying even after the wave has left her spear.
+  plan={...plan,origin,draw:committed,lo:live?.origin?Math.max(0,live.previous+live.form.lo):plan.lo}
+  if(!past&&!counts.has(v)){
+    plan=missWarning(plan,targets)
+    const p=point&&point(v,first)
+    if(v.hero&&p&&p!==v)trails.push({target:v,p,inside:false})
+  }
+  return {plan,targets,trails,hits,counts}
+}
+
 function cleavePreview(g,u,v,plan,point,hidden){
   const trails=[]
   const hits=cleaveHits(g,u,v,plan,point,hidden,trails)
@@ -225,6 +251,7 @@ export function swingPreview(g,u,v,strike,hidden){
   const t=g.time
   if(!strike&&dist(u,v)>g.attackReach(u))return
   if(piercingLane(u))return piercePreview(g,u,v,strike,hidden)
+  if(strike?.sweep?.kind==='spear')return trackedPreview(g,u,v,strike,hidden)
   if(u.stun>t||u.moonUntil>t||u.recall>t)return
   if(u.hero.id===537)return devaraPreview(g,u,v,strike,hidden)
   if(!strike&&trackedSwing(u,t,v))return trackedPreview(g,u,v,null,hidden)

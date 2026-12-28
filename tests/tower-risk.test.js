@@ -830,3 +830,24 @@ test('Ying can steer an ordinary minion swing into or away from a tower defender
     assert.equal(h.hp<h.max,contact)
   }
 })
+
+test('Spear Will warns when a defender crosses a later pass or wave on a minion tap',()=>{
+  for(const n of [1,2,3])for(const entering of [false,true]){
+    const {g,u,h,d,m,hit}=lane(538)
+    g.defend=()=>{}
+    g.settings.leadAim=true
+    g.walkSpeed=()=>5
+    Object.assign(u,{stacks:n,willUntil:5,nextShop:Infinity})
+    Object.assign(m,{hp:3500,max:3500,stun:5})
+    const dy=entering?-1:1
+    Object.assign(h,{x:52,y:!entering&&n===3?50.8:54.2,nextShop:Infinity})
+    h.observed={x:h.x,y:h.y,life:h.life,at:0,dx:0,dy,speed:5}
+    g.bot=e=>{if(e===h)g.walk(h,{x:0,y:dy},1/30)}
+    assert.equal(directAttackRisk(g,m),entering?'tower':undefined,'form '+n)
+    assert.equal(directAttackRisks(g,[m],new Set([h]))?.[0],undefined)
+    hit('minion')
+    for(let i=0;i<17;i++)g.tick(1/30)
+    assert.equal(d.focus===u,entering,'form '+n)
+    assert.equal(h.hp<h.max,entering)
+  }
+})

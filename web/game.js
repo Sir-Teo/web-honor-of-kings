@@ -1,3 +1,4 @@
+import {pendingSpear} from './spear-preview.js'
 import {piercingActive} from './pierce-preview.js'
 import {swingPlan} from './swing-preview.js'
 import {sunpoolContact} from './sunpool-preview.js'
@@ -2852,7 +2853,7 @@ export class Match{
     this.input.bufferedAttack=null
     this.input.focus=null
     const recent=this.player.lastStrike
-    if(recent&&(recent.until<=this.time&&!striking(this.player,this.time)&&!piercingActive(this,this.player)||
+    if(recent&&(recent.until<=this.time&&!striking(this.player,this.time)&&!piercingActive(this,this.player)&&!pendingSpear(this,this.player)||
       !this.player.hp||recent.life!==recent.target.life||
       !this.canFocus(recent.target)))this.player.lastStrike=null
     const pin=this.input.autoTarget

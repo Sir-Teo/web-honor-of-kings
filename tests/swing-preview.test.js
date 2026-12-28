@@ -931,3 +931,84 @@ test('Ying stepping out of reach of a stationary lock cancels collateral damage'
   assert.equal(a.hp,a.max)
   assert.equal(v.hp,v.max)
 })
+
+test('Spear Will rings and reflected HP follow late entrants, steering and interrupted flights',()=>{
+  const full=process.env.MELEE_CROSSINGS
+  for(const n of [1,2,3])for(const kind of ['walk','ride'])for(const speed of full?[0,80]:[0]){
+    for(const steer of full?[-1,0,1]:[0,1])for(const i of full?Array.from({length:11},(_,i)=>i):[2,8]){
+      const {g,u,v,a}=crossingSwing(538,kind,i*.5,speed,steer)
+      Object.assign(u,{stacks:n,willUntil:9})
+      const saved=structuredClone([u.stacks,u.critCharge,a.nimbus,a.observed])
+      const label=[n,kind,speed,steer,i].join(' ')
+      const predicted=counterRisk(g,u,v,true)?.loss??0
+      const {targets,counts,trails}=targetMarker(g).sweep
+      assert.deepEqual([u.stacks,u.critCharge,a.nimbus,a.observed],saved)
+      assert.ok(!marked(g,a,new Set([a])))
+      assert.equal(targets.filter(e=>e===a).length,Number(counts.has(a)))
+      assert.ok(trails.filter(t=>t.target===a).length<=1)
+      const hurt=g.hurt.bind(g)
+      let hits=0
+      g.hurt=(actor,target,...args)=>{
+        if(actor===u&&target===a&&args[4]==='Basic attack')hits++
+        return hurt(actor,target,...args)
+      }
+      const damage=fire(g,u,v,true)
+      assert.equal(counts.get(a)??0,hits,label)
+      assert.ok(Math.abs(damage-predicted)<1e-6,label+' expected '+predicted+' got '+damage)
+    }
+  }
+})
+
+test('a committed flurry counts only remaining hits and cancels on interruption',()=>{
+  for(const n of [1,2]){
+    const {g,u,v,a}=crossingSwing(538,'walk',4.2)
+    g.walkSpeed=()=>5
+    g.bot=e=>{if(e===a)g.walk(a,{x:0,y:-1},1/30)}
+    Object.assign(u,{stacks:n,willUntil:9})
+    g.attack(u,v)
+    g.input.hover=null
+    for(let i=0;i<14;i++)g.tick(1/30)
+    const sweep=()=>targetMarker(g)?.sweep
+    const snapshot=()=>[...sweep().counts].map(([e,count])=>[e===v?'main':'extra',count]).sort()
+    const hp=a.hp
+    assert.deepEqual(snapshot(),[['extra',2],['main',n===1?2:1]])
+    assert.ok(sweep().plan.draw)
+    assert.deepEqual(snapshot(),[['extra',2],['main',n===1?2:1]])
+    assert.equal(a.hp,hp)
+    u.stun=g.time+2
+    assert.ok(!sweep())
+    for(let i=0;i<22;i++)g.tick(1/30)
+    assert.equal(a.hp,hp)
+  }
+})
+
+test('Wildfire fixes its origin at launch, keeps the remaining wave after stun and never hits twice',()=>{
+  for(const interrupt of [true,false]){
+    const {g,u,v,a}=crossingSwing(538,'walk',0)
+    g.bot=()=>{}
+    Object.assign(u,{stacks:3,willUntil:9})
+    Object.assign(a,{x:58.5,observed:null})
+    g.attack(u,v)
+    g.input.hover=null
+    const sweep=()=>targetMarker(g)?.sweep
+    for(let i=0;i<29;i++)g.tick(1/30)
+    assert.equal(sweep().counts.get(v),1)
+    if(interrupt)u.stun=4
+    g.tick(1/30)
+    if(!interrupt){
+      const launch={x:u.x,y:u.y}
+      u.stun=4
+      u.y+=3
+      const remaining=sweep()
+      assert.deepEqual(remaining.plan.origin,launch)
+      assert.deepEqual(remaining.targets,[a])
+      assert.ok(!remaining.counts.has(v)&&!remaining.plan.warning)
+      assert.equal(remaining.counts.get(a),1)
+    }else assert.ok(!sweep())
+    const hp=v.hp
+    for(let i=0;i<10;i++)g.tick(1/30)
+    assert.equal(v.hp,hp)
+    assert.equal(a.hp<a.max,!interrupt)
+    assert.ok(!sweep())
+  }
+})

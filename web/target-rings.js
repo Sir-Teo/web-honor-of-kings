@@ -1,3 +1,4 @@
+import {pendingSpear} from './spear-preview.js'
 import {piercingActive} from './pierce-preview.js'
 import {piercingLane,canSweep,swingPreview} from './swing-preview.js'
 import {pendingSkillTarget} from './aim.js'
@@ -69,7 +70,7 @@ export function targetMarker(game,lock,impact,hidden){
   }
   const strike=u.lastStrike
   const active=strike&&striking(u,time)
-  const recent=strike&&(active||strike.until>time||piercingActive(game,u))&&strike.life===strike.target.life&&
+  const recent=strike&&(active||strike.until>time||piercingActive(game,u)||pendingSpear(game,u))&&strike.life===strike.target.life&&
     matchesAttackMode(strike.target,input.attackMode)&&game.canFocus(strike.target,hidden)?strike.target:null
   const committed=active&&strike.lock===input.lock&&allowsSwing(input,strike.mode)&&recent
   const queued=input.bufferedAttack&&queuedAttack(game,hidden)

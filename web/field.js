@@ -4121,7 +4121,16 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const lane=areas&&(sweep?.plan.kind==='feather'||sweep?.plan.kind==='strafe')?sweep:null
     const pool=marker?.sunpoolGuide,labels=[]
     const aimingAttack=game.input.attack||game.input.movePreview||game.input.precision&&!game.input.precision.pending
-    if(sweep?.plan.kind==='cleave'||sweep?.plan.kind==='slam'&&(aimingAttack||player.mechJump)||
+    const showSpearHits=sweep?.plan.kind==='spear'&&(aimingAttack||sweep.plan.draw)
+    if(showSpearHits){
+      for(const [target,count] of sweep.counts){
+        if(!target.hero)continue
+        const [x,y]=hudPoint(target)
+        if(x>=0&&x<=w&&y>=0&&y<=h)labels.push({x,y,text:count===1?'1 hit':count+' hits',color:'#97ffea'})
+      }
+    }
+    if(showSpearHits||
+       sweep?.plan.kind==='cleave'||sweep?.plan.kind==='slam'&&(aimingAttack||player.mechJump)||
        (sweep?.plan.kind==='arc'||sweep?.plan.kind==='hammer')&&(aimingAttack||player.swingMotion?.contact>game.time)){
       for(const {target,p,inside} of sweep.trails??[])markStride(target,p,inside)
       if(sweep.plan.warning){

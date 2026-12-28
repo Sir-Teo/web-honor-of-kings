@@ -104,5 +104,5 @@ function trace(g,u,v,aim,path){
       return {aim,point,contacts:main==null?[]:[{target:v,at:[main]}]}
     return {aim,point,main,clock}
   }
-  return {aim,point}
+  return {aim,point,clock}
 }
