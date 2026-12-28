@@ -5,7 +5,22 @@ import {coversStrike} from './strike-shapes.js'
 import {chase,chargeLevel} from './ying-timing.js'
 import {cloudReach,spearDamage,cloudSweep,cloudFrames} from './ying.js'
 import {tickRate,advanceTime} from './match-clock.js'
-import {dashLanding} from './nav.js'
+import {controlDuration} from './boots.js'
+import {dashLanding,travel} from './nav.js'
+
+// The slow changes the first walking step after impact. Follow the
+// observed heading through terrain without changing the live stride.
+export function slowPath(v,points,track,frame,dash){
+  const {n,at}=frame
+  const pos={...points[n]},dir={x:track.dx,y:track.dy}
+  const speed=track.speed/(v.featherSlow>at?1-v.featherRate:1)
+  const duration=controlDuration(v,at)
+  for(let i=n+1;i<points.length;i++){
+    const rate=(i-n-1)/tickRate<duration?1-dash.slow:1
+    travel(pos,dir,speed*rate/tickRate)
+    points[i]={...pos}
+  }
+}
 
 function showCloud({player:u,input:i,botPlayer,replay,winner}){
   return u.hero.id===538&&u.hp&&!botPlayer&&!replay&&winner==null&&!i.cancel&&!i.castError&&!u.teleport

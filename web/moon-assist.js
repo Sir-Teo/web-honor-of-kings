@@ -1,0 +1,114 @@
+import {advanceTime,tickRate} from './match-clock.js'
+import {moonslash} from './ying-timing.js'
+import {cloudFrames} from './ying.js'
+import {activeCloud,cloudHit,slowPath} from './cloud-aim.js'
+import {strikeAim} from './strike-aim.js'
+import {coversStrike,strikeRange} from './strike-shapes.js'
+import {windows,turn,facing} from './aim-windows.js'
+import {projectileStride,strideSamples,maxStrideSpeed} from './stride.js'
+import {previewWait} from './skill-buffer.js'
+import {projectSequence} from './team-aid.js'
+import {dist} from './kits.js'
+
+// Each cut can connect once. Its first active tick and last chance
+// to catch a late entrant both come from the action's contact window.
+const samples=[]
+for(const [cut,dt] of moonslash.hits.entries()){
+  const end=dt+moonslash.active[cut]
+  for(let n=Math.ceil(dt*tickRate-1e-8);n/tickRate<end-1e-8;n++)samples.push({n,cut})
+}
+const second=samples.findIndex(s=>s.cut===1)
+const launchValue=3,maximum=launchValue+moonslash.hits.length
+
+// A pending dash can slow a crossing target before the first cut.
+// Only adjust the private stride samples, once per visible runner.
+function approach(g,e,track,scans,dash,cloud){
+  if(!cloud?.length)return strideSamples(e,track,scans)
+  const steps=Array.from({length:scans.at(-1).n},(_,i)=>({n:i+1}))
+  const points=[null,...strideSamples(e,track,steps)]
+  for(const area of cloud){
+    if(area.n>scans[0].n||dash.seen.has(e))break
+    const frame={area,n:area.n,p:area.point,at:area.at}
+    const hit=cloudHit(g.player,e,frame,points[area.n],dash)
+    if(!hit)continue
+    const [event]=projectSequence(g,e,[hit])
+    if(!event?.hp)return
+    if(!event.controlImmune&&!event.cleansed)slowPath(e,points,track,frame,dash)
+    break
+  }
+  return scans.map(s=>points[s.n])
+}
+
+// An opening launch holds the hero through the start of cut two.
+// Physical immunity can expire between impacts without preventing control.
+function score({e,points},origin,v,times){
+  let hits=0,used
+  for(let j=0;j<samples.length;j++){
+    const {cut}=samples[j],at=times[j]
+    if(used===cut||e.untargetableUntil>at)continue
+    if(!coversStrike(moonslash,origin,v,points?.[j]??e))continue
+    used=cut
+    if(e.invulnerable>at||e.shroud>at)continue
+    if(!(e.immune>at))hits++
+    if(!cut&&!(e.indomitable>at))return launchValue+hits+Number(!(e.immune>times[second]))
+  }
+  return hits
+}
+
+export function tapMoon(g,target,direct,locked,origin,wait){
+  const {leadAim:lead,groupAim}=g.settings,group=groupAim&&!locked
+  if(!target?.hero||!lead&&!group)return
+  const u=g.player
+  const offset=Math.round((wait??previewWait(g,0))*tickRate)
+  const scans=offset?samples.map(s=>({n:s.n+offset})):samples
+  const times=scans.map(s=>advanceTime(g.time,s.n/tickRate))
+  const fallback=()=>group?strikeAim(g,u,moonslash,target,direct,null,{origin,at:times[0]}):undefined
+  if(!lead)return fallback()
+  const paths=[],reach=strikeRange(moonslash)+maxStrideSpeed*scans.at(-1).n/tickRate
+  const dash=activeCloud(u),cloud=dash&&cloudFrames(g.time,dash,u.stun)
+  for(const e of group?g.heroes:[target]){
+    if(e.team===u.team||e.retired||dist(origin,e)>reach||!g.canFocus(e)||
+      e.shroud>times[0]||e.invulnerable>times[0])continue
+    const track=projectileStride(g,u,e)
+    const points=track&&approach(g,e,track,scans,dash,cloud)
+    if(track&&!points)continue
+    paths.push({e,points})
+  }
+  const main=paths.find(p=>p.e===target)
+  if(!main)return
+  if(!paths.some(p=>p.points))return fallback()
+  const retain=coversStrike(moonslash,origin,direct,target)
+  // One primary point outweighs every possible secondary hit combined.
+  const weight=1+(paths.length-1)*maximum
+  function rank(v){
+    if(retain&&!coversStrike(moonslash,origin,v,target))return 0
+    const primary=score(main,origin,v,times)
+    if(!primary)return 0
+    let value=primary*weight
+    for(const p of paths)if(p!==main)value+=score(p,origin,v,times)
+    return value
+  }
+  const initial=rank(direct)
+  if(initial===maximum*(weight+paths.length-1))return
+  const cuts=[]
+  for(const p of paths){
+    if(!p.points||p===main&&retain)windows(cuts,moonslash,origin,p.e)
+    if(p.points)for(const point of p.points)windows(cuts,moonslash,origin,point)
+  }
+  cuts.sort((a,b)=>a-b)
+  let best=initial,room=0,dot=-Infinity,choice
+  for(let j=0;j<cuts.length;j++){
+    const width=(cuts[j+1]??cuts[0]+turn)-cuts[j]
+    if(width<1e-8)continue
+    const dir=facing(cuts[j]+width/2),value=rank(dir)
+    if(value<=initial)continue
+    const align=dir.x*direct.x+dir.y*direct.y
+    if(value>best||value===best&&(width>room+1e-8||Math.abs(width-room)<1e-8&&align>dot)){
+      choice=dir
+      best=value
+      room=width
+      dot=align
+    }
+  }
+  return choice
+}

@@ -50,7 +50,7 @@ function candidates(g,u,area,origin,hidden,predict,at=contactTime(area,g.time,u)
   // Only Souleater benefits from adding soldiers and jungle monsters.
   const pool=area===soulArea?g.enemies(u,radius,origin):g.heroes
   for(const e of pool){
-    if(e.team===u.team||e.kind==='tower'||e.kind==='base'||!targetable(e,g.time))continue
+    if(e.team===u.team||e.retired||e.returning||e.kind==='tower'||e.kind==='base'||!targetable(e,g.time))continue
     // A visible runner can be led by up to nine units.
     if(Math.hypot(e.x-origin.x,e.y-origin.y)>radius+(predict?9:0))continue
     if(hidden(e)||!eligible(e,area,at))continue

@@ -44,7 +44,8 @@ import {comboContact,updateTiming} from './combo-timing.js'
 import {defenseMultiplier} from './mitigation.js'
 import {recastMode,recastOpening} from './recast.js'
 import {difficulty,manualHero,needsRetreat} from './difficulty.js'
-import {directionalDash} from './dash.js'
+import {directionalDash,yingOrigin} from './dash.js'
+import {tapMoon} from './moon-assist.js'
 import {recoverSwing,swingWalkTime,cancelBasicWindup,striking} from './attack-motion.js'
 import {beginCastMotion,recoverCast} from './cast-motion.js'
 import {controlLock,expirePursuit} from './control.js'
@@ -1802,7 +1803,9 @@ export class Match{
     // can recover during a hold without losing the original hero.
     if(useLock&&dist(u,chosen)>shape(u.hero,i).reach)return {error:'Out of range'}
     if(useLock&&chosen.invulnerable>t)return {error:'Target immune'}
-    const origin=u===human&&groundCast(id,i)?blastOrigin(this,i):castOrigin(u,i,t)??u
+    const moon=u===human&&id===538&&!i
+    const origin=moon&&!aim&&!portrait?yingOrigin(this,u,i,previewWait(this,i)):
+      u===human&&groundCast(id,i)?blastOrigin(this,i):castOrigin(u,i,t)??u
     // Both sources are already validated. Hiding portrait buttons must
     // not disable a hero lock acquired with the precision wheel.
     const lockedAim=chosen&&(portrait||!aim||useLock)
@@ -1866,7 +1869,9 @@ export class Match{
     }
     const strike=strikeArea(u,spec),pierce=piercingSkill(u,i),sling=id===153&&i===1
     if((strike||pierce||sling)&&aim)aim=strikeFacing(u,aim)
-    if(id===105&&!i&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)){
+    if(moon&&target?.hero&&!portrait&&(!aim||lockedAim)){
+      aim=tapMoon(this,target,aim||strikeFacing(u,dir(origin,target)),lockedAim,origin)??aim
+    }else if(id===105&&!i&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)){
       aim=tapRam(this,target,aim||dir(origin,target),lockedAim)??aim
     }else if(id===114&&i===1&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&
       (this.settings.leadAim||this.settings.groupAim&&!lockedAim)){

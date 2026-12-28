@@ -2,11 +2,10 @@ import {shape} from './aim.js'
 import {skillDelay} from './skill-buffer.js'
 import {queuedHeading,yingOrigin} from './dash.js'
 import {moonslash} from './ying-timing.js'
-import {strikeAim} from './strike-aim.js'
+import {tapMoon} from './moon-assist.js'
 import {curtainReady} from './weapons.js'
 import {sanctuaryReady} from './sanctuary.js'
-import {travel} from './nav.js'
-import {activeCloud,cloudHit} from './cloud-aim.js'
+import {activeCloud,cloudHit,slowPath} from './cloud-aim.js'
 import {spearDamage,cloudFrames} from './ying.js'
 import {coversStrike,strikeRange} from './strike-shapes.js'
 import {advanceTime,tickRate,impactCountdown} from './match-clock.js'
@@ -32,8 +31,8 @@ function moonPlan(g){
     const origin=yingOrigin(g,u,0,wait)
     const aim=q?queuedHeading(g,q,origin):{dir:i.preview,target:i.castTarget}
     if(!aim)return
-    if(q&&g.settings.groupAim&&aim.target?.hero&&!q.portrait&&!q.lock?.target.hero){
-      aim.dir=strikeAim(g,u,moonslash,aim.target,aim.dir,null,{origin,at:advanceTime(start,moonslash.hits[0])})??aim.dir
+    if(q&&aim.target?.hero&&!q.portrait){
+      aim.dir=tapMoon(g,aim.target,aim.dir,q.lock?.target===aim.target,origin,wait)??aim.dir
     }
     const power=spearDamage(u.ranks[0]-1,u.bonus?.attack||0)
     const cuts=moonslash.hits.map((dt,j)=>({at:start+dt,until:start+dt+moonslash.active[j],first:!j}))
@@ -69,20 +68,6 @@ function scans(g,plan){
     frames.sort((a,b)=>a.n-b.n||Number(!!a.cut)-Number(!!b.cut))
   }
   return frames
-}
-
-// The slow changes the first walking step after impact. Follow the
-// observed heading through terrain without changing the live stride.
-function slowPath(v,points,track,frame,dash){
-  const {n,at}=frame
-  const pos={...points[n]},dir={x:track.dx,y:track.dy}
-  const speed=track.speed/(v.featherSlow>at?1-v.featherRate:1)
-  const duration=controlDuration(v,at)
-  for(let i=n+1;i<points.length;i++){
-    const rate=(i-n-1)/tickRate<duration?1-dash.slow:1
-    travel(pos,dir,speed*rate/tickRate)
-    points[i]={...pos}
-  }
 }
 
 function predict(g,plan,frames,v,points,track){

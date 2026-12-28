@@ -338,6 +338,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Sun Bin’s countdown on heroes and camps, Time Flux and Time Lapse | `node tests/sun-clock.cjs`, `node tests/sun-bin.cjs` |
 | Wukong’s seven-second staff preview and combat glow | `node tests/staff-preview.cjs`, `node tests/staff-power.cjs` |
 | Ying’s Spin and Sweep transitions and landing aim | `node tests/ying-aim.cjs` |
+| Moonslash tap lead, group targeting, locked heroes, sudden stops and manual override | `node --test tests/moon-assist.test.js`, `node tests/moon-assist.cjs`, `WEBGL=1 node tests/moon-assist.cjs` |
 | Moonslash timing, launches, moving targets, shield spending and the queued Cloudchaser combo | `node --test tests/moon-aim.test.js`, `node tests/moon-aim.cjs`, `WEBGL=1 node tests/moon-aim.cjs` |
 | Cloudchaser charge, queued landing, slow, moving targets and closing slash | `node --test tests/cloud-aim.test.js`, `node tests/cloud-aim.cjs`, `WEBGL=1 node tests/cloud-aim.cjs` |
 | Cloudchaser charge start after cooldown, mana recovery or silence, plus aim changes, grouped moves and interrupted Cancel holds around the automatic dash | `node tests/charge-input.cjs` |
