@@ -5,6 +5,7 @@ import {Match} from '../web/game.js'
 import {travel} from '../web/nav.js'
 import {targetMarker} from '../web/target-rings.js'
 import {startDaybreak} from '../web/daybreak.js'
+import {rideNimbus} from '../web/wukong.js'
 
 function scene(id=109){
   const g=new Match(heroes.find(h=>h.id===id))
@@ -247,4 +248,75 @@ test('Strafe samples a moving target separately for each round of the committed 
     for(const e of [v,a])travel(e,{x:0,y:-1},.1)
   }
   assert.deepEqual(hits,expected)
+})
+
+function sunpoolRide(id,leadAim,elapsed,dx,dy,primary=false){
+  const match=scene(id)
+  const {g,p,v,a,b}=match
+  Object.assign(g.settings,{leadAim,autoAttack:false,autoBuy:false})
+  Object.assign(p,{x:44,y:50,barrage:true})
+  Object.assign(v,{x:50,y:50})
+  Object.assign(a,{x:50+dx,y:50+dy})
+  Object.assign(b,{x:50,y:53.7})
+  const rider=primary?v:a
+  Object.assign(rider,{hero:heroes.find(h=>h.id===167),recall:6})
+  assert.ok(rideNimbus(rider,-elapsed))
+  const hits=[],hurt=g.hurt
+  g.hurt=function(source,target,...args){
+    if(source===p&&args[4]==='Daybreak')hits.push({target,at:g.time})
+    return hurt.call(this,source,target,...args)
+  }
+  g.attack(p,v)
+  return {...match,hits}
+}
+
+test('Sunpool ranks a visible Nimbus crossing against a closer stationary neighbor at impact',()=>{
+  for(const lead of [false,true])for(const [id,elapsed,dx,dy,tick] of [
+    [110,.55,-6,8,11],[112,.65,-6,4,5],[109,.25,-6,2,18],[152,.25,-4,2,16],[174,.55,-4,2,5]
+  ]){
+    const {g,p,a,b,step,hits}=sunpoolRide(id,lead,elapsed,dx,dy)
+    const before=structuredClone(a.nimbus)
+    const {sunpoolGuide:guide}=targetMarker(g)
+    assert.equal(guide.target,a)
+    assert.equal(guide.at,tick/30)
+    assert.equal(targetMarker(g,null,null,new Set([a])).sunpool,b)
+    assert.deepEqual(a.nimbus,before)
+    assert.ok(!p.weaponRoll.used)
+    step(tick-1)
+    assert.deepEqual(guide.p,{x:a.x,y:a.y})
+    assert.equal(hits.length,0)
+    step(1)
+    assert.equal(hits.length,1)
+    assert.equal(hits[0].target,a)
+    assert.equal(hits[0].at,guide.at)
+    assert.ok(!a.nimbus&&p.weaponRoll.used)
+  }
+})
+
+test('Sunpool drops a stale extra hit when Nimbus carries the primary out of reach',()=>{
+  for(const id of [109,152,174])for(const lead of [false,true]){
+    const {g,v,hits,step}=sunpoolRide(id,lead,id===174?.55:.25,-2,-6,true)
+    assert.equal(targetMarker(g).sunpoolGuide,undefined)
+    step(60)
+    assert.deepEqual(hits,[])
+    assert.equal(v.hp,v.max)
+  }
+})
+
+test('a homing hit on the Nimbus landing tick still triggers Sunpool',()=>{
+  for(const id of [109,152,174])for(const left of [1,2]){
+    const {g,p,v,a,step}=scene(id)
+    Object.assign(p,{x:44})
+    Object.assign(v,{x:50,hero:heroes.find(h=>h.id===167)})
+    Object.assign(a,{x:50,y:53})
+    g.attack(p,v)
+    const at=targetMarker(g).sunpoolGuide.at
+    step(Math.round(at*30)-left)
+    v.recall=g.time+.025
+    assert.ok(rideNimbus(v,g.time))
+    assert.equal(targetMarker(g)?.sunpoolGuide?.at,left===1?at:undefined)
+    step(left)
+    assert.equal(a.hp<a.max,left===1)
+    assert.equal(v.hp<v.max,left===1)
+  }
 })

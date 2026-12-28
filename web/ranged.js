@@ -1,4 +1,5 @@
 import {advanceTime,tickRate} from './match-clock.js'
+import {recallTick} from './wukong.js'
 import {releaseLubanShot} from './luban-chain.js'
 import {fieldLift,weaponOffset,confirmShot} from './attack-motion.js'
 import {launches,rightHand,icicleHand} from './assets/shot-origins.js'
@@ -78,11 +79,11 @@ export function rangedLaunch(id,index,duration,shot){
 // Pending releases use only the remainder of their first tick. A released
 // shot can still land if the caster is stunned during its flight.
 export function rangedArrival(g,u,s,from,until,point){
-  const {v,launch}=s
+  const {v,launch}=s,recall=recallTick(v,g.time)
   let x=s.x,y=s.y,radius=s.hitRadius,waiting=!!launch,flyAt=s.flyAt
   for(let n=1;;n++){
     const at=advanceTime(from,n/tickRate)
-    if(!(at<=until+1e-8)||v.untargetableUntil>at||v.recall>g.time&&v.recall<at-1e-8)return
+    if(!(at<=until+1e-8)||v.untargetableUntil>at||recall>g.time&&recall<at-1e-8)return
     if(waiting){
       if(u.stun>at)return
       if(at+1e-8<launch.at)continue

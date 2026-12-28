@@ -3,7 +3,8 @@ import {basicDeadline} from './attack-speed.js'
 import {sunpoolTarget} from './daybreak.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {rangedContact} from './ranged.js'
-import {maxStrideSpeed,stridePositions} from './stride.js'
+import {nimbusBefore,recallTick} from './wukong.js'
+import {maxStrideSpeed,stridePositions,walkPending} from './stride.js'
 import {rangedTimes} from './ranged-preview.js'
 import {piercePreview} from './pierce-preview.js'
 import {barrageReady} from './luban-chain.js'
@@ -37,6 +38,19 @@ function liveContact(g,u,v,point){
   return first
 }
 
+// Walking lead is optional. A visible Nimbus follows a known path
+// both as the center of the extra hit and as a potential neighbor.
+function sunpoolPath(g,u,hidden,lead){
+  const walk=lead&&stridePositions(g,u)
+  if(!g.heroes.some(e=>e.nimbus&&g.canFocus(e,hidden)))return walk
+  const t=g.time
+  return (e,at)=>{
+    if(!e.nimbus)return walk?walk(e,at):e
+    if(at>recallTick(e,t))return e.spawn
+    return nimbusBefore(e,t,Math.round((at-t)*tickRate)+(walkPending(g,e)?1:0))
+  }
+}
+
 export function sunpoolGuide(g,u,v,shot,hidden,follow=false,sweep){
   const t=g.time,id=u.hero.id
   const start=advanceTime(t,Math.max(1,Math.ceil((basicDeadline(u)-t-1e-8)*tickRate))/tickRate)
@@ -61,11 +75,12 @@ export function sunpoolGuide(g,u,v,shot,hidden,follow=false,sweep){
     at=hit.at[0]
   }else{
     if(v.kind==='tower'||v.kind==='base'||v.teleportGuards||g.practice?.guard.has(v)||!g.canFocus(v,hidden))return
-    point=g.settings?.leadAim&&stridePositions(g,u)
+    point=sunpoolPath(g,u,hidden,g.settings?.leadAim)
     if(shot||follow)at=liveContact(g,u,v,point)
     if(at==null&&!shot&&start<u.daybreakUntil)at=nextContact(g,u,v,start,point)
   }
   if(!(at>=t&&at<u.daybreakUntil))return
+  if(id===537)point=sunpoolPath(g,u,hidden,false)
   const target=sunpoolTarget(g,u,origin,at,hidden,point,point?maxStrideSpeed*(at-t):0)
   if(target&&g.canFocus(target,hidden)&&!g.practice?.guard.has(target)&&
     !target.teleportGuards&&!(target.immune>at||target.invulnerable>at))
