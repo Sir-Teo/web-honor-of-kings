@@ -62,16 +62,40 @@ export function dashPath(g,u,h){
     source:d,frames,name:u.hero.skills[slot][0]}
 }
 
+// Both Starburn and the fire scan before walking. Change only the private
+// runner after a contact. A block preserves speed and a burn bypasses
+// Shroud, but still respects the guard left behind by a blocked strike.
+function spearMotion(g,h,position){
+  const runner=!position&&h===g.player&&Object.create(h)
+  const walk=position||runner&&defenseMotion(g,h,undefined,runner)
+  if(!walk)return false
+  return path=>{
+    path.tracked=true
+    path.contact=dashContact(path,h,walk)
+    if(!runner||!path.contact)return
+    const {at}=path.contact
+    if(runner.invulnerable>at)return
+    if(!path.burn&&runner.shroud>at){
+      runner.shroud=0
+      runner.invulnerable=shroudGuardEnd(at)
+      return
+    }
+    if(path.stun&&!(runner.indomitable>at))
+      runner.stun=Math.max(runner.stun||0,advanceTime(at,starLaunch*controlDuration(h,at)))
+    if(path.magic||!(runner.immune>at)){
+      runner.lastFight=at
+      runner.combatUntil=at+5
+    }
+  }
+}
+
 // A Starburn pass has its own one-hit history. Future scans disappear
 // as soon as a Spin cuts the dash short. Never look ahead at drill inputs.
 export function starPaths(g,u,h,include,position){
   const s=u.star
   if(!s?.hit||!u.hp||u.team===h.team||u.retired||s.life!==u.life||
      g.concealed(u,h.team)||!inSight(g,u,h.team,h))return
-  // Scans are chronological. Apply a launch to the private walker only
-  // after sampling contact, before the walk on that very tick.
-  const runner=!position&&h===g.player&&Object.create(h)
-  const walk=position||runner&&defenseMotion(g,h,undefined,runner)
+  const track=spearMotion(g,h,position)
   const step=age=>Math.max(1,Math.ceil((s.start+age-g.time)*tickRate-1e-8))
   function frame(n,origin,area){
     const at=advanceTime(g.time,n/tickRate)
@@ -80,26 +104,8 @@ export function starPaths(g,u,h,include,position){
   function warn(frames,name,stun){
     if(!frames.length)return
     const path={u,source:s,star:true,slot:2,frames,name,stun,power:stun?s.main:s.main/2}
-    if(walk){
-      path.tracked=true
-      path.contact=dashContact(path,h,walk)
-      if(runner&&path.contact)recordHit(path.contact.at,stun)
-    }
+    if(track)track(path)
     include(path)
-  }
-  function recordHit(at,stun){
-    if(runner.invulnerable>at)return
-    if(runner.shroud>at){
-      runner.shroud=0
-      runner.invulnerable=shroudGuardEnd(at)
-      return
-    }
-    if(stun&&!(runner.indomitable>at))
-      runner.stun=Math.max(runner.stun||0,advanceTime(at,starLaunch*controlDuration(h,at)))
-    if(!(runner.immune>at)){
-      runner.lastFight=at
-      runner.combatUntil=at+5
-    }
   }
   function scan(returning,age){
     // The return clears the outward pass's seen set on launch.
@@ -139,7 +145,7 @@ function gaoPath(g,p,h,landed){
 
 export const queuedDashHero=id=>id===129||id===153||id===193||id===538
 
-function spearFirePath(g,{u,life,at,fn},h,source,walk){
+function spearFirePath(g,{u,life,at,fn},h,source){
   const burn=!!fn.spearBurn
   if(u.team===h.team||!u.hp||u.retired||life!==u.life||!burn&&source.seen.has(h))return
   // Before ignition only the visible caster gives away the aim. Once
@@ -155,29 +161,28 @@ function spearFirePath(g,{u,life,at,fn},h,source,walk){
     if(burn)break
   }
   if(!frames.length)return
-  const path={u,source,slot:2,frames,power:burn?source.burn:source.power,magic:burn,
+  return {u,source,slot:2,frames,power:burn?source.burn:source.power,magic:burn,
     burn,name:burn?'Burn':source.circle?'Spin':'Sweep'}
-  if(walk){
-    path.tracked=true
-    path.contact=dashContact(path,h,walk)
-  }
-  return path
 }
 
 // These contacts run in the combat queue, including the delay between
 // landing and striking. A second skill can start before the last scan.
 export function queuedDashPaths(g,h,include,position){
-  let walk=position
+  let track
   for(const job of g.queue){
-    if(job.fn.field?.kind==='spearFire')walk??=defenseMotion(g,h)
-    const path=queuedDashPath(g,job,h,walk)
-    if(path)include(path)
+    const path=queuedDashPath(g,job,h)
+    if(!path)continue
+    if(path.source.kind==='spearFire'){
+      track??=spearMotion(g,h,position)
+      if(track)track(path)
+    }
+    include(path)
   }
 }
 
-function queuedDashPath(g,job,h,walk){
+function queuedDashPath(g,job,h){
   const source=job.fn.field
-  if(source?.kind==='spearFire')return spearFirePath(g,job,h,source,walk)
+  if(source?.kind==='spearFire')return spearFirePath(g,job,h,source)
   if(source?.kind==='tempest')return tempestPathWarning(g,job,h,source)
   if(source?.kind==='gao')return gaoPath(g,source.strike,h,true)
   if(source?.kind==='split'||source?.kind==='shadow')return splitPath(g,job,h,source)

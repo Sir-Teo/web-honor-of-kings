@@ -463,3 +463,67 @@ test('Sweep respects both sector edges, hides its windup and leaves visible fire
   assert.equal(warning().hits.length,14)
   assert.ok(incomingHits(g,h).every(hit=>hit.magic&&!hit.spell))
 })
+
+test('the fire arrow predicts the burns left after walking out, including an airborne delay',()=>{
+  for(const mode of ['spin','sweep'])for(const stunned of [false,true]){
+    const {g,h,step,warning}=recastScene(mode)
+    step(mode==='spin'?8:6)
+    if(stunned)h.stun=g.time+.35
+    const {exit,hits}=warning()
+    assert.equal(hits.length,14)
+    assert.ok(exit.partial)
+    assert.equal(exit.left,stunned?3:mode==='spin'?1:2)
+    g.input.move=exit
+    assert.equal(warning().hits.length,exit.left)
+    let burns=0
+    const x=h.x,y=h.y
+    for(let n=0;n<90;n++){
+      const before=h.taken
+      step()
+      if(h.taken>before)burns++
+      if(Math.hypot(h.x-x,h.y-y)>=exit.d)g.input.move={x:0,y:0}
+    }
+    assert.equal(burns,exit.left)
+  }
+})
+
+test('a short safe walk can clear fire, but an unavoidable last pulse gets no arrow',()=>{
+  const {h,u,step,warning}=recastScene('spin')
+  step(9)
+  h.x=u.x-3.45
+  const {exit}=warning()
+  assert.ok(!exit.partial&&exit.d<.5)
+  step(77)
+  assert.equal(warning().hits.length,1)
+  assert.ok(!warning().exit)
+})
+
+test('fire refreshes combat speed only on the private forecast and follows the real Sprint slowdown',()=>{
+  const {g,h,u,step,warning,at}=recastScene('spin')
+  Object.assign(h,{x:u.x-6,lastFight:-30,boots:1426,sprintUntil:5})
+  g.input.move=east
+  const forecast=warning().hits.map(hit=>at(hit.at))
+  assert.equal(h.lastFight,-30)
+  assert.equal(forecast.at(-1),75)
+  const burns=[]
+  for(let n=1;n<=90;n++){
+    const before=h.taken
+    step()
+    if(h.taken>before)burns.push(n)
+  }
+  assert.deepEqual(forecast,burns)
+})
+
+test('bots can reduce fire damage after a reaction delay even with no perfect dodge',()=>{
+  const {g,h,step}=recastScene('sweep')
+  step(6)
+  let first,burns=0
+  for(let n=1;n<=84;n++){
+    const before=h.taken
+    step()
+    if(h.taken>before)burns++
+    if(evadeProjectile(g,h,dt))first??=n
+  }
+  assert.equal(first,6)
+  assert.equal(burns,2)
+})

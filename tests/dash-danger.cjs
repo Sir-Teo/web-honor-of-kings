@@ -22,7 +22,7 @@ async function check(browser,width,height,id,slot=id===538?1:0,ending){
     const c=CanvasRenderingContext2D.prototype,{fillText,drawImage}=c
     window.guides=[]
     c.fillText=function(label,...args){
-      if(/^(Starburn|Return|Spin|Sweep|(?:Burn|Stab)(?: ×\d+)?|Thunderblaze|Cloudchaser|Burst Ram|Leap of Fury|Outburst|Strike) · /.test(label))guides.push(label)
+      if(/^(Starburn|Return|Spin|Sweep|(?:Burn|Stab)(?: ×\d+)?(?: → \d+)?|Thunderblaze|Cloudchaser|Burst Ram|Leap of Fury|Outburst|Strike) · /.test(label))guides.push(label)
       return fillText.call(this,label,...args)
     }
     c.drawImage=function(img,...args){
@@ -112,11 +112,13 @@ async function check(browser,width,height,id,slot=id===538?1:0,ending){
       await capture(ending)
       assert.deepEqual(await labels(spin?7:5),[(spin?'Spin':'Sweep')+' · 0.03s'])
       if(spin)assert.match(await prompt(),/Block Starburn in 0\.03s/)
-      assert.deepEqual(await labels(1),[spin?'Burn ×14 · 0.03s':'Burn ×14 · 0.20s'])
+      const burn=await step(1)
+      assert.ok(burn.includes('exit'))
+      assert.deepEqual(burn.filter(s=>s!=='exit'),[spin?'Burn ×14 → 3 · 0.03s':'Burn ×14 · 0.20s'])
       assert.ok(!(await prompt())?.includes('Block Starburn'))
       await capture(ending+'-burn')
-      assert.deepEqual(await labels(spin?1:6),['Burn ×13 · 0.20s'])
-      assert.deepEqual(await labels(77),['Burn · 0.03s'])
+      assert.deepEqual(await labels(spin?1:6),[spin?'Burn ×13 → 2 · 0.20s':'Burn ×13 · 0.20s'])
+      assert.deepEqual(await step(77),['Burn · 0.03s'])
       assert.deepEqual(await labels(1),[])
       assert.deepEqual(errors,[])
       console.log(width+' × '+height,ending,'and remaining burns')

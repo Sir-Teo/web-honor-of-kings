@@ -3,7 +3,7 @@ import {coversStrike} from './strike-shapes.js'
 import {walkLocked,walkStep,unsafeWalk} from './ground-danger.js'
 import {clearLine} from './nav.js'
 import {tickRate,advanceTime} from './match-clock.js'
-import {reacted} from './difficulty.js'
+import {reacted,dodgeClearance} from './difficulty.js'
 import {slingMark} from './contact-control.js'
 import {shroudGuardEnd,advanceContact} from './wukong.js'
 
@@ -43,6 +43,39 @@ function impacts(h,paths,point,track=false){
     if(path.pure||path.magic||!(h.immune>at))return true
     return !(h.indomitable>at||path.source.kind==='advance'||path.source.kind==='spearFire'||path.star&&!path.stun)
   })
+}
+
+// Once a hero leaves a stationary circle or a 120° fan on a straight
+// line, no later pulse can reach them. Stop just outside the boundary
+// instead of requiring three seconds of open ground in that direction.
+function fireExit(g,h,hits,dt){
+  const {frame,at}=hits[0],{origin,v}=frame
+  if(walkLocked(g,h)||!coversStrike(frame,origin,v,h))return
+  const away=Math.atan2(h.y-origin.y,h.x-origin.x)
+  const limit=hits.at(-1).frame.n
+  const fighting=Object.assign(Object.create(h),{lastFight:at,combatUntil:at+5})
+  let best=Infinity,exit
+  for(let i=0;i<16;i++){
+    const angle=away+i*Math.PI/8,dir={x:Math.cos(angle),y:Math.sin(angle)}
+    const pos=d=>({x:h.x+dir.x*d,y:h.y+dir.y*d})
+    let d=0
+    for(let n=dt?0:1;n<limit;n++){
+      const t=advanceTime(g.time,n/tickRate)
+      const step=walkStep(g,t>=at?fighting:h,dir,t,n?1/tickRate:dt)
+      if(!step)continue
+      d+=step
+      if(coversStrike(frame,origin,v,pos(d)))continue
+      const left=hits.filter(hit=>hit.frame.n<=n).length
+      const end=pos(d+dodgeClearance)
+      const score=left*20+d+.01*Math.hypot(end.x-h.spawn.x,end.y-h.spawn.y)
+      if(score<best&&clearLine(h,end)&&!unsafeWalk(g,h,null,dir,end,!!dt)){
+        best=score
+        exit={...dir,d:d+dodgeClearance,partial:left>0,left}
+      }
+      break
+    }
+  }
+  return exit
 }
 
 // Movement on an impact tick is too late. Check both stopping at the
@@ -110,6 +143,8 @@ export function dashDanger(g,h,dt,flashPoint){
     // If the opening hit is already covered, only the shadow's selection
     // deadline matters. A locked shadow cannot be dodged by walking.
     const routes=path.shadow?paths.filter(p=>p.source!==path.split):paths
+    if(path.source.kind==='spearFire'&&paths.every(p=>p.source===path.source))
+      return {hits,exit:fireExit(g,h,hits,dt)}
     const exit=escape(g,h,routes,first,dt)
     // A late sidestep may still clear the launch after an unavoidable
     // first slash. A blocked opener was already excluded above.

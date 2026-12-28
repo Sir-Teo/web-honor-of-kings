@@ -1542,7 +1542,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           if(hits.find(other=>other.path.source===path.source)!==hit)continue
           drawDashWarning(ctx,screen,s,aspect,hit)
           const count=hits.filter(other=>other.path.source===path.source&&other.path.name===path.name).length
-          const status=entering&&hit===hits[0]?' · Entering':''
+          const exit=threats.dash.exit
+          const status=entering&&hit===hits[0]?' · Entering':
+            path.burn&&exit?.partial?' → '+exit.left:''
           labels.push((flashPoint?'Here · ':'')+path.name+(count>1?' ×'+count:'')+status+' · '+impactCountdown(at,t))
           continue
         }
