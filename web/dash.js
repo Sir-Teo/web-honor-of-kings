@@ -3,10 +3,12 @@ import {tempestDistance} from './kaizer-motion.js'
 import {advanceTime} from './match-clock.js'
 import {castOrigin,previewWait} from './skill-buffer.js'
 import {dashLanding} from './nav.js'
+import {steerBefore} from './ground-steering.js'
+import {dashDuration} from './devara-motion.js'
 import {lianOrigin} from './lian-po-release.js'
 import {hammerLanding,hammerReach} from './wuyan.js'
 import {commonSkills,flashLanding} from './common.js'
-import {areaLanding,reach,shape as skillShape} from './aim.js'
+import {areaLanding,reach,shape as skillShape,skillLockChange} from './aim.js'
 import {strikePath,strikeRoute} from './gao.js'
 import {vaultPath,vaultReach} from './wukong.js'
 import {cloudReach} from './ying.js'
@@ -21,6 +23,35 @@ export function directionalDash(u,i,t){
   if(i===0)return id===105||id===117||id===166||id===537
   if(i===1)return id===167||id===193||id===538
   return i===2&&(id===153||id===538&&!(u.star?.until>t))
+}
+
+// A queued tap rechecks its target at release. Preserve the joystick
+// heading captured on release and leave the live lock untouched.
+export function queuedDash(g,q,origin){
+  const {player:u}=g
+  const change=skillLockChange(g,q)
+  if(q.life!==u.life||change==='changed'||change==='lost')return
+  const {portrait,move,aim}=q
+  if(portrait&&(portrait.life!==q.portraitLife||!g.portraitVisible(portrait)))return
+  if(!portrait&&aim)return {dir:aim.x||aim.y?aim:u.face}
+  if(!portrait&&g.settings.dashAim==='move'&&(move.x||move.y)){
+    const length=Math.hypot(move.x,move.y)
+    return {dir:{x:move.x/length,y:move.y/length}}
+  }
+  const lock=q.lock?.target
+  const target=portrait??(lock?.hero&&change!=='unrelated'?lock:g.tapTarget(q.i,skillShape(u.hero,q.i),false,origin))
+  if(!target)return {dir:u.face}
+  if(!g.canFocus(target))return
+  const x=target.x-origin.x,y=target.y-origin.y,length=Math.hypot(x,y)
+  return {target,dir:length?{x:x/length,y:y/length}:u.face}
+}
+
+export function thunderOrigin(g,u,wait){
+  const origin=castOrigin(u,0,g.time)??u
+  if(!wait||u.rising>g.time)return origin
+  const dash=u.lightningDash
+  const resume=dash&&origin===dash.end?advanceTime(dash.at,dashDuration):g.time
+  return steerBefore(g,u,advanceTime(g.time,wait),resume,origin)
 }
 
 export function dashGuide(g,u,i,v,manual){
@@ -44,7 +75,9 @@ export function dashGuide(g,u,i,v,manual){
     case 153:return strikeRoute(u,v)
     case 537:{
       const distance=skillShape(u.hero,i).reach
-      return {...strikePath(castOrigin(u,i,g.time)??u,v,distance),distance}
+      const wait=u===g.player&&previewWait(g,i)
+      const origin=thunderOrigin(g,u,wait)
+      return {...strikePath(origin,v,distance),distance}
     }
     case 166:
       if(!manual||chargeInRange(g,u))return

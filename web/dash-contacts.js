@@ -13,8 +13,31 @@ import {defenseMotion} from './homing-arrival.js'
 import {controlDuration} from './boots.js'
 import {starPass,starburn,starLaunch} from './starburn.js'
 import {ramPower} from './lian-po.js'
-import {dashDuration,dashTravel,thunderPoint} from './devara-motion.js'
-import {thunderBox} from './devara.js'
+import {thunderFrames} from './devara.js'
+
+function sweepFrames(t,u,d,cloud){
+  const frames=[],start=d.wave.start
+  const end=cloud?start+chase.active:d.end
+  let from=cloud?d.previous:d.wave.end
+  for(let n=1;n<=Math.ceil((end-t)*tickRate-1e-8);n++){
+    const at=advanceTime(t,n/tickRate)
+    if(u.stun>at||cloud&&at>=end-1e-8)break
+    const age=at-start
+    if(cloud){
+      const next=d===u.sweepDash?sweepPoint(d,at):d.wave.end
+      const {travel,trail,slash}=cloudStrips(d,from,next,age)
+      if(trail)frames.push({at,n,point:next,...trail})
+      if(slash)frames.push({at,n,point:next,...slash})
+      from=travel
+    }else{
+      const next=sweepPoint(d,at)
+      if(next===d.wave.p)continue
+      frames.push({at,n,point:next,...sweepStrip(d,from,next)})
+      from=next
+    }
+  }
+  return frames
+}
 
 // Forecast only released, visible moves. Cloudchaser's slash outlives
 // its movement, but retains the dash's one-hit history and original aim.
@@ -30,32 +53,8 @@ export function dashPath(g,u,h,position){
     if(frames.length)return {u,slot:1,power:d.power,secondary:true,source:d,frames,name:u.hero.skills[1][0]}
     return
   }
-  const frames=[],t=g.time
-  const start=thunder?d.at:d.wave.start
-  const end=cloud?start+chase.active:thunder?start+dashDuration:d.end
-  let from=thunder?Math.hypot(u.x-d.start.x,u.y-d.start.y):cloud?d.previous:d.wave.end
-  for(let n=1;n<=Math.ceil((end-t)*tickRate-1e-8);n++){
-    const at=advanceTime(t,n/tickRate)
-    if(u.stun>at||cloud&&at>=end-1e-8)break
-    const age=at-start
-    if(thunder){
-      const [back,front,width]=thunderBox,to=dashTravel(d.length,age)
-      const point=thunderPoint(d.start,d.end,d.length,age,{})
-      frames.push({at,n,point,origin:d.start,v:d.dir,lo:from+back,hi:to+front,width})
-      from=to
-    }else if(cloud){
-      const next=d===u.sweepDash?sweepPoint(d,at):d.wave.end
-      const {travel,trail,slash}=cloudStrips(d,from,next,age)
-      if(trail)frames.push({at,n,point:next,...trail})
-      if(slash)frames.push({at,n,point:next,...slash})
-      from=travel
-    }else{
-      const next=sweepPoint(d,at)
-      if(next===d.wave.p)continue
-      frames.push({at,n,point:next,...sweepStrip(d,from,next)})
-      from=next
-    }
-  }
+  const t=g.time
+  const frames=thunder?thunderFrames(t,d,Math.hypot(u.x-d.start.x,u.y-d.start.y),0,u.stun):sweepFrames(t,u,d,cloud)
   if(!frames.length)return
   const slot=cloud?1:0,stun=u.hero.id===105
   const path={u,slot,stun,magic:!!thunder,power:stun?ramPower(d.base,u,h):d.power,

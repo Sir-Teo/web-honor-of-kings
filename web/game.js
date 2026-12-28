@@ -1924,7 +1924,7 @@ export class Match{
     let v=aim||(target?dir(origin,target):u.face)
     // An overlapping tap target supplies no direction. Keep the dash
     // and its rectangular collision axes aligned with the last facing.
-    if(id===105&&!i&&!v.x&&!v.y)aim=v=u.face
+    if((id===105||id===537)&&!i&&!v.x&&!v.y)aim=v=u.face
     // A zero axis would put every unit inside every arrow's collision box.
     if(id===110&&i===2&&!v.x&&!v.y)aim=v=strikeFacing(u,v)
     if((strike||pierce||sling)&&!aim)v=strikeFacing(u,v)

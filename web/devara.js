@@ -285,24 +285,32 @@ export function castDevara(g,u,i,{start,v,shift,hit,shield,color}){
   })
 }
 
-// The active dash can spend a spell shield before the queued blast.
-// Ignore bodies already swept, and stop if control interrupts the dash.
-export function thunderContact(g,u,v){
+// Thunderblaze sweeps from the previous foot position through the next.
+// The last scan remains active even if terrain cut the movement short.
+export function thunderFrames(t,d,from,wait=0,stun=0){
+  const [back,front,width]=thunderBox,frames=[]
+  const count=Math.ceil((d.at+dashDuration-t)*tickRate-1e-8)
+  for(let n=wait+1;n<=count;n++){
+    const at=advanceTime(t,n/tickRate)
+    if(stun>at)break
+    const age=at-d.at,to=dashTravel(d.length,age)
+    const point=thunderPoint(d.start,d.end,d.length,age)
+    frames.push({at,n,point,origin:d.start,v:d.dir,lo:from+back,hi:to+front,width})
+    from=to
+  }
+  return frames
+}
+
+// An active dash can spend a spell shield before a queued hit.
+export function thunderContact(g,u,v,points){
   const d=u.lightningDash
   if(!d||d.seen.has(v))return
-  const [back,front,width]=thunderBox
-  const track=g.settings.leadAim&&projectileStride(g,u,v)
-  const count=Math.ceil((d.at+dashDuration-g.time)*tickRate-1e-8)
-  const points=track&&strideSamples(v,track,Array.from({length:count},(_,i)=>({n:i+1})))
-  let from=dist(u,d.start)
-  for(let i=0;i<count;i++){
-    const at=advanceTime(g.time,(i+1)/tickRate)
-    if(u.stun>at)return
-    const to=dashTravel(d.length,at-d.at)
-    const p=points?.[i]??v
-    if(!(v.untargetableUntil>at)&&inSweep(p,d.start,d.dir,from+back,to+front,width))
-      return {at,u,power:d.power,spell:true,magic:true}
-    from=to
+  const frames=thunderFrames(g.time,d,dist(u,d.start),0,u.stun)
+  const track=!points&&g.settings.leadAim&&projectileStride(g,u,v)
+  const path=points||(track&&[null,...strideSamples(v,track,frames)])
+  for(const {at,n,point,lo,hi,width} of frames){
+    if(!(v.untargetableUntil>at)&&inSweep(path?.[n]??v,d.start,d.dir,lo,hi,width))
+      return {at,u,power:d.power,spell:true,magic:true,attackPoint:point}
   }
 }
 

@@ -1,7 +1,9 @@
 import {insideBlast} from './ground-steering.js'
 import {guidedBlast,flashTooLate,blastLabel} from './blast-danger.js'
 import {blastPreview,blastGuide} from './blast-aim.js'
-import {ramGuide,drawRam} from './ram-aim.js'
+import {ramGuide} from './ram-aim.js'
+import {thunderGuide} from './thunder-aim.js'
+import {drawSweep} from './sweep-aim.js'
 import {tremorLabel} from './tremor-danger.js'
 import {tremorPreview} from './lian-po-release.js'
 import {tremorGuide} from './tremor-aim.js'
@@ -2596,9 +2598,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const iceAim=!impact&&player.hero.id===152?iceGuide(game,hidden,blastPlan):undefined
     const blastAim=!impact?mechAim??volleyGuide(game,hidden,flashPoint)??blastGuide(game,hidden,blastPlan,flashPoint):undefined
     const spinAim=blastAim?.plan.spec===hurricaneHammer?blastAim:smashPlan?undefined:mechAim
-    const ram=!impact&&player.hero.id===105?ramGuide(game,hidden):undefined
+    const sweepAim=impact?undefined:player.hero.id===105?ramGuide(game,hidden):
+      player.hero.id===537?thunderGuide(game,hidden):undefined
     const tremor=!impact&&player.hero.id===105?tremorGuide(game,hidden,jumpPlan,flashPoint):undefined
-    const magma=!ram&&!impact&&player.hero.id===105?magmaGuide(game,hidden,slamPlan):undefined
+    const magma=!sweepAim&&!impact&&player.hero.id===105?magmaGuide(game,hidden,slamPlan):undefined
     const whirl=whirlAim(game,hidden),rotations=whirlTimers(game,hidden,flashPoint,strikeTimer)
     const threats=threatSnapshot(t,flashPoint,leap??vault)
     const {tower,pit}=threats
@@ -2872,7 +2875,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       ring(x,y,width*s,'#ffb948',2)
       if(inner)ring(x,y,inner*s,'#ffdf94',1.5)
     }
-    if(ram)drawRam(ctx,screen,s,aspect,ram,drawAim)
+    if(sweepAim)drawSweep(ctx,screen,s,aspect,sweepAim,drawAim)
     if(tempest)drawTempest(ctx,screen,s,aspect,tempest,drawAim)
     if(echo)drawEchoGuide(ctx,screen,ring,s,aspect,echo)
     const groundAim=aim&&!impact&&!game.input.cancel&&!game.input.castError&&
@@ -3285,7 +3288,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(brand)for(const {target,p} of brand.path)markStride(target,p,true)
     if(advance?.target&&game.input.dashPath.point)markStride(advance.target,game.input.dashPath.point,true)
     if(vault?.track||vault?.rider)markStride(vault.target,vault.impact,true)
-    const trails=shotGuide?.trails||judgment?.trails||leapHit?.trails||ram?.trails||tempest?.trails||whirl?.trails||iceAim?.trails||blastAim?.trails||magma?.trails||tremor?.trails||charge?.trails
+    const trails=shotGuide?.trails||judgment?.trails||leapHit?.trails||sweepAim?.trails||tempest?.trails||whirl?.trails||iceAim?.trails||blastAim?.trails||magma?.trails||tremor?.trails||charge?.trails
     if(trails)for(const {target,p,inside} of trails)markStride(target,p,inside)
     if(strikeTimer&&strikeTimer.point!==strikeTimer.target)
       markStride(strikeTimer.target,strikeTimer.point,!strikeTimer.miss)
@@ -3493,7 +3496,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const impactHit=longShot?.target===b.u?longShot.forecast:longShot?.splash?.get(b.u)??blast?.splash.get(b.u)
       const boltHit=vaultHit?.remaining!=null&&vault.target===b.u?vaultHit:undefined
       const bladeHit=brand?.path.find(hit=>hit.target===b.u&&hit.remaining!=null)
-      const dashHit=advance?.target===b.u?advance:ram?.contacts.get(b.u)??tempest?.contacts.get(b.u)??whirl?.contacts.get(b.u)
+      const dashHit=advance?.target===b.u?advance:sweepAim?.contacts.get(b.u)??tempest?.contacts.get(b.u)??whirl?.contacts.get(b.u)
       const charged=strikeTimer?.target===b.u?strikeTimer.forecast:undefined
       drawHealth(ctx,b,impactHit??boltHit??bladeHit??dashHit??charged??leapHit?.splash?.get(b.u)??blastAim?.contacts.get(b.u)??finishers?.find(hit=>hit.target===b.u))
       if(b.timer)fx.time.timer(ctx,b.timer,b.x,b.y-b.timerTop,reduced.matches)
@@ -4275,7 +4278,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         if(vaultHit?.label)groundLabel(e,vaultHit.label,vaultHit.blocked?'#ffab94':'#ffe087',2*s)
       }
       const flameGuide=flame&&(blink||flame.spec===spec)
-      if(!ram&&!tempest&&!flameGuide&&(!clock||clock.shot)&&!indicator&&spec.kind!=='sector'&&spec.kind!=='area'&&spec.kind!=='box')
+      if(!sweepAim&&!tempest&&!flameGuide&&(!clock||clock.shot)&&!indicator&&spec.kind!=='sector'&&spec.kind!=='area'&&spec.kind!=='box')
         drawAim(ctx,screen(launch),s,aspect,pierce?.spec===spec?pierce.guide:spec,direction,launch,!!indicator)
       healingAim=healAim(game,spec)
       if(healingAim){
@@ -4344,7 +4347,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     const ice=iceAim&&[...iceAim.contacts,...iceAim.wave.values()]
     if(pierce)for(const {target,p,inside} of pierce.trails)markStride(target,p,inside)
-    if(pierce||ice?.length||clock?.center||blastAim?.contacts.size||blastAim?.shieldLabel||ram?.contacts.size||tempest||whirl||magma?.contacts.length||tremor?.contacts.length||advance?.target){
+    if(pierce||ice?.length||clock?.center||blastAim?.contacts.size||blastAim?.shieldLabel||sweepAim?.contacts.size||tempest||whirl||magma?.contacts.length||tremor?.contacts.length||advance?.target){
       const taken=occupied.concat(barControls),labels=fanLabels??[]
       const reserve=(x,y)=>taken.push({left:x-s*.6,right:x+s*.6,top:y-1.8*s,bottom:y+s*.3})
       reserve(...hudPoint(player))
@@ -4359,7 +4362,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           reserve(x,y)
           labels.push({x,y,text:label,color})
         }
-      }else if(ram||tempest||whirl||magma||tremor||blastAim)for(const {target,label,color,count,remaining} of (ram||tempest||whirl||magma||tremor||blastAim).contacts.values()){
+      }else if(sweepAim||tempest||whirl||magma||tremor||blastAim)for(const {target,label,color,count,remaining} of (sweepAim||tempest||whirl||magma||tremor||blastAim).contacts.values()){
         if(smashPlan&&game.settings.groupAim)markHero(target,target===game.input.castTarget)
         else ring(...screen(target),s*(target.hero?1.4:.85),color,count===2?3:2)
         if(!target.hero&&target!==game.input.castTarget&&remaining>0)continue
@@ -4483,11 +4486,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       tremorHint:tremor?.description,tremorFlash:flashPoint?tremor?.description:undefined,
       blastButton:globalHint?(shotGuide.rocket?1:2):iceAim?.slot??mechAim?.plan.slot??spinAim?.plan.slot??blastAim?.plan.slot,blastHint:globalHint??iceAim?.description??blastAim?.description,magmaHint:magma?.description,whirlHint:whirl?.description??(!flashPoint?rotations?.description:undefined),
       whirlFlash:flashPoint?rotations?.description:undefined,
-      brandHint:brand?.description,strikeGuide:strikeTimer??strikeGuide,dashHint:ram?.description??tempest?.description??advance?.description,
+      brandHint:brand?.description,strikeGuide:strikeTimer??strikeGuide,dashHint:sweepAim?.description??tempest?.description??advance?.description,
       leapHint:leapHit?.hint,
       vaultHint:vaultHit?.label?vaultHit.label+' · '+vaultHit.hint:vaultHit?.hint,
       searchHint:scan?.description??stormHint,nextSearch:!danger&&scan&&!scan.held?scan.hint:nextSearch?.hint,
-      heartHint,echoHint:echo?.hint,shotHint:shotResult?.forecast?shotCaption(shotResult.forecast):blast?.hint??leapHit?.hint??vaultHit?.hint??heartHint?.text??stormHint??(scan?.held?scan.hint:undefined)??brand?.hint??iceAim?.hint??blastAim?.hint??ram?.hint??tempest?.hint??advance?.hint??whirl?.hint??magma?.hint??tremor?.hint??charge?.hint??echo?.hint}
+      heartHint,echoHint:echo?.hint,shotHint:shotResult?.forecast?shotCaption(shotResult.forecast):blast?.hint??leapHit?.hint??vaultHit?.hint??heartHint?.text??stormHint??(scan?.held?scan.hint:undefined)??brand?.hint??iceAim?.hint??blastAim?.hint??sweepAim?.hint??tempest?.hint??advance?.hint??whirl?.hint??magma?.hint??tremor?.hint??charge?.hint??echo?.hint}
   }
   function dewIcon(y){
     const size=flowers?Math.max(23,s):Math.max(23,s*1.85)
