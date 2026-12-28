@@ -22,7 +22,7 @@ import {fanFront,fanSpeed,windLaunch} from './qiao-timing.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {enemyDistance} from './targeting.js'
 import {marchPreview} from './march-preview.js'
-import {steering,steeringPath} from './ground-steering.js'
+import {copyFan} from './qiao-forecast.js'
 import {vanguardSpeed} from './waves.js'
 import {flightSpeed} from './shadow.js'
 import {minionSpellDamage} from './strikes.js'
@@ -174,11 +174,8 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   const chain=notes.length?laneNotes(g,notes,bodies,frame,hit):null
   const fields=winds.map(w=>({w,seen:visits(w.struck),last:impactTime(g.time,w.lastScan-g.time)}))
   const lastField=Math.max(...marked.map(b=>b.dagger.until),pulses?.last??0,blasts?.last??0,...fields.map(f=>f.last))
-  const throws=fans.map(a=>{
-    const caster=Object.create(a)
-    caster.fan={...a.fan,seen:visits(a.fan.seen),hit:(b,m,stun,slow,pure,power)=>hit(a,b,power,'fan',{point:{x:caster.x,y:caster.y}})}
-    return {caster,walk:steering(g,a)&&steeringPath(g,a)}
-  })
+  const throws=fans.map(a=>copyFan(g,frame,a,bodies,(caster,b,power)=>
+    hit(a,b,power,'fan',{point:{x:caster.x,y:caster.y}})))
   const fireHit=p=>(b,m,stun,slow,pure,power)=>hit(p.u,b,power,'fire',{stun,burn:p.burn})
   copyFlames(frame,flames,vortices,bodies,fireHit)
   // In a bot or player decision the current walk is still outstanding.

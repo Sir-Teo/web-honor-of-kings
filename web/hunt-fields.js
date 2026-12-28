@@ -83,7 +83,7 @@ function pierceHit(g,p,v,wait,delay=wait(g,p,v)){
 }
 
 // Match.tick resolves attached daggers before new throws, then queued
-// fields, Wish, Feathers, Fire, Daji, Strafe, bombs and Oak Bolt. Keep this order on ties.
+// fields, Fan, Wish, Feathers, Fire, Daji, Strafe, bombs and Oak Bolt.
 // Read only committed sites. A future Air Support roll has no site yet.
 export function huntContacts(g,u,v,horizon,homing=[]){
   const hits=[],still=stationaryCamp(g,u,v)

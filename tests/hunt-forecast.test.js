@@ -1369,3 +1369,153 @@ test('checking an orb beside a marching soldier never stuns, slows or burns a li
   assert.equal(cue().reason,'Cinders → Smite')
   assert.deepEqual([e,soldier,v].map(status),before)
 })
+
+function qiaoCast(slot,{distance=6,own=false,hp=2100}={}){
+  const state=scene(own?106:167)
+  const {g,u,v}=state
+  const a=own?u:Object.assign(g.heroes[1],g.makeHero(heroes.find(h=>h.id===106),u.team,1))
+  Object.assign(a,{x:v.x-distance,y:v.y,ranks:[1,1,1]})
+  v.hp=hp
+  assert.ok(g.cast(a,slot,{x:1,y:0,distance}))
+  return {...state,a}
+}
+
+test('Fan counts each leg once and retains its penalty through the turn and the golem chase',()=>{
+  const {a,g,v,step,cue}=qiaoCast(0)
+  step(7)
+  assert.equal(cue().text,'500 HP to Smite')
+  step()
+  const original={...a.fan,seen:new Set()}
+  const hint=cue()
+  assert.equal(hint.text,'Fan return → Smite · 1.3s')
+  assert.equal(hint.remaining,1257.6)
+  v.hp=1900
+  assert.equal(cue().text,'Fan → Smite · 0.4s')
+  v.hp=50
+  assert.equal(cue().text,'Fan KO · 0.4s')
+  assert.deepEqual(a.fan,original)
+  assert.ok(!a.breeze)
+  v.hp=2100
+  a.magic=999
+  for(let n=8;n<46;n++){
+    if(n===19){
+      assert.equal(v.hp,1632)
+      assert.equal(a.fan.hits,1)
+      assert.ok(a.fan.seen.has(v))
+    }
+    assert.equal(cue().at,hint.at)
+    step()
+  }
+  assert.equal(g.time,hint.at)
+  assert.equal(v.hp,hint.remaining)
+  assert.equal(a.fan.hits,2)
+  assert.equal(cue().text,'Smite now')
+})
+
+test('the fan keeps successful pierces but skips fallen soldiers, blocked contacts and concealed penalties',()=>{
+  for(const kind of ['fallen','alive','immune','hidden']){
+    const {g,u,v,step,cue}=qiaoCast(0,{hp:2080})
+    const m=g.add(1,'minion',{x:v.x-2,y:v.y},kind==='fallen'?1:5000,0,1)
+    if(kind==='immune')m.invulnerable=g.time+5
+    if(kind==='hidden'){
+      const concealed=g.concealed.bind(g)
+      g.concealed=(e,t)=>e===m||concealed(e,t)
+    }
+    step(8)
+    const hp=m.hp
+    const powers=huntContacts(g,u,v,g.time+2).map(h=>h.power)
+    assert.deepEqual(powers,kind==='fallen'?[468,351]:kind==='alive'?[468,292.5]:[585,468])
+    const hint=cue()
+    assert.equal(m.hp,hp)
+    if(kind==='hidden')continue
+    step(38)
+    assert.equal(v.hp,hint.remaining)
+    assert.equal(g.time,hint.at)
+  }
+})
+
+test('the fan aims before each walk while the pursuing golem follows the faster caster after contact',()=>{
+  const {g,a,v,step,cue}=qiaoCast(0,{own:true,hp:2340,distance:5.4})
+  step(8)
+  const start=[a.x,a.y,v.x,v.y]
+  const move=g.input.move={x:1,y:0}
+  g.playerActions=()=>g.walk(a,move,1/30)
+  const hint=cue()
+  assert.equal(hint.reason,'Fan return → Smite')
+  assert.deepEqual([a.x,a.y,v.x,v.y],start)
+  assert.ok(!a.breeze&&!v.hunters)
+  step(35)
+  assert.ok(v.hp>1600&&a.breeze>g.time&&v.hunters.has(a))
+  assert.equal(cue().text,'Fan return → Smite · 0.03s')
+  step()
+  assert.equal(g.time,hint.at)
+  assert.equal(v.hp,hint.remaining)
+})
+
+test('Breeze waits for release and can catch a late arrival on its last scan, once',()=>{
+  for(const tick of [17,22,23]){
+    const {a,g,v,u,cue,step}=qiaoCast(1,{hp:1750})
+    v.untargetableUntil=advanceTime(g.time,tick/30)
+    step(7)
+    assert.deepEqual(huntContacts(g,u,v,g.time+2),[])
+    step()
+    const hits=()=>huntContacts(g,u,v,g.time+2)
+    const projected=hits()
+    assert.equal(projected.length,tick===23?0:1)
+    assert.equal(a.windCast.zone.struck.size,0)
+    assert.ok(!v.stun)
+    if(tick<=22){
+      assert.equal(projected[0].name,'Breeze')
+      step(tick-8)
+      assert.equal(g.time,projected[0].at)
+      assert.ok(v.stun>g.time)
+      assert.equal(v.hp,1510)
+      assert.equal(cue().text,'Smite now')
+    }else{
+      step(15)
+      assert.equal(v.hp,1750)
+    }
+    assert.deepEqual(hits(),[])
+  }
+})
+
+test('Smite reads only a selected meteor on its original target life, including repeat damage',()=>{
+  const {a,g,v,step,cue}=qiaoCast(2,{hp:2020})
+  g.sample=arr=>arr.includes(v)?v:arr[0]
+  step(2)
+  assert.equal(cue().text,'420 HP to Smite')
+  step(12)
+  assert.equal(v.hp,1700)
+  assert.equal(cue().text,'100 HP to Smite')
+  step(3)
+  g.sample=()=>assert.fail('preview must not pick a future meteor')
+  const hint=cue()
+  assert.equal(hint.text,'Meteor → Smite · 0.4s')
+  assert.equal(hint.remaining,1540)
+  const hp=a.hp
+  a.hp=0
+  assert.equal(cue().text,'100 HP to Smite')
+  a.hp=hp
+  for(const actor of [v,a]){
+    actor.life++
+    assert.equal(cue().text,'100 HP to Smite')
+    actor.life--
+  }
+  step(12)
+  assert.equal(g.time,hint.at)
+  assert.equal(v.hp,hint.remaining)
+})
+
+test('a bot can save Smite for a lethal minimum outward hit but never relies on the return',()=>{
+  const {g,u,v,step}=qiaoCast(0,{own:true,hp:2340})
+  step(8)
+  v.hp=234
+  assert.equal(campFinishes(g,u,v),true)
+  v.hp=235
+  assert.equal(campFinishes(g,u,v),false)
+  v.hp=2340
+  step(26)
+  v.hp=200
+  assert.ok(huntContacts(g,u,v,g.time+.5).some(h=>h.name==='Fan return'))
+  assert.equal(campFinishes(g,u,v),false)
+})

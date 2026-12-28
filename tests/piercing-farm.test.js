@@ -1953,3 +1953,26 @@ test('a shot that defeats the primary on the same tick suppresses only a later L
     assert.equal(m.hp,hp)
   }
 })
+
+test('Last Hit steers the return with the speed gained from the outgoing fan',()=>{
+  for(const [d,ticks] of [[4,[6]],[5,[9,33]]]){
+    const {g,u,m,step}=scene(106,106,d)
+    u.ranks=[1,1,1]
+    m.y++
+    m.hp=m.max
+    assert.ok(g.cast(u,0,forwardCast))
+    step(8)
+    const move=g.input.move={x:0,y:1}
+    g.playerActions=()=>g.walk(u,move,1/tickRate)
+    const trace=laneSpellContacts(g,u.team,60)
+    assert.deepEqual(trace.get(m).map(h=>h.tick),ticks)
+    assert.ok(!u.breeze&&!u.fan.hits)
+    const actual=[]
+    for(let n=1;n<=60;n++){
+      const hp=m.hp
+      step()
+      if(m.hp<hp)actual.push(n)
+    }
+    assert.deepEqual(actual,ticks)
+  }
+})

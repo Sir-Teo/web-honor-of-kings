@@ -2,6 +2,7 @@ const assert=require('node:assert/strict')
 const launch=require('./launch-browser.cjs')
 const gesture=require('./skill-gesture.cjs')
 
+const qiao=process.env.QIAO==='1'
 const angela=process.env.ANGELA==='1'
 const thunder=process.env.THUNDER==='1'
 const daji=process.env.DAJI==='1'
@@ -28,7 +29,7 @@ async function check(browser,width,height,canvas){
     // Load the allied portraits and rigs before casting.
     await page.route('**/game.js',async route=>{
       const response=await route.fetch()
-      const teams=[[167,angela?142:thunder?537:daji?109:169,174,110,112],[118,152,153,105,angela?109:142]]
+      const teams=[[167,qiao?106:angela?142:thunder?537:daji?109:169,174,110,112],[118,152,153,105,angela?109:142]]
       const body=(await response.text()).replace('matchTeams(pick,pool)',
         JSON.stringify(teams)+'.map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
       await route.fulfill({response,body})
@@ -56,7 +57,7 @@ async function check(browser,width,height,canvas){
         return clear.apply(this,a)
       }
       proto.fillText=function(text,x,y,...a){
-        if(this.canvas.id==='overlay'&&/HP to Smite|Hunter → Smite|Hunter KO|Fireballs (?:→|KO)|Cinders (?:→|KO)|Wish (?:→|KO)|Echo (?:→|KO)|Afterglow|Sling|Soul Impact →|Strike a Pose →|Heartbreaker (?:→|KO)|Oak Bolt|Feathers →|Strafe →|Smite now|Bond ends/.test(text))
+        if(this.canvas.id==='overlay'&&/HP to Smite|Hunter → Smite|Hunter KO|(?:Fan(?: return)?|Breeze|Meteor|Fireballs) (?:→|KO)|Cinders (?:→|KO)|Wish (?:→|KO)|Echo (?:→|KO)|Afterglow|Sling|Soul Impact →|Strike a Pose →|Heartbreaker (?:→|KO)|Oak Bolt|Feathers →|Strafe →|Smite now|Bond ends/.test(text))
           labels.push({x,y,text,w:this.measureText(text).width+10})
         return fill.call(this,text,x,y,...a)
       }
@@ -108,6 +109,60 @@ async function check(browser,width,height,canvas){
       const description=await button.getAttribute('aria-description')
       assert.ok(description.includes(text),description)
       assert.match(description,/^Azure Golem · /)
+    }
+    if(qiao){
+      await page.evaluate(()=>{
+        const a=g.heroes[1]
+        a.ranks=[1,1,1]
+        g.sample=arr=>arr.includes(v)?v:arr[0]
+        window.cast=(slot,hp)=>{
+          Object.assign(v,v.spawn,{aggro:null,hp,moving:false,stun:0})
+          Object.assign(a,{x:v.x-6,y:v.y})
+          if(!g.cast(a,slot,{x:1,y:0,distance:6}))throw Error('Xiao Qiao')
+        }
+        cast(0,1900)
+        step(7)
+      })
+      await down()
+      await cue('300 HP to Smite')
+      await page.evaluate(()=>step(1))
+      await cue('Fan → Smite · 0.4s')
+      assert.equal(await page.evaluate(()=>incoming.length),1)
+      await page.evaluate(()=>v.hp=50)
+      await cue('Fan KO · 0.4s',false)
+      assert.equal(await page.evaluate(()=>incoming.length),0)
+      await page.evaluate(()=>v.hp=2300)
+      await cue('Fan return → Smite · 1.3s')
+      await page.evaluate(()=>step(11))
+      await cue('Fan return → Smite · 0.9s')
+      assert.ok(await page.evaluate(()=>v.hp>1600&&v.hp<2300))
+      await page.evaluate(()=>step(15))
+      await cue('Fan return → Smite · 0.4s')
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/fan-return-smite-'+width+'.png'})
+      await page.evaluate(()=>step(11))
+      await cue('Fan return → Smite · 0.03s')
+      await page.evaluate(()=>step(1))
+      await cue('Smite now',false)
+      await page.evaluate(()=>{step(16);cast(1,1750);step(7)})
+      await cue('150 HP to Smite')
+      await page.evaluate(()=>step(1))
+      await cue('Breeze → Smite · 0.3s')
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/breeze-smite-'+width+'.png'})
+      await page.evaluate(()=>step(9))
+      await cue('Smite now',false)
+      await page.evaluate(()=>{step(8);cast(2,1850);step(1)})
+      await cue('250 HP to Smite')
+      await page.evaluate(()=>step(1))
+      await cue('Meteor → Smite · 0.4s')
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/meteor-smite-'+width+'.png'})
+      await page.evaluate(()=>step(12))
+      await cue('Smite now',false)
+      assert.ok(await page.evaluate(()=>v.hp>0&&v.hp<=1600&&!incoming.length))
+      await up()
+      await page.waitForFunction(()=>!v.hp&&!labels.length&&u.commonReady>g.time)
+      assert.deepEqual(errors,[])
+      console.log(width,height,canvas?'Canvas':'WebGL','Fan, return, Breeze, Meteor and Smite release passed')
+      return
     }
     if(angela){
       await page.evaluate(()=>{

@@ -78,27 +78,31 @@ export function castQiao(g,u,i,{v,range,shift,hit}){
         wind.duration=0
         warning.at=g.time
         wind=null
-      }else if(wind)warning.strike={u,slot:i,power:()=>power,stun:true}
+      }else if(wind)zone.strike=warning.strike={u,slot:i,power:()=>power,stun:true}
     })
     // Check new arrivals through the active interval, once per target.
-    for(let n=0;n<windScans;n++)g.later(null,windHit+n/tickRate,()=>{
-      if(n+1===windScans&&u.windCast===cast)u.windCast=null
-      if(!wind||u.retired)return
-      // The opening can miss a hero who Flashes into a later scan.
-      // Keep the next deadline only for targets still eligible to hit.
-      warning.struck=seen
-      if(n+1<windScans)zone.at=warning.at=start+windHit+(n+1)/tickRate
-      if(!n){
-        wind.active=true
-        // The flower's lifetime starts before contact, independently of
-        // the knock-up and the brief window for hitting new arrivals.
-        wind.start=start+windHit
-        wind.duration=windEnd-windHit
+    for(let n=0;n<windScans;n++){
+      const scan=()=>{
+        if(n+1===windScans&&u.windCast===cast)u.windCast=null
+        if(!wind||u.retired)return
+        // The opening can miss a hero who Flashes into a later scan.
+        // Keep the next deadline only for targets still eligible to hit.
+        warning.struck=seen
+        if(n+1<windScans)zone.at=warning.at=start+windHit+(n+1)/tickRate
+        if(!n){
+          wind.active=true
+          // The flower's lifetime starts before contact, independently of
+          // the knock-up and the brief window for hitting new arrivals.
+          wind.start=start+windHit
+          wind.duration=windEnd-windHit
+        }
+        sweepWind(g,u,center,spec.width,seen,e=>{
+          if(hit(e,1,windLaunch,0,false,power))markLaunch(e,g.time,windLaunch)
+        })
       }
-      sweepWind(g,u,center,spec.width,seen,e=>{
-        if(hit(e,1,windLaunch,0,false,power))markLaunch(e,g.time,windLaunch)
-      })
-    })
+      scan.breeze=zone
+      g.later(null,windHit+n/tickRate,scan)
+    }
     return
   }
   const hits=new Map(),end=advanceTime(g.time+stormRelease,stormDuration)

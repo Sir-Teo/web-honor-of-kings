@@ -1,3 +1,4 @@
+import {campQiao,qiaoFlight} from './qiao-forecast.js'
 import {thunderFlight,thunderZones} from './thunder-flight.js'
 import {marchPreview} from './march-preview.js'
 import {vanguardSpeed} from './waves.js'
@@ -15,12 +16,12 @@ import {shroudGuardEnd} from './wukong.js'
 
 const dt=1/tickRate
 
-// Follow only released waves, hearts and flames. The
-// first hit can pull a pack into or out of the next sweep.
+// Follow only committed spells. The first hit can pull a pack into or out of the next sweep.
 export function campWaves(g,u,v,horizon,waves,hits,homing){
   if(v===g.falcon)return
   const lightning=g.thunderWaves.length||g.shots.some(s=>s.thunder)||g.queue.some(j=>j.fn.echo)
-  if(!lightning&&!g.dajiShots.length&&!g.fireballs.length&&!g.cinders.length)return
+  const hasQiao=g.heroes.some(a=>a.fan?.x!=null)||g.queue.some(j=>j.fn.breeze?.strike||j.fn.meteor)
+  if(!lightning&&!hasQiao&&!g.dajiShots.length&&!g.fireballs.length&&!g.cinders.length)return
   const pack=v.wild?.pack??[v]
   const shots=g.dajiShots.filter(p=>!p.drawing&&p.u.team===u.team&&!p.u.retired&&
     (p.target?pack.includes(p.target):!p.struck.has(v))&&inSight(g,p,u.team,u))
@@ -30,8 +31,8 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
   const near=e=>zones.some(z=>dist(e,z.center)<=z.radius+travel(e)+1e-8)
   if(plan&&!pack.some(near))plan=null
   const drift=seconds*cinderPath.drift
-  const include=(center,radius)=>{
-    if(center.u.team!==u.team||center.u.retired||!pack.some(m=>dist(center,m)<=radius+travel(m)+1e-8)||
+  const include=(center,radius,a=center.u)=>{
+    if(a.team!==u.team||a.retired||!pack.some(m=>dist(center,m)<=radius+travel(m)+1e-8)||
        !inSight(g,center,u.team,u))return false
     zones.push({center,radius})
     return true
@@ -39,7 +40,8 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
   const flames=g.fireballs.filter(p=>p.launched&&include(p,Math.hypot(p.left+p.front,p.width)+
     (p.slot?cinderPath.radius+drift:0)))
   const vortices=g.cinders.filter(c=>c.ticks<cinderPulses&&include(c,c.radius+drift))
-  if(!shots.length&&!plan&&!flames.length&&!vortices.length)return
+  const qiaoPlan=hasQiao?campQiao(g,pack,horizon,include):null
+  if(!shots.length&&!plan&&!flames.length&&!vortices.length&&!qiaoPlan)return
   let bodies=new Map()
   for(const m of pack){
     if(!m.hp||m.returning||g.concealed(m,u.team))continue
@@ -55,8 +57,9 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
   const schedule=new Map()
   if(plan)plan.bolts=plan.bolts.filter(({s})=>inSight(g,s,u.team,u))
   // Preserve spawn order across relays and interceptors. Fireballs
-  // stop at a hero, Cinders on the first body, even outside the pack.
-  const includeMinions=flames.some(p=>p.slot)||plan&&(plan.arcs.length||plan.bolts.some(({s})=>s.legacy))
+  // stop at a hero, Cinders on the first body. A soldier can reduce
+  // fan damage on both passes.
+  const includeMinions=qiaoPlan?.fans.length||flames.some(p=>p.slot)||plan&&(plan.arcs.length||plan.bolts.some(({s})=>s.legacy))
   if(flames.length||includeMinions){
     const visible=g.units.filter(e=>bodies.has(e)||(includeMinions||e.hero)&&!pack.includes(e)&&e.team!==u.team&&e.hp&&
       !e.retired&&!e.returning&&e.kind!=='base'&&e.kind!=='tower'&&near(e)&&!g.concealed(e,u.team))
@@ -98,6 +101,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
     if(members.includes(m))for(const member of members)member.aggro=a
     return true
   }
+  const qiao=qiaoPlan&&qiaoFlight(g,qiaoPlan,sim,bodies,target,waves,spellLands)
   const flameHit=p=>(m,mult,stun,slow,pure,power)=>{
     const at=sim.time
     if(m.invulnerable>at)return false
@@ -127,16 +131,18 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
       spellLands(m,p.u,p.i===1?charmDuration:0,at)
     }})
   }
-  for(let n=1;sim.dajiShots.length||sim.fireballs.length||sim.cinders.length||thunder?.pending();n++){
+  for(let n=1;sim.dajiShots.length||sim.fireballs.length||sim.cinders.length||qiao?.pending()||thunder?.pending();n++){
     sim.time=advanceTime(g.time,n*dt)
     if(sim.time>horizon+1e-8)break
     if(march&&n>1)march.step(n-1)
     thunder?.queued()
+    qiao?.advance()
     thunder?.wave()
     if(sim.fireballs.length||sim.cinders.length)advanceFire(sim,dt)
     if(sim.dajiShots.length)advanceDaji(sim,dt)
     thunder?.fly(schedule,n)
     for(const shot of schedule.get(n)??[])shot.land()
+    qiao?.walk(members)
     for(const m of members){
       const a=m.aggro
       if(!a||m.returning||m.boss||m.sideObjective)continue
