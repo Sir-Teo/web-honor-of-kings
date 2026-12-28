@@ -1959,3 +1959,99 @@ test('a channel blocks Smite and a bot never holds the spell for a steerable fin
   step(9)
   assert.equal(v.hp,0)
 })
+
+function castVolley({own=false,burst=false,distance=6,hp=1630}={}){
+  const state=scene(own?110:167)
+  const {g,u,v,step}=state
+  const a=own?u:Object.assign(g.heroes[1],g.makeHero(heroes.find(h=>h.id===110),u.team,1))
+  Object.assign(a,{x:v.x-distance,y:v.y,ranks:[1,1,1]})
+  Object.assign(v,{hp,aggro:null})
+  assert.ok(g.cast(a,2,burst?{x:0,y:-1}:{x:1,y:0}))
+  if(burst){
+    step(30)
+    assert.ok(g.cast(a,2))
+    step(14)
+  }else step(25)
+  return {...state,a}
+}
+
+for(const burst of [false,true]){
+  const name=burst?'Burst':'Volley',ticks=burst?5:6
+  test(name+' counts only released arrows and opens Smite at the actual first impact',()=>{
+    const {g,u,a,v,step,cue,preview}=castVolley({burst})
+    assert.equal(cue().text,'30 HP to Smite')
+    step()
+    const state=()=>[g.seed,v.hp,v.aggro,v.hunters,a.volley?.left,g.feathers.map(p=>[p.x,p.y,p.left])]
+    const before=state(),hint=cue()
+    const contacts=huntContacts(g,u,v,g.time+1)
+    assert.equal(contacts.length,burst?3:1)
+    assert.ok(contacts.every(h=>h.name===name&&h.magic&&!h.basic&&h.conditional))
+    assert.equal(hint.reason,name+' → Smite')
+    assert.equal(hint.at,advanceTime(g.time,ticks/30))
+    assert.deepEqual(cue(),hint)
+    assert.deepEqual(state(),before)
+    step(ticks-1)
+    assert.equal(preview().lethal,false)
+    assert.equal(cue().text,name+' → Smite · 0.03s')
+    step()
+    assert.ok(Math.abs(v.hp-hint.remaining)<1e-7)
+    assert.ok(preview().lethal)
+  })
+
+  test(name+' keeps the second release when the first hit pulls the camp toward Garuda',()=>{
+    const {v,step,cue}=castVolley({burst,hp:burst?1780:1675})
+    step(3)
+    const x=v.x,hint=cue()
+    assert.equal(hint.text,name+' → Smite · 0.17s')
+    step(4)
+    assert.ok(v.x<x&&v.hp>1600)
+    assert.equal(cue().at,hint.at)
+    step()
+    assert.ok(v.hp<=1600&&Math.abs(v.hp-hint.remaining)<1e-7)
+  })
+
+  test(name+' warns of a KO without making a bot rely on an interceptible arrow',()=>{
+    const {g,u,v,cue,step}=castVolley({own:true,burst,distance:3,hp:20})
+    step()
+    assert.equal(cue().reason,name+' KO')
+    assert.equal(campFinishes(g,u,v),false)
+    v.invulnerable=g.time+1
+    assert.notEqual(cue()?.reason,name+' KO')
+    v.invulnerable=0
+    step(burst?2:3)
+    assert.equal(v.hp,0)
+  })
+}
+
+test('a visible blocker can absorb Volley before the camp, even under protection',()=>{
+  const {g,u,v,a,step,cue}=castVolley()
+  const front=Object.assign(g.add(1,'minion',{x:v.x-3,y:v.y},600,1,1),{
+    speed:0,lane:u.lane,invulnerable:g.time+1
+  })
+  step()
+  assert.equal(cue().text,'30 HP to Smite')
+  front.untargetableUntil=g.time+1
+  assert.equal(cue().reason,'Volley → Smite')
+  a.retired=true
+  assert.equal(cue().text,'30 HP to Smite')
+  a.retired=false
+  front.untargetableUntil=0
+  step(6)
+  assert.equal(v.hp,1630)
+})
+
+test('a distant Volley can kill but cannot promise Smite through a camp reset',()=>{
+  for(const hold of [false,true]){
+    const {g,u,v,step,cue}=castVolley({distance:12.25})
+    step(3)
+    if(hold)drawAggro(v,u,g.time)
+    const threat=v.threat&&new Map(Array.from(v.threat,([k,r])=>[k,{...r}]))
+    assert.equal(cue().text,hold?'Volley → Smite · 0.4s':'30 HP to Smite')
+    assert.deepEqual(v.threat,threat)
+    v.hp=20
+    assert.equal(cue().reason,'Volley KO')
+    v.hp=1630
+    step(12)
+    assert.equal(v.hp,hold?1586.8:v.max)
+  }
+})

@@ -1,7 +1,8 @@
 import {beamForecast,channeling} from './beam-forecast.js'
 import {releasedJudgment,judgmentZones,forecastJudgment} from './judgment-forecast.js'
 import {pendingThunder,thunderZones,thunderFlight} from './thunder-flight.js'
-import {sweepFeather,featherBack} from './garuda.js'
+import {inSight} from './vision.js'
+import {sweepFeather,featherBack,releasedArrow,arrowRadius,advanceArrow} from './garuda.js'
 import {advanceStrafeRound,barrageShape} from './luban.js'
 import {advanceOakBolts} from './consort-yu.js'
 import {oakPath} from './yu-timing.js'
@@ -39,7 +40,8 @@ const activeVortex=(c,team)=>c.ticks<cinderPulses&&friendly(c,team)
 const cacheKey=Symbol('Lane spell contacts')
 
 const releasedShot=(p,team)=>!p.drawing&&friendly(p,team)
-const releasedFeather=(p,team)=>p.seen&&!p.hand&&friendly(p,team)
+const releasedFeather=(g,p,team)=>p.seen?!p.hand&&friendly(p,team):
+  releasedArrow(p,team,g.time)&&inSight(g,p,team)
 const releasedDaji=(p,team)=>releasedShot(p,team)&&(!p.target||p.target.kind==='minion')
 const attached=(m,team)=>m?.dagger?.owner?.team===team&&!m.dagger.owner.retired
 
@@ -47,7 +49,7 @@ export function pendingLaneSpells(g,team,m){
   return g.heroes.some(a=>releasedFan(a,team)||channeling(a,team,g.time))||g.warnings.some(w=>releasedWind(w,team))||
     g.fireballs.some(p=>releasedFire(p,team))||g.cinders.some(c=>activeVortex(c,team))||
     pendingThunder(g,team)||g.judgments.some(p=>releasedJudgment(p,team))||
-    g.feathers.some(p=>releasedFeather(p,team))||g.strafes.some(p=>friendly(p,team))||
+    g.feathers.some(p=>releasedFeather(g,p,team))||g.strafes.some(p=>friendly(p,team))||
     g.dajiShots.some(p=>releasedDaji(p,team))||g.oakBolts.some(p=>friendly(p,team))||
     attached(m,team)||g.daggers.some(p=>releasedShot(p,team))||
     g.notes.some(n=>releasedNote(g,n,team))||pendingTime(g,team)||pendingBlasts(g,team)||pendingPulses(g,team)
@@ -79,9 +81,9 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     {center:p,radius:Math.hypot(p.left+soulFront,p.width)})
   const bolts=g.oakBolts.filter(p=>friendly(p,team)&&!p.done)
   for(const p of bolts)zones.push({center:p,radius:Math.hypot(p.reach-p.distance+oakPath.front,oakPath.radius)})
-  const feathers=g.feathers.filter(p=>releasedFeather(p,team))
+  const feathers=g.feathers.filter(p=>releasedFeather(g,p,team))
   for(const p of feathers)zones.push({center:p,
-    radius:Math.hypot(Math.max(p.left,featherBack(p)),p.width+Math.abs(p.side))+1e-7})
+    radius:p.seen?Math.hypot(Math.max(p.left,featherBack(p)),p.width+Math.abs(p.side))+1e-7:arrowRadius(p)})
   const rounds=g.strafes.filter(p=>friendly(p,team))
   for(const p of rounds)zones.push({center:p.start,radius:Math.hypot(barrageShape.reach,barrageShape.width)})
   const due=e=>e.kind==='minion'&&attached(e,team)&&e.dagger.until<=g.time+seconds+1e-8
@@ -117,7 +119,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     return body
   })
   const visits=seen=>new Set(Array.from(seen??[],e=>bodies.get(e)))
-  const frame={time:g.time,effect:()=>({}),enemies(a,r,p){
+  const frame={time:g.time,units,effect:()=>({}),enemies(a,r,p){
     return units.filter(e=>enemyDistance(a,e,p,r,this.time)>=0)
   }}
   let tick
@@ -168,10 +170,10 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   frame.oakBolts=bolts.map(p=>({...p,seen:new Set(Array.from(p.seen,e=>bodies.get(e)??e)),
     hit:(b,m,stun,slow,pure,power)=>hit(p.u,b,power,'oak',{magic:false})}))
   const thunder=lightning&&thunderFlight(g,lightning,frame,bodies,hit)
-  // Only released basic attacks. Never fire a later muzzle pulse,
-  // draw a weapon roll or mutate the live dart's visual flight.
-  let darts=feathers.map(p=>({...p,seen:visits(p.seen),flight:null,
-    strike:b=>hit(p.u,b,p.damage,'feather',{basic:true})}))
+  // Preserve release order between piercing basics and the first-body
+  // arrows. Only the private copy may advance or consume a contact.
+  let darts=feathers.map(p=>p.seen?{...p,seen:visits(p.seen),flight:null,
+    strike:b=>hit(p.u,b,p.damage,'feather',{basic:true})}:{...p})
   let strafes=rounds.map(p=>({...p,seen:visits(p.seen)}))
   const strafeHit=(_,a,b,roll,power)=>hit(a,b,power,'strafe',{basic:true,magic:false})
   const trackShots=blessing||thunder||darts.length||strafes.length||bolts.length||frame.dajiShots.length||
@@ -219,7 +221,13 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     }
     thunder?.wave()
     if(orbs.length)forecastJudgment(frame,orbs,hit)
-    if(darts.length)darts=darts.filter(p=>sweepFeather(frame,p,1/tickRate))
+    if(darts.length)darts=darts.filter(p=>{
+      if(p.seen)return sweepFeather(frame,p,1/tickRate)
+      const b=advanceArrow(frame,p,1/tickRate)
+      if(!b)return p.left>1e-7
+      hit(p.u,b,p.damage,p.scatter?'burst':'volley')
+      return false
+    })
     advanceFire(frame,1/tickRate)
     advanceDaji(frame,1/tickRate)
     chain?.advance()

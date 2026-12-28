@@ -486,6 +486,8 @@ Devara’s lightning bolt follows its target. The wave from **Wish of the Living
 
 For **Keen Feathers** and **Strafe**, the white bar and helmet follow soldiers crossing a shot’s path. Each feather uses the path of that swing. Only rounds already fired count toward a Strafe finish. Interrupting Luban leaves those rounds in flight.
 
+For Garuda’s **Volley** and **Burst**, Last Hit counts each arrow as it leaves the wings. A soldier in front can take the hit and leave the one behind it available. If the first arrow kills the blocker, a second arrow can reach the next soldier. Manual targeting still takes priority.
+
 Once **Oak Bolt** leaves Consort Yu’s bow, Last Hit tracks soldiers moving into or out of its path. Each enemy pierced reduces the next hit by 15% of the original damage, down to 40%. A soldier that dies before the bolt arrives leaves its power intact.
 
 Last Hit checks whether a marching soldier will enter or leave **Soul Impact** before the wave reaches it. **Strike a Pose** can stop a soldier in another spell’s path. Each **Heartbreaker** heart counts once it picks a target. The guide follows the heart as the soldier moves and applies Captivate to later hits.

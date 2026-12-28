@@ -1,3 +1,4 @@
+import {releasedArrow,arrowRadius,advanceArrow} from './garuda.js'
 import {beamForecast,channeling} from './beam-forecast.js'
 import {judgmentZones,forecastJudgment} from './judgment-forecast.js'
 import {noteZones,noteFlight} from './lane-notes.js'
@@ -30,7 +31,8 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
   const hasQiao=g.heroes.some(a=>a.fan?.x!=null)||g.queue.some(j=>j.fn.breeze?.strike||j.fn.meteor)
   const hasTime=g.timeShots.length||g.timeFields.length||g.bombUntil>g.time
   const hasBeam=g.heroes.some(a=>channeling(a,u.team,g.time))
-  if(!hasBeam&&!lightning&&!g.judgments.length&&!g.notes.length&&!hasTime&&!hasQiao&&!g.dajiShots.length&&!g.fireballs.length&&!g.cinders.length)return
+  const hasArrows=g.feathers.some(p=>releasedArrow(p,u.team,g.time))
+  if(!hasArrows&&!hasBeam&&!lightning&&!g.judgments.length&&!g.notes.length&&!hasTime&&!hasQiao&&!g.dajiShots.length&&!g.fireballs.length&&!g.cinders.length)return
   const pack=v.wild?.pack??[v]
   const zones=[],seconds=horizon-g.time
   const travel=e=>e.kind==='minion'?seconds*(e.flight?flightSpeed:vanguardSpeed):e.buff?seconds*(e.speed||0):0
@@ -44,6 +46,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
     zones.push({center,radius})
     return true
   }
+  let arrows=hasArrows?g.feathers.filter(p=>releasedArrow(p,u.team,g.time)&&include(p,arrowRadius(p))).map(p=>({...p})):[]
   const flames=g.fireballs.filter(p=>p.launched&&include(p,Math.hypot(p.left+p.front,p.width)+
     (p.slot?cinderPath.radius+drift:0)))
   const vortices=g.cinders.filter(c=>c.ticks<cinderPulses&&include(c,c.radius+drift))
@@ -52,7 +55,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
   const beam=hasBeam?beamForecast(g,u.team,seconds,include):null
   const orbs=judgmentZones(g,u.team,include)
   const notes=noteZones(g,u.team,seconds,include)
-  const relays=!!timePlan||notes.length>0||orbs.length>0
+  const relays=arrows.length>0||!!timePlan||notes.length>0||orbs.length>0
   const shots=g.dajiShots.filter(p=>!p.drawing&&p.u.team===u.team&&!p.u.retired&&
     (relays||(p.target?pack.includes(p.target):!p.struck.has(v)))&&inSight(g,p,u.team,u))
   if(!beam&&!shots.length&&!plan&&!flames.length&&!vortices.length&&!qiaoPlan&&!relays)return
@@ -66,9 +69,10 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
   const target=bodies.get(v)
   if(!target)return
   const members=[...bodies.values()]
-  // A long beam can reach past the leash. Keep the attack history
+  const trackAggro=!!beam||arrows.length>0
+  // Beams and arrows can reach past the leash. Keep the attack history
   // private, including the timestamps drawAggro updates in place.
-  if(beam)for(const [original,m] of bodies){
+  if(trackAggro)for(const [original,m] of bodies){
     m.threat=new Map()
     for(const [a,entry] of original.threat??[]){
       if(!g.concealed(a,u.team))m.threat.set(a,{...entry})
@@ -80,7 +84,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
   // Preserve spawn order across relays and interceptors. Fireballs
   // stop at a hero, Cinders on the first body. A soldier can reduce
   // fan damage on both passes.
-  const includeMinions=orbs.length||notes.length||timePlan?.shots.length||timePlan?.carriers.length||qiaoPlan?.fans.length||
+  const includeMinions=arrows.length||orbs.length||notes.length||timePlan?.shots.length||timePlan?.carriers.length||qiaoPlan?.fans.length||
     flames.some(p=>p.slot)||plan&&(plan.arcs.length||plan.bolts.some(({s})=>s.legacy))
   if(flames.length||includeMinions){
     const visible=g.units.filter(e=>bodies.has(e)||(includeMinions||e.hero)&&!pack.includes(e)&&e.team!==u.team&&e.hp&&
@@ -126,7 +130,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
     }
     if(stun&&!(m.indomitable>at))m.stun=Math.max(m.stun,advanceTime(at,stun*controlDuration(m,at)))
     if(members.includes(m))for(const member of members){
-      if(beam)drawAggro(member,a,at)
+      if(trackAggro)drawAggro(member,a,at)
       else member.aggro=a
     }
     return true
@@ -233,7 +237,24 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
       }
     }})
   }
-  const pending=()=>sim.dajiShots.length||sim.fireballs.length||sim.cinders.length||
+  // A released arrow stops even on a protected body. Earlier impacts
+  // can remove a soldier before another arrow crosses the same point.
+  const arrowFrame={time:g.time,units}
+  function flyArrow(p){
+    const m=advanceArrow(arrowFrame,p,dt)
+    if(!m)return p.left>1e-7
+    const a=p.u,at=sim.time
+    if(m.invulnerable>at)return false
+    const landed=spellLands(m,a,0,at)
+    if(m===target){
+      // A visible interceptor can still step into the line of fire.
+      // Show the timing without making a bot bank a secure on it.
+      if(!(a.fury>at)&&!m.teleportGuards&&!guarded?.has(m))
+        hits.push({u:a,at,power:p.damage,magic:true,arrow:true,conditional:true,name:p.scatter?'Burst':'Volley'})
+    }else if(landed)damageOther(a,m,p.damage,p.scatter?'burst':'volley')
+    return false
+  }
+  const pending=()=>arrows.length||sim.dajiShots.length||sim.fireballs.length||sim.cinders.length||
     beam?.pending()||qiao?.pending()||orbs.length||chain?.flights.length||clock?.pending()||thunder?.pending()
   for(let n=1;pending();n++){
     sim.time=advanceTime(g.time,n*dt)
@@ -245,6 +266,10 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
     qiao?.advance()
     thunder?.wave()
     if(orbs.length)forecastJudgment(sim,orbs,judgmentHit)
+    if(arrows.length){
+      arrowFrame.time=sim.time
+      arrows=arrows.filter(flyArrow)
+    }
     if(sim.fireballs.length||sim.cinders.length)advanceFire(sim,dt)
     if(sim.dajiShots.length)advanceDaji(sim,dt)
     chain?.advance()
@@ -257,12 +282,15 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
     qiao?.walk(members)
     for(const m of members){
       if(!m.aggro||!m.hp||m.returning||m.boss||m.sideObjective)continue
-      if(leashRemaining(m)<0&&!(beam&&passAggro(m,sim.time))){
+      if(leashRemaining(m)<0&&!(trackAggro&&passAggro(m,sim.time))){
         // A cub can reset while the adult stays inside the same vortex.
         if(m===target){
           // The hit still deals damage and can kill. Only a survivor
           // resets before the player can release Smite.
-          if(beam)for(const hit of waves)if(hit.at===sim.time)hit.campReset=true
+          if(trackAggro){
+            for(const hit of waves)if(hit.at===sim.time)hit.campReset=true
+            if(hits!==waves)for(const hit of hits)if(hit.at===sim.time)hit.campReset=true
+          }
           return
         }
         m.returning=true

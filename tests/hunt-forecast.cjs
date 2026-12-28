@@ -2,6 +2,7 @@ const assert=require('node:assert/strict')
 const launch=require('./launch-browser.cjs')
 const gesture=require('./skill-gesture.cjs')
 
+const volley=process.env.VOLLEY==='1'
 const judgment=process.env.JUDGMENT==='1'
 const note=process.env.NOTE==='1'
 const time=process.env.TIME==='1'
@@ -63,7 +64,7 @@ async function check(browser,width,height,canvas){
       proto.fillText=function(text,x,y,...a){
         if(this.canvas.id==='overlay'&&this.textAlign==='left'&&text==='0.5s')
           timers.push({x,y,w:this.measureText(text).width})
-        if(this.canvas.id==='overlay'&&/HP to Smite|Close in for Smite|Hunter → Smite|Hunter KO|(?:Beam|Judgment|Earworm(?: bounce| repeat)?|Time Bomb|Bomb burst|Time Lapse|Lapse burst|Fan(?: return)?|Breeze|Meteor|Fireballs) (?:→|KO)|Cinders (?:→|KO)|Wish (?:→|KO)|Echo (?:→|KO)|Afterglow|Sling|Soul Impact →|Strike a Pose →|Heartbreaker (?:→|KO)|Oak Bolt|Feathers →|Strafe →|Smite now|Bond ends/.test(text))
+        if(this.canvas.id==='overlay'&&/HP to Smite|Close in for Smite|Hunter → Smite|Hunter KO|(?:Volley|Burst|Beam|Judgment|Earworm(?: bounce| repeat)?|Time Bomb|Bomb burst|Time Lapse|Lapse burst|Fan(?: return)?|Breeze|Meteor|Fireballs) (?:→|KO)|Cinders (?:→|KO)|Wish (?:→|KO)|Echo (?:→|KO)|Afterglow|Sling|Soul Impact →|Strike a Pose →|Heartbreaker (?:→|KO)|Oak Bolt|Feathers →|Strafe →|Smite now|Bond ends/.test(text))
           labels.push({x,y,text,w:this.measureText(text).width+10})
         return fill.call(this,text,x,y,...a)
       }
@@ -115,6 +116,32 @@ async function check(browser,width,height,canvas){
       const description=await button.getAttribute('aria-description')
       assert.ok(description.includes(text),description)
       assert.match(description,/^Azure Golem · /)
+    }
+    if(volley){
+      await page.evaluate(()=>{
+        const a=Object.assign(g.heroes[3],{x:v.x-6,y:v.y,ranks:[1,1,1]})
+        Object.assign(v,v.spawn,{hp:1630,aggro:null,moving:false})
+        if(!g.cast(a,2,{x:1,y:0,distance:6}))throw Error('Volley')
+        step(25)
+      })
+      await down()
+      await cue('30 HP to Smite')
+      await page.evaluate(()=>step(1))
+      await cue('Volley → Smite · 0.20s')
+      assert.equal(await page.evaluate(()=>incoming.length),1)
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/volley-smite-'+width+'.png'})
+      await page.evaluate(()=>{v.hp=20})
+      await cue('Volley KO · 0.20s',false)
+      await page.evaluate(()=>{v.hp=1630;step(5)})
+      await cue('Volley → Smite · 0.03s')
+      await page.evaluate(()=>step(1))
+      await cue('Smite now',false)
+      assert.ok(await page.evaluate(()=>v.hp>0&&v.hp<=1600&&!incoming.length))
+      await up()
+      await page.waitForFunction(()=>!v.hp&&!labels.length&&u.commonReady>g.time)
+      assert.deepEqual(errors,[])
+      console.log(width,height,canvas?'Canvas':'WebGL','Volley launch, KO warning and Smite release passed')
+      return
     }
     if(judgment){
       const early=width===320||width===844

@@ -203,7 +203,7 @@ function opening(g,u,v,lethal){
     if(contacts.length&&!v.boss&&!v.sideObjective&&target.aggro&&dist(v,target.aggro)>v.range)
       for(let i=contacts.length-1;i>=0;i--){
         const hit=contacts[i]
-        if(!hit.mark&&!hit.daji&&!hit.qiao&&!hit.fire&&!hit.judgment&&!hit.note&&!hit.timeSpell&&!hit.secondary)contacts.splice(i,1)
+        if(!hit.mark&&!hit.daji&&!hit.qiao&&!hit.arrow&&!hit.fire&&!hit.judgment&&!hit.note&&!hit.timeSpell&&!hit.secondary)contacts.splice(i,1)
       }
   }
 }

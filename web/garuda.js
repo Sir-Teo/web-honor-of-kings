@@ -237,6 +237,17 @@ export function advanceArrow(g,p,dt){
   return e
 }
 
+// Forecast only detached ultimate arrows. A pending launch can still
+// change direction or become Burst. Basics carry a separate piercing set.
+export function releasedArrow(p,team,t){
+  return !p.seen&&p.u.team===team&&!p.u.retired&&p.life===p.u.life&&p.release<=t+1e-8
+}
+
+export function arrowRadius(p){
+  const {box,close}=arrowWindow(p)
+  return Math.hypot(Math.max(0,close)+box.depth,box.width)
+}
+
 const flashUntil=new WeakMap()
 export function advanceFeathers(g,dt){
   for(const u of g.heroes)if(u.volley)fireVolley(u,g.time)

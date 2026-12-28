@@ -170,13 +170,92 @@ test('a piercing hit between icicles can help or steal the finish',()=>{
   }
 })
 
-test('a released Garuda ultimate is not a piercing basic attack',()=>{
-  const {g,a,m,step,forecast}=scene()
+test('Last Hit changes targets at Volley release and leaves a manual target alone',()=>{
+  const {g,u,a,m,other,step,forecast}=scene()
   a.ranks[2]=1
   assert.ok(g.cast(a,2,{x:1,y:0}))
-  step(26)
-  assert.ok(g.feathers.length)
+  step(25)
+  g.input.attackMode='minion'
   assert.equal(forecast().hp,m.hp)
+  assert.equal(g.attackTarget(),m)
+  step()
+  const [p]=g.feathers,before={...p}
+  assert.deepEqual(laneSpellContacts(g,u.team,20).get(m).map(h=>[h.kind,h.magic,h.tick]),[['volley',true,6]])
+  assert.ok(forecast().hp<=0)
+  assert.ok(!lastHitHint(g,m))
+  assert.equal(lastHitGuide(g).unit,other)
+  assert.equal(g.attackTarget(),other)
+  assert.equal(lanePlan(g,u,m).target,other)
+  g.input.hover=m
+  assert.equal(g.attackTarget(),m)
+  assert.deepEqual(p,before)
+  step(5)
+  assert.equal(m.hp,36)
+  step()
+  assert.equal(m.hp,0)
+})
+
+test('Volley stops on a protected body, skips an untargetable one and ignores unseen blockers',()=>{
+  for(const guard of ['shroud','invulnerable','untargetableUntil','hidden']){
+    const {g,u,a,m,step,minion,forecast}=scene()
+    const front=guard==='shroud'?
+      Object.assign(g.heroes[5],g.makeHero(hero(167),1,0),{x:53,y:50,ranks:[1,1,1]}):minion(53,50,500)
+    a.ranks[2]=1
+    assert.ok(g.cast(a,2,{x:1,y:0}))
+    step(26)
+    if(guard==='hidden'){
+      const concealed=g.concealed.bind(g)
+      g.concealed=(e,...args)=>e===front||concealed(e,...args)
+    }else front[guard]=5
+    const through=guard==='untargetableUntil'||guard==='hidden'
+    assert.equal(forecast().hp<=0,through,guard)
+    assert.equal(!!lastHitHint(g,m),!through)
+    assert.ok(!laneSpellContacts(g,u.team,20).has(front))
+    if(guard==='shroud')assert.equal(front.shroud,5)
+    step(6)
+    assert.equal(m.hp,guard==='untargetableUntil'?0:36)
+    if(guard==='shroud')assert.ok(!front.shroud&&front.shield>0)
+  }
+})
+
+test('Volley removes a weak blocker before tracing the next released arrow',()=>{
+  const {g,u,a,m,step,minion}=scene()
+  const front=minion(53,50,20)
+  a.ranks[2]=1
+  assert.ok(g.cast(a,2,{x:1,y:0}))
+  step(28)
+  const hits=laneSpellContacts(g,u.team,20)
+  assert.deepEqual(hits.get(front).map(h=>h.tick),[1])
+  assert.deepEqual(hits.get(m).map(h=>h.tick),[5])
+  assert.equal(front.hp,20)
+  step()
+  assert.equal(front.hp,0)
+  step(3)
+  assert.equal(m.hp,36)
+  step()
+  assert.equal(m.hp,0)
+})
+
+test('Burst counts only released waves and retires arrows with their caster life',()=>{
+  const {g,u,a,m,step,forecast}=scene()
+  a.ranks[2]=1
+  m.hp=m.max
+  assert.ok(g.cast(a,2,{x:0,y:-1}))
+  step(30)
+  assert.ok(g.cast(a,2))
+  step(14)
+  assert.equal(forecast().hp,m.hp)
+  step()
+  const impacts=()=>laneSpellContacts(g,u.team,20).get(m)
+  assert.deepEqual(impacts().map(h=>[h.kind,h.tick]),Array(3).fill(['burst',5]))
+  const after=forecast().hp
+  a.life++
+  assert.equal(impacts(),undefined)
+  a.life--
+  step(4)
+  assert.equal(m.hp,m.max)
+  step()
+  assert.ok(Math.abs(m.hp-after)<1e-7)
 })
 
 function releaseBolt({g,a,step},target,enhanced,legacy){
