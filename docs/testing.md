@@ -220,6 +220,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Allied Smite calls, bot positioning, visibility and replay markers | `node --test tests/river-team.test.js tests/objective-response.test.js tests/bar-recording.test.js`, `node tests/river-team.cjs` and `node tests/bar-replay.cjs` |
 | Execute and Smite Aura previews, Ice Armor, Spikemail returns, Destiny, Sanctuary, vision and cooldown refunds | `node --test tests/finish-preview.test.js` and `node tests/finish-preview.cjs` |
 | Held Smite timing, allied Hunter pulses, Sling interception and detonation, pack movement, Primal Bond expiry and safe camp finishes | `node --test tests/hunt-forecast.test.js` and `node tests/hunt-forecast.cjs` |
+| Daji’s released wave, charm and individual hearts in the held Smite guide, including timing, KO warnings and release | `DAJI=1 node tests/hunt-forecast.cjs` |
 | Smite during boss fights, including crossing targets, final swipes, lost vision, expired targets and Teleport protection | `node tests/smite-release.cjs` and `node --test tests/common.test.js` |
 | Arthur and Dian Wei aim through crossings, lost targets, empty previews, final swipes and tap releases in Chrome | `node tests/leap-release.cjs` and `node --test tests/skill-buffer.test.js` |
 | Mana shortfalls during aim and inspection, cooldown expiry before mana recovery, cast rejection, retry and the delayed ready effect | `node --test tests/skill-tip.test.js`, `node tests/skill-mana.cjs`, `WEBGL=1 node tests/skill-mana.cjs` |

@@ -2,6 +2,8 @@ const assert=require('node:assert/strict')
 const launch=require('./launch-browser.cjs')
 const gesture=require('./skill-gesture.cjs')
 
+const daji=process.env.DAJI==='1'
+
 async function check(browser,width,height,canvas){
   const touch=width<1000
   const page=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,
@@ -24,7 +26,7 @@ async function check(browser,width,height,canvas){
     // Load the allied portraits and rigs before casting.
     await page.route('**/game.js',async route=>{
       const response=await route.fetch()
-      const teams=[[167,169,174,110,112],[118,152,153,105,142]]
+      const teams=[[167,daji?109:169,174,110,112],[118,152,153,105,142]]
       const body=(await response.text()).replace('matchTeams(pick,pool)',
         JSON.stringify(teams)+'.map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
       await route.fulfill({response,body})
@@ -52,7 +54,7 @@ async function check(browser,width,height,canvas){
         return clear.apply(this,a)
       }
       proto.fillText=function(text,x,y,...a){
-        if(this.canvas.id==='overlay'&&/HP to Smite|Hunter → Smite|Hunter KO|Afterglow|Sling|Oak Bolt|Feathers →|Strafe →|Smite now|Bond ends/.test(text))
+        if(this.canvas.id==='overlay'&&/HP to Smite|Hunter → Smite|Hunter KO|Afterglow|Sling|Soul Impact →|Strike a Pose →|Heartbreaker (?:→|KO)|Oak Bolt|Feathers →|Strafe →|Smite now|Bond ends/.test(text))
           labels.push({x,y,text,w:this.measureText(text).width+10})
         return fill.call(this,text,x,y,...a)
       }
@@ -102,6 +104,50 @@ async function check(browser,width,height,canvas){
       const {x,y,w}=await page.evaluate(()=>labels[0])
       assert.ok(x>w/2&&x<width-w/2&&y>9&&y<height-9)
       assert.ok((await button.getAttribute('aria-description')).includes(text))
+    }
+    if(daji){
+      await page.evaluate(()=>{
+        const a=Object.assign(g.heroes[1],{x:v.x-6,y:v.y,ranks:[1,1,1]})
+        g.sample=arr=>arr.includes(v)?v:arr.at(-1)
+        window.cast=i=>{
+          Object.assign(v,v.spawn,{aggro:null,hp:i===2?2120:1700,moving:false,stun:0,charmEnd:0,captivated:0})
+          if(!g.cast(a,i,{x:1,y:0,distance:6}))throw Error('Daji '+i)
+        }
+        cast(0)
+        step(10)
+      })
+      await down()
+      await cue('100 HP to Smite')
+      await page.evaluate(()=>step(1))
+      await cue('Soul Impact → Smite · 0.23s')
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/soul-smite-'+width+'.png'})
+      await page.evaluate(()=>step(7))
+      await cue('Smite now',false)
+      await page.evaluate(()=>{step(11);cast(1);step(8)})
+      await cue('Strike a Pose → Smite · 0.4s')
+      await page.evaluate(()=>step(12))
+      await cue('Smite now',false)
+      await page.evaluate(()=>{cast(2);step(8)})
+      await cue('520 HP to Smite')
+      await page.evaluate(()=>step(1))
+      await cue('Heartbreaker → Smite · 0.4s')
+      await page.evaluate(()=>step(7))
+      await cue('Heartbreaker → Smite · 0.17s')
+      assert.equal(await page.evaluate(()=>incoming.length),1)
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/hearts-smite-'+width+'.png'})
+      await page.evaluate(()=>{window.hp=v.hp;v.hp=50})
+      await cue('Heartbreaker KO · 0.07s',false)
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/hearts-ko-'+width+'.png'})
+      await page.evaluate(()=>{v.hp=hp;step(4)})
+      await cue('Heartbreaker → Smite · 0.03s')
+      await page.evaluate(()=>step(1))
+      await cue('Smite now',false)
+      assert.ok(await page.evaluate(()=>v.stacksMagic===3&&v.hp>0&&v.hp<1600))
+      await up()
+      await page.waitForFunction(()=>!v.hp&&!labels.length&&u.commonReady>g.time)
+      assert.deepEqual(errors,[])
+      console.log(width,height,canvas?'Canvas':'WebGL','Daji wave, charm, heart countdown and Smite passed')
+      return
     }
     const noCue=()=>page.waitForFunction(()=>!labels.length&&!document.querySelector('#common').dataset.smiteHint)
     // Idle cues advertise a finish or a timed opening. Damage shading

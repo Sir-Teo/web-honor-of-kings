@@ -2216,7 +2216,10 @@ export class Match{
       // A reset can finish on this tick when the monster is already
       // home. Retire attached damage before it can start a new fight.
       u.aggro=u.threat=null;u.returning=true
-      u.burn=u.hunters=u.dagger=null;u.daggerSlow=0
+      u.burn=u.hunters=u.dagger=u.captivator=null
+      u.captivated=u.stacksMagic=u.resistPerStack=0
+      clearControl(u)
+      clearSlows(u)
     }
     const enemy=u.aggro
     if(u.monsterStrike){

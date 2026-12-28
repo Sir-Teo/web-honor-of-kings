@@ -1,4 +1,5 @@
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
+import {dajiCampHits} from './hunt-daji.js'
 import {activeField,groundPulse,nextScan} from './pulse-fields.js'
 import {enemyDistance,targetable} from './targeting.js'
 import {bombRadius,strafeContact,strafePower} from './luban.js'
@@ -82,7 +83,7 @@ function pierceHit(g,p,v,wait,delay=wait(g,p,v)){
 }
 
 // Match.tick resolves attached daggers before new throws, then queued
-// fields, Feathers, Strafe, bombs and Oak Bolt. Keep this order on ties.
+// fields, Feathers, Daji, Strafe, bombs and Oak Bolt. Keep this order on ties.
 // Read only committed sites. A future Air Support roll has no site yet.
 export function huntContacts(g,u,v,horizon){
   const hits=[],still=stationaryCamp(g,u,v)
@@ -92,7 +93,10 @@ export function huntContacts(g,u,v,horizon){
     const at=impactTime(g.time,mark.until-g.time)
     if(!(mark.owner.fury>at))hits.push({u:mark.owner,at,mark,magic:false,name:'Sling burst'})
   }
-  if(!still&&(!v.wild||!v.aggro?.hp||v.aggro.team!==u.team))return hits
+  if(!still&&(!v.wild||!v.aggro?.hp||v.aggro.team!==u.team)){
+    dajiCampHits(g,u,v,horizon,hits)
+    return hits.sort((a,b)=>a.at-b.at)
+  }
   const follows=p=>allied(p.u)&&(still||v.aggro===p.u&&v.wild.pack.some(m=>m!==v&&p.seen.has(m)))
   for(const p of g.daggers){
     if(p.drawing||!follows(p)||!inSight(g,p,u.team,u))continue
@@ -129,6 +133,7 @@ export function huntContacts(g,u,v,horizon){
     if(at==null||at>horizon||uncertainBasic(p,at))continue
     hits.push({u:p.u,at,power:p.damage,magic:true,basic:true,name:'Feathers'})
   }
+  dajiCampHits(g,u,v,horizon,hits)
   for(const p of g.strafes){
     if(!follows(p))continue
     const at=pierceHit(g,p,v,roundWait)?.at

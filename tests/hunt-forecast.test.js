@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {advanceTime} from '../web/match-clock.js'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {indexOf,purchase} from '../web/equipment.js'
@@ -923,4 +924,158 @@ test('a jungler saves Smite for its own imminent burst only while the camp stays
   assert.ok(!campFinishes(g,u,v))
   step(15)
   assert.equal(v.hp,0)
+})
+
+function dajiCast(i,{buff='azure',distance=6,own=false,angle=0}={}){
+  const state=scene(own?109:167,1511,buff),{g,u,v}=state
+  const a=own?u:Object.assign(g.heroes[1],g.makeHero(heroes.find(h=>h.id===109),u.team,1))
+  const aim={x:Math.cos(angle),y:Math.sin(angle),distance}
+  Object.assign(a,{x:v.x-distance*aim.x,y:v.y-distance*aim.y,ranks:[1,1,1]})
+  g.sample=arr=>arr.includes(v)?v:arr.at(-1)
+  v.hp=1700
+  assert.ok(g.cast(a,i,aim))
+  return {...state,a}
+}
+
+for(const [i,name,release,travel] of [[0,'Soul Impact',11,7],[1,'Strike a Pose',8,12]]){
+  test(name+' gives the first Smite opening on release and preserves its power after interruption',()=>{
+    const {g,a,v,cue,step,preview}=dajiCast(i)
+    step(release-1)
+    assert.equal(cue().text,'100 HP to Smite')
+    step()
+    const next=cue()
+    assert.equal(next.reason,name+' → Smite')
+    assert.equal(Math.round((next.at-g.time)*30),travel)
+    a.stun=g.time+1
+    a.magic=999
+    const shot=g.dajiShots[0]
+    for(let n=travel;n>0;n--){
+      assert.ok(!shot.struck.size&&!v.captivated&&!preview().lethal)
+      assert.equal(cue().remaining,next.remaining)
+      assert.equal(cue().at,next.at)
+      step()
+    }
+    assert.equal(g.time,next.at)
+    assert.equal(v.hp,next.remaining)
+    assert.ok(preview().lethal&&shot.struck.has(v))
+    assert.equal(v.stacksMagic,1)
+    assert.equal(v.stun>g.time,i===1)
+    assert.equal(cue().text,'Smite now')
+  })
+
+  test(name+' loses an interrupted draw and never calls enemy, retired or spent hits',()=>{
+    const first=dajiCast(i)
+    first.step(release-1)
+    first.a.silence=first.g.time+1
+    first.step()
+    assert.equal(first.cue().text,'100 HP to Smite')
+    const {g,a,v,step,cue}=dajiCast(i)
+    step(release)
+    const p=g.dajiShots[0]
+    v.hp=50
+    assert.equal(cue().reason,name+' KO')
+    for(const [obj,key,value] of [[a,'team',1-a.team],[a,'retired',true],[a,'fury',g.time+1],
+      [v,'invulnerable',g.time+1],[v,'shroud',g.time+1],[p,'x',p.x-90]]){
+      const old=obj[key]
+      obj[key]=value
+      if(key==='invulnerable')assert.equal(cue(),undefined)
+      else assert.equal(cue().text,'Smite now',key)
+      obj[key]=old
+    }
+    if(i)p.life--
+    else p.struck.add(v)
+    assert.equal(cue().text,'Smite now')
+  })
+
+  test(name+' lets the bot hold its own guaranteed finish until a visible rival contests it',()=>{
+    const {g,u,v,step}=dajiCast(i,{own:true,distance:3})
+    v.hp=50
+    step(release-1)
+    assert.ok(!campFinishes(g,u,v))
+    step()
+    assert.ok(campFinishes(g,u,v))
+    Object.assign(g.heroes[5],{x:v.x+3,y:v.y,revealed:g.time+1})
+    assert.ok(!campFinishes(g,u,v))
+  })
+}
+
+test('only launched hearts affect Smite, including the camp walk between volleys and the repeat penalty',()=>{
+  const {g,u,a,v,cue,step,preview,aim}=dajiCast(2)
+  v.hp=2120
+  step(8)
+  assert.equal(g.dajiShots.length,2)
+  assert.equal(cue().text,'520 HP to Smite')
+  step()
+  const next=cue()
+  assert.equal(next.text,'Heartbreaker → Smite · 0.4s')
+  const seed=g.seed,x=v.x,shot=g.dajiShots[0],at=shot.x
+  assert.deepEqual(cue(),next)
+  assert.ok(!shot.struck.size&&!v.stacksMagic&&shot.x===at&&v.x===x&&g.seed===seed)
+  step(7)
+  assert.ok(v.x<x&&v.aggro===a&&shot.struck.has(v))
+  assert.equal(v.stacksMagic,1)
+  assert.equal(cue().text,'Heartbreaker → Smite · 0.17s')
+  step(2)
+  assert.equal(v.stacksMagic,2)
+  assert.equal(cue().remaining,next.remaining)
+  step(2)
+  assert.equal(cue().text,'Heartbreaker → Smite · 0.03s')
+  assert.ok(!preview().lethal)
+  step()
+  assert.equal(v.stacksMagic,3)
+  assert.equal(g.time,next.at)
+  assert.equal(v.hp,next.remaining)
+  assert.ok(g.useCommon(u,aim))
+  assert.equal(v.hp,0)
+})
+
+test('an immune first heart neither applies Captivate nor spends full damage for the next heart',()=>{
+  const {g,v,cue,step}=dajiCast(2)
+  v.hp=1800
+  step(15)
+  const p=g.dajiShots[0]
+  v.invulnerable=advanceTime(g.time,2/30)
+  assert.equal(cue(),undefined)
+  step(2)
+  assert.ok(!p.struck.size&&!v.captivated)
+  const next=cue()
+  assert.equal(next.text,'Heartbreaker → Smite · 0.07s')
+  step(2)
+  assert.equal(g.time,next.at)
+  assert.equal(v.hp,next.remaining)
+  assert.equal(v.stacksMagic,1)
+})
+
+test('the Soul Impact preview follows a pack pull without spending the real wave or walking the partner',()=>{
+  for(const angle of [0,Math.PI*.75,Math.PI]){
+    const {g,v,cue,step}=dajiCast(0,{buff:'boar',distance:8,angle})
+    step(11)
+    const wave=g.dajiShots[0],mate=v.wild.pack[1],x=v.x,y=v.y,hp=mate.hp
+    const next=cue()
+    assert.equal(next.reason,'Soul Impact → Smite')
+    assert.ok(v.x===x&&v.y===y&&!wave.struck.size&&mate.hp===hp)
+    while(g.time<next.at){
+      assert.equal(cue().at,next.at)
+      step()
+    }
+    assert.equal(v.hp,next.remaining)
+    assert.ok(wave.struck.has(v))
+  }
+})
+
+test('a full camp reset clears charm and Captivate while a threat handoff keeps them',()=>{
+  for(const handoff of [false,true]){
+    const {g,u,a,v,step}=dajiCast(1,{distance:1})
+    if(handoff)g.hurt(u,v,1)
+    step(8)
+    assert.ok(v.captivator===a&&v.charmEnd>g.time)
+    a.x+=15
+    step()
+    assert.equal(v.captivated>g.time,handoff)
+    assert.equal(v.stun>g.time,handoff)
+    assert.equal(v.charmEnd>g.time,handoff)
+    assert.equal(v.stacksMagic,Number(handoff))
+    if(handoff)assert.ok(v.aggro===u)
+    else assert.ok(!v.captivator&&!v.aggro&&v.hp===v.max)
+  }
 })

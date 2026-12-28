@@ -230,6 +230,10 @@ The guide looks up to two seconds ahead. When Smite is already lethal, it checks
 
 **Sling → Smite** means the dagger should put the monster within Smite range on impact. A hero can intercept it even through immunity. A hidden hero can change the result. **Sling burst → Smite** refers to the detonation three seconds after the mark lands. The guide estimates the burst using the monster’s missing HP at that moment, including earlier Hunter damage. The mark follows a moving monster until it detonates or the camp resets.
 
+**Soul Impact** follows the wave through a moving pack. **Strike a Pose** can stop a chasing monster. **Heartbreaker** counts each heart once it launches and picks its target. If several hearts hit the same monster, the first successful hit deals full damage and later hits from that cast deal half before defenses. Each hit can lower magic defense for the next one through Captivate.
+
+A camp that loses its last attacker and resets clears Captivate, crowd control and slows. Those effects keep their usual timers if the camp switches attackers.
+
 Movement can change the forecast. When a shot hits one member of a pack, the guide follows its partner’s first steps toward that same shot. A turn around a bank can delay a hit or take the monster out of range. If a monster starts chasing a distant attacker, the guide drops later ground hits and keeps tracking attached Hunter and Crimson damage. It leaves out enemy attacks, draws that can still be interrupted, future Air Support selections and shots with uncertain equipment effects. You decide when to cast.
 
 A bot can save Smite if its own released spell, feather or Strafe round will finish an uncontested camp within half a second. For Oak Bolt, the bot checks whether the weakest possible hit will finish the monster. It still tries to secure a contested camp or river objective.

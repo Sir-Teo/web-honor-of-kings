@@ -1,4 +1,5 @@
 import {huntContacts,stationaryCamp,uncertainBasic} from './hunt-fields.js'
+import {captivate,repeatHeart} from './daji.js'
 import {freezeDuration,freezePrison} from './zhaojun.js'
 import {slingBurst} from './contact-control.js'
 import {controlDuration} from './boots.js'
@@ -89,6 +90,7 @@ function opening(g,u,v,lethal){
   if(v.boss&&(!v.aggro||g.concealed(v.aggro,u.team)||!v.aggro.hp||dist(v,v.aggro)>v.range))return
   const horizon=advanceTime(t,lethal ? .5 : 2)
   const contacts=huntContacts(g,u,v,horizon),shots=incoming(g,u,v)
+  let volleys
   let bond=!lethal&&v.boss&&u.primalUntil>t?u.primalUntil:Infinity
   if(!contacts.length&&!shots.length&&!v.hunters&&!v.burn&&bond>horizon)return
   const allied=a=>a.team===u.team&&!a.retired
@@ -125,8 +127,18 @@ function opening(g,u,v,lethal){
       // seconds away, beyond this forecast.
       if(hit.sling&&target.dagger)target.dagger=null
       if(hit.mark&&hit.mark!==target.dagger)continue
-      scene.hurt(a,target,contactPower(hit,target),magic,false,false)
+      // Only an unblocked heart spends the first full hit on this
+      // target. Keep each cast's prior hits separate from live state.
+      const p=hit.daji
+      let power=contactPower(hit,target)
+      if(p?.i===2){
+        volleys??=new Set()
+        if(p.struck.has(v)||volleys.has(p.struck))power*=repeatHeart
+        volleys.add(p.struck)
+      }
+      scene.hurt(a,target,power,magic,false,false)
       if(!target.hp)return {at,reason:name+' KO'}
+      if(p)captivate(target,at,p.reduction)
       if(target.hp<before){
         if(a.jungle)startHunt(scene,a,target)
         if(basic)crimsonHit(a,target,at)
@@ -164,7 +176,10 @@ function opening(g,u,v,lethal){
     // An impact can pull a stationary camp out of a spell or shot path. Continue
     // to track attached burns, but stop guessing fixed landing sites.
     if(contacts.length&&!v.boss&&!v.sideObjective&&target.aggro&&dist(v,target.aggro)>v.range)
-      for(let i=contacts.length-1;i>=0;i--)if(!contacts[i].mark)contacts.splice(i,1)
+      for(let i=contacts.length-1;i>=0;i--){
+        const hit=contacts[i]
+        if(!hit.mark&&!hit.daji)contacts.splice(i,1)
+      }
   }
 }
 
