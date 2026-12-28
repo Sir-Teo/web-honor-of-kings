@@ -208,6 +208,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Melee group aim, Souleater shield, queued Sweep and the Arc drill | `node --test tests/strike-aim.test.js` and `node tests/strike-aim.cjs` |
 | Daji’s charm, Heartbreaker odds, isolation steps and combo damage | `node --test tests/heart-aim.test.js` and `node tests/heart-aim.cjs` |
 | Angela’s five fireballs, moving blockers, vortex damage and Smart Flash | `node --test tests/flame-lead.test.js tests/flame-flash.test.js` and `node tests/flame-lead.cjs` |
+| Blazing Brilliance aim, steering, queued release, remaining damage and Stop | `node --test tests/beam-preview.test.js` and `BEAM=1 node tests/flame-lead.cjs` |
 | Soul Impact and Oak Bolt against moving heroes and crossing minions, including Smart Flash | `node --test tests/piercing-lead.test.js`, `node tests/piercing-lead.cjs` and `node tests/piercing-flash.cjs` |
 | Sling interception, tap aim, Flash, rear corners and direct damage | `node --test tests/sling-aim.test.js tests/piercing-danger.test.js` and `node tests/sling-aim.cjs` |
 | Soul Impact and Oak Bolt group aim, damage estimates, Flash and Shroud | `node --test tests/piercing-aim.test.js` and `node tests/piercing-aim.cjs` |

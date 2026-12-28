@@ -90,7 +90,7 @@ import {castGaruda,advanceFeathers,wingSpeed,scatter,keenFeathers,clearDread} fr
 import {tapJudgment} from './judgment-aim.js'
 import {castDevara,thunderRange,advanceJudgment,advanceThunder,thunderAttack,advanceThunderAttack,advanceThunderWaves,landThunder,inPunchRange,punchInterval} from './devara.js'
 import {beamAim,evadeBeam} from './bot-beam.js'
-import {expireBeam,turnBeam} from './beam.js'
+import {expireBeam,turnBeam,beamInterrupted} from './beam.js'
 import {castAngela,advanceFire,burnPerStack,addBurning} from './angela.js'
 import {castDian,advanceDian,leapTarget,leapFacing,chargeRange as dianReach,beginCleave,outburstHeal,furyDamage} from './dian-wei.js'
 import {castKaizer,beginTempest,advanceTempest,advanceBlade,armorBlock,kaizerFlatMove,tempestReach} from './kaizer.js'
@@ -3110,7 +3110,7 @@ export class Match{
       }
       if(u.windup)continue
       // Her shield blocks control. Once it breaks, a stun or silence ends the channel.
-      if(u.beam>t&&(u.stun>t||u.silence>t)&&u.hero?.id===142){u.beam=u.busy=0;u.beamEnd=t}
+      if(u.beam>t&&u.hero?.id===142&&beamInterrupted(u,t)){u.beam=u.busy=0;u.beamEnd=t}
       if(t<u.beam){
         let aim
         if(u===human)aim=this.input.beamAim||this.input.move

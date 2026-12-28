@@ -1,3 +1,8 @@
+import {beamHits,beamGap,beamReach,beamWidth,pulseDelay} from './beam.js'
+import {channeling,beamPulses} from './beam-forecast.js'
+import {impactTime,tickRate} from './match-clock.js'
+import {previewWait} from './skill-buffer.js'
+import {projectileStride,strideSamples} from './stride.js'
 import {shape} from './aim.js'
 import {turnedFlame,cinderPulses} from './angela.js'
 import {flashLanding,flashTurn} from './common.js'
@@ -47,6 +52,42 @@ export function flameFlash(g,u,target,direct){
   return aim
 }
 
+// A held cast uses the indicated heading. A live channel uses only
+// its remaining pulses and turns at the same rate as combat.
+function beamPreview(g,u,hidden,live){
+  const spec=shape(u.hero,2),aim=live?u.face:g.input.preview
+  if(!u.ranks[2]||g.botPlayer||!aim||!aim.x&&!aim.y)return
+  let steps
+  if(live){
+    if(!channeling(u,u.team,g.time))return
+    steps=beamPulses(g,u)
+    if(!steps.length)return
+  }else{
+    const wait=previewWait(g,2),source={x:u.x,y:u.y,face:aim}
+    steps=Array.from({length:beamHits},(_,i)=>{
+      const at=impactTime(g.time,wait+pulseDelay(i))
+      return {source,at,n:Math.round((at-g.time)*tickRate)}
+    })
+  }
+  const contacts=new Map(),trails=[]
+  for(const e of g.heroes){
+    if(e.team===u.team||!e.hp||e.retired||hidden(e))continue
+    const track=g.settings.leadAim&&projectileStride(g,u,e)
+    if(dist(u,e)>beamReach+beamWidth+(track?.speed||0)*(steps.at(-1).n-1)/tickRate)continue
+    const points=track&&strideSamples(e,track,steps)
+    const times=[]
+    for(const [i,{source,at}] of steps.entries()){
+      const point=points?.[i]??e
+      if(beamGap(source,point)>0)continue
+      if(points&&!times.length)trails.push({target:e,point,inside:true})
+      times.push(at)
+    }
+    if(times.length)contacts.set(e,times)
+    else if(points&&beamGap(steps[0].source,e)<=0)trails.push({target:e,point:points[0],inside:false})
+  }
+  return {slot:2,origin:u,aim,spec,draw:live?u.beamShot:null,plan:{contacts,trails,total:steps.length}}
+}
+
 // Once the cast commits, neither walking nor retargeting can move its
 // origin. A held Flash rotates copies of the original lanes in place of
 // building a new volley with a fresh delay and default convergence.
@@ -54,6 +95,8 @@ export function flamePreview(g,blink,hidden){
   const {player:u,input}=g
   if(u.hero.id!==142||!u.hp||g.replay||g.winner!=null)return
   const held=input.preview&&!input.cancel&&!input.castError
+  if(u.beam>g.time)return beamPreview(g,u,hidden,true)
+  if(held&&input.shape===shape(u.hero,2))return beamPreview(g,u,hidden,false)
   const flash=held&&input.shape===shape(u.hero,3,'flash')
   let pending,draw,slot,aim
   if(!held||flash){

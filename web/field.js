@@ -84,7 +84,7 @@ import {fanPreview} from './fan-aim.js'
 import {fanStep} from './fan-steering.js'
 import {fanDanger} from './fan-danger.js'
 import {fanFront,windActive,stormLimit} from './qiao-timing.js'
-import {fanForecast,fanCaption,firstMeteor,shotCaption,judgmentForecast,barrageForecast,cinderForecast,barrageCaption,piercingForecast,piercingCaption} from './shot-forecast.js'
+import {fanForecast,fanCaption,firstMeteor,shotCaption,judgmentForecast,barrageForecast,brillianceForecast,cinderForecast,barrageCaption,piercingForecast,piercingCaption} from './shot-forecast.js'
 import {globalGuide,aimWindow} from './global-aim.js'
 import {aimInset} from './aim-inset.js'
 import {airSupport} from './projectiles.js'
@@ -3744,22 +3744,33 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         taken.push({left:Math.min(x,a)-s,right:Math.max(x,a)+s,
           top:Math.min(y,b)-s,bottom:Math.max(y,b)+s})
       }
-      const guide=slot?{...spec,reach:plan.reach}:{...spec,fireballs:plan.lanes}
-      ctx.save()
-      if(draw)ctx.globalAlpha*=blink?.8:.55
-      drawAim(ctx,screen(origin),s,aspect,guide,aim,origin)
-      ctx.restore()
-      if(slot)drawCinderAim(plan,taken,markStride,origin,draw)
+      const beam=slot===2
+      if(beam){
+        // The active channel already draws its own ground outline.
+        if(!draw)drawBeamGuide({x:origin.x,y:origin.y,face:aim},false)
+        const [px,py]=hudPoint(player)
+        taken.push({left:px-.65*s,right:px+.65*s,top:py-1.9*s,bottom:py+.4*s})
+        for(const {target,point,inside} of plan.trails)markStride(target,point,inside)
+      }else{
+        const guide=slot?{...spec,reach:plan.reach}:{...spec,fireballs:plan.lanes}
+        ctx.save()
+        if(draw)ctx.globalAlpha*=blink?.8:.55
+        drawAim(ctx,screen(origin),s,aspect,guide,aim,origin)
+        ctx.restore()
+      }
+      if(slot===1)drawCinderAim(plan,taken,markStride,origin,draw)
       else{
         const {lanes,contacts,positions}=plan,labels=[]
-        markFlamePaths(motion,origin,aim,positions,markStride)
+        const forecast=beam?brillianceForecast:barrageForecast
+        const total=beam?plan.total:lanes.length
+        if(!beam)markFlamePaths(motion,origin,aim,positions,markStride)
         hud.save()
         hud.font='bold 12px HoK'
         hud.textAlign='center'
         hud.textBaseline='middle'
         for(const [target,times] of contacts){
-          const hit=barrageForecast(game,player,target,times,draw)
-          const color=hit.lethal?'#ffab98':hit.count===lanes.length?'#ffdb83':'#97ffea'
+          const hit=forecast(game,player,target,times,draw)
+          const color=hit.lethal?'#ffab98':hit.count===total?'#ffdb83':'#97ffea'
           ring(...screen(target),s*1.45,color,2)
           const [x,y]=hudPoint(target)
           if(x>=0&&x<=w&&y>=0&&y<=h)labels.push({x,y,text:barrageCaption(hit),color})

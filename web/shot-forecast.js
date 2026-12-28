@@ -43,6 +43,10 @@ export function barrageForecast(g,u,v,times,draw){
   return flameForecast(g,u,v,times,0,draw)
 }
 
+export function brillianceForecast(g,u,v,times,draw){
+  return flameForecast(g,u,v,times,2,draw)
+}
+
 // Only the barrage reduces repeat damage. The vortex keeps full power
 // on each pulse and can trigger a stun barrier on its direct hit.
 export function cinderForecast(g,u,v,hits,draw){
@@ -51,7 +55,7 @@ export function cinderForecast(g,u,v,hits,draw){
 
 function flameForecast(g,u,v,times,slot,draw,stun=false){
   if(v.teleportGuards||g.practice?.guard.has(v))return {count:0,protection:'Immune'}
-  const {count,first,blocked}=barrageHits(v,times)
+  let {count,first,blocked}=barrageHits(v,times)
   if(!count)return {count,protection:blocked?'Shroud':'Immune'}
   if(v.recall>g.time&&v.recall<first-1e-8)return {count:0,protection:'Recall'}
   const shot={burn:draw?.burn??burnPerStack(u),struck:slot?null:new Set()}
@@ -61,6 +65,8 @@ function flameForecast(g,u,v,times,slot,draw,stun=false){
   const {hpLoss,last,health}=projectCast(g,v,hits)
   if(!hpLoss)return {count,hpLoss,protection:'Shielded'}
   if(health)return {count,hpLoss}
+  // Stop counting beam pulses when the target falls.
+  if(slot===2&&last<times.at(-1))count=barrageHits(v,times.filter(at=>at<=last)).count
   if(curtainReady(v,last))return {count,hpLoss:Math.max(0,hpLoss-1),protection:'Destiny'}
   if(sanctuaryReady(v,last))return {count,hpLoss,protection:'Revive'}
   return {count,hpLoss,lethal:true}

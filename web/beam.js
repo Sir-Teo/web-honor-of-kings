@@ -11,6 +11,9 @@ export const beamReach=(beam.offset+beam.depth/2)/1000,beamWidth=beam.width/2000
 export const beamBehind=(beam.depth/2-beam.offset)/1000
 export const beamActive=(u,t)=>u.beam>t&&t+1e-8>=u.beamStart+beamDelay
 
+// Match the release tick used by controlLock for queued casts.
+export const beamInterrupted=(u,t)=>u.stun>t+1e-8||u.silence>t+1e-8
+
 // Each contact uses its own offset from the cast. At 30 Hz the 250 ms
 // interval alternates eight and seven ticks. Rounding the interval once
 // would move the end of the damaging strip several frames too late.
