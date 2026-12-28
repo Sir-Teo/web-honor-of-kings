@@ -3,11 +3,12 @@ const {launchChrome}=require('./launch-browser.cjs')
 
 async function run(){
   const gear=process.env.GEAR==='1',spear=process.env.SPEAR==='1'
+  const piercer={110:'Garuda',112:'Luban No.7'}[process.env.PIERCER]
   const movingWave=process.env.MOVING==='1'
   const webgl=process.env.WEBGL==='1'
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
-    for(const [width,height] of webgl||gear||spear?[[740,320]]:[[740,320],[320,568],[1280,720]]){
+    for(const [width,height] of webgl||gear||spear||piercer?[[740,320]]:[[740,320],[320,568],[1280,720]]){
       const touch=width<1000
       const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
       p.setDefaultTimeout(webgl?50000:18000)
@@ -41,7 +42,8 @@ async function run(){
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       const luban=!movingWave&&width!==320
-      if(spear)await press('.roster button:has-text("Ying")')
+      if(piercer)await press('.roster button:has-text("'+piercer+'")')
+      else if(spear)await press('.roster button:has-text("Ying")')
       else if(gear)await press('.roster button:has-text("Hou Yi")')
       else if(luban)await press('.roster button:has-text("Luban No.7")')
       await press('.confirm button')
@@ -68,13 +70,25 @@ async function run(){
       const snap=async name=>{
         if(process.env.CAPTURE)await p.screenshot({path:'.work/last-'+name+'-'+width+(webgl?'-3d':'')+'.png'})
       }
-      if(spear){
-        const ticks=await p.evaluate(async()=>{
+      if(spear||piercer){
+        const ticks=await p.evaluate(async piercing=>{
           const {purchase,indexOf}=await import('./equipment.js')
           const {laneContacts}=await import('./lane-impact.js')
           const {lastHitDamage}=await import('./strikes.js')
           const u=game.player
-          Object.assign(u,{next:0,gold:3000,stacks:1,willUntil:65})
+          Object.assign(u,{next:0,gold:3000})
+          if(piercing){
+            if(!purchase(u,indexOf(1728)))throw Error('Missing Golden Blade')
+            if(u.hero.id===112)u.barrage=true
+            Object.assign(caster,{x:53,y:50,hp:2000,max:2000})
+            Object.assign(other,{x:55,y:50,hp:2000,max:2000})
+            // Only the first soldier gets the extra physical hit.
+            const full=lastHitDamage(game,caster)
+            caster.hp=Math.floor(full-5)
+            other.hp=caster.hp-5
+            return laneContacts(game,u,other,5).at.at(-1)
+          }
+          Object.assign(u,{stacks:1,willUntil:65})
           if(!purchase(u,indexOf(1128)))throw Error('Missing Deepfrost')
           Object.assign(caster,{x:53.28,y:50.75,hp:2000,max:2000})
           Object.assign(other,{x:51.4,y:49.3,hp:2000,max:2000})
@@ -86,18 +100,19 @@ async function run(){
           caster.hp=Math.round((base+full*3)/4)
           other.hp=Math.round((base+full)/2)
           return at.at(-1)
-        })
+        },!!piercer)
         await step(0)
         const ready=await step(0)
         assert.equal(ready.desc,'Last hit ready · 73 gold')
         assert.equal(ready.labels[0].text,'Last hit · 73g')
         assert.ok(await p.evaluate(()=>game.auxiliaryTarget('minion')===caster))
-        await snap('spear')
+        await snap(piercer?'pierce-'+process.env.PIERCER:'spear')
         await press('#lastHit')
         for(let i=0;i<ticks+3;i++)await step(1)
         assert.ok(await p.evaluate(()=>!caster.hp&&other.hp>0&&game.fx.some(f=>f.lastHit&&f.text==='+73g')))
+        if(piercer)await snap('payout-'+process.env.PIERCER)
         assert.deepEqual(errors,[])
-        console.log('Spear target, shared Frostbite and gold passed')
+        console.log(piercer||'Ying','target, shared item and gold passed')
         await p.close()
         continue
       }

@@ -142,7 +142,7 @@ export function forecastDamage(g,v,u,hp,{between,defender=v,at,delay=0,hits}={})
   if(hits){
     let pass=0
     for(const hit of hits){
-      if(hit.part==='basic'&&!begin(pass++))break
+      if((hit.part==='basic'||hit.part==='strafe')&&!begin(pass++))break
       time=hit.at
       tempest=hit.tempest
       const power=hit.wildfire?hit.power*(2-(hp-damage)/v.max):hit.power

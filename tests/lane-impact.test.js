@@ -676,7 +676,7 @@ test('Last Hit chooses the spear recipient even when another soldier has less HP
 })
 
 test('all spear forms share item triggers and critical steps in visible contact order',()=>{
-  for(const n of [1,2,3])for(const item of [1128,1234,1534,1728,1134,1133,1159]){
+  for(const n of [1,2,3])for(const item of [1128,1234,1534,1728,1134,1133,1159,13310,1135]){
     const {g,u,m,minion}=setup(538),other=minion()
     // The earlier spawn receives the strip first. Wildfire travels
     // far enough to reach the nearer second spawn a tick earlier.
@@ -685,7 +685,8 @@ test('all spear forms share item triggers and critical steps in visible contact 
     u.gold=5000
     assert.ok(purchase(u,indexOf(item)))
     Object.assign(u,{stacks:n,willUntil:5,critCharge:50})
-    if(item===1134)armSword(u,0)
+    if(item===1134||item===13310)armSword(u,0)
+    if(item===1135)u.sparks=2
     const {at}=laneContacts(g,u,m,m.x-u.x)
     if(item===1128||item===1234)u.frostbiteReady=(at[1]||0)/tickRate
     const forecast=[m,other].map(v=>laneForecast(g,u,v,v.x-u.x).damage)
@@ -734,4 +735,58 @@ test('a hidden, protected or off-axis bystander cannot take a forecasted Frostbi
   assert.ok(hit()<full)
   enemy.y+=1.501
   assert.equal(hit(),full)
+})
+
+test('a piercing shot spends the weapon roll on the first visible minion it reaches',()=>{
+  for(const hero of [110,112])for(const item of [1128,1234,1534,1728,1134,1133,1159,13310,1135]){
+    const {g,u,m,d,minion}=setup(hero)
+    // The aim target spawned first. Put the later spawn in front of it.
+    const front=minion()
+    front.x-=2
+    u.gold=5000
+    assert.ok(purchase(u,indexOf(item)))
+    if(hero===112)u.barrage=true
+    if(item===1134||item===13310)armSword(u,0)
+    if(item===1135)u.sparks=2
+    const {at}=laneContacts(g,u,m,d)
+    const expected=[front,m].map(v=>laneForecast(g,u,v,v.x-u.x).damage)
+    g.attack(u,m)
+    for(let i=0;i<=at.at(-1)+1;i++)g.tick(1/tickRate)
+    for(const [i,v] of [front,m].entries())
+      assert.ok(Math.abs(v.max-v.hp-expected[i])<1e-6,[hero,item,i,expected[i],v.max-v.hp].join(' '))
+  }
+})
+
+test('Frostbite can come ready between two feather contacts without another weapon roll',()=>{
+  for(const late of [0,1]){
+    const {g,u,m,d,minion}=setup(110),front=minion()
+    front.x-=3
+    u.gold=8000
+    for(const item of [1728,1234])assert.ok(purchase(u,indexOf(item)))
+    const end=laneContacts(g,u,m,d).at[0]
+    assert.ok(laneContacts(g,u,front,d-3).at[0]<end)
+    u.frostbiteReady=(end+late)/tickRate
+    const damage=laneForecast(g,u,m,d).damage
+    const {targets}=attackHits(g,u,m,d,()=>true)
+    const projected=farmHits(g,m,targets.get(m)).reduce((s,e)=>s+e.damage,0)
+    g.attack(u,m)
+    for(let i=0;i<=end;i++)g.tick(1/tickRate)
+    assert.ok(Math.abs(m.max-m.hp-damage)<1e-6)
+    assert.ok(Math.abs(damage-projected)<1e-6)
+  }
+})
+
+test('a tower can claim the kill between Strafe rounds with an item equipped',()=>{
+  const {g,u,m,d,shoot,at,run}=burst(112,{barrage:true})
+  u.gold=5000
+  assert.ok(purchase(u,indexOf(1728)))
+  const {at:rounds}=laneContacts(g,u,m,d)
+  assert.equal(rounds.length,at.length)
+  m.hp=500
+  shoot(rounds[1]-1,2000)
+  assert.equal(laneForecast(g,u,m,d).hp,0)
+  assert.equal(lastHitHint(g,m),false)
+  run()
+  assert.equal(m.hp,0)
+  assert.ok(!g.fx.some(f=>f.lastHit))
 })

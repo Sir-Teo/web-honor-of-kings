@@ -3,6 +3,8 @@ import {frozenBonus} from './common.js'
 import {staffWindup,advanceExecutes,advanceFrames} from './wukong.js'
 import {whirlContacts} from './whirl-contacts.js'
 import {activeField,cudgelContact,nextScan,scanEnd} from './pulse-fields.js'
+import {piercing} from './attack-contacts.js'
+import {hasWeaponEffects} from './weapons.js'
 import {attackHits} from './counter-contacts.js'
 import {laneSwing} from './lane-swings.js'
 import {dashContact} from './dash-contacts.js'
@@ -101,17 +103,22 @@ function phase(u,contacts){
   }
 }
 
-// All three of Ying's spear forms can reach several targets. Use
-// the same visible group, critical meter and item order as reflection.
+// Ying shares her critical meter across the group. Piercing shots
+// need the same contact order when another unit can spend an item.
+function sharedStrike(u,t){
+  return u.hero.id===538&&spearCount(u,t)||piercing(u,t)&&
+    (hasWeaponEffects(u)||u.defenseItems?.has(1534)||u.magicItems?.has(1234))
+}
+
 function laneDamage(g,u,m,hp,options){
-  if(u.hero.id===538&&spearCount(u,g.time)&&hp>0){
+  if(sharedStrike(u,g.time)&&hp>0){
     let scene=g
     if(options?.delay){
       scene=Object.create(g)
       scene.time=advanceTime(g.time,options.delay/tickRate)
     }
-    if(spearCount(u,scene.time)){
-      const {targets}=attackHits(scene,u,m,dist(u,m),()=>false)
+    if(sharedStrike(u,scene.time)){
+      const {targets}=attackHits(scene,u,m,dist(u,m),target=>target===m)
       const hits=targets.get(m)
       if(hits)return forecastDamage(g,m,u,hp,{...options,hits})
     }
@@ -385,7 +392,7 @@ export function lastHitHint(g,m,previews){
   const hit=forecast(g,m,1,previews)
   if(hit)return !hit.reach?.escape&&hit.hp>0&&hit.hp<=hit.damage
   // Keep the white threshold consistent while waiting for recovery.
-  if(u.hero.id===538&&spearCount(u,g.time))return m.hp<=laneDamage(g,u,m,m.hp).damage
+  if(sharedStrike(u,g.time))return m.hp<=laneDamage(g,u,m,m.hp).damage
   return m.hp<=lastHitDamage(g,m)
 }
 
@@ -393,16 +400,16 @@ export function lastHitHint(g,m,previews){
 // Never chase a substitute or change manual aim.
 export function survivingLastHit(g,chosen,r,lead,previews){
   const u=g.player
-  const spear=u.hero.id===538&&spearCount(u,g.time)
+  const shared=sharedStrike(u,g.time)
   if(!chosen.teleportGuards){
-    if(!spear&&!checkReach(u,chosen)&&
+    if(!shared&&!checkReach(u,chosen)&&
        !g.shots.some(s=>(s.v===chosen||trackedSwing(s))&&s.u.team===u.team&&!s.done)&&
        !g.queue.some(job=>job.fn.meteor?.target===chosen&&job.u.team===u.team)&&
        !g.heroes.some(a=>movingCast(a,u.team))&&
        !g.pulseFields.some(f=>releasedField(f,u.team))&&
        !pendingLaneSpells(g,u.team,chosen)&&!pendingBlades(g,u.team))return chosen
     const hit=forecast(g,chosen,lead,previews)
-    if(!hit||hit.hp>0&&!hit.reach?.escape&&(!spear||hit.hp<=hit.damage))return chosen
+    if(!hit||hit.hp>0&&!hit.reach?.escape&&(!shared||hit.hp<=hit.damage))return chosen
   }
   let best,distance=Infinity
   for(const m of g.units){

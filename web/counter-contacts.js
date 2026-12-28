@@ -41,7 +41,7 @@ function splashes(g,u,contact,tempest,add,include){
   const {target:v,at:[at]}=contact
   const {scar,chain}=weaponDamage(u,v,at)
   function extra(target,power,source,magic=false){
-    if(target?.hero&&include(target)&&!g.concealed(target,u.team))
+    if(target&&include(target)&&!g.concealed(target,u.team))
       add(target,{u,at,power,secondary:true,magic,tempest,source})
   }
   if(scar)for(const e of g.enemies(u,frostscarRadius,v))if(e!==v)extra(e,scar,'Frostscar')
@@ -96,7 +96,9 @@ export function attackHits(g,u,v,d,include){
   }
   let tempest=tempestStacks(u,contacts[0]?.at[0]??t)
   // Spear passes visit the group in contact order across separate calls.
-  const spear=plan?.kind==='spear'?{spent:{},remaining:new Map(),charge:u.critCharge}:null
+  const spear=plan?.kind==='spear'?{remaining:new Map(),charge:u.critCharge}:null
+  // A feather can meet a new target after a primary effect comes ready.
+  const shared=spear||u.hero.id===110?{}:null
   for(const contact of contacts){
     const {target,at:times}=contact
     if(target.kind==='tower'||target.kind==='base')continue
@@ -118,8 +120,8 @@ export function attackHits(g,u,v,d,include){
       spear.charge=step.charge
       // Wildfire applies the missing-health factor during mitigation.
       powerOverride=spearPower(u,target,contact.n,contact.pass,target.max)*(step.critical?criticalMultiplier(u):1)
-      if(!basicBlocked(u,target,at)&&!g.practice?.guard.has(target))spent=spear.spent
     }
+    if(shared&&!basicBlocked(u,target,at)&&!g.practice?.guard.has(target))spent=shared
     attackParts(g,u,target,target.hp,(power,magic,secondary,pure,part)=>{
       if(!power)return
       if(part&&u.hero.id===123)pure=u.enchant>at
@@ -131,10 +133,10 @@ export function attackHits(g,u,v,d,include){
         if(contact.slam)hit.stun=true
       }
       add(target,hit)
-      if(spear&&!target.hero&&spent){
-        const hp=spear.remaining.get(target)??target.hp
+      if(spent&&!target.hero){
+        const hp=spear?.remaining.get(target)??target.hp
         const remaining=hp-farmDamage(g,target,hit,hp)
-        spear.remaining.set(target,remaining)
+        spear?.remaining.set(target,remaining)
         return remaining>0
       }
     },i=>{
