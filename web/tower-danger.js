@@ -5,7 +5,8 @@ import {dist} from './kits.js'
 import {basicDeadline} from './attack-speed.js'
 import {impactTime,advanceTime,tickRate} from './match-clock.js'
 import {defenseTarget,targetable} from './targeting.js'
-import {coverHealth} from './structures.js'
+import {coverBolt,coverDamage,coverHealth} from './structures.js'
+import {homingStep} from './ranged.js'
 import {groundExit} from './ground-danger.js'
 import {skillPath} from './movement-preview.js'
 import {enemyRanges} from './tower-route.js'
@@ -14,18 +15,37 @@ import {marchPreview} from './march-preview.js'
 import {vanguardSpeed} from './waves.js'
 import {flightSpeed} from './shadow.js'
 
-// Only project a march if a troop could cross the perimeter before
-// acquisition. The forecast uses visible opposition and private copies.
+// A soldier can cross the perimeter or outrun a lethal bolt before
+// acquisition. Use visible opposition and keep live shots untouched.
 function coverMarch(g,d,ticks){
   const wait=ticks/tickRate
-  let edge
+  let troops
   for(const m of g.units){
     if(m.kind!=='minion'||m.team!==g.player.team||!m.hp||m.lane==null)continue
-    const reach=wait*(m.flight?flightSpeed:vanguardSpeed)
-    if(Math.abs(dist(m,d)-d.range)<=reach+1e-8)(edge??=[]).push(m)
+    const reach=wait*(m.flight?flightSpeed:vanguardSpeed)+1e-8
+    const gap=dist(m,d)-d.range
+    if(gap>reach)continue
+    if(gap>=-reach||g.shots.some(s=>s.v===m&&coverBolt(s)))(troops??=[]).push(m)
   }
-  if(!edge)return
-  return marchPreview(g,edge,g.player.team,ticks)
+  if(!troops)return
+  const {copies,step}=marchPreview(g,troops,g.player.team,ticks)
+  const bolts=[]
+  for(const s of g.shots){
+    if(coverBolt(s)&&copies.has(s.v))bolts.push({...s})
+  }
+  function advance(i,at){
+    // A bolt hits before this tick's walk, even on the firing tick.
+    for(const s of bolts){
+      if(s.done)continue
+      const b=copies.get(s.v)
+      if(!targetable(b,at,s.life)||s.expires!=null&&s.expires+1e-8<at){s.done=true;continue}
+      if(!homingStep(s,b,at))continue
+      s.done=true
+      b.hp=Math.max(0,b.hp-coverDamage(g,s.u,s.v,at,s.damage,b))
+    }
+    step(i)
+  }
+  return {copies,step:advance}
 }
 
 // Towers acquire after movement. The pre-impact path for the following
@@ -73,8 +93,8 @@ function nextThreat(g,d,path,outside){
   const positions=march?.copies??(path?new Map():undefined)
   let lost,held=focus
   for(let i=march?1:ready;i<=ticks;i++){
-    march?.step(i)
     const at=advanceTime(t,i/tickRate)
+    march?.step(i,at)
     if(held&&(!targetable(held,at)||dist(d,positions?.get(held)??held)>d.range))held=null
     if(i<ready)continue
     if(path)positions.set(u,path(at))
@@ -82,7 +102,7 @@ function nextThreat(g,d,path,outside){
     // arrives, the apparent opening is already taken.
     let next=held||defenseTarget(d,g.units,at,lost,positions)
     while(next?.kind==='minion'){
-      if(coverHealth(g,next,at)>0)return
+      if((march?.copies.get(next)?.hp??coverHealth(g,next,at))>0)return
       lost??=new Set()
       lost.add(next)
       held=null

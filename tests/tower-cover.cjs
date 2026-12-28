@@ -1,0 +1,99 @@
+const assert=require('node:assert/strict')
+const {launchChrome}=require('./launch-browser.cjs')
+
+async function check(browser,width,height,webgl){
+  const touch=width<1000
+  const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
+  const errors=[]
+  p.on('pageerror',e=>errors.push(e.message))
+  p.setDefaultTimeout(webgl?45000:20000)
+  await p.route('**/battle.js',async route=>{
+    const response=await route.fetch()
+    const body=(await response.text()).replace('raf=requestAnimationFrame(frame)',`
+      if(!window.advance){
+        window.game=g
+        g.wave=Infinity
+        g.time=60
+        g.settings.autoAttack=false
+        const run=g.bot.bind(g)
+        g.bot=(v,dt)=>{if(v===window.cover)run(v,dt)}
+        const pen=CanvasRenderingContext2D.prototype,{fillText,drawImage}=pen
+        pen.fillText=function(text,x,y,...args){
+          if(/^(Last minion|Tower fires in|Tower shot incoming)/.test(text)){
+            const half=this.measureText(text).width/2
+            window.labels.push({text,left:x-half,right:x+half})
+          }
+          return fillText.call(this,text,x,y,...args)
+        }
+        pen.drawImage=function(img,...args){
+          if(img.src?.endsWith('/lane-arrow.png'))window.exitArrow=true
+          return drawImage.call(this,img,...args)
+        }
+        window.advance=n=>{
+          window.labels=[]
+          window.exitArrow=false
+          frame(last+n*1000/tickRate)
+          return {labels:window.labels,exitArrow:window.exitArrow}
+        }
+      }`)
+    await route.fulfill({response,body})
+  })
+  const press=s=>touch?p.tap(s):p.click(s)
+  await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+  await press('#play')
+  await press('.confirm button')
+  await p.waitForFunction(()=>!!window.advance)
+  await p.evaluate(async()=>{
+    const {fortifyStructure}=await import('./attack-speed.js')
+    const g=game,u=g.player
+    window.tower=g.defenses.find(d=>d.team&&d.tier===3&&d.lane===1)
+    const point=gap=>({x:tower.x-gap*Math.SQRT1_2,y:tower.y+gap*Math.SQRT1_2})
+    Object.assign(u,point(8.4),{next:100,revealed:100})
+    window.cover=Object.assign(g.add(u.team,'minion',point(4),450,20,1.2),{
+      lane:1,step:5,skin:'warrior0',speed:3.5,moving:true,next:100
+    })
+    const foe=g.heroes.find(h=>h.team===tower.team)
+    window.turn=dir=>{
+      Object.assign(foe,point(4-dir*5),{revealed:100})
+      cover.retaliation={attacker:foe,life:foe.life,until:62}
+    }
+    turn(1)
+    fortifyStructure(tower,g.time,2)
+  })
+  const step=n=>p.evaluate(n=>advance(n),n)
+  const snap=async state=>{
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/tower-cover-'+state+'-'+width+(webgl?'-3d':'')+'.png'})
+  }
+  const first=await step(1)
+  assert.ok(first.labels.some(l=>l.text==='Last minion · Tower fires in 0.5s'&&l.left>=0&&l.right<=width))
+  assert.ok(first.exitArrow)
+  await snap('approach')
+  // A change in pursuit during the charge can save the last soldier.
+  await p.evaluate(()=>turn(-1))
+  const chase=await step(2)
+  assert.ok(!chase.labels.length&&!chase.exitArrow)
+  await snap('chase')
+  await p.evaluate(()=>turn(1))
+  const back=await step(3)
+  assert.ok(back.labels.some(l=>l.text.startsWith('Last minion')))
+  await step(6)
+  await step(4)
+  assert.ok(await p.evaluate(()=>!cover.hp&&tower.focus===game.player))
+  const fired=await step(1)
+  assert.ok(fired.labels.some(l=>l.text==='Tower shot incoming'))
+  assert.ok(!fired.labels.some(l=>l.text.startsWith('Last minion')))
+  await snap('fired')
+  assert.deepEqual(errors,[])
+  console.log(width,height,webgl?'WebGL':'Canvas','Moving cover, exit arrow and incoming shot passed')
+  await p.close()
+}
+
+async function run(){
+  const webgl=process.env.WEBGL==='1'
+  const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
+  try{
+    for(const [width,height] of webgl?[[740,320]]:[[320,568],[740,320],[1280,720]])
+      await check(browser,width,height,webgl)
+  }finally{await browser.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})

@@ -170,20 +170,27 @@ export const towerHitScale=v=>v.siege?(v.vanguard?.5:.65):1
 // Minions in overlapping rings can be taking fire from more than one
 // defense. Count committed bolts through the requested tick, even if
 // the shooter has since changed focus or fallen.
-function coverDamage(g,d,m,at,power){
+export function coverDamage(g,d,m,at,power,body=m){
   if(m.invulnerable>at||m.immune>at||!targetable(m,at))return 0
   // Bolts land before Teleport releases its guard on the final tick.
   // Overlapping channels protect this minion until the last one ends.
   if(m.teleportGuards&&g.heroes.some(h=>h.teleport?.v===m&&h.teleport.end>=at))return 0
-  const amount=adjustedDamage({time:at,paths:g.paths},d,m,power)
+  // Shadow Path protection uses the projected position. Teleport above
+  // still points to the live soldier.
+  const amount=adjustedDamage({time:at,paths:g.paths},d,body,power)
   return d.kind==='tower'?amount*towerHitScale(m):amount
+}
+
+export function coverBolt(s){
+  const {u:d,v:m}=s
+  return !s.done&&m?.kind==='minion'&&s.life===m.life&&d.team!==m.team&&
+    (d.kind==='tower'||d.kind==='base')
 }
 
 export function coverHealth(g,m,until){
   let hp=m.hp
   for(const s of g.shots){
-    if(s.done||s.v!==m||s.life!==m.life||s.u.team===m.team||
-       s.u.kind!=='tower'&&s.u.kind!=='base')continue
+    if(s.v!==m||!coverBolt(s))continue
     const at=s.speed>0?impactTime(g.time,homingWait(s,g.time)):g.time
     if(at<=until+1e-8)hp-=coverDamage(g,s.u,m,at,s.damage)
   }

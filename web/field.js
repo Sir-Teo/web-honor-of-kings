@@ -343,6 +343,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     })
     game.onReplayAsset?.()
   }).catch(console.warn)
+  // A resumed fight can need an exit or collision marker on frame one.
+  // Let these load alongside terrain without gating entry.
+  const exitArrow=new Image()
+  exitArrow.src='assets/lane-arrow.png'
+  const collisionIcon=new Image()
+  collisionIcon.src='assets/map-danger.png'
   autoPurchase(hud,reduced).then(draw=>drawPurchase=draw).catch(console.warn)
   towerHits(ctx,quality).then(draw=>drawTowerHit=draw).catch(console.warn)
   spiritModels(game,scene,models).then(draw=>{
@@ -487,10 +493,6 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   const hasDash=active.some(h=>h.id===105||h.id===129||h.id===153||h.id===167||h.id===193||h.id===537||h.id===538)
   const hasYu=active.some(h=>h.id===174)
   const hasFan=active.some(h=>h.id===106)
-  const exitArrow=new Image()
-  exitArrow.src='assets/lane-arrow.png'
-  const collisionIcon=new Image()
-  collisionIcon.src='assets/map-danger.png'
   const [dangerZone,dangerRim,dangerHit]=['zone','rim','hit'].map(name=>{
     const image=new Image()
     image.src='assets/danger-'+name+'.png'

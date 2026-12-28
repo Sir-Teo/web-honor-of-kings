@@ -167,6 +167,81 @@ test('last minion warning survives the gap between its defeat and the tower swit
   assert.equal(d.chain,1)
 })
 
+function movingCover(g,d,u,dir,gap,speed){
+  g.wave=Infinity
+  Object.assign(d,{x:55,y:47})
+  Object.assign(u,{x:48,y:47,next:50})
+  const m=Object.assign(g.add(u.team,'minion',{x:d.x-gap,y:d.y},450,20,1.2),{
+    lane:1,step:5,skin:'warrior0',speed,moving:true,next:100
+  })
+  const attacker=g.heroes.find(v=>v.team===d.team)
+  Object.assign(attacker,{x:m.x+dir*5,y:m.y,revealed:100})
+  m.retaliation={attacker,life:attacker.life,until:g.time+2}
+  g.bot=(v,dt)=>{if(v===m)Match.prototype.bot.call(g,v,dt)}
+  return m
+}
+
+test('Last minion follows the wave through a fortified tower charge and flight',()=>{
+  const sweep=process.env.COVER_SWEEP==='1'
+  const gaps=sweep?Array.from({length:25},(_,i)=>1.25+i*.25):[2.5,4]
+  for(const dir of [-1,1])for(const speed of sweep?[2,3.5,4.95]:[3.5])
+    for(const gap of gaps)for(const elapsed of sweep?[0,5,9,12]:[0,9]){
+      const {g,d,u,step,warn}=setup()
+      const m=movingCover(g,d,u,dir,gap,speed)
+      fortifyStructure(d,g.time,2)
+      step(1)
+      const shot=g.shots.find(s=>s.u===d)
+      assert.ok(shot?.v===m)
+      step(elapsed)
+      const state=()=>[g.time,g.seed,d.focus===m,d.next,m.x,m.y,m.hp,m.retaliation?.until,
+        shot.x,shot.y,shot.height,shot.done,shot.towerPath.length]
+      const before=state(),threat=warn(),covered=!!m.hp&&dist(m,d)<=d.range
+      assert.deepEqual(state(),before)
+      step(15-elapsed)
+      const key=JSON.stringify({dir,speed,gap,elapsed})
+      assert.equal(!!threat,d.focus===u,key)
+      assert.equal(!!threat?.cover,covered&&d.focus===u,key)
+      if(threat)assert.equal(threat.at,d.attackAt,key)
+    }
+})
+
+test('a Vanguard gains or loses Shadow Path protection where the bolt lands',()=>{
+  for(const entering of [false,true]){
+    const {g,d,u,warn,step}=setup()
+    const m=movingCover(g,d,u,1,4,5)
+    Object.assign(m,{vanguard:true,siege:true,skin:'vanguard',hp:244})
+    const x=m.x+(entering?4.5:-3.5)
+    g.paths[0]={team:0,until:2,points:[{x,y:40},{x,y:55}]}
+    fortifyStructure(d,g.time,2)
+    step(1)
+    const threat=warn()
+    step(15)
+    assert.equal(!!m.hp,entering)
+    assert.equal(d.focus===u,!entering)
+    assert.equal(!!threat?.cover,!entering)
+  }
+})
+
+test('a fallen defense can still remove moving cover on the last acquisition tick',()=>{
+  for(const kind of ['tower','base'])for(const dir of [-1,1])for(const late of [0,1]){
+    const {g,d,u,warn,step}=setup()
+    const m=movingCover(g,d,u,dir,4,3.5)
+    Object.assign(d,{focus:m,next:8*dt})
+    const other=g.defenses.find(a=>a!==d&&a.team===d.team&&a.kind===kind)
+    other.hp=0
+    // The eighth hit check sees seven completed walks.
+    const speed=kind==='base'?30:15
+    const gap=(8+late)*speed*dt+dir*7*3.5*dt
+    const bolt={u:other,v:m,life:m.life,x:m.x+gap,y:m.y,speed,damage:500}
+    g.shots.push(bolt)
+    assert.equal(!!warn()?.cover,!late)
+    assert.equal(m.hp,450)
+    step(8)
+    assert.equal(!m.hp,!late)
+    assert.ok(d.focus===(late?m:u))
+  }
+})
+
 test('only lethal bolts arriving by the next acquisition count, including a same-tick kill',()=>{
   for(const distance of [3,3.1]){
     const {g,d,u,step,warn,cover}=setup()

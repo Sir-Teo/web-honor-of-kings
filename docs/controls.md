@@ -1105,6 +1105,8 @@ Against Lian Po, the countdown marks the next hit. An amber **Move now** arrow h
 
 The APK’s blue aim circle marks the expected endpoint for Arthur’s directed rush, Lian Po’s ram, Wuyan’s dash, Devara’s lightning dash, Gao’s strike, Wukong’s vault, Kaizer’s two-step dash and both of Ying’s directional rushes. For Ying’s ultimate it marks the outward tip before her return. For Wukong a gold ring marks the first visible unit in his path. Hidden units can still intercept him after release. The marker assumes an uninterrupted cast and current enemy positions.
 
+**Last minion** warns that your cover is about to disappear and a tower or crystal can target you next. The countdown marks when the defense can fire. A minion walking toward a bolt can get hit sooner, and one running away can keep you covered through another shot. The forecast checks Shadow Path protection where a Vanguard will be hit. Once a bolt is heading for you, **Tower shot incoming** stays visible even if you leave the ring.
+
 With **Incoming shot warnings** on, a red ring marks a dash or leap into enemy tower, crystal or spring range. Amber marks a crossing when the move starts and ends outside the firing circle. Teal means the landing is outside the ranges you’re leaving. These colors describe the path. Cover, target priority and the defense’s cooldown determine whether it fires.
 
 The warning checks the landing after a wall shortens or redirects the move. It includes Gao’s and Dian Wei’s backward steps and Wukong’s visible vault contact. For Ying and Consort Yu, check the return point too. Lu Bu is untargetable in flight, so his warning checks the landing. Lian Po can steer after his first slam. A target moving after release or a hidden interception can change the result.
