@@ -46,12 +46,13 @@ export function featherContact(p,e,reach=p.left){
 export const featherImpact=(rate,d)=>rangedActions.timings[110].release/(1000*rate)+
   Math.max(0,d-featherReach)/featherSpeed
 const structure=e=>e.kind==='tower'||e.kind==='base'
+export const blessingDuration=3
 export const wingShield=u=>300+30*(u.ranks[1]-1)+.55*(u.magic||0)
 export const featherSlow=u=>.15+.03*(u.ranks[0]-1)
 export function wingSpeed(u,t){
   if(u.hero?.id!==110||!u.ranks[1])return 0
   const rank=u.ranks[1]
-  return wingPassive(u)+(u.wingSpeed>t?(u.wingSpeed-t)*(60+40*rank)/3:0)
+  return wingPassive(u)+(u.wingSpeed>t?(u.wingSpeed-t)*(60+40*rank)/blessingDuration:0)
 }
 export function garudaDamage(u,i){
   const rank=u.ranks[i]-1,magic=u.magic||0
@@ -146,8 +147,8 @@ export function castGaruda(g,u,i,{start,v,range,shift,hit,shield,color}){
   }
   if(i===1){
     u.busy=t+blessingRecovery
-    shield(wingShield(u),3)
-    u.wingSpeed=t+3
+    shield(wingShield(u),blessingDuration)
+    u.wingSpeed=t+blessingDuration
     g.effect('ring',u,u,color,.54,spec.reach).blessing=true
     for(const e of g.enemies(u,spec.reach))hit(e,1,0,0,false,damage)
     return

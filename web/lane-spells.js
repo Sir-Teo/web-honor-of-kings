@@ -88,7 +88,9 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   const travel=e=>e.kind==='minion'?seconds*(e.flight?flightSpeed:vanguardSpeed):0
   const lightning=thunderZones(g,team,zones,travel)
   const pulseAim=aim?.slot!=null
-  const blasts=laneBlasts(g,team,seconds,zones,pulseAim?undefined:aim)
+  const blessing=aim?.kind==='blessing'?aim:null
+  if(blessing)zones.push(blessing)
+  const blasts=laneBlasts(g,team,seconds,zones,pulseAim||blessing?undefined:aim)
   const pulses=lanePulses(g,team,seconds,zones,pulseAim?aim:undefined)
   const include=(center,radius)=>zones.push({center,radius})
   const beam=beamForecast(g,team,seconds,include)
@@ -106,7 +108,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   if(!visible.some(e=>e.kind==='minion'))return contacts
   const lead=g.laneCount>=0?0:1
   const moving=visible.filter(e=>e.kind==='minion'&&e.lane!=null&&(e.speed||e.flight||e.squad))
-  const march=moving.length?marchPreview(g,moving,team,limit-lead):null
+  const march=limit&&moving.length?marchPreview(g,moving,team,limit-lead):null
   const bodies=new Map()
   const units=visible.map(e=>{
     const body=e.kind==='minion'&&march?.copies.has(e)?march.copies.get(e):Object.create(e)
@@ -172,13 +174,13 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     strike:b=>hit(p.u,b,p.damage,'feather',{basic:true})}))
   let strafes=rounds.map(p=>({...p,seen:visits(p.seen)}))
   const strafeHit=(_,a,b,roll,power)=>hit(a,b,power,'strafe',{basic:true,magic:false})
-  const trackShots=thunder||darts.length||strafes.length||bolts.length||frame.dajiShots.length||
+  const trackShots=blessing||thunder||darts.length||strafes.length||bolts.length||frame.dajiShots.length||
     marked.length||daggers.length||pulses||blasts||notes.length||orbs.length||plan?.shots.length||plan?.carriers.length
   const schedule=trackShots&&g.shots.length?shotSchedule(g,team,bodies):null
   const clock=plan&&timeFlight(plan,frame,bodies,hit,schedule)
   const chain=notes.length?noteFlight(g,notes,bodies,frame,hit):null
   const fields=winds.map(w=>({w,seen:visits(w.struck),last:impactTime(g.time,w.lastScan-g.time)}))
-  const lastField=Math.max(...marked.map(b=>b.dagger.until),pulses?.last??0,blasts?.last??0,...fields.map(f=>f.last))
+  const lastField=Math.max(blessing?.at??0,...marked.map(b=>b.dagger.until),pulses?.last??0,blasts?.last??0,...fields.map(f=>f.last))
   const throws=fans.map(a=>copyFan(g,frame,a,bodies,(caster,b,power)=>
     hit(a,b,power,'fan',{point:{x:caster.x,y:caster.y}})))
   const fireHit=p=>(b,m,stun,slow,pure,power)=>hit(p.u,b,power,'fire',{stun,burn:p.burn})
@@ -227,6 +229,18 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     if(frame.oakBolts.length)advanceOakBolts(frame)
     thunder?.fly(schedule,tick)
     if(schedule)advanceLaneShots(g,schedule,tick,frame.time,clock)
+  }
+  // A fresh cast has zero steps. A buffered cast follows the committed
+  // impacts on its release tick, before soldiers take their next step.
+  if(blessing){
+    tick=limit
+    const {u,center,radius,damage,mark}=blessing
+    for(const b of frame.enemies(u,radius,center)){
+      if(b.kind!=='minion')continue
+      const hp=b.hp
+      hit(u,b,damage,'blessing',{point:center})
+      if(hp>b.hp)mark(b,hp)
+    }
   }
   return contacts
 }

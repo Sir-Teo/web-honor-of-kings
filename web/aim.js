@@ -33,6 +33,7 @@ const self=reach=>({kind:'self',reach})
 const sector=reach=>({kind:'sector',reach})
 const dash=reach=>({kind:'dash',reach})
 const sunField=houYiActions.afterglow
+export const goldenBlessing=self(blessingRadius)
 export const arrowsOfGold={...area(formationRadius),delay:formationStart}
 export const breeze={...area(windRadius),delay:windHit}
 export const afterglow={...area(sunField.outer/1000),inner:sunField.inner/1000,
@@ -41,7 +42,7 @@ const barrage=line(volleyReach,volleyWidth(volleyReach))
 export const burst={...self(scatterReach),dread:scatterDread}
 export {burstAngle}
 const kits={
-  110:[arrowsOfGold,self(blessingRadius),barrage],
+  110:[arrowsOfGold,goldenBlessing,barrage],
   537:[dash(devaraActions.dash.distance/1000),{...line(judgmentReach,judgmentRadius),front:judgmentRadius},self(devaraActions.echo.search/1000)],
   129:[self(5.3),self(stompRadius),area(leapWidth,8)],
   184:[self(hymnRadius),{...line(noteDistance+noteBox.front,noteBox.radius),front:noteBox.front},self(tuneRadius)],

@@ -366,7 +366,7 @@ export async function healthBars(game,reduced){
       const filled=width*Math.min(1,u.hp/u.max)
       if(fill==='bl_soldier_enemy')ctx.drawImage(pieces,...unitParts[fill],x-width/2,y,filled,h)
       else bar(ctx,fill,x-width/2,y,filled,h)
-      if(small&&hit?.remaining<u.hp){
+      if((small||u.buff)&&hit?.remaining<u.hp){
         const left=width*Math.max(0,hit.remaining)/u.max
         ctx.save()
         ctx.globalAlpha=.72

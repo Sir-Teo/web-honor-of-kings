@@ -4133,7 +4133,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     const ice=iceAim&&[...iceAim.contacts,...iceAim.wave.values()]
     if(pierce)for(const {target,p,inside} of pierce.trails)markStride(target,p,inside)
-    if(pierce||ice?.length||clock?.center||blastAim?.contacts.size||ram?.contacts.size||tempest||whirl||magma?.contacts.length||tremor?.contacts.length||advance?.target){
+    if(pierce||ice?.length||clock?.center||blastAim?.contacts.size||blastAim?.shieldLabel||ram?.contacts.size||tempest||whirl||magma?.contacts.length||tremor?.contacts.length||advance?.target){
       const taken=occupied.concat(barControls),labels=fanLabels??[]
       const reserve=(x,y)=>taken.push({left:x-s*.6,right:x+s*.6,top:y-1.8*s,bottom:y+s*.3})
       reserve(...hudPoint(player))
@@ -4202,6 +4202,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         reserve(x,y)
         labels.push({x,y,text:piercingCaption(contact,hit,t),color:hit.lethal?'#ffab98':color})
       }
+      if(blastAim?.shieldLabel){
+        const [x,y]=hudPoint(player)
+        if(x>=0&&x<=w&&y>=0&&y<=h)labels.push({x,y,text:blastAim.shieldLabel,color:'#97ffea'})
+      }
       // Ice contacts share a scan time. Keep the top-to-bottom draw
       // order here, while projectile labels follow the impact sequence.
       if(ice)labels.sort((a,b)=>a.y-b.y)
@@ -4258,7 +4262,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(flat&&adaptive&&ending==null)adaptive.painted()
     return {healing,healingAim,smiteAim,smiteIdle,timing,finish,pursuit,flashGuide:flashPoint&&landingPlan,
       tremorHint:tremor?.description,tremorFlash:flashPoint?tremor?.description:undefined,
-      blastButton:iceAim?.slot??mechAim?.plan.slot??spinAim?.plan.slot,blastHint:iceAim?.description??blastAim?.description,magmaHint:magma?.description,whirlHint:whirl?.description??(!flashPoint?rotations?.description:undefined),
+      blastButton:iceAim?.slot??mechAim?.plan.slot??spinAim?.plan.slot??blastAim?.plan.slot,blastHint:iceAim?.description??blastAim?.description,magmaHint:magma?.description,whirlHint:whirl?.description??(!flashPoint?rotations?.description:undefined),
       whirlFlash:flashPoint?rotations?.description:undefined,
       brandHint:brand?.description,strikeGuide:strikeTimer??strikeGuide,dashHint:ram?.description??tempest?.description??advance?.description,
       vaultHint:vaultHit?.label?vaultHit.label+' · '+vaultHit.hint:vaultHit?.hint,

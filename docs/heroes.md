@@ -348,7 +348,9 @@ The guide checks all ten possible entry times. At 30 ticks per second, a hero in
 
 Watch the shaded HP bars while aiming at a wave. The [skill guide](controls.md#skill-aim) follows each visible soldier through the next pulse window, including the movement penalty from a previous hit. Last Hit can switch to another soldier when the next pulse will finish your first target.
 
-**Golden Winged Blessing** hits within four units on cast and carries a glow with Garuda while his shield holds. The browser uses its 500 ms contact window as an estimate for recovery. The camera tilts down for both skills in Heroes and Hero Selection. Reduced motion holds the feathers still.
+Hold **Golden Winged Blessing** to check the three-second shield and see which visible targets are within four units. The number under Garuda shows the new shield’s full capacity. Recasting replaces the old shield. Enemy health bars show the expected damage, and the labels identify protected heroes and likely knockouts. A queued cast follows Garuda’s movement until release. With **Lead moving targets** on, the guide also follows the last visible steps of enemy heroes.
+
+**Golden Winged Blessing** hits on release and carries a glow with Garuda while his shield holds. The browser uses its 500 ms contact window as an estimate for recovery. The camera tilts down for both skills in Heroes and Hero Selection. Reduced motion holds the feathers still.
 
 The browser maps the APK’s `JiaLouLuo_skill02_bullet` to Arrows of Gold based on its stationary formation, opposing-team variant and fade timing. It maps `skill01_buff02` and `skill01_buff` to the burst and shield. These assignments are inferred. The exporter verifies the LOD3 and LOD4 controllers and reads the two local spin rates of 150 and 1,000 degrees per second from Unity components. Battle, replays and the viewer sample the same animation by elapsed time. Low skips the extra ground layers. Only the opposing side loads the hostile warning textures.
 

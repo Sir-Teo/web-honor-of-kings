@@ -22,6 +22,7 @@ export function castAreas(g,displayPoint=u=>u,leap,magma=magmaPreview(g),tremor=
   if(!u.hp||g.winner!=null||i.cancel)return
   if(i.precision?.fan&&!i.precision.pending)
     return sector(displayPoint(u),i.precision,{texture:'sector90',reach:lockRange})
+  if(blast?.spec.kind==='self')return
   if(blast){
     const {width,inner}=blast.spec
     const zones=[width,inner].filter(Boolean).map(radius=>({name:'zone',point:blast.center,radius,angle:0,opacity:.8}))

@@ -12,6 +12,7 @@ const personalSpells=['cleanse','sprint','frenzy']
 
 export function skillRing(g,magma=magmaPreview(g),tremor=tremorPreview(g),blast=blastPreview(g)){
   const {input:i,player:u}=g,spec=i.shape
+  if(blast?.spec.kind==='self')return {kind:'filled',radius:blast.spec.reach,origin:blast.wait?blast.origin:undefined}
   if(blast?.wait)return {kind:'range',radius:blast.spec.reach,origin:blast.origin}
   if(tremor?.ticks)return {kind:'range',radius:shape(u.hero,2).reach,origin:tremor.origin}
   if(magma)return {kind:'filled',radius:shape(u.hero,1).reach,origin:magma.origin}

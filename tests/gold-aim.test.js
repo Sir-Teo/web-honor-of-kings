@@ -243,3 +243,168 @@ test('wave labels show the next eligible pulse for each soldier and follow the f
   assert.equal(guard.hp,0)
   assert.equal(high.hp,next.contacts.get(high).remaining)
 })
+
+function blessing(){
+  const scene=practice('line')
+  const {u,v,b,i,guide,g}=scene
+  Object.assign(u,{x:49.5,y:50})
+  Object.assign(v,{x:53.5,y:50,revealed:5})
+  Object.assign(b,{x:53.501,y:50,revealed:5})
+  Object.assign(i,{preview:u.face,shape:shape(u.hero,1),castTarget:v})
+  function cast(){
+    i.preview=i.castTarget=null
+    assert.ok(requestSkill(g,1))
+  }
+  return {...scene,guide,cast}
+}
+
+test('Blessing hits immediately at the APK radius and replaces the old shield once',()=>{
+  for(const [rank,magic] of [[1,0],[2,38],[6,735]]){
+    const {g,u,v,b,guide,cast,step}=blessing()
+    u.ranks[1]=rank
+    Object.assign(u,{magic,shield:125,shieldUntil:5})
+    const {plan,contacts,description,shieldLabel}=guide()
+    assert.equal(skillRing(g).radius,garudaActions.blessing.radius/1000)
+    assert.equal(skillRing(g).kind,'filled')
+    assert.equal(castAreas(g),undefined)
+    assert.equal(plan.at,g.time)
+    assert.equal(contacts.size,1)
+    assert.equal(contacts.has(b),false)
+    assert.ok(description.includes('Arthur · '+contacts.get(v).label))
+    assert.equal(contacts.get(v).slow,0)
+    assert.equal(u.shield,125)
+    const hp=b.hp
+    cast()
+    assert.equal(guide(),undefined)
+    assert.equal(v.hp,contacts.get(v).remaining)
+    assert.equal(u.shield,plan.shield)
+    assert.equal(shieldLabel,Math.round(u.shield)+' shield')
+    assert.equal(u.shieldUntil,3)
+    assert.equal(u.wingSpeed,3)
+    assert.equal(u.busy,garudaActions.blessing.active/1000)
+    b.x=52
+    step(16)
+    assert.equal(b.hp,hp)
+  }
+})
+
+test('Blessing distinguishes shield, Shroud, magic damage, immunity, guard and KO',()=>{
+  for(const [state,label] of [
+    [{shield:950,shieldUntil:1},'Shielded'],[{shroud:1},'Shroud'],[{invulnerable:1},'Immune'],
+    [{immune:1},'−200 HP'],[{hp:45},'KO'],[{},'Guarded']
+  ]){
+    const {g,u,v,guide,cast}=blessing()
+    u.ranks[1]=1
+    u.magic=0
+    Object.assign(v,state)
+    if(label==='Guarded')g.practice.guard.add(v)
+    const hit=guide().contacts.get(v)
+    assert.equal(hit.label,label)
+    if(state.shroud)assert.equal(v.shroud,state.shroud)
+    cast()
+    assert.equal(v.hp,hit.remaining)
+  }
+})
+
+test('Blessing keeps its shield cue without revealing hidden or untargetable enemies',()=>{
+  const {g,u,v,guide,i}=blessing()
+  const hidden=guide(new Set([v]))
+  assert.equal(hidden.contacts.size,0)
+  assert.doesNotMatch(hidden.description,/Arthur/)
+  assert.ok(hidden.shieldLabel)
+  v.untargetableUntil=.5
+  assert.equal(guide().contacts.size,0)
+  for(const [o,key,value] of [[i,'cancel',true],[i,'castError','Out of range'],[g,'botPlayer',true],
+    [g,'replay',true],[g,'winner',0],[u,'hp',0],[u.ranks,1,0],[u.cd,1,4],[u,'mana',0],[u,'stun',.8]]){
+    const old=o[key]
+    o[key]=value
+    assert.equal(guide(),undefined,key)
+    o[key]=old
+  }
+})
+
+test('A moving queued Blessing keeps the predicted center through release, unless the reservation expires',()=>{
+  const {u,g,v,i,step,guide,cast}=blessing()
+  v.x+=.6
+  u.silence=.3
+  i.move={x:1,y:0}
+  const {plan,contacts}=guide()
+  assert.ok(plan.origin.x>u.x+.6)
+  assert.ok(contacts.has(v))
+  cast()
+  const q=i.bufferedSkill
+  assert.ok(q)
+  q.until=.2
+  assert.equal(guide(),undefined)
+  q.until=.5
+  for(let n=0;n<9;n++){
+    assert.ok(dist(skillRing(g).origin,plan.origin)<1e-8)
+    assert.equal(guide().contacts.get(v).label,contacts.get(v).label)
+    // The release precedes the last walking step, which already
+    // benefits from the movement speed granted by Blessing.
+    if(n===8)assert.ok(dist(u,plan.origin)<1e-8)
+    step(1)
+  }
+  assert.equal(v.hp,contacts.get(v).remaining)
+  assert.equal(i.bufferedSkill,null)
+  assert.equal(guide(),undefined)
+})
+
+test('A queued Blessing follows the last visible stride until the tick before casting',()=>{
+  const {g,u,v,guide,cast,step}=blessing()
+  v.x+=1
+  g.practice.ai=true
+  g.bot=(e,dt)=>{if(e===v)g.walk(e,{x:-1,y:0},dt)}
+  step(4)
+  u.silence=g.time+.3
+  g.settings.leadAim=false
+  assert.equal(guide().contacts.has(v),false)
+  g.settings.leadAim=true
+  const held=guide()
+  assert.ok(held.trails.some(t=>t.target===v&&t.inside))
+  const hit=held.contacts.get(v)
+  cast()
+  step(8)
+  assert.ok(dist(v,hit.point)<1e-8)
+  step(1)
+  assert.equal(v.hp,hit.remaining)
+})
+
+test('Blessing projects minion finishes and lets an earlier Gold scan spend shields or kill first',()=>{
+  for(const queued of [false,true]){
+    const {g,u,v,guide,step,cast}=blessing()
+    const add=hp=>Object.assign(g.add(1,'minion',v,1500,1,1),{hp,speed:0,lane:u.lane})
+    const low=add(30),mid=add(200),high=add(1200)
+    if(queued){
+      assert.ok(g.cast(u,0,aimAt(u,v)))
+      step(15)
+      u.silence=.8
+    }
+    Object.assign(v,{shield:180,shieldUntil:3})
+    const held=guide(),hit=held.contacts.get(v)
+    assert.equal(held.contacts.has(low),!queued)
+    assert.equal(held.contacts.get(mid).remaining,0)
+    assert.equal(guide(new Set([high])).contacts.has(high),false)
+    assert.equal(low.hp,30)
+    assert.equal(v.shield,180)
+    cast()
+    if(queued)step(9)
+    assert.equal(v.hp,hit.remaining)
+    assert.equal(low.hp,0)
+    assert.equal(mid.hp,0)
+    assert.equal(high.hp,held.contacts.get(high).remaining)
+  }
+})
+
+test('Blessing projects visible monsters and ignores a pack returning to camp',()=>{
+  const {g,u,cast,guide}=blessing()
+  const monster=g.camps[0]
+  Object.assign(monster,{hp:monster.max,x:u.x+2,y:u.y,returning:true})
+  assert.ok(!guide().contacts.has(monster))
+  monster.returning=false
+  assert.ok(!guide(new Set([monster])).contacts.has(monster))
+  const hit=guide().contacts.get(monster)
+  assert.ok(hit.remaining>0&&hit.remaining<monster.hp)
+  cast()
+  assert.equal(monster.hp,hit.remaining)
+})

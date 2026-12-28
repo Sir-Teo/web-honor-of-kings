@@ -1,7 +1,7 @@
 import {pulseWave} from './pulse-aim.js'
-import {afterglow,areaLanding,arrowsOfGold,breeze,shape,skillLockChange} from './aim.js'
+import {afterglow,areaLanding,arrowsOfGold,goldenBlessing,breeze,shape,skillLockChange} from './aim.js'
 import {areaSlot,groundDelay,blastSlot,blastOrigin,tapArea,groundPoint,breezePoint,goldZone,pulsePoint} from './area-aim.js'
-import {garudaDamage,featherSlow} from './garuda.js'
+import {garudaDamage,featherSlow,wingShield,blessingDuration} from './garuda.js'
 import {activeField} from './pulse-fields.js'
 import {windZone,windWarning,windHit,windLaunch} from './qiao-timing.js'
 import {fallingMeteor} from './meteor-contacts.js'
@@ -19,6 +19,7 @@ import {tickRate,advanceTime,impactTime,impactCountdown,pulseLabel} from './matc
 import {dist,shieldTotal} from './kits.js'
 import {enemyDistance} from './targeting.js'
 import {canPetrify,iceArmorGrant,visibleIceAbsorption} from './contact-control.js'
+import {farmHits} from './counter-contacts.js'
 import {projectSequence} from './team-aid.js'
 import {curtainReady} from './weapons.js'
 import {sanctuaryReady} from './sanctuary.js'
@@ -26,9 +27,6 @@ import {sanctuaryReady} from './sanctuary.js'
 // Rerank a tap at the predicted release point. Never call lockedHero here,
 // since losing a mark while rendering must not change the pending request.
 function queuedAim(g,q,origin,spec){
-  const change=skillLockChange(g,q)
-  if(change==='changed'||change==='lost')return
-  if(q.portrait&&(q.portrait.life!==q.portraitLife||!g.portraitVisible(q.portrait)))return
   if(!q.portrait&&q.aim)return q.aim
   const lock=q.lock?.target.hero&&q.lock.target
   const target=q.portrait||lock||g.tapTarget(q.i,spec,false,origin)
@@ -41,7 +39,8 @@ function queuedAim(g,q,origin,spec){
 
 export function blastPreview(g){
   const {player:u,input:i,time:t}=g,ice=u.hero.id===152
-  const slot=ice?(i.preview?areaSlot(u.hero,i.shape):i.bufferedSkill?.i):blastSlot(u.hero.id)
+  const blessing=u.hero.id===110&&(i.preview?i.shape===goldenBlessing:i.bufferedSkill?.i===1)
+  const slot=blessing?1:ice?(i.preview?areaSlot(u.hero,i.shape):i.bufferedSkill?.i):blastSlot(u.hero.id)
   if(slot==null||slot>2||!u.hp||g.botPlayer||g.replay||g.winner!=null||i.cancel||i.castError)return
   const q=i.bufferedSkill,spec=shape(u.hero,slot)
   if(i.preview?i.shape!==spec:q?.i!==slot||q.life!==u.life||q.until<t)return
@@ -51,6 +50,14 @@ export function blastPreview(g){
   const wait=(delay?.ticks??0)/tickRate
   if(!i.preview&&t+wait>q.until+1e-8)return
   const origin=blastOrigin(g,slot,wait)
+  if(!i.preview){
+    const change=skillLockChange(g,q)
+    if(change==='changed'||change==='lost')return
+    if(q.portrait&&(q.portrait.life!==q.portraitLife||!g.portraitVisible(q.portrait)))return
+  }
+  // Blessing hits at cast time, before the unlock tick's movement.
+  // Its 500 ms recovery is not a windup or a second damage window.
+  if(blessing)return {spec,slot,origin,wait,center:origin,at:advanceTime(t,wait),damage:garudaDamage(u,slot),shield:wingShield(u)}
   const aim=i.preview||queuedAim(g,q,origin,spec)
   if(!aim)return
   const center=areaLanding(origin,spec,aim),at=impactTime(t,wait+groundDelay(u.hero,spec))
@@ -153,7 +160,7 @@ function beforeGold(g,v,plan,at){
 
 function contact(g,v,plan,point,priority,at,fan){
   const {center,rank,bonus}=plan,grenade=plan.spec===blowfish,wind=plan.spec===breeze
-  const gold=plan.spec===arrowsOfGold,slam=plan.spec===shockAndAwe
+  const blessing=plan.spec===goldenBlessing,gold=plan.spec===arrowsOfGold||blessing,slam=plan.spec===shockAndAwe
   const spin=plan.spec===hurricaneHammer,hammer=slam||spin
   const scale=spin?hammerScale(Math.hypot(center.x-point.x,center.y-point.y)):
     slam?slamScale(center,point):grenade||wind||gold?1:afterglowScale(center,point)
@@ -161,15 +168,16 @@ function contact(g,v,plan,point,priority,at,fan){
     plan.power?plan.power(point):afterglowDamage(rank,bonus)*scale)
   const guard=v.teleportGuards||g.practice?.guard.has(v)
   const hits=grenade?priorBombs(g,v,plan):wind?beforeBreeze(g,v,plan,at,fan):gold?beforeGold(g,v,plan,at):[]
-  const strike={at,u:g.player,spell:true,magic:!grenade&&!hammer,stun:wind,slowAfterDamage:!wind&&!hammer,power}
-  if(spin)strike.attackPoint=center
+  const strike={at,u:g.player,spell:true,magic:!grenade&&!hammer,stun:wind,slowAfterDamage:!wind&&!hammer&&!blessing,power}
+  if(spin||blessing)strike.attackPoint=center
   hits.push(strike)
   if(guard)for(const hit of hits)hit.power=0
-  const event=projectSequence(g,v,hits).find(e=>e.hit===strike)
+  const events=v.hero?projectSequence(g,v,hits):farmHits(g,v,hits)
+  const event=events.find(e=>e.hit===strike)
   if(!event||event.blocked==='Recall')return
   let result=event.blocked,remaining=event.hp??v.hp,absorbed=0
   const launch=wind&&!result&&remaining>0&&!event.controlImmune&&!event.cleansed?windLaunch*controlDuration(v,at):0
-  const rate=wind||hammer?0:gold?plan.slow:grenade?ordnanceSlow(rank):afterglowSlow(rank,scale)
+  const rate=wind||hammer||blessing?0:gold?plan.slow:grenade?ordnanceSlow(rank):afterglowSlow(rank,scale)
   const slow=!result&&remaining>0&&!event.controlImmune?rate:0
   if(!result){
     if(guard)result='Guarded'
@@ -177,8 +185,8 @@ function contact(g,v,plan,point,priority,at,fan){
     else{
       absorbed=Math.min(shieldTotal(v,g.time),Math.max(0,event.damage-event.hpLoss))
       if(!remaining){
-        if(curtainReady(v,at)){result='Destiny';remaining=1}
-        else result=sanctuaryReady(v,at)?'Revive':'KO'
+        if(v.hero&&curtainReady(v,at)){result='Destiny';remaining=1}
+        else result=v.hero&&sanctuaryReady(v,at)?'Revive':'KO'
       }else if(!event.hpLoss)result='Shielded'
     }
   }
@@ -250,16 +258,17 @@ function goldGuide(g,hidden,plan,contacts,trails,hits){
 // damage. After release, annotate the existing field instead of adding it twice.
 function markWave(g,hidden,plan,contacts){
   const {spec,center,at,rank,bonus}=plan,grenade=spec===blowfish
-  if(!grenade&&spec!==afterglow)return
+  const blessing=spec===goldenBlessing
+  if(!grenade&&!blessing&&spec!==afterglow)return
   const u=g.player,limit=Math.round((at-g.time)*tickRate)
   let count=0,kos=0
-  const aim={kind:grenade?'grenade':'afterglow',u,hidden,at,rank,center,radius:spec.width,
+  const aim={kind:blessing?'blessing':grenade?'grenade':'afterglow',u,hidden,at,rank,center,radius:blessing?spec.reach:spec.width,
     source:grenade?plan.bomb:plan.power?center:undefined,
-    damage:grenade?(plan.damage??grenadeDamage(rank,bonus)):undefined,
+    damage:plan.damage??(grenade?grenadeDamage(rank,bonus):undefined),
     power:plan.power??(b=>afterglowDamage(rank,bonus)*afterglowScale(center,b)),
     mark(b,hp){
       const target=b.original,remaining=b.hp
-      const tier=grenade?'Grenade':afterglowScale(center,b)===1?'Center':'Rim'
+      const tier=blessing?'Blessing':grenade?'Grenade':afterglowScale(center,b)===1?'Center':'Rim'
       const label=tier+' · '+(remaining?'−'+Math.round(hp-remaining)+' HP':'KO')
       contacts.set(target,{target,at,remaining,point:{x:b.x,y:b.y},label,color:remaining?'#97ffea':'#ffab98'})
       count++
@@ -275,10 +284,10 @@ export function blastGuide(g,hidden,preview,flash){
   const plan=preview||(u.hero.id===117&&hammerPlan(g,flash))||pending(g,slot)
   if(!plan)return
   const {center,spec}=plan,contacts=new Map(),trails=[]
-  const spin=spec===hurricaneHammer,radius=spin?spec.reach:spec.width
+  const spin=spec===hurricaneHammer,radius=spin||spec===goldenBlessing?spec.reach:spec.width
   const fan=spec===breeze&&u.fan?fanPreview(g,u,null,e=>hidden.has(e)):undefined
   for(const v of g.heroes){
-    if(v.team===u.team||!v.hp||hidden.has(v)||plan.zone?.struck?.has(v))continue
+    if(v.team===u.team||!v.hp||v.retired||hidden.has(v)||plan.zone?.struck?.has(v))continue
     const scan=plan.field?pulsePoint(g,v,plan.field):spec===breeze&&breezePoint(g,v,plan.zone)
     const at=scan?scan.at:plan.at
     const point=scan?scan.point:groundPoint(g,v,at-t)
@@ -293,6 +302,22 @@ export function blastGuide(g,hidden,preview,flash){
     }
   }
   const hits=[...contacts.values()]
+  if(spec===goldenBlessing){
+    const shieldLabel=Math.round(plan.shield)+' shield'
+    const lines=hits.map(h=>h.target.hero.name+' · '+h.label)
+    const wave=markWave(g,hidden,plan,contacts)
+    if(wave)lines.push(wave)
+    for(const v of g.units){
+      if(!v.buff||v.retired||hidden.has(v)||enemyDistance(u,v,center,radius,plan.at)<0)continue
+      const hit=contact(g,v,plan,v,i.castTarget,plan.at)
+      if(!hit)continue
+      contacts.set(v,hit)
+      lines.push((v.name||'Monster')+' · '+hit.label)
+    }
+    const count=contacts.size,duration=blessingDuration+'s'
+    const hint=(count?count+(count===1?' target':' targets'):'No visible hit')+' · '+duration+' shield'
+    return {plan,contacts,trails,shieldLabel,hint,description:[shieldLabel+' for '+duration,...lines].join(' · ')}
+  }
   if(spec===arrowsOfGold)return goldGuide(g,hidden,plan,contacts,trails,hits)
   if(spec===breeze)return breezeGuide(t,plan,contacts,trails,hits,fan)
   const rates=[...new Set(hits.map(h=>h.slow).filter(Boolean))].sort((a,b)=>b-a)
