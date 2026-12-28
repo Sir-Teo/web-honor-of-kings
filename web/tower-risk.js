@@ -8,6 +8,8 @@ import {boltDelay,rangedTiming} from './ranged.js'
 import {structure} from './melee-area.js'
 import {rangedTimes} from './ranged-preview.js'
 import {swingInReach} from './melee.js'
+import {canVolley} from './hou-yi.js'
+import {volleyReady} from './bow-preview.js'
 import {piercing} from './attack-contacts.js'
 import {pierceAt} from './pierce-preview.js'
 import {thunderArrival} from './thunder-preview.js'
@@ -42,17 +44,22 @@ function positionAtHit(g,u,v,at){
 
 // A manual forecast starts between ticks. An idle attack is evaluated
 // inside the movement pass, possibly before the defender's current step.
-export function defensePath(g,u,lead=g.settings.leadAim){
+export function defensePath(g,u,lead=g.settings.leadAim,start=g.time){
   const point=flightPositions(g,lead&&stridePositions(g,u))
+  // An earlier primary can supply the third stack before the queued
+  // attack. Share the ring preview's check without changing the archer.
+  const loaded=u.hero.id===169&&u.multi>start&&start>g.time&&!canVolley(u,start)&&volleyReady(g,u,start,point)
+  const actor=loaded?Object.assign(Object.create(u),{chastise:3,chastiseUntil:Infinity}):u
   // A stationary target can put a moving bystander in the line of fire.
   const moving=e=>e.hero&&(e.nimbus||lead&&point(e,g.time+2/tickRate)!==e)
   let crossing
-  function tracks(v,start){
-    if(moving(v))return true
+  function tracks(v){
+    // A moving soldier can win one of the two extra Volley locks.
+    if(moving(v)||canVolley(actor,start)||canVolley(u,g.time))return true
     if(!piercing(u,start)&&!spreadsOnHit(u,start))return false
     return crossing??=g.heroes.some(e=>e.team!==u.team&&e.hp&&(lead||e.nimbus)&&!g.concealed(e,u.team)&&moving(e))
   }
-  return {point,tracks,clock:g}
+  return {point,tracks,clock:g,actor}
 }
 
 function movingContacts(g,u,v,aim,path){
@@ -139,7 +146,8 @@ export function canLoseCover(g,u,d,steering=false){
 }
 
 export function losesCover(g,u,v){
-  if(!v?.hp||!v.hero&&!canSpread(u,g.time))return
+  const pending=u.hero.id===169&&u.multi>g.time&&g.nextWalker==null&&g.shots.length
+  if(!v?.hp||!v.hero&&!canSpread(u,g.time)&&!pending)return
   let scene,flight,lead
   for(const d of g.defenses){
     if(!canLoseCover(g,u,d))continue
@@ -153,11 +161,11 @@ export function losesCover(g,u,v){
       const time=impactTime(g.time,basicDeadline(u)-g.time)
       scene=g.nextWalker==null?Object.assign(Object.create(g),{time}):g
     }
-    flight??=defensePath(g,u,false)
-    const ride=flight.tracks(v,scene.time)
-    if(ride?tapProvokesDefense(scene,u,v,d,flight):provokesDefense(g,u,v,d))return d
+    flight??=defensePath(g,u,false,scene.time)
+    const ride=flight.tracks(v)
+    if(ride?tapProvokesDefense(scene,flight.actor,v,d,flight):provokesDefense(g,u,v,d))return d
     if(!g.settings.leadAim)continue
-    lead??=defensePath(g,u,true)
-    if(lead.tracks(v,scene.time)&&tapProvokesDefense(scene,u,v,d,lead))return d
+    lead??=defensePath(g,u,true,scene.time)
+    if(lead.tracks(v)&&tapProvokesDefense(scene,lead.actor,v,d,lead))return d
   }
 }

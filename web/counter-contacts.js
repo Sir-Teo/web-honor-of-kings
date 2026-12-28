@@ -7,11 +7,13 @@ import {meleeHits} from './counter-melee.js'
 import {attackContacts,piercing,weaponContact} from './attack-contacts.js'
 import {counterWitnessed} from './countersiege.js'
 import {sunpoolActive,sunpoolPower,sunpoolTarget} from './daybreak.js'
-import {volleyTargets,stacks} from './hou-yi.js'
+import {canVolley,volleyFan} from './hou-yi.js'
 import {gainTempest,tempestStacks} from './item-effects.js'
 import {attackRate} from './attack-speed.js'
 import {maxStrideSpeed} from './stride.js'
 import {impactTime} from './match-clock.js'
+import {rangedTimes} from './ranged-preview.js'
+import {recallTick} from './wukong.js'
 import {volleyImpact} from './ranged.js'
 import {attackParts,basicBlocked,strike,basePower,adjustedDamage} from './strikes.js'
 import {projectSequence} from './team-aid.js'
@@ -32,8 +34,7 @@ export function contactOrigin(g,u,v,impact){
 }
 
 // Skip geometry and damage work for ordinary single-target attacks.
-const volley=(u,t)=>u.hero.id===169&&u.multi>t&&stacks(u,t)===3
-export const spreadsWithoutContact=(u,t)=>canSweep(u)||piercing(u,t)||volley(u,t)
+export const spreadsWithoutContact=(u,t)=>canSweep(u)||piercing(u,t)||canVolley(u,t)
 export const spreadsOnHit=(u,t)=>sunpoolActive(u,t)||u.master?.scar&&u.master.until>t||
   u.sparks===2&&u.weapons?.has(1135)
 export const canSpread=(u,t)=>spreadsWithoutContact(u,t)||spreadsOnHit(u,t)
@@ -152,12 +153,20 @@ export function attackHits(g,u,v,d,include,forecast){
     })
     if(contact===roll&&spreadsOnHit(u,t))splashes(g,u,contact,tempest,add,include,forecast)
   }
-  if(volley(u,t)){
+  if(canVolley(u,t)){
     const {arrows}=strike(g,u,v,basePower(u,t))
-    for(const target of volleyTargets(g,u,v)){
+    // Copies lock at windup, then home independently from the primary
+    // facing. A missed primary does not cancel the other arrows.
+    const point=forecast?.point
+    const position=point&&t>forecast.observedAt?e=>point(e,t):undefined
+    const margin=position?maxStrideSpeed*(t-forecast.observedAt):0
+    const aim=position?position(v):v
+    for(const target of volleyFan(g,u,v,undefined,t,position,margin)){
       if(!target.hero||!include(target))continue
-      const at=impactTime(t,volleyImpact(u,v,target,attackRate(u,t)))
-      const stacksAtHit=at<contacts[0].at[0]?tempestStacks(u,t):tempest
+      const at=point?rangedTimes(g,u,target,t,aim,target.nimbus?recallTick(target,t):t+2,point,true)[0]:
+        impactTime(t,volleyImpact(u,v,target,attackRate(u,t)))
+      if(at==null)continue
+      const stacksAtHit=at<(contacts[0]?.at[0]??Infinity)?tempestStacks(u,t):tempest
       for(const arrow of arrows)add(target,{u,at,power:arrow.damage/2,secondary:true,source:'Volley',tempest:stacksAtHit})
     }
   }

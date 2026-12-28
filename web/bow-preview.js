@@ -3,10 +3,11 @@ import {basicDeadline} from './attack-speed.js'
 import {rangedContact} from './ranged.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {maxStrideSpeed,stridePositions} from './stride.js'
+import {flightPositions} from './wukong.js'
 import {dist} from './kits.js'
 
 // A primary hit earns a stack before player input on the same tick.
-function volleyReady(g,u,start,point,hidden){
+export function volleyReady(g,u,start,point,hidden){
   if(stacks(u,start)===3)return true
   const hits=[]
   for(const s of g.shots){
@@ -36,11 +37,11 @@ export function bowPreview(g,u,target,strike,hidden){
   if(!(u.multi>g.time))return
   const ticks=Math.max(1,Math.ceil((basicDeadline(u)-g.time-1e-8)*tickRate))
   const start=advanceTime(g.time,ticks/tickRate)
-  const point=g.settings.leadAim&&stridePositions(g,u)
+  const point=flightPositions(g,g.settings.leadAim&&stridePositions(g,u))
   if(!(u.multi>start)||u.stun>start||u.moonUntil>start||u.recall>g.time||
     dist(u,target)>g.attackReach(u)||!volleyReady(g,u,start,point,hidden))return
 
-  const lead=point&&ticks>1
+  const lead=ticks>1
   const position=e=>lead?point(e,start):e
   const p=position(target)
   if(dist(u,p)>g.attackReach(u,start))

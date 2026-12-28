@@ -394,7 +394,9 @@ The Attack button lights up for Triple Shot and Arrow Volley. When both are acti
 
 Hold **Attack** during recovery. **Volley · 3 targets** counts your main target and two copies. The preview checks whether Volley, Chastising Shot and your range boost will still be active when you can attack again. A primary arrow already on the way can earn your third stack in time. A blocked hit or a secondary arrow cannot.
 
-With **Lead moving targets** on, the rings use visible movement to estimate which enemies will be in front when the attack starts. Diamonds mark predicted hero positions. **Leaving range** warns that your main target may be too far away by then. Once the attack starts, the arrows keep their original targets.
+With **Lead moving targets** on, the rings use visible movement to estimate which enemies will be in front when the attack starts. Diamonds mark predicted hero positions. **Leaving range** warns that your main target may be too far away by then. The preview follows a visible **Nimbus Cloud** with either setting. Once the attack starts, the arrows keep their original targets.
+
+When you have minion cover, the [tower warning](map.md) checks each Volley arrow separately. A ring shows who will receive an arrow. A rider may escape before it arrives, or a defender may walk under the tower while the arrow is in flight. This also applies when a primary hit earns your third stack on the tick your queued attack starts.
 
 Hou Yi bots favor Afterglow before Arrow Volley until Triple Shot is ready. While Volley is active, a basic attack that is ready and in range takes priority over the next ordinary skill cast. During a siege, Hou Yi can use Volley to attack a tower or crystal and save the other two skills for enemies. The usual tower retreat rules take priority. These are browser AI decisions.
 

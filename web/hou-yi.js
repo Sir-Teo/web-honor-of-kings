@@ -5,6 +5,7 @@ import {afterglow} from './aim.js'
 import {inField,fieldDiagonal} from './nav.js'
 import {intercept,mapContact,sunBox,sunBlast} from './projectiles.js'
 import {dist} from './kits.js'
+import {enemyDistance} from './targeting.js'
 import {houYiActions} from './assets/hou-yi-actions.js'
 import {sunOrigin} from './assets/shot-origins.js'
 import {prepareShot,releaseShot,launchPoint} from './global-shot.js'
@@ -52,10 +53,12 @@ export function tripleShot(u,target,swingPower){
   return {arrows,charge,critical,power,swingPower}
 }
 
+export const canVolley=(u,t)=>u.hero.id===169&&u.multi>t&&stacks(u,t)===3
+
 // Aim the forward half-circle at the selected target even before the
 // archer turns. Range buffs apply to the entire attack at windup.
 export function volleyTargets(g,u,target,hidden){
-  if(!(u.multi>g.time)||stacks(u,g.time)!==3)return []
+  if(!canVolley(u,g.time))return []
   return volleyFan(g,u,target,hidden,g.time)
 }
 
@@ -67,7 +70,9 @@ export function volleyFan(g,u,target,hidden,at,position,margin=0){
   const face=x||y?{x,y}:u.face
   const reach=g.attackReach(u,at)
   const hits=[]
-  for(const e of g.enemies(u,reach+margin)){
+  // A committed cloud can outrun the normal walking margin.
+  for(const e of position?g.units:g.enemies(u,reach)){
+    if(position&&enemyDistance(u,e,u,e.nimbus?Infinity:reach+margin,at)<0)continue
     if(e===target||(hidden?hidden.has(e):g.concealed(e,u.team))||
       (e.kind==='base'||e.kind==='tower')&&g.locked(e))continue
     const p=position?position(e):e

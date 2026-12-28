@@ -5,6 +5,7 @@ import {heroes} from '../web/heroes.js'
 import {barAction} from '../web/bar-picker.js'
 import {attackRisks,directAttackRisk,directAttackRisks,fireWarning} from '../web/attack-hints.js'
 import {losesCover,provokesDefense} from '../web/tower-risk.js'
+import {bowPreview} from '../web/bow-preview.js'
 import {rideNimbus} from '../web/wukong.js'
 
 function lane(id=166){
@@ -587,13 +588,14 @@ function bystander(id,edge,y,n=1,item=0){
   Object.assign(h,{x:50,y,hero:heroes.find(e=>e.id===167),nextShop:Infinity})
   Object.assign(d,{x:edge-d.range,y:50})
   Object.assign(cover,{x:d.x,y:49,speed:0})
-  function fire(){
+  function fire(onTick){
     Object.assign(g.input,{attack:true,attackMode:'minion',attackPressed:true})
     g.tick(1/30)
     Object.assign(g.input,{attack:false,attackMode:null})
     let at
     for(let k=2;k<=45;k++){
       g.tick(1/30)
+      onTick?.(k)
       if(!at&&h.hp<h.max)at=k
     }
     return {at,drew:d.focus===u}
@@ -695,4 +697,58 @@ test('Spark can reach a moving defender on a second hop through a soldier',()=>{
   assert.equal(hints()?.minion,'tower')
   assert.equal(directAttackRisk(g,m),'tower')
   assert.deepEqual(fire(),{at:14,drew:true})
+})
+
+test('Volley locks at windup but follows a separate flight path for each copy',()=>{
+  for(const lead of [false,true])for(const [n,elapsed,picked,at] of [
+    [1,0,true,14],[1,.35,true,undefined],[5,.65,false,undefined]
+  ]){
+    const {g,u,h,m,hints,fire}=bystander(169,55,n===5?48:54,n)
+    Object.assign(u,{multi:5,chastise:3,chastiseUntil:5})
+    h.recall=6
+    assert.ok(rideNimbus(h,-elapsed))
+    g.settings.leadAim=lead
+    assert.equal(!!bowPreview(g,u,m)?.targets.includes(h),picked)
+    assert.equal(!!hints()?.minion,!!at)
+    assert.equal(!!directAttackRisk(g,m),!!at)
+    assert.equal(directAttackRisks(g,[m],new Set([h])),undefined)
+    assert.equal(g.canAutoAttack(u,m),!at)
+    const result=fire(k=>{
+      if(k===n+1)assert.equal(u.lastStrike.volley.some(lock=>lock.v===h),picked)
+    })
+    assert.deepEqual(result,{at,drew:!!at})
+  }
+})
+
+test('a Volley copy can hit a defender stepping into cover after the main arrow lands',()=>{
+  const {g,u,h,m,hints,fire}=bystander(169,50.5,54)
+  Object.assign(u,{multi:5,chastise:3,chastiseUntil:5})
+  h.observed={x:h.x,y:h.y,at:0,life:h.life,dx:0,dy:-1,speed:4.5}
+  g.walkSpeed=()=>4.5
+  g.bot=e=>{if(e===h)g.walk(h,{x:0,y:-1},1/30)}
+  g.settings.leadAim=false
+  assert.equal(hints()?.minion,undefined)
+  g.settings.leadAim=true
+  assert.equal(hints()?.minion,'tower')
+  assert.ok(!g.canAutoAttack(u,m))
+  assert.deepEqual(fire(),{at:12,drew:true})
+})
+
+test('the Volley ring and tower warning agree when a primary earns the third stack on the queued tick',()=>{
+  for(const [distance,ready] of [[6.6,true],[6.61,false]]){
+    const {g,u,h,m,hints,fire}=bystander(169,55,52)
+    Object.assign(u,{baseSpeed:200,multi:5,chastise:2,chastiseUntil:5,next:0})
+    m.x=u.x+distance
+    g.attack(u,m)
+    for(let i=0;i<6;i++)g.tick(1/30)
+    assert.equal(!!bowPreview(g,u,m)?.targets.includes(h),ready)
+    assert.equal(!!hints()?.minion,ready)
+    assert.equal(!!directAttackRisk(g,m),ready)
+    assert.equal(g.canAutoAttack(u,m),!ready)
+    assert.equal(u.chastise,2)
+    const result=fire(k=>{
+      if(k===4)assert.equal(u.lastStrike.volley.some(lock=>lock.v===h),ready)
+    })
+    assert.equal(result.drew,ready)
+  }
 })

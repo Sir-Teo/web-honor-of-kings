@@ -152,14 +152,14 @@ function defenseRisks(g,{queued,reach,previews,lane,structure,targets,hidden}){
     if(same){same.keys.push(key);return}
     // A ready swing sees the current position. The second sample is
     // the first to include a walk, even when no queue is needed.
-    const track=path.tracks(target,scene.time)?path:undefined
+    const track=path.tracks(target)?path:undefined
     const ticks=Math.round((scene.time-t)*tickRate)
     const steps=track&&ticks>1?Array.from({length:ticks},(_,i)=>track.point(target,t+(i+1)/tickRate)):undefined
     const start=moving||steps?tapPosition(lift?afterPrecisionLift(g):g,target,scene.time,1,steps):u
     if(!start)return
     // A step during recovery can change the angle of a splash or
     // cancel the attack. Keep live positions and facing untouched.
-    const actor=start===u?u:Object.assign(Object.create(u),start)
+    const actor=start===u?path.actor:Object.assign(Object.create(path.actor),start)
     choices.push({keys:[key],actor,target,lift,track})
   }
   for(const d of g.defenses){
@@ -172,7 +172,7 @@ function defenseRisks(g,{queued,reach,previews,lane,structure,targets,hidden}){
       scene.concealed=hidden?unit=>hidden.has(unit):g.concealed.bind(g)
       // Read visible motion at the painted tick, before advancing to windup.
       const sight=hidden?Object.assign(Object.create(g),{concealed:scene.concealed}):g
-      path=defensePath(sight,u)
+      path=defensePath(sight,u,settings.leadAim,at)
       if(targets){
         scene.time=at
         for(let i=0;i<targets.length;i++)add(i,targets[i])
