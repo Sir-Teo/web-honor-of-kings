@@ -3,7 +3,7 @@ import {inSight} from './vision.js'
 import {fieldDiagonal,inField} from './nav.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {sunSpeed} from './hou-yi.js'
-import {shroudGuardEnd} from './wukong.js'
+import {nimbusPoint,recallTick,shroudGuardEnd} from './wukong.js'
 import {intercept,sunBox,sunBlast,rocketBox,rocketCenter,rocketContact,rocketStep,rocketBlast} from './projectiles.js'
 
 const horizon=.9
@@ -26,7 +26,14 @@ function flight(p,rocket){
   return {u:p.u,x:p.x,y:p.y,dx:p.dx,dy:p.dy,travel:p.travel||0,rocket}
 }
 
-function home(h){
+// The shot pass precedes the rider’s movement. A Flash landing has
+// already canceled Recall and must not inherit any remaining travel.
+function advanceReturn(h,at){
+  if(!h.recall)return
+  if(h.recall>at){
+    if(h.unit.nimbus)nimbusPoint(h.unit,at,h)
+    return
+  }
   h.recall=0
   h.x=h.unit.spawn.x;h.y=h.unit.spawn.y
 }
@@ -34,7 +41,7 @@ function home(h){
 function timedContact(g,p,rocket,shape){
   const frame={time:g.time,heroes:[]}
   for(const h of g.heroes)if(h.team!==p.u.team&&h.hp){
-    frame.heroes.push({unit:h,x:h.x,y:h.y,hp:h.hp,team:h.team,invulnerable:h.invulnerable,recall:h.recall})
+    frame.heroes.push({unit:h,x:h.x,y:h.y,hp:h.hp,team:h.team,invulnerable:h.invulnerable,recall:recallTick(h,g.time)})
   }
   const path=flight(p,rocket)
   for(let n=1;!path.done&&path.travel<fieldDiagonal;n++){
@@ -47,10 +54,10 @@ function timedContact(g,p,rocket,shape){
       // round it back onto the last protected frame in team forecasts.
       const part=rocket?rocketContact(path,distance):distance/sunSpeed
       const wait=n>1&&part<1e-8?n/tickRate:(n-1)/tickRate+part
-      return {first:first.unit,point:first,center,wait,at,shot:p,shape,rocket,radius:rocket?rocketBlast:sunBlast}
+      return {first:first.unit,point:first,positions:frame.heroes,center,wait,at,shot:p,shape,rocket,radius:rocket?rocketBlast:sunBlast}
     }
     // A projectile gets the last chance to interrupt a tied Recall.
-    for(const h of frame.heroes)if(h.recall&&h.recall<=at)home(h)
+    for(const h of frame.heroes)advanceReturn(h,at)
   }
 }
 
@@ -69,8 +76,9 @@ export function shotContact(g,p,rocket){
 }
 
 export function exposedToShot(u,hit){
-  return !(u.untargetableUntil>hit.at||u.invulnerable>hit.at||u.recall&&u.recall<hit.at-1e-8)&&
-    dist(u,hit.center)<=hit.radius
+  const point=u.nimbus&&hit.positions?.find(h=>h.unit===u)||u
+  return !(u.untargetableUntil>hit.at||u.invulnerable>hit.at||u.recall&&point.recall<hit.at-1e-8)&&
+    dist(point,hit.center)<=hit.radius
 }
 
 // Warn about geometry only. Do not read the distant shooter's equipment,
@@ -101,7 +109,7 @@ function flashContact(g,u,point,shots){
     const landing=h===u&&point
     const {x,y}=landing||h
     const hero={unit:h,x,y,hp:h.hp,team:h.team,shroud:h.shroud,invulnerable:h.invulnerable,
-      untargetableUntil:h.untargetableUntil,recall:landing?0:h.recall}
+      untargetableUntil:h.untargetableUntil,recall:landing?0:recallTick(h,g.time)}
     frame.heroes.push(hero)
   }
   // Check timed immunity on each swept segment. A blocker can become
@@ -133,9 +141,9 @@ function flashContact(g,u,point,shots){
       }
     }
     // All shots on the return tick resolve before Recall moves the hero.
-    for(const h of frame.heroes)if(h.recall&&h.recall<=at){
-      if(h.unit===u)return
-      home(h)
+    for(const h of frame.heroes){
+      if(h.unit===u&&h.recall&&h.recall<=at)return
+      advanceReturn(h,at)
     }
   }
 }

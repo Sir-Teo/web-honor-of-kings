@@ -340,11 +340,29 @@ export function rideNimbus(u,t){
   return true
 }
 
-export function advanceNimbus(u,t){
+// A flight can end between ticks. Projectiles resolve before the
+// landing pass on the first simulation tick at or after that deadline.
+export const recallTick=(u,t)=>u.nimbus&&u.recall>t?impactTime(t,u.recall-t):u.recall
+
+// Forecasts can sample a committed flight without changing the safe
+// landing point used if the rider is interrupted above a wall.
+export function nimbusPoint(u,t,p){
   const n=u.nimbus
   const f=Math.max(0,Math.min(1,(t-n.start-n.launch)/(n.duration-n.launch)))
-  u.x=n.x+(u.spawn.x-n.x)*f
-  u.y=n.y+(u.spawn.y-n.y)*f
+  p.x=n.x+(u.spawn.x-n.x)*f
+  p.y=n.y+(u.spawn.y-n.y)*f
+}
+
+// The flight origin and jumps are fixed. Only the last safe landing
+// changes when a projected hit interrupts the ride above terrain.
+export function copyNimbus(body,u){
+  body.spawn=u.spawn
+  body.nimbus={...u.nimbus,safe:{...u.nimbus.safe}}
+}
+
+export function advanceNimbus(u,t){
+  const n=u.nimbus
+  nimbusPoint(u,t,u)
   if(open(u.x,u.y)){n.safe.x=u.x;n.safe.y=u.y}
 }
 

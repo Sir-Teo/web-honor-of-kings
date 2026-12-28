@@ -5,6 +5,7 @@ import {Match} from '../web/game.js'
 import {evadeProjectile} from '../web/bot-combat.js'
 import {flashShot,shotContact,shotWarning} from '../web/shot-danger.js'
 import {flashLanding} from '../web/common.js'
+import {rideNimbus} from '../web/wukong.js'
 import {incomingFire} from '../web/team-aid.js'
 import {advanceTime,tickRate} from '../web/match-clock.js'
 
@@ -32,6 +33,47 @@ function lane(id,mode='direct',bot=false){
     assert.ok(shot.x>=40)
   }
   return {g,source,u,ally,shot,step,release,approach,actions:()=>actions}
+}
+
+function crossing(id,x,y){
+  const scene=lane(id),{g,u,approach}=scene
+  approach()
+  Object.assign(u,{hero:heroes.find(h=>h.id===167),x,y,recall:g.time+5})
+  // The launch animation has just finished. The first eligible
+  // projectile sweep still samples the rider at the launch point.
+  assert.ok(rideNimbus(u,g.time-.65))
+  return scene
+}
+
+for(const id of [112,169]){
+  test(id+' catches a Nimbus crossing on its actual tick without advancing the live flight',()=>{
+    const {g,u,shot,step}=crossing(id,...(id===112?[42,52]:[38,57]))
+    const state=()=>[u.x,u.y,u.recall,u.nimbus.safe.x,u.nimbus.safe.y,shot.travel,g.time,g.seed]
+    const before=state(),hit=shotWarning(g)
+    assert.ok(hit?.first===u)
+    assert.ok(Math.abs(hit.point.y-u.y)>.5)
+    assert.equal(shotWarning(g).at,hit.at)
+    assert.deepEqual(state(),before)
+    const hp=u.hp
+    step(Math.round((hit.at-g.time)*tickRate)-1)
+    assert.equal(u.hp,hp)
+    assert.deepEqual([u.x,u.y],[hit.point.x,hit.point.y])
+    step(1)
+    assert.ok(u.hp<hp&&!u.nimbus&&!u.recall)
+    assert.equal(g.time,hit.at)
+  })
+
+  test(id+' lets a rider clear the path and still accounts for Flash interrupting flight',()=>{
+    const {g,u,shot,step}=crossing(id,44,49)
+    const hp=u.hp
+    assert.equal(shotWarning(g),undefined)
+    assert.equal(shotContact(g,shot,id===112),undefined)
+    const point={x:48,y:50}
+    assert.equal(flashShot(g,point)?.clear,false)
+    step(20)
+    assert.equal(u.hp,hp)
+    assert.ok(u.nimbus)
+  })
 }
 
 for(const id of [169,112]){
@@ -376,4 +418,17 @@ test('a cannon landing on the same tick as a phoenix takes warning priority',()=
   assert.equal(shotWarning(g).shot,cannon)
   u.invulnerable=b.at
   assert.equal(shotWarning(g).shot,cannon)
+})
+
+test('a Nimbus rider can enter splash range of a teammate intercepting the arrow',()=>{
+  const {g,u,ally,step}=crossing(169,38,57)
+  Object.assign(ally,{x:48.5,y:50})
+  const hit=shotWarning(g)
+  assert.ok(hit?.first===ally)
+  assert.ok(Math.hypot(u.x-ally.x,u.y-ally.y)>hit.radius)
+  const hp=u.hp
+  step(Math.round((hit.at-g.time)*tickRate)-1)
+  assert.equal(u.hp,hp)
+  step(1)
+  assert.ok(u.hp<hp&&!u.nimbus)
 })

@@ -1,5 +1,5 @@
 import {travel} from './nav.js'
-import {shroudGuardEnd} from './wukong.js'
+import {endRecall,shroudGuardEnd} from './wukong.js'
 import {impactTime,tickRate} from './match-clock.js'
 import {stridePositions} from './stride.js'
 import {enemyDistance} from './targeting.js'
@@ -90,7 +90,7 @@ export function applyDrop(g,body,drop){
     body.invulnerable=shroudGuardEnd(drop.time)
   }
   if(event.blocked)return
-  if(body.recall&&interruptsRecall(g,e,drop.time))body.recall=0
+  if(body.recall&&interruptsRecall(g,e,drop.time))endRecall(body)
   if(!event.hp){
     if(!curtainReady(e,drop.time)){body.hp=0;return}
     const copy=Object.create(e)

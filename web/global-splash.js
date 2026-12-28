@@ -7,7 +7,7 @@ import {inSight} from './vision.js'
 import {inField,fieldDiagonal} from './nav.js'
 import {projectileStride} from './stride.js'
 import {projectSequence} from './team-aid.js'
-import {shroudGuardEnd} from './wukong.js'
+import {advanceNimbus,copyNimbus,endRecall,shroudGuardEnd} from './wukong.js'
 import {curtainReady,darkCurtain} from './weapons.js'
 import {dist} from './kits.js'
 
@@ -37,7 +37,7 @@ function screen(g,body,shot,at,stun){
   // A shield still takes a hit. Under physical immunity the rocket
   // needs missing HP for its magic hit, and the arrow needs its stun.
   const interrupts=rocket?event.hp<e.max:stun&&!event.controlImmune&&!event.cleansed
-  if(!guard&&(!(e.immune>at)||interrupts))body.recall=0
+  if(body.recall&&!guard&&(!(e.immune>at)||interrupts))endRecall(body)
   if(!rocket&&body.hp&&!event.cleansed){
     const runner=body.runner??=Object.create(e)
     if(stun&&!event.controlImmune)body.stun=at+stun*controlDuration(e,at)
@@ -62,8 +62,10 @@ export function globalSplashes(g,team,horizon,hidden){
     if(!e.hp||e.retired||e.team===team||hidden?.has(e)||g.concealed(e,team))continue
     const track=!e.recall&&team===g.player.team&&projectileStride(g,g.player,e)
     const dir=track&&{x:track.dx,y:track.dy}
-    bodies.push({x:e.x,y:e.y,hp:e.hp,team:e.team,target:e,invulnerable:e.invulnerable,
-      recall:e.recall,path:track&&{dir,speed:track.speed},prior:[]})
+    const body={x:e.x,y:e.y,hp:e.hp,team:e.team,target:e,invulnerable:e.invulnerable,
+      recall:e.recall,path:track&&{dir,speed:track.speed},prior:[]}
+    if(e.nimbus)copyNimbus(body,e)
+    bodies.push(body)
   }
   if(!bodies.length)return blasts
   const drops=dropsBefore(g,horizon+1e-8,team)
@@ -100,7 +102,9 @@ export function globalSplashes(g,team,horizon,hidden){
     if(drops.length)bombs(time)
     for(const b of bodies){
       if(b.recall&&b.recall<=time)b.hp=0
-      if(b.path&&b.hp&&!(b.stun>time))walkAfterDrop(g,b,b.path,time)
+      if(!b.hp)continue
+      if(b.nimbus)advanceNimbus(b,time)
+      else if(b.path&&!(b.stun>time))walkAfterDrop(g,b,b.path,time)
     }
   }
   return blasts

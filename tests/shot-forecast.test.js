@@ -4,6 +4,8 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {shape} from '../web/aim.js'
 import {globalGuide} from '../web/global-aim.js'
+import {globalSplashes} from '../web/global-splash.js'
+import {rideNimbus,nimbusPoint} from '../web/wukong.js'
 import {shotCaption,shotArrival} from '../web/shot-forecast.js'
 import {bloodFury} from '../web/defensive-actives.js'
 import {advanceTime,tickRate} from '../web/match-clock.js'
@@ -384,4 +386,80 @@ test('Holy Vanguard doubles only when the shell has slowed Arthur before his hea
     land()
     assert.equal(v.bombSlow>g.time,!immune)
   }
+})
+
+function cloudLine(id,lead){
+  const scene=setup(id,8,167),{g,u,v,hidden}=scene
+  g.settings.leadAim=lead
+  Object.assign(u,{x:45,y:50})
+  Object.assign(v,{x:id===112?43:38,y:id===112?64:66,recall:g.time+5})
+  assert.ok(rideNimbus(v,g.time-.65))
+  const guide=()=>globalGuide(g,hidden)
+  const step=n=>{while(n-->0)g.tick(1/tickRate)}
+  function cast(){
+    assert.ok(g.cast(u,id===112?1:2,g.input.preview))
+    g.input.preview=null
+  }
+  return {...scene,guide,step,cast}
+}
+
+for(const id of [112,169]){
+  test(id+' follows a visible Nimbus crossing through aim, draw and live splash with either lead setting',()=>{
+    for(const lead of [false,true]){
+      const {g,u,v,hidden,guide,step,cast}=cloudLine(id,lead)
+      const state=()=>[v.x,v.y,v.recall,v.nimbus.safe.x,v.nimbus.safe.y,g.seed]
+      const before=state(),ray=guide(),hit=ray.hit
+      assert.ok(hit?.target===v)
+      assert.equal(!!ray.trails?.some(e=>e.target===v&&e.inside),lead)
+      hidden.add(v)
+      assert.equal(guide().hit,undefined)
+      hidden.delete(v)
+      assert.deepEqual(state(),before)
+      cast()
+      step(1)
+      if(lead)assert.equal(guide().hit.at,hit.at)
+      step(id===112?5:8)
+      const [blast]=globalSplashes(g,u.team,92,hidden)
+      assert.equal(blast.at,hit.at)
+      assert.ok(Math.hypot(blast.center.x-hit.center.x,blast.center.y-hit.center.y)<1e-8)
+      step(Math.round((hit.at-g.time)*tickRate)-1)
+      const victim=hit.victims.find(b=>b.target===v)
+      assert.deepEqual([v.x,v.y],[victim.x,victim.y])
+      step(1)
+      assert.equal(v.hp,hit.forecast.remaining)
+      assert.ok(!v.nimbus&&!v.recall)
+    }
+  })
+
+  test(id+' drops the projected crossing if a marked grenade interrupts Nimbus first',()=>{
+    const {g,u,v,guide,cast,step}=cloudLine(id,true)
+    assert.ok(guide().hit)
+    const center={}
+    nimbusPoint(v,g.time+3/tickRate,center)
+    g.bombs.push({kind:'grenade',u,center,rank:0,damage:520,at:g.time+4/tickRate,
+      hit:(e,i,s,d,pure,power)=>g.hurt(u,e,power,false)})
+    assert.equal(guide().hit,undefined)
+    assert.ok(v.nimbus)
+    cast()
+    step(4)
+    assert.ok(!v.nimbus)
+    assert.equal(v.hp,1480)
+    step(100)
+    assert.equal(v.hp,1480)
+  })
+}
+
+test('the last sweep can interrupt Nimbus when its flight ends between two ticks',()=>{
+  const {g,u,v,hidden}=setup(169,8,167)
+  Object.assign(u,{x:45,y:50})
+  Object.assign(v,{x:47,y:60.5,spawn:{x:47,y:50},recall:g.time+5,invulnerable:g.time+9.5/tickRate})
+  assert.ok(rideNimbus(v,g.time-.65))
+  const hit=globalGuide(g,hidden).hit
+  assert.ok(g.cast(u,2,g.input.preview))
+  for(let i=0;i<9;i++)g.tick(1/tickRate)
+  assert.ok(v.recall>g.time&&v.recall<g.time+1/tickRate)
+  g.tick(1/tickRate)
+  assert.ok(!v.nimbus&&!v.landedAt&&v.hp<2000)
+  assert.equal(hit?.at,g.time)
+  assert.equal(hit.forecast.remaining,v.hp)
 })

@@ -34,7 +34,7 @@ import {manaShield,manaShieldReady} from './magic-items.js'
 import {clearSlows} from './traits.js'
 import {swingThreat,pendingMelee} from './melee-threats.js'
 import {horizon,skillThreats,echoThreat} from './skill-threats.js'
-import {staffShield,shroudGuardEnd} from './wukong.js'
+import {staffShield,recallTick,shroudGuardEnd} from './wukong.js'
 import {repeatFlame} from './angela.js'
 import {captivate,repeatHeart} from './daji.js'
 import {rocketBonus,slowOrdnance} from './luban.js'
@@ -367,7 +367,7 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer}={}){
   }
   // Activating Redemption cancels the caster's own recall. Casting on
   // another hero leaves that hero's channel intact until contact.
-  let recall=rescue&&h===g.player?0:defender.recall
+  let recall=rescue&&h===g.player?0:recallTick(defender,t)
   for(const hit of hits){
     const {shot,at}=hit
     if(events){

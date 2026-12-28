@@ -5,7 +5,7 @@ import {intercept,rocketStep,rocketBox,sunBox,rocketBlast,sunBlast,rocketWindup,
   cannonPush,cannonKnockback,pushBox,recoilRange} from './projectiles.js'
 import {fieldDiagonal,flightRange,travel} from './nav.js'
 import {projectileStride} from './stride.js'
-import {shroudGuardEnd} from './wukong.js'
+import {advanceNimbus,copyNimbus,nimbusPoint,recallTick,shroudGuardEnd} from './wukong.js'
 import {dist} from './kits.js'
 import {dropsBefore,applyDrop,walkAfterDrop} from './ordnance-path.js'
 import {windows,sweepWindows,turn,margin,facing} from './aim-windows.js'
@@ -27,11 +27,13 @@ export function globalMotion(g,u,rocket,hidden,draw,shift=0){
     if(!target.hp||target.team===u.team||hidden(target))continue
     const track=!target.recall&&projectileStride(g,u,target)
     const dir=track&&{x:track.dx,y:track.dy}
-    paths.push({target,dir,speed:track?.speed,points:[],p:{x:target.x,y:target.y}})
+    paths.push({target,recall:recallTick(target,g.time),dir,speed:track?.speed,points:[],p:{x:target.x,y:target.y}})
   }
   const first=Math.max(1,Math.ceil((release-g.time)*tickRate-1e-8))
   const steps=[],body={travel:0}
-  const stopped=Math.max(0,...paths.map(p=>dist(u,p.target)))
+  // Nimbus Cloud can overtake an arrow. The farthest possible point
+  // of the straight ride is one of its two endpoints.
+  const stopped=Math.max(0,...paths.map(({target:e})=>Math.max(dist(u,e),e.nimbus?dist(u,e.spawn):0)))
   for(let n=1;body.travel<=fieldDiagonal;n++){
     const time=advanceTime(g.time,n/tickRate)
     const dt=time-release<1e-8?0:Math.min(1/tickRate,time-release)
@@ -39,7 +41,10 @@ export function globalMotion(g,u,rocket,hidden,draw,shift=0){
     let far=stopped
     for(const path of paths){
       const {p,dir,speed}=path
-      if(dir&&n>1)travel(p,dir,speed/tickRate)
+      if(n>1){
+        if(path.target.nimbus)nimbusPoint(path.target,advanceTime(g.time,(n-1)/tickRate),p)
+        else if(dir)travel(p,dir,speed/tickRate)
+      }
       if(n<first)continue
       path.points.push({x:p.x,y:p.y})
       far=Math.max(far,dist(u,p))
@@ -51,9 +56,8 @@ export function globalMotion(g,u,rocket,hidden,draw,shift=0){
     steps.push({time,lo:body.travel,hi:body.travel+length+shape.front,width:shape.radius,length})
     body.travel+=length
   }
-  const plan={u,rocket,shape,steps,paths,shift}
+  const plan={u,rocket,shape,steps,paths,shift,game:g}
   if(drops.length){
-    plan.game=g
     // Keep release-tick drops with the flight. On a tie they land
     // after Shark Cannon but before Burning Sun Arrow.
     for(const drop of drops){
@@ -70,9 +74,10 @@ export function globalMotion(g,u,rocket,hidden,draw,shift=0){
 function candidate(path,origin,dx,dy,plan,stopped){
   const {target:e}=path
   const start=stopped?e:path.points[0]
-  const body={x:start.x,y:start.y,hp:e.hp,team:e.team,invulnerable:e.invulnerable,target:e,recall:e.recall}
+  const body={x:start.x,y:start.y,hp:e.hp,team:e.team,invulnerable:e.invulnerable,target:e,recall:path.recall}
   const launch=plan.steps[0]
-  if(plan.before){
+  if(e.nimbus)copyNimbus(body,e)
+  if(plan.before||body.nimbus){
     const g=plan.game
     body.x=e.x;body.y=e.y
     let index=0
@@ -80,9 +85,10 @@ function candidate(path,origin,dx,dy,plan,stopped){
       const time=advanceTime(g.time,n/tickRate)
       if(time>=launch.time)break
       if(departed(body,time))return body
-      while(plan.before[index]?.time===time)applyDrop(g,body,plan.before[index++])
+      while(plan.before?.[index]?.time===time)applyDrop(g,body,plan.before[index++])
       if(!body.hp)return body
-      if(!stopped&&path.dir)walkAfterDrop(g,body,path,time)
+      if(body.nimbus)advanceNimbus(body,time)
+      else if(!stopped&&path.dir)walkAfterDrop(g,body,path,time)
     }
   }
   if(departed(body,launch.time)||!plan.rocket||e.untargetableUntil>launch.time||dist(body,origin)>recoilRange||
@@ -121,11 +127,16 @@ export function globalSweep(plan,origin,dx,dy,range,stopped=false,guide){
       if(departed(body,frame.time)){
         // Keep the last visible point only for the missed-shot caption.
         // A departure cannot trigger splash or score a tap target.
-        if(guide&&!miss)(gone??=[]).push({...body})
+        if(guide&&!miss&&!body.nimbus)(gone??=[]).push({...body})
         body.hp=0
         continue
       }
-      if(!i||stopped||!path.dir)continue
+      if(!i)continue
+      if(body.nimbus){
+        advanceNimbus(body,steps[i-1].time)
+        continue
+      }
+      if(stopped||!path.dir)continue
       if(body.pushed||body.runner)walkAfterDrop(plan.game,body,path,steps[i-1].time)
       else{
         body.x=path.points[i].x
@@ -164,8 +175,9 @@ function bearings(plan,primary,direct){
   // still resolves actual wall contact and immunity on every candidate.
   const pushed=plan.rocket&&boxes.map(({lo,hi,width})=>({lo:lo-cannonKnockback,hi:hi-cannonKnockback,width}))
   for(const {target,points,dir} of paths){
-    if(!dir||target===primary)windows(cuts,area,u,target,0)
-    if(!dir)continue
+    const moving=dir||target.nimbus
+    if(!moving||target===primary)windows(cuts,area,u,target,0)
+    if(!moving)continue
     const near=pushed&&dist(u,points[0])<=recoilRange+shift
     if(near)windows(cuts,{lo:shift,hi:shift+pushBox.front,width:pushBox.radius},u,points[0],0)
     for(const frames of near?[boxes,pushed]:[boxes]){
@@ -187,7 +199,7 @@ export function tapGlobal(g,u,target,direct,locked,flash=false){
   const landing=flash?flashLanding(u,direct):u
   if(!landing||flash&&!draw)return direct
   const plan=globalMotion(g,u,u.hero.id===112,e=>g.concealed(e,u.team),draw,dist(u,landing))
-  if(!plan.paths.some(p=>p.dir)||!plan.paths.some(p=>p.target===target))return direct
+  if(!plan.paths.some(p=>p.dir||p.target.nimbus)||!plan.paths.some(p=>p.target===target))return direct
   const group=g.settings.groupAim&&!locked
   function score(v,origin){
     const range=flightRange(origin,v.x,v.y,fieldDiagonal)

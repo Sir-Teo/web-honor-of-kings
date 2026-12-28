@@ -54,7 +54,7 @@ export function globalImpact(game,hidden,ray=globalRay(game)){
   const {dx,dy,rocket,range}=ray,u=game.player
   // Immunity can expire after the nose arrives and before the back
   // of the projectile passes. Resolve those ticks even with lead off,
-  // keeping every visible hero at their current position.
+  // holding walkers still and following committed Nimbus rides.
   const timed=!ray.lead&&game.heroes.some(e=>
     e.team!==u.team&&e.hp&&!hidden.has(e)&&(e.invulnerable>game.time||e.recall))
   const marked=game.bombs?.some(b=>b.u.team===u.team&&!b.u.retired)
@@ -65,7 +65,7 @@ export function globalImpact(game,hidden,ray=globalRay(game)){
     ray.trails=[]
     for(const path of plan.paths){
       const e=path.target
-      if(!path.dir)continue
+      if(!path.dir&&!e.nimbus)continue
       const p=hit?.victims.find(b=>b.target===e)
       if(p)ray.trails.push({target:e,p,inside:true})
       else{
@@ -74,7 +74,7 @@ export function globalImpact(game,hidden,ray=globalRay(game)){
         const x=e.x-ray.origin.x,y=e.y-ray.origin.y,d=x*dx+y*dy
         if(d<0||Math.abs(x*dy-y*dx)>plan.shape.radius||d>(hit?.distance??range)+plan.shape.front)continue
         const i=plan.steps.findIndex(step=>step.hi>=d)
-        if(i>=0)ray.trails.push({target:e,p:path.points[i],inside:false})
+        if(i>=0&&(!e.nimbus||plan.steps[i].time<=path.recall))ray.trails.push({target:e,p:path.points[i],inside:false})
       }
     }
     return hit
