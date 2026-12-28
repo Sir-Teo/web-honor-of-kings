@@ -6,6 +6,7 @@ import {purchase,indexOf} from '../web/equipment.js'
 import {targetMarker} from '../web/target-rings.js'
 import {swingGuide} from '../web/swing-preview.js'
 import {advanceFeathers} from '../web/garuda.js'
+import {rideNimbus} from '../web/wukong.js'
 import {observeMovement} from '../web/bot-combat.js'
 import {travel} from '../web/nav.js'
 import {counterRisk,counterWarning} from '../web/counter-risk.js'
@@ -497,5 +498,103 @@ test('a runner entering after the feather tip must beat the trailing edge in bot
     }
     assert.equal(contacts.length,speed===2?1:0)
     assert.deepEqual(predicted?.at??[],contacts)
+  }
+})
+
+function piercingRide(id,d,y,elapsed,leadAim){
+  const g=new Match(hero(id),{autoAttack:false,leadAim,arcana:{}},null,heroes,null,'Standard',null,hero(167))
+  const [u,v]=g.heroes
+  Object.assign(u,{x:50-d,y:50,baseSpeed:0,barrage:true,nextShop:Infinity})
+  Object.assign(v,{x:50,y:50,hp:8000,max:8000,revealed:30,nextShop:Infinity})
+  g.bot=g.defend=()=>{}
+  g.wave=Infinity
+  const step=(n=1)=>{while(n-->0)g.tick(1/30)}
+  g.attack(u,v)
+  step(3)
+  Object.assign(v,{y,recall:g.time+6})
+  assert.ok(rideNimbus(v,g.time-elapsed))
+  return {g,u,v,step}
+}
+
+test('Keen Feathers and Strafe show Nimbus crossings and misses with either walking lead setting',()=>{
+  for(const lead of [false,true])for(const [id,d,y,elapsed,expected] of [
+    [110,4,52,.4,[13]],[110,4,50,.65,[]],[112,7,53,.65,[7,20,34]],[112,7,50,.65,[]]
+  ]){
+    const {g,v,step}=piercingRide(id,d,y,elapsed,lead)
+    const snapshot=structuredClone(v.nimbus)
+    const {plan,hits,trails}=targetMarker(g).sweep
+    assert.deepEqual(hits.filter(h=>h.target===v).map(h=>Math.round(30*h.at[0])),expected)
+    assert.equal(plan.count??0,expected.length)
+    assert.equal(plan.warning,expected.length?undefined:'Likely miss')
+    assert.equal(plan.dir.y,0)
+    const trail=trails.find(t=>t.target===v)
+    assert.equal(trail.inside,!!expected.length)
+    assert.deepEqual(v.nimbus,snapshot)
+    assert.ok(!targetMarker(g,null,null,new Set([v]))?.sweep)
+    const actual=[]
+    for(let n=4;n<=38;n++){
+      if(n===expected[0])assert.deepEqual(trail.p,{x:v.x,y:v.y})
+      const hp=v.hp
+      step()
+      if(hp>v.hp)actual.push(n)
+    }
+    assert.deepEqual(actual,expected)
+    assert.equal(!!v.nimbus,!expected.length)
+  }
+})
+
+test('a physically immune rider flies on after spending the first Strafe round',()=>{
+  const {g,v,step}=piercingRide(112,7,53,.65,false)
+  v.immune=.3
+  const shot=g.strafes[0],{plan}=targetMarker(g).sweep
+  assert.equal(plan.count,1)
+  step(4)
+  assert.ok(shot.seen.has(v)&&v.nimbus)
+  step(30)
+  assert.equal(v.hp,v.max)
+  assert.ok(v.nimbus)
+})
+
+test('Strafe includes a visible bystander flying in from beyond the lane search radius',()=>{
+  const {g,u,v,a}=setup(112)
+  Object.assign(u,{x:49,baseSpeed:0,barrage:true})
+  Object.assign(a,{x:50,y:61,hero:hero(167)})
+  g.settings.leadAim=false
+  g.attack(u,v)
+  for(let n=0;n<3;n++)g.tick(1/30)
+  a.recall=g.time+6
+  assert.ok(rideNimbus(a,g.time-.5))
+  const snapshot=structuredClone(a.nimbus)
+  const lane=targetMarker(g).sweep
+  assert.ok(lane.targets.includes(a))
+  const expected=lane.hits.filter(h=>h.target===a).map(h=>h.at[0])
+  const hidden=targetMarker(g,null,null,new Set([a])).sweep
+  assert.ok(!hidden.targets.includes(a)&&!hidden.trails.some(t=>t.target===a))
+  assert.ok(!hidden.hits.some(h=>h.target===a))
+  assert.deepEqual(a.nimbus,snapshot)
+  const actual=[]
+  for(let n=4;n<=40;n++){
+    const hp=a.hp
+    g.tick(1/30)
+    if(a.hp<hp)actual.push(g.time)
+  }
+  assert.ok(!a.nimbus&&a.hp<a.max)
+  assert.deepEqual(actual,expected)
+})
+
+test('a queued attack checks Nimbus at acquisition and drops a rider who has already returned',()=>{
+  for(const id of [110,112]){
+    const {g,u,v}=setup(id)
+    Object.assign(u,{next:.2,barrage:true})
+    Object.assign(v,{x:52,y:50,hero:hero(167),recall:6})
+    Object.assign(g.input,{attack:true,attackMode:'basic'})
+    g.settings.leadAim=false
+    assert.ok(rideNimbus(v,-.65))
+    const {plan}=targetMarker(g).sweep
+    assert.ok(plan.dir.y<-.2)
+    u.next=v.recall+.1
+    const gone=targetMarker(g).sweep
+    assert.equal(gone.plan.warning,'Leaving range')
+    assert.deepEqual(gone.hits,[])
   }
 })
