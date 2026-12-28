@@ -177,3 +177,27 @@ test('tower guard fits beside Cancel and only borrows an empty team alert slot',
     assert.deepEqual(unitBars.tower.guard,guard)
   }
 })
+
+test('a clipped tower clears a live team alert and keeps the same empty slot through a drag',()=>{
+  const alert={left:525,top:41,right:651,bottom:79}
+  const cancel={left:632,top:58,right:685,bottom:112}
+  const signals={left:698,top:49,right:725,bottom:134}
+  const score={left:564,top:3,right:680,bottom:39}
+  function fit(live,drag,occupied=[]){
+    const b=measure(644,-6,{kind:'tower'})
+    b.baseY=71
+    b.core={left:638,top:4,right:658,bottom:24}
+    const hud=[alert,signals,score]
+    if(drag)hud.push(cancel)
+    fitTowerBar(game,b,740,320,hud,occupied,live?null:alert)
+    placeUnitBars([b],[],740,320)
+    return b
+  }
+  const idle=fit(false,false),drag=fit(false,true),live=fit(true,false)
+  assert.deepEqual(idle.bounds,drag.bounds)
+  assert.deepEqual(idle.guard,drag.guard)
+  assert.ok(idle.bounds.top>score.bottom&&idle.bounds.right<cancel.left)
+  assert.ok(live.bounds.top>alert.bottom&&live.bounds.top>live.baseY)
+  assert.ok(live.bounds.right<signals.left&&Math.abs(live.x-644)<live.width/4)
+  assert.equal(fit(true,false,[live.bounds]).y,-6)
+})

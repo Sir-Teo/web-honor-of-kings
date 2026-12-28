@@ -3277,7 +3277,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     // The empty team alert keeps a fixed slot through a drag. Only
     // borrow it for an otherwise hidden plate, never over a live alert.
-    const spare=cancelBounds&&!announcement?.firstChild?noticeBox:null
+    const spare=announcement?.firstChild?null:noticeBox
     for(const b of otherBars)if(b.baseY!=null)fitTowerBar(game,b,w,h,barControls,occupied,spare)
     fitCombatBars(sorted,otherBars,occupied,barControls,strip,w,h)
     placeUnitBars(otherBars,occupied,w,h)

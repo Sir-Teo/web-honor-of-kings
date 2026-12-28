@@ -128,17 +128,28 @@ export function fitTowerBar(game,b,w,h,controls,occupied,spare){
   avoids.push(core)
   const {above,below,width}=small
   const top=Math.max(3,core.top)
-  function beside(left,right,guard){
-    const safe={left:Math.max(0,x-width-left),right:Math.min(w,x+width+right),
+  function beside(left,right,guard,edge=w){
+    const safe={left:Math.max(0,x-width-left),right:Math.min(edge,x+width+right),
       top,bottom:baseY-6}
     const slot=topSlot(safe,avoids,left+right,above+below,x-left,0,{depth:1})
     if(!slot)return false
     Object.assign(b,small,{x:slot.left+left,y:slot.top+above,left,right,guard})
     return true
   }
-  if(beside(small.left,small.right,small.guard)||!small.guard)return
-  const [dx,dy,size]=small.guard
-  beside(small.right,small.left,[-dx,dy,size])
+  const {left,right,guard}=small
+  const flipped=guard&&[-guard[0],guard[1],guard[2]]
+  // Leave half a shield of clearance by the emitter so starting a
+  // drag doesn't flip the shield or move the strip across the tower.
+  if(spare&&x>=spare.left&&x<=spare.right&&
+     beside(right,left,flipped,core.left-(above+below)/2))return
+  if(beside(left,right,guard)||guard&&beside(right,left,flipped))return
+  // A live alert can fill the entire space above a short tower.
+  // Try one row just below its feet, still centered over the tower.
+  const height=above+below,drift=width/4
+  const safe={left:Math.max(0,x-left-drift),right:Math.min(w,x+right+drift),
+    top:baseY+6,bottom:Math.min(h-3,baseY+height*2)}
+  const slot=topSlot(safe,blocked,left+right,height,x-left,0,{depth:1})
+  if(slot)Object.assign(b,small,{x:slot.left+left,y:slot.top+above})
 }
 
 // Tall bosses and crystals can project bars above the screen even with

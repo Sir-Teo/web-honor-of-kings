@@ -52,6 +52,32 @@ async function run(){
     })
     await p.tap('.confirm button')
     await p.waitForFunction(()=>window.rider&&document.querySelector('#score time'))
+    async function towerBounds(extra){
+      const {bounds,obstacles}=await p.evaluate(async extra=>{
+        // Allow the renderer to measure an inserted or removed alert.
+        for(let i=0;i<2;i++)await new Promise(requestAnimationFrame)
+        const bar=window.bars.find(b=>b.bounds&&b.u.team===1&&b.u.kind==='tower'&&
+          b.baseY>0&&b.baseY<innerHeight/2&&b.x>innerWidth/2&&b.x<innerWidth)
+        const controls=['#score',extra].filter(Boolean).map(id=>document.querySelector(id).getBoundingClientRect().toJSON())
+        return {bounds:bar.bounds,obstacles:[bar.core,...controls]}
+      },extra)
+      assert.ok(bounds.top>=0&&bounds.right<=width&&bounds.bottom<=height&&bounds.left>=0)
+      for(const box of obstacles){
+        assert.ok(box.right>box.left)
+        assert.ok(bounds.right<=box.left||bounds.left>=box.right||bounds.top>=box.bottom||bounds.bottom<=box.top)
+      }
+      return bounds
+    }
+    const idle=await towerBounds()
+    for(const on of [true,false]){
+      await p.evaluate(on=>{
+        game.defenses.find(d=>!d.team&&d.tier===3).underAttackUntil=on?game.time+3:0
+        game.time+=.1
+      },on)
+      await p.waitForFunction(on=>!!document.querySelector('#announcement .teamAlert')===on,on)
+      const bounds=await towerBounds(on?'#announcement':null)
+      if(!on)assert.deepEqual(bounds,idle)
+    }
     const spell=p.locator('.spell.s2'),caption=p.locator('#status>span')
     const tap=await require('./skill-gesture.cjs')(p,spell,true)
     await tap.down()
@@ -67,17 +93,8 @@ async function run(){
       console.log(name,await caption.innerText())
       if(process.env.CAPTURE)await p.screenshot({path:'.work/vault-flight-'+name+'-'+width+'.jpg'})
     }
-    const {bounds,obstacles}=await p.evaluate(()=>{
-      const bar=window.bars.find(b=>b.bounds&&b.u.team===1&&b.u.kind==='tower'&&
-        b.baseY>0&&b.baseY<innerHeight/2&&b.x>innerWidth/2)
-      const controls=['#score','#cancelCast'].map(id=>document.querySelector(id).getBoundingClientRect().toJSON())
-      return {bounds:bar.bounds,obstacles:[bar.core,...controls]}
-    })
-    assert.ok(bounds.top>=0&&bounds.right<=width&&bounds.bottom<=height&&bounds.left>=0)
-    for(const box of obstacles){
-      assert.ok(box.right>box.left)
-      assert.ok(bounds.right<=box.left||bounds.left>=box.right||bounds.top>=box.bottom||bounds.bottom<=box.top)
-    }
+    const drag=await towerBounds('#cancelCast')
+    if(width===740)assert.deepEqual(drag,idle)
     const hp=Number((await caption.innerText()).match(/(\d+) HP/)[1])
     await tap.up()
     await p.evaluate(()=>step(60))
