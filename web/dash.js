@@ -97,8 +97,8 @@ export function dashGuide(g,u,i,v,manual){
       return {origin,end:dashLanding(origin,v,distance),distance}
     }
     case 538:{
-      if(i!==1)return straight(starburn.reach)
-      const distance=cloudReach(u,g.time),wait=u===g.player&&previewWait(g,i)
+      const distance=i===1?cloudReach(u,g.time):starburn.reach
+      const wait=u===g.player&&previewWait(g,i)
       if(!wait)return straight(distance)
       const origin=yingOrigin(g,u,i,wait)
       return {origin,end:dashLanding(origin,v,distance),distance}

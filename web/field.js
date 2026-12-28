@@ -2,6 +2,7 @@ import {insideBlast} from './ground-steering.js'
 import {guidedBlast,flashTooLate,blastLabel} from './blast-danger.js'
 import {blastPreview,blastGuide} from './blast-aim.js'
 import {ramGuide} from './ram-aim.js'
+import {starGuide} from './star-aim.js'
 import {moonGuide} from './moon-aim.js'
 import {cloudGuide} from './cloud-aim.js'
 import {thunderGuide} from './thunder-aim.js'
@@ -2601,8 +2602,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const blastAim=!impact?mechAim??volleyGuide(game,hidden,flashPoint)??blastGuide(game,hidden,blastPlan,flashPoint):undefined
     const spinAim=blastAim?.plan.spec===hurricaneHammer?blastAim:smashPlan?undefined:mechAim
     const moon=!impact&&player.hero.id===538?moonGuide(game,hidden):undefined
+    const starAim=!impact&&!moon&&player.hero.id===538?starGuide(game,hidden):undefined
     const sweepAim=impact?undefined:player.hero.id===105?ramGuide(game,hidden):
-      player.hero.id===537?thunderGuide(game,hidden):player.hero.id===538?moon??cloudGuide(game,hidden):undefined
+      player.hero.id===537?thunderGuide(game,hidden):player.hero.id===538?moon??starAim??cloudGuide(game,hidden):undefined
     const tremor=!impact&&player.hero.id===105?tremorGuide(game,hidden,jumpPlan,flashPoint):undefined
     const magma=!sweepAim&&!impact&&player.hero.id===105?magmaGuide(game,hidden,slamPlan):undefined
     const whirl=whirlAim(game,hidden),rotations=whirlTimers(game,hidden,flashPoint,strikeTimer)
@@ -2879,7 +2881,27 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       if(inner)ring(x,y,inner*s,'#ffdf94',1.5)
     }
     if(sweepAim&&player.hero.id!==538)drawSweep(ctx,screen,s,aspect,sweepAim,drawAim)
-    if(moon?.plan.queued){
+    // The four stabs stay anchored to the actual landing, even
+    // when terrain stops the dash short or redirects the spear.
+    if(starAim&&(starAim.plan.held||starAim.plan.queued)){
+      const {tip,dir}=starAim.plan.star,{lo,hi,width}=starburn.stab
+      ctx.save()
+      ctx.translate(...screen(tip))
+      ctx.scale(s,s*aspect)
+      ctx.rotate(Math.atan2(dir.y,dir.x))
+      ctx.fillStyle='#ffcd582b'
+      ctx.fillRect(lo,-width,hi-lo,2*width)
+      ctx.strokeStyle='#ffda72dc'
+      ctx.lineWidth=1.5/s
+      ctx.setLineDash([5/s,3/s])
+      ctx.strokeRect(lo,-width,hi-lo,2*width)
+      ctx.restore()
+    }
+    if(starAim?.plan.queued){
+      const {star}=starAim.plan
+      const spec={...starShape,reach:star.length+starburn.pass.hi-starburn.reach,landing:star.tip}
+      drawAim(ctx,screen(star.origin),s,aspect,spec,star.dir,star.origin)
+    }else if(moon?.plan.queued){
       const {origin,v}=moon.plan
       drawAim(ctx,screen(origin),s,aspect,shape(player.hero,0),v,origin)
     }else if(player.hero.id===538&&sweepAim?.plan?.queued){
@@ -4497,7 +4519,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       tremorHint:tremor?.description,tremorFlash:flashPoint?tremor?.description:undefined,
       blastButton:globalHint?(shotGuide.rocket?1:2):iceAim?.slot??mechAim?.plan.slot??spinAim?.plan.slot??blastAim?.plan.slot,blastHint:globalHint??iceAim?.description??blastAim?.description,magmaHint:magma?.description,whirlHint:whirl?.description??(!flashPoint?rotations?.description:undefined),
       whirlFlash:flashPoint?rotations?.description:undefined,
-      brandHint:brand?.description,strikeGuide:strikeTimer??strikeGuide,moonHint:moon?.description,dashHint:moon?undefined:sweepAim?.description??tempest?.description??advance?.description,
+      brandHint:brand?.description,strikeGuide:strikeTimer??strikeGuide,moonHint:moon?.description,starHint:starAim?.description,dashHint:moon||starAim?undefined:sweepAim?.description??tempest?.description??advance?.description,
       leapHint:leapHit?.hint,
       vaultHint:vaultHit?.label?vaultHit.label+' · '+vaultHit.hint:vaultHit?.hint,
       searchHint:scan?.description??stormHint,nextSearch:!danger&&scan&&!scan.held?scan.hint:nextSearch?.hint,

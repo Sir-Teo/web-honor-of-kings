@@ -11,13 +11,20 @@ import {dashLanding,travel} from './nav.js'
 // The slow changes the first walking step after impact. Follow the
 // observed heading through terrain without changing the live stride.
 export function slowPath(v,points,track,frame,dash){
-  const {n,at}=frame
-  const pos={...points[n]},dir={x:track.dx,y:track.dy}
+  const {at,n}=frame
   const speed=track.speed/(v.featherSlow>at?1-v.featherRate:1)
-  const duration=controlDuration(v,at)
+  const pace={speed,rate:dash.slow,end:at+controlDuration(v,at)}
+  followStride(points,track,n,at,pace)
+  return pace
+}
+
+// A launch pauses the runner, while the slow's own clock keeps going.
+export function followStride(points,track,n,at,pace,stun=0){
+  const pos={...points[n]},dir={x:track.dx,y:track.dy}
   for(let i=n+1;i<points.length;i++){
-    const rate=(i-n-1)/tickRate<duration?1-dash.slow:1
-    travel(pos,dir,speed*rate/tickRate)
+    const walk=advanceTime(at,(i-n-1)/tickRate)
+    const rate=pace?.end>walk?1-pace.rate:1
+    if(walk>=stun)travel(pos,dir,(pace?.speed??track.speed)*rate/tickRate)
     points[i]={...pos}
   }
 }

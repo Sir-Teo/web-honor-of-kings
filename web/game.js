@@ -1804,7 +1804,8 @@ export class Match{
     if(useLock&&dist(u,chosen)>shape(u.hero,i).reach)return {error:'Out of range'}
     if(useLock&&chosen.invulnerable>t)return {error:'Target immune'}
     const moon=u===human&&id===538&&!i
-    const origin=moon&&!aim&&!portrait?yingOrigin(this,u,i,previewWait(this,i)):
+    const star=u===human&&id===538&&i===2&&!u.star
+    const origin=(moon||star)&&!aim&&!portrait?yingOrigin(this,u,i,previewWait(this,i)):
       u===human&&groundCast(id,i)?blastOrigin(this,i):castOrigin(u,i,t)??u
     // Both sources are already validated. Hiding portrait buttons must
     // not disable a hero lock acquired with the precision wheel.
@@ -1929,7 +1930,7 @@ export class Match{
     let v=aim||(target?dir(origin,target):u.face)
     // An overlapping tap target supplies no direction. Keep the dash
     // and its rectangular collision axes aligned with the last facing.
-    if(((id===105||id===537)&&!i||id===538&&i===1)&&!v.x&&!v.y)aim=v=u.face
+    if(((id===105||id===537)&&!i||id===538&&(i===1||i===2&&!u.star))&&!v.x&&!v.y)aim=v=u.face
     // A zero axis would put every unit inside every arrow's collision box.
     if(id===110&&i===2&&!v.x&&!v.y)aim=v=strikeFacing(u,v)
     if((strike||pierce||sling)&&!aim)v=strikeFacing(u,v)

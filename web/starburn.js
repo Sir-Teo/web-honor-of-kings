@@ -1,4 +1,4 @@
-import {advanceTime} from './match-clock.js'
+import {advanceTime,tickRate} from './match-clock.js'
 import {open,dashLanding} from './nav.js'
 import {markLaunch} from './control.js'
 import {starburn,inStrip} from './ying-timing.js'
@@ -25,12 +25,16 @@ function trail(g,u,star,returning){
   star.wave=wave
 }
 
-export function startStar(g,u,origin,v,hit,main){
-  const start=g.time,tip=dashLanding(origin,v,starburn.reach)
+export function starRoute(start,origin,tip,v,main){
   const dx=tip.x-origin.x,dy=tip.y-origin.y,length=Math.hypot(dx,dy)
   const dir=length?{x:dx/length,y:dy/length}:v
-  u.star={start,returnAt:advanceTime(start,starburn.duration),until:advanceTime(start,starburn.window),origin,tip,safe:origin,
-    life:u.life,preview:starPoint,dir,length,hit,main,seen:new Set(),stabs:0,immunity:u.indomitable}
+  return {start,returnAt:advanceTime(start,starburn.duration),until:advanceTime(start,starburn.window),origin,tip,
+    preview:starPoint,dir,length,main,seen:new Set(),stabs:0}
+}
+
+export function startStar(g,u,origin,v,hit,main){
+  const start=g.time,tip=dashLanding(origin,v,starburn.reach)
+  u.star={...starRoute(start,origin,tip,v,main),safe:origin,life:u.life,hit,immunity:u.indomitable}
   u.yingCast.dashAt=start+starburn.windup
   u.star.flurryAt=start+starburn.flurry
   u.action='Spell3'
@@ -111,4 +115,24 @@ export function advanceStar(g,u){
     u.walkFrom=s.returnAt
     u.star={start:s.start,returnAt:s.returnAt,until:s.until}
   }
+}
+
+// Each pass visits its window once per victim. The return gets a new
+// history even if a hero was already caught by the outgoing spear.
+export function starScans(time,s,include){
+  const step=age=>Math.max(1,Math.ceil((s.start+age-time)*tickRate-1e-8))
+  function frame(n,origin,area){
+    const at=advanceTime(time,n/tickRate)
+    return {at,n,point:s.preview(s,at),origin,v:s.dir,...area}
+  }
+  function scan(returning,age){
+    // The return clears the outward pass's seen set on launch.
+    const area=starPass(s,returning),frames=[]
+    for(let n=step(age),end=step(age+starburn.active);n<end;n++)frames.push(frame(n,s.origin,area))
+    if(frames.length)include(frames,returning?'Return':'Starburn',true,!returning||s.returning?s.seen:null)
+  }
+  if(!s.returning)scan(false,starburn.windup)
+  for(let j=s.stabs;j<starburn.stabs.length;j++)
+    include([frame(step(starburn.stabs[j]),s.tip,starburn.stab)],'Stab',false)
+  scan(true,starburn.back)
 }

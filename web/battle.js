@@ -1794,7 +1794,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   function describeControl(button){
     const rank=button.classList.contains('rankedSkill')?button.lastElementChild.textContent:''
     const finish=button.dataset.crystal
-    const description=[button.dataset.queueHint||button.dataset.blocked,button.dataset.manaHint,button.dataset.recastHint,finish,button.dataset.interrupt,button.dataset.precisionHint||button.dataset.timingHint,button.dataset.lastHit,button.dataset.towerRisk,button.dataset.approach,button.dataset.targetHint,button.dataset.terrainHint,button.dataset.echoHint,button.dataset.brandHint,button.dataset.chargeHint,button.dataset.dashHint,button.dataset.moonHint,button.dataset.blastHint,button.dataset.magmaHint,button.dataset.tremorHint,button.dataset.whirlHint,button.dataset.vaultHint,button.dataset.heartHint,button.dataset.searchHint,button.dataset.landingHint,rank,button.dataset.learning,button.dataset.smiteTarget,button.dataset.damage,button.dataset.smiteHint,button.dataset.aidHint].filter(Boolean).join(' · ')
+    const description=[button.dataset.queueHint||button.dataset.blocked,button.dataset.manaHint,button.dataset.recastHint,finish,button.dataset.interrupt,button.dataset.precisionHint||button.dataset.timingHint,button.dataset.lastHit,button.dataset.towerRisk,button.dataset.approach,button.dataset.targetHint,button.dataset.terrainHint,button.dataset.echoHint,button.dataset.brandHint,button.dataset.chargeHint,button.dataset.dashHint,button.dataset.moonHint,button.dataset.starHint,button.dataset.blastHint,button.dataset.magmaHint,button.dataset.tremorHint,button.dataset.whirlHint,button.dataset.vaultHint,button.dataset.heartHint,button.dataset.searchHint,button.dataset.landingHint,rank,button.dataset.learning,button.dataset.smiteTarget,button.dataset.damage,button.dataset.smiteHint,button.dataset.aidHint].filter(Boolean).join(' · ')
     if(description)button.setAttribute('aria-description',description)
     else button.removeAttribute('aria-description')
   }
@@ -2717,7 +2717,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       !recapOpen()&&(roamHover&&desktop()||taps.holding(roam)))
     const mouse=desktop()
     showOpening(mouse)
-    const {healing,healingAim,smiteAim,smiteIdle,timing,finish:finisherGuide,shotHint,echoHint,brandHint,strikeGuide,dashHint,moonHint,blastButton,blastHint,magmaHint,tremorHint,tremorFlash,whirlHint,whirlFlash,leapHint,vaultHint,heartHint,searchHint,nextSearch,pursuit:walkPlan,flashGuide}=view.render(undefined,previews=>updateAttackHints(steps,acc,previews))
+    const {healing,healingAim,smiteAim,smiteIdle,timing,finish:finisherGuide,shotHint,echoHint,brandHint,strikeGuide,dashHint,moonHint,starHint,blastButton,blastHint,magmaHint,tremorHint,tremorFlash,whirlHint,whirlFlash,leapHint,vaultHint,heartHint,searchHint,nextSearch,pursuit:walkPlan,flashGuide}=view.render(undefined,previews=>updateAttackHints(steps,acc,previews))
     describeApproach(walkPlan)
     if(flashGuide){
       const hint=flashGuide.labels.join(' · ')
@@ -2784,6 +2784,11 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       if(moonHint)skills[0].dataset.moonHint=moonHint
       else delete skills[0].dataset.moonHint
       describeControl(skills[0])
+    }
+    if(pick.id===538&&skills[2].dataset.starHint!==starHint){
+      if(starHint)skills[2].dataset.starHint=starHint
+      else delete skills[2].dataset.starHint
+      describeControl(skills[2])
     }
     const dashButton=pick.id===105||pick.id===537?skills[0]:pick.id===193||pick.id===167||pick.id===538?skills[1]:null
     if(dashButton&&dashButton.dataset.dashHint!==dashHint){

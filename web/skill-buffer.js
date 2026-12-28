@@ -135,7 +135,7 @@ export function castOrigin(u,i,t){
   const next=impactTime(t,0)
   if(i<3&&u.hero.id===105&&u.sweepDash&&u.sweepDash.life===u.life&&
     u.sweepDash.action===u.action&&!(u.stun>next))return u.sweepDash.to
-  if(i<2&&u.hero.id===538){
+  if(u.hero.id===538&&(i<2||i===2&&!u.star)){
     if(u.star?.returnAt>t)return u.star.origin
     const d=u.sweepDash
     if(d&&d.life===u.life&&d.action===u.action&&!(u.stun>next))return d.to

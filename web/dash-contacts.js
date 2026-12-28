@@ -12,7 +12,7 @@ import {cloudFrames} from './ying.js'
 import {moonslash} from './ying-timing.js'
 import {defenseMotion} from './homing-arrival.js'
 import {controlDuration} from './boots.js'
-import {starPass,starburn,starLaunch} from './starburn.js'
+import {starScans,starLaunch} from './starburn.js'
 import {ramPower} from './lian-po.js'
 import {thunderFrames} from './devara.js'
 
@@ -95,29 +95,13 @@ export function starPaths(g,u,h,include,position){
   if(!s?.hit||!u.hp||u.team===h.team||u.retired||s.life!==u.life||
      g.concealed(u,h.team)||!inSight(g,u,h.team,h))return
   const track=spearMotion(g,h,position)
-  const step=age=>Math.max(1,Math.ceil((s.start+age-g.time)*tickRate-1e-8))
-  function frame(n,origin,area){
-    const at=advanceTime(g.time,n/tickRate)
-    return {at,n,point:s.preview(s,at),origin,v:s.dir,...area}
-  }
-  function warn(frames,name,stun){
-    if(!frames.length)return
+  starScans(g.time,s,(frames,name,stun,seen)=>{
+    if(seen?.has(h))return
     const path={u,source:s,star:true,spear:true,slot:2,frames,name,stun,launch:stun?starLaunch:0,
       power:stun?s.main:s.main/2}
     if(track)track(path)
     include(path)
-  }
-  function scan(returning,age){
-    // The return clears the outward pass's seen set on launch.
-    if((!returning||s.returning)&&s.seen.has(h))return
-    const area=starPass(s,returning),frames=[]
-    for(let n=step(age),end=step(age+starburn.active);n<end;n++)frames.push(frame(n,s.origin,area))
-    warn(frames,returning?'Return':'Starburn',true)
-  }
-  if(!s.returning)scan(false,starburn.windup)
-  for(let j=s.stabs;j<starburn.stabs.length;j++)
-    warn([frame(step(starburn.stabs[j]),s.tip,starburn.stab)],'Stab',false)
-  scan(true,starburn.back)
+  })
 }
 
 // Advance a private cursor from the last scanned point. After landing,

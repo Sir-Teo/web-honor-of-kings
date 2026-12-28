@@ -1,10 +1,9 @@
 import {shape} from './aim.js'
+import {yingDamage} from './ying-damage.js'
 import {skillDelay} from './skill-buffer.js'
 import {queuedHeading,yingOrigin} from './dash.js'
 import {moonslash} from './ying-timing.js'
 import {tapMoon} from './moon-assist.js'
-import {curtainReady} from './weapons.js'
-import {sanctuaryReady} from './sanctuary.js'
 import {activeCloud,cloudHit,slowPath} from './cloud-aim.js'
 import {spearDamage,cloudFrames} from './ying.js'
 import {coversStrike,strikeRange} from './strike-shapes.js'
@@ -13,7 +12,6 @@ import {projectSequence} from './team-aid.js'
 import {farmHits} from './counter-contacts.js'
 import {sweepTargets} from './sweep-aim.js'
 import {controlDuration} from './boots.js'
-import {shieldTotal} from './kits.js'
 
 // Every cut has its own opening, closing time and victims. Reading
 // the live jobs preserves a late entry after the first cut has landed.
@@ -102,27 +100,10 @@ function predict(g,plan,frames,v,points,track){
       airborne={point,until:at+moonslash.launch*controlDuration(v,at)}
     }
   }
-  // Price only Moonslash in the label. The health bar also includes
-  // any pending dash damage and shield spending ahead of each cut.
-  const strikes=events?.filter(e=>e.hit.slot===0&&e.blocked!=='Recall')
-  if(!strikes?.length)return
-  const landed=strikes.filter(e=>!e.blocked)
-  const first=strikes[0],last=events.filter(e=>e.hp!=null).at(-1)
-  let remaining=last?.hp??v.hp
-  const loss=landed.reduce((s,e)=>s+e.hpLoss,0)
-  const shield=landed.reduce((s,e)=>s+e.damage-e.hpLoss,0)
-  const spent=events.reduce((s,e)=>e.blocked?s:s+Math.max(0,e.damage-e.hpLoss),0)
-  const absorbed=Math.min(shieldTotal(v,g.time),spent)
-  let outcome
-  if(!landed.length)outcome=first.blocked
-  else if(guard)outcome='Guarded'
-  else if(!remaining){
-    if(v.hero&&curtainReady(v,last.hit.at)){remaining=1;outcome='Destiny'}
-    else outcome=v.hero&&sanctuaryReady(v,last.hit.at)?'Revive':'KO'
-  }else outcome=loss?'−'+Math.round(loss)+' HP':shield>0?'Shielded':'Immune'
-  const label=(launch?'Launch · ':'')+outcome
-  return {target:v,point:first.hit.point,at:first.hit.at,label,outcome,launch,remaining,absorbed,count:landed.length,
-    blocked:first.blocked,color:!remaining?'#ffab98':launch?'#ffda72':'#9ffff7',events:strikes}
+  const result=yingDamage(g,v,events,0,guard)
+  if(!result)return
+  const label=(launch?'Launch · ':'')+result.outcome
+  return {...result,target:v,label,launch,color:!result.remaining?'#ffab98':launch?'#ffda72':'#9ffff7'}
 }
 
 export function moonGuide(g,hidden){
