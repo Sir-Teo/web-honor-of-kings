@@ -882,7 +882,9 @@ Cai Yan’s **Earworm** can hit a unit up to 11 units away. **Bounce risk** coun
 
 **Earworm locked** counts down to impact. Once chosen, the note follows you even if you Flash beyond the 6-unit selection range. **Still targeted** warns that it can reach your landing. **Repeat locked** marks a second hit with a quarter of the usual damage and stun duration.
 
-**Fan ×2** warns that Xiao Qiao’s Blossoming Fan can hit you on both passes. The timer counts down to the next hit. **Fan out** and **Fan return** identify a single incoming pass. The return path updates as Xiao Qiao moves and disappears if you lose sight of her. Follow the chevrons to avoid one or both hits.
+**Fan ×2** warns that Xiao Qiao’s Blossoming Fan can hit you on both passes. The timer counts down to the next hit. **Fan out** and **Fan return** identify a single incoming pass. The return path updates as Xiao Qiao moves and disappears if you lose sight of her. A dotted line ends at your expected position when the fan hits. **Entering** means your current direction takes you into a pass that would miss you standing still. Release the stick or turn to check a different path. Teal chevrons suggest how to dodge both hits. Amber chevrons help you avoid one.
+
+The warning checks your movement before each sweep, even with **Lead moving targets** off. It accounts for speed changes after the first hit and for an interrupted Nimbus ride. Aim Flash to compare your route with the landing spot. **Clears fan** means the landing avoids a hit you would otherwise take. Xiao Qiao can still redirect the return by moving.
 
 **Meteor 1/4** means Xiao Qiao’s first meteor is falling toward you. The red ring and timer count down to the hit. Leaving the circle can stop future selections, but the falling meteor follows you. To practice blocking it, play Wukong against Xiao Qiao, open **Practice → Enemy cast** and select **Meteor Storm**. Tap **Protective Shroud** when it reads **Block**. A successful block keeps the next meteor at **1/4**.
 

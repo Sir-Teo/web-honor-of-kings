@@ -15,7 +15,8 @@ import {strafePower} from './luban.js'
 import {shotContact,exposedToShot} from './shot-danger.js'
 import {impactTime} from './match-clock.js'
 import {magicSkill} from './strikes.js'
-import {fanTrace} from './fan-contacts.js'
+import {fanDefenseMotion} from './fan-motion.js'
+import {fanTrace,fanPath} from './fan-contacts.js'
 import {meteorContact} from './meteor-contacts.js'
 import {boltCount,boltDelay,nextBolt,echoLanding,inLanding} from './millennium-echo.js'
 import {waveContact,echoContact} from './thunder-contacts.js'
@@ -240,7 +241,8 @@ export function skillThreats(g,h,add,groundAt){
   if(hasFan)for(let i=0;i<heroes.length;i++){
     const u=heroes[i],f=u.fan
     if(f?.x==null||!visible(f,u))continue
-    const path=fanTrace(g,u,f,hidden.has,u,horizon)
+    const motion=fanDefenseMotion(g,fanPath(t,u,f),h,groundAt)
+    const path=fanTrace(g,u,f,hidden.has,u,horizon,motion)
     const entry=path.contacts.get(h)
     if(entry)for(const item of entry.hits)add(item)
   }

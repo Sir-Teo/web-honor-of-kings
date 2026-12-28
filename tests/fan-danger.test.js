@@ -5,6 +5,9 @@ import {heroes} from '../web/heroes.js'
 import {fanAim,fanTrace} from '../web/fan-contacts.js'
 import {flashLanding} from '../web/common.js'
 import {fanDanger} from '../web/fan-danger.js'
+import {flashThreat} from '../web/flash-danger.js'
+import {shroudThreat} from '../web/defensive-skills.js'
+import {rideNimbus} from '../web/wukong.js'
 import {fanStep,steerFan} from '../web/fan-steering.js'
 import {fanForecast,fanCaption} from '../web/shot-forecast.js'
 import {combatAim} from '../web/bot-combat.js'
@@ -365,4 +368,111 @@ test('a soldier defeated on the way out cannot spend falloff again on the return
     close(h.max-h.hp,expected.hpLoss)
     if(mode==='defeated')assert.equal(m.hp,0)
   }
+})
+
+// A defender has live stick input even with offensive Lead disabled.
+function defending(distance,side=0){
+  const g=new Match(hero(167),{autoAttack:false,arcana:{},leadAim:false},null,heroes,null,'Standard',null,hero(106))
+  const [h,u]=g.heroes
+  Object.assign(u,{x:45,y:50,revealed:20,nextShop:20})
+  Object.assign(h,{x:45+distance,y:50+side,hp:9000,max:9000,revealed:20,nextShop:20,common:'flash'})
+  g.bot=g.defend=()=>{}
+  g.wave=Infinity
+  assert.ok(g.cast(u,0,{x:1,y:0,distance}))
+  for(let n=0;n<8;n++)g.tick(1/30)
+  const f=u.fan
+  function resolve(){
+    const times=[]
+    while(u.fan&&g.time<3){
+      const before=f.hits
+      g.tick(1/30)
+      for(let n=before;n<f.hits;n++)times.push(Math.round(g.time*30))
+    }
+    assert.ok(!u.fan)
+    return times
+  }
+  return {g,h,u,f,resolve}
+}
+
+test('steering changes both incoming fan passes and Shroud before the next tick',()=>{
+  const {g,h,u,f,resolve}=defending(8,2.5)
+  const seed=g.seed
+  const toward={x:0,y:-1},away={x:0,y:1}
+  g.input.move=toward
+  const danger=fanDanger(g,h)
+  assert.deepEqual(ticks(danger.hits),[24,34])
+  assert.ok(danger.entering&&!danger.exit)
+  assert.ok(danger.hits[0].point.y<h.y)
+  assert.deepEqual(ticks(incomingHits(g,h)),[24,34])
+  assert.equal(shroudThreat(g,h).at,24/30)
+  g.input.move=away
+  assert.ok(!fanDanger(g,h)&&!incomingHits(g,h)&&!shroudThreat(g,h))
+  g.input.move=toward
+  g.botPlayer=true
+  assert.ok(!fanDanger(g,h)&&!incomingHits(g,h))
+  g.botPlayer=false
+  u.hiddenUntil=10
+  u.revealed=0
+  assert.deepEqual(ticks(fanDanger(g,h).hits),[24])
+  assert.ok(!incomingHits(g,h))
+  u.revealed=20
+  assert.equal(g.seed,seed)
+  assert.equal(h.y,52.5)
+  assert.equal(f.seen.size,0)
+  assert.deepEqual(resolve(),[24,34])
+})
+
+test('fan Flash cues compare the held course to a fixed landing',()=>{
+  const {g,h,resolve}=defending(8,2.5)
+  const toward={x:0,y:-1},away={x:0,y:1}
+  const safe=flashLanding(h,away),inside=flashLanding(h,toward)
+  g.input.move=toward
+  assert.deepEqual(flashThreat(g,safe),{label:'Clears fan',at:24/30,clear:true})
+  g.input.move=away
+  assert.ok(!flashThreat(g,safe))
+  const risk=flashThreat(g,inside)
+  assert.equal(risk.label,'In fan path')
+  assert.equal(risk.at,24/30)
+  g.input.move={x:0,y:0}
+  assert.ok(g.useCommon(h,toward))
+  assert.deepEqual(resolve(),[24,34])
+})
+
+test('a moving target can take both sweeps at the tip, but a single Shroud blocks that turn',()=>{
+  for(const block of [false,true]){
+    const {g,h,resolve}=defending(11.75)
+    g.input.move={x:-1,y:0}
+    if(block)h.shroud=1.25
+    const expected=block?[]:[33,33]
+    assert.deepEqual(ticks(fanDanger(g,h)?.hits||[]),expected)
+    assert.deepEqual(resolve(),expected)
+  }
+})
+
+test('walked fan contacts follow timed movement, combat speed and protection through the return',()=>{
+  for(const [state,expected] of [[{},[16,36]],[{sprintUntil:1.4},[18,33]],[{boots:1426},[17,35]],
+    [{stun:.65},[14,38]],[{slow:.55,slowUntil:.77},[15,36]],[{invulnerable:.8},[36]],[{untargetableUntil:.8},[24,36]]]){
+    const {g,h,resolve}=defending(4)
+    Object.assign(h,state)
+    g.input.move={x:1,y:0}
+    const danger=fanDanger(g,h)
+    assert.deepEqual(ticks(danger.hits),expected)
+    if(danger.exit)assert.equal(danger.exit.partial,danger.exit.hits>0)
+    assert.deepEqual(ticks(incomingHits(g,h)||[]),expected.filter(n=>n<=35))
+    assert.deepEqual(resolve(),expected)
+  }
+})
+
+test('a fan hit interrupts Nimbus before the return without moving the real rider during preview',()=>{
+  const {g,h,resolve}=defending(10)
+  h.recall=g.time+7
+  assert.ok(rideNimbus(h,g.time))
+  const safe={...h.nimbus.safe}
+  const danger=fanDanger(g,h)
+  assert.deepEqual(ticks(danger.hits),[29,33])
+  assert.ok(!danger.exit)
+  assert.deepEqual(ticks(incomingHits(g,h)),[29,33])
+  assert.deepEqual(h.nimbus.safe,safe)
+  assert.deepEqual(resolve(),[29,33])
+  assert.ok(!h.nimbus)
 })

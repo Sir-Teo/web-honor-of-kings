@@ -1411,6 +1411,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const changed=move.x!==defenseCache.mx||move.y!==defenseCache.my||attack!==defenseCache.attack||flick!==defenseCache.flick
       if(active&&warn&&(changed||aiming||defenseCache.aiming))defenseCache.tower=towerDanger(game,flashPoint,leap)
       if(active&&warn&&changed){
+        if(hasFan)defenseCache.fan=fanDanger(game,player)
         if(hasYu)defenseCache.vault=vaultWarning(game)
         if(game.rockets.length||game.sunArrows.length)defenseCache.shot=shotWarning(game)
         if(game.warnings.length)defenseCache.ground=groundWarning(game,flashPoint)
@@ -1633,9 +1634,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       if(danger){
         const {hits,exit}=danger
         drawFanGuide(hits.map(hit=>hit.leg),true)
+        if(hits[0].point&&!aimingFlash)drawStride(ctx,screen,s,player,hits[0].point,false)
         exitMarker??=drawExitMarker(px,py,exit)
         const name=hits.length>1?'Fan ×2':hits[0].leg.back?'Fan return':'Fan out'
-        labels.push(name+' · '+impactCountdown(hits[0].at,game.time))
+        labels.push(name+(danger.entering?' · Entering':'')+' · '+impactCountdown(hits[0].at,game.time))
       }
     }
     if(fire){

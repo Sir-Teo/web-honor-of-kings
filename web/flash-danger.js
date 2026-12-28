@@ -13,7 +13,8 @@ import {blastProtected,flashTooLate} from './blast-danger.js'
 import {spellLanding} from './ground-danger.js'
 import {inSight} from './vision.js'
 import {impactCountdown,impactTime} from './match-clock.js'
-import {fanPath,fanArrival} from './fan-contacts.js'
+import {fanRisk} from './fan-danger.js'
+import {fanPath} from './fan-contacts.js'
 import {beamHits,beamGap,pulsesLeft,pulseAt} from './beam.js'
 import {whirlContacts} from './whirl-contacts.js'
 import {spinFrames,spinPower,visibleSpin,exposedToSpin,physicalSpinFrames,spinExposure} from './spin-contacts.js'
@@ -87,8 +88,8 @@ function movingSpells(g,h,point,consider){
       // A hidden thrower gives away no return direction. Both positions
       // keep the real hero's visit history on the current pass.
       const legs=fanPath(t,u,fan,g.concealed(u,h.team)?null:u)
-      const first=p=>barrageHits(h,legs.map(l=>fanArrival(t,l,h,p)?.at).filter(at=>at!=null)).first
-      compare('fan','In fan path',first(h),first(point))
+      const first=p=>fanRisk(g,legs,h,p)[0]?.at
+      compare('fan','In fan path',first(),first(point))
     }
     if(u.beam>t&&!g.concealed(u,h.team)&&inSight(g,u,h.team,h)){
       const times=[]

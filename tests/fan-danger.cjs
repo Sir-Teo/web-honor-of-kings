@@ -1,9 +1,10 @@
 const assert=require('node:assert/strict')
 const launch=require('./launch-browser.cjs')
+const skillGesture=require('./skill-gesture.cjs')
 const sendTouch=require('./send-touch.cjs')
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
-async function check(browser,width,height,own=false){
+async function check(browser,width,height,own=false,steer=false){
   const touch=width<1000,canvas=width<600
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   p.setDefaultTimeout(10000)
@@ -15,6 +16,8 @@ async function check(browser,width,height,own=false){
     if(process.env.CAPTURE)await p.screenshot({path:'.work/fan-'+name+width+'.jpg'})
   }
   await p.addInitScript(canvas=>{
+    // Holding a cast through slow WebGL frames can open the skill info panel.
+    localStorage.setItem("hok.preferences",JSON.stringify({holdSkillInfo:false}))
     if(canvas){
       const get=HTMLCanvasElement.prototype.getContext
       HTMLCanvasElement.prototype.getContext=function(key,...args){
@@ -132,20 +135,43 @@ async function check(browser,width,height,own=false){
     await capture('flight')
     for(const part of ['exit','Fan ×2 · 0.4s'])assert.ok(flight.includes(part),flight.join(', '))
     await p.waitForSelector('.spell.s0[data-block]')
-    if(touch){
-      await press('.spell.s0')
-      const guarded=await step(1)
-      assert.ok(guarded.some(x=>x.startsWith('Fan return · ')),guarded.join(', '))
-      await step(9)
+    if(steer){
+      // One pass still connects, but the held direction clears the
+      // return. Reverse between ticks to walk back into the danger box.
+      const stick=touch&&await skillGesture(p,p.locator('#stick'),true)
+      if(touch){await stick.down();await stick.move(30,30)}
+      else{await p.keyboard.down('d');await p.keyboard.down('s')}
+      const out=await step(0)
+      assert.ok(out.includes('Fan out · 0.4s'),out.join(', '))
+      assert.deepEqual(await step(17),[])
+      if(touch)await stick.move(-30,-30)
+      else{
+        await p.keyboard.up('d');await p.keyboard.up('s')
+        await p.keyboard.down('a');await p.keyboard.down('w')
+      }
+      const crossing=await step(0)
+      await capture('crossing')
+      assert.ok(crossing.includes('Fan return · Entering · 0.5s'),crossing.join(', '))
+      assert.ok(!crossing.includes('exit'))
+      if(touch)await stick.up()
+      else{await p.keyboard.up('a');await p.keyboard.up('w')}
+      assert.deepEqual(await step(0),[])
     }else{
-      const hit=await step(9)
-      assert.ok(hit.includes('Fan ×2 · 0.03s'),hit.join(', '))
-      await step(1)
+      if(touch){
+        await press('.spell.s0')
+        const guarded=await step(1)
+        assert.ok(guarded.some(x=>x.startsWith('Fan return · ')),guarded.join(', '))
+        await step(9)
+      }else{
+        const hit=await step(9)
+        assert.ok(hit.includes('Fan ×2 · 0.03s'),hit.join(', '))
+        await step(1)
+      }
+      const back=await step(3)
+      await capture('back')
+      assert.ok(back.includes('Fan return · 0.7s'),back.join(', '))
+      assert.deepEqual(await step(19),[])
     }
-    const back=await step(3)
-    await capture('back')
-    assert.ok(back.includes('Fan return · 0.7s'),back.join(', '))
-    assert.deepEqual(await step(19),[])
   }
   assert.deepEqual(errors,[])
   console.log(width,height,pick,canvas?'Canvas':'3D')
@@ -154,6 +180,6 @@ async function check(browser,width,height,own=false){
 ;(async()=>{
   const browser=await launch()
   try{
-    for(const size of [[1280,720],[568,320],[390,844],[390,844,true],[844,390,true],[1280,720,true]])await check(browser,...size)
+    for(const size of [[740,320,false,true],[1280,720,false,true],[1280,720],[568,320],[390,844],[390,844,true],[844,390,true],[1280,720,true]])await check(browser,...size)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

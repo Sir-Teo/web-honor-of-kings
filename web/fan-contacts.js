@@ -45,18 +45,22 @@ export function fanArrival(t,leg,e,point=e){
   return {at,along,leg,target:e}
 }
 
+export function fanContact(t,leg,e,motion){
+  const points=motion?.paths.get(e)?.points
+  return points?movingFanArrival(leg,e,points,motion.sweeps[+leg.back]):fanArrival(t,leg,e)
+}
+
 // Use a private record per target. An immune or blocked contact still
 // consumes that leg, but does not reduce the power of subsequent hits.
 export function fanTrace(g,u,f,hidden,catcher=u,horizon=Infinity,motion){
-  const legs=fanPath(g.time,u,f,catcher),contacts=new Map()
+  const legs=motion?.legs??fanPath(g.time,u,f,catcher),contacts=new Map()
   let count=f.hits
   for(const leg of legs){
     if(leg.wait>horizon+1e-8)break
     const events=[]
     for(const e of g.units){
       if(!e.hp||e.team===u.team||e.kind==='base'||e.kind==='tower'||e.returning)continue
-      const points=motion?.paths.get(e)?.points
-      const contact=points?movingFanArrival(leg,e,points,motion.sweeps[+leg.back]):fanArrival(g.time,leg,e)
+      const contact=fanContact(g.time,leg,e,motion)
       if(!contact||contact.at>g.time+horizon+1e-8||hidden(e))continue
       events.push(contact)
     }

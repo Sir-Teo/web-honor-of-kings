@@ -1,3 +1,7 @@
+import {defenseMotion} from './homing-arrival.js'
+import {steeringPath} from './ground-steering.js'
+import {advanceNimbus,copyNimbus,endRecall} from './wukong.js'
+import {windBonus} from './boots.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {fanSpeed,fanFront} from './qiao-timing.js'
 import {stridePaths} from './stride.js'
@@ -7,13 +11,53 @@ import {dist} from './kits.js'
 // using only the distance left over after the outward sweep.
 export function fanMotion(g,u,legs,hidden){
   if(!g.settings.leadAim||!legs.length)return
-  const sweeps=[],steps=[]
+  const {sweeps,steps}=fanFrames(g,legs)
   let range=0
+  for(const leg of legs){
+    const tip={x:leg.x+leg.length*leg.dx,y:leg.y+leg.length*leg.dy}
+    range=Math.max(range,Math.max(dist(u,leg),dist(u,tip))+Math.hypot(leg.width,fanFront))
+  }
+  const paths=stridePaths(g,u,u,steps,range+1e-8,hidden)
+  if(paths)return {sweeps,paths:new Map(paths.map(p=>[p.e,p]))}
+}
+
+// A visible enemy fan uses the defender's own input, independent of Lead.
+// Sample before each walk, including the tick shared by both passes.
+export function fanDefenseMotion(g,legs,h,groundAt){
+  const walk=groundAt||(h.nimbus?steeringPath(g,h):defenseMotion(g,h))
+  if(!legs.length||!walk)return
+  const {sweeps,steps}=fanFrames(g,legs)
+  let points=steps.map(({at})=>walk(at))
+  // A damaging outward pass can interrupt Nimbus or remove rested speed
+  // before the return. A blocked pass leaves the original path intact.
+  if(!groundAt&&legs.length===2&&(h.nimbus||combatSpeedChanges(h,g.time))){
+    const hit=movingFanArrival(legs[0],h,points,sweeps[0])
+    if(hit&&!(h.invulnerable>hit.at||h.shroud>hit.at||h.teleportGuards||g.practice?.guard.has(h))){
+      if(h.nimbus){
+        const rider={x:h.x,y:h.y}
+        copyNimbus(rider,h)
+        const n=Math.round((hit.at-g.time)*tickRate)
+        for(let i=0;i<n-1;i++)advanceNimbus(rider,steps[i].at)
+        endRecall(rider)
+        points.fill({x:rider.x,y:rider.y},n)
+      }else{
+        const fighting=defenseMotion(g,h,hit.at)
+        points=steps.map(({at})=>fighting(at))
+      }
+    }
+  }
+  return {legs,sweeps,paths:new Map([[h,{points}]])}
+}
+
+export function combatSpeedChanges(h,t){
+  return h.sprintUntil>t||windBonus(h)||h.hero.id===193
+}
+
+export function fanFrames(g,legs){
+  const sweeps=[],steps=[]
   for(const leg of legs){
     const end=leg.wait+leg.length/fanSpeed
     const last=Math.max(1,Math.ceil(end*tickRate-1e-8))
-    const tip={x:leg.x+leg.length*leg.dx,y:leg.y+leg.length*leg.dy}
-    range=Math.max(range,Math.max(dist(u,leg),dist(u,tip))+Math.hypot(leg.width,fanFront))
     for(let n=steps.length+1;n<=last;n++)steps.push({n,at:advanceTime(g.time,n/tickRate)})
     const frames=sweeps[+leg.back]=[]
     let before=0
@@ -24,8 +68,7 @@ export function fanMotion(g,u,legs,hidden){
       before=d
     }
   }
-  const paths=stridePaths(g,u,u,steps,range+1e-8,hidden)
-  if(paths)return {sweeps,paths:new Map(paths.map(p=>[p.e,p]))}
+  return {sweeps,steps}
 }
 
 export function movingFanArrival(leg,e,points,frames){
