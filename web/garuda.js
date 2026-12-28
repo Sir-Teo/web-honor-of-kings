@@ -12,7 +12,7 @@ import {refreshGear} from './equipment.js'
 import {disable} from './rewards.js'
 export {flee} from './ground-motion.js'
 import {formationWarning,goldSchedule,formationFade,goldRecovery,blessingRecovery,
-  volleyTime,volleyCount,volleyRelease,volleyDue,volleyAngle,volleyRecovery,forwardArrow,radialArrow,arrowWindow,
+  volleyTime,volleyCount,volleyRelease,volleyDue,volleyDirection,volleyRecovery,forwardArrow,radialArrow,arrowWindow,
   scatterRecovery,scatterWaves,scatterInterval,scatterStart,scatterWave} from './garuda-motion.js'
 import {contactOrder} from './projectiles.js'
 import {targetable} from './targeting.js'
@@ -159,10 +159,17 @@ export function castGaruda(g,u,i,{start,v,range,shift,hit,shield,color}){
   const strike=e=>hit(e,1,0,0,false,damage)
   volley.fire=(direction,release,scatter=false)=>{
     volley.left--
-    const {distance,forward}=scatter?radialArrow:forwardArrow
-    g.feathers.push({x:u.x+forward*direction.x,y:u.y+forward*direction.y,u,life:u.life,
-      v:direction,left:distance,release,strike,damage,scatter})
+    const arrow=volleyArrow(u,u,direction,release,scatter)
+    arrow.volleyStart=t
+    arrow.strike=strike
+    arrow.damage=damage
+    g.feathers.push(arrow)
   }
+}
+
+export function volleyArrow(u,origin,v,release,scatter=false){
+  const {distance,forward}=scatter?radialArrow:forwardArrow
+  return {x:origin.x+forward*v.x,y:origin.y+forward*v.y,u,life:u.life,v,left:distance,release,scatter}
 }
 
 function fireVolley(u,t){
@@ -170,10 +177,9 @@ function fireVolley(u,t){
   if(!u.hp||u.life!==volley.life){u.volley=null;return}
   const due=volleyDue(t-volley.start)
   for(let j=volleyCount-volley.left;j<due;j++){
-    const angle=volleyAngle(j),c=Math.cos(angle),s=Math.sin(angle)
     // Clamp sub-nanosecond rounding at tick boundaries. A shot emitted
     // now must also be visible to the recorder on the same tick.
-    volley.fire({x:v.x*c-v.y*s,y:v.y*c+v.x*s},Math.min(t,volley.start+volleyRelease(j)))
+    volley.fire(volleyDirection(v,j),Math.min(t,volley.start+volleyRelease(j)))
   }
   if(t+1e-9>=volley.end){
     u.wingFinish=volley.end
@@ -215,6 +221,16 @@ export function featherFrame(g,p,elapsed,hidden){
   fly(p,e?(e.x-p.x)*p.v.x+(e.y-p.y)*p.v.y:step)
 }
 
+// Release can fall between two ticks. Both the forecast and the live
+// projectile sweep only the fraction of that first step spent in flight.
+export function advanceArrow(g,p,dt){
+  const arrow=p.scatter?radialArrow:forwardArrow
+  const step=Math.min(p.left,arrow.speed*Math.max(0,Math.min(dt,g.time-p.release)))
+  const e=firstFeather(g,p,step)
+  fly(p,e?(e.x-p.x)*p.v.x+(e.y-p.y)*p.v.y:step)
+  return e
+}
+
 const flashUntil=new WeakMap()
 export function advanceFeathers(g,dt){
   for(const u of g.heroes)if(u.volley)fireVolley(u,g.time)
@@ -225,9 +241,7 @@ export function advanceFeathers(g,dt){
     if(p.release>g.time+1e-8)return true
     if(!p.seen){
       const arrow=p.scatter?radialArrow:forwardArrow
-      const step=Math.min(p.left,arrow.speed*Math.max(0,Math.min(dt,g.time-p.release)))
-      const e=firstFeather(g,p,step)
-      fly(p,e?(e.x-p.x)*p.v.x+(e.y-p.y)*p.v.y:step)
+      const e=advanceArrow(g,p,dt)
       if(!e&&p.left>1e-7)return true
       // Darts can converge at point-blank range. Resolve every hit but
       // keep only one active flash per target to prevent whiteout.

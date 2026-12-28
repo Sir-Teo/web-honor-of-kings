@@ -5,16 +5,16 @@ const webgl=process.env.WEBGL==='1'
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
 async function check(browser,width,height,name){
-  const blessing=name==='blessing',hammer=name==='hammer',slam=name==='slam',grenade=name==='grenade',wind=name==='breeze',gold=name==='arrows'
-  const skill=hammer?'.spell.s2':grenade||gold?'.spell.s0':'.spell.s1'
-  const title=blessing?'Blessing':hammer?'Hammer':slam?'Slam':gold?'Arrows':wind?'Breeze':grenade?'Grenade':'Afterglow'
+  const volley=name==='volley',blessing=name==='blessing',hammer=name==='hammer',slam=name==='slam',grenade=name==='grenade',wind=name==='breeze',gold=name==='arrows'
+  const skill=hammer||volley?'.spell.s2':grenade||gold?'.spell.s0':'.spell.s1'
+  const title=volley?'Volley':blessing?'Blessing':hammer?'Hammer':slam?'Slam':gold?'Arrows':wind?'Breeze':grenade?'Grenade':'Afterglow'
   const touch=width<1000
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
   p.setDefaultTimeout(webgl?55000:18000)
   p.on('pageerror',e=>errors.push(e.message))
   p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
-  await p.addInitScript(([webgl,blessing])=>{
+  await p.addInitScript(([webgl,blessing,volley])=>{
     if(!webgl){
       const get=HTMLCanvasElement.prototype.getContext
       HTMLCanvasElement.prototype.getContext=function(name,...args){
@@ -24,12 +24,12 @@ async function check(browser,width,height,name){
     const c=CanvasRenderingContext2D.prototype,{fillText}=c
     window.labels=[]
     c.fillText=function(text,x,y,...args){
-      if(blessing?/^(−\d+ HP|\d+ shield)$/.test(text):/^(Center|Rim|Reveal|Launch|Pulse|(?:.+ · )?(?:Edge|Inner)) · /.test(text)){
+      if(volley?/^\d+ hits? · /.test(text):blessing?/^(−\d+ HP|\d+ shield)$/.test(text):/^(Center|Rim|Reveal|Launch|Pulse|(?:.+ · )?(?:Edge|Inner)) · /.test(text)){
         labels.push({text,x,y,color:this.fillStyle,half:this.measureText(text).width/2+5})
       }
       return fillText.call(this,text,x,y,...args)
     }
-  },[webgl,blessing])
+  },[webgl,blessing,volley])
   // Detect only forecast shading. Damage after impact uses the same
   // sprite at full opacity and should not count as another preview.
   await p.addInitScript(([sx,sy])=>{
@@ -63,7 +63,7 @@ async function check(browser,width,height,name){
   await press('[name=holdSkillInfo]')
   await press('.settings .gold')
   await press('#solo')
-  const hero=slam||hammer?'Wuyan':gold||blessing?'Garuda':wind?'Xiao Qiao':grenade?'Luban No.7':'Hou Yi'
+  const hero=slam||hammer?'Wuyan':gold||blessing||volley?'Garuda':wind?'Xiao Qiao':grenade?'Luban No.7':'Hou Yi'
   await press('.roster button:has-text("'+hero+'")')
   await press('#practice')
   await press('.opponents [value="166"]')
@@ -73,7 +73,7 @@ async function check(browser,width,height,name){
   await press('#training')
   await press('.practiceSpeed [aria-keyshortcuts="1"]')
   await press('[data-targets]')
-  await press(hammer||blessing?'[data-formation=line]':'[data-formation=pair]')
+  await press(hammer||blessing||volley?'[data-formation=line]':'[data-formation=pair]')
   await p.waitForSelector('#practiceStep:visible')
   const dash=async()=>{
     const gesture=await skillGesture(p,p.locator('.spell.s0'),touch)
@@ -85,12 +85,7 @@ async function check(browser,width,height,name){
   const drag=await skillGesture(p,p.locator(skill),touch)
   await drag.down()
   const held=await sample(0)
-  if(blessing){
-    assert.equal(held.bars,1)
-    assert.match(held.hint,/\d+ shield for 3s · Arthur · −\d+ HP/)
-    assert.equal(held.marks.length,2,JSON.stringify(held))
-    const [a,b]=held.marks
-    assert.ok(Math.abs(a.x-b.x)>=a.half+b.half||Math.abs(a.y-b.y)>=18)
+  if(blessing||volley){
     const controls=await p.evaluate(()=>[...document.querySelectorAll('#portraits button,#combat button,#stick,#mini')]
       .map(el=>el.getBoundingClientRect().toJSON()).filter(b=>b.width))
     for(const {x,y,half,text} of held.marks){
@@ -98,6 +93,45 @@ async function check(browser,width,height,name){
       assert.ok(x>=half&&x+half<=width&&y>9&&y+9<height)
       assert.ok(!controls.some(b=>x-half<b.right&&x+half>b.left&&y-9<b.bottom&&y+9>b.top))
     }
+  }
+  if(volley){
+    assert.equal(held.bars,1)
+    assert.equal(held.marks.length,1)
+    assert.match(held.hint,/Next 15 arrows · Arthur · 15 hits · −\d+ HP/)
+    await snap('held')
+    await drag.move(43)
+    const away=await sample(0)
+    assert.match(away.hint,/Next 15 arrows · 0 hits/)
+    assert.deepEqual(away.marks,[])
+    assert.equal(away.bars,0)
+    await drag.move(0)
+    assert.equal((await sample(0)).hint,held.hint)
+    await drag.up()
+    const launch=await sample(28)
+    assert.equal(launch.bars,1)
+    assert.equal(launch.marks[0].text,held.marks[0].text)
+    const live=await sample(21)
+    assert.equal(parseInt(live.dps),Number(held.hint.match(/−(\d+) HP/)[1]))
+    assert.match(live.hint,/Burst · 74 arrows · Next 15 arrows/)
+    await snap('live')
+    const burst=await skillGesture(p,p.locator(skill),touch)
+    await burst.down()
+    const recast=await sample(0)
+    assert.doesNotMatch(recast.hint,/Next 15 arrows/)
+    assert.deepEqual(recast.marks,[])
+    await burst.up()
+    assert.equal((await sample(1)).bars,0)
+    assert.deepEqual(errors,[])
+    console.log(width,height,webgl?'WebGL':'Canvas',held.hint,live.dps)
+    await p.close()
+    return
+  }
+  if(blessing){
+    assert.equal(held.bars,1)
+    assert.match(held.hint,/\d+ shield for 3s · Arthur · −\d+ HP/)
+    assert.equal(held.marks.length,2,JSON.stringify(held))
+    const [a,b]=held.marks
+    assert.ok(Math.abs(a.x-b.x)>=a.half+b.half||Math.abs(a.y-b.y)>=18)
     await snap('held')
     await drag.up()
     const hit=await sample(1)

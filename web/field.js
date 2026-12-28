@@ -24,6 +24,7 @@ import {pursuitGuide,drawPursuit} from './pursuit-guide.js'
 import {awakened,boltInterval,boltRange} from './awakening.js'
 import {dashDanger,drawDashWarning} from './dash-danger.js'
 import {drawVolley} from './volley-danger.js'
+import {volleyGuide} from './volley-aim.js'
 import {piercingDanger} from './piercing-danger.js'
 import {markFlamePaths} from './flame-motion.js'
 import {flamePreview} from './flame-preview.js'
@@ -2449,7 +2450,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const strikeGuide=player.hero.id===166?chargeStrikeGuide(game,hidden):undefined
     const strikeTimer=player.hero.id===166?chargeStrikeTimer(game,hidden,strikeGuide):undefined
     const iceAim=!impact&&player.hero.id===152?iceGuide(game,hidden,blastPlan):undefined
-    const blastAim=!impact?mechAim??blastGuide(game,hidden,blastPlan,flashPoint):undefined
+    const blastAim=!impact?mechAim??volleyGuide(game,hidden)??blastGuide(game,hidden,blastPlan,flashPoint):undefined
     const spinAim=blastAim?.plan.spec===hurricaneHammer?blastAim:smashPlan?undefined:mechAim
     const ram=!impact&&player.hero.id===105?ramGuide(game,hidden):undefined
     const tremor=!impact&&player.hero.id===105?tremorGuide(game,hidden,jumpPlan,flashPoint):undefined

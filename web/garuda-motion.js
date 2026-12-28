@@ -28,7 +28,12 @@ export const volleyCount=90
 const volleyRate=volleyCount/volleyDuration
 export const volleyRelease=i=>readyTime+i/volleyRate
 export const volleyDue=age=>Math.min(volleyCount,Math.max(0,1+Math.floor((age-readyTime)*volleyRate+epsilon)))
-export const volleyAngle=i=>((i*7)%15-7)*.014
+export const volleyPattern=15
+export const volleyAngle=i=>((i*7)%volleyPattern-7)*.014
+export function volleyDirection(v,index){
+  const angle=volleyAngle(index),c=Math.cos(angle),s=Math.sin(angle)
+  return {x:v.x*c-v.y*s,y:v.y*c+v.x*s}
+}
 
 function projectile({speed,distance,width,depth,start,active,forward=0}){
   return {speed:speed/1000,distance:distance/1000,width:width/2000,depth:depth/2000,
