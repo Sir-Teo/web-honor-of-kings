@@ -6,6 +6,7 @@ import {shape} from '../web/aim.js'
 import {flamePreview} from '../web/flame-preview.js'
 import {brillianceForecast} from '../web/shot-forecast.js'
 import {requestSkill} from '../web/skill-buffer.js'
+import {placeTargets} from '../web/practice.js'
 
 const hero=id=>heroes.find(h=>h.id===id)
 const east={x:1,y:0,distance:6}
@@ -152,5 +153,104 @@ test('Visible runners crossing the beam match predicted impact ticks through a q
     step(92+wait)
     assert.deepEqual(actual,predicted)
     assert.ok(Math.abs(g.practice.combo.total-hpLoss)<1e-6)
+  }
+})
+
+test('Lead on tap covers the first pulse for both a runner and a sudden stop',()=>{
+  for(const stop of [false,true]){
+    const {g,u,v,step,times}=scene()
+    g.settings.portraits=true
+    g.practice.ai=true
+    g.bot=(e,dt)=>{if(e===v)g.walk(v,{x:0,y:-1},dt)}
+    step(6)
+    g.settings.leadAim=false
+    const direct=g.resolveCast(u,2).v
+    g.settings.leadAim=true
+    g.input.preview=direct
+    assert.deepEqual(times(),[])
+    const lead=g.resolveCast(u,2).v
+    assert.ok(lead.y<direct.y)
+    g.input.preview=lead
+    assert.deepEqual(times().map(tick),[15])
+    assert.ok(g.lockHero(v))
+    assert.deepEqual(g.resolveCast(u,2).v,lead)
+    assert.deepEqual(g.resolveCast(u,2,direct).v,direct)
+    const portrait=g.resolveCast(u,2,null,v).v
+    assert.equal(portrait.x,direct.x)
+    assert.equal(portrait.y,direct.y)
+    if(stop)g.bot=()=>{}
+    g.input.preview=null
+    assert.ok(g.cast(u,2))
+    step(9)
+    assert.equal(g.practice.combo.hits,1)
+  }
+})
+
+test('Lead on tap allows for an extra walk before a queued beam starts',()=>{
+  const {g,u,v,step,times}=scene()
+  g.practice.ai=true
+  g.bot=(e,dt)=>{if(e===v)g.walk(v,{x:0,y:-1},dt)}
+  step(6)
+  const immediate=g.resolveCast(u,2).v
+  u.silence=g.time+.4
+  g.input.preview=g.resolveCast(u,2).v
+  assert.ok(g.input.preview.y<immediate.y)
+  assert.equal(tick(times()[0]),27)
+  g.input.preview=null
+  assert.ok(requestSkill(g,2))
+  assert.ok(g.input.bufferedSkill)
+  step(21)
+  assert.equal(g.practice.combo.hits,1)
+})
+
+test('Group aim shares the opening beam with visible heroes and respects locks and manual aim',()=>{
+  const {g,u,v,step}=scene()
+  assert.ok(placeTargets(g,'pair'))
+  const other=g.heroes[2]
+  Object.assign(u,{x:49.5,y:50})
+  Object.assign(v,{x:55.5,y:50,hp:2000,revealed:5})
+  Object.assign(other,{x:56.5,y:51.6,revealed:5})
+  g.settings.target='weak'
+  g.settings.leadAim=false
+  const plain=g.resolveCast(u,2)
+  assert.equal(plain.target===v,true)
+  assert.equal(plain.v.y,0)
+  g.settings.groupAim=true
+  const together=g.resolveCast(u,2).v
+  assert.ok(together.y>0)
+  assert.equal(g.resolveCast(u,2,east).v.y,0)
+  assert.ok(g.lockHero(v))
+  assert.equal(g.resolveCast(u,2).v.y,0)
+  g.input.lock=null
+  const concealed=g.concealed.bind(g)
+  g.concealed=(e,...args)=>e===other||concealed(e,...args)
+  assert.equal(g.resolveCast(u,2).v.y,0)
+  g.concealed=concealed
+  other.invulnerable=1
+  assert.equal(g.resolveCast(u,2).v.y,0)
+  other.invulnerable=0
+  assert.ok(g.cast(u,2))
+  step(9)
+  assert.equal(g.practice.combo.hits,2)
+})
+
+test('A runner crossing behind Angela during a silence stays in the first pulse preview',()=>{
+  for(const angle of [14,15,16,17,18]){
+    const {g,u,v,step,times}=scene()
+    v.x=u.x+1
+    g.practice.ai=true
+    const theta=angle*Math.PI/16,walk={x:Math.cos(theta),y:Math.sin(theta)}
+    g.bot=(e,dt)=>{if(e===v)g.walk(v,walk,dt)}
+    step(6)
+    assert.ok(v.x>u.x)
+    u.silence=g.time+.4
+    g.input.preview=g.resolveCast(u,2).v
+    assert.ok(g.input.preview.x<0)
+    assert.equal(tick(times()[0]),27)
+    g.input.preview=null
+    assert.ok(requestSkill(g,2))
+    step(21)
+    assert.ok(v.x<u.x)
+    assert.equal(g.practice.combo.hits,1)
   }
 })

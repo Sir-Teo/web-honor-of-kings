@@ -3,7 +3,7 @@ const launch=require('./launch-browser.cjs')
 const skillGesture=require('./skill-gesture.cjs')
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
-async function check(browser,width,height,slot,flash=false){
+async function check(browser,width,height,slot,flash=false,runner=false){
   const touch=width<1000,canvas=width<600
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
@@ -52,7 +52,7 @@ async function check(browser,width,height,slot,flash=false){
   await press('#training')
   await press('.practiceSpeed [aria-keyshortcuts="1"]')
   await press('[data-targets]')
-  if(slot!==2)await press('[data-motion=strafe]')
+  if(slot!==2||runner)await press('[data-motion=strafe]')
   await press('[data-formation=solo]')
   await p.getByText('Solo target · Mid Lane',{exact:true}).waitFor()
   await p.waitForSelector('#practiceStep:visible')
@@ -76,12 +76,17 @@ async function check(browser,width,height,slot,flash=false){
   await down()
   await p.waitForFunction(()=>labels.length)
   const initial=await sample()
-  await capture(slot===2?'beam-aim-':'flame-lead-')
+  await capture(runner?'beam-lead-':slot===2?'beam-aim-':'flame-lead-')
   if(slot!==2)assert.ok(await p.evaluate(()=>window.guide))
   assert.equal(initial.length,1,JSON.stringify(initial))
   await checkLayout(initial)
   let text=initial[0].text
-  if(slot===2){
+  if(runner){
+    assert.match(text,/^1 hit · /)
+    await up()
+    await step(9)
+    assert.deepEqual(await sample(),[])
+  }else if(slot===2){
     assert.match(text,/^12 hits · /)
     await move(42)
     assert.deepEqual(await sample(),[])
@@ -151,7 +156,7 @@ async function check(browser,width,height,slot,flash=false){
   await press('#actionDamage')
   const row=p.locator('#damageStats .practiceDamage tbody tr')
   assert.equal((await row.locator('strong').innerText()).replaceAll(',',''),text.match(/−(\d+) HP/)[1])
-  assert.equal(await row.locator('small').innerText(),text.match(/\d+ hits/)[0])
+  assert.equal(await row.locator('small').innerText(),text.match(/\d+ hits?/)[0])
   assert.deepEqual(errors,[])
   console.log(width,height,canvas?'Canvas':'3D',flash?'Flash':'tap',text)
   await p.close()
@@ -160,7 +165,7 @@ async function check(browser,width,height,slot,flash=false){
 ;(async()=>{
   const b=await launch()
   try{
-    const beam=[[320,568,2],[390,844,2],[844,390,2],[1280,720,2]]
+    const beam=[[320,568,2,false,true],[844,390,2,false,true],[320,568,2],[390,844,2],[844,390,2],[1280,720,2]]
     for(const viewport of process.env.BEAM?beam:[[1280,720,0,true],[320,568,1,true],[568,320,0,true],[844,390,1,true],
       [1280,720,0],[1280,720,1],[320,568,1],[390,844,0],[568,320,0],[844,390,1],...beam])
       await check(b,...viewport)

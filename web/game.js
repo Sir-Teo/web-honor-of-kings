@@ -89,6 +89,7 @@ import {combatNumber} from './combat-text.js'
 import {castGaruda,advanceFeathers,wingSpeed,scatter,keenFeathers,clearDread} from './garuda.js'
 import {tapJudgment} from './judgment-aim.js'
 import {castDevara,thunderRange,advanceJudgment,advanceThunder,thunderAttack,advanceThunderAttack,advanceThunderWaves,landThunder,inPunchRange,punchInterval} from './devara.js'
+import {tapBeam} from './beam-aim.js'
 import {beamAim,evadeBeam} from './bot-beam.js'
 import {expireBeam,turnBeam,beamInterrupted} from './beam.js'
 import {castAngela,advanceFire,burnPerStack,addBurning} from './angela.js'
@@ -1871,10 +1872,11 @@ export class Match{
       aim=tapJudgment(this,u,target,aim||dir(origin,target),queued)
     }else if(globalSkill(u,i)&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&this.settings.leadAim){
       aim=tapGlobal(this,u,target,aim||dir(u,target),lockedAim)
-    }else if((id===142&&i<2||id===106&&!i)&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&
+    }else if((id===142||id===106&&!i)&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&
       (this.settings.leadAim||!lockedAim&&this.settings.groupAim)){
       const direct=aim||{...dir(u,target),distance:dist(u,target)}
       if(id===106)aim=tapFan(this,u,target,direct,lockedAim)
+      else if(i===2)aim=tapBeam(this,u,target,direct,lockedAim)
       else{
         const motion=flameMotion(this,u,i,e=>this.concealed(e,u.team))
         aim=flameLead(motion,u,target,direct)
