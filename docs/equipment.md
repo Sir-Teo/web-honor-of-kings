@@ -142,6 +142,8 @@ With **Incoming shot warnings** on, look for **Guard** on the equipped Splendor 
 
 **Frigid Charge** slows enemies within 4.5 units by 30–60% depending on level. **Amble · Winter** reaches 6 units and slows by 90%. Watch the moving ring for 0.75 seconds. At detonation, Impact freezes enemies inside and deals magic damage. It bypasses Wukong’s Shroud. Consort Yu can resist the freeze with a well-timed Protecting Winds and still take damage. [Practice the timing](setup.md#enemy-cast) with either item.
 
+**Maim** affects how much damage you deal to the enemy who marked you. The effect badge shows separate timers for the damage penalty and the movement slow. Resistance or a cleanse can end the slow early. Hold the badge to see which visible enemies still take 20% less physical and magic damage from you. Each enemy has a separate three-second timer.
+
 **Pure Sky** and **Sky Dome** can activate even while stunned. Dispel reduces physical and magical damage for three seconds by 30% with Pure Sky and 35% with Sky Dome. True damage goes through. Sky Dome also removes current control. When **Clear** appears, the timer shows how much control time you can skip. A later stun can still land.
 
 Look above a hero’s health bar for **−30%** or **−35%**. The strip beneath the number shows time remaining. You can see the strip on an enemy only if your team saw the activation and kept the hero in sight. A control or immunity badge takes priority. Your own effect icon keeps counting down in tenths of a second even if you sell or upgrade the item. Each hero kill during Sky Dome refills the timer to three seconds.

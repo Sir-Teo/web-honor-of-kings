@@ -1,4 +1,4 @@
-import {skyReduction} from './sky.js'
+import {skyReduction,maimUntil,maimReduction} from './sky.js'
 import {invading,junglePenalty} from './jungle-guard.js'
 import {starReduction} from './starburn.js'
 import {dragonDamage,tempestBonus,tempestStacks,gainTempest,frostbiteDamage} from './item-effects.js'
@@ -88,7 +88,7 @@ export function adjustedDamage(g,u,v,damage,hp=v.hp,tempest,point){
   if(invading(u,t,point))damage*=1-junglePenalty
   if(u.pitWeakness>t)damage*=.85
   if(v.skyUntil>t)damage*=1-skyReduction(v.dome)/100
-  if(v.maimed?.until>t&&v.maimed.enemy===u&&v.maimed.life===u.life)damage*=.8
+  if(maimUntil(v,u)>t)damage*=1-maimReduction/100
   if(v.guardUntil>t)damage*=.8
   if(v.starGuard>t)damage*=1-starReduction(v.ranks[2])
   if(onPath(g,v))damage*=.9

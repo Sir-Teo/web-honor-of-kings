@@ -1,7 +1,7 @@
 import {boltCount} from './millennium-echo.js'
 import {daybreakBonus,daybreakSpeed} from './daybreak.js'
 import {rangePoints} from './movement.js'
-import {skyReduction} from './sky.js'
+import {skyReduction,maimUntil,maimReduction} from './sky.js'
 import {linkPartner,linkEnd,linkRange} from './starburst.js'
 import {teamHealing,healingForecast,pulseEstimate} from './recovery.js'
 import {awakeningStatus,boltInterval,shieldDelay} from './awakening.js'
@@ -51,11 +51,33 @@ const source=(name,file,detail)=>({name,icon:'assets/'+file+'.png',detail})
 const itemIndex=new Map(items.map(({id,name,icon,roam,note})=>[id,{name,icon,roam,detail:itemEffectNotes[id]??note}]))
 const itemEffects=[
   ['scarSlow','Frostscar',13310,true],
-  ['maimSlow','Maim',11311,true,1157],
   ['moonUntil','Moonguard',1239,false,1242],['curtainUntil','Dark Curtain',1127],
   ['coldUntil','Cold Steel',1333,true],['shockUntil','Frost Shock',1336,true],
   ['stormStrike','Storm Strike',1136],['manaShieldUntil','Mana Shield',1227]
 ]
+
+// Keep a single touch target when the slow ends before the damage
+// penalty. Each enemy has an independent protection deadline.
+function maimStatus(g,p,t){
+  const slow=p.maimSlow>t
+  let end=slow?p.maimSlow:0,targets
+  for(const owner of g.heroes){
+    const until=maimUntil(owner,p)
+    if(!(until>t))continue
+    end=Math.max(end,until)
+    const name=g.concealed(owner,p.team)?'an unseen enemy':owner.hero.name
+    targets??=[]
+    targets.push(name+' ('+tenthsLeft(until,t)+'s)')
+  }
+  if(!end)return
+  const timer=tenthsLeft(end,t)+'s',duration=slow&&tenthsLeft(p.maimSlow,t)+'s'
+  const speed=p.maimRate?Math.round(p.maimRate*100)+'% slower':'slower'
+  const movement=slow?'You move '+speed+' for '+duration+'.':''
+  const damage=targets?'You deal '+maimReduction+'% less physical and magic damage to '+targets.join(', ')+'.':''
+  const label=targets?'Maim · '+timer:'Slow · '+timer
+  return {key:'maimSlow',name:'Maim',icon:itemIndex.get(11311).icon,negative:true,end,timer,
+    label:slow&&targets?[label,'Slow · '+duration]:label,detail:[damage,movement].filter(Boolean).join(' ')}
+}
 
 const skills=new Map()
 for(const h of heroes){
@@ -262,11 +284,10 @@ export function statusList(g,{movement='Steer',castLock,queueSlot}={}){
     list.push({key:'skyUntil',name:item.name,icon:item.icon,detail:item.detail,end:p.skyUntil,timer,
       label:'Dispel −'+skyReduction(dome)+'% · '+timer})
   }
+  const maim=maimStatus(g,p,t)
+  if(maim)list.push(maim)
   for(const [key,label,base,negative,upgrade] of itemEffects){
-    if(!(p[key]>t))continue
-    const item=gear(base,negative?null:upgrade)
-    const effect=negative&&upgrade?source(label,'items/'+base,'An enemy’s Pure Sky or Sky Dome slows you and reduces the damage you deal to that enemy.'):item
-    add(key,label+' '+left(p[key]),effect,p[key],'',negative)
+    if(p[key]>t)add(key,label+' '+left(p[key]),gear(base,upgrade),p[key],'',negative)
   }
   if(p.imperil>t){
     const item=itemIndex.get(p.imperilItem)

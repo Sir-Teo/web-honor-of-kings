@@ -5,6 +5,7 @@ import {heroes} from '../web/heroes.js'
 import {tickRate} from '../web/match-clock.js'
 import {purchase,indexOf} from '../web/equipment.js'
 import {maim} from '../web/active-items.js'
+import {clearSlows} from '../web/traits.js'
 import {defenseHit,defenseTick,attackSlow} from '../web/defense-items.js'
 import {armSword,weaponRoll,weaponHit,weaponTick,punisher} from '../web/weapons.js'
 import {magicHit,purgePierce} from '../web/magic-items.js'
@@ -250,4 +251,54 @@ test('a new Guardian proc preserves the current Punisher tick under incoming Imp
   }
   assert.ok(u.imperil>g.time&&u.guardHeal)
   near(estimate[1].hp,u.hp)
+})
+
+test('resistance, cleansing and control immunity shorten only the movement part of Maim',()=>{
+  for(const mode of ['resist','cleanse','immune']){
+    const {g,u,v,effect}=setup(1422)
+    v.weapons=new Set([11311])
+    if(mode==='immune')u.indomitable=5
+    maim(v,u,0,v.hero.skills[0][0])
+    if(mode!=='immune'){
+      const entry=effect('maimSlow')
+      assert.equal(entry.end,3)
+      assert.deepEqual(entry.label,['Maim · 3.0s','Slow · 2.3s'])
+      assert.match(entry.detail,/10% slower/)
+    }
+    if(mode==='cleanse')clearSlows(u)
+    g.time=mode==='resist'?68/tickRate:.1
+    const active=effect('maimSlow')
+    assert.match(active.detail,/20% less/)
+    assert.ok(!active.detail.includes('slower'))
+    assert.equal(adjustedDamage(g,u,v,100),80)
+    g.time=89/tickRate
+    assert.equal(effect('maimSlow').timer,'0.1s')
+    g.time=3
+    assert.equal(effect('maimSlow'),undefined)
+    assert.equal(adjustedDamage(g,u,v,100),100)
+  }
+})
+
+test('Maim exposes only visible names, survives overlapping casters and respects the marked life',()=>{
+  const {g,u,v,effect}=setup()
+  const other=g.heroes[6]
+  for(const [i,e] of [v,other].entries()){
+    Object.assign(e,{x:52,y:50,weapons:new Set([1157]),revealed:5})
+    maim(e,u,i,e.hero.skills[0][0])
+    Object.defineProperty(e,'bag',{get(){throw Error('enemy inventory queried')}})
+  }
+  g.time=1
+  const entry=effect('maimSlow')
+  assert.equal(entry.end,4)
+  assert.ok(entry.detail.includes(v.hero.name))
+  assert.ok(entry.detail.includes(other.hero.name))
+  Object.assign(other,{revealed:0,hiddenUntil:5})
+  assert.ok(g.concealed(other,u.team))
+  assert.ok(!effect('maimSlow').detail.includes(other.hero.name))
+  g.time=3
+  assert.ok(!effect('maimSlow').detail.includes(v.hero.name))
+  assert.equal(effect('maimSlow').timer,'1.0s')
+  u.life++
+  clearSlows(u)
+  assert.equal(effect('maimSlow'),undefined)
 })

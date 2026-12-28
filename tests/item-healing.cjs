@@ -23,6 +23,13 @@ async function check(browser,width,height){
       Object.assign(u,{x:50,y:50,gold:8000,invulnerable:0})
       for(const id of [11210,1347])if(!purchase(u,indexOf(id)))throw Error('Purchase failed')
       this.hurt(v,u,u.max*.8,false,true)
+      window.applyMaim=()=>{
+        Object.assign(v,{x:52,y:50,gold:5000,revealed:100})
+        if(!purchase(u,indexOf(1422))||!purchase(v,indexOf(11311)))throw Error('Maim equipment unavailable')
+        this.hurt(v,u,10,false,false,false,v.hero.skills[0][0])
+        window.hideMarker=()=>{v.revealed=0;v.hiddenUntil=100}
+        return v.hero.name
+      }
       let tick=1810
       window.advanceItems=(n,wounded)=>{
         if(wounded)u.wounded=this.time+1
@@ -95,6 +102,28 @@ async function checkBadges(p,width,height){
     await panel.waitFor({state:'hidden'})
     await badge(key).waitFor({state:'detached'})
   }
+
+  // Hold the same icon across the slow's expiry and loss of vision.
+  const name=await p.evaluate(()=>applyMaim())
+  await wait('maimSlow','3.0s')
+  const {x,y,width:w,height:h}=await badge('maimSlow').boundingBox()
+  await send('touchStart',{id:1,x:x+w/2,y:y+h/2})
+  await panel.waitFor({state:'visible'})
+  assert.match(await panel.locator('b').innerText(),/Maim · 3.0s · Slow · 2.3s/)
+  assert.ok((await panel.locator('p').innerText()).includes(name))
+  if(process.env.CAPTURE)await p.screenshot({path:'.work/maim-full-'+width+'.png'})
+  await p.evaluate(()=>advanceItems(69))
+  await wait('maimSlow','0.7s')
+  assert.equal(await panel.locator('b').innerText(),'Maim · 0.7s')
+  assert.doesNotMatch(await panel.locator('p').innerText(),/slower/)
+  if(process.env.CAPTURE)await p.screenshot({path:'.work/maim-damage-'+width+'.png'})
+  await p.evaluate(()=>hideMarker())
+  await p.waitForFunction(()=>document.querySelector('#effectInfo p').innerText.includes('unseen enemy'))
+  assert.ok(!(await panel.innerText()).includes(name))
+  await p.evaluate(()=>advanceItems(21))
+  await wait('maimSlow','–')
+  await send('touchEnd')
+  await badge('maimSlow').waitFor({state:'detached'})
 }
 
 ;(async()=>{
