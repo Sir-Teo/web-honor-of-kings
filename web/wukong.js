@@ -31,7 +31,10 @@ export function blockSkill(g,u){
 
 export function staffMark(u,target,t){
   const mark=target.mark
-  return mark?.owner===u&&mark.until>t&&mark.left?mark:null
+  if(!mark?.owner||!(mark.until>t)||!mark.left)return null
+  // A steering preview inherits from the live attacker. Keep that
+  // owner's marks without sharing them with another Wukong.
+  return mark.owner===u||Object.prototype.isPrototypeOf.call(mark.owner,u)?mark:null
 }
 export function staffDamage(u,target,t,power,critical){
   if(u.empowered>t)power+=staffBonus(u)

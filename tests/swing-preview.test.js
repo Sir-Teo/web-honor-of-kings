@@ -802,3 +802,84 @@ test('Cleave keeps the last scan and drops an entrant on the expiry tick',()=>{
     assert.notEqual(targetMarker(g)?.sweep?.plan.kind,'cleave')
   }
 })
+
+test('Staff and Blade Tempest check the moving lock and bystanders from the committed landing',()=>{
+  const full=process.env.MELEE_CROSSINGS
+  for(const id of [167,193])for(const kind of ['walk','ride','out','arrive','escape','mark','primary']){
+    if(kind==='mark'&&id!==167)continue
+    const landing=['arrive','escape','mark','primary'].includes(kind)
+    const distances=full?(landing?[1.3,5,6.9]:[2,6.9]):[2,6.9]
+    const offsets=full?Array.from({length:landing?6:13},(_,i)=>i):[2,4]
+    for(const gap of distances)for(const steer of full?[-1,0,1]:[1])for(const i of offsets){
+      const mode=kind==='ride'||kind==='escape'?kind:'walk'
+      const offset=kind==='escape'?0:i*(landing ? .6 : .5)
+      const {g,u,v,a}=crossingSwing(id,mode,offset,80,steer)
+      u.empowered=4
+      v.x=u.x+gap
+      if(landing)a.x=v.x
+      if(kind==='escape'){
+        const pace=(i+1)*2.5
+        Object.assign(v.observed,{x:v.x,speed:pace})
+        g.bot=e=>{if(e===v)travel(e,{x:1,y:0},pace/30)}
+      }else if(kind==='out'){
+        a.observed.dy=1
+        g.bot=e=>{if(e===a)travel(e,{x:0,y:1},5/30)}
+      }else if(landing){
+        a.observed.x=a.x
+        if(kind==='mark')a.mark={owner:u,until:3,left:1,damage:150}
+        if(kind==='primary'){
+          a.counterUntil=0
+          startCountersiege(g,v)
+        }
+      }
+      const label=[id,kind,steer,gap,i].join(' ')
+      const hp=a.hp,predicted=counterRisk(g,u,v,true)?.loss??0
+      const marker=targetMarker(g).sweep
+      assert.equal(marker.at,40/30,label)
+      if(a.mark)assert.equal(a.mark.left,1)
+      const damage=fire(g,u,v,true)
+      assert.equal(marker.targets.includes(a),a.hp<hp,label)
+      assert.equal(marker.plan.warning==='Likely miss',v.hp===v.max,label)
+      assert.ok(Math.abs(damage-predicted)<1e-6,label+' expected '+predicted+' got '+damage)
+    }
+  }
+})
+
+test('steering does not borrow another attacker’s staff mark',()=>{
+  const {g,u,v,a}=crossingSwing(167,'walk',2.5,0,1)
+  u.empowered=4
+  const loss=()=>counterRisk(g,u,v,true).loss
+  const base=loss()
+  a.mark={owner:{...u},until:5,left:1,damage:150}
+  assert.equal(loss(),base)
+  a.mark.owner=u
+  assert.ok(loss()>base)
+  assert.equal(a.mark.left,1)
+  a.mark.until=40/30
+  assert.equal(loss(),base)
+})
+
+test('the committed dash keeps its landing and timing through the final approach',()=>{
+  for(const id of [167,193]){
+    const {g,u,v,a}=crossingSwing(id,'walk',2.5)
+    u.empowered=4
+    v.x=a.x=a.observed.x=56
+    const sweep=()=>targetMarker(g).sweep
+    const {origin}=sweep().plan
+    assert.ok(origin.x>53)
+    g.attack(u,v)
+    assert.equal(sweep().at,1.3)
+    assert.ok(marked(g,a))
+    assert.ok(!marked(g,a,new Set([a])))
+    g.settings.leadAim=false
+    assert.ok(!marked(g,a))
+    g.settings.leadAim=true
+    for(let i=0;i<8;i++)g.tick(1/30)
+    assert.ok(u.x>53)
+    assert.deepEqual(sweep().plan.origin,origin)
+    assert.ok(marked(g,a))
+    assert.equal(a.hp,a.max)
+    g.tick(1/30)
+    assert.ok(a.hp<a.max)
+  }
+})

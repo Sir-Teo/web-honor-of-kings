@@ -793,3 +793,24 @@ test('a retreating soldier can cancel the entire melee arc before it draws tower
   }
   assert.ok(d.focus!==u)
 })
+
+test('staff and sword dashes check tower fire from the landing on a minion tap',()=>{
+  for(const id of [167,193])for(const entering of [false,true]){
+    const {g,u,h,d,m,hit}=lane(id)
+    g.defend=()=>{}
+    g.settings.leadAim=true
+    g.walkSpeed=()=>5
+    Object.assign(u,{empowered:4,nextShop:Infinity})
+    u.ranks=[1,1,1]
+    Object.assign(m,{x:56,hp:1500,max:1500,stun:5})
+    const dy=entering?-1:1
+    Object.assign(h,{x:56,y:51.5-dy,nextShop:Infinity})
+    h.observed={x:h.x,y:h.y,life:h.life,at:0,dx:0,dy,speed:5}
+    g.bot=e=>{if(e===h)g.walk(h,{x:0,y:dy},1/30)}
+    assert.equal(directAttackRisk(g,m),entering?'tower':undefined)
+    assert.equal(directAttackRisks(g,[m],new Set([h]))?.[0],undefined)
+    assert.equal(hit('minion'),entering)
+    assert.equal(d.focus===u,entering)
+    assert.ok(u.x>53)
+  }
+})

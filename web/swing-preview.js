@@ -3,7 +3,8 @@ import {meleeTiming,swingInReach} from './melee.js'
 import {axeExtension,boxArea,structure,swingBox} from './melee-area.js'
 import {meleeActions} from './assets/melee-actions.js'
 import {coversStrike,strikeRange} from './strike-shapes.js'
-import {flightPositions,staffLanding} from './wukong.js'
+import {followContact} from './kaizer-motion.js'
+import {flightPositions,staffLanding,staffWindup} from './wukong.js'
 import {tempestLanding} from './kaizer.js'
 import {cleaveCenter,cleaveMotion,leapFacing} from './dian-wei.js'
 import {cleaveHits} from './cleave-preview.js'
@@ -60,7 +61,7 @@ export function swingPlan(u,v,t,action){
     powered&&id===193?tempestLanding(u,v,null,u.armorUntil>t):undefined
   if(id===167)action??=basicAttacks(id)[nextSwing(u,t)]
   const box=swingBox(u,action,powered)
-  return {kind:'arc',dir,origin,reach:u.range,...boxArea(box,axeExtension(u,u.range))}
+  return {kind:'arc',dir,origin,reach:u.range,tempest:powered&&id===193,...boxArea(box,axeExtension(u,u.range))}
 }
 
 function inSwing(plan,origin,e){
@@ -131,7 +132,7 @@ function devaraPreview(g,u,v,strike,hidden){
 // axe and the mech can catch bystanders while targeting a structure.
 export function trackedSwing(u,t,v){
   if(u.hero.id===129&&u.empowered>t)return true
-  return u.hero.range<=4&&u.hero.id!==538&&!(u.empowered>t||u.charge>t)&&
+  return u.hero.range<=4&&u.hero.id!==538&&!(u.charge>t)&&
     (!v||!structure(v)||u.hero.id===114&&u.slam>t)
 }
 
@@ -161,17 +162,19 @@ function trackedPreview(g,u,v,strike,hidden){
     plan=swingPlan(actor,aim===v?v:Object.assign(Object.create(v),aim),start)
     if(!plan)return
     if(plan.kind==='cleave')return cleavePreview(g,actor,v,plan,point,hidden)
-    if(origin!==u)plan.origin=origin
+    if(origin!==u)plan.origin??=origin
     u=actor
     const timing=meleeTiming[plan.kind==='hammer'?'hammer':u.hero.id]
-    at=impactTime(start,plan.kind==='slam'?slamContact:timing.contact/(1000*attackRate(u,start)))
+    const delay=plan.kind==='slam'?slamContact:plan.tempest?followContact:
+      u.hero.id===167&&u.empowered>start?staffWindup:timing.contact/(1000*attackRate(u,start))
+    at=impactTime(start,delay)
   }
   const position=point&&(e=>point(e,at))
   const lock=position?position(v):v
   // Overcharge strikes a fixed circle. Losing the primary never cancels
   // the hit on a second enemy entering the circle during the windup.
-  const slam=plan.kind==='slam',origin=plan.center??u
-  const connects=slam?inSwing(plan,origin,lock):swingInReach(plan,u,lock)
+  const slam=plan.kind==='slam',origin=plan.center??plan.origin??u
+  const connects=slam?inSwing(plan,origin,lock):swingConnects(plan,origin,lock)
   if(!slam&&!connects&&lock===v)return
   const active=slam||connects
   const targets=active?swingTargets(g,u,v,plan,hidden,position).filter(e=>e!==v):[]
@@ -186,6 +189,12 @@ function trackedPreview(g,u,v,strike,hidden){
   }
   if(!connects)plan=missWarning(plan,targets)
   return {plan,targets,trails,at}
+}
+
+// The sword dash checks full reach before queuing its shot. Wukong
+// and ordinary swings keep the melee tolerance through contact.
+export function swingConnects(plan,origin,lock){
+  return plan.tempest?dist(origin,lock)<=plan.reach:swingInReach(plan,origin,lock)
 }
 
 function missWarning(plan,targets){
@@ -215,11 +224,9 @@ export function swingPreview(g,u,v,strike,hidden){
   if(strike){
     if(plan.kind==='cleave'||plan.kind==='slam')return trackedPreview(g,u,v,strike,hidden)
     if(plan.kind==='arc'||plan.kind==='hammer'){
-      if(!plan.origin&&u.hero.id!==538)return trackedPreview(g,u,v,strike,hidden)
+      if(u.hero.id!==538)return trackedPreview(g,u,v,strike,hidden)
       const origin=plan.origin??u
       if(!(u.swingMotion?.contact>t)||!swingInReach({v,reach:plan.reach},origin))return
-      // Blade Tempest requires full reach at landing before it queues the swing.
-      if(u.tempestDash?.shot?.v===v&&dist(origin,v)>u.range)return
     }
   }
   const targets=swingTargets(g,u,v,plan,hidden).filter(e=>e!==v&&!plan.field?.seen.has(e))

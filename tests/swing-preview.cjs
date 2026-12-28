@@ -4,8 +4,9 @@ const hammer=process.env.HAMMER_CROSSING==='1'
 
 const slam=process.env.SLAM_CROSSING==='1'
 const cleave=process.env.CLEAVE_CROSSING==='1'
-const crossing=hammer||slam||cleave
-const hero=cleave?'Dian Wei':slam?'Liu Shan':hammer?'Wuyan':'Wukong'
+const dash=process.env.DASH_CROSSING
+const crossing=!!(hammer||slam||cleave||dash)
+const hero=dash==='sword'?'Kaizer':cleave?'Dian Wei':slam?'Liu Shan':hammer?'Wuyan':'Wukong'
 const source=cleave?'Cleave':slam?'Overcharge':hammer?'Hammer':'Swing'
 
 async function check(browser,width,height){
@@ -49,7 +50,7 @@ async function check(browser,width,height){
     await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
     await press('#play')
     await press('.roster button:has-text("'+hero+'")')
-    await p.evaluate(async ({crossing,slam,cleave})=>{
+    await p.evaluate(async ({crossing,slam,cleave,dash})=>{
       const {Match}=await import('./game.js')
       const {startCountersiege}=await import('./countersiege.js')
       const tick=Match.prototype.tick
@@ -67,10 +68,10 @@ async function check(browser,width,height){
         if(crossing){
           this.sample=()=>false
           Object.assign(this.settings,{leadAim:true,autoAttack:false,shotWarnings:true})
-          Object.assign(u,{empowered:cleave?125:0,baseSpeed:0,hammer:slam||cleave?0:125,slam:slam?125:0,earth:130,shield:0,nextShop:Infinity})
+          Object.assign(u,{empowered:cleave||dash?125:0,baseSpeed:0,hammer:slam||cleave||dash?0:125,slam:slam?125:0,earth:130,shield:0,nextShop:Infinity})
           u.ranks[0]=1
-          Object.assign(v,{x:cleave?55:52,nextShop:Infinity})
-          Object.assign(other,{x:cleave?52.8:52,y:cleave?55.75:54.2,nextShop:Infinity})
+          Object.assign(v,{x:dash?56:cleave?55:52,nextShop:Infinity})
+          Object.assign(other,{x:dash?56:cleave?52.8:52,y:dash?52.5:cleave?55.75:54.2,nextShop:Infinity})
           window.track=(e,dx,dy)=>e.observed={x:e.x,y:e.y,life:e.life,at:120,dx,dy,speed:5}
           track(other,0,-1)
           this.walkSpeed=()=>5
@@ -81,7 +82,7 @@ async function check(browser,width,height){
         window.rings=()=>world.children.filter(m=>m.visible&&m.name==='Melee target')
         window.area=()=>world.children.find(m=>m.visible&&m.name===(slam||cleave?'Cast area zone0':'Cast area line0'))
       }
-    },{crossing,slam,cleave})
+    },{crossing,slam,cleave,dash})
     await press('.confirm button')
     await p.waitForFunction(name=>window.game&&window.warning?.endsWith('HP · '+name),source)
     const amount=await p.evaluate(()=>parseInt(warning.split('~')[1]))
@@ -135,39 +136,41 @@ async function check(browser,width,height){
       return
     }
     if(crossing){
-      await capture(slam?'slam':'crossing')
-      await p.evaluate(()=>{
-        foe.x=u.x+u.range-.05
-        track(foe,1,0)
-      })
+      await capture(dash||(slam?'slam':'crossing'))
+      await p.evaluate(dash=>{
+        if(!dash)foe.x=u.x+u.range-.05
+        if(dash)track(foe,0,-1)
+        else track(foe,1,0)
+        if(dash)foe.observed.speed=15
+      },dash)
       // The hammer depends on its lock. A slam still lands in its
       // original circle and can draw reflection from the bystander.
       await p.waitForFunction(slam=>window.miss&&!!window.warning===slam,slam)
       if(!canvas)await p.waitForFunction(slam=>rings().length===Number(slam),slam)
-      await capture(slam?'slam-escape':'escaping')
-      await p.evaluate(()=>{
-        foe.x=52
+      await capture(dash?dash+'-escape':slam?'slam-escape':'escaping')
+      await p.evaluate(dash=>{
+        foe.x=dash?56:52
         foe.observed=null
         Object.assign(wearer,{hiddenUntil:130,revealed:0})
-      })
+      },dash)
       await p.waitForFunction(()=>!window.miss&&!window.warning)
       if(!canvas)await p.waitForFunction(()=>!rings().length)
       await p.evaluate(()=>{wearer.hiddenUntil=0;wearer.revealed=130})
       await p.waitForFunction(name=>window.warning?.endsWith('HP · '+name),source)
-      const result=await p.evaluate(slam=>{
+      const result=await p.evaluate(ticks=>{
         const hp=u.hp,other=wearer.hp
         step()
         game.input.attack=false
-        for(let i=0;i<(slam?14:13);i++)step()
+        for(let i=0;i<ticks;i++)step()
         const before=wearer.hp
         step()
         const hit=wearer.hp<before
         step()
         return {early:other!==before,hit,loss:Math.round(hp-u.hp)}
-      },slam)
+      },dash?8:slam?14:13)
       assert.deepEqual(result,{early:false,hit:true,loss:amount})
       assert.deepEqual(errors,[])
-      console.log(width,height,canvas?'Canvas':'WebGL',slam?'slam':'hammer','entry, escape, stealth, contact and reflection OK')
+      console.log(width,height,canvas?'Canvas':'WebGL',dash||source,'entry, escape, stealth, contact and reflection OK')
       return
     }
     await capture('aim')
