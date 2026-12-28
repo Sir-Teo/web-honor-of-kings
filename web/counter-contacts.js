@@ -18,7 +18,7 @@ import {projectSequence} from './team-aid.js'
 import {defenseMultiplier} from './mitigation.js'
 import {bossMultiplier} from './river-rewards.js'
 import {frozenBonus} from './common.js'
-import {frostscarRadius,nextSpark,weaponDamage} from './weapons.js'
+import {frostscarRadius,nextSpark,weaponDamage,weaponNeighbors} from './weapons.js'
 import {chargeLanding} from './arthur.js'
 import {dianPoint} from './dian-motion.js'
 import {cleaveMotion} from './dian-wei.js'
@@ -34,7 +34,7 @@ export function contactOrigin(g,u,v,impact){
 // Skip geometry and damage work for ordinary single-target attacks.
 const volley=(u,t)=>u.hero.id===169&&u.multi>t&&stacks(u,t)===3
 export const spreadsWithoutContact=(u,t)=>canSweep(u)||piercing(u,t)||volley(u,t)
-const spreadsOnHit=(u,t)=>sunpoolActive(u,t)||u.master?.scar&&u.master.until>t||
+export const spreadsOnHit=(u,t)=>sunpoolActive(u,t)||u.master?.scar&&u.master.until>t||
   u.sparks===2&&u.weapons?.has(1135)
 export const canSpread=(u,t)=>spreadsWithoutContact(u,t)||spreadsOnHit(u,t)
 
@@ -45,7 +45,7 @@ function splashes(g,u,contact,tempest,add,include,forecast){
     if(target&&include(target)&&!g.concealed(target,u.team))
       add(target,{u,at,power,secondary:true,magic,tempest,source})
   }
-  if(scar)for(const e of g.enemies(u,frostscarRadius,v))if(e!==v)extra(e,scar,'Frostscar')
+  if(scar)for(const e of weaponNeighbors(g,u,v,frostscarRadius,at,forecast))if(e!==v)extra(e,scar,'Frostscar')
   if(sunpoolActive(u,at)){
     const margin=forecast?.point?maxStrideSpeed*(at-forecast.observedAt):0
     extra(sunpoolTarget(g,u,v,at,undefined,forecast?.point,margin),sunpoolPower(u),'Sunpool')
@@ -53,7 +53,7 @@ function splashes(g,u,contact,tempest,add,include,forecast){
   if(chain){
     const seen=new Set([v])
     for(let from=v;seen.size<4;){
-      from=nextSpark(g,u,from,seen)
+      from=nextSpark(g,u,from,seen,at,forecast)
       if(!from)break
       seen.add(from)
       extra(from,chain,'Spark',true)

@@ -576,11 +576,13 @@ test('automatic shots stay conservative on a potential stop but still fire outsi
 
 // The soldier is the only intended target. The defender can cross
 // either the line of fire or the edge of the defense before contact.
-function bystander(id,edge,y,n=1){
+function bystander(id,edge,y,n=1,item=0){
   const scene=lane(id),{g,u,h,d,cover,m}=scene
   g.defend=()=>{}
   Object.assign(u,{x:46,y:50,barrage:true,baseSpeed:0,next:n/30,nextShop:Infinity})
-  if(id===109)Object.assign(u,{sunpool:true,daybreakUntil:5})
+  if(item===1135)Object.assign(u,{weapons:new Set([item]),sparks:2})
+  else if(item===13310)Object.assign(u,{weapons:new Set([item]),master:{scar:true,until:5}})
+  else if(id===109)Object.assign(u,{sunpool:true,daybreakUntil:5})
   Object.assign(m,{x:50,y:50,speed:0,hp:2000,max:2000})
   Object.assign(h,{x:50,y,hero:heroes.find(e=>e.id===167),nextShop:Infinity})
   Object.assign(d,{x:edge-d.range,y:50})
@@ -650,4 +652,47 @@ test('an idle Sunpool shot samples the same Nimbus step as a manual preview betw
     g.tick(1/30)
     assert.equal(u.lastStrike?.target===m,safe)
   }
+})
+
+test('Frostscar and Spark check nearby defenders when the weapon actually triggers',()=>{
+  for(const item of [1135,13310])for(const [heading,y] of [[1,item===1135?54:52],[-1,item===1135?56:54]]){
+    const {g,u,h,m,hints,fire}=bystander(109,55,y,1,item)
+    h.observed={x:h.x,y:h.y,at:0,life:h.life,dx:0,dy:heading,speed:4.5}
+    g.walkSpeed=()=>4.5
+    g.bot=e=>{if(e===h)g.walk(h,{x:0,y:heading},1/30)}
+    g.settings.leadAim=true
+    const drew=heading<0
+    assert.equal(!!hints()?.minion,drew)
+    assert.equal(!!directAttackRisk(g,m),drew)
+    assert.equal(directAttackRisks(g,[m],new Set([h])),undefined)
+    if(item===1135)assert.equal(u.sparks,2)
+    else assert.equal(u.master.until,5)
+    assert.deepEqual(fire(),{at:drew?14:undefined,drew})
+  }
+})
+
+test('a rider crossing Spark range can provoke a tower even with walking lead disabled',()=>{
+  const {g,u,h,m,hints,fire}=bystander(109,55,56,1,1135)
+  h.recall=6
+  assert.ok(rideNimbus(h,-.35))
+  g.settings.leadAim=false
+  assert.equal(hints()?.minion,'tower')
+  assert.equal(directAttackRisks(g,[m],new Set([h])),undefined)
+  assert.ok(!g.canAutoAttack(u,m))
+  assert.deepEqual(fire(),{at:14,drew:true})
+})
+
+test('Spark can reach a moving defender on a second hop through a soldier',()=>{
+  const {g,h,d,m,hints,fire}=bystander(109,55,60,1,1135)
+  Object.assign(d,{x:53,y:53})
+  g.add(1,'minion',{x:50,y:54},2000,0,0).speed=0
+  h.observed={x:h.x,y:h.y,at:0,life:h.life,dx:0,dy:-1,speed:4.5}
+  g.walkSpeed=()=>4.5
+  g.bot=e=>{if(e===h)g.walk(h,{x:0,y:-1},1/30)}
+  g.settings.leadAim=false
+  assert.equal(hints()?.minion,undefined)
+  g.settings.leadAim=true
+  assert.equal(hints()?.minion,'tower')
+  assert.equal(directAttackRisk(g,m),'tower')
+  assert.deepEqual(fire(),{at:14,drew:true})
 })

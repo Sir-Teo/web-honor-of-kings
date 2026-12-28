@@ -1,5 +1,5 @@
 import {barrageReady,barrageRounds} from './luban.js'
-import {attackHits,canSpread,contactOrigin} from './counter-contacts.js'
+import {attackHits,canSpread,contactOrigin,spreadsOnHit} from './counter-contacts.js'
 import {targetable} from './targeting.js'
 import {dist} from './kits.js'
 import {steerBefore} from './ground-danger.js'
@@ -13,7 +13,6 @@ import {pierceAt} from './pierce-preview.js'
 import {thunderArrival} from './thunder-preview.js'
 import {impactTime,tickRate} from './match-clock.js'
 import {stridePositions} from './stride.js'
-import {sunpoolActive} from './daybreak.js'
 import {flightPositions,recallTick} from './wukong.js'
 import {punchReach,thunderImpact} from './devara.js'
 
@@ -50,7 +49,7 @@ export function defensePath(g,u,lead=g.settings.leadAim){
   let crossing
   function tracks(v,start){
     if(moving(v))return true
-    if(!piercing(u,start)&&!sunpoolActive(u,start))return false
+    if(!piercing(u,start)&&!spreadsOnHit(u,start))return false
     return crossing??=g.heroes.some(e=>e.team!==u.team&&e.hp&&(lead||e.nimbus)&&!g.concealed(e,u.team)&&moving(e))
   }
   return {point,tracks,clock:g}

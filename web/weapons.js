@@ -1,4 +1,6 @@
 import {advanceTime} from './match-clock.js'
+import {enemyDistance} from './targeting.js'
+import {maxStrideSpeed} from './stride.js'
 import {sunpoolActive,sunpoolPower,sunpoolTarget} from './daybreak.js'
 import {veilBeforeHit} from './defense-items.js'
 import {crimsonHit} from './crimson.js'
@@ -135,13 +137,26 @@ export const lightningRecovery=u=>u.boots===1425?(ranged(u)?30:20)*(1+progress(u
 
 export const frostscarRadius=3
 
+// A moving victim can change the center of each weapon effect. Keep
+// spawn order and test visibility before projecting a bystander's path.
+export function weaponNeighbors(g,u,from,radius,at,forecast){
+  if(!forecast?.point)return g.enemies(u,radius,from)
+  const {point,observedAt}=forecast,center=point(from,at)
+  const reach=radius+maxStrideSpeed*(at-observedAt)
+  return g.units.filter(e=>e.kind!=='tower'&&e.kind!=='base'&&
+    enemyDistance(u,e,center,e.nimbus?Infinity:reach,at)>=0&&!g.concealed(e,u.team)&&
+    enemyDistance(u,e,center,radius,at,point(e,at))>=0)
+}
+
 // Live sparks and attack previews use the same visible, nearest unvisited
 // target at each hop. Equal distances keep unit spawn order.
-export function nextSpark(g,u,from,seen){
+export function nextSpark(g,u,from,seen,at=g.time,forecast){
+  const center=forecast?.point?.(from,at)??from
   let nearest,distance=Infinity
-  for(const e of g.enemies(u,5,from)){
+  for(const e of weaponNeighbors(g,u,from,5,at,forecast)){
     if(seen.has(e)||e.kind==='tower'||e.kind==='base')continue
-    const d=Math.hypot(e.x-from.x,e.y-from.y)
+    const p=forecast?.point?.(e,at)??e
+    const d=Math.hypot(p.x-center.x,p.y-center.y)
     if(d>=distance||g.concealed(e,u.team))continue
     nearest=e
     distance=d
