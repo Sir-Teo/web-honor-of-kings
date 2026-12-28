@@ -265,6 +265,37 @@ async function run(){
     await p.waitForFunction(()=>!g.lockedHero()&&!plates.get(foe).selection)
     assert.deepEqual(await placement(),layout)
     console.log('Inset level badge locks and unlocks beside the portrait and Reflect timer')
+    // A single Reflect icon can sit directly behind the other HP bar.
+    // Both lock and release still belong to the original tap centers.
+    await p.evaluate(()=>{
+      Object.assign(foe,{x:56,y:50})
+      Object.assign(other,{x:56,y:52.5})
+    })
+    await draw()
+    await p.waitForFunction(()=>plates.get(other)?.statusDrop>0)
+    const stacked=()=>p.evaluate(()=>{
+      const b=plates.get(other)
+      return {icon:b.sideStatus,drop:b.statusDrop,rows:[foe,other].map(e=>{
+        const {x,y}=plates.get(e)
+        return [x,Math.round(y)+3]
+      })}
+    })
+    const initialStack=await stacked()
+    await save('stack-reflect')
+    for(const [i,row] of initialStack.rows.entries()){
+      await tap(...row)
+      await p.waitForFunction(i=>g.lockedHero()===(i?other:foe),i)
+      assert.deepEqual(await stacked(),initialStack)
+      if(i){
+        await p.evaluate(()=>other.counterUntil=g.time)
+        await draw()
+        await p.waitForFunction(()=>!plates.get(other).sideStatus)
+        assert.deepEqual((await stacked()).rows,initialStack.rows)
+      }
+      await tap(...row)
+      await p.waitForFunction(()=>!g.lockedHero())
+    }
+    console.log('Stacked taps stay put through Reflect expiry')
     assert.deepEqual(errors,[])
   }finally{await browser.close()}
 }

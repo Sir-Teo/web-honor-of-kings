@@ -996,3 +996,58 @@ test('a compact status beside the lower bar avoids the player, bodies and HUD',(
   assert.equal(enemy.sideStatus,null)
   assert.ok(!enemy.smallControl)
 })
+
+// The Reflect wearer crosses the selected enemy during a staff dash.
+// Use the measured bar anchors, including the fractional WebGL positions.
+function crossingBars(w,selected,change=()=>{}){
+  const [x,y,dx,dy]=w===320?[244,206,2,25]:w===568?[359.73,120,0,18]:[542.5,130,6.5,32]
+  return statusFight(w,selected,bars=>{
+    const {top,rider}=bars
+    Object.assign(top,{x,y})
+    Object.assign(rider,{x:x+dx,y:y+dy})
+    top.u.stun=rider.u.recall=0
+    change(bars)
+  })
+}
+
+test('one hidden status clears the upper HP strip and both tap areas across lock changes',()=>{
+  for(const w of [320,568,844]){
+    let first
+    for(const lock of [null,1,2,null]){
+      const {rider,top,placed,hud}=crossingBars(w,lock)
+      const {sideStatus:x,y,statusDrop:drop}=rider
+      assert.ok(x&&rider.smallControl&&!rider.compact&&!top.compact)
+      const pos=[top.x,top.y,rider.x,y,x,drop]
+      first??=pos
+      assert.deepEqual(pos,first)
+      const icon={left:x-10,right:x+10,top:y+drop-14,bottom:y+drop+7}
+      if(w!==320){
+        assert.equal(drop,0)
+        assert.ok(icon.left>Math.round(rider.x-93*rider.heroScale)+203*rider.heroScale)
+      }else{
+        assert.ok(icon.top>y+48*rider.heroScale,JSON.stringify(pos))
+        assert.ok(placed.some(b=>b.left===icon.left&&b.top===icon.top&&b.bottom===icon.bottom))
+      }
+      for(const b of placed.concat(hud))if(b!==rider.bounds&&b.top!==icon.top)
+        assert.ok(!overlaps(icon,b))
+    }
+  }
+})
+
+test('the space below a level dial yields to bodies, units, controls and the screen edge',()=>{
+  const {rider}=crossingBars(320)
+  const box={left:rider.sideStatus-5,right:rider.sideStatus+5,top:267,bottom:275}
+  for(const change of [
+    ({hud})=>hud.push(box),
+    ({top})=>{top.body=box},
+    ({units})=>units.push({u:{kind:'tower'},x:rider.sideStatus,y:270,left:8,right:8,above:4,below:4}),
+    ({rider})=>{rider.timer={height:10}},
+    ({top,rider,hud})=>{top.y=518;rider.y=543;hud.push({left:286,right:320,top:528,bottom:568})},
+    ({top,rider})=>{top.y=rider.y},
+    ({top})=>{top.y-=60}
+  ]){
+    const {rider}=crossingBars(320,null,change)
+    assert.equal(rider.sideStatus,null,String(change))
+    assert.equal(rider.statusDrop,0)
+  }
+})

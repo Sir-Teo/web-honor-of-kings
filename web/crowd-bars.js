@@ -447,6 +447,36 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     }
   }
 
+  // A single badge can disappear behind a second enemy's resources
+  // even when both HP fills are readable. Leave both taps in place.
+  for(const b of heroes){
+    if(!b.statusEnemy||b.pairRecall||b.compact||b.smallControl||b.readout||b.y<0||b.y>=h)continue
+    const y=Math.round(b.y),k=b.heroScale,left=Math.round(b.x-93*k)
+    const covered=heroes.some(a=>{
+      if(a===b||!a.pairEnemy||a.compact||a.rightLevel)return false
+      const row=Math.round(a.y),scale=a.heroScale
+      return row+28*scale<=y&&row+32*scale>y-29&&
+        a.x-93*scale<b.x+10&&a.x+93*scale>b.x-10
+    })
+    if(!covered)continue
+    // Clear the selected frame too, so a tap cannot dislodge the icon.
+    const right=Math.ceil(Math.max(left+203*k,b.x+43))+11
+    const fixed=obstacles().slice()
+    for(const m of units)fixed.push(bounds(m))
+    if(y>=16&&y+7<=h-2&&sideBadge(b,right,y,w,fixed))continue
+    // Portrait controls can leave no room beside the strip. Reserve
+    // only the space under the dial, not the entire hero underneath.
+    const x=Math.round(left-26*k),top=y+Math.ceil(48*k)+1
+    const slot={left:x-10,right:x+10,top,bottom:top+21}
+    if(x-10<2||x+10>w-2||top<2||slot.bottom>h-2||
+       fixed.some(o=>o!==b.bounds&&crosses(slot,o)))continue
+    b.sideStatus=x
+    b.smallControl=true
+    b.statusDrop=top+14-y
+    occupied.push(slot)
+    blocks.push(slot)
+  }
+
   // A hero standing behind the soldier can cover the last-hit strip.
   // Check the painted frame without extending it to names or timers.
   // Keep the column fixed and never displace a neighboring soldier.

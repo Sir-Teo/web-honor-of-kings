@@ -581,7 +581,7 @@ export async function healthBars(game,reduced){
         // into the adjacent hero's resource bar.
         badgeFrame(u,state[0],t)
         const size=narrow?12:16
-        const x=(side?center:-26*k)-size/2,y=side?-14:-b.compact.rise
+        const x=(side?center:-26*k)-size/2,y=side?b.statusDrop-14:-b.compact.rise
         if(state[0]!=='counter')badge(ctx,state[0],x,y,size,size,true)
         else if(spikes.naturalWidth)ctx.drawImage(spikes,x,y,size,size)
       }else drawControl(ctx,u,state,center,0,t,b.smallControl)
@@ -589,7 +589,7 @@ export async function healthBars(game,reduced){
         state[0]==='Battle_Wudi_Tag'||state[0]==='Battle_WuliMianYi_Tag'||state[0]==='unyielding'||state[0]==='counter'?
           protectionProgress(u,t,player.team):controlProgress(u,t)
       if(remaining){
-        const top=side?4:narrow?-4:-6,height=narrow?2:3
+        const top=side?b.statusDrop+4:narrow?-4:-6,height=narrow?2:3
         bar(ctx,'Battle_bgMp',center-length/2,top,length,height)
         bar(ctx,'Battle_Img_DurationTimeBar',center-length/2,top,length*remaining,height)
       }
@@ -832,6 +832,7 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     bar.readout=null
     bar.smallControl=false
     bar.sideStatus=null
+    bar.statusDrop=0
     bar.controlShift=0
     const k=bar.heroScale=Math.max(.32,width/186)
     const control=bar.channel||status(u,t)
