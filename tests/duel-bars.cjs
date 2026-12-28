@@ -138,6 +138,33 @@ async function run(){
     await p.evaluate(()=>{g.lockTarget(null);g.settings.portraits=false})
     await draw()
     await p.waitForFunction(()=>!plates.get(foe).compact)
+    // Both strips lose HP pixels to the player in a close fight.
+    // Tapping the badge or the fill should use the painted row.
+    await p.evaluate(()=>{
+      window.other=g.heroes[6]
+      Object.assign(foe,{x:52.7,y:50,hp:foe.max})
+      Object.assign(other,{x:47.8,y:50,hp:other.max*.9,exposed:90})
+    })
+    await draw()
+    await p.waitForFunction(()=>plates.get(foe)?.compact&&plates.get(other)?.compact)
+    const pair=()=>p.evaluate(()=>[other,foe].map(e=>{
+      const {compact,x,bounds}=plates.get(e)
+      if(bounds.bottom>plates.get(g.player).bounds.top)throw Error('Player overlap')
+      return {x,y:compact.y}
+    }))
+    const positions=await pair()
+    assert.ok(positions[1].x-positions[0].x>=82)
+    await save('pair')
+    for(const [i,{x,y}] of positions.entries()){
+      const pick=()=>tap(i?x-38:x,y+3)
+      await pick()
+      await p.waitForFunction(i=>g.lockedHero()===(i?foe:other),i)
+      assert.deepEqual(await pair(),positions)
+      await save('pair-lock-'+i)
+      await pick()
+      await p.waitForFunction(()=>!g.lockedHero())
+      assert.deepEqual(await pair(),positions)
+    }
     console.log("Enemy HP, badge, portrait and second-tap release passed at 320 × 568")
     assert.deepEqual(errors,[])
   }finally{await browser.close()}

@@ -478,3 +478,45 @@ test('transparent corners, ordinary controls, status timers and unavailable spac
   assert.equal(blocked.compact,null)
   assert.equal(blocked.x,278)
 })
+
+test('two covered enemies share a clear row with stable fills, badges and lock captions',()=>{
+  for(const names of ['off','all'])for(const dy of [-4,0,5]){
+    function frame(lock){
+      const {self,enemy,draw}=fight(320)
+      Object.assign(self,{x:160,y:210,width:70})
+      Object.assign(enemy,{x:129.4,y:209+dy,width:70})
+      const other={...enemy,u:{...enemy.u},x:197.6,y:209}
+      if(lock!=null)Object.assign([enemy,other][lock],{barLock:true,selection:'Battle_bgHp_Select2'})
+      const bars=[self,other,enemy]
+      const placed=draw({bars,units:[],names})
+      assert.ok(!self.compact)
+      assert.equal(other.compact?.y,enemy.compact?.y)
+      for(const [b,x] of [[enemy,129.4],[other,197.6]]){
+        assert.ok(b.compact?.beside)
+        assert.ok(Math.abs(b.x-x)<=10)
+        assert.ok(b.y-b.compact.y<=48)
+        assert.ok(b.bounds.top<=b.compact.y-26)
+        for(const box of placed)if(box!==b.bounds)assert.ok(!overlaps(b.bounds,box))
+      }
+      return [enemy,other].map(b=>[b.x,b.compact.y])
+    }
+    const plain=frame()
+    assert.deepEqual(frame(0),plain)
+    assert.deepEqual(frame(1),plain)
+  }
+})
+
+test('a paired row yields to the HUD, hero bodies, control labels and narrow gaps',()=>{
+  for(const mode of ['button','body','status','gap']){
+    const {self,enemy,draw}=fight(320)
+    Object.assign(self,{x:160,y:210,width:70})
+    Object.assign(enemy,{x:129,y:209,width:70})
+    const other={...enemy,u:{...enemy.u},x:mode==='gap'?174:198}
+    const box={left:221,right:230,top:130,bottom:194}
+    if(mode==='body')self.body=box
+    if(mode==='status')other.u.stun=62
+    draw({bars:[self,enemy,other],units:[],hud:mode==='button'?[box]:[]})
+    assert.ok(!other.compact?.beside&&!enemy.compact?.beside,mode)
+    for(const b of [enemy,other])if(b.compact)assert.ok(!overlaps(b.bounds,self.bounds))
+  }
+})

@@ -23,6 +23,28 @@ function crosses(a,b,gap=0){
   return a.right>b.left+gap&&a.left<b.right-gap&&a.bottom>b.top+gap&&a.top<b.bottom-gap
 }
 
+// A close fight can hide the ends of two enemy strips behind the
+// player. Fit their inset lock captions side by side, keeping both
+// tap centers within one dial radius of their original anchors.
+function pairedLifts(pair,blocks,w){
+  const [a,b]=pair.sort((a,b)=>a.x-b.x)
+  const gap=82 // 48 px before the center, 32 after, plus both margins
+  if(b.x-a.x>=98)return
+  const first=Math.round(Math.min(a.x,(a.x+b.x-gap)/2))
+  const second=Math.max(first+gap,Math.round(b.x))
+  if(a.x-first>10||second-b.x>10)return
+  const fixed=blocks.filter(o=>o!==a.bounds&&o!==b.bounds)
+  const y=Math.min(Math.round(a.y),Math.round(b.y))
+  // Use the player and other obstacles to determine the row. A lock
+  // changes the vacated box, so neither enemy can anchor the other.
+  const row=above(first,y,48,second-first+32,26,48*.32,fixed,w,48,null,true)
+  if(!row||row.y>=y||Math.max(a.y,b.y)-row.y>48)return
+  return [a,b].map((bar,i)=>{
+    const center=i?second:first
+    return {bar,center,beside:true,row:{...row,left:center-49,right:center+33}}
+  })
+}
+
 // Run after anchoring and before recording touch targets. Names can
 // be offset beside a team message, so account for both edges.
 export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
@@ -55,23 +77,32 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
   // enemy swaps the level badge to the opposite edge. Changing the
   // draw order after a tap must not move the target under the finger.
   const scale=.32
-  let lifts
+  let lifts,pair,frontBar
   for(const b of heroes){
     if(!b.plainEnemy&&!b.underPortrait||b.y<0||b.y>=h||!b.u.hp)continue
     const x=b.x,y=Math.round(b.y),k=b.heroScale
     const left=Math.round(x-93*k),fill=186*k*b.u.hp/healthSegments(b.u,time,false).total
-    if(!b.underPortrait&&!heroes.some(a=>{
-      if(!a.primary||a.u.team===b.u.team)return false
+    let buried=false
+    if(!b.underPortrait)for(const a of heroes){
+      if(!a.primary||a.u.team===b.u.team)continue
       // Prefer the right-side dial if the narrow strip can clear
       // the player with a shift of at most one dial radius.
-      if(a.x<x&&x+93*k-(186-30)*scale>a.bounds.right)return false
+      if(a.x<x&&x+93*k-(186-30)*scale>a.bounds.right)continue
       const row=Math.round(a.y),front=a.heroScale
       const overlap=Math.min(y+16*k,row+43*front)-Math.max(y,row-17*front)
-      if(overlap<8*k)return false
+      if(overlap<8*k)continue
       const covered=Math.min(left+fill,a.x+97*front)-Math.max(left,a.x-149*front)
-      // A graze or a covered empty tail should not move the bar.
-      return covered*overlap>=fill*8*k
-    }))continue
+      // A pair can share a row even when the edge of one fill
+      // falls just short of the normal half-strip threshold.
+      if(covered*overlap<fill*6*k)continue
+      if(!frontBar||frontBar===a){
+        frontBar=a
+        pair??=[]
+        pair.push(b)
+      }
+      if(covered*overlap>=fill*8*k){buried=true;break}
+    }
+    if(!b.underPortrait&&!buried)continue
     // At the edge, leave space for the same locked caption before
     // and after selection. The portrait itself stays under the finger.
     let center=b.underPortrait?Math.max(51,Math.min(w-51,x)):x
@@ -88,6 +119,11 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     if(!row||row.bottom>h-2||!b.underPortrait&&row.y>=y)continue
     lifts??=[]
     lifts.push({bar:b,row,center,beside})
+  }
+  if(pair?.length===2&&(pair[0].x-frontBar.x)*(pair[1].x-frontBar.x)<0&&
+    !lifts?.some(l=>!pair.includes(l.bar))){
+    const sideBySide=pairedLifts(pair,obstacles(),w)
+    if(sideBySide)lifts=sideBySide
   }
   if(lifts){
     // Give the tapped enemy the same row even if its selection now
