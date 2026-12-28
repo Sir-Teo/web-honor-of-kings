@@ -51,6 +51,18 @@ async function run(){
       else if(spear||flurry)await press('.roster button:has-text("Ying")')
       else if(gear)await press('.roster button:has-text("Hou Yi")')
       else if(luban)await press('.roster button:has-text("Luban No.7")')
+      const checkTempest=async selector=>{
+        const icon=p.locator(selector+' img[src$="/kaizer-arc.png"]').first()
+        await icon.waitFor({state:'visible'})
+        await icon.evaluate(img=>img.decode())
+        const art=await icon.evaluate(img=>{
+          const css=getComputedStyle(img)
+          return {cuts:css.backgroundImage.split('kaizer-arc.png').length-1,
+            blend:css.backgroundBlendMode.split(',')[0],width:img.naturalWidth}
+        })
+        assert.deepEqual(art,{cuts:2,blend:'screen',width:128})
+      }
+      if(isolation)await checkTempest('.skills')
       await press('.confirm button')
       await p.waitForFunction(()=>!!window.advance)
       await p.evaluate(()=>{
@@ -103,6 +115,8 @@ async function run(){
         const ready=await step(0)
         assert.equal(ready.desc,'Last hit ready · 73 gold')
         assert.ok(ready.ready&&ready.labels.some(l=>l.text==='Last hit · 73g'))
+        await checkTempest('.spell')
+        await checkTempest('#buffs [data-effect="empowered"]')
         await snap('isolation-ready')
         if(touch)await press('#lastHit')
         else await p.keyboard.press('z')

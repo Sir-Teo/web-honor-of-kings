@@ -621,10 +621,20 @@ dialog:has(.equipment){width:min(890px,96vw);padding:0;overflow:hidden}
   .skillPreview nav button img{border-radius:50%}
 }
 .rankedSkill img,.skills img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;pointer-events:none}
-/* Move the bright edge of the APK arc inside the selection and rank rings. */
-:is(.skills,.viewSkills,.spell) img[src$="/kaizer-arc.png"]{
-  object-position:-.82em 50%;background:#000;rotate:-40deg;filter:brightness(1.55)
+/* Blade Tempest strikes twice. Draw both slashes from the supplied
+   arc texture, framing the bright tips inside the control ring. */
+:is(.skills,.viewSkills,.spell,.skillPreview,#effectInfo,#buffs [data-effect]) img[src$="/kaizer-arc.png"]{
+  /* Use the two background layers in place of the single foreground arc. */
+  --cut:url(assets/kaizer-arc.png);
+  object-position:-100vw 50%;
+  background:
+    var(--cut) 157% 48% /120% 120% no-repeat,
+    var(--cut) 298% 56% /120% 120% no-repeat,
+    radial-gradient(ellipse at 43% 24%,#0863b4,#092866 42%,#02091e 82%);
+  background-blend-mode:screen;
+  filter:brightness(1.45)
 }
+:is(.skills,.viewSkills,.spell) img[src$="/kaizer-arc.png"]{rotate:-40deg}
 .spell.cool:not(.recharging) img{opacity:.28}
 .rankedSkill.recharging img,.spell.empty img{opacity:.8}
 .rankedSkill:is(.recharging,.empty,[data-blocked]) span{text-shadow:0 1px 3px #020b1c,0 0 5px #020b1c}
