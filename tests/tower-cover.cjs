@@ -25,9 +25,10 @@ async function check(browser,width,height,webgl){
           return stroke.apply(this,args)
         }
         pen.fillText=function(text,x,y,...args){
-          if(/^(Fortified|Last minion|Tower fires in|Tower shot incoming)/.test(text)){
-            const half=this.measureText(text).width/2
-            window.labels.push({text,left:x-half,right:x+half,top:y-12,bottom:y+3})
+          if(/^(Your hero|Fortified|Last minion|Tower fires in|Tower shot incoming)/.test(text)){
+            const width=Math.min(this.measureText(text).width,args[0]??Infinity)
+            const left=x-(this.textAlign==='right'?width:this.textAlign==='center'?width/2:0)
+            window.labels.push({text,left,right:left+width,top:y-12,bottom:y+3})
           }
           return fillText.call(this,text,x,y,...args)
         }
@@ -77,12 +78,26 @@ async function check(browser,width,height,webgl){
   // Only the danger perimeter is dashed. The beam and target stay solid.
   assert.deepEqual(first.amber,[[10,5],[],[]])
   await snap('approach')
+  const pan=async away=>p.evaluate(away=>{
+    game.input.camera=away?{x:9,y:91}:null
+    return advance(0)
+  },away)
+  const remote=await pan(true)
+  for(const text of ['Your hero','Last minion','Tower fires in 0.5s'])
+    assert.ok(remote.labels.some(l=>l.text===text),text)
+  const heading=remote.labels.find(l=>l.text==='Your hero')
+  const status=remote.labels.find(l=>l.text==='Last minion')
+  assert.ok(heading.right+5<=status.left)
+  await snap('away')
+  await pan(false)
   // A change in pursuit during the charge can save the last soldier.
   await p.evaluate(()=>turn(-1))
   const chase=await step(2)
   assert.ok(chase.labels.every(l=>l.text.startsWith('Fortified'))&&!chase.exitArrow)
   assert.deepEqual(chase.amber,[])
   await snap('chase')
+  assert.ok(!(await pan(true)).labels.some(l=>l.text==='Your hero'))
+  await pan(false)
   await p.evaluate(()=>turn(1))
   const back=await step(3)
   assert.ok(back.labels.some(l=>l.text.startsWith('Last minion')))
@@ -110,6 +125,9 @@ async function check(browser,width,height,webgl){
       timer.left>badge.x+badge.width||timer.right<badge.x)
   }
   await snap('fired')
+  const incoming=await pan(true)
+  assert.ok(incoming.labels.some(l=>l.text==='Your hero'))
+  assert.ok(!incoming.labels.some(l=>l.text==='Last minion'))
   assert.deepEqual(errors,[])
   console.log(width,height,webgl?'WebGL':'Canvas','Moving cover, exit arrow and incoming shot passed')
   await p.close()

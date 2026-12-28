@@ -75,13 +75,15 @@ export function drawRemoteFire(ctx,px,py,safe,controls,occupied,flight,tower,t){
   const box=fireSlot(px,py,safe,controls,occupied)
   if(!box)return
   const {left,top}=box
+  const cover=!flight&&tower.cover
   const name=flight?.name||(tower.d.kind==='tower'?'Tower':'Crystal')
   const detail=flight?name+' shot'+(flight.at!=null?' ~'+impactCountdown(flight.at,t):' incoming'):
     name+' fires in '+impactCountdown(tower.at,t)
   ctx.save()
   ctx.translate(left,top)
   ctx.fillStyle='#24121df2'
-  ctx.strokeStyle='#ff8a69'
+  ctx.strokeStyle=cover?'#ffb450':'#ff8a69'
+  if(cover)ctx.setLineDash([7,4])
   ctx.lineWidth=1.5
   ctx.beginPath()
   ctx.roundRect(0,0,144,44,9)
@@ -90,11 +92,12 @@ export function drawRemoteFire(ctx,px,py,safe,controls,occupied,flight,tower,t){
   ctx.textAlign='left'
   ctx.font='bold 12px HoK'
   ctx.fillStyle='#ffbd95'
-  ctx.fillText('Your hero',32,17)
-  if(flight?.impact){
+  // Leave six pixels between the heading and the right-aligned status.
+  ctx.fillText('Your hero',32,17,46)
+  if(cover||flight?.impact){
     ctx.textAlign='right'
-    ctx.fillStyle=flight.impact.lethal?'#ff887e':'#fff'
-    ctx.fillText(flight.impact.label,138,17,54)
+    ctx.fillStyle=cover?'#ffd18e':flight.impact.lethal?'#ff887e':'#fff'
+    ctx.fillText(cover?'Last minion':flight.impact.label,138,17,54)
     ctx.textAlign='left'
   }
   ctx.fillStyle='#fff'
