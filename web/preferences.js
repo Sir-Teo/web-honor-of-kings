@@ -178,7 +178,7 @@ export function matchFields(extra,hero){
       <label>5v5 battle guide<input name="battleGuide" type="checkbox"></label>
       <small class="chaseHelp">Show tips and highlight controls during play. Battle announcer volume controls spoken tips.</small>
       <label>Auto-buy equipment<input type="checkbox" name="autoBuy"></label>
-      <small class="chaseHelp">Buy the suggested item after five seconds. Preorders come first. Tap the item or press V to buy early.</small>
+      <small class="chaseHelp">Buy the suggested item after five seconds. Preorders come first. Tap or press V to buy early. Hold a price to inspect it. The timer keeps running.</small>
       <label>Show next item<input type="checkbox" name="showNextItem" aria-describedby="nextItemHelp"></label>
       <small class="chaseHelp" id="nextItemHelp">Between purchases, show how much gold you still need. Tap the estimate or press Shift + B to see the recipe. You can still buy affordable items with this off.</small>
       <label>Damage numbers<input type="checkbox" name="numbers"></label>

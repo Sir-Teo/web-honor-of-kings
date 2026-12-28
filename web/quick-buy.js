@@ -1,5 +1,6 @@
 import {items,indexOf,quote,purchase,quickStatus,liveQuickStatus} from './equipment.js'
 import {secondsLeft} from './match-clock.js'
+import {quickInspection} from './quick-inspect.js'
 import {matchBuild} from './loadouts.js'
 
 export function openingOfferIcons(player,settings){
@@ -35,6 +36,8 @@ export function quickBuy(root,game,settings,beforeCommand,bindCommand,openShop){
   const icon=plan.querySelector('img'),name=plan.querySelector('strong'),amount=plan.querySelector('b')
   const same=(a,b)=>a?.i===b?.i&&a?.cost===b?.cost
   let shown=[],inventory,preorder,gold,blocked=null
+  const instruction='Hold to inspect on touch screens.'
+  const inspection=quickInspection(root,player,buttons,shown)
   let waiting,previous,obscured=false
   function showPlan(status,changed){
     if(previous!==status||changed){
@@ -62,11 +65,12 @@ export function quickBuy(root,game,settings,beforeCommand,bindCommand,openShop){
     const hide=!waiting||obscured||settings.showNextItem===false
     if(plan.hidden!==hide)plan.hidden=hide
   }
-  function refresh(full=true,route=obscured){
+  function refresh(full=true,route=obscured,now=performance.now()){
     const balance=Math.floor(player.gold)
     // A payout or automatic purchase can unlock another tap between
     // normal HUD updates. Leave unchanged frames free of recipe work.
-    if(!full&&balance===gold&&player.bag===inventory&&player.preorder===preorder&&obscured===route)return
+    if(!full&&balance===gold&&player.bag===inventory&&player.preorder===preorder&&obscured===route)
+      return inspection.update(now,previous?.target,false)
     obscured=route
     if(balance!==gold){
       total.textContent=balance
@@ -87,6 +91,7 @@ export function quickBuy(root,game,settings,beforeCommand,bindCommand,openShop){
     if(seconds!==first.getAttribute('data-seconds')){
       if(seconds)first.dataset.seconds=seconds
       else delete first.dataset.seconds
+      first.setAttribute('aria-description',(seconds?'Auto-buy in '+seconds+'. ':'')+instruction)
     }
     // Each purchase replaces the bag, even when the next copy has the
     // same icon and price. Give it a fresh identity for held presses.
@@ -109,6 +114,7 @@ export function quickBuy(root,game,settings,beforeCommand,bindCommand,openShop){
       button.setAttribute('aria-label',offer.cost===0?`Exchange for ${item.name} at no cost`:`Buy ${item.name} for ${offer.cost} gold`)
       button.innerHTML=`<span class="itemSlot"><img src="${item.icon}" alt=""><b>${offer.cost}</b></span><span class="itemName">${item.name}</span>`
     })
+    inspection.update(now,status.target,true)
   }
   function buy(i,e){
     const offer=shown[i]
@@ -129,9 +135,10 @@ export function quickBuy(root,game,settings,beforeCommand,bindCommand,openShop){
     if(pressed&&pressed===waiting)inspect(e,pressed)
   },()=>waiting)
   buttons.forEach((button,i)=>{
+    button.setAttribute('aria-description',instruction)
     bindCommand(button,(e,pressed)=>{
       if(pressed===shown[i])buy(i,e)
-    },()=>shown[i])
+    },()=>shown[i],e=>inspection.start(i,e))
   })
   return {refresh,buy,inspect}
 }

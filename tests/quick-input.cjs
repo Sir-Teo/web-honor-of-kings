@@ -40,6 +40,8 @@ async function main(){
         const {editMatchBuild}=await import('./loadouts.js')
         editMatchBuild(u,g.settings,Array(6).fill(1111))
         Object.assign(u,{x:50,y:50,gold:1650,level:3,ranks:[1,1,0],points:0})
+        const {refreshGear}=await import('./equipment.js')
+        refreshGear(u) // Apply level 3 stats before projecting an item change.
         draw(5)
       })
       await p.waitForSelector('#quick[data-seconds][aria-label*="Iron Sword"]')
@@ -49,6 +51,34 @@ async function main(){
       const receipts=()=>p.evaluate(()=>u.buildLog.map(r=>r.gold))
       await send('touchStart',stick)
       await send('touchMove',right)
+      // Inspect the affordable item without stopping the joystick. A
+      // repeated auto-buy can replace it with an identical offer.
+      const panel=p.locator('#quickInfo')
+      const shot=async name=>{
+        const box=await panel.boundingBox()
+        const prices=await p.locator('#purchaseArea').boundingBox()
+        assert.ok(box.x>=0&&box.x+box.width<=width&&box.y>=0&&box.y+box.height<=height)
+        assert.ok(box.y+box.height<=prices.y||box.y>=prices.y+prices.height,'keep prices clear')
+        if(width>height)assert.ok(box.y+box.height<height/3,'keep center health bar clear')
+        if(process.env.CAPTURE)await p.screenshot({path:'.work/quick-'+name+'-'+width+'.png'})
+      }
+      const read=()=>p.evaluate(()=>{for(let i=0;i<4;i++)draw(8)})
+      await send('touchStart',right,offer)
+      await p.evaluate(()=>draw(9))
+      assert.ok(await panel.isHidden())
+      assert.equal(await p.locator('.inspectHold:not([hidden])').textContent(),'Hold to inspect')
+      await read()
+      assert.match(await panel.textContent(),/Iron Sword/)
+      assert.match(await panel.textContent(),/Attack \+20/)
+      assert.match(await panel.textContent(),/1375 gold left/)
+      assert.match(await panel.textContent(),/Auto-buy in \ds/)
+      assert.equal(await p.getAttribute('#quick','aria-describedby'),'quickInfo')
+      assert.ok(await p.evaluate(()=>g.input.move.x>.9))
+      await shot('auto')
+      await send('touchEnd',offer)
+      assert.deepEqual(await receipts(),[])
+      assert.ok(await panel.isHidden())
+      assert.equal(await p.getAttribute('#quick','aria-describedby'),null)
       await send('touchStart',right,skill)
       await send('touchMove',right,aim)
       await p.evaluate(()=>draw(1))
@@ -69,7 +99,10 @@ async function main(){
       // The next component looks identical. A lift on the original
       // countdown must not charge for the next copy as well.
       await send('touchStart',right,aim,offer)
+      await read()
+      assert.ok(await panel.isVisible())
       await p.evaluate(()=>{u.autoOrder.at=g.time+1/30;draw(1)})
+      assert.ok(await panel.isHidden())
       assert.deepEqual(await receipts(),[-275])
       assert.equal(await p.textContent('#shop b'),'1375','balance on the purchase frame')
       assert.equal(await p.getAttribute('#quick','data-seconds'),null)
@@ -109,6 +142,43 @@ async function main(){
       assert.ok(await p.evaluate(()=>heldIcon.isConnected))
       await send('touchEnd')
       assert.deepEqual((await receipts()).filter(n=>n<0),Array(5).fill(-275))
+      // A late lift with no paint must still count as inspection.
+      await p.evaluate(()=>{u.gold=300;draw(5)})
+      await send('touchStart',await center('#quick img',1))
+      await p.evaluate(()=>window.at=31)
+      await send('touchEnd')
+      assert.equal(await p.evaluate(()=>u.gold),300)
+      await p.evaluate(()=>{u.gold=485;draw(32)})
+      const upgrade=await center('#quick img',1)
+      await send('touchStart',upgrade)
+      await read()
+      assert.match(await panel.textContent(),/275 credit/)
+      assert.match(await panel.textContent(),/Attack \+15/)
+      assert.match(await panel.textContent(),/Release to close/)
+      await shot('upgrade')
+      const away={...upgrade,x:upgrade.x+50}
+      await send('touchMove',away)
+      await p.waitForFunction(()=>document.querySelector('#quickInfo').hidden)
+      await send('touchEnd')
+      assert.equal(await p.evaluate(()=>u.gold),485)
+      // Inspect the alternate component, then let income promote the
+      // full recipe. Don't transfer the hold to the new offer.
+      await p.evaluate(async()=>{
+        const {sell}=await import('./equipment.js')
+        sell(u,0)
+        u.gold=300
+        draw(5)
+      })
+      await send('touchStart',await center('#quickAlt img',1))
+      await read()
+      assert.equal(await p.getAttribute('#quickAlt','aria-describedby'),'quickInfo')
+      assert.match(await panel.textContent(),/Origin Crystal/)
+      assert.match(await panel.textContent(),/Builds into Meteor/)
+      await shot('alternate')
+      await p.evaluate(()=>{u.gold=760;draw(1)})
+      assert.ok(await panel.isHidden())
+      await send('touchEnd')
+      assert.equal(await p.evaluate(()=>u.gold),760)
       if(width===740){
         // Wide tablets change between a row of icons and a labeled
         // column at 510px. Both fingers share the original layout.

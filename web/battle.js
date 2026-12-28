@@ -2931,7 +2931,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     lastPursuit=pursuit
     lastTravel=travel
     lastShotHint=aimForecast
-    refreshShop(refresh,!mouse&&!!(view.mapOrders.campPlan||view.mapOrders.rallyPlan||showOpening.focusLabel()))
+    refreshShop(refresh,!mouse&&!!(view.mapOrders.campPlan||view.mapOrders.rallyPlan||showOpening.focusLabel()),now)
     tip.update(now,mouse&&aimOwner==null&&!contacts.size&&!dialog.open&&p.hp,refresh)
     comparison.update(now,refresh)
     if(refresh)recommendation=upgrades[g.suggestedSkill(p)]

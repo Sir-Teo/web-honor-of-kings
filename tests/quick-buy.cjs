@@ -61,9 +61,19 @@ async function main(){
         await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
         assert.deepEqual(await area.boundingBox(),before)
         assert.deepEqual(await center('#quick',2),buy)
+        // A real resize may take longer than the inspection deadline.
+        // Complete the hold deliberately. quick-input.cjs covers a short
+        // tap across a toolbar change with the input clock frozen.
+        await p.waitForSelector('#quickInfo')
+        assert.match(await p.innerText('#quickInfo'),/Iron Sword/)
         await touch('touchEnd',[buy])
-        await p.waitForSelector('#quick',{state:'hidden'})
+        assert.ok(await p.isHidden('#quickInfo'))
         assert.ok(await area.evaluate(el=>!el.style.position))
+        assert.match(await p.getAttribute('#quick','aria-label'),/Iron Sword for 275/)
+        const fresh=await center('#quick',2)
+        await touch('touchStart',[stick,fresh])
+        await touch('touchEnd',[fresh])
+        await p.waitForSelector('#quick',{state:'hidden'})
         assert.match(await p.locator('#stick img').evaluate(el=>el.style.transform),/translate/)
         await touch('touchEnd',[])
         await p.setViewportSize({width,height})

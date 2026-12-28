@@ -36,6 +36,8 @@ Run `node tests/shop-steering.cjs` to check movement, purchases, a hit and respa
 
 Quick buy follows the six build slots in order. It offers up to two distinct affordable components of the current item. An affordable upgrade takes priority over its parts. Auto-buy only counts down on the first offer. The gold bag, shop plate, icon frame, price plate, exchange symbol and description background come from the 12.1.1.10 battle interface. Wide screens stack the offers as in the APK’s `Panel_quicklyBuy`. Portrait and compact screens put them side by side.
 
+On touch screens, hold either Quick Buy price for one second to inspect the item. The panel shows the planned upgrade, the stat changes after using your components, and how much gold you would have left. Lift to close it. A short tap buys the item. Auto-buy keeps counting down during inspection. If it buys the item, the panel closes and lifting won’t buy another copy.
+
 When you cannot afford an offer, the ring beside the gold bag shows how much of the next price you have saved. **Need 175** means you’re 175 gold short. This can be the price of a component. Tap the ring to inspect that item’s recipe without buying anything. **Shift + B** opens the same recipe or the first affordable offer. **Back** returns to that item in the catalog.
 
 If a payout makes the item affordable while you’re holding the ring, lift and tap the price to buy. The ring gives way to camp and objective shortcuts on touch screens. To hide the ring, turn off **Settings → Battle → Show next item**. Affordable offers and auto-buy work independently of this setting.
