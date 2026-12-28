@@ -6,12 +6,12 @@ import {lapseDelay} from './sun-bin.js'
 import {blowfish,airBomb,timeLapse} from './projectiles.js'
 import {afterglow} from './aim.js'
 import {art,skillIcon,skillImage} from './heroes.js'
-import {castAim,drillRange,drillLanding,castInterval,drillItems as items,startEnemyCast} from './practice-cast.js'
+import {castAim,drillRange,drillLanding,castInterval,burstDelays,drillItems as items,startEnemyCast} from './practice-cast.js'
 import {dist} from './kits.js'
 import {phantomRadius,impactRadius,impactDelay,impactSlowRate} from './defensive-actives.js'
 import {freezeDuration} from './zhaojun.js'
 import {iceContact,iceRadius,prisonWarning,winterSchedule} from './zhaojun-timing.js'
-import {scatterDread,scatterReach,volleyRecovery,goldSchedule} from './garuda-motion.js'
+import {scatterDread,scatterReach,scatterStart,volleyCount,volleyDue,goldSchedule} from './garuda-motion.js'
 import {transformDelay,burnRadius,burnInterval} from './kaizer-motion.js'
 import {magmaScale} from './lian-po.js'
 import {magmaContact,contacts,tremorRadius} from './lian-po-timing.js'
@@ -35,7 +35,13 @@ export function enemyCastMenu(dialog,g,resume,back){
     <div class="castItems" role="group" aria-label="Enemy equipment">
       ${items.map((id,i)=>`<button aria-keyshortcuts="${i+4}" value="${id}"><kbd>${i+4}</kbd><img src="${itemImage(id)}" alt="">${itemName(id)}</button>`).join('')}
     </div>
-    <div class="castNotes" aria-live="polite"><p></p><small></small></div>
+    <div class="castNotes">
+      ${hero.id===110?`<div class="burstDelay" role="group" aria-label="Burst delay after cast" aria-keyshortcuts="T" hidden>
+        <span>Burst delay <kbd>T</kbd></span>
+        ${burstDelays.map(delay=>`<button value="${delay}"><strong>${delay}s</strong><span>${volleyCount-volleyDue(delay)} arrows</span></button>`).join('')}
+      </div>`:''}
+      <div aria-live="polite"><p></p><small></small></div>
+    </div>
     <div class="castOptions">
       <label><input type="checkbox" aria-keyshortcuts="F" ${d?.point?'checked':''}>Fix aim here</label>
       <label title="Try one basic attack after recovery"><input type="checkbox" aria-keyshortcuts="A" ${d?.attack?'checked':''}>Then attack</label>
@@ -46,6 +52,8 @@ export function enemyCastMenu(dialog,g,resume,back){
   </section>`
   const menu=dialog.firstElementChild,buttons=[...menu.querySelectorAll('.castSlots button,.castItems button')]
   const [fixed,attack,repeat,burst]=menu.querySelectorAll('input')
+  const timing=menu.querySelector('.burstDelay')
+  let delay=d?.burstDelay??burstDelays[0]
   const begin=menu.querySelector('.gold')
   function show(i){
     slot=i
@@ -53,7 +61,10 @@ export function enemyCastMenu(dialog,g,resume,back){
     const ready=g.player.hp&&u.hp&&(item||u.ranks[i])
     const radius=phantom?phantomRadius:item&&impactRadius(i===1351)
     buttons.forEach(b=>b.setAttribute('aria-pressed',i===Number(b.value)))
-    if(burst)burst.parentElement.hidden=burst.disabled=i!==2
+    if(burst){
+      burst.parentElement.hidden=burst.disabled=i!==2
+      timing.hidden=burst.disabled||!burst.checked||!ready
+    }
     fixed.disabled=kind!=='aim'
     fixed.parentElement.hidden=fixed.disabled
     menu.querySelector('p').textContent=kind==='counter'?
@@ -151,7 +162,8 @@ export function enemyCastMenu(dialog,g,resume,back){
       note.textContent=aim+closer+' Hit '+impactTime(0,slashContact).toFixed(2)+'s after cast. Step behind Lu Bu or beyond '+slashReach+' units.'
     }
     if(ready&&burst?.checked&&!burst.disabled){
-      note.textContent=`Burst after ${volleyRecovery}s. Fear within ${scatterDread} units. Arrows reach ${scatterReach} units.`
+      menu.querySelector('p').textContent=(fixed.checked?'Aim fixed. ':'')+'Fear hits '+scatterStart+'s after Burst.'
+      note.textContent=`Burst after ${delay}s. Fear within ${scatterDread} units. Arrows reach ${scatterReach} units.`
     }
     const landing=ready&&drillLanding(g,i,attack.checked)
     if(landing){
@@ -177,17 +189,22 @@ export function enemyCastMenu(dialog,g,resume,back){
     else if(range&&cudgel&&attack.checked){
       const staff=drillRange(g,i,true)
       note.textContent+=' Staff follow-up '+(staff.closer?'out of range':'in range')+' ('+staff.reach+' units).'
-    }else if(ready&&attack.checked)note.textContent+=' The enemy tries one basic attack.'
+    }else if(ready&&attack.checked)note.textContent+=burst?.checked&&!burst.disabled?' Then one basic attack.':' The enemy tries one basic attack.'
+    if(timing&&!timing.hidden)for(const b of timing.querySelectorAll('button'))
+      b.setAttribute('aria-pressed',Number(b.value)===delay)
     begin.disabled=!ready
     begin.textContent=d?'Restart cast':'Start cast'
   }
   buttons.forEach(b=>b.onclick=()=>show(Number(b.value)))
   fixed.onchange=attack.onchange=()=>show(slot)
-  if(burst)burst.onchange=()=>show(slot)
+  if(burst){
+    burst.onchange=()=>show(slot)
+    for(const b of timing.querySelectorAll('button'))b.onclick=()=>{delay=Number(b.value);show(slot)}
+  }
   menu.querySelector('[data-back]').onclick=back
   if(d)menu.querySelector('[data-stop]').onclick=()=>{state.enemyCast=null;resume()}
   begin.onclick=()=>{
-    if(!startEnemyCast(g,slot,repeat.checked,fixed.checked,attack.checked,burst?.checked))return
+    if(!startEnemyCast(g,slot,repeat.checked,fixed.checked,attack.checked,burst?.checked,delay))return
     state.lastEnemySkill=slot
     resume()
   }
@@ -197,7 +214,16 @@ export function enemyCastMenu(dialog,g,resume,back){
 }
 
 export function castMenuKey(menu,key,e){
-  if(key==='enter'&&e.target.closest?.('footer'))return
+  if(key==='enter'&&e.target.closest?.('footer,.burstDelay'))return
+  if(key==='t'){
+    const timing=menu.querySelector('.burstDelay:not([hidden])')
+    if(!timing)return
+    e.preventDefault()
+    const current=timing.querySelector('[aria-pressed=true]')
+    const next=current.nextElementSibling||timing.querySelector('button')
+    next.click()
+    return
+  }
   if(!['1','2','3','4','5','6','7','f','a','r','b','enter'].includes(key))return
   const button=menu.querySelector('[aria-keyshortcuts="'+(key==='enter'?'Enter':key.toUpperCase())+'"]')
   if(!button)return
@@ -221,7 +247,7 @@ export function enemyCastClock(button,g){
         const image=item?itemImage(d.i):skillImage(hero,d.i)
         const name=item?itemName(d.i):hero.skills[d.i][0]
         button.style.setProperty('--enemy-icon','url("'+image+'")')
-        button.setAttribute('aria-description',hero.name+' · '+name+(d.burst?' then Burst':'')+(d.attack?' then attack':'')+(d.repeat?' · Repeating':''))
+        button.setAttribute('aria-description',hero.name+' · '+name+(d.burst?' then Burst after '+d.burstDelay+'s':'')+(d.attack?' then attack':'')+(d.repeat?' · Repeating':''))
       }else{
         button.style.removeProperty('--enemy-icon')
         button.removeAttribute('aria-description')

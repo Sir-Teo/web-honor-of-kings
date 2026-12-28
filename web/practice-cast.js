@@ -27,6 +27,9 @@ import {magmaRadius} from './lian-po-timing.js'
 import {stompRadius} from './dian-motion.js'
 
 export const castInterval=6
+// Early, middle and late recasts all leave time for Burst to finish
+// before the six-second repeat. The last arrow would fire at 5.3s.
+export const burstDelays=[volleyRecovery,3,5]
 
 export const drillItems=[1341,1351,1350,1327]
 const drillItem=i=>drillItems.includes(i)
@@ -147,7 +150,7 @@ export function idleOpponent(g){
   enemy.moving=false
 }
 
-export function startEnemyCast(g,i,repeat=false,fixed=false,attack=false,burst=false){
+export function startEnemyCast(g,i,repeat=false,fixed=false,attack=false,burst=false,burstDelay=volleyRecovery){
   if(!g.practice||g.winner!==null||!Number.isInteger(i)||i<0||i>2&&!drillItem(i))return false
   const [p,u]=g.heroes
   if(!p.hp||!u.hp||!drillItem(i)&&!u.ranks[i])return false
@@ -156,6 +159,7 @@ export function startEnemyCast(g,i,repeat=false,fixed=false,attack=false,burst=f
   const point=kind==='aim'&&fixed?{x:p.x,y:p.y}:null
   burst=burst&&i===2&&u.hero.id===110
   g.practice.enemyCast={i,repeat,kind,point,attack,burst,at:advanceTime(g.time,1),life:u.life,playerLife:p.life}
+  if(burst)g.practice.enemyCast.burstDelay=burstDelays.includes(burstDelay)?burstDelay:volleyRecovery
   return true
 }
 
@@ -203,7 +207,9 @@ function attempt(g,u,p,{i,point,kind}){
 // Make one attempt from the landing point without chasing or retargeting.
 function followUp(g,u,p,d){
   const t=g.time
-  if(controlLock(u,t,'attack')||t>=d.at-1)return 'Enemy interrupted'
+  // The late Burst starts at the usual follow-up deadline. Let it
+  // recover, but never delay the next cast to finish an attack.
+  if(controlLock(u,t,'attack')||t>=(d.burst?d.at:d.at-1))return 'Enemy interrupted'
   if(!basicReady(u,t)||u.beam>t||u.shotReady>t||u.vault||u.tremor||u.magma||u.star?.returnAt>t)return
   if(!targetable(p,t,d.playerLife)||g.concealed(p,u.team))return 'Out of sight'
   if(dist(u,p)>g.attackReach(u))return 'Out of range'
@@ -241,15 +247,14 @@ export function tickEnemyCast(g){
     if(!result)return
     if(result!==true)g.notice('Attack skipped · '+result)
     d.follow=false
-    if(!d.repeat)mode.enemyCast=null
-    return
+    if(!d.repeat){mode.enemyCast=null;return}
   }
   if(g.time<d.at)return
   const error=attempt(g,u,p,d)
   if(error)g.notice('Cast skipped · '+error)
   else if(d.burst){
     d.volleyStart=u.volley.start
-    d.burstAt=advanceTime(g.time,volleyRecovery)
+    d.burstAt=advanceTime(g.time,d.burstDelay)
   }else if(d.attack){
     d.follow=true
     d.followAt=d.kind==='impact'?advanceTime(g.time,impactDelay):g.time

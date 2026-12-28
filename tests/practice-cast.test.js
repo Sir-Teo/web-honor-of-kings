@@ -344,3 +344,58 @@ test('Use Burst stays scoped to Garuda’s ultimate',()=>{
     assert.equal(g.practice.enemyCast,null)
   }
 })
+
+test('Practice scatters the remaining ammo on the chosen tick and repeats after the follow-up',()=>{
+  for(const [delay,left] of [[1,86],[3,46],[5,6]]){
+    const {g,u,p,step}=scene(110)
+    p.hp=p.max=50000
+    assert.ok(startEnemyCast(g,2,true,false,true,true,delay))
+    step(30)
+    const drill=g.practice.enemyCast,ready=u.cd[2]
+    assert.equal(drill.burstAt,1+delay)
+    step(30*delay-1)
+    assert.ok(u.volley&&!u.attackAt)
+    step()
+    const zone=g.warnings.find(w=>w.kind==='dread')
+    assert.equal(zone.at,g.time+.5)
+    assert.equal(zone.scatter.count,left)
+    assert.equal(u.cd[2],ready)
+    assert.equal(u.volley,null)
+    assert.ok(drill.follow)
+    step(20)
+    assert.ok(!u.attackAt)
+    step()
+    assert.equal(u.attackAt,g.time)
+    assert.equal(drill.follow,false)
+    step(180-30*delay-21)
+    assert.equal(u.volley.start,7)
+    assert.equal(drill.burstAt,7+delay)
+  }
+})
+
+test('a canceled late Burst cannot spend another volley or schedule its attack',()=>{
+  const {g,u,p,step}=scene(110)
+  p.hp=p.max=50000
+  startEnemyCast(g,2,false,false,true,true,5)
+  step(179)
+  const left=u.volley.left
+  u.stun=g.time+1
+  step()
+  assert.equal(g.practice.enemyCast,null)
+  assert.match(g.message,/Burst skipped/)
+  assert.ok(u.volley&&u.volley.left<=left)
+  step(25)
+  assert.ok(!u.attackAt&&!g.feathers.some(f=>f.scatter))
+})
+
+test('a delayed basic attack cannot move the next Wings cast off the six-second interval',()=>{
+  const {g,u,p,step}=scene(110)
+  p.hp=p.max=50000
+  startEnemyCast(g,2,true,false,true,true,5)
+  step(180)
+  u.next=10
+  step(30)
+  assert.ok(!u.attackAt)
+  assert.equal(u.volley.start,7)
+  assert.equal(g.practice.enemyCast.burstAt,12)
+})

@@ -6431,6 +6431,25 @@ dialog:has(>.playerRecord){width:min(390px,94vw);max-height:96dvh;background:non
 .castSlots [aria-pressed=true] img{border-color:var(--gold);box-shadow:0 0 .55em #ffda8366}
 .castNotes{margin-inline:1em;line-height:1.4;padding:.8em 1em;background:#071c36;border-left:2px solid #ff9386}
 .castNotes p{margin:0}
+.castMenu .burstDelay:not([hidden]){display:flex;gap:.45em;align-items:center;margin-bottom:.45em}
+.burstDelay>span{color:var(--pale);margin-right:.3em}
+.burstDelay kbd{font:inherit;border:1px solid #8eb4cb99;border-radius:3px;padding:.1em .35em}
+.burstDelay button{flex:1;min-width:4.5em;max-width:7em;padding:.28em .1em;line-height:1.25}
+.burstDelay button span{display:block;font-size:.88em;white-space:nowrap;color:var(--pale)}
+.burstDelay button[aria-pressed=true]{color:var(--gold);border-color:var(--gold);background:#514635}
+.burstDelay button[aria-pressed=true] span{color:inherit}
+@media(max-width:640px){.burstDelay kbd{display:none}}
+@media(min-width:550px) and (max-width:640px){
+  .burstDelay>span{max-width:3.2em}
+}
+@media(min-width:550px){
+  .castMenu .castNotes:has(.burstDelay:not([hidden])){display:grid;grid-template-columns:48% 1fr;gap:1em;align-items:center}
+  .castMenu .burstDelay:not([hidden]){margin-bottom:0}
+}
+@media(max-height:350px) and (orientation:landscape){
+  .castMenu:has(.burstDelay:not([hidden])) .castNotes{line-height:1.2;padding-block:.3em}
+  .castMenu:has(.burstDelay:not([hidden])) header img{width:2.6em}
+}
 .castMenu .castNotes small{color:var(--gold);margin-top:.45em}
 .castOptions{justify-content:flex-end;align-items:center;flex-wrap:wrap}
 .castOptions label:not([hidden]){display:flex;align-items:center;gap:.4em;min-height:2.5em;cursor:pointer}
