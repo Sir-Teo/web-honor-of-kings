@@ -99,7 +99,46 @@ async function run(){
     await p.evaluate(()=>{foe.x=56.5})
     await draw()
     await p.waitForFunction(()=>!plates.get(foe).compact&&!plates.get(foe).rightLevel)
-    console.log("Enemy HP, badge lock and second-tap release passed at 320 × 568")
+    // The right edge of the HP strip is directly behind the first
+    // enemy portrait. Keep the button fixed and move the strip clear.
+    await p.evaluate(()=>{
+      Object.assign(foe,{x:58.5,y:51,hp:foe.max*.9})
+      g.settings.portraits=true
+    })
+    await draw()
+    const portrait=p.locator('#portraits button:visible').first()
+    await portrait.waitFor()
+    await draw()
+    await p.waitForFunction(()=>plates.get(foe).compact)
+    const check=()=>p.evaluate(()=>{
+      const {compact,x,bounds}=plates.get(foe)
+      const button=document.querySelector('#portraits button:not([hidden])')
+      const r=button.getBoundingClientRect()
+      const left=Math.round(x-93*compact.k)
+      for(let n=0;n<186;n++){
+        if(document.elementFromPoint(left+n*compact.k,compact.y+3).id!=='overlay')
+          throw Error('Covered HP at '+n)
+      }
+      return {x,compact,bounds,right:r.left}
+    })
+    const clear=await check(),button=await portrait.boundingBox()
+    assert.ok(clear.bounds.right<=clear.right)
+    await save('portrait')
+    const edge=()=>tap(clear.x+26,clear.compact.y+3)
+    await edge()
+    await p.waitForFunction(()=>g.lockedHero()===foe&&plates.get(foe).barLock)
+    assert.deepEqual(await check(),clear)
+    await save('portrait-lock')
+    await edge()
+    await p.waitForFunction(()=>!g.lockedHero())
+    assert.deepEqual(await portrait.boundingBox(),button)
+    await tap(button.x+button.width/2,button.y+button.height/2)
+    await p.waitForFunction(()=>g.lockedHero()===foe&&g.input.lock.source==='portrait')
+    assert.deepEqual(await check(),clear)
+    await p.evaluate(()=>{g.lockTarget(null);g.settings.portraits=false})
+    await draw()
+    await p.waitForFunction(()=>!plates.get(foe).compact)
+    console.log("Enemy HP, badge, portrait and second-tap release passed at 320 × 568")
     assert.deepEqual(errors,[])
   }finally{await browser.close()}
 }

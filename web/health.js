@@ -615,9 +615,13 @@ export async function healthBars(game,reduced){
     }else if(selection){
       const label=Math.ceil(u.hp)+' / '+Math.ceil(u.max)
       ctx.font='bold '+Math.max(10,20*k)+'px HoK'
-      const w=Math.ceil(ctx.measureText(label).width)+12
-      bar(ctx,'Battle_bgHp_Value2',93*k-w/2,-26,w,16)
-      ctx.fillText(label,93*k,-14)
+      // Fit the number over the dial side when a portrait occupies
+      // the right margin of the compact frame.
+      const beside=b.compact?.beside
+      const w=Math.min(beside?76:Infinity,Math.ceil(ctx.measureText(label).width)+12)
+      const center=93*k-(beside?8:0)
+      bar(ctx,'Battle_bgHp_Value2',center-w/2,-26,w,16)
+      ctx.fillText(label,center,-14,w-12)
     }else if(leveling(u,player,t)){
       if(!reduced.matches)drawDial(ctx,arrows,t-u.levelAt,-26*k,12*k,k)
       const clip=clips.level
@@ -777,6 +781,20 @@ function separateControls(controls,entries,width){
   }
 }
 
+// A circular portrait only occludes part of its rectangular HUD slot.
+// Ignore a graze and the transparent corners, but protect the whole
+// HP track so taking damage cannot change the location of a tap.
+function underPortrait(hud,x,y,k){
+  const left=Math.round(x-93*k),right=left+186*k,top=Math.round(y)
+  for(const b of hud){
+    if(!b.enemyPortrait||left>=b.right||right<=b.left||top>=b.bottom||top+16*k<=b.top)continue
+    const cx=(b.left+b.right)/2,cy=(b.top+b.bottom)/2
+    const gap=Math.hypot(Math.max(0,left-cx,cx-right),Math.max(0,top-cy,cy-top-16*k))
+    if(gap<(b.right-b.left)/2-1)return b
+  }
+  return false
+}
+
 // Anchor bars above their heroes before fitCombatBars handles crowds.
 // Paint allies, then enemies, then the player and the watched hero.
 export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=strip?.width??Infinity,watched=player,hud=[],attributes){
@@ -839,6 +857,7 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     const right=Math.max((casting?timerHalfWidth:97)*k,a?.right||0,trace?48:badge?43:0)
     // Only the screen edge may move a bar, and only while its hero is in
     // view. Perspective can project the anchor just outside.
+    const anchor=bar.x
     if(bar.x>=0&&bar.x<=screenWidth&&left+right+4<=screenWidth)
       bar.x=Math.min(screenWidth-right-2,Math.max(left+2,bar.x))
     if(bar.y>=0||bar.body?.bottom>0)bar.y=Math.max(top,bar.y)
@@ -850,8 +869,13 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     const simple=u!==player&&u!==watched&&!bar.attribute&&!bar.timer&&
       !bar.warningSize&&!bar.will&&!bar.meteors&&!lower&&!marked&&!protectedLevel
     bar.plainAlly=simple&&!badge&&u.team===player.team
-    const locked=bar.barLock&&bar.selection&&!control&&!bar.cover&&!(u.mirrorRevealedUntil>t)
-    bar.plainEnemy=simple&&(!badge||locked)&&u.team!==player.team
+    const selectedOnly=bar.selection&&!control&&!bar.cover&&!(u.mirrorRevealedUntil>t)
+    const enemy=simple&&u.team!==player.team
+    bar.plainEnemy=enemy&&(!badge||bar.barLock&&selectedOnly)
+    // The lock caption can inset the right edge. Test the original
+    // strip both times so it cannot drop back under a stationary tap.
+    bar.underPortrait=enemy&&(!badge||selectedOnly)&&anchor>=0&&anchor<=screenWidth&&
+      underPortrait(hud,Math.min(screenWidth-97*k-2,Math.max(left+2,anchor)),bar.y,k)
     bar.primary=u===player||u===watched
     if(bar.selection&&u.team!==player.team&&!trace&&!bar.timer&&!bar.will&&!bar.warningSize)
       selected={bar,box,control}

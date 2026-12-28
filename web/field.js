@@ -1080,7 +1080,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     // Crowded frames test the same edges hundreds of times. Resolve
     // DOMRect getters once per layout change, outside the placement loop.
     barControls=barControls.map(b=>{
-      if(b===captionSlot)return b
+      if(b===captionSlot||b.enemyPortrait)return b
       const box={left:b.left,right:b.right,top:b.top,bottom:b.bottom}
       if(b===noticeBox)noticeBox=box
       return box

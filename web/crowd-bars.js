@@ -57,10 +57,10 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
   const scale=.32
   let lifts
   for(const b of heroes){
-    if(!b.plainEnemy||b.y<0||b.y>=h||!b.u.hp)continue
+    if(!b.plainEnemy&&!b.underPortrait||b.y<0||b.y>=h||!b.u.hp)continue
     const x=b.x,y=Math.round(b.y),k=b.heroScale
     const left=Math.round(x-93*k),fill=186*k*b.u.hp/healthSegments(b.u,time,false).total
-    if(!heroes.some(a=>{
+    if(!b.underPortrait&&!heroes.some(a=>{
       if(!a.primary||a.u.team===b.u.team)return false
       // Prefer the right-side dial if the narrow strip can clear
       // the player with a shift of at most one dial radius.
@@ -72,25 +72,37 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
       // A graze or a covered empty tail should not move the bar.
       return covered*overlap>=fill*8*k
     }))continue
-    // Check the lock caption before the first tap. If a control
-    // occupies that space, keep the old bar and its touch target.
-    const row=above(x,y,48,48,26,48*scale,obstacles(),w,48,b.bounds,true)
-    if(!row||row.bottom>h-2||row.y>=y)continue
+    // At the edge, leave space for the same locked caption before
+    // and after selection. The portrait itself stays under the finger.
+    let center=b.underPortrait?Math.max(51,Math.min(w-51,x)):x
+    let row=above(center,y,48,48,26,48*scale,obstacles(),w,48,b.bounds,true)
+    let beside=false
+    if(!row&&b.underPortrait){
+      // The chat and signal column can block every row above a
+      // portrait. Fit the level dial and caption on its inner side.
+      center=Math.min(x,Math.floor(b.underPortrait.left)-33)
+      if(x-center>Math.max(40,93*k))continue
+      row=above(center,y,48,32,26,48*scale,obstacles(),w,48,b.bounds,true)
+      beside=true
+    }
+    if(!row||row.bottom>h-2||!b.underPortrait&&row.y>=y)continue
     lifts??=[]
-    lifts.push({bar:b,row})
+    lifts.push({bar:b,row,center,beside})
   }
   if(lifts){
     // Give the tapped enemy the same row even if its selection now
     // prevents a neighboring bar from fitting. Optional names yield.
     lifts.sort(({bar:a},{bar:b})=>Number(!!b.barLock)-Number(!!a.barLock)||a.y-b.y||a.x-b.x)
-    for(const {bar:b,row} of lifts){
+    for(const {bar:b,row,center,beside} of lifts){
       if(heroes.some(a=>a.compact&&crosses(row,a.bounds)))continue
       for(const a of heroes)if(a.bounds.barTop!=null&&crosses(row,a.bounds)){
         a.bounds.top=a.bounds.barTop
         a.hideName=true
       }
+      b.x=b.bounds.x=center
       b.readout=null
       b.compact={y:row.y,k:scale}
+      if(beside)b.compact.beside=true
       b.hideName=true
       Object.assign(b.bounds,row)
       delete b.bounds.barTop

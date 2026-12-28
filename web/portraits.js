@@ -174,7 +174,10 @@ export function enemyPortraits(panel,g,activate,bindCommand){
     for(const slot of slots){
       if(!slot.visible&&!(avoid&&slot.index>=0))continue
       const box=slot.box=slot.button.getBoundingClientRect()
-      if(slot.visible&&box.width&&box.height)bounds.push(box)
+      if(slot.visible&&box.width&&box.height){
+        const {left,right,top,bottom,width,height}=box
+        bounds.push({left,right,top,bottom,width,height,enemyPortrait:true})
+      }
     }
     if(avoid)clearCancel()
   }
@@ -240,6 +243,7 @@ export function enemyPortraits(panel,g,activate,bindCommand){
           // cast instead of falling back to free aim.
           if(selected===e)life=null
           for(const press of presses.values())if(press.button===b)press.canceled=true
+          moved=true
           slot.visible=false
           b.style.visibility='hidden'
           b.style.removeProperty('--hp')
@@ -256,6 +260,7 @@ export function enemyPortraits(panel,g,activate,bindCommand){
       }
       const index=holding&&slot.index>=0?slot.index:next++
       if(index!==slot.index){
+        moved=true
         slot.box=null
         slot.index=index
         b.style.order=index
@@ -264,8 +269,9 @@ export function enemyPortraits(panel,g,activate,bindCommand){
         b.style.setProperty('--enemy-y',y)
       }
       if(!slot.visible){
-        // A reserved slot can reappear after a resize without changing size.
-        if(!b.hidden)moved=true
+        // Refit bars on this frame, including reserved slots whose
+        // visibility change will not trigger ResizeObserver.
+        moved=true
         b.hidden=false
         b.style.visibility=''
       }

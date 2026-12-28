@@ -416,3 +416,65 @@ test('a visible name yields to the bar, but a one-pixel graze leaves the enemy i
   draw(opts)
   assert.equal(enemy.compact,null)
 })
+
+function portraitScene(){
+  const {self,enemy,draw}=fight(320)
+  Object.assign(self,{x:160,y:209,width:70})
+  const portrait={left:281,right:313,top:209,bottom:241,enemyPortrait:true}
+  const signals={left:281,right:313,top:54,bottom:201}
+  function frame({x=278,y=218,hp=2700,selection,barLock,hud=[portrait,signals],extra={},watch}={}){
+    const bar={...enemy,x,y,width:70,u:{...enemy.u,hp},selection,barLock,...extra}
+    const placed=draw({bars:[self,bar],units:[],hud,watch,names:'all'})
+    if(bar.compact){
+      assert.ok(bar.bounds.left>=2&&bar.bounds.right<=318)
+      for(const box of placed.concat(hud))if(box!==bar.bounds)assert.ok(!overlaps(box,bar.bounds))
+    }
+    return bar
+  }
+  return {frame,portrait,signals}
+}
+
+test('a portrait and the signal column leave room for HP, the level dial and a repeatable lock',()=>{
+  const {frame,portrait}=portraitScene()
+  for(const x of [257,278,288,305,320]){
+    const before=frame({x})
+    assert.ok(before.compact.beside)
+    assert.ok(before.bounds.right<=portrait.left)
+    assert.ok(before.bounds.top<=before.compact.y-26)
+    assert.ok(before.hideName)
+    for(const barLock of [true,false]){
+      const after=frame({x,hp:30,selection:'Battle_bgHp_Select2',barLock})
+      assert.equal(after.x,before.x)
+      assert.deepEqual(after.bounds,before.bounds)
+      assert.deepEqual(after.compact,before.compact)
+    }
+  }
+})
+
+test('a portrait alone leaves the bar above the button and the lock survives the edge clamp',()=>{
+  const {frame,portrait}=portraitScene()
+  for(const x of [260,278,300]){
+    const before=frame({x,hud:[portrait]})
+    assert.ok(before.compact&&before.bounds.bottom<=portrait.top)
+    assert.ok(before.y-before.compact.y<=48)
+    assert.equal(before.x,Math.min(x,269))
+    const after=frame({x,hud:[portrait],selection:'Battle_bgHp_Select2',barLock:true})
+    assert.deepEqual(after.bounds,before.bounds)
+    assert.deepEqual(after.compact,before.compact)
+  }
+})
+
+test('transparent corners, ordinary controls, status timers and unavailable space keep the anchor',()=>{
+  const {frame,portrait,signals}=portraitScene()
+  // Only the transparent upper-left corner of the portrait overlaps.
+  assert.equal(frame({x:248,y:205}).compact,null)
+  assert.equal(frame({hud:[{...portrait,enemyPortrait:false}]}).compact,null)
+  assert.equal(frame({hud:[]}).compact,null)
+  assert.equal(frame({x:321}).compact,null)
+  for(const extra of [{casting:{}},{timer:{height:14}},{channel:true},{warningSize:20}]){
+    assert.equal(frame({extra}).compact,null)
+  }
+  const blocked=frame({hud:[portrait,signals,{left:185,right:275,top:145,bottom:225}]})
+  assert.equal(blocked.compact,null)
+  assert.equal(blocked.x,278)
+})
