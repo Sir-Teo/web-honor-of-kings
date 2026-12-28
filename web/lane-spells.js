@@ -14,7 +14,7 @@ import {pendingBlasts,laneBlasts} from './lane-blasts.js'
 import {releasedNote,noteZones,laneNotes} from './lane-notes.js'
 import {shotSchedule,advanceLaneShots} from './lane-projectiles.js'
 import {pendingTime,timeZones,laneTime} from './lane-time.js'
-import {advanceFire,addBurning,cinderPulses} from './angela.js'
+import {advanceFire,copyFlames,addBurning,cinderPulses} from './angela.js'
 import {cinderPath} from './angela-path.js'
 import {controlDuration} from './boots.js'
 import {advanceFan,sweepWind} from './xiao-qiao.js'
@@ -179,21 +179,8 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     caster.fan={...a.fan,seen:visits(a.fan.seen),hit:(b,m,stun,slow,pure,power)=>hit(a,b,power,'fan',{point:{x:caster.x,y:caster.y}})}
     return {caster,walk:steering(g,a)&&steeringPath(g,a)}
   })
-  // Each fireball visits a target once. Repeat damage is shared across a volley.
-  // An orb that opens in this simulation inherits only the private hit
-  // callback, so the new vortex cannot mutate live units or effects.
-  const volleys=new Map()
   const fireHit=p=>(b,m,stun,slow,pure,power)=>hit(p.u,b,power,'fire',{stun,burn:p.burn})
-  frame.fireballs=flames.map(p=>{
-    const copy={...p,hit:fireHit(p)}
-    if(p.struck){
-      if(!volleys.has(p.struck))volleys.set(p.struck,visits(p.struck))
-      copy.struck=volleys.get(p.struck)
-      copy.seen=visits(p.seen)
-    }
-    return copy
-  })
-  frame.cinders=vortices.map(c=>({...c,first:bodies.get(c.first),hit:fireHit(c)}))
+  copyFlames(frame,flames,vortices,bodies,fireHit)
   // In a bot or player decision the current walk is still outstanding.
   // Match.tick resolves feathers before fire and Strafe between time shots and bombs.
   for(tick=1;tick<=limit;tick++){

@@ -167,3 +167,20 @@ export function advanceFire(g,dt){
     return g.time+1e-8<c.start+cinderPath.duration
   })
 }
+
+// Share the contact rules between lane and jungle forecasts. A vortex
+// opened by a projected orb must inherit only the private hit callback.
+export function copyFlames(frame,flames,vortices,bodies,fireHit){
+  const visits=seen=>new Set(Array.from(seen,e=>bodies.get(e)))
+  const volleys=new Map()
+  frame.fireballs=flames.map(p=>{
+    const copy={...p,hit:fireHit(p)}
+    if(p.struck){
+      if(!volleys.has(p.struck))volleys.set(p.struck,visits(p.struck))
+      copy.struck=volleys.get(p.struck)
+      copy.seen=visits(p.seen)
+    }
+    return copy
+  })
+  frame.cinders=vortices.map(c=>({...c,first:bodies.get(c.first),hit:fireHit(c)}))
+}

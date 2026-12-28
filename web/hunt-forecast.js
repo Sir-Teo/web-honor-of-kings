@@ -57,7 +57,7 @@ export function campFinishes(g,u,v){
   if(v.boss||v.sideObjective||!v.hp||v.returning||v.aggro!==u||leashRemaining(v)<1||
     u.retired||g.concealed(v,u.team)||g.damageBlocked(v,false)||v.shroud>g.time)return false
   for(const h of huntContacts(g,u,v,advanceTime(g.time,.5))){
-    if(!h.echo&&h.u===u&&damage(g,u,v,h.minimum??contactPower(h,v),h.at,v.hp,h.magic,false,h.secondary)>=v.hp)
+    if(!h.echo&&!h.orb&&h.u===u&&damage(g,u,v,h.minimum??contactPower(h,v),h.at,v.hp,h.magic,false,h.secondary)>=v.hp)
       return uncontested(g,u,v,h.at)
   }
   return false
@@ -188,7 +188,7 @@ function opening(g,u,v,lethal){
     if(contacts.length&&!v.boss&&!v.sideObjective&&target.aggro&&dist(v,target.aggro)>v.range)
       for(let i=contacts.length-1;i>=0;i--){
         const hit=contacts[i]
-        if(!hit.mark&&!hit.daji&&!hit.secondary)contacts.splice(i,1)
+        if(!hit.mark&&!hit.daji&&!hit.fire&&!hit.secondary)contacts.splice(i,1)
       }
   }
 }

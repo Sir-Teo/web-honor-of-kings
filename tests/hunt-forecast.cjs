@@ -2,6 +2,7 @@ const assert=require('node:assert/strict')
 const launch=require('./launch-browser.cjs')
 const gesture=require('./skill-gesture.cjs')
 
+const angela=process.env.ANGELA==='1'
 const thunder=process.env.THUNDER==='1'
 const daji=process.env.DAJI==='1'
 
@@ -27,7 +28,7 @@ async function check(browser,width,height,canvas){
     // Load the allied portraits and rigs before casting.
     await page.route('**/game.js',async route=>{
       const response=await route.fetch()
-      const teams=[[167,thunder?537:daji?109:169,174,110,112],[118,152,153,105,142]]
+      const teams=[[167,angela?142:thunder?537:daji?109:169,174,110,112],[118,152,153,105,angela?109:142]]
       const body=(await response.text()).replace('matchTeams(pick,pool)',
         JSON.stringify(teams)+'.map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
       await route.fulfill({response,body})
@@ -55,7 +56,7 @@ async function check(browser,width,height,canvas){
         return clear.apply(this,a)
       }
       proto.fillText=function(text,x,y,...a){
-        if(this.canvas.id==='overlay'&&/HP to Smite|Hunter → Smite|Hunter KO|Wish (?:→|KO)|Echo (?:→|KO)|Afterglow|Sling|Soul Impact →|Strike a Pose →|Heartbreaker (?:→|KO)|Oak Bolt|Feathers →|Strafe →|Smite now|Bond ends/.test(text))
+        if(this.canvas.id==='overlay'&&/HP to Smite|Hunter → Smite|Hunter KO|Fireballs (?:→|KO)|Cinders (?:→|KO)|Wish (?:→|KO)|Echo (?:→|KO)|Afterglow|Sling|Soul Impact →|Strike a Pose →|Heartbreaker (?:→|KO)|Oak Bolt|Feathers →|Strafe →|Smite now|Bond ends/.test(text))
           labels.push({x,y,text,w:this.measureText(text).width+10})
         return fill.call(this,text,x,y,...a)
       }
@@ -107,6 +108,45 @@ async function check(browser,width,height,canvas){
       const description=await button.getAttribute('aria-description')
       assert.ok(description.includes(text),description)
       assert.match(description,/^Azure Golem · /)
+    }
+    if(angela){
+      await page.evaluate(()=>{
+        const a=Object.assign(g.heroes[1],{x:v.x-6,y:v.y,ranks:[1,1,1]})
+        window.cast=i=>{
+          Object.assign(v,v.spawn,{aggro:null,hp:i?1860:2000,moving:false,stun:0,burning:0,burningUntil:0})
+          if(!g.cast(a,i,{x:1,y:0,distance:6}))throw Error('Angela')
+          step(5)
+        }
+        cast(0)
+      })
+      await down()
+      await cue('400 HP to Smite')
+      await page.evaluate(()=>step(1))
+      await cue('Fireballs → Smite · 0.5s')
+      assert.equal(await page.evaluate(()=>incoming.length),1)
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/fireballs-smite-'+width+'.png'})
+      await page.evaluate(()=>v.hp=50)
+      await cue('Fireballs KO · 0.5s',false)
+      assert.equal(await page.evaluate(()=>incoming.length),0)
+      await page.evaluate(()=>{v.hp=2000;step(14)})
+      await cue('Smite now',false)
+      await page.evaluate(()=>{step(8);cast(1);step(1)})
+      await cue('Cinders → Smite · 1.4s')
+      await page.evaluate(()=>step(11))
+      await cue('Cinders → Smite · 1.0s')
+      await page.evaluate(()=>step(15))
+      await cue('Cinders → Smite · 0.5s')
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/cinders-smite-'+width+'.png'})
+      await page.evaluate(()=>step(14))
+      await cue('Cinders → Smite · 0.03s')
+      await page.evaluate(()=>step(1))
+      await cue('Smite now',false)
+      assert.ok(await page.evaluate(()=>v.hp>0&&v.hp<=1600&&!incoming.length))
+      await up()
+      await page.waitForFunction(()=>!v.hp&&!labels.length&&u.commonReady>g.time)
+      assert.deepEqual(errors,[])
+      console.log(width,height,canvas?'Canvas':'WebGL','Fireballs, KO warning, Cinders and Smite release passed')
+      return
     }
     if(thunder){
       await page.evaluate(()=>{

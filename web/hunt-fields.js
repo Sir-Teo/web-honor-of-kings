@@ -83,7 +83,7 @@ function pierceHit(g,p,v,wait,delay=wait(g,p,v)){
 }
 
 // Match.tick resolves attached daggers before new throws, then queued
-// fields, Wish, Feathers, Daji, Strafe, bombs and Oak Bolt. Keep this order on ties.
+// fields, Wish, Feathers, Fire, Daji, Strafe, bombs and Oak Bolt. Keep this order on ties.
 // Read only committed sites. A future Air Support roll has no site yet.
 export function huntContacts(g,u,v,horizon,homing=[]){
   const hits=[],still=stationaryCamp(g,u,v)
@@ -124,8 +124,8 @@ export function huntContacts(g,u,v,horizon,homing=[]){
       hits.push({u:a,at,order,power:power(v),magic:true,prison,name:prison?'Prison':'Afterglow'})
     }
   }
-  const daji=[]
-  campWaves(g,u,v,horizon,hits,daji,homing)
+  const spells=[]
+  campWaves(g,u,v,horizon,hits,spells,homing)
   // Only released basics persist through an interrupt. Each round
   // remembers what it pierced, even during a later swing by the same hero.
   for(const p of g.feathers){
@@ -135,7 +135,7 @@ export function huntContacts(g,u,v,horizon,homing=[]){
     if(at==null||at>horizon||uncertainBasic(p,at))continue
     hits.push({u:p.u,at,power:p.damage,magic:true,basic:true,name:'Feathers'})
   }
-  hits.push(...daji)
+  hits.push(...spells)
   for(const p of g.strafes){
     if(!follows(p))continue
     const at=pierceHit(g,p,v,roundWait)?.at

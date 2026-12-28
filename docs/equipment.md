@@ -236,6 +236,8 @@ The guide looks up to two seconds ahead. When Smite is already lethal, it checks
 
 **Wish → Smite** follows Devara’s released wave, including its wider edges during Legacy. The wave keeps traveling if the locked bolt loses its target. **Shot** counts the bolt on its primary target. **Echo** counts a lightning bounce. A closer unit can redirect the next jump. Bots keep Smite available when a finish depends on a bounce.
 
+**Fireballs → Smite** counts Angela’s five lanes after release. A hero can block individual lanes. The guide includes reduced damage from repeat hits and any Burning stacks still active at impact. **Cinders → Smite** tracks the orb to its first collision, then follows the drifting field as it pulses every half second. A monster can walk out of the field while its partner stays inside.
+
 **Soul Impact** follows the wave through a moving pack. **Strike a Pose** can stop a chasing monster. **Heartbreaker** counts each heart once it launches and picks its target. If several hearts hit the same monster, the first successful hit deals full damage and later hits from that cast deal half before defenses. Each hit can lower magic defense for the next one through Captivate.
 
 A camp that loses its last attacker and resets clears Captivate, crowd control and slows. Those effects keep their usual timers if the camp switches attackers.

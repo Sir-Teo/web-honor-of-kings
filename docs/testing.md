@@ -225,6 +225,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Execute and Smite Aura previews, Ice Armor, Spikemail returns, Destiny, Sanctuary, vision and cooldown refunds | `node --test tests/finish-preview.test.js` and `node tests/finish-preview.cjs` |
 | Held Smite timing, allied Hunter pulses, Sling interception and detonation, pack movement, Primal Bond expiry and safe camp finishes | `node --test tests/hunt-forecast.test.js` and `node tests/hunt-forecast.cjs` |
 | Devara’s wave and Legacy bounces in the Smite guide, including the HP strip, KO warning, accessible countdown and release | `THUNDER=1 node tests/hunt-forecast.cjs` |
+| Angela’s Fireballs, Burning and Cinders in the Smite guide, including the HP strip, KO warning, accessible countdown and release | `ANGELA=1 node tests/hunt-forecast.cjs` |
 | Daji’s released wave, charm and individual hearts in the held Smite guide, including timing, KO warnings and release | `DAJI=1 node tests/hunt-forecast.cjs` |
 | Smite target swords, accessible target names, identical golem countdowns, lost locks and protected minions | `node tests/smite-lock.cjs`, `WEBGL=1 node tests/smite-lock.cjs` and `node --test tests/smite-aim.test.js tests/smite-hud.test.js tests/unit-bars.test.js` |
 | Smite during boss fights, including crossing targets, final swipes, lost vision, expired targets and Teleport protection | `node tests/smite-release.cjs` and `node --test tests/common.test.js` |

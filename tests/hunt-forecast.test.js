@@ -1245,3 +1245,127 @@ test('a queued Echo and a ground hit on the same tick name the actual finisher i
     assert.equal(v.hp,0)
   }
 })
+
+function castFire(i,{buff='azure',own=false,hp=i?1840:2000}={}){
+  const state=scene(own?142:167,1511,buff)
+  const {g,u,v}=state
+  const a=own?u:Object.assign(g.heroes[1],g.makeHero(heroes.find(h=>h.id===142),u.team,1))
+  Object.assign(a,{x:v.x-6,y:v.y,ranks:[1,1,1]})
+  v.hp=hp
+  assert.ok(g.cast(a,i,{x:1,y:0,distance:6}))
+  return {...state,a}
+}
+
+test('Smite waits for Fireballs to launch and counts all five contacts on the same tick',()=>{
+  const {g,v,a,step,cue}=castFire(0)
+  step(5)
+  assert.equal(cue().text,'400 HP to Smite')
+  step()
+  const volley=g.fireballs.slice()
+  Object.assign(a,{magic:999,stun:g.time+1})
+  const hint=cue()
+  assert.equal(hint.text,'Fireballs → Smite · 0.5s')
+  assert.deepEqual(cue(),hint)
+  assert.equal(volley.length,5)
+  assert.ok(volley.every(p=>p.launched&&!p.seen.size&&!p.struck.size))
+  assert.equal(v.hp,2000)
+  assert.ok(!v.burning)
+  v.hp=50
+  assert.equal(cue().text,'Fireballs KO · 0.5s')
+  v.hp=2000
+  step(13)
+  assert.equal(cue().text,'Fireballs → Smite · 0.03s')
+  step()
+  assert.equal(g.time,hint.at)
+  assert.equal(v.hp,hint.remaining)
+  assert.equal(Math.round(v.hp),1427)
+  assert.equal(v.burning,5)
+  assert.equal(cue().text,'Smite now')
+})
+
+test('Burning expires exactly at contact and caps at ten across casts',()=>{
+  for(const [ticks,stacks,hp] of [[20,5,1527],[21,10,1215]]){
+    const {g,v,step,cue}=castFire(0,{hp:2100})
+    Object.assign(v,{burning:9,burningUntil:advanceTime(g.time,ticks/30)})
+    step(6)
+    const hint=cue()
+    assert.equal(v.burning,9)
+    assert.equal(Math.round(hint.remaining),hp)
+    step(14)
+    assert.equal(v.hp,hint.remaining)
+    assert.equal(v.burning,stacks)
+  }
+})
+
+test('Cinders keeps the same opening through impact, stun, drift and the cub returning home',()=>{
+  for(const [buff,hp,ticks,remaining] of [['azure',1840,47,1516],['cheetah',2020,62,1572]]){
+    const {g,v,step,cue}=castFire(1,{buff,hp})
+    const at=advanceTime(g.time,ticks/30)
+    step(6)
+    for(let n=6;n<ticks;n++){
+      const field=g.cinders[0],before=field&&{...field}
+      const hint=cue()
+      assert.equal(hint.reason,'Cinders → Smite')
+      assert.equal(hint.at,at)
+      assert.equal(hint.remaining,remaining)
+      if(field)assert.deepEqual(field,before)
+      assert.ok(v.hp>1600)
+      step()
+    }
+    if(buff==='cheetah')assert.ok(v.wild.pack.some(m=>m!==v&&m.returning))
+    assert.equal(v.hp,remaining)
+    assert.equal(cue().text,'Smite now')
+  }
+})
+
+test('visible immune heroes intercept fire, hidden bodies and enemy or retired casts give no extra information',()=>{
+  for(const slot of [0,1]){
+    const {g,u,v,a,step,cue}=castFire(slot,{hp:1650})
+    const e=Object.assign(g.heroes.find(h=>h.team!==u.team),{x:a.x+3,y:a.y,invulnerable:g.time+10})
+    step(6)
+    assert.equal(cue().text,'50 HP to Smite')
+    const visible=g.concealed
+    g.concealed=(m,t)=>m===e||visible.call(g,m,t)
+    assert.ok(cue().remaining<1600)
+    a.retired=true
+    assert.equal(cue().text,'50 HP to Smite')
+    a.retired=false
+    a.team=e.team
+    assert.equal(cue().text,'50 HP to Smite')
+    a.team=u.team
+    g.concealed=visible
+    step(60)
+    assert.equal(v.hp,1650)
+  }
+})
+
+test('bots hold Smite only for one lethal fireball or an established Cinders pulse',()=>{
+  for(const slot of [0,1]){
+    const {g,u,v,step}=castFire(slot,{own:true,hp:50})
+    step(6)
+    assert.equal(campFinishes(g,u,v),!slot)
+    if(slot){
+      v.hp=180
+      step(10)
+      assert.equal(g.cinders[0].ticks,1)
+      assert.equal(campFinishes(g,u,v),true)
+    }
+    v.hp=slot?105:300
+    assert.equal(campFinishes(g,u,v),false)
+    v.hp=50
+    Object.assign(g.heroes.find(h=>h.team!==u.team),v.spawn)
+    assert.equal(campFinishes(g,u,v),false)
+  }
+})
+
+test('checking an orb beside a marching soldier never stuns, slows or burns a live hero',()=>{
+  const {g,u,v,a,step,cue}=castFire(1,{hp:1650})
+  step(6)
+  const e=Object.assign(g.heroes.find(h=>h.team!==u.team),{x:a.x+4,y:a.y})
+  const soldier=g.add(e.team,'minion',{x:e.x,y:e.y+3},5000,0,1)
+  Object.assign(soldier,{lane:1,speed:3,skin:'warrior1'})
+  const status=m=>[m.x,m.y,m.burning,m.burningUntil,m.cinderSlow,m.cinderRate,m.stun,m.hp]
+  const before=[e,soldier,v].map(status)
+  assert.equal(cue().reason,'Cinders → Smite')
+  assert.deepEqual([e,soldier,v].map(status),before)
+})
