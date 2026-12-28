@@ -30,6 +30,9 @@ async function run(){
         Match.prototype.tick=function(){
           if(window.g)return
           const g=window.g=this
+          // Keep slow software-rendered frames between touchStart and
+          // the first move from opening a long-press skill description.
+          g.settings.holdSkillInfo=false
           g.time=60
           g.bot=g.defend=()=>{}
           g.wave=Infinity
@@ -140,8 +143,40 @@ async function run(){
       await p.waitForFunction(()=>!g.input.camera&&!g.input.preview&&!path.map&&
         (!path.field||path.field===passiveReach))
       assert.equal(await p.evaluate(()=>shots().length),0)
+      // Keeping the same angle while extending the thumb into a
+      // protected Cancel zone must not turn a hit into a miss. Fix
+      // just the lift timestamp so slow draws cannot finish the hold.
+      await p.evaluate(()=>{
+        reset('stable')
+        Object.assign(g.settings,{edgeCancel:true,cancelDelay:200,wheelOrigin:'finger'})
+      })
+      await touch('touchStart',watch)
+      await touch('touchStart',watch,skill)
+      const point=d=>({...skill,x:skill.x-d,y:skill.y+d/27})
+      await touch('touchMove',watch,{...skill,x:skill.x-26})
+      await p.waitForFunction(()=>g.input.preview?.x<-.999&&g.input.camera)
+      const radius=await p.locator('#skillWheel').evaluate(el=>parseFloat(el.style.width)/2)
+      await touch('touchMove',watch,point(radius))
+      await p.waitForFunction(()=>g.input.preview?.y>.01)
+      const aimed=await guide(true)
+      await p.evaluate(()=>{
+        window.addEventListener('pointermove',e=>{
+          window.addEventListener('pointerup',up=>{
+            Object.defineProperty(up,'timeStamp',{value:e.timeStamp+100})
+          },{capture:true,once:true})
+        },{capture:true,once:true})
+      })
+      const beyond=point(radius*1.5)
+      await touch('touchMove',watch,beyond)
+      await p.waitForFunction(()=>document.querySelector('#skillWheel').classList.contains('canceling'))
+      await touch('touchEnd',beyond)
+      await touch('touchEnd')
+      const shot=await p.evaluate(()=>shots().map(s=>[s.dx,s.dy]))
+      assert.equal(shot.length,1)
+      assert.ok(Math.hypot(shot[0][0]-aimed.x,shot[0][1]-aimed.y)<1e-5,JSON.stringify({shot,aimed}))
       assert.deepEqual(errors,[])
-      console.log(name,width,flat?'Canvas':'WebGL','dual aim, fog, camera, release order and cancellation passed')
+      const renderer=await p.locator('#world').evaluate(el=>el.getContext('webgl2')?'WebGL':'Canvas')
+      console.log(name,width,renderer,'dual aim, fog, camera, release order and protected cancellation passed')
       await p.close()
     }
   }finally{await browser.close()}

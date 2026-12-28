@@ -834,7 +834,7 @@ For Hou Yi’s **Burning Sun Arrow** or Luban No.7’s **Shark Cannon**, hold th
 
 **Settings → Skills → Minimap Aiming** offers two responses for these shots. The APK’s English help and [regional aiming notes](https://www.hiwifi.com/news/shouyou/198541.html) describe the two-finger gesture.
 
-- **New Version** is the browser default. Small adjustments turn the shot by about a third of your thumb’s change in direction. A 15° turn restores direct steering. Return to the center buffer to reset.
+- **New Version** is the browser default. Small adjustments turn the shot by about a third of your thumb’s change in direction. A 15° turn restores direct steering. If you drag into Cancel, fine steering stays on while the hold meter is gold. Lifting then fires along the preview line. Returning to the center buffer or completing the Cancel hold resets fine steering.
 - **Old Version** follows the skill thumb directly. Single-finger aim and mouse controls also use direct steering.
 
 The browser estimates this curve. The APK supplies the labels and recommended skills. Neither mode locks onto a target.

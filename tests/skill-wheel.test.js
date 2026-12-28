@@ -174,3 +174,24 @@ test('a single thumb retains direct steering, and entering Cancel resets the adj
   assert.equal(move(over,true),over)
   assert.deepEqual(move(raw,true),raw)
 })
+
+test('fine aim survives a protected Cancel crossing until the hold actually finishes',()=>{
+  const hero=heroes.find(h=>h.id===169)
+  for(const edge of [true,false])for(const hold of [98,99]){
+    const adjust=minimapWheel(hero,2,'stable'),guard=cancelGuard(99)
+    function move(x,y,t,over=false){
+      const raw=wheelDrag(x,y,60,edge,over?0:100,40)
+      const wasActive=guard.state(t)==='active'
+      guard.move(raw.cancel,t)
+      return adjust(raw,true,{wasActive,active:guard.state(t)==='active'})
+    }
+    move(-60,0,0)
+    const aimed=move(-60,2,10)
+    const pending=move(-90,3,20,true)
+    assert.ok(Math.abs(aimed.y-pending.y)<1e-9)
+    // No sample is delivered between entering and leaving Cancel.
+    const returned=move(-60,2,20+hold)
+    if(hold===98)assert.deepEqual(returned,aimed)
+    else assert.deepEqual(returned,wheelDrag(-60,2,60,edge,100,40))
+  }
+})

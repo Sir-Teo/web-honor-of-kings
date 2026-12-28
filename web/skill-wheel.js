@@ -125,8 +125,11 @@ export function minimapWheel(hero,slot,mode){
   const skills=wheelControls.minimapAim.skills[hero.id]
   if(mode==='direct'||!skills?.includes(slot===hero.skills.length-1?'ultimate':slot+1))return
   let previous,anchor
-  return (drag,holdingMap)=>{
-    if(!drag.fraction||drag.cancel){
+  return (drag,holdingMap,{wasActive=false,active=drag.cancel}={})=>{
+    // An armed cancellation breaks the heading even when no frame
+    // was painted between the deadline and leaving the zone.
+    if(wasActive)anchor=previous=null
+    if(!drag.fraction||active){
       previous=anchor=null
       return drag
     }

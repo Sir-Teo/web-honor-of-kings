@@ -1696,8 +1696,13 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       const overCancel=castTouch&&!edge&&raw.cancel
       const dragTarget=manual&&!overCancel&&portraitCast(i)&&g.input.shape!==burst
         ?portraits.at(e.clientX,e.clientY,castTouch):portraits.select(null,overCancel)
-      const drag=adjustWheel?adjustWheel(raw,mapOwner!=null&&contacts.has(mapOwner)):raw
-      castGuard.move(manual&&!dragTarget&&drag.cancel,e.timeStamp)
+      // A gold Cancel meter still allows the shot to fire. Keep the
+      // fine minimap heading until the sampled hold actually completes.
+      const wasActive=adjustWheel&&castGuard.state(e.timeStamp)==='active'
+      castGuard.move(manual&&!dragTarget&&raw.cancel,e.timeStamp)
+      const drag=adjustWheel?adjustWheel(raw,mapOwner!=null&&contacts.has(mapOwner),{
+        wasActive,active:castGuard.state(e.timeStamp)==='active'
+      }):raw
       thumb=drag
       gesture=!manual?null:{...groundDirection(drag.x,drag.y),fraction:drag.fraction}
     }
