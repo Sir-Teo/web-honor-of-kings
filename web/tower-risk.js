@@ -4,6 +4,7 @@ import {targetable} from './targeting.js'
 import {dist} from './kits.js'
 import {basicDeadline} from './attack-speed.js'
 import {structure} from './melee-area.js'
+import {plantedSwing} from './swing-preview.js'
 import {swingInReach} from './melee.js'
 import {impactTime} from './match-clock.js'
 import {defensePath,movingContacts,positionAtHit} from './attack-forecast.js'
@@ -79,7 +80,9 @@ export function losesCover(g,u,v){
   for(const d of g.defenses){
     if(!canLoseCover(g,u,d))continue
     if(u!==g.player||g.botPlayer){
-      if(provokesDefense(g,u,v,d))return d
+      if(plantedSwing(u,g.time)&&g.heroes.some(e=>e.team!==u.team&&e.nimbus))
+        flight??=defensePath(g,u,false)
+      if(provokesDefense(g,u,v,d,flight?.tracks(v)?flight:undefined))return d
       continue
     }
     // Walkers can stop immediately. A rider keeps flying even with

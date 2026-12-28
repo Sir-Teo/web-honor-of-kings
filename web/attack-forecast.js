@@ -10,6 +10,7 @@ import {canVolley} from './hou-yi.js'
 import {volleyReady} from './bow-preview.js'
 import {basicBlocked} from './strikes.js'
 import {piercing} from './attack-contacts.js'
+import {plantedSwing} from './swing-preview.js'
 import {pierceAt} from './pierce-preview.js'
 import {thunderArrival} from './thunder-preview.js'
 import {impactTime,tickRate} from './match-clock.js'
@@ -45,7 +46,11 @@ export function defensePath(g,u,lead=g.settings.leadAim,start=g.time){
   function tracks(v){
     // A moving soldier can win one of the two extra Volley locks.
     if(moving(v)||canVolley(actor,start)||canVolley(u,g.time))return true
-    if(u.hero.id!==537&&!piercing(u,start)&&!spreadsOnHit(u,start))return false
+    // A soldier walking out of melee reach also cancels the arc.
+    // A second troop entering it can change crit order or isolation.
+    const melee=plantedSwing(u,start)
+    if(melee&&lead&&g.projectileTracks)return true
+    if(u.hero.id!==537&&!melee&&!piercing(u,start)&&!spreadsOnHit(u,start))return false
     return crossing??=g.heroes.some(e=>e.team!==u.team&&e.hp&&(lead||e.nimbus)&&!g.concealed(e,u.team)&&moving(e))
   }
   return {point,tracks,clock:g,actor}

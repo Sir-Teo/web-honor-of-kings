@@ -1,5 +1,5 @@
 import {basicAttacks,nextSwing} from './heroes.js'
-import {swingInReach} from './melee.js'
+import {meleeTiming,swingInReach} from './melee.js'
 import {axeExtension,boxArea,structure,swingBox} from './melee-area.js'
 import {meleeActions} from './assets/melee-actions.js'
 import {coversStrike,strikeRange} from './strike-shapes.js'
@@ -12,7 +12,7 @@ import {piercePreview} from './pierce-preview.js'
 import {stridePositions} from './stride.js'
 import {attackRate,basicDeadline} from './attack-speed.js'
 import {impactTime,tickRate,advanceTime} from './match-clock.js'
-import {tapPosition} from './attack-reach.js'
+import {afterPrecisionLift,tapPosition} from './attack-reach.js'
 import {inPunchRange,punchBox,punchReach,thunderWave,thunderImpact,thunderRange} from './devara.js'
 import {thunderHits,thunderPreview} from './thunder-preview.js'
 export {thunderHits}
@@ -66,7 +66,7 @@ export function swingTargets(g,u,v,plan,hidden,position){
   if(plan.kind==='thunder')return [...new Set(thunderHits(g,u,v,plan,hidden).map(hit=>hit.target))]
   const origin=plan.center??plan.origin??u
   // Mech attacks can also disable a nearby, unlocked defense.
-  // A cloud can enter the punch from beyond normal walking range.
+  // A cloud can enter the strike from beyond normal walking range.
   const reach=position?Infinity:strikeRange(plan)+1e-8
   return g.enemies(u,reach,origin).filter(e=>{
     if(structure(e)&&e!==v&&(plan.kind!=='slam'||g.locked(e)))return false
@@ -122,12 +122,61 @@ function devaraPreview(g,u,v,strike,hidden){
   return {plan,targets,trails}
 }
 
+// These attacks keep their feet planted through contact. Ying can
+// walk mid-swing, and staff and sword lunges have their own origins.
+export function plantedSwing(u,t){
+  return u.hero.range<=4&&u.hero.id!==538&&!(u.empowered>t||u.charge>t||u.slam>t)
+}
+
+function plantedPreview(g,u,v,strike,hidden){
+  const t=g.time,lead=g.settings?.leadAim
+  const track=lead||g.heroes.some(e=>e.nimbus&&g.canFocus(e,hidden))
+  const point=track&&flightPositions(g,lead&&stridePositions(g,u))
+  let at,plan=strike?.sweep
+  if(strike){
+    if(!(u.swingMotion?.contact>t))return
+    at=impactTime(t,u.swingMotion.contact-t)
+  }else{
+    const start=impactTime(t,basicDeadline(u)-t)
+    if(!Number.isFinite(start))return
+    const ticks=Math.round((start-t)*tickRate)
+    const steps=point&&ticks>1?Array.from({length:ticks},(_,i)=>point(v,advanceTime(t,(i+1)/tickRate))):undefined
+    const aim=steps?.at(-1)??v
+    const lift=g.input.precision&&!g.input.precision.pending&&g.input.precision.target===v
+    const origin=tapPosition(lift?afterPrecisionLift(g):g,v,start,1,steps)
+    if(!origin)return
+    const actor=origin===u?u:Object.assign(Object.create(u),origin)
+    plan=swingPlan(actor,aim===v?v:Object.assign(Object.create(v),aim),start)
+    if(origin!==u)plan.origin=origin
+    u=actor
+    const timing=meleeTiming[plan.kind==='hammer'?'hammer':u.hero.id]
+    at=impactTime(start,timing.contact/(1000*attackRate(u,start)))
+  }
+  const position=point&&(e=>point(e,at))
+  const lock=position?position(v):v
+  const connects=swingInReach(plan,u,lock)
+  if(!connects&&lock===v)return
+  const targets=connects?swingTargets(g,u,v,plan,hidden,position).filter(e=>e!==v):[]
+  const trails=[]
+  if(v.hero&&lock!==v)trails.push({target:v,p:lock,inside:connects})
+  if(point&&connects){
+    for(const e of g.heroes){
+      if(e===v||!g.canFocus(e,hidden))continue
+      const p=position(e),inside=targets.includes(e)
+      if(p!==e&&(inside||coversStrike(plan,u,plan.dir,e)))trails.push({target:e,p,inside})
+    }
+  }
+  if(!connects)plan={...plan,warning:'Likely miss'}
+  return {plan,targets,trails,at}
+}
+
 export function swingPreview(g,u,v,strike,hidden){
   const t=g.time
   if(!strike&&dist(u,v)>g.attackReach(u))return
   if(piercingLane(u))return piercePreview(g,u,v,strike,hidden)
   if(u.stun>t||u.moonUntil>t||u.recall>t)return
   if(u.hero.id===537)return devaraPreview(g,u,v,strike,hidden)
+  if(!strike&&plantedSwing(u,t)&&!structure(v))return plantedPreview(g,u,v,null,hidden)
   const plan=strike?strike.sweep:swingPlan(u,v,t)
   if(!plan)return
   if(strike){
@@ -140,6 +189,7 @@ export function swingPreview(g,u,v,strike,hidden){
     }
     if(plan.kind==='slam'&&!u.mechJump)return
     if(plan.kind==='arc'||plan.kind==='hammer'){
+      if(!plan.origin&&u.hero.id!==538)return plantedPreview(g,u,v,strike,hidden)
       const origin=plan.origin??u
       if(!(u.swingMotion?.contact>t)||!swingInReach({v,reach:plan.reach},origin))return
       // Blade Tempest requires full reach at landing before it queues the swing.

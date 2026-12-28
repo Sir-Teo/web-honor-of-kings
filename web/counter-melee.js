@@ -1,6 +1,6 @@
 import {criticalMultiplier,criticalStep} from './attack-limits.js'
 import {basePower,strike} from './strikes.js'
-import {arcPower} from './melee.js'
+import {arcPower,isolatedPower,swingInReach} from './melee.js'
 import {structure} from './melee-area.js'
 import {swingTargets,thunderHits} from './swing-preview.js'
 import {enhancedDamage} from './devara.js'
@@ -20,7 +20,9 @@ export function meleeHits(g,u,v,d,plan,forecast){
       power:hit.magic ? .75*enhancedDamage(u) : .5*basePower(u,t)}))
     return main==null?extra:[{target:v,at:[main]},...extra]
   }
-  const point=kind==='punch'&&forecast?.point
+  const planted=(kind==='arc'||kind==='hammer')&&!plan.origin&&u.hero.id!==538
+  const point=(planted||kind==='punch')&&forecast?.point
+  if(planted&&point&&!swingInReach(plan,u,point(v,at)))return []
   const group=swingTargets(g,u,v,plan,undefined,point&&(e=>point(e,at)))
   if(kind==='spear')return spearHits(g,u,v,group,plan,ticks)
   if(kind==='slam'||kind==='cleave'){
@@ -29,6 +31,12 @@ export function meleeHits(g,u,v,d,plan,forecast){
       source:target===v?undefined:kind==='slam'?'Overcharge':'Cleave'}))
   }
   const primary={target:v,at:[at]},others=group.filter(e=>e!==v)
+  // Kaizer's isolation multiplier depends on the group at contact,
+  // even though the primary's critical step is spent at windup.
+  if(point&&u.hero.id===193){
+    const shot=strike(g,u,v,basePower(u,t))
+    primary.power=isolatedPower({...shot,critMultiplier:criticalMultiplier(u)},others)
+  }
   if(!others.length)return [primary]
   // Both shockwaves happen before the selected target takes damage and
   // neither consumes the weapon roll nor adds a critical step.

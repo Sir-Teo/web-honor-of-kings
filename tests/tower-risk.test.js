@@ -752,3 +752,41 @@ test('the Volley ring and tower warning agree when a primary earns the third sta
     assert.equal(result.drew,ready)
   }
 })
+
+test('a melee tap on a soldier warns only if a visible defender is in the swing at contact',()=>{
+  for(const id of [117,166])for(const entering of [false,true]){
+    const {g,u,h,d,m,hit}=lane(id)
+    g.defend=()=>{}
+    g.settings.leadAim=true
+    g.walkSpeed=()=>5
+    Object.assign(u,{hammer:id===117?4:0,baseSpeed:0,nextShop:Infinity})
+    u.ranks[0]=1
+    Object.assign(m,{hp:1500,max:1500,stun:5})
+    const dy=entering?-1:1
+    Object.assign(h,{y:50+(id===117?3:1.5)-dy*.6,nextShop:Infinity})
+    h.observed={x:h.x,y:h.y,life:h.life,at:0,dx:0,dy,speed:5}
+    g.bot=e=>{if(e===h)g.walk(h,{x:0,y:dy},1/30)}
+    assert.equal(directAttackRisk(g,m),entering?'tower':undefined)
+    assert.equal(directAttackRisks(g,[m],new Set([h]))?.[0],undefined)
+    assert.equal(hit('minion'),entering)
+    assert.equal(d.focus===u,entering)
+  }
+})
+
+test('a retreating soldier can cancel the entire melee arc before it draws tower fire',()=>{
+  const {g,u,m,d}=lane()
+  g.defend=()=>{}
+  g.settings.leadAim=true
+  m.x=u.x+u.range-.05
+  g.projectileTracks=new WeakMap([[m,{x:m.x,y:m.y,life:m.life,at:0,dx:1,dy:0,speed:5}]])
+  assert.equal(directAttackRisk(g,m),undefined)
+  g.settings.leadAim=false
+  assert.equal(directAttackRisk(g,m),'tower')
+  m.speed=0
+  g.attack(u,m)
+  for(let n=0;n<8;n++){
+    m.x+=5/30
+    g.tick(1/30)
+  }
+  assert.ok(d.focus!==u)
+})

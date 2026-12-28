@@ -4119,6 +4119,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const lane=areas&&(sweep?.plan.kind==='feather'||sweep?.plan.kind==='strafe')?sweep:null
     const pool=marker?.sunpoolGuide,labels=[]
     const aimingAttack=game.input.attack||game.input.movePreview||game.input.precision&&!game.input.precision.pending
+    if((sweep?.plan.kind==='arc'||sweep?.plan.kind==='hammer')&&(aimingAttack||player.swingMotion?.contact>game.time)){
+      for(const {target,p,inside} of sweep.trails??[])markStride(target,p,inside)
+      if(sweep.plan.warning){
+        const [x,y]=hudPoint(marker.engagement?.target??marker.target)
+        if(x>=0&&x<=w&&y>=0&&y<=h)labels.push({x,y,text:sweep.plan.warning,color:'#ffab94'})
+      }
+    }
     if(pool&&(aimingAttack||lane?.plan.draw)){
       if(pool.target.hero&&pool.p!==pool.target)markStride(pool.target,pool.p,true)
       const [x,y]=hudPoint(pool.target)

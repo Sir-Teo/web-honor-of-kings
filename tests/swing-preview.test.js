@@ -9,7 +9,7 @@ import {advanceFeathers} from '../web/garuda.js'
 import {rideNimbus} from '../web/wukong.js'
 import {observeMovement} from '../web/bot-combat.js'
 import {travel} from '../web/nav.js'
-import {counterRisk,counterWarning} from '../web/counter-risk.js'
+import {counterRisk,counterWarning,unsafeCounter} from '../web/counter-risk.js'
 import {startCountersiege} from '../web/countersiege.js'
 import {siege} from '../web/structures.js'
 
@@ -33,7 +33,7 @@ function setup(id){
 
 // Count only actual HP returned by the item. Level-ups, regeneration,
 // life steal and passive shields all run in the live match.
-function fire(g,u,v){
+function fire(g,u,v,tap=false){
   const hurt=g.hurt.bind(g)
   let returned=0
   g.hurt=(actor,target,...args)=>{
@@ -42,7 +42,12 @@ function fire(g,u,v){
     if(args[4]==='Countersiege'&&target===u)returned+=before-u.hp
     return result
   }
-  g.attack(u,v)
+  if(tap){
+    g.lockTarget(v)
+    Object.assign(g.input,{attack:true,attackPressed:true,attackMode:'basic'})
+    g.tick(1/30)
+    Object.assign(g.input,{attack:false,attackPressed:false,attackMode:null})
+  }else g.attack(u,v)
   for(let i=0;i<45;i++)g.tick(1/30)
   return returned
 }
@@ -596,5 +601,93 @@ test('a queued attack checks Nimbus at acquisition and drops a rider who has alr
     const gone=targetMarker(g).sweep
     assert.equal(gone.plan.warning,'Leaving range')
     assert.deepEqual(gone.hits,[])
+  }
+})
+
+function crossingSwing(id,kind,offset,speed=0,steer=0){
+  const {g,u,v,a,b}=setup(id)
+  Object.assign(u,{shield:0,earth:9,baseSpeed:speed,hammer:id===117?5:0})
+  b.hp=0
+  g.time=1
+  g.settings.leadAim=kind!=='ride'
+  g.walkSpeed=()=>4.5
+  g.input.move.y=steer
+  const runner=kind==='escape'?v:a
+  if(runner===v)a.y=50
+  Object.assign(runner,{x:runner===v?u.x+u.range-.05:kind==='ride'?50.6:52,y:50+offset})
+  if(kind==='ride'){
+    Object.assign(runner,{hero:hero(167),recall:7})
+    assert.ok(rideNimbus(runner,g.time-(id===117?(speed?.49:.32):.58)))
+  }else{
+    const dir=runner===v?{x:1,y:0}:{x:0,y:-1}
+    runner.observed={x:runner.x,y:runner.y,life:runner.life,at:g.time,dx:dir.x,dy:dir.y,speed:5}
+    g.bot=e=>{if(e===runner)travel(e,dir,5/30)}
+  }
+  startCountersiege(g,a)
+  return {g,u,v,a}
+}
+
+test('planted melee uses the APK contact tick for moving bystanders, Nimbus and escaping locks',()=>{
+  const full=process.env.MELEE_CROSSINGS
+  for(const id of [117,166,193,105,123,129,153,167,114])for(const kind of ['walk','ride','escape']){
+    for(const speed of full?[0,80]:[0])for(const steer of full?[-1,0,1]:[0]){
+      for(const i of full?[0,1,2,3,4,5,6,7,8]:kind==='escape'?[0]:[0,4,7]){
+        const {g,u,v,a}=crossingSwing(id,kind,kind==='escape'?0:i*.6,speed,steer)
+        const label=[id,kind,speed,steer,i].join(' ')
+        const saved=structuredClone([a.nimbus,a.observed,u.critCharge,u.hammer])
+        const hp=a.hp,predicted=counterRisk(g,u,v,true)?.loss??0
+        const marker=targetMarker(g).sweep
+        assert.deepEqual([a.nimbus,a.observed,u.critCharge,u.hammer],saved)
+        assert.ok(marker,label)
+        const damage=fire(g,u,v,true)
+        assert.equal(marker.targets.includes(a),a.hp<hp,label)
+        assert.ok(Math.abs(damage-predicted)<1e-6,label+' expected '+predicted+' got '+damage)
+        if(kind==='escape')assert.equal(marker.plan.warning==='Likely miss',v.hp===v.max,label)
+      }
+    }
+  }
+})
+
+test('hammer holds its facing through windup and drops the moving ring when sight or lead is lost',()=>{
+  const {g,u,v,a}=crossingSwing(117,'walk',4.2)
+  g.attack(u,v)
+  const sweep=()=>targetMarker(g).sweep
+  const first=sweep()
+  assert.equal(first.at,44/30)
+  assert.ok(first.targets.includes(a))
+  assert.equal(first.trails.find(p=>p.target===a).inside,true)
+  assert.ok(!marked(g,a,new Set([a])))
+  g.settings.leadAim=false
+  assert.ok(!marked(g,a))
+  g.settings.leadAim=true
+  v.y+=.5
+  u.face={x:0,y:-1}
+  assert.deepEqual(sweep().plan.dir,{x:1,y:0})
+  for(let i=0;i<13;i++)g.tick(1/30)
+  assert.ok(marked(g,a))
+  assert.equal(a.hp,a.max)
+  g.tick(1/30)
+  assert.ok(a.hp<a.max)
+})
+
+test('a moving neighbor changes Kaizer’s isolation bonus before the primary reflects',()=>{
+  for(const offset of [2.4,4]){
+    const {g,u,v,a}=crossingSwing(193,'walk',offset)
+    a.counterUntil=0
+    startCountersiege(g,v)
+    const risk=counterRisk(g,u,v,true)
+    assert.equal(marked(g,a),offset===2.4)
+    assert.ok(Math.abs(fire(g,u,v,true)-risk.loss)<1e-6)
+  }
+})
+
+test('automatic melee respects a visible rider leaving the arc and does not read a hidden flight',()=>{
+  for(const offset of [0,2.4]){
+    const {g,u,v,a}=crossingSwing(166,'ride',offset)
+    u.hp=1
+    g.botPlayer=true
+    assert.equal(unsafeCounter(g,u,v),offset!==0)
+    Object.assign(a,{revealed:0,hiddenUntil:9})
+    assert.equal(unsafeCounter(g,u,v),false)
   }
 })

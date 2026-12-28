@@ -1,5 +1,6 @@
 const assert=require('node:assert/strict')
 const launch=require('./launch-browser.cjs')
+const hammer=process.env.HAMMER_CROSSING==='1'
 
 async function check(browser,width,height){
   const touch=width<1000,canvas=width===568
@@ -21,10 +22,12 @@ async function check(browser,width,height){
     const ctx=CanvasRenderingContext2D.prototype,{fillText,drawImage,clearRect}=ctx
     ctx.clearRect=function(...args){
       if(this.canvas===window.labels)window.warning=null
+      if(this.canvas===window.missLayer)window.miss=false
       if(this.canvas===window.floorLayer)window.strip=null
       return clearRect.apply(this,args)
     }
     ctx.fillText=function(text,...args){
+      if(text==='Likely miss'){window.miss=true;window.missLayer=this.canvas}
       if(/^Reflect · /.test(text)){window.warning=text;window.labels=this.canvas}
       return fillText.call(this,text,...args)
     }
@@ -39,8 +42,8 @@ async function check(browser,width,height){
   try{
     await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
     await press('#play')
-    await press('.roster button:has-text("Wukong")')
-    await p.evaluate(async()=>{
+    await press('.roster button:has-text("'+(hammer?'Wuyan':'Wukong')+'")')
+    await p.evaluate(async hammer=>{
       const {Match}=await import('./game.js')
       const {startCountersiege}=await import('./countersiege.js')
       const tick=Match.prototype.tick
@@ -55,14 +58,26 @@ async function check(browser,width,height){
         window.u=Object.assign(this.player,{x:50,y:50,empowered:125,critCharge:0})
         window.foe=Object.assign(v,{x:56,y:50,revealed:130})
         window.wearer=Object.assign(other,{x:56,y:51.45,revealed:130})
+        if(hammer){
+          this.sample=()=>false
+          Object.assign(this.settings,{leadAim:true,autoAttack:false,shotWarnings:true})
+          Object.assign(u,{empowered:0,baseSpeed:0,hammer:125,earth:130,shield:0,nextShop:Infinity})
+          u.ranks[0]=1
+          Object.assign(v,{x:52,nextShop:Infinity})
+          Object.assign(other,{x:52,y:54.2,nextShop:Infinity})
+          window.track=(e,dx,dy)=>e.observed={x:e.x,y:e.y,life:e.life,at:120,dx,dy,speed:5}
+          track(other,0,-1)
+          this.walkSpeed=()=>5
+          this.bot=e=>{if(e===other)this.walk(other,{x:0,y:-1},1/30)}
+        }
         this.lockHero(v)
         startCountersiege(this,other)
         window.rings=()=>world.children.filter(m=>m.visible&&m.name==='Melee target')
         window.area=()=>world.children.find(m=>m.visible&&m.name==='Cast area line0')
       }
-    })
+    },hammer)
     await press('.confirm button')
-    await p.waitForFunction(()=>window.game&&window.warning?.endsWith('HP · Swing'))
+    await p.waitForFunction(name=>window.game&&window.warning?.endsWith('HP · '+name),hammer?'Hammer':'Swing')
     const amount=await p.evaluate(()=>parseInt(warning.split('~')[1]))
     const cdp=touch&&!process.env.WEBKIT&&await p.context().newCDPSession(p)
     if(touch){
@@ -80,6 +95,40 @@ async function check(browser,width,height){
     }
     if(canvas)await p.waitForFunction(()=>window.strip?.length)
     else await p.waitForFunction(()=>area()&&rings().length===1&&rings()[0].position.z===wearer.y)
+    if(hammer){
+      await capture('crossing')
+      await p.evaluate(()=>{
+        foe.x=u.x+u.range-.05
+        track(foe,1,0)
+      })
+      await p.waitForFunction(()=>window.miss&&!window.warning)
+      if(!canvas)await p.waitForFunction(()=>!rings().length)
+      await capture('escaping')
+      await p.evaluate(()=>{
+        foe.x=52
+        foe.observed=null
+        Object.assign(wearer,{hiddenUntil:130,revealed:0})
+      })
+      await p.waitForFunction(()=>!window.miss&&!window.warning)
+      if(!canvas)await p.waitForFunction(()=>!rings().length)
+      await p.evaluate(()=>{wearer.hiddenUntil=0;wearer.revealed=130})
+      await p.waitForFunction(()=>window.warning?.endsWith('HP · Hammer'))
+      const result=await p.evaluate(()=>{
+        const hp=u.hp,other=wearer.hp
+        step()
+        game.input.attack=false
+        for(let i=0;i<13;i++)step()
+        const before=wearer.hp
+        step()
+        const hit=wearer.hp<before
+        step()
+        return {early:other!==before,hit,loss:Math.round(hp-u.hp)}
+      })
+      assert.deepEqual(result,{early:false,hit:true,loss:amount})
+      assert.deepEqual(errors,[])
+      console.log(width,height,canvas?'Canvas':'WebGL','hammer entry, escape, stealth, contact and reflection OK')
+      return
+    }
     await capture('aim')
     await p.evaluate(()=>wearer.y=55)
     await p.waitForFunction(()=>!window.warning)
@@ -114,6 +163,6 @@ async function check(browser,width,height){
 ;(async()=>{
   const browser=await launch()
   try{
-    for(const size of [[1280,720],[568,320],[320,568],[844,390]])await check(browser,...size)
+    for(const size of hammer?[[568,320],[320,568],[844,390]]:[[1280,720],[568,320],[320,568],[844,390]])await check(browser,...size)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
