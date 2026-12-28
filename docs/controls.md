@@ -907,7 +907,7 @@ After either release, use **Attack** within 3 seconds. The arrow shows where Art
 
 With **Attack timing meter** on, **Strike · 0.3s** shows the windup against an enemy hero. After Arthur starts the swing, the badge counts down to contact. **No silence** means the enemy has control immunity. A regular shield can absorb the damage and still let the silence through. If the strike breaks Angela’s beam shield, she can lose control immunity on that same hit.
 
-With **Lead moving targets** on, a diamond estimates where the hero will be when the sword falls. **Leaving range** warns that a queued attack could lose its target before Arthur starts. **Miss** means the hero could escape the sword after Arthur commits to his landing. A turn or sudden change in speed can change either prediction.
+With **Lead moving targets** on, a diamond estimates where the hero will be when the sword falls. **Leaving range** warns that a queued attack could lose its target before Arthur starts. **Miss** means the hero could escape the sword after Arthur commits to his landing. If the sword is expected to miss, its **Reflect** and tower warnings disappear. When it connects, **Reflect** uses the gap between Arthur’s landing and the target at impact. A turn or sudden change in speed can change either prediction.
 
 Against a visible Wukong on Nimbus, the dash and strike guides follow his flight even with **Lead moving targets** off. If Whirling Strike knocks him off the cloud before the sword lands, the preview checks sword reach from his landing spot.
 

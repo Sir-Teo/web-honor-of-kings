@@ -134,7 +134,7 @@ function devaraPreview(g,u,v,strike,hidden){
 // can also catch bystanders while targeting a structure.
 export function trackedSwing(u,t,v){
   if(u.hero.id===129&&u.empowered>t||u.hero.id===538&&spearCount(u,t))return true
-  return u.hero.range<=4&&!(u.charge>t)&&
+  return u.hero.range<=4&&
     (!v||!structure(v)||u.hero.id===114&&u.slam>t)
 }
 

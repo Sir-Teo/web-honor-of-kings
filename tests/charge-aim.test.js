@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {defensePath,movingContacts} from '../web/attack-forecast.js'
 import {Match} from '../web/game.js'
 import {rideNimbus} from '../web/wukong.js'
 import {heroes} from '../web/heroes.js'
@@ -583,6 +584,12 @@ test('an earlier Whirl can ground Nimbus in sword reach, even through an absorb 
     const missed=barrier==='shroud'
     assert.ok(view.forecast.whirl.at<view.at)
     assert.equal(view.miss,missed)
+    const windup=g.time+1/30
+    const path=defensePath(g,g.player,false,windup)
+    const scene=Object.assign(Object.create(g),{time:windup})
+    const forecast=movingContacts(scene,g.player,v,v,path)
+    assert.equal(forecast.contacts?.length===0,missed)
+    if(!missed)assert.deepEqual(forecast.point(v,view.at),view.point)
     assert.deepEqual(v.nimbus,before)
     press()
     assert.equal(timer().miss,missed)

@@ -851,3 +851,24 @@ test('Spear Will warns when a defender crosses a later pass or wave on a minion 
     assert.equal(h.hp<h.max,entering)
   }
 })
+
+test('a soldier escaping Valiant Charge denies the item splash even after a queued press',()=>{
+  for(const item of [1135,13310])for(const delay of [0,4])for(const speed of [5,9]){
+    const {g,u,h,m,d,hints,hit}=lane()
+    g.defend=()=>{}
+    g.settings.leadAim=true
+    Object.assign(u,{y:47,charge:4,next:delay/30,nextShop:Infinity,weapons:new Set([item])})
+    if(item===1135)u.sparks=2
+    else u.master={scar:true,until:5}
+    Object.assign(m,{x:54,y:47,hp:3500,max:3500})
+    Object.assign(h,{x:56,y:47,nextShop:Infinity})
+    g.projectileTracks=new WeakMap([[m,{x:m.x,y:m.y,life:m.life,at:0,dx:1,dy:0,speed}]])
+    g.bot=e=>{if(e===m)m.x+=speed/30}
+    const lands=speed===5
+    assert.equal(hints()?.minion,lands?'tower':undefined)
+    assert.equal(hit('minion'),lands)
+    assert.equal(m.hp<m.max,lands)
+    assert.equal(h.hp<h.max,lands)
+    assert.equal(d.focus===u,lands)
+  }
+})

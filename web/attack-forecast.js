@@ -1,3 +1,7 @@
+import {strikeForecast} from './charge-forecast.js'
+import {chargeLanding} from './arthur.js'
+import {chargeContact} from './arthur-timing.js'
+import {swingInReach} from './melee.js'
 import {barrageReady} from './luban.js'
 import {contactOrigin,spreadsOnHit} from './counter-contacts.js'
 import {dist} from './kits.js'
@@ -70,6 +74,21 @@ export function movingContacts(g,u,v,aim,path){
 
 function trace(g,u,v,aim,path){
   const t=g.time,id=u.hero.id,{point,clock}=path
+  if(id===166&&u.charge>t){
+    // Valiant Charge locks the dash at windup. An escaping target
+    // outside normal melee reach also denies the on-hit item effects.
+    const at=impactTime(t,chargeContact)
+    const landing=chargeLanding(u,aim)??u
+    if(v.nimbus&&u.whirls?.length&&u.whirls===clock.player?.whirls){
+      // A Whirl visit can knock the rider down before the sword lands.
+      const ready={origin:u,landing,windup:t}
+      const strike=strikeForecast(clock,v,ready,null,landing,at,point(v,at))
+      if(strike.miss||strike.whirlFinish)return {contacts:[],point}
+      return {aim,point:(e,time)=>e===v&&time>=at?strike.point:point(e,time)}
+    }
+    if(!swingInReach({reach:u.range},landing,point(v,at)))return {contacts:[],point}
+    return {aim,point}
+  }
   if(piercing(u,t)){
     const lane=pierceAt(g,u,v,t,point,{clock})
     return {contacts:lane.hits,point:lane.point}

@@ -1,3 +1,5 @@
+import {directAttackRisk} from '../web/attack-hints.js'
+import {chargeStrikeGuide,chargeStrikeTimer} from '../web/charge-aim.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
@@ -1010,5 +1012,37 @@ test('Wildfire fixes its origin at launch, keeps the remaining wave after stun a
     assert.equal(v.hp,hp)
     assert.equal(a.hp<a.max,!interrupt)
     assert.ok(!sweep())
+  }
+})
+
+test('Valiant Charge checks reflection and tower fire at the sword, including a runner sliding along a wall',()=>{
+  for(const y of [47,50])for(const speed of [5,9]){
+    const {g,u,v,a,b}=setup(166)
+    a.hp=b.hp=0
+    g.time=1
+    g.walkSpeed=()=>speed
+    Object.assign(u,{y,charge:5,nextShop:Infinity})
+    Object.assign(v,{x:54,y,observed:{x:54,y,life:v.life,at:g.time,dx:1,dy:0,speed},nextShop:Infinity})
+    g.bot=e=>{if(e===v)g.walk(e,{x:1,y:0},1/30)}
+    startCountersiege(g,v)
+    const d=g.defenses.find(d=>d.team===1&&d.lane===1&&d.tier===3)
+    Object.assign(d,{x:56,y:50,focus:g.add(0,'minion',{x:54,y:48},4000,0,0)})
+    g.lockTarget(v)
+    const miss=y===47&&speed===9,hidden=new Set()
+    g.settings.leadAim=false
+    assert.ok(counterWarning(g,v))
+    assert.equal(directAttackRisk(g,v),'tower')
+    g.settings.leadAim=true
+    const guide=chargeStrikeGuide(g,hidden)
+    assert.equal(chargeStrikeTimer(g,hidden,guide).miss,miss)
+    const predicted=counterRisk(g,u,v,true)?.loss??0
+    assert.equal(!!counterWarning(g,v),!miss)
+    assert.equal(directAttackRisk(g,v),miss?undefined:'tower')
+    assert.equal(u.charge,5)
+    assert.equal(u.x,50)
+    const returned=fire(g,u,v,true)
+    assert.equal(v.hp<v.max,!miss)
+    assert.equal(d.focus===u,!miss)
+    assert.ok(Math.abs(returned-predicted)<1e-6)
   }
 })
