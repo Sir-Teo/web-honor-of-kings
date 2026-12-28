@@ -1,3 +1,4 @@
+import {spearFarm} from './spear-farm.js'
 import {chargeLanding,chargePoint,chargeTrack} from './arthur.js'
 import {slingBurst} from './contact-control.js'
 import {frozenBonus} from './common.js'
@@ -112,6 +113,7 @@ function sharedStrike(u,t){
 }
 
 function laneDamage(g,u,m,hp,options){
+  if(options?.hits)return forecastDamage(g,m,u,hp,options)
   if(sharedStrike(u,g.time)&&hp>0){
     let scene=g
     if(options?.delay){
@@ -129,7 +131,7 @@ function laneDamage(g,u,m,hp,options){
 
 // Resolve incoming damage in contact order. Siege Breaker checks HP on
 // each shaft, including when our own previous strike crossed half health.
-function project(g,u,m,at,shots,delay,windup=g){
+function project(g,u,m,at,shots,delay,windup=g,hits){
   // Only mitigation uses the local copy. Target selection and effects
   // such as Kaizer's isolation must still recognize the original unit.
   const defender=shots.some(s=>s.spell||s.freezeEnd)?Object.create(m):m
@@ -164,7 +166,7 @@ function project(g,u,m,at,shots,delay,windup=g){
     return total
   }
   const hp=m.hp-incoming(0,m.hp)
-  return laneDamage(windup,u,m,hp,{between:incoming,defender,at,delay})
+  return laneDamage(windup,u,m,hp,{between:incoming,defender,at,delay,hits})
 }
 
 const trackedSwing=s=>s.meleeAt!=null&&s.u.hero!=null
@@ -174,7 +176,7 @@ const releasedField=(f,team)=>(f.kind==='cudgel'&&f.center||f.kind==='seal')&&f.
 const waitTicks=6
 // Bots decide during the current tick. The HUD predicts a press sampled
 // on the next tick, after any incoming shots and the remaining cooldown.
-export function laneForecast(g,u,m,d,start=0,previews){
+export function laneForecast(g,u,m,d,start=0,previews,lead){
   let windup=g
   if(start){
     windup=Object.create(g)
@@ -182,6 +184,33 @@ export function laneForecast(g,u,m,d,start=0,previews){
     windup.tickStart=windup.time-1/tickRate
   }
   let contacts,shots
+  const spear=lead!=null&&start<=tickRate&&u===g.player&&u.hero.id===538&&spearCount(u,windup.time)
+  if(spear&&m.lane!=null&&(m.speed>0||m.squad||m.vanguard||g.input.move.x||g.input.move.y||lead&&g.input.flick)){
+    const prediction=spearFarm(g,u,m,start,lead)
+    if(prediction){
+      const {hits,point}=prediction
+      const at=hits.filter(h=>h.part==='basic').map(h=>ticks(h.at-windup.time))
+      contacts={early:true,hits,at,point}
+      if(!at.length)return result(m.hp,0)
+    }
+  }
+  function result(hp,damage){
+    const hit={hp,damage,wait:false}
+    if(!contacts?.hits||hp<=0)return hit
+    if(hp<=damage)hit.reach={inside:true}
+    else if(contacts.at.length<spearHits[spear]&&hp<=forecastDamage(windup,m,u,hp).damage){
+      hit.reach={escape:contacts.point}
+      // Only suggest releasing the stick if the same target can die
+      // without steering, including earlier allied hits.
+      if(g.input.move.x||g.input.move.y||lead&&g.input.flick){
+        const still=Object.create(g)
+        still.input={...g.input,move:{x:0,y:0},flick:null}
+        const stopped=laneForecast(still,u,m,d,start,undefined,lead)
+        if(stopped.hp>0&&stopped.hp<=stopped.damage)hit.reach.stop=true
+      }
+    }
+    return hit
+  }
   function record(a,n,order,power,{magic=false,secondary=false,tempest,spell,point,advance,pure,freezeEnd,mark,rocketRank,seq=0}={}){
     contacts??=laneContacts(windup,u,m,d)
     if(!contacts)return
@@ -293,12 +322,12 @@ export function laneForecast(g,u,m,d,start=0,previews){
     if(m.captivated>t||u.hero.id===152&&m.frozen>t||u.frostbiteReady>t||u.blowReady>t||
       u.echoReady>t||u.master?.until>t||u.excaliburUntil>t||u.tempestUntil>t)contacts??=laneContacts(windup,u,m,d)
     const {damage}=laneDamage(windup,u,m,m.hp,contacts)
-    return {hp:m.hp,damage,wait:false}
+    return result(m.hp,damage)
   }
   shots.sort((a,b)=>a.n-b.n||a.order-b.order||a.seq-b.seq)
   const {at}=contacts
-  const {hp,damage}=project(g,u,m,at,shots,0,windup)
-  if(start)return {hp,damage,wait:false}
+  const {hp,damage}=project(g,u,m,at,shots,0,windup,contacts.hits)
+  if(start||contacts.hits)return result(hp,damage)
   if(at.length===1){
     // Don't ask a bot to slip a single strike between two impacts.
     if(hp<=damage||shots.at(-1).tick<=at[0])return {hp,damage,wait:false}
@@ -409,8 +438,8 @@ function tapForecast(g,m,lead,previews){
   if(d>g.attackReach())return
   const start=deadline<=g.time+1e-8?lead:ticks(deadline-g.time)
   if(d>g.attackReach(u,g.time+start/tickRate))return {hp:m.hp,damage:0}
-  const hit=laneForecast(g,u,m,d,start,previews)
-  if(hit.hp>0&&hit.hp<=hit.damage)hit.reach=minionReach(g,m,lead,start,previews)
+  const hit=laneForecast(g,u,m,d,start,previews,lead)
+  if(!hit.reach&&hit.hp>0&&hit.hp<=hit.damage)hit.reach=minionReach(g,m,lead,start,previews)
   return hit
 }
 

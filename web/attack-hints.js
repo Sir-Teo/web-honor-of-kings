@@ -71,7 +71,7 @@ export function lastHitGuide(g,reach,previews=new Map(),unit){
     // finishing blow that relies on a buff expiring during recovery.
     const start=Math.ceil((deadline-t)*tickRate-1e-8),d=dist(u,unit)
     if(d>g.attackReach(u,t+start/tickRate))return
-    const hit=laneForecast(g,u,unit,d,start)
+    const hit=laneForecast(g,u,unit,d,start,previews,1)
     if(hit.hp<=0||hit.hp>hit.damage)return
     const tracked=minionReach(g,unit,1,start)
     if(tracked?.escape)return tracked.stop?{stop:unit}:{escaping:unit,point:tracked.escape}

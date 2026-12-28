@@ -171,6 +171,8 @@ For an existing Chromium installation, set `CHROME_EXECUTABLE_PATH` to the brows
 | Last hits through Sling, moving waves, interception, burst timing and gold | `SLING=1 node tests/piercing-farm.cjs` and `SLING=1 WEBGL=1 node tests/piercing-farm.cjs` |
 | Last hits through allied basic attacks, Oak Bolt and Daji’s spells, target switches and shared gold | `node --test tests/piercing-farm.test.js`, `node tests/piercing-farm.cjs`, `WEBGL=1 node tests/piercing-farm.cjs` |
 | Allied melee attacks, sweeps, changing isolation, and replacing a doomed queued last hit | `LANE_SWEEP=1 node --test tests/lane-swings.test.js`, `MELEE=1 node tests/piercing-farm.cjs`, `MELEE=1 WEBGL=1 node tests/piercing-farm.cjs` |
+| Ying’s moving spear passes, ice shield slows, target choice and Wildfire racing a tower shot. The full sweep includes 576 spear encounters. | `LANE_SWEEP=1 node --test tests/lane-reach.test.js` |
+| Retreat during Peacemaker, release the stick and check the second pass pays the displayed 73 gold. | `FLURRY=1 node tests/last-hit-ready.cjs`, `FLURRY=1 WEBGL=1 node tests/last-hit-ready.cjs` |
 | Ying’s spear hits two minions that need the same Frostbite bonus. Check the selected minion, label and payout. | `SPEAR=1 node tests/last-hit-ready.cjs` |
 | Last Hit when Frostbite becomes ready in flight, including a sale and repurchase between ticks | `GEAR=1 node tests/last-hit-ready.cjs` |
 | Arthur’s charged Last Hit, a fleeing soldier, the queued warning and the replacement payout | `CHARGE=1 node tests/last-hit-ready.cjs`, `CHARGE=1 WEBGL=1 node tests/last-hit-ready.cjs` |

@@ -36,8 +36,9 @@ export function attackTiming(g,hidden){
       const start=Math.max(1,Math.ceil((basicDeadline(u)-t)*tickRate-1e-8))
       // Another attack can begin after the tap. Keep the original lock
       // until the player chooses to replace it or the target is lost.
-      if(laneForecast(g,u,target,dist(u,target),start).hp<=0)risk='Target falls first'
-      else tracked=minionReach(g,target,1,start)
+      const hit=laneForecast(g,u,target,dist(u,target),start,undefined,1)
+      if(hit.hp<=0)risk='Target falls first'
+      else tracked=hit.reach??minionReach(g,target,1,start)
     }
     if(!risk)risk=tracked?.escape?(tracked.stop?stopToStay:leavingRange):!tracked&&tapRangeRisk(g,target)
     confirmation={phase:'queued',owner,description}

@@ -4,7 +4,7 @@ const {launchChrome}=require('./launch-browser.cjs')
 async function run(){
   const gear=process.env.GEAR==='1',spear=process.env.SPEAR==='1'
   const piercer={110:'Garuda',112:'Luban No.7'}[process.env.PIERCER]
-  const charge=process.env.CHARGE==='1'
+  const charge=process.env.CHARGE==='1',flurry=process.env.FLURRY==='1'
   const movingWave=charge||process.env.MOVING==='1'
   const webgl=process.env.WEBGL==='1'
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
@@ -44,7 +44,7 @@ async function run(){
       await press('#play')
       const luban=!movingWave&&width!==320
       if(piercer)await press('.roster button:has-text("'+piercer+'")')
-      else if(spear)await press('.roster button:has-text("Ying")')
+      else if(spear||flurry)await press('.roster button:has-text("Ying")')
       else if(gear)await press('.roster button:has-text("Hou Yi")')
       else if(luban)await press('.roster button:has-text("Luban No.7")')
       await press('.confirm button')
@@ -70,6 +70,51 @@ async function run(){
       },n)
       const snap=async name=>{
         if(process.env.CAPTURE)await p.screenshot({path:'.work/last-'+name+'-'+width+(webgl?'-3d':'')+'.png'})
+      }
+      if(flurry){
+        await p.evaluate(()=>{
+          Object.assign(game.player,{y:47,stacks:1,willUntil:66,next:0,revealed:100})
+          game.bot=(u,dt)=>{if(u.kind==='minion')runTroops(u,dt)}
+          Object.assign(caster,{x:53.4,y:47,hp:210,range:1.5,speed:3.5,moving:true,lane:1,skin:'warrior1'})
+          window.cover=Object.assign(game.add(0,'minion',{x:58.4,y:47},800,10,1.5),{speed:0,lane:1,skin:'warrior0'})
+          other.hp=0
+        })
+        const escape=await step(0)
+        assert.equal(escape.desc,'Minion leaving range')
+        assert.ok(!escape.ready&&escape.labels.some(l=>l.text===escape.desc))
+        await snap('flurry-escape')
+        await p.evaluate(()=>{caster.x=52;cover.x=57})
+        const send=touch&&await require('./send-touch.cjs')(p)
+        if(touch){
+          const b=await p.locator('#stick').boundingBox()
+          const center={x:b.x+b.width/2,y:b.y+b.height/2,id:1}
+          await send('touchStart',center)
+          await send('touchMove',{...center,x:center.x-32})
+          await p.waitForFunction(()=>game.input.move.x<0)
+        }else await p.keyboard.down('a')
+        const retreat=await step(0)
+        assert.ok(!retreat.ready&&retreat.desc.includes('Stand still to finish'))
+        assert.ok(retreat.labels.some(l=>l.text==='Stand still to finish'&&l.left>=0&&l.right<=width))
+        assert.equal((await step(0)).changes,0)
+        await snap('flurry-stop')
+        if(touch)await send('touchEnd')
+        else await p.keyboard.up('a')
+        const still=await step(0)
+        assert.equal(still.desc,'Last hit ready · 73 gold')
+        assert.ok(still.ready&&still.hit&&still.labels.some(l=>l.text==='Last hit · 73g'))
+        await snap('flurry-ready')
+        if(touch)await press('#lastHit')
+        else await p.keyboard.press('z')
+        await step(1)
+        await step(5)
+        assert.ok(await p.evaluate(()=>caster.hp>0&&caster.hp<210))
+        await step(6)
+        assert.ok(await p.evaluate(()=>!caster.hp&&game.fx.some(f=>f.lastHit&&f.text==='+73g')))
+        await snap('flurry-payout')
+        assert.deepEqual(errors,[])
+        console.log(width,height,webgl?'WebGL':'Canvas','Spear passes, retreat, release and payout passed')
+        await p.close()
+        continue
       }
       if(spear||piercer){
         const ticks=await p.evaluate(async piercing=>{

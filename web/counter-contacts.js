@@ -90,9 +90,22 @@ export function farmHits(g,v,hits){
 // Project contacts before shield absorption. A hit can draw tower
 // fire even if a shield prevents it from returning any damage.
 export function attackHits(g,u,v,d,include,forecast){
-  const t=g.time,targets=new Map()
+  const t=g.time
   const plan=canSweep(u)&&swingPlan(u,forecast?.aim??v,t)
   const contacts=forecast?.contacts??(plan?meleeHits(g,u,v,d,plan,forecast):attackContacts(g,u,v,d))
+  return resolveHits(g,u,v,plan,contacts,include,forecast)
+}
+
+// Project just the passes seen so far. Only a physical payment from
+// Zhaojun's own shield can slow the next step, even with stacked shields.
+export function spearChills(g,u,v,plan,contacts,target,at){
+  const {targets}=resolveHits(g,u,v,plan,contacts,()=>false)
+  const hits=targets.get(target)
+  return hits&&projectSequence(g,target,hits,target,u.team).some(e=>e.hit.at===at&&e.chills)
+}
+
+function resolveHits(g,u,v,plan,contacts,include,forecast){
+  const t=g.time,targets=new Map()
   const roll=weaponContact(g,u,contacts)
   const add=(target,hit)=>{
     if(target.teleportGuards||g.practice?.guard.has(target))return
@@ -133,6 +146,7 @@ export function attackHits(g,u,v,d,include,forecast){
       if(part&&u.hero.id===123)pure=u.enchant>at
       const hit={at,u,power,magic,secondary,pure,part,tempest,source,melee:part==='basic'&&u.hero.range<=4}
       if(contact.position)hit.position=contact.position
+      if(contact.attackPoint)hit.attackPoint=contact.attackPoint
       if(part&&plan){
         hit.groupDrain=contact.groupDrain
         if(contact.n===2)hit.spearPass=contact.pass
@@ -188,7 +202,7 @@ export function counterContacts(g,u,v,d,forecast,observedAt=g.time){
     for(const event of events){
       if(!event.damage)continue
       event.target=target
-      event.origin=plan?.origin
+      event.origin=event.hit.attackPoint??plan?.origin
       event.reflect=event.hit.at<until
       contactsByTime.push(event)
     }

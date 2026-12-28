@@ -46,7 +46,7 @@ export function provokesDefense(g,u,v,d,path){
       const at=hit.at
       if(!targetable(u,at)||!targetable(target,at)||target.invulnerable>at||
         target.immune>at&&!hit.magic&&!hit.pure)continue
-      const from=plan?.origin??positionAtHit(g,u,aim,at)??u
+      const from=hit.attackPoint??plan?.origin??positionAtHit(g,u,aim,at)??u
       const position=hit.position??positionAt?.(target,at)
       if(drawsFire(d,from,target,position))return target
     }

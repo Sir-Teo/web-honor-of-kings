@@ -368,7 +368,7 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer}={}){
   const blade=events&&h.hero.id===193
   const spirit=h.hero.id===105
   let defender=spirit||healing||blade||events&&protection!==h?Object.create(protection):h
-  let cleansed
+  let cleansed,chills
   function apply(hit,power,magic=hit.magic,secondary=hit.secondary,pure=hit.pure){
     const {u,at}=hit
     let amount=power
@@ -413,6 +413,7 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer}={}){
       // update actually clears it, including casts on its expiry tick.
       if(!layer[0]||!(layer[1]>at||at===t&&layer===layers.at(-1)))continue
       const absorbed=Math.min(amount,layer[0])
+      if(ice&&layer===layers.at(-1)&&!magic&&!pure&&absorbed>0)chills=true
       if(spin&&layer===layers.at(-1))spin=Math.max(0,spin-absorbed)
       layer[0]-=absorbed
       // Breaking Angela's beam shield ends only its own immunity.
@@ -513,7 +514,7 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer}={}){
     }
     const beforeHP=hp,missing=h.max-hp
     const before=damage
-    cleansed=false
+    cleansed=chills=false
     if(power>0)apply(hit,power)
     // A blocked leap never starts Fury. The stomp can already be
     // committed while the axe is still waiting for first contact.
@@ -546,6 +547,7 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer}={}){
     if(events){
       recall=0
       const event={hit,damage:damage-before,hpLoss:beforeHP-Math.max(0,hp),hp:Math.max(0,hp)}
+      if(chills)event.chills=true
       if(hit.silence||hit.slowAfterDamage?indomitable>at:hit.stun&&resistsStun)event.controlImmune=true
       events.push(event)
       if(hp<=0)break

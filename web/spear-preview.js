@@ -1,3 +1,5 @@
+import {spearChills} from './counter-contacts.js'
+import {chill} from './zhaojun.js'
 import {pendingFlurry,spearForms} from './ying.js'
 import {wildfireSweep} from './ying-timing.js'
 import {attackRate} from './attack-speed.js'
@@ -21,11 +23,14 @@ export function pendingSpear(g,u){
 
 // Use the live window boundaries once committed. A separate visit set
 // per pass lets later entrants join without spending a live hit or crit.
-export function spearSweep(g,u,v,plan,{point,hidden,clock=g,live,manual=g.player===u}={}){
+export function spearSweep(g,u,v,plan,{point,hidden,clock=g,live,motion,manual=g.player===u}={}){
   const {n,dir,start}=plan,form=spearForms[n],hits=[]
   const rate=live?null:attackRate(u,start),t=live?g.time:start
   const walk=manual&&!g.botPlayer&&!g.replay&&(g.input.move.x||g.input.move.y)
-  const path=walk&&steeringPath(t===g.time?g:Object.assign(Object.create(g),{time:t}),u)
+  // Only the prediction moves and receives slows. The march and the
+  // swing read this same runner after each pass, before the next walk.
+  const runner=walk&&(motion?.runner??Object.create(u))
+  const path=walk&&(motion?.path??steeringPath(t===g.time?g:Object.assign(Object.create(g),{time:t}),runner))
   const originAt=at=>path?path(at):u
   const fire=n===3&&(live??{form,launch:start+form.hits[0]/rate,previous:0})
   const windows=!fire&&(live?.windows??form.hits.map((time,j)=>({
@@ -47,7 +52,11 @@ export function spearSweep(g,u,v,plan,{point,hidden,clock=g,live,manual=g.player
       const p=landed?.get(target)??(point?point(target,at):target)
       if(!coversStrike(area,from,dir,p))continue
       seen.add(target)
-      hits.push({target,at:[at],pass,n,position:p,source:target===v?undefined:'Spear'})
+      const hit={target,at:[at],pass,n,position:p,source:target===v?undefined:'Spear'}
+      if(path&&!fire)hit.attackPoint=from
+      hits.push(hit)
+      if(path&&!fire&&target.hero?.id===152&&spearChills(g,u,v,plan,hits,target,at))
+        chill(target,runner,at)
       if(!fire&&target.nimbus&&!landed?.has(target)&&!g.practice?.guard.has(target)&&!basicBlocked(u,target,at))
         (landed??=new Map()).set(target,nimbusLanding(clock,target,at))
     }

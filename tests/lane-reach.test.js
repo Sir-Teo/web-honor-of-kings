@@ -232,3 +232,90 @@ test('a queued charge keeps its landing on the marching soldier or drops the arr
     }
   }
 })
+
+function spearLane(n,d,hp,dir,delay=0){
+  const scene=lane(538,d)
+  const {g,u,m,ally}=scene
+  u.y=m.y=ally.y=47
+  Object.assign(u,{stacks:n,willUntil:66,next:g.time+delay/30})
+  m.hp=hp
+  g.input.move.x=dir
+  let killer
+  const hurt=g.hurt.bind(g)
+  g.hurt=(a,b,...args)=>{
+    const alive=b.hp
+    const result=hurt(a,b,...args)
+    if(b===m&&alive&&!m.hp)killer=a
+    return result
+  }
+  return {...scene,foe:g.heroes[1],finish:()=>{
+    scene.press()
+    scene.step(46)
+    return killer
+  }}
+}
+
+test('Spear Will rewards and health bars follow individual moving passes through recovery and ice slows',()=>{
+  const full=process.env.LANE_SWEEP==='1'
+  for(const n of [1,2,3])for(const ice of [true,false])
+    for(const offset of full?[.1,.5,1,2]:[.1,2])for(const delay of full?[0,4]:[0])
+      for(const dir of full?[-1,0,1]:[-1,1])for(const hp of full?[45,175,300,445]:[175,445]){
+        const d=[0,3.5,7,12][n]-offset
+        const {g,u,m,guide,foe,finish}=spearLane(n,d,hp,dir,delay)
+        if(!ice)foe.x=80
+        const state=()=>[g.seed,u.critCharge,u.frostEnd,u.x,u.stacks,foe.shield,m.x,m.hp]
+        const before=state(),gold=!!guide()?.gold,white=lastHitHint(g,m)
+        assert.deepEqual(state(),before)
+        const secured=finish()===u
+        assert.deepEqual([gold,white],[secured,secured],JSON.stringify({n,d,ice,delay,dir,hp}))
+      }
+})
+
+test('Peacemaker slows only when a pass reaches the ice shield beneath rescue',()=>{
+  for(const rescue of [0,2400]){
+    const {g,u,foe,m,guide,finish}=spearLane(1,3.4,445,1)
+    Object.assign(foe,{rescue,rescueUntil:65})
+    assert.equal(!!guide()?.gold,!!rescue)
+    assert.equal(lastHitHint(g,m),!!rescue)
+    assert.equal(foe.rescue,rescue)
+    assert.equal(finish()===u,!!rescue)
+  }
+})
+
+test('Peacemaker advises stopping only if a later pass can secure the soldier',()=>{
+  const retreat=spearLane(1,2,210,-1)
+  assert.equal(retreat.guide().stop,retreat.m)
+  assert.equal(retreat.finish(),undefined)
+  const still=spearLane(1,2,210,0)
+  assert.equal(still.guide().gold,63)
+  assert.equal(still.finish(),still.u)
+  const far=spearLane(1,3.4,210,-1)
+  assert.equal(far.guide().escaping,far.m)
+  assert.equal(far.finish(),undefined)
+})
+
+test('Wildfire reaches a marching soldier on tick 38 before a same-tick tower hit',()=>{
+  for(const tick of [37,38]){
+    const {g,u,m,guide,finish}=spearLane(3,8,45,0)
+    const tower=g.defenses.find(a=>a.kind==='tower'&&a.team===u.team)
+    g.shots.push({u:tower,v:m,life:m.life,x:m.x+3.5,y:m.y-tick*4+.5,speed:120,damage:800})
+    assert.equal(!!guide()?.gold,tick===38)
+    assert.equal(lastHitHint(g,m),tick===38)
+    assert.equal(finish(),tick===38?u:tower)
+  }
+})
+
+test('Spear Will switches to a reachable soldier without disclosing a concealed ice shield',()=>{
+  for(const hidden of [true,false]){
+    const {g,foe,m,creep,guide,finish}=spearLane(1,3.4,445,1)
+    if(hidden)Object.assign(foe,{hiddenUntil:66,revealed:0})
+    const other=Object.assign(creep(52,450),{y:47,stun:66,speed:0})
+    assert.equal(g.concealed(foe,0),hidden)
+    assert.equal(lastHitHint(g,m),hidden)
+    assert.ok(guide().unit===(hidden?m:other))
+    if(!hidden){
+      finish()
+      assert.ok(m.hp>0&&!other.hp)
+    }
+  }
+})
