@@ -932,6 +932,10 @@ The browser uses the APK’s aiming strips, lane arrow and danger circle. The co
 
 For Luban’s [Air Support](https://hub-game.com/hok/en/heroes/luban-no-7), aim **R** on the field or minimap, or drag the third skill on touch. The field and map show the first and final scouting areas. The five-unit vision circle moves from 1.5 to 22.5 units ahead over 14 seconds. The allied minimap shows the remaining route and Luban’s status strip counts down the time.
 
+While aiming, the dashed circle shows where the first scan will search. After launch it moves to the next scan. Green rings mark visible candidates, including soldiers and monsters. **Scan 2/14 · 3 in range** means the second scan could pick any of those three. The skill button also names the heroes. Turn on **Lead moving targets** to estimate where moving enemies will be when the scan runs. A sudden turn or a newly revealed enemy can change the choices.
+
+Try **Practice → Targets → Triangle** against Arthur. Hold Air Support still to see Arthur in range, then release. The second scan can also reach Hou Yi and Angela. For a longer preview on touch, turn off **Settings → Skills → Hold to show skill details**.
+
 Hold the **Air Support** status icon or hover over it to see when the next scan starts and how many scans remain. Each scan can mark one enemy’s position. A bomb hits that spot 0.67 seconds later, even if the target moves. After the last scan the airship still grants vision until the timer ends.
 
 ### Skill direction and touch controls

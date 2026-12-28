@@ -61,11 +61,21 @@ export const sunBlast=blast/1000
 // The airship starts ahead of Luban and moves for the full scouting window.
 const {air}=lubanActions
 const offset=air.offset/1000,duration=air.duration/1000
-export const airSupport={kind:'line',reach:offset+duration*air.speed/1000,width:air.radius/1000,offset,duration}
+// The browser checks once per second, starting on the first flight tick.
+const scanInterval=1
+export const airSupport={kind:'line',reach:offset+duration*air.speed/1000,width:air.radius/1000,offset,duration,
+  interval:scanInterval,scans:Math.ceil(duration/scanInterval)}
+export const scansLeft=ship=>Math.max(0,Math.ceil((ship.until-ship.next-1e-8)/scanInterval))
 export const airBomb={release:air.release/1000,delay:air.delay/1000,radius:air.blast/1000}
 export function supportDistance(age){
   const {offset,reach,duration}=airSupport
   return offset+(reach-offset)*Math.max(0,Math.min(1,age/duration))
+}
+export function supportPosition(ship,t,out={}){
+  const distance=supportDistance(airSupport.duration-(ship.until-t))
+  out.x=ship.start.x+distance*ship.dx
+  out.y=ship.start.y+distance*ship.dy
+  return out
 }
 export function cannonPush(g,start,dx,dy,e){
   const x=e.x-start.x,y=e.y-start.y

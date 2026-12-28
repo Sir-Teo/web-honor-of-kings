@@ -1,0 +1,77 @@
+const assert=require('node:assert/strict')
+const {launchChrome}=require('./launch-browser.cjs')
+const skillGesture=require('./skill-gesture.cjs')
+const webgl=process.env.WEBGL==='1'
+
+async function check(browser,width,height){
+  const touch=width<1000
+  const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
+  p.setDefaultTimeout(webgl?55000:18000)
+  const errors=[]
+  p.on('pageerror',e=>errors.push(e.message))
+  p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+  const press=s=>touch?p.tap(s):p.click(s)
+  const capture=async label=>{
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/support-'+label+'-'+width+'.png'})
+  }
+  await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+  await press('#settings')
+  await press('[aria-controls=optionsSkills]')
+  await press('[name=holdSkillInfo]')
+  await press('.settings .gold')
+  await press('#solo')
+  await press('.roster button:has-text("Luban No.7")')
+  await press('#practice')
+  await press('.opponents [value="166"]')
+  await press('.practicePicker .gold')
+  await press('#training')
+  await press('.practiceSpeed [aria-keyshortcuts="1"]')
+  await press('[data-targets]')
+  await press('[data-formation=triangle]')
+  await p.waitForSelector('#practiceStep:visible')
+  assert.equal(await p.locator('canvas[data-layer=ground]').count(),Number(webgl))
+  const sample=n=>p.evaluate(async n=>{
+    while(n-->0)document.querySelector('#practiceStep').click()
+    for(let i=0;i<3;i++)await new Promise(requestAnimationFrame)
+    return {hint:document.querySelector('.spell.s2').getAttribute('aria-description'),
+      caption:document.querySelector('#status>span').innerText}
+  },n)
+  // Let the formation notice clear before checking the live caption.
+  await sample(76)
+  const drag=await skillGesture(p,p.locator('.spell.s2'),touch)
+  await drag.down()
+  const held=await sample(0)
+  await capture('held')
+  assert.deepEqual(errors,[])
+  assert.equal(held.caption,'Scan 1/14 · 1 in range',JSON.stringify(held))
+  assert.ok(held.hint.includes(held.caption+' · Arthur'))
+  assert.doesNotMatch(held.hint,/Hou Yi|Angela/)
+  await drag.move(-33,33)
+  const away=await sample(0)
+  assert.equal(away.caption,'Scan 1/14 · 0 in range')
+  assert.doesNotMatch(away.hint,/Arthur|Hou Yi|Angela/)
+  await drag.move(0)
+  assert.deepEqual(await sample(0),held)
+  await drag.up()
+  const next=await sample(1)
+  assert.equal(next.caption,'Scan 2/14 · 3 in range')
+  assert.ok(next.hint.includes(next.caption+' · Arthur · Hou Yi · Angela'))
+  await capture('next')
+  assert.equal((await sample(29)).caption,'Scan 3/14 · 3 in range')
+  assert.equal((await sample(30)).caption,'Scan 4/14 · 3 in range')
+  await capture('live')
+  assert.equal((await sample(329)).caption,'Scan 14/14 · 0 in range')
+  const end=await sample(1)
+  assert.doesNotMatch(end.caption+end.hint,/Scan /)
+  assert.ok(await p.locator('#buffs [data-effect=airSupport]').isVisible())
+  console.log(width,height,webgl?'WebGL':'Canvas',held.hint,next.hint)
+  assert.deepEqual(errors,[])
+  await p.close()
+}
+async function run(){
+  const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
+  try{
+    for(const size of webgl?[[844,390]]:[[320,568],[740,320],[1280,720]])await check(browser,...size)
+  }finally{await browser.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})

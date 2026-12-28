@@ -8,7 +8,7 @@ import {prepareShot,releaseShot,launchPoint} from './global-shot.js'
 import {controlDuration} from './boots.js'
 import {basicHit} from './weapons.js'
 import {travel,inField} from './nav.js'
-import {intercept,mapContact,rocketStep,rocketWindup,rocketBox,rocketCenter,rocketBlast,cannonPush,cannonKnockback,recoilRange,airSupport,airBomb,blowfish,supportDistance} from './projectiles.js'
+import {intercept,mapContact,rocketStep,rocketWindup,rocketBox,rocketCenter,rocketBlast,cannonPush,cannonKnockback,recoilRange,airSupport,airBomb,blowfish,supportPosition} from './projectiles.js'
 import {blockSkill} from './wukong.js'
 
 export const ordnanceSlow=rank=>.25+.05*rank
@@ -249,12 +249,11 @@ export function advanceLuban(g,dt){
   })
   if(g.airships.length)g.airships=g.airships.filter(a=>{
     if(t>=a.until)return false
-    const d=supportDistance(airSupport.duration-(a.until-t))
-    a.x=a.start.x+d*a.dx;a.y=a.start.y+d*a.dy
+    supportPosition(a,t,a)
     if(t>=a.next){
       // Keep the scan on the cast's tick phase. Adding whole seconds
       // to a fractional start can otherwise delay a scan by one walk.
-      a.next=advanceTime(a.next,1)
+      a.next=advanceTime(a.next,airSupport.interval)
       const targets=enemies(g,a.u,a,a.range)
       if(targets.length)mark(g,a,g.sample(targets))
     }

@@ -35,7 +35,7 @@ import {sanctuaryStatus} from './sanctuary.js'
 import {mechSpeed} from './liu-shan.js'
 import {spinSpeed} from './wuyan.js'
 import {barrageReady} from './luban.js'
-import {airBomb} from './projectiles.js'
+import {airBomb,scansLeft} from './projectiles.js'
 import {heavyReady,spiritReduction,spiritSpeed} from './lian-po.js'
 import {arenaDefense,leapPhase} from './lu-bu.js'
 import {frostPenalty,shieldStatus} from './zhaojun.js'
@@ -416,7 +416,7 @@ export function statusList(g,{movement='Steer',castLock,queueSlot}={}){
     add('barrage',end>t?label+' · '+left(end):label,skill(id),end||undefined)
     const ship=g.airships.findLast(a=>a.u===p&&a.until>t)
     if(ship){
-      const scans=secondsLeft(ship.until,ship.next)
+      const scans=scansLeft(ship)
       const next=ship.next>t?'Next scan in '+impactCountdown(ship.next,t):'Scanning'
       const detail=scans?next+' · '+scans+(scans===1?' scan left.':' scans left.')+
         ' Bombs hit the marked spot after '+airBomb.delay+'s and slow enemies by 25–35% for 1s.':

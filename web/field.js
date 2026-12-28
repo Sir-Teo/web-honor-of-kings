@@ -106,6 +106,7 @@ import {lineupStage} from './lineup.js'
 import {mechTargets} from './liu-shan.js'
 import {fallingMeteor,meteorContact,meteorTally,meteorWarning} from './meteor-contacts.js'
 import {fanMotion} from './assets/fan-motion.js'
+import {supportAim} from './support-aim.js'
 import {meteorAim} from './meteor-aim.js'
 import {heartCaption,heartDraws} from './heart-forecast.js'
 import {heartStep} from './heart-step.js'
@@ -3099,6 +3100,18 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         ctx.strokeStyle=color;ctx.lineWidth=thickness;ctx.stroke()
       }else ring(...screen(v),s*(strong?1.6:1.25),color,thickness)
     }
+    const scan=ending==null&&!gearAim&&player.hero.id===112?supportAim(game,hidden):undefined
+    if(scan){
+      ctx.save()
+      ctx.setLineDash([6,5])
+      ring(...screen(scan.center),s*scan.radius,'#9ffff7',1.5)
+      ctx.restore()
+      for(const v of scan.pool){
+        if(v.hero)markHero(v,false)
+        else ring(...screen(v),s*.85,'#a3ffb7',1.5)
+      }
+      for(const {target,p,inside} of scan.trails)markStride(target,p,inside)
+    }
     if(brand?.miss)markStride(brand.miss.target,brand.miss.p,false)
     if(brand)for(const {target,p} of brand.path)markStride(target,p,true)
     if(advance?.target&&game.input.dashPath.point)markStride(advance.target,game.input.dashPath.point,true)
@@ -4282,7 +4295,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       whirlFlash:flashPoint?rotations?.description:undefined,
       brandHint:brand?.description,strikeGuide:strikeTimer??strikeGuide,dashHint:ram?.description??tempest?.description??advance?.description,
       vaultHint:vaultHit?.label?vaultHit.label+' · '+vaultHit.hint:vaultHit?.hint,
-      stormHint,nextSearch:nextSearch?.hint,heartHint,echoHint:echo?.hint,shotHint:longShot?.forecast?shotCaption(longShot.forecast):blast?.hint??leapHit?.hint??vaultHit?.hint??heartHint?.text??stormHint??brand?.hint??iceAim?.hint??blastAim?.hint??ram?.hint??tempest?.hint??advance?.hint??whirl?.hint??magma?.hint??tremor?.hint??charge?.hint??echo?.hint}
+      searchHint:scan?.description??stormHint,nextSearch:!danger&&scan&&!scan.held?scan.hint:nextSearch?.hint,
+      heartHint,echoHint:echo?.hint,shotHint:longShot?.forecast?shotCaption(longShot.forecast):blast?.hint??leapHit?.hint??vaultHit?.hint??heartHint?.text??stormHint??(scan?.held?scan.hint:undefined)??brand?.hint??iceAim?.hint??blastAim?.hint??ram?.hint??tempest?.hint??advance?.hint??whirl?.hint??magma?.hint??tremor?.hint??charge?.hint??echo?.hint}
   }
   function dewIcon(y){
     const size=flowers?Math.max(23,s):Math.max(23,s*1.85)
