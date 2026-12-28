@@ -361,3 +361,105 @@ test('Flash checks the landing separately from a moving Starburn contact',()=>{
   step(18)
   assert.equal(h.shield,shield)
 })
+
+function recastScene(mode){
+  const scene=starScene(0,4)
+  const {g,h,u,step}=scene
+  h.hp=h.max=40000
+  h.indomitable=7
+  const start=mode==='spin'?20:39
+  step(start)
+  assert.ok(g.cast(u,2,east))
+  const outward={x:mode==='spin'?-1:1,y:0}
+  return {...scene,at:t=>Math.round(t*30)-start,outward}
+}
+
+for(const [mode,name,strike,first,count] of [['spin','Spin',8,9,14],['sweep','Sweep',6,6,15]]){
+  test(name+' forecasts a single weapon contact, then every remaining burn on its own tick',()=>{
+    const {g,h,step,warning,at}=recastScene(mode)
+    const ticks=Array.from({length:count},(_,i)=>first+6*i)
+    const hits=warning().hits
+    assert.equal(hits[0].path.name,name)
+    assert.equal(at(shroudThreat(g,h).at),strike)
+    assert.deepEqual(hits.map(hit=>at(hit.at)),[strike,...ticks])
+    const projected=incomingFire(g,h).damage,before=h.taken
+    step(strike)
+    assert.ok(!shroudThreat(g,h))
+    const left=warning().hits
+    assert.ok(left.every(hit=>hit.path.name==='Burn'))
+    assert.deepEqual(left.map(hit=>at(hit.at)),ticks.filter(n=>n>strike))
+    step(27-strike)
+    assert.ok(Math.abs(h.taken-before-projected)<1e-6)
+    step(ticks.at(-1)-28)
+    assert.equal(warning().hits.length,1)
+    step()
+    assert.ok(!warning()&&!incomingHits(g,h))
+  })
+
+  test(name+' resolves a late entry before a same-tick burn and never spends Shroud on fire alone',()=>{
+    const {g,h,u,step,warning,at}=recastScene(mode)
+    const initial=h.x,entry=mode==='spin'?9:12
+    h.x=u.x+6
+    step(entry-1)
+    assert.ok(!warning())
+    h.x=initial
+    assert.deepEqual(incomingHits(g,h).slice(0,2).map(hit=>[at(hit.at),hit.spell]),[[entry,true],[entry,false]])
+    assert.ok(g.cast(h,0))
+    assert.equal(at(warning().hits[0].at),entry+6)
+    step()
+    assert.ok(!h.shroud&&h.shield>0)
+    const shield=h.shield
+    step(5)
+    assert.equal(h.shield,shield)
+    step()
+    assert.ok(h.shield<shield)
+    const other=recastScene(mode)
+    other.step(strike)
+    assert.ok(other.g.cast(other.h,0))
+    const damage=other.h.taken
+    other.step(6)
+    assert.ok(other.h.shroud>other.g.time&&other.h.taken>damage)
+  })
+
+  test(name+' keeps the fire fixed, updates on steering and tests Flash independently',()=>{
+    const {g,h,u,step,warning,at,outward}=recastScene(mode)
+    h.x=u.x+outward.x*(mode==='spin'?3.51:5.51)
+    assert.ok(!warning())
+    g.input.move={x:-outward.x,y:0}
+    assert.ok(warning().entering)
+    assert.equal(at(shroudThreat(g,h).at),strike)
+    assert.equal(flashThreat(g,flashLanding(h,outward)).label,'Clears '+name)
+    h.x-=outward.x*.1
+    g.input.move=outward
+    assert.equal(warning().clearing.path.name,name)
+    assert.ok(!incomingHits(g,h)&&!shroudThreat(g,h))
+    const before=h.taken
+    step(mode==='spin'?13:17)
+    assert.equal(h.taken,before)
+    g.input.move={x:0,y:0}
+    h.x=u.x+outward.x*2
+    u.x+=10
+    assert.ok(warning().hits.every(hit=>hit.path.burn))
+    u.life++
+    assert.ok(!warning()&&!incomingHits(g,h))
+  })
+}
+
+test('Sweep respects both sector edges, hides its windup and leaves visible fire after Ying hides',()=>{
+  const {g,h,u,step,warning}=recastScene('sweep')
+  for(const sign of [-1,1]){
+    h.x=u.x+2
+    h.y=u.y+sign*2*Math.sqrt(3)
+    assert.equal(warning().hits.length,16)
+    h.y+=sign*.001
+    assert.ok(!warning())
+  }
+  h.x=u.x+4
+  h.y=u.y
+  u.hiddenUntil=10
+  u.revealed=0
+  assert.ok(!warning()&&!incomingHits(g,h))
+  step(6)
+  assert.equal(warning().hits.length,14)
+  assert.ok(incomingHits(g,h).every(hit=>hit.magic&&!hit.spell))
+})

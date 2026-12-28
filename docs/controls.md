@@ -804,6 +804,8 @@ The same setting warns you when you stand in a visible enemy Angela’s beam. Th
 
 When Ying casts **Starburn**, the warning follows the next hit. **Starburn** marks the outward launch, **Stab ×4** counts the strikes left at the tip, and **Return** marks the second launch. A single Shroud can block the opening and still leave you exposed to all four stabs. A Spin cancels the return.
 
+**Spin** leaves a 3.5-unit circle at the end of the dash. **Sweep** leaves a 120° arc with 5.5 units of reach. The outline stays where Ying cast the skill. **Burn ×4** means four more fire pulses will hit on your current path. Each pulse deals magic damage. Shroud blocks the weapon strike and briefly protects you from fire, but fire alone won’t trigger it.
+
 **Entering** means stopping now avoids Starburn, but your current path crosses it. **Moving clear** means you’ll avoid the remaining hits if you keep walking. The countdown accounts for time in the air and the shorter launch with Resistance Boots. Try the [Starburn drill](setup.md#enemy-cast) in Step mode to see when you can block again.
 
 When a visible enemy releases **Burst Ram**, **Thunderblaze** or **Cloudchaser** toward you, the red outline shows where the dash can still hit. Amber marks the area at the instant of contact if you stay put. Follow the teal chevrons to walk clear, or aim Flash to check the landing. Watch for Cloudchaser’s wider slash even after Ying stops moving. Once the dash hits or you block it, that cast cannot hit you again.

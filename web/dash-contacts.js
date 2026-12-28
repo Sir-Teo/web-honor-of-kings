@@ -137,12 +137,47 @@ function gaoPath(g,p,h,landed){
     requiresContact:true,name:u.hero.skills[2][0]}
 }
 
-export const queuedDashHero=id=>id===129||id===153||id===193
+export const queuedDashHero=id=>id===129||id===153||id===193||id===538
+
+function spearFirePath(g,{u,life,at,fn},h,source,walk){
+  const burn=!!fn.spearBurn
+  if(u.team===h.team||!u.hp||u.retired||life!==u.life||!burn&&source.seen.has(h))return
+  // Before ignition only the visible caster gives away the aim. Once
+  // lit, the fire stays visible at either endpoint even if Ying leaves.
+  if(source.lit){
+    if(!inSight(g,source.origin,h.team,h)&&!inSight(g,source.end,h.team,h))return
+  }else if(g.concealed(u,h.team)||!inSight(g,u,h.team,h))return
+  const {origin,v,radius,cos}=source,frames=[]
+  for(let n=Math.max(1,Math.ceil((at-g.time)*tickRate-1e-8));;n++){
+    const tick=advanceTime(g.time,n/tickRate)
+    if(!burn&&tick+1e-8>=source.until)break
+    frames.push({n,at:tick,origin,v,radius,cos,point:u})
+    if(burn)break
+  }
+  if(!frames.length)return
+  const path={u,source,slot:2,frames,power:burn?source.burn:source.power,magic:burn,
+    burn,name:burn?'Burn':source.circle?'Spin':'Sweep'}
+  if(walk){
+    path.tracked=true
+    path.contact=dashContact(path,h,walk)
+  }
+  return path
+}
 
 // These contacts run in the combat queue, including the delay between
 // landing and striking. A second skill can start before the last scan.
-export function queuedDashPath(g,job,h){
+export function queuedDashPaths(g,h,include,position){
+  let walk=position
+  for(const job of g.queue){
+    if(job.fn.field?.kind==='spearFire')walk??=defenseMotion(g,h)
+    const path=queuedDashPath(g,job,h,walk)
+    if(path)include(path)
+  }
+}
+
+function queuedDashPath(g,job,h,walk){
   const source=job.fn.field
+  if(source?.kind==='spearFire')return spearFirePath(g,job,h,source,walk)
   if(source?.kind==='tempest')return tempestPathWarning(g,job,h,source)
   if(source?.kind==='gao')return gaoPath(g,source.strike,h,true)
   if(source?.kind==='split'||source?.kind==='shadow')return splitPath(g,job,h,source)

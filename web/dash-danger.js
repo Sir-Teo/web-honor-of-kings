@@ -1,4 +1,4 @@
-import {dashPath,starPaths,dashContact,queuedDashPath,queuedDashHero} from './dash-contacts.js'
+import {dashPath,starPaths,dashContact,queuedDashPaths,queuedDashHero} from './dash-contacts.js'
 import {coversStrike} from './strike-shapes.js'
 import {walkLocked,walkStep,unsafeWalk} from './ground-danger.js'
 import {clearLine} from './nav.js'
@@ -18,7 +18,7 @@ function incoming(g,h,dt){
     include(dashPath(g,u,h))
     if(u.star)starPaths(g,u,h,include)
   }
-  if(queued)for(const job of g.queue)include(queuedDashPath(g,job,h))
+  if(queued)queuedDashPaths(g,h,include)
   return paths
 }
 
@@ -35,12 +35,13 @@ function impacts(h,paths,point,track=false){
   const order=path=>path.star?-1:path.melee?3:path.slot
   return hits.sort((a,b)=>a.at-b.at||order(a.path)-order(b.path)).filter(({path,at})=>{
     if(guard>at)return false
-    if(!path.melee&&shroud>at){
+    if(!path.burn&&!path.melee&&shroud>at){
       shroud=0;guard=shroudGuardEnd(at)
       return false
     }
     // Physical immunity alone does not prevent a launch or a slow.
-    return path.pure||path.magic||!(h.immune>at&&(path.source.kind==='advance'||path.star&&!path.stun||h.indomitable>at))
+    if(path.pure||path.magic||!(h.immune>at))return true
+    return !(h.indomitable>at||path.source.kind==='advance'||path.source.kind==='spearFire'||path.star&&!path.stun)
   })
 }
 
@@ -96,8 +97,8 @@ export function dashDanger(g,h,dt,flashPoint){
   // a separate landing check and never inherits the walking projection.
   if(dt==null&&!flashPoint&&paths.some(p=>p.tracked)){
     const stopped=impacts(h,paths,h)
-    if(!hits.length&&stopped[0]?.path.star)return {hits,clearing:stopped[0]}
-    if(hits[0]?.path.star&&!stopped.length)return {hits,entering:true}
+    if(!hits.length&&stopped[0]?.path.tracked)return {hits,clearing:stopped[0]}
+    if(hits[0]?.path.tracked&&!stopped.length)return {hits,entering:true}
   }
   // Outline a hazard at the landing even if we are currently safe.
   // Flash has its own caption and replaces the walking arrow.
@@ -173,7 +174,13 @@ export function drawDashWarning(ctx,screen,s,aspect,{path,frame}){
     ctx.translate(...screen(frame.origin))
     ctx.scale(s,s*aspect)
     ctx.beginPath()
-    ctx.arc(0,0,frame.radius,0,2*Math.PI)
+    if(frame.cos>-1){
+      const half=Math.acos(frame.cos)
+      ctx.rotate(Math.atan2(frame.v.y,frame.v.x))
+      ctx.moveTo(0,0)
+      ctx.arc(0,0,frame.radius,-half,half)
+      ctx.closePath()
+    }else ctx.arc(0,0,frame.radius,0,2*Math.PI)
     ctx.fillStyle='#ff704033'
     ctx.fill()
     ctx.strokeStyle='#ff8679'

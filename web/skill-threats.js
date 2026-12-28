@@ -1,7 +1,7 @@
 // Trace only visible attacks. Reuse the collision sweeps used
 // by the match and renderer, never their hit callbacks or random choices.
 import {excaliburThreats,sealThreats} from './excalibur-danger.js'
-import {dashPath,starPaths,dashContact,queuedDashPath,queuedDashHero} from './dash-contacts.js'
+import {dashPath,starPaths,dashContact,queuedDashPaths,queuedDashHero} from './dash-contacts.js'
 import {tempestPower} from './tempest-contacts.js'
 import {threateningPulses,pulseAt,beamHits} from './beam.js'
 import {dist} from './kits.js'
@@ -134,17 +134,18 @@ export function skillThreats(g,h,add,groundAt){
   // Cleave enqueues a basic hit. Skills such as Outburst can trigger
   // Shroud on the same tick before the match resolves those shots.
   let cleaves
-  if(hasQueuedDash)for(const job of g.queue){
-    const path=queuedDashPath(g,job,h)
-    const frame=path&&dashContact(path,h)
-    if(!frame)continue
+  if(hasQueuedDash)queuedDashPaths(g,h,path=>{
+    const frame=path.tracked?path.contact:dashContact(path,h)
+    if(!frame)return
     const {u,source,slot,power,pure,requiresContact}=path
-    if(source.kind==='tempest'){
+    if(source.kind==='spearFire'){
+      if(frame.at<=t+horizon+1e-8)add({at:frame.at,u,source,slot,power,magic:path.burn,spell:!path.burn})
+    }else if(source.kind==='tempest'){
       add({at:frame.at,u,source,slot,power:tempestPower(g,u,h,source,frame),stun:source.launch,
         requiresContact,spell:true,attackPoint:frame.point})
     }else if(path.melee)(cleaves??=[]).push({at:frame.at,u,source,power,melee:true,requiresContact,attackPoint:frame.point})
     else add({at:frame.at,u,source,slot,power,pure,requiresContact,shadow:path.shadow,grantsFury:pure,spell:true,attackPoint:frame.point})
-  }
+  },groundAt)
   // Angela's queued pulses precede projectile flight. Project the
   // current facing only, with a fresh check after every turn or Stop.
   if(hasBeam)for(let i=0;i<heroes.length;i++){

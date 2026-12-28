@@ -158,6 +158,7 @@ function windowHit(g,u,at,active,targets,hit,target,seen=new Set()){
     if(g.time+1e-8<end)g.later(u,0,check)
   }
   g.later(u,at,check)
+  return check
 }
 
 export function castYing(g,u,i,{start,v,hit,repeat}){
@@ -243,16 +244,24 @@ function roaringSun(g,u,start,v,hit,main,rank,bonus){
   const end=circle?start:ahead(start,v,radius)
   const targets=()=>g.enemies(u,radius+1e-8,start).filter(e=>circle||coversStrike(sweepArea,start,v,e))
   g.later(u,cast.hit,()=>spear(g,circle?'spin':'cut',start,end,.3,radius))
-  windowHit(g,u,cast.hit,cast.active,targets,e=>hit(e,0,0,0,false,circle?main*2/3:main))
+  const power=circle?main*2/3:main
+  const field={kind:'spearFire',origin:start,end,v,circle,radius,cos:circle?-1:sweepArea.cos,
+    power,burn:burnDamage(rank,bonus),until:t+cast.hit+cast.active,seen:new Set()}
+  const check=windowHit(g,u,cast.hit,cast.active,targets,e=>hit(e,0,0,0,false,power),null,field.seen)
+  check.field=field
   const light=()=>{
+    field.lit=true
     const fire=spear(g,'burn',start,end,cast.duration,radius)
     Object.assign(fire,{owner:u,life:u.life,start:t+cast.launch,fan:!circle})
   }
   if(cast.launch)g.later(u,cast.launch,light)
   else light()
-  for(const at of cast.burns)g.later(u,at,()=>{
+  function burn(){
     for(const e of targets()){
-      if(!building(e))g.hurt(u,e,burnDamage(rank,bonus),true,false,false,'Spear burn')
+      if(!building(e))g.hurt(u,e,field.burn,true,false,false,'Spear burn')
     }
-  })
+  }
+  burn.field=field
+  burn.spearBurn=true
+  for(const at of cast.burns)g.later(u,at,burn)
 }

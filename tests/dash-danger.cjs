@@ -4,7 +4,7 @@ const skillGesture=require('./skill-gesture.cjs')
 const webgl=process.env.WEBGL==='1'
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
-async function check(browser,width,height,id,slot=id===538?1:0){
+async function check(browser,width,height,id,slot=id===538?1:0,ending){
   const touch=width<1000,canvas=!webgl,sling=id===153&&slot===1
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
@@ -22,7 +22,7 @@ async function check(browser,width,height,id,slot=id===538?1:0){
     const c=CanvasRenderingContext2D.prototype,{fillText,drawImage}=c
     window.guides=[]
     c.fillText=function(label,...args){
-      if(/^(Starburn|Return|Stab(?: ×\d+)?|Thunderblaze|Cloudchaser|Burst Ram|Leap of Fury|Outburst|Strike) · /.test(label))guides.push(label)
+      if(/^(Starburn|Return|Spin|Sweep|(?:Burn|Stab)(?: ×\d+)?|Thunderblaze|Cloudchaser|Burst Ram|Leap of Fury|Outburst|Strike) · /.test(label))guides.push(label)
       return fillText.call(this,label,...args)
     }
     c.drawImage=function(img,...args){
@@ -53,6 +53,7 @@ async function check(browser,width,height,id,slot=id===538?1:0){
     if(process.env.CAPTURE)await p.screenshot({path:'.work/strike-practice-'+width+'.png'})
     await press('.castOptions [aria-keyshortcuts=A]')
   }
+  if(ending)await press('.castTiming [value='+ending+']')
   await press('.castMenu .gold')
   await p.waitForSelector('#training.casting')
   const step=n=>p.evaluate(async n=>{
@@ -95,6 +96,32 @@ async function check(browser,width,height,id,slot=id===538?1:0){
   if(id===538&&slot===2){
     const capture=async name=>{
       if(process.env.CAPTURE)await p.screenshot({path:'.work/starburn-'+name+'-'+width+'.png'})
+    }
+    if(ending){
+      const spin=ending==='spin'
+      if(!spin){
+        // Walk just inside Sweep range before the enemy aims.
+        const stick=await skillGesture(p,p.locator('#stick'),touch)
+        await stick.down()
+        await stick.move(38,-38)
+        await step(5)
+        await stick.up()
+      }
+      const labels=async n=>(await step(n)).filter(s=>s!=='exit')
+      assert.deepEqual(await labels(spin?50:64),[spin?'Spin · 0.3s':'Sweep · 0.20s'])
+      await capture(ending)
+      assert.deepEqual(await labels(spin?7:5),[(spin?'Spin':'Sweep')+' · 0.03s'])
+      if(spin)assert.match(await prompt(),/Block Starburn in 0\.03s/)
+      assert.deepEqual(await labels(1),[spin?'Burn ×14 · 0.03s':'Burn ×14 · 0.20s'])
+      assert.ok(!(await prompt())?.includes('Block Starburn'))
+      await capture(ending+'-burn')
+      assert.deepEqual(await labels(spin?1:6),['Burn ×13 · 0.20s'])
+      assert.deepEqual(await labels(77),['Burn · 0.03s'])
+      assert.deepEqual(await labels(1),[])
+      assert.deepEqual(errors,[])
+      console.log(width+' × '+height,ending,'and remaining burns')
+      await p.close()
+      return
     }
     assert.deepEqual(await step(29),[])
     assert.deepEqual(await step(1),['Starburn · 0.5s'])
@@ -176,6 +203,8 @@ async function check(browser,width,height,id,slot=id===538?1:0){
 ;(async()=>{
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
+    await check(browser,568,320,538,2,'spin')
+    await check(browser,390,844,538,2,'sweep')
     await check(browser,webgl?844:568,webgl?390:320,538,2)
     if(!webgl)await check(browser,320,568,538,2)
     await check(browser,390,844,538,2)
