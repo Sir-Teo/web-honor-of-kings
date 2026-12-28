@@ -8,7 +8,7 @@ import {matchSecond,impactTime,advanceTime,tickRate} from './match-clock.js'
 import {laneContacts} from './lane-impact.js'
 import {tapPosition} from './attack-reach.js'
 import {homingWait} from './projectiles.js'
-import {nimbusPoint} from './wukong.js'
+import {homingArrival} from './homing-arrival.js'
 import {speedToward} from './movement.js'
 import {firstRespawn} from './ace.js'
 import {dist} from './kits.js'
@@ -309,28 +309,6 @@ export function defenseLight(d,t,emitter=false){
   return left>0&&left<.32?1-left/.32:0
 }
 
-// A released bolt follows its target even if its source changes focus or falls.
-// Chase the pre-movement pose on each tick, then finish the remaining
-// straight flight to the fountain. Never advance the live bolt or rider.
-export function defenseArrival(s,t){
-  const u=s.v
-  if(!u.nimbus||!Number.isFinite(u.recall)||!(s.speed>0))return impactTime(t,homingWait(s,t))
-  const p={x:u.x,y:u.y},dt=1/tickRate
-  let {x,y}=s
-  for(let i=1;;i++){
-    const at=advanceTime(t,i*dt)
-    if(!(s.flyAt>at+1e-8)){
-      const step=s.speed*(s.flyAt>at-dt?Math.max(0,at-s.flyAt):dt)
-      const dx=p.x-x,dy=p.y-y,d=Math.hypot(dx,dy)
-      if(d<=step+(s.hitRadius||0)+1e-8)return at
-      x+=dx/d*step
-      y+=dy/d*step
-    }
-    if(at>=u.recall)return impactTime(at,homingWait({x,y,speed:s.speed,flyAt:s.flyAt,hitRadius:s.hitRadius},at,u.spawn))
-    nimbusPoint(u,at,p)
-  }
-}
-
 // Keep every shot on the first impact tick in registration order so the
 // damage preview can spend one shared set of shields.
 export function defenseFlight(shots,player,t,first){
@@ -343,7 +321,7 @@ export function defenseFlight(shots,player,t,first){
     count++
     kind??=source
     if(t==null||!(s.speed>0))continue
-    const hit=defenseArrival(s,t)
+    const hit=homingArrival(s,t)
     if(!Number.isFinite(hit))continue
     if(at==null||hit<at){
       at=hit;kind=source

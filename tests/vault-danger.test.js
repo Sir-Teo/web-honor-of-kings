@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
+import {rideNimbus} from '../web/wukong.js'
 import {vaultWarning} from '../web/vault-danger.js'
 import {incomingHits,utilityThreats} from '../web/team-aid.js'
 import {shroudThreat,windsThreat} from '../web/defensive-skills.js'
@@ -185,5 +186,28 @@ test('warnings respect sight, recall, hero life, control settings and practice g
     h.life++
     assert.ok(!vaultWarning(g)&&!flashThreat(g,point)&&!incomingHits(g,h))
     h.life--
+  }
+})
+
+test('Vault bolts track the pre-movement pose and can expire behind the cloud',()=>{
+  for(const [age,count] of [[0,6],[.1,4],[.5,1],[.65,0]]){
+    const {g,h,step}=scene(5)
+    step(12)
+    h.stun=0
+    h.recall=g.time+5
+    rideNimbus(h,g.time-age)
+    // Isolate the full route. Damage from the first bolt would otherwise
+    // interrupt the ride and change the path of every later one.
+    const landed=[],frames=[]
+    g.landShot=s=>{if(s.yuBolt)landed.push(g.time)}
+    while(g.time<4){
+      if(g.time<=.8)frames.push([vaultWarning(g),landed.length])
+      step()
+    }
+    assert.equal(landed.length,count)
+    for(const [warning,n] of frames){
+      assert.equal(warning?.at,landed[n])
+      assert.equal(warning?.count??0,count-n)
+    }
   }
 })

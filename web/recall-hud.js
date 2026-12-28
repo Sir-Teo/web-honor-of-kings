@@ -1,5 +1,6 @@
 import {utilityThreats} from './team-aid.js'
 import {tenthsLeft} from './match-clock.js'
+import {recallTick} from './wukong.js'
 import {recallProgress} from './recall.js'
 
 // Shots resolve before the fountain return on a tied tick. A damage
@@ -7,12 +8,11 @@ import {recallProgress} from './recall.js'
 // and a spell block, on the other hand, can prevent contact entirely.
 export function recallThreat(g){
   const p=g.player
-  if(g.botPlayer||!p.recall||p.nimbus||g.settings.shotWarnings===false)return
-  return utilityThreats(g,p,p.recall)?.recall
+  if(g.botPlayer||!p.recall||g.settings.shotWarnings===false)return
+  return utilityThreats(g,p,recallTick(p,g.time))?.recall
 }
 
 // Use the same simulation time as the button and overhead channel ring.
-// A moving return flight doesn't share the stationary impact prediction.
 export function recallReadout(g,channel){
   const p=g.player,t=g.time
   if(!p.hp)return

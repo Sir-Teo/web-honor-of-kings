@@ -135,6 +135,27 @@ async function run(){
         await check('Tower shot incoming')
         assert.ok(!await p.evaluate(()=>labels.some(l=>/^Tower · Next/.test(l))))
         await capture('nimbus')
+        // A slower arrow from behind won't interrupt this ride. An
+        // arrow from ahead reaches the rider in five simulation ticks.
+        await p.evaluate(()=>{
+          const u=g.player,e=g.heroes[5],r=Math.hypot(u.x-u.spawn.x,u.y-u.spawn.y)
+          g.shots.length=0
+          tower.stun=g.time+10
+          window.arrow=gap=>{
+            const x=u.x+(u.spawn.x-u.x)*gap/r,y=u.y+(u.spawn.y-u.y)*gap/r
+            Object.assign(e,{x,y,revealed:g.time+5})
+            g.shots[0]={u:e,v:u,life:u.life,x,y,handX:x,speed:18,hitRadius:.3,damage:100}
+          }
+          arrow(-6)
+        })
+        const flight=p.locator('#status>span[data-recall]')
+        await p.waitForFunction(()=>document.querySelector('#status>span[data-recall="active"]')?.textContent.startsWith('Nimbus Cloud'))
+        await p.evaluate(()=>arrow(6))
+        await p.waitForFunction(()=>document.querySelector('#status>span[data-recall="danger"]')?.textContent.endsWith('Hit in 0.2s'))
+        await capture('flight')
+        await p.evaluate(()=>step(5))
+        await p.waitForFunction(()=>document.querySelector('#status>span[data-recall="broken"]')?.textContent==='Flight interrupted · Hit')
+        assert.ok(await flight.isVisible())
       }
       assert.deepEqual(errors,[])
       console.log(width,height,'damage, protection, impact, stats, camera pan, next shot, settings and return passed')

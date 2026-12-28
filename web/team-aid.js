@@ -1,4 +1,4 @@
-import {homingWait} from './projectiles.js'
+import {homingArrival} from './homing-arrival.js'
 import {iceArmorGrant,iceArmorDuration,iceArmorCooldown,slingMark,slingBurst} from './contact-control.js'
 import {canUseCommon,commonSkills,frozenBonus,healAmount} from './common.js'
 import {curtainReady} from './weapons.js'
@@ -11,7 +11,7 @@ import {motionBlocksSkill} from './skill-buffer.js'
 import {fluxCovers,fluxRate} from './sun-bin.js'
 import {lanes} from './lane-routes.js'
 import {adjustedDamage} from './strikes.js'
-import {defenseArrival,towerPenalty} from './structures.js'
+import {towerPenalty} from './structures.js'
 import {iceCapacity,chill} from './zhaojun.js'
 import {earthShield} from './wuyan.js'
 import {armorBlock} from './kaizer.js'
@@ -41,7 +41,7 @@ import {rocketBonus,slowOrdnance} from './luban.js'
 
 // Resolve the committed hits in match order, including simultaneous volleys.
 // Nothing here advances a cooldown, consumes a shield or rolls an item proc.
-export function incomingHits(g,h,includeWave=false){
+export function incomingHits(g,h,includeWave=false,homingOnly=false){
   const t=g.time
   let hits
   function add(hit){
@@ -51,17 +51,20 @@ export function incomingHits(g,h,includeWave=false){
   // The attached dagger resolves before the dash on its expiry tick.
   // It needs no new target lock and does not consume a spell block.
   const mark=h.dagger
-  if(mark?.base>0&&!mark.owner.retired&&mark.until<=t+horizon+1e-8&&
-     !g.concealed(mark.owner,h.team)){
-    const at=impactTime(t,mark.until-t)
-    if(!(h.invulnerable>at||h.immune>at))
-      hits=[{at,u:mark.owner,slot:1,power:mark.base,source:mark,dagger:mark,requiresContact:true}]
+  if(!homingOnly){
+    if(mark?.base>0&&!mark.owner.retired&&mark.until<=t+horizon+1e-8&&
+       !g.concealed(mark.owner,h.team)){
+      const at=impactTime(t,mark.until-t)
+      if(!(h.invulnerable>at||h.immune>at))
+        hits=[{at,u:mark.owner,slot:1,power:mark.base,source:mark,dagger:mark,requiresContact:true}]
+    }
+    if(g.warnings.length||g.pulseFields.length)equipmentThreats(g,h,add)
+    pendingMelee(g,h,add)
+    skillThreats(g,h,add)
   }
-  if(g.warnings.length||g.pulseFields.length)equipmentThreats(g,h,add)
-  pendingMelee(g,h,add)
-  skillThreats(g,h,add)
   for(const s of g.shots){
     const u=s.u
+    if(homingOnly&&(s.meleeAt!=null||s.v!==h))continue
     if(s.meleeAt!=null){swingThreat(g,h,s,add);continue}
     if(s.v!==h&&!(s.thunder&&s.legacy))continue
     if(s.yuBolt&&h.untargetableUntil>impactTime(t,0))continue
@@ -74,7 +77,7 @@ export function incomingHits(g,h,includeWave=false){
       if(!wave&&(!u.hero||s.handX==null&&!s.yuBolt))continue
       if(g.concealed(u,h.team)||!inSight(g,s,h.team,h))continue
     }
-    const at=structure||u.kind==='fountain'?defenseArrival(s,t):impactTime(t,homingWait(s,t))
+    const at=homingArrival(s,t)
     if(s.expires<at-1e-8)continue
     if(s.v!==h){
       const arc=echoThreat(g,h,s,at)
@@ -114,7 +117,10 @@ export function incomingHits(g,h,includeWave=false){
 // alone, but even a fully shielded damaging hit ends its remaining pulses.
 export function utilityThreats(g,p,until=Infinity){
   if(!p.hp||g.winner!==null||g.replay||p.teleportGuards||g.practice?.guard.has(p))return
-  const hits=incomingHits(g,p,true)?.filter(hit=>hit.at<=until+1e-8)
+  // The flight caption can rely on committed homing paths. A melee
+  // range or ground check at the boarding point can be stale by impact.
+  if(p.nimbus&&!g.shots.some(s=>s.v===p&&!s.done))return
+  const hits=incomingHits(g,p,true,!!p.nimbus)?.filter(hit=>hit.at<=until+1e-8)
   if(!hits?.length)return
   let recall
   for(const {hit,blocked} of projectIncoming(g,p,hits)){

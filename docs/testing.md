@@ -144,7 +144,7 @@ For an existing Chromium installation, set `CHROME_EXECUTABLE_PATH` to the brows
 | Tower and crystal geometry, visible power changes and targeting | `node --test tests/structure-light.test.js`, `node tests/structure-light.cjs` |
 | Bot escapes around walls, between overlapping firing circles and behind the crystal | `node --test tests/tower-escape.test.js` |
 | Movement skills entering or crossing enemy range, terrain collisions, returns and vaults | `node --test tests/movement-danger.test.js` and `node tests/tower-danger.cjs` |
-| Tower and crystal deadlines, Nimbus crossings and bolt arrivals, last-minion cover, overlapping firing circles and Flash landings | `node --test tests/tower-danger.test.js tests/defense-alert.test.js`, `node tests/tower-danger.cjs`, `node tests/defense-alert.cjs` |
+| Tower and crystal deadlines, Nimbus crossings, flight interruptions and bolt arrivals, last-minion cover, overlapping firing circles and Flash landings | `node --test tests/tower-danger.test.js tests/defense-alert.test.js`, `node tests/tower-danger.cjs`, `node tests/defense-alert.cjs`, `WEBGL=1 node tests/defense-alert.cjs`, `node tests/recall-warning.cjs` |
 | Tower warnings, simultaneous Disrupt timers and camp reset labels | `node tests/tower-aim.cjs`, `node tests/disrupt.cjs`, `node tests/jungle-hud.cjs` |
 | Death recaps, shield absorption, immunity and Tempest Dragon objectives | `node --test tests/recap.test.js`, `node tests/recap.cjs`, `node tests/recap-replay.cjs`, `node tests/storm.cjs` |
 
@@ -344,7 +344,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Millennium Echo bolt priority, safe landing, moving targets, shield timing and visible threats | `node --test tests/echo-guide.test.js tests/skill-threats.test.js`, `node tests/resolve-queue.cjs`, `WEBGL=1 node tests/resolve-queue.cjs` |
 | Devara’s free casts, the Legacy transition, chained dash landings and tower warnings | `node --test tests/resolve-queue.test.js tests/movement-danger.test.js`, `node tests/resolve-queue.cjs`, `WEBGL=1 node tests/resolve-queue.cjs` |
 | Vaulting Shot contact, bolt tiers, target protection and Practice damage totals | `node --test tests/vault-aim.test.js`, `node tests/vault-aim.cjs`, `WEBGL=1 node tests/vault-aim.cjs` |
-| Vaulting Shot defense, Flash tracking, Shroud timing and remaining bolts | `node --test tests/vault-danger.test.js`, `node tests/vault-danger.cjs`, `WEBGL=1 node tests/vault-danger.cjs` |
+| Vaulting Shot defense, Flash tracking, Shroud timing and bolts expiring behind Nimbus Cloud | `node --test tests/vault-danger.test.js`, `node tests/vault-danger.cjs`, `WEBGL=1 node tests/vault-danger.cjs` |
 | Arthur and Dian Wei leap targets, landing paths, moving hits and misses, queue timing and Practice damage totals | `node --test tests/leap-preview.test.js tests/camera.test.js`, `node tests/leap-preview.cjs`, `WEBGL=1 node tests/leap-preview.cjs` |
 | Divine Judgment after Thunderblaze, crossing units, both blast times, skill camera and projected HP against the Practice damage report | `node --test tests/judgment-lead.test.js tests/camera.test.js`, `node tests/judgment-lead.cjs`, `WEBGL=1 node tests/judgment-lead.cjs` |
 | Burning Sun Arrow and Shark Cannon against moving targets, splash, Smart Flash, windup and earlier Air Support shells | `node --test tests/global-lead.test.js`, `node tests/global-lead.cjs`, `COMBO=1 node tests/global-lead.cjs` |

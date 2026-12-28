@@ -88,7 +88,7 @@ The six detached texture streams are visual matches. Billboard orientation, rand
 
 With **Incoming shot warnings** enabled, an orange **!** on a ready Recall or Recovery button warns of a predicted interruption in the next 0.9 seconds. This includes visible minion shots that have already launched. The warning leaves the choice to you. Bots and the beginner guide also wait for the danger to pass before using or recommending the action, even if you hide the marker.
 
-Recall shows the remaining time in tenths of a second. With **Incoming shot warnings** on, **Hit in** shows the first visible attack the combat forecast expects to interrupt a stationary Recall within 0.9 seconds. The forecast assumes you stay put. It skips the moving return flight. A hit on the last tick interrupts Recall, even if a shield absorbs all the damage. Immunity or a spell block can prevent contact.
+Recall shows the remaining time in tenths of a second. With **Incoming shot warnings** on, **Hit in** shows the first visible attack the combat forecast expects to interrupt a stationary Recall within 0.9 seconds. On **Nimbus Cloud**, the timer follows your flight and warns only about committed homing shots that can catch you by the landing tick. A bolt can still follow you home after landing. A hit on the last tick interrupts Recall, even if a shield absorbs all the damage. Immunity or a spell block can prevent contact.
 
 If a hit, stun or silence stops Recall, a brief message identifies the reason. Moving or canceling manually ends Recall quietly. If you press Cancel and the channel ends before you lift, releasing the button leaves you free to move.
 

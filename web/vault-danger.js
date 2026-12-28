@@ -1,9 +1,20 @@
 import {inSight} from './vision.js'
 import {targetable} from './targeting.js'
 import {vaultBolt} from './consort-yu.js'
-import {vaultContact,vaultTracks} from './yu-timing.js'
-import {impactTime} from './match-clock.js'
-import {homingWait} from './projectiles.js'
+import {vaultContact,vaultTracks,vaultFlights} from './yu-timing.js'
+import {homingArrival} from './homing-arrival.js'
+import {advanceTime,impactTime,tickRate} from './match-clock.js'
+import {nimbusPoint} from './wukong.js'
+
+// Vault checks its leash and spawns each bolt before the rider moves.
+function position(point,at){
+  if(!point.nimbus)return point
+  const before=advanceTime(at,-1/tickRate)
+  if(before>=point.recall)return point.spawn
+  const p={}
+  nimbusPoint(point,before,p)
+  return p
+}
 
 // Flash changes the tracked position, not what the defender can see.
 // Shroud must still see this spell in the ordered list of incoming hits.
@@ -13,18 +24,18 @@ export function vaultImpact(g,u,h,point=h){
      !targetable(h,impactTime(t,0),a.life)||!vaultTracks(a.origin,point)||
      g.concealed(u,h.team)||!inSight(g,u,h.team,h))return
   const at=impactTime(t,a.start+vaultContact-t)
+  if(!vaultTracks(a.origin,position(point,at)))return
   if(!(h.invulnerable>at))return {u,source:a,at,slot:2,spell:true,stun:true,power:0}
 }
 
 // After contact the volley no longer needs a spell hit. Show the remaining
-// count and first arrival at a stationary destination. Only released shots
+// count and first arrival along the target’s path. Only released shots
 // enter damage forecasts, since the archer can still die before firing.
 export function vaultRisk(g,h,point=h){
   const t=g.time,next=impactTime(t,0)
   let first=Infinity,count=0,contact=Infinity
   function bolt(s){
-    const wait=Math.max(0,s.release-t)+homingWait(s,t,point)
-    const at=impactTime(t,wait)
+    const at=homingArrival(s,t,point,s.release)
     if(at>s.expires+1e-8||h.immune>at||h.invulnerable>at)return
     count++
     first=Math.min(first,at)
@@ -40,8 +51,9 @@ export function vaultRisk(g,h,point=h){
     }
     if(!u.hp||u.retired||u.team===h.team||h.life!==a.life||g.concealed(u,h.team)||!inSight(g,u,h.team,h))continue
     for(let i=a.fired;i<a.bolts;i++){
-      const s=vaultBolt(a,i,point)
-      if(targetable(h,impactTime(t,s.release-t),a.life))bolt(s)
+      const release=a.start+vaultFlights[a.bolts-1][i].release
+      const at=impactTime(t,release-t)
+      if(targetable(h,at,a.life))bolt(vaultBolt(a,i,position(point,at)))
     }
   }
   for(const s of g.shots){

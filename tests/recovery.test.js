@@ -286,7 +286,7 @@ test('only an interrupted player gets a reason, and a new Recall clears it immed
   }
 })
 
-test('a moving flight has its own timer and never uses a stationary impact prediction',()=>{
+test('a bolt arriving during boarding warns even after the player switches to flight',()=>{
   const {g,p,e,step}=arena(167)
   Object.assign(e,{x:54,y:50,revealed:1})
   g.shots.push({u:e,v:p,life:p.life,x:54,y:50,handX:0,speed:20,damage:250})
@@ -294,7 +294,8 @@ test('a moving flight has its own timer and never uses a stationary impact predi
   assert.equal(recallThreat(g),.2)
   g.toggleRecall(p)
   assert.ok(p.nimbus)
-  assert.equal(recallThreat(g),undefined)
+  assert.equal(recallThreat(g),.2)
+  assert.match(recallReadout(g,'Flight').text,/Hit in 0.2s/)
   assert.ok(recallReadout(g,'Flight').progress<1e-6)
   g.hurt(e,p,5)
   assert.equal(recallReadout(g).text,'Flight interrupted · Hit')
@@ -337,4 +338,59 @@ test('utility details follow control locks, full resources and the Recall action
   assert.match(detail('recall'),/Ride Nimbus Cloud/)
   assert.ok(g.toggleRecall(p))
   assert.match(detail('recall'),/Cancel flight/)
+})
+
+test('an airborne rider sees only homing shots that can interrupt the flight',()=>{
+  for(const toward of [true,false]){
+    const {g,p,e,step}=arena(167)
+    g.toggleRecall(p)
+    g.toggleRecall(p)
+    step(21)
+    const v=toward?6:-6,d=dist(p,p.spawn)
+    const x=p.x+(p.spawn.x-p.x)*v/d,y=p.y+(p.spawn.y-p.y)*v/d
+    Object.assign(e,{x,y,revealed:10})
+    const s={u:e,v:p,life:p.life,x,y,handX:x,speed:18,hitRadius:.3,damage:250}
+    g.shots.push(s)
+    const before=JSON.stringify(p.nimbus)
+    const at=recallThreat(g)
+    assert.equal(JSON.stringify(p.nimbus),before)
+    assert.deepEqual([s.x,s.y],[x,y])
+    if(toward){
+      assert.equal(at,26/30)
+      g.settings.shotWarnings=false
+      assert.equal(recallThreat(g),undefined)
+      g.settings.shotWarnings=true
+      p.immune=at+.1
+      assert.equal(recallThreat(g),undefined)
+      p.immune=0
+      s.expires=at-.01
+      assert.equal(recallThreat(g),undefined)
+      delete s.expires
+      step(4)
+      assert.equal(recallThreat(g),at)
+      step(1)
+      assert.equal(recallReadout(g).text,'Flight interrupted · Hit')
+    }else{
+      assert.equal(at,undefined)
+      while(p.nimbus)step(1)
+      assert.equal(p.landedAt,g.time)
+      assert.ok(g.shots.includes(s))
+    }
+  }
+})
+
+test('returning between ticks allows a last projectile to hit before landing',()=>{
+  for(const late of [false,true]){
+    const {g,p,e,step}=arena(167)
+    g.toggleRecall(p)
+    g.toggleRecall(p)
+    step(Math.floor(p.recall*30))
+    assert.ok(p.recall>g.time&&p.recall<g.time+1/30)
+    Object.assign(e,{x:p.x+1,y:p.y,revealed:g.time+1})
+    g.shots.push({u:e,v:p,life:p.life,x:p.x+(late?.7:.5),y:p.y,handX:p.x,speed:18,damage:250})
+    const at=recallThreat(g)
+    step(1)
+    assert.equal(at,late?undefined:g.time)
+    assert.equal(p.landedAt===g.time,late)
+  }
 })
