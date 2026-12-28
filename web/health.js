@@ -454,19 +454,31 @@ export async function healthBars(game,reduced){
       if(u.shield>0)bar(ctx,'bl_organ_shield',x-width/2,y-3,width*Math.min(1,u.shield/u.max),3)
       return
     }
-    const k=b.compact?.k??b.heroScale??Math.max(.32,width/186),left=Math.round(x-93*k)
+    const scale=b.compact?.k??b.heroScale??Math.max(.32,width/186)
+    const start=Math.round(x-93*scale)
+    const k=b.rightLevel?.k??scale,left=b.rightLevel?.left??start
     // Include the level badge and resource strip, excluding floating labels.
     // Keep the selected HP label clear of the picker without making
     // the label itself part of the tap target.
     const labelTop=selection?Math.round(y)+(b.readout?.top??-26):undefined
-    targets.push({u,life:u.life,left:left-56*k,right:left+190*k,top:Math.round(y)-17*k,bottom:Math.round(y)+43*k,labelTop})
+    // Preserve the original tap area when the dial moves to the right.
+    targets.push({u,life:u.life,left:start-56*scale,right:b.rightLevel?left+242*k:start+190*scale,
+      top:Math.round(y)-17*scale,bottom:Math.round(y)+43*scale,labelTop})
     const {general,current,total,preview}=healthSegments(u,t,game.replay||u.team===player.team,healing?.get(u))
     const hp=186*k*u.hp/total
     const color=u===player?'green':u.team===player.team?'blue':'red'
     ctx.save()
     ctx.translate(left,Math.round(y))
     if(selection)bar(ctx,selection,-17*k,-22*k,220*k,70*k)
+    // Mirror only the backing plate. Damage, shields, resources and
+    // threshold markers continue to read from left to right.
+    if(b.rightLevel){
+      ctx.save()
+      ctx.translate(186*k,0)
+      ctx.scale(-1,1)
+    }
     bar(ctx,'Battle_bgHp',-56*k,-17*k,246*k,60*k)
+    if(b.rightLevel)ctx.restore()
     bar(ctx,'Battle_'+color+'Hp_v44',0,0,hp,16*k)
     // Only shade HP that is at risk from the next defense volley.
     // Leave the live shield pools and pending recovery separately visible.
@@ -557,7 +569,7 @@ export async function healthBars(game,reduced){
     // Center their opening on the 54px experience dial.
     const frame=protectionFrame(u,t)
     if(frame)bar(ctx,frame,-66*k,-27*k,80*k,80*k)
-    ctx.fillText(u.level,-26*k,21*k)
+    ctx.fillText(u.level,b.rightLevel?212*k:-26*k,21*k)
     const channel=game.portal.channel?.u===u?game.portal.channel:u.teleport
     const state=channel?['transmitting','Teleport']:status(u,t)
     if(!state)shown.delete(u)
@@ -764,10 +776,8 @@ function separateControls(controls,entries,width){
   }
 }
 
-// Every bar stays at a fixed height above its own hero and keeps its size.
-// Bars may overlap in a crowd, like the heroes under them. Moving one to a
-// free gap makes it read as someone else's health. The return order is the
-// paint order: allies, then enemies, then the player and the watched hero.
+// Anchor bars above their heroes before fitCombatBars handles crowds.
+// Paint allies, then enemies, then the player and the watched hero.
 export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=strip?.width??Infinity,watched=player,hud=[],attributes){
   const priority=({u,selection})=>u===watched?0:u===player?1:u.team===player.team?4:selection?2:3
   // Draw the selection over other enemies so a second tap on the same
@@ -835,8 +845,12 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     const box={x:bar.x,left:bar.x-left,right:bar.x+right,top:bar.y-top,bottom:bar.y+bottom}
     bar.bounds=box
     bar.compact=null
-    bar.plainAlly=u.team===player.team&&u!==player&&u!==watched&&!badge&&!bar.attribute&&!bar.timer&&
+    bar.rightLevel=null
+    const plain=u!==player&&u!==watched&&!badge&&!bar.attribute&&!bar.timer&&
       !bar.warningSize&&!bar.will&&!bar.meteors&&!lower&&!marked&&!protectedLevel
+    bar.plainAlly=plain&&u.team===player.team
+    bar.plainEnemy=plain&&u.team!==player.team
+    bar.primary=u===player||u===watched
     if(bar.selection&&u.team!==player.team&&!trace&&!bar.timer&&!bar.will&&!bar.warningSize)
       selected={bar,box,control}
     if(control)controls.push({bar,box,control})

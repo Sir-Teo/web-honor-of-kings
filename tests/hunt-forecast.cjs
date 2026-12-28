@@ -65,10 +65,15 @@ async function check(browser,width,height,canvas){
       const proto=CanvasRenderingContext2D.prototype,clear=proto.clearRect,fill=proto.fillText,rect=proto.fillRect,draw=proto.drawImage
       const [sx,sy]=(await fetch('assets/bars.json').then(r=>r.json())).Battle_redHp_deductionHigh
       proto.clearRect=function(...a){
-        if(this.canvas.id==='overlay'){window.labels=[];window.timers=[];window.shading=[];window.incoming=[]}
+        if(this.canvas.id==='overlay'){window.labels=[];window.timers=[];window.shading=[];window.incoming=[];window.enemyLevel=null}
         return clear.apply(this,a)
       }
       proto.fillText=function(text,x,y,...a){
+        if(typeof text==='number'&&this.canvas.id==='overlay'&&window.barBoxes?.at(-1)?.u===window.g?.heroes[5]&&
+          text===window.g?.heroes[5].level){
+          const m=this.getTransform()
+          window.enemyLevel={left:m.e/m.a,x:m.e/m.a+x,y:m.f/m.d+y}
+        }
         if(this.canvas.id==='overlay'&&this.textAlign==='left'&&text==='0.5s')
           timers.push({x,y,w:this.measureText(text).width})
         if(this.canvas.id==='overlay'&&/HP to Smite|Close in for Smite|Hunter → Smite|Hunter KO|(?:Shark Cannon|Sun Arrow|Volley|Burst|Beam|Judgment|Earworm(?: bounce| repeat)?|Time Bomb|Bomb burst|Time Lapse|Lapse burst|Fan(?: return)?|Breeze|Meteor|Fireballs) (?:→|KO)|Cinders (?:→|KO)|Wish (?:→|KO)|Echo (?:→|KO)|Afterglow|Sling|Soul Impact →|Strike a Pose →|Heartbreaker (?:→|KO)|Oak Bolt|Feathers →|Strafe →|Smite now|Bond ends/.test(text))
@@ -152,15 +157,19 @@ async function check(browser,width,height,canvas){
       await cue('Shark Cannon → Smite · 0.3s')
       const layout=await page.evaluate(()=>{
         const boxes=barBoxes.filter(b=>b.u.hero),camp=barBoxes.find(b=>b.u===v)
+        const player=boxes.find(b=>b.u===u),enemy=g.heroes[5]
         const covers=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top
         return {
           heroes:boxes.length,
+          separate:enemyLevel.left>player.right,
+          badge:pickBar(enemyLevel.x,enemyLevel.y,true)?.u===enemy,
+          original:pickBar(enemyLevel.left-8,enemyLevel.y,true)?.u===enemy,
           clear:boxes.every(b=>!covers(camp,b)),
           allies:boxes.filter(b=>b.u.team===u.team&&b.u!==u&&boxes.every(a=>a===b||!covers(a,b))).length,
           target:pickBar((camp.left+camp.right)/2,(camp.top+camp.bottom)/2,true)?.u===v
         }
       })
-      assert.deepEqual(layout,{heroes:4,clear:true,allies:2,target:true})
+      assert.deepEqual(layout,{heroes:4,separate:true,badge:true,original:true,clear:true,allies:2,target:true})
       if(process.env.CAPTURE)await page.screenshot({path:'.work/recall-smite-'+width+'.jpg'})
       await page.evaluate(()=>step(7))
       await cue('Shark Cannon → Smite · 0.03s')

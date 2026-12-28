@@ -95,3 +95,43 @@ test('a blocked row never falls through to the minimap, a hero body or another o
     assert.equal(ally.compact,null,mode)
   }
 })
+
+test('a covered enemy keeps its HP endpoint and fits the level beside the strip',()=>{
+  for(const [width,x,k] of [[740,436,.32],[844,450,.4]]){
+    const {self,enemy,draw}=fight(width)
+    enemy.x=x
+    const placed=draw()
+    assert.equal(enemy.rightLevel.k,k)
+    assert.ok(Math.abs(enemy.rightLevel.left+186*k-(x+93*enemy.heroScale))<=.5)
+    assert.ok(enemy.bounds.left>self.bounds.right)
+    for(const box of placed)if(box!==enemy.bounds)assert.ok(!overlaps(enemy.bounds,box))
+    assert.equal(enemy.x,x)
+    assert.equal(enemy.y,self.y)
+    assert.ok(!self.rightLevel)
+    enemy.x+=120
+    draw({bars:[self,enemy],units:[]})
+    assert.equal(enemy.rightLevel,null)
+    assert.equal(enemy.hideName,false)
+  }
+})
+
+test('the enemy dial stays put when the move would cover another target or lose status details',()=>{
+  for(const mode of ['hud','extension','body','edge','close','left','watch','selection','casting','stun','recall','timer']){
+    const {self,enemy,draw}=fight()
+    const opts={bars:[self,enemy],units:[]}
+    const area={left:486,right:510,top:104,bottom:120}
+    if(mode==='hud')opts.hud=[area]
+    if(mode==='extension')opts.hud=[{...area,top:125,bottom:130}]
+    if(mode==='body')self.body=area
+    if(mode==='edge'){self.x+=252;enemy.x+=252}
+    if(mode==='close')enemy.x=396
+    if(mode==='left')enemy.x=305
+    if(mode==='watch')opts.watch=enemy.u
+    if(mode==='selection')enemy.selection='lock'
+    if(mode==='casting')enemy.casting={}
+    if(mode==='stun'||mode==='recall')enemy.u[mode]=62
+    if(mode==='timer')enemy.timer={height:10}
+    draw(opts)
+    assert.equal(enemy.rightLevel,null,mode)
+  }
+})

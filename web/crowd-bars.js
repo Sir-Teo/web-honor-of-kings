@@ -73,4 +73,30 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h){
     b.hideName=true
     Object.assign(box,row)
   }
+
+  // When the player covers the left end of a nearby enemy strip,
+  // keep its right HP edge fixed and put the dial on the free side.
+  // A wider overlap or a busy status plate keeps its normal layout.
+  for(let i=0;i<heroes.length-1;i++){
+    const b=heroes[i]
+    if(!b.plainEnemy)continue
+    const box=b.bounds,y=Math.round(b.y),scale=b.heroScale
+    const dial={left:box.left,right:b.x-93*scale,top:y-17*scale,bottom:y+43*scale}
+    if(!heroes.some(a=>a.primary&&a.x<b.x&&crosses(dial,a.bounds,3)))continue
+    // Use stable sizes while moving. Reserve the original touch height
+    // wherever the new badge extends past the old right edge.
+    for(const k of [.4,.32]){
+      if(k>scale)continue
+      const left=Math.round(b.x+93*scale-186*k)
+      const slot={left:Math.floor(left-4*k),right:Math.ceil(left+242*k),
+        top:Math.floor(y-17*k),bottom:Math.ceil(y+43*k)}
+      if(slot.top<2||slot.bottom>h-2||slot.left<2||slot.right>w-2||slot.left>b.x)continue
+      const extra={left:box.right,right:slot.right,top:dial.top,bottom:dial.bottom}
+      if(obstacles().some(a=>a!==box&&a!==b.body&&(crosses(slot,a)||crosses(extra,a))))continue
+      b.rightLevel={left,k}
+      b.hideName=true
+      Object.assign(box,slot)
+      break
+    }
+  }
 }
