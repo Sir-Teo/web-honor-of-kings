@@ -265,8 +265,7 @@ export function skillThreats(g,h,add,groundAt){
   let arrows
   if(g.feathers.length)for(const p of g.feathers){
     if(p.hand||p.release>t||p.seen?.has(h)||p.u.team===h.team||hidden.has(p.u))continue
-    const at=p.seen?projectileImpact(g,h,p,'feather',trajectory):
-      (arrows??=arrowThreats(g,h,trajectory,hidden,!groundAt)).get(p)
+    const at=(arrows??=arrowThreats(g,h,trajectory,hidden,!groundAt)).get(p)
     if(at!=null)hit(p,at-t,p.damage,p.seen?null:2,{magic:true})
   }
   // The vortex drifts after impact. Its pulses follow the field, even

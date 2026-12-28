@@ -3,7 +3,7 @@ const {launchChrome}=require('./launch-browser.cjs')
 const webgl=process.env.WEBGL==='1'
 
 async function run(browser,width,height,mode='volley'){
-  const walking=mode==='walk'
+  const walking=mode==='walk',feather=mode==='ride-feather'
   const riding=mode.startsWith('ride'),burst=mode==='burst'||mode==='ride-burst',sprint=mode==='sprint'
   const p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:'reduce'})
   const errors=[]
@@ -20,8 +20,8 @@ async function run(browser,width,height,mode='volley'){
       return drawImage.call(this,img,...args)
     }
     c.fillText=function(label,...args){
-      if(/^(Volley|Burst|In volley|In Burst|Clears arrows)/.test(label))window.guides?.push(label)
-      if(/^Volley ×/.test(label)){
+      if(/^(Volley|Burst|Feather|In volley|In Burst|Clears arrows)/.test(label))window.guides?.push(label)
+      if(/^(Volley ×|Feather · )/.test(label)){
         const [x,y]=args,m=this.measureText(label)
         window.warning={left:x-m.actualBoundingBoxLeft-2,right:x+m.actualBoundingBoxRight+2,
           top:y-m.actualBoundingBoxAscent-2,bottom:y+m.actualBoundingBoxDescent+2}
@@ -35,6 +35,12 @@ async function run(browser,width,height,mode='volley'){
     const response=await route.fetch()
     const body=(await response.text()).replace('matchTeams(pick,pool)',
       '[[pick,...[166,112,174,118].map(id=>heroes.find(h=>h.id===id))],[110,152,153,105,142].map(id=>heroes.find(h=>h.id===id))]')
+    await route.fulfill({response,body})
+  })
+  if(feather)await p.route('**/field.js',async route=>{
+    const response=await route.fetch()
+    const body=(await response.text()).replace('const startBars=occupied.length',
+      'window.diamonds=markers;const startBars=occupied.length')
     await route.fulfill({response,body})
   })
   if(sprint)await p.route('**/field.js',async route=>{
@@ -62,13 +68,18 @@ async function run(browser,width,height,mode='volley'){
         Object.assign(a,{x:40,y:50,revealed:100,nextShop:100,ranks:[1,1,1]})
         const burst=${burst}
         // Stop launching after the first five shots or all three radial waves.
-        if(!g.cast(a,2,burst?{x:0,y:1}:{x:1,y:0}))throw Error('launch')
+        if(${feather}){
+          Object.assign(a,{baseSpeed:0,swing:2,attackAt:g.time-.5})
+          const target=g.add(p.team,'minion',{x:43,y:50},5000,0,0)
+          Object.assign(target,{skin:'warrior0',lane:1})
+          g.attack(a,target)
+        }else if(!g.cast(a,2,burst?{x:0,y:1}:{x:1,y:0}))throw Error('launch')
         const tick=n=>{while(n-->0)g.tick(1/tickRate)}
         if(burst){
           tick(30)
           if(!g.cast(a,2))throw Error('Burst')
         }
-        tick(${walking}?29:burst?19:32)
+        tick(${feather}?6:${walking}?29:burst?19:32)
         if(${walking}){
           const ally=g.heroes[1],dir={x:0,y:1}
           Object.assign(ally,{x:48,y:48.23,nextShop:100})
@@ -77,7 +88,8 @@ async function run(browser,width,height,mode='volley'){
           tick(3)
         }
         a.volley=null
-        if(${riding})Object.assign(p,{x:48,y:48,recall:g.time+6})
+        if(${feather})Object.assign(p,{y:46,recall:g.time+6})
+        else if(${riding})Object.assign(p,{x:48,y:48,recall:g.time+6})
         else if(${sprint})p.sprintUntil=60
         else if(!${walking}){
           window.soldier=g.add(p.team,'minion',{x:46,y:50},5000,0,0)
@@ -138,16 +150,28 @@ async function run(browser,width,height,mode='volley'){
     console.log(width,height,before.labels,last.hits)
   }else if(riding){
     const status=p.locator('#status>span')
-    const label=burst?'Burst ×8 · Entering · 0.10s':'Volley · Entering · 0.07s'
+    const label=feather?'Feather · Entering · 0.20s':burst?'Burst ×8 · Entering · 0.10s':'Volley · Entering · 0.07s'
     assert.deepEqual(before.labels,[label])
-    assert.match(await status.textContent(),/^Nimbus Cloud .*Hit in 0.1s$/)
+    assert.match(await status.textContent(),new RegExp('^Nimbus Cloud .*Hit in 0\\.'+(feather?2:1)+'s$'))
     assert.equal(await status.getAttribute('data-recall'),'danger')
-    if(process.env.CAPTURE)await p.screenshot({path:'.work/volley-flight-'+width+'.png'})
-    const first=await step(burst?3:2)
-    assert.deepEqual(first.hits,burst?[52,52,52]:[34])
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/'+(feather?'feather-nimbus':'volley-flight')+'-'+width+'.png'})
+    if(feather){
+      const {tips,caption,label}=await p.evaluate(()=>({tips:diamonds,label:warning,
+        caption:document.querySelector('#status>span').getBoundingClientRect().toJSON()}))
+      assert.equal(tips.length,1)
+      for(const box of [caption,label]){
+        const tip=tips[0]
+        assert.ok(box.right<=tip.left||box.left>=tip.right||box.bottom<=tip.top||box.top>=tip.bottom,
+          JSON.stringify({width,tip,box}))
+      }
+      // Once inside the strip, cancelling the flight no longer avoids the hit.
+      assert.deepEqual((await step(5)).labels,['Feather · 0.03s'])
+    }
+    const first=await step(feather?1:burst?3:2)
+    assert.deepEqual(first.hits,feather?[12]:burst?[52,52,52]:[34])
     assert.match(await status.textContent(),/Flight interrupted/)
     const last=await step(6)
-    assert.deepEqual(last.hits,burst?[52,52,52,53,53,55,55,55]:[34])
+    assert.deepEqual(last.hits,feather?[12]:burst?[52,52,52,53,53,55,55,55]:[34])
     assert.deepEqual(last.labels,[])
     console.log(width,height,label,last.hits)
   }else if(sprint){
@@ -208,8 +232,9 @@ async function run(browser,width,height,mode='volley'){
 ;(async()=>{
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
-    for(const size of webgl?[[844,390,'walk'],[844,390,'ride-burst'],[844,390,'burst'],[844,390,'sprint']]:
-      [[740,320,'walk'],[320,568,'ride'],[740,320,'ride-burst'],
+    for(const size of webgl?[[844,390,'ride-feather'],[844,390,'walk'],[844,390,'ride-burst'],[844,390,'burst'],[844,390,'sprint']]:
+      [[320,568,'ride-feather'],[740,320,'ride-feather'],
+       [740,320,'walk'],[320,568,'ride'],[740,320,'ride-burst'],
        [740,320],[390,844,'burst'],[320,568],[740,320,'sprint'],[320,568,'sprint'],[390,844,'sprint']])await run(browser,...size)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

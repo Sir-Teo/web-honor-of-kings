@@ -113,4 +113,5 @@ export function drawStride(ctx,screen,s,v,p,inside,view){
     ctx.fillRect(a-1.5,b-1.5,3,3)
   }
   ctx.restore()
+  return r
 }

@@ -10,7 +10,9 @@ import {piercingDanger,flashPiercing} from '../web/piercing-danger.js'
 import {flashLanding} from '../web/common.js'
 import {evadeProjectile} from '../web/bot-combat.js'
 import {windsThreat,shroudThreat} from '../web/defensive-skills.js'
-import {featherBox} from '../web/garuda.js'
+import {recallThreat} from '../web/recall-hud.js'
+import {rideNimbus} from '../web/wukong.js'
+import {featherBox,volleyArrow} from '../web/garuda.js'
 const hero=id=>heroes.find(h=>h.id===id),east={x:1,y:0},dt=1/30
 function scene(d=8,side=0,swing=0,id=167,v=east,speed=0){
   const g=new Match(hero(id),{autoAttack:false,arcana:{}},null,heroes,null,'Standard',null,hero(110))
@@ -282,4 +284,84 @@ test('walking into a released feather accounts for the hand offset and leaves Fl
   assert.equal(u.y,hit.route.y)
   step()
   assert.ok(u.taken>0)
+})
+
+function flying(y,swing=0,d=10){
+  const match=scene(d,0,swing)
+  const {g,u,step}=match
+  step(6)
+  Object.assign(u,{y,recall:g.time+6})
+  assert.ok(rideNimbus(u,g.time-.65))
+  return match
+}
+
+test('Nimbus crosses all three hand offsets before walking, even outside the ordinary dodge margin',()=>{
+  for(const swing of [0,1,2]){
+    const {g,u,step,warning,flash}=flying(45,swing)
+    const at=swing===0?13:12
+    const p=g.feathers[0]
+    const state=()=>[g.time,g.seed,u.hp,u.x,u.y,{...u.nimbus.safe},p.x,p.y,p.left,...p.seen]
+    const before=state()
+    const {hits:[hit],exit}=warning()
+    assert.ok(hit.entering&&!exit)
+    assert.equal(hit.at,at/30)
+    assert.equal(incomingHits(g,u)[0].at,hit.at)
+    assert.equal(recallThreat(g),hit.at)
+    assert.equal(flash({x:0,y:-1}).label,'Clears feather')
+    assert.deepEqual(state(),before)
+    step(at-7)
+    assert.ok(u.nimbus)
+    assert.deepEqual([u.x,u.y],[hit.route.x,hit.route.y])
+    assert.equal(warning().hits[0].entering,false)
+    step()
+    assert.ok(!u.nimbus&&u.taken>0&&p.seen.has(u))
+    assert.ok(!warning()&&!incomingHits(g,u))
+  }
+})
+
+test('leaving the feather strip on Nimbus clears the countdown but Flash can re-enter it',()=>{
+  const {g,u,step,warning}=flying(50)
+  assert.ok(!warning()&&!incomingHits(g,u)&&!recallThreat(g))
+  assert.equal(flashPiercing(g,{x:49,y:50}).label,'In feather path')
+  step(12)
+  assert.ok(u.nimbus&&!u.taken)
+})
+
+test('a shielded magical basic can break a ride through Shroud on the final landing tick',()=>{
+  for(const mode of ['shield','invulnerable','returned']){
+    const {g,u,step,warning}=flying(47)
+    u.recall=g.time+(mode==='returned'?.09:.139)
+    Object.assign(u,{shroud:10,immune:10,shield:5000,shieldUntil:10})
+    if(mode==='invulnerable')u.invulnerable=g.time+.18
+    const at=mode==='shield'?11/30:undefined
+    assert.equal(warning()?.hits[0].at,at)
+    assert.equal(recallThreat(g),at)
+    assert.equal(incomingHits(g,u)?.[0].at,at)
+    step(5)
+    assert.equal(u.shield<5000,mode==='shield')
+    assert.equal(!!u.landedAt,mode!=='shield')
+    assert.equal(u.taken,0)
+    assert.equal(u.shroud,10)
+  }
+})
+
+test('a Volley interruption can leave a grounded rider in the path of a piercing basic',()=>{
+  const {g,u,a,step,warning}=flying(48,0,12)
+  assert.ok(!warning())
+  const arrow=volleyArrow(a,{x:44,y:50},east,g.time)
+  arrow.damage=75
+  arrow.strike=e=>g.hurt(a,e,arrow.damage,true)
+  g.feathers.push(arrow)
+  const expected=[10/30,14/30]
+  assert.deepEqual(warning().hits.map(h=>h.at),expected)
+  assert.deepEqual(incomingHits(g,u).map(h=>h.at).sort((a,b)=>a-b),expected)
+  assert.equal(recallThreat(g),expected[0])
+  step(4)
+  assert.ok(!u.nimbus&&u.taken>0)
+  const first=u.taken
+  assert.equal(warning().hits[0].at,expected[1])
+  step(3)
+  assert.equal(u.taken,first)
+  step()
+  assert.ok(u.taken>first)
 })

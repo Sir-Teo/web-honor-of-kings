@@ -654,3 +654,23 @@ test('a recall strip stays anchored when the only row is occupied or a second in
     assert.equal(enemy.compact,null,mode)
   }
 })
+
+test('a flight countdown leaves the contact diamond visible until it clears the row',()=>{
+  const slot={home:285,width:170,top:192,bottom:212,offset:0}
+  const safe={left:0,right:740}
+  const tip={strideTip:true,left:302,right:318,top:195,bottom:211}
+  const shift=(hud=[])=>captionShift(slot,[],[tip],[slot,...hud],safe)
+  assert.equal(shift(),44)
+  slot.offset=44
+  // Keep the position as the camera and projected impact move slightly.
+  tip.top=215
+  tip.bottom=231
+  assert.equal(shift(),44)
+  tip.top=225
+  assert.equal(shift(),0)
+  Object.assign(tip,{top:195,bottom:211})
+  const combat={left:465,right:730,top:180,bottom:240}
+  assert.equal(shift([combat]),0)
+  tip.strideTip=false
+  assert.equal(shift(),0)
+})

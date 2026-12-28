@@ -88,7 +88,8 @@ function flight(g,u,p,kind,dt,point){
   // Include near misses so a dodge cannot exchange one hit for another.
   const radius=lapse?timeLapse.blast:0
   const margin=8*(duration+step)+(brand?bounceRange:note?bounceRadius:radius) // Include splash beyond a possible interception.
-  if(Math.abs(side)>width+margin||along< -back-margin||along>left+front+margin)return
+  if(!(feather&&point===u&&u.nimbus)&&
+    (Math.abs(side)>width+margin||along< -back-margin||along>left+front+margin))return
   const total=Math.max(1,Math.ceil(duration*tickRate-1e-8))
   const stop=sling||unitStop?intercept(g,u,p,front,total,speed,unitStop,width,brand):undefined
   // If the observer leaves the line, the field opens on the next unit
@@ -149,7 +150,7 @@ function contact(g,u,f,{v,travel,limit,pad=0,walk}={}){
 // Test their position at the opening tick, not where they left the line.
 function impact(g,u,f,plan={}){
   const {v,travel,limit,pad=0,walk}=plan
-  if(f.arrow&&plan.ride)return f.ride&&{f,...f.ride}
+  if(plan.ride&&(f.arrow||f.kind==='feather'))return f.ride&&{f,...f.ride}
   if(f.kind==='strafe'){
     const at=strafeAt(g,u,f,plan)
     if(at!=null)return {f,at,route:walk&&walk(at)}
@@ -175,12 +176,28 @@ function impact(g,u,f,plan={}){
   if(Math.hypot(x,y)<=f.radius+pad+1e-8)return {f,at,center:f.center,splash:true,route}
 }
 
+// The match resolves both kinds of shot in release order. Keep a
+// piercing basic in the same timeline as a Volley or Burst crossing.
+function garudaFlights(g,u,point,dt,hidden,ride){
+  const basics=[]
+  let arrows=false
+  for(const [index,p] of g.feathers.entries()){
+    if(!p.seen){arrows=true;continue}
+    if(p.hand||p.release>g.time+1e-8||hidden?.has(p.u))continue
+    const f=flight(g,u,p,'feather',dt,point)
+    if(f){f.index=index;basics.push(f)}
+  }
+  if(!arrows&&!ride)return basics
+  const rays=arrowFlights(g,u,point,dt,hidden,ride,basics)
+  return basics.length?rays.concat(basics).sort((a,b)=>a.index-b.index):rays
+}
+
 // Keep shielded and spell-blocked contacts in the damage timeline.
 // Only live steering can lose speed. An explicit Flash landing is fixed.
 export function arrowThreats(g,u,walk,hidden,steering){
   const point=walk?walk(impactTime(g.time,0)):u
   const ride=steering&&!!u.nimbus
-  const flights=arrowFlights(g,u,point,undefined,hidden,ride)
+  const flights=garudaFlights(g,u,point,undefined,hidden,ride)
   const hits=steering?movingContacts(g,u,flights,{walk,ride}):contacts(g,u,flights,{walk})
   const arrivals=new Map()
   for(const {f,at} of hits)arrivals.set(f.p,at)
@@ -361,16 +378,7 @@ function flightsAt(g,u,point=u,dt){
     if(f)flights.push(f)
   }
   const ride=dt==null&&point===u&&!!u.nimbus
-  const arrows=g.feathers.length&&arrowFlights(g,u,point,dt,undefined,ride)
-  let index=0
-  for(const p of g.feathers)if(!p.hand&&p.release<=g.time+1e-8){
-    if(!p.seen){
-      if(arrows[index]?.p===p)flights.push(arrows[index++])
-      continue
-    }
-    const f=flight(g,u,p,'feather',dt,point)
-    if(f)flights.push(f)
-  }
+  if(g.feathers.length)flights.push(...garudaFlights(g,u,point,dt,undefined,ride))
   for(const p of g.dajiShots)if(!p.i){
     const f=flight(g,u,p,'soul',dt,point)
     if(f)flights.push(f)

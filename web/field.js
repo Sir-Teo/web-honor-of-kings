@@ -879,7 +879,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   const announcement=root.querySelector('#announcement')
   let noticeBox
   const caption=root.querySelector('#status')
-  let captionSlot,captionOffset=0
+  let captionSlot,captionOffset=0,flightLayout
   function moveCaption(dx){
     if(dx===captionOffset)return
     captionOffset=dx
@@ -889,6 +889,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       captionSlot.left=captionSlot.home+dx
       captionSlot.right=captionSlot.left+captionSlot.width
     }else invalidateHud()
+  }
+  function placeCaption(bars,occupied){
+    if(!captionSlot&&!captionOffset)return
+    const text=caption.firstElementChild
+    const shift=captionSlot&&(text.hasAttribute('data-search')||text.hasAttribute('data-recall'))
+    moveCaption(shift?captionShift(captionSlot,bars,occupied,barControls,safeField):0)
   }
   const teamReport=root.querySelector('#scoreMessage')
   const info=infoOverlay(root,game)
@@ -1148,6 +1154,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     hudObserver=new ResizeObserver(entries=>{
       if(entries.some(e=>e.target===controls||e.target===origin))resizeControls()
       measureHud()
+      // The flight countdown can widen after the field is drawn.
+      // Place the newly measured caption before the browser paints it.
+      if(flightLayout)placeCaption(flightLayout.bars,flightLayout.occupied)
     })
     // Releasing fixed controls can move them without changing their size.
     // Coalesce simultaneous lifts into one measurement on the next draw.
@@ -1194,7 +1203,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   const drawHitDirections=damageDirections(game)
   const incomingPose=threatPoses()
   const rangeColors={disabled:'#a9efff70',locked:'#ff5040',distracted:'#70eea7ab',idle:'#ffb76aab'}
-  function drawShotWarning(hit){
+  function drawShotWarning(hit,route){
     // A direct hit follows the hero until they sidestep. Only draw a
     // fixed splash circle when a different hero will stop the shot.
     const direct=hit.first===player
@@ -1222,7 +1231,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(hit.walker){
       entering=direct?Math.abs((player.x-shot.x)*shot.dy-(player.y-shot.y)*shot.dx)>shape.radius+1e-8:
         dist(player,center)>radius
-      drawStride(ctx,screen,s,player,hit.walker,false)
+      route(hit.walker)
     }
     return (rocket?'Cannon':'Arrow')+(direct?'':' splash')+(entering?' · Entering':'')+' · '+impactCountdown(hit.at,game.time)
   }
@@ -1449,13 +1458,21 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     defenseCache.shot=active&&warn?shotWarning(game):undefined
     return defenseCache
   }
-  function drawDefenses(t,reflection,threats,flight,timed,flashPoint,landingPlan,aimingFlash,spinAim){
+  function drawDefenses(t,reflection,threats,flight,timed,flashPoint,landingPlan,aimingFlash,spinAim,markers){
     const {pit,tower}=threats
     const incoming=flight?.label
     const timer=flight?.at!=null?'~'+impactCountdown(flight.at,t):''
     const pose=incomingPose(player,incoming,t,reduced.matches)
     const [px,py]=hudPoint(player)
     const labels=[],exits=[]
+    // Keep the predicted contact point clear of health bars, timers
+    // and the Nimbus caption. WebGL tilts the ground below the HUD.
+    function route(point,clear=false){
+      const radius=drawStride(ctx,screen,s,player,point,clear)
+      if(!radius)return
+      const [x,y]=hudPoint(point),r=radius+3
+      markers.push({left:x-r,right:x+r,top:y-r,bottom:y+r,strideTip:true})
+    }
     let start=py+2*s*aspect
     // A downward Flash crosses the normal warning row. Leave room
     // for its arrow, destination ring and first landing caption.
@@ -1488,7 +1505,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       if(!box){
         // When the field fills, protect controls, the dodge arrow
         // and earlier warnings before other battlefield overlays.
-        const essential=barControls.concat(occupied.slice(startWarnings))
+        const essential=barControls.concat(markers,occupied.slice(startWarnings))
         box=find(essential,false)??find(essential,true)
       }
       if(!box&&top===start){
@@ -1572,7 +1589,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         const timer=(hit.entering?' · Entering':'')+' · '+impactCountdown(hit.choice?.at??at,t)
         if(f.arrow){
           const name=drawVolley(ctx,screen,s,aspect,shown,landing,f.kind)
-          if(hit.route&&!aimingFlash)drawStride(ctx,screen,s,player,hit.route,false)
+          if(hit.route&&!aimingFlash)route(hit.route)
           if(hit!==landing)labels.push(name+timer)
           continue
         }
@@ -1620,7 +1637,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
             labels.push(name+timer)
           }
           if(f.homing){
-            if(hit.route&&!aimingFlash)drawStride(ctx,screen,s,player,hit.route,false)
+            if(hit.route&&!aimingFlash)route(hit.route)
             continue
           }
         }
@@ -1651,7 +1668,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         ctx.fillStyle='#ffcdb5'
         ctx.fillRect(Math.min(tip,end)-1/s,-width,2/s,2*width)
         ctx.restore()
-        if(hit.route&&!aimingFlash)drawStride(ctx,screen,s,player,hit.route,false)
+        if(hit.route&&!aimingFlash)route(hit.route)
         if(hit!==landing&&!brand&&f.kind!=='note'&&f.kind!=='strafe'){
           const name=hit.splash?'Lapse splash':f.name
           labels.push(name+timer)
@@ -1666,7 +1683,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       if(danger){
         const {hits,exit}=danger
         drawFanGuide(hits.map(hit=>hit.leg),true)
-        if(hits[0].point&&!aimingFlash)drawStride(ctx,screen,s,player,hits[0].point,false)
+        if(hits[0].point&&!aimingFlash)route(hits[0].point)
         exits.push(exit)
         const name=hits.length>1?'Fan ×2':hits[0].leg.back?'Fan return':'Fan out'
         labels.push(name+(danger.entering?' · Entering':'')+' · '+impactCountdown(hits[0].at,game.time))
@@ -1781,7 +1798,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       drawImpactRing(zone,at)
       exits.push(exit)
       const hint=exit?.partial?' · Leave center':''
-      if(ground.route)drawStride(ctx,screen,s,player,ground.route,!insideBlast(zone,ground.route))
+      if(ground.route)route(ground.route,!insideBlast(zone,ground.route))
       const title=aimingFlash&&flashTooLate(player,ground)?name+' · Flash locked':
         guidedBlast(zone)||zone.kind==='dread'?blastLabel(player,ground,flashPoint):zone.tremor?tremorLabel(player,ground,flashPoint):zone.magma?(flashPoint?'Here · ':'')+'Magma '+magmaScale(dist(player,zone))+'×'+
         (exit?.scale?' → '+exit.scale+'×':''):name+hint
@@ -1792,7 +1809,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       exits.push(warning.exit)
       for(const hit of warning.pulses){
         ring(...screen(hit.zone),hit.zone.radius*s,hit.leaving?'#9ffff7':'#ff856d',2)
-        if(hit.route)drawStride(ctx,screen,s,player,hit.route,hit.leaving)
+        if(hit.route)route(hit.route,hit.leaving)
         labels.push(pulseCaption(hit,t))
       }
       for(const f of warning.fields){
@@ -1844,7 +1861,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     if(reflection)labels.push(reflection)
     const shot=threats.shot
-    if(shot)labels.push(drawShotWarning(shot))
+    if(shot)labels.push(drawShotWarning(shot,route))
     const spring=fountains[1-player.team]
     if(player.hp&&Math.hypot(player.x-spring.x,player.y-spring.y)<=fountainRadius+5){
       const [x,y]=screen(spring)
@@ -1852,7 +1869,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       if(!incoming)labels.push('Enemy fountain')
     }
     if(tower?.d){
-      if(tower.route&&!aimingFlash)drawStride(ctx,screen,s,player,tower.route,false)
+      if(tower.route&&!aimingFlash)route(tower.route)
       exits.push(tower.exit)
       const name=tower.d.kind==='tower'?'Tower':'Crystal'
       const time=impactCountdown(tower.at,t)
@@ -3095,7 +3112,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       ring(...screen(flashPoint),player.bomb.radius*s,'#ff8876',2)
       ctx.restore()
     }
-    const drawWarnings=drawDefenses(t,reflection,threats,flight,timed,flashPoint,landingPlan,aimingFlash,spinAim)
+    const markers=[]
+    const drawWarnings=drawDefenses(t,reflection,threats,flight,timed,flashPoint,landingPlan,aimingFlash,spinAim,markers)
     // Only outline the most urgent camp boundary in a multi-monster pull.
     let warning=null,margin=1
     for(const c of game.camps){
@@ -3465,6 +3483,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const visibleBars=edges.length?bars.filter(b=>!edges.some(e=>e.u===b.u)):bars
     const packed=desktop&&w<h&&panelBounds&&visibleBars.length>2&&visibleBars.some(b=>
       b.u.team!==player.team&&b.y>h*.15&&b.y<h*.48)
+    if(markers.length)occupied.push(...markers)
     const startBars=occupied.length
     const sorted=placeBars(visibleBars,player,t,occupied,game.settings.heroNames,strip,w,watched,barControls,attributes)
     heroBars.length=0
@@ -3493,11 +3512,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     for(const b of otherBars)if(b.baseY!=null)fitTowerBar(game,b,w,h,barControls,occupied,spare)
     fitCombatBars(sorted,otherBars,occupied,barControls,strip,w,h,reduced.matches?null:soldierOffsets,frames.flight.time)
     placeUnitBars(otherBars,occupied,w,h)
-    if(captionSlot||captionOffset){
-      const text=caption.firstElementChild
-      const shift=captionSlot&&(text.hasAttribute('data-search')||text.hasAttribute('data-recall'))
-      moveCaption(shift?captionShift(captionSlot,sorted,occupied,barControls,safeField):0)
-    }
+    // Only retain these bounds while a flight marker needs them.
+    // Later warnings add their own boxes to the same working array.
+    flightLayout=player.nimbus&&markers.length&&w>h?{bars:sorted,occupied:occupied.slice()}:null
+    placeCaption(sorted,occupied)
     // Alerts paint last. Place them around the actual health bars and
     // reserve their space before hit directions, signals and labels.
     const edgeSlots=placeEdges(root,edges,w,h,safeField,barControls,occupied)

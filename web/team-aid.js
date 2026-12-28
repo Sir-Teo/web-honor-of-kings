@@ -68,7 +68,7 @@ export function incomingHits(g,h,includeWave=false,flightOnly=false){
     // Keep spell blocks in the timeline for subsequent waves.
     const hidden={has:e=>g.concealed(e,h.team)}
     for(const [p,at] of arrowThreats(g,h,null,hidden,true))
-      add({at,u:p.u,power:p.damage,magic:true,slot:2,spell:true,shot:p,source:p})
+      add({at,u:p.u,power:p.damage,magic:true,slot:p.seen?null:2,spell:!p.seen,shot:p,source:p})
   }
   for(const s of g.shots){
     const u=s.u
@@ -158,7 +158,7 @@ export function utilityThreats(g,p,until=Infinity){
   // Only include threats that follow the ride. A ground check at
   // the boarding point can be stale by impact.
   if(p.nimbus&&!g.shots.some(s=>s.v===p&&!s.done)&&
-    !g.feathers?.some(f=>!f.seen&&f.u.team!==p.team))return
+    !g.feathers?.some(f=>!f.hand&&f.u.team!==p.team))return
   const hits=incomingHits(g,p,true,!!p.nimbus)?.filter(hit=>hit.at<=until+1e-8)
   if(!hits?.length)return
   let recall

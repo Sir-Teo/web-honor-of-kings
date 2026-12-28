@@ -1,4 +1,4 @@
-import {advanceArrow,releasedArrow} from './garuda.js'
+import {advanceArrow,featherCovers,featherDepth,releasedArrow} from './garuda.js'
 import {arrowContact} from './volley-impact.js'
 import {trackedStride} from './stride.js'
 import {restedBonus} from './movement.js'
@@ -20,6 +20,16 @@ function stationaryTick(t,e,along,open,depth,stride,ticks,first=1){
   if(n<=ticks&&along>=(n-1)*stride-depth-1e-8&&!(e.untargetableUntil>advanceTime(t,n/tickRate)))return n
 }
 
+// Basic attacks pierce blockers. Only the rider's own crossing matters.
+// Use the shifted hand origin and cap the rear edge at the release point.
+function featherSweep(f,point,n,t){
+  if(point.untargetableUntil>t)return false
+  const {origin,v,width,back,speed,left}=f
+  const x=point.x-origin.x,y=point.y-origin.y
+  const start=(n-1)*speed/tickRate,end=Math.min(left,n*speed/tickRate)
+  return featherCovers(x*v.x+y*v.y-start,x*v.y-y*v.x,end-start,width,Math.min(featherDepth,back+start))
+}
+
 // Consume each shot at its first crossing on this path. Keep a
 // private flight copy so the next sweep uses the match's exact edge.
 function sweepCrossings(frame,shots,n,e,earlier,events,branch){
@@ -27,10 +37,10 @@ function sweepCrossings(frame,shots,n,e,earlier,events,branch){
   let keep=0,first
   for(const shot of shots){
     const {f,copy}=shot
-    if(advanceArrow(frame,copy,1/tickRate)){
+    if(f.arrow?advanceArrow(frame,copy,1/tickRate):featherSweep(f,point,n,frame.time)){
       const order=(point.x-f.p.x)*f.v.x+(point.y-f.p.y)*f.v.y
       events.push({f,n,order,earlier,e,...branch})
-      first??=f.index
+      if(first==null||f.index<first)first=f.index
     }else if(n<f.ticks)shots[keep++]=shot
   }
   shots.length=keep
@@ -51,10 +61,19 @@ function riderCrossings(g,e,earlier,rays,ticks,events){
     if(first!=null){
       // An interruption over terrain returns to the last open point.
       // The rest of this tick's arrows already see that landing.
-      const point={x:rider.x,y:rider.y,nimbus:rider.nimbus}
+      const point={x:rider.x,y:rider.y,nimbus:rider.nimbus,untargetableUntil:e.untargetableUntil}
       endRecall(point)
       for(const f of rays){
         if(f.ticks<n)continue
+        if(!f.arrow){
+          // A preceding shot has already passed on this tick.
+          for(let k=f.index>first?n:n+1;k<=f.ticks;k++){
+            if(!featherSweep(f,point,k,advanceTime(g.time,k/tickRate)))continue
+            events.push({f,n:k,order:0,earlier,e,afterLanding:n,route:point})
+            break
+          }
+          continue
+        }
         const {p,v,width,front,open,speed}=f
         const x=point.x-p.x,y=point.y-p.y,order=x*v.x+y*v.y
         if(order>f.left+front+1e-8||Math.abs(x*v.y-y*v.x)>width+1e-8)continue
@@ -97,13 +116,18 @@ function runnerCrossings(g,e,earlier,track,shots,ticks,events){
 // A soldier can step across a ray or fall to an earlier arrow. Collect
 // the first crossing of each visible body with each released arrow once,
 // then reuse that order for every candidate dodge.
-function crossings(g,u,rays,ticks,ride){
+function crossings(g,u,rays,ticks,ride,basics){
   const events=[],troops=[]
   let earlier=true
-  for(const e of g.units){
+  for(const e of rays.length?g.units:[u]){
     if(e===u){
       earlier=false
-      if(!ride)continue
+      if(ride){
+        const shots=basics.length?rays.concat(basics):rays
+        const count=basics.reduce((n,f)=>Math.max(n,f.ticks),ticks)
+        riderCrossings(g,u,false,shots,count,events)
+      }
+      continue
     }
     if(!e.hp||e.team===1-u.team||e.kind==='tower'||e.kind==='base'||e.buff&&e.returning)continue
     if(e.nimbus){
@@ -207,7 +231,7 @@ function resolveCrossings(g,events,viewer,rider){
     if(e===rider)f.ride={at,route}
     blocked.add(f)
     const {p}=f
-    if(arrowContact(g,p.u,body,at,p.u,p.damage,p.scatter,viewer)){
+    if(arrowContact(g,p.u,body,at,p.u,p.damage,p.scatter,viewer,!f.arrow)){
       if(airborne)body.landingTick=n
       if(slows)body.hitTick??=n
     }
@@ -215,10 +239,10 @@ function resolveCrossings(g,events,viewer,rider){
   return {blocked,ends}
 }
 
-export function arrowFlights(g,u,point,dt,hidden,ride=false){
+export function arrowFlights(g,u,point,dt,hidden,ride=false,basics=[]){
   const rays=[],near=[]
   let ticks=0
-  for(const p of g.feathers){
+  for(const [index,p] of g.feathers.entries()){
     if(!releasedArrow(p,1-u.team,g.time)||!inSight(g,p,u.team,u)||hidden?.has(p.u))continue
     // Bots steer across the whole sustained fan. Detached Burst shots
     // have their own reaction delay.
@@ -230,15 +254,15 @@ export function arrowFlights(g,u,point,dt,hidden,ride=false){
     const stride=speed/tickRate
     const count=Math.min(Math.ceil((p.left-1e-7)/stride),1+Math.floor((close+1e-8)/stride))
     const f={p,v,origin:p,arrow:true,kind:p.scatter?'burst':'volley',width,speed,along,side,open,
-      left:close,front:depth,back:depth,ticks:count,end:close+depth,index:rays.length}
+      left:close,front:depth,back:depth,ticks:count,end:close+depth,index}
     rays.push(f)
     ticks=Math.max(ticks,count)
     // A shot outside the walking margin can still remove cover.
     const margin=8*count/tickRate
     if(Math.abs(side)<=width+margin&&along>=open-depth-margin&&along<=close+depth+margin)near.push(f)
   }
-  if(near.length||ride&&rays.length){
-    let events=crossings(g,u,rays,ticks,ride)
+  if(near.length||ride&&(rays.length||basics.length)){
+    let events=crossings(g,u,rays,ticks,ride,basics)
     if(ride){
       // The rider can cross beyond the walking margin. Resolve all
       // released rays together, then omit the rider from the separate

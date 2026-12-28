@@ -352,7 +352,9 @@ export function captionShift(slot,heroes,occupied,hud,safe){
   const {home,width,top,bottom,offset}=slot
   const box={left:home,right:home+width,top,bottom}
   // Require a little more clearance before returning to center.
-  if(!heroes.some(b=>b.body&&crosses(box,b.body,offset?-10:0)))return 0
+  const gap=offset?-10:0
+  if(!heroes.some(b=>b.body&&crosses(box,b.body,gap))&&
+    !occupied.some(b=>b.strideTip&&crosses(box,b,gap)))return 0
   const step=Math.round((safe.right-safe.left)*.06)
   const blocks=a=>a!==slot&&crosses(box,a,-5)
   function fits(dx){

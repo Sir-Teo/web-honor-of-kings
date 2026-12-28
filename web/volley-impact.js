@@ -31,16 +31,16 @@ function arrowEvent(g,body,mark,hit,scatter,viewer){
 
 // Resolve on private bodies, in impact order. A defeated blocker no
 // longer intercepts the arrows behind it, even on the same tick.
-export function arrowContact(g,u,body,at,point,power,scatter,viewer=u.team){
+export function arrowContact(g,u,body,at,point,power,scatter,viewer=u.team,basic=false){
   const v=body.target
   if(body.saved)return
-  const key=scatter?'radial':'mark'
+  const key=basic?'basic':scatter?'radial':'mark'
   const mark=body[key]??={target:v,at,point:{x:body.x,y:body.y},hits:[],count:0,remaining:v.hp,absorbed:0,loss:0}
-  if(!body.guardEnd&&v.shroud>at&&!(v.invulnerable>at))body.guardEnd=shroudGuardEnd(at)
+  if(!basic&&!body.guardEnd&&v.shroud>at&&!(v.invulnerable>at))body.guardEnd=shroudGuardEnd(at)
   if(v.teleportGuards||g.practice?.guard.has(v)){mark.protection='Guarded';return}
   // Forward shots and Dread can spend protection before Burst arrives.
   // Keep one defense timeline but bill damage only to the matching shot.
-  const hit={u,at,power,magic:true,spell:true,attackPoint:point}
+  const hit={u,at,power,magic:true,spell:!basic,attackPoint:point}
   const event=arrowEvent(g,body,mark,hit,scatter,viewer)
   if(!event||event.blocked){
     if(!mark.count)mark.protection??=event?.blocked||'Immune'
