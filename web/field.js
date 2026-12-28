@@ -2819,7 +2819,24 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       }
       if(!aim||spec!==burst)ring(x,y,burst.dread*s,'#ffda72',2)
     }
-    const markStride=(v,p,inside)=>drawStride(ctx,screen,s,v,p,inside)
+    const spare=announcement?.firstChild?null:noticeBox
+    // Wait for the final tower and crystal bounds before placing a
+    // hero's projected endpoint. Later guides can draw immediately.
+    let pendingStrides=[],strideView
+    const markStride=(v,p,inside)=>{
+      if(v.hero&&safeField){
+        if(pendingStrides){
+          pendingStrides.push({v,p,inside})
+          return
+        }
+        if(!strideView){
+          const structures=structureBars.slice()
+          for(const b of otherBars)if(b.body)structures.push(b.body)
+          strideView={safe:safeField,controls:barControls,structures,spare,hudPoint,projection}
+        }
+      }
+      drawStride(ctx,screen,s,v,p,inside,strideView)
+    }
     const notes=notePreview(game,flashPoint,e=>hidden.has(e))
     if(notes)for(const {target,p,inside} of notes.trails)markStride(target,p,inside)
     const clock=timeGuide(game,flashPoint,e=>hidden.has(e))
@@ -3042,6 +3059,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         const core=defenseCore(u),[px,py]=hudPoint(core,core.height)
         const radius=s*(u.kind==='base'?1.18:.61)
         b.core={left:px-radius,right:px+radius,top:py-radius,bottom:py+radius}
+        b.body={left:Math.min(px,baseX)-radius,right:Math.max(px,baseX)+radius,
+          top:py-radius,bottom:baseY+radius}
       }
       if(small||u.wild)drawControlParticle(hud,u,t,anchorX,anchorY-8,s,reduced.matches)
       if(u.boss){
@@ -3277,7 +3296,6 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     // The empty team alert keeps a fixed slot through a drag. Only
     // borrow it for an otherwise hidden plate, never over a live alert.
-    const spare=announcement?.firstChild?null:noticeBox
     for(const b of otherBars)if(b.baseY!=null)fitTowerBar(game,b,w,h,barControls,occupied,spare)
     fitCombatBars(sorted,otherBars,occupied,barControls,strip,w,h)
     placeUnitBars(otherBars,occupied,w,h)
@@ -3292,8 +3310,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     for(const {x,y,r} of edgeSlots)occupied.push({left:x-r,right:x+r,top:y-r,bottom:y+r})
     drawHitDirections(hud,hudPoint,s,aspect,reduced.matches,occupied)
     structureBars.length=0
+    for(const b of otherBars)if(b.style?.guard&&b.bounds)structureBars.push(b.bounds)
+    const earlyStrides=pendingStrides
+    pendingStrides=null
+    for(const {v,p,inside} of earlyStrides)markStride(v,p,inside)
     for(const b of otherBars){
-      if(b.style?.guard&&b.bounds)structureBars.push(b.bounds)
       if(!b.bounds)continue
       const {x,y:barY,width,timer,labels}=b,ctx=hud
       drawHealth(ctx,b,iceAim?.wave.get(b.u)??blastAim?.contacts.get(b.u))

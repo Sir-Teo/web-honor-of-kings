@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {PerspectiveCamera,Vector3} from '../web/lib/three.module.min.js'
+import {drawStride,strideLimit} from '../web/stride-guide.js'
 import {battleCamera} from '../web/assets/terrain/camera.js'
 import {battleProjection,groundAspect,fitGroundLayer} from '../web/battle-projection.js'
 
@@ -45,4 +46,51 @@ test('Canvas retains linear ground distances and uses the same pitch',()=>{
   near(p.offset(600,250+120*groundAspect).x,5)
   near(p.far,1)
   near(p.near,1)
+})
+
+test('an obscured movement tip backs out of overlapping controls and respects the safe area',()=>{
+  const safe={left:25,right:740,top:5,bottom:320}
+  const score={left:564,top:3,right:680,bottom:39}
+  const cancel={left:632,top:58,right:685,bottom:112}
+  const tower={left:535,top:42,right:626,bottom:60}
+  const from=[469,160],to=[680,19]
+  const view={safe,controls:[score,cancel],structures:[tower]}
+  const t=strideLimit(from,to,12,view)
+  const x=from[0]+t*(to[0]-from[0]),y=from[1]+t*(to[1]-from[1])
+  assert.ok(t>0&&t<1&&x<cancel.left-12&&y>tower.bottom+12)
+  assert.equal(strideLimit(from,[555,85],12,view),1)
+  near(strideLimit(from,[-200,160],12,view),(469-37)/(469+200))
+  near(strideLimit(from,[469,440],12,view),(308-160)/(440-160))
+  const alert={left:525,top:41,right:651,bottom:79}
+  const empty={safe,controls:[alert],spare:alert}
+  assert.equal(strideLimit(from,[570,55],12,empty),1)
+  assert.ok(strideLimit(from,[570,55],12,{safe,controls:[alert]})<1)
+  assert.equal(strideLimit(from,to,12,{safe,controls:[safe]}),0)
+})
+
+test('a clipped guide follows the same projected ray on flat and perspective ground',()=>{
+  for(const perspective of [false,true])for(const inside of [true,false]){
+    const w=844,h=390,s=20,projection=battleProjection(w,h,s,perspective)
+    const safe={left:0,right:w,top:0,bottom:h}
+    const hudPoint=p=>projection.project(p.x,p.y),screen=p=>projection.plane(p.x,p.y)
+    const u={hero:{},x:6,y:0},end={x:27,y:-26}
+    const lines=[],tips=[]
+    const ctx={save(){},restore(){},beginPath(){},closePath(){},moveTo(){},stroke(){},
+      setLineDash(){},rotate(){},fillRect(){},fill(){},lineTo(x,y){lines.push([x,y])},
+      translate(x,y){tips.push([x,y])}}
+    const view={safe,controls:[],projection,hudPoint}
+    drawStride(ctx,screen,s,u,end,inside,view)
+    assert.equal(tips.length,1)
+    assert.deepEqual(lines[0],tips[0])
+    assert.equal(ctx.fillStyle,inside?'#9ffff7':'#ffab94')
+    const [x,y]=tips[0],a=(x-w/2)/s,b=(y-h/2)/(s*groundAspect)
+    const [px,py]=projection.project(a,b),[ox,oy]=hudPoint(u),[ex,ey]=hudPoint(end)
+    assert.ok(px<w-12&&py>12)
+    near((px-ox)/(ex-ox),(py-oy)/(ey-oy))
+    const visible={x:8,y:-1}
+    lines.length=0
+    drawStride(ctx,screen,s,u,visible,inside,view)
+    assert.equal(tips.length,1)
+    assert.deepEqual(lines[0],screen(visible))
+  }
 })
