@@ -159,17 +159,17 @@ export function thunderSlices(wave,last,age,visit){
 
 export const thunderWave=legacy=>waves[+legacy]
 // Count the primary target along with the three possible bounces.
-export const echoLimit=4,echoDelay=.11
+export const echoLimit=4,echoDelay=.11,echoReach=5
 export const echoDamage=power=>power*.5
 export function echoTarget(g,u,source,seen,visible,point,margin=0){
   let next,distance=Infinity
   const origin=point?point(source):source
   // A preview can include a runner approaching the five-unit circle.
   // Compare projected centers in spawn order, keeping the first on ties.
-  for(const e of g.enemies(u,5+margin,origin)){
+  for(const e of g.enemies(u,echoReach+margin,origin)){
     if(!unit(e)||seen.has(e)||visible&&!visible(e))continue
     const d=dist(point?point(e):e,origin)
-    if(d<=5&&d<distance){next=e;distance=d}
+    if(d<=echoReach&&d<distance){next=e;distance=d}
   }
   return next
 }

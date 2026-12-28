@@ -1824,3 +1824,132 @@ test('each Strafe round joins the forecast on release and a canceled round never
     }
   }
 })
+
+function marchTo(g,u,m,dy,dx=0){
+  const bait=g.add(u.team,'minion',{x:m.x+dx,y:m.y+dy},4000,0,1)
+  Object.assign(bait,{lane:u.lane,speed:0})
+  m.speed=3.5
+  g.bot=(e,dt)=>{if(e===m)Match.prototype.bot.call(g,e,dt)}
+}
+
+for(const legacy of [false,true]){
+  test((legacy?'Widening Legacy':'Wish')+' wave follows a crossing soldier after the bolt loses its lock',()=>{
+    for(const toward of [true,false]){
+      const state=scene(537,169,5)
+      const {g,u,a,m,other,step,forecast,minion}=state
+      a.y=u.y=53.65
+      other.y=50.5
+      const primary=minion(55,a.y,5000)
+      releaseBolt(state,primary,true,legacy)
+      primary.life++
+      const p=g.thunderWaves[0]
+      const start=m.y=a.y+(legacy?2.5:1.4)+(toward?.25:-.25)
+      marchTo(g,u,m,toward?-4:4)
+      const cache=new Map(),target=toward?other:m
+      assert.equal(lastHitGuide(g,g.attackReach(),cache).unit,target)
+      assert.equal(lastHitHint(g,m,cache),!toward)
+      assert.equal(lanePlan(g,u,m).target,target)
+      const hp=forecast().hp
+      assert.equal(hp<=0,toward)
+      assert.equal(p.age,0)
+      assert.deepEqual([...p.seen],[primary])
+      assert.equal(m.y,start)
+      step(10)
+      assert.equal(!m.hp,toward)
+      assert.equal(p.seen.has(m),toward)
+    }
+  })
+}
+
+test('Legacy measures the bounce radius from both soldiers at bolt impact',()=>{
+  for(const toward of [true,false])for(const moveSource of [true,false]){
+    const state=scene(537,169,5)
+    const {g,u,a,m,other,step,forecast,minion}=state
+    Object.assign(other,{x:37,y:62})
+    a.y=u.y=51
+    const primary=minion(55,51,5000)
+    const shot=releaseBolt(state,primary,false,true)
+    m.y=primary.y+5+(toward?.25:-.25)
+    m.hp=3000
+    marchTo(g,u,moveSource?primary:m,toward!==moveSource?-4:4)
+    const x=shot.x,y=shot.y
+    const expected=forecast().hp
+    assert.equal(expected<m.hp,toward)
+    assert.equal(shot.x,x)
+    assert.equal(shot.y,y)
+    assert.ok(!g.queue.some(j=>j.fn.echo))
+    const trace=laneSpellContacts(g,u.team,12)
+    assert.equal(trace.has(m),toward)
+    if(toward)assert.equal(trace.get(m)[0].tick,trace.get(primary)[0].tick)
+    step(12)
+    assert.equal(m.hp,expected)
+  }
+})
+
+test('a moving bolt target changes the impact tick without moving the real projectile',()=>{
+  const times=[]
+  for(const dx of [-4,0,4]){
+    const state=scene(537,169,5)
+    const {g,u,m,step}=state
+    m.hp=3000
+    const shot=releaseBolt(state,m,true,false)
+    if(dx)marchTo(g,u,m,0,dx)
+    const x=shot.x
+    const hits=laneSpellContacts(g,u.team,20).get(m)
+    assert.deepEqual(hits.map(h=>h.magic),[true,false])
+    assert.equal(hits[0].tick,hits[1].tick)
+    const n=hits[0].tick
+    times.push(n)
+    assert.equal(shot.x,x)
+    step(n-1)
+    assert.equal(m.hp,3000)
+    step()
+    assert.ok(m.hp<3000&&shot.done)
+  }
+  assert.ok(times[0]<times[1]&&times[1]<times[2],times.join(','))
+})
+
+test('a Legacy arc can jump from a fallen relay while a hidden relay does not reveal its neighbors',()=>{
+  const state=scene(537,169,5)
+  const {g,u,m,other,minion,step}=state
+  Object.assign(other,{x:38,y:62})
+  m.hp=3000
+  const primary=minion(55.6,50,5000),first=minion(55.5,50,1)
+  const s=releaseBolt(state,primary,false,true)
+  for(let n=0;n<15&&g.shots.includes(s);n++)step()
+  const arc=g.queue.find(j=>j.fn.echo).fn.echo
+  assert.equal(first.hp,0)
+  assert.equal(arc.from,first)
+  const seen=[...arc.seen]
+  const [jump]=laneSpellContacts(g,u.team,10).get(m)
+  assert.equal(jump.kind,'echo')
+  assert.equal(jump.tick,4)
+  const concealed=g.concealed.bind(g)
+  g.concealed=(e,team)=>e===first||concealed(e,team)
+  assert.ok(!laneSpellContacts(g,u.team,10).has(m))
+  g.concealed=concealed
+  assert.deepEqual([...arc.seen],seen)
+  step(3)
+  assert.equal(m.hp,3000)
+  step()
+  assert.ok(m.hp<3000)
+})
+
+test('a shot that defeats the primary on the same tick suppresses only a later Legacy bolt',()=>{
+  for(const first of [false,true]){
+    const state=scene(537,169,5)
+    const {g,u,m,other,minion,step,forecast}=state
+    m.hp=3000
+    other.x=40
+    const primary=minion(55.5,50,1)
+    const s=releaseBolt(state,primary,false,true)
+    const arrow={u,v:primary,life:primary.life,handX:0,x:s.x,y:s.y,speed:s.speed,flyAt:s.flyAt,damage:100}
+    if(first)g.shots.unshift(arrow)
+    else g.shots.push(arrow)
+    const hp=forecast().hp
+    assert.equal(hp===m.hp,first)
+    step(10)
+    assert.equal(primary.hp,0)
+    assert.equal(m.hp,hp)
+  }
+})

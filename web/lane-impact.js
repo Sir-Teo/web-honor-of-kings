@@ -1,6 +1,5 @@
 import {slingBurst} from './contact-control.js'
 import {frozenBonus} from './common.js'
-import {homingWait} from './projectiles.js'
 import {staffWindup,advanceExecutes,advanceFrames} from './wukong.js'
 import {whirlContacts} from './whirl-contacts.js'
 import {activeField,cudgelContact,nextScan,scanEnd} from './pulse-fields.js'
@@ -22,7 +21,6 @@ import {featherImpact} from './garuda.js'
 import {pendingLaneSpells,laneSpellContacts} from './lane-spells.js'
 import {fallingMeteor} from './meteor-contacts.js'
 import {captivate} from './daji.js'
-import {waveContact,echoContact} from './thunder-contacts.js'
 import {thunderImpact} from './devara.js'
 import {slamContact} from './liu-shan.js'
 import {fireDelay} from './ying-timing.js'
@@ -32,7 +30,7 @@ import {barrageReady,barrageRounds,strafeImpact} from './luban.js'
 import {adjustedDamage,lastHitDamage,forecastDamage} from './strikes.js'
 import {defenseMultiplier} from './mitigation.js'
 import {towerHitScale} from './structures.js'
-import {advanceTime,impactTime,tickRate} from './match-clock.js'
+import {advanceTime,tickRate} from './match-clock.js'
 import {dist} from './kits.js'
 
 // Single contacts with a known impact time, including Valiant Charge.
@@ -91,7 +89,7 @@ export function laneContacts(g,u,m,d,t=g.time){
 
 // Match.tick resolves each list in this order. Older shots win ties.
 const motion=0,queue=1,fan=2,wave=3,feather=4,fire=5,daji=6,note=7,timeShot=8,strafe=9,ordnance=10,oak=11,homing=12
-const spellOrder={sling:-1,wind:queue,fuse:queue,sun:queue,pulse:queue,fan,feather,fire,daji,note,timeShot,strafe,ordnance,oak,homing}
+const spellOrder={sling:-1,echo:queue,wind:queue,fuse:queue,sun:queue,pulse:queue,fan,wave,feather,fire,daji,note,timeShot,strafe,ordnance,oak,homing}
 function phase(u,contacts){
   if(!contacts.early)return homing
   switch(u.hero.id){
@@ -150,7 +148,7 @@ export function laneForecast(g,u,m,d,start=0,previews){
     windup.tickStart=windup.time-1/tickRate
   }
   let contacts,shots
-  function record(a,n,order,power,{magic=false,secondary=false,tempest,spell,point,advance,pure,freezeEnd,mark}={}){
+  function record(a,n,order,power,{magic=false,secondary=false,tempest,spell,point,advance,pure,freezeEnd,mark,seq=0}={}){
     contacts??=laneContacts(windup,u,m,d)
     if(!contacts)return
     const tick=n+Number(order>phase(u,contacts))-start
@@ -163,41 +161,28 @@ export function laneForecast(g,u,m,d,start=0,previews){
     if(a.kind==='tower')scale=towerHitScale(m)
     else if(a.kind!=='base'&&!magic&&!pure)scale=defenseMultiplier(a,m,at,false,secondary)
     shots??=[]
-    shots.push({tick,n,order,a,power,scale,tempest,magic,time:at,spell,point,advance,pure,freezeEnd,mark})
+    shots.push({tick,n,order,seq,a,power,scale,tempest,magic,time:at,spell,point,advance,pure,freezeEnd,mark})
   }
-  function swing(s){
+  function swing(s,seq){
     laneSwing(g,m,s,hit=>record(s.u,ticks(hit.at-g.time),homing,hit.power,{
-      point:hit.attackPoint,pure:hit.pure,secondary:hit.secondary
+      seq,point:hit.attackPoint,pure:hit.pure,secondary:hit.secondary
     }),previews)
   }
-  function echo(shot,at,arc){
-    const hit=echoContact(g,m,shot,at,u.team,arc?.from,arc?.seen)
-    if(!hit)return
-    // Only the first bounce lands in the shot loop.
-    const order=arc||hit.at>at?queue:homing
-    record(hit.u,ticks(hit.at-g.time),order,hit.power,{secondary:true})
-  }
-  for(const s of g.shots){
+  for(const [seq,s] of g.shots.entries()){
     const a=s.u
     if(s.done||s.life!==s.v.life||a.team!==u.team||a.retired)continue
     if(trackedSwing(s)){
-      swing(s)
+      swing(s,seq)
       continue
     }
-    if(s.v!==m){
-      if(s.thunder&&s.legacy&&!s.launch)echo(s,impactTime(g.time,homingWait(s,g.time)))
-      continue
-    }
-    directShot(g,s,(n,power,options)=>record(a,n,homing,power,options))
+    if(s.v!==m||s.thunder)continue
+    directShot(g,s,(n,power,options)=>record(a,n,homing,power,{...options,seq}))
   }
   for(const job of g.queue){
     // Only the fall is committed. Later searches can still choose a hero.
     const meteor=job.fn.meteor
     if(meteor?.target===m&&job.u.team===u.team&&fallingMeteor(meteor,g.time)&&!m.teleportGuards)
       record(job.u,ticks(job.at-g.time),queue,meteor.power,{magic:true,point:job.u})
-    const arc=job.fn.echo
-    if(arc&&job.u.team===u.team&&!job.u.retired&&job.life===job.u.life)
-      echo(arc.shot,impactTime(g.time,job.at-g.time),arc)
   }
   if(pendingLaneSpells(g,u.team,m)){
     contacts??=laneContacts(windup,u,m,d)
@@ -207,11 +192,6 @@ export function laneForecast(g,u,m,d,start=0,previews){
       if(hits)for(const hit of hits)
         record(hit.a,hit.tick,spellOrder[hit.kind],hit.power,hit)
     }
-  }
-  for(const p of g.thunderWaves){
-    if(p.u.team!==u.team||p.u.retired)continue
-    const hit=waveContact(g,m,p)
-    if(hit)record(p.u,ticks(hit.at-g.time),wave,hit.power,{magic:true,secondary:true})
   }
   // Whirl follows Arthur. Each soldier has an independent repeat timer
   // for both the moving shields and the stationary Excalibur seal.
@@ -278,7 +258,7 @@ export function laneForecast(g,u,m,d,start=0,previews){
     const {damage}=forecastDamage(windup,m,u,m.hp,contacts)
     return {hp:m.hp,damage,wait:false}
   }
-  shots.sort((a,b)=>a.n-b.n||a.order-b.order)
+  shots.sort((a,b)=>a.n-b.n||a.order-b.order||a.seq-b.seq)
   const {at}=contacts
   const {hp,damage}=project(g,u,m,at,shots,0,windup)
   if(start)return {hp,damage,wait:false}
@@ -373,9 +353,8 @@ export function survivingLastHit(g,chosen,r,lead,previews){
   const u=g.player
   if(!chosen.teleportGuards){
     if(!checkReach(u,chosen)&&
-       !g.shots.some(s=>(s.v===chosen||s.thunder&&s.legacy||trackedSwing(s))&&s.u.team===u.team&&!s.done)&&
-       !g.queue.some(job=>(job.fn.echo||job.fn.meteor?.target===chosen)&&job.u.team===u.team)&&
-       !g.thunderWaves.some(p=>p.u.team===u.team)&&
+       !g.shots.some(s=>(s.v===chosen||trackedSwing(s))&&s.u.team===u.team&&!s.done)&&
+       !g.queue.some(job=>job.fn.meteor?.target===chosen&&job.u.team===u.team)&&
        !g.heroes.some(a=>movingCast(a,u.team))&&
        !g.pulseFields.some(f=>releasedField(f,u.team))&&
        !pendingLaneSpells(g,u.team,chosen)&&!pendingBlades(g,u.team))return chosen

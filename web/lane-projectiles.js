@@ -49,7 +49,6 @@ export function directShot(g,s,record){
       if(!secondary&&a.weapons?.has(1159))tempest=gainTempest(tempest)
     }
   }else{
-    if(s.thunder&&s.bonus)record(n,s.bonus,{magic:true,secondary:true})
     record(n,s.damage,{magic:s.ice,secondary:s.secondary})
   }
 }
@@ -58,20 +57,21 @@ export function directShot(g,s,record){
 // Never return its damage to the HUD a second time.
 export function shotSchedule(g,team,bodies){
   const schedule=new Map()
-  for(const s of g.shots){
+  for(const [seq,s] of g.shots.entries()){
     const a=s.u,m=s.v
-    if(s.done||s.meleeAt!=null||a.team!==team||a.retired||s.life!==m.life||m.kind!=='minion'||
+    if(s.thunder||s.done||s.meleeAt!=null||a.team!==team||a.retired||s.life!==m.life||m.kind!=='minion'||
       !bodies.has(m)||m.teleportGuards||g.practice?.guard.has(m)||m.untargetableUntil>g.time+1/tickRate)continue
     directShot(g,s,(n,power,options)=>{
       if(!schedule.has(n))schedule.set(n,[])
-      schedule.get(n).push({a,m,b:bodies.get(m),power,...options})
+      schedule.get(n).push({seq,a,m,b:bodies.get(m),power,...options})
     })
   }
   return schedule
 }
 
 export function advanceLaneShots(g,schedule,tick,at,clock){
-  for(const {a,m,b,power,magic,secondary,tempest} of schedule?.get(tick)??[]){
+  for(const {a,m,b,power,magic,secondary,tempest,land} of schedule?.get(tick)??[]){
+    if(land){land();continue}
     if(!b.hp||b.invulnerable>at||b.untargetableUntil>at||!magic&&b.immune>at)continue
     const factor=a.kind==='tower'?towerHitScale(m):a.kind==='base'?1:defenseMultiplier(a,b,at,magic,secondary)
     const damage=adjustedDamage(g,a,m,power,b.hp,tempest)+frozenBonus(a,b,at)

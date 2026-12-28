@@ -5,6 +5,7 @@ const webgl=process.env.WEBGL==='1'
 async function check(browser,width,height,id,variant){
   const wukong=id===167,arthur=id===166
   const landing={grenade:18,afterglow:23,air:22,gold:24,winter:21,prison:36}[variant]
+  const thunder=['wish','wide','echo'].includes(variant)
   const melee=['swing','arc','follow'].includes(variant)
   const touch=width<1000,spell=[153,184,142,106,174,109,193].includes(id),tempest=variant==='tempest'
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
@@ -61,15 +62,21 @@ async function check(browser,width,height,id,variant){
     window.ally=game.heroes[1]
     Object.assign(ally,{x:47,y:49,barrage:ally.hero.id===112,ranks:[1,1,1]})
     window.primary=caster
-    if(variant==='crossing'){
-      caster.y={174:50.3,109:51.65,110:50.55,112:50.2}[ally.hero.id]
+    if(['wish','wide','echo'].includes(variant)){
+      caster.y={wish:50.65,wide:51.75,echo:52.3}[variant]
+      window.primary=creep(53,variant==='echo'?47:49,600,42)
+      if(variant!=='wish')ally.legacyUntil=65
+      if(variant!=='echo')ally.thunderHit=65
+    }
+    if(variant==='crossing'||primary!==caster){
+      if(variant==='crossing')caster.y={174:50.3,109:51.65,110:50.55,112:50.2}[ally.hero.id]
       if(ally.hero.id===110||ally.hero.id===112)window.primary=creep(53,49,600,42)
       Object.assign(game.add(0,'minion',{x:53,y:caster.y-2.95},600,0,1),{
         lane:2,skin:'warrior1',speed:0
       })
     }
     if(variant==='bounce')window.relay=creep(51,49,600,42)
-    if(ally.hero.id===537){
+    if(ally.hero.id===537&&primary===caster){
       window.primary=creep(53,49.7,600,42)
       if(variant==='legacy')ally.legacyUntil=65
       else ally.thunderHit=65
@@ -86,7 +93,7 @@ async function check(browser,width,height,id,variant){
         game.warnings.filter(w=>w.kind==='breeze'&&w.strike?.u===ally).length}
   },n)
   const capture=async name=>{
-    const label=variant==='crossing'&&(id===110||id===112)?id+'-':''
+    const label=thunder?variant+'-':variant==='crossing'&&(id===110||id===112)?id+'-':''
     if(process.env.CAPTURE)await p.screenshot({path:'.work/farm-'+label+name+'-'+width+'.png'})
   }
   assert.equal(await p.locator('canvas[data-layer=ground]').count(),Number(webgl))
@@ -171,7 +178,7 @@ async function check(browser,width,height,id,variant){
   if(!wukong&&!arthur&&!melee||variant==='slam'){
     assert.equal(info.white,2,JSON.stringify(info))
     assert.deepEqual(info.labels,['Last hit · 63g'])
-    if(variant==='crossing'||id===153||id===106||id===142||id===118||id===184){
+    if(thunder||variant==='crossing'||id===153||id===106||id===142||id===118||id===184){
       assert.equal(info.desc,'Last hit ready · 63 gold')
       await capture('before')
     }
@@ -190,6 +197,21 @@ async function check(browser,width,height,id,variant){
     await capture('before')
     info=await step(1)
     assert.ok(await p.evaluate(()=>caster.hp===38))
+  }else if(thunder){
+    for(let i=0;i<12&&!info.flying;i++)info=await step(1)
+    assert.equal(info.flying,1)
+    await p.evaluate(variant=>{
+      // Remove the separate lock for the wave cases. Walking starts
+      // outside even the widest slice, or outside the first arc.
+      if(variant!=='echo')primary.life++
+      caster.speed=3.5
+      game.bot=(e,dt)=>{if(e===caster)game.constructor.prototype.bot.call(game,e,dt)}
+    },variant)
+    info=await step(1)
+    assert.ok(await p.evaluate(variant=>{
+      const edge={wish:1.4,wide:2.5,echo:5}[variant]
+      return caster.y-primary.y>edge&&caster.hp===38
+    },variant))
   }else if(variant==='crossing'&&!spell){
     // Start outside the strip and approach it from the release tick.
     await p.evaluate(()=>{
@@ -295,9 +317,11 @@ async function check(browser,width,height,id,variant){
     const crossing=id=>webgl?[[844,390,id,'crossing']]:[[320,568,id,'crossing'],[1280,720,id,'crossing']]
     const daji=crossing(109),oak=crossing(174)
     const piercing=[...crossing(110),...crossing(112)]
-    const groups={PIERCING:piercing,DAJI:daji,OAK:oak,SLING:sling,PULSES:pulses,BLASTS:blasts,CAI_YAN:caiYan,SUN_BIN:sunBin,ANGELA:angela,QIAO:qiao,MELEE:swings,ARTHUR:swords,WUKONG:staff,KAIZER:blades}
+    const thunder=webgl?[[844,390,537,'wide'],[896,414,537,'echo']]:
+      [[320,568,537,'wish'],[1280,720,537,'wide'],[390,844,537,'echo']]
+    const groups={THUNDER:thunder,PIERCING:piercing,DAJI:daji,OAK:oak,SLING:sling,PULSES:pulses,BLASTS:blasts,CAI_YAN:caiYan,SUN_BIN:sunBin,ANGELA:angela,QIAO:qiao,MELEE:swings,ARTHUR:swords,WUKONG:staff,KAIZER:blades}
     const selected=Object.keys(groups).find(key=>process.env[key])
-    const cases=selected?groups[selected]:screens.concat(daji,oak,piercing,sling,blades,staff,swords,swings,qiao,angela,sunBin,caiYan,blasts,pulses)
+    const cases=selected?groups[selected]:screens.concat(thunder,daji,oak,piercing,sling,blades,staff,swords,swings,qiao,angela,sunBin,caiYan,blasts,pulses)
     for(const args of cases)await check(browser,...args)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
