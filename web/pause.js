@@ -109,6 +109,10 @@ function rankPanel(g,i){
 
 function stats(g){
   const p=g.player
+  const cooldown=end=>{
+    const left=secondsLeft(end,g.time)
+    return left?left+'s':'Ready'
+  }
   const list=[['Health',Math.ceil(p.hp)+' / '+p.max]]
   const forecast=healingForecast(p,g.time,g)
   const {general,veil}=healthSegments(p,g.time,true,forecast)
@@ -234,40 +238,40 @@ function stats(g){
     if(p.roam.aura)list.push(['Team roaming gold',teamPickups(p)+' / '+pickupLimit(p)])
   }
   if(p.jungle?.limit)list.push(['Jungle rewards',p.hunts+' / '+p.jungle.limit])
-  if(p.defenseItems?.has(1328)||p.defenseItems?.has(1350))list.push(['Blood Fury',p.bloodReady>g.time?Math.ceil(p.bloodReady-g.time)+'s':'Ready'])
+  if(p.defenseItems?.has(1328)||p.defenseItems?.has(1350))list.push(['Blood Fury',cooldown(p.bloodReady)])
   if(p.iceArmor){
-    list.push(['Ice Armor',p.iceReady>g.time?Math.ceil(p.iceReady-g.time)+'s':'Ready'])
-    list.push(['Impact',p.impactReady>g.time?Math.ceil(p.impactReady-g.time)+'s':'Ready'])
+    list.push(['Ice Armor',cooldown(p.iceReady)])
+    list.push(['Impact',cooldown(p.impactReady)])
   }
   if(p.weapons?.has(11311)||p.weapons?.has(1157)){
-    list.push(['Dispel',p.skyReady>g.time?Math.ceil(p.skyReady-g.time)+'s':'Ready'])
-    list.push(['Maim',p.maimReady>g.time?Math.ceil(p.maimReady-g.time)+'s':'Ready'])
+    list.push(['Dispel',cooldown(p.skyReady)])
+    list.push(['Maim',cooldown(p.maimReady)])
   }
-  if(p.weapons?.has(1141)||p.weapons?.has(1156))list.push(['Daybreak',p.bowReady>g.time?Math.ceil(p.bowReady-g.time)+'s':'Ready'])
-  if(p.magicItems?.has(1239)||p.magicItems?.has(1242))list.push(['Moonguard',p.moonReady>g.time?Math.ceil(p.moonReady-g.time)+'s':'Ready'])
-  if(p.magicItems?.has(1233))list.push(['Echo',p.echoReady>g.time?Math.ceil(p.echoReady-g.time)+'s':'Ready'])
+  if(p.weapons?.has(1141)||p.weapons?.has(1156))list.push(['Daybreak',cooldown(p.bowReady)])
+  if(p.magicItems?.has(1239)||p.magicItems?.has(1242))list.push(['Moonguard',cooldown(p.moonReady)])
+  if(p.magicItems?.has(1233))list.push(['Echo',cooldown(p.echoReady)])
   for(const [id,name,key] of [[1327,'Countersiege','counterReady'],[1161,'Traceless','traceReady'],[1353,'Firstlight','lightReady'],[1534,'Devastating Blow','blowReady'],[1534,'Divine Power','divinePowerReady']]){
-    if(p.weapons?.has(id)||p.defenseItems?.has(id))list.push([name,p[key]>g.time?Math.ceil(p[key]-g.time)+'s':'Ready'])
+    if(p.weapons?.has(id)||p.defenseItems?.has(id))list.push([name,cooldown(p[key])])
   }
   if(p.weapons?.has(1159))list.push(['Tempest',(p.tempestUntil>g.time?p.tempestCount:0)+' / 5'])
-  if(p.magicItems?.has(1234)||p.weapons?.has(1128))list.push(['Frostbite',p.frostbiteReady>g.time?Math.ceil(p.frostbiteReady-g.time)+'s':'Ready'])
+  if(p.magicItems?.has(1234)||p.weapons?.has(1128))list.push(['Frostbite',cooldown(p.frostbiteReady)])
   if(p.magicItems?.has(1727))list.push(['Purge',(p.purgeUntil>g.time?p.purgeStacks:0)+' / 6'])
   if(p.enlightenment)list.push(['Enlightenment',(100*p.enlightenment).toFixed(1)+'%'])
-  if(p.weapons?.has(1127))list.push(['Dark Curtain',p.curtainReady>g.time?Math.ceil(p.curtainReady-g.time)+'s':'Ready'])
-  if(p.magicItems?.has(1227))list.push(['Mana Shield',p.manaShieldReady>g.time?Math.ceil(p.manaShieldReady-g.time)+'s':'Ready'])
+  if(p.weapons?.has(1127))list.push(['Dark Curtain',cooldown(p.curtainReady)])
+  if(p.magicItems?.has(1227))list.push(['Mana Shield',cooldown(p.manaShieldReady)])
   if(p.magicItems?.has(1728))list.push(['Excalibur',p.excaliburUntil>g.time?'+'+p.excaliburStacks*10+'% attack speed':'Ready'])
-  if(p.weapons?.has(1134)||p.magicItems?.has(1236)||p.defenseItems?.has(13310))list.push(['Savagery',p.master?.until>g.time?'Charged':p.masterReady>g.time?Math.ceil(p.masterReady-g.time)+'s':'Ready'])
+  if(p.weapons?.has(1134)||p.magicItems?.has(1236)||p.defenseItems?.has(13310))list.push(['Savagery',p.master?.until>g.time?'Charged':cooldown(p.masterReady)])
   if(p.weapons?.has(1135))list.push(['Spark',(p.sparks||0)+' / 3'])
-  if(p.weapons?.has(11210))list.push(['Mortal Punisher',p.punisherReady>g.time?Math.ceil(p.punisherReady-g.time)+'s':'Ready'])
+  if(p.weapons?.has(11210))list.push(['Mortal Punisher',cooldown(p.punisherReady)])
   for(const [label,rate] of [['Physical lifesteal',attackDrain(p,g.time)],['Physical skill lifesteal',skillDrain(p)],['Magic lifesteal',magicDrain(p,g.time)]]){
     if(rate)list.push([label,display(rate*100)+'%'])
   }
   if(criticalRate(p))list.push(['Critical rate',display(criticalRate(p))+'%'],['Critical damage',display(criticalMultiplier(p)*100)+'%'])
   if(p.defenseItems?.has(1337))list.push(["Sage's Sanctuary",sanctuaryStatus(p,g.time)])
-  if(p.defenseItems?.has(1335))list.push(['Mist Veil',Math.ceil(p.veil||0)+' magic shield · '+Math.max(0,Math.ceil(p.veilReady-g.time)||0)+'s to refresh'])
+  if(p.defenseItems?.has(1335))list.push(['Mist Veil',Math.ceil(p.veil||0)+' magic shield · '+secondsLeft(p.veilReady,g.time)+'s to refresh'])
   if(p.defenseItems?.has(1338))list.push(['Fearless','+'+(p.fearlessUntil>g.time?p.fearless:0)+'% damage and movement'])
-  if(p.defenseItems?.has(1336))list.push(['Frost Shock',p.shockReady>g.time?Math.ceil(p.shockReady-g.time)+'s':'Ready'])
-  if(p.defenseItems?.has(1347))list.push(['Longnight Guardian',p.guardReady>g.time?Math.ceil(p.guardReady-g.time)+'s':'Ready'])
+  if(p.defenseItems?.has(1336))list.push(['Frost Shock',cooldown(p.shockReady)])
+  if(p.defenseItems?.has(1347))list.push(['Longnight Guardian',cooldown(p.guardReady)])
   if(p.breeze>g.time)list.push(['Encouraging Thoughts','+25% speed · '+Math.ceil(p.breeze-g.time)+'s'])
   if(p.hero.id===114){
     list.push(['Mech repair',repairAmount(p)+' HP per hit'])

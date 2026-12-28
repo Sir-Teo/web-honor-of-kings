@@ -83,10 +83,19 @@ async function main(){
       await p.waitForFunction(()=>/Blood Fury · [0-3]\.\ds · [1-9]\d* shield/.test(
         document.querySelector('#buffs [data-effect=bloodUntil]')?.getAttribute('aria-label')))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/blood-active'+width+'.jpg'})
+      // Freeze the clock at six seconds, one tick longer and exactly ready.
+      // Subtracting these two grid times directly gives 6.000000000000007.
+      await p.evaluate(()=>{
+        game.tick=()=>{}
+        game.time=1804/30
+        Object.assign(game.player,{iceReady:1984/30,impactReady:1985/30,bloodReady:game.time})
+      })
       await press('#pause')
       await press('.pauseMenu nav button:nth-child(2)')
-      const stats=await p.innerText('.pauseMenu dl')
-      for(const name of ['Impact','Blood Fury','Ice Armor'])assert.ok(stats.includes(name))
+      for(const [name,value] of [['Impact','7s'],['Blood Fury','Ready'],['Ice Armor','6s']]){
+        const row=p.locator('.pauseMenu dl > div').filter({has:p.getByText(name,{exact:true})})
+        assert.equal(await row.locator('dd').innerText(),value,name)
+      }
       assert.deepEqual(errors,[])
       // The pre-freeze slow loads snowflakes outside Eco mode.
       const expected=['winter-ice.png','winter-shard.json']
