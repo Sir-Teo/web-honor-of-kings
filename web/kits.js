@@ -1,3 +1,4 @@
+import {advanceTime} from './match-clock.js'
 import {combatNumber} from './combat-text.js'
 import {recordFight} from './fight-stats.js'
 import {castHammer} from './wuyan.js'
@@ -19,7 +20,7 @@ export function dist(a,b){
 // Keep the latest source on the affected unit. The three items refresh
 // one timer and never multiply one another's healing reduction.
 export function applyImperil(u,t,item){
-  u.imperil=t+2.5
+  u.imperil=advanceTime(t,2.5)
   u.imperilItem=item
 }
 

@@ -231,9 +231,11 @@ export function statusList(g,{movement='Steer',castLock,queueSlot}={}){
     list.push({key:'daybreakUntil',name:item.name,icon:item.icon,detail:item.detail,end:p.daybreakUntil,timer,
       label:['Daybreak · '+timer,bonus]})
   }
+  let pendingHealing
+  const remainingHP=key=>Math.round((pendingHealing??=healingForecast(p,t,g))?.[key]||0)
   if(p.traceUntil>t){
     const item=itemIndex.get(1161),timer=tenthsLeft(p.traceUntil,t)+'s'
-    const amount=Math.round(healingForecast(p,t,g)?.trace||0)
+    const amount=remainingHP('trace')
     const active=p.traceBreak>t?'Ending':'Traceless'
     const note=p.traceBreak>t?' An attack or skill shortened the remaining time.':''
     list.push({key:'traceUntil',name:item.name,icon:item.icon,end:p.traceUntil,timer,
@@ -331,10 +333,18 @@ export function statusList(g,{movement='Steer',castLock,queueSlot}={}){
   if(p.purgeUntil>t)add('purge','Purge ×'+p.purgeStacks+' · '+left(p.purgeUntil),gear(1727),p.purgeUntil)
   if(p.master?.until>t)add('master','Savagery '+left(p.master.until),gear(p.master.scar?13310:p.master.arcane?1236:1134),p.master.until)
   if(p.sparks)add('spark','Spark '+p.sparks+'/3',gear(1135))
-  if(p.punisherHeal)add('punisher','Mortal Punisher',gear(11210))
+  function healingItem(key,id,heal){
+    if(!(heal?.end>t))return
+    const {end,rate}=heal,timer=tenthsLeft(end,t)+'s',item=gear(id)
+    const perSecond=Math.round(rate*recoveryRate(p,t))
+    const label='+'+remainingHP(key)+' HP · '+timer
+    const detail='Recovering '+perSecond+' HP per second at your current healing rate. '+item.detail
+    list.push({key,name:item.name,icon:item.icon,detail,end,timer,label})
+  }
+  healingItem('punisher',11210,p.punisherHeal)
   if(p.veil)add('veil','Mist Veil '+Math.ceil(p.veil),gear(1335))
   if(p.fearlessUntil>t)add('fearless','Fearless ×'+p.fearless,gear(1338),p.fearlessUntil)
-  if(p.guardHeal)add('guardian','Guardian',gear(1347),p.guardHeal.at+3)
+  healingItem('guardian',1347,p.guardHeal)
   if(p.jungle?.limit){
     const item=p.bag.map(i=>items[i]).find(i=>i.jungle)
     if(item){

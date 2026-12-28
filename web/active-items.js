@@ -61,10 +61,10 @@ export function finishDome(u,t){
 export function maim(u,v,t,cause){
   if(!v.hero||!v.hp||u.maimReady>t||!(u.weapons?.has(11311)||u.weapons?.has(1157)))return
   if(!u.hero.skills.some(([name])=>name===cause))return
-  u.maimReady=t+8
-  u.maimed={enemy:v,life:v.life,until:t+3}
+  u.maimReady=advanceTime(t,8)
+  u.maimed={enemy:v,life:v.life,until:advanceTime(t,3)}
   if(!(v.indomitable>t)){
-    v.maimSlow=t+3*controlDuration(v,t)
+    v.maimSlow=advanceTime(t,3*controlDuration(v,t))
     v.maimRate=.1*(1+(u.level-1)/14)
   }
 }

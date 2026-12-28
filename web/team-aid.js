@@ -1,11 +1,11 @@
 import {homingArrival} from './homing-arrival.js'
 import {iceArmorGrant,iceArmorDuration,iceArmorCooldown,slingMark,slingBurst} from './contact-control.js'
 import {canUseCommon,commonSkills,frozenBonus,healAmount} from './common.js'
-import {curtainReady} from './weapons.js'
+import {curtainReady,punisher} from './weapons.js'
 import {sanctuaryReady} from './sanctuary.js'
 import {canUseRoam,roamRange,rescueDuration,rescueShield} from './roaming.js'
 import {roamAid} from './roam-aid.js'
-import {dist,shieldTotal,recoveryRate} from './kits.js'
+import {dist,shieldTotal,recoveryRate,applyImperil} from './kits.js'
 import {controlLock} from './control.js'
 import {motionBlocksSkill} from './skill-buffer.js'
 import {fluxCovers,fluxRate} from './sun-bin.js'
@@ -20,9 +20,9 @@ import {bootScale} from './boots.js'
 import {bloodPayment,equipmentThreats} from './defensive-actives.js'
 import {defenseMultiplier} from './mitigation.js'
 import {inSight} from './vision.js'
-import {veilBeforeHit,veilCooldown} from './defense-items.js'
+import {veilBeforeHit,veilCooldown,guardianHit} from './defense-items.js'
 import {incomingHealing} from './recovery.js'
-import {traceFlow} from './traceless.js'
+import {itemFlow} from './item-healing.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {shieldDelay,stormCapacity} from './awakening.js'
 import {bladeRested} from './movement.js'
@@ -170,18 +170,42 @@ export function incomingFire(g,h,capacity,heal){
   return fire
 }
 
+// A first hit can trigger a heal before the next shot. Track the rolling
+// loss window privately and spend only HP damage, never a shield payment.
+function projectedItems(h,t,hits){
+  const guardian=h.defenseItems?.has(1347)
+  if(hits.length<2||!guardian&&!h.weapons?.has(11210))return itemFlow(h,t)
+  const u=Object.create(h)
+  if(guardian)u.guardHits=h.guardHits?.slice()
+  let flow=itemFlow(u,t)
+  return {
+    get next(){return flow?.next??Infinity},
+    apply(hp){return flow.apply(hp)},
+    hit(at,hp,lost,attacker,secondary){
+      const guard=u.guardHeal,weapon=u.punisherHeal
+      u.hp=hp
+      if(guardian)guardianHit(u,at,lost)
+      punisher(u,at)
+      if(!secondary&&attacker?.weapons?.has(11210))applyImperil(u,at,11210)
+      if(guard===u.guardHeal&&weapon===u.punisherHeal)return
+      // Keep the contact tick for an older heal. Newly triggered
+      // recovery pays only for time elapsed after this hit.
+      const first=impactTime(t,at-t)
+      flow=itemFlow(u,advanceTime(first,-1/tickRate))
+    }
+  }
+}
+
 // Queued heals precede projectile impacts. Regeneration and equipment
 // heals follow them. Advance clocks even at full HP to avoid reusing a pulse.
-function passiveHeals(v,t,convert,includeRegen,hymn,healing){
-  const trace=traceFlow(v,t)
-  if(!includeRegen&&!trace&&!hymn&&!healing)return
+function passiveHeals(v,t,convert,includeRegen,hymn,healing,items){
   let regen=includeRegen?5*(Math.floor((t+1e-8)/5)+1):Infinity
   let holy=includeRegen&&v.hero.id===166?Math.max(t+1/tickRate,v.vanguardAt??2):Infinity
   let blade=includeRegen&&v.hero.id===193?advanceTime(t,1/tickRate):Infinity
   return (hp,at,unit=v)=>{
     if(!Number.isFinite(at))return hp
     while(true){
-      const next=Math.min(regen,holy,blade,trace?.next??Infinity,hymn?.next??Infinity,healing?.next??Infinity)
+      const next=Math.min(regen,holy,blade,items?.next??Infinity,hymn?.next??Infinity,healing?.next??Infinity)
       const queued=next===hymn?.next||next===healing?.next
       if(queued?next>at+1e-8:next>=at-1e-8)break
       if(convert)hp=convert(hp,next)
@@ -190,7 +214,7 @@ function passiveHeals(v,t,convert,includeRegen,hymn,healing){
       }else if(queued){
         hp=Math.min(v.max,hp+hymnHeal(v)*recoveryRate(v,next,hp))
         hymn.next=--hymn.left?next+1:Infinity
-      }else if(next===trace?.next)hp=trace.apply(hp)
+      }else if(next===items?.next)hp=items.apply(hp)
       else if(next===blade){
         // Armor expires before the passive heal, after shots on this tick.
         if(unit.armorHealth&&next>=unit.armorUntil){
@@ -275,7 +299,8 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer}={}){
   viewer??=events&&g.player&&hits.some(hit=>hit.u===g.player)?g.player.team:h.team
   const healing=until>t&&incomingHealing(g,h,viewer,until)
   const hymn=h.hero.id===184&&{ready:h.hymnReady||0,next:Infinity,...pendingHymn(h,t)}
-  const heal=(events||h.traceUntil>t||hymn||healing)&&passiveHeals(h,t,blood&&convert,!!events,hymn,healing)
+  const items=projectedItems(h,t,hits)
+  const heal=(events||items||hymn||healing)&&passiveHeals(h,t,blood&&convert,!!events,hymn,healing,items)
   const mana=[h.manaShield,h.manaShieldUntil]
   const iceBarrier=[h.iceBarrier,h.iceUntil]
   const light=[h.lightShield,h.lightUntil]
@@ -350,6 +375,7 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer}={}){
     }
     if(healing)healing.interrupt(u,amount,at)
     hp-=amount
+    if(amount>0&&hp>0)items?.hit?.(at,hp,amount,u,secondary)
     if(hymn&&amount>0&&hp>0&&at>=hymn.ready){
       hymn.ready=at+hymnCooldown
       hymn.order=Infinity

@@ -148,6 +148,10 @@ Look above a hero’s health bar for **−30%** or **−35%**. The strip beneath
 
 With **Incoming shot warnings** on, **Guard** counts down to the first hit Dispel can reduce. The browser compares the next 0.9 seconds of visible attacks with and without Dispel. It recommends a cast if you would survive an otherwise lethal sequence or save at least 5% of maximum HP. Below 45% HP, the threshold falls to 2% of maximum HP. These thresholds are guidance for the browser game.
 
+**Mortal Punisher** starts healing when a hit leaves you below 30% HP. **Longnight Guardian** starts when hits cost you more than 30% of your maximum HP within three seconds. Each badge shows the remaining HP it can restore and a countdown. Hold the badge to see your current healing rate. **Pause → Stats** shows when the item can trigger again.
+
+The green preview on your HP bar combines active healing effects and leaves room for shields. The estimate accounts for healing penalties as they expire and stops at full HP. Incoming damage warnings count only healing due before the hit. A hit on the same tick as a passive heal lands first.
+
 **Shadow Dart** activates Traceless. You move 30% faster and heal for up to 2.5 seconds as a ranged hero or 1.25 seconds in melee. The healing rate depends on your level and the HP you lost during the three seconds before activation. The HP bar previews the remaining healing. Open **Stats** to see how much Traceless contributes.
 
 The eye above your HP bar says **Hidden** when the other team cannot see you. A tower, the enemy fountain or a reveal skill can make you **Visible** while you keep the speed and healing. The timer counts down the item effect. Attacking or casting a hero skill cuts the remaining time to at most half a second. The effect icon says **Ending** if that shortened the duration. Another attack cannot extend it.

@@ -92,7 +92,7 @@ export function magicHit(g,u,v,cause){
   const gear=u.magicItems,t=g.time
   if(gear.has(1727)&&v.hero){
     u.purgeStacks=u.purgeUntil>t?Math.min(6,u.purgeStacks+1):1
-    u.purgeUntil=t+4
+    u.purgeUntil=advanceTime(t,4)
   }
   const skill=u.hero.skills.some(([name])=>name===cause)
   if(!skill&&cause!=='Basic attack')return

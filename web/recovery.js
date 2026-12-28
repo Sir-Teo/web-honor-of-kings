@@ -7,7 +7,7 @@ import {regenerate} from './regeneration.js'
 import {springRecovery} from './fountain.js'
 import {bladeRested} from './movement.js'
 import {vanguardHeal} from './arthur.js'
-import {traceFlow} from './traceless.js'
+import {itemFlow,healingItems} from './item-healing.js'
 import {fluxHealing} from './sun-bin.js'
 
 export const recoveryDuration=5
@@ -53,10 +53,10 @@ export function startRecovery(g,u,key,grant){
 // Keep HP on one private record per recipient. A pulse that changes
 // one hero's percentage can redirect the very next Tune to someone else.
 function patient(u,t,events,extra,external=false){
-  const a={u,hp:u.hp,max:u.max,mana:u.mana??0,rows:[],flux:0,trace:0}
-  // An incoming hit sequence advances its own Traceless and passive
+  const a={u,hp:u.hp,max:u.max,mana:u.mana??0,rows:[],flux:0}
+  // An incoming hit sequence advances its own item and passive
   // clocks. Keep interruptible channels here with the other team heals.
-  if(!external)a.flow=traceFlow(u,t)
+  if(!external)a.flow=itemFlow(u,t)
   function add(plan){
     const row={key:plan.key,left:plan.left,hp:0,mana:0,next:plan.next}
     a.rows.push(row)
@@ -86,11 +86,7 @@ function linkRegen(a,at){
     const t=a.nextTick
     if(u.auraRegen)u.hp=Math.min(u.max,u.hp+u.max*u.auraRegen*dt/5*recoveryRate(u,t))
     if(u.auraMana)u.mana=Math.min(u.maxMana,u.mana+u.auraMana*dt/5)
-    if(a.flow?.next<=t+1e-8){
-      const hp=u.hp
-      u.hp=a.flow.apply(hp)
-      a.trace+=u.hp-hp
-    }
+    if(a.flow?.next<=t+1e-8)u.hp=a.flow.apply(u.hp)
     if(u.hero.id===193&&bladeRested(u,t)){
       u.hp=Math.min(u.max,u.hp+dt*u.max*.01*recoveryRate(u,t))
       u.mana=Math.min(u.maxMana,u.mana+dt*u.maxMana*.01)
@@ -113,16 +109,15 @@ function before(a,at){
   if(a.regen&&Number.isFinite(at))return linkRegen(a,at)
   const flow=a.flow
   if(!flow)return
-  const start=a.hp
   while(flow.next<at-1e-8&&a.hp<a.max)a.hp=flow.apply(a.hp)
-  a.trace+=a.hp-start
 }
 
 function result(a){
   before(a,Infinity)
-  const hp=a.regen?a.rows.reduce((sum,row)=>sum+row.hp,a.flux+a.trace):a.hp-a.u.hp
+  const {trace=0,punisher=0,guardian=0}=a.flow||{}
+  const hp=a.regen?a.rows.reduce((sum,row)=>sum+row.hp,a.flux+trace+punisher+guardian):a.hp-a.u.hp
   const mana=a.regen?a.rows.reduce((sum,row)=>sum+row.mana,0):a.mana-(a.u.mana??0)
-  return {hp,mana,flux:a.flux,trace:a.trace,rows:a.rows}
+  return {hp,mana,flux:a.flux,trace,punisher,guardian,rows:a.rows}
 }
 
 function projectHeal(a,amount){
@@ -282,7 +277,7 @@ export function pickupEstimates(g,grants){
 }
 
 function individual(u,t,extra){
-  if(!extra&&!(u.flux?.until>t&&fluxHealing(u.flux))&&!(u.traceUntil>t&&u.traceRegen>0)&&
+  if(!extra&&!(u.flux?.until>t&&fluxHealing(u.flux))&&!healingItems(u,t)&&
     !u.healPlans?.some(p=>active(u,p,t)))return
   const events=[]
   const a=patient(u,t,events,extra)

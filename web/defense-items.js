@@ -1,5 +1,6 @@
 import {advanceTime} from './match-clock.js'
 import {restore,applyImperil} from './kits.js'
+import {itemHeal,tickItemHeal} from './item-healing.js'
 import {controlDuration} from './boots.js'
 
 export const defenseItems=[
@@ -90,40 +91,44 @@ export function defenseHit(g,u,attacker,lost){
   if(!gear)return
   if(gear.has(1338)){
     u.fearless=Math.min(10,(u.fearlessUntil>t?u.fearless:0)+(attacker.hero?2:1))
-    u.fearlessUntil=t+3
+    u.fearlessUntil=advanceTime(t,3)
   }
   if(gear.has(1333)&&attacker.hero&&!(attacker.indomitable>t)){
     const ready=u.steelReady??=new WeakMap()
     if(!(ready.get(attacker)>t)){
-      ready.set(attacker,t+3)
-      attacker.coldUntil=t+2.5*controlDuration(attacker,t)
+      ready.set(attacker,advanceTime(t,3))
+      attacker.coldUntil=advanceTime(t,2.5*controlDuration(attacker,t))
       attacker.coldRate=.075*scale(u)
       attacker.coldAttack=.2*scale(u)
     }
   }
   if(gear.has(1336)&&lost>=.1*(u.hp+lost)&&!(u.shockReady>t)){
-    u.shockReady=t+2
+    u.shockReady=advanceTime(t,2)
     // Resolve after the incoming hit. Two bucklers cannot recurse.
     g.later(u,0,()=>{
       const radius=5
       g.effect('frost',u,u,'#8addff',.8,radius).frostItem='shock'
       for(const e of units(g,u,radius)){
         if(!(e.indomitable>g.time)){
-          e.shockUntil=g.time+2*controlDuration(e,g.time)
+          e.shockUntil=advanceTime(g.time,2*controlDuration(e,g.time))
           e.shockRate=.15*scale(u)
         }
         g.hurt(u,e,130*scale(u),true,false,true,'Frost Shock')
       }
     })
   }
-  if(gear.has(1347)&&!(u.guardReady>t)){
-    const hits=u.guardHits??=[]
-    while(hits.length&&hits[0].at<t-3)hits.shift()
+  if(gear.has(1347))guardianHit(u,t,lost)
+}
+
+export function guardianHit(u,t,lost){
+  if(!(u.guardReady>t)){
+    const hits=u.guardHits??=[],since=advanceTime(t,-3)
+    while(hits.length&&hits[0].at<since)hits.shift()
     hits.push({at:t,lost})
     if(hits.reduce((sum,h)=>sum+h.lost,0)>u.max*.3){
       u.guardHits=null
-      u.guardReady=t+7
-      u.guardHeal={at:t,rate:(320+.08*u.max)/3}
+      u.guardReady=advanceTime(t,7)
+      u.guardHeal=itemHeal(t,3,320+.08*u.max)
     }
   }
 }
@@ -131,12 +136,8 @@ export function defenseHit(g,u,attacker,lost){
 export function defenseTick(g,u,dt){
   const t=g.time,gear=u.defenseItems
   refreshVeil(u,t)
-  if(gear.has(1332))restore(g,u,dt*u.max*(u.plateHit>t-3?.005:.01),null,false)
-  if(u.guardHeal){
-    const heal=u.guardHeal,end=Math.min(t,heal.at+3)
-    restore(g,u,heal.rate*(end-Math.max(heal.at,t-dt)),null,false)
-    if(end>=heal.at+3)u.guardHeal=null
-  }
+  if(gear.has(1332))restore(g,u,dt*u.max*(u.plateHit>advanceTime(t,-3)?.005:.01),null,false)
+  if(u.guardHeal)u.guardHeal=tickItemHeal(g,u,u.guardHeal,dt)
   if(gear.has(1331)){
     u.capeAt??=t-dt+1
     if(t+1e-8<u.capeAt)return

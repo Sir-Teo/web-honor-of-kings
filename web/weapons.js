@@ -4,6 +4,7 @@ import {veilBeforeHit} from './defense-items.js'
 import {crimsonHit} from './crimson.js'
 import {apoplexy} from './defensive-actives.js'
 import {restore,shieldTotal} from './kits.js'
+import {itemHeal,tickItemHeal} from './item-healing.js'
 import {basicSound,contact} from './impact-audio.js'
 import {strikeContact} from './contact.js'
 import {controlDuration} from './boots.js'
@@ -93,17 +94,12 @@ export function armSword(u,t){
 }
 export function punisher(u,t){
   if(!u.weapons?.has(11210)||u.punisherReady>t||u.hp>=u.max*.3)return
-  u.punisherReady=t+20
-  u.punisherHeal={at:t,rate:75+75*progress(u)}
+  u.punisherReady=advanceTime(t,20)
+  u.punisherHeal=itemHeal(t,5,375+375*progress(u))
 }
 export function weaponTick(g,u,dt){
   if(u.weapons.has(1127))u.curtainAge=Math.min(250,advanceTime(u.curtainAge||0,dt))
-  const heal=u.punisherHeal
-  if(heal){
-    const end=Math.min(g.time,heal.at+5)
-    restore(g,u,heal.rate*(end-Math.max(heal.at,g.time-dt)),null,false)
-    if(end>=heal.at+5)u.punisherHeal=null
-  }
+  if(u.punisherHeal)u.punisherHeal=tickItemHeal(g,u,u.punisherHeal,dt)
 }
 
 // One shared record per swing, including split arrows and delayed area hits.
@@ -171,7 +167,7 @@ export function weaponHit(g,u,v,roll){
     for(const e of g.enemies(u,radius,v)){
       if(e.kind==='tower'||e.kind==='base'||e.invulnerable>t)continue
       if(!(e.indomitable>t||e.boss)){
-        e.scarSlow=t+.5*controlDuration(e,t)
+        e.scarSlow=advanceTime(t,.5*controlDuration(e,t))
         e.scarRate=.15*(1+progress(u))*(ranged(u)?.5:1)
       }
       g.hurt(u,e,scar,false,false,true,'Frostscar')
