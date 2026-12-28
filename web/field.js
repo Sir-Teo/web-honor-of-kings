@@ -375,7 +375,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     skillIndicators(renderer&&scene,tex,rangeArt),loadGroundAim(renderer&&scene,tex,active,game,()=>disposed),
     !game.practice&&!game.replay&&laneGuide(scene,game,guide,tex).catch(console.warn)
   ]
-  // A slow combat clip should not keep a ready rig out of the fountain.
+  // A slow combat clip should not keep a ready hero off the field.
   // Stage movement first and promote the same bones when the full set arrives.
   function openingActor(u){
     if(loadingPoses.has(u))return loadingPoses.get(u)
@@ -388,6 +388,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         actorLighting(body)
         arrivals.set(u,body)
         scene.add(body)
+        game.onReplayAsset?.()
         return body
       }).catch(error=>{
         loadingPoses.delete(u)
@@ -545,7 +546,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   }
   async function prepareActor(u,lineup){
     const id=u.buff||u.hero.id
-    const staged=!renderer&&u.hero&&u.team===game.player.team
+    const staged=!renderer&&!!u.hero
     const body=staged?await openingActor(u):await loadActor(id,quality,!!renderer)
     if(disposed){disposeTree(body);return}
     body.clips??={}
@@ -687,7 +688,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     props[key]=new T.Group().add(tower,ruin)
   }
   // Canvas streams on visibility. WebGL also uses this bounded queue for
-  // monsters and later waves. Keep each icon until its meshes and clips are ready.
+  // monsters and later waves. Heroes can walk before their attack clips arrive.
   const reserves=[]
   function requestActor(u,lineup){
     const building=u.kind==='tower'||u.kind==='base'

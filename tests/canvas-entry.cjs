@@ -1,21 +1,68 @@
 const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
+function forceCanvas(){
+  const get=HTMLCanvasElement.prototype.getContext
+  HTMLCanvasElement.prototype.getContext=function(type,...args){
+    return type.startsWith('webgl')?null:get.call(this,type,...args)
+  }
+}
+
+// Use the public moving-target drill. Hold one enemy attack clip after
+// the model arrives and check that the running pose survives promotion.
+async function opponent(browser){
+  const page=await browser.newPage({viewport:{width:740,height:320},hasTouch:true,isMobile:true})
+  const errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  await page.addInitScript(forceCanvas)
+  let release,waiting=false
+  const gate=new Promise(done=>release=done)
+  try{
+    await page.route('**/assets/167-atk1.json',async route=>{
+      waiting=true
+      await gate
+      await route.continue()
+    })
+    await page.route('**/field.js',async route=>{
+      const response=await route.fetch()
+      const body=(await response.text()).replace('flat.actors.paint(ctx,models,screen,s,t)',`$&
+        const opponent=game.heroes.find(u=>u.hero.id===167)
+        window.enemyFrame={drawn:flat.actors.drawn.has(opponent),ready:models.get(opponent),staged:arrivals.get(opponent)}`)
+      await route.fulfill({response,body})
+    })
+    await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
+    for(const selector of ['#solo','.roster button:has-text("Arthur")','#practice','.opponents [value="167"]',
+      '.practicePicker .gold','#training','.practiceSpeed [aria-keyshortcuts="1"]','[data-targets]',
+      '[data-motion=strafe]','[data-formation=solo]'])await page.tap(selector)
+    await page.waitForSelector('#practiceStep:visible')
+    await page.evaluate(()=>{for(let i=0;i<4;i++)document.querySelector('#practiceStep').click()})
+    await page.waitForFunction(()=>window.enemyFrame?.drawn&&enemyFrame.staged?.last==='Run')
+    assert.ok(waiting)
+    const model=await page.evaluateHandle(()=>enemyFrame.staged)
+    assert.ok(await page.evaluate(()=>!enemyFrame.ready&&!enemyFrame.staged.clips.Atk1))
+    if(process.env.CAPTURE)await page.screenshot({path:'.work/entry-opponent.jpg'})
+    release()
+    await page.waitForFunction(()=>enemyFrame.drawn&&enemyFrame.ready?.clips.Atk1)
+    assert.ok(await page.evaluate(body=>!enemyFrame.staged&&enemyFrame.ready===body&&body.last==='Run',model))
+    assert.deepEqual(errors,[])
+    console.log('Canvas draws a strafing opponent before the attack track arrives and keeps the same model')
+  }finally{
+    release()
+    await page.close()
+  }
+}
+
 async function run(){
   const browser=await launch()
   try{
+    await opponent(browser)
     for(const [width,height,id] of [[844,390,110],[390,844,537],[1280,720,166],[740,320,193]]){
       const page=await browser.newPage({viewport:{width,height},hasTouch:width<1000})
       const errors=[],requests=[]
       page.on('pageerror',e=>errors.push(e.message))
       page.on('request',r=>requests.push(r.url().split('/').at(-1)))
       page.setDefaultTimeout(10000)
-      await page.addInitScript(()=>{
-        const get=HTMLCanvasElement.prototype.getContext
-        HTMLCanvasElement.prototype.getContext=function(type,...args){
-          return type.startsWith('webgl')?null:get.call(this,type,...args)
-        }
-      })
+      await page.addInitScript(forceCanvas)
       let startCombat,resume,attempts=0
       // The initial walk-only stage lasts until the attack set is ready.
       const attack=new Promise(done=>startCombat=done)
