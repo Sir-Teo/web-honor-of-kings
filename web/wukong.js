@@ -353,6 +353,14 @@ export function nimbusPoint(u,t,p){
   p.y=n.y+(u.spawn.y-n.y)*f
 }
 
+// Attacks and queued casts see the position before the tick's walk.
+// Always return a snapshot so previews never move the live rider.
+export function nimbusBefore(u,t,n){
+  const p={x:u.x,y:u.y}
+  if(n>1)nimbusPoint(u,advanceTime(t,(n-1)/tickRate),p)
+  return p
+}
+
 // The flight origin and jumps are fixed. Only the last safe landing
 // changes when a projected hit interrupts the ride above terrain.
 export function copyNimbus(body,u){

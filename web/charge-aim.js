@@ -5,7 +5,7 @@ import {advanceTime,impactCountdown,impactTime,tickRate} from './match-clock.js'
 import {skillDelay} from './skill-buffer.js'
 import {directionalAttack,enemyDistance,targetable} from './targeting.js'
 import {actionBlocked,attackTapWindow,basicDeadline,swingBlocked} from './attack-speed.js'
-import {projectileStride,strideSamples} from './stride.js'
+import {leapSamples} from './leap-plan.js'
 import {swingActive,swingInReach} from './melee.js'
 import {strikeForecast} from './charge-forecast.js'
 import {tapPosition} from './attack-reach.js'
@@ -66,11 +66,10 @@ export function chargeStrikeGuide(g,hidden){
   // can move before that tick, or leave range before the attack starts.
   const available=basicDeadline(u)<=t+attackTapWindow+1e-8
   const n=Math.round((at-t)*tickRate)
-  const track=available&&n>1&&g.settings.leadAim&&projectileStride(g,u,target)
-  const steps=track?strideSamples(target,track,Array.from({length:n},(_,i)=>({n:i+1}))):undefined
+  const steps=available&&n>1?leapSamples(g,target,Array.from({length:n},(_,i)=>({n:i+1}))):undefined
   const point=steps?.at(-1)??target
   const origin=tapPosition(g,target,at,1,steps)
-  if(!origin&&!track)return
+  if(!origin&&!steps)return
   const leaving=!origin
   const landing=leaving?undefined:chargeLanding(origin,point)??origin
   const mode=i.bufferedAttack?.mode??i.attackMode
@@ -94,10 +93,11 @@ export function chargeStrikeTimer(g,hidden,ready){
   if(!target.hero||hidden.has(target)||g.concealed(target,u.team))return
   const at=shot?impactTime(t,shot.meleeAt-t):advanceTime(ready.windup,chargeContact)
   const landing=shot?u.chargeDash?.to??u:ready.landing
-  const point=ready?.leaving?ready.point:arthurPosition(g,target,Math.round((at-t)*tickRate))
-  const miss=!landing||!swingInReach(shot??{reach:u.range},landing,point)
+  const projected=ready?.leaving?ready.point:arthurPosition(g,target,Math.round((at-t)*tickRate))
   const guarded=target.teleportGuards||g.practice?.guard.has(target)
-  const forecast=landing&&!guarded?strikeForecast(g,target,ready,shot,landing,at,miss):undefined
+  const forecast=landing&&!guarded?strikeForecast(g,target,ready,shot,landing,at,projected):undefined
+  const point=forecast?.point??projected
+  const miss=forecast?.miss??(!landing||!swingInReach(shot??{reach:u.range},landing,point))
   const protection=guarded?'Guarded':target.immune>at||target.invulnerable>at?'Immune':undefined
   const blocked=ready?.leaving?'Leaving range':forecast?.finish??(miss?'Miss':forecast?.blocked??protection)
   const control=forecast?.control

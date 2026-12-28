@@ -4,7 +4,9 @@ import {arthurPosition} from './arthur-release.js'
 import {basicAttacks,nextSwing} from './heroes.js'
 import {steerBefore} from './ground-danger.js'
 import {shieldTotal} from './kits.js'
-import {tickRate} from './match-clock.js'
+import {tickRate,advanceTime} from './match-clock.js'
+import {advanceNimbus,copyNimbus,endRecall} from './wukong.js'
+import {swingInReach} from './melee.js'
 import {attackParts} from './strikes.js'
 import {projectSequence} from './team-aid.js'
 import {whirlContacts,whirlHits} from './whirl-contacts.js'
@@ -28,7 +30,7 @@ function strikePath(g,target,ready){
 // The simulation moves Arthur, checks scheduled Whirl visits, then resolves
 // the sword. Keep equal-tick contacts in that order. A Shroud consumed by
 // Whirl can protect against the sword even though basic attacks bypass it.
-export function strikeForecast(g,target,ready,shot,landing,at,miss){
+export function strikeForecast(g,target,ready,shot,landing,at,point){
   const u=g.player,hits=[]
   let whirl
   if(u.whirls){
@@ -36,6 +38,20 @@ export function strikeForecast(g,target,ready,shot,landing,at,miss){
     whirl=frames[0]
     for(const frame of frames)whirlHits(frame,target,hit=>hits.push(hit))
   }
+  // An absorbed Whirl still stops Nimbus, but a blocked visit does
+  // not. Keep the last open step for an interruption above terrain.
+  if(target.nimbus&&whirl){
+    const contact=projectSequence(g,target,hits).find(e=>!e.blocked)
+    if(contact){
+      const rider={x:target.x,y:target.y}
+      copyNimbus(rider,target)
+      const n=Math.round((contact.hit.at-g.time)*tickRate)
+      for(let i=1;i<n;i++)advanceNimbus(rider,advanceTime(g.time,i/tickRate))
+      endRecall(rider)
+      point={x:rider.x,y:rider.y}
+    }
+  }
+  const miss=!swingInReach(shot??{reach:u.range},landing,point)
   // Silence checks immunity after the sword and weapon effects. Breaking
   // Angela's beam shield on any of those hits can remove its protection.
   const source=shot??{valiant:true}
@@ -78,5 +94,5 @@ export function strikeForecast(g,target,ready,shot,landing,at,miss){
   const combined=spinDamage>0&&strikeDamage>0
   const onlyWhirl=spinDamage>0&&!strikeDamage
   absorbed=Math.min(shieldTotal(target,g.time),absorbed)
-  return {whirl,combined,onlyWhirl,remaining,absorbed,loss,control,blocked,finish,whirlFinish,stop}
+  return {point,miss,whirl,combined,onlyWhirl,remaining,absorbed,loss,control,blocked,finish,whirlFinish,stop}
 }

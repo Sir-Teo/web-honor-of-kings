@@ -85,7 +85,10 @@ export function whirlTimers(g,hidden,flashPoint,strike){
   const timers=[]
   for(const v of g.heroes){
     if(!v.hp||v.team===u.team||v.retired||hidden.has(v)||guarded(g,v))continue
-    let [hit]=whirlContacts(g,u,v,v,Infinity,flashPoint||u)
+    // Check the flight before each scan. A rider can cross the entire
+    // circle between the opening hit and the next eligible visit.
+    const path=v.nimbus?{targetAt:at=>arthurPosition(g,v,Math.round((at-t)*tickRate))}:undefined
+    let [hit]=whirlContacts(g,u,v,v,Infinity,flashPoint||u,path)
     // During a committed attack, use the exact same moving victim as
     // the strike preview. Later visits still use the ordinary timer.
     if(strike?.committed&&strike.target===v&&strike.forecast){

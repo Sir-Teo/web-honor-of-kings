@@ -5,7 +5,7 @@ import {dianPoint,leapTime,leapStart,leapHit,leapActive} from './dian-motion.js'
 import {skillDelay} from './skill-buffer.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {projectileStride,strideSamples} from './stride.js'
-import {nimbusPoint} from './wukong.js'
+import {nimbusBefore} from './wukong.js'
 import {dist} from './kits.js'
 
 const ticks=duration=>Math.ceil(duration*tickRate-1e-8)
@@ -14,11 +14,7 @@ const point=p=>({x:p.x,y:p.y})
 // Release and contact both precede movement. Nimbus follows a fixed
 // flight even with walking prediction off, including over terrain.
 export function leapSamples(g,v,frames){
-  if(v.nimbus)return frames.map(({n})=>{
-    const p=point(v)
-    if(n>1)nimbusPoint(v,advanceTime(g.time,(n-1)/tickRate),p)
-    return p
-  })
+  if(v.nimbus)return frames.map(({n})=>nimbusBefore(v,g.time,n))
   const track=g.settings.leadAim&&projectileStride(g,g.player,v)
   if(track)return strideSamples(v,track,frames)
 }

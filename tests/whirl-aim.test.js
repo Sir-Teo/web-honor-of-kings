@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {rideNimbus} from '../web/wukong.js'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {whirlAim,whirlTimers} from '../web/whirl-aim.js'
@@ -206,4 +207,27 @@ test('cancellation, fog, recall and noninteractive states clear stale labels',()
   assert.equal(timers().timers[0].at,.9)
   u.life++
   assert.equal(timers(),undefined)
+})
+
+test('Whirl checks incoming and departing Nimbus riders at the next eligible scan',()=>{
+  for(const [x,y,age,at] of [[38,56,.65,.3],[41,53,.4,.5],[47,50,.65,undefined],[47,50,.4,.2]]){
+    const {g,v,step,cast,hidden,timers}=scene(10)
+    g.settings.leadAim=false
+    cast()
+    step(3)
+    Object.assign(v,{x,y,recall:5})
+    rideNimbus(v,g.time-age)
+    hidden.add(v)
+    assert.ok(!timers())
+    hidden.clear()
+    const before=structuredClone(v.nimbus)
+    assert.equal(timers()?.timers[0].at,at)
+    assert.deepEqual(v.nimbus,before)
+    let hit
+    for(let i=0;i<40;i++){
+      step()
+      if(v.taken){hit=g.time;break}
+    }
+    assert.equal(hit,at)
+  }
 })

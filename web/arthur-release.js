@@ -1,5 +1,6 @@
 import {seal,excaliburContact} from './arthur-timing.js'
 import {sealBurn,sealRate,excaliburLanding,tracksExcalibur} from './arthur.js'
+import {nimbusBefore} from './wukong.js'
 import {whirlOrigin} from './whirl-contacts.js'
 import {sealHits} from './excalibur-danger.js'
 import {swingThreat} from './melee-threats.js'
@@ -8,6 +9,7 @@ import {enemyDistance} from './targeting.js'
 import {projectileStride,strideSamples} from './stride.js'
 
 export function arthurPosition(g,v,n){
+  if(v.nimbus)return n>1?nimbusBefore(v,g.time,n):v
   const track=n&&g.settings.leadAim&&projectileStride(g,g.player,v)
   return track?strideSamples(v,track,[{n}])[0]:v
 }

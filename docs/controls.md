@@ -822,6 +822,8 @@ With **Attack timing meter** on, **Strike · 0.3s** shows the windup against an 
 
 With **Lead moving targets** on, a diamond estimates where the hero will be when the sword falls. **Leaving range** warns that a queued attack could lose its target before Arthur starts. **Miss** means the hero could escape the sword after Arthur commits to his landing. A turn or sudden change in speed can change either prediction.
 
+Against a visible Wukong on Nimbus, the dash and strike guides follow his flight even with **Lead moving targets** off. If Whirling Strike knocks him off the cloud before the sword lands, the preview checks sword reach from his landing spot.
+
 If **Whirling Strike** is already active, **Whirl + Strike** estimates the HP your target will lose from both attacks through sword contact. The shaded part of the health bar includes shield damage. Once you attack, the timers count down separately. A spin on the same tick hits first, so it can break a shield or trigger Shroud before the sword lands. If Whirl defeats the target during the dash, the landing circle shows where Arthur should stop.
 
 As Arthur, hold **Whirling Strike** to see which visible enemies are in the opening circle. The damage badge shows the first hit only. If you queue the skill during a charge or leap, the circle moves to your expected landing. The health bar includes the earlier strike. **Lead Aim** uses visible movement to estimate who will be inside when you land.

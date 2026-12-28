@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
+import {rideNimbus} from '../web/wukong.js'
 import {heroes} from '../web/heroes.js'
 import {chargeAim,chargeStrikeGuide,chargeStrikeTimer} from '../web/charge-aim.js'
 import {shape} from '../web/aim.js'
@@ -525,5 +526,71 @@ test('a lethal early visit shortens the lunge unless Destiny preserves the targe
     assert.equal(u.x,(plan.stop??guide.landing).x)
     assert.equal(!!v.revives,item==='revive')
     assert.equal(g.time,14/30)
+  }
+})
+
+test('queued Charge sees Nimbus leave the circle before release without walking prediction',()=>{
+  const {g,u,v,aim,cast,step}=scene(3)
+  g.settings.leadAim=false
+  v.recall=5
+  rideNimbus(v,-.65)
+  u.shotReady=10/30
+  const plan=aim()
+  assert.equal(plan.hint,'Dash · Attack within 3s')
+  assert.equal(plan.trails[0].inside,false)
+  cast()
+  step(9)
+  assert.deepEqual(plan.trails[0].p,{x:v.x,y:v.y})
+  step()
+  assert.deepEqual(u.chargeDash.to,plan.path.end)
+})
+
+test('the charged sword locks before the flight step and separates misses from lost reservations',()=>{
+  for(const lead of [false,true])for(const [d,wait] of [[3,1],[3,4],[6.2,4]]){
+    const {g,u,v,strike,timer,step}=scene(d)
+    g.settings.leadAim=lead
+    v.recall=5
+    rideNimbus(v,-.65)
+    u.charge=3
+    u.next=wait/30
+    const before=structuredClone(v.nimbus),guide=strike(),plan=timer()
+    assert.equal(plan.label,d===3?'Miss · 0.3s':'Leaving range')
+    assert.deepEqual(v.nimbus,before)
+    Object.assign(g.input,{attack:true,attackPressed:true,attackMode:'basic'})
+    step()
+    g.input.attack=false
+    step(wait-1)
+    if(d===3){
+      assert.deepEqual(u.chargeDash.to,guide.landing)
+      assert.equal(timer().miss,true)
+      assert.deepEqual(timer().point,plan.point)
+    }else assert.ok(!u.chargeDash&&u.charge>g.time)
+    step(9)
+    assert.equal(v.hp,9000)
+    assert.ok(v.nimbus&&!v.holyMark)
+  }
+})
+
+test('an earlier Whirl can ground Nimbus in sword reach, even through an absorb shield',()=>{
+  for(const barrier of ['none','shield','shroud']){
+    const {g,v,timer,press,step}=overlap(5)
+    g.settings.leadAim=false
+    v.recall=5
+    rideNimbus(v,g.time-.45)
+    if(barrier==='shield')Object.assign(v,{shield:1500,shieldUntil:4})
+    if(barrier==='shroud')v.shroud=4
+    const before=structuredClone(v.nimbus),view=timer()
+    const missed=barrier==='shroud'
+    assert.ok(view.forecast.whirl.at<view.at)
+    assert.equal(view.miss,missed)
+    assert.deepEqual(v.nimbus,before)
+    press()
+    assert.equal(timer().miss,missed)
+    step(8)
+    assert.ok(Math.hypot(v.x-view.point.x,v.y-view.point.y)<1e-7)
+    step()
+    assert.equal(!!v.nimbus,missed)
+    assert.equal(!!v.silence,!missed)
+    assert.ok(Math.abs(view.forecast.remaining-v.hp)<1e-6)
   }
 })
