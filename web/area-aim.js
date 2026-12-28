@@ -5,7 +5,8 @@ import {windZone,windContact} from './qiao-timing.js'
 import {goldSchedule} from './garuda-motion.js'
 import {fieldClock,nextScan} from './pulse-fields.js'
 import {iceContact,iceRelease,winterSchedule} from './zhaojun-timing.js'
-import {tickRate,advanceTime} from './match-clock.js'
+import {tickRate,advanceTime,impactTime} from './match-clock.js'
+import {ordnancePath} from './ordnance-path.js'
 import {steerBefore} from './ground-danger.js'
 import {trackedStride,stridePoint,projectileStride,strideSamples,blastPoint} from './stride.js'
 import {enemyDistance,targetable} from './targeting.js'
@@ -95,6 +96,17 @@ export function pulsePoint(g,v,field,start=0,speedAt){
 
 export function groundPoint(g,v,delay){
   if(!g.settings?.leadAim||!delay)return v
+  // Predict through an earlier shell or a slow wearing off. Keep the
+  // normal stride for an isolated shot and for runners inside terrain.
+  if(g.player.hero.id===112){
+    const at=impactTime(g.time,delay)
+    const changes=v.bombSlow>g.time&&v.bombSlow<at||v.grenadeSlow>g.time&&v.grenadeSlow<at||
+      g.bombs?.some(b=>b.u===g.player&&impactTime(g.time,b.at-g.time)<at)
+    if(changes&&open(v.x,v.y)){
+      const p=ordnancePath(g,at)(v)
+      if(p)return p
+    }
+  }
   if(g.player.hero.id===152||blastSlot(g.player.hero.id)!=null)return blastPoint(g,g.player,v,delay)
   const track=trackedStride(g,g.player,v)
   return track?stridePoint(v,track,delay):v

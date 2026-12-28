@@ -174,6 +174,35 @@ test('an earlier Air Support hit consumes shields or activates Shroud before the
   }
 })
 
+test('A falling Air Support shell changes grenade coverage before the runner actually slows',()=>{
+  for(const blocked of [false,true]){
+    const {g,u,v,step,hold,guide,release}=practice('solo')
+    g.settings.autoAttack=false
+    g.practice.ai=true
+    g.bot=(e,dt)=>{if(e===v&&g.time>.6)g.walk(e,{x:0,y:-1},dt)}
+    Object.assign(v,{x:u.x+3,y:u.y-3.75,revealed:5,indomitable:blocked?2:0})
+    assert.ok(g.cast(u,2,{x:1,y:0}))
+    step(21)
+    const aim=aimAt(u,{x:v.x,y:v.y+.55})
+    const first=hold(aim),hp=v.hp,seed=g.seed
+    const marks=[]
+    areaHighlights(g,blowfish,first.plan.center,new Set(),e=>marks.push(e))
+    assert.equal(first.contacts.has(v),!blocked)
+    assert.equal(marks.includes(v),!blocked)
+    assert.equal(g.seed,seed)
+    assert.ok(!v.bombSlow)
+    release(aim)
+    for(let i=0;i<18;i++){
+      const prediction=guide()
+      assert.equal(prediction.contacts.has(v),!blocked)
+      if(!blocked)assert.equal(prediction.contacts.get(v).remaining,first.contacts.get(v).remaining)
+      step(1)
+    }
+    assert.equal(v.hp,blocked?hp-520:first.contacts.get(v).remaining)
+    assert.equal(!!v.grenadeSlow,!blocked)
+  }
+})
+
 if(process.env.GRENADE_SWEEP)blastSweep(112,0,blowfish,18,'grenadeCast','grenadeRate')
 
 test('Grenade shades a visible wave once across hold, draw and flight, respecting armor and immunity',()=>{
@@ -223,4 +252,22 @@ test('Air Support can set up a grenade KO or take it first without changing the 
   step(3)
   assert.equal(combo.hp,0)
   assert.equal(survivor.hp,shown.contacts.get(survivor).remaining)
+})
+
+test('The grenade preview lets a runner regain speed after an earlier slow expires',()=>{
+  const {g,u,v,step,hold,release}=practice('solo')
+  g.settings.autoAttack=false
+  g.practice.ai=true
+  g.bot=(e,dt)=>{if(e===v)g.walk(e,{x:0,y:-1},dt)}
+  Object.assign(v,{x:u.x+3,y:u.y-3,revealed:5,bombSlow:8/tickRate,bombRate:.35})
+  step(4)
+  const hp=v.hp,aim=aimAt(u,{x:v.x,y:v.y+.65})
+  const shown=hold(aim)
+  assert.ok(!shown.contacts.has(v))
+  const p=shown.trails.find(t=>t.target===v).p
+  release(aim)
+  step(17)
+  assert.ok(dist(p,v)<1e-7)
+  step(1)
+  assert.equal(v.hp,hp)
 })

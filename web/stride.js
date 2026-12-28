@@ -64,11 +64,13 @@ export function stridePositions(g,u,pace){
     }
     const path=routes.get(e)
     if(!path)return e
-    const n=Math.max(0,Math.round((at-g.time)*tickRate)-1)
+    // A queued ground cast can resolve just before this tick’s walks.
+    const pending=pace&&g.nextWalker!=null&&g.units.indexOf(e)>=g.nextWalker?1:0
+    const n=Math.max(0,Math.round((at-g.time)*tickRate)-1+pending)
     const {points,dir,speed}=path
     while(points.length<=n){
       const {x,y}=points.at(-1),p={x,y}
-      const walk=pace?pace(e,advanceTime(g.time,points.length/tickRate),dir,speed):speed
+      const walk=pace?pace(e,advanceTime(g.time,(points.length-pending)/tickRate),dir,speed):speed
       travel(p,dir,walk/tickRate)
       points.push(p)
     }
