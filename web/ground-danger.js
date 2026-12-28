@@ -18,6 +18,7 @@ import {manaShieldReady} from './magic-items.js'
 import {incomingHits,projectIncoming} from './team-aid.js'
 import {speedToward} from './movement.js'
 import {insideBlast,crossesSector,rearExit,contactRadius,walkLocked,walkStep,steering,steeringPath} from './ground-steering.js'
+import {defenseMotion} from './homing-arrival.js'
 import {dreadProtected} from './volley-danger.js'
 import {advanceTime,impactTime,tickRate,impactCountdown} from './match-clock.js'
 
@@ -190,8 +191,14 @@ function groundContact(g,u,w,point=u,walk){
   if(!(u.untargetableUntil>at||u.invulnerable>at))return at
 }
 
-function exposedToFear(g,u,zone,at){
-  return dist(u,zone)<=zone.radius&&!(u.recall&&u.recall<at-1e-8)&&!dreadProtected(g,u,at)
+// A previous volley can spend the single block on the way into the
+// ring. Check both contacts on the same path, without moving the caster.
+function fearProtected(g,u,zone,at,path){
+  return path?blastProtected(g,u,zone,at,u,path):dreadProtected(g,u,at)
+}
+
+function exposedToFear(g,u,zone,at,path){
+  return !(u.recall&&u.recall<at-1e-8)&&insideWarning(zone,path?path(at):u)&&!fearProtected(g,u,zone,at,path)
 }
 
 export function groundWarning(g,flashing=false){
@@ -213,12 +220,14 @@ export function groundWarning(g,flashing=false){
     const preview=(guided||w.kind==='dread'||w.magma||w.tremor)&&flashing?.x!=null&&insideWarning(w,flashing)
     const walking=guided&&!flashing&&(u.nimbus||steering(g,u))&&imminent(g,u,w)
     if(walking)walk??=steeringPath(g,u)
-    if(!inside&&!preview&&!walking)continue
-    const at=inside||walking?groundContact(g,u,w,u,walking?walk:undefined):undefined
+    const path=walking?walk:w.kind==='dread'&&!flashing&&defenseMotion(g,u)
+    if(!inside&&!preview&&!path)continue
+    const at=inside||path?groundContact(g,u,w,u,path||undefined):undefined
     // A brief crossing is harmless if the next step takes the hero
     // back out before contact. Never sample a hidden warning.
-    if(walking&&recall&&recall<at-1e-8)continue
-    const route=walking&&at!=null?walk(at):undefined
+    if(path&&recall&&recall<at-1e-8)continue
+    const protectedFear=w.kind==='dread'&&at!=null&&fearProtected(g,u,w,at,path)
+    const route=path&&at!=null&&!protectedFear?path(at):undefined
     if(!inside&&route&&insideBlast(w,route)&&(!entry||at<entry.at))
       entry={zone:w,at,name:names[w.kind],route,entering:true}
     // Leaving one circle must not mask another blast on the same path.
@@ -226,7 +235,7 @@ export function groundWarning(g,flashing=false){
       if(!leaving||at<leaving.at)leaving={zone:w,at,name:names[w.kind],route}
       continue
     }
-    if(inside&&at!=null&&(!first||at<first.at)&&(w.kind==='dread'?exposedToFear(g,u,w,at):!(recall&&recall<at-1e-8))){
+    if(inside&&at!=null&&!protectedFear&&(!first||at<first.at)&&!(recall&&recall<at-1e-8)){
       first={zone:w,at,name:w.tremor?tremorName(u,w,at):names[w.kind]||'Impact'}
       if(route)first.route=route
     }else if(preview){
@@ -255,7 +264,7 @@ export function groundWarning(g,flashing=false){
     first.exit=groundExit(g,u,zone,at)
     // Do not send a player back across the center if the held direction
     // already reaches the best available ring along a safe straight path.
-    if(route&&first.exit){
+    if(route&&first.exit&&(g.input.move.x||g.input.move.y)){
       const clear=!insideBlast(zone,route)
       if((clear||first.exit.partial&&dist(route,zone)>zone.inner)&&clearLine(u,route)&&
         !unsafeWalk(g,u,zone,g.input.move,route,false)){
@@ -326,7 +335,7 @@ export function spellLanding(g,point){
       if((zone.kind==='cudgel'||guidedBlast(zone)||zone.magma||zone.tremor)&&recall&&recall<at-1e-8)continue
       if(zone.tremor&&tremorProtected(g,u,zone,at))continue
       const origin=ride&&guidedBlast(zone)?ride(at):u
-      if(zone.kind==='dread'?exposedToFear(g,u,zone,at):insideWarning(zone,origin))escape=entry
+      if(zone.kind==='dread'?exposedToFear(g,u,zone,at,defenseMotion(g,u)):insideWarning(zone,origin))escape=entry
     }
   }
   if(!hit&&escape&&flashTooLate(u,escape))

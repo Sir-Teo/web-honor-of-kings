@@ -872,7 +872,7 @@ Garuda’s **Feather** warning appears once the shot is visible. Soldiers and he
 
 **Volley ×4** means four arrows already in flight will hit if you keep your current heading. The countdown is for the first one. An ally in front of you can intercept these arrows. In **Practice → Enemy cast**, select Garuda’s ultimate and turn on **Use Burst** (B) to scatter the remaining arrows after one second. **Clears arrows** checks visible shots already in flight. More can launch after you land.
 
-When Garuda starts Burst, **Fear** counts down the half-second before Dread hits. The red ring follows Garuda. Step outside its 5-unit radius or aim Flash until you see **Clears fear**. Watch for the next rays after the ring disappears. Shroud can block Dread, but a volley arrow can spend it first.
+When Garuda starts Burst, **Fear** counts down the half-second before Dread hits. The red ring follows Garuda. **Entering** means your current path takes you inside its 5-unit radius when Fear hits. **Moving clear** means you’ll make it out in time if you keep walking. Aim Flash to check the landing. **Clears fear** means the blink will avoid a hit on your current path. Watch for the next rays after the ring disappears. Shroud can block Dread, but a volley arrow can spend it first.
 
 Luban No.7’s **Suppressive Fire** fires three rounds down one fixed lane. **Strafe ×3** counts down to the next hit and shows how many rounds could still reach you. An amber arrow means you can avoid some of them. Even if the first hits, keep walking across the lane to avoid the others. Interrupting Luban cancels the remaining launches. A round already in flight keeps going.
 

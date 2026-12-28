@@ -69,10 +69,10 @@ export const flashTooLate=(u,{zone,at})=>
 export function blastLabel(u,{zone,route,exit,name,entering,at,cleansed},flash){
   if(zone.kind!=='afterglow'&&zone.kind!=='slam'){
     if(zone.kind==='timeLapse')name='Lapse blast'
-    if(flash)return 'Here · '+name
+    if(flash)return zone.kind==='dread'?name:'Here · '+name
     if(entering)return name+' · Entering'
     if(route&&!insideBlast(zone,route))return name+' · Moving clear'
-    if(zone.kind==='timeLapse')return name
+    if(zone.kind==='timeLapse'||zone.kind==='dread')return name
     if(zone.kind==='judgment')return name+(u.indomitable>at?' · Damage':' · Knockback')
     if(zone.kind==='prison')return name+(cleansed||u.indomitable>at?' · Damage':' · Freeze')
     if(zone.kind==='landing')return name+' · Launch'

@@ -165,6 +165,7 @@ export function skillThreats(g,h,add,groundAt){
   // A Flash preview supplies an explicit destination. For ordinary
   // defense prompts use the same held direction as the ground guide.
   // Vision and targeted attacks still belong to the real observer.
+  let trajectory=groundAt
   const ground=hasArena||g.judgments.length||g.warnings.length||g.bombs.length||g.pulseFields.length
   const walk=!groundAt&&ground&&(h.nimbus||steering(g,h))?steeringPath(g,h):undefined
   if(g.pulseFields.length)for(const f of g.pulseFields){
@@ -198,7 +199,8 @@ export function skillThreats(g,h,add,groundAt){
       if(at!=null)hit(s,at-t,s.power(),s.slot,{stun:true})
       continue
     }
-    const position=groundAt||(guidedBlast(w)&&walk)
+    if(w.kind==='dread')trajectory??=defenseMotion(g,h)
+    const position=w.kind==='dread'?trajectory:groundAt||(guidedBlast(w)&&walk)
     const groundTarget=position?position(impactTime(t,w.at-t)):h
     if(!insideBlast(w,groundTarget))continue
     if(w.swing){
@@ -257,7 +259,7 @@ export function skillThreats(g,h,add,groundAt){
   }
   // All rays and rounds use the same pre-movement positions. A
   // radial Burst can release dozens of arrows on a single tick.
-  const trajectory=groundAt||(g.strafes.length||g.feathers.length?defenseMotion(g,h):undefined)
+  if(g.strafes.length||g.feathers.length)trajectory??=defenseMotion(g,h)
   if(g.feathers.length)for(const p of g.feathers){
     if(p.hand||p.release>t||p.seen?.has(h)||p.u.team===h.team||hidden.has(p.u))continue
     const at=projectileImpact(g,h,p,p.seen?'feather':'arrow',trajectory)

@@ -5,6 +5,7 @@ import {heroes} from '../web/heroes.js'
 import {incomingHits,incomingFire,utilityThreats} from '../web/team-aid.js'
 import {piercingDanger,flashPiercing} from '../web/piercing-danger.js'
 import {flashLanding} from '../web/common.js'
+import {blastLabel} from '../web/blast-danger.js'
 import {groundWarning,spellLanding} from '../web/ground-danger.js'
 import {landingGuide} from '../web/flash-danger.js'
 import {evadeSpell} from '../web/bot-combat.js'
@@ -306,4 +307,83 @@ test('Burst checks each ray along a walk, including late entry through the trail
   assert.equal(g.seed,seed)
   g.input.move={x:0,y:-1}
   assert.deepEqual(observe(g,u,step,12),ticks(hits))
+})
+
+test('Dread follows steering through entry, reversal and the last walk before Burst',()=>{
+  const {g,u,step}=scene(6,0,true)
+  const west={x:-1,y:0},safe=flashLanding(u,east),inside=flashLanding(u,west)
+  assert.ok(!groundWarning(g)&&!incomingHits(g,u))
+  const {seed}=g
+  g.input.move=west
+  const entry=groundWarning(g)
+  assert.equal(blastLabel(u,entry,false),'Fear · Entering')
+  assert.ok(entry.route.x<u.x&&!entry.exit)
+  assert.equal(entry.at,1.5)
+  assert.equal(shroudThreat(g,u).at,entry.at)
+  assert.deepEqual(utilityThreats(g,u),{recall:entry.at})
+  assert.deepEqual(landingGuide(g,safe).labels,['Clears fear'])
+  assert.deepEqual(landingGuide(g,inside).labels,['In fear radius · 0.5s'])
+  assert.ok(groundWarning(g,inside).landingOnly)
+  g.input.move=east
+  assert.ok(!groundWarning(g)&&!shroudThreat(g,u)&&!spellLanding(g,safe))
+  g.input.move=west
+  g.botPlayer=true
+  assert.ok(!groundWarning(g)&&!incomingHits(g,u))
+  g.botPlayer=false
+  assert.equal(seed,g.seed)
+  step(14)
+  assert.equal(entry.route.x,u.x)
+  assert.ok(!u.dread)
+  g.input.move=east
+  assert.equal(blastLabel(u,groundWarning(g),false),'Fear')
+  step()
+  assert.equal(u.fearUntil,2)
+})
+
+test('Dread stops prompting Shroud once walking clears the ring and still checks the exact Flash point',()=>{
+  const {g,u,step}=scene(4,0,true)
+  g.input.move=east
+  const leaving=groundWarning(g)
+  assert.equal(blastLabel(u,leaving,false),'Fear · Moving clear')
+  assert.ok(leaving.route.x>u.x&&!shroudThreat(g,u)&&!incomingHits(g,u))
+  assert.ok(!spellLanding(g,flashLanding(u,east)))
+  assert.deepEqual(landingGuide(g,flashLanding(u,{x:-1,y:0})).labels,['In volley · 0.03s','In fear radius'])
+  step(14)
+  assert.equal(leaving.route.x,u.x)
+  step()
+  assert.ok(!u.dread)
+})
+
+test('a single pending flick crosses only a nearby Dread boundary',()=>{
+  for(const d of [5.05,6]){
+    const {g,u,step}=scene(d,0,true)
+    g.input.flick={x:-1,y:0}
+    assert.equal(!!groundWarning(g)?.entering,d===5.05)
+    assert.equal(!!shroudThreat(g,u),d===5.05)
+    g.input.move=g.input.flick
+    g.input.flick=undefined
+    step()
+    g.input.move={x:0,y:0}
+    step(14)
+    assert.equal(!!u.dread,d===5.05)
+  }
+})
+
+test('walking into a visible volley can spend the block that would have stopped Dread',()=>{
+  for(const cross of [true,false]){
+    const {g,u,a,step}=scene(4,1.5)
+    step(30)
+    assert.ok(g.cast(u,0)&&g.cast(a,2))
+    const {shroud}=u
+    assert.ok(!groundWarning(g))
+    g.input.move={x:0,y:-1}
+    assert.equal(groundWarning(g).at,1.5)
+    assert.equal(spellLanding(g,flashLanding(u,east)).label,'Clears fear')
+    assert.equal(u.shroud,shroud)
+    if(!cross)g.input.move={x:0,y:0}
+    step(5)
+    assert.equal(u.shroud===0,cross)
+    step(10)
+    assert.equal(!!u.dread,cross)
+  }
 })
