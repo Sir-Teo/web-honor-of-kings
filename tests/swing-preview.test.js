@@ -747,3 +747,58 @@ test('Overcharge retains the original circle beyond the tap marker and respects 
   assert.ok(a.hp<a.max)
   assert.ok(!sweep())
 })
+
+test('Cleave predicts each crossing at first contact, including steering after the charge',()=>{
+  const full=process.env.MELEE_CROSSINGS
+  const offsets=full?Array.from({length:21},(_,i)=>i*.35):[3.5,4.9,5.6,6.3]
+  for(const kind of ['walk','ride','out'])for(const steer of full?[-1,0,1]:[1]){
+    for(const charge of [false,true])for(const offset of offsets){
+      const {g,u,v,a}=crossingSwing(129,kind,offset,0,steer)
+      u.empowered=4
+      if(charge)v.x=u.x+g.attackReach()-.1
+      if(kind==='out'){
+        a.observed.dy=1
+        g.bot=e=>{if(e===a)travel(a,{x:0,y:1},5/30)}
+      }
+      const label=[kind,steer,charge,offset].join(' ')
+      const before=structuredClone([a.nimbus,a.observed,u.critCharge,u.empowered,u.x,u.y])
+      const predicted=counterRisk(g,u,v,true)?.loss??0
+      const marker=targetMarker(g).sweep
+      const times=marker.hits.filter(h=>h.target===a).map(h=>h.at)
+      assert.deepEqual([a.nimbus,a.observed,u.critCharge,u.empowered,u.x,u.y],before)
+      const actual=[],hurt=g.hurt.bind(g)
+      g.hurt=(source,target,...args)=>{
+        if(source===u&&target===a)actual.push(g.time)
+        return hurt(source,target,...args)
+      }
+      const damage=fire(g,u,v,true)
+      assert.deepEqual(times,actual,label)
+      assert.equal(marker.targets.includes(a),actual.length===1,label)
+      assert.ok(Math.abs(damage-predicted)<1e-6,label+' expected '+predicted+' got '+damage)
+    }
+  }
+})
+
+test('Cleave keeps the last scan and drops an entrant on the expiry tick',()=>{
+  for(const late of [false,true]){
+    const {g,u,v,a}=crossingSwing(129,'walk',late?5.75:5.55)
+    u.empowered=4
+    g.attack(u,v)
+    const sweep=()=>targetMarker(g).sweep
+    const first=sweep()
+    assert.equal(first.targets.includes(a),!late)
+    assert.ok(!marked(g,a,new Set([a])))
+    g.settings.leadAim=false
+    assert.ok(!marked(g,a))
+    g.settings.leadAim=true
+    for(let i=0;i<10;i++)g.tick(1/30)
+    assert.deepEqual(sweep().plan.center,first.plan.center)
+    assert.equal(sweep().targets.includes(a),!late)
+    assert.ok(!sweep().hits.some(h=>h.target===v))
+    assert.ok(!sweep().plan.warning)
+    assert.equal(a.hp,a.max)
+    g.tick(1/30)
+    assert.equal(a.hp<a.max,!late)
+    assert.notEqual(targetMarker(g)?.sweep?.plan.kind,'cleave')
+  }
+})

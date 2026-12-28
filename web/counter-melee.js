@@ -3,14 +3,19 @@ import {basePower,strike} from './strikes.js'
 import {arcPower,isolatedPower,swingInReach} from './melee.js'
 import {structure} from './melee-area.js'
 import {swingTargets,thunderHits} from './swing-preview.js'
+import {cleaveHits} from './cleave-preview.js'
 import {enhancedDamage} from './devara.js'
 import {laneContacts} from './lane-impact.js'
 import {advanceTime,tickRate} from './match-clock.js'
 
-// Model only the first contact with each visible body. A moving enemy
-// can still enter a lingering hitbox after this snapshot.
+// Model the first contact with each visible body.
 export function meleeHits(g,u,v,d,plan,forecast){
   const t=g.time,{kind}=plan
+  if(kind==='cleave'){
+    const power=strike(g,u,v,basePower(u,t)).power
+    return cleaveHits(g,u,v,plan,forecast?.point).map(({target,at})=>({
+      target,at:[at],power,source:target===v?undefined:'Cleave'}))
+  }
   const ticks=laneContacts(g,u,forecast?.aim??v,d)?.at
   if(!ticks)return []
   const at=advanceTime(t,ticks[0]/tickRate)
@@ -25,11 +30,8 @@ export function meleeHits(g,u,v,d,plan,forecast){
   if(planted&&point&&!swingInReach(plan,u,point(v,at)))return []
   const group=swingTargets(g,u,v,plan,undefined,point&&(e=>point(e,at)))
   if(kind==='spear')return spearHits(g,u,v,group,plan,ticks)
-  if(kind==='slam'||kind==='cleave'){
-    const power=kind==='cleave'?strike(g,u,v,basePower(u,t)).power:undefined
-    return group.map(target=>({target,at:[at],power,slam:kind==='slam',
-      source:target===v?undefined:kind==='slam'?'Overcharge':'Cleave'}))
-  }
+  if(kind==='slam')return group.map(target=>({target,at:[at],slam:true,
+    source:target===v?undefined:'Overcharge'}))
   const primary={target:v,at:[at]},others=group.filter(e=>e!==v)
   // Kaizer's isolation multiplier depends on the group at contact,
   // even though the primary's critical step is spent at windup.

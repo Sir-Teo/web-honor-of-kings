@@ -16,7 +16,7 @@ import {frozenBonus} from './common.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {afterPrecisionLift,tapPosition} from './attack-reach.js'
 import {nimbusLanding} from './wukong.js'
-import {plantedSwing} from './swing-preview.js'
+import {trackedSwing} from './swing-preview.js'
 import {rangedTiming} from './ranged.js'
 import {defensePath,movingContacts,positionAtHit} from './attack-forecast.js'
 import {canSpread,counterContacts,spreadsWithoutContact} from './counter-contacts.js'
@@ -48,13 +48,13 @@ export function counterRisk(g,u,v,tap=false){
   // already have a start tick and can still precede the defender's walk.
   let path
   const manual=u===g.player&&!g.botPlayer&&!g.replay
-  const planted=plantedSwing(u,t,v)
-  if(manual&&(planted||u.hero.id===537||rangedTiming[u.hero.id])){
+  const tracked=trackedSwing(u,t,v)
+  if(manual&&(tracked||u.hero.id===537||rangedTiming[u.hero.id])){
     const start=tap?advanceTime(t,1/tickRate):t
     const motion=defensePath(g,u,g.settings.leadAim,start)
     if(motion.tracks(v))path=motion
     if(tap){
-      const lift=planted&&g.input.precision&&!g.input.precision.pending&&g.input.precision.target===v
+      const lift=tracked&&g.input.precision&&!g.input.precision.pending&&g.input.precision.target===v
       const origin=tapPosition(lift?afterPrecisionLift(g):g,v,start)
       if(!origin)return
       u=origin===u?motion.actor:Object.assign(Object.create(motion.actor),origin)
@@ -63,7 +63,7 @@ export function counterRisk(g,u,v,tap=false){
       // about to leave stealth is still hidden when this warning is drawn.
       g=Object.assign(Object.create(g),{time:start,player:u,concealed:g.concealed.bind(g)})
     }
-  }else if(planted&&g.heroes.some(e=>e.team!==u.team&&e.nimbus)){
+  }else if(tracked&&g.heroes.some(e=>e.team!==u.team&&e.nimbus)){
     // Bots can see the committed flight even with walking lead off.
     const flight=defensePath(g,u,false)
     if(flight.tracks(v))path=flight

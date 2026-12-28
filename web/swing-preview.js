@@ -6,6 +6,7 @@ import {coversStrike,strikeRange} from './strike-shapes.js'
 import {flightPositions,staffLanding} from './wukong.js'
 import {tempestLanding} from './kaizer.js'
 import {cleaveCenter,cleaveMotion,leapFacing} from './dian-wei.js'
+import {cleaveHits} from './cleave-preview.js'
 import {cleaveRadius} from './dian-motion.js'
 import {ahead,slamForward,slamRadius,slamContact} from './mech-timing.js'
 import {piercePreview} from './pierce-preview.js'
@@ -32,7 +33,7 @@ export function swingPlan(u,v,t,action){
     return {kind:'slam',dir,center:ahead(u,dir,slamForward),radius:slamRadius}
   if(id===129&&u.empowered>t){
     const motion=cleaveMotion(u,v,t)
-    return {kind:'cleave',dir,center:cleaveCenter(motion,v),radius:cleaveRadius}
+    return {kind:'cleave',start:t,dir,center:cleaveCenter(motion,v),radius:cleaveRadius}
   }
   if(id===538){
     const n=spearCount(u,t)
@@ -126,19 +127,24 @@ function devaraPreview(g,u,v,strike,hidden){
   return {plan,targets,trails}
 }
 
-// These attacks keep their feet planted through contact. Ying can
-// walk mid-swing, and staff and sword lunges have their own origins.
-export function plantedSwing(u,t,v){
+// These attacks commit to their aim at windup. Only the empowered
+// axe and the mech can catch bystanders while targeting a structure.
+export function trackedSwing(u,t,v){
+  if(u.hero.id===129&&u.empowered>t)return true
   return u.hero.range<=4&&u.hero.id!==538&&!(u.empowered>t||u.charge>t)&&
     (!v||!structure(v)||u.hero.id===114&&u.slam>t)
 }
 
-function plantedPreview(g,u,v,strike,hidden){
+function trackedPreview(g,u,v,strike,hidden){
   const t=g.time,lead=g.settings?.leadAim
   const track=lead||g.heroes.some(e=>e.nimbus&&g.canFocus(e,hidden))
   const point=track&&flightPositions(g,lead&&stridePositions(g,u))
   let at,plan=strike?.sweep
   if(strike){
+    if(plan.kind==='cleave'){
+      if(!plan.field&&(!u.dianMotion?.cleave||u.dianMotion.lostTarget))return
+      return cleavePreview(g,u,v,plan,point,hidden)
+    }
     const contact=plan.kind==='slam'?u.mechJump&&u.mechJump.start+slamContact:u.swingMotion?.contact
     if(!(contact>t))return
     at=impactTime(t,contact-t)
@@ -154,6 +160,7 @@ function plantedPreview(g,u,v,strike,hidden){
     const actor=origin===u?u:Object.assign(Object.create(u),origin)
     plan=swingPlan(actor,aim===v?v:Object.assign(Object.create(v),aim),start)
     if(!plan)return
+    if(plan.kind==='cleave')return cleavePreview(g,actor,v,plan,point,hidden)
     if(origin!==u)plan.origin=origin
     u=actor
     const timing=meleeTiming[plan.kind==='hammer'?'hammer':u.hero.id]
@@ -177,12 +184,23 @@ function plantedPreview(g,u,v,strike,hidden){
       if(p!==e&&(inside||inSwing(plan,origin,e)))trails.push({target:e,p,inside})
     }
   }
-  if(!connects){
-    const extra=targets.filter(e=>e.hero).length
-    const others=extra?' · +'+extra+(extra===1?' hero':' heroes'):''
-    plan={...plan,warning:'Likely miss'+others}
-  }
+  if(!connects)plan=missWarning(plan,targets)
   return {plan,targets,trails,at}
+}
+
+function missWarning(plan,targets){
+  const extra=targets.filter(e=>e.hero).length
+  const others=extra?' · +'+extra+(extra===1?' hero':' heroes'):''
+  return {...plan,warning:'Likely miss'+others}
+}
+
+function cleavePreview(g,u,v,plan,point,hidden){
+  const trails=[]
+  const hits=cleaveHits(g,u,v,plan,point,hidden,trails)
+  if(!hits)return
+  const targets=hits.filter(h=>h.target!==v).map(h=>h.target)
+  if(!plan.field?.seen.has(v)&&!hits.some(h=>h.target===v))plan=missWarning(plan,targets)
+  return {plan,targets,trails,hits}
 }
 
 export function swingPreview(g,u,v,strike,hidden){
@@ -191,20 +209,13 @@ export function swingPreview(g,u,v,strike,hidden){
   if(piercingLane(u))return piercePreview(g,u,v,strike,hidden)
   if(u.stun>t||u.moonUntil>t||u.recall>t)return
   if(u.hero.id===537)return devaraPreview(g,u,v,strike,hidden)
-  if(!strike&&plantedSwing(u,t,v))return plantedPreview(g,u,v,null,hidden)
+  if(!strike&&trackedSwing(u,t,v))return trackedPreview(g,u,v,null,hidden)
   const plan=strike?strike.sweep:swingPlan(u,v,t)
   if(!plan)return
   if(strike){
-    // Cleave stays fixed after impact. Only show bystanders that can
-    // still enter on a future tick, even after the charge has ended.
-    if(plan.kind==='cleave'){
-      if(plan.field){
-        if(impactTime(t,0)+1e-8>=plan.field.until)return
-      }else if(!u.dianMotion?.cleave||u.dianMotion.lostTarget)return
-    }
-    if(plan.kind==='slam')return plantedPreview(g,u,v,strike,hidden)
+    if(plan.kind==='cleave'||plan.kind==='slam')return trackedPreview(g,u,v,strike,hidden)
     if(plan.kind==='arc'||plan.kind==='hammer'){
-      if(!plan.origin&&u.hero.id!==538)return plantedPreview(g,u,v,strike,hidden)
+      if(!plan.origin&&u.hero.id!==538)return trackedPreview(g,u,v,strike,hidden)
       const origin=plan.origin??u
       if(!(u.swingMotion?.contact>t)||!swingInReach({v,reach:plan.reach},origin))return
       // Blade Tempest requires full reach at landing before it queues the swing.

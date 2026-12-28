@@ -3,7 +3,10 @@ const launch=require('./launch-browser.cjs')
 const hammer=process.env.HAMMER_CROSSING==='1'
 
 const slam=process.env.SLAM_CROSSING==='1'
-const crossing=hammer||slam
+const cleave=process.env.CLEAVE_CROSSING==='1'
+const crossing=hammer||slam||cleave
+const hero=cleave?'Dian Wei':slam?'Liu Shan':hammer?'Wuyan':'Wukong'
+const source=cleave?'Cleave':slam?'Overcharge':hammer?'Hammer':'Swing'
 
 async function check(browser,width,height){
   const touch=width<1000,canvas=width===568
@@ -15,7 +18,7 @@ async function check(browser,width,height){
   const press=s=>touch?p.tap(s):p.click(s)
   const capture=name=>process.env.CAPTURE?p.screenshot({path:'.work/sweep-'+name+width+'.jpg'}):null
   if(!canvas)await require('./watch-actor.cjs')(p)
-  await p.addInitScript(({canvas,slam})=>{
+  await p.addInitScript(({canvas,slam,cleave})=>{
     if(canvas){
       const get=HTMLCanvasElement.prototype.getContext
       HTMLCanvasElement.prototype.getContext=function(type,...args){
@@ -35,18 +38,18 @@ async function check(browser,width,height){
       return fillText.call(this,text,...args)
     }
     ctx.drawImage=function(image,...args){
-      if(image.src?.endsWith(slam?'/aim-zone.png':'/aim-line.png')){
+      if(image.src?.endsWith(slam||cleave?'/aim-zone.png':'/aim-line.png')){
         window.strip=args
         window.floorLayer=this.canvas
       }
       return drawImage.call(this,image,...args)
     }
-  },{canvas,slam})
+  },{canvas,slam,cleave})
   try{
     await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
     await press('#play')
-    await press('.roster button:has-text("'+(slam?'Liu Shan':hammer?'Wuyan':'Wukong')+'")')
-    await p.evaluate(async ({crossing,slam})=>{
+    await press('.roster button:has-text("'+hero+'")')
+    await p.evaluate(async ({crossing,slam,cleave})=>{
       const {Match}=await import('./game.js')
       const {startCountersiege}=await import('./countersiege.js')
       const tick=Match.prototype.tick
@@ -64,10 +67,10 @@ async function check(browser,width,height){
         if(crossing){
           this.sample=()=>false
           Object.assign(this.settings,{leadAim:true,autoAttack:false,shotWarnings:true})
-          Object.assign(u,{empowered:0,baseSpeed:0,hammer:slam?0:125,slam:slam?125:0,earth:130,shield:0,nextShop:Infinity})
+          Object.assign(u,{empowered:cleave?125:0,baseSpeed:0,hammer:slam||cleave?0:125,slam:slam?125:0,earth:130,shield:0,nextShop:Infinity})
           u.ranks[0]=1
-          Object.assign(v,{x:52,nextShop:Infinity})
-          Object.assign(other,{x:52,y:54.2,nextShop:Infinity})
+          Object.assign(v,{x:cleave?55:52,nextShop:Infinity})
+          Object.assign(other,{x:cleave?52.8:52,y:cleave?55.75:54.2,nextShop:Infinity})
           window.track=(e,dx,dy)=>e.observed={x:e.x,y:e.y,life:e.life,at:120,dx,dy,speed:5}
           track(other,0,-1)
           this.walkSpeed=()=>5
@@ -76,11 +79,11 @@ async function check(browser,width,height){
         this.lockHero(v)
         startCountersiege(this,other)
         window.rings=()=>world.children.filter(m=>m.visible&&m.name==='Melee target')
-        window.area=()=>world.children.find(m=>m.visible&&m.name===(slam?'Cast area zone0':'Cast area line0'))
+        window.area=()=>world.children.find(m=>m.visible&&m.name===(slam||cleave?'Cast area zone0':'Cast area line0'))
       }
-    },{crossing,slam})
+    },{crossing,slam,cleave})
     await press('.confirm button')
-    await p.waitForFunction(name=>window.game&&window.warning?.endsWith('HP · '+name),slam?'Overcharge':hammer?'Hammer':'Swing')
+    await p.waitForFunction(name=>window.game&&window.warning?.endsWith('HP · '+name),source)
     const amount=await p.evaluate(()=>parseInt(warning.split('~')[1]))
     const cdp=touch&&!process.env.WEBKIT&&await p.context().newCDPSession(p)
     if(touch){
@@ -98,6 +101,39 @@ async function check(browser,width,height){
     }
     if(canvas)await p.waitForFunction(()=>window.strip?.length)
     else await p.waitForFunction(()=>area()&&rings().length===1&&rings()[0].position.z===wearer.y)
+    if(cleave){
+      await capture('cleave')
+      await p.evaluate(()=>game.settings.leadAim=false)
+      await p.waitForFunction(()=>!window.warning)
+      if(!canvas)await p.waitForFunction(()=>!rings().length)
+      await p.evaluate(()=>{
+        game.settings.leadAim=true
+        Object.assign(wearer,{hiddenUntil:130,revealed:0})
+      })
+      await p.waitForFunction(()=>!window.warning)
+      await p.evaluate(()=>{wearer.hiddenUntil=0;wearer.revealed=130})
+      await p.waitForFunction(()=>window.warning?.endsWith('HP · Cleave'))
+      // Charge has ended. The field gets one final scan before it expires.
+      const before=await p.evaluate(()=>{
+        const hp=u.hp,other=wearer.hp
+        for(let i=0;i<11;i++)step()
+        return {hp,other,early:wearer.hp!==other,charging:!!u.dianMotion}
+      })
+      assert.ok(!before.early&&!before.charging)
+      if(!canvas)await p.waitForFunction(()=>area()&&rings().length===1&&rings()[0].position.z===wearer.y)
+      await capture('cleave-late')
+      const result=await p.evaluate(({hp,other})=>{
+        step()
+        const hit=wearer.hp<other
+        step()
+        return {hit,loss:Math.round(hp-u.hp)}
+      },before)
+      assert.deepEqual(result,{hit:true,loss:amount})
+      if(!canvas)await p.waitForFunction(()=>!rings().length)
+      assert.deepEqual(errors,[])
+      console.log(width,height,canvas?'Canvas':'WebGL','cleave charge, lead, stealth, final scan and reflection OK')
+      return
+    }
     if(crossing){
       await capture(slam?'slam':'crossing')
       await p.evaluate(()=>{
@@ -117,7 +153,7 @@ async function check(browser,width,height){
       await p.waitForFunction(()=>!window.miss&&!window.warning)
       if(!canvas)await p.waitForFunction(()=>!rings().length)
       await p.evaluate(()=>{wearer.hiddenUntil=0;wearer.revealed=130})
-      await p.waitForFunction(name=>window.warning?.endsWith('HP · '+name),slam?'Overcharge':'Hammer')
+      await p.waitForFunction(name=>window.warning?.endsWith('HP · '+name),source)
       const result=await p.evaluate(slam=>{
         const hp=u.hp,other=wearer.hp
         step()

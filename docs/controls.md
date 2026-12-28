@@ -924,7 +924,7 @@ Kaizer’s **Invincible Warrior** has two ranges. **Armor blast** counts down to
 
 Against a visible Dian Wei, **Leap of Fury** marks a rectangle ahead of his landing. **Outburst** marks a circle around him until the stomp lands. The circle then stays in place. Both attacks can catch you for 0.2 seconds after the first check. Aim Flash to test the destination even after the axe lands. Each attack can hit you only once. Wukong can block either attack. Consort Yu can avoid the stomp with Protecting Winds, but the leap still deals true damage.
 
-**Cleave** is the enhanced basic attack after **Holding On to Sanity**. The axe hits after 100 ms and can catch new enemies for 300 ms. Each enemy can take one hit. The circle stays in place when Dian Wei finishes charging. Hold Attack as Dian Wei to see which bystanders can still be hit. When facing him, use Protecting Winds to guard it. Wukong’s Shroud only blocks skills.
+**Cleave** is the enhanced basic attack after **Holding On to Sanity**. The axe hits after 100 ms and can catch new enemies for 300 ms. Each enemy can take one hit. The circle stays in place when Dian Wei finishes charging. Hold Attack as Dian Wei to see which bystanders can still be hit. With **Lead moving targets** on, a diamond marks where a runner can first enter the circle. The guide follows a visible Nimbus Cloud even with Lead off. Reflect and tower warnings use the first hit on each enemy, including late arrivals. When facing him, use Protecting Winds to guard it. Wukong’s Shroud only blocks skills.
 
 While aiming Flash, a red outline also marks a dangerous landing even when your current position is safe. Turn until the landing clears the attack.
 

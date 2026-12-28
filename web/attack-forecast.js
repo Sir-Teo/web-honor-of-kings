@@ -1,6 +1,8 @@
 import {barrageReady} from './luban.js'
 import {contactOrigin,spreadsOnHit} from './counter-contacts.js'
 import {dist} from './kits.js'
+import {dianPoint} from './dian-motion.js'
+import {cleaveMotion} from './dian-wei.js'
 import {steerBefore} from './ground-danger.js'
 import {attackRate} from './attack-speed.js'
 import {boltDelay,rangedTiming} from './ranged.js'
@@ -10,7 +12,7 @@ import {canVolley} from './hou-yi.js'
 import {volleyReady} from './bow-preview.js'
 import {basicBlocked} from './strikes.js'
 import {piercing} from './attack-contacts.js'
-import {plantedSwing} from './swing-preview.js'
+import {trackedSwing} from './swing-preview.js'
 import {pierceAt} from './pierce-preview.js'
 import {thunderArrival} from './thunder-preview.js'
 import {impactTime,tickRate} from './match-clock.js'
@@ -24,6 +26,10 @@ export function positionAtHit(g,u,v,at){
   const {time:t,input}=g,id=u.hero.id
   if(g.player!==u||g.botPlayer||g.replay||!(input.move.x||input.move.y)||
      id===112&&barrageReady(u,t))return contactOrigin(g,u,v,at)
+  if(id===129&&u.empowered>t){
+    const motion=cleaveMotion(u,v,t)
+    return at>motion.until?steerBefore(g,u,at,motion.until,motion.end):dianPoint(motion,at)
+  }
   if(id===538)return steerBefore(g,u,at)
   if(!rangedTiming[id]&&id!==537)return contactOrigin(g,u,v,at)
   const rate=attackRate(u,t)
@@ -48,7 +54,7 @@ export function defensePath(g,u,lead=g.settings.leadAim,start=g.time){
     if(moving(v)||canVolley(actor,start)||canVolley(u,g.time))return true
     // A soldier walking out of melee reach also cancels the arc.
     // A second troop entering it can change crit order or isolation.
-    const melee=plantedSwing(u,start)
+    const melee=trackedSwing(u,start)
     if(melee&&lead&&g.projectileTracks)return true
     if(u.hero.id!==537&&!melee&&!piercing(u,start)&&!spreadsOnHit(u,start))return false
     return crossing??=g.heroes.some(e=>e.team!==u.team&&e.hp&&(lead||e.nimbus)&&!g.concealed(e,u.team)&&moving(e))
