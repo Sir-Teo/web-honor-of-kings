@@ -4,7 +4,6 @@ import {steering,steeringPath} from './ground-steering.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {fallingMeteor} from './meteor-contacts.js'
 import {targetable} from './targeting.js'
-import {minionSpellDamage} from './strikes.js'
 
 // The spent targets reset at the turn. The damage penalty survives it.
 // Only the local player supplies a direction for the return path.
@@ -38,7 +37,7 @@ export function campQiao(g,pack,horizon,include){
   if(fans.length||jobs.length)return {fans,jobs}
 }
 
-export function qiaoFlight(g,plan,frame,bodies,target,hits,spellLands){
+export function qiaoFlight(g,plan,frame,bodies,target,hits,spellLands,damageOther){
   const fields=new Map(),throws=new Map()
   const guarded=g.practice&&new Set(Array.from(g.practice.guard,m=>bodies.get(m)))
   function hit(a,m,power,name,stun,order,fanReturn=false){
@@ -53,8 +52,7 @@ export function qiaoFlight(g,plan,frame,bodies,target,hits,spellLands){
     }
     if(!spellLands(m,caster??a,stun,at))return false
     // A soldier killed on the outward pass cannot weaken the return.
-    if(m.kind==='minion'&&!m.teleportGuards&&!guarded?.has(m))
-      m.hp=Math.max(0,m.hp-minionSpellDamage(g,a,m,power,at,true,m.hp,caster))
+    if(m!==target)damageOther(a,m,power,'wave',caster)
     if(caster&&order!=null)caster.breeze=Math.max(caster.breeze||0,advanceTime(at,2))
     return true
   }

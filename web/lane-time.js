@@ -13,37 +13,38 @@ export function pendingTime(g,team){
 
 // The carrier can move towards the victim before the fuse expires.
 // Include the whole blast area even when the first hit itself is lethal.
-export function timeZones(g,team,seconds,zones,travel){
+export function timeZones(g,team,seconds,travel,include){
   if(g.replay)return
-  const shots=g.timeShots.filter(s=>flying(s,team)).map(s=>({...s}))
-  const fields=g.timeFields.filter(f=>friendly(f.shot?.u,team)&&f.until<=g.time+seconds+1e-8)
-  const carriers=g.bombUntil>g.time?g.units.filter(e=>carrier(e,team)&&!g.concealed(e,team)):[]
-  if(!shots.length&&!fields.length&&!carriers.length)return
-  for(const s of shots){
+  const end=g.time+seconds+1e-8
+  const shots=[]
+  for(const s of g.timeShots){
+    if(!flying(s,team))continue
     const path=s.ultimate?timeLapse:timeBomb
-    zones.push({center:s,radius:Math.hypot(s.left+s.front,s.width)+path.blast})
+    if(include(s,Math.hypot(s.left+s.front,s.width)+path.blast,s.u))shots.push({...s})
   }
-  for(const f of fields)zones.push({center:f,radius:f.radius})
-  for(const e of carriers)zones.push({center:e,radius:e.bomb.radius+travel(e)})
-  return {shots,fields,carriers,end:g.time+seconds+1e-8}
+  const fields=g.timeFields.filter(f=>friendly(f.shot?.u,team)&&f.until<=end&&include(f,f.radius,f.shot.u))
+  const carriers=g.bombUntil>g.time?g.units.filter(e=>carrier(e,team)&&!g.concealed(e,team)&&
+    include(e,e.bomb.radius+travel(e),e.bomb.owner)):[]
+  if(shots.length||fields.length||carriers.length)return {shots,fields,carriers,end}
 }
 
-export function laneTime(plan,frame,bodies,hit,schedule){
+export function timeFlight(plan,frame,bodies,hit,schedule){
   const {shots,fields,carriers,end}=plan
   // Keep bomb ownership separate from the copied bodies. The live
   // explode callback closes over the real match and must never run here.
   const bombs=new Map()
   for(const e of carriers)if(bodies.has(e))bombs.set(bodies.get(e),e.bomb)
-  function pulse(a,center,radius,power,kind,ultimate,slow=0){
+  function pulse(a,center,radius,power,kind,ultimate,slow=0,bomb){
+    const phase=ultimate?(slow?'lapse':'close'):'burst'
     for(const b of timeTargets(frame,a,center,radius,ultimate)){
-      if(b.hp&&hit(a,b,power,kind))timeSlow(b,frame.time,ultimate,slow)
+      if(b.hp&&hit(a,b,power,kind,{phase,center,bomb}))timeSlow(b,frame.time,ultimate,slow)
     }
   }
   function explode(b,kind){
     const bomb=bombs.get(b)
     if(!bomb)return
     bombs.delete(b)
-    pulse(bomb.owner,b,bomb.radius,bomb.damage,kind,false,bomb.slow)
+    pulse(bomb.owner,b,bomb.radius,bomb.damage,kind,false,bomb.slow,bomb)
   }
   function fuses(){
     for(const [b,bomb] of bombs)if(frame.time+1e-8>=bomb.until)explode(b,'fuse')
@@ -65,7 +66,7 @@ export function laneTime(plan,frame,bodies,hit,schedule){
         const field={x:center.x,y:center.y,shot:s,until:frame.time+lapseDelay,radius:timeLapse.blast}
         if(field.until<=end)fields.push(field)
         pulse(s.u,field,field.radius,fieldDamage(s),'timeShot',true,1)
-      }else if(b&&hit(s.u,b,bombHit(s.rank,s.magic),'timeShot')){
+      }else if(b&&hit(s.u,b,bombHit(s.rank,s.magic),'timeShot',{phase:'bomb'})){
         bombs.set(b,bombPayload(s,frame.time))
         if(!b.hp)explode(b,'timeShot')
       }

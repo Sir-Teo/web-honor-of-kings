@@ -1837,7 +1837,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     ctx.restore()
   }
-  function timeZone(center,radius,color,until,duration,showTimer=true){
+  function timeZone(occupied,center,radius,color,until,duration,showTimer=true){
     const point=screen(center),[x,y]=point
     const remaining=Math.max(0,until-game.time)
     const size=Math.max(18,Math.min(32,s*1.7))
@@ -1866,6 +1866,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const width=lead+hud.measureText(label).width
     const left=Math.round(Math.max(10,Math.min(w-width-10,mid-width/2)))
     const yLabel=Math.round(Math.min(h-size/2-5,edge+size/2+2))
+    // Reserve the hourglass as well as its text before laying out
+    // Smite and other markers on the near rim of a small screen.
+    const pad=advice?7:2,half=advice?11:Math.ceil(size/2)
+    occupied.push({left:left-pad,right:left+width+pad,top:yLabel-half,bottom:yLabel+half})
     if(advice){
       hud.fillStyle='#701328ed'
       hud.beginPath()
@@ -2520,9 +2524,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         ctx.restore()
       }
     }
+    const occupied=[]
     for(const f of game.timeFields){
       if(f.shot.u.team===teamView||sight.sees(f))
-        timeZone(f,f.radius??6,f.shot.color,f.until,5,!f.warning||threats.ground?.zone!==f.warning)
+        timeZone(occupied,f,f.radius??6,f.shot.color,f.until,5,!f.warning||threats.ground?.zone!==f.warning)
     }
     for(const u of game.heroes){
       if(!u.halberd&&!u.arena)continue
@@ -2799,7 +2804,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const r=cancelBounds.width/2
       return Math.hypot(x-cancelBounds.left-r,y-s*.6-cancelBounds.top-r)<r+s
     }))
-    const bars=[],otherBars=[],occupied=[]
+    const bars=[],otherBars=[]
     let crowdedCrystal
     const peek=game.input.camera?.hero?game.input.camera:null
     const watched=game.replay?game.input.spectator:peek||(player.hp?player:game.input.spectator)
@@ -2886,7 +2891,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         ctx.drawImage(healBadge,x+.75*s,y-size-(1-life)*s,size,size)
         ctx.restore()
       }
-      if(u.bomb)timeZone(u,u.bomb.radius??4,u.bomb.color,u.bomb.until,3,!(u===player&&(purifyAim||bombLanding)))
+      if(u.bomb)timeZone(occupied,u,u.bomb.radius??4,u.bomb.color,u.bomb.until,3,!(u===player&&(purifyAim||bombLanding)))
       if(!fx.time&&u.flux?.until>t)ring(x,y,s*(2+.4*(u.flux.until-t)),'#6bf3ff',2)
       if(u.magma&&threats.ground?.zone.magma!==u.magma){
         const [mx,my]=screen(u.magma)

@@ -1519,3 +1519,164 @@ test('a bot can save Smite for a lethal minimum outward hit but never relies on 
   assert.ok(huntContacts(g,u,v,g.time+.5).some(h=>h.name==='Fan return'))
   assert.equal(campFinishes(g,u,v),false)
 })
+
+function sunBinCast(slot,{hp=2100,own=false}={}){
+  const state=scene(own?118:167)
+  const {g,u,v}=state
+  const a=own?u:Object.assign(g.heroes[1],g.makeHero(heroes.find(h=>h.id===118),u.team,1))
+  Object.assign(a,{x:v.x-6,y:v.y,ranks:[1,1,1]})
+  v.hp=hp
+  assert.ok(g.cast(a,slot,{x:1,y:0,distance:6}))
+  return {...state,a}
+}
+
+for(const [slot,name,hp,tick,remaining] of [[0,'Time Bomb',1700,15,1540],[2,'Time Lapse',1800,17,1400]]){
+  test(name+' enters the guide on release and preserves its launch damage and flight',()=>{
+    const {a,g,v,step,cue}=sunBinCast(slot,{hp})
+    step(7)
+    assert.equal(cue().text,(hp-1600)+' HP to Smite')
+    step()
+    const shot={...g.timeShots[0]}
+    a.magic=999
+    const hint=cue()
+    assert.equal(hint.reason,name+' → Smite')
+    assert.equal(hint.remaining,remaining)
+    assert.deepEqual(cue(),hint)
+    assert.deepEqual(g.timeShots[0],shot)
+    assert.ok(!v.bomb&&!v.lapseSlow&&!g.timeFields.length)
+    a.retired=true
+    assert.equal(cue().at,undefined)
+    a.retired=false
+    step(tick-9)
+    assert.equal(cue().text,name+' → Smite · 0.03s')
+    step()
+    assert.equal(g.time,hint.at)
+    assert.equal(v.hp,remaining)
+    assert.equal(cue().text,'Smite now')
+  })
+}
+
+test('a replacement bomb cancels the first countdown only once its shot has launched',()=>{
+  const {g,a,v,step,cue}=sunBinCast(0)
+  step(44)
+  assert.equal(cue().text,'340 HP to Smite')
+  step()
+  assert.equal(cue().text,'Bomb burst → Smite · 2.0s')
+  const original=v.bomb
+  step(25)
+  a.cd[0]=g.time
+  assert.ok(g.cast(a,0,{x:1,y:0,distance:6}))
+  step(7)
+  assert.equal(cue().at,original.until)
+  step()
+  assert.equal(cue().text,'340 HP to Smite')
+  assert.equal(v.bomb,original)
+  step(27)
+  assert.notEqual(v.bomb,original)
+  assert.equal(v.hp,1780)
+  assert.equal(cue().text,'180 HP to Smite')
+  step(51)
+  const hint=cue()
+  assert.equal(hint.text,'Bomb burst → Smite · 0.5s')
+  assert.equal(hint.remaining,1320)
+  v.hp=50
+  assert.equal(cue().text,'Bomb burst KO · 0.5s')
+  v.hp=1780
+  step(15)
+  assert.equal(g.time,hint.at)
+  assert.equal(v.hp,hint.remaining)
+  assert.equal(v.bomb,null)
+})
+
+test('the closing field stays at the original point and checks the moving monster at collapse',()=>{
+  const {g,v,step,cue}=sunBinCast(2,{hp:2450})
+  step(106)
+  assert.equal(cue().text,'450 HP to Smite')
+  step()
+  const f=g.timeFields[0],hint=cue()
+  assert.equal(hint.text,'Lapse burst → Smite · 2.0s')
+  assert.equal(hint.remaining,850)
+  const pos={x:v.x,y:v.y,aggro:v.aggro}
+  Object.assign(v,{x:f.x+f.radius+.01,y:f.y,aggro:null})
+  assert.equal(cue().text,'450 HP to Smite')
+  v.x=f.x+f.radius
+  assert.equal(cue().at,hint.at)
+  Object.assign(v,pos)
+  assert.equal(g.timeFields[0],f)
+  step(60)
+  assert.equal(g.time,hint.at)
+  assert.equal(v.hp,hint.remaining)
+  assert.equal(g.timeFields.length,0)
+})
+
+test('a soldier can intercept Time Bomb, trigger its blast, or carry the fuse out of sight',()=>{
+  for(const hp of [100,5000]){
+    const {g,v,step,cue}=sunBinCast(0,{hp:1850})
+    const m=g.add(1,'minion',{x:v.x-2,y:v.y},hp,0,1)
+    step(8)
+    const hint=cue()
+    assert.equal(m.hp,hp)
+    assert.ok(!m.bomb)
+    if(hp===100){
+      assert.equal(hint.text,'Bomb burst → Smite · 0.13s')
+      step(4)
+      assert.equal(m.hp,0)
+      assert.equal(g.time,hint.at)
+      assert.equal(v.hp,hint.remaining)
+      continue
+    }
+    assert.equal(hint.text,'250 HP to Smite')
+    step(49)
+    const at=m.bomb.until
+    assert.equal(cue().at,at)
+    const visible=g.concealed.bind(g)
+    g.concealed=(e,t)=>e===m||visible(e,t)
+    assert.equal(cue().text,'250 HP to Smite')
+    g.concealed=visible
+    m.y+=3
+    assert.equal(cue().text,'250 HP to Smite')
+    step(45)
+    assert.equal(g.time,at)
+    assert.equal(v.hp,1850)
+  }
+})
+
+test('a released allied spell or shot can detonate a bomb before its fuse without changing live HP',()=>{
+  for(const [id,release] of [[109,11],[106,8],[142,6],[169,6]]){
+    const {g,u,a,v,step,cue}=sunBinCast(0,{hp:1850})
+    const m=g.add(1,'minion',{x:v.x-2,y:v.y},220,0,1)
+    step(16)
+    const bomb=m.bomb
+    const ally=Object.assign(g.heroes[2],g.makeHero(heroes.find(h=>h.id===id),u.team,2),
+      {x:a.x,y:a.y,ranks:[1,1,1]})
+    if(id===169)g.attack(ally,m)
+    else assert.ok(g.cast(ally,0,{x:1,y:0,distance:6}))
+    step(release-1)
+    assert.equal(cue().text,'250 HP to Smite')
+    step()
+    const hint=cue()
+    assert.equal(hint.reason,'Bomb burst → Smite')
+    assert.equal(hint.remaining,1390)
+    assert.equal(m.bomb,bomb)
+    assert.equal(m.hp,20)
+    assert.equal(v.hp,1850)
+    step(Math.round((hint.at-g.time)*30))
+    assert.equal(m.hp,0)
+    assert.equal(v.hp,hint.remaining)
+  }
+})
+
+test('a bot saves Smite for its own attached fuse only inside the safe half second',()=>{
+  const {g,u,v,step,cue}=sunBinCast(0,{own:true,hp:100})
+  step(8)
+  assert.equal(campFinishes(g,u,v),false)
+  v.hp=2100
+  step(79)
+  v.hp=300
+  assert.equal(campFinishes(g,u,v),false)
+  step()
+  assert.equal(cue().text,'Bomb burst KO · 0.5s')
+  assert.equal(campFinishes(g,u,v),true)
+  Object.assign(g.heroes.find(h=>h.team!==u.team),v.spawn)
+  assert.equal(campFinishes(g,u,v),false)
+})

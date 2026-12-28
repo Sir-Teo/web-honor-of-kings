@@ -55,12 +55,13 @@ export function directShot(g,s,record){
 
 // A shot at another soldier can clear an interceptor or trigger a blast.
 // Never return its damage to the HUD a second time.
-export function shotSchedule(g,team,bodies){
+export function shotSchedule(g,team,bodies,eligible){
   const schedule=new Map()
   for(const [seq,s] of g.shots.entries()){
     const a=s.u,m=s.v
     if(s.thunder||s.done||s.meleeAt!=null||a.team!==team||a.retired||s.life!==m.life||m.kind!=='minion'||
-      !bodies.has(m)||m.teleportGuards||g.practice?.guard.has(m)||m.untargetableUntil>g.time+1/tickRate)continue
+      !bodies.has(m)||m.teleportGuards||g.practice?.guard.has(m)||m.untargetableUntil>g.time+1/tickRate||
+      eligible&&!eligible(s))continue
     directShot(g,s,(n,power,options)=>{
       if(!schedule.has(n))schedule.set(n,[])
       schedule.get(n).push({seq,a,m,b:bodies.get(m),power,...options})

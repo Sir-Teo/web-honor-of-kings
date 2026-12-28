@@ -2,6 +2,7 @@ const assert=require('node:assert/strict')
 const launch=require('./launch-browser.cjs')
 const gesture=require('./skill-gesture.cjs')
 
+const time=process.env.TIME==='1'
 const qiao=process.env.QIAO==='1'
 const angela=process.env.ANGELA==='1'
 const thunder=process.env.THUNDER==='1'
@@ -29,7 +30,7 @@ async function check(browser,width,height,canvas){
     // Load the allied portraits and rigs before casting.
     await page.route('**/game.js',async route=>{
       const response=await route.fetch()
-      const teams=[[167,qiao?106:angela?142:thunder?537:daji?109:169,174,110,112],[118,152,153,105,angela?109:142]]
+      const teams=[[167,time?118:qiao?106:angela?142:thunder?537:daji?109:169,174,110,112],[time?109:118,152,153,105,angela?109:142]]
       const body=(await response.text()).replace('matchTeams(pick,pool)',
         JSON.stringify(teams)+'.map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
       await route.fulfill({response,body})
@@ -53,11 +54,13 @@ async function check(browser,width,height,canvas){
       const proto=CanvasRenderingContext2D.prototype,clear=proto.clearRect,fill=proto.fillText,rect=proto.fillRect,draw=proto.drawImage
       const [sx,sy]=(await fetch('assets/bars.json').then(r=>r.json())).Battle_redHp_deductionHigh
       proto.clearRect=function(...a){
-        if(this.canvas.id==='overlay'){window.labels=[];window.shading=[];window.incoming=[]}
+        if(this.canvas.id==='overlay'){window.labels=[];window.timers=[];window.shading=[];window.incoming=[]}
         return clear.apply(this,a)
       }
       proto.fillText=function(text,x,y,...a){
-        if(this.canvas.id==='overlay'&&/HP to Smite|Hunter → Smite|Hunter KO|(?:Fan(?: return)?|Breeze|Meteor|Fireballs) (?:→|KO)|Cinders (?:→|KO)|Wish (?:→|KO)|Echo (?:→|KO)|Afterglow|Sling|Soul Impact →|Strike a Pose →|Heartbreaker (?:→|KO)|Oak Bolt|Feathers →|Strafe →|Smite now|Bond ends/.test(text))
+        if(this.canvas.id==='overlay'&&this.textAlign==='left'&&text==='0.5s')
+          timers.push({x,y,w:this.measureText(text).width})
+        if(this.canvas.id==='overlay'&&/HP to Smite|Hunter → Smite|Hunter KO|(?:Time Bomb|Bomb burst|Time Lapse|Lapse burst|Fan(?: return)?|Breeze|Meteor|Fireballs) (?:→|KO)|Cinders (?:→|KO)|Wish (?:→|KO)|Echo (?:→|KO)|Afterglow|Sling|Soul Impact →|Strike a Pose →|Heartbreaker (?:→|KO)|Oak Bolt|Feathers →|Strafe →|Smite now|Bond ends/.test(text))
           labels.push({x,y,text,w:this.measureText(text).width+10})
         return fill.call(this,text,x,y,...a)
       }
@@ -109,6 +112,61 @@ async function check(browser,width,height,canvas){
       const description=await button.getAttribute('aria-description')
       assert.ok(description.includes(text),description)
       assert.match(description,/^Azure Golem · /)
+    }
+    if(time){
+      async function clearTimer(){
+        const {label,timer}=await page.evaluate(()=>({label:labels[0],timer:timers[0]}))
+        assert.ok(timer)
+        assert.ok(Math.abs(label.y-timer.y)>=20||label.x+label.w/2<timer.x-35||
+          label.x-label.w/2>timer.x+timer.w,JSON.stringify({label,timer}))
+      }
+      await page.evaluate(()=>{
+        const a=g.heroes[1]
+        a.ranks=[1,1,1]
+        window.cast=(slot,hp)=>{
+          Object.assign(v,v.spawn,{aggro:null,hp,moving:false,stun:0})
+          Object.assign(a,{x:v.x-6,y:v.y})
+          if(!g.cast(a,slot,{x:1,y:0,distance:6}))throw Error('Sun Bin')
+          step(7)
+        }
+        cast(0,1700)
+      })
+      await down()
+      await cue('100 HP to Smite')
+      await page.evaluate(()=>step(1))
+      await cue('Time Bomb → Smite · 0.23s')
+      assert.equal(await page.evaluate(()=>incoming.length),1)
+      await page.evaluate(()=>{v.hp=2100;step(37)})
+      await cue('Bomb burst → Smite · 2.0s')
+      await page.evaluate(()=>step(45))
+      await cue('Bomb burst → Smite · 0.5s')
+      await clearTimer()
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/bomb-burst-smite-'+width+'.png'})
+      await page.evaluate(()=>{window.savedHP=v.hp;v.hp=50})
+      await cue('Bomb burst KO · 0.5s',false)
+      assert.equal(await page.evaluate(()=>incoming.length),0)
+      await page.evaluate(()=>{v.hp=savedHP;step(15)})
+      await cue('Smite now',false)
+      await page.evaluate(()=>cast(2,1800))
+      await cue('200 HP to Smite')
+      await page.evaluate(()=>step(1))
+      await cue('Time Lapse → Smite · 0.3s')
+      await page.evaluate(()=>{v.hp=2450;step(99)})
+      await cue('Lapse burst → Smite · 2.0s')
+      await page.evaluate(()=>step(45))
+      await cue('Lapse burst → Smite · 0.5s')
+      await clearTimer()
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/lapse-burst-smite-'+width+'.png'})
+      await page.evaluate(()=>step(14))
+      await cue('Lapse burst → Smite · 0.03s')
+      await page.evaluate(()=>step(1))
+      await cue('Smite now',false)
+      assert.ok(await page.evaluate(()=>v.hp>0&&v.hp<=1600&&!incoming.length))
+      await up()
+      await page.waitForFunction(()=>!v.hp&&!labels.length&&u.commonReady>g.time)
+      assert.deepEqual(errors,[])
+      console.log(width,height,canvas?'Canvas':'WebGL','Time Bomb, field collapse, KO warning and Smite release passed')
+      return
     }
     if(qiao){
       await page.evaluate(()=>{

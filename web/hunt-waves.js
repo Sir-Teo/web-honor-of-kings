@@ -1,3 +1,6 @@
+import {shotSchedule,advanceLaneShots} from './lane-projectiles.js'
+import {timeZones,timeFlight} from './lane-time.js'
+import {minionSpellDamage} from './strikes.js'
 import {campQiao,qiaoFlight} from './qiao-forecast.js'
 import {thunderFlight,thunderZones} from './thunder-flight.js'
 import {marchPreview} from './march-preview.js'
@@ -5,7 +8,7 @@ import {vanguardSpeed} from './waves.js'
 import {flightSpeed} from './shadow.js'
 import {advanceFire,copyFlames,addBurning,cinderPulses} from './angela.js'
 import {cinderPath} from './angela-path.js'
-import {advanceDaji,charmDuration,repeatHeart} from './daji.js'
+import {advanceDaji,captivate,charmDuration,repeatHeart} from './daji.js'
 import {controlDuration} from './boots.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {dist} from './kits.js'
@@ -15,16 +18,16 @@ import {leashRemaining} from './jungle.js'
 import {shroudGuardEnd} from './wukong.js'
 
 const dt=1/tickRate
+const timeNames={bomb:'Time Bomb',burst:'Bomb burst',lapse:'Time Lapse',close:'Lapse burst'}
 
 // Follow only committed spells. The first hit can pull a pack into or out of the next sweep.
 export function campWaves(g,u,v,horizon,waves,hits,homing){
   if(v===g.falcon)return
   const lightning=g.thunderWaves.length||g.shots.some(s=>s.thunder)||g.queue.some(j=>j.fn.echo)
   const hasQiao=g.heroes.some(a=>a.fan?.x!=null)||g.queue.some(j=>j.fn.breeze?.strike||j.fn.meteor)
-  if(!lightning&&!hasQiao&&!g.dajiShots.length&&!g.fireballs.length&&!g.cinders.length)return
+  const hasTime=g.timeShots.length||g.timeFields.length||g.bombUntil>g.time
+  if(!lightning&&!hasTime&&!hasQiao&&!g.dajiShots.length&&!g.fireballs.length&&!g.cinders.length)return
   const pack=v.wild?.pack??[v]
-  const shots=g.dajiShots.filter(p=>!p.drawing&&p.u.team===u.team&&!p.u.retired&&
-    (p.target?pack.includes(p.target):!p.struck.has(v))&&inSight(g,p,u.team,u))
   const zones=[],seconds=horizon-g.time
   const travel=e=>e.kind==='minion'?seconds*(e.flight?flightSpeed:vanguardSpeed):e.buff?seconds*(e.speed||0):0
   let plan=lightning?thunderZones(g,u.team,zones,travel,pack):null
@@ -41,7 +44,10 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
     (p.slot?cinderPath.radius+drift:0)))
   const vortices=g.cinders.filter(c=>c.ticks<cinderPulses&&include(c,c.radius+drift))
   const qiaoPlan=hasQiao?campQiao(g,pack,horizon,include):null
-  if(!shots.length&&!plan&&!flames.length&&!vortices.length&&!qiaoPlan)return
+  const timePlan=hasTime?timeZones(g,u.team,seconds,travel,include):null
+  const shots=g.dajiShots.filter(p=>!p.drawing&&p.u.team===u.team&&!p.u.retired&&
+    (timePlan||(p.target?pack.includes(p.target):!p.struck.has(v)))&&inSight(g,p,u.team,u))
+  if(!shots.length&&!plan&&!flames.length&&!vortices.length&&!qiaoPlan&&!timePlan)return
   let bodies=new Map()
   for(const m of pack){
     if(!m.hp||m.returning||g.concealed(m,u.team))continue
@@ -54,12 +60,12 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
   const members=[...bodies.values()]
   const sim=Object.create(g)
   let march,thunder
-  const schedule=new Map()
   if(plan)plan.bolts=plan.bolts.filter(({s})=>inSight(g,s,u.team,u))
   // Preserve spawn order across relays and interceptors. Fireballs
   // stop at a hero, Cinders on the first body. A soldier can reduce
   // fan damage on both passes.
-  const includeMinions=qiaoPlan?.fans.length||flames.some(p=>p.slot)||plan&&(plan.arcs.length||plan.bolts.some(({s})=>s.legacy))
+  const includeMinions=timePlan?.shots.length||timePlan?.carriers.length||qiaoPlan?.fans.length||
+    flames.some(p=>p.slot)||plan&&(plan.arcs.length||plan.bolts.some(({s})=>s.legacy))
   if(flames.length||includeMinions){
     const visible=g.units.filter(e=>bodies.has(e)||(includeMinions||e.hero)&&!pack.includes(e)&&e.team!==u.team&&e.hp&&
       !e.retired&&!e.returning&&e.kind!=='base'&&e.kind!=='tower'&&near(e)&&!g.concealed(e,u.team))
@@ -72,8 +78,13 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
       return [e,bodies.get(e)??soldier??Object.create(e)]
     }))
   }
+  // Only released, visible shots can remove a soldier before interception
+  // or detonate a bomb on that soldier before its fuse runs out.
+  const schedule=timePlan&&g.shots.length?shotSchedule(g,u.team,bodies,s=>
+    s.u.windup!==s&&!s.launch&&(!s.roll||s.roll.used)&&inSight(g,s,u.team,u)):new Map()
   if(plan){
     thunder=thunderFlight(g,plan,sim,bodies,(a,b,power,kind,{seq,echo,magic=true,basic,order})=>{
+      if(clock&&b!==target)damageOther(a,b,power,seq==null?'wave':'timeShot',a,magic)
       if(!members.includes(b))return
       for(const m of members)m.aggro=a
       if(b!==target)return
@@ -101,7 +112,35 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
     if(members.includes(m))for(const member of members)member.aggro=a
     return true
   }
-  const qiao=qiaoPlan&&qiaoFlight(g,qiaoPlan,sim,bodies,target,waves,spellLands)
+  // An impact on a weak soldier or cub can trigger an immediate blast.
+  // The selected monster's HP is resolved separately with Hunter and Smite.
+  const guarded=g.practice&&new Set(Array.from(g.practice.guard,e=>bodies.get(e)))
+  function damageOther(a,m,power,kind,point=a,magic=true){
+    const at=sim.time
+    if(m===target||!m.hp||m.returning||m.invulnerable>at||!magic&&m.immune>at||
+       m.teleportGuards||guarded?.has(m)||m.kind!=='minion'&&!members.includes(m))return
+    m.hp=Math.max(0,m.hp-minionSpellDamage(g,a,m,power,at,magic,m.hp,point))
+    if(!m.hp)clock?.explode(m,kind)
+  }
+  function timeHit(a,m,power,kind,{phase,center,bomb}){
+    const at=sim.time
+    if(m.invulnerable>at||!m.hp)return false
+    const landed=spellLands(m,a,0,at)
+    if(m.teleportGuards||guarded?.has(m))return landed
+    if(m===target&&!(a.fury>at)){
+      const queued=kind==='fuse'&&bomb.until<=at+1e-8
+      const order=queued?g.queue.findIndex(job=>job.fn===bomb.explode):undefined
+      // Only a live fuse attached to the selected monster can justify
+      // saving Smite. New shots and a nearby carrier can change course.
+      const hit={u:a,at,power,magic:true,order,name:timeNames[phase],timeSpell:true,
+        conditional:!queued||center!==target}
+      if(kind==='fuse'||kind==='wave')waves.push(hit)
+      else hits.push(hit)
+    }else if(landed)damageOther(a,m,power,kind)
+    return landed
+  }
+  const clock=timePlan&&timeFlight(timePlan,sim,bodies,timeHit,schedule)
+  const qiao=qiaoPlan&&qiaoFlight(g,qiaoPlan,sim,bodies,target,waves,spellLands,damageOther)
   const flameHit=p=>(m,mult,stun,slow,pure,power)=>{
     const at=sim.time
     if(m.invulnerable>at)return false
@@ -112,40 +151,53 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
     if(landed)power+=addBurning(m,at,p.burn)
     if(m===target&&!(p.u.fury>at))hits.push({u:p.u,at,fire:true,orb:p.slot===1,minimum,power,magic:true,
       name:p.struck?'Fireballs':'Cinders'})
+    else if(landed&&clock)damageOther(p.u,m,power,'fire')
     return landed
   }
   copyFlames(sim,flames,vortices,bodies,flameHit)
   sim.dajiShots=[]
+  const volleys=new Map()
   for(const p of shots){
     if(p.target&&!bodies.has(p.target))continue
-    const struck=new Set(Array.from(p.struck,m=>bodies.get(m)))
+    if(!volleys.has(p.struck))volleys.set(p.struck,new Set(Array.from(p.struck,m=>bodies.get(m))))
+    const struck=volleys.get(p.struck)
     sim.dajiShots.push({...p,target:bodies.get(p.target),struck,impact(m){
       if(!p.i)struck.add(m)
       const at=sim.time
-      if(m.invulnerable>at)return
-      if(m===target&&!(p.u.fury>at)){
-        const repeat=p.i===2&&(p.struck.has(v)||hits.some(h=>h.daji?.struck===p.struck))
-        hits.push({u:p.u,at,daji:p,power:p.power,minimum:repeat?p.power*repeatHeart:p.power,
-          magic:true,name:p.u.hero.skills[p.i][0]})
+      if(m.invulnerable>at||m.returning)return
+      const power=p.i===2&&struck.has(m)?p.power*repeatHeart:p.power
+      if(m===target&&!(p.u.fury>at))
+        hits.push({u:p.u,at,daji:p,power:p.power,minimum:power,magic:true,name:p.u.hero.skills[p.i][0]})
+      if(!spellLands(m,p.u,p.i===1?charmDuration:0,at))return
+      if(p.i)struck.add(m)
+      if(clock&&m!==target){
+        damageOther(p.u,m,power,'daji')
+        if(m.hp)captivate(m,at,p.reduction)
       }
-      spellLands(m,p.u,p.i===1?charmDuration:0,at)
     }})
   }
-  for(let n=1;sim.dajiShots.length||sim.fireballs.length||sim.cinders.length||qiao?.pending()||thunder?.pending();n++){
+  const pending=()=>sim.dajiShots.length||sim.fireballs.length||sim.cinders.length||
+    qiao?.pending()||clock?.pending()||thunder?.pending()
+  for(let n=1;pending();n++){
     sim.time=advanceTime(g.time,n*dt)
     if(sim.time>horizon+1e-8)break
     if(march&&n>1)march.step(n-1)
     thunder?.queued()
+    clock?.fuses()
     qiao?.advance()
     thunder?.wave()
     if(sim.fireballs.length||sim.cinders.length)advanceFire(sim,dt)
     if(sim.dajiShots.length)advanceDaji(sim,dt)
+    clock?.advance()
     thunder?.fly(schedule,n)
-    for(const shot of schedule.get(n)??[])shot.land()
+    if(schedule.has(n)){
+      advanceLaneShots(sim,schedule,n,sim.time,clock)
+      schedule.delete(n)
+    }
     qiao?.walk(members)
     for(const m of members){
       const a=m.aggro
-      if(!a||m.returning||m.boss||m.sideObjective)continue
+      if(!a||!m.hp||m.returning||m.boss||m.sideObjective)continue
       if(leashRemaining(m)<0){
         // A cub can reset while the adult stays inside the same vortex.
         if(m===target)return

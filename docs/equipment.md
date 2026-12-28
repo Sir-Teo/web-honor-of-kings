@@ -238,6 +238,8 @@ The guide looks up to two seconds ahead. When Smite is already lethal, it checks
 
 **Fireballs → Smite** counts Angela’s five lanes after release. A hero can block individual lanes. The guide includes reduced damage from repeat hits and any Burning stacks still active at impact. **Cinders → Smite** tracks the orb to its first collision, then follows the drifting field as it pulses every half second. A monster can walk out of the field while its partner stays inside.
 
+**Time Bomb → Smite** and **Time Lapse → Smite** follow Sun Bin’s shots after release. **Bomb burst** tracks the carrier for the three-second fuse. If a visible allied attack kills a soldier carrying the bomb, the blast can open a Smite window early. A new bomb on the same target replaces the old fuse. **Lapse burst** checks which monsters are still inside the field when it collapses after five seconds.
+
 **Fan → Smite** tracks Xiao Qiao’s outward pass. **Fan return → Smite** follows the fan back to her, including her speed boost after a hit. Walking sideways can change which monsters it crosses. Each successful hit reduces damage on the next target, down to half power. **Breeze** checks for monsters entering the whirlwind during its brief active window. **Meteor** appears only after the storm picks the monster for that fall.
 
 **Soul Impact** follows the wave through a moving pack. **Strike a Pose** can stop a chasing monster. **Heartbreaker** counts each heart once it launches and picks its target. If several hearts hit the same monster, the first successful hit deals full damage and later hits from that cast deal half before defenses. Each hit can lower magic defense for the next one through Captivate.
