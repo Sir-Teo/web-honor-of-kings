@@ -16,7 +16,7 @@ import {iceCapacity,chill} from './zhaojun.js'
 import {earthShield} from './wuyan.js'
 import {armorBlock} from './kaizer.js'
 import {spiritReduction} from './lian-po.js'
-import {bootScale} from './boots.js'
+import {bootScale,windBonus} from './boots.js'
 import {bloodPayment,equipmentThreats} from './defensive-actives.js'
 import {defenseMultiplier} from './mitigation.js'
 import {inSight} from './vision.js'
@@ -43,9 +43,10 @@ import {rocketBonus,slowOrdnance} from './luban.js'
 // Nothing here advances a cooldown, consumes a shield or rolls an item proc.
 export function incomingHits(g,h,includeWave=false,homingOnly=false){
   const t=g.time
-  let hits,walk
+  let hits,walk,volley,first=Infinity
+  const eligible=at=>at<=t+horizon+1e-8&&!(h.untargetableUntil>at)&&!(h.invulnerable>at)
   function add(hit){
-    if(hit.at<=t+horizon+1e-8&&!(h.untargetableUntil>hit.at)&&!(h.invulnerable>hit.at))
+    if(eligible(hit.at))
       (hits??=[]).push(hit)
   }
   // The attached dagger resolves before the dash on its expiry tick.
@@ -79,9 +80,22 @@ export function incomingHits(g,h,includeWave=false,homingOnly=false){
     }
     // Defensive items and the health strip must use the same contact
     // tick, even when steering swaps the order of two incoming shots.
-    const defense=structure||u.kind==='fountain'
-    if(defense)walk??=defenseMotion(g,h)
-    const at=homingArrival(s,t,s.v,s.flyAt,defense&&walk)
+    const tracked=structure||u.kind==='fountain'||s.yuBolt
+    if(tracked)walk??=defenseMotion(g,h)
+    const at=homingArrival(s,t,s.v,s.flyAt,tracked&&walk)
+    // The first unblocked impact can slow a sprinting target before
+    // a later bolt lands. Keep the original order and defer expiry and
+    // horizon checks until we know that first tick.
+    if(tracked&&walk&&g.shots.length>1&&(h.sprintUntil>t||windBonus(h)||h.hero.id===193)){
+      const hit={at,u,power:s.damage,magic:!!s.ice,secondary:s.secondary,structure,source:s}
+      hits??=[]
+      volley??=new Set()
+      hits.push(hit)
+      volley.add(hit)
+      if(eligible(at)&&!(h.immune>at||s.expires<at-1e-8||h.teleportGuards||g.practice?.guard.has(h)))
+        first=Math.min(first,at)
+      continue
+    }
     if(s.expires<at-1e-8)continue
     if(s.v!==h){
       const arc=echoThreat(g,h,s,at)
@@ -94,6 +108,19 @@ export function incomingHits(g,h,includeWave=false,homingOnly=false){
       if(s.thunder&&s.enhanced)add({at,u,power:s.bonus,magic:true,secondary:true,source:s})
       add({at,u,power:s.damage,magic:!!s.ice,secondary:s.secondary,structure,source:s})
     }
+  }
+  if(volley){
+    let slower
+    hits=hits.filter(hit=>{
+      if(!volley.has(hit))return true
+      const s=hit.source
+      if(hit.at>first){
+        slower??=defenseMotion(g,h,first)
+        hit.at=homingArrival(s,t,h,s.flyAt,slower)
+      }
+      return eligible(hit.at)&&!(s.expires<hit.at-1e-8)
+    })
+    if(!hits.length)hits=undefined
   }
   // The next hit from Gao spends Sling's mark before damage. A skill
   // and a basic swing can overlap, so choose by contact time.

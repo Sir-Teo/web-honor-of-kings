@@ -5,12 +5,12 @@ import {steering,steeringPath} from './ground-steering.js'
 
 // One forecast can contain several bolts. Share positions, but never
 // cache across draws since a stick reversal can happen between ticks.
-export function defenseMotion(g,u){
+export function defenseMotion(g,u,fightAt){
   if(!g||g.replay||g.botPlayer||u!==g.player||u.nimbus||!g.input?.move)return false
   const {move,flick}=g.input
   const held=move.x||move.y,dir=held?move:flick
   if(!dir||!steering(g,u,dir))return false
-  const walk=steeringPath(g,u,dir)
+  const walk=steeringPath(g,u,dir,fightAt)
   // A released flick has one step left. The shot checks that position
   // on the following tick, before the next movement pass.
   return held?walk:at=>walk(Math.min(at,g.time+2/tickRate))

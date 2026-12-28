@@ -395,7 +395,7 @@ Hold **Execute**, **Stun** or **Intimidate** to see nearby targets. Hidden enemi
 
 When no visible enemy can be weakened, **Guard** on Intimidate means the damage reduction could save you from an otherwise lethal hit or series of hits. Hold to see how much HP you could have left. Cast before the first damaging hit you can reduce. A shield that already saves you, an available automatic revive or a hit that would still kill you with Guard can keep the prompt from appearing.
 
-The forecasts on Purify, Intimidate, Protective Shroud and Protecting Winds use visible attacks already in progress. They look up to 0.9 seconds ahead at your current position. Moving or gaining a shield can change the outcome. Turn off **Settings → Battle → Incoming shot warnings** to hide these predictions. Purify still shows **Clear** and the bomb warning.
+The forecasts on Purify, Intimidate, Protective Shroud and Protecting Winds use visible attacks already in progress. They look up to 0.9 seconds ahead. For incoming tower, crystal, fountain and Vaulting Shot bolts, they follow your steering. Turning or gaining a shield can change the outcome. Turn off **Settings → Battle → Incoming shot warnings** to hide these predictions. Purify still shows **Clear** and the bomb warning.
 
 Hold **Disrupt** to see which nearby tower or crystal will be fortified or disabled and for how long. Repeating Disrupt on the same structure within 90 seconds adds one second.
 
@@ -892,7 +892,7 @@ Cai Yan’s **Earworm** can hit a unit up to 11 units away. **Bounce risk** coun
 
 With Wukong’s **Protective Shroud** active, **After Shroud** counts down to the first spin pulse that can get through. The pulse count still tracks the whole cast. A blocked final pulse needs no escape arrow. Robo Smash and the Overcharge slam can spend the same block before a pulse arrives. A hit exactly 0.2 seconds after the block gets through. Flash checks the attacks again at the landing point.
 
-**Vaulting Shot** counts down to Consort Yu’s first contact. Use Protective Shroud before the timer ends to block the stun and the entire volley. Purify can prevent the stun, but the bolts still follow you. **Still targeted** means Flash won’t break the lock at that destination. After contact, **Vault bolts ×3** means three shots are expected to hit. The timer estimates when the next one will arrive if you stay put. On **Nimbus Cloud**, it follows your flight and excludes bolts expected to expire before contact. An interruption can change the count. Shroud can’t stop these bolts.
+**Vaulting Shot** counts down to Consort Yu’s first contact. Use Protective Shroud before the timer ends to block the stun and the entire volley. Purify can prevent the stun, but the bolts still follow you. **Still targeted** means Flash won’t break the lock at that destination. After contact, **Vault bolts ×3** means three shots are expected to hit. The timer follows your current direction, including the time you spend stunned before you can walk again. Turning toward the bolts can shorten the countdown. On **Nimbus Cloud**, the timer follows your flight and excludes bolts expected to expire before contact. An interruption can change the count. Shroud can’t stop these bolts.
 
 **Excalibur follows** means Arthur’s leap is tracking you. If you aim Flash and see **Still targeted**, the seal will land at your destination. Breaking sight before impact can leave the seal at your last visible position. Stay clear of that circle to avoid the launch and burn.
 

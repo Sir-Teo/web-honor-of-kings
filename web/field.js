@@ -1405,6 +1405,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const changed=move.x!==defenseCache.mx||move.y!==defenseCache.my||attack!==defenseCache.attack||flick!==defenseCache.flick
       if(active&&warn&&(changed||aiming||defenseCache.aiming))defenseCache.tower=towerDanger(game,flashPoint,leap)
       if(active&&warn&&changed){
+        if(hasYu)defenseCache.vault=vaultWarning(game)
         if(game.warnings.length)defenseCache.ground=groundWarning(game,flashPoint)
         if(game.pulseFields.length)defenseCache.field=fieldWarning(game,flashPoint)
         defenseCache.mx=move.x;defenseCache.my=move.y;defenseCache.attack=attack;defenseCache.flick=flick

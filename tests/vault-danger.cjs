@@ -5,7 +5,7 @@ const webgl=process.env.WEBGL==='1'
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
 async function check(browser,width,height){
-  const touch=width<1000,canvas=!webgl
+  const touch=width<1000,canvas=!webgl,steer=width===740
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
   p.setDefaultTimeout(15000)
@@ -35,6 +35,7 @@ async function check(browser,width,height){
   await press('#solo')
   await press('.roster button:has-text("Wukong")')
   await press('#practice')
+  if(steer)await p.selectOption('.practiceOptions select','cleanse')
   await press('.opponents [value="174"]')
   await press('.practicePicker .gold')
   await p.waitForSelector('#score time')
@@ -62,6 +63,26 @@ async function check(browser,width,height){
   assert.deepEqual(await step(1),[warning])
   assert.match(await p.locator('.spell.s0').getAttribute('aria-description'),/Block Vaulting Shot in 0.3s/)
   await capture('start')
+  if(steer){
+    await press('#common')
+    // Purify lets us turn during the retreat. Repaint three different
+    // forecasts without advancing time or releasing the stick.
+    assert.deepEqual(await step(9),['Vault bolt · 0.5s'])
+    const stick=await skillGesture(p,p.locator('#stick'),true)
+    await stick.down()
+    await stick.move(-30,30)
+    assert.deepEqual(await step(0),['Vault bolt · 0.6s'])
+    await capture('away')
+    await stick.move(30,-30)
+    assert.deepEqual(await step(0),['Vault bolt · 0.4s'])
+    await capture('toward')
+    await stick.up()
+    assert.deepEqual(await step(0),['Vault bolt · 0.5s'])
+    assert.deepEqual(errors,[])
+    console.log(width,height,'Purify and joystick reversal update Vault arrival')
+    await p.close()
+    return
+  }
   const {down,move,up}=await skillGesture(p,p.locator('#common'),touch)
   const block=width===320
   if(!block){
@@ -86,6 +107,6 @@ async function check(browser,width,height){
 ;(async()=>{
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
-    for(const args of webgl?[[844,390]]:[[320,568],[1280,720]])await check(browser,...args)
+    for(const args of webgl?[[740,320],[844,390]]:[[740,320],[320,568],[1280,720]])await check(browser,...args)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

@@ -93,7 +93,7 @@ export function steering(g,u,move){
 
 // Share the same pre-walk positions across overlapping fields. Only
 // advance as far as the next requested scan, never the full spell.
-export function steeringPath(g,u,dir){
+export function steeringPath(g,u,dir,fightAt){
   if(u.nimbus){
     // A committed ride needs no joystick direction. Sample the pose
     // immediately before the impact tick, including the launch delay.
@@ -107,13 +107,16 @@ export function steeringPath(g,u,dir){
   }
   dir??=g.input.move
   const dt=1/tickRate
+  // A damaging hit removes out-of-combat speed before that tick's
+  // walk. Never advance the player’s real combat or recovery clocks.
+  const fighting=fightAt!=null&&{...u,lastFight:fightAt,combatUntil:fightAt+5}
   const points=[{x:u.x,y:u.y}]
   return at=>{
     const step=Math.max(0,Math.ceil((at-g.time)*tickRate-1e-8)-1)
     while(points.length<=step){
       const t=advanceTime(g.time,points.length*dt)
       const p={...points.at(-1)}
-      walkGround(p,dir,walkStep(g,u,dir,t,dt))
+      walkGround(p,dir,walkStep(g,fighting&&t>=fightAt?fighting:u,dir,t,dt))
       points.push(p)
     }
     return points[step]

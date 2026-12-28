@@ -2,12 +2,13 @@ import {inSight} from './vision.js'
 import {targetable} from './targeting.js'
 import {vaultBolt} from './consort-yu.js'
 import {vaultContact,vaultTracks,vaultFlights} from './yu-timing.js'
-import {homingArrival} from './homing-arrival.js'
+import {defenseMotion,homingArrival} from './homing-arrival.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {nimbusPoint} from './wukong.js'
 
-// Vault checks its leash and spawns each bolt before the rider moves.
-function position(point,at){
+// Both leash checks and releases use the position before the movement step.
+function position(point,at,walk){
+  if(walk)return walk(at)
   if(!point.nimbus)return point
   const before=advanceTime(at,-1/tickRate)
   if(before>=point.recall)return point.spawn
@@ -24,7 +25,15 @@ export function vaultImpact(g,u,h,point=h){
      !targetable(h,impactTime(t,0),a.life)||!vaultTracks(a.origin,point)||
      g.concealed(u,h.team)||!inSight(g,u,h.team,h))return
   const at=impactTime(t,a.start+vaultContact-t)
-  if(!vaultTracks(a.origin,position(point,at)))return
+  // Losing the lock on any approach tick ends the cast. A Flash
+  // preview supplies a fixed landing independent of the current stick.
+  const walk=point===h&&defenseMotion(g,h)
+  if(walk||point.nimbus){
+    for(let i=1;i<=Math.round((at-t)*tickRate);i++){
+      const check=advanceTime(t,i/tickRate)
+      if(!vaultTracks(a.origin,position(point,check,walk)))return
+    }
+  }
   if(!(h.invulnerable>at))return {u,source:a,at,slot:2,spell:true,stun:true,power:0}
 }
 
@@ -34,8 +43,12 @@ export function vaultImpact(g,u,h,point=h){
 export function vaultRisk(g,h,point=h){
   const t=g.time,next=impactTime(t,0)
   let first=Infinity,count=0,contact=Infinity
+  // Share the projected walk across all releases, including bolts
+  // already in flight. No path is needed until we see a volley.
+  let walk
+  function motion(){return walk??=point===h&&defenseMotion(g,h)}
   function bolt(s){
-    const at=homingArrival(s,t,point,s.release)
+    const at=homingArrival(s,t,point,s.release,motion())
     if(at>s.expires+1e-8||h.immune>at||h.invulnerable>at)return
     count++
     first=Math.min(first,at)
@@ -53,7 +66,7 @@ export function vaultRisk(g,h,point=h){
     for(let i=a.fired;i<a.bolts;i++){
       const release=a.start+vaultFlights[a.bolts-1][i].release
       const at=impactTime(t,release-t)
-      if(targetable(h,at,a.life))bolt(vaultBolt(a,i,position(point,at)))
+      if(targetable(h,at,a.life))bolt(vaultBolt(a,i,position(point,at,motion())))
     }
   }
   for(const s of g.shots){

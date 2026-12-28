@@ -211,3 +211,81 @@ test('Vault bolts track the pre-movement pose and can expire behind the cloud',(
     }
   }
 })
+
+test('turning after Purify updates all six Vault arrivals from return through impact',()=>{
+  for(const x of [1,-1]){
+    const {g,h,u,step}=scene(5,167,48)
+    h.common='cleanse'
+    assert.ok(g.useCommon(h))
+    step(9)
+    const still=vaultWarning(g)
+    assert.equal(still.count,6)
+    const state=()=>[g.seed,g.time,h.x,h.y,u.vault.fired,g.shots.length]
+    const initial=state()
+    g.input.move.x=-1
+    const toward=vaultWarning(g)
+    g.input.move.x=1
+    const away=vaultWarning(g)
+    assert.ok(toward.at<still.at&&still.at<away.at)
+    assert.deepEqual(state(),initial)
+    g.input.move.x=x
+    const frames=[],landed=new Map(),land=g.landShot
+    g.landShot=function(s){
+      if(s.yuBolt)landed.set(s,this.time)
+      return land.call(this,s)
+    }
+    while(g.time<2){
+      const hits=(incomingHits(g,h)??[]).filter(hit=>hit.source.yuBolt)
+      frames.push({hits,warning:vaultWarning(g),n:landed.size})
+      step()
+    }
+    const times=[...landed.values()]
+    assert.equal(times.length,6)
+    assert.ok(frames.some(f=>f.hits.length>=2))
+    for(const {hits,warning,n} of frames){
+      assert.equal(warning?.at,times[n])
+      assert.equal(warning?.count??0,6-n)
+      for(const hit of hits)assert.equal(hit.at,landed.get(hit.source))
+    }
+  }
+})
+
+test('a walk after Flash can break the vault lock before contact but not on the contact tick',()=>{
+  for(const left of [1,2]){
+    const {g,h,u,step}=scene(0,167,48)
+    step(9-left)
+    h.x=54
+    assert.ok(g.useCommon(h,{x:1,y:0}))
+    assert.equal(h.x,58)
+    assert.ok(vaultWarning(g))
+    g.input.move.x=1
+    assert.equal(!!vaultWarning(g),left===1)
+    assert.equal(!!shroudThreat(g,h),left===1)
+    step(left)
+    assert.equal(!!u.vault?.impact,left===1)
+    assert.equal(!!h.stun,left===1)
+  }
+})
+
+test('Sprint loses its extra speed on the first Vault hit even if the later bolt was listed first',()=>{
+  for(const reverse of [false,true]){
+    const {g,h,step}=scene(1,167,48)
+    h.common='sprint'
+    assert.ok(g.useCommon(h))
+    g.input.move={x:Math.SQRT1_2,y:Math.SQRT1_2}
+    step(24)
+    if(reverse)g.shots.reverse()
+    const before=[h.lastFight,h.x,h.y,h.sprintUntil]
+    const hits=incomingHits(g,h).filter(hit=>hit.source.yuBolt)
+    assert.equal(hits.length,2)
+    assert.equal(hits[reverse?1:0].at,vaultWarning(g).at)
+    assert.deepEqual([h.lastFight,h.x,h.y,h.sprintUntil],before)
+    const actual=new Map(),land=g.landShot
+    g.landShot=function(s){
+      if(s.yuBolt)actual.set(s,this.time)
+      return land.call(this,s)
+    }
+    step(18)
+    for(const hit of hits)assert.equal(hit.at,actual.get(hit.source))
+  }
+})
