@@ -5,6 +5,7 @@ import {ramGuide} from './ram-aim.js'
 import {starGuide} from './star-aim.js'
 import {moonGuide} from './moon-aim.js'
 import {cloudGuide} from './cloud-aim.js'
+import {splitGuide} from './split-aim.js'
 import {gaoGuide} from './gao-aim.js'
 import {thunderGuide} from './thunder-aim.js'
 import {drawSweep} from './sweep-aim.js'
@@ -2600,11 +2601,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const strikeGuide=player.hero.id===166?chargeStrikeGuide(game,hidden):undefined
     const strikeTimer=player.hero.id===166?chargeStrikeTimer(game,hidden,strikeGuide):undefined
     const iceAim=!impact&&player.hero.id===152?iceGuide(game,hidden,blastPlan):undefined
-    const blastAim=!impact?mechAim??volleyGuide(game,hidden,flashPoint)??blastGuide(game,hidden,blastPlan,flashPoint):undefined
+    const split=!impact&&player.hero.id===153?splitGuide(game,hidden):undefined
+    const blastAim=!impact?split??mechAim??volleyGuide(game,hidden,flashPoint)??blastGuide(game,hidden,blastPlan,flashPoint):undefined
     const spinAim=blastAim?.plan.spec===hurricaneHammer?blastAim:smashPlan?undefined:mechAim
     const moon=!impact&&player.hero.id===538?moonGuide(game,hidden):undefined
     const starAim=!impact&&!moon&&player.hero.id===538?starGuide(game,hidden):undefined
-    const sweepAim=impact?undefined:player.hero.id===105?ramGuide(game,hidden):
+    const sweepAim=impact||split?undefined:player.hero.id===105?ramGuide(game,hidden):
       player.hero.id===153?gaoGuide(game,hidden):player.hero.id===537?thunderGuide(game,hidden):
       player.hero.id===538?moon??starAim??cloudGuide(game,hidden):undefined
     const tremor=!impact&&player.hero.id===105?tremorGuide(game,hidden,jumpPlan,flashPoint):undefined
@@ -2876,6 +2878,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const echo=ending==null&&!gearAim&&echoGuide(game,hidden)
     if(advance)drawAdvance(ctx,screen,s,aspect,game.input.dashPath.origin??player,game.input.dashPath,aim)
     if(iceAim?.drawing)ring(...screen(iceAim.center),iceAim.radius*s,'#9aeaff',2)
+    if(split?.plan.queued||split?.plan.held)
+      ring(...screen(split.plan.center),split.plan.spec.reach*s,'#9aeaff',1.5)
     if(blastAim?.plan.drawing){
       const [x,y]=screen(blastAim.plan.center)
       const {width,inner}=blastAim.plan.spec
@@ -3009,7 +3013,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       if(reach>0)drawAim(ctx,screen(origin),s,aspect,{...(shotGuide?.shape??spec),reach},direction,origin)
     }
     if(ending==null&&marker)enemyHud?.drawLink(hud,hudPoint,marker.target,hidden,w,h,s)
-    const sling=player.hero.id===153?slingPreview(game,flashPoint,e=>hidden.has(e)):undefined
+    const sling=!split&&player.hero.id===153?slingPreview(game,flashPoint,e=>hidden.has(e)):undefined
     const throwPoint=sling?.planned&&dist(sling.origin,player)>.1&&sling.origin
     if(throwPoint){
       const end=screen(throwPoint)
@@ -4235,7 +4239,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         }
       }
       // A buffered dash can begin at the landing of the current move.
-      const launch=sling?.planned&&sling.origin||moon?.plan.held&&moon.plan.origin||charge?.origin||whirl?.origin||brand?.origin||(player.hero.id===153||player.hero.id===537||player.hero.id===167||player.hero.id===538)&&path?.origin||player
+      const launch=split?.plan.held&&split.plan.center||sling?.planned&&sling.origin||moon?.plan.held&&moon.plan.origin||charge?.origin||whirl?.origin||brand?.origin||(player.hero.id===153||player.hero.id===537||player.hero.id===167||player.hero.id===538)&&path?.origin||player
       if(path){
         if(launch!==player&&dist(launch,player)>.1)ring(...screen(launch),s*.65,'#9defff',2)
         const length=Math.hypot(path.end.x-launch.x,path.end.y-launch.y)

@@ -1,7 +1,7 @@
 import {drawInterrupted} from './control.js'
 import {shape} from './aim.js'
 import {slingRelease,slingBox,slingDistance,slingBack} from './gao-motion.js'
-import {strikeBeforeSling} from './gao-aim.js'
+import {strikeBefore} from './gao-aim.js'
 import {slingFollowup} from './shot-forecast.js'
 import {shadowDamage} from './gao.js'
 import {facing,margin,sweepWindows} from './aim-windows.js'
@@ -71,12 +71,13 @@ export function slingReachesCamp(g,p,target,point,at){
   return order<0||order===0&&g.units.indexOf(target)<g.units.indexOf(stop.target)
 }
 
-export function slingPreview(g,flash,hidden){
+export function slingPreview(g,flash,hidden,{committed=false}={}){
   const {player:u,input}=g
   if(u.hero.id!==153||!u.hp||g.botPlayer||g.replay||g.winner!=null||input.cancel||input.castError)return
   const spec=shape(u.hero,1),held=input.preview&&input.shape===spec
-  if(input.preview&&!held&&!flash)return
+  if(input.preview&&!held&&!flash&&!committed)return
   const shot=g.daggers.findLast(p=>p.u===u&&p.sourceLife===u.life)
+  if(committed&&!shot)return
   const q=!shot&&!held&&input.bufferedSkill?.i===1&&input.bufferedSkill
   if(!held&&!shot&&!q)return
   if(shot?.drawing&&drawInterrupted(u,impactTime(g.time,0)))return
@@ -95,7 +96,7 @@ export function slingPreview(g,flash,hidden){
   }
   const point=g.settings.leadAim&&stridePositions(g,u)
   const power=shot?.damage??shadowDamage(u.ranks[1]-1,u.bonus?.attack||0,1)
-  const before=strikeBeforeSling(g,point)
+  const before=strikeBefore(g,point)
   const contacts=trace(g,u,origin,v,slingFrames(g,shot),point,hidden,{shot,before,power})
   const trails=[]
   for(const hit of contacts){

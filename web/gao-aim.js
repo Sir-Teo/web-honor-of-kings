@@ -58,7 +58,7 @@ function liveStrike(g,u){
 
 // Daggers advance before Strike. A shared tick therefore cannot spend
 // a shield or remove a blocker before the dagger reaches it.
-export function strikeBeforeSling(g,point){
+export function strikeBefore(g,point){
   const u=g.player,dash=liveStrike(g,u)
   if(!dash||dash.life!==u.life)return
   const areas=strikeFrames(g.time,dash,!u.strike)

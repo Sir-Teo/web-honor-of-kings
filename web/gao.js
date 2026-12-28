@@ -85,6 +85,14 @@ export function splitHero(list,health){
   return first
 }
 
+export function splitFields(center,t,power){
+  const until=t+splitStart+gaoActions.split.active/1000
+  const selectionEnd=t+splitSelect+gaoActions.split.window/1000
+  const field={kind:'split',center,power,until,seen:new Set()}
+  const shadow={kind:'shadow',field,select:t+splitSelect,until:selectionEnd}
+  return {field,shadow}
+}
+
 export function castGao(g,u,i,{start,v,shift,hit}){
   const rank=u.ranks[i]-1,attack=u.bonus?.attack||0
   const damage=shadowDamage(rank,attack,i)
@@ -93,10 +101,8 @@ export function castGao(g,u,i,{start,v,shift,hit}){
   u.busy=t+gaoRecovery[i]
   if(!i){
     g.effect('ring',u,u,'#84bcff',.35,splitRadius).gao='split'
-    const until=t+splitStart+gaoActions.split.active/1000
-    const selectionEnd=t+splitSelect+gaoActions.split.window/1000
-    const field={kind:'split',center:start,power:damage,until,seen:new Set()}
-    const shadow={kind:'shadow',field,select:t+splitSelect,until:selectionEnd}
+    const {field,shadow}=splitFields(start,t,damage)
+    const {until}=field,{until:selectionEnd}=shadow
     const open=()=>contactField(g,u,start,splitRadius,until,splitUnit,strike,field)
     open.field=field
     g.later(u,splitStart,open)
