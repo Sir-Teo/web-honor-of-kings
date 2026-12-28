@@ -1218,7 +1218,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   const pickSpirit=(x,y,touch)=>spirits.pick(x,y,s,touch)
   const drawHitDirections=damageDirections(game)
   const incomingPose=threatPoses()
-  const rangeColors={disabled:'#a9efff70',locked:'#ff5040',distracted:'#70eea7ab',idle:'#ffb76aab'}
+  const rangeColors={disabled:'#a9efff70',locked:'#ff5040',distracted:'#70eea7ab',exposed:'#ffb450ee',idle:'#ffb76aab'}
   function drawShotWarning(hit,route){
     // A direct hit follows the hero until they sidestep. Only draw a
     // fixed splash circle when a different hero will stop the shot.
@@ -1914,20 +1914,24 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       if(!state)continue
       const [x,y]=screen(d)
       const locked=state==='locked'
+      // Show the next lock without moving the beam off its current target.
+      const exposed=tower?.d===d&&tower.cover&&state==='distracted'
+      const color=exposed?rangeColors.exposed:rangeColors[state]
       ctx.save()
       ctx.globalAlpha*=rangeOpacity(d,player)
-      ring(x,y,d.range*s,rangeColors[state],locked?3:1.5)
+      if(exposed)ctx.setLineDash([10,5])
+      ring(x,y,d.range*s,color,locked?3:exposed?2:1.5)
       ctx.restore()
       if(!locked&&state!=='distracted')continue
       const [px,py]=screen(d.focus)
       ctx.save()
       const core=defenseCore(d)
       ctx.beginPath();ctx.moveTo(...screen(core,core.height));ctx.lineTo(px,py)
-      ctx.strokeStyle=locked?'#ff4e42bb':'#70eea788'
+      ctx.strokeStyle=locked?'#ff4e42bb':exposed?color:'#70eea788'
       ctx.lineWidth=locked?2:1.5
       ctx.stroke()
       if(!locked){
-        ring(px,py,s*(d.focus.hero?1.9:1.1),rangeColors[state],2)
+        ring(px,py,s*(d.focus.hero?1.9:1.1),color,2)
         ctx.restore()
         continue
       }

@@ -17,7 +17,13 @@ async function check(browser,width,height,webgl){
         g.settings.autoAttack=false
         const run=g.bot.bind(g)
         g.bot=(v,dt)=>{if(v===window.cover)run(v,dt)}
-        const pen=CanvasRenderingContext2D.prototype,{fillText,drawImage}=pen
+        const pen=CanvasRenderingContext2D.prototype,{fillText,drawImage,stroke}=pen
+        pen.stroke=function(...args){
+          const style=this.strokeStyle
+          if(typeof style==='string'&&/^rgba?\\(255, 180, 80,/.test(style))
+            window.amber.push(this.getLineDash())
+          return stroke.apply(this,args)
+        }
         pen.fillText=function(text,x,y,...args){
           if(/^(Fortified|Last minion|Tower fires in|Tower shot incoming)/.test(text)){
             const half=this.measureText(text).width/2
@@ -30,10 +36,11 @@ async function check(browser,width,height,webgl){
           return drawImage.call(this,img,...args)
         }
         window.advance=n=>{
+          window.amber=[]
           window.labels=[]
           window.exitArrow=false
           frame(last+n*1000/tickRate)
-          return {labels:window.labels,exitArrow:window.exitArrow}
+          return {labels:window.labels,exitArrow:window.exitArrow,amber:window.amber}
         }
       }`)
     await route.fulfill({response,body})
@@ -67,21 +74,31 @@ async function check(browser,width,height,webgl){
   const first=await step(1)
   assert.ok(first.labels.some(l=>l.text==='Last minion · Tower fires in 0.5s'&&l.left>=0&&l.right<=width))
   assert.ok(first.exitArrow)
+  // Only the danger perimeter is dashed. The beam and target stay solid.
+  assert.deepEqual(first.amber,[[10,5],[],[]])
   await snap('approach')
   // A change in pursuit during the charge can save the last soldier.
   await p.evaluate(()=>turn(-1))
   const chase=await step(2)
   assert.ok(chase.labels.every(l=>l.text.startsWith('Fortified'))&&!chase.exitArrow)
+  assert.deepEqual(chase.amber,[])
   await snap('chase')
   await p.evaluate(()=>turn(1))
   const back=await step(3)
   assert.ok(back.labels.some(l=>l.text.startsWith('Last minion')))
+  assert.deepEqual(back.amber,first.amber)
+  await p.evaluate(()=>game.settings.shotWarnings=false)
+  const muted=await step(0)
+  assert.deepEqual(muted.amber,[])
+  assert.ok(!muted.exitArrow&&!muted.labels.some(l=>l.text.startsWith('Last minion')))
+  await p.evaluate(()=>game.settings.shotWarnings=true)
   await step(6)
   await step(4)
   assert.ok(await p.evaluate(()=>!cover.hp&&tower.focus===game.player))
   const fired=await step(1)
   assert.ok(fired.labels.some(l=>l.text==='Tower shot incoming'))
   assert.ok(!fired.labels.some(l=>l.text.startsWith('Last minion')))
+  assert.deepEqual(fired.amber,[])
   if(width===320){
     // The first hit removes the covering soldier and gives the hero
     // a damage penalty. Both the badge and the tower timer must fit.

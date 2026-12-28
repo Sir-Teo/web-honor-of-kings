@@ -335,7 +335,7 @@ export function towerGuidance(g){
   }
   if(locked)return 'The tower is targeting you. '+nextShotLabel(locked)+' ('+nextShotPower(locked,g.time)+' before reductions). Leave range to reset the multiplier. Shots in flight still follow you.'
   if(disabled)return 'Tower fire is disabled. The damage penalty lasts until you leave range.'
-  if(cover)return 'The green line marks a minion taking fire. Hitting a defending hero can turn the tower on you.'
+  if(cover)return 'The line marks a minion taking fire. A dashed amber ring warns that your cover may end. Hitting a defender can turn the tower on you.'
   return 'Leave the tower’s range to remove the penalty. Stay behind your minions when you return.'
 }
 
