@@ -22,7 +22,7 @@ import {firePath,cinderPath,fireContact} from './angela-path.js'
 import {flameRelease} from './angela.js'
 import {timeBomb,timeLapse,rocketContact,rocketWindup,rocketBox,blowfish,sunBox,daggerSpeed} from './projectiles.js'
 import {vaultPath,slamRadius,vaultContactReach} from './wukong.js'
-import {imminent,groundExit,insideWarning,groundProtected} from './ground-danger.js'
+import {imminent,groundExit,insideWarning,groundProtected,walkStep} from './ground-danger.js'
 import {visibleField,fieldContact} from './pulse-fields.js'
 import {dodgeFlash} from './bot-common.js'
 import {linked,linkRange} from './starburst.js'
@@ -34,7 +34,7 @@ import {moonDuration} from './moonguard.js'
 import {yuImpact} from './ranged.js'
 import {basicBlocked,magicSkill,windsBlocksBasic} from './strikes.js'
 import {laneContacts} from './lane-impact.js'
-import {tickRate,impactTime} from './match-clock.js'
+import {tickRate,impactTime,advanceTime} from './match-clock.js'
 import {shotContact,exposedToShot} from './shot-danger.js'
 import {shotArrival} from './shot-forecast.js'
 import {attackRate,unitAttackInterval,basicReady} from './attack-speed.js'
@@ -641,9 +641,22 @@ function barrageExit(g,u,dt){
   if(exits.length)return {dx,dy,side,width,exits}
 }
 
+// Respect the fractional flight time that remains after reaction.
+// Count each speed change without rounding up the final partial step.
+function canSidestep(g,u,heading,needed,contact,dt){
+  let distance=0
+  for(let i=0;i<contact*tickRate-1e-8;i++){
+    const at=advanceTime(g.time,i/tickRate)
+    const step=Math.min(i?1/tickRate:dt,contact-i/tickRate)
+    distance+=walkStep(g,u,heading,at,step)
+    if(distance+1e-8>=needed)return true
+  }
+  return false
+}
+
 // Try the shortest radial exit, then paths around walls. The same
 // tower, terrain and active spell checks below apply to every route.
-function splashExit(g,u,hit,gap){
+function splashExit(g,u,hit,gap,dt){
   const {center,radius,wait}=hit
   const escapes=[],angle=Math.atan2(u.y-center.y,u.x-center.x)
   for(const offset of [0,1,-1,2,-2]){
@@ -651,7 +664,7 @@ function splashExit(g,u,hit,gap){
     const heading={x:Math.cos(a),y:Math.sin(a)}
     const along=gap*Math.cos(offset*Math.PI/4)
     const needed=Math.sqrt(along*along+(radius+dodgeClearance)**2-gap*gap)-along
-    if(needed<=g.walkSpeed(u,heading)*wait)escapes.push({heading,needed})
+    if(canSidestep(g,u,heading,needed,wait,dt))escapes.push({heading,needed})
   }
   if(escapes.length)return {contact:wait,exits:escapes,splash:hit}
 }
@@ -661,6 +674,10 @@ function entersShot(p,{shot,shape,first,point=first}){
   const across=(p.x-shot.x)*dy-(p.y-shot.y)*dx
   return Math.abs(across)<=shape.radius&&(p.x-point.x)*dx+(p.y-point.y)*dy<0
 }
+
+// A step can cross a hitbox before reaching the planned clearance.
+// Remember only the dodge we actually chose, never a competing route.
+const sidesteps=new WeakMap()
 
 export function evadeProjectile(g,u,dt){
   let caster,dashing=false,queued=false,strafing=false
@@ -688,7 +705,7 @@ export function evadeProjectile(g,u,dt){
     for(const sign of side<0?[-1,1]:[1,-1]){
       const needed=width+dodgeClearance-side*sign
       const heading={x:-dy*sign,y:dx*sign}
-      if(g.walkSpeed(u,heading)*contact>=needed)exits.push({sign,heading,needed})
+      if(canSidestep(g,u,heading,needed,contact,dt))exits.push({sign,heading,needed})
     }
     if(exits.length)danger={dx,dy,side,width,contact,exits}
   }
@@ -709,7 +726,7 @@ export function evadeProjectile(g,u,dt){
         return
       }
       if(!exposedToShot(u,hit))return
-      const splash=splashExit(g,u,hit,gap)
+      const splash=splashExit(g,u,hit,gap,dt)
       if(splash)danger=splash
       return
     }
@@ -734,16 +751,23 @@ export function evadeProjectile(g,u,dt){
         consider(dx,dy,side,width,wait+Math.max(0,along-fanFront)/fanSpeed)
     }
   }
-  const pierce=piercingDanger(g,u,dt)
+  const prior=sidesteps.get(u)
+  const continuing=prior&&prior.life===u.life&&g.time>prior.time&&g.time-prior.time<=1/tickRate+1e-8
+  const pierce=piercingDanger(g,u,dt,null,continuing&&prior.shot)
   const dash=dashing&&dashDanger(g,u,dt)
   const dodge=dash?.exit&&(!pierce?.exit||dash.hits[0].at<pierce.hits[0].at)?dash:pierce
   if(dodge?.exit&&(!danger||dodge.hits[0].at-g.time<danger.contact)){
     g.walk(u,dodge.exit,dt,dodge.exit.d)
+    if(dodge===pierce)sidesteps.set(u,{time:g.time,life:u.life,shot:pierce.hits[0].f.p})
     return true
   }
   if(pierce?.hold)hold=true
   if(!danger&&g.fireballs.length&&evadeBarrage(g,u,dt))return true
   if(!danger&&g.feathers.length)danger=barrageExit(g,u,dt)
+  if(!danger&&pierce?.finish){
+    g.walk(u,pierce.finish,dt,pierce.finish.d)
+    prior.time=g.time
+  }
   if(!danger)return hold&&!u.recall
   const {dx,dy,side,width,exits,splash}=danger
   for(const {sign,heading,needed} of exits){

@@ -106,7 +106,7 @@ function contact(g,u,f,v,travel,limit,pad=0){
   if(f.arrow&&!v)return arrowArrival(g,u,f)
   const {along,side,width,front,back,speed,left,ticks,stop}=f
   const feather=f.kind==='feather'
-  if(!v&&(Math.abs(side)>width+1e-8||along< -back-1e-8||along>left+front+(feather?1e-7:1e-8)))return
+  if(!v&&(Math.abs(side)>width+pad+1e-8||along< -back-1e-8||along>left+front+(feather?1e-7:1e-8)))return
   const forward=v?v.x*f.v.x+v.y*f.v.y:0,lateral=v?v.y*f.v.x-v.x*f.v.y:0
   for(let i=1;i<=ticks;i++){
     const d=v?Math.min(limit,travel[i]):0
@@ -314,7 +314,7 @@ export function flashPiercing(g,point,actor){
   return {clear:true,label:stay.f.kind==='bomb'?'Clears bomb':stay.f.sling?'Clears Sling':'Clears wave',at:stay.at}
 }
 
-export function piercingDanger(g,u,dt,flashPoint){
+export function piercingDanger(g,u,dt,flashPoint,previousShot){
   if(!tracking(g,u,dt!=null))return
   const flights=flightsAt(g,u,u,dt)
   const hits=impacts(g,u,flights)
@@ -325,6 +325,17 @@ export function piercingDanger(g,u,dt,flashPoint){
   }
   if(!flights.length)return
   if(!hits.length){
+    // Recheck the remaining route against terrain and other shots.
+    // A real incoming hit always takes priority over extra clearance.
+    if(dt&&previousShot&&!u.recall){
+      const f=flights.find(f=>f.p===previousShot&&!f.homing&&!f.lapse&&
+        Math.abs(f.side)>f.width&&Math.abs(f.side)<=f.width+dodgeClearance)
+      const at=f&&contact(g,u,f,null,null,0,dodgeClearance)
+      if(at!=null){
+        const finish=escape(g,u,flights,[{f,at}],dt)
+        if(finish)return {hold:true,finish}
+      }
+    }
     // Keep a bot from walking back into the box it just cleared.
     if(dt&&!u.recall&&flights.some(f=>f.lapse&&Math.abs(dist(u,f.center)-f.radius)<.2||
       f.along>=-f.back-.2&&f.along<=f.end+.2&&

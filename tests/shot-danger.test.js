@@ -9,14 +9,14 @@ import {rideNimbus} from '../web/wukong.js'
 import {incomingFire} from '../web/team-aid.js'
 import {advanceTime,tickRate} from '../web/match-clock.js'
 
-function lane(id,mode='direct',bot=false){
+function lane(id,mode='direct',bot=false,distance=19){
   const g=new Match(heroes.find(h=>h.id===id))
   const source=g.player,u=g.heroes[5],ally=g.heroes[6],rocket=id===112
   g.defend=g.playerActions=()=>{}
   g.wave=Infinity
   g.time=80
   const y=mode==='splash'?(rocket?52:53):51
-  Object.assign(source,{x:31,y:50,ranks:[1,1,1]})
+  Object.assign(source,{x:50-distance,y:50,ranks:[1,1,1]})
   Object.assign(u,{x:50,y,speed:4,max:5000,hp:5000})
   if(mode!=='direct')Object.assign(ally,{x:mode==='blocked'?44:rocket?51.5:50,y:50,max:5000,hp:5000})
   let actions=0
@@ -516,3 +516,36 @@ test('held attack, stun and bot control suppress a speculative sidestep',()=>{
     assert.ok(!shotWarning(g))
   }
 })
+
+for(const id of [112,169]){
+  test(id+' bots can start a direct or splash dodge while a slow is about to wear off',()=>{
+    for(const mode of ['direct','splash']){
+      const {g,u,ally,step,release,actions}=lane(id,mode,true,16)
+      const side=mode==='direct'?(id===112?.7:.3):(id===112?1.7:2.1)
+      u.y=50+side
+      g.scout(u,{x:36,y:50},8,2)
+      release()
+      u.slow=g.time+5/tickRate+(id===112?.15:.25)
+      step(4)
+      assert.equal(actions(),0)
+      for(let i=0;i<10&&!actions();i++)step(1)
+      assert.ok(u.y>50+side&&g.time<u.slow)
+      step(40)
+      assert.equal(u.hp,u.max)
+      if(mode==='splash')assert.ok(ally.hp<ally.max)
+    }
+  })
+
+  test(id+' bots sidestep only if Sprint lasts long enough to clear the shot',()=>{
+    for(const lasts of [false,true]){
+      const {g,u,step,release,actions}=lane(id,'direct',true,16)
+      u.y=50
+      g.scout(u,{x:36,y:50},8,2)
+      release()
+      u.sprintUntil=g.time+(lasts?2:5/tickRate+(id===112?.05:.25))
+      step(45)
+      assert.equal(actions()>0,lasts)
+      assert.equal(u.hp===u.max,lasts)
+    }
+  })
+}

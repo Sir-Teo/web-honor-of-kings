@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {dodgeClearance} from '../web/difficulty.js'
 import {evadeProjectile} from '../web/bot-combat.js'
 import {heroes} from '../web/heroes.js'
 import {Match} from '../web/game.js'
@@ -338,4 +339,34 @@ test('Time Lapse bots dodge a reachable splash and avoid a futile sidestep into 
     assert.equal(bot.silence>g.time,!escapes)
     if(!escapes)assert.equal(bot.y,50+side)
   }
+})
+
+test('a fast bot completes its Earworm sidestep past the hitbox, then holds the safety margin',()=>{
+  const {g,bot,cast,tick}=setup(184,11)
+  bot.nextShop=Infinity
+  bot.speed=10.55
+  cast(1)
+  const note=g.notes[0]
+  // Five steps at the speed cap clear the projectile but leave only
+  // 0.083 units of space. The sixth step completes the planned dodge.
+  for(let i=0;i<22&&Math.abs(bot.y-50)<=note.width;i++)tick(1)
+  const gap=()=>Math.abs(bot.y-50)-note.width
+  assert.ok(gap()>0&&gap()<dodgeClearance)
+  tick(1)
+  assert.ok(gap()>dodgeClearance)
+  const y=bot.y
+  tick(1)
+  assert.equal(bot.y,y)
+  tick(12)
+  assert.equal(bot.hp,bot.max)
+})
+
+test('a nearby Earworm that never threatened the bot does not start a clearance step',()=>{
+  const {g,bot,cast,tick}=setup(184,11)
+  bot.nextShop=Infinity
+  cast(1)
+  const y=bot.y=50+g.notes[0].width+dodgeClearance/2
+  tick(18)
+  assert.equal(bot.y,y)
+  assert.equal(bot.hp,bot.max)
 })
