@@ -4,7 +4,7 @@ import {heroes} from '../web/heroes.js'
 import {assigned} from '../web/lanes.js'
 import {plannedGear} from '../web/shop-presets.js'
 import {preset,pageFor} from '../web/arcana.js'
-import {buildFor,indexOf,items,validBuild,liveQuickStatus} from '../web/equipment.js'
+import {buildFor,indexOf,items,validBuild,liveQuickStatus,advancePurchase} from '../web/equipment.js'
 import {openingOfferIcons} from '../web/quick-buy.js'
 import {loadoutPages,applyLoadout,activeLoadout,spellFor,copiedBuild,storeBuild,matchBuild} from '../web/loadouts.js'
 
@@ -230,4 +230,34 @@ test('a non-Smite fallback replaces only the jungle slot when all other defaults
       assert.equal(saved[slot],1533)
     }
   }
+})
+
+test('a changed preset or edit cancels the pending spend before the next tick, even with the same first item',async()=>{
+  const {selectShopSlot,editMatchBuild}=await import('../web/loadouts.js')
+  const settings=legacy(),player={hero:arthur,common:'heal',bag:[],gold:300}
+  const pages=loadoutPages(arthur,settings)
+  const plan=matchBuild(player,settings)
+  pages[1].builds[166]=plan.slice()
+  pages[2].builds[166]=[...plan.slice(0,5),1211]
+  applyLoadout(arthur,settings,pages,0)
+  const tick=t=>advancePurchase(player,matchBuild(player,settings),t)
+  tick(0)
+  selectShopSlot(player,settings,1)
+  assert.equal(player.autoOrder.at,5)
+  selectShopSlot(player,settings,2)
+  assert.equal(player.autoOrder,null)
+  selectShopSlot(player,settings,0)
+  tick(5)
+  assert.equal(player.autoOrder.at,10)
+  editMatchBuild(player,settings,plan)
+  assert.equal(player.autoOrder.at,10)
+  editMatchBuild(player,settings,[...plan.slice(0,5),1211])
+  assert.equal(player.autoOrder,null)
+  editMatchBuild(player,settings,plan)
+  tick(10)
+  assert.equal(player.autoOrder.at,15)
+  editMatchBuild(player,settings,null)
+  assert.equal(player.autoOrder,null)
+  assert.deepEqual(player.bag,[])
+  assert.equal(player.gold,300)
 })

@@ -83,7 +83,14 @@ async function run(){
       await press('#shop')
       await press('.equipment nav button:has-text("Boots")')
       await press('#shopPresets')
-      await p.evaluate(()=>{for(let i=0;i<6;i++)advance()})
+      const countdown='.shopPresets .shopAuto'
+      await p.evaluate(()=>advance())
+      assert.match(await p.getAttribute(countdown,'aria-label'),/Boots of Deftness · 450 gold in 5s/)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/shop-preset-auto-'+width+'.jpg'})
+      await p.evaluate(()=>{for(let i=0;i<4;i++)advance()})
+      assert.equal(await p.innerText(countdown),'Auto 1s')
+      await p.evaluate(()=>advance())
+      assert.ok(await p.isHidden(countdown))
       assert.equal(await p.locator('.shopPresets p').count(),0)
       await press('.shopPresets header button')
       assert.equal(await p.locator('.inventory img[src$="/1426.png"]').count(),1)
@@ -202,6 +209,46 @@ async function run(){
         await press('.takeGear')
         assert.ok((await bag()).includes(id))
       }
+      // Passive income first exposes a blocked Ruby. At 575 gold
+      // Storm Sword can consume Iron Sword without a seventh slot.
+      await p.evaluate(async()=>{
+        const {purchase,sell,indexOf}=await import('./equipment.js')
+        const u=game.player
+        while(u.bag.length)sell(u,0)
+        u.gold=5000
+        for(const id of [1111,1212,1212,1212,1212,1212])purchase(u,indexOf(id))
+        game.settings.builds[u.hero.id]=[1311,1121,1212,1212,1212,1212]
+        game.settings.autoBuy=true
+        u.gold=294
+        advance()
+      })
+      const auto='.equipment .shopAuto'
+      const geometry=()=>p.evaluate(()=>['#shopPresets','.goods','.inventory'].map(s=>{
+        const {x,y,width,height}=document.querySelector(s).getBoundingClientRect()
+        return [x,y,width,height]
+      }))
+      const stable=await geometry()
+      assert.ok(await p.isHidden('#blockedOrder'))
+      await p.evaluate(()=>{window.card=document.querySelector('.goods button');advance()})
+      assert.equal(await p.innerText('#blockedOrder'),'Inventory full · Ruby')
+      assert.deepEqual(await geometry(),stable)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/shop-full-'+width+'.jpg'})
+      await p.evaluate(()=>{game.player.gold=572;advance()})
+      assert.ok(await p.isHidden('#blockedOrder'))
+      assert.equal(await p.innerText(auto),'Auto 5s')
+      assert.equal(await p.getAttribute(auto,'aria-label'),'Auto-buy · Storm Sword · 575 gold in 5s')
+      assert.ok(await p.evaluate(()=>card===document.querySelector('.goods button')))
+      assert.deepEqual(await geometry(),stable)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/shop-auto-'+width+'.jpg'})
+      await press('#shopPresets')
+      assert.equal(await p.innerText(countdown),'Auto 5s')
+      await p.evaluate(()=>{for(let i=0;i<4;i++)advance()})
+      assert.equal(await p.innerText(countdown),'Auto 1s')
+      await press('.shopPresets header button')
+      assert.equal(await p.innerText(auto),'Auto 1s')
+      await p.evaluate(()=>advance())
+      assert.ok(await p.isHidden(auto))
+      assert.deepEqual(await bag(),[1212,1212,1212,1212,1212,1121])
       assert.deepEqual(errors,[])
       await p.close()
       console.log(width,height,'5v5 live movement, recipe income, purchase, presets, suspend and resume OK')

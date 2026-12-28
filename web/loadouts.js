@@ -102,10 +102,23 @@ export function matchBuild(player,settings,slot=shopSlot(player,settings)){
   return buildFor(hero,source?.builds,player.common)
 }
 
+// Invalidate immediately, even if the player switches back before
+// the next simulation tick. Identical equipment keeps its countdown.
+function checkOrder(player,settings){
+  const order=player.autoOrder
+  if(order&&matchBuild(player,settings).some((id,i)=>id!==order.ids[i]))player.autoOrder=null
+}
+
+export function selectShopSlot(player,settings,slot){
+  player.shopSlot=slot
+  checkOrder(player,settings)
+}
+
 export function editMatchBuild(player,settings,ids){
   const {hero}=player
   const target=buildTarget(settings,hero.id,shopSlot(player,settings),activeLoadout(hero,settings))
   target.builds={...target.builds}
   if(ids)target.builds[hero.id]=ids.slice()
   else delete target.builds[hero.id]
+  checkOrder(player,settings)
 }

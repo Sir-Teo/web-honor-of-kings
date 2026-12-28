@@ -1,5 +1,6 @@
 import {livingHealth} from './health-warning.js'
-import {tenthsLeft} from './match-clock.js'
+import {items} from './equipment.js'
+import {tenthsLeft,secondsLeft} from './match-clock.js'
 import {respawnClock,respawnProgress,awaitingSpawn,routeOrder} from './respawn.js'
 import {routeTimes} from './map-route.js'
 import {reviveDelay} from './sanctuary.js'
@@ -49,16 +50,47 @@ export function sameShopRoute(g,shown){
   return shown.order?current===shown.order:awaitingSpawn(g)&&!current
 }
 
+// Use the actual pending transaction. The first affordable suggestion
+// can change before a new countdown has started.
+function orderIndicator(){
+  const node=document.createElement('span')
+  node.className='shopAuto'
+  node.setAttribute('role','timer')
+  node.hidden=true
+  let previous,seconds
+  function refresh({player,time}){
+    const order=player.autoOrder
+    const left=order&&Math.max(1,secondsLeft(order.at,time))
+    if(order===previous&&left===seconds)return
+    previous=order
+    seconds=left
+    node.hidden=!order
+    if(!order)return
+    const item=items[order.i]
+    const price=order.cost?order.cost+' gold':'free exchange'
+    node.title='Auto-buy · '+item.name+' · '+price+' in '+left+'s'
+    node.dataset.item=item.name+' · '+price
+    node.setAttribute('aria-label',node.title)
+    node.style.setProperty('--order-icon','url('+item.icon+')')
+    node.textContent='Auto '+left+'s'
+  }
+  return {node,refresh}
+}
+
 export function bindShopStatus(game,after,controls){
   const node=document.createElement('span')
   node.className='shopState'
   node.setAttribute('role','group')
   node.innerHTML='<span></span><i aria-hidden="true"></i><span><b></b></span>'
-  after.after(node)
+  const funds=document.createElement('div'),order=orderIndicator()
+  funds.className='shopFunds'
+  if(game.settings.autoBuy)funds.classList.add('withOrder')
+  after.after(funds,node)
+  funds.append(after,order.node)
   const leg=node.lastChild.firstChild
   const detail=document.createTextNode('')
   leg.after(detail)
-  let extra,prior,previousWidth,button,shown
+  let extra,extraOrder,prior,previousWidth,button,shown
   function activate(e,pressed){
     const active=()=>button.closest('dialog[open]')&&!button.hidden&&
       !document.querySelector('.shopPresets[open],.gearReplace[open]')&&sameShopRoute(game,pressed)
@@ -108,7 +140,9 @@ export function bindShopStatus(game,after,controls){
     const message=kind==='hit'?activity:shown?.eta||activity
     if(leg.textContent!==next)leg.textContent=next
     if(detail.data!==message)detail.data=message
-    if(extra&&!extra.isConnected)extra=null
+    order.refresh(game)
+    if(extra&&!extra.isConnected)extra=extraOrder=null
+    extraOrder?.refresh(game)
     if(extra&&(extra.textContent!==text||extra.dataset.life!==kind)){
       extra.textContent=text
       extra.dataset.life=kind
@@ -123,5 +157,14 @@ export function bindShopStatus(game,after,controls){
     node.style.setProperty('--remaining',width+'%')
   }
   refresh()
-  return {refresh,watch(el){extra=el;refresh()},stop(e){if(shown?.order)activate(e,shown)}}
+  function watch(el){
+    extra=el
+    extraOrder=orderIndicator()
+    const line=document.createElement('div')
+    line.className='shopLive'
+    extra.after(line)
+    line.append(extra,extraOrder.node)
+    refresh()
+  }
+  return {refresh,watch,stop(e){if(shown?.order)activate(e,shown)}}
 }

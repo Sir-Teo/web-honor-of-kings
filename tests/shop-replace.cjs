@@ -43,18 +43,13 @@ async function run(){
       await press('.confirm button')
       await p.waitForFunction(()=>!!window.advance)
       await p.evaluate(async()=>{
-        const {purchase,indexOf,advancePurchase}=await import('./equipment.js')
+        const {purchase,indexOf}=await import('./equipment.js')
         const u=game.player
         u.gold=50000
         for(const id of [1123,1111,1311,1112,1421,1337]){
           if(!purchase(u,indexOf(id)))throw Error('Failed to fill inventory')
         }
         u.gold=637
-        window.autoUpgrade=()=>{
-          const plan=[1121]
-          advancePurchase(u,plan,game.time-5)
-          advancePurchase(u,plan,game.time)
-        }
         advance()
         u.gold=637
       })
@@ -128,13 +123,21 @@ async function run(){
       assert.equal(count,before[2]+2)
       assert.deepEqual(await p.evaluate(()=>game.player.buildLog.slice(-2).map(x=>[x.action,x.gold])),[['sell',180],['buy',-820]])
       // A concurrent automatic upgrade invalidates every slot in the old quote.
-      await p.evaluate(()=>{game.player.gold=5000;advance()})
+      await p.evaluate(()=>{
+        game.settings.builds[game.player.hero.id]=[1121,1212,1212,1212,1212,1212]
+        game.settings.autoBuy=true
+        game.player.gold=5000
+        advance()
+      })
       if(mode==='classic')await press('.goods article:has(img[src$="/1311.png"]) [data-recipe]')
       else await press('.goods [data-look]:has(img[src$="/1311.png"])')
       await press(trigger)
       await press(choice(2))
       assert.ok(await p.isEnabled(confirm))
-      await p.evaluate(()=>{autoUpgrade();advance()})
+      assert.match(await p.getAttribute(modal+' .shopAuto','title'),/Storm Sword · 575 gold in 5s/)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/shop-sale-auto-'+width+'.jpg'})
+      await p.evaluate(()=>{for(let i=0;i<5;i++)advance()})
+      assert.ok(await p.isHidden(modal+' .shopAuto'))
       assert.match(await p.innerText(modal+' p'),/Inventory changed/)
       assert.ok(await p.isDisabled(confirm))
       assert.equal((await state())[2],count+1)

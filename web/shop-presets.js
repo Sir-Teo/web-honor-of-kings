@@ -1,5 +1,5 @@
 import {items,indexOf,nextBuildItem,plannedGear} from './equipment.js'
-import {loadoutCount,matchBuild,shopSlot} from './loadouts.js'
+import {loadoutCount,matchBuild,shopSlot,selectShopSlot} from './loadouts.js'
 import {art} from './heroes.js'
 
 export {plannedGear}
@@ -35,7 +35,7 @@ export function shopPresets(player,settings,onSelect,status){
       `<button aria-pressed="${i===shopSlot(player,settings)}">${presetCard(player,settings,i)}</button>`).join('')}</section>`
   const buttons=[...dialog.querySelectorAll('section button')]
   const choose=i=>{
-    player.shopSlot=i
+    selectShopSlot(player,settings,i)
     dialog.close()
     onSelect()
   }

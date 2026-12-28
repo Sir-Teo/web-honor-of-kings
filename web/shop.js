@@ -14,7 +14,7 @@ import {shopSlot,matchBuild,editMatchBuild} from './loadouts.js'
 import {actives,selectActive} from './item-skills.js'
 import {heroes,art} from "./heroes.js"
 import {sanctuaryStatus} from './sanctuary.js'
-import {buildFor,items,indexOf,quote,resale,sell,purchase,preorder,quickStatus,roamingGap} from './equipment.js'
+import {buildFor,items,indexOf,quote,resale,sell,purchase,preorder,liveQuickStatus,roamingGap} from './equipment.js'
 
 const categories=['All','Physical','Magic','Defense','Boots','Roam','Jungle']
 const icon=item=>`<img src="${item.icon}" alt="">`
@@ -70,7 +70,7 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
   $('header .gold').onclick=onClose
   const clock=$('header time')
   const status=clock&&bindShopStatus(game,$('header strong'),routeControls)
-  let balance,bag,state,bonus,wing,roamGap,updatePresets,updateReport,replacement
+  let balance,bag,state,bonus,wing,roamGap,updateBlocked,updatePresets,updateReport,replacement
   // Catalog prices change with gear and exchange deadlines. Between
   // those changes income only matters at an affordable price crossing.
   const costs=[],prices=[]
@@ -396,6 +396,7 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
       const previousGold=balance
       balance=Math.floor(player.gold)
       $('header strong').textContent=balance+' gold'
+      updateBlocked?.(liveQuickStatus(player,matchBuild(player,settings)).blocked)
       if(!editing){
         if(focus>=0)refreshBuy($('#buyPart'),focus)
         else{
@@ -427,7 +428,7 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
   }
   function render(){
     prices.length=0
-    updateReport=null
+    updateReport=updateBlocked=null
     if(clock){
       time=game.time
       status.refresh()
@@ -463,7 +464,8 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
     tabs.forEach(b=>b.setAttribute('aria-pressed',b.textContent===category))
     list.classList.toggle('recipe',focus>=0)
     if(focus>=0)return recipe()
-    const blocked=buying&&!advice&&player.bag.length===6?quickStatus(player,plan).blocked:null
+    const checkSlots=buying&&!advice&&player.bag.length===6
+    const blocked=checkSlots?liveQuickStatus(player,plan).blocked:null
     let order=advice?advice.map(row=>row.i):catalogOrder(category,buying?blocked??settings.order:-1)
     if(mode==='detailed'){
       for(const button of tiers){
@@ -574,18 +576,33 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
     }).join('')}${item?`<button id="sell">Sell +${resale(player.bag[selected])}</button>`:''}</div>`
     if(!item){
       footer.prepend(toggle)
-      if(blocked!=null){
-        const warning=document.createElement('button')
-        warning.id='blockedOrder'
-        warning.textContent='Inventory full · '+items[blocked].name
-        warning.onclick=()=>inspect(blocked)
-        footer.querySelector('p').replaceWith(warning)
-      }else if(player.preorder){
+      let summary=footer.querySelector('p')
+      if(player.preorder){
         const i=indexOf(player.preorder),order=document.createElement('button')
         order.id='currentOrder'
         order.textContent='Preordered · '+items[i].name
         order.onclick=()=>inspect(i)
-        footer.querySelector('p').replaceWith(order)
+        summary.replaceWith(order)
+        summary=order
+      }
+      if(checkSlots){
+        // Passive income can expose a blocked item or fund an upgrade
+        // that fits. Keep the catalog, held buttons and scroll in place.
+        summary.classList.add('fullBag')
+        let shown=null,notice=summary
+        updateBlocked=i=>{
+          if(i===shown)return
+          shown=i
+          const next=i==null?summary:document.createElement('button')
+          if(i!=null){
+            next.id='blockedOrder'
+            next.textContent='Inventory full · '+items[i].name
+            next.onclick=()=>inspect(i)
+          }
+          notice.replaceWith(next)
+          notice=next
+        }
+        updateBlocked(blocked)
       }
     }
     footer.querySelectorAll('.inventory [aria-label]').forEach((b,slot)=>b.onclick=()=>{
