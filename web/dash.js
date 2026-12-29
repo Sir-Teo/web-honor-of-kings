@@ -1,7 +1,7 @@
 import {tempestPose} from './brand-aim.js'
-import {tempestPathWarning} from './tempest-contacts.js'
+import {tempestPathWarning,tempestPlan} from './tempest-contacts.js'
 import {coversStrike} from './strike-shapes.js'
-import {projectilePoint,tempestPath} from './kaizer.js'
+import {tempestPath} from './kaizer.js'
 import {tempestDistance} from './kaizer-motion.js'
 import {arenaRadius,halberdInterrupt} from './lu-bu.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
@@ -89,7 +89,7 @@ export function dashRelease(g,wait=previewWait(g,1)){
   // The cast itself runs after every dash but before ordinary walks.
   const point=e=>{
     if(!wait)return e
-    if(e.tempestDash)return projectilePoint(g,e,start)
+    if(e.tempestDash||u.hero.id===193&&strikeDash(e))return strikeDashPoint(g,e,start)
     if(e.nimbus)return nimbusBefore(e,g.time,Math.round(wait*tickRate))
     return g.settings.leadAim?blastPoint(g,u,e,wait):e
   }
@@ -109,6 +109,32 @@ export function tapAdvance(g,{start,origin},target,direct){
     if(!d)continue
     const dir={x:x/d,y:y/d}
     if(hits(dir))return dir
+  }
+  return direct
+}
+
+// A direct Tempest that already connects should keep its landing.
+// Otherwise verify a smart tap against the actual moving slash boxes.
+export function tapTempest(g,{start,origin},target,direct){
+  if(!g.settings.leadAim||!strikeDash(target))return direct
+  const u=g.player
+  const frames=v=>{
+    const {mid,to}=tempestPath(origin,v)
+    return tempestPlan(g,start,u,v,{origin,mid,end:to}).cuts.flat()
+  }
+  const cuts=frames(direct),points=cuts.map(f=>strikeDashPoint(g,target,f.at))
+  const hits=path=>path.some((f,i)=>!(target.untargetableUntil>f.at)&&
+    coversStrike(f,f.origin,f.v,points[i]??strikeDashPoint(g,target,f.at)))
+  if(hits(cuts))return direct
+  let last
+  for(let i=points.length-1;i>=0;i--){
+    const p=points[i]
+    if(last&&last.x===p.x&&last.y===p.y)continue
+    last=p
+    const x=p.x-origin.x,y=p.y-origin.y,d=Math.hypot(x,y)
+    if(!d)continue
+    const v={x:x/d,y:y/d}
+    if(hits(frames(v)))return v
   }
   return direct
 }

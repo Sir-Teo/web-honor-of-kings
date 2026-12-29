@@ -1042,6 +1042,58 @@ test('a close arc needs two clear rows, overlapping frames, simple strips and di
   }
 })
 
+test('Nimbus above an allied Barrage preserves its full track and the marked monster’s tap beside the shop',()=>{
+  for(const locked of [false,true])for(const blocked of [false,true]){
+    const {self,ally,enemy,camp,draw}=fight(320)
+    Object.assign(self,{x:160,y:212.59,width:69.565,body:{left:148,right:169,top:227,bottom:252}})
+    Object.assign(ally,{x:76.52,y:180.01,width:69.565,body:{left:73,right:91,top:201,bottom:220}})
+    Object.assign(enemy,{x:118.26,y:166.26,width:69.565,body:{left:111,right:131.21,top:182.1,bottom:205.64}})
+    Object.assign(enemy.u,{recall:65,nimbus:{duration:3}})
+    if(locked)Object.assign(enemy,{selection:'Battle_bgHp_Select2',barLock:true})
+    Object.assign(camp,{x:160,labelX:160,y:170.97,width:69.565,left:54.18,right:54.18,above:26,below:14})
+    const cub={u:{buff:'azure'},x:3.97,y:163.69,left:20.04,right:20.04,above:3,below:12}
+    const hud=[{left:3,right:47.2,top:103,bottom:147},{left:51,right:136.54,top:103,bottom:blocked?149:143}]
+    draw({bars:[self,ally,enemy],units:[camp,cub],hud})
+    if(blocked){
+      assert.equal(enemy.compact,null)
+      assert.equal(camp.x,160)
+      continue
+    }
+    assert.ok(ally.compact&&enemy.compact?.status)
+    assert.ok(enemy.bounds.bottom>=enemy.compact.y+32*enemy.compact.k+5)
+    assert.ok(camp.x-camp.width/2<=160&&camp.labelX===camp.x)
+    assert.ok(enemy.bounds.left<118.26&&enemy.bounds.right>118.26)
+    const boxes=[self.bounds,ally.bounds,enemy.bounds,cub.bounds,camp.bounds]
+    for(const [i,b] of boxes.entries())for(const o of [...hud,ally.body,enemy.body,...boxes.slice(i+1)])
+      assert.ok(!overlaps(b,o),JSON.stringify({locked,b,o}))
+  }
+})
+
+test('a short screen uses the same Nimbus row and camp tap before and after lock',()=>{
+  let first
+  for(const locked of [false,true]){
+    const {self,ally,enemy,camp,draw}=fight()
+    Object.assign(self,{x:370,y:110.07,body:{left:356,right:381,top:126,bottom:155}})
+    Object.assign(ally,{x:271.33,y:71.55,body:{left:267,right:288,top:95,bottom:117}})
+    Object.assign(enemy,{x:320.67,y:55.3,body:{left:312.24,right:335.97,top:72.57,bottom:100.38}})
+    Object.assign(enemy.u,{recall:65,nimbus:{duration:3}})
+    if(locked)Object.assign(enemy,{selection:'Battle_bgHp_Select2',barLock:true})
+    Object.assign(camp,{x:370,labelX:370,y:60.87,left:54.18,right:54.18,above:26,below:14})
+    const cub={u:{buff:'azure'},x:185.59,y:52.27,left:23.14,right:23.14,above:3,below:12}
+    const roster={left:132,right:252,top:1,bottom:35.5}
+    draw({bars:[self,ally,enemy],units:[camp,cub],hud:[roster]})
+    assert.ok(ally.compact&&enemy.compact?.status)
+    assert.ok(enemy.bounds.bottom>=enemy.compact.y+32*enemy.compact.k+5)
+    assert.ok(camp.x-camp.width/2<=370&&camp.labelX===camp.x&&camp.y===60.87)
+    const boxes=[self.bounds,ally.bounds,enemy.bounds,cub.bounds,camp.bounds]
+    for(const [i,b] of boxes.entries())for(const o of [roster,ally.body,enemy.body,...boxes.slice(i+1)])
+      assert.ok(!overlaps(b,o),JSON.stringify({locked,b,o}))
+    const centers=[camp.x,camp.y,enemy.x,enemy.compact.y,ally.x,ally.compact.y]
+    first??=centers
+    assert.deepEqual(centers,first)
+  }
+})
+
 test('Recall and Nimbus keep the five-pixel progress track above a player crossing the HP strip',()=>{
   for(const flight of [false,true])for(const dy of [5,-23]){
     const {self,enemy,draw}=fight(844)
@@ -1495,6 +1547,23 @@ test('a status beside the player clears both resource tracks and keeps the level
         stable??={...bounds}
         assert.deepEqual(bounds,stable)
       }
+    }
+  }
+})
+
+test('a close Ram clears the player’s status and both HP strips without moving the lock on tap',()=>{
+  for(const side of [1,-1]){
+    const {self,enemy,draw}=fight(320)
+    Object.assign(self,{x:160,y:206,width:69.565,cover:{hidden:false}})
+    Object.assign(enemy.u,{indomitable:61,counterUntil:63})
+    let stable
+    for(const lock of [false,true,false]){
+      Object.assign(enemy,{x:160+side*26.08,y:210,width:69.565,selection:lock?'Battle_bgHp_Select2':null,barLock:lock})
+      draw({bars:[self,enemy],units:[]})
+      assert.ok(enemy.compact?.status)
+      assert.ok(!overlaps(enemy.bounds,self.bounds))
+      stable??={...enemy.bounds}
+      assert.deepEqual(enemy.bounds,stable)
     }
   }
 })

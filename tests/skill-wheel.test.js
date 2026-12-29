@@ -34,6 +34,9 @@ test('queued ground placements leave the nearer half of Cancel clear without mov
   assert.equal(cancelCaption(box,[230,294],vault,[180,255]),'top')
   assert.equal(cancelCaption(box,[230,294],vault,[230,279]),'top')
   assert.equal(cancelCaption(box,[230,264],vault,[230,255]),'bottom')
+  // A lower-left contact puts the top-left × under the current pose.
+  assert.equal(cancelCaption(box,[202,292],radius,[202,255]),'icon')
+  assert.equal(cancelCaption(box,[202,292],radius,[191,255]),'top')
   // Burst Ram's projected contact sits just below the center of Cancel.
   assert.equal(cancelCaption(box,[230,275],radius),'top')
   assert.equal(cancelCaption(box,[243,251],radius),'bottom')

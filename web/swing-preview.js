@@ -7,7 +7,7 @@ import {axeExtension,boxArea,structure,swingBox} from './melee-area.js'
 import {meleeActions} from './assets/melee-actions.js'
 import {coversStrike,strikeRange} from './strike-shapes.js'
 import {followContact} from './kaizer-motion.js'
-import {flightPositions,staffLanding,staffWindup} from './wukong.js'
+import {staffLanding,staffWindup} from './wukong.js'
 import {tempestLanding,isolatedMultiplier} from './kaizer.js'
 import {cleaveCenter,cleaveMotion,leapFacing} from './dian-wei.js'
 import {cleaveHits} from './cleave-preview.js'
@@ -15,7 +15,6 @@ import {cleaveRadius} from './dian-motion.js'
 import {ahead,slamForward,slamRadius,slamContact} from './mech-timing.js'
 import {piercePreview} from './pierce-preview.js'
 import {attackPositions,visibleMotion} from './attack-positions.js'
-import {stridePositions} from './stride.js'
 import {attackRate,basicDeadline} from './attack-speed.js'
 import {impactTime,tickRate,advanceTime} from './match-clock.js'
 import {afterPrecisionLift,tapPosition} from './attack-reach.js'
@@ -91,8 +90,8 @@ function devaraPreview(g,u,v,strike,hidden){
   const t=g.time,lead=g.settings?.leadAim
   const windup=strike&&u.thunderWindup
   if(strike&&(!windup||windup.v!==v||windup.life!==v.life||windup.action!==u.action))return
-  const track=lead||g.heroes.some(e=>e.nimbus&&g.canFocus(e,hidden))
-  const point=track&&flightPositions(g,lead&&stridePositions(g,u))
+  const track=lead||visibleMotion(g,hidden)
+  const {point,punch,route}=track?attackPositions(g,u,lead):{}
   const moving=g.input.move.x||g.input.move.y||g.input.flick
   const leap=g.heroes.some(e=>e.halberd&&e.team!==u.team&&e.hp&&!(hidden?hidden.has(e):g.concealed(e,u.team)))
   const start=!strike&&(track||moving||leap)?impactTime(t,basicDeadline(u)-t):t
@@ -101,9 +100,9 @@ function devaraPreview(g,u,v,strike,hidden){
   // A tap can take one steering step before committing the heading.
   // Reuse the same approach as the tower and reflection warnings.
   let origin
-  if(!strike&&moving){
+  if(!strike&&(moving||route?.(v))){
     const ticks=Math.round((start-t)*tickRate)
-    const steps=point&&ticks>1?Array.from({length:ticks},(_,i)=>point(v,advanceTime(t,(i+1)/tickRate))):undefined
+    const steps=point&&(ticks>1||route(v))?Array.from({length:ticks},(_,i)=>point(v,advanceTime(t,(i+1)/tickRate))):undefined
     origin=tapPosition(g,v,start,1,steps)
     if(!origin)return
     u=Object.assign(Object.create(u),origin)
@@ -114,7 +113,7 @@ function devaraPreview(g,u,v,strike,hidden){
   if(!plan)return
   if(origin)plan.origin=origin
   if(plan.kind==='thunder')return thunderPreview(g,u,v,plan,hidden,point)
-  return punchPreview(g,u,v,plan,hidden,point)
+  return punchPreview(g,u,v,plan,hidden,punch)
 }
 
 // These attacks commit to their aim at windup. Some enhanced attacks

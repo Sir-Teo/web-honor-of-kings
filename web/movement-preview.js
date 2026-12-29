@@ -15,8 +15,8 @@ import {ramTravel,tremorStart,tremorTravel} from './lian-po-timing.js'
 import {recastMode} from './recast.js'
 import {dashDuration,thunderPoint} from './devara-motion.js'
 import {tickRate} from './match-clock.js'
-import {dashLanding,open} from './nav.js'
-import {approachDelay,approachDuration,vaultReach,leapPoint,vaultDuration} from './wukong.js'
+import {open} from './nav.js'
+import {vaultMotion} from './wukong.js'
 import {strikePlan} from './gao-aim.js'
 import {strikeLaunch,strikePoint,strikeTravel} from './gao-motion.js'
 import {thunderPlan} from './thunder-aim.js'
@@ -39,16 +39,6 @@ function thunderSteps(u,t,path,duration=dashDuration){
   // range for exactly one tick at the end of the first Thunderblaze.
   if(d)steps.push(path.origin)
   return steps.concat(sample(duration,dt=>thunderPoint(path.origin,path.end,path.left,dt)))
-}
-
-function vaultSteps(u,v,path){
-  const start=approachDelay+approachDuration*path.approach/vaultReach
-  const leap={...path.contact,v,start}
-  return sample(path.stop?.age??start+(path.victim?vaultDuration:0),t=>{
-    if(t<=approachDelay)return u
-    if(t>=start)return leapPoint(leap,t)
-    return dashLanding(u,v,(t-approachDelay)*vaultReach/approachDuration)
-  })
 }
 
 // Read the same aim snapshot the player sees. Never search for a
@@ -113,7 +103,8 @@ export function skillPath(g,leap){
     const plan=advancePlan(g)
     if(!plan)return
     const {path,dir}=plan
-    const steps=vaultSteps(path.origin??u,dir,path)
+    const motion=vaultMotion(path.origin??u,dir,path)
+    const steps=sample(motion.end,motion.point)
     if(path.origin&&!(path.stop?.age<=0))steps.unshift(path.origin)
     return {end:path.end,steps}
   }

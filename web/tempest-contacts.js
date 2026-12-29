@@ -73,6 +73,28 @@ export function tempestPower(g,u,h,source,f){
   return source.power*isolatedMultiplier
 }
 
+// An older Tempest runs first when the two launches share a tick.
+// The caster has already moved, but a stun stops even that tick's cut.
+function earlierLaunch(g,u,dash,hidden,stop){
+  if(u!==g.player)return stop
+  for(const job of g.queue){
+    const cut=job.fn.field
+    if(cut?.kind!=='tempest'||!cut.launch||hidden?.has(job.u))continue
+    const warning=tempestPathWarning(g,job,u,cut)
+    if(!warning)continue
+    for(const {at,origin,v,...box} of warning.frames){
+      if(stop&&stop.at<=at)break
+      const before=at<=dash.start
+      const point=tempestPose(g,u,at,before?u.tempestDash:dash)
+      if(u.untargetableUntil>at||!coversStrike(box,origin,v,point))continue
+      if(!(u.indomitable>at||u.invulnerable>at||u.shroud>at))
+        stop={target:job.u,point,at,before}
+      break
+    }
+  }
+  return stop
+}
+
 // The held guide includes queue time. Practice reports time from
 // release, so use the same samples with a different clock origin.
 export function tempestPlan(g,start,u,v,path,hidden){
@@ -80,7 +102,8 @@ export function tempestPlan(g,start,u,v,path,hidden){
   const dash={from:path.origin??u,mid:path.mid,to:path.end,start,end:advanceTime(start,tempestRecovery)}
   const armored=u.armorUntil>start||u.summoning>now&&u.summoning<=start
   const form=tempestCuts[Number(armored)]
-  const stop=tempestStop(g,u,dash,start+form.at(-1).until-1e-8,u.team,hidden)
+  const knockup=tempestStop(g,u,dash,start+form.at(-1).until-1e-8,u.team,hidden)
+  const stop=earlierLaunch(g,u,dash,hidden,knockup)
   // Recovery ends at 600 ms. The final 100 ms of scans can still
   // catch a target on the first step out of the dash.
   const tail=u===g.player?at=>tempestPose(g,u,at,dash):undefined

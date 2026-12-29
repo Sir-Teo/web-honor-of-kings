@@ -1,3 +1,4 @@
+import {rideNimbus} from '../web/wukong.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {advanceTime} from '../web/match-clock.js'
@@ -5056,6 +5057,63 @@ test('Smite catches a fuse mid-Excalibur, including a lost lock and early interr
     step(7)
     assert.equal(cue().text,burst?'Bomb burst KO · 0.03s':'Smite now')
     assert.equal(v.hp,450)
+    step()
+    assert.equal(!v.hp,burst)
+  }
+})
+
+test('Smite tracks launched and departing Nimbus riders through each Barrage lane',()=>{
+  for(const [age,offset,count] of [[.55,0,5],[.55,2,1],[.55,2.5,2],[.65,2,5]]){
+    const {g,u,v,a,step,cue}=castFire(0,{hp:1630})
+    step(8)
+    const e=Object.assign(g.makeHero(heroes.find(h=>h.id===167),1,1),{
+      x:a.x+3,y:a.y+offset,recall:g.time+5,revealed:g.time+5,nextShop:Infinity
+    })
+    e.spawn={x:e.x,y:e.y+(offset?-45:45)}
+    g.heroes.push(e)
+    g.units.push(e)
+    assert.ok(rideNimbus(e,g.time-age))
+    const n=e.nimbus,before={...n.safe},hint=cue()
+    assert.equal(huntContacts(g,u,v,advanceTime(g.time,12/30)).length,count)
+    assert.equal(e.nimbus,n)
+    assert.deepEqual(n.safe,before)
+    step(11)
+    assert.equal(v.hp,1630)
+    assert.equal(cue().text,'Fireballs → Smite · 0.03s')
+    step()
+    assert.ok(Math.abs(v.hp-hint.remaining)<1e-7)
+    assert.equal(cue().text,'Smite now')
+  }
+})
+
+test('a fuse on Nimbus bursts before the carrier moves, on entry and exit',()=>{
+  for(const [ticks,burst] of [[4,false],[5,true],[9,true],[10,false]]){
+    const {g,u,v,step,cue}=scene()
+    Object.assign(v,{hp:450,aggro:null,moving:false})
+    u.y=v.y+3.5
+    const a=Object.assign(g.heroes[1],g.makeHero(heroes.find(h=>h.id===118),u.team,1),{
+      x:v.x-10,y:v.y,ranks:[1,1,1]
+    })
+    const e=Object.assign(g.makeHero(heroes.find(h=>h.id===167),1,1),{
+      x:v.x-6.5,y:v.y,revealed:g.time+5,nextShop:Infinity
+    })
+    g.heroes.push(e)
+    g.units.push(e)
+    assert.ok(g.cast(a,0,{x:1,y:0}))
+    step(20)
+    const bomb=e.bomb
+    step(Math.round((bomb.until-g.time)*30)-ticks)
+    assert.equal(cue().text,'Smite now')
+    e.spawn={x:e.x+45,y:e.y}
+    e.recall=g.time+5
+    assert.ok(rideNimbus(e,g.time-.65))
+    const safe={...e.nimbus.safe}
+    assert.equal(cue().at,burst?bomb.until:undefined)
+    assert.equal(e.bomb,bomb)
+    assert.deepEqual(e.nimbus.safe,safe)
+    step(ticks-1)
+    assert.equal(v.hp,450)
+    assert.equal(cue().text,burst?'Bomb burst KO · 0.03s':'Smite now')
     step()
     assert.equal(!v.hp,burst)
   }

@@ -45,7 +45,7 @@ import {comboContact,updateTiming} from './combo-timing.js'
 import {defenseMultiplier} from './mitigation.js'
 import {recastMode,recastOpening} from './recast.js'
 import {difficulty,manualHero,needsRetreat} from './difficulty.js'
-import {roaringOrigin,sweepRelease,dashRelease,tapAdvance,directionalDash,gaoOrigin,thunderOrigin,yingOrigin} from './dash.js'
+import {roaringOrigin,sweepRelease,dashRelease,tapAdvance,tapTempest,directionalDash,gaoOrigin,thunderOrigin,yingOrigin} from './dash.js'
 import {tapThunder} from './thunder-assist.js'
 import {tapStrike} from './gao-assist.js'
 import {tapCloud} from './cloud-assist.js'
@@ -1934,7 +1934,7 @@ export class Match{
     }
     if(dash&&target){
       const bearing=dir(origin,dash.point(target))
-      aim=id===167&&!portrait?tapAdvance(this,dash,target,bearing):bearing
+      aim=portrait?bearing:id===167?tapAdvance(this,dash,target,bearing):tapTempest(this,dash,target,bearing)
     }
     const strike=strikeArea(u,spec),pierce=piercingSkill(u,i),sling=id===153&&i===1
     if((strike||pierce||sling)&&aim)aim=strikeFacing(u,aim)

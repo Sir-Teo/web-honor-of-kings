@@ -3,6 +3,7 @@
 const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
+const punch=process.env.PUNCH_DASH==='1'
 async function check(browser,width,height){
   const page=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:'reduce'})
   const errors=[]
@@ -17,7 +18,7 @@ async function check(browser,width,height){
   await page.route('**/game.js',async route=>{
     const response=await route.fetch()
     const body=(await response.text()).replace('matchTeams(pick,pool)',
-      '[[pick.id,117,105,166,184],[167,112,193,142,110]].map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
+      `[[pick.id,117,${punch?109:105},166,184],[${punch?105:167},112,193,142,110]].map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))`)
     await route.fulfill({response,body})
   })
   await page.route('**/battle.js',async route=>{
@@ -32,8 +33,8 @@ async function check(browser,width,height){
         g.wave=Infinity
         g.bot=g.defend=()=>{}
         g.sample=()=>false
-        Object.assign(p,{x:43,y:44,level:4,ranks:[1,1,1],revealed:40})
-        window.foe=Object.assign(g.heroes[5],{x:48.5,y:44,ranks:[1,1,1],revealed:40,
+        Object.assign(p,{x:43,y:44,level:4,indomitable:${punch?40:0},ranks:[1,1,1],revealed:40})
+        window.foe=Object.assign(g.heroes[5],{x:${punch?44.5:48.5},y:44,ranks:[1,1,1],revealed:40,
           hp:5000,max:5000,counterUntil:23,counterSeenAt:20})
         window.cover=g.add(0,'minion',{x:51.5,y:44},5000,0,0)
         Object.assign(cover,{skin:'warrior0',lane:1,speed:0})
@@ -52,7 +53,7 @@ async function check(browser,width,height){
   })
   await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
   await page.tap('#play')
-  await page.tap('.roster button:has-text("Daji")')
+  await page.tap(`.roster button:has-text("${punch?'Devara':'Daji'}")`)
   await page.tap('.confirm button')
   await page.waitForFunction(()=>!!window.step)
   await page.evaluate(()=>{
@@ -60,6 +61,7 @@ async function check(browser,width,height){
     proto.fillText=function(text,...rest){
       const m=/^Reflect · ~(\d+) HP/.exec(text)
       if(m)window.risk=Number(m[1])
+      if(text==='Punch dodged')window.dodged=true
       return paint.call(this,text,...rest)
     }
   })
@@ -67,24 +69,30 @@ async function check(browser,width,height){
   const attack=page.locator('#attack')
   async function read(stage){
     const damage=await page.evaluate(()=>{window.risk=null;step();return risk})
-    assert.ok(damage>0)
-    if(process.env.CAPTURE)await page.screenshot({path:'.work/ranged-vault-'+stage+'-'+width+'.png'})
+    if(punch&&stage!=='before')assert.equal(damage,null)
+    else assert.ok(damage>0)
+    if(process.env.CAPTURE)await page.screenshot({path:'.work/'+(punch?'punch-ram-':'ranged-vault-')+stage+'-'+width+'.png'})
     return damage
   }
   const before=await read('before')
   assert.equal(await attack.getAttribute('data-tower-risk'),'Draws tower fire')
-  assert.ok(await page.evaluate(()=>game.cast(foe,1,{x:1,y:0,distance:5})))
+  assert.ok(await page.evaluate(slot=>game.cast(foe,slot,{x:1,y:0,distance:5}),punch?0:1))
   const after=await read('clear')
-  assert.ok(after<before)
+  if(!punch)assert.ok(after<before)
   assert.equal(await attack.getAttribute('data-tower-risk'),null)
   await page.tap('#attack')
+  if(punch){
+    const windup=await page.evaluate(()=>{window.dodged=false;step(1);return {dodged,melee:game.player.thunderWindup?.melee}})
+    if(process.env.CAPTURE)await page.screenshot({path:'.work/punch-ram-windup-'+width+'.png'})
+    assert.deepEqual(windup,{dodged:true,melee:true})
+  }
   const result=await page.evaluate(()=>{
     for(let i=0;i<8;i++)step(6)
     return {hit:foe.hp<5000,loss:Math.round(loss),covered:tower.focus===cover}
   })
-  assert.deepEqual(result,{hit:true,loss:after,covered:true})
+  assert.deepEqual(result,{hit:!punch,loss:after??0,covered:true})
   assert.deepEqual(errors,[])
-  console.log(width,height,'vault keeps tower cover, reflected HP',before,after)
+  console.log(width,height,punch?'Ram dodges punch':'vault keeps tower cover, reflected HP',before,after)
   await page.close()
 }
 

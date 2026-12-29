@@ -1,4 +1,4 @@
-import {shroudGuardEnd} from './wukong.js'
+import {shroudGuardEnd,endRecall} from './wukong.js'
 import {projectSequence} from './team-aid.js'
 import {farmHits} from './counter-contacts.js'
 import {shieldTotal} from './kits.js'
@@ -71,6 +71,6 @@ export function arrowContact(g,u,body,at,point,power,scatter,viewer=u.team,basic
 export function screenArrow(g,p,body,at){
   const v=body.original
   const state=body.arrowState??={target:v,hp:v.hp,x:v.x,y:v.y}
-  arrowContact(g,p.u,state,at,p.u,p.damage,p.scatter)
+  if(arrowContact(g,p.u,state,at,p.u,p.damage,p.scatter)&&body.nimbus)endRecall(body)
   body.hp=state.hp
 }

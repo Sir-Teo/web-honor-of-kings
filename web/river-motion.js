@@ -1,7 +1,7 @@
 import {chargeMotion} from './assets/arthur-motion.js'
 import {attackDashRoute,chargeRoute,thunderRoute} from './attack-dash.js'
 import {chargeDash,chargeWindow} from './arthur-timing.js'
-import {ridePath,recallTick,endRecall} from './wukong.js'
+import {ridePath,recallTick,endRecall,vaultMotion} from './wukong.js'
 import {tempestPoint} from './kaizer.js'
 import {halberdPoint,leapDuration,landing} from './lu-bu.js'
 import {homingMotion,combatSpeed} from './homing-arrival.js'
@@ -58,7 +58,7 @@ export function blastMotion(g,u,early=false,fightAt){
 // hero can still move or be interrupted before its start point is known.
 export function aimedRiverMotion(g,guide){
   const {player:u,time:t,input:i}=g,id=u.hero.id
-  const slot=id===193?1:id===123?2:id===166||id===537?0:null
+  const slot=id===193||id===167?1:id===123?2:id===166||id===537?0:null
   if(slot==null||!i.preview||i.cancel||i.castError||i.shape!==shape(u.hero,slot)||
     !u.ranks[slot]||u.teleport||skillDelay(g,slot)||guide?.stop)return
   if(id===123){
@@ -67,6 +67,10 @@ export function aimedRiverMotion(g,guide){
     return {...leap({x:u.x,y:u.y,halberd:{start:t,to}}),guardUntil:advanceTime(t,landing)}
   }
   if(!i.dashPath||!guide)return
+  if(id===167){
+    if(!guide.path||guide.path.stop)return
+    return vaultMotion(u,guide.dir,guide.path,t)
+  }
   if(id===166){
     if(!guide.path)return
     const d={to:guide.path.end,end:advanceTime(t,chargeDash),wave:{start:t,p:u},samples:chargeMotion.Spell1}
@@ -81,14 +85,16 @@ export function aimedRiverMotion(g,guide){
 // A held direction resumes after landing. A flick is spent in flight.
 // Neutrals normally resolve after the hero has taken that tick's step.
 export function riverPath(g,motion,fightAt,walkFirst,walkAs){
-  const {move,attack}=g.input,{end,to,point,valiantUntil}=motion
+  const {move,attack}=g.input,{end,to,point,valiantUntil,leapSpeed}=motion
   let walk
   if(!attack&&(move.x||move.y)){
     const runner={...g.player,...to,walkFrom:end}
     if(valiantUntil)runner.valiantUntil=valiantUntil
+    if(leapSpeed)runner.leapSpeed=leapSpeed
     walk=steeringPath(g,runner,fightAt,walkAs)
   }
-  return at=>at<=end?point(at):walk?walk(walkFirst?advanceTime(at,1/tickRate):at):to
+  const last=leapSpeed&&!walkFirst?impactTime(g.time,end-g.time):end
+  return at=>at<=last?point(at,walkFirst):walk?walk(walkFirst?advanceTime(at,1/tickRate):at):to
 }
 
 // Scans in the job queue run after displacement and before walking.

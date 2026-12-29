@@ -19,10 +19,10 @@ import {attackPositions} from './attack-positions.js'
 import {trackedSwing} from './swing-preview.js'
 import {pierceAt} from './pierce-preview.js'
 import {thunderArrival} from './thunder-preview.js'
-import {impactTime,tickRate} from './match-clock.js'
+import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {stridePositions} from './stride.js'
 import {flightPositions,nimbusLanding,recallTick} from './wukong.js'
-import {thunderImpact} from './devara.js'
+import {inPunchRange,thunderImpact} from './devara.js'
 
 // Tower aggro and reflection both check distance on hit. Walking resumes after
 // the last hand release, even when the projectile is still in flight.
@@ -45,8 +45,8 @@ export function positionAtHit(g,u,v,at){
 // A manual forecast starts between ticks. An idle attack is evaluated
 // inside the movement pass, possibly before the defender's current step.
 export function defensePath(g,u,lead=g.settings.leadAim,start=g.time){
-  const melee=trackedSwing(u,start),manual=(melee||rangedTiming[u.hero.id])&&u===g.player
-  const {point,route}=manual?attackPositions(g,u,lead):{point:flightPositions(g,lead&&stridePositions(g,u))}
+  const melee=trackedSwing(u,start),manual=(melee||u.hero.id===537||rangedTiming[u.hero.id])&&u===g.player
+  const {point,route,punch}=manual?attackPositions(g,u,lead):{point:flightPositions(g,lead&&stridePositions(g,u))}
   // An earlier primary can supply the third stack before the queued
   // attack. Share the ring preview's check without changing the archer.
   const loaded=u.hero.id===169&&u.multi>start&&start>g.time&&!canVolley(u,start)&&volleyReady(g,u,start,point)
@@ -64,7 +64,7 @@ export function defensePath(g,u,lead=g.settings.leadAim,start=g.time){
     if(u.hero.id!==537&&!melee&&!piercing(u,start)&&!spreadsOnHit(u,start))return false
     return crossing??=g.heroes.some(e=>e.team!==u.team&&e.hp&&!g.concealed(e,u.team)&&moving(e))
   }
-  return {point,tracks,clock:g,actor}
+  return {point,tracks,clock:g,actor,punch}
 }
 
 export function movingContacts(g,u,v,aim,path){
@@ -126,7 +126,8 @@ function trace(g,u,v,aim,path){
   if(id===537){
     const {melee,delay}=thunderImpact(u,aim,t,attackRate(u,t),0)
     const main=melee?impactTime(t,delay):thunderArrival(g,u,v,t+delay,point)
-    if(!melee&&!(u.thunderHit>t||u.legacyUntil>t))
+    if(melee)return {aim,main,clock,point:(e,at)=>at===main&&path.punch?path.punch(e,at):point(e,at)}
+    if(!(u.thunderHit>t||u.legacyUntil>t))
       return {aim,point,contacts:main==null?[]:[{target:v,at:[main]}]}
     return {aim,point,main,clock}
   }
@@ -136,7 +137,9 @@ function trace(g,u,v,aim,path){
 // Burst Ram can hit another body before a projectile reaches Lian Po.
 function ramForecast(g,u,v,clock,aim){
   const earlier=clock.heroes.indexOf(v)<clock.heroes.indexOf(clock.player)
-  return until=>ramExchange(clock,v,until,at=>{
+  // The fist can land before a later Ram earns Spirit on the same tick.
+  const early=!earlier&&u.hero.id===537&&inPunchRange(u,aim,g.time)
+  return until=>ramExchange(clock,v,early?advanceTime(until,-1/tickRate):until,at=>{
     if(earlier)at-=1/tickRate
     return at<g.time-1e-8?clock.player:positionAtHit(g,u,aim,at)
   })?.spirit

@@ -41,7 +41,8 @@ const time=bombDash||process.env.TIME==='1'
 const qiao=process.env.QIAO==='1'
 const beam=process.env.BEAM==='1'
 const fireSlide=process.env.FIRE_SLIDE==='1'
-const fireDash=fireSlide||process.env.FIRE_DASH==='1'
+const fireNimbus=process.env.FIRE_NIMBUS==='1'
+const fireDash=fireNimbus||fireSlide||process.env.FIRE_DASH==='1'
 const fireGuard=fireDash||process.env.FIRE_GUARD==='1'
 const angela=beam||fireGuard||process.env.ANGELA==='1'
 const thunder=process.env.THUNDER==='1'
@@ -79,7 +80,7 @@ async function check(browser,width,height,canvas){
       if(mech)teams[0][1]=114
       if(whirlSeal)teams[0][1]=166
       if(crossing)teams[1][0]=537
-      if(fireGuard)teams[1][0]=fireSlide?117:fireDash?(width===320?538:105):166
+      if(fireGuard)teams[1][0]=fireNimbus?167:fireSlide?117:fireDash?(width===320?538:105):166
       if(noteDash||bombDash)teams[1][0]=bombSword?166:bombFury?129:bombLeap?123:width===320?537:166
       if(tempest||warrior||swing)teams[0][1]=193
       if(punch||blaze||millennium)teams[0][1]=537
@@ -1403,7 +1404,13 @@ async function check(browser,width,height,canvas){
       },fireDash?3000:width===320?1:300)
       await down()
       await cue('150 HP to Smite')
-      if(fireDash)await page.evaluate(()=>{
+      if(fireNimbus)await page.evaluate(async()=>{
+        const {rideNimbus}=await import('./wukong.js')
+        guard.recall=g.time+5
+        guard.spawn={x:guard.x,y:guard.y+45}
+        if(!rideNimbus(guard,g.time-.65))throw Error('Nimbus')
+      })
+      else if(fireDash)await page.evaluate(()=>{
         const slide=guard.hero.id===117
         if(!g.cast(guard,guard.hero.id===538?1:0,{x:0,y:1})||!(slide?guard.hammerDash:guard.sweepDash))
           throw Error('No dash')
@@ -1411,7 +1418,7 @@ async function check(browser,width,height,canvas){
       else await page.evaluate(()=>guard.shieldUntil=g.time+2/30)
       await cue('Fireballs → Smite · 0.4s')
       assert.ok(await page.evaluate(()=>guard.shield===900&&v.hp===1750&&incoming.length===1))
-      const route=fireSlide?'fireSlide':fireDash?'fireDash':'fireGuard'
+      const route=fireNimbus?'fireNimbus':fireSlide?'fireSlide':fireDash?'fireDash':'fireGuard'
       if(process.env.CAPTURE)await page.screenshot({path:'.work/'+route+'-smite-'+width+'.png'})
       await checkCampBars()
       await page.evaluate(()=>step(11))

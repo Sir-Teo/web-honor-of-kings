@@ -912,7 +912,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   function placeCaption(bars,occupied){
     if(!captionSlot&&!captionOffset)return
     const text=caption.firstElementChild
-    const shift=captionSlot&&(text.hasAttribute('data-search')||text.hasAttribute('data-recall'))
+    const shift=captionSlot&&(text.hasAttribute('data-search')||text.hasAttribute('data-recall')||
+      flightLayout?.aim&&text.hasAttribute('data-shot-aim'))
     moveCaption(shift?captionShift(captionSlot,bars,occupied,barControls,safeField):0)
   }
   const teamReport=root.querySelector('#scoreMessage')
@@ -3273,10 +3274,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         }else if(contact)caption=cancelCaption(cancelBounds,screen(contact),1.65*s)
         else if(blastPlan?.spec.kind==='area')caption=cancelCaption(cancelBounds,screen(blastPlan.center),1.4*s)
         else{
-          const guide=sweepAim??magma??tremor
-          if(guide)for(const {position} of guide.contacts.values()){
+          const guide=sweepAim??magma??tremor??tempest
+          if(guide)for(const {position,target} of guide.contacts.values()){
             if(!position)continue
-            caption=cancelCaption(cancelBounds,screen(position),1.4*s)
+            caption=cancelCaption(cancelBounds,screen(position),1.4*s,tempest&&screen(target))
             if(caption)break
           }
         }
@@ -3314,7 +3315,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     // A queued skill or a lock excluded by the active filter cannot trigger a basic hit.
     const reflection=marker?.skill==null&&!marker?.filtered&&counterWarning(game,marker?.engagement?.target??selected)
     const landingPlan=landingGuide(game,flashPoint,tower,pit)
-    const pitAim=riverAim(game,pit,tempest??charge??sweepAim?.plan)
+    const pitAim=riverAim(game,pit,tempest??advance??charge??sweepAim?.plan)
     const bombLanding=flashPoint&&landingPlan&&player.bomb?.until>t&&game.settings.shotWarnings!==false
     if(bombLanding){
       ctx.save()
@@ -3796,10 +3797,16 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     const pitRing=landingBox(pitAim),landingRing=landingBox(landingPlan)
     fitCampCaptions(otherBars,sorted,occupied,barControls,w,pitRing,landingRing)
-    // Only retain these bounds while a flight marker needs them.
-    // Later warnings add their own boxes to the same working array.
+    // Keep a landscape countdown off a projected contact, even on
+    // the first frame when the new caption has not been measured yet.
     flightLayout=player.nimbus&&markers.length&&w>h?{bars:sorted,occupied:occupied.slice()}:null
-    placeCaption(sorted,occupied)
+    if(!desktop&&w>h&&tempest)for(const {position} of tempest.contacts.values()){
+      if(!position)continue
+      const [x,y]=hudPoint(position),r=1.4*s+2
+      flightLayout??={bars:sorted,occupied:occupied.slice(),aim:true}
+      flightLayout.occupied.push({left:x-r,right:x+r,top:y-r*aspect,bottom:y+r*aspect,strideTip:true})
+    }
+    placeCaption(sorted,flightLayout?.occupied??occupied)
     // Alerts paint last. Place them around the actual health bars and
     // reserve their space before hit directions, signals and labels.
     const edgeSlots=placeEdges(root,edges,w,h,safeField,barControls,occupied)
@@ -4884,7 +4891,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(leapMiss)piercingHints.push(leapMiss.target.hero.name+' dodges')
     const dodges=leapMiss?[leapMiss.target]:notes?.dodge?[notes.dodge]:brand?.dodge?[brand.dodge]:shotGuide?.dodge?[shotGuide.dodge]:judgment?.dodges??clock?.dodges??blastAim?.dodges??sweepAim?.dodges??magma?.dodges??tremor?.dodges??tempest?.dodges
     const dashMiss=brand?.miss&&strikeDash(brand.miss.target)&&brand.miss
-    const dashMisses=dashMiss?[dashMiss]:judgment?.misses??clock?.misses??blastAim?.misses??iceAim?.misses??sweepAim?.misses??magma?.misses??tremor?.misses??pierce?.trails.filter(h=>!h.inside&&strikeDash(h.target))??[]
+    const dashMisses=dashMiss?[dashMiss]:judgment?.misses??clock?.misses??blastAim?.misses??iceAim?.misses??sweepAim?.misses??tempest?.misses??magma?.misses??tremor?.misses??pierce?.trails.filter(h=>!h.inside&&strikeDash(h.target))??[]
     if(fanLabels?.length||pierce||ice?.length||clock?.center||dashMisses.length||blastAim?.contacts.size||dodges?.length||blastAim?.shieldLabel||sweepAim?.contacts.size||tempest||whirl||magma?.contacts.length||tremor?.contacts.length||advance?.target){
       const taken=chainTaken??occupied.concat(barControls),labels=fanLabels??[]
       const reserve=(x,y)=>taken.push({left:x-s*.6,right:x+s*.6,top:y-1.8*s,bottom:y+s*.3})

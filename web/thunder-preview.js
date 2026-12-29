@@ -4,6 +4,8 @@ import {arenaRadius,halberdInterrupt,halberdPoint,halberdPosition,takeoffTick} f
 import {coversStrike,strikeRange} from './strike-shapes.js'
 import {nimbusLanding,recallTick} from './wukong.js'
 import {maxStrideSpeed} from './stride.js'
+import {skillMotion} from './support-motion.js'
+import {strikeDash} from './strike-motion.js'
 import {dist} from './kits.js'
 
 // The locked bolt steers every tick. A moving primary changes both
@@ -60,7 +62,11 @@ export function punchContacts(g,u,v,plan,{hidden,point,clock=g,viewer=u.team}={}
 
 export function punchPreview(g,u,v,plan,hidden,point){
   const contact=punchContacts(g,u,v,plan,{hidden,point})
-  if(!contact)return
+  if(!contact){
+    if(!point||v.halberd||!(strikeDash(v)||skillMotion(v,g.time)))return
+    const p=point(v,impactTime(plan.t,plan.release))
+    return {plan,targets:[],trails:[{target:v,p,inside:false}],lost:true,description:v.hero.name+' dodges punch'}
+  }
   const {targets,position,lost,interrupted}=contact
   const trails=[],landings=new Map()
   const notes=interrupted?[interrupted.hero.name+' interrupts attack']:lost?[v.hero.name+' dodges punch']:[]
@@ -82,7 +88,10 @@ export function thunderHits(g,u,v,plan,hidden,forecast,interrupted=thunderInterr
   const {point,clock=g}=forecast??{}
   const visible=e=>!(hidden?hidden.has(e):g.concealed(e,u.team))
   const riders=point&&g.heroes.some(e=>e.nimbus&&e.team!==u.team&&e.hp&&visible(e))
-  const margin=at=>riders?Infinity:point?maxStrideSpeed*(at-clock.time):0
+  // A dash can cross the whole wave between samples. Test its actual
+  // position even when the starting point lies outside walking range.
+  const dashing=point&&g.heroes.some(e=>e.team!==u.team&&e.hp&&(strikeDash(e)||skillMotion(e,clock.time))&&visible(e))
+  const margin=at=>riders||dashing?Infinity:point?maxStrideSpeed*(at-clock.time):0
   const landed=riders?new Map():null
   const position=(e,at)=>e.halberd?halberdPoint(e,at):landed?.get(e)??(point?point(e,at):e)
   function ground(e,at,magic){

@@ -13,8 +13,8 @@ import {advanceTime} from '../web/match-clock.js'
 
 const hero=id=>heroes.find(h=>h.id===id)
 const east={x:1,y:0}
-function scene(d=3){
-  const g=new Match(hero(193),{autoAttack:false,leadAim:true,arcana:{}},null,heroes,null,'Standard',null,hero(167))
+function scene(d=3,id=167){
+  const g=new Match(hero(193),{autoAttack:false,leadAim:true,arcana:{}},null,heroes,null,'Standard',null,hero(id))
   const [u,a]=g.heroes
   Object.assign(u,{x:44,y:50})
   Object.assign(a,{x:44+d,y:50,revealed:10,nextShop:100})
@@ -372,4 +372,89 @@ test('silence can outlast an empowered strike, an armor change or a movement fli
     assert.ok(Math.abs(u.tempestDash.from.y-held.dash.from.y)<1e-7,mode+' '+u.tempestDash.from.y+' vs '+held.dash.from.y)
     assert.equal(held.armored,mode==='summon')
   }
+})
+
+function crossing(id,enter=false,wait=0){
+  const s=scene(3,id),{g,u,a}=s
+  Object.assign(u,{nextShop:100,ranks:[1,1,1],silence:wait/30})
+  Object.assign(a,{y:enter?54:50,hp:6000,max:6000,ranks:[1,1,1]})
+  const v={x:0,y:enter?-1:1}
+  if(id===537||id===193)assert.ok(g.cast(a,id===193?1:0,v))
+  else{
+    a[id===166?'charge':'empowered']=4
+    g.attack(a,g.add(0,'minion',{x:a.x,y:a.y+5.5*v.y},5000,1,1))
+    assert.ok(a.staffDash||a.chargeDash)
+  }
+  return s
+}
+
+test('a dash into or out of the slash changes both hits and nearby isolation, even with Lead off',()=>{
+  for(const id of [167,166,537])for(const enter of [true,false]){
+    const {g,u,a,plan,step,hidden,add}=crossing(id,enter)
+    g.settings.leadAim=false
+    const soldier=add(47,50)
+    const snapshot=()=>[g.time,g.seed,u.mana,u.cd[1],a.x,a.y,a.hp,a.shield,soldier.hp]
+    const before=snapshot()
+    hidden.add(a)
+    const unseen=plan()
+    assert.ok(!unseen.contacts.has(a)&&!unseen.misses.length)
+    hidden.clear()
+    const held=plan(),hit=held.contacts.get(a)
+    assert.deepEqual(snapshot(),before)
+    if(enter){
+      assert.equal(hit.count,2)
+      assert.ok(hit.position)
+      assert.match(held.description,/Dash path/)
+    }else{
+      assert.ok(!hit)
+      assert.equal(held.misses[0].target,a)
+      assert.match(held.description,/dashes clear/)
+    }
+    assert.ok(requestSkill(g,1,east))
+    step(25)
+    assert.ok(Math.abs((hit?.hpLoss||0)-a.taken)<1e-6)
+    assert.ok(Math.abs(held.contacts.get(soldier).hpLoss-(3000-soldier.hp))<1e-6)
+  }
+})
+
+test('a smart Tempest tap turns only a missed bearing into a verified dash contact through release',()=>{
+  for(const id of [167,166,537])for(const wait of [0,3]){
+    const {g,u,a,step,plan}=crossing(id,false,wait)
+    assert.ok(!plan().contacts.has(a))
+    const held=plan(null),hit=held.contacts.get(a)
+    assert.ok(hit?.launch&&held.dash.to.y>50)
+    g.input.preview=null
+    assert.ok(requestSkill(g,1))
+    if(wait){
+      const queued=tempestAim(g,new Set())
+      assert.deepEqual(queued.dash.to,held.dash.to)
+      assert.equal(queued.contacts.get(a).launch,hit.launch)
+      step(wait)
+    }
+    assert.deepEqual(u.tempestDash.to,held.dash.to)
+    step(15)
+    assert.ok(a.launchedUntil>g.time)
+    assert.equal(g.time,hit.launch)
+    assert.ok(Math.abs(a.taken-hit.hpLoss)<1e-6)
+  }
+})
+
+test('an earlier enemy Tempest interrupts the launch on a tie without cancelling the opening slash',()=>{
+  const {g,u,a,hidden,step,plan}=crossing(193,true)
+  hidden.add(a)
+  assert.ok(!plan().stop)
+  hidden.clear()
+  u.indomitable=1
+  assert.ok(!plan().stop)
+  u.indomitable=0
+  const view=plan(),hit=view.contacts.get(a)
+  assert.equal(view.stop.at,.5)
+  assert.equal(view.stop.target,a)
+  assert.equal(hit.count,1)
+  assert.ok(!hit.launch)
+  assert.ok(requestSkill(g,1,east))
+  step(15)
+  assert.ok(u.launchedUntil>g.time)
+  step(10)
+  assert.ok(Math.abs(a.taken-hit.hpLoss)<1e-6)
 })

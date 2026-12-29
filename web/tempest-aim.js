@@ -1,4 +1,4 @@
-import {dashRelease,dashGuide,queuedHeading} from './dash.js'
+import {dashRelease,dashGuide,queuedHeading,tapTempest} from './dash.js'
 import {shape} from './aim.js'
 import {tempestPlan} from './tempest-contacts.js'
 import {tempestSteps} from './kaizer-motion.js'
@@ -8,6 +8,7 @@ import {tempestDamage,isolatedMultiplier,armorBonus} from './kaizer.js'
 import {skillDelay} from './skill-buffer.js'
 import {advanceTime,tickRate,impactCountdown} from './match-clock.js'
 import {projectileStride,strideSamples} from './stride.js'
+import {strikeDash,strikeDashPoint} from './strike-motion.js'
 import {coversStrike} from './strike-shapes.js'
 import {enemyDistance} from './targeting.js'
 import {projectSequence} from './team-aid.js'
@@ -61,7 +62,7 @@ function readout(g,contacts,target){
   const timing=launch?'Launch in '+impactCountdown(launch,g.time):
     count?(count===2?'First in ':'Hit in ')+impactCountdown(first,g.time):focus.blocked
   const hint=(count>1?'2 hits · ':'')+timing+extra
-  const details=heroes.map(b=>b.target.hero.name+' · '+b.label).join(' · ')
+  const details=heroes.map(b=>b.target.hero.name+(b.position?' · Dash path · ':' · ')+b.label).join(' · ')
   return {hint,description:details?hint+' · '+details:hint}
 }
 
@@ -81,7 +82,7 @@ export function tempestCast(g,hidden){
     const aim=queuedHeading(g,q,frame.origin,frame.point)
     if(!aim)return
     target=aim.target
-    dir=aim.dir
+    dir=target&&!q.portrait?tapTempest(g,frame,target,aim.dir):aim.dir
     path=dashGuide(g,u,1,dir,true)
   }
   return {...tempestPlan(g,start,u,dir,path,hidden),target}
@@ -93,12 +94,15 @@ export function tempestAim(g,hidden){
   const {player:u}=g
   const bonus=(u.bonus?.attack||0)+(plan.armored?armorBonus(u):0)
   const base=tempestDamage(u.ranks[1]-1,bonus)
-  const steps=plan.cuts.flat(),bodies=[],contacts=new Map(),trails=[],dodges=[]
+  const steps=plan.cuts.flat(),bodies=[],contacts=new Map(),trails=[],dodges=[],misses=[]
   for(const target of g.units){
     if(!target.hp||target.team===u.team||target.retired||target.kind==='tower'||target.kind==='base'||
       target.returning||hidden.has(target))continue
-    const track=!target.halberd&&g.settings.leadAim&&projectileStride(g,u,target)
-    const points=track?strideSamples(target,track,steps):null
+    // Both cut scans run after hero movement and before walking.
+    // A committed dash affects isolation even with walk lead off.
+    const dash=strikeDash(target)
+    const track=!dash&&!target.halberd&&g.settings.leadAim&&projectileStride(g,u,target)
+    const points=dash?steps.map(f=>strikeDashPoint(g,target,f.at)):track?strideSamples(target,track,steps):null
     bodies.push({target,points,remaining:target.hp,hits:[],count:0,hpLoss:0,absorbed:0})
   }
   let j=0
@@ -138,9 +142,11 @@ export function tempestAim(g,hidden){
     const {target,p,points,miss,count,hpLoss,protection}=b
     if(points&&(p||miss))trails.push({target,p:p??miss,inside:!!p})
     if(!p){
+      if(miss&&strikeDash(target))misses.push({target,p:miss})
       if(b.dodge!=null)dodges.push(target)
       continue
     }
+    if(strikeDash(target)&&p!==target)b.position=p
     if(b.landing)trails.push({target,p:b.landing,inside:true})
     const name=count===2?'2 hits':b.launch?'Launch':b.cut===1?'Finisher':'Slash'
     const outcome=protection||(hpLoss?'−'+Math.round(hpLoss)+' HP':'Shielded')
@@ -148,6 +154,7 @@ export function tempestAim(g,hidden){
     b.color=protection==='KO'?'#ffab98':!count||protection?'#b5d9ec':b.launch?'#ffda72':'#9ffff7'
   }
   const text=readout(g,contacts,plan.target)
+  for(const {target} of misses)text.description+=' · '+target.hero.name+' dashes clear'
   for(const target of dodges){
     const dodge=target.hero.name+' dodges'
     if(!contacts.size)text.hint=text.description=dodge
@@ -159,7 +166,7 @@ export function tempestAim(g,hidden){
     text.hint=contacts.size?'Dash interrupted · '+text.hint:warning
     text.description=contacts.size?warning+' · '+text.description:warning
   }
-  return {...plan,contacts,trails,dodges,...text}
+  return {...plan,contacts,trails,dodges,misses,...text}
 }
 
 // Keep the solid slash and dashed launch distinct even when both

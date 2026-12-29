@@ -111,3 +111,30 @@ test('Sunpool tracks a sliding neighbor from outside the ring without exposing h
   assert.ok(marker.sunpoolGuide.p.y<v.y)
   assert.ok(verify(fight,primary)>0)
 })
+
+test('Burst Ram dodges a locked punch and clears both warnings without walking Lead',()=>{
+  const fight=scene(537,105,1.5),{g,u,v}=fight
+  assert.equal(directAttackRisk(g,v),'tower')
+  assert.ok(counterRisk(g,u,v,true).loss>0)
+  assert.ok(g.cast(v,0,{x:1,y:0,distance:5}))
+  const {sweep}=targetMarker(g,v)
+  assert.equal(sweep.plan.kind,'punch')
+  assert.ok(sweep.lost)
+  assert.match(sweep.description,/dodges punch/)
+  assert.ok(sweep.trails[0].p.x>v.x)
+  assert.equal(directAttackRisk(g,v),undefined)
+  assert.equal(verify(fight),0)
+})
+
+test('Devara selects the attack at windup and pays only for Spirit earned before the fist',()=>{
+  for(const first of [true,false])for(const gap of [2.95,3.1,3.95,4.1,5.5]){
+    const fight=scene(537,105,gap),{g,u,v}=fight
+    if(!first)g.heroes.reverse()
+    u.thunderHit=5
+    g.add(0,'minion',{x:v.x-5,y:v.y},5000,1,1)
+    assert.ok(g.cast(v,0,{x:-1,y:0,distance:5}))
+    const {sweep}=targetMarker(g,v)
+    assert.equal(sweep.plan.kind,gap>5?'thunder':'punch')
+    assert.ok(verify(fight)>0)
+  }
+})

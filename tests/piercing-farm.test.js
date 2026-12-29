@@ -1,3 +1,4 @@
+import {rideNimbus} from '../web/wukong.js'
 import {waveFlight} from '../web/lane-projectiles.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -4705,5 +4706,35 @@ test('Excalibur can clear or catch a Volley before landing, changing Last Hit',(
     assert.equal(m.hp,36)
     step()
     assert.equal(m.hp,blocked?36:0)
+  }
+})
+
+test('Last Hit tracks a Nimbus rider before each detached arrow and stops the flight on contact',()=>{
+  for(const [age,offset,blocked] of [[.55,0,true],[.65,0,false],[.55,1.5,true],[.55,4,false],[.65,4,true]]){
+    const {g,u,a,m,step}=scene()
+    a.ranks=[1,1,1]
+    assert.ok(g.cast(a,2,{x:1,y:0}))
+    step(26)
+    // Isolate the released arrows. A later cast tick could issue another
+    // shaft and ground the rider before these projectiles pass.
+    a.volley=null
+    const e=Object.assign(g.makeHero(hero(167),1,1),{
+      x:a.x+3,y:a.y+offset,ranks:[1,1,1],revealed:g.time+5,recall:g.time+5,
+      shield:900,shieldUntil:g.time+3
+    })
+    e.spawn={x:e.x,y:e.y+(offset?-45:45)}
+    g.heroes.push(e)
+    g.units.push(e)
+    assert.ok(rideNimbus(e,g.time-age))
+    const n=e.nimbus,state=()=>[e.x,e.y,e.hp,e.shield,e.recall,n.safe.x,n.safe.y,g.seed]
+    const before=state()
+    assert.equal(lastHitHint(g,m),blocked)
+    assert.deepEqual((laneSpellContacts(g,u.team,6).get(m)??[]).map(h=>h.tick),blocked?[]:[6])
+    assert.equal(e.nimbus,n)
+    assert.deepEqual(state(),before)
+    step(6)
+    assert.equal(m.hp,blocked?36:0)
+    assert.equal(!e.nimbus,blocked)
+    assert.equal(e.shield<900,blocked)
   }
 })

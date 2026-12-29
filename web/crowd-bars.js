@@ -459,8 +459,10 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
   // for the icon, duration and selected HP before and after a tap.
   for(const b of heroes){
     if(!b.statusEnemy||b.compact||b.sideStatus||b.pairRecall||!b.u.hp||b.y<0||b.y>=h)continue
-    const front=heroes.some(a=>a.primary&&a.u.team!==b.u.team&&
-      Math.abs(a.x-b.x)>=93*Math.max(a.heroScale,b.heroScale)&&framesOverlap(a,b,3))
+    // Two badges can collide before the HP centers separate. Keep
+    // truly centered stacks together for the hold-to-choose gesture.
+    const front=heroes.some(a=>a.primary&&a.u.team!==b.u.team&&framesOverlap(a,b,3)&&
+      Math.abs(a.x-b.x)>=(a.y-a.bounds.top>=24?60:93)*Math.max(a.heroScale,b.heroScale))
     if(!front||heroes.some(a=>a!==b&&a.pairEnemy&&framesOverlap(a,b)))continue
     const x=Math.round(b.x),y=Math.round(b.y)
     const fixed=obstacles().slice()
@@ -694,17 +696,21 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
   // slide the camp if the original tap still lands inside its HP.
   if(focus&&focus.y>0&&focus.y<h&&focus.labelX===focus.x)for(const foe of heroes){
     const status=foe.statusEnemy&&!foe.pairRecall&&!foe.sideStatus
-    if(!foe.plainEnemy&&!status&&!foe.willEnemy||foe.compact||foe.x>=focus.x||foe.x<focusBox.left)continue
+    if(!foe.plainEnemy&&!foe.recallEnemy&&!status&&!foe.willEnemy||foe.compact||foe.x>=focus.x||foe.x<focusBox.left)continue
     const ally=heroes.find(a=>a.plainAlly&&!a.compact&&a.x<foe.x&&(status?crosses(a.bounds,foe.bounds):framesOverlap(a,foe)))
     if(!ally)continue
     const overlap=heroes.some(a=>a.primary&&framesOverlap(a,foe))
     if(overlap&&!status)continue
-    const stack=foe.willEnemy||status&&!overlap
+    const stack=foe.willEnemy||foe.recallEnemy||status&&!overlap
     const fixed=obstacles().filter(o=>o!==ally.bounds&&o!==foe.bounds&&o!==focusBox)
-    const blocked=crosses(foe.bounds,focusBox)
+    // Lifting the camp alone can still leave Recall over an ally.
+    // Try its original row beside the pair, including the lock height.
+    const camp=foe.recallEnemy&&focus.y<focusY?
+      {...focusBox,y:focusY,top:focusY-focus.above,bottom:focusY+focus.below}:focusBox
+    const blocked=crosses(foe.bounds,camp)
     if(stack&&!blocked)continue
     const dx=blocked&&!overlap?Math.floor((focus.width-1)/2):0
-    const box={...focusBox,left:focusBox.left+dx,right:focusBox.right+dx}
+    const box={...camp,left:camp.left+dx,right:camp.right+dx}
     if(box.right>w-2||fixed.some(o=>crosses(box,o)))continue
     fixed.push(box)
     // A nearby cub can occupy the far end of the lock caption.
@@ -715,8 +721,9 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
       // below the shop. Keep the enemy lock above the allied dial.
       const center=Math.min(Math.round(foe.x),Math.floor(box.left)-27)
       if(foe.x-center>32)continue
-      const floor=Math.round(ally.y)-6
-      const row=above(center,Math.min(foe.y,floor-12),38,26,16,12,fixed,w,20,null,false,0)
+      // Nimbus keeps the five-pixel Recall track below the mana strip.
+      const floor=Math.round(ally.y)-6,depth=foe.recallEnemy?13:12
+      const row=above(center,Math.min(foe.y,floor-depth),38,26,16,depth,fixed,w,20,null,false,0)
       if(!row||foe.y-row.y>32)continue
       lift={center,row,k:.25}
       // Keep space for Spear Will even through its delayed reveal.
@@ -749,6 +756,7 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     if(!slot||slot.bottom>h-2)continue
     clearCampDial(foe,fixed,slot,row)
     ally.x=ally.bounds.x=x
+    if(camp!==focusBox)focus.y=focusY
     focus.x+=dx
     focus.labelX=focus.x
     Object.assign(focusBox,box)

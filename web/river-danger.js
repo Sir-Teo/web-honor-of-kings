@@ -1,6 +1,6 @@
 import {dangerGap,dangerSources,riverBeat,riverMoves} from './river-attacks.js'
 import {combatSpeed,homingMotion} from './homing-arrival.js'
-import {riverMotion,aimedRiverMotion,riverPath} from './river-motion.js'
+import {advancing,riverMotion,aimedRiverMotion,riverPath} from './river-motion.js'
 import {ridePath} from './wukong.js'
 import {protectedFromGust} from './falcon.js'
 import {phaseOf} from './river-clock.js'
@@ -119,7 +119,7 @@ function scan(g,landing,aim){
     if(!times.length)continue
     const name=z.kind==='slam'?(b===g.storm?'Dragon slam':'Pit slam'):riverMoves[z.kind]
     if(!landing)motion??=riverMotion(g)
-    if(!landing&&(!inside||motion||u.tempestDash||u.nimbus)){
+    if(!landing&&(!inside||motion||u.tempestDash||advancing(u)||u.nimbus)){
       const route=routeEntry(g,u,b,z,times,motion)
       if(route&&(!warning||warning.at>route.at))warning={zone:z,name,inside,entering:!inside,...route}
       continue

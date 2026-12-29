@@ -1,6 +1,6 @@
 import {advanceTimeFlight,bombHit,bombPayload,fieldDamage,fieldBlast,lapseDelay,timeSlow,timeTargets} from './sun-bin.js'
 import {timeBomb,timeLapse} from './projectiles.js'
-import {advanceLeap,leapPoint,shroudGuardEnd,vaultDuration} from './wukong.js'
+import {advanceNimbus,copyNimbus,endRecall,nimbusBefore,advanceLeap,leapPoint,shroudGuardEnd,vaultDuration} from './wukong.js'
 import {projectSpellSequence} from './team-aid.js'
 import {darkCurtain} from './weapons.js'
 import {halberdPosition,projectHalberd} from './lu-bu.js'
@@ -20,7 +20,7 @@ const carrier=(e,team)=>e.hp&&e.bomb?.owner&&friendly(e.bomb.owner,team)
 // Burst Ram and Cloudchaser have a fixed route. A rider approaching
 // the first vault contact still depends on the opposing side's vision.
 const fixedSweep=e=>e.sweepDash&&!e.sweepDash.intercept
-export const projectileMover=e=>!!(strikeDash(e)||e.leap||e.excalibur||e.hammerDash||e.dianMotion||fixedSweep(e))
+export const projectileMover=e=>!!(strikeDash(e)||e.nimbus||e.leap||e.excalibur||e.hammerDash||e.dianMotion||fixedSweep(e))
 
 export function pendingTime(g,team){
   if(g.replay)return false
@@ -47,7 +47,8 @@ export function timeZones(g,team,seconds,travel,include){
     const dash=e.tempestDash,dian=e.dianMotion,sword=e.excalibur&&excaliburPath(g,e)
     const target=dash?.to??e.staffDash?.to??e.chargeDash?.to??e.lightningDash?.end??
       e.halberd?.to??dian?.end??(fixedSweep(e)&&e.sweepDash.to)
-    const reach=e.leap?dist(e,leapPoint(e.leap,e.leap.start+vaultDuration)):
+    const reach=e.nimbus?dist(e,nimbusBefore(e,g.time,Math.ceil(seconds*tickRate)+1)):
+      e.leap?dist(e,leapPoint(e.leap,e.leap.start+vaultDuration)):
       sword?Math.max(dist(e,sword.p),dist(e,e.excalibur.center)):e.hammerDash?hammerReach:
       target?Math.max(dist(e,target),dash?.mid?dist(e,dash.mid):dian?.back?dist(e,dian.back):0):travel(e)
     return include(e,e.bomb.radius+reach,e.bomb.owner)
@@ -58,9 +59,14 @@ export function timeZones(g,team,seconds,travel,include){
 export function projectileMotion(g,frame,bodies){
   // Dashes move after Sling, before the arrow and flame sweeps.
   // A prior Earworm stun on the same private body stops the next step.
-  const jumps=[],dashes=[],vaults=[],charges=[],hammers=[],swords=[]
+  const jumps=[],dashes=[],vaults=[],charges=[],hammers=[],swords=[],rides=[]
   for(const [e,b] of bodies)if(e!==b){
     if(e.halberd)jumps.push([e,b])
+    if(e.nimbus){
+      copyNimbus(b,e)
+      if(walkPending(g,e))fly(b,g.time)
+      if(b.nimbus)rides.push(b)
+    }
     if(e.leap){
       if(walkPending(g,e))advanceLeap(b,g.time)
       if(b.leap)vaults.push(b)
@@ -77,12 +83,23 @@ export function projectileMotion(g,frame,bodies){
       if(e.life===d.life&&e.action===d.action&&!(e.stun>impactTime(g.time,0)))dashes.push([e,b,d])
     }
   }
+  function fly(b,at){
+    if(b.stun>at||b.silence>at||b.noteStopped)return endRecall(b)
+    advanceNimbus(b,at)
+    if(at>=b.recall){
+      endRecall(b)
+      Object.assign(b,b.spawn)
+    }
+  }
   function lift(){
     // A committed vault advances after projectile contacts. On this
     // tick the first blocker is still at the previous movement sample.
-    if(vaults.length){
+    if(vaults.length||rides.length){
       const at=advanceTime(frame.time,-1/tickRate)
-      if(at>g.time+1e-8)for(const b of vaults)if(b.leap&&!b.noteStopped)advanceLeap(b,at)
+      if(at>g.time+1e-8){
+        for(const b of vaults)if(b.leap&&!b.noteStopped)advanceLeap(b,at)
+        for(const b of rides)if(b.nimbus)fly(b,at)
+      }
     }
     for(const [e,b] of jumps)projectHalberd(b,e,frame.time)
   }
@@ -133,6 +150,7 @@ export function heroSpellHit(g,b,hit){
     b.invulnerable=shroudGuardEnd(at)
   }
   if(event.blocked)return false
+  if(b.nimbus)endRecall(b)
   b.hp=event.hp
   if(curtainUntil>at)darkCurtain(b,at)
   return true

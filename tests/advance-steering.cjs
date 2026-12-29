@@ -2,7 +2,7 @@ const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 async function check(browser,width,height,mode){
-  const tempest=mode==='tempest'
+  const staff=mode==='staff',tempest=mode==='tempest'||staff
   const hero=tempest?'Kaizer':'Wukong'
   const page=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:'reduce'})
   const errors=[]
@@ -12,7 +12,7 @@ async function check(browser,width,height,mode){
     const response=await route.fetch()
     const body=(await response.text()).replace('flat.actors.paint(ctx,models,screen,s,t)',
       '$&;window.drawn=flat.actors.drawn').replace('advance=advanceAim(game,hidden)',
-      '$&;window.guide='+mode)
+      '$&;window.toHud=hudPoint;window.guide='+(tempest?'tempest':'advance'))
     await route.fulfill({response,body})
   })
   await page.route('**/game.js',async route=>{
@@ -34,6 +34,13 @@ async function check(browser,width,height,mode){
         g.bot=g.defend=()=>{}
         Object.assign(p,{x:46,y:44,level:4,ranks:[1,1,1],silence:20.4})
         window.foe=Object.assign(g.heroes[5],{x:51,y:45.8,ranks:[1,1,1],revealed:50,hp:5000,max:5000})
+        if(${staff}){
+          g.settings.leadAim=true
+          p.silence=g.time+.1
+          Object.assign(foe,{x:49,y:44,empowered:g.time+4})
+          g.attack(foe,g.add(0,'minion',{x:49,y:49.5},5000,1,1))
+          if(!foe.staffDash)throw Error('Staff did not start')
+        }
       }`)
     await route.fulfill({response,body})
   })
@@ -43,7 +50,7 @@ async function check(browser,width,height,mode){
   await page.tap('.confirm button')
   await page.waitForFunction(()=>!!window.step)
   await page.evaluate(()=>step())
-  if(process.env.CAPTURE)await page.waitForFunction(()=>{
+  if(staff||process.env.CAPTURE)await page.waitForFunction(()=>{
     step()
     return drawn.has(game.player)&&drawn.has(foe)
   })
@@ -56,6 +63,58 @@ async function check(browser,width,height,mode){
   const stick=await center('#stick',1)
   const north={...stick,y:stick.y-34},south={...stick,y:stick.y+34}
   const press=await center('.spell.s1',2),aim={...press,x:press.x+32}
+  if(staff){
+    const read=async(tag,n=0)=>{
+      const frame=await page.evaluate(n=>{
+        step(n)
+        const hit=guide.contacts.get(foe)
+        return {at:hit?.launch,loss:Math.round(hit?.hpLoss||0),point:hit?.position,to:guide.dash.to,
+          aria:document.querySelector('.spell.s1').getAttribute('aria-description')}
+      },n)
+      if(width===844&&frame.point)assert.ok(await page.evaluate(async point=>{
+        await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
+        const [x,y]=toHud(point)
+        const line=document.querySelector('#status span').getBoundingClientRect()
+        return line.width>0&&line.left>=0&&line.right<=innerWidth&&
+          (line.left>x+24||line.right<x-24||line.bottom<y-16||line.top>y+16)
+      },frame.point),'Keep the launch countdown clear of the projected contact')
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/tempest-staff-'+tag+'-'+width+'.png'})
+      return frame
+    }
+    await send('touchStart',press)
+    await send('touchMove',aim)
+    await page.waitForSelector('#skillWheel:not(.tapAim):visible')
+    const miss=await read('miss')
+    assert.equal(miss.loss,0)
+    assert.match(miss.aria,/Wukong dashes clear/)
+    await send('touchMove',press)
+    await page.waitForSelector('#skillWheel.tapAim:visible')
+    const held=await read('held')
+    assert.ok(held.point.y>46&&held.to.y>45)
+    assert.match(held.aria,/Wukong · Dash path · 2 hits/)
+    await send('touchEnd')
+    const queued=await read('queued',1)
+    assert.deepEqual(queued.to,held.to)
+    assert.equal(queued.at,held.at)
+    assert.equal(queued.loss,held.loss)
+    if(width===320)assert.ok(await page.evaluate(()=>{
+      const button=document.querySelector('#cancelQueued'),r=button.getBoundingClientRect()
+      return button.parentElement.classList.contains('rimIcon')&&r.width>=44&&r.height>=44&&
+        button.getAttribute('aria-label').startsWith('Cancel queued ')&&
+        document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===button
+    }),'Leave the Staff approach and the predicted slash visible through Cancel')
+    const result=await page.evaluate(()=>{
+      for(let i=0;i<24&&!foe.launchedUntil;i++)step(1)
+      const at=game.time,loss=Math.round(5000-foe.hp)
+      step(6)
+      return {at,loss,to:{x:game.player.x,y:game.player.y}}
+    })
+    assert.deepEqual(result,{at:held.at,loss:held.loss,to:held.to})
+    assert.deepEqual(errors,[])
+    console.log(width,'Tempest through Staff, held, queued and launched',result)
+    await page.close()
+    return
+  }
   const sample=async(name,n=0)=>{
     const result=await page.evaluate(n=>{
       step(n)
@@ -124,8 +183,8 @@ async function check(browser,width,height,mode){
 ;(async()=>{
   const browser=await launchChrome({canvas:true})
   try{
-    for(const mode of process.argv[3]?[process.argv[3]]:['advance','tempest']){
-      assert.ok(mode==='advance'||mode==='tempest')
+    for(const mode of process.argv[3]?[process.argv[3]]:['advance','tempest','staff']){
+      assert.ok(mode==='advance'||mode==='tempest'||mode==='staff')
       await check(browser,320,568,mode)
       await check(browser,844,390,mode)
     }

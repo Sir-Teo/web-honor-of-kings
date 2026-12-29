@@ -213,6 +213,24 @@ export function vaultPath(g,u,v,{start=g.time,viewer=u,leadAim=false,origin}={})
     at:victim?last.at:undefined,point:last.block?.p,width:side,front:last.hi}
 }
 
+// The aim guide has already picked a visible blocker. Use its contact
+// for both tower range and river attacks, without inspecting the lane again.
+export function vaultMotion(u,v,path,t=0){
+  const launch=t+approachDelay
+  const start=launch+approachDuration*path.approach/reach
+  const leap=path.victim&&{...path.contact,v,start}
+  const end=path.stop?t+path.stop.age:leap?start+vaultDuration:start
+  const point=(at,afterWalk=true)=>{
+    if(at<=launch)return u
+    if(leap&&at>=start){
+      if(!afterWalk&&at===path.at)return path.contact
+      return leapPoint(leap,afterWalk?at:advanceTime(at,-1/tickRate))
+    }
+    return dashLanding(u,v,approachAt(launch,at))
+  }
+  return {point,end,to:path.end,leapSpeed:leap&&start+1}
+}
+
 // Roaming and healing see Advance contact before the airborne step.
 // Start with the remaining strip, never rescan an already cleared part.
 export function advanceSupport(g,u,afterWalk=false,viewer=u,viewerAt){

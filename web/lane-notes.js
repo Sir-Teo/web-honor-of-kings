@@ -1,3 +1,4 @@
+import {endRecall} from './wukong.js'
 import {projectileMover} from './lane-time.js'
 import {advanceNote,noteRate,noteStun,noteBodyHealth} from './cai-yan.js'
 import {bounceRadius,bounceSpeed,noteSpeed} from './song-timing.js'
@@ -45,6 +46,7 @@ export function noteFlight(g,notes,bodies,frame,hit,pack){
       b.noteHits.push({u:n.u,at,power,magic:true,spell:true,stun:true})
       const event=projectSequence(g,e,b.noteHits,e,n.u.team).at(-1)
       if(event.blocked)return false
+      if(b.nimbus)endRecall(b)
       if(projectileMover(e)&&!(e.indomitable>at)&&!event.controlImmune&&!event.cleansed)b.noteStopped=true
       b.hp=event.hp
     }else b.hp=noteBodyHealth(g,n.u,e,b.hp,power,at,{})

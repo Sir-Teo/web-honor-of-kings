@@ -204,6 +204,10 @@ export function pointerDrag(e,x,y,radius,edge,target){
 export function cancelCaption(box,[x,y],radius,actor){
   const dx=x-box.left-box.width/2,dy=y-box.top-box.height/2
   if(Math.hypot(dx,dy)>=box.width/2+radius)return
+  // The upper caption puts its × on the left rim. A hero passing
+  // down that edge can cover the × and the lower label at once.
+  if(actor&&dx<0&&-dx<radius+box.width*.35&&dy>0&&dy<box.height*.25+radius&&
+     Math.hypot(actor[0]-box.left-box.width*.14,actor[1]-box.top-box.height*.09)<box.width*.25)return 'icon'
   // A distant landing ring can graze the rim without reaching the
   // caption. Keep the upper half clear for the hero still taking off.
   if(dy>0&&actor&&cancelCaption(box,actor,0)==='bottom'){

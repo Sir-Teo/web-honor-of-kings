@@ -8,6 +8,7 @@ import {pitGuide} from '../web/pit-guide.js'
 import {riverAim,riverWarning} from '../web/river-danger.js'
 import {shape} from '../web/aim.js'
 import {dashGuide} from '../web/dash.js'
+import {advanceAim} from '../web/advance-aim.js'
 import {tempestAim} from '../web/tempest-aim.js'
 import {chargeAim} from '../web/charge-aim.js'
 import {thunderGuide} from '../web/thunder-aim.js'
@@ -500,16 +501,16 @@ test('Roar counts windup and landing contacts but skips the airborne part of Lu 
 
 function aim(g,dir){
   const u=g.player,id=u.hero.id
-  const slot=id===193?1:id===123?2:0
+  const slot=id===193||id===167?1:id===123?2:0
   Object.assign(g.input,{preview:dir,shape:shape(u.hero,slot),dashPath:dashGuide(g,u,slot,dir,true)})
   const hidden=new Set()
   const guide=id===193?tempestAim(g,hidden):id===537?thunderGuide(g,hidden)?.plan:
-    id===166?chargeAim(g,dir,true):undefined
+    id===166?chargeAim(g,dir,true):id===167?advanceAim(g,hidden):undefined
   return {slot,guide,preview:()=>riverAim(g,riverWarning(g),guide)}
 }
 
 test('aiming across the Roar boundary predicts the first contact point and all remaining hits',()=>{
-  for(const id of [193,166,537,123])for(const dir of [-1,1]){
+  for(const id of [193,166,537,123,167])for(const dir of [-1,1]){
     const {g,u,b,step,warning}=scene(0,1,'pulse',30,id)
     const z=b.impact
     step(10)
@@ -550,7 +551,7 @@ test('aiming across the Roar boundary predicts the first contact point and all r
 })
 
 test('cancel, blocked casts, queued skills and disabled warnings hide the river aim badge',()=>{
-  for(const id of [123,166,193,537]){
+  for(const id of [123,166,193,537,167]){
     const {g,u,b}=scene(0,1,'pulse',30,id)
     Object.assign(u,{ranks:[1,1,1],x:b.x+8.5,y:b.y})
     const v={...west,distance:4}
@@ -593,5 +594,39 @@ test('staff and charged strikes cross the Roar boundary before their attack land
     assert.equal(u.hp<u.max,dir<0)
     step(72)
     assert.equal(g.practice.lastPit.hits,dir<0?5:0)
+  }
+})
+
+test('the vault takes one late Roar hit and a held stick can walk back into two more',()=>{
+  for(const reverse of [false,true])for(const held of [false,true]){
+    const {g,u,b,step,warning}=scene(0,1,'pulse',30,167)
+    const z=b.impact
+    g.bot=()=>{}
+    g.settings.autoAttack=false
+    step(11)
+    Object.assign(u,{x:z.x+z.radius-1,y:z.y})
+    if(reverse)g.units.unshift(...g.units.splice(g.units.indexOf(b),1))
+    if(held)g.input.move=west
+    const blocker=g.add(1,'minion',{x:u.x+1.7,y:u.y},5000,0,1)
+    const {guide,preview}=aim(g,east)
+    assert.equal(guide.target,blocker)
+    const badge=preview(),expected=held?3:1
+    assert.equal(badge.labels[0],held?'On cast · Roar ×3 · 0.13s':'On cast · Roar · 0.13s')
+    guide.path.stop={at:g.time+dt}
+    assert.equal(preview(),undefined)
+    g.input.preview=null
+    assert.ok(g.cast(u,1,east))
+    const risk=warning()
+    assert.equal(risk.count,expected)
+    assert.deepEqual(risk.route,badge.point)
+    step(3)
+    assert.ok(u.leap)
+    assert.equal(warning().count,expected)
+    if(reverse)assert.deepEqual(risk.route,{x:u.x,y:u.y})
+    step(1)
+    if(!reverse)assert.deepEqual(risk.route,{x:u.x,y:u.y})
+    assert.equal(g.practice.pitTrial.hits,1)
+    step(72)
+    assert.equal(g.practice.lastPit.hits,expected)
   }
 })
