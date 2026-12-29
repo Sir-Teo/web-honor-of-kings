@@ -1,4 +1,4 @@
-import {flameIntercept,flameLead,flameOrigin,flameRelease} from './flame-motion.js'
+import {flameMotion,flameIntercept,flameLead,flameOrigin,flameRelease} from './flame-motion.js'
 import {controlDuration} from './boots.js'
 import {movementPoints,movementScale} from './movement.js'
 import {travel} from './nav.js'
@@ -6,10 +6,15 @@ import {flameTargets,cinderPulses,cinderInterval,cinderSlow} from './angela.js'
 import {cinderPath,cinderPoint} from './angela-path.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {dist} from './kits.js'
+import {projectilePoint} from './kaizer-motion.js'
 
 // Aiming, projectile flight and the released vortex share a timeline.
 // A visible blocker stops the front of the orb, not its center.
 export function cinderContact(g,p,hidden){
+  if(p.launched){
+    const motion=flameMotion(g,p.u,1,hidden,p,p)
+    if(motion)return sweptCinders(p,motion)
+  }
   const first=flameTargets(g,p,p.left).find(e=>!hidden(e))
   const {x,y,v}=p
   const along=first?(first.x-x)*v.x+(first.y-y)*v.y:0
@@ -20,26 +25,39 @@ export function cinderContact(g,p,hidden){
 }
 
 export function cinderAim(g,u,v,hidden,motion,draw,from=motion?.origin??flameOrigin(g,u,1)){
-  const {distance,width,front,radius}=cinderPath
+  const {distance,width,front}=cinderPath
   const p=draw??{u,x:from.x,y:from.y,v,width,front,left:distance,release:flameRelease(g,u,1)}
-  if(!motion)return cinderContact(g,p,hidden)
+  return motion?sweptCinders(p,motion):cinderContact(g,p,hidden)
+}
+
+function sweptCinders(p,motion){
+  const {v,front}=p
   const hit=flameIntercept(motion,p)
   // A body stepping sideways into the nose can't move the orb back.
-  const d=hit?Math.max(hit.lo,hit.reach-front):distance
+  const d=hit?Math.max(hit.lo,hit.reach-front):p.left
   const origin={x:p.x+v.x*d,y:p.y+v.y*d}
   const start=hit?.at??motion.steps.at(-1).at
   const index=hit?.index??motion.steps.length-1
-  return {origin,v,first:hit?.target,reach:d+front,start,ticks:0,radius,motion,index,slow:draw?.slow??cinderSlow(u)}
+  return {origin,v,first:hit?.target,reach:d+front,start,ticks:0,radius:cinderPath.radius,motion,index,slow:p.slow??cinderSlow(p.u)}
 }
 
-export function cinderFrames(g,c,horizon=Infinity){
+export function cinderFrames(g,c,horizon=Infinity,h){
   const frames=[]
+  let stopped
   for(let i=c.ticks;i<cinderPulses;i++){
     const time=c.start+i*cinderInterval
     if(time>g.time+horizon+1e-8)break
     // The vortex samples its own clock even if the match tick is late.
-    frames.push({at:impactTime(g.time,time-g.time),center:cinderPoint(c,time),radius:c.radius,
-      direct:i===0?c.first:null})
+    const at=impactTime(g.time,time-g.time)
+    const f={at,center:cinderPoint(c,time),radius:c.radius,direct:i===0?c.first:null}
+    // A direct stun interrupts the dash at contact. Splash only slows
+    // the next walk, so the second slash still changes later pulses.
+    if(h?.tempestDash){
+      f.point=stopped??projectilePoint(g,h,at)
+      if(f.direct===h&&inCinders(f,f.point)&&!(h.indomitable>at||h.shroud>at||h.invulnerable>at||h.untargetableUntil>at))
+        stopped=f.point
+    }
+    frames.push(f)
   }
   return frames
 }
@@ -48,7 +66,7 @@ export const inCinders=(f,h)=>dist(f.center,h)<=f.radius
 
 // Follow a visible stride from detonation onward. A successful direct
 // hit holds the runner in the vortex. Splash only slows their next steps.
-// Threat checks omit the zone to evaluate staying in the current spot.
+// Defensive frames carry a dash point where control allows it.
 export function cinderHits(frames,h,zone){
   const path=zone?.motion?.paths.find(p=>p.e===h)
   const track=path?.track
@@ -65,7 +83,7 @@ export function cinderHits(frames,h,zone){
       if(dt>0)travel(point,dir,dt*(t<slow?slowed:track.speed))
       t=advanceTime(t,1/tickRate)
     }
-    if(!inCinders(f,point)||h.untargetableUntil>f.at||h.invulnerable>f.at)continue
+    if(!inCinders(f,f.point??point)||h.untargetableUntil>f.at||h.invulnerable>f.at)continue
     times?.push(f.at)
     if(shroud>f.at){shroud=0;continue}
     if(!first){

@@ -104,6 +104,13 @@ export function updateEarth(u,t){
   }
 }
 
+export function gainSpinStack(spin){
+  spin.count++
+  if(spin.count>wuyanActions.spin.stacks)return false
+  spin.speed+=.05
+  return true
+}
+
 export function advanceHammer(g,u,dt){
   const t=g.time,dash=u.hammerDash,quake=u.quake,spin=u.hurricane
   if(dash){
@@ -127,10 +134,8 @@ export function advanceHammer(g,u,dt){
   }
   // Spell3 turns once every twelve frames at 30 fps.
   while(spin&&spin.count<spinPulses&&t+1e-8>=hammerPulseAt(spin,spin.count)){
-    spin.count++
-    if(spin.count<=wuyanActions.spin.stacks){
+    if(gainSpinStack(spin)){
       const shield=spinShield(u)
-      spin.speed+=.05
       u.spinBarrier=(u.spinBarrier||0)+shield
       u.shield+=shield
     }

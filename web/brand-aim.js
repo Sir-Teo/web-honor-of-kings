@@ -4,6 +4,7 @@ import {shape} from './aim.js'
 import {advanceBlade,bladeFrame,brandShot,tempestPoint,brandPoint} from './kaizer.js'
 import {armorDuration,brandBoxes,brandDistance,brandSpeed,brandRelease} from './kaizer-motion.js'
 import {skillCooldown} from './skill-cooldown.js'
+import {targetable} from './targeting.js'
 import {castOrigin,skillDelay} from './skill-buffer.js'
 import {projectileStride,sweepFrames,walkPending} from './stride.js'
 import {singleStep,steeringInput,walkStep} from './ground-steering.js'
@@ -56,6 +57,26 @@ function follow(g,caster,at){
   const stats=caster.summoning>g.time&&caster.summoning<=at?
     Object.assign(Object.create(caster),{armorUntil:caster.summoning+armorDuration}):caster
   walkGround(caster,move,walkStep(g,stats,move,at,dt))
+}
+
+// Before a cast or a late Tempest cut, use the last completed walk.
+// A preceding empowered dash can finish between ticks. Reuse Brand's
+// movement, armor-change and flick rules on a private caster.
+export function tempestPose(g,u,at,dash){
+  if(dash&&dash.end>=at-1e-8)return tempestPoint(dash,at)
+  const origin=dash?.to??u
+  if(u!==g.player||!steeringInput(g)||g.input.attack||u.recall||u.fearUntil>g.time)return origin
+  const caster=Object.assign(Object.create(u),{x:origin.x,y:origin.y,tempestDash:null,jumps:[]})
+  if(dash)caster.walkFrom=dash.end
+  // A connecting empowered strike removes the rested movement bonus
+  // before the remaining silence lets Kaizer walk into the cast.
+  const shot=dash?.shot
+  if(shot&&!shot.done&&targetable(shot.v,dash.end,shot.life)&&!g.concealed(shot.v,u.team)&&
+    dist(shot.v,origin)<=shot.reach&&!(shot.v.invulnerable>dash.end))caster.combatUntil=dash.end+5
+  const first=dash?Math.max(1,Math.ceil((dash.end-g.time)*tickRate-1e-8)):1
+  const end=Math.round((at-g.time)*tickRate)
+  for(let n=first;n<end;n++)follow(g,caster,advanceTime(g.time,n*dt))
+  return caster.x===origin.x&&caster.y===origin.y?origin:{x:caster.x,y:caster.y}
 }
 
 // A return can start partway through a tick. Preserve its exact expiry

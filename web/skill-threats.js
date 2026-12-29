@@ -284,8 +284,8 @@ export function skillThreats(g,h,add,groundAt){
   // when the original interceptor is a minion or has since moved away.
   if(g.fireballs.length||g.cinders.length){
     const pulses=(c,source=c)=>{
-      for(const f of cinderFrames(g,c,horizon)){
-        if(inCinders(f,h))hit(source,f.at-t,source.power,1,{stun:f.direct===h})
+      for(const f of cinderFrames(g,c,horizon,h)){
+        if(inCinders(f,f.point??h))hit(source,f.at-t,source.power,1,{stun:f.direct===h})
       }
     }
     for(const p of g.fireballs){

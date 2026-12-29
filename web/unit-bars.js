@@ -99,7 +99,10 @@ function sidePlate(b,plate,w,h,blocked,drift,lift=0){
   // With the obstacles reflected vertically, the first slot is
   // the closest clear row at or above the original anchor.
   const slot=lift?fit({...safe,top:Math.max(-h+3,-b.y-below),bottom:-Math.max(3,b.y-above-lift)}):
-    fit(safe)||fit({...safe,top:Math.max(3,safe.top-height)})
+    fit(safe)||fit({...safe,top:Math.max(3,safe.top-height)})||
+    // An effect badge can leave the compact frame a few pixels short
+    // of the row beside the signal buttons. Stay above the tower base.
+    (plate!==b&&safe.bottom<b.baseY-6&&fit({...safe,bottom:Math.min(h-3,b.baseY-6)}))
   if(!slot)return false
   const x=slot.left+left
   const guard=flip?[-plate.guard[0],plate.guard[1],plate.guard[2]]:plate.guard

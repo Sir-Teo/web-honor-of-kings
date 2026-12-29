@@ -324,6 +324,24 @@ test('side towers fit the APK shield between team reports, signals and the scree
   }
 })
 
+test('a narrow tower strip clears the active effect and the entire signal column',()=>{
+  const effects={left:170,right:278,top:100,bottom:132}
+  const signals={left:281.6,right:314,top:54,bottom:162.4}
+  const ally={left:144,right:240,top:160,bottom:184}
+  const core={left:302,right:320,top:124,bottom:141}
+  for(const selection of [false,'Battle_bgHp_Select']){
+    const b=unitBar(game,{kind:'tower',hp:800,max:1200,team:1},308.51,114.72,.374,93,selection)
+    Object.assign(b,{baseY:180.46,core})
+    fitTowerBar(game,b,320,568,[effects,signals],[ally])
+    placeUnitBars([b],[],320,568)
+    const a=b.bounds
+    assert.ok(a.right<=signals.left-3&&a.left>=3)
+    assert.ok(a.top>=effects.bottom+3&&a.bottom<=ally.top-3)
+    assert.equal(b.guard[0],-145)
+    assert.equal(!!b.highlight,!!selection)
+  }
+})
+
 test('only a tower still projecting into view can bring a side plate and its timers back onscreen',()=>{
   for(const x of [391,420]){
     const b=measure(x,201,{kind:'tower'})

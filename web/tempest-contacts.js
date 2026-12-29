@@ -1,3 +1,4 @@
+import {tempestPose} from './brand-aim.js'
 import {tempestBox,tempestPoint,isolatedMultiplier} from './kaizer.js'
 import {tempestCuts,tempestRecovery} from './kaizer-motion.js'
 import {advanceTime,tickRate} from './match-clock.js'
@@ -18,7 +19,8 @@ function tempestStop(g,u,dash,until,viewer,hidden){
     const {at,center}=launch
     const before=at<=dash.start
     let point
-    if(before)point=u.tempestDash?tempestPoint(u.tempestDash,at):dash.from
+    if(before)point=u===g.player?tempestPose(g,u,at,u.tempestDash):
+      u.tempestDash?tempestPoint(u.tempestDash,at):dash.from
     else point=g.time>=dash.end?u:tempestPoint(dash,at)
     if(Math.hypot(point.x-center.x,point.y-center.y)<=arenaRadius+1e-8)
       stop={...launch,point,before}
@@ -28,14 +30,14 @@ function tempestStop(g,u,dash,until,viewer,hidden){
 
 // The queue opens each box at its authored pose. Subsequent scans
 // follow the caster, even through the last two ticks after recovery.
-function frames(t,{dash,cut,v},u,h,stop){
+function frames(t,{dash,cut,v},u,h,stop,tail){
   const result=[],start=dash.start,motion=u?u.tempestDash:dash
   const first=Math.max(1,Math.ceil((start+cut.at-t)*tickRate-1e-8))
   for(let n=first;;n++){
     const at=advanceTime(t,n/tickRate)
     if(at+1e-8>=start+cut.until||u?.stun>at||stop&&at>=stop.at)break
     if(h?.immune>at)continue
-    const point=motion?tempestPoint(motion,at):u
+    const point=tail&&at>dash.end?tail(at):motion?tempestPoint(motion,at):u
     const origin=n===first&&t+1e-8<start+cut.at?tempestPoint(dash,start+cut.at):point
     result.push({at,n,point,...tempestBox(cut,origin,v)})
   }
@@ -79,7 +81,10 @@ export function tempestPlan(g,start,u,v,path,hidden){
   const armored=u.armorUntil>start||u.summoning>now&&u.summoning<=start
   const form=tempestCuts[Number(armored)]
   const stop=tempestStop(g,u,dash,start+form.at(-1).until-1e-8,u.team,hidden)
-  const cuts=form.map(cut=>frames(now,{dash,cut,v},null,null,stop))
+  // Recovery ends at 600 ms. The final 100 ms of scans can still
+  // catch a target on the first step out of the dash.
+  const tail=u===g.player?at=>tempestPose(g,u,at,dash):undefined
+  const cuts=form.map(cut=>frames(now,{dash,cut,v},null,null,stop,tail))
   return {dash,armored,cuts,stop}
 }
 

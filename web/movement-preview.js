@@ -1,3 +1,5 @@
+import {tempestCast} from './tempest-aim.js'
+import {tempestPoint} from './kaizer-motion.js'
 import {advancePlan} from './advance-aim.js'
 import {castOrigin} from './skill-buffer.js'
 import {ramPreview,tremorPreview} from './lian-po-release.js'
@@ -96,6 +98,15 @@ export function skillPath(g,leap){
     if(plan.ticks&&u.sweepDash&&castOrigin(u,2,g.time)===u.sweepDash.to)
       steps.unshift(...sample(plan.ticks/tickRate,t=>sweepPoint(u.sweepDash,g.time+t)))
     return {end:plan.goal,steps}
+  }
+  if(u.hero.id===193&&(preview?shape===skillShape(u.hero,1):input.bufferedSkill?.i===1)){
+    const plan=tempestCast(g)
+    if(!plan)return
+    const {dash,stop}=plan
+    const end=stop?.point??dash.to
+    const steps=sample((stop?.at??dash.end)-dash.start,t=>tempestPoint(dash,dash.start+t))
+    if(dash.from!==u&&!stop?.before)steps.unshift(dash.from)
+    return {end,steps}
   }
   if(u.hero.id===167&&(preview?shape===skillShape(u.hero,1):input.bufferedSkill?.i===1)){
     const plan=advancePlan(g)

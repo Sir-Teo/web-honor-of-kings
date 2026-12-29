@@ -1764,7 +1764,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const label=mode==='hero'?'Attack heroes only':'Attack'
     basic.setAttribute('aria-label',attackForm?label+' · '+attackForm:label)
   }
-  function updateAttackForm(){
+  function updateAttackForm(hits){
     let name='',index=0
     switch(pick.id){
       case 166:if(p.charge>g.time)name='Valiant Charge';break
@@ -1780,7 +1780,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       case 112:if(barrageReady(p,g.time))name='Suppressive Fire';break
       case 152:if(iciclesReady(p))name='Three icicles';break
       case 169:{
-        const triple=bowStacks(p,g.time)===3,volley=p.multi>g.time
+        const triple=hits===3,volley=p.multi>g.time
         if(triple)name=volley?'Triple Shot and Arrow Volley':'Triple Shot'
         else if(volley)name='Arrow Volley'
         break
@@ -2768,6 +2768,15 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       !recapOpen()&&(roamHover&&desktop()||taps.holding(roam)))
     const mouse=desktop()
     showOpening(mouse)
+    // A hit can open or close the effects row. Reserve its new footprint
+    // before drawing bars, even on the frame that awards the last hit.
+    const hits=pick.id===169?bowStacks(p,g.time):p.hits
+    const attackChanged=updateAttackForm(hits)||shownHits!==hits
+    shownHits=hits
+    if(attackChanged){
+      updateStatuses(touchPrompt())
+      view.invalidateHud()
+    }
     const {healing,healingAim,smiteAim,smiteIdle,afterCaption,timing,finish:finisherGuide,shotHint,attackHint,echoHint,noteHint,brandHint,strikeGuide,dashHint,moonHint,starHint,blastButton,blastHint,magmaHint,tremorHint,tremorFlash,whirlHint,whirlFlash,leapHint,vaultHint,heartHint,searchHint,nextSearch,pursuit:walkPlan,flashGuide,pitHint}=view.render(undefined,previews=>updateAttackHints(steps,acc,previews))
     describeApproach(walkPlan)
     for(let i=0;i<skills.length;i++){
@@ -2824,8 +2833,6 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const due=p.hp?nextBasicAt(p):0
     attackRing(due-g.time,due-p.attackAt)
     updateAttackTiming(timing)
-    const attackChanged=updateAttackForm()||shownHits!==p.hits
-    shownHits=p.hits
     stopRoute.update(mouse)
     updateSkills(acc,queued,mouse)
     if(basic.dataset.swingHint!==attackHint){
@@ -2954,7 +2961,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(now>=nextHud||effectsChanged||attackChanged||chargeTick!==lastChargeTick||approaching!==lastApproach||promptChanged){
       lastChargeTick=chargeTick
       lastApproach=approaching
-      updateStatuses(prompt)
+      if(!attackChanged||effectsChanged||promptChanged)updateStatuses(prompt)
     }
     const second=matchSecond(g.time)
     // A change of aim or vision must retire the old forecast in the

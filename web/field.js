@@ -2995,7 +2995,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const {origin,to,dash}=sweepAim.plan
       drawAim(ctx,screen(origin),s,aspect,{...cloudShape(dash.length),landing:to},dash.v,origin)
     }
-    if(tempest)drawTempest(ctx,screen,s,aspect,tempest,drawAim)
+    if(tempest){
+      if(tempest.dash.from!==player)ring(...screen(tempest.dash.from),s*.65,'#9defff',2)
+      drawTempest(ctx,screen,s,aspect,tempest,drawAim)
+    }
     if(echo)drawEchoGuide(ctx,screen,ring,s,aspect,echo)
     const groundAim=aim&&!impact&&!game.input.cancel&&!game.input.castError&&
       (spec?.kind==='area'||spec===airSupport)&&!game.input.dashPath&&!game.input.collision

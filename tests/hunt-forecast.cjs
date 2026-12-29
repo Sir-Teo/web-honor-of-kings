@@ -8,6 +8,7 @@ const star=process.env.STAR==='1'
 const cloud=process.env.CLOUD==='1'
 const moon=process.env.MOON==='1'
 const punch=process.env.PUNCH==='1'
+const hammer=process.env.HAMMER==='1'
 const mech=process.env.MECH==='1'
 const warrior=process.env.WARRIOR==='1'
 const swing=process.env.SWING==='1'
@@ -48,6 +49,7 @@ async function check(browser,width,height,canvas){
       const response=await route.fetch()
       const teams=[[167,judgment?537:note?184:time?118:qiao?106:angela?142:thunder?537:daji?109:169,174,110,112],[time?109:118,152,153,105,angela?109:142]]
       if(wildfire||roar||moon||cloud||star)teams[0][1]=538
+      if(hammer)teams[0][1]=117
       if(mech)teams[0][1]=114
       if(warrior||swing)teams[0][1]=193
       if(punch)teams[0][1]=537
@@ -111,7 +113,7 @@ async function check(browser,width,height,canvas){
           timers.push({x,y,w:this.measureText(text).width})
         if(this.canvas.id==='overlay'&&/HP to Smite|Close in for Smite|Hunter → Smite|Hunter KO|(?:Swing|Punch|Wildfire|Spin|Sweep|Spear burn|Moonslash|Cloudchaser|Starburn(?: stab| return)?) (?:→|KO)|(?:Shark Cannon|Sun Arrow|Volley|Burst|Beam|Judgment|Earworm(?: bounce| repeat)?|Time Bomb|Bomb burst|Time Lapse|Lapse burst|Fan(?: return)?|Breeze|Meteor|Fireballs) (?:→|KO)|Cinders (?:→|KO)|Wish (?:→|KO)|Echo (?:→|KO)|Afterglow|Sling|(?:Split|Shadow|Strike) (?:→|KO)|Soul Impact →|Strike a Pose →|Heartbreaker (?:→|KO)|Oak Bolt|Feathers →|Strafe →|Smite now|Bond ends/.test(text))
           labels.push({x,y,text,w:this.measureText(text).width+10})
-        if(this.canvas.id==='overlay'&&/^(?:Armor (?:blast|burn)|Mech spin|Slam|Robo Smash) (?:→|KO)/.test(text))
+        if(this.canvas.id==='overlay'&&/^(?:Armor (?:blast|burn)|Mech spin|Slam|Robo Smash|Shock and Awe|Hurricane(?: edge)?) (?:→|KO)/.test(text))
           labels.push({x,y,text,w:this.measureText(text).width+10})
         return fill.call(this,text,x,y,...a)
       }
@@ -333,6 +335,30 @@ async function check(browser,width,height,canvas){
       await page.waitForFunction(()=>!v.hp&&!labels.length&&u.commonReady>g.time)
       assert.deepEqual(errors,[])
       console.log(width,height,canvas?'Canvas':'WebGL',spin?'Spin':'Sweep','burn and Smite secured')
+      return
+    }
+    if(hammer){
+      const edge=width===740
+      await page.evaluate(edge=>{
+        const a=Object.assign(g.heroes[1],v.spawn,{x:v.x+(edge?3.25:2.5),ranks:[1,1,1]})
+        Object.assign(v,v.spawn,{aggro:null,hp:edge?1900:2050,moving:false})
+        if(!g.cast(a,edge?2:1,{x:-1,y:0}))throw Error('Wuyan')
+      },edge)
+      const label=edge?'Hurricane edge':'Shock and Awe'
+      await down()
+      await cue(label+' → Smite · '+(edge?'0.4s':'0.8s'))
+      assert.equal(await page.evaluate(()=>incoming.length),1)
+      await page.evaluate(n=>step(n),edge?11:21)
+      await cue(label+' → Smite · 0.03s')
+      assert.equal(await page.evaluate(()=>v.hp),edge?1900:2050)
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/hammer-smite-'+width+'.png'})
+      await page.evaluate(()=>step(1))
+      await cue('Smite now',false)
+      assert.ok(await page.evaluate(()=>v.hp>0&&v.hp<=1600&&!incoming.length))
+      await up()
+      await page.waitForFunction(()=>!v.hp&&!labels.length&&u.commonReady>g.time)
+      assert.deepEqual(errors,[])
+      console.log(width,height,canvas?'Canvas':'WebGL',label,'and Smite secured')
       return
     }
     if(mech){
@@ -1104,7 +1130,7 @@ async function check(browser,width,height,canvas){
 ;(async()=>{
   const browser=await launch()
   try{
-    if(wildfire||roar||star||cloud||moon||strike||split||swing||punch||warrior||mech){
+    if(wildfire||roar||star||cloud||moon||strike||split||swing||punch||warrior||mech||hammer){
       for(const [w,h] of [[320,568],[740,320]])await check(browser,w,h,process.env.WEBGL!=='1')
       return
     }

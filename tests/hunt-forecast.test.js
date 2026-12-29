@@ -3690,3 +3690,70 @@ test('Liu Shan never spends an uncertain slam roll or reveals retired and opposi
   assert.equal(cue().reason,'Slam → Smite')
   assert.equal(v.hp,1850)
 })
+
+function hammerCamp(i,d){
+  const state=scene(),{g,u,v}=state
+  const a=Object.assign(g.makeHero(heroes.find(h=>h.id===117),u.team,1),v.spawn,
+    {x:v.x-d,ranks:[1,1,1]})
+  g.heroes.push(a)
+  g.units.push(a)
+  Object.assign(v,{aggro:null,hp:i===2?1900:2050})
+  u.x=v.x-4
+  assert.ok(g.cast(a,i,{x:1,y:0}))
+  return {...state,a}
+}
+
+test('Wuyan opens Smite with Shock and Awe, an edge hit or two interior Hurricane pulses',()=>{
+  for(const [i,d,n,name] of [[1,2.5,22,'Shock and Awe'],[1,6.5,22,'Shock and Awe'],
+    [2,2,24,'Hurricane'],[2,3.25,12,'Hurricane edge'],[2,6.75,12,'Hurricane edge']]){
+    const {g,u,a,v,step,cue}=hammerCamp(i,d)
+    if(d===6.75)assert.ok(g.cast(a,0,{x:1,y:0}))
+    const state=()=>[g.seed,v.hp,v.stoneUntil,v.aggro,a.x,a.y,a.hurricane?.count,a.hurricane?.speed]
+    const before=state(),hint=cue()
+    assert.equal(hint.at,advanceTime(g.time,n/30))
+    assert.equal(hint.reason,name+' → Smite')
+    assert.ok(huntContacts(g,u,v,g.time+2).every(h=>h.conditional))
+    assert.deepEqual(state(),before)
+    step(n-1)
+    assert.equal(cue().text,name+' → Smite · 0.03s')
+    step()
+    assert.equal(v.hp,hint.remaining)
+    assert.equal(cue().text,'Smite now')
+  }
+})
+
+test('Wuyan drops interrupted dashes, stale quakes and exhausted spins from Smite',()=>{
+  const stopped=hammerCamp(2,6.75)
+  assert.ok(stopped.g.cast(stopped.a,0,{x:1,y:0}))
+  stopped.a.stun=stopped.g.time+1
+  assert.equal(stopped.cue().text,'300 HP to Smite')
+  stopped.step(12)
+  assert.equal(stopped.v.hp,1900)
+  const quake=hammerCamp(1,2.5)
+  quake.a.life++
+  assert.equal(quake.cue().text,'450 HP to Smite')
+  const {g,u,a,v,cue,step}=hammerCamp(2,2)
+  v.hp=v.max
+  step(95)
+  v.hp=1650
+  assert.equal(cue().text,'Hurricane → Smite · 0.03s')
+  step()
+  assert.equal(a.hurricane,null)
+  assert.deepEqual(huntContacts(g,u,v,g.time+2),[])
+})
+
+test('Wuyan can steer into or away from the next Hurricane pulse with Smite held',()=>{
+  for(const leave of [false,true]){
+    const {g,u,v,step,cue}=scene(117)
+    delete g.playerActions
+    Object.assign(v,{aggro:null,hp:1650})
+    Object.assign(u,{x:v.x-3.5,ranks:[1,1,1]})
+    assert.ok(g.cast(u,2))
+    step(9)
+    g.input.move.x=leave?-1:1
+    const hint=cue()
+    assert.equal(hint.reason,leave?undefined:'Hurricane edge → Smite')
+    step(3)
+    assert.equal(v.hp,leave?1650:hint.remaining)
+  }
+})

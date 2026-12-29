@@ -240,6 +240,8 @@ With **Last-hit, tower, camp and sharing hints** on, a finish or countdown can a
 
 **Hunter → Smite**, **Crimson → Smite** and **Shot → Smite** count down to the first hit expected to bring the target within finishing range. **KO** means the indicated damage could finish the monster without Smite. **Bond ends** marks a lethal opening when Primal Bond expires. Hits on the same tick resolve together before you can cast.
 
+Wuyan’s **Shock and Awe → Smite** checks where the monster will be when the hammer lands. **Hurricane → Smite** counts the turns needed to reach finishing range. **Hurricane edge → Smite** includes the extra damage at the rim. The browser estimates that the bonus starts at 3 map units, within a reach of 3.5.
+
 Liu Shan’s **Robo Smash → Smite** and **Slam → Smite** count down to the hit that should put the monster in finishing range. **Mech spin → Smite** may point to a later pulse. If the monster still has too much HP after the first pulse, hold until **Smite now** appears.
 
 **Armor blast → Smite** marks the moment Kaizer’s transformation should bring a monster into range. **Armor burn → Smite** points to a later pulse. The guide checks the distance between Kaizer and the monster at each hit, including both steps of Blade Tempest. Wait for **Smite now** before releasing.

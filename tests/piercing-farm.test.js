@@ -3452,3 +3452,63 @@ test('Liu Shan resolves his own slam before the spin on a tied contact',()=>{
   assert.equal(m.hp,0)
   assert.ok(g.fx.some(f=>f.lastHit))
 })
+
+function hammerLane(i,d){
+  const state=scene(117,169,5,d),{g,a,other}=state
+  a.ranks=[1,1,1]
+  Object.assign(other,{x:46,y:54})
+  assert.ok(g.cast(a,i,forwardCast))
+  return state
+}
+
+test('Wuyan redirects Last Hit through a fixed quake, a spinning hammer and a committed dash',()=>{
+  for(const [i,d] of [[1,2.5],[1,6.5],[2,2],[2,3.4],[2,6.75]]){
+    const {g,u,a,m,other,step,forecast}=hammerLane(i,d)
+    if(d===6.75)assert.ok(g.cast(a,0,forwardCast))
+    step(i===1?17:7)
+    if(i===1)Object.assign(a,{x:46,y:49,stun:g.time+1})
+    const state=()=>[m.hp,m.stoneUntil,a.x,a.y,a.shield,a.hurricane?.speed,a.hurricane?.count,g.seed]
+    const before=state()
+    assert.ok(forecast().hp<=0)
+    assert.equal(lastHitHint(g,m),false)
+    const {unit,gold}=lastHitGuide(g)
+    assert.equal(unit,other)
+    assert.equal(lanePlan(g,u,m).target,other)
+    assert.equal(g.auxiliaryTarget('minion'),other)
+    assert.deepEqual(state(),before)
+    g.attack(u,other)
+    step(4)
+    assert.equal(m.hp,36)
+    step()
+    assert.equal(m.hp,0)
+    step(12)
+    assert.deepEqual(g.fx.filter(f=>f.lastHit).map(f=>f.text),['+'+gold+'g'])
+  }
+})
+
+test('Wuyan uses the inner Shock and Awe bonus and the outer Hurricane bonus at contact',()=>{
+  for(const [i,d,k] of [[1,4,1.5],[1,4.001,1],[1,6.501,0],[2,3,1],[2,3.001,1.5],[2,3.5,1.5],[2,3.501,0]]){
+    const {g,u,a,m,step}=hammerLane(i,d)
+    m.hp=m.max
+    const n=i===1?22:12
+    const base=(a.quake??a.hurricane).power
+    const forecast=laneSpellContacts(g,u.team,n).get(m)??[]
+    assert.deepEqual(forecast.map(h=>[h.tick,h.power]),k?[[n,base*k]]:[])
+    step(n)
+    assert.equal(m.hp<m.max,!!k)
+  }
+})
+
+test('Wuyan never spends a random petrification roll to predict subsequent moving targets',()=>{
+  for(const protectedTarget of [false,true]){
+    const {g,u,m,step}=hammerLane(2,0)
+    step(11)
+    Object.assign(m,{y:m.y+1.5,speed:3.5,hp:m.max,stoneUntil:protectedTarget?5:0})
+    Object.assign(g.add(0,'minion',{x:m.x,y:m.y+4},4000,0,1),{lane:u.lane,speed:0})
+    let rolls=0
+    g.sample=()=>{rolls++;return false}
+    const hits=laneSpellContacts(g,u.team,13).get(m)
+    assert.deepEqual(hits.map(h=>h.tick),protectedTarget?[1,13]:[1])
+    assert.equal(rolls,0)
+  }
+})

@@ -85,14 +85,14 @@ export function cinderDanger(g,h,dt){
     if(effect.u.team===h.team||effect.u.retired||!inSight(g,effect,h.team,h))return
     if(dt!=null&&!(effect.first===h&&t-effect.start>=reactionTime(g,h))&&!reacted(g,h,effect,dt))return
     const zone=shot?cinderContact(g,shot,e=>g.concealed(e,h.team)):effect
-    const frames=cinderFrames(g,zone),hits=cinderHits(frames,h)
+    const frames=cinderFrames(g,zone,Infinity,h),hits=cinderHits(frames,h)
     if(!hits||h.recall&&h.recall<hits.first.at-1e-8)return
     if(!danger||hits.first.at<danger.first.at)danger={...hits,shot,zone,frames}
   }
   for(const p of g.fireballs)if(p.slot&&p.launched)check(p,p)
   for(const c of g.cinders)check(c)
   if(!danger)return
-  if(!(h.stun>t||h.beam>t||h.teleport||h.hammerDash||h.mechJump))
+  if(!(h.tempestDash||h.stun>t||h.beam>t||h.teleport||h.hammerDash||h.mechJump))
     danger.exit=cinderExit(g,h,danger,dt==null)
   return danger
 }

@@ -1,6 +1,6 @@
 import {shape} from './aim.js'
 import {advanceHit,vaultStrike} from './wukong.js'
-import {advanceRelease,dashGuide,queuedHeading,tapAdvance} from './dash.js'
+import {dashRelease,dashGuide,queuedHeading,tapAdvance} from './dash.js'
 import {impactCountdown} from './match-clock.js'
 import {skillDelay} from './skill-buffer.js'
 import {projectSequence} from './team-aid.js'
@@ -23,7 +23,7 @@ export function advancePlan(g){
   }
   const q=i.bufferedSkill
   if(q?.i!==1)return
-  const frame=advanceRelease(g)
+  const frame=dashRelease(g)
   if(frame.start>q.until+1e-8)return
   const aim=queuedHeading(g,q,frame.origin,frame.point)
   if(!aim)return

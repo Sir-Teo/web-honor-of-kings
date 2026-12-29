@@ -1,3 +1,4 @@
+import {dashRelease,dashGuide,queuedHeading} from './dash.js'
 import {shape} from './aim.js'
 import {tempestPlan} from './tempest-contacts.js'
 import {tempestSteps} from './kaizer-motion.js'
@@ -49,9 +50,9 @@ function forecast(g,b,hit){
   }else if(hit.stun&&!event.controlImmune&&!event.cleansed)b.launch=hit.at
 }
 
-function readout(g,contacts){
+function readout(g,contacts,target){
   const heroes=[...contacts.values()].filter(b=>b.target.hero)
-  const primary=contacts.get(g.input.castTarget)
+  const primary=contacts.get(target)
   const focus=primary??heroes.find(b=>b.count)??contacts.values().next().value
   if(!focus)return {hint:'No slash target',description:'No slash target'}
   const others=heroes.filter(b=>b!==focus&&b.count).length
@@ -64,15 +65,32 @@ function readout(g,contacts){
   return {hint,description:details?hint+' · '+details:hint}
 }
 
-export function tempestAim(g,hidden){
-  const {player:u,input:i,time:t}=g,v=i.preview
-  if(u.hero.id!==193||!v||i.shape!==shape(u.hero,1)||!i.dashPath||i.cancel||i.castError||
+export function tempestCast(g,hidden){
+  const {player:u,input:i,time:t}=g
+  const q=!i.preview&&i.bufferedSkill?.i===1&&i.bufferedSkill
+  if(u.hero.id!==193||!q&&(!i.preview||i.shape!==shape(u.hero,1)||!i.dashPath)||i.cancel||i.castError||
     !u.hp||g.replay||g.botPlayer||g.winner!=null||u.teleport||u.moonUntil>t||
     !u.ranks[1]||u.mana<u.hero.cost[1]||u.cd[1]>t)return
   const delay=skillDelay(g,1)
   if(delay&&(!delay.queue||!delay.ticks))return
   const start=advanceTime(t,(delay?.ticks??0)/tickRate)
-  const plan=tempestPlan(g,start,u,v,i.dashPath,hidden)
+  let path=i.dashPath,dir=i.preview,target=i.castTarget
+  if(q){
+    if(start>q.until+1e-8)return
+    const frame=dashRelease(g)
+    const aim=queuedHeading(g,q,frame.origin,frame.point)
+    if(!aim)return
+    target=aim.target
+    dir=aim.dir
+    path=dashGuide(g,u,1,dir,true)
+  }
+  return {...tempestPlan(g,start,u,dir,path,hidden),target}
+}
+
+export function tempestAim(g,hidden){
+  const plan=tempestCast(g,hidden)
+  if(!plan)return
+  const {player:u}=g
   const bonus=(u.bonus?.attack||0)+(plan.armored?armorBonus(u):0)
   const base=tempestDamage(u.ranks[1]-1,bonus)
   const steps=plan.cuts.flat(),bodies=[],contacts=new Map(),trails=[],dodges=[]
@@ -129,7 +147,7 @@ export function tempestAim(g,hidden){
     b.label=count?(b.landing?'Landing · ':'')+name+' · '+outcome:b.blocked
     b.color=protection==='KO'?'#ffab98':!count||protection?'#b5d9ec':b.launch?'#ffda72':'#9ffff7'
   }
-  const text=readout(g,contacts)
+  const text=readout(g,contacts,plan.target)
   for(const target of dodges){
     const dodge=target.hero.name+' dodges'
     if(!contacts.size)text.hint=text.description=dodge

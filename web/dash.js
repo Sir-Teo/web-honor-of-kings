@@ -1,3 +1,4 @@
+import {tempestPose} from './brand-aim.js'
 import {tempestPathWarning} from './tempest-contacts.js'
 import {coversStrike} from './strike-shapes.js'
 import {projectilePoint,tempestPath} from './kaizer.js'
@@ -51,12 +52,13 @@ export function queuedHeading(g,q,origin,project){
   return {target,dir:length?{x:x/length,y:y/length}:u.face}
 }
 
-// Movement before a queued Advance can carry the entire box clear
-// of a target. An empowered staff dash finishes before walking resumes.
-export function advanceRelease(g,wait=previewWait(g,1)){
+// A queued Furious Advance or Blade Tempest can move its entire
+// box before release. Let a previous empowered dash finish first.
+export function dashRelease(g,wait=previewWait(g,1)){
   const u=g.player,start=advanceTime(g.time,wait)
   let origin=castOrigin(u,1,g.time)??u
-  if(wait&&steeringInput(g)&&!u.leap&&!u.recall&&!(u.fearUntil>g.time)){
+  if(wait&&u.hero.id===193)origin=tempestPose(g,u,start,origin===u?null:u.tempestDash)
+  else if(wait&&steeringInput(g)&&!u.leap&&!u.recall&&!(u.fearUntil>g.time)){
     const resume=origin===u?g.time:u.staffDash.start+staffTravel
     const p=steerBefore(g,u,start,resume,origin)
     if(p.x!==origin.x||p.y!==origin.y)origin=p
@@ -105,7 +107,7 @@ function stopAdvance(g,u,v,start,path){
       if(age>duration+1e-8)break
       let p
       if(age<=0)p=u.staffDash&&f.at<u.staffDash.start+staffTravel?staffPoint(u.staffDash,f.at):
-        advanceRelease(g,f.at-g.time).origin
+        dashRelease(g,f.at-g.time).origin
       else if(path.at&&f.at>=path.at)p=leapPoint(leap,f.at-1/tickRate)
       else p=dashLanding(origin,v,Math.max(0,age-approachDelay)*vaultReach/approachDuration)
       if(u.untargetableUntil>f.at||!coversStrike(f,f.origin,f.v,p))continue
@@ -190,13 +192,13 @@ export function dashGuide(g,u,i,v,manual){
   const straight=distance=>({end:dashLanding(u,v,distance),distance})
   switch(u.hero.id){
     case 193:{
-      const origin=u===g.player?castOrigin(u,i,g.time):undefined
-      const {mid,to}=tempestPath(origin??u,v)
-      return {origin,mid,end:to,distance:tempestDistance}
+      const origin=u===g.player?dashRelease(g).origin:u
+      const {mid,to}=tempestPath(origin,v)
+      return {origin:origin===u?undefined:origin,mid,end:to,distance:tempestDistance}
     }
     case 167:{
       const player=u===g.player
-      const {start,origin}=player?advanceRelease(g):{start:g.time}
+      const {start,origin}=player?dashRelease(g):{start:g.time}
       const path=vaultPath(g,u,v,{start,origin:origin===u?undefined:origin,leadAim:player&&g.settings.leadAim})
       // Hitting a visible unit starts a second jump, not a wall collision.
       if(player)stopAdvance(g,u,v,start,path)

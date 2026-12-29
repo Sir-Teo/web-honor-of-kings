@@ -121,14 +121,14 @@ function movingSpells(g,h,point,consider){
   if(!g.fireballs.length&&!g.cinders.length)return
   // Replace only the player in the collision list, preserving the
   // order of all other blockers. Visibility always uses the real scene.
-  const dest=Object.assign(Object.create(h),{x:point.x,y:point.y,recall:0})
+  const dest=Object.assign(Object.create(h),{x:point.x,y:point.y,recall:0,tempestDash:null})
   const scene=Object.create(g)
   scene.units=g.units.map(e=>e===h?dest:e)
   const hidden=e=>e!==dest&&e!==h&&g.concealed(e,h.team)
   const visible=p=>p.u.team!==h.team&&!p.u.retired&&inSight(g,p,h.team,h)
   const now=[],then=[]
   function vortex(before,after){
-    const a=cinderHits(cinderFrames(g,before),h)
+    const a=cinderHits(cinderFrames(g,before,Infinity,h),h)
     const b=cinderHits(cinderFrames(g,after),dest)
     compare('vortex',b?.stun?'Cinders stun':'In vortex',a?.first.at,b?.first.at)
   }

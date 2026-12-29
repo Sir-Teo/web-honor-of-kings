@@ -5,6 +5,7 @@ import {heroes} from '../web/heroes.js'
 import {shape} from '../web/aim.js'
 import {dashGuide} from '../web/dash.js'
 import {tempestAim} from '../web/tempest-aim.js'
+import {skillPath} from '../web/movement-preview.js'
 import {requestSkill} from '../web/skill-buffer.js'
 import {observeMovement} from '../web/bot-combat.js'
 import {brandAim} from '../web/brand-aim.js'
@@ -281,5 +282,94 @@ test('Practice Guard prevents damage but only a control block preserves the seco
     assert.equal(u.stun>g.time,stopped)
     assert.equal(u.taken,0)
     assert.ok(Math.abs(a.taken-view.contacts.get(a).hpLoss)<1e-6)
+  }
+})
+
+function steer(x,y,wait=12){
+  const setup=scene(),{g,u,a}=setup
+  g.time=20
+  g.settings.dashAim='target'
+  Object.assign(u,{x:46,y:44,ranks:[1,1,1],level:4,silence:g.time+wait/30})
+  Object.assign(a,{x:46+x,y:44+y,hp:10000,max:10000,revealed:50})
+  g.input.move={x:0,y:1}
+  return setup
+}
+
+test('Blade Tempest drags, taps and tower paths share the last walk before the queued cast',()=>{
+  for(const lead of [false,true])for(const tap of [false,true])for(const y of [2.4,-1.7]){
+    const {g,u,a,plan,hidden,step}=steer(y>0?5:3,y)
+    g.settings.leadAim=lead
+    const raw=tap?null:east
+    const before=[u.x,u.y,u.armorUntil,a.hp,g.seed]
+    const held=plan(raw),hit=held.contacts.get(a)
+    if(!tap)assert.equal(hit?.count??0,y>0?2:0)
+    assert.ok(held.dash.from.y>45.25)
+    assert.deepEqual(skillPath(g).end,held.dash.to)
+    assert.deepEqual([u.x,u.y,u.armorUntil,a.hp,g.seed],before)
+    assert.ok(requestSkill(g,1,raw))
+    g.input.preview=g.input.shape=g.input.dashPath=null
+    step(6)
+    const queued=tempestAim(g,hidden)
+    assert.deepEqual(skillPath(g).end,queued.dash.to)
+    assert.deepEqual(queued.dash.to,held.dash.to)
+    step(6)
+    assert.deepEqual(u.tempestDash.from,held.dash.from)
+    assert.deepEqual(u.tempestDash.to,held.dash.to)
+    const times=[]
+    for(let i=13;i<35;i++){
+      const hp=a.hp
+      step()
+      if(hp!==a.hp)times.push(i)
+    }
+    assert.deepEqual(times,hit?.hits.map(h=>Math.round((h.at-20)*30))??[])
+    assert.ok(Math.abs(a.max-a.hp-(hit?.hpLoss??0))<1e-6)
+  }
+})
+
+test('only a held step after recovery can reach the last scan of the launch box',()=>{
+  for(const x of [6.1,6.58])for(const flick of [false,true]){
+    const {g,a,u,plan,step}=steer(x,x===6.1?1.58:0,0)
+    if(x>6.5)g.input.move=east
+    if(flick){
+      g.input.flick=g.input.move
+      g.input.move={x:0,y:0}
+    }
+    const view=plan(),launch=view.contacts.get(a)?.launch
+    assert.equal(launch,flick?undefined:advanceTime(g.time,20/30))
+    assert.ok(g.cast(u,1,east))
+    if(flick){g.input.move=g.input.flick;delete g.input.flick}
+    step(1)
+    if(flick)g.input.move={x:0,y:0}
+    step(18)
+    assert.equal(a.hp,a.max)
+    step(1)
+    assert.equal(a.hp<a.max,!flick)
+  }
+})
+
+test('silence can outlast an empowered strike, an armor change or a movement flick',()=>{
+  for(const mode of ['strike','summon','expired','flick','stun']){
+    const {g,u,a,plan,step}=steer(5,0)
+    if(mode==='strike'){
+      u.empowered=25
+      g.attack(u,a)
+      assert.ok(u.tempestDash)
+    }
+    if(mode==='summon'){
+      u.summoning=20.2
+      g.later(u,.2,()=>{u.armorUntil=28.2;u.summoning=0})
+    }
+    if(mode==='expired')u.armorUntil=20.2
+    if(mode==='flick'){g.input.flick=g.input.move;g.input.move={x:0,y:0}}
+    if(mode==='stun')u.stun=20.3
+    const held=plan()
+    assert.ok(requestSkill(g,1,east))
+    if(mode==='flick'){g.input.move=g.input.flick;delete g.input.flick}
+    step(1)
+    if(mode==='flick')g.input.move={x:0,y:0}
+    step(11)
+    assert.ok(u.tempestDash.cast)
+    assert.ok(Math.abs(u.tempestDash.from.y-held.dash.from.y)<1e-7,mode+' '+u.tempestDash.from.y+' vs '+held.dash.from.y)
+    assert.equal(held.armored,mode==='summon')
   }
 })

@@ -1,9 +1,11 @@
 const assert=require('node:assert/strict')
 const launch=require('./launch-browser.cjs')
 const sendTouch=require('./send-touch.cjs')
+const skillGesture=require('./skill-gesture.cjs')
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
-async function check(browser,width,height,own=false){
+async function check(browser,width,height,mode=''){
+  const own=mode==='aim',dash=mode==='dash'
   const touch=width<1000,canvas=width<600
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   p.setDefaultTimeout(10000)
@@ -37,8 +39,16 @@ async function check(browser,width,height,own=false){
     }
   },canvas)
   await p.goto(url)
+  if(dash)await p.evaluate(async()=>{
+    const {Match}=await import('./game.js')
+    const tick=Match.prototype.tick
+    Match.prototype.tick=function(...args){
+      window.match=this
+      return tick.apply(this,args)
+    }
+  })
   await press('#solo')
-  const pick=own?'Angela':'Wukong'
+  const pick=own?'Angela':dash?'Kaizer':'Wukong'
   await press('.roster button:has-text("'+pick+'")')
   await press('#practice')
   await press('.opponents [value="'+(own?167:142)+'"]')
@@ -54,7 +64,32 @@ async function check(browser,width,height,own=false){
     await new Promise(requestAnimationFrame)
     return [...guides]
   },n)
-  if(own){
+  if(dash){
+    await press('#resume')
+    await p.evaluate(()=>{
+      const [h,a]=match.heroes
+      match.wave=Infinity
+      match.settings.autoAttack=false
+      Object.assign(h,{x:49,y:52,ranks:[1,1,1],nextShop:Infinity})
+      Object.assign(a,{x:45,y:50,ranks:[1,1,1],nextShop:Infinity,revealed:100})
+      if(!match.cast(a,1,{x:1,y:0}))throw Error('Cinders')
+      window.hp=h.hp
+    })
+    assert.deepEqual(await step(7),[])
+    const {down,move,up}=await skillGesture(p,p.locator('.spell.s1'),touch)
+    await down()
+    await move(0,-44)
+    await up()
+    const crossing=await step(0)
+    assert.ok(crossing.includes('Cinders stun · 0.20s'),crossing.join(', '))
+    assert.ok(!crossing.includes('exit'))
+    await capture('crossing')
+    assert.ok((await step(5)).includes('Cinders stun · 0.03s'))
+    assert.ok(await p.evaluate(()=>match.player.hp===hp&&!!match.player.tempestDash))
+    assert.ok((await step(1)).includes('Vortex · 5 hits'))
+    assert.ok(await p.evaluate(()=>match.player.hp<hp&&match.player.stun>match.time))
+    await capture('stun')
+  }else if(own){
     await press('#resume')
     let release
     if(touch){
@@ -98,6 +133,6 @@ async function check(browser,width,height,own=false){
 ;(async()=>{
   const browser=await launch()
   try{
-    for(const size of [[1280,720],[568,320],[390,844],[844,390,true],[1280,720,true]])await check(browser,...size)
+    for(const size of [[568,320,'dash'],[1280,720],[568,320],[390,844],[844,390,'aim'],[1280,720,'aim']])await check(browser,...size)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

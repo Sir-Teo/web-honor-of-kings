@@ -535,6 +535,8 @@ Arthur’s **Valiant Charge** checks whether the minion will stay close enough f
 
 For Liu Shan’s slam and Dian Wei’s cleave, **Last Hit** checks where the soldier will be when the blow lands. Wukong’s staff and Kaizer’s **Blade Tempest** follow-up also check reach from the landing point. If a queued target gets away, the dash arrow disappears. Tap again to select a closer soldier.
 
+When an allied Wuyan attacks enemy soldiers, **Last Hit** checks the center and rim of **Shock and Awe**. During **Hurricane Hammer**, the helmet follows each turn, including a dash through the wave. If petrification could stop a moving soldier, the guide waits for the outcome before counting another hit on its path.
+
 If an allied Liu Shan is attacking the wave, watch the white strips before tapping **Last Hit**. **Robo Smash** follows Liu Shan until his fists meet. The **Overcharge** slam lands where he aimed at takeoff. A later spin pulse can finish a soldier before your swing, moving the helmet to a surviving target.
 
 Kaizer’s **Needs isolation** means the selected soldier will survive if another enemy shares the sword swing. Wait for the group to split, or change your angle. An allied shot can clear the second soldier in time. The warning follows that soldier as it moves toward or away from the shot. **Stand still to finish** appears if releasing movement will secure the kill. The helmet can choose another soldier before you tap. Once you queue a strike, it keeps your choice and warns if another enemy moves into the swing.
@@ -826,6 +828,8 @@ The **Catch** countdown above Kaizer and on the skill’s accessible description
 
 Hold Kaizer’s **Blade Tempest** to check both cuts. The solid blue outline shows the opening slash. The dashed gold outline shows the second cut, which can launch a hero even if their shield absorbs the damage. Arrows follow both steps around terrain. The small circle marks Kaizer’s landing.
 
+When you queue **Blade Tempest** during a silence, steer with your other thumb. A blue circle marks where the dash will start if you keep moving. The two outlines and the tower warning follow that starting point. You can move again after landing while the second cut can still hit.
+
 Try **Practice → Targets → Line**. Each badge estimates the HP that enemy will lose. A soldier caught in the first cut can reduce the damage to a hero. If that soldier dies, the hero can take the full single-target bonus on the next cut. **Launch in** includes any wait for a queued cast. **Lead moving targets** uses visible movement to estimate who will be in each cut. You still control the dash direction.
 
 Hold **Vaulting Shot** on a hero in range. **Stun in 0.3s** marks first contact. The caption shows how many bolts Consort Yu will fire and the target’s estimated HP after the volley. **No stun** means the target can resist the control and still take damage. **Shroud · No bolts** means the leap would be blocked. A queued cast includes the wait in the timer and uses attack speed at takeoff.
@@ -1037,7 +1041,9 @@ The warning checks your movement before each sweep, even with **Lead moving targ
 
 **Fireballs ×5** means five visible shots from Scorching Barrage would reach you. Each red line leads to a predicted contact. The timer counts down to the first one. The count can drop between hits because the outer fireballs travel farther. Follow the chevrons for a route that avoids at least one hit, even if you cannot dodge all five.
 
-**Cinders stun** counts down to a direct stun. A minion can intercept the orb and take the stun, but the vortex still drifts forward. **Vortex** shows how many more hits would reach you if you stayed put. The solid red circle marks the next pulse and the dashed circle marks the last one. The chevrons account for where the orb will land if you step aside. A brief stun can prevent movement until a later pulse.
+Watch Kaizer when Angela fires **Chaos Cinders**. Either step of **Blade Tempest** can put him in front of the orb. A direct stun can stop his dash. A glancing hit lets him keep going, so check the later pulses before using **Flash**.
+
+**Cinders stun** counts down to a direct stun. A minion can intercept the orb and take the stun, but the vortex still drifts forward. **Vortex** counts the remaining hits if you stay put or finish a dash already in progress. The solid red circle marks the next pulse and the dashed circle marks the last one. The chevrons account for where the orb will land if you step aside. A brief stun can prevent movement until a later pulse.
 
 **Hammer** and **Mech spin** count the pulses left in Wuyan’s and Liu Shan’s spins. **Hammer edge** warns that the next contact would deal 50% extra damage. The rings move with the caster. During Wuyan’s dash, a red circle shows where the next threatening pulse will land. Follow the chevrons to reduce the damage. The guide updates as heroes move and assumes they hold their positions after a dash.
 

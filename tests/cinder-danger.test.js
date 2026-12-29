@@ -2,6 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
+import {flashLanding} from '../web/common.js'
+import {flashThreat} from '../web/flash-danger.js'
 import {cinderAim,cinderFrames,cinderHits} from '../web/cinder-contacts.js'
 import {cinderDanger,evadeCinders} from '../web/cinder-danger.js'
 import {combatAim} from '../web/bot-combat.js'
@@ -239,5 +241,89 @@ test('Standard bots can angle past a blocker while Easy bots aim straight ahead'
     g.difficulty=level
     const v=combatAim(g,u,h,1,7)
     assert.ok(aim(v).first===(level==='Easy'?blocker:h))
+  }
+})
+
+function crossingOrb(x,side,{role='self',follow=false,tick=7}={}){
+  const self=role==='self'||role==='splash'
+  const g=new Match(hero(self?193:167),{autoAttack:false,arcana:{}},null,heroes,null,'Standard',null,hero(142))
+  const [h,a]=g.heroes
+  g.bot=g.defend=()=>{}
+  g.wave=Infinity
+  Object.assign(a,{x:45,y:50,revealed:30,nextShop:Infinity,ranks:[1,1,1]})
+  Object.assign(h,{x:54,y:role==='flash'?54:50,hp:15000,max:15000,common:'flash',nextShop:Infinity})
+  const blade=self?h:g.makeHero(hero(193),h.team,1)
+  if(!self){
+    g.units.push(blade)
+    g.heroes.push(blade)
+  }
+  Object.assign(blade,{x,y:50+side,ranks:[1,1,1],nextShop:Infinity})
+  if(role==='splash')g.add(h.team,'minion',{x:48,y:50},9000,0,0)
+  assert.ok(g.cast(a,1,east))
+  const step=(n=1)=>{while(n-->0)g.tick(1/30)}
+  step(tick)
+  const dir={x:0,y:side>=2?-1:1}
+  if(follow){
+    blade.empowered=g.time+4
+    g.player=blade
+    g.attack(blade,null,dir)
+    g.player=h
+  }else assert.ok(g.cast(blade,1,dir))
+  assert.ok(blade.tempestDash)
+  return {g,h,blade,step}
+}
+
+test('Cinders follows dash interception, direct stun and later drifting pulses without moving the orb',()=>{
+  for(const [x,y,options,first,count,stun] of [
+    [49,0,{},0,0,false],[49,2,{},13,6,true],
+    [49,3,{},15,5,true],[49,2,{tick:11,follow:true},14,6,true],
+    [49,0,{role:'splash'},11,1,false],[49,0,{role:'splash',tick:11},0,0,false],
+    [49,0,{role:'ally'},24,6,true],[49,2,{role:'ally'},0,0,false],
+    [51,2,{role:'ally'},77,2,false],[53,4,{role:'ally',follow:true},21,6,false]
+  ]){
+    const {g,h,blade,step}=crossingOrb(x,y,options)
+    const p=g.fireballs[0],c=g.cinders[0]
+    const state=()=>[g.time,g.seed,p?.x,p?.left,c?.ticks,blade.x,blade.y,blade.tempestDash.end,h.taken]
+    const before=state()
+    const danger=cinderDanger(g,h)
+    const expected=Array.from({length:count},(_,i)=>first+i*15)
+    assert.equal(danger?.count??0,count)
+    assert.equal(!!danger?.stun,stun)
+    if(count)assert.equal(danger.first.at,first/30)
+    if(h===blade)assert.ok(!danger?.exit)
+    const start=options.tick??7
+    assert.deepEqual(incomingHits(g,h)?.map(hit=>hit.at)??[],expected.filter(i=>i<=start+27).map(i=>i/30))
+    const forecast=incomingFire(g,h)
+    assert.deepEqual(state(),before)
+    const actual=[],taken=h.taken
+    for(let i=start+1;i<=106;i++){
+      const prior=h.taken
+      step()
+      if(prior<h.taken)actual.push(i)
+      if(i===first)assert.equal(h.stun>g.time,stun)
+      if(i===start+27)assert.ok(Math.abs(h.taken-taken-forecast.damage)<1e-6)
+    }
+    assert.deepEqual(actual,expected)
+  }
+})
+
+test('Flash holds its landing fixed while a visible teammate crosses the flying Cinders orb',()=>{
+  for(const [x,side,tick,label] of [[49,0,24,'Cinders stun'],[49,2,0],[51,2,77,'In vortex']]){
+    const {g,h,blade,step}=crossingOrb(x,side,{role:'flash'})
+    const dir={x:0,y:-1},point=flashLanding(h,dir)
+    const cue=flashThreat(g,point)
+    assert.equal(cue?.label,label)
+    if(cue)assert.equal(cue.at,tick/30)
+    if(!tick){
+      const visible=g.concealed
+      g.concealed=e=>e===blade
+      assert.equal(flashThreat(g,point).label,'Cinders stun')
+      g.concealed=visible
+    }
+    assert.ok(g.useCommon(h,dir))
+    step((tick||106)-8)
+    assert.equal(h.taken,0)
+    step()
+    assert.equal(h.taken>0,!!tick)
   }
 })
