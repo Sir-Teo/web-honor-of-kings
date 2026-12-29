@@ -535,6 +535,8 @@ Arthur’s **Valiant Charge** checks whether the minion will stay close enough f
 
 For Liu Shan’s slam and Dian Wei’s cleave, **Last Hit** checks where the soldier will be when the blow lands. Wukong’s staff and Kaizer’s **Blade Tempest** follow-up also check reach from the landing point. If a queued target gets away, the dash arrow disappears. Tap again to select a closer soldier.
 
+During an ally’s **Tremor Smash**, the white **Last Hit** bars and helmet follow all three blows. A slow can keep a soldier inside the next ring or delay an arrow already chasing it.
+
 When an allied Lian Po plants **Magma Slam**, the white **Last Hit** bars account for the pull and the damage ring each soldier will reach. The rings stay where he planted them even if he dashes away with **Burst Ram**.
 
 When an allied Dian Wei uses **Cleave**, check the white **Last Hit** bars again. The swing can catch several soldiers, including late arrivals, but it hits each soldier only once. If his charge loses its target before the swing, the guide drops that hit.
@@ -744,6 +746,8 @@ For [Xiao Qiao’s Blossoming Fan](heroes.md#xiao-qiao), Lead checks the outward
 For [Angela’s Scorching Barrage](heroes.md#angela), Group aim tries a different focus distance or a small turn when another hero blocks part of the volley. It prioritizes the number of fireballs that reach the selected hero. With Lead on, each fireball stops at the first hero expected to cross its path. The badge shows how many fireballs should land and how much HP the hero could lose. To set the focus yourself, drag toward the point where the five paths should meet.
 
 If you queue **Scorching Barrage** or **Chaos Cinders** during a silence, the preview follows the steps you can take before casting. Once the cast starts, walking during the draw leaves the firing lanes in place.
+
+If a queued ground marker overlaps the lower half of **Cancel**, the label moves to the top of the button. Tap anywhere in the same circle to cancel.
 
 When Kaizer starts **Blade Tempest**, the rings for **Shock and Awe**, **Hurricane Hammer**, **Afterglow**, **Blowfish Grenade**, **Honeysweet Breeze**, **Arrows of Gold** and **Frigid Prison** check his dash position at impact. **Dash path** marks the predicted hit position. **Kaizer dashes clear** means he’ll be outside the circle by the time the attack lands. Drag to keep the circle where you place it.
 
@@ -1059,9 +1063,9 @@ Watch Kaizer when Angela fires **Chaos Cinders**. Either step of **Blade Tempest
 
 **Cinders stun** counts down to a direct stun. A minion can intercept the orb and take the stun, but the vortex still drifts forward. **Vortex** counts the remaining hits if you stay put or finish a dash already in progress. The solid red circle marks the next pulse and the dashed circle marks the last one. The chevrons account for where the orb will land if you step aside. A brief stun can prevent movement until a later pulse.
 
-**Hammer** and **Mech spin** count the pulses left in Wuyan’s and Liu Shan’s spins. **Hammer edge** warns that the next contact would deal 50% extra damage. The rings move with the caster. During Wuyan’s dash, a red circle shows where the next threatening pulse will land. Follow the chevrons to reduce the damage. The guide updates as heroes move and assumes they hold their positions after a dash.
+**Hammer** counts the pulses along your current route. **Entering** counts down to the first contact if you’re walking into the spin. Turning away can clear the warning. **Mech spin** counts the pulses left in Liu Shan’s spin. **Hammer edge** warns that the next contact would deal 50% extra damage. The rings move with the caster. During Wuyan’s dash, a red circle shows where the next threatening pulse will land. Follow the chevrons to reduce the damage. The guide updates as you change direction.
 
-With Wukong’s **Protective Shroud** active, **After Shroud** counts down to the first spin pulse that can get through. The pulse count still tracks the whole cast. A blocked final pulse needs no escape arrow. Robo Smash and the Overcharge slam can spend the same block before a pulse arrives. A hit exactly 0.2 seconds after the block gets through. Flash checks the attacks again at the landing point.
+With Wukong’s **Protective Shroud** active, **After Shroud** counts down to the first spin pulse that can get through. The count includes the blocked pulse. A blocked final pulse needs no escape arrow. Robo Smash and the Overcharge slam can spend the same block before a pulse arrives. A hit exactly 0.2 seconds after the block gets through. Flash checks the attacks again at the landing point.
 
 **Vaulting Shot** counts down to Consort Yu’s first contact. Use Protective Shroud before the timer ends to block the stun and the entire volley. Purify can prevent the stun, but the bolts still follow you. **Still targeted** means Flash won’t break the lock at that destination. After contact, **Vault bolts ×3** means three shots are expected to hit. The timer follows your current direction, including the time you spend stunned before you can walk again. Turning toward the bolts can shorten the countdown. On **Nimbus Cloud**, the timer follows your flight and excludes bolts expected to expire before contact. An interruption can change the count. Shroud can’t stop these bolts.
 

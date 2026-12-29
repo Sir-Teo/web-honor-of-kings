@@ -1,4 +1,4 @@
-import {spinFrames,spinPower,visibleSpin,warriorContacts,spinSource,exposedToSpin,physicalSpinFrames,spinExposure} from './spin-contacts.js'
+import {spinFrames,spinPower,visibleSpin,warriorContacts,spinSource,exposedToSpin,physicalSpinFrames,spinExposure,spinRoute} from './spin-contacts.js'
 import {walkLocked} from './ground-steering.js'
 import {dist} from './kits.js'
 import {clearLine} from './nav.js'
@@ -50,10 +50,10 @@ export function spinDanger(g,h,dt){
   const ready=dt==null?undefined:cast=>reacted(g,h,cast,dt)
   const physical=physicalSpinFrames(g,h,ready)
   if(physical){
-    const {contact,first,standing,blocked}=spinExposure(h,physical)
-    if(first&&(!h.recall||h.recall>=contact.at-1e-8)){
-      const frames=physical.filter(f=>!f.smash&&f.u===first.u)
-      const edge=first.hammer&&spinPower(first,h)>first.spin.power
+    const {contact,first,standing,blocked,powers}=spinRoute(g,h,physical)
+    if(first&&(first.hammer||!h.recall||h.recall>=contact.at-1e-8)){
+      const frames=physical.filter(f=>!f.smash&&f.u===first.u&&(!f.hammer||powers.has(f)))
+      const edge=first.hammer&&powers.get(first)>first.spin.power
       danger={frames,first,edge,count:frames.length,standing,physical,blocked}
     }
   }
@@ -73,7 +73,7 @@ export function spinDanger(g,h,dt){
     danger={frames,first,edge:false,count:frames.length,standing,sweep}
   }
   if(!danger)return
-  if(danger.first.whirl||danger.first.warrior){
+  if(danger.first.whirl||danger.first.warrior||danger.first.hammer){
     danger.entering=dist(h,danger.first.center)>danger.first.radius
     if(danger.entering||h.nimbus||walkLocked(g,h))return danger
   }

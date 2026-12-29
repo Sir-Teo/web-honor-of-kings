@@ -4071,3 +4071,55 @@ test('Magma Slam ignores inactive charges, protected bodies and lost ownership',
   }
   assert.equal(cue().reason,'Magma Slam → Smite')
 })
+
+function tremorCamp(hp){
+  const state=scene(),{g,u,v}=state
+  const a=Object.assign(g.makeHero(heroes.find(h=>h.id===105),u.team,1),v.spawn,
+    {x:v.x-4,ranks:[1,1,1]})
+  g.heroes.push(a)
+  g.units.push(a)
+  Object.assign(v,{hp,aggro:null,moving:false})
+  u.x=v.x-4
+  assert.ok(g.cast(a,2,{x:1,y:0,distance:4}))
+  return {...state,a}
+}
+
+test('Tremor Smash opens Smite on the first, second or third hit without double counting earlier fists',()=>{
+  for(const [hp,tick,label] of [[1700,23,'0.8s'],[1960,36,'1.2s'],[2350,77,'2.0s']]){
+    const {g,u,v,a,step,cue}=tremorCamp(hp)
+    const state=()=>[a.x,a.y,a.tremor.stage,a.tremor.landed,v.hp,v.aggro,v.slamSlow,v.stun,g.seed]
+    const before=state()
+    const hits=huntContacts(g,u,v,g.time+2)
+    assert.deepEqual(hits.map(h=>[h.name,h.power,h.conditional]),[['Tremor Smash',200,true],['Tremor Smash',400,true]])
+    assert.deepEqual(state(),before)
+    const wait=Math.max(0,tick-60)
+    if(wait){
+      assert.equal(cue().text,'750 HP to Smite')
+      step(wait)
+    }
+    const hint=cue()
+    assert.equal(hint.text,'Tremor Smash → Smite · '+label)
+    step(tick-wait-1)
+    assert.ok(v.hp>1600)
+    assert.equal(cue().text,'Tremor Smash → Smite · 0.03s')
+    step()
+    assert.equal(hint.remaining,v.hp)
+    assert.equal(cue().text,'Smite now')
+    assert.equal(v.launchedUntil>g.time,tick===77)
+    assert.equal(huntContacts(g,u,v,g.time+2).length,tick===23?2:tick===36?1:0)
+  }
+})
+
+test('Tremor Smash respects physical immunity, cancelled attacks and expired ownership',()=>{
+  const {g,u,v,a,step,cue}=tremorCamp(1960)
+  step(21)
+  for(const [unit,key,value] of [[a,'tremor',null],[a,'life',a.life+1],[a,'hp',0],
+    [a,'team',1],[a,'retired',true],[v,'immune',g.time+2]]){
+    const old=unit[key]
+    unit[key]=value
+    assert.equal(cue().text,'360 HP to Smite')
+    unit[key]=old
+  }
+  assert.equal(huntContacts(g,u,v,g.time+2).length,3)
+  assert.equal(cue().reason,'Tremor Smash → Smite')
+})

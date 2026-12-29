@@ -132,7 +132,7 @@ export function skillThreats(g,h,add,groundAt){
     }
     if(u.mechSpin)spinThreats(g,u,h,horizon,add)
   }
-  if(hammer)spinThreats(g,hammer,h,horizon,add)
+  if(hammer)spinThreats(g,hammer,h,horizon,add,groundAt)
   // The armor pulses are queued after the hero motion pass.
   if(warrior)spinThreats(g,warrior,h,horizon,add,groundAt)
   // Cleave enqueues a basic hit. Skills such as Outburst can trigger

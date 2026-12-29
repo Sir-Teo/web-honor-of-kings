@@ -82,7 +82,7 @@ On Canvas, a hero can attack and cast as soon as the combat tracks are ready. Th
 
 When an ally has **Resist**, the caption can move beside chat while the ally’s HP stays below the button. A marked monster’s HP and Smite marker move together to a clear row. In lane, an ally’s level dial can shift by up to its own width to uncover a wounded soldier.
 
-On Canvas, Lu Bu’s temporary portrait and idle model follow his leap while the attack animation loads. The height comes from the first 43 frames of the APK’s Spell3_1 root track. The health bar follows the same arc through the switch to the full animation. The landing circle stays on the ground.
+On Canvas, Lu Bu’s temporary portrait and idle model follow his leap while the attack animation loads. The height comes from the first 43 frames of the APK’s Spell3_1 root track. If a health bar or status banner would hide his face, the portrait can move a short distance or shrink to fit beside it. The health bar follows the same arc through the switch to the full animation. The landing circle stays on the ground.
 
 While both the model and portrait are loading, a colored symbol identifies each visible unit. A shield marks a hero, a chevron or diamond marks a lane unit, a rook marks a tower and a faceted gem marks a crystal. A temporary structure icon sits at the firing point measured from the APK mesh. The icon and its pointer target stay together as the camera moves. The browser limits the icon diameter to 22–56 CSS pixels to keep nearby units visible. A drop and a flame distinguish the two golem buffs. Other camps use a paw and river bosses use a crown. These symbols also work in WebGL and stay visible if both assets fail. A paused replay redraws when a portrait arrives.
 

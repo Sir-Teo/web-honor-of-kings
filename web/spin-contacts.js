@@ -119,7 +119,8 @@ function smashPower(frame,p){
 
 // Each route gets its own block. Missing the opening pulse can save
 // Shroud for a later one. Walking and Flash never spend the live shield.
-export function spinExposure(h,frames,point=h){
+export function spinExposure(h,frames,point=h,route){
+  const powers=route&&new Map()
   let guard=0,contact,first,standing=0,blocked=false
   for(const f of frames){
     const {at}=f
@@ -127,20 +128,34 @@ export function spinExposure(h,frames,point=h){
     // The hammer checks Shroud before physical immunity. Liu Shan
     // checks in the opposite order, including his empowered basic hit.
     if(!f.hammer&&h.immune>at)continue
-    const p=typeof point==='function'?point(at):point
+    const moving=f.hammer&&route
+    if(moving&&route.returned(at))continue
+    const p=moving?route.targetAt(at):typeof point==='function'?point(at):point
+    if(!p)continue
     const power=f.smash?smashPower(f,p):spinPower(f,p)
     if(!power)continue
+    // A blocked pulse still spends Shroud. Keep its actual rim damage
+    // for the shield timeline, then retime movement on the first hit.
+    if(moving)powers.set(f,power)
     if(!guard&&h.shroud>at){
       guard=shroudGuardEnd(at)
       blocked=!first
       continue
     }
     if(h.immune>at)continue
+    route?.contact(at)
     contact??=f
     if(!f.smash)first??=f
     standing+=power
   }
-  return {contact,first,standing,blocked}
+  return {contact,first,standing,blocked,powers}
+}
+
+// Hurricane Hammer checks the moving defender on each sweep. Use
+// independent paths for the current route, Flash and candidate exits.
+export function spinRoute(g,h,frames,groundAt){
+  const route=frames.some(f=>f.hammer)?pulseRoute(g,h,groundAt):undefined
+  return spinExposure(h,frames,h,route)
 }
 
 // The outer blast can reach someone who never touches the burn ring.
@@ -165,21 +180,26 @@ export function spinThreats(g,u,h,horizon,add,groundAt){
       add({at,u,power,slot:2,magic:true,source:spin,attackPoint:center})
     return
   }
+  if(u.hurricane){
+    const {powers}=spinRoute(g,h,frames,groundAt)
+    for(const [{at,spin},power] of powers)
+      add({at,u,power,slot:2,spell:true,source:spin,requiresContact:false})
+    return
+  }
   if(h.recall&&!u.whirls){
     const shared=h.shroud>g.time&&physicalSpinFrames(g,h)
     const hit=spinExposure(h,shared||frames).contact
     if(!hit||h.recall<hit.at-1e-8)return
   }
   for(const frame of frames){
-    const {at,spin,hammer}=frame
+    const {at,spin}=frame
     if(frame.whirl){
       whirlHits(frame,h,add)
       continue
     }
     // Liu Shan checks physical immunity before calling blockSkill.
-    // Wuyan goes through the regular spell path before damage mitigation.
-    if(!hammer&&h.immune>at)continue
+    if(h.immune>at)continue
     const power=spinPower(frame,h)
-    if(power)add({at,u,power,slot:2,spell:true,source:spin,requiresContact:!hammer})
+    if(power)add({at,u,power,slot:2,spell:true,source:spin,requiresContact:true})
   }
 }

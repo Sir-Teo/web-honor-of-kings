@@ -2,10 +2,12 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
+import {rideNimbus} from '../web/wukong.js'
 import {dist} from '../web/kits.js'
 import {hammerLanding,hurricaneHammer} from '../web/wuyan.js'
 import {spinFrames,spinPower,physicalSpinFrames,spinExposure} from '../web/spin-contacts.js'
 import {evadeSpin,spinDanger} from '../web/spin-danger.js'
+import {flashLanding} from '../web/common.js'
 import {flashThreat} from '../web/flash-danger.js'
 import {incomingHits,incomingFire,teamAid,utilityThreats} from '../web/team-aid.js'
 import {windsThreat,shroudThreat} from '../web/defensive-skills.js'
@@ -310,4 +312,73 @@ test('physical immunity precedes the mech block check but follows the hammer che
     step(ticks[0])
     assert.equal(h.shroud,id===117?0:1.5)
   }
+})
+
+test('Hurricane Hammer samples the moving rim, including a dash, airborne miss and Nimbus landing',()=>{
+  const all=[12,24,36,48,60,72,84,96]
+  for(const [id,move,side,ticks] of [
+    [167,'walk',3.25,[]],[167,'walk',4.6,all.slice(0,5)],[174,'walk',5.5,all.slice(1,6)],
+    [193,'dash',4.6,all],[193,'follow',3.25,[]],[537,'dash',5.5,all],
+    [123,'leap',5.5,all.slice(3)],[167,'ride',4.6,all.slice(1)]
+  ]){
+    const {g,h,u,step}=scene(117,id)
+    g.settings.autoAttack=false
+    h.x=u.x=51
+    h.y+=side
+    // A previous petrification makes every hit deterministic.
+    h.stoneUntil=8
+    const dir={x:0,y:side>4?-1:1,distance:4}
+    if(move==='walk')g.input.move=dir
+    else if(move==='ride'){
+      h.spawn={x:51,y:22}
+      h.recall=6
+      assert.ok(rideNimbus(h,g.time))
+    }else if(move==='follow'){
+      h.empowered=4
+      g.attack(h,null,dir)
+    }else assert.ok(g.cast(h,id===193?1:id===123?2:0,dir))
+    const state=()=>[h.hp,h.shield,h.shroud,h.x,h.y,h.nimbus?.safe.y,u.hurricane.count,g.seed]
+    const before=state(),warning=spinDanger(g,h),fire=incomingFire(g,h)
+    const hits=(incomingHits(g,h)??[]).filter(hit=>hit.source===u.hurricane)
+    assert.deepEqual(hits.map(hit=>hit.at),ticks.filter(n=>n<=27).map(n=>n/30),move)
+    assert.deepEqual(warning?.frames.map(f=>f.at)??[],ticks.map(n=>n/30),move)
+    if(warning)assert.ok(warning.entering&&!warning.exit)
+    if(move==='walk'){
+      const prompt=id===167?shroudThreat(g,h):windsThreat(g,h)?.hit
+      assert.equal(prompt?.at,ticks.length?ticks[0]/30:undefined)
+      assert.equal(!!warning?.edge,side===4.6)
+    }
+    assert.deepEqual(state(),before)
+    const raw=[],hurt=g.hurt
+    g.hurt=function(source,target,power,...args){
+      if(source===u&&target===h)raw.push({at:g.time,power})
+      return hurt.call(this,source,target,power,...args)
+    }
+    const taken=h.taken
+    step(27)
+    assert.ok(Math.abs(h.taken-taken-fire.hpLoss)<1e-6,move)
+    assert.deepEqual(hits.map(f=>f.power),raw.map(f=>f.power))
+    step(69)
+    assert.deepEqual(raw.map(hit=>hit.at),ticks.map(n=>n/30),move)
+    assert.equal(warning?.standing??0,raw.reduce((sum,f)=>sum+f.power,0))
+  }
+})
+
+test('a reversal clears the approaching hammer, and a fixed Flash landing stays independent',()=>{
+  const {g,h,u,step}=scene(117,167,4.6)
+  g.settings.autoAttack=false
+  h.common='flash'
+  u.x=h.x=51
+  h.y+=4.6
+  const away={x:0,y:1},toward={x:0,y:-1},point=flashLanding(h,away)
+  g.input.move=toward
+  assert.equal(shroudThreat(g,h).at,.4)
+  assert.equal(flashThreat(g,point).label,'Clears spin')
+  g.input.move=away
+  assert.ok(!shroudThreat(g,h)&&!spinDanger(g,h)&&!flashThreat(g,point))
+  assert.equal(flashThreat(g,{x:u.x,y:u.y+3.25}).label,'Hammer edge')
+  g.input.move=toward
+  assert.ok(g.useCommon(h,away))
+  step(24)
+  assert.equal(h.taken,0)
 })

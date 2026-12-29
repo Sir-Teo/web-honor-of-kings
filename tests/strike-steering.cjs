@@ -22,7 +22,7 @@ async function check(browser,width,height,mode){
       '$&;window.drawn=flat.actors.drawn;window.staged=arrivals.has(window.foe);window.ready=models.has(window.foe)').replace('placeUnitBars(otherBars,occupied,w,h)',
       '$&;window.plates=heroBars.slice();window.bars=sorted.map(b=>b.bounds)').replace('const soul=!impact&&player.hero.id===123?soulGuide(game,hidden):undefined',
       '$&;window.guide='+(smash||jump?'mechAim':'soul'))
-    await route.fulfill({response,body})
+    await route.fulfill({response,body:body.replace('occupied.push(face)','$&;window.face={...face,px,py,r}')})
   })
   await page.route('**/game.js',async route=>{
     const response=await route.fetch()
@@ -132,6 +132,13 @@ async function checkJump(page,send,press,aim,capture,resume){
     // Hold the simulation on the same leap frame through promotion.
     const mark=()=>page.evaluate(()=>({staged,ready,bottom:Math.min(...bars.map(b=>b.bottom))}))
     const portrait=await mark()
+    const frame=await page.evaluate(()=>{
+      const {left,right,top,bottom,width,px,py,r}=face
+      const chip=document.querySelector('#buffs [data-effect="castLock"]').getBoundingClientRect()
+      const blocked=[...plates,chip].some(b=>left<b.right&&right>b.left&&top<b.bottom&&bottom>b.top)
+      return {blocked,width,dx:Math.abs(left+width/2-px),dy:Math.abs(top+width/2-py),r}
+    })
+    assert.ok(!frame.blocked&&frame.width>=20&&frame.dx<=1.5*frame.r+.01&&frame.dy<=frame.r+.01,JSON.stringify(frame))
     resume.idle()
     assert.ok(!portrait.staged&&!portrait.ready)
     await page.waitForFunction(()=>{step();return staged&&drawn.has(foe)})

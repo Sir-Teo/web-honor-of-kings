@@ -1,5 +1,5 @@
 import {contacts,steeringTime,tremorRadius,tremorCenter} from './lian-po-timing.js'
-import {tremorStep,tremorPower} from './lian-po.js'
+import {tremorPath,tremorPower} from './lian-po.js'
 import {ramFrames,ramHit} from './lian-po-release.js'
 import {advanceTime,impactTime,impactCountdown,tickRate} from './match-clock.js'
 import {projectileStride} from './stride.js'
@@ -10,25 +10,6 @@ import {enemyDistance} from './targeting.js'
 import {dist} from './kits.js'
 
 const dt=1/tickRate
-
-// Ram owns the position until its final step. The fist can still land
-// midway through the sweep. Keep the original cast clock in both cases.
-function nextCenter(g,frames,ticks,flash){
-  const {player:u,input,time:t}=g
-  const pose=Object.assign(Object.create(u),{x:u.x,y:u.y,tremor:{...u.tremor}})
-  if(flash){pose.x=flash.x;pose.y=flash.y}
-  for(let n=1;n<=ticks;n++){
-    const f=frames?.[n]
-    if(f){
-      pose.x=f.p.x
-      pose.y=f.p.y
-      if(f.at+1e-8<u.sweepDash.end)continue
-      pose.walkFrom=u.sweepDash.end
-    }
-    tremorStep(g,pose,advanceTime(t,n*dt),dt,input.move)
-  }
-  return {x:pose.x,y:pose.y}
-}
 
 // Stop the last visible stride during a launch. Resolve an earlier Ram
 // in the same defensive sequence so it can consume Shroud or a shield.
@@ -72,7 +53,7 @@ export function tremorGuide(g,hidden,preview,flash){
   const index=state.stage??0
   const at=impactTime(t,state.start+contacts[index]-t)
   const ticks=Math.round((at-t)*tickRate),frames=ramFrames(g,ticks)
-  const center=preview?preview.goal:nextCenter(g,frames,ticks,flash)
+  const center=preview?preview.goal:tremorPath(g,u,frames,flash)(at)
   const plan={at,center,ticks,index,rank:state.rank}
   const targets=[],trails=[]
   for(const v of g.heroes){

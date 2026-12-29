@@ -165,18 +165,22 @@ function tremor(g,u,{v,range,hit,shift},rank){
   const start=g.time
   const state=u.tremor={start,origin:point(u),goal:destination(u,shift(u,v,range)),rank,landed:false,stage:0}
   for(let i=0;i<contacts.length;i++)warnTremor(g,u,state,i)
-  for(const [i,at] of contacts.entries())g.later(u,at,()=>{
-    state.stage=i+1
-    if(i)g.cue(u,'105-'+(i+2))
-    g.effect('ring',u,u,color,tremorTail,tremorRadius).slam=['first','second','finish'][i]
-    for(const e of near(g,u,u,tremorRadius)){
-      const damage=tremorPower(u,e,rank,i,dist(e,u))
-      if(!hit(e,1,i===2?1:0,0,false,damage))continue
-      if(i===2)markLaunch(e,g.time,1)
-      else tremorSlow(e,rank,i,g.time)
+  for(const [i,at] of contacts.entries()){
+    function impact(){
+      state.stage=i+1
+      if(i)g.cue(u,'105-'+(i+2))
+      g.effect('ring',u,u,color,tremorTail,tremorRadius).slam=['first','second','finish'][i]
+      for(const e of near(g,u,u,tremorRadius)){
+        const damage=tremorPower(u,e,rank,i,dist(e,u))
+        if(!hit(e,1,i===2?1:0,0,false,damage))continue
+        if(i===2)markLaunch(e,g.time,1)
+        else tremorSlow(e,rank,i,g.time)
+      }
+      if(i===2)u.tremor=null
     }
-    if(i===2)u.tremor=null
-  })
+    impact.tremorFist={state,i}
+    g.later(u,at,impact)
+  }
 }
 
 export function castLianPo(g,u,i,ctx){
@@ -254,5 +258,32 @@ export function tremorStep(g,u,t,dt,move,live=false){
     if(live&&move&&(move.x||move.y))g.input.order=null
     u.face=aim
     travel(u,aim,dt*g.walkSpeed(u,aim,t)*steerRate)
+  }
+}
+
+// Share one private route between the aim guide and farming forecasts.
+// A Ram can carry any fist. Its last partial tick can also include steering.
+export function tremorPath(g,u,frames,flash){
+  const pose=Object.assign(Object.create(u),{tremor:{...u.tremor}})
+  if(flash)Object.assign(pose,{x:flash.x,y:flash.y})
+  const move=u===manualHero(g)?g.input.move:null
+  const path=[point(pose)]
+  const scene=Object.create(g)
+  // Steering can follow a visible opponent, never a hidden one revealed
+  // only by a future move. Keep the player's orders on the live match.
+  scene.concealed=(e,team)=>g.concealed(e,team)
+  return at=>{
+    const ticks=Math.round((at-g.time)*tickRate)
+    while(path.length<=ticks){
+      const i=path.length,f=frames?.[i]
+      scene.time=advanceTime(g.time,i/tickRate)
+      if(f){
+        Object.assign(pose,f.p)
+        if(f.at+1e-8>=u.sweepDash.end)pose.walkFrom=u.sweepDash.end
+      }
+      if(!f||f.at+1e-8>=u.sweepDash.end)tremorStep(scene,pose,scene.time,1/tickRate,move)
+      path.push(point(pose))
+    }
+    return path[ticks]
   }
 }

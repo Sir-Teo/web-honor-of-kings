@@ -3800,3 +3800,100 @@ test('Magma Slam changes the arrival of a player arrow before the damage scan',(
     assert.ok(m.hp<2000)
   }
 })
+
+test('Tremor Smash redirects the tap and bot to a surviving soldier before each fist',()=>{
+  for(const tick of [23,36,77]){
+    const {g,u,a,m,other,step,forecast}=scene(105,169,5,5)
+    a.ranks=[1,1,1]
+    Object.assign(other,{x:46,y:52})
+    m.hp=2000
+    assert.ok(g.cast(a,2,{x:1,y:0,distance:4}))
+    step(tick-5)
+    m.hp=36
+    const state=()=>[a.x,a.y,a.tremor.stage,a.tremor.landed,m.hp,m.slamSlow,m.stun,g.seed]
+    const before=state()
+    assert.ok(forecast().hp<=0)
+    assert.equal(lastHitHint(g,m),false)
+    const {unit,gold}=lastHitGuide(g)
+    assert.equal(unit,other)
+    assert.equal(g.auxiliaryTarget('minion'),other)
+    assert.equal(lanePlan(g,u,m).target,other)
+    assert.deepEqual(state(),before)
+    g.attack(u,other)
+    step(4)
+    assert.equal(m.hp,36)
+    step()
+    assert.equal(m.hp,0)
+    step(10)
+    assert.deepEqual(g.fx.filter(f=>f.lastHit).map(f=>f.text),['+'+gold+'g'])
+  }
+})
+
+test('Tremor Smash samples center bonuses after steering and launches only on the last fist',()=>{
+  const {g,u,m,step}=scene(169,105,4,5)
+  Object.assign(u,{ranks:[1,1,1],bonus:{attack:100}})
+  Object.assign(m,{hp:5000,baseDefense:null})
+  assert.ok(g.cast(u,2,{x:1,y:0,distance:0}))
+  g.input.move={x:1,y:0}
+  const before=[u.x,u.y,m.hp,m.slamSlow,m.stun,g.seed]
+  const hits=laneSpellContacts(g,u.team,77).get(m)
+  assert.deepEqual([u.x,u.y,m.hp,m.slamSlow,m.stun,g.seed],before)
+  assert.deepEqual(hits.map(h=>[h.tick,h.power]),[[23,250],[36,590],[77,900+.1*u.max]])
+  let tick=0
+  for(const h of hits){
+    const hp=m.hp
+    step(h.tick-tick)
+    tick=h.tick
+    assert.ok(Math.abs(hp-m.hp-h.power)<1e-6)
+    assert.ok(Math.abs(u.x-h.point.x)<1e-8)
+    assert.equal(m.launchedUntil>g.time,tick===77)
+    if(tick<77)assert.equal(m.slamRate,tick===23?.15:.3)
+  }
+})
+
+test('Burst Ram carries an already queued Tremor Smash over to a new soldier',()=>{
+  const {g,u,m,step}=scene(169,105,6,5)
+  u.ranks=[1,1,1]
+  m.y+=2
+  assert.ok(g.cast(u,2,{x:1,y:0,distance:0}))
+  step(31)
+  assert.ok(!laneSpellContacts(g,u.team,5).has(m))
+  assert.ok(g.cast(u,0,{x:1,y:0}))
+  const hits=laneSpellContacts(g,u.team,5).get(m)
+  assert.deepEqual(hits.map(h=>[h.tick,h.power]),[[5,400]])
+  assert.equal(u.sweepDash.seen.size,0)
+  step(4)
+  assert.equal(m.hp,36)
+  step()
+  assert.equal(u.x,hits[0].point.x)
+  assert.equal(m.hp,0)
+})
+
+test('a Tremor Smash slow or launch delays an arrow chasing a marching soldier',()=>{
+  for(const [tick,d] of [[23,3.66],[36,3.6],[77,3.4]]){
+    const {g,u,a,m,step}=scene(105,169,5,5)
+    Object.assign(a,{ranks:[1,1,1]})
+    m.hp=5000
+    assert.ok(g.cast(a,2,{x:1,y:0,distance:0}))
+    step(tick-3)
+    Object.assign(m,{x:u.x+d,speed:3.5,skin:'warrior1',moving:true,hp:5000,slamSlow:0,
+      retaliation:{attacker:u,life:u.life,until:g.time+4}})
+    g.bot=(e,dt)=>{if(e===m)Match.prototype.bot.call(g,e,dt)}
+    const contacts=laneContacts(g,u,m,d)
+    const read=()=>waveFlight(g,m,1,0,contacts).at
+    const before=[m.x,m.y,m.slamSlow,m.stun]
+    m.indomitable=g.time+1
+    assert.deepEqual(read(),[7])
+    m.indomitable=0
+    assert.deepEqual(read(),[8])
+    assert.deepEqual([m.x,m.y,m.slamSlow,m.stun],before)
+    g.attack(u,m)
+    step(3)
+    const after=m.hp
+    assert.ok(after<5000)
+    step(4)
+    assert.equal(m.hp,after)
+    step()
+    assert.ok(m.hp<after)
+  }
+})

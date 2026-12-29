@@ -988,6 +988,15 @@ dialog:has(.results){width:100vw;height:100dvh;max-height:none;max-width:none;bo
   width:1em;height:1em;border-radius:50%;font-size:1.3em;
   background:#7b2e3b;box-shadow:0 0 0 1px #ffb39f;color:white
 }
+/* A queued ground target under the lower rim needs that half clear.
+   Keep the same touch circle and move only the caption and its shading. */
+#cancelCast.overEnemy.upperCaption #cancelQueued:not([hidden]){
+  justify-content:flex-start;padding-block:calc(var(--cancel-size) * .14) 0
+}
+#cancelCast.overEnemy.upperCaption #cancelQueued:not([hidden],:active){
+  background:linear-gradient(#853843,#401627b8 29%,transparent 48%)
+}
+#cancelCast.overEnemy.upperCaption #cancelQueued::before{right:auto;left:0;top:-.2em}
 #cancelQueued:active{background:#9e4144}
 #cancelCast.active{box-shadow:0 0 14px #ff7463}
 #cancelCast.waiting,.gestureTarget.waiting{box-shadow:0 0 12px #ffc85899}

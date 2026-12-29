@@ -1,6 +1,7 @@
 import {insideBlast} from './ground-steering.js'
 import {guidedBlast,flashTooLate,blastLabel} from './blast-danger.js'
 import {blastPreview,blastGuide} from './blast-aim.js'
+import {cancelCaption} from './skill-wheel.js'
 import {ramGuide} from './ram-aim.js'
 import {starGuide} from './star-aim.js'
 import {moonGuide} from './moon-aim.js'
@@ -208,7 +209,7 @@ import {idleSmiteWindow,smiteBarTarget} from './smite-aim.js'
 import {isolationHint,laneDashGuide,leavingRange,lastHitHint} from './lane-impact.js'
 import {attackTiming} from './attack-timing.js'
 import {unitBar,markSmiteBar,placeUnitBars,fitTowerBar,fitBossBar,campLabelX,fitCampCaptions,towerLabelHeight,repairLabelHeight} from './unit-bars.js'
-import {fitCombatBars,captionShift} from './crowd-bars.js'
+import {fitCombatBars,captionShift,leapPortrait} from './crowd-bars.js'
 import {healthBars,placeBars,barHeight,heroBounds,threatIcon} from './health.js'
 import {autoPurchase} from './auto-purchase.js'
 import {groundTexture} from './terrain-data.js'
@@ -1157,6 +1158,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     fitWorld()
   }
   resize()
+  function drawPortrait(ctx,image,x,y,r){
+    ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.clip()
+    ctx.drawImage(image,x-r,y-r,2*r,2*r);ctx.restore()
+  }
+
   // The signal buttons mount after field loading, alongside the other input handlers.
   function observeHud(portraitControls,resizeControls){
     enemyHud=portraitControls
@@ -1447,7 +1453,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         defenseCache.piercing=piercingDanger(game,player,undefined,flashPoint)
         if(hasFan)defenseCache.fan=fanDanger(game,player)
         if(fire)defenseCache.beam=beamWarning(game)
-        if(hasSpin&&game.heroes.some(u=>u.whirls||u.warrior))defenseCache.spin=spinDanger(game,player)
+        if(hasSpin&&game.heroes.some(u=>u.whirls||u.warrior||u.hurricane))defenseCache.spin=spinDanger(game,player)
         if(hasYu)defenseCache.vault=vaultWarning(game)
         if(game.rockets.length||game.sunArrows.length)defenseCache.shot=shotWarning(game)
         if(game.warnings.length)defenseCache.ground=groundWarning(game,flashPoint)
@@ -1868,7 +1874,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           ring(...screen(first.center),first.radius*s,'#ff735e',2)
         }else{
           const title=first.hammer?(edge?'Hammer edge':'Hammer'):'Mech spin'
-          labels.push(title+' · '+pulseLabel(count))
+          labels.push(title+(danger.entering&&!danger.blocked?' · Entering · '+impactCountdown(first.at,t):' · '+pulseLabel(count)))
           if(danger.blocked)labels.push('After Shroud · '+impactCountdown(first.at,t))
         }
         exits.push(exit)
@@ -3138,11 +3144,15 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         const [x,y]=screen(v),r=cancelBounds.width/2
         return Math.hypot(x-cancelBounds.left-r,y-offset-cancelBounds.top-r)<r+s
       }
+      const caption=cancelBounds&&game.input.bufferedSkill&&!game.input.preview&&blastPlan?.spec.kind==='area'&&
+        cancelCaption(cancelBounds,screen(blastPlan.center),1.4*s)
+      cancelCast.classList.toggle('upperCaption',caption==='top')
       cancelCast.classList.toggle('overEnemy',!!cancelBounds&&(
-        throwPoint&&covers(throwPoint,0)||game.heroes.some(v=>
+        caption||throwPoint&&covers(throwPoint,0)||game.heroes.some(v=>
           v.team!==player.team&&v.hp&&!v.retired&&!hidden.has(v)&&covers(v,s*.6))))
     }
     const bars=[],otherBars=[]
+    let airbornePortraits
     let crowdedCrystal
     const peek=game.input.camera?.hero?game.input.camera:null
     const watched=game.replay?game.input.spectator:peek||(player.hp?player:game.input.spectator)
@@ -3212,9 +3222,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       if(missing){
         const [mx,my]=jumpHeight?projection.plane(dx,dy,jumpHeight):[x,y]
         if(u.hero&&portraits[u.hero.id].naturalWidth){
-          const size=insideFountain(u,u.team)&&u!==player?s*.63:s
-          ctx.save();ctx.beginPath();ctx.arc(mx,my,1.5*size,0,7);ctx.clip()
-          ctx.drawImage(portraits[u.hero.id],mx-1.5*size,my-1.5*size,3*size,3*size);ctx.restore()
+          const r=1.5*(insideFountain(u,u.team)&&u!==player?s*.63:s)
+          if(jumpHeight){
+            const [px,py]=projection.project(dx,dy,jumpHeight)
+            airbornePortraits??=[]
+            airbornePortraits.push({image:portraits[u.hero.id],px,py,r})
+          }else drawPortrait(ctx,portraits[u.hero.id],mx,my,r)
         }else if(u.kind==='tower'||u.kind==='base'){
           // Match the APK emitter so the first bolt leaves the icon and
           // the target stays under the finger when the model arrives.
@@ -3601,6 +3614,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     heroBars.length=0
     for(let i=startBars;i<occupied.length;i++)heroBars.push(occupied[i])
     placeUnitBars(otherBars,occupied,w,h)
+    if(airbornePortraits)for(const {image,px,py,r} of airbornePortraits){
+      const face=leapPortrait(px,py,r,occupied.concat(barControls),w,h)
+      const radius=face.width/2
+      drawPortrait(hud,image,face.left+radius,face.top+radius,radius)
+      occupied.push(face)
+    }
     // Tower and river warnings can mark different points on one dash.
     function landingBox(plan){
       if(!plan)return

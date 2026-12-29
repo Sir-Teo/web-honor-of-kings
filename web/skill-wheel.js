@@ -199,6 +199,13 @@ export function pointerDrag(e,x,y,radius,edge,target){
   return wheelDrag(x,y,radius,edge,distance,width)
 }
 
+// Keep the full Cancel tap target in place. A queued ground marker
+// can be under either edge, even with no visible enemy at its center.
+export function cancelCaption(box,[x,y],radius){
+  const dx=x-box.left-box.width/2,dy=y-box.top-box.height/2
+  if(Math.hypot(dx,dy)<box.width/2+radius)return dy>0?'top':'bottom'
+}
+
 export const cancelRadius=width=>width*.65
 
 export function wheelDrag(x,y,radius,edge,cancelDistance,cancelWidth){

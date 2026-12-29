@@ -17,7 +17,8 @@ async function check(browser,width,height,id,variant){
   const halberd=variant==='thrust'||variant==='halberdSweep'
   const dian=id===129
   const magma=variant==='magma'||variant==='magmaRam'
-  const melee=magma||dian||halberd||hammer||mech||warrior||spear||punch||['swing','arc','follow'].includes(variant)
+  const tremor=variant==='tremor'||variant==='tremorFinish'
+  const melee=tremor||magma||dian||halberd||hammer||mech||warrior||spear||punch||['swing','arc','follow'].includes(variant)
   const touch=width<1000,spell=[153,184,142,106,174,109,193].includes(id),tempest=variant==='tempest'
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
@@ -127,7 +128,7 @@ async function check(browser,width,height,id,variant){
         game.warnings.filter(w=>w.kind==='breeze'&&w.strike?.u===ally).length}
   },n)
   const capture=async name=>{
-    const label=magma||dian||halberd||hammer||mech||warrior||spear||punch||strike||split||globalShot||thunder||push||variant==='judgment'||variant==='beam'||variant==='volley'?variant+'-':variant==='crossing'&&(id===110||id===112)?id+'-':''
+    const label=tremor||magma||dian||halberd||hammer||mech||warrior||spear||punch||strike||split||globalShot||thunder||push||variant==='judgment'||variant==='beam'||variant==='volley'?variant+'-':variant==='crossing'&&(id===110||id===112)?id+'-':''
     if(process.env.CAPTURE)await p.screenshot({path:'.work/farm-'+label+name+'-'+width+'.png'})
   }
   assert.equal(await p.locator('canvas[data-layer=ground]').count(),Number(webgl))
@@ -219,6 +220,15 @@ async function check(browser,width,height,id,variant){
         for(let n=0;n<10&&!fire.origin;n++)advance(1)
         if(variant==='wildfireStun')Object.assign(ally,{x:46,y:54,stun:game.time+1})
         return !!fire.origin&&!fire.seen.has(caster)&&caster.hp===38
+      }
+      if(variant==='tremor'||variant==='tremorFinish'){
+        const finish=variant==='tremorFinish'
+        Object.assign(ally,{x:56.5,y:49})
+        if(finish)caster.hp=caster.max=2000
+        if(!game.cast(ally,2,{x:-1,y:0,distance:1}))return false
+        for(let n=finish?72:18;n>0;n-=6)advance(Math.min(n,6))
+        if(finish)Object.assign(caster,{hp:38,max:600})
+        return caster.hp===38&&ally.tremor?.stage===(finish?2:0)
       }
       if(variant==='magma'||variant==='magmaRam'){
         const ram=variant==='magmaRam'
@@ -625,6 +635,7 @@ async function check(browser,width,height,id,variant){
   try{
     const screens=webgl?[[844,390,110],[896,414,537,'legacy'],[812,375,109]]:
       [[320,568,537],[390,844,110],[740,320,112],[1280,720,112],[412,915,537,'legacy'],[360,800,174],[932,430,109]]
+    const fists=[[320,568,105,'tremor'],[740,320,105,'tremorFinish']]
     const slams=[[320,568,105,'magma'],[740,320,105,'magmaRam']]
     const cleaves=[[320,568,129,'cleave'],[740,320,129,'cleaveCharge']]
     const stomps=[[320,568,129,'outburst'],[740,320,129,'leapFury']]
@@ -663,9 +674,9 @@ async function check(browser,width,height,id,variant){
     const beam=webgl?[[844,390,142,'beam']]:[[320,568,142,'beam'],[1280,720,142,'beam']]
     const volley=webgl?[[844,390,110,'volley']]:[[320,568,110,'volley'],[1280,720,110,'volley']]
     const splash=webgl?[[844,390,112,'rocket'],[896,414,169,'sunArrow']]:[[320,568,112,'rocket'],[1280,720,169,'sunArrow']]
-    const groups={MAGMA:slams,CLEAVE:cleaves,DIAN:stomps,HALBERD:halberds,HAMMER:hammers,MECH:mech,WARRIOR:armor,SPLASH:splash,VOLLEY:volley,BEAM:beam,JUDGMENT:judgment,THUNDER:thunder,PUNCH:punches,MOON:cuts,CLOUD:cloud,STAR:star,ROAR:roar,WILDFIRE:wildfire,PIERCING:piercing,DAJI:daji,OAK:oak,SLING:sling,SPLIT:split,STRIKE:strike,PULSES:pulses,BLASTS:blasts,CAI_YAN:caiYan,SUN_BIN:sunBin,ANGELA:angela,QIAO:qiao,MELEE:swings,ARTHUR:swords,WUKONG:staff,KAIZER:blades}
+    const groups={TREMOR:fists,MAGMA:slams,CLEAVE:cleaves,DIAN:stomps,HALBERD:halberds,HAMMER:hammers,MECH:mech,WARRIOR:armor,SPLASH:splash,VOLLEY:volley,BEAM:beam,JUDGMENT:judgment,THUNDER:thunder,PUNCH:punches,MOON:cuts,CLOUD:cloud,STAR:star,ROAR:roar,WILDFIRE:wildfire,PIERCING:piercing,DAJI:daji,OAK:oak,SLING:sling,SPLIT:split,STRIKE:strike,PULSES:pulses,BLASTS:blasts,CAI_YAN:caiYan,SUN_BIN:sunBin,ANGELA:angela,QIAO:qiao,MELEE:swings,ARTHUR:swords,WUKONG:staff,KAIZER:blades}
     const selected=Object.keys(groups).find(key=>process.env[key])
-    const cases=selected?groups[selected]:screens.concat(slams,cleaves,stomps,halberds,hammers,mech,armor,splash,volley,beam,judgment,thunder,punches,cuts,cloud,star,roar,wildfire,daji,oak,piercing,sling,split,strike,blades,staff,swords,swings,qiao,angela,sunBin,caiYan,blasts,pulses)
+    const cases=selected?groups[selected]:screens.concat(fists,slams,cleaves,stomps,halberds,hammers,mech,armor,splash,volley,beam,judgment,thunder,punches,cuts,cloud,star,roar,wildfire,daji,oak,piercing,sling,split,strike,blades,staff,swords,swings,qiao,angela,sunBin,caiYan,blasts,pulses)
     for(const args of cases)await check(browser,...args)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

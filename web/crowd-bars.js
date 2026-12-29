@@ -1,6 +1,22 @@
 import {topSlot} from './target-info.js'
 import {healthSegments} from './health.js'
 
+// Only a streaming hero in flight can move its portrait away from
+// the ground marker. Keep the face close to the projected leap, even
+// if a control banner leaves no room for a smaller version of it.
+export function leapPortrait(x,y,r,blocks,w,h){
+  const home={left:x-r,top:y-r,right:x+r,bottom:y+r,width:2*r}
+  if(!blocks.some(b=>crosses(home,b)))return home
+  for(const size of [2*r,1.5*r,1.1*r]){
+    const reach=1.5*r+size/2+2
+    const safe={left:Math.max(0,x-reach),right:Math.min(w,x+reach),
+      top:Math.max(2,y-r-size/2),bottom:Math.min(h-2,y+r+size/2)}
+    const slot=topSlot(safe,blocks,size,size,x-size/2,0,{gap:2,depth:1})
+    if(slot)return slot
+  }
+  return home
+}
+
 // Keep the horizontal anchor. Try the closest complete row, stepping
 // just above each obstruction. Never clamp a distant bar into the HUD.
 function above(x,y,left,right,up,down,blocks,w,limit,own,ignoreNames=false,pad=1){

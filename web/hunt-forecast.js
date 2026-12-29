@@ -174,8 +174,9 @@ function opening(g,u,v,lethal){
     let reason=target.hp<=threshold?'Bond ends':undefined
     while(contacts[0]?.at<=at+1e-8){
       const hit=contacts.shift(),{u:a,magic,name,prison,basic}=hit,before=target.hp
-      if(hit.magma&&(hit.magma.x!==target.x||hit.magma.y!==target.y)){
-        Object.assign(target,hit.magma)
+      const pose=hit.tremor??hit.magma
+      if(pose&&(pose.x!==target.x||pose.y!==target.y)){
+        Object.assign(target,pose)
         displaced=true
       }
       if(target.invulnerable>at)continue
@@ -281,7 +282,7 @@ function opening(g,u,v,lethal){
     if(contacts.length&&!v.boss&&!v.sideObjective&&target.aggro&&dist(v,target.aggro)>v.range)
       for(let i=contacts.length-1;i>=0;i--){
         const hit=contacts[i]
-        if(hit.magma||hit.dian||hit.halberd||hit.hammer||hit.mech||hit.warrior||hit.star||hit.roar||hit.wildfire||hit.launch!=null&&target.stun>=hit.at)continue
+        if(hit.tremor||hit.magma||hit.dian||hit.halberd||hit.hammer||hit.mech||hit.warrior||hit.star||hit.roar||hit.wildfire||hit.launch!=null&&target.stun>=hit.at)continue
         if(!hit.shadow&&!hit.mark&&!hit.global&&!hit.daji&&!hit.qiao&&!hit.arrow&&!hit.oak&&!hit.fire&&!hit.judgment&&!hit.note&&!hit.brand&&!hit.timeSpell&&!hit.secondary)contacts.splice(i,1)
       }
   }

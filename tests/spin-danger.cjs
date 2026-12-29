@@ -1,6 +1,7 @@
 const assert=require('node:assert/strict')
 const launch=require('./launch-browser.cjs')
 const sendTouch=require('./send-touch.cjs')
+const skillGesture=require('./skill-gesture.cjs')
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
 async function check(browser,width,height,id,own=false){
@@ -24,7 +25,7 @@ async function check(browser,width,height,id,own=false){
     const c=CanvasRenderingContext2D.prototype,{fillText,drawImage,stroke}=c
     window.guides=[]
     c.fillText=function(label,...args){
-      if(/pulses? left$|^After Shroud · /.test(label))guides.push(label)
+      if(/pulses? left$|^After Shroud · |^Hammer( edge)? · Entering · /.test(label))guides.push(label)
       return fillText.call(this,label,...args)
     }
     c.stroke=function(...args){
@@ -105,6 +106,35 @@ async function check(browser,width,height,id,own=false){
     await press('.castSlots [value="2"]')
     await press('.castMenu .gold')
     await p.waitForSelector('#training.casting')
+    if(hammer&&width===568){
+      // Approach the high-damage rim at an angle, missing the first sweep.
+      assert.deepEqual(await step(30),[])
+      const walk=await skillGesture(p,p.locator('#stick'),true)
+      const prompt=()=>p.getAttribute('.spell.s1','aria-description')
+      await walk.down()
+      await walk.move(27,-40)
+      const entry=await step(0)
+      assert.ok(entry.includes('Hammer edge · Entering · 0.8s')&&!entry.includes('exit'),entry)
+      await p.waitForSelector('.spell.s1[data-block]')
+      assert.match(await prompt(),/Guard physical hit/)
+      await capture('rim')
+      await walk.move(-27,40)
+      assert.deepEqual(await step(0),[])
+      await p.waitForSelector('.spell.s1:not([data-block])')
+      await walk.move(27,-40)
+      // Wait for the second touchmove to reach the paused game before
+      // advancing all 23 simulation ticks in one browser task.
+      assert.ok((await step(0)).includes('Hammer edge · Entering · 0.8s'))
+      const last=await step(23)
+      assert.ok(last.includes('Hammer edge · 4 pulses left'),last)
+      assert.match(await prompt(),/Guard physical hit/)
+      await capture('contact')
+      await walk.up()
+      assert.deepEqual(errors,[])
+      console.log(width,height,pick,'Canvas Hammer crossing')
+      await p.close()
+      return
+    }
     if(touch){
       const send=await sendTouch(p),b=await p.locator('#stick').boundingBox()
       const x=b.x+b.width/2,y=b.y+b.height/2
@@ -144,6 +174,6 @@ async function check(browser,width,height,id,own=false){
 ;(async()=>{
   const browser=await launch()
   try{
-    for(const size of [[1280,720,117],[568,320,114],[390,844,117],[844,390,117,true],[1280,720,117,true],[568,320,114,true],[844,390,114,true]])await check(browser,...size)
+    for(const size of [[568,320,117],[1280,720,117],[568,320,114],[390,844,117],[844,390,117,true],[1280,720,117,true],[568,320,114,true],[844,390,114,true]])await check(browser,...size)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

@@ -10,6 +10,7 @@ async function check(browser,width,height){
     const response=await route.fetch()
     const body=(await response.text()).replace('flat.actors.paint(ctx,models,screen,s,t)',
       '$&;window.drawn=flat.actors.drawn').replace('const blastAim=!impact?', 'const blastAim=window.guide=!impact?')
+      .replace('const bars=[],otherBars=[]','window.ringAt=blastPlan&&{point:screen(blastPlan.center),radius:s*1.4};$&')
     await route.fulfill({response,body})
   })
   await page.route('**/game.js',async route=>{
@@ -63,24 +64,42 @@ async function check(browser,width,height){
   }
   await send('touchStart',press)
   await send('touchMove',{...press,x:press.x+32})
-  await page.waitForFunction(()=>!document.querySelector('#cancelCast').hidden)
+  // Chrome can coalesce pointer moves until the next display frame.
+  // Wait for each thumb state before advancing the controlled clock.
+  await page.waitForSelector('#skillWheel:not(.tapAim):visible')
   const miss=await sample('miss')
   assert.equal(miss.label,undefined,JSON.stringify(miss))
   assert.match(miss.aria,/Kaizer dashes clear/)
   await send('touchMove',press)
+  await page.waitForSelector('#skillWheel.tapAim:visible')
   const hit=await sample('hit')
   assert.match(hit.aria,/Dash path/)
   assert.match(hit.label,/Center · −\d+ HP/)
   assert.deepEqual(hit.position,{x:52,y:54})
   assert.deepEqual(hit.center,hit.position)
+  const circle=await page.locator('#cancelCast').boundingBox()
   await send('touchEnd')
   const queued=await sample('queued',3)
   assert.ok(queued.queued)
   assert.equal(queued.label,hit.label)
   assert.deepEqual(queued.center,hit.center)
+  const cancel=page.locator('#cancelQueued')
+  assert.deepEqual(await cancel.boundingBox(),circle)
+  assert.ok(await page.evaluate(width=>{
+    const button=document.querySelector('#cancelQueued')
+    const b=button.getBoundingClientRect()
+    const range=document.createRange()
+    range.selectNodeContents(button)
+    const text=range.getBoundingClientRect()
+    const [x,y]=ringAt.point
+    const clear=text.bottom<y-ringAt.radius||text.left>x+ringAt.radius
+    return clear&&button.parentElement.classList.contains('upperCaption')===(width===320)&&
+      b.width>=44&&b.height>=44&&document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)===button
+  },width))
   await page.evaluate(()=>{step(3);step(5)})
   const live=await sample('live')
   assert.ok(!live.queued)
+  assert.ok(await cancel.isHidden())
   assert.equal(live.label,hit.label)
   assert.deepEqual(live.center,hit.center)
   const landed=await page.evaluate(()=>{

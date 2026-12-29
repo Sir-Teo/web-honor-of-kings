@@ -1,3 +1,4 @@
+import {tremorStride} from './tremor-farm.js'
 import {activeMagma,pullSoldier} from './magma-farm.js'
 import {rangedTiming} from './ranged.js'
 import {rangedTimes} from './ranged-preview.js'
@@ -50,6 +51,7 @@ export function waveFlight(g,m,lead,start,contacts){
   const scene=marchPreview(g,[m],u.team,(ranged?start+2*tickRate:limit)-lead)
   const body=scene.copies.get(m)
   if(!body)return
+  const tremor=tremorStride(g,u.team,body,ranged?start/tickRate+2:limit/tickRate)
   const path=[]
   function point(v,t){
     const n=Math.round((t-g.time)*tickRate)
@@ -57,6 +59,7 @@ export function waveFlight(g,m,lead,start,contacts){
       const i=path.length
       if(i>=lead)scene.step(i)
       if(magma.length)pullSoldier(advanceTime(g.time,(i+1)/tickRate),body,magma)
+      tremor?.(advanceTime(g.time,(i+1)/tickRate))
       path.push({x:body.x,y:body.y})
     }
     return path[n-1]??m

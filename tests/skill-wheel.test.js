@@ -6,7 +6,7 @@ import {unaimedSkill} from '../web/aim.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {restoreSettings} from '../web/settings.js'
-import {minimapWheel,wheelDrag,wheelRadius,wheelPercent,wheelOrigin,wheelStart,skillTapRadius,sizeAimBuffer,movedFromPress,cancelGuard,cancelDelay} from '../web/skill-wheel.js'
+import {cancelCaption,minimapWheel,wheelDrag,wheelRadius,wheelPercent,wheelOrigin,wheelStart,skillTapRadius,sizeAimBuffer,movedFromPress,cancelGuard,cancelDelay} from '../web/skill-wheel.js'
 
 test('battle skill presentation and cursor correspond to the 12.1.1.10 panels',()=>{
   assert.deepEqual(skillPress,{holdMs:1000,pressed:.85,frames:5,rate:60})
@@ -20,6 +20,15 @@ test('battle skill presentation and cursor correspond to the 12.1.1.10 panels',(
       opacity:[[0,0],[.414282,.568627],[.580957,.670588],[1,0]]}})
   assert.equal(Object.keys(skillControlSources).length,16)
   for(const digest of Object.values(skillControlSources))assert.match(digest,/^[0-9a-f]{64}$/)
+})
+
+test('queued ground placements leave the nearer half of Cancel clear without moving the tap circle',()=>{
+  const box=Object.freeze({left:199.95,top:241,width:53.75,height:53.75})
+  const radius=1.4*320/23
+  assert.equal(cancelCaption(box,[243,293],radius),'top')
+  assert.equal(cancelCaption(box,[243,251],radius),'bottom')
+  assert.equal(cancelCaption(box,[258,305],radius),undefined)
+  assert.equal(cancelCaption({left:714,top:58,width:67,height:67},[534,245],1.4*844/45),undefined)
 })
 
 test('cancel protection measures uninterrupted time inside the zone',()=>{

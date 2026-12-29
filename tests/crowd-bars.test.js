@@ -5,9 +5,30 @@ import {castTimer,timerHeight} from '../web/charge-timer.js'
 import {attributeRenderer} from '../web/attribute-hud.js'
 import {placeBars} from '../web/health.js'
 import {unitBar,markSmiteBar,placeUnitBars} from '../web/unit-bars.js'
-import {captionShift,fitCombatBars} from '../web/crowd-bars.js'
+import {captionShift,fitCombatBars,leapPortrait} from '../web/crowd-bars.js'
 
 const overlaps=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top
+test('a streaming leap keeps its face beside Silence and below its own HP strip',()=>{
+  const foe={left:132,right:230,top:135,bottom:161}
+  const player={left:104,right:203,top:175,bottom:226}
+  for(const mirror of [false,true]){
+    const x=mirror?132:188
+    const blocks=[foe,player].map(b=>mirror?{...b,left:320-b.right,right:320-b.left}:b)
+    const face=leapPortrait(x,191,21,blocks,320,568)
+    assert.ok(!blocks.some(b=>overlaps(face,b)))
+    assert.ok(face.width>=22&&face.width<42)
+    assert.ok(Math.abs(face.left+face.width/2-x)<=32)
+    assert.ok(face.top>foe.bottom)
+  }
+})
+
+test('a clear or completely crowded leap keeps the full portrait at its anchor',()=>{
+  for(const blocks of [[],[{left:0,top:0,right:320,bottom:568}]]){
+    const face=leapPortrait(188,191,21,blocks,320,568)
+    assert.deepEqual(face,{left:167,right:209,top:170,bottom:212,width:42})
+  }
+})
+
 function fight(width=740){
   const player={team:0,hp:3000,max:3000,x:50,y:50},g={player,time:60,units:[],settings:{}}
   const hero=(u,x,y)=>({u,x,y,width:width/9,screenBottom:340})

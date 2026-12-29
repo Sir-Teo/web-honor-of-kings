@@ -17,7 +17,7 @@ import {fanRisk} from './fan-danger.js'
 import {fanPath} from './fan-contacts.js'
 import {beamContacts} from './beam-forecast.js'
 import {whirlContacts} from './whirl-contacts.js'
-import {spinFrames,warriorContacts,spinPower,visibleSpin,exposedToSpin,physicalSpinFrames,spinExposure} from './spin-contacts.js'
+import {spinFrames,warriorContacts,spinPower,visibleSpin,exposedToSpin,physicalSpinFrames,spinExposure,spinRoute} from './spin-contacts.js'
 import {barrageFlight,barrageHits} from './barrage-contacts.js'
 import {cinderContact,cinderFrames,cinderHits} from './cinder-contacts.js'
 
@@ -110,7 +110,7 @@ function movingSpells(g,h,point,consider){
   }
   const physical=physicalSpinFrames(g,h)
   if(physical){
-    const before=spinExposure(h,physical).contact,after=spinExposure(h,physical,point).contact
+    const before=spinRoute(g,h,physical).contact,after=spinExposure(h,physical,point).contact
     const name=f=>f.smash?(f.claw?'Robo Smash':'slam'):'spin'
     const edge=after?.hammer&&spinPower(after,point)>after.spin.power
     compare(before&&name(before),edge?'Hammer edge':after&&'In '+name(after),before?.at,after?.at)
