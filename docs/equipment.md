@@ -240,7 +240,7 @@ With **Last-hit, tower, camp and sharing hints** on, a finish or countdown can a
 
 **Hunter → Smite**, **Crimson → Smite** and **Shot → Smite** count down to the first hit expected to bring the target within finishing range. **KO** means the indicated damage could finish the monster without Smite. **Bond ends** marks a lethal opening when Primal Bond expires. Hits on the same tick resolve together before you can cast.
 
-**Swing → Smite** means a melee attack already underway should put the monster within finishing range. **Swing KO** means the attack itself could finish it. Watch for changes if the attacker is interrupted or the monster moves.
+**Swing → Smite** means a melee attack already underway should put the monster within finishing range. **Swing KO** means the attack itself could finish it. The guide also checks for swings aimed at a nearby enemy that can hit the monster, including Kaizer’s empowered attack on landing. Watch for changes if the attacker is interrupted, loses the main target or the monster moves.
 
 **Stay in Smite range** warns that continuing in your current direction would take you too far from a stationary target before the opening. Stop or turn back to check the countdown again.
 

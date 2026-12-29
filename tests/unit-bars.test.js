@@ -68,6 +68,19 @@ test('boss bars clear top controls on short screens without detaching or moving 
   assert.ok(!boss(235,-90,30).bounds)
 })
 
+test('a narrow landscape effects row clears the boss name without moving adjacent bars',()=>{
+  const strip={left:108,right:182,bottom:81}
+  for(const x of [176,320]){
+    const bar=measure(x,75,{kind:'boss',boss:true,buff:'tyrant'})
+    bar.above+=16
+    fitBossBar(bar,160,568,320,[],strip)
+    if(x===176){
+      assert.equal(bar.y-bar.above,81)
+      assert.ok(bar.y+bar.below<=144)
+    }else assert.equal(bar.y,75)
+  }
+})
+
 test('camp health fits beside a team call without shifting the health bar or crossing another control',()=>{
   const b={x:201,y:366,above:3,width:64}
   const call={left:36,right:173,top:347,bottom:362}

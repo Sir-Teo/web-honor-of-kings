@@ -1,7 +1,7 @@
 import {takeoffTick,landing} from './lu-bu.js'
 import {strafeThreats} from './strafe-danger.js'
 import {arrowThreats} from './piercing-danger.js'
-import {combatSpeed,defenseMotion,homingArrival,retimeVolley} from './homing-arrival.js'
+import {combatSpeed,homingMotion,homingArrival,retimeVolley} from './homing-arrival.js'
 import {iceArmorGrant,iceArmorDuration,iceArmorCooldown,slingMark,slingBurst} from './contact-control.js'
 import {canUseCommon,commonSkills,frozenBonus,healAmount} from './common.js'
 import {curtainReady,darkCurtain,punisher} from './weapons.js'
@@ -94,7 +94,7 @@ export function incomingHits(g,h,includeWave=false,flightOnly=false){
     // Defensive items and the health strip must use the same contact
     // tick, even when steering swaps the order of two incoming shots.
     const tracked=structure||u.kind==='fountain'||s.yuBolt
-    if(tracked)walk??=defenseMotion(g,h)
+    if(tracked)walk??=homingMotion(g,h)
     const at=homingArrival(s,t,s.v,s.flyAt,tracked&&walk)
     // A tracking bolt lost on takeoff cannot reconnect on landing.
     if(s.v.halberd&&at>=takeoffTick(s.v,t))continue

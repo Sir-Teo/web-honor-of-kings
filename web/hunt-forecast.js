@@ -9,7 +9,7 @@ import {huntPower,huntTick,startHunt} from './hunting.js'
 import {burnTick,crimsonHit} from './crimson.js'
 import {basicReady} from './attack-speed.js'
 import {directionalAttack} from './targeting.js'
-import {swingThreat} from './melee-threats.js'
+import {laneSwing} from './lane-swings.js'
 import {steerBefore,steering} from './ground-steering.js'
 import {homingWait} from './projectiles.js'
 import {inSight} from './vision.js'
@@ -73,25 +73,32 @@ export function campFinishes(g,u,v){
 // Other homing basics require a stationary target.
 function incoming(g,u,v){
   const shots=[]
-  if(!g.shots.length||!stationaryCamp(g,u,v))return shots
+  if(!stationaryCamp(g,u,v))return shots
+  // Only the live HUD follows interruptible attacks. The locked body
+  // may be a rival in the pit or a soldier moving through the swing.
+  function swing(s,seq){
+    if(s.v!==v&&s.v.buff&&!stationaryCamp(g,u,s.v))return
+    laneSwing(g,v,s,hit=>{
+      if(s.expires<hit.at-1e-8)return
+      shots.push({at:hit.at,s,seq,swing:hit})
+    })
+  }
   for(const [seq,s] of g.shots.entries()){
-    if(s.thunder||s.v!==v||s.done||s.life!==v.life||s.launch||s.yuBolt)continue
+    if(s.thunder||s.done||!s.v||s.life!==s.v.life||s.launch||s.yuBolt)continue
     const a=s.u
     if(!a.hero||a.team!==u.team||a.retired)continue
-    // Only the live HUD follows an interruptible swing. A bot deciding
-    // whether to spend Smite still requires a committed finish.
-    if(s.meleeAt!=null){
-      const walk=a===u&&a.hero.id===538?steerBefore(g,a,impactTime(g.time,s.meleeAt-g.time)):null
-      swingThreat(g,v,s,swing=>{
-        if(s.expires<swing.at-1e-8)return
-        shots.push({at:swing.at,s,seq,swing})
-      },v,u.team,{walk})
-      continue
-    }
-    if(s.handX==null||!(s.speed>0)||!inSight(g,s,u.team,u))continue
+    if(s.meleeAt!=null){swing(s,seq);continue}
+    if(s.v!==v||s.handX==null||!(s.speed>0)||!inSight(g,s,u.team,u))continue
     const at=impactTime(g.time,homingWait(s,g.time))
     if(s.expires<at-1e-8)continue
     shots.push({at,s,seq})
+  }
+  // Kaizer appends his empowered attack in hero order on landing,
+  // after all swings and missiles that are already in flight.
+  for(const [i,a] of g.heroes.entries()){
+    const dash=a.tempestDash
+    if(dash?.shot?.v&&a.team===u.team&&!a.retired&&dash.life===a.life&&a.action==='Spell2_1')
+      swing(dash.shot,g.shots.length+i)
   }
   return shots
 }
@@ -203,12 +210,12 @@ function opening(g,u,v,lethal){
       if(s.thunder&&s.enhanced)scene.hurt(s.u,target,s.bonus,true,false,true)
       if(swing){
         if(target.x!==v.x||target.y!==v.y)continue
-        scene.hurt(s.u,target,swing.power,false,swing.pure,false,undefined,swing.attackPoint)
+        scene.hurt(s.u,target,swing.power,false,swing.pure,swing.secondary,undefined,swing.attackPoint)
       }else if(s.arrows){
         for(const [i,a] of s.arrows.entries())scene.hurt(s.u,target,a.damage,false,false,s.secondary||i>0)
       }else scene.hurt(s.u,target,s.damage,!!s.ice,false,s.secondary)
       if(target.hp<=0)return {at,reason:swing?'Swing KO':'Shot KO'}
-      if(!s.secondary&&target.hp<before){
+      if(!s.secondary&&!swing?.secondary&&target.hp<before){
         if(s.u.jungle)startHunt(scene,s.u,target)
         crimsonHit(s.u,target,at)
       }

@@ -11,7 +11,7 @@ import {flightSpeed} from './shadow.js'
 import {laneContacts} from './lane-impact.js'
 import {tapPosition} from './attack-reach.js'
 import {homingWait} from './projectiles.js'
-import {combatSpeed,defenseMotion,homingArrival,retimeVolley} from './homing-arrival.js'
+import {combatSpeed,homingMotion,homingArrival,retimeVolley} from './homing-arrival.js'
 import {speedToward} from './movement.js'
 import {firstRespawn} from './ace.js'
 import {dist} from './kits.js'
@@ -422,7 +422,7 @@ export function defenseFlight(shots,player,t,arrivals,g){
     count++
     kind??=source
     if(t==null||!(s.speed>0))continue
-    walk??=defenseMotion(g,player)
+    walk??=homingMotion(g??{time:t},player)
     const hit=homingArrival(s,t,player,s.flyAt,walk)
     if(!Number.isFinite(hit))continue
     if(at==null||hit<at){at=hit;kind=source}

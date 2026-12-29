@@ -1430,6 +1430,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const {move,attack,flick}=game.input
     const aiming=!!game.input.preview||player.hero.id===105&&[0,2].includes(game.input.bufferedSkill?.i)
     if(!game.practice&&!game.replay&&defenseCache.t===t&&defenseCache.px===player.x&&defenseCache.py===player.y&&
+       defenseCache.tempestDash===player.tempestDash&&defenseCache.nimbus===player.nimbus&&
        defenseCache.halberd===player.halberd&&defenseCache.hp===player.hp&&defenseCache.shroud===player.shroud&&defenseCache.immune===player.immune&&
        defenseCache.invulnerable===player.invulnerable&&defenseCache.fx===fx&&defenseCache.fy===fy&&defenseCache.warn===warn){
       // Dash paths, leap targets and cancel gestures can all change
@@ -1455,6 +1456,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     defenseCache.mx=move.x;defenseCache.my=move.y;defenseCache.attack=attack;defenseCache.flick=flick
     defenseCache.halberd=player.halberd
+    defenseCache.tempestDash=player.tempestDash;defenseCache.nimbus=player.nimbus
     defenseCache.shroud=player.shroud;defenseCache.immune=player.immune;defenseCache.invulnerable=player.invulnerable
     defenseCache.t=t;defenseCache.px=player.x;defenseCache.py=player.y;defenseCache.hp=player.hp
     defenseCache.fx=fx;defenseCache.fy=fy;defenseCache.warn=warn
@@ -3388,7 +3390,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         }
       }
       if(u.kind==='tower')b.baseY=baseY
-      if(u.boss||u.kind==='base')fitBossBar(b,baseY,w,h,barControls)
+      if(u.boss||u.kind==='base')fitBossBar(b,baseY,w,h,barControls,strip)
       if(u.kind==='base'&&baseX>=0&&baseX<=w&&baseY>0&&baseY<h&&!b.labels&&
          barControls.some(r=>r.left<b.x+b.right&&r.right>b.x-b.left&&r.top<b.y+b.below&&r.bottom>b.y-b.above))
         crowdedCrystal={b,baseX,baseY}

@@ -2,6 +2,7 @@ const assert=require('node:assert/strict')
 const launch=require('./launch-browser.cjs')
 const gesture=require('./skill-gesture.cjs')
 
+const swing=process.env.SWING==='1'
 const strike=process.env.STRIKE==='1'
 const split=process.env.SPLIT==='1'
 const globalShot=process.env.SPLASH==='1'
@@ -38,6 +39,7 @@ async function check(browser,width,height,canvas){
     await page.route('**/game.js',async route=>{
       const response=await route.fetch()
       const teams=[[167,judgment?537:note?184:time?118:qiao?106:angela?142:thunder?537:daji?109:169,174,110,112],[time?109:118,152,153,105,angela?109:142]]
+      if(swing)teams[0][1]=193
       const body=(await response.text()).replace('matchTeams(pick,pool)',
         JSON.stringify(teams)+'.map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
       await route.fulfill({response,body})
@@ -88,7 +90,7 @@ async function check(browser,width,height,canvas){
         }
         if(this.canvas.id==='overlay'&&this.textAlign==='left'&&text==='0.5s')
           timers.push({x,y,w:this.measureText(text).width})
-        if(this.canvas.id==='overlay'&&/HP to Smite|Close in for Smite|Hunter → Smite|Hunter KO|(?:Shark Cannon|Sun Arrow|Volley|Burst|Beam|Judgment|Earworm(?: bounce| repeat)?|Time Bomb|Bomb burst|Time Lapse|Lapse burst|Fan(?: return)?|Breeze|Meteor|Fireballs) (?:→|KO)|Cinders (?:→|KO)|Wish (?:→|KO)|Echo (?:→|KO)|Afterglow|Sling|(?:Split|Shadow|Strike) (?:→|KO)|Soul Impact →|Strike a Pose →|Heartbreaker (?:→|KO)|Oak Bolt|Feathers →|Strafe →|Smite now|Bond ends/.test(text))
+        if(this.canvas.id==='overlay'&&/HP to Smite|Close in for Smite|Hunter → Smite|Hunter KO|Swing (?:→|KO)|(?:Shark Cannon|Sun Arrow|Volley|Burst|Beam|Judgment|Earworm(?: bounce| repeat)?|Time Bomb|Bomb burst|Time Lapse|Lapse burst|Fan(?: return)?|Breeze|Meteor|Fireballs) (?:→|KO)|Cinders (?:→|KO)|Wish (?:→|KO)|Echo (?:→|KO)|Afterglow|Sling|(?:Split|Shadow|Strike) (?:→|KO)|Soul Impact →|Strike a Pose →|Heartbreaker (?:→|KO)|Oak Bolt|Feathers →|Strafe →|Smite now|Bond ends/.test(text))
           labels.push({x,y,text,w:this.measureText(text).width+10})
         return fill.call(this,text,x,y,...a)
       }
@@ -140,6 +142,39 @@ async function check(browser,width,height,canvas){
       const description=await button.getAttribute('aria-description')
       assert.ok(description.includes(text),description)
       assert.match(description,/^Azure Golem · /)
+    }
+    if(swing){
+      // The portrait case locks the monster. In landscape the same
+      // landing has to clip it while the swing is locked to a defender.
+      await page.evaluate(direct=>{
+        const a=Object.assign(g.heroes[1],{x:50,y:50,ranks:[1,1,1]})
+        if(!g.cast(a,1,{x:1,y:0}))throw Error('Blade Tempest')
+        step(21)
+        Object.assign(v,v.spawn,{aggro:null,hp:1650,moving:false})
+        Object.assign(a,v.spawn,{x:v.x+5})
+        const lock=direct?v:Object.assign(g.heroes[5],v.spawn,{revealed:g.time+1})
+        g.attack(a,lock)
+        if(a.tempestDash?.shot?.v!==lock)throw Error('Missing empowered swing')
+      },width===320)
+      await cue('Swing → Smite · 0.3s',null)
+      await down()
+      await cue('Swing → Smite · 0.3s')
+      assert.equal(await page.evaluate(()=>incoming.length),1)
+      await page.evaluate(()=>{v.hp=100})
+      await cue('Swing KO · 0.3s',false)
+      assert.equal(await page.evaluate(()=>incoming.length),0)
+      await page.evaluate(()=>{v.hp=1650;step(8)})
+      await cue('Swing → Smite · 0.03s')
+      assert.ok(await page.evaluate(()=>v.hp===1650&&!!g.heroes[1].tempestDash))
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/tempest-smite-'+width+'.png'})
+      await page.evaluate(()=>step(1))
+      await cue('Smite now',false)
+      assert.ok(await page.evaluate(()=>v.hp>0&&v.hp<=1600&&!incoming.length&&!g.heroes[1].tempestDash))
+      await up()
+      await page.waitForFunction(()=>!v.hp&&!labels.length&&u.commonReady>g.time)
+      assert.deepEqual(errors,[])
+      console.log(width,height,canvas?'Canvas':'WebGL','Blade Tempest',width===320?'direct':'splash','and Smite secured')
+      return
     }
     if(strike){
       assert.equal(await page.locator('canvas[data-layer="ground"]').count(),Number(!canvas))
@@ -820,7 +855,7 @@ async function check(browser,width,height,canvas){
 ;(async()=>{
   const browser=await launch()
   try{
-    if(strike||split){
+    if(strike||split||swing){
       for(const [w,h] of [[320,568],[740,320]])await check(browser,w,h,process.env.WEBGL!=='1')
       return
     }

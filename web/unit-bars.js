@@ -216,9 +216,13 @@ export function fitTowerBar(game,b,w,h,controls,occupied,spare){
 // Tall bosses and crystals can project bars above the screen even with
 // their feet near the center. Keep the full label below the top HUD,
 // but never pull a bar back in from a pit beyond the camera.
-export function fitBossBar(b,baseY,w,h,controls){
-  if(b.x<0||b.x>w||baseY<=0||baseY>h||b.y-b.above>h*.22)return
-  let top=3
+export function fitBossBar(b,baseY,w,h,controls,strip){
+  if(b.x<0||b.x>w||baseY<=0||baseY>h)return
+  // On short phones the effects row can extend below the top HUD.
+  // Use its measured edge only over the part of the bar it covers.
+  const effects=b.u.boss&&strip&&strip.right>b.x-b.left&&strip.left<b.x+b.right
+  let top=effects?strip.bottom:3
+  if(b.y-b.above>Math.max(top,h*.22))return
   for(const box of controls){
     if(box.bottom>h*.22||box.right<=b.x-b.left||box.left>=b.x+b.right)continue
     top=Math.max(top,box.bottom+3)

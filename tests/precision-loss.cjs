@@ -13,6 +13,12 @@ async function run(){
       page.setDefaultTimeout(12000)
       await page.addInitScript(settings=>localStorage.setItem('hok.preferences',JSON.stringify(settings)),
         {preciseAttack,precisionCast,autoAttack:false,autoBuy:false})
+      await page.route('**/game.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text()).replace('matchTeams(pick,pool)',
+          '[[169,117,105,166,184],[109,193,123,167,142]].map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
+        await route.fulfill({response,body})
+      })
       await page.route('**/battle.js',async route=>{
         const response=await route.fetch()
         const body=(await response.text()).replace('raf=requestAnimationFrame(frame)',`
@@ -165,6 +171,57 @@ async function run(){
         advance()
         return game.lockedTarget()===creep&&game.player.lastStrike?.target===creep
       }))
+      // A committed enemy move can cancel a tap even with walking Lead
+      // disabled. Compare the touch wheel, portrait and queued sword.
+      await page.evaluate(()=>{
+        game.lockTarget(null)
+        creep.hp=0
+        game.settings.leadAim=false
+        for(let i=0;i<36;i++)advance()
+        Object.assign(game.player,{x:49,y:44})
+      })
+      for(const [index,age,gap,risk] of [
+        [6,3,1,'Enemy leaving range'],[7,13,.6,'Takeoff breaks lock'],[8,16,.3,'Enemy leaving range']
+      ]){
+        const name=await page.evaluate(({index,age,gap})=>{
+          const u=game.player
+          game.lockTarget(null)
+          window.runner=game.heroes[index]
+          Object.assign(runner,{x:u.x+game.attackReach()-gap,y:u.y,ranks:[1,1,1],revealed:100})
+          if(index===8){
+            game.toggleRecall(runner)
+            advance()
+            game.toggleRecall(runner)
+          }else if(!game.cast(runner,index===7?2:1,{x:1,y:0}))throw Error('Missing enemy cast')
+          for(let i=0;i<age;i++)advance()
+          u.next=game.time+5/30
+          repaint()
+          return runner.hero.name
+        },{index,age,gap})
+        const face=page.locator('#portraits button').nth(index-5)
+        assert.equal(await face.getAttribute('title'),'Lock and attack '+name+' · '+risk)
+        await send('touchStart',start)
+        await send('touchMove',{...start,x:start.x+b.width*.68*7.5/16})
+        await page.waitForFunction(()=>game.input.precision?.target===runner)
+        await hint(name+'\n'+risk)
+        if(process.env.CAPTURE)await page.screenshot({path:'.work/precision-risk-'+index+'-'+width+'.png'})
+        await send('touchCancel')
+        await page.evaluate(()=>repaint())
+        await face.tap()
+        await page.evaluate(()=>repaint())
+        const sword=page.locator('#attack[data-swing-risk]')
+        assert.equal(await sword.count(),1)
+        assert.ok((await sword.getAttribute('aria-description')).includes('Attack queued · '+name+' · '+risk))
+        if(process.env.CAPTURE&&index===6)await page.screenshot({path:'.work/precision-swing-'+width+'.png'})
+        assert.ok(await page.evaluate(()=>{
+          for(let i=0;i<5;i++)advance()
+          const lost=!game.input.bufferedAttack&&game.player.lastStrike?.target!==runner
+          runner.hp=0
+          advance()
+          return lost
+        }))
+        assert.equal(await sword.count(),0)
+      }
       assert.deepEqual(errors,[])
       console.log(width,height,preciseAttack,precisionCast,'loss before and after lift, fresh attack passed')
       await page.close()

@@ -1,7 +1,6 @@
-import {projectilePoint} from './kaizer.js'
 import {takeoffTick} from './lu-bu.js'
 import {steeringPath} from './ground-steering.js'
-import {combatSpeed,defenseMotion} from './homing-arrival.js'
+import {combatSpeed,homingMotion} from './homing-arrival.js'
 import {inSight} from './vision.js'
 import {dist} from './kits.js'
 import {impactTime,advanceTime,tickRate} from './match-clock.js'
@@ -26,21 +25,9 @@ function acquisitionPath(g,fightAt){
   // During flight, the first targetable position is the fixed landing.
   if(u.halberd&&u.untargetableUntil>g.time)return ()=>u.halberd.to
   const fight=Number.isFinite(fightAt)?fightAt:undefined
-  if(u.tempestDash){
-    // Both Blade Tempest dashes move before acquisition. A held stick
-    // can first walk after landing. Keep the original clock so a flick
-    // consumed during the dash cannot be replayed after it.
-    const dash=at=>projectilePoint(g,u,at)
-    if(!g.input.move?.x&&!g.input.move?.y)return dash
-    const end=u.tempestDash.end,to=dash(end)
-    const runner={...u,x:to.x,y:to.y,tempestDash:null,walkFrom:to===u?u.walkFrom:end}
-    const scene=Object.assign(Object.create(g),{player:runner})
-    const walk=defenseMotion(scene,runner,fight)
-    return at=>walk&&(to===u||at>end)?walk(advanceTime(at,1/tickRate)):dash(at)
-  }
-  const walk=u.nimbus?steeringPath(g,u):defenseMotion(g,u,fight)
-  if(walk)return at=>walk(advanceTime(at,1/tickRate))
-  return false
+  if(!u.nimbus)return homingMotion(g,u,fight,true)
+  const ride=steeringPath(g,u)
+  return at=>ride(advanceTime(at,1/tickRate))
 }
 
 function crossingTick(g,d,ready,path){

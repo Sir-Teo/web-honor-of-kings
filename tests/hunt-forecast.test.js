@@ -334,6 +334,88 @@ test('Smite checks Kaizer isolation and Lu Bu enchantment at contact',()=>{
   }
 })
 
+test('a Wukong swing aimed at a rival only opens Smite inside the staff box',()=>{
+  for(const offset of [1.749,1.751]){
+    const {g,u,v,cue,preview,step}=scene(167,1511,'overlord')
+    Object.assign(u,{x:v.x+2,y:v.y+offset})
+    const rival=Object.assign(g.heroes[5],{x:v.x,y:u.y,revealed:g.time+1})
+    v.hp=preview().damage+50
+    g.attack(u,rival)
+    const before=[v.hp,rival.hp,u.critCharge,g.seed]
+    const hint=cue(),inside=offset<1.75
+    assert.equal(hint.reason,inside?'Swing → Smite':undefined)
+    assert.deepEqual(idleSmiteWindow(g,preview()),inside?hint:undefined)
+    assert.deepEqual([v.hp,rival.hp,u.critCharge,g.seed],before)
+    assert.ok(!v.hunters)
+    step(6)
+    assert.ok(rival.hp<before[1])
+    assert.equal(preview().lethal,inside)
+    assert.equal(!!v.hunters,inside)
+    assert.equal(v.hp,inside?hint.remaining:before[0])
+  }
+})
+
+test('a lost primary cancels the pending sweep but a hammer splash never starts Hunter',()=>{
+  for(const lost of [true,false]){
+    const {g,u,v,cue,preview,step}=scene(117)
+    u.x+=2
+    u.hammer=g.time+1
+    u.ranks[0]=1
+    const rival=Object.assign(g.heroes[5],v.spawn,{revealed:g.time+1})
+    v.hp=preview().damage+200
+    g.attack(u,rival)
+    // The splash leaves less HP than a single Hunter tick would remove.
+    assert.equal(cue().at,undefined)
+    v.hp-=150
+    const hint=cue()
+    assert.equal(hint.reason,'Swing → Smite')
+    if(lost){
+      rival.revealed=0
+      rival.hiddenUntil=g.time+1
+      assert.equal(cue().at,undefined)
+    }
+    step(14)
+    assert.equal(g.time,hint.at)
+    assert.equal(v.hp,lost?1650:hint.remaining)
+    assert.ok(!v.hunters)
+  }
+})
+
+test('a friendly Blade Tempest follow-up predicts direct and splash damage from its landing',()=>{
+  for(const direct of [true,false]){
+    const {g,v,cue,preview,step}=scene(167,1511,'overlord')
+    const a=Object.assign(g.makeHero(heroes.find(h=>h.id===193),0,1),v.spawn,
+      {x:v.x+5,ranks:[1,1,1],empowered:g.time+1})
+    g.heroes.push(a)
+    g.units.push(a)
+    const lock=direct?v:Object.assign(g.heroes[5],v.spawn,{revealed:g.time+1})
+    v.hp=preview().damage+50
+    g.attack(a,lock)
+    const {shot}=a.tempestDash
+    assert.ok(!g.shots.includes(shot))
+    // Ignore an empty swing with no primary target.
+    g.shots.push({...shot,v:null})
+    const hint=cue()
+    g.shots.pop()
+    assert.equal(hint.reason,'Swing → Smite')
+    for(const [obj,key,value] of [[shot,'v',undefined],[shot,'done',true],[a,'stun',g.time+1],[a,'action','Idle'],
+      [a,'team',1],[a,'life',a.life+1],[lock,'life',lock.life+1]]){
+      const before=obj[key]
+      obj[key]=value
+      assert.equal(cue().at,undefined,key)
+      obj[key]=before
+    }
+    step(8)
+    assert.ok(!preview().lethal)
+    assert.equal(cue().at,hint.at)
+    step()
+    assert.equal(g.time,hint.at)
+    assert.equal(v.hp,hint.remaining)
+    assert.equal(v.hp,direct?1188:1342)
+    assert.ok(preview().lethal)
+  }
+})
+
 test('Ying can steer out of melee contact without leaving Smite range',()=>{
   const {g,u,v,cue,preview,step}=scene(538,1511,'overlord')
   delete g.playerActions

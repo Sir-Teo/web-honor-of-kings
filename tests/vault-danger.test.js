@@ -289,3 +289,28 @@ test('Sprint loses its extra speed on the first Vault hit even if the later bolt
     for(const hit of hits)assert.equal(hit.at,actual.get(hit.source))
   }
 })
+
+test('the remaining Vault bolts track both Blade Tempest dashes on every contact tick',()=>{
+  for(const follow of [false,true])for(const x of [-1,1]){
+    const {g,h,step}=scene(5,193,48)
+    step(27)
+    if(follow){
+      h.empowered=g.time+4
+      g.attack(h,null,{x,y:0})
+    }else assert.ok(g.cast(h,1,{x,y:0}))
+    assert.ok(h.tempestDash)
+    let hits=incomingHits(g,h).filter(a=>a.source.yuBolt)
+    assert.equal(hits.length,2)
+    for(let i=0;i<24&&hits.length;i++){
+      const expected=Math.min(...hits.map(a=>a.at))
+      const warning=vaultWarning(g)
+      assert.equal(warning.count,hits.length)
+      assert.equal(warning.at,expected)
+      step()
+      for(const hit of hits)assert.equal(!!hit.source.done,g.time===hit.at)
+      hits=hits.filter(a=>!a.source.done)
+    }
+    assert.equal(hits.length,0)
+    assert.equal(vaultWarning(g),undefined)
+  }
+})

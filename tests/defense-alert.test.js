@@ -648,3 +648,55 @@ test('a remote hero keeps the earliest threat and a committed bolt takes priorit
   assert.equal(danger.detail,'Crystal shot ~0.7s')
   assert.equal(danger.badge,'Lethal')
 })
+
+test('released tower and crystal bolts follow Blade Tempest before checking shield expiry',()=>{
+  for(const crystal of [false,true])for(const follow of [false,true])for(const x of [-1,1]){
+    const g=new Match(heroes.find(h=>h.id===193),{autoAttack:false})
+    const u=g.player,d=crystal?g.bases[1]:g.defenses.find(d=>d.team&&d.tier===3&&d.lane===1)
+    g.bot=()=>{}
+    g.wave=Infinity
+    g.time=60
+    Object.assign(d,{x:54,y:48})
+    Object.assign(u,{x:48,y:48,ranks:[1,1,1],shield:2000,shieldUntil:60+(crystal?7:23)/30})
+    g.tick(1/30)
+    const bolt=g.shots.find(s=>s.u===d&&s.v===u)
+    assert.ok(bolt)
+    if(follow){
+      u.empowered=g.time+4
+      g.attack(u,null,{x,y:0})
+    }else assert.ok(g.cast(u,1,{x,y:0}))
+    assert.ok(u.tempestDash)
+    const expected=defenseAlert(g)
+    assert.equal(expected.impact.label==='Shielded',x===1)
+    assert.equal(defenseFlight(g.shots,u,g.time).at,expected.at)
+    // The held retreat resumes after landing. Even out of range,
+    // the original bolt remains live and can outlast a shield.
+    if(!crystal&&x===-1)g.input.move.x=-1
+    const before=[u.x,u.y,u.shield,u.tempestDash.end,bolt.x,bolt.y,g.seed]
+    const alert=defenseAlert(g)
+    assert.deepEqual([u.x,u.y,u.shield,u.tempestDash.end,bolt.x,bolt.y,g.seed],before)
+    if(g.input.move.x)assert.ok(alert.at>expected.at)
+    for(let i=0;i<45&&!bolt.done;i++){
+      assert.equal(defenseAlert(g).at,alert.at)
+      const aid=incomingHits(g,u)?.find(h=>h.source===bolt)
+      assert.equal(aid?.at,alert.at<=g.time+.9+1e-8?alert.at:undefined)
+      g.tick(1/30)
+    }
+    assert.ok(bolt.done)
+    assert.equal(g.time,alert.at)
+    assert.equal(u.hp,alert.impact.remaining)
+  }
+})
+
+test('an interrupted Blade Tempest no longer moves the incoming tower contact',()=>{
+  const {g,u,step}=scene(heroes.find(h=>h.id===193))
+  const still=defenseAlert(g).at
+  u.ranks[1]=1
+  assert.ok(g.cast(u,1,{x:-1,y:0}))
+  assert.ok(defenseAlert(g).at>still)
+  u.stun=g.time+1
+  assert.equal(defenseAlert(g).at,still)
+  assert.equal(incomingHits(g,u).find(h=>h.structure).at,still)
+  step(21)
+  assert.ok(!u.tempestDash&&u.hp<u.max)
+})

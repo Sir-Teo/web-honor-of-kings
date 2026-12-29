@@ -2,7 +2,7 @@ import {inSight} from './vision.js'
 import {targetable} from './targeting.js'
 import {vaultBolt} from './consort-yu.js'
 import {vaultContact,vaultTracks,vaultFlights} from './yu-timing.js'
-import {defenseMotion,homingArrival} from './homing-arrival.js'
+import {homingMotion,homingArrival} from './homing-arrival.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {nimbusPoint} from './wukong.js'
 
@@ -27,7 +27,7 @@ export function vaultImpact(g,u,h,point=h){
   const at=impactTime(t,a.start+vaultContact-t)
   // Losing the lock on any approach tick ends the cast. A Flash
   // preview supplies a fixed landing independent of the current stick.
-  const walk=point===h&&defenseMotion(g,h)
+  const walk=point===h&&homingMotion(g,h)
   if(walk||point.nimbus){
     for(let i=1;i<=Math.round((at-t)*tickRate);i++){
       const check=advanceTime(t,i/tickRate)
@@ -46,7 +46,7 @@ export function vaultRisk(g,h,point=h){
   // Share the projected walk across all releases, including bolts
   // already in flight. No path is needed until we see a volley.
   let walk
-  function motion(){return walk??=point===h&&defenseMotion(g,h)}
+  function motion(){return walk??=point===h&&homingMotion(g,h)}
   function bolt(s){
     const at=homingArrival(s,t,point,s.release,motion())
     if(at>s.expires+1e-8||h.immune>at||h.invulnerable>at)return

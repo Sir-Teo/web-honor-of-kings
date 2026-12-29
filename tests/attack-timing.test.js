@@ -3,6 +3,7 @@ import test from 'node:test'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {attackTiming,drawAttackTiming} from '../web/attack-timing.js'
+import {precisionHint} from '../web/precision.js'
 import {restoreSettings} from '../web/settings.js'
 
 const dt=1/30
@@ -356,6 +357,62 @@ test('runner warnings follow the Lead setting and disappear when the target stop
   assert.equal(cue().risk,undefined)
   for(let j=0;j<4;j++)tick()
   assert.equal(u.lastStrike.target,v)
+})
+
+// Commit an actual enemy action. Portrait, health-bar and precision
+// controls should describe the same reservation that Match evaluates.
+function committedTap(id,leadAim,gap,age,ticks,risk,{move=0,dir=1,interrupt=false}={}){
+  const {g,u,tick,cue}=scene()
+  Object.assign(g.settings,{leadAim,tapHealthBars:true})
+  Object.assign(u,{x:49,y:44})
+  const v=g.makeHero(heroes.find(h=>h.id===id),1,1)
+  g.heroes.push(v)
+  g.units.push(v)
+  Object.assign(v,{x:u.x+g.attackReach()-gap,y:u.y,ranks:[1,1,1],revealed:50})
+  if(id===167){
+    assert.ok(g.toggleRecall(v))
+    tick()
+    assert.ok(g.toggleRecall(v))
+  }else assert.ok(g.cast(v,id===123?2:1,{x:dir,y:0}))
+  for(let i=0;i<age;i++)tick()
+  if(interrupt)v.stun=g.time+4*dt
+  u.next=g.time+ticks*dt
+  g.input.move.x=move
+  const point=[v.x,v.y],action=ticks===1?'Release to attack':'Release to queue'
+  g.input.precision={target:v}
+  assert.equal(precisionHint(g),v.hero.name+'\n'+(risk??action))
+  g.input.precision=null
+  assert.ok(leadAim?g.tapPortrait(v):g.tapLock(v,'bar'))
+  const queued=g.input.bufferedAttack
+  assert.equal(cue().risk,risk)
+  assert.equal(attackTiming(g,new Set([v])),undefined)
+  assert.equal(g.input.bufferedAttack,queued)
+  assert.deepEqual([v.x,v.y],point)
+  for(let i=0;i<ticks;i++)tick()
+  assert.equal(u.lastStrike?.target===v,!risk)
+}
+
+test('both Blade Tempest steps precede the swing, including a ready attack and a closing step',()=>{
+  for(const lead of [false,true]){
+    const leaving='Enemy leaving range'
+    committedTap(193,lead,.1,3,1,leaving)
+    committedTap(193,lead,1,3,5,leaving)
+    committedTap(193,lead,2.72,12,5,leaving)
+    committedTap(193,lead,1,3,5,undefined,{interrupt:true})
+    committedTap(193,lead,1.25,3,3,undefined,{move:1})
+    committedTap(193,lead,1.75,3,3,'Stop to stay in range',{move:-1})
+    committedTap(193,lead,.01,3,3,undefined,{move:-1,dir:-1})
+  }
+})
+
+test('takeoff breaks a reservation on the same tick, while Nimbus moves after the player acts',()=>{
+  for(const lead of [false,true]){
+    committedTap(123,lead,.6,17,1,'Takeoff breaks lock')
+    committedTap(123,lead,.6,13,4)
+    committedTap(123,lead,.6,13,5,'Takeoff breaks lock')
+    committedTap(167,lead,.3,15,5)
+    committedTap(167,lead,.3,16,5,'Enemy leaving range')
+  }
 })
 
 test('the meter opens on the first playable tick after control, unless another action still blocks it',()=>{

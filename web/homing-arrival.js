@@ -1,6 +1,7 @@
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {windBonus} from './boots.js'
 import {homingWait} from './projectiles.js'
+import {projectilePoint} from './kaizer.js'
 import {nimbusPoint} from './wukong.js'
 import {steering,steeringPath} from './ground-steering.js'
 
@@ -10,6 +11,22 @@ import {steering,steeringPath} from './ground-steering.js'
 export function defenseMotion(g,u,fightAt,runner=u){
   if(!g||g.replay||g.botPlayer||u!==g.player||u.nimbus||!g.input?.move)return false
   return steering(g,u)&&steeringPath(g,runner,fightAt)
+}
+
+// Blade Tempest moves before released bolts. A tower picking its next
+// target also sees the walk after landing, which follows bolt contact.
+export function homingMotion(g,u,fightAt,afterWalk=false){
+  const sample=walk=>walk&&afterWalk?at=>walk(advanceTime(at,1/tickRate)):walk
+  if(!u.tempestDash)return sample(defenseMotion(g,u,fightAt))
+  const dash=at=>projectilePoint(g,u,at)
+  if(u!==g.player||!g.input?.move?.x&&!g.input?.move?.y)return dash
+  // A flick consumed during the dash cannot replay after landing.
+  const end=u.tempestDash.end,to=dash(end)
+  const runner={...u,x:to.x,y:to.y,tempestDash:null,walkFrom:to===u?u.walkFrom:end}
+  const scene=Object.assign(Object.create(g),{player:runner})
+  const walk=sample(defenseMotion(scene,runner,fightAt))
+  if(!walk)return dash
+  return at=>to!==u&&at<=end?dash(at):walk(at)
 }
 
 // Sprint, Divine Wind and Kaizer's passive all change speed in combat.
@@ -25,7 +42,7 @@ export function retimeVolley(g,u,hits){
   }
   if(!Number.isFinite(first))return
   for(const hit of hits)if(hit.at>first){
-    walk??=defenseMotion(g,u,first)
+    walk??=homingMotion(g,u,first)
     if(!walk)break
     const s=hit.source
     hit.at=homingArrival(s,t,u,s.flyAt,walk)

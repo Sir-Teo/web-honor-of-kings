@@ -1,5 +1,8 @@
 import {dangerGap,dangerSources,riverBeat,riverMoves} from './river-attacks.js'
-import {combatSpeed,defenseMotion} from './homing-arrival.js'
+import {combatSpeed,homingMotion} from './homing-arrival.js'
+import {halberdPoint,leapDuration} from './lu-bu.js'
+import {steeringPath} from './ground-steering.js'
+import {ridePath} from './wukong.js'
 import {protectedFromGust} from './falcon.js'
 import {phaseOf} from './river-clock.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
@@ -75,21 +78,38 @@ function exitRoute(g,u,b,z,times){
   return exit
 }
 
+// Lu Bu can be hit during windup and on the landing tick. A held
+// direction resumes after recovery, while a flick is spent in flight.
+function leapRoute(g,u,fightAt,walkFirst){
+  const {move,attack}=g.input
+  if(attack||!move.x&&!move.y)return at=>halberdPoint(u,at)
+  const {start,to}=u.halberd
+  const walkFrom=advanceTime(start,leapDuration)
+  const walk=steeringPath(g,{...u,...to,halberd:null,walkFrom},fightAt)
+  return at=>at<=walkFrom?halberdPoint(u,at):walk(walkFirst?advanceTime(at,dt):at)
+}
+
 // A hero still outside the attack can step into it on the contact tick.
 // Scan each remaining beat separately so entry after a pulse skips it.
 function routeEntry(g,u,b,z,times){
-  let walk=defenseMotion(g,u)
-  if(!walk)return
   const walkFirst=g.units.indexOf(u)<g.units.indexOf(b)
+  // Tempest always advances before boss contact. Only the walk after
+  // landing depends on the relative order of the hero and monster.
+  const path=fightAt=>u.halberd?leapRoute(g,u,fightAt,walkFirst):homingMotion(g,u,fightAt,walkFirst)
+  const ride=u.nimbus&&ridePath(g,u)
+  let walk=!ride&&path()
+  if(!ride&&!walk)return
   let entry
   for(const at of times){
     const sample=walkFirst?advanceTime(at,dt):at
-    const point=walk(sample)
-    if(dangerGap(point,z)>1e-8)continue
+    const point=ride?ride.before(sample):walk(at)
+    if(!point||dangerGap(point,z)>1e-8)continue
     if(!entry){
-      entry={at,route:{x:point.x,y:point.y},entering:true,count:0}
-      // A roar breaks rested speed only after the walk that met it.
-      if(z.kind==='pulse'&&combatSpeed(u,g.time))walk=defenseMotion(g,u,sample)
+      entry={at,route:{x:point.x,y:point.y},count:0}
+      // Even a shield hit grounds Nimbus at the last safe point.
+      // A runner loses rested speed after the walk that met the hit.
+      if(ride)ride.ground(sample)
+      else if(z.kind==='pulse'&&combatSpeed(u,g.time))walk=path(sample)
     }
     entry.count++
   }
@@ -106,12 +126,12 @@ export function riverWarning(g,landing){
     const inside=dangerGap(u,z)<=1e-8
     const enters=landing&&dangerGap(landing,z)<=1e-8
     if(landing&&!inside&&!enters)continue
-    const times=contacts(g,u,b,z,landing?0:u.recall)
+    const times=contacts(g,u,b,z,landing||u.nimbus?0:u.recall)
     if(!times.length)continue
     const name=z.kind==='slam'?(b===g.storm?'Dragon slam':'Pit slam'):riverMoves[z.kind]
-    if(!inside&&!landing){
+    if(!landing&&(!inside||u.tempestDash||u.nimbus||u.halberd)){
       const route=routeEntry(g,u,b,z,times)
-      if(route&&(!warning||warning.at>route.at))warning={zone:z,name,inside,...route}
+      if(route&&(!warning||warning.at>route.at))warning={zone:z,name,inside,entering:!inside,...route}
       continue
     }
     const threat={zone:z,at:times[0],count:times.length,name,inside}

@@ -11,8 +11,8 @@ import {inSight} from '../web/vision.js'
 
 const dt=1/30
 const east={x:1,y:0},west={x:-1,y:0}
-function scene(stage,pit,kind,wait=30){
-  const g=new Match(heroes.find(h=>h.id===166),{auto:false},null,heroes,null,'Standard',null,heroes[1])
+function scene(stage,pit,kind,wait=30,hero=166){
+  const g=new Match(heroes.find(h=>h.id===hero),{auto:false},null,heroes,null,'Standard',null,heroes[1])
   const u=g.player
   const step=n=>{while(n-->0)g.tick(dt)}
   assert.ok(practiceRiver(g,stage,pit,kind))
@@ -376,4 +376,119 @@ test('a final step into Gust warns of the shove unless control immunity will hol
   g.tick(dt)
   assert.deepEqual(risk.route,{x:u.x,y:u.y})
   assert.ok(u.stun>g.time)
+})
+
+test('both Blade Tempest dashes can enter or escape a river attack before its contact tick',()=>{
+  for(const follow of [true,false])for(const kind of ['sweep','pulse','slam'])for(const enter of [true,false]){
+    const pit=Number(kind!=='sweep')
+    const {g,u,b,step,warning}=scene(0,pit,kind,30,193)
+    const z=b.impact,ticks=follow?6:12
+    step(Math.round((z.at-g.time)*30)-ticks)
+    Object.assign(u,{ranks:[1,1,1],x:z.x+(enter?1:-1)+(pit?z.radius:0),y:z.y+(pit?0:-1)})
+    const v=enter?west:east
+    if(follow){
+      u.empowered=g.time+4
+      g.attack(u,null,v)
+    }else assert.ok(g.cast(u,1,v))
+    assert.ok(u.tempestDash)
+    const before=[g.time,g.seed,u.x,u.y,u.hp,u.tempestDash,z.index]
+    const risk=warning()
+    assert.deepEqual([g.time,g.seed,u.x,u.y,u.hp,u.tempestDash,z.index],before)
+    assert.equal(!!risk,enter)
+    if(enter){
+      assert.ok(risk.entering&&!risk.inside)
+      assert.equal(risk.at,z.at)
+      assert.equal(risk.count,kind==='pulse'?5:1)
+    }
+    const hp=u.hp
+    step(ticks)
+    assert.equal(u.hp<hp,enter)
+    if(enter)assert.deepEqual(risk.route,{x:u.x,y:u.y})
+  }
+})
+
+test('a canceled dash drops its river entry, and a post-landing hold can reach the next pulse',()=>{
+  const {g,u,b,step,warning}=scene(0,1,'pulse',30,193)
+  const z=b.impact
+  Object.assign(u,{ranks:[1,1,1],x:z.x+z.radius+1,y:z.y})
+  assert.ok(g.cast(u,1,west))
+  assert.ok(warning()?.entering)
+  u.stun=g.time+.3
+  assert.ok(!warning())
+  step(15)
+  assert.equal(u.hp,u.max)
+  assert.ok(!u.tempestDash)
+
+  const h=scene(0,1,'pulse',30,193)
+  const zone=h.b.impact
+  Object.assign(h.u,{ranks:[1,1,1],x:zone.x+zone.radius-1,y:zone.y})
+  h.u.empowered=h.g.time+4
+  h.g.attack(h.u,null,east)
+  assert.ok(h.u.tempestDash)
+  assert.ok(!h.warning())
+  h.g.input.move=west
+  const risk=h.warning()
+  assert.ok(risk.inside&&!risk.entering&&risk.at>zone.at)
+  h.step(Math.round((risk.at-h.g.time)*30)-1)
+  assert.equal(h.u.hp,h.u.max)
+  h.step(1)
+  assert.ok(h.u.hp<h.u.max)
+  assert.deepEqual(risk.route,{x:h.u.x,y:h.u.y})
+})
+
+test('Roar grounds a Nimbus rider on the first contact, even through a shield',()=>{
+  for(const [offset,count,shield] of [[8.6,4,0],[8.6,4,700],[-6,5,0],[-8.5,0,0]]){
+    const {g,u,b,step,warning}=scene(0,1,'pulse',30,167)
+    const z=b.impact,dx=z.x-u.spawn.x,dy=z.y-u.spawn.y
+    const ratio=offset/Math.hypot(dx,dy)
+    Object.assign(u,{x:z.x+dx*ratio,y:z.y+dy*ratio,shield,shieldUntil:g.time+4})
+    assert.ok(g.toggleRecall(u)&&g.toggleRecall(u))
+    const before=[u.x,u.y,u.recall,u.nimbus.safe.x,u.nimbus.safe.y,g.time,g.seed]
+    const risk=warning()
+    assert.deepEqual([u.x,u.y,u.recall,u.nimbus.safe.x,u.nimbus.safe.y,g.time,g.seed],before)
+    assert.equal(risk?.count??0,count)
+    if(!count){
+      step(87)
+      assert.equal(u.hp,u.max)
+      assert.ok(u.landedAt)
+      continue
+    }
+    assert.equal(risk.entering,offset>z.radius)
+    const ticks=Math.round((risk.at-g.time)*30)
+    step(ticks-1)
+    assert.ok(u.nimbus)
+    assert.equal(warning().at,risk.at)
+    step(1)
+    assert.ok(!u.nimbus)
+    assert.equal(u.hp===u.max,!!shield)
+    assert.deepEqual(risk.route,{x:u.x,y:u.y})
+    step(87-ticks)
+    assert.equal(g.practice.lastPit.hits,count)
+  }
+})
+
+test('Roar counts windup and landing contacts but skips the airborne part of Lu Bu’s leap',()=>{
+  // Age 3 ties takeoff to the first beat. Age 12 lands on beat two.
+  for(const [age,toward,away,turn] of [[0,3,1],[3,3,0],[12,4,0],[30,5,0],
+    [0,2,2,true],[3,1,1,true],[12,2,2,true],[30,2,3,true]])for(const dir of [-1,1]){
+    const {g,u,b,step,warning}=scene(0,1,'pulse',30-age,123)
+    Object.assign(u,{x:b.x+7.5-dir,y:b.y,ranks:[1,1,1]})
+    assert.ok(g.cast(u,2,{x:dir,y:0,distance:4}))
+    step(age)
+    if(turn)g.input.move=dir<0?east:west
+    const expected=dir<0?toward:away
+    const risk=warning()
+    assert.equal(risk?.count??0,expected)
+    if(expected){
+      const n=Math.round((risk.at-g.time)*30)
+      step(n-1)
+      assert.equal(u.hp,u.max)
+      assert.equal(warning().at,risk.at)
+      step(1)
+      assert.ok(u.hp<u.max)
+      assert.deepEqual(risk.route,{x:u.x,y:u.y})
+      step(87-n)
+    }else step(87)
+    assert.equal(g.practice.lastPit.hits,expected)
+  }
 })

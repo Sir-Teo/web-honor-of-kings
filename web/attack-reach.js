@@ -2,6 +2,8 @@ import {basicDeadline,attackTapWindow} from './attack-speed.js'
 import {impactTime,tickRate,advanceTime} from './match-clock.js'
 import {walkStep} from './ground-steering.js'
 import {leapSamples} from './leap-plan.js'
+import {projectilePoint} from './kaizer.js'
+import {takeoffTick} from './lu-bu.js'
 import {walkGround} from './ground-motion.js'
 import {dist} from './kits.js'
 import {chaseGap} from './targeting.js'
@@ -21,13 +23,18 @@ export function afterPrecisionLift(g){
 const tapFrames=Array.from({length:1+Math.ceil(attackTapWindow*tickRate)},(_,ticks)=>
   Array.from({length:ticks},(_,i)=>({n:i+1})))
 export function tapSteps(g,target,ticks){
-  if(ticks>1&&tapFrames[ticks])return leapSamples(g,target,tapFrames[ticks])
+  const frames=tapFrames[ticks]
+  if(!frames)return
+  // Blade Tempest advances before the player acts, even on a ready tap.
+  // Nimbus and walking advance later in the movement pass.
+  if(target.tempestDash)return frames.map(({n})=>projectilePoint(g,target,advanceTime(g.time,n/tickRate)))
+  if(ticks>1)return leapSamples(g,target,frames)
 }
 
 // Simulate a tap against a stationary or tracked target. Live input can take this
 // step, while a tap from the HUD starts on the next tick. A reservation
 // must stay in reach throughout recovery. A completed flick moves once.
-// For a tracked enemy, positions[i] is its location after i steps.
+// For a tracked enemy, positions[i] is its location as the player acts on tick i+1.
 // The player swings before enemies take their next walking step.
 export function tapPosition(g,target,at,lead=1,positions,steer=true,reserved=!!g.input.bufferedAttack){
   const {player:u,time:t,input:{move,flick}}=g
@@ -60,7 +67,10 @@ export function tapPosition(g,target,at,lead=1,positions,steer=true,reserved=!!g
     // check follows both steps. Later ticks must also retain the
     // reservation between the player's move and the wave's move.
     const fresh=target.kind==='minion'&&positions&&i===lead&&!reserved
-    if(!fresh&&dist(point,current)>range||positions?.[i]&&dist(point,positions[i])>range)return null
+    // A dash step belongs to the next tick. The player can catch up
+    // on that tick before the reservation is tested again.
+    const after=!target.tempestDash&&positions?.[i]
+    if(!fresh&&dist(point,current)>range||after&&dist(point,after)>range)return null
     if(!held&&!positions)break
   }
   return dist(point,positions?.at(-1)??target)<=reach?point:null
@@ -72,11 +82,12 @@ export function tapRangeRisk(g,target){
   if(!target||due>t+attackTapWindow+1e-8||u.chargeDash||u.sweepDash||u.rising>t)return
   const at=impactTime(t,due-t)
   const short=dist(u,target)>g.attackReach(u,at)
-  if(!short&&due<=t+1/tickRate+1e-8)return
+  if(target.halberd&&takeoffTick(target,t)<=at)return 'Takeoff breaks lock'
+  if(!short&&!target.tempestDash&&due<=t+1/tickRate+1e-8)return
   // Only the walks before windup count. The target can break a
   // reservation after our step even if we could catch up next tick.
   const ticks=Math.round((at-t)*tickRate)
-  const path=target.hero&&g.settings.leadAim?tapSteps(g,target,ticks):undefined
+  const path=target.hero?tapSteps(g,target,ticks):undefined
   if(tapPosition(g,target,at,1,path))return
   if(path){
     // Never tell a retreating player to stop if the runner will

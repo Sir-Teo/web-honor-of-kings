@@ -6,7 +6,8 @@ async function run(){
   const webgl=process.env.WEBGL==='1'
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
-    for(const [width,height] of webgl?[[740,320]]:[[320,568],[740,320],[1280,720]]){
+    const sizes=webgl?[[740,320]]:[[320,568],[740,320],[1280,720]]
+    for(const [width,height,tempest] of [[740,320,true],...sizes]){
       const touch=width<1000
       const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
       p.setDefaultTimeout(webgl?45000:15000)
@@ -18,7 +19,7 @@ async function run(){
       }
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
-      await press('.roster button:has-text("Lu Bu")')
+      await press(tempest?'.roster button:has-text("Kaizer")':'.roster button:has-text("Lu Bu")')
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js')
         const tick=Match.prototype.tick
@@ -45,6 +46,33 @@ async function run(){
       const check=label=>p.waitForFunction(s=>labels.has(s),label)
       await check('Lethal')
       assert.equal(await p.locator('canvas[data-layer="ground"]').count(),Number(webgl))
+      if(tempest){
+        // Leaving tower range breaks the next lock, but gives this
+        // bolt enough travel time to outlast the shield.
+        await p.evaluate(()=>{
+          Object.assign(g.player,{shield:700,shieldUntil:g.time+.65})
+          step(0)
+        })
+        await check('Shielded')
+        await check('~0.6s')
+        assert.ok(await p.evaluate(()=>{
+          const cast=g.cast(g.player,1,{x:-1,y:0})
+          step(0)
+          return cast
+        }))
+        for(const label of ['Leaving tower range','Tower shot incoming','~0.9s','Lethal'])await check(label)
+        assert.ok(!await p.evaluate(()=>labels.has('Shielded')))
+        await capture('tempest')
+        await p.evaluate(()=>step(25))
+        await check('~0.03s')
+        assert.ok(await p.evaluate(()=>g.player.hp>0&&!tower.focus&&!g.player.shield))
+        await p.evaluate(()=>step(1))
+        assert.equal(await p.evaluate(()=>g.player.hp),0)
+        assert.deepEqual(errors,[])
+        console.log(width,height,'Blade Tempest loses tower lock but takes lethal shot after shield expiry')
+        await p.close()
+        continue
+      }
       // Cast on the last safe tick. Both the earlier damage badge and
       // the next lock must disappear before the simulation moves again.
       assert.ok(await p.evaluate(()=>{
