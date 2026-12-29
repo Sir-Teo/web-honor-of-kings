@@ -440,7 +440,7 @@ function portraitScene(){
     }
     return bar
   }
-  return {frame,portrait,signals}
+  return {frame,portrait,signals,self}
 }
 
 test('a portrait and the signal column leave room for HP, the level dial and a repeatable lock',()=>{
@@ -457,6 +457,28 @@ test('a portrait and the signal column leave room for HP, the level dial and a r
       assert.deepEqual(after.bounds,before.bounds)
       assert.deepEqual(after.compact,before.compact)
     }
+  }
+})
+
+test('steering while silenced leaves the entire dial, fill and lock number between player and portrait',()=>{
+  const {frame,portrait,signals,self}=portraitScene()
+  self.u.silence=60.3
+  const cancel={left:200,right:254,top:241,bottom:295}
+  for(const [x,y] of [[281.72,212.59],[260.17,212.59],[211.48,212.59],[206,232],[272,232]]){
+    const scene={x,y,hud:[portrait,signals,cancel]}
+    const before=frame(scene)
+    assert.ok(before.compact?.beside,JSON.stringify({x,y}))
+    assert.ok(before.bounds.left>=self.bounds.right&&before.bounds.right<=portrait.left)
+    assert.ok(before.bounds.top<=before.compact.y-26&&before.bounds.bottom<=cancel.top)
+    assert.ok(Math.abs(before.x-x)<=40)
+    for(const barLock of [true,false]){
+      const after=frame({...scene,selection:'Battle_bgHp_Select2',hp:1,barLock})
+      assert.equal(after.x,before.x)
+      assert.deepEqual(after.bounds,before.bounds)
+      assert.deepEqual(after.compact,before.compact)
+    }
+    const body={left:205,right:273,top:170,bottom:239}
+    assert.equal(frame({...scene,extra:{body}}).compact,null)
   }
 })
 

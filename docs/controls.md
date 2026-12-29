@@ -565,6 +565,8 @@ When an ally throws **Sling**, Last Hit checks which visible soldiers the dagger
 
 For **Arrows of Gold** and **Winter Is Here**, Last Hit tracks each visible soldier’s next eligible pulse. A soldier entering late can take damage between hits on its neighbors. A blocked pulse spends that soldier’s turn. Last Hit also checks a released **Frigid Prison** and applies the freeze bonus to each of Wang Zhaojun’s icicles that lands during the freeze.
 
+During **Starburn**, Last Hit checks Ying’s outward pass, each of the four stabs and the return separately. A soldier can miss a stab as it moves, then take the return hit. Watch the helmet for a change of target if Ying turns back early.
+
 During Ying’s **Cloudchaser**, Last Hit checks both the narrow trail and the wider slash at the end. A soldier caught by the trail can’t take the same dash’s damage twice. If Ying is stopped before the slash, the helmet updates.
 
 After an allied Ying releases **Moonslash**, Last Hit checks both cuts. A soldier can march into the first cut late and get launched into the second. The helmet switches targets if the cuts are expected to finish that soldier before your hit.
@@ -814,6 +816,8 @@ Try **Practice → Targets → Line**. Each badge estimates the HP that enemy wi
 
 Hold **Vaulting Shot** on a hero in range. **Stun in 0.3s** marks first contact. The caption shows how many bolts Consort Yu will fire and the target’s estimated HP after the volley. **No stun** means the target can resist the control and still take damage. **Shroud · No bolts** means the leap would be blocked. A queued cast includes the wait in the timer and uses attack speed at takeoff.
 
+Keep the target inside the fan or precise strip while you steer through a silence. **Aim lock breaks** means the queued shot would lose its target, even if the target moves back inside before takeoff. The return marker and tower warning follow your projected takeoff point. The preview tracks both dashes of **Blade Tempest** if Kaizer resists the stun.
+
 For **Nimbus Cloud**, the dotted line follows Wukong’s visible flight even with **Lead moving targets** off. **Out of range at release** means a queued leap cannot start. **Lock breaks before contact** means the leap starts and spends its cooldown, but Wukong gets too far away before the stun. **No bolts before landing** means he can finish the flight before any bolt reaches him. The HP estimate stops at the fountain return.
 
 With **Lead moving targets** on, the dotted line follows the target’s visible stride to the projected contact point. The forecast assumes they keep that heading, accounting for the stun and slow. A dash, a new shield or a turn can change the result.
@@ -1026,6 +1030,8 @@ With Wukong’s **Protective Shroud** active, **After Shroud** counts down to th
 **Excalibur follows** means Arthur’s leap is tracking you. If you aim Flash and see **Still targeted**, the seal will land at your destination. Breaking sight before impact can leave the seal at your last visible position. Stay clear of that circle to avoid the launch and burn.
 
 Once Arthur lands, **Seal** counts down to your next burn and shows how many pulses can still hit you. Each hero can take up to five. Blocking the landing with Protective Shroud uses one of those five visits. Leaving and returning keeps your timer. Aim Flash for **Clears Excalibur seal** or follow the chevrons to walk out.
+
+Watch for **Seal · Moving clear** if your current route takes you out before the next burn. The warnings for **Seal**, **Winter** and **Arrows of Gold** follow both steps of Kaizer’s **Blade Tempest**. A second dash can take you back into danger.
 
 **Winter** and **Arrows of Gold** warn you up to 0.9 seconds before you walk into a pulse. **Entering** marks where the spell will catch you if you keep steering that way. Turn away to cancel the warning. **Moving clear** means you’ll leave before the next pulse. A slow or stun can change that route.
 

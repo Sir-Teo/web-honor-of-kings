@@ -476,3 +476,62 @@ for(const spec of [winter,gold]){
     }
   })
 }
+
+for(const spec of [winter,gold,{id:166,slot:2,start:27,kind:'seal'}]){
+  test(spec.kind+' checks the first occupied scan and repeat timer through either Tempest dash',()=>{
+    for(const follow of [false,true])for(const enter of [true,false]){
+      const {g,u,a,step}=scene(spec,193)
+      g.bot=()=>{}
+      g.settings.autoAttack=false
+      step(spec.start)
+      const f=g.pulseFields[0]
+      // For Excalibur the initial launch has already consumed a visit.
+      // A missed scan must not postpone the next eligible burn.
+      const last=f.visits.get(u)
+      if(spec.id===166)assert.equal(last.count,1)
+      Object.assign(u,{x:f.x,y:f.y+f.radius+(enter?3.5:-1),hp:u.max,ranks:[1,1,1]})
+      const v={x:0,y:enter?-1:1}
+      if(follow){
+        u.empowered=g.time+4
+        g.attack(u,null,v)
+      }else assert.ok(g.cast(u,1,v))
+      assert.ok(u.tempestDash)
+      const state=()=>[u.x,u.y,u.hp,u.tempestDash.end,f.next,last?.next,g.time,g.seed]
+      const before=state(),warning=fieldWarning(g),[pulse]=warning.pulses
+      assert.equal(warning.pulses.length,1)
+      assert.equal(pulse.entering,enter)
+      assert.equal(pulse.leaving,!enter)
+      assert.ok(!warning.exit)
+      assert.match(pulseCaption(pulse,g.time),enter?/ · Entering · /:/ · Moving clear · /)
+      const fire=incomingFire(g,u)
+      assert.equal(fire.hpLoss>0,enter)
+      if(enter){
+        assert.equal(fire.last,pulse.at)
+        assert.equal(fieldWarning(g,true),undefined)
+        const concealed=g.concealed
+        g.concealed=e=>e===a
+        assert.equal(fieldWarning(g).pulses[0].at,pulse.at)
+        assert.equal(incomingFire(g,u).damage,0)
+        g.concealed=concealed
+      }
+      assert.deepEqual(state(),before)
+      const hp=u.hp
+      step(Math.round((pulse.at-g.time)*30)-1)
+      assert.equal(u.hp,hp)
+      assert.equal(f.visits.get(u),last)
+      step()
+      assert.equal(g.time,pulse.at)
+      assert.ok(dist(u,pulse.route)<1e-8)
+      assert.equal(u.hp,hp-fire.hpLoss)
+      if(!enter){
+        assert.equal(f.visits.get(u),last)
+        assert.equal(fieldWarning(g),undefined)
+        continue
+      }
+      const next=fieldContact(u,f)
+      assert.equal(Math.round((next-g.time)*30),spec.id===166?27:15)
+      assert.equal(remainingPulses(u,f),pulse.left-1)
+      assert.equal(incomingHits(g,u).find(h=>h.source===f).at,next)
+    }
+  })
+}

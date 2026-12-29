@@ -176,10 +176,11 @@ export function skillThreats(g,h,add,groundAt){
   const walk=!groundAt&&ground&&(h.nimbus||steering(g,h))?steeringPath(g,h):undefined
   // Detached circles land after Blade Tempest moves, before the walk.
   // Keep supplied Flash and shield routes independent of that movement.
-  const blastPath=groundAt||((g.warnings.length||g.bombs.length)&&h.tempestDash?homingMotion(g,h):walk)
+  const blastPath=groundAt||(ground&&h.tempestDash?homingMotion(g,h):walk)
   if(g.pulseFields.length)for(const f of g.pulseFields){
     if(f.kind==='phantom'||!visibleField(g,h,f)||hidden.has(f.u))continue
-    const route=groundPulse(f)&&(h.halberd?at=>halberdPoint(h,at):walk)
+    const route=groundPulse(f)?h.halberd?at=>halberdPoint(h,at):blastPath:
+      f.kind==='seal'&&blastPath
     if(!route&&!insidePulse(f,h))continue
     if(f.kind==='cudgel'){
       const at=cudgelContact(h,f,h.recall,true)

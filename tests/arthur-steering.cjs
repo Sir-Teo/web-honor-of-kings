@@ -20,6 +20,12 @@ async function check(browser,width,height){
       "$&;if(text.endsWith(' HP'))window.damage={cx,cy,half,text}")
     await route.fulfill({response,body})
   })
+  if(width===320)await page.route('**/health.js',async route=>{
+    const response=await route.fetch()
+    const body=(await response.text()).replace('function clearBars(){',
+      '$& window.barBoxes=targets;window.pickBar=pickBar')
+    await route.fulfill({response,body})
+  })
   await page.route('**/battle.js',async route=>{
     const response=await route.fetch()
     const body=(await response.text()).replace('raf=requestAnimationFrame(frame)',`
@@ -89,6 +95,13 @@ async function check(browser,width,height){
             cy+9<=b.y||cy-9>=b.y+b.height,JSON.stringify({cx,cy,half,b}))
         }
       }else await page.evaluate(()=>step())
+      if(width===320)assert.ok(await page.evaluate(()=>{
+        const self=barBoxes.find(b=>b.u===game.player),enemy=barBoxes.find(b=>b.u===foe)
+        const portrait=document.querySelector('#portraits button:not([hidden])').getBoundingClientRect()
+        const y=(enemy.top+enemy.bottom)/2
+        return self.right<=enemy.left&&enemy.right<=portrait.left&&
+          [enemy.left+2,(enemy.left+enemy.right)/2].every(x=>pickBar(x,y,true)?.u===foe)
+      }),JSON.stringify({slot,dir}))
       const caption=page.locator('#status span').first()
       const message=await caption.textContent()
       assert.ok(message.includes(text),message+' expected '+text)

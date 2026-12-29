@@ -116,7 +116,8 @@ function crossing(start,points,d,sampled){
 
 const defenseName=d=>d.kind==='base'?'crystal':d.kind==='fountain'?'fountain':'tower'
 export function rangeHint(g,path){
-  const {end,returns,airborne,via=[]}=path,u=g.player
+  // A queued vault returns to the takeoff point after steering.
+  const {end,returns,airborne,via=[]}=path,u=path.returnPoint??g.player
   const points=path.steps||!airborne&&[...via,end]
   let from,to,pass
   for(const d of enemyRanges(g)){

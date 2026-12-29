@@ -1,4 +1,5 @@
 import {vaultBolt,vaultPosition,vaultDamage,yuTier} from './consort-yu.js'
+import {projectilePoint} from './kaizer.js'
 import {vaultContact,vaultFlights} from './yu-timing.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {projectSequence} from './team-aid.js'
@@ -27,6 +28,13 @@ function volley(g,plan,bolts){
   let fired=0
   for(let n=Math.ceil(vaultContact*tickRate-1e-8);fired<bolts||active.length;n++){
     const age=n/tickRate,at=advanceTime(start,age)
+    // Contact normally stops Blade Tempest. With control immunity the
+    // second dash still changes the target and homing flight times.
+    if(plan.dash&&resist){
+      const {x,y}=projectilePoint(g,v,at)
+      p.x=x
+      p.y=y
+    }
     while(fired<bolts&&age+1e-9>=flights[fired].release)active.push(vaultBolt(cast,fired++,p))
     for(let i=0;i<active.length;){
       const shot=active[i]
@@ -58,6 +66,7 @@ function volley(g,plan,bolts){
 
 export function vaultForecast(g,plan){
   if(!plan)return
+  if(plan.unmarked)return {hint:'Aim lock breaks'}
   if(plan.out)return {hint:plan.lost?'Lock breaks before contact':'Out of range at release'}
   const {target:v,at}=plan,u=g.player
   const bolts=1+yuTier(u,plan.start),hits=volley(g,plan,bolts)

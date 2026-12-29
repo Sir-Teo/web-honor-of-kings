@@ -135,6 +135,6 @@ export function skillPath(g,leap){
   }
   if(id===174){
     const plan=leap??vaultPlan(g)
-    if(plan?.impact)return {end:plan.impact,steps:plan.steps,returns:true}
+    if(plan?.impact)return {end:plan.impact,steps:plan.steps,returns:true,returnPoint:plan.returnPoint}
   }
 }

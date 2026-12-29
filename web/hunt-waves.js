@@ -1,3 +1,4 @@
+import {activeStar,starFarm} from './star-farm.js'
 import {globalSplashes} from './global-splash.js'
 import {sunSlow} from './hou-yi.js'
 import {rocketBonus} from './luban.js'
@@ -37,12 +38,13 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   if(v===g.falcon)return
   const lightning=g.thunderWaves.length||g.shots.some(s=>s.thunder)||g.queue.some(j=>j.fn.echo)
   const hasQiao=g.heroes.some(a=>a.fan?.x!=null)||g.queue.some(j=>j.fn.breeze?.strike||j.fn.meteor)
+  const hasStar=g.heroes.some(a=>activeStar(a,u.team))
   const hasBlade=!g.replay&&g.heroes.some(a=>a.blade?.x!=null&&a.blade.target!==a)
   const hasTime=g.timeShots.length||g.timeFields.length||g.bombUntil>g.time
   const hasBeam=g.heroes.some(a=>channeling(a,u.team,g.time))
   const hasArrows=g.feathers.some(p=>releasedArrow(p,u.team,g.time))
   let splashes=globalSplashes(g,u.team,horizon)
-  if(!oak.length&&!splashes.length&&!hasArrows&&!hasBlade&&!hasBeam&&!lightning&&!g.judgments.length&&!g.notes.length&&!hasTime&&!hasQiao&&!g.dajiShots.length&&!g.fireballs.length&&!g.cinders.length)return
+  if(!hasStar&&!oak.length&&!splashes.length&&!hasArrows&&!hasBlade&&!hasBeam&&!lightning&&!g.judgments.length&&!g.notes.length&&!hasTime&&!hasQiao&&!g.dajiShots.length&&!g.fireballs.length&&!g.cinders.length)return
   const pack=v.wild?.pack??[v]
   const zones=[],seconds=horizon-g.time
   const travel=e=>e.kind==='minion'?seconds*(e.flight?flightSpeed:vanguardSpeed):e.buff?seconds*(e.speed||0):0
@@ -67,6 +69,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   const timePlan=hasTime?timeZones(g,u.team,seconds,travel,include):null
   const daggers=timePlan?.carriers.some(e=>e.hero)?g.daggers.filter(p=>!p.drawing&&
     p.u.team===u.team&&!p.u.retired&&inSight(g,p,u.team,u)):[]
+  const stars=hasStar?starFarm(g,u.team,horizon,include):null
   const beam=hasBeam?beamForecast(g,u.team,seconds,include):null
   const orbs=judgmentZones(g,u.team,include)
   const blades=hasBlade?campBlades(g,u.team,seconds,include):[]
@@ -74,7 +77,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   const relays=bolts.length>0||splashes.length>0||arrows.length>0||!!timePlan||blades.length>0||notes.length>0||orbs.length>0
   const shots=g.dajiShots.filter(p=>!p.drawing&&p.u.team===u.team&&!p.u.retired&&
     (relays||(p.target?pack.includes(p.target):!p.struck.has(v)))&&inSight(g,p,u.team,u))
-  if(!beam&&!shots.length&&!plan&&!flames.length&&!vortices.length&&!qiaoPlan&&!relays)return
+  if(!stars&&!beam&&!shots.length&&!plan&&!flames.length&&!vortices.length&&!qiaoPlan&&!relays)return
   let bodies=new Map()
   for(const m of pack){
     if(!m.hp||m.returning||g.concealed(m,u.team))continue
@@ -85,7 +88,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   const target=bodies.get(v)
   if(!target)return
   const members=[...bodies.values()]
-  const trackAggro=bolts.length>0||blades.length>0||splashes.length>0||!!beam||arrows.length>0
+  const trackAggro=stars||bolts.length>0||blades.length>0||splashes.length>0||!!beam||arrows.length>0
   // Ranged hits can reach past the leash. Keep the attack history
   // private, including the timestamps drawAggro updates in place.
   if(trackAggro)for(const [original,m] of bodies){
@@ -241,6 +244,16 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
     return landed
   },members):null
   const qiao=qiaoPlan&&qiaoFlight(g,qiaoPlan,sim,bodies,target,waves,spellLands,damageOther,clock)
+  // Starburn moves before attached marks, queued cuts and shots. The
+  // player can recast early, so a bot must not bank a future pass.
+  function starHit({u:a,area:{at,point},power,launch,name},m){
+    if(m.invulnerable>at)return
+    const landed=spellLands(m,a,launch,at)
+    if(m.teleportGuards||guarded?.has(m))return
+    if(m===target&&!(a.fury>at))
+      waves.push({u:a,at,power,point,name,magic:false,star:true,phase:-1,conditional:true})
+    else if(landed)damageOther(a,m,power,'star',point,false)
+  }
   function beamHit(a,m,power,kind,{burn,order}){
     const at=sim.time
     if(m.invulnerable>at||!m.hp)return
@@ -326,11 +339,12 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   }
   const pending=()=>sim.oakBolts.length||sling?.daggers.length||blade?.shots.length||splashes.length||arrows.length||sim.dajiShots.length||sim.fireballs.length||sim.cinders.length||
     beam?.pending()||qiao?.pending()||orbs.length||chain?.flights.length||clock?.pending()||thunder?.pending()
-  for(let n=1;pending();n++){
+  for(let n=1;pending()||stars&&sim.time<stars.last;n++){
     sim.time=advanceTime(g.time,n*dt)
     if(sim.time>horizon+1e-8)break
     if(march&&n>1)march.step(n-1)
     motion?.lift()
+    stars?.advance(sim.time,bodies,starHit)
     if(sling?.daggers.length)advanceDaggers(sling,dt)
     if(blade?.shots.length)blade.advance()
     motion?.move()
@@ -373,7 +387,8 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
       }
       const a=m.aggro
       if(m.monsterStrike&&m.monsterStrike.at>=sim.time&&!(m.stun>sim.time))continue
-      if(!(m.stun>sim.time)&&targetable(a,sim.time)&&dist(m,a)>m.range)sim.walkTo(m,a,dt)
+      const goal=stars&&a.star?.hit?a.star.preview(a.star,sim.time):a
+      if(!(m.stun>sim.time)&&targetable(a,sim.time)&&dist(m,goal)>m.range)sim.walkTo(m,goal,dt)
     }
   }
 }

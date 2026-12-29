@@ -511,6 +511,38 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     }
   }
 
+  // A portrait and the player's status badge can leave a gap narrower
+  // than the normal compact row. Reserve the dial, selection frame and
+  // HP number together, even before the first tap or skill lock.
+  for(const b of heroes){
+    if(b.compact||b.rightLevel||!b.pairEnemy||b.pairRecall||b.statusEnemy||
+      !b.u.hp||b.x<0||b.x>w||b.y<0||b.y>=h)continue
+    const y=Math.round(b.y),scale=b.heroScale
+    const portrait=hud.find(p=>p.enemyPortrait&&p.top<y+16*scale&&p.bottom>y)
+    if(!portrait)continue
+    const front=heroes.find(a=>a.primary&&a.u.team!==b.u.team&&a.x<b.x&&
+      a.bounds.right<portrait.left&&(b.underPortrait||a.bounds.right>b.x-93*scale&&
+        a.bounds.bottom>y-26&&a.bounds.top<y+16*scale))
+    if(!front)continue
+    for(const k of [.30,.28,.25]){
+      const min=Math.ceil(front.bounds.right)+1+Math.ceil(56*k)
+      const max=Math.floor(portrait.left)-1-Math.ceil(203*k)
+      if(min>max)continue
+      const start=Math.max(min,Math.min(max,Math.round(b.x-93*k)))
+      const center=start+93*k
+      if(Math.abs(center-b.x)>Math.max(40,93*scale))continue
+      const row=above(start,y,56*k,203*k,26,48*k,obstacles(),w,24,b.bounds)
+      if(!row||row.bottom>h-2)continue
+      b.x=b.bounds.x=center
+      b.readout=null
+      b.compact={y:row.y,k,beside:true}
+      b.hideName=true
+      Object.assign(b.bounds,row)
+      delete b.bounds.barTop
+      break
+    }
+  }
+
   // A single badge can disappear behind a second enemy's resources
   // even when both HP fills are readable. Leave both taps in place.
   for(const b of heroes){

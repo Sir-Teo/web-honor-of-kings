@@ -1845,6 +1845,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           drawImpactRing(f,at)
           labels.push((flashPoint?'Here · ':'')+cudgelLabel(player,at)+' · '+impactCountdown(at,t))
         }else if(f.kind==='seal'){
+          if(warning.pulses.some(hit=>hit.zone===f))continue
           const [x,y]=screen(f)
           ctx.save()
           ring(x,y,f.radius*s,'#ff856d',2)
@@ -2557,7 +2558,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const slamPlan=!impact&&player.hero.id===105&&magmaPreview(game)
     const jumpPlan=!impact&&player.hero.id===105&&tremorPreview(game)
     const indicator=!impact&&skillRing(game,slamPlan,jumpPlan,blastPlan)
-    const ringOrigin=indicator?.origin??displayPoint(player)
+    const ringOrigin=indicator?.origin??vault?.returnPoint??displayPoint(player)
     const aimingFlash=game.input.preview&&!game.input.cancel&&!game.input.castError&&player.common==='flash'&&
       game.input.shape===shape(player.hero,3,'flash')&&!game.replay
     const flashPoint=aimingFlash&&canUseCommon(game,player)&&flashLanding(player,game.input.preview)
@@ -3432,7 +3433,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(brand?.miss)markStride(brand.miss.target,brand.miss.p,false)
     if(brand)for(const {target,p} of brand.path)markStride(target,p,true)
     if(advance?.target&&game.input.dashPath.point)markStride(advance.target,game.input.dashPath.point,true)
-    if(vault?.track||vault?.rider)markStride(vault.target,vault.impact,true)
+    if(vault?.returnPoint)markStride(player,vault.returnPoint,true)
+    if(vault?.miss)markStride(vault.target,vault.miss,false)
+    else if(vault?.track||vault?.rider||vault?.dash)markStride(vault.target,vault.impact,true)
     const trails=shotGuide?.trails||judgment?.trails||leapHit?.trails||sweepAim?.trails||tempest?.trails||whirl?.trails||iceAim?.trails||blastAim?.trails||magma?.trails||tremor?.trails||charge?.trails
     if(trails)for(const {target,p,inside} of trails)markStride(target,p,inside)
     if(strikeTimer&&strikeTimer.point!==strikeTimer.target)

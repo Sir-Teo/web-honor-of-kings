@@ -1,4 +1,5 @@
 import {visibleField,fieldContact,nextScan,scanEnd,groundPulse,remainingPulses} from './pulse-fields.js'
+import {homingMotion} from './homing-arrival.js'
 import {halberdPoint} from './lu-bu.js'
 import {dist} from './kits.js'
 import {clearLine} from './nav.js'
@@ -73,14 +74,14 @@ function insideFields(g,u,dt){
 export function pulseCaption(hit,t){
   const {zone,entering,leaving,left,at}=hit
   const state=entering?'Entering':leaving?'Moving clear':pulseLabel(left)
-  return fieldName(zone)+' · '+state+' · '+impactCountdown(at,t)
+  return (zone.kind==='seal'?'Seal':fieldName(zone))+' · '+state+' · '+impactCountdown(at,t)
 }
 
 export function fieldWarning(g,flashing=false){
   const u=g.player
   if(g.replay||!g.pulseFields.length||g.winner!=null||!u.hp||g.settings.shotWarnings===false||
     g.practice?.guard.has(u)||u.teleportGuards)return
-  const walking=!flashing&&(u.nimbus||steering(g,u))
+  const walking=!flashing&&(u.nimbus||u.tempestDash||steering(g,u))
   const recall=recallTick(u,g.time)
   const fields=[],pulses=[]
   let path,clearing=0
@@ -98,10 +99,12 @@ export function fieldWarning(g,flashing=false){
     }
     const here=inside?fieldContact(u,f,recall):undefined
     if(here!=null)fields.push(f)
-    if(!groundPulse(f))continue
+    // The landed seal stays in place. Moving auras and the one-shot
+    // Cudgel use different collision rules.
+    if(!groundPulse(f)&&!(f.kind==='seal'&&walking))continue
     let at=here,route,leaving=false
     if(walking){
-      path??=steeringPath(g,u)
+      path??=u.tempestDash?homingMotion(g,u):steeringPath(g,u)
       const until=g.time+horizon
       const contact=fieldContact(u,f,recall,path,until)
       if(contact!=null){

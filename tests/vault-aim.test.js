@@ -6,6 +6,7 @@ import {shape} from '../web/aim.js'
 import {vaultPlan} from '../web/vault-plan.js'
 import {vaultForecast} from '../web/vault-forecast.js'
 import {skillPath} from '../web/movement-preview.js'
+import {rangeHint} from '../web/tower-danger.js'
 import {requestSkill} from '../web/skill-buffer.js'
 import {dist} from '../web/kits.js'
 import {travel} from '../web/nav.js'
@@ -14,8 +15,8 @@ import {rideNimbus} from '../web/wukong.js'
 const hero=id=>heroes.find(h=>h.id===id)
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,a+' vs '+b)
 
-function duel(tier=0,d=6,speed=0,wait=0){
-  const g=new Match(hero(174),{leadAim:true,autoAttack:false,arcana:{}},null,heroes,null,'Standard',null,hero(167))
+function duel(tier=0,d=6,speed=0,wait=0,enemy=167){
+  const g=new Match(hero(174),{leadAim:true,autoAttack:false,arcana:{}},null,heroes,null,'Standard',null,hero(enemy))
   const [u,v]=g.heroes,hidden=new Set()
   g.time=20
   g.wave=Infinity
@@ -237,5 +238,161 @@ test('a control-immune cloud can escape the whole volley or be stopped by a shie
     assert.deepEqual(actual,hit.hits.slice(1).map(h=>[h.at,h.power]))
     assert.equal(!!v.nimbus,!!age)
     assert.equal(v.hp,5000)
+  }
+})
+
+test('queued Vault takes off and returns at the last pre-cast walking step, including an interrupted Oak draw',()=>{
+  for(const lead of [true,false])for(const [dir,stun,oak] of [[1,0,false],[-1,0,false],[1,5,false],[1,0,true]]){
+    const {g,u,v,preview,cast,step,actual}=duel(5,11.8)
+    Object.assign(u,{x:46,y:44})
+    Object.assign(v,{x:57.8,y:44})
+    g.settings.leadAim=lead
+    if(oak)assert.ok(g.cast(u,0,{x:1,y:0}))
+    Object.assign(u,{silence:g.time+.3,stun:g.time+stun/30})
+    g.input.move.x=dir
+    const {plan,hit}=preview()
+    assert.equal(!!plan.out,dir<0)
+    assert.deepEqual([u.x,u.y],[46,44])
+    assert.ok(cast())
+    step(8)
+    close(dist(plan.returnPoint,u),0)
+    step()
+    if(dir<0){
+      assert.equal(hit.hint,'Out of range at release')
+      assert.ok(!u.vault&&!g.input.bufferedSkill&&u.cd[2]<=g.time)
+      assert.equal(v.hp,5000)
+    }else{
+      assert.deepEqual(u.vault.origin,plan.origin)
+      g.input.move.x=0
+      step(24)
+      close(dist(u,plan.origin),0)
+      step(30)
+      assert.deepEqual(actual,hit.hits.slice(1).map(h=>[h.at,h.power]))
+      close(hit.remaining,v.hp)
+    }
+  }
+})
+
+test('Vault tower warnings follow the new takeoff point when steering crosses the tower edge',()=>{
+  for(const dir of [1,-1]){
+    const {g,u,v,preview,cast,step}=duel()
+    Object.assign(u,{x:46,y:44,silence:g.time+.3})
+    Object.assign(v,{x:52,y:44})
+    g.input.move.x=dir
+    const tower={x:42+dir*.1,y:44,team:1,hp:5000,kind:'tower',range:4}
+    const {plan}=preview(),path=skillPath(g,plan)
+    const hint=rangeHint({...g,defenses:[tower]},path)
+    if(dir>0)assert.equal(hint,undefined)
+    else{
+      assert.equal(hint.label,'Returns to tower range')
+      assert.deepEqual(hint.point,plan.origin)
+    }
+    assert.ok(cast())
+    step(9)
+    g.input.move.x=0
+    step(24)
+    assert.equal(dist(u,tower)<=tower.range,!!hint)
+  }
+})
+
+test('Vault follows Blade Tempest before each approach step and after contact only with control immunity',()=>{
+  for(const lead of [true,false])for(const reverse of [true,false])for(const wait of [0,4])for(const resist of [true,false]){
+    const {g,u,v,hidden,preview,cast,step,actual}=duel(5,7,0,wait,193)
+    Object.assign(u,{x:44,y:44})
+    Object.assign(v,{x:51,y:44,ranks:[1,1,1],indomitable:resist?30:0})
+    if(reverse)g.heroes.reverse()
+    g.settings.leadAim=lead
+    assert.ok(g.cast(v,1,{x:1,y:0}))
+    hidden.add(v)
+    assert.equal(preview().plan,undefined)
+    hidden.clear()
+    const saved=[v.x,v.y,v.tempestDash,u.mana,g.seed]
+    const {plan,hit}=preview()
+    assert.deepEqual([v.x,v.y,v.tempestDash,u.mana,g.seed],saved)
+    assert.ok(plan.impact.x>v.x+2)
+    assert.ok(cast())
+    step(wait)
+    for(const point of plan.steps){
+      step()
+      close(dist(point,u),0)
+    }
+    assert.equal(v.stun>g.time,!resist)
+    step(45)
+    assert.deepEqual(actual,hit.hits.slice(1).map(h=>[h.at,h.power]))
+    close(hit.remaining,v.hp)
+  }
+})
+
+test('steering out of a queued Vault fan or strip loses the mark while still in reach',()=>{
+  for(const mode of ['fan','precise'])for(const dir of [-1,1]){
+    const {g,u,v,preview,cast,step}=duel(5,mode==='fan'?3.3:8)
+    Object.assign(u,{x:46,y:44,silence:g.time+.3})
+    Object.assign(v,{x:46+g.input.preview.distance,y:46.9})
+    g.settings.skillIndicator=mode
+    g.input.move.y=dir
+    g.input.skillIndicator=g.resolveCast(u,2,g.input.preview).indicator
+    const {plan,hit}=preview()
+    assert.equal(!!plan.out,dir<0)
+    if(dir<0)assert.equal(hit.hint,'Aim lock breaks')
+    assert.ok(cast())
+    step(9)
+    assert.equal(!!u.vault,dir>0)
+    assert.equal(u.cd[2]>g.time,dir>0)
+  }
+})
+
+test('re-entering the precise guide during a Tempest pause cannot recover a lost Vault mark',()=>{
+  const {g,u,v,preview,cast,step}=duel(5,6,0,0,193)
+  Object.assign(u,{x:46,y:44,silence:g.time+.4})
+  Object.assign(v,{x:52,y:46.1,ranks:[1,1,1]})
+  g.settings.skillIndicator='precise'
+  g.input.move.y=1
+  g.input.skillIndicator=g.resolveCast(u,2,g.input.preview).indicator
+  assert.ok(g.cast(v,1,{x:0,y:1}))
+  assert.equal(preview().hit.hint,'Aim lock breaks')
+  assert.ok(cast())
+  step(9)
+  assert.ok(!g.input.bufferedSkill)
+  step(3)
+  assert.ok(v.y-u.y<g.input.skillIndicator.halfWidth)
+  assert.ok(!u.vault)
+})
+
+test('a moving Vault cannot catch a Tempest step beyond reach on the takeoff tick',()=>{
+  for(const stopped of [true,false]){
+    const {g,u,v,cast,preview,step}=duel(5,11.8,0,0,193)
+    Object.assign(u,{x:44,y:44})
+    Object.assign(v,{x:55.8,y:44,ranks:[1,1,1]})
+    g.settings.leadAim=false
+    assert.ok(g.cast(v,1,{x:1,y:0}))
+    step(3)
+    if(stopped)v.stun=g.time+.2
+    u.silence=g.time+1/30
+    g.input.move.x=1
+    const {plan,hit}=preview()
+    assert.equal(!!plan.out,!stopped)
+    if(!stopped)assert.equal(hit.hint,'Out of range at release')
+    assert.ok(cast())
+    step()
+    assert.equal(!!u.vault,stopped)
+  }
+})
+
+test('one steering flick changes Vault range once unless a stun consumes the step',()=>{
+  for(const [gap,stun,out] of [[11.9,0,true],[11.8,0,false],[11.9,.1,false]]){
+    const {g,u,v,preview,cast,step}=duel(5,gap)
+    Object.assign(u,{x:46,y:44,silence:g.time+.3,stun:g.time+stun})
+    Object.assign(v,{x:46+gap,y:44})
+    g.input.flick={x:-1,y:0}
+    const {plan}=preview()
+    assert.equal(!!plan.out,out)
+    assert.ok(cast())
+    g.input.move=g.input.flick
+    delete g.input.flick
+    step()
+    g.input.move={x:0,y:0}
+    step(8)
+    assert.equal(!!u.vault,!out)
+    if(!out)assert.deepEqual(u.vault.origin,plan.origin)
   }
 })

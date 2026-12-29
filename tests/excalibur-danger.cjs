@@ -4,7 +4,7 @@ const skillGesture=require('./skill-gesture.cjs')
 const webgl=process.env.WEBGL==='1'
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
-async function check(browser,width,height){
+async function check(browser,width,height,tempest=false){
   const touch=width<1000,canvas=!webgl
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
@@ -33,9 +33,18 @@ async function check(browser,width,height){
   const press=s=>touch?p.tap(s):p.click(s)
   await p.goto(url)
   await press('#solo')
-  await press('.roster button:has-text("Wukong")')
+  await press(tempest?'.roster button:has-text("Kaizer")':'.roster button:has-text("Wukong")')
   await press('#practice')
   await press('.opponents [value="166"]')
+  if(tempest)await p.evaluate(async()=>{
+    const {Match}=await import('./game.js')
+    const tick=Match.prototype.tick
+    Match.prototype.tick=function(...args){
+      window.match=this
+      return tick.apply(this,args)
+    }
+    window.visits=()=>match.pulseFields.find(f=>f.kind==='seal')?.visits.get(match.player)?.count
+  })
   await press('.practicePicker .gold')
   await p.waitForSelector('#score time')
   await press('#training')
@@ -60,6 +69,26 @@ async function check(browser,width,height){
   assert.deepEqual(await step(29),[])
   const warning='Excalibur follows · 0.4s'
   assert.deepEqual(await step(1),[warning])
+  if(tempest){
+    // Let the launch end and the second burn land. The next burn
+    // should show just the path cue while the dash exits the seal.
+    const start=await step(38)
+    assert.ok(start.includes('Seal · 3 pulses left · 0.9s'))
+    await capture('tempest-start')
+    const dash=await skillGesture(p,p.locator('.spell.s1'),touch)
+    await dash.down()
+    await dash.move(-42,42)
+    await dash.up()
+    const route=await step(1)
+    await capture('tempest-clear')
+    assert.deepEqual(route,['Seal · Moving clear · 0.9s'])
+    assert.equal(await p.evaluate(()=>visits()),2)
+    assert.deepEqual(await step(26),[])
+    assert.equal(await p.evaluate(()=>visits()),2)
+    console.log(width,height,'Blade Tempest clears the next seal burn with one warning')
+    assert.deepEqual(errors,[])
+    return p.close()
+  }
   assert.match(await p.locator('.spell.s0').getAttribute('aria-description'),/Block Might of Excalibur in 0.4s/)
   await capture('start')
   const {down,move,up}=await skillGesture(p,p.locator('#common'),touch)
@@ -95,6 +124,7 @@ async function check(browser,width,height){
 ;(async()=>{
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
+    await check(browser,740,320,true)
     for(const args of webgl?[[844,390]]:[[320,568],[1280,720]])await check(browser,...args)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

@@ -1,3 +1,4 @@
+import {activeStar,starFarm} from './star-farm.js'
 import {globalSplashes,pendingGlobal} from './global-splash.js'
 import {sunSlow} from './hou-yi.js'
 import {screenArrow} from './volley-impact.js'
@@ -50,7 +51,7 @@ const releasedDaji=(p,team)=>releasedShot(p,team)&&(!p.target||p.target.kind==='
 const attached=(m,team)=>m?.dagger?.owner?.team===team&&!m.dagger.owner.retired
 
 export function pendingLaneSpells(g,team,m){
-  return g.heroes.some(a=>releasedFan(a,team)||channeling(a,team,g.time))||g.warnings.some(w=>releasedWind(w,team))||
+  return g.heroes.some(a=>activeStar(a,team)||releasedFan(a,team)||channeling(a,team,g.time))||g.warnings.some(w=>releasedWind(w,team))||
     g.fireballs.some(p=>releasedFire(p,team))||g.cinders.some(c=>activeVortex(c,team))||
     pendingThunder(g,team)||g.judgments.some(p=>releasedJudgment(p,team))||
     g.feathers.some(p=>releasedFeather(g,p,team))||g.strafes.some(p=>friendly(p,team))||
@@ -102,6 +103,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   const blasts=laneBlasts(g,team,seconds,zones,pulseAim||blessing?undefined:aim)
   const pulses=lanePulses(g,team,seconds,zones,pulseAim?aim:undefined)
   const include=(center,radius)=>zones.push({center,radius})
+  const stars=starFarm(g,team,advanceTime(g.time,seconds),include)
   const beam=beamForecast(g,team,seconds,include)
   const orbs=judgmentZones(g,team,include)
   const notes=noteZones(g,team,seconds,include)
@@ -201,7 +203,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     strike:b=>hit(p.u,b,p.damage,'feather',{basic:true})}:{...p})
   let strafes=rounds.map(p=>({...p,seen:visits(p.seen)}))
   const strafeHit=(_,a,b,roll,power)=>hit(a,b,power,'strafe',{basic:true,magic:false})
-  const trackShots=splashes.length||blessing||thunder||darts.length||strafes.length||bolts.length||frame.dajiShots.length||
+  const trackShots=stars||splashes.length||blessing||thunder||darts.length||strafes.length||bolts.length||frame.dajiShots.length||
     marked.length||daggers.length||gao||pulses||blasts||notes.length||orbs.length||plan?.shots.length||plan?.carriers.length
   const schedule=trackShots&&(g.shots.length||g.queue.length)?shotSchedule(g,team,bodies):null
   const clock=plan&&timeFlight(g,plan,frame,bodies,hit,schedule)
@@ -210,7 +212,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   const motion=clock||(daggers.length||bolts.length||fans.length?projectileMotion(g,frame,bodies):null)
   const chain=notes.length?noteFlight(g,notes,bodies,frame,hit):null
   const fields=winds.map(w=>({w,seen:visits(w.struck),last:impactTime(g.time,w.lastScan-g.time)}))
-  const lastField=Math.max(gao?.last??0,splashes.at(-1)?.at??0,blessing?.at??0,...marked.map(b=>b.dagger.until),pulses?.last??0,blasts?.last??0,...fields.map(f=>f.last))
+  const lastField=Math.max(stars?.last??0,gao?.last??0,splashes.at(-1)?.at??0,blessing?.at??0,...marked.map(b=>b.dagger.until),pulses?.last??0,blasts?.last??0,...fields.map(f=>f.last))
   const throws=fans.map(a=>copyFan(g,frame,a,bodies,(caster,b,power)=>
     hit(a,b,power,'fan',{point:{x:caster.x,y:caster.y}}),clock))
   const fireHit=p=>(b,m,stun,slow,pure,power)=>hit(p.u,b,power,'fire',{stun,burn:p.burn})
@@ -224,6 +226,9 @@ export function laneSpellContacts(g,team,limit,previews,aim){
       !frame.fireballs.length&&!frame.cinders.length&&!throws.some(t=>t.caster.fan))break
     if(march&&tick>lead)march.step(tick-1)
     motion?.lift()
+    stars?.advance(frame.time,bodies,({u,power,area,launch},b)=>{
+      if(b.kind==='minion')hit(u,b,power,'star',{point:area.point,stun:launch,magic:false})
+    })
     // Detonations run before new throws and before queued spells. An
     // intervening throw can replace the mark on the private body.
     for(const b of marked){

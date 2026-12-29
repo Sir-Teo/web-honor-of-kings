@@ -15,6 +15,15 @@ export function skillIndicator(mode,aim,reach){
   return {fan,x:aim.x/length,y:aim.y/length,range,distance,halfWidth:wheelControls.indicator.halfWidth}
 }
 
+// Both a live drag and its queued preview have to retain the target
+// inside the same fan or strip, including points exactly on the edge.
+export function indicatorPoint(aim,origin,unit){
+  const x=unit.x-origin.x,y=unit.y-origin.y
+  const forward=x*aim.x+y*aim.y,side=Math.abs(x*aim.y-y*aim.x)
+  if(forward<=0||side>(aim.fan?forward:aim.halfWidth))return
+  return {forward,side,distance2:x*x+y*y}
+}
+
 // Compare perpendicular distances to the center ray inside the 90° fan.
 // A point behind the player or beyond either edge is never a candidate.
 // For precise skills the cursor can extend past cast range. Compare
@@ -25,13 +34,13 @@ export function directionTarget(game,aim,skill=false,selected=null){
   for(const unit of game.units){
     if(selected&&unit!==selected)continue
     if(unit.team===player.team||!unit.hp)continue
-    const x=unit.x-player.x,y=unit.y-player.y
-    const forward=x*aim.x+y*aim.y,side=Math.abs(x*aim.y-y*aim.x)
-    if(forward<=0||side>(aim.fan?forward:aim.halfWidth))continue
+    const point=indicatorPoint(aim,player,unit)
+    if(!point)continue
+    const {forward,side,distance2}=point
     const score=aim.fan?side:side*side+(forward-aim.distance)**2
     if(score>offset||score===offset&&forward>=depth)continue
     if(skill&&(unit.kind==='tower'||unit.kind==='base'||unit.invulnerable>game.time||
-       player.hero.id===174&&!unit.hero||x*x+y*y>aim.range*aim.range))continue
+       player.hero.id===174&&!unit.hero||distance2>aim.range*aim.range))continue
     if(!game.lockable(unit))continue
     best=unit;offset=score;depth=forward
   }

@@ -3110,3 +3110,51 @@ test('Cloudchaser spends one visit through a block and carries charged damage ac
     assert.equal(m.hp,hp)
   }
 })
+
+test('Starburn redirects Last Hit before a pass, a stab or the return without spending the real visit',()=>{
+  for(const [start,due] of [[9,15],[17,21],[29,33]]){
+    const {g,u,a,m,other,step,forecast}=scene(538,169,5,5)
+    Object.assign(a,{y:48,ranks:[1,1,1]})
+    if(start>9)m.invulnerable=start/tickRate
+    assert.ok(g.cast(a,2,forwardCast))
+    step(start)
+    const s=a.star,read=()=>[s.seen.size,s.stabs,s.returning,a.x,a.y,m.hp,m.stun]
+    const before=read()
+    assert.ok(forecast().hp<=0)
+    assert.equal(lastHitHint(g,m),false)
+    const {unit,gold}=lastHitGuide(g)
+    assert.equal(unit,other)
+    assert.equal(lanePlan(g,u,m).target,other)
+    assert.equal(g.auxiliaryTarget('minion'),other)
+    assert.deepEqual(read(),before)
+    g.attack(u,other)
+    step(due-start-1)
+    assert.equal(m.hp,36)
+    step()
+    assert.equal(m.hp,0)
+    step(12)
+    assert.deepEqual(g.fx.filter(e=>e.lastHit).map(e=>e.text),['+'+gold+'g'])
+  }
+})
+
+test('Starburn keeps the two pass histories separate and spends blocked visits once',()=>{
+  for(const mode of ['open','invulnerable','untargetable','edge']){
+    const {g,u,a,m,step}=scene(538,169,5,5)
+    Object.assign(a,{y:48,ranks:[1,1,1]})
+    Object.assign(m,{hp:3000,invulnerable:mode==='invulnerable'?.55:0,
+      untargetableUntil:mode==='untargetable'?20/30:0,y:mode==='edge'?50.01:50})
+    assert.ok(g.cast(a,2,forwardCast))
+    const hits=()=>laneSpellContacts(g,u.team,40).get(m)?.map(h=>h.tick)??[]
+    const first=mode==='invulnerable'?[]:[mode==='untargetable'?20:15]
+    const expected=mode==='edge'?[]:[...first,21,24,26,28,33]
+    assert.deepEqual(hits(),expected)
+    const actual=[]
+    for(let n=1;n<=39;n++){
+      const hp=m.hp
+      step()
+      if(hp>m.hp)actual.push(n)
+      if(n===15||n===25||n===33)assert.deepEqual(hits(),expected.filter(i=>i>n).map(i=>i-n))
+    }
+    assert.deepEqual(actual,expected)
+  }
+})

@@ -641,8 +641,8 @@ export async function healthBars(game,reduced){
       // Fit the number over the dial side when a portrait occupies
       // the right margin of the compact frame.
       const beside=b.compact?.beside
-      const w=Math.min(beside?76:Infinity,Math.ceil(ctx.measureText(label).width)+12)
-      const center=93*k-(beside?8:0)
+      const w=Math.min(beside?Math.min(76,246*k):Infinity,Math.ceil(ctx.measureText(label).width)+12)
+      const center=beside?67*k:93*k
       bar(ctx,'Battle_bgHp_Value2',center-w/2,-26,w,16)
       ctx.fillText(label,center,-14,w-12)
     }else if(leveling(u,player,t)){

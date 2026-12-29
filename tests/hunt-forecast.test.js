@@ -3348,3 +3348,68 @@ test('a bot never gives up Smite for its own interruptible Cloudchaser',()=>{
   assert.ok(huntContacts(g,u,v,g.time+.5).some(hit=>hit.name==='Cloudchaser'&&hit.conditional))
   assert.equal(campFinishes(g,u,v),false)
 })
+
+function starCamp(x,y=0){
+  const state=scene(),{g,u,v}=state
+  const a=Object.assign(g.makeHero(heroes.find(h=>h.id===538),u.team,1),
+    {x:v.x+x,y:v.y+y,ranks:[1,1,1]})
+  g.heroes.push(a)
+  g.units.push(a)
+  u.x=v.x-4
+  Object.assign(v,{hp:1990,aggro:null})
+  assert.ok(g.cast(a,2,{x:1,y:0}))
+  return {...state,a}
+}
+
+test('Starburn follows a pulled golem through the stabs and the return, even on a shortened dash',()=>{
+  for(const x of [-6,-4,-3]){
+    const {g,u,a,v,cue,step}=starCamp(x),star=a.star
+    const expected=x===-3?[15,21,24,26,33]:[15,21,24,26,28,33]
+    const tick=expected[4],name=x===-3?'Starburn return':'Starburn stab'
+    if(x===-4)assert.ok(star.length<6)
+    const before=()=>[a.x,a.y,star.stabs,star.seen.size,v.hp,v.x,v.y,v.stun,v.aggro,v.threat?.size,g.fx.length]
+    const state=before()
+    const hits=huntContacts(g,u,v,g.time+2)
+    assert.deepEqual(hits.map(h=>Math.round((h.at-g.time)*30)),expected)
+    assert.ok(hits.every(h=>h.conditional))
+    const hint=cue()
+    assert.equal(hint.at,advanceTime(g.time,tick/30))
+    assert.equal(hint.reason,name+' → Smite')
+    assert.deepEqual(before(),state)
+    const actual=[]
+    for(let i=1;i<=39;i++){
+      const hp=v.hp
+      if(i<=tick)assert.deepEqual([cue().at,cue().remaining],[hint.at,hint.remaining])
+      if(i===tick)assert.equal(cue().text,name+' → Smite · 0.03s')
+      step()
+      if(v.hp<hp)actual.push(i)
+      if(i===tick){
+        assert.equal(v.hp,hint.remaining)
+        assert.equal(cue().text,'Smite now')
+      }
+    }
+    assert.deepEqual(actual,expected)
+  }
+})
+
+test('Starburn drops canceled, retired, stale or obstructed passes from the Smite cue',()=>{
+  const {g,u,a,v,cue,step}=starCamp(-6)
+  const read=()=>huntContacts(g,u,v,g.time+2).filter(h=>h.star)
+  for(const [key,value] of [['team',1-u.team],['life',a.life+1],['retired',true],['hp',0]]){
+    const old=a[key]
+    a[key]=value
+    assert.deepEqual(read(),[])
+    a[key]=old
+  }
+  v.hp=100
+  assert.equal(cue().text,'Starburn KO · 0.5s')
+  v.hp=1990
+  step(15)
+  assert.equal(read().length,5)
+  assert.ok(g.cast(a,2,{x:1,y:0}))
+  assert.deepEqual(read(),[])
+  const miss=starCamp(-6,-2)
+  assert.equal(miss.cue().text,'390 HP to Smite')
+  miss.step(39)
+  assert.equal(miss.v.hp,1990)
+})

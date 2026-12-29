@@ -107,7 +107,7 @@ function incoming(g,u,v,horizon,shots,contacts){
       if(hit.at>horizon||a.fury>hit.at)return
       const index=contacts.findIndex(c=>{
         if(c.at!==hit.at)return c.at>hit.at
-        if(c.mark||c.sling||c.name==='Strike'&&c.order==null)return false
+        if(c.star||c.mark||c.sling||c.name==='Strike'&&c.order==null)return false
         return !c.melee&&(!c.brand||g.heroes.indexOf(c.u)>i)
       })
       contacts.splice(index<0?contacts.length:index,0,{...hit,basic:!hit.magic,name:'Punch'})
@@ -260,7 +260,7 @@ function opening(g,u,v,lethal){
     if(contacts.length&&!v.boss&&!v.sideObjective&&target.aggro&&dist(v,target.aggro)>v.range)
       for(let i=contacts.length-1;i>=0;i--){
         const hit=contacts[i]
-        if(hit.launch!=null&&target.stun>=hit.at)continue
+        if(hit.star||hit.launch!=null&&target.stun>=hit.at)continue
         if(!hit.shadow&&!hit.mark&&!hit.global&&!hit.daji&&!hit.qiao&&!hit.arrow&&!hit.oak&&!hit.fire&&!hit.judgment&&!hit.note&&!hit.brand&&!hit.timeSpell&&!hit.secondary)contacts.splice(i,1)
       }
   }
