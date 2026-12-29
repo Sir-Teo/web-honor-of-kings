@@ -4538,7 +4538,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const ice=iceAim&&[...iceAim.contacts,...iceAim.wave.values(),
       ...iceAim.dodges.map(target=>({target,label:'Takeoff dodge',color:'#b5d9ec'}))]
     if(pierce)for(const {target,p,inside} of pierce.trails)markStride(target,p,inside)
-    const dodges=shotGuide?.dodge?[shotGuide.dodge]:judgment?.dodges??clock?.dodges??blastAim?.dodges??sweepAim?.dodges
+    const dodges=shotGuide?.dodge?[shotGuide.dodge]:judgment?.dodges??clock?.dodges??blastAim?.dodges??sweepAim?.dodges??tempest?.dodges
     if(fanLabels?.length||pierce||ice?.length||clock?.center||blastAim?.contacts.size||dodges?.length||blastAim?.shieldLabel||sweepAim?.contacts.size||tempest||whirl||magma?.contacts.length||tremor?.contacts.length||advance?.target){
       const taken=occupied.concat(barControls),labels=fanLabels??[]
       const reserve=(x,y)=>taken.push({left:x-s*.6,right:x+s*.6,top:y-1.8*s,bottom:y+s*.3})
@@ -4554,13 +4554,14 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           reserve(x,y)
           labels.push({x,y,text:label,color})
         }
-      }else if(sweepAim||tempest||whirl||magma||tremor||blastAim)for(const {target,label,color,count,remaining,primary} of (sweepAim||tempest||whirl||magma||tremor||blastAim).contacts.values()){
+      }else if(sweepAim||tempest||whirl||magma||tremor||blastAim)for(const {target,label,color,count,remaining,primary,landing} of (sweepAim||tempest||whirl||magma||tremor||blastAim).contacts.values()){
+        const anchor=tempest&&landing?landing:target
         if(primary!=null)markHero(target,primary)
         else if(game.settings.groupAim&&(smashPlan||moon&&target.hero&&(moon.plan.held||moon.plan.queued)))
           markHero(target,target===(moon?.plan.target??game.input.castTarget))
-        else ring(...screen(target),s*(target.hero?1.4:.85),color,count===2?3:2)
+        else ring(...screen(anchor),s*(target.hero?1.4:.85),color,count===2?3:2)
         if(!target.hero&&target!==game.input.castTarget&&remaining>0)continue
-        const [x,y]=hudPoint(target)
+        const [x,y]=hudPoint(anchor)
         if(x<0||x>w||y<0||y>h)continue
         reserve(x,y)
         // Nearby contacts can stack several badges below the same hero.
@@ -4617,6 +4618,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         if(x<0||x>w||y<0||y>h)continue
         reserve(x,y)
         labels.push({x,y,text:'Takeoff dodge',color:'#b5d9ec'})
+      }
+      if(tempest?.stop&&tempest.stop.at<tempest.dash.end){
+        const [x,y]=hudPoint(tempest.stop.point)
+        if(x>=0&&x<=w&&y>=0&&y<=h)labels.push({x,y,text:'Dash stops',color:'#ffab94'})
       }
       if(blastAim?.shieldLabel){
         const [x,y]=hudPoint(player)

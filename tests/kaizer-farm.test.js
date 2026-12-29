@@ -251,3 +251,23 @@ test('a bot waits until its shot can follow the second cut on the same tick',()=
   assert.equal(m.hp,0)
   assert.ok(g.fx.some(f=>f.lastHit))
 })
+
+test('Blade Tempest lane damage respects a leaping defender and the cut canceled on landing',()=>{
+  for(const tick of [4,12,28,30,32,39])for(const safe of [false,true]){
+    const {g,a,m,other,step,forecast}=scene(6,169,3)
+    m.hp=1500
+    other.hp=0
+    const foe=g.makeHero(hero(123),1,1)
+    Object.assign(foe,{x:m.x-1,y:m.y+1,revealed:10,nextShop:100,ranks:[1,1,1]})
+    g.heroes.push(foe)
+    g.units.push(foe)
+    assert.ok(g.cast(foe,2,{x:-1,y:0,distance:1}))
+    step(tick)
+    if(safe)a.indomitable=5
+    assert.ok(g.cast(a,1,east))
+    // A delayed basic sees both cuts before its arrow arrives.
+    const predicted=forecast(8).hp
+    step(20)
+    assert.ok(Math.abs(m.hp-predicted)<1e-6,JSON.stringify({tick,safe,predicted,actual:m.hp}))
+  }
+})

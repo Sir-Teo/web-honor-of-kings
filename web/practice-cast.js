@@ -18,7 +18,7 @@ import {coversStrike} from './strike-shapes.js'
 import {whirl} from './arthur-timing.js'
 import {chargeReach} from './arthur.js'
 import {brandReach,blastRadius} from './kaizer-motion.js'
-import {tempestDrill} from './tempest-contacts.js'
+import {tempestDrill,tempestPlan} from './tempest-contacts.js'
 import {tempestReach} from './kaizer.js'
 import {starburn,starMode,sweep,moonslash,chase} from './ying-timing.js'
 import {spearCount,spearForms} from './ying.js'
@@ -139,6 +139,8 @@ export function drillLanding(g,i,attack,moon=false){
     const leap={...path.contact,v:aim,start:t+delay}
     end=leapPoint(leap,path.at)
   }
+  const tempest=id===193&&tempestPlan(g,t,u,aim,path)
+  if(tempest?.stop)end=tempest.stop.point
   const gap=dist(p,end)
   let reach=g.attackReach(u,t)
   if(id===537){
@@ -156,7 +158,7 @@ export function drillLanding(g,i,attack,moon=false){
     result.form=form.name
   }
   if(id===167)result.advance=path.victim===p?(path.at-t).toFixed(2)+'s':path.victim?'blocked':'miss'
-  if(id===193)result.tempest=tempestDrill(g.time,t,u,p,aim,path)
+  if(id===193)result.tempest=tempestDrill(tempest,t,p,aim)
   if(path?.sweep){
     const {origin,v,left}=path.sweep
     result.strike=coversStrike({lo:0,hi:left+strikeFront,width:strikeWidth},origin,v,p)

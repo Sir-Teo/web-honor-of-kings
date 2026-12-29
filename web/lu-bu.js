@@ -70,8 +70,9 @@ export function halberdPoint(u,at){
 export function halberdInterrupt(g,u,target,release){
   if(!target.halberd)return
   const at=impactTime(g.time,target.halberd.start+landing-g.time)
+  // Practice Guard blocks HP loss, but the launch still applies control.
   if(at>release||u.indomitable>at||u.invulnerable>at||u.untargetableUntil>at||
-     u.shroud>at||u.teleportGuards||g.practice?.guard.has(u))return
+     u.shroud>at||u.teleportGuards)return
   return {target,at,center:target.halberd.to}
 }
 

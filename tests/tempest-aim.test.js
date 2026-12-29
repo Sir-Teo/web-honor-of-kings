@@ -194,3 +194,92 @@ test('hidden bodies cannot affect damage or leak through the description and una
   u.mana=0
   assert.ok(!plan())
 })
+
+function leapScene(tick){
+  const s=scene(3),{g,a,step}=s
+  const b=g.makeHero(hero(123),1,1)
+  Object.assign(b,{x:48,y:51,hp:6000,max:6000,ranks:[1,1,1],nextShop:100,revealed:10})
+  Object.assign(a,{hp:6000,max:6000})
+  g.units.push(b)
+  g.heroes.push(b)
+  assert.ok(g.cast(b,2,{x:-1,y:0,distance:1}))
+  step(tick)
+  return {...s,b}
+}
+
+test('each Blade Tempest cut checks isolation, takeoff and late landings against live damage',()=>{
+  for(const armor of [false,true])for(const lead of [false,true])for(const tick of [2,3,11,12,17,25,26,30,31,32,39]){
+    const {g,u,a,b,step,plan}=leapScene(tick)
+    g.settings.leadAim=lead
+    u.indomitable=5
+    if(armor)u.armorUntil=5
+    const before=[u.x,u.y,b.x,b.y,b.hp,b.halberd.start,b.halberd.to,g.seed]
+    const view=plan(),hit=view.contacts.get(b)
+    assert.deepEqual([u.x,u.y,b.x,b.y,b.hp,b.halberd.start,b.halberd.to,g.seed],before)
+    assert.ok(!view.stop)
+    if(tick===17)assert.deepEqual(view.dodges,[b])
+    if(tick>=26){
+      assert.equal(hit.landing,b.halberd.to)
+      assert.match(view.description,/Lu Bu · Landing/)
+      assert.ok(view.trails.some(p=>p.target===b&&p.p===b.halberd.to&&p.inside))
+    }
+    const hits=[]
+    assert.ok(g.cast(u,1,east))
+    for(let i=1;i<=21;i++){
+      const taken=b.taken
+      step()
+      if(b.taken>taken)hits.push(tick+i)
+    }
+    assert.deepEqual(hit?.hits.map(h=>Math.round(h.at*30))??[],hits)
+    for(const e of [a,b])assert.ok(Math.abs(e.taken-(view.contacts.get(e)?.hpLoss??0))<1e-6)
+  }
+})
+
+test('the launch tick stops movement after the step and cancels only unspent cuts',()=>{
+  for(const tick of [27,28,29,30,35,38,39,42,44]){
+    const {g,u,a,b,step,plan,hidden}=leapScene(tick)
+    hidden.add(b)
+    const unseen=plan()
+    assert.ok(!unseen.stop&&!unseen.contacts.has(b))
+    assert.doesNotMatch(unseen.description,/Lu Bu/)
+    hidden.clear()
+    const view=plan()
+    assert.equal(view.stop.target,b)
+    assert.equal(view.stop.at,1.5)
+    assert.ok(view.cuts.every(frames=>frames.every(f=>f.at<1.5)))
+    assert.equal(view.contacts.get(a)?.count??0,tick<30?2:tick<39?1:0)
+    if(tick>27)assert.match(view.description,/Lu Bu interrupts dash/)
+    assert.ok(g.cast(u,1,east))
+    step(20)
+    assert.ok(Math.abs(u.x-view.stop.point.x)<1e-8)
+    assert.equal(b.taken,0)
+    assert.ok(Math.abs(a.taken-(view.contacts.get(a)?.hpLoss??0))<1e-6)
+  }
+})
+
+test('a queued Blade Tempest drops both cuts when knocked up before release',()=>{
+  const {u,plan}=leapScene(40)
+  u.shotReady=1.6
+  const view=plan()
+  assert.ok(view.stop.before)
+  assert.equal(view.stop.point.x,u.x)
+  assert.equal(view.contacts.size,0)
+  assert.equal(view.hint,'Lu Bu interrupts dash')
+})
+
+test('Practice Guard prevents damage but only a control block preserves the second cut',()=>{
+  for(const mode of ['guard','shroud','indomitable','invulnerable']){
+    const {g,u,a,b,step,plan}=leapScene(32)
+    if(mode==='guard')g.practice.guard.add(u)
+    else u[mode]=2
+    const view=plan(),stopped=mode==='guard'
+    assert.equal(!!view.stop,stopped)
+    assert.equal(view.contacts.get(a).count,stopped?1:2)
+    assert.equal(view.contacts.has(b),!stopped)
+    assert.ok(g.cast(u,1,east))
+    step(20)
+    assert.equal(u.stun>g.time,stopped)
+    assert.equal(u.taken,0)
+    assert.ok(Math.abs(a.taken-view.contacts.get(a).hpLoss)<1e-6)
+  }
+})

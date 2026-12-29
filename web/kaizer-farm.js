@@ -1,6 +1,8 @@
 import {advanceBlade,bladeFrame,isolatedMultiplier,tempestPoint} from './kaizer.js'
 import {pendingTempest} from './tempest-contacts.js'
 import {advanceTime,tickRate} from './match-clock.js'
+import {halberdPoint} from './lu-bu.js'
+import {enemyDistance} from './targeting.js'
 import {coversStrike} from './strike-shapes.js'
 import {adjustedDamage} from './strikes.js'
 import {defenseMultiplier} from './mitigation.js'
@@ -69,7 +71,11 @@ export function bladeContacts(g,team,limit,record){
       if(n<steps.at(-1).n)more=true
       const f=steps[n-steps[0].n]
       if(!f)continue
-      const foes=frame.enemies(u,Math.hypot(f.hi,f.width),f.origin).filter(b=>coversStrike(f,f.origin,f.v,b))
+      const radius=Math.hypot(f.hi,f.width)
+      const foes=frame.units.filter(b=>{
+        const p=halberdPoint(b,frame.time)
+        return p&&enemyDistance(u,b,f.origin,radius,frame.time,p)>=0&&coversStrike(f,f.origin,f.v,p)
+      })
       const strength=power*(foes.length===1?isolatedMultiplier:1)
       for(const b of foes){
         if(seen.has(b.target)||b.immune>frame.time)continue

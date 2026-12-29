@@ -208,3 +208,26 @@ test('Practice previews both contact times, including armor changing before rele
     assert.deepEqual((warn()?.hits??[]).map(hit=>(hit.at-1).toFixed(2)+'s'),expected.filter(Boolean))
   }
 })
+
+test('incoming Blade Tempest warnings recheck airborne allies and launch interruption on each scan',()=>{
+  for(const tick of [4,12,28,30,32,39])for(const safe of [false,true]){
+    const {g,u,h,cast,step,warn}=scene()
+    const ally=g.makeHero(hero(123),h.team,1)
+    Object.assign(ally,{x:48,y:51,revealed:10,nextShop:100,ranks:[1,1,1]})
+    g.units.push(ally)
+    g.heroes.push(ally)
+    assert.ok(g.cast(ally,2,{x:-1,y:0,distance:1}))
+    step(tick)
+    if(safe)u.indomitable=5
+    cast()
+    const hits=incomingHits(g,h)??[],damage=incomingFire(g,h).damage
+    assert.equal(hits.length,safe||tick<30?2:tick<39?1:0)
+    for(let i=0;i<20;i++){
+      const remaining=hits.filter(hit=>hit.at>g.time)
+      assert.deepEqual(warn()?.hits.map(hit=>hit.at)??[],remaining.map(hit=>hit.at))
+      assert.deepEqual((incomingHits(g,h)??[]).map(hit=>hit.power),remaining.map(hit=>hit.power))
+      step()
+    }
+    assert.ok(Math.abs(damage-h.taken)<1e-6)
+  }
+})

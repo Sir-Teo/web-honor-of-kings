@@ -1,5 +1,7 @@
 import {shape} from './aim.js'
 import {tempestPlan} from './tempest-contacts.js'
+import {tempestSteps} from './kaizer-motion.js'
+import {halberdPoint,halberdPosition} from './lu-bu.js'
 import {dashStrips} from './dash-danger.js'
 import {tempestDamage,isolatedMultiplier,armorBonus} from './kaizer.js'
 import {skillDelay} from './skill-buffer.js'
@@ -70,14 +72,14 @@ export function tempestAim(g,hidden){
   const delay=skillDelay(g,1)
   if(delay&&(!delay.queue||!delay.ticks))return
   const start=advanceTime(t,(delay?.ticks??0)/tickRate)
-  const plan=tempestPlan(t,start,u,v,i.dashPath)
+  const plan=tempestPlan(g,start,u,v,i.dashPath,hidden)
   const bonus=(u.bonus?.attack||0)+(plan.armored?armorBonus(u):0)
   const base=tempestDamage(u.ranks[1]-1,bonus)
-  const steps=plan.cuts.flat(),bodies=[],contacts=new Map(),trails=[]
+  const steps=plan.cuts.flat(),bodies=[],contacts=new Map(),trails=[],dodges=[]
   for(const target of g.units){
     if(!target.hp||target.team===u.team||target.retired||target.kind==='tower'||target.kind==='base'||
       target.returning||hidden.has(target))continue
-    const track=g.settings.leadAim&&projectileStride(g,u,target)
+    const track=!target.halberd&&g.settings.leadAim&&projectileStride(g,u,target)
     const points=track?strideSamples(target,track,steps):null
     bodies.push({target,points,remaining:target.hp,hits:[],count:0,hpLoss:0,absorbed:0})
   }
@@ -87,8 +89,12 @@ export function tempestAim(g,hidden){
     for(const f of frames){
       const radius=Math.hypot(f.hi,f.width),foes=[]
       for(const b of bodies){
-        const e=b.target,p=b.points?.[j]??e
         if(b.gone)continue
+        const e=b.target,p=e.halberd?halberdPoint(e,f.at):b.points?.[j]??e
+        if(!p){
+          if(b.cut!==cut&&inside(f,halberdPosition(e,f.at)))b.dodge=cut
+          continue
+        }
         if(b.points&&!b.miss&&inside(f,e))b.miss=p
         if(enemyDistance(u,e,f.origin,radius,f.at,p)>=0&&inside(f,p))foes.push(b)
       }
@@ -96,13 +102,14 @@ export function tempestAim(g,hidden){
       for(const b of foes){
         if(b.cut===cut||b.protection==='Destiny')continue
         contacts.set(b.target,b)
-        const point=b.points?.[j]??b.target
+        const point=b.target.halberd?halberdPoint(b.target,f.at):b.points?.[j]??b.target
         if(b.target.immune>f.at){
           b.blocked??='Immune'
           b.p??=point
           continue
         }
         if(!b.count)b.p=point
+        if(b.target.halberd&&point!==b.target)b.landing=point
         b.cut=cut
         forecast(g,b,{u,at:f.at,slot:1,power,spell:true,stun:cut===1,attackPoint:f.point})
       }
@@ -112,13 +119,29 @@ export function tempestAim(g,hidden){
   for(const b of bodies){
     const {target,p,points,miss,count,hpLoss,protection}=b
     if(points&&(p||miss))trails.push({target,p:p??miss,inside:!!p})
-    if(!p)continue
+    if(!p){
+      if(b.dodge!=null)dodges.push(target)
+      continue
+    }
+    if(b.landing)trails.push({target,p:b.landing,inside:true})
     const name=count===2?'2 hits':b.launch?'Launch':b.cut===1?'Finisher':'Slash'
     const outcome=protection||(hpLoss?'−'+Math.round(hpLoss)+' HP':'Shielded')
-    b.label=count?name+' · '+outcome:b.blocked
+    b.label=count?(b.landing?'Landing · ':'')+name+' · '+outcome:b.blocked
     b.color=protection==='KO'?'#ffab98':!count||protection?'#b5d9ec':b.launch?'#ffda72':'#9ffff7'
   }
-  return {...plan,contacts,trails,...readout(g,contacts)}
+  const text=readout(g,contacts)
+  for(const target of dodges){
+    const dodge=target.hero.name+' dodges'
+    if(!contacts.size)text.hint=text.description=dodge
+    else text.description+=' · '+dodge
+  }
+  const {stop,dash}=plan
+  if(stop&&stop.at<dash.end){
+    const warning=stop.target.hero.name+' interrupts dash'
+    text.hint=contacts.size?'Dash interrupted · '+text.hint:warning
+    text.description=contacts.size?warning+' · '+text.description:warning
+  }
+  return {...plan,contacts,trails,dodges,...text}
 }
 
 // Keep the solid slash and dashed launch distinct even when both
@@ -139,8 +162,10 @@ export function drawTempest(ctx,screen,s,aspect,plan,drawAim){
       ctx.restore()
     }
   }
-  const {from,mid,to}=plan.dash
-  for(const [start,end] of [[from,mid],[mid,to]]){
+  const {from,mid,start}=plan.dash
+  const to=plan.stop?.point??plan.dash.to
+  const path=plan.stop&&plan.stop.at<=start+tempestSteps[1].at?[[from,to]]:[[from,mid],[mid,to]]
+  for(const [start,end] of path){
     const x=end.x-start.x,y=end.y-start.y,reach=Math.hypot(x,y)
     if(reach>.1)drawAim(ctx,screen(start),s,aspect,{kind:'dash',reach},{x:x/reach,y:y/reach},start)
   }
