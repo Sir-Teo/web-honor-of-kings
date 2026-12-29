@@ -339,6 +339,33 @@ test('a stalled update falls back during navigation, manifest and startup downlo
   assert.equal((await visit()).text,updated)
 })
 
+test('a cleanly truncated 200 response cannot replace a complete lobby',async()=>{
+  const listing=await listed({'app.js':'start'})
+  const files={'manifest.json':listing,'app.js':'start'}
+  const {visit,request,entries}=worker(files)
+  const page=list=>'<html>'+lobbyPage(list,'app.js')+'<body><script type="module" src="app.js"></script></body></html>'
+  const original=files['index.html']=page(listing)
+  await visit()
+  await request('app.js')
+  const next=await listed({'app.js':'update'})
+  for(const revision of [listing,next]){
+    files['manifest.json']=revision
+    files['app.js']=revision===listing?'start':'update'
+    const complete=page(revision)
+    for(const cut of [complete.indexOf('<body>'),complete.indexOf('</script>'),1,0]){
+      files['index.html']=complete.slice(0,cut)
+      assert.equal((await visit()).text,original)
+      const restarted=worker({},entries)
+      restarted.net.online=false
+      assert.equal((await restarted.visit()).text,original)
+      assert.equal((await restarted.request('app.js')).text,'start')
+    }
+  }
+  files['index.html']=page(next)
+  assert.equal((await visit()).text,page(next))
+  assert.equal((await request('app.js')).text,'update')
+})
+
 test('an interrupted HTML response after the headers reopens the saved page',async()=>{
   const files={'manifest.json':await listed({'first.js':'first'}),'first.js':'first'}
   const {visit,request,net}=worker(files)

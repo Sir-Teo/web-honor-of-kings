@@ -78,7 +78,10 @@ function refresh(page,allowRetry=true){
       // A connection can drop after a successful status but before the
       // HTML body finishes. The original response is then unreadable too.
       const html=await entry.clone().text().catch(()=>null)
-      if(html===null){
+      // A proxy can also end a 200 response cleanly after the manifest
+      // tag but before the script. The static build closes its HTML root.
+      const document=/<html\b/i.test(html)||/<html\b/i.test(old.html)
+      if(!html?.trim()||(document&&!/<\/html\s*>/i.test(html))){
         fallback=old.page
         return old.files
       }
