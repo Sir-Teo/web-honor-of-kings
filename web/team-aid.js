@@ -31,6 +31,7 @@ import {bladeRested} from './movement.js'
 import {pendingHymn,hymnCooldown,hymnHeal} from './cai-yan.js'
 import {furyDamage,furyDuration} from './dian-wei.js'
 import {vanguardHeal} from './arthur.js'
+import {nextRegenAt} from './regeneration.js'
 import {healthRegen} from './progression.js'
 import {manaShield,manaShieldReady} from './magic-items.js'
 import {clearSlows} from './traits.js'
@@ -240,7 +241,7 @@ function projectedItems(h,t,hits){
 // Queued heals precede projectile impacts. Regeneration and equipment
 // heals follow them. Advance clocks even at full HP to avoid reusing a pulse.
 function passiveHeals(v,t,convert,includeRegen,hymn,healing,items){
-  let regen=includeRegen?5*(Math.floor((t+1e-8)/5)+1):Infinity
+  let regen=includeRegen?nextRegenAt(t):Infinity
   let holy=includeRegen&&v.hero.id===166?Math.max(t+1/tickRate,v.vanguardAt??2):Infinity
   let spirit=v.hero.id===105?advanceTime(t,1/tickRate):Infinity
   let blade=includeRegen&&v.hero.id===193?advanceTime(t,1/tickRate):Infinity

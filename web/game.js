@@ -23,7 +23,7 @@ import {crimsonSlow,burnTick} from './crimson.js'
 import {awardXP,highestLevel,heroDefeatXP} from './experience.js'
 import {skyDuration} from './sky.js'
 import {advanceTime,matchSecond,tickRate} from './match-clock.js'
-import {regenerate} from './regeneration.js'
+import {regenerate,regenCount} from './regeneration.js'
 import {survivingLastHit} from './lane-impact.js'
 import {midOrder,midSpacing} from './bot-mid.js'
 import {breachRally,laneRally,canHealBetweenWaves,escortCarry,peelTarget,resumeLaneTime,laneDew,lanePlan,regroup,regroupShelter,towerFarm,farmCamp,jungleWave,jungleEscort,holdTowerShare,holdWaveShare} from './bot-lane.js'
@@ -2878,7 +2878,7 @@ export class Match{
     if(this.practice)refreshPractice(this)
     // Count five-second boundaries once, even after a long frame or replay step.
     const end=advanceTime(this.time,dt)
-    const regenTicks=Math.floor(matchSecond(end)/5)-Math.floor(matchSecond(this.time)/5)
+    const regenTicks=regenCount(this.time,end)
     const income=this.practice?dt*3:passiveGold(this.time,end)
     const experience=this.practice?dt*4:passiveXP(this.time,end)
     const xpLeader=experience&&highestLevel(this)

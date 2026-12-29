@@ -2,9 +2,10 @@ import {tuneInterval} from './song-timing.js'
 import {recoveryRate,restore} from './kits.js'
 import {linkGrant} from './starburst.js'
 import {lowestHealth,pulseOrder,teamEvents} from './song-flow.js'
-import {advanceTime,healingOrder,impactTime,matchSecond,tickRate} from './match-clock.js'
-import {regenerate} from './regeneration.js'
-import {springRecovery} from './fountain.js'
+import {advanceTime,healingOrder,impactTime,tickRate} from './match-clock.js'
+import {spiritTick} from './lian-po.js'
+import {nextRegenAt,regenerate,regenCount} from './regeneration.js'
+import {insideFountain,springRecovery} from './fountain.js'
 import {bladeRested} from './movement.js'
 import {vanguardHeal} from './arthur.js'
 import {itemFlow,healingItems} from './item-healing.js'
@@ -56,7 +57,17 @@ function patient(u,t,events,extra,external=false){
   const a={u,hp:u.hp,max:u.max,mana:u.mana??0,rows:[],flux:0}
   // An incoming hit sequence advances its own item and passive
   // clocks. Keep interruptible channels here with the other team heals.
-  if(!external)a.flow=itemFlow(u,t)
+  if(!external&&u.hero){
+    a.u=Object.create(u)
+    a.flow=itemFlow(a.u,t)
+    a.nextTick=advanceTime(t,1/tickRate)
+    const id=u.hero.id
+    // Off-grid starts must retain the live clock's repeated additions
+    // at exact debuff deadlines.
+    a.batchRegen=Math.round(t*tickRate)/tickRate===t&&!a.flow&&
+      !u.auraRegen&&!u.auraMana&&!(u.azure>t)&&!u.magicItems?.has(1226)&&
+      id!==105&&id!==193&&!(u.team!=null&&insideFountain(u,u.team))
+  }
   function add(plan){
     const row={key:plan.key,left:plan.left,hp:0,mana:0,next:plan.next}
     a.rows.push(row)
@@ -79,24 +90,46 @@ function patient(u,t,events,extra,external=false){
   return a
 }
 
-// A passive tick can fill the last few points before the next link
-// pulse. Spend that space without crediting the link or the green bar.
-function linkRegen(a,at){
-  const u=a.regen,dt=1/tickRate
+// Queued heals precede regeneration on a shared tick. After the final
+// pulse, advance only as long as an equipment heal still has room.
+function before(a,at){
+  if(a.nextTick==null||a.nextTick>=at-1e-8||at===Infinity&&!a.flow)return
+  const u=a.u,frame=1/tickRate
   u.hp=a.hp
   u.mana=a.mana
-  for(;a.nextTick<at-1e-8;a.nextTick=advanceTime(a.nextTick,dt)){
-    const t=a.nextTick
+  while(a.nextTick<at-1e-8){
+    if(at===Infinity&&(a.flow.next===Infinity||u.hp>=u.max))break
+    let t=a.nextTick,dt=frame
+    // With constant mana gain, jump to the next HP tick, Vanguard
+    // pulse or last frame before the next queued heal.
+    if(a.batchRegen){
+      const start=advanceTime(t,-frame)
+      const last=advanceTime(start,Math.ceil((at-t)*tickRate-1e-8)*frame)
+      t=Math.min(last,nextRegenAt(start))
+      if(u.hero.id===166)t=Math.min(t,impactTime(start,(u.vanguardAt??2)-start))
+      dt=t-start
+    }
+    a.nextTick=advanceTime(t,frame)
     if(u.auraRegen)u.hp=Math.min(u.max,u.hp+u.max*u.auraRegen*dt/5*recoveryRate(u,t))
     if(u.auraMana)u.mana=Math.min(u.maxMana,u.mana+u.auraMana*dt/5)
     if(a.flow?.next<=t+1e-8)u.hp=a.flow.apply(u.hp)
+    if(u.hero.id===193&&u.armorHealth&&t>=u.armorUntil){
+      u.max-=u.armorHealth
+      u.armorHealth=0
+      u.hp=Math.min(u.max,u.hp)
+    }
     if(u.hero.id===193&&bladeRested(u,t)){
       u.hp=Math.min(u.max,u.hp+dt*u.max*.01*recoveryRate(u,t))
       u.mana=Math.min(u.maxMana,u.mana+dt*u.maxMana*.01)
     }
-    const ticks=Math.floor(matchSecond(t)/5)-Math.floor(matchSecond(t-dt)/5)
-    regenerate(u,t,dt,ticks)
-    springRecovery(u,t,dt)
+    const ticks=regenCount(t-dt,t)
+    const gain=regenerate(u,t,dt,ticks)
+    if(ticks)a.natural=gain
+    if(u.hero.id===105){
+      const amount=spiritTick(u,t,dt)
+      if(amount)u.hp=Math.min(u.max,u.hp+amount*recoveryRate(u,t))
+    }
+    if(u.team!=null)springRecovery(u,t,dt)
     if(u.hero.id===166&&t>=(u.vanguardAt??2)){
       u.hp=Math.min(u.max,u.hp+vanguardHeal(u,t)*recoveryRate(u,t))
       u.vanguardAt=(u.vanguardAt??2)+2
@@ -104,22 +137,17 @@ function linkRegen(a,at){
     }
   }
   a.hp=u.hp
+  a.max=u.max
   a.mana=u.mana
 }
 
-// Equipment regeneration follows queued pulses on the same tick.
-function before(a,at){
-  if(a.regen&&Number.isFinite(at))return linkRegen(a,at)
-  const flow=a.flow
-  if(!flow)return
-  while(flow.next<at-1e-8&&a.hp<a.max)a.hp=flow.apply(a.hp)
-}
-
+// Include only the actual grants from committed effects in the green bar.
+// Passive recovery can consume room but never earns credit for a cast.
 function result(a){
   before(a,Infinity)
   const {trace=0,punisher=0,guardian=0}=a.flow||{}
-  const hp=a.regen?a.rows.reduce((sum,row)=>sum+row.hp,a.flux+trace+punisher+guardian):a.hp-a.u.hp
-  const mana=a.regen?a.rows.reduce((sum,row)=>sum+row.mana,0):a.mana-(a.u.mana??0)
+  const hp=a.rows.reduce((sum,row)=>sum+row.hp,a.flux+trace+punisher+guardian)
+  const mana=a.rows.reduce((sum,row)=>sum+row.mana,0)
   return {hp,mana,flux:a.flux,trace,punisher,guardian,rows:a.rows}
 }
 
@@ -177,22 +205,12 @@ function song(a,{key,pulse,at}){
   row.end=at
 }
 
-function teamQueue(g,events,focus,extras){
+function teamQueue(g,events,{focus,extras,watch=focus}){
   const members=new Map()
   // Collect all candidates before appending their personal events.
-  for(const e of events)for(const u of e.targets){
-    if(!members.has(u)||e.key==='starburst')members.set(u,e.key==='starburst')
-  }
-  if(focus&&!members.has(focus))members.set(focus,false)
-  for(const [u,link] of members){
-    const a=patient(u,g.time,events,extras?.get(u),u===focus)
-    // Incoming damage projections advance passive clocks independently.
-    if(link&&!focus){
-      a.regen=Object.create(u)
-      a.nextTick=advanceTime(g.time,1/tickRate)
-    }
-    members.set(u,a)
-  }
+  for(const e of events)for(const u of e.targets)members.set(u,null)
+  if(watch)members.set(watch,null)
+  for(const u of members.keys())members.set(u,patient(u,g.time,events,extras?.get(u),u===focus))
   events.sort(pulseOrder)
   let i=0
   return {
@@ -219,11 +237,25 @@ function teamQueue(g,events,focus,extras){
 export function teamHealing(g,team,extras,trial){
   const events=teamEvents(g,team,team,Infinity,trial)
   if(!events)return
-  const queue=teamQueue(g,events,null,extras)
+  const queue=teamQueue(g,events,{extras})
   while(queue.next<Infinity)queue.step()
   const estimates=new Map()
   for(const [u,a] of queue.members)estimates.set(u,result(a))
   return estimates
+}
+
+// Pause can inspect the next five-second tick even without an active cast.
+// Run all earlier grants, including spells queued for this exact tick.
+export function nextRegeneration(g){
+  const u=g.player,t=g.time
+  if(!u.hp||u.hp>=u.max||g.replay)return
+  const at=nextRegenAt(t)
+  const events=teamEvents(g,u.team,u.team,at)??[]
+  const queue=teamQueue(g,events,{watch:u})
+  while(queue.next<=at+1e-8)queue.step()
+  const a=queue.members.get(u)
+  before(a,advanceTime(at,1/tickRate))
+  return {at,hp:a.natural}
 }
 
 // A damage projection owns its victim's HP, regeneration and passive.
@@ -240,7 +272,7 @@ export function incomingHealing(g,h,viewer,until){
     if(g.replay||viewer!==h.team&&g.concealed?.(h,viewer))return
     events=[]
   }
-  const queue=teamQueue(g,events,h)
+  const queue=teamQueue(g,events,{focus:h})
   const a=queue.members.get(h)
   return {
     get next(){return queue.next},

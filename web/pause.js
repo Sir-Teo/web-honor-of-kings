@@ -1,4 +1,4 @@
-import {healingForecast,pulseEstimate} from './recovery.js'
+import {nextRegeneration,healingForecast,pulseEstimate} from './recovery.js'
 import {indicatorSlot} from './aim.js'
 import {cooldownFactor} from './skill-cooldown.js'
 import {invading,junglePenalty} from './jungle-guard.js'
@@ -138,6 +138,8 @@ function stats(g){
     if(p.nextStar>g.time)list.push(['Next charge',secondsLeft(p.nextStar,g.time)+'s'])
   }
   list.push(['HP per 5s',healthRegen(p)])
+  const natural=nextRegeneration(g)
+  if(natural)list.push(['Next HP regen',Math.round(natural.hp)+' HP · '+tenthsLeft(natural.at,g.time)+'s'])
   if(p.maxMana)list.push(['Mana',Math.floor(p.mana)+' / '+p.maxMana])
   const display=n=>Number(n.toFixed(1))
   list.push(['Physical attack',display(basePower(p,g.time))],['Magic attack',display(p.magic||0)])

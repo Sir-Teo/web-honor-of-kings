@@ -2,14 +2,43 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {heroes} from '../web/heroes.js'
 import {Match} from '../web/game.js'
+import {healthRegen} from '../web/progression.js'
 import {dewPreview} from '../web/dew.js'
 import {dewSlot} from '../web/dew-visuals.js'
-import {healingForecast,recoveryEstimate} from '../web/recovery.js'
+import {healingForecast,recoveryEstimate,nextRegeneration,startRecovery} from '../web/recovery.js'
 import {statusList} from '../web/status-list.js'
 import {healthSegments} from '../web/health.js'
 import {beginRecording,captureFrame,finishRecording} from '../web/map-recording.js'
 import {fieldPlayback} from '../web/field-playback.js'
 import {dewEvents,paintRecordedDew} from '../web/dew-recording.js'
+
+const near=(x,y)=>assert.ok(Math.abs(x-y)<1e-6,x+' vs '+y)
+
+// Observe actual grants before each tick's passive regeneration. A tick
+// may contain both a Dew and a Recovery pulse in registration order.
+function liveGrants(g,n){
+  g.wave=Infinity
+  g.bot=g.defend=g.playerActions=g.collectDew=()=>{}
+  const p=g.player,totals={hp:0,mana:0}
+  let hp,mana
+  const pulse=g.healingPulse
+  g.healingPulse=function(u,...args){
+    if(u===p){
+      totals.hp+=u.hp-hp
+      totals.mana+=u.mana-mana
+      hp=u.hp
+      mana=u.mana
+    }
+    pulse.call(this,u,...args)
+  }
+  while(n-->0){
+    hp=p.hp
+    mana=p.mana
+    g.tick(1/30)
+  }
+  g.healingPulse=pulse
+  return totals
+}
 
 function arena(){
   const g=new Match(heroes[1]),p=g.player,d=g.dew[1],a=g.heroes[2],e=g.heroes[5]
@@ -178,7 +207,7 @@ test('the forecast retains the last fraction of missing HP when a full-looking r
 
 test('inspecting Recovery previews only its own queued healing and leaves pulse order intact',()=>{
   for(const dew of [false,true]){
-    const {g,p,at}=arena()
+    const {g,p}=arena()
     Object.assign(p,{hp:3650,mana:490,wounded:g.time+.01,imperil:g.time+2})
     if(dew)g.collectDew()
     const before=[p.hp,p.mana,p.recoveryReady,g.healingOrder,g.queue.length]
@@ -192,9 +221,10 @@ test('inspecting Recovery previews only its own queued healing and leaves pulse 
       assert.equal(preview.hp,645)
       assert.equal(preview.mana,90)
     }
-    for(const time of [61+1/30,62,63,64,65])at(time)
-    assert.equal(p.hp-before[0],committed.hp)
-    assert.equal(p.mana-before[1],committed.mana)
+    const actual=liveGrants(g,120)
+    near(actual.hp,committed.hp)
+    near(actual.mana,committed.mana)
+    assert.ok(p.mana-before[1]>committed.mana)
   }
 })
 
@@ -211,8 +241,10 @@ test('Recovery counts the pulse on the strike tick, preserving earlier Dew grant
   assert.deepEqual(p.healPlans,plans)
   const dew=plans.find(plan=>plan.key==='dewUntil')
   assert.equal(next.hp,275-dew.health)
-  assert.equal(next.mana,24-dew.mana)
-  at(62)
+  // The 28 intervening mana ticks consume part of the 24 MP gap.
+  near(next.mana,24-dew.mana-28*.1)
+  const actual=liveGrants(g,29)
+  near(actual.mana,dew.mana+next.mana)
   assert.equal(p.hp,p.max)
   assert.equal(p.mana,p.maxMana)
 })
@@ -230,4 +262,66 @@ test('a Practice cooldown reset previews a replacement channel without spending 
   assert.ok(g.recover(p))
   at(61+2/30)
   assert.equal(p.hp-before,next.hp)
+})
+
+test('natural recovery reserves space in the green bar only when it precedes a queued pulse',()=>{
+  for(const offset of [-1,0,1]){
+    const {g,p}=arena()
+    g.time=64+offset/30
+    p.hp=p.max-200
+    const amount=healthRegen(p)
+    assert.equal(healthSegments(p,g.time).pending,0)
+    assert.ok(g.recover(p))
+    const plan=healingForecast(p,g.time,g)
+    const natural=nextRegeneration(g)
+    assert.equal(natural.at,65)
+    near(natural.hp,offset===1?Math.min(50,amount):0)
+    near(plan.hp,200-natural.hp)
+    near(healthSegments(p,g.time).preview,plan.hp)
+    const actual=liveGrants(g,32)
+    near(actual.hp,plan.hp)
+    assert.equal(p.hp,p.max)
+    assert.equal(nextRegeneration(g),undefined)
+  }
+})
+
+test('the next regen estimate uses the actual tick phase, incoming penalties and the remaining cap',()=>{
+  const {g,p}=arena()
+  g.time=64.99
+  const at=g.time+1/30
+  Object.assign(p,{wounded:at,imperil:66,defenseItems:new Set([1334]),hp:p.max*.5})
+  const before=p.hp
+  const projected=nextRegeneration(g)
+  near(projected.at,at)
+  near(projected.hp,healthRegen(p)*1.25*.65)
+  assert.equal(p.hp,before)
+  liveGrants(g,1)
+  near(p.hp-before,projected.hp)
+  near(nextRegeneration(g).at,at+5)
+  p.hp=0
+  assert.equal(nextRegeneration(g),undefined)
+})
+
+test('fountain recovery and hero passives can fill the cap without crediting Shared Dew',()=>{
+  for(const id of [142,166,105,193]){
+    const g=new Match(heroes.find(h=>h.id===id)),p=g.player
+    if(id!==142)Object.assign(p,{x:50,y:50})
+    Object.assign(p,{hp:p.max-50,vanguardAt:.5,spirit:10,combatUntil:0,ranks:[1,1,1]})
+    startRecovery(g,p,'sharedDewUntil',{health:10,mana:0})
+    const snapshot=()=>[p.hp,p.mana,p.spirit,p.vanguardAt,p.springPulseAt,g.queue.length]
+    const before=snapshot()
+    const plan=healingForecast(p,g.time,g)
+    assert.deepEqual(snapshot(),before)
+    near(plan.hp,liveGrants(g,120).hp)
+    assert.ok(plan.hp<40)
+  }
+})
+
+test('an off-grid cast preserves the live penalty deadline when several ticks lead into regen',()=>{
+  const {g,p}=arena()
+  g.time=4.701
+  p.wounded=g.time+.3
+  const hp=p.hp,forecast=nextRegeneration(g)
+  liveGrants(g,9)
+  near(p.hp-hp,forecast.hp)
 })

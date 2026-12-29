@@ -253,3 +253,23 @@ test('only observable, current-life pulses due by contact can avert a projected 
   a.life++
   assert.equal(hp(21),0)
 })
+
+test('Holy Vanguard can redirect Tune to another ally before an incoming hit',()=>{
+  const {g,u,a,b,e,step,cast,plan}=scene()
+  g.player=e
+  a.hero=heroes.find(h=>h.id===166)
+  a.vanguardAt=20.25
+  b.hp=1150
+  cast(2)
+  const next=plan(b).rows.find(r=>r.key==='tune')
+  assert.equal(next.next,20.5)
+  const [predicted]=projectSequence(g,b,[{at:20.5,u:e,power:200,magic:true}])
+  assert.equal(a.vanguardAt,20.25)
+  step(1)
+  assert.equal(u.recipient,a)
+  step(14)
+  assert.equal(u.recipient,b)
+  near(b.hp,1150+next.first)
+  g.hurt(e,b,200,true)
+  near(b.hp,predicted.hp)
+})
