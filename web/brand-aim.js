@@ -1,7 +1,7 @@
 import {arenaRadius,halberdInterrupt,halberdPoint,halberdLandingPoint} from './lu-bu.js'
 import {controlDuration} from './boots.js'
 import {shape} from './aim.js'
-import {advanceBlade,bladeFrame,brandShot,tempestPoint} from './kaizer.js'
+import {advanceBlade,bladeFrame,brandShot,tempestPoint,brandPoint} from './kaizer.js'
 import {armorDuration,brandBoxes,brandDistance,brandSpeed,brandRelease} from './kaizer-motion.js'
 import {skillCooldown} from './skill-cooldown.js'
 import {castOrigin,skillDelay} from './skill-buffer.js'
@@ -89,7 +89,7 @@ function runner(target,track,pending){
   }
 }
 
-function scene(g,u,wait,hidden){
+function scene(g,u,wait,hidden,bot=false){
   const t=g.time,start=advanceTime(t,wait*dt)
   const duration=skillCooldown(u,0,start)
   const caster=walker(g,u,[start+duration],hidden)
@@ -101,7 +101,7 @@ function scene(g,u,wait,hidden){
   caster.swingMotion=null
   caster.shotReady=0
   const release=advanceTime(start,brandRelease)
-  for(let n=Math.max(first,wait);advanceTime(t,n*dt)<release-1e-8;n++)
+  if(!bot)for(let n=Math.max(first,wait);advanceTime(t,n*dt)<release-1e-8;n++)
     follow(g,caster,advanceTime(t,n*dt))
   // A knockup before the buffered input fires outlasts its reservation.
   // Once cast, even a knockup during the 100 ms windup leaves it intact.
@@ -111,15 +111,15 @@ function scene(g,u,wait,hidden){
   const box=brandBoxes[Number(caster.armorUntil>start)]
   const frame=bladeFrame(g,u.team,hidden),moving=[]
   for(const b of frame.units){
-    if(b.halberd){
-      moving.push({b,point:n=>halberdPoint(b.target,advanceTime(t,n*dt))})
+    if(b.halberd||b.tempestDash){
+      moving.push({b,point:n=>brandPoint(g,u,b.target,advanceTime(t,n*dt))})
       continue
     }
-    const track=g.settings.leadAim&&projectileStride(g,u,b.target)
+    const track=(bot||g.settings.leadAim)&&projectileStride(g,u,b.target)
     if(track)moving.push({b,point:runner(b.target,track,walkPending(g,b.target))})
   }
   const visible=frame.units.map(b=>b.target).filter(e=>!(e.untargetableUntil>t))
-  return {g,frame,moving,visible,origin,t,start,caster,duration,wait,box}
+  return {g,u,frame,moving,visible,origin,t,start,caster,duration,wait,box}
 }
 
 // Run the same flight for the tap search and the damage guide. Only
@@ -128,8 +128,8 @@ function trace(plan,v,land,restore){
   const {caster,start,t,wait,frame,moving,duration}=plan
   const shot=caster.blade=brandShot(caster,start,v,duration,null,restore??ignoreCatch)
   for(let n=wait+1;caster.blade;n++){
-    frame.sample(advanceTime(t,n*dt))
-    for(const {b,point} of moving)if(!b.halberd)Object.assign(b,point(n))
+    frame.sample(advanceTime(t,n*dt),plan.u)
+    for(const {b,point} of moving)if(!b.halberd&&!b.tempestDash)Object.assign(b,point(n))
     const lock=shot.target
     if(restore&&lock?.halberd&&!halberdPoint(lock.target,frame.time))plan.lostBounce=lock.target
     advanceBlade(frame,caster,dt,land)
@@ -161,6 +161,17 @@ export function tapBrand(g,u,primary,direct,group){
   const delay=skillDelay(g,0)
   if(delay&&(!delay.queue||!delay.ticks))return
   const plan=scene(g,u,delay?.ticks??0,e=>g.concealed(e,u.team))
+  return bearing(plan,primary,direct,group)
+}
+
+// Bot casts resolve immediately. Never apply the player's buffered
+// input or steering to the bot's launch position.
+export function botBrand(g,u,primary,direct){
+  const plan=scene(g,u,0,e=>g.concealed(e,u.team),true)
+  return bearing(plan,primary,direct,true)??null
+}
+
+function bearing(plan,primary,direct,group){
   if(plan.interrupted||!group&&!plan.moving.length)return
   const {frame,origin,moving}=plan
   if(!frame.units.some(b=>b.target===primary))return
@@ -201,6 +212,14 @@ export function tapBrand(g,u,primary,direct,group){
     const width=(cuts[i+1]??cuts[0]+turn)-cuts[i]
     if(width>=2*margin)consider(facing(cuts[i]+width/2),width)
   }
+  // At maximum range the last sweep can clip a dash in a window
+  // narrower than the usual steering margin. Verify the committed
+  // endpoint against the flight before accepting this fallback.
+  if(!best&&primary.tempestDash){
+    const p=brandPoint(plan.g,plan.u,primary,primary.tempestDash.end+dt)
+    const d=dist(origin,p)
+    if(d)consider({x:(p.x-origin.x)/d,y:(p.y-origin.y)/d},0)
+  }
   return best?.v
 }
 
@@ -235,7 +254,7 @@ export function brandAim(g,hidden){
   function land({time:at},blade,b){
     const target=b.target
     const hit={target,p:{x:b.x,y:b.y},step:path.length+1,at}
-    if(halberdLandingPoint(target,at))hit.position=hit.p
+    if(target.tempestDash||halberdLandingPoint(target,at))hit.position=hit.p
     path.push(hit)
     if(target.immune>at||target.invulnerable>at){hit.blocked='Immune';return false}
     const damage={u,at,power:blade.damage,spell:true,slot:0,attackPoint:caster}
@@ -273,7 +292,8 @@ export function brandAim(g,hidden){
   if(dodge&&!count&&!blocked)hint='No catch'
   let description=hint+(refund?' · '+refund.toFixed(1)+'s cooldown refund':'')
   if(dodge)description+=' · '+dodge.hero.name+(plan.lostBounce?' dodges bounce':' dodges')
+  if(miss?.target.tempestDash)description+=' · '+miss.target.hero.name+' dashes clear'
   for(const hit of path)if(hit.position)
-    description+=' · '+hit.target.hero.name+' · Landing'+(hit.hpLoss?' · −'+Math.round(hit.hpLoss)+' HP':'')
+    description+=' · '+hit.target.hero.name+(hit.target.tempestDash?' · Dash path':' · Landing')+(hit.hpLoss?' · −'+Math.round(hit.hpLoss)+' HP':'')
   return {path,miss,dodge,origin,box:shot.box,caught,healing,refund,hint,description}
 }

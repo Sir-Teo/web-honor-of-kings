@@ -1227,3 +1227,91 @@ test('attached Time Bomb checks a dashing carrier and a dashing ally at detonati
     assert.equal(other.taken>before,enter)
   }
 })
+
+function brandCrossing(role,dashFirst){
+  const ally=role==='blocker'||role==='competitor'
+  const g=new Match(hero(ally?167:193),{autoAttack:false,arcana:{}},null,heroes,null,'Standard',null,hero(193))
+  const [u,a]=g.heroes
+  g.bot=g.defend=()=>{}
+  g.wave=Infinity
+  Object.assign(a,{x:44,y:50,ranks:[1,1,1],revealed:10,nextShop:99})
+  Object.assign(u,{x:51,y:50,ranks:[1,1,1],nextShop:99})
+  const k=ally?g.makeHero(hero(193),u.team,1):u
+  Object.assign(k,{x:46.5,y:50,ranks:[1,1,1],nextShop:99})
+  if(ally){g.heroes.push(k);g.units.push(k)}
+  // Change the movement pass only. Spawn order for bounce ties is stable.
+  if((g.heroes.indexOf(k)<g.heroes.indexOf(a))!==dashFirst)g.heroes.reverse()
+  if(role==='relay'||role==='competitor')g.add(u.team,'minion',{x:46,y:50},5000,0,0)
+  if(role==='competitor')Object.assign(k,{x:47,y:52})
+  const step=(n=1)=>{while(n-->0)g.tick(dt)}
+  assert.ok(g.cast(a,0,east))
+  assert.ok(g.cast(k,1,role==='competitor'?east:{x:0,y:1}))
+  const p=a.blade
+  step(3)
+  return {g,u,a,k,p,step,risk:()=>piercingDanger(g,u)?.hits[0],
+    shield:()=>incomingHits(g,u)?.find(hit=>hit.source===p)}
+}
+
+test('Vortex Brand checks a crossing dash in hero order for both the observer and a blocker',()=>{
+  for(const role of ['direct','blocker'])for(const dashFirst of [false,true]){
+    const {g,u,a,k,p,step,risk,shield}=brandCrossing(role,dashFirst)
+    const before=[k.x,k.y,k.tempestDash,p.x,p.y,p.seen.size,g.seed]
+    const predicted=role==='direct'?(dashFirst?undefined:6/30):(dashFirst?12/30:undefined)
+    assert.equal(risk()?.at,predicted)
+    assert.equal(shield()?.at,predicted)
+    if(role==='direct'){
+      assert.equal(projectileImpact(g,u,p,'brand',()=>({x:46.5,y:50})),6/30)
+      assert.equal(projectileImpact(g,u,p,'brand',()=>({x:46.5,y:54})),undefined)
+    }else{
+      const concealed=g.concealed.bind(g)
+      g.concealed=(e,team)=>e===k||concealed(e,team)
+      assert.equal(risk().at,12/30)
+      g.concealed=concealed
+    }
+    assert.deepEqual([k.x,k.y,k.tempestDash,p.x,p.y,p.seen.size,g.seed],before)
+    while(g.time<1&&a.blade&&p.target!==a&&!u.taken){
+      assert.equal(risk()?.at,predicted)
+      assert.equal(shield()?.at,predicted)
+      step()
+    }
+    assert.equal(u.taken?g.time:undefined,predicted)
+  }
+})
+
+test('a Brand bounce tracks Blade Tempest after selection without prompting an early shield',()=>{
+  for(const dashFirst of [false,true]){
+    const {g,u,p,step,risk,shield}=brandCrossing('relay',dashFirst)
+    const at=(dashFirst?18:16)/30
+    assert.equal(risk().at,at)
+    assert.ok(risk().choice&&!shield())
+    step(2)
+    assert.equal(p.target,u)
+    while(g.time<at){
+      assert.equal(risk().at,at)
+      assert.equal(shield().at,at)
+      assert.equal(u.taken,0)
+      step()
+    }
+    assert.ok(u.taken>0)
+  }
+})
+
+test('a dashing Brand relay carries the next selection center and the remaining travel time',()=>{
+  for(const dashFirst of [false,true]){
+    const {g,u,k,p,step,risk,shield}=brandCrossing('competitor',dashFirst)
+    assert.ok(!risk())
+    step(2)
+    assert.equal(p.target,k)
+    const {at,choice}=risk()
+    assert.deepEqual(choice.from,k.tempestDash.to)
+    assert.equal(choice.at,24/30)
+    assert.equal(at,1)
+    while(g.time<at){
+      assert.equal(risk().at,at)
+      assert.equal(shield()?.at,p.target===u?at:undefined)
+      assert.equal(u.taken,0)
+      step()
+    }
+    assert.ok(u.taken>0)
+  }
+})

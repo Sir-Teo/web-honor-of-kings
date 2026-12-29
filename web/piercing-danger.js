@@ -1,5 +1,4 @@
-import {projectilePoint} from './kaizer.js'
-import {halberdPoint} from './lu-bu.js'
+import {brandPoint,projectilePoint} from './kaizer.js'
 import {restedBonus} from './movement.js'
 import {combatRunner} from './ground-steering.js'
 import {defenseMotion} from './homing-arrival.js'
@@ -34,7 +33,7 @@ function intercept(g,u,p,front,ticks,speed,unitStop,width,brand){
     if(e===u){earlier=false;continue}
     if(e.team===p.u.team||!e.hp||p.seen?.has(e))continue
     let along,px=p.x,py=p.y
-    const moving=unitStop&&(e.halberd||!brand&&e.tempestDash)
+    const moving=unitStop&&(e.halberd||e.tempestDash)
     if(unitStop&&(e.kind==='tower'||e.kind==='base'||(brand||e.buff)&&e.returning))continue
     if(moving){
       if(g.concealed(e,u.team))continue
@@ -52,7 +51,7 @@ function intercept(g,u,p,front,ticks,speed,unitStop,width,brand){
         // rejects a landing even a fraction behind the moving box.
         if(n>1){px+=step*speed*p.dx;py+=step*speed*p.dy}
         const time=advanceTime(g.time,n*step)
-        point=brand?halberdPoint(e,time):projectilePoint(g,e,time)
+        point=brand?brandPoint(g,p.u,e,time):projectilePoint(g,e,time)
         if(!point)continue
         const x=point.x-p.x,y=point.y-p.y
         along=x*p.dx+y*p.dy
@@ -85,10 +84,10 @@ function flight(g,u,p,kind,dt,point){
   if(p.u.team===u.team||p.u.retired||p.drawing||p.flyAt>g.time||p.seen?.has(u)||p.struck?.has(u)||
     !inSight(g,p,u.team,u)||dt!=null&&!reacted(g,u,p,dt))return
   const v=oak||sling||feather?p.v:{x:p.dx,y:p.dy}
-  // Earworm and both clocks resolve after Blade Tempest moves. Keep
-  // explicit Flash destinations fixed and Brand on its own earlier pass.
-  const motion=unitStop&&point===u&&(u.halberd||!brand&&u.tempestDash)?
-    at=>brand?halberdPoint(u,at):projectilePoint(g,u,at):null
+  // Brand advances in hero order. The other throws resolve after every
+  // dash moves. An explicit Flash destination stays fixed in either case.
+  const motion=unitStop&&point===u&&(u.halberd||u.tempestDash)?
+    at=>brand?brandPoint(g,p.u,u,at):projectilePoint(g,u,at):null
   if((note||brand)&&p.target){
     const wait=brand?lockedBrand(g,u,p,point):lockedNote(g,u,p,point,p.target===u)
     if(wait==null)return
@@ -230,8 +229,7 @@ export function arrowThreats(g,u,walk,hidden,steering){
 // A supplied ground path can be a Flash landing outside the walk margin.
 export function projectileImpact(g,u,p,kind,groundAt){
   const walk=groundAt??defenseMotion(g,u)
-  const moving=u.halberd&&kind==='brand'||
-    (u.halberd||u.tempestDash)&&(kind==='note'||kind==='bomb'||kind==='lapse')
+  const moving=(u.halberd||u.tempestDash)&&(kind==='brand'||kind==='note'||kind==='bomb'||kind==='lapse')
   const point=walk&&(groundAt||!moving)?walk(impactTime(g.time,0)):u
   const f=flight(g,u,p,kind,undefined,point)
   if(!f)return

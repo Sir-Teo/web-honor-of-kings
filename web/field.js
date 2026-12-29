@@ -4541,7 +4541,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       ...iceAim.dodges.map(target=>({target,label:'Takeoff dodge',color:'#b5d9ec'}))]
     if(pierce)for(const {target,p,inside} of pierce.trails)markStride(target,p,inside)
     const dodges=notes?.dodge?[notes.dodge]:brand?.dodge?[brand.dodge]:shotGuide?.dodge?[shotGuide.dodge]:judgment?.dodges??clock?.dodges??blastAim?.dodges??sweepAim?.dodges??tempest?.dodges
-    if(fanLabels?.length||pierce||ice?.length||clock?.center||clock?.misses?.length||blastAim?.contacts.size||dodges?.length||blastAim?.shieldLabel||sweepAim?.contacts.size||tempest||whirl||magma?.contacts.length||tremor?.contacts.length||advance?.target){
+    const dashMiss=brand?.miss?.target.tempestDash&&brand.miss
+    if(fanLabels?.length||pierce||ice?.length||clock?.center||clock?.misses?.length||dashMiss||blastAim?.contacts.size||dodges?.length||blastAim?.shieldLabel||sweepAim?.contacts.size||tempest||whirl||magma?.contacts.length||tremor?.contacts.length||advance?.target){
       const taken=chainTaken??occupied.concat(barControls),labels=fanLabels??[]
       const reserve=(x,y)=>taken.push({left:x-s*.6,right:x+s*.6,top:y-1.8*s,bottom:y+s*.3})
       reserve(...hudPoint(player))
@@ -4590,12 +4591,6 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           if(x>=0&&x<=w&&y>=0&&y<=h)
             labels.push({x,y,text:name+' · '+(clock.at-t).toFixed(1)+'s',color:'#ffda72'})
         }
-        for(const {target,p} of clock.misses??[]){
-          const [x,y]=hudPoint(p)
-          if(x<0||x>w||y<0||y>h)continue
-          reserve(...hudPoint(target))
-          labels.push({x,y,text:'Dash dodge',color:'#b5d9ec'})
-        }
         for(const {target,hit,p} of clock.victims){
           const anchor=target.tempestDash||target.halberd?p:target
           const color=target===carrier?'#ffda72':'#9aeaff'
@@ -4622,6 +4617,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         if(contact.sling)slingHint=e.hero.name+' · '+text
         reserve(x,y)
         labels.push({x,y,text,color:hit.lethal?'#ffab98':color})
+      }
+      for(const {target,p} of dashMiss?[dashMiss]:clock?.misses??[]){
+        const [x,y]=hudPoint(p)
+        if(x<0||x>w||y<0||y>h)continue
+        reserve(...hudPoint(target))
+        labels.push({x,y,text:'Dash dodge',color:'#b5d9ec'})
       }
       if(dodges)for(const target of dodges){
         const [x,y]=hudPoint(target)

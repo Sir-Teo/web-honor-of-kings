@@ -10,8 +10,8 @@ import {dist} from '../web/kits.js'
 
 const hero=id=>heroes.find(h=>h.id===id)
 const east={x:1,y:0}
-function scene(){
-  const g=new Match(hero(193),{autoAttack:false,groupAim:true,leadAim:true,portraits:true,arcana:{}},null,heroes,null,'Standard',null,hero(129))
+function scene(opponent=129){
+  const g=new Match(hero(193),{autoAttack:false,groupAim:true,leadAim:true,portraits:true,arcana:{}},null,heroes,null,'Standard',null,hero(opponent))
   const [u,a]=g.heroes
   g.wave=Infinity
   g.bot=g.defend=()=>{}
@@ -204,4 +204,66 @@ test('a point-blank throw can finish the entire return in one tick of the search
   const plan=view(v)
   assert.equal(plan.path.length,2)
   assert.equal(plan.caught,4/30)
+})
+
+function duel(x,y,dashFirst){
+  const s=scene(193),{g,a,u}=s
+  Object.assign(u,{nextShop:100,ranks:[1,1,1]})
+  Object.assign(a,{x,y,hp:6000,max:6000,nextShop:100,ranks:[1,1,1]})
+  if(dashFirst)g.heroes.reverse()
+  assert.ok(g.cast(a,1,{x:0,y:y===50?1:-1}))
+  return s
+}
+
+test('Brand samples Blade Tempest on the caster’s turn and carries each bounce through the return',()=>{
+  for(const dashFirst of [true,false])for(const relay of [true,false]){
+    const {g,u,a,view,step,add}=duel(46.5,50,dashFirst)
+    if(relay)add(46,50)
+    g.settings.groupAim=g.settings.leadAim=false
+    const state=()=>[g.time,g.seed,u.mana,u.cd[0],a.x,a.y,a.hp,a.brandSlow,a.tempestDash.end]
+    const before=state(),plan=view(east)
+    assert.deepEqual(state(),before)
+    const hit=plan.path.find(h=>h.target===a)
+    assert.equal(!!hit,relay||!dashFirst)
+    if(hit){
+      assert.match(plan.description,/Kaizer · Dash path/)
+      assert.equal(hit.step,relay?2:1)
+      assert.equal(hit.position,hit.p)
+    }else{
+      assert.match(plan.description,/Kaizer dashes clear/)
+      assert.equal(plan.miss.target,a)
+    }
+    assert.ok(g.cast(u,0,east))
+    let at
+    for(let i=0;i<60&&u.blade;i++){
+      step()
+      if(a.taken)at??=g.time
+    }
+    assert.equal(at,hit?.at)
+    assert.equal(u.brand>g.time,!!plan.caught)
+    if(plan.caught)assert.equal(g.time,plan.caught)
+  }
+})
+
+test('a visible dash ending at the last Brand sweep is eligible without overriding drags',()=>{
+  for(const dashFirst of [false,true])for(const x of [51,52]){
+    const {g,u,a,view,step,aim}=duel(x,54,dashFirst)
+    u.face={x:0,y:-1}
+    g.settings.groupAim=false
+    const drag={x:0,y:1}
+    assert.equal(aim(drag).v,drag)
+    const concealed=g.concealed
+    g.concealed=e=>e===a
+    assert.equal(aim().target,null)
+    assert.doesNotMatch(view(east).description,/Kaizer/)
+    g.concealed=concealed
+    const {v,target}=aim()
+    assert.equal(target,a)
+    const plan=view(v)
+    assert.equal(plan.path[0]?.target,a)
+    assert.ok(g.cast(u,0))
+    step(Math.round(plan.caught*30))
+    assert.ok(u.brand>g.time)
+    assert.ok(Math.abs(a.taken-plan.path[0].hpLoss)<1e-6)
+  }
 })

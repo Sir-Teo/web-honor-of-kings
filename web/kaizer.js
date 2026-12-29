@@ -8,7 +8,7 @@ import {empoweredSwing} from './attack-speed.js'
 import {exposeAttack} from './vision.js'
 import {markLaunch} from './control.js'
 import {intercept} from './projectiles.js'
-import {advanceTime,impactTime} from './match-clock.js'
+import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {kaizerActions} from './assets/kaizer-actions.js'
 import {meleeBox} from './melee-area.js'
 import {criticalMultiplier} from './attack-limits.js'
@@ -144,8 +144,13 @@ export function bladeFrame(g,team,hidden){
     units.push(Object.assign(Object.create(target),{target,x:target.x,y:target.y}))
   }
   const jumps=units.filter(b=>b.halberd)
-  return {units,sample(at){
+  const dashes=units.filter(b=>b.tempestDash)
+  return {units,sample(at,caster){
     this.time=at
+    for(const b of dashes){
+      const p=brandPoint(g,caster,b.target,at)
+      b.x=p.x;b.y=p.y
+    }
     // Tap aim can rewind the same scene to try another heading.
     for(const b of jumps){
       const e=b.target
@@ -318,6 +323,17 @@ export function projectilePoint(g,e,at){
   if(!dash)return halberdPoint(e,at)
   if(dash.life!==e.life||e.action!==(dash.action??'Spell2_1')||e.stun>impactTime(g.time,0))return e
   return tempestPoint(dash,at)
+}
+
+// Match advances each hero's blade and then their dash. The caster and
+// later heroes still occupy their previous positions at blade contact.
+// Queued sword cuts run after all heroes have moved.
+export function brandPoint(g,caster,e,at){
+  if(caster&&e.tempestDash&&g.heroes.indexOf(e)>=g.heroes.indexOf(caster)){
+    at=advanceTime(at,-1/tickRate)
+    if(at<=g.time)return e
+  }
+  return projectilePoint(g,e,at)
 }
 
 export function advanceTempest(g,u){

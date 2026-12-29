@@ -863,9 +863,9 @@ test('a bot does not start a recall in front of an enemy wave',()=>{
   }
 })
 
-function tempestDuel(slot,level='Standard',y=50){
+function tempestDuel(slot,level='Standard',y=50,bot=118){
   const pick=id=>heroes.find(h=>h.id===id)
-  const g=new Match(pick(193),{autoAttack:false,leadAim:false,groupAim:false},null,heroes,null,level,null,pick(118))
+  const g=new Match(pick(193),{autoAttack:false,leadAim:false,groupAim:false},null,heroes,null,level,null,pick(bot))
   const [v,u]=g.heroes
   const act=g.bot.bind(g)
   g.practice.ai=true
@@ -874,7 +874,7 @@ function tempestDuel(slot,level='Standard',y=50){
   g.time=80
   Object.assign(u,{x:44,y:50,ranks:[1,1,1],nextShop:100,cd:[100,100,100],gold:0})
   u.cd[slot]=0
-  Object.assign(v,{x:51,y,ranks:[1,1,1],hp:6000,max:6000,nextShop:100,revealed:100})
+  Object.assign(v,{x:bot===193?49.5:51,y,ranks:[1,1,1],hp:6000,max:6000,nextShop:100,revealed:100})
   assert.ok(g.cast(v,1,{x:0,y:y===50?1:-1}))
   const step=n=>{while(n-->0)g.tick(1/tickRate)}
   return {g,u,v,step,cast:()=>act(u,1/tickRate)}
@@ -911,4 +911,47 @@ test('Sun Bin still opens Time Lapse on a soldier when the field catches Kaizer 
   step(12)
   assert.equal(dist(g.timeFields[0],m),0)
   assert.ok(v.silence>g.time)
+})
+
+test('Vortex Brand leads Blade Tempest in either hero order and returns to the bot',()=>{
+  for(const first of [true,false])for(const [level,y,age] of [['Easy',50,0],['Standard',50,0],['Hard',54,3]]){
+    const {g,u,v,step,cast}=tempestDuel(0,level,y,193)
+    if(first)g.heroes.reverse()
+    if(level==='Hard')u.armorUntil=100
+    step(age)
+    cast()
+    assert.ok(u.blade)
+    const deadline=u.cd[0]
+    step(34)
+    assert.equal(v.hp<v.max,level!=='Easy')
+    assert.equal(u.cd[0]<deadline,level!=='Easy')
+  }
+})
+
+test('Vortex Brand spends its cooldown on a blocking soldier only for a bounce to Kaizer',()=>{
+  for(const bounce of [true,false]){
+    const {g,u,v,cast,step}=tempestDuel(0,'Standard',50,193)
+    g.target=()=>v
+    const m=g.add(0,'minion',{x:bounce?45.9:44.5,y:50.5},5000,0,0)
+    cast()
+    assert.equal(!!u.blade,bounce)
+    assert.equal(u.cd[0]>0,bounce)
+    if(bounce){
+      step(7)
+      assert.equal(u.blade.target,v)
+      assert.ok(m.hp<m.max)
+      step(23)
+      assert.ok(v.hp<v.max)
+    }
+  }
+})
+
+test('the bot throws Vortex Brand at the current pose when stun cancels Blade Tempest',()=>{
+  const {g,u,v,cast,step}=tempestDuel(0,'Hard',50,193)
+  v.stun=g.time+1
+  cast()
+  assert.equal(u.blade.dy,0)
+  step(18)
+  assert.ok(v.hp<v.max)
+  assert.equal(v.y,50)
 })

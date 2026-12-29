@@ -1,5 +1,5 @@
 import {projectilePoint} from './kaizer.js'
-import {halberdPoint,takeoffTick} from './lu-bu.js'
+import {takeoffTick} from './lu-bu.js'
 import {nextNote} from './cai-yan.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {targetable,enemyDistance} from './targeting.js'
@@ -25,7 +25,10 @@ function chase(g,from,walk,wait,speed,end,precise=false){
     // A moving relay can leave part of its impact tick for the next leg.
     if(d<=budget+1e-8)return precise?before-g.time+d/speed:at
     if(at>=end)return
-    if(i-first>=5*tickRate)return impactTime(g.time,before-g.time+d/speed)
+    if(i-first>=5*tickRate){
+      const duration=before-g.time+d/speed
+      return precise?duration:impactTime(g.time,duration)
+    }
     x+=dx/d*budget;y+=dy/d*budget
   }
 }
@@ -42,6 +45,12 @@ export function lockedArrival(g,f,walk){
   return chase(g,f.p,walk,0,brand?bladeSpeed:bounceSpeed,brand?Infinity:f.p.chainEnd)
 }
 
+// A locked relay must finish at its own projected position before
+// selecting a new target. Carry the unused part of that contact tick.
+export function relayWait(g,p,walk,speed,end=Infinity){
+  return chase(g,p,walk,0,speed,end,true)
+}
+
 // A released bounce follows its chosen life, even beyond selection range.
 // At a fixed landing we can reject a late arrival immediately. When
 // steering we can still run toward a note that would expire at rest.
@@ -49,7 +58,7 @@ export function lockedNote(g,u,p,point,deferExpiry=false){
   if(!targetable(p.target,impactTime(g.time,0),p.life)||p.target.returning||
     g.concealed(p.target,u.team))return
   if(p.target!==u&&p.target.tempestDash)
-    return chase(g,p,at=>projectilePoint(g,p.target,at),0,bounceSpeed,p.chainEnd,true)
+    return relayWait(g,p,at=>projectilePoint(g,p.target,at),bounceSpeed,p.chainEnd)
   const wait=dist(p,p.target===u?point:p.target)/bounceSpeed
   if(impactTime(g.time,wait)>=takeoffTick(p.target,g.time))return
   if(deferExpiry||g.time+wait<=p.chainEnd+1e-8)return wait
@@ -57,7 +66,7 @@ export function lockedNote(g,u,p,point,deferExpiry=false){
 
 // Brand and Earworm search around the victim's center on impact. Keep
 // the original units for visit history, visibility and spawn-order ties.
-export function bounceFrame(g,at,point=e=>halberdPoint(e,at)){
+export function bounceFrame(g,at,point){
   return {time:at,point,enemies:(source,r,center)=>g.units.filter(e=>{
     const position=point(e)
     return position&&enemyDistance(source,e,center,r,at,position)>=0

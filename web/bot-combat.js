@@ -21,6 +21,7 @@ import {formationStart,formationWarning,volleyCount,volleyWidth,volleySpeed,scre
 import {firePath,cinderPath,fireContact} from './angela-path.js'
 import {flameRelease} from './angela.js'
 import {tapTime,timeLanding} from './time-aim.js'
+import {botBrand} from './brand-aim.js'
 import {timeBomb,timeLapse,rocketContact,rocketWindup,rocketBox,blowfish,sunBox,daggerSpeed} from './projectiles.js'
 import {vaultPath,slamRadius,vaultContactReach} from './wukong.js'
 import {imminent,groundExit,insideWarning,groundProtected,walkStep} from './ground-danger.js'
@@ -534,15 +535,17 @@ export function combatAim(g,u,v,i,d){
     return botStrike(g,u,id===123?slashArea:clawArea,v,direct)??direct
   }
   if(id!==106&&groundCast(id,i)&&v.halberd&&!inPosition(u,v,d,i,u.range,g.time))return null
-  const tempest=id===118&&i!==1&&v.tempestDash&&opponentLevel(g,u)!=='Easy'
+  const tempest=v.tempestDash&&(id===118&&i!==1||id===193&&i===0)&&opponentLevel(g,u)!=='Easy'
   const lead=!tempest&&leadAim(g,u,v,i,d)
   const aim=lead||{x:(v.x-u.x)/(d||1),y:(v.y-u.y)/(d||1),distance:d}
   const spec=u.hero.id===538&&i===2?ultimateShape(u,g.time):shape(u.hero,i)
   if(tempest){
     // Use the committed steps instead of extending the previous walk.
+    const direct=strikeFacing(u,aim)
+    if(id===193)return botBrand(g,u,v,direct)
     // A blocked smart tap falls back to the direct line. Save the spell
     // unless that line can still catch a visible hero.
-    const turn=tapTime(g,u,i,v,strikeFacing(u,aim),true)
+    const turn=tapTime(g,u,i,v,direct,true)
     return timeLanding(g,u,turn,spec).victims.length?turn:null
   }
   if(v.halberd&&id===537&&i===0&&!thunderEngage(g,u,aim))return null
