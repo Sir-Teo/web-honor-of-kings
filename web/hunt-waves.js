@@ -1,4 +1,4 @@
-import {pendingTremor,tremorFrames} from './tremor-farm.js'
+import {activeSweep,activeTremor,tremorFrames} from './tremor-farm.js'
 import {activeMagma,magmaFields} from './magma-farm.js'
 import {activeDian,dianFields} from './dian-farm.js'
 import {activeHalberd,halberdFrames} from './halberd-farm.js'
@@ -44,7 +44,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   if(v===g.falcon)return
   const lightning=g.thunderWaves.length||g.shots.some(s=>s.thunder)||g.queue.some(j=>j.fn.echo)
   const hasQiao=g.heroes.some(a=>a.fan?.x!=null)||g.queue.some(j=>j.fn.breeze?.strike||j.fn.meteor)
-  const hasTremor=pendingTremor(g,u.team)
+  const hasTremor=g.heroes.some(a=>activeSweep(a,u.team))||g.queue.some(j=>activeTremor(j,u.team))
   const hasMagma=g.queue.some(job=>activeMagma(job,u.team))
   const hasDian=g.queue.some(job=>activeDian(job,u.team))
   const hasHalberd=g.heroes.some(a=>activeHalberd(a,u.team))
@@ -300,13 +300,13 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
       waves.push({u:a,at,name,power,point,magic:false,order:-.25,hammer:true,conditional:true})
     else if(landed)damageOther(a,m,power,'hammer',point,false)
   }
-  function tremorHit({u:a,at,order,point,power,launch,ram},m){
+  function tremorHit({u:a,at,order,point,power,launch,ram,magic=false},m){
     const landed=spellLands(m,a,launch,at)
     if(m.teleportGuards||guarded?.has(m))return false
-    if(m===target)waves.push({u:a,at,order:ram?-.75:order,point,power,launch,magic:false,
-      name:ram?'Burst Ram':'Tremor Smash',ram,
+    if(m===target)waves.push({u:a,at,order:ram||magic?-.75:order,point,power,launch,magic,
+      name:ram?'Burst Ram':magic?'Thunderblaze':'Tremor Smash',sweep:ram||magic,
       tremor:{x:m.x,y:m.y},conditional:true})
-    else if(landed)damageOther(a,m,power,'pulse',point,false)
+    else if(landed)damageOther(a,m,power,'pulse',point,magic)
     return landed
   }
   function magmaHit({u:a,at,order},m,power){
@@ -440,7 +440,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
     if(sling?.daggers.length)advanceDaggers(sling,dt)
     if(blade?.shots.length)blade.advance()
     motion?.move()
-    tremor?.ram(sim,tremorHit)
+    tremor?.sweep(sim,tremorHit)
     mech?.advance(sim,mechHit)
     hammer?.advance(sim,hammerHit)
     magma?.pull(sim)

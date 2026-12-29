@@ -4,8 +4,8 @@ const skillGesture=require('./skill-gesture.cjs')
 const webgl=process.env.WEBGL==='1'
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
-async function check(browser,width,height,advance=false){
-  const touch=width<1000,flash=touch&&width!==320,hero=flash?'Arthur':touch?'Wukong':'Consort Yu'
+async function check(browser,width,height,advance=false,crossing=false){
+  const touch=width<1000,flash=touch&&width!==320&&!crossing,hero=flash?'Arthur':touch?'Wukong':'Consort Yu'
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
   p.setDefaultTimeout(15000)
@@ -70,6 +70,33 @@ async function check(browser,width,height,advance=false){
   await press('.castOptions [aria-keyshortcuts=A]')
   await press('.castMenu .gold')
   await p.waitForSelector('#training.casting')
+  if(crossing){
+    // Eight pre-cast steps put Wukong one scan too far for the opening hit.
+    const walk=await skillGesture(p,p.locator('#stick'),true)
+    const prompt=()=>p.getAttribute('.spell.s0','aria-description')
+    await step(22)
+    await walk.down()
+    await walk.move(34,-34)
+    await step(0)
+    const entry=await step(8)
+    assert.deepEqual(entry,['Cudgel · Entering · 0.23s'])
+    assert.match(await prompt(),/Block Golden Cudgel in 0[.]23s/)
+    await capture('entry')
+    await walk.move(-34,34)
+    assert.deepEqual(await step(0),[])
+    assert.doesNotMatch(await prompt()||'',/Block Golden Cudgel/)
+    await walk.move(34,-34)
+    assert.deepEqual(await step(0),entry)
+    assert.deepEqual(await step(6),['Cudgel · 0.03s'])
+    assert.match(await prompt(),/Block Golden Cudgel in 0[.]03s/)
+    await capture('late')
+    assert.deepEqual(await step(1),[])
+    await walk.up()
+    assert.deepEqual(errors,[])
+    console.log(width,height,'Canvas',hero,'Cudgel late entry')
+    await p.close()
+    return
+  }
   if(advance)assert.deepEqual(await step(29),[])
   else{
     if(touch){
@@ -128,6 +155,7 @@ async function check(browser,width,height,advance=false){
 ;(async()=>{
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
+    if(!webgl&&!process.env.ADVANCE)await check(browser,568,320,false,true)
     const screens=webgl?[[844,390]]:[[320,568],[1280,720],[390,844]]
     for(const advance of process.env.ADVANCE?[true]:[false,true])
       for(const args of screens)await check(browser,...args,advance)

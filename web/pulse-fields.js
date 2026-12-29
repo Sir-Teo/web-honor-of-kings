@@ -95,10 +95,17 @@ export function cudgelLabel(h,at){
 // Untargetability skips a scan. Invulnerability or Shroud consumes
 // the whole slam. Damage projections still need the spell that spends
 // Shroud before any other spell can reach the defender.
-export function cudgelContact(h,f,recall=h.recall,includeBlock=false){
-  const at=f.times[nextScan(h,f)]
-  if(at==null||recall&&recall<at-1e-8||h.invulnerable>at||!includeBlock&&h.shroud>at)return
-  return at
+export function cudgelContact(h,f,recall=h.recall,includeBlock=false,position,until=Infinity){
+  for(let i=nextScan(h,f);i<f.times.length;i++){
+    const at=f.times[i]
+    if(at>until+1e-8||recall&&recall<at-1e-8)return
+    if(position){
+      const point=position(at)
+      if(!point||!insidePulse(f,point))continue
+    }
+    if(h.invulnerable>at||!includeBlock&&h.shroud>at)return
+    return at
+  }
 }
 
 // A pulse on the arrival tick can interrupt Recall. If Shroud blocks
@@ -106,7 +113,7 @@ export function cudgelContact(h,f,recall=h.recall,includeBlock=false){
 // A missed scan costs no visit. An invulnerable hero inside a ground
 // pulse does spend a visit, even though no damage gets through.
 export function fieldContact(h,f,recall=h.recall,position,until=Infinity){
-  if(f.kind==='cudgel')return cudgelContact(h,f,recall)
+  if(f.kind==='cudgel')return cudgelContact(h,f,recall,false,position,until)
   let shroud=h.shroud
   for(let i=nextScan(h,f),end=scanEnd(h,f,i);i<end;){
     const at=f.times[i]

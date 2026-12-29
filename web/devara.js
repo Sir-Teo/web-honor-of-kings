@@ -257,7 +257,7 @@ export function castDevara(g,u,i,{start,v,shift,hit,shield,color}){
       const length=dist(start,end)
       Object.assign(u.thunderCast,{origin:start,length})
       u.busy=t+dashDuration
-      u.lightningDash={start,end,length,at:t,hit,power,seen:new Set(),dir:v}
+      u.lightningDash={start,end,length,at:t,life:u.life,hit,power,seen:new Set(),dir:v}
       // Keep a larger shield left over from Millennium Echo.
       const left=u.shieldUntil>t?u.shield:0,until=u.shieldUntil
       shield(Math.max(left,thunderShield(u)),2.5)

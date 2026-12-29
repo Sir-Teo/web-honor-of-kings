@@ -13,6 +13,12 @@ async function check(browser,width,height){
       .replace('const bars=[],otherBars=[]','window.ringAt=blastPlan&&{point:screen(blastPlan.center),radius:s*1.4};$&')
     await route.fulfill({response,body})
   })
+  await page.route('**/health.js',async route=>{
+    const response=await route.fetch()
+    const body=(await response.text()).replace('function clearBars(){',
+      '$& window.barBoxes=targets;window.pickBar=pickBar')
+    await route.fulfill({response,body})
+  })
   await page.route('**/game.js',async route=>{
     const response=await route.fetch()
     const body=(await response.text()).replace('matchTeams(pick,pool)',
@@ -57,6 +63,13 @@ async function check(browser,width,height){
         center:{x:guide.plan.center.x,y:guide.plan.center.y},queued:!!game.input.bufferedSkill,
         aria:document.querySelector('.spell.s1').getAttribute('aria-description')}
     },n)
+    if(width===320&&tag!=='live')assert.ok(await page.evaluate(()=>{
+      const player=barBoxes.find(b=>b.u===game.player)
+      const enemy=barBoxes.find(b=>b.u===foe)
+      const y=(enemy.top+enemy.bottom)/2
+      const hit=x=>pickBar(x,y,true)?.u===foe
+      return player.right<enemy.left&&hit(enemy.left+7)&&hit(enemy.right-6)&&!hit(player.right-1)
+    }),tag+' leaves the enemy level dial and HP tappable beside the player')
     if(process.env.CAPTURE)await page.screenshot({path:'.work/blast-tempest-'+tag+'-'+width+'.png'})
     for(const part of result.hint.split(' · '))assert.ok(result.aria.includes(part),JSON.stringify(result))
     if(result.label)assert.ok(result.aria.includes(result.label))

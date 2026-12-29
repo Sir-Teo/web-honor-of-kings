@@ -535,6 +535,25 @@ test('steering while silenced leaves the entire dial, fill and lock number betwe
   }
 })
 
+test('a level dial wedged between player HP and a portrait keeps both taps when locked',()=>{
+  const {frame,portrait,signals,self}=portraitScene()
+  self.u.silence=60.3
+  const cancel={left:200,right:254,top:241,bottom:295}
+  for(const y of [207.6,209,212.6]){
+    const scene={x:243.48,y,hud:[portrait,signals,cancel]}
+    const before=frame(scene)
+    assert.ok(before.compact?.beside)
+    assert.ok(before.bounds.left>=self.bounds.right&&before.bounds.right<=portrait.left)
+    assert.ok(Math.abs(before.x-scene.x)<5)
+    for(const barLock of [false,true]){
+      const locked=frame({...scene,barLock,hp:30,selection:'Battle_bgHp_Select2'})
+      assert.deepEqual(locked.bounds,before.bounds)
+      assert.deepEqual(locked.compact,before.compact)
+    }
+    assert.equal(frame({...scene,extra:{casting:{}}}).compact,null)
+  }
+})
+
 test('a portrait alone leaves the bar above the button and the lock survives the edge clamp',()=>{
   const {frame,portrait}=portraitScene()
   for(const x of [260,278,300]){

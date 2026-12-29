@@ -3,9 +3,10 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {fieldContact,remainingPulses,visibleField} from '../web/pulse-fields.js'
-import {fieldWarning,evadeField} from '../web/field-danger.js'
+import {fieldWarning,evadeField,pulseCaption} from '../web/field-danger.js'
 import {incomingHits,incomingFire,utilityThreats} from '../web/team-aid.js'
 import {shroudThreat,windsThreat} from '../web/defensive-skills.js'
+import {rideNimbus} from '../web/wukong.js'
 import {landingGuide} from '../web/flash-danger.js'
 import {drillRange,startEnemyCast} from '../web/practice-cast.js'
 import {changePracticeHero} from '../web/practice.js'
@@ -76,6 +77,103 @@ test('Cudgel announces only the first reachable scan and uses the same single vi
     step(8-tick)
     assert.equal(g.pulseFields.length,0)
     assert.equal(h.taken,amount)
+  }
+})
+
+test('held crossings predict the first Cudgel scan, one launch and the correct defense deadline',()=>{
+  for(const [id,d,tick] of [[167,4.25,5],[167,4.6,7],[174,4.85,8],[193,5.25,7],[537,5.75,5]]){
+    const {g,h,u,step,cast,warn}=scene(d,id)
+    h.x=u.x=51
+    h.y+=d
+    const far={x:51,y:58}
+    const toward={x:0,y:-1,distance:3}
+    if(id===193||id===537)assert.ok(g.cast(h,id===193?1:0,toward))
+    else g.input.move=toward
+    const f=cast()
+    const state=()=>[h.hp,h.x,h.y,h.stun,h.mark,f.next,f.seen.size,g.seed]
+    const before=state(),warning=warn(),[hit]=warning.pulses
+    assert.ok(hit.entering&&!warning.exit&&hit.route.y<=54)
+    assert.equal(hit.at,tick/30)
+    assert.match(pulseCaption(hit,0),/^Cudgel · Entering · /)
+    assert.deepEqual(incomingHits(g,h).map(s=>s.at),[hit.at])
+    const predicted=incomingFire(g,h).hpLoss
+    if(id===167)assert.equal(shroudThreat(g,h).at,hit.at)
+    if(id===174)assert.equal(windsThreat(g,h).hit.at,hit.at)
+    assert.deepEqual(landingGuide(g,far).labels,['Clears Cudgel'])
+    assert.deepEqual(landingGuide(g,u).labels,['In Cudgel · 0.17s'])
+    assert.deepEqual(state(),before)
+    step(tick-1)
+    assert.ok(!h.mark&&!f.seen.has(h))
+    step()
+    assert.equal(h.mark.left,3)
+    assert.ok(f.seen.has(h)&&!warn())
+    step(8-tick)
+    assert.ok(Math.abs(h.taken-predicted)<1e-6)
+  }
+})
+
+test('walking out clears Cudgel and reversing before a late visit restores the prompt',()=>{
+  const {g,h,u,step,cast,warn}=scene(3.75)
+  h.x=u.x=51
+  h.y=53.75
+  const far={x:51,y:58}
+  const f=cast()
+  g.input.move={x:0,y:1}
+  const warning=warn()
+  assert.ok(!warning.exit&&warning.pulses[0].leaving)
+  assert.equal(pulseCaption(warning.pulses[0],0),'Cudgel · Moving clear · 0.17s')
+  assert.ok(!incomingHits(g,h)&&!shroudThreat(g,h)&&!landingGuide(g,far))
+  step(4)
+  assert.ok(!warn())
+  g.input.move={x:0,y:-1}
+  assert.equal(warn().pulses[0].at,8/30)
+  assert.equal(shroudThreat(g,h).at,8/30)
+  step(3)
+  assert.ok(!f.seen.has(h))
+  step()
+  assert.equal(h.mark.left,3)
+})
+
+test('the first contact spends protection even on a late scan and a held walk cancels Recall',()=>{
+  for(const [key,end,hit] of [['shroud',.25,false],['invulnerable',.25,false],['invulnerable',.2,true]]){
+    const {g,h,u,step,cast,warn}=scene(4.6)
+    h.x=u.x=51
+    h.y=54.6
+    const far={x:51,y:58}
+    g.input.move={x:0,y:-1}
+    h[key]=end
+    h.recall=.1
+    const f=cast()
+    assert.equal(!!warn(),hit)
+    assert.equal(!!landingGuide(g,far),hit)
+    assert.equal(incomingHits(g,h)?.[0].at,hit||key==='shroud'?7/30:undefined)
+    step(8)
+    assert.ok(f.seen.has(h)&&!h.returnedAt)
+    assert.equal(!!h.mark,hit)
+  }
+})
+
+test('Cudgel skips airborne scans and checks Nimbus before its next step',()=>{
+  for(const [id,age,d,tick] of [[123,13,3.5,null],[123,38,5,7],[167,15,5.5,7]]){
+    const {g,h,u,step,cast,warn}=scene(d,id)
+    h.x=u.x=51
+    h.y+=d
+    if(id===123)assert.ok(g.cast(h,2,{x:0,y:-1,distance:3}))
+    else{
+      h.spawn={x:51,y:20}
+      h.recall=6
+      assert.ok(rideNimbus(h,g.time))
+    }
+    step(age)
+    const f=cast(),at=tick?(age+tick)/30:undefined
+    assert.equal(warn()?.pulses[0].at,at)
+    assert.equal(incomingHits(g,h)?.[0].at,at)
+    step(tick?tick-1:8)
+    assert.ok(!f.seen.has(h))
+    if(tick){
+      step()
+      assert.equal(h.mark.left,3)
+    }
   }
 })
 

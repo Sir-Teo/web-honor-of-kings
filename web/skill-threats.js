@@ -5,6 +5,7 @@ import {dashPath,starPaths,dashContact,queuedDashPaths,queuedDashHero} from './d
 import {projectilePoint} from './kaizer.js'
 import {bombPoint} from './bomb-safety.js'
 import {tempestPower} from './tempest-contacts.js'
+import {pulseRoute} from './river-motion.js'
 import {beamContacts} from './beam-forecast.js'
 import {dist} from './kits.js'
 import {visibleField,fieldContact,cudgelContact,nextScan,scanEnd,groundPulse,insidePulse} from './pulse-fields.js'
@@ -34,6 +35,20 @@ import {windContact} from './qiao-timing.js'
 import {airBomb,blowfish} from './projectiles.js'
 
 export const horizon=.9
+
+// The three Cudgel scans share a single visit. A route that misses
+// the opening disc can still spend the hit on either later scan.
+export function cudgelForecast(g,h,f,groundAt,includeBlock=false){
+  const path=pulseRoute(g,h,groundAt)
+  const position=at=>!path.returned(at)&&path.targetAt(at)
+  const at=cudgelContact(h,f,0,includeBlock,position)
+  if(at!=null)return {at,route:path.fixed?undefined:position(at)}
+  if(includeBlock||path.fixed||!insidePulse(f,h))return
+  const here=cudgelContact(h,f,0)
+  if(here==null)return
+  const route=position(here)
+  if(route&&!insidePulse(f,route))return {at:here,route,leaving:true}
+}
 
 export function echoThreat(g,h,shot,at,from,struck,groundAt){
   const route=groundAt||((h.nimbus||steering(g,h))&&steeringPath(g,h))
@@ -162,14 +177,14 @@ export function skillThreats(g,h,add,groundAt){
   const blastPath=groundAt||(ground&&h.tempestDash?homingMotion(g,h):walk)
   if(g.pulseFields.length)for(const f of g.pulseFields){
     if(f.kind==='phantom'||!visibleField(g,h,f)||hidden.has(f.u))continue
+    if(f.kind==='cudgel'){
+      const strike=cudgelForecast(g,h,f,groundAt,true)
+      if(strike)add({at:strike.at,u:f.u,source:f,slot:f.slot,spell:true,power:f.power,stun:true})
+      continue
+    }
     const route=groundPulse(f)?h.halberd?at=>halberdPoint(h,at):blastPath:
       f.kind==='seal'&&blastPath
     if(!route&&!insidePulse(f,h))continue
-    if(f.kind==='cudgel'){
-      const at=cudgelContact(h,f,h.recall,true)
-      if(at!=null)add({at,u:f.u,source:f,slot:f.slot,spell:true,power:f.power,stun:true})
-      continue
-    }
     if(!route&&fieldContact(h,f)==null)continue
     for(let i=nextScan(h,f),end=scanEnd(h,f,i);i<end;){
       const wait=f.times[i]-t

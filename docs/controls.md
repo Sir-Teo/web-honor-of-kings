@@ -535,6 +535,8 @@ Arthur’s **Valiant Charge** checks whether the minion will stay close enough f
 
 For Liu Shan’s slam and Dian Wei’s cleave, **Last Hit** checks where the soldier will be when the blow lands. Wukong’s staff and Kaizer’s **Blade Tempest** follow-up also check reach from the landing point. If a queued target gets away, the dash arrow disappears. Tap again to select a closer soldier.
 
+When Devara uses **Thunderblaze**, **Last Hit** checks the full damage area ahead of her dash. A soldier beyond her landing point can still take damage. The helmet updates if a launch cuts the dash short.
+
 When Lian Po dashes through the wave with **Burst Ram**, the **Last Hit** guide checks each soldier along the dash. A soldier can enter at the tip after Lian Po stops moving. The same dash can hit each soldier only once.
 
 During an ally’s **Tremor Smash**, the white **Last Hit** bars and helmet follow all three blows. A slow can keep a soldier inside the next ring or delay an arrow already chasing it.
@@ -749,7 +751,7 @@ For [Angela’s Scorching Barrage](heroes.md#angela), Group aim tries a differen
 
 If you queue **Scorching Barrage** or **Chaos Cinders** during a silence, the preview follows the steps you can take before casting. Once the cast starts, walking during the draw leaves the firing lanes in place.
 
-If a queued ground marker overlaps the lower half of **Cancel**, the label moves to the top of the button. Tap anywhere in the same circle to cancel.
+If a queued ground marker or Lian Po’s predicted hit overlaps the lower half of **Cancel**, the label moves to the top of the button. Tap anywhere in the same circle to cancel.
 
 When Kaizer starts **Blade Tempest**, the rings for **Shock and Awe**, **Hurricane Hammer**, **Afterglow**, **Blowfish Grenade**, **Honeysweet Breeze**, **Arrows of Gold** and **Frigid Prison** check his dash position at impact. **Dash path** marks the predicted hit position. **Kaizer dashes clear** means he’ll be outside the circle by the time the attack lands. Drag to keep the circle where you place it.
 
@@ -975,7 +977,7 @@ If you queue **Furious Advance** while silenced, steering changes where the dash
 
 Wukong’s **Furious Advance** travels up to 4 map units. The leading edge can catch you up to 5.9 units ahead. A soldier between you and Wukong can intercept the dash. The warning stops at the first visible blocker and updates as units move. Aim **Flash** to compare the time to contact here and at the landing spot. **Protective Shroud** and **Protecting Winds** can prevent the damage, but Wukong still vaults on contact. In Practice, **Then attack** shows whether his staff can reach you after the dash.
 
-Wukong’s **Golden Cudgel** follows him until release. The ring then stays in place. Leave before the countdown runs out. Entering late can still get you hit until 0.27 seconds after the cast. Each target can be hit once. **Protective Shroud** blocks the slam and all three marks. **Protecting Winds** can stop the damage and launch while leaving the marks. **Cudgel marks** means only the marks can still reach you. **Cudgel launch** means your control immunity will end too soon.
+Wukong’s **Golden Cudgel** follows him until release. The ring then stays in place. **Entering** means your current path crosses the ring while it can still hit you. **Moving clear** means you should escape if you keep going. The countdown updates when you turn. Entering late can still get you hit until 0.27 seconds after the cast. Each target can be hit once. **Protective Shroud** blocks the slam and all three marks. If the slam spends Shroud first, check the warning again for an incoming spin. **Protecting Winds** can stop the damage and launch while leaving the marks. **Cudgel marks** means only the marks can still reach you. **Cudgel launch** means your control immunity will end too soon.
 
 Hold Arthur’s **Valiant Charge** to check whether he’ll dash on release. **No dash** means an enemy inside the gold circle will keep Arthur in place, even if you drag away from it. A minion, monster or exposed building can do this too. With no enemy in range, tap to prepare the strike or drag to dash first. A hero lock or the movement stick with movement aiming enabled can supply the direction on a tap.
 
@@ -1181,7 +1183,7 @@ Against Lian Po, **Magma 1.5× → 1×** means following the amber arrow can red
 
 Against a visible Kaizer, check **Dash path** before releasing **Burst Ram**. A launch can stop **Blade Tempest** early, changing where **Magma Slam** or **Tremor Smash** will hit. **Lu Bu dodges** means the attack would reach him during his untargetable leap.
 
-Queue **Tremor Smash** during **Burst Ram** to aim the jump from the end of the dash. Both rings stay visible until the jump starts or you cancel. A queued tap can still pick a different visible target when Ram ends.
+Queue **Tremor Smash** during **Burst Ram** to aim the jump from the end of the dash. Both rings stay visible until the jump starts or you cancel. A queued tap can still pick a different visible target when Ram ends. If Lu Bu takes off before a queued **Burst Ram** or **Tremor Smash** fires, an automatic tap skips him while he’s untargetable.
 
 During Tremor Smash, the rings show where the **next** hit should land. Move the stick or use the movement keys when **Steer** appears. Holding Flash after landing previews the next hit from the new position. Another Burst Ram can carry the strike partway along its path. The countdown keeps running through both moves. The labels estimate HP lost after shields and show **Launch** on the final hit when the target can be knocked up. With **Lead moving targets** on, a trail assumes the target keeps its last visible pace.
 

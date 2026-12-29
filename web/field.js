@@ -42,7 +42,7 @@ import {cinderFrames,cinderHits} from './cinder-contacts.js'
 import {spinDanger} from './spin-danger.js'
 import {mechGuide} from './mech-spin-aim.js'
 import {hurricaneHammer,spinPulses} from './wuyan.js'
-import {remainingPulses,fieldContact,cudgelLabel,groundPulse} from './pulse-fields.js'
+import {remainingPulses,fieldContact,groundPulse} from './pulse-fields.js'
 import {fieldWarning,pulseCaption} from './field-danger.js'
 import {swingGuide} from './swing-preview.js'
 import {counterWarning,finishGuide} from './counter-risk.js'
@@ -1843,17 +1843,15 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(warning){
       exits.push(warning.exit)
       for(const hit of warning.pulses){
-        ring(...screen(hit.zone),hit.zone.radius*s,hit.leaving?'#9ffff7':'#ff856d',2)
-        if(hit.route)route(hit.route,hit.leaving)
-        labels.push(pulseCaption(hit,t))
+        const cudgel=hit.zone.kind==='cudgel'
+        if(cudgel&&!hit.leaving)drawImpactRing(hit.zone,hit.at)
+        else ring(...screen(hit.zone),hit.zone.radius*s,hit.leaving?'#9ffff7':'#ff856d',2)
+        if(hit.route&&!flashPoint)route(hit.route,hit.leaving)
+        labels.push((cudgel&&flashPoint?'Here · ':'')+pulseCaption(hit,t))
       }
       for(const f of warning.fields){
-        if(groundPulse(f))continue
-        if(f.kind==='cudgel'){
-          const at=fieldContact(player,f)
-          drawImpactRing(f,at)
-          labels.push((flashPoint?'Here · ':'')+cudgelLabel(player,at)+' · '+impactCountdown(at,t))
-        }else if(f.kind==='seal'){
+        if(groundPulse(f)||f.kind==='cudgel')continue
+        if(f.kind==='seal'){
           if(warning.pulses.some(hit=>hit.zone===f))continue
           const [x,y]=screen(f)
           ctx.save()
@@ -3144,8 +3142,18 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         const [x,y]=screen(v),r=cancelBounds.width/2
         return Math.hypot(x-cancelBounds.left-r,y-offset-cancelBounds.top-r)<r+s
       }
-      const caption=cancelBounds&&game.input.bufferedSkill&&!game.input.preview&&blastPlan?.spec.kind==='area'&&
-        cancelCaption(cancelBounds,screen(blastPlan.center),1.4*s)
+      let caption
+      if(cancelBounds&&game.input.bufferedSkill&&!game.input.preview){
+        if(blastPlan?.spec.kind==='area')caption=cancelCaption(cancelBounds,screen(blastPlan.center),1.4*s)
+        else if(player.hero.id===105){
+          const guide=sweepAim??magma??tremor
+          if(guide)for(const {position} of guide.contacts.values()){
+            if(!position)continue
+            caption=cancelCaption(cancelBounds,screen(position),1.4*s)
+            if(caption)break
+          }
+        }
+      }
       cancelCast.classList.toggle('upperCaption',caption==='top')
       cancelCast.classList.toggle('overEnemy',!!cancelBounds&&(
         caption||throwPoint&&covers(throwPoint,0)||game.heroes.some(v=>

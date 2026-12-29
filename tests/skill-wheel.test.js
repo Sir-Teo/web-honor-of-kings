@@ -26,6 +26,8 @@ test('queued ground placements leave the nearer half of Cancel clear without mov
   const box=Object.freeze({left:199.95,top:241,width:53.75,height:53.75})
   const radius=1.4*320/23
   assert.equal(cancelCaption(box,[243,293],radius),'top')
+  // Burst Ram's projected contact sits just below the center of Cancel.
+  assert.equal(cancelCaption(box,[230,275],radius),'top')
   assert.equal(cancelCaption(box,[243,251],radius),'bottom')
   assert.equal(cancelCaption(box,[258,305],radius),undefined)
   assert.equal(cancelCaption({left:714,top:58,width:67,height:67},[534,245],1.4*844/45),undefined)

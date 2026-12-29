@@ -16,6 +16,7 @@ import {inSight,visibleWarning} from './vision.js'
 import {visibleField,fieldContact,cudgelLabel,groundPulse} from './pulse-fields.js'
 import {dangerGap,dangerSources} from './river-attacks.js'
 import {manaShieldReady} from './magic-items.js'
+import {cudgelForecast} from './skill-threats.js'
 import {incomingHits,projectIncoming} from './team-aid.js'
 import {speedToward} from './movement.js'
 import {delayedBlast,insideBlast,crossesSector,rearExit,contactRadius,walkLocked,walkStep,steering,steeringPath} from './ground-steering.js'
@@ -286,7 +287,7 @@ export const fieldName=f=>f.kind==='cudgel'?'Cudgel':f.kind==='seal'?'Excalibur 
 
 // Flash cancels Recall. Query the real hero's visit history even when
 // the landing is outside the circle where the last pulse hit.
-export function flashZones(g,u,point=u){
+export function flashZones(g,u,point=u,compare=false){
   const zones=[]
   if(g.practice?.guard.has(u)||u.teleportGuards)return zones
   for(const zone of g.warnings){
@@ -299,7 +300,10 @@ export function flashZones(g,u,point=u){
   for(const zone of g.pulseFields){
     if(!visibleField(g,u,zone))continue
     const at=fieldContact(u,zone,0)
-    if(at!=null)zones.push({zone,at,name:fieldName(zone)})
+    if(compare&&zone.kind==='cudgel'&&(at==null||!insideWarning(zone,point))){
+      const here=cudgelForecast(g,u,zone)
+      if(here&&!here.leaving)zones.push({zone,at:here.at,name:fieldName(zone),clears:true})
+    }else if(at!=null)zones.push({zone,at,name:fieldName(zone)})
   }
   return zones
 }
@@ -326,8 +330,12 @@ export function spellLanding(g,point){
   if(rim==null&&!g.warnings.length&&!g.pulseFields.length)return
   const ride=u.nimbus&&steeringPath(g,u),recall=recallTick(u,g.time)
   let hit,escape,count=0
-  for(const entry of flashZones(g,u,point)){
+  for(const entry of flashZones(g,u,point,true)){
     const {zone,at}=entry
+    if(entry.clears){
+      if(!escape||at<escape.at)escape=entry
+      continue
+    }
     if(insideWarning(zone,point)&&!(zone.kind==='dread'&&dreadProtected(g,u,at,point))){
       count++
       if(!hit||at<hit.at)hit=entry
@@ -338,7 +346,7 @@ export function spellLanding(g,point){
         continue
       }
       if(groundPulse(zone)&&fieldContact(u,zone)==null)continue
-      if((zone.kind==='cudgel'||guidedBlast(zone)||zone.magma||zone.tremor)&&recall&&recall<at-1e-8)continue
+      if((guidedBlast(zone)||zone.magma||zone.tremor)&&recall&&recall<at-1e-8)continue
       if(zone.tremor&&tremorProtected(g,u,zone,at))continue
       const origin=ride&&guidedBlast(zone)?ride(at):u
       if(zone.kind==='dread'?exposedToFear(g,u,zone,at,defenseMotion(g,u)):insideWarning(zone,origin))escape=entry

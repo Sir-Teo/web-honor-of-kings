@@ -8,6 +8,7 @@ import {ramPower,ramDamage} from './lian-po.js'
 import {dist} from './kits.js'
 import {brandPoint,projectilePoint} from './kaizer.js'
 import {projectSequence} from './team-aid.js'
+import {halberdPoint} from './lu-bu.js'
 import {shroudGuardEnd} from './wukong.js'
 
 export function lianOrigin(g,slot,start){
@@ -74,8 +75,11 @@ export function lianTarget(g,ticks){
   if(!ticks)return
   const at=advanceTime(g.time,ticks/tickRate),frames=ramFrames(g,ticks)
   return (v,locked=false)=>{
-    if(!v.tempestDash||v.team===g.player.team)return v
+    if(v.team===g.player.team||!v.tempestDash&&!v.halberd)return v
     if(g.concealed(v,g.player.team))return
+    // Takeoff resolves before the queue. A smart tap can reselect on
+    // that tick. Explicit portraits and locks keep their own validation.
+    if(v.halberd)return locked?v:halberdPoint(v,at)
     const {hit,event,point}=ramMotion(g,v,frames)
     // Smart taps reselect after a lethal sweep or a triggered Shroud.
     if(!locked&&(event?.hp===0||event?.blocked==='Shroud'&&shroudGuardEnd(hit.at)>at))return

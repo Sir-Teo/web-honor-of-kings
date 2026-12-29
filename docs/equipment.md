@@ -240,6 +240,8 @@ With **Last-hit, tower, camp and sharing hints** on, a finish or countdown can a
 
 **Hunter → Smite**, **Crimson → Smite** and **Shot → Smite** count down to the first hit expected to bring the target within finishing range. **KO** means the indicated damage could finish the monster without Smite. **Bond ends** marks a lethal opening when Primal Bond expires. Hits on the same tick resolve together before you can cast.
 
+**Thunderblaze → Smite** counts down to the part of Devara’s dash that hits the monster. The tip can reach past her landing point. If **Burst Ram** hits on the same tick, the guide names the hit that puts the monster in range.
+
 **Burst Ram → Smite** appears if Lian Po’s dash should put the monster in finishing range. Wait for **Smite now** before releasing, especially when only the tip will connect.
 
 **Tremor Smash → Smite** counts down to the hit that brings a monster into Smite range. Watch for **Smite now** even if the final blow launches the monster.

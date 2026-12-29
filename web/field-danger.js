@@ -1,4 +1,4 @@
-import {visibleField,fieldContact,nextScan,scanEnd,groundPulse,remainingPulses} from './pulse-fields.js'
+import {visibleField,fieldContact,nextScan,scanEnd,groundPulse,remainingPulses,cudgelLabel} from './pulse-fields.js'
 import {homingMotion} from './homing-arrival.js'
 import {halberdPoint} from './lu-bu.js'
 import {dist} from './kits.js'
@@ -7,7 +7,7 @@ import {reacted} from './difficulty.js'
 import {tickRate,impactCountdown,pulseLabel} from './match-clock.js'
 import {recallTick} from './wukong.js'
 import {steering,steeringPath} from './ground-steering.js'
-import {horizon} from './skill-threats.js'
+import {cudgelForecast,horizon} from './skill-threats.js'
 import {exposed,dodgeFlash} from './bot-common.js'
 import {groundExit,walkBudget,walkLocked,fieldName} from './ground-danger.js'
 import {crossesRing,distanceOut} from './ground-route.js'
@@ -73,6 +73,10 @@ function insideFields(g,u,dt){
 
 export function pulseCaption(hit,t){
   const {zone,entering,leaving,left,at}=hit
+  if(zone.kind==='cudgel'){
+    const state=entering?' · Entering':leaving?' · Moving clear':''
+    return hit.name+state+' · '+impactCountdown(at,t)
+  }
   const state=entering?'Entering':leaving?'Moving clear':pulseLabel(left)
   return (zone.kind==='seal'?'Seal':fieldName(zone))+' · '+state+' · '+impactCountdown(at,t)
 }
@@ -88,6 +92,14 @@ export function fieldWarning(g,flashing=false){
   for(const f of g.pulseFields){
     if(!visibleField(g,u,f))continue
     const inside=dist(u,f)<=f.radius
+    if(f.kind==='cudgel'){
+      const hit=cudgelForecast(g,u,f)
+      if(!hit)continue
+      if(inside)fields.push(f)
+      if(hit.leaving)clearing++
+      pulses.push({zone:f,name:cudgelLabel(u,hit.at),entering:!inside,leaving:false,...hit})
+      continue
+    }
     if(u.halberd&&groundPulse(f)&&!flashing){
       // The landing is already committed. An overlapping flight path
       // is harmless and cannot steer clear or consume a visit.

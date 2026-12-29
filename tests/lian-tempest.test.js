@@ -8,6 +8,8 @@ import {magmaGuide,magmaPreview} from '../web/magma-aim.js'
 import {tremorGuide} from '../web/tremor-aim.js'
 import {tremorPreview} from '../web/lian-po-release.js'
 import {requestSkill} from '../web/skill-buffer.js'
+import {dist} from '../web/kits.js'
+import {luBuActions} from '../web/assets/lu-bu-actions.js'
 import {lianPoActions} from '../web/assets/lian-po-actions.js'
 import {staffShield} from '../web/wukong.js'
 
@@ -162,4 +164,40 @@ test('an automatic Tremor tap skips a target protected at release by a triggered
   assert.deepEqual(u.tremor.goal,queued.center)
   step(ticks[2])
   assert.equal(v.hp,v.max)
+})
+
+test('Ram and Tremor smart taps check whether Lu Bu has taken off by the release tick',()=>{
+  const lift=Math.ceil(luBuActions.leap.windup*30/1000)
+  for(const slot of [0,2])for(const offset of [-1,0,1]){
+    const {g,u,v,step,hold,release}=setup(slot,5,-3,{other:123})
+    step(lift-2)
+    const wait=2+offset
+    u.silence=g.time+wait/30
+    const cast=g.resolveCast(u,slot)
+    assert.equal(cast.target===v,offset<0)
+    const end=view=>slot?view.center:view.plan.dash.to
+    const held=end(hold(cast.aim??{...cast.v,distance:cast.range}))
+    const queued=end(release(null))
+    assert.ok(dist(queued,held)<1e-8)
+    step(wait)
+    assert.ok(dist(slot?u.tremor.goal:u.sweepDash.to,queued)<1e-8)
+  }
+})
+
+test('a queued smart tap can pick another visible hero when Lu Bu takes off',()=>{
+  const {g,u,v,step,hold,release}=setup(2,5,-3,{other:123})
+  const ally=g.makeHero(hero(167),v.team,1)
+  g.heroes.push(ally)
+  g.units.push(ally)
+  step(Math.ceil(luBuActions.leap.windup*30/1000)-2)
+  Object.assign(ally,{x:52,y:53,revealed:100})
+  u.silence=g.time+.2
+  const cast=g.resolveCast(u,2)
+  assert.ok(cast.target===ally)
+  const held=hold(cast.aim??{...cast.v,distance:cast.range})
+  const queued=release(null)
+  assert.ok(dist(queued.center,held.center)<1e-8)
+  assert.ok(dist(queued.center,ally)<1e-8)
+  step(6)
+  assert.ok(dist(u.tremor.goal,queued.center)<1e-8)
 })

@@ -1,3 +1,5 @@
+import {thunderFrames} from './devara.js'
+import {thunderStop} from './dash.js'
 import {shroudGuardEnd} from './wukong.js'
 import {controlDuration} from './boots.js'
 import {enemyDistance} from './targeting.js'
@@ -12,18 +14,34 @@ import {dist} from './kits.js'
 export const activeTremor=({fn,u,life},team)=>fn.tremorFist&&fn.tremorFist.state===u.tremor&&
   u.team===team&&u.hp&&!u.retired&&u.life===life
 
-export const activeRam=(u,team)=>u.sweepDash?.base!=null&&u.hero?.id===105&&u.team===team&&u.hp&&!u.retired
+const activeRam=(u,team)=>u.sweepDash?.base!=null&&u.hero?.id===105&&u.team===team&&u.hp&&!u.retired
+
+export const activeSweep=(u,team)=>activeRam(u,team)||
+  u.lightningDash&&u.life===u.lightningDash.life&&u.team===team&&u.hp&&!u.retired
 
 export const pendingTremor=(g,team)=>g.heroes.some(u=>activeRam(u,team))||
   g.queue.some(job=>activeTremor(job,team))
 
-// Take the remaining fists directly from the live queue. Each samples
-// its own moving center and reaches different bodies after prior slows.
+// Both dashes scan before the queued fists. Retain hero order on ties,
+// including when one dash consumes Shroud before the other arrives.
 export function tremorFrames(g,team,seconds,include){
   if(g.replay)return
-  const fields=[],rams=[],paths=new Map(),end=g.time+seconds+1e-8
+  const fields=[],sweeps=[],paths=new Map(),end=g.time+seconds+1e-8
   for(const u of g.heroes){
-    if(!activeRam(u,team))continue
+    if(!activeSweep(u,team))continue
+    if(u.lightningDash){
+      const d=u.lightningDash,seen=new Set(d.seen)
+      const stop=thunderStop(g,u,d)
+      const frames=thunderFrames(g.time,d,dist(u,d.start),0,u.stun,stop)
+      paths.set(u,at=>frames[Math.round((at-g.time)*tickRate)-1]?.point??stop?.to??d.end)
+      for(const area of frames){
+        if(area.at>end)break
+        const radius=strikeRange(area)+1e-8
+        if(include(d.start,radius,u,u))
+          sweeps.push({u,at:area.at,area,radius,point:area.point,seen,blaze:d})
+      }
+      continue
+    }
     const d=u.sweepDash
     if(castOrigin(u,1,g.time)!==d.to)continue
     const frames=ramScans(d,g.time,Math.ceil(seconds*tickRate-1e-8))
@@ -33,7 +51,7 @@ export function tremorFrames(g,team,seconds,include){
     const seen=new Set(d.seen)
     for(const {area,at,p} of frames.slice(1)){
       const radius=strikeRange(area)+1e-8
-      if(include(area.origin,radius,u,u))rams.push({u,at,area,radius,point:p,seen})
+      if(include(area.origin,radius,u,u))sweeps.push({u,at,area,radius,point:p,seen})
     }
   }
   for(const [order,job] of g.queue.entries()){
@@ -46,19 +64,20 @@ export function tremorFrames(g,team,seconds,include){
     if(include(point,tremorRadius,u,u))
       fields.push({u,at,order,point,i,rank:state.rank,launch:i===2?1:0})
   }
-  if(!fields.length&&!rams.length)return
-  const last=Math.max(...fields.map(f=>f.at),...rams.map(f=>f.at))
-  // Each Burst Ram spends its one visit even if the body is immune or
+  if(!fields.length&&!sweeps.length)return
+  const last=Math.max(...fields.map(f=>f.at),...sweeps.map(f=>f.at))
+  // Each dash spends its one visit even if the body is immune or
   // carries Shroud. The stationary tail still scans for late entrants.
-  return {paths,last,ram(frame,hit){
-    for(const {u,at,area,radius,point,seen} of rams){
+  return {paths,last,sweep(frame,hit){
+    for(const {u,at,area,radius,point,seen,blaze} of sweeps){
       if(Math.abs(frame.time-at)>1e-8)continue
       for(const b of frame.enemies(u,radius,area.origin)){
         const target=b.original
         if(seen.has(target)||!coversStrike(area,area.origin,area.v,b))continue
         seen.add(target)
         if(b.invulnerable>at)continue
-        hit({u,at,point,power:ramPower(u.sweepDash.base,u,b),launch:.5,ram:true},b)
+        if(blaze)hit({u,at,point,power:blaze.power,magic:true,launch:0},b)
+        else hit({u,at,point,power:ramPower(u.sweepDash.base,u,b),launch:.5,ram:true},b)
       }
     }
   },advance(frame,hit){
@@ -93,7 +112,7 @@ export function tremorStride(g,team,body,seconds){
   }
   return at=>{
     frame.time=at
-    action.ram(frame,control)
+    action.sweep(frame,control)
     action.advance(frame,control)
   }
 }

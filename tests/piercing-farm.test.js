@@ -3986,3 +3986,76 @@ test('Burst Ram and a Devara punch award the tied tick in hero order',()=>{
     assert.equal(g.fx.some(f=>f.lastHit),!ramFirst)
   }
 })
+
+function blazeLane(gap,side=0){
+  const state=scene(537,169,5,gap),{g,u,a,m,other}=state
+  Object.assign(a,{ranks:[1,1,1],y:m.y-side})
+  Object.assign(other,{x:47,y:53})
+  const hits=()=>laneSpellContacts(g,u.team,6).get(m)??[]
+  return {...state,hits}
+}
+
+test('Thunderblaze redirects Last Hit on the swept front, rear and sides, even through physical immunity',()=>{
+  for(const [gap,side,tick] of [[-.5,0,1],[-.501,0,0],[5,1.5,3],[5,1.51,0],[7.02,0,6],[7.021,0,0]]){
+    const {g,u,a,m,other,step,hits,forecast}=blazeLane(gap,side)
+    if(side&&tick)m.immune=1
+    assert.ok(g.cast(a,0,{x:1,y:0}))
+    const d=a.lightningDash
+    const state=()=>[a.x,a.y,d.seen.size,m.hp,g.seed]
+    const before=state()
+    assert.deepEqual(hits().map(h=>[h.kind,h.tick,h.power,h.magic]),tick?[['blaze',tick,d.power,true]]:[])
+    assert.equal(forecast().hp<=0,!!tick)
+    assert.equal(lastHitHint(g,m),!tick)
+    assert.equal(lastHitGuide(g)?.unit,tick?other:m)
+    assert.equal(g.auxiliaryTarget('minion'),tick?other:m)
+    assert.equal(lanePlan(g,u,m).target,tick?other:m)
+    assert.deepEqual(state(),before)
+    if(tick)g.attack(u,other)
+    step(tick?tick-1:6)
+    assert.equal(m.hp,36)
+    if(tick){
+      step()
+      assert.equal(m.hp,0)
+      step(12)
+      assert.ok(g.fx.some(f=>f.lastHit))
+    }
+    assert.equal(d.seen.has(m),!!tick)
+  }
+})
+
+test('Thunderblaze follows a walking soldier into the strip but never spends the live dash visit',()=>{
+  const {g,u,a,m,step,hits}=blazeLane(6)
+  Object.assign(m,{hp:2000,y:51.8,speed:3.5})
+  Object.assign(g.add(0,'minion',{x:m.x,y:m.y-4},4000,0,1),{lane:u.lane,speed:0})
+  g.bot=(e,dt)=>{if(e===m)Match.prototype.bot.call(g,e,dt)}
+  assert.ok(g.cast(a,0,{x:1,y:0}))
+  const dash=a.lightningDash
+  assert.deepEqual(hits().map(h=>h.tick),[4])
+  assert.equal(m.y,51.8)
+  assert.equal(dash.seen.size,0)
+  step(3)
+  assert.equal(m.hp,2000)
+  step()
+  assert.ok(m.hp<2000&&dash.seen.has(m))
+  const hp=m.hp
+  assert.deepEqual(hits(),[])
+  step(2)
+  assert.equal(m.hp,hp)
+})
+
+test('Thunderblaze keeps its landing-tick scan, then stops after a visible Lu Bu launch',()=>{
+  for(const [gap,protectedDash,expected] of [[5,false,[3]],[6,false,[]],[6,true,[4]]]){
+    const {g,a,m,step,hits}=blazeLane(gap)
+    const lu=Object.assign(g.makeHero(hero(123),1,1),{x:a.x+7,y:a.y,ranks:[1,1,1],revealed:10})
+    g.heroes.push(lu)
+    g.units.push(lu)
+    assert.ok(g.cast(lu,2,{x:-1,y:0,distance:5}))
+    step(42)
+    if(protectedDash)a.indomitable=g.time+1
+    assert.ok(g.cast(a,0,{x:1,y:0}))
+    assert.deepEqual(hits().map(h=>h.tick),expected)
+    step(6)
+    assert.equal(m.hp===0,!!expected.length)
+    assert.equal(a.launchedUntil>g.time,!protectedDash)
+  }
+})

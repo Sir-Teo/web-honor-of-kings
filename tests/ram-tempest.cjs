@@ -10,6 +10,10 @@ async function check(browser,width,height){
     const response=await route.fetch()
     const body=(await response.text()).replace('flat.actors.paint(ctx,models,screen,s,t)',
       '$&;window.drawn=flat.actors.drawn').replace('const sweepAim=impact||split?', 'const sweepAim=window.guide=impact||split?')
+      .replace('const bars=[],otherBars=[]',`
+        if(sweepAim?.contacts.get(window.foe)?.position)
+          window.ringAt={point:screen(sweepAim.contacts.get(window.foe).position),rx:1.4*s,ry:1.4*s*aspect}
+        $&`)
     await route.fulfill({response,body})
   })
   await page.route('**/game.js',async route=>{
@@ -75,12 +79,29 @@ async function check(browser,width,height){
   assert.match(hit.aria,/Dash path/)
   assert.match(hit.label,/Launch · −\d+ HP/)
   assert.ok(hit.position.y>52)
+  const circle=await page.locator('#cancelCast').boundingBox()
   await send('touchEnd')
   const queued=await sample('queued',1)
   assert.ok(queued.queued)
   assert.equal(queued.label,hit.label)
   assert.deepEqual(queued.position,hit.position)
+  const cancel=page.locator('#cancelQueued')
+  assert.deepEqual(await cancel.boundingBox(),circle)
+  const placement=await page.evaluate(()=>{
+    const button=document.querySelector('#cancelQueued')
+    const b=button.getBoundingClientRect()
+    const range=document.createRange()
+    range.selectNodeContents(button)
+    const text=range.getBoundingClientRect()
+    const {point:[x,y],rx,ry}=ringAt
+    return {top:button.parentElement.classList.contains('upperCaption'),
+      clickable:document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)===button,
+      clearance:Math.max(y-ry-text.bottom,text.left-x-rx)}
+  })
+  assert.ok(placement.clickable&&placement.clearance>0,JSON.stringify(placement))
+  assert.equal(placement.top,width===320)
   const live=await sample('live',5)
+  assert.ok(await cancel.isHidden())
   assert.ok(!live.queued)
   assert.equal(live.label,hit.label)
   assert.deepEqual(live.position,hit.position)

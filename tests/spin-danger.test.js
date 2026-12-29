@@ -497,6 +497,8 @@ test('a Cudgel spending Shroud before Robo Smash exposes the next mech pulse',()
   assert.ok(g.cast(h,0))
   const damage=incomingFire(g,h).damage
   assert.equal(damage,u.mechSpin.damage)
+  assert.equal(spinDanger(g,h).first.at,.6)
+  assert.equal(flashThreat(g,{x:h.x,y:h.y}).at,.6)
   step(5)
   assert.equal(h.invulnerable,.5)
   const shield=h.shield

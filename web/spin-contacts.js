@@ -1,4 +1,5 @@
 import {whirlContacts,whirlHits} from './whirl-contacts.js'
+import {insidePulse,nextScan,visibleField} from './pulse-fields.js'
 import {pulseRoute} from './river-motion.js'
 import {mechSlow} from './liu-shan.js'
 import {controlDuration} from './boots.js'
@@ -111,7 +112,19 @@ export function physicalSpinFrames(g,h,ready,horizon=Infinity){
     if(!frames)frames=pulses
     else{frames.push(...pulses);sort=true}
   }
-  if(sort)frames.sort((a,b)=>a.at-b.at||Number(a.hammer)-Number(b.hammer))
+  // A visible Cudgel can spend Shroud before a later claw or spin.
+  // On a tie its queued scan follows both hero motion passes.
+  if(frames&&h.shroud>g.time)for(const f of g.pulseFields){
+    if(f.kind!=='cudgel'||!visibleField(g,h,f)||g.concealed(f.u,h.team)||ready&&!ready(f))continue
+    for(let i=nextScan(h,f);i<f.times.length;i++){
+      const at=f.times[i]
+      if(at>=h.shroud||at>g.time+horizon+1e-8)break
+      frames.push({at,cudgel:f})
+      sort=true
+    }
+  }
+  const order=f=>f.cudgel?2:f.hammer?1:0
+  if(sort)frames.sort((a,b)=>a.at-b.at||order(a)-order(b))
   return frames
 }
 
@@ -126,16 +139,26 @@ function smashPower(frame,p){
 // Shroud for a later one. Walking and Flash never spend the live shield.
 export function spinExposure(h,frames,point=h,route){
   const powers=route&&new Map()
-  let guard=0,contact,first,standing=0,blocked=false
+  let guard=0,contact,first,standing=0,blocked=false,spent
   for(const f of frames){
-    const {at}=f
-    if(h.invulnerable>at||h.untargetableUntil>at||guard>at&&!route?.includeGuarded)continue
+    const {at,cudgel}=f
+    if(cudgel){
+      if(guard||spent?.has(cudgel))continue
+    }else if(h.invulnerable>at||h.untargetableUntil>at||guard>at&&!route?.includeGuarded)continue
     // The hammer checks Shroud before physical immunity. Liu Shan
     // checks in the opposite order, including his empowered basic hit.
-    if(!f.hammer&&h.immune>at)continue
+    if(!cudgel&&!f.hammer&&h.immune>at)continue
     if(route?.returned(at))break
     const p=route?route.targetAt(at):typeof point==='function'?point(at):point
     if(!p)continue
+    if(cudgel){
+      if(!insidePulse(cudgel,p))continue
+      // Invulnerability also uses the single visit. The Cudgel field
+      // itself owns its damage and launch, never a second spin hit.
+      if(h.invulnerable>at)(spent??=new Set()).add(cudgel)
+      else{guard=shroudGuardEnd(at);blocked=!first}
+      continue
+    }
     const power=f.smash?smashPower(f,p):spinPower(f,p)
     if(!power)continue
     // A blocked pulse still spends Shroud. Keep its actual rim damage

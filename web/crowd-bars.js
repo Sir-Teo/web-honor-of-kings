@@ -746,9 +746,11 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     const y=Math.round(b.y),scale=b.heroScale
     const portrait=hud.find(p=>p.enemyPortrait&&p.top<y+16*scale&&p.bottom>y)
     if(!portrait)continue
+    // A portrait can also block the right-side dial while only the
+    // left dial overlaps the player. Ignore grazes under a quarter dial.
     const front=heroes.find(a=>a.primary&&a.u.team!==b.u.team&&a.x<b.x&&
-      a.bounds.right<portrait.left&&(b.underPortrait||a.bounds.right>b.x-93*scale&&
-        a.bounds.bottom>y-26&&a.bounds.top<y+16*scale))
+      a.bounds.right<portrait.left&&(b.underPortrait||framesOverlap(a,b,14*scale)||
+        a.bounds.right>b.x-93*scale&&a.bounds.bottom>y-26&&a.bounds.top<y+16*scale))
     if(!front)continue
     for(const k of [.30,.28,.25]){
       const min=Math.ceil(front.bounds.right)+1+Math.ceil(56*k)

@@ -4175,3 +4175,84 @@ test('Burst Ram drops interrupted and spent strikes from the Smite window',()=>{
   step(6)
   assert.equal(cue().text,'Smite now')
 })
+
+function blazeCamp(gap){
+  const state=scene(),{g,u,v}=state
+  const a=Object.assign(g.makeHero(heroes.find(h=>h.id===537),u.team,1),v.spawn,
+    {x:v.x-gap,ranks:[1,1,1]})
+  g.heroes.push(a)
+  g.units.push(a)
+  Object.assign(v,{hp:1750,aggro:null,moving:false})
+  u.x=v.x-4
+  assert.ok(g.cast(a,0,{x:1,y:0}))
+  return {...state,a,dash:a.lightningDash}
+}
+
+test('Thunderblaze opens Smite on the first visible magic contact, including the sixth scan',()=>{
+  for(const [gap,tick] of [[4,1],[5,3],[6,4],[7.02,6],[7.021,0]]){
+    const {g,u,v,a,dash,cue,step}=blazeCamp(gap)
+    const state=()=>[a.x,a.y,dash.seen.size,v.hp,v.aggro,g.seed]
+    const before=state(),hint=cue()
+    assert.equal(hint.text,tick?'Thunderblaze → Smite · '+(tick/30).toFixed(2)+'s':'150 HP to Smite')
+    const contacts=huntContacts(g,u,v,g.time+1)
+    assert.deepEqual(contacts.map(h=>[h.magic,h.power,h.conditional]),tick?[[true,dash.power,true]]:[])
+    assert.deepEqual(state(),before)
+    step(tick?tick-1:6)
+    assert.equal(v.hp,1750)
+    if(!tick)continue
+    assert.equal(cue().text,'Thunderblaze → Smite · 0.03s')
+    step()
+    assert.equal(hint.remaining,v.hp)
+    assert.equal(cue().text,'Smite now')
+    assert.deepEqual(huntContacts(g,u,v,g.time+1),[])
+    assert.ok(dash.seen.has(v))
+  }
+})
+
+test('Thunderblaze drops a broken or blocked sweep and never counts a visited camp twice',()=>{
+  const {g,u,v,a,dash,cue,step}=blazeCamp(6)
+  for(const [unit,key,value] of [[a,'life',a.life+1],[a,'hp',0],[a,'team',1],[a,'retired',true],
+    [a,'stun',g.time+.05],[v,'shroud',g.time+1]]){
+    const old=unit[key]
+    unit[key]=value
+    assert.equal(cue().text,'150 HP to Smite')
+    unit[key]=old
+  }
+  dash.seen.add(v)
+  assert.equal(cue().text,'150 HP to Smite')
+  dash.seen.delete(v)
+  a.stun=advanceTime(g.time,1/30)
+  assert.equal(cue().reason,'Thunderblaze → Smite')
+  v.invulnerable=g.time+.15
+  assert.equal(cue(),undefined)
+  assert.deepEqual(huntContacts(g,u,v,g.time+1),[])
+  v.invulnerable=0
+  v.untargetableUntil=advanceTime(g.time,6/30)
+  assert.equal(cue(),undefined)
+  assert.deepEqual(huntContacts(g,u,v,g.time+1).map(h=>h.at),[v.untargetableUntil])
+  step(5)
+  assert.equal(v.hp,1750)
+  step()
+  assert.equal(cue().text,'Smite now')
+})
+
+test('Thunderblaze and Burst Ram share a Smite tick in hero order and include both hits before release',()=>{
+  for(const ramFirst of [false,true]){
+    const {g,u,v,a,dash,cue,step}=blazeCamp(7.02)
+    const ram=Object.assign(g.makeHero(heroes.find(h=>h.id===105),u.team,1),v.spawn,
+      {x:v.x-4,ranks:[1,1,1]})
+    g.heroes.splice(g.heroes.indexOf(a)+Number(!ramFirst),0,ram)
+    g.units.push(ram)
+    assert.ok(g.cast(ram,0,{x:1,y:0}))
+    const hits=huntContacts(g,u,v,g.time+1).map(h=>h.name)
+    assert.deepEqual(hits,ramFirst?['Burst Ram','Thunderblaze']:['Thunderblaze','Burst Ram'])
+    const hint=cue()
+    assert.equal(hint.text,hits[0]+' → Smite · 0.20s')
+    step(5)
+    assert.equal(v.hp,1750)
+    assert.ok(!dash.seen.has(v)&&!ram.sweepDash.seen.has(v))
+    step()
+    assert.equal(v.hp,hint.remaining)
+    assert.equal(cue().text,'Smite now')
+  }
+})
