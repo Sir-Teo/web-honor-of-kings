@@ -17,9 +17,9 @@ export const drawingGlobal=(g,u)=>(u.hero.id===112?g.rockets:g.sunArrows).find(s
 
 // Flight precedes walking. On the launch tick the box already covers the
 // muzzle, but it has zero travel. Keep the original deadline through Flash.
-export function globalMotion(g,u,rocket,hidden,draw,shift=0){
-  const wait=!draw&&u===g.player?previewWait(g,rocket?1:2):0
-  const release=draw?.release??advanceTime(g.time,wait+(rocket?rocketWindup:sunRelease))
+export function globalMotion(g,u,rocket,hidden,draw,{shift=0,origin=u,stopAt,start=stopAt}={}){
+  const cast=start??advanceTime(g.time,!draw&&u===g.player?previewWait(g,rocket?1:2):0)
+  const release=draw?.release??advanceTime(cast,rocket?rocketWindup:sunRelease)
   const shape=rocket?rocketBox:sunBox
   const drops=g.bombs?.length?dropsBefore(g,Infinity,u.team):[]
   const paths=[]
@@ -33,7 +33,7 @@ export function globalMotion(g,u,rocket,hidden,draw,shift=0){
   const steps=[],body={travel:0}
   // Nimbus Cloud can overtake an arrow. The farthest possible point
   // of the straight ride is one of its two endpoints.
-  const stopped=Math.max(0,...paths.map(({target:e})=>Math.max(dist(u,e),e.nimbus?dist(u,e.spawn):0)))
+  const stopped=Math.max(0,...paths.map(({target:e})=>Math.max(dist(origin,e),e.nimbus?dist(origin,e.spawn):0)))
   for(let n=1;body.travel<=fieldDiagonal;n++){
     const time=advanceTime(g.time,n/tickRate)
     const dt=time-release<1e-8?0:Math.min(1/tickRate,time-release)
@@ -45,9 +45,12 @@ export function globalMotion(g,u,rocket,hidden,draw,shift=0){
         if(path.target.nimbus)nimbusPoint(path.target,advanceTime(g.time,(n-1)/tickRate),p)
         else if(dir)travel(p,dir,speed/tickRate)
       }
+      // A queued tap compares a runner against stopping at the cast
+      // point, after all walks before the reservation fires.
+      if(time===stopAt)path.stop={x:p.x,y:p.y}
       if(n<first)continue
       path.points.push({x:p.x,y:p.y})
-      far=Math.max(far,dist(u,p))
+      far=Math.max(far,dist(origin,p))
     }
     if(n<first)continue
     // Neither shot can be overtaken by a visible walk. Leave room for
@@ -56,7 +59,7 @@ export function globalMotion(g,u,rocket,hidden,draw,shift=0){
     steps.push({time,lo:body.travel,hi:body.travel+length+shape.front,width:shape.radius,length})
     body.travel+=length
   }
-  const plan={u,rocket,shape,steps,paths,shift,game:g}
+  const plan={u,origin,rocket,shape,steps,paths,shift,stopAt,game:g}
   if(drops.length){
     // Keep release-tick drops with the flight. On a tie they land
     // after Shark Cannon but before Burning Sun Arrow.
@@ -73,7 +76,7 @@ export function globalMotion(g,u,rocket,hidden,draw,shift=0){
 // release. Continue from the displaced point, including slides along walls.
 function candidate(path,origin,dx,dy,plan,stopped){
   const {target:e}=path
-  const start=stopped?e:path.points[0]
+  const start=stopped?path.stop??e:path.points[0]
   const body={x:start.x,y:start.y,hp:e.hp,team:e.team,invulnerable:e.invulnerable,target:e,recall:path.recall}
   const launch=plan.steps[0]
   if(e.nimbus)copyNimbus(body,e)
@@ -88,7 +91,7 @@ function candidate(path,origin,dx,dy,plan,stopped){
       while(plan.before?.[index]?.time===time)applyDrop(g,body,plan.before[index++])
       if(!body.hp)return body
       if(body.nimbus)advanceNimbus(body,time)
-      else if(!stopped&&path.dir)walkAfterDrop(g,body,path,time)
+      else if(path.dir&&(!stopped||time<plan.stopAt))walkAfterDrop(g,body,path,time)
     }
   }
   if(departed(body,launch.time)||!plan.rocket||e.untargetableUntil>launch.time||dist(body,origin)>recoilRange||
@@ -167,38 +170,41 @@ export function globalSweep(plan,origin,dx,dy,range,stopped=false,guide){
 // Sample the center of each distinct contact window. Other heroes can
 // cut a window in two by walking into the line before the intended hit.
 function bearings(plan,primary,direct){
-  const {u,steps,paths,shift,shape}=plan
+  const {origin,steps,paths,shift,shape}=plan
   const cuts=[],area={lo:shift,hi:fieldDiagonal,width:shape.radius}
   const boxes=steps.map(({lo,hi,width})=>({lo:lo+shift,hi:hi+shift,width}))
   // On clear ground the shove moves the victim four units along this
   // same axis. Shift the boxes back for those bearings. The final test
   // still resolves actual wall contact and immunity on every candidate.
   const pushed=plan.rocket&&boxes.map(({lo,hi,width})=>({lo:lo-cannonKnockback,hi:hi-cannonKnockback,width}))
-  for(const {target,points,dir} of paths){
+  let primaryPoint=primary
+  for(const {target,points,dir,stop} of paths){
+    if(target===primary&&stop)primaryPoint=stop
     const moving=dir||target.nimbus
-    if(!moving||target===primary)windows(cuts,area,u,target,0)
+    if(!moving||target===primary)windows(cuts,area,origin,stop??target,0)
     if(!moving)continue
-    const near=pushed&&dist(u,points[0])<=recoilRange+shift
-    if(near)windows(cuts,{lo:shift,hi:shift+pushBox.front,width:pushBox.radius},u,points[0],0)
+    const near=pushed&&dist(origin,points[0])<=recoilRange+shift
+    if(near)windows(cuts,{lo:shift,hi:shift+pushBox.front,width:pushBox.radius},origin,points[0],0)
     for(const frames of near?[boxes,pushed]:[boxes]){
-      for(const [a,b] of sweepWindows(u,frames,points))
+      for(const [a,b] of sweepWindows(origin,frames,points))
         cuts.push((a+turn)%turn,b%turn)
     }
   }
   const side=Math.atan2(direct.y,direct.x)+Math.PI/2
   // A wall can stop or deflect a close shove anywhere inside a valid
   // box. Test smaller turns there before making a sideways correction.
-  if(pushed&&dist(u,primary)<=recoilRange+shift)
+  if(pushed&&dist(origin,primaryPoint)<=recoilRange+shift)
     for(let i=1;i<12;i++)cuts.push((side+Math.PI+i*Math.PI/12+turn)%turn)
   cuts.push((side+turn)%turn,(side+Math.PI)%turn)
   return cuts.sort((a,b)=>a-b)
 }
 
-export function tapGlobal(g,u,target,direct,locked,flash=false){
+export function tapGlobal(g,u,target,direct,locked,{flash=false,origin=u,hidden,stopAt}={}){
   const draw=flash&&drawingGlobal(g,u)
-  const landing=flash?flashLanding(u,direct):u
+  const landing=flash?flashLanding(u,direct):origin
   if(!landing||flash&&!draw)return direct
-  const plan=globalMotion(g,u,u.hero.id===112,e=>g.concealed(e,u.team),draw,dist(u,landing))
+  const plan=globalMotion(g,u,u.hero.id===112,e=>hidden?.has(e)||g.concealed(e,u.team),draw,
+    {shift:dist(origin,landing),origin,stopAt})
   if(!plan.paths.some(p=>p.dir||p.target.nimbus)||!plan.paths.some(p=>p.target===target))return direct
   const group=g.settings.groupAim&&!locked
   function score(v,origin){
@@ -219,7 +225,7 @@ export function tapGlobal(g,u,target,direct,locked,flash=false){
     if(width<2*margin)continue
     const v=facing(cuts[i]+width/2)
     if(v.x*direct.x+v.y*direct.y<=0)continue
-    const point=flash?flashTurn(u,landing,v):u
+    const point=flash?flashTurn(u,landing,v):origin
     if(!point)continue
     const value=score(v,point)
     if(!value)continue

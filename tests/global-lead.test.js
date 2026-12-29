@@ -97,6 +97,61 @@ for(const id of [112,169]){
     }
   })
 
+  test(name+' preserves the swipe while a queued turn changes interception and the inset',()=>{
+    for(const lead of [false,true]){
+      const s=scene(id),{g,u,a,slot,view,hidden,shots,step}=s
+      Object.assign(u,{x:46,y:50,silence:.5})
+      Object.assign(a,{x:55,y:50.3,hp:10000,max:10000})
+      g.settings.leadAim=lead
+      g.input.move=north
+      const held=view(east)
+      assert.ok(held.origin.y<49)
+      assert.equal(held.hit,undefined)
+      g.input.preview=null
+      assert.ok(requestSkill(g,slot,east))
+      const queued=view()
+      assert.deepEqual(queued.origin,held.origin)
+      assert.equal(queued.hit,undefined)
+      g.input.move={x:0,y:1}
+      const before=[u.x,u.y,u.mana,g.seed,a.hp,g.input.bufferedSkill]
+      const turn=view()
+      assert.ok(turn.origin.y>51)
+      assert.equal(turn.dy,0)
+      assert.equal(turn.hit.target,a)
+      assert.equal(aimWindow(g,hidden,turn.hit,()=>false,turn).y,turn.origin.y)
+      assert.deepEqual([u.x,u.y,u.mana,g.seed,a.hp,g.input.bufferedSkill],before)
+      hidden.add(a)
+      assert.equal(view().hit,undefined)
+      hidden.clear()
+      step(15)
+      const [shot]=shots()
+      assert.equal(shot.y,turn.origin.y)
+      assert.equal(shot.dy,turn.dy)
+      checkImpact(s,turn.hit)
+    }
+  })
+
+  test(name+' leads a delayed tap from the future origin and clears stale reservations',()=>{
+    const s=strafe(id),{g,u,a,slot,view,shots,step}=s
+    u.silence=g.time+.5
+    Object.assign(g.input,{move:{x:0,y:1},castTarget:a,autoAim:true})
+    const held=view(g.resolveCast(u,slot).v)
+    g.input.preview=g.input.castTarget=null
+    assert.ok(requestSkill(g,slot))
+    const q=g.input.bufferedSkill
+    assert.ok(held.hit)
+    assert.equal(view().hit.at,held.hit.at)
+    for(const [key,value] of [['life',q.life-1],['until',g.time+.1],['i',0]]){
+      g.input.bufferedSkill={...q,[key]:value}
+      assert.equal(view(),undefined)
+    }
+    g.input.bufferedSkill=q
+    step(15)
+    const [shot]=shots()
+    assert.ok(Math.hypot(shot.dx-held.dx,shot.dy-held.dy)<1e-7)
+    checkImpact(s,held.hit)
+  })
+
   test(name+' projects a visible runner through a queued launch without moving the manual bearing',()=>{
     const s=strafe(id),{g,u,slot,step,view,aim}=s
     u.silence=g.time+.2

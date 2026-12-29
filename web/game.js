@@ -1613,7 +1613,7 @@ export class Match{
         if(!this.settings.leadAim)return direct
         if(u.hero.id===114)return smashFlash(this,u,target,direct)
         if(piercingSkill(u,slot))return piercingFlash(this,u,target,direct,lock===target)
-        if(globalSkill(u,slot))return tapGlobal(this,u,target,direct,lock===target,true)
+        if(globalSkill(u,slot))return tapGlobal(this,u,target,direct,lock===target,{flash:true})
         if(u.hero.id===106)return tapFan(this,u,target,direct,lock===target,true)
         return u.hero.id===142?flameFlash(this,u,target,direct):direct
       }

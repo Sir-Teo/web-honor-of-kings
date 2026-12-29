@@ -1,54 +1,19 @@
 import {airSupport,scansLeft,supportPosition} from './projectiles.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
-import {skillLockChange} from './aim.js'
-import {skillDelay} from './skill-buffer.js'
-import {steerBefore,steering,steeringInput} from './ground-steering.js'
-import {maxStrideSpeed,stridePositions} from './stride.js'
+import {lineRelease} from './line-release.js'
+import {maxStrideSpeed} from './stride.js'
 import {enemyDistance} from './targeting.js'
 import {ordnancePath} from './ordnance-path.js'
 
 // The ordnance pass precedes queued casts and walking. A new ship
 // therefore gets its first search one tick after release, even on tap.
 function opening(g,hidden){
-  const {player:u,input:i,time:t}=g,q=i.bufferedSkill
+  const {player:u,time:t}=g
   if(u.teleport||u.cd[2]>t||u.mana<u.hero.cost[2])return
-  const delay=skillDelay(g,2)
-  if(delay&&(!delay.queue||!delay.ticks))return
-  const startTime=advanceTime(t,(delay?.ticks??0)/tickRate)
-  const start=delay&&steering(g,u)?steerBefore(g,u,startTime):u
-  let v=i.preview,target
-  if(v){
-    if(i.shape!==airSupport)return
-    // A tap ranks again at release. A portrait or lock keeps its hero,
-    // while an explicit swipe keeps its heading through a turn.
-    if(delay&&(i.autoAim||i.castTarget)){
-      if(!i.autoAim||i.lock?.target===i.castTarget)target=i.castTarget
-      v=null
-    }
-  }else{
-    if(q.i!==2||q.life!==u.life||startTime>q.until+1e-8)return
-    const change=skillLockChange(g,q,hidden)
-    if(change==='lost'||change==='changed')return
-    if(q.portrait&&(q.portrait.life!==q.portraitLife||!g.portraitVisible(q.portrait)))return
-    v=q.portrait?null:q.aim
-    if(!v)target=q.portrait??(q.lock?.target.hero?q.lock.target:null)
-  }
-  if(!v){
-    const position=delay&&g.settings.leadAim&&stridePositions(g,u)
-    function project(e){
-      if(e.team===u.team||!e.hp||hidden.has(e))return
-      return position?position(e,startTime):e
-    }
-    target??=g.tapTarget(2,airSupport,false,start,project)
-    if(target){
-      const p=project(target)
-      if(!p)return
-      v={x:p.x-start.x,y:p.y-start.y}
-    }else v=start.x!==u.x||start.y!==u.y?steeringInput(g):u.face
-  }
-  const length=Math.hypot(v.x,v.y)
-  return {start,dx:length?v.x/length:1,dy:length?v.y/length:0,
-    until:advanceTime(startTime,airSupport.duration),next:startTime}
+  const release=lineRelease(g,hidden,2,airSupport)
+  if(!release)return
+  const {origin:start,dir,at}=release
+  return {start,dx:dir.x,dy:dir.y,until:advanceTime(at,airSupport.duration),next:at}
 }
 
 // A scout can reveal new enemies at the next scan. Only show candidates

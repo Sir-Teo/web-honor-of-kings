@@ -845,6 +845,8 @@ The browser estimates this curve. The APK supplies the labels and recommended sk
 
 With a mouse, hold **R** for Hou Yi or **E** for Luban. Point at the field or minimap. Your shot stays aimed at that spot as you move. Press-to-cast and click-to-cast also work on the minimap. Right-click to cancel.
 
+If a shot is queued, keep steering to adjust where you fire from. The guide stays on the field and minimap until the cast begins. A swipe keeps its direction. A tap can turn toward a new target as you move. With **Lead moving targets** on, the preview uses the last visible steps of each runner.
+
 The field and minimap show the same path to the map boundary or first visible interception. The minimap line turns red on a predicted hit. A yellow ring highlights the target portrait. A white circle on the minimap and a blue circle on the field show the blast radius. The preview accounts for Shark Cannon’s close knockback. Moving targets can dodge and hidden heroes can intercept the shot.
 
 When the line meets a visible hero, **Hit in** shows the estimated time until contact, including any wait for a queued cast. The shot can hit a closer hero if their immunity ends while the projectile is passing them, even with **Lead moving targets** off. Read the HP value as health left after the hit. **KO** means the projected hit would defeat the hero. A protection such as Shroud can replace that result. Hou Yi also sees the expected stun duration against a surviving target. The shaded part of the health bar shows projected HP loss in the field and the inset. By default the estimate assumes the target stays in place. Aiming off the target or losing sight removes it.
