@@ -1927,7 +1927,7 @@ export class Match{
     const strike=strikeArea(u,spec),pierce=piercingSkill(u,i),sling=id===153&&i===1
     if((strike||pierce||sling)&&aim)aim=strikeFacing(u,aim)
     if(moon&&target?.hero&&!portrait&&(!aim||lockedAim)){
-      aim=tapMoon(this,target,aim||strikeFacing(u,dir(origin,target)),lockedAim,origin)??aim
+      aim=tapMoon(this,target,aim||strikeFacing(u,dir(origin,placement||target)),lockedAim,origin)??aim
     }else if(thunder&&target?.hero&&!portrait&&(!aim||lockedAim)){
       aim=tapThunder(this,target,aim||dir(origin,placement||target),lockedAim,origin)??aim
     }else if(id===153&&i===2&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)){

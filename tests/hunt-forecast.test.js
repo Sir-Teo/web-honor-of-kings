@@ -4330,3 +4330,70 @@ test('Millennium Echo removes a defeated neighboring camp from later bolt choice
   step()
   assert.equal(cue().text,'Smite now')
 })
+
+function vaultCamp(gap=5,buff='azure'){
+  const s=scene(538,1511,buff),{g,u,v}=s
+  const a=Object.assign(g.makeHero(heroes.find(h=>h.id===167),u.team,1),v.spawn,
+    {x:v.x-gap,ranks:[1,1,1]})
+  g.heroes.push(a)
+  g.units.push(a)
+  Object.assign(v,{hp:1750,aggro:v.boss?u:null,moving:false})
+  if(!v.boss)u.x=v.x-4
+  assert.ok(g.cast(a,1,{x:1,y:0}))
+  return {...s,a,dash:a.sweepDash,hits:()=>huntContacts(g,u,v,g.time+1)}
+}
+
+test('Furious Advance opens Smite through the inclusive vault tip and never spends its sweep cursor early',()=>{
+  for(const [gap,tick] of [[1,2],[3,4],[5,7],[5.9,8],[5.901,0]]){
+    const {g,v,a,step,cue,dash,hits}=vaultCamp(gap)
+    const state=()=>[dash.covered,dash.wave.end.x,a.x,a.y,v.hp,v.aggro,g.seed]
+    const before=state(),hint=cue()
+    assert.equal(hint.text,tick?'Furious Advance → Smite · '+(tick===8?'0.3':(tick/30).toFixed(2))+'s':'150 HP to Smite')
+    assert.deepEqual(hits().map(h=>[h.power,h.secondary,h.conditional]),tick?[[dash.power,true,true]]:[])
+    assert.deepEqual(state(),before)
+    step(tick?tick-1:8)
+    assert.equal(v.hp,1750)
+    if(!tick)continue
+    assert.equal(cue().text,'Furious Advance → Smite · 0.03s')
+    step()
+    assert.equal(v.hp,hint.remaining)
+    assert.equal(cue().text,'Smite now')
+    assert.deepEqual(hits(),[])
+  }
+})
+
+test('Furious Advance checks 15% HP strictly, bypasses only physical immunity and never executes a boss',()=>{
+  for(const [buff,hp,immune,execute] of [['azure',1499,true,true],['azure',1500,true,false],
+    ['azure',1500,false,false],['overlord',1499,false,false]]){
+    const {g,a,v,cue,step}=vaultCamp(3,buff)
+    Object.assign(v,{hp,max:10000,immune:immune?g.time+1:0})
+    const hint=cue()
+    assert.equal(hint.text,execute?'Furious Advance KO · 0.13s':'Smite now')
+    assert.ok(!campFinishes(g,a,v))
+    step(4)
+    assert.equal(a.double.execute,execute)
+    assert.equal(v.hp===0,execute)
+    assert.equal(v.hp===hp,immune&&!execute)
+  }
+})
+
+test('Furious Advance respects the first visible interceptor, shield and interrupted dash',()=>{
+  const {g,v,a,cue,step}=vaultCamp()
+  const blocker=g.add(1,'minion',{x:v.x-2,y:v.y},4000,0,0)
+  blocker.invulnerable=g.time+1
+  assert.equal(cue().text,'150 HP to Smite')
+  blocker.untargetableUntil=g.time+1
+  assert.equal(cue().reason,'Furious Advance → Smite')
+  for(const [unit,key,value] of [[a,'life',a.life+1],[a,'hp',0],[a,'retired',true],[a,'action','Idle'],
+    [a,'stun',g.time+.05],[v,'shroud',g.time+1]]){
+    const old=unit[key]
+    unit[key]=value
+    assert.equal(cue().text,'150 HP to Smite')
+    unit[key]=old
+  }
+  a.stun=advanceTime(g.time,1/30)
+  blocker.untargetableUntil=0
+  step(8)
+  assert.ok(a.leap)
+  assert.equal(v.hp,1750)
+})

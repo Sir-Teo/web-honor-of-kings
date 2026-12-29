@@ -2,6 +2,7 @@ import {brandPoint,projectilePoint,preDashPoint} from './kaizer.js'
 import {restedBonus} from './movement.js'
 import {combatRunner} from './ground-steering.js'
 import {pulseRoute} from './river-motion.js'
+import {physicalSpinFrames,spinRoute} from './spin-contacts.js'
 import {combatSpeed,defenseMotion} from './homing-arrival.js'
 import {inSight} from './vision.js'
 import {manualHero,reacted,dodgeClearance} from './difficulty.js'
@@ -239,19 +240,29 @@ export function arrowThreats(g,u,walk,hidden,steering){
 // and arrow flight. An earlier arrow can ground Nimbus or slow Sprint.
 export function dreadPath(g,u,at){
   const slow=g.feathers.length&&combatSpeed(u,g.time)
-  if(!(slow||u.tempestDash||u.lightningDash||u.chargeDash||u.staffDash||u.nimbus||u.halberd||u.recall))
+  const frames=physicalSpinFrames(g,u,undefined,at-g.time)
+  if(!(frames||slow||u.tempestDash||u.lightningDash||u.chargeDash||u.staffDash||u.nimbus||u.halberd||u.recall))
     return defenseMotion(g,u)
-  const path=pulseRoute(g,u)
+  let path=pulseRoute(g,u)
   const ride=u.nimbus&&!(u===manualHero(g)&&(g.input.move.x||g.input.move.y||g.input.attack))
-  if(!path.fixed&&g.feathers.length&&(ride||slow)){
+  const interruptible=!path.fixed||u.recall
+  if(interruptible&&g.feathers.length&&(u.recall||slow||frames&&u.shroud>g.time)){
     const hidden={has:e=>g.concealed(e,u.team)}
     const flights=garudaFlights(g,u,u,undefined,hidden,ride)
-    const first=exposed(u,contacts(g,u,flights,ride?{ride}:{walk:path.targetAt}))[0]
-    if(first?.at<at){
-      path.targetAt(first.at)
-      path.contact(first.at)
+    const hits=contacts(g,u,flights,ride?{ride}:{walk:path.targetAt})
+    if(frames){
+      // On ties, the claw and spin resolve before arrow flight.
+      for(const hit of hits)if(hit.at<at)frames.push({at:hit.at,arrow:hit.f})
+      if(hits.length)frames.sort((a,b)=>a.at-b.at)
+    }else{
+      const first=exposed(u,hits)[0]
+      if(first?.at<at){
+        path.targetAt(first.at)
+        path.contact(first.at)
+      }
     }
   }
+  if(frames&&interruptible)path=spinRoute(g,u,frames).route
   return path.returned(at)?()=>undefined:path.targetAt
 }
 

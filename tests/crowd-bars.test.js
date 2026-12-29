@@ -1653,6 +1653,33 @@ test('a marked Azure Golem and Resist fit beside chat or below the ally portrait
   }
 })
 
+test('Millennium Echo leaves Resist, the flight timer and Smite on separate rows',()=>{
+  for(const width of [320,740]){
+    const {self,ally,camp,draw}=fight(width)
+    const small=width===320
+    Object.assign(self,small?{x:160,y:212.59,width:69.57}:{x:370,y:110.07})
+    Object.assign(ally,small?{x:201.74,y:202.85,width:69.57}:{x:304.22,y:98.56})
+    Object.assign(ally.u,{hero:{id:537},indomitable:62,rising:61})
+    ally.casting=castTimer(ally.u,60)
+    Object.assign(camp,{x:small?215.65:361.61,y:small?203.55:99.4,left:54.17,right:54.17,above:26,below:14})
+    const hud=small?[{left:281.61,right:313.61,top:168.36,bottom:200.36}]:[]
+    // The nearby Lizard reserves the right edge for its timer as well.
+    const lizard={x:251.36,y:90.78,left:35.94,right:56.14,above:27,below:24,u:{buff:'lizard'}}
+    const units=small?[camp]:[camp,lizard]
+    const placed=draw({bars:[self,ally],hud,units})
+    const badge=placed.find(box=>box.width===74)
+    assert.ok(ally.compact&&badge)
+    const {y,k}=ally.compact
+    assert.equal(ally.casting.top,32*k)
+    assert.ok(y+ally.casting.top+timerHeight*k<=ally.bounds.bottom)
+    assert.ok(camp.bounds.bottom<badge.top)
+    for(const a of [camp.bounds,badge,ally.bounds]){
+      assert.ok(!overlaps(a,self.bounds))
+      if(!small)assert.ok(!overlaps(a,lizard.bounds))
+    }
+  }
+})
+
 test('Tremor stacks Resist between the Smite readout and the player when side slots close',()=>{
   for(const width of [320,740]){
     const {self,ally,camp,draw}=fight(width)

@@ -240,6 +240,8 @@ With **Last-hit, tower, camp and sharing hints** on, a finish or countdown can a
 
 **Hunter → Smite**, **Crimson → Smite** and **Shot → Smite** count down to the first hit expected to bring the target within finishing range. **KO** means the indicated damage could finish the monster without Smite. **Bond ends** marks a lethal opening when Primal Bond expires. Hits on the same tick resolve together before you can cast.
 
+**Furious Advance → Smite** counts down to Wukong’s first contact. Another unit can intercept him. Below 15% HP, his dash can finish a regular monster on its own. Bosses are exempt.
+
 **Echo bolt → Smite** and **Echo landing → Smite** show which part of Devara’s **Millennium Echo** should bring the monster into range. A bolt can switch targets. Wait for **Smite now** before releasing.
 
 **Thunderblaze → Smite** counts down to the part of Devara’s dash that hits the monster. The tip can reach past her landing point. If **Burst Ram** hits on the same tick, the guide names the hit that puts the monster in range.

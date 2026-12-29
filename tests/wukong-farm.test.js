@@ -176,3 +176,57 @@ test('a staff swing uses its landing box, locked target and local critical order
     assert.ok(Math.abs(m.hp-predicted)<1e-6)
   }
 })
+
+test('Furious Advance follows a walking soldier or an earlier blocker across either side of the swept strip',()=>{
+  for(const [blocker,y,dir,falls] of [[false,51.65,-1,true],[false,51.15,1,false],
+    [true,51.4,-1,false],[true,51.15,1,true]]){
+    const s=scene(),{g,u,a,m,other,minion,step,forecast}=s
+    const walker=blocker?minion(53.5,y,1200):m
+    Object.assign(walker,{y,speed:3.5})
+    Object.assign(g.add(0,'minion',{x:walker.x,y:y+dir*4},4000,0,1),{speed:0,lane:u.lane})
+    g.bot=(e,dt)=>{if(e===walker)Match.prototype.bot.call(g,e,dt)}
+    launch(s,1)
+    const dash=a.sweepDash
+    const state=()=>[dash.covered,a.x,a.y,walker.y,m.hp,walker.hp,g.seed]
+    const before=state()
+    assert.equal(forecast().hp<=0,falls)
+    assert.equal(lastHitGuide(g).unit,falls?other:m)
+    assert.equal(g.auxiliaryTarget('minion'),falls?other:m)
+    assert.equal(lanePlan(g,u,m).target,falls?other:m)
+    assert.deepEqual(state(),before)
+    step(8)
+    assert.equal(m.hp===0,falls)
+    if(blocker)assert.equal(walker.hp<1200,!falls)
+  }
+})
+
+test('a released shot removes an interception only if the soldier dies before the vault scan',()=>{
+  for(const tick of [4,5]){
+    const s=scene(),{g,u,m,minion,step,forecast}=s
+    const blocker=minion(53.5,50,36)
+    g.shots.push({u:g.bases[u.team],v:blocker,life:blocker.life,x:blocker.x-tick,y:50,speed:30,damage:100})
+    launch(s,1)
+    assert.equal(forecast().hp<=0,tick===4)
+    assert.equal(blocker.hp,36)
+    step(8)
+    assert.equal(blocker.hp,0)
+    assert.equal(m.hp===0,tick===4)
+  }
+})
+
+test('Furious Advance respects hero order when Blade Tempest clears the strip on the interception tick',()=>{
+  for(const kaizerFirst of [true,false]){
+    const s=scene(),{g,a,m,forecast,step}=s
+    const e=Object.assign(g.makeHero(hero(193),1,1),{x:54,y:50,ranks:[1,1,1],revealed:5})
+    g.heroes.splice(g.heroes.indexOf(a)+Number(!kaizerFirst),0,e)
+    g.units.push(e)
+    launch(s,1)
+    assert.ok(g.cast(e,1,{x:0,y:1}))
+    assert.equal(forecast().hp<=0,kaizerFirst)
+    assert.equal(e.y,50)
+    step(6)
+    assert.equal(!!a.leap,!kaizerFirst)
+    step()
+    assert.equal(m.hp===0,kaizerFirst)
+  }
+})

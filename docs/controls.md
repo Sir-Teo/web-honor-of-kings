@@ -107,6 +107,8 @@ Hold Ying’s **Moonslash (Q)** to check which enemies each cut will reach. **La
 
 With **Lead moving targets** on, a tap checks both cuts against the runner’s last visible steps. If the first cut launches them, Ying can usually keep her original aim. If they resist the launch, she can turn to catch them on the second cut too. A lock keeps your chosen hero as the priority. Drag to set a direction yourself, or pick a portrait to aim at that hero’s current position.
 
+When Kaizer dashes, **Moonslash** and **Starburn** check where he’ll be for each hit. A launch can stop his dash. If he resists it, he can keep moving and escape the next hit. Lu Bu can dodge a follow-up by taking off between hits.
+
 Queue **Q** during **Cloudchaser** or Starburn’s return to aim from the landing point. The damage label counts Moonslash alone. The projected health bar also includes pending Cloudchaser damage. If Shroud blocks the first cut, the guide checks whether the second can land after the brief immunity ends.
 
 Hold **Cloudchaser (E)** to see the damage and time to contact for visible enemies. The small circle marks Ying’s landing. The narrow trail can hit behind her and the wider slash reaches 5 units beyond the landing. Each enemy can be hit once, even where the two areas meet. The slash stays active for 0.2s after Ying stops. With **Lead** enabled, the guide accounts for enemies walking into or out of that area.
@@ -613,7 +615,7 @@ Once Xiao Qiao releases **Blossoming Fan** or **Honeysweet Breeze**, the white b
 
 The helmet checks each minion’s own timer for Arthur’s **Whirling Strike** and the seal left by **Might of Excalibur**. His shields follow him, while the seal stays where he landed. A hit from the shields on the same tick as your arrow can take the minion first. The helmet also checks sword swings and **Valiant Charge**. You can still aim at a specific minion to keep it selected.
 
-When an allied Wukong dashes, the helmet checks which visible unit will intercept **Furious Advance**. If an earlier hit brings a minion below 15% HP, the dash can execute it before your next shot. The helmet also accounts for **Golden Cudgel** once the ring appears and for staff swings that can hit several minions. A moving blocker or an interrupted swing can change the prediction.
+When an allied Wukong dashes, the helmet checks which visible unit will intercept **Furious Advance**. A soldier can move into the path or die before Wukong reaches it. If an earlier hit brings a minion below 15% HP, the dash can execute it before your next shot. The helmet also accounts for **Golden Cudgel** once the ring appears and for staff swings that can hit several minions. A moving blocker or an interrupted swing can change the prediction.
 
 The helmet tracks **Vortex Brand** once the blade leaves Kaizer’s hand. It follows bounces between visible units and ignores the return. Both **Blade Tempest** cuts count while they can still reach a minion. For Kaizer’s own next swing, the helmet follows marching soldiers and checks whether a blade or an earlier shot will remove a nearby minion in time for the isolation bonus. **Lead moving targets** also accounts for a visible hero’s recent steps. Blade bounces use current positions. A sudden turn or interruption can change the result.
 
@@ -1021,6 +1023,8 @@ For these throws and the opening of **Time Lapse**, the timer follows your curre
 
 The warning starts when your team sees the projectile. An enemy winding up a shot can still turn it with Flash. At point-blank range the first visible frame may already be the hit. In **Practice → Enemy cast**, try Skill 1 against Sun Bin, Daji or Consort Yu, or Skill 2 against Gao Changgong or Cai Yan. Turn on **Fix aim here** to practice moving toward the edge during the windup.
 
+Against Daji, the **Protective Shroud** countdown follows each heart in flight. Walking toward the heart brings the hit forward. Turning away buys time. If the first heart charms you, the next one can reach you sooner than it would on the run.
+
 Sun Bin’s **Time Bomb** reaches 11 units. A soldier, monster or hero can catch it. Before it hits, **Clears bomb** means Flash gets you out of its path. Once it sticks, **Bomb follows** means Flash carries the three-second fuse with you. The dashed circle shows the blast at your destination. Turn away from teammates marked **Blast**. Purify and death set it off early.
 
 If another unit carries the bomb, keep more than 3 units away. **In bomb blast** warns that the landing is too close to the carrier. **Clears blast** means the destination is outside the current circle. Watch for the carrier to move.
@@ -1041,7 +1045,7 @@ On **Nimbus Cloud**, **Entering** means your ride will cross the arrows and canc
 
 When Sprint or Divine Wind is active, the warning accounts for the speed you lose after the first damaging arrow. An ordinary shield can absorb that damage and still slow your escape. In **Practice → Enemy cast**, select Garuda’s ultimate and turn on **Use Burst** (B). Choose a [Burst delay](setup.md#enemy-cast) of 1, 3 or 5 seconds to change how many arrows scatter. **Clears arrows** checks visible shots already in flight. More can launch after you land.
 
-When Garuda starts Burst, **Fear** counts down the half-second before Dread hits. The red ring follows Garuda. **Entering** means your current path takes you inside its 5-unit radius when Fear hits. **Moving clear** means you’ll make it out in time if you keep walking. Aim Flash to check the landing. **Clears fear** means the blink will avoid a hit on your current path. Watch for the next rays after the ring disappears. Shroud can block Dread, but a volley arrow can spend it first. The warning follows your dash. An earlier arrow can also bring Nimbus down or slow a sprint enough to keep you inside the ring.
+When Garuda starts Burst, **Fear** counts down the half-second before Dread hits. The red ring follows Garuda. **Entering** means your current path takes you inside its 5-unit radius when Fear hits. **Moving clear** means you’ll make it out in time if you keep walking. Aim Flash to check the landing. **Clears fear** means the blink will avoid a hit on your current path. Watch for the next rays after the ring disappears. Shroud can block Dread, but a volley arrow can spend it first. The warning follows your dash. An earlier arrow can also bring Nimbus down or slow a sprint enough to keep you inside the ring. If Liu Shan’s **Robo Smash** stops your dash, the warning checks whether Fear will reach you there.
 
 Luban No.7’s **Suppressive Fire** fires three rounds down one fixed lane. **Strafe ×3** counts down to the next hit and shows how many rounds could still reach you. An amber arrow means you can avoid some of them. Even if the first hits, keep walking across the lane to avoid the others. Interrupting Luban cancels the remaining launches. A round already in flight keeps going. The warning follows both steps of Kaizer’s **Blade Tempest** and checks where Lu Bu lands after his jump. If the first round hits, the next two predictions use your movement speed in combat.
 

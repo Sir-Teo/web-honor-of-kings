@@ -131,7 +131,7 @@ async function check(browser,width,height,id,variant){
         game.warnings.filter(w=>w.kind==='breeze'&&w.strike?.u===ally).length}
   },n)
   const capture=async name=>{
-    const label=millennium||blaze||burstRam||tremor||magma||dian||halberd||hammer||mech||warrior||spear||punch||strike||split||globalShot||thunder||push||variant==='judgment'||variant==='beam'||variant==='volley'?variant+'-':variant==='crossing'&&(id===110||id===112)?id+'-':''
+    const label=variant.startsWith('vault')||millennium||blaze||burstRam||tremor||magma||dian||halberd||hammer||mech||warrior||spear||punch||strike||split||globalShot||thunder||push||variant==='judgment'||variant==='beam'||variant==='volley'?variant+'-':variant==='crossing'&&(id===110||id===112)?id+'-':''
     if(process.env.CAPTURE)await p.screenshot({path:'.work/farm-'+label+name+'-'+width+'.png'})
   }
   assert.equal(await p.locator('canvas[data-layer=ground]').count(),Number(webgl))
@@ -223,6 +223,17 @@ async function check(browser,width,height,id,variant){
         for(let n=0;n<10&&!fire.origin;n++)advance(1)
         if(variant==='wildfireStun')Object.assign(ally,{x:46,y:54,stun:game.time+1})
         return !!fire.origin&&!fire.seen.has(caster)&&caster.hp===38
+      }
+      if(variant==='vaultEntry'||variant==='vaultClear'){
+        const clear=variant==='vaultClear'
+        Object.assign(ally,{x:48,y:clear?47.8:47.35})
+        const walker=clear?Object.assign(game.add(1,'minion',{x:51.5,y:46.75},600,10,2),
+          {lane:2,skin:'warrior1'}):caster
+        walker.speed=3.5
+        Object.assign(game.add(0,'minion',{x:walker.x,y:walker.y-2.7},4000,0,1),
+          {lane:2,skin:'warrior1',speed:0})
+        game.bot=(e,dt)=>{if(e===walker)game.constructor.prototype.bot.call(game,e,dt)}
+        return game.cast(ally,1,{x:1,y:0})&&!!ally.sweepDash
       }
       if(variant==='echoBolt'||variant==='echoLand'){
         const landing=variant==='echoLand'
@@ -669,6 +680,7 @@ async function check(browser,width,height,id,variant){
   try{
     const screens=webgl?[[844,390,110],[896,414,537,'legacy'],[812,375,109]]:
       [[320,568,537],[390,844,110],[740,320,112],[1280,720,112],[412,915,537,'legacy'],[360,800,174],[932,430,109]]
+    const vaults=[[320,568,167,'vaultEntry'],[740,320,167,'vaultClear']]
     const echoes=[[320,568,537,'echoBolt'],[740,320,537,'echoLand']]
     const blazes=[[320,568,537,'thunderblaze'],[740,320,537,'blazeEdge']]
     const rams=[[320,568,105,'burstRam'],[740,320,105,'ramEdge']]
@@ -711,9 +723,9 @@ async function check(browser,width,height,id,variant){
     const beam=webgl?[[844,390,142,'beam']]:[[320,568,142,'beam'],[1280,720,142,'beam']]
     const volley=webgl?[[844,390,110,'volley']]:[[320,568,110,'volley'],[1280,720,110,'volley']]
     const splash=webgl?[[844,390,112,'rocket'],[896,414,169,'sunArrow']]:[[320,568,112,'rocket'],[1280,720,169,'sunArrow']]
-    const groups={MILLENNIUM:echoes,THUNDERBLAZE:blazes,BURST_RAM:rams,TREMOR:fists,MAGMA:slams,CLEAVE:cleaves,DIAN:stomps,HALBERD:halberds,HAMMER:hammers,MECH:mech,WARRIOR:armor,SPLASH:splash,VOLLEY:volley,BEAM:beam,JUDGMENT:judgment,THUNDER:thunder,PUNCH:punches,MOON:cuts,CLOUD:cloud,STAR:star,ROAR:roar,WILDFIRE:wildfire,PIERCING:piercing,DAJI:daji,OAK:oak,SLING:sling,SPLIT:split,STRIKE:strike,PULSES:pulses,BLASTS:blasts,CAI_YAN:caiYan,SUN_BIN:sunBin,ANGELA:angela,QIAO:qiao,MELEE:swings,ARTHUR:swords,WUKONG:staff,KAIZER:blades}
+    const groups={VAULT:vaults,MILLENNIUM:echoes,THUNDERBLAZE:blazes,BURST_RAM:rams,TREMOR:fists,MAGMA:slams,CLEAVE:cleaves,DIAN:stomps,HALBERD:halberds,HAMMER:hammers,MECH:mech,WARRIOR:armor,SPLASH:splash,VOLLEY:volley,BEAM:beam,JUDGMENT:judgment,THUNDER:thunder,PUNCH:punches,MOON:cuts,CLOUD:cloud,STAR:star,ROAR:roar,WILDFIRE:wildfire,PIERCING:piercing,DAJI:daji,OAK:oak,SLING:sling,SPLIT:split,STRIKE:strike,PULSES:pulses,BLASTS:blasts,CAI_YAN:caiYan,SUN_BIN:sunBin,ANGELA:angela,QIAO:qiao,MELEE:swings,ARTHUR:swords,WUKONG:staff,KAIZER:blades}
     const selected=Object.keys(groups).find(key=>process.env[key])
-    const cases=selected?groups[selected]:screens.concat(echoes,blazes,rams,fists,slams,cleaves,stomps,halberds,hammers,mech,armor,splash,volley,beam,judgment,thunder,punches,cuts,cloud,star,roar,wildfire,daji,oak,piercing,sling,split,strike,blades,staff,swords,swings,qiao,angela,sunBin,caiYan,blasts,pulses)
+    const cases=selected?groups[selected]:screens.concat(vaults,echoes,blazes,rams,fists,slams,cleaves,stomps,halberds,hammers,mech,armor,splash,volley,beam,judgment,thunder,punches,cuts,cloud,star,roar,wildfire,daji,oak,piercing,sling,split,strike,blades,staff,swords,swings,qiao,angela,sunBin,caiYan,blasts,pulses)
     for(const args of cases)await check(browser,...args)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

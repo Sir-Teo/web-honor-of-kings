@@ -15,7 +15,7 @@ import {arrowThreats,dreadPath,oakThreat,projectileImpact} from './piercing-dang
 import {defenseMotion,homingMotion} from './homing-arrival.js'
 import {strafeThreats} from './strafe-danger.js'
 import {shotContact,exposedToShot} from './shot-danger.js'
-import {impactTime} from './match-clock.js'
+import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {magicSkill} from './strikes.js'
 import {fanDefenseMotion} from './fan-motion.js'
 import {fanTrace,fanPath} from './fan-contacts.js'
@@ -25,7 +25,8 @@ import {waveContact,echoContact} from './thunder-contacts.js'
 import {judgmentImpact} from './judgment.js'
 import {barrageFlight} from './barrage-contacts.js'
 import {cinderContact,cinderFrames,inCinders} from './cinder-contacts.js'
-import {dajiContact} from './daji-contacts.js'
+import {stepHeart} from './daji-contacts.js'
+import {shroudGuardEnd} from './wukong.js'
 import {repeatRate} from './cai-yan.js'
 import {fieldDamage,fieldBlast,bombHit} from './sun-bin.js'
 import {vaultImpact} from './vault-danger.js'
@@ -48,6 +49,38 @@ export function cudgelForecast(g,h,f,groundAt,includeBlock=false){
   if(here==null)return
   const route=position(here)
   if(route&&!insidePulse(f,route))return {at:here,route,leaving:true}
+}
+
+// All released hearts home in release order on the pre-walk body.
+// The first exposed hit can ground a rider, end Sprint's bonus or
+// stop a runner with Charm. Keep each flight and the live locks intact.
+function heartThreats(g,h,shots,groundAt,hit){
+  const route=pulseRoute(g,h,groundAt)
+  let guard=h.invulnerable,shroud=h.shroud,stopped
+  for(let n=1;shots.length&&n<=horizon*tickRate;n++){
+    const at=advanceTime(g.time,n/tickRate)
+    if(h.untargetableUntil>at||route.returned(at))return
+    let point=stopped||route.targetAt(at)
+    if(!point)return
+    let keep=0
+    for(const shot of shots){
+      const state=stepHeart(shot,point,at,1/tickRate)
+      if(state==='flight')shots[keep++]=shot
+      if(state!=='hit')continue
+      const {p}=shot
+      hit(p,at-g.time,p.power,p.i,{stun:p.i===1})
+      if(guard>at)continue
+      if(shroud>at){
+        shroud=0
+        guard=shroudGuardEnd(at)
+        continue
+      }
+      route.contact(at)
+      point=stopped||route.targetAt(at)
+      if(p.i===1&&!(h.indomitable>at))stopped=point
+    }
+    shots.length=keep
+  }
 }
 
 export function echoThreat(g,h,shot,at,from,struck,groundAt){
@@ -296,6 +329,7 @@ export function skillThreats(g,h,add,groundAt){
     }
     for(const c of g.cinders)if(visible(c))pulses(c)
   }
+  let hearts
   if(g.dajiShots.length)for(const p of g.dajiShots){
     if(!visible(p))continue
     if(!p.i){
@@ -303,9 +337,9 @@ export function skillThreats(g,h,add,groundAt){
       if(at!=null)hit(p,at-t,p.power,0)
       continue
     }
-    const wait=dajiContact(t,p,h)
-    if(wait!=null)hit(p,wait,p.power,p.i,{stun:p.i===1})
+    if(p.target===h&&p.life===h.life)(hearts??=[]).push({p,i:p.i,start:p.start,x:p.x,y:p.y})
   }
+  if(hearts)heartThreats(g,h,hearts,groundAt,hit)
   if(g.notes.length)for(const p of g.notes){
     if(p.target&&p.target!==h||hidden.has(p.u))continue
     const at=projectileImpact(g,h,p,'note',groundAt)

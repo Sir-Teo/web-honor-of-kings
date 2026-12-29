@@ -113,7 +113,7 @@ export const vaultReach=advance.distance/1000
 const reach=vaultReach,lead=(advance.box.forward+advance.box.depth/2)/1000
 const side=advance.box.width/2000
 export const vaultContactReach=reach+lead
-const scan=Math.hypot(vaultContactReach,side)+1e-8
+export const vaultRadius=Math.hypot(vaultContactReach,side)+1e-8
 const approachAt=(start,t)=>Math.min(reach,(t-start)*reach/approachDuration)
 function depth(origin,v,p,from,until){
   const x=p.x-origin.x,y=p.y-origin.y,d=x*v.x+y*v.y
@@ -121,11 +121,13 @@ function depth(origin,v,p,from,until){
   return d
 }
 
-function firstContact(g,u,origin,v,from,until,visibleOnly){
+function firstContact(g,u,origin,v,from,until,visibleOnly,position){
   let victim,nearest=Infinity
-  for(const e of g.enemies(u,scan,origin)){
+  for(const e of position?g.units:g.enemies(u,vaultRadius,origin)){
     if(e.kind==='tower'||e.kind==='base'||visibleOnly&&g.concealed(e,u.team))continue
-    const d=depth(origin,v,e,from,until)
+    const p=position?.(e)??e
+    if(position&&enemyDistance(u,e,origin,vaultRadius,g.time,p)<0)continue
+    const d=depth(origin,v,p,from,until)
     if(d<nearest){nearest=d;victim=e}
   }
   if(victim)return {victim,distance:Math.max(from,nearest-lead)}
@@ -148,7 +150,7 @@ export function advanceFrames(g,u,h,d,{start:t=g.time,viewer=h,leadAim=false}={}
   const ticks=Math.ceil((start+approachDuration-t)*tickRate-1e-8)
   const end=advanceTime(t,ticks/tickRate)
   const wait=Math.round((t-g.time)*tickRate)
-  const range=scan+(leadAim?maxStrideSpeed*(wait+ticks-1)/tickRate:0)
+  const range=vaultRadius+(leadAim?maxStrideSpeed*(wait+ticks-1)/tickRate:0)
   for(let n=1;n<=ticks;n++){
     const at=advanceTime(t,n/tickRate)
     if(h&&u.stun>at)break
@@ -216,6 +218,17 @@ export const advanceExecutes=(victim,hp=victim.hp)=>
 export function advanceHit(victim,rank,power){
   const pure=advanceExecutes(victim)
   return {pure,power:pure?victim.hp:power*(victim.boss?1.25+.05*rank:1)}
+}
+
+// Forecasting passes a private sweep cursor and visible bodies. The live
+// vault advances the same cursor even on scans that find no target.
+export function advanceCollision(g,u,dash,position){
+  const {p,start}=dash.wave
+  if(g.time<start)return
+  const until=approachAt(start,g.time)
+  const collision=firstContact(g,u,p,dash.dir,dash.covered,until+lead,false,position)
+  dash.covered=until
+  if(collision)return {victim:collision.victim,distance:collision.distance,point:dashLanding(p,dash.dir,collision.distance)}
 }
 
 // Keep a legal position at every interruption point, even over a wall.
@@ -310,6 +323,7 @@ export function castWukong(g,u,i,v,hit){
   sweep.kind='advance'
   sweep.covered=0
   sweep.power=vaultStrike(rank,extra)
+  sweep.rank=rank
   // A rendered subframe can reach an enemy before the simulation step.
   // Stop at visible contact without applying a hit or giving away a hidden unit.
   sweep.preview=(dash,time)=>{
@@ -319,13 +333,9 @@ export function castWukong(g,u,i,v,hit){
     return dashLanding(wave.p,dash.dir,next?.distance??until)
   }
   sweep.intercept=(game,hero,dash)=>{
-    if(game.time<wave.start)return false
-    const until=approachAt(wave.start,game.time)
-    const collision=firstContact(game,hero,wave.p,dash.dir,dash.covered,until+lead,false)
-    dash.covered=until
+    const collision=advanceCollision(game,hero,dash)
     if(!collision)return false
-    const {victim,distance}=collision
-    const contact=dashLanding(wave.p,dash.dir,distance)
+    const {victim,distance,point:contact}=collision
     const start=wave.start+approachDuration*distance/reach
     Object.assign(hero,contact)
     Object.assign(wave.end,contact)

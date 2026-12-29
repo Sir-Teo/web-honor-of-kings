@@ -1,8 +1,9 @@
 const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
-async function check(browser,width,height,gao=false){
-  const skill=gao?'.spell.s2':'.spell.s0',tagPrefix=gao?'gao':'ram'
+async function check(browser,width,height,tagPrefix){
+  const gao=tagPrefix==='gao',moon=tagPrefix==='moon'
+  const skill=gao?'.spell.s2':'.spell.s0'
   const page=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:'reduce'})
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
@@ -34,7 +35,7 @@ async function check(browser,width,height,gao=false){
         g.time=20
         g.wave=Infinity
         g.bot=g.defend=()=>{}
-        Object.assign(p,{x:46,y:50,level:4,ranks:[1,1,1],silence:20.1})
+        Object.assign(p,{x:46,y:50,level:4,ranks:[1,1,1],silence:${moon?20.2:20.1}})
         window.foe=Object.assign(g.heroes[5],{x:${gao?52:51},y:50,ranks:[1,1,1],revealed:50,hp:5000,max:5000})
         if(!g.cast(foe,1,{x:0,y:1}))throw Error('Tempest did not start')
       }`)
@@ -42,7 +43,7 @@ async function check(browser,width,height,gao=false){
   })
   await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
   await page.tap('#play')
-  await page.tap(`.roster button:has-text("${gao?'Gao':'Lian Po'}")`)
+  await page.tap(`.roster button:has-text("${gao?'Gao':moon?'Ying':'Lian Po'}")`)
   await page.tap('.confirm button')
   await page.waitForFunction(()=>!!window.step)
   await page.waitForFunction(()=>{
@@ -58,12 +59,12 @@ async function check(browser,width,height,gao=false){
       step(n)
       const hit=guide.contacts.get(foe)
       return {hint:guide.hint,label:hit?.label,position:hit?.position,remaining:hit?.remaining,
-        at:hit?.at,time:game.time,queued:!!game.input.bufferedSkill,
+        first:hit?.events?.[0].hp,next:hit?.events?.[1]?.hit.at,at:hit?.at,time:game.time,queued:!!game.input.bufferedSkill,
         aria:document.querySelector(skill).getAttribute('aria-description')}
     },[skill,n])
     if(process.env.CAPTURE)await page.screenshot({path:'.work/'+tagPrefix+'-tempest-'+tag+'-'+width+'.png'})
     for(const part of result.hint.split(' · '))assert.ok(result.aria.includes(part),JSON.stringify(result))
-    if(result.label)assert.ok(result.aria.includes(result.label))
+    if(result.label)assert.ok(result.aria.includes(moon?result.label.split(' · ').at(-1):result.label))
     return result
   }
   await send('touchStart',press)
@@ -114,7 +115,20 @@ async function check(browser,width,height,gao=false){
     return {before,after:foe.hp,y:foe.y,launch:foe.launchedUntil>game.time}
   },Math.round((hit.at-live.time)*30))
   assert.equal(landed.before,5000)
-  assert.equal(landed.after,hit.remaining)
+  assert.equal(landed.after,moon?hit.first:hit.remaining)
+  if(moon){
+    assert.match(hit.hint,/2 hits/)
+    const second=await page.evaluate(n=>{
+      while(n>5){step(5);n-=5}
+      step(n-1)
+      const before=foe.hp
+      step(1)
+      return {before,hp:foe.hp,y:foe.y}
+    },Math.round((hit.next-hit.at)*30))
+    assert.equal(second.before,hit.first)
+    assert.equal(second.hp,hit.remaining)
+    assert.equal(second.y,hit.position.y)
+  }
   assert.equal(landed.y,hit.position.y)
   assert.equal(landed.launch,!gao)
   assert.deepEqual(errors,[])
@@ -125,9 +139,9 @@ async function check(browser,width,height,gao=false){
 ;(async()=>{
   const browser=await launchChrome({canvas:true})
   try{
-    for(const gao of [true,false]){
-      await check(browser,320,568,gao)
-      await check(browser,844,390,gao)
+    for(const tag of ['gao','ram','moon']){
+      await check(browser,320,568,tag)
+      await check(browser,844,390,tag)
     }
   }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1})

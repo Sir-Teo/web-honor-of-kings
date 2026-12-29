@@ -142,6 +142,14 @@ export function spinExposure(h,frames,point=h,route){
   let guard=0,contact,first,standing=0,blocked=false,spent
   for(const f of frames){
     const {at,cudgel}=f
+    // Only Dread interleaves confirmed arrow arrivals. The first
+    // exposure can ground Nimbus or slow Sprint before a later claw.
+    if(f.arrow){
+      if(guard>at||h.invulnerable>at||route.returned(at)||!route.targetAt(at))continue
+      if(!guard&&h.shroud>at&&f.arrow.kind!=='feather')guard=shroudGuardEnd(at)
+      else route.contact(at)
+      continue
+    }
     if(cudgel){
       if(guard||spent?.has(cudgel))continue
     }else if(h.invulnerable>at||h.untargetableUntil>at||guard>at&&!route?.includeGuarded)continue
@@ -205,7 +213,7 @@ export function spinRoute(g,h,frames,groundAt,includeGuarded=false){
       rate=f.slow
     }
   }
-  return spinExposure(h,frames,h,route)
+  return {...spinExposure(h,frames,h,route),route}
 }
 
 // The outer blast can reach someone who never touches the burn ring.

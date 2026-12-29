@@ -394,6 +394,84 @@ test('Dread catches committed dash entries and clears the reverse heading before
   }
 })
 
+test('a claw can stop a dash or a held walk inside Dread before the ring resolves',()=>{
+  for(const movement of ['Tempest','Thunderblaze','walk','immune','hidden','indomitable']){
+    const thunder=movement==='Thunderblaze',walk=movement==='walk'
+    const {g,u,a,step}=setup(5,0,east,thunder?537:193)
+    const mech=g.makeHero(hero(114),a.team,1)
+    Object.assign(mech,{x:51,y:51,ranks:[1,1,1],revealed:30})
+    g.heroes.push(mech)
+    g.units.push(mech)
+    Object.assign(a,{x:51,y:50})
+    Object.assign(u,{x:51,y:walk?53.7:52.25})
+    assert.ok(g.cast(a,2,east))
+    const south={x:0,y:1}
+    step(thunder?23:30)
+    assert.ok(g.cast(mech,1,south))
+    if(thunder)step(7)
+    assert.ok(g.cast(a,2))
+    if(walk)g.input.move=south
+    else assert.ok(g.cast(u,thunder?0:1,south))
+    if(movement==='hidden')Object.assign(mech,{hiddenUntil:10,revealed:0})
+    if(movement==='immune'||movement==='indomitable')u[movement]=1.36
+    const stopped=walk||thunder||movement==='Tempest'
+    const warning=groundWarning(g)
+    assert.equal(blastLabel(u,warning,false),stopped?'Fear':'Fear · Moving clear',movement)
+    assert.equal(incomingHits(g,u)?.find(h=>h.u===a&&h.stun)?.at,stopped?1.5:undefined)
+    assert.equal(spellLanding(g,{x:51,y:59})?.label,stopped?'Clears fear':undefined)
+    assert.ok(!u.stun&&!u.dread)
+    step(14)
+    if(stopped)assert.equal(warning.route.y,u.y)
+    step()
+    assert.equal(!!u.dread,stopped||movement==='hidden')
+  }
+})
+
+test('a claw landing on the return tick interrupts Recall before Dread',()=>{
+  for(const recall of [1.2,1.3,1.4]){
+    const {g,u,a,step}=setup(5,0,east)
+    Object.assign(a,{x:51,y:50})
+    Object.assign(u,{x:51,y:54})
+    const mech=g.makeHero(hero(114),a.team,1)
+    Object.assign(mech,{x:51,y:51,ranks:[1,1,1],revealed:30})
+    g.heroes.push(mech)
+    g.units.push(mech)
+    assert.ok(g.cast(a,2,east))
+    step(30)
+    assert.ok(g.cast(mech,1,{x:0,y:1})&&g.cast(a,2))
+    u.recall=recall
+    const caught=recall>=1.3
+    assert.equal(!!groundWarning(g),caught)
+    assert.equal(!!incomingHits(g,u)?.some(h=>h.u===a&&h.stun),caught)
+    assert.equal(u.recall,recall)
+    step(15)
+    assert.equal(!!u.dread,caught)
+  }
+})
+
+test('an arrow spent on Shroud can still protect the walk one tick before the claw',()=>{
+  for(const early of [true,false]){
+    const {g,u,a,step}=scene(4,1.2)
+    const mech=g.makeHero(hero(114),a.team,1)
+    Object.assign(mech,{x:50,y:48,ranks:[1,1,1],revealed:30})
+    g.heroes.push(mech)
+    g.units.push(mech)
+    step(early?29:30)
+    assert.ok(g.cast(mech,1,{x:0,y:1}))
+    if(early)step()
+    assert.ok(g.cast(u,0)&&g.cast(a,2))
+    g.input.move={x:0,y:-1}
+    const warning=groundWarning(g)
+    assert.equal(warning.at,1.5)
+    assert.ok(u.shroud)
+    step(14)
+    assert.equal(!!u.stun,!early)
+    assert.equal(warning.route.y,u.y)
+    step()
+    assert.equal(u.dread,3.5)
+  }
+})
+
 test('only an earlier unblocked arrow can ground a rider inside Dread',()=>{
   for(const aim of ['wide','direct','protected']){
     const {g,u,a,step}=setup(5,0,east)

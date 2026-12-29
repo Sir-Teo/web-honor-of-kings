@@ -7,14 +7,13 @@ import {strikeReach} from './lane-strike.js'
 import {slingBurst} from './contact-control.js'
 import {frozenBonus} from './common.js'
 import {stridePositions} from './stride.js'
-import {flightPositions,staffWindup,advanceExecutes,advanceFrames} from './wukong.js'
+import {flightPositions,staffWindup,advanceExecutes} from './wukong.js'
 import {whirlContacts} from './whirl-contacts.js'
 import {activeField,cudgelContact,nextScan,scanEnd} from './pulse-fields.js'
 import {piercing} from './attack-contacts.js'
 import {hasWeaponEffects} from './weapons.js'
 import {attackHits} from './counter-contacts.js'
 import {lanePunch,laneSwing} from './lane-swings.js'
-import {dashContact} from './dash-contacts.js'
 import {cleaveTime} from './dian-motion.js'
 import {pendingBlades,bladeContacts} from './kaizer-farm.js'
 import {isolatedMultiplier} from './kaizer.js'
@@ -100,7 +99,7 @@ export function laneContacts(g,u,m,d,t=g.time){
 
 // Match.tick resolves each list in this order. Older shots win ties.
 const motion=0,mech=.5,hammer=.75,halberd=.875,queue=1,fan=2,wave=3,judgment=4,feather=5,fire=6,daji=7,note=8,timeShot=9,strafe=10,rocket=11,ordnance=12,oak=13,sunArrow=14,homing=15
-const spellOrder={star:-2,sling:-1,strike:motion,ram:motion,blaze:motion,mech,hammer,halberd,tail:queue,split:queue,echo:queue,wind:queue,fuse:queue,sun:queue,pulse:queue,beam:queue,fan,wave,judgment,feather,volley:feather,burst:feather,fire,daji,note,timeShot,strafe,rocket,ordnance,oak,sunArrow,homing,cleave:homing+1}
+const spellOrder={star:-2,sling:-1,strike:motion,ram:motion,advance:motion,blaze:motion,mech,hammer,halberd,tail:queue,split:queue,echo:queue,wind:queue,fuse:queue,sun:queue,pulse:queue,beam:queue,fan,wave,judgment,feather,volley:feather,burst:feather,fire,daji,note,timeShot,strafe,rocket,ordnance,oak,sunArrow,homing,cleave:homing+1}
 function phase(u,contacts){
   if(!contacts.early)return homing
   switch(u.hero.id){
@@ -196,7 +195,7 @@ function project(g,u,m,at,shots,delay,windup=g,hits){
 }
 
 const trackedSwing=s=>s.meleeAt!=null&&s.u.hero!=null
-const movingCast=(a,team)=>a.team===team&&(a.whirls||a.thunderWindup?.melee||a.tempestDash?.shot||a.sweepDash?.kind==='advance')
+const movingCast=(a,team)=>a.team===team&&(a.whirls||a.thunderWindup?.melee||a.tempestDash?.shot)
 const releasedField=(f,team)=>(f.kind==='cudgel'&&f.center||f.kind==='seal')&&f.u.team===team&&activeField(f)
 
 // A moving target can shift an otherwise uncontested shot across a
@@ -259,7 +258,7 @@ export function laneForecast(g,u,m,d,start=0,previews,lead){
     // Dashes and punches resolve in hero order, as do the Mechs.
     // A slam precedes the same hero's spin pulse on a tied tick.
     const own=phase(u,contacts)
-    const samePass=order===own&&(order===mech||order===motion&&(a.lightningDash||a.sweepDash&&a.hero?.id===105))
+    const samePass=order===own&&(order===mech||order===motion&&(a.lightningDash||a.sweepDash&&(a.hero?.id===105||a.hero?.id===167)))
     const laterHero=samePass&&g.heroes.indexOf(a)>=g.heroes.indexOf(u)
     const tick=n+Number(order>own||laterHero)-start
     if(tick>contacts.at.at(-1)+(start?0:waitTicks))return
@@ -353,13 +352,6 @@ export function laneForecast(g,u,m,d,start=0,previews,lead){
         }
         continue
       }
-      // The first visible interception ends Wukong’s dash, even against a protected body.
-      const dash=a.sweepDash
-      if(dash.life!==a.life||dash.action!==a.action)continue
-      const frames=advanceFrames(g,a,m,dash,{viewer:a})
-      const frame=dashContact({source:dash,frames},m)
-      if(frame&&!(m.shroud>frame.at))
-        record(a,frame.n,motion,dash.power,{advance:true,secondary:true,point:frame.point})
     }
     for(const f of g.pulseFields){
       if(!releasedField(f,u.team)||g.concealed(m,u.team))continue

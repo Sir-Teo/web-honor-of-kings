@@ -9,6 +9,8 @@ import {intimidateForecast} from '../web/intimidate-forecast.js'
 import {rescueTeam} from '../web/bot-common.js'
 import {disable} from '../web/rewards.js'
 import {tickRate} from '../web/match-clock.js'
+import {rideNimbus} from '../web/wukong.js'
+import {shroudThreat} from '../web/defensive-skills.js'
 
 const hero=id=>heroes.find(h=>h.id===id)
 function scene(id,slot,{target=166,distance=7,offset=0}={}){
@@ -372,6 +374,98 @@ test('a committed heart cannot warn on another life and unreleased hearts do not
   assert.ok(pair.damage>first.damage&&pair.damage<2*first.damage)
   assert.equal(g.dajiShots[0].struck.size,0)
   assert.ok(!h.stacksMagic)
+})
+
+function heartScene(slot,id=167,d=7){
+  const g=new Match(hero(id),{autoAttack:false,arcana:{}},null,heroes,null,'Standard',null,hero(109))
+  const [h,a]=g.heroes
+  Object.assign(h,{x:51,y:53,revealed:20,nextShop:100,hp:15000,max:15000})
+  Object.assign(a,{x:51,y:53-d,revealed:20,nextShop:100})
+  g.wave=Infinity
+  g.defend=g.bot=()=>{}
+  const step=(n=1)=>{while(n-->0)g.tick(1/tickRate)}
+  assert.ok(g.cast(a,slot,{x:0,y:1,distance:d}))
+  step(slot===1?8:15)
+  const arrivals=()=>incomingHits(g,h)?.map(hit=>Math.round(hit.at*tickRate))??[]
+  return {g,h,a,step,arrivals}
+}
+
+test('a visible Charm updates Shroud on reversal and can still be blocked on the last tick',()=>{
+  for(const [sign,tick] of [[-1,19],[1,28]]){
+    const {g,h,a,step,arrivals}=heartScene(1)
+    const prompt=()=>shroudThreat(g,h)?.at
+    assert.equal(prompt(),22/30)
+    g.input.move={x:0,y:-sign}
+    assert.equal(prompt(),(sign===1?19:28)/30)
+    g.input.move={x:0,y:sign}
+    assert.equal(prompt(),tick/30)
+    a.hiddenUntil=9
+    a.revealed=0
+    assert.ok(!prompt()&&!arrivals().length)
+    a.revealed=20
+    step(tick-9)
+    assert.ok(!h.stun&&!h.taken)
+    assert.equal(prompt(),tick/30)
+    assert.ok(g.cast(h,0))
+    step()
+    assert.ok(!h.shroud&&h.shield&&!h.stun&&!h.taken)
+  }
+})
+
+test('committed hearts follow the pre-walk body, dash or interrupted Nimbus without moving the live flights',()=>{
+  for(const [id,sign,ticks] of [
+    [167,-1,[18,20,23,25,27]],[167,1,[19,24,28,33,37]],
+    [193,-1,[18,20,21,22,24]],[193,1,[18,28,34,37,40]],
+    [537,-1,[17,18,19,20,22]],[537,1,[27,30,33,36,39]],
+    ['ride',-1,[17,19,22,25,28]],['ride',1,[]]
+  ]){
+    const {g,h,step,arrivals}=heartScene(2,id==='ride'?167:id)
+    const dir={x:0,y:sign,distance:4}
+    if(id===167)g.input.move=dir
+    else if(id==='ride'){
+      h.spawn={x:51,y:sign===-1?20:80}
+      h.recall=6
+      assert.ok(rideNimbus(h,g.time-.65))
+    }else assert.ok(g.cast(h,id===193?1:0,dir))
+    const state=()=>[h.hp,h.shield,h.x,h.y,h.recall,h.nimbus?.safe.y,h.stacksMagic,g.seed,
+      g.dajiShots.map(p=>[p.x,p.y,p.struck.size])]
+    const before=state(),damage=incomingFire(g,h).damage
+    assert.deepEqual(arrivals(),ticks)
+    assert.deepEqual(state(),before)
+    const actual=[],start=h.taken-h.shield
+    for(let n=16;n<=42;n++){
+      const prev=h.taken-h.shield
+      step()
+      if(h.taken-h.shield>prev)actual.push(n)
+    }
+    assert.deepEqual(actual,ticks)
+    close(h.taken-h.shield-start,damage)
+  }
+})
+
+test('a Charm stops a runner before the following hearts unless protected',()=>{
+  for(const guard of [null,'shroud','indomitable']){
+    const {g,h,a,step,arrivals}=heartScene(1,167,7.9)
+    step(3)
+    assert.ok(g.cast(a,2))
+    step(6)
+    if(guard)h[guard]=3
+    g.input.move={x:0,y:1}
+    const expected=guard?[27,38,43]:[27,35,38]
+    assert.deepEqual(arrivals(),expected)
+    // Trace only the two hearts already locked behind the Charm.
+    const landed=[]
+    for(const p of g.dajiShots){
+      const impact=p.impact
+      p.impact=e=>{
+        if(e===h)landed.push(Math.round(g.time*tickRate))
+        impact(e)
+      }
+    }
+    step(27)
+    assert.deepEqual(landed,expected)
+    assert.equal(h.stun>g.time,!guard)
+  }
 })
 
 test('Sun Bin warnings return at the forecast boundary for attached bombs and delayed field blasts',()=>{

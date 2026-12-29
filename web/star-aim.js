@@ -2,6 +2,7 @@ import {starRoute,starScans,starLaunch,starburn} from './starburn.js'
 import {starShape} from './ying-timing.js'
 import {activeCloud,cloudHit,slowPath,followStride} from './cloud-aim.js'
 import {starDamage,cloudFrames} from './ying.js'
+import {spearMotion,markSpear,spearCaption,starRecovery} from './ying-contacts.js'
 import {skillDamage} from './skill-damage.js'
 import {skillDelay} from './skill-buffer.js'
 import {queuedHeading,yingOrigin} from './dash.js'
@@ -37,9 +38,9 @@ function starPlan(g){
 
 // Launch suspends walking. A returning pass starts a new launch, so
 // discount only walks that would have happened before the next scan.
-function predict(g,v,points,track,segments,star,dash,cloud){
+function predict(g,motion,v,points,track,segments,star,dash,cloud){
   const hits=[],guard=v.teleportGuards||g.practice?.guard.has(v)
-  let events,pace,paused=0,until=-Infinity,last=1
+  let events,health,pace,paused=0,until=-Infinity,last=1
   if(track&&v.featherSlow>g.time){
     pace={speed:track.speed/(1-v.featherRate),rate:v.featherRate,end:v.featherSlow}
     followStride(points,track,1,advanceTime(g.time,1/tickRate),pace)
@@ -48,7 +49,8 @@ function predict(g,v,points,track,segments,star,dash,cloud){
   // defenses and apply its slow before checking the two passes.
   if(cloud&&!dash.seen.has(v))for(const area of cloud){
     const frame={n:area.n,at:area.at,p:area.point,area}
-    const hit=cloudHit(g.player,v,frame,points?.[area.n]??v,dash)
+    const p=motion?motion.sample(area.at):points?.[area.n]??v
+    const hit=p&&cloudHit(g.player,v,frame,p,dash)
     if(!hit)continue
     if(guard)hit.power=0
     hits.push(hit)
@@ -61,21 +63,24 @@ function predict(g,v,points,track,segments,star,dash,cloud){
   for(const {frames,stun,seen,name} of segments){
     if(seen?.has(v))continue
     for(const f of frames){
-      if(v.untargetableUntil>f.at)continue
+      if(!motion&&v.untargetableUntil>f.at)continue
       while(!track&&points&&last<f.n){
         if(advanceTime(g.time,last/tickRate)<until)paused++
         last++
       }
-      const point=points?.[f.n-paused]??v
-      if(!coversStrike(f,f.origin,f.v,point))continue
+      const point=motion?motion.sample(f.at,f,f.origin,f.v,true):points?.[f.n-paused]??v
+      if(!point||v.untargetableUntil>f.at||!coversStrike(f,f.origin,f.v,point))continue
       const power=guard?0:stun?star.main:star.main/2
       const hit={at:f.at,u:g.player,power,slot:2,spell:true,stun,attackPoint:f.point,point,name}
       hits.push(hit)
-      events=v.hero?projectSequence(g,v,hits):farmHits(g,v,hits)
+      const recovery=starRecovery(g,v,star,hits)
+      health=recovery?.health
+      events=recovery?.events??(v.hero?projectSequence(g,v,hits):farmHits(g,v,hits))
       const event=events.at(-1)
       if(!event||event.blocked==='Recall')break
       if(stun&&!event.blocked&&!event.controlImmune&&!event.cleansed&&!(v.indomitable>f.at)&&event.hp>0){
         hit.launch=true
+        if(v.tempestDash)motion.stopped=point
         until=advanceTime(f.at,starLaunch*controlDuration(v,f.at))
         if(track)followStride(points,track,f.n,f.at,pace,until)
       }
@@ -85,6 +90,7 @@ function predict(g,v,points,track,segments,star,dash,cloud){
   }
   const result=skillDamage(g,v,events,2,guard)
   if(!result)return
+  if(health!=null&&result.remaining)result.remaining=health
   const {name,launch}=result.events[0].hit
   const label=(result.count>1?'×'+result.count+' · ':'')+result.outcome
   return {...result,target:v,name,label,launch,color:!result.remaining?'#ffab98':launch?'#ffda72':'#9ffff7'}
@@ -96,15 +102,18 @@ export function starGuide(g,hidden){
   const {star}=plan,segments=[]
   starScans(g.time,star,(frames,name,stun,seen)=>segments.push({frames,name,stun,seen}))
   if(!segments.length)return
-  const ticks=segments.at(-1).frames.at(-1).n,contacts=new Map(),trails=[]
+  const ticks=segments.at(-1).frames.at(-1).n,view={contacts:new Map(),trails:[],dodges:[],misses:[]}
+  const {contacts,trails}=view
   const dash=activeCloud(g.player),cloud=dash&&cloudFrames(g.time,dash,g.player.stun)
   const reach=Math.hypot(starburn.pass.hi,starburn.pass.width)
   for(const {v,track,points} of sweepTargets(g,hidden,star.origin,reach,ticks)){
-    const b=predict(g,v,points,track,segments,star,dash,cloud)
+    const motion=spearMotion(g,v)
+    const b=predict(g,motion,v,points,track,segments,star,dash,cloud)
     if(b)contacts.set(v,b)
-    if(track&&b)trails.push({target:v,p:b.point,inside:true})
+    if(motion)markSpear(view,v,b,motion)
+    else if(track&&b)trails.push({target:v,p:b.point,inside:true})
   }
-  if(!contacts.size&&!plan.held&&!plan.queued)return
+  if(!contacts.size&&!view.dodges.length&&!view.misses.length&&!plan.held&&!plan.queued)return
   const all=[...contacts.values()].sort((a,b)=>a.at-b.at)
   const heroes=all.filter(b=>b.target.hero)
   const focus=contacts.get(plan.target)??heroes[0]??all[0]
@@ -118,5 +127,5 @@ export function starGuide(g,hidden){
     }
   }
   const details=(heroes.length?heroes:all.slice(0,1)).map(b=>(b.target.hero?.name??(b.target.kind==='minion'?'Minion':'Monster'))+' · '+b.label)
-  return {plan,contacts,trails,hint,description:[hint,...details].join(' · ')}
+  return spearCaption({...view,plan,hint,description:[hint,...details].join(' · ')})
 }

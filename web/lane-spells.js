@@ -41,7 +41,7 @@ import {copyFan} from './qiao-forecast.js'
 import {vanguardSpeed} from './waves.js'
 import {flightSpeed} from './shadow.js'
 import {minionSpellDamage} from './strikes.js'
-import {shroudGuardEnd} from './wukong.js'
+import {advanceExecutes,shroudGuardEnd} from './wukong.js'
 import {dist} from './kits.js'
 
 const releasedFan=(a,team)=>a.team===team&&a.hp&&!a.retired&&a.fan?.x!=null
@@ -123,11 +123,11 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   const orbs=judgmentZones(g,team,include)
   const notes=noteZones(g,team,seconds,include)
   const plan=timeZones(g,team,seconds,travel,include)
-  const motionNeeded=echo||dian||halberd||stars?.waves||notes.length||plan||daggers.length||bolts.length||fans.length
+  const motionNeeded=tremor?.vault||echo||dian||halberd||stars?.waves||notes.length||plan||daggers.length||bolts.length||fans.length
   const visible=g.units.filter(e=>{
     if(!e.hp||e.team===team||e.retired||e.returning||e.kind==='base'||e.kind==='tower')return false
     const reach=travel(e)
-    return (due(e)||(lightning||motionNeeded)&&e.halberd||motionNeeded&&e.tempestDash||
+    return (due(e)||(lightning||motionNeeded)&&e.halberd||motionNeeded&&e.tempestDash||tremor?.vault&&e.nimbus||
       zones.some(z=>dist(e,z.center)<=z.radius+reach+1e-8)||
       winds.some(w=>dist(e,w)<=w.radius+reach+1e-8)||
       fans.some(a=>dist(e,a.fan)<=reach+fanSpeed*seconds+Math.hypot(fanFront,a.fan.width)+1e-8))&&
@@ -149,10 +149,10 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     return units.filter(e=>enemyDistance(a,e,p,r,this.time)>=0)
   }}
   let tick
-  function hit(a,b,power,kind,{stun=0,burn=0,point=a,magic=true,pure=false,basic=false,secondary=false,burst=false,freeze=false,mark,spell,seq,rocketRank,landing,wildfire,roll}={}){
+  function hit(a,b,power,kind,{advance=false,stun=0,burn=0,point=a,magic=true,pure=false,basic=false,secondary=false,burst=false,freeze=false,mark,spell,seq,rocketRank,landing,wildfire,roll}={}){
     const at=frame.time,m=b.original
     if(b.invulnerable>at)return false
-    if(!burst&&!basic&&!secondary&&b.shroud>at){
+    if(!burst&&!basic&&(!secondary||advance)&&b.shroud>at){
       b.shroud=0
       b.invulnerable=shroudGuardEnd(at)
       return false
@@ -165,21 +165,22 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     if(kind==='halberd'&&!power)return true
     // Physical immunity prevents grenade damage but leaves the slow.
     const immune=!magic&&!pure&&b.immune>at
-    if(immune&&rocketRank==null)return true
+    if(immune&&rocketRank==null&&!advance)return true
     if(m.hero&&(spell||!magic&&!burst&&(kind==='sling'||kind==='oak')))clock?.carrierHit(a,b,power,kind,spell)
     // A camp can intercept a bolt, but only soldiers need a Last Hit bar.
     if(soldier||echo&&m.buff&&!m.teleportGuards&&!g.practice?.guard.has(m)){
       if(burn)power+=addBurning(b,at,burn)
       const bonus=frozenBonus(a,b,at)
       const missing=b.max-b.hp
-      if(!immune)b.hp=Math.max(0,b.hp-(pure?power:minionSpellDamage(g,a,b,power,at,magic,b.hp,point,bonus)))
+      if(advance&&advanceExecutes(b))b.hp=0
+      else if(!immune)b.hp=Math.max(0,b.hp-(pure?power:minionSpellDamage(g,a,b,power,at,magic,b.hp,point,bonus)))
       if(rocketRank!=null&&missing>0&&b.hp)
         b.hp=Math.max(0,b.hp-minionSpellDamage(g,a,b,rocketBonus(rocketRank,missing),at,true,b.hp,point,bonus))
       if(spell&&b.hp)captivate(b,at,spell.reduction)
       if(freeze)freezePrison(frame,b)
       if(soldier){
         if(!contacts.has(m))contacts.set(m,[])
-        contacts.get(m).push({a,tick,kind,power,point,magic,pure,secondary,mark,spell,seq,rocketRank,landing,wildfire,roll,freezeEnd:freeze?b.frozen:undefined})
+        contacts.get(m).push({a,tick,kind,power,point,magic,pure,secondary,advance,mark,spell,seq,rocketRank,landing,wildfire,roll,freezeEnd:freeze?b.frozen:undefined})
       }
       if(!b.hp)clock?.explode(b,kind)
     }
@@ -228,7 +229,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   const clock=plan&&timeFlight(g,plan,frame,bodies,hit,schedule)
   // Sling scans before all Tempest steps. Keep the previous pose until
   // this frame's dagger has crossed, then advance for fuses, Soul Impact and Oak Bolt.
-  const motion=clock||(echo||dian||halberd||stars?.waves||daggers.length||bolts.length||fans.length?projectileMotion(g,frame,bodies):null)
+  const motion=clock||(tremor?.vault||echo||dian||halberd||stars?.waves||daggers.length||bolts.length||fans.length?projectileMotion(g,frame,bodies):null)
   const chain=notes.length?noteFlight(g,notes,bodies,frame,hit):null
   const fields=winds.map(w=>({w,seen:visits(w.struck),last:impactTime(g.time,w.lastScan-g.time)}))
   const lastField=Math.max(echo?.last??0,tremor?.last??0,magma?.last??0,dian?.last??0,halberd?.last??0,hammer?.last??0,mech?.last??0,warrior?.last??0,stars?.last??0,gao?.last??0,splashes.at(-1)?.at??0,blessing?.at??0,...marked.map(b=>b.dagger.until),pulses?.last??0,blasts?.last??0,...fields.map(f=>f.last))
@@ -259,8 +260,9 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     if(frame.daggers.length)advanceDaggers(frame,1/tickRate)
     gao?.advance(frame,hit,bodies,tick)
     motion?.move()
-    tremor?.sweep(frame,({u,point,power,launch,magic=false},b)=>
-      b.kind==='minion'&&hit(u,b,power,magic?'blaze':'ram',{point,magic,stun:launch}))
+    tremor?.sweep(frame,({u,point,power,launch,magic=false,advance},b)=>
+      b.kind==='minion'&&hit(u,b,power,advance?'advance':magic?'blaze':'ram',
+        {point,magic,stun:launch,advance:!!advance,secondary:!!advance}),units)
     mech?.advance(frame,({u,cast,point,stun},b,roll)=>{
       if(b.kind==='minion')hit(u,b,cast.damage,'mech',{magic:false,point,stun,roll})
     })

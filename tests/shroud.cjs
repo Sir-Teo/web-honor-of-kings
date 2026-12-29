@@ -1,5 +1,6 @@
 const assert=require('node:assert/strict')
 const launch=require('./launch-browser.cjs')
+const skillGesture=require('./skill-gesture.cjs')
 
 async function run(){
   const browser=await launch()
@@ -50,6 +51,21 @@ async function run(){
       const name=id===109?'Strike a Pose':'Frigid Prison'
       const wait=await button.getAttribute('data-block')
       assert.ok((await button.getAttribute('aria-description')).includes('Block '+name+' in '+wait))
+      if(hasTouch&&id===109){
+        const stick=await skillGesture(p,p.locator('#stick'),true)
+        const blockIn=seconds=>p.waitForSelector('.spell.s0[data-block="'+seconds+'s"]')
+        await stick.down()
+        await stick.move(-38,0)
+        await blockIn('0.4')
+        if(process.env.CAPTURE)await p.screenshot({path:'.work/block-toward-'+width+'.jpg'})
+        await stick.move(38,0)
+        await blockIn('0.7')
+        assert.match(await button.getAttribute('aria-description'),/Block Strike a Pose in 0[.]7s/)
+        if(process.env.CAPTURE)await p.screenshot({path:'.work/block-away-'+width+'.jpg'})
+        await stick.move(0,0)
+        await stick.up()
+        await blockIn('0.5')
+      }
       await p.evaluate(()=>game.settings.shotWarnings=false)
       await clear()
       assert.doesNotMatch(await button.getAttribute('aria-description'),/Block/)

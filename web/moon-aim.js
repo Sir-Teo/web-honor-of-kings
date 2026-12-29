@@ -1,4 +1,5 @@
 import {shape} from './aim.js'
+import {spearMotion,markSpear,spearCaption} from './ying-contacts.js'
 import {skillDamage} from './skill-damage.js'
 import {skillDelay} from './skill-buffer.js'
 import {queuedHeading,yingOrigin} from './dash.js'
@@ -68,14 +69,16 @@ function scans(g,plan){
   return frames
 }
 
-function predict(g,plan,frames,v,points,track){
+function predict(g,motion,plan,frames,v,points,track){
   const {origin,v:dir,power}=plan,u=g.player
   const hits=[],guard=v.teleportGuards||g.practice?.guard.has(v)
   let events,airborne,usedCut,usedCloud=false,launch=false
   for(const frame of frames){
     const {n,at,cut,dash}=frame
-    if(v.untargetableUntil>at)continue
-    const point=airborne&&airborne.until>=at?airborne.point:points?.[n]??v
+    if(cut&&(cut===usedCut||cut.seen?.has(v)))continue
+    const point=motion?motion.sample(at,cut&&moonslash,origin,dir):
+      airborne&&airborne.until>=at?airborne.point:points?.[n]??v
+    if(!point||v.untargetableUntil>at)continue
     let hit
     if(dash){
       if(usedCloud||dash.seen.has(v))continue
@@ -83,7 +86,7 @@ function predict(g,plan,frames,v,points,track){
       if(!hit)continue
       usedCloud=true
     }else{
-      if(cut===usedCut||cut.seen?.has(v)||!coversStrike(moonslash,origin,dir,point))continue
+      if(!coversStrike(moonslash,origin,dir,point))continue
       usedCut=cut
       hit={at,u,power,slot:0,spell:true,stun:cut.first,attackPoint:origin,point}
     }
@@ -94,9 +97,10 @@ function predict(g,plan,frames,v,points,track){
     if(!event||event.blocked==='Recall')break
     if(event.hp===0)break
     if(event.blocked||event.controlImmune||event.cleansed||v.indomitable>at||v.invulnerable>at)continue
-    if(dash&&track)slowPath(v,points,track,frame,dash)
+    if(dash&&track&&!motion)slowPath(v,points,track,frame,dash)
     if(cut?.first){
       launch=true
+      if(v.tempestDash)motion.stopped=point
       airborne={point,until:at+moonslash.launch*controlDuration(v,at)}
     }
   }
@@ -111,14 +115,17 @@ export function moonGuide(g,hidden){
   if(!plan)return
   const {origin,v:dir}=plan,frames=scans(g,plan)
   const ticks=frames.at(-1).n
-  const contacts=new Map(),trails=[]
+  const view={contacts:new Map(),trails:[],dodges:[],misses:[]}
+  const {contacts,trails}=view
   for(const {v,track,points} of sweepTargets(g,hidden,origin,strikeRange(moonslash),ticks)){
-    const b=predict(g,plan,frames,v,points,track)
+    const motion=spearMotion(g,v)
+    const b=predict(g,motion,plan,frames,v,points,track)
     if(b)contacts.set(v,b)
-    if(track&&(b||coversStrike(moonslash,origin,dir,v)))
+    if(motion)markSpear(view,v,b,motion)
+    else if(track&&(b||coversStrike(moonslash,origin,dir,v)))
       trails.push({target:v,p:b?.point??points[ticks],inside:!!b})
   }
-  if(!contacts.size&&!plan.held&&!plan.queued)return
+  if(!contacts.size&&!view.dodges.length&&!view.misses.length&&!plan.held&&!plan.queued)return
   const all=[...contacts.values()].sort((a,b)=>a.at-b.at)
   const heroes=all.filter(b=>b.target.hero)
   const focus=contacts.get(plan.target)??heroes[0]??all[0]
@@ -135,5 +142,5 @@ export function moonGuide(g,hidden){
     const label=b===focus?b.outcome:b.label
     return name+' · '+label
   })
-  return {plan,contacts,trails,hint,description:[hint,...details].join(' · ')}
+  return spearCaption({...view,plan,hint,description:[hint,...details].join(' · ')})
 }

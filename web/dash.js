@@ -30,11 +30,11 @@ export function directionalDash(u,i,t){
   return i===2&&(id===153||id===538&&!(u.star?.until>t))
 }
 
-// All three sweeping dashes choose a heading after movement on the
+// Sweeping attacks choose a heading after movement on the
 // release tick. A manual direction never passes through this projection.
 export function sweepRelease(g,i){
   const {id}=g.player.hero
-  if(!(id===153&&i===2||id===537&&i===0||id===538&&i===1))return
+  if(!(id===153&&i===2||id===537&&i===0||id===538&&(i<2||i===2&&!(g.player.star?.until>g.time))))return
   const wait=previewWait(g,i)
   if(!wait)return
   const at=advanceTime(g.time,wait)

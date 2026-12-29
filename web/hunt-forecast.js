@@ -4,7 +4,7 @@ import {captivate,repeatHeart} from './daji.js'
 import {freezeDuration,freezePrison} from './zhaojun.js'
 import {slingBurst} from './contact-control.js'
 import {controlDuration} from './boots.js'
-import {shroudGuardEnd} from './wukong.js'
+import {advanceHit,shroudGuardEnd} from './wukong.js'
 import {huntPower,huntTick,startHunt} from './hunting.js'
 import {burnTick,crimsonHit} from './crimson.js'
 import {basicReady} from './attack-speed.js'
@@ -180,7 +180,7 @@ function opening(g,u,v,lethal){
         displaced=true
       }
       if(target.invulnerable>at)continue
-      if((!basic||hit.mech)&&!hit.warrior&&!hit.spearBurn&&!hit.mark&&!hit.melee&&!hit.secondary&&target.shroud>at){
+      if((!basic||hit.mech)&&!hit.warrior&&!hit.spearBurn&&!hit.mark&&!hit.melee&&(!hit.secondary||hit.advance)&&target.shroud>at){
         target.shroud=0
         target.invulnerable=shroudGuardEnd(at)
         continue
@@ -198,7 +198,12 @@ function opening(g,u,v,lethal){
         if(p.struck.has(v)||volleys.has(p.struck))power*=repeatHeart
         volleys.add(p.struck)
       }
-      if(power)scene.hurt(a,target,power,magic,hit.pure,hit.secondary,undefined,hit.point)
+      // Advance executes below 15% only after earlier allied contacts.
+      // Bosses instead take the captured rank's bonus physical damage.
+      if(hit.advance){
+        const strike=advanceHit(target,hit.advance.rank,power)
+        scene.hurt(a,target,strike.power,false,strike.pure,true,undefined,hit.point)
+      }else if(power)scene.hurt(a,target,power,magic,hit.pure,hit.secondary,undefined,hit.point)
       const landed=target.hp<before
       if(target.hp&&hit.global?.rocket&&before<target.max)
         scene.hurt(a,target,rocketBonus(hit.global.rank,target.max-before),true,false,true)

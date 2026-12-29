@@ -115,13 +115,22 @@ export function pulseRoute(g,u,groundAt,walkAs){
     fixed:!route&&!u.halberd,
     returned:at=>recall&&recall<at-1e-8,
     targetAt:at=>route?route(at):halberdPoint(u,at),
-    // Tempest moves before a claw or slam. On a stun its next step
-    // is cancelled, so only a held walk can resume from this point.
+    // Each dash moves before a claw or slam. The next step is
+    // cancelled, so only a held walk can resume from this point.
     stopDash(at,p){
-      if(groundAt||!u.tempestDash||at+1e-8>=u.tempestDash.end)return
-      const body={...u,x:p.x,y:p.y,tempestDash:null,walkFrom:at}
+      const end=u.tempestDash?.end??motion?.end
+      if(groundAt||u.halberd||!end||at+1e-8>=end)return
+      const before=route
+      // Thunderblaze backs out of a wall on its cancelled step.
+      let to=p
+      if(u.lightningDash)for(let t=at;!open(to.x,to.y);){
+        t=advanceTime(t,-1/tickRate)
+        if(t<=g.time){to=u.lightningDash.safe??u.lightningDash.start;break}
+        to=before(t)
+      }
+      const body={...u,x:to.x,y:to.y,tempestDash:null,lightningDash:null,staffDash:null,chargeDash:null,walkFrom:at}
       const walk=moves&&!g.input.attack&&steeringPath(g,body,at,walkAs)
-      route=walk||(()=>p)
+      route=t=>t<=at?before(t):walk?walk(t):to
     },
     contact(at){
       if(!first)return

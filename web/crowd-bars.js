@@ -1,4 +1,5 @@
 import {topSlot} from './target-info.js'
+import {timerHalfWidth,timerHeight} from './charge-timer.js'
 import {healthSegments} from './health.js'
 
 // Only a streaming hero in flight can move its portrait away from
@@ -263,16 +264,21 @@ function fitResist(bar,camp,box,blocks,occupied,w,h){
   // Lower that narrow frame by at most six pixels, still above the body.
   // When both heroes meet directly under the monster, raise the
   // compact strip above the player and stack the camp above Resist.
-  for(const [k,drop] of [[bar.heroScale,0],[.32,0],[.32,6],[.32,-18]]){
+  // Echo shows a cast timer below Resolve while Resist is active.
+  // Leave space for both tracks when the ally is directly over the player.
+  const cast=bar.resistingCast,depth=cast?32+timerHeight:43,right=cast?timerHalfWidth:97
+  for(const [k,drop] of [[bar.heroScale,0],[.32,0],[.32,6],[.32,cast?-22:-18]]){
     const y=Math.round(bar.y)+drop,rise=drop?30:42
-    const up=Math.ceil(17*k),down=Math.ceil(43*k),dial=Math.ceil(149*k)
-    const strip=slot(y-up,dial+Math.ceil(97*k),up+down,Math.round(bar.x)-dial,26)
+    const up=Math.ceil(17*k),down=Math.ceil(depth*k),dial=Math.ceil(149*k)
+    // On the raised row the dial can sit just past a neighboring camp timer.
+    const reach=cast&&drop<0?dial+6:26
+    const strip=slot(y-up,dial+Math.ceil(right*k),up+down,Math.round(bar.x)-dial,reach)
     if(!strip)continue
     const x=Math.ceil(strip.left)+dial
     // Use the same rounded origin as drawHealth, including fractional HUD edges.
     const start=Math.round(x-93*k)
     strip.left=start-56*k
-    strip.right=start+190*k
+    strip.right=start+(93+right)*k
     if(strip.left<2||strip.right>w-2||fixed.some(o=>crosses(strip,o)))continue
     // The landscape effects row can block a full lift. Prefer the
     // closest clear camp row if Resist fits alongside its HP number.
@@ -293,10 +299,11 @@ function fitResist(bar,camp,box,blocks,occupied,w,h){
       slot(y-up-size-2,size,size,bar.x-size/2,90,taken))
     if(size&&!tile)continue
     const row=above(camp.x,camp.y,camp.x-box.left,box.right-camp.x,camp.above,camp.below,
-      fixed.concat(strip,status,tile||[]),w,drop<0?66:60)
+      fixed.concat(strip,status,tile||[]),w,drop<0?cast?74:66:60)
     if(!row)continue
     bar.x=bar.bounds.x=x
     bar.compact={y,k,settled:!!drop}
+    if(cast)bar.casting.top=32*k
     bar.hideName=true
     bar.smallControl=false
     bar.controlShift=status.left+42-start-93*k
@@ -562,7 +569,7 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
   }
 
   if(focus&&focus.y>0&&focus.y<h)for(const b of heroes){
-    if(b.resistingAlly&&b.y>=42&&b.y<h&&b.x>=0&&b.x<w&&crosses(focusBox,b.bounds))
+    if((b.resistingAlly||b.resistingCast)&&b.y>=42&&b.y<h&&b.x>=0&&b.x<w&&crosses(focusBox,b.bounds))
       fitResist(b,focus,focusBox,obstacles(),occupied,w,h)
   }
 
