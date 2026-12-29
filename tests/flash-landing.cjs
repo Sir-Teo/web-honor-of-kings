@@ -4,7 +4,7 @@ const skillGesture=require('./skill-gesture.cjs')
 const webgl=process.env.WEBGL==='1'
 
 async function check(browser,width,height,mode=''){
-  const charge=mode==='charge',intercept=mode==='tempest'||charge
+  const charge=mode==='charge',vault=mode==='vault',intercept=mode==='tempest'||charge||vault
   const echoCharge=mode==='echocharge',echo=mode==='echo'||echoCharge
   const judgment=mode==='judgment'
   const touch=width<1000
@@ -30,13 +30,13 @@ async function check(browser,width,height,mode=''){
   await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
   // Keep a dashing ally and an enemy Hou Yi or Devara in the draft.
   // Freeze the same in-flight shot while comparing different landings.
-  await p.evaluate(seed=>{window.rand=Math.random;Math.random=()=>seed},judgment||charge||echoCharge?.30:mode?.32:.24)
+  await p.evaluate(seed=>{window.rand=Math.random;Math.random=()=>seed},judgment||charge||echoCharge||vault?.30:mode?.32:.24)
   await press('#play')
   if(mode)await press('.roster button:has-text("Consort Yu")')
-  if(echo||judgment){
+  if(echo||judgment||vault){
     await press('.ally:nth-of-type(2)')
-    await press('[data-side="1"][data-lane="Clash Lane"]')
-    await press('#botHeroes button:has-text("Devara")')
+    await press(vault?'[data-side="0"][data-lane="Jungle"]':'[data-side="1"][data-lane="Clash Lane"]')
+    await press(vault?'#botHeroes button:has-text("Wukong")':'#botHeroes button:has-text("Devara")')
     await press('#applyTeams')
   }
   await p.waitForSelector('.confirm button')
@@ -212,15 +212,16 @@ async function check(browser,width,height,mode=''){
   if(intercept){
     // Neither teammate starts in the arrow path. The dash carries
     // the ally into the arrow, putting Consort Yu in splash range.
-    assert.ok(await p.evaluate(charge=>{
-      window.blade=game.heroes.find(h=>!h.team&&h.hero.id===(charge?166:193))
+    assert.ok(await p.evaluate(({charge,vault})=>{
+      window.blade=game.heroes.find(h=>!h.team&&h.hero.id===(vault?167:charge?166:193))
       Object.assign(me,{x:47,y:48})
-      Object.assign(blade,{x:charge?46.1:45.6,y:50,ranks:[1,1,1]})
+      Object.assign(blade,{x:charge||vault?46.1:45.6,y:50,ranks:[1,1,1]})
+      if(vault)game.add(1,'minion',{x:47.8,y:50},5000,0,1).skin='warrior1'
       if(!charge)return game.cast(blade,1,{x:1,y:0})
       blade.charge=game.time+4
       game.attack(blade,game.add(1,'minion',{x:50.1,y:50},5000,1,1))
       return !!blade.chargeDash
-    },charge))
+    },{charge,vault}))
     await p.waitForFunction(()=>window.splash==='Arrow splash · 0.5s')
     await down()
     await move(42)
@@ -231,10 +232,11 @@ async function check(browser,width,height,mode=''){
     await p.waitForSelector('#common.cool')
     await p.evaluate(()=>step(13))
     assert.ok(await p.evaluate(()=>me.hp===hp&&blade.hp===blade.max))
+    if(vault)assert.ok(await p.evaluate(()=>!!blade.leap))
     await p.evaluate(()=>step(1))
     assert.ok(await p.evaluate(()=>me.hp===hp&&blade.hp<blade.max&&blade.stun>game.time&&!game.sunArrows.length))
     assert.deepEqual(errors,[])
-    console.log(width,height,charge?'Arthur charge':'Blade Tempest','intercept, splash warning and Flash escape passed')
+    console.log(width,height,vault?'Furious Advance':charge?'Arthur charge':'Blade Tempest','intercept, splash warning and Flash escape passed')
     await p.close()
     return
   }
@@ -286,6 +288,7 @@ async function check(browser,width,height,mode=''){
     await check(browser,740,320,'echo')
     await check(browser,740,320,'tempest')
     await check(browser,740,320,'charge')
+    await check(browser,740,320,'vault')
     await check(browser,740,320,'judgment')
     await check(browser,740,320,'echocharge')
     for(const size of webgl?[[740,320]]:[[740,320],[320,568],[1280,720]])await check(browser,...size)

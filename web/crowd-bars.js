@@ -673,6 +673,22 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     if(row&&row.bottom<h-2)statusRow(foe,x,row.y,.25,16,row)
   }
 
+  // Keep the dial clear of a nearby enemy and its portrait while
+  // loading. The original anchor must stay inside the painted HP strip.
+  function clearCampDial(foe,fixed,lower,upper){
+    const front=foe.body&&heroes.find(a=>a.primary&&a.u.team!==foe.u.team&&
+      a.x>foe.x&&crosses(a.bounds,foe.body))
+    if(!front)return
+    const right=Math.max(foe.body.right+2,foe.x+foe.width*.3)
+    const dx=Math.min(Math.round(93*front.heroScale),Math.ceil(right-front.bounds.left))
+    const moved={...front.bounds,left:front.bounds.left+dx,right:front.bounds.right+dx}
+    if(moved.left>foe.body.right&&moved.right<=w-2&&!crosses(moved,lower)&&!crosses(moved,upper)&&
+      !fixed.some(o=>o!==front.bounds&&o!==front.body&&crosses(moved,o))){
+      front.x+=dx
+      Object.assign(front.bounds,moved,{x:front.x})
+    }
+  }
+
   // A hero screening the monster can cover a teammate and the start
   // of the Smite strip. Fit both heroes next to it as a group. Only
   // slide the camp if the original tap still lands inside its HP.
@@ -731,6 +747,7 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
       if(x>ally.x&&x-ally.x<=30)slot=above(x,ally.y,48,32,6,14,fixed,w,44,null,false,0)
     }
     if(!slot||slot.bottom>h-2)continue
+    clearCampDial(foe,fixed,slot,row)
     ally.x=ally.bounds.x=x
     focus.x+=dx
     focus.labelX=focus.x
@@ -891,21 +908,7 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
           if(!lower||lower.bottom>h-2)continue
           const upper=above(center,foe.y,38,26,16,12,[...fixed,lower],w,28,null,false,0)
           if(!upper||upper.bottom>lower.top)continue
-          // The player’s dial can overlap the carrier while its model
-          // loads. Leave the full portrait radius clear, keeping the
-          // original player anchor inside the HP strip.
-          const front=foe.body&&heroes.find(a=>a.primary&&a.u.team!==foe.u.team&&
-            a.x>foe.x&&crosses(a.bounds,foe.body))
-          if(front){
-            const right=Math.max(foe.body.right,foe.x+foe.width*.3)
-            const dx=Math.ceil(right-front.bounds.left)+2
-            const moved={...front.bounds,left:front.bounds.left+dx,right:front.bounds.right+dx}
-            if(dx<=93*front.heroScale&&moved.right<=w-2&&!crosses(moved,lower)&&!crosses(moved,upper)&&
-              !fixed.some(o=>o!==front.bounds&&o!==front.body&&crosses(moved,o))){
-              front.x+=dx
-              Object.assign(front.bounds,moved,{x:front.x})
-            }
-          }
+          clearCampDial(foe,fixed,lower,upper)
           statusRow(foe,center,upper.y,.25,16,upper)
           b.x=box.x=x
           row=lower
@@ -1030,7 +1033,8 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     const lock={left:b.x-149*b.heroScale,right:b.x+Math.max(43,97*b.heroScale),
       top:b.y-28,bottom:b.y+Math.ceil(43*b.heroScale)+2}
     if(!obstacles().some(o=>o!==b.bounds&&crosses(lock,o)))continue
-    const y=Math.min(Math.round(b.y),Math.floor(b.body.top)-17)
+    const tip=occupied.find(o=>o.pierceTip===b.u&&crosses(lock,o))
+    const y=Math.min(Math.round(b.y),Math.floor(b.body.top)-17,tip?Math.floor(tip.top)-18:Infinity)
     if(b.y-y>44)continue
     // The original column can be a few pixels narrower than the
     // selection frame between the player's level and a hero portrait.

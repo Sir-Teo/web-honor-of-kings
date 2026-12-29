@@ -7,7 +7,9 @@ import {drawing} from './flash-windup.js'
 import {turn,facing,windows,contains,margin} from './aim-windows.js'
 import {coversStrike,piercingTargets,strikeRange} from './strike-shapes.js'
 import {impactTime,advanceTime} from './match-clock.js'
-import {previewWait} from './skill-buffer.js'
+import {queuedThrow,previewWait} from './skill-buffer.js'
+import {strikeDash} from './strike-motion.js'
+import {steerBefore,steeringInput} from './ground-steering.js'
 import {soulLane,soulFront,soulSpeed,soulActive,dajiRelease} from './daji-timing.js'
 import {oakLane,oakRelease,oakPath,oakScale} from './yu-timing.js'
 import {oakRate,oakDamage} from './consort-yu.js'
@@ -17,12 +19,24 @@ import {dajiDamage} from './daji.js'
 
 export const piercingSkill=(u,i)=>i===0&&(u.hero.id===109||u.hero.id===174)
 
+// A queued shot may start after a silence or the return from Vault.
+// Lock the hands before walking on the first playable tick.
+export function piercingOrigin(g){
+  const u=g.player,wait=previewWait(g,0)
+  if(!wait)return u
+  const origin=u.vault?.origin??u
+  if(!steeringInput(g)||u.fearUntil>g.time)return origin
+  return steerBefore(g,u,advanceTime(g.time,wait),u.vault?u.busy:g.time,origin)
+}
+
 function timing(g,u,draw,bot=false){
   // A held cast starts on the first playable tick. A shot already in
   // windup keeps its original release unless the draw is interrupted.
   const start=!bot&&!draw&&u===g.player?advanceTime(g.time,previewWait(g,0)):g.time
+  // Returning from Vault grants attack speed before the next cast.
+  const caster=!draw&&u.vault&&start+1e-8>=u.busy?Object.assign(Object.create(u),{vaultSpeed:start+4}):u
   if(u.hero.id===174)return {area:oakLane,oak:true,duration:oakPath.distance/oakPath.speed,front:oakPath.spawn+oakPath.front,speed:oakPath.speed,
-    release:(draw?.release??start+oakRelease/oakRate(u,start))+oakPath.delay}
+    release:(draw?.release??start+oakRelease/oakRate(caster,start))+oakPath.delay}
   return {area:soulLane,duration:soulActive,front:soulFront,speed:soulSpeed,release:draw?.release??start+dajiRelease(0)}
 }
 
@@ -52,7 +66,7 @@ export function piercingTrace(g,u,origin,v,hidden,draw,trails,guide){
   const result=[]
   let count=0
   const lead=g.settings.leadAim&&u===g.player
-  const committed=g.heroes.some(e=>e.team!==u.team&&(e.tempestDash||oak&&e.halberd))
+  const committed=g.heroes.some(e=>e.team!==u.team&&(strikeDash(e)||oak&&e.halberd))
   const plan=(lead||committed)&&motionPlan(g,u,origin,shot,e=>!oak&&e.halberd||hidden(e),null,lead)
   const hits=plan?motionHits(plan,v,trails):piercingTargets(g,u,origin,v,shot.area,null,oak)
   for(const hit of hits){
@@ -62,7 +76,7 @@ export function piercingTrace(g,u,origin,v,hidden,draw,trails,guide){
     const scale=oak?oakScale(count):1
     const recalling=recalled(e,g.time,at)
     const contact={target:e,at,scale,recalling,power:damage*scale,magic:!oak}
-    if((e.tempestDash||e.halberd)&&hit.p)contact.p=hit.p
+    if((strikeDash(e)||e.halberd)&&hit.p)contact.p=hit.p
     result.push(contact)
     if(!recalling)count++
   }
@@ -116,11 +130,12 @@ export function piercingPreview(g,blink,hidden){
   const oak=u.hero.id===174
   const draw=pendingShot(g,u)
   if(draw&&drawInterrupted(u,impactTime(g.time,0)))return
-  const origin=blink?.origin||u
-  const v=blink?.v||(draw?(oak?draw.v:{x:draw.dx,y:draw.dy}):
+  const queued=!draw&&!blink&&!i.preview&&queuedThrow(g,0)
+  const origin=blink?.origin||(draw?u:piercingOrigin(g))
+  const v=blink?.v||queued||(draw?(oak?draw.v:{x:draw.dx,y:draw.dy}):
     !i.cancel&&!i.castError&&i.shape===shape(u.hero,0)&&i.preview)
   if(!v)return
-  const guide={origin,v,draw,trails:[]}
+  const guide={origin,v,draw:draw||!!queued,trails:[]}
   guide.contacts=piercingTrace(g,u,origin,v,hidden,draw,guide.trails,guide)
   return guide
 }
@@ -167,47 +182,47 @@ export function botPiercing(g,u,target,direct){
   return motionHits(plan,v).some(h=>h.target===target&&!recalled(target,g.time,h.at))?v:null
 }
 
-export function tapPiercing(g,u,target,original,locked){
+export function tapPiercing(g,u,target,original,locked,origin=u,release){
   const group=g.settings.groupAim&&!locked
   if(g.settings.leadAim){
-    const plan=motionPlan(g,u,u,timing(g,u),e=>g.concealed(e,u.team),group?null:target)
-    if(plan)return interceptAim(plan,target,original,group)
+    const plan=motionPlan(g,u,origin,timing(g,u),e=>g.concealed(e,u.team),group?null:target)
+    if(plan)return interceptAim(plan,target,original,group,undefined,release)
   }
-  return group?piercingAim(g,u,target,original):undefined
+  return group?piercingAim(g,u,target,original,null,origin):undefined
 }
 
-export function piercingAim(g,u,target,original,predict){
+export function piercingAim(g,u,target,original,predict,origin=u){
   const shot=timing(g,u),area=shot.area,oak=area===oakLane,t=g.time
   const radius=strikeRange(area)+1e-8
   const contacts=[],cuts=[]
   let primary
-  for(const e of g.enemies(u,radius+(predict?9:0))){
+  for(const e of g.enemies(u,radius+(predict?9:0),origin)){
     if(e.kind==='tower'||e.kind==='base'||!oak&&!e.hero||g.concealed(e,u.team))continue
     const p=predict&&e.hero?predict(e):e
-    if(Math.hypot(p.x-u.x,p.y-u.y)>radius)continue
+    if(Math.hypot(p.x-origin.x,p.y-origin.y)>radius)continue
     const c={e,p}
     if(e===target)primary=c
     contacts.push(c)
   }
-  if(!primary||contacts.length<2||!coversStrike(area,u,original,primary.p))return
+  if(!primary||contacts.length<2||!coversStrike(area,origin,original,primary.p))return
 
   // Compare centered shots against generous blocker bounds and inset
   // hero bounds. Avoid a turn that relies on grazing a minion's edge.
   for(const [i,c] of contacts.entries()){
-    if(c.e.hero)c.hit=windows(cuts,area,u,c.p)
+    if(c.e.hero)c.hit=windows(cuts,area,origin,c.p)
     if(!oak)continue
-    c.block=windows(cuts,area,u,c.p,-margin)
+    c.block=windows(cuts,area,origin,c.p,-margin)
     for(let j=0;j<i;j++){
       const other=contacts[j]
-      if(c.e.hero||other.e.hero)orderCuts(cuts,u,c.p,other.p)
+      if(c.e.hero||other.e.hero)orderCuts(cuts,origin,c.p,other.p)
     }
   }
-  const stopped=predict&&coversStrike(area,u,original,target)&&windows(cuts,area,u,target)
+  const stopped=predict&&coversStrike(area,origin,original,target)&&windows(cuts,area,origin,target)
   function score(v,angle){
     const line=[]
     for(const c of contacts){
-      if(angle==null?!coversStrike(area,u,v,c.p):!contains(oak?c.block:c.hit,angle))continue
-      const d=along(u,v,c.p),at=arrival(t,shot,d)
+      if(angle==null?!coversStrike(area,origin,v,c.p):!contains(oak?c.block:c.hit,angle))continue
+      const d=along(origin,v,c.p),at=arrival(t,shot,d)
       if(!recalled(c.e,t,at))line.push({c,d,at})
     }
     if(oak)line.sort((a,b)=>a.d-b.d)

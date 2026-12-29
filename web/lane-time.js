@@ -8,6 +8,7 @@ import {strikeDash,strikeDashPoint} from './strike-motion.js'
 import {dist} from './kits.js'
 import {sweepPoint} from './dash-sweep.js'
 import {dianPoint} from './dian-motion.js'
+import {hammerPoint,hammerReach} from './wuyan.js'
 import {open} from './nav.js'
 import {walkPending} from './stride.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
@@ -18,7 +19,7 @@ const carrier=(e,team)=>e.hp&&e.bomb?.owner&&friendly(e.bomb.owner,team)
 // Burst Ram and Cloudchaser have a fixed route. A rider approaching
 // the first vault contact still depends on the opposing side's vision.
 const fixedSweep=e=>e.sweepDash&&!e.sweepDash.intercept
-export const projectileMover=e=>!!(strikeDash(e)||e.leap||e.dianMotion||fixedSweep(e))
+export const projectileMover=e=>!!(strikeDash(e)||e.leap||e.hammerDash||e.dianMotion||fixedSweep(e))
 
 export function pendingTime(g,team){
   if(g.replay)return false
@@ -46,7 +47,7 @@ export function timeZones(g,team,seconds,travel,include){
     const target=dash?.to??e.staffDash?.to??e.chargeDash?.to??e.lightningDash?.end??
       e.halberd?.to??dian?.end??(fixedSweep(e)&&e.sweepDash.to)
     const reach=e.leap?dist(e,leapPoint(e.leap,e.leap.start+vaultDuration)):
-      target?Math.max(dist(e,target),dash?.mid?dist(e,dash.mid):dian?.back?dist(e,dian.back):0):travel(e)
+      e.hammerDash?hammerReach:target?Math.max(dist(e,target),dash?.mid?dist(e,dash.mid):dian?.back?dist(e,dian.back):0):travel(e)
     return include(e,e.bomb.radius+reach,e.bomb.owner)
   }):[]
   if(shots.length||fields.length||carriers.length)return {shots,fields,carriers,end}
@@ -55,13 +56,14 @@ export function timeZones(g,team,seconds,travel,include){
 export function projectileMotion(g,frame,bodies){
   // Dashes move after Sling, before the arrow and flame sweeps.
   // A prior Earworm stun on the same private body stops the next step.
-  const jumps=[],dashes=[],vaults=[],charges=[]
+  const jumps=[],dashes=[],vaults=[],charges=[],hammers=[]
   for(const [e,b] of bodies)if(e!==b){
     if(e.halberd)jumps.push([e,b])
     if(e.leap){
       if(walkPending(g,e))advanceLeap(b,g.time)
       if(b.leap)vaults.push(b)
     }
+    if(e.hammerDash&&!(e.stun>impactTime(g.time,0)))hammers.push(b)
     if(e.dianMotion)charges.push({b,d:e.dianMotion,safe:e.dianMotion.safe})
     if(strikeDash(e))dashes.push([e,b])
     else if(fixedSweep(e)){
@@ -93,6 +95,13 @@ export function projectileMotion(g,frame,bodies){
     for(const [e,b,sweep] of dashes)if(!b.noteStopped){
       const p=sweep?sweepPoint(sweep,frame.time):strikeDashPoint(g,e,frame.time)
       b.x=p.x;b.y=p.y
+    }
+    // Slide the copied hero around terrain one live tick at a time.
+    // Storm and Stress can expire partway through the final step.
+    for(const b of hammers)if(b.hammerDash&&!b.noteStopped){
+      const p=hammerPoint(b,advanceTime(frame.time,-1/tickRate),1/tickRate)
+      b.x=p.x;b.y=p.y
+      if(frame.time+1e-8>=b.hammerDash.end)b.hammerDash=null
     }
   }
   return {lift,move}

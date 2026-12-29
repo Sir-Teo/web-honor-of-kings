@@ -7,6 +7,7 @@ import {placeTargets} from '../web/practice.js'
 import {piercingTrace,piercingPreview} from '../web/piercing-aim.js'
 import {piercingForecast} from '../web/shot-forecast.js'
 import {flashLine} from '../web/flash-combo.js'
+import {requestSkill} from '../web/skill-buffer.js'
 import {aimMarkers,markerPosition} from '../web/aim-marker.js'
 
 const hero=id=>heroes.find(h=>h.id===id)
@@ -494,4 +495,72 @@ test('Oak Bolt counts airborne dodges, arena defense and the last interruptible 
     assert.ok(!hidden.interrupted&&!hidden.contacts.length&&!hidden.trails.length)
     verify(plan,east)
   }
+})
+
+for(const id of [109,174]){
+  test(hero(id).name+' predicts a line cast from the last walking step before release against visible dashes',()=>{
+    for(const enemy of [167,166,537])for(const leadAim of [true,false])for(const drag of [true,false])for(const y of [44,48]){
+      const g=new Match(hero(id),{leadAim,groupAim:false,autoAttack:false,arcana:{}},null,heroes,null,'Standard',null,hero(enemy))
+      const [u,a]=g.heroes
+      g.bot=g.defend=()=>{}
+      g.wave=Infinity
+      Object.assign(u,{x:46,y:44,nextShop:100,ranks:[1,1,1],silence:8/30})
+      Object.assign(a,{x:53,y,nextShop:100,ranks:[1,1,1],hp:6000,max:6000,revealed:10})
+      const move={x:0,y:y===44?1:-1}
+      if(enemy===537)assert.ok(g.cast(a,0,move))
+      else{
+        a[enemy===166?'charge':'empowered']=g.time+4
+        g.attack(a,g.add(0,'minion',{x:a.x,y:y+move.y*5.5},5000,1,1))
+        assert.ok(a.staffDash||a.chargeDash)
+      }
+      g.input.move.y=-1
+      const aim=drag?east:null
+      const v=g.resolveCast(u,0,aim).v
+      if(drag)assert.equal(v,east)
+      Object.assign(g.input,{preview:v,shape:shape(u.hero,0)})
+      const view=()=>piercingPreview(g,null,()=>false)
+      const held=view(),hit=held.contacts[0]
+      assert.ok(held.origin.y<44)
+      if(leadAim&&!drag)assert.equal(hit.target,a)
+      assert.deepEqual(piercingPreview(g,null,()=>true).trails,[])
+      g.input.preview=null
+      assert.ok(requestSkill(g,0,aim))
+      assert.deepEqual(view().contacts[0]?.p,hit?.p)
+      let at
+      for(let n=1;n<=54&&!at;n++){
+        const frame=view()
+        if(frame)assert.equal(frame.contacts[0]?.at,hit?.at)
+        const shield=a.shield
+        g.tick(1/30)
+        if(n===8){
+          assert.ok(distance(held.origin,u)<1e-8)
+          g.input.move.y=0
+        }
+        if(a.taken||a.shield<shield)at=g.time
+      }
+      assert.equal(at,hit?.at)
+    }
+  })
+}
+
+test('a queued Oak Bolt launches at the Vault return point with the landing speed bonus',()=>{
+  const {g,u,view,step}=oakDuel(167,50,53,10)
+  assert.ok(g.cast(u,2))
+  step(12)
+  assert.ok(u.vault&&u.y>52)
+  const soldier=g.add(1,'minion',{x:52,y:50},5000,0,0)
+  soldier.stun=4
+  const held=view(),hit=held.contacts.find(h=>h.target===soldier)
+  assert.deepEqual(held.origin,u.vault.origin)
+  assert.ok(hit)
+  g.input.preview=null
+  assert.ok(requestSkill(g,0,east))
+  step(12)
+  assert.ok(u.oak)
+  assert.equal(u.y,50)
+  assert.equal(u.vaultSpeed,g.time+4)
+  assert.equal(piercingPreview(g,null,()=>false).contacts[0].at,hit.at)
+  for(let n=0;n<36&&soldier.hp===5000;n++)step(1)
+  assert.ok(soldier.hp<5000)
+  assert.equal(g.time,hit.at)
 })

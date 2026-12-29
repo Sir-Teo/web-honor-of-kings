@@ -155,7 +155,7 @@ import {groundSpell,tapArea,groundCast,blastOrigin,blastRelease,groundDelay,grou
 import {strikeDash,strikeDashPoint} from './strike-motion.js'
 import {tapSweep,sweepEntry,strikeArea,strikeAim,strikeFacing,soulFrame,strikeRelease,thrustFrame,smashFrame,tapThrust,tapSmash,smashFlash} from './strike-aim.js'
 import {tapSling} from './sling-aim.js'
-import {tapPiercing,piercingSkill,piercingFlash} from './piercing-aim.js'
+import {tapPiercing,piercingSkill,piercingFlash,piercingOrigin} from './piercing-aim.js'
 import {reach,shape,indicatorSlot,targetedLeap} from './aim.js'
 import {golemBuffDuration,leashRemaining,drawAggro,passAggro,setupJungle,awakenCamp,payCamp,claimWild,jungleTarget,firstCamp,wouldReset} from './jungle.js'
 import {recordings} from './recording-session.js'
@@ -1792,7 +1792,7 @@ export class Match{
       // A visible dash can end inside the throw before the projectile
       // arrives. Only acquire it if the ordinary search found nobody.
       return rim||this.preferredEnemy(limit,{heroesOnly:true,origin,
-        project:e=>(supportThrow(id,i)||id===142||id===106&&!i||id===153&&i===1?strikeDash(e):e.tempestDash)&&strikeDashPoint(this,e,Infinity)})
+        project:e=>(supportThrow(id,i)||id===142||id===106&&!i||id===153&&i===1||piercingSkill(u,i)?strikeDash(e):e.tempestDash)&&strikeDashPoint(this,e,Infinity)})
     }
     return target
   }
@@ -1852,12 +1852,13 @@ export class Match{
       sun?roaringOrigin(this,advanceTime(t,previewWait(this,i))):
       (moon||cloud||star)&&!aim&&!portrait?yingOrigin(this,u,i,previewWait(this,i)):
       u===human&&id===106&&!i?fanOrigin(this,u,queued):
+      u===human&&piercingSkill(u,i)?piercingOrigin(this):
       u===human&&(groundCast(id,i)||supportThrow(id,i))?blastOrigin(this,i):castOrigin(u,i,t)??u
     // Both sources are already validated. Hiding portrait buttons must
     // not disable a hero lock acquired with the precision wheel.
     const releasePoint=lianWait?lianTarget(this,Math.round(lianWait*tickRate)):
       u===human&&(!aim||portrait)&&
-        (groundCast(id,i)||supportThrow(id,i)||id===142||id===106&&!i?blastRelease(this,i):sweepRelease(this,i))
+        (groundCast(id,i)||supportThrow(id,i)||id===142||id===106&&!i||piercingSkill(u,i)?blastRelease(this,i):sweepRelease(this,i))
     const lockedAim=chosen&&(portrait||!aim||useLock)
     if(lockedAim){
       const p=swing?.point(chosen)??(releasePoint?releasePoint(chosen,true):chosen)
@@ -1985,7 +1986,7 @@ export class Match{
       }
     }else if(u===human&&target?.hero&&(pierce||groundSpell(u.hero,spec))&&
       (!aim&&(this.settings.groupAim||this.settings.leadAim)||lockedAim&&!portrait&&this.settings.leadAim)){
-      if(pierce)aim=tapPiercing(this,u,target,aim||strikeFacing(u,dir(u,target)),lockedAim)??aim
+      if(pierce)aim=tapPiercing(this,u,target,aim||strikeFacing(u,dir(origin,placement||target)),lockedAim,origin,placement||target)??aim
       else{
         const point=placement||target
         aim=tapArea(this,spec,target,aim||{...dir(origin,point),distance:dist(origin,point)},lockedAim,origin)??aim

@@ -2,7 +2,8 @@
 // the skill's bearing or waiting for another simulation tick.
 const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
-const sweep=process.env.CHARGE_SWEEP==='1'
+const normal=process.env.MELEE_SWEEP==='1'
+const sweep=normal||process.env.CHARGE_SWEEP==='1'
 const crossing=sweep||process.env.EXCALIBUR_DASH==='1'
 
 async function check(browser,width,height){
@@ -77,43 +78,51 @@ async function check(browser,width,height){
   }
   if(sweep){
     const attack=page.locator('#attack')
-    await page.evaluate(()=>{
-      Object.assign(game.player,{x:43,y:44,charge:23,silence:0})
-      Object.assign(foe,{x:46,y:44,ranks:[1,1,1],counterUntil:23,counterSeenAt:20})
+    await page.evaluate(normal=>{
+      Object.assign(game.player,{x:43,y:44,charge:normal?0:23,silence:0})
+      Object.assign(foe,{x:normal?45:46,y:44,ranks:[1,1,1],counterUntil:23,counterSeenAt:20})
       const tower=game.defenses.find(d=>d.team===1&&d.lane===1&&d.tier===3)
       const cover=game.add(0,'minion',{x:50,y:46},4000,0,0)
       Object.assign(cover,{skin:'warrior0',lane:1,speed:0})
-      Object.assign(tower,{x:52,y:44,focus:cover})
+      // The ordinary weapon stays at x=43. Only the charged attack
+      // can reach the perimeter of a tower nine units away.
+      Object.assign(tower,{x:normal?51:52,y:44,focus:cover})
       const proto=CanvasRenderingContext2D.prototype,paint=proto.fillText
       window.returns=[]
+      window.misses=[]
       proto.fillText=function(text,...args){
+        if(text==='Likely miss')misses.push(text)
         if(String(text).startsWith('Reflect · '))returns.push(text)
         return paint.call(this,text,...args)
       }
       step()
-    })
-    assert.match(await attack.getAttribute('aria-description'),/Silence on hit/)
+    },normal)
+    if(!normal)assert.match(await attack.getAttribute('aria-description'),/Silence on hit/)
     assert.equal(await attack.getAttribute('data-tower-risk'),'Draws tower fire')
     assert.ok(await page.evaluate(()=>returns.length>0))
-    if(process.env.CAPTURE)await page.screenshot({path:'.work/charge-sweep-before-'+width+'.png'})
+    const stem=normal?'melee':'charge'
+    if(process.env.CAPTURE)await page.screenshot({path:'.work/'+stem+'-sweep-before-'+width+'.png'})
     await page.evaluate(()=>{
       returns.length=0
       if(!game.cast(foe,0,{x:1,y:0}))throw Error('Burst Ram')
       step()
     })
-    assert.match(await attack.getAttribute('aria-description'),/Charged strike · Lian Po · 0\.3s windup · Miss/)
+    if(!normal)assert.match(await attack.getAttribute('aria-description'),/Charged strike · Lian Po · 0\.3s windup · Miss/)
     assert.equal(await attack.getAttribute('data-tower-risk'),null)
     assert.equal(await page.evaluate(()=>returns.length),0)
-    if(process.env.CAPTURE)await page.screenshot({path:'.work/charge-sweep-'+width+'.png'})
+    if(!normal&&process.env.CAPTURE)await page.screenshot({path:'.work/charge-sweep-'+width+'.png'})
     await page.tap('#attack')
     await page.evaluate(()=>step(1))
-    assert.match(await attack.getAttribute('aria-description'),/Lian Po · Miss · 0\.3s/)
+    if(normal){
+      assert.ok(await page.evaluate(()=>misses.length>0))
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/melee-sweep-'+width+'.png'})
+    }else assert.match(await attack.getAttribute('aria-description'),/Lian Po · Miss · 0\.3s/)
     assert.ok(await page.evaluate(()=>game.player.lastStrike?.target===foe))
-    await page.evaluate(()=>{step(5);step(4)})
+    await page.evaluate(()=>{step(5);step(4);step(6)})
     assert.equal(await page.evaluate(()=>foe.hp),5000)
     assert.doesNotMatch(await attack.getAttribute('aria-description')||'',/Charged strike/)
     assert.deepEqual(errors,[])
-    console.log(width,height,'Burst Ram clears the charged sword before contact')
+    console.log(width,height,'Burst Ram clears the',stem,'swing before contact')
     await page.close()
     return
   }

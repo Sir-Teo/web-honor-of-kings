@@ -4834,9 +4834,10 @@ test('Earworm Smite follows crossing heroes and the terrain-clipped end of Valia
   }
 })
 
-test('Smite warns when a dashing bomb carrier will defeat the Overlord before a held release',()=>{
-  for(const id of [166,167,537])for(const direction of [-1,1]){
-    const {g,u,v,step,cue}=scene(167,1511,'overlord')
+test('Smite warns when a dashing bomb carrier will defeat a monster before a held release',()=>{
+  const camps=[[117,'azure'],[117,'overlord'],[166,'overlord'],[167,'overlord'],[537,'overlord']]
+  for(const [id,buff] of camps)for(const direction of [-1,1]){
+    const {g,u,v,step,cue}=scene(167,1511,buff)
     v.hp=450
     const a=Object.assign(g.heroes[1],g.makeHero(heroes.find(h=>h.id===118),u.team,1),{
       x:v.x-10,y:v.y,ranks:[1,1,1]
@@ -4851,16 +4852,19 @@ test('Smite warns when a dashing bomb carrier will defeat the Overlord before a 
     const bomb=e.bomb
     step(Math.round((bomb.until-g.time)*30)-8)
     assert.equal(cue().text,'Smite now')
-    if(id===537)assert.ok(g.cast(e,0,{x:direction,y:0}))
+    if(id===117||id===537)assert.ok(g.cast(e,0,{x:direction,y:0}))
     else{
       if(id===167)e.empowered=g.time+4
       else e.charge=g.time+4
       g.attack(e,g.add(0,'minion',{x:e.x+5.5*direction,y:e.y},5000,1,1))
       assert.ok(e.staffDash||e.chargeDash)
     }
+    // At the same distance from the monster, a wall at the Overlord
+    // stops Storm and Stress short of the fuse. At Azure it just fits.
+    const burst=direction>0&&(id!==117||buff==='azure')
     const hint=cue()
-    assert.equal(hint.text,direction>0?'Bomb burst KO · 0.3s':'Smite now')
-    assert.equal(hint.at,direction>0?bomb.until:undefined)
+    assert.equal(hint.text,burst?'Bomb burst KO · 0.3s':'Smite now')
+    assert.equal(hint.at,burst?bomb.until:undefined)
     assert.equal(e.bomb,bomb)
     assert.equal(v.hp,450)
     const visible=g.concealed.bind(g)
@@ -4870,7 +4874,7 @@ test('Smite warns when a dashing bomb carrier will defeat the Overlord before a 
     step(7)
     assert.ok(v.hp>0)
     step()
-    assert.equal(!v.hp,direction>0)
+    assert.equal(!v.hp,burst)
   }
 })
 
@@ -4991,5 +4995,28 @@ test('Smite checks the actual Fury and Cleave route before each Volley or Barrag
     assert.equal(v.hp,1630)
     step()
     assert.ok(Math.abs(v.hp-(hint.remaining??1630))<1e-7)
+  }
+})
+
+test('Storm and Stress slides along the camp wall before Barrage lanes check for a blocker',()=>{
+  for(const [offset,count] of [[0,5],[1.5,4],[2,3],[2.5,2]]){
+    const {g,u,v,a,step,cue}=castFire(0,{hp:1630})
+    step(8)
+    const e=Object.assign(g.makeHero(heroes.find(h=>h.id===117),1,1),{
+      x:a.x+3,y:a.y+offset,ranks:[1,1,1],revealed:g.time+5,nextShop:Infinity
+    })
+    g.heroes.push(e)
+    g.units.push(e)
+    assert.ok(g.cast(e,0,{x:0,y:offset?-1:1}))
+    const dash=e.hammerDash,hint=cue()
+    assert.equal(hint.text,'Fireballs → Smite · 0.4s')
+    assert.equal(huntContacts(g,u,v,advanceTime(g.time,12/30)).length,count)
+    assert.equal(e.hammerDash,dash)
+    step(11)
+    assert.equal(v.hp,1630)
+    assert.equal(cue().text,'Fireballs → Smite · 0.03s')
+    step()
+    assert.ok(Math.abs(v.hp-hint.remaining)<1e-7)
+    assert.equal(cue().text,'Smite now')
   }
 })

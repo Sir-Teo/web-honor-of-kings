@@ -68,6 +68,26 @@ test('Wukong’s staff lunge keeps its HP and lock above the model between playe
   }
 })
 
+test('a staff lunge keeps its HP and lock clear of the line hit at its feet',()=>{
+  for(const width of [320,844])for(const selection of [null,'Battle_bgHp_Select2']){
+    const tall=width===320,{self,enemy}=fight(width)
+    Object.assign(self,{x:tall?160:422,y:tall?215:140,width:tall?69.565:94})
+    self.u.silence=62
+    Object.assign(enemy,{x:tall?257.4:553,y:tall?250:189,width:self.width,selection,barLock:!!selection,
+      body:tall?{left:246,right:269,top:270,bottom:306}:{left:540,right:566,top:215,bottom:247}})
+    Object.assign(enemy.u,{hero:{id:167},action:'Atk4_2'})
+    const portrait=tall?{left:281.6,right:313,top:209,bottom:242,enemyPortrait:true}:
+      {left:680,right:723,top:152,bottom:192,enemyPortrait:true}
+    const ring=tall?{left:233,right:282,top:239,bottom:273}:{left:521,right:585,top:172,bottom:219}
+    ring.pierceTip=enemy.u
+    const placed=[ring]
+    const order=placeBars([self,enemy],self.u,60,placed,'off',null,width,self.u,[portrait])
+    fitCombatBars(order,[],placed,[portrait],null,width,tall?568:390)
+    assert.ok(enemy.compact)
+    for(const box of [ring,portrait,self.bounds,enemy.body])assert.ok(!overlaps(enemy.bounds,box))
+  }
+})
+
 test('an ally landing under an Airborne banner can use the row above it',()=>{
   for(const mode of ['clear','hud','edge','watched','separate','tight']){
     const {self,ally,enemy,draw}=fight()
@@ -2180,6 +2200,44 @@ test('the landscape Volley timer clears the new Chastise level after the vault',
     assert.ok(ally.compact.y+ally.casting.top+timerHeight*ally.heroScale<self.bounds.top)
     assert.equal(ally.compact.k,ally.heroScale)
   }
+})
+
+test('the player dial clears a slide between an allied caster and the chosen golem',()=>{
+  for(const locked of [false,true])for(const blocked of [false,true]){
+    const {self,ally,enemy,camp,draw}=fight(320)
+    Object.assign(self,{x:160,y:212.59,width:69.565})
+    Object.assign(ally,{x:76.52,y:180.01,width:69.565,body:{left:73.16,right:90.49,top:201.26,bottom:219.55}})
+    Object.assign(enemy,{x:118.26,y:176.53,width:69.565,body:{left:110.33,right:126.32,top:204.23,bottom:221.34}})
+    if(locked)Object.assign(enemy,{selection:'Battle_bgHp_Select2',barLock:true})
+    Object.assign(camp,{x:160,labelX:160,y:170.97,width:69.565,left:54.18,right:54.18,above:26,below:14})
+    const cub={u:{buff:'azure'},x:3.97,y:163.69,left:20.04,right:20.04,above:3,below:12}
+    const hud=[{left:3,right:47.2,top:103,bottom:147},{left:51,right:136.54,top:103,bottom:143}]
+    if(blocked)hud.push({left:215,right:258,top:210,bottom:248})
+    draw({bars:[self,ally,enemy],units:[camp,cub],hud})
+    if(blocked){
+      assert.equal(self.x,160)
+      continue
+    }
+    const boxes=[self.bounds,ally.bounds,enemy.bounds,camp.bounds,cub.bounds]
+    for(const [i,b] of boxes.entries())for(const o of [...hud,ally.body,enemy.body,...boxes.slice(i+1)])
+      assert.ok(!overlaps(b,o),JSON.stringify({locked,b,o}))
+    assert.ok(self.bounds.left>=118.26+1.5*69.565/5)
+    assert.ok(Math.round(self.x-93*self.heroScale)<=160)
+  }
+})
+
+test('a slide below a raised golem clears the level dial beside the player',()=>{
+  const {self,ally,enemy,camp,draw}=fight()
+  Object.assign(self,{x:370,y:110.07})
+  Object.assign(ally,{x:271.33,y:71.55,body:{left:267.37,right:287.85,top:95.21,bottom:116.83}})
+  Object.assign(enemy,{x:320.67,y:67.44,body:{left:311.29,right:330.2,top:98.72,bottom:118.96}})
+  Object.assign(camp,{x:370,labelX:370,y:60.87,left:54.18,right:54.18,above:26,below:14})
+  const hud=[{left:132,right:252,top:1,bottom:35.5}]
+  draw({bars:[self,ally,enemy],units:[camp],hud})
+  const boxes=[self.bounds,ally.bounds,enemy.bounds,camp.bounds]
+  for(const [i,b] of boxes.entries())for(const o of [...hud,ally.body,enemy.body,...boxes.slice(i+1)])
+    assert.ok(!overlaps(b,o),JSON.stringify({b,o}))
+  assert.ok(Math.round(self.x-93*self.heroScale)<=370)
 })
 
 test('Spear Will and its enemy dial stay above the ally and beside a marked golem',()=>{

@@ -14,6 +14,8 @@ import {cleaveHits} from './cleave-preview.js'
 import {cleaveRadius} from './dian-motion.js'
 import {ahead,slamForward,slamRadius,slamContact} from './mech-timing.js'
 import {piercePreview} from './pierce-preview.js'
+import {strikeDash,strikeDashPoint} from './strike-motion.js'
+import {meleeRoute,skillMotion} from './support-motion.js'
 import {stridePositions} from './stride.js'
 import {attackRate,basicDeadline} from './attack-speed.js'
 import {impactTime,tickRate,advanceTime} from './match-clock.js'
@@ -131,10 +133,23 @@ export function movingSwing(g,u,plan,at,start=g.time){
   return {...plan,origin:steerBefore(g,u,at,start)}
 }
 
+// A committed dash still moves with walking lead disabled. Keep each
+// route for the whole preview, including secondary victims of the arc.
+export function swingPositions(g,u,lead){
+  const flight=flightPositions(g,lead&&stridePositions(g,u))
+  const routes=new Map()
+  function route(e){
+    if(!routes.has(e))routes.set(e,strikeDash(e)?at=>strikeDashPoint(g,e,at):meleeRoute(g,e))
+    return routes.get(e)
+  }
+  const point=(e,at)=>at>g.time?route(e)?.(at)??flight(e,at):e
+  return {point,route}
+}
+
 function trackedPreview(g,u,v,strike,hidden){
   const t=g.time,lead=g.settings?.leadAim
-  const track=lead||g.heroes.some(e=>e.nimbus&&g.canFocus(e,hidden))
-  const point=track&&flightPositions(g,lead&&stridePositions(g,u))
+  const track=lead||g.heroes.some(e=>(e.nimbus||strikeDash(e)||skillMotion(e,t))&&g.canFocus(e,hidden))
+  const {point,route}=track?swingPositions(g,u,lead):{}
   let at,start=t,plan=strike?.sweep
   if(strike){
     if(plan.kind==='spear')return spearPreview(g,u,v,plan,point,hidden,true)
@@ -149,7 +164,7 @@ function trackedPreview(g,u,v,strike,hidden){
     start=impactTime(t,basicDeadline(u)-t)
     if(!Number.isFinite(start))return
     const ticks=Math.round((start-t)*tickRate)
-    const steps=point&&ticks>1?Array.from({length:ticks},(_,i)=>point(v,advanceTime(t,(i+1)/tickRate))):undefined
+    const steps=point&&(ticks>1||route(v))?Array.from({length:ticks},(_,i)=>point(v,advanceTime(t,(i+1)/tickRate))):undefined
     const aim=steps?.at(-1)??v
     const lift=g.input.precision&&!g.input.precision.pending&&g.input.precision.target===v
     const origin=tapPosition(lift?afterPrecisionLift(g):g,v,start,1,steps)

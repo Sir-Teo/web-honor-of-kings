@@ -1,7 +1,8 @@
 import {projectHalberd} from './lu-bu.js'
 import {strikeDash,strikeDashPoint} from './strike-motion.js'
 import {blastMotion} from './river-motion.js'
-import {defenseMotion} from './homing-arrival.js'
+import {defenseMotion,homingMotion} from './homing-arrival.js'
+import {supportDash} from './support-motion.js'
 import {dist} from './kits.js'
 import {inSight} from './vision.js'
 import {fieldDiagonal,inField} from './nav.js'
@@ -51,17 +52,26 @@ function place(hero,point){
 
 // The local defender can keep steering after a dash. Other predictions
 // see only committed movement, never a held stick on another hero.
-const shotRoute=(g,u)=>blastMotion(g,u)??defenseMotion(g,u)
+const advance=u=>u.leap||u.sweepDash?.kind==='advance'
+const committed=u=>advance(u)||strikeDash(u)
+const shotRoute=(g,u)=>advance(u)?homingMotion(g,u):blastMotion(g,u)??defenseMotion(g,u)
 
 // An ally's committed dash can intercept the shot or uncover a teammate.
 // Keep a supplied route or Flash landing fixed to its own forecast.
 function shotMotion(g,heroes,walker,walk,landing){
-  const moving=heroes.filter(h=>h.unit!==landing&&(h.unit.halberd||h!==walker&&strikeDash(h.unit)))
+  // Reuse one visible approach scan per interceptor. A vault moves
+  // after projectiles, so its position is the previous tick's step.
+  const moving=[]
+  for(const h of heroes){
+    const u=h.unit
+    if(u===landing||!u.halberd&&(h===walker||!committed(u)))continue
+    moving.push({h,route:advance(u)&&supportDash(g,u,g.player?.team)})
+  }
   return at=>{
     if(walker)place(walker,walk(at))
-    for(const h of moving){
+    for(const {h,route} of moving){
       if(h.unit.halberd)projectHalberd(h,h.unit,at)
-      else place(h,strikeDashPoint(g,h.unit,at))
+      else place(h,route?route(at):strikeDashPoint(g,h.unit,at))
     }
   }
 }
@@ -99,7 +109,7 @@ function timedContact(g,p,rocket,shape,subject,walk){
 export function shotContact(g,p,rocket,subject,route){
   const walk=subject&&(route??shotRoute(g,subject))
   const shape=rocket?rocketBox:sunBox
-  if(walk||g.heroes.some(h=>h.team!==p.u.team&&h.hp&&(h.invulnerable>g.time||h.recall||h.halberd||strikeDash(h))))
+  if(walk||g.heroes.some(h=>h.team!==p.u.team&&h.hp&&(h.invulnerable>g.time||h.recall||h.halberd||committed(h))))
     return timedContact(g,p,rocket,shape,subject,walk)
   const hit=intercept(g,p,rocket?Infinity:fieldDiagonal-(p.travel||0),shape)
   if(!hit)return
@@ -110,7 +120,7 @@ export function shotContact(g,p,rocket,subject,route){
 }
 
 export function exposedToShot(u,hit){
-  const moving=u.nimbus||u.halberd||strikeDash(u)||hit.walker?.unit===u
+  const moving=u.nimbus||u.halberd||committed(u)||hit.walker?.unit===u
   const point=moving&&hit.positions?.find(h=>h.unit===u)||u
   return !(point.invulnerable>hit.at||u.untargetableUntil>hit.at||u.invulnerable>hit.at||u.recall&&point.recall<hit.at-1e-8)&&
     dist(point,hit.center)<=hit.radius

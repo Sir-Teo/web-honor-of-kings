@@ -652,8 +652,57 @@ function startCrossing(g,h,id,enter){
   return target
 }
 
+function advanceAcross(g,u,enter){
+  Object.assign(u,{hero:heroes.find(h=>h.id===167),ranks:[1,1,1],y:enter?53.4:50})
+  const y=enter?-1:1
+  const minion=g.add(1-u.team,'minion',{x:u.x,y:u.y+1.7*y},5000,0,1)
+  assert.ok(g.cast(u,1,{x:0,y}))
+  return minion
+}
+
 for(const id of [112,169]){
   const rocket=id===112,name=rocket?'cannon':'arrow'
+
+  test(name+' samples Furious Advance and the airborne step separately, keeping Flash fixed',()=>{
+    const {g,u,shot,source,approach,step}=lane(id)
+    approach()
+    advanceAcross(g,u,true)
+    const hit=shotWarning(g)
+    assert.equal(hit.first,u)
+    assert.deepEqual(flashShot(g,{x:u.x,y:u.y}),{clear:true,label:'Clears '+name,at:hit.at})
+    assert.equal(incomingFire(g,u).damage,0)
+    source.revealed=g.time+5
+    const hp=u.hp,fire=incomingFire(g,u)
+    assert.equal(fire.last,hit.at)
+    step(3)
+    assert.ok(u.leap)
+    assert.equal(shotContact(g,shot,rocket).at,hit.at)
+    step(Math.round((hit.at-g.time)*tickRate)-1)
+    assert.equal(u.hp,hp)
+    assert.equal(u.y,hit.point.y)
+    step(1)
+    assert.equal(u.hp,hp-fire.hpLoss)
+    assert.ok(u.hp<hp)
+  })
+
+  test(name+' splash follows a vaulting ally unless the approach is interrupted',()=>{
+    for(const stopped of [false,true]){
+      const {g,u,ally,source,shot,approach,step}=lane(id,'splash')
+      approach()
+      source.revealed=g.time+5
+      advanceAcross(g,ally,true)
+      if(stopped)ally.stun=g.time+1
+      const hit=shotWarning(g),hp=u.hp
+      assert.equal(shotContact(g,shot,rocket)?.first,stopped?undefined:ally)
+      assert.equal(!!hit,!stopped)
+      assert.equal(!!flashShot(g,{x:50,y:58}),!stopped)
+      const fire=incomingFire(g,u)
+      if(hit)assert.equal(fire.last,hit.at)
+      step(hit?Math.round((hit.at-g.time)*tickRate):27)
+      assert.equal(u.hp<hp,!stopped)
+      assert.equal(u.hp,hp-fire.hpLoss)
+    }
+  })
 
   test(name+' warns on Thunderblaze entry, keeps Flash fixed and respects the actual shield',()=>{
     for(const enter of [true,false]){
@@ -725,3 +774,17 @@ for(const id of [112,169]){
     }
   })
 }
+
+test('a concealed Advance blocker cannot reveal an earlier cannon hit',()=>{
+  const {g,u,approach,step}=lane(112)
+  approach()
+  const minion=advanceAcross(g,u,false)
+  const concealed=g.concealed.bind(g)
+  g.concealed=(e,...args)=>e===minion||concealed(e,...args)
+  assert.equal(shotWarning(g),undefined)
+  g.concealed=concealed
+  const hit=shotWarning(g),hp=u.hp
+  assert.equal(hit.first,u)
+  step(Math.round((hit.at-g.time)*tickRate))
+  assert.ok(u.hp<hp)
+})

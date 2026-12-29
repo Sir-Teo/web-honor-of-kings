@@ -1,5 +1,6 @@
+import {meleeRoute} from './support-motion.js'
 import {chargeDamage,chargePoint,chargeTrack} from './arthur.js'
-import {arthurPosition,arthurRoute} from './arthur-release.js'
+import {arthurPosition} from './arthur-release.js'
 import {steerBefore} from './ground-danger.js'
 import {shieldTotal} from './kits.js'
 import {tickRate,advanceTime} from './match-clock.js'
@@ -28,6 +29,12 @@ export function chargeExchange(g,target,ready,until){
     return dash?chargePoint(dash,at):u
   }
   if(d.kind==='advance')return {targetAt:advanceSupport(g,target,false,u,centerAt)}
+  return ramExchange(g,target,until,centerAt)
+}
+
+export function ramExchange(g,target,until,centerAt){
+  const u=g.player,d=target.sweepDash
+  if(!d||target.hero?.id!==105||target.life!==d.life||target.action!==d.action)return
   const spirit=[],seen=new Set(d.seen)
   for(const frame of sweepFrames(g.time,target,d)){
     if(frame.at>until)break
@@ -47,7 +54,7 @@ export function chargeExchange(g,target,ready,until){
 // On commitment, whirlContacts reads the actual dash, including its stop.
 function strikePath(g,target,ready,exchange){
   const u=g.player
-  const dash=exchange?.targetAt??arthurRoute(g,target)
+  const dash=exchange?.targetAt??meleeRoute(g,target)
   const path={targetAt:dash??(at=>arthurPosition(g,target,Math.round((at-g.time)*tickRate)))}
   if(ready){
     const {origin,landing,windup:start}=ready

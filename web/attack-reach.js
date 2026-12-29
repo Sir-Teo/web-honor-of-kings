@@ -3,7 +3,7 @@ import {impactTime,tickRate,advanceTime} from './match-clock.js'
 import {walkStep} from './ground-steering.js'
 import {leapSamples} from './leap-plan.js'
 import {strikeDash,strikeDashPoint} from './strike-motion.js'
-import {supportDash} from './support-motion.js'
+import {supportDash,skillMotion} from './support-motion.js'
 import {takeoffTick} from './lu-bu.js'
 import {walkGround} from './ground-motion.js'
 import {dist} from './kits.js'
@@ -23,7 +23,7 @@ export function afterPrecisionLift(g){
 // queued strikes. The first sample precedes the enemy's next walk.
 const tapFrames=Array.from({length:1+Math.ceil(attackTapWindow*tickRate)},(_,ticks)=>
   Array.from({length:ticks},(_,i)=>({n:i+1})))
-const beforeSwing=(target,t)=>strikeDash(target)||target.sweepDash||target.dianMotion||target.star?.returnAt>t
+const beforeSwing=(target,t)=>strikeDash(target)||!target.leap&&skillMotion(target,t)
 const movesFirst=(g,target)=>g.units.indexOf(target)<g.units.indexOf(g.player)
 const beforeTap=(g,target)=>beforeSwing(target,g.time)||target.leap&&movesFirst(g,target)
 export function tapSteps(g,target,ticks){

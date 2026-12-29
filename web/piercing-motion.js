@@ -1,4 +1,4 @@
-import {projectilePoint} from './kaizer.js'
+import {strikeDash,strikeDashPoint} from './strike-motion.js'
 import {impactTime} from './match-clock.js'
 import {turn,sweepWindows,margin,facing} from './aim-windows.js'
 import {strikeRange,coversStrike} from './strike-shapes.js'
@@ -11,7 +11,7 @@ export function motionPlan(g,u,origin,shot,hidden,only,lead=true){
   const steps=sweepFrames(g.time,shot)
   const range=strikeRange(shot.area)+1e-8
   const paths=stridePaths(g,u,origin,steps,range,e=>only&&e!==only||hidden(e),
-    {lead,dash:projectilePoint,leaps:shot.oak})
+    {lead,dash:strikeDashPoint,committed:strikeDash,leaps:shot.oak})
   if(paths)return {t:g.time,origin,shot,steps,paths}
 }
 
@@ -60,9 +60,9 @@ function spans(plan,path){
 // Prefer a heading which covers both a stop and a continued run. Never
 // point the shot behind the caster just because a target is close enough
 // to fit inside the entire launch box.
-function single(plan,primary,direct,ranges){
+function single(plan,primary,direct,ranges,release){
   if(!primary.points||ranges.length===1&&ranges[0][1]-ranges[0][0]>=turn-1e-8)return direct
-  const stopped=spans(plan,{e:primary.e})
+  const stopped=spans(plan,{e:release})
   let best,room=0,dot=-Infinity
   function consider(a,b){
     const width=b-a
@@ -99,12 +99,12 @@ function score(plan,v,primary){
 
 const better=(a,b)=>a.heroes-b.heroes||a.focus-b.focus||a.total-b.total
 
-export function interceptAim(plan,target,direct,group,allow){
+export function interceptAim(plan,target,direct,group,allow,release=target){
   const primary=plan.paths.find(path=>path.e===target)
   if(!primary)return direct
   const ranges=spans(plan,primary)
   if(!ranges.length)return direct
-  let base=single(plan,primary,direct,ranges)
+  let base=single(plan,primary,direct,ranges,release)
   // Keep the original Flash destination on a tie. A safe turn needs
   // to gain a hit or preserve more power through a crossing soldier.
   if(allow&&base!==direct){

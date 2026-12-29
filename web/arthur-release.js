@@ -2,7 +2,7 @@ import {seal,excaliburContact} from './arthur-timing.js'
 import {sealBurn,sealRate,excaliburLanding,tracksExcalibur} from './arthur.js'
 import {nimbusBefore} from './wukong.js'
 import {strikeDash,strikeDashPoint,orderedStrikePoint} from './strike-motion.js'
-import {supportDash} from './support-motion.js'
+import {meleeRoute} from './support-motion.js'
 import {whirlOrigin} from './whirl-contacts.js'
 import {sealHits} from './excalibur-danger.js'
 import {swingThreat} from './melee-threats.js'
@@ -10,13 +10,6 @@ import {steerBefore,steeringInput} from './ground-steering.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {enemyDistance} from './targeting.js'
 import {projectileStride,strideSamples} from './stride.js'
-
-// Charge acquisition and the committed sword both sample after
-// the dash pass, but before any vault step in the movement pass.
-export function arthurRoute(g,v){
-  if(v.leap||v.sweepDash||v.star?.returnAt>g.time||v.dianMotion)
-    return supportDash(g,v,g.player.team,g.player)
-}
 
 export function arthurPosition(g,v,n){
   if(v.nimbus)return n>1?nimbusBefore(v,g.time,n):v
@@ -31,7 +24,7 @@ export function arthurPosition(g,v,n){
     }
     return strikeDashPoint(g,v,at)
   }
-  const dash=n&&arthurRoute(g,v)
+  const dash=n&&meleeRoute(g,v)
   if(dash)return dash(advanceTime(g.time,n/tickRate))
   const track=n&&g.settings.leadAim&&projectileStride(g,g.player,v)
   return track?strideSamples(v,track,[{n}])[0]:v

@@ -1492,6 +1492,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const {move,attack,flick}=game.input
     const aiming=!!game.input.preview||!!leap||player.hero.id===105&&[0,2].includes(game.input.bufferedSkill?.i)
     if(!game.practice&&!game.replay&&defenseCache.t===t&&defenseCache.px===player.x&&defenseCache.py===player.y&&
+       defenseCache.sweepDash===player.sweepDash&&defenseCache.leap===player.leap&&
        defenseCache.chargeDash===player.chargeDash&&defenseCache.staffDash===player.staffDash&&
        defenseCache.lightningDash===player.lightningDash&&defenseCache.tempestDash===player.tempestDash&&defenseCache.nimbus===player.nimbus&&
        defenseCache.halberd===player.halberd&&defenseCache.hp===player.hp&&defenseCache.shroud===player.shroud&&defenseCache.immune===player.immune&&
@@ -1521,6 +1522,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     defenseCache.mx=move.x;defenseCache.my=move.y;defenseCache.attack=attack;defenseCache.flick=flick
     defenseCache.halberd=player.halberd
+    defenseCache.sweepDash=player.sweepDash;defenseCache.leap=player.leap
     defenseCache.chargeDash=player.chargeDash;defenseCache.staffDash=player.staffDash
     defenseCache.lightningDash=player.lightningDash
     defenseCache.tempestDash=player.tempestDash;defenseCache.nimbus=player.nimbus
@@ -3197,6 +3199,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     if(ending==null&&marker)enemyHud?.drawLink(hud,hudPoint,marker.target,hidden,w,h,s)
     const sling=!split&&player.hero.id===153?slingPreview(game,flashPoint,e=>hidden.has(e)):undefined
+    const blink=flashLine(game)
+    const pierce=player.hero.id===153?sling:
+      piercingPreview(game,blink,e=>hidden.has(e))
     const throwOrigin=notes?.origin||!clock?.shot&&clock?.origin||sling?.planned&&sling.origin
     const throwPoint=throwOrigin&&dist(throwOrigin,player)>.1&&throwOrigin
     if(throwPoint){
@@ -3249,6 +3254,15 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
             // A lunging hero can still be under Cancel after its
             // forecast marker has moved clear of the button.
             if((reservedHearts||marked)&&covers(target,0))leftMark=screen(target)[0]>cancelBounds.left+cancelBounds.width/2
+          }
+        }else if(pierce&&pierce!==sling){
+          for(const {target,p} of pierce.contacts){
+            if(!target.hero||!p||!strikeDash(target))continue
+            const point=screen(p)
+            caption=cancelCaption(cancelBounds,point,1.6*s,screen(target))
+            if(!caption)continue
+            leftMark=point[0]>cancelBounds.left+cancelBounds.width/2
+            break
           }
         }else if(contact)caption=cancelCaption(cancelBounds,screen(contact),1.65*s)
         else if(blastPlan?.spec.kind==='area')caption=cancelCaption(cancelBounds,screen(blastPlan.center),1.4*s)
@@ -3709,6 +3723,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const visibleBars=edges.length?bars.filter(b=>!edges.some(e=>e.u===b.u)):bars
     const packed=desktop&&w<h&&panelBounds&&visibleBars.length>2&&visibleBars.some(b=>
       b.u.team!==player.team&&b.y>h*.15&&b.y<h*.48)
+    // A lunging hero can end directly beneath its own HP bar.
+    // Reserve the contact ring before fitting the selected dial.
+    if(pierce&&pierce!==sling)for(const {target,p} of pierce.contacts){
+      if(!target.hero||!p||!strikeDash(target))continue
+      const [x,y]=hudPoint(p),r=1.6*s
+      occupied.push({left:x-r-2,right:x+r+2,top:y-r*aspect-2,bottom:y+r*aspect+2,pierceTip:target})
+    }
     if(markers.length)occupied.push(...markers)
     const startBars=occupied.length
     const sorted=placeBars(visibleBars,player,t,occupied,game.settings.heroNames,strip,w,watched,barControls,attributes)
@@ -4296,7 +4317,6 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       occupied.push(...numberBounds)
       if(!landingPlan&&!pitAim)drawNumbers(hud,game,hudPoint,occupied,w,h,s)
     }
-    const blink=flashLine(game)
     let fanLabels,fanHint,fanStart
     function fanAnchor(target,entry){
       return (strikeDash(target)||target.halberd)&&entry.point||target
@@ -4413,8 +4433,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         hud.restore()
       }
     }
-    const pierce=player.hero.id===153?sling:
-      piercingPreview(game,blink,e=>hidden.has(e))
+    if(pierce&&pierce!==sling&&!blink&&dist(player,pierce.origin)>.1)markStride(player,pierce.origin,true)
     if((blink&&!flame&&!shotGuide)||pierce?.draw){
       ctx.globalAlpha=.5
       drawAim(ctx,screen(blink?.origin||pierce?.origin||player),s,aspect,blink?.spec||pierce?.guide||shape(player.hero,0),blink?.v||pierce.v,player)
@@ -4790,7 +4809,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       }
       if(player.hero.id===174&&spec===shape(player.hero,2))drawVault()
       healingAim=healAim(game,spec)
-      const aimCenter=openingSearch?.origin??healingAim?.origin??notes?.origin??fanStart??soul?.origin??roaring?.plan.origin??launch
+      const aimCenter=openingSearch?.origin??healingAim?.origin??notes?.origin??fanStart??soul?.origin??roaring?.plan.origin??(pierce&&!pierce.draw?pierce.origin:launch)
       const flameGuide=flame&&(blink||flame.spec===spec)
       if((!sweepAim||player.hero.id===538)&&!tempest&&!flameGuide&&(!clock||clock.shot)&&!indicator&&spec.kind!=='sector'&&spec.kind!=='area'&&spec.kind!=='box')
         drawAim(ctx,screen(aimCenter),s,aspect,pierce?.spec===spec?pierce.guide:spec,direction,aimCenter,!!indicator)
@@ -4937,7 +4956,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         if(x<0||x>w||y<0||y>h)continue
         const hit=piercingForecast(game,player,contact)
         const text=piercingCaption(contact,hit,t)
-        if(contact.sling||e.tempestDash||e.halberd&&anchor!==e){
+        if(contact.sling||strikeDash(e)||e.halberd&&anchor!==e){
           const pose=anchor===e?'':e.halberd?' · Landing':' · Dash path'
           piercingHints.push(e.hero.name+pose+' · '+text)
         }

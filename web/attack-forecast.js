@@ -1,6 +1,4 @@
-import {arthurRoute} from './arthur-release.js'
-import {strikeDash,strikeDashPoint} from './strike-motion.js'
-import {chargeExchange,strikeForecast} from './charge-forecast.js'
+import {chargeExchange,ramExchange,strikeForecast} from './charge-forecast.js'
 import {chargeLanding} from './arthur.js'
 import {chargeContact} from './arthur-timing.js'
 import {swingInReach} from './melee.js'
@@ -17,7 +15,7 @@ import {canVolley} from './hou-yi.js'
 import {volleyReady} from './bow-preview.js'
 import {basicBlocked} from './strikes.js'
 import {piercing} from './attack-contacts.js'
-import {trackedSwing} from './swing-preview.js'
+import {trackedSwing,swingPositions} from './swing-preview.js'
 import {pierceAt} from './pierce-preview.js'
 import {thunderArrival} from './thunder-preview.js'
 import {impactTime,tickRate} from './match-clock.js'
@@ -46,22 +44,14 @@ export function positionAtHit(g,u,v,at){
 // A manual forecast starts between ticks. An idle attack is evaluated
 // inside the movement pass, possibly before the defender's current step.
 export function defensePath(g,u,lead=g.settings.leadAim,start=g.time){
-  const flight=flightPositions(g,lead&&stridePositions(g,u))
-  // A charged attack locks its landing at windup, then checks the
-  // victim again at sword contact. Share that path with item splashes.
-  const charged=u.hero.id===166&&u.charge>start
-  const routes=charged?new Map():null
-  function route(e){
-    if(!routes.has(e))routes.set(e,strikeDash(e)?at=>strikeDashPoint(g,e,at):arthurRoute(g,e))
-    return routes.get(e)
-  }
-  const point=charged?(e,at)=>at>g.time?route(e)?.(at)??flight(e,at):e:flight
+  const melee=trackedSwing(u,start),manualSwing=melee&&u===g.player
+  const {point,route}=manualSwing?swingPositions(g,u,lead):{point:flightPositions(g,lead&&stridePositions(g,u))}
   // An earlier primary can supply the third stack before the queued
   // attack. Share the ring preview's check without changing the archer.
   const loaded=u.hero.id===169&&u.multi>start&&start>g.time&&!canVolley(u,start)&&volleyReady(g,u,start,point)
   const actor=loaded?Object.assign(Object.create(u),{chastise:3,chastiseUntil:Infinity}):u
   // A stationary target can put a moving bystander in the line of fire.
-  const committed=e=>e.nimbus||charged&&route(e)||e.halberd&&(u.hero.id===537||trackedSwing(u,start))
+  const committed=e=>e.nimbus||manualSwing&&route(e)||e.halberd&&(u.hero.id===537||melee)
   const moving=e=>e.hero&&(committed(e)||lead&&point(e,g.time+2/tickRate)!==e)
   let crossing
   function tracks(v){
@@ -69,10 +59,9 @@ export function defensePath(g,u,lead=g.settings.leadAim,start=g.time){
     if(moving(v)||canVolley(actor,start)||canVolley(u,g.time))return true
     // A soldier walking out of melee reach also cancels the arc.
     // A second troop entering it can change crit order or isolation.
-    const melee=trackedSwing(u,start)
     if(melee&&lead&&g.projectileTracks)return true
     if(u.hero.id!==537&&!melee&&!piercing(u,start)&&!spreadsOnHit(u,start))return false
-    return crossing??=g.heroes.some(e=>e.team!==u.team&&e.hp&&(lead||committed(e))&&!g.concealed(e,u.team)&&moving(e))
+    return crossing??=g.heroes.some(e=>e.team!==u.team&&e.hp&&!g.concealed(e,u.team)&&moving(e))
   }
   return {point,tracks,clock:g,actor}
 }
@@ -100,7 +89,7 @@ function trace(g,u,v,aim,path){
     const exchange=chargeExchange(clock,v,{origin:u,landing,windup:t},at)
     const contact=exchange?.targetAt?(e,time)=>e===v?exchange.targetAt(time):point(e,time):point
     if(!swingInReach({reach:u.range},landing,contact(v,at)))return {contacts:[],point:contact}
-    return {aim,point:contact,spirit:exchange?.spirit}
+    return {aim,point:contact,spirit:exchange?.spirit,clock}
   }
   if(piercing(u,t)){
     const lane=pierceAt(g,u,v,t,point,{clock})
@@ -134,6 +123,16 @@ function trace(g,u,v,aim,path){
     if(!melee&&!(u.thunderHit>t||u.legacyUntil>t))
       return {aim,point,contacts:main==null?[]:[{target:v,at:[main]}]}
     return {aim,point,main,clock}
+  }
+  // Even an ordinary swing can land after Burst Ram earns Spirit.
+  // Only the visible part of that sweep before contact changes damage.
+  if(v.sweepDash&&v.hero.id===105&&clock.player===path.actor){
+    const earlier=clock.heroes.indexOf(v)<clock.heroes.indexOf(clock.player)
+    const spiritAt=until=>ramExchange(clock,v,until,at=>{
+      if(earlier)at-=1/tickRate
+      return at<t-1e-8?clock.player:positionAtHit(g,u,aim,at)
+    })?.spirit
+    return {aim,point,clock,spiritAt}
   }
   return {aim,point,clock}
 }

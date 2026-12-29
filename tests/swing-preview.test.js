@@ -1283,3 +1283,42 @@ test('sword reflection prices the group at the tap or committed contact tick',()
     assert.ok(Math.abs(actual-expected)<1e-6,JSON.stringify({tap,safe,tick,actual,expected}))
   }
 })
+
+for(const [id,slot,age] of [[117,0,0],[105,0,0],[538,1,0],[538,2,4],[129,2,4],[167,1,0],[537,0,0],[193,1,3]]){
+  test('ordinary swing, tower switch and reflected HP during '+hero(id).name+' skill '+(slot+1),()=>{
+    for(const [dx,gap,wait,leadAim] of [[1,2,1,false],[-1,1,1,true],[0,1,1,false],[1,2,4,true]]){
+      const g=new Match(hero(166),{autoAttack:false,arcana:{},leadAim,tapHealthBars:true},null,heroes,null,'Standard',null,hero(id))
+      const [u,v]=g.heroes
+      g.sample=()=>false
+      g.wave=Infinity
+      g.bot=g.defend=()=>{}
+      Object.assign(u,{x:43,y:44,indomitable:20,revealed:20,nextShop:100})
+      Object.assign(v,{x:43+gap,y:44,hp:9000,max:9000,revealed:20,nextShop:100,ranks:[1,1,1]})
+      g.add(0,'minion',{x:v.x+(id===167?3:5)*dx,y:v.y+(dx?0:3)},5000,1,1)
+      assert.ok(g.cast(v,slot,{x:dx,y:dx?0:1,distance:5}))
+      for(let i=0;i<age;i++)g.tick(1/30)
+      Object.assign(u,{x:v.x-gap,y:v.y,next:wait===1?g.time:g.time+wait/30})
+      const cover=g.add(0,'minion',{x:u.x,y:u.y+3},5000,1,1)
+      const tower=g.add(1,'tower',{x:u.x+2,y:u.y+2},5000,1,1)
+      Object.assign(tower,{range:11,focus:cover})
+      g.defenses=[tower]
+      startCountersiege(g,v)
+      const guide=targetMarker(g,v)?.sweep
+      const risk=directAttackRisk(g,v)
+      const reflect=wait===1?counterRisk(g,u,v,true)?.loss:undefined
+      const hurt=g.hurt.bind(g)
+      let returned=0
+      g.hurt=(actor,target,...args)=>{
+        const hp=target.hp,result=hurt(actor,target,...args)
+        if(args[4]==='Countersiege'&&target===u)returned+=hp-u.hp
+        return result
+      }
+      assert.ok(g.tapLock(v,'bar'))
+      for(let i=0;i<wait+17;i++)g.tick(1/30)
+      const hit=tower.focus===u
+      assert.equal(!!guide&&!guide.plan.warning,hit)
+      assert.equal(risk,hit?'tower':undefined)
+      if(wait===1)assert.ok(Math.abs((reflect||0)-returned)<1e-6)
+    }
+  })
+}

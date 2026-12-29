@@ -2,11 +2,24 @@ import {advanceSupport,leapPoint} from './wukong.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {dianPoint} from './dian-motion.js'
 import {sweepPoint} from './dash-sweep.js'
+import {hammerPoint} from './wuyan.js'
 import {open} from './nav.js'
+
+export const skillMotion=(v,t)=>v.leap||v.hammerDash||v.sweepDash||v.dianMotion||v.star?.returnAt>t
+
+// Basic swings and Arthur's skills check after dashes and before
+// walking. The airborne part of a vault moves in the walking pass.
+export function meleeRoute(g,v){
+  if(skillMotion(v,g.time))return supportDash(g,v,g.player.team,g.player)
+}
 
 // Movement committed before both roaming and songs. Neither a future
 // walking order nor a target's next decision belongs in this forecast.
 export function supportDash(g,h,viewer,observer,afterWalk=false){
+  if(h.hammerDash){
+    const t=g.time
+    return h.stun>impactTime(t,0)?()=>h:at=>hammerPoint(h,t,at-t)
+  }
   const star=h.star
   if(star?.hit)return at=>star.preview(star,at)
   const d=h.dianMotion

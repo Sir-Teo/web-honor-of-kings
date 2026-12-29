@@ -4650,3 +4650,31 @@ test('a Time Bomb can reach a soldier only during the retreat of a point-blank F
     assert.equal(m.hp,burst?0:36)
   }
 })
+
+test('Storm and Stress blocks Volley at its live speed, including during Hurricane Hammer',()=>{
+  for(const [offset,spinning,blocked] of [[0,false,false],[2.5,false,true],[2.5,true,false],[1.5,true,true]]){
+    const {g,u,a,m,step}=scene()
+    a.ranks=[1,1,1]
+    assert.ok(g.cast(a,2,{x:1,y:0}))
+    step(26)
+    const e=Object.assign(g.makeHero(hero(117),1,1),{
+      x:a.x+3,y:a.y+offset,ranks:[1,1,1],revealed:g.time+5
+    })
+    g.heroes.push(e)
+    g.units.push(e)
+    if(spinning)assert.ok(g.cast(e,2))
+    assert.ok(g.cast(e,0,{x:0,y:offset?-1:1}))
+    const before=[g.seed,e.x,e.y,e.hammerDash,m.hp]
+    const hit=()=>laneSpellContacts(g,u.team,6).get(m)?.length??0
+    assert.equal(lastHitHint(g,m),blocked)
+    e.stun=g.time+1
+    assert.equal(hit(),offset?1:0)
+    e.stun=0
+    assert.equal(hit(),blocked?0:1)
+    assert.deepEqual([g.seed,e.x,e.y,e.hammerDash,m.hp],before)
+    step(5)
+    assert.equal(m.hp,36)
+    step()
+    assert.equal(m.hp,blocked?36:0)
+  }
+})
