@@ -1,10 +1,10 @@
 import {shape} from './aim.js'
-import {arenaRadius} from './lu-bu.js'
+import {arenaRadius,halberdPoint,halberdLandingPoint,halberdPosition} from './lu-bu.js'
 import {dist} from './kits.js'
 import {steerBefore,steeringInput} from './ground-steering.js'
 import {advanceTime,impactCountdown,impactTime,tickRate} from './match-clock.js'
 import {stridePositions} from './stride.js'
-import {strikePoint} from './strike-aim.js'
+import {strikePoint,strikeLaunch} from './strike-aim.js'
 import {advanceNimbus,copyNimbus,endRecall,recallTick} from './wukong.js'
 import {projectSequence} from './team-aid.js'
 import {skillDamage} from './skill-damage.js'
@@ -37,7 +37,14 @@ function grounded(e,t,at){
 export function arenaGuide(g,hidden,blink){
   const plan=arenaPlan(g,blink)
   if(!plan)return
-  const {player:u,time:t}=g,{arena}=u,{point,at,power}=plan
+  const {player:u,time:t}=g,{arena}=u,{at,power}=plan
+  const launch=strikeLaunch(g,hidden,at,time=>steerBefore(g,u,time,t,blink||u))
+  if(launch){
+    plan.point=launch.point
+    plan.showZone=!!blink||!!arena&&dist(plan.point,arena.center)>1e-8
+  }
+  const {point}=plan
+  let dodge
   const contacts=new Map(),trails=[]
   const slowed=new Map()
   // Sample each walk only up to its first crossing. An earlier rim
@@ -48,8 +55,14 @@ export function arenaGuide(g,hidden,blink){
   })
   const inside=p=>dist(point,p)<=arenaRadius+1e-8
   for(const e of g.heroes){
-    if(e.team===u.team||e.retired||!targetable(e,t)||hidden.has(e)||e.invulnerable>at)continue
-    const position=time=>e.nimbus||e.tempestDash?strikePoint(g,e,time):walk?walk(e,time):e
+    if(e.team===u.team||e.retired||!e.hp||hidden.has(e))continue
+    if(e.halberd&&!halberdPoint(e,at)){
+      if(inside(halberdPosition(e,at)))dodge=e
+      continue
+    }
+    const landing=halberdLandingPoint(e,at)
+    if(!targetable(e,landing?at:t)||e.invulnerable>at)continue
+    const position=time=>e.nimbus||e.tempestDash||e.halberd?strikePoint(g,e,time):walk?walk(e,time):e
     const guard=e.teleportGuards||g.practice?.guard.has(e)
     const rimAt=arena?.rimAt?.(e,position,at)
     const rim=rimAt!=null&&{u,slot:2,spell:true,at:rimAt,power:guard?0:arena.rimDamage,pure:u.enchant>rimAt}
@@ -86,11 +99,11 @@ export function arenaGuide(g,hidden,blink){
     if(!events.some(event=>event.hit===sweep&&!event.blocked))continue
     if(p!==e)trails.push({target:e,p,inside:true})
     const result=skillDamage(g,e,events,2,guard)
-    const label=(result.count>1?'2 hits · ':'')+result.outcome
-    contacts.set(e,{...result,target:e,label,color:result.remaining?'#9ffff7':'#ffab98'})
+    const label=(landing?'Landing · ':'')+(result.count>1?'2 hits · ':'')+result.outcome
+    contacts.set(e,{...result,target:e,landing,label,color:result.remaining?'#9ffff7':'#ffab98'})
   }
   const count=contacts.size
-  const hint='Sweep in '+impactCountdown(at,t)+(count>1?' · '+count+' heroes':count?'':' · No visible hit')
+  const hint=dodge&&!count?dodge.hero.name+' dodges':'Sweep in '+impactCountdown(at,t)+(count>1?' · '+count+' heroes':count?'':' · No visible hit')
   const details=[...contacts.values()].map(b=>b.target.hero.name+' · '+b.label)
   return {plan,contacts,trails,hint,description:[hint,...details].join(' · ')}
 }

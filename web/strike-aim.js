@@ -1,7 +1,7 @@
 import {turn,facing,windows,contains} from './aim-windows.js'
 import {shape} from './aim.js'
 import {clawArea,clawShape,clawContact,slamContact} from './mech-timing.js'
-import {arenaRadius,slashArea,slashContact,soulArea,souleaterBox,soulShield} from './lu-bu.js'
+import {arenaRadius,halberdInterrupt,halberdLandingPoint,halberdPosition,halberdPoint,slashArea,slashContact,soulArea,souleaterBox,soulShield} from './lu-bu.js'
 import {moonslash,sweepArea,sweepShape,sweep,sweepOrigin} from './ying-timing.js'
 import {coversStrike,strikeRange} from './strike-shapes.js'
 import {impactTime,tickRate,advanceTime} from './match-clock.js'
@@ -53,12 +53,26 @@ function eligible(e,area,at){
 // Nimbus moves later, so only its last completed step counts. Neither
 // committed path depends on the walking lead preference.
 export function strikePoint(g,e,at,u=g.player,lead=g.settings.leadAim){
-  if(e.tempestDash)return projectilePoint(g,e,at)
+  if(e.halberd||e.tempestDash)return projectilePoint(g,e,at)
   if(e.nimbus){
     const steps=Math.round((at-g.time)*tickRate)+(walkPending(g,e)?1:0)
     return steps>1?nimbusBefore(e,g.time,steps):e
   }
   return lead?blastPoint(g,u,e,at-g.time):e
+}
+
+// A visible arena launches before a reservation can fire. Once a
+// swing has started the launch stops steering, not the committed hit.
+export function strikeLaunch(g,hidden,at,position){
+  const u=g.player
+  for(const e of g.heroes){
+    if(!e.halberd||e.team===u.team||!e.hp||e.retired||hidden.has(e))continue
+    const launch=halberdInterrupt(g,u,e,at)
+    if(!launch)continue
+    const p=position(launch.at)
+    if(Math.hypot(p.x-launch.center.x,p.y-launch.center.y)<=arenaRadius+1e-8)
+      return {...launch,point:p}
+  }
 }
 
 const leftBefore=(g,e,at)=>e.recall>g.time&&recallTick(e,g.time)<at-1e-8
@@ -67,10 +81,11 @@ function candidates(g,u,area,origin,hidden,predict,at=contactTime(area,g.time,u)
   const result=[],radius=strikeRange(area)+1e-8
   const lead=area===slashArea?maxStrideSpeed*(at-g.time):9
   // Only Souleater benefits from adding soldiers and jungle monsters.
-  const pool=area===soulArea?g.enemies(u,radius+(predict?lead:0),origin):g.heroes
+  const pool=area===soulArea?(predict?g.units:g.enemies(u,radius,origin)):g.heroes
   for(const e of pool){
-    if(e.team===u.team||e.retired||e.returning||e.kind==='tower'||e.kind==='base'||!targetable(e,g.time))continue
-    if(!(predict&&(e.nimbus||e.tempestDash))&&Math.hypot(e.x-origin.x,e.y-origin.y)>radius+(predict?lead:0))continue
+    if(e.team===u.team||e.retired||e.returning||e.kind==='tower'||e.kind==='base'||
+      !targetable(e,halberdLandingPoint(e,at)?at:g.time))continue
+    if(!(predict&&(e.nimbus||e.tempestDash||e.halberd))&&Math.hypot(e.x-origin.x,e.y-origin.y)>radius+(predict?lead:0))continue
     if(hidden(e)||!eligible(e,area,at)||(area===slashArea||area===clawArea)&&leftBefore(g,e,at))continue
     const p=predict&&(e.hero||area===soulArea)?predict(e):e
     if(!p)continue
@@ -124,7 +139,6 @@ export function strikeAim(g,u,area,target,original,predict,{origin,at}={}){
 
 function soulPoint(g,e,at){
   if(leftBefore(g,e,at))return
-  if(e.halberd)return projectilePoint(g,e,at)
   return strikePoint(g,e,at)
 }
 
@@ -287,7 +301,8 @@ export function botStrike(g,u,area,target,direct){
 function aimedStrike(g,u,area,target,direct,{origin,at,predict},group){
   if(!eligible(target,area,at)||leftBefore(g,target,at))return
   const point=predict(target)
-  const stopped=target.tempestDash?point:target
+  if(!point)return
+  const stopped=target.tempestDash||target.halberd?point:target
   let lead
   if(area===slashArea)lead=thrustHeading(origin,stopped,point,direct)
   else if(origin!==u||point!==target){
@@ -309,7 +324,7 @@ export function smashFlash(g,u,target,direct){
   const t=g.time,at=impactTime(t,u.claw.start+clawContact-t)
   if(!eligible(target,clawArea,at)||leftBefore(g,target,at))return direct
   const point=strikePoint(g,target,at)
-  if(point===target)return direct
+  if(!point||point===target)return direct
   const landing=flashLanding(u,direct)
   if(!landing)return direct
   const jump=u.mechJump&&impactTime(t,u.mechJump.start+slamContact-t)
@@ -332,13 +347,15 @@ export function strikePreview(g,area,v,hidden,origin,frame){
   if(area===slashArea||area===soulArea){
     frame??=area===soulArea?soulFrame(g):thrustFrame(g,undefined,origin,origin&&u.halberdSlash)
     const targets=[],trails=[]
+    const dodge=g.heroes.find(e=>e.halberd&&e.team!==u.team&&e.hp&&!e.retired&&!hidden(e)&&
+      !halberdPoint(e,frame.at)&&coversStrike(area,frame.origin,v,halberdPosition(e,frame.at)))
     for(const {e,p} of candidates(g,u,area,frame.origin,hidden,frame.predict,frame.at,true)){
       const inside=coversStrike(area,frame.origin,v,p)
       if(inside)targets.push(e)
       if(e!==p&&(inside||coversStrike(area,frame.origin,v,e)))trails.push({target:e,p,inside})
     }
     const souls=area===soulArea?Math.min(3,targets.length):0
-    return {targets,trails,souls,shield:souls?soulShield(u,souls):0}
+    return {targets,trails,dodge,souls,shield:souls?soulShield(u,souls):0}
   }
   origin??=(area===sweepArea&&sweepOrigin(u,2))||u
   const targets=[]

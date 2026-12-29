@@ -225,6 +225,35 @@ test('an injured soldier under the player resource strip can lift into one clear
   }
 })
 
+test('an airborne archer keeps its opening badge clear between the player and the leaping ally',()=>{
+  for(const mode of ['clear','hud','ordinary stun','empty tail','neighbor','selected','motion']){
+    const {self,ally,draw}=fight()
+    Object.assign(self,{x:370,y:102.67,width:82.22})
+    Object.assign(ally,{x:452.22,y:90.84,width:82.22,body:{left:435,right:462,top:112.07,bottom:135}})
+    const game={player:self.u,time:62,settings:{},units:[]}
+    const unit={kind:'minion',team:1,hp:38,max:600,x:53,y:49,stun:62.53,
+      launchedUntil:mode==='ordinary stun'?0:62.53}
+    const x=mode==='empty tail'?300:419.33
+    const b=unitBar(game,unit,x,117.97,82.22/186,82.22,mode==='selected'&&'Battle_bgHp_Select')
+    b.laneBody={x,y:142,left:x-12,right:x+12,top:130,bottom:154}
+    const shield={left:436.5,right:527.2,top:35.11,bottom:52.71}
+    const hud=[shield]
+    if(mode==='hud')hud.push({left:403,right:490,top:54,bottom:66})
+    const units=[b]
+    if(mode==='neighbor')units.push(unitBar(game,{...unit,stun:0},432,96,.44,82))
+    const offsets=mode==='motion'?new WeakMap([[unit,{w:740,h:340,lift:20,time:61.99}]]):null
+    draw({bars:[self,ally],units,hud,offsets,time:62})
+    if(mode==='clear'||mode==='motion'){
+      assert.ok(b.bounds.left>self.bounds.right)
+      assert.ok(b.x-x<=b.width/2)
+      assert.ok(b.bounds.bottom<ally.body.top)
+      assert.ok(b.bounds.top>=ally.bounds.bottom)
+      assert.ok(b.above>=5+16*1.46123)
+      assert.ok(ally.bounds.top>=shield.bottom&&ally.y-ally.compact.y<=44)
+    }else assert.deepEqual([b.x,b.y],[x,117.97],mode)
+  }
+})
+
 test('a moving soldier eases in and out of the free row without lagging behind its march',()=>{
   const {self,draw}=fight(320)
   Object.assign(self,{x:160,y:209,width:70})
@@ -1482,4 +1511,52 @@ test('a visible HP endpoint or a blocked left lane keeps the original anchor',()
     assert.equal(enemy.compact,null)
     assert.equal(enemy.x,230)
   }
+})
+
+test('an enemy immunity badge clears a queued skill prompt without moving the airborne HP tap',()=>{
+  const {self,enemy,draw}=fight(320)
+  Object.assign(self,{x:160,y:207,width:69.56})
+  Object.assign(enemy,{x:187.83,y:141.25,width:69.56})
+  self.u.silence=enemy.u.invulnerable=61
+  const prompt={left:170,right:277.61,top:100,bottom:132}
+  const redraw=(...hud)=>draw({bars:[self,enemy],units:[],hud})
+  redraw()
+  assert.equal(enemy.sideStatus,null)
+  assert.ok(overlaps(enemy.bounds,prompt))
+  const anchor=[enemy.x,enemy.y]
+  const slots=redraw(prompt)
+  assert.deepEqual([enemy.x,enemy.y],anchor)
+  assert.ok(enemy.sideStatus&&enemy.smallControl)
+  assert.ok(!overlaps(self.bounds,enemy.bounds))
+  const icon=slots.find(o=>o.left===enemy.sideStatus-10)
+  assert.ok(icon&&icon.top===127&&icon.bottom===148)
+  assert.ok(slots.every(o=>!overlaps(o,prompt)))
+  assert.ok(!overlaps(icon,enemy.bounds))
+  redraw(prompt,icon)
+  assert.equal(enemy.sideStatus,null)
+  redraw()
+  assert.equal(enemy.sideStatus,null)
+  assert.ok(!enemy.smallControl)
+})
+
+test('the landscape effect row leaves room for the enemy level dial and immunity duration',()=>{
+  const strip={left:322,right:542,bottom:39.0625,width:844}
+  function scene(extra,hud=[]){
+    const {self,enemy,draw}=fight(844)
+    Object.assign(self,{x:422,y:132,width:93.78})
+    Object.assign(enemy,{x:459.51,y:43.57,width:93.78})
+    self.u.silence=enemy.u.invulnerable=61
+    const placed=draw({bars:[self,enemy],units:[],hud,strip:{...strip,bottom:strip.bottom+extra}})
+    return {enemy,placed}
+  }
+  const {enemy,placed}=scene(0)
+  assert.equal(enemy.y,47.57)
+  assert.equal(enemy.x,459.51)
+  assert.ok(enemy.sideStatus+10<enemy.bounds.left)
+  assert.equal(enemy.statusDrop,6)
+  assert.ok(placed.every(o=>!overlaps(o,{...strip,top:0})))
+  const blocked=scene(0,[{top:69,bottom:80,left:405,right:501}]).enemy
+  assert.equal(blocked.y,43.57)
+  assert.equal(blocked.sideStatus,null)
+  assert.equal(scene(1).enemy.y,43.57)
 })

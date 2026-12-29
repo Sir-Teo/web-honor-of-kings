@@ -3950,3 +3950,68 @@ test('Dian Wei follows held movement until the first stomp scan with Smite held'
     assert.equal(v.hp,leave?1800:hint.remaining)
   }
 })
+
+function cleaveCamp(d=3,fury=false){
+  const state=scene(),{g,u,v}=state
+  const a=Object.assign(g.makeHero(heroes.find(h=>h.id===129),u.team,1),v.spawn,
+    {x:v.x-d,ranks:[1,1,1],fury:fury?g.time+1:0})
+  g.heroes.push(a)
+  g.units.push(a)
+  Object.assign(v,{hp:fury?2050:1850,aggro:null,moving:false})
+  u.x=v.x-4
+  assert.ok(g.cast(a,0))
+  g.attack(a,v)
+  const field=g.queue.find(job=>job.fn.field?.kind==='dian').fn.field
+  return {...state,a,field}
+}
+
+test('Dian Wei opens Smite on the third Cleave tick, including a charging hit and Fury',()=>{
+  for(const [d,fury] of [[2,false],[5,false],[3,true]]){
+    const {g,u,a,v,step,cue,field}=cleaveCamp(d,fury)
+    const state=()=>[a.x,a.y,a.fury,v.hp,v.aggro,g.seed,field.seen.size,field.lock,g.shots.length]
+    const before=state(),hint=cue()
+    assert.equal(hint.text,'Cleave → Smite · 0.10s')
+    const [hit]=huntContacts(g,u,v,g.time+2)
+    assert.ok(hit.basic&&hit.conditional)
+    assert.equal(hit.fury,fury?v.max*.02:0)
+    assert.deepEqual(state(),before)
+    step(2)
+    assert.equal(cue().text,'Cleave → Smite · 0.03s')
+    step()
+    assert.equal(v.hp,hint.remaining)
+    assert.equal(cue().text,'Smite now')
+    assert.ok(field.seen.has(v))
+    assert.deepEqual(huntContacts(g,u,v,g.time+2),[])
+  }
+})
+
+test('Dian Wei rejects broken Cleave locks and unresolved weapon rolls in Smite',()=>{
+  const {g,u,a,v,field,cue}=cleaveCamp(5)
+  const current=g.concealed
+  const values=[[field.lock,'lostTarget',true],[a,'stun',g.time+.05],[v,'life',v.life+1],
+    [a,'life',a.life+1],[a,'retired',true],[a,'team',1],[a,'hp',0],[field,'roll',{life:a.life}],
+    [g,'concealed',e=>e===v]]
+  for(const [unit,key,value] of values){
+    const old=unit[key]
+    unit[key]=value
+    assert.deepEqual(huntContacts(g,u,v,g.time+2),[])
+    unit[key]=old
+  }
+  assert.equal(g.concealed,current)
+  assert.equal(cue().reason,'Cleave → Smite')
+  a.stun=advanceTime(g.time,1/30)
+  assert.equal(cue().reason,'Cleave → Smite')
+  v.aggro=a
+  v.hp=10
+  assert.equal(campFinishes(g,a,v),false)
+})
+
+test('Dian Wei checks Cleave after shots already released on the same tick',()=>{
+  const {g,u,v,step,cue}=cleaveCamp()
+  v.hp=1700
+  g.shots.push({u,v,life:v.life,handX:v.x,x:v.x-3,y:v.y,speed:30,damage:200})
+  assert.equal(cue().reason,'Shot → Smite')
+  const remaining=cue().remaining
+  step(3)
+  assert.ok(Math.abs(v.hp-remaining)<1e-6)
+})

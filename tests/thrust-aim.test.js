@@ -305,3 +305,30 @@ test('Thrust follows a committed Tempest through held drags, queued taps and the
     close(e,view.trails[0].p)
   }
 })
+
+test('Thrust follows visible takeoff and touchdown and keeps a swing released before launch',()=>{
+  for(const age of [0,24,25,42])for(const queued of [false,true]){
+    const {g,u,e,guide,hold,cast,step}=scene()
+    Object.assign(u,{x:46,y:44})
+    Object.assign(e,g.makeHero(heroes.find(h=>h.id===123),1,0),
+      {x:age?54:49,y:44,ranks:[1,1,1],hp:5000,max:5000,revealed:99,nextShop:99})
+    assert.ok(g.cast(e,2,{x:-1,y:0,distance:age?5:1}))
+    step(age)
+    const wait=queued?3:0
+    u.silence=g.time+wait/30
+    const view=hold(east),hit=view.contacts.get(e)
+    const stopped=age===42&&queued
+    assert.equal(!!view.interrupted,stopped)
+    if(stopped)assert.equal(view.hint,'Lu Bu interrupts Thrust')
+    else if(age+wait+20>=45){
+      assert.equal(hit.label,'Landing · −600 HP')
+      assert.deepEqual(hit.landing,e.halberd.to)
+    }else assert.equal(view.hint,'Lu Bu dodges')
+    assert.ok(!guide(new Set([e])).description.includes('Lu Bu'))
+    cast(east)
+    assert.equal(guide().hint,view.hint)
+    step(wait+20)
+    assert.equal(u.cd[0]>g.time,!stopped)
+    assert.equal(e.hp,hit?.remaining??e.max)
+  }
+})

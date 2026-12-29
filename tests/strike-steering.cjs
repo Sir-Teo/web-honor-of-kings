@@ -2,7 +2,7 @@ const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 async function check(browser,width,height,mode){
-  const smash=mode==='smash'
+  const smash=mode==='smash',jump=mode==='jump'
   const page=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:'reduce'})
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
@@ -10,14 +10,15 @@ async function check(browser,width,height,mode){
   await page.route('**/field.js',async route=>{
     const response=await route.fetch()
     const body=(await response.text()).replace('flat.actors.paint(ctx,models,screen,s,t)',
-      '$&;window.drawn=flat.actors.drawn').replace('const soul=!impact&&player.hero.id===123?soulGuide(game,hidden):undefined',
-      '$&;window.guide='+(smash?'mechAim':'soul'))
+      '$&;window.drawn=flat.actors.drawn').replace('placeUnitBars(otherBars,occupied,w,h)',
+      '$&;window.plates=heroBars.slice();window.bars=sorted.map(b=>b.bounds)').replace('const soul=!impact&&player.hero.id===123?soulGuide(game,hidden):undefined',
+      '$&;window.guide='+(smash||jump?'mechAim':'soul'))
     await route.fulfill({response,body})
   })
   await page.route('**/game.js',async route=>{
     const response=await route.fetch()
     const body=(await response.text()).replace('matchTeams(pick,pool)',
-      '[[pick.id,117,105,169,184],[193,166,167,142,109]].map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
+      `[[pick.id,117,105,169,184],[${jump?123:193},166,167,142,109]].map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))`)
     await route.fulfill({response,body})
   })
   await page.route('**/battle.js',async route=>{
@@ -33,6 +34,10 @@ async function check(browser,width,height,mode){
         g.bot=g.defend=()=>{}
         Object.assign(p,{x:46,y:44,level:4,ranks:[1,1,1],silence:20.4})
         window.foe=Object.assign(g.heroes[5],{x:51,y:48,ranks:[1,1,1],revealed:50,hp:5000,max:5000})
+        if(${jump}){
+          Object.assign(foe,{x:49,y:44})
+          p.silence=0
+        }
         if(${smash}){
           Object.assign(g.settings,{leadAim:true,groupAim:false})
           Object.assign(foe,{x:49,y:44})
@@ -44,11 +49,11 @@ async function check(browser,width,height,mode){
   })
   await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
   await page.tap('#play')
-  await page.tap('.roster button:has-text("'+(smash?'Liu Shan':'Lu Bu')+'")')
+  await page.tap('.roster button:has-text("'+(smash||jump?'Liu Shan':'Lu Bu')+'")')
   await page.tap('.confirm button')
   await page.waitForFunction(()=>!!window.step)
   await page.evaluate(()=>step())
-  if(process.env.CAPTURE)await page.waitForFunction(()=>{
+  if(jump||process.env.CAPTURE)await page.waitForFunction(()=>{
     step()
     return drawn.has(game.player)&&drawn.has(foe)
   })
@@ -60,10 +65,67 @@ async function check(browser,width,height,mode){
   }
   const press=await center('.spell.s1',2),aim={...press,x:press.x+32}
   const capture=tag=>process.env.CAPTURE&&page.screenshot({path:'.work/'+mode+'-steer-'+tag+'-'+width+'.png'})
-  if(smash)await checkSmash(page,send,press,aim,capture)
+  if(jump)await checkJump(page,send,press,aim,capture)
+  else if(smash)await checkSmash(page,send,press,aim,capture)
   else await checkSoul(page,send,press,aim,capture,await center('#stick',1))
   assert.deepEqual(errors,[])
   await page.close()
+}
+
+async function checkJump(page,send,press,aim,capture){
+  async function sample(tag,n){
+    const result=await page.evaluate(n=>{
+      step(n)
+      const button=document.querySelector('.spell.s1')
+      return {hint:guide.hint,label:guide.contacts.get(foe)?.label,
+        queued:!!game.input.bufferedSkill,aria:button.getAttribute('aria-description')}
+    },n)
+    assert.ok(result.aria.includes(result.hint),JSON.stringify(result))
+    if(result.label)assert.ok(result.aria.includes(result.label),JSON.stringify(result))
+    await capture(tag)
+    return result
+  }
+  assert.ok(await page.evaluate(()=>{
+    const cast=game.cast(foe,2,{x:-1,y:0,distance:1})
+    step(6)
+    step(2)
+    return cast
+  }))
+  await send('touchStart',press)
+  await send('touchMove',aim)
+  await page.waitForFunction(()=>!document.querySelector('#cancelCast').hidden)
+  const early=await sample('windup',0)
+  assert.match(early.label,/Unstoppable/)
+  const dodge=await sample('dodge',1)
+  assert.equal(dodge.label,undefined)
+  assert.equal(dodge.hint,'Lu Bu dodges')
+  await page.evaluate(()=>{for(let i=0;i<4;i++)step(6)})
+  const landing=await sample('landing',3)
+  assert.match(landing.label,/^Landing · /)
+  await page.evaluate(()=>{game.player.silence=game.time+.3})
+  const stop=await sample('interrupted',0)
+  assert.equal(stop.label,undefined)
+  assert.equal(stop.hint,'Lu Bu interrupts Smash')
+  // The first frame of a queue prompt must already leave room for
+  // the target's airborne badge. ResizeObserver runs after the draw.
+  for(const settled of [false,true]){
+    const overlap=await page.evaluate(settled=>{
+      if(settled)step()
+      const r=document.querySelector('#buffs [data-effect="castLock"]').getBoundingClientRect()
+      const crosses=(b,r)=>b.left<r.right&&b.right>r.left&&b.top<r.bottom&&b.bottom>r.top
+      if(bars.length!==2||crosses(...bars)||plates.some(b=>crosses(b,r)))return {bars,plates,chip:r.toJSON()}
+    },settled)
+    assert.equal(overlap,undefined)
+  }
+  await send('touchEnd')
+  const queued=await sample('queued',3)
+  assert.ok(queued.queued)
+  assert.equal(queued.hint,stop.hint)
+  assert.ok(await page.evaluate(()=>{
+    step(6)
+    return game.player.stun>game.time&&!game.player.cd[1]&&!game.input.bufferedSkill&&foe.hp===foe.max
+  }))
+  console.log(page.viewportSize(),early.label,dodge.hint,landing.label,queued.hint)
 }
 
 async function checkSmash(page,send,press,aim,capture){
@@ -154,8 +216,8 @@ async function checkSoul(page,send,press,aim,capture,stick){
 ;(async()=>{
   const browser=await launchChrome({canvas:true})
   try{
-    for(const mode of process.argv[3]?[process.argv[3]]:['soul','smash']){
-      assert.ok(mode==='soul'||mode==='smash')
+    for(const mode of process.argv[3]?[process.argv[3]]:['soul','smash','jump']){
+      assert.ok(mode==='soul'||mode==='smash'||mode==='jump')
       await check(browser,320,568,mode)
       await check(browser,844,390,mode)
     }

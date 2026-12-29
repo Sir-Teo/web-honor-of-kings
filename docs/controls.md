@@ -535,6 +535,8 @@ Arthur’s **Valiant Charge** checks whether the minion will stay close enough f
 
 For Liu Shan’s slam and Dian Wei’s cleave, **Last Hit** checks where the soldier will be when the blow lands. Wukong’s staff and Kaizer’s **Blade Tempest** follow-up also check reach from the landing point. If a queued target gets away, the dash arrow disappears. Tap again to select a closer soldier.
 
+When an allied Dian Wei uses **Cleave**, check the white **Last Hit** bars again. The swing can catch several soldiers, including late arrivals, but it hits each soldier only once. If his charge loses its target before the swing, the guide drops that hit.
+
 When an allied Dian Wei stomps, **Last Hit** follows **Outburst** until the circle lands. **Leap of Fury** fixes its rectangle at takeoff. Both can catch a soldier that enters late, but each skill hits that soldier only once. If Fury is active, the guide includes the extra true damage after a successful stomp.
 
 When an allied Lu Bu attacks a wave, **Last Hit** checks which soldiers are inside the 200° arc of **Impaling Thrust**. It also accounts for his landing and the sweep that follows. A visible enemy hero caught in the swing can turn the damage against soldiers into true damage.
@@ -807,6 +809,8 @@ For close combat, Group aim can turn **Impaling Thrust**, **Souleater**, **Robo 
 
 Hold **Impaling Thrust** to see where the blade will land if you keep steering. With **Lead moving targets** on, a tap can catch a hero running through Lu Bu and still cover them if they stop. Drag to set the direction yourself. The countdown and estimated HP loss account for the windup and any shield still active at contact. The preview follows a queued cast and stays visible through the swing. After release, steering or Flash shifts the center but keeps the direction and contact time. Hidden heroes can still be hit.
 
+Against a leaping Lu Bu, **Lu Bu dodges** means your strike would arrive while he’s in the air. Aim for his landing circle and look for **Landing** to time a hit as he touches down. **Lu Bu interrupts Smash** warns that his knock-up will stop a queued Robo Smash before it starts.
+
 When Kaizer is already dashing with **Blade Tempest**, the previews for **Robo Smash**, **Impaling Thrust**, Liu Shan’s spin and Lu Bu’s arena sweep follow both steps even with **Lead moving targets** off. With Lead on, a tap on Smash or Thrust can pick up a visible Kaizer entering range during the windup if there’s no target in range at release. Drag to keep your own heading.
 
 Against a visible Wukong on **Nimbus Cloud**, the previews for **Impaling Thrust**, **Robo Smash** and Liu Shan’s spin follow the flight even with **Lead moving targets** off. Check the diamond to see where Wukong will be at impact. An earlier hit can interrupt the flight and change that position.
@@ -983,7 +987,7 @@ While the shields orbit, each nearby enemy hero has a separate countdown. **Shro
 
 Arthur’s **Whirling Strike** follows him for 5 seconds. The red ring shows where his shields can hit you next, including during a charge or leap. They check for enemies within 3.5 units every 0.1 seconds. Your first hit can come as soon as you enter. After that, you have 0.9 seconds before the same cast can hit you again, even if you leave and return.
 
-**Whirl ×5 · 0.9s** means five hits remain if you stay in range, with the next one in 0.9 seconds. Aim **Flash** to check the landing or follow the arrow to walk out. **Protective Shroud** blocks one hit. **Protecting Winds** stops the physical damage. **Whirl mark** warns that Holy Mark can still deal magic damage through Winds.
+**Whirl ×5 · 0.9s** predicts five hits on your current path, with the next one in 0.9 seconds. **Entering** warns that you’re about to cross into range. Turn away to see whether the warning clears, or aim **Flash** to check the landing. If you’re already inside, follow the exit arrow when it appears. **Protective Shroud** blocks one hit. **Protecting Winds** stops the physical damage. **Whirl mark** warns that Holy Mark can still deal magic damage through Winds.
 
 Against a visible Kaizer, **Blade Tempest** marks the opening slash with a solid outline and **Tempest launch** marks the second cut with a dashed one. Each cut can hit you once. Amber arrows lead out of the launch when you can’t dodge both cuts. The second cut can still catch you for 0.1 seconds after the dash ends. When you aim Flash, **Here** marks the risk if you stay. The landing label checks where you’ll arrive.
 

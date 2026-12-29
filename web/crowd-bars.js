@@ -757,6 +757,42 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     blocks.push(slot)
   }
 
+  // An effect prompt can cover the badge above an airborne enemy
+  // while leaving the HP fill clear. Fit the icon and its timer beside
+  // the strip without moving the horizontal tap target.
+  for(const b of heroes){
+    if(!b.statusEnemy||b.pairRecall||b.compact||b.sideStatus||b.readout||b.y<0||b.y>=h)continue
+    const x=b.x+b.controlShift,half=b.smallControl?12:42,k=b.heroScale
+    const covers=o=>o.bottom>b.bounds.top&&o.left<x+half&&o.right>x-half
+    const row=strip&&covers(strip)
+    const y=Math.round(b.y),rise=(b.selection?22:17)*k
+    // The landscape strip includes its own three-pixel gap. Allow the
+    // level dial to clear that gap without shrinking the HP fill.
+    const drop=row?Math.max(0,Math.ceil(strip.bottom+rise)-y):0
+    const top=y+drop-rise
+    if(drop>4||!row&&!hud.some(o=>o.bottom<=top&&covers(o)))continue
+    const fixed=obstacles().slice()
+    for(const m of units)fixed.push(bounds(m))
+    const plate={...b.bounds,top,bottom:b.bounds.bottom+drop}
+    if(drop&&(plate.bottom>h-2||fixed.some(o=>o!==b.bounds&&o!==b.body&&crosses(plate,o))))continue
+    const left=Math.round(b.x-93*k)
+    for(const center of [Math.floor(left-56*k)-11,Math.ceil(left+203*k)+11]){
+      const edge=row&&center-10<strip.right&&center+10>strip.left?Math.ceil(strip.bottom):2
+      const iconTop=Math.max(y+drop-14,edge)
+      const slot={left:center-10,right:center+10,top:iconTop,bottom:iconTop+21}
+      if(slot.left<2||slot.right>w-2||slot.top<2||slot.bottom>h-2||
+         fixed.some(o=>o!==b.bounds&&crosses(slot,o)))continue
+      b.sideStatus=center
+      b.statusDrop=iconTop+14-y-drop
+      b.smallControl=true
+      b.y+=drop
+      Object.assign(b.bounds,plate)
+      occupied.push(slot)
+      blocks.push(slot)
+      break
+    }
+  }
+
   for(const b of heroes){
     if(!b.stunnedAlly||b.compact||b.smallControl||b.sideStatus||b.y<0||b.y>=h)continue
     const hidden=focus&&crosses(b.bounds,focusBox,-44)&&
@@ -772,6 +808,40 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
       if(m.core)fixed.push(m.core)
     }
     liftControlled(b,fixed,occupied,blocks,w,h)
+  }
+
+  // A knock-up can wedge a soldier between the player's bar and the
+  // launching hero. Keep the opening badge, progress and HP together.
+  // Only raise the compact ally if both complete rows will fit.
+  for(const m of units){
+    if(!m.launched||m.selection||m.timer||m.bonus||m.missed||m.threat||m.u.vanguard||
+      m.y<0||m.y>=h||!(m.u.hp<m.u.max))continue
+    const left=m.x-m.width/2,end=left+m.width*m.u.hp/m.u.max
+    const front=heroes.find(a=>a.primary&&m.u.team!==a.u.team&&coversFill(a,left,end,m.y,m.h))
+    if(!front)continue
+    const x=m.x>front.x?Math.ceil(front.bounds.right)+Math.ceil(m.left)+1:Math.floor(front.bounds.left)-Math.ceil(m.right)-1
+    if(Math.abs(x-m.x)>m.width/2)continue
+    const ally=heroes.find(a=>a.plainAlly&&a.compact&&a.bounds.bottom<=m.y&&
+      a.bounds.right>x-m.left&&a.bounds.left<x+m.right)
+    const fixed=obstacles().filter(o=>o!==ally?.bounds&&o!==lanes?.get(m))
+    for(const b of units){
+      if(b!==m&&b.u.kind==='minion')fixed.push(bounds(b))
+      if(b.core)fixed.push(b.core)
+      if(b.laneBody)fixed.push(b.laneBody)
+    }
+    const row=above(x,m.y,m.left,m.right,m.above,m.below,fixed,w,24,null,false,0)
+    if(!row||row.bottom>h-2)continue
+    if(ally&&crosses(row,ally.bounds)){
+      const k=ally.compact.k
+      fixed.push(row)
+      const slot=above(ally.x,ally.y,149*k,97*k,17*k,43*k,fixed,w,44,null,false,0)
+      if(!slot)continue
+      ally.compact.y=slot.y
+      Object.assign(ally.bounds,slot)
+    }
+    m.x=x
+    m.y=row.y
+    offsets?.delete(m.u)
   }
 
   // A hero standing behind the soldier can cover the last-hit strip.

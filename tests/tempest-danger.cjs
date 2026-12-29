@@ -6,7 +6,7 @@ const webgl=process.env.WEBGL==='1'
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
 async function check(browser,width,height,warrior=false){
-  const touch=width<1000,flash=touch&&width!==320
+  const touch=width<1000,crossing=whirl&&width===568,flash=touch&&width!==320&&!crossing
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
   p.setDefaultTimeout(15000)
@@ -72,6 +72,27 @@ async function check(browser,width,height,warrior=false){
   await press('.castMenu .gold')
   await p.waitForSelector('#training.casting')
   const guard=()=>p.locator('.spell.s0').getAttribute('aria-description')
+  if(crossing){
+    // Let the first scan miss, then walk into the next eligible visit.
+    assert.deepEqual(await step(30),[])
+    const walk=await skillGesture(p,p.locator('#stick'),true)
+    await walk.down()
+    await walk.move(30,-40)
+    const entry=await step(0)
+    assert.ok(entry.includes('Whirl ×2 · Entering · 0.7s')&&!entry.includes('exit'),entry)
+    await capture('entry')
+    assert.ok((await step(20)).includes('Whirl ×2 · 0.03s'))
+    assert.ok((await step(1)).includes('Whirl · 0.9s'))
+    await capture('visit')
+    // A reversal before another step clears the predicted repeat.
+    await walk.move(-30,40)
+    assert.deepEqual(await step(0),[])
+    await walk.up()
+    assert.deepEqual(errors,[])
+    console.log(width,height,'Canvas Whirl crossing')
+    await p.close()
+    return
+  }
   if(warrior||whirl){
     // Use the stick or keyboard to move inside both radii during the countdown.
     if(touch){
@@ -202,6 +223,7 @@ async function check(browser,width,height,warrior=false){
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
     const screens=webgl?[[844,390]]:[[320,568],[1280,720],[390,844]]
+    if(whirl&&!webgl)screens.unshift([568,320])
     for(const warrior of whirl?[false]:process.env.WARRIOR?[true]:[false,true])
       for(const args of screens)await check(browser,...args,warrior)
   }finally{await browser.close()}

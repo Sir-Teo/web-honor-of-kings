@@ -3648,3 +3648,90 @@ test('Dian Wei tracks the backstep before an overlapping Outburst locks its cent
   step()
   assert.equal(m.hp,0)
 })
+
+function cleaveLane(d,splash=false){
+  const state=scene(129,169,5,d),{g,a,m,other,minion}=state
+  Object.assign(other,{x:46,y:54})
+  a.ranks=[1,1,1]
+  const lock=splash?minion(m.x,m.y+1,3000):m
+  assert.ok(g.cast(a,0))
+  g.attack(a,lock)
+  const field=g.queue.find(job=>job.fn.field?.kind==='dian').fn.field
+  return {...state,field,lock}
+}
+
+test('Dian Wei redirects Last Hit before stationary, charging and collateral Cleave hits',()=>{
+  for(const [d,splash] of [[2,false],[5,false],[4,true]]){
+    const {g,u,a,m,other,step,forecast,field}=cleaveLane(d,splash)
+    const state=()=>[a.x,a.y,a.dianMotion?.lostTarget,a.stun,m.hp,field.seen.size,field.lock,g.seed]
+    const before=state()
+    assert.equal(a.dianMotion.charge,d>3.2)
+    assert.ok(forecast().hp<=0)
+    const {unit,gold}=lastHitGuide(g)
+    assert.equal(unit,other)
+    assert.equal(lanePlan(g,u,m).target,other)
+    assert.equal(g.auxiliaryTarget('minion'),other)
+    assert.deepEqual(state(),before)
+    g.attack(u,other)
+    step(2)
+    assert.equal(m.hp,36)
+    step()
+    assert.equal(m.hp,0)
+    step(12)
+    assert.deepEqual(g.fx.filter(f=>f.lastHit).map(f=>f.text),['+'+gold+'g'])
+  }
+})
+
+test('Dian Wei drops a lost Cleave lock before release but preserves every subsequent scan',()=>{
+  for(const released of [false,true])for(const late of [10,11]){
+    const {g,u,a,m,field,lock,step}=cleaveLane(4,true)
+    m.y+=7
+    step(released?3:2)
+    lock.life++
+    a.stun=g.time+1
+    step(late-(released?3:2))
+    Object.assign(m,field.center,{hp:2000})
+    const hits=laneSpellContacts(g,u.team,3).get(m)??[]
+    const lands=released&&late===10
+    assert.deepEqual(hits.map(h=>[h.kind,h.tick]),lands?[['cleave',1]]:[])
+    assert.equal(field.seen.has(m),false)
+    step(3)
+    assert.equal(m.hp<2000,lands)
+  }
+})
+
+test('Dian Wei spends a protected Cleave contact once and waits for untargetability to end',()=>{
+  for(const [status,tick] of [['shroud',3],['immune',0],['invulnerable',0],['untargetableUntil',7]]){
+    const {g,u,m,field,step}=cleaveLane(2)
+    Object.assign(m,{hp:2000,[status]:7/30})
+    const hits=laneSpellContacts(g,u.team,12).get(m)??[]
+    assert.deepEqual(hits.map(h=>h.tick),tick?[tick]:[])
+    const actual=[]
+    for(let n=1;n<=12;n++){
+      const hp=m.hp
+      step()
+      if(m.hp<hp)actual.push(n)
+    }
+    assert.deepEqual(actual,hits.map(h=>h.tick))
+    assert.equal(field.seen.has(m),true)
+    if(status==='shroud')assert.equal(m.shroud,7/30)
+  }
+})
+
+test('Dian Wei reserves a shared Cleave weapon roll for the first eligible soldier',()=>{
+  for(const blocked of [false,true]){
+    const {g,u,a,m,other}=scene(129,169,5,2)
+    a.ranks=[1,1,1]
+    a.weapons=new Set([1155])
+    Object.assign(other,{x:m.x,y:m.y+1,hp:3000})
+    Object.assign(m,{hp:3000,immune:blocked?1:0})
+    assert.ok(g.cast(a,0))
+    g.attack(a,m)
+    const roll=a.weaponRoll
+    assert.ok(roll)
+    const contacts=laneSpellContacts(g,u.team,8)
+    assert.equal(contacts.get(blocked?other:m)[0].roll,roll)
+    if(!blocked)assert.ok(!contacts.get(other)[0].roll)
+    assert.ok(!roll.used)
+  }
+})

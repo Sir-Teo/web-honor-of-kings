@@ -1,10 +1,11 @@
 import {shape} from './aim.js'
 import {queuedHeading} from './dash.js'
-import {slashArea,slashDamage,soulArea,souleaterBox} from './lu-bu.js'
+import {steerBefore} from './ground-steering.js'
+import {halberdLandingPoint,slashArea,slashDamage,soulArea,souleaterBox} from './lu-bu.js'
 import {advanceTime,impactCountdown,tickRate} from './match-clock.js'
 import {skillDelay} from './skill-buffer.js'
 import {skillDamage} from './skill-damage.js'
-import {strikePreview,tapThrust,thrustFrame,soulFrame,strikeAim} from './strike-aim.js'
+import {strikePreview,strikeLaunch,tapThrust,thrustFrame,soulFrame,strikeAim} from './strike-aim.js'
 import {projectSequence} from './team-aid.js'
 
 export function soulGuide(g,hidden){
@@ -24,9 +25,13 @@ export function soulGuide(g,hidden){
   if(!aim)return
   if(q&&aim.target?.hero&&!q.portrait&&!q.lock?.target?.hero&&g.settings.groupAim)
     aim.dir=strikeAim(g,u,soulArea,aim.target,aim.dir,predict,frame)??aim.dir
+  const launch=strikeLaunch(g,hidden,at,time=>steerBefore(g,u,time))
+  if(launch)return {...aim,origin:launch.point,queued:!!q,targets:[],trails:[],souls:0,shield:0,
+    interrupted:launch,label:launch.target.hero.name+' interrupts Souleater'}
   const view=strikePreview(g,soulArea,aim.dir,e=>hidden.has(e),origin,frame)
   const {souls,shield}=view
-  const label=souls?souls+(souls===1?' soul':' souls')+' · '+Math.round(shield)+' shield':'No soul target'
+  const label=souls?souls+(souls===1?' soul':' souls')+' · '+Math.round(shield)+' shield':
+    view.dodge?view.dodge.hero.name+' dodges':'No soul target'
   return {...view,...aim,origin,queued:!!q,label}
 }
 
@@ -47,7 +52,7 @@ function thrustPlan(g,blink){
     if(q&&aim.target?.hero&&!q.portrait&&(g.settings.leadAim||g.settings.groupAim&&!locked))
       aim.dir=tapThrust(g,aim.target,aim.dir,locked,frame)??aim.dir
     const power=slashDamage(u.ranks[0]-1,u.bonus?.attack||0)
-    return {spec,slot:0,frame,held,queued:!!q,power,...aim}
+    return {spec,slot:0,frame,held,queued:!!q,wait,power,...aim}
   }
   const live=u.halberdSlash
   if(!live||live.sweep||!blink&&(i.preview||i.aiming||i.bufferedSkill))return
@@ -60,8 +65,17 @@ export function thrustGuide(g,hidden,blink){
   if(!u.hp||g.botPlayer||g.replay||g.winner!=null||i.cancel||i.castError)return
   const plan=thrustPlan(g,blink)
   if(!plan)return
-  const {dir,power,frame,target}=plan,{origin,at}=frame
-  const {targets,trails}=strikePreview(g,slashArea,dir,e=>hidden.has(e),origin,frame)
+  const {dir,power,frame,target,wait=0}=plan,{at}=frame
+  const release=advanceTime(g.time,wait)
+  const launch=strikeLaunch(g,hidden,at,time=>time<=release?steerBefore(g,u,time):
+    thrustFrame(g,wait,blink,{at:time}).origin)
+  if(launch&&launch.at<=release){
+    const hint=launch.target.hero.name+' interrupts Thrust'
+    return {plan,hint,description:hint,contacts:new Map(),trails:[],interrupted:launch}
+  }
+  if(launch)frame.origin=launch.point
+  const {origin}=frame
+  const {targets,trails,dodge}=strikePreview(g,slashArea,dir,e=>hidden.has(e),origin,frame)
   const contacts=new Map()
   // A visible hero contact enchants the halberd before damage. Physical
   // immunity and magic-only shields cannot absorb the resulting true hit.
@@ -72,10 +86,11 @@ export function thrustGuide(g,hidden,blink){
     if(!result)continue
     const primary=e===target
     const color=!result.remaining?'#ffab98':primary?'#ffda72':'#9ffff7'
-    contacts.set(e,{...result,target:e,primary,label:result.outcome,color})
+    const landing=halberdLandingPoint(e,at)
+    contacts.set(e,{...result,target:e,primary,landing,label:(landing?'Landing · ':'')+result.outcome,color})
   }
   const count=contacts.size
-  const hint=count?'Thrust in '+impactCountdown(at,g.time)+(count>1?' · '+count+' heroes':''):'No visible hero hit'
+  const hint=count?'Thrust in '+impactCountdown(at,g.time)+(count>1?' · '+count+' heroes':''):dodge?dodge.hero.name+' dodges':'No visible hero hit'
   const details=[...contacts.values()].map(b=>b.target.hero.name+' · '+b.label)
   return {plan,contacts,trails,hint,description:[hint,...details].join(' · ')}
 }

@@ -97,9 +97,9 @@ function movingSpells(g,h,point,consider){
     }
     if((u.whirls||u.warrior)&&visibleSpin(g,u,h)){
       if(u.whirls){
-        const first=p=>whirlContacts(g,u,h,p).find(f=>!f.blocked)
-        const after=first(point)
-        compare('Whirl',after?.marked&&h.immune>after.at?'Whirl mark':'In Whirl',first(h)?.at,after?.at)
+        const first=spinFrames(g,u,Infinity,undefined,h).find(f=>!f.blocked)
+        const after=whirlContacts(g,u,h,point).find(f=>!f.blocked)
+        compare('Whirl',after?.marked&&h.immune>after.at?'Whirl mark':'In Whirl',first?.at,after?.at)
         continue
       }
       const frames=spinFrames(g,u)??[]

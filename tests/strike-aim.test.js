@@ -417,3 +417,27 @@ test('a queued Souleater cannot drain units defeated by Thrust or the sweep on i
     assert.ok(!soldier.hp)
   }
 })
+
+test('Souleater samples airborne targets and distinguishes queue interruption from a protected landing',()=>{
+  for(const age of [13,39])for(const immune of [true,false]){
+    const {g,u,e,hold,guide,queue,step}=delayedSoul(0)
+    u.silence=0
+    g.input.move={x:0,y:0}
+    Object.assign(e,g.makeHero(hero(123),1,0),
+      {x:50,y:44,ranks:[1,1,1],hp:5000,max:5000,revealed:99,nextShop:99})
+    assert.ok(g.cast(e,2,{x:-1,y:0,distance:1}))
+    step(age)
+    u.silence=g.time+.2
+    if(immune)u.indomitable=33
+    const held=hold(east)
+    if(age===13)assert.equal(held.label,'Lu Bu dodges')
+    else if(!immune)assert.equal(held.label,'Lu Bu interrupts Souleater')
+    else assert.equal(held.souls,1)
+    assert.equal(guide(new Set([e])).label,'No soul target')
+    queue(east)
+    assert.equal(guide().label,held.label)
+    step(6)
+    assert.equal(u.shield,held.shield)
+    assert.equal(u.cd[1]>g.time,!held.interrupted)
+  }
+})

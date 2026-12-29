@@ -1447,6 +1447,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         defenseCache.piercing=piercingDanger(game,player,undefined,flashPoint)
         if(hasFan)defenseCache.fan=fanDanger(game,player)
         if(fire)defenseCache.beam=beamWarning(game)
+        if(hasSpin&&game.heroes.some(u=>u.whirls))defenseCache.spin=spinDanger(game,player)
         if(hasYu)defenseCache.vault=vaultWarning(game)
         if(game.rockets.length||game.sunArrows.length)defenseCache.shot=shotWarning(game)
         if(game.warnings.length)defenseCache.ground=groundWarning(game,flashPoint)
@@ -1863,7 +1864,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         if(first.warrior||first.whirl){
           const title=first.whirl?(first.marked&&player.immune>first.at?'Whirl mark':'Whirl')+(count>1?' ×'+count:''):
             first.blast?'Armor blast':'Armor burn'
-          labels.push((flashPoint?'Here · ':'')+title+' · '+impactCountdown(first.at,t))
+          labels.push((flashPoint?'Here · ':'')+title+(danger.entering?' · Entering':'')+' · '+impactCountdown(first.at,t))
           ring(...screen(first.center),first.radius*s,'#ff735e',2)
         }else{
           const title=first.hammer?(edge?'Hammer edge':'Hammer'):'Mech spin'
@@ -4661,8 +4662,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           labels.push({x,y,text:label,color})
         }
       }else if(sweepAim||tempest||whirl||magma||tremor||blastAim)for(const {target,label,color,count,remaining,primary,landing} of (sweepAim||tempest||whirl||magma||tremor||blastAim).contacts.values()){
-        const anchor=tempest&&landing?landing:target
-        if(primary!=null)markHero(target,primary)
+        const anchor=(tempest||mechAim||halberd)&&landing?landing:target
+        if(anchor!==target)ring(...screen(anchor),1.4*s,color,2)
+        else if(primary!=null)markHero(target,primary)
         else if(game.settings.groupAim&&(smashPlan||moon&&target.hero&&(moon.plan.held||moon.plan.queued)))
           markHero(target,target===(moon?.plan.target??game.input.castTarget))
         else ring(...screen(anchor),s*(target.hero?1.4:.85),color,count===2?3:2)

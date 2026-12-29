@@ -48,7 +48,7 @@ export function whirlContacts(g,u,h,point=h,horizon=Infinity,origin=u,path){
     if(at<=g.time+horizon+1e-8)pending.push({spin,i,at})
   }
   for(const spin of u.whirls){
-    if(spin.life!==u.life||!move&&!path&&dist(origin,point)>spin.radius)continue
+    if(spin.life!==u.life||!move&&(!path||path.fixed)&&dist(origin,point)>spin.radius)continue
     const last=spin.visits.get(h)
     schedule(spin,last?.life===h.life?Math.max(spin.next,last.next):spin.next)
   }
@@ -58,14 +58,16 @@ export function whirlContacts(g,u,h,point=h,horizon=Infinity,origin=u,path){
   while(pending.length){
     if(pending.length>1)pending.sort((a,b)=>a.at-b.at)
     const {spin,i,at}=pending.shift()
-    const center=move?move(at):origin
-    if(guard>at||h.untargetableUntil>at||h.invulnerable>at||dist(center,path?.targetAt(at)??point)>spin.radius){
+    if(path?.returned?.(at))break
+    const center=move?move(at):origin,target=path?path.targetAt(at):point
+    if(guard>at||h.untargetableUntil>at||h.invulnerable>at||!target||dist(center,target)>spin.radius){
       schedule(spin,i+1)
       continue
     }
     const marked=h.holyMark?.owner===u&&h.holyMark.until>at
     if(!guard&&h.shroud>at)guard=shroudGuardEnd(at)
     const blocked=guard>at||h.immune>at&&!marked
+    if(!blocked)path?.contact?.(at)
     frames.push({u,spin,whirl:true,at,center,radius:spin.radius,marked,blocked,power:whirlDamage(spin.rank,u)})
     schedule(spin,i+spin.stride)
   }

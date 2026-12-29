@@ -184,7 +184,7 @@ export function beginCleave(g,u,v,shot){
   motion.cleave={at,center,shot}
   // The lock only controls release. Once the axe lands, the circle
   // keeps checking new arrivals independently of the charge or target.
-  const field={kind:'dian',slot:0,power:shot.damage,center,until:at+cleaveActive,seen:new Set(),lock:motion}
+  const field={kind:'dian',slot:0,power:shot.damage,roll:shot.roll,center,until:at+cleaveActive,seen:new Set(),lock:motion}
   function impact(){
     motion.cleave=null
     field.lock=null

@@ -262,7 +262,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     })
     if(schedule)advanceLaneItems(g,schedule,frame.time,clock)
     dian?.advance(frame,({u,power,point,pure,secondary,order},b)=>
-      hit(u,b,power,'pulse',{magic:false,point,pure,secondary,seq:order}))
+      hit(u,b,power,'pulse',{magic:false,point,pure,secondary,seq:order}),bodies)
     warrior?.advance(frame,({u,power,center,order},b)=>{
       if(b.kind==='minion')hit(u,b,power,'pulse',{burst:true,point:center,seq:order})
     })
@@ -305,6 +305,13 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     splash(false)
     thunder?.fly(schedule,tick)
     if(schedule)advanceLaneShots(g,schedule,tick,frame.time,clock)
+    dian?.cleaves(frame,({u,power,point,order,roll,fury},b)=>{
+      const options={basic:true,point,magic:false,seq:order}
+      if(b.teleportGuards||g.practice?.guard.has(b.original))return false
+      if(!hit(u,b,power,'cleave',{...options,roll}))return false
+      if(fury&&b.hp)hit(u,b,fury,'cleave',{...options,pure:true,secondary:true})
+      return true
+    })
   }
   // A fresh cast has zero steps. A buffered cast follows the committed
   // impacts on its release tick, before soldiers take their next step.

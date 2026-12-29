@@ -1,10 +1,10 @@
 import {controlDuration} from './boots.js'
-import {dianPoint,leapDepth,leapWidth,stompRadius} from './dian-motion.js'
+import {cleaveRadius,dianPoint,leapDepth,leapWidth,stompRadius} from './dian-motion.js'
 import {furyDamage,inLeapArea} from './dian-wei.js'
 import {steerBefore,steeringInput} from './ground-steering.js'
 import {advanceTime,impactTime} from './match-clock.js'
 
-export const activeDian=({fn,u,life},team)=>fn.field?.kind==='dian'&&fn.field.slot>0&&
+export const activeDian=({fn,u,life},team)=>fn.field?.kind==='dian'&&
   u.team===team&&u.hp&&!u.retired&&u.life===life
 
 function dianPath(g,u){
@@ -24,25 +24,40 @@ export function dianFields(g,team,seconds,include){
   const fields=[],paths=new Map(),end=g.time+seconds+1e-8
   for(const [order,job] of g.queue.entries()){
     if(!activeDian(job,team))continue
-    const {u}=job,source=job.fn.field,{area,until,power,rate}=source
+    const {u}=job,source=job.fn.field,{area,until,power,rate,roll,lock}=source
     const at=impactTime(g.time,job.at-g.time)
     if(at>end||at+1e-8>=until)continue
+    const cleave=source.slot===0,shot=lock?.cleave?.shot
+    // The charge loses the marked target on the first interrupted
+    // movement tick, even if the stun expires before release.
+    if(lock&&(!shot?.v||lock.lostTarget||u.stun>impactTime(g.time,0)||
+      !shot.v.hp||shot.v.life!==shot.life||g.concealed(shot.v,u.team)))continue
     if(!paths.has(u))paths.set(u,dianPath(g,u))
     const path=paths.get(u),center=source.center||area?.center||path(at)
-    const radius=(area?Math.hypot(leapDepth,leapWidth):stompRadius)+1e-8
+    const radius=(cleave?cleaveRadius:area?Math.hypot(leapDepth,leapWidth):stompRadius)+1e-8
     if(!include(center,radius,u,source.center||u))continue
-    fields.push({u,area,power,rate,order,at,until,path,center,radius,seen:new Set(source.seen)})
+    fields.push({u,area,power,rate,order,at,until,path,center,radius,cleave,roll,lock:shot?.v,seen:new Set(source.seen)})
   }
   if(!fields.length)return
-  const furious=new Set(),last=Math.min(end,Math.max(...fields.map(f=>f.until)))
-  return {last,paths,advance(frame,hit){
+  const queued=[],furious=new Set(),last=Math.min(end,Math.max(...fields.map(f=>f.until)))
+  return {last,paths,advance(frame,hit,bodies){
     const at=frame.time
     for(const f of fields){
-      if(at<f.at-1e-8||at+1e-8>=f.until)continue
+      if(f.cancelled||at<f.at-1e-8||at+1e-8>=f.until)continue
+      if(f.lock){
+        const target=bodies.get(f.lock)??f.lock
+        f.lock=null
+        if(!target.hp){f.cancelled=true;continue}
+      }
       const {u,area,power,order,seen}=f,point=f.path(at)
       for(const b of frame.enemies(u,f.radius,f.center)){
         const actor=b.original??b
         if(seen.has(actor))continue
+        if(f.cleave){
+          seen.add(actor)
+          queued.push({f,b,point})
+          continue
+        }
         // Winds skips the stomp's scan. A blocked ability consumes its
         // visit, and cannot grant Fury or its follow-up true damage.
         if(area?!inLeapArea(area,b):b.immune>at)continue
@@ -59,5 +74,16 @@ export function dianFields(g,team,seconds,include){
         }
       }
     }
+  },cleaves(frame,hit){
+    // The queue registers one basic per body. Resolve them only after
+    // existing shots. Shroud never blocks a basic attack.
+    const at=frame.time
+    for(const {f,b,point} of queued){
+      if(!b.hp||b.untargetableUntil>at||b.invulnerable>at||b.immune>at)continue
+      const {u,power,order,roll}=f
+      const fury=u.fury>at||furious.has(u)?furyDamage(b):0
+      if(hit({u,at,point,power,order,roll,fury},b))f.roll=null
+    }
+    queued.length=0
   }}
 }

@@ -48,6 +48,7 @@ export function queuedHeading(g,q,origin,project){
   if(!target)return {dir:u.face}
   if(!g.canFocus(target))return
   const p=project?project(target):target
+  if(!p)return
   const x=p.x-origin.x,y=p.y-origin.y,length=Math.hypot(x,y)
   return {target,dir:length?{x:x/length,y:y/length}:u.face}
 }

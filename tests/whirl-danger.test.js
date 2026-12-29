@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
+import {rideNimbus} from '../web/wukong.js'
 import {spinFrames,spinPower} from '../web/spin-contacts.js'
 import {spinDanger,evadeSpin} from '../web/spin-danger.js'
 import {incomingHits,incomingFire,utilityThreats} from '../web/team-aid.js'
@@ -270,4 +271,63 @@ test('a charged swing can add or refresh Holy Mark before the next Whirl, unless
     assert.ok(Math.abs(h.taken-before-expected)<1e-7)
     if(guard)assert.equal(hint.loss,Math.round(h.taken-before))
   }
+})
+
+test('Whirl checks the moving defender at each scan and spends only real visits',()=>{
+  for(const [id,move,side,ticks] of [
+    [167,'walk',2,[]],[167,'walk',5.5,[18,45]],[193,'sprint',5.5,[12,39]],
+    [193,'dash',2,[]],[193,'dash',3.75,[6,33,60,87,114,141]],
+    [193,'follow',5.5,[6,33,60,87,114,141]],[537,'dash',5.5,[3,30,57,84,111,138]],
+    [123,'leap',5.5,[45,72,99,126]],[167,'ride',5.5,[24,51,78,105,132]]
+  ]){
+    const {g,h,u,step,cast,warn}=scene(2,id)
+    u.x=h.x=51
+    h.y+=side
+    cast()
+    const dir={x:0,y:side>3?-1:1,distance:4}
+    if(move==='walk'||move==='sprint'){
+      if(move==='sprint')h.sprintUntil=5
+      g.input.move=dir
+    }else if(move==='ride'){
+      h.spawn={x:51,y:22}
+      h.recall=6
+      assert.ok(rideNimbus(h,g.time))
+    }else if(move==='follow'){
+      h.empowered=4
+      g.attack(h,null,dir)
+    }else assert.ok(g.cast(h,id===193?1:id===123?2:0,dir))
+    const [spin]=u.whirls,visit=spin.visits.get(h)
+    const state=()=>[h.hp,h.shield,h.recall,h.x,h.y,h.nimbus?.safe.y,g.queue.length,g.seed,spin.next]
+    const before=state(),danger=warn(),fire=incomingFire(g,h)
+    const contacts=incomingHits(g,h)?.filter(hit=>hit.source===spin)??[]
+    assert.deepEqual(contacts.map(hit=>hit.at),ticks.filter(n=>n<=27).map(n=>n/30),move)
+    assert.deepEqual(danger?.frames.map(f=>f.at)??[],ticks.map(n=>n/30),move)
+    if(danger)assert.ok(danger.entering&&!danger.exit)
+    assert.deepEqual(state(),before)
+    assert.equal(spin.visits.get(h),visit)
+    const taken=h.taken,actual=[]
+    for(let i=1,previous=visit;i<=147;i++){
+      step()
+      if(i===27)assert.ok(Math.abs(h.taken-taken-fire.hpLoss)<1e-6,move)
+      const current=spin.visits.get(h)
+      if(current!==previous)actual.push(i)
+      previous=current
+    }
+    assert.deepEqual(actual,ticks,move)
+  }
+})
+
+test('a moving Whirl entry prompts Shroud, but a fixed Flash landing avoids it',()=>{
+  const {g,h,cast,warn,step}=scene(3.75)
+  cast()
+  g.input.move={x:-1,y:0}
+  assert.equal(shroudThreat(g,h).at,.1)
+  assert.equal(warn().first.at,.1)
+  assert.deepEqual(landingGuide(g,{x:h.x+4,y:h.y}).labels,['Clears Whirl'])
+  g.input.move=east
+  assert.ok(!shroudThreat(g,h)&&!warn())
+  g.input.move={x:-1,y:0}
+  assert.ok(g.useCommon(h,east))
+  step(3)
+  assert.equal(h.taken,0)
 })

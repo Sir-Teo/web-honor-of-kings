@@ -2773,8 +2773,12 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const hits=pick.id===169?bowStacks(p,g.time):p.hits
     const attackChanged=updateAttackForm(hits)||shownHits!==hits
     shownHits=hits
-    if(attackChanged){
-      updateStatuses(touchPrompt())
+    // A held skill can start or finish waiting between HUD updates.
+    // Place its effects chip before this frame's world health bars.
+    const prompt=touchPrompt()
+    const promptChanged=prompt?.text!==lastCastPrompt?.text||prompt?.queueSlot!==lastCastPrompt?.queueSlot
+    if(attackChanged||promptChanged){
+      updateStatuses(prompt)
       view.invalidateHud()
     }
     const {healing,healingAim,smiteAim,smiteIdle,afterCaption,timing,finish:finisherGuide,shotHint,attackHint,echoHint,noteHint,brandHint,strikeGuide,dashHint,moonHint,starHint,blastButton,blastHint,magmaHint,tremorHint,tremorFlash,whirlHint,whirlFlash,leapHint,vaultHint,heartHint,searchHint,nextSearch,pursuit:walkPlan,flashGuide,pitHint}=view.render(undefined,previews=>updateAttackHints(steps,acc,previews))
@@ -2956,12 +2960,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     // effect strip on each charge tick and once more on release or cancel.
     const chargeTick=p.oak||p.chargingAt!=null||p.rising>g.time?g.time:null
     const approaching=g.input.cancel?null:g.input.skillIndicator?.approach??(g.input.order?.skill!=null?g.input.order:null)
-    const prompt=touchPrompt()
-    const promptChanged=prompt?.text!==lastCastPrompt?.text||prompt?.queueSlot!==lastCastPrompt?.queueSlot
     if(now>=nextHud||effectsChanged||attackChanged||chargeTick!==lastChargeTick||approaching!==lastApproach||promptChanged){
       lastChargeTick=chargeTick
       lastApproach=approaching
-      if(!attackChanged||effectsChanged||promptChanged)updateStatuses(prompt)
+      if(effectsChanged||!attackChanged&&!promptChanged)updateStatuses(prompt)
     }
     const second=matchSecond(g.time)
     // A change of aim or vision must retire the old forecast in the

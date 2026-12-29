@@ -667,3 +667,86 @@ test('Smash Lead acquires an incoming dash at contact only if the ordinary tap s
     assert.equal(e.hp<e.max,leadAim&&!soldier)
   }
 })
+
+function jumpingRival(age){
+  const state=scene(),{g,u,e,frames}=state
+  g.time=30
+  Object.assign(u,{x:46,y:44,level:4,ranks:[1,1,1],nextShop:99})
+  const moving=age>=18
+  Object.assign(e,g.makeHero(heroes.find(h=>h.id===123),1,0),
+    {x:moving?54:49,y:44,ranks:[1,1,1],hp:5000,max:5000,revealed:99,nextShop:99})
+  assert.ok(g.cast(e,2,{x:-1,y:0,distance:moving?5:1}))
+  frames(age)
+  const east={x:1,y:0}
+  const guide=(hidden=new Set())=>mechGuide(g,hidden)
+  const hold=slot=>{
+    Object.assign(g.input,{preview:east,shape:shape(u.hero,slot)})
+    return guide()
+  }
+  return {...state,guide,hold,east}
+}
+
+test('Robo Smash and Spin miss on takeoff but connect on the exact landing tick',()=>{
+  for(const slot of [1,2])for(const lead of [false,true])for(const frame of [18,44,45,46]){
+    const ticks=slot===1?9:18
+    const {g,u,e,guide,hold,east,frames}=jumpingRival(frame-ticks)
+    g.settings.leadAim=lead
+    const state=[u.y,e.x,e.hp,e.untargetableUntil,g.seed]
+    const view=hold(slot),hit=view.contacts.get(e)
+    assert.equal(!!hit,frame>=45)
+    if(hit){
+      assert.match(hit.label,/^Landing · /)
+      assert.deepEqual(hit.landing,e.halberd.to)
+    }else assert.equal(view.hint,'Lu Bu dodges')
+    assert.ok(!guide(new Set([e])).description.includes('Lu Bu'))
+    assert.deepEqual([u.y,e.x,e.hp,e.untargetableUntil,g.seed],state)
+    g.input.preview=null
+    assert.ok(g.cast(u,slot,east))
+    frames(ticks-1)
+    assert.equal(guide().contacts.has(e),!!hit)
+    frames(1)
+    assert.equal(e.hp,hit?.remaining??e.max)
+    if(hit&&slot===1)assert.ok(e.stun>g.time)
+  }
+})
+
+test('a launch stops a reserved Smash or Spin on release, but never erases a committed hit',()=>{
+  for(const slot of [1,2])for(const mode of ['queue','tie','immune','committed']){
+    const {g,u,e,east,guide,hold,frames}=jumpingRival(42)
+    const wait=mode==='tie'?3:mode==='committed'?2:6
+    u.silence=g.time+wait/30
+    if(mode==='immune')u.indomitable=33
+    g.input.move={x:0,y:1}
+    const stopped=mode==='tie'||mode==='queue'
+    const view=hold(slot)
+    assert.equal(!!view.interrupted,stopped)
+    assert.equal(guide(new Set([e])).interrupted,undefined)
+    g.input.preview=null
+    assert.ok(requestSkill(g,slot,east))
+    const q=g.input.bufferedSkill
+    assert.equal(guide().hint,view.hint)
+    assert.equal(g.input.bufferedSkill,q)
+    if(stopped)assert.match(view.hint,/^Lu Bu interrupts /)
+    frames(wait+(slot===1?9:18))
+    assert.equal(u.cd[slot]>g.time,!stopped)
+    assert.equal(e.hp,view.contacts.get(e)?.remaining??e.max)
+    if(mode==='committed')assert.ok(Math.abs(view.plan.center.y-u.y)<1e-7)
+  }
+})
+
+test('a portrait or lock lost to takeoff cannot supply a queued bearing or consume the queue',()=>{
+  for(const portrait of [false,true]){
+    const {g,u,e,guide,frames}=jumpingRival(15)
+    Object.assign(g.settings,{leadAim:true,portraits:true})
+    u.silence=g.time+.2
+    if(!portrait)assert.ok(g.lockHero(e))
+    const picked=portrait?e:null
+    assert.ok(g.resolveCast(u,1,null,picked).v)
+    assert.ok(requestSkill(g,1,null,picked))
+    const q=g.input.bufferedSkill
+    assert.equal(guide(),undefined)
+    assert.equal(g.input.bufferedSkill,q)
+    frames(6)
+    assert.equal(u.cd[1],0)
+  }
+})

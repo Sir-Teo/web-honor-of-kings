@@ -140,6 +140,11 @@ function opening(g,u,v,lethal){
     const {s,at}=shots[i]
     if(s&&!s.secondary&&uncertainBasic(s,at))shots.splice(i,1)
   }
+  // Cleave is appended by a queued scan, behind earlier homing shots.
+  for(let i=contacts.length-1;i>=0;i--)if(contacts[i].cleave){
+    const [hit]=contacts.splice(i,1)
+    shots.push({...hit,seq:g.shots.length+g.heroes.length+hit.order})
+  }
   shots.sort((a,b)=>a.at-b.at||a.seq-b.seq)
   let volleys
   let bond=!lethal&&v.boss&&u.primalUntil>t?u.primalUntil:Infinity
@@ -216,6 +221,18 @@ function opening(g,u,v,lethal){
     }
     while(shots[0]?.at<=at+1e-8){
       const hit=shots.shift(),{s,swing}=hit,before=target.hp
+      if(hit.cleave){
+        scene.hurt(hit.u,target,hit.power,false,false,false,undefined,hit.point)
+        if(target.hp<before){
+          if(target.hp&&hit.fury)scene.hurt(hit.u,target,hit.fury,false,true,false)
+          if(!target.hp)return {at,reason:'Cleave KO'}
+          if(hit.u.jungle)startHunt(scene,hit.u,target)
+          crimsonHit(hit.u,target,at)
+          if(target.hp<=threshold)reason??='Cleave → Smite'
+        }
+        if(hit.campReset)reset=true
+        continue
+      }
       if(hit.echo){
         scene.hurt(hit.u,target,hit.power,false,false,true)
         if(!target.hp)return {at,reason:'Echo KO'}

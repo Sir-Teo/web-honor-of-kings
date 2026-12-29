@@ -51,9 +51,11 @@ export function unitBar(game,u,x,y,scale,width,selection,threat){
     above=Math.max(above,11)
     below=Math.max(below,h+(missed?18:11))
   }
+  const launched=small&&u.stun>t&&u.launchedUntil>t
   if(!tower&&u.stun>t){
     if(u.buff&&!u.wild?.small)right=Math.max(right,half+27)
-    else above=Math.max(above,23)
+    // The airborne icon starts at 146% of 16 px, five pixels above HP.
+    else above=Math.max(above,launched?29:23)
   }
   if(u.mark?.until>t&&u.mark.left)below=Math.max(below,h+16)
   const repair=tower&&repairing(u,t)&&!(u.stun>t||u.fortifiedUntil>t)
@@ -64,7 +66,7 @@ export function unitBar(game,u,x,y,scale,width,selection,threat){
   }
   const priority=selection?0:tower||u.boss?1:small&&!u.vanguard?3:2
   return {u,x,y,width,h,scale,style,monster,selection,highlight,guard,threat,bonus,missed,repair,
-    left,right,above,below,priority}
+    left,right,above,below,priority,launched}
 }
 
 // The two Punish lines in Battle_Atlas are 16 × 32. Keep the blade

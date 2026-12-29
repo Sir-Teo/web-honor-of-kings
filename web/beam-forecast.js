@@ -1,9 +1,6 @@
-import {homingMotion,combatSpeed} from './homing-arrival.js'
-import {riverMotion,riverPath} from './river-motion.js'
-import {halberdPoint} from './lu-bu.js'
-import {ridePath,recallTick,endRecall} from './wukong.js'
+import {pulseRoute} from './river-motion.js'
 import {beamGap,beamReach,beamWidth,turnBeam,beamInterrupted} from './beam.js'
-import {steeringInput,steeringPath,singleStep} from './ground-steering.js'
+import {steeringInput,singleStep} from './ground-steering.js'
 import {manualHero} from './difficulty.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 
@@ -52,35 +49,16 @@ export function beamPulses(g,a,end=Infinity){
 export function beamContacts(g,a,u,groundAt,end=Infinity){
   const times=[]
   if(!channeling(a,a.team,g.time))return times
-  // A held stick cancels Recall after the next queue pass. Nimbus
-  // returns to its last safe point before that first walking step.
-  const next=impactTime(g.time,0)
-  const moves=u===manualHero(g)&&(g.input.move.x||g.input.move.y||g.input.attack)
-  const cancel=!groundAt&&u.recall&&(moves||u.stun>next||u.silence>next)
-  const runner=cancel&&{...u}
-  if(runner)endRecall(runner)
-  const ride=!groundAt&&!cancel&&u.nimbus&&ridePath(g,u)
-  const motion=!groundAt&&u===g.player&&riverMotion(g)
-  const path=fightAt=>{
-    if(!runner)return motion?riverPath(g,motion,fightAt,false):homingMotion(g,u,fightAt)
-    const walk=moves&&!g.input.attack&&steeringPath(g,runner,fightAt)
-    return at=>at<=next?u:walk?walk(at):runner
-  }
-  let route=groundAt||ride?.before||path()
-  let recall=!groundAt&&!cancel&&u.recall&&recallTick(u,g.time),shroud=u.shroud,first=true
+  const path=pulseRoute(g,u,groundAt)
+  let shroud=u.shroud
   for(const {at} of beamPulses(g,a,end)){
-    if(recall&&recall<at-1e-8)return []
+    if(path.returned(at))return []
     if(u.invulnerable>at||u.untargetableUntil>at)continue
-    const point=route?route(at):halberdPoint(u,at)
+    const point=path.targetAt(at)
     if(!point||beamGap(a,point)>0)continue
     times.push(at)
     if(shroud>at){shroud=0;continue}
-    if(first){
-      first=false
-      recall=0
-      if(ride)ride.ground(at)
-      else if(!groundAt&&route&&combatSpeed(u,g.time))route=path(at)
-    }
+    path.contact(at)
   }
   return times
 }

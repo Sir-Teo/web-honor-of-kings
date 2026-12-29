@@ -8,6 +8,7 @@ const star=process.env.STAR==='1'
 const cloud=process.env.CLOUD==='1'
 const moon=process.env.MOON==='1'
 const punch=process.env.PUNCH==='1'
+const cleave=process.env.CLEAVE==='1'
 const dian=process.env.DIAN==='1'
 const halberd=process.env.HALBERD==='1'
 const hammer=process.env.HAMMER==='1'
@@ -51,7 +52,7 @@ async function check(browser,width,height,canvas){
       const response=await route.fetch()
       const teams=[[167,judgment?537:note?184:time?118:qiao?106:angela?142:thunder?537:daji?109:169,174,110,112],[time?109:118,152,153,105,angela?109:142]]
       if(wildfire||roar||moon||cloud||star)teams[0][1]=538
-      if(dian)teams[0][1]=129
+      if(dian||cleave)teams[0][1]=129
       if(halberd)teams[0][1]=123
       if(hammer)teams[0][1]=117
       if(mech)teams[0][1]=114
@@ -117,7 +118,7 @@ async function check(browser,width,height,canvas){
           timers.push({x,y,w:this.measureText(text).width})
         if(this.canvas.id==='overlay'&&/HP to Smite|Close in for Smite|Hunter → Smite|Hunter KO|(?:Swing|Punch|Wildfire|Spin|Sweep|Spear burn|Moonslash|Cloudchaser|Starburn(?: stab| return)?) (?:→|KO)|(?:Shark Cannon|Sun Arrow|Volley|Burst|Beam|Judgment|Earworm(?: bounce| repeat)?|Time Bomb|Bomb burst|Time Lapse|Lapse burst|Fan(?: return)?|Breeze|Meteor|Fireballs) (?:→|KO)|Cinders (?:→|KO)|Wish (?:→|KO)|Echo (?:→|KO)|Afterglow|Sling|(?:Split|Shadow|Strike) (?:→|KO)|Soul Impact →|Strike a Pose →|Heartbreaker (?:→|KO)|Oak Bolt|Feathers →|Strafe →|Smite now|Bond ends/.test(text))
           labels.push({x,y,text,w:this.measureText(text).width+10})
-        if(this.canvas.id==='overlay'&&/^(?:Armor (?:blast|burn)|Mech spin|Slam|Robo Smash|Outburst|Leap of Fury|Fury|Thrust|Halberd sweep|Shock and Awe|Hurricane(?: edge)?) (?:→|KO)/.test(text))
+        if(this.canvas.id==='overlay'&&/^(?:Armor (?:blast|burn)|Mech spin|Slam|Robo Smash|Cleave|Outburst|Leap of Fury|Fury|Thrust|Halberd sweep|Shock and Awe|Hurricane(?: edge)?) (?:→|KO)/.test(text))
           labels.push({x,y,text,w:this.measureText(text).width+10})
         return fill.call(this,text,x,y,...a)
       }
@@ -341,21 +342,25 @@ async function check(browser,width,height,canvas){
       console.log(width,height,canvas?'Canvas':'WebGL',spin?'Spin':'Sweep','burn and Smite secured')
       return
     }
-    if(dian){
+    if(dian||cleave){
       const leap=width===740
-      await page.evaluate(leap=>{
-        const a=Object.assign(g.heroes[1],v.spawn,{x:v.x+(leap?5:3.5),ranks:[1,1,1]})
+      await page.evaluate(({leap,cleave})=>{
+        const a=Object.assign(g.heroes[1],v.spawn,{x:v.x+(leap?5:cleave?2.75:3.5),ranks:[1,1,1]})
         Object.assign(v,v.spawn,{aggro:null,hp:1850,moving:false})
-        if(!g.cast(a,leap?2:1,{x:-1,y:0,distance:5}))throw Error('Dian Wei')
-      },leap)
-      const label=leap?'Leap of Fury':'Outburst'
+        if(!g.cast(a,cleave?0:leap?2:1,{x:-1,y:0,distance:5}))throw Error('Dian Wei')
+        if(cleave){
+          g.attack(a,v)
+          if(a.dianMotion?.charge!==leap)throw Error('Cleave range')
+        }
+      },{leap,cleave})
+      const label=cleave?'Cleave':leap?'Leap of Fury':'Outburst'
       await down()
-      await cue(label+' → Smite · '+(leap?'0.6s':'0.3s'))
+      await cue(label+' → Smite · '+(cleave?'0.10s':leap?'0.6s':'0.3s'))
       assert.equal(await page.evaluate(()=>incoming.length),1)
-      await page.evaluate(n=>step(n),leap?17:7)
+      await page.evaluate(n=>step(n),cleave?2:leap?17:7)
       await cue(label+' → Smite · 0.03s')
       assert.equal(await page.evaluate(()=>v.hp),1850)
-      if(process.env.CAPTURE)await page.screenshot({path:'.work/dian-smite-'+width+'.png'})
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/'+(cleave?'cleave':'dian')+'-smite-'+width+'.png'})
       await page.evaluate(()=>step(1))
       await cue('Smite now',false)
       assert.ok(await page.evaluate(()=>v.hp>0&&v.hp<=1600&&!incoming.length))
@@ -1185,7 +1190,7 @@ async function check(browser,width,height,canvas){
 ;(async()=>{
   const browser=await launch()
   try{
-    if(wildfire||roar||star||cloud||moon||strike||split||swing||punch||warrior||mech||hammer||halberd||dian){
+    if(wildfire||roar||star||cloud||moon||strike||split||swing||punch||warrior||mech||hammer||halberd||dian||cleave){
       for(const [w,h] of [[320,568],[740,320]])await check(browser,w,h,process.env.WEBGL!=='1')
       return
     }

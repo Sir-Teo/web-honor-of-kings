@@ -3,7 +3,8 @@ import {controlDuration} from './boots.js'
 import {coversStrike} from './strike-shapes.js'
 import {shape} from './aim.js'
 import {queuedHeading} from './dash.js'
-import {mechOrigin,strikePoint,strikeRelease,tapSmash} from './strike-aim.js'
+import {halberdPosition,halberdLandingPoint} from './lu-bu.js'
+import {strikeLaunch,mechOrigin,strikePoint,strikeRelease,tapSmash} from './strike-aim.js'
 import {skillDelay} from './skill-buffer.js'
 import {mechDamage,mechSlow} from './liu-shan.js'
 import {ahead,clawArea,clawShape,clawContact,slamContact,mechPulseAt,slowingPulse,spinRadius,spinTicks} from './mech-timing.js'
@@ -90,11 +91,18 @@ function forecast(g,hidden,flash,slot){
   if(!cast||!smash&&cast.count>=spinTicks)return
   const at=impactTime(t,(smash?cast.start+clawContact:mechPulseAt(cast,cast.count))-t)
   const jump=u.mechJump&&impactTime(t,u.mechJump.start+slamContact-t)
-  const center=mechOrigin(g,at,jump,flash||u)
+  const position=time=>mechOrigin(g,time,jump,flash||u)
+  const launch=strikeLaunch(g,hidden,at,position)
+  const center=launch?.point??position(at)
   const slow=!smash&&slowingPulse(cast.count)?mechSlow(u):0
   const face=smash?(flash?.face||cast.face):undefined
   const plan={center,at,damage:cast.damage,slow,smash,face,slot:flash?3:slot}
   const contacts=new Map(),trails=[]
+  if(launch&&launch.at<=cast.start){
+    const hint=launch.target.hero.name+' interrupts '+(smash?'Smash':'Spin')
+    return {plan,contacts,trails,hint,description:hint,interrupted:launch}
+  }
+  let dodge
   // On a tie the claw lands first, then the slam, then the spin. Wait
   // for earlier hits to settle Shroud and shields before shading HP.
   const spin=u.mechSpin
@@ -106,16 +114,25 @@ function forecast(g,hidden,flash,slot){
   if(!earlier)for(const v of g.heroes){
     if(v.team===u.team||!v.hp||hidden.has(v))continue
     const point=strikePoint(g,v,at)
+    if(!point){
+      if(insideArea(halberdPosition(v,at)))dodge=v
+      continue
+    }
     const inside=enemyDistance(u,v,searchCenter,radius,at,point)>=0&&(!smash||insideArea(point))
     if(point!==v&&(inside||insideArea(v)))trails.push({target:v,p:point,inside})
     if(!inside)continue
     const hit=contact(g,v,point,plan)
-    if(hit)contacts.set(v,hit)
+    if(!hit)continue
+    if(v.halberd&&halberdLandingPoint(v,at)){
+      hit.landing=point
+      hit.label='Landing · '+hit.label
+    }
+    contacts.set(v,hit)
   }
   const pulses=smash?undefined:pulseLabel(spinTicks-cast.count)
   const timer=(smash?'Smash ':'Spin ')+impactCountdown(at,t)
   const showSlow=slow&&(!contacts.size||[...contacts.values()].some(h=>h.slow))
-  const hint=showSlow?timer+' · '+percent(slow):timer
+  const hint=dodge&&!contacts.size?dodge.hero.name+' dodges':showSlow?timer+' · '+percent(slow):timer
   const lines=Array.from(contacts.values(),hit=>hit.target.hero.name+' · '+hit.label)
   return {plan,contacts,trails,pulses,hint,description:[hint,pulses,...lines].filter(Boolean).join(' · ')}
 }

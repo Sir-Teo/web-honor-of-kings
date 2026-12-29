@@ -219,3 +219,26 @@ test('a visible Tempest crossing the arena rim contributes both damage and its f
     assert.equal(e.hp,hit.remaining)
   }
 })
+
+test('a visible opposing leap can dodge the arena sweep or land on its final rim scan',()=>{
+  for(const airborne of [false,true]){
+    const {g,u,e,guide,step}=scene()
+    Object.assign(e,g.makeHero(heroes.find(h=>h.id===123),1,0),
+      {x:airborne?53:60,y:50,ranks:[1,1,1],hp:5000,max:5000,revealed:99,nextShop:99})
+    assert.ok(g.cast(u,2,{...east,distance:5}))
+    const age=airborne?44:18
+    step(age)
+    assert.ok(g.cast(e,2,{...west,distance:airborne?2:7}))
+    step(45-age)
+    const view=guide(),hit=view.contacts.get(e)
+    assert.equal(!!hit,!airborne)
+    if(hit){
+      assert.match(hit.label,/^Landing · /)
+      assert.equal(hit.count,2)
+      assert.deepEqual(hit.landing,e.halberd.to)
+    }else assert.equal(view.hint,'Lu Bu dodges')
+    assert.ok(!guide(new Set([e])).description.includes('Lu Bu'))
+    step(18)
+    assert.equal(e.hp,hit?.remaining??e.max)
+  }
+})

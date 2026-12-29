@@ -1842,7 +1842,7 @@ export class Match{
     // not disable a hero lock acquired with the precision wheel.
     const lockedAim=chosen&&(portrait||!aim||useLock)
     if(lockedAim){
-      const p=swing?swing.point(chosen):chosen
+      const p=swing?.point(chosen)??chosen
       aim={...dir(origin,p),distance:dist(origin,p)}
     }
     // Daji's ultimate samples a fresh eligible target for every heart.

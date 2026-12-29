@@ -1,10 +1,12 @@
 import {chargeMotion} from './assets/arthur-motion.js'
 import {chargePoint} from './arthur.js'
 import {chargeDash,chargeWindow} from './arthur-timing.js'
-import {staffPoint,staffTravel} from './wukong.js'
+import {staffPoint,staffTravel,ridePath,recallTick,endRecall} from './wukong.js'
 import {tempestPoint} from './kaizer.js'
 import {halberdPoint,leapDuration,landing,takeoffTick} from './lu-bu.js'
 import {thunderPoint,dashDuration} from './devara-motion.js'
+import {homingMotion,combatSpeed} from './homing-arrival.js'
+import {manualHero} from './difficulty.js'
 import {steeringPath} from './ground-steering.js'
 import {areaLanding,shape} from './aim.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
@@ -87,4 +89,38 @@ export function riverPath(g,motion,fightAt,walkFirst){
     walk=steeringPath(g,runner,fightAt)
   }
   return at=>at<=end?point(at):walk?walk(walkFirst?advanceTime(at,1/tickRate):at):to
+}
+
+// Scans in the job queue run after displacement and before walking.
+// The first unblocked contact grounds Nimbus or starts combat before
+// that tick's next step. Revisit later scans along the resulting path.
+export function pulseRoute(g,u,groundAt){
+  // A held stick cancels Recall after the next queue pass. Nimbus
+  // returns to its last safe point before that first walking step.
+  const next=impactTime(g.time,0)
+  const moves=u===manualHero(g)&&(g.input.move.x||g.input.move.y||g.input.attack)
+  const cancel=!groundAt&&u.recall&&(moves||u.stun>next||u.silence>next)
+  const runner=cancel&&{...u}
+  if(runner)endRecall(runner)
+  const ride=!groundAt&&!cancel&&u.nimbus&&ridePath(g,u)
+  const motion=!groundAt&&u===g.player&&riverMotion(g)
+  const path=fightAt=>{
+    if(!runner)return motion?riverPath(g,motion,fightAt,false):homingMotion(g,u,fightAt)
+    const walk=moves&&!g.input.attack&&steeringPath(g,runner,fightAt)
+    return at=>at<=next?u:walk?walk(at):runner
+  }
+  let route=groundAt||ride?.before||path()
+  let recall=!groundAt&&!cancel&&u.recall&&recallTick(u,g.time),first=true
+  return {
+    fixed:!route&&!u.halberd,
+    returned:at=>recall&&recall<at-1e-8,
+    targetAt:at=>route?route(at):halberdPoint(u,at),
+    contact(at){
+      if(!first)return
+      first=false
+      recall=0
+      if(ride)ride.ground(at)
+      else if(!groundAt&&route&&combatSpeed(u,g.time))route=path(at)
+    }
+  }
 }

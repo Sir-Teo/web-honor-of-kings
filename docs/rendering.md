@@ -213,6 +213,10 @@ If an allied bar covers the center of a wounded enemy soldier, the browser can f
 
 If a tall status above your hero leaves too little room for an enemy’s HP bar on the left, the bar can shrink and slide sideways. The layout reserves room for the selected HP number so you can tap the same spot again to clear the lock.
 
+When a queue prompt covers an enemy’s immunity badge, the badge can move beside the health bar as soon as the prompt appears. In landscape, the level dial and HP strip can also move down by up to four pixels to clear the effects row. The tap target follows the bar.
+
+When a knock-up puts a soldier’s remaining HP behind the player’s bar, the soldier’s bar can slide sideways and up. The layout reserves room for the airborne icon at its opening size (146%) and the control timer. A nearby ally’s compact bar can move up to make room.
+
 When a stat icon beside your health bar covers a teammate’s level, the teammate’s compact bar can move up to six pixels sideways to fit between the surrounding controls. This keeps Hou Yi’s attack speed count visible when he gains a stack from a last hit. An ally with a timer such as Dian Wei’s Fury can move up to 44 pixels above you. The level, health, mana and duration track keep their full size.
 
 At a marked camp, a nearby ally’s level dial can shift up to five pixels to the right to clear the edge of your health bar. The monster’s Smite marker and tap area stay together.

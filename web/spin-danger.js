@@ -1,4 +1,5 @@
 import {spinFrames,spinPower,visibleSpin,escapesSpin,spinSource,exposedToSpin,physicalSpinFrames,spinExposure} from './spin-contacts.js'
+import {walkLocked} from './ground-steering.js'
 import {dist} from './kits.js'
 import {clearLine} from './nav.js'
 import {reacted} from './difficulty.js'
@@ -63,10 +64,10 @@ export function spinDanger(g,h,dt){
     if(ready&&!ready(spinSource(u)))continue
     const remaining=spinFrames(g,u,Infinity,undefined,h)
     const frames=remaining?.filter(f=>exposedToSpin(h,f))
-    if(!frames?.length||escapesSpin(h,frames))continue
+    if(!frames?.length||!u.whirls&&escapesSpin(h,frames))continue
     let standing=0,first
     for(const frame of frames){
-      const damage=spinPower(frame,h)
+      const damage=frame.whirl?frame.power:spinPower(frame,h)
       if(!damage)continue
       first??=frame
       standing+=damage
@@ -74,6 +75,10 @@ export function spinDanger(g,h,dt){
     if(first&&(!danger||first.at<danger.first.at))danger={frames,first,edge:false,count:first.whirl?frames.length:remaining.length,standing}
   }
   if(!danger)return
+  if(danger.first.whirl){
+    danger.entering=dist(h,danger.first.center)>danger.first.radius
+    if(danger.entering||h.nimbus||walkLocked(g,h))return danger
+  }
   if(!(h.stun>t||h.beam>t||h.teleport||h.hammerDash||h.mechJump))
     danger.exit=escape(g,h,danger,dt==null)
   return danger

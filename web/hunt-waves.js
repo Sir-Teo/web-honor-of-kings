@@ -137,7 +137,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   }
   // Only released, visible shots can remove a soldier before interception
   // or detonate a bomb on that soldier before its fuse runs out.
-  const schedule=relays&&(g.shots.length||g.queue.length)?shotSchedule(g,u.team,bodies,s=>
+  const schedule=(relays||dian)&&(g.shots.length||g.queue.length)?shotSchedule(g,u.team,bodies,s=>
     s.u.windup!==s&&!s.launch&&inSight(g,s,u.team,u)):new Map()
   if(plan){
     thunder=thunderFlight(g,plan,sim,bodies,(a,b,power,kind,{seq,echo,magic=true,basic,order})=>{
@@ -294,6 +294,20 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
       waves.push({u:a,at,name,power,point,magic:false,order:-.25,hammer:true,conditional:true})
     else if(landed)damageOther(a,m,power,'hammer',point,false)
   }
+  function cleaveHit({u:a,at,power,point,order,roll,fury},m){
+    if(m.teleportGuards||guarded?.has(m))return false
+    spellLands(m,a,0,at,true)
+    if(m===target){
+      // The first body can spend a shared weapon roll. Never promise
+      // a Smite release while the resulting extra damage is uncertain.
+      if(!roll||roll.used)waves.push({u:a,at,power,point,fury,order,basic:true,magic:false,
+        phase:5,cleave:true,conditional:true,name:'Cleave'})
+    }else{
+      damageOther(a,m,power,'cleave',point,false)
+      if(fury&&m.hp)damageOther(a,m,fury,'cleave',point,false,true)
+    }
+    return true
+  }
   function dianHit({u:a,at,power,point,name,order,pure,secondary},m){
     const landed=secondary||spellLands(m,a,0,at)
     if(m.teleportGuards||guarded?.has(m))return landed
@@ -408,7 +422,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
     hammer?.advance(sim,hammerHit)
     halberd?.advance(sim,halberdHit)
     if(schedule.size)advanceLaneItems(sim,schedule,sim.time,clock)
-    dian?.advance(sim,dianHit)
+    dian?.advance(sim,dianHit,bodies)
     warrior?.advance(sim,warriorHit)
     stars?.queued(sim.time,bodies,starHit)
     thunder?.queued()
@@ -430,6 +444,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
     while(splashes[0]?.at<=sim.time+1e-8)splash(splashes.shift())
     thunder?.fly(schedule,n)
     if(schedule.size)advanceLaneShots(sim,schedule,n,sim.time,clock)
+    dian?.cleaves(sim,cleaveHit)
     qiao?.walk(members)
     for(const m of members){
       if(!m.aggro||!m.hp||m.returning||m.boss||m.sideObjective)continue

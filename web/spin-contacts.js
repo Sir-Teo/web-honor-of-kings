@@ -1,4 +1,5 @@
 import {whirlContacts,whirlHits} from './whirl-contacts.js'
+import {pulseRoute} from './river-motion.js'
 import {impactTime} from './match-clock.js'
 import {clawArea,clawContact,slamContact,slamRadius,mechPulseAt,spinRadius,spinTicks} from './mech-timing.js'
 import {coversStrike} from './strike-shapes.js'
@@ -36,10 +37,10 @@ function warriorFrames(g,u,spin,horizon){
 
 // Walking is still under the player's control. A dash already in flight
 // has a known path. Sample it at the contact tick, including wall slides.
-export function spinFrames(g,u,horizon=Infinity,aim,h=g.player){
+export function spinFrames(g,u,horizon=Infinity,aim,h=g.player,groundAt){
   const spin=spinSource(u)
   if(!spin||!u.hp||u.retired)return
-  if(u.whirls)return whirlContacts(g,u,h,h,horizon)
+  if(u.whirls)return whirlContacts(g,u,h,h,horizon,u,pulseRoute(g,h,groundAt))
   if(u.warrior)return warriorFrames(g,u,spin,horizon)
   const hammer=!!u.hurricane
   const pulse=hammer?hammerPulseAt:mechPulseAt
@@ -152,10 +153,10 @@ export function escapesSpin(h,frames){
   return !hit||h.recall<hit.at-1e-8
 }
 
-export function spinThreats(g,u,h,horizon,add){
-  const frames=spinFrames(g,u,horizon,undefined,h)
+export function spinThreats(g,u,h,horizon,add,groundAt){
+  const frames=spinFrames(g,u,horizon,undefined,h,groundAt)
   if(!frames)return
-  if(h.recall){
+  if(h.recall&&!u.whirls){
     const shared=h.shroud>g.time&&(u.mechSpin||u.hurricane)
     if(escapesSpin(h,shared?physicalSpinFrames(g,h)??frames:frames))return
   }
