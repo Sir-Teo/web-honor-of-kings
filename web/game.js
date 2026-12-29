@@ -151,7 +151,7 @@ import {reviewSiege,updateSiege} from './siege-teleport.js'
 import {setupPortal,claimSide,sideSpawns,sideTick,portalTick,travelBreak,interruptTravel,botPortal,returnToLane,beginTeleport,cancelTeleport,botTeleport} from './portal.js'
 import {canPetrify,slingMark} from './contact-control.js'
 import {stunWindow,intimidatePenalty} from './area-control.js'
-import {groundSpell,tapArea,groundCast,blastOrigin} from './area-aim.js'
+import {groundSpell,tapArea,groundCast,blastOrigin,blastRelease,groundDelay,groundPoint} from './area-aim.js'
 import {strikeArea,strikeAim,strikeFacing,soulFrame,strikeRelease,thrustFrame,smashFrame,tapThrust,tapSmash,smashFlash} from './strike-aim.js'
 import {tapSling} from './sling-aim.js'
 import {tapPiercing,piercingSkill,piercingFlash} from './piercing-aim.js'
@@ -1770,6 +1770,10 @@ export class Match{
       const frame=i?smashFrame(this):thrustFrame(this)
       return this.preferredEnemy(radius,{heroesOnly:true,origin:frame.origin,project:e=>e.tempestDash&&frame.predict(e)})
     }
+    if(!target&&this.settings.leadAim&&groundCast(id,i)){
+      const delay=previewWait(this,i)+groundDelay(u.hero,spec)
+      return this.preferredEnemy(radius,{heroesOnly:true,origin,project:e=>e.tempestDash&&groundPoint(this,e,delay)})
+    }
     // A clock reaching its endpoint still covers the outer rim. Keep
     // the usual search priority for targets inside the projectile box.
     const leadDash=(id===118&&i!==1||id===193&&!i)&&(this.settings.leadAim||this.settings.groupAim)||
@@ -1840,9 +1844,10 @@ export class Match{
       u===human&&groundCast(id,i)?blastOrigin(this,i):castOrigin(u,i,t)??u
     // Both sources are already validated. Hiding portrait buttons must
     // not disable a hero lock acquired with the precision wheel.
+    const blast=u===human&&(!aim||portrait)&&groundCast(id,i)&&blastRelease(this,i)
     const lockedAim=chosen&&(portrait||!aim||useLock)
     if(lockedAim){
-      const p=swing?.point(chosen)??chosen
+      const p=swing?.point(chosen)??(blast?blast(chosen):chosen)
       aim={...dir(origin,p),distance:dist(origin,p)}
     }
     // Daji's ultimate samples a fresh eligible target for every heart.
@@ -1877,7 +1882,7 @@ export class Match{
         return {indicator,target,aim,v:dir(u,target)}
       }
     }
-    else if(u===human&&!aim&&!hearts)target=this.tapTarget(i,spec,direct,origin,dash?.point??soul?.predict??swing?.point)
+    else if(u===human&&!aim&&!hearts)target=this.tapTarget(i,spec,direct,origin,dash?.point??soul?.predict??swing?.point??blast)
     else if(id===129&&i===2)target=leapTarget(this,u,aim)
     else if(id===174&&i===2)target=vaultTarget(this,u,aim)
     else if(id===166&&i===2)target=excaliburTarget(this,u,aim)
@@ -1902,6 +1907,7 @@ export class Match{
       const {x,y}=move
       if(x||y)aim=unit(x,y)
     }
+    const placement=blast&&target?.tempestDash&&blast(target)
     const directStrike=swing&&target&&!aim&&strikeFacing(u,dir(origin,swing.point(target)))
     if(soul?.predict&&target){
       const p=soul.predict(target)??target
@@ -1959,7 +1965,10 @@ export class Match{
     }else if(u===human&&target?.hero&&(pierce||groundSpell(u.hero,spec))&&
       (!aim&&(this.settings.groupAim||this.settings.leadAim)||lockedAim&&!portrait&&this.settings.leadAim)){
       if(pierce)aim=tapPiercing(this,u,target,aim||strikeFacing(u,dir(u,target)),lockedAim)??aim
-      else aim=tapArea(this,spec,target,aim||{...dir(origin,target),distance:dist(origin,target)},lockedAim,origin)??aim
+      else{
+        const point=placement||target
+        aim=tapArea(this,spec,target,aim||{...dir(origin,point),distance:dist(origin,point)},lockedAim,origin)??aim
+      }
     }else if(id===193&&!i&&u===human&&!portrait&&(!aim||lockedAim)){
       const group=this.settings.groupAim&&!lockedAim
       const hero=target?.hero?target:group&&this.settings.target!=='near'&&this.preferredEnemy(16,{heroesOnly:true,origin})
@@ -1981,6 +1990,7 @@ export class Match{
         aim=strikeAim(this,u,strike,target,strikeFacing(u,dir(origin,target)))??null
       }
     }
+    if(!aim&&placement)aim={...dir(origin,placement),distance:dist(origin,placement)}
     let v=aim||directStrike||(target?dir(origin,target):u.face)
     // An overlapping tap target supplies no direction. Keep the dash
     // and its rectangular collision axes aligned with the last facing.

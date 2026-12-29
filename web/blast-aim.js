@@ -1,7 +1,7 @@
 import {drawInterrupted} from './control.js'
 import {pulseWave} from './pulse-aim.js'
 import {afterglow,areaLanding,arrowsOfGold,goldenBlessing,breeze,shape,skillLockChange} from './aim.js'
-import {areaSlot,groundDelay,blastSlot,blastOrigin,tapArea,groundImpact,breezePoint,goldZone,pulsePoint} from './area-aim.js'
+import {blastDash,areaSlot,groundDelay,blastSlot,blastRelease,blastOrigin,tapArea,groundImpact,breezePoint,goldZone,pulsePoint} from './area-aim.js'
 import {garudaDamage,featherSlow,wingShield,blessingDuration} from './garuda.js'
 import {activeField} from './pulse-fields.js'
 import {windZone,windWarning,windHit,windLaunch} from './qiao-timing.js'
@@ -32,10 +32,12 @@ import {sanctuaryReady} from './sanctuary.js'
 function queuedAim(g,q,origin,spec){
   if(!q.portrait&&q.aim)return q.aim
   const lock=q.lock?.target.hero&&q.lock.target
-  const target=q.portrait||lock||g.tapTarget(q.i,spec,false,origin)
+  const release=blastRelease(g,q.i)
+  const target=q.portrait||lock||g.tapTarget(q.i,spec,false,origin,release)
   if(!target)return g.player.face
-  const distance=dist(origin,target)
-  const direct={x:(target.x-origin.x)/(distance||1),y:(target.y-origin.y)/(distance||1),distance}
+  const point=release?release(target):target
+  const distance=dist(origin,point)
+  const direct={x:(point.x-origin.x)/(distance||1),y:(point.y-origin.y)/(distance||1),distance}
   if(q.portrait||!target.hero)return direct
   return tapArea(g,spec,target,direct,lock,origin)??direct
 }
@@ -293,13 +295,18 @@ function markWave(g,hidden,plan,contacts){
 }
 
 export function blastGuide(g,hidden,preview,flash){
-  const {player:u,input:i,time:t}=g,slot=blastSlot(u.hero.id)
+  const {player:u,input:i}=g,slot=blastSlot(u.hero.id)
   if(slot==null||!u.hp||g.replay||g.botPlayer||g.winner!=null||i.cancel||i.castError)return
   const plan=preview||(u.hero.id===117&&hammerPlan(g,flash))||pending(g,slot)
   if(!plan)return
-  const {center,spec}=plan,contacts=new Map(),trails=[],dodges=[]
+  const {center,spec}=plan
+  const radius=spec===hurricaneHammer||spec===goldenBlessing?spec.reach:spec===airBomb?spec.radius:spec.width
+  return blastDash(coverage(g,hidden,preview,plan,radius),center,radius)
+}
+
+function coverage(g,hidden,preview,plan,radius){
+  const {player:u,input:i,time:t}=g,{center,spec}=plan,contacts=new Map(),trails=[],dodges=[]
   const spin=spec===hurricaneHammer,air=spec===airBomb
-  const radius=spin||spec===goldenBlessing?spec.reach:air?spec.radius:spec.width
   const fan=spec===breeze&&u.fan?fanPreview(g,u,null,e=>hidden.has(e)):undefined
   let dodge
   for(const v of air?g.units:g.heroes){

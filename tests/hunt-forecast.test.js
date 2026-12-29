@@ -4015,3 +4015,59 @@ test('Dian Wei checks Cleave after shots already released on the same tick',()=>
   step(3)
   assert.ok(Math.abs(v.hp-remaining)<1e-6)
 })
+
+function magmaCamp(d){
+  const state=scene(),{g,u,v}=state
+  const a=Object.assign(g.makeHero(heroes.find(h=>h.id===105),u.team,1),v.spawn,
+    {x:v.x-d,ranks:[1,1,1]})
+  g.heroes.push(a)
+  g.units.push(a)
+  Object.assign(v,{hp:1850,aggro:null,moving:false})
+  u.x=v.x-4
+  assert.ok(g.cast(a,1))
+  return {...state,a}
+}
+
+test('Magma Slam opens Smite only when the golem reaches the inner rings through terrain',()=>{
+  for(const [d,fixed,opens] of [[2,false,true],[5,false,true],[5,true,false],[-5,false,false]]){
+    const {g,u,a,v,step,cue}=magmaCamp(d)
+    if(fixed)v.indomitable=g.time+2
+    const state=()=>[v.x,v.y,v.hp,v.slamSlow,v.slamRate,v.aggro,a.magma,g.seed,g.queue.length]
+    const before=state(),hint=cue(),hits=huntContacts(g,u,v,g.time+2)
+    assert.equal(hits.length,1)
+    assert.ok(hits[0].conditional)
+    assert.equal(hint.text,opens?'Magma Slam → Smite · 1.0s':'250 HP to Smite')
+    assert.deepEqual(state(),before)
+    step(29)
+    assert.equal(v.hp,1850)
+    assert.equal(cue().text,opens?'Magma Slam → Smite · 0.03s':'250 HP to Smite')
+    step()
+    assert.equal(v.hp<=1600,opens)
+    if(opens){
+      assert.equal(hint.remaining,v.hp)
+      assert.equal(cue().text,'Smite now')
+    }else assert.equal(cue().text,'10 HP to Smite')
+    assert.deepEqual(huntContacts(g,u,v,g.time+2),[])
+  }
+})
+
+test('Magma Slam warns before the golem is pulled beyond Smite reach',()=>{
+  const {u,v,cue,step}=magmaCamp(5)
+  u.x=v.x+5
+  assert.equal(cue().text,'Close in for Smite · 1.0s')
+  step(30)
+  assert.ok(v.hp<1600&&u.x-v.x>7)
+  assert.equal(cue(),undefined)
+})
+
+test('Magma Slam ignores inactive charges, protected bodies and lost ownership',()=>{
+  const {g,u,a,v,cue}=magmaCamp(4)
+  for(const [unit,key,value] of [[a,'magma',null],[a,'life',a.life+1],[a,'hp',0],
+    [a,'team',1],[a,'retired',true],[v,'immune',g.time+2],[v,'shroud',g.time+2]]){
+    const old=unit[key]
+    unit[key]=value
+    assert.equal(cue().text,'250 HP to Smite')
+    unit[key]=old
+  }
+  assert.equal(cue().reason,'Magma Slam → Smite')
+})

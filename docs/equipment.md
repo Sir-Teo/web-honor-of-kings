@@ -240,6 +240,8 @@ With **Last-hit, tower, camp and sharing hints** on, a finish or countdown can a
 
 **Hunter → Smite**, **Crimson → Smite** and **Shot → Smite** count down to the first hit expected to bring the target within finishing range. **KO** means the indicated damage could finish the monster without Smite. **Bond ends** marks a lethal opening when Primal Bond expires. Hits on the same tick resolve together before you can cast.
 
+Watch **Magma Slam → Smite** when Lian Po pulls a monster toward the center of his charge. A wall can keep it in a weaker damage ring. **Close in for Smite** warns that the pull will leave it out of reach.
+
 Dian Wei’s **Cleave → Smite**, **Outburst → Smite** and **Leap of Fury → Smite** count down to the hit that puts a monster in range. **Fury → Smite** means the extra true damage after Outburst makes the difference. A monster can enter either area just after it lands.
 
 Lu Bu’s **Thrust → Smite** follows his position while the swing keeps its original direction. **Halberd sweep → Smite** counts down to the swing after his landing. Wait for **Smite now** before releasing.

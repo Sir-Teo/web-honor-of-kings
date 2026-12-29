@@ -48,6 +48,17 @@ export function leapPose(age){
   return (42+(actorFrames[123].spell3_1-42)*(age-landing)/(leapDuration-landing))/30
 }
 
+// Miniature height track for the temporary portrait and arrival rig.
+// Bip001 Y in thousandths through frame 42 of 123-spell3_1. Match
+// the full rig's compression and scale without waiting for the clip.
+const leapRootY=[1042,1075,1066,902,758,729,705,685,668,655,645,638,633,630,628,627,627,933,1239,2225,4432,6731,7995,8350,8675,8968,9228,9454,9644,9797,9912,9988,10023,10016,9965,9870,9729,9541,9305,9019,5976,2083,1111]
+export function leapMarkerHeight(age){
+  if(age<0||age>=landing)return 0
+  const frame=leapPose(age)*30,index=Math.min(41,Math.floor(frame))
+  const y=leapRootY[index]+(leapRootY[index+1]-leapRootY[index])*(frame-index)
+  return Math.max(0,y/1000-1)*.55*1.25
+}
+
 // A committed leap breaks tracking before hits on the takeoff tick.
 // Once airborne, use the actual untargetable window until landing.
 export function takeoffTick(u,t){

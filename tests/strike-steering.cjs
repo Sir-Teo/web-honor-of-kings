@@ -5,12 +5,21 @@ async function check(browser,width,height,mode){
   const smash=mode==='smash',jump=mode==='jump'
   const page=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:'reduce'})
   const errors=[]
+  const slow=jump&&process.env.SLOW_LEAP==='1'
+  const resume={}
+  if(slow)for(const clip of ['idle','spell3_1']){
+    const gate=new Promise(done=>resume[clip]=done)
+    await page.route('**/assets/123-'+clip+'.json',async route=>{
+      await gate
+      await route.continue()
+    })
+  }
   page.on('pageerror',e=>errors.push(e.message))
   page.setDefaultTimeout(45000)
   await page.route('**/field.js',async route=>{
     const response=await route.fetch()
     const body=(await response.text()).replace('flat.actors.paint(ctx,models,screen,s,t)',
-      '$&;window.drawn=flat.actors.drawn').replace('placeUnitBars(otherBars,occupied,w,h)',
+      '$&;window.drawn=flat.actors.drawn;window.staged=arrivals.has(window.foe);window.ready=models.has(window.foe)').replace('placeUnitBars(otherBars,occupied,w,h)',
       '$&;window.plates=heroBars.slice();window.bars=sorted.map(b=>b.bounds)').replace('const soul=!impact&&player.hero.id===123?soulGuide(game,hidden):undefined',
       '$&;window.guide='+(smash||jump?'mechAim':'soul'))
     await route.fulfill({response,body})
@@ -53,10 +62,10 @@ async function check(browser,width,height,mode){
   await page.tap('.confirm button')
   await page.waitForFunction(()=>!!window.step)
   await page.evaluate(()=>step())
-  if(jump||process.env.CAPTURE)await page.waitForFunction(()=>{
+  if(jump||process.env.CAPTURE)await page.waitForFunction(slow=>{
     step()
-    return drawn.has(game.player)&&drawn.has(foe)
-  })
+    return drawn.has(game.player)&&(slow||drawn.has(foe))
+  },slow)
   const session=await page.context().newCDPSession(page)
   const send=(type,...touchPoints)=>session.send('Input.dispatchTouchEvent',{type,touchPoints})
   async function center(selector,id){
@@ -64,15 +73,15 @@ async function check(browser,width,height,mode){
     return {x:b.x+b.width/2,y:b.y+b.height/2,id}
   }
   const press=await center('.spell.s1',2),aim={...press,x:press.x+32}
-  const capture=tag=>process.env.CAPTURE&&page.screenshot({path:'.work/'+mode+'-steer-'+tag+'-'+width+'.png'})
-  if(jump)await checkJump(page,send,press,aim,capture)
+  const capture=tag=>process.env.CAPTURE&&page.screenshot({path:'.work/'+(slow?'slow-':'')+mode+'-steer-'+tag+'-'+width+'.png'})
+  if(jump)await checkJump(page,send,press,aim,capture,slow&&resume)
   else if(smash)await checkSmash(page,send,press,aim,capture)
   else await checkSoul(page,send,press,aim,capture,await center('#stick',1))
   assert.deepEqual(errors,[])
   await page.close()
 }
 
-async function checkJump(page,send,press,aim,capture){
+async function checkJump(page,send,press,aim,capture,resume){
   async function sample(tag,n){
     const result=await page.evaluate(n=>{
       step(n)
@@ -108,7 +117,7 @@ async function checkJump(page,send,press,aim,capture){
   assert.equal(stop.hint,'Lu Bu interrupts Smash')
   // The first frame of a queue prompt must already leave room for
   // the target's airborne badge. ResizeObserver runs after the draw.
-  for(const settled of [false,true]){
+  async function clear(settled){
     const overlap=await page.evaluate(settled=>{
       if(settled)step()
       const r=document.querySelector('#buffs [data-effect="castLock"]').getBoundingClientRect()
@@ -116,6 +125,28 @@ async function checkJump(page,send,press,aim,capture){
       if(bars.length!==2||crosses(...bars)||plates.some(b=>crosses(b,r)))return {bars,plates,chip:r.toJSON()}
     },settled)
     assert.equal(overlap,undefined)
+  }
+  await clear(false)
+  await clear(true)
+  if(resume){
+    // Hold the simulation on the same leap frame through promotion.
+    const mark=()=>page.evaluate(()=>({staged,ready,bottom:Math.min(...bars.map(b=>b.bottom))}))
+    const portrait=await mark()
+    resume.idle()
+    assert.ok(!portrait.staged&&!portrait.ready)
+    await page.waitForFunction(()=>{step();return staged&&drawn.has(foe)})
+    const before=await mark()
+    assert.ok(before.staged&&!before.ready)
+    assert.ok(Math.abs(before.bottom-portrait.bottom)<1)
+    await clear(false)
+    await capture('staged')
+    resume.spell3_1()
+    await page.waitForFunction(()=>{step();return ready})
+    const after=await mark()
+    assert.ok(!after.staged&&after.ready)
+    assert.ok(Math.abs(after.bottom-before.bottom)<1)
+    await clear(false)
+    await capture('loaded')
   }
   await send('touchEnd')
   const queued=await sample('queued',3)

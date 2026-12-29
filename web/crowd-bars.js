@@ -234,11 +234,11 @@ function liftWill(bar,blocks,occupied,w,h,focus,focusBox,focusY){
   occupied.push(badge)
 }
 
-// During Starburn the Resist badge occupies the usual Spear Will row.
-// Fit both badges and lift the marked camp as one piece.
+// Reserve Resist and, during Starburn, the Spear Will tile too.
+// Keep the caption clear of chat while lifting the marked camp.
 // Commit only after the full group clears the player and HUD.
 function fitResist(bar,camp,box,blocks,occupied,w,h){
-  const {size}=bar.will
+  const size=bar.will?.size
   const fixed=blocks.filter(o=>o!==box&&o!==bar.bounds)
   const slot=(top,width,height,left,reach,avoid=fixed)=>topSlot({
     left:Math.max(1,left-reach-1),right:Math.min(w-1,left+width+reach+1),top,bottom:h-2
@@ -266,25 +266,34 @@ function fitResist(bar,camp,box,blocks,occupied,w,h){
     if(!status)continue
     const group={left:Math.min(strip.left,status.left),right:Math.max(strip.right,status.right),
       top:status.top,bottom:strip.bottom}
-    if(fixed.some(o=>crosses(group,o)))continue
+    // Beside chat the dial can extend under the button while the
+    // caption sits to its left. Reserve only the two painted rows.
+    if(size&&fixed.some(o=>crosses(group,o)))continue
     const taken=fixed.concat(group)
     if(near&&!crosses(near,status))taken.push(near)
-    const tile=drop&&slot(status.top-size-2,size,size,bar.x-size/2,32,taken)||
-      slot(y-up-size-2,size,size,bar.x-size/2,90,taken)
-    if(!tile)continue
+    const tile=size&&(drop&&slot(status.top-size-2,size,size,bar.x-size/2,32,taken)||
+      slot(y-up-size-2,size,size,bar.x-size/2,90,taken))
+    if(size&&!tile)continue
     const row=above(camp.x,camp.y,camp.x-box.left,box.right-camp.x,camp.above,camp.below,
-      fixed.concat(strip,status,tile),w,60)
+      fixed.concat(strip,status,tile||[]),w,60)
     if(!row)continue
     bar.x=bar.bounds.x=x
     bar.compact={y,k,settled:!!drop}
     bar.hideName=true
     bar.smallControl=false
     bar.controlShift=status.left+42-start-93*k
-    bar.willX=tile.left+size/2
-    bar.willTop=bar.y-tile.top
-    Object.assign(bar.bounds,group)
-    blocks.push(tile)
-    occupied.push(tile)
+    if(tile){
+      bar.willX=tile.left+size/2
+      bar.willTop=bar.y-tile.top
+      blocks.push(tile)
+      occupied.push(tile)
+    }
+    if(size)Object.assign(bar.bounds,group)
+    else{
+      Object.assign(bar.bounds,strip)
+      blocks.push(status)
+      occupied.push(status)
+    }
     camp.y=row.y
     Object.assign(box,row)
     return
@@ -920,6 +929,25 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
   }
 
   if(!hasLaneBody)return
+  // Keep Resist above the full HP track. When just the level dial
+  // covers a soldier, slide the group by at most one dial diameter.
+  for(const a of heroes){
+    if(!a.resistingAlly||a.will||a.compact||a.controlShift||a.y<0||a.y>=h)continue
+    const k=a.heroScale,left=Math.round(a.x-93*k),y=Math.round(a.y)
+    const dial={left:left-56*k,right:left,top:y-17*k,bottom:y+43*k}
+    const m=units.find(m=>m.laneBody&&crosses(m.laneBody,dial)&&m.laneBody.right<=left)
+    if(!m)continue
+    const dx=Math.ceil(m.laneBody.right+1-dial.left)
+    if(dx>56*k)continue
+    const box=a.bounds,slot={...box,x:a.x+dx,left:box.left+dx,right:box.right+dx}
+    if(slot.right>w-2||slot.top<2||slot.bottom>h-2||
+      obstacles().some(o=>o!==box&&o!==a.body&&crosses(slot,o))||
+      units.some(b=>b.laneBody&&crosses(slot,b.laneBody)||b.core&&crosses(slot,b.core)||
+        b.u.kind==='minion'&&crosses(slot,bounds(b))))continue
+    a.x=slot.x
+    Object.assign(box,slot)
+  }
+
   // A wounded soldier can lose its entire silhouette behind an allied
   // strip even after the HP fill has found a free row. Leave the
   // soldier and its tap target in place. Move only a plain ally.

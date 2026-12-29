@@ -1,3 +1,4 @@
+import {projectilePoint} from './kaizer-motion.js'
 import {open,travel} from './nav.js'
 import {previewWait,castOrigin} from './skill-buffer.js'
 import {areaLanding,arrowsOfGold,breeze,shape,targetedLeap} from './aim.js'
@@ -52,6 +53,11 @@ export function breezePoint(g,v,zone){
     const dodge=at==null&&takeoffTick(v,g.time)!==Infinity&&distance(v,zone)<=zone.radius
     return {at,point:at==null?v:halberdLandingPoint(v,at)??v,dodge}
   }
+  if(v.tempestDash){
+    const position=at=>projectilePoint(g,v,at)
+    const at=windContact(g.time,zone,v,position)
+    return {at,point:position(at??impactTime(g.time,zone.at-g.time))}
+  }
   const track=g.settings?.leadAim&&projectileStride(g,g.player,v)
   const first=Math.ceil((zone.at-g.time)*tickRate-1e-8)
   const count=1+Math.round((zone.lastScan-zone.at)*tickRate)
@@ -80,13 +86,13 @@ export function pulsePoint(g,v,field,start=0,speedAt){
   const first=Math.max(start,nextScan(v,field)),{times,stride,radius}=field
   if(first>=times.length)return {point:v}
   // Missing a scan in flight doesn't spend the target's repeat interval.
-  if(v.halberd){
+  if(v.halberd||v.tempestDash){
     for(let i=first;i<times.length;i++){
-      const at=times[i],point=halberdPoint(v,at)
+      const at=times[i],point=projectilePoint(g,v,at)
       if(point&&enemyDistance(g.player,v,field,radius,at,point)>=0)
         return {point,index:i,at,left:Math.ceil((times.length-i)/stride)}
     }
-    return {point:halberdLandingPoint(v,times.at(-1))??v}
+    return {point:v.tempestDash?projectilePoint(g,v,times[first]):halberdLandingPoint(v,times.at(-1))??v}
   }
   const track=g.settings?.leadAim&&projectileStride(g,g.player,v)
   const point=track?{x:v.x,y:v.y}:v
@@ -131,6 +137,9 @@ export function groundImpact(g,v,at){
 }
 
 export function groundPoint(g,v,delay){
+  // Tempest advances before every blast, including the first scan of a
+  // new field. Instant effects still sample the current cast position.
+  if(v.tempestDash&&delay>0)return projectilePoint(g,v,impactTime(g.time,delay))
   if(v.halberd&&g.player.hero.id===106)return v
   if(v.nimbus&&delay&&g.player.hero.id===112)return ordnancePath(g,impactTime(g.time,delay))(v)??v
   if(!g.settings?.leadAim||!delay)return v
@@ -183,10 +192,10 @@ function balancedLead(u,spec,target,p,direct){
   const full=toward(p)
   // A dive directly onto the caster has no bearing. Keep the facing
   // for the animation and center the spell under the caster.
-  if(!full)return p===target.halberd?.to?{...direct,distance:0}:undefined
+  if(!full)return target.tempestDash||p===target.halberd?.to?{...direct,distance:0}:undefined
   const error=distance(areaLanding(u,spec,full),p)
   if(error>spec.width)return
-  if(p===target.halberd?.to)return full
+  if(target.tempestDash||p===target.halberd?.to)return full
   const radius=error<=spec.inner?spec.inner:spec.width
   const shift=Math.min(.5,(radius-margin)/distance(target,p))
   const mid=toward({x:p.x+(target.x-p.x)*shift,y:p.y+(target.y-p.y)*shift})
@@ -211,17 +220,27 @@ export function previewCenter(g,spec,aim){
   return areaLanding(origin||u,spec,aim)
 }
 
+// The release tick already includes that frame's Tempest step, even
+// with walking lead disabled. Preserve manual world placements.
+export function blastRelease(g,slot){
+  const wait=previewWait(g,slot)
+  if(!wait)return
+  const at=advanceTime(g.time,wait)
+  return v=>v.tempestDash?projectilePoint(g,v,at):v
+}
+
 export function tapArea(g,spec,target,direct,locked,origin=g.player){
   const {hero,team}=g.player
   const u=origin===g.player?origin:{...origin,team,hero}
   const delay=leadDelay(g,spec)
   const slot=placementSlot(hero,spec)
   const start=slot==null?g.time:advanceTime(g.time,previewWait(g,slot))
-  const predict=delay?v=>slot!=null&&v.halberd?leapPlacement(v,hero,slot,start)??v:groundPoint(g,v,delay):null
+  const release=!delay&&g.heroes.some(e=>e.tempestDash&&e.team!==team&&e.hp&&!g.concealed(e,team))&&blastRelease(g,areaSlot(hero,spec))
+  const predict=delay?v=>slot!=null&&v.halberd?leapPlacement(v,hero,slot,start)??v:groundPoint(g,v,delay):release||null
   const p=predict?predict(target):target
-  const lead=p!==target?balancedLead(u,spec,target,p,direct):undefined
+  const lead=delay&&p!==target?balancedLead(u,spec,target,p,direct):undefined
   if(!locked&&g.settings.groupAim)
-    return groupAim(g,u,spec,target,lead||direct,predict,{start,protectStop:!!spec.fixed||blastSlot(g.player.hero.id)!=null&&p!==target})||lead
+    return groupAim(g,u,spec,target,lead||direct,predict,{start,protectStop:!target.tempestDash&&(!!spec.fixed||blastSlot(g.player.hero.id)!=null&&p!==target)})||lead
   return lead
 }
 
@@ -339,12 +358,33 @@ export function groupAim(g,u,spec,primary,original,predict,{start=g.time,drift=0
   return result
 }
 
+// Distinguish a visible exit from a drag which was never in range.
+// The path coordinate is also the world anchor for a dash contact.
+export function blastDash(guide,center,radius){
+  if(!guide)return
+  for(const trail of guide.trails){
+    const {target,p,inside}=trail
+    if(!target.tempestDash||distance(p,target)<1e-8)continue
+    const hit=Array.isArray(guide.contacts)?guide.contacts.find(h=>h.target===target):guide.contacts.get(target)
+    if(inside&&hit){
+      hit.position=p
+      guide.description+=' · '+target.hero.name+' · Dash path'
+    }else if(!hit&&distance(center,target)<=radius){
+      ;(guide.misses??=[]).push(trail)
+      const notice=target.hero.name+' dashes clear'
+      if(guide.hint&&guide.misses.length===1)guide.hint+=' · '+notice
+      guide.description+=' · '+notice
+    }
+  }
+  return guide
+}
+
 // Manual placement stays exact. Only the coverage estimate moves.
 export function areaHighlights(g,spec,center,hidden,mark,trace){
-  const delay=leadDelay(g,spec)
   const zone=spec===breeze&&windZone(center,g.time+previewWait(g,1))
   const hero=g.player.hero
   const slot=placementSlot(hero,spec)
+  const delay=slot!=null?groundDelay(hero,spec)+previewWait(g,slot):leadDelay(g,spec)
   const field=spec===arrowsOfGold?goldZone(center,g.time+previewWait(g,0)):
     hero.id===152&&spec===shape(hero,2)&&winterZone(center,advanceTime(g.time,previewWait(g,2)+iceRelease[2]))
   for(const v of g.heroes){

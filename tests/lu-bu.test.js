@@ -11,7 +11,7 @@ import {readFileSync} from 'node:fs'
 import {Vector3} from '../web/lib/three.module.min.js'
 import {animate,instantiate} from '../web/models.js'
 import {castPose} from '../web/cast-motion.js'
-import {slashContact,slashPose,destination,soulActive,soulConversion} from '../web/lu-bu.js'
+import {slashContact,slashPose,leapPose,leapMarkerHeight,landing,destination,soulActive,soulConversion} from '../web/lu-bu.js'
 import {skillDetails,liveSkillRanks} from '../web/skill-details.js'
 import {previewRanks} from '../web/skill-preview.js'
 import {open} from '../web/nav.js'
@@ -346,6 +346,13 @@ test('the leap dodge follows the APK root from crouch to landing without protect
   assert.equal(clip.rate,30)
   assert.ok(y(15)>y(16)&&y(17)>y(16)&&y(32)>10)
   assert.ok(y(41)>2&&Math.abs(y(42)-y(0))<.1)
+  for(let tick=0;tick<landing*120;tick++){
+    const age=tick/120,frame=leapPose(age)*clip.rate,i=Math.floor(frame)
+    const rootY=y(i)+(y(i+1)-y(i))*(frame-i)
+    assert.ok(Math.abs(leapMarkerHeight(age)-Math.max(0,rootY-1)*.55*1.25)<.0004)
+  }
+  assert.equal(leapMarkerHeight(-1),0)
+  assert.equal(leapMarkerHeight(landing),0)
   const {g,p,e,tick}=setup()
   assert.ok(g.cast(p,2,east))
   const damage=()=>{

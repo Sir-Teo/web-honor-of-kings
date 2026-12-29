@@ -535,6 +535,8 @@ Arthur’s **Valiant Charge** checks whether the minion will stay close enough f
 
 For Liu Shan’s slam and Dian Wei’s cleave, **Last Hit** checks where the soldier will be when the blow lands. Wukong’s staff and Kaizer’s **Blade Tempest** follow-up also check reach from the landing point. If a queued target gets away, the dash arrow disappears. Tap again to select a closer soldier.
 
+When an allied Lian Po plants **Magma Slam**, the white **Last Hit** bars account for the pull and the damage ring each soldier will reach. The rings stay where he planted them even if he dashes away with **Burst Ram**.
+
 When an allied Dian Wei uses **Cleave**, check the white **Last Hit** bars again. The swing can catch several soldiers, including late arrivals, but it hits each soldier only once. If his charge loses its target before the swing, the guide drops that hit.
 
 When an allied Dian Wei stomps, **Last Hit** follows **Outburst** until the circle lands. **Leap of Fury** fixes its rectangle at takeoff. Both can catch a soldier that enters late, but each skill hits that soldier only once. If Fury is active, the guide includes the extra true damage after a successful stomp.
@@ -742,6 +744,8 @@ For [Xiao Qiao’s Blossoming Fan](heroes.md#xiao-qiao), Lead checks the outward
 For [Angela’s Scorching Barrage](heroes.md#angela), Group aim tries a different focus distance or a small turn when another hero blocks part of the volley. It prioritizes the number of fireballs that reach the selected hero. With Lead on, each fireball stops at the first hero expected to cross its path. The badge shows how many fireballs should land and how much HP the hero could lose. To set the focus yourself, drag toward the point where the five paths should meet.
 
 If you queue **Scorching Barrage** or **Chaos Cinders** during a silence, the preview follows the steps you can take before casting. Once the cast starts, walking during the draw leaves the firing lanes in place.
+
+When Kaizer starts **Blade Tempest**, the rings for **Shock and Awe**, **Hurricane Hammer**, **Afterglow**, **Blowfish Grenade**, **Honeysweet Breeze**, **Arrows of Gold** and **Frigid Prison** check his dash position at impact. **Dash path** marks the predicted hit position. **Kaizer dashes clear** means he’ll be outside the circle by the time the attack lands. Drag to keep the circle where you place it.
 
 Against a visible Kaizer, Angela’s hit counts follow both steps of **Blade Tempest** even with **Lead moving targets** off. A direct **Chaos Cinders** stun can stop the dash. A splash leaves Kaizer free to complete it. Turn Lead on to let a tap aim ahead, or drag to keep your chosen direction.
 
@@ -991,7 +995,7 @@ Arthur’s **Whirling Strike** follows him for 5 seconds. The red ring shows whe
 
 Against a visible Kaizer, **Blade Tempest** marks the opening slash with a solid outline and **Tempest launch** marks the second cut with a dashed one. Each cut can hit you once. Amber arrows lead out of the launch when you can’t dodge both cuts. The second cut can still catch you for 0.1 seconds after the dash ends. When you aim Flash, **Here** marks the risk if you stay. The landing label checks where you’ll arrive.
 
-Kaizer’s **Invincible Warrior** has two ranges. **Armor blast** counts down to the hit 1 second after the cast. Leave the 5-unit ring before it lands. **Armor burn** marks the next pulse within 3 units. It repeats every 0.5 seconds for 8 seconds. Both deal magic damage through Shroud and Protecting Winds. The ring follows visible movement and projects a dash already underway. Aim Flash to check your landing or follow the exit arrow when there’s time to walk out.
+Kaizer’s **Invincible Warrior** has two ranges. **Armor blast** counts down to the hit 1 second after the cast. Leave the 5-unit ring before it lands. **Armor burn** marks the next pulse within 3 units. It repeats every 0.5 seconds for 8 seconds. Both deal magic damage through Shroud and Protecting Winds. **Entering** warns that your route will cross into range on a hit. The warning updates when you turn and follows Kaizer through a dash already underway. Aim **Flash** to check your landing or follow the exit arrow when there’s time to walk out.
 
 Against a visible Dian Wei, **Leap of Fury** marks a rectangle ahead of his landing. **Outburst** marks a circle around him until the stomp lands. The circle then stays in place. Both attacks can catch you for 0.2 seconds after the first check. Aim Flash to test the destination even after the axe lands. Each attack can hit you only once. Wukong can block either attack. Consort Yu can avoid the stomp with Protecting Winds, but the leap still deals true damage.
 

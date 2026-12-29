@@ -1560,3 +1560,55 @@ test('the landscape effect row leaves room for the enemy level dial and immunity
   assert.equal(blocked.sideStatus,null)
   assert.equal(scene(1).enemy.y,43.57)
 })
+
+test('Resist clears a wounded soldier under the level dial without losing the full HP track',()=>{
+  for(const mode of ['open','moving','watch','blocked','selected','will','far']){
+    const {self,ally,draw}=fight()
+    Object.assign(self,{x:370,y:102.67})
+    Object.assign(ally,{x:476.89,y:146.68,body:{left:462.63,right:486.28,top:170.75,bottom:196.96}})
+    Object.assign(ally.u,{hero:{id:105},indomitable:61})
+    if(mode==='selected')ally.selection='Battle_bgHp_Select'
+    if(mode==='will')ally.will={size:31,side:24,frame:0}
+    const game={player:self.u,time:60,settings:{},units:[]}
+    const m=unitBar(game,{kind:'minion',team:1,x:53,y:49,hp:38,max:600},419.33,84,.442,82)
+    m.laneBody={x:419.33,y:141.66,left:407,right:431.67,top:129.33,bottom:154}
+    if(mode==='far')m.laneBody.top=172
+    const hud=mode==='blocked'?[{left:525,right:580,top:120,bottom:200}]:[]
+    draw({bars:[self,ally],units:[m],hud,watch:mode==='watch'?ally.u:self.u,
+      offsets:mode==='moving'?new WeakMap():null,time:60})
+    assert.equal(ally.compact,null)
+    assert.equal(m.x,419.33)
+    if(mode==='open'||mode==='moving'){
+      assert.ok(ally.bounds.left>m.laneBody.right)
+      assert.ok(ally.x-476.89<=56*ally.heroScale)
+      assert.equal(ally.controlShift,0)
+      assert.equal(ally.y,146.68)
+    }else assert.equal(ally.x,476.89,mode)
+  }
+})
+
+test('a marked Azure Golem and Resist fit beside chat or below the ally portraits',()=>{
+  for(const width of [320,740]){
+    const {self,ally,camp,draw}=fight(width)
+    const small=width===320
+    Object.assign(self,small?{x:160,y:212.59,width:69.57}:{x:370,y:110.07})
+    Object.assign(ally,small?{x:275,y:206.33,width:69.57}:{x:271.33,y:102.67})
+    Object.assign(ally.u,{hero:{id:105},indomitable:61})
+    ally.body=small?{left:279.88,right:300.57,top:227.37,bottom:252.42}:
+      {left:265.02,right:289.48,top:126.08,bottom:155.69}
+    Object.assign(camp,small?{x:233.35,y:202.87,left:37.78,right:37.78}:
+      {x:284.49,y:102,left:54.17,right:54.17})
+    const hud=small?[{left:281.61,right:313.61,top:168.36,bottom:200.36}]:
+      [{left:132,right:252,top:1,bottom:35.5}]
+    const sword={...camp.sword}
+    const placed=draw({bars:[self,ally],hud})
+    const badge=placed.find(box=>box.width===74)
+    assert.ok(ally.compact&&badge)
+    assert.deepEqual(camp.sword,sword)
+    assert.ok(camp.bounds.bottom<badge.top)
+    for(const a of [ally.bounds,camp.bounds,badge])for(const b of [self.bounds,ally.body,...hud])
+      assert.ok(!overlaps(a,b))
+    assert.ok(!overlaps(ally.bounds,camp.bounds))
+    if(small)assert.ok(badge.right<hud[0].left&&ally.bounds.top>hud[0].bottom)
+  }
+})

@@ -134,7 +134,7 @@ export function skillThreats(g,h,add,groundAt){
   }
   if(hammer)spinThreats(g,hammer,h,horizon,add)
   // The armor pulses are queued after the hero motion pass.
-  if(warrior)spinThreats(g,warrior,h,horizon,add)
+  if(warrior)spinThreats(g,warrior,h,horizon,add,groundAt)
   // Cleave enqueues a basic hit. Skills such as Outburst can trigger
   // Shroud on the same tick before the match resolves those shots.
   let cleaves

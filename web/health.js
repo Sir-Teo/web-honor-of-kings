@@ -900,7 +900,7 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     const free=movableGroup&&!casting
     const simple=free&&!bar.will
     bar.willX=null
-    bar.resistingAlly=free&&!!bar.will&&!recall&&!bar.selection&&control?.[0]==='controlled_immunity'&&u.team===player.team
+    bar.resistingAlly=free&&!recall&&!bar.selection&&control?.[0]==='controlled_immunity'&&u.team===player.team
     bar.willAlly=free&&!!bar.will&&!recall&&!badge&&u.team===player.team
     bar.stunnedAlly=simple&&!recall&&!bar.selection&&control?.[0]==='stun'&&u.team===player.team
     bar.plainAlly=simple&&!recall&&!badge&&u.team===player.team

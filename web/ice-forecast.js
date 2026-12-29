@@ -1,7 +1,7 @@
 import {drawInterrupted} from './control.js'
 import {pulseWave} from './pulse-aim.js'
 import {blastPreview} from './blast-aim.js'
-import {groundImpact,winterZone,pulsePoint} from './area-aim.js'
+import {blastDash,groundImpact,winterZone,pulsePoint} from './area-aim.js'
 import {activeField} from './pulse-fields.js'
 import {shape} from './aim.js'
 import {enemyDistance} from './targeting.js'
@@ -172,7 +172,7 @@ export function iceGuide(g,hidden,preview=blastPreview(g)){
     if(h.left&&h.delay>earliest-t+1e-8)h.later=impactCountdown(h.delay,0)
     return h.target.hero.name+' · '+iceCaption(h)
   }),wave.summary].filter(Boolean).join(' · ')
-  return {slot,center,radius,drawing:plan.drawing,contacts,dodges,wave:wave.marks,trails,hint,description}
+  return blastDash({slot,center,radius,drawing:plan.drawing,contacts,dodges,wave:wave.marks,trails,hint,description},center,radius)
 }
 
 export function icePreview(g,hidden){

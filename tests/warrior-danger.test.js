@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
+import {rideNimbus} from '../web/wukong.js'
 import {spinFrames,spinPower} from '../web/spin-contacts.js'
 import {spinDanger,evadeSpin} from '../web/spin-danger.js'
 import {incomingHits,incomingFire,utilityThreats} from '../web/team-aid.js'
@@ -247,4 +248,70 @@ test('armor attack updates until the transformation, then all burns use that sam
   assert.equal(incomingHits(g,h)[0].power,burn.power)
   step(15)
   assert.ok(Math.abs(h.taken-expected)<1e-7)
+})
+
+test('armor checks blast and burn radii separately along the defender’s committed route',()=>{
+  const all=Array.from({length:17},(_,i)=>30+15*i)
+  for(const [id,action,side,ticks] of [
+    [167,'walk',2,[30]],[167,'walk',5.5,[30,45,60,75]],
+    [193,'sprint',5.5,[30,45,60]],[193,'dash',2,[30]],[193,'follow',2,[]],
+    [537,'dash',5.5,all],[123,'leap',5.5,all.slice(3)],
+    [167,'ride',2,[]],[167,'ride',5.5,all]
+  ]){
+    const {g,u,h,step,cast,warn}=scene(2,id)
+    h.x=u.x=51
+    h.y+=side
+    cast()
+    const age=action==='ride'?6:20
+    step(age)
+    const dir={x:0,y:side>3?-1:1,distance:4}
+    if(action==='walk'||action==='sprint'){
+      if(action==='sprint')h.sprintUntil=5
+      g.input.move=dir
+    }else if(action==='ride'){
+      h.spawn={x:51,y:50+dir.y*28}
+      h.recall=g.time+6
+      assert.ok(rideNimbus(h,g.time))
+    }else if(action==='follow'){
+      h.empowered=4
+      g.attack(h,null,dir)
+    }else assert.ok(g.cast(h,id===193?1:id===123?2:0,dir))
+    const state=()=>[h.hp,h.shield,h.recall,h.x,h.y,h.nimbus?.safe.y,u.warrior.count,g.queue.length,g.seed]
+    const before=state(),warning=warn(),forecast=incomingFire(g,h)
+    const incoming=incomingHits(g,h)?.filter(hit=>hit.source===u.warrior)??[]
+    assert.deepEqual(incoming.map(hit=>hit.at),ticks.filter(n=>n<=age+27).map(n=>n/30),action)
+    assert.deepEqual(warning?.frames.map(f=>f.at)??[],ticks.map(n=>n/30),action)
+    if(warning){
+      assert.equal(warning.entering,side>3)
+      assert.equal(warning.first.blast,ticks[0]===30)
+      if(warning.entering||action==='dash')assert.ok(!warning.exit)
+    }
+    assert.deepEqual(state(),before)
+    const actual=[],hurt=g.hurt
+    g.hurt=function(source,target,...args){
+      if(source===u&&target===h)actual.push(Math.round(g.time*30))
+      return hurt.call(this,source,target,...args)
+    }
+    const taken=h.taken
+    step(27)
+    assert.ok(Math.abs(h.taken-taken-forecast.hpLoss)<1e-6,action)
+    step(90-age-27)
+    assert.deepEqual(actual,ticks.filter(n=>n<=90),action)
+  }
+})
+
+test('Flash compares a moving blast entry with its fixed landing and clears after a reversal',()=>{
+  const {g,h,step,cast,warn}=scene(5.5)
+  cast()
+  step(20)
+  const point={x:h.x+4,y:h.y}
+  g.input.move={x:-1,y:0}
+  assert.deepEqual(landingGuide(g,point).labels,['Clears blast'])
+  assert.equal(shroudThreat(g,h),undefined)
+  g.input.move=east
+  assert.ok(!warn()&&!flashThreat(g,point))
+  g.input.move={x:-1,y:0}
+  assert.ok(g.useCommon(h,east))
+  step(25)
+  assert.equal(h.taken,0)
 })

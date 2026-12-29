@@ -1,4 +1,4 @@
-import {halberdPoint} from './lu-bu.js'
+import {projectilePoint} from './kaizer-motion.js'
 import {travel} from './nav.js'
 import {advanceNimbus,copyNimbus,endRecall,nimbusPoint,recallTick,shroudGuardEnd} from './wukong.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
@@ -101,7 +101,8 @@ export function ordnancePath(g,at){
       return g.walkSpeed(e,dir,time)
     return speed
   }):e=>e
-  return e=>e.nimbus?flightPoint(g,e,at,drops):candidate(g,e,at,drops,e.halberd?halberdPoint:position,runners)
+  const committed=(e,time)=>projectilePoint(g,e,time)
+  return e=>e.nimbus?flightPoint(g,e,at,drops):candidate(g,e,at,drops,e.halberd||e.tempestDash?committed:position,runners)
 }
 
 // The shove can send a hero out of a marked shell or into another.

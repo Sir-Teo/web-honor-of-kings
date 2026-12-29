@@ -17,7 +17,7 @@ import {fanRisk} from './fan-danger.js'
 import {fanPath} from './fan-contacts.js'
 import {beamContacts} from './beam-forecast.js'
 import {whirlContacts} from './whirl-contacts.js'
-import {spinFrames,spinPower,visibleSpin,exposedToSpin,physicalSpinFrames,spinExposure} from './spin-contacts.js'
+import {spinFrames,warriorContacts,spinPower,visibleSpin,exposedToSpin,physicalSpinFrames,spinExposure} from './spin-contacts.js'
 import {barrageFlight,barrageHits} from './barrage-contacts.js'
 import {cinderContact,cinderFrames,cinderHits} from './cinder-contacts.js'
 
@@ -103,8 +103,8 @@ function movingSpells(g,h,point,consider){
         continue
       }
       const frames=spinFrames(g,u)??[]
-      const first=p=>frames.find(f=>exposedToSpin(h,f)&&spinPower(f,p))
-      const before=first(h),after=first(point)
+      const before=warriorContacts(g,h,frames)[0]
+      const after=frames.find(f=>exposedToSpin(h,f)&&spinPower(f,point))
       compare(before?.blast?'blast':'burn',after?.blast?'In blast':'In burn',before?.at,after?.at)
     }
   }

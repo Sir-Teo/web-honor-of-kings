@@ -1,4 +1,4 @@
-import {spinFrames,spinPower,visibleSpin,escapesSpin,spinSource,exposedToSpin,physicalSpinFrames,spinExposure} from './spin-contacts.js'
+import {spinFrames,spinPower,visibleSpin,warriorContacts,spinSource,exposedToSpin,physicalSpinFrames,spinExposure} from './spin-contacts.js'
 import {walkLocked} from './ground-steering.js'
 import {dist} from './kits.js'
 import {clearLine} from './nav.js'
@@ -8,7 +8,7 @@ import {exposed} from './bot-common.js'
 
 // Evaluate the actual contacts along each escape. An attempted escape
 // through Wuyan's rim can cost more HP than staying inside for one hit.
-function escape(g,h,{frames,standing,physical},manual){
+function escape(g,h,{frames,standing,physical,sweep=frames},manual){
   // Aim for the outer blast boundary while it is still a threat.
   // Stopping just beyond the smaller burn circle can waste a clean exit.
   const last=frames[0].blast?frames[0]:frames.at(-1)
@@ -33,7 +33,7 @@ function escape(g,h,{frames,standing,physical},manual){
     }
     let cost=0
     if(physical)cost=spinExposure(h,physical,position).standing
-    else for(const frame of frames)cost+=spinPower(frame,position(frame.at))
+    else for(const frame of sweep)cost+=spinPower(frame,position(frame.at))
     const score=cost+v.d/speed+.01*dist(end,h.spawn)
     if(cost>=standing||score>=best)continue
     best=score
@@ -63,19 +63,17 @@ export function spinDanger(g,h,dt){
     if(!(u.whirls||u.warrior)||!visibleSpin(g,u,h))continue
     if(ready&&!ready(spinSource(u)))continue
     const remaining=spinFrames(g,u,Infinity,undefined,h)
-    const frames=remaining?.filter(f=>exposedToSpin(h,f))
-    if(!frames?.length||!u.whirls&&escapesSpin(h,frames))continue
-    let standing=0,first
-    for(const frame of frames){
-      const damage=frame.whirl?frame.power:spinPower(frame,h)
-      if(!damage)continue
-      first??=frame
-      standing+=damage
-    }
-    if(first&&(!danger||first.at<danger.first.at))danger={frames,first,edge:false,count:first.whirl?frames.length:remaining.length,standing}
+    if(!remaining?.length)continue
+    const frames=u.warrior?warriorContacts(g,h,remaining):remaining.filter(f=>exposedToSpin(h,f))
+    const first=frames[0]
+    if(!first||danger&&first.at>=danger.first.at)continue
+    const standing=frames.reduce((sum,f)=>sum+f.power,0)
+    // The exit arrow must also avoid burns outside the current route.
+    const sweep=u.warrior?remaining.filter(f=>exposedToSpin(h,f)):frames
+    danger={frames,first,edge:false,count:frames.length,standing,sweep}
   }
   if(!danger)return
-  if(danger.first.whirl){
+  if(danger.first.whirl||danger.first.warrior){
     danger.entering=dist(h,danger.first.center)>danger.first.radius
     if(danger.entering||h.nimbus||walkLocked(g,h))return danger
   }

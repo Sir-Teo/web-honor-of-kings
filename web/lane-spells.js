@@ -1,3 +1,4 @@
+import {activeMagma,magmaFields} from './magma-farm.js'
 import {activeDian,dianFields} from './dian-farm.js'
 import {activeHalberd,halberdFrames} from './halberd-farm.js'
 import {activeHammer,hammerFrames} from './hammer-farm.js'
@@ -56,7 +57,7 @@ const releasedDaji=(p,team)=>releasedShot(p,team)&&(!p.target||p.target.kind==='
 const attached=(m,team)=>m?.dagger?.owner?.team===team&&!m.dagger.owner.retired
 
 export function pendingLaneSpells(g,team,m){
-  return pendingStar(g,team)||g.queue.some(job=>activeDian(job,team)||activeWarrior(job,team))||g.heroes.some(a=>activeHalberd(a,team)||activeHammer(a,team)||activeMech(a,team)||releasedFan(a,team)||channeling(a,team,g.time))||g.warnings.some(w=>releasedWind(w,team))||
+  return pendingStar(g,team)||g.queue.some(job=>activeMagma(job,team)||activeDian(job,team)||activeWarrior(job,team))||g.heroes.some(a=>activeHalberd(a,team)||activeHammer(a,team)||activeMech(a,team)||releasedFan(a,team)||channeling(a,team,g.time))||g.warnings.some(w=>releasedWind(w,team))||
     g.fireballs.some(p=>releasedFire(p,team))||g.cinders.some(c=>activeVortex(c,team))||
     pendingThunder(g,team)||g.judgments.some(p=>releasedJudgment(p,team))||
     g.feathers.some(p=>releasedFeather(g,p,team))||g.strafes.some(p=>friendly(p,team))||
@@ -108,6 +109,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   const blasts=laneBlasts(g,team,seconds,zones,pulseAim||blessing?undefined:aim)
   const pulses=lanePulses(g,team,seconds,zones,pulseAim?aim:undefined)
   const include=(center,radius)=>zones.push({center,radius})
+  const magma=magmaFields(g,team,include)
   const dian=dianFields(g,team,seconds,include)
   const halberd=halberdFrames(g,team,seconds,include)
   const hammer=hammerFrames(g,team,seconds,include)
@@ -214,7 +216,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     strike:b=>hit(p.u,b,p.damage,'feather',{basic:true})}:{...p})
   let strafes=rounds.map(p=>({...p,seen:visits(p.seen)}))
   const strafeHit=(_,a,b,roll,power)=>hit(a,b,power,'strafe',{basic:true,magic:false})
-  const trackShots=dian||halberd||hammer||mech||warrior||stars||splashes.length||blessing||thunder||darts.length||strafes.length||bolts.length||frame.dajiShots.length||
+  const trackShots=magma||dian||halberd||hammer||mech||warrior||stars||splashes.length||blessing||thunder||darts.length||strafes.length||bolts.length||frame.dajiShots.length||
     marked.length||daggers.length||gao||pulses||blasts||notes.length||orbs.length||plan?.shots.length||plan?.carriers.length
   const schedule=trackShots&&(g.shots.length||g.queue.length)?shotSchedule(g,team,bodies):null
   const clock=plan&&timeFlight(g,plan,frame,bodies,hit,schedule)
@@ -223,7 +225,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   const motion=clock||(dian||halberd||stars?.waves||daggers.length||bolts.length||fans.length?projectileMotion(g,frame,bodies):null)
   const chain=notes.length?noteFlight(g,notes,bodies,frame,hit):null
   const fields=winds.map(w=>({w,seen:visits(w.struck),last:impactTime(g.time,w.lastScan-g.time)}))
-  const lastField=Math.max(dian?.last??0,halberd?.last??0,hammer?.last??0,mech?.last??0,warrior?.last??0,stars?.last??0,gao?.last??0,splashes.at(-1)?.at??0,blessing?.at??0,...marked.map(b=>b.dagger.until),pulses?.last??0,blasts?.last??0,...fields.map(f=>f.last))
+  const lastField=Math.max(magma?.last??0,dian?.last??0,halberd?.last??0,hammer?.last??0,mech?.last??0,warrior?.last??0,stars?.last??0,gao?.last??0,splashes.at(-1)?.at??0,blessing?.at??0,...marked.map(b=>b.dagger.until),pulses?.last??0,blasts?.last??0,...fields.map(f=>f.last))
   const throws=fans.map(a=>copyFan(g,frame,a,bodies,(caster,b,power)=>
     hit(a,b,power,'fan',{point:{x:caster.x,y:caster.y}}),clock))
   const fireHit=p=>(b,m,stun,slow,pure,power)=>hit(p.u,b,power,'fire',{stun,burn:p.burn})
@@ -257,10 +259,14 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     hammer?.advance(frame,({u,power,point},b)=>{
       if(b.kind==='minion')hit(u,b,power,'hammer',{magic:false,point})
     })
+    magma?.pull(frame)
     halberd?.advance(frame,({u,power,point,launch},b,pure)=>{
       if(b.kind==='minion'||launch)hit(u,b,power,'halberd',{magic:false,point,pure,stun:launch})
     })
     if(schedule)advanceLaneItems(g,schedule,frame.time,clock)
+    magma?.resolve(frame,({u,order},b,power)=>{
+      if(b.kind==='minion')hit(u,b,power,'pulse',{point:u,magic:false,seq:order})
+    })
     dian?.advance(frame,({u,power,point,pure,secondary,order},b)=>
       hit(u,b,power,'pulse',{magic:false,point,pure,secondary,seq:order}),bodies)
     warrior?.advance(frame,({u,power,center,order},b)=>{

@@ -105,12 +105,14 @@ function charge(g,u,hit,rank){
   const power=e=>(325+65*rank+.85*bonus(u))*magmaScale(dist(e,p))
   zone.strike={u,life:u.life,slot:1,power}
   if(near(g,u,p,magmaRadius).length)u.cd[0]=0
-  g.later(u,magmaContact,()=>{
+  function impact(){
     u.magma=null
     // Spell02D's two-second light starts 150 ms into the one-second charge.
     g.effect('ring',p,p,color,1.15,magmaRadius).slam='magma'
     for(const e of near(g,u,p,magmaRadius))hit(e,1,0,0,false,power(e))
-  })
+  }
+  impact.slamZone=zone
+  g.later(u,magmaContact,impact)
 }
 
 export function tremorSlow(e,rank,i,t){
@@ -212,17 +214,17 @@ export function tremorPoint({origin,goal,start},t){
   return {x:origin.x+(goal.x-origin.x)*k,y:origin.y+(goal.y-origin.y)*k}
 }
 
+export function pullMagma(m,e,t,dt){
+  if(e.invulnerable>t||e.indomitable>t)return
+  slow(t,e,magmaSlow(m.rank),m.end)
+  const pull=Math.min(m.end,t)-Math.max(t-dt,m.end-magmaContact+magmaPull)
+  if(pull>0&&!e.hero&&!e.boss&&!e.flight&&!e.sideObjective)
+    travel(e,direction(e,m),Math.min(9*pull,Math.max(0,dist(e,m)-.8)))
+}
+
 export function advanceLianPo(g,u,dt){
   const m=u.magma
-  const from=g.time-dt
-  const charging=m&&from<m.end
-  const pull=charging?Math.min(m.end,g.time)-Math.max(from,m.end-magmaContact+magmaPull):0
-  if(charging)for(const e of near(g,u,m,magmaRadius)){
-    if(e.invulnerable>g.time||e.indomitable>g.time)continue
-    slow(g.time,e,magmaSlow(m.rank),m.end)
-    if(pull>0&&!e.hero&&!e.boss&&!e.flight&&!e.sideObjective)
-      travel(e,direction(e,m),Math.min(9*pull,Math.max(0,dist(e,m)-.8)))
-  }
+  if(m&&g.time-dt<m.end)for(const e of near(g,u,m,magmaRadius))pullMagma(m,e,g.time,dt)
   const state=u.tremor
   // Burst Ram owns the horizontal movement. The queued fist impacts
   // continue to use Tremor Smash's original start and current position.

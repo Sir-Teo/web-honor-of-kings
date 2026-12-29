@@ -143,32 +143,37 @@ export function spinExposure(h,frames,point=h){
   return {contact,first,standing,blocked}
 }
 
-// Only a damaging pulse interrupts Recall. A hit on the arrival tick
-// resolves before the hero returns to the fountain.
-export function escapesSpin(h,frames){
-  if(!h.recall)return false
-  const first=frames[0]
-  const hit=first?.warrior||first?.whirl?
-    frames.find(f=>exposedToSpin(h,f)&&spinPower(f,h)):spinExposure(h,frames).contact
-  return !hit||h.recall<hit.at-1e-8
+// The outer blast can reach someone who never touches the burn ring.
+// Keep every center available to farming and fixed landings. Only an
+// actual contact interrupts Recall or changes the next walking step.
+export function warriorContacts(g,h,frames,groundAt){
+  const route=pulseRoute(g,h,groundAt)
+  return frames.filter(f=>{
+    if(route.returned(f.at)||!exposedToSpin(h,f))return false
+    const p=route.targetAt(f.at)
+    if(!p||!spinPower(f,p))return false
+    route.contact(f.at)
+    return true
+  })
 }
 
 export function spinThreats(g,u,h,horizon,add,groundAt){
   const frames=spinFrames(g,u,horizon,undefined,h,groundAt)
   if(!frames)return
+  if(u.warrior){
+    for(const {at,power,spin,center} of warriorContacts(g,h,frames,groundAt))
+      add({at,u,power,slot:2,magic:true,source:spin,attackPoint:center})
+    return
+  }
   if(h.recall&&!u.whirls){
-    const shared=h.shroud>g.time&&(u.mechSpin||u.hurricane)
-    if(escapesSpin(h,shared?physicalSpinFrames(g,h)??frames:frames))return
+    const shared=h.shroud>g.time&&physicalSpinFrames(g,h)
+    const hit=spinExposure(h,shared||frames).contact
+    if(!hit||h.recall<hit.at-1e-8)return
   }
   for(const frame of frames){
     const {at,spin,hammer}=frame
     if(frame.whirl){
       whirlHits(frame,h,add)
-      continue
-    }
-    if(frame.warrior){
-      const power=spinPower(frame,h)
-      if(power&&exposedToSpin(h,frame))add({at,u,power,slot:2,magic:true,source:spin,attackPoint:frame.center})
       continue
     }
     // Liu Shan checks physical immunity before calling blockSkill.

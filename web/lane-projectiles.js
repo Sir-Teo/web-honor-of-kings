@@ -1,3 +1,4 @@
+import {activeMagma,pullSoldier} from './magma-farm.js'
 import {rangedTiming} from './ranged.js'
 import {rangedTimes} from './ranged-preview.js'
 import {tapPosition} from './attack-reach.js'
@@ -42,7 +43,8 @@ function committed(s){
 // the wave's pending walk on this tick. Share one path across shots.
 export function waveFlight(g,m,lead,start,contacts){
   // A training dummy can have a nominal speed but no lane movement.
-  if(!m.squad&&!m.vanguard&&!m.flight&&!(m.speed>0&&(m.moving||m.route||m.skin)))return
+  const magma=g.queue.filter(job=>activeMagma(job,g.player.team))
+  if(!magma.length&&!m.squad&&!m.vanguard&&!m.flight&&!(m.speed>0&&(m.moving||m.route||m.skin)))return
   const u=g.player,ranged=!contacts.early&&rangedTiming[u.hero.id]
   let limit=start+contacts.at.at(-1)
   const scene=marchPreview(g,[m],u.team,(ranged?start+2*tickRate:limit)-lead)
@@ -54,6 +56,7 @@ export function waveFlight(g,m,lead,start,contacts){
     while(path.length<n){
       const i=path.length
       if(i>=lead)scene.step(i)
+      if(magma.length)pullSoldier(advanceTime(g.time,(i+1)/tickRate),body,magma)
       path.push({x:body.x,y:body.y})
     }
     return path[n-1]??m

@@ -1,3 +1,4 @@
+import {activeMagma} from './magma-farm.js'
 import {jungleShareEnd,jungleDamageEnd} from './farming.js'
 import {guardEnd} from './jungle-guard.js'
 import {spearFarm} from './spear-farm.js'
@@ -278,7 +279,7 @@ export function laneForecast(g,u,m,d,start=0,previews,lead){
     }),previews)
   }
   if(lead!=null&&start<=tickRate&&u===g.player&&m.lane!=null&&
-     (rangedTiming[u.hero.id]&&(start>lead||timedFlight(u,m,windup.time))||
+     (rangedTiming[u.hero.id]&&(start>lead||timedFlight(u,m,windup.time)||g.queue.some(job=>activeMagma(job,u.team)))||
       g.shots.some(s=>s.v===m&&!s.done&&s.life===m.life&&s.u.team===u.team&&!s.u.retired))){
     contacts??=laneContacts(windup,u,m,d)
     if(contacts){

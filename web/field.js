@@ -174,7 +174,7 @@ import {splitArrow} from './archer.js'
 import {repairRate,nextDefenseFire,nextShotLabel,defenseLight,defenseWarning} from './structures.js'
 import {lightBody,shadowStage} from './lighting.js'
 import {bindHurt,updateHurt} from './hurt.js'
-import {landing,arenaRadius,souleaterBox,takeoffTick} from './lu-bu.js'
+import {landing,arenaRadius,souleaterBox,takeoffTick,leapMarkerHeight} from './lu-bu.js'
 import {actorMarker,structureRadius} from './actor-marker.js'
 import {mobileResolution} from './mobile-resolution.js'
 import {liveWaveSkins,formation,laneClips,laneAction,laneStride,laneAttackFraction} from './waves.js'
@@ -1447,7 +1447,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         defenseCache.piercing=piercingDanger(game,player,undefined,flashPoint)
         if(hasFan)defenseCache.fan=fanDanger(game,player)
         if(fire)defenseCache.beam=beamWarning(game)
-        if(hasSpin&&game.heroes.some(u=>u.whirls))defenseCache.spin=spinDanger(game,player)
+        if(hasSpin&&game.heroes.some(u=>u.whirls||u.warrior))defenseCache.spin=spinDanger(game,player)
         if(hasYu)defenseCache.vault=vaultWarning(game)
         if(game.rockets.length||game.sunArrows.length)defenseCache.shot=shotWarning(game)
         if(game.warnings.length)defenseCache.ground=groundWarning(game,flashPoint)
@@ -2126,7 +2126,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       m.visible=u.hp>0&&!hidden.has(u)&&visible(u)
       if(!m.visible)continue
       const p=displayPoint(u),action=u.moving?'Run':'Idle'
-      m.position.set(p.x,fieldLift+elevation(u,t),p.y)
+      m.position.set(p.x,fieldLift+(u.halberd?leapMarkerHeight(t-u.halberd.start):elevation(u,t)),p.y)
       m.rotation.y=u.moving&&u.runYaw!=null?u.runYaw:Math.atan2(u.face.x,u.face.y)
       if(m.last!==action){m.last=action;m.since=t}
       const elapsed=groundRun(u,action)?runSeconds(u,p.runDistance):t-(u.replayStrideAt??m.since)
@@ -3208,18 +3208,20 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const [x,y]=projection.plane(dx,dy)
       const missing=flat?!flat.actors.drawn.has(u):
         (u.skin&&!pools[u.skin])||(u.buff&&!models.has(u))
+      const jumpHeight=u.halberd&&(missing||!models.get(u)?.leapRoot)?leapMarkerHeight(t-u.halberd.start):0
       if(missing){
+        const [mx,my]=jumpHeight?projection.plane(dx,dy,jumpHeight):[x,y]
         if(u.hero&&portraits[u.hero.id].naturalWidth){
           const size=insideFountain(u,u.team)&&u!==player?s*.63:s
-          ctx.save();ctx.beginPath();ctx.arc(x,y,1.5*size,0,7);ctx.clip()
-          ctx.drawImage(portraits[u.hero.id],x-1.5*size,y-1.5*size,3*size,3*size);ctx.restore()
+          ctx.save();ctx.beginPath();ctx.arc(mx,my,1.5*size,0,7);ctx.clip()
+          ctx.drawImage(portraits[u.hero.id],mx-1.5*size,my-1.5*size,3*size,3*size);ctx.restore()
         }else if(u.kind==='tower'||u.kind==='base'){
           // Match the APK emitter so the first bolt leaves the icon and
           // the target stays under the finger when the model arrives.
           const core=defenseCore(u),[px,py]=hudPoint(core,core.height)
           placeholder(ctx,u,px,py,s,color)
           if(!game.replay&&game.canFocus(u,hidden))rememberHit(u,px,py,structureRadius(u,s))
-        }else placeholder(ctx,u,x,y,s,color)
+        }else placeholder(ctx,u,mx,my,s,color)
       }
       if(u.hero&&t-u.levelAt<1.5&&!reduced.matches){
         drawLevel(x,y-elevation(u,t)*tilt*s,s,t-u.levelAt)
@@ -3301,13 +3303,16 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         const root=(u.halberd||u.excalibur||u.dianMotion&&u.action==='Spell3')&&models.get(u)?.leapRoot
         const head=u.mechJump&&models.get(u)?.mechHead
         const rider=(u.nimbus||u.leap||models.get(u)?.last==='Home_Stop')&&models.get(u)?.rider
-        const height=rider?Math.max(0,rider.matrixWorld.elements[13]-1):head?Math.max(0,head.matrixWorld.elements[13]-.75):root?Math.max(0,root.position.y-1)*1.25:elevation(u,t)
+        const height=jumpHeight||(rider?Math.max(0,rider.matrixWorld.elements[13]-1):head?Math.max(0,head.matrixWorld.elements[13]-.75):root?Math.max(0,root.position.y-1)*1.25:elevation(u,t))
         const [x,headY]=height?projection.project(dx,dy,labelHeight+height):[anchorX,anchorY]
         drawControlParticle(hud,u,t,x,headY-8,s,reduced.matches)
         // The idle rig is already visible while its combat clips load.
         // Keep using its bones through promotion to the full moveset.
-        const body=missing?
-          {u,left:x-s,right:x+s,top:y-s,bottom:y+s}:heroBounds(u,models.get(u)??arrivals.get(u),hudPoint,s)
+        let body
+        if(missing){
+          const [px,py]=jumpHeight?projection.project(dx,dy,jumpHeight):[x,y]
+          body={u,left:px-s,right:px+s,top:py-s,bottom:py+s}
+        }else body=heroBounds(u,models.get(u)??arrivals.get(u),hudPoint,s)
         // The effects pass keeps a wide margin around the camera. Don't
         // let a cluster outside it pack detached touch targets back onto
         // the map. Keep partial models and airborne heroes at the edge.
@@ -3470,7 +3475,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(strikeTimer&&strikeTimer.point!==strikeTimer.target)
       markStride(strikeTimer.target,strikeTimer.point,!strikeTimer.miss)
     if(iceAim&&(game.settings.groupAim||game.settings.leadAim)){
-      for(const hit of iceAim.contacts)if(hit.inside)markHero(hit.target,hit.target===game.input.castTarget)
+      for(const hit of iceAim.contacts)if(hit.inside&&!hit.position)markHero(hit.target,hit.target===game.input.castTarget)
     }
     if(!iceAim&&!blastAim&&groundAim&&(game.settings.groupAim||game.settings.leadAim)&&groundSpell(player.hero,spec))
       areaHighlights(game,spec,previewCenter(game,spec,aim),hidden,markHero,markStride)
@@ -4645,8 +4650,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(leapMiss)piercingHints.push(leapMiss.target.hero.name+' dodges')
     const dodges=leapMiss?[leapMiss.target]:notes?.dodge?[notes.dodge]:brand?.dodge?[brand.dodge]:shotGuide?.dodge?[shotGuide.dodge]:judgment?.dodges??clock?.dodges??blastAim?.dodges??sweepAim?.dodges??tempest?.dodges
     const dashMiss=brand?.miss?.target.tempestDash&&brand.miss
-    const dashMisses=dashMiss?[dashMiss]:clock?.misses??pierce?.trails.filter(h=>!h.inside&&h.target.tempestDash)??[]
-    if(fanLabels?.length||pierce||ice?.length||clock?.center||clock?.misses?.length||dashMiss||blastAim?.contacts.size||dodges?.length||blastAim?.shieldLabel||sweepAim?.contacts.size||tempest||whirl||magma?.contacts.length||tremor?.contacts.length||advance?.target){
+    const dashMisses=dashMiss?[dashMiss]:clock?.misses??blastAim?.misses??iceAim?.misses??pierce?.trails.filter(h=>!h.inside&&h.target.tempestDash)??[]
+    if(fanLabels?.length||pierce||ice?.length||clock?.center||dashMisses.length||blastAim?.contacts.size||dodges?.length||blastAim?.shieldLabel||sweepAim?.contacts.size||tempest||whirl||magma?.contacts.length||tremor?.contacts.length||advance?.target){
       const taken=chainTaken??occupied.concat(barControls),labels=fanLabels??[]
       const reserve=(x,y)=>taken.push({left:x-s*.6,right:x+s*.6,top:y-1.8*s,bottom:y+s*.3})
       reserve(...hudPoint(player))
@@ -4661,8 +4666,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           reserve(x,y)
           labels.push({x,y,text:label,color})
         }
-      }else if(sweepAim||tempest||whirl||magma||tremor||blastAim)for(const {target,label,color,count,remaining,primary,landing} of (sweepAim||tempest||whirl||magma||tremor||blastAim).contacts.values()){
-        const anchor=(tempest||mechAim||halberd)&&landing?landing:target
+      }else if(sweepAim||tempest||whirl||magma||tremor||blastAim)for(const {target,label,color,count,remaining,primary,landing,position} of (sweepAim||tempest||whirl||magma||tremor||blastAim).contacts.values()){
+        const anchor=(tempest||mechAim||halberd)&&landing?landing:position??target
         if(anchor!==target)ring(...screen(anchor),1.4*s,color,2)
         else if(primary!=null)markHero(target,primary)
         else if(game.settings.groupAim&&(smashPlan||moon&&target.hero&&(moon.plan.held||moon.plan.queued)))
@@ -4681,7 +4686,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           ring(...screen(hit.target),s*.85,hit.color,2)
           if(hit.target!==game.input.castTarget&&hit.remaining>0)continue
         }
-        const [x,y]=hudPoint(hit.target)
+        if(hit.position)ring(...screen(hit.position),s*1.4,'#9aeaff',2)
+        const [x,y]=hudPoint(hit.position??hit.target)
         if(x<0||x>w||y<0||y>h)continue
         const color=hit.lethal?'#ffab98':hit.protection?'#b5d9ec':
           hit.target===game.input.castTarget?'#ffda72':'#9aeaff'

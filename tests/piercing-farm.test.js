@@ -1,3 +1,4 @@
+import {waveFlight} from '../web/lane-projectiles.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {interruptBarrage,strafePath} from '../web/luban.js'
@@ -3733,5 +3734,69 @@ test('Dian Wei reserves a shared Cleave weapon roll for the first eligible soldi
     assert.equal(contacts.get(blocked?other:m)[0].roll,roll)
     if(!blocked)assert.ok(!contacts.get(other)[0].roll)
     assert.ok(!roll.used)
+  }
+})
+
+function magmaLane(d){
+  const state=scene(105,169,5,d),{g,a,other}=state
+  a.ranks=[1,1,1]
+  Object.assign(other,{x:46,y:56})
+  assert.ok(g.cast(a,1))
+  return state
+}
+
+test('Magma Slam redirects Last Hit after pulling a soldier or leaving a protected one on the edge',()=>{
+  for(const [d,fixed] of [[2,false],[4,false],[5,true]]){
+    const {g,u,a,m,other,step,forecast}=magmaLane(d)
+    if(fixed)m.indomitable=2
+    step(25)
+    const state=()=>[m.x,m.y,m.hp,m.slamSlow,m.slamRate,a.magma,g.queue.length,g.seed]
+    const before=state()
+    assert.ok(forecast().hp<=0)
+    assert.equal(lastHitHint(g,m),false)
+    const {unit,gold}=lastHitGuide(g)
+    assert.equal(unit,other)
+    assert.equal(g.auxiliaryTarget('minion'),other)
+    assert.equal(lanePlan(g,u,m).target,other)
+    assert.deepEqual(state(),before)
+    g.attack(u,other)
+    step(4)
+    assert.equal(m.hp,36)
+    step()
+    assert.equal(m.hp,0)
+    step(12)
+    assert.deepEqual(g.fx.filter(f=>f.lastHit).map(f=>f.text),['+'+gold+'g'])
+  }
+})
+
+test('Lian Po keeps all three Magma Slam rings at the planted point after Burst Ram',()=>{
+  for(const [d,scale] of [[1.6,2],[1.61,1.5],[3.3,1.5],[3.31,1],[5,1],[5.01,0]]){
+    const {g,u,a,m,step}=magmaLane(d)
+    m.indomitable=2
+    assert.ok(g.cast(a,0,{x:-1,y:0}))
+    const center=a.magma,base=325+.85*(a.bonus?.attack||0)
+    step(20)
+    assert.ok(a.x<center.x)
+    const hits=laneSpellContacts(g,u.team,10).get(m)??[]
+    assert.deepEqual(hits.map(h=>[h.tick,h.power]),scale?[[10,base*scale]]:[])
+    step(10)
+    assert.equal(m.hp===0,!!scale)
+  }
+})
+
+test('Magma Slam changes the arrival of a player arrow before the damage scan',()=>{
+  for(const [d,ticks] of [[2,9],[4,7],[-3,12]]){
+    const {g,u,m,step}=magmaLane(d)
+    m.hp=2000
+    step(6)
+    const contacts=laneContacts(g,u,m,5),before=[m.x,m.y,m.slamSlow,g.seed]
+    assert.deepEqual(contacts.at,[11])
+    assert.deepEqual(waveFlight(g,m,1,0,contacts).at,[ticks])
+    assert.deepEqual([m.x,m.y,m.slamSlow,g.seed],before)
+    g.attack(u,m)
+    step(ticks-1)
+    assert.equal(m.hp,2000)
+    step()
+    assert.ok(m.hp<2000)
   }
 })
