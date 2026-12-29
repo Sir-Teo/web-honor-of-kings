@@ -7,7 +7,7 @@ async function run(){
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
     const sizes=webgl?[[740,320]]:[[320,568],[740,320],[1280,720]]
-    for(const [width,height,storm] of [[740,320,true],...sizes]){
+    for(const [width,height,mode] of [[740,320,'fan'],[740,320,'storm'],...sizes]){
       const touch=width<1000
       const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
       p.setDefaultTimeout(webgl?45000:15000)
@@ -17,7 +17,7 @@ async function run(){
       await p.addInitScript(()=>localStorage.setItem('hok.preferences',JSON.stringify({holdSkillInfo:false,autoAttack:false})))
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#solo')
-      await press('.roster button:has-text("'+(storm?'Xiao Qiao':'Daji')+'")')
+      await press('.roster button:has-text("'+(mode?'Xiao Qiao':'Daji')+'")')
       await press('#practice')
       await press('.opponents [value="123"]')
       await p.evaluate(async()=>{
@@ -43,7 +43,35 @@ async function run(){
       await press('.practicePicker .gold')
       await p.waitForFunction(()=>window.leap)
       assert.equal(await p.locator('canvas[data-layer="ground"]').count(),Number(webgl))
-      if(storm){
+      if(mode==='fan'){
+        const button=p.locator('.spell.s0')
+        const hold=await skillGesture(p,button,true)
+        await hold.down()
+        let loss
+        // Keep the same aim. Only the contact clock and the leap change.
+        for(const [i,pass] of ['Out','Takeoff dodge','Return','Both'].entries()){
+          if(i)await p.evaluate(()=>step(4))
+          const text=await (await p.waitForFunction(pass=>[...labels].find(s=>
+            typeof s==='string'&&(s===pass||s.startsWith(pass+' · −'))),pass)).jsonValue()
+          const hint='Lu Bu · '+text
+          assert.ok((await button.getAttribute('aria-description'))?.includes(hint))
+          assert.ok((await p.innerText('#status span')).includes(hint))
+          if(pass==='Both')loss=Number(text.match(/−(\d+)/)[1])
+          if(process.env.CAPTURE)await p.screenshot({path:'.work/fan-leap-'+(webgl?'3d-':'')+i+'-'+width+'.png'})
+        }
+        await hold.up()
+        await p.waitForFunction(()=>!document.querySelector('.spell.s0').dataset.blastHint)
+        assert.deepEqual(await p.evaluate(()=>{
+          step(33)
+          const v=g.heroes[1]
+          return [g.practice.recentHits.length,Math.round(v.max-v.hp)]
+        }),[2,loss])
+        assert.deepEqual(errors,[])
+        console.log(width,height,webgl?'WebGL':'Canvas','both fan passes and takeoff dodge')
+        await p.close()
+        continue
+      }
+      if(mode==='storm'){
         await p.evaluate(()=>step(4))
         const button=p.locator('.spell.s2')
         const gesture=await skillGesture(p,button,true)

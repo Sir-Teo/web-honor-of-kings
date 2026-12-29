@@ -4036,7 +4036,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       drawNumbers(hud,game,hudPoint,occupied,w,h,s)
     }
     const blink=flashLine(game)
-    let fanLabels
+    let fanLabels,fanHint
     if(player.hero.id===106&&player.hp&&!game.replay&&game.winner==null){
       const ready=aim&&!game.input.cancel&&!game.input.castError
       const unseen=e=>hidden.has(e)
@@ -4063,17 +4063,30 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
             for(const e of plan.added)ring(...screen(e),s*1.2,'#ffbde4',2)
           }
         }
+        const held=ready&&spec===shape(player.hero,0)&&!player.fan
+        const lines=[]
+        function fanLabel(target,text,color){
+          ring(...screen(target),s*1.45,color,2)
+          const [x,y]=hudPoint(target)
+          if(x>=0&&x<=w&&y>=0&&y<=h)labels.push({x,y,text,color})
+          if(held){
+            const line=target.hero.name+' · '+text
+            if(target===game.input.castTarget)lines.unshift(line)
+            else lines.push(line)
+          }
+        }
         for(const [target,entry] of trace.contacts){
           if(!target.hero||blastAim?.contacts.has(target))continue
           const hit=fanForecast(game,target,entry)
           const color=hit.lethal?'#ffab98':hit.count===2?'#ffdb83':hit.pass==='Out'?'#ffb7db':'#97ffea'
-          ring(...screen(target),s*1.45,color,2)
-          const [x,y]=hudPoint(target)
-          if(x>=0&&x<=w&&y>=0&&y<=h)labels.push({x,y,text:fanCaption(hit),color})
+          fanLabel(target,fanCaption(hit),color)
         }
-        // Keep the fan path while aiming Breeze. Give the held spell
-        // priority and place any remaining labels in the same pass.
-        if(blastAim?.contacts.size)fanLabels=labels
+        for(const target of trace.dodges)if(!blastAim?.contacts.has(target))
+          fanLabel(target,'Takeoff dodge','#ffab98')
+        if(lines.length)fanHint={text:lines[0],description:lines.join(' · ')}
+        // Canvas draws the aiming arrow on this same layer. Paint the
+        // badges after it, sharing space with Breeze when both are active.
+        if(held||blastAim?.contacts.size)fanLabels=labels
         else aimMarkers(hud,labels,s*1.3,w,h,taken)
         hud.restore()
       }
@@ -4497,7 +4510,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     let slingHint
     const ice=iceAim&&[...iceAim.contacts,...iceAim.wave.values()]
     if(pierce)for(const {target,p,inside} of pierce.trails)markStride(target,p,inside)
-    if(pierce||ice?.length||clock?.center||blastAim?.contacts.size||blastAim?.shieldLabel||sweepAim?.contacts.size||tempest||whirl||magma?.contacts.length||tremor?.contacts.length||advance?.target){
+    if(fanLabels?.length||pierce||ice?.length||clock?.center||blastAim?.contacts.size||blastAim?.shieldLabel||sweepAim?.contacts.size||tempest||whirl||magma?.contacts.length||tremor?.contacts.length||advance?.target){
       const taken=occupied.concat(barControls),labels=fanLabels??[]
       const reserve=(x,y)=>taken.push({left:x-s*.6,right:x+s*.6,top:y-1.8*s,bottom:y+s*.3})
       reserve(...hudPoint(player))
@@ -4555,7 +4568,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           labels.push({x,y,text:timeCaption(hit),color:hit.lethal?'#ffab98':hit.protection?'#b5d9ec':color})
         }
       }
-      else for(const contact of pierce.contacts){
+      else if(pierce)for(const contact of pierce.contacts){
         const e=contact.target
         const gold=contact.sling?!!e.hero:!contact.recalling&&(contact.magic?e===game.input.castTarget:first)
         if(!contact.recalling)first=false
@@ -4638,13 +4651,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     return {healing,healingAim,smiteAim,smiteIdle,timing,finish,pursuit,flashGuide:flashPoint&&landingPlan,
       tremorHint:tremor?.description,tremorFlash:flashPoint?tremor?.description:undefined,
-      blastButton:slingHint?1:globalHint?(shotGuide.rocket?1:2):iceAim?.slot??mechAim?.plan.slot??spinAim?.plan.slot??blastAim?.plan.slot,blastHint:slingHint??globalHint??iceAim?.description??blastAim?.description,magmaHint:magma?.description,whirlHint:whirl?.description??(!flashPoint?rotations?.description:undefined),
+      blastButton:fanHint?0:slingHint?1:globalHint?(shotGuide.rocket?1:2):iceAim?.slot??mechAim?.plan.slot??spinAim?.plan.slot??blastAim?.plan.slot,blastHint:fanHint?.description??slingHint??globalHint??iceAim?.description??blastAim?.description,magmaHint:magma?.description,whirlHint:whirl?.description??(!flashPoint?rotations?.description:undefined),
       whirlFlash:flashPoint?rotations?.description:undefined,
       brandHint:brand?.description??returning,strikeGuide:strikeTimer??strikeGuide,moonHint:moon?.description,starHint:starAim?.description,dashHint:moon||starAim?undefined:sweepAim?.description??tempest?.description??advance?.description,
       leapHint:leapHit?.hint,
       vaultHint:vaultHit?.label?vaultHit.label+' · '+vaultHit.hint:vaultHit?.hint,
       searchHint:scan?.description??stormHint,nextSearch:!danger&&scan&&!scan.held?scan.hint:nextSearch?.hint,
-      heartHint,echoHint:echo?.hint,shotHint:shotResult?.forecast?shotCaption(shotResult.forecast):blast?.hint??leapHit?.hint??vaultHit?.hint??heartHint?.text??stormHint??(scan?.held?scan.hint:undefined)??brand?.hint??iceAim?.hint??blastAim?.hint??sweepAim?.hint??tempest?.hint??advance?.hint??whirl?.hint??magma?.hint??tremor?.hint??charge?.hint??echo?.hint}
+      heartHint,echoHint:echo?.hint,shotHint:shotResult?.forecast?shotCaption(shotResult.forecast):blast?.hint??leapHit?.hint??vaultHit?.hint??heartHint?.text??stormHint??(scan?.held?scan.hint:undefined)??brand?.hint??iceAim?.hint??fanHint?.text??blastAim?.hint??sweepAim?.hint??tempest?.hint??advance?.hint??whirl?.hint??magma?.hint??tremor?.hint??charge?.hint??echo?.hint}
   }
   function dewIcon(y){
     const size=flowers?Math.max(23,s):Math.max(23,s*1.85)

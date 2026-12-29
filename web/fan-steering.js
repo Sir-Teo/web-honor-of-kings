@@ -1,3 +1,4 @@
+import {halberdPoint} from './lu-bu.js'
 import {fanPath} from './fan-contacts.js'
 import {fanCrossing,homeFan} from './xiao-qiao.js'
 import {fanSpeed,fanFront} from './qiao-timing.js'
@@ -36,6 +37,7 @@ function frames(g,u,leg,targets,dt,motion){
     const elapsed=n*step-leg.wait
     if(elapsed< -1e-8)continue
     const points=targets.map((e,i)=>{
+      if(e.halberd)return halberdPoint(e,advanceTime(g.time,n*step))
       const path=paths?.[i]
       if(path?.points){
         if(path.points[n-1])return path.points[n-1]
@@ -69,7 +71,7 @@ function sweep(u,leg,steps,v,d,keep){
     const length=Math.min(gap,budget)
     for(let i=0;i<points.length;i++){
       const bit=1<<i
-      if(hits&bit)continue
+      if(hits&bit||!points[i])continue
       // Leave some steering room for a new hit. Preserve existing hits
       // all the way to the inclusive edge of the box.
       f.width=d&&!(keep&bit)?leg.width-.18:leg.width
@@ -92,7 +94,7 @@ export function fanStep(g,u,hidden,dt,focus,motion){
     !hidden(e)&&!(e.invulnerable>t||e.shroud>t||e.untargetableUntil>t||e.teleportGuards||g.practice?.guard.has(e))&&
     dist(e,u)<=leg.length+maxWalk+fanFront)
   if(!targets.length||focus&&!targets.includes(focus))return
-  if(!dt&&!motion&&targets.every(e=>fanCrossing(leg,e,leg.length)!=null))return
+  if(!dt&&!motion&&targets.every(e=>!e.halberd&&fanCrossing(leg,e,leg.length)!=null))return
   const steps=frames(g,u,leg,targets,dt,motion)
   const keep=sweep(u,leg,steps,u,0,0)
   const all=(1<<targets.length)-1

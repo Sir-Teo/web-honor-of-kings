@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
+import {fanPreview} from '../web/fan-aim.js'
 import {fanAim,fanTrace} from '../web/fan-contacts.js'
 import {flashLanding} from '../web/common.js'
 import {fanDanger} from '../web/fan-danger.js'
@@ -18,8 +19,8 @@ import {clearLine} from '../web/nav.js'
 
 const hero=id=>heroes.find(h=>h.id===id)
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,a+' != '+b)
-function scene(distance=7,side=0){
-  const g=new Match(hero(106),{auto:false,groupAim:true,target:'absolute'},null,heroes,null,'Standard',null,hero(167))
+function scene(distance=7,side=0,id=167){
+  const g=new Match(hero(106),{auto:false,groupAim:true,target:'absolute'},null,heroes,null,'Standard',null,hero(id))
   const [u,h]=g.heroes
   Object.assign(u,{x:45,y:50,revealed:20})
   Object.assign(h,{x:45+distance,y:50+side,hp:9000,max:9000,revealed:20})
@@ -475,4 +476,55 @@ test('a fan hit interrupts Nimbus before the return without moving the real ride
   assert.deepEqual(h.nimbus.safe,safe)
   assert.deepEqual(resolve(),[29,33])
   assert.ok(!h.nimbus)
+})
+
+test('a committed leap can leave the fan, meet its return or land under both sweeps on the turn tick',()=>{
+  for(const lead of [false,true])for(const [frame,times,pass] of [
+    [0,[17],'Out'],[4,[],null],[8,[45],'Return'],[12,[45,45],'Both']
+  ]){
+    const {g,u,h,aim,step,cast}=scene(5,0,123)
+    g.settings.leadAim=lead
+    assert.ok(g.cast(h,2,aim))
+    step(frame)
+    h.observed={at:g.time,x:h.x,y:h.y,life:h.life,dx:0,dy:1,speed:5}
+    const seed=g.seed
+    const trace=fanPreview(g,u,aim,()=>false)
+    const entry=trace.contacts.get(h),read=entry&&fanForecast(g,h,entry)
+    assert.deepEqual(ticks(entry?.hits??[]),times)
+    assert.equal(read?.pass??null,pass)
+    assert.equal(trace.dodges.includes(h),!pass)
+    if(frame>=8)assert.ok(trace.trails.some(p=>p.target===h&&p.p===h.halberd.to))
+    const hidden=fanPreview(g,u,aim,e=>e===h)
+    assert.ok(!hidden.contacts.has(h)&&!hidden.dodges.length&&!hidden.trails.length)
+    assert.equal(g.seed,seed)
+    assert.equal(!!combatAim(g,u,h,0,5),!!pass)
+    cast()
+    step(8)
+    const visible=fanDanger(g,h)
+    assert.deepEqual(ticks(visible?.hits??[]),times)
+    assert.ok(!visible?.exit)
+    assert.deepEqual(ticks(incomingHits(g,h)??[]),times.filter(t=>t<=frame+35))
+    step(50)
+    assert.deepEqual(ticks(g.practice.recentHits),times)
+    close(h.max-h.hp,read?.hpLoss??0)
+  }
+})
+
+test('a dodged outward pass does not spend damage before a second hero',()=>{
+  const {g,u,h,aim,step,plan,blocker,cast}=scene(5,0,123)
+  const other=blocker(8)
+  assert.ok(g.cast(h,2,aim))
+  step(4)
+  const {contacts}=plan()
+  assert.ok(!contacts.has(h))
+  const entry=contacts.get(other)
+  assert.deepEqual(entry.hits.map(hit=>hit.power),[635,508])
+  const read=fanForecast(g,other,entry)
+  cast()
+  step(58)
+  assert.equal(h.hp,h.max)
+  // Arthur recovers at two seconds, after both fan hits.
+  const damage=g.practice.recentHits.map(hit=>hit.hp)
+  assert.deepEqual(damage,[635,508])
+  close(damage[0]+damage[1],read.hpLoss)
 })

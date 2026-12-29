@@ -705,7 +705,7 @@ With [Lead moving targets](controls.md#skill-aim) on, the browser checks your he
 
 The counter follows the most recent cast, including when you follow Xiao Qiao in a replay. In Practice, overlapping storms each keep their own four-hit limit. The preview and counter are browser additions.
 
-Hold **Blossoming Fan** to see the outward path in pink and the return path in dashed teal. **Both**, **Out** and **Return** show which passes should hit each visible hero. The HP estimate accounts for earlier hits along the path. A minion defeated on the way out can’t weaken the return hit on a hero. By default the guide assumes everyone holds position.
+Hold **Blossoming Fan** to see the outward path in pink and the return path in dashed teal. **Both**, **Out** and **Return** show which passes should hit each visible hero. The status strip names the priority target and the skill button describes each visible result. **Takeoff dodge** means Lu Bu will evade both passes. A return can catch him on landing even if he dodges the outward pass. The HP estimate accounts for earlier hits along the path. A minion defeated on the way out can’t weaken the return hit on a hero. By default the guide assumes everyone holds position.
 
 Turn on [Lead moving targets](controls.md#skill-aim) to check both passes against the recent steps of visible heroes and soldiers. The dotted line ends at the first expected hit. A tap tries to hit the selected hero twice. A runner who dodges the outward throw can still walk into the return. The guide updates during flight as you move or the enemy turns.
 

@@ -1,4 +1,5 @@
 import {fanTrace,fanPath,fanArrival,fanThrow,assistedFan} from './fan-contacts.js'
+import {fanCrossing} from './xiao-qiao.js'
 import {fanMotion} from './fan-motion.js'
 import {fanDistance,fanWidth,fanFront} from './qiao-timing.js'
 import {flashLanding,flashTurn} from './common.js'
@@ -15,7 +16,7 @@ export function fanPreview(g,u,aim,hidden,catcher=u){
   const trace=fanTrace(g,u,f,hidden,catcher,Infinity,motion)
   const trails=[]
   if(motion)for(const {e,points} of motion.paths.values()){
-    if(!points||!e.hero)continue
+    if(!points||!e.hero||e.halberd)continue
     const entry=trace.contacts.get(e)
     if(entry){
       if(entry.point)trails.push({target:e,p:entry.point,inside:true})
@@ -29,7 +30,18 @@ export function fanPreview(g,u,aim,hidden,catcher=u){
       break
     }
   }
-  return {...trace,trails,motion}
+  for(const [target,{point}] of trace.contacts){
+    if(target.halberd&&point&&point!==target)trails.push({target,p:point,inside:true})
+  }
+  // Keep misses out of the damage and steering calculations. Only
+  // explain a dodge while a visible windup is actually in the line.
+  const dodges=[]
+  for(const e of g.heroes){
+    if(!e.halberd||!e.hp||e.team===u.team||e.untargetableUntil>g.time||
+      trace.contacts.has(e)||hidden(e))continue
+    if(trace.legs.some(leg=>!leg.seen?.has(e)&&fanCrossing(leg,e,leg.length)!=null))dodges.push(e)
+  }
+  return {...trace,trails,motion,dodges}
 }
 
 // Put the returning boxes on the outward axis. At the tip the same

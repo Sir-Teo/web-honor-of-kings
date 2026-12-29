@@ -58,6 +58,13 @@ export function takeoffTick(u,t){
 // Project the fixed destination using the same tolerance as the landing tick.
 export const halberdLandingPoint=(u,t)=>u.halberd&&t+1e-8>=u.halberd.start+landing?u.halberd.to:undefined
 
+// A travelling attack can intersect the windup, miss in flight, and
+// cross the destination again. Use the same limits as liftHalberd.
+export function halberdPoint(u,at){
+  if(!u.halberd||at+1e-8<u.halberd.start+lift)return u
+  return halberdLandingPoint(u,at)
+}
+
 // Run before resolving any unit's hits. A windup can still be punished.
 export function liftHalberd(u,t){
   const {start}=u.halberd

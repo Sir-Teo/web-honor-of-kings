@@ -1,6 +1,6 @@
 import {previewWait} from './skill-buffer.js'
 import {minionMagicDamage} from './strikes.js'
-import {movingFanArrival} from './fan-motion.js'
+import {fanFrames,movingFanArrival} from './fan-motion.js'
 import {fanCrossing,fanPower,qiaoDamage} from './xiao-qiao.js'
 import {fanRelease,fanSpeed,fanFront,fanWidth,fanDistance} from './qiao-timing.js'
 import {shroudGuardEnd} from './wukong.js'
@@ -33,6 +33,12 @@ export function fanPath(t,u,f,catcher=u){
 // original release time so rounding the turn never delays the return.
 export function fanArrival(t,leg,e,point=e){
   if(leg.seen?.has(e))return
+  // A committed leap can enter a leg from outside its original line.
+  // Scan both edges, including a touchdown behind the leading edge.
+  if(e.halberd&&point===e){
+    const {sweeps}=fanFrames({time:t},[leg])
+    return movingFanArrival(leg,e,null,sweeps[+leg.back])
+  }
   const along=fanCrossing(leg,point,leg.length)
   if(along==null)return
   const wait=leg.wait+Math.max(0,along-fanFront)/fanSpeed
@@ -47,7 +53,7 @@ export function fanArrival(t,leg,e,point=e){
 
 export function fanContact(t,leg,e,motion){
   const points=motion?.paths.get(e)?.points
-  return points?movingFanArrival(leg,e,points,motion.sweeps[+leg.back]):fanArrival(t,leg,e)
+  return points||e.halberd&&motion?movingFanArrival(leg,e,points,motion.sweeps[+leg.back]):fanArrival(t,leg,e)
 }
 
 // Use a private record per target. An immune or blocked contact still
@@ -78,7 +84,7 @@ export function fanTrace(g,u,f,hidden,catcher=u,horizon=Infinity,motion){
       const power=fanPower(f.power,count)
       entry.hits.push({at,power,u,slot:0,spell:true,magic:true,source:f,back:leg.back,blocked})
       if(!blocked){
-        if(event.point)entry.point??=event.point
+        if(event.point&&event.point!==e)entry.point??=event.point
         // A lethal outward hit spends power once, even at a turn where
         // the two sweeps share a tick. A protected soldier stays in play.
         if(!leg.back&&e.kind==='minion'&&!e.teleportGuards&&!g.practice?.guard.has(e)&&

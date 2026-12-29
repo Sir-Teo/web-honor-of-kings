@@ -3,6 +3,7 @@ import {steeringPath} from './ground-steering.js'
 import {advanceNimbus,copyNimbus,endRecall} from './wukong.js'
 import {windBonus} from './boots.js'
 import {advanceTime,tickRate} from './match-clock.js'
+import {halberdPoint} from './lu-bu.js'
 import {fanSpeed,fanFront} from './qiao-timing.js'
 import {stridePaths} from './stride.js'
 import {dist} from './kits.js'
@@ -17,7 +18,7 @@ export function fanMotion(g,u,legs,hidden){
     const tip={x:leg.x+leg.length*leg.dx,y:leg.y+leg.length*leg.dy}
     range=Math.max(range,Math.max(dist(u,leg),dist(u,tip))+Math.hypot(leg.width,fanFront))
   }
-  const paths=stridePaths(g,u,u,steps,range+1e-8,hidden)
+  const paths=stridePaths(g,u,u,steps,range+1e-8,e=>e.halberd||hidden(e))
   if(paths)return {sweeps,paths:new Map(paths.map(p=>[p.e,p]))}
 }
 
@@ -75,7 +76,8 @@ export function movingFanArrival(leg,e,points,frames){
   if(leg.seen?.has(e))return
   for(const {n,at,lo,hi} of frames){
     if(e.untargetableUntil>at)continue
-    const point=points[n-1]
+    const point=e.halberd?halberdPoint(e,at):points[n-1]
+    if(!point)continue
     const x=point.x-leg.x,y=point.y-leg.y,along=x*leg.dx+y*leg.dy
     if(along<lo-1e-8||along>hi+1e-8||Math.abs(x*leg.dy-y*leg.dx)>leg.width+1e-8)continue
     return {at,along,leg,target:e,point}

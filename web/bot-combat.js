@@ -3,7 +3,7 @@ import {queuedDashHero} from './dash-contacts.js'
 import {dashDanger} from './dash-danger.js'
 import {dreadProtected} from './volley-danger.js'
 import {piercingDanger} from './piercing-danger.js'
-import {fanPath,assistedFan} from './fan-contacts.js'
+import {fanPath,fanAim,assistedFan} from './fan-contacts.js'
 import {evadeBarrage} from './barrage-danger.js'
 import {assistedBarrage} from './barrage-contacts.js'
 import {assistedCinders} from './cinder-contacts.js'
@@ -466,7 +466,7 @@ export function leadAim(g,u,v,i,d,maxLead=9){
   if(opponentLevel(g,u)==='Easy')return
   const id=u.hero.id,shot=timing[id]?.[i]
   if(id===538&&i===2&&ultimateShape(u,g.time)!==sweepShape)return
-  if(!shot||!d||id===106&&i===1&&v.halberd)return
+  if(!shot||!d||id===106&&v.halberd)return
   if(groundCast(id,i)){
     const p=blastPoint(g,u,v,shot[0])
     if(p===v)return
@@ -544,8 +544,11 @@ export function combatAim(g,u,v,i,d){
       return strikeAim(g,u,area,v,facing,spec===souleaterBox?null:predict)||facing
     }
   }
-  if(u.hero.id===106&&!i&&v.hero&&!lead&&opponentLevel(g,u)!=='Easy')
-    return assistedFan(g,u,v,aim)
+  if(id===106&&!i&&v.hero&&!lead){
+    const face=opponentLevel(g,u)==='Easy'?aim:assistedFan(g,u,v,aim)
+    if(v.halberd&&!fanAim(g,u,face,e=>g.concealed(e,u.team)).contacts.size)return null
+    return face
+  }
   if(u.hero.id===142&&i<2&&v.hero&&!lead&&opponentLevel(g,u)!=='Easy'){
     const assist=i?assistedCinders:assistedBarrage
     return assist(g,u,v,aim)
