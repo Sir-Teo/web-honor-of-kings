@@ -3170,6 +3170,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     if(echo)for(const {e,p,inside} of echo.trails)markStride(e,p,inside)
     const notes=notePreview(game,flashPoint,e=>hidden.has(e))
+    if(brand?.queued){
+      const {box,origin,queued}=brand
+      const spec={...shape(player.hero,0),reach:brandDistance+box.front,width:box.radius}
+      drawAim(ctx,screen(origin),s,aspect,spec,queued,origin)
+    }
     if(notes?.queued){
       const start=notes.origin||player
       drawAim(ctx,screen(start),s,aspect,shape(player.hero,1),notes.queued,start)
@@ -3228,8 +3233,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       let caption,leftMark=false
       if(cancelBounds&&game.input.bufferedSkill&&!game.input.preview){
         const contact=notes?.path[0]?.p??clock?.center
-        const slingHit=sling?.planned&&sling.trails.find(h=>h.inside)
-        const marked=reservedLeap||reservedVault||slingHit
+        const throwHit=sling?.planned&&sling.trails.find(h=>h.inside)||
+          brand?.queued&&brand.path.find(h=>h.position)
+        const marked=reservedLeap||reservedVault||throwHit
         if(reservedHeal){
           // Keep Cancel under the thumb, but reveal an ally moving into
           // the opening pulse even when the caster is still disabled.
@@ -3242,10 +3248,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           const targets=marked?[marked.target]:reservedHearts?.targets??reservedStorm?.pool??reservedFan.contacts.keys()
           for(const target of targets){
             if(!target.hero)continue
-            const anchor=marked?(slingHit?slingHit.p:reservedLeap?leapAnchor(target):vaultAnchor):reservedHearts?reservedHearts.anchor(target):reservedStorm?
+            const anchor=marked?(throwHit?throwHit.p:reservedLeap?leapAnchor(target):vaultAnchor):reservedHearts?reservedHearts.anchor(target):reservedStorm?
               stormAnchor(reservedStorm,target):fanAnchor(target,reservedFan.contacts.get(target))
             const point=screen(anchor)
-            const radius=(slingHit?1.6:marked?2:reservedHearts?.charm?1.8:reservedFan?1.45:1.5)*s
+            const radius=(throwHit?(brand?1.65:1.6):marked?2:reservedHearts?.charm?1.8:reservedFan?1.45:1.5)*s
             caption=cancelCaption(cancelBounds,point,radius,marked&&screen(target))
             if(caption){
               leftMark=point[0]>cancelBounds.left+cancelBounds.width/2
@@ -4877,7 +4883,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const leapMiss=pierce?.trails.find(h=>h.dodged)
     if(leapMiss)piercingHints.push(leapMiss.target.hero.name+' dodges')
     const dodges=leapMiss?[leapMiss.target]:notes?.dodge?[notes.dodge]:brand?.dodge?[brand.dodge]:shotGuide?.dodge?[shotGuide.dodge]:judgment?.dodges??clock?.dodges??blastAim?.dodges??sweepAim?.dodges??magma?.dodges??tremor?.dodges??tempest?.dodges
-    const dashMiss=brand?.miss?.target.tempestDash&&brand.miss
+    const dashMiss=brand?.miss&&strikeDash(brand.miss.target)&&brand.miss
     const dashMisses=dashMiss?[dashMiss]:judgment?.misses??clock?.misses??blastAim?.misses??iceAim?.misses??sweepAim?.misses??magma?.misses??tremor?.misses??pierce?.trails.filter(h=>!h.inside&&strikeDash(h.target))??[]
     if(fanLabels?.length||pierce||ice?.length||clock?.center||dashMisses.length||blastAim?.contacts.size||dodges?.length||blastAim?.shieldLabel||sweepAim?.contacts.size||tempest||whirl||magma?.contacts.length||tremor?.contacts.length||advance?.target){
       const taken=chainTaken??occupied.concat(barControls),labels=fanLabels??[]

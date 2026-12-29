@@ -4,7 +4,8 @@ import {impactTime,tickRate} from './match-clock.js'
 import {leapFacing} from './dian-wei.js'
 import {featherBox,featherOrigin,featherCovers,featherImpact,featherReach,featherSpeed,featherBack,featherDepth} from './garuda.js'
 import {barrageReady,barrageRounds,barrageShape,canStrafe,strafeImpact,strafePath,strafeCovers} from './luban.js'
-import {maxStrideSpeed,stridePositions,sweepFrames} from './stride.js'
+import {attackPositions,visibleMotion} from './attack-positions.js'
+import {maxStrideSpeed,sweepFrames} from './stride.js'
 import {dist} from './kits.js'
 import {enemyDistance} from './targeting.js'
 import {basicBlocked} from './strikes.js'
@@ -80,7 +81,8 @@ export function piercePreview(g,u,v,strike,hidden){
   if(!strike&&(u.stun>g.time||u.moonUntil>g.time||u.recall>g.time))return
   const start=strike?g.time:impactTime(g.time,basicDeadline(u)-g.time)
   if(!Number.isFinite(start)||!strike&&u.hero.id===112&&!barrageReady(u,start))return
-  const point=g.settings?.leadAim&&stridePositions(g,u)
+  const lead=g.settings?.leadAim
+  const point=(lead||visibleMotion(g,hidden))&&attackPositions(g,u,lead).point
   return pierceAt(g,u,v,start,point,{strike,hidden})
 }
 
@@ -118,7 +120,7 @@ export function pierceAt(g,u,v,start,point,{strike,hidden,clock=g}={}){
   // for same-tick Strafe contacts and shared weapon effects.
   for(const e of g.units){
     const ride=rides?.get(e)
-    if(!ride&&enemyDistance(u,e,origin,radius,g.time)<0)continue
+    if(!ride&&enemyDistance(u,e,origin,point&&e.hero?Infinity:radius,g.time)<0)continue
     if(!g.canFocus(e,hidden))continue
     let count=0,near,gap=Infinity
     for(const {steps,seen} of rounds){

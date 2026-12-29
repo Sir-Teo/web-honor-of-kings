@@ -144,7 +144,7 @@ export function weaponNeighbors(g,u,from,radius,at,forecast){
   const {point,observedAt}=forecast,center=point(from,at)
   const reach=radius+maxStrideSpeed*(at-observedAt)
   return g.units.filter(e=>e.kind!=='tower'&&e.kind!=='base'&&
-    enemyDistance(u,e,center,e.nimbus?Infinity:reach,at)>=0&&!g.concealed(e,u.team)&&
+    enemyDistance(u,e,center,e.hero?Infinity:reach,at)>=0&&!g.concealed(e,u.team)&&
     enemyDistance(u,e,center,radius,at,point(e,at))>=0)
 }
 

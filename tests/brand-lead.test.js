@@ -267,3 +267,71 @@ test('a visible dash ending at the last Brand sweep is eligible without overridi
     assert.ok(Math.abs(a.taken-plan.path[0].hpLoss)<1e-6)
   }
 })
+
+function crossing(id,first,x,y){
+  const s=scene(id),{u,g,a}=s
+  Object.assign(u,{nextShop:100,ranks:[1,1,1]})
+  Object.assign(a,{x,y,hp:6000,max:6000,nextShop:100,ranks:[1,1,1]})
+  if(first)g.heroes.reverse()
+  const v={x:0,y:y===50?1:-1}
+  if(id===537||id===193)assert.ok(g.cast(a,id===193?1:0,v))
+  else{
+    a[id===166?'charge':'empowered']=4
+    g.attack(a,g.add(0,'minion',{x,y:y+v.y*5.5},5000,1,1))
+    assert.ok(a.staffDash||a.chargeDash)
+  }
+  g.settings.groupAim=false
+  return s
+}
+
+test('a dragged Brand samples Staff, Charge and Thunderblaze through direct hits and bounces',()=>{
+  for(const id of [167,166,537])for(const first of [true,false])for(const relay of [true,false]){
+    const {g,u,a,step,view,add}=crossing(id,first,46.5,50)
+    if(relay)add(46,50)
+    g.settings.leadAim=false
+    const snapshot=()=>[g.time,g.seed,u.cd[0],a.hp,a.x,a.y,a.brandSlow]
+    const before=snapshot(),plan=view(east)
+    assert.deepEqual(snapshot(),before)
+    const hit=plan.path.find(h=>h.target===a)
+    if(hit){
+      assert.equal(hit.position,hit.p)
+      assert.match(plan.description,/Dash path/)
+    }else if(!relay)assert.match(plan.description,/dashes clear/)
+    assert.ok(g.cast(u,0,east))
+    let at
+    for(let i=0;i<45&&u.blade;i++){
+      step()
+      if(a.taken||a.brandSlow)at??=g.time
+    }
+    assert.equal(at,hit?.at)
+    assert.equal(u.brand>g.time?g.time:undefined,plan.caught)
+  }
+})
+
+test('the queued Brand keeps its heading, first hit and catch when a visible dash crosses before release',()=>{
+  for(const [id,x,y,wait] of [[167,49,50,3],[166,51,54,5],[537,46.5,54,5],[193,51,54,5]]){
+    for(const first of [false,true]){
+      const {g,u,a,step,view,aim}=crossing(id,first,x,y)
+      u.silence=wait/30
+      const {v,target}=aim()
+      assert.equal(target,a)
+      const held=view(v)
+      assert.equal(held.path[0]?.target,a)
+      assert.ok(requestSkill(g,0))
+      assert.deepEqual(brandAim(g,new Set([a])).path,[])
+      const queued=brandAim(g,new Set())
+      assert.equal(queued.caught,held.caught)
+      assert.equal(queued.path[0].at,held.path[0].at)
+      step(wait)
+      assert.ok(u.blade)
+      assert.ok(Math.hypot(u.blade.dx-v.x,u.blade.dy-v.y)<1e-8)
+      let at
+      for(let i=0;i<45&&u.blade;i++){
+        step()
+        if(a.taken||a.brandSlow)at??=g.time
+      }
+      assert.equal(at,held.path[0].at)
+      assert.equal(g.time,held.caught)
+    }
+  }
+})

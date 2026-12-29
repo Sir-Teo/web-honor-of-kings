@@ -4678,3 +4678,32 @@ test('Storm and Stress blocks Volley at its live speed, including during Hurrica
     assert.equal(m.hp,blocked?36:0)
   }
 })
+
+test('Excalibur can clear or catch a Volley before landing, changing Last Hit',()=>{
+  for(const [age,offset,blocked] of [[3,0,true],[6,0,false],[3,2,true],[6,3,true],[3,3,false]]){
+    const {g,u,a,m,step}=scene()
+    a.ranks=[1,1,1]
+    assert.ok(g.cast(a,2,{x:1,y:0}))
+    step(26-age)
+    const y=offset?-1:1
+    const e=Object.assign(g.makeHero(hero(166),1,1),{
+      x:a.x+2.4,y:a.y+offset,ranks:[1,1,1],revealed:g.time+5
+    })
+    const target=Object.assign(g.makeHero(hero(169),u.team,1),{x:e.x,y:e.y+4*y,revealed:g.time+5})
+    g.heroes.push(e,target)
+    g.units.push(e,target)
+    assert.ok(g.cast(e,2,{x:0,y,distance:4}))
+    assert.equal(e.excalibur.target,target)
+    step(age)
+    const leap=e.excalibur,state=()=>[g.seed,e.x,e.y,leap.center.x,leap.center.y,leap.lost,m.hp]
+    const before=state()
+    assert.equal(lastHitHint(g,m),blocked)
+    const hits=laneSpellContacts(g,u.team,6).get(m)??[]
+    assert.deepEqual(hits.map(h=>h.tick),blocked?[]:[6])
+    assert.deepEqual(state(),before)
+    step(5)
+    assert.equal(m.hp,36)
+    step()
+    assert.equal(m.hp,blocked?36:0)
+  }
+})

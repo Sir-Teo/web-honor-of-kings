@@ -975,10 +975,13 @@ test('a landing catches only the remaining Volley sweeps on its first targetable
 })
 
 test('Feathers, Volley and Burst count only rays that still reach a dash or its moving cover',()=>{
-  for(const [kind,id,ally,expected] of [
+  for(const [kind,id,ally,expected,advance] of [
     ['basic',537,false,[14]],['volley',537,false,[36,38,41]],
     ['volley',166,true,[36,41]],['burst',537,true,[]],
-    ['burst',167,false,[56,56,58,58,58]],['burst',167,true,[54,54,54]]
+    ['burst',167,false,[56,56,58,58,58]],['burst',167,true,[54,54,54]],
+    ['burst',167,false,[55,55,55,56,56,58,58,58],'dash'],['burst',167,false,[],'vault'],
+    ['volley',167,true,[36],'dash'],['volley',167,true,[36,38],'vault'],
+    ['burst',167,true,[54,54,54],'dash'],['burst',167,true,[54,54,54,56,56,58,58,58],'vault']
   ]){
     const {g,u,a,step,warning}=setup(10,0,east,ally?167:id)
     const burst=kind==='burst'
@@ -999,7 +1002,10 @@ test('Feathers, Volley and Burst count only rays that still reach a dash or its 
     }
     actor.y=53.4
     actor.ranks=[1,1,1]
-    if(id===537)assert.ok(g.cast(actor,0,{x:0,y:-1}))
+    if(advance){
+      if(advance==='vault')g.add(a.team,'minion',{x:actor.x,y:actor.y-1.7},5000,0,1)
+      assert.ok(g.cast(actor,1,{x:0,y:-1}))
+    }else if(id===537)assert.ok(g.cast(actor,0,{x:0,y:-1}))
     else{
       const target=g.add(a.team,'minion',{x:actor.x,y:49.4},5000,1,1)
       if(id===166)actor.charge=g.time+4
@@ -1016,7 +1022,7 @@ test('Feathers, Volley and Burst count only rays that still reach a dash or its 
     const before=u.taken-u.shield
     const hits=warning()?.hits
     assert.deepEqual(ticks(hits),expected)
-    if(!ally)assert.ok(hits[0].entering&&hits[0].route)
+    if(!ally&&expected.length)assert.ok(hits[0].entering&&hits[0].route)
     assert.deepEqual(ticks(incomingHits(g,u)).sort((a,b)=>a-b),expected)
     const fire=incomingFire(g,u)
     assert.deepEqual(observe(g,u,step,16),expected)

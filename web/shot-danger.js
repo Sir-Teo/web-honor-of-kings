@@ -1,7 +1,7 @@
 import {projectHalberd} from './lu-bu.js'
 import {strikeDash,strikeDashPoint} from './strike-motion.js'
-import {blastMotion} from './river-motion.js'
-import {defenseMotion,homingMotion} from './homing-arrival.js'
+import {advancing,blastMotion} from './river-motion.js'
+import {defenseMotion} from './homing-arrival.js'
 import {supportDash} from './support-motion.js'
 import {dist} from './kits.js'
 import {inSight} from './vision.js'
@@ -52,9 +52,8 @@ function place(hero,point){
 
 // The local defender can keep steering after a dash. Other predictions
 // see only committed movement, never a held stick on another hero.
-const advance=u=>u.leap||u.sweepDash?.kind==='advance'
-const committed=u=>advance(u)||strikeDash(u)
-const shotRoute=(g,u)=>advance(u)?homingMotion(g,u):blastMotion(g,u)??defenseMotion(g,u)
+const committed=u=>advancing(u)||strikeDash(u)
+const shotRoute=(g,u)=>blastMotion(g,u)??defenseMotion(g,u)
 
 // An ally's committed dash can intercept the shot or uncover a teammate.
 // Keep a supplied route or Flash landing fixed to its own forecast.
@@ -65,7 +64,7 @@ function shotMotion(g,heroes,walker,walk,landing){
   for(const h of heroes){
     const u=h.unit
     if(u===landing||!u.halberd&&(h===walker||!committed(u)))continue
-    moving.push({h,route:advance(u)&&supportDash(g,u,g.player?.team)})
+    moving.push({h,route:advancing(u)&&supportDash(g,u,g.player?.team)})
   }
   return at=>{
     if(walker)place(walker,walk(at))

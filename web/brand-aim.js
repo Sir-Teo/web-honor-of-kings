@@ -1,11 +1,12 @@
 import {arenaRadius,halberdInterrupt,halberdPoint,halberdLandingPoint} from './lu-bu.js'
 import {controlDuration} from './boots.js'
 import {shape} from './aim.js'
-import {advanceBlade,bladeFrame,brandShot,tempestPoint,brandPoint} from './kaizer.js'
+import {advanceBlade,bladeFrame,brandShot,tempestPoint} from './kaizer.js'
+import {strikeDash,strikeDashPoint,orderedStrikePoint} from './strike-motion.js'
 import {armorDuration,brandBoxes,brandDistance,brandSpeed,brandRelease} from './kaizer-motion.js'
 import {skillCooldown} from './skill-cooldown.js'
 import {targetable} from './targeting.js'
-import {castOrigin,skillDelay} from './skill-buffer.js'
+import {castOrigin,skillDelay,queuedThrow} from './skill-buffer.js'
 import {projectileStride,sweepFrames,walkPending} from './stride.js'
 import {singleStep,steeringInput,walkStep} from './ground-steering.js'
 import {walkGround} from './ground-motion.js'
@@ -132,8 +133,8 @@ function scene(g,u,wait,hidden,bot=false){
   const box=brandBoxes[Number(caster.armorUntil>start)]
   const frame=bladeFrame(g,u.team,hidden),moving=[]
   for(const b of frame.units){
-    if(b.halberd||b.tempestDash){
-      moving.push({b,point:n=>brandPoint(g,u,b.target,advanceTime(t,n*dt))})
+    if(b.halberd||strikeDash(b)){
+      moving.push({b,point:n=>orderedStrikePoint(g,u,b.target,advanceTime(t,n*dt))})
       continue
     }
     const track=(bot||g.settings.leadAim)&&projectileStride(g,u,b.target)
@@ -150,7 +151,12 @@ function trace(plan,v,land,restore){
   const shot=caster.blade=brandShot(caster,start,v,duration,null,restore??ignoreCatch)
   for(let n=wait+1;caster.blade;n++){
     frame.sample(advanceTime(t,n*dt),plan.u)
-    for(const {b,point} of moving)if(!b.halberd&&!b.tempestDash)Object.assign(b,point(n))
+    for(const {b,point} of moving)if(!b.halberd&&!b.tempestDash){
+      // A dash sampled before the first step can return the live unit.
+      // Copy only its center so the blade keeps its private target.
+      const p=point(n)
+      b.x=p.x;b.y=p.y
+    }
     const lock=shot.target
     if(restore&&lock?.halberd&&!halberdPoint(lock.target,frame.time))plan.lostBounce=lock.target
     advanceBlade(frame,caster,dt,land)
@@ -169,10 +175,11 @@ function throwFrames({start,box,t}){
   return {area,steps}
 }
 
-function firstAtRest(plan,v){
+function firstAtRest(plan,v,rest){
   const {origin,box,caster,t,visible}=plan
   const ray={u:caster,x:origin.x,y:origin.y,dx:v.x,dy:v.y}
-  return intercept({time:t},ray,brandDistance,box,visible)?.first
+  const first=intercept({time:rest?plan.start:t},ray,brandDistance,box,rest||visible)?.first
+  return rest?first?.target:first
 }
 
 // Keep an unobstructed direct hit. Otherwise search the angular windows
@@ -196,6 +203,13 @@ function bearing(plan,primary,direct,group){
   if(plan.interrupted||!group&&!plan.moving.length)return
   const {frame,origin,moving}=plan
   if(!frame.units.some(b=>b.target===primary))return
+  // A queued tap compares its moving hit with a stopped target at
+  // unlock. Comparing with the old pose can change the bearing again
+  // on the firing tick, including the frame of the return catch.
+  const rest=plan.wait&&plan.visible.some(strikeDash)&&plan.visible.map(target=>{
+    const p=strikeDash(target)?strikeDashPoint(plan.g,target,plan.start):target
+    return Object.assign(Object.create(target),{target,x:p.x,y:p.y})
+  })
   let best,first
   function consider(v,width){
     const forward=v.x*direct.x+v.y*direct.y
@@ -204,7 +218,7 @@ function bearing(plan,primary,direct,group){
       if(v===direct)first??=b.target
       if(b.immune>time||b.invulnerable>time||b.shroud>time||b.recall&&b.recall<time-1e-8)return false
       if(b.target!==primary)return group
-      const score=blade.seen.size?1:firstAtRest(plan,v)===primary?3:2
+      const score=blade.seen.size?1:firstAtRest(plan,v,rest)===primary?3:2
       if(!best||score>best.score||score===best.score&&
         (score===1?time<best.time:width>best.width||width===best.width&&forward>best.forward))
         best={v,score,time,width,forward}
@@ -216,13 +230,14 @@ function bearing(plan,primary,direct,group){
   // An unrelated runner must not enable Group aim around a stationary
   // blocker. Only lead a moving target or a crossing on this line.
   if(!group){
-    const resting=firstAtRest(plan,direct)
+    const resting=firstAtRest(plan,direct,rest)
     if(!moving.some(({b})=>b.target===primary||b.target===first||b.target===resting))return
   }
   const {area,steps}=throwFrames(plan),cuts=[]
   const reach=Math.hypot(area.hi,area.width)
-  for(const b of frame.units){
-    if(dist(b.target,origin)<=reach+1e-8)windows(cuts,area,origin,b.target,0)
+  for(const b of rest||frame.units){
+    const p=rest?b:b.target
+    if(dist(p,origin)<=reach+1e-8)windows(cuts,area,origin,p,0)
   }
   for(const {point} of moving){
     for(const [a,b] of sweepWindows(origin,steps,steps.map(s=>point(s.n))))
@@ -236,8 +251,8 @@ function bearing(plan,primary,direct,group){
   // At maximum range the last sweep can clip a dash in a window
   // narrower than the usual steering margin. Verify the committed
   // endpoint against the flight before accepting this fallback.
-  if(!best&&primary.tempestDash){
-    const p=brandPoint(plan.g,plan.u,primary,primary.tempestDash.end+dt)
+  if(!best&&strikeDash(primary)){
+    const p=strikeDashPoint(plan.g,primary,Infinity)
     const d=dist(origin,p)
     if(d)consider({x:(p.x-origin.x)/d,y:(p.y-origin.y)/d},0)
   }
@@ -259,10 +274,13 @@ function missedRunner(plan,v,path){
 }
 
 export function brandAim(g,hidden){
-  const {player:u,input:i,time:t}=g,v=i.preview
-  if(u.hero.id!==193||!v||i.shape!==shape(u.hero,0)||i.cancel||i.castError||
+  const {player:u,input:i,time:t}=g
+  if(u.hero.id!==193||i.preview&&(i.shape!==shape(u.hero,0)||i.cancel||i.castError)||
      !u.hp||g.replay||g.botPlayer||g.winner!=null||u.teleport||u.moonUntil>t||
      !u.ranks[0]||u.mana<u.hero.cost[0]||u.cd[0]>t)return
+  const queued=!i.preview&&queuedThrow(g,0)
+  const v=i.preview||queued
+  if(!v)return
   const delay=skillDelay(g,0)
   if(delay&&(!delay.queue||!delay.ticks))return
   const plan=scene(g,u,delay?.ticks??0,e=>hidden.has(e))
@@ -275,7 +293,7 @@ export function brandAim(g,hidden){
   function land({time:at},blade,b){
     const target=b.target
     const hit={target,p:{x:b.x,y:b.y},step:path.length+1,at}
-    if(target.tempestDash||halberdLandingPoint(target,at))hit.position=hit.p
+    if(strikeDash(target)||halberdLandingPoint(target,at))hit.position=hit.p
     path.push(hit)
     if(target.immune>at||target.invulnerable>at){hit.blocked='Immune';return false}
     const damage={u,at,power:blade.damage,spell:true,slot:0,attackPoint:caster}
@@ -313,8 +331,8 @@ export function brandAim(g,hidden){
   if(dodge&&!count&&!blocked)hint='No catch'
   let description=hint+(refund?' · '+refund.toFixed(1)+'s cooldown refund':'')
   if(dodge)description+=' · '+dodge.hero.name+(plan.lostBounce?' dodges bounce':' dodges')
-  if(miss?.target.tempestDash)description+=' · '+miss.target.hero.name+' dashes clear'
+  if(miss&&strikeDash(miss.target))description+=' · '+miss.target.hero.name+' dashes clear'
   for(const hit of path)if(hit.position)
-    description+=' · '+hit.target.hero.name+(hit.target.tempestDash?' · Dash path':' · Landing')+(hit.hpLoss?' · −'+Math.round(hit.hpLoss)+' HP':'')
-  return {path,miss,dodge,origin,box:shot.box,caught,healing,refund,hint,description}
+    description+=' · '+hit.target.hero.name+(strikeDash(hit.target)?' · Dash path':' · Landing')+(hit.hpLoss?' · −'+Math.round(hit.hpLoss)+' HP':'')
+  return {path,miss,dodge,origin,queued,box:shot.box,caught,healing,refund,hint,description}
 }

@@ -55,7 +55,7 @@ export function counterRisk(g,u,v,tap=false){
     if(motion.tracks(v))path=motion
     if(tap){
       const lift=tracked&&g.input.precision&&!g.input.precision.pending&&g.input.precision.target===v
-      const aim=tracked&&path?path.point(v,start):v
+      const aim=path?path.point(v,start):v
       const origin=tapPosition(lift?afterPrecisionLift(g):g,v,start,1,aim===v?undefined:[aim])
       if(!origin)return
       u=origin===u?motion.actor:Object.assign(Object.create(motion.actor),origin)
@@ -123,7 +123,7 @@ function projectGrowth(g,u,returns,kills){
 function projectAttack(g,u,v,d,path,observedAt){
   const t=g.time,returns=[],benefits=[],kills=[]
   let first=true,granted=false,source,drain,pass
-  const aim=path&&trackedSwing(u,t,v)?path.point(v,t):v
+  const aim=path?path.point(v,t):v
   const forecast=path&&movingContacts(g,u,v,aim,path)
   let landings
   for(const {hit,target,origin,reflect,hpLoss,hp} of counterContacts(g,u,v,d,forecast,observedAt)){

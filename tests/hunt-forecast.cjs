@@ -35,7 +35,8 @@ const noteDash=process.env.NOTE_DASH==='1'
 const note=noteDash||process.env.NOTE==='1'
 const bombLeap=process.env.BOMB_LEAP==='1'
 const bombFury=process.env.BOMB_FURY==='1'
-const bombDash=bombFury||bombLeap||process.env.BOMB_DASH==='1'
+const bombSword=process.env.BOMB_SWORD==='1'
+const bombDash=bombSword||bombFury||bombLeap||process.env.BOMB_DASH==='1'
 const time=bombDash||process.env.TIME==='1'
 const qiao=process.env.QIAO==='1'
 const beam=process.env.BEAM==='1'
@@ -79,7 +80,7 @@ async function check(browser,width,height,canvas){
       if(whirlSeal)teams[0][1]=166
       if(crossing)teams[1][0]=537
       if(fireGuard)teams[1][0]=fireSlide?117:fireDash?(width===320?538:105):166
-      if(noteDash||bombDash)teams[1][0]=bombFury?129:bombLeap?123:width===320?537:166
+      if(noteDash||bombDash)teams[1][0]=bombSword?166:bombFury?129:bombLeap?123:width===320?537:166
       if(tempest||warrior||swing)teams[0][1]=193
       if(punch||blaze||millennium)teams[0][1]=537
       const body=(await response.text()).replace('matchTeams(pick,pool)',
@@ -1175,7 +1176,7 @@ async function check(browser,width,height,canvas){
     if(bombDash){
       const rush=width===320
       const age=bombFury?(rush?8:15):bombLeap?(rush?22:30):8
-      const distance=bombFury?(rush?4:5.5):bombLeap?6:6.5
+      const distance=bombSword?(rush?4:4.5):bombFury?(rush?4:5.5):bombLeap?6:6.5
       await page.evaluate(({age,distance})=>{
         Object.assign(u,{x:v.x,y:v.y+3.5})
         Object.assign(v,v.spawn,{hp:450,aggro:null,moving:false})
@@ -1190,8 +1191,11 @@ async function check(browser,width,height,canvas){
       },{age,distance})
       await down()
       await cue('Smite now',false)
-      await page.evaluate(({age,rush,distance})=>{
-        if(relay.hero.id===129){
+      await page.evaluate(({age,rush,distance,sword})=>{
+        if(sword){
+          const d=Math.hypot(distance,3.5)
+          if(!g.cast(relay,2,{x:distance/d,y:3.5/d,distance:d})||relay.excalibur?.target!==u)throw Error('Excalibur')
+        }else if(relay.hero.id===129){
           // The short leap returns to its origin. Only the retreat
           // carries the fuse into the camp on this release.
           if(rush)Object.assign(g.add(0,'minion',{x:relay.x-.5,y:relay.y},5000,0,1),{
@@ -1212,10 +1216,10 @@ async function check(browser,width,height,canvas){
           g.attack(relay,lock)
           if(!relay.chargeDash)throw Error('Charge')
         }
-      },{age,rush,distance})
+      },{age,rush,distance,sword:bombSword})
       await cue('Bomb burst KO · 0.3s',false)
       assert.ok(await page.evaluate(()=>!incoming.length&&v.hp===450&&!!relay.bomb))
-      const route=bombFury?'fury':bombLeap?'leap':'dash'
+      const route=bombSword?'sword':bombFury?'fury':bombLeap?'leap':'dash'
       if(process.env.CAPTURE)await page.screenshot({path:'.work/bomb-'+route+'-smite-'+width+'.png'})
       if(bombLeap&&!rush){
         assert.ok(await page.evaluate(()=>relay.untargetableUntil>g.time))
@@ -1235,6 +1239,7 @@ async function check(browser,width,height,canvas){
       await page.evaluate(n=>step(n),bombLeap?8:7)
       await cue('Bomb burst KO · 0.03s',false)
       assert.ok(await page.evaluate(()=>v.hp>0&&!!relay.bomb))
+      if(bombSword)assert.ok(await page.evaluate(()=>v.hp===450&&!!relay.excalibur))
       if(bombFury)assert.ok(await page.evaluate(()=>v.hp===450&&!!relay.dianMotion))
       if(bombLeap)assert.ok(await page.evaluate(()=>relay.untargetableUntil>g.time&&v.hp===450))
       await up()

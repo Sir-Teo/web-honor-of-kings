@@ -2127,6 +2127,39 @@ test('the shop and a cub leave room for a bomb carrier and its caster beside Smi
   }
 })
 
+test('a rising carrier fits both dials under the shop and leaves the Smite tap clear',()=>{
+  for(const loaded of [false,true])for(const locked of [false,true])for(const blocked of [false,true]){
+    const {self,ally,enemy,camp,draw}=fight(320)
+    Object.assign(self,{x:160,y:212.59,width:69.565})
+    Object.assign(ally,{x:21.53,y:180.01,width:69.565,body:{left:13,right:30,top:195,bottom:218}})
+    Object.assign(enemy,{x:104.35,y:161.11,width:69.565,body:{left:95.77,right:114.11,top:179.15,bottom:199.87}})
+    if(loaded)enemy.timer={bomb:true,height:33,size:20.17}
+    if(locked)Object.assign(enemy,{selection:'Battle_bgHp_Select2',barLock:true})
+    Object.assign(camp,{x:160,labelX:160,y:170.97,width:69.565,left:51.3,right:51.3,above:26,below:14})
+    const cub={u:{buff:'azure'},x:3.97,y:163.69,left:20.04,right:20.04,above:3,below:12}
+    const hud=[{left:3,right:47.2,top:103,bottom:blocked?157:147},{left:51,right:136.54,top:103,bottom:143}]
+    const placed=draw({bars:[self,ally,enemy],units:[camp,cub],hud})
+    if(blocked){
+      assert.equal(ally.compact,null)
+      assert.equal(enemy.compact,null)
+      continue
+    }
+    // The name is wider than the underlying HP strip, but sits above the head.
+    const name={...camp.bounds,bottom:camp.y-11}
+    const tap={...camp.bounds,left:camp.x-camp.width/2-1,right:camp.x+camp.width/2+1,top:camp.y-2}
+    const boxes=[self.bounds,ally.bounds,enemy.bounds,cub.bounds,name,tap]
+    if(loaded){
+      const timer=placed.find(o=>o.top===enemy.y-enemy.timerTop&&o.left===enemy.x-16.5)
+      assert.ok(timer&&timer.bottom-timer.top===33)
+      boxes.push(timer)
+    }
+    for(const [i,b] of boxes.entries())for(const o of [...hud,ally.body,enemy.body,...boxes.slice(i+1)])
+      assert.ok(!overlaps(b,o),JSON.stringify({locked,b,o}))
+    assert.ok(enemy.compact?.status&&ally.compact&&ally.bounds.top>=enemy.bounds.bottom)
+    assert.ok(enemy.bounds.right>104.35&&camp.x===160)
+  }
+})
+
 test('a bomb timer keeps the enemy anchored while an ally fits below a cub',()=>{
   for(const locked of [false,true])for(const blocked of [false,true]){
     const {self,ally,enemy,camp,draw}=fight()
@@ -2301,6 +2334,29 @@ test('a leaping enemy keeps the cub clear between the roster and a marked golem'
     }
     assert.ok(enemy.compact?.status&&camp.x===370)
     assert.ok(enemy.bounds.left<257.63&&enemy.bounds.right>257.63)
+    for(const o of [...hud,self.bounds,ally.bounds,camp.bounds,cub.bounds,enemy.body,ally.body])
+      assert.ok(!overlaps(enemy.bounds,o),JSON.stringify({locked,o}))
+  }
+})
+
+test('a fuse over Excalibur and the locked enemy fit beside the roster and golem name',()=>{
+  for(const locked of [false,true])for(const blocked of [false,true]){
+    const {self,ally,enemy,camp,draw}=fight()
+    Object.assign(ally,{x:205.56,y:71.55,body:{left:196.54,right:216.14,top:88.48,bottom:114.22}})
+    Object.assign(enemy,{x:296,y:49.22,body:{left:285.8,right:307.6,top:69.001,bottom:93.59},
+      timer:{bomb:true,height:39,size:23.84}})
+    if(locked)Object.assign(enemy,{selection:'Battle_bgHp_Select2',barLock:true})
+    Object.assign(camp,{x:370,labelX:370,y:60.87,left:51.3,right:51.3,above:26,below:14})
+    const cub={u:{buff:'azure'},x:185.59,y:52.27,left:23.15,right:23.15,above:3,below:12}
+    const hud=[{left:132,right:blocked?262:252,top:1,bottom:35.5}]
+    draw({bars:[self,ally,enemy],units:[camp,cub],hud})
+    if(blocked){
+      assert.equal(enemy.compact,null)
+      continue
+    }
+    assert.ok(enemy.compact?.status&&camp.x===370)
+    assert.ok(enemy.y-enemy.timerTop>=2)
+    assert.equal(enemy.y-enemy.timerTop+enemy.timer.height,enemy.compact.y-enemy.compact.rise)
     for(const o of [...hud,self.bounds,ally.bounds,camp.bounds,cub.bounds,enemy.body,ally.body])
       assert.ok(!overlaps(enemy.bounds,o),JSON.stringify({locked,o}))
   }

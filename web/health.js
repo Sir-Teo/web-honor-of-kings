@@ -896,8 +896,9 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     bar.bounds=box
     bar.compact=null
     bar.rightLevel=null
-    const movableGroup=u!==player&&u!==watched&&!bar.attribute&&!bar.timer&&
+    const eligible=u!==player&&u!==watched&&!bar.attribute&&
       !bar.warningSize&&!bar.meteors&&!marks&&!marked&&!protectedLevel
+    const movableGroup=eligible&&!bar.timer
     bar.castingAlly=movableGroup&&!!casting?.track&&!bar.will&&!recall&&!badge&&u.team===player.team
     const free=movableGroup&&!casting
     const simple=free&&!bar.will
@@ -911,6 +912,8 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     bar.stunnedAlly=simple&&!recall&&!bar.selection&&control?.[0]==='stun'&&u.team===player.team
     bar.plainAlly=simple&&!recall&&!badge&&u.team===player.team
     const selectedOnly=bar.selection&&!control&&!bar.cover&&!(u.mirrorRevealedUntil>t)
+    bar.bombEnemy=eligible&&!!bar.timer?.bomb&&!casting&&!bar.will&&!recall&&
+      (!badge||bar.barLock&&selectedOnly)&&u.team!==player.team
     bar.willEnemy=free&&!!bar.will&&!recall&&(!badge||bar.barLock&&selectedOnly)&&u.team!==player.team
     // A recall needs room below the strip for its five-pixel track.
     const enemy=simple&&u.team!==player.team

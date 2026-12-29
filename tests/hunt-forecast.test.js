@@ -5020,3 +5020,43 @@ test('Storm and Stress slides along the camp wall before Barrage lanes check for
     assert.equal(cue().text,'Smite now')
   }
 })
+
+test('Smite catches a fuse mid-Excalibur, including a lost lock and early interruption',()=>{
+  for(const [gap,mode,burst] of [[4.5,'flight',true],[5,'flight',false],[4.5,'stun',false],[4.5,'lost',true]]){
+    const {g,u,v,step,cue}=scene()
+    Object.assign(v,{hp:450,aggro:null,moving:false})
+    u.y=v.y+3.5
+    const a=Object.assign(g.heroes[1],g.makeHero(heroes.find(h=>h.id===118),u.team,1),{
+      x:v.x-10,y:v.y,ranks:[1,1,1]
+    })
+    const e=Object.assign(g.makeHero(heroes.find(h=>h.id===166),1,1),{
+      x:v.x-gap,y:v.y,ranks:[1,1,1],revealed:g.time+5,nextShop:Infinity
+    })
+    g.heroes.push(e)
+    g.units.push(e)
+    assert.ok(g.cast(a,0,{x:1,y:0}))
+    step(20)
+    const bomb=e.bomb
+    step(Math.round((bomb.until-g.time)*30)-8)
+    assert.equal(cue().text,'Smite now')
+    const distance=Math.hypot(gap,3.5)
+    assert.ok(g.cast(e,2,{x:gap/distance,y:3.5/distance,distance}))
+    const leap=e.excalibur
+    assert.equal(leap.target,u)
+    if(mode==='stun')e.stun=g.time+1
+    if(mode==='lost'){
+      leap.lost=true
+      u.x-=3
+      u.y=v.y+1
+    }
+    assert.equal(cue().text,burst?'Bomb burst KO · 0.3s':'Smite now')
+    assert.equal(e.bomb,bomb)
+    assert.equal(e.x,v.x-gap)
+    assert.equal(leap.center.y,v.y+3.5)
+    step(7)
+    assert.equal(cue().text,burst?'Bomb burst KO · 0.03s':'Smite now')
+    assert.equal(v.hp,450)
+    step()
+    assert.equal(!v.hp,burst)
+  }
+})

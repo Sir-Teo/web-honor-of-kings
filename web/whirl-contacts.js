@@ -42,7 +42,7 @@ export const activeExcalibur=(u,team)=>u.excalibur&&u.team===team&&u.hp&&!u.reti
 
 // Excalibur follows its chosen hero until landing or loss of lock.
 // Sample a visible dash in hero order and freeze the last seen center.
-function landing(g,u,end,paths){
+export function excaliburPath(g,u){
   const leap=u.excalibur,e=leap.target
   const start=advanceTime(leap.start,excaliburContact)
   const at=impactTime(g.time,start-g.time),next=impactTime(g.time,0)
@@ -55,7 +55,14 @@ function landing(g,u,end,paths){
     return e
   }
   const p=center(at)
-  paths.set(u,t=>excaliburLanding(leap.from,t>=at?p:center(t),swordProgress(t-leap.start)))
+  return {p,start,at,point:t=>excaliburLanding(leap.from,t>=at?p:center(t),swordProgress(t-leap.start))}
+}
+
+function landing(g,u,end,paths){
+  const path=excaliburPath(g,u)
+  if(!path)return
+  const {p,start,at,point}=path,leap=u.excalibur
+  paths.set(u,point)
   if(at>end)return
   return {...sealSpec,x:p.x,y:p.y,start,next:0,kind:'seal',landing:true,
     stride:Math.round(sealSpec.repeat/sealSpec.scan),power:sealBurn(leap.rank)}

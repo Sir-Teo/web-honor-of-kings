@@ -11,7 +11,7 @@ import {canVolley,volleyFan} from './hou-yi.js'
 import {gainTempest,tempestStacks} from './item-effects.js'
 import {attackRate} from './attack-speed.js'
 import {maxStrideSpeed} from './stride.js'
-import {impactTime} from './match-clock.js'
+import {advanceTime,tickRate,impactTime} from './match-clock.js'
 import {rangedTimes} from './ranged-preview.js'
 import {recallTick} from './wukong.js'
 import {volleyImpact} from './ranged.js'
@@ -202,7 +202,20 @@ export function counterContacts(g,u,v,d,forecast,observedAt=g.time){
     // Count the passive tick between that contact and the next swing.
     const spirit=target===v&&(forecast?.spirit??forecast?.spiritAt?.(Math.max(...hits.map(hit=>hit.at))))
     if(spirit)hits.unshift(...spirit)
-    const events=target.hero?projectSequence(spirit?forecast.clock:g,target,hits):farmHits(g,target,hits)
+    // Shields can refresh after the tap tick, before the first impact.
+    const clock=forecast?.clock??g
+    let events=target.hero?projectSequence(clock,target,hits):farmHits(g,target,hits)
+    if(target.hero?.id===105&&reflecting(target)&&events.length>1){
+      // Each successful return earns Spirit on the next tick. Same-tick
+      // shafts share mitigation, but a later bolt can meet a tougher target.
+      const last=events.at(-1).hit.at,returns=[]
+      for(const {hit,hpLoss} of events){
+        const at=advanceTime(hit.at,1/tickRate)
+        if(hpLoss&&hit.at<until&&at<=last&&!(u.invulnerable>at||u.untargetableUntil>at))
+          returns.push({u:target,at,spiritContact:true})
+      }
+      if(returns.length)events=projectSequence(clock,target,[...returns,...hits])
+    }
     for(const event of events){
       if(!event.damage)continue
       event.target=target

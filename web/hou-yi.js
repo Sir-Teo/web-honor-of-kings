@@ -70,9 +70,9 @@ export function volleyFan(g,u,target,hidden,at,position,margin=0){
   const face=x||y?{x,y}:u.face
   const reach=g.attackReach(u,at)
   const hits=[]
-  // A committed cloud can outrun the normal walking margin.
+  // A dashing hero can arrive from beyond the walking margin.
   for(const e of position?g.units:g.enemies(u,reach)){
-    if(position&&enemyDistance(u,e,u,e.nimbus?Infinity:reach+margin,at)<0)continue
+    if(position&&enemyDistance(u,e,u,e.hero?Infinity:reach+margin,at)<0)continue
     if(e===target||(hidden?hidden.has(e):g.concealed(e,u.team))||
       (e.kind==='base'||e.kind==='tower')&&g.locked(e))continue
     const p=position?position(e):e

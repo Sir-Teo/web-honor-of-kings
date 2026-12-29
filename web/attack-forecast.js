@@ -15,7 +15,8 @@ import {canVolley} from './hou-yi.js'
 import {volleyReady} from './bow-preview.js'
 import {basicBlocked} from './strikes.js'
 import {piercing} from './attack-contacts.js'
-import {trackedSwing,swingPositions} from './swing-preview.js'
+import {attackPositions} from './attack-positions.js'
+import {trackedSwing} from './swing-preview.js'
 import {pierceAt} from './pierce-preview.js'
 import {thunderArrival} from './thunder-preview.js'
 import {impactTime,tickRate} from './match-clock.js'
@@ -44,14 +45,14 @@ export function positionAtHit(g,u,v,at){
 // A manual forecast starts between ticks. An idle attack is evaluated
 // inside the movement pass, possibly before the defender's current step.
 export function defensePath(g,u,lead=g.settings.leadAim,start=g.time){
-  const melee=trackedSwing(u,start),manualSwing=melee&&u===g.player
-  const {point,route}=manualSwing?swingPositions(g,u,lead):{point:flightPositions(g,lead&&stridePositions(g,u))}
+  const melee=trackedSwing(u,start),manual=(melee||rangedTiming[u.hero.id])&&u===g.player
+  const {point,route}=manual?attackPositions(g,u,lead):{point:flightPositions(g,lead&&stridePositions(g,u))}
   // An earlier primary can supply the third stack before the queued
   // attack. Share the ring preview's check without changing the archer.
   const loaded=u.hero.id===169&&u.multi>start&&start>g.time&&!canVolley(u,start)&&volleyReady(g,u,start,point)
   const actor=loaded?Object.assign(Object.create(u),{chastise:3,chastiseUntil:Infinity}):u
   // A stationary target can put a moving bystander in the line of fire.
-  const committed=e=>e.nimbus||manualSwing&&route(e)||e.halberd&&(u.hero.id===537||melee)
+  const committed=e=>e.nimbus||manual&&route(e)||e.halberd&&(u.hero.id===537||melee)
   const moving=e=>e.hero&&(committed(e)||lead&&point(e,g.time+2/tickRate)!==e)
   let crossing
   function tracks(v){
@@ -68,7 +69,12 @@ export function defensePath(g,u,lead=g.settings.leadAim,start=g.time){
 
 export function movingContacts(g,u,v,aim,path){
   const forecast=trace(g,u,v,aim,path)
-  if(forecast?.point)forecast.observedAt=path.clock.time
+  if(forecast?.point){
+    forecast.observedAt=path.clock.time
+    if(!(u.charge>g.time)&&v.sweepDash&&v.hero.id===105&&path.clock.player===path.actor)
+      forecast.spiritAt=ramForecast(g,u,v,path.clock,aim)
+    forecast.clock=path.clock
+  }
   return forecast
 }
 
@@ -124,15 +130,14 @@ function trace(g,u,v,aim,path){
       return {aim,point,contacts:main==null?[]:[{target:v,at:[main]}]}
     return {aim,point,main,clock}
   }
-  // Even an ordinary swing can land after Burst Ram earns Spirit.
-  // Only the visible part of that sweep before contact changes damage.
-  if(v.sweepDash&&v.hero.id===105&&clock.player===path.actor){
-    const earlier=clock.heroes.indexOf(v)<clock.heroes.indexOf(clock.player)
-    const spiritAt=until=>ramExchange(clock,v,until,at=>{
-      if(earlier)at-=1/tickRate
-      return at<t-1e-8?clock.player:positionAtHit(g,u,aim,at)
-    })?.spirit
-    return {aim,point,clock,spiritAt}
-  }
   return {aim,point,clock}
+}
+
+// Burst Ram can hit another body before a projectile reaches Lian Po.
+function ramForecast(g,u,v,clock,aim){
+  const earlier=clock.heroes.indexOf(v)<clock.heroes.indexOf(clock.player)
+  return until=>ramExchange(clock,v,until,at=>{
+    if(earlier)at-=1/tickRate
+    return at<g.time-1e-8?clock.player:positionAtHit(g,u,aim,at)
+  })?.spirit
 }

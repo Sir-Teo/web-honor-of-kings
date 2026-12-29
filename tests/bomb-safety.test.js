@@ -242,9 +242,9 @@ test('Flash can enter or escape a nearby bomb, even if the thrower is hidden',()
   }
 })
 
-function attached(id,carrying,enter,ticks=id===123?25:id==='ride'?12:18){
+function attached(id,carrying,enter,ticks=id===123?25:id==='ride'||id==='vault'?12:18){
   const hero=id=>heroes.find(h=>h.id===id)
-  const g=new Match(hero(id==='ride'?167:id),{autoAttack:false,arcana:{}},null,heroes,null,'Standard',null,hero(118))
+  const g=new Match(hero(id==='ride'||id==='vault'?167:id),{autoAttack:false,arcana:{}},null,heroes,null,'Standard',null,hero(118))
   const [u,caster]=g.heroes,ally=g.makeHero(hero(152),u.team,1)
   g.bot=g.defend=()=>{}
   g.wave=Infinity
@@ -265,6 +265,10 @@ function attached(id,carrying,enter,ticks=id===123?25:id==='ride'?12:18){
   const dir={x:0,y:enter?-1:1,distance:4}
   if(id===537||id===123)assert.ok(g.cast(u,id===537?0:2,dir))
   else if(id===174)g.input.move=dir
+  else if(id==='vault'){
+    g.add(1,'minion',{x:u.x,y:u.y+dir.y*1.7},5000,0,1)
+    assert.ok(g.cast(u,1,dir))
+  }
   else if(id==='ride'){
     u.spawn={x:51,y:enter?50:75}
     u.recall=g.time+6
@@ -282,7 +286,7 @@ function attached(id,carrying,enter,ticks=id===123?25:id==='ride'?12:18){
 }
 
 test('visible Time Bomb advice, Flash and defense forecasts use both bodies at detonation',()=>{
-  for(const id of [537,166,167,123,174,'ride'])for(const carrying of [false,true])for(const enter of [false,true]){
+  for(const id of [537,166,167,123,174,'ride','vault'])for(const carrying of [false,true])for(const enter of [false,true]){
     const {g,u,ally,caster,carrier,other,bomb,step,ticks,impact}=attached(id,carrying,enter)
     const state=()=>[g.time,g.seed,u.x,u.y,u.shield,ally.hp,bomb.until]
     const before=state()

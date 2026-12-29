@@ -245,11 +245,11 @@ export function bindAttackHints(g,buttons,reduced,describeControl){
     const precise=wheel&&!wheel.pending&&!wheel.opening?wheel.target??false:wheel
     const due=basicDeadline(player)
     // Practice can start a dash on a paused clock. Invalidate the
-    // melee tower warning on both a new route and its end.
+    // tower warning on both a new route and its end.
     const primed=warn&&player.charge>time
     let motionChanged=charged!==primed
     charged=primed
-    if(warn&&player.hero?.range<=4&&g.heroes)for(let i=0;i<g.heroes.length;i++){
+    if(warn&&g.heroes)for(let i=0;i<g.heroes.length;i++){
       const e=g.heroes[i]
       const route=e.hammerDash||e.sweepDash||e.leap||e.dianMotion||e.star||e.nimbus||e.staffDash||
         e.chargeDash||e.lightningDash||e.tempestDash||e.halberd

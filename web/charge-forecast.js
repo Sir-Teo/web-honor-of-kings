@@ -44,7 +44,7 @@ export function ramExchange(g,target,until,centerAt){
       if(!coversStrike(frame,frame.origin,frame.v,e===u?centerAt(frame.at):e)||g.concealed(e,u.team))continue
       seen.add(e)
       if(!(e.immune>frame.at||e.shroud>frame.at||e.invulnerable>frame.at))
-        spirit.push({u:target,at:frame.at,ramSpirit:true})
+        spirit.push({u:target,at:frame.at,spiritContact:true})
     }
   }
   if(spirit.length)return {spirit}

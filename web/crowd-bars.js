@@ -772,6 +772,21 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     break
   }
 
+  // A bomb digit can finish loading after the carrier has leapt.
+  // Reserve its full height above the lock, beside the roster, without
+  // letting the timer push the HP strip down across the carrier.
+  if(focus&&focus.y>0&&focus.y<h)for(const foe of heroes){
+    if(!foe.bombEnemy||foe.compact||foe.x>=focusBox.left||!crosses(foe.bounds,focusBox))continue
+    const x=Math.floor(focusBox.left)-27,rise=16+foe.timer.height
+    if(Math.abs(x-foe.x)>23)continue
+    const y=Math.max(foe.y,2+rise)
+    if(y-foe.y>12)continue
+    const row=above(x,y,38,26,rise,12,obstacles(),w,20,foe.bounds,false,0)
+    if(!row||row.bottom>h-2)continue
+    statusRow(foe,x,row.y,.25,16,row)
+    foe.timerTop=foe.y-row.top
+  }
+
   // A leap can put the enemy dial on a smaller monster beside the
   // marked one. Keep the lock below or beside the top roster and
   // the original tap inside the compact frame.
@@ -895,19 +910,36 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     // exactly two narrow rows. Reserve the lock above the enemy and
     // keep the allied dial beside the monster, clear of both bodies.
     if(!row&&focus&&b.plainAlly){
-      const foe=heroes.find(a=>(a.plainEnemy||a.statusEnemy&&!a.sideStatus&&!a.pairRecall)&&
+      const foe=heroes.find(a=>(a.plainEnemy||a.bombEnemy&&crosses(a.bounds,focusBox)||a.statusEnemy&&!a.sideStatus&&!a.pairRecall)&&
         !a.compact&&b.y>a.y&&b.x<a.x&&a.x<focusBox.left&&framesOverlap(a,b))
       if(foe){
         const fixed=obstacles().filter(o=>o!==box&&o!==foe.bounds)
         // A short retreat can start just beside the sword. Inset
         // the upper plate only while it still covers its tap center.
         const center=Math.min(Math.round(foe.x),Math.floor(focusBox.left)-27)
-        for(const x of [Math.round(b.x),Math.min(center,Math.floor(b.x+20))]){
+        // Excalibur raises the head into the ally row. Stop its
+        // right edge beside the model instead of climbing into the HUD.
+        const edge=foe.body?.top<Math.round(b.y)+11?Math.floor(foe.body.left)-26:center
+        for(const x of [Math.round(b.x),Math.min(center,Math.floor(b.x+20),edge)]){
+          if(x<b.x-20)continue
           if(foe.x>Math.round(center-93*.25)+190*.25)break
           const lower=above(x,b.y,38,25,5,11,fixed,w,22,null,false,0)
           if(!lower||lower.bottom>h-2)continue
-          const upper=above(center,foe.y,38,26,16,12,[...fixed,lower],w,28,null,false,0)
+          // Allow two pixels below the rising anchor for the lock
+          // to clear the bottom of the purchase button.
+          const upper=above(center,foe.y+2,38,26,16,12,[...fixed,lower],w,30,null,false,0)
           if(!upper||upper.bottom>lower.top)continue
+          // The shop occupies the space above the lock. Keep a loaded
+          // bomb digit just below the two strips and beside the carrier.
+          if(foe.bombEnemy){
+            const size=foe.timer.height
+            const top=Math.max(lower.bottom+2,Math.ceil(foe.body?.bottom??0)+1)
+            const tile={left:center-size/2,right:center+size/2,top,bottom:top+size}
+            if(top>lower.bottom+16||tile.bottom>h-2||fixed.some(o=>crosses(tile,o)))continue
+            foe.timerTop=foe.y-top
+            obstacles().push(tile)
+            occupied.push(tile)
+          }
           clearCampDial(foe,fixed,lower,upper)
           statusRow(foe,center,upper.y,.25,16,upper)
           b.x=box.x=x

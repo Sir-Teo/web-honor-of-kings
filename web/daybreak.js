@@ -29,8 +29,8 @@ export function sunpoolTarget(g,u,v,t=g.time,hidden,point,margin=0){
   for(const e of g.units){
     if(e===v||e.kind==='tower'||e.kind==='base')continue
     // Only trace visible units close enough to enter before contact.
-    // A cloud can move farther than a runner during the same flight.
-    const reach=point&&e.nimbus?Infinity:margin
+    // A dashing hero can cross the walking margin between frames.
+    const reach=point&&e.hero?Infinity:margin
     let d=enemyDistance(u,e,center,sunpoolRadius+reach,t)
     if(d<0||d>=best+reach||(hidden?hidden.has(e):g.concealed(e,u.team)))continue
     if(point){

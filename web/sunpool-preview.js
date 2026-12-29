@@ -3,8 +3,8 @@ import {basicDeadline} from './attack-speed.js'
 import {sunpoolTarget} from './daybreak.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {rangedContact} from './ranged.js'
-import {flightPositions} from './wukong.js'
-import {maxStrideSpeed,stridePositions} from './stride.js'
+import {attackPositions,visibleMotion} from './attack-positions.js'
+import {maxStrideSpeed} from './stride.js'
 import {rangedTimes} from './ranged-preview.js'
 import {piercePreview} from './pierce-preview.js'
 import {barrageReady} from './luban-chain.js'
@@ -38,12 +38,9 @@ function liveContact(g,u,v,point){
   return first
 }
 
-// Walking lead is optional. A visible Nimbus follows a known path
-// both as the center of the extra hit and as a potential neighbor.
+// The primary and a potential neighbor can both dash before contact.
 function sunpoolPath(g,u,hidden,lead){
-  const walk=lead&&stridePositions(g,u)
-  if(!g.heroes.some(e=>e.nimbus&&g.canFocus(e,hidden)))return walk
-  return flightPositions(g,walk)
+  if(lead||visibleMotion(g,hidden))return attackPositions(g,u,lead).point
 }
 
 export function sunpoolGuide(g,u,v,shot,hidden,follow=false,sweep){

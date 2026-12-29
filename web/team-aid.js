@@ -488,7 +488,7 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer,fluxAt,s
     if(blood&&hp>0)hp=convert(hp,at)
     // A guaranteed recovery between two contacts uses its own tick,
     // without consuming a spell guard or counting as another strike.
-    if(hit.ramSpirit){
+    if(hit.spiritContact){
       spiritContact(defender,at)
       continue
     }

@@ -3,7 +3,7 @@ const assert=require('node:assert/strict')
 
 async function check(browser,width,height,tagPrefix){
   const gao=tagPrefix==='gao',moon=tagPrefix==='moon',staff=tagPrefix==='staff'
-  const charge=tagPrefix==='charge',sling=tagPrefix==='sling'
+  const charge=tagPrefix==='charge',sling=tagPrefix==='sling',brand=tagPrefix==='brand'
   const skill=sling?'.spell.s1':gao?'.spell.s2':'.spell.s0'
   const page=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:'reduce'})
   const errors=[]
@@ -18,6 +18,7 @@ async function check(browser,width,height,tagPrefix){
           const pointer=pointToContact(hud,x,y,color,w,h,taken)
           if(target===window.foe)window.contactPointer={x,y,pointer}
         }`)
+      .replace('const brand=brandAim(game,hidden)', 'const brand=window.brandRead=brandAim(game,hidden)')
       .replace('const sling=!split','const sling=window.slingRead=!split')
       .replace('placeUnitBars(otherBars,occupied,w,h)', '$&;window.staffBar=sorted.find(b=>b.u===window.foe)?.bounds')
       .replace('const bars=[],otherBars=[]',`
@@ -29,7 +30,7 @@ async function check(browser,width,height,tagPrefix){
   await page.route('**/game.js',async route=>{
     const response=await route.fetch()
     const body=(await response.text()).replace('matchTeams(pick,pool)',
-      `[[pick.id,117,169,${charge?193:166},184],[${charge?166:staff||sling?167:193},112,${staff||sling?193:167},142,109]].map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))`)
+      `[[pick.id,117,169,${charge?193:166},184],[${charge?166:staff||sling||brand?167:193},112,${brand?110:staff||sling?193:167},142,109]].map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))`)
     await route.fulfill({response,body})
   })
   await page.route('**/battle.js',async route=>{
@@ -45,7 +46,7 @@ async function check(browser,width,height,tagPrefix){
         g.bot=g.defend=()=>{}
         Object.assign(p,{x:46,y:50,level:4,ranks:[1,1,1],silence:${staff?0:moon?20.2:20.1}})
         window.foe=Object.assign(g.heroes[5],{x:${gao?52:51},y:50,ranks:[1,1,1],revealed:50,hp:5000,max:5000})
-        if(${sling}){
+        if(${sling||brand}){
           foe.empowered=g.time+4
           g.attack(foe,g.add(0,'minion',{x:51,y:55.5},5000,1,1))
           if(!foe.staffDash)throw Error('Staff did not start')
@@ -59,7 +60,7 @@ async function check(browser,width,height,tagPrefix){
   })
   await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
   await page.tap('#play')
-  await page.tap(`.roster button:has-text("${gao||sling?'Gao':moon||staff?'Ying':'Lian Po'}")`)
+  await page.tap(`.roster button:has-text("${brand?'Kaizer':gao||sling?'Gao':moon||staff?'Ying':'Lian Po'}")`)
   await page.tap('.confirm button')
   await page.waitForFunction(()=>!!window.step)
   await page.waitForFunction(()=>{
@@ -76,8 +77,8 @@ async function check(browser,width,height,tagPrefix){
   }
   const box=await page.locator(skill).boundingBox()
   const press={x:box.x+box.width/2,y:box.y+box.height/2,id:1}
-  if(sling){
-    await slingCrossing(page,send,width,press)
+  if(sling||brand){
+    await throwCrossing(page,send,width,press,brand)
     assert.deepEqual(errors,[])
     await page.close()
     return
@@ -168,14 +169,15 @@ async function check(browser,width,height,tagPrefix){
 
 // Start the replacement skill on the same Ying page. A Sweep on
 // return is free and must keep its original landing through release.
-async function slingCrossing(page,send,width,press){
+async function throwCrossing(page,send,width,press,brand){
   async function sample(tag,n=0){
-    const frame=await page.evaluate(n=>{
+    const frame=await page.evaluate(([n,brand])=>{
       step(n)
-      const hit=slingRead?.contacts.find(h=>h.target===foe)
-      return {at:hit?.at,y:hit?.p.y,aria:document.querySelector('.spell.s1').getAttribute('aria-description')}
-    },n)
-    if(process.env.CAPTURE)await page.screenshot({path:'.work/sling-staff-'+tag+'-'+width+'.png'})
+      const hit=(brand?brandRead?.path:slingRead?.contacts)?.find(h=>h.target===foe)
+      const button=document.querySelector(brand?'.spell.s0':'.spell.s1')
+      return {at:hit?.at,y:hit?.p.y,caught:brandRead?.caught,aria:button.getAttribute('aria-description')}
+    },[n,brand])
+    if(process.env.CAPTURE)await page.screenshot({path:'.work/'+(brand?'brand':'sling')+'-staff-'+tag+'-'+width+'.png'})
     return frame
   }
   await send('touchStart',press)
@@ -187,17 +189,34 @@ async function slingCrossing(page,send,width,press){
   await send('touchMove',press)
   await page.waitForSelector('#skillWheel.tapAim:visible')
   const held=await sample('held')
-  assert.match(held.aria,/Wukong · Dash path · Sling · [0-9.]+s · −[0-9]+ HP/)
+  assert.match(held.aria,brand?/Wukong · Dash path · −[0-9]+ HP/:/Wukong · Dash path · Sling · [0-9.]+s · −[0-9]+ HP/)
   assert.ok(held.y>52)
   await send('touchEnd')
   const queued=await sample('queued',1)
-  assert.ok(await page.evaluate(()=>game.input.bufferedSkill?.i===1))
+  assert.equal(await page.evaluate(()=>game.input.bufferedSkill?.i),brand?0:1)
   const cancel=page.getByRole('button',{name:/^Cancel queued /})
   assert.equal(await cancel.evaluate(el=>{
     const r=el.getBoundingClientRect()
     if(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)!==el)return 'blocked'
     return el.parentElement.classList.contains('rimIcon')
-  }),width===320,'Keep Cancel clickable without hiding the hero or Sling ring')
+  }),width===320,'Keep Cancel clickable without hiding the hero or throw ring')
+  if(brand){
+    assert.equal(queued.at,held.at)
+    assert.equal(queued.y,held.y)
+    assert.equal(queued.caught,held.caught)
+    const result=await page.evaluate(()=>{
+      for(let i=0;i<24&&!foe.brandSlow;i++)step(1)
+      const at=game.time,loss=Math.round(5000-foe.hp),y=foe.y
+      for(let i=0;i<24&&game.player.blade;i++)step(1)
+      return {at,loss,y,caught:game.player.brand>game.time?game.time:null}
+    })
+    assert.equal(result.at,held.at)
+    assert.equal(result.y,held.y)
+    assert.equal(result.caught,held.caught)
+    assert.ok(held.aria.includes('−'+result.loss+' HP'))
+    console.log(width,'Brand staff held, queued, hit and catch',result)
+    return
+  }
   const flying=await sample('flight',6)
   for(const frame of [queued,flying]){
     assert.equal(frame.at,held.at)
@@ -303,7 +322,7 @@ async function sweep(page,send,width,staff=false){
 ;(async()=>{
   const browser=await launchChrome({canvas:true})
   try{
-    const tags=['gao','ram','moon','staff','charge','sling']
+    const tags=['gao','ram','moon','staff','charge','sling','brand']
     for(const tag of process.argv[3]?[process.argv[3]]:tags){
       assert.ok(tags.includes(tag))
       await check(browser,320,568,tag)

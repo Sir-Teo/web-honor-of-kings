@@ -559,3 +559,28 @@ test('Thunderblaze can reach or clear a field before the next eligible pulse',()
     assert.equal(u.shield<shield,enter)
   }
 })
+
+test('Furious Advance follows the vault into or out of the next field pulse',()=>{
+  for(const spec of [winter,gold,{id:166,slot:2,start:27}])for(const enter of [true,false]){
+    const {g,u,step}=scene(spec)
+    g.bot=()=>{}
+    g.settings.autoAttack=false
+    step(spec.start)
+    const f=g.pulseFields[0],v={x:0,y:enter?-1:1}
+    Object.assign(u,{x:f.x,y:f.y+f.radius+(enter?3:-1),ranks:[1,1,1]})
+    g.add(1,'minion',{x:u.x,y:u.y+1.7*v.y},5000,0,1)
+    assert.ok(g.cast(u,1,v))
+    const [pulse]=fieldWarning(g).pulses
+    assert.equal(pulse.entering,enter)
+    assert.equal(pulse.leaving,!enter)
+    const hit=incomingHits(g,u)?.find(h=>h.source===f)
+    assert.equal(hit?.at,enter?pulse.at:undefined)
+    const before=u.taken
+    step(Math.round((pulse.at-g.time)*30)-1)
+    assert.equal(u.taken,before)
+    // Field contact samples the vault before the airborne movement pass.
+    assert.ok(dist(u,pulse.route)<1e-8)
+    step()
+    assert.equal(u.taken>before,enter)
+  }
+})

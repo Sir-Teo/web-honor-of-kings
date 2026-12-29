@@ -1,5 +1,4 @@
-import {blastMotion,beforeDash} from './river-motion.js'
-import {homingMotion} from './homing-arrival.js'
+import {blastMotion} from './river-motion.js'
 import {halberdPoint,takeoffTick} from './lu-bu.js'
 import {nextNote} from './cai-yan.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
@@ -58,13 +57,6 @@ export function sweepRoute(g,e,kind,caster){
   if(e.halberd)return at=>halberdPoint(e,at)
   if(!e.hero)return
   const early=kind==='sling'||kind==='brand'&&g.heroes.indexOf(e)>=g.heroes.indexOf(caster)
-  if(e.leap||e.sweepDash?.kind==='advance'){
-    // Advance moves during hero scans, but vault frames move after all
-    // projectiles. Only the approach can be one step ahead of Sling.
-    const path=homingMotion(g,e)
-    if(early&&!e.leap)return beforeDash(g,e,path,path.contactAt??e.sweepDash.end)
-    return path
-  }
   return blastMotion(g,e,early)
 }
 

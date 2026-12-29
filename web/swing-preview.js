@@ -14,8 +14,7 @@ import {cleaveHits} from './cleave-preview.js'
 import {cleaveRadius} from './dian-motion.js'
 import {ahead,slamForward,slamRadius,slamContact} from './mech-timing.js'
 import {piercePreview} from './pierce-preview.js'
-import {strikeDash,strikeDashPoint} from './strike-motion.js'
-import {meleeRoute,skillMotion} from './support-motion.js'
+import {attackPositions,visibleMotion} from './attack-positions.js'
 import {stridePositions} from './stride.js'
 import {attackRate,basicDeadline} from './attack-speed.js'
 import {impactTime,tickRate,advanceTime} from './match-clock.js'
@@ -133,23 +132,10 @@ export function movingSwing(g,u,plan,at,start=g.time){
   return {...plan,origin:steerBefore(g,u,at,start)}
 }
 
-// A committed dash still moves with walking lead disabled. Keep each
-// route for the whole preview, including secondary victims of the arc.
-export function swingPositions(g,u,lead){
-  const flight=flightPositions(g,lead&&stridePositions(g,u))
-  const routes=new Map()
-  function route(e){
-    if(!routes.has(e))routes.set(e,strikeDash(e)?at=>strikeDashPoint(g,e,at):meleeRoute(g,e))
-    return routes.get(e)
-  }
-  const point=(e,at)=>at>g.time?route(e)?.(at)??flight(e,at):e
-  return {point,route}
-}
-
 function trackedPreview(g,u,v,strike,hidden){
   const t=g.time,lead=g.settings?.leadAim
-  const track=lead||g.heroes.some(e=>(e.nimbus||strikeDash(e)||skillMotion(e,t))&&g.canFocus(e,hidden))
-  const {point,route}=track?swingPositions(g,u,lead):{}
+  const track=lead||visibleMotion(g,hidden)
+  const {point,route}=track?attackPositions(g,u,lead):{}
   let at,start=t,plan=strike?.sweep
   if(strike){
     if(plan.kind==='spear')return spearPreview(g,u,v,plan,point,hidden,true)

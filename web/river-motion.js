@@ -23,20 +23,24 @@ export function riverMotion(g,u=g.player){
 
 // Sling passes before every dash. Brand moves in caster order. Neither
 // gets the current tick's walk, even on the first step after landing.
-export function beforeDash(g,u,path,end){
+function beforeDash(g,u,path,end){
   const first=impactTime(g.time,0),last=impactTime(g.time,end-g.time)
   return at=>at>last?path(at):at<=first?u:path(advanceTime(at,-1/tickRate))
 }
 
+export const advancing=u=>!!u.leap||u.sweepDash?.kind==='advance'
 const dashOnly=motion=>at=>at<=motion.end?motion.point(at):motion.to
 
 // Delayed blasts and pulse fields sample after displacement and before
 // walking. A teammate's dash is visible, but only the local hero can
 // supply a held direction for steps after the dash.
 export function blastMotion(g,u,early=false,fightAt){
-  if(u.tempestDash){
+  if(u.tempestDash||advancing(u)){
+    // Advance moves during hero scans, but its vault moves after the
+    // projectile pass. Only the approach can be one step ahead of Sling.
     const path=homingMotion(g,u,fightAt)
-    return early?beforeDash(g,u,path,u.tempestDash.end):path
+    const end=u.tempestDash?.end??path.contactAt??u.sweepDash?.end
+    return early&&end!=null?beforeDash(g,u,path,end):path
   }
   if(!(u.staffDash?.to||u.chargeDash?.to||u.lightningDash?.end))return
   const motion=riverMotion(g,u)

@@ -738,6 +738,31 @@ test('a held walk resumes after a cancelled Thunderblaze while a spent flick can
   }
 })
 
+test('Furious Advance and its vault cross the visible blast before Prison, Breeze or Afterglow',()=>{
+  for(const [id,kind,end] of [[152,'prison',36],[106,'breeze',17],[169,'afterglow',23]]){
+    for(const enter of [false,true])for(const vault of [false,true]){
+      const {g,u,step}=scene(id,1,167)
+      g.settings.autoAttack=false
+      step(end-9)
+      const zone=g.warnings.find(w=>w.kind===kind)
+      Object.assign(u,{x:zone.x,y:zone.y+zone.radius+(enter?1:-1)})
+      const v={x:0,y:enter?-1:1}
+      if(vault)g.add(1,'minion',{x:u.x,y:u.y+v.y*1.7},5000,0,1)
+      assert.ok(g.cast(u,1,v))
+      const guide=groundWarning(g),fire=incomingFire(g,u)
+      assert.equal(guide.at,end/tickRate)
+      assert.equal(!!guide.entering,enter)
+      assert.equal(fire.damage>0,enter)
+      const hp=u.hp
+      step(8)
+      assert.equal(!!u.leap,vault)
+      assert.equal(u.y,guide.route.y)
+      step()
+      assert.ok(Math.abs(hp-u.hp-fire.hpLoss)<1e-6)
+    }
+  }
+})
+
 test('a staff or charge crosses Prison only while the strike keeps its target',()=>{
   for(const id of [167,166])for(const enter of [true,false]){
     const {g,u,step}=scene(152,1,id)

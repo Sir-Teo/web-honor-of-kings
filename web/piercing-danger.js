@@ -1,7 +1,7 @@
 import {restedBonus} from './movement.js'
 import {strikeDash} from './strike-motion.js'
 import {combatRunner} from './ground-steering.js'
-import {pulseRoute} from './river-motion.js'
+import {advancing,pulseRoute} from './river-motion.js'
 import {physicalSpinFrames,spinRoute} from './spin-contacts.js'
 import {combatSpeed,defenseMotion} from './homing-arrival.js'
 import {inSight} from './vision.js'
@@ -109,7 +109,7 @@ function flight(g,u,p,kind,dt,point){
   // Include near misses so a dodge cannot exchange one hit for another.
   const radius=lapse?timeLapse.blast:0
   const margin=8*(duration+step)+(brand?bounceRange:note?bounceRadius:radius) // Include splash beyond a possible interception.
-  if(!motion&&!(feather&&point===u&&(u.nimbus||strikeDash(u)||u.halberd))&&
+  if(!motion&&!(feather&&point===u&&(u.nimbus||advancing(u)||strikeDash(u)||u.halberd))&&
     (Math.abs(side)>width+margin||along< -back-margin||along>left+front+margin))return
   const total=Math.max(1,Math.ceil(duration*tickRate-1e-8))
   const stop=sling||unitStop?intercept(g,u,p,front,total,speed,unitStop,width,kind):undefined
