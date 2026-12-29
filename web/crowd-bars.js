@@ -548,7 +548,7 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
   // heroes vacates its old spot before the next ally tries to fit.
   for(let i=0;i<heroes.length-1;i++){
     const b=heroes[i]
-    if(!b.plainAlly&&!b.willAlly||b.y<0||b.y>=h)continue
+    if(!b.plainAlly&&!b.willAlly&&!b.castingAlly||b.y<0||b.y>=h)continue
     const box=b.bounds
     let covered=false
     for(let j=i+1;j<heroes.length;j++){
@@ -573,6 +573,25 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
       }
       continue
     }
+    // A timed buff like Fury adds a full track below mana. Preserve
+    // its atlas scale and move the whole group above the player's bar.
+    if(b.castingAlly){
+      if(!heroes.some(a=>a.primary&&crosses(a.bounds,box,3)))continue
+      const fixed=obstacles().slice()
+      for(const m of units){
+        if(m.u.kind==='minion')fixed.push(bounds(m))
+        if(m.core)fixed.push(m.core)
+      }
+      const row=above(b.x,b.y,b.x-box.left,box.right-b.x,b.y-(box.barTop??box.top),
+        box.bottom-b.y,fixed,w,44,box,false,0)
+      if(row&&row.bottom<=h-2){
+        b.compact={y:row.y,k:b.heroScale}
+        b.hideName=true
+        Object.assign(box,row)
+        delete box.barTop
+      }
+      continue
+    }
     if(b.willAlly){
       liftWill(b,obstacles(),occupied,w,h,focus,focusBox,focusY)
       continue
@@ -589,6 +608,18 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
         focus.y=stack.camp.y
         Object.assign(focusBox,stack.camp)
         row=stack.ally
+      }
+    }
+    // The signal column can clip just the end of an ally's compact
+    // strip when a new stat icon opens beside the player's HP.
+    if(!row&&heroes.some(a=>a.primary&&a.attribute&&crosses(a.bounds,box,3))){
+      for(const dx of [-2,2,-4,4,-6,6]){
+        const x=b.x+dx
+        const slot=above(x,b.y,149*k,97*k,17*k,43*k,obstacles(),w,44,box)
+        if(!slot||slot.bottom>h)continue
+        b.x=box.x=x
+        row=slot
+        break
       }
     }
     if(!row||row.bottom>h)continue

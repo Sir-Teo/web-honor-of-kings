@@ -130,7 +130,7 @@ export function castDian(g,u,i,{start,target,hit,color}){
   })
   // Fury commits on cast. Outburst follows the caster until the first
   // scan, then keeps that exact circle through the active window.
-  const field={kind:'dian',slot:i,power,area,until,seen:new Set()}
+  const field={kind:'dian',slot:i,power,area,until,rate:dianSlow(i,rank),seen:new Set()}
   function impact(){
     const center=field.center=leap?area.center:{x:u.x,y:u.y}
     const radius=leap?Math.hypot(leapDepth,leapWidth):stompRadius
@@ -140,7 +140,7 @@ export function castDian(g,u,i,{start,target,hit,color}){
     contactField(g,u,center,radius,until,accept,e=>{
       if(!hit(e,1,0,0,leap,power))return
       if(e.hp&&!(e.indomitable>g.time)){
-        e.dianRate=dianSlow(i,rank)
+        e.dianRate=field.rate
         e.dianSlow=advanceTime(g.time,(leap?3:2)*controlDuration(e,g.time))
       }
       if(!leap)u.intensity=1

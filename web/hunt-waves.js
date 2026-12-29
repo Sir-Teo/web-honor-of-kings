@@ -1,3 +1,4 @@
+import {activeDian,dianFields} from './dian-farm.js'
 import {activeHalberd,halberdFrames} from './halberd-farm.js'
 import {activeHammer,hammerFrames} from './hammer-farm.js'
 import {activeMech,mechFrames} from './mech-farm.js'
@@ -41,6 +42,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   if(v===g.falcon)return
   const lightning=g.thunderWaves.length||g.shots.some(s=>s.thunder)||g.queue.some(j=>j.fn.echo)
   const hasQiao=g.heroes.some(a=>a.fan?.x!=null)||g.queue.some(j=>j.fn.breeze?.strike||j.fn.meteor)
+  const hasDian=g.queue.some(job=>activeDian(job,u.team))
   const hasHalberd=g.heroes.some(a=>activeHalberd(a,u.team))
   const hasHammer=g.heroes.some(a=>activeHammer(a,u.team))
   const hasMech=g.heroes.some(a=>activeMech(a,u.team))
@@ -51,7 +53,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   const hasBeam=g.heroes.some(a=>channeling(a,u.team,g.time))
   const hasArrows=g.feathers.some(p=>releasedArrow(p,u.team,g.time))
   let splashes=globalSplashes(g,u.team,horizon)
-  if(!hasHalberd&&!hasHammer&&!hasMech&&!hasWarrior&&!hasStar&&!oak.length&&!splashes.length&&!hasArrows&&!hasBlade&&!hasBeam&&!lightning&&!g.judgments.length&&!g.notes.length&&!hasTime&&!hasQiao&&!g.dajiShots.length&&!g.fireballs.length&&!g.cinders.length)return
+  if(!hasDian&&!hasHalberd&&!hasHammer&&!hasMech&&!hasWarrior&&!hasStar&&!oak.length&&!splashes.length&&!hasArrows&&!hasBlade&&!hasBeam&&!lightning&&!g.judgments.length&&!g.notes.length&&!hasTime&&!hasQiao&&!g.dajiShots.length&&!g.fireballs.length&&!g.cinders.length)return
   const pack=v.wild?.pack??[v]
   const zones=[],seconds=horizon-g.time
   const travel=e=>e.kind==='minion'?seconds*(e.flight?flightSpeed:vanguardSpeed):e.buff?seconds*(e.speed||0):0
@@ -76,6 +78,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   const timePlan=hasTime?timeZones(g,u.team,seconds,travel,include):null
   const daggers=timePlan?.carriers.some(e=>e.hero)?g.daggers.filter(p=>!p.drawing&&
     p.u.team===u.team&&!p.u.retired&&inSight(g,p,u.team,u)):[]
+  const dian=hasDian?dianFields(g,u.team,seconds,include):null
   const halberd=hasHalberd?halberdFrames(g,u.team,seconds,include):null
   const hammer=hasHammer?hammerFrames(g,u.team,seconds,include):null
   const mech=hasMech?mechFrames(g,u.team,seconds,include):null
@@ -88,7 +91,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   const relays=stars?.waves||bolts.length>0||splashes.length>0||arrows.length>0||!!timePlan||blades.length>0||notes.length>0||orbs.length>0
   const shots=g.dajiShots.filter(p=>!p.drawing&&p.u.team===u.team&&!p.u.retired&&
     (relays||(p.target?pack.includes(p.target):!p.struck.has(v)))&&inSight(g,p,u.team,u))
-  if(!halberd&&!hammer&&!mech&&!warrior&&!stars&&!beam&&!shots.length&&!plan&&!flames.length&&!vortices.length&&!qiaoPlan&&!relays)return
+  if(!dian&&!halberd&&!hammer&&!mech&&!warrior&&!stars&&!beam&&!shots.length&&!plan&&!flames.length&&!vortices.length&&!qiaoPlan&&!relays)return
   let bodies=new Map()
   for(const m of pack){
     if(!m.hp||m.returning||g.concealed(m,u.team))continue
@@ -99,7 +102,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   const target=bodies.get(v)
   if(!target)return
   const members=[...bodies.values()]
-  const trackAggro=halberd||hammer||mech||warrior||stars||bolts.length>0||blades.length>0||splashes.length>0||!!beam||arrows.length>0
+  const trackAggro=dian||halberd||hammer||mech||warrior||stars||bolts.length>0||blades.length>0||splashes.length>0||!!beam||arrows.length>0
   // Ranged hits can reach past the leash. Keep the attack history
   // private, including the timestamps drawAggro updates in place.
   if(trackAggro)for(const [original,m] of bodies){
@@ -114,8 +117,8 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   // Preserve spawn order across relays and interceptors. Fireballs
   // stop at a hero, Cinders on the first body. A soldier can reduce
   // fan damage on both passes.
-  const motionNeeded=halberd||stars?.waves||notes.length||timePlan||blades.length||bolts.length||qiaoPlan?.fans.length
-  const includeMinions=stars?.waves||bolts.length||blades.length||arrows.length||orbs.length||notes.length||timePlan?.shots.length||timePlan?.carriers.length||qiaoPlan?.fans.length||
+  const motionNeeded=dian||halberd||stars?.waves||notes.length||timePlan||blades.length||bolts.length||qiaoPlan?.fans.length
+  const includeMinions=dian||stars?.waves||bolts.length||blades.length||arrows.length||orbs.length||notes.length||timePlan?.shots.length||timePlan?.carriers.length||qiaoPlan?.fans.length||
     flames.some(p=>p.slot)||plan&&(plan.arcs.length||plan.bolts.some(({s})=>s.legacy))
   if(halberd||flames.length||includeMinions){
     const visible=g.units.filter(e=>bodies.has(e)||(includeMinions||e.hero)&&!pack.includes(e)&&e.team!==u.team&&e.hp&&
@@ -208,7 +211,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
     return landed
   }
   const clock=timePlan&&timeFlight(g,timePlan,sim,bodies,timeHit,schedule)
-  const motion=clock||(halberd||stars?.waves||bolts.length||qiaoPlan?.fans.length?projectileMotion(g,sim,bodies):null)
+  const motion=clock||(dian||halberd||stars?.waves||bolts.length||qiaoPlan?.fans.length?projectileMotion(g,sim,bodies):null)
   sim.oakBolts=copyOakBolts(bolts,bodies,(p,m,power)=>{
     const at=sim.time,a=p.u
     if(m.invulnerable>at||!m.hp||m.returning)return
@@ -290,6 +293,14 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
     if(m===target&&!(a.fury>at))
       waves.push({u:a,at,name,power,point,magic:false,order:-.25,hammer:true,conditional:true})
     else if(landed)damageOther(a,m,power,'hammer',point,false)
+  }
+  function dianHit({u:a,at,power,point,name,order,pure,secondary},m){
+    const landed=secondary||spellLands(m,a,0,at)
+    if(m.teleportGuards||guarded?.has(m))return landed
+    if(m===target)
+      waves.push({u:a,at,power,point,name,order,pure,secondary,magic:false,dian:true,conditional:true})
+    else if(landed)damageOther(a,m,power,'pulse',point,false,pure)
+    return landed
   }
   function warriorHit({u:a,at,power,center,blast,order},m){
     if(m.invulnerable>at||m.teleportGuards||guarded?.has(m))return
@@ -382,7 +393,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
       if(landed&&!z.rocket)sunSlow(sim,m,.3+.15*z.rank,1)
     }
   }
-  const pending=()=>halberd&&sim.time<halberd.last||hammer&&sim.time<hammer.last||mech&&sim.time<mech.last||warrior&&sim.time<warrior.last||sim.oakBolts.length||sling?.daggers.length||blade?.shots.length||splashes.length||arrows.length||sim.dajiShots.length||sim.fireballs.length||sim.cinders.length||
+  const pending=()=>dian&&sim.time<dian.last||halberd&&sim.time<halberd.last||hammer&&sim.time<hammer.last||mech&&sim.time<mech.last||warrior&&sim.time<warrior.last||sim.oakBolts.length||sling?.daggers.length||blade?.shots.length||splashes.length||arrows.length||sim.dajiShots.length||sim.fireballs.length||sim.cinders.length||
     beam?.pending()||qiao?.pending()||orbs.length||chain?.flights.length||clock?.pending()||thunder?.pending()
   for(let n=1;pending()||stars&&sim.time<stars.last;n++){
     sim.time=advanceTime(g.time,n*dt)
@@ -397,6 +408,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
     hammer?.advance(sim,hammerHit)
     halberd?.advance(sim,halberdHit)
     if(schedule.size)advanceLaneItems(sim,schedule,sim.time,clock)
+    dian?.advance(sim,dianHit)
     warrior?.advance(sim,warriorHit)
     stars?.queued(sim.time,bodies,starHit)
     thunder?.queued()
@@ -438,7 +450,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
       const a=m.aggro
       if(m.monsterStrike&&m.monsterStrike.at>=sim.time&&!(m.stun>sim.time))continue
       const goal=stars&&a.star?.hit?a.star.preview(a.star,sim.time):
-        mech?.walk&&a===g.player?mech.walk(sim.time):hammer?.paths.get(a)?.(sim.time)??warrior?.paths.get(a)?.(sim.time)??a
+        mech?.walk&&a===g.player?mech.walk(sim.time):(dian?.paths.get(a)??hammer?.paths.get(a)??warrior?.paths.get(a))?.(sim.time)??a
       if(!(m.stun>sim.time)&&targetable(a,sim.time)&&dist(m,goal)>m.range)sim.walkTo(m,goal,dt)
     }
   }

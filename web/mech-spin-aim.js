@@ -2,7 +2,8 @@ import {iceArmorGrant,visibleIceAbsorption} from './contact-control.js'
 import {controlDuration} from './boots.js'
 import {coversStrike} from './strike-shapes.js'
 import {shape} from './aim.js'
-import {mechOrigin,strikePoint} from './strike-aim.js'
+import {queuedHeading} from './dash.js'
+import {mechOrigin,strikePoint,strikeRelease,tapSmash} from './strike-aim.js'
 import {skillDelay} from './skill-buffer.js'
 import {mechDamage,mechSlow} from './liu-shan.js'
 import {ahead,clawArea,clawShape,clawContact,slamContact,mechPulseAt,slowingPulse,spinRadius,spinTicks} from './mech-timing.js'
@@ -21,8 +22,18 @@ function opening(g,slot){
   if(delay&&(!delay.queue||!delay.ticks))return
   const start=advanceTime(t,(delay?.ticks??0)/tickRate)
   if(!i.preview&&start>q.until+1e-8)return
-  // A queued tap picks its direction only when released.
-  const face=i.preview||q?.aim
+  // Rebuild a reserved tap or portrait from its release pose. A drag
+  // retains its chosen heading even when another hero crosses the box.
+  let face=i.preview||q?.aim
+  if(slot===1&&!i.preview&&q.move){
+    const release=strikeRelease(g,1,start-t)
+    const aim=queuedHeading(g,q,release?.origin??u,release?.point)
+    if(!aim)return
+    face=aim.dir
+    const locked=q.lock?.target===aim.target
+    if(aim.target?.hero&&!q.portrait&&(g.settings.leadAim||g.settings.groupAim&&!locked))
+      face=tapSmash(g,aim.target,face,locked)??face
+  }
   if(slot===1&&!(face?.x||face?.y))return
   return {start,count:0,face,damage:mechDamage(u,slot)}
 }

@@ -3863,3 +3863,90 @@ test('Lu Bu can steer the edge of a committed Thrust into or away from a Smite t
     assert.equal(v.hp,leave?1950:hint.remaining)
   }
 })
+
+function dianCamp(slot,d=4){
+  const state=scene(),{g,u,v}=state
+  const a=Object.assign(g.makeHero(heroes.find(h=>h.id===129),u.team,1),v.spawn,
+    {x:v.x-d,ranks:[1,1,1]})
+  g.heroes.push(a)
+  g.units.push(a)
+  Object.assign(v,{hp:1850,aggro:null,moving:false})
+  u.x=v.x-4
+  assert.ok(g.cast(a,slot,{x:1,y:0,distance:d}))
+  const field=g.queue.find(job=>job.fn.field?.kind==='dian').fn.field
+  return {...state,a,field}
+}
+
+test('Dian Wei opens Smite on Outburst, its true follow-up or the Leap of Fury contact',()=>{
+  for(const [slot,d,name] of [[1,3,'Outburst'],[1,3,'Fury'],[2,5,'Leap of Fury']]){
+    const {g,u,a,v,step,cue,field}=dianCamp(slot,d)
+    const n=slot===1?8:18
+    if(name==='Fury'){a.fury=g.time+1;v.hp=2000}
+    const state=()=>[a.x,a.y,a.fury,v.hp,v.aggro,v.dianSlow,g.seed,field.seen.size,g.queue.length]
+    const before=state(),hint=cue()
+    assert.equal(hint.at,advanceTime(g.time,n/30))
+    assert.equal(hint.reason,name+' → Smite')
+    assert.ok(huntContacts(g,u,v,g.time+2).every(h=>h.conditional))
+    assert.deepEqual(state(),before)
+    step(n-1)
+    assert.equal(cue().text,name+' → Smite · 0.03s')
+    step()
+    assert.equal(v.hp,hint.remaining)
+    assert.equal(cue().text,'Smite now')
+    assert.ok(field.seen.has(v))
+    assert.deepEqual(huntContacts(g,u,v,g.time+2),[])
+  }
+})
+
+test('Dian Wei waits out physical immunity during Outburst but never repeats a blocked visit',()=>{
+  for(const key of ['immune','invulnerable','shroud']){
+    const {g,u,a,v,step,cue}=dianCamp(1,3)
+    Object.assign(v,{ranks:[1,1,1],[key]:advanceTime(g.time,12/30)})
+    const planned=cue()
+    if(key==='immune')assert.equal(planned.at,v.immune)
+    else if(key==='invulnerable')assert.equal(planned,undefined)
+    else assert.equal(planned.text,'250 HP to Smite')
+    for(const [key,value] of [['life',a.life+1],['team',1],['retired',true],['hp',0]]){
+      const saved=a[key]
+      a[key]=value
+      assert.deepEqual(huntContacts(g,u,v,g.time+2),[])
+      a[key]=saved
+    }
+    step(11)
+    assert.equal(v.hp,1850)
+    step(3)
+    assert.equal(v.hp,key==='immune'?planned.remaining:1850)
+  }
+})
+
+test('Dian Wei only adds 2% true damage after a successful leap, including before Fury activates',()=>{
+  for(const blocked of [false,true]){
+    const {g,u,a,v,step}=dianCamp(2)
+    if(blocked)Object.assign(v,{shroud:g.time+1,ranks:[1,1,1]})
+    step(16)
+    assert.ok(g.cast(a,1))
+    const hits=huntContacts(g,u,v,g.time+2)
+    assert.equal(hits.filter(h=>h.name==='Fury').length,blocked?0:1)
+    assert.ok(!a.fury)
+    step(2)
+    assert.equal(a.fury>g.time,!blocked)
+    step(6)
+    assert.ok(v.hp<1850)
+  }
+})
+
+test('Dian Wei follows held movement until the first stomp scan with Smite held',()=>{
+  for(const leave of [false,true]){
+    const {g,u,v,step,cue}=scene(129)
+    delete g.playerActions
+    Object.assign(v,{aggro:null,hp:1800})
+    Object.assign(u,{x:v.x-4.2,ranks:[1,1,1]})
+    assert.ok(g.cast(u,1))
+    step(5)
+    g.input.move.x=leave?-1:1
+    const hint=cue()
+    assert.equal(hint.reason,leave?undefined:'Outburst → Smite')
+    step(3)
+    assert.equal(v.hp,leave?1800:hint.remaining)
+  }
+})

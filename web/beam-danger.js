@@ -1,8 +1,10 @@
-import {beamBehind,beamReach,beamWidth,beamHits,threateningPulses,pulseAt} from './beam.js'
+import {beamBehind,beamReach,beamWidth,beamGap} from './beam.js'
+import {beamContacts} from './beam-forecast.js'
+import {walkLocked} from './ground-steering.js'
 import {inSight} from './vision.js'
 import {dist} from './kits.js'
 import {clearLine} from './nav.js'
-import {tickRate} from './match-clock.js'
+import {tickRate,impactCountdown,pulseLabel} from './match-clock.js'
 import {exposed} from './bot-common.js'
 
 // The shortest way out may be through either end. Reject walls and
@@ -40,13 +42,14 @@ export function beamWarning(g){
   if(g.replay||g.winner!=null||!u.hp||g.settings.shotWarnings===false||g.practice?.guard.has(u)||u.teleportGuards)return
   for(const a of g.heroes){
     if(a.team===u.team||!(a.beam>t)||g.concealed(a,u.team)||!inSight(g,a,u.team,u))continue
-    const count=threateningPulses(a,u,t)
-    if(!count)continue
-    const last=pulseAt(a,t,beamHits-1)
+    const times=beamContacts(g,a,u)
+    if(!times.length)continue
+    const last=times.at(-1),entering=beamGap(a,u)>0
     // Damage resolves before walking on each tick. The final tick
     // cannot be spent stepping out of its own hit.
     const left=last-t-1/tickRate
-    const exit=u.stun>t||u.beam>t||u.teleport?null:beamExit(g,u,a,left)
-    return {caster:a,count,exit,last}
+    const exit=entering||u.stun>t||u.nimbus||walkLocked(g,u)?null:beamExit(g,u,a,left)
+    const label='Beam · '+(entering?'Entering · '+impactCountdown(times[0],t):pulseLabel(times.length))
+    return {caster:a,count:times.length,first:times[0],entering,exit,last,label}
   }
 }

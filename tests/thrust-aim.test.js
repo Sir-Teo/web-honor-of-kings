@@ -280,3 +280,28 @@ test('a completed flick can cross the tip of a queued Thrust only on its origina
     assert.equal(e.hp,expected?view.contacts.get(e).remaining:5000)
   }
 })
+
+test('Thrust follows a committed Tempest through held drags, queued taps and the released swing',()=>{
+  for(const lead of [false,true])for(const inward of [true,false])for(const tap of [false,true]){
+    const {g,u,e,hold,guide,step}=scene()
+    g.settings.leadAim=lead
+    Object.assign(u,{x:46,y:44,silence:30.2})
+    Object.assign(e,g.makeHero(heroes.find(h=>h.id===193),1,0),
+      {x:49,y:44+(inward?5.5:2),ranks:[1,1,1],hp:5000,max:5000,nextShop:99,revealed:99})
+    assert.ok(g.cast(e,1,{x:0,y:inward?-1:1}))
+    const aim=tap?null:east
+    const view=hold(aim)
+    assert.equal(view.contacts.has(e),inward)
+    assert.equal(guide(new Set([e])).trails.length,0)
+    g.input.preview=g.input.castTarget=null
+    assert.ok(requestSkill(g,0,aim))
+    step(3)
+    close(guide().plan.dir,view.plan.dir)
+    step(3)
+    close(u.halberdSlash.dir,view.plan.dir)
+    assert.equal(guide().contacts.has(e),inward)
+    step(20)
+    assert.equal(e.hp,view.contacts.get(e)?.remaining??e.max)
+    close(e,view.trails[0].p)
+  }
+})

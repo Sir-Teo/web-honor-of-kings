@@ -49,9 +49,11 @@ function eligible(e,area,at){
   return !(e.immune>at)||area===slashArea||area===soulArea
 }
 
-// A visible Nimbus follows its committed route even with walking lead
-// disabled. During a queued release the rider may still move this tick.
+// Every Tempest moves before the mech and halberd contact passes.
+// Nimbus moves later, so only its last completed step counts. Neither
+// committed path depends on the walking lead preference.
 export function strikePoint(g,e,at,u=g.player,lead=g.settings.leadAim){
+  if(e.tempestDash)return projectilePoint(g,e,at)
   if(e.nimbus){
     const steps=Math.round((at-g.time)*tickRate)+(walkPending(g,e)?1:0)
     return steps>1?nimbusBefore(e,g.time,steps):e
@@ -68,7 +70,7 @@ function candidates(g,u,area,origin,hidden,predict,at=contactTime(area,g.time,u)
   const pool=area===soulArea?g.enemies(u,radius+(predict?lead:0),origin):g.heroes
   for(const e of pool){
     if(e.team===u.team||e.retired||e.returning||e.kind==='tower'||e.kind==='base'||!targetable(e,g.time))continue
-    if(!(predict&&e.nimbus)&&Math.hypot(e.x-origin.x,e.y-origin.y)>radius+(predict?lead:0))continue
+    if(!(predict&&(e.nimbus||e.tempestDash))&&Math.hypot(e.x-origin.x,e.y-origin.y)>radius+(predict?lead:0))continue
     if(hidden(e)||!eligible(e,area,at)||(area===slashArea||area===clawArea)&&leftBefore(g,e,at))continue
     const p=predict&&(e.hero||area===soulArea)?predict(e):e
     if(!p)continue
@@ -85,7 +87,7 @@ export function strikeAim(g,u,area,target,original,predict,{origin,at}={}){
   const primary=contacts.find(c=>c.e===target)
   if(!primary||!coversStrike(area,origin,original,primary.p))return
   // Preserve a hit on a stopped primary when turning for extra heroes.
-  const retain=area!==soulArea&&predict&&coversStrike(area,origin,original,target)
+  const retain=area!==soulArea&&!target.tempestDash&&predict&&coversStrike(area,origin,original,target)
   const cuts=[]
   for(const c of contacts)c.ranges=windows(cuts,area,origin,c.p)
   const stopped=retain&&windows(cuts,area,origin,target)
@@ -122,7 +124,7 @@ export function strikeAim(g,u,area,target,original,predict,{origin,at}={}){
 
 function soulPoint(g,e,at){
   if(leftBefore(g,e,at))return
-  if(e.tempestDash||e.halberd)return projectilePoint(g,e,at)
+  if(e.halberd)return projectilePoint(g,e,at)
   return strikePoint(g,e,at)
 }
 
@@ -180,7 +182,8 @@ export function thrustFrame(g,wait=previewWait(g,0),blink,live){
       releaseOrigin,wait?Math.round(wait*tickRate):pending?0:1)
   }
   const predict=e=>strikePoint(g,e,at)
-  return {origin,releaseOrigin,at,predict}
+  const releasePoint=wait?e=>strikePoint(g,e,advanceTime(t,wait)):undefined
+  return {origin,releaseOrigin,releasePoint,at,predict}
 }
 
 // A runner can pass directly through Lu Bu during the windup. His
@@ -213,6 +216,16 @@ export function mechOrigin(g,at,jump,origin=g.player){
   const pending=walkPending(g,u)
   const resume=jump?jump-1/tickRate:pending?t-1/tickRate:t
   return steerBefore(g,u,at,resume,origin,pending?0:1)
+}
+
+// Taps and portraits rank targets and take their bearing at release,
+// before turning for the later hit. A fixed drag keeps its own axis.
+export function strikeRelease(g,slot,wait=previewWait(g,slot)){
+  if(!wait)return
+  const {player:u,time:t}=g,start=advanceTime(t,wait)
+  const jump=u.mechJump&&impactTime(t,u.mechJump.start+slamContact-t)
+  const origin=slot?mechOrigin(g,start,jump):steerBefore(g,u,start)
+  return {origin,point:e=>strikePoint(g,e,start)}
 }
 
 // Turning straight at a moving hero can lose a hit if they stop, or
@@ -249,13 +262,17 @@ function smashHeading(origin,target,point,direct,area=clawArea){
   return result
 }
 
-export function tapSmash(g,target,direct,locked){
-  const {player:u,time:t,settings}=g
+export function smashFrame(g){
+  const {player:u,time:t}=g
   const at=impactTime(t,previewWait(g,1)+clawContact)
   const jump=u.mechJump&&impactTime(t,u.mechJump.start+slamContact-t)
   const origin=mechOrigin(g,at,jump)
   const predict=e=>strikePoint(g,e,at)
-  return aimedStrike(g,u,clawArea,target,direct,{origin,at,predict},!locked&&settings.groupAim)
+  return {origin,at,predict}
+}
+
+export function tapSmash(g,target,direct,locked){
+  return aimedStrike(g,g.player,clawArea,target,direct,smashFrame(g),!locked&&g.settings.groupAim)
 }
 
 // Bots cast immediately from their own position. Never use the local
@@ -270,12 +287,13 @@ export function botStrike(g,u,area,target,direct){
 function aimedStrike(g,u,area,target,direct,{origin,at,predict},group){
   if(!eligible(target,area,at)||leftBefore(g,target,at))return
   const point=predict(target)
+  const stopped=target.tempestDash?point:target
   let lead
-  if(area===slashArea)lead=thrustHeading(origin,target,point,direct)
+  if(area===slashArea)lead=thrustHeading(origin,stopped,point,direct)
   else if(origin!==u||point!==target){
-    lead=smashHeading(origin,target,point,direct)
+    lead=smashHeading(origin,stopped,point,direct)
     // The runner can leave the box entirely. Retain a hit if they stop.
-    if(!lead&&point!==target)lead=smashHeading(origin,target,target,direct)
+    if(!lead&&point!==stopped)lead=smashHeading(origin,target,target,direct)
   }
   if(group){
     const turn=strikeAim(g,u,area,target,lead||direct,e=>e===target?point:predict(e),{origin,at})

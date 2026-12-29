@@ -3575,3 +3575,76 @@ test('Lu Bu enchants before hitting a soldier only with a visible unblocked hero
     assert.equal(m.hp,mode==='clear'?2000-power:2000)
   }
 })
+
+function dianLane(slot,d){
+  const state=scene(129,169,5,d),{g,a,other}=state
+  a.ranks=[1,1,1]
+  Object.assign(other,{x:46,y:54})
+  assert.ok(g.cast(a,slot,{x:1,y:0,distance:d}))
+  const field=g.queue.find(job=>job.fn.field?.kind==='dian').fn.field
+  return {...state,field}
+}
+
+test('Dian Wei redirects Last Hit through Outburst or a committed Leap of Fury',()=>{
+  for(const [slot,d] of [[1,3],[1,4.2],[2,5]]){
+    const {g,u,a,m,other,step,forecast,field}=dianLane(slot,d)
+    step(slot===1?3:13)
+    const state=()=>[a.x,a.y,a.rage,a.fury,a.outburst,m.hp,m.dianSlow,g.seed,field.seen.size,g.queue.length]
+    const before=state()
+    assert.ok(forecast().hp<=0)
+    assert.equal(lastHitHint(g,m),false)
+    const {unit,gold}=lastHitGuide(g)
+    assert.equal(unit,other)
+    assert.equal(lanePlan(g,u,m).target,other)
+    assert.equal(g.auxiliaryTarget('minion'),other)
+    assert.deepEqual(state(),before)
+    g.attack(u,other)
+    step(4)
+    assert.equal(m.hp,36)
+    step()
+    assert.equal(m.hp,0)
+    step(12)
+    assert.deepEqual(g.fx.filter(f=>f.lastHit).map(f=>f.text),['+'+gold+'g'])
+  }
+})
+
+test('Dian Wei keeps the landing rectangle and the first stomp circle through the last scan',()=>{
+  for(const slot of [1,2])for(const late of [5,6]){
+    const {g,u,a,m,step,field}=dianLane(slot,4)
+    const n=slot===1?8:18
+    m.y+=6
+    step(n+late-1)
+    Object.assign(m,field.center,{hp:1200})
+    Object.assign(a,{x:45,y:50})
+    a.ranks[slot]++
+    const planned=laneSpellContacts(g,u.team,2).get(m)??[]
+    assert.deepEqual(planned.map(h=>[h.power,h.pure]),late===5?[[field.power,slot===2]]:[])
+    assert.equal(field.seen.size,0)
+    step()
+    assert.equal(m.hp<1200,late===5)
+    assert.equal(field.seen.has(m),late===5)
+    assert.equal(laneSpellContacts(g,u.team,4).has(m),false)
+  }
+})
+
+test('Dian Wei checks the Leap of Fury sides, including physical immunity at impact',()=>{
+  for(const [width,depth,inside] of [[1.25,2,true],[1.251,0,false],[0,2.001,false]]){
+    const {g,u,m,step,field}=dianLane(2,5)
+    Object.assign(m,{x:field.area.center.x+depth,y:field.area.center.y+width,hp:900,immune:2})
+    const planned=laneSpellContacts(g,u.team,24).get(m)??[]
+    assert.deepEqual(planned.map(h=>h.tick),inside?[18]:[])
+    step(24)
+    assert.equal(m.hp,inside?900-field.power:900)
+  }
+})
+
+test('Dian Wei tracks the backstep before an overlapping Outburst locks its center',()=>{
+  const {g,u,a,m,step}=dianLane(1,4)
+  assert.ok(g.cast(a,2,{x:1,y:0,distance:4}))
+  const planned=laneSpellContacts(g,u.team,19).get(m)
+  assert.deepEqual(planned.map(h=>h.tick),[18])
+  step(17)
+  assert.equal(m.hp,36)
+  step()
+  assert.equal(m.hp,0)
+})

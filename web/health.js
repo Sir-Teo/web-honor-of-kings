@@ -894,8 +894,10 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     bar.bounds=box
     bar.compact=null
     bar.rightLevel=null
-    const free=u!==player&&u!==watched&&!bar.attribute&&!bar.timer&&
-      !bar.warningSize&&!bar.meteors&&!marks&&!casting&&!marked&&!protectedLevel
+    const movableGroup=u!==player&&u!==watched&&!bar.attribute&&!bar.timer&&
+      !bar.warningSize&&!bar.meteors&&!marks&&!marked&&!protectedLevel
+    bar.castingAlly=movableGroup&&!!casting?.track&&!bar.will&&!recall&&!badge&&u.team===player.team
+    const free=movableGroup&&!casting
     const simple=free&&!bar.will
     bar.willX=null
     bar.resistingAlly=free&&!!bar.will&&!recall&&!bar.selection&&control?.[0]==='controlled_immunity'&&u.team===player.team

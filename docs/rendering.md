@@ -213,6 +213,8 @@ If an allied bar covers the center of a wounded enemy soldier, the browser can f
 
 If a tall status above your hero leaves too little room for an enemy’s HP bar on the left, the bar can shrink and slide sideways. The layout reserves room for the selected HP number so you can tap the same spot again to clear the lock.
 
+When a stat icon beside your health bar covers a teammate’s level, the teammate’s compact bar can move up to six pixels sideways to fit between the surrounding controls. This keeps Hou Yi’s attack speed count visible when he gains a stack from a last hit. An ally with a timer such as Dian Wei’s Fury can move up to 44 pixels above you. The level, health, mana and duration track keep their full size.
+
 At a marked camp, a nearby ally’s level dial can shift up to five pixels to the right to clear the edge of your health bar. The monster’s Smite marker and tap area stay together.
 
 When a stunned ally hides a white last-hit fill or overlaps the player near a marked camp, the ally’s bar can rise up to 44 pixels and shift up to 18 pixels sideways. The layout keeps space for the opening stun icon, full label and duration track. If the group cannot fit, the ally keeps the original position.

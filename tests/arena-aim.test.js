@@ -202,3 +202,20 @@ test('a released flick shifts the sweep by one step only when it precedes contac
     assert.equal(e.hp,hit?preview.contacts.get(e).remaining:5000)
   }
 })
+
+test('a visible Tempest crossing the arena rim contributes both damage and its final sweep position',()=>{
+  for(const lead of [false,true]){
+    const {g,e,guide,launch,step}=scene(56.6,50)
+    g.settings.leadAim=lead
+    Object.assign(e,g.makeHero(heroes.find(h=>h.id===193),1,0),
+      {x:56.6,y:50,ranks:[1,1,1],hp:5000,max:5000,nextShop:99,revealed:99})
+    launch()
+    assert.ok(g.cast(e,1,west))
+    const view=guide(),hit=view.contacts.get(e)
+    assert.equal(hit.count,2)
+    assert.equal(guide(new Set([e])).trails.length,0)
+    step(18)
+    close(e,view.trails[0].p)
+    assert.equal(e.hp,hit.remaining)
+  }
+})

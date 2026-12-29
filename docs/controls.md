@@ -535,6 +535,8 @@ Arthur’s **Valiant Charge** checks whether the minion will stay close enough f
 
 For Liu Shan’s slam and Dian Wei’s cleave, **Last Hit** checks where the soldier will be when the blow lands. Wukong’s staff and Kaizer’s **Blade Tempest** follow-up also check reach from the landing point. If a queued target gets away, the dash arrow disappears. Tap again to select a closer soldier.
 
+When an allied Dian Wei stomps, **Last Hit** follows **Outburst** until the circle lands. **Leap of Fury** fixes its rectangle at takeoff. Both can catch a soldier that enters late, but each skill hits that soldier only once. If Fury is active, the guide includes the extra true damage after a successful stomp.
+
 When an allied Lu Bu attacks a wave, **Last Hit** checks which soldiers are inside the 200° arc of **Impaling Thrust**. It also accounts for his landing and the sweep that follows. A visible enemy hero caught in the swing can turn the damage against soldiers into true damage.
 
 When an allied Wuyan attacks enemy soldiers, **Last Hit** checks the center and rim of **Shock and Awe**. During **Hurricane Hammer**, the helmet follows each turn, including a dash through the wave. If petrification could stop a moving soldier, the guide waits for the outcome before counting another hit on its path.
@@ -805,6 +807,8 @@ For close combat, Group aim can turn **Impaling Thrust**, **Souleater**, **Robo 
 
 Hold **Impaling Thrust** to see where the blade will land if you keep steering. With **Lead moving targets** on, a tap can catch a hero running through Lu Bu and still cover them if they stop. Drag to set the direction yourself. The countdown and estimated HP loss account for the windup and any shield still active at contact. The preview follows a queued cast and stays visible through the swing. After release, steering or Flash shifts the center but keeps the direction and contact time. Hidden heroes can still be hit.
 
+When Kaizer is already dashing with **Blade Tempest**, the previews for **Robo Smash**, **Impaling Thrust**, Liu Shan’s spin and Lu Bu’s arena sweep follow both steps even with **Lead moving targets** off. With Lead on, a tap on Smash or Thrust can pick up a visible Kaizer entering range during the windup if there’s no target in range at release. Drag to keep your own heading.
+
 Against a visible Wukong on **Nimbus Cloud**, the previews for **Impaling Thrust**, **Robo Smash** and Liu Shan’s spin follow the flight even with **Lead moving targets** off. Check the diamond to see where Wukong will be at impact. An earlier hit can interrupt the flight and change that position.
 
 Hold **Souleater** to see the shield from up to three visible enemies, including soldiers and jungle monsters. This works with Group aim on or off. A target inside the half-unit gap in front of Lu Bu gives no shield. When you queue Souleater, keep steering to see how the shield changes at release. The count excludes visible enemies your pending Thrust or sweep would defeat. A hidden opponent can still be caught on release. Try it in [Practice → Targets → Arc](setup.md#mid-lane-targets).
@@ -909,7 +913,7 @@ A teammate who finishes Recall before the shot reaches them can leave you expose
 
 The setting also shows [tower and crystal shot timers](map.md#tower-attacks-and-warnings). In **Practice**, walk northeast from Mid Lane with Arthur. Once the tower targets you, follow the teal chevrons back toward the river or drag Flash to check the landing. Watch for **Tower shot incoming** even after you leave the ring.
 
-The same setting warns you when you stand in a visible enemy Angela’s beam. The red strip shows its current direction and **Beam** counts the pulses left in the channel. Follow the white chevrons to walk out through a side or an end. They disappear if you cannot walk clear in time. Watch for Angela turning the beam.
+The same setting warns you when your path crosses a visible enemy Angela’s beam. **Beam · Entering** counts down to the first predicted hit. Once inside, **Beam** counts the pulses your route would take, including any hits after you leave and come back. The red strip follows Angela’s current aim. Follow the white chevrons to walk out through a side or an end. They disappear if you cannot walk clear in time. Watch for Angela turning the beam.
 
 **Moonslash ×2** means both cuts will hit if you stay on course. The red strip stays where Ying aimed. Only the first cut launches you. If you block it with Shroud, watch for the second countdown and follow the teal arrow to walk clear. A late block can protect you from both cuts.
 

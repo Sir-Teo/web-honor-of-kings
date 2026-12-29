@@ -5,7 +5,7 @@ import {dashPath,starPaths,dashContact,queuedDashPaths,queuedDashHero} from './d
 import {projectilePoint} from './kaizer.js'
 import {bombPoint} from './bomb-safety.js'
 import {tempestPower} from './tempest-contacts.js'
-import {threateningPulses,pulseAt,beamHits} from './beam.js'
+import {beamContacts} from './beam-forecast.js'
 import {dist} from './kits.js'
 import {visibleField,fieldContact,cudgelContact,nextScan,scanEnd,groundPulse,insidePulse} from './pulse-fields.js'
 import {inSight,visibleWarning} from './vision.js'
@@ -162,9 +162,7 @@ export function skillThreats(g,h,add,groundAt){
     }
     const shot=u.beamShot
     if(!shot||shot.start!==u.beamStart||shot.life!==u.life||!(u.beam>t)||!visible(u,u))continue
-    for(let j=beamHits-threateningPulses(u,h,t);j<beamHits;j++){
-      const at=pulseAt(u,t,j)
-      if(at>t+horizon+1e-8)break
+    for(const at of beamContacts(g,u,h,groundAt,t+horizon+1e-8)){
       add({at,u,power:shot.power,magic:true,spell:true,slot:2,shot,source:shot})
     }
   }

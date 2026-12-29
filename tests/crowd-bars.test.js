@@ -1,5 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {castTimer,timerHeight} from '../web/charge-timer.js'
+import {attributeRenderer} from '../web/attribute-hud.js'
 import {placeBars} from '../web/health.js'
 import {unitBar,markSmiteBar,placeUnitBars} from '../web/unit-bars.js'
 import {captionShift,fitCombatBars} from '../web/crowd-bars.js'
@@ -16,9 +19,9 @@ function fight(width=740){
   markSmiteBar(camp,{damage:1600})
   camp.above+=16
   camp.left=camp.right=55
-  function draw({bars=[self,ally,archer,enemy],units=[camp],hud=[],strip,watch=player,names='off',offsets,time}={}){
+  function draw({bars=[self,ally,archer,enemy],units=[camp],hud=[],strip,watch=player,names='off',offsets,time,attributes}={}){
     const placed=[]
-    const order=placeBars(bars,player,g.time,placed,names,strip,width,watch,hud)
+    const order=placeBars(bars,player,g.time,placed,names,strip,width,watch,hud,attributes)
     fitCombatBars(order,units,placed,hud,strip,width,340,offsets,time)
     placeUnitBars(units,placed,width,340)
     return placed
@@ -549,6 +552,56 @@ test('a paired row yields to the HUD, hero bodies, control labels and narrow gap
     draw({bars:[self,enemy,other],units:[],hud:mode==='button'?[box]:[]})
     assert.ok(!other.compact?.beside&&!enemy.compact?.beside,mode)
     for(const b of [enemy,other])if(b.compact)assert.ok(!overlaps(b.bounds,self.bounds))
+  }
+})
+
+test('a landing beside the player lifts the full Fury duration track with its ally',()=>{
+  for(const mode of ['stack','protected','clear','blocked','minion']){
+    const {self,ally,draw}=fight()
+    Object.assign(self,{x:370,y:102.67,width:82.22})
+    Object.assign(ally,{x:mode==='clear'?551:427.56,y:96.60,width:82.22})
+    Object.assign(ally.u,{hero:{id:129},fury:64})
+    ally.casting=castTimer(ally.u,60)
+    if(mode==='protected')ally.u.stun=61
+    const hud=[{left:436.51,right:527.19,top:35.11,bottom:mode==='blocked'?85:52.71}]
+    const units=mode==='minion'?[{u:{kind:'minion'},x:390,y:72,left:16,right:16,above:5,below:6}]:[]
+    const {track,fill}=ally.casting
+    draw({bars:[self,ally],hud,units})
+    if(mode==='stack'){
+      assert.equal(ally.compact.k,ally.heroScale)
+      assert.ok(ally.compact.y>=ally.y-44)
+      assert.ok(ally.bounds.top>hud[0].bottom)
+      assert.ok(ally.bounds.bottom<self.bounds.top)
+      assert.ok(ally.compact.y+ally.casting.top+timerHeight*ally.heroScale<=ally.bounds.bottom)
+    }else assert.equal(ally.compact,null,mode)
+    assert.equal(ally.casting.track,track)
+    assert.equal(ally.casting.fill,fill)
+  }
+})
+
+test('a stack beside the player clears the allied dial even beside the signal column',()=>{
+  const data=JSON.parse(readFileSync('web/assets/status-motion.json')).attribute
+  for(const mode of ['stack','blocked','expired','clear']){
+    const {self,ally,draw}=fight(320)
+    Object.assign(self,{x:160,y:206.33,width:69.57})
+    Object.assign(self.u,{hero:{id:169},chastise:1,chastiseUntil:mode==='expired'?60:61})
+    Object.assign(ally,{x:250.43,y:196.33,width:69.57})
+    ally.u.hero={id:123}
+    const signal={left:mode==='blocked'?270:281.61,right:313.61,top:168.36,bottom:200.36}
+    const tower={left:187.93,right:278.61,top:135,bottom:152.6}
+    const hud=mode==='clear'?[tower]:[tower,signal]
+    draw({bars:[self,ally],hud,units:[],attributes:attributeRenderer(data)})
+    assert.equal(self.x,160)
+    assert.equal(self.attribute?.count,mode==='expired'?undefined:1)
+    if(mode==='stack'||mode==='clear'){
+      assert.ok(ally.compact)
+      for(const box of [...hud,self.bounds])assert.ok(!overlaps(ally.bounds,box))
+      assert.equal(ally.bounds.x,ally.x)
+      assert.equal(ally.x,mode==='stack'?248.43:250.43)
+    }else{
+      assert.equal(ally.compact,null)
+      assert.equal(ally.x,250.43)
+    }
   }
 })
 

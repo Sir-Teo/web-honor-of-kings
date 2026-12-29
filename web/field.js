@@ -1446,6 +1446,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           defenseCache.dash=dashDanger(game,player,undefined,flashPoint)
         defenseCache.piercing=piercingDanger(game,player,undefined,flashPoint)
         if(hasFan)defenseCache.fan=fanDanger(game,player)
+        if(fire)defenseCache.beam=beamWarning(game)
         if(hasYu)defenseCache.vault=vaultWarning(game)
         if(game.rockets.length||game.sunArrows.length)defenseCache.shot=shotWarning(game)
         if(game.warnings.length)defenseCache.ground=groundWarning(game,flashPoint)
@@ -1756,7 +1757,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       if(danger){
         drawBeamGuide(danger.caster,true)
         exits.push(danger.exit)
-        labels.push('Beam · '+pulseLabel(danger.count))
+        labels.push(danger.label)
       }
     }
     if(pit?.inside||pit?.entering){

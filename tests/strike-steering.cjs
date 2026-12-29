@@ -1,7 +1,8 @@
 const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
-async function check(browser,width,height){
+async function check(browser,width,height,mode){
+  const smash=mode==='smash'
   const page=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:'reduce'})
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
@@ -10,7 +11,7 @@ async function check(browser,width,height){
     const response=await route.fetch()
     const body=(await response.text()).replace('flat.actors.paint(ctx,models,screen,s,t)',
       '$&;window.drawn=flat.actors.drawn').replace('const soul=!impact&&player.hero.id===123?soulGuide(game,hidden):undefined',
-      '$&;window.guide=soul')
+      '$&;window.guide='+(smash?'mechAim':'soul'))
     await route.fulfill({response,body})
   })
   await page.route('**/game.js',async route=>{
@@ -32,12 +33,18 @@ async function check(browser,width,height){
         g.bot=g.defend=()=>{}
         Object.assign(p,{x:46,y:44,level:4,ranks:[1,1,1],silence:20.4})
         window.foe=Object.assign(g.heroes[5],{x:51,y:48,ranks:[1,1,1],revealed:50,hp:5000,max:5000})
+        if(${smash}){
+          Object.assign(g.settings,{leadAim:true,groupAim:false})
+          Object.assign(foe,{x:49,y:44})
+          p.silence=20.2
+          if(!g.cast(foe,1,{x:0,y:1}))throw Error('Tempest did not start')
+        }
       }`)
     await route.fulfill({response,body})
   })
   await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
   await page.tap('#play')
-  await page.tap('.roster button:has-text("Lu Bu")')
+  await page.tap('.roster button:has-text("'+(smash?'Liu Shan':'Lu Bu')+'")')
   await page.tap('.confirm button')
   await page.waitForFunction(()=>!!window.step)
   await page.evaluate(()=>step())
@@ -51,9 +58,57 @@ async function check(browser,width,height){
     const b=await page.locator(selector).boundingBox()
     return {x:b.x+b.width/2,y:b.y+b.height/2,id}
   }
-  const stick=await center('#stick',1)
-  const north={...stick,y:stick.y-34},south={...stick,y:stick.y+34}
   const press=await center('.spell.s1',2),aim={...press,x:press.x+32}
+  const capture=tag=>process.env.CAPTURE&&page.screenshot({path:'.work/'+mode+'-steer-'+tag+'-'+width+'.png'})
+  if(smash)await checkSmash(page,send,press,aim,capture)
+  else await checkSoul(page,send,press,aim,capture,await center('#stick',1))
+  assert.deepEqual(errors,[])
+  await page.close()
+}
+
+async function checkSmash(page,send,press,aim,capture){
+  async function sample(tag,n=0){
+    const result=await page.evaluate(n=>{
+      step(n)
+      const hit=guide.contacts.get(foe)
+      const button=document.querySelector('.spell.s1')
+      return {hint:guide.hint,face:guide.plan.face,hp:hit?.remaining,label:hit?.label,
+        queued:!!game.input.bufferedSkill,aria:button.getAttribute('aria-description')}
+    },n)
+    assert.ok(result.aria.includes(result.hint),JSON.stringify(result))
+    if(result.label)assert.ok(result.aria.includes(result.label),JSON.stringify(result))
+    await capture(tag)
+    return result
+  }
+  await send('touchStart',press)
+  await send('touchMove',aim)
+  await page.waitForFunction(()=>!document.querySelector('#cancelCast').hidden)
+  const miss=await sample('miss')
+  assert.equal(miss.label,undefined)
+  await send('touchMove',press)
+  const hit=await sample('hit')
+  assert.match(hit.label,/^Stun .* · −[0-9]+ HP$/)
+  assert.ok(hit.face.y>.7)
+  await send('touchEnd')
+  const queued=await sample('queued',3)
+  assert.ok(queued.queued)
+  assert.equal(queued.label,hit.label)
+  assert.deepEqual(queued.face,hit.face)
+  const landed=await page.evaluate(()=>{
+    step(3)
+    const {face}=game.player.claw
+    step(6)
+    step(3)
+    return {face,hp:foe.hp,stunned:foe.stun>game.time}
+  })
+  assert.deepEqual(landed.face,hit.face)
+  assert.equal(landed.hp,hit.hp)
+  assert.ok(landed.stunned)
+  console.log(page.viewportSize(),hit.hint,queued.hint,queued.label,landed)
+}
+
+async function checkSoul(page,send,press,aim,capture,stick){
+  const north={...stick,y:stick.y-34},south={...stick,y:stick.y+34}
   async function sample(tag,n=0){
     const result=await page.evaluate(n=>{
       step(n)
@@ -62,7 +117,7 @@ async function check(browser,width,height){
       return {label,queued,y:origin.y,shield,aria:button.getAttribute('aria-description')}
     },n)
     assert.ok(result.aria.includes(result.label),JSON.stringify(result))
-    if(process.env.CAPTURE)await page.screenshot({path:'.work/soul-steer-'+tag+'-'+width+'.png'})
+    await capture(tag)
     return result
   }
   await send('touchStart',stick)
@@ -93,15 +148,16 @@ async function check(browser,width,height){
   assert.equal(landed.y,hit.y)
   assert.equal(landed.shield,hit.shield)
   assert.ok(landed.loss>0)
-  assert.deepEqual(errors,[])
-  console.log(width,height,miss.label,hit.label,queued.label,landed)
-  await page.close()
+  console.log(page.viewportSize(),miss.label,hit.label,queued.label,landed)
 }
 
 ;(async()=>{
   const browser=await launchChrome({canvas:true})
   try{
-    await check(browser,320,568)
-    await check(browser,844,390)
+    for(const mode of process.argv[3]?[process.argv[3]]:['soul','smash']){
+      assert.ok(mode==='soul'||mode==='smash')
+      await check(browser,320,568,mode)
+      await check(browser,844,390,mode)
+    }
   }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1})

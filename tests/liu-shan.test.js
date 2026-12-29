@@ -579,3 +579,91 @@ test('a short step moves Robo Smash and the next spin pulse without projecting a
     assert.equal(e.hp,plan.contacts.get(e)?.remaining??e.max)
   }
 })
+
+function tempestCrossing(slot,inward,leadAim){
+  const fight=scene(),{g,u,e}=fight
+  g.time=30
+  Object.assign(u,{x:46,y:44,level:4,nextShop:99})
+  Object.assign(g.settings,{leadAim,groupAim:false,portraits:true,autoAttack:false,target:'weak'})
+  const y=slot===1?inward?3:0:inward?5.5:2
+  Object.assign(e,g.makeHero(heroes.find(h=>h.id===193),1,0),
+    {x:49,y:44+y,ranks:[1,1,1],hp:5000,max:5000,nextShop:99,revealed:99})
+  assert.ok(g.cast(e,1,{x:0,y:inward?-1:1}))
+  const guide=(hidden=new Set())=>mechGuide(g,hidden)
+  const hold=(aim,portrait)=>{
+    const {v,target}=g.resolveCast(u,slot,aim,portrait)
+    Object.assign(g.input,{preview:v,shape:shape(u.hero,slot),castTarget:target})
+    return guide()
+  }
+  return {...fight,guide,hold}
+}
+
+test('Robo Smash and Spin sample a visible Tempest after its contact-tick dash step',()=>{
+  for(const slot of [1,2])for(const lead of [false,true])for(const inward of [false,true]){
+    const {g,u,e,guide,hold,frames}=tempestCrossing(slot,inward,lead)
+    const east={x:1,y:0}
+    const before=[e.x,e.y,e.hp,g.seed]
+    const shown=hold(east)
+    assert.equal(shown.contacts.has(e),inward)
+    assert.equal(shown.trails[0].inside,inward)
+    assert.equal(guide(new Set([e])).trails.length,0)
+    assert.deepEqual([e.x,e.y,e.hp,g.seed],before)
+    g.input.preview=null
+    assert.ok(g.cast(u,slot,east))
+    const n=slot===1?9:18
+    frames(n-1)
+    assert.equal(e.hp,e.max)
+    assert.equal(guide().contacts.has(e),inward)
+    frames(1)
+    assert.equal(e.hp,shown.contacts.get(e)?.remaining??e.max)
+    assert.ok(Math.abs(e.y-shown.trails[0].p.y)<1e-7)
+  }
+})
+
+test('a queued Smash keeps the release bearing for portraits, leads visible taps and drops lost locks',()=>{
+  for(const lead of [true,false])for(const mode of ['tap','lock','portrait','drag','lost']){
+    const {g,u,e,hold,guide,frames}=tempestCrossing(1,false,lead)
+    u.silence=30.2
+    const raw=mode==='drag'?{x:1,y:0}:null
+    const portrait=mode==='portrait'?e:null
+    if(mode==='lock'||mode==='lost')assert.ok(g.lockHero(e))
+    const view=hold(raw,portrait)
+    assert.equal(view.contacts.has(e),lead&&!raw&&!portrait)
+    g.input.preview=g.input.castTarget=g.input.shape=null
+    assert.ok(requestSkill(g,1,raw,portrait))
+    const q=g.input.bufferedSkill
+    assert.ok(q)
+    if(mode==='lost'){
+      e.hiddenUntil=32
+      e.revealed=0
+      assert.equal(guide(new Set([e])),undefined)
+      assert.equal(g.input.bufferedSkill,q)
+      continue
+    }
+    frames(3)
+    const queued=guide()
+    assert.deepEqual([queued.plan.face.x,queued.plan.face.y],[view.plan.face.x,view.plan.face.y])
+    assert.equal(queued.contacts.has(e),view.contacts.has(e))
+    frames(3)
+    assert.deepEqual([u.claw.face.x,u.claw.face.y],[view.plan.face.x,view.plan.face.y])
+    frames(9)
+    assert.equal(e.hp,view.contacts.get(e)?.remaining??e.max)
+  }
+})
+
+test('Smash Lead acquires an incoming dash at contact only if the ordinary tap search is empty',()=>{
+  for(const leadAim of [false,true])for(const soldier of [true,false]){
+    const {g,u,e,frames}=scene()
+    Object.assign(g.settings,{leadAim,groupAim:false,target:'weak',autoAttack:false})
+    Object.assign(u,{x:46,y:44,face:{x:-1,y:0}})
+    Object.assign(e,g.makeHero(heroes.find(h=>h.id===193),1,0),
+      {x:49,y:48.5,ranks:[1,1,1],hp:5000,max:5000,revealed:99})
+    const other=soldier?g.add(1,'minion',{x:43,y:44},5000,0,0):null
+    assert.ok(g.cast(e,1,{x:0,y:-1}))
+    const {target}=g.resolveCast(u,1)
+    assert.equal(target,soldier?other:leadAim?e:null)
+    assert.ok(g.cast(u,1))
+    frames(9)
+    assert.equal(e.hp<e.max,leadAim&&!soldier)
+  }
+})

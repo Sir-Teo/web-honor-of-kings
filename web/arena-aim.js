@@ -49,7 +49,7 @@ export function arenaGuide(g,hidden,blink){
   const inside=p=>dist(point,p)<=arenaRadius+1e-8
   for(const e of g.heroes){
     if(e.team===u.team||e.retired||!targetable(e,t)||hidden.has(e)||e.invulnerable>at)continue
-    const position=time=>e.nimbus?strikePoint(g,e,time):walk?walk(e,time):e
+    const position=time=>e.nimbus||e.tempestDash?strikePoint(g,e,time):walk?walk(e,time):e
     const guard=e.teleportGuards||g.practice?.guard.has(e)
     const rimAt=arena?.rimAt?.(e,position,at)
     const rim=rimAt!=null&&{u,slot:2,spell:true,at:rimAt,power:guard?0:arena.rimDamage,pure:u.enchant>rimAt}

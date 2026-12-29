@@ -2,6 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
+import {flashThreat} from '../web/flash-danger.js'
+import {flashLanding} from '../web/common.js'
+import {rideNimbus} from '../web/wukong.js'
 import {beamGap,pulsesLeft} from '../web/beam.js'
 import {evadeBeam} from '../web/bot-beam.js'
 import {beamExit,beamWarning} from '../web/beam-danger.js'
@@ -227,4 +230,102 @@ test('a bot saves Flash on the last pulse unless the impact would finish it',()=
     step()
     assert.ok(u.hp>0)
   }
+})
+
+function crossingBeam(id,side){
+  const g=new Match(hero(id),{autoAttack:false,arcana:{}},null,heroes,null,'Standard',null,hero(142))
+  const [u,a]=g.heroes
+  g.bot=g.defend=()=>{}
+  g.wave=Infinity
+  Object.assign(a,{x:43,y:50,revealed:30,nextShop:Infinity,ranks:[1,1,1]})
+  Object.assign(u,{x:51,y:50+side,hp:14000,max:14000,ranks:[1,1,1],nextShop:Infinity})
+  assert.ok(g.cast(a,2,{x:1,y:0}))
+  a.beamShot.fixed=true
+  const step=(n=1)=>{while(n-->0)g.tick(1/30)}
+  const hits=()=>incomingHits(g,u)?.filter(hit=>hit.source===a.beamShot).map(hit=>Math.round(hit.at*30))??[]
+  return {g,u,a,step,hits}
+}
+
+test('the warning counts only beam pulses that cross the committed route, including a re-entry',()=>{
+  const pulses=[9,17,24,32,39,47,54,62,69,77,84,92]
+  for(const [id,kind,side,age,expected] of [
+    [193,'dash',2,0,[9]],[193,'dash',0,0,[]],[193,'turn',0,6,[9,47,54]],
+    [193,'follow',3.5,0,pulses],[193,'sprint',3.5,0,[17,24]],[167,'walk',2,0,[9,17]],
+    [167,'staff',3.5,0,pulses],[166,'charge',3.5,0,pulses],[537,'dash',3.5,0,pulses],
+    [123,'leap',3.5,0,pulses.slice(5)],[167,'fly',3.5,0,pulses.slice(2)],[167,'cancel',3.5,0,[]]
+  ]){
+    const {g,u,a,step,hits}=crossingBeam(id,side)
+    step(age)
+    const dir={x:0,y:side?-1:1,distance:4}
+    if(kind==='walk'||kind==='sprint'){
+      if(kind==='sprint')u.sprintUntil=5
+      g.input.move=dir
+    }else if(kind==='staff'||kind==='charge'){
+      const target=g.add(a.team,'minion',{x:u.x,y:u.y-4},5000,1,1)
+      if(kind==='staff')u.empowered=g.time+4
+      else u.charge=g.time+4
+      g.attack(u,target)
+    }else if(kind==='follow'){
+      u.empowered=g.time+4
+      g.attack(u,null,dir)
+    }else if(kind==='fly'||kind==='cancel'){
+      u.spawn={x:51,y:22}
+      u.recall=g.time+6
+      assert.ok(rideNimbus(u,g.time))
+      if(kind==='cancel')g.input.move={x:0,y:1}
+    }else{
+      assert.ok(g.cast(u,id===193?1:id===123?2:0,dir))
+      if(kind==='turn')g.input.move={x:0,y:-1}
+    }
+    const state=()=>[g.time,g.seed,u.x,u.y,u.hp,u.shield,u.recall,u.nimbus?.safe.x,u.nimbus?.safe.y,
+      a.face.x,a.face.y,g.queue.length]
+    const before=state()
+    const warning=beamWarning(g),forecast=incomingFire(g,u)
+    assert.deepEqual(hits(),expected.filter(n=>n<=age+27),kind)
+    assert.equal(warning?.count??0,expected.length,kind)
+    if(warning){
+      assert.equal(warning.first,expected[0]/30)
+      assert.equal(warning.last,expected.at(-1)/30)
+      assert.equal(warning.entering,!!side)
+      assert.ok(!warning.exit)
+      if(kind==='walk')assert.equal(warning.label,'Beam · Entering · 0.3s')
+    }
+    assert.deepEqual(state(),before)
+    const actual=[],hurt=g.hurt
+    g.hurt=function(source,target,...args){
+      if(source===a&&target===u)actual.push(Math.round(g.time*30))
+      return hurt.call(this,source,target,...args)
+    }
+    step(27)
+    assert.ok(Math.abs(forecast.hpLoss-u.taken)<1e-6,kind)
+    step(94-age-27)
+    assert.deepEqual(actual,expected,kind)
+  }
+})
+
+test('the final queued pulse can beat a channel interruption, but later pulses cannot',()=>{
+  for(const age of [7,8]){
+    const {g,u,a,step,hits}=crossingBeam(167,0)
+    step(age)
+    a.shield=a.indomitable=0
+    a.silence=3
+    assert.deepEqual(hits(),age===8?[9]:[])
+    assert.equal(beamWarning(g)?.count??0,age===8?1:0)
+    step(20)
+    assert.equal(u.burning||0,age===8?1:0)
+    assert.ok(!a.beam)
+  }
+})
+
+test('a fixed Flash landing can avoid the approaching beam even when the held stick crosses it',()=>{
+  const {g,u,step}=crossingBeam(167,2)
+  u.common='flash'
+  g.input.move={x:0,y:-1}
+  const dir={x:0,y:1},point=flashLanding(u,dir)
+  const cue=flashThreat(g,point)
+  assert.equal(cue.label,'Clears beam')
+  assert.equal(cue.at,.3)
+  assert.ok(g.useCommon(u,dir))
+  step(9)
+  assert.equal(u.taken,0)
 })

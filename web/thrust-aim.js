@@ -41,10 +41,11 @@ function thrustPlan(g,blink){
     const wait=(delay?.ticks??0)/tickRate
     if(q&&q.until<advanceTime(t,wait)-1e-8)return
     const frame=thrustFrame(g,wait)
-    const aim=q?queuedHeading(g,q,frame.releaseOrigin):{dir:i.preview,target:i.castTarget}
+    const aim=q?queuedHeading(g,q,frame.releaseOrigin,frame.releasePoint):{dir:i.preview,target:i.castTarget}
     if(!aim)return
-    if(q&&aim.target?.hero&&!q.portrait&&(g.settings.leadAim||g.settings.groupAim))
-      aim.dir=tapThrust(g,aim.target,aim.dir,q.lock?.target===aim.target,frame)??aim.dir
+    const locked=q?.lock?.target===aim.target
+    if(q&&aim.target?.hero&&!q.portrait&&(g.settings.leadAim||g.settings.groupAim&&!locked))
+      aim.dir=tapThrust(g,aim.target,aim.dir,locked,frame)??aim.dir
     const power=slashDamage(u.ranks[0]-1,u.bonus?.attack||0)
     return {spec,slot:0,frame,held,queued:!!q,power,...aim}
   }

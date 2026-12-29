@@ -15,7 +15,7 @@ import {inSight} from './vision.js'
 import {impactCountdown,impactTime} from './match-clock.js'
 import {fanRisk} from './fan-danger.js'
 import {fanPath} from './fan-contacts.js'
-import {beamHits,beamGap,pulsesLeft,pulseAt} from './beam.js'
+import {beamContacts} from './beam-forecast.js'
 import {whirlContacts} from './whirl-contacts.js'
 import {spinFrames,spinPower,visibleSpin,exposedToSpin,physicalSpinFrames,spinExposure} from './spin-contacts.js'
 import {barrageFlight,barrageHits} from './barrage-contacts.js'
@@ -92,10 +92,8 @@ function movingSpells(g,h,point,consider){
       compare('fan','In fan path',first(),first(point))
     }
     if(u.beam>t&&!g.concealed(u,h.team)&&inSight(g,u,h.team,h)){
-      const times=[]
-      for(let i=beamHits-pulsesLeft(u,t);i<beamHits;i++)times.push(pulseAt(u,t,i))
-      const {first}=barrageHits(h,times)
-      compare('beam','In beam',beamGap(u,h)<=0?first:null,beamGap(u,point)<=0?first:null)
+      const first=route=>barrageHits(h,beamContacts(g,u,h,route)).first
+      compare('beam','In beam',first(),first(()=>point))
     }
     if((u.whirls||u.warrior)&&visibleSpin(g,u,h)){
       if(u.whirls){
