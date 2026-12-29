@@ -1,5 +1,5 @@
 import {healingItems} from './item-healing.js'
-import {healingForecast} from './recovery.js'
+import {barHealing,healingForecast} from './recovery.js'
 import {catchUpPercent,withCatchUp} from './experience.js'
 import {attributeState} from './attribute-hud.js'
 import {protectionFrame,status,threatIcon} from './health.js'
@@ -69,7 +69,7 @@ export function watchBar(g,u,cache,channel,sight,healing){
   // Preserve the forecast at the live fractional HP and gear tier.
   // Never serialize a queued function or its collector into the replay.
   if(healing||u.healPlans?.length||healingItems(u,t)||u.flux?.until>t||cache.pending!=null){
-    const pending=healing?.hp??healingForecast(u,t)?.hp??null
+    const pending=barHealing(healing??healingForecast(u,t))??null
     if(pending!==cache.pending){
       channel(record,'replayPending',pending,t)
       cache.pending=pending

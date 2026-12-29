@@ -1,5 +1,6 @@
 const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
+const skillGesture=require('./skill-gesture.cjs')
 
 async function run(){
   const webgl=process.env.WEBGL==='1'
@@ -76,8 +77,49 @@ async function run(){
       await p.evaluate(()=>step(27))
       await check('Tower shot incoming')
       assert.ok(await p.evaluate(()=>g.player.hp===300&&tower.focus===g.player&&tower.chain===1))
+      // Let the sweep finish, then put a new tower shot on the exact
+      // conversion tick. The default loadout adds 450 bonus HP.
+      const cast=await p.evaluate(()=>{
+        const u=g.player,e=g.heroes[5]
+        g.shots.length=0
+        tower.stun=g.time+10
+        step(24)
+        Object.assign(u,{x:tower.x-6,y:tower.y,hp:150})
+        Object.assign(e,{x:u.x-3,y:u.y})
+        Object.assign(tower,{focus:null,next:0,busy:0,chain:0,stun:g.time+.3})
+        const ok=g.cast(u,1,{x:-1,y:0})
+        Object.assign(e,e.spawn)
+        step(9)
+        return {ok,shield:u.shield}
+      })
+      assert.deepEqual(cast,{ok:true,shield:381.5})
+      await check('Lethal')
+      await p.waitForFunction(()=>document.querySelector('#buffs').textContent.includes('382 shield'))
+      await capture('soul')
+      const tile=p.locator('#buffs [data-effect=soulUntil]')
+      const hold=touch&&await skillGesture(p,tile,true)
+      if(touch)await hold.down()
+      else await tile.hover()
+      const detail=p.locator('#effectInfo[data-effect=soulUntil]')
+      await detail.waitFor({state:'visible'})
+      assert.match(await detail.innerText(),/Next conversion spends 95 shield for 48 HP/)
+      assert.ok(await detail.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1))
+      await capture('soul-detail')
+      if(touch)await hold.up()
+      else await p.mouse.move(width/2,height/2)
+      await press('#pause')
+      await press('.pauseMenu nav button:nth-child(2)')
+      const soul=await stats.evaluate(el=>Object.fromEntries([...el.querySelectorAll('dt')].map(dt=>[dt.textContent,dt.nextElementSibling.textContent])))
+      assert.equal(soul['First shot'],'Lethal · 0 HP left')
+      assert.equal(soul['Next conversion'],'Up to 48 HP in 0.7s')
+      assert.equal(soul['Souleater ×4'],'130 HP if untouched')
+      assert.ok(await stats.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+      await capture('soul-stats')
+      await press('#resume')
+      await p.evaluate(()=>step(21))
+      assert.equal(await p.evaluate(()=>g.player.hp),0)
       assert.deepEqual(errors,[])
-      console.log(width,height,'takeoff, dodge, stats, camera and landing lock passed')
+      console.log(width,height,'takeoff, dodge, stats, camera, landing lock and Souleater passed')
       await p.close()
     }
   }finally{await browser.close()}

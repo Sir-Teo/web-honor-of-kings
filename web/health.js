@@ -7,7 +7,7 @@ import {unitParts} from './assets/unit-bars.js'
 import {plateThresholds} from './structures.js'
 import {channelDuration,portalProgress} from './portal.js'
 import {visibleLoss} from './health-loss.js'
-import {healingForecast,teamHealing} from './recovery.js'
+import {barHealing,healingForecast,teamHealing} from './recovery.js'
 import {maxLevel,xpNeeded} from './skill-order.js'
 import {timerPainter,timerHeight,timerHalfWidth} from './charge-timer.js'
 import {recallProgress} from './recall.js'
@@ -68,7 +68,7 @@ export function protectionFrame(u,t){
 export function healthSegments(u,t,ally=true,forecast){
   const general=u.hp?shieldTotal(u,t):0,veil=u.hp&&u.veil||0
   const current=u.hp+general+veil,total=Math.max(u.max,current)
-  const pending=ally&&u.hp?u.replayPending??forecast?.hp??healingForecast(u,t)?.hp??0:0
+  const pending=ally&&u.hp?u.replayPending??barHealing(forecast??healingForecast(u,t))??0:0
   return {general,veil,current,total,pending,preview:Math.min(total-current,pending)}
 }
 

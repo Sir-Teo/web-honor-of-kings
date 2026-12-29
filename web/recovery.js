@@ -1,8 +1,11 @@
+import {active,planRecovery} from './heal-plans.js'
+import {soulConversion} from './lu-bu.js'
+export {planRecovery}
 import {tuneInterval} from './song-timing.js'
 import {recoveryRate,restore} from './kits.js'
 import {linkGrant} from './starburst.js'
 import {lowestHealth,pulseOrder,teamEvents} from './song-flow.js'
-import {advanceTime,healingOrder,impactTime,tickRate} from './match-clock.js'
+import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {spiritTick} from './lian-po.js'
 import {nextRegenAt,regenerate,regenCount} from './regeneration.js'
 import {insideFountain,springRecovery} from './fountain.js'
@@ -13,23 +16,9 @@ import {fluxHealing} from './sun-bin.js'
 
 export const recoveryDuration=5
 const count=recoveryDuration
-const active=(u,plan,t)=>u.hp&&u.life===plan.life&&u[plan.key]===plan.until&&plan.until>t&&plan.left
 export const hymnHeal=u=>250+20*(u.level-1)+.5*(u.magic||0)
 const hpPulse=(u,plan)=>plan.key==='hymn'?hymnHeal(u):plan.health??u.max*.03
 const mpPulse=(u,plan)=>plan.mana??u.maxMana*.03
-
-// Register in queue order. At the HP cap, the first pulse due on a
-// shared tick gets credit before the next one spends the remaining space.
-export function planRecovery(g,u,key,plan){
-  const start=g.time
-  const plans=u.healPlans??=[]
-  for(let i=plans.length-1;i>=0;i--){
-    if(plans[i].key===key||!active(u,plans[i],start))plans.splice(i,1)
-  }
-  Object.assign(plan,{key,order:healingOrder(g),life:u.life,until:u[key]})
-  plans.push(plan)
-  return plan
-}
 
 // Dew snapshots the collector's stats. Recovery uses the recipient's
 // current maximum at each pulse. Both have independent interruption keys.
@@ -71,6 +60,7 @@ function patient(u,t,events,extra,external=false){
   function add(plan){
     const row={key:plan.key,left:plan.left,hp:0,mana:0,next:plan.next}
     a.rows.push(row)
+    if(plan.key==='soulUntil')a.soul=[u.shield,u.shieldUntil]
     for(let i=0;i<plan.left;i++){
       // A new Recovery waits for the queue, even if its nominal time
       // is now. A prospective Dew pickup applies its first grant now.
@@ -173,6 +163,21 @@ function personal({a,at,plan,row}){
     a.flux=projectHeal(a,fluxHealing(a.timeFlux)*recoveryRate(u,at,a.hp))
     return
   }
+  // Souleater trades a quarter of the remaining shield even at full HP.
+  // During hit projection this is the same private layer damage spends.
+  if(plan.key==='soulUntil'){
+    if(!a.soul[0]||a.soul[1]!==plan.until||at>=plan.until)return
+    const {cost,heal}=soulConversion({shield:a.soul[0]})
+    a.soul[0]-=cost
+    const prior=row.hp
+    grant(a,row,at,heal,0)
+    if(row.first==null){
+      row.first=row.hp-prior
+      row.cost=cost
+      row.at=at
+    }
+    return
+  }
   if(plan.key==='recoverUntil'&&a.hit||plan.key==='dewUntil'&&a.lostHP)return
   grant(a,row,at,hpPulse(u,plan),mpPulse(u,plan))
 }
@@ -261,7 +266,7 @@ export function nextRegeneration(g){
 // A damage projection owns its victim's HP, regeneration and passive.
 // Reinsert that HP before every scheduled pulse so later damage can
 // change the recipient of both the next heal and its defense buff.
-export function incomingHealing(g,h,viewer,until){
+export function incomingHealing(g,h,viewer,until,shield){
   let events=teamEvents(g,h.team,viewer,until)
   if(!events?.some(e=>e.targets.includes(h))){
     // Personal pulses also run without a nearby team cast. Hymn's
@@ -274,6 +279,7 @@ export function incomingHealing(g,h,viewer,until){
   }
   const queue=teamQueue(g,events,{focus:h})
   const a=queue.members.get(h)
+  if(a.soul&&shield)a.soul=shield
   return {
     get next(){return queue.next},
     get order(){return queue.order},
@@ -339,6 +345,14 @@ function individual(u,t,extra){
   const a=patient(u,t,events,extra)
   for(const e of events.sort(pulseOrder))personal(e)
   return result(a)
+}
+
+// A conversion restores real HP but costs more of the shield already
+// drawn on the bar. Never add it a second time beyond that shield.
+export function barHealing(forecast){
+  if(!forecast)return
+  const soul=forecast.rows?.find(row=>row.key==='soulUntil')
+  return soul?Math.max(0,forecast.hp-soul.hp):forecast.hp
 }
 
 export function pulseEstimate(row){

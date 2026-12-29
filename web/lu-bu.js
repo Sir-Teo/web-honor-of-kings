@@ -3,7 +3,8 @@ import {luBuActions} from './assets/lu-bu-actions.js'
 import {actorFrames} from './assets/actor-frames.js'
 import {markLaunch} from './control.js'
 import {controlDuration} from './boots.js'
-import {impactTime} from './match-clock.js'
+import {planRecovery} from './heal-plans.js'
+import {advanceTime,impactTime} from './match-clock.js'
 import {open} from './nav.js'
 
 export const slashDamage=(rank,bonus)=>600+120*rank+2*bonus
@@ -168,12 +169,14 @@ export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,colo
     u.soulSize=u.shield
     const expiry=u.shieldUntil
     u.soulUntil=expiry
-    u.soulNext=t+1
-    for(let j=1;j<soulDuration;j++)g.later(u,j,()=>{
-      if(u.soulUntil!==expiry||!soulActive(u,g.time))return
+    u.soulNext=advanceTime(t,1)
+    const plan=planRecovery(g,u,'soulUntil',{next:u.soulNext,left:soulDuration-1,mana:0})
+    for(let j=1;j<soulDuration;j++)g.later(u,advanceTime(t,j)-t,()=>{
+      if(u.soulUntil!==expiry||!soulActive(u,g.time)||!u.healPlans.includes(plan))return
       const {cost,heal}=soulConversion(u)
       u.shield-=cost
-      u.soulNext=j+1<soulDuration?t+j+1:null
+      plan.left--
+      u.soulNext=plan.next=plan.left?advanceTime(t,j+1):null
       restore(g,u,heal)
     })
     return

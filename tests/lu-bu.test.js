@@ -2,6 +2,10 @@ import {castAreas} from '../web/ground-aim.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
+import {healingForecast,startRecovery} from '../web/recovery.js'
+import {healthSegments} from '../web/health.js'
+import {statusList} from '../web/status-list.js'
+import {projectIncoming} from '../web/team-aid.js'
 import {heroes} from '../web/heroes.js'
 import {readFileSync} from 'node:fs'
 import {Vector3} from '../web/lib/three.module.min.js'
@@ -465,4 +469,54 @@ test('a displaced sweep updates on turns and yields to other gestures or defeat'
   assert.ok(Math.abs(p.x-second.point.x)<1e-7)
   g.hurt(e,p,1e6,false,true)
   assert.equal(castAreas(g),undefined)
+})
+
+test('Souleater forecasts use the shield left by each hit and convert before a same-tick hit',()=>{
+  for(const full of [true,false])for(const first of [0,130,770]){
+    const {g,p,e,tick}=setup()
+    p.hp=full?p.max:1000
+    p.wounded=2
+    assert.ok(g.cast(p,1,east))
+    const hits=[{at:.5,u:e,power:first,pure:true},{at:1,u:e,power:100,pure:true},
+      {at:2,u:e,power:500,pure:true}]
+    const state=()=>[p.hp,p.shield,p.soulNext,g.healingOrder,g.queue.length,structuredClone(p.healPlans)]
+    const before=state(),forecast=projectIncoming(g,p,hits)
+    const plan=healingForecast(p,0,g)
+    assert.equal(plan.rows[0].left,4)
+    assert.equal(plan.rows[0].first,full?0:770/16)
+    assert.equal(plan.rows[0].cost,770/4)
+    const status=statusList(g).find(s=>s.key==='soulUntil')
+    assert.deepEqual(status.label,['770 shield',full?'−193 shield in 1.0s':'+48 HP in 1.0s'])
+    assert.equal(healthSegments(p,0,true,plan).pending,0)
+    assert.deepEqual(state(),before)
+    for(const [i,hit] of hits.entries()){
+      tick(Math.round((hit.at-g.time)*30))
+      g.hurt(e,p,hit.power,false,true)
+      assert.equal(p.hp,forecast[i].hp)
+    }
+  }
+})
+
+test('Souleater keeps Recovery separate, expires without a fifth pulse and ignores a replacement shield',()=>{
+  const {g,p,tick}=setup()
+  p.hp=100
+  assert.ok(g.cast(p,1,east))
+  startRecovery(g,p,'recoverUntil')
+  const plan=healingForecast(p,0,g)
+  const other=plan.rows.find(r=>r.key==='recoverUntil')
+  assert.ok(plan.hp>other.hp)
+  assert.ok(Math.abs(healthSegments(p,0).pending-other.hp)<1e-8)
+  tick(120)
+  assert.ok(Math.abs(p.hp-100-plan.hp)<1e-8)
+  assert.equal(p.soulNext,null)
+  assert.equal(healingForecast(p,g.time,g),undefined)
+  assert.equal(statusList(g).find(s=>s.key==='soulUntil').label[1],'Expires in 1.0s')
+  tick(30)
+  assert.ok(!statusList(g).some(s=>s.key==='soulUntil'))
+  const otherScene=setup()
+  otherScene.p.hp=300
+  assert.ok(otherScene.g.cast(otherScene.p,1,east))
+  otherScene.p.shieldUntil=10
+  assert.equal(healingForecast(otherScene.p,0,otherScene.g),undefined)
+  assert.ok(!statusList(otherScene.g).some(s=>s.key==='soulUntil'))
 })

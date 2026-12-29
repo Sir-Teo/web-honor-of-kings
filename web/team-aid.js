@@ -339,7 +339,8 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer,fluxAt}=
   hits.sort((a,b)=>a.at-b.at)
   const until=hits.at(-1)?.at
   viewer??=events&&g.player&&hits.some(hit=>hit.u===g.player)?g.player.team:h.team
-  const healing=until>t&&incomingHealing(g,h,viewer,until)
+  const shield=[h.shield,h.hero.id===117?Infinity:h.shieldUntil]
+  const healing=until>t&&incomingHealing(g,h,viewer,until,shield)
   const hymn=h.hero.id===184&&{ready:h.hymnReady||0,next:Infinity,...pendingHymn(h,t)}
   const items=projectedItems(h,t,hits)
   const heal=(h.hero.id===105||events||items||hymn||healing)&&passiveHeals(h,t,blood&&convert,!!events,hymn,healing,items)
@@ -350,8 +351,7 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer,fluxAt}=
   let refill=h.refreshStorm?impactTime(t,h.refreshStorm-t):Infinity
   const layers=[
     storm,rescue??[h.rescue,h.rescueUntil],light,
-    fury,iceBarrier,mana,
-    [h.shield,h.hero.id===117?Infinity:h.shieldUntil]
+    fury,iceBarrier,mana,shield
   ]
   // Passive shields refresh after projectile impacts on each tick.
   // An earlier hit restarts Zhaojun's out-of-combat timer.

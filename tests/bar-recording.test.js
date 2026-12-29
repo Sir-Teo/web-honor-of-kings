@@ -260,3 +260,24 @@ test('personal Smite never invents a replay marker outside the original team sig
     assert.deepEqual(monsterSmite(game,game.camps[0]),lethal==null?null:{ally:false,damage:1500,lethal})
   }
 })
+
+test('Souleater keeps the live shield without duplicating future conversions in replay recovery',()=>{
+  const g=recording(123),p=g.player
+  p.hp=800
+  assert.ok(g.cast(p,1,{x:1,y:0}))
+  const samples=[]
+  for(const n of [6,30,30,30,30,30]){
+    tick(g,n)
+    const {general,pending}=healthSegments(p,g.time)
+    assert.equal(pending,0)
+    samples.push([g.time,general])
+  }
+  assert.ok(samples[0][1]>samples[1][1]&&samples.at(-1)[1]===0)
+  const {game,seek}=replay(g)
+  for(const [time,shield] of samples.reverse()){
+    seek(time,0)
+    const {general,pending}=healthSegments(game.player,time)
+    assert.equal(general,shield)
+    assert.equal(pending,0)
+  }
+})

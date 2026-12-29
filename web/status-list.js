@@ -37,7 +37,7 @@ import {spinSpeed} from './wuyan.js'
 import {barrageReady} from './luban.js'
 import {airBomb,scansLeft} from './projectiles.js'
 import {heavyReady,spiritReduction,spiritSpeed} from './lian-po.js'
-import {arenaDefense,leapPhase} from './lu-bu.js'
+import {arenaDefense,leapPhase,soulActive} from './lu-bu.js'
 import {frostPenalty,shieldStatus} from './zhaojun.js'
 import {stacks as bowStacks} from './hou-yi.js'
 import {chargeLevel,spearForms,spearCount} from './ying.js'
@@ -483,6 +483,19 @@ export function statusList(g,{movement='Steer',castLock,queueSlot}={}){
       list.push({...skill(id,1),key:'chargeLevel',end:p.chargingAt+chase.hold,
         label:['Charge '+value,'Auto in '+timer],timer:value==='100%'?timer:value})
     }
+  }
+  if(id===123&&p.hp&&soulActive(p,t)){
+    const row=(pendingHealing??=healingForecast(p,t,g))?.rows.find(r=>r.key==='soulUntil')
+    const end=row?.at??p.soulUntil,timer=impactCountdown(end,t)
+    const label=[Math.ceil(p.shield)+' shield']
+    let detail='Shield expires in '+tenthsLeft(p.soulUntil,t)+'s.'
+    if(row){
+      const hp=Math.round(row.first),cost=Math.round(row.cost)
+      label.push((hp?'+'+hp+' HP':'−'+cost+' shield')+' in '+timer)
+      detail+=' Next conversion spends '+cost+' shield for '+hp+' HP. '+Math.round(row.hp)+
+        ' HP expected over '+row.left+(row.left===1?' conversion.':' conversions.')+' Damage can reduce the amount.'
+    }else label.push('Expires in '+timer)
+    list.push({...skill(id,1),key:'soulUntil',label,end,timer,detail})
   }
   const phase=leapPhase(p,t)
   if(phase){

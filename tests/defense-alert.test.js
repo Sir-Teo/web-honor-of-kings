@@ -610,3 +610,24 @@ test('a landing starts a fresh tower chain at the destination unless a minion ta
     if(mode==='inside')assert.equal(d.attackAt,risk.at)
   }
 })
+
+test('Souleater pays for its conversion before tower damage on the same tick',()=>{
+  for(const delay of [8,9,10]){
+    const {g,u,d,step}=scene(heroes.find(h=>h.id===123)),e=g.heroes[5]
+    g.shots.length=0
+    Object.assign(d,{focus:null,next:0,busy:0,chain:0,stun:g.time+delay/30})
+    Object.assign(u,{hp:180,ranks:[1,1,1]})
+    Object.assign(e,{x:u.x-3,y:u.y})
+    assert.ok(g.cast(u,1,{x:-1,y:0}))
+    Object.assign(e,e.spawn)
+    step(delay)
+    const {impact,at}=defenseAlert(g)
+    assert.equal(u.shield,350)
+    assert.equal(impact.remaining,delay<9?18:0)
+    assert.equal(impact.lethal,delay>=9)
+    if(delay===9)assert.equal(at,u.soulNext)
+    step(21)
+    assert.equal(g.time,at)
+    assert.equal(u.hp,impact.remaining)
+  }
+})

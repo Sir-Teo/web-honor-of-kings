@@ -143,14 +143,21 @@ function stats(g){
     list.push([name,nextShotLabel(d)+' · '+impactCountdown(due,g.time)])
     list.push(['Before reductions',nextShotPower(d,g.time)])
   }
+  if(p.hp&&soulActive(p,g.time)){
+    list.push(['Souleater',Math.ceil(p.shield)+' shield · '+(p.soulUntil-g.time).toFixed(1)+'s'])
+    if(p.soulNext!=null){
+      const heal=Math.round(soulConversion(p).heal*recoveryRate(p,p.soulNext))
+      list.push(['Next conversion','Up to '+heal+' HP in '+(p.soulNext-g.time).toFixed(1)+'s'])
+    }
+  }
   if(p.bomb?.until>g.time)list.push(['Time Bomb',Math.round(p.bomb.damage)+' before defenses in '+impactCountdown(p.bomb.until,g.time)])
   if(p.flux?.until>g.time&&p.flux.speed)list.push(['Time Flux speed','+'+p.flux.speed+' for '+tenthsLeft(p.flux.until,g.time)+'s'])
   if(p.traceUntil>g.time)list.push(['Traceless healing',Math.round(forecast?.trace||0)+' HP expected'])
   if(forecast?.flux)list.push(['Time Flux healing',Math.round(forecast.flux)+' HP expected'])
   for(const row of forecast?.rows??[]){
     const name={recoverUntil:'Recovery',dewUntil:'Healing Dew',sharedDewUntil:'Shared Dew',
-      hymn:"Can't Touch This",song:'Hymn on you',tune:'Tune on you',starburst:'Starburst'}[row.key]
-    list.push([name+' ×'+row.left,pulseEstimate(row)+' expected'])
+      soulUntil:'Souleater',hymn:"Can't Touch This",song:'Hymn on you',tune:'Tune on you',starburst:'Starburst'}[row.key]
+    list.push([name+' ×'+row.left,pulseEstimate(row)+(row.key==='soulUntil'?' if untouched':' expected')])
   }
   const tether=linkPartner(g,p)
   if(tether){
@@ -197,13 +204,6 @@ function stats(g){
   if(phase)list.push(['Leap',phase.state+' · '+phase.label+' in '+phase.timer])
   if(ring)list.push(['Tremble, Mortals','+'+ring+' defenses'])
   if(p.hero.id===123&&p.enchant>g.time)list.push(['Enchanted halberd','True damage · '+Math.ceil(p.enchant-g.time)+'s'])
-  if(p.hp&&soulActive(p,g.time)){
-    list.push(['Souleater',Math.ceil(p.shield)+' shield · '+(p.soulUntil-g.time).toFixed(1)+'s'])
-    if(p.soulNext!=null){
-      const heal=Math.round(soulConversion(p).heal*recoveryRate(p,g.time))
-      list.push(['Next conversion','Up to '+heal+' HP in '+(p.soulNext-g.time).toFixed(1)+'s'])
-    }
-  }
   if(p.hero.id===184)list.push(...songStats(p,g.time))
   if(p.wardEnd>g.time&&!(p.tuneEnd>g.time&&p.recipient===p))list.push(['Tune of Tranquility','+'+display(p.ward)+' defenses'])
   if(p.hero.id===152&&p.hp){
