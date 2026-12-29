@@ -46,7 +46,12 @@ test('each hero has a matched square portrait and keeps any loading card separat
     assert.equal(art(h),original)
     assert.equal(cardArt(h),'./assets/card-'+id+'.png')
     assert.deepEqual(size(cardArt(h)),[180,280])
-    assert.ok(sources['card-'+id+'.png'])
+    const data=sources['card-'+id+'.png']
+    assert.equal(data.reference,'hero-card/'+id)
+    assert.equal(data.texture,String(id))
+    const source=sources[data.reference]
+    assert.match(source?.key,/^[0-9a-f]{16}$/)
+    assert.match(source?.sha256,/^[0-9a-f]{64}$/)
     assert.ok(!setCard(h.id,id+10000))
     assert.ok(setCard(h.id,0))
     assert.equal(cardArt(h),classic)
