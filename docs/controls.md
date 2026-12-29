@@ -123,6 +123,8 @@ Hold **Starburn (R)** to see the four-stab area outlined in gold at the landing 
 
 The countdown switches from **Launch** to **Stab** to **Return** as the skill unfolds. The damage label counts only hits still to come. An early **Spin** cancels the rest. Queue Starburn during Cloudchaser to preview it from the dash landing. With **Lead moving targets** on, the estimate accounts for the slow wearing off while the target is in the air.
 
+Hold **Spin** or **Sweep** to see the opening damage. The label counts burns that land during the opening strike. Enemies can walk out of the fire afterward. When you queue Sweep on the way back, the guide aims from Ying’s landing and checks whether the return will stop a dashing target.
+
 For a custom setup, open **Settings → Skills → Skill settings for** and pick a hero. Choose **On keypress**, **On release**, **On click** or **Use global** separately for each ability and common skill. Save changes in the lobby. Pause menu changes apply immediately.
 
 Hold **Ctrl** with the mouse over the battlefield to preview basic attack range and the first target an attack-move would engage now. The preview follows temporary range bonuses and visibility changes, keeps your lock and does not issue an order. Release Ctrl to dismiss it.
@@ -615,7 +617,7 @@ Once Xiao Qiao releases **Blossoming Fan** or **Honeysweet Breeze**, the white b
 
 The helmet checks each minion’s own timer for Arthur’s **Whirling Strike** and the seal left by **Might of Excalibur**. His shields follow him, while the seal stays where he landed. A hit from the shields on the same tick as your arrow can take the minion first. The helmet also checks sword swings and **Valiant Charge**. You can still aim at a specific minion to keep it selected.
 
-When an allied Wukong dashes, the helmet checks which visible unit will intercept **Furious Advance**. A soldier can move into the path or die before Wukong reaches it. If an earlier hit brings a minion below 15% HP, the dash can execute it before your next shot. The helmet also accounts for **Golden Cudgel** once the ring appears and for staff swings that can hit several minions. A moving blocker or an interrupted swing can change the prediction.
+When an allied Wukong dashes, the helmet checks which visible unit will intercept **Furious Advance**. A soldier can move into the path or die before Wukong reaches it. If an earlier hit brings a minion below 15% HP, the dash can execute it before your next shot. Once **Golden Cudgel** lands, the helmet checks whether the soldier will enter the ring before the last pulse. It also counts staff swings that can hit several minions. A moving blocker or an interrupted swing can change the prediction.
 
 The helmet tracks **Vortex Brand** once the blade leaves Kaizer’s hand. It follows bounces between visible units and ignores the return. Both **Blade Tempest** cuts count while they can still reach a minion. For Kaizer’s own next swing, the helmet follows marching soldiers and checks whether a blade or an earlier shot will remove a nearby minion in time for the isolation bonus. **Lead moving targets** also accounts for a visible hero’s recent steps. Blade bounces use current positions. A sudden turn or interruption can change the result.
 
@@ -746,6 +748,8 @@ At **6 Resolve**, queue a free second dash during the first. Its preview starts 
 For [Devara](heroes.md#devara), try **Q → E**. Hold Divine Judgment during Thunderblaze to aim from the dash landing. A small blue ring marks where the orb will start. A soldier can slow the orb and still walk out of the blast. The dotted paths show where visible units are expected to be when it explodes. The guide stays visible while the orb is queued. Lu Bu can slow the orb before takeoff and still dodge the blast. If he jumps first, the orb continues until it meets another unit or reaches full range. **Landing** marks a hit at his destination. **Hit in** includes the queue delay. If several heroes are in the circle, check their health bars for predicted damage.
 
 Hold **R**, drag **Millennium Echo** on touch or steer during the flight. The dashed blue ring shows lightning range and the smaller dashed ring marks the next likely target. The gold circle shows where the landing blast will hit if you stop steering now. **Return in** means you’re over a wall. The gold line leads back to the last open ground. The count includes visible enemies in the landing area. With **Lead moving targets** on, it uses their expected positions at landing.
+
+The next bolt and landing guides follow Kaizer’s **Blade Tempest** even with Lead off. Against Devara, aim **Flash** to check whether you’ll escape the next bolt or land inside the blast. **Clears Echo** means your current route takes a hit that the blink avoids. A nearby ally can draw the next bolt instead.
 
 For [Sun Bin](heroes.md#sun-bin), Lead checks whether a hero, soldier or monster will catch the projectile. Time Bomb can aim past a blocker. With Group aim on, Time Lapse looks for a field that hits several heroes while keeping the selected hero inside. If nobody is in the normal search range, either setting lets a tap reach a visible hero with the outer edge of the field. Flash during the throw moves the launch point and preserves the direction.
 

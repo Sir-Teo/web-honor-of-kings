@@ -2,6 +2,7 @@ import {turn,facing,windows,contains} from './aim-windows.js'
 import {shape} from './aim.js'
 import {clawArea,clawShape,clawContact,slamContact} from './mech-timing.js'
 import {arenaRadius,halberdInterrupt,halberdLandingPoint,halberdPosition,halberdPoint,slashArea,slashContact,soulArea,souleaterBox,soulShield} from './lu-bu.js'
+import {returnContact} from './ying-contacts.js'
 import {moonslash,sweepArea,sweepShape,sweep,sweepOrigin} from './ying-timing.js'
 import {coversStrike,strikeRange} from './strike-shapes.js'
 import {impactTime,tickRate,advanceTime} from './match-clock.js'
@@ -338,6 +339,20 @@ export function smashFlash(g,u,target,direct){
   if(!dest)return direct
   const actual=mechOrigin(g,at,jump,dest)
   return coversStrike(clawArea,actual,dest.face,point)?lead:direct
+}
+
+// Group assistance has to keep the priority hero in the sector at
+// contact. Lead can turn a miss into a hit against a crossing dash.
+export function tapSweep(g,origin,target,direct,locked){
+  const at=impactTime(g.time,previewWait(g,2)+sweep.hit)
+  const predict=e=>returnContact(g,e)?.stopped||strikePoint(g,e,at),p=predict(target)
+  let v=direct
+  if(g.settings.leadAim&&p&&!coversStrike(sweepArea,origin,v,p)){
+    const x=p.x-origin.x,y=p.y-origin.y,d=Math.hypot(x,y)
+    if(d&&d<=sweep.radius+1e-8)v={x:x/d,y:y/d}
+  }
+  if(g.settings.groupAim&&!locked)return strikeAim(g,g.player,sweepArea,target,v,predict,{origin,at})??v
+  return v
 }
 
 // Never resolve hits to predict them. In particular, a visible Shroud

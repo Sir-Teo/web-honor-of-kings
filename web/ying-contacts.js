@@ -2,7 +2,8 @@ import {preDashPoint,projectilePoint} from './kaizer.js'
 import {halberdPosition,rimRecovery,arenaRadius,sweepContact,sweepHealing} from './lu-bu.js'
 import {coversStrike} from './strike-shapes.js'
 import {dist} from './kits.js'
-import {impactTime} from './match-clock.js'
+import {impactTime,advanceTime,tickRate} from './match-clock.js'
+import {starPass,starburn} from './starburn.js'
 import {projectSpellSequence} from './team-aid.js'
 
 // Starburn runs before Tempest moves. The two cuts and Cloudchaser run
@@ -63,4 +64,20 @@ export function starRecovery(g,v,star,hits){
       heals.push({at,u:v,rimHeal:sweepHealing(v,(v.halberd??v.arena).rank,true)})
   }
   if(heals.length)return projectSpellSequence(g,v,[...hits,...heals].sort((a,b)=>a.at-b.at))
+}
+
+// A queued Sweep can still have several ticks of Starburn's return
+// left. Its launch runs before Tempest and can change the tap bearing.
+export function returnContact(g,v){
+  const u=g.player,s=u.star
+  if(!s?.returning||!s.hit||s.seen.has(v)||!v.hero)return
+  const pass=starPass(s,true),end=s.start+starburn.back+starburn.active
+  for(let at=impactTime(g.time,0);at<end-1e-8;at=advanceTime(at,1/tickRate)){
+    const point=preDashPoint(g,v,at)
+    if(!point||v.untargetableUntil>at||!coversStrike(pass,s.origin,s.dir,point))continue
+    const hit={at,u,spell:true,stun:true,point,power:g.practice?.guard.has(v)?0:s.main,attackPoint:s.preview(s,at)}
+    const [event]=projectSpellSequence(g,v,[hit]).events
+    const launched=event?.hp&&!event.blocked&&!event.controlImmune&&!event.cleansed&&!(v.indomitable>at)
+    return {hit,stopped:launched&&point,defeated:event?.hp===0}
+  }
 }

@@ -230,3 +230,28 @@ test('Furious Advance respects hero order when Blade Tempest clears the strip on
     assert.equal(m.hp===0,kaizerFirst)
   }
 })
+
+test('Golden Cudgel follows a soldier into any of its three scans and keeps a departing soldier available',()=>{
+  for(const [gap,dir,tick] of [[4.12,-1,3],[4.4,-1,5],[4.54,-1,6],[4.65,-1,0],[3.9,1,0],[3.4,1,3]]){
+    const s=scene(5,169,gap),{g,u,a,m,other,step,forecast}=s
+    launch(s,2)
+    step(2)
+    Object.assign(m,{speed:3.5})
+    Object.assign(g.add(0,'minion',{x:m.x+dir*3.5,y:m.y},4000,0,1),{speed:0,lane:u.lane})
+    g.bot=(e,dt)=>{if(e===m)Match.prototype.bot.call(g,e,dt)}
+    const field=g.pulseFields.find(f=>f.u===a)
+    const state=()=>[field.next,field.seen.size,m.hp,m.stun,m.x,g.seed]
+    const before=state()
+    assert.equal(forecast().hp<=0,!!tick)
+    assert.equal(lastHitGuide(g).unit,tick?other:m)
+    assert.equal(g.auxiliaryTarget('minion'),tick?other:m)
+    assert.equal(lanePlan(g,u,m).target,tick?other:m)
+    assert.deepEqual(state(),before)
+    step(tick?tick-1:6)
+    assert.equal(m.hp,36)
+    if(!tick)continue
+    step()
+    assert.equal(m.hp,0)
+    assert.ok(field.seen.has(m))
+  }
+})

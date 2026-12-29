@@ -922,6 +922,7 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     bar.underPortrait=enemy&&!recall&&(!badge||selectedOnly)&&anchor>=0&&anchor<=screenWidth&&
       underPortrait(hud,Math.min(screenWidth-97*k-2,Math.max(left+2,anchor)),bar.y,k)
     bar.primary=u===player||u===watched
+    bar.clearResource=!lower&&!a&&!marked&&!bar.timing&&!bar.selection
     if(bar.selection&&u.team!==player.team&&!trace&&!bar.timer&&!bar.will&&!bar.warningSize)
       selected={bar,box,control}
     if(control)controls.push({bar,box,control})

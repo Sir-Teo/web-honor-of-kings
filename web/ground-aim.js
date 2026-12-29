@@ -5,7 +5,8 @@ import {previewCenter} from './area-aim.js'
 import {arenaPlan} from './arena-aim.js'
 import {previewWait} from './skill-buffer.js'
 import {piercingLane,canSweep} from './swing-preview.js'
-import {sweepShape,sweepOrigin} from './ying-timing.js'
+import {sweepShape} from './ying-timing.js'
+import {roaringOrigin} from './dash.js'
 import {aimStyle} from './assets/aim-style.js'
 import {clawShape,ahead} from './mech-timing.js'
 import {indicators,paintFootprint,shape,indicatorSlot} from './aim.js'
@@ -64,8 +65,8 @@ export function castAreas(g,displayPoint=u=>u,leap,magma=magmaPreview(g),tremor=
   }
   if(spec===clawShape)return smash(displayPoint(u),v)
   if(spec.kind==='sector'){
-    const landing=spec===sweepShape&&sweepOrigin(u,2)
-    return sector(landing||displayPoint(u),v,spec)
+    const origin=spec===sweepShape?roaringOrigin(g,g.time+previewWait(g,2)):u
+    return sector(origin===u?displayPoint(u):origin,v,spec)
   }
   // Robo Smash turns with Flash. Lu Bu retains his original swing.
   if((u.halberdSlash||u.claw)&&spec===shape(u.hero,3,'flash')&&canUseCommon(g,u)){

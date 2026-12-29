@@ -86,6 +86,38 @@ export function remainingPulses(h,f,at){
   return Math.max(0,Math.ceil((scanEnd(h,f,first)-first)/f.stride))
 }
 
+export const releasedCudgel=(f,team)=>f?.kind==='cudgel'&&f.center&&f.u.team===team&&activeField(f)
+
+// A detached Cudgel samples the same fixed circle three times. Read the
+// queue for tie order and spend a private visit even on a blocked hit.
+export function cudgelFields(g,team,seconds,include){
+  if(g.replay)return
+  const scans=[],visits=new Map(),end=g.time+seconds+1e-8
+  for(const [order,{u,life,fn}] of g.queue.entries()){
+    const f=fn.pulseField
+    if(!releasedCudgel(f,team)||u.life!==life||fn.scan<f.next)continue
+    const at=f.times[fn.scan]
+    if(at>end)continue
+    if(!visits.has(f)){
+      if(!include(f.center,f.radius,u,f.center))continue
+      visits.set(f,new Set(f.seen))
+    }
+    scans.push({u,at,order,f,seen:visits.get(f)})
+  }
+  if(!scans.length)return
+  return {last:Math.max(...scans.map(s=>s.at)),advance(frame,hit){
+    for(const scan of scans){
+      const {u,f,seen,at}=scan
+      if(Math.abs(frame.time-at)>1e-8)continue
+      for(const b of frame.enemies(u,f.radius,f.center)){
+        if(seen.has(b.original))continue
+        seen.add(b.original)
+        if(!(b.invulnerable>at))hit(scan,b)
+      }
+    }
+  }}
+}
+
 // Winds can cover damage and the launch while still leaving marks.
 export function cudgelLabel(h,at){
   if(!(h.immune>at))return 'Cudgel'

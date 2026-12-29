@@ -17,6 +17,8 @@ import {areaLanding,reach,shape as skillShape,skillLockChange} from './aim.js'
 import {strikePath,strikeRoute} from './gao.js'
 import {advancePoint,approachDelay,approachDuration,leapPoint,nimbusBefore,staffPoint,staffTravel,vaultDuration,vaultPath,vaultReach} from './wukong.js'
 import {cloudReach} from './ying.js'
+import {returnContact} from './ying-contacts.js'
+import {starMode,ultimateShape} from './ying-timing.js'
 import {starburn} from './starburn.js'
 import {rangePoints} from './movement.js'
 import {chargeInRange} from './arthur.js'
@@ -34,13 +36,16 @@ export function directionalDash(u,i,t){
 // release tick. A manual direction never passes through this projection.
 export function sweepRelease(g,i){
   const {id}=g.player.hero
-  if(!(id===153&&i===2||id===537&&i===0||id===538&&(i<2||i===2&&!(g.player.star?.until>g.time))))return
+  if(!(id===153&&i===2||id===537&&i===0||id===538&&(i<2||i===2&&starMode(g.player.star,g.time)!=='circle')))return
   const wait=previewWait(g,i)
   if(!wait)return
   const at=advanceTime(g.time,wait)
   return (v,locked=false)=>{
     if(v.team===g.player.team||!v.tempestDash&&(!v.halberd||locked))return v
-    if(!g.concealed(v,g.player.team))return projectilePoint(g,v,at)
+    if(g.concealed(v,g.player.team))return
+    const prior=id===538&&i===2&&returnContact(g,v)
+    if(prior?.defeated&&!locked)return
+    return prior?.stopped||projectilePoint(g,v,at)
   }
 }
 
@@ -59,7 +64,8 @@ export function queuedHeading(g,q,origin,project){
   }
   project??=sweepRelease(g,q.i)
   const lock=q.lock?.target
-  const target=portrait??(lock?.hero&&change!=='unrelated'?lock:g.tapTarget(q.i,skillShape(u.hero,q.i),false,origin,project))
+  const spec=u.hero.id===538&&q.i===2?ultimateShape(u,g.time):skillShape(u.hero,q.i)
+  const target=portrait??(lock?.hero&&change!=='unrelated'?lock:g.tapTarget(q.i,spec,false,origin,project))
   if(!target)return {dir:u.face}
   if(!g.canFocus(target))return
   const p=project?project(target):target
@@ -194,6 +200,19 @@ export function thunderStop(g,u,d,hidden,team=u.team){
     }
     return {...stop,point,to}
   }
+}
+
+// Spin interrupts the rush where it stands. Sweep waits through
+// the return, then allows any remaining walks before a silence ends.
+export function roaringOrigin(g,start){
+  const {player:u,time:t}=g,s=u.star
+  if(!s)return u
+  if(start<s.returnAt-1e-8){
+    const p=start>t?s.preview(s,start):u
+    return open(p.x,p.y)?p:s.safe
+  }
+  const origin=s.returning?s.origin:u
+  return start>t?steerBefore(g,u,start,Math.max(t,s.returnAt),origin):origin
 }
 
 export function yingOrigin(g,u,slot,wait){

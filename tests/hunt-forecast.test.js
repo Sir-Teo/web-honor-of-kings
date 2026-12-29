@@ -4397,3 +4397,60 @@ test('Furious Advance respects the first visible interceptor, shield and interru
   assert.ok(a.leap)
   assert.equal(v.hp,1750)
 })
+
+function cudgelCamp(gap=3){
+  const s=scene(538),{g,u,v,step}=s
+  step()
+  const a=Object.assign(g.makeHero(heroes.find(h=>h.id===167),u.team,1),v.spawn,
+    {x:v.x-gap,ranks:[1,1,1]})
+  g.heroes.push(a)
+  g.units.push(a)
+  Object.assign(v,v.spawn,{hp:1750,aggro:null,moving:false})
+  u.x=v.x-4
+  assert.ok(g.cast(a,2,{x:1,y:0}))
+  return {...s,a,field:g.pulseFields.find(f=>f.u===a),hits:()=>huntContacts(g,u,v,g.time+1)}
+}
+
+test('Golden Cudgel opens Smite only after release, through the inclusive radius and final entry scan',()=>{
+  for(const [gap,chasing,tick] of [[4,false,3],[4.001,false,0],[4.2,true,3],[4.4,true,5],[4.55,true,6],[4.8,true,0]]){
+    const {g,u,v,field,hits,cue,step}=cudgelCamp(gap)
+    step()
+    assert.equal(cue().text,'150 HP to Smite')
+    step()
+    if(chasing){u.x=v.x-6;v.aggro=u}
+    const state=()=>[field.next,field.seen.size,v.hp,v.aggro,v.stun,v.x,g.seed]
+    const before=state(),hint=cue()
+    assert.equal(hint.text,tick?'Golden Cudgel → Smite · '+(tick/30).toFixed(2)+'s':'150 HP to Smite')
+    assert.deepEqual(hits().map(h=>[h.power,h.magic,h.launch,h.conditional]),tick?[[field.power,false,1,true]]:[])
+    assert.deepEqual(state(),before)
+    step(tick?tick-1:6)
+    assert.equal(v.hp,1750)
+    if(!tick)continue
+    assert.equal(cue().text,'Golden Cudgel → Smite · 0.03s')
+    step()
+    assert.equal(v.hp,hint.remaining)
+    assert.equal(cue().text,'Smite now')
+    assert.ok(v.launchedUntil>g.time&&field.seen.has(v))
+    assert.deepEqual(hits(),[])
+  }
+})
+
+test('Golden Cudgel retains its detached center and spends one visit through a block but skips untargetability',()=>{
+  for(const state of ['invulnerable','untargetableUntil','shroud','immune']){
+    const {g,v,a,field,cue,step}=cudgelCamp()
+    step(2)
+    a.x-=8
+    a.stun=g.time+1
+    if(state==='shroud')v.ranks=[1,1,1]
+    v[state]=advanceTime(g.time,4/30)
+    if(state==='untargetableUntil'){
+      assert.equal(cue(),undefined)
+      step(4)
+      assert.equal(cue().text,'Golden Cudgel → Smite · 0.03s')
+    }else if(state!=='invulnerable')assert.equal(cue().text,'150 HP to Smite')
+    step(state==='untargetableUntil'?2:6)
+    assert.equal(v.hp<1750,state==='untargetableUntil')
+    assert.equal(v.launchedUntil>g.time,state==='untargetableUntil'||state==='immune')
+    assert.ok(field.seen.has(v))
+  }
+})

@@ -9,7 +9,7 @@ import {frozenBonus} from './common.js'
 import {stridePositions} from './stride.js'
 import {flightPositions,staffWindup,advanceExecutes} from './wukong.js'
 import {whirlContacts} from './whirl-contacts.js'
-import {activeField,cudgelContact,nextScan,scanEnd} from './pulse-fields.js'
+import {activeField,nextScan,scanEnd} from './pulse-fields.js'
 import {piercing} from './attack-contacts.js'
 import {hasWeaponEffects} from './weapons.js'
 import {attackHits} from './counter-contacts.js'
@@ -196,7 +196,7 @@ function project(g,u,m,at,shots,delay,windup=g,hits){
 
 const trackedSwing=s=>s.meleeAt!=null&&s.u.hero!=null
 const movingCast=(a,team)=>a.team===team&&(a.whirls||a.thunderWindup?.melee||a.tempestDash?.shot)
-const releasedField=(f,team)=>(f.kind==='cudgel'&&f.center||f.kind==='seal')&&f.u.team===team&&activeField(f)
+const releasedField=(f,team)=>f.kind==='seal'&&f.u.team===team&&activeField(f)
 
 // A moving target can shift an otherwise uncontested shot across a
 // reward or damage boundary. Only trace the full two-second chase if
@@ -355,17 +355,11 @@ export function laneForecast(g,u,m,d,start=0,previews,lead){
     }
     for(const f of g.pulseFields){
       if(!releasedField(f,u.team)||g.concealed(m,u.team))continue
-      if(f.kind==='seal'){
-        if(dist(m,f)>f.radius)continue
-        for(let i=nextScan(m,f),end=scanEnd(m,f,i);i<end;i+=f.stride){
-          const at=f.times[i]
-          if(!(m.shroud>at))record(f.u,ticks(at-g.time),queue,f.power,{magic:true,point:f.u})
-        }
-        continue
+      if(dist(m,f)>f.radius)continue
+      for(let i=nextScan(m,f),end=scanEnd(m,f,i);i<end;i+=f.stride){
+        const at=f.times[i]
+        if(!(m.shroud>at))record(f.u,ticks(at-g.time),queue,f.power,{magic:true,point:f.u})
       }
-      if(dist(m,f.center)>f.radius)continue
-      const at=cudgelContact(m,f)
-      if(at!=null)record(f.u,ticks(at-g.time),queue,f.power,{point:f.u})
     }
   }
   if(pendingBlades(g,u.team)){

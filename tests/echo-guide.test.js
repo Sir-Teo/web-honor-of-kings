@@ -6,6 +6,8 @@ import {shape} from '../web/aim.js'
 import {devaraActions} from '../web/assets/devara-actions.js'
 import {requestSkill} from '../web/skill-buffer.js'
 import {skillAtRank} from '../web/skill-details.js'
+import {rideNimbus} from '../web/wukong.js'
+import {flashThreat} from '../web/flash-danger.js'
 import {echoGuide} from '../web/echo-guide.js'
 import {incomingHits,incomingFire,utilityThreats} from '../web/team-aid.js'
 import {travel} from '../web/nav.js'
@@ -328,5 +330,105 @@ test('incoming Echo scans track the local walk into and out of range',()=>{
       if(h.hp<hp)hits.push(g.time)
     }
     assert.deepEqual(hits,expected)
+  }
+})
+
+function defending(id=193,gap=8.5){
+  const hero=id=>heroes.find(h=>h.id===id)
+  const g=new Match(hero(id),{autoAttack:false,arcana:{}},null,heroes,null,'Standard',null,hero(537))
+  const [h,u]=g.heroes
+  Object.assign(h,{x:51,y:50+gap,hp:15000,max:15000,revealed:10,nextShop:100})
+  Object.assign(u,{x:51,y:50,revealed:10,nextShop:100})
+  g.defend=g.bot=()=>{}
+  g.wave=Infinity
+  const step=(n=1)=>{while(n-->0)g.tick(1/30)}
+  const predicted=()=>incomingHits(g,h)?.map(hit=>Math.round(hit.at*30))??[]
+  function observe(){
+    const hits=[],start=h.taken-h.shield,damage=incomingFire(g,h).damage
+    for(let i=1;i<=27;i++){
+      const hp=h.taken-h.shield
+      step()
+      if(h.taken-h.shield>hp)hits.push(Math.round(g.time*30))
+    }
+    close(h.taken-h.shield-start,damage)
+    return hits
+  }
+  assert.ok(g.cast(u,2,east))
+  return {g,h,u,step,predicted,observe}
+}
+
+test('visible Echo bolts and landing follow both dashes and keep a grounded rider inside',()=>{
+  for(const [id,gap,delay,sign,ticks] of [
+    [193,8.5,0,-1,[9,18,27]],[193,7.5,0,1,[1]],
+    [193,8.5,33,-1,[45]],[537,7.5,0,1,[]],[537,8.5,20,-1,[27,36,45]],
+    [167,4.5,20,1,[27,36,45]]
+  ]){
+    const {g,h,u,step,predicted,observe}=defending(id,gap)
+    step(delay)
+    if(id===167){
+      h.spawn={x:51,y:85}
+      h.recall=g.time+6
+      assert.ok(rideNimbus(h,g.time-.55))
+    }else assert.ok(g.cast(h,id===193?1:0,{x:0,y:sign}))
+    const state=()=>[u.thunderCast.fired,...u.thunderCast.struck,h.x,h.y,h.recall,h.nimbus?.safe.y,g.seed]
+    const before=state()
+    assert.deepEqual(predicted(),ticks)
+    assert.deepEqual(state(),before)
+    assert.deepEqual(observe(),ticks)
+  }
+})
+
+test('an ally crossing the search ring redirects later bolts only while alive',()=>{
+  for(const [sign,hp,guard,ticks] of [[-1,15000,false,[1]],[-1,20,false,[1,18,27]],[-1,20,true,[1]],[1,15000,false,[9,18,27]]]){
+    const {g,h,u,predicted,observe}=defending(167,6.5)
+    const ally=g.makeHero(heroes.find(h=>h.id===193),h.team,1)
+    Object.assign(ally,{x:51,y:sign===-1?58.5:55,hp,max:15000,revealed:10,nextShop:100,ranks:[1,1,1]})
+    if(guard)ally.shroud=10
+    g.heroes.push(ally)
+    g.units.push(ally)
+    assert.ok(g.cast(ally,1,{x:0,y:sign}))
+    assert.deepEqual(predicted(),ticks)
+    assert.equal(u.thunderCast.struck.size,0)
+    assert.equal(ally.hp,hp)
+    assert.equal(!!ally.shroud,guard)
+    assert.deepEqual(observe(),ticks)
+  }
+})
+
+test('Flash checks the live bolt and landing separately, ignoring hidden and cancelled casts',()=>{
+  const {g,h,u,step}=defending(167,6.5)
+  const out={x:51,y:61},rim={x:51,y:57.5},inside={x:51,y:56}
+  const cue=point=>flashThreat(g,point)?.label
+  assert.equal(cue(out),'Clears Echo')
+  assert.equal(cue(rim),'Echo bolt')
+  step(37)
+  assert.equal(cue(rim),'Clears Echo')
+  assert.equal(cue(inside),'In Echo landing')
+  h.shroud=2
+  assert.ok(!cue(inside))
+  h.shroud=0
+  Object.assign(u,{revealed:0,hiddenUntil:4})
+  assert.ok(!cue(inside)&&!cue(out))
+  u.revealed=10
+  g.queue=g.queue.filter(job=>!job.fn.echoBlast)
+  assert.ok(!cue(inside)&&!incomingHits(g,h))
+})
+
+test('Echo projects a visible Tempest for the next bolt and landing even without Lead Aim',()=>{
+  for(const leadAim of [false,true])for(const sign of [-1,1]){
+    const {g,h,u,step}=defending(193,sign<0?8.5:7.5)
+    g.player=u
+    g.settings.leadAim=leadAim
+    assert.ok(g.cast(h,1,{x:0,y:sign}))
+    step(1)
+    const guide=echoGuide(g,new Set())
+    assert.equal(guide.next===h,sign<0)
+    assert.equal(guide.targets.includes(h),sign<0)
+    assert.ok(!echoGuide(g,new Set([h])).trails.length)
+    step(8)
+    if(sign<0)assert.equal(guide.boltPoint.y,h.y)
+    step(36)
+    if(sign<0)assert.equal(guide.rings[0].y,h.y)
+    assert.equal(u.resolve||0,sign<0?4:1)
   }
 })

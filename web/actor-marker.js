@@ -29,11 +29,68 @@ function symbol(ctx,u,x,y,r,color,building){
 
 export const structureRadius=(u,s)=>Math.max(11,Math.min(28,s*(u.kind==='base'?1.35:1.05)))
 
+// The right side of Battle_bgHp stops at atlas row 47. Only the dial
+// uses the full 60 rows. Keep the original padded boxes for targeting.
+export function soldierObstacles(heroes,units,occupied,hud){
+  const replace=new Map(),fixed=hud.slice()
+  for(const b of heroes){
+    if(b.body)fixed.push(b.body)
+    if(!b.primary||!b.clearResource||b.compact||b.rightLevel)continue
+    const k=b.heroScale,left=Math.round(b.x-93*k)
+    fixed.push({...b.bounds,right:left})
+    replace.set(b.bounds,{...b.bounds,left,bottom:Math.round(b.y)+(47-17)*k})
+  }
+  for(const b of units){
+    if(!b.bounds||b.u.kind!=='minion'||b.timer||b.highlight||b.above>3||b.below>b.h+3)continue
+    const top=b.y-b.style.top*b.scale
+    const half=b.style.frame[0]*b.scale/2
+    replace.set(b.bounds,{left:b.x-half,right:b.x+half,top,bottom:top+b.style.frame[1]*b.scale})
+  }
+  for(const box of occupied)fixed.push(replace.get(box)??box)
+  return fixed
+}
+
+// Slide only the temporary icon. Its center has to stay inside the
+// original hit circle and still resolve to the same soldier.
+export function soldierMarker(x,y,r,fixed,w,h,accept){
+  const home={x,y,r}
+  if(x<0||x>w||y<0||y>h)return home
+  if(!fixed.some(b=>x+r>b.left&&x-r<b.right&&y+r>b.top&&y-r<b.bottom))return home
+  const reach=2*r+Math.max(.5,r*.06)
+  const column=fixed.filter(b=>x+reach>b.left&&x-reach<b.right&&y+reach>b.top&&y-reach<b.bottom)
+  // A lifted last-hit bar can leave only a small space to either side.
+  const small=Math.min(r,Math.max(10,r*.8))
+  for(const [cx,size] of [[x,r],[x,small],[x-r/3,small],[x+r/3,small]]){
+    const pad=size+Math.max(.5,size*.06)
+    if(cx<pad||cx>w-pad)continue
+    // A round marker can tuck beside the corner of another soldier's bar.
+    const spans=[]
+    let up=y,down=y
+    for(const b of column){
+      const dx=Math.max(0,b.left-cx,cx-b.right)
+      if(dx>=pad)continue
+      const dy=Math.sqrt(pad*pad-dx*dx)
+      const top=b.top-dy,bottom=b.bottom+dy
+      spans.push({top,bottom})
+      if(y>top&&y<bottom){
+        up=Math.min(up,top)
+        down=Math.max(down,bottom)
+      }
+    }
+    for(const cy of y-up<down-y?[up,down]:[down,up]){
+      if(Math.hypot(cx-x,cy-y)>r||cy<pad||cy>h-pad)continue
+      if(spans.some(b=>cy>b.top&&cy<b.bottom))continue
+      if(!accept||accept(cx,cy))return {x:cx,y:cy,r:size}
+    }
+  }
+  return home
+}
+
 // Optional portraits must not prevent entry when a file fails. Request
 // only the missing actors' icons, and share each result across the wave.
 export function actorMarker(onLoad){
   const icons=new Map()
-  return function placeholder(ctx,u,x,y,s,color){
+  return function placeholder(ctx,u,x,y,s,color,icon){
     const key=actorIcon(attacker(u),u.team)
     let img=icons.get(key)
     if(key&&!img){
@@ -45,9 +102,10 @@ export function actorMarker(onLoad){
     const building=u.kind==='base'||u.kind==='tower'
     // Keep the structure icon compact to leave room for nearby
     // soldiers. Loading the portrait must not shift the visual target.
-    const r=building?structureRadius(u,s):
+    const r=icon?icon.r:building?structureRadius(u,s):
       s*(u.boss?1.6:u.vanguard?1.25:u.siege||u.buff?1:.75)
-    if(!building)y-=r*.55
+    if(icon)y=icon.y
+    else if(!building)y-=r*.55
     if(building&&img?.naturalWidth){
       ctx.drawImage(img,x-r,y-r,r*2,r*2)
       return

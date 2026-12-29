@@ -131,9 +131,66 @@ async function check(browser,width,height,tagPrefix){
   }
   assert.equal(landed.y,hit.position.y)
   assert.equal(landed.launch,!gao)
+  if(moon)await sweep(page,send,width)
   assert.deepEqual(errors,[])
   console.log(width,height,miss.hint,hit.label,queued.label,live.label,landed)
   await page.close()
+}
+
+// Start the replacement skill on the same Ying page. A Sweep on
+// return is free and must keep its original landing through release.
+async function sweep(page,send,width){
+  await page.evaluate(()=>{
+    const p=game.player
+    Object.assign(foe,{x:60,y:50,hp:5000,stun:0,launchedUntil:0})
+    if(!game.cast(p,2,{x:-1,y:0}))throw Error('Starburn did not start')
+    for(let j=0;j<33;j++)game.tick(1/30)
+    Object.assign(foe,{x:50,y:45,revealed:game.time+10})
+    foe.cd[1]=0
+    if(!game.cast(foe,1,{x:0,y:1}))throw Error('Tempest did not start')
+    step()
+  })
+  const button=page.locator('.spell.s2'),box=await button.boundingBox()
+  const press={x:box.x+box.width/2,y:box.y+box.height/2,id:1}
+  await send('touchStart',press)
+  await page.waitForFunction(()=>game.input.previewAt===game.time&&game.player.star?.returning)
+  const read=async(tag,n=0)=>{
+    const result=await page.evaluate(n=>{
+      step(n)
+      const hit=guide.contacts.get(foe)
+      return {hint:guide.hint,queued:!!guide.plan.queued,x:guide.plan.origin.x,
+        label:hit.label,remaining:hit.remaining,hp:foe.hp,position:hit.position}
+    },n)
+    if(process.env.CAPTURE)await page.screenshot({path:'.work/sweep-tempest-'+tag+'-'+width+'.png'})
+    const text=await button.getAttribute('aria-description')
+    assert.ok(text.includes(result.hint)&&text.includes(result.label),text)
+    return result
+  }
+  const held=await read('held')
+  assert.match(held.hint,/Sweep in .*2 burns/)
+  assert.equal(held.x,46)
+  await send('touchEnd')
+  const queued=await read('queued',1)
+  assert.ok(queued.queued)
+  assert.equal(queued.label,held.label)
+  const live=await read('live',5)
+  assert.ok(!live.queued)
+  assert.equal(live.remaining,held.remaining)
+  assert.deepEqual(live.position,held.position)
+  const result=await page.evaluate(()=>{
+    step(5)
+    const before=foe.hp
+    step(1)
+    const y=foe.y,after=foe.hp,hint=guide.hint
+    step(3);step(3)
+    return {before,after,hint,y,hp:foe.hp}
+  })
+  assert.equal(result.before,held.hp)
+  assert.equal(result.y,held.position.y)
+  assert.ok(result.after<result.before&&result.after>held.remaining)
+  assert.match(result.hint,/Burn in/)
+  assert.equal(result.hp,held.remaining)
+  console.log(width,held.hint,held.label,result)
 }
 
 ;(async()=>{

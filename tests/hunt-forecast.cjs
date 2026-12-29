@@ -8,6 +8,7 @@ const star=process.env.STAR==='1'
 const cloud=process.env.CLOUD==='1'
 const moon=process.env.MOON==='1'
 const punch=process.env.PUNCH==='1'
+const cudgel=process.env.CUDGEL==='1'
 const vault=process.env.VAULT==='1'
 const millennium=process.env.MILLENNIUM==='1'
 const blaze=process.env.THUNDERBLAZE==='1'
@@ -57,7 +58,7 @@ async function check(browser,width,height,canvas){
     await page.route('**/game.js',async route=>{
       const response=await route.fetch()
       const teams=[[167,judgment?537:note?184:time?118:qiao?106:angela?142:thunder?537:daji?109:169,174,110,112],[time?109:118,152,153,105,angela?109:142]]
-      if(vault)teams[0].splice(0,2,538,167)
+      if(vault||cudgel)teams[0].splice(0,2,538,167)
       if(wildfire||roar||moon||cloud||star)teams[0][1]=538
       if(magma||tremor||burstRam)teams[0][1]=105
       if(dian||cleave)teams[0][1]=129
@@ -88,7 +89,7 @@ async function check(browser,width,height,canvas){
     })
     await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
     await press('#play')
-    await press(vault?'.roster button:has-text("Ying")':'.roster button:has-text("Wukong")')
+    await press(vault||cudgel?'.roster button:has-text("Ying")':'.roster button:has-text("Wukong")')
     await page.evaluate(async()=>{
       const {Match}=await import('./game.js'),tick=Match.prototype.tick
       const {purchase,indexOf}=await import('./equipment.js')
@@ -130,7 +131,7 @@ async function check(browser,width,height,canvas){
           timers.push({x,y,w:this.measureText(text).width})
         if(this.canvas.id==='overlay'&&/HP to Smite|Close in for Smite|Hunter → Smite|Hunter KO|(?:Swing|Punch|Wildfire|Spin|Sweep|Spear burn|Moonslash|Cloudchaser|Starburn(?: stab| return)?) (?:→|KO)|(?:Shark Cannon|Sun Arrow|Volley|Burst|Beam|Judgment|Earworm(?: bounce| repeat)?|Time Bomb|Bomb burst|Time Lapse|Lapse burst|Fan(?: return)?|Breeze|Meteor|Fireballs) (?:→|KO)|Cinders (?:→|KO)|Wish (?:→|KO)|Echo (?:→|KO)|Afterglow|Sling|(?:Split|Shadow|Strike) (?:→|KO)|Soul Impact →|Strike a Pose →|Heartbreaker (?:→|KO)|Oak Bolt|Feathers →|Strafe →|Smite now|Bond ends/.test(text))
           labels.push({x,y,text,w:this.measureText(text).width+10})
-        if(this.canvas.id==='overlay'&&/^(?:Armor (?:blast|burn)|Mech spin|Slam|Robo Smash|Magma Slam|Tremor Smash|Burst Ram|Thunderblaze|Furious Advance|Echo (?:bolt|landing)|Cleave|Outburst|Leap of Fury|Fury|Thrust|Halberd sweep|Shock and Awe|Hurricane(?: edge)?) (?:→|KO)/.test(text))
+        if(this.canvas.id==='overlay'&&/^(?:Armor (?:blast|burn)|Mech spin|Slam|Robo Smash|Magma Slam|Tremor Smash|Burst Ram|Thunderblaze|Furious Advance|Golden Cudgel|Echo (?:bolt|landing)|Cleave|Outburst|Leap of Fury|Fury|Thrust|Halberd sweep|Shock and Awe|Hurricane(?: edge)?) (?:→|KO)/.test(text))
           labels.push({x,y,text,w:this.measureText(text).width+10})
         return fill.call(this,text,x,y,...a)
       }
@@ -441,6 +442,32 @@ async function check(browser,width,height,canvas){
       await page.waitForFunction(()=>!v.hp&&!labels.length&&u.commonReady>g.time)
       assert.deepEqual(errors,[])
       console.log(width,height,canvas?'Canvas':'WebGL','Furious Advance and Smite secured')
+      return
+    }
+    if(cudgel){
+      const late=width===740
+      await page.evaluate(late=>{
+        Object.assign(v,v.spawn,{aggro:null,hp:1750,moving:false})
+        u.x=v.x+3
+        const a=Object.assign(g.heroes[1],v.spawn,{x:v.x-(late?4.55:4),ranks:[1,1,1]})
+        if(!g.cast(a,2,{x:1,y:0}))throw Error('Golden Cudgel')
+        step(2)
+        if(late)v.aggro=a
+      },late)
+      await down()
+      await cue('Golden Cudgel → Smite · '+(late?'0.20s':'0.10s'))
+      assert.equal(await page.evaluate(()=>incoming.length),1)
+      await page.evaluate(n=>step(n),late?5:2)
+      await cue('Golden Cudgel → Smite · 0.03s')
+      assert.ok(await page.evaluate(late=>v.hp===1750&&(!late||v.x<v.spawn.x-.6),late))
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/cudgel-smite-'+width+'.png'})
+      await page.evaluate(()=>step(1))
+      await cue('Smite now',false)
+      assert.ok(await page.evaluate(()=>v.hp>0&&v.hp<=1600&&!incoming.length&&v.launchedUntil>g.time))
+      await up()
+      await page.waitForFunction(()=>!v.hp&&!labels.length&&u.commonReady>g.time)
+      assert.deepEqual(errors,[])
+      console.log(width,height,canvas?'Canvas':'WebGL','Golden Cudgel and Smite secured')
       return
     }
     if(burstRam){
@@ -1376,7 +1403,7 @@ async function check(browser,width,height,canvas){
 ;(async()=>{
   const browser=await launch()
   try{
-    if(wildfire||roar||star||cloud||moon||strike||split||swing||punch||warrior||mech||hammer||halberd||dian||cleave||magma||tremor||burstRam||blaze||millennium||vault){
+    if(wildfire||roar||star||cloud||moon||strike||split||swing||punch||warrior||mech||hammer||halberd||dian||cleave||magma||tremor||burstRam||blaze||millennium||vault||cudgel){
       for(const [w,h] of [[320,568],[740,320]])await check(browser,w,h,process.env.WEBGL!=='1')
       return
     }

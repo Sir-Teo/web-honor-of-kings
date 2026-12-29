@@ -71,7 +71,7 @@ async function check(browser,width,height,mode=''){
     }
     c.fillText=function(text,x,y,...args){
       if(this.canvas.id==='overlay'&&/^Arrow splash · /.test(text))window.splash=text
-      if(this.canvas.id==='overlay'&&/^(Clears arrow|In arrow path|In melee reach|Clears melee|Clears Echo|In Echo chain)/.test(text))
+      if(this.canvas.id==='overlay'&&/^(Clears arrow|In arrow path|In melee reach|Clears melee|Clears Echo|In Echo chain|In Echo landing)/.test(text))
         labels.push({text,x,y,half:this.measureText(text).width/2})
       return fillText.call(this,text,x,y,...args)
     }
@@ -88,7 +88,7 @@ async function check(browser,width,height,mode=''){
   async function checkAim(state){
     await p.waitForFunction(state=>document.querySelector('#common').dataset.landing===state&&labels.length>0,state)
     const {text,x,y,half}=await p.evaluate(()=>labels.at(-1))
-    if(echo)assert.equal(text,state==='clear'?'Clears Echo':'In Echo chain · 0.3s')
+    if(echo)assert.equal(text,state==='clear'?'Clears Echo':mode==='rise'?'In Echo landing · 0.3s':'In Echo chain · 0.3s')
     else assert.match(text,state==='clear'?/^Clears arrow$/:/^In arrow path · \d\.\d{1,2}s$/)
     assert.ok(x>=half&&x<=width-half&&y>6&&y<=height-6)
     if(!echo&&state==='danger'){
@@ -115,8 +115,32 @@ async function check(browser,width,height,mode=''){
     assert.ok(await p.evaluate(()=>me.y>55&&me.hp===hp&&blade.hp===blade.max))
     await p.evaluate(()=>step(1))
     assert.ok(await p.evaluate(()=>me.hp<hp&&blade.hp<blade.max))
+    // After the final bolt only the landing disc remains. Drag out,
+    // then Flash back in and compare the warning to the damage tick.
+    mode='rise'
+    await p.evaluate(()=>{
+      const devara=game.heroes.find(h=>h.team&&h.hero.id===537)
+      Object.assign(me,{x:50,y:50,commonReady:0})
+      Object.assign(devara,{x:44,y:50,ranks:[1,1,1]})
+      if(!game.cast(devara,2,{x:1,y:0}))throw Error('Missing Echo cast')
+      step(37)
+      window.hp=me.hp
+    })
+    await p.waitForSelector('#common:not(.cool)')
+    await down()
+    await move(42)
+    await checkAim('clear')
+    await move(-42)
+    await checkAim('danger')
+    await up()
+    await p.waitForSelector('#common.cool')
+    await cleared()
+    await p.evaluate(()=>step(7))
+    assert.ok(await p.evaluate(()=>me.x<47&&me.hp===hp))
+    await p.evaluate(()=>step(1))
+    assert.ok(await p.evaluate(()=>me.hp<hp))
     assert.deepEqual(errors,[])
-    console.log(width,height,'Flash into Echo after the moving primary passed')
+    console.log(width,height,'Flash through Echo chain and landing passed')
     await p.close()
     return
   }

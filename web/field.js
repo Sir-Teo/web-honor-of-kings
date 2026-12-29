@@ -3,6 +3,7 @@ import {guidedBlast,flashTooLate,blastLabel} from './blast-danger.js'
 import {blastPreview,blastGuide} from './blast-aim.js'
 import {cancelCaption} from './skill-wheel.js'
 import {ramGuide} from './ram-aim.js'
+import {roaringGuide} from './roaring-aim.js'
 import {starGuide} from './star-aim.js'
 import {moonGuide} from './moon-aim.js'
 import {cloudGuide} from './cloud-aim.js'
@@ -176,7 +177,7 @@ import {repairRate,nextDefenseFire,nextShotLabel,defenseLight,defenseWarning} fr
 import {lightBody,shadowStage} from './lighting.js'
 import {bindHurt,updateHurt} from './hurt.js'
 import {landing,arenaRadius,souleaterBox,takeoffTick,leapMarkerHeight} from './lu-bu.js'
-import {actorMarker,structureRadius} from './actor-marker.js'
+import {actorMarker,soldierMarker,soldierObstacles,structureRadius} from './actor-marker.js'
 import {mobileResolution} from './mobile-resolution.js'
 import {liveWaveSkins,formation,laneClips,laneAction,laneStride,laneAttackFraction} from './waves.js'
 import {flashEffects} from './flash-effects.js'
@@ -2683,9 +2684,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const spinAim=blastAim?.plan.spec===hurricaneHammer?blastAim:smashPlan?undefined:mechAim
     const moon=!impact&&player.hero.id===538?moonGuide(game,hidden):undefined
     const starAim=!impact&&!moon&&player.hero.id===538?starGuide(game,hidden):undefined
+    const roaring=!impact&&!moon&&!starAim&&player.hero.id===538?roaringGuide(game,hidden):undefined
     const sweepAim=impact||split?undefined:player.hero.id===105?ramGuide(game,hidden):
       player.hero.id===153?gaoGuide(game,hidden):player.hero.id===537?thunderGuide(game,hidden):
-      player.hero.id===538?moon??starAim??cloudGuide(game,hidden):undefined
+      player.hero.id===538?moon??starAim??roaring??cloudGuide(game,hidden):undefined
     const tremor=!impact&&player.hero.id===105?tremorGuide(game,hidden,jumpPlan,flashPoint):undefined
     const magma=!sweepAim&&!impact&&player.hero.id===105?magmaGuide(game,hidden,slamPlan):undefined
     const whirl=whirlAim(game,hidden),rotations=whirlTimers(game,hidden,flashPoint,strikeTimer)
@@ -3002,6 +3004,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }else if(moon?.plan.queued){
       const {origin,v}=moon.plan
       drawAim(ctx,screen(origin),s,aspect,shape(player.hero,0),v,origin)
+    }else if(roaring?.plan.queued){
+      const {origin,spec,v}=roaring.plan
+      drawAim(ctx,screen(origin),s,aspect,spec,v,origin)
     }else if(player.hero.id===538&&sweepAim?.plan?.queued){
       const {origin,to,dash}=sweepAim.plan
       drawAim(ctx,screen(origin),s,aspect,{...cloudShape(dash.length),landing:to},dash.v,origin)
@@ -3160,7 +3165,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           v.team!==player.team&&v.hp&&!v.retired&&!hidden.has(v)&&covers(v,s*.6))))
     }
     const bars=[],otherBars=[]
-    let airbornePortraits
+    let airbornePortraits,soldierIcons
     let crowdedCrystal
     const peek=game.input.camera?.hero?game.input.camera:null
     const watched=game.replay?game.input.spectator:peek||(player.hp?player:game.input.spectator)
@@ -3242,6 +3247,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           const core=defenseCore(u),[px,py]=hudPoint(core,core.height)
           placeholder(ctx,u,px,py,s,color)
           if(!game.replay&&game.canFocus(u,hidden))rememberHit(u,px,py,structureRadius(u,s))
+        }else if(flat&&small&&!u.vanguard){
+          const r=s*(u.siege?1:.75)
+          soldierIcons??=[]
+          soldierIcons.push({u,x:mx,y:my-r*.55,r,color,tapBody})
         }else placeholder(ctx,u,mx,my,s,color)
       }
       if(u.hero&&t-u.levelAt<1.5&&!reduced.matches){
@@ -3507,7 +3516,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const slash=player.halberdSlash
       const blink=slash&&!slash.sweep&&spec===shape(player.hero,3,'flash')&&areas?.[0]?.point
       const area=strikeArea(player,blink?shape(player.hero,0):spec)
-      if(soul||area&&!smashPlan&&!moon&&!halberd){
+      if(roaring){
+        for(const {target,position,blocked} of roaring.contacts.values())
+          if(target.hero&&!position&&!blocked)markHero(target,target===game.input.castTarget)
+      }else if(soul||area&&!smashPlan&&!moon&&!halberd){
         const {targets}=soul??strikePreview(game,area,blink?slash.dir:aim,e=>hidden.has(e),blink||undefined)
         if(soul)for(const {target,p,inside} of soul.trails)markStride(target,p,inside)
         for(const e of targets){
@@ -3622,6 +3634,14 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     heroBars.length=0
     for(let i=startBars;i<occupied.length;i++)heroBars.push(occupied[i])
     placeUnitBars(otherBars,occupied,w,h)
+    if(soldierIcons){
+      const fixed=soldierObstacles(sorted,otherBars,occupied,barControls)
+      for(const {u,x,y,r,color,tapBody} of soldierIcons){
+        const icon=soldierMarker(x,y,r,fixed,w,h,tapBody?(px,py)=>pickEnemy(px,py,true)?.u===u:null)
+        placeholder(ctx,u,icon.x,icon.y,s,color,icon)
+        fixed.push({left:icon.x-icon.r,right:icon.x+icon.r,top:icon.y-icon.r,bottom:icon.y+icon.r})
+      }
+    }
     if(airbornePortraits)for(const {image,px,py,r} of airbornePortraits){
       const face=leapPortrait(px,py,r,occupied.concat(barControls),w,h)
       const radius=face.width/2
@@ -4592,7 +4612,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         if(vaultHit?.label)groundLabel(e,vaultHit.label,vaultHit.blocked?'#ffab94':'#ffe087',2*s)
       }
       healingAim=healAim(game,spec)
-      const aimCenter=healingAim?.origin??soul?.origin??launch
+      const aimCenter=healingAim?.origin??soul?.origin??roaring?.plan.origin??launch
       const flameGuide=flame&&(blink||flame.spec===spec)
       if((!sweepAim||player.hero.id===538)&&!tempest&&!flameGuide&&(!clock||clock.shot)&&!indicator&&spec.kind!=='sector'&&spec.kind!=='area'&&spec.kind!=='box')
         drawAim(ctx,screen(aimCenter),s,aspect,pierce?.spec===spec?pierce.guide:spec,direction,aimCenter,!!indicator)
@@ -4851,7 +4871,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       tremorHint:tremor?.description,tremorFlash:flashPoint?tremor?.description:undefined,
       blastButton:soul?1:fanHint?0:piercingHint?(pierce.slot??0):blast?1:globalHint?(shotGuide.rocket?1:2):clock?(clock.ultimate?2:0):iceAim?.slot??mechAim?.plan.slot??spinAim?.plan.slot??blastAim?.plan.slot,blastHint:soul?.label??fanHint?.description??piercingHint??blast?.description??globalHint??clock?.description??iceAim?.description??blastAim?.description,magmaHint:magma?.description,whirlHint:whirl?.description??(!flashPoint?rotations?.description:undefined),
       whirlFlash:flashPoint?rotations?.description:undefined,
-      noteHint:notes?.description,brandHint:brand?.description??returning,strikeGuide:strikeTimer??strikeGuide,moonHint:moon?.description,starHint:starAim?.description,dashHint:moon||starAim?undefined:sweepAim?.description??tempest?.description??advance?.description,
+      noteHint:notes?.description,brandHint:brand?.description??returning,strikeGuide:strikeTimer??strikeGuide,moonHint:moon?.description,starHint:starAim?.description??roaring?.description,dashHint:moon||starAim||roaring?undefined:sweepAim?.description??tempest?.description??advance?.description,
       leapHint:leapHit?.hint,
       vaultHint:vaultHit?.label?vaultHit.label+' · '+vaultHit.hint:vaultHit?.hint,
       searchHint:scan?.description??stormHint,nextSearch:!danger&&scan&&!scan.held?scan.hint:nextSearch?.hint,

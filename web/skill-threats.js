@@ -20,7 +20,7 @@ import {magicSkill} from './strikes.js'
 import {fanDefenseMotion} from './fan-motion.js'
 import {fanTrace,fanPath} from './fan-contacts.js'
 import {meteorContact} from './meteor-contacts.js'
-import {boltCount,boltDelay,nextBolt,echoPoint,echoLanding,inLanding} from './millennium-echo.js'
+import {risingContacts} from './echo-contacts.js'
 import {waveContact,echoContact} from './thunder-contacts.js'
 import {judgmentImpact} from './judgment.js'
 import {barrageFlight} from './barrage-contacts.js'
@@ -88,29 +88,6 @@ export function echoThreat(g,h,shot,at,from,struck,groundAt){
   return echoContact(g,h,shot,at,h.team,from,struck,g.time+horizon,route)
 }
 
-// Keep the current steering position until another tick changes it.
-// Simulate priority on a copy so checking a shield cannot divert a bolt.
-function risingThreats(g,h,u,hidden,add,groundAt){
-  const cast=u.thunderCast,t=g.time
-  if(!cast?.struck)return
-  function warn(at,power){
-    add({at,u,power,magic:true,spell:true,slot:2,source:cast})
-  }
-  const route=groundAt||((h.nimbus||steering(g,h))&&steeringPath(g,h))
-  const position=route&&((e,at)=>e===h?route(at):e)
-  const struck=new Set(cast.struck)
-  for(let j=cast.fired;j<boltCount;j++){
-    const at=impactTime(t,cast.at+boltDelay(j)-t)
-    if(at>t+horizon+1e-8)break
-    const target=nextBolt(g,u,struck,u,hidden,at,position)
-    if(!target)continue
-    struck.add(target)
-    if(target===h)warn(at,cast.bolt)
-  }
-  if(u.rising<=t+horizon+1e-8&&inLanding(u,h,echoLanding(u),u.rising,echoPoint(h,u.rising,position)))
-    warn(u.rising,cast.blast)
-}
-
 // A ground forecast may follow a walk or use a Flash landing. Keep
 // vision, locked attacks and collision history on the actual hero.
 export function skillThreats(g,h,add,groundAt){
@@ -163,7 +140,10 @@ export function skillThreats(g,h,add,groundAt){
     if(u.whirls&&visible(u,u))spinThreats(g,u,h,horizon,add,groundAt)
     if(u.hurricane||u.mechJump||u.claw||u.mechSpin)physical=true
     if(u.warrior&&visible(u,u))warrior=u
-    if(u.rising>t&&visible(u,u))risingThreats(g,h,u,hidden,add,groundAt)
+    if(u.rising>t&&visible(u,u)){
+      const echo=risingContacts(g,h,u,t+horizon,groundAt)
+      if(echo)for(const bolt of echo.hits)add(bolt)
+    }
   }
   if(physical)physicalSpinThreats(g,h,horizon,add,groundAt)
   // The armor pulses are queued after the hero motion pass.

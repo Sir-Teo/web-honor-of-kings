@@ -1,3 +1,4 @@
+import {risingContacts} from './echo-contacts.js'
 import {vaultRisk} from './vault-danger.js'
 import {excaliburImpact} from './excalibur-danger.js'
 import {flashDash} from './dash-danger.js'
@@ -30,6 +31,12 @@ function flashThunder(g,h,point,consider,compare){
   function chain(shot,at,from,seen){
     const first=p=>exposed(echoContact(g,h,shot,at,h.team,from,seen,Infinity,p))
     compare('Echo','In Echo chain',first(),first(point))
+  }
+  for(const u of g.heroes){
+    if(!(u.rising>t)||!visible(u,u))continue
+    const before=risingContacts(g,h,u)?.first
+    const after=risingContacts(g,h,u,Infinity,()=>point)?.first
+    compare('Echo',after?.blast?'In Echo landing':'Echo bolt',before?.at,after?.at)
   }
   // A queued link survives the disappearance of the original bolt.
   for(const job of g.queue){

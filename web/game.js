@@ -45,7 +45,7 @@ import {comboContact,updateTiming} from './combo-timing.js'
 import {defenseMultiplier} from './mitigation.js'
 import {recastMode,recastOpening} from './recast.js'
 import {difficulty,manualHero,needsRetreat} from './difficulty.js'
-import {sweepRelease,dashRelease,tapAdvance,directionalDash,gaoOrigin,thunderOrigin,yingOrigin} from './dash.js'
+import {roaringOrigin,sweepRelease,dashRelease,tapAdvance,directionalDash,gaoOrigin,thunderOrigin,yingOrigin} from './dash.js'
 import {tapThunder} from './thunder-assist.js'
 import {tapStrike} from './gao-assist.js'
 import {tapCloud} from './cloud-assist.js'
@@ -143,7 +143,7 @@ import {advanceLuban,advanceGrenade,castLuban,suppress,strafeDuration,barrageRea
 import {advanceAfterglow,advanceSun,bowAttack,bowHit,castBow} from './hou-yi.js'
 import {advanceSweep} from './dash-sweep.js'
 import {sampleCharge} from './charge-path.js'
-import {ultimateShape,chase,trackCharge} from './ying-timing.js'
+import {sweepShape,ultimateShape,chase,trackCharge} from './ying-timing.js'
 import {advanceStar} from './starburn.js'
 import {castYing,spearAttack,spearForms,spearCount,chargeLevel,cloudReach,beginCharge} from './ying.js'
 import {alertFalcon,advanceGust} from './falcon.js'
@@ -152,7 +152,7 @@ import {setupPortal,claimSide,sideSpawns,sideTick,portalTick,travelBreak,interru
 import {canPetrify,slingMark} from './contact-control.js'
 import {stunWindow,intimidatePenalty} from './area-control.js'
 import {groundSpell,tapArea,groundCast,blastOrigin,blastRelease,groundDelay,groundPoint} from './area-aim.js'
-import {strikeArea,strikeAim,strikeFacing,soulFrame,strikeRelease,thrustFrame,smashFrame,tapThrust,tapSmash,smashFlash} from './strike-aim.js'
+import {tapSweep,strikeArea,strikeAim,strikeFacing,soulFrame,strikeRelease,thrustFrame,smashFrame,tapThrust,tapSmash,smashFlash} from './strike-aim.js'
 import {tapSling} from './sling-aim.js'
 import {tapPiercing,piercingSkill,piercingFlash} from './piercing-aim.js'
 import {reach,shape,indicatorSlot,targetedLeap} from './aim.js'
@@ -1832,6 +1832,7 @@ export class Match{
     if(useLock&&chosen.invulnerable>t)return {error:'Target immune'}
     const moon=u===human&&id===538&&!i
     const star=u===human&&id===538&&i===2&&!u.star
+    const sun=u===human&&id===538&&i===2&&recastMode(u,i,t)
     const cloud=u===human&&id===538&&i===1
     const thunder=u===human&&id===537&&!i
     const swing=u===human&&(!aim||portrait)&&(id===114&&i===1||id===123&&!i)?strikeRelease(this,i):undefined
@@ -1841,6 +1842,7 @@ export class Match{
     const origin=lianWait?lianOrigin(this,i,advanceTime(t,lianWait)):soul?soul.origin:swing?swing.origin:dash?dash.origin:u===human&&id===142&&(!aim||portrait)?flameOrigin(this,u,i):
       u===human&&id===537&&i<2&&(!aim||portrait)?thunderOrigin(this,u,previewWait(this,i)):
       u===human&&id===153&&i>0&&(!aim||portrait)?gaoOrigin(this,u,i,previewWait(this,i)):
+      sun?roaringOrigin(this,advanceTime(t,previewWait(this,i))):
       (moon||cloud||star)&&!aim&&!portrait?yingOrigin(this,u,i,previewWait(this,i)):
       u===human&&groundCast(id,i)?blastOrigin(this,i):castOrigin(u,i,t)??u
     // Both sources are already validated. Hiding portrait buttons must
@@ -1926,7 +1928,11 @@ export class Match{
     }
     const strike=strikeArea(u,spec),pierce=piercingSkill(u,i),sling=id===153&&i===1
     if((strike||pierce||sling)&&aim)aim=strikeFacing(u,aim)
-    if(moon&&target?.hero&&!portrait&&(!aim||lockedAim)){
+    if(sun&&spec===sweepShape&&target?.hero&&!portrait&&(!aim||lockedAim)){
+      const direct=aim||strikeFacing(u,dir(origin,placement||target))
+      const turn=tapSweep(this,origin,target,direct,lockedAim)
+      if(turn!==direct)aim=turn
+    }else if(moon&&target?.hero&&!portrait&&(!aim||lockedAim)){
       aim=tapMoon(this,target,aim||strikeFacing(u,dir(origin,placement||target)),lockedAim,origin)??aim
     }else if(thunder&&target?.hero&&!portrait&&(!aim||lockedAim)){
       aim=tapThunder(this,target,aim||dir(origin,placement||target),lockedAim,origin)??aim

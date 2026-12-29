@@ -301,7 +301,7 @@ export function castWukong(g,u,i,v,hit){
       fx.monkey='slam'
     })
     for(const [i,delay] of slamScans.entries()){
-      g.later(u,delay,()=>{
+      const scan=()=>{
         if(!field.center)return
         field.next=i+1
         for(const e of g.enemies(u,slamRadius,field.center)){
@@ -311,7 +311,10 @@ export function castWukong(g,u,i,v,hit){
           markLaunch(e,g.time,1)
           e.mark={owner:u,until:g.time+6,left:3,damage:bonus}
         }
-      })
+      }
+      scan.pulseField=field
+      scan.scan=i
+      g.later(u,delay,scan)
     }
     return
   }

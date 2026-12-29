@@ -165,6 +165,7 @@ For an existing Chromium installation, set `CHROME_EXECUTABLE_PATH` to the brows
 | Last hits during Arthur’s Whirling Strike, seal burns, sword sweeps and charged attacks | `node --test tests/arthur-farm.test.js`, `ARTHUR=1 node tests/piercing-farm.cjs`, `ARTHUR=1 WEBGL=1 node tests/piercing-farm.cjs` |
 | Last hits through Furious Advance, Golden Cudgel and staff swings, execution timing and gold | `node --test tests/wukong-farm.test.js`, `WUKONG=1 node tests/piercing-farm.cjs`, `WUKONG=1 WEBGL=1 node tests/piercing-farm.cjs` |
 | Last hits through Vortex Brand bounces and Blade Tempest cuts, isolation, manual targeting and payouts | `node --test tests/kaizer-farm.test.js`, `KAIZER=1 node tests/piercing-farm.cjs`, `KAIZER=1 WEBGL=1 node tests/piercing-farm.cjs` |
+| Golden Cudgel against moving soldiers and monsters, late hits and Smite | `CUDGEL=1 node tests/piercing-farm.cjs`, `CUDGEL=1 node tests/hunt-forecast.cjs` |
 | Furious Advance through moving blockers, execute threshold, boss exception, Last Hit and Smite | `VAULT=1 node tests/piercing-farm.cjs`, `VAULT=1 node tests/hunt-forecast.cjs`, `node --test tests/wukong-farm.test.js tests/hunt-forecast.test.js` |
 | Millennium Echo bolt priority, landing blast, Last Hit, Smite and Resist above the cast timer | `MILLENNIUM=1 node tests/piercing-farm.cjs`, `MILLENNIUM=1 node tests/hunt-forecast.cjs`, `node --test tests/piercing-farm.test.js tests/hunt-forecast.test.js` |
 | Thunderblaze in lane and jungle, tip range, camp HP at the screen edge, dash interruptions and simultaneous hits | `THUNDERBLAZE=1 node tests/piercing-farm.cjs`, `THUNDERBLAZE=1 node tests/hunt-forecast.cjs`, `node --test tests/piercing-farm.test.js tests/hunt-forecast.test.js` |
@@ -395,7 +396,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Sun Bin’s countdown on heroes and camps, Time Flux and Time Lapse | `node tests/sun-clock.cjs`, `node tests/sun-bin.cjs` |
 | Wukong’s seven-second staff preview and combat glow | `node tests/staff-preview.cjs`, `node tests/staff-power.cjs` |
 | Ying’s Spin and Sweep transitions and landing aim | `node tests/ying-aim.cjs` |
-| Moonslash and Starburn against Blade Tempest and Lu Bu’s leap, queued taps, interrupted dashes and healing | `node --test tests/ying-contacts.test.js`, `node tests/ram-tempest.cjs` |
+| Moonslash, Starburn, Spin and Sweep against Blade Tempest and Lu Bu’s leap, queued taps, interrupted dashes and healing | `node --test tests/ying-contacts.test.js tests/roaring-aim.test.js`, `node tests/ram-tempest.cjs` |
 | Starburn landing, four stabs, return timing, Spin interruption and Cloudchaser combos | `node --test tests/star-aim.test.js`, `node tests/star-aim.cjs`, `WEBGL=1 node tests/star-aim.cjs` |
 | Moonslash tap lead, bot casts against launch resistance, team vision, group targeting, locked heroes, sudden stops and manual override | `node --test tests/moon-assist.test.js`, `node tests/moon-assist.cjs`, `WEBGL=1 node tests/moon-assist.cjs` |
 | Moonslash timing, launches, moving targets, shield spending and the queued Cloudchaser combo | `node --test tests/moon-aim.test.js`, `node tests/moon-aim.cjs`, `WEBGL=1 node tests/moon-aim.cjs` |
@@ -411,7 +412,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Ground coverage, camera picking and nine painted landmarks at two zoom levels | `node tests/battle-projection.cjs` |
 | Two-finger minimap aiming, protected Cancel crossings, release order and projectile contact in Chrome | `node tests/minimap-aim.cjs` |
 | Incoming shot warnings, steering into direct hits and splash, fog, Recall, immunity timing, teammate interceptions and bot dodges | `node --test tests/shot-danger.test.js tests/bot-projectiles.test.js`, `node tests/shot-danger.cjs` |
-| Millennium Echo bolt priority, safe landing, moving targets, shield timing and visible threats | `node --test tests/echo-guide.test.js tests/skill-threats.test.js`, `node tests/resolve-queue.cjs`, `WEBGL=1 node tests/resolve-queue.cjs` |
+| Millennium Echo bolt priority, Blade Tempest, Flash landings, shield timing and visible threats | `node --test tests/echo-guide.test.js tests/skill-threats.test.js`, `node tests/resolve-queue.cjs`, `WEBGL=1 node tests/resolve-queue.cjs` |
 | Devara’s free casts, the Legacy transition, chained dash landings and tower warnings | `node --test tests/resolve-queue.test.js tests/movement-danger.test.js`, `node tests/resolve-queue.cjs`, `WEBGL=1 node tests/resolve-queue.cjs` |
 | Vaulting Shot against Nimbus, queued release range, bolt damage and tower visibility during a drag | `node tests/vault-flight.cjs`, `WEBGL=1 node tests/vault-flight.cjs` |
 | Vaulting Shot steering, fan and precise locks, HP captions, contact, airborne lock loss, landings over walls, bolt tiers, target protection and Practice damage totals | `node --test tests/vault-aim.test.js`, `node tests/vault-aim.cjs`, `node tests/vault-steering.cjs`, `WEBGL=1 node tests/vault-aim.cjs` |
@@ -452,7 +453,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Hero visibility and shadows on lanes, jumps and cliffs | `node tests/lighting.cjs`, `node tests/battle-shadow.cjs` |
 | Compare reused Canvas shadows with fresh depth tests during motion, clipping, fading and camera changes | `node --test tests/battle-shadow.test.js` |
 | Delayed Canvas hero attacks, picking the tower before and after its mesh arrives, and attacking it with the Tower button | `node tests/canvas-siege.cjs` (development server) |
-| Temporary unit symbols before portraits arrive and after failed downloads | `node tests/actor-marker.cjs` (development server) |
+| Temporary symbols, blocked downloads, crowded soldier HP bars and tap targets | `node --test tests/actor-marker.test.js`, `VAULT=1 node tests/piercing-farm.cjs`, `node tests/actor-marker.cjs` (development server) |
 | Canvas tower loading, delayed rubble, texture fallback, collapse and rewind | `node tests/canvas-tower.cjs` (development server) |
 | Canvas wave deployment, delayed strikes and stuns, clip retry and soldier reuse | `node tests/canvas-wave.cjs` (development server) |
 | Canvas combat, model retry, portraits and fog | `node tests/canvas-match.cjs` |

@@ -1,3 +1,4 @@
+import {releasedCudgel,cudgelFields} from './pulse-fields.js'
 import {activeSweep,activeTremor,tremorFrames} from './tremor-farm.js'
 import {activeMagma,magmaFields} from './magma-farm.js'
 import {activeDian,dianFields} from './dian-farm.js'
@@ -44,6 +45,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   if(v===g.falcon)return
   const lightning=g.thunderWaves.length||g.shots.some(s=>s.thunder)||g.queue.some(j=>j.fn.echo)
   const hasQiao=g.heroes.some(a=>a.fan?.x!=null)||g.queue.some(j=>j.fn.breeze?.strike||j.fn.meteor)
+  const hasCudgel=g.pulseFields.some(f=>releasedCudgel(f,u.team))
   const hasEcho=g.queue.some(j=>activeEcho(j,u.team))
   const hasTremor=g.heroes.some(a=>activeSweep(a,u.team))||g.queue.some(j=>activeTremor(j,u.team))
   const hasMagma=g.queue.some(job=>activeMagma(job,u.team))
@@ -58,7 +60,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   const hasBeam=g.heroes.some(a=>channeling(a,u.team,g.time))
   const hasArrows=g.feathers.some(p=>releasedArrow(p,u.team,g.time))
   let splashes=globalSplashes(g,u.team,horizon)
-  if(!hasEcho&&!hasTremor&&!hasMagma&&!hasDian&&!hasHalberd&&!hasHammer&&!hasMech&&!hasWarrior&&!hasStar&&!oak.length&&!splashes.length&&!hasArrows&&!hasBlade&&!hasBeam&&!lightning&&!g.judgments.length&&!g.notes.length&&!hasTime&&!hasQiao&&!g.dajiShots.length&&!g.fireballs.length&&!g.cinders.length)return
+  if(!hasCudgel&&!hasEcho&&!hasTremor&&!hasMagma&&!hasDian&&!hasHalberd&&!hasHammer&&!hasMech&&!hasWarrior&&!hasStar&&!oak.length&&!splashes.length&&!hasArrows&&!hasBlade&&!hasBeam&&!lightning&&!g.judgments.length&&!g.notes.length&&!hasTime&&!hasQiao&&!g.dajiShots.length&&!g.fireballs.length&&!g.cinders.length)return
   const pack=v.wild?.pack??[v]
   const zones=[],seconds=horizon-g.time
   const travel=e=>e.kind==='minion'?seconds*(e.flight?flightSpeed:vanguardSpeed):e.buff?seconds*(e.speed||0):0
@@ -83,6 +85,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   const timePlan=hasTime?timeZones(g,u.team,seconds,travel,include):null
   const daggers=timePlan?.carriers.some(e=>e.hero)?g.daggers.filter(p=>!p.drawing&&
     p.u.team===u.team&&!p.u.retired&&inSight(g,p,u.team,u)):[]
+  const cudgel=hasCudgel?cudgelFields(g,u.team,seconds,include):null
   const echo=hasEcho?echoFields(g,u.team,seconds,include):null
   const tremor=hasTremor?tremorFrames(g,u.team,seconds,include):null
   const magma=hasMagma?magmaFields(g,u.team,include):null
@@ -99,7 +102,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   const relays=tremor?.vault||echo||stars?.waves||bolts.length>0||splashes.length>0||arrows.length>0||!!timePlan||blades.length>0||notes.length>0||orbs.length>0
   const shots=g.dajiShots.filter(p=>!p.drawing&&p.u.team===u.team&&!p.u.retired&&
     (relays||(p.target?pack.includes(p.target):!p.struck.has(v)))&&inSight(g,p,u.team,u))
-  if(!tremor&&!magma&&!dian&&!halberd&&!hammer&&!mech&&!warrior&&!stars&&!beam&&!shots.length&&!plan&&!flames.length&&!vortices.length&&!qiaoPlan&&!relays)return
+  if(!cudgel&&!tremor&&!magma&&!dian&&!halberd&&!hammer&&!mech&&!warrior&&!stars&&!beam&&!shots.length&&!plan&&!flames.length&&!vortices.length&&!qiaoPlan&&!relays)return
   let bodies=new Map()
   for(const m of pack){
     if(!m.hp||m.returning||g.concealed(m,u.team))continue
@@ -110,7 +113,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   const target=bodies.get(v)
   if(!target)return
   const members=[...bodies.values()]
-  const trackAggro=echo||tremor||magma||dian||halberd||hammer||mech||warrior||stars||bolts.length>0||blades.length>0||splashes.length>0||!!beam||arrows.length>0
+  const trackAggro=cudgel||echo||tremor||magma||dian||halberd||hammer||mech||warrior||stars||bolts.length>0||blades.length>0||splashes.length>0||!!beam||arrows.length>0
   // Ranged hits can reach past the leash. Keep the attack history
   // private, including the timestamps drawAggro updates in place.
   if(trackAggro)for(const [original,m] of bodies){
@@ -303,6 +306,13 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
       waves.push({u:a,at,name,power,point,magic:false,order:-.25,hammer:true,conditional:true})
     else if(landed)damageOther(a,m,power,'hammer',point,false)
   }
+  function cudgelHit({u:a,at,f,order},m){
+    const landed=spellLands(m,a,1,at)
+    if(m.teleportGuards||guarded?.has(m))return
+    if(m===target)waves.push({u:a,at,order,power:f.power,magic:false,launch:1,conditional:true,
+      name:'Golden Cudgel',cudgel:{x:m.x,y:m.y}})
+    else if(landed)damageOther(a,m,f.power,'pulse',a,false)
+  }
   function echoHit({u:a,at,power,point,order,blast},m){
     const landed=spellLands(m,a,0,at)
     if(m.teleportGuards||guarded?.has(m))return
@@ -448,7 +458,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
       if(landed&&!z.rocket)sunSlow(sim,m,.3+.15*z.rank,1)
     }
   }
-  const pending=()=>echo&&sim.time<echo.last||tremor&&sim.time<tremor.last||magma&&sim.time<magma.last||dian&&sim.time<dian.last||halberd&&sim.time<halberd.last||hammer&&sim.time<hammer.last||mech&&sim.time<mech.last||warrior&&sim.time<warrior.last||sim.oakBolts.length||sling?.daggers.length||blade?.shots.length||splashes.length||arrows.length||sim.dajiShots.length||sim.fireballs.length||sim.cinders.length||
+  const pending=()=>cudgel&&sim.time<cudgel.last||echo&&sim.time<echo.last||tremor&&sim.time<tremor.last||magma&&sim.time<magma.last||dian&&sim.time<dian.last||halberd&&sim.time<halberd.last||hammer&&sim.time<hammer.last||mech&&sim.time<mech.last||warrior&&sim.time<warrior.last||sim.oakBolts.length||sling?.daggers.length||blade?.shots.length||splashes.length||arrows.length||sim.dajiShots.length||sim.fireballs.length||sim.cinders.length||
     beam?.pending()||qiao?.pending()||orbs.length||chain?.flights.length||clock?.pending()||thunder?.pending()
   for(let n=1;pending()||stars&&sim.time<stars.last;n++){
     sim.time=advanceTime(g.time,n*dt)
@@ -470,6 +480,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
     dian?.advance(sim,dianHit,bodies)
     warrior?.advance(sim,warriorHit)
     stars?.queued(sim.time,bodies,starHit)
+    cudgel?.advance(sim,cudgelHit)
     echo?.advance(sim,units,echoHit,clock)
     thunder?.queued()
     clock?.fuses()

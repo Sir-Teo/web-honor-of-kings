@@ -242,6 +242,8 @@ With **Last-hit, tower, camp and sharing hints** on, a finish or countdown can a
 
 **Furious Advance → Smite** counts down to Wukong’s first contact. Another unit can intercept him. Below 15% HP, his dash can finish a regular monster on its own. Bosses are exempt.
 
+**Golden Cudgel → Smite** appears once Wukong releases the slam. A monster chasing a hero into the ring can still take the hit on the last pulse. Each monster takes damage only once.
+
 **Echo bolt → Smite** and **Echo landing → Smite** show which part of Devara’s **Millennium Echo** should bring the monster into range. A bolt can switch targets. Wait for **Smite now** before releasing.
 
 **Thunderblaze → Smite** counts down to the part of Devara’s dash that hits the monster. The tip can reach past her landing point. If **Burst Ram** hits on the same tick, the guide names the hit that puts the monster in range.
