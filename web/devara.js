@@ -4,7 +4,7 @@ import {dashDuration,dashTravel,thunderPoint,echoRise,echoRadius} from './devara
 import {judgmentPlan,tapJudgment} from './judgment-aim.js'
 import {lineRelease} from './line-release.js'
 import {previewWait} from './skill-buffer.js'
-import {thunderOrigin} from './dash.js'
+import {thunderOrigin,thunderStop} from './dash.js'
 import {judgmentStep,judgmentRelease,judgmentRadius,judgmentRecovery} from './judgment.js'
 export {judgmentSpeed,judgmentDelay,judgmentStep,judgmentRadius} from './judgment.js'
 import {finishDraw} from './movement.js'
@@ -290,12 +290,12 @@ export function castDevara(g,u,i,{start,v,shift,hit,shield,color}){
 
 // Thunderblaze sweeps from the previous foot position through the next.
 // The last scan remains active even if terrain cut the movement short.
-export function thunderFrames(t,d,from,wait=0,stun=0){
+export function thunderFrames(t,d,from,wait=0,stun=0,stop){
   const [back,front,width]=thunderBox,frames=[]
   const count=Math.ceil((d.at+dashDuration-t)*tickRate-1e-8)
   for(let n=wait+1;n<=count;n++){
     const at=advanceTime(t,n/tickRate)
-    if(stun>at)break
+    if(stun>at||stop&&at>stop.at)break
     const age=at-d.at,to=dashTravel(d.length,age)
     const point=thunderPoint(d.start,d.end,d.length,age)
     frames.push({at,n,point,origin:d.start,v:d.dir,lo:from+back,hi:to+front,width})
@@ -308,7 +308,7 @@ export function thunderFrames(t,d,from,wait=0,stun=0){
 export function thunderContact(g,u,v,points){
   const d=u.lightningDash
   if(!d||d.seen.has(v))return
-  const frames=thunderFrames(g.time,d,dist(u,d.start),0,u.stun)
+  const frames=thunderFrames(g.time,d,dist(u,d.start),0,u.stun,thunderStop(g,u,d))
   const track=!points&&g.settings.leadAim&&projectileStride(g,u,v)
   const path=points||(track&&[null,...strideSamples(v,track,frames)])
   for(const {at,n,point,lo,hi,width} of frames){

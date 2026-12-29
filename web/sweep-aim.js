@@ -1,3 +1,4 @@
+import {halberdPoint} from './lu-bu.js'
 import {tickRate,impactCountdown} from './match-clock.js'
 import {maxStrideSpeed,projectileStride,strideSamples} from './stride.js'
 import {marchPreview} from './march-preview.js'
@@ -91,12 +92,17 @@ export function* sweepTargets(g,hidden,origin,reach,ticks,seen){
 
 export function sweepGuide(g,hidden,{plan,frames,dash,origin,reach,hitAt,preceding}){
   const {player:u,input:i}=g,ticks=frames.at(-1).n
-  const contacts=new Map(),trails=[]
+  const contacts=new Map(),trails=[],dodges=[]
   for(const {v,points,track} of sweepTargets(g,hidden,origin,reach,ticks,dash.seen)){
-    let miss
+    let miss,dodge=false
     for(const frame of frames){
       if(!frame)continue
-      const {area,n}=frame,point=points?.[n]??v
+      const {area,n,at}=frame
+      const point=v.halberd?halberdPoint(v,at):points?.[n]??v
+      if(!point){
+        if(area&&coversStrike(area,area.origin,area.v,v.halberd.from??v))dodge=true
+        continue
+      }
       const hit=hitAt(u,v,frame,point,dash)
       if(!hit){
         if(track&&!miss&&coversStrike(area,area.origin,area.v,v))miss=point
@@ -107,10 +113,22 @@ export function sweepGuide(g,hidden,{plan,frames,dash,origin,reach,hitAt,precedi
       break
     }
     const p=contacts.get(v)?.point
-    if(track&&(p||miss))trails.push({target:v,p:p??miss,inside:!!p})
+    if(v.halberd){
+      if(!p&&dodge)dodges.push(v)
+      if(p&&p!==v)trails.push({target:v,p,inside:true})
+    }else if(track&&(p||miss))trails.push({target:v,p:p??miss,inside:!!p})
   }
-  if(!plan&&!contacts.size)return
-  return {plan,frames,contacts,trails,...readout(g,contacts,plan?.target??i.castTarget)}
+  if(!plan&&!contacts.size&&!dodges.length)return
+  const text=readout(g,contacts,plan?.target??i.castTarget)
+  if(dodges.length){
+    const label=dodges[0].hero.name+' dodges'
+    text.hint=contacts.size?text.hint+' · '+label:label
+    text.description=label+' · '+text.description
+  }else if([...contacts.values()].some(b=>b.target.halberd&&b.point!==b.target)){
+    text.hint+=' · Landing'
+    text.description+=' · Landing'
+  }
+  return {plan,frames,contacts,trails,dodges,...text}
 }
 
 // During a wall slide the sweep may turn several times. Draw each

@@ -27,7 +27,7 @@ function sample(duration,point){
   return steps
 }
 
-function thunderSteps(u,t,path){
+function thunderSteps(u,t,path,duration=dashDuration){
   const d=u.lightningDash
   const age=d?t-d.at:0
   const steps=d&&!(u.stun>t+1/tickRate)
@@ -35,7 +35,7 @@ function thunderSteps(u,t,path){
   // Include the turn itself. A dash back out can still cross tower
   // range for exactly one tick at the end of the first Thunderblaze.
   if(d)steps.push(path.origin)
-  return steps.concat(sample(dashDuration,dt=>thunderPoint(path.origin,path.end,path.left,dt)))
+  return steps.concat(sample(duration,dt=>thunderPoint(path.origin,path.end,path.left,dt)))
 }
 
 function vaultSteps(u,v,path){
@@ -63,8 +63,9 @@ export function skillPath(g,leap){
   }
   if(u.hero.id===537&&(preview?shape===skillShape(u.hero,0):input.bufferedSkill?.i===0)){
     const plan=thunderPlan(g)
-    if(!plan)return
-    const steps=thunderSteps(u,g.time,plan.path)
+    if(!plan||plan.stop?.before)return
+    const steps=thunderSteps(u,g.time,plan.path,plan.stop&&plan.stop.at-plan.dash.at)
+    if(plan.stop&&plan.stop.point!==plan.to)steps.push(plan.stop.point)
     if(plan.wait&&!u.lightningDash)steps.unshift(plan.origin)
     return {end:plan.to,steps}
   }

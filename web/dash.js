@@ -1,9 +1,9 @@
 import {tempestPath} from './kaizer.js'
 import {tempestDistance} from './kaizer-motion.js'
 import {arenaRadius,halberdInterrupt} from './lu-bu.js'
-import {advanceTime,impactTime} from './match-clock.js'
+import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {castOrigin,previewWait} from './skill-buffer.js'
-import {dashLanding} from './nav.js'
+import {dashLanding,open} from './nav.js'
 import {steerBefore} from './ground-steering.js'
 import {dashDuration,thunderPoint} from './devara-motion.js'
 import {lianOrigin} from './lian-po-release.js'
@@ -73,6 +73,34 @@ export function thunderInterrupt(g,u,e,origin,start,release=start){
   const point=dash&&!(u.stun>impactTime(g.time,0))&&at<=start+1e-8?
     thunderPoint(dash.start,dash.end,dash.length,at-dash.at):origin
   if(Math.hypot(point.x-center.x,point.y-center.y)<=arenaRadius+1e-8)return interrupted
+}
+
+// The sweep on the knockup tick still deals damage. On the next tick
+// a dash inside terrain snaps back to its last traversable sample.
+export function thunderStop(g,u,d,hidden,team=u.team){
+  const end=advanceTime(d.at,dashDuration)
+  for(const e of g.heroes){
+    if(!e.halberd||!e.hp||e.team===u.team||e.retired||(hidden?hidden.has(e):g.concealed(e,team)))continue
+    const stop=halberdInterrupt(g,u,e,end)
+    if(!stop||stop.at>=end)continue
+    if(stop.at<=d.at){
+      if(thunderInterrupt(g,u,e,d.start,d.at))return {...stop,before:true}
+      continue
+    }
+    const position=t=>thunderPoint(d.start,d.end,d.length,t-d.at)
+    const point=position(stop.at)
+    if(Math.hypot(point.x-stop.center.x,point.y-stop.center.y)>arenaRadius+1e-8)continue
+    let to=point
+    for(let t=stop.at;!open(to.x,to.y);){
+      t-=1/tickRate
+      if(t<=Math.max(g.time,d.at)+1e-8){
+        to=d.safe??d.start
+        break
+      }
+      to=position(t)
+    }
+    return {...stop,point,to}
+  }
 }
 
 export function yingOrigin(g,u,slot,wait){

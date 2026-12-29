@@ -14,6 +14,8 @@ import {defenseMotion} from './homing-arrival.js'
 import {controlDuration} from './boots.js'
 import {starScans,starLaunch} from './starburn.js'
 import {ramPower} from './lian-po.js'
+import {thunderStop} from './dash.js'
+import {halberdPoint} from './lu-bu.js'
 import {thunderFrames} from './devara.js'
 
 function sweepFrames(t,u,d){
@@ -45,7 +47,7 @@ export function dashPath(g,u,h,position){
     return
   }
   const t=g.time
-  const frames=thunder?thunderFrames(t,d,Math.hypot(u.x-d.start.x,u.y-d.start.y),0,u.stun):
+  const frames=thunder?thunderFrames(t,d,Math.hypot(u.x-d.start.x,u.y-d.start.y),0,u.stun,thunderStop(g,u,d,null,h.team)):
     cloud?cloudFrames(t,d,u.stun):sweepFrames(t,u,d)
   if(!frames.length)return
   const slot=cloud?1:0,stun=u.hero.id===105
@@ -208,7 +210,8 @@ export function dashContact(path,h,point=h){
       if(distance!=null)return {...f,point:dashLanding(f.origin,f.v,distance)}
       continue
     }
-    const target=typeof point==='function'?point(f.at):point
+    const target=h.halberd&&!path.locked?halberdPoint(h,f.at):typeof point==='function'?point(f.at):point
+    if(!target)continue
     if(!path.locked&&!coversStrike(f,f.origin,f.v,target))continue
     if(path.requiresContact&&h.immune>f.at)return
     return f

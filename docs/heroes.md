@@ -258,6 +258,8 @@ Garuda and Devara share one 87,380-byte reflection map in the hero viewer and ba
 
 Thunderblaze and Divine Judgment each give Devara three seconds to use the empowered attack. Thunderblaze travels up to 3.52 units at 20 units per second within a 200 ms action window. Both APK variants use the same three-unit-wide hit box. The aim guide and wall checks use the same travel limit. The dash leaves gold afterimages in WebGL and Canvas. The two poses and material color come from the APK’s DaSiKong spell01A prefabs. The exporter applies each prefab’s bone transforms and skips the detached weapon that lacks a bone binding. The browser estimates the spacing and fade along the dash. Reduced motion suppresses the battle trail.
 
+When Lu Bu jumps, **Takeoff dodge** means Thunderblaze would pass through him in flight. **Landing** marks a hit at his destination. A dash can still hit on the tick he lands. If the knockup cuts it short, **Dash stops** appears and the endpoint and tower warning adjust together.
+
 Try **Q → Q** with six Resolve. Aim the second Thunderblaze during the first dash. A blue ring marks the turn, the arrow shows the second landing and the tower warning checks both legs. You can also queue a free cast during the final half second of Millennium Echo. The skill icon changes to Legacy at 1.5 seconds and the cast fires at 1.8 seconds if you’re free to act.
 
 Hold **E** and aim with the mouse or drag Divine Judgment on touch. The blue circle shows the predicted two-unit blast area. During Thunderblaze the guide starts at the expected landing point. A stun that stops the dash short moves the guide back. The health estimate includes the dash if it has yet to hit the same hero.

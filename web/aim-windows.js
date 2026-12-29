@@ -64,6 +64,7 @@ export function contains(ranges,angle){
 export function sweepWindows(origin,steps,points,offset=0){
   const pieces=[]
   for(let i=0;i<steps.length;i++){
+    if(!points[i+offset])continue
     for(const [a,b] of windows([],steps[i],origin,points[i+offset],0)){
       if(a<=b)pieces.push([a,b])
       else pieces.push([a,turn],[0,b])

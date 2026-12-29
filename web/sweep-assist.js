@@ -1,3 +1,4 @@
+import {halberdPoint} from './lu-bu.js'
 import {tickRate} from './match-clock.js'
 import {clearLine} from './nav.js'
 import {crossesRing} from './ground-route.js'
@@ -12,7 +13,8 @@ import {sweepWindows,facing,margin} from './aim-windows.js'
 function catches(frames,{e,guard},points){
   for(let i=0;i<frames.length;i++){
     const {at,area}=frames[i]
-    if(e.untargetableUntil>at||!coversStrike(area,area.origin,area.v,points?.[i]??e))continue
+    const point=points?points[i]:e
+    if(!point||e.untargetableUntil>at||!coversStrike(area,area.origin,area.v,point))continue
     return !(e.invulnerable>at||guard>at||e.recall&&e.recall<at-1e-8)
   }
   return false
@@ -53,8 +55,13 @@ export function assistSweep(g,u,target,direct,{lead,group,origin,wait,steps,corn
   const samples=wait?steps.map(s=>({n:s.n+wait})):steps
   const paths=[]
   for(const e of group?g.heroes:[target]){
-    if(!e.hp||e.retired||e.returning||e.team===u.team||e.untargetableUntil>g.time||
-      dist(e,origin)>reach+maxStrideSpeed*(ticks+wait)/tickRate||g.concealed(e,u.team))continue
+    if(!e.hp||e.retired||e.returning||e.team===u.team||g.concealed(e,u.team))continue
+    if(e.halberd){
+      const points=samples.map(s=>halberdPoint(e,g.time+s.n/tickRate))
+      if(points.some(p=>p&&dist(p,origin)<=reach+1e-8))paths.push({e,points,guard:guardUntil(e)})
+      continue
+    }
+    if(e.untargetableUntil>g.time||dist(e,origin)>reach+maxStrideSpeed*(ticks+wait)/tickRate)continue
     const track=lead&&projectileStride(g,u,e)
     const pending=track&&walkPending(g,e)
     if(dist(e,origin)>reach+(track?.speed??0)*(ticks+wait-(pending?0:1))/tickRate+1e-8)continue
@@ -66,7 +73,7 @@ export function assistSweep(g,u,target,direct,{lead,group,origin,wait,steps,corn
   // A fully blocked dash can lose the last trail sample. Never compare
   // two different scan timelines or steer away from an in-place cast.
   if(before.length!==steps.length)return
-  const retain=primary.points&&catches(before,primary)
+  const retain=!target.halberd&&primary.points&&catches(before,primary)
   function score(frames){
     if(frames.length!==steps.length||!catches(frames,primary,primary.points)||retain&&!catches(frames,primary))return 0
     let count=1

@@ -62,7 +62,7 @@ import {heartTravel,soulTouchdown} from './daji-contacts.js'
 import {dajiRelease,soulSpeed,soulDistance,soulFront} from './daji-timing.js'
 import {oakPath,oakRelease} from './yu-timing.js'
 import {oakRate} from './consort-yu.js'
-import {assistThunder} from './thunder-assist.js'
+import {assistThunder,thunderEngage} from './thunder-assist.js'
 import {assistMoon} from './moon-assist.js'
 import {assistCloud} from './cloud-assist.js'
 import {assistStrike} from './gao-assist.js'
@@ -537,6 +537,7 @@ export function combatAim(g,u,v,i,d){
   const lead=leadAim(g,u,v,i,d)
   const aim=lead||{x:(v.x-u.x)/(d||1),y:(v.y-u.y)/(d||1),distance:d}
   const spec=u.hero.id===538&&i===2?ultimateShape(u,g.time):shape(u.hero,i)
+  if(v.halberd&&id===537&&i===0&&!thunderEngage(g,u,aim))return null
   if(v.halberd&&(globalSkill(u,i)||id===118&&i!==1||id===537&&i===1)){
     // A second hero behind the leap can still be hit. Only redirect
     // to the landing if the new line will catch the intended hero.

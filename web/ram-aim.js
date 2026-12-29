@@ -2,6 +2,7 @@ import {ramFrames,ramHit,ramPreview} from './lian-po-release.js'
 import {tremorPower} from './lian-po.js'
 import {tickRate,impactTime} from './match-clock.js'
 import {ramDistance,ramWidth,ramDepth} from './lian-po-timing.js'
+import {halberdPoint} from './lu-bu.js'
 import {dist} from './kits.js'
 import {sweepGuide} from './sweep-aim.js'
 
@@ -16,7 +17,9 @@ function preceding(g,v,frames,points,hit){
     if(at>=hit.at||v.untargetableUntil>at)continue
     const n=Math.round((at-g.time)*tickRate)
     const center=w.tremor?frames[n]?.p??w:w
-    const point=points?.[n]??v,gap=dist(point,center)
+    const point=v.halberd?halberdPoint(v,at):points?.[n]??v
+    if(!point)continue
+    const gap=dist(point,center)
     if(gap>w.radius)continue
     const power=w.magma?w.strike.power(point):tremorPower(u,v,w.tremor.rank,w.index,gap)
     hits.push({u,at,slot:w.strike.slot,spell:true,power,attackPoint:center,stun:w.strike.stun})

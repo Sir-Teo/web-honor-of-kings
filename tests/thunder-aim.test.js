@@ -1,5 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {combatAim} from '../web/bot-combat.js'
+import {incomingHits} from '../web/team-aid.js'
+import {skillPath} from '../web/movement-preview.js'
 import {dashGuide} from '../web/dash.js'
 import {travel} from '../web/nav.js'
 import {Match} from '../web/game.js'
@@ -195,4 +198,99 @@ test('a queued tap respects movement at release and falls back to facing on an o
     assert.equal(side.hp,5000)
     assert.equal(e.hp,b.contacts.get(e).remaining)
   }
+})
+
+function leapScene(gap,tick,leadAim=false,aim=east){
+  const hero=id=>heroes.find(h=>h.id===id)
+  const g=new Match(hero(537),{autoAttack:false,leadAim},null,heroes,null,'Standard',null,hero(123))
+  const [u,e]=g.heroes,hidden=new Set()
+  g.defend=g.bot=()=>{}
+  Object.assign(u,{x:46,y:50,revealed:10})
+  Object.assign(e,{x:46+gap,y:50,hp:10000,max:10000,revealed:10})
+  const step=n=>{while(n-->0)g.tick(1/30)}
+  assert.ok(g.cast(e,2,{x:-1,y:0,distance:5}))
+  step(tick)
+  const guide=()=>thunderGuide(g,hidden)
+  const hold=()=>{
+    Object.assign(g.input,{shape:shape(u.hero,0),preview:aim,dashPath:dashGuide(g,u,0,aim,true)})
+    return guide()
+  }
+  const release=()=>{
+    g.input.preview=null
+    assert.ok(requestSkill(g,0,aim))
+  }
+  const alert=()=>incomingHits(g,e)?.find(h=>h.source===u.lightningDash)?.at
+  return {g,u,e,hidden,step,hold,guide,release,alert}
+}
+
+test('Thunderblaze scans before takeoff, then skips the first airborne tick even with Lead off',()=>{
+  for(const lead of [false,true])for(const tick of [16,17]){
+    const {g,u,e,hidden,step,hold,guide,release,alert}=leapScene(4,tick,lead)
+    const plan=hold(),hit=tick===16
+    assert.equal(plan.contacts.has(e),hit)
+    assert.equal(!!combatAim(g,u,e,0,4),hit)
+    assert.equal(plan.dodges.includes(e),!hit)
+    if(!hit)assert.match(plan.description,/Lu Bu dodges/)
+    hidden.add(e)
+    assert.doesNotMatch(guide().description,/Lu Bu/)
+    release()
+    assert.equal(alert(),hit?17/30:undefined)
+    step(6)
+    assert.equal(e.hp<10000,hit)
+  }
+})
+
+test('the landing sweep precedes knockup and the tower path ends with the interrupted dash',()=>{
+  for(const [gap,tick,hits,stops] of [[8,42,true,true],[11,42,false,true],[11,41,true,true],[8,39,true,false]]){
+    const {g,u,e,step,hold,guide,release,alert}=leapScene(gap,tick)
+    const plan=hold(),path=skillPath(g)
+    assert.equal(!!plan.plan.stop,stops)
+    assert.equal(plan.contacts.has(e),hits)
+    assert.equal(plan.plan.to.x,path.end.x)
+    assert.ok(path.steps.every(p=>p.x<=path.end.x))
+    if(hits){
+      assert.match(plan.hint,/Landing/)
+      assert.equal(plan.contacts.get(e).at,1.5)
+      assert.equal(plan.contacts.get(e).point,e.halberd.to)
+    }
+    if(stops)assert.match(plan.description,/Lu Bu stops dash/)
+    release()
+    assert.equal(alert(),hits?1.5:undefined)
+    step(1)
+    if(hits)assert.equal(guide().contacts.get(e).at,1.5)
+    step(5)
+    assert.equal(u.x,path.end.x)
+    assert.equal(e.hp,hits?plan.contacts.get(e).remaining:10000)
+  }
+})
+
+test('a knockup on the queued release tick cancels Thunderblaze unless protected',()=>{
+  for(const guarded of [true,false]){
+    const {g,u,step,hold,guide,release}=leapScene(8,39)
+    u.silence=1.5
+    if(guarded)u.indomitable=1.51
+    const plan=hold()
+    assert.equal(!!plan.interrupted,!guarded)
+    assert.equal(!!skillPath(g),guarded)
+    if(!guarded)assert.equal(plan.hint,'Lu Bu interrupts dash')
+    release()
+    assert.equal(guide().hint,plan.hint)
+    step(6)
+    assert.equal(!!u.lightningDash,guarded)
+    assert.ok(!g.input.bufferedSkill)
+  }
+})
+
+test('an earlier knockup outside range cannot shorten a later dash away from the arena',()=>{
+  const {g,u,step,hold,guide,release}=leapScene(11,33,true,{x:-1,y:0})
+  u.silence=1.6
+  const held=hold()
+  assert.ok(!held.plan.stop)
+  const end=skillPath(g).end
+  assert.ok(end.x<u.x)
+  release()
+  step(12)
+  assert.deepEqual(guide().plan.to,end)
+  step(9)
+  assert.equal(u.x,end.x)
 })

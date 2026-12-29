@@ -1,3 +1,6 @@
+import {halberdPoint} from './lu-bu.js'
+import {thunderStop} from './dash.js'
+import {coversStrike} from './strike-shapes.js'
 import {devaraActions} from './assets/devara-actions.js'
 import {thunderBox,thunderContact,thunderFrames} from './devara.js'
 import {strikePath} from './gao.js'
@@ -12,13 +15,26 @@ const reach=Math.hypot(distance+front,corner),limit=Math.atan2(corner,distance)
 const start={x:0,y:0}
 const steps=thunderFrames(0,{start,end:{x:distance,y:0},length:distance,at:0,dir:{x:1,y:0}},0)
 
+function scansFor(g,u,origin,dir,at){
+  const path=strikePath(origin,dir,distance)
+  const dash={start:origin,end:path.end,length:path.left,dir,at}
+  return thunderFrames(at,dash,0,0,0,thunderStop(g,u,dash))
+}
+
+// Keep the bot's original dash if it catches another visible hero.
+export function thunderEngage(g,u,dir){
+  const frames=scansFor(g,u,u,dir,g.time)
+  return g.heroes.some(e=>e.hp&&e.team!==u.team&&!e.retired&&!g.concealed(e,u.team)&&frames.some(area=>{
+    const p=halberdPoint(e,area.at)
+    return p&&!(e.untargetableUntil>area.at)&&coversStrike(area,u,dir,p)
+  }))
+}
+
 export function assistThunder(g,u,target,direct,{lead,group,origin=u,wait=0}){
   if(!lead&&!group||!target?.hero||origin.x===target.x&&origin.y===target.y)return
   const at=advanceTime(g.time,wait/tickRate)
   function scans(dir){
-    const path=strikePath(origin,dir,distance)
-    const dash={start:origin,end:path.end,length:path.left,dir,at}
-    return thunderFrames(at,dash,0).map(area=>({area,p:area.point,at:area.at}))
+    return scansFor(g,u,origin,dir,at).map(area=>({area,p:area.point,at:area.at}))
   }
   // Magic passes through physical immunity. A free second cast can
   // arrive just after the first one triggered Shroud's brief guard.

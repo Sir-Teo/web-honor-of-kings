@@ -194,3 +194,25 @@ if(process.env.THUNDER_SWEEP==='1')test('Thunderblaze turns gain a hit without s
   }
   assert.ok(turns>100)
 })
+
+test('group aim keeps the primary and only turns for a reachable leap scan',()=>{
+  for(const [tick,turn] of [[0,true],[16,false],[36,false],[39,true],[40,false]]){
+    const {g,u,e,step,guide}=setup()
+    g.settings.groupAim=true
+    const other=g.heroes[6]
+    Object.assign(other,g.makeHero(heroes.find(h=>h.id===123),1,1),{
+      x:56,y:50.5,ranks:[1,1,1],hp:5000,max:5000,revealed:100,nextShop:100})
+    assert.ok(g.cast(other,2,{...east,distance:3}))
+    step(tick)
+    const {v,target}=g.resolveCast(u,0)
+    assert.equal(target,e)
+    assert.equal(v.y>0,turn)
+    assert.ok(g.cast(u,0))
+    const forecast=guide()
+    assert.equal(forecast.contacts.has(other),turn)
+    step(6)
+    assert.ok(e.hp<5000)
+    assert.equal(other.hp<5000,turn)
+    if(turn)assert.equal(other.hp,forecast.contacts.get(other).remaining)
+  }
+})
