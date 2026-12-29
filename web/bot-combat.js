@@ -49,13 +49,14 @@ import {shockAndAwe} from './wuyan.js'
 import {travel,clearLine,waypoint} from './nav.js'
 import {retreatRoute} from './tower-escape.js'
 import {crossesRing,groundRoute,approachLength} from './ground-route.js'
-import {slashArea,slashContact,souleaterBox,landing} from './lu-bu.js'
+import {slashArea,slashContact,souleaterBox,landing,takeoffTick} from './lu-bu.js'
 import {iceContact,prisonWarning} from './zhaojun-timing.js'
 import {windContact,fanRelease,fanSpeed,fanFront,fanDistance,windHit,windWarning,stormRadius} from './qiao-timing.js'
 import {sunRelease,sunSpeed,stacks as bowStacks} from './hou-yi.js'
 import {earwormAim} from './cai-yan.js'
 import {noteSpeed,noteRelease,noteBox,noteDistance} from './song-timing.js'
 import {slingRelease} from './gao.js'
+import {heartTravel,soulTouchdown} from './daji-contacts.js'
 import {dajiRelease,soulSpeed,soulDistance,soulFront} from './daji-timing.js'
 import {oakPath,oakRelease} from './yu-timing.js'
 import {oakRate} from './consort-yu.js'
@@ -261,7 +262,15 @@ export function inPosition(u,v,d,i,reach=u.range,t=Infinity){
     const form=Number(u.armorUntil>t)
     return d<=(i?tempestZones[form].reach:brandDistance+brandBoxes[form].front)
   }
-  if(id===109)return d<=(i?shape(u.hero,i).reach:soulDistance+soulFront)
+  if(id===109){
+    if(d>(i?spec.reach:soulDistance+soulFront))return false
+    if(!v.halberd||!Number.isFinite(t))return true
+    // A committed leap holds still until lift. Save the spell if even
+    // the first heart or the front of the wave would arrive too late.
+    const flight=i?heartTravel(i,d):Math.max(0,d-soulFront)/soulSpeed
+    if(impactTime(t,dajiRelease(i)+flight)<takeoffTick(v,t))return true
+    return !i&&!!soulTouchdown(t,t+dajiRelease(0),u,strikeFacing(u,{x:(v.x-u.x)/(d||1),y:(v.y-u.y)/(d||1)}),v)
+  }
   if(id===106&&!i)return d<=fanDistance+fanFront
   if(id===106&&i===2)return !!v.hero&&d<=stormRadius
   if(i===2&&([110,142,169].includes(id)&&!v.hero||u.volley&&d>3))return false

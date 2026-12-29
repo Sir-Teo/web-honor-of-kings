@@ -11,6 +11,8 @@ import {previewWait} from './skill-buffer.js'
 import {soulLane,soulFront,soulSpeed,soulActive,dajiRelease} from './daji-timing.js'
 import {oakLane,oakRelease,oakPath,oakScale} from './yu-timing.js'
 import {oakRate,oakDamage} from './consort-yu.js'
+import {takeoffTick} from './lu-bu.js'
+import {soulTouchdown} from './daji-contacts.js'
 import {dajiDamage} from './daji.js'
 
 export const piercingSkill=(u,i)=>i===0&&(u.hero.id===109||u.hero.id===174)
@@ -36,18 +38,36 @@ export function piercingTrace(g,u,origin,v,hidden,draw,trails){
   const damage=draw?.damage??draw?.power??(oak?oakDamage(u.ranks[0]-1,u.bonus?.attack||0):dajiDamage(u,0))
   const result=[]
   let count=0
-  const plan=g.settings.leadAim&&u===g.player&&motionPlan(g,u,origin,shot,hidden)
+  const plan=g.settings.leadAim&&u===g.player&&motionPlan(g,u,origin,shot,e=>!oak&&e.halberd||hidden(e))
   const hits=plan?motionHits(plan,v,trails):piercingTargets(g,u,origin,v,shot.area,null,oak)
   for(const hit of hits){
     const e=plan?hit.target:hit
-    if(!plan&&hidden(e))continue
+    if(!oak&&e.halberd||!plan&&hidden(e))continue
     const at=plan?hit.at:arrival(g.time,shot,along(origin,v,e))
     const scale=oak?oakScale(count):1
     const recalling=recalled(e,g.time,at)
     result.push({target:e,at,scale,recalling,power:damage*scale,magic:!oak})
     if(!recalling)count++
   }
-  if(!oak&&!plan)result.sort((a,b)=>a.at-b.at)
+  if(!oak){
+    // The windup holds still and the landing can be inside a different
+    // part of the wave, including a jump into the line from outside it.
+    for(const e of g.heroes){
+      if(!e.halberd||!e.hp||e.team===u.team||hidden(e))continue
+      let at=coversStrike(soulLane,origin,v,e)?arrival(g.time,shot,along(origin,v,e)):undefined
+      const flight=e.untargetableUntil>g.time
+      if(flight||at==null||at>=takeoffTick(e,g.time)){
+        const land=soulTouchdown(g.time,shot.release,origin,v,e)
+        if(land==null){
+          if(!flight&&at!=null)result.push({target:e,at,magic:true,dodged:true})
+          continue
+        }
+        at=land
+      }
+      result.push({target:e,at,scale:1,recalling:false,power:damage,magic:true})
+    }
+    result.sort((a,b)=>a.at-b.at)
+  }
   return result
 }
 

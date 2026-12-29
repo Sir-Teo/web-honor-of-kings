@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
+import {inPosition} from '../web/bot-combat.js'
 import {heroes} from '../web/heroes.js'
 import {placeTargets} from '../web/practice.js'
 import {dist} from '../web/kits.js'
@@ -447,4 +448,158 @@ test('a queued Charm warns when the runner will leave acquisition range before r
   assert.ok(dist(u,v)>8)
   assert.equal(g.dajiShots.length,0)
   assert.ok(!g.input.bufferedSkill)
+})
+
+function jumping(gap,start=0){
+  const setup=scene(123),{g,u,v}=setup
+  g.time=start/30
+  Object.assign(u,{x:46,y:50})
+  Object.assign(v,{x:46+gap,y:50,hp:10000,max:10000})
+  assert.ok(g.cast(v,2,{x:1,y:0,distance:5}))
+  return setup
+}
+
+test('only hearts arriving strictly before lift count toward damage, Captivate and bot range',()=>{
+  for(const lead of [false,true])for(const [gap,n] of [[1,5],[2,4],[4,3],[5,2],[6,1],[7,0]]){
+    const {g,u,v,step,pool}=jumping(gap,7)
+    g.settings.leadAim=lead
+    v.observed={life:v.life,at:g.time,x:v.x,y:v.y,dx:1,dy:0,speed:6}
+    v.baseDefense={resist:290}
+    v.shield=80
+    v.shieldUntil=g.time+2
+    const plan=heartDraws(g,u,pool())
+    const result=dajiForecast(g,u,v,2,null,plan)
+    assert.equal(result.contacts,n)
+    assert.equal(inPosition(u,v,gap,2,u.range,g.time),!!n)
+    const label=heartCaption(g,u,v,2,1,plan)
+    if(!n)assert.deepEqual(label,{text:'Takeoff dodges all',out:true})
+    else assert.equal(label.text,n+(n===1?' heart':' hearts')+' · −'+Math.round(result.hpLoss)+' HP')
+    assert.ok(g.cast(u,2))
+    step(18)
+    assert.equal(g.practice.recentHits.length,n)
+    assert.equal(g.dajiShots.length,0)
+    assert.equal(v.stacksMagic??0,Math.min(3,n))
+    close(v.max-v.hp,result.hpLoss??0)
+  }
+})
+
+test('a wave and Charm can punish the windup but miss on the takeoff tick',()=>{
+  for(const [i,gap,lands] of [[1,4,true],[1,5,false],[0,5.9,true],[0,6.5,false]]){
+    const {g,u,v,step}=jumping(gap,23)
+    const face={x:1,y:0}
+    const read=i?heartCaption(g,u,v,1,1):piercingForecast(g,u,piercingTrace(g,u,u,face,()=>false)[0])
+    assert.equal(inPosition(u,v,gap,i,u.range,g.time),lands)
+    if(!lands)assert.equal(i?read.text:read.protection,i?'Takeoff dodges Charm':'Takeoff dodges wave')
+    else if(i)assert.match(read.text,/^Resist · −/)
+    else assert.ok(read.hpLoss>0)
+    assert.ok(g.cast(u,i,face))
+    step(30)
+    assert.equal(v.hp<v.max,lands)
+    assert.ok(!(v.stun>g.time))
+  }
+})
+
+test('a heart lost in flight still competes in the draw, while later draws drop the leaper',()=>{
+  const {g,u,v,step,pool,plan}=jumping(3)
+  step(6)
+  const other=g.add(1,'minion',{x:54,y:50},3000,1,1)
+  other.revealed=2
+  const seed=g.seed,rolls=[]
+  g.sample=list=>{rolls.push(list.slice());return list[0]}
+  const preview=heartDraws(g,u,pool())
+  assert.equal(heartCaption(g,u,v,2,2,preview).text,'2 shared · 3 out')
+  assert.equal(heartCaption(g,u,other,2,2,preview).text,'2 solo · 3 shared')
+  assert.equal(g.seed,seed)
+  assert.equal(rolls.length,0)
+  assert.ok(!plan(v))
+  assert.ok(g.cast(u,2))
+  step(15)
+  assert.deepEqual(rolls.map(list=>list.length),[2,2,2,1,1])
+  for(const [i,list] of rolls.entries())assert.deepEqual(list,preview.draws[i].pool)
+  assert.equal(v.stacksMagic,2)
+})
+
+test('a buffered Heartbreaker with no target at takeoff spends no mana or cooldown',()=>{
+  const {g,u,v,step,pool}=jumping(4)
+  step(9)
+  u.stun=g.time+.3
+  const plan=heartDraws(g,u,pool())
+  assert.equal(heartCaption(g,u,v,2,1,plan).text,'No target at cast')
+  const before=[u.mana,u.cd[2]]
+  assert.ok(requestSkill(g,2))
+  step(12)
+  assert.ok(!g.input.bufferedSkill)
+  assert.deepEqual([u.mana,u.cd[2]],before)
+  assert.equal(g.dajiShots.length,0)
+})
+
+test('the landing tick is eligible for new hearts with another target keeping the cast open',()=>{
+  const {g,u,v,step,pool}=jumping(2)
+  step(33)
+  const m=g.add(1,'minion',{x:48,y:50},3000,1,1)
+  m.revealed=3
+  assert.deepEqual(pool(),[m])
+  const plan=heartDraws(g,u,pool()),rolls=[]
+  g.sample=list=>{rolls.push(list.includes(v));return list.includes(v)?v:list[0]}
+  assert.ok(g.cast(u,2))
+  step(15)
+  assert.deepEqual(rolls,[false,false,false,true,true])
+  assert.deepEqual(plan.draws.map(d=>d.pool.includes(v)),rolls)
+  step(16)
+  assert.equal(v.stacksMagic,2)
+})
+
+test('a queued volley spanning takeoff can reacquire at the destination with arena defense',()=>{
+  for(const gap of [2,6]){
+    const {g,u,v,step,pool}=jumping(gap)
+    step(17)
+    const m=g.add(1,'minion',{x:48,y:50},3000,1,1)
+    m.revealed=4
+    u.stun=g.time+.5
+    const plan=heartDraws(g,u,pool()),rolls=[]
+    const read=dajiForecast(g,u,v,2,null,plan)
+    assert.equal(read.contacts,gap===2?1:0)
+    if(gap===2)assert.equal(heartCaption(g,u,v,2,2,plan).text,'1 shared · 4 out')
+    g.sample=list=>{rolls.push(list.includes(v));return list.includes(v)?v:list[0]}
+    assert.ok(requestSkill(g,2))
+    step(46)
+    assert.deepEqual(rolls,[false,false,false,false,gap===2])
+    assert.deepEqual(plan.draws.map(d=>d.pool.includes(v)),rolls)
+    close(g.practice.recentHits.reduce((sum,h)=>sum+h.hp,0),read.hpLoss??0)
+  }
+})
+
+test('Soul Impact catches a landing in its last sweep but misses beyond either edge',()=>{
+  for(const [gap,ticks,lands] of [[1,16,false],[1,17,true],[4,17,true],[8,17,false]]){
+    const {g,u,v,step}=jumping(gap)
+    step(ticks)
+    const face={x:1,y:0}
+    const [contact]=piercingTrace(g,u,u,face,()=>false)
+    const read=piercingForecast(g,u,contact)
+    assert.equal(inPosition(u,v,gap,0,u.range,g.time),lands)
+    if(lands)assert.equal(contact.at,1.5)
+    else assert.equal(read.protection,'Takeoff dodges wave')
+    assert.ok(g.cast(u,0,face))
+    step(45-ticks)
+    assert.equal(v.hp<v.max,lands)
+    close(v.max-v.hp,read.hpLoss??0)
+  }
+})
+
+test('a wave still in flight on landing applies Captivate before the newly acquired hearts',()=>{
+  const {g,u,v,step,pool}=jumping(2)
+  step(17)
+  assert.ok(g.cast(u,0,{x:1,y:0}))
+  step(16)
+  const m=g.add(1,'minion',{x:45,y:50},3000,1,1)
+  m.revealed=4
+  const read=dajiForecast(g,u,v,2,null,heartDraws(g,u,pool()))
+  assert.equal(read.contacts,2)
+  g.sample=list=>list.includes(v)?v:list[0]
+  assert.ok(g.cast(u,2))
+  step(32)
+  const [wave,...hearts]=g.practice.recentHits
+  assert.equal(wave.at,1.5)
+  assert.equal(v.stacksMagic,3)
+  close(hearts.reduce((sum,h)=>sum+h.hp,0),read.hpLoss)
 })

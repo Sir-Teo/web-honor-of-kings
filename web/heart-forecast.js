@@ -1,7 +1,8 @@
 import {projectSequence} from './team-aid.js'
 import {dajiDamage,reductionPerStack,charmDuration} from './daji.js'
 import {heartCount,dajiRelease,heartRadius,charmReach} from './daji-timing.js'
-import {dajiContact,heartArrival} from './daji-contacts.js'
+import {dajiContact,heartArrival,soulTouchdown} from './daji-contacts.js'
+import {takeoffTick,halberdLandingPoint} from './lu-bu.js'
 import {controlDuration} from './boots.js'
 import {curtainReady} from './weapons.js'
 import {sanctuaryReady} from './sanctuary.js'
@@ -20,8 +21,11 @@ function earlierHits(g,u,v,i,position){
       if(p.target!==v||p.life!==v.life)continue
       at=heartArrival(t,p.i,p.drawing?u:p,p.start,v,position)
     }else{
+      if(p.struck.has(v))continue
       const wait=dajiContact(t,p,v)
       if(wait!=null)at=impactTime(t,wait)
+      if(v.halberd&&(at==null||v.untargetableUntil>t||at>=takeoffTick(v,t)))
+        at=soulTouchdown(t,p.release,p.drawing?u:p.origin,{x:p.dx,y:p.dy},v)
     }
     if(at!=null)hits.push({at,u,shot:p,power:p.power,magic:true,spell:true,stun:p.i===1})
   }
@@ -32,7 +36,8 @@ function earlierHits(g,u,v,i,position){
 // Keep the observed path when the stun would be blocked or cleansed.
 function heartPositions(g,u){
   if(!g.settings?.leadAim)return
-  const path=stridePositions(g,u)
+  const stride=stridePositions(g,u)
+  const path=(e,at)=>e.halberd?halberdLandingPoint(e,at)??e:stride(e,at)
   const charm=g.dajiShots.find(p=>p.u===u&&p.i===1&&p.life===p.target.life)
   const v=charm?.target
   if(!v||!v.hp||g.concealed(v,u.team)||v.teleportGuards||g.practice?.guard.has(v))return path
@@ -61,12 +66,18 @@ export function heartDraws(g,u,current){
   let changed=false,ready=!wait
   for(const e of g.units){
     if(e.kind==='base'||e.kind==='tower'||e.invulnerable>last.at||
-      enemyDistance(u,e,u,reach,last.at)<0||g.concealed(e,u.team))continue
-    if(!ready&&!(e.invulnerable>cast)&&enemyDistance(u,e,center,heartRadius,cast,position?.(e,cast))>=0)ready=true
+      enemyDistance(u,e,u,reach,last.at,halberdLandingPoint(e,last.at))<0||g.concealed(e,u.team))continue
+    const lift=takeoffTick(e,g.time)
+    const eligible=(origin,at)=>{
+      const land=halberdLandingPoint(e,at)
+      return !(e.invulnerable>at)&&(at<lift||!!land)&&
+        enemyDistance(u,e,origin,heartRadius,at,land??position?.(e,at))>=0
+    }
+    if(!ready&&eligible(center,cast))ready=true
     const initial=targets.has(e)
     for(const draw of draws){
       const {origin,at,pool}=draw
-      const inside=!(e.invulnerable>at)&&enemyDistance(u,e,origin,heartRadius,at,position?.(e,at))>=0
+      const inside=eligible(origin,at)
       if(inside){pool.push(e);targets.add(e)}
       if(initial!==inside)changed=true
     }
@@ -90,6 +101,8 @@ export function dajiForecast(g,u,v,i,wave,plan){
   const origin=wait&&position&&steering(g,u)?steerBefore(g,u,cast):u
   if(i===1&&wait&&enemyDistance(u,v,origin,charmReach,cast,position?.(v,cast))<0)
     return {contacts:0,protection:'Leaving range'}
+  const lift=takeoffTick(v,t)
+  if(wave?.dodged)return {protection:'Takeoff dodges wave'}
   const hits=earlierHits(g,u,v,i,position)
   const shot={struck:new Set(),reduction:reductionPerStack(u)}
   const power=wave?.power??dajiDamage(u,i)
@@ -105,6 +118,7 @@ export function dajiForecast(g,u,v,i,wave,plan){
     contacts++
     hits.push({at,u,shot,power,magic:true,spell:true,stun:i===1})
   }
+  if(!contacts&&lift!==Infinity)return {protection:i===1?'Takeoff dodges Charm':'Takeoff dodges all',contacts}
   if(!contacts)return {protection:'Out of reach',contacts}
   const result={hpLoss:0}
   if(i===2)result.contacts=contacts
@@ -140,9 +154,15 @@ export function dajiForecast(g,u,v,i,wave,plan){
 export function heartCaption(g,u,v,i,size,plan){
   if(plan){
     if(plan.canceled)return {text:'No target at cast',out:true}
-    const odds=plan.draws.map(({pool})=>pool.includes(v)?pool.length:0)
+    // A draw can still choose a hero who will dodge the heart in flight.
+    // Keep that competitor in everyone else's odds until takeoff.
+    const lifting=takeoffTick(v,g.time)!==Infinity
+    const odds=plan.draws.map(({pool,origin,start})=>{
+      if(!pool.includes(v)||lifting&&heartArrival(g.time,i,origin,start,v)==null)return 0
+      return pool.length
+    })
     const solo=odds.filter(n=>n===1).length,shared=odds.filter(n=>n>1).length
-    if(!solo&&!shared)return {text:'Out at launch',out:true}
+    if(!solo&&!shared)return {text:lifting?'Takeoff dodges all':'Out at launch',out:true}
     if(shared===heartCount){
       const changes=odds.filter((n,i)=>n!==odds[i-1])
       if(changes.length===1)return {text:'1 in '+odds[0]+' per heart'}

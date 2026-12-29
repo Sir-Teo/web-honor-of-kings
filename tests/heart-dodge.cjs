@@ -1,0 +1,76 @@
+const {launchChrome}=require('./launch-browser.cjs')
+const assert=require('node:assert/strict')
+const skillGesture=require('./skill-gesture.cjs')
+
+async function run(){
+  const webgl=process.env.WEBGL==='1'
+  const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
+  try{
+    for(const [width,height] of webgl?[[740,320]]:[[320,568],[740,320],[1280,720]]){
+      const touch=width<1000
+      const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
+      p.setDefaultTimeout(webgl?45000:15000)
+      const errors=[]
+      p.on('pageerror',e=>errors.push(e.message))
+      const press=s=>touch?p.tap(s):p.click(s)
+      await p.addInitScript(()=>localStorage.setItem('hok.preferences',JSON.stringify({holdSkillInfo:false,autoAttack:false})))
+      await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await press('#solo')
+      await press('.roster button:has-text("Daji")')
+      await press('#practice')
+      await press('.opponents [value="123"]')
+      await p.evaluate(async()=>{
+        const {Match}=await import('./game.js')
+        const tick=Match.prototype.tick
+        const proto=CanvasRenderingContext2D.prototype,{fillText}=proto
+        window.labels=new Set()
+        proto.fillText=function(label,...args){
+          if(this.canvas.id==='overlay')labels.add(label)
+          return fillText.call(this,label,...args)
+        }
+        Match.prototype.tick=function(){
+          if(window.g)return
+          const g=window.g=this
+          g.bot=g.defend=()=>{}
+          const [u,v]=g.heroes
+          Object.assign(u,{x:46,y:50})
+          Object.assign(v,{x:51,y:50,hp:10000,max:10000})
+          window.step=n=>{while(n-->0)tick.call(g,1/30);labels.clear()}
+          window.leap=g.cast(v,2,{x:1,y:0,distance:5})
+        }
+      })
+      await press('.practicePicker .gold')
+      await p.waitForFunction(()=>window.leap)
+      assert.equal(await p.locator('canvas[data-layer="ground"]').count(),Number(webgl))
+      // Keyboard aim follows the cursor left behind by the opponent picker.
+      if(!touch)await p.mouse.move(width*.61,height/2)
+      let loss
+      for(const [slot,key] of [[2,'r'],[1,'e']]){
+        const button=p.locator('.spell.s'+slot)
+        const gesture=touch&&await skillGesture(p,button,true)
+        if(touch)await gesture.down()
+        else await p.keyboard.down(key)
+        const label=await (await p.waitForFunction(slot=>[...labels].find(s=>slot===2?
+          /^2 hearts · −(\d+) HP$/.test(s):s==='Takeoff dodges Charm'),slot)).jsonValue()
+        if(slot===2)loss=Number(label.match(/−(\d+)/)[1])
+        assert.ok((await button.getAttribute('aria-description'))?.includes(label))
+        assert.ok((await p.innerText('#status span')).includes(label))
+        if(process.env.CAPTURE)await p.screenshot({path:'.work/heart-dodge-'+(webgl?'3d-':'')+key+'-'+width+'.png'})
+        if(touch)await gesture.up()
+        else await p.keyboard.up(key)
+        await p.evaluate(()=>step(1))
+        await p.waitForFunction(s=>!document.querySelector(s).dataset.heartHint,'.spell.s'+slot)
+        assert.ok(!(await p.innerText('#status span')).includes(label))
+      }
+      assert.deepEqual(await p.evaluate(()=>{
+        step(18)
+        const v=g.heroes[1]
+        return [g.practice.recentHits.length,Math.round(v.max-v.hp),g.dajiShots.length]
+      }),[2,loss,0])
+      assert.deepEqual(errors,[])
+      console.log(width,height,webgl?'WebGL':'Canvas','Heartbreaker, Charm and live damage')
+      await p.close()
+    }
+  }finally{await browser.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})

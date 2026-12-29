@@ -55,8 +55,10 @@ export function takeoffTick(u,t){
   return impactTime(t,u.halberd.start+lift-t)
 }
 
+// Project the fixed destination using the same tolerance as the landing tick.
+export const halberdLandingPoint=(u,t)=>u.halberd&&t+1e-8>=u.halberd.start+landing?u.halberd.to:undefined
+
 // Run before resolving any unit's hits. A windup can still be punished.
-// Use the same tolerance as land() so a hit on the landing tick can connect.
 export function liftHalberd(u,t){
   const {start}=u.halberd
   const until=start+landing-1e-8
@@ -108,7 +110,11 @@ export function advanceHalberd(u,t){
 }
 
 const extraHealth=u=>u.bonus?.health||0
-export const arenaDefense=(u,t)=>u.arena?.until>t&&Math.hypot(u.x-u.arena.center.x,u.y-u.arena.center.y)<=arenaRadius+1e-8?u.arena.defense:0
+export function arenaDefense(u,t){
+  // The arena is active before projectiles resolve on touchdown.
+  if(halberdLandingPoint(u,t)&&t<u.halberd.start+landing+arenaDuration)return u.halberd.defense
+  return u.arena?.until>t&&Math.hypot(u.x-u.arena.center.x,u.y-u.arena.center.y)<=arenaRadius+1e-8?u.arena.defense:0
+}
 export const basicRecovery=u=>80+80*(u.level-1)/14+.013*extraHealth(u)
 export const sweepHealing=(u,rank,leap=false)=>130+(leap?65:26)*rank+.025*extraHealth(u)
 export const ringDefense=rank=>150+75*rank
@@ -187,7 +193,8 @@ export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,colo
   // The launch can consume a spell shield. The later sweep can move.
   g.warn(u,center,arenaRadius,landing,'landing').strike={u,life:u.life,slot:i,power:()=>0,stun:true}
   u.halberdStart=t
-  u.halberd={start:t,from:start,to:center,land(){
+  const defense=ringDefense(rank)
+  u.halberd={start:t,from:start,to:center,defense,land(){
     // Only the launch and ring bind to _TargetPos. Flash or a step
     // during Spell3_2 moves the subsequent attack with its caster.
     for(const e of area(center,arenaRadius+1e-8)){
@@ -220,7 +227,7 @@ export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,colo
         if(!position)return
       }
     }
-    u.arena={center,until,defense:ringDefense(rank),rimAt,rimDamage,rimSlow,check(){
+    u.arena={center,until,defense,rimAt,rimDamage,rimSlow,check(){
       if(g.time+1e-8<next)return
       next+=edgeInterval
       // Compare consecutive field samples. A dash can cross the rim

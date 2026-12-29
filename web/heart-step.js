@@ -15,7 +15,7 @@ export function heartStep(g,u,targets,focus,bot=false){
   const t=g.time,limit=bot?2:4
   if(targets.length<2||!u.hp||u.recall||u.stun>t||u.fearUntil>t||walkLocked(g,u)||
     g.replay||g.winner!=null)return
-  const choices=targets.filter(e=>e.hero&&(!focus||focus===e)&&!e.teleportGuards&&!g.practice?.guard.has(e))
+  const choices=targets.filter(e=>e.hero&&!e.halberd&&(!focus||focus===e)&&!e.teleportGuards&&!g.practice?.guard.has(e))
   if(!choices.length)return
   const nearby=heartTargets(g,u,2,heartRadius+limit+margin)
   const inside=nearby.filter(e=>dist(u,e)<heartRadius+margin-limit)
