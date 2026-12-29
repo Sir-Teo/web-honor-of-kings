@@ -1,10 +1,11 @@
 import {tempestPath} from './kaizer.js'
 import {tempestDistance} from './kaizer-motion.js'
-import {advanceTime} from './match-clock.js'
+import {arenaRadius,halberdInterrupt} from './lu-bu.js'
+import {advanceTime,impactTime} from './match-clock.js'
 import {castOrigin,previewWait} from './skill-buffer.js'
 import {dashLanding} from './nav.js'
 import {steerBefore} from './ground-steering.js'
-import {dashDuration} from './devara-motion.js'
+import {dashDuration,thunderPoint} from './devara-motion.js'
 import {lianOrigin} from './lian-po-release.js'
 import {hammerLanding,hammerReach} from './wuyan.js'
 import {commonSkills,flashLanding} from './common.js'
@@ -61,6 +62,17 @@ export function thunderOrigin(g,u,wait){
   const dash=u.lightningDash
   const resume=dash&&origin===dash.end?advanceTime(dash.at,dashDuration):g.time
   return steerBefore(g,u,advanceTime(g.time,wait),resume,origin)
+}
+
+// Thunderblaze moves before Lu Bu lands, then the queued skill releases.
+// A knockup can catch the dash partway even when the endpoint is safe.
+export function thunderInterrupt(g,u,e,origin,start,release=start){
+  const interrupted=halberdInterrupt(g,u,e,release)
+  if(!interrupted)return
+  const {at,center}=interrupted,dash=u.lightningDash
+  const point=dash&&!(u.stun>impactTime(g.time,0))&&at<=start+1e-8?
+    thunderPoint(dash.start,dash.end,dash.length,at-dash.at):origin
+  if(Math.hypot(point.x-center.x,point.y-center.y)<=arenaRadius+1e-8)return interrupted
 }
 
 export function yingOrigin(g,u,slot,wait){

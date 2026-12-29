@@ -1,12 +1,10 @@
 import {shape} from './aim.js'
-import {castOrigin,skillDelay} from './skill-buffer.js'
+import {thunderOrigin,thunderInterrupt} from './dash.js'
+import {skillDelay} from './skill-buffer.js'
 import {echoRadius,echoRise} from './devara-motion.js'
-import {boltCount,boltDelay,boltRange,echoLanding,inLanding,nextBolt} from './millennium-echo.js'
-import {advanceTime,tenthsLeft,tickRate} from './match-clock.js'
-import {stridePaths} from './stride.js'
-import {drawStride} from './stride-guide.js'
-
-const step=seconds=>({n:Math.max(1,Math.ceil(seconds*tickRate-1e-8))})
+import {boltCount,boltDelay,boltRange,echoLanding,echoPoint,inLanding,nextBolt} from './millennium-echo.js'
+import {advanceTime,impactTime,tenthsLeft,tickRate} from './match-clock.js'
+import {maxStrideSpeed,stridePositions} from './stride.js'
 
 // Assume the player stops steering now. Lightning follows the airborne
 // caster, but the shock wave has to start on traversable ground.
@@ -21,39 +19,52 @@ export function echoGuide(g,hidden){
   const cast=flying?u.thunderCast:null
   const start=cast?.at??advanceTime(t,(delay?.ticks??0)/tickRate)
   const at=flying?u.rising:advanceTime(start,echoRise)
-  const origin=flying?u:castOrigin(u,2,t)??u
+  const origin=flying?u:thunderOrigin(g,u,start-t)
   const center=flying?echoLanding(u):origin
   const fired=cast?.fired??0,bolts=boltCount-fired
-  const steps=[step(at-t)]
-  // A new scheduled callback cannot run until the next combat tick.
-  if(bolts)steps.unshift(step(start-t+boltDelay(fired)+(fired?0:1/tickRate)))
-  const distance=Math.hypot(center.x-origin.x,center.y-origin.y)
-  const range=bolts?boltRange+distance:echoRadius
-  const paths=g.settings.leadAim&&stridePaths(g,u,center,steps,range,e=>hidden.has(e))
-  const positions=paths&&bolts?new Map():null
-  const targets=[],trails=[]
-  function check(e,points){
-    if(hidden.has(e))return
-    const p=points?.at(-1)??e
-    const inside=inLanding(u,e,center,t,p)
-    if(inside)targets.push(e)
-    if(points){
-      positions?.set(e,points[0])
-      if(inside||inLanding(u,e,center,t))trails.push({e,p,inside})
+  const nextAt=bolts&&impactTime(t,start-t+boltDelay(fired)+(fired?0:1/tickRate))
+  const lead=g.settings.leadAim&&stridePositions(g,u)
+  const range=Math.max(echoRadius,bolts?boltRange+Math.hypot(center.x-origin.x,center.y-origin.y):0)
+  const reach=range+(lead?maxStrideSpeed*(at-t):0)
+  const position=lead&&((e,time)=>Math.hypot(e.x-center.x,e.y-center.y)<=reach?lead(e,time):e)
+  const targets=[],trails=[],rings=[]
+  let leap
+  for(const e of g.units){
+    if(!e.hp||e.team===u.team||e.kind==='tower'||e.kind==='base'||hidden.has(e))continue
+    if(delay&&e.halberd){
+      const interrupted=thunderInterrupt(g,u,e,origin,start)
+      if(interrupted){
+        const hint=e.hero.name+' interrupts Echo'
+        return {interrupted,hint,description:hint,targets:[],trails:[]}
+      }
     }
+    const p=echoPoint(e,at,position)
+    const inside=inLanding(u,e,center,at,p)
+    if(inside){
+      targets.push(e)
+      rings.push(p)
+    }
+    if(p===e)continue
+    const from=e.halberd?.from
+    const near=inside||(from?Math.hypot(from.x-center.x,from.y-center.y)<=echoRadius:inLanding(u,e,center,t,e))
+    if(!near)continue
+    if(p)trails.push({e,p,inside})
+    if(e.halberd)leap=e.hero.name+(inside?' lands in range':p?' lands outside':' dodges')
   }
-  if(paths)for(const {e,points} of paths)check(e,points)
-  else for(const e of g.enemies(u,echoRadius,center))check(e)
-  const next=bolts?nextBolt(g,u,cast?.struck,origin,hidden,positions):undefined
+  const next=bolts?nextBolt(g,u,cast?.struck,origin,hidden,nextAt,position):undefined
+  const boltPoint=next&&echoPoint(next,nextAt,position)
   const wait=tenthsLeft(at,t)+'s'
   const hint=(center!==origin?'Return in ':'Land in ')+wait+' · '+targets.length+' in range'
-  return {origin,center,at,bolts,next,targets,trails,hint,remaining:Math.min(1,(at-t)/echoRise)}
+  let description=leap?hint+' · '+leap:hint
+  if(next?.hero)description+=' · Next bolt on '+next.hero.name
+  return {origin,center,at,bolts,next,boltPoint,targets,rings,trails,hint,description,remaining:Math.min(1,(at-t)/echoRise)}
 }
 
 // Draw on the same ground plane in Canvas and WebGL. The broken outer
 // ring disappears on the last attempt, even if no unit was struck.
 export function drawEchoGuide(ctx,screen,ring,s,aspect,plan){
-  const {origin,center,next,bolts,targets,trails,remaining}=plan
+  if(plan.interrupted)return
+  const {origin,center,next,boltPoint,bolts,targets,rings,remaining}=plan
   const [x,y]=screen(center),[a,b]=screen(origin)
   ctx.save()
   if(bolts){
@@ -71,11 +82,10 @@ export function drawEchoGuide(ctx,screen,ring,s,aspect,plan){
   ctx.beginPath()
   ctx.ellipse(x,y,r,r*aspect,0,-Math.PI/2,(2*remaining-.5)*Math.PI)
   ctx.strokeStyle='#ffda76';ctx.lineWidth=2.5;ctx.stroke()
-  for(const e of targets)ring(...screen(e),s*(e.hero?1.25:.8),'#ffe091',1.5)
+  for(const [i,e] of targets.entries())ring(...screen(rings[i]),s*(e.hero?1.25:.8),'#ffe091',1.5)
   if(next){
     ctx.setLineDash([5,3])
-    ring(...screen(next),s*(next.hero?1.55:1.1),'#81edff',2.5)
+    ring(...screen(boltPoint),s*(next.hero?1.55:1.1),'#81edff',2.5)
   }
   ctx.restore()
-  for(const {e,p,inside} of trails)drawStride(ctx,screen,s,e,p,inside)
 }

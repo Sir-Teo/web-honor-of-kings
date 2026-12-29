@@ -1,6 +1,6 @@
-import {arenaRadius,halberdInterrupt,halberdPoint} from './lu-bu.js'
+import {halberdPoint} from './lu-bu.js'
 import {judgmentGuide,judgmentReach,judgmentRadius,judgmentBlasts,judgmentLeaps,judgmentRelease} from './judgment.js'
-import {thunderPoint} from './devara-motion.js'
+import {thunderInterrupt} from './dash.js'
 import {castOrigin,previewWait} from './skill-buffer.js'
 import {stridePaths} from './stride.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
@@ -34,15 +34,8 @@ export function judgmentPlan(g,u,v,hidden,launch){
   if(paths){
     const release=impactTime(g.time,wait+judgmentRelease)
     for(const {e} of paths){
-      const interrupted=halberdInterrupt(g,u,e,release)
-      if(!interrupted)continue
-      // Thunderblaze moves before the knockup. A landing during
-      // the dash checks that tick's position, even if the endpoint is safe.
-      const dash=u.lightningDash
-      const point=dash&&!(u.stun>impactTime(g.time,0))&&interrupted.at<=g.time+wait+1e-8?
-        thunderPoint(dash.start,dash.end,dash.length,interrupted.at-dash.at):origin
-      if(distance(point,interrupted.center)<=arenaRadius+1e-8)
-        return {origin,interrupted,victims:[],trails:[]}
+      const interrupted=thunderInterrupt(g,u,e,origin,g.time+wait,release)
+      if(interrupted)return {origin,interrupted,victims:[],trails:[]}
     }
   }
   const hit=judgmentGuide(g,u,v,hidden,origin,paths)

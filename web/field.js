@@ -3058,6 +3058,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       }
       drawStride(ctx,screen,s,v,p,inside,strideView)
     }
+    if(echo)for(const {e,p,inside} of echo.trails)markStride(e,p,inside)
     const notes=notePreview(game,flashPoint,e=>hidden.has(e))
     if(notes)for(const {target,p,inside} of notes.trails)markStride(target,p,inside)
     const clock=timeGuide(game,flashPoint,e=>hidden.has(e))
@@ -4669,7 +4670,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       leapHint:leapHit?.hint,
       vaultHint:vaultHit?.label?vaultHit.label+' · '+vaultHit.hint:vaultHit?.hint,
       searchHint:scan?.description??stormHint,nextSearch:!danger&&scan&&!scan.held?scan.hint:nextSearch?.hint,
-      heartHint,echoHint:echo?.hint,shotHint:shotResult?.forecast?shotCaption(shotResult.forecast):globalHint??clock?.hint??blast?.hint??leapHit?.hint??vaultHit?.hint??heartHint?.text??stormHint??(scan?.held?scan.hint:undefined)??brand?.hint??iceAim?.hint??fanHint?.text??blastAim?.hint??sweepAim?.hint??tempest?.hint??advance?.hint??whirl?.hint??magma?.hint??tremor?.hint??charge?.hint??echo?.hint}
+      heartHint,echoHint:echo?.description,shotHint:shotResult?.forecast?shotCaption(shotResult.forecast):globalHint??clock?.hint??blast?.hint??leapHit?.hint??vaultHit?.hint??heartHint?.text??stormHint??(scan?.held?scan.hint:undefined)??brand?.hint??iceAim?.hint??fanHint?.text??blastAim?.hint??sweepAim?.hint??tempest?.hint??advance?.hint??whirl?.hint??magma?.hint??tremor?.hint??charge?.hint??echo?.hint}
   }
   function dewIcon(y){
     const size=flowers?Math.max(23,s):Math.max(23,s*1.85)

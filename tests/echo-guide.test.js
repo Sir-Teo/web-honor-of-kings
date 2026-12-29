@@ -198,3 +198,135 @@ test('a hidden caster cannot warn of a recovery interruption and leaving the rad
   e.x=57.01
   assert.equal(utilityThreats(g,e),undefined)
 })
+
+function leapScene(gap,dir,leadAim=false){
+  const hero=id=>heroes.find(h=>h.id===id)
+  const g=new Match(hero(537),{autoAttack:false,leadAim},null,heroes,null,'Standard',null,hero(123))
+  g.bot=g.defend=()=>{}
+  const [u,e]=g.heroes,hidden=new Set()
+  Object.assign(u,{x:46,y:50,revealed:10})
+  Object.assign(e,{x:46+gap,y:50,hp:10000,max:10000,revealed:10})
+  const step=n=>{while(n-->0)g.tick(1/30)}
+  const guide=()=>echoGuide(g,hidden)
+  const cast=()=>{
+    g.input.preview=null
+    assert.ok(requestSkill(g,2))
+  }
+  assert.ok(g.cast(e,2,{...dir,distance:5}))
+  Object.assign(g.input,{preview:east,shape:shape(u.hero,2)})
+  return {g,u,e,step,guide,cast,hidden}
+}
+
+test('a leap and Echo finishing together use the landing tile with or without Lead Aim',()=>{
+  for(const lead of [true,false])for(const [gap,dir,inside] of [[3,east,false],[8,west,true]]){
+    const {g,u,e,step,guide,cast,hidden}=leapScene(gap,dir,lead)
+    const plan=guide()
+    assert.equal(plan.next,e)
+    assert.equal(plan.targets.includes(e),inside)
+    assert.equal(plan.trails[0].p,e.halberd.to)
+    assert.equal(plan.trails[0].inside,inside)
+    assert.equal(plan.rings[0],inside?e.halberd.to:undefined)
+    hidden.add(e)
+    assert.equal(guide().next,undefined)
+    assert.equal(guide().trails.length,0)
+    assert.doesNotMatch(guide().description,/Lu Bu/)
+    hidden.clear()
+    cast()
+    step(18)
+    assert.equal(guide().next,undefined)
+    assert.equal(guide().targets.includes(e),inside)
+    const hits=incomingHits(g,e)?.filter(h=>h.source===u.thunderCast)??[]
+    assert.deepEqual(hits.map(h=>h.at),inside?[plan.at]:[])
+    step(26)
+    const hp=e.hp
+    step(1)
+    assert.equal(e.hp<hp,inside)
+    assert.equal(u.resolve,2)
+  }
+})
+
+test('a takeoff on the first bolt redirects to a soldier and never spends hero priority',()=>{
+  const {g,u,e,step,guide,cast}=leapScene(8,west,true)
+  step(17)
+  const soldier=g.add(1,'minion',{x:47,y:50},5000,0,0)
+  soldier.observed={x:47,y:50,life:soldier.life,dx:1,dy:0,speed:1,at:g.time}
+  assert.equal(guide().next,soldier)
+  cast()
+  step(1)
+  assert.deepEqual([...u.thunderCast.struck],[soldier])
+  assert.ok(soldier.hp<5000)
+  step(26)
+  assert.equal(guide().next,e)
+  assert.equal(guide().boltPoint,e.halberd.to)
+  assert.match(guide().description,/Next bolt on Lu Bu/)
+  assert.deepEqual([...u.thunderCast.struck],[soldier])
+  step(9)
+  assert.ok(e.hp<10000)
+})
+
+test('queued Echo warnings resume after empty scans and include an exact landing bolt',()=>{
+  const {g,u,e,step,guide,cast}=leapScene(8,west)
+  step(12)
+  assert.ok(g.cast(u,0,east))
+  const held=guide()
+  assert.equal(held.next,undefined)
+  assert.equal(held.at,2.1)
+  cast()
+  assert.equal(guide().at,held.at)
+  step(6)
+  const times=()=>incomingHits(g,e)?.filter(h=>h.source===u.thunderCast).map(h=>h.at)
+  assert.deepEqual(times(),[1.5])
+  step(18)
+  assert.equal(guide().next,e)
+  assert.deepEqual(times(),[1.5,1.8,2.1])
+  assert.equal(u.thunderCast.struck.size,0)
+  const hits=[]
+  g.hurt=(a,b,power)=>{if(a===u&&b===e)hits.push([g.time,power])}
+  step(27)
+  assert.deepEqual(hits,[[1.5,100],[1.8,100],[2.1,200]])
+})
+
+test('the knockup can stop a queued Echo partway through Thunderblaze or on release',()=>{
+  for(const tick of [39,44])for(const protectedCast of [false,true]){
+    const {g,u,e,hidden,guide,cast,step}=leapScene(2,west)
+    step(tick)
+    if(protectedCast)u.indomitable=1.51
+    assert.ok(g.cast(u,0,east))
+    hidden.add(e)
+    assert.ok(!guide().interrupted)
+    hidden.clear()
+    const held=guide()
+    assert.equal(!!held.interrupted,!protectedCast)
+    if(!protectedCast)assert.equal(held.hint,'Lu Bu interrupts Echo')
+    cast()
+    assert.equal(guide().hint,held.hint)
+    step(6)
+    assert.equal(u.rising>g.time,protectedCast)
+    assert.equal(u.stun>g.time,!protectedCast)
+    assert.ok(!g.input.bufferedSkill)
+  }
+})
+
+test('incoming Echo scans track the local walk into and out of range',()=>{
+  const hero=id=>heroes.find(h=>h.id===id)
+  for(const [gap,move,expected] of [[8.5,west,[.3,.6,.9,1.2,1.5]],[7,east,[1/30]]]){
+    const g=new Match(hero(123),{autoAttack:false},null,heroes,null,'Standard',null,hero(537))
+    g.bot=g.defend=()=>{}
+    const [h,u]=g.heroes
+    Object.assign(u,{x:45,y:50,revealed:10})
+    Object.assign(h,{x:45+gap,y:50,hp:10000,max:10000,revealed:10})
+    assert.ok(g.cast(u,2,east))
+    g.input.move=move
+    const hits=[]
+    for(let i=0;i<45;i++){
+      if(i===0||i===18){
+        const times=incomingHits(g,h)?.map(e=>e.at)??[]
+        assert.deepEqual(times,expected.filter(at=>at>g.time&&at<=g.time+.9))
+      }
+      const hp=h.hp
+      g.tick(1/30)
+      if(h.hp<hp)hits.push(g.time)
+    }
+    assert.deepEqual(hits,expected)
+  }
+})
