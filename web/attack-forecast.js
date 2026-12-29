@@ -50,7 +50,8 @@ export function defensePath(g,u,lead=g.settings.leadAim,start=g.time){
   const loaded=u.hero.id===169&&u.multi>start&&start>g.time&&!canVolley(u,start)&&volleyReady(g,u,start,point)
   const actor=loaded?Object.assign(Object.create(u),{chastise:3,chastiseUntil:Infinity}):u
   // A stationary target can put a moving bystander in the line of fire.
-  const moving=e=>e.hero&&(e.nimbus||u.hero.id===537&&e.halberd||lead&&point(e,g.time+2/tickRate)!==e)
+  const committed=e=>e.nimbus||e.halberd&&(u.hero.id===537||trackedSwing(u,start))
+  const moving=e=>e.hero&&(committed(e)||lead&&point(e,g.time+2/tickRate)!==e)
   let crossing
   function tracks(v){
     // A moving soldier can win one of the two extra Volley locks.
@@ -60,7 +61,7 @@ export function defensePath(g,u,lead=g.settings.leadAim,start=g.time){
     const melee=trackedSwing(u,start)
     if(melee&&lead&&g.projectileTracks)return true
     if(u.hero.id!==537&&!melee&&!piercing(u,start)&&!spreadsOnHit(u,start))return false
-    return crossing??=g.heroes.some(e=>e.team!==u.team&&e.hp&&(lead||e.nimbus||u.hero.id===537&&e.halberd)&&!g.concealed(e,u.team)&&moving(e))
+    return crossing??=g.heroes.some(e=>e.team!==u.team&&e.hp&&(lead||committed(e))&&!g.concealed(e,u.team)&&moving(e))
   }
   return {point,tracks,clock:g,actor}
 }

@@ -195,7 +195,7 @@ async function check(browser,width,height){
       g.input.attack=false
       for(let i=0;i<20;i++)g.tick(1/30)
       paint()
-      return [g.heroes[7].hp,document.querySelector('#attack').dataset.echoHint]
+      return [g.heroes[7].hp,document.querySelector('#attack').dataset.swingHint]
     })
     assert.ok(after[0]<6000)
     assert.equal(after[1],undefined)

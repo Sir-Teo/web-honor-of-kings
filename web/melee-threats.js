@@ -6,8 +6,10 @@ import {blastPoint,projectileStride,strideSamples} from './stride.js'
 import {coversStrike,strikeRange} from './strike-shapes.js'
 import {enemyDistance,targetable} from './targeting.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
-import {arcPower,isolatedPower,meleeNeighbors,swingActive,swingInReach} from './melee.js'
-import {boxArea,meleeArea} from './melee-area.js'
+import {arcPower,isolatedPower,swingActive,swingInReach} from './melee.js'
+import {boxArea,axeExtension,swingBox} from './melee-area.js'
+import {meleeActions} from './assets/melee-actions.js'
+import {swingContact} from './swing-contact.js'
 import {enhancedDamage,punchBox} from './devara.js'
 import {punchContacts} from './thunder-preview.js'
 
@@ -26,14 +28,23 @@ export function swingThreat(g,h,s,add,body=h,viewer=h.team,positions){
   const origin=dash?.shot===s?dash.to:u.chargeDash?.shot===s?u.chargeDash.to:
     u.staffDash?.target===v?u.staffDash.to:positions?.walk??
       (u.hero.id===538&&viewer===h.team?blastPoint(g,h,u,at-t):u)
-  if(!swingInReach(s,origin,lock)||dash?.shot===s&&dist(origin,lock)>u.range)return
+  if(!swingInReach(s,origin,lock))return
   let power=s.damage,secondary=false
+  const yaw=s.hammer?.yaw??s.arcYaw
+  let others
+  if(yaw!=null){
+    const box=s.hammer?meleeActions.boxes.hammer:s.arcBox??swingBox(u,u.action,s.empowered)
+    const plan={origin,dir:{x:Math.sin(yaw),y:Math.cos(yaw)},reach:s.reach,
+      tempest:dash?.shot===s,staff:u.staffDash?.target===v,...boxArea(box,axeExtension(u,s.reach))}
+    const contact=swingContact(g,u,lock,plan,at,{viewer,start:u.attackAt})
+    if(!contact.connects)return
+    others=contact.targets
+  }
   if(!primary&&s.hammer){
-    if(!meleeArea(g,u,'hammer',s.hammer.yaw).includes(body))return
+    if(!others?.includes(body))return
     power=s.hammer.damage
     secondary=true
   }else if(!primary||u.hero.id===193&&s.arcYaw!=null){
-    const others=meleeNeighbors(g,s,origin).filter(e=>e!==lock&&!g.concealed(e,viewer))
     if(primary)power=isolatedPower(s,others)
     else{
       if(!others.includes(body))return

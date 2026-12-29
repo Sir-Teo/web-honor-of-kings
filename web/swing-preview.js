@@ -1,13 +1,14 @@
 import {spearSweep,pendingSpear} from './spear-preview.js'
 import {steerBefore} from './ground-steering.js'
 import {basicAttacks,nextSwing} from './heroes.js'
-import {meleeTiming,swingInReach} from './melee.js'
+import {meleeTiming} from './melee.js'
+import {swingContact} from './swing-contact.js'
 import {axeExtension,boxArea,structure,swingBox} from './melee-area.js'
 import {meleeActions} from './assets/melee-actions.js'
 import {coversStrike,strikeRange} from './strike-shapes.js'
 import {followContact} from './kaizer-motion.js'
 import {flightPositions,staffLanding,staffWindup} from './wukong.js'
-import {tempestLanding} from './kaizer.js'
+import {tempestLanding,isolatedMultiplier} from './kaizer.js'
 import {cleaveCenter,cleaveMotion,leapFacing} from './dian-wei.js'
 import {cleaveHits} from './cleave-preview.js'
 import {cleaveRadius} from './dian-motion.js'
@@ -63,7 +64,7 @@ export function swingPlan(u,v,t,action){
     powered&&id===193?tempestLanding(u,v,null,u.armorUntil>t):undefined
   if(id===167)action??=basicAttacks(id)[nextSwing(u,t)]
   const box=swingBox(u,action,powered)
-  return {kind:'arc',dir,origin,reach:u.range,tempest:powered&&id===193,...boxArea(box,axeExtension(u,u.range))}
+  return {kind:'arc',dir,origin,reach:u.range,tempest:powered&&id===193,staff:powered&&id===167,...boxArea(box,axeExtension(u,u.range))}
 }
 
 function inSwing(plan,origin,e){
@@ -167,31 +168,38 @@ function trackedPreview(g,u,v,strike,hidden){
   }
   const position=point&&(e=>point(e,at))
   plan=movingSwing(g,u,plan,at,start)
-  const lock=position?position(v):v
-  // Overcharge strikes a fixed circle. Losing the primary never cancels
-  // the hit on a second enemy entering the circle during the windup.
+  // Overcharge strikes a fixed circle independently of the primary.
   const slam=plan.kind==='slam',origin=plan.center??plan.origin??u
-  const connects=slam?inSwing(plan,origin,lock):swingConnects(plan,origin,lock)
+  const contact=!slam&&swingContact(g,u,v,plan,at,{hidden,point,start:strike?u.attackAt:start})
+  if(contact.interrupted||contact.lost){
+    const warning=contact.lost?'Attack dodged':'Attack interrupted'
+    const description=contact.lost?v.hero.name+' dodges attack':contact.interrupted.hero.name+' interrupts attack'
+    return {...contact,plan:{...plan,warning},at,description}
+  }
+  const lock=slam?position?position(v):v:contact.lock
+  const connects=slam?inSwing(plan,origin,lock):contact.connects
   if(!slam&&!connects&&lock===v&&u.hero.id!==538)return
   const active=slam||connects
-  const targets=active?swingTargets(g,u,v,plan,hidden,position).filter(e=>e!==v):[]
+  const targets=slam?swingTargets(g,u,v,plan,hidden,position).filter(e=>e!==v):contact.targets
   const trails=[]
   if(v.hero&&lock!==v)trails.push({target:v,p:lock,inside:connects})
   if(point&&active){
     for(const e of g.heroes){
-      if(e===v||!g.canFocus(e,hidden))continue
+      if(e===v||!slam&&e.halberd||!g.canFocus(e,hidden))continue
       const p=position(e),inside=targets.includes(e)
       if(p!==e&&(inside||inSwing(plan,origin,e)))trails.push({target:e,p,inside})
     }
   }
   if(!connects)plan=missWarning(plan,targets)
-  return {plan,targets,trails,at}
-}
-
-// The sword dash checks full reach before queuing its shot. Wukong
-// and ordinary swings keep the melee tolerance through contact.
-export function swingConnects(plan,origin,lock){
-  return plan.tempest?dist(origin,lock)<=plan.reach:swingInReach(plan,origin,lock)
+  const landings=contact.landings,notes=[]
+  if(landings)for(const [target,p] of landings){
+    trails.push({target,p,inside:true})
+    notes.push(target.hero.name+' hit on landing')
+  }
+  const isolated=connects&&u.hero.id===193&&!targets.length
+  const bonus=isolated?'Isolated · ×'+isolatedMultiplier:undefined
+  if(isolated)notes.push('Isolated target · '+isolatedMultiplier+'× sword damage')
+  return {plan,targets,trails,at,landings,bonus,description:notes.join(' · ')||undefined}
 }
 
 function missWarning(plan,targets){

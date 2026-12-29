@@ -392,7 +392,7 @@ export function laneForecast(g,u,m,d,start=0,previews,lead){
       const point=(e,at)=>e.hero?heroPoint(e,at):copies.get(e)??e
       const {targets}=attackHits(clock,actor,m,dist(origin,aim),e=>e===m,{point,aim,clock:g})
       contacts??=laneContacts(windup,u,m,d)
-      contacts.hits=targets.get(m)
+      contacts.hits=targets.get(m)??[]
     }
   }
   if(!shots){

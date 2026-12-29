@@ -1,20 +1,21 @@
 const assert=require('node:assert/strict')
 const launch=require('./launch-browser.cjs')
+const leap=process.env.SWING_LEAP==='1'
 const hammer=process.env.HAMMER_CROSSING==='1'
 
 const slam=process.env.SLAM_CROSSING==='1'
 const cleave=process.env.CLEAVE_CROSSING==='1'
 const ying=process.env.YING_CROSSING==='1'
 const dash=process.env.DASH_CROSSING
-const crossing=!!(hammer||slam||cleave||dash||ying)
-const hero=ying?'Ying':dash==='sword'?'Kaizer':cleave?'Dian Wei':slam?'Liu Shan':hammer?'Wuyan':'Wukong'
+const crossing=!!(leap||hammer||slam||cleave||dash||ying)
+const hero=ying?'Ying':dash==='sword'||leap?'Kaizer':cleave?'Dian Wei':slam?'Liu Shan':hammer?'Wuyan':'Wukong'
 const source=cleave?'Cleave':slam?'Overcharge':hammer?'Hammer':'Swing'
 
 async function check(browser,width,height){
   const touch=width<1000,canvas=width===568
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch})
   const errors=[]
-  p.setDefaultTimeout(12000)
+  p.setDefaultTimeout(leap?180000:12000)
   p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
   p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
   const press=s=>touch?p.tap(s):p.click(s)
@@ -36,6 +37,8 @@ async function check(browser,width,height){
     }
     ctx.fillText=function(text,...args){
       if(text===(slam?'Likely miss · +1 hero':'Likely miss')){window.miss=true;window.missLayer=this.canvas}
+      if(['Isolated · ×1.5','Hit on landing','Attack interrupted'].includes(text))
+        window.swingLabel=text
       if(/^Reflect · /.test(text)){window.warning=text;window.labels=this.canvas}
       return fillText.call(this,text,...args)
     }
@@ -47,6 +50,13 @@ async function check(browser,width,height){
       return drawImage.call(this,image,...args)
     }
   },{canvas,slam,cleave})
+  if(leap)await p.route('**/game.js',async route=>{
+    const response=await route.fetch()
+    const teams=[[193,169,110,112,118],[109,123,167,105,142]]
+    const body=(await response.text()).replace('matchTeams(pick,pool)',
+      JSON.stringify(teams)+'.map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
+    await route.fulfill({response,body})
+  })
   try{
     await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
     await press('#play')
@@ -104,6 +114,51 @@ async function check(browser,width,height){
         await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[stick]})
       }
       await steer(1)
+    }
+    if(leap){
+      await p.waitForFunction(()=>window.game)
+      await p.evaluate(async()=>{
+        const {landing}=await import('./lu-bu.js')
+        const {attackRate}=await import('./attack-speed.js')
+        const {meleeTiming}=await import('./melee.js')
+        const g=game
+        g.bot=()=>{}
+        g.settings.leadAim=false
+        Object.assign(wearer,{
+          x:54,y:51,hp:6000,max:6000,revealed:130,ranks:[1,1,1],nextShop:Infinity,counterUntil:0})
+        if(!g.cast(wearer,2,{x:-1,y:0,distance:2}))throw Error('leap')
+        const contact=meleeTiming[193].contact/(1000*attackRate(u,g.time))
+        window.ticks=Math.round(landing*30)-Math.ceil(contact*30-1e-8)-1
+        for(let i=0;i<ticks-1;i++)step()
+      })
+      const box=await p.locator('#attack').boundingBox()
+      const x=box.x+box.width/2,y=box.y+box.height/2
+      if(cdp)await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:1}]})
+      else{
+        await p.mouse.move(x,y)
+        await p.mouse.down()
+      }
+      const cue=(label,description)=>p.waitForFunction(([label,description])=>window.swingLabel===label&&
+        document.querySelector('#attack').getAttribute('aria-description')?.includes(description),[label,description])
+      await cue('Isolated · ×1.5','Isolated target')
+      if(!canvas)await p.waitForFunction(()=>!rings().length)
+      await capture('isolated')
+      await p.evaluate(()=>{
+        game.input.attack=game.input.attackPressed=false
+        step()
+        game.input.attack=true
+      })
+      await cue('Attack interrupted','Lu Bu interrupts attack')
+      await p.evaluate(()=>u.indomitable=130)
+      await cue('Hit on landing','Lu Bu hit on landing')
+      if(!canvas)await p.waitForFunction(()=>rings().length===1&&rings()[0].position.x===wearer.halberd.to.x)
+      await capture('landing')
+      if(cdp)await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+      else await p.mouse.up()
+      await p.waitForFunction(()=>!document.querySelector('#attack').dataset.swingHint)
+      assert.deepEqual(errors,[])
+      console.log(width,height,canvas?'Canvas':'WebGL','isolation, launch and landing OK')
+      return
     }
     const amount=await (await p.waitForFunction(name=>window.game&&window.warning?.endsWith('HP · '+name)&&
       parseInt(warning.split('~')[1]),source)).jsonValue()

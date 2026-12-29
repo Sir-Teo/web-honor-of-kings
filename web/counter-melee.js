@@ -4,7 +4,8 @@ import {criticalMultiplier,criticalStep} from './attack-limits.js'
 import {basePower,strike} from './strikes.js'
 import {arcPower,isolatedPower} from './melee.js'
 import {spearSweep} from './spear-preview.js'
-import {movingSwing,swingConnects,swingTargets,thunderHits} from './swing-preview.js'
+import {swingContact} from './swing-contact.js'
+import {movingSwing,swingTargets,thunderHits} from './swing-preview.js'
 import {cleaveHits} from './cleave-preview.js'
 import {enhancedDamage} from './devara.js'
 import {laneContacts} from './lane-impact.js'
@@ -41,14 +42,14 @@ export function meleeHits(g,u,v,d,plan,forecast){
   const swing=kind==='arc'||kind==='hammer'
   if(swing&&g.player===u)plan=movingSwing(g,u,plan,at)
   const point=(swing||kind==='slam')&&forecast?.point
-  if(swing&&!swingConnects(plan,plan.origin??u,point?point(v,at):v))return []
-  const group=swingTargets(g,u,v,plan,undefined,point&&(e=>point(e,at)))
-  if(kind==='slam')return group.map(target=>({target,at:[at],slam:true,
-    source:target===v?undefined:'Overcharge'}))
-  const primary={target:v,at:[at]},others=group.filter(e=>e!==v)
+  if(kind==='slam')return swingTargets(g,u,v,plan,undefined,point&&(e=>point(e,at)))
+    .map(target=>({target,at:[at],slam:true,source:target===v?undefined:'Overcharge'}))
+  const {connects,targets:others,landings}=swingContact(g,u,v,plan,at,forecast)
+  if(!connects)return []
+  const primary={target:v,at:[at]}
   // Kaizer's isolation multiplier depends on the group at contact,
   // even though the primary's critical step is spent at windup.
-  if(point&&u.hero.id===193){
+  if(u.hero.id===193){
     const shot=strike(g,u,v,basePower(u,t))
     primary.power=isolatedPower({...shot,critMultiplier:criticalMultiplier(u)},others)
   }
@@ -56,7 +57,7 @@ export function meleeHits(g,u,v,d,plan,forecast){
   // The hammer shockwave precedes the primary without spending its roll.
   if(kind==='hammer'){
     const power=strike(g,u,v,basePower(u,t)).hammer
-    return [...others.map(target=>({target,at:[at],power,secondary:true,source:'Hammer'})),primary]
+    return [...others.map(target=>({target,at:[at],power,secondary:true,source:'Hammer',position:landings?.get(target)})),primary]
   }
   // The primary spends its critical step at windup. Extras consume the
   // remaining meter in spawn order using each target's own staff mark.
@@ -67,6 +68,6 @@ export function meleeHits(g,u,v,d,plan,forecast){
   return [primary,...others.map(target=>{
     const hit=arcPower(shot,target,at,charge)
     charge=hit.charge
-    return {target,at:[at],power:hit.damage,groupDrain:true,source:'Swing'}
+    return {target,at:[at],power:hit.damage,groupDrain:true,source:'Swing',position:landings?.get(target)}
   })]
 }

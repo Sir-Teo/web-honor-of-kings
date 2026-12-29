@@ -4149,11 +4149,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       ctx.globalAlpha=1
     }
     const sweep=marker?.sweep
-    let thunderHint
+    let attackHint
     const pool=marker?.sunpoolGuide,labels=[]
     if((sweep?.plan.kind==='thunder'||sweep?.plan.kind==='punch')&&
       (player.thunderWindup||game.input.attack||game.input.movePreview||game.input.precision&&!game.input.precision.pending)){
-      thunderHint=sweep.description
+      attackHint=sweep.description
       for(const {target,p,inside} of sweep.trails??[])markStride(target,p,inside)
       if(sweep.chain?.length)drawBounceGuide(sweep.chain,ctx,hud,screen,hudPoint,ring,s,w,h,occupied.concat(barControls))
       if(sweep.interrupted){
@@ -4185,8 +4185,17 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
        sweep?.plan.kind==='cleave'||sweep?.plan.kind==='slam'&&(aimingAttack||player.mechJump)||
        (sweep?.plan.kind==='arc'||sweep?.plan.kind==='hammer')&&(aimingAttack||player.swingMotion?.contact>game.time)){
       for(const {target,p,inside} of sweep.trails??[])markStride(target,p,inside)
-      if(sweep.plan.warning){
+      attackHint=sweep.description
+      if(sweep.landings)for(const p of sweep.landings.values()){
+        const [x,y]=hudPoint(p)
+        if(x>=0&&x<=w&&y>=0&&y<=h)labels.push({x,y,text:'Hit on landing',color:'#97ffea'})
+      }
+      if(sweep.bonus){
         const [x,y]=hudPoint(marker.engagement?.target??marker.target)
+        if(x>=0&&x<=w&&y>=0&&y<=h)labels.push({x,y,text:sweep.bonus,color:'#ffe087'})
+      }
+      if(sweep.plan.warning){
+        const [x,y]=hudPoint(sweep.interrupted?player:marker.engagement?.target??marker.target)
         if(x>=0&&x<=w&&y>=0&&y<=h)labels.push({x,y,text:sweep.plan.warning,color:'#ffab94'})
       }
     }
@@ -4685,7 +4694,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       leapHint:leapHit?.hint,
       vaultHint:vaultHit?.label?vaultHit.label+' · '+vaultHit.hint:vaultHit?.hint,
       searchHint:scan?.description??stormHint,nextSearch:!danger&&scan&&!scan.held?scan.hint:nextSearch?.hint,
-      heartHint,thunderHint,echoHint:echo?.description,shotHint:shotResult?.forecast?shotCaption(shotResult.forecast):globalHint??clock?.hint??blast?.hint??leapHit?.hint??vaultHit?.hint??heartHint?.text??stormHint??(scan?.held?scan.hint:undefined)??brand?.hint??iceAim?.hint??fanHint?.text??blastAim?.hint??sweepAim?.hint??tempest?.hint??advance?.hint??whirl?.hint??magma?.hint??tremor?.hint??charge?.hint??echo?.hint}
+      heartHint,attackHint,echoHint:echo?.description,shotHint:shotResult?.forecast?shotCaption(shotResult.forecast):globalHint??clock?.hint??blast?.hint??leapHit?.hint??vaultHit?.hint??heartHint?.text??stormHint??(scan?.held?scan.hint:undefined)??brand?.hint??iceAim?.hint??fanHint?.text??blastAim?.hint??sweepAim?.hint??tempest?.hint??advance?.hint??whirl?.hint??magma?.hint??tremor?.hint??charge?.hint??echo?.hint}
   }
   function dewIcon(y){
     const size=flowers?Math.max(23,s):Math.max(23,s*1.85)

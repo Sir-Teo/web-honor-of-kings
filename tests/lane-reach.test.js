@@ -651,3 +651,24 @@ test('a ready tap prices a chasing arrow at the moving contact, including the ju
     assert.equal(gold,63)
   }
 })
+
+test('Kaizer last-hit advice drops a shared or interrupted sword on the exact landing tick',()=>{
+  for(const empowered of [false,true])for(const safe of [false,true])for(const delta of [-1,0]){
+    const {g,u,m,other,foe,guide,press,step}=isolationLane(empowered)
+    other.hp=0
+    g.practice.ai=true
+    Object.assign(foe,g.makeHero(hero(123),1,0),{x:m.x,y:48,puppet:false,revealed:100,ranks:[1,1,1],nextShop:Infinity})
+    if(safe)u.indomitable=100
+    assert.ok(g.cast(foe,2,{x:-1,y:0,distance:1}))
+    const delay=laneContacts(g,u,m,m.x-u.x).at[0]
+    step(45-delay-1+delta)
+    const hint=guide(),before=m.hp
+    assert.equal(lastHitHint(g,m),delta<0)
+    assert.equal(!!hint?.gold,delta<0)
+    if(!delta)assert.equal(hint?.isolation===m,safe)
+    press()
+    step(delay)
+    assert.equal(m.hp===0,delta<0)
+    if(!delta)assert.equal(m.hp<before,safe)
+  }
+})

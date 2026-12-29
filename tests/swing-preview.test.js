@@ -1198,3 +1198,88 @@ test('punch reflection follows the actual tap tick across takeoff and landing',(
     assert.ok(Math.abs(returned-(risk?.loss??0))<1e-6)
   }
 })
+
+function leapSwing(id,tick,{enhanced=false,safe=false,lead=false}={}){
+  const scene=setup(id),{g,u,v,a,b}=scene
+  g.settings.leadAim=lead
+  b.hp=0
+  Object.assign(u,{baseSpeed:0,indomitable:safe?5:0,nextShop:Infinity})
+  Object.assign(v,{x:enhanced?56:52,nextShop:Infinity})
+  Object.assign(a,g.makeHero(hero(123),1,1),{x:v.x,y:51,hp:6000,max:6000,revealed:10,ranks:[1,1,1],nextShop:Infinity})
+  assert.ok(g.cast(a,2,{x:-1,y:0,distance:1}))
+  for(let i=0;i<tick;i++)g.tick(1/30)
+  if(enhanced)u.empowered=5
+  if(id===117)u.hammer=5
+  return scene
+}
+
+test('Kaizer updates isolation at takeoff and landing even with movement lead disabled',()=>{
+  for(const enhanced of [false,true])for(const lead of [false,true])for(const tick of [11,12,16,38,39,40]){
+    const delay=enhanced?9:6
+    const {g,u,v,a}=leapSwing(193,tick+6-delay,{enhanced,safe:true,lead})
+    g.attack(u,v)
+    const shot=u.tempestDash?.shot??g.shots.find(s=>s.u===u)
+    const before=[a.x,a.y,a.halberd,u.critCharge,shot.damage]
+    const sweep=targetMarker(g).sweep
+    const isolated=tick>=12&&tick<39
+    assert.equal(sweep.targets.includes(a),!isolated)
+    assert.equal(sweep.bonus,isolated?'Isolated · ×1.5':undefined)
+    if(tick>=39){
+      assert.equal(sweep.landings.get(a),a.halberd.to)
+      assert.match(sweep.description,/Lu Bu hit on landing/)
+    }
+    const warning=e=>incomingHits(g,e)?.find(h=>h.source===shot)
+    assert.equal(!!warning(a),!isolated)
+    const expected=warning(v).power
+    assert.equal(expected,shot.swingPower*(isolated?1.5:1))
+    assert.deepEqual([a.x,a.y,a.halberd,u.critCharge,shot.damage],before)
+    for(let i=0;i<delay;i++)g.tick(1/30)
+    assert.equal(shot.damage,expected)
+    assert.equal(a.hp<6000,!isolated)
+  }
+})
+
+test('a launch on the contact tick cancels the sword, staff or hammer before damage',()=>{
+  for(const id of [193,117,167,166]){
+    const {g,u,v,a}=leapSwing(id,id===117?31:39)
+    g.attack(u,v)
+    const sweep=targetMarker(g).sweep
+    assert.equal(sweep.at,1.5)
+    assert.equal(sweep.interrupted,a)
+    assert.equal(sweep.plan.warning,'Attack interrupted')
+    assert.ok(!sweep.targets.length&&!sweep.bonus)
+    const hidden=targetMarker(g,null,null,new Set([a])).sweep
+    assert.ok(!hidden.interrupted&&!hidden.description?.includes('Lu Bu'))
+    assert.ok(!incomingHits(g,v)?.some(h=>h.u===u))
+    for(let i=0;i<15;i++)g.tick(1/30)
+    assert.equal(v.hp,6000)
+  }
+})
+
+test('losing the locked hero on takeoff cancels the entire arc',()=>{
+  for(const id of [193,117,167,105]){
+    const {g,u,v,a}=leapSwing(id,16)
+    g.input.hover=a
+    g.attack(u,a)
+    const sweep=targetMarker(g).sweep
+    assert.equal(sweep.plan.warning,'Attack dodged')
+    assert.equal(sweep.lost,true)
+    assert.ok(!sweep.targets.length&&!sweep.bonus)
+    assert.ok(!incomingHits(g,v)?.some(h=>h.u===u))
+    for(let i=0;i<16;i++)g.tick(1/30)
+    assert.equal(v.hp,6000)
+  }
+})
+
+test('sword reflection prices the group at the tap or committed contact tick',()=>{
+  for(const tap of [false,true])for(const safe of [false,true])for(const tick of [10,11,12,38,39,40]){
+    const {g,u,v,a}=leapSwing(193,tick,{safe})
+    startCountersiege(g,v)
+    startCountersiege(g,a)
+    const risk=counterRisk(g,u,v,tap)
+    const expected=risk?.loss??0
+    const actual=fire(g,u,v,tap)
+    assert.equal(actual===0,!safe&&tick+Number(tap)>=39)
+    assert.ok(Math.abs(actual-expected)<1e-6,JSON.stringify({tap,safe,tick,actual,expected}))
+  }
+})

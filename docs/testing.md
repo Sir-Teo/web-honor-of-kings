@@ -330,6 +330,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Angela’s beam, pulse damage, safe exits, Shroud and fixed Practice aim | `node --test tests/beam-danger.test.js tests/bot-beam.test.js`, `node tests/beam-danger.cjs` |
 | Overlapping enemy health bars, status expiry during Nimbus, Recall meters and repeat taps on Canvas and WebGL | `node --test tests/crowd-bars.test.js`, `STATUS_BARS=1 node tests/thunder-preview.cjs` (development server) |
 | Devara’s Legacy chain, wave labels, interrupted Nimbus flights and reflected HP during two-finger steering | `node --test tests/counter-spread.test.js`, `node tests/thunder-preview.cjs` (development server) |
+| Kaizer’s isolation bonus, interrupted swings and landing rings while holding Attack | `SWING_LEAP=1 node tests/swing-preview.cjs` (development server) |
 | Melee crossings, critical hits, Kaizer isolation, Wuyan’s hammer, Liu Shan’s Overcharge, Dian Wei’s late Cleave hits, Nimbus and tower fire | `MELEE_CROSSINGS=1 node --test tests/swing-preview.test.js tests/tower-risk.test.js`, `HAMMER_CROSSING=1 node tests/swing-preview.cjs`, `SLAM_CROSSING=1 node tests/swing-preview.cjs`, `CLEAVE_CROSSING=1 node tests/swing-preview.cjs` (development server) |
 | Ying’s uncharged swing while steering, escaping locks, hidden targets and reflected HP | `YING_CROSSING=1 node tests/swing-preview.cjs` (development server) |
 | Spear Will hit counts before and after release, hidden heroes, late entrants and Wildfire after stun | `node tests/spear-contacts.cjs` (development server) |
