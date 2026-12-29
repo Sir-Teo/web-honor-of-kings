@@ -649,3 +649,86 @@ test('Time Lapse closes through windup, misses in flight and checks the exact la
     assert.equal(g.timeFields.length,0)
   }
 })
+
+for(const [id,slot,kind,start,end] of [
+  [152,1,'prison',9,36],[117,1,'slam',0,22],[169,1,'afterglow',8,23],
+  [112,0,'grenade',3,18],[112,2,'air',8,22]
+])test(kind+' uses Blade Tempest contact positions for the warning, shield and HP forecast',()=>{
+  for(const follow of [false,true])for(const entering of [true,false]){
+    const {g,u,step}=scene(id,slot,193)
+    step(start)
+    const zone=g.warnings.find(w=>w.kind===kind)
+    Object.assign(u,{x:zone.x,y:zone.y+(entering?zone.radius+.9:0),ranks:[1,1,1],shield:100,shieldUntil:2})
+    const dir={x:0,y:entering?-1:1}
+    if(follow){
+      u.empowered=g.time+4
+      g.attack(u,null,dir)
+    }else assert.ok(g.cast(u,1,dir))
+    assert.ok(u.tempestDash)
+    const state=()=>[g.time,g.seed,u.x,u.y,u.shield,u.tempestDash.end,zone.seen.size]
+    const before=state(),warning=groundWarning(g),fire=incomingFire(g,u)
+    assert.equal(warning.at,end/tickRate)
+    assert.equal(!!warning.entering,entering)
+    const label=blastLabel(u,warning,false)
+    if(entering)assert.match(label,/Entering/)
+    else assert.match(label,kind==='slam'?/Center → Rim/:/clear/i)
+    const landed=entering||kind==='slam'
+    assert.equal(fire.hpLoss>0,landed)
+    if(landed)assert.equal(fire.last,warning.at)
+    assert.deepEqual(state(),before)
+    const hp=u.hp
+    step(end-start-1)
+    assert.equal(u.hp,hp)
+    assert.equal(u.shield,100)
+    step()
+    assert.deepEqual([u.x,u.y],[warning.route.x,warning.route.y])
+    assert.equal(u.hp,hp-fire.hpLoss)
+    assert.equal(!!u.shield,!landed)
+  }
+})
+
+test('Afterglow changes from rim to center on the second step, unless the dash is interrupted',()=>{
+  for(const interrupted of [false,true]){
+    const {g,u,step}=scene(169,1,193)
+    step(8)
+    u.y+=2
+    u.ranks[1]=1
+    const rim=incomingFire(g,u).hpLoss
+    assert.ok(g.cast(u,1,{x:0,y:-1}))
+    if(interrupted)u.stun=g.time+1
+    const warning=groundWarning(g),hp=u.hp
+    assert.equal(blastLabel(u,warning,false),interrupted?'Afterglow · Rim':'Afterglow · Rim → Center')
+    const fire=incomingFire(g,u)
+    assert.equal(fire.hpLoss,interrupted?rim:rim*2)
+    step(15)
+    assert.equal(u.hp,hp-fire.hpLoss)
+  }
+})
+
+test('a held turn after either Blade Tempest landing can still enter Prison before its freeze',()=>{
+  for(const follow of [false,true]){
+    const {g,u,step}=scene(152,1,193)
+    step(9)
+    Object.assign(u,{x:50,y:56.75,ranks:[1,1,1]})
+    const dir={x:0,y:-1}
+    if(follow){
+      u.empowered=g.time+4
+      g.attack(u,null,dir)
+    }else assert.ok(g.cast(u,1,dir))
+    assert.equal(groundWarning(g),undefined)
+    g.input.move.y=1
+    assert.equal(groundWarning(g),undefined)
+    assert.equal(incomingFire(g,u).hpLoss,0)
+    g.input.move.y=-1
+    const warning=groundWarning(g),fire=incomingFire(g,u),hp=u.hp
+    assert.equal(blastLabel(u,warning,false),'Prison · Entering')
+    assert.equal(warning.at,fire.last)
+    step(26)
+    assert.deepEqual([u.x,u.y],[warning.route.x,warning.route.y])
+    assert.equal(u.hp,hp)
+    step()
+    assert.equal(g.time,warning.at)
+    assert.ok(u.hp<hp&&u.stun>g.time)
+    assert.equal(hp-u.hp,fire.hpLoss)
+  }
+})

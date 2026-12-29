@@ -565,6 +565,8 @@ When an ally throws **Sling**, Last Hit checks which visible soldiers the dagger
 
 For **Arrows of Gold** and **Winter Is Here**, Last Hit tracks each visible soldier’s next eligible pulse. A soldier entering late can take damage between hits on its neighbors. A blocked pulse spends that soldier’s turn. Last Hit also checks a released **Frigid Prison** and applies the freeze bonus to each of Wang Zhaojun’s icicles that lands during the freeze.
 
+After an allied Ying releases **Moonslash**, Last Hit checks both cuts. A soldier can march into the first cut late and get launched into the second. The helmet switches targets if the cuts are expected to finish that soldier before your hit.
+
 Last Hit checks **Afterglow** and **Blowfish Grenade** after launch. You can still finish a minion if your attack will arrive first. If the blast will beat your attack or finish the minion on the same tick as your arrow, the helmet looks for another target. For **Air Support**, it checks only shells with a marked landing point.
 
 While Angela channels **Blazing Brilliance**, Last Hit checks which soldiers will be inside the beam on each pulse. The first pulse lands after 0.3 seconds. Later pulses are a quarter second apart. Turning the beam away can make a soldier available again before the next pulse.
@@ -931,6 +933,8 @@ Wukong’s **Golden Cudgel** follows him until release. The ring then stays in p
 
 Hold Arthur’s **Valiant Charge** to check whether he’ll dash on release. **No dash** means an enemy inside the gold circle will keep Arthur in place, even if you drag away from it. A minion, monster or exposed building can do this too. With no enemy in range, tap to prepare the strike or drag to dash first. A hero lock or the movement stick with movement aiming enabled can supply the direction on a tap.
 
+If you queue one of Arthur’s skills while silenced, keep an eye on the range guide as you steer. You can walk into **No dash** range, bring an enemy into **Whirling Strike** or lose your **Might of Excalibur** target before release. A stun delays those steps. A held direction resumes when the stun or dash ends.
+
 After either release, use **Attack** within 3 seconds. The arrow shows where Arthur will stop and the gold ring marks the target. The strike takes 0.3 seconds to connect. If you queue the skill during **Might of Excalibur**, the preview checks the landing point. **Lead moving targets** uses recent visible steps to estimate who will be in range when Arthur can act.
 
 With **Attack timing meter** on, **Strike · 0.3s** shows the windup against an enemy hero. After Arthur starts the swing, the badge counts down to contact. **No silence** means the enemy has control immunity. A regular shield can absorb the damage and still let the silence through. If the strike breaks Angela’s beam shield, she can lose control immunity on that same hit.
@@ -1058,6 +1062,8 @@ Against Luban’s **Grenade** and **Air Support**, **Entering** means you will w
 On **Nimbus Cloud**, the dotted line follows your flight. **Entering** and **Moving clear** use your position at impact, including the next pulse of **Winter Is Here** or **Arrows of Gold**. Moving the stick cancels the ride. Flash checks its landing point against the route you would have flown.
 
 Hold **Flash** to check a new landing. **In Grenade** or **In Air Support** shows the time left if only the destination is dangerous. One Shroud can block the first blast and still leave you exposed to the next. Physical immunity alone leaves you vulnerable to the slow and the grenade’s reveal.
+
+During **Blade Tempest** and its empowered follow-up, the warning checks your position when each blast lands. **Rim → Center** means the dash will take you into the stronger part of Afterglow. The warning also follows your route through Blowfish Grenade, Air Support, Frigid Prison and Slam.
 
 Against **Afterglow**, the dotted line follows your movement stick or keys to your estimated position when the shot hits. **Entering rim** warns that your current route will take you into the field. **Center → Rim** means you can halve the damage and slow by holding that direction. **Rim → Clear** means you can walk out before impact. Check again after a turn, a slow or an attack. Holding Flash switches the marker to the landing point and shows a countdown even if you start outside the circle. A landing on the rim still takes a hit.
 

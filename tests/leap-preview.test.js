@@ -409,3 +409,55 @@ test('a Tempest launch interrupts Arthur before landing unless he resists or the
     close(dist(u,interrupted?plan.interrupted.point:plan.end),0)
   }
 })
+
+test('Excalibur accounts for steering while silenced, including retreat beyond the lock radius',()=>{
+  for(const dir of [-1,1]){
+    const {g,u,v,preview,cast,step}=duel(166)
+    g.settings.leadAim=false
+    Object.assign(u,{x:46,y:44,silence:g.time+.3})
+    Object.assign(v,{x:54.8,y:44})
+    g.input.move.x=dir
+    const {plan,hint}=preview()
+    assert.equal(!!plan.out,dir<0)
+    assert.ok(cast())
+    for(let i=0;i<9;i++)step()
+    if(dir<0){
+      assert.equal(hint,'Out of range at release')
+      assert.ok(!g.input.bufferedSkill&&!u.excalibur&&u.cd[2]<=g.time)
+    }else{
+      assert.ok(u.excalibur)
+      // Isolate the leap itself from the partial walk after touchdown.
+      g.input.move.x=0
+      for(const p of [...plan.steps,plan.end]){
+        step()
+        close(dist(u,p),0)
+      }
+    }
+  }
+})
+
+test('turning into a Tempest launch before Excalibur releases stops Arthur at the contact step',()=>{
+  for(const dir of [-1,1]){
+    const {g,u,v,preview,cast,step}=tempestDuel(166,false,false)
+    v.y=46.5
+    assert.ok(g.cast(v,1,{x:-1,y:0}))
+    step()
+    step()
+    u.silence=g.time+.5
+    g.input.move.y=dir
+    const {plan,splash}=preview()
+    assert.equal(!!plan.interrupted,dir>0)
+    assert.ok(cast())
+    for(let i=0;i<15;i++)step()
+    assert.equal(!!u.excalibur,dir<0)
+    if(dir>0){
+      assert.ok(plan.interrupted.at<g.time)
+      close(u.stun,plan.interrupted.at+1)
+      close(dist(u,plan.interrupted.point),0)
+    }else{
+      g.input.move.y=0
+      for(let i=0;i<11;i++)step()
+      close(v.hp,splash.get(v).remaining)
+    }
+  }
+})

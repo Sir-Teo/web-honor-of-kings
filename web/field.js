@@ -207,7 +207,7 @@ import {smiteWindow} from './hunt-forecast.js'
 import {idleSmiteWindow,smiteBarTarget} from './smite-aim.js'
 import {isolationHint,laneDashGuide,leavingRange,lastHitHint} from './lane-impact.js'
 import {attackTiming} from './attack-timing.js'
-import {unitBar,markSmiteBar,placeUnitBars,fitTowerBar,fitBossBar,campLabelX,towerLabelHeight,repairLabelHeight} from './unit-bars.js'
+import {unitBar,markSmiteBar,placeUnitBars,fitTowerBar,fitBossBar,campLabelX,fitCampCaptions,towerLabelHeight,repairLabelHeight} from './unit-bars.js'
 import {fitCombatBars,captionShift} from './crowd-bars.js'
 import {healthBars,placeBars,barHeight,heroBounds,threatIcon} from './health.js'
 import {autoPurchase} from './auto-purchase.js'
@@ -3299,7 +3299,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         const casting=castTimer(u,t,reduced.matches?t:frames.flight.time)
         const screenBottom=!desktop&&baseX>=0&&baseX<=w&&baseY>=0&&baseY<=h?h:Infinity
         const meteors=stormOwner?.meteorUntil>t?meteorTally(game,stormOwner,u):undefined
-        bars.push({u,x,body,timer,cover,casting,screenBottom,meteors,impact:u===player?flight?.impact:null,
+        // Canvas sprites have no projected head joints. Keep camp
+        // captions clear of the center of their painted silhouette.
+        const campBody=flat?{left:baseX-.6*s,right:baseX+.6*s,top:headY,bottom:baseY+.4*s}:body
+        bars.push({u,x,body,campBody,timer,cover,casting,screenBottom,meteors,impact:u===player?flight?.impact:null,
           timing:u===player?timing:null,
           // A persistent lock needs the same clear strip whether acquired
           // through the bar, a portrait or a precision attack.
@@ -3381,6 +3384,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           if(b.label){
             b.left=Math.max(b.left,half)
             b.right=Math.max(b.right,half)
+            if(!b.reset&&!u.boss&&!b.smiteLabel&&!b.sword&&!u.bomb)b.campHalf=half
             b.above+=b.smiteLabel?30:16
           }
         }
@@ -3558,6 +3562,14 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     for(const b of otherBars)if(b.baseY!=null)fitTowerBar(game,b,w,h,barControls,occupied,spare)
     fitCombatBars(sorted,otherBars,occupied,barControls,strip,w,h,reduced.matches?null:soldierOffsets,frames.flight.time)
     placeUnitBars(otherBars,occupied,w,h)
+    // Tower and river warnings can mark different points on one dash.
+    function landingBox(plan){
+      if(!plan)return
+      const [x,y]=hudPoint(plan.point)
+      return {left:x-s-2,right:x+s+2,top:y-s*aspect-2,bottom:y+s*aspect+2}
+    }
+    const pitRing=landingBox(pitAim),landingRing=landingBox(landingPlan)
+    fitCampCaptions(otherBars,sorted,occupied,barControls,w,pitRing,landingRing)
     // Only retain these bounds while a flight marker needs them.
     // Later warnings add their own boxes to the same working array.
     flightLayout=player.nimbus&&markers.length&&w>h?{bars:sorted,occupied:occupied.slice()}:null
@@ -4548,20 +4560,20 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     // Reserve the destination warning before fitting damage estimates.
     // A queued leap can land directly beneath an enemy health bar.
     const landingBadges=(landingPlan||pitAim)&&[]
-    function landingBadge(plan){
+    function landingBadge(plan,box){
       const {point,state}=plan
       const color=state==='clear'?'#93ffe2':state==='partial'?'#ffd282':'#ff9987'
       ring(...screen(point),s,color,2)
       // Keep the label beyond the tip when aiming up through our HP bar.
-      const [x,y]=hudPoint(point),[,py]=hudPoint(player)
+      const [,y]=hudPoint(point),[,py]=hudPoint(player)
       // Preserve the landing ring when the preferred row is occupied.
-      occupied.push({left:x-s-2,right:x+s+2,top:y-s*aspect-2,bottom:y+s*aspect+2})
+      occupied.push(box)
       const offset=y<py-s&&y>56?-Math.max(44,2*s):1.4*s
       for(const text of plan.labels)groundLabel(point,text,color,offset,landingBadges)
     }
-    if(pitAim)landingBadge(pitAim)
+    if(pitAim)landingBadge(pitAim,pitRing)
     if(landingPlan){
-      landingBadge(landingPlan)
+      landingBadge(landingPlan,landingRing)
       // Reserve the landing caption before placing any nearby ally badges.
       if(bombLanding)for(const ally of blastAllies(game,player,flashPoint)){
         const point=bombPoint(game,ally,player.bomb.until)

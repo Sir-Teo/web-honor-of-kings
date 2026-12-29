@@ -20,6 +20,7 @@ async function check(browser,width,height,stage,pit,kind){
     const c=CanvasRenderingContext2D.prototype,{fillText,drawImage}=c
     window.guides=[]
     c.fillText=function(label,...args){
+      if(/^Fire Falcon · /.test(label))window.falconLeft=args[0]-this.measureText(label).width/2
       if(/^Tyrant · /.test(label))window.bossTop=args[1]-12
       if(/^(On cast · |Your hero$|Entering$|In range$|Sweep · |Roar ×|Roar · |Pit slam · |Dragon slam · |Clears |In (sweep|roar|pit slam|dragon slam))/.test(label))guides.push(label)
       return fillText.call(this,label,...args)
@@ -64,6 +65,9 @@ async function check(browser,width,height,stage,pit,kind){
     const cast='On cast · Roar ×5 · 0.4s'
     await p.waitForFunction(text=>guides.includes(text),cast)
     assert.equal(await p.locator('#status span').textContent(),'No slash target')
+    // The landing ring ends left of Kaizer. The Falcon's name and HP
+    // must clear both the marker and the hero in this short viewport.
+    assert.ok(await p.evaluate(()=>window.falconLeft>=innerWidth/2))
     assert.ok((await button.getAttribute('aria-description')).includes(cast))
     if(process.env.CAPTURE)await p.screenshot({path:'.work/pit-aim-'+width+'.png'})
     await move(45)

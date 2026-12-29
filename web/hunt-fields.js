@@ -4,6 +4,7 @@ import {activeField,groundPulse,nextScan} from './pulse-fields.js'
 import {enemyDistance,targetable} from './targeting.js'
 import {bombRadius,strafeContact,strafePower} from './luban.js'
 import {featherContact,featherSpeed} from './garuda.js'
+import {moonslash} from './ying-timing.js'
 import {coversStrike} from './strike-shapes.js'
 import {slingAlong,splitRadius,strikeFrames} from './gao-motion.js'
 import {slingReachesCamp} from './sling-aim.js'
@@ -139,6 +140,16 @@ export function huntContacts(g,u,v,horizon,homing=[]){
   for(const [order,{fn,u:a,life,at:due}] of g.queue.entries()){
     if(due>horizon+1e-8)continue
     const {zone,pulseField:field,scan,field:split}=fn
+    // A queued cut survives interruption until the caster dies.
+    // A launched camp cannot start chasing before it lands.
+    if(fn.cut&&split?.kind==='moonslash'){
+      if(!allied(a)||!a.hp||life!==a.life||fn.cut.seen.has(v)||v.returning||v===g.falcon)continue
+      const at=impactTime(g.time,Math.max(due,v.untargetableUntil||0)-g.time)
+      if(at>horizon||at>=fn.cut.until-1e-8||a.fury>at||!still&&!(v.stun>=at))continue
+      if(coversStrike(moonslash,split.origin,split.v,v))
+        hits.push({u:a,at,order,power:split.power,magic:false,launch:fn.cut.first?moonslash.launch:0,name:'Moonslash'})
+      continue
+    }
     if(split?.kind==='split'||split?.kind==='shadow'){
       if(!allied(a)||life!==a.life)continue
       const hit=splitHit(g,a,v,split,due,still,horizon)

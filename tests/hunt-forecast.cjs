@@ -2,6 +2,7 @@ const assert=require('node:assert/strict')
 const launch=require('./launch-browser.cjs')
 const gesture=require('./skill-gesture.cjs')
 
+const moon=process.env.MOON==='1'
 const punch=process.env.PUNCH==='1'
 const swing=process.env.SWING==='1'
 const strike=process.env.STRIKE==='1'
@@ -40,6 +41,7 @@ async function check(browser,width,height,canvas){
     await page.route('**/game.js',async route=>{
       const response=await route.fetch()
       const teams=[[167,judgment?537:note?184:time?118:qiao?106:angela?142:thunder?537:daji?109:169,174,110,112],[time?109:118,152,153,105,angela?109:142]]
+      if(moon)teams[0][1]=538
       if(swing)teams[0][1]=193
       if(punch)teams[0][1]=537
       const body=(await response.text()).replace('matchTeams(pick,pool)',
@@ -92,7 +94,7 @@ async function check(browser,width,height,canvas){
         }
         if(this.canvas.id==='overlay'&&this.textAlign==='left'&&text==='0.5s')
           timers.push({x,y,w:this.measureText(text).width})
-        if(this.canvas.id==='overlay'&&/HP to Smite|Close in for Smite|Hunter → Smite|Hunter KO|(?:Swing|Punch) (?:→|KO)|(?:Shark Cannon|Sun Arrow|Volley|Burst|Beam|Judgment|Earworm(?: bounce| repeat)?|Time Bomb|Bomb burst|Time Lapse|Lapse burst|Fan(?: return)?|Breeze|Meteor|Fireballs) (?:→|KO)|Cinders (?:→|KO)|Wish (?:→|KO)|Echo (?:→|KO)|Afterglow|Sling|(?:Split|Shadow|Strike) (?:→|KO)|Soul Impact →|Strike a Pose →|Heartbreaker (?:→|KO)|Oak Bolt|Feathers →|Strafe →|Smite now|Bond ends/.test(text))
+        if(this.canvas.id==='overlay'&&/HP to Smite|Close in for Smite|Hunter → Smite|Hunter KO|(?:Swing|Punch|Moonslash) (?:→|KO)|(?:Shark Cannon|Sun Arrow|Volley|Burst|Beam|Judgment|Earworm(?: bounce| repeat)?|Time Bomb|Bomb burst|Time Lapse|Lapse burst|Fan(?: return)?|Breeze|Meteor|Fireballs) (?:→|KO)|Cinders (?:→|KO)|Wish (?:→|KO)|Echo (?:→|KO)|Afterglow|Sling|(?:Split|Shadow|Strike) (?:→|KO)|Soul Impact →|Strike a Pose →|Heartbreaker (?:→|KO)|Oak Bolt|Feathers →|Strafe →|Smite now|Bond ends/.test(text))
           labels.push({x,y,text,w:this.measureText(text).width+10})
         return fill.call(this,text,x,y,...a)
       }
@@ -144,6 +146,33 @@ async function check(browser,width,height,canvas){
       const description=await button.getAttribute('aria-description')
       assert.ok(description.includes(text),description)
       assert.match(description,/^Azure Golem · /)
+    }
+    if(moon){
+      const first=width===320
+      await page.evaluate(first=>{
+        const a=Object.assign(g.heroes[1],v.spawn,{x:v.x-3,ranks:[1,1,1]})
+        Object.assign(v,v.spawn,{aggro:null,hp:first?1650:1800,moving:false})
+        if(!g.cast(a,0,{x:1,y:0}))throw Error('Moonslash')
+      },first)
+      await down()
+      await cue('Moonslash → Smite · '+(first?'0.10s':'0.4s'))
+      assert.equal(await page.evaluate(()=>incoming.length),1)
+      if(!first){
+        await page.evaluate(()=>step(3))
+        await cue('Moonslash → Smite · 0.3s')
+        assert.ok(await page.evaluate(()=>v.hp>1600&&v.hp<1800&&v.stun>g.time))
+      }
+      await page.evaluate(n=>step(n),first?2:7)
+      await cue('Moonslash → Smite · 0.03s')
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/moon-smite-'+width+'.png'})
+      await page.evaluate(()=>step(1))
+      await cue('Smite now',false)
+      assert.ok(await page.evaluate(()=>v.hp>0&&v.hp<=1600&&!incoming.length))
+      await up()
+      await page.waitForFunction(()=>!v.hp&&!labels.length&&u.commonReady>g.time)
+      assert.deepEqual(errors,[])
+      console.log(width,height,canvas?'Canvas':'WebGL','Moonslash',first?'first cut':'second cut','and Smite secured')
+      return
     }
     if(swing||punch){
       // Portrait locks the monster. In landscape the attack has to clip
@@ -866,7 +895,7 @@ async function check(browser,width,height,canvas){
 ;(async()=>{
   const browser=await launch()
   try{
-    if(strike||split||swing||punch){
+    if(moon||strike||split||swing||punch){
       for(const [w,h] of [[320,568],[740,320]])await check(browser,w,h,process.env.WEBGL!=='1')
       return
     }

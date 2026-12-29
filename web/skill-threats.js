@@ -12,7 +12,7 @@ import {inSight,visibleWarning} from './vision.js'
 import {spinThreats} from './spin-contacts.js'
 import {mechContacts,clawContact,slamContact} from './liu-shan.js'
 import {arrowThreats,oakThreat,projectileImpact} from './piercing-danger.js'
-import {defenseMotion} from './homing-arrival.js'
+import {defenseMotion,homingMotion} from './homing-arrival.js'
 import {strafeThreats} from './strafe-danger.js'
 import {shotContact,exposedToShot} from './shot-danger.js'
 import {impactTime} from './match-clock.js'
@@ -174,6 +174,9 @@ export function skillThreats(g,h,add,groundAt){
   let trajectory=groundAt
   const ground=hasArena||g.thunderWaves.length||g.judgments.length||g.warnings.length||g.bombs.length||g.pulseFields.length
   const walk=!groundAt&&ground&&(h.nimbus||steering(g,h))?steeringPath(g,h):undefined
+  // Detached circles land after Blade Tempest moves, before the walk.
+  // Keep supplied Flash and shield routes independent of that movement.
+  const blastPath=groundAt||((g.warnings.length||g.bombs.length)&&h.tempestDash?homingMotion(g,h):walk)
   if(g.pulseFields.length)for(const f of g.pulseFields){
     if(f.kind==='phantom'||!visibleField(g,h,f)||hidden.has(f.u))continue
     const route=groundPulse(f)&&(h.halberd?at=>halberdPoint(h,at):walk)
@@ -209,7 +212,7 @@ export function skillThreats(g,h,add,groundAt){
       continue
     }
     if(w.kind==='dread')trajectory??=defenseMotion(g,h)
-    const position=w.kind==='dread'?trajectory:groundAt||(guidedBlast(w)&&walk)
+    const position=w.kind==='dread'?trajectory:delayedBlast(w)?blastPath:groundAt||(guidedBlast(w)&&walk)
     const due=impactTime(t,w.at-t)
     const groundTarget=delayedBlast(w)&&h.halberd?halberdPoint(h,due):position?position(due):h
     if(!groundTarget||!insideBlast(w,groundTarget))continue
@@ -338,9 +341,8 @@ export function skillThreats(g,h,add,groundAt){
   if(g.bombs.length)for(const p of g.bombs){
     const grenade=p.kind==='grenade'
     if(p.release>t||p.at>t+horizon+1e-8||!visible(p.center,p.u))continue
-    const position=groundAt||walk
     const due=impactTime(t,p.at-t)
-    const target=h.halberd?halberdPoint(h,due):position?position(due):h
+    const target=h.halberd?halberdPoint(h,due):blastPath?blastPath(due):h
     if(target&&dist(p.center,target)<=(grenade?blowfish.width:airBomb.radius))
       hit(p,p.at-t,p.damage,grenade?0:2)
   }

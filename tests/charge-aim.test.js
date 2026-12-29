@@ -601,3 +601,47 @@ test('an earlier Whirl can ground Nimbus in sword reach, even through an absorb 
     assert.ok(Math.abs(view.forecast.remaining-v.hp)<1e-6)
   }
 })
+
+test('queued Charge follows steering through silence and checks the dash circle before the release step',()=>{
+  for(const lead of [false,true])for(const [dir,gap,stun,dash] of [
+    [1,.2,0,false],[-1,-.2,0,true],[1,.2,5,false],[-1,-.2,5,true],
+    // Three full steps after a stun move less than half a unit.
+    [1,.46,5,true],[-1,-.46,5,false]
+  ]){
+    const {g,u,v,aim,cast,step}=scene()
+    Object.assign(u,{x:46,y:44,silence:.3,stun:stun/30})
+    Object.assign(v,{x:53+gap,y:44})
+    g.settings.leadAim=lead
+    g.input.move.x=dir
+    const plan=aim()
+    assert.equal(!!plan.path,dash)
+    assert.equal(plan.targets.includes(v),!dash)
+    assert.equal(u.x,46)
+    cast()
+    step(8)
+    assert.ok(Math.abs(plan.origin.x-u.x)<1e-7)
+    step()
+    assert.equal(!!u.chargeDash,dash)
+    if(dash)assert.deepEqual(u.chargeDash.to,plan.path.end)
+  }
+})
+
+test('a queued dash samples a flick once, including when a stun consumes that step',()=>{
+  for(const stun of [0,.1]){
+    const {g,u,v,aim,cast,step}=scene()
+    Object.assign(u,{x:46,y:44,silence:.3,stun})
+    Object.assign(v,{x:53.1,y:44})
+    g.input.flick={x:1,y:0}
+    const plan=aim()
+    assert.equal(!!plan.path,!!stun)
+    cast()
+    g.input.move=g.input.flick
+    delete g.input.flick
+    step()
+    g.input.move={x:0,y:0}
+    step(7)
+    assert.ok(Math.abs(plan.origin.x-u.x)<1e-7)
+    step()
+    assert.equal(!!u.chargeDash,!!stun)
+  }
+})

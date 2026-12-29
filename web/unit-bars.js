@@ -259,6 +259,32 @@ export function campLabelX(b,half,w,controls){
   if(left<=right)return Math.max(left,Math.min(right,b.x))
 }
 
+// A long monster name can run through a hero's head or the aim ring.
+// Slide just the caption. Keep its center at most half a text width
+// from the anchor so it still points to the same health strip.
+export function fitCampCaptions(units,heroes,occupied,controls,w,pit,landing){
+  let blocks
+  for(const b of units){
+    if(!b.bounds||!b.campHalf)continue
+    const {x,bounds,campHalf:half}=b
+    const home=b.labelX??x,top=bounds.top,bottom=top+16
+    const covers=box=>box&&box.left<home+half&&box.right>home-half&&box.top<bottom&&box.bottom>top
+    if(!covers(pit)&&!covers(landing)&&!heroes.some(a=>covers(a.campBody)))continue
+    if(!blocks){
+      blocks=occupied.concat(controls)
+      for(const a of heroes)if(a.campBody)blocks.push(a.campBody)
+      if(pit)blocks.push(pit)
+      if(landing)blocks.push(landing)
+    }
+    const safe={top,bottom,left:Math.max(0,x-2*half-2),right:Math.min(w,x+2*half+2)}
+    const slot=topSlot(safe,blocks.filter(box=>box!==bounds),2*half,16,home-half,0,{gap:2})
+    if(!slot)continue
+    b.labelX=slot.left+half
+    blocks.push(slot)
+    occupied.push(slot)
+  }
+}
+
 // Minion, monster and tower bars stay above their own unit. Hero bars are
 // painted later, so they cover these where they cross.
 export function placeUnitBars(units,occupied,w,h){

@@ -6,7 +6,7 @@ const url=process.argv[2]||'http://127.0.0.1:4180/'
 
 async function check(browser,width,height,name){
   const grenade=name==='grenade',air=name==='air',breeze=name==='breeze'
-  const touch=width<1000,hero='Arthur'
+  const touch=width<1000,tempest=name==='tempest',hero=tempest?'Kaizer':'Arthur'
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
   p.setDefaultTimeout(15000)
@@ -49,6 +49,16 @@ async function check(browser,width,height,name){
   await press('#practice')
   const opponent=breeze?106:grenade||air?112:169
   await press('.opponents [value="'+opponent+'"]')
+  if(tempest)await p.evaluate(async()=>{
+    const {Match}=await import('./game.js')
+    const {incomingFire}=await import('./team-aid.js')
+    const tick=Match.prototype.tick
+    Match.prototype.tick=function(...args){
+      window.match=this
+      return tick.apply(this,args)
+    }
+    window.forecast=()=>incomingFire(match,match.player).hpLoss
+  })
   await press('.practicePicker .gold')
   await p.waitForSelector('#score time')
   assert.equal(await p.locator('canvas[data-layer=ground]').count(),Number(webgl))
@@ -88,6 +98,34 @@ async function check(browser,width,height,name){
       await p.keyboard.up(out?'a':'d')
       await p.keyboard.up(out?'s':'w')
     }
+  }
+  if(tempest){
+    // Walk to the outer ring before the fixed Afterglow appears. The
+    // second step of Blade Tempest brings Kaizer back into the center.
+    await steer(true)
+    await step(15)
+    await stop(true)
+    const opening=await step(23)
+    assert.ok(opening.includes('Afterglow · Rim · 0.5s'))
+    const rim=await p.evaluate(()=>forecast())
+    assert.ok(rim>0)
+    await capture('rim')
+    const dash=await skillGesture(p,p.locator('.spell.s1'),touch)
+    await dash.down()
+    await dash.move(42,-42)
+    await dash.up()
+    const route=await step(1)
+    await capture('center')
+    assert.deepEqual(route,['Afterglow · Rim → Center · 0.5s'])
+    const [hp,loss]=await p.evaluate(()=>[match.player.hp,forecast()])
+    assert.ok(Math.abs(loss-2*rim)<1e-7)
+    assert.deepEqual(await step(13),['Afterglow · Center · 0.03s'])
+    assert.equal(await p.evaluate(()=>match.player.hp),hp)
+    assert.deepEqual(await step(1),[])
+    assert.ok(Math.abs(await p.evaluate(()=>match.player.hp)-(hp-loss))<1e-7)
+    console.log(width,height,'Blade Tempest doubles Afterglow damage on reaching the center')
+    assert.deepEqual(errors,[])
+    return p.close()
   }
   if(air){
     assert.ok((await step(31)).includes('Air Support · 0.7s'))
@@ -172,6 +210,7 @@ module.exports=async function checkWalk(name){
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
     const screens=webgl?[[844,390]]:[[320,568],[1280,720],[740,320]]
+    if(name==='afterglow')await check(browser,740,320,'tempest')
     for(const args of screens)await check(browser,...args,name)
     if(!webgl&&name==='grenade')await check(browser,740,320,'air')
   }finally{await browser.close()}

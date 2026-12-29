@@ -140,12 +140,16 @@ export function laneSpellContacts(g,team,limit,previews,aim){
       b.invulnerable=shroudGuardEnd(at)
       return false
     }
+    // A physically immune soldier can still be launched and held in
+    // the second cut. A blocked spell above spends the visit only.
+    const soldier=m.kind==='minion'&&!m.teleportGuards&&!g.practice?.guard.has(m)
+    if(stun&&soldier&&!(b.indomitable>at))
+      b.stun=Math.max(b.stun,advanceTime(at,stun*controlDuration(b,at)))
     // Physical immunity prevents grenade damage but leaves the slow.
     const immune=!magic&&b.immune>at
     if(immune&&rocketRank==null)return true
     if(m.hero&&(spell||!magic&&!burst&&(kind==='sling'||kind==='oak')))clock?.carrierHit(a,b,power,kind,spell)
-    if(m.kind==='minion'&&!m.teleportGuards&&!g.practice?.guard.has(m)){
-      if(stun&&!(b.indomitable>at))b.stun=Math.max(b.stun,advanceTime(at,stun*controlDuration(b,at)))
+    if(soldier){
       if(burn)power+=addBurning(b,at,burn)
       const bonus=frozenBonus(a,b,at)
       const missing=b.max-b.hp

@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {unitBars,unitParts,barSources} from '../web/assets/unit-bars.js'
-import {unitBar,markSmiteBar,placeUnitBars,fitTowerBar,fitBossBar,campLabelX} from '../web/unit-bars.js'
+import {unitBar,markSmiteBar,placeUnitBars,fitTowerBar,fitBossBar,campLabelX,fitCampCaptions} from '../web/unit-bars.js'
 
 const game={time:90,player:{hp:100,team:0,x:0,y:0},settings:{},units:[],locked:()=>false}
 const measure=(x,y,props={},selection=false,threat=null)=>unitBar(game,
@@ -92,6 +92,49 @@ test('camp health fits beside a team call without shifting the health bar or cro
   assert.equal(campLabelX(b,17,320,[call,spell]),undefined)
   assert.equal(campLabelX(b,58,320,[{...call,bottom:346}]),201)
   assert.equal(b.x,201)
+})
+
+test('camp text clears a landing ring and hero without moving the strip or tap area',()=>{
+  for(const side of [-1,1]){
+    const x=160,bar={x,y:175,above:19,below:12,left:50,right:50,campHalf:50,labelX:x}
+    const occupied=[]
+    placeUnitBars([bar],occupied,320,568)
+    const bounds={...bar.bounds}
+    const ring={left:x+side*45-15,right:x+side*45+15,top:149,bottom:171}
+    const body={left:x+side*14-10,right:x+side*14+10,top:138,bottom:166}
+    fitCampCaptions([bar],[{campBody:body}],occupied,[],320,ring)
+    assert.equal(bar.labelX,x-side*48)
+    assert.equal(bar.x,x)
+    assert.equal(bar.y,175)
+    assert.deepEqual(bar.bounds,bounds)
+    assert.deepEqual(occupied[0],bounds)
+    const slot=occupied[1]
+    assert.equal(slot.top,156)
+    assert.equal(slot.bottom,172)
+    assert.equal(slot.left,bar.labelX-50)
+    assert.equal(slot.right,bar.labelX+50)
+  }
+})
+
+test('camp names respect both landing rings, controls, the viewport and fixed objective labels',()=>{
+  const label={x:100,y:100,above:19,below:12,left:45,right:45,campHalf:45}
+  const left={left:56,right:71,top:80,bottom:92}
+  const right={left:147,right:170,top:80,bottom:92}
+  for(const [pit,landing,hud,w,expected] of [
+    [left,null,[],320,118],[null,left,[],320,118],[left,right,[],320,null],
+    [left,null,[right],320,null],[left,null,[],153,null],
+    [{...left,bottom:81},null,[],320,null]
+  ]){
+    const b={...label},occupied=[]
+    placeUnitBars([b],occupied,w,568)
+    fitCampCaptions([b],[],occupied,hud,w,pit,landing)
+    assert.equal(b.labelX??null,expected)
+    assert.equal(occupied.length,expected?2:1)
+  }
+  const fixed={...label,campHalf:undefined},occupied=[]
+  placeUnitBars([fixed],occupied,320,568)
+  fitCampCaptions([fixed],[],occupied,[],320,left)
+  assert.equal(fixed.labelX,undefined)
 })
 
 test('a crystal bar clears the top score and portraits while its base stays in view',()=>{

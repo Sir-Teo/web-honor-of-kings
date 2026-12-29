@@ -3218,3 +3218,52 @@ test('a visible Tempest crossing can shift Smite from the first fan pass to the 
     assert.equal(g.time,hint.at)
   }
 })
+
+test('Moonslash holds a pulled golem for its second cut and advances the Hunter opening',()=>{
+  for(const [hp,tick,reason] of [[1650,3,'Moonslash'],[1800,11,'Moonslash'],[1900,18,'Hunter']]){
+    const {g,u,v,cue,step}=scene(538)
+    Object.assign(u,{x:v.x-4,ranks:[1,1,1]})
+    Object.assign(v,{hp,aggro:null})
+    assert.ok(g.cast(u,0,{x:1,y:0}))
+    const hint=cue()
+    assert.equal(hint.reason,reason+' → Smite')
+    assert.equal(hint.at,advanceTime(g.time,tick/30))
+    assert.deepEqual(cue(),hint)
+    assert.equal(v.hp,hp)
+    assert.ok(!v.stun&&!v.hunters)
+    assert.ok(g.queue.filter(job=>job.fn.cut).every(job=>!job.fn.cut.seen.size))
+    step(3)
+    assert.ok(v.stun>g.time)
+    if(tick>3){
+      assert.equal(cue().at,hint.at)
+      step(tick-4)
+      assert.equal(cue().text,reason+' → Smite · 0.03s')
+      step()
+    }
+    assert.equal(v.hp,hint.remaining)
+    assert.equal(cue().text,'Smite now')
+  }
+})
+
+test('Moonslash follows the original strip, closing ticks, spent visits and caster life',()=>{
+  for(const [tick,expected] of [[8,[8,11]],[9,[11]],[16,[16]],[17,[]]]){
+    const {g,u,v,step}=scene(538)
+    Object.assign(u,{x:v.x-1,ranks:[1,1,1]})
+    v.untargetableUntil=advanceTime(g.time,tick/30)
+    assert.ok(g.cast(u,0,{x:1,y:0}))
+    Object.assign(u,{y:v.y+2,stun:261})
+    const read=()=>huntContacts(g,u,v,261).filter(h=>h.name==='Moonslash').map(h=>Math.round((h.at-260)*30))
+    assert.deepEqual(read(),expected)
+    for(const key of ['life','retired','hp']){
+      const before=u[key]
+      u[key]=key==='life'?u.life+1:key==='retired'?true:0
+      assert.deepEqual(read(),[])
+      u[key]=before
+    }
+    step(tick)
+    assert.deepEqual(read(),expected.filter(n=>n>tick))
+    assert.equal(v.hp<v.max,expected.includes(tick))
+    step(17-tick)
+    assert.deepEqual(read(),[])
+  }
+})

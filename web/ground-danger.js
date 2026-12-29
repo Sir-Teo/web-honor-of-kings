@@ -1,4 +1,3 @@
-import {projectilePoint} from './kaizer.js'
 import {recallTick} from './wukong.js'
 import {halberdLandingPoint,halberdPoint} from './lu-bu.js'
 import {windContact} from './qiao-timing.js'
@@ -20,7 +19,7 @@ import {manaShieldReady} from './magic-items.js'
 import {incomingHits,projectIncoming} from './team-aid.js'
 import {speedToward} from './movement.js'
 import {delayedBlast,insideBlast,crossesSector,rearExit,contactRadius,walkLocked,walkStep,steering,steeringPath} from './ground-steering.js'
-import {defenseMotion} from './homing-arrival.js'
+import {defenseMotion,homingMotion} from './homing-arrival.js'
 import {dreadProtected} from './volley-danger.js'
 import {advanceTime,impactTime,tickRate,impactCountdown} from './match-clock.js'
 
@@ -224,9 +223,10 @@ export function groundWarning(g,flashing=false){
     const walking=guided&&!flashing&&(u.nimbus||steering(g,u))&&imminent(g,u,w)
     if(walking)walk??=steeringPath(g,u)
     const catching=(w.kind==='breeze'||w.kind==='timeLapse'||w.kind==='judgment'||delayedBlast(w))&&u.halberd&&!flashing
-    const dash=w.kind==='timeLapse'&&u.tempestDash&&!flashing&&imminent(g,u,w)
-    const path=catching?at=>halberdLandingPoint(u,at)??u:dash?at=>projectilePoint(g,u,at):
-      walking?walk:w.kind==='dread'&&!flashing&&defenseMotion(g,u)
+    const dash=u.tempestDash&&!flashing&&(delayedBlast(w)||w.kind==='timeLapse'&&imminent(g,u,w))
+    if(dash)walk??=homingMotion(g,u)
+    const path=catching?at=>halberdLandingPoint(u,at)??u:
+      walking||dash?walk:w.kind==='dread'&&!flashing&&defenseMotion(g,u)
     if(!inside&&!preview&&!path)continue
     const at=inside||path?groundContact(g,u,w,u,path||undefined):undefined
     // A brief crossing is harmless if the next step takes the hero

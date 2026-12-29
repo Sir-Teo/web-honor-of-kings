@@ -1,5 +1,6 @@
 import {shape} from './aim.js'
-import {chargePoint,excaliburLanding,swordProgress,excaliburContact} from './arthur.js'
+import {arthurOrigin} from './arthur-release.js'
+import {excaliburLanding,swordProgress,excaliburContact} from './arthur.js'
 import {leapArea,leapBack} from './dian-wei.js'
 import {dianPoint,leapTime,leapStart,leapHit,leapActive} from './dian-motion.js'
 import {skillDelay} from './skill-buffer.js'
@@ -29,7 +30,7 @@ export function leapSamples(g,v,frames,swordStart=Infinity){
 
 // Excalibur can be interrupted between steps. Its landing resolves
 // before scheduled cuts on a tie. Fury continues through control.
-function tempestLaunch(g,hidden,origin,charge,wait,steps){
+function tempestLaunch(g,hidden,wait,steps){
   const u=g.player
   for(const job of g.queue){
     const cut=job.fn.field
@@ -38,7 +39,7 @@ function tempestLaunch(g,hidden,origin,charge,wait,steps){
     if(!path)continue
     for(const f of path.frames){
       if(f.n>wait+steps.length)break
-      const p=f.n>wait?steps[f.n-wait-1]:charge?chargePoint(charge,f.at):origin
+      const p=f.n>wait?steps[f.n-wait-1]:arthurOrigin(g,f.at)
       if(u.untargetableUntil>f.at||!coversStrike(f,f.origin,f.v,p))continue
       // The first contact consumes the cut even through a guard.
       if(u.indomitable>f.at||u.invulnerable>f.at||u.shroud>f.at)break
@@ -61,8 +62,7 @@ export function leapPlan(g,hidden){
   // The charge resolves before the reservation. A stopped Cleave can
   // return to its last safe sample when interrupted over a wall.
   const motion=u.dianMotion,stopped=u.stun>impactTime(t,0)
-  let from=u.chargeDash?.to??motion?.end??u
-  if(stopped&&u.chargeDash)from=u
+  let from=sword?arthurOrigin(g,start):motion?.end??u
   if(stopped&&motion?.cleaveTarget)from=open(u.x,u.y)?u:motion.safe??motion.start
   const origin=point(from)
   const first=ticks(sword?excaliburContact:leapHit)
@@ -78,7 +78,7 @@ export function leapPlan(g,hidden){
     const center=path?.[first]??target
     for(let j=1;j<first;j++)
       steps.push(excaliburLanding(origin,path?.[j]??target,swordProgress(j/tickRate)))
-    const interrupted=tempestLaunch(g,hidden,origin,!stopped&&u.chargeDash,wait,steps)
+    const interrupted=tempestLaunch(g,hidden,wait,steps)
     if(interrupted)return {target,out:true,interrupted}
     area={center:point(center),end:excaliburLanding(origin,center)}
   }else{

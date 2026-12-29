@@ -207,6 +207,8 @@ If your bar or the watched hero’s bar hides at least half of an enemy’s red 
 
 An injured enemy soldier’s HP strip can rise up to 40 pixels when the player’s health or resource bar would hide its fill. A white last-hit strip gets the same clearance from any hero’s bar, including a compact bar or a level badge on the right. It can rise up to 20 pixels when another soldier’s bar covers its remaining HP. The chosen row avoids tower and crystal firing points. The strip stays centered over the soldier and desktop clicks follow it. Soldiers with countdowns, status or reward icons keep their usual position. When there is no room, the white strip draws over an ordinary soldier’s bar. Selected targets and objectives keep their priority.
 
+A camp name and HP can slide to either side when they cover a hero or a landing ring. The health strip and its tap target stay in place. The text stays over at least part of the strip and keeps its original position if neither side has room.
+
 The camp marked for Smite can rise up to 48 pixels to clear hero bars. Its label, sword, damage preview and tap area move together. These spacing limits are browser layout choices. Each group stays put if the new row would cover another group or a control.
 
 The screen edge can hold a hero bar back only while its hero is in view. Controls draw over the battlefield, so a hero walking behind a button takes their bar along. While spectating, damage numbers account for the full respawn panel, the camera button and any team report.

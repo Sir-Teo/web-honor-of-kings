@@ -193,6 +193,8 @@ function opening(g,u,v,lethal){
       if(target.hp&&hit.global?.rocket&&before<target.max)
         scene.hurt(a,target,rocketBonus(hit.global.rank,target.max-before),true,false,true)
       if(!target.hp)return {at,reason:name+' KO'}
+      if(hit.launch&&!(target.indomitable>at))
+        target.stun=Math.max(target.stun,advanceTime(at,hit.launch*controlDuration(target,at)))
       if(hit.campReset)reset=true
       if(hit.judgment?.x!=null){
         Object.assign(target,hit.judgment)
@@ -258,6 +260,7 @@ function opening(g,u,v,lethal){
     if(contacts.length&&!v.boss&&!v.sideObjective&&target.aggro&&dist(v,target.aggro)>v.range)
       for(let i=contacts.length-1;i>=0;i--){
         const hit=contacts[i]
+        if(hit.launch!=null&&target.stun>=hit.at)continue
         if(!hit.shadow&&!hit.mark&&!hit.global&&!hit.daji&&!hit.qiao&&!hit.arrow&&!hit.oak&&!hit.fire&&!hit.judgment&&!hit.note&&!hit.brand&&!hit.timeSpell&&!hit.secondary)contacts.splice(i,1)
       }
   }

@@ -2979,3 +2979,54 @@ test('Shroud blocks both fan sweeps around the turn without spending a damage pe
   assert.equal(f.hits,2)
   assert.ok(Math.abs(m.hp-hp)<1e-7)
 })
+
+test('Moonslash redirects Last Hit before either cut and preserves the tap payout',()=>{
+  for(const second of [false,true]){
+    const {g,u,a,m,other,step,forecast}=scene(538,169,5,2)
+    a.ranks=[1,1,1]
+    assert.equal(lastHitGuide(g).unit,m)
+    if(second)m.invulnerable=.15
+    assert.ok(g.cast(a,0,forwardCast))
+    if(second)step(5)
+    const cuts=g.queue.filter(job=>job.fn.cut)
+    const visits=()=>cuts.map(job=>job.fn.cut.seen.size)
+    const before=visits()
+    assert.ok(forecast().hp<=0)
+    assert.equal(lastHitHint(g,m),false)
+    assert.equal(lanePlan(g,u,m).target,other)
+    assert.equal(lastHitGuide(g).unit,other)
+    assert.equal(g.auxiliaryTarget('minion'),other)
+    assert.deepEqual(visits(),before)
+    g.attack(u,other)
+    step(second?5:2)
+    assert.equal(m.hp,36)
+    step()
+    assert.equal(m.hp,0)
+    step(14)
+    assert.deepEqual(g.fx.filter(f=>f.lastHit).map(f=>f.text),['+54g'])
+  }
+})
+
+test('Moonslash scans approaching soldiers once per cut and launches through physical immunity',()=>{
+  for(const [y,immune,expected] of [[51.9,0,[5,11]],[51.1,.3,[11]],[52.65,0,[11]],[53.8,0,[]]]){
+    const {g,u,a,m,step}=scene(538,169,6,3)
+    a.ranks=[1,1,1]
+    Object.assign(m,{hp:3000,speed:3.5,y,immune})
+    const bait=g.add(0,'minion',{x:m.x,y:y+(immune?4:-4)},4000,0,1)
+    Object.assign(bait,{lane:u.lane,speed:0})
+    g.bot=(e,dt)=>{if(e===m)Match.prototype.bot.call(g,e,dt)}
+    assert.ok(g.cast(a,0,forwardCast))
+    const read=()=>laneSpellContacts(g,u.team,17).get(m)?.map(h=>h.tick)??[]
+    assert.deepEqual(read(),expected)
+    assert.deepEqual(read(),expected)
+    assert.deepEqual([m.hp,m.y,m.stun],[3000,y,0])
+    const actual=[]
+    for(let n=1;n<=17;n++){
+      const hp=m.hp
+      step()
+      if(m.hp<hp)actual.push(n)
+    }
+    assert.deepEqual(actual,expected)
+    assert.deepEqual(read(),[])
+  }
+})

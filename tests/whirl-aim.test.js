@@ -231,3 +231,52 @@ test('Whirl checks incoming and departing Nimbus riders at the next eligible sca
     assert.equal(hit,at)
   }
 })
+
+test('Whirl checks its opening pulse where steering puts Arthur when silence ends',()=>{
+  for(const [dir,gap,inside] of [[1,.2,true],[-1,-.2,false]]){
+    const {g,u,v,aim,cast,step}=scene()
+    g.settings.leadAim=false
+    Object.assign(u,{x:46,y:44,silence:.3})
+    Object.assign(v,{x:49.5+gap,y:44})
+    g.input.move.x=dir
+    const plan=aim()
+    assert.equal(plan.contacts.has(v),inside)
+    cast()
+    step(8)
+    assert.ok(Math.abs(plan.origin.x-u.x)<1e-7)
+    step()
+    assert.equal(v.hp,plan.contacts.get(v)?.remaining??9000)
+  }
+})
+
+test('Whirl waits for the Charge track before taking any remaining walking steps',()=>{
+  for(const stopped of [false,true]){
+    const {g,u,v,aim,cast,step}=scene(14)
+    Object.assign(u,{x:46,y:44})
+    Object.assign(v,{x:58,y:44})
+    assert.ok(g.cast(u,0,east))
+    Object.assign(u,{silence:.4,stun:stopped?.2:0})
+    g.input.move.y=1
+    const plan=aim()
+    cast()
+    step(11)
+    assert.ok(Math.hypot(plan.origin.x-u.x,plan.origin.y-u.y)<1e-7)
+    step()
+    assert.ok(u.whirls?.length)
+  }
+})
+
+test('a longer silence leaves only the walking time after Excalibur for the next pulse',()=>{
+  const {g,u,v,aim,cast,step}=scene()
+  Object.assign(u,{x:46,y:44})
+  Object.assign(v,{x:52,y:44})
+  assert.ok(g.cast(u,2,east))
+  u.silence=.5
+  g.input.move.y=1
+  const plan=aim()
+  cast()
+  step(14)
+  assert.ok(Math.hypot(plan.origin.x-u.x,plan.origin.y-u.y)<1e-7)
+  step()
+  assert.equal(v.hp,plan.contacts.get(v).remaining)
+})
