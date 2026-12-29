@@ -8,10 +8,11 @@ async function check(browser,width,height){
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
   page.setDefaultTimeout(45000)
-  if(process.env.CAPTURE)await page.route('**/field.js',async route=>{
+  await page.route('**/field.js',async route=>{
     const response=await route.fetch()
     const body=(await response.text()).replace('flat.actors.paint(ctx,models,screen,s,t)',
-      '$&;window.drawn=flat.actors.drawn')
+      '$&;window.drawn=flat.actors.drawn').replace(/const crosshair=!impact&&precisionPose.*$/m,
+      '$&;window.centers=[ringOrigin,crosshair?.origin,areas?.find(a=>a.name==="sector90")?.point]')
     await route.fulfill({response,body})
   })
   if(width===320)await page.route('**/health.js',async route=>{
@@ -72,6 +73,9 @@ async function check(browser,width,height){
     const expect=async dir=>{
       await page.waitForFunction(([axis,dir])=>game.input.move[axis]*dir>.9,[axis,dir])
       await page.evaluate(()=>step())
+      assert.ok(await page.evaluate(([axis,dir,fan])=>centers[0][axis]===centers[1]?.[axis]&&
+        (!fan||centers[0][axis]===centers[2]?.[axis])&&
+        (centers[0][axis]-game.player[axis])*dir>0,[axis,dir,name==='fan']),name+' release center')
       const text=await page.locator('#status span').first().textContent()
       if(dir>0)assert.match(text,/6 bolts · [0-9]+ HP/)
       else assert.equal(text,name==='reach'?'Out of range at release':'Aim lock breaks')

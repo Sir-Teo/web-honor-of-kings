@@ -9,6 +9,8 @@ import {luBuActions} from '../web/assets/lu-bu-actions.js'
 import {tickRate} from '../web/match-clock.js'
 import {blastLabel} from '../web/blast-danger.js'
 import {flashLanding} from '../web/common.js'
+import {flashThreat} from '../web/flash-danger.js'
+import {judgmentImpact} from '../web/judgment.js'
 import {incomingHits,incomingFire} from '../web/team-aid.js'
 import {purifyForecast} from '../web/purify-forecast.js'
 import {shroudThreat,windsThreat} from '../web/defensive-skills.js'
@@ -795,5 +797,97 @@ test('Breeze does not mark a launch on an escaping dash unless the dash is inter
     assert.equal(u.stun>g.time,cancel)
     step(5)
     assert.equal(u.hp,hp-fire.hpLoss)
+  }
+})
+
+function judgmentDash(x,enter,follow,ally=false){
+  const {g,u,a,step}=scene(537,-1,193)
+  g.settings.autoAttack=false
+  Object.assign(u,{x,y:enter?53.5:50,ranks:[1,1,1]})
+  const v={x:0,y:enter?-1:1}
+  if(follow){
+    u.empowered=g.time+4
+    g.attack(u,null,v)
+  }else assert.ok(g.cast(u,1,v))
+  assert.ok(u.tempestDash)
+  if(ally){
+    const h=g.player=Object.assign(g.makeHero(hero(167),0,1),{x:51,y:50,common:'flash'})
+    g.heroes.push(h)
+    g.units.push(h)
+  }
+  assert.ok(g.cast(a,1,{x:1,y:0}))
+  step()
+  const [shot]=g.judgments
+  assert.ok(!shot.drawing&&!shot.center)
+  return {g,u,h:g.player,step,shot}
+}
+
+test('a dashing teammate can catch Judgment or vacate its line before it reaches the Flash user',()=>{
+  for(const follow of [false,true])for(const enter of [true,false]){
+    const {g,u,h,step,shot}=judgmentDash(49,enter,follow,true)
+    // The same launch can detonate at 300 ms on Kaizer or 500 ms on Wukong.
+    const at=enter?undefined:.5
+    const landing=flashLanding(h,{x:0,y:1})
+    const state=()=>[g.time,g.seed,u.x,u.y,u.hp,h.hp,shot.age,shot.center,shot.detonate]
+    const before=state()
+    const concealed=g.concealed
+    g.concealed=e=>e===u
+    assert.equal(judgmentImpact(g,shot,h),.5)
+    g.concealed=concealed
+    assert.equal(judgmentImpact(g,shot,h),at)
+    const fire=incomingFire(g,h),flash=flashThreat(g,landing),hp=h.hp
+    assert.equal(fire.hpLoss>0,!enter)
+    assert.equal(flash?.label,enter?undefined:'Clears Judgment')
+    assert.equal(flash?.at,at)
+    assert.deepEqual(state(),before)
+    step(enter?7:13)
+    assert.ok(shot.warning)
+    assert.equal(shot.detonate,enter?.3:.5)
+    assert.equal(groundWarning(g)?.at,at)
+    assert.equal(h.hp,hp)
+    step()
+    assert.equal(h.hp,hp-fire.hpLoss)
+    assert.equal(h.stun>g.time,!enter)
+    assert.equal(u.stun>g.time,enter)
+  }
+})
+
+test('Flash can put the player ahead of the incoming Judgment interceptor',()=>{
+  for(const enter of [false,true]){
+    const {g,h,step,shot}=judgmentDash(49,enter,false,true)
+    const v={x:enter?-1:1,y:0},hp=h.hp
+    const flash=flashThreat(g,flashLanding(h,v))
+    assert.equal(flash.label,enter?'In Judgment':'Clears Judgment')
+    assert.equal(flash.at,enter?.3:.5)
+    assert.ok(g.useCommon(h,v))
+    step(enter?7:13)
+    assert.equal(shot.detonate,flash.at)
+    assert.equal(h.hp,hp)
+    step()
+    assert.equal(h.hp<hp,enter)
+    assert.equal(h.stun>g.time,enter)
+  }
+})
+
+test('Judgment checks the Tempest pose again after the blast center is fixed',()=>{
+  for(const enter of [true,false]){
+    const {g,u,step,shot}=judgmentDash(48,enter,false)
+    const hp=u.hp,at=enter?.3:undefined
+    assert.equal(judgmentImpact(g,shot,u),at)
+    assert.equal(judgmentImpact(g,shot,u,()=>({x:48,y:50})),.3)
+    const fire=incomingFire(g,u)
+    assert.equal(fire.hpLoss>0,enter)
+    step(enter?5:3)
+    assert.equal(shot.detonate,.3)
+    assert.equal(judgmentImpact(g,shot,u),at)
+    assert.equal(incomingFire(g,u).hpLoss,fire.hpLoss)
+    const warning=groundWarning(g)
+    assert.equal(warning.at,.3)
+    assert.equal(blastLabel(u,warning,false),enter?'Judgment · Knockback':'Judgment · Moving clear')
+    step(enter?2:4)
+    assert.equal(u.hp,hp)
+    step()
+    assert.equal(u.hp,hp-fire.hpLoss)
+    assert.equal(u.stun>g.time,enter)
   }
 })

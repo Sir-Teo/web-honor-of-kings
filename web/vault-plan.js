@@ -1,7 +1,6 @@
 import {shape} from './aim.js'
 import {vaultApproach,vaultContact,vaultReach,vaultTracks} from './yu-timing.js'
-import {skillDelay} from './skill-buffer.js'
-import {indicatorPoint} from './targeting.js'
+import {previewMark,skillDelay} from './skill-buffer.js'
 import {steeringPath,steeringInput} from './ground-steering.js'
 import {projectilePoint} from './kaizer.js'
 import {drawInterrupted} from './control.js'
@@ -48,19 +47,11 @@ export function vaultPlan(g,hidden){
     }
     return rider
   }
-  // A drag can lose its mark even if the target comes back by release.
-  // Tempest steps precede the check, then the caster can walk before
-  // the second check at the end of the same tick.
-  const aim=i.skillIndicator
-  const retains=(from,p)=>p&&indicatorPoint(aim,from,p)?.distance2<=aim.range*aim.range
-  if(aim)for(let n=1;n<wait;n++){
-    const p=point(n),at=advanceTime(t,n/tickRate)
-    if(!retains(walk?walk(at):u,p)||dash&&walk&&!retains(walk(advanceTime(at,1/tickRate)),p))
-      return {out:true,unmarked:true,target:v,returnPoint,miss:p}
-  }
-  const target=point(wait)
+  const lost=previewMark(g,v,wait,walk,point)
+  if(lost&&lost.tick<wait)return {out:true,unmarked:true,target:v,returnPoint,miss:lost.point}
+  const target=lost?lost.point:point(wait)
   if(!target||dist(origin,target)>vaultReach)return {out:true,target:v,returnPoint,miss:target}
-  if(wait&&aim&&!retains(origin,target))return {out:true,unmarked:true,target:v,returnPoint,miss:target}
+  if(lost)return {out:true,unmarked:true,target:v,returnPoint,miss:target}
   const steps=[]
   for(let n=1;n<=last;n++){
     const p=point(wait+n),k=vaultApproach(n/tickRate)

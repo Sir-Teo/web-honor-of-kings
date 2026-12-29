@@ -67,7 +67,7 @@ function movingSpells(g,h,point,consider){
     if(p.warning||p.drawing||p.u.team===h.team||p.u.retired||!inSight(g,p,h.team,h)||g.concealed(p.u,h.team))continue
     const zone={kind:'judgment'}
     const blast=target=>{
-      const at=judgmentImpact(g,p,h,()=>target)
+      const at=judgmentImpact(g,p,h,target===h?undefined:()=>target)
       if(at!=null&&!(h.invulnerable>at||h.untargetableUntil>at)&&!blastProtected(g,h,zone,at,target))return at
     }
     const before=blast(h),after=blast(point)

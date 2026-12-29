@@ -3413,3 +3413,68 @@ test('Starburn drops canceled, retired, stale or obstructed passes from the Smit
   miss.step(39)
   assert.equal(miss.v.hp,1990)
 })
+
+function roaringCamp(spin,x=-2){
+  const state=scene(),{g,u,v,step}=state
+  const a=Object.assign(g.makeHero(heroes.find(h=>h.id===538),u.team,1),{ranks:[1,1,1],x:50,y:48})
+  g.heroes.push(a)
+  g.units.push(a)
+  v.aggro=null
+  u.x=v.x-4
+  assert.ok(g.cast(a,2,{x:1,y:0}))
+  step(spin?15:42)
+  Object.assign(a,v.spawn,{x:v.spawn.x+x})
+  Object.assign(v,v.spawn,{hp:1850,moving:false,aggro:null,next:Infinity})
+  assert.ok(g.cast(a,2,{x:1,y:0}))
+  return {...state,a,field:g.queue.find(j=>j.fn.spearBurn).fn.field}
+}
+
+test('Smite follows Roaring Sun’s physical strike and every separate burn as the camp advances',()=>{
+  for(const [spin,x] of [[true,-2],[false,-2],[false,-5]]){
+    const {g,u,a,v,cue,step,field}=roaringCamp(spin,x)
+    const state=()=>[v.hp,v.x,v.y,v.aggro,v.threat?.size,field.lit,field.seen.size,g.queue.length]
+    const before=state(),hint=cue()
+    assert.equal(hint.reason,'Spear burn → Smite')
+    const tick=spin?33:18
+    assert.equal(hint.at,advanceTime(g.time,tick/30))
+    const hits=huntContacts(g,u,v,g.time+2)
+    assert.equal(hits[0].name,spin?'Spin':'Sweep')
+    assert.equal(hits[0].magic,false)
+    assert.ok(hits.slice(1).every(h=>h.spearBurn&&h.magic))
+    if(!spin)assert.equal(hits[1].at,hits[0].at)
+    assert.deepEqual(state(),before)
+    for(let n=1;n<=tick;n++){
+      const current=cue()
+      assert.equal(current.at,hint.at)
+      assert.equal(current.remaining,hint.remaining)
+      if(n===tick)assert.equal(current.text,'Spear burn → Smite · 0.03s')
+      step()
+    }
+    assert.equal(v.hp,hint.remaining)
+    assert.equal(cue().text,'Smite now')
+    if(x===-5)assert.ok(v.x<v.spawn.x&&v.aggro===a)
+  }
+})
+
+test('fixed spear fire ignores Shroud, but respects a spent cast life, a dead owner and the final burn',()=>{
+  for(const spin of [true,false]){
+    const {g,u,a,v,cue,step}=roaringCamp(spin)
+    const last=spin?87:90
+    step(last-1)
+    Object.assign(v,{hp:1630,shroud:g.time+1})
+    const hits=()=>huntContacts(g,u,v,g.time+2)
+    for(const [key,value] of [['life',a.life+1],['retired',true],['team',1-u.team],['hp',0]]){
+      const prev=a[key]
+      a[key]=value
+      assert.deepEqual(hits(),[])
+      a[key]=prev
+    }
+    assert.equal(hits().length,1)
+    const hint=cue()
+    assert.equal(hint.text,'Spear burn → Smite · 0.03s')
+    step()
+    assert.equal(v.hp,hint.remaining)
+    assert.ok(v.shroud>g.time)
+    assert.deepEqual(hits(),[])
+  }
+})

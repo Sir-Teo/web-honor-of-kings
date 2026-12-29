@@ -631,6 +631,54 @@ test('Spear Will can sit on either end when the golem covers the entire row abov
   }
 })
 
+test('Starburn keeps Resist, Spear Will and the marked golem clear through the tile reveal',()=>{
+  for(const width of [320,740]){
+    const small=width===320
+    let previous
+    for(const side of [0,24,26]){
+      const {self,ally,camp,draw}=fight(width)
+      const size=small?26:31
+      Object.assign(self,small?{x:160,y:212.59,width:69.57}:{x:370,y:110.07})
+      Object.assign(ally,small?{x:229.57,y:209.11,width:69.57}:{x:501.56,y:105.96})
+      Object.assign(ally.u,{hero:{id:538},indomitable:61})
+      ally.will={size,side,frame:0}
+      Object.assign(camp,{x:small?215.65:426.60,y:small?203.55:105.99,above:26,below:14,left:55,right:55})
+      const hud=small?[{left:281.61,right:313.61,top:168,bottom:200}]:
+        [{left:525.39,right:651.39,top:41.39,bottom:79.39}]
+      const start=camp.y,sword={...camp.sword}
+      const strip=small?undefined:{left:270,right:555,bottom:40}
+      const placed=draw({bars:[ally,self],hud,strip})
+      const tile=placed.find(b=>b.width===size)
+      assert.ok(tile&&ally.compact&&!ally.smallControl)
+      assert.equal(ally.willX,tile.left+size/2)
+      assert.equal(ally.y-ally.willTop,tile.top)
+      assert.ok(camp.y<start&&start-camp.y<=60)
+      assert.deepEqual(camp.sword,sword)
+      const {k,y}=ally.compact,startX=Math.round(ally.x-93*k)
+      const center=startX+93*k+ally.controlShift
+      const status={left:center-41,right:center+31,top:y-(ally.compact.settled?30:42),bottom:y-3}
+      const bar={left:startX-56*k,right:startX+190*k,top:y-17*k,bottom:y+43*k}
+      for(const a of [bar,status,tile])for(const b of [self.bounds,camp.bounds,...hud])assert.ok(!overlaps(a,b))
+      if(strip)assert.ok(camp.bounds.top>=strip.bottom&&camp.bounds.right<status.left)
+      else assert.ok(camp.bounds.bottom<ally.bounds.top)
+      if(previous)assert.deepEqual([ally.bounds,camp.bounds,tile],previous)
+      previous=[ally.bounds,camp.bounds,tile]
+    }
+  }
+})
+
+test('Starburn does not detach the badge or move the camp if the row is blocked',()=>{
+  const {self,ally,camp,draw}=willStack()
+  Object.assign(ally,{x:230})
+  ally.u.indomitable=61
+  camp.y=204
+  draw({hud:[{left:125,right:278,top:112,bottom:180}]})
+  assert.equal(ally.willX,null)
+  assert.equal(ally.compact,null)
+  assert.equal(self.x,160)
+  assert.equal(camp.y,204)
+})
+
 test('Spear Will stays with its original bar if the spare tile is blocked or the hero is busy',()=>{
   for(const mode of ['blocked','body','timer','watch','recall','status','free']){
     const {self,ally,draw}=willStack()

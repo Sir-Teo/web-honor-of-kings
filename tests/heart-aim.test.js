@@ -7,7 +7,8 @@ import {placeTargets} from '../web/practice.js'
 import {dist} from '../web/kits.js'
 import {clearLine} from '../web/nav.js'
 import {heartTargets} from '../web/daji.js'
-import {dajiForecast,heartCaption,heartDraws} from '../web/heart-forecast.js'
+import {shape} from '../web/aim.js'
+import {dajiForecast,heartCaption,heartDraws,heartOrigin} from '../web/heart-forecast.js'
 import {requestSkill} from '../web/skill-buffer.js'
 import {heartStep,isolateHearts} from '../web/heart-step.js'
 import {piercingTrace} from '../web/piercing-aim.js'
@@ -602,4 +603,105 @@ test('a wave still in flight on landing applies Captivate before the newly acqui
   assert.equal(wave.at,1.5)
   assert.equal(v.stacksMagic,3)
   close(hearts.reduce((sum,h)=>sum+h.hp,0),read.hpLoss)
+})
+
+function steeringDuel(id,gap,lead,wait=0){
+  const duel=scene(id),{g,u,v}=duel
+  g.settings.leadAim=lead
+  g.time=20
+  g.wave=Infinity
+  Object.assign(u,{x:46,y:44,level:4,ranks:[1,1,1],silence:g.time+wait/30})
+  Object.assign(v,{x:46+gap,y:44,hp:10000,max:10000,ranks:[1,1,1],revealed:50})
+  return duel
+}
+
+test('each heart uses the current steering step and the committed dash, even with walk lead off',()=>{
+  for(const lead of [false,true])for(const wait of [0,9])for(const id of [166,193]){
+    const {g,u,v,pool,step}=steeringDuel(id,8,lead,wait)
+    if(id===193)assert.ok(g.cast(v,1,{x:1,y:0}))
+    else g.input.move.x=-1
+    const rolls=[],sample=g.sample.bind(g)
+    g.sample=list=>{rolls.push(list.slice());return sample(list)}
+    const before=[u.x,u.y,v.x,v.y,v.hp,v.tempestDash,g.seed]
+    const plan=heartDraws(g,u,pool()),hit=heartCaption(g,u,v,2,1,plan)
+    assert.deepEqual([u.x,u.y,v.x,v.y,v.hp,v.tempestDash,g.seed],before)
+    assert.equal(rolls.length,0)
+    const dash=id===193
+    if(wait)assert.equal(hit.text,dash?'No target at cast':'Out at launch')
+    else assert.equal(hit.text,dash?'1 heart · −325 HP':'3 hearts · −650 HP')
+    assert.ok(requestSkill(g,2))
+    step(60)
+    assert.deepEqual(rolls,plan.canceled?[]:plan.draws.map(d=>d.pool))
+    assert.equal(u.cd[2]>g.time,!plan.canceled)
+    close(v.max-v.hp,wait?0:dash?325:650)
+  }
+})
+
+test('both queued hearts anchor their ring to the pre-walk cast tick',()=>{
+  for(const slot of [1,2]){
+    const {g,u,step}=steeringDuel(166,5,false,9)
+    g.input.shape=shape(u.hero,slot)
+    assert.equal(heartOrigin(g),undefined)
+    g.input.move.y=1
+    const center=heartOrigin(g)
+    assert.ok(center.y>u.y)
+    assert.ok(requestSkill(g,slot))
+    step(8)
+    close(center.y,u.y)
+    step(1)
+    assert.ok(u.cd[slot]>g.time)
+    assert.equal(heartOrigin(g),undefined)
+  }
+})
+
+test('queued Charm loses a retreating or dashing target and rechecks both dragged indicators',()=>{
+  for(const lead of [false,true])for(const mode of ['retreat','dash','precise','fan']){
+    const aimed=mode==='precise'||mode==='fan'
+    const {g,u,v,step}=steeringDuel(mode==='dash'?193:166,aimed?mode==='fan'?3.3:6:7.8,lead,9)
+    const aim=aimed?{x:1,y:0,distance:6}:null
+    if(aimed){
+      g.settings.skillIndicator=mode
+      v.y+=2.9
+      g.input.move.y=-1
+      g.input.skillIndicator=g.resolveCast(u,1,aim).indicator
+    }else if(mode==='dash')assert.ok(g.cast(v,1,{x:1,y:0}))
+    else g.input.move.x=-1
+    assert.equal(heartCaption(g,u,v,1,1).text,aimed?'Aim lock breaks':'Leaving range')
+    assert.ok(requestSkill(g,1,aim))
+    step(30)
+    assert.ok(!g.input.bufferedSkill&&u.cd[1]<=g.time)
+    assert.equal(v.hp,v.max)
+  }
+})
+
+test('a silenced draw neither holds back steering nor grants a phantom Captivate stack',()=>{
+  for(const slot of [0,1])for(const move of [0,-1]){
+    const {g,u,v,step,pool}=steeringDuel(166,7.9,true)
+    v.baseDefense={resist:410}
+    assert.ok(g.cast(u,slot,{x:1,y:0}))
+    u.silence=g.time+.3
+    g.input.move.x=move
+    const plan=heartDraws(g,u,pool()),forecast=dajiForecast(g,u,v,2,null,plan)
+    assert.equal(plan.draws.filter(d=>d.pool.length).length,move?0:5)
+    assert.ok(requestSkill(g,2))
+    step(60)
+    close(v.max-v.hp,forecast.hpLoss??0)
+  }
+})
+
+test('only an actual Soul Impact crossing primes Captivate for a queued Charm or volley',()=>{
+  for(const lead of [true,false])for(const slot of [1,2])for(const offset of [0,-4]){
+    const {g,u,v,step,pool}=steeringDuel(193,6,lead)
+    v.y+=offset
+    v.baseDefense={resist:410}
+    assert.ok(g.cast(u,0,{x:1,y:0}))
+    assert.ok(g.cast(v,1,{x:0,y:1}))
+    const plan=slot===2?heartDraws(g,u,pool()):undefined
+    const forecast=dajiForecast(g,u,v,slot,null,plan)
+    assert.ok(requestSkill(g,slot))
+    step(60)
+    const hits=g.practice.recentHits
+    assert.equal(hits.some(h=>h.cause===u.hero.skills[0][0]),offset!==0)
+    close(forecast.hpLoss,hits.filter(h=>h.cause===u.hero.skills[slot][0]).reduce((sum,h)=>sum+h.hp,0))
+  }
 })

@@ -1,4 +1,4 @@
-import {activeStar,starFarm} from './star-farm.js'
+import {pendingStar,starFarm} from './star-farm.js'
 import {globalSplashes} from './global-splash.js'
 import {sunSlow} from './hou-yi.js'
 import {rocketBonus} from './luban.js'
@@ -38,7 +38,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   if(v===g.falcon)return
   const lightning=g.thunderWaves.length||g.shots.some(s=>s.thunder)||g.queue.some(j=>j.fn.echo)
   const hasQiao=g.heroes.some(a=>a.fan?.x!=null)||g.queue.some(j=>j.fn.breeze?.strike||j.fn.meteor)
-  const hasStar=g.heroes.some(a=>activeStar(a,u.team))
+  const hasStar=pendingStar(g,u.team)
   const hasBlade=!g.replay&&g.heroes.some(a=>a.blade?.x!=null&&a.blade.target!==a)
   const hasTime=g.timeShots.length||g.timeFields.length||g.bombUntil>g.time
   const hasBeam=g.heroes.some(a=>channeling(a,u.team,g.time))
@@ -145,8 +145,8 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   sim.effect=()=>({})
   const units=[...bodies.values()]
   sim.enemies=(a,r,origin)=>units.filter(m=>enemyDistance(a,m,origin,r,sim.time)>=0)
-  function spellLands(m,a,stun,at){
-    if(m.shroud>at){
+  function spellLands(m,a,stun,at,bypass=false){
+    if(!bypass&&m.shroud>at){
       m.shroud=0
       m.invulnerable=shroudGuardEnd(at)
       return false
@@ -246,13 +246,13 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   const qiao=qiaoPlan&&qiaoFlight(g,qiaoPlan,sim,bodies,target,waves,spellLands,damageOther,clock)
   // Starburn moves before attached marks, queued cuts and shots. The
   // player can recast early, so a bot must not bank a future pass.
-  function starHit({u:a,area:{at,point},power,launch,name},m){
+  function starHit({u:a,area:{at,point},power,launch,name,burn=false,order},m){
     if(m.invulnerable>at)return
-    const landed=spellLands(m,a,launch,at)
+    const landed=spellLands(m,a,launch,at,burn)
     if(m.teleportGuards||guarded?.has(m))return
     if(m===target&&!(a.fury>at))
-      waves.push({u:a,at,power,point,name,magic:false,star:true,phase:-1,conditional:true})
-    else if(landed)damageOther(a,m,power,'star',point,false)
+      waves.push({u:a,at,power,point,name,magic:burn,spearBurn:burn,star:order==null,roar:order!=null,order,phase:order==null?-1:0,conditional:true})
+    else if(landed)damageOther(a,m,power,order==null?'star':'pulse',point,burn)
   }
   function beamHit(a,m,power,kind,{burn,order}){
     const at=sim.time
@@ -349,6 +349,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
     if(blade?.shots.length)blade.advance()
     motion?.move()
     if(schedule.size)advanceLaneItems(sim,schedule,sim.time,clock)
+    stars?.queued(sim.time,bodies,starHit)
     thunder?.queued()
     clock?.fuses()
     beam?.advance(sim,beamHit)

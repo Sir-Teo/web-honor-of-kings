@@ -115,7 +115,7 @@ import {fallingMeteor,meteorContact,meteorTally,meteorWarning} from './meteor-co
 import {fanMotion} from './assets/fan-motion.js'
 import {supportAim} from './support-aim.js'
 import {meteorAim} from './meteor-aim.js'
-import {heartCaption,heartDraws} from './heart-forecast.js'
+import {heartCaption,heartDraws,heartOrigin} from './heart-forecast.js'
 import {heartStep} from './heart-step.js'
 import {heartTargets,dajiPoint} from './daji.js'
 import {overheadTimer} from './sun-clock.js'
@@ -2558,15 +2558,19 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const slamPlan=!impact&&player.hero.id===105&&magmaPreview(game)
     const jumpPlan=!impact&&player.hero.id===105&&tremorPreview(game)
     const indicator=!impact&&skillRing(game,slamPlan,jumpPlan,blastPlan)
-    const ringOrigin=indicator?.origin??vault?.returnPoint??displayPoint(player)
+    const castCenter=vault?.returnPoint??(indicator&&player.hero.id===109&&!game.input.castError?heartOrigin(game):undefined)
+    const ringOrigin=indicator?.origin??castCenter??displayPoint(player)
     const aimingFlash=game.input.preview&&!game.input.cancel&&!game.input.castError&&player.common==='flash'&&
       game.input.shape===shape(player.hero,3,'flash')&&!game.replay
     const flashPoint=aimingFlash&&canUseCommon(game,player)&&flashLanding(player,game.input.preview)
     const mechAim=!impact&&player.hero.id===114?mechGuide(game,hidden,flashPoint):undefined
     const smashPlan=mechAim?.plan.smash&&mechAim.plan
     const halberd=!impact&&player.hero.id===123?thrustGuide(game,hidden,flashPoint)??arenaGuide(game,hidden,flashPoint):undefined
-    const areas=!impact&&(castAreas(game,displayPoint,leap,slamPlan,jumpPlan,blastPlan,smashPlan,halberd?.plan)??swingGuide(game,marker,displayPoint))
-    const crosshair=!impact&&precisionPose(game,displayPoint)
+    // Keep the fan, strip and cursor on the same release tick as the
+    // range ring. Targets still use their interpolated display points.
+    const aimPoint=castCenter?u=>u===player?castCenter:displayPoint(u):displayPoint
+    const areas=!impact&&(castAreas(game,aimPoint,leap,slamPlan,jumpPlan,blastPlan,smashPlan,halberd?.plan)??swingGuide(game,marker,displayPoint))
+    const crosshair=!impact&&precisionPose(game,aimPoint)
     if(renderer){
       placeAreas(areas)
       placePrecision(crosshair)
@@ -3433,7 +3437,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(brand?.miss)markStride(brand.miss.target,brand.miss.p,false)
     if(brand)for(const {target,p} of brand.path)markStride(target,p,true)
     if(advance?.target&&game.input.dashPath.point)markStride(advance.target,game.input.dashPath.point,true)
-    if(vault?.returnPoint)markStride(player,vault.returnPoint,true)
+    if(castCenter)markStride(player,castCenter,true)
     if(vault?.miss)markStride(vault.target,vault.miss,false)
     else if(vault?.track||vault?.rider||vault?.dash)markStride(vault.target,vault.impact,true)
     const trails=shotGuide?.trails||judgment?.trails||leapHit?.trails||sweepAim?.trails||tempest?.trails||whirl?.trails||iceAim?.trails||blastAim?.trails||magma?.trails||tremor?.trails||charge?.trails
@@ -4461,9 +4465,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         const current=storm?search?.pool??[]:hearts?heartTargets(game,player,2):target?[target]:[]
         const volley=hearts?heartDraws(game,player,current):undefined
         const targets=volley?.targets??current,last=volley?.draws.at(-1)
-        if(charm){
-          if(target)ring(...screen(target),1.8*s,'#ffda72',3)
-        }
+        if(last&&!volley.canceled&&!castCenter&&last.origin!==player)markStride(player,last.origin,true)
+        const charmHit=charm&&target?.hero&&player.ranks[1]&&dist(player,target)<=spec.reach?
+          heartCaption(game,player,target,1,1):undefined
+        if(charm&&target)ring(...screen(target),1.8*s,charmHit?.out?'#ffab94':'#ffda72',3)
         const plan=hearts&&!volley?.changed&&!danger&&!game.botPlayer&&player.ranks[2]&&heartStep(game,player,targets,lock)
         // A portrait chooses whose odds to show, never the actual rolls.
         // Use another visible hero if the requested one is offscreen.
@@ -4487,7 +4492,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
               labels.length=0
             }
             const slot=charm?1:2
-            const hit=heartCaption(game,player,e,slot,targets.length,volley)
+            const hit=charmHit??heartCaption(game,player,e,slot,targets.length,volley)
             if(hit.point)markStride(e,hit.point,true)
             heartHint={slot,text:e.hero.name+' · '+hit.text}
             labels.push({x,y,text:hit.text,color:hit.lethal||hit.out?'#ffab98':gold?'#ffda72':'#ffc1e5'})

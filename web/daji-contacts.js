@@ -11,13 +11,17 @@ export const heartTravel=(i,d)=>Math.max(0,d-heartFront(i))/heartSpeed(i)
 // overlap a landing, after the nose has passed the original position.
 export function soulTouchdown(t,release,origin,face,e){
   if(!halberdLandingPoint(e,impactTime(t,release+soulActive-t)))return
+  return soulSweep(t,release,origin,face,at=>halberdLandingPoint(e,at))
+}
+
+export function soulSweep(t,release,origin,face,position){
   const wave={area:soulLane,release,speed:soulSpeed,front:soulFront,duration:soulActive}
   const frames=sweepFrames(t,wave)
   // A wave already moving when the follow-up is held has swept part
   // of the lane. Its rear edge starts at the current position.
   if(t>release)frames[0].lo+=soulDistance*soulProgress(t-release)
   for(const frame of frames){
-    const point=halberdLandingPoint(e,frame.at)
+    const point=position(frame.at)
     if(point&&coversStrike(frame,origin,face,point))return frame.at
   }
 }

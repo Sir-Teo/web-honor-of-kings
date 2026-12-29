@@ -213,6 +213,63 @@ function liftWill(bar,blocks,occupied,w,h){
   occupied.push(badge)
 }
 
+// During Starburn the Resist badge occupies the usual Spear Will row.
+// Fit both badges and lift the marked camp as one piece.
+// Commit only after the full group clears the player and HUD.
+function fitResist(bar,camp,box,blocks,occupied,w,h){
+  const {size}=bar.will
+  const fixed=blocks.filter(o=>o!==box&&o!==bar.bounds)
+  const slot=(top,width,height,left,reach,avoid=fixed)=>topSlot({
+    left:Math.max(1,left-reach-1),right:Math.min(w-1,left+width+reach+1),top,bottom:h-2
+  },avoid,width,height,left,0,{gap:1,depth:0})
+  // A reserved effect slot may leave room only for the settled label.
+  // Lower that narrow frame by at most six pixels, still above the body.
+  for(const [k,drop] of [[bar.heroScale,0],[.32,0],[.32,6]]){
+    const y=Math.round(bar.y)+drop,rise=drop?30:42
+    const up=Math.ceil(17*k),down=Math.ceil(43*k),dial=Math.ceil(149*k)
+    const strip=slot(y-up,dial+Math.ceil(97*k),up+down,Math.round(bar.x)-dial,26)
+    if(!strip)continue
+    const x=Math.ceil(strip.left)+dial
+    // Use the same rounded origin as drawHealth, including fractional HUD edges.
+    const start=Math.round(x-93*k)
+    strip.left=start-56*k
+    strip.right=start+190*k
+    if(strip.left<2||strip.right>w-2||fixed.some(o=>crosses(strip,o)))continue
+    // The landscape effects row can block a full lift. Prefer the
+    // closest clear camp row if Resist fits alongside its HP number.
+    const near=above(camp.x,camp.y,camp.x-box.left,box.right-camp.x,camp.above,camp.below,
+      fixed.concat(strip),w,48)
+    // drawBadge is 72 px wide and starts 41 px left of the anchor.
+    const caption=avoid=>slot(y-rise,74,rise,x-42,Math.floor(93*k),avoid)
+    const status=near&&caption(fixed.concat(near))||caption(fixed)
+    if(!status)continue
+    const group={left:Math.min(strip.left,status.left),right:Math.max(strip.right,status.right),
+      top:status.top,bottom:strip.bottom}
+    if(fixed.some(o=>crosses(group,o)))continue
+    const taken=fixed.concat(group)
+    if(near&&!crosses(near,status))taken.push(near)
+    const tile=drop&&slot(status.top-size-2,size,size,bar.x-size/2,32,taken)||
+      slot(y-up-size-2,size,size,bar.x-size/2,90,taken)
+    if(!tile)continue
+    const row=above(camp.x,camp.y,camp.x-box.left,box.right-camp.x,camp.above,camp.below,
+      fixed.concat(strip,status,tile),w,60)
+    if(!row)continue
+    bar.x=bar.bounds.x=x
+    bar.compact={y,k,settled:!!drop}
+    bar.hideName=true
+    bar.smallControl=false
+    bar.controlShift=status.left+42-start-93*k
+    bar.willX=tile.left+size/2
+    bar.willTop=bar.y-tile.top
+    Object.assign(bar.bounds,group)
+    blocks.push(tile)
+    occupied.push(tile)
+    camp.y=row.y
+    Object.assign(box,row)
+    return
+  }
+}
+
 // Run after anchoring and before recording touch targets. Names can
 // be offset beside a team message, so account for both edges.
 export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
@@ -415,6 +472,11 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
       b.bounds.top=Math.min(y-14,Math.floor(y-17*b.heroScale)-2)
       break
     }
+  }
+
+  if(focus&&focus.y>0&&focus.y<h)for(const b of heroes){
+    if(b.resistingAlly&&b.y>=42&&b.y<h&&b.x>=0&&b.x<w&&crosses(focusBox,b.bounds))
+      fitResist(b,focus,focusBox,obstacles(),occupied,w,h)
   }
 
   // Keep a marked camp's sword, number and incoming damage strip

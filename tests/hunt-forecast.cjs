@@ -2,6 +2,7 @@ const assert=require('node:assert/strict')
 const launch=require('./launch-browser.cjs')
 const gesture=require('./skill-gesture.cjs')
 
+const roar=process.env.ROAR==='1'
 const star=process.env.STAR==='1'
 const cloud=process.env.CLOUD==='1'
 const moon=process.env.MOON==='1'
@@ -43,7 +44,7 @@ async function check(browser,width,height,canvas){
     await page.route('**/game.js',async route=>{
       const response=await route.fetch()
       const teams=[[167,judgment?537:note?184:time?118:qiao?106:angela?142:thunder?537:daji?109:169,174,110,112],[time?109:118,152,153,105,angela?109:142]]
-      if(moon||cloud||star)teams[0][1]=538
+      if(roar||moon||cloud||star)teams[0][1]=538
       if(swing)teams[0][1]=193
       if(punch)teams[0][1]=537
       const body=(await response.text()).replace('matchTeams(pick,pool)',
@@ -60,7 +61,7 @@ async function check(browser,width,height,canvas){
         })`)
       await route.fulfill({response,body})
     })
-    if((moon||cloud)&&width===320||split||globalShot&&width===740)await page.route('**/health.js',async route=>{
+    if(star||(moon||cloud)&&width===320||split||globalShot&&width===740)await page.route('**/health.js',async route=>{
       const response=await route.fetch()
       const body=(await response.text()).replace('function clearBars(){',
         '$& window.barBoxes=targets;window.pickBar=pickBar')
@@ -85,10 +86,18 @@ async function check(browser,width,height,canvas){
       const proto=CanvasRenderingContext2D.prototype,clear=proto.clearRect,fill=proto.fillText,rect=proto.fillRect,draw=proto.drawImage
       const [sx,sy]=(await fetch('assets/bars.json').then(r=>r.json())).Battle_redHp_deductionHigh
       proto.clearRect=function(...a){
-        if(this.canvas.id==='overlay'){window.labels=[];window.timers=[];window.shading=[];window.incoming=[];window.enemyLevel=null;window.willIcon=null}
+        if(this.canvas.id==='overlay'){window.labels=[];window.timers=[];window.shading=[];window.incoming=[];window.enemyLevel=null;window.willIcon=null;window.resistBox=null;window.golemBox=null}
         return clear.apply(this,a)
       }
       proto.fillText=function(text,x,y,...a){
+        if(this.canvas.id==='overlay'&&(text==='Resist'||String(text).startsWith('Azure Golem · '))){
+          const m=this.getTransform(),cx=m.e/m.a+x,cy=m.f/m.d+y
+          if(text==='Resist')window.resistBox={left:cx-53,right:cx+19,top:cy-16,bottom:cy+10}
+          else{
+            const half=this.measureText(text).width/2
+            window.golemBox={left:cx-half,right:cx+half,top:cy-12,bottom:cy+3}
+          }
+        }
         if(typeof text==='number'&&this.canvas.id==='overlay'&&window.barBoxes?.at(-1)?.u===window.g?.heroes[5]&&
           text===window.g?.heroes[5].level){
           const m=this.getTransform()
@@ -96,7 +105,7 @@ async function check(browser,width,height,canvas){
         }
         if(this.canvas.id==='overlay'&&this.textAlign==='left'&&text==='0.5s')
           timers.push({x,y,w:this.measureText(text).width})
-        if(this.canvas.id==='overlay'&&/HP to Smite|Close in for Smite|Hunter → Smite|Hunter KO|(?:Swing|Punch|Moonslash|Cloudchaser|Starburn(?: stab| return)?) (?:→|KO)|(?:Shark Cannon|Sun Arrow|Volley|Burst|Beam|Judgment|Earworm(?: bounce| repeat)?|Time Bomb|Bomb burst|Time Lapse|Lapse burst|Fan(?: return)?|Breeze|Meteor|Fireballs) (?:→|KO)|Cinders (?:→|KO)|Wish (?:→|KO)|Echo (?:→|KO)|Afterglow|Sling|(?:Split|Shadow|Strike) (?:→|KO)|Soul Impact →|Strike a Pose →|Heartbreaker (?:→|KO)|Oak Bolt|Feathers →|Strafe →|Smite now|Bond ends/.test(text))
+        if(this.canvas.id==='overlay'&&/HP to Smite|Close in for Smite|Hunter → Smite|Hunter KO|(?:Swing|Punch|Spin|Sweep|Spear burn|Moonslash|Cloudchaser|Starburn(?: stab| return)?) (?:→|KO)|(?:Shark Cannon|Sun Arrow|Volley|Burst|Beam|Judgment|Earworm(?: bounce| repeat)?|Time Bomb|Bomb burst|Time Lapse|Lapse burst|Fan(?: return)?|Breeze|Meteor|Fireballs) (?:→|KO)|Cinders (?:→|KO)|Wish (?:→|KO)|Echo (?:→|KO)|Afterglow|Sling|(?:Split|Shadow|Strike) (?:→|KO)|Soul Impact →|Strike a Pose →|Heartbreaker (?:→|KO)|Oak Bolt|Feathers →|Strafe →|Smite now|Bond ends/.test(text))
           labels.push({x,y,text,w:this.measureText(text).width+10})
         return fill.call(this,text,x,y,...a)
       }
@@ -241,6 +250,14 @@ async function check(browser,width,height,canvas){
       await page.evaluate(n=>step(n),back?32:27)
       await cue(name+' → Smite · 0.03s')
       assert.ok(await page.evaluate(()=>v.hp>1600&&v.hp<1700&&g.heroes[1].star.hit!=null))
+      await page.waitForFunction(()=>!!(willIcon&&resistBox&&golemBox))
+      const {separate,badge,target}=await positions()
+      assert.ok(separate&&badge&&target)
+      assert.ok(await page.evaluate(()=>{
+        const boxes=[willIcon,resistBox,golemBox,...barBoxes.filter(b=>b.u===v||b.u===u)]
+        return boxes.every((a,i)=>boxes.slice(i+1).every(b=>a.bottom<=b.top||a.top>=b.bottom||
+          a.right<=b.left||a.left>=b.right))
+      }))
       if(process.env.CAPTURE)await page.screenshot({path:'.work/star-smite-'+width+'.png'})
       await page.evaluate(()=>step(1))
       await cue('Smite now',false)
@@ -249,6 +266,33 @@ async function check(browser,width,height,canvas){
       await page.waitForFunction(()=>!v.hp&&!labels.length&&u.commonReady>g.time)
       assert.deepEqual(errors,[])
       console.log(width,height,canvas?'Canvas':'WebGL',name,'and Smite secured')
+      return
+    }
+    if(roar){
+      const spin=width===320
+      await page.evaluate(spin=>{
+        const a=Object.assign(g.heroes[1],{x:50,y:48,ranks:[1,1,1]})
+        v.aggro=null
+        if(!g.cast(a,2,{x:1,y:0}))throw Error('Starburn')
+        step(spin?15:42)
+        Object.assign(a,v.spawn,{x:v.spawn.x-(spin?1:3)})
+        Object.assign(v,v.spawn,{aggro:null,hp:1850,moving:false,next:Infinity})
+        if(!g.cast(a,2,{x:1,y:0}))throw Error('Roaring Sun')
+      },spin)
+      await down()
+      await cue('Spear burn → Smite · '+(spin?'0.7s':'0.4s'))
+      assert.equal(await page.evaluate(()=>incoming.length),1)
+      await page.evaluate(n=>step(n),spin?20:11)
+      await cue('Spear burn → Smite · 0.03s')
+      assert.ok(await page.evaluate(()=>v.hp>1600&&v.hp<1650))
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/roar-smite-'+width+'.png'})
+      await page.evaluate(()=>step(1))
+      await cue('Smite now',false)
+      assert.ok(await page.evaluate(()=>v.hp>0&&v.hp<=1600&&!incoming.length))
+      await up()
+      await page.waitForFunction(()=>!v.hp&&!labels.length&&u.commonReady>g.time)
+      assert.deepEqual(errors,[])
+      console.log(width,height,canvas?'Canvas':'WebGL',spin?'Spin':'Sweep','burn and Smite secured')
       return
     }
     if(swing||punch){
@@ -972,7 +1016,7 @@ async function check(browser,width,height,canvas){
 ;(async()=>{
   const browser=await launch()
   try{
-    if(star||cloud||moon||strike||split||swing||punch){
+    if(roar||star||cloud||moon||strike||split||swing||punch){
       for(const [w,h] of [[320,568],[740,320]])await check(browser,w,h,process.env.WEBGL!=='1')
       return
     }

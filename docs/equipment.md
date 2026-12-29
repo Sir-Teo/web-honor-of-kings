@@ -240,6 +240,8 @@ With **Last-hit, tower, camp and sharing hints** on, a finish or countdown can a
 
 **Hunter → Smite**, **Crimson → Smite** and **Shot → Smite** count down to the first hit expected to bring the target within finishing range. **KO** means the indicated damage could finish the monster without Smite. **Bond ends** marks a lethal opening when Primal Bond expires. Hits on the same tick resolve together before you can cast.
 
+After Ying turns back, **Spin → Smite** or **Sweep → Smite** means the opening strike should bring the monster into finishing range. **Spear burn → Smite** counts down to a later hit from the fire. If the monster walks out, the countdown can disappear.
+
 **Starburn → Smite** marks Ying’s outward pass. **Starburn stab** and **Starburn return** identify later hits that could bring the monster into range. A monster chasing Ying can miss a stab, so check the countdown again if it moves or Ying turns back early.
 
 **Cloudchaser → Smite** counts down to the first contact with Ying’s dash. A monster beside the trail can still be caught by the wider closing slash. Charge time affects both reach and damage.

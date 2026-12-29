@@ -211,7 +211,7 @@ An injured enemy soldier’s HP strip can rise up to 40 pixels when the player�
 
 A camp name and HP can slide to either side when they cover a hero or a landing ring. The health strip and its tap target stay in place. The text stays over at least part of the strip and keeps its original position if neither side has room.
 
-The camp marked for Smite can rise up to 48 pixels to clear hero bars. Its label, sword, damage preview and tap area move together. These spacing limits are browser layout choices. Each group stays put if the new row would cover another group or a control.
+The camp marked for Smite can rise up to 48 pixels to clear hero bars. When an allied Ying has both Resist and Spear Will, the camp can rise up to 60 pixels to clear both badges. In a short landscape view, the settled Resist badge can sit beside the monster’s HP number. The narrow ally bar can move down six pixels if it still clears the hero model. Its label, sword, damage preview and tap area move together. These spacing limits are browser layout choices. Each group stays put if the new row would cover another group or a control.
 
 The screen edge can hold a hero bar back only while its hero is in view. Controls draw over the battlefield, so a hero walking behind a button takes their bar along. While spectating, damage numbers account for the full respawn panel, the camera button and any team report.
 

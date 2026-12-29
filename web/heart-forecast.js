@@ -1,31 +1,58 @@
 import {projectSequence} from './team-aid.js'
 import {dajiDamage,reductionPerStack,charmDuration} from './daji.js'
 import {heartCount,dajiRelease,heartRadius,charmReach} from './daji-timing.js'
-import {dajiContact,heartArrival,soulTouchdown} from './daji-contacts.js'
+import {dajiContact,heartArrival,soulSweep,soulTouchdown} from './daji-contacts.js'
 import {takeoffTick,halberdLandingPoint} from './lu-bu.js'
+import {drawInterrupted} from './control.js'
 import {controlDuration} from './boots.js'
 import {curtainReady} from './weapons.js'
 import {sanctuaryReady} from './sanctuary.js'
-import {impactTime,advanceTime} from './match-clock.js'
+import {projectilePoint} from './kaizer.js'
+import {impactTime,advanceTime,tickRate} from './match-clock.js'
+import {shape} from './aim.js'
 import {enemyDistance} from './targeting.js'
 import {stridePositions,maxStrideSpeed} from './stride.js'
-import {previewWait} from './skill-buffer.js'
-import {steering,steeringPath,steerBefore} from './ground-steering.js'
+import {previewWait,previewMark} from './skill-buffer.js'
+import {steering,steeringPath} from './ground-steering.js'
+
+// An interrupted draw releases movement on the next tick and spends
+// neither a shield nor a Captivate stack on the following spell.
+function heartWalk(g,u){
+  if(!steering(g,u))return
+  const freed=u.shotReady&&drawInterrupted(u,impactTime(g.time,0))&&g.dajiShots.some(p=>p.u===u&&p.drawing)
+  return steeringPath(g,freed?{...u,shotReady:0}:u)
+}
+
+// The cast ring and Charm strip share the pre-walk release pose.
+// Immediate casts retain the interpolated player center.
+export function heartOrigin(g){
+  const {player:u,input}=g
+  const slot=input.shape===shape(u.hero,1)?1:input.shape===shape(u.hero,2)?2:0
+  if(!slot)return
+  const wait=previewWait(g,slot)
+  if(!wait)return
+  const p=heartWalk(g,u)?.(advanceTime(g.time,wait))
+  if(p&&(p.x!==u.x||p.y!==u.y))return p
+}
 
 function earlierHits(g,u,v,i,position){
   const hits=[],t=g.time
   for(const p of g.dajiShots){
-    if(p.u!==u||p.drawing&&(!i&&!p.i||u.life!==p.sourceLife))continue
+    if(p.u!==u||p.drawing&&(!i&&!p.i||u.life!==p.sourceLife||drawInterrupted(u,impactTime(t,0))))continue
     let at
     if(p.target){
       if(p.target!==v||p.life!==v.life)continue
       at=heartArrival(t,p.i,p.drawing?u:p,p.start,v,position)
     }else{
       if(p.struck.has(v))continue
-      const wait=dajiContact(t,p,v)
-      if(wait!=null)at=impactTime(t,wait)
-      if(v.halberd&&(at==null||v.untargetableUntil>t||at>=takeoffTick(v,t)))
-        at=soulTouchdown(t,p.release,p.drawing?u:p.origin,{x:p.dx,y:p.dy},v)
+      const origin=p.drawing?u:p.origin,face={x:p.dx,y:p.dy}
+      if(position&&!v.halberd)at=soulSweep(t,p.release,origin,face,time=>position(v,time))
+      else{
+        const wait=dajiContact(t,p,v)
+        if(wait!=null)at=impactTime(t,wait)
+        if(v.halberd&&(at==null||v.untargetableUntil>t||at>=takeoffTick(v,t)))
+          at=soulTouchdown(t,p.release,origin,face,v)
+      }
     }
     if(at!=null)hits.push({at,u,shot:p,power:p.power,magic:true,spell:true,stun:p.i===1})
   }
@@ -35,9 +62,12 @@ function earlierHits(g,u,v,i,position){
 // A Charm already flying can stop a runner before the next draw.
 // Keep the observed path when the stun would be blocked or cleansed.
 function heartPositions(g,u){
-  if(!g.settings?.leadAim)return
-  const stride=stridePositions(g,u)
-  const path=(e,at)=>e.halberd?halberdLandingPoint(e,at)??e:stride(e,at)
+  // The queue, each draw and each homing step resolve after Tempest
+  // but before ordinary walks. Only infer those walks with Lead on.
+  const stride=g.settings?.leadAim&&stridePositions(g,u)
+  if(!stride&&!g.heroes.some(e=>e.team!==u.team&&e.tempestDash&&!g.concealed(e,u.team)))return
+  const path=(e,at)=>e.tempestDash?projectilePoint(g,e,at):
+    e.halberd?halberdLandingPoint(e,at)??e:stride?stride(e,at):e
   const charm=g.dajiShots.find(p=>p.u===u&&p.i===1&&p.life===p.target.life)
   const v=charm?.target
   if(!v||!v.hp||g.concealed(v,u.team)||v.teleportGuards||g.practice?.guard.has(v))return path
@@ -53,7 +83,7 @@ function heartPositions(g,u){
 export function heartDraws(g,u,current){
   if(!current.length)return
   const position=heartPositions(g,u)
-  const steer=position&&steering(g,u)&&steeringPath(g,u)
+  const steer=heartWalk(g,u)
   const wait=u===g.player?previewWait(g,2):0
   const cast=advanceTime(g.time,wait),center=steer&&wait?steer(cast):u
   const draws=Array.from({length:heartCount},(_,order)=>{
@@ -98,9 +128,14 @@ export function dajiForecast(g,u,v,i,wave,plan){
   const t=g.time,position=plan?.position??heartPositions(g,u)
   const wait=i&&u===g.player&&!plan?previewWait(g,i):0
   const cast=advanceTime(t,wait)
-  const origin=wait&&position&&steering(g,u)?steerBefore(g,u,cast):u
-  if(i===1&&wait&&enemyDistance(u,v,origin,charmReach,cast,position?.(v,cast))<0)
-    return {contacts:0,protection:'Leaving range'}
+  const walk=wait&&heartWalk(g,u)
+  const origin=walk?walk(cast):u
+  if(i===1&&wait){
+    if(enemyDistance(u,v,origin,charmReach,cast,position?.(v,cast))<0)
+      return {contacts:0,protection:'Leaving range'}
+    const lost=previewMark(g,v,Math.round(wait*tickRate),walk,n=>position?position(v,advanceTime(t,n/tickRate)):v)
+    if(lost)return {contacts:0,protection:'Aim lock breaks'}
+  }
   const lift=takeoffTick(v,t)
   if(wave?.dodged)return {protection:'Takeoff dodges wave'}
   const hits=earlierHits(g,u,v,i,position)

@@ -3158,3 +3158,67 @@ test('Starburn keeps the two pass histories separate and spends blocked visits o
     assert.deepEqual(actual,expected)
   }
 })
+
+function roaringLane(spin){
+  const state=scene(538,169,5,spin?2:5),{g,a,m,step}=state
+  a.ranks=[1,1,1]
+  state.other.x=46
+  m.hp=m.max
+  assert.ok(g.cast(a,2,forwardCast))
+  step(spin?15:42)
+  assert.ok(g.cast(a,2,forwardCast))
+  const field=g.queue.find(j=>j.fn.spearBurn).fn.field
+  assert.equal(field.circle,spin)
+  return {...state,field}
+}
+
+test('Roaring Sun switches the guide and Last Hit for the spin, sweep and lingering fire',()=>{
+  for(const spin of [false,true])for(const fire of [false,true]){
+    const {g,u,a,m,other,step,forecast,field}=roaringLane(spin)
+    if(fire){
+      step(16)
+      // The field stays where it was lit when Ying leaves the fight.
+      Object.assign(a,{x:30,y:42,stun:g.time+1})
+    }
+    m.hp=36
+    const before=[m.hp,field.seen.size,g.queue.length]
+    assert.ok(forecast().hp<=0)
+    assert.equal(lastHitHint(g,m),false)
+    const {unit,gold}=lastHitGuide(g)
+    assert.equal(unit,other)
+    assert.equal(lanePlan(g,u,m).target,other)
+    assert.equal(g.auxiliaryTarget('minion'),other)
+    assert.deepEqual([m.hp,field.seen.size,g.queue.length],before)
+    g.attack(u,other)
+    const n=fire?spin?5:2:spin?8:6
+    step(n-1)
+    assert.equal(m.hp,36)
+    step()
+    assert.equal(m.hp,0)
+    step(12)
+    assert.deepEqual(g.fx.filter(f=>f.lastHit).map(f=>f.text),['+'+gold+'g'])
+  }
+})
+
+test('Roaring Sun spends the physical visit once, keeps separate burns and respects the active window',()=>{
+  for(const spin of [true,false])for(const mode of ['open','blocked','late','closed','outside']){
+    const {g,u,m,step,field}=roaringLane(spin)
+    const first=spin?8:6,end=spin?14:18
+    const burns=spin?[9,15]:[6,12,18]
+    if(mode==='outside')Object.assign(m,{x:field.origin.x-4,y:field.origin.y})
+    if(mode==='blocked')m.immune=g.time+.5
+    if(mode==='late'||mode==='closed')m.untargetableUntil=advanceTime(g.time,(end-Number(mode==='late'))/30)
+    const at=mode==='open'?first:mode==='late'?end-1:0
+    const visible=mode==='outside'?[]:burns.filter(n=>!(m.untargetableUntil>advanceTime(g.time,n/30)))
+    const list=laneSpellContacts(g,u.team,20).get(m)??[]
+    assert.deepEqual(list.filter(h=>h.magic).map(h=>h.tick),visible)
+    assert.deepEqual(list.filter(h=>!h.magic).map(h=>h.tick),at?[at]:[])
+    const hits=[]
+    for(let i=1;i<=20;i++){
+      const hp=m.hp
+      step()
+      if(m.hp<hp)hits.push(i)
+    }
+    assert.deepEqual(hits,[...new Set([...visible,...(at?[at]:[])])].sort((x,y)=>x-y))
+  }
+})

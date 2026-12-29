@@ -584,6 +584,9 @@ export async function healthBars(game,reduced){
         const x=(side?center:-26*k)-size/2,y=side?b.statusDrop-14:-b.compact.rise
         if(state[0]!=='counter')badge(ctx,state[0],x,y,size,size,true)
         else if(spikes.naturalWidth)ctx.drawImage(spikes,x,y,size,size)
+      }else if(b.compact?.settled){
+        badgeFrame(u,state[0],t)
+        drawBadge(ctx,state[0],state[1],center,0)
       }else drawControl(ctx,u,state,center,0,t,b.smallControl)
       const remaining=channel?1-portalProgress(channel,t):
         state[0]==='Battle_Wudi_Tag'||state[0]==='Battle_WuliMianYi_Tag'||state[0]==='unyielding'||state[0]==='counter'?
@@ -895,6 +898,7 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
       !bar.warningSize&&!bar.meteors&&!marks&&!casting&&!marked&&!protectedLevel
     const simple=free&&!bar.will
     bar.willX=null
+    bar.resistingAlly=free&&!!bar.will&&!recall&&!bar.selection&&control?.[0]==='controlled_immunity'&&u.team===player.team
     bar.willAlly=free&&!!bar.will&&!recall&&!badge&&u.team===player.team
     bar.plainAlly=simple&&!recall&&!badge&&u.team===player.team
     const selectedOnly=bar.selection&&!control&&!bar.cover&&!(u.mirrorRevealedUntil>t)

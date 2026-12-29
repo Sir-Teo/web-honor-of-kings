@@ -1,6 +1,6 @@
 import {recastMode,recastOpening} from './recast.js'
 import {indicatorSlot,shape,targetedLeap,skillLockChange} from './aim.js'
-import {targetable} from './targeting.js'
+import {indicatorPoint,targetable} from './targeting.js'
 import {controlLock,drawInterrupted} from './control.js'
 import {sweepContact} from './lu-bu.js'
 import {contacts} from './lian-po.js'
@@ -204,6 +204,20 @@ function lostMark(g,target,life,reach=Infinity){
   if(target.life!==life||!g.canFocus(target))return 'Target lost'
   if(!g.lockable(target)||Math.hypot(target.x-g.player.x,target.y-g.player.y)>reach)return 'Out of range'
   return target.invulnerable>g.time?'Target immune':'Target lost'
+}
+
+// A held Charm or Vault can lose its mark even if it returns by
+// release. Check before each walk. A Tempest dash has already moved
+// at that point, so also check the caster's walk against that same pose.
+export function previewMark(g,target,wait,walk,point){
+  const {player:u,time:t}=g,aim=g.input.skillIndicator
+  if(!aim||!wait)return
+  const retains=(from,p)=>p&&indicatorPoint(aim,from,p)?.distance2<=aim.range*aim.range
+  for(let n=1;n<=wait;n++){
+    const at=advanceTime(t,n/tickRate),p=point(n)
+    if(!retains(walk?walk(at):u,p)||n<wait&&target.tempestDash&&walk&&!retains(walk(advanceTime(at,1/tickRate)),p))
+      return {point:p,tick:n}
+  }
 }
 
 // Also run after movement. A single frame outside the strip or fan

@@ -1,4 +1,4 @@
-import {activeStar,starFarm} from './star-farm.js'
+import {pendingStar,starFarm} from './star-farm.js'
 import {globalSplashes,pendingGlobal} from './global-splash.js'
 import {sunSlow} from './hou-yi.js'
 import {screenArrow} from './volley-impact.js'
@@ -51,7 +51,7 @@ const releasedDaji=(p,team)=>releasedShot(p,team)&&(!p.target||p.target.kind==='
 const attached=(m,team)=>m?.dagger?.owner?.team===team&&!m.dagger.owner.retired
 
 export function pendingLaneSpells(g,team,m){
-  return g.heroes.some(a=>activeStar(a,team)||releasedFan(a,team)||channeling(a,team,g.time))||g.warnings.some(w=>releasedWind(w,team))||
+  return pendingStar(g,team)||g.heroes.some(a=>releasedFan(a,team)||channeling(a,team,g.time))||g.warnings.some(w=>releasedWind(w,team))||
     g.fireballs.some(p=>releasedFire(p,team))||g.cinders.some(c=>activeVortex(c,team))||
     pendingThunder(g,team)||g.judgments.some(p=>releasedJudgment(p,team))||
     g.feathers.some(p=>releasedFeather(g,p,team))||g.strafes.some(p=>friendly(p,team))||
@@ -241,6 +241,9 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     gao?.advance(frame,hit,bodies,tick)
     motion?.move()
     if(schedule)advanceLaneItems(g,schedule,frame.time,clock)
+    stars?.queued(frame.time,bodies,({u,power,burn,order},b)=>{
+      if(b.kind==='minion')hit(u,b,power,'pulse',{magic:burn,burst:burn,seq:order})
+    })
     thunder?.queued()
     clock?.fuses()
     beam?.advance(frame,hit)

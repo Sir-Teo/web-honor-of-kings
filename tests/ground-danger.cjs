@@ -5,7 +5,7 @@ const webgl=process.env.WEBGL==='1'
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
 async function check(browser,width,height,id,approach){
-  const thrust=approach==='thrust'
+  const thrust=approach==='thrust',tempest=approach==='tempest'
   const touch=width<1000,canvas=!webgl&&(width<600||process.env.CANVAS==='1'),prison=id===152
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
@@ -34,9 +34,17 @@ async function check(browser,width,height,id,approach){
   const press=s=>touch?p.tap(s):p.click(s)
   await p.goto(url)
   await press('#solo')
-  await press('.roster button:has-text("'+(approach==='block'?'Wukong':'Arthur')+'")')
+  await press('.roster button:has-text("'+(tempest?'Kaizer':approach==='block'?'Wukong':'Arthur')+'")')
   await press('#practice')
   await press('.opponents [value="'+id+'"]')
+  if(tempest)await p.evaluate(async()=>{
+    const {Match}=await import('./game.js')
+    const tick=Match.prototype.tick
+    Match.prototype.tick=function(...args){
+      window.hero=this.player
+      return tick.apply(this,args)
+    }
+  })
   await press('.practicePicker .gold')
   await p.waitForSelector('#score time')
   if(webgl)assert.equal(await p.locator('canvas[data-layer=ground]').count(),1)
@@ -48,7 +56,7 @@ async function check(browser,width,height,id,approach){
   else if(id===123)assert.match(await p.innerText('.castNotes small'),/5.3-unit circle.*1.5s after cast.*sweep follows Lu Bu.*2.1s/)
   if(id===117)assert.match(await p.innerText('.castNotes small'),/0.73s after cast.*1.5-unit center.*50% extra damage.*4 units/)
   if(id===537)assert.match(await p.innerText('.castNotes small'),/0.3s or 0.5s after cast.*2-unit circle.*knockback/)
-  if(approach&&!thrust){
+  if(approach&&!thrust&&!tempest){
     assert.match(await p.innerText('.castNotes small'),/Aims at you in 1s. Hit 1.2s after cast/)
     await press('.castOptions [aria-keyshortcuts=F]')
     assert.match(await p.innerText('.castNotes small'),/Aim fixed here.*0.9s to leave the 2.5-unit circle.*2.5s of freeze/)
@@ -67,6 +75,27 @@ async function check(browser,width,height,id,approach){
     const slam=id===117
     const capture=async state=>{
       if(process.env.CAPTURE)await p.screenshot({path:'.work/'+(slam?'slam':'judgment')+'-'+state+'-'+width+'.png'})
+    }
+    if(tempest){
+      // Commit to the dash before the contact ring appears. The first
+      // step starts on the warning tick and clears it before the blast.
+      assert.deepEqual(await step(33),[])
+      const before=await p.evaluate(()=>hero.hp)
+      assert.ok(before>0)
+      const dash=await skillGesture(p,p.locator('.spell.s1'),touch)
+      await dash.down()
+      await dash.move(-42,42)
+      await dash.up()
+      assert.deepEqual(await step(3),['Judgment · Moving clear · 0.10s'])
+      await capture('tempest-clear')
+      assert.deepEqual(await step(1),[])
+      assert.deepEqual(await step(2),[])
+      await capture('tempest-end')
+      assert.equal(await p.evaluate(()=>hero.hp),before)
+      assert.ok(await p.evaluate(()=>!hero.stun))
+      assert.deepEqual(errors,[])
+      console.log(width,height,'Blade Tempest clears Judgment',before)
+      return p.close()
     }
     const walk=await skillGesture(p,p.locator('#stick'),true)
     if(slam){
@@ -263,7 +292,7 @@ async function check(browser,width,height,id,approach){
   const browser=webgl?await launch.launchChrome({swiftshader:true}):await launch()
   try{
     const sizes=webgl?[[844,390,117],[844,390,537],[844,390,123,'thrust'],[844,390,123],[844,390,152,'flash']]:
-      [[320,568,117],[740,320,117],[320,568,537],[740,320,537],[320,568,123,'thrust'],[740,320,123,'thrust'],[320,568,123],[740,320,123],[320,568,152,'flash'],[740,320,152,'block'],[1280,720,152],[390,844,169],[844,390,169],[320,568,152]]
+      [[740,320,537,'tempest'],[320,568,117],[740,320,117],[320,568,537],[740,320,537],[320,568,123,'thrust'],[740,320,123,'thrust'],[320,568,123],[740,320,123],[320,568,152,'flash'],[740,320,152,'block'],[1280,720,152],[390,844,169],[844,390,169],[320,568,152]]
     for(const scenario of sizes)await check(browser,...scenario)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

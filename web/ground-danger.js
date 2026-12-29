@@ -223,7 +223,7 @@ export function groundWarning(g,flashing=false){
     const walking=guided&&!flashing&&(u.nimbus||steering(g,u))&&imminent(g,u,w)
     if(walking)walk??=steeringPath(g,u)
     const catching=(w.kind==='breeze'||w.kind==='timeLapse'||w.kind==='judgment'||delayedBlast(w))&&u.halberd&&!flashing
-    const dash=u.tempestDash&&!flashing&&(delayedBlast(w)||w.kind==='breeze'||w.kind==='timeLapse'&&imminent(g,u,w))
+    const dash=u.tempestDash&&!flashing&&(delayedBlast(w)||w.kind==='breeze'||w.kind==='judgment'||w.kind==='timeLapse'&&imminent(g,u,w))
     if(dash)walk??=homingMotion(g,u)
     const path=catching?at=>halberdLandingPoint(u,at)??u:
       walking||dash?walk:w.kind==='dread'&&!flashing&&defenseMotion(g,u)

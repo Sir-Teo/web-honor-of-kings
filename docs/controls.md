@@ -565,6 +565,8 @@ When an ally throws **Sling**, Last Hit checks which visible soldiers the dagger
 
 For **Arrows of Gold** and **Winter Is Here**, Last Hit tracks each visible soldier’s next eligible pulse. A soldier entering late can take damage between hits on its neighbors. A blocked pulse spends that soldier’s turn. Last Hit also checks a released **Frigid Prison** and applies the freeze bonus to each of Wang Zhaojun’s icicles that lands during the freeze.
 
+After Ying recasts **Starburn**, Last Hit checks the opening **Spin** or **Sweep** separately from the fire left on the ground. A soldier can survive the first strike and still burn before your attack lands.
+
 During **Starburn**, Last Hit checks Ying’s outward pass, each of the four stabs and the return separately. A soldier can miss a stab as it moves, then take the return hit. Watch the helmet for a change of target if Ying turns back early.
 
 During Ying’s **Cloudchaser**, Last Hit checks both the narrow trail and the wider slash at the end. A soldier caught by the trail can’t take the same dash’s damage twice. If Ying is stopped before the slash, the helmet updates.
@@ -701,7 +703,7 @@ For [Garuda](heroes.md#garuda), **Lead moving targets** compares a direct shot w
 
 For [Xiao Qiao](heroes.md#xiao-qiao), hold **Meteor Storm** to check the first target pool and damage. Try **Practice → Targets → Pair**. After casting, the gold notch on the timer marks the next search. The status line and skill description show the next search number and likely choices. The gold star on an enemy marks a meteor already falling. Last Hit accounts for that meteor if it will hit a soldier before your attack.
 
-For [Daji](heroes.md#daji), hold **Strike a Pose** to see where the heart should catch a runner. Hold **Heartbreaker** to check the five draws. With Lead on, the diamond marks the runner’s position at the last draw. Coral means they could be outside by then. Try **Practice → Targets → Strafe → Line**. When one hero runs out of range, **1 in 3 → 1 in 2** shows how the odds change for a hero still inside. The status line names the hero whose odds you’re reading.
+For [Daji](heroes.md#daji), hold **Strike a Pose** to see where the heart should catch a runner. Hold **Heartbreaker** to check the five draws. The ring and charm indicator move to the projected cast position while you steer through a silence. Even with Lead off, the preview follows your steering and Kaizer’s visible dashes. Retreating can leave fewer hearts in range. **Aim lock breaks** means the queued charm will lose its mark before release. With Lead on, the diamond marks the runner’s position at the last draw. Coral means they could be outside by then. Try **Practice → Targets → Strafe → Line**. When one hero runs out of range, **1 in 3 → 1 in 2** shows how the odds change for a hero still inside. The status line names the hero whose odds you’re reading.
 
 Turn on **Settings → Skills → Group aim on tap** to try to catch several visible enemy heroes with one skill. Hold the skill still to check coverage, then release. Drag to choose a different spot. A portrait selection, target lock or mouse aim keeps its usual placement. The setting starts off.
 
@@ -816,7 +818,7 @@ Try **Practice → Targets → Line**. Each badge estimates the HP that enemy wi
 
 Hold **Vaulting Shot** on a hero in range. **Stun in 0.3s** marks first contact. The caption shows how many bolts Consort Yu will fire and the target’s estimated HP after the volley. **No stun** means the target can resist the control and still take damage. **Shroud · No bolts** means the leap would be blocked. A queued cast includes the wait in the timer and uses attack speed at takeoff.
 
-Keep the target inside the fan or precise strip while you steer through a silence. **Aim lock breaks** means the queued shot would lose its target, even if the target moves back inside before takeoff. The return marker and tower warning follow your projected takeoff point. The preview tracks both dashes of **Blade Tempest** if Kaizer resists the stun.
+Keep the target inside the fan or precise strip while you steer through a silence. **Aim lock breaks** means the queued shot would lose its target, even if the target moves back inside before takeoff. The range ring, aiming strip or fan, return marker and tower warning follow your projected takeoff point. The preview tracks both dashes of **Blade Tempest** if Kaizer resists the stun.
 
 For **Nimbus Cloud**, the dotted line follows Wukong’s visible flight even with **Lead moving targets** off. **Out of range at release** means a queued leap cannot start. **Lock breaks before contact** means the leap starts and spends its cooldown, but Wukong gets too far away before the stun. **No bolts before landing** means he can finish the flight before any bolt reaches him. The HP estimate stops at the fountain return.
 
@@ -1053,7 +1055,7 @@ For **Afterglow** and **Slam** (Shock and Awe), the dashed inner circle marks th
 
 **Slam · Center → Rim** means walking in your current direction will avoid Shock and Awe’s 50% center bonus. The outer hit still hurts. Move beyond 4 units from the center for a full dodge. In **Practice → Enemy cast**, try walking toward Wuyan during the countdown and turning away when the ring appears.
 
-**Judgment · Knockback** warns that Devara’s orb will hit and push you. A nearby hero or soldier can slow the orb and bring the blast forward from 0.5s to 0.3s after cast. Aim Flash during flight to check the landing. Once the circle appears, **Moving clear** means you’ll dodge if you keep walking. **Damage** means control immunity prevents the push, but the magic hit still lands.
+**Judgment · Knockback** warns that Devara’s orb will hit and push you. A nearby hero or soldier can slow the orb and bring the blast forward from 0.5s to 0.3s after cast. The warning follows both steps of **Blade Tempest**. An ally dashing across the orb’s path can trigger the earlier blast. Aim Flash during flight to check the landing. Once the circle appears, **Moving clear** means you’ll dodge if you keep walking. **Damage** means control immunity prevents the push, but the magic hit still lands.
 
 When Devara fires a basic attack, **Still targeted** means the released bolt will follow your Flash. If she aimed at an ally, **In lightning wave** warns that the magic wave can reach your landing. **In Echo chain** means a physical lightning bounce can reach you there, even after the main bolt lands. Each bounce checks for the nearest enemy within 5 units and skips anyone already hit by the chain. Flashing sideways can clear the wave and still leave you close enough for a bounce.
 

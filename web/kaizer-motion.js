@@ -1,5 +1,7 @@
 // Match seconds. The same cues drive damage, the thrown blade and previews.
 import {kaizerActions} from './assets/kaizer-actions.js'
+import {destination,halberdPoint} from './lu-bu.js'
+import {impactTime} from './match-clock.js'
 import {contactPose} from './attack-motion.js'
 
 const {brand,tempest,follow,warrior}=kaizerActions
@@ -62,4 +64,29 @@ export function kaizerCastTime(slot,armored,age,clip){
   // Ease between the two measured sword extensions.
   const p=(age-tempestSlash)/(release-tempestSlash)
   return slash+(contact-slash)*p*p*(3-2*p)
+}
+
+export function tempestPoint({from,mid,to,start,end},t){
+  if(t+1e-8>=end)return to
+  let f
+  if(mid){
+    const age=t-start,second=age>=tempestSteps[1].at
+    const step=tempestSteps[Number(second)]
+    if(second)from=mid
+    else to=mid
+    f=Math.min(1,Math.max(0,(age-step.at)/step.duration))
+  }else{
+    const a=Math.min(1,Math.max(0,(t-start)/followDash))
+    f=a*a*(3-2*a)
+  }
+  return destination(from,{x:from.x+(to.x-from.x)*f,y:from.y+(to.y-from.y)*f})
+}
+
+// Blade Tempest moves before projectiles such as Earworm and Divine Judgment.
+// An invalid dash ends at its current pose before the next movement.
+export function projectilePoint(g,e,at){
+  const dash=e.tempestDash
+  if(!dash)return halberdPoint(e,at)
+  if(dash.life!==e.life||e.action!==(dash.action??'Spell2_1')||e.stun>impactTime(g.time,0))return e
+  return tempestPoint(dash,at)
 }

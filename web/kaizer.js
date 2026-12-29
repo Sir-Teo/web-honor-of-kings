@@ -8,19 +8,19 @@ import {empoweredSwing} from './attack-speed.js'
 import {exposeAttack} from './vision.js'
 import {markLaunch} from './control.js'
 import {intercept} from './projectiles.js'
-import {advanceTime,impactTime,tickRate} from './match-clock.js'
+import {advanceTime,tickRate} from './match-clock.js'
 import {kaizerActions} from './assets/kaizer-actions.js'
 import {meleeBox} from './melee-area.js'
 import {criticalMultiplier} from './attack-limits.js'
 import {swingRelease} from './attack-motion.js'
 import {dashLanding,castPoint} from './nav.js'
 import {coversStrike} from './strike-shapes.js'
-import {destination,halberdPoint,projectHalberd} from './lu-bu.js'
+import {projectHalberd} from './lu-bu.js'
 import {brandRelease,brandRecovery,brandBoxes,brandDistance,brandSpeed,bounceSpeed,bounceRange,brandHits,
   returnSpeed,returnLifetime,tempestSteps,tempestCuts,tempestRecovery,tempestWindow,contactFrame,
   warriorRecovery,transformDelay,armorDuration,blastRadius,burnRadius,burnInterval,
-  freeDistance,stopShort,followContact,followDash,followRecovery,swordSweep,leaveSweep} from './kaizer-motion.js'
-export {contactFrame,tempestPreviewDuration} from './kaizer-motion.js'
+  freeDistance,stopShort,followContact,followRecovery,tempestPoint,projectilePoint,swordSweep,leaveSweep} from './kaizer-motion.js'
+export {contactFrame,tempestPreviewDuration,tempestPoint,projectilePoint} from './kaizer-motion.js'
 
 export const bladeDamage=(rank,bonus)=>300+60*rank+.85*bonus
 export const tempestDamage=(rank,bonus)=>160+rank*32+.6*bonus
@@ -298,31 +298,6 @@ export function beginTempest(u,shot){
 export function groundTempest(root,frame,armored){
   if(frame<7)root.y=.95-(armored?.06:0)*frame/7
   root.z*=Math.max(0,Math.min(1,(frame-contactFrame(armored))/4))
-}
-
-export function tempestPoint({from,mid,to,start,end},t){
-  if(t+1e-8>=end)return to
-  let f
-  if(mid){
-    const age=t-start,second=age>=tempestSteps[1].at
-    const step=tempestSteps[Number(second)]
-    if(second)from=mid
-    else to=mid
-    f=Math.min(1,Math.max(0,(age-step.at)/step.duration))
-  }else{
-    const a=Math.min(1,Math.max(0,(t-start)/followDash))
-    f=a*a*(3-2*a)
-  }
-  return destination(from,{x:from.x+(to.x-from.x)*f,y:from.y+(to.y-from.y)*f})
-}
-
-// Both steps of Blade Tempest resolve before Earworm and Sun Bin’s shots on each tick.
-// An invalid dash ends at its current pose before the next movement.
-export function projectilePoint(g,e,at){
-  const dash=e.tempestDash
-  if(!dash)return halberdPoint(e,at)
-  if(dash.life!==e.life||e.action!==(dash.action??'Spell2_1')||e.stun>impactTime(g.time,0))return e
-  return tempestPoint(dash,at)
 }
 
 // Match advances each hero's blade and then their dash. The caster and

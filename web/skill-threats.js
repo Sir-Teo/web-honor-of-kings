@@ -268,7 +268,7 @@ export function skillThreats(g,h,add,groundAt){
   }
   if(g.judgments.length)for(const p of g.judgments){
     if(!visible(p))continue
-    const at=judgmentImpact(g,p,h,groundAt||walk)
+    const at=judgmentImpact(g,p,h,blastPath)
     if(at!=null)hit(p,at-t,p.power,1,{stun:true})
   }
   // All rays and rounds use the same pre-movement positions. A
