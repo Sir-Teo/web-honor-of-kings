@@ -5,16 +5,16 @@ import {steerBefore,steering,steeringInput} from './ground-steering.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {stridePositions} from './stride.js'
 
-// Air Support, Shark Cannon and Burning Sun Arrow all lock their
-// bearing before the cast tick's walk. Keep the actual gesture intact.
-export function lineRelease(g,hidden,slot,spec){
+// Lock the bearing before the cast tick's walk. A skill queued
+// during a dash can supply its projected launch point.
+export function lineRelease(g,hidden,slot,spec,launch){
   const {player:u,input:i,time:t}=g,q=i.bufferedSkill
   const held=!!i.preview
   if(held?i.shape!==spec:q?.i!==slot||q.life!==u.life||q.until<t)return
   const delay=skillDelay(g,slot)
   if(delay&&(!delay.queue||!delay.ticks))return
   const at=advanceTime(t,(delay?.ticks??0)/tickRate)
-  const origin=delay&&steering(g,u)?steerBefore(g,u,at):u
+  const origin=launch??(delay&&steering(g,u)?steerBefore(g,u,at):u)
   let v=i.preview,target,portrait
   if(held){
     // Only rerank a tap when the release has to wait. An immediate
@@ -46,7 +46,7 @@ export function lineRelease(g,hidden,slot,spec){
       const p=project(target)
       if(!p)return
       v={x:p.x-origin.x,y:p.y-origin.y}
-    }else v=origin.x!==u.x||origin.y!==u.y?steeringInput(g):u.face
+    }else v=(origin.x!==u.x||origin.y!==u.y)&&steeringInput(g)||u.face
   }
   const length=Math.hypot(v.x,v.y)
   const dir=length?{x:v.x/length,y:v.y/length}:{x:u.hero.id===169&&u.team?-1:1,y:0}

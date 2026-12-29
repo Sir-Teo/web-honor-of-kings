@@ -34,11 +34,25 @@ async function run(browser,width,height,dash){
   await p.waitForSelector('#score time')
   await press('#training')
   await press('.practiceSpeed [aria-keyshortcuts="1"]')
-  await press('[data-targets]')
-  await press('[data-motion=strafe]')
-  await press('[data-formation=solo]')
-  await p.getByText('Solo target · Mid Lane',{exact:true}).waitFor()
-  await p.waitForSelector('#practiceStep:visible')
+  async function place(){
+    await press('[data-targets]')
+    await press('[data-motion=strafe]')
+    await press('[data-formation=solo]')
+    await p.getByText('Solo target · Mid Lane',{exact:true}).waitFor()
+    await p.waitForSelector('#practiceStep:visible')
+  }
+  await place()
+  if(dash){
+    // The damage report does not subtract healing. Keep the dash and
+    // blast between Holy Vanguard pulses and ordinary regeneration.
+    await p.waitForFunction(()=>document.querySelector('#practiceStep small').textContent.endsWith('s'))
+    const tick=Math.round(30*parseFloat(await p.textContent('#practiceStep small')))
+    if(tick%60>=39||tick%150>=129){
+      await step(60-tick%60)
+      await press('#training')
+      await place()
+    }
+  }
   await step(6)
   assert.equal(await p.locator('canvas[data-layer=ground]').count(),Number(webgl))
   if(dash)await press('.spell.s0')
@@ -59,7 +73,11 @@ async function run(browser,width,height,dash){
   await p.waitForFunction(()=>document.querySelector('#status span').textContent.includes('Hit in'))
   assert.equal(await caption.textContent(),text)
   await up()
-  if(dash)await p.waitForSelector('.spell.s1[data-queued]')
+  if(dash){
+    await p.waitForSelector('.spell.s1[data-queued]')
+    await p.waitForFunction(s=>document.querySelector('.spell.s1').dataset.blastHint?.includes(s),remaining+' HP')
+    assert.ok((await p.getAttribute('.spell.s1','aria-description')).includes(remaining+' HP'))
+  }
   await step(25)
   await press('#training')
   await press('#damageToggle')

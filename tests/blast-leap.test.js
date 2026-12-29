@@ -8,7 +8,11 @@ import {blastGuide,blastPreview} from '../web/blast-aim.js'
 import {globalGuide} from '../web/global-aim.js'
 import {globalSplashes} from '../web/global-splash.js'
 import {shotContact,shotWarning,flashShot,exposedToShot} from '../web/shot-danger.js'
-import {shotCaption} from '../web/shot-forecast.js'
+import {shotCaption,judgmentForecast} from '../web/shot-forecast.js'
+import {judgmentPreview} from '../web/devara.js'
+import {judgmentImpact,judgmentReach} from '../web/judgment.js'
+import {requestSkill} from '../web/skill-buffer.js'
+import {devaraActions} from '../web/assets/devara-actions.js'
 import {combatAim} from '../web/bot-combat.js'
 import {groundWarning} from '../web/ground-danger.js'
 import {timeGuide,timeCaption} from '../web/time-guide.js'
@@ -372,5 +376,101 @@ test('a leading Time Lapse tap can aim across the line to cover a sideways landi
     step(land-12)
     assert.equal(v.hp<v.max,lead)
     assert.equal(v.silence>g.time,lead)
+  }
+})
+
+function judgmentView(g,hidden=new Set()){
+  const plan=judgmentPreview(g,hidden)
+  return {...plan,...judgmentForecast(g,g.player,plan)}
+}
+
+test('Divine Judgment checks slowing the orb and taking its blast on separate ticks',()=>{
+  const [early,late]=devaraActions.judgment.contacts.map(c=>ticks(c.blast))
+  const lift=ticks(luBuActions.leap.windup)
+  for(const lead of [false,true])for(const [elapsed,delay,slowed,hit] of [
+    [lift-early-1,early,true,true],[lift-early,early,true,false],[lift-4,late,false,false],
+    [land-late-1,late,false,false],[land-late,late,false,true],[land-9,late,true,true]
+  ]){
+    const {g,u,v,step,hold}=scene(537,lead,5,2)
+    step(elapsed)
+    const cast=hold(1,5)
+    const before=[v.hp,v.x,v.y,v.invulnerable,v.stun,g.seed]
+    const plan=judgmentView(g)
+    assert.deepEqual([v.hp,v.x,v.y,v.invulnerable,v.stun,g.seed],before)
+    assert.equal(plan.target===v,slowed)
+    assert.equal(plan.splash.has(v),hit)
+    assert.equal(plan.at,(17+elapsed+delay)/tickRate)
+    if(!slowed)assert.equal(plan.distance,judgmentReach)
+    const hidden=judgmentView(g,new Set([v]))
+    assert.ok(!hidden.target&&!hidden.dodges&&!hidden.splash.size&&!hidden.description.includes('Lu Bu'))
+    if(!hit){
+      assert.match(plan.hint,/Lu Bu dodges/)
+      assert.equal(combatAim(g,u,v,1,v.x-u.x),null)
+    }else if(elapsed+delay>=land){
+      assert.match(plan.description,/Lu Bu.*Landing/)
+      assert.equal(plan.trails[0].p.x,v.halberd.to.x)
+    }
+    cast()
+    step(1)
+    const shot=g.judgments[0]
+    assert.equal(judgmentImpact(g,shot,v),hit?plan.at:undefined)
+    g.player=v
+    assert.equal(incomingHits(g,v)?.find(h=>h.source===shot)?.at,hit?plan.at:undefined)
+    step(delay-2)
+    assert.ok(shot.warning)
+    assert.equal(groundWarning(g)?.at,hit?plan.at:undefined)
+    g.player=u
+    step(1)
+    const fx=g.fx.find(f=>f.judgment)
+    assert.ok(Math.abs(fx.p.x-plan.center.x)<1e-8)
+    assert.equal(v.hp,plan.splash.get(v)?.remaining??v.max)
+    assert.equal(v.stun>g.time,hit&&elapsed+delay>=land)
+  }
+})
+
+test('an airborne blocker no longer hides a Judgment blast from the teammate behind him',()=>{
+  const {g,u,v,step,hold}=scene(537,false,4,2)
+  const back=Object.assign(g.makeHero(hero(167),1,1),{x:53,y:50,hp:10000,max:10000,revealed:10})
+  g.heroes.push(back)
+  g.units.push(back)
+  step(16)
+  const cast=hold(1,4),plan=judgmentView(g)
+  assert.ok(plan.target===back&&plan.dodges[0]===v&&plan.splash.has(back))
+  cast()
+  step(1)
+  assert.equal(judgmentImpact(g,g.judgments[0],back),plan.at)
+  assert.equal(judgmentImpact(g,g.judgments[0],v),undefined)
+  step(Math.round((plan.at-g.time)*tickRate))
+  assert.equal(back.hp,plan.splash.get(back).remaining)
+  assert.equal(v.hp,v.max)
+})
+
+test('a queued Judgment checks knockup at the dash position and the rim heal before the blast',()=>{
+  for(const [remaining,gap,interrupted] of [[3,1,true],[3,5,false],[1,3,false]]){
+    const {g,u,v,step,hold}=scene(537,true,gap,3)
+    step(land-remaining)
+    assert.ok(g.cast(u,0,east))
+    hold(1,5)
+    const plan=judgmentView(g)
+    assert.equal(!!plan.interrupted,interrupted)
+    g.input.preview=g.input.castTarget=null
+    assert.ok(requestSkill(g,1,east))
+    assert.ok(g.input.bufferedSkill)
+    assert.equal(judgmentView(g).description,plan.description)
+    if(interrupted){
+      assert.match(plan.hint,/interrupts launch/)
+      step(20)
+      assert.ok(!g.fx.some(f=>f.judgment)&&!g.input.bufferedSkill)
+      continue
+    }
+    const expected=plan.splash.get(v).remaining
+    if(remaining===1){
+      step(2)
+      assert.ok(v.arena)
+      assert.equal(judgmentView(g).splash.get(v).remaining,expected)
+    }
+    step(Math.round((plan.at-g.time)*tickRate))
+    assert.ok(g.fx.some(f=>f.judgment))
+    assert.equal(v.hp,expected)
   }
 })

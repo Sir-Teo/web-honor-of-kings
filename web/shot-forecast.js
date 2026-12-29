@@ -1,3 +1,5 @@
+import {halberdLandingPoint,rimRecovery} from './lu-bu.js'
+import {thunderPoint} from './devara-motion.js'
 import {flameDamage,burnPerStack} from './angela.js'
 import {barrageHits} from './barrage-contacts.js'
 import {thunderDamage,thunderContact,judgmentStun} from './devara.js'
@@ -182,7 +184,14 @@ function judgmentHit(g,u,v,at){
   if(v.teleportGuards||g.practice?.guard.has(v))return {...result,protection:'Immune'}
   const dash=thunderContact(g,u,v)
   const blast={at,u,power:thunderDamage(u,1),spell:true,magic:true,stun:judgmentStun}
-  for(const event of projectSequence(g,v,dash?[dash,blast]:[blast])){
+  const sequence=dash?[dash]:[]
+  const d=u.lightningDash
+  if(d&&(v.halberd||v.arena)&&!(u.stun>impactTime(g.time,0))){
+    const rim=rimRecovery(g,v,u,t=>thunderPoint(d.start,d.end,d.length,t-d.at),at)
+    if(rim)sequence.push(rim)
+  }
+  sequence.push(blast)
+  for(const event of projectSequence(g,v,sequence)){
     const {hit,hp,blocked}=event
     if(blocked==='Recall')return {...result,recalling:true}
     if(blocked){
@@ -209,8 +218,19 @@ function judgmentHit(g,u,v,at){
 export function judgmentForecast(g,u,plan){
   if(!u.ranks[1]||g.replay||g.winner!=null)return
   const splash=new Map()
-  for(const v of plan.victims)if(v.hero)splash.set(v,judgmentHit(g,u,v,plan.at))
-  const hint=splash.size===1?shotCaption(splash.values().next().value,2):
+  if(plan.interrupted){
+    const hint=plan.interrupted.target.hero.name+' interrupts launch'
+    return {splash,hint,description:hint}
+  }
+  for(const v of plan.victims)if(v.hero){
+    const hit=judgmentHit(g,u,v,plan.at)
+    if(halberdLandingPoint(v,hit.at))hit.landing=true
+    splash.set(v,hit)
+  }
+  let hint=splash.size===1?shotCaption(splash.values().next().value,2):
     'Blast in '+(plan.at-g.time).toFixed(1)+'s'+(splash.size?' · '+splash.size+' heroes':'')
-  return {splash,hint}
+  if(plan.dodges?.length)hint+=' · '+plan.dodges[0].hero.name+' dodges'
+  const description=splash.size===1?splash.keys().next().value.hero.name+' · '+hint:
+    [hint,...Array.from(splash,([e,hit])=>e.hero.name+' · '+shotCaption(hit,2))].join(' · ')
+  return {splash,hint,description}
 }

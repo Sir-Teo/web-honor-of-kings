@@ -3073,14 +3073,14 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       if(clock.target)ring(...screen(clock.target),1.65*s,'#ffda72',3)
       for(const {target,p,inside} of clock.trails)markStride(target,p,inside)
     }
-    if(impact)drawAim(ctx,screen(impact.center),s,aspect,{kind:'impact',reach:impact.radius},null,player)
+    if(impact?.center)drawAim(ctx,screen(impact.center),s,aspect,{kind:'impact',reach:impact.radius},null,player)
     if(shotGuide||impact){
       const reach=shotGuide?.distance??impact.distance
       if(shotGuide?.blink)drawAim(ctx,screen(player),s,aspect,spec,aim,player)
       const origin=shotGuide?.origin||judgment?.origin||player
       if(judgment&&origin!==player)ring(...screen(origin),s*.65,'#9defff',2)
-      const direction=shotGuide?{x:shotGuide.dx,y:shotGuide.dy}:aim
-      if(reach>0)drawAim(ctx,screen(origin),s,aspect,{...(shotGuide?.shape??spec),reach},direction,origin)
+      const direction=shotGuide?{x:shotGuide.dx,y:shotGuide.dy}:judgment?.dir??aim
+      if(reach>0)drawAim(ctx,screen(origin),s,aspect,{...(shotGuide?.shape??judgment?.spec??spec),reach},direction,origin)
     }
     if(ending==null&&marker)enemyHud?.drawLink(hud,hudPoint,marker.target,hidden,w,h,s)
     const sling=!split&&player.hero.id===153?slingPreview(game,flashPoint,e=>hidden.has(e)):undefined
@@ -4513,7 +4513,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const ice=iceAim&&[...iceAim.contacts,...iceAim.wave.values(),
       ...iceAim.dodges.map(target=>({target,label:'Takeoff dodge',color:'#b5d9ec'}))]
     if(pierce)for(const {target,p,inside} of pierce.trails)markStride(target,p,inside)
-    const dodges=shotGuide?.dodge?[shotGuide.dodge]:clock?.dodges??blastAim?.dodges
+    const dodges=shotGuide?.dodge?[shotGuide.dodge]:judgment?.dodges??clock?.dodges??blastAim?.dodges
     if(fanLabels?.length||pierce||ice?.length||clock?.center||blastAim?.contacts.size||dodges?.length||blastAim?.shieldLabel||sweepAim?.contacts.size||tempest||whirl||magma?.contacts.length||tremor?.contacts.length||advance?.target){
       const taken=occupied.concat(barControls),labels=fanLabels??[]
       const reserve=(x,y)=>taken.push({left:x-s*.6,right:x+s*.6,top:y-1.8*s,bottom:y+s*.3})
@@ -4663,7 +4663,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(shotGuide?.interrupted)globalHint=shotGuide.interrupted.target.hero.name+' interrupts launch'
     return {healing,healingAim,smiteAim,smiteIdle,timing,finish,pursuit,flashGuide:flashPoint&&landingPlan,
       tremorHint:tremor?.description,tremorFlash:flashPoint?tremor?.description:undefined,
-      blastButton:fanHint?0:slingHint?1:globalHint?(shotGuide.rocket?1:2):clock?(clock.ultimate?2:0):iceAim?.slot??mechAim?.plan.slot??spinAim?.plan.slot??blastAim?.plan.slot,blastHint:fanHint?.description??slingHint??globalHint??clock?.description??iceAim?.description??blastAim?.description,magmaHint:magma?.description,whirlHint:whirl?.description??(!flashPoint?rotations?.description:undefined),
+      blastButton:fanHint?0:slingHint||blast?1:globalHint?(shotGuide.rocket?1:2):clock?(clock.ultimate?2:0):iceAim?.slot??mechAim?.plan.slot??spinAim?.plan.slot??blastAim?.plan.slot,blastHint:fanHint?.description??slingHint??blast?.description??globalHint??clock?.description??iceAim?.description??blastAim?.description,magmaHint:magma?.description,whirlHint:whirl?.description??(!flashPoint?rotations?.description:undefined),
       whirlFlash:flashPoint?rotations?.description:undefined,
       brandHint:brand?.description??returning,strikeGuide:strikeTimer??strikeGuide,moonHint:moon?.description,starHint:starAim?.description,dashHint:moon||starAim?undefined:sweepAim?.description??tempest?.description??advance?.description,
       leapHint:leapHit?.hint,

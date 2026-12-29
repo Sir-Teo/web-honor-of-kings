@@ -1815,7 +1815,7 @@ export class Match{
     const star=u===human&&id===538&&i===2&&!u.star
     const cloud=u===human&&id===538&&i===1
     const thunder=u===human&&id===537&&!i
-    const origin=thunder&&(!aim||portrait)?thunderOrigin(this,u,previewWait(this,i)):
+    const origin=u===human&&id===537&&i<2&&(!aim||portrait)?thunderOrigin(this,u,previewWait(this,i)):
       u===human&&id===153&&i>0&&(!aim||portrait)?gaoOrigin(this,u,i,previewWait(this,i)):
       (moon||cloud||star)&&!aim&&!portrait?yingOrigin(this,u,i,previewWait(this,i)):
       u===human&&groundCast(id,i)?blastOrigin(this,i):castOrigin(u,i,t)??u
@@ -1907,7 +1907,7 @@ export class Match{
       (this.settings.leadAim||!lockedAim&&this.settings.groupAim)){
       aim=tapVolley(this,u,target,aim||dir(origin,target),{queued,locked:lockedAim})
     }else if(id===537&&i===1&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&this.settings.leadAim){
-      aim=tapJudgment(this,u,target,aim||dir(origin,target))
+      aim=tapJudgment(this,u,target,aim||dir(origin,target),origin)
     }else if(globalSkill(u,i)&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&this.settings.leadAim){
       aim=tapGlobal(this,u,target,aim||dir(u,target),lockedAim)
     }else if((id===142||id===106&&!i)&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&

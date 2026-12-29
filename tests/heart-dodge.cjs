@@ -7,7 +7,7 @@ async function run(){
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
     const sizes=webgl?[[740,320]]:[[320,568],[740,320],[1280,720]]
-    for(const [width,height,mode] of [[740,320,'lapse'],[740,320,'arrow'],[740,320,'afterglow'],[740,320,'ice'],[740,320,'fan'],[740,320,'storm'],...sizes]){
+    for(const [width,height,mode] of [[740,320,'judgment'],[740,320,'lapse'],[740,320,'arrow'],[740,320,'afterglow'],[740,320,'ice'],[740,320,'fan'],[740,320,'storm'],...sizes]){
       const touch=width<1000
       const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
       p.setDefaultTimeout(webgl?45000:15000)
@@ -17,7 +17,7 @@ async function run(){
       await p.addInitScript(leadAim=>localStorage.setItem('hok.preferences',JSON.stringify({holdSkillInfo:false,autoAttack:false,leadAim})),mode==='ice'||mode==='lapse')
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#solo')
-      await press('.roster button:has-text("'+(mode==='lapse'?'Sun Bin':mode==='arrow'||mode==='afterglow'?'Hou Yi':mode==='ice'?'Wang Zhaojun':mode?'Xiao Qiao':'Daji')+'")')
+      await press('.roster button:has-text("'+(mode==='judgment'?'Devara':mode==='lapse'?'Sun Bin':mode==='arrow'||mode==='afterglow'?'Hou Yi':mode==='ice'?'Wang Zhaojun':mode?'Xiao Qiao':'Daji')+'")')
       await press('#practice')
       await press('.opponents [value="123"]')
       await p.evaluate(async mode=>{
@@ -37,12 +37,48 @@ async function run(){
           Object.assign(u,{x:46,y:50})
           Object.assign(v,{x:mode==='arrow'?58:mode==='lapse'?54:51,y:50,hp:10000,max:10000,revealed:10})
           window.step=n=>{while(n-->0)tick.call(g,1/30);labels.clear()}
-          window.leap=g.cast(v,2,{x:1,y:0,distance:5})
+          window.leap=g.cast(v,2,{x:1,y:0,distance:mode==='judgment'?2:5})
         }
       },mode)
       await press('.practicePicker .gold')
       await p.waitForFunction(()=>window.leap)
       assert.equal(await p.locator('canvas[data-layer="ground"]').count(),Number(webgl))
+      if(mode==='judgment'){
+        const button=p.locator('.spell.s1')
+        const hold=await skillGesture(p,button,true)
+        const capture=state=>process.env.CAPTURE&&p.screenshot({path:'.work/judgment-leap-'+(webgl?'3d-':'')+state+'-'+width+'.png'})
+        await p.evaluate(()=>step(9))
+        await hold.down()
+        await hold.move(55)
+        for(const [state,delay] of [['slowed','0.3'],['clear','0.5']]){
+          if(state==='clear')await p.evaluate(()=>step(5))
+          const hint='Blast in '+delay+'s · Lu Bu dodges'
+          await p.waitForFunction(s=>labels.has('Takeoff dodge')&&document.querySelector('.spell.s1').dataset.blastHint===s,hint)
+          assert.ok((await button.getAttribute('aria-description')).includes(hint))
+          assert.ok((await p.innerText('#status span')).includes(hint))
+          await capture(state)
+        }
+        await p.evaluate(()=>step(16))
+        await p.waitForFunction(()=>document.querySelector('#status span').innerText.includes('Landing'))
+        const caption=await p.innerText('#status span')
+        assert.match(caption,/Hit in 0\.5s · \d+ HP · 0\.35s stun · Landing/)
+        assert.ok((await button.getAttribute('aria-description')).includes('Lu Bu · '+caption))
+        assert.ok(!await p.evaluate(()=>labels.has('Takeoff dodge')))
+        await capture('land')
+        await hold.up()
+        await p.waitForFunction(()=>!document.querySelector('.spell.s1').dataset.blastHint)
+        assert.deepEqual(await p.evaluate(()=>{
+          const v=g.heroes[1]
+          step(14)
+          const hp=v.hp
+          step(1)
+          return [hp,Math.ceil(v.hp),Math.round((v.stun-g.time)*1000)]
+        }),[10000,Number(caption.match(/(\d+) HP/)[1]),350])
+        assert.deepEqual(errors,[])
+        console.log(width,height,webgl?'WebGL':'Canvas','Judgment orb slowdown, takeoff dodge and landing stun')
+        await p.close()
+        continue
+      }
       if(mode==='lapse'){
         const button=p.locator('.spell.s2')
         const hold=await skillGesture(p,button,true)

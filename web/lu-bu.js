@@ -154,6 +154,34 @@ export const soulConversion=u=>{
   return {cost,heal:cost*.5}
 }
 
+// The first scan records who is inside. Later scans trigger on
+// crossings in either direction, once per opponent for this arena.
+function rimCrossing(t,first,until,center,e,position,end,inside){
+  for(let scan=first;scan<=end+1e-8;scan+=edgeInterval){
+    const at=impactTime(t,scan-t)
+    if(at>=until-1e-8)return
+    if(e.untargetableUntil>at){inside=false;continue}
+    const p=position?position(at):e
+    const d=Math.hypot(p.x-center.x,p.y-center.y)
+    const within=d<=arenaRadius+1e-8
+    if(inside==null?within&&d>=arenaRadius-1e-8:within!==inside)return at
+    if(!position)return
+    inside=within
+  }
+}
+
+// A committed dash can heal Lu Bu between its own hit and a queued
+// projectile. Read the active scan history without consuming a crossing.
+export function rimRecovery(g,owner,e,position,end){
+  const jump=owner.halberd,arena=owner.arena
+  if(!jump&&!arena)return
+  const first=jump&&jump.start+landing
+  const at=jump?rimCrossing(g.time,first,first+arenaDuration,jump.to,e,position,end):
+    arena.rimAt?.(e,position,end)
+  if(at==null||e.invulnerable>at||e.shroud>at)return
+  return {at,u:owner,rimHeal:sweepHealing(owner,(jump??arena).rank,true)}
+}
+
 export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,color}){
   const t=g.time,rank=u.ranks[i]-1
   const slow=(e,duration,rate)=>{
@@ -220,7 +248,7 @@ export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,colo
   g.warn(u,center,arenaRadius,landing,'landing').strike={u,life:u.life,slot:i,power:()=>0,stun:true}
   u.halberdStart=t
   const defense=ringDefense(rank)
-  u.halberd={start:t,from:start,to:center,defense,land(){
+  u.halberd={start:t,from:start,to:center,defense,rank,land(){
     // Only the launch and ring bind to _TargetPos. Flash or a step
     // during Spell3_2 moves the subsequent attack with its caster.
     for(const e of area(center,arenaRadius+1e-8)){
@@ -242,18 +270,9 @@ export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,colo
     const until=next+arenaDuration,rimDamage=150+75*rank+.75*bonus,rimSlow=.3+.15*rank
     function rimAt(e,position,end=next){
       if(!inside||crossed.has(e))return
-      let wasInside=inside.has(e)
-      for(let scan=next;scan<=end+1e-8;scan+=edgeInterval){
-        const at=impactTime(g.time,scan-g.time)
-        if(at>=until-1e-8)return
-        if(e.untargetableUntil>at){wasInside=false;continue}
-        const p=position?position(at):e
-        const within=Math.hypot(p.x-center.x,p.y-center.y)<=arenaRadius+1e-8
-        if(within!==wasInside)return at
-        if(!position)return
-      }
+      return rimCrossing(g.time,next,until,center,e,position,end,inside.has(e))
     }
-    u.arena={center,until,defense,rimAt,rimDamage,rimSlow,check(){
+    u.arena={center,until,defense,rank,rimAt,rimDamage,rimSlow,check(){
       if(g.time+1e-8<next)return
       next+=edgeInterval
       // Compare consecutive field samples. A dash can cross the rim

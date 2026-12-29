@@ -1,7 +1,10 @@
 import {devaraActions} from './assets/devara-actions.js'
 import {thunderHands,judgmentOrigins} from './assets/shot-origins.js'
 import {dashDuration,dashTravel,thunderPoint,echoRise,echoRadius} from './devara-motion.js'
-import {judgmentPlan} from './judgment-aim.js'
+import {judgmentPlan,tapJudgment} from './judgment-aim.js'
+import {lineRelease} from './line-release.js'
+import {previewWait} from './skill-buffer.js'
+import {thunderOrigin} from './dash.js'
 import {judgmentStep,judgmentRelease,judgmentRadius,judgmentRecovery} from './judgment.js'
 export {judgmentSpeed,judgmentDelay,judgmentStep,judgmentRadius} from './judgment.js'
 import {finishDraw} from './movement.js'
@@ -14,7 +17,7 @@ import {thunderClips} from './heroes.js'
 import {shape} from './aim.js'
 import {dist,restore,shieldTotal} from './kits.js'
 import {open,travel} from './nav.js'
-import {destination} from './lu-bu.js'
+import {destination,halberdPoint} from './lu-bu.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {projectileStride,strideSamples} from './stride.js'
 import {boltCount,boltDelay,boltPower,boltShield,landingPower,echoLanding,nextBolt} from './millennium-echo.js'
@@ -309,7 +312,8 @@ export function thunderContact(g,u,v,points){
   const track=!points&&g.settings.leadAim&&projectileStride(g,u,v)
   const path=points||(track&&[null,...strideSamples(v,track,frames)])
   for(const {at,n,point,lo,hi,width} of frames){
-    if(!(v.untargetableUntil>at)&&inSweep(path?.[n]??v,d.start,d.dir,lo,hi,width))
+    const target=v.halberd?halberdPoint(v,at):path?.[n]??v
+    if(target&&!(v.untargetableUntil>at)&&inSweep(target,d.start,d.dir,lo,hi,width))
       return {at,u,power:d.power,spell:true,magic:true,attackPoint:point}
   }
 }
@@ -336,12 +340,18 @@ export function advanceThunder(g,u){
 
 export function judgmentPreview(g,hidden){
   const {player:u,input}=g
-  const {preview:v,shape:spec}=input
-  if(!v||u.hero.id!==537||spec!==shape(u.hero,1)||!u.hp||input.cancel||input.castError)return
-  const length=Math.hypot(v.x,v.y)
-  if(!length)return
-  const dir={x:v.x/length,y:v.y/length}
-  return judgmentPlan(g,u,dir,hidden)
+  if(u.hero.id!==537||!u.hp||input.cancel||input.castError)return
+  const spec=shape(u.hero,1),held=input.preview
+  if(held?input.shape!==spec||!held.x&&!held.y:input.bufferedSkill?.i!==1)return
+  const origin=thunderOrigin(g,u,previewWait(g,1))
+  const release=lineRelease(g,hidden,1,spec,origin)
+  if(!release)return
+  const {target,portrait}=release
+  const dir=g.settings.leadAim&&target?.hero&&!portrait?
+    tapJudgment(g,u,target,release.dir,origin):release.dir
+  const plan=judgmentPlan(g,u,dir,hidden,origin)
+  if(!held||target)Object.assign(plan,{dir,spec})
+  return plan
 }
 
 export function judgmentPush(u,e,heading){

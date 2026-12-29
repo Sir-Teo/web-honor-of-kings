@@ -1,5 +1,6 @@
 // AGE action times are milliseconds. Keep them in the same clock for
 // live collision, the aim guide and interpolated field frames.
+import {halberdPoint} from './lu-bu.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {devaraActions} from './assets/devara-actions.js'
 const {judgment:j}=devaraActions
@@ -36,6 +37,7 @@ function firstContact(g,u,origin,v,from,to,hidden,paths,index){
       const e=paths?body.e:body
       if(e.kind==='tower'||e.kind==='base'||hidden?.has(e))continue
       const p=paths&&body.points?body.points[index]:e
+      if(!p)continue
       const x=p.x-origin.x,y=p.y-origin.y
       const axis=x*v.x+y*v.y,side=x*v.y-y*v.x
       if(Math.abs(side)>w.r)continue
@@ -87,27 +89,42 @@ export function judgmentStep(g,p,elapsed,hidden){
   p.y=p.origin.y+p.v.y*distance
 }
 
+// A hero in flight is absent from enemies(), but can still land in
+// the orb's path. Only sample a visible leap, never a hidden destination.
+export function judgmentLeaps(g,u,origin,hidden){
+  const near=p=>Math.hypot(p.x-origin.x,p.y-origin.y)<=judgmentReach+judgmentRadius+1e-8
+  return g.heroes.filter(e=>e.halberd&&e.team!==u.team&&e.hp&&!hidden(e)&&(near(e)||near(e.halberd.to)))
+}
+
 // Before interception a dodge can change both the blast point and its
 // deadline. Keep visible blockers in place and sweep each remaining
 // flight step against the defender's position before that tick's walk.
 export function judgmentImpact(g,p,h,position){
   if(p.drawing||p.sourceLife!==p.u.life)return
+  const point=at=>h.halberd?halberdPoint(h,at):position?position(at):h
   let shot=p
   if(!p.center){
     shot={...p}
+    const hidden=e=>e===h||g.concealed(e,h.team)
     const bodies=g.enemies(p.u,judgmentReach+judgmentRadius+1e-8,p.origin)
-      .filter(e=>e!==h&&!g.concealed(e,h.team))
+      .filter(e=>!e.halberd&&!hidden(e))
+    const fixed=bodies.length,leaps=judgmentLeaps(g,p.u,p.origin,hidden)
     const scene={enemies:()=>bodies}
     for(let i=1;!shot.center&&i<=Math.ceil(judgmentFlight*tickRate);i++){
       const at=advanceTime(g.time,i/tickRate)
-      const present=!(h.untargetableUntil>at)
-      if(present)bodies.push(position?position(at):h)
+      bodies.length=fixed
+      for(const e of leaps){
+        const p=halberdPoint(e,at)
+        if(p)bodies.push(p)
+      }
+      const defender=point(at)
+      if(defender&&!(h.untargetableUntil>at))bodies.push(defender)
       judgmentStep(scene,shot,1/tickRate)
-      if(present)bodies.pop()
     }
   }
   const at=impactTime(g.time,shot.detonate-g.time)
-  const target=position?position(at):h
+  const target=point(at)
+  if(!target||h.untargetableUntil>at)return
   const x=target.x-shot.center.x,y=target.y-shot.center.y
   if(x*x+y*y<=judgmentRadius**2)return at
 }

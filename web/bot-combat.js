@@ -69,6 +69,7 @@ import {assistStrike} from './gao-assist.js'
 import {assistRam} from './ram-assist.js'
 import {ramDistance,ramDepth} from './lian-po-timing.js'
 import {judgmentPush} from './devara.js'
+import {judgmentPlan} from './judgment-aim.js'
 import {judgmentRadius,judgmentBlastTime} from './judgment.js'
 import {firstCamp,pursuitMargin,wouldReset} from './jungle.js'
 
@@ -536,16 +537,18 @@ export function combatAim(g,u,v,i,d){
   const lead=leadAim(g,u,v,i,d)
   const aim=lead||{x:(v.x-u.x)/(d||1),y:(v.y-u.y)/(d||1),distance:d}
   const spec=u.hero.id===538&&i===2?ultimateShape(u,g.time):shape(u.hero,i)
-  if(v.halberd&&(globalSkill(u,i)||id===118&&i!==1)){
+  if(v.halberd&&(globalSkill(u,i)||id===118&&i!==1||id===537&&i===1)){
     // A second hero behind the leap can still be hit. Only redirect
     // to the landing if the new line will catch the intended hero.
-    const plan=id!==118&&globalMotion(g,u,id===112,e=>g.concealed(e,u.team))
+    const hidden={has:e=>g.concealed(e,u.team)}
+    const plan=globalSkill(u,i)&&globalMotion(g,u,id===112,hidden.has)
     function check(dir,turn=false){
       if(plan){
         const {x,y}=dir
         const hit=globalSweep(plan,u,x,y,flightRange(u,x,y,spec.reach))
         return turn?hit?.target===v:!!hit
       }
+      if(id===537)return judgmentPlan(g,u,dir,hidden).victims.some(e=>e.hero&&(!turn||e===v))
       return timeLanding(g,u,dir,spec).victims.some(h=>!turn||h.target===v)
     }
     if(check(aim))return aim

@@ -470,6 +470,12 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer,fluxAt}=
     }
     if(heal&&hp>0)hp=heal(hp,at,defender)
     if(blood&&hp>0)hp=convert(hp,at)
+    // A guaranteed recovery between two contacts uses its own tick,
+    // without consuming a spell guard or counting as another strike.
+    if(hit.rimHeal){
+      hp=Math.min(maximum,hp+hit.rimHeal*recoveryRate(defender,at,hp))
+      continue
+    }
     // A defense alert still needs HP at an immune arrival. Advance
     // heals up to that tick without spending a shield or breaking Recall.
     if(hit.prevented){
