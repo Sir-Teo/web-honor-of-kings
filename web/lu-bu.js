@@ -47,6 +47,13 @@ export function leapPose(age){
   return (42+(actorFrames[123].spell3_1-42)*(age-landing)/(leapDuration-landing))/30
 }
 
+// A committed leap breaks tracking before hits on the takeoff tick.
+// Once airborne, use the actual untargetable window until landing.
+export function takeoffTick(u,t){
+  if(!u.halberd||u.untargetableUntil>t)return Infinity
+  return impactTime(t,u.halberd.start+lift-t)
+}
+
 // Run before resolving any unit's hits. A windup can still be punished.
 // Use the same tolerance as land() so a hit on the landing tick can connect.
 export function liftHalberd(u,t){

@@ -1,3 +1,4 @@
+import {takeoffTick} from './lu-bu.js'
 import {steeringPath} from './ground-steering.js'
 import {combatSpeed,defenseMotion} from './homing-arrival.js'
 import {inSight} from './vision.js'
@@ -21,6 +22,8 @@ function defenseFightAt(g){
 // tick includes the walk on the firing tick itself.
 function acquisitionPath(g,fightAt){
   const u=g.player
+  // During flight, the first targetable position is the fixed landing.
+  if(u.halberd&&u.untargetableUntil>g.time)return ()=>u.halberd.to
   const walk=u.nimbus?steeringPath(g,u):defenseMotion(g,u,Number.isFinite(fightAt)?fightAt:undefined)
   if(walk)return at=>walk(advanceTime(at,1/tickRate))
   return false
@@ -47,6 +50,7 @@ function nextThreat(g,d,path,outside){
   const u=g.player,t=g.time
   const due=nextDefenseFire(d,t)
   if(d.stun>t+1||!Number.isFinite(due)||u.recall&&u.recall<=due)return
+  if(u.halberd&&due>=takeoffTick(u,t))return
   const focus=d.focus
   if(focus===u){
     if(!targetable(u,due)||leavingDefenseRange(g,d,due,path))return
@@ -85,7 +89,7 @@ function nextThreat(g,d,path,outside){
     if(next===u){
       const leaving=march&&defenseTarget(d,g.units,t)?.kind==='minion'
       let route
-      if(path&&(outside||u.nimbus)){
+      if(path&&(outside||u.nimbus||u.halberd)){
         const {x,y}=positions.get(u)
         route={x,y}
       }
@@ -143,7 +147,7 @@ export function towerDanger(g,landing,leap,fightAt=defenseFightAt(g)){
     const gap=dist(d,u)-d.range
     // Ordinary walking tops out at eight map units in the one-second
     // lookahead. The fixed Nimbus flight can cover a greater distance.
-    if(gap>0&&(!course||!u.nimbus&&gap>8||!inSight(g,d,u.team,u)))continue
+    if(gap>0&&(!course||!u.nimbus&&!u.halberd&&gap>8||!inSight(g,d,u.team,u)))continue
     const next=nextThreat(g,d,course,gap>0)
     if(next&&(!threat||next.at<threat.at))threat=next
   }

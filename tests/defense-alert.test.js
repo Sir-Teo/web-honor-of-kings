@@ -6,6 +6,7 @@ import {defenseFlight} from '../web/structures.js'
 import {towerDanger} from '../web/tower-danger.js'
 import {rideNimbus} from '../web/wukong.js'
 import {battlefieldActions} from '../web/assets/battlefield-actions.js'
+import {luBuActions} from '../web/assets/lu-bu-actions.js'
 import {incomingHits} from '../web/team-aid.js'
 import {defenseAlert,fireSlot} from '../web/defense-alert.js'
 import {fountains} from '../web/assets/terrain/fountain.js'
@@ -526,4 +527,86 @@ test('an immune arrival shows a queued heal without interrupting the following p
   step(19)
   assert.equal(u.hp,followUps[0].impact.remaining)
   assert.equal(u.recoverUntil,0)
+})
+
+test('Lu Bu loses defense shots on the APK takeoff tick, even on an exact tie',()=>{
+  for(const delay of [0,2,3,4]){
+    const {g,u,step,d}=scene(heroes.find(h=>h.id===123))
+    Object.assign(u,{ranks:[1,1,1],hp:300})
+    step(delay)
+    const arrival=defenseAlert(g).at
+    assert.equal(defenseAlert(g).impact.label,'Lethal')
+    assert.ok(g.cast(u,2,{x:-1,y:0,distance:6}))
+    const lift=g.time+luBuActions.leap.windup/1000
+    const bolt=g.shots[0],hit=delay===4
+    const forecast=defenseAlert(g)
+    assert.equal(forecast.dodged,hit?undefined:1)
+    assert.equal(forecast.impact?.label,hit?'Lethal':undefined)
+    assert.equal(defenseAlert(g,false).label,'Tower shot incoming')
+    assert.equal(!!incomingHits(g,u)?.some(h=>h.source===bolt),hit)
+    assert.equal(towerDanger(g),undefined)
+    assert.equal(d.focus,u)
+    assert.ok(Math.abs(forecast.at-(hit?arrival:lift))<1e-8)
+    if(delay===3)assert.equal(forecast.at,arrival)
+    while(g.time<forecast.at){
+      assert.equal(defenseAlert(g).at,forecast.at)
+      assert.ok(!bolt.done&&u.hp===300)
+      step()
+    }
+    assert.ok(bolt.done)
+    assert.equal(u.hp,hit?0:300)
+    assert.equal(defenseAlert(g),undefined)
+    assert.equal(d.focus,null)
+  }
+})
+
+test('only surviving the earlier volley earns the takeoff dodge, including a bolt due after landing',()=>{
+  for(const survives of [false,true]){
+    const {g,u,step}=scene(heroes.find(h=>h.id===123))
+    Object.assign(u,{ranks:[1,1,1],hp:100,shield:survives?200:0,shieldUntil:g.time+.5})
+    const crystal={u:g.bases[1],v:u,life:u.life,x:u.x+2,y:u.y,speed:30,damage:150}
+    g.shots.push(crystal,{...crystal,speed:1})
+    assert.ok(g.cast(u,2,{x:-1,y:0,distance:6}))
+    const alert=defenseAlert(g)
+    assert.equal(alert.label,'Crystal shot incoming')
+    assert.equal(alert.impact.label,survives?'Shielded':'Lethal')
+    assert.equal(alert.takeoff?.dodged,survives?2:undefined)
+    assert.ok(!alert.critical)
+    assert.deepEqual(incomingHits(g,u).map(hit=>hit.source),[crystal])
+    step(2)
+    assert.equal(u.hp,alert.impact.remaining)
+    if(survives){
+      assert.deepEqual(defenseAlert(g),alert.takeoff)
+      step(16)
+      assert.equal(g.shots.length,0)
+      assert.equal(u.hp,100)
+    }
+  }
+})
+
+test('a landing starts a fresh tower chain at the destination unless a minion takes the lock first',()=>{
+  for(const mode of ['inside','outside','covered']){
+    const {g,u,d,step}=scene(heroes.find(h=>h.id===123))
+    u.ranks=[1,1,1]
+    assert.ok(g.cast(u,2,{x:mode==='outside'?-1:1,y:0,distance:4}))
+    const land=g.time+luBuActions.leap.landing/1000
+    step(18)
+    assert.equal(d.focus,null)
+    assert.equal(d.chain,0)
+    if(mode==='covered')g.add(0,'minion',{x:d.x-2,y:d.y},10000,20,10)
+    const risk=towerDanger(g)
+    if(mode==='inside'){
+      assert.ok(risk.d===d)
+      assert.deepEqual(risk.route,u.halberd.to)
+      assert.equal(risk.at,land)
+      assert.ok(!risk.locked)
+    }else assert.equal(risk,undefined)
+    step(26)
+    assert.ok(d.focus!==u)
+    step()
+    assert.equal(g.time,land)
+    assert.equal(d.focus===u,mode==='inside')
+    assert.equal(d.chain,mode==='inside'?1:0)
+    if(mode==='inside')assert.equal(d.attackAt,risk.at)
+  }
 })

@@ -12,7 +12,7 @@ import {keyEditor} from './key-editor.js'
 import {defense,flatPierce,percentPierce} from './mitigation.js'
 import {protectionPercent,towerPenalty,defenseWarning,nextShotLabel,nextShotPower,nextDefenseFire} from './structures.js'
 import {defenseAlert} from './defense-alert.js'
-import {arenaDefense,leapPhase,soulActive,soulConversion} from './lu-bu.js'
+import {arenaDefense,leapPhase,soulActive,soulConversion,takeoffTick} from './lu-bu.js'
 import {basePower,criticalRate,criticalMultiplier} from './strikes.js'
 import {matchKeys,castMode,castOverride} from './match-keys.js'
 import {shieldStatus} from './zhaojun.js'
@@ -119,7 +119,7 @@ function stats(g){
   if(general)list.push(['General shield',Math.ceil(general)])
   if(veil)list.push(['Magic-only shield',Math.ceil(veil)])
   const flight=defenseAlert(g)
-  if(flight){
+  if(flight&&!flight.dodged){
     list.push(['In flight',flight.label])
     if(flight.at!=null)list.push(['First arrival',flight.name+' · ~'+impactCountdown(flight.at,g.time)])
     if(flight.impact){
@@ -132,8 +132,15 @@ function stats(g){
       }
     }
   }
+  const dodge=flight?.dodged?flight:flight?.takeoff
+  if(dodge)list.push(['Takeoff in '+impactCountdown(dodge.at,g.time),'Dodges '+dodge.dodged+(dodge.dodged===1?' shot':' shots')])
   for(const d of g.defenses)if(d.focus===p&&defenseWarning(d,p,g.time)==='locked'){
-    list.push([d.kind==='base'?'Crystal targeting you':'Tower targeting you',nextShotLabel(d)+' · '+impactCountdown(nextDefenseFire(d,g.time),g.time)])
+    const due=nextDefenseFire(d,g.time),name=d.kind==='base'?'Crystal targeting you':'Tower targeting you'
+    if(p.halberd&&due>=takeoffTick(p,g.time)){
+      list.push([name,'Lock breaks on takeoff'])
+      continue
+    }
+    list.push([name,nextShotLabel(d)+' · '+impactCountdown(due,g.time)])
     list.push(['Before reductions',nextShotPower(d,g.time)])
   }
   if(p.bomb?.until>g.time)list.push(['Time Bomb',Math.round(p.bomb.damage)+' before defenses in '+impactCountdown(p.bomb.until,g.time)])

@@ -172,10 +172,10 @@ import {groundPass} from './ground-pass.js'
 import {battleCamera} from './assets/terrain/camera.js'
 import {splitFan,vortexBlade} from './fan.js'
 import {splitArrow} from './archer.js'
-import {repairRate,nextShotLabel,defenseLight,defenseWarning} from './structures.js'
+import {repairRate,nextDefenseFire,nextShotLabel,defenseLight,defenseWarning} from './structures.js'
 import {lightBody,shadowStage} from './lighting.js'
 import {bindHurt,updateHurt} from './hurt.js'
-import {landing,arenaRadius,souleaterBox} from './lu-bu.js'
+import {landing,arenaRadius,souleaterBox,takeoffTick} from './lu-bu.js'
 import {actorMarker,structureRadius} from './actor-marker.js'
 import {mobileResolution} from './mobile-resolution.js'
 import {liveWaveSkins,formation,laneClips,laneAction,laneStride,laneAttackFraction} from './waves.js'
@@ -1431,7 +1431,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const {move,attack,flick}=game.input
     const aiming=!!game.input.preview||player.hero.id===105&&[0,2].includes(game.input.bufferedSkill?.i)
     if(!game.practice&&!game.replay&&defenseCache.t===t&&defenseCache.px===player.x&&defenseCache.py===player.y&&
-       defenseCache.hp===player.hp&&defenseCache.shroud===player.shroud&&defenseCache.immune===player.immune&&
+       defenseCache.halberd===player.halberd&&defenseCache.hp===player.hp&&defenseCache.shroud===player.shroud&&defenseCache.immune===player.immune&&
        defenseCache.invulnerable===player.invulnerable&&defenseCache.fx===fx&&defenseCache.fy===fy&&defenseCache.warn===warn){
       // Dash paths, leap targets and cancel gestures can all change
       // between ticks. Refresh their warning and clear it on release.
@@ -1454,6 +1454,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       return defenseCache
     }
     defenseCache.mx=move.x;defenseCache.my=move.y;defenseCache.attack=attack;defenseCache.flick=flick
+    defenseCache.halberd=player.halberd
     defenseCache.shroud=player.shroud;defenseCache.immune=player.immune;defenseCache.invulnerable=player.invulnerable
     defenseCache.t=t;defenseCache.px=player.x;defenseCache.py=player.y;defenseCache.hp=player.hp
     defenseCache.fx=fx;defenseCache.fy=fy;defenseCache.warn=warn
@@ -1506,7 +1507,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       ctx.font='bold '+size+'px HoK';ctx.textAlign='center'
       const icon=urgent?size+6:0
       const volley=urgent?flight:later
-      const timer=volley?.at!=null?'~'+impactCountdown(volley.at,t):''
+      const timer=volley?.at!=null?(volley.dodged?'':'~')+impactCountdown(volley.at,t):''
       const impact=volley?.impact
       const chip=impact?ctx.measureText(impact.label).width+14:0
       const extra=timer?ctx.measureText(timer).width+6+chip:0
@@ -1539,7 +1540,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           const side=icon*pose.scale,pad=(icon-side)/2
           bar(ctx,'Battle_Hatred',x-margin+7+pad+pose.dx,bottom-size-1+pad+pose.dy,side,side)
         }
-        ctx.lineWidth=3;ctx.strokeStyle='#230b10';ctx.fillStyle=urgent||label===spinHint?'#ffdf82':'#ffb399'
+        ctx.lineWidth=3;ctx.strokeStyle='#230b10';ctx.fillStyle=volley?.dodged?'#7cedef':urgent||label===spinHint?'#ffdf82':'#ffb399'
         const center=x+(icon-extra)/2
         ctx.strokeText(label,center,bottom)
         ctx.fillText(label,center,bottom)
@@ -1937,7 +1938,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         ctx.restore()
         continue
       }
-      if(timed&&tower?.d!==d&&leavingDefenseRange(game,d)){
+      if(timed&&player.halberd&&nextDefenseFire(d,t)>=takeoffTick(player,t)){
+        if(!flight?.dodged&&!flight?.takeoff)labels.push('Takeoff breaks '+(d.kind==='base'?'crystal':'tower')+' lock')
+      }else if(timed&&tower?.d!==d&&leavingDefenseRange(game,d)){
         labels.push(d.kind==='base'?'Leaving crystal range':'Leaving tower range')
       }else{
         const label=(d.kind==='base'?'Crystal':'Tower')+' · '+nextShotLabel(d)
@@ -1969,7 +1972,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         const box=drawRemoteFire(hud,px,py,safeField,barControls,occupied,flight,tower,t)
         if(box)occupied.push(box)
       }
-      if(incoming)drawLabel(incoming,true,occupied)
+      if(incoming)drawLabel(incoming,!flight.dodged,occupied,flight)
+      if(flight?.takeoff)drawLabel(flight.takeoff.label,false,occupied,flight.takeoff)
       if(flight?.critical)drawLabel('Then '+flight.critical.name,false,occupied,flight.critical)
       for(const label of labels)drawLabel(label,false,occupied)
       if(risk){

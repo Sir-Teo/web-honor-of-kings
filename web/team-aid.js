@@ -1,3 +1,4 @@
+import {takeoffTick,landing} from './lu-bu.js'
 import {strafeThreats} from './strafe-danger.js'
 import {arrowThreats} from './piercing-danger.js'
 import {combatSpeed,defenseMotion,homingArrival,retimeVolley} from './homing-arrival.js'
@@ -47,7 +48,9 @@ import {rocketBonus,slowOrdnance} from './luban.js'
 export function incomingHits(g,h,includeWave=false,flightOnly=false){
   const t=g.time
   let hits,walk,volley
-  const eligible=at=>at<=t+horizon+1e-8&&!(h.untargetableUntil>at)&&!(h.invulnerable>at)
+  const takeoff=takeoffTick(h,t),land=h.halberd&&h.halberd.start+landing
+  const eligible=at=>at<=t+horizon+1e-8&&!(h.untargetableUntil>at)&&!(h.invulnerable>at)&&
+    (at<takeoff||at+1e-8>=land)
   function add(hit){
     if(eligible(hit.at))
       (hits??=[]).push(hit)
@@ -93,6 +96,8 @@ export function incomingHits(g,h,includeWave=false,flightOnly=false){
     const tracked=structure||u.kind==='fountain'||s.yuBolt
     if(tracked)walk??=defenseMotion(g,h)
     const at=homingArrival(s,t,s.v,s.flyAt,tracked&&walk)
+    // A tracking bolt lost on takeoff cannot reconnect on landing.
+    if(s.v.halberd&&at>=takeoffTick(s.v,t))continue
     // The first unblocked impact can slow a sprinting target before
     // a later bolt lands. Keep the original order and defer expiry and
     // horizon checks until we know that first tick.

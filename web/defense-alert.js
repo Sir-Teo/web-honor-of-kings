@@ -1,4 +1,5 @@
 import {impactCountdown,impactTime} from './match-clock.js'
+import {takeoffTick} from './lu-bu.js'
 import {recallTick} from './wukong.js'
 import {defenseFlight,defenseName} from './structures.js'
 import {projectIncoming} from './team-aid.js'
@@ -13,6 +14,18 @@ export function defenseAlert(g,timed=true){
   const flight=defenseFlight(g.shots,u,timed?t:null,arrivals,g)
   if(!arrivals?.length)return flight
   arrivals.sort((a,b)=>a.at-b.at)
+  // A defense bolt disappears as soon as Lu Bu leaves the ground.
+  // Only the earlier shots can spend shields or stop the leap.
+  const takeoff=takeoffTick(u,t)
+  const split=u.halberd?arrivals.findIndex(hit=>hit.at>=takeoff):-1
+  let dodge
+  if(split>=0){
+    const n=arrivals.length-split
+    dodge={at:takeoff,label:'Takeoff dodges '+n+(n===1?' shot':' shots'),dodged:n}
+    if(!split)return dodge
+    arrivals.length=split
+    flight.label=split===1?flight.name+' shot incoming':split+' shots incoming'
+  }
   // A hit can interrupt a stationary Recall before a later bolt.
   // Nimbus changes the path itself, so stop at its planned landing.
   const landing=u.nimbus?recallTick(u,t):Infinity
@@ -53,8 +66,9 @@ export function defenseAlert(g,timed=true){
       flight.followUps.push(later)
       if(stop)flight.critical=later
     }
-    if(stop)break
+    if(stop)return flight
   }
+  if(dodge&&hits.length===arrivals.length)flight.takeoff=dodge
   return flight
 }
 
@@ -95,13 +109,14 @@ export function drawRemoteFire(ctx,px,py,safe,controls,occupied,flight,tower,t){
   const {left,top}=box
   const cover=!flight&&tower.cover
   flight=flight?.critical??flight
-  const name=flight?.name||(tower.d.kind==='tower'?'Tower':'Crystal')
-  const detail=flight?name+' shot'+(flight.at!=null?' ~'+impactCountdown(flight.at,t):' incoming'):
+  const name=flight?flight.name:defenseName(tower.d.kind)
+  const detail=flight?.dodged?'Takeoff in '+impactCountdown(flight.at,t):
+    flight?name+' shot'+(flight.at!=null?' ~'+impactCountdown(flight.at,t):' incoming'):
     name+' fires in '+impactCountdown(tower.at,t)
   ctx.save()
   ctx.translate(left,top)
   ctx.fillStyle='#24121df2'
-  ctx.strokeStyle=cover?'#ffb450':'#ff8a69'
+  ctx.strokeStyle=flight?.dodged?'#7cedef':cover?'#ffb450':'#ff8a69'
   if(cover)ctx.setLineDash([7,4])
   ctx.lineWidth=1.5
   ctx.beginPath()
@@ -113,10 +128,10 @@ export function drawRemoteFire(ctx,px,py,safe,controls,occupied,flight,tower,t){
   ctx.fillStyle='#ffbd95'
   // Leave six pixels between the heading and the right-aligned status.
   ctx.fillText('Your hero',32,17,46)
-  if(cover||flight?.impact){
+  if(cover||flight?.impact||flight?.dodged){
     ctx.textAlign='right'
-    ctx.fillStyle=cover?'#ffd18e':flight.impact.lethal?'#ff887e':'#fff'
-    ctx.fillText(cover?'Last minion':flight.impact.label,138,17,54)
+    ctx.fillStyle=cover?'#ffd18e':flight.dodged?'#7cedef':flight.impact.lethal?'#ff887e':'#fff'
+    ctx.fillText(cover?'Last minion':flight.dodged?'Dodge ×'+flight.dodged:flight.impact.label,138,17,54)
     ctx.textAlign='left'
   }
   ctx.fillStyle='#fff'
