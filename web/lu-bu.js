@@ -65,6 +65,16 @@ export function halberdPoint(u,at){
   return halberdLandingPoint(u,at)
 }
 
+// Landing resolves before projectiles release, including on a tie.
+// Test the launcher's position separately since Flash can move it.
+export function halberdInterrupt(g,u,target,release){
+  if(!target.halberd)return
+  const at=impactTime(g.time,target.halberd.start+landing-g.time)
+  if(at>release||u.indomitable>at||u.invulnerable>at||u.untargetableUntil>at||
+     u.shroud>at||u.teleportGuards||g.practice?.guard.has(u))return
+  return {target,at,center:target.halberd.to}
+}
+
 // A forecast moves a private copy. The landing and protection deadlines
 // are the same as in combat, even when the shot is already in flight.
 export function projectHalberd(body,u,t){

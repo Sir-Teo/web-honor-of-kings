@@ -20,6 +20,7 @@ import {piercingAim,piercingSkill} from './piercing-aim.js'
 import {formationStart,formationWarning,volleyCount,volleyWidth,volleySpeed,screensVolley} from './garuda-motion.js'
 import {firePath,cinderPath,fireContact} from './angela-path.js'
 import {flameRelease} from './angela.js'
+import {timeLanding} from './time-aim.js'
 import {timeBomb,timeLapse,rocketContact,rocketWindup,rocketBox,blowfish,sunBox,daggerSpeed} from './projectiles.js'
 import {vaultPath,slamRadius,vaultContactReach} from './wukong.js'
 import {imminent,groundExit,insideWarning,groundProtected,walkStep} from './ground-danger.js'
@@ -535,16 +536,23 @@ export function combatAim(g,u,v,i,d){
   const lead=leadAim(g,u,v,i,d)
   const aim=lead||{x:(v.x-u.x)/(d||1),y:(v.y-u.y)/(d||1),distance:d}
   const spec=u.hero.id===538&&i===2?ultimateShape(u,g.time):shape(u.hero,i)
-  if(v.halberd&&globalSkill(u,i)){
-    // Hold the cooldown if the visible line will be empty after lift.
-    // A second hero behind the leap is still a valid interception.
-    const plan=globalMotion(g,u,id===112,e=>g.concealed(e,u.team))
-    const check=({x,y})=>globalSweep(plan,u,x,y,flightRange(u,x,y,spec.reach))
+  if(v.halberd&&(globalSkill(u,i)||id===118&&i!==1)){
+    // A second hero behind the leap can still be hit. Only redirect
+    // to the landing if the new line will catch the intended hero.
+    const plan=id!==118&&globalMotion(g,u,id===112,e=>g.concealed(e,u.team))
+    function check(dir,turn=false){
+      if(plan){
+        const {x,y}=dir
+        const hit=globalSweep(plan,u,x,y,flightRange(u,x,y,spec.reach))
+        return turn?hit?.target===v:!!hit
+      }
+      return timeLanding(g,u,dir,spec).victims.some(h=>!turn||h.target===v)
+    }
     if(check(aim))return aim
     const p=v.halberd.to,distance=dist(p,u)
     if(!distance||opponentLevel(g,u)==='Easy')return null
     const turn={x:(p.x-u.x)/distance,y:(p.y-u.y)/distance,distance}
-    return check(turn)?.target===v?turn:null
+    return check(turn,true)?turn:null
   }
   if(v.hero&&opponentLevel(g,u)!=='Easy'){
     const dash=dashAssists[u.hero.id]?.[i]

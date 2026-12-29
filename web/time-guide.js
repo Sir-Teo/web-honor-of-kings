@@ -1,7 +1,8 @@
+import {halberdLandingPoint} from './lu-bu.js'
 import {drawInterrupted} from './control.js'
 import {shape} from './aim.js'
 import {timeLanding} from './time-aim.js'
-import {bombHit,bombDamage,fieldDamage} from './sun-bin.js'
+import {bombHit,bombDamage,bombDelay,fieldDamage} from './sun-bin.js'
 import {projectSequence} from './team-aid.js'
 import {curtainReady} from './weapons.js'
 import {sanctuaryReady} from './sanctuary.js'
@@ -15,7 +16,7 @@ function contacts(g,u,plan,pending=false){
   const hit={u,at,spell:true,magic:true,pending}
   return ultimate?[{...hit,power:fieldDamage({rank,magic})}]:[
     {...hit,power:bombHit(rank,magic)},
-    {...hit,power:bombDamage(rank,magic),burst:true,at:impactTime(at,3)}
+    {...hit,power:bombDamage(rank,magic),burst:true,at:impactTime(at,bombDelay)}
   ]
 }
 
@@ -57,6 +58,23 @@ export function timeCaption(hit){
   return label+' · '+outcome
 }
 
+// Keep the field cue short. The skill description also names the
+// carrier and gives the same damage detail as each visible badge.
+function describe(g,plan){
+  if(plan.interrupted)return plan.interrupted.target.hero.name+' interrupts launch'
+  const {at,target,ultimate,dodges,victims}=plan
+  const delay=(at-g.time).toFixed(1)+'s'
+  const carrier=target&&(target.hero?.name??(target.kind==='minion'?'Minion':'Monster'))
+  const parts=[]
+  if(ultimate)parts.push('Field in '+delay)
+  else if(carrier)parts.push('Bomb in '+delay)
+  if(carrier)parts.push(carrier)
+  if(victims.length>1)parts.push(victims.length+' heroes')
+  if(victims.some(h=>halberdLandingPoint(h.target,at)))parts.push('Landing')
+  if(dodges.length)parts.push(dodges[0].hero.name+' dodges')
+  return parts.join(' · ')||'No contact'
+}
+
 // A held second cast has priority over a bomb already in flight. Keep the
 // launch bearing when Flash moves the caster and ignore it after release.
 export function timeGuide(g,flash,hidden){
@@ -80,5 +98,9 @@ export function timeGuide(g,flash,hidden){
     const earlier=shots.filter(b=>b!==shot).map(flight)
     for(const victim of plan.victims)victim.hit=forecast(g,u,victim.target,plan,earlier)
   }
+  plan.hint=describe(g,plan)
+  const details=plan.victims.filter(h=>h.hit).map(({target,hit})=>
+    (target===plan.target?'':target.hero.name+' · ')+timeCaption(hit))
+  plan.description=[plan.hint,...details].join(' · ')
   return plan
 }

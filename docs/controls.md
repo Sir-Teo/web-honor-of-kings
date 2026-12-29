@@ -709,6 +709,8 @@ Hold **R**, drag **Millennium Echo** on touch or steer during the flight. The da
 
 For [Sun Bin](heroes.md#sun-bin), Lead checks whether a hero, soldier or monster will catch the projectile. Time Bomb can aim past a blocker. With Group aim on, Time Lapse looks for a field that hits several heroes while keeping the selected hero inside. If nobody is in the normal search range, either setting lets a tap reach a visible hero with the outer edge of the field. Flash during the throw moves the launch point and preserves the direction.
 
+**Bomb in** names the first visible carrier. **Field in** counts down to the opening pulse of Time Lapse. The circle marks where the field opens, even if the throw reaches its limit without hitting anyone. **Takeoff dodge** means Lu Bu can evade the shot. **Landing** means the bomb or opening pulse can catch him at his destination. Check the skill button’s accessible description for each visible hero’s predicted damage.
+
 For [Xiao Qiao’s Blossoming Fan](heroes.md#xiao-qiao), Lead checks the outward and return passes separately. With Group aim on, a tap tries to keep both hits on your target while catching other heroes. Soldiers crossing the path can reduce later hits. After launch, walk or Flash to change where the fan returns.
 
 For [Angela’s Scorching Barrage](heroes.md#angela), Group aim tries a different focus distance or a small turn when another hero blocks part of the volley. It prioritizes the number of fireballs that reach the selected hero. With Lead on, each fireball stops at the first hero expected to cross its path. The badge shows how many fireballs should land and how much HP the hero could lose. To set the focus yourself, drag toward the point where the five paths should meet.

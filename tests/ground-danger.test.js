@@ -627,3 +627,25 @@ test('one released joystick step updates Prison entry, escape and the last safe 
     assert.equal(u.frozen>g.time,hit)
   }
 })
+
+test('Time Lapse closes through windup, misses in flight and checks the exact landing',()=>{
+  const land=Math.ceil(luBuActions.leap.landing*tickRate/1000)
+  for(const [left,offset,jump,exposed] of [[17,0,3,true],[18,0,3,false],[land-1,0,3,false],
+    [land,6,-3,true],[land,0,6,false]]){
+    const {g,u,a,step}=scene(118,2,123)
+    step(18)
+    const field=g.timeFields[0]
+    step(Math.round((field.until-g.time)*tickRate)-left)
+    Object.assign(u,{x:field.x+offset,y:field.y})
+    assert.ok(g.cast(u,2,{x:Math.sign(jump),y:0,distance:Math.abs(jump)}))
+    step(left-12)
+    const warning=groundWarning(g)
+    assert.equal(incomingHits(g,u)?.find(h=>h.u===a)?.at,exposed?field.until:undefined)
+    if(exposed)assert.equal(warning?.at,field.until)
+    else assert.ok(!warning||warning.route&&dist(warning.route,field)>field.radius)
+    const hp=u.hp
+    step(12)
+    assert.equal(u.hp<hp,exposed)
+    assert.equal(g.timeFields.length,0)
+  }
+})

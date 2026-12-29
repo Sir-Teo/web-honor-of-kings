@@ -1,3 +1,4 @@
+import {arenaRadius,halberdInterrupt,halberdPoint,halberdLandingPoint} from './lu-bu.js'
 import {previewWait} from './skill-buffer.js'
 import {shape} from './aim.js'
 import {dist} from './kits.js'
@@ -43,9 +44,14 @@ function prepare(g,u,ultimate,hidden,shot,origin=u,queued=false){
   const paths=[]
   for(const e of g.units){
     if(!e.hp||e.team===u.team||e.kind==='tower'||e.kind==='base'||e.buff&&e.returning)continue
-    const d=dist(origin,e)
+    const d=e.halberd?Math.min(dist(origin,e),dist(origin,e.halberd.to)):dist(origin,e)
     if(d>range+maxStrideSpeed*horizon||hidden(e))continue
-    const track=g.settings.leadAim&&projectileStride(g,u,e)
+    if(e.halberd&&!flying){
+      const interrupted=halberdInterrupt(g,u,e,steps[0].at)
+      if(interrupted&&dist(origin,interrupted.center)<=arenaRadius+1e-8)
+        return {interrupted,paths:[],ultimate,path,origin}
+    }
+    const track=!e.halberd&&(u!==g.player||g.settings.leadAim)&&projectileStride(g,u,e)
     if(d>range+(track?.speed||0)*horizon)continue
     const points=track&&strideSamples(e,track,steps)
     paths.push({e,points})
@@ -58,9 +64,12 @@ function prepare(g,u,ultimate,hidden,shot,origin=u,queued=false){
     frame.stopped=[]
     for(const {e,points} of paths){
       if(e.untargetableUntil>frame.at||e.invulnerable>frame.at)continue
-      const p=points?points[i]:e
-      frame.targets.push({x:p.x,y:p.y,hp:e.hp,team:e.team,target:e})
-      frame.stopped.push(e)
+      const p=points?points[i]:halberdPoint(e,frame.at)
+      if(!p)continue
+      const body={x:p.x,y:p.y,hp:e.hp,team:e.team,target:e}
+      frame.targets.push(body)
+      // Stopping only changes a walk. The leap already has a fixed landing.
+      frame.stopped.push(points?{x:e.x,y:e.y,hp:e.hp,team:e.team,target:e}:body)
     }
   }
   return {u,ultimate,origin,path,steps,paths,area,flying,shot}
@@ -84,10 +93,10 @@ function trace(plan,v,stopped=false){
     const start=flying?shot.origin:origin
     const center=contact?{x:contact.x,y:contact.y}:ultimate?
       {x:start.x+dx*b.reach,y:start.y+dy*b.reach}:null
-    const target=stopped?contact:contact?.target
+    const target=contact?.target
     const victims=[]
     if(center)for(const p of targets){
-      const e=stopped?p:p.target
+      const e=p.target
       if(e.hero&&(ultimate?dist(p,center)<=path.blast+1e-8:e===target))victims.push({target:e,p})
     }
     const reach=contact?(contact.x-origin.x)*dx+(contact.y-origin.y)*dy:
@@ -104,9 +113,25 @@ export function timePreview(g,u,v,spec){
 export function timeLanding(g,u,v,spec,shot,origin=u,hidden=e=>g.concealed(e,u.team)){
   const ultimate=spec===shape(u.hero,2)
   const plan=prepare(g,u,ultimate,hidden,shot,origin)
+  if(plan.interrupted)return {interrupted:plan.interrupted,ultimate,shot,reach:0,victims:[],trails:[],dodges:[]}
   const result=trace(plan,v)
-  const trails=[]
+  const trails=[],dodges=[]
   for(const {e,points} of plan.paths){
+    if(e.halberd){
+      const victim=result.victims.find(h=>h.target===e)
+      if(victim){
+        if(halberdLandingPoint(e,result.at))trails.push({target:e,p:victim.p,inside:true})
+        continue
+      }
+      // A nearer blocker ends the line. A field can still cover a
+      // leaper's old position even if they were outside the line.
+      const along=(e.x-plan.origin.x)*v.x+(e.y-plan.origin.y)*v.y
+      const crossing=along<=result.reach+1e-8&&coversStrike(plan.area,plan.origin,v,e)&&
+        plan.steps.find(s=>s.hi+1e-8>=along&&s.at<=result.at)
+      if(crossing&&!halberdPoint(e,crossing.at)||
+         ultimate&&dist(result.center,e)<=result.radius+1e-8&&!halberdPoint(e,result.at))dodges.push(e)
+      continue
+    }
     if(!points)continue
     const p=result.victims.find(h=>h.target===e)?.p
     if(p||e===result.target)trails.push({target:e,p:p||result.center,inside:true})
@@ -116,7 +141,7 @@ export function timeLanding(g,u,v,spec,shot,origin=u,hidden=e=>g.concealed(e,u.t
       if(index>=0&&plan.steps[index].at<=result.at)trails.push({target:e,p:points[index],inside:false})
     }
   }
-  return {...result,ultimate,trails,shot}
+  return {...result,ultimate,trails,dodges,shot}
 }
 
 // If no unit catches Time Lapse, the clock still opens at the end
@@ -135,6 +160,10 @@ function bearings(plan,primary,direct){
   const cuts=[(side+turn)%turn,(side+Math.PI)%turn]
   for(const {e,points} of paths){
     if(!points||e===primary)windows(cuts,area,origin,e,0)
+    if(e.halberd){
+      windows(cuts,area,origin,e.halberd.to,0)
+      if(ultimate)endCuts(cuts,origin,e.halberd.to,path)
+    }
     if(points)for(const [a,b] of sweepWindows(origin,steps,points))
       cuts.push((a+turn)%turn,b%turn)
     if(ultimate&&e.hero)endCuts(cuts,origin,points?points.at(-1):e,path)
@@ -145,7 +174,7 @@ function bearings(plan,primary,direct){
 export function tapTime(g,u,slot,primary,direct,locked,queued){
   const plan=prepare(g,u,slot===2,e=>g.concealed(e,u.team),null,u,queued)
   const group=g.settings.groupAim&&!locked
-  if(!plan.paths.some(p=>p.e===primary)||!group&&!plan.paths.some(p=>p.points))return direct
+  if(!plan.paths.some(p=>p.e===primary)||!group&&!plan.paths.some(p=>p.points||p.e.halberd))return direct
   function rank(v){
     const hit=trace(plan,v)
     if(!hit.victims.some(h=>h.target===primary))return

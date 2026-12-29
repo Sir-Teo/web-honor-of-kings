@@ -308,7 +308,9 @@ export function skillThreats(g,h,add,groundAt){
     const wait=f.until-t
     if(wait>horizon+1e-8||!visible(f,f.shot.u))continue
     const position=groundAt||walk
-    if(insideBlast(f.warning,position?position(impactTime(t,wait)):h))hit(f.shot,wait,fieldBlast(f.shot),2)
+    const at=impactTime(t,wait)
+    const point=h.halberd?halberdPoint(h,at):position?position(at):h
+    if(point&&insideBlast(f.warning,point))hit(f.shot,wait,fieldBlast(f.shot),2)
   }
   if(hasSunBin)for(let i=0;i<g.units.length;i++){
     const e=g.units[i],b=e.bomb

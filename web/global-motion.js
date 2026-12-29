@@ -1,6 +1,6 @@
-import {projectHalberd,landing,arenaRadius} from './lu-bu.js'
+import {projectHalberd,halberdInterrupt,arenaRadius} from './lu-bu.js'
 import {previewWait} from './skill-buffer.js'
-import {advanceTime,impactTime,tickRate} from './match-clock.js'
+import {advanceTime,tickRate} from './match-clock.js'
 import {sunRelease,sunSpeed} from './hou-yi.js'
 import {intercept,rocketStep,rocketBox,sunBox,rocketBlast,sunBlast,rocketWindup,rocketCenter,
   cannonPush,cannonKnockback,pushBox,recoilRange} from './projectiles.js'
@@ -67,13 +67,10 @@ export function globalMotion(g,u,rocket,hidden,draw,{shift=0,origin=u,stopAt,sta
   // Landing resolves before either weapon releases, including ties.
   // Flash can move the shooter outside the arena between forecasts.
   for(const {target} of paths){
-    const leap=target.halberd
-    if(!leap)continue
-    const at=impactTime(g.time,leap.start+landing-g.time)
-    if(at>steps[0].time||u.indomitable>at||u.invulnerable>at||u.untargetableUntil>at||
-       u.shroud>at||u.teleportGuards||g.practice?.guard.has(u))continue
+    const launch=halberdInterrupt(g,u,target,steps[0].time)
+    if(!launch)continue
     plan.launches??=[]
-    plan.launches.push({target,at,center:leap.to})
+    plan.launches.push(launch)
   }
   if(drops.length){
     // Keep release-tick drops with the flight. On a tie they land

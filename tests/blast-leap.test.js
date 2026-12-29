@@ -11,6 +11,9 @@ import {shotContact,shotWarning,flashShot,exposedToShot} from '../web/shot-dange
 import {shotCaption} from '../web/shot-forecast.js'
 import {combatAim} from '../web/bot-combat.js'
 import {groundWarning} from '../web/ground-danger.js'
+import {timeGuide,timeCaption} from '../web/time-guide.js'
+import {piercingDanger,flashPiercing} from '../web/piercing-danger.js'
+import {sunBinActions} from '../web/assets/sun-bin-actions.js'
 import {supportAim} from '../web/support-aim.js'
 import {incomingHits} from '../web/team-aid.js'
 import {tickRate} from '../web/match-clock.js'
@@ -257,4 +260,117 @@ test('a queued tap reranks visible heroes if the closest takes off on the cast t
   assert.ok(view.hit?.target===other)
   step(2)
   assert.ok(g.resolveCast(u,2,null).target===other)
+})
+
+for(const [slot,name,path] of [[0,'Time Bomb',sunBinActions.bomb],[2,'Time Lapse',sunBinActions.lapse]]){
+  const draw=ticks(path.release)
+  const view=g=>timeGuide(g,null,()=>false)
+  test(name+' checks windup, takeoff and landing from aim through flight',()=>{
+    for(const lead of [false,true])for(const n of [-1,0,slot?12:22]){
+      const gap=n<0?5:8
+      const {g,u,v,step,hold}=scene(118,lead,gap,slot?5:3)
+      if(n>0)step(n)
+      const cast=hold(slot,gap)
+      const before=[v.x,v.y,v.hp,v.untargetableUntil,g.seed]
+      const guide=view(g),hit=guide.victims[0]?.hit
+      assert.deepEqual([v.x,v.y,v.hp,v.untargetableUntil,g.seed],before)
+      const hidden=timeGuide(g,null,e=>e===v)
+      assert.ok(!hidden.target&&!hidden.victims.length&&!hidden.dodges.length&&!hidden.description.includes('Lu Bu'))
+      if(!n){
+        assert.equal(guide.dodges[0],v)
+        assert.equal(hit,undefined)
+        assert.match(guide.hint,/Lu Bu dodges/)
+        assert.equal(combatAim(g,u,v,slot,gap),null)
+      }else{
+        assert.ok(guide.description.includes(timeCaption(hit)))
+        assert.equal(hit.silence,!!slot&&n>0)
+        if(n>0){
+          assert.match(guide.hint,/Landing/)
+          assert.equal(guide.at,(17+land)/tickRate)
+          assert.equal(guide.trails[0].p.x,v.halberd.to.x)
+          // The clock opens at full range and catches the landing in its rim.
+          if(slot)assert.ok(!guide.target&&guide.center.x===57)
+        }
+      }
+      cast()
+      if(lead)assert.equal(view(g).description,guide.description)
+      step(draw)
+      assert.equal(g.timeShots[0].drawing,false)
+      if(lead)assert.deepEqual(view(g).victims[0]?.hit,hit)
+      g.player=v
+      const warning=piercingDanger(g,v)?.hits[0]
+      assert.equal(warning?.at,hit&&guide.at)
+      if(n>0&&slot)assert.ok(warning.splash)
+      assert.equal(incomingHits(g,v)?.find(h=>h.u===u)?.at,hit&&guide.at)
+      g.player=u
+      step(Math.round((guide.at-g.time)*tickRate))
+      assert.equal(g.timeShots.length,0)
+      if(slot){
+        assert.equal(g.timeFields[0].x,guide.center.x)
+        assert.equal(v.silence>g.time,!!hit?.silence)
+      }else{
+        assert.equal(!!v.bomb,!!hit)
+        step(3*tickRate)
+      }
+      // A five-second recovery tick can fall between attachment and blast.
+      const damage=g.practice.recentHits.filter(h=>h.cause===name).reduce((sum,h)=>sum+h.hp,0)
+      assert.equal(damage,hit?.loss??0)
+    }
+  })
+
+  test(name+' retargets the next visible hero behind a leaping blocker',()=>{
+    const {g,u,v,step,hold}=scene(118,true,8,4)
+    const back=Object.assign(g.makeHero(hero(167),1,1),{x:56,y:50,hp:10000,max:10000,revealed:10})
+    g.heroes.push(back)
+    g.units.push(back)
+    const cast=hold(slot,8)
+    const guide=view(g)
+    assert.ok(guide.target===back&&guide.dodges[0]===v)
+    assert.ok(guide.victims.length===1&&guide.victims[0].target===back)
+    assert.ok(!timeGuide(g,null,e=>e===back).target)
+    cast()
+    step(draw)
+    assert.ok(!piercingDanger(g,v))
+    g.player=back
+    assert.equal(piercingDanger(g,back)?.hits[0].at,guide.at)
+    assert.equal(flashPiercing(g,{x:back.x,y:56})?.clear,true)
+    g.player=u
+    step(Math.round((guide.at-g.time)*tickRate))
+    assert.equal(v.hp,v.max)
+    assert.ok(back.hp<back.max)
+  })
+
+  test(name+' cancels the draw on a tied knockup but can Flash clear',()=>{
+    const {g,u,v,step,hold}=scene(118,true,2,2)
+    step(land-draw)
+    const cast=hold(slot,4)
+    assert.equal(view(g).interrupted.target,v)
+    assert.ok(!timeGuide(g,null,e=>e===v).interrupted)
+    cast()
+    const escaped=timeGuide(g,{x:u.x-4,y:u.y},()=>false)
+    assert.ok(!escaped.interrupted&&escaped.target===v)
+    step(draw)
+    assert.ok(u.stun>g.time&&!g.timeShots.length)
+    assert.equal(v.hp,v.max)
+  })
+}
+
+test('a leading Time Lapse tap can aim across the line to cover a sideways landing',()=>{
+  for(const lead of [true,false]){
+    const {g,u,v,step}=scene(118,lead,10,6,{x:0,y:1})
+    g.settings.groupAim=false
+    step(12)
+    const tap=g.resolveCast(u,2,null)
+    assert.ok(tap.target===v)
+    assert.equal(tap.v.y>0,lead)
+    Object.assign(g.input,{shape:shape(u.hero,2),preview:tap.v,autoAim:true,castTarget:v})
+    const view=timeGuide(g,null,()=>false)
+    assert.equal(view.victims.length,Number(lead))
+    assert.ok(combatAim(g,u,v,2,10)?.y>0)
+    g.input.preview=g.input.castTarget=null
+    assert.ok(g.cast(u,2))
+    step(land-12)
+    assert.equal(v.hp<v.max,lead)
+    assert.equal(v.silence>g.time,lead)
+  }
 })

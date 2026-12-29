@@ -1,3 +1,4 @@
+import {halberdPoint} from './lu-bu.js'
 import {restedBonus} from './movement.js'
 import {combatRunner} from './ground-steering.js'
 import {defenseMotion} from './homing-arrival.js'
@@ -26,22 +27,32 @@ const notePath={...noteBox,speed:noteSpeed}
 // Sling stops on heroes even through immunity. Sun Bin’s shots, Brand and Earworm stop on any
 // vulnerable enemy unit except buildings, including soldiers and monsters.
 // Keep the observer out so the same stop works for every walking route.
-function intercept(g,u,p,front,ticks,speed,unitStop,width,brand){
+function intercept(g,u,p,front,ticks,speed,unitStop,width,brand,clock){
   let stop,earlier=true
   for(const e of unitStop?g.units:g.heroes){
     if(e===u){earlier=false;continue}
     if(e.team===p.u.team||!e.hp||p.seen?.has(e))continue
     let along
-    if(unitStop){
-      if(e.kind==='tower'||e.kind==='base'||(brand||e.buff)&&e.returning)continue
+    const jumping=clock&&e.halberd
+    if(unitStop&&(e.kind==='tower'||e.kind==='base'||(brand||e.buff)&&e.returning))continue
+    if(jumping){
+      if(g.concealed(e,u.team))continue
+    }else if(unitStop){
       const x=e.x-p.x,y=e.y-p.y
       along=x*p.dx+y*p.dy
       if(along<0||Math.abs(x*p.dy-y*p.dx)>width+1e-8)continue
     }else along=slingAlong(p,e)
-    if(along>p.left+front+1e-8||g.concealed(e,u.team))continue
+    if(!jumping&&(along>p.left+front+1e-8||g.concealed(e,u.team)))continue
     for(let n=1;n<=ticks;n++){
       const start=(n-1)*step*speed
-      if(along<start-(unitStop?0:slingBack(p,start)+1e-8))break
+      let point=e
+      if(jumping){
+        point=halberdPoint(e,advanceTime(g.time,n*step))
+        if(!point)continue
+        const x=point.x-p.x,y=point.y-p.y
+        along=x*p.dx+y*p.dy
+        if(along<start||along>p.left+front+1e-8||Math.abs(x*p.dy-y*p.dx)>width+1e-8)continue
+      }else if(along<start-(unitStop?0:slingBack(p,start)+1e-8))break
       if(along>n*step*speed+front+1e-8)continue
       const at=advanceTime(g.time,n*step)
       if(e.untargetableUntil>at||unitStop&&e.invulnerable>at)continue
@@ -50,7 +61,7 @@ function intercept(g,u,p,front,ticks,speed,unitStop,width,brand){
       const edge=unitStop?start+front:0
       const order=unitStop?Math.max(edge,along):along
       if(!stop||n<stop.n||n===stop.n&&contactOrder(order,stop.order)<0)
-        stop={n,along,earlier,order,edge,unit:e}
+        stop={n,along,earlier,order,edge,unit:e,point}
       break
     }
   }
@@ -88,18 +99,20 @@ function flight(g,u,p,kind,dt,point){
   // Include near misses so a dodge cannot exchange one hit for another.
   const radius=lapse?timeLapse.blast:0
   const margin=8*(duration+step)+(brand?bounceRange:note?bounceRadius:radius) // Include splash beyond a possible interception.
-  if(!(feather&&point===u&&u.nimbus)&&
+  const clock=lapse||kind==='bomb'
+  const leap=clock&&point===u&&!!u.halberd
+  if(!leap&&!(feather&&point===u&&u.nimbus)&&
     (Math.abs(side)>width+margin||along< -back-margin||along>left+front+margin))return
   const total=Math.max(1,Math.ceil(duration*tickRate-1e-8))
-  const stop=sling||unitStop?intercept(g,u,p,front,total,speed,unitStop,width,brand):undefined
+  const stop=sling||unitStop?intercept(g,u,p,front,total,speed,unitStop,width,brand,clock):undefined
   // If the observer leaves the line, the field opens on the next unit
   // or at the clipped endpoint. The center includes the spawn offset.
-  const center=lapse?stop?.unit??{x:p.origin.x+p.dx*p.reach,y:p.origin.y+p.dy*p.reach}:null
+  const center=lapse?stop?.point??{x:p.origin.x+p.dx*p.reach,y:p.origin.y+p.dy*p.reach}:null
   // A late interceptor cannot erase the reach of the preceding sweep.
   const previous=stop?.n>1?(stop.n-1)*step*speed+front:0
   const end=stop?Math.max(previous,stop.along):left+front
   const choice=brand?brandChoice(g,u,p,stop):note?noteChoice(g,u,p,stop):undefined
-  return {p,origin,choice,oak,sling,lapse,unitStop,kind,name:names[kind],point,center,radius,
+  return {p,origin,choice,oak,sling,lapse,leap,unitStop,kind,name:names[kind],point,center,radius,
     v,along,side,width,front,back,speed,left,stop,ticks:stop?.n??total,end}
 }
 
@@ -119,15 +132,14 @@ function contact(g,u,f,{v,travel,limit,pad=0,walk}={}){
     let x=along+d*forward,y=side+d*lateral
     if(walk){
       const point=walk(advanceTime(g.time,i*step))
+      if(f.unitStop&&i>1){px+=step*speed*f.v.x;py+=step*speed*f.v.y}
+      if(!point)continue
       const dx=point.x-f.origin.x,dy=point.y-f.origin.y
       x=dx*f.v.x+dy*f.v.y
       y=dy*f.v.x-dx*f.v.y
       // unitContact rejects even a tiny negative projection. Accumulate
       // each step as in the match when entering at the trailing edge.
-      if(f.unitStop){
-        if(i>1){px+=step*speed*f.v.x;py+=step*speed*f.v.y}
-        if((point.x-px)*f.v.x+(point.y-py)*f.v.y<0)continue
-      }
+      if(f.unitStop&&(point.x-px)*f.v.x+(point.y-py)*f.v.y<0)continue
     }
     if(i===stop?.n){
       const order=f.unitStop?Math.max(stop.edge,x):x
@@ -149,6 +161,7 @@ function contact(g,u,f,{v,travel,limit,pad=0,walk}={}){
 // Missing the moving box can still put the observer inside Time Lapse.
 // Test their position at the opening tick, not where they left the line.
 function impact(g,u,f,plan={}){
+  if(f.leap)plan={walk:at=>halberdPoint(u,at)}
   const {v,travel,limit,pad=0,walk}=plan
   if(plan.ride&&(f.arrow||f.kind==='feather'||f.kind==='strafe'))return f.ride&&{f,...f.ride}
   if(f.kind==='strafe'){
@@ -172,6 +185,7 @@ function impact(g,u,f,plan={}){
   if(u.untargetableUntil>at||u.invulnerable>at)return
   const d=v?Math.min(limit,travel[f.ticks]):0
   const route=walk&&walk(at),point=route||f.point
+  if(f.leap&&!route)return
   const x=point.x-f.center.x+(v?d*v.x:0),y=point.y-f.center.y+(v?d*v.y:0)
   if(Math.hypot(x,y)<=f.radius+pad+1e-8)return {f,at,center:f.center,splash:true,route}
 }
@@ -208,7 +222,7 @@ export function arrowThreats(g,u,walk,hidden,steering){
 // A supplied ground path can be a Flash landing outside the walk margin.
 export function projectileImpact(g,u,p,kind,groundAt){
   const walk=groundAt??defenseMotion(g,u)
-  const point=walk?walk(impactTime(g.time,0)):u
+  const point=u.halberd&&(kind==='bomb'||kind==='lapse')?u:walk?walk(impactTime(g.time,0)):u
   const f=flight(g,u,p,kind,undefined,point)
   if(!f)return
   // A possible bounce is not a committed hit for shield decisions.
