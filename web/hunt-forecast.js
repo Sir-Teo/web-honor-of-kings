@@ -188,7 +188,7 @@ function opening(g,u,v,lethal){
         if(p.struck.has(v)||volleys.has(p.struck))power*=repeatHeart
         volleys.add(p.struck)
       }
-      scene.hurt(a,target,power,magic,false,hit.secondary,undefined,hit.point)
+      if(power)scene.hurt(a,target,power,magic,hit.pure,hit.secondary,undefined,hit.point)
       const landed=target.hp<before
       if(target.hp&&hit.global?.rocket&&before<target.max)
         scene.hurt(a,target,rocketBonus(hit.global.rank,target.max-before),true,false,true)
@@ -202,7 +202,7 @@ function opening(g,u,v,lethal){
       }
       if(p)captivate(target,at,p.reduction)
       if(!hit.secondary&&landed){
-        if(a.jungle)startHunt(scene,a,target)
+        if(a.jungle&&!hit.pure)startHunt(scene,a,target)
         if(basic)crimsonHit(a,target,at)
       }
       // Prison itself has no new bonus. Its freeze applies to later
@@ -231,7 +231,7 @@ function opening(g,u,v,lethal){
       }else scene.hurt(s.u,target,s.damage,!!s.ice,false,s.secondary)
       if(target.hp<=0)return {at,reason:swing?'Swing KO':'Shot KO'}
       if(!s.secondary&&!swing?.secondary&&target.hp<before){
-        if(s.u.jungle)startHunt(scene,s.u,target)
+        if(s.u.jungle&&!swing?.pure)startHunt(scene,s.u,target)
         crimsonHit(s.u,target,at)
       }
       if(target.hp<=threshold)reason??=swing?'Swing → Smite':'Shot → Smite'
@@ -260,7 +260,7 @@ function opening(g,u,v,lethal){
     if(contacts.length&&!v.boss&&!v.sideObjective&&target.aggro&&dist(v,target.aggro)>v.range)
       for(let i=contacts.length-1;i>=0;i--){
         const hit=contacts[i]
-        if(hit.hammer||hit.mech||hit.warrior||hit.star||hit.roar||hit.wildfire||hit.launch!=null&&target.stun>=hit.at)continue
+        if(hit.halberd||hit.hammer||hit.mech||hit.warrior||hit.star||hit.roar||hit.wildfire||hit.launch!=null&&target.stun>=hit.at)continue
         if(!hit.shadow&&!hit.mark&&!hit.global&&!hit.daji&&!hit.qiao&&!hit.arrow&&!hit.oak&&!hit.fire&&!hit.judgment&&!hit.note&&!hit.brand&&!hit.timeSpell&&!hit.secondary)contacts.splice(i,1)
       }
   }

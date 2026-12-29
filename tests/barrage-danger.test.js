@@ -2,6 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
+import {flashLanding} from '../web/common.js'
+import {flashThreat} from '../web/flash-danger.js'
 import {barrageAim} from '../web/barrage-contacts.js'
 import {barrageDanger,evadeBarrage} from '../web/barrage-danger.js'
 import {barrageForecast,barrageCaption} from '../web/shot-forecast.js'
@@ -252,4 +254,89 @@ test('a bot waits for visible flight before moving and can dodge all five fireba
     evadeBarrage(g,h,1/30)
   }
   assert.equal(h.hp,h.max)
+})
+
+function crossingBarrage(x,side,tick,{ally=false,follow=false,flash=false,hp=10000,shield=0}={}){
+  const g=new Match(hero(ally?167:193),{autoAttack:false,arcana:{}},null,heroes,null,'Standard',null,hero(142))
+  const [h,a]=g.heroes
+  g.bot=g.defend=()=>{}
+  g.wave=Infinity
+  Object.assign(a,{x:45,y:50,revealed:30,nextShop:Infinity,ranks:[1,1,1]})
+  Object.assign(h,{x:54,y:flash?54:50,common:'flash',nextShop:Infinity})
+  const blade=ally?g.makeHero(hero(193),h.team,1):h
+  if(ally){
+    g.units.push(blade)
+    g.heroes.push(blade)
+  }
+  Object.assign(blade,{x,y:50+side,hp,max:10000,shield,shieldUntil:5,ranks:[1,1,1],nextShop:Infinity,combatUntil:30})
+  assert.ok(g.cast(a,0,{x:1,y:0,distance:9}))
+  const step=(n=1)=>{while(n-->0)g.tick(1/30)}
+  step(tick)
+  const dir={x:0,y:side>=2?-1:1}
+  if(follow){
+    blade.empowered=g.time+4
+    g.player=blade
+    g.attack(blade,null,dir)
+    g.player=h
+  }else assert.ok(g.cast(blade,1,dir))
+  assert.ok(blade.tempestDash)
+  return {g,h,blade,step}
+}
+
+test('a committed or interrupted Blade Tempest changes the accelerated Barrage lanes and repeat damage',()=>{
+  for(const [x,y,tick,options,expected] of [
+    [53,2,11,{},[22,22,23,23,23]],[53,2,11,{interrupted:true},[]],
+    [49,0,15,{follow:true},[17,17]],[51,0,7,{},[]],
+    [53,2,11,{ally:true},[]],[53,2,11,{ally:true,hp:1},[24,24,24,24]],
+    [53,2,11,{ally:true,hp:1,shield:1200},[]],[51,0,15,{ally:true},[24,24,24]],
+    [53,4,11,{ally:true,follow:true},[]]
+  ]){
+    const {g,h,blade,step}=crossingBarrage(x,y,tick,options)
+    if(options.interrupted)blade.action='Idle'
+    const state=()=>[g.time,g.seed,h.hp,blade.hp,blade.shield,blade.x,blade.y,blade.tempestDash.end,
+      ...g.fireballs.map(p=>[p.x,p.y,p.left,p.seen.size,p.struck.size])]
+    const before=state()
+    const forecast=incomingFire(g,h)
+    const times=()=>incomingHits(g,h)?.map(hit=>Math.round(hit.at*30)).sort((a,b)=>a-b)??[]
+    assert.deepEqual(times(),expected)
+    const danger=barrageDanger(g,h)
+    assert.equal(danger?.count??0,expected.length)
+    if(!options.ally)assert.ok(!danger?.exit)
+    assert.deepEqual(state(),before)
+    for(let i=tick+1;i<=27;i++){
+      const remaining=expected.filter(at=>at>=i)
+      assert.deepEqual(times(),remaining)
+      const warning=barrageDanger(g,h)
+      assert.equal(warning?.count??0,remaining.length)
+      if(warning)assert.equal(warning.first,remaining[0]/30)
+      const burned=h.burning||0
+      step()
+      assert.equal((h.burning||0)-burned,expected.filter(at=>at===i).length)
+    }
+    close(h.taken,forecast.damage)
+    if(options.hp===1)assert.equal(!!blade.hp,!!options.shield)
+  }
+})
+
+test('Flash preserves the moving ally in each lane but never borrows cover from a hidden hero',()=>{
+  for(const [x,y,tick,count] of [[51,0,7,5],[51,0,15,3],[53,2,11,0]]){
+    const {g,h,blade,step}=crossingBarrage(x,y,tick,{ally:true,flash:true})
+    const dir={x:0,y:-1},point=flashLanding(h,dir)
+    const cue=flashThreat(g,point)
+    if(count){
+      assert.equal(cue.label,'Fireballs ×'+count)
+      assert.equal(cue.at,24/30)
+    }else{
+      assert.ok(!cue)
+      const visible=g.concealed
+      g.concealed=e=>e===blade
+      assert.equal(flashThreat(g,point).label,'Fireballs ×5')
+      g.concealed=visible
+    }
+    assert.ok(g.useCommon(h,dir))
+    step(23-tick)
+    assert.equal(h.taken,0)
+    step()
+    assert.equal(h.burning||0,count)
+  }
 })

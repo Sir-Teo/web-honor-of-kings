@@ -189,7 +189,7 @@ import {chargeReach} from './arthur.js'
 import {castAreas,groundAim as loadGroundAim} from './ground-aim.js'
 import {groundSpell,areaHighlights,previewCenter} from './area-aim.js'
 import {arenaGuide} from './arena-aim.js'
-import {thrustGuide} from './thrust-aim.js'
+import {thrustGuide,soulGuide} from './thrust-aim.js'
 import {strikeArea,strikePreview} from './strike-aim.js'
 import {afterglow,shape,burst} from './aim.js'
 import {minimap} from './minimap.js'
@@ -2566,6 +2566,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const flashPoint=aimingFlash&&canUseCommon(game,player)&&flashLanding(player,game.input.preview)
     const mechAim=!impact&&player.hero.id===114?mechGuide(game,hidden,flashPoint):undefined
     const smashPlan=mechAim?.plan.smash&&mechAim.plan
+    const soul=!impact&&player.hero.id===123?soulGuide(game,hidden):undefined
     const halberd=!impact&&player.hero.id===123?thrustGuide(game,hidden,flashPoint)??arenaGuide(game,hidden,flashPoint):undefined
     // Keep the fan, strip and cursor on the same release tick as the
     // range ring. Targets still use their interpolated display points.
@@ -2949,6 +2950,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       for(const {target,color} of gearAim.targets)ring(...screen(target),1.6*s,color??gearAim.color,2)
     }
     const echo=ending==null&&!gearAim&&echoGuide(game,hidden)
+    if(soul){
+      if(soul.queued)drawAim(ctx,screen(soul.origin),s,aspect,souleaterBox,soul.dir,soul.origin)
+      if(soul.origin!==player&&dist(soul.origin,player)>.1)ring(...screen(soul.origin),s*.65,'#9defff',2)
+    }
     if(advance){
       const {path,dir,queued}=advance,origin=path.origin??player
       drawAdvance(ctx,screen,s,aspect,origin,path,dir)
@@ -3467,21 +3472,22 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     if(!iceAim&&!blastAim&&groundAim&&(game.settings.groupAim||game.settings.leadAim)&&groundSpell(player.hero,spec))
       areaHighlights(game,spec,previewCenter(game,spec,aim),hidden,markHero,markStride)
-    if(aim&&!game.input.cancel&&!game.input.castError&&!game.replay&&player.hp&&
-        (game.settings.groupAim||spec===souleaterBox)){
+    if(soul||aim&&!game.input.cancel&&!game.input.castError&&!game.replay&&player.hp&&
+        game.settings.groupAim&&spec!==souleaterBox){
       // Flash moves the origin of Impaling Thrust while preserving
       // its facing. A claw cast with Flash turns at its destination below.
       const slash=player.halberdSlash
       const blink=slash&&!slash.sweep&&spec===shape(player.hero,3,'flash')&&areas?.[0]?.point
       const area=strikeArea(player,blink?shape(player.hero,0):spec)
-      if(area&&!smashPlan&&!moon&&!halberd){
-        const {targets,souls,shield}=strikePreview(game,area,blink?slash.dir:aim,e=>hidden.has(e),blink||undefined)
+      if(soul||area&&!smashPlan&&!moon&&!halberd){
+        const {targets}=soul??strikePreview(game,area,blink?slash.dir:aim,e=>hidden.has(e),blink||undefined)
+        if(soul)for(const {target,p,inside} of soul.trails)markStride(target,p,inside)
         for(const e of targets){
-          if(e.hero)markHero(e,e===game.input.castTarget)
+          if(e.hero)markHero(e,e===(soul?soul.target:game.input.castTarget))
           else ring(...screen(e),.9*s,'#97ffea',1.5)
         }
-        if(souls&&player.ranks[1]){
-          const [x,y]=hudPoint(player)
+        if(soul?.souls){
+          const [x,y]=hudPoint(soul.origin)
           const taken=occupied.concat(barControls)
           for(const e of targets){
             const [cx,cy]=hudPoint(e)
@@ -3492,7 +3498,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           hud.textAlign='center'
           hud.textBaseline='middle'
           if(x>=0&&x<=w&&y>=0&&y<=h)
-            aimMarker(hud,x,y+s*1.45,souls+(souls===1?' soul':' souls')+' · '+Math.round(shield)+' shield',
+            aimMarker(hud,x,y+s*1.45,soul.label,
               '#97ffea',w,h,taken)
           hud.restore()
         }
@@ -4552,7 +4558,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         if(vaultHit?.label)groundLabel(e,vaultHit.label,vaultHit.blocked?'#ffab94':'#ffe087',2*s)
       }
       healingAim=healAim(game,spec)
-      const aimCenter=healingAim?.origin??launch
+      const aimCenter=healingAim?.origin??soul?.origin??launch
       const flameGuide=flame&&(blink||flame.spec===spec)
       if((!sweepAim||player.hero.id===538)&&!tempest&&!flameGuide&&(!clock||clock.shot)&&!indicator&&spec.kind!=='sector'&&spec.kind!=='area'&&spec.kind!=='box')
         drawAim(ctx,screen(aimCenter),s,aspect,pierce?.spec===spec?pierce.guide:spec,direction,aimCenter,!!indicator)
@@ -4807,13 +4813,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const piercingHint=piercingHints.join(' · ')||undefined
     return {healing,healingAim,smiteAim,smiteIdle,afterCaption,timing,finish,pursuit,flashGuide:flashPoint&&landingPlan,pitHint:pitAim?.labels[0],
       tremorHint:tremor?.description,tremorFlash:flashPoint?tremor?.description:undefined,
-      blastButton:fanHint?0:piercingHint?(pierce.slot??0):blast?1:globalHint?(shotGuide.rocket?1:2):clock?(clock.ultimate?2:0):iceAim?.slot??mechAim?.plan.slot??spinAim?.plan.slot??blastAim?.plan.slot,blastHint:fanHint?.description??piercingHint??blast?.description??globalHint??clock?.description??iceAim?.description??blastAim?.description,magmaHint:magma?.description,whirlHint:whirl?.description??(!flashPoint?rotations?.description:undefined),
+      blastButton:soul?1:fanHint?0:piercingHint?(pierce.slot??0):blast?1:globalHint?(shotGuide.rocket?1:2):clock?(clock.ultimate?2:0):iceAim?.slot??mechAim?.plan.slot??spinAim?.plan.slot??blastAim?.plan.slot,blastHint:soul?.label??fanHint?.description??piercingHint??blast?.description??globalHint??clock?.description??iceAim?.description??blastAim?.description,magmaHint:magma?.description,whirlHint:whirl?.description??(!flashPoint?rotations?.description:undefined),
       whirlFlash:flashPoint?rotations?.description:undefined,
       noteHint:notes?.description,brandHint:brand?.description??returning,strikeGuide:strikeTimer??strikeGuide,moonHint:moon?.description,starHint:starAim?.description,dashHint:moon||starAim?undefined:sweepAim?.description??tempest?.description??advance?.description,
       leapHint:leapHit?.hint,
       vaultHint:vaultHit?.label?vaultHit.label+' · '+vaultHit.hint:vaultHit?.hint,
       searchHint:scan?.description??stormHint,nextSearch:!danger&&scan&&!scan.held?scan.hint:nextSearch?.hint,
-      heartHint,attackHint,echoHint:echo?.description,shotHint:shotResult?.forecast?shotCaption(shotResult.forecast):interruption??globalHint??clock?.hint??blast?.hint??leapHit?.hint??vaultHit?.hint??heartHint?.text??stormHint??(scan?.held?scan.hint:undefined)??notes?.hint??brand?.hint??iceAim?.hint??fanHint?.text??blastAim?.hint??sweepAim?.hint??tempest?.hint??advance?.hint??whirl?.hint??magma?.hint??tremor?.hint??charge?.hint??echo?.hint}
+      heartHint,attackHint,echoHint:echo?.description,shotHint:shotResult?.forecast?shotCaption(shotResult.forecast):interruption??globalHint??clock?.hint??blast?.hint??leapHit?.hint??vaultHit?.hint??heartHint?.text??stormHint??(scan?.held?scan.hint:undefined)??notes?.hint??brand?.hint??iceAim?.hint??fanHint?.text??blastAim?.hint??(soul&&!soul.souls?soul.label:undefined)??sweepAim?.hint??tempest?.hint??advance?.hint??whirl?.hint??magma?.hint??tremor?.hint??charge?.hint??echo?.hint}
   }
   function dewIcon(y){
     const size=flowers?Math.max(23,s):Math.max(23,s*1.85)

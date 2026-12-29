@@ -13,6 +13,7 @@ import {clawArea} from '../web/mech-timing.js'
 import {moonslash,sweepArea,ultimateShape} from '../web/ying-timing.js'
 import {requestSkill} from '../web/skill-buffer.js'
 import {coversStrike} from '../web/strike-shapes.js'
+import {soulGuide} from '../web/thrust-aim.js'
 import {strikeArea,strikePreview} from '../web/strike-aim.js'
 
 const hero=id=>heroes.find(h=>h.id===id)
@@ -287,3 +288,132 @@ for(const [id,skill] of [[123,'Thrust'],[114,'Smash']]){
     assert.ok(!e.nimbus)
   })
 }
+
+function delayedSoul(y=4){
+  const g=new Match(hero(123),{leadAim:false,autoAttack:false,groupAim:true,portraits:true,target:'weak'})
+  const u=g.player,e=g.heroes[5]
+  g.wave=Infinity
+  g.bot=g.defend=()=>{}
+  g.time=30
+  Object.assign(u,{x:46,y:44,ranks:[1,1,1],nextShop:99,silence:30.4})
+  Object.assign(e,{x:51,y:44+y,hp:5000,max:5000,revealed:99,nextShop:99})
+  g.input.move={x:0,y:1}
+  const guide=(hidden=new Set())=>soulGuide(g,hidden)
+  const step=n=>{while(n-->0)g.tick(1/30)}
+  const hold=(aim,portrait)=>{
+    const {v,target}=g.resolveCast(u,1,aim,portrait)
+    Object.assign(g.input,{preview:v,shape:shape(u.hero,1),castTarget:target})
+    return guide()
+  }
+  const queue=(aim,portrait)=>{
+    assert.ok(requestSkill(g,1,aim,portrait))
+    g.input.preview=g.input.shape=g.input.castTarget=null
+  }
+  return {g,u,e,guide,hold,queue,step}
+}
+
+test('Souleater follows the last completed step before release, through holds and reservations',()=>{
+  for(const lead of [false,true])for(const y of [-3,4]){
+    const {g,u,e,guide,hold,queue,step}=delayedSoul(y)
+    g.settings.leadAim=lead
+    const held=hold(east)
+    assert.equal(held.label,y===4?'1 soul · 350 shield':'No soul target')
+    assert.ok(held.origin.y>45)
+    assert.equal(guide(new Set([e])).souls,0)
+    assert.deepEqual([u.y,u.shield,e.hp],[44,0,5000])
+    queue(east)
+    step(6)
+    const view=guide()
+    assert.ok(view.queued)
+    assert.equal(view.label,held.label)
+    close(view.origin.y,held.origin.y)
+    step(6)
+    close(g.fx.find(f=>f.halberd==='soul').p.y,held.origin.y)
+    assert.equal(u.shield,held.shield)
+    assert.equal(e.max-e.hp,held.souls*100)
+    assert.equal(guide(),undefined)
+  }
+})
+
+test('Souleater taps, locks and portraits preserve the release bearing, including a group turn',()=>{
+  for(const mode of ['tap','lock','portrait']){
+    const {g,u,e,hold,guide,queue,step}=delayedSoul(0)
+    Object.assign(g.heroes[6],{x:47,y:49.7,hp:5000,max:5000,revealed:99,nextShop:99})
+    e.hp=2000
+    const portrait=mode==='portrait'?e:null
+    if(mode==='lock')assert.ok(g.lockHero(e))
+    const held=hold(null,portrait)
+    assert.equal(held.target,e)
+    assert.equal(held.souls,mode==='tap'?2:1)
+    queue(null,portrait)
+    step(5)
+    const queued=guide()
+    close(queued.dir.x,held.dir.x)
+    close(queued.dir.y,held.dir.y)
+    step(7)
+    const fx=g.fx.find(f=>f.halberd==='soul')
+    close(fx.end.x,held.dir.x)
+    close(fx.end.y,held.dir.y)
+    assert.equal(u.shield,held.shield)
+  }
+})
+
+test('Souleater checks a visible Tempest and Shroud at release even with walking lead disabled',()=>{
+  for(const lead of [false,true])for(const leave of [false,true]){
+    const {g,u,e,hold,guide,queue,step}=delayedSoul(0)
+    g.settings.leadAim=lead
+    g.input.move={x:0,y:0}
+    Object.assign(e,g.makeHero(hero(193),1,0),{x:51,y:leave?46:49,ranks:[1,1,1],revealed:99,nextShop:99})
+    assert.ok(g.cast(e,1,{x:0,y:leave?1:-1}))
+    e.shroud=g.time+.2
+    const held=hold(east)
+    assert.equal(held.souls,leave?0:1)
+    assert.equal(held.trails[0].inside,!leave)
+    assert.equal(guide(new Set([e])).trails.length,0)
+    assert.equal(e.shroud,30.2)
+    queue(east)
+    step(12)
+    assert.equal(u.shield,held.shield)
+    close(e.y,held.trails[0].p.y)
+  }
+})
+
+test('Souleater does not count a consumed flick twice or retain a canceled or expired cast',()=>{
+  const {g,u,hold,guide,queue,step}=delayedSoul(3.55)
+  g.input.flick=g.input.move
+  g.input.move={x:0,y:0}
+  const held=hold(east)
+  assert.ok(held.origin.y>44&&held.origin.y<44.2)
+  queue(east)
+  g.input.move=g.input.flick
+  delete g.input.flick
+  step(1)
+  g.input.move={x:0,y:0}
+  close(guide().origin.y,held.origin.y)
+  g.input.cancel=true
+  assert.equal(guide(),undefined)
+  g.input.cancel=false
+  u.silence=31
+  assert.equal(guide(),undefined)
+})
+
+test('a queued Souleater cannot drain units defeated by Thrust or the sweep on its release tick',()=>{
+  for(const sweep of [false,true])for(const shield of [0,500]){
+    const {g,u,e,hold,guide,queue,step}=delayedSoul(0)
+    u.silence=0
+    g.input.move={x:0,y:0}
+    Object.assign(e,{x:sweep?54:50,hp:200,shield,shieldUntil:33})
+    const soldier=g.add(1,'minion',{x:sweep?53:49,y:44},100,0,0)
+    assert.ok(g.cast(u,sweep?2:0,{...east,distance:4}))
+    step(sweep?51:8)
+    const held=hold(east)
+    assert.equal(held.souls,shield?1:0)
+    assert.ok(!held.targets.includes(soldier))
+    assert.equal(e.shield,shield)
+    queue(east)
+    assert.equal(guide().shield,held.shield)
+    step(12)
+    assert.equal(u.shield,held.shield)
+    assert.ok(!soldier.hp)
+  }
+})

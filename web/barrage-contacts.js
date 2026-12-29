@@ -1,17 +1,54 @@
-import {flameIntercept,flameOrigin,flameRelease} from './flame-motion.js'
+import {flameMotion,flameIntercept,flameOrigin,flameRelease} from './flame-motion.js'
 import {shroudGuardEnd} from './wukong.js'
 import {firePath,fireLanes,fireFocus,fireContact,maxFocus} from './angela-path.js'
 import {flameTargets} from './angela.js'
 import {impactTime} from './match-clock.js'
+import {projectSpellSequence} from './team-aid.js'
 
 // Non-heroes can be hit on the way through. Only the first visible hero
 // shortens a lane. Never invoke live damage callbacks while tracing.
-export function fireLaneHit(g,p,hidden,skip){
-  const target=flameTargets(g,p,p.left).find(e=>e.hero&&e!==skip&&!hidden(e))
+function fireLaneHit(g,p,hidden){
+  if(p.launched){
+    const motion=flameMotion(g,p.u,0,hidden,p,p)
+    if(motion)return flameIntercept(motion,p)
+  }
+  const target=flameTargets(g,p,p.left).find(e=>e.hero&&!hidden(e))
   if(!target)return
   const reach=(target.x-p.x)*p.v.x+(target.y-p.y)*p.v.y
   const wait=Math.max(0,p.release-g.time)+fireContact(p,Math.max(0,reach-p.front))
   return {target,reach,at:impactTime(g.time,wait)}
+}
+
+// Each projectile stops on its first hero, but a defeated blocker
+// cannot catch another lane. Resolve tied arrivals in projectile order.
+export function barrageFlight(g,shots,h,hidden){
+  const hits=new Map(),blocked=new Map(),fallen=new Set()
+  const missing=e=>fallen.has(e)||hidden(e)
+  const trace=p=>{
+    const hit=fireLaneHit(g,p,missing)
+    if(hit)hits.set(p,hit)
+    else hits.delete(p)
+  }
+  for(const p of shots)trace(p)
+  const waiting=shots.filter(p=>hits.get(p)?.target!==h&&hits.has(p))
+  while(waiting.length>1){
+    let first=0
+    for(let i=1;i<waiting.length;i++)if(hits.get(waiting[i]).at<hits.get(waiting[first]).at)first=i
+    const [p]=waiting.splice(first,1),{target,at}=hits.get(p)
+    if(target.teleportGuards||g.practice?.guard.has(target))continue
+    const group=blocked.get(target)??[]
+    group.push({at,u:p.u,power:p.power,magic:true,spell:true,slot:0,shot:p,source:p})
+    blocked.set(target,group)
+    if(projectSpellSequence(g,target,group,h.team).health>0)continue
+    fallen.add(target)
+    for(let i=waiting.length-1;i>=0;i--){
+      const q=waiting[i]
+      if(hits.get(q).target!==target)continue
+      trace(q)
+      if(!hits.has(q)||hits.get(q).target===h)waiting.splice(i,1)
+    }
+  }
+  return hits
 }
 
 export function barrageAim(g,u,aim,hidden,motion,pending,origin=motion?.origin??flameOrigin(g,u,0)){

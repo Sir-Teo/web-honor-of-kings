@@ -257,7 +257,7 @@ export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,colo
   g.warn(u,center,arenaRadius,landing,'landing').strike={u,life:u.life,slot:i,power:()=>0,stun:true}
   u.halberdStart=t
   const defense=ringDefense(rank)
-  u.halberd={start:t,from:start,to:center,defense,rank,land(){
+  u.halberd={start:t,from:start,to:center,defense,rank,power:leapDamage(rank,bonus),land(){
     // Only the launch and ring bind to _TargetPos. Flash or a step
     // during Spell3_2 moves the subsequent attack with its caster.
     for(const e of area(center,arenaRadius+1e-8)){

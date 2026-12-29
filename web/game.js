@@ -152,7 +152,7 @@ import {setupPortal,claimSide,sideSpawns,sideTick,portalTick,travelBreak,interru
 import {canPetrify,slingMark} from './contact-control.js'
 import {stunWindow,intimidatePenalty} from './area-control.js'
 import {groundSpell,tapArea,groundCast,blastOrigin} from './area-aim.js'
-import {strikeArea,strikeAim,strikeFacing,tapThrust,tapSmash,smashFlash} from './strike-aim.js'
+import {strikeArea,strikeAim,strikeFacing,soulFrame,tapThrust,tapSmash,smashFlash} from './strike-aim.js'
 import {tapSling} from './sling-aim.js'
 import {tapPiercing,piercingSkill,piercingFlash} from './piercing-aim.js'
 import {reach,shape,indicatorSlot,targetedLeap} from './aim.js'
@@ -1825,7 +1825,8 @@ export class Match{
     const cloud=u===human&&id===538&&i===1
     const thunder=u===human&&id===537&&!i
     const dash=u===human&&(id===167||id===193)&&i===1&&(!aim||portrait)?dashRelease(this):undefined
-    const origin=dash?dash.origin:u===human&&id===142&&(!aim||portrait)?flameOrigin(this,u,i):
+    const soul=u===human&&id===123&&i===1&&(!aim||portrait)?soulFrame(this):undefined
+    const origin=soul?soul.origin:dash?dash.origin:u===human&&id===142&&(!aim||portrait)?flameOrigin(this,u,i):
       u===human&&id===537&&i<2&&(!aim||portrait)?thunderOrigin(this,u,previewWait(this,i)):
       u===human&&id===153&&i>0&&(!aim||portrait)?gaoOrigin(this,u,i,previewWait(this,i)):
       (moon||cloud||star)&&!aim&&!portrait?yingOrigin(this,u,i,previewWait(this,i)):
@@ -1866,7 +1867,7 @@ export class Match{
         return {indicator,target,aim,v:dir(u,target)}
       }
     }
-    else if(u===human&&!aim&&!hearts)target=this.tapTarget(i,spec,direct,origin,dash?.point)
+    else if(u===human&&!aim&&!hearts)target=this.tapTarget(i,spec,direct,origin,dash?.point??soul?.predict)
     else if(id===129&&i===2)target=leapTarget(this,u,aim)
     else if(id===174&&i===2)target=vaultTarget(this,u,aim)
     else if(id===166&&i===2)target=excaliburTarget(this,u,aim)
@@ -1890,6 +1891,12 @@ export class Match{
       if(this.settings.noTarget==='cancel')return {error:'No enemy in range'}
       const {x,y}=move
       if(x||y)aim=unit(x,y)
+    }
+    if(soul?.predict&&target){
+      const p=soul.predict(target)??target
+      aim=strikeFacing(u,dir(origin,p))
+      if(this.settings.groupAim&&target.hero&&!lockedAim)
+        aim=strikeAim(this,u,strikeArea(u,spec),target,aim,soul.predict,soul)??aim
     }
     if(dash&&target){
       const bearing=dir(origin,dash.point(target))

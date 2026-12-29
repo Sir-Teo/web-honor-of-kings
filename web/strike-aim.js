@@ -1,13 +1,16 @@
 import {turn,facing,windows,contains} from './aim-windows.js'
 import {shape} from './aim.js'
 import {clawArea,clawShape,clawContact,slamContact} from './mech-timing.js'
-import {slashArea,slashContact,soulArea,souleaterBox,soulShield} from './lu-bu.js'
+import {arenaRadius,slashArea,slashContact,soulArea,souleaterBox,soulShield} from './lu-bu.js'
 import {moonslash,sweepArea,sweepShape,sweep,sweepOrigin} from './ying-timing.js'
 import {coversStrike,strikeRange} from './strike-shapes.js'
 import {impactTime,tickRate,advanceTime} from './match-clock.js'
 import {flashLanding,flashTurn} from './common.js'
 import {previewWait} from './skill-buffer.js'
-import {steerBefore,steeringInput} from './ground-steering.js'
+import {farmHits} from './counter-contacts.js'
+import {projectSpellSequence} from './team-aid.js'
+import {projectilePoint} from './kaizer-motion.js'
+import {steerBefore,steeringInput,steering} from './ground-steering.js'
 import {blastPoint,walkPending,maxStrideSpeed} from './stride.js'
 import {nimbusBefore,recallTick} from './wukong.js'
 import {targetable} from './targeting.js'
@@ -62,12 +65,13 @@ function candidates(g,u,area,origin,hidden,predict,at=contactTime(area,g.time,u)
   const result=[],radius=strikeRange(area)+1e-8
   const lead=area===slashArea?maxStrideSpeed*(at-g.time):9
   // Only Souleater benefits from adding soldiers and jungle monsters.
-  const pool=area===soulArea?g.enemies(u,radius,origin):g.heroes
+  const pool=area===soulArea?g.enemies(u,radius+(predict?lead:0),origin):g.heroes
   for(const e of pool){
     if(e.team===u.team||e.retired||e.returning||e.kind==='tower'||e.kind==='base'||!targetable(e,g.time))continue
     if(!(predict&&e.nimbus)&&Math.hypot(e.x-origin.x,e.y-origin.y)>radius+(predict?lead:0))continue
     if(hidden(e)||!eligible(e,area,at)||(area===slashArea||area===clawArea)&&leftBefore(g,e,at))continue
-    const p=predict&&e.hero?predict(e):e
+    const p=predict&&(e.hero||area===soulArea)?predict(e):e
+    if(!p)continue
     if(predict&&!includeExits&&Math.hypot(p.x-origin.x,p.y-origin.y)>radius)continue
     result.push({e,p})
   }
@@ -81,7 +85,7 @@ export function strikeAim(g,u,area,target,original,predict,{origin,at}={}){
   const primary=contacts.find(c=>c.e===target)
   if(!primary||!coversStrike(area,origin,original,primary.p))return
   // Preserve a hit on a stopped primary when turning for extra heroes.
-  const retain=predict&&coversStrike(area,origin,original,target)
+  const retain=area!==soulArea&&predict&&coversStrike(area,origin,original,target)
   const cuts=[]
   for(const c of contacts)c.ranges=windows(cuts,area,origin,c.p)
   const stopped=retain&&windows(cuts,area,origin,target)
@@ -114,6 +118,48 @@ export function strikeAim(g,u,area,target,original,predict,{origin,at}={}){
     }
   }
   return result
+}
+
+function soulPoint(g,e,at){
+  if(leftBefore(g,e,at))return
+  if(e.tempestDash||e.halberd)return projectilePoint(g,e,at)
+  return strikePoint(g,e,at)
+}
+
+// The preceding Thrust or arena sweep resolves first even on a tie.
+// A visible hero inside the swing enchants it against the whole wave.
+function soulLosses(g,release,origin){
+  const {player:u,time:t}=g,swing=u.halberdSlash
+  const at=impactTime(t,swing.at-t)
+  const point=at===release?origin:steering(g,u)?steerBefore(g,u,at):u
+  const contacts=[],lost=new Set()
+  for(const e of g.units){
+    if(e.team===u.team||e.retired||e.returning||e.kind==='tower'||e.kind==='base'||!targetable(e,t)||
+      e.invulnerable>at||e.shroud>at||g.concealed(e,u.team))continue
+    const p=soulPoint(g,e,at)
+    if(p&&(swing.sweep?Math.hypot(p.x-point.x,p.y-point.y)<=arenaRadius+1e-8:
+      coversStrike(slashArea,point,swing.dir,p)))contacts.push(e)
+  }
+  const pure=contacts.some(e=>e.hero)
+  const hit={u,at,pure,spell:true,slot:swing.sweep?2:0,power:swing.power,attackPoint:point}
+  for(const e of contacts){
+    if(e.teleportGuards||g.practice?.guard.has(e))continue
+    if(e.hero){
+      const {health,curtainUntil}=projectSpellSequence(g,e,[hit],u.team)
+      if(!health||curtainUntil>release)lost.add(e)
+    }else if(farmHits(g,e,[hit])[0]?.hp===0)lost.add(e)
+  }
+  return lost
+}
+
+// Souleater resolves on release. Only earlier walks count, but a
+// committed Blade Tempest already moved on the release tick itself.
+export function soulFrame(g,wait=previewWait(g,1)){
+  const {player:u,time:t}=g,at=advanceTime(t,wait)
+  const origin=wait&&steering(g,u)?steerBefore(g,u,at):u
+  const lost=wait&&u.halberdSlash?soulLosses(g,at,origin):undefined
+  const predict=wait?e=>lost?.has(e)?undefined:soulPoint(g,e,at):undefined
+  return {origin,at,predict}
 }
 
 // Impaling Thrust resolves before either hero walks on the contact
@@ -265,21 +311,21 @@ export function smashFlash(g,u,target,direct){
 // cannot supply a soul, and previewing a skill must not consume it.
 export function strikePreview(g,area,v,hidden,origin,frame){
   const u=g.player
-  if(area===slashArea){
-    frame??=thrustFrame(g,undefined,origin,origin&&u.halberdSlash)
+  if(area===slashArea||area===soulArea){
+    frame??=area===soulArea?soulFrame(g):thrustFrame(g,undefined,origin,origin&&u.halberdSlash)
     const targets=[],trails=[]
     for(const {e,p} of candidates(g,u,area,frame.origin,hidden,frame.predict,frame.at,true)){
       const inside=coversStrike(area,frame.origin,v,p)
       if(inside)targets.push(e)
       if(e!==p&&(inside||coversStrike(area,frame.origin,v,e)))trails.push({target:e,p,inside})
     }
-    return {targets,trails,souls:0,shield:0}
+    const souls=area===soulArea?Math.min(3,targets.length):0
+    return {targets,trails,souls,shield:souls?soulShield(u,souls):0}
   }
   origin??=(area===sweepArea&&sweepOrigin(u,2))||u
   const targets=[]
   for(const {e} of candidates(g,u,area,origin,hidden)){
     if(coversStrike(area,origin,v,e))targets.push(e)
   }
-  const souls=area===soulArea?Math.min(3,targets.length):0
-  return {targets,souls,shield:souls?soulShield(u,souls):0}
+  return {targets,souls:0,shield:0}
 }

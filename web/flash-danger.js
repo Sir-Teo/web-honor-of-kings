@@ -18,7 +18,7 @@ import {fanPath} from './fan-contacts.js'
 import {beamHits,beamGap,pulsesLeft,pulseAt} from './beam.js'
 import {whirlContacts} from './whirl-contacts.js'
 import {spinFrames,spinPower,visibleSpin,exposedToSpin,physicalSpinFrames,spinExposure} from './spin-contacts.js'
-import {fireLaneHit,barrageHits} from './barrage-contacts.js'
+import {barrageFlight,barrageHits} from './barrage-contacts.js'
 import {cinderContact,cinderFrames,cinderHits} from './cinder-contacts.js'
 
 // A visible bolt follows its lock, but its wave and each Legacy bounce
@@ -126,7 +126,7 @@ function movingSpells(g,h,point,consider){
   scene.units=g.units.map(e=>e===h?dest:e)
   const hidden=e=>e!==dest&&e!==h&&g.concealed(e,h.team)
   const visible=p=>p.u.team!==h.team&&!p.u.retired&&inSight(g,p,h.team,h)
-  const now=[],then=[]
+  const now=[],then=[],lanes=[]
   function vortex(before,after){
     const a=cinderHits(cinderFrames(g,before,Infinity,h),h)
     const b=cinderHits(cinderFrames(g,after),dest)
@@ -138,9 +138,11 @@ function movingSpells(g,h,point,consider){
       vortex(cinderContact(g,p,hidden),cinderContact(scene,p,hidden))
       continue
     }
-    const a=fireLaneHit(g,p,hidden),b=fireLaneHit(scene,p,hidden)
-    if(a?.target===h)now.push(a.at)
-    if(b?.target===dest)then.push(b.at)
+    lanes.push(p)
+  }
+  if(lanes.length){
+    for(const hit of barrageFlight(g,lanes,h,hidden).values())if(hit.target===h)now.push(hit.at)
+    for(const hit of barrageFlight(scene,lanes,dest,hidden).values())if(hit.target===dest)then.push(hit.at)
   }
   for(const p of g.cinders)if(visible(p))vortex(p,p)
   const hits=times=>barrageHits(h,times.sort((a,b)=>a-b))

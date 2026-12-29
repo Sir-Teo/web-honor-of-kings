@@ -23,7 +23,7 @@ import {meteorContact} from './meteor-contacts.js'
 import {boltCount,boltDelay,nextBolt,echoPoint,echoLanding,inLanding} from './millennium-echo.js'
 import {waveContact,echoContact} from './thunder-contacts.js'
 import {judgmentImpact} from './judgment.js'
-import {fireLaneHit} from './barrage-contacts.js'
+import {barrageFlight} from './barrage-contacts.js'
 import {cinderContact,cinderFrames,inCinders} from './cinder-contacts.js'
 import {dajiContact} from './daji-contacts.js'
 import {repeatRate} from './cai-yan.js'
@@ -288,13 +288,14 @@ export function skillThreats(g,h,add,groundAt){
         if(inCinders(f,f.point??h))hit(source,f.at-t,source.power,1,{stun:f.direct===h})
       }
     }
+    let lanes
     for(const p of g.fireballs){
       if(!p.launched||!visible(p))continue
       if(p.slot)pulses(cinderContact(g,p,hidden.has),p)
-      else{
-        const contact=fireLaneHit(g,p,hidden.has)
-        if(contact?.target===h)hit(p,contact.at-t,p.power,0)
-      }
+      else (lanes??=[]).push(p)
+    }
+    if(lanes)for(const [p,contact] of barrageFlight(g,lanes,h,hidden.has)){
+      if(contact.target===h)hit(p,contact.at-t,p.power,0)
     }
     for(const c of g.cinders)if(visible(c))pulses(c)
   }

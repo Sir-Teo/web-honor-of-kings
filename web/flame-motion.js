@@ -1,6 +1,6 @@
 import {steering,steerBefore} from './ground-steering.js'
 import {previewWait} from './skill-buffer.js'
-import {firePath,fireDistance,fireLanes,fireFocus,cinderPath} from './angela-path.js'
+import {firePath,fireDistance,fireStep,fireLanes,fireFocus,cinderPath} from './angela-path.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {projectilePoint} from './kaizer-motion.js'
 import {stridePaths} from './stride.js'
@@ -27,9 +27,10 @@ const flameDash=(g,u,hidden)=>g.heroes.some(e=>
 // The first sweep includes the nose at release even before the first
 // full movement tick. The last sweep may be a fraction of a tick.
 export function flameMotion(g,u,slot,hidden,draw,origin=draw?.from??flameOrigin(g,u,slot)){
-  // A released Cinders orb has already spent part of its flight.
+  // A released orb has spent part of its flight, and Scorching
+  // Barrage has gained speed since it left Angela's book.
   // Defenders can rely on committed dashes even with walk lead off.
-  const flight=slot&&draw?.launched
+  const flight=draw?.launched
   const lead=!flight&&!!g.settings?.leadAim
   if(!lead&&!flameDash(g,u,hidden))return
   const path=slot?cinderPath:firePath
@@ -39,7 +40,7 @@ export function flameMotion(g,u,slot,hidden,draw,origin=draw?.from??flameOrigin(
   let before=0
   for(let n=Math.max(1,Math.ceil(wait*tickRate-1e-8));;n++){
     const age=Math.max(0,n/tickRate-wait)
-    const d=Math.min(distance,slot?age*path.speed:fireDistance(age))
+    const d=Math.min(distance,slot?age*path.speed:flight?fireStep(draw.reach-distance,age):fireDistance(age))
     steps.push({n,at:advanceTime(g.time,n/tickRate),lo:before,hi:d+path.front})
     if(d>=distance-1e-7)break
     before=d

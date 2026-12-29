@@ -554,7 +554,25 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     for(let j=i+1;j<heroes.length;j++){
       if(crosses(box,heroes[j].bounds,3)){covered=true;break}
     }
-    if(!covered)continue
+    if(!covered){
+      // At a marked camp a level dial can graze the player's HP. Keep
+      // the full ally strip on its row and leave the Smite target fixed.
+      if(focus&&b.plainAlly&&!box.barTop){
+        const front=heroes.find(a=>a.primary&&a.x<b.x&&crosses(a.bounds,box))
+        if(!front)continue
+        const dx=Math.ceil(front.bounds.right-box.left)+2
+        if(dx>5||box.right+dx>w-2)continue
+        const shifted={...box,left:box.left+dx,right:box.right+dx}
+        // A control can graze the two-pixel layout padding above the
+        // dial. Check the rounded paint and tap bounds with a pixel spare.
+        const k=b.heroScale,start=Math.round(b.x+dx-93*k),y=Math.round(b.y)
+        const dial={left:start-56*k-1,right:start+190*k+1,top:y-17*k-1,bottom:y+43*k+1}
+        if(obstacles().some(o=>o!==box&&crosses(dial,o)))continue
+        b.x+=dx
+        Object.assign(box,shifted,{x:b.x})
+      }
+      continue
+    }
     if(b.willAlly){
       liftWill(b,obstacles(),occupied,w,h,focus,focusBox,focusY)
       continue
@@ -622,6 +640,39 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     }
   }
 
+  function placeBeside(b,start,y,k){
+    const row=above(start,y,56*k,203*k,26,48*k,obstacles(),w,24,b.bounds)
+    if(!row||row.bottom>h-2)return false
+    b.x=b.bounds.x=start+93*k
+    b.readout=null
+    b.compact={y:row.y,k,beside:true}
+    b.hideName=true
+    Object.assign(b.bounds,row)
+    delete b.bounds.barTop
+    return true
+  }
+
+  // A tall status above the player can block both rows for a hero
+  // just to the left. Keep the right end of that HP fill visible and
+  // leave space for the selected value even before the first tap.
+  for(const b of heroes){
+    if(b.compact||!b.plainEnemy||b.underPortrait||!b.u.hp||b.y<0||b.y>=h)continue
+    const y=Math.round(b.y),k=b.heroScale
+    const front=heroes.find(a=>a.primary&&a.u.team!==b.u.team&&a.x>b.x&&
+      a.y-(a.bounds.barTop??a.bounds.top)>=28&&framesOverlap(a,b,3))
+    if(!front)continue
+    const left=Math.round(b.x-93*k)
+    const end=left+186*k*b.u.hp/healthSegments(b.u,time,false).total
+    if(end<front.bounds.left+16||b.x+93*k<front.bounds.left+186*k*.375)continue
+    if(heroes.some(a=>a!==b&&a.pairEnemy&&framesOverlap(a,b)))continue
+    for(const scale of [.32,.3,.28,.25]){
+      const start=Math.floor(front.bounds.left-203*scale-2)
+      const center=start+93*scale
+      if(center>b.x||b.x-center>Math.max(36,93*k))continue
+      if(placeBeside(b,start,y,scale))break
+    }
+  }
+
   // A portrait and the player's status badge can leave a gap narrower
   // than the normal compact row. Reserve the dial, selection frame and
   // HP number together, even before the first tap or skill lock.
@@ -640,17 +691,8 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
       const max=Math.floor(portrait.left)-1-Math.ceil(203*k)
       if(min>max)continue
       const start=Math.max(min,Math.min(max,Math.round(b.x-93*k)))
-      const center=start+93*k
-      if(Math.abs(center-b.x)>Math.max(40,93*scale))continue
-      const row=above(start,y,56*k,203*k,26,48*k,obstacles(),w,24,b.bounds)
-      if(!row||row.bottom>h-2)continue
-      b.x=b.bounds.x=center
-      b.readout=null
-      b.compact={y:row.y,k,beside:true}
-      b.hideName=true
-      Object.assign(b.bounds,row)
-      delete b.bounds.barTop
-      break
+      if(Math.abs(start+93*k-b.x)>Math.max(40,93*scale))continue
+      if(placeBeside(b,start,y,k))break
     }
   }
 

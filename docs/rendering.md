@@ -211,6 +211,10 @@ An injured enemy soldier’s HP strip can rise up to 40 pixels when the player�
 
 If an allied bar covers the center of a wounded enemy soldier, the browser can fit the ally’s level and HP into a smaller row up to 44 pixels higher and 30 pixels to either side. The soldier keeps its original tap target even when the white Last Hit strip turns red or Last Hit hints are off. A timer or status label on the ally keeps priority.
 
+If a tall status above your hero leaves too little room for an enemy’s HP bar on the left, the bar can shrink and slide sideways. The layout reserves room for the selected HP number so you can tap the same spot again to clear the lock.
+
+At a marked camp, a nearby ally’s level dial can shift up to five pixels to the right to clear the edge of your health bar. The monster’s Smite marker and tap area stay together.
+
 When a stunned ally hides a white last-hit fill or overlaps the player near a marked camp, the ally’s bar can rise up to 44 pixels and shift up to 18 pixels sideways. The layout keeps space for the opening stun icon, full label and duration track. If the group cannot fit, the ally keeps the original position.
 
 A camp name and HP can slide to either side when they cover a hero or a landing ring. The health strip and its tap target stay in place. The text stays over at least part of the strip and keeps its original position if neither side has room.

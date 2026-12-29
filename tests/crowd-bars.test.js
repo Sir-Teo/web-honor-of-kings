@@ -552,6 +552,28 @@ test('a paired row yields to the HUD, hero bodies, control labels and narrow gap
   }
 })
 
+test('a small dial overlap at a marked camp clears without moving the Smite target',()=>{
+  for(const mode of ['clear','padded','blocked','unmarked','apart']){
+    const {self,ally,camp,draw}=fight(320)
+    const x=mode==='apart'?258:250.43
+    Object.assign(self,{x:160,y:212.6,width:69.57})
+    Object.assign(ally,{x,y:209.1,width:69.57})
+    Object.assign(camp,{x:216,y:182,above:26,below:14,left:55,right:55})
+    if(mode==='unmarked')camp.sword=null
+    const hud=mode==='blocked'?[{left:288,right:312,top:195,bottom:224}]:
+      mode==='padded'?[{left:281.61,right:313.61,top:168.36,bottom:200.36}]:[]
+    draw({bars:[self,ally],hud})
+    if(mode==='clear'||mode==='padded'){
+      assert.ok(ally.bounds.left>=self.bounds.right+2)
+      assert.ok(ally.x>x&&ally.x-x<=5)
+      assert.equal(ally.x,ally.bounds.x)
+      assert.ok(!overlaps(ally.bounds,camp.bounds))
+    }else assert.equal(ally.x,x)
+    assert.equal(ally.compact,null)
+    assert.deepEqual([self.x,ally.y,camp.x,camp.y],[160,209.1,216,182])
+  }
+})
+
 test('a marked camp can rise with the ally under it, keeping all three health bars clear',()=>{
   for(const [width,x,y,heroWidth] of [[320,216,210,70],[740,436,107,82]]){
     const {self,ally,camp,draw}=fight(width)
@@ -1364,5 +1386,47 @@ test('a wounded soldier stays visible below a plain ally when its white fill tur
     assert.equal(ally.compact.y,216)
     for(const other of [self.bounds,self.body,m.bounds,m.laneBody,ally.body])
       assert.ok(!overlaps(ally.bounds,other))
+  }
+})
+
+test('a stun above the player leaves the adjacent enemy HP and both taps clear',()=>{
+  for(const dx of [-49,-50,-51,-52,-54,-55,-57]){
+    const {self,enemy,draw}=fight(568)
+    self.width=enemy.width=64
+    self.y=enemy.y=116
+    self.x=284
+    self.u.stun=62
+    const effects={left:110,right:177,top:49,bottom:78}
+    const paint=(locked=false)=>{
+      enemy.x=self.x+dx
+      enemy.selection=locked?'Battle_bgHp_Select2':null
+      enemy.barLock=locked
+      draw({bars:[self,enemy],units:[],hud:[effects]})
+      assert.ok(enemy.compact?.beside)
+      assert.ok(enemy.bounds.right<self.bounds.left)
+      assert.ok(!overlaps(enemy.bounds,effects))
+      assert.ok(Math.abs(enemy.x-self.x-dx)<=36)
+      assert.equal(self.x,284)
+      return {x:enemy.x,...enemy.compact}
+    }
+    const first=paint()
+    assert.deepEqual(paint(true),first)
+    assert.deepEqual(paint(),first)
+  }
+})
+
+test('a visible HP endpoint or a blocked left lane keeps the original anchor',()=>{
+  for(const mode of ['no stun','visible endpoint','blocked']){
+    const {self,enemy,draw}=fight(568)
+    self.width=enemy.width=64
+    self.y=enemy.y=116
+    self.x=284
+    enemy.x=230
+    if(mode!=='no stun')self.u.stun=62
+    if(mode==='visible endpoint')enemy.u.hp=500
+    const hud=mode==='blocked'?[{left:140,right:230,top:66,bottom:125}]:[]
+    draw({bars:[self,enemy],units:[],hud})
+    assert.equal(enemy.compact,null)
+    assert.equal(enemy.x,230)
   }
 })

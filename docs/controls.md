@@ -535,6 +535,8 @@ Arthur’s **Valiant Charge** checks whether the minion will stay close enough f
 
 For Liu Shan’s slam and Dian Wei’s cleave, **Last Hit** checks where the soldier will be when the blow lands. Wukong’s staff and Kaizer’s **Blade Tempest** follow-up also check reach from the landing point. If a queued target gets away, the dash arrow disappears. Tap again to select a closer soldier.
 
+When an allied Lu Bu attacks a wave, **Last Hit** checks which soldiers are inside the 200° arc of **Impaling Thrust**. It also accounts for his landing and the sweep that follows. A visible enemy hero caught in the swing can turn the damage against soldiers into true damage.
+
 When an allied Wuyan attacks enemy soldiers, **Last Hit** checks the center and rim of **Shock and Awe**. During **Hurricane Hammer**, the helmet follows each turn, including a dash through the wave. If petrification could stop a moving soldier, the guide waits for the outcome before counting another hit on its path.
 
 If an allied Liu Shan is attacking the wave, watch the white strips before tapping **Last Hit**. **Robo Smash** follows Liu Shan until his fists meet. The **Overcharge** slam lands where he aimed at takeoff. A later spin pulse can finish a soldier before your swing, moving the helmet to a surviving target.
@@ -805,7 +807,7 @@ Hold **Impaling Thrust** to see where the blade will land if you keep steering. 
 
 Against a visible Wukong on **Nimbus Cloud**, the previews for **Impaling Thrust**, **Robo Smash** and Liu Shan’s spin follow the flight even with **Lead moving targets** off. Check the diamond to see where Wukong will be at impact. An earlier hit can interrupt the flight and change that position.
 
-Hold **Souleater** to see the shield from up to three visible enemies, including soldiers and jungle monsters. This works with Group aim on or off. A target inside the half-unit gap in front of Lu Bu gives no shield. A hidden opponent can still be caught on release. Try it in [Practice → Targets → Arc](setup.md#mid-lane-targets).
+Hold **Souleater** to see the shield from up to three visible enemies, including soldiers and jungle monsters. This works with Group aim on or off. A target inside the half-unit gap in front of Lu Bu gives no shield. When you queue Souleater, keep steering to see how the shield changes at release. The count excludes visible enemies your pending Thrust or sweep would defeat. A hidden opponent can still be caught on release. Try it in [Practice → Targets → Arc](setup.md#mid-lane-targets).
 
 If you lock a hero before holding Daji’s second skill or the ultimate of Consort Yu, Arthur or Dian Wei, losing that lock cancels a stationary release. **Target lost · Aim again** appears even if the enemy returns immediately. Swipe to choose a new target or lift to cancel without spending mana or starting cooldown. A manually aimed leap follows its own mark. The browser applies this safeguard in both indicator modes.
 
@@ -1039,7 +1041,7 @@ The warning checks your movement before each sweep, even with **Lead moving targ
 
 **Meteor 1/4** means Xiao Qiao’s first meteor is falling toward you. The red ring and timer count down to the hit. Leaving the circle can stop future selections, but the falling meteor follows you. To practice blocking it, play Wukong against Xiao Qiao, open **Practice → Enemy cast** and select **Meteor Storm**. Tap **Protective Shroud** when it reads **Block**. A successful block keeps the next meteor at **1/4**.
 
-**Fireballs ×5** means five visible shots from Scorching Barrage would reach you. Each red line leads to a predicted contact. The timer counts down to the first one. The count can drop between hits because the outer fireballs travel farther. Follow the chevrons for a route that avoids at least one hit, even if you cannot dodge all five.
+**Fireballs ×5** means five visible shots from Scorching Barrage would reach you. Each red line leads to a predicted contact. The timer counts down to the first one. The count can drop between hits because the outer fireballs travel farther. A visible ally dashing across the path can intercept a shot. If the first shots would defeat that ally, the warning counts later shots that can reach you. Follow the chevrons for a route that avoids at least one hit, even if you cannot dodge all five.
 
 Watch Kaizer when Angela fires **Chaos Cinders**. Either step of **Blade Tempest** can put him in front of the orb. A direct stun can stop his dash. A glancing hit lets him keep going, so check the later pulses before using **Flash**.
 

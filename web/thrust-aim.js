@@ -1,11 +1,34 @@
 import {shape} from './aim.js'
 import {queuedHeading} from './dash.js'
-import {slashArea,slashDamage} from './lu-bu.js'
+import {slashArea,slashDamage,soulArea,souleaterBox} from './lu-bu.js'
 import {advanceTime,impactCountdown,tickRate} from './match-clock.js'
 import {skillDelay} from './skill-buffer.js'
 import {skillDamage} from './skill-damage.js'
-import {strikePreview,tapThrust,thrustFrame} from './strike-aim.js'
+import {strikePreview,tapThrust,thrustFrame,soulFrame,strikeAim} from './strike-aim.js'
 import {projectSequence} from './team-aid.js'
+
+export function soulGuide(g,hidden){
+  const {player:u,input:i,time:t}=g
+  const q=!i.preview&&i.bufferedSkill?.i===1&&i.bufferedSkill
+  if(u.hero.id!==123||!q&&(!i.preview||i.shape!==souleaterBox)||i.cancel||i.castError||
+    !u.hp||g.botPlayer||g.replay||g.winner!=null||u.recall||u.teleport||
+    !u.ranks[1]||u.cd[1]>t||u.mana<u.hero.cost[1])return
+  const delay=skillDelay(g,1)
+  if(delay&&(!delay.queue||!delay.ticks))return
+  const frame=soulFrame(g,(delay?.ticks??0)/tickRate)
+  const {origin,predict,at}=frame
+  if(q&&q.until<at-1e-8)return
+  const focus=q&&(q.portrait??q.lock?.target)
+  if(focus?.hero&&predict&&!predict(focus))return
+  const aim=q?queuedHeading(g,q,origin,predict):{dir:i.preview,target:i.castTarget}
+  if(!aim)return
+  if(q&&aim.target?.hero&&!q.portrait&&!q.lock?.target?.hero&&g.settings.groupAim)
+    aim.dir=strikeAim(g,u,soulArea,aim.target,aim.dir,predict,frame)??aim.dir
+  const view=strikePreview(g,soulArea,aim.dir,e=>hidden.has(e),origin,frame)
+  const {souls,shield}=view
+  const label=souls?souls+(souls===1?' soul':' souls')+' · '+Math.round(shield)+' shield':'No soul target'
+  return {...view,...aim,origin,queued:!!q,label}
+}
 
 function thrustPlan(g,blink){
   const {player:u,input:i,time:t}=g,spec=shape(u.hero,0)

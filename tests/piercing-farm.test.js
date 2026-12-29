@@ -3512,3 +3512,66 @@ test('Wuyan never spends a random petrification roll to predict subsequent movin
     assert.equal(rolls,0)
   }
 })
+
+function halberdLane(i=0,d=3){
+  const state=scene(123,169,5,d),{g,a,other}=state
+  a.ranks=[1,1,1]
+  Object.assign(other,{x:46,y:54})
+  assert.ok(g.cast(a,i,{x:1,y:0,distance:d}))
+  return state
+}
+
+test('Lu Bu redirects Last Hit during Impaling Thrust and the delayed arena sweep',()=>{
+  for(const [i,d] of [[0,3],[0,5.25],[2,4.75]]){
+    const {g,u,a,m,other,step,forecast}=halberdLane(i,d)
+    step(i?58:15)
+    a.stun=g.time+1
+    const before=[a.enchant,a.x,a.y,a.halberdSlash,m.hp,g.seed]
+    assert.ok(forecast().hp<=0)
+    assert.equal(lastHitHint(g,m),false)
+    const {unit,gold}=lastHitGuide(g)
+    assert.equal(unit,other)
+    assert.equal(lanePlan(g,u,m).target,other)
+    assert.equal(g.auxiliaryTarget('minion'),other)
+    assert.deepEqual([a.enchant,a.x,a.y,a.halberdSlash,m.hp,g.seed],before)
+    g.attack(u,other)
+    step(4)
+    assert.equal(m.hp,36)
+    step()
+    assert.equal(m.hp,0)
+    step(12)
+    assert.deepEqual(g.fx.filter(f=>f.lastHit).map(f=>f.text),['+'+gold+'g'])
+  }
+})
+
+test('Lu Bu uses the committed 200-degree sector after moving, even if facing changes',()=>{
+  for(const [d,degrees,inside] of [[5.25,0,true],[5.251,0,false],[4,100,true],[4,100.01,false]]){
+    const {g,u,a,m,step}=halberdLane()
+    const angle=degrees*Math.PI/180
+    step(16)
+    Object.assign(a,{x:m.x-d*Math.cos(angle),y:m.y-d*Math.sin(angle),face:{x:-1,y:0}})
+    const planned=laneSpellContacts(g,u.team,4).get(m)??[]
+    assert.deepEqual(planned.map(h=>h.tick),inside?[4]:[])
+    step(4)
+    assert.equal(m.hp===0,inside)
+  }
+})
+
+test('Lu Bu enchants before hitting a soldier only with a visible unblocked hero contact',()=>{
+  for(const mode of ['clear','shroud','hidden']){
+    const {g,u,a,m,step}=halberdLane()
+    const e=Object.assign(g.heroes.find(e=>e.team!==u.team),{x:m.x,y:m.y+1})
+    a.enchant=10
+    const power=a.halberdSlash.power
+    Object.assign(m,{hp:2000,immune:2})
+    if(mode==='shroud')e.shroud=5
+    if(mode==='hidden')g.concealed=v=>v===e
+    const hits=laneSpellContacts(g,u.team,20).get(m)??[]
+    assert.deepEqual(hits.map(h=>[h.pure,h.power]),mode==='clear'?[[true,power]]:[])
+    assert.equal(a.enchant,10)
+    assert.equal(m.hp,2000)
+    if(mode==='hidden')continue
+    step(20)
+    assert.equal(m.hp,mode==='clear'?2000-power:2000)
+  }
+})

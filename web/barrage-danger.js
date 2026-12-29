@@ -1,5 +1,5 @@
 import {fireStep} from './angela-path.js'
-import {fireLaneHit,barrageHits} from './barrage-contacts.js'
+import {barrageFlight,barrageHits} from './barrage-contacts.js'
 import {impactTime,tickRate} from './match-clock.js'
 import {reacted} from './difficulty.js'
 import {inSight} from './vision.js'
@@ -9,17 +9,17 @@ import {dist} from './kits.js'
 
 // Precompute the moving collision boxes in the hero's local coordinates.
 // A visible teammate can stop one lane while its neighbors fly past.
-function sweep(g,h,p,hidden){
-  const blocker=fireLaneHit(g,p,hidden,h)
+function sweep(g,h,p,blocker){
   const along=(h.x-p.x)*p.v.x+(h.y-p.y)*p.v.y
   const side=(h.y-p.y)*p.v.x-(h.x-p.x)*p.v.y
-  const limit=blocker?.reach??Infinity
   const travel=p.reach-p.left,boxes=[]
   for(let i=1,from=0;from<p.left-1e-7;i++){
     const to=Math.min(p.left,fireStep(travel,i/tickRate))
-    const hi=Math.min(limit,to+p.front)
-    boxes.push({from,hi,at:impactTime(g.time,i/tickRate)})
-    if(hi>=limit||to<=from)break
+    const at=impactTime(g.time,i/tickRate)
+    const stopped=blocker&&at>=blocker.at
+    const hi=stopped?Math.min(blocker.reach,to+p.front):to+p.front
+    boxes.push({from,hi,at})
+    if(stopped||to<=from)break
     from=to
   }
   return {p,along,side,boxes}
@@ -28,8 +28,8 @@ function sweep(g,h,p,hidden){
 // A sidestep can enter a neighboring lane that would otherwise miss.
 // Test all visible shots on every candidate route, in simulation order.
 function exitFor(g,h,shots,count,manual){
-  const hidden=e=>g.concealed(e,h.team)
-  const tracks=shots.map(p=>sweep(g,h,p,hidden))
+  const blockers=barrageFlight(g,shots,h,e=>e===h||g.concealed(e,h.team))
+  const tracks=shots.map(p=>sweep(g,h,p,blockers.get(p)))
   const axis=shots[0].axis
   const across=Math.atan2(axis.x,-axis.y)
   let best=Infinity,exit
@@ -73,15 +73,17 @@ export function barrageDanger(g,h,dt){
     if(p.slot||!p.launched||p.u.team===h.team||p.u.retired||!inSight(g,p,h.team,h)||
       dt!=null&&!reacted(g,h,p,dt))continue
     shots.push(p)
-    const hit=fireLaneHit(g,p,e=>g.concealed(e,h.team))
-    if(hit?.target===h)hits.push({...hit,p})
+  }
+  if(!shots.length)return
+  for(const [p,hit] of barrageFlight(g,shots,h,e=>g.concealed(e,h.team))){
+    if(hit.target===h)hits.push({...hit,p})
   }
   if(!hits.length)return
   hits.sort((a,b)=>a.at-b.at)
   const {first,count}=barrageHits(h,hits.map(hit=>hit.at))
   if(!count||h.recall&&h.recall<first-1e-8)return
   const t=g.time
-  const fixed=h.stun>t||h.beam>t||h.teleport||h.hammerDash||h.mechJump
+  const fixed=h.tempestDash||h.stun>t||h.beam>t||h.teleport||h.hammerDash||h.mechJump
   const exit=fixed?undefined:exitFor(g,h,shots,count,dt==null)
   return {hits,count,first,exit}
 }

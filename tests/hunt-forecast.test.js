@@ -3757,3 +3757,109 @@ test('Wuyan can steer into or away from the next Hurricane pulse with Smite held
     assert.equal(v.hp,leave?1650:hint.remaining)
   }
 })
+
+function halberdCamp(i=0,d=3){
+  const state=scene(),{g,u,v}=state
+  const a=Object.assign(g.makeHero(heroes.find(h=>h.id===123),u.team,1),v.spawn,
+    {x:v.x-d,ranks:[1,1,1]})
+  g.heroes.push(a)
+  g.units.push(a)
+  Object.assign(v,{aggro:null,hp:2050})
+  u.x=v.x-4
+  assert.ok(g.cast(a,i,{x:1,y:0,distance:d}))
+  return {...state,a}
+}
+
+test('Lu Bu opens Smite at Thrust or sweep damage, never at the launch',()=>{
+  for(const [i,d] of [[0,3],[0,5.25],[2,3.4],[2,5]]){
+    const {g,u,a,v,step,cue}=halberdCamp(i,d)
+    if(i)step(35)
+    const n=i?28:20,label=i?'Halberd sweep':'Thrust'
+    const state=()=>[v.hp,v.shroud,v.stun,v.aggro,a.x,a.y,a.enchant,g.seed]
+    const before=state(),hint=cue()
+    assert.equal(hint.at,advanceTime(g.time,n/30))
+    assert.equal(hint.reason,label+' → Smite')
+    assert.ok(huntContacts(g,u,v,g.time+2).every(h=>h.conditional))
+    assert.deepEqual(state(),before)
+    step(n-1)
+    assert.equal(v.hp,2050)
+    assert.equal(cue().text,label+' → Smite · 0.03s')
+    step()
+    assert.equal(v.hp,hint.remaining)
+    assert.equal(cue().text,'Smite now')
+  }
+})
+
+test('Lu Bu preserves enchant on the sweep and spends Shroud only on the landing',()=>{
+  const {g,u,a,v,step,cue}=halberdCamp(2)
+  step(39)
+  v.ranks=[1,1,1]
+  v.immune=v.shroud=a.enchant=g.time+2
+  const hint=cue()
+  assert.equal(hint.reason,'Halberd sweep → Smite')
+  assert.equal(hint.remaining,1400)
+  assert.equal(v.shroud,g.time+2)
+  step(6)
+  assert.ok(v.shroud<=g.time)
+  assert.equal(v.hp,2050)
+  assert.equal(v.aggro,null)
+  assert.equal(cue(),undefined)
+  step(6)
+  assert.equal(cue().remaining,1400)
+  step(12)
+  assert.equal(v.hp,hint.remaining)
+})
+
+test('Lu Bu only forecasts true Thrust damage through a visible hero and drops missing casts',()=>{
+  const {g,u,a,v,cue,step}=halberdCamp()
+  const e=Object.assign(g.heroes.find(e=>e.team!==u.team),v.spawn,{y:v.y+1,revealed:g.time+2})
+  v.immune=a.enchant=g.time+2
+  const future=()=>huntContacts(g,u,v,g.time+2)
+  assert.equal(cue().remaining,1450)
+  e.shroud=g.time+2
+  assert.equal(cue().text,'450 HP to Smite')
+  const concealed=g.concealed
+  e.shroud=0
+  g.concealed=actor=>actor===e
+  assert.equal(cue().text,'450 HP to Smite')
+  g.concealed=concealed
+  for(const [key,value] of [['retired',true],['team',1],['hp',0],['halberdSlash',null]]){
+    const saved=a[key]
+    a[key]=value
+    assert.deepEqual(future(),[])
+    a[key]=saved
+  }
+  step(20)
+  assert.equal(v.hp,1450)
+})
+
+test('an enchanted Thrust does not start Hunter pulses for an allied jungler',()=>{
+  const {g,u,a,v,cue,step}=halberdCamp()
+  Object.assign(a,{gold:10000,common:'smite'})
+  assert.ok(purchase(a,indexOf(1511)))
+  Object.assign(g.heroes.find(e=>e.team!==u.team),v.spawn,{y:v.y+1,revealed:g.time+2})
+  v.hp=2210
+  assert.equal(cue().text,'610 HP to Smite')
+  step(20)
+  assert.equal(v.hp,1610)
+  assert.ok(!v.hunters?.has(a))
+  step(15)
+  assert.equal(v.hp,1610)
+  assert.equal(cue().text,'10 HP to Smite')
+})
+
+test('Lu Bu can steer the edge of a committed Thrust into or away from a Smite target',()=>{
+  for(const leave of [false,true]){
+    const {g,u,v,cue,step}=scene(123)
+    delete g.playerActions
+    Object.assign(v,{aggro:null,hp:1950})
+    Object.assign(u,{x:v.x-5.25,ranks:[1,1,1]})
+    assert.ok(g.cast(u,0,{x:1,y:0}))
+    step(17)
+    g.input.move.x=leave?-1:1
+    const hint=cue()
+    assert.equal(hint.reason,leave?undefined:'Thrust → Smite')
+    step(3)
+    assert.equal(v.hp,leave?1950:hint.remaining)
+  }
+})
