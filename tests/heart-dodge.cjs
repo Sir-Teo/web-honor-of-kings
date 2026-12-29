@@ -7,8 +7,9 @@ async function run(){
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
     const sizes=webgl?[[740,320]]:[[320,568],[740,320],[1280,720]]
-    for(const [width,height,mode] of [[740,320,'fandash'],[740,320,'oakdash'],[740,320,'oakleap'],[740,320,'slingdash'],[740,320,'souldash'],[740,320,'branddash'],[740,320,'clockdash'],[740,320,'clockfield'],[740,320,'note'],[740,320,'brand'],[740,320,'tempest'],[740,320,'thunder'],[740,320,'echo'],[740,320,'judgment'],[740,320,'lapse'],[740,320,'arrow'],[740,320,'afterglow'],[740,320,'ice'],[740,320,'fan'],[740,320,'storm'],...sizes]){
+    for(const [width,height,mode] of [[740,320,'fandash'],[740,320,'oakdash'],[740,320,'oakleap'],[740,320,'slingdash'],[740,320,'souldash'],[740,320,'branddash'],[740,320,'clockdash'],[740,320,'clockfield'],[740,320,'note'],[740,320,'brand'],[740,320,'tempest'],[740,320,'thunder'],[740,320,'echo'],[740,320,'echocharge'],[740,320,'judgment'],[740,320,'lapse'],[740,320,'arrow'],[740,320,'afterglow'],[740,320,'ice'],[740,320,'fan'],[740,320,'storm'],...sizes]){
       const dash=mode?.endsWith('dash')||mode==='clockfield'
+      const charge=mode==='echocharge'
       const touch=width<1000
       const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
       p.setDefaultTimeout(webgl?45000:15000)
@@ -18,9 +19,9 @@ async function run(){
       await p.addInitScript(leadAim=>localStorage.setItem('hok.preferences',JSON.stringify({holdSkillInfo:false,autoAttack:false,leadAim})),dash||mode==='ice'||mode==='lapse')
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#solo')
-      await press('.roster button:has-text("'+(mode==='fandash'?'Xiao Qiao':mode==='oakdash'||mode==='oakleap'?'Consort Yu':mode==='slingdash'?'Gao':mode==='souldash'?'Daji':mode==='note'?'Cai Yan':mode==='branddash'||mode==='brand'||mode==='tempest'?'Kaizer':mode==='thunder'||mode==='echo'||mode==='judgment'?'Devara':dash||mode==='lapse'?'Sun Bin':mode==='arrow'||mode==='afterglow'?'Hou Yi':mode==='ice'?'Wang Zhaojun':mode?'Xiao Qiao':'Daji')+'")')
+      await press('.roster button:has-text("'+(mode==='fandash'?'Xiao Qiao':mode==='oakdash'||mode==='oakleap'?'Consort Yu':mode==='slingdash'?'Gao':mode==='souldash'?'Daji':mode==='note'?'Cai Yan':mode==='branddash'||mode==='brand'||mode==='tempest'?'Kaizer':mode==='thunder'||mode==='echo'||charge||mode==='judgment'?'Devara':dash||mode==='lapse'?'Sun Bin':mode==='arrow'||mode==='afterglow'?'Hou Yi':mode==='ice'?'Wang Zhaojun':mode?'Xiao Qiao':'Daji')+'")')
       await press('#practice')
-      await press(dash?'.opponents [value="193"]':'.opponents [value="123"]')
+      await press(charge?'.opponents [value="166"]':dash?'.opponents [value="193"]':'.opponents [value="123"]')
       await p.evaluate(async mode=>{
         const {Match}=await import('./game.js')
         const tick=Match.prototype.tick
@@ -39,6 +40,12 @@ async function run(){
           Object.assign(u,{x:dash?44:46,y:50})
           Object.assign(v,{x:mode==='arrow'?58:mode==='lapse'||mode==='echo'?54:51,y:50,hp:10000,max:10000,revealed:10})
           window.step=n=>{while(n-->0)tick.call(g,1/30);labels.clear()}
+          if(mode==='echocharge'){
+            Object.assign(v,{x:54.5,charge:g.time+5})
+            g.attack(v,g.add(u.team,'minion',{x:50.5,y:50},5000,0,1))
+            window.leap=!!v.chargeDash
+            return
+          }
           window.leap=dash?g.cast(v,1,{x:0,y:1}):g.cast(v,2,{x:mode==='oakleap'||mode==='echo'||mode==='thunder'||mode==='note'||mode==='brand'||mode==='tempest'?-1:1,y:0,distance:mode==='oakleap'||mode==='judgment'||mode==='thunder'||mode==='note'||mode==='brand'||mode==='tempest'?2:5})
         }
       },mode)
@@ -221,16 +228,16 @@ async function run(){
         await p.close()
         continue
       }
-      if(mode==='echo'){
+      if(mode==='echo'||charge){
         const button=p.locator('.spell.s2')
         const hold=await skillGesture(p,button,true)
-        const capture=state=>process.env.CAPTURE&&p.screenshot({path:'.work/echo-leap-'+(webgl?'3d-':'')+state+'-'+width+'.png'})
-        await p.evaluate(()=>step(18))
+        const capture=state=>process.env.CAPTURE&&p.screenshot({path:'.work/echo-'+(charge?'charge-':'leap-')+(webgl?'3d-':'')+state+'-'+width+'.png'})
+        if(!charge)await p.evaluate(()=>step(18))
         await hold.down()
         await hold.move(-40)
         const show=async (delay,bolt)=>{
           const hint='Land in '+delay+'s · 1 in range'
-          const detail=hint+' · Lu Bu lands in range'+(bolt?' · Next bolt on Lu Bu':'')
+          const detail=hint+(charge?'':' · Lu Bu lands in range')+(bolt?' · Next bolt on '+(charge?'Arthur':'Lu Bu'):'')
           await p.waitForFunction(s=>document.querySelector('.spell.s2').dataset.echoHint===s,detail)
           assert.ok((await button.getAttribute('aria-description')).includes(detail))
           assert.equal(await p.innerText('#status span'),hint)
@@ -238,24 +245,24 @@ async function run(){
         await show('1.5',false)
         await capture('held')
         await hold.up()
-        await p.evaluate(()=>step(18))
-        await show('0.9',true)
+        await p.evaluate(n=>step(n),charge?1:18)
+        await show(charge?'1.5':'0.9',true)
         await capture('bolt')
-        assert.deepEqual(await p.evaluate(()=>{
+        assert.deepEqual(await p.evaluate(charge=>{
           const v=g.heroes[1],u=g.player
-          step(8)
+          step(charge?7:8)
           const hp=v.hp
           step(1)
           const bolt=v.hp
-          step(17)
+          step(charge?35:17)
           const before=v.hp
           step(1)
           return [hp===10000,bolt<hp,before<bolt,v.hp<before,u.resolve]
-        }),[true,true,true,true,2])
+        },charge),[true,true,true,true,charge?4:2])
         await p.waitForFunction(()=>!document.querySelector('.spell.s2').dataset.echoHint)
         assert.doesNotMatch(await button.getAttribute('aria-description')||'',/Next bolt|lands in range/)
         assert.deepEqual(errors,[])
-        console.log(width,height,webgl?'WebGL':'Canvas','Millennium Echo skips flight and reconnects on landing')
+        console.log(width,height,webgl?'WebGL':'Canvas',charge?'Millennium Echo catches Arthur during charge':'Millennium Echo skips flight and reconnects on landing')
         await p.close()
         continue
       }

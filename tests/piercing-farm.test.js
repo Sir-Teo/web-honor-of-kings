@@ -4349,3 +4349,33 @@ test('a visible charge, staff lunge or Thunderblaze can carry an attached fuse i
     assert.equal(m.hp,clear?36:0)
   }
 })
+
+test('a carried fuse crosses the soldier on the airborne leap tick before Lu Bu lands',()=>{
+  for(const [direction,age,burst] of [[1,21,false],[1,22,true],[1,30,true],[-1,19,true],[-1,20,false]]){
+    const {g,u,a,m,other,step}=scene(118,169,6,10)
+    a.ranks=[1,1,1]
+    other.y=55
+    const e=Object.assign(g.makeHero(hero(123),1,1),{
+      x:m.x-(direction>0?6:2),y:m.y,ranks:[1,1,1],revealed:10,nextShop:100
+    })
+    g.heroes.push(e)
+    g.units.push(e)
+    assert.ok(g.cast(a,0,forwardCast))
+    step(20)
+    const bomb=e.bomb
+    step(Math.round((bomb.until-g.time)*30)-age)
+    assert.ok(g.cast(e,2,{x:direction,y:0,distance:6}))
+    step(age-9)
+    const snapshot=()=>[g.seed,e.x,e.y,e.untargetableUntil,e.bomb,m.hp]
+    const before=snapshot()
+    const hits=()=>laneSpellContacts(g,u.team,9).get(m)??[]
+    assert.deepEqual(hits().map(h=>[h.kind,h.tick]),burst?[['fuse',9]]:[])
+    assert.equal(lastHitHint(g,m),!burst)
+    assert.deepEqual(snapshot(),before)
+    step(8)
+    assert.equal(m.hp,36)
+    step()
+    assert.ok(e.untargetableUntil>g.time)
+    assert.equal(m.hp,burst?0:36)
+  }
+})

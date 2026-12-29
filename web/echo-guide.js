@@ -1,4 +1,4 @@
-import {projectilePoint} from './kaizer-motion.js'
+import {strikeDash,strikeDashPoint} from './strike-motion.js'
 import {shape} from './aim.js'
 import {thunderOrigin,thunderInterrupt} from './dash.js'
 import {skillDelay} from './skill-buffer.js'
@@ -27,7 +27,7 @@ export function echoGuide(g,hidden){
   const lead=g.settings.leadAim&&stridePositions(g,u)
   const range=Math.max(echoRadius,bolts?boltRange+Math.hypot(center.x-origin.x,center.y-origin.y):0)
   const reach=range+(lead?maxStrideSpeed*(at-t):0)
-  const position=(e,time)=>e.tempestDash?projectilePoint(g,e,time):
+  const position=(e,time)=>strikeDash(e)?strikeDashPoint(g,e,time):
     lead&&Math.hypot(e.x-center.x,e.y-center.y)<=reach?lead(e,time):e
   const targets=[],trails=[],rings=[]
   let leap

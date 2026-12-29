@@ -1,9 +1,10 @@
+import {supportDash} from './support-motion.js'
 import {attackDashRoute} from './attack-dash.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {windBonus} from './boots.js'
 import {homingWait} from './projectiles.js'
 import {projectilePoint} from './kaizer.js'
-import {nimbusPoint} from './wukong.js'
+import {nimbusPoint,advanceSupport,leapPoint,vaultDuration} from './wukong.js'
 import {steering,steeringPath} from './ground-steering.js'
 
 // One forecast can contain several bolts. Share positions, but never
@@ -18,7 +19,7 @@ export function defenseMotion(g,u,fightAt,runner=u,walkAs){
 // target also sees the walk after landing, which follows bolt contact.
 export function homingMotion(g,u,fightAt,afterWalk=false,walkAs){
   const sample=walk=>walk&&afterWalk?at=>walk(advanceTime(at,1/tickRate)):walk
-  let dash,end
+  let dash,end,vault
   if(u.tempestDash){
     dash=at=>projectilePoint(g,u,at)
     end=u.tempestDash.end
@@ -26,16 +27,35 @@ export function homingMotion(g,u,fightAt,afterWalk=false,walkAs){
     const path=attackDashRoute(g,u)
     end=path?.end??g.time
     dash=path?at=>at+1e-8>=end?path.to:path.point(at):()=>u
+  }else if(u.leap||u.sweepDash?.kind==='advance'){
+    // The contact scan runs before bolts. The airborne step comes
+    // afterwards, but still precedes a fresh tower lock on this tick.
+    const sweep=u.sweepDash
+    if(u.stun>impactTime(g.time,0)||u.leap&&(u.recall||u.life!==u.leap.life)||
+      sweep&&(u.life!==sweep.life||u.action!==sweep.action||!g.units||u.team!==g.player?.team)){
+      dash=()=>u
+      end=g.time
+    }else{
+      dash=u.leap?at=>leapPoint(u.leap,afterWalk?at:advanceTime(at,-1/tickRate)):advanceSupport(g,u,afterWalk)
+      vault=u.leap??dash.leap
+      end=vault?vault.start+vaultDuration:sweep.end
+    }
+  }else if(u.sweepDash||u.star?.returnAt>g.time||u.dianMotion){
+    dash=supportDash(g,u,g.player?.team??u.team)
+    if(!dash)return sample(defenseMotion(g,u,fightAt,u,walkAs))
+    end=u.sweepDash?.end??u.dianMotion?.until??u.star.returnAt
   }else return sample(defenseMotion(g,u,fightAt,u,walkAs))
   if(u!==g.player||!g.input?.move?.x&&!g.input?.move?.y)return dash
   // A flick consumed during the dash cannot replay after landing.
-  const to=dash(end)
+  const to=vault?leapPoint(vault,end):dash(end)
   const runner={...u,x:to.x,y:to.y,tempestDash:null,staffDash:null,chargeDash:null,lightningDash:null,
-    walkFrom:to===u?u.walkFrom:end}
+    leap:null,sweepDash:null,dianMotion:null,star:null,walkFrom:to===u?u.walkFrom:end}
+  if(vault)runner.leapSpeed=vault.start+1
   const scene=Object.assign(Object.create(g),{player:runner})
   const walk=sample(defenseMotion(scene,runner,fightAt,runner,walkAs))
   if(!walk)return dash
-  return at=>to!==u&&at<=end?dash(at):walk(at)
+  const last=!afterWalk&&vault?impactTime(g.time,end-g.time):end
+  return at=>to!==u&&at<=last?dash(at):walk(at)
 }
 
 // Sprint, Divine Wind and Kaizer's passive all change speed in combat.

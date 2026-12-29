@@ -33,7 +33,8 @@ const volley=process.env.VOLLEY==='1'
 const judgment=process.env.JUDGMENT==='1'
 const noteDash=process.env.NOTE_DASH==='1'
 const note=noteDash||process.env.NOTE==='1'
-const bombDash=process.env.BOMB_DASH==='1'
+const bombLeap=process.env.BOMB_LEAP==='1'
+const bombDash=bombLeap||process.env.BOMB_DASH==='1'
 const time=bombDash||process.env.TIME==='1'
 const qiao=process.env.QIAO==='1'
 const beam=process.env.BEAM==='1'
@@ -75,11 +76,17 @@ async function check(browser,width,height,canvas){
       if(whirlSeal)teams[0][1]=166
       if(crossing)teams[1][0]=537
       if(fireGuard)teams[1][0]=166
-      if(noteDash||bombDash)teams[1][0]=width===320?537:166
+      if(noteDash||bombDash)teams[1][0]=bombLeap?123:width===320?537:166
       if(tempest||warrior||swing)teams[0][1]=193
       if(punch||blaze||millennium)teams[0][1]=537
       const body=(await response.text()).replace('matchTeams(pick,pool)',
         JSON.stringify(teams)+'.map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
+      await route.fulfill({response,body})
+    })
+    if(bombLeap&&canvas&&width===740)await page.route('**/field.js',async route=>{
+      const response=await route.fetch()
+      const body=(await response.text()).replace('placeUnitBars(otherBars,occupied,w,h)',`$&
+        window.airborneBar=sorted.find(b=>b.u===window.relay)?.bounds`)
       await route.fulfill({response,body})
     })
     if(strike)await page.route('**/field.js',async route=>{
@@ -1164,22 +1171,26 @@ async function check(browser,width,height,canvas){
     }
     if(bombDash){
       const rush=width===320
-      await page.evaluate(()=>{
+      const age=bombLeap?(rush?22:30):8
+      await page.evaluate(age=>{
         Object.assign(u,{x:v.x,y:v.y+3.5})
         Object.assign(v,v.spawn,{hp:450,aggro:null,moving:false})
         const a=Object.assign(g.heroes[1],{x:v.x-10,y:v.y,ranks:[1,1,1]})
         window.relay=Object.assign(g.heroes[5],{
-          x:v.x-6.5,y:v.y,ranks:[1,1,1],revealed:g.time+5
+          x:v.x-(age===8?6.5:6),y:v.y,ranks:[1,1,1],revealed:g.time+5
         })
         if(!g.cast(a,0,{x:1,y:0}))throw Error('Time Bomb')
         step(20)
         if(!relay.bomb)throw Error('Missing bomb carrier')
-        step(Math.round((relay.bomb.until-g.time)*30)-8)
-      })
+        step(Math.round((relay.bomb.until-g.time)*30)-age)
+      },age)
       await down()
       await cue('Smite now',false)
-      await page.evaluate(rush=>{
-        if(rush){
+      await page.evaluate(({age,rush})=>{
+        if(age>8){
+          if(!g.cast(relay,2,{x:1,y:0,distance:6}))throw Error('Halberd')
+          step(age-9)
+        }else if(rush){
           if(!g.cast(relay,0,{x:1,y:0}))throw Error('Thunderblaze')
         }else{
           const lock=Object.assign(g.add(0,'minion',{x:relay.x+5.5,y:relay.y},5000,0,1),{
@@ -1189,14 +1200,30 @@ async function check(browser,width,height,canvas){
           g.attack(relay,lock)
           if(!relay.chargeDash)throw Error('Charge')
         }
-      },rush)
+      },{age,rush})
       await cue('Bomb burst KO · 0.3s',false)
       assert.ok(await page.evaluate(()=>!incoming.length&&v.hp===450&&!!relay.bomb))
-      if(process.env.CAPTURE)await page.screenshot({path:'.work/bomb-dash-smite-'+width+'.png'})
-      await checkCampBars()
-      await page.evaluate(()=>step(7))
+      const route=bombLeap?'leap':'dash'
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/bomb-'+route+'-smite-'+width+'.png'})
+      if(bombLeap&&!rush){
+        assert.ok(await page.evaluate(()=>relay.untargetableUntil>g.time))
+        if(canvas){
+          const {separate,target}=await positions()
+          assert.ok(separate&&target,'the airborne carrier leaves the golem tappable')
+          const layout=await page.evaluate(()=>{
+            const others=barBoxes.filter(b=>b.u===u||b.u===v||b.u===g.heroes[1])
+            return {airborne:airborneBar,name:golemBox,others:others.map(({left,top,right,bottom})=>({left,top,right,bottom}))}
+          })
+          const {airborne,name,others}=layout
+          const clear=b=>airborne.bottom<=b.top||airborne.top>=b.bottom||
+            airborne.right<=b.left||airborne.left>=b.right
+          assert.ok(airborne&&name&&clear(name)&&others.length===3&&others.every(clear),JSON.stringify(layout))
+        }
+      }else await checkCampBars()
+      await page.evaluate(n=>step(n),bombLeap?8:7)
       await cue('Bomb burst KO · 0.03s',false)
       assert.ok(await page.evaluate(()=>v.hp>0&&!!relay.bomb))
+      if(bombLeap)assert.ok(await page.evaluate(()=>relay.untargetableUntil>g.time&&v.hp===450))
       await up()
       await page.waitForFunction(()=>!v.hp&&!labels.length&&u.commonReady>g.time)
       assert.deepEqual(errors,[])

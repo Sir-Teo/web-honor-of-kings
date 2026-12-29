@@ -1,5 +1,5 @@
 import {projectSequence} from './team-aid.js'
-import {dajiDamage,reductionPerStack,charmDuration} from './daji.js'
+import {heartTargets,dajiDamage,reductionPerStack,charmDuration} from './daji.js'
 import {heartCount,dajiRelease,heartRadius,charmReach} from './daji-timing.js'
 import {dajiContact,heartArrival,soulSweep,soulTouchdown} from './daji-contacts.js'
 import {takeoffTick,halberdLandingPoint} from './lu-bu.js'
@@ -7,12 +7,12 @@ import {drawInterrupted} from './control.js'
 import {controlDuration} from './boots.js'
 import {curtainReady} from './weapons.js'
 import {sanctuaryReady} from './sanctuary.js'
-import {projectilePoint} from './kaizer.js'
+import {strikeDash,strikeDashPoint} from './strike-motion.js'
 import {impactTime,advanceTime,tickRate} from './match-clock.js'
-import {shape} from './aim.js'
+import {shape,pendingSkillTarget} from './aim.js'
 import {enemyDistance} from './targeting.js'
 import {stridePositions,maxStrideSpeed} from './stride.js'
-import {previewWait,previewMark} from './skill-buffer.js'
+import {previewWait,previewMark,queuedSkill} from './skill-buffer.js'
 import {steering,steeringPath} from './ground-steering.js'
 
 // An interrupted draw releases movement on the next tick and spends
@@ -25,9 +25,9 @@ function heartWalk(g,u){
 
 // The cast ring and Charm strip share the pre-walk release pose.
 // Immediate casts retain the interpolated player center.
-export function heartOrigin(g){
+export function heartOrigin(g,held){
   const {player:u,input}=g
-  const slot=input.shape===shape(u.hero,1)?1:input.shape===shape(u.hero,2)?2:0
+  const slot=held??(input.shape===shape(u.hero,1)?1:input.shape===shape(u.hero,2)?2:0)
   if(!slot)return
   const wait=previewWait(g,slot)
   if(!wait)return
@@ -62,11 +62,11 @@ function earlierHits(g,u,v,i,position){
 // A Charm already flying can stop a runner before the next draw.
 // Keep the observed path when the stun would be blocked or cleansed.
 function heartPositions(g,u){
-  // The queue, each draw and each homing step resolve after Tempest
+  // The queue, each draw and each homing step resolve after committed dashes
   // but before ordinary walks. Only infer those walks with Lead on.
   const stride=g.settings?.leadAim&&stridePositions(g,u)
-  if(!stride&&!g.heroes.some(e=>e.team!==u.team&&e.tempestDash&&!g.concealed(e,u.team)))return
-  const path=(e,at)=>e.tempestDash?projectilePoint(g,e,at):
+  if(!stride&&!g.heroes.some(e=>e.team!==u.team&&strikeDash(e)&&!g.concealed(e,u.team)))return
+  const path=(e,at)=>strikeDash(e)?strikeDashPoint(g,e,at):
     e.halberd?halberdLandingPoint(e,at)??e:stride?stride(e,at):e
   const charm=g.dajiShots.find(p=>p.u===u&&p.i===1&&p.life===p.target.life)
   const v=charm?.target
@@ -80,8 +80,8 @@ function heartPositions(g,u){
 
 // No eligible target now means the cast itself would fail. Once cast,
 // every launch samples a new pool before movement and before impacts.
-export function heartDraws(g,u,current){
-  if(!current.length)return
+export function heartDraws(g,u,current,queued=false){
+  if(!current.length&&!queued)return
   const position=heartPositions(g,u)
   const steer=heartWalk(g,u)
   const wait=u===g.player?previewWait(g,2):0
@@ -131,10 +131,11 @@ export function dajiForecast(g,u,v,i,wave,plan){
   const walk=wait&&heartWalk(g,u)
   const origin=walk?walk(cast):u
   if(i===1&&wait){
-    if(enemyDistance(u,v,origin,charmReach,cast,position?.(v,cast))<0)
-      return {contacts:0,protection:'Leaving range'}
+    const point=position?.(v,cast)
+    if(enemyDistance(u,v,origin,charmReach,cast,point)<0)
+      return {contacts:0,protection:'Leaving range',point}
     const lost=previewMark(g,v,Math.round(wait*tickRate),walk,n=>position?position(v,advanceTime(t,n/tickRate)):v)
-    if(lost)return {contacts:0,protection:'Aim lock breaks'}
+    if(lost)return {contacts:0,protection:'Aim lock breaks',point:lost.point}
   }
   const lift=takeoffTick(v,t)
   if(wave?.dodged)return {protection:'Takeoff dodges wave'}
@@ -207,9 +208,37 @@ export function heartCaption(g,u,v,i,size,plan){
       (solo+shared<heartCount?' · '+(heartCount-solo-shared)+' out':'')}
   }else if(i===2&&size>1)return {text:'1 in '+size+' per heart'}
   const {protection,lethal,hpLoss,control,contacts,point}=dajiForecast(g,u,v,i,null,plan)
-  if(contacts===0)return {text:protection,out:true}
+  if(contacts===0)return {text:protection,out:true,point}
   const n=contacts??plan?.draws.filter(d=>d.pool.includes(v)).length??heartCount
   const prefix=i===2?n+(n===1?' heart':' hearts'):control||'Charm'
   const outcome=protection||(lethal?'KO':'−'+Math.round(hpLoss)+' HP')
   return {text:prefix+' · '+outcome,lethal,point}
+}
+
+// A marked Charm retains its original victim. A bare queued tap can
+// still rerank, so leave that selection to the firing tick. Heartbreaker
+// was valid on release even if its entire original pool has since left.
+export function heartGuide(g,slot,target,queued=false){
+  const u=g.player,charm=slot===1
+  const current=charm?target?[target]:[]:heartTargets(g,u,2)
+  const volley=charm?undefined:heartDraws(g,u,current,queued)
+  const targets=volley?.targets??current,last=volley?.draws.at(-1)
+  const charmHit=charm&&target?.hero&&u.ranks[1]&&enemyDistance(u,target,u,charmReach,g.time)>=0?
+    heartCaption(g,u,target,1,1):undefined
+  function anchor(e){
+    if(!strikeDash(e))return e
+    if(charm)return charmHit?.point??e
+    const draw=volley?.draws.findLast(d=>d.pool.includes(e))??last
+    return draw&&volley.position?.(e,draw.at)||e
+  }
+  return {slot,charm,target,volley,targets,last,charmHit,anchor}
+}
+
+export function queuedHearts(g,hidden){
+  const {player:u,input}=g,slot=input.bufferedSkill?.i
+  if(u.hero.id!==109||!u.hp||g.replay||g.botPlayer||g.winner!=null||
+    !(slot===1||slot===2)||!queuedSkill(g,slot))return
+  const target=slot===1?pendingSkillTarget(g,hidden):undefined
+  if(slot===1&&!target)return
+  return {...heartGuide(g,slot,target,true),origin:heartOrigin(g,slot)??u}
 }

@@ -4873,3 +4873,32 @@ test('Smite warns when a dashing bomb carrier will defeat the Overlord before a 
     assert.equal(!v.hp,direction>0)
   }
 })
+
+test('Smite follows the bomb in flight, not just Lu Bu’s marked landing circle',()=>{
+  for(const [direction,age,burst] of [[1,21,false],[1,22,true],[1,30,true],[-1,19,true],[-1,20,false]]){
+    const {g,u,v,step,cue}=scene(167,1511,'overlord')
+    v.hp=450
+    const a=Object.assign(g.heroes[1],g.makeHero(heroes.find(h=>h.id===118),u.team,1),{
+      x:v.x-10,y:v.y,ranks:[1,1,1]
+    })
+    const e=Object.assign(g.makeHero(heroes.find(h=>h.id===123),1,1),{
+      x:v.x-(direction>0?6:2),y:v.y,ranks:[1,1,1],revealed:g.time+5,nextShop:Infinity
+    })
+    g.heroes.push(e)
+    g.units.push(e)
+    assert.ok(g.cast(a,0,{x:1,y:0}))
+    step(20)
+    const bomb=e.bomb
+    step(Math.round((bomb.until-g.time)*30)-age)
+    assert.ok(g.cast(e,2,{x:direction,y:0,distance:6}))
+    step(age-9)
+    assert.equal(cue().text,burst?'Bomb burst KO · 0.3s':'Smite now')
+    assert.equal(e.bomb,bomb)
+    step(8)
+    assert.equal(cue().text,burst?'Bomb burst KO · 0.03s':'Smite now')
+    assert.equal(v.hp,450)
+    step()
+    assert.ok(e.untargetableUntil>g.time)
+    assert.equal(v.hp,burst?0:450)
+  }
+})

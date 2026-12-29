@@ -143,13 +143,14 @@ export function towerDanger(g,landing,leap,fightAt=defenseFightAt(g)){
   const u=g.player
   if(g.replay||g.winner!=null||!u.hp||g.settings.shotWarnings===false)return
   const course=acquisitionPath(g,fightAt)
+  // The approach, vault and boosted steps after contact can carry
+  // Wukong farther than an ordinary walk in the next second.
+  const longRoute=u.nimbus||u.halberd||u.leap||u.sweepDash?.kind==='advance'
   let threat
   for(const d of g.defenses){
     if(!d.hp||d.team===u.team)continue
     const gap=dist(d,u)-d.range
-    // Ordinary walking tops out at eight map units in the one-second
-    // lookahead. The fixed Nimbus flight can cover a greater distance.
-    if(gap>0&&(!course||!u.nimbus&&!u.halberd&&gap>8||!inSight(g,d,u.team,u)))continue
+    if(gap>0&&(!course||!longRoute&&gap>8||!inSight(g,d,u.team,u)))continue
     const next=nextThreat(g,d,course,gap>0)
     if(next&&(!threat||next.at<threat.at))threat=next
   }

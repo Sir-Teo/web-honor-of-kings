@@ -432,3 +432,56 @@ test('Echo projects a visible Tempest for the next bolt and landing even without
     assert.equal(u.resolve||0,sign<0?4:1)
   }
 })
+
+test('a visible charge can claim the next Echo bolt and still leave before the landing',()=>{
+  // The last bolt lands at tick 36. The landing checks a smaller
+  // radius nine ticks later, whether or not the hero got that bolt.
+  for(const [id,age,enter,next,allyTicks,selfTicks] of [
+    [166,33,true,false,[45],[36,45]],[166,33,false,true,[36],[45]],
+    [167,20,true,true,[27,36,45],[45]],[167,20,false,false,[],[27,36,45]],
+    [537,1,true,true,[9,18,27,36,45],[45]],[537,1,false,false,[],[9,18,27,36,45]]
+  ]){
+    const {g,h,u,step,predicted}=defending(193,6.5)
+    const ally=g.makeHero(heroes.find(e=>e.id===id),h.team,1)
+    Object.assign(ally,{x:51,y:enter?58.5:56.25,hp:10000,max:10000,revealed:10,nextShop:100,ranks:[1,1,1]})
+    g.heroes.push(ally)
+    g.units.push(ally)
+    step(age)
+    const sign=enter?-1:1
+    if(id===537)assert.ok(g.cast(ally,0,{x:0,y:sign}))
+    else{
+      const m=g.add(u.team,'minion',{x:51,y:ally.y+4*sign},5000,0,1)
+      if(id===166)ally.charge=5
+      else ally.empowered=5
+      g.attack(ally,m)
+      assert.ok(ally.staffDash||ally.chargeDash)
+    }
+    const near=at=>at<=age+27
+    const state=()=>[g.time,g.seed,ally.x,ally.y,ally.shield,u.thunderCast.fired,...u.thunderCast.struck]
+    const before=state()
+    for(const leadAim of [false,true]){
+      g.player=u
+      g.settings.leadAim=leadAim
+      const guide=echoGuide(g,new Set())
+      assert.ok(guide.next===(next?ally:h))
+      assert.equal(guide.targets.includes(ally),enter)
+      assert.equal(guide.trails.find(t=>t.e===ally)?.inside,enter)
+      const hidden=echoGuide(g,new Set([ally]))
+      assert.ok(hidden.next===h&&!hidden.targets.includes(ally)&&!hidden.trails.length)
+    }
+    g.player=h
+    assert.deepEqual(predicted(),selfTicks.filter(near))
+    const incoming=incomingHits(g,ally)?.filter(s=>s.source===u.thunderCast).map(s=>Math.round(s.at*30))??[]
+    assert.deepEqual(incoming,allyTicks.filter(near))
+    assert.deepEqual(flashThreat(g,{x:51,y:60.5}),{label:'Clears Echo',at:selfTicks[0]/30,clear:true})
+    assert.deepEqual(state(),before)
+    const hits=new Map([[h,[]],[ally,[]]]),hurt=g.hurt.bind(g)
+    g.hurt=(a,b,...args)=>{
+      if(a===u)hits.get(b)?.push(Math.round(g.time*30))
+      return hurt(a,b,...args)
+    }
+    step(45-age)
+    assert.deepEqual(hits.get(h),selfTicks)
+    assert.deepEqual(hits.get(ally),allyTicks)
+  }
+})

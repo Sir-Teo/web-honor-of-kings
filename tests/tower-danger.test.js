@@ -706,3 +706,56 @@ test('incoming bolt and ally aid clocks follow the dash, interrupted landing and
     assert.ok(u.hp<hp)
   }
 })
+
+test('tower shots track Burst Ram, Cloudchaser, Leap of Fury, Starburn and Furious Advance through landing',()=>{
+  for(const [id,slot] of [[105,0],[538,1],[129,2],[538,2],[167,1]])for(const dir of [-1,1]){
+    const {g,d,u,step}=setup(id)
+    g.wave=Infinity
+    Object.assign(u,{x:48,y:50,hp:5000,max:5000,ranks:[1,1,1]})
+    Object.assign(g.heroes.find(enemy=>enemy.team!==u.team),{x:u.x+5*dir,y:u.y,revealed:20})
+    Object.assign(d,{x:u.x-7,y:u.y,next:0})
+    g.attack(d,u)
+    d.next=100
+    assert.ok(g.cast(u,slot,{x:dir,y:0,distance:5}))
+    g.input.move.x=-dir
+    const contact=()=>defenseFlight(g.shots,u,g.time,[],g)?.at
+    const at=contact()
+    assert.ok(at>0&&at<2)
+    step(3)
+    assert.equal(contact(),at)
+    if(id===167){
+      step(6)
+      assert.ok(u.leap)
+      assert.equal(contact(),at)
+    }
+    step(Math.round((at-g.time)/dt)-1)
+    assert.ok(g.shots.some(s=>s.u===d&&!s.done))
+    step(1)
+    assert.equal(g.time,at)
+    assert.ok(!g.shots.some(s=>s.u===d&&!s.done))
+  }
+})
+
+test('Furious Advance can enter a scouted tower beyond walking range on the vault or first steps',()=>{
+  for(const [gap,tick] of [[8.05,22],[8.6,25]]){
+    const g=new Match(heroes.find(h=>h.id===167),{autoAttack:false,autoBuy:false})
+    const u=g.player,d=g.defenses.find(d=>d.team&&d.tier===3&&d.lane===1)
+    g.bot=()=>{}
+    g.wave=Infinity
+    Object.assign(u,{x:48,y:50,ranks:[1,1,1]})
+    Object.assign(d,{x:u.x-d.range-gap,y:u.y,next:6*dt})
+    Object.assign(g.heroes[5],{x:u.x-5,y:u.y,revealed:20})
+    assert.ok(g.cast(u,1,{x:-1,y:0,distance:5}))
+    g.input.move.x=-1
+    assert.equal(towerDanger(g),undefined,'the tower is still in fog')
+    Object.assign(g.heroes[1],{x:d.x,y:d.y+d.range+.5})
+    const warning=towerDanger(g)
+    assert.equal(warning.at,tick/30)
+    assert.ok(dist(d,warning.route)<=d.range)
+    for(let n=1;n<tick;n++)g.tick(dt)
+    assert.notEqual(d.focus,u)
+    g.tick(dt)
+    assert.equal(d.focus,u)
+    assert.equal(d.attackAt,warning.at)
+  }
+})

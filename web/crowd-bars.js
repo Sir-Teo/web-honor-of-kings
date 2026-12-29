@@ -661,6 +661,18 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     }
   }
 
+  // An airborne carrier may cross the end of a marked monster's
+  // strip under the top HUD. Keep its status and dial in the gap
+  // beside the sword without moving the tap target on the monster.
+  if(focus&&focus.y>0&&focus.y<h)for(const foe of heroes){
+    if(!foe.statusEnemy||foe.compact||foe.sideStatus||foe.pairRecall||
+       !foe.u.halberd||!crosses(foe.bounds,focusBox))continue
+    const x=foe.x<focus.x?Math.floor(focusBox.left)-28:Math.ceil(focusBox.right)+40
+    if(Math.abs(x-foe.x)>30)continue
+    const row=above(x,foe.y,38,26,16,12,obstacles(),w,24,foe.bounds,false,0)
+    if(row&&row.bottom<h-2)statusRow(foe,x,row.y,.25,16,row)
+  }
+
   // A hero screening the monster can cover a teammate and the start
   // of the Smite strip. Fit both heroes next to it as a group. Only
   // slide the camp if the original tap still lands inside its HP.
@@ -826,8 +838,8 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     // exactly two narrow rows. Reserve the lock above the enemy and
     // keep the allied dial beside the monster, clear of both bodies.
     if(!row&&focus&&b.plainAlly){
-      const foe=heroes.find(a=>a.plainEnemy&&!a.compact&&b.y>a.y&&b.x<a.x&&
-        a.x<focusBox.left&&framesOverlap(a,b))
+      const foe=heroes.find(a=>(a.plainEnemy||a.statusEnemy&&!a.sideStatus&&!a.pairRecall)&&
+        !a.compact&&b.y>a.y&&b.x<a.x&&a.x<focusBox.left&&framesOverlap(a,b))
       if(foe){
         const fixed=obstacles().filter(o=>o!==box&&o!==foe.bounds)
         for(const x of [Math.round(b.x),Math.round(foe.x)]){

@@ -48,7 +48,7 @@ async function betweenTicks(browser){
 }
 
 async function check(browser,width,height,escape){
-  const touch=width<1000,canvas=width<600,dash=escape==='dash',thunder=escape==='thunder'
+  const touch=width<1000,canvas=width<600,dash=escape==='dash',thunder=escape==='thunder',vault=escape==='vault'
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
   p.setDefaultTimeout(15000)
@@ -74,7 +74,7 @@ async function check(browser,width,height,escape){
   },canvas)
   const press=s=>touch?p.tap(s):p.click(s)
   await p.goto(url)
-  if(thunder)await p.evaluate(async()=>{
+  if(thunder||vault)await p.evaluate(async()=>{
     const {Match}=await import('./game.js')
     const tick=Match.prototype.tick
     Match.prototype.tick=function(...args){
@@ -83,7 +83,7 @@ async function check(browser,width,height,escape){
     }
   })
   await press('#solo')
-  await press(thunder?'.roster button:has-text("Devara")':dash?'.roster button:has-text("Lian Po")':'.roster button:has-text("Arthur")')
+  await press(vault?'.roster button:has-text("Wukong")':thunder?'.roster button:has-text("Devara")':dash?'.roster button:has-text("Lian Po")':'.roster button:has-text("Arthur")')
   await press('#practice')
   await press('.opponents [value="109"]')
   await press('.practicePicker .gold')
@@ -103,28 +103,41 @@ async function check(browser,width,height,escape){
     await new Promise(requestAnimationFrame)
     return [...new Set(guides)]
   },n)
-  if(thunder){
-    await p.evaluate(()=>{
+  if(thunder||vault){
+    await p.evaluate(vault=>{
       const u=match.player,d=match.defenses.find(d=>d.team&&d.tier===3&&d.lane===1)
       match.wave=Infinity
       match.settings.autoAttack=false
-      Object.assign(u,{x:49,y:50,ranks:[1,1,1]})
-      Object.assign(d,{x:u.x-d.range-1,y:u.y,next:match.time+6/30})
-    })
+      Object.assign(u,{x:vault?48:49,y:50,ranks:[1,1,1]})
+      Object.assign(d,{x:u.x-d.range-(vault?8.05:1),y:u.y,next:match.time+6/30})
+      if(vault){
+        match.bot=()=>{}
+        Object.assign(match.heroes[1],{x:u.x-5,y:u.y,revealed:match.time+5})
+        // A friendly tower provides shared vision beyond personal sight.
+        const ally=match.defenses.find(a=>!a.team&&a.tier===3&&a.lane===1)
+        Object.assign(ally,{x:d.x,y:d.y+9.9})
+      }
+    },vault)
     assert.deepEqual(await step(0),[])
-    const {down,move,up}=await skillGesture(p,p.locator('.spell.s0'),touch)
+    const {down,move,up}=await skillGesture(p,p.locator(vault?'.spell.s1':'.spell.s0'),touch)
     await down()
     await move(-45)
     await up()
     const first=await step(0)
-    await capture('thunder')
-    assert.ok(first.includes('Tower fires in 0.20s')&&!first.includes('exit'),first.join(', '))
-    const last=await step(5)
+    await capture(escape)
+    assert.ok(first.includes(vault?'Tower fires in 0.8s':'Tower fires in 0.20s')&&!first.includes('exit'),first.join(', '))
+    if(vault){
+      const air=await step(10)
+      assert.ok(await p.evaluate(()=>!!match.player.leap))
+      assert.ok(air.includes('Tower fires in 0.4s'),air.join(', '))
+      await capture('air')
+    }
+    const last=await step(vault?11:5)
     assert.ok(last.includes('Tower fires in 0.03s')&&!last.includes('exit'),last.join(', '))
     assert.ok((await step(1)).includes('Tower shot incoming'))
     assert.ok(await p.evaluate(()=>match.shots.some(s=>s.u.kind==='tower'&&s.v===match.player)))
     assert.deepEqual(errors,[])
-    console.log(width,height,'Thunderblaze crossing, countdown and tower lock OK')
+    console.log(width,height,vault?'Furious Advance':'Thunderblaze','crossing, countdown and tower lock OK')
     await p.close()
     return
   }
@@ -195,6 +208,8 @@ async function check(browser,width,height,escape){
 ;(async()=>{
   const browser=await launch()
   try{
+    await check(browser,740,320,'vault')
+    if(process.env.TOWER_VAULT)return
     for(const [width,height] of [[740,320],[320,568]])await check(browser,width,height,'thunder')
     if(process.env.TOWER_DASH)return
     await betweenTicks(browser)

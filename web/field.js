@@ -118,9 +118,9 @@ import {fallingMeteor,meteorContact,meteorTally,meteorWarning} from './meteor-co
 import {fanMotion} from './assets/fan-motion.js'
 import {supportAim} from './support-aim.js'
 import {meteorAim} from './meteor-aim.js'
-import {heartCaption,heartDraws,heartOrigin} from './heart-forecast.js'
+import {heartCaption,heartGuide,heartOrigin,queuedHearts} from './heart-forecast.js'
 import {heartStep} from './heart-step.js'
-import {heartTargets,dajiPoint} from './daji.js'
+import {dajiPoint} from './daji.js'
 import {overheadTimer} from './sun-clock.js'
 import {hymnRadius,hymnInterval,tuneRadius,tuneInterval} from './song-timing.js'
 import {earwormChain,notePreview} from './note-aim.js'
@@ -3013,6 +3013,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const queuedFan=showQiao&&!player.fan&&!game.input.cancel&&!game.input.castError&&queuedThrow(game,0)
     const reservedFan=queuedFan&&fanPreview(game,player,queuedFan,e=>hidden.has(e))
     const reservedStorm=showQiao&&queuedSkill(game,2)&&meteorAim(game,player,true)
+    const reservedHearts=queuedHearts(game,hidden)
     if(gearAim){
       drawAim(ctx,screen(player),s,aspect,{kind:'self',reach:gearAim.reach},player.face,player)
       if(gearAim.ally)drawLink(ctx,screen,player,t,true,gearAim.ally)
@@ -3224,16 +3225,21 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
             caption=cancelCaption(cancelBounds,screen(point),coverageRadius(reservedHeal.name))
             if(caption)break
           }
-        }else if(reservedFan||reservedStorm){
-          const targets=reservedStorm?reservedStorm.pool:reservedFan.contacts.keys()
+        }else if(reservedFan||reservedStorm||reservedHearts){
+          const targets=reservedHearts?.targets??reservedStorm?.pool??reservedFan.contacts.keys()
           for(const target of targets){
             if(!target.hero)continue
-            const point=screen(reservedStorm?stormAnchor(reservedStorm,target):fanAnchor(target,reservedFan.contacts.get(target)))
-            caption=cancelCaption(cancelBounds,point,(reservedStorm?1.5:1.45)*s)
+            const anchor=reservedHearts?reservedHearts.anchor(target):reservedStorm?
+              stormAnchor(reservedStorm,target):fanAnchor(target,reservedFan.contacts.get(target))
+            const point=screen(anchor)
+            caption=cancelCaption(cancelBounds,point,(reservedHearts?.charm?1.8:reservedFan?1.45:1.5)*s)
             if(caption){
               leftMark=point[0]>cancelBounds.left+cancelBounds.width/2
               break
             }
+            // A lunging hero can still be under Cancel after its
+            // forecast marker has moved clear of the button.
+            if(reservedHearts&&covers(target,0))leftMark=screen(target)[0]>cancelBounds.left+cancelBounds.width/2
           }
         }else if(contact)caption=cancelCaption(cancelBounds,screen(contact),1.65*s)
         else if(blastPlan?.spec.kind==='area')caption=cancelCaption(cancelBounds,screen(blastPlan.center),1.4*s)
@@ -4556,6 +4562,47 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       }
       if(labels.length)captionMarkers(stormHint,labels,taken)
     }
+    function drawHearts(guide){
+      const {slot,charm,target,volley,targets,last,charmHit,anchor,origin}=guide
+      const labels=[],taken=occupied.concat(barControls)
+      reserveBody(taken,player)
+      if(origin){
+        drawAim(ctx,screen(origin),s,aspect,shape(player.hero,slot),player.face,origin)
+        if(origin!==player)markStride(player,origin,true)
+      }
+      if(last&&!volley.canceled&&!castCenter&&!origin&&last.origin!==player)markStride(player,last.origin,true)
+      if(charm&&target)ring(...screen(anchor(target)),1.8*s,charmHit?.out?'#ffab94':'#ffda72',3)
+      const plan=!charm&&!origin&&!volley?.changed&&!danger&&!game.botPlayer&&player.ranks[2]&&
+        !targets.some(strikeDash)&&heartStep(game,player,targets,lock)
+      // A portrait chooses whose odds to show, never the actual rolls.
+      // Use another visible hero if the requested one is offscreen.
+      const focus=plan?.target||lock
+      if(!targets.length&&volley?.canceled)heartHint={slot,text:'No target at cast'}
+      for(const e of targets){
+        const point=anchor(e)
+        const out=volley?.changed&&!volley.draws.some(draw=>draw.pool.includes(e))
+        const gold=charm||!out&&(targets.length===1||plan?.target===e)
+        if(!charm)ring(...screen(point),1.5*s,out?'#ffab94':gold?'#ffda72':'#ff98d0',gold?3:2)
+        if(volley?.position&&(e.hero||volley.changed))markStride(e,point===e?volley.position(e,last.at):point,last.pool.includes(e))
+        if(!e.hero||!player.ranks[slot]||charm&&!charmHit)continue
+        const [x,y]=hudPoint(point)
+        if(x<0||x>w||y<0||y>h)continue
+        reserveBody(taken,e)
+        if(!charm&&labels.length){
+          if(e!==focus)continue
+          labels.length=0
+        }
+        const hit=charmHit??heartCaption(game,player,e,slot,targets.length,volley)
+        if(hit.point)markStride(e,hit.point,!hit.out)
+        heartHint={slot,text:e.hero.name+' · '+hit.text}
+        labels.push({x,y,text:hit.text,color:hit.lethal||hit.out?'#ffab98':gold?'#ffda72':'#ffc1e5'})
+      }
+      if(labels.length){
+        if(plan)drawStep(plan.end,taken,'Step to isolate')
+        captionMarkers(heartHint?.text,labels,taken)
+      }
+    }
+    if(reservedHearts)drawHearts(reservedHearts)
     if(nextSearch)drawSearch(nextSearch)
     if(reservedStorm){
       const {origin}=reservedStorm
@@ -4715,46 +4762,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         }
       }
       if(openingSearch)drawOpening(openingSearch)
-      const charm=player.hero.id===109&&spec===shape(player.hero,1)
-      const hearts=player.hero.id===109&&spec===shape(player.hero,2)
-      if(charm||hearts){
-        const labels=[],taken=occupied.concat(barControls)
-        reserveBody(taken,player)
-        const target=game.input.castTarget
-        const current=hearts?heartTargets(game,player,2):target?[target]:[]
-        const volley=hearts?heartDraws(game,player,current):undefined
-        const targets=volley?.targets??current,last=volley?.draws.at(-1)
-        if(last&&!volley.canceled&&!castCenter&&last.origin!==player)markStride(player,last.origin,true)
-        const charmHit=charm&&target?.hero&&player.ranks[1]&&dist(player,target)<=spec.reach?
-          heartCaption(game,player,target,1,1):undefined
-        if(charm&&target)ring(...screen(target),1.8*s,charmHit?.out?'#ffab94':'#ffda72',3)
-        const plan=hearts&&!volley?.changed&&!danger&&!game.botPlayer&&player.ranks[2]&&heartStep(game,player,targets,lock)
-        // A portrait chooses whose odds to show, never the actual rolls.
-        // Use another visible hero if the requested one is offscreen.
-        const focus=plan?.target||lock
-        for(const e of targets){
-          const out=volley?.changed&&!volley.draws.some(draw=>draw.pool.includes(e))
-          const gold=charm||hearts&&!out&&(targets.length===1||plan?.target===e)
-          if(!charm)ring(...screen(e),1.5*s,out?'#ffab94':gold?'#ffda72':'#ff98d0',gold?3:2)
-          if(volley?.position&&(e.hero||volley.changed))markStride(e,volley.position(e,last.at),last.pool.includes(e))
-          if(!e.hero||!player.ranks[charm?1:2]||charm&&dist(player,e)>spec.reach)continue
-          const [x,y]=hudPoint(e)
-          if(x<0||x>w||y<0||y>h)continue
-          reserveBody(taken,e)
-          if(hearts&&labels.length){
-            if(e!==focus)continue
-            labels.length=0
-          }
-          const slot=charm?1:2
-          const hit=charmHit??heartCaption(game,player,e,slot,targets.length,volley)
-          if(hit.point)markStride(e,hit.point,true)
-          heartHint={slot,text:e.hero.name+' · '+hit.text}
-          labels.push({x,y,text:hit.text,color:hit.lethal||hit.out?'#ffab98':gold?'#ffda72':'#ffc1e5'})
-        }
-        if(labels.length){
-          if(plan)drawStep(plan.end,taken,'Step to isolate')
-          captionMarkers(heartHint?.text,labels,taken)
-        }
+      if(player.hero.id===109){
+        if(spec===shape(player.hero,1))drawHearts(heartGuide(game,1,game.input.castTarget))
+        if(spec===shape(player.hero,2))drawHearts(heartGuide(game,2))
       }
       if(player.hero.id===174&&spec===shape(player.hero,2)){
         const e=game.input.castTarget

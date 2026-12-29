@@ -3,7 +3,7 @@ import {timeBomb,timeLapse} from './projectiles.js'
 import {shroudGuardEnd} from './wukong.js'
 import {projectSpellSequence} from './team-aid.js'
 import {darkCurtain} from './weapons.js'
-import {projectHalberd} from './lu-bu.js'
+import {halberdPosition,projectHalberd} from './lu-bu.js'
 import {strikeDash,strikeDashPoint} from './strike-motion.js'
 import {dist} from './kits.js'
 import {tickRate} from './match-clock.js'
@@ -34,7 +34,7 @@ export function timeZones(g,team,seconds,travel,include){
     // Keep the full path in the broad phase. Projectile motion checks
     // the exact pose, terrain, lost lock and stuns before the fuse.
     const dash=e.tempestDash
-    const target=dash?.to??e.staffDash?.to??e.chargeDash?.to??e.lightningDash?.end
+    const target=dash?.to??e.staffDash?.to??e.chargeDash?.to??e.lightningDash?.end??e.halberd?.to
     const reach=target?Math.max(dist(e,target),dash?.mid?dist(e,dash.mid):0):travel(e)
     return include(e,e.bomb.radius+reach,e.bomb.owner)
   }):[]
@@ -108,7 +108,10 @@ export function timeFlight(g,plan,frame,bodies,hit,schedule){
     const bomb=bombs.get(b)
     if(!bomb)return
     bombs.delete(b)
-    pulse(bomb.owner,b,bomb.radius,bomb.damage,kind,false,bomb.slow,bomb)
+    // Airborne heroes cannot take hits, but their existing fuse travels
+    // with them before the landing tick.
+    const center=b.halberd?.from?halberdPosition(b,frame.time):b
+    pulse(bomb.owner,center,bomb.radius,bomb.damage,kind,false,bomb.slow,bomb)
   }
   // A lethal hit bursts a carried bomb where the hero stood on that
   // phase of the tick. Spend shields and saves only on the private copy.

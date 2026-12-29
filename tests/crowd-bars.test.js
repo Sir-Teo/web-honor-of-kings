@@ -2074,11 +2074,15 @@ test('a charging hero between an ally and the player keeps Resist below the mark
 })
 
 test('the shop and a cub leave room for a bomb carrier and its caster beside Smite',()=>{
-  for(const locked of [false,true])for(const blocked of [false,true]){
+  for(const leap of [false,true])for(const locked of [false,true])for(const blocked of [false,true]){
     const {self,ally,enemy,camp,draw}=fight(320)
     Object.assign(self,{x:160,y:212.59,width:69.565})
     Object.assign(ally,{x:21.53,y:180.01,width:69.565,body:{left:13,right:30,top:195,bottom:218}})
     Object.assign(enemy,{x:69.57,y:170.27,width:69.565,body:{left:53,right:79,top:191.84,bottom:213}})
+    if(leap){
+      Object.assign(enemy,{x:76.52,y:173.05,body:{left:64.75,right:87.76,top:201.27,bottom:221.66}})
+      enemy.u.indomitable=61
+    }
     if(locked)Object.assign(enemy,{selection:'Battle_bgHp_Select2',barLock:true})
     Object.assign(camp,{x:160,labelX:160,y:170.97,width:69.565,left:51.3,right:51.3,above:26,below:14})
     const cub={u:{buff:'azure'},x:3.97,y:163.69,left:20.04,right:20.04,above:3,below:12}
@@ -2114,5 +2118,22 @@ test('a bomb timer keeps the enemy anchored while an ally fits below a cub',()=>
       assert.ok(ally.compact&&ally.bounds.right<=enemy.bounds.left&&ally.bounds.top>=cub.bounds.bottom)
       for(const o of [...hud,ally.body,camp.bounds])assert.ok(!overlaps(ally.bounds,o))
     }
+  }
+})
+
+test('an airborne bomb carrier leaves a marked camp name clear below the roster',()=>{
+  for(const locked of [false,true]){
+    const {self,ally,enemy,camp,draw}=fight()
+    Object.assign(ally,{x:205.56,y:71.55})
+    Object.assign(enemy,{x:317.38,y:53.96,body:{left:304.66,right:325.55,top:78.27,bottom:104.8}})
+    Object.assign(enemy.u,{hero:{id:123},halberd:{start:59.3},indomitable:61})
+    if(locked)Object.assign(enemy,{selection:'Battle_bgHp_Select2',barLock:true})
+    Object.assign(camp,{x:370,labelX:370,y:60.87,left:51.3,right:51.3,above:26,below:14})
+    const hud=[{left:132,right:252,top:1,bottom:35.5}]
+    draw({bars:[self,ally,enemy],units:[camp],hud})
+    assert.ok(enemy.compact?.status&&Math.abs(enemy.x-317.38)<30)
+    assert.equal(camp.x,370)
+    for(const b of [self.bounds,ally.bounds,enemy.body,camp.bounds,...hud])
+      assert.ok(!overlaps(enemy.bounds,b))
   }
 })

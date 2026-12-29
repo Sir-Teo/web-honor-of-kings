@@ -214,14 +214,16 @@ export function vaultPath(g,u,v,{start=g.time,viewer=u,leadAim=false,origin}={})
 
 // Roaming and healing see Advance contact before the airborne step.
 // Start with the remaining strip, never rescan an already cleared part.
-export function advanceSupport(g,u){
+export function advanceSupport(g,u,afterWalk=false){
   const d=u.sweepDash
   const last=advanceFrames(g,u,null,d,{viewer:u,leadAim:g.settings?.leadAim}).at(-1)
   if(!last?.block)return at=>sweepPoint(d,at)
   const distance=Math.max(last.lo,last.block.along-lead)
   const contact=dashLanding(d.wave.p,d.dir,distance)
   const leap={...contact,v:d.dir,start:d.wave.start+approachDuration*distance/reach}
-  return at=>at<last.at?sweepPoint(d,at):at===last.at?contact:leapPoint(leap,advanceTime(at,-1/tickRate))
+  const point=at=>at<last.at?sweepPoint(d,at):!afterWalk&&at===last.at?contact:leapPoint(leap,afterWalk?at:advanceTime(at,-1/tickRate))
+  point.leap=leap
+  return point
 }
 
 export const advanceExecutes=(victim,hp=victim.hp)=>

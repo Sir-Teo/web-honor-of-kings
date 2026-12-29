@@ -8,7 +8,7 @@ import {dist} from '../web/kits.js'
 import {clearLine} from '../web/nav.js'
 import {heartTargets} from '../web/daji.js'
 import {shape} from '../web/aim.js'
-import {dajiForecast,heartCaption,heartDraws,heartOrigin} from '../web/heart-forecast.js'
+import {dajiForecast,heartCaption,heartDraws,heartOrigin,queuedHearts} from '../web/heart-forecast.js'
 import {requestSkill} from '../web/skill-buffer.js'
 import {heartStep,isolateHearts} from '../web/heart-step.js'
 import {piercingTrace} from '../web/piercing-aim.js'
@@ -704,4 +704,99 @@ test('only an actual Soul Impact crossing primes Captivate for a queued Charm or
     assert.equal(hits.some(h=>h.cause===u.hero.skills[0][0]),offset!==0)
     close(forecast.hpLoss,hits.filter(h=>h.cause===u.hero.skills[slot][0]).reduce((sum,h)=>sum+h.hp,0))
   }
+})
+
+function heartCrossing(id,gap,lead,wait,reverse=false){
+  const setup=steeringDuel(id,gap,lead,wait),{g,u,v}=setup
+  if(reverse)g.heroes.reverse()
+  u.y=v.y=50
+  g.settings.autoAttack=false
+  const x=gap>9?-1:1
+  if(id===537)assert.ok(g.cast(v,0,{x,y:0}))
+  else{
+    const m=g.add(0,'minion',{x:v.x+5.5*x,y:v.y},5000,1,1)
+    v[id===166?'charge':'empowered']=g.time+4
+    g.attack(v,m)
+    assert.ok(v.staffDash||v.chargeDash)
+  }
+  const draws=[]
+  g.sample=list=>{
+    draws.push(list.includes(v))
+    return list.includes(v)?v:list[0]
+  }
+  return {...setup,draws}
+}
+
+test('five Heartbreaker pools follow the lunge through each search without spending a draw',()=>{
+  for(const id of [166,167,537])for(const lead of [true,false])for(const gap of [7.8,10])for(const wait of [0,6]){
+    const {g,u,v,step,pool,draws}=heartCrossing(id,gap,lead,wait,!lead)
+    if(gap===10)g.add(1,'minion',{x:47,y:50},5000,1,1).revealed=100
+    const before=[g.time,g.seed,u.mana,v.x,v.y,v.hp]
+    const plan=heartDraws(g,u,pool()),forecast=dajiForecast(g,u,v,2,null,plan)
+    assert.deepEqual(before,[g.time,g.seed,u.mana,v.x,v.y,v.hp])
+    assert.equal(draws.length,0)
+    assert.ok(requestSkill(g,2))
+    step(65)
+    assert.deepEqual(draws,plan.canceled?[]:plan.draws.map(d=>d.pool.includes(v)))
+    assert.equal(u.cd[2]>g.time,!plan.canceled)
+    const hits=g.practice.recentHits.filter(h=>h.cause===u.hero.skills[2][0])
+    close(forecast.hpLoss??0,hits.reduce((n,h)=>n+h.hp,0))
+  }
+})
+
+test('Strike a Pose checks the cast range before homing onto a moving hero',()=>{
+  for(const id of [166,167,537])for(const lead of [true,false])for(const wait of [0,6]){
+    const {g,u,v,step}=heartCrossing(id,7.8,lead,wait)
+    const expected=heartCaption(g,u,v,1,1)
+    if(wait)assert.equal(expected.text,'Leaving range')
+    else assert.ok(expected.point.x>v.x)
+    assert.ok(requestSkill(g,1))
+    step(65)
+    assert.equal(u.cd[1]>g.time,!wait)
+    const landed=g.practice.recentHits.some(h=>h.cause===u.hero.skills[1][0])
+    assert.equal(landed,!wait)
+  }
+})
+
+test('a hidden staff lunge never supplies a competing Heartbreaker target',()=>{
+  const {g,u,v,step,pool,draws}=heartCrossing(167,10,true,0)
+  const m=g.add(1,'minion',{x:47,y:50},5000,1,1)
+  m.revealed=100
+  v.revealed=0
+  v.hiddenUntil=g.time+2
+  const plan=heartDraws(g,u,pool())
+  assert.ok(!plan.targets.includes(v)&&plan.draws.every(d=>d.pool.length===1&&d.pool[0]===m))
+  assert.ok(requestSkill(g,2))
+  step(20)
+  assert.deepEqual(draws,[false,false,false,false,false])
+})
+
+test('queued heart guides preserve a marked Charm and read each Heartbreaker draw without retargeting',()=>{
+  for(const slot of [1,2]){
+    const {g,u,v,step,draws}=heartCrossing(167,7.8,false,6)
+    if(slot===1)assert.ok(g.lockHero(v))
+    assert.ok(requestSkill(g,slot))
+    const q=g.input.bufferedSkill
+    const plan=queuedHearts(g)
+    assert.equal(plan.slot,slot)
+    assert.equal(plan.origin,u)
+    assert.ok(plan.targets.includes(v))
+    assert.ok(plan.anchor(v).x>v.x)
+    if(slot===1){
+      assert.equal(plan.charmHit.text,'Leaving range')
+      assert.equal(queuedHearts(g,new Set([v])),undefined)
+    }else{
+      assert.equal(plan.volley.canceled,true)
+      step(3)
+      assert.ok(queuedHearts(g).volley.canceled)
+    }
+    assert.equal(g.input.bufferedSkill,q)
+    assert.equal(draws.length,0)
+    step(9)
+    assert.ok(!queuedHearts(g)&&!g.input.bufferedSkill)
+    assert.ok(u.cd[slot]<=g.time)
+  }
+  const {g}=heartCrossing(167,7.8,false,6)
+  assert.ok(requestSkill(g,1))
+  assert.equal(queuedHearts(g),undefined)
 })
