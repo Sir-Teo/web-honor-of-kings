@@ -126,7 +126,8 @@ function movingSpells(g,h,point,consider){
   if(!g.fireballs.length&&!g.cinders.length)return
   // Replace only the player in the collision list, preserving the
   // order of all other blockers. Visibility always uses the real scene.
-  const dest=Object.assign(Object.create(h),{x:point.x,y:point.y,recall:0,tempestDash:null})
+  const dest=Object.assign(Object.create(h),{x:point.x,y:point.y,recall:0,
+    tempestDash:null,staffDash:null,chargeDash:null,lightningDash:null})
   const scene=Object.create(g)
   scene.units=g.units.map(e=>e===h?dest:e)
   const hidden=e=>e!==dest&&e!==h&&g.concealed(e,h.team)

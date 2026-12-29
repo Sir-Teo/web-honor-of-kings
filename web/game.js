@@ -7,7 +7,7 @@ import {unsafeCounter,unsafeDaybreak} from './counter-risk.js'
 import {shieldDelay} from './awakening.js'
 import {globalSkill,tapGlobal} from './global-motion.js'
 import {tapTime,lapseReach} from './time-aim.js'
-import {tapFan} from './fan-aim.js'
+import {fanOrigin,tapFan} from './fan-aim.js'
 import {isolateHearts} from './heart-step.js'
 import {steerFan} from './fan-steering.js'
 import {flameFlash} from './flame-preview.js'
@@ -1616,7 +1616,7 @@ export class Match{
         if(u.hero.id===114)return smashFlash(this,u,target,direct)
         if(piercingSkill(u,slot))return piercingFlash(this,u,target,direct,lock===target)
         if(globalSkill(u,slot))return tapGlobal(this,u,target,direct,lock===target,{flash:true})
-        if(u.hero.id===106)return tapFan(this,u,target,direct,lock===target,true)
+        if(u.hero.id===106)return tapFan(this,u,target,direct,lock===target,{flash:true})
         return u.hero.id===142?flameFlash(this,u,target,direct):direct
       }
     }
@@ -1854,6 +1854,7 @@ export class Match{
       u===human&&id===153&&i>0&&(!aim||portrait)?gaoOrigin(this,u,i,previewWait(this,i)):
       sun?roaringOrigin(this,advanceTime(t,previewWait(this,i))):
       (moon||cloud||star)&&!aim&&!portrait?yingOrigin(this,u,i,previewWait(this,i)):
+      u===human&&id===106&&!i?fanOrigin(this,u,queued):
       u===human&&(groundCast(id,i)||supportThrow(id,i))?blastOrigin(this,i):castOrigin(u,i,t)??u
     // Both sources are already validated. Hiding portrait buttons must
     // not disable a hero lock acquired with the precision wheel.
@@ -1975,7 +1976,7 @@ export class Match{
       (this.settings.leadAim||!lockedAim&&this.settings.groupAim)){
       const point=placement||target
       const direct=aim||{...dir(origin,point),distance:dist(origin,point)}
-      if(id===106)aim=tapFan(this,u,target,direct,lockedAim)
+      if(id===106)aim=tapFan(this,u,target,direct,lockedAim,{origin,position:point})
       else if(i===2)aim=tapBeam(this,u,target,direct,lockedAim,origin)
       else{
         const motion=flameMotion(this,u,i,e=>this.concealed(e,u.team),null,origin)

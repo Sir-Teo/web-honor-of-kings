@@ -117,7 +117,8 @@ export function combatRunner(u,at){
 
 // Share the same pre-walk positions across overlapping fields. Only
 // advance as far as the next requested scan, never the full spell.
-export function steeringPath(g,u,fightAt,walkAs){
+// A buffered skill can be consumed before the current tick's walk.
+export function steeringPath(g,u,fightAt,walkAs,from=g.time){
   if(u.nimbus){
     // A committed ride needs no joystick direction. Sample the pose
     // immediately before the impact tick, including the launch delay.
@@ -135,9 +136,9 @@ export function steeringPath(g,u,fightAt,walkAs){
   const fighting=combatRunner(u,fightAt)
   const points=[{x:u.x,y:u.y}]
   return at=>{
-    const step=Math.min(limit,Math.max(0,Math.ceil((at-g.time)*tickRate-1e-8)-1))
+    const step=Math.min(limit,Math.max(0,Math.ceil((at-from)*tickRate-1e-8)-1))
     while(points.length<=step){
-      const t=advanceTime(g.time,points.length*dt)
+      const t=advanceTime(from,points.length*dt)
       const p={...points.at(-1)}
       const actor=fighting&&t>=fightAt?fighting:u
       walkGround(p,dir,walkStep(g,walkAs?walkAs(actor,t):actor,dir,t,dt))

@@ -31,7 +31,8 @@ const split=process.env.SPLIT==='1'
 const globalShot=process.env.SPLASH==='1'
 const volley=process.env.VOLLEY==='1'
 const judgment=process.env.JUDGMENT==='1'
-const note=process.env.NOTE==='1'
+const noteDash=process.env.NOTE_DASH==='1'
+const note=noteDash||process.env.NOTE==='1'
 const time=process.env.TIME==='1'
 const qiao=process.env.QIAO==='1'
 const beam=process.env.BEAM==='1'
@@ -73,6 +74,7 @@ async function check(browser,width,height,canvas){
       if(whirlSeal)teams[0][1]=166
       if(crossing)teams[1][0]=537
       if(fireGuard)teams[1][0]=166
+      if(noteDash)teams[1][0]=width===320?537:166
       if(tempest||warrior||swing)teams[0][1]=193
       if(punch||blaze||millennium)teams[0][1]=537
       const body=(await response.text()).replace('matchTeams(pick,pool)',
@@ -89,7 +91,7 @@ async function check(browser,width,height,canvas){
         })`)
       await route.fulfill({response,body})
     })
-    if(fireGuard||whirlSeal||tempest||millennium||tremor||magma||hammer||wildfire&&width===740||roar||star||(moon||cloud)&&width===320||split||globalShot&&width===740)await page.route('**/health.js',async route=>{
+    if(noteDash||fireGuard||whirlSeal||tempest||millennium||tremor||magma||hammer||wildfire&&width===740||roar||star||(moon||cloud)&&width===320||split||globalShot&&width===740)await page.route('**/health.js',async route=>{
       const response=await route.fetch()
       const body=(await response.text()).replace('function clearBars(){',
         '$& window.barBoxes=targets;window.pickBar=pickBar')
@@ -204,6 +206,14 @@ async function check(browser,width,height,canvas){
         badge:!!willIcon&&clear(willIcon,ally)&&clear(willIcon,camp)&&clear(willIcon,self),
         target:pickBar((camp.left+camp.right)/2,(camp.top+camp.bottom)/2,true)?.u===v}
     })
+    async function checkCampBars(){
+      if(canvas)assert.ok(await page.evaluate(()=>{
+        const bars=barBoxes.filter(b=>b.u===u||b.u===v||b.u===g.heroes[5]||b.u===g.heroes[1])
+        const clear=(a,b)=>a.bottom<=b.top||a.top>=b.bottom||a.right<=b.left||a.left>=b.right
+        return bars.length===4&&golemBox&&bars.every((a,i)=>clear(a,golemBox)&&
+          bars.slice(i+1).every(b=>clear(a,b))&&(a.u.team===u.team||pickBar((a.left+a.right)/2,(a.top+a.bottom)/2,true)?.u===a.u))
+      }),'the opponent, ally and player leave the golem name and both hostile taps clear')
+    }
     async function checkResist(){
       if(!canvas)return
       const {separate,target}=await positions()
@@ -1065,6 +1075,49 @@ async function check(browser,width,height,canvas){
       console.log(width,height,canvas?'Canvas':'WebGL','Judgment',ticks,'ticks, KO warning and Smite release passed')
       return
     }
+    if(noteDash){
+      const rush=width===320
+      await page.evaluate(rush=>{
+        Object.assign(u,{x:v.x,y:v.y+3.5})
+        Object.assign(v,v.spawn,{hp:1750,aggro:null,moving:false})
+        const a=Object.assign(g.heroes[1],{x:v.x-6,y:v.y,ranks:[1,1,1]})
+        window.relay=Object.assign(g.heroes[5],{
+          x:v.x-3,y:v.y+(rush?0:2.5),ranks:[1,1,1],revealed:g.time+5
+        })
+        if(!g.cast(a,1,{x:1,y:0,distance:6}))throw Error('Earworm')
+        step(6)
+      },rush)
+      await down()
+      await cue(rush?'Earworm bounce → Smite · 0.7s':'Earworm → Smite · 0.3s')
+      await page.evaluate(rush=>{
+        if(rush){
+          if(!g.cast(relay,0,{x:0,y:1}))throw Error('Thunderblaze')
+        }else{
+          const lock=Object.assign(g.add(0,'minion',{x:relay.x,y:relay.y-5.5},5000,0,1),{
+            lane:2,skin:'warrior1',speed:0
+          })
+          relay.charge=relay.indomitable=g.time+3
+          g.attack(relay,lock)
+          if(!relay.chargeDash)throw Error('Charge')
+        }
+      },rush)
+      const label=rush?'Earworm':'Earworm bounce'
+      await cue(label+' → Smite · '+(rush?'0.3s':'0.7s'))
+      assert.ok(await page.evaluate(()=>incoming.length===1&&v.hp===1750&&g.notes[0].contacts===0))
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/earworm-dash-smite-'+width+'.png'})
+      await checkCampBars()
+      await page.evaluate(n=>step(n),rush?8:20)
+      await cue(label+' → Smite · 0.03s')
+      assert.equal(await page.evaluate(()=>v.hp),1750)
+      await page.evaluate(()=>step(1))
+      await cue('Smite now',false)
+      assert.ok(await page.evaluate(()=>v.hp>0&&v.hp<=1600&&!incoming.length))
+      await up()
+      await page.waitForFunction(()=>!v.hp&&!labels.length&&u.commonReady>g.time)
+      assert.deepEqual(errors,[])
+      console.log(width,height,canvas?'Canvas':'WebGL',label,'dash interception, countdown and Smite release passed')
+      return
+    }
     if(note){
       await page.evaluate(()=>{
         const a=Object.assign(g.heroes[1],{x:v.x-6,y:v.y,ranks:[1,1,1]})
@@ -1262,12 +1315,7 @@ async function check(browser,width,height,canvas){
       await cue('Fireballs → Smite · 0.4s')
       assert.ok(await page.evaluate(()=>guard.shield===900&&v.hp===1750&&incoming.length===1))
       if(process.env.CAPTURE)await page.screenshot({path:'.work/fireGuard-smite-'+width+'.png'})
-      if(canvas)assert.ok(await page.evaluate(()=>{
-        const bars=barBoxes.filter(b=>b.u===u||b.u===v||b.u===guard||b.u===g.heroes[1])
-        const clear=(a,b)=>a.bottom<=b.top||a.top>=b.bottom||a.right<=b.left||a.left>=b.right
-        return bars.length===4&&golemBox&&bars.every((a,i)=>clear(a,golemBox)&&
-          bars.slice(i+1).every(b=>clear(a,b))&&(a.u.team===u.team||pickBar((a.left+a.right)/2,(a.top+a.bottom)/2,true)?.u===a.u))
-      }),'the shield, ally and player leave the golem name and both hostile taps clear')
+      await checkCampBars()
       await page.evaluate(()=>step(11))
       await cue('Fireballs → Smite · 0.03s')
       assert.ok(await page.evaluate(()=>!guard.hp&&v.hp===1750))
@@ -1540,7 +1588,7 @@ async function check(browser,width,height,canvas){
       await check(browser,740,320,process.env.WEBGL!=='1')
       return
     }
-    if(fireGuard||tempest||wildfire||roar||star||cloud||moon||strike||split||swing||punch||warrior||mech||hammer||halberd||dian||cleave||magma||tremor||burstRam||blaze||millennium||vault||cudgel||whirlSeal){
+    if(noteDash||fireGuard||tempest||wildfire||roar||star||cloud||moon||strike||split||swing||punch||warrior||mech||hammer||halberd||dian||cleave||magma||tremor||burstRam||blaze||millennium||vault||cudgel||whirlSeal){
       for(const [w,h] of [[320,568],[740,320]])await check(browser,w,h,process.env.WEBGL!=='1')
       return
     }

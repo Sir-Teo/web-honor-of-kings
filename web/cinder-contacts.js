@@ -6,7 +6,7 @@ import {flameTargets,cinderPulses,cinderInterval,cinderSlow} from './angela.js'
 import {cinderPath,cinderPoint} from './angela-path.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {dist} from './kits.js'
-import {projectilePoint} from './kaizer-motion.js'
+import {strikeDash,strikeDashPoint} from './strike-motion.js'
 
 // Aiming, projectile flight and the released vortex share a timeline.
 // A visible blocker stops the front of the orb, not its center.
@@ -51,9 +51,9 @@ export function cinderFrames(g,c,horizon=Infinity,h){
     const at=impactTime(g.time,time-g.time)
     const f={at,center:cinderPoint(c,time),radius:c.radius,direct:i===0?c.first:null}
     // A direct stun interrupts the dash at contact. Splash only slows
-    // the next walk, so the second slash still changes later pulses.
-    if(h?.tempestDash){
-      f.point=stopped??projectilePoint(g,h,at)
+    // the next walk. Remaining dash steps can change later pulses.
+    if(h&&strikeDash(h)){
+      f.point=stopped??strikeDashPoint(g,h,at)
       if(f.direct===h&&inCinders(f,f.point)&&!(h.indomitable>at||h.shroud>at||h.invulnerable>at||h.untargetableUntil>at))
         stopped=f.point
     }

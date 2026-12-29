@@ -50,6 +50,24 @@ function fight(width=740){
   return {self,ally,archer,enemy,camp,draw}
 }
 
+test('Wukong’s staff lunge keeps its HP and lock above the model between player and portrait',()=>{
+  for(const locked of [false,true])for(const state of ['settled','raised','clear']){
+    const {self,enemy,draw}=fight(320)
+    const raised=state==='raised',clear=state==='clear'
+    Object.assign(self,{x:160,y:clear?140:212,width:69.565})
+    Object.assign(enemy,{x:243.48,y:248.44,width:69.565,
+      body:{left:233,right:255,top:raised?245.08:270,bottom:289}})
+    Object.assign(enemy.u,{hero:{id:167},action:'Atk4_2'})
+    if(locked)Object.assign(enemy,{selection:'Battle_bgHp_Select2',barLock:true})
+    const portrait={left:281.6,right:313,top:209,bottom:242,enemyPortrait:true}
+    if(clear)portrait.left=295
+    draw({bars:[self,enemy],units:[],hud:[portrait]})
+    assert.equal(!!enemy.compact,!clear)
+    assert.ok(enemy.bounds.left<243&&enemy.bounds.right>243)
+    for(const b of [self.bounds,enemy.body,portrait])assert.ok(!overlaps(enemy.bounds,b),JSON.stringify({locked,raised,box:enemy.bounds,b}))
+  }
+})
+
 test('an ally landing under an Airborne banner can use the row above it',()=>{
   for(const mode of ['clear','hud','edge','watched','separate','tight']){
     const {self,ally,enemy,draw}=fight()
@@ -2014,23 +2032,43 @@ test('an ally beside a leaping teammate clears Resist and its level dial',()=>{
 })
 
 test('a hero screening a Smite target keeps a clear lock between its HP and an ally',()=>{
-  for(const width of [320,740])for(const locked of [false,true]){
+  for(const [width,tall] of [[320,true],[320,false],[740,false]])for(const locked of [false,true]){
     const {self,ally,enemy,camp,draw}=fight(width)
     const small=width===320,k=(small?69.565:82.22)/186
     Object.assign(self,{x:width/2,y:small?212.59:110.07,width:186*k})
     Object.assign(ally,{x:small?76.52:271.33,y:small?180.16:72.25,width:186*k})
-    Object.assign(enemy,{x:small?118.26:320.67,y:small?176.69:67.14,width:186*k})
+    Object.assign(enemy,{x:small?118.26:320.67,y:small?tall?170.27:175.84:67.14,width:186*k})
     if(locked)Object.assign(enemy,{selection:'Battle_bgHp_Select2',barLock:true})
-    Object.assign(camp,{x:width/2,labelX:width/2,y:small?174.12:65.14,width:186*k,left:54.18,right:54.18,above:26,below:14})
-    const hud=small?[{left:3,right:47.2,top:103,bottom:147},{left:51,right:136.4,top:103,bottom:141}]:
+    Object.assign(camp,{x:width/2,labelX:width/2,y:small?170.97:65.14,width:186*k,left:54.18,right:54.18,above:26,below:14})
+    const hud=small?[{left:3,right:47.2,top:103,bottom:147},{left:51,right:136.54,top:103,bottom:143}]:
       [{left:96,right:252,top:0,bottom:38}]
     const cub={u:{buff:'azure'},x:3.974,y:163.69,left:20.04,right:20.04,above:3,below:12}
     draw({bars:[self,ally,enemy],units:small?[camp,cub]:[camp],hud})
     const boxes=[self.bounds,ally.bounds,enemy.bounds,camp.bounds]
     if(small)boxes.push(cub.bounds)
+    if(tall)assert.ok(ally.x>76.52&&ally.x-76.52<=30)
     for(const [i,b] of boxes.entries())for(const o of [...hud,...boxes.slice(i+1)])
       assert.ok(!overlaps(b,o),JSON.stringify({width,locked,b,o}))
     assert.ok(Math.abs(camp.x-width/2)<camp.width/2)
     assert.equal(camp.labelX,camp.x)
+  }
+})
+
+test('a charging hero between an ally and the player keeps Resist below the marked camp',()=>{
+  for(const locked of [false,true]){
+    const {self,ally,enemy,camp,draw}=fight()
+    Object.assign(self,{x:370,y:110.07})
+    Object.assign(ally,{x:271.33,y:68.27,body:{left:277.66,right:297.45,top:81.91,bottom:104.28}})
+    Object.assign(enemy,{x:320.67,y:94.18})
+    enemy.u.indomitable=61
+    if(locked)Object.assign(enemy,{selection:'Battle_bgHp_Select2',barLock:true})
+    Object.assign(camp,{x:370,labelX:370,y:60.87,left:54.18,right:54.18,above:26,below:14})
+    const hud=[{left:132,right:252,top:1,bottom:35.5}]
+    draw({bars:[self,ally,enemy],units:[camp],hud})
+    const boxes=[self.bounds,ally.bounds,enemy.bounds,camp.bounds]
+    for(const [i,b] of boxes.entries())for(const o of [...hud,ally.body,...boxes.slice(i+1)])
+      assert.ok(!overlaps(b,o),JSON.stringify({locked,b,o}))
+    assert.ok(enemy.compact?.status&&enemy.bounds.bottom<=self.bounds.top)
+    assert.ok(ally.compact&&ally.bounds.bottom<=enemy.bounds.top)
   }
 })

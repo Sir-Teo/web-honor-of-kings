@@ -136,15 +136,22 @@ async function check(browser,width,height,mode='tap'){
 }
 
 
-async function staffCrossing(browser,width,height){
+async function staffCrossing(browser,width,height,steer=false){
   const p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:'reduce'})
-  const errors=[]
+  const errors=[],mode=steer?'steer':'staff'
+  await p.route('**/health.js',async route=>{
+    const response=await route.fetch()
+    const body=(await response.text()).replace('function clearBars(){','$& window.barBoxes=targets;window.pickBar=pickBar')
+      .replace('return entries.reverse()','window.foeBar=entries.find(b=>b.u===window.foe);$&')
+    await route.fulfill({response,body})
+  })
   p.setDefaultTimeout(45000)
   p.on('pageerror',e=>errors.push(e.message))
   await p.route('**/field.js',async route=>{
     const response=await route.fetch()
     const body=(await response.text()).replace('flat.actors.paint(ctx,models,screen,s,t)',
       '$&;window.drawn=flat.actors.drawn').replace('drawFanGuide(trace.legs,false)','window.fan=trace;$&')
+      .replace('ring(...screen(p),s*1.45,color,2)','if(target===window.foe)window.ringAt={point:screen(p),rx:1.45*s,ry:1.45*s*aspect};$&')
     await route.fulfill({response,body})
   })
   await p.route('**/game.js',async route=>{
@@ -165,8 +172,8 @@ async function staffCrossing(browser,width,height){
         g.wave=Infinity
         g.bot=g.defend=()=>{}
         Object.assign(p,{x:46,y:50,level:4,ranks:[1,1,1],silence:20.2})
-        window.foe=Object.assign(g.heroes[5],{x:52,y:50,empowered:24,revealed:50,hp:5000,max:5000})
-        g.attack(foe,g.add(0,'minion',{x:52,y:55.5},5000,1,1))
+        window.foe=Object.assign(g.heroes[5],{x:52,y:${steer?46:50},empowered:24,revealed:50,hp:5000,max:5000})
+        g.attack(foe,g.add(0,'minion',{x:52,y:foe.y+5.5},5000,1,1))
         if(!foe.staffDash)throw Error('Staff did not start')
       }`)
     await route.fulfill({response,body})
@@ -180,37 +187,90 @@ async function staffCrossing(browser,width,height){
     step()
     return drawn.has(game.player)&&drawn.has(foe)
   })
-  const {down,move,up}=await skillGesture(p,p.locator('.spell.s0'),true)
   async function sample(tag,n=0){
     const r=await p.evaluate(n=>{
       window.fan=null
       step(n)
       const entry=fan.contacts.get(foe)
-      return {queued:!!game.input.bufferedSkill,point:entry?.point?.y,ticks:entry?.hits.map(h=>Math.round((h.at-20)*30)),
+      return {origin:fan.legs[0].y,curve:fan.legs.at(-1).curve?.length,
+        queued:!!game.input.bufferedSkill,point:entry?.point?.y,ticks:entry?.hits.map(h=>Math.round((h.at-20)*30)),
         aria:document.querySelector('.spell.s0').getAttribute('aria-description')}
     },n)
-    if(process.env.CAPTURE)await p.screenshot({path:'.work/fan-staff-'+tag+'-'+width+'.png'})
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/fan-'+mode+'-'+tag+'-'+width+'.png'})
     return r
   }
-  await down()
-  await move(32)
-  await p.waitForSelector('#skillWheel:not(.tapAim):visible')
-  const miss=await sample('miss')
-  assert.match(miss.aria,/Wukong dashes clear/)
-  assert.equal(miss.ticks,undefined)
-  await move(0)
-  await p.waitForSelector('#skillWheel.tapAim:visible')
-  const hit=await sample('held')
-  assert.match(hit.aria,/Wukong · Both · −[0-9]+ HP/)
-  assert.equal(hit.point,54)
-  await up()
+  let hit,endWalk
+  if(steer){
+    const session=await p.context().newCDPSession(p)
+    const send=(type,...touchPoints)=>session.send('Input.dispatchTouchEvent',{type,touchPoints})
+    const stick=await p.locator('#stick').boundingBox(),box=await p.locator('.spell.s0').boundingBox()
+    const center={x:stick.x+stick.width/2,y:stick.y+stick.height/2,id:1}
+    const press={x:box.x+box.width/2,y:box.y+box.height/2,id:2}
+    const south={...center,y:center.y+34},aim={...press,x:press.x+32}
+    await send('touchStart',center)
+    await send('touchStart',center,press)
+    await send('touchMove',center,aim)
+    await p.waitForSelector('#skillWheel:not(.tapAim):visible')
+    assert.match((await sample('still')).aria,/Wukong · Both · −[0-9]+ HP/)
+    await send('touchMove',south,aim)
+    await p.waitForFunction(()=>game.input.move.y>.9)
+    hit=await sample('held')
+    assert.match(hit.aria,/Wukong · Out · −[0-9]+ HP/)
+    assert.ok(hit.origin>51.5&&hit.curve>25)
+    assert.deepEqual(hit.ticks,[25])
+    await send('touchEnd',aim)
+    endWalk=()=>send('touchEnd')
+  }else{
+    const {down,move,up}=await skillGesture(p,p.locator('.spell.s0'),true)
+    await down()
+    await move(32)
+    await p.waitForSelector('#skillWheel:not(.tapAim):visible')
+    const miss=await sample('miss')
+    assert.match(miss.aria,/Wukong dashes clear/)
+    assert.equal(miss.ticks,undefined)
+    await move(0)
+    await p.waitForSelector('#skillWheel.tapAim:visible')
+    hit=await sample('held')
+    assert.match(hit.aria,/Wukong · Both · −[0-9]+ HP/)
+    assert.equal(hit.point,54)
+    await up()
+  }
   const queued=await sample('queued',3)
   assert.ok(queued.queued)
-  assert.match(queued.aria,/Wukong · Both · −[0-9]+ HP/)
-  assert.equal(queued.point,54)
+  assert.match(queued.aria,steer?/Wukong · Out · −[0-9]+ HP/:/Wukong · Both · −[0-9]+ HP/)
+  assert.equal(queued.point,hit.point)
+  assert.ok(Math.abs(queued.origin-hit.origin)<1e-7)
   assert.deepEqual(queued.ticks,hit.ticks)
+  const placement=await p.evaluate(()=>{
+    const button=document.querySelector('#cancelQueued')
+    const b=button.getBoundingClientRect()
+    const range=document.createRange()
+    range.selectNodeContents(button)
+    const text=range.getBoundingClientRect()
+    const {point:[x,y],rx,ry}=ringAt
+    const mark=getComputedStyle(button,'::before')
+    const left=b.left+button.clientLeft+parseFloat(mark.left)
+    const right=left+parseFloat(mark.width)
+    return {top:button.parentElement.classList.contains('upperCaption'),
+      markClearance:mark.position==='absolute'?Math.max(x-rx-right,left-x-rx):Math.max(x-rx-b.right,b.left-x-rx),
+      clickable:document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)===button,
+      clearance:Math.max(y-ry-text.bottom,text.top-y-ry,text.left-x-rx,x-rx-text.right)}
+  })
+  assert.ok(placement.clickable&&placement.clearance>0&&placement.markClearance>0,JSON.stringify(placement))
+  if(!steer)assert.equal(placement.top,width===320)
   const live=await sample('live',4)
+  if(!steer){
+    const layout=await p.evaluate(()=>{
+      const {x,y,u,body,compact,bounds}=foeBar
+      const bar=barBoxes.find(b=>b.u===foe)
+      const {left,right,top,bottom}=bar
+      const point=pickBar((left+right)/2,(top+bottom)/2,true)
+      return {x,y,action:u.action,compact,bounds,left,right,top,bottom,head:body?.top,tap:point?.u===foe}
+    })
+    assert.ok(layout.tap&&layout.bottom<=layout.head,JSON.stringify(layout))
+  }
   assert.deepEqual(live.ticks,hit.ticks)
+  assert.ok(Math.abs(live.origin-hit.origin)<1e-7)
   const contacts=await p.evaluate(([out,back])=>{
     let n=7
     function advance(until){
@@ -221,13 +281,15 @@ async function staffCrossing(browser,width,height){
       }
       return foe.hp
     }
-    return [advance(out-1),advance(out),advance(back-1),advance(back)]
+    return [advance(out-1),advance(out),advance(back?back-1:65),advance(back??80)]
   },hit.ticks)
   assert.equal(contacts[0],5000)
-  assert.ok(contacts[0]>contacts[1]&&contacts[1]===contacts[2]&&contacts[2]>contacts[3])
+  if(endWalk)await endWalk()
+  assert.ok(contacts[0]>contacts[1]&&contacts[1]===contacts[2])
+  assert.ok(steer?contacts[2]===contacts[3]:contacts[2]>contacts[3])
   assert.equal(Math.round(5000-contacts[3]),Number(hit.aria.match(/−([0-9]+) HP/)[1]))
   assert.deepEqual(errors,[])
-  console.log(width,height,'staff',hit.ticks,contacts)
+  console.log(width,height,mode,hit.ticks,contacts,placement)
   await p.close()
 }
 
@@ -238,6 +300,11 @@ async function staffCrossing(browser,width,height){
       await staffCrossing(b,320,568)
       await staffCrossing(b,844,390)
       if(process.argv[3]==='staff')return
+    }
+    if(!process.argv[3]||process.argv[3]==='steer'){
+      await staffCrossing(b,320,568,true)
+      await staffCrossing(b,844,390,true)
+      if(process.argv[3]==='steer')return
     }
     for(const viewport of [[320,568,'pair'],[844,390,'pair'],[568,320,'pair'],[844,390],
       [320,568,'flash'],[1280,720,'flash'],[568,320],[320,568],[844,390,'flash']])

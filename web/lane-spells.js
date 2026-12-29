@@ -129,8 +129,8 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   const notes=noteZones(g,team,seconds,include)
   const plan=timeZones(g,team,seconds,travel,include)
   const sweep=tremor?.vault||echo||dian||halberd||stars?.waves||daggers.length||bolts.length||fans.length||
-    flames.length||feathers.some(p=>!p.seen)
-  const motionNeeded=sweep||notes.length||plan
+    notes.length||flames.length||feathers.some(p=>!p.seen)
+  const motionNeeded=sweep||plan
   const visible=g.units.filter(e=>{
     if(!e.hp||e.team===team||e.retired||e.returning||e.kind==='base'||e.kind==='tower')return false
     const reach=travel(e)

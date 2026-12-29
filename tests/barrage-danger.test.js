@@ -256,14 +256,14 @@ test('a bot waits for visible flight before moving and can dodge all five fireba
   assert.equal(h.hp,h.max)
 })
 
-function crossingBarrage(x,side,tick,{ally=false,follow=false,flash=false,hp=10000,shield=0}={}){
-  const g=new Match(hero(ally?167:193),{autoAttack:false,arcana:{}},null,heroes,null,'Standard',null,hero(142))
+function crossingBarrage(x,side,tick,{ally=false,follow=false,flash=false,hp=10000,shield=0,id=193}={}){
+  const g=new Match(hero(ally?167:id),{autoAttack:false,arcana:{}},null,heroes,null,'Standard',null,hero(142))
   const [h,a]=g.heroes
   g.bot=g.defend=()=>{}
   g.wave=Infinity
   Object.assign(a,{x:45,y:50,revealed:30,nextShop:Infinity,ranks:[1,1,1]})
   Object.assign(h,{x:54,y:flash?54:50,common:'flash',nextShop:Infinity})
-  const blade=ally?g.makeHero(hero(193),h.team,1):h
+  const blade=ally?g.makeHero(hero(id),h.team,1):h
   if(ally){
     g.units.push(blade)
     g.heroes.push(blade)
@@ -273,30 +273,39 @@ function crossingBarrage(x,side,tick,{ally=false,follow=false,flash=false,hp=100
   const step=(n=1)=>{while(n-->0)g.tick(1/30)}
   step(tick)
   const dir={x:0,y:side>=2?-1:1}
-  if(follow){
+  if(id===537)assert.ok(g.cast(blade,0,dir))
+  else if(id!==193){
+    const target=g.add(a.team,'minion',{x,y:blade.y+4*dir.y},5000,0,1)
+    if(id===166)blade.charge=g.time+4
+    else blade.empowered=g.time+4
+    g.attack(blade,target)
+  }else if(follow){
     blade.empowered=g.time+4
     g.player=blade
     g.attack(blade,null,dir)
     g.player=h
   }else assert.ok(g.cast(blade,1,dir))
-  assert.ok(blade.tempestDash)
+  assert.ok(blade.tempestDash||blade.lightningDash||blade.chargeDash||blade.staffDash)
   return {g,h,blade,step}
 }
 
-test('a committed or interrupted Blade Tempest changes the accelerated Barrage lanes and repeat damage',()=>{
+test('a committed or interrupted dash changes the accelerated Barrage lanes and repeat damage',()=>{
   for(const [x,y,tick,options,expected] of [
     [53,2,11,{},[22,22,23,23,23]],[53,2,11,{interrupted:true},[]],
     [49,0,15,{follow:true},[17,17]],[51,0,7,{},[]],
     [53,2,11,{ally:true},[]],[53,2,11,{ally:true,hp:1},[24,24,24,24]],
     [53,2,11,{ally:true,hp:1,shield:1200},[]],[51,0,15,{ally:true},[24,24,24]],
-    [53,4,11,{ally:true,follow:true},[]]
+    [53,4,11,{ally:true,follow:true},[]],
+    [53,2,11,{id:166},[22,22,23,23,23]],[51,0,7,{id:167},[]],
+    [53,4,11,{id:537},[22,22,23,23,23]],[53,2,11,{id:537},[]],
+    [53,2,11,{id:167,ally:true},[]],[51,0,15,{id:166,ally:true},[24,24,24,24,24]]
   ]){
     const {g,h,blade,step}=crossingBarrage(x,y,tick,options)
     if(options.interrupted)blade.action='Idle'
-    const state=()=>[g.time,g.seed,h.hp,blade.hp,blade.shield,blade.x,blade.y,blade.tempestDash.end,
+    const state=()=>[g.time,g.seed,h.hp,blade.hp,blade.shield,blade.x,blade.y,blade.tempestDash?.end,
       ...g.fireballs.map(p=>[p.x,p.y,p.left,p.seen.size,p.struck.size])]
     const before=state()
-    const forecast=incomingFire(g,h)
+    const guard=h.shield,forecast=incomingFire(g,h)
     const times=()=>incomingHits(g,h)?.map(hit=>Math.round(hit.at*30)).sort((a,b)=>a-b)??[]
     assert.deepEqual(times(),expected)
     const danger=barrageDanger(g,h)
@@ -313,14 +322,17 @@ test('a committed or interrupted Blade Tempest changes the accelerated Barrage l
       step()
       assert.equal((h.burning||0)-burned,expected.filter(at=>at===i).length)
     }
-    close(h.taken,forecast.damage)
+    close(h.taken+guard-h.shield,forecast.damage)
     if(options.hp===1)assert.equal(!!blade.hp,!!options.shield)
   }
 })
 
 test('Flash preserves the moving ally in each lane but never borrows cover from a hidden hero',()=>{
-  for(const [x,y,tick,count] of [[51,0,7,5],[51,0,15,3],[53,2,11,0]]){
-    const {g,h,blade,step}=crossingBarrage(x,y,tick,{ally:true,flash:true})
+  for(const [x,y,tick,count,id] of [
+    [51,0,7,5],[51,0,15,3],[53,2,11,0],
+    [51,0,15,5,166],[53,2,11,0,167],[53,4,11,0,537]
+  ]){
+    const {g,h,blade,step}=crossingBarrage(x,y,tick,{ally:true,flash:true,id})
     const dir={x:0,y:-1},point=flashLanding(h,dir)
     const cue=flashThreat(g,point)
     if(count){

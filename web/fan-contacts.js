@@ -35,6 +35,7 @@ export function fanPath(t,u,f,catcher=u){
 // original release time so rounding the turn never delays the return.
 export function fanArrival(t,leg,e,point=e){
   if(leg.seen?.has(e))return
+  if(leg.curve&&point===e)return movingFanArrival(leg,e,null,leg.curve)
   // A committed leap can enter a leg from outside its original line.
   // Scan both edges, including a touchdown behind the leading edge.
   if(e.halberd&&point===e){
@@ -55,7 +56,7 @@ export function fanArrival(t,leg,e,point=e){
 
 export function fanContact(t,leg,e,motion){
   const points=motion?.paths.get(e)?.points
-  return points||e.halberd&&motion?movingFanArrival(leg,e,points,motion.sweeps[+leg.back]):fanArrival(t,leg,e)
+  return points||leg.curve||e.halberd&&motion?movingFanArrival(leg,e,points,motion.sweeps[+leg.back]):fanArrival(t,leg,e)
 }
 
 // A hero defeated on the way out cannot weaken the return. Dark
@@ -70,7 +71,7 @@ function missesReturn(g,e,entry,at,viewer){
 // Use a private record per target. An immune or blocked contact still
 // consumes that leg, but does not reduce the power of subsequent hits.
 export function fanTrace(g,u,f,hidden,catcher=u,horizon=Infinity,motion){
-  const legs=motion?.legs??fanPath(g.time,u,f,catcher),contacts=new Map()
+  const legs=motion?.trackedLegs??motion?.legs??fanPath(g.time,u,f,catcher),contacts=new Map()
   let count=f.hits
   for(const leg of legs){
     if(leg.wait>horizon+1e-8)break

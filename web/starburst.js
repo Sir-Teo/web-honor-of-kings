@@ -1,3 +1,4 @@
+import {supportDash} from './support-motion.js'
 import {advanceTime,tickRate,impactTime} from './match-clock.js'
 import {trackedStride} from './stride.js'
 import {travel} from './nav.js'
@@ -44,7 +45,8 @@ export function linkGrant(u,h,at,combat=h.heroCombat){
 // Roam checks a link after attack dashes, before Halberd, Nimbus and
 // normal walking. Sample both ends at that same phase even with Lead off.
 function runner(g,h,viewer,casting=false){
-  if(h.star?.hit)return at=>h.star.preview(h.star,at)
+  const dash=supportDash(g,h,viewer)
+  if(dash)return dash
   if(h.tempestDash)return at=>projectilePoint(g,h,at)
   if(h.staffDash?.to||h.chargeDash?.to||h.lightningDash?.end){
     const path=riverMotion(g,h)

@@ -4793,3 +4793,43 @@ test('Smite counts the remaining Barrage lanes after a defeated hero without ban
     assert.ok(Math.abs(v.hp-(hint.remaining??1750))<1e-7)
   }
 })
+
+test('Earworm Smite follows crossing heroes and the terrain-clipped end of Valiant Charge',()=>{
+  for(const [id,offset,immune,ticks] of [
+    [167,0,false,[9]],[537,0,false,[9]],[166,.75,false,[9]],
+    [537,2.5,false,[19,46]],[167,1.5,false,[19,46]],[166,2.5,true,[21,50]]
+  ]){
+    const {g,u,v,a,step,cue}=noteCast()
+    step(6)
+    const e=Object.assign(g.makeHero(heroes.find(h=>h.id===id),1,1),{
+      x:a.x+3,y:a.y+offset,ranks:[1,1,1],revealed:g.time+5,indomitable:immune?g.time+3:0
+    })
+    g.heroes.push(e)
+    g.units.push(e)
+    const y=offset>1?-1:1
+    if(id===537)assert.ok(g.cast(e,0,{x:0,y}))
+    else{
+      if(id===167)e.empowered=g.time+4
+      else e.charge=g.time+4
+      g.attack(e,g.add(0,'minion',{x:e.x,y:e.y+5.5*y},5000,1,1))
+      assert.ok(e.staffDash||e.chargeDash)
+    }
+    const start=g.time,goal=e.chargeDash?.to
+    const before=[g.seed,e.x,e.y,e.hp,e.stun,v.hp,v.aggro,g.notes[0].contacts]
+    const hint=cue()
+    assert.equal(hint.reason,ticks[0]===9?'Earworm → Smite':'Earworm bounce → Smite')
+    assert.equal(hint.at,advanceTime(start,ticks[0]/30))
+    const hits=huntContacts(g,u,v,advanceTime(start,50/30))
+    assert.deepEqual(hits.map(h=>Math.round((h.at-start)*30)),ticks)
+    assert.deepEqual([g.seed,e.x,e.y,e.hp,e.stun,v.hp,v.aggro,g.notes[0].contacts],before)
+    const actual=[]
+    for(let n=1;n<=50;n++){
+      const hp=v.hp
+      step()
+      if(v.hp<hp)actual.push(n)
+      if(n===ticks[0])assert.equal(v.hp,hint.remaining)
+    }
+    assert.deepEqual(actual,ticks)
+    if(immune)assert.ok(e.y>goal.y+1)
+  }
+})

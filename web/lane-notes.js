@@ -1,8 +1,7 @@
-import {projectilePoint} from './kaizer.js'
+import {strikeDash} from './strike-motion.js'
 import {advanceNote,noteRate,noteStun,noteBodyHealth} from './cai-yan.js'
 import {bounceRadius,bounceSpeed,noteSpeed} from './song-timing.js'
 import {projectSequence} from './team-aid.js'
-import {projectHalberd} from './lu-bu.js'
 import {tickRate} from './match-clock.js'
 
 // A locked bounce is tied to one visible life. Losing sight of that
@@ -24,11 +23,6 @@ export function noteFlight(g,notes,bodies,frame,hit,pack){
   // Copy the visits by identity. The real note's damage callback and
   // visual trail must never run during a HUD draw or a bot decision.
   const flights=[]
-  const jumping=[],dashing=[]
-  for(const [e,b] of bodies)if(b!==e){
-    if(e.halberd)jumping.push(b)
-    if(e.tempestDash)dashing.push(b)
-  }
   for(const n of notes){
     const target=bodies.get(n.target)
     if(n.target&&!target)continue
@@ -44,14 +38,14 @@ export function noteFlight(g,notes,bodies,frame,hit,pack){
     if(b.invulnerable>at||b.shroud>at)return hit(n.u,b,power,'note')
     if(e.hero){
       if(e.teleportGuards||g.practice?.guard.has(e)){
-        if(e.tempestDash&&!(e.indomitable>at))b.noteStopped=true
+        if(strikeDash(e)&&!(e.indomitable>at))b.noteStopped=true
         return true
       }
       b.noteHits??=[]
       b.noteHits.push({u:n.u,at,power,magic:true,spell:true,stun:true})
       const event=projectSequence(g,e,b.noteHits,e,n.u.team).at(-1)
       if(event.blocked)return false
-      if(e.tempestDash&&!(e.indomitable>at)&&!event.controlImmune&&!event.cleansed)b.noteStopped=true
+      if(strikeDash(e)&&!(e.indomitable>at)&&!event.controlImmune&&!event.cleansed)b.noteStopped=true
       b.hp=event.hp
     }else b.hp=noteBodyHealth(g,n.u,e,b.hp,power,at,{})
     return true
@@ -59,14 +53,8 @@ export function noteFlight(g,notes,bodies,frame,hit,pack){
   return {
     flights,
     advance(){
-      // Landing precedes the throw and each bounce. Losing a lock at
-      // takeoff ends the chain, even if the hero later lands in range.
-      for(const b of jumping)projectHalberd(b,b.original,frame.time)
-      // Tempest takes its step before a note can stop the next step.
-      for(const b of dashing)if(!b.noteStopped){
-        const p=projectilePoint(g,b.original,frame.time)
-        b.x=p.x;b.y=p.y
-      }
+      // projectileMotion already moved these bodies before the note.
+      // A stun here cancels the next dash step on the same private copy.
       for(let i=0;i<flights.length;){
         if(advanceNote(frame,flights[i],1/tickRate,land))i++
         else flights.splice(i,1)

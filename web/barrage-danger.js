@@ -5,6 +5,7 @@ import {reacted} from './difficulty.js'
 import {inSight} from './vision.js'
 import {exposed} from './bot-common.js'
 import {clearLine} from './nav.js'
+import {strikeDash} from './strike-motion.js'
 import {dist} from './kits.js'
 
 // Precompute the moving collision boxes in the hero's local coordinates.
@@ -83,7 +84,7 @@ export function barrageDanger(g,h,dt){
   const {first,count}=barrageHits(h,hits.map(hit=>hit.at))
   if(!count||h.recall&&h.recall<first-1e-8)return
   const t=g.time
-  const fixed=h.tempestDash||h.stun>t||h.beam>t||h.teleport||h.hammerDash||h.mechJump
+  const fixed=strikeDash(h)||h.stun>t||h.beam>t||h.teleport||h.hammerDash||h.mechJump
   const exit=fixed?undefined:exitFor(g,h,shots,count,dt==null)
   return {hits,count,first,exit}
 }

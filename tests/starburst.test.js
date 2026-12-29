@@ -267,3 +267,19 @@ test('Starburst checks Nimbus before the flight step and leaves the rider untouc
   step(1)
   assert.ok(!u.link)
 })
+
+test('an Advance vault can break Starburst past the normal dash limit',()=>{
+  for(const distance of [3,14]){
+    const {g,u,a,cast,count,step}=movingPartner(167,false)
+    u.x=40
+    a.x=48
+    Object.assign(g.heroes[5],{x:a.x+distance,y:a.y,revealed:30})
+    cast()
+    assert.ok(g.cast(a,1,{x:1,y:0}))
+    const pulses=count(a)
+    step(30)
+    assert.equal(pulses,distance===3?0:10)
+    assert.equal(!!u.link,distance===14)
+    assert.equal(!!a.starPulse,distance===14)
+  }
+})

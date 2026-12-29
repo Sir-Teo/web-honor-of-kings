@@ -261,15 +261,15 @@ test('queued flame drags and smart taps share the last pre-cast walk, then keep 
   }
 })
 
-function crossing(slot,x,y,lead,wait=0,direction={x:0,y:1}){
-  const g=new Match(hero(142),{leadAim:lead,groupAim:false},null,heroes,null,'Standard',null,hero(193))
+function crossing(slot,x,y,lead,wait=0,direction={x:0,y:1},id=193){
+  const g=new Match(hero(142),{leadAim:lead,groupAim:false},null,heroes,null,'Standard',null,hero(id))
   const [u,v]=g.heroes
   g.time=20
   g.wave=Infinity
   g.bot=g.defend=()=>{}
   Object.assign(u,{x:46,y:44,face:east,ranks:[1,1,1],silence:g.time+wait/30})
   Object.assign(v,{x:46+x,y:44+y,revealed:50,hp:10000,max:10000,ranks:[1,1,1]})
-  assert.ok(g.cast(v,1,direction))
+  assert.ok(g.cast(v,id===537?0:1,direction))
   g.input.shape=shape(u.hero,slot)
   const view=(aim=east,hidden=()=>false)=>{
     g.input.preview=aim
@@ -320,6 +320,16 @@ test('Angela sweeps and beam pulses follow visible Tempest steps, with either wa
   const shifted=crossing(2,6,-3.5,false)
   shifted.u.y+=.36
   assert.equal(shifted.fire().count,11)
+})
+
+test('Barrage and Cinders count a Thunderblaze crossing with walk lead off',()=>{
+  for(const slot of [0,1])for(const inside of [false,true]){
+    const {view,fire}=crossing(slot,6,inside?-3.5:0,false,0,undefined,537)
+    assert.deepEqual(view(east,()=>true).times,[])
+    const {count,stun}=fire()
+    assert.equal(count,inside?[5,6][slot]:0)
+    assert.equal(stun,slot===1&&inside)
+  }
 })
 
 test('Angela smart taps keep the primary through the second step or acquire a dash crossing into reach',()=>{

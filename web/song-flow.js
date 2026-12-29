@@ -1,3 +1,4 @@
+import {supportDash} from './support-motion.js'
 import {linkEvents} from './starburst.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {hymnInterval,hymnRadius,tuneInterval,tuneRadius} from './song-timing.js'
@@ -17,6 +18,8 @@ export function lowestHealth(candidates){
 // Committed movement resolves before songs and queued skills. An airborne
 // ally can still receive support at the moving center of the leap.
 export function supportPath(g,h,steps,viewer=h.team){
+  const dash=supportDash(g,h,viewer)
+  if(dash)return steps.map(({at})=>dash(at))
   if(strikeDash(h))return steps.map(({at})=>strikeDashPoint(g,h,at))
   if(h.halberd)return steps.map(({at})=>halberdPosition(h,at))
   if(h.nimbus){

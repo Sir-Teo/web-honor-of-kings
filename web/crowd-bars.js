@@ -665,34 +665,56 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
   // of the Smite strip. Fit both heroes next to it as a group. Only
   // slide the camp if the original tap still lands inside its HP.
   if(focus&&focus.y>0&&focus.y<h&&focus.labelX===focus.x)for(const foe of heroes){
-    if(!foe.plainEnemy||foe.compact||foe.x>=focus.x||foe.x<focusBox.left)continue
-    const ally=heroes.find(a=>a.plainAlly&&!a.compact&&a.x<foe.x&&framesOverlap(a,foe))
-    if(!ally||heroes.some(a=>a.primary&&framesOverlap(a,foe)))continue
+    const status=foe.statusEnemy&&!foe.pairRecall&&!foe.sideStatus
+    if(!foe.plainEnemy&&!status||foe.compact||foe.x>=focus.x||foe.x<focusBox.left)continue
+    const ally=heroes.find(a=>a.plainAlly&&!a.compact&&a.x<foe.x&&(status?crosses(a.bounds,foe.bounds):framesOverlap(a,foe)))
+    if(!ally)continue
+    const overlap=heroes.some(a=>a.primary&&framesOverlap(a,foe))
+    if(status!==overlap)continue
     const fixed=obstacles().filter(o=>o!==ally.bounds&&o!==foe.bounds&&o!==focusBox)
     const blocked=crosses(foe.bounds,focusBox)
-    const dx=blocked?Math.floor((focus.width-1)/2):0
+    const dx=blocked&&!status?Math.floor((focus.width-1)/2):0
     const box={...focusBox,left:focusBox.left+dx,right:focusBox.right+dx}
     if(box.right>w-2||fixed.some(o=>crosses(box,o)))continue
     fixed.push(box)
     // A nearby cub can occupy the far end of the lock caption.
     const edge=blocked?box.left:null
-    const lift=inlineLift(foe,fixed,w,edge)??inlineLift(foe,fixed,w,edge,44)
+    let lift
+    if(status){
+      // A low dash can tuck the dial under the player. Reserve the
+      // status and lock above it, even when the ally's head is close.
+      for(const shift of [0,10,20,30]){
+        const center=Math.round(foe.x)+shift
+        const row=above(center,foe.y,48,33,21,16,fixed,w,32,null,false,0)
+        if(row&&(!lift||row.y>lift.row.y))lift={center,row,k:scale}
+      }
+    }else lift=inlineLift(foe,fixed,w,edge)??inlineLift(foe,fixed,w,edge,44)
     if(!lift||lift.row.bottom>h-2)continue
     const {center,row,k,caption}=lift
     fixed.push(row)
-    const slot=above(ally.x,ally.y,48,32,6,14,fixed,w,44,null,false,0)
+    // A taller blocker can push the allied dial up under the shop.
+    // Try beside the purchase button, keeping the original anchor inside.
+    let x=ally.x,slot=above(x,ally.y,48,32,6,14,fixed,w,44,null,false,0)
+    if(!slot&&blocked){
+      x=Math.floor(box.left)-33
+      if(x>ally.x&&x-ally.x<=30)slot=above(x,ally.y,48,32,6,14,fixed,w,44,null,false,0)
+    }
     if(!slot||slot.bottom>h-2)continue
+    ally.x=ally.bounds.x=x
     focus.x+=dx
     focus.labelX=focus.x
     Object.assign(focusBox,box)
     ally.compact={y:slot.y,k:scale}
     ally.hideName=true
     Object.assign(ally.bounds,slot)
-    foe.x=foe.bounds.x=center
-    foe.compact={y:row.y,k,caption}
-    foe.hideName=true
-    foe.readout=null
-    Object.assign(foe.bounds,row)
+    if(status)statusRow(foe,center,row.y,k,21,row)
+    else{
+      foe.x=foe.bounds.x=center
+      foe.compact={y:row.y,k,caption}
+      foe.hideName=true
+      foe.readout=null
+      Object.assign(foe.bounds,row)
+    }
     break
   }
 
@@ -889,6 +911,27 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     Object.assign(b.bounds,row)
     delete b.bounds.barTop
     return true
+  }
+
+  // Wukong rises through the strip during an empowered swing. Keep
+  // the full dial above his head and reserve the same spot for a lock.
+  for(const b of heroes){
+    if(!b.plainEnemy||b.compact||b.rightLevel||!b.body||b.u.hero?.id!==167||
+      !(b.u.staffDash||b.u.action?.startsWith('Atk4_')))continue
+    const lock={left:b.x-149*b.heroScale,right:b.x+Math.max(43,97*b.heroScale),
+      top:b.y-28,bottom:b.y+Math.ceil(43*b.heroScale)+2}
+    if(!obstacles().some(o=>o!==b.bounds&&crosses(lock,o)))continue
+    const y=Math.min(Math.round(b.y),Math.floor(b.body.top)-17)
+    if(b.y-y>44)continue
+    // The original column can be a few pixels narrower than the
+    // selection frame between the player's level and a hero portrait.
+    for(const k of [.32,.30,.28]){
+      const start=Math.round(b.x-93*k)
+      for(const dx of [0,2,-2,4,-4,6,-6,8,-8,10,-10,12,-12]){
+        if(placeBeside(b,start+dx,y,k))break
+      }
+      if(b.compact)break
+    }
   }
 
   // A tall status above the player can block both rows for a hero

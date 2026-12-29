@@ -8,7 +8,7 @@ import {cloudJumps} from './nimbus.js'
 import {open,dashLanding} from './nav.js'
 import {destination} from './lu-bu.js'
 import {brandPoint} from './kaizer.js'
-import {beginSweep} from './dash-sweep.js'
+import {beginSweep,sweepPoint} from './dash-sweep.js'
 import {criticalMultiplier} from './attack-limits.js'
 
 export const staffShield=(u)=>500+100*(u.ranks[0]-1)+1.5*u.atk+.15*(u.bonus?.health||0)
@@ -210,6 +210,18 @@ export function vaultPath(g,u,v,{start=g.time,viewer=u,leadAim=false,origin}={})
   const contact=dashLanding(wave.p,v,approach)
   return {victim,origin,contact,approach,end:victim?vaultPoint(contact,v,1):contact,
     at:victim?last.at:undefined,point:last.block?.p,width:side,front:last.hi}
+}
+
+// Roaming and healing see Advance contact before the airborne step.
+// Start with the remaining strip, never rescan an already cleared part.
+export function advanceSupport(g,u){
+  const d=u.sweepDash
+  const last=advanceFrames(g,u,null,d,{viewer:u,leadAim:g.settings?.leadAim}).at(-1)
+  if(!last?.block)return at=>sweepPoint(d,at)
+  const distance=Math.max(last.lo,last.block.along-lead)
+  const contact=dashLanding(d.wave.p,d.dir,distance)
+  const leap={...contact,v:d.dir,start:d.wave.start+approachDuration*distance/reach}
+  return at=>at<last.at?sweepPoint(d,at):at===last.at?contact:leapPoint(leap,advanceTime(at,-1/tickRate))
 }
 
 export const advanceExecutes=(victim,hp=victim.hp)=>

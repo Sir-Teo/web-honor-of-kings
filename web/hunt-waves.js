@@ -135,8 +135,8 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   // stop at a hero, Cinders on the first body. A soldier can reduce
   // fan damage on both passes.
   const sweep=tempest||tremor?.vault||echo||dian||halberd||stars?.waves||bolts.length||qiaoPlan?.fans.length||
-    flames.length||arrows.length
-  const motionNeeded=sweep||notes.length||timePlan||blades.length
+    notes.length||flames.length||arrows.length
+  const motionNeeded=sweep||timePlan||blades.length
   const includeMinions=tempest||tremor?.vault||echo||dian||stars?.waves||bolts.length||blades.length||arrows.length||orbs.length||notes.length||timePlan?.shots.length||timePlan?.carriers.length||qiaoPlan?.fans.length||
     flames.some(p=>p.slot)||plan&&(plan.arcs.length||plan.bolts.some(({s})=>s.legacy))
   if(halberd||flames.length||includeMinions){

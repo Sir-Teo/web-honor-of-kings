@@ -3,6 +3,7 @@ import {cinderPath} from './angela-path.js'
 import {inSight} from './vision.js'
 import {reacted,reactionTime} from './difficulty.js'
 import {tickRate} from './match-clock.js'
+import {strikeDash} from './strike-motion.js'
 import {dist} from './kits.js'
 import {clearLine} from './nav.js'
 import {exposed} from './bot-common.js'
@@ -92,7 +93,7 @@ export function cinderDanger(g,h,dt){
   for(const p of g.fireballs)if(p.slot&&p.launched)check(p,p)
   for(const c of g.cinders)check(c)
   if(!danger)return
-  if(!(h.tempestDash||h.stun>t||h.beam>t||h.teleport||h.hammerDash||h.mechJump))
+  if(!(strikeDash(h)||h.stun>t||h.beam>t||h.teleport||h.hammerDash||h.mechJump))
     danger.exit=cinderExit(g,h,danger,dt==null)
   return danger
 }

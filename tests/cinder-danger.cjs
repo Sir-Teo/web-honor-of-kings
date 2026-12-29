@@ -5,7 +5,8 @@ const skillGesture=require('./skill-gesture.cjs')
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
 async function check(browser,width,height,mode=''){
-  const own=mode==='aim',barrage=mode==='barrage',dash=mode==='dash'||barrage
+  const own=mode==='aim',barrage=mode==='barrage',thunder=mode==='thunder'
+  const dash=mode==='dash'||barrage||thunder
   const touch=width<1000,canvas=width<600
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   p.setDefaultTimeout(10000)
@@ -14,7 +15,7 @@ async function check(browser,width,height,mode=''){
   p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
   const press=s=>touch?p.tap(s):p.click(s)
   async function capture(name){
-    if(process.env.CAPTURE)await p.screenshot({path:'.work/'+(barrage?'barrage-':'cinder-')+name+width+'.jpg'})
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/'+(barrage?'barrage-':thunder?'cinder-thunder-':'cinder-')+name+width+'.jpg'})
   }
   await p.addInitScript(canvas=>{
     if(canvas){
@@ -53,7 +54,7 @@ async function check(browser,width,height,mode=''){
     }
   })
   await press('#solo')
-  const pick=own?'Angela':dash?'Kaizer':'Wukong'
+  const pick=own?'Angela':thunder?'Devara':dash?'Kaizer':'Wukong'
   await press('.roster button:has-text("'+pick+'")')
   await press('#practice')
   await press('.opponents [value="'+(own?167:142)+'"]')
@@ -71,18 +72,18 @@ async function check(browser,width,height,mode=''){
   },n)
   if(dash){
     await press('#resume')
-    await p.evaluate(barrage=>{
+    await p.evaluate(({barrage,thunder})=>{
       const [h,a]=match.heroes
       match.settings.tapHealthBars=true
       match.wave=Infinity
       match.settings.autoAttack=false
-      Object.assign(h,{x:barrage?53:49,y:52,ranks:[1,1,1],nextShop:Infinity})
+      Object.assign(h,{x:barrage?53:49,y:thunder?53:52,ranks:[1,1,1],nextShop:Infinity})
       Object.assign(a,{x:45,y:50,ranks:[1,1,1],nextShop:Infinity,revealed:100})
       if(!match.cast(a,barrage?0:1,{x:1,y:0,distance:9}))throw Error('Angela cast')
       window.hp=h.hp
-    },barrage)
+    },{barrage,thunder})
     assert.deepEqual(await step(barrage?11:7),[])
-    const {down,move,up}=await skillGesture(p,p.locator('.spell.s1'),touch)
+    const {down,move,up}=await skillGesture(p,p.locator(thunder?'.spell.s0':'.spell.s1'),touch)
     await down()
     await move(0,-44)
     await up()
@@ -92,6 +93,17 @@ async function check(browser,width,height,mode=''){
     await capture('crossing')
     const last=await step(barrage?10:5)
     assert.ok(last.includes(barrage?'Fireballs ×5 · 0.03s':'Cinders stun · 0.03s'),last.join(', '))
+    if(thunder){
+      const shield=await p.evaluate(()=>match.player.lightningDash&&match.player.shield)
+      assert.ok(shield>0)
+      assert.ok((await step(1)).includes('Vortex · 5 hits'))
+      assert.ok(await p.evaluate(before=>match.player.hp===hp&&match.player.shield<before&&
+        match.player.burning===1&&match.player.stun>match.time,shield))
+      await capture('stun')
+      assert.deepEqual(errors,[])
+      console.log(width,height,pick,mode,'Cinders hits the dash shield')
+      return p.close()
+    }
     assert.ok(await p.evaluate(()=>match.player.hp===hp&&!!match.player.tempestDash))
     if(barrage){
       // Two lanes land a tick before the other three.
@@ -183,6 +195,6 @@ async function check(browser,width,height,mode=''){
 ;(async()=>{
   const browser=await launch()
   try{
-    for(const size of [[568,320,'dash'],[568,320,'barrage'],[1280,720],[568,320],[390,844],[844,390,'aim'],[1280,720,'aim']])await check(browser,...size)
+    for(const size of [[568,320,'dash'],[568,320,'barrage'],[568,320,'thunder'],[1280,720],[568,320],[390,844],[844,390,'aim'],[1280,720,'aim']])await check(browser,...size)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

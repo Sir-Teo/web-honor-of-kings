@@ -5,7 +5,7 @@ import {heroes} from '../web/heroes.js'
 import {healAim,queuedHealAim} from '../web/heal-aim.js'
 import {shape} from '../web/aim.js'
 import {requestSkill} from '../web/skill-buffer.js'
-import {teamEvents} from '../web/song-flow.js'
+import {supportPath,teamEvents} from '../web/song-flow.js'
 import {advanceTime} from '../web/match-clock.js'
 import {rideNimbus} from '../web/wukong.js'
 import {snapshot,restoreReport} from '../web/history.js'
@@ -242,4 +242,65 @@ test('queued support updates eligibility without spending a cast or reviving a s
     assert.ok(!g.input.bufferedSkill)
     assert.equal(p.cd[slot],0)
   }
+})
+
+for(const [id,slot,name] of [[105,0,'Burst Ram'],[538,1,'Cloudchaser'],[129,2,'Fury'],[538,2,'Starburn']])
+test('ongoing Hymn samples '+name+' on each pulse, including interruptions and returns',()=>{
+  for(const gap of [3,6])for(const stop of [false,true]){
+    const {g,p,ally,step}=openingPulse(id,gap,false)
+    p.x=48-gap
+    ally.x=48
+    const x=gap===3?1:-1
+    Object.assign(g.heroes[5],{x:ally.x+5*x,y:ally.y,revealed:20})
+    assert.ok(g.cast(ally,slot,{x,y:0,distance:5}))
+    if(stop)ally.stun=.7
+    assert.ok(g.cast(p,0))
+    const before=[ally.x,ally.y,ally.hp,p.song.left]
+    const plan=teamEvents(g,p.team).filter(e=>e.key==='song')
+    assert.deepEqual([ally.x,ally.y,ally.hp,p.song.left],before)
+    assert.equal(plan.length,6)
+    for(const pulse of plan){
+      step(Math.round((pulse.at-g.time)*30))
+      assert.equal(ally.hymnPulse===g.time,pulse.targets.includes(ally),name+' at '+pulse.at+' gap '+gap+' stop '+stop)
+    }
+  }
+})
+
+test('Advance shows the contact point on the vault tick and the previous airborne step thereafter',()=>{
+  for(const distance of [1,3,4.5,14])for(const start of [0,4,9])for(const stop of [false,true]){
+    const {g,p,ally,step}=openingPulse(167,8,false)
+    p.x=40
+    ally.x=48
+    Object.assign(g.heroes[5],{x:48+distance,y:50,revealed:20})
+    assert.ok(g.cast(ally,1,{x:1,y:0}))
+    step(start)
+    if(stop)ally.stun=.9
+    const steps=Array.from({length:26},(_,i)=>({n:i+1,at:advanceTime(g.time,(i+1)/30)}))
+    const before=[ally.x,ally.y,ally.sweepDash?.covered,ally.leap?.start]
+    const path=supportPath(g,ally,steps)
+    assert.deepEqual([ally.x,ally.y,ally.sweepDash?.covered,ally.leap?.start],before)
+    for(const [i,{at}] of steps.entries()){
+      const {x,y}=path?.[i]??ally
+      g.later(null,1/30,()=>{
+        assert.ok(Math.hypot(x-ally.x,y-ally.y)<1e-6,'contact at '+distance+' start '+start+' time '+at)
+      })
+      step(1)
+    }
+  }
+})
+
+test('an unseen blocker cannot reveal a future vault in a support preview',()=>{
+  const {g,ally}=openingPulse(167,4,false)
+  const foe=Object.assign(g.heroes[5],{x:ally.x+3,y:ally.y})
+  assert.ok(g.cast(ally,1,{x:1,y:0}))
+  const steps=[{n:24,at:.8}]
+  const concealed=g.concealed.bind(g)
+  g.concealed=(h,...args)=>h===foe||concealed(h,...args)
+  const [hidden]=supportPath(g,ally,steps)
+  assert.deepEqual(hidden,ally.sweepDash.to)
+  foe.x+=1
+  assert.deepEqual(supportPath(g,ally,steps)[0],hidden)
+  g.concealed=concealed
+  foe.revealed=20
+  assert.ok(supportPath(g,ally,steps)[0].x>hidden.x)
 })

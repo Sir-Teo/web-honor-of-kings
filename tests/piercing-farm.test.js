@@ -4262,3 +4262,42 @@ test('a fallen hero lets only the surviving lanes of Scorching Barrage reach the
     assert.equal(!e.hp,!!count)
   }
 })
+
+test('Earworm counts a visible dash before interception and stops it only on a successful stun',()=>{
+  for(const [id,offset,immune,ticks] of [
+    [166,.75,false,[9]],[167,0,false,[9]],[537,0,false,[9]],
+    [166,1.5,false,[19,50]],[167,2.5,false,[19,49]],[537,2.5,false,[19,49]],
+    [166,1.5,true,[19]],[167,2.5,true,[19]],[537,2.5,true,[19]]
+  ])for(const early of [false,true]){
+    const {g,u,a,m,other,step}=scene(184)
+    a.ranks=[1,1,1]
+    other.hp=0
+    assert.ok(g.cast(a,1,forwardCast))
+    step(6)
+    const {e,target}=sweepBlocker(g,a,id,offset,early)
+    if(immune)e.indomitable=g.time+3
+    assert.equal(lastHitHint(g,m),ticks[0]>9)
+    m.hp=3000
+    const snapshot=()=>[g.seed,e.x,e.y,e.stun,e.hp,m.hp,g.notes[0].contacts,g.notes[0].visits.size]
+    const before=snapshot()
+    const trace=()=>laneSpellContacts(g,u.team,50).get(m).filter(h=>h.kind==='note').map(h=>h.tick)
+    assert.deepEqual(trace(),ticks)
+    if(target){
+      target.life++
+      assert.equal(trace()[0],offset>1?9:19)
+      target.life--
+    }
+    const visible=g.concealed.bind(g)
+    g.concealed=(subject,team)=>subject===e||visible(subject,team)
+    assert.deepEqual(trace(),[9])
+    g.concealed=visible
+    assert.deepEqual(snapshot(),before)
+    const actual=[]
+    for(let n=1;n<=50;n++){
+      const hp=m.hp
+      step()
+      if(m.hp<hp)actual.push(n)
+    }
+    assert.deepEqual(actual,ticks)
+  }
+})

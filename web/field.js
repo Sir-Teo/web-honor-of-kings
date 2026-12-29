@@ -1297,7 +1297,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     hud.textBaseline='middle'
     for(const target of targets){
       if(target.team===player.team||hidden.has(target))continue
-      const hits=cinderHits(frames,target,game.settings.leadAim||target.tempestDash?zone:null)
+      const hits=cinderHits(frames,target,game.settings.leadAim||strikeDash(target)?zone:null)
       const direct=target===zone.first
       if(!hits&&!direct)continue
       if(hits?.position)positions.set(target,hits.position)
@@ -1336,6 +1336,49 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     ctx.stroke()
     ctx.restore()
   }
+  // Trace a single strip through the catch points. Repainting every
+  // overlapping sweep separately would fill the return with opaque bands.
+  function drawFanTurn(turns,color){
+    if(!turns.length)return
+    const p=turns[0],end=turns.at(-1),n=turns.length
+    ctx.save()
+    ctx.translate(...screen(p))
+    ctx.scale(s,s*aspect)
+    ctx.strokeStyle=color
+    ctx.fillStyle=color+'19'
+    ctx.lineWidth=1.6/s
+    ctx.setLineDash([.4,.24])
+    function line(point,along,side){
+      const {x,y,dx,dy}=point
+      ctx.lineTo(x-p.x+dx*along-dy*side,y-p.y+dy*along+dx*side)
+    }
+    ctx.beginPath()
+    line(p,-fanFront,-p.width)
+    for(const step of turns)line(step,0,-step.width)
+    line(end,end.length+fanFront,-end.width)
+    line(end,end.length+fanFront,end.width)
+    for(let i=n-1;i>=0;i--)line(turns[i],0,turns[i].width)
+    line(p,-fanFront,p.width)
+    ctx.closePath()
+    ctx.fill()
+    ctx.stroke()
+    ctx.setLineDash([])
+    ctx.lineWidth=2/s
+    ctx.beginPath()
+    let next=1
+    for(const step of turns){
+      if(next<step.length){
+        const {x,y,dx,dy}=step
+        ctx.moveTo(x-p.x+dx*(next-.28)+dy*.25,y-p.y+dy*(next-.28)-dx*.25)
+        line(step,next,0)
+        line(step,next-.28,.25)
+        next+=2.5
+      }
+      next-=step.length
+    }
+    ctx.stroke()
+    ctx.restore()
+  }
   function drawFanGuide(legs,hostile){
     const [out,back]=legs
     // A straight return retraces the same track. Keep only its dashed
@@ -1345,6 +1388,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     for(const leg of legs){
       const {dx,dy,width,length}=leg
       const color=hostile?'#ff846e':leg.back?'#74ffed':'#ffb7db'
+      if(leg.curve){
+        drawFanTurn(leg.curve,color)
+        continue
+      }
       ctx.save()
       ctx.translate(...screen(leg))
       ctx.scale(s,s*aspect)
@@ -2960,6 +3007,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const spec=game.input.shape
     const gearAim=game.input.inspectRoam&&!aim&&ending==null&&roamAim(game)
     const reservedHeal=!aim&&!gearAim&&ending==null&&queuedHealAim(game)
+    const showFan=player.hero.id===106&&player.hp&&!game.replay&&game.winner==null
+    const queuedFan=showFan&&!player.fan&&!game.input.cancel&&!game.input.castError&&queuedThrow(game,0)
+    const reservedFan=queuedFan&&fanPreview(game,player,queuedFan,e=>hidden.has(e))
     if(gearAim){
       drawAim(ctx,screen(player),s,aspect,{kind:'self',reach:gearAim.reach},player.face,player)
       if(gearAim.ally)drawLink(ctx,screen,player,t,true,gearAim.ally)
@@ -3160,7 +3210,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         const [x,y]=screen(v),r=cancelBounds.width/2
         return Math.hypot(x-cancelBounds.left-r,y-offset-cancelBounds.top-r)<r+s
       }
-      let caption
+      let caption,leftMark=false
       if(cancelBounds&&game.input.bufferedSkill&&!game.input.preview){
         const contact=notes?.path[0]?.p??clock?.center
         if(reservedHeal){
@@ -3170,6 +3220,16 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
             if(target===player)continue
             caption=cancelCaption(cancelBounds,screen(point),coverageRadius(reservedHeal.name))
             if(caption)break
+          }
+        }else if(reservedFan){
+          for(const [target,entry] of reservedFan.contacts){
+            if(!target.hero)continue
+            const point=screen(fanAnchor(target,entry))
+            caption=cancelCaption(cancelBounds,point,1.45*s)
+            if(caption){
+              leftMark=point[0]>cancelBounds.left+cancelBounds.width/2
+              break
+            }
           }
         }else if(contact)caption=cancelCaption(cancelBounds,screen(contact),1.65*s)
         else if(blastPlan?.spec.kind==='area')caption=cancelCaption(cancelBounds,screen(blastPlan.center),1.4*s)
@@ -3182,6 +3242,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           }
         }
       }
+      cancelCast.classList.toggle('leftMark',leftMark)
       cancelCast.classList.toggle('upperCaption',caption==='top')
       cancelCast.classList.toggle('overEnemy',!!cancelBounds&&(
         caption||throwPoint&&covers(throwPoint,0)||game.heroes.some(v=>
@@ -4215,19 +4276,25 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       if(!landingPlan&&!pitAim)drawNumbers(hud,game,hudPoint,occupied,w,h,s)
     }
     const blink=flashLine(game)
-    let fanLabels,fanHint
-    if(player.hero.id===106&&player.hp&&!game.replay&&game.winner==null){
+    let fanLabels,fanHint,fanStart
+    function fanAnchor(target,entry){
+      return (strikeDash(target)||target.halberd)&&entry.point||target
+    }
+    if(showFan){
       const ready=aim&&!game.input.cancel&&!game.input.castError
       const unseen=e=>hidden.has(e)
-      const queued=!player.fan&&!game.input.cancel&&!game.input.castError&&queuedThrow(game,0)
-      let trace
+      let trace=reservedFan
       if(player.fan){
         const landing=blink?.origin||(player.fan.x!=null&&ready&&spec===shape(player.hero,3,'flash')&&
           canUseCommon(game,player)&&flashLanding(player,aim))
         trace=blastAim?.fan??fanPreview(game,player,aim,unseen,landing||player)
-      }else if(queued||ready&&spec===shape(player.hero,0))trace=fanPreview(game,player,queued||aim,unseen)
+      }else if(!trace&&ready&&spec===shape(player.hero,0))trace=fanPreview(game,player,aim,unseen)
       if(trace){
         drawFanGuide(trace.legs,false)
+        if(trace.motion?.trackedLegs&&player.fan?.x==null){
+          fanStart=trace.legs[0]
+          if(dist(player,fanStart)>.1)markStride(player,fanStart,true)
+        }
         for(const {target,p,inside} of trace.trails)markStride(target,p,inside)
         const taken=occupied.concat(barControls),labels=[]
         const [px,py]=hudPoint(player)
@@ -4236,14 +4303,14 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         hud.font='bold 12px HoK'
         hud.textAlign='center'
         hud.textBaseline='middle'
-        if(player.fan&&!danger&&!aim&&!game.botPlayer){
+        if(player.fan&&!trace.motion?.trackedLegs&&!danger&&!aim&&!game.botPlayer){
           const plan=fanStep(game,player,unseen,null,null,trace.motion)
           if(plan){
             drawStep(plan.end,taken,'Step for return')
             for(const e of plan.added)ring(...screen(e),s*1.2,'#ffbde4',2)
           }
         }
-        const held=queued||ready&&spec===shape(player.hero,0)&&!player.fan
+        const held=queuedFan||ready&&spec===shape(player.hero,0)&&!player.fan
         const lines=[]
         function fanLabel(target,text,color,p=target){
           ring(...screen(p),s*1.45,color,2)
@@ -4259,8 +4326,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           if(!target.hero||blastAim?.contacts.has(target))continue
           const hit=fanForecast(game,target,entry)
           const color=hit.lethal?'#ffab98':hit.count===2?'#ffdb83':hit.pass==='Out'?'#ffb7db':'#97ffea'
-          const anchor=strikeDash(target)||target.halberd?entry.point:target
-          fanLabel(target,fanCaption(hit),color,anchor)
+          fanLabel(target,fanCaption(hit),color,fanAnchor(target,entry))
         }
         for(const {target,p,inside} of trace.trails){
           if(inside||!strikeDash(target)||blastAim?.contacts.has(target))continue
@@ -4677,7 +4743,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         if(vaultHit?.label)groundLabel(e,vaultHit.label,vaultHit.blocked?'#ffab94':'#ffe087',2*s)
       }
       healingAim=healAim(game,spec)
-      const aimCenter=healingAim?.origin??notes?.origin??soul?.origin??roaring?.plan.origin??launch
+      const aimCenter=healingAim?.origin??notes?.origin??fanStart??soul?.origin??roaring?.plan.origin??launch
       const flameGuide=flame&&(blink||flame.spec===spec)
       if((!sweepAim||player.hero.id===538)&&!tempest&&!flameGuide&&(!clock||clock.shot)&&!indicator&&spec.kind!=='sector'&&spec.kind!=='area'&&spec.kind!=='box')
         drawAim(ctx,screen(aimCenter),s,aspect,pierce?.spec===spec?pierce.guide:spec,direction,aimCenter,!!indicator)

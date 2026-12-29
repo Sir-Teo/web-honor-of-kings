@@ -17,7 +17,7 @@ import {open} from './nav.js'
 // Reuse the live displacement clocks. A staff swing and a charged
 // attack have different travel and damage frames.
 function charge(d){
-  return {to:d.to,end:d.end,point:at=>chargePoint(d,at)}
+  return {to:chargePoint(d,d.end),end:d.end,point:at=>chargePoint(d,at)}
 }
 
 function thunder(d){

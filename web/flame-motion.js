@@ -2,8 +2,8 @@ import {steering,steerBefore} from './ground-steering.js'
 import {previewWait} from './skill-buffer.js'
 import {firePath,fireDistance,fireStep,fireLanes,fireFocus,cinderPath} from './angela-path.js'
 import {advanceTime,tickRate} from './match-clock.js'
-import {projectilePoint} from './kaizer-motion.js'
-import {stridePaths} from './stride.js'
+import {strikeDash,strikeDashPoint} from './strike-motion.js'
+import {maxStrideSpeed,stridePaths} from './stride.js'
 import {dist} from './kits.js'
 
 // Angela snapshots her lanes on cast. Walking during the queue still
@@ -22,7 +22,7 @@ export function flameRelease(g,u,slot){
 }
 
 const flameDash=(g,u,hidden)=>g.heroes.some(e=>
-  e.team!==u.team&&e.hp&&!e.retired&&e.tempestDash&&!hidden(e))
+  e.team!==u.team&&e.hp&&!e.retired&&strikeDash(e)&&!hidden(e))
 
 // The first sweep includes the nose at release even before the first
 // full movement tick. The last sweep may be a fraction of a tick.
@@ -47,10 +47,15 @@ export function flameMotion(g,u,slot,hidden,draw,origin=draw?.from??flameOrigin(
   }
   const range=distance+path.front+(slot?path.radius+path.duration*path.drift:
     Math.hypot(path.forward,Math.max(...path.offsets)))+path.width
-  const paths=stridePaths(g,u,origin,steps,range,e=>!slot&&!e.hero||hidden(e),{dash:projectilePoint,lead})
-  // The vortex may outlast the orb's flight. Splash allows the second
+  // Keep distant dashes from turning on the draw guide. Once airborne,
+  // a dash can enter faster than the remaining walking horizon allows.
+  const limit=range+maxStrideSpeed*steps.at(-1).n/tickRate
+  const committed=e=>strikeDash(e)&&(flight||dist(origin,e)<=limit)
+  const paths=stridePaths(g,u,origin,steps,range,e=>!slot&&!e.hero||hidden(e),
+    {dash:strikeDashPoint,committed,lead})
+  // The vortex may outlast the orb's flight. Splash allows the next
   // dash step, but a direct stun cancels the rest of the displacement.
-  if(slot&&paths)for(const p of paths)if(p.e.tempestDash)p.dash=at=>projectilePoint(g,p.e,at)
+  if(slot&&paths)for(const p of paths)if(strikeDash(p.e))p.dash=at=>strikeDashPoint(g,p.e,at)
   if(paths)return {paths,steps,path,origin}
 }
 

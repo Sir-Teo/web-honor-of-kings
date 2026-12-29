@@ -996,7 +996,8 @@ dialog:has(.results){width:100vw;height:100dvh;max-height:none;max-width:none;bo
 #cancelCast.overEnemy.upperCaption #cancelQueued:not([hidden],:active){
   background:linear-gradient(#853843,#401627b8 29%,transparent 48%)
 }
-#cancelCast.overEnemy.upperCaption #cancelQueued::before{right:auto;left:0;top:-.2em}
+#cancelCast.overEnemy:is(.upperCaption,.leftMark) #cancelQueued::before{right:auto;left:0}
+#cancelCast.overEnemy.upperCaption #cancelQueued::before{top:-.2em}
 #cancelQueued:active{background:#9e4144}
 #cancelCast.active{box-shadow:0 0 14px #ff7463}
 #cancelCast.waiting,.gestureTarget.waiting{box-shadow:0 0 12px #ffc85899}

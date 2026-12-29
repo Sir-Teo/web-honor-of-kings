@@ -35,9 +35,9 @@ function scene(formation,opponent=166){
     if(src===u)actual.push({e,at:tick(g.time),loss:hp-e.hp})
     return result
   }
-  function verify(preview){
+  function verify(preview,ticks=75){
     const start=actual.length
-    step(75)
+    step(ticks)
     assert.ok(!u.fan)
     for(const e of g.units){
       const hits=actual.slice(start).filter(h=>h.e===e)
@@ -452,5 +452,82 @@ test('a staff lunge started on the outbound leg changes a late return and does n
     const plan=predict()
     assert.deepEqual(plan.contacts.get(a)?.hits.map(h=>h.back)??[],y===46?[true]:[])
     verify(plan)
+  }
+})
+
+test('a walking fan follows the caster through the draw and home after the first Breeze hit',()=>{
+  for(const wait of [0,8])for(const id of [166,167,537])for(const lead of [false,true]){
+    const {g,u,a,start,step,predict,verify,aim}=crossing(id,46)
+    u.x=46
+    a.x=52
+    g.time=17/30
+    u.silence=g.time+wait/30
+    g.settings.leadAim=lead
+    g.input.move={x:0,y:1}
+    start()
+    const before=[u.x,u.y,a.x,a.y,g.time,g.seed,u.breeze]
+    const v=aim(),plan=predict(v)
+    assert.deepEqual([u.x,u.y,a.x,a.y,g.time,g.seed,u.breeze],before)
+    assert.ok(plan.legs[0].y>u.y+.7)
+    assert.ok(plan.legs[1].curve.length)
+    if(lead)assert.equal(plan.contacts.get(a)?.hits.length,2)
+    assert.ok(requestSkill(g,0))
+    if(wait)step(wait)
+    assert.ok(Math.abs(u.fan.dy-v.y)<1e-7)
+    step(8)
+    assert.ok(Math.abs(u.fan.y-plan.legs[0].y)<.02)
+    verify(plan)
+  }
+})
+
+test('manually steering a fan can turn a double hit into an outward pass alone',()=>{
+  const {g,u,a,start,predict,verify}=crossing(167,46)
+  u.x=46
+  a.x=52
+  start()
+  assert.equal(predict(east).contacts.get(a).hits.length,2)
+  g.input.move={x:0,y:1}
+  const plan=predict(east)
+  assert.deepEqual(plan.contacts.get(a).hits.map(h=>h.back),[false])
+  assert.ok(g.cast(u,0,east))
+  verify(plan)
+})
+
+test('turning after launch changes only the remaining return and never writes into the live fan',()=>{
+  for(const direction of [{x:0,y:1},{x:-1,y:0},{x:1,y:0}]){
+    const {g,u,a,start,step,predict,verify}=crossing(167,46)
+    u.x=46
+    a.x=52
+    start()
+    assert.ok(g.cast(u,0,east))
+    step(25)
+    assert.ok(u.breeze>g.time)
+    g.input.move=direction
+    const state=()=>[u.x,u.y,u.fan.x,u.fan.y,u.fan.left,u.fan.hits,u.fan.seen.size,a.hp]
+    const before=state()
+    const plan=predict()
+    assert.deepEqual(state(),before)
+    assert.ok(plan.legs.at(-1).curve)
+    verify(plan)
+  }
+})
+
+test('a queued close-range fan keeps the first walk when scoring the return against Shroud',()=>{
+  for(const shield of [false,true]){
+    const {g,u,a,start,predict,verify,aim,step}=crossing(167,46,49)
+    u.x=46
+    g.time=17/30
+    u.silence=g.time+8/30
+    g.input.move={x:0,y:1}
+    g.settings.groupAim=false
+    start()
+    if(shield)a.shroud=g.time+1.7
+    else assert.ok(g.lockHero(a))
+    const v=aim(),plan=predict(v)
+    assert.deepEqual(plan.contacts.get(a).hits.map(h=>!!h.blocked),[shield,false])
+    assert.ok(requestSkill(g,0))
+    step(8)
+    assert.ok(Math.abs(u.fan.dy-v.y)<1e-7)
+    verify(plan,100)
   }
 })
