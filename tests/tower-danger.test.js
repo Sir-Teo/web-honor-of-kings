@@ -5,7 +5,7 @@ import {heroes} from '../web/heroes.js'
 import {flashLanding} from '../web/common.js'
 import {fortifyStructure} from '../web/attack-speed.js'
 import {incomingDefense,nextShotPower} from '../web/structures.js'
-import {towerDanger} from '../web/tower-danger.js'
+import {leavingDefenseRange,towerDanger} from '../web/tower-danger.js'
 import {rideNimbus} from '../web/wukong.js'
 import {dist} from '../web/kits.js'
 import {clearLine,open} from '../web/nav.js'
@@ -543,5 +543,109 @@ test('the next power and firing timer use the same tick across a growth boundary
     step(Math.round((at-g.time)*30))
     assert.equal(d.attackAt,at)
     assert.equal(Math.round(g.shots.find(s=>s.u===d).damage),expected)
+  }
+})
+
+function tempestRing(x,crystal=false){
+  const scene=setup(193)
+  const {g,u}=scene,d=crystal?g.bases[1]:scene.d
+  // Keep the practice opponent outside the cuts so they cannot provoke a switch.
+  Object.assign(g.heroes[1],{x:65,y:40})
+  for(const other of g.defenses)if(other!==d&&other.team)other.hp=0
+  Object.assign(d,{x:50+d.range,y:48})
+  Object.assign(u,{x,y:48,ranks:[1,1,1]})
+  g.settings.autoAttack=false
+  return {...scene,d}
+}
+
+function startTempest(g,u,v,follow){
+  if(follow){
+    u.empowered=4
+    g.attack(u,null,v)
+  }else assert.ok(g.cast(u,1,v))
+  assert.ok(u.tempestDash)
+}
+
+test('the range countdown follows both Blade Tempest steps and the empowered attack into sight',()=>{
+  for(const crystal of [false,true])for(const [x,ticks,follow] of [[49,5],[47,14],[49,3,true]]){
+    const {g,d,u,step,warn}=tempestRing(x,crystal)
+    startTempest(g,u,{x:1,y:0},follow)
+    // At three units beyond crystal range the defense is still in fog.
+    if(crystal&&x===47){
+      assert.equal(warn(),undefined)
+      step(6)
+    }
+    const before=[g.time,g.seed,u.x,u.y,u.tempestDash,d.focus,d.next]
+    const risk=warn()
+    assert.equal(risk.at,ticks/30)
+    assert.equal(risk.exit,undefined)
+    assert.deepEqual([g.time,g.seed,u.x,u.y,u.tempestDash,d.focus,d.next],before)
+    step(ticks-1-Math.round(g.time*30))
+    assert.ok(!d.focus)
+    assert.equal(warn().at,risk.at)
+    step(1)
+    assert.equal(d.attackAt,risk.at)
+    assert.equal(d.focus,u)
+    assert.deepEqual(risk.route,{x:u.x,y:u.y})
+    assert.ok(g.shots.some(s=>s.u===d&&s.v===u))
+  }
+})
+
+test('a dash clearing tower range cancels the next lock but leaves a fired bolt in play',()=>{
+  for(const locked of [false,true]){
+    const {g,d,u,step,warn}=tempestRing(51)
+    if(locked)step(1)
+    d.next=g.time+9/30
+    assert.equal(warn().d,d)
+    assert.ok(g.cast(u,1,{x:-1,y:0}))
+    assert.equal(warn(),undefined)
+    assert.ok(leavingDefenseRange(g,d))
+    step(10)
+    assert.ok(!d.focus&&dist(d,u)>d.range)
+    assert.equal(incomingDefense(g.shots,u),locked?'Tower shot incoming':undefined)
+    step(40)
+    assert.equal(u.hp<u.max,locked)
+  }
+})
+
+test('tower acquisition respects a cancelled dash and a soldier already taking fire',()=>{
+  for(const interrupted of [false,true]){
+    const {g,d,u,step,warn}=tempestRing(49)
+    assert.ok(g.cast(u,1,{x:1,y:0}))
+    assert.equal(warn().at,5/30)
+    if(interrupted)u.stun=1
+    else g.add(u.team,'minion',{x:52,y:48},6000,0,0)
+    assert.equal(warn(),undefined)
+    step(15)
+    assert.equal(d.focus?.kind,interrupted?undefined:'minion')
+    assert.ok(!g.shots.some(s=>s.u===d&&s.v===u))
+  }
+})
+
+test('a held joystick resumes after either Tempest landing, but a spent flick does not',()=>{
+  for(const follow of [false,true])for(const enter of [false,true])for(const early of [false,true]){
+    const v={x:enter?1:-1,y:0}
+    // Land a tenth of a unit from the boundary. One walking step crosses it.
+    const {g,d,u,step,warn}=tempestRing(50-v.x*(follow?3.7:4.1))
+    startTempest(g,u,v,follow)
+    const end=follow?9:18,ready=early?end:end+6
+    d.next=ready/30
+    g.input.move=v
+    step(end-1)
+    assert.ok(u.tempestDash)
+    const expected=enter?Math.max(end+1,ready)/30:early?end/30:undefined
+    const risk=warn()
+    assert.equal(risk?.at,expected)
+    g.input.move={x:0,y:0}
+    g.input.flick=v
+    assert.equal(warn()?.at,enter?undefined:d.next)
+    g.input.flick=null
+    g.input.move=v
+    step(1)
+    assert.ok(!u.tempestDash)
+    if(ready>end||enter)assert.equal(warn()?.at,expected)
+    step(Math.max(1,ready-end))
+    assert.equal(d.attackAt,expected)
+    if(enter)assert.deepEqual(risk.route,{x:u.x,y:u.y})
   }
 })

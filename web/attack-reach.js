@@ -29,7 +29,7 @@ export function tapSteps(g,target,ticks){
 // must stay in reach throughout recovery. A completed flick moves once.
 // For a tracked enemy, positions[i] is its location after i steps.
 // The player swings before enemies take their next walking step.
-export function tapPosition(g,target,at,lead=1,positions,steer=true){
+export function tapPosition(g,target,at,lead=1,positions,steer=true,reserved=!!g.input.bufferedAttack){
   const {player:u,time:t,input:{move,flick}}=g
   const held=steer&&(move.x||move.y)?move:null
   const first=held||steer&&lead&&flick
@@ -47,7 +47,7 @@ export function tapPosition(g,target,at,lead=1,positions,steer=true){
     // released reservation takes the last step if it stays in reach.
     if(i===last&&dist(point,current)<=reach){
       if(!dir)return point
-      const chasing=g.input.bufferedAttack?g.input.attack:i===lead
+      const chasing=reserved?g.input.attack:i===lead
       if(chasing&&g.settings.chaseWhenMove&&chaseGap(g.settings.chase)&&
          !g.input.precision&&!g.input.aiming&&!g.input.preview)return point
       const next={x:point.x,y:point.y}
@@ -59,7 +59,7 @@ export function tapPosition(g,target,at,lead=1,positions,steer=true){
     // A fresh minion tap selects before walking. Its first range
     // check follows both steps. Later ticks must also retain the
     // reservation between the player's move and the wave's move.
-    const fresh=target.kind==='minion'&&positions&&i===lead&&!g.input.bufferedAttack
+    const fresh=target.kind==='minion'&&positions&&i===lead&&!reserved
     if(!fresh&&dist(point,current)>range||positions?.[i]&&dist(point,positions[i])>range)return null
     if(!held&&!positions)break
   }

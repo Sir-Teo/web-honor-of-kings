@@ -44,7 +44,7 @@ function structureLight(button){
 export function lastHitGuide(g,reach,previews=new Map(),unit){
   const {player:u,time:t,input}=g
   const press=advanceTime(t,1/tickRate)
-  if(g.replay||g.botPlayer||g.winner!=null||!u.hp||input.bufferedAttack||u.recall||u.windup||
+  if(g.replay||g.botPlayer||g.winner!=null||!u.hp||input.bufferedAttack||input.bufferedSkill||u.recall||u.windup||
      u.stun>press||u.moonUntil>press||u.chargingAt!=null||actionBlocked(g,u,press))return
   const deadline=basicDeadline(u)
   if(swingBlocked(u,press)){
@@ -161,7 +161,10 @@ function defenseRisks(g,{queued,reach,previews,lane,structure,targets,hidden}){
     const track=path.tracks(target)?path:undefined
     const ticks=Math.round((scene.time-t)*tickRate)
     const steps=track&&ticks>1?Array.from({length:ticks},(_,i)=>track.point(target,t+(i+1)/tickRate)):undefined
-    const start=moving||steps?tapPosition(lift?afterPrecisionLift(g):g,target,scene.time,1,steps):u
+    // Portrait and health-bar taps reserve a strike even when it is
+    // ready now. Only an actual Attack hold can stop that walking step.
+    const reserved=!!(targets||queued)
+    const start=moving||steps?tapPosition(lift?afterPrecisionLift(g):g,target,scene.time,1,steps,true,reserved):u
     if(!start)return
     // A step during recovery can change the angle of a splash or
     // cancel the attack. Keep live positions and facing untouched.
@@ -232,7 +235,9 @@ export function bindAttackHints(g,buttons,reduced,describeControl){
     const warn=settings.shotWarnings!==false&&player.hp>0
     // Input and shop transactions can change targets between ticks. Avoid repeating
     // the lane forecast and both scans for identical presentation frames.
-    const aim=!!(input.aiming||input.preview||input.cancel||input.movePreview||input.bufferedSkill)
+    // Held aim allows a ready Last Hit. Releasing into a queued skill
+    // can claim the next tick before the attack can start.
+    const aim=input.bufferedSkill||!!(input.aiming||input.preview||input.cancel||input.movePreview)
     // Empty red aim clears the lock. The center and an unsampled Tap
     // opening still use smart targeting, even within the same tick.
     const wheel=input.precision

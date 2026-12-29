@@ -6,7 +6,8 @@ import {Match} from '../web/game.js'
 import {purchase,indexOf} from '../web/equipment.js'
 import {heroes} from '../web/heroes.js'
 import {lastHitHint,laneContacts} from '../web/lane-impact.js'
-import {lastHitGuide} from '../web/attack-hints.js'
+import {bindAttackHints,lastHitGuide} from '../web/attack-hints.js'
+import {cancelCastRequest,requestSkill} from '../web/skill-buffer.js'
 import {lastHitDamage} from '../web/strikes.js'
 import {barragePower} from '../web/luban.js'
 import {lubanActions} from '../web/assets/luban-actions.js'
@@ -150,6 +151,48 @@ test('a skill preview prevents early reservations but allows immediate minion ta
       assert.equal(u.attackAt,g.time)
     }
   }
+})
+
+test('a queued cast takes the first tick out of stun before a Last Hit tap can fire',()=>{
+  for(const id of [142,169]){
+    const {g,u,m,guide,press}=lane(id)
+    u.stun=1/30
+    u.ranks[1]=1
+    assert.equal(guide()?.gold,73)
+    assert.ok(requestSkill(g,1,{x:-1,y:0,distance:5}))
+    const request=g.input.bufferedSkill
+    assert.ok(request)
+    assert.equal(guide()?.gold,undefined)
+    assert.equal(g.input.bufferedSkill,request)
+    press()
+    assert.ok(u.cd[1]>g.time)
+    assert.ok(!g.input.bufferedAttack)
+    for(let i=0;i<24;i++)g.tick(1/30)
+    assert.equal(m.hp,40)
+    assert.ok(u.attackAt==null)
+  }
+})
+
+test('releasing aim into a queue and canceling it update the helmet between ticks',()=>{
+  const {g,u,m}=lane(142)
+  g.settings.advanced=true
+  u.stun=1/30
+  u.ranks[1]=1
+  const minion={dataset:{},style:{setProperty(){}},classList:{toggle(key,on){minion[key]=on}}}
+  const draw=bindAttackHints(g,{minion,tower:{style:minion.style}},null,()=>{})
+  const aim={x:-1,y:0,distance:5}
+  g.input.preview=aim
+  assert.equal(draw(0,0,new Map()).lastHit?.unit,m)
+  assert.equal(minion.dataset.lastHit,'Last hit ready · 73 gold')
+  g.input.preview=null
+  assert.ok(requestSkill(g,1,aim))
+  assert.ok(!draw(0,0,new Map()).lastHit)
+  assert.equal(minion.empowered,false)
+  assert.equal(minion.dataset.lastHit,undefined)
+  assert.ok(cancelCastRequest(g,g.input.bufferedSkill))
+  g.input.preview=aim
+  assert.equal(draw(0,0,new Map()).lastHit?.unit,m)
+  assert.equal(minion.empowered,true)
 })
 
 test('the helmet respects channels, protected targets, attacks during spin and dash reservations',()=>{

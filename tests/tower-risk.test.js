@@ -343,6 +343,27 @@ test('a queued bar choice checks movement before the shot and after the exported
   }
 })
 
+test('a portrait or bar tap takes the firing step unless Attack is also held while chasing',()=>{
+  for(const [id,offset] of [[166,.02],[169,.82],[112,.46]]){
+    for(const heading of [-1,1])for(const held of [false,true])for(const source of ['portrait','bar']){
+      const {g,u,h,d,hints}=perimeter(id,heading,offset)
+      Object.assign(g.settings,{portraits:true,tapHealthBars:true,chaseWhenMove:true,chase:'long'})
+      g.lockTarget(null)
+      if(held)Object.assign(g.input,{attack:true,attackMode:'basic'})
+      const danger=heading>0?!held:held
+      const risk=source==='bar'?barAction(g,h,g.canTapAttack(h)).warning:directAttackRisks(g,[h],new Set())?.[0]
+      assert.equal(!!risk,danger,[id,heading,held,source].join(' '))
+      assert.ok(g.tapLock(h,source))
+      assert.equal(!!hints()?.basic,danger)
+      g.tick(1/30)
+      Object.assign(g.input,{attack:false,attackMode:null})
+      for(let i=0;i<30;i++)g.tick(1/30)
+      assert.ok(h.hp<h.max)
+      assert.equal(d.focus===u,danger)
+    }
+  }
+})
+
 test('five portrait choices share the painted sight pass and keep separate cover warnings',()=>{
   const {g,h,d,cover}=lane(169)
   const [safe,hidden,immune,shielded]=g.heroes.slice(6)
