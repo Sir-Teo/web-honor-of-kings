@@ -1751,7 +1751,7 @@ export class Match{
     if(skill.audio)this.cue(u,key)
     return true
   }
-  tapTarget(i,spec,direct,origin){
+  tapTarget(i,spec,direct,origin,project){
     const u=this.player,id=u.hero.id
     const sunArrow=id===169&&i===2
     const heroesOnly=sunArrow||direct&&(id===166||id===174)
@@ -1763,7 +1763,7 @@ export class Match{
     // Souleater starts half a unit ahead. A point-blank target
     // inside the blind spot cannot be reached by turning the box.
     const minimum=this.settings.groupAim&&id===123&&i===1?spec.offset:0
-    const target=this.preferredEnemy(radius,{heroesOnly,direct,allowBuildings:id===114,origin,minimum})
+    const target=this.preferredEnemy(radius,{heroesOnly,direct,allowBuildings:id===114,origin,minimum,project})
     // A clock reaching its endpoint still covers the outer rim. Keep
     // the usual search priority for targets inside the projectile box.
     if(!target&&id===118&&i===2&&(this.settings.leadAim||this.settings.groupAim))
@@ -1772,14 +1772,18 @@ export class Match{
   }
   // Health priorities compare heroes first. Use distance to break a tie
   // (especially two full HP bars) and for the non-hero fallback.
-  preferredEnemy(radius,{attack=false,automatic=false,heroesOnly=false,direct=false,allowBuildings=attack,origin=this.player,minimum=0}){
+  preferredEnemy(radius,{attack=false,automatic=false,heroesOnly=false,direct=false,allowBuildings=attack,origin=this.player,minimum=0,project}){
     const u=this.player,mode=this.settings.target
     const preferHero=direct||mode!=='near'
     let best=null,cost=Infinity,nearest=Infinity
     for(const v of this.units){
       if(!v.hero&&(heroesOnly||preferHero&&best?.hero))continue
       if(!attack&&v.invulnerable>this.time)continue
-      const distance=enemyDistance(u,v,origin,radius,this.time)
+      // A delayed preview can rank visible targets at the release tick.
+      // The cast itself always checks their live positions again.
+      const point=project?project(v):v
+      if(!point)continue
+      const distance=enemyDistance(u,v,origin,radius,this.time,point)
       if(distance<minimum)continue
       const score=v.hero&&mode==='weak'?v.hp/v.max:v.hero&&mode==='absolute'?v.hp:distance
       // Only check sight and tower eligibility if this unit could win.

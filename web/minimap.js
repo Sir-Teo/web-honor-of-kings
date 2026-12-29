@@ -519,21 +519,21 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
     if(!ring.naturalWidth)return
     ctx.drawImage(ring,9,9,66,66,target.x*scale-18,target.y*scale-18,36,36)
   }
-  function shotGuide(ray){
+  function shotGuide(ray,route){
     if(ray){
       stripGuide(ray.origin.x,ray.origin.y,ray.dx,ray.dy,ray.distance,ray.shape.width,!!ray.hit)
       if(ray.hit)highlight(ray.hit.target)
       return
     }
-    const {preview,shape,cancel,castError}=game.input
-    if(!preview||cancel||castError||shape!==airSupport)return
-    const length=Math.hypot(preview.x,preview.y)
+    if(!route)return
+    const {origin,dir}=route
+    const length=Math.hypot(dir.x,dir.y)
     if(!length)return
-    const dx=preview.x/length,dy=preview.y/length
+    const dx=dir.x/length,dy=dir.y/length
     const {offset,reach,width}=airSupport
-    const x=player.x+dx*offset,y=player.y+dy*offset
+    const x=origin.x+dx*offset,y=origin.y+dy*offset
     circle(x,y,width)
-    circle(player.x+dx*reach,player.y+dy*reach,width)
+    circle(origin.x+dx*reach,origin.y+dy*reach,width)
     stripGuide(x,y,dx,dy,reach-offset,width,false)
   }
   function blast(impact){
@@ -553,7 +553,7 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
     ctx.drawImage(img,d.x*scale-w/2,d.y*scale-h/2,w,h)
     ctx.restore()
   }
-  function frame(cx,cy,w,h,ray,bounds){
+  function frame(cx,cy,w,h,ray,bounds,route){
     // Place the opening badge above the tower or camp it points to.
     if(orders.available()&&badge.naturalWidth){
       ctx.save()
@@ -568,7 +568,7 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
     for(const u of game.heroes)if(u.teleport)exit(u.teleport)
     for(const ship of game.airships)support(ship)
     for(const u of game.heroes)if(!u.hp)fallen(u)
-    shotGuide(ray)
+    shotGuide(ray,route)
     for(const a of flight.sunArrows)projectile(a,false)
     for(const a of flight.rockets)projectile(a,true)
     ctx.strokeStyle='#ffffffac';ctx.lineWidth=1.5

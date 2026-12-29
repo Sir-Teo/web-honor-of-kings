@@ -2978,10 +2978,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(echo)drawEchoGuide(ctx,screen,ring,s,aspect,echo)
     const groundAim=aim&&!impact&&!game.input.cancel&&!game.input.castError&&
       (spec?.kind==='area'||spec===airSupport)&&!game.input.dashPath&&!game.input.collision
-    if(groundAim&&spec===airSupport){
+    const scan=ending==null&&!gearAim&&player.hero.id===112?supportAim(game,hidden):undefined
+    const flightRoute=scan?.route??(groundAim&&spec===airSupport?{origin:player,dir:aim}:undefined)
+    if(flightRoute){
+      const {origin,dir}=flightRoute
       ctx.save()
       ctx.globalAlpha=.8
-      drawAim(ctx,screen(player),s,aspect,spec,aim,player)
+      drawAim(ctx,screen(origin),s,aspect,airSupport,dir,origin)
       ctx.restore()
     }
     if(groundAim&&game.input.castTarget&&(player.hero.id===166||player.hero.id===129)&&spec===shape(player.hero,2)){
@@ -3399,7 +3402,6 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         ctx.strokeStyle=color;ctx.lineWidth=thickness;ctx.stroke()
       }else ring(...screen(v),s*(strong?1.6:1.25),color,thickness)
     }
-    const scan=ending==null&&!gearAim&&player.hero.id===112?supportAim(game,hidden):undefined
     if(scan){
       ctx.save()
       ctx.setLineDash([6,5])
@@ -3634,7 +3636,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       will?.draw(ctx,b)
       stealth?.draw(ctx,b)
     }
-    radar.frame(cx,cy,w/s,h/s/aspect,shotGuide,renderer&&projection.bounds)
+    radar.frame(cx,cy,w/s,h/s/aspect,shotGuide,renderer&&projection.bounds,flightRoute)
     for(const u of game.heroes)if(u!==player&&u!==game.input.spectator&&!hidden.has(u))radar.marker(u,colors[u.team])
     if(game.input.spectator?.hp&&!hidden.has(game.input.spectator))radar.marker(game.input.spectator,"#ffe398")
     if(player.hp&&!hidden.has(player)&&game.input.spectator!==player)radar.marker(player,'#b2ff65')

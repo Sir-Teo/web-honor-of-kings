@@ -7,7 +7,7 @@ import {requestSkill} from '../web/skill-buffer.js'
 import {supportAim} from '../web/support-aim.js'
 import {blastGuide,blastPreview} from '../web/blast-aim.js'
 import {lubanActions} from '../web/assets/luban-actions.js'
-import {airBomb,airSupport,blowfish} from '../web/projectiles.js'
+import {airBomb,airSupport,blowfish,supportPosition} from '../web/projectiles.js'
 import {tickRate} from '../web/match-clock.js'
 import {rideNimbus} from '../web/wukong.js'
 
@@ -92,14 +92,80 @@ test('A queued heading starts from the last walk before release and scans one ti
     const held=view()
     release(aim)
     const queued=view()
+    assert.deepEqual(queued.route,held.route)
     assert.deepEqual(queued.center,held.center)
     assert.equal(queued.at,7/tickRate)
     step(6)
     assert.equal(g.bombs.length,0)
     step(1)
     const [ship]=g.airships
+    assert.equal(view().route,undefined)
     assert.ok(Math.hypot(queued.center.x-ship.x,queued.center.y-ship.y)<1e-8)
+    assert.deepEqual(queued.route.origin,ship.start)
+    assert.ok(Math.hypot(queued.route.dir.x-ship.dx,queued.route.dir.y-ship.dy)<1e-8)
   }
+})
+
+test('steering can switch the closest target while a swipe, lock or portrait keeps its intent',()=>{
+  const {offset,speed,duration}=lubanActions.air
+  const reach=(offset+speed*duration/1000)/1000
+  for(const mode of ['tap','empty','swipe','portrait','lock']){
+    const {g,u,v,i,view,step}=practice('pair')
+    g.settings.target='near'
+    Object.assign(u,{x:46,y:50,face:east,silence:14/tickRate})
+    Object.assign(v,{x:mode==='empty'?70:50,y:51,revealed:30})
+    Object.assign(g.heroes[2],{x:mode==='empty'?70:42,y:48,revealed:30})
+    i.move={x:0,y:-1}
+    const aim=mode==='swipe'?east:null,portrait=mode==='portrait'?v:null
+    if(mode==='lock')assert.ok(g.lockHero(v))
+    const result=g.resolveCast(u,2,aim,portrait)
+    if(mode==='tap')assert.equal(result.target,v)
+    Object.assign(i,{preview:result.v,shape:airSupport,castTarget:result.target,autoAim:!aim&&!portrait})
+    const held=view()
+    i.preview=i.castTarget=null
+    assert.ok(requestSkill(g,2,aim,portrait))
+    const queued=view()
+    assert.deepEqual(queued.route,held.route,mode)
+    const {origin,dir}=queued.route
+    if(mode==='tap')assert.ok(dir.x<0)
+    if(mode==='swipe')assert.deepEqual(dir,east)
+    if(mode==='empty')assert.deepEqual(dir,i.move)
+    if(portrait||mode==='lock')assert.ok(dir.x>0&&dir.y>0)
+    step(14)
+    const [ship]=g.airships
+    assert.deepEqual(origin,ship.start,mode)
+    const end=supportPosition(ship,ship.until)
+    assert.ok(Math.hypot(origin.x+reach*dir.x-end.x,origin.y+reach*dir.y-end.y)<1e-8,mode)
+    step(1)
+    assert.ok(Math.hypot(held.center.x-ship.x,held.center.y-ship.y)<1e-8,mode)
+  }
+})
+
+test('Lead ranks approaching and retreating enemies at release before choosing a route',()=>{
+  const {g,u,v,i,view,hold,step,release}=practice('pair')
+  const b=g.heroes[2]
+  g.settings.target='near'
+  g.practice.ai=true
+  Object.assign(u,{x:46,y:50})
+  Object.assign(v,{x:50,y:50.2,revealed:30})
+  Object.assign(b,{x:42,y:49,revealed:30})
+  g.bot=(e,dt)=>{if(e===v||e===b)g.walk(e,east,dt)}
+  step(5)
+  u.silence=g.time+6/tickRate
+  i.move={x:Math.SQRT1_2,y:Math.SQRT1_2}
+  hold()
+  assert.ok(view().route.dir.x>0)
+  g.settings.leadAim=true
+  const before=[g.seed,v.x,b.x,u.x,u.mana]
+  const {route}=view()
+  assert.ok(route.dir.x<0)
+  assert.ok(view(new Set([b])).route.dir.x>0)
+  assert.deepEqual([g.seed,v.x,b.x,u.x,u.mana],before)
+  release()
+  assert.deepEqual(view().route,route)
+  step(6)
+  const [ship]=g.airships
+  assert.ok(Math.hypot(route.dir.x-ship.dx,route.dir.y-ship.dy)<1e-8)
 })
 
 test('The next scan accounts for earlier lethal bombs and still sees a hero on an impact tie',()=>{
