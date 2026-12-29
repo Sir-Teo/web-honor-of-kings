@@ -4059,3 +4059,99 @@ test('Thunderblaze keeps its landing-tick scan, then stops after a visible Lu Bu
     assert.equal(a.launchedUntil>g.time,!protectedDash)
   }
 })
+
+function millenniumLane(gap=2){
+  const s=scene(537,169,5),{g,u,a,m,other}=s
+  Object.assign(a,{x:m.x+gap,ranks:[1,1,1]})
+  other.x=46
+  assert.ok(g.cast(a,2,{x:1,y:0}))
+  const hits=(unit=m)=>laneSpellContacts(g,u.team,45).get(unit)??[]
+  return {...s,hits,cast:a.thunderCast}
+}
+
+test('Millennium Echo spends each visible bolt at the live radius and redirects the Last Hit tap',()=>{
+  for(const [gap,expected] of [[8,true],[8.001,false]]){
+    const {g,u,a,m,other,hits,forecast,step,cast}=millenniumLane(gap)
+    const state=()=>[cast.fired,cast.struck.size,m.hp,a.resolve,a.shield,g.queue.length,g.seed]
+    const before=state()
+    assert.deepEqual(hits().map(h=>[h.tick,h.power,h.magic]),expected?[[1,cast.bolt,true]]:[])
+    assert.equal(forecast().hp<=0,expected)
+    assert.equal(lastHitGuide(g)?.unit,expected?other:m)
+    assert.equal(g.auxiliaryTarget('minion'),expected?other:m)
+    assert.equal(lanePlan(g,u,m).target,expected?other:m)
+    assert.deepEqual(state(),before)
+    if(expected)g.attack(u,other)
+    step()
+    assert.equal(m.hp===0,expected)
+    assert.equal(cast.struck.has(m),expected)
+    if(expected){
+      step(13)
+      assert.ok(g.fx.some(f=>f.lastHit))
+    }
+  }
+})
+
+test('Millennium Echo rechecks hero priority after lethal and protected bolts, then scans the landing independently',()=>{
+  for(const [hp,expected] of [[1,9],[2000,45]]){
+    const {g,u,a,m,step,hits,cast}=millenniumLane()
+    const e=Object.assign(g.makeHero(hero(169),1-u.team,1),{x:a.x+4,y:a.y,hp,revealed:5})
+    g.heroes.push(e)
+    g.units.push(e)
+    assert.deepEqual(hits().map(h=>h.tick),[expected])
+    assert.equal(e.hp,hp)
+    assert.equal(cast.struck.size,0)
+    step(expected-1)
+    assert.equal(m.hp,36)
+    assert.deepEqual(hits().map(h=>[h.tick,h.power]),[[1,expected===9?cast.bolt:cast.blast]])
+    assert.equal(lastHitHint(g,m),false)
+    step()
+    assert.equal(m.hp,0)
+  }
+})
+
+test('Millennium Echo retains live visits across previews and rotates away from an invulnerable soldier',()=>{
+  const {m,step,hits,cast,minion}=millenniumLane()
+  const second=minion(m.x-1,m.y,36)
+  m.invulnerable=.1
+  assert.deepEqual(hits().map(h=>h.tick),[18])
+  assert.deepEqual(hits(second).map(h=>h.tick),[9])
+  step()
+  assert.ok(cast.struck.has(m))
+  assert.deepEqual(hits().map(h=>h.tick),[17])
+  assert.deepEqual(hits(second).map(h=>h.tick),[8])
+  assert.equal(cast.struck.size,1)
+  step(8)
+  assert.equal(second.hp,0)
+  assert.equal(m.hp,36)
+  step(9)
+  assert.equal(m.hp,0)
+})
+
+test('Millennium Echo uses the seven-unit landing radius after all five bolts miss an untargetable soldier',()=>{
+  for(const [gap,inside] of [[7,true],[7.001,false]]){
+    const {m,step,hits,cast}=millenniumLane(gap)
+    m.untargetableUntil=1.3
+    assert.deepEqual(hits().map(h=>[h.tick,h.power]),inside?[[45,cast.blast]]:[])
+    step(44)
+    assert.equal(m.hp,36)
+    assert.equal(cast.fired,5)
+    step()
+    assert.equal(m.hp===0,inside)
+  }
+})
+
+test('Millennium Echo releases a soldier from competition with a fallen camp on the third bolt',()=>{
+  const {g,m,a,step,hits}=millenniumLane()
+  const camp=g.camps[0]
+  Object.assign(camp,{x:a.x,y:a.y,hp:1,revealed:5})
+  m.hp=150
+  assert.deepEqual(hits().map(h=>h.tick),[9,18])
+  assert.deepEqual(hits(camp),[])
+  assert.equal(camp.hp,1)
+  step()
+  assert.equal(camp.hp,0)
+  step(8)
+  assert.ok(m.hp>0&&m.hp<150)
+  step(9)
+  assert.equal(m.hp,0)
+})

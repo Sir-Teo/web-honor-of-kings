@@ -30,6 +30,20 @@ export function directionalDash(u,i,t){
   return i===2&&(id===153||id===538&&!(u.star?.until>t))
 }
 
+// All three sweeping dashes choose a heading after movement on the
+// release tick. A manual direction never passes through this projection.
+export function sweepRelease(g,i){
+  const {id}=g.player.hero
+  if(!(id===153&&i===2||id===537&&i===0||id===538&&i===1))return
+  const wait=previewWait(g,i)
+  if(!wait)return
+  const at=advanceTime(g.time,wait)
+  return (v,locked=false)=>{
+    if(v.team===g.player.team||!v.tempestDash&&(!v.halberd||locked))return v
+    if(!g.concealed(v,g.player.team))return projectilePoint(g,v,at)
+  }
+}
+
 // A queued tap rechecks its target at release. Preserve the joystick
 // heading captured on release and leave the live lock untouched.
 export function queuedHeading(g,q,origin,project){
@@ -43,6 +57,7 @@ export function queuedHeading(g,q,origin,project){
     const length=Math.hypot(move.x,move.y)
     return {dir:{x:move.x/length,y:move.y/length}}
   }
+  project??=sweepRelease(g,q.i)
   const lock=q.lock?.target
   const target=portrait??(lock?.hero&&change!=='unrelated'?lock:g.tapTarget(q.i,skillShape(u.hero,q.i),false,origin,project))
   if(!target)return {dir:u.face}

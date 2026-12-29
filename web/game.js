@@ -45,7 +45,7 @@ import {comboContact,updateTiming} from './combo-timing.js'
 import {defenseMultiplier} from './mitigation.js'
 import {recastMode,recastOpening} from './recast.js'
 import {difficulty,manualHero,needsRetreat} from './difficulty.js'
-import {dashRelease,tapAdvance,directionalDash,gaoOrigin,thunderOrigin,yingOrigin} from './dash.js'
+import {sweepRelease,dashRelease,tapAdvance,directionalDash,gaoOrigin,thunderOrigin,yingOrigin} from './dash.js'
 import {tapThunder} from './thunder-assist.js'
 import {tapStrike} from './gao-assist.js'
 import {tapCloud} from './cloud-assist.js'
@@ -1846,7 +1846,7 @@ export class Match{
     // Both sources are already validated. Hiding portrait buttons must
     // not disable a hero lock acquired with the precision wheel.
     const releasePoint=lianWait?lianTarget(this,Math.round(lianWait*tickRate)):
-      u===human&&(!aim||portrait)&&groundCast(id,i)&&blastRelease(this,i)
+      u===human&&(!aim||portrait)&&(groundCast(id,i)?blastRelease(this,i):sweepRelease(this,i))
     const lockedAim=chosen&&(portrait||!aim||useLock)
     if(lockedAim){
       const p=swing?.point(chosen)??(releasePoint?releasePoint(chosen,true):chosen)
@@ -1929,11 +1929,11 @@ export class Match{
     if(moon&&target?.hero&&!portrait&&(!aim||lockedAim)){
       aim=tapMoon(this,target,aim||strikeFacing(u,dir(origin,target)),lockedAim,origin)??aim
     }else if(thunder&&target?.hero&&!portrait&&(!aim||lockedAim)){
-      aim=tapThunder(this,target,aim||dir(origin,target),lockedAim,origin)??aim
+      aim=tapThunder(this,target,aim||dir(origin,placement||target),lockedAim,origin)??aim
     }else if(id===153&&i===2&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)){
-      aim=tapStrike(this,target,aim||dir(origin,target),lockedAim,origin)??aim
+      aim=tapStrike(this,target,aim||dir(origin,placement||target),lockedAim,origin)??aim
     }else if(cloud&&target?.hero&&!portrait&&(!aim||lockedAim)){
-      aim=tapCloud(this,target,aim||dir(origin,target),lockedAim,origin)??aim
+      aim=tapCloud(this,target,aim||dir(origin,placement||target),lockedAim,origin)??aim
     }else if(id===105&&!i&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)){
       aim=tapRam(this,target,aim||dir(origin,placement||target),lockedAim)??aim
     }else if(id===123&&!i&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&

@@ -362,6 +362,86 @@ test('Dread stops prompting Shroud once walking clears the ring and still checks
   assert.ok(!u.dread)
 })
 
+test('Dread catches committed dash entries and clears the reverse heading before Burst releases',()=>{
+  for(const id of [193,537])for(const entry of [false,true]){
+    const {g,u,a,step}=setup(5,0,east,id)
+    Object.assign(a,{x:51,y:50})
+    Object.assign(u,{x:51,y:entry?55.75:54.85})
+    assert.ok(g.cast(a,2,east))
+    step(30)
+    assert.ok(g.cast(a,2))
+    assert.ok(g.cast(u,id===193?1:0,{x:0,y:entry?-1:1}))
+    const state=()=>[g.seed,u.x,u.y,u.stun,u.dread,u.hp,g.feathers.map(p=>p.left)]
+    const before=state()
+    const hit=()=>incomingHits(g,u)?.find(h=>h.stun&&h.slot===2)
+    const landing={x:51,y:59}
+    const warning=groundWarning(g)
+    assert.equal(blastLabel(u,warning,false),entry?'Fear · Entering':'Fear · Moving clear')
+    assert.equal(warning.at,1.5)
+    assert.ok(!warning.exit)
+    assert.equal(hit()?.at,entry?1.5:undefined)
+    assert.equal(spellLanding(g,landing)?.label,entry?'Clears fear':undefined)
+    assert.equal(spellLanding(g,{x:51,y:50}).clear,false)
+    a.hiddenUntil=9
+    a.revealed=0
+    assert.ok(!groundWarning(g)&&!hit()&&!spellLanding(g,landing))
+    a.revealed=30
+    assert.deepEqual(state(),before)
+    step(14)
+    assert.ok(!u.dread)
+    step()
+    assert.equal(!!u.dread,entry)
+  }
+})
+
+test('only an earlier unblocked arrow can ground a rider inside Dread',()=>{
+  for(const aim of ['wide','direct','protected']){
+    const {g,u,a,step}=setup(5,0,east)
+    Object.assign(a,{x:51,y:50})
+    Object.assign(u,{x:51,y:54.85})
+    assert.ok(g.cast(a,2,aim==='wide'?east:{x:0,y:1}))
+    step(21)
+    if(aim==='protected')u.shroud=2
+    u.spawn={x:51,y:80}
+    u.recall=6
+    assert.ok(rideNimbus(u,g.time))
+    step(9)
+    assert.ok(g.cast(a,2))
+    const {shroud,recall}=u,safe={...u.nimbus.safe}
+    const warning=groundWarning(g)
+    assert.equal(blastLabel(u,warning,false),aim==='direct'?'Fear':'Fear · Moving clear')
+    assert.equal(!!incomingHits(g,u)?.some(hit=>hit.stun),aim==='direct')
+    assert.equal(!!spellLanding(g,{x:51,y:59}),aim==='direct')
+    assert.deepEqual(u.nimbus.safe,safe)
+    assert.equal(u.recall,recall)
+    assert.equal(u.shroud,shroud)
+    step(15)
+    assert.equal(!!u.dread,aim==='direct')
+    assert.equal(!!u.nimbus,aim!=='direct')
+  }
+})
+
+test('an arrow absorbed by a shield slows Sprint before the Dread check',()=>{
+  const {g,u,a,step}=setup(5,0,east)
+  Object.assign(a,{x:51,y:50})
+  Object.assign(u,{x:51,y:52.6,invulnerable:1.01,shield:3000,shieldUntil:10})
+  assert.ok(g.cast(a,2,{x:0,y:1}))
+  step(30)
+  assert.ok(g.cast(a,2))
+  u.sprintUntil=4
+  g.input.move={x:0,y:1}
+  const warning=groundWarning(g)
+  assert.equal(blastLabel(u,warning,false),'Fear')
+  assert.equal(incomingHits(g,u).find(hit=>hit.stun).at,1.5)
+  assert.equal(spellLanding(g,{x:51,y:59}).label,'Clears fear')
+  assert.equal(u.shield,3000)
+  step(14)
+  assert.equal(warning.route.y,u.y)
+  assert.ok(u.shield<3000&&!u.taken&&!u.dread)
+  step()
+  assert.equal(u.dread,3.5)
+})
+
 test('a single pending flick crosses only a nearby Dread boundary',()=>{
   for(const d of [5.05,6]){
     const {g,u,step}=scene(d,0,true)

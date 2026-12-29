@@ -179,8 +179,32 @@ test('the opening route cannot start a partial journey if a later stop is invali
   assert.ok(!g.input.order&&!g.player.route)
 })
 
+test('opening Walk pauses for a visible opponent before first damage and returns if they leave',()=>{
+  for(const [lane] of positions){
+    const g=new Match(assigned(heroes[0],lane)),guide=openingGuide(g),end=guide.until
+    const p=g.player,v=g.heroes[5]
+    Object.assign(p,{x:46,y:50})
+    Object.assign(v,{x:52,y:50,revealed:30})
+    assert.equal(openingAvailable(g,guide),false,lane)
+    assert.equal(followOpening(g,guide),false)
+    assert.equal(guide.until,end)
+    v.revealed=0
+    v.hiddenUntil=30
+    assert.ok(g.concealed(v,p.team))
+    assert.ok(openingAvailable(g,guide))
+    v.revealed=30
+    v.x=p.x+12
+    assert.ok(openingAvailable(g,guide))
+    v.x=p.x+11.99
+    assert.equal(openingAvailable(g,guide),false)
+    v.hp=0
+    assert.ok(openingAvailable(g,guide))
+    assert.ok(!g.input.order)
+  }
+})
+
 test('opening Walk rechecks eligibility at the physical release tick',()=>{
-  for(const event of ['expired','combat','death','recall','moving','blocked','cast','new order','displaced','valid']){
+  for(const event of ['expired','enemy','combat','death','recall','moving','blocked','cast','new order','displaced','valid']){
     const g=new Match(assigned(heroes[0],'Jungle')),guide=openingGuide(g)
     const u=g.player,order={available:()=>openingAvailable(g,guide),openingPlan:()=>openingPlan(g,guide)}
     const title={},time={},button={hidden:true,setAttribute(){},querySelector:s=>s==='time'?time:title}
@@ -188,6 +212,7 @@ test('opening Walk rechecks eligibility at the physical release tick',()=>{
     const bind=(el,activate,read)=>{press=read;release=activate}
     const update=openingWalk(button,g,order,bind,()=>{
       if(event==='expired')g.time=guide.until
+      if(event==='enemy')Object.assign(g.heroes[5],{x:u.x+5,y:u.y,revealed:30})
       if(event==='combat')u.lastFight=g.time
       if(event==='death')u.hp=0
       if(event==='recall')u.recall=g.time+5

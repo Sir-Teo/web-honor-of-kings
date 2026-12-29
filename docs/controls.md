@@ -169,7 +169,7 @@ After you call **Attack** or **Assemble** on a boss, golem or side objective, lo
 
 To join a teammate, send **Protect** from **Scoreboard → Signals** or tap their portrait on the expanded map. Release the movement and aim controls. If a path around enemy towers can get you close before the seven-second call ends, tap **Help** or press **End**. The route follows the teammate and ends within 2.5 units without issuing an attack. If they fall, the call ends or the approach becomes unsafe, the game checks for a safe path to your next queued stop. Use **Stop**, **X** or manual movement to cancel. Send a new call to ask for the shortcut again.
 
-On touch screens, tap **Walk** by the shop or minimap to follow your opening guide. The button shows your destination and estimated walking time. Junglers stop within basic attack range of the Azure Golem. Watch the [camp countdown](map.md#jungle-camps), then hold **Attack** or **Space** when it appears at 0:30. Roamers join their Farm Lane ally. Drag the joystick to take over, or tap **Stop** at its center. If the guide is still active, you can tap **Walk** again to rejoin it from your current position. On desktop, press **End**.
+On touch screens, tap **Walk** by the shop or minimap to follow your opening guide. The button shows your destination and estimated walking time. Before the first hit, the opening guide pauses while a visible enemy hero is less than 12 units away. Junglers stop within basic attack range of the Azure Golem. Watch the [camp countdown](map.md#jungle-camps), then hold **Attack** or **Space** when it appears at 0:30. Roamers join their Farm Lane ally. Drag the joystick to take over, or tap **Stop** at its center. If the guide is still active, you can tap **Walk** again to rejoin it from your current position. On desktop, press **End**.
 
 After you finish an allied jungle pack, look for the next camp beside the shop or in the desktop key list. The gold dotted line on the minimap previews the walk. Tap **Walk** or press **End** to accept. You can ignore the offer and keep playing. See [jungle camps](map.md#jungle-camps) for when this shortcut appears.
 
@@ -535,6 +535,8 @@ Arthur’s **Valiant Charge** checks whether the minion will stay close enough f
 
 For Liu Shan’s slam and Dian Wei’s cleave, **Last Hit** checks where the soldier will be when the blow lands. Wukong’s staff and Kaizer’s **Blade Tempest** follow-up also check reach from the landing point. If a queued target gets away, the dash arrow disappears. Tap again to select a closer soldier.
 
+During **Millennium Echo**, **Last Hit** checks each lightning bolt and the landing blast. A nearby hero can draw a bolt away from a soldier. Check the helmet again as Devara approaches the ground.
+
 When Devara uses **Thunderblaze**, **Last Hit** checks the full damage area ahead of her dash. A soldier beyond her landing point can still take damage. The helmet updates if a launch cuts the dash short.
 
 When Lian Po dashes through the wave with **Burst Ram**, the **Last Hit** guide checks each soldier along the dash. A soldier can enter at the tip after Lian Po stops moving. The same dash can hit each soldier only once.
@@ -733,6 +735,8 @@ For [Garuda](heroes.md#garuda), Group aim can turn **Wings of Judgment** slightl
 
 Hold or queue Devara’s **Thunderblaze (Q)** to see its full damage area. The arrow ends at her landing point, up to 3.52 map units away. The blue outline extends another 3.5 units ahead. During the 0.2s dash, each enemy can take magic damage once. **Hit in** counts down to the first predicted contact with the selected target. **Dash only** means no visible enemy is in the predicted path. With **Lead moving targets** on, tap to catch a runner or drag to set the direction yourself.
 
+Against a visible Kaizer, **Strike**, **Thunderblaze** and **Cloudchaser** check both steps of **Blade Tempest**. **Kaizer dashes clear** means the attack would miss. With **Lead moving targets** on, bring your thumb back to the center to try a different angle. **Kaizer interrupts Strike** means his launch can stop Gao before the hit.
+
 With **Group aim on tap** on, Thunderblaze can turn slightly to catch another visible hero. A lock keeps the focus on one hero. A portrait pick or movement-directed dash keeps your chosen heading. The assist skips turns that would take you deeper into tower range or change which side of a wall you land on.
 
 At **6 Resolve**, queue a free second dash during the first. Its preview starts at the first landing and accounts for a shield the first hit could trigger. Watch for **Crosses tower range** even if only the turn between dashes is inside the ring.
@@ -751,7 +755,7 @@ For [Angela’s Scorching Barrage](heroes.md#angela), Group aim tries a differen
 
 If you queue **Scorching Barrage** or **Chaos Cinders** during a silence, the preview follows the steps you can take before casting. Once the cast starts, walking during the draw leaves the firing lanes in place.
 
-If a queued ground marker or Lian Po’s predicted hit overlaps the lower half of **Cancel**, the label moves to the top of the button. Tap anywhere in the same circle to cancel.
+If a queued ground marker or a predicted dash hit overlaps the lower half of **Cancel**, the label moves to the top of the button. Tap anywhere in the same circle to cancel.
 
 When Kaizer starts **Blade Tempest**, the rings for **Shock and Awe**, **Hurricane Hammer**, **Afterglow**, **Blowfish Grenade**, **Honeysweet Breeze**, **Arrows of Gold** and **Frigid Prison** check his dash position at impact. **Dash path** marks the predicted hit position. **Kaizer dashes clear** means he’ll be outside the circle by the time the attack lands. Drag to keep the circle where you place it.
 
@@ -1037,7 +1041,7 @@ On **Nimbus Cloud**, **Entering** means your ride will cross the arrows and canc
 
 When Sprint or Divine Wind is active, the warning accounts for the speed you lose after the first damaging arrow. An ordinary shield can absorb that damage and still slow your escape. In **Practice → Enemy cast**, select Garuda’s ultimate and turn on **Use Burst** (B). Choose a [Burst delay](setup.md#enemy-cast) of 1, 3 or 5 seconds to change how many arrows scatter. **Clears arrows** checks visible shots already in flight. More can launch after you land.
 
-When Garuda starts Burst, **Fear** counts down the half-second before Dread hits. The red ring follows Garuda. **Entering** means your current path takes you inside its 5-unit radius when Fear hits. **Moving clear** means you’ll make it out in time if you keep walking. Aim Flash to check the landing. **Clears fear** means the blink will avoid a hit on your current path. Watch for the next rays after the ring disappears. Shroud can block Dread, but a volley arrow can spend it first.
+When Garuda starts Burst, **Fear** counts down the half-second before Dread hits. The red ring follows Garuda. **Entering** means your current path takes you inside its 5-unit radius when Fear hits. **Moving clear** means you’ll make it out in time if you keep walking. Aim Flash to check the landing. **Clears fear** means the blink will avoid a hit on your current path. Watch for the next rays after the ring disappears. Shroud can block Dread, but a volley arrow can spend it first. The warning follows your dash. An earlier arrow can also bring Nimbus down or slow a sprint enough to keep you inside the ring.
 
 Luban No.7’s **Suppressive Fire** fires three rounds down one fixed lane. **Strafe ×3** counts down to the next hit and shows how many rounds could still reach you. An amber arrow means you can avoid some of them. Even if the first hits, keep walking across the lane to avoid the others. Interrupting Luban cancels the remaining launches. A round already in flight keeps going. The warning follows both steps of Kaizer’s **Blade Tempest** and checks where Lu Bu lands after his jump. If the first round hits, the next two predictions use your movement speed in combat.
 

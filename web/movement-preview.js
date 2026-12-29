@@ -58,9 +58,10 @@ export function skillPath(g,leap){
   const {shape,preview,castTarget:target,dashPath:path}=input
   if(u.hero.id===153&&(preview?shape===skillShape(u.hero,2):input.bufferedSkill?.i===2)){
     const plan=strikePlan(g)
-    if(!plan)return
-    const {dash,origin,to,wait}=plan
-    const steps=sample(strikeLaunch+strikeTravel,t=>strikePoint(dash,dash.launch-strikeLaunch+t))
+    if(!plan||plan.stop?.before)return
+    const {dash,origin,to,wait,stop}=plan,start=dash.launch-strikeLaunch
+    const steps=sample(stop?stop.at-start:strikeLaunch+strikeTravel,t=>strikePoint(dash,start+t))
+    if(stop&&stop.point!==to)steps.push(stop.point)
     if(wait)steps.unshift(origin)
     return {end:to,steps}
   }

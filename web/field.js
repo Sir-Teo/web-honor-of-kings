@@ -3145,7 +3145,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       let caption
       if(cancelBounds&&game.input.bufferedSkill&&!game.input.preview){
         if(blastPlan?.spec.kind==='area')caption=cancelCaption(cancelBounds,screen(blastPlan.center),1.4*s)
-        else if(player.hero.id===105){
+        else{
           const guide=sweepAim??magma??tremor
           if(guide)for(const {position} of guide.contacts.values()){
             if(!position)continue

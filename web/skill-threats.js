@@ -11,7 +11,7 @@ import {dist} from './kits.js'
 import {visibleField,fieldContact,cudgelContact,nextScan,scanEnd,groundPulse,insidePulse} from './pulse-fields.js'
 import {inSight,visibleWarning} from './vision.js'
 import {physicalSpinThreats,spinThreats} from './spin-contacts.js'
-import {arrowThreats,oakThreat,projectileImpact} from './piercing-danger.js'
+import {arrowThreats,dreadPath,oakThreat,projectileImpact} from './piercing-danger.js'
 import {defenseMotion,homingMotion} from './homing-arrival.js'
 import {strafeThreats} from './strafe-danger.js'
 import {shotContact,exposedToShot} from './shot-danger.js'
@@ -210,9 +210,8 @@ export function skillThreats(g,h,add,groundAt){
       if(at!=null)hit(s,at-t,s.power(),s.slot,{stun:true})
       continue
     }
-    if(w.kind==='dread')trajectory??=defenseMotion(g,h)
-    const position=w.kind==='dread'?trajectory:delayedBlast(w)?blastPath:groundAt||(guidedBlast(w)&&walk)
     const due=impactTime(t,w.at-t)
+    const position=w.kind==='dread'?groundAt||dreadPath(g,h,due):delayedBlast(w)?blastPath:groundAt||(guidedBlast(w)&&walk)
     const groundTarget=delayedBlast(w)&&h.halberd?halberdPoint(h,due):position?position(due):h
     if(!groundTarget||!insideBlast(w,groundTarget))continue
     if(w.swing){

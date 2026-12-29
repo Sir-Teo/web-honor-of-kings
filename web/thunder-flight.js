@@ -1,5 +1,8 @@
 import {halberdPosition,projectHalberd} from './lu-bu.js'
 import {advanceThunderWaves,thunderSlices,echoTarget,echoLimit,echoReach,echoDamage,echoDelay} from './devara.js'
+import {heroSpellHit} from './lane-time.js'
+import {boltRange,echoLanding,nextBolt} from './millennium-echo.js'
+import {echoRadius} from './devara-motion.js'
 import {impactTime,tickRate} from './match-clock.js'
 import {targetable} from './targeting.js'
 
@@ -7,6 +10,47 @@ const friendly=(u,team)=>u.team===team&&!u.retired
 const bolt=(s,team,pack)=>s.thunder&&!s.launch&&!s.done&&s.life===s.v.life&&friendly(s.u,team)&&
   ((pack?pack.includes(s.v):s.v.kind==='minion')||s.legacy&&s.v.kind!=='base'&&s.v.kind!=='tower')
 const arc=(j,team)=>j.fn.echo&&j.u.life===j.life&&friendly(j.u,team)
+
+export const activeEcho=({fn,u,life},team)=>(fn.echoBolt||fn.echoBlast)&&
+  u.hp&&life===u.life&&friendly(u,team)
+
+// Keep already spent visits, but choose the next bolt only after earlier
+// impacts and movement. Like the live Echo guide, sample the current
+// flight position and return to the last walkable point for the blast.
+export function echoFields(g,team,seconds,include){
+  if(g.replay)return
+  const fields=[],visits=new Map(),end=g.time+seconds+1e-8
+  for(const [order,job] of g.queue.entries()){
+    if(!activeEcho(job,team))continue
+    const {u,fn}=job,at=impactTime(g.time,job.at-g.time)
+    if(at>end)continue
+    const blast=fn.echoBlast,point=blast?echoLanding(u):u
+    if(!include(point,blast?echoRadius:boltRange,u,u))continue
+    const cast=blast||fn.echoBolt
+    if(!visits.has(cast))visits.set(cast,new Set(cast.struck))
+    fields.push({u,at,point,order,blast:!!blast,seen:visits.get(cast),power:blast?cast.blast:cast.bolt})
+  }
+  if(!fields.length)return
+  return {last:Math.max(...fields.map(f=>f.at)),advance(frame,units,hit,clock){
+    for(const f of fields){
+      const {u,point,power,at,seen}=f
+      if(Math.abs(at-frame.time)>1e-8)continue
+      const strike=b=>{
+        if(b.invulnerable>at)return
+        if(!b.hero)return hit(f,b)
+        if(heroSpellHit(g,b,{u,at,power,magic:true,spell:true,attackPoint:point})&&!b.hp)clock?.explode(b,'pulse')
+      }
+      if(f.blast){
+        for(const b of frame.enemies(u,echoRadius,point))strike(b)
+      }else{
+        const b=nextBolt({time:at,units},u,{has:e=>seen.has(e.original)},point)
+        if(!b)continue
+        seen.add(b.original)
+        strike(b)
+      }
+    }
+  }}
+}
 
 export function pendingThunder(g,team){
   return g.thunderWaves.some(p=>friendly(p.u,team))||g.shots.some(s=>bolt(s,team))||g.queue.some(j=>arc(j,team))

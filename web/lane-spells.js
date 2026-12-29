@@ -11,7 +11,7 @@ import {sunSlow} from './hou-yi.js'
 import {screenArrow} from './volley-impact.js'
 import {beamForecast,channeling} from './beam-forecast.js'
 import {releasedJudgment,judgmentZones,forecastJudgment} from './judgment-forecast.js'
-import {pendingThunder,thunderZones,thunderFlight} from './thunder-flight.js'
+import {activeEcho,echoFields,pendingThunder,thunderZones,thunderFlight} from './thunder-flight.js'
 import {inSight} from './vision.js'
 import {sweepFeather,featherBack,releasedArrow,arrowRadius,advanceArrow} from './garuda.js'
 import {advanceStrafeRound,barrageShape,rocketBonus} from './luban.js'
@@ -58,7 +58,7 @@ const releasedDaji=(p,team)=>releasedShot(p,team)&&(!p.target||p.target.kind==='
 const attached=(m,team)=>m?.dagger?.owner?.team===team&&!m.dagger.owner.retired
 
 export function pendingLaneSpells(g,team,m){
-  return pendingStar(g,team)||g.queue.some(job=>activeTremor(job,team)||activeMagma(job,team)||activeDian(job,team)||activeWarrior(job,team))||g.heroes.some(a=>activeSweep(a,team)||activeHalberd(a,team)||activeHammer(a,team)||activeMech(a,team)||releasedFan(a,team)||channeling(a,team,g.time))||g.warnings.some(w=>releasedWind(w,team))||
+  return pendingStar(g,team)||g.queue.some(job=>activeEcho(job,team)||activeTremor(job,team)||activeMagma(job,team)||activeDian(job,team)||activeWarrior(job,team))||g.heroes.some(a=>activeSweep(a,team)||activeHalberd(a,team)||activeHammer(a,team)||activeMech(a,team)||releasedFan(a,team)||channeling(a,team,g.time))||g.warnings.some(w=>releasedWind(w,team))||
     g.fireballs.some(p=>releasedFire(p,team))||g.cinders.some(c=>activeVortex(c,team))||
     pendingThunder(g,team)||g.judgments.some(p=>releasedJudgment(p,team))||
     g.feathers.some(p=>releasedFeather(g,p,team))||g.strafes.some(p=>friendly(p,team))||
@@ -110,6 +110,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   const blasts=laneBlasts(g,team,seconds,zones,pulseAim||blessing?undefined:aim)
   const pulses=lanePulses(g,team,seconds,zones,pulseAim?aim:undefined)
   const include=(center,radius)=>zones.push({center,radius})
+  const echo=echoFields(g,team,seconds,include)
   const tremor=tremorFrames(g,team,seconds,include)
   const magma=magmaFields(g,team,include)
   const dian=dianFields(g,team,seconds,include)
@@ -122,7 +123,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   const orbs=judgmentZones(g,team,include)
   const notes=noteZones(g,team,seconds,include)
   const plan=timeZones(g,team,seconds,travel,include)
-  const motionNeeded=dian||halberd||stars?.waves||notes.length||plan||daggers.length||bolts.length||fans.length
+  const motionNeeded=echo||dian||halberd||stars?.waves||notes.length||plan||daggers.length||bolts.length||fans.length
   const visible=g.units.filter(e=>{
     if(!e.hp||e.team===team||e.retired||e.returning||e.kind==='base'||e.kind==='tower')return false
     const reach=travel(e)
@@ -166,7 +167,8 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     const immune=!magic&&!pure&&b.immune>at
     if(immune&&rocketRank==null)return true
     if(m.hero&&(spell||!magic&&!burst&&(kind==='sling'||kind==='oak')))clock?.carrierHit(a,b,power,kind,spell)
-    if(soldier){
+    // A camp can intercept a bolt, but only soldiers need a Last Hit bar.
+    if(soldier||echo&&m.buff&&!m.teleportGuards&&!g.practice?.guard.has(m)){
       if(burn)power+=addBurning(b,at,burn)
       const bonus=frozenBonus(a,b,at)
       const missing=b.max-b.hp
@@ -175,8 +177,10 @@ export function laneSpellContacts(g,team,limit,previews,aim){
         b.hp=Math.max(0,b.hp-minionSpellDamage(g,a,b,rocketBonus(rocketRank,missing),at,true,b.hp,point,bonus))
       if(spell&&b.hp)captivate(b,at,spell.reduction)
       if(freeze)freezePrison(frame,b)
-      if(!contacts.has(m))contacts.set(m,[])
-      contacts.get(m).push({a,tick,kind,power,point,magic,pure,secondary,mark,spell,seq,rocketRank,landing,wildfire,roll,freezeEnd:freeze?b.frozen:undefined})
+      if(soldier){
+        if(!contacts.has(m))contacts.set(m,[])
+        contacts.get(m).push({a,tick,kind,power,point,magic,pure,secondary,mark,spell,seq,rocketRank,landing,wildfire,roll,freezeEnd:freeze?b.frozen:undefined})
+      }
       if(!b.hp)clock?.explode(b,kind)
     }
     return true
@@ -218,16 +222,16 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     strike:b=>hit(p.u,b,p.damage,'feather',{basic:true})}:{...p})
   let strafes=rounds.map(p=>({...p,seen:visits(p.seen)}))
   const strafeHit=(_,a,b,roll,power)=>hit(a,b,power,'strafe',{basic:true,magic:false})
-  const trackShots=tremor||magma||dian||halberd||hammer||mech||warrior||stars||splashes.length||blessing||thunder||darts.length||strafes.length||bolts.length||frame.dajiShots.length||
+  const trackShots=echo||tremor||magma||dian||halberd||hammer||mech||warrior||stars||splashes.length||blessing||thunder||darts.length||strafes.length||bolts.length||frame.dajiShots.length||
     marked.length||daggers.length||gao||pulses||blasts||notes.length||orbs.length||plan?.shots.length||plan?.carriers.length
   const schedule=trackShots&&(g.shots.length||g.queue.length)?shotSchedule(g,team,bodies):null
   const clock=plan&&timeFlight(g,plan,frame,bodies,hit,schedule)
   // Sling scans before all Tempest steps. Keep the previous pose until
   // this frame's dagger has crossed, then advance for fuses, Soul Impact and Oak Bolt.
-  const motion=clock||(dian||halberd||stars?.waves||daggers.length||bolts.length||fans.length?projectileMotion(g,frame,bodies):null)
+  const motion=clock||(echo||dian||halberd||stars?.waves||daggers.length||bolts.length||fans.length?projectileMotion(g,frame,bodies):null)
   const chain=notes.length?noteFlight(g,notes,bodies,frame,hit):null
   const fields=winds.map(w=>({w,seen:visits(w.struck),last:impactTime(g.time,w.lastScan-g.time)}))
-  const lastField=Math.max(tremor?.last??0,magma?.last??0,dian?.last??0,halberd?.last??0,hammer?.last??0,mech?.last??0,warrior?.last??0,stars?.last??0,gao?.last??0,splashes.at(-1)?.at??0,blessing?.at??0,...marked.map(b=>b.dagger.until),pulses?.last??0,blasts?.last??0,...fields.map(f=>f.last))
+  const lastField=Math.max(echo?.last??0,tremor?.last??0,magma?.last??0,dian?.last??0,halberd?.last??0,hammer?.last??0,mech?.last??0,warrior?.last??0,stars?.last??0,gao?.last??0,splashes.at(-1)?.at??0,blessing?.at??0,...marked.map(b=>b.dagger.until),pulses?.last??0,blasts?.last??0,...fields.map(f=>f.last))
   const throws=fans.map(a=>copyFan(g,frame,a,bodies,(caster,b,power)=>
     hit(a,b,power,'fan',{point:{x:caster.x,y:caster.y}}),clock))
   const fireHit=p=>(b,m,stun,slow,pure,power)=>hit(p.u,b,power,'fire',{stun,burn:p.burn})
@@ -281,6 +285,9 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     stars?.queued(frame.time,bodies,({u,power,burn,order,wildfire,roll},b)=>{
       if(b.kind==='minion')hit(u,b,power,'pulse',{magic:!!burn,burst:burn,seq:order,basic:!!wildfire,wildfire,roll})
     })
+    echo?.advance(frame,units,({u,power,point,order},b)=>{
+      hit(u,b,power,'pulse',{point,seq:order})
+    },clock)
     thunder?.queued()
     clock?.fuses()
     beam?.advance(frame,hit)

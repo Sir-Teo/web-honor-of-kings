@@ -1,7 +1,7 @@
 import {onPanelClose} from './dialog.js'
 import {positions,laneSymbol} from './lane-info.js'
 import {firstCamp} from './jungle.js'
-import {campWalkRange} from './camp-route.js'
+import {campWalkRange,openingThreat} from './camp-route.js'
 import {openingRoute} from './lane-routes.js'
 import {groundRoute} from './ground-route.js'
 import {planStops} from './map-route.js'
@@ -168,7 +168,7 @@ export function openingActive(g,guide){
   if(g.time>=guide.until)return false
   const u=g.player,end=guide.points.at(-1)
   if(g.practice||!u.hp||u.lastFight>=0||Math.hypot(u.x-end.x,u.y-end.y)<6)guide.until=0
-  return guide.until>0
+  return guide.until>0&&!openingThreat(g)
 }
 
 export function openingAvailable(g,guide){

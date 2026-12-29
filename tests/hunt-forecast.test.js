@@ -4256,3 +4256,77 @@ test('Thunderblaze and Burst Ram share a Smite tick in hero order and include bo
     assert.equal(cue().text,'Smite now')
   }
 })
+
+function millenniumCamp(gap=1){
+  const s=scene(),{g,u,v,step}=s
+  // Awaken the adjacent Lizard before it competes for a bolt.
+  step()
+  const a=Object.assign(g.makeHero(heroes.find(h=>h.id===537),u.team,1),v.spawn,
+    {x:v.x-gap,ranks:[1,1,1]})
+  g.heroes.push(a)
+  g.units.push(a)
+  Object.assign(v,v.spawn,{hp:1750,aggro:null,moving:false})
+  u.x=v.x-4
+  assert.ok(g.cast(a,2,{x:1,y:0}))
+  const hits=()=>huntContacts(g,u,v,g.time+2)
+  return {...s,a,hits,cast:a.thunderCast}
+}
+
+test('Millennium Echo predicts Smite through competing camps and the moving golem’s landing contact',()=>{
+  for(const [gap,ticks,opening] of [[1,[1,9,18,27,36,45],9],[4,[1,18,27,36,45],18],
+    [7,[9,27,36,45],27],[8,[9,45],45],[8.001,[],0]]){
+    const {g,v,a,step,cue,hits,cast}=millenniumCamp(gap)
+    const state=()=>[cast.fired,cast.struck.size,g.queue.length,g.seed,a.resolve,a.shield,v.hp,v.aggro,v.x]
+    const before=state(),hint=cue()
+    assert.deepEqual(hits().map(h=>[Math.round((h.at-g.time)*30),h.magic,h.conditional,h.power]),
+      ticks.map(t=>[t,true,true,t===45?cast.blast:cast.bolt]))
+    const name=opening===45?'Echo landing':'Echo bolt'
+    assert.equal(hint.text,opening?name+' → Smite · '+(opening/30).toFixed(1)+'s':'150 HP to Smite')
+    assert.deepEqual(state(),before)
+    const live=[]
+    for(let n=1;n<=45;n++){
+      const hp=v.hp
+      if(n===opening)assert.equal(cue()?.text,name+' → Smite · 0.03s')
+      step()
+      if(v.hp!==hp)live.push(n)
+      if(n===opening){
+        assert.equal(v.hp,hint.remaining)
+        assert.equal(cue()?.text,'Smite now')
+      }
+    }
+    assert.deepEqual(live,ticks)
+    assert.deepEqual(hits(),[])
+  }
+})
+
+test('Millennium Echo drops stale, rival and retired casts and cannot bank a conditional Smite kill',()=>{
+  const {g,v,a,cue,hits,step}=millenniumCamp()
+  for(const [key,value] of [['life',a.life+1],['team',1],['retired',true],['hp',0]]){
+    const old=a[key]
+    a[key]=value
+    assert.deepEqual(hits(),[])
+    assert.equal(cue().text,'150 HP to Smite')
+    a[key]=old
+  }
+  v.hp=60
+  assert.equal(cue().text,'Echo bolt KO · 0.03s')
+  v.aggro=a
+  assert.ok(!campFinishes(g,a,v))
+  step()
+  assert.equal(v.hp,0)
+})
+
+test('Millennium Echo removes a defeated neighboring camp from later bolt choices without spending its live HP',()=>{
+  const {g,v,cue,hits,step}=millenniumCamp(8)
+  const lizard=g.camps.find(e=>e.buff==='lizard'&&Math.hypot(e.x-v.x,e.y-v.y)<13)
+  lizard.hp=1
+  assert.deepEqual(hits().map(h=>Math.round((h.at-g.time)*30)),[9,18,27,36,45])
+  assert.equal(cue().text,'Echo bolt → Smite · 0.6s')
+  assert.equal(lizard.hp,1)
+  step()
+  assert.equal(lizard.hp,0)
+  step(16)
+  assert.equal(cue().text,'Echo bolt → Smite · 0.03s')
+  step()
+  assert.equal(cue().text,'Smite now')
+})

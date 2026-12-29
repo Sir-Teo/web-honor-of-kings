@@ -94,6 +94,19 @@ test('camp health fits beside a team call without shifting the health bar or cro
   assert.equal(b.x,201)
 })
 
+test('an edge camp keeps only the HP that fits over its own strip',()=>{
+  for(const side of [-1,1]){
+    const bar={x:160+side*141,y:325,above:3,width:35}
+    assert.equal(campLabelX(bar,43,320,[]),undefined)
+    assert.equal(campLabelX(bar,16,320,[]),bar.x)
+    const near={...bar,x:160+side*145}
+    assert.equal(campLabelX(near,16,320,[]),160+side*144)
+    assert.equal(campLabelX({...bar,x:160+side*152},16,320,[]),undefined)
+    assert.equal(campLabelX(bar,16,320,[{left:0,right:320,top:306,bottom:322}]),undefined)
+    assert.equal(campLabelX({...bar,x:160+side*116},43,320,[]),160+side*116)
+  }
+})
+
 test('camp text clears a landing ring and hero without moving the strip or tap area',()=>{
   for(const side of [-1,1]){
     const x=160,bar={x,y:175,above:19,below:12,left:50,right:50,campHalf:50,labelX:x}

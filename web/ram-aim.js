@@ -2,7 +2,7 @@ import {ramFrames,ramHit,ramPreview} from './lian-po-release.js'
 import {tremorPower} from './lian-po.js'
 import {tickRate,impactTime} from './match-clock.js'
 import {ramDistance,ramWidth,ramDepth} from './lian-po-timing.js'
-import {brandPoint,projectilePoint} from './kaizer.js'
+import {projectilePoint} from './kaizer.js'
 import {dist} from './kits.js'
 import {sweepGuide} from './sweep-aim.js'
 
@@ -37,5 +37,5 @@ export function ramGuide(g,hidden){
   const frames=ramFrames(g,ticks,plan)
   if(!frames?.length)return
   const reach=ramDistance+Math.hypot(ramWidth,ramDepth)
-  return sweepGuide(g,hidden,{plan,frames,dash,origin:dash.wave.p,reach,hitAt:ramHit,preceding,dashPoint:brandPoint})
+  return sweepGuide(g,hidden,{plan,frames,dash,origin:dash.wave.p,reach,hitAt:ramHit,preceding})
 }

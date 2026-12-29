@@ -1,4 +1,4 @@
-import {halberdPoint} from './lu-bu.js'
+import {brandPoint,preDashPoint,projectilePoint} from './kaizer.js'
 import {tickRate} from './match-clock.js'
 import {clearLine} from './nav.js'
 import {crossesRing} from './ground-route.js'
@@ -7,6 +7,15 @@ import {dist} from './kits.js'
 import {coversStrike} from './strike-shapes.js'
 import {projectileStride,strideSamples,maxStrideSpeed,walkPending} from './stride.js'
 import {sweepWindows,facing,margin} from './aim-windows.js'
+
+// Strike moves before Tempest, except for its stationary tail. Both
+// Cloudchaser strips run after movement. Ram and Thunderblaze scan in
+// hero order. Use the same clock for a tap angle and a dragged guide.
+export function sweepTargetPoint(g,u,v,at,area){
+  if(u.hero.id===153)return area.queued?projectilePoint(g,v,at):preDashPoint(g,v,at)
+  if(u.hero.id===538)return projectilePoint(g,v,at)
+  return brandPoint(g,u,v,at)
+}
 
 // Score the first actual contact. A blocked pass spends this dash's
 // chance to hit that hero, even if protection expires a tick later.
@@ -49,15 +58,15 @@ function safeTurn(origin,before,after,ranges,corner){
 // A physical dash can still launch or slow a damage-immune hero.
 const physicalGuard=e=>Math.max(e.shroud||0,Math.min(e.immune||0,e.indomitable||0))
 
-export function assistSweep(g,u,target,direct,{lead,group,origin,wait,steps,corner,limit,distance,reach,scans,dashPoint,guardUntil=physicalGuard}){
+export function assistSweep(g,u,target,direct,{lead,group,origin,wait,steps,corner,limit,distance,reach,scans,guardUntil=physicalGuard}){
   if(!target?.hero||!lead&&!group||!direct.x&&!direct.y)return
   const ticks=steps.at(-1).n
   const samples=wait?steps.map(s=>({n:s.n+wait})):steps
   const paths=[]
   for(const e of group?g.heroes:[target]){
     if(!e.hp||e.retired||e.returning||e.team===u.team||g.concealed(e,u.team))continue
-    if(e.halberd||e.tempestDash&&lead&&dashPoint){
-      const points=samples.map(s=>e.halberd?halberdPoint(e,g.time+s.n/tickRate):dashPoint(g,u,e,g.time+s.n/tickRate))
+    if(e.halberd||e.tempestDash&&lead){
+      const points=samples.map((s,i)=>sweepTargetPoint(g,u,e,g.time+s.n/tickRate,steps[i]))
       if(points.some(p=>p&&dist(p,origin)<=reach+1e-8))paths.push({e,points,guard:guardUntil(e)})
       continue
     }
@@ -73,7 +82,7 @@ export function assistSweep(g,u,target,direct,{lead,group,origin,wait,steps,corn
   // A fully blocked dash can lose the last trail sample. Never compare
   // two different scan timelines or steer away from an in-place cast.
   if(before.length!==steps.length)return
-  const retain=!target.halberd&&!(target.tempestDash&&dashPoint)&&primary.points&&catches(before,primary)
+  const retain=!target.halberd&&!target.tempestDash&&primary.points&&catches(before,primary)
   function score(frames){
     if(frames.length!==steps.length||!catches(frames,primary,primary.points)||retain&&!catches(frames,primary))return 0
     let count=1

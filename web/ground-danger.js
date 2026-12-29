@@ -17,10 +17,11 @@ import {visibleField,fieldContact,cudgelLabel,groundPulse} from './pulse-fields.
 import {dangerGap,dangerSources} from './river-attacks.js'
 import {manaShieldReady} from './magic-items.js'
 import {cudgelForecast} from './skill-threats.js'
+import {dreadPath} from './piercing-danger.js'
 import {incomingHits,projectIncoming} from './team-aid.js'
 import {speedToward} from './movement.js'
 import {delayedBlast,insideBlast,crossesSector,rearExit,contactRadius,walkLocked,walkStep,steering,steeringPath} from './ground-steering.js'
-import {defenseMotion,homingMotion} from './homing-arrival.js'
+import {homingMotion} from './homing-arrival.js'
 import {dreadProtected} from './volley-danger.js'
 import {advanceTime,impactTime,tickRate,impactCountdown} from './match-clock.js'
 
@@ -201,7 +202,8 @@ function fearProtected(g,u,zone,at,path){
 }
 
 function exposedToFear(g,u,zone,at,path){
-  return !(u.recall&&u.recall<at-1e-8)&&insideWarning(zone,path?path(at):u)&&!fearProtected(g,u,zone,at,path)
+  const p=path?path(at):u
+  return p&&(path||!u.recall||u.recall>=at-1e-8)&&insideWarning(zone,p)&&!fearProtected(g,u,zone,at,path)
 }
 
 export function groundWarning(g,flashing=false){
@@ -227,12 +229,13 @@ export function groundWarning(g,flashing=false){
     const dash=u.tempestDash&&!flashing&&(delayedBlast(w)||w.kind==='breeze'||w.kind==='judgment'||w.kind==='timeLapse'&&imminent(g,u,w))
     if(dash)walk??=homingMotion(g,u)
     const path=catching?at=>halberdLandingPoint(u,at)??u:
-      walking||dash?walk:w.kind==='dread'&&!flashing&&defenseMotion(g,u)
+      walking||dash?walk:w.kind==='dread'&&!flashing&&dreadPath(g,u,impactTime(g.time,w.at-g.time))
     if(!inside&&!preview&&!path)continue
     const at=inside||path?groundContact(g,u,w,u,path||undefined):undefined
     // A brief crossing is harmless if the next step takes the hero
     // back out before contact. Never sample a hidden warning.
-    if(path&&recall&&recall<at-1e-8)continue
+    const returned=path&&w.kind==='dread'?at!=null&&!path(at):recall&&recall<at-1e-8
+    if(path&&returned)continue
     const protectedFear=w.kind==='dread'&&at!=null&&fearProtected(g,u,w,at,path)
     const route=path&&at!=null&&!protectedFear?path(at):undefined
     if(!inside&&route&&insideBlast(w,route)&&(!entry||at<entry.at))
@@ -242,7 +245,7 @@ export function groundWarning(g,flashing=false){
       if(!leaving||at<leaving.at)leaving={zone:w,at,name:names[w.kind],route}
       continue
     }
-    if(inside&&at!=null&&!protectedFear&&(!first||at<first.at)&&!(recall&&recall<at-1e-8)){
+    if(inside&&at!=null&&!protectedFear&&(!first||at<first.at)&&!returned){
       first={zone:w,at,name:w.tremor?tremorName(u,w,at):names[w.kind]||'Impact'}
       if(route)first.route=route
     }else if(preview){
@@ -349,7 +352,7 @@ export function spellLanding(g,point){
       if((guidedBlast(zone)||zone.magma||zone.tremor)&&recall&&recall<at-1e-8)continue
       if(zone.tremor&&tremorProtected(g,u,zone,at))continue
       const origin=ride&&guidedBlast(zone)?ride(at):u
-      if(zone.kind==='dread'?exposedToFear(g,u,zone,at,defenseMotion(g,u)):insideWarning(zone,origin))escape=entry
+      if(zone.kind==='dread'?exposedToFear(g,u,zone,at,dreadPath(g,u,at)):insideWarning(zone,origin))escape=entry
     }
   }
   if(!hit&&escape&&flashTooLate(u,escape))

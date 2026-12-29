@@ -4,6 +4,7 @@ import {dashDuration,dashTravel,thunderPoint,echoRise,echoRadius} from './devara
 import {judgmentPlan,tapJudgment} from './judgment-aim.js'
 import {lineRelease} from './line-release.js'
 import {previewWait} from './skill-buffer.js'
+import {brandPoint} from './kaizer.js'
 import {thunderOrigin,thunderStop} from './dash.js'
 import {judgmentStep,judgmentRelease,judgmentRadius,judgmentRecovery} from './judgment.js'
 export {judgmentSpeed,judgmentDelay,judgmentStep,judgmentRadius} from './judgment.js'
@@ -278,7 +279,7 @@ export function castDevara(g,u,i,{start,v,shift,hit,shield,color}){
   cast.fired=0
   cast.bolt=boltPower(rank,magic)
   cast.blast=landingPower(rank,magic)
-  for(let j=0;j<boltCount;j++)g.later(u,boltDelay(j),()=>{
+  const bolt=()=>{
     cast.fired++
     const foe=nextBolt(g,u,cast.struck)
     if(!foe)return
@@ -291,8 +292,10 @@ export function castDevara(g,u,i,{start,v,shift,hit,shield,color}){
       u.shield+=boltShield(rank,u)
       u.shieldUntil=Math.max(until,advanceTime(g.time,2))
     }
-  })
-  g.later(u,echoRise,()=>{
+  }
+  bolt.echoBolt=cast
+  for(let j=0;j<boltCount;j++)g.later(u,boltDelay(j),bolt)
+  const land=()=>{
     cast.struck.clear()
     const point=echoLanding(u)
     if(point!==u)Object.assign(u,point)
@@ -300,7 +303,9 @@ export function castDevara(g,u,i,{start,v,shift,hit,shield,color}){
     u.shotReady=recovery
     g.effect('thunder',u,u,color,.45,echoRadius).echo=true
     for(const e of g.enemies(u,echoRadius))if(unit(e))hit(e,1,0,0,false,cast.blast)
-  })
+  }
+  land.echoBlast=cast
+  g.later(u,echoRise,land)
 }
 
 // Thunderblaze sweeps from the previous foot position through the next.
@@ -327,7 +332,7 @@ export function thunderContact(g,u,v,points){
   const track=!points&&g.settings.leadAim&&projectileStride(g,u,v)
   const path=points||(track&&[null,...strideSamples(v,track,frames)])
   for(const {at,n,point,lo,hi,width} of frames){
-    const target=v.halberd?halberdPoint(v,at):path?.[n]??v
+    const target=v.tempestDash||v.halberd?brandPoint(g,u,v,at):path?.[n]??v
     if(target&&!(v.untargetableUntil>at)&&inSweep(target,d.start,d.dir,lo,hi,width))
       return {at,u,power:d.power,spell:true,magic:true,attackPoint:point}
   }

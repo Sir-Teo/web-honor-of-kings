@@ -2,9 +2,9 @@ import {skillDelay} from './skill-buffer.js'
 import {shape} from './aim.js'
 import {gaoOrigin,queuedHeading} from './dash.js'
 import {strikeCast,strikeRoute,shadowDamage} from './gao.js'
-import {tapStrike} from './gao-assist.js'
-import {strikeFrames} from './gao-motion.js'
+import {tapStrike,strikeScans,strikeStop} from './gao-assist.js'
 import {advanceTime,tickRate} from './match-clock.js'
+import {sweepTargetPoint} from './sweep-assist.js'
 import {sweepGuide} from './sweep-aim.js'
 import {coversStrike} from './strike-shapes.js'
 import {slingMark,slingExpiry} from './contact-control.js'
@@ -14,7 +14,7 @@ function available({player:u,input:i,botPlayer,replay,winner}){
   return u.hero.id===153&&u.hp&&!u.retired&&!u.teleport&&!botPlayer&&!replay&&winner==null&&!i.cancel&&!i.castError
 }
 
-export function strikePlan(g){
+export function strikePlan(g,hidden){
   if(!available(g))return
   const {player:u,input:i,time:t}=g
   const spec=shape(u.hero,2)
@@ -36,7 +36,8 @@ export function strikePlan(g){
     path=strikeRoute(origin,dir)
   }
   const dash=strikeCast(u,path,at,shadowDamage(u.ranks[2]-1,u.bonus?.attack||0,2))
-  return {origin:path.origin,to:path.end,dash,target,wait,path,spec}
+  const stop=strikeStop(g,dash,hidden)
+  return {origin:path.origin,to:stop?.to??path.end,dash,target,wait,path,spec,stop}
 }
 
 // Sling detonates before the moving box on a shared tick. The label
@@ -64,12 +65,14 @@ function liveStrike(g,u){
 export function strikeBefore(g,point){
   const u=g.player,dash=liveStrike(g,u)
   if(!dash||dash.life!==u.life)return
-  const areas=strikeFrames(g.time,dash,!u.strike)
+  const stop=u.strike&&strikeStop(g,dash)
+  const areas=strikeScans(g.time,dash,!u.strike)
   return (v,at)=>{
     if(dash.seen.has(v))return
     for(const area of areas){
-      if(area.at>=at)break
-      const hit=hitAt(u,v,{area},point?point(v,area.at):v,dash)
+      if(area.at>=at||stop&&area.at>stop.at)break
+      const p=v.tempestDash?sweepTargetPoint(g,u,v,area.at,area):point?point(v,area.at):v
+      const hit=hitAt(u,v,{area},p,dash)
       if(hit)return hit
     }
   }
@@ -78,18 +81,31 @@ export function strikeBefore(g,point){
 export function gaoGuide(g,hidden){
   if(!available(g))return
   const {player:u,input:i,time:t}=g
-  const plan=strikePlan(g)
+  const plan=strikePlan(g,hidden)
   if(!plan&&(i.preview||i.aiming||i.bufferedSkill))return
   const tail=!plan&&!u.strike
   const dash=plan?.dash??liveStrike(g,u)
   if(!dash||dash.life!==u.life)return
+  const stop=plan?plan.stop:!tail&&strikeStop(g,dash,hidden)
   const frames=[]
-  for(const area of strikeFrames(t,dash,tail,plan?.wait)){
-    frames[area.n]={area,n:area.n,p:area.point,at:area.at}
+  for(const area of strikeScans(t,dash,tail,plan?.wait)){
+    if(stop&&area.at>stop.at)break
+    if(!frames.length)frames.length=area.n
+    frames.push({area,n:area.n,p:area.point,at:area.at})
   }
-  if(!frames.length)return
+  const warning=stop&&stop.target.hero.name+' interrupts Strike'
+  if(!frames.length){
+    if(stop)return {hint:warning,description:warning,contacts:new Map(),trails:[],interrupted:stop}
+    return
+  }
   const reach=Math.hypot(dist(dash.origin,dash.end)+dash.front,dash.width)
   const view=sweepGuide(g,hidden,{plan,frames,dash,origin:dash.origin,reach,hitAt,preceding})
+  if(stop){
+    if(!view)return {hint:warning,description:warning,contacts:new Map(),trails:[],interrupted:stop}
+    view.hint=view.contacts.size?view.hint+' · Strike stops':warning
+    view.description=warning+' · '+view.description
+    view.interrupted=stop
+  }
   if(plan?.target?.hero&&g.settings.groupAim){
     for(const [v,hit] of view.contacts)if(v.hero){
       hit.primary=v===plan.target

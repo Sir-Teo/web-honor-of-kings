@@ -248,12 +248,12 @@ export function fitBossBar(b,baseY,w,h,controls,strip){
   if(left<=right&&Math.abs(x-b.x)<=b.width*.4)b.x=x
 }
 
-// A team message can cover one end of a camp name. Keep the HP label
+// A screen edge or team message can cut off a camp name. Keep HP
 // over its own bar, even when only the number fits beside the message.
 export function campLabelX(b,half,w,controls){
   const bottom=b.y-b.above,top=bottom-16
   let left=Math.max(half,b.x-b.width/2+half),right=Math.min(w-half,b.x+b.width/2-half)
-  let blocked=false
+  let blocked=b.x-half<0||b.x+half>w
   for(const box of controls){
     if(box.top>=bottom||box.bottom<=top)continue
     if(box.right>b.x-half&&box.left<b.x+half)blocked=true

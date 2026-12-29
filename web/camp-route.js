@@ -49,6 +49,13 @@ export function campWalkPlan(g,c,previous){
   return {...plan,seconds,timing,live,risk:!plan.stops[0].avoid}
 }
 
+// Keep opening prompts quiet during a visible encounter, even before
+// the first hit. An opponent in fog must never change the guide.
+export function openingThreat(g){
+  const p=g.player
+  return g.heroes.some(h=>h.team!==p.team&&h.hp&&!h.retired&&Math.hypot(h.x-p.x,h.y-p.y)<12&&!g.concealed(h,p.team))
+}
+
 // Follow public camp sites, never the bot's list of living monsters.
 // The same trail must lead into fog after an unwitnessed enemy clear.
 export function nextCamp(g){
@@ -56,7 +63,7 @@ export function nextCamp(g){
   if(!clear||g.practice||g.replay||g.botPlayer||g.winner!=null||g.settings.lastHitHints===false||
     t>=120||t>=clear.at+9||p.life!==clear.life||p.level>=4||
     p.hp<=p.max*.35||input.order||input.lock||input.movePreview||input.camera||input.aiming)return
-  if(g.heroes.some(h=>h.team!==p.team&&h.hp&&Math.hypot(h.x-p.x,h.y-p.y)<12&&!g.concealed(h,p.team)))return
+  if(openingThreat(g))return
   const index=openingRoute.indexOf(clear.buff)
   if(index<0)return
   for(let i=index+1;i<openingRoute.length;i++){

@@ -1,9 +1,10 @@
 import {brandPoint,projectilePoint,preDashPoint} from './kaizer.js'
 import {restedBonus} from './movement.js'
 import {combatRunner} from './ground-steering.js'
-import {defenseMotion} from './homing-arrival.js'
+import {pulseRoute} from './river-motion.js'
+import {combatSpeed,defenseMotion} from './homing-arrival.js'
 import {inSight} from './vision.js'
-import {reacted,dodgeClearance} from './difficulty.js'
+import {manualHero,reacted,dodgeClearance} from './difficulty.js'
 import {featherOrigin,featherSpeed,featherCovers,featherBack,featherDepth} from './garuda.js'
 import {arrowFlights,arrowArrival,blockedArrows} from './volley-danger.js'
 import {strafeFlights,strafeAt,sweepMotion} from './strafe-danger.js'
@@ -232,6 +233,26 @@ export function arrowThreats(g,u,walk,hidden,steering){
   const arrivals=new Map()
   for(const {f,at} of hits)arrivals.set(f.p,at)
   return arrivals
+}
+
+// Burst checks its ring after the dash and before this tick's walk
+// and arrow flight. An earlier arrow can ground Nimbus or slow Sprint.
+export function dreadPath(g,u,at){
+  const slow=g.feathers.length&&combatSpeed(u,g.time)
+  if(!(slow||u.tempestDash||u.lightningDash||u.chargeDash||u.staffDash||u.nimbus||u.halberd||u.recall))
+    return defenseMotion(g,u)
+  const path=pulseRoute(g,u)
+  const ride=u.nimbus&&!(u===manualHero(g)&&(g.input.move.x||g.input.move.y||g.input.attack))
+  if(!path.fixed&&g.feathers.length&&(ride||slow)){
+    const hidden={has:e=>g.concealed(e,u.team)}
+    const flights=garudaFlights(g,u,u,undefined,hidden,ride)
+    const first=exposed(u,contacts(g,u,flights,ride?{ride}:{walk:path.targetAt}))[0]
+    if(first?.at<at){
+      path.targetAt(first.at)
+      path.contact(first.at)
+    }
+  }
+  return path.returned(at)?()=>undefined:path.targetAt
 }
 
 // Use the same intercept and expiry ticks for defensive skill prompts.

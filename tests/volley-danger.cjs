@@ -5,7 +5,7 @@ const webgl=process.env.WEBGL==='1'
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
 async function check(browser,width,height,mode){
-  const tempest=mode==='tempest',burst=!tempest&&mode!=='flash',touch=width<1000
+  const fearDash=mode==='fear-dash',tempest=mode==='tempest'||fearDash,burst=mode!=='tempest'&&mode!=='flash',touch=width<1000
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
   p.setDefaultTimeout(15000)
@@ -119,6 +119,24 @@ async function check(browser,width,height,mode){
   }
   assert.deepEqual(await step(55),[])
   assert.deepEqual(await step(1),['Volley · 0.17s'])
+  if(fearDash){
+    await step(4)
+    const dash=await skillGesture(p,p.locator('.spell.s1'),touch)
+    await dash.down()
+    await dash.move(40,-26)
+    await dash.up()
+    const entry=await step(1)
+    assert.ok(entry.includes('Fear · Entering · 0.5s'),entry.join(', '))
+    await capture('fear-entry')
+    assert.ok((await step(13)).includes('Fear · 0.03s'))
+    assert.ok(!await p.evaluate(()=>hero.dread))
+    await capture('fear-contact')
+    assert.ok(!(await step(1)).some(label=>label.startsWith('Fear · ')))
+    assert.ok(await p.evaluate(()=>hero.dread>0))
+    assert.deepEqual(errors,[])
+    console.log(width,height,'Blade Tempest enters Dread')
+    return p.close()
+  }
   if(tempest){
     // The dash delays contact by a tick while clearing the other rays.
     assert.deepEqual(await step(1),['Volley ×2 · 0.13s'])
@@ -219,7 +237,7 @@ async function check(browser,width,height,mode){
 ;(async()=>{
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
-    const screens=webgl?[[844,390,'fear'],[844,390,'burst'],[844,390,'flash']]:[[740,320,'tempest'],[390,844,'fear'],[390,844,'flash'],[320,568,'burst'],[740,320,'late'],[1280,720,'flash']]
+    const screens=webgl?[[844,390,'fear'],[844,390,'burst'],[844,390,'flash']]:[[740,320,'tempest'],[740,320,'fear-dash'],[390,844,'fear'],[390,844,'flash'],[320,568,'burst'],[740,320,'late'],[1280,720,'flash']]
     for(const args of screens)await check(browser,...args)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
