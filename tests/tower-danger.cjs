@@ -65,6 +65,23 @@ async function betweenTicks(browser,hammer=false){
     await page.evaluate(()=>advance(1))
     assert.ok(await page.evaluate(hp=>game.player.hp<hp&&!game.shots.some(s=>s.v===game.player),hp))
     console.log('Storm and Stress delays the incoming bolt and breaks the next tower lock')
+    // Re-enter on the next cooldown with the passive shield spent.
+    // The first turn beats this bolt. The second is one tick too late.
+    await page.evaluate(()=>{
+      Object.assign(game.player,{x:48,y:50,hp:450})
+      game.defend(game.defenses.find(d=>d.team&&d.tier===3&&d.lane===1))
+    })
+    await page.waitForFunction(()=>labels.includes('Lethal'))
+    await snap('lethal')
+    await page.tap('.spell.s2')
+    await page.waitForFunction(()=>game.player.hurricane&&labels.includes('−432 HP')&&!labels.includes('Lethal'))
+    assert.equal(await page.evaluate(()=>game.time),61)
+    await snap('spin')
+    await page.evaluate(()=>advance(22))
+    assert.deepEqual(await page.evaluate(()=>[game.player.hp,game.player.shield]),[450,80])
+    await page.evaluate(()=>advance(1))
+    assert.equal(await page.evaluate(()=>game.player.hp),18)
+    console.log('A Hurricane Hammer turn changes the lethal forecast before the shield appears')
     return page.close()
   }
   await down()

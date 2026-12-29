@@ -16,6 +16,8 @@ import {crimsonHit} from '../web/crimson.js'
 import {secureObjective} from '../web/bot-common.js'
 import {opening} from '../web/river-clock.js'
 import {interruptBarrage} from '../web/luban.js'
+import {lastHitHint} from '../web/lane-impact.js'
+import {laneSpellContacts} from '../web/lane-spells.js'
 
 function scene(id=167,gear=1511,buff='azure'){
   const g=new Match(heroes.find(h=>h.id===id)),u=g.player
@@ -5346,5 +5348,69 @@ test('Smite uses one health history when a released Time Bomb and a Volley or ba
       assert.equal(!e.hp,burst)
       assert.equal(v.hp,burst?1190:1650)
     }
+  }
+})
+
+// The golem and soldier stand just outside all three piercing paths,
+// but both are in range of the hero's blast. A tie lands Sling and
+// Soul Impact before the throw and Oak Bolt after it.
+test('Last Hit and Smite agree on a flying Time Bomb intercepted by a wounded hero',()=>{
+  for(const [id,hp,age,bombAge,ticks,kind] of [
+    [153,290,8,12,5,'timeShot'],[153,290,8,14,3,'timeShot'],[153,290,8,16,3,'sling'],
+    [109,710,17,14,3,'timeShot'],[109,710,15,14,3,'timeShot'],[109,710,14,15,4,'daji'],
+    [174,820,24,14,3,'timeShot'],[174,820,22,14,3,'oak'],[174,820,20,14,5,'oak']
+  ])for(const save of ['none','shield','shroud','curtain']){
+    const {g,u,v,step,cue}=scene(169)
+    u.x=v.x+4
+    Object.assign(v,{hp:1650,moving:false,aggro:null})
+    const m=Object.assign(g.add(1,'minion',{x:v.x-.5,y:v.y+1.1},5000,1,1),{
+      hp:36,lane:u.lane,speed:0,reward:{gold:42,xp:65}
+    })
+    function caster(id,team,x,y){
+      const h=Object.assign(g.makeHero(heroes.find(a=>a.id===id),team,1),{
+        x,y,ranks:[1,1,1],revealed:300,nextShop:300
+      })
+      g.heroes.push(h)
+      g.units.push(h)
+      return h
+    }
+    const a=caster(id,u.team,v.x-3,v.y+6)
+    const e=caster(167,1,v.x-3,v.y)
+    const sun=caster(118,u.team,e.x-7,e.y)
+    for(let n=Math.max(age,bombAge);n>0;n--){
+      if(n===age)assert.ok(g.cast(a,id===153?1:0,{x:0,y:-1}))
+      if(n===bombAge)assert.ok(g.cast(sun,0,{x:1,y:0}))
+      step()
+    }
+    e.hp=hp
+    if(save==='shield')Object.assign(e,{shield:300,shieldUntil:300})
+    if(save==='shroud')e.shroud=300
+    if(save==='curtain')e.weapons=new Set([1127])
+    assert.ok(!e.bomb&&!g.timeShots[0].drawing)
+    const snapshot=()=>[e.hp,e.shield,e.shroud,e.curtainReady,g.timeShots[0].left,g.seed]
+    const before=snapshot(),burst=save==='none',at=advanceTime(g.time,ticks/30)
+    const hits=laneSpellContacts(g,u.team,ticks).get(m)??[]
+    assert.deepEqual(hits.map(h=>[h.kind,h.tick,h.a===sun]),burst?[[kind,ticks,true]]:[])
+    assert.equal(lastHitHint(g,m),!burst)
+    const marks=huntContacts(g,u,v,at).filter(h=>h.name==='Bomb burst')
+    assert.equal(marks.length,Number(burst))
+    if(burst){
+      assert.ok(marks[0].conditional)
+      const hint=cue()
+      assert.equal(hint.at,at)
+      assert.equal(hint.reason,'Bomb burst → Smite')
+      assert.equal(hint.remaining,1190)
+      const visible=g.concealed.bind(g)
+      g.concealed=(unit,t)=>unit===e||visible(unit,t)
+      assert.ok(!huntContacts(g,u,v,at).some(h=>h.name==='Bomb burst'))
+      assert.equal(lastHitHint(g,m),true)
+      g.concealed=visible
+    }
+    assert.deepEqual(snapshot(),before)
+    step(ticks-1)
+    assert.deepEqual([v.hp,m.hp],[1650,36])
+    step()
+    assert.equal(!e.hp,burst)
+    assert.deepEqual([v.hp,m.hp],burst?[1190,0]:[1650,36])
   }
 })

@@ -263,7 +263,7 @@ export function portalPicker(g,picker,mini,canStart,onStart,channelHint,bindComm
     // Use the same visible hits as the landing prediction. A stale
     // estimate during a movement lock or portal closure is misleading.
     const current=Math.ceil(v.hp),max=Math.ceil(v.max)
-    const showLoss=moving&&!instruction&&!plan.closes&&Math.ceil(plan.hp)<current
+    const showLoss=!instruction&&!plan.closes&&Math.ceil(plan.hp)<current
     const remaining=showLoss?plan.hp:v.hp
     const health=current+' / '+max+' HP'
     const description=showLoss?health+' now, '+Math.ceil(remaining)+' HP expected at arrival':health

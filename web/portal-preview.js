@@ -1,8 +1,10 @@
 import {dist} from './kits.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {channelDuration,teleportDuration,teleportLanding} from './portal.js'
-import {marchPreview} from './march-preview.js'
-import {coverBolt,marchUnderFire} from './structures.js'
+import {shotDamage} from './lane-projectiles.js'
+import {adjustedDamage} from './strikes.js'
+import {marchPreview,followShot} from './march-preview.js'
+import {coverBolt,coverHit,marchUnderFire,protectedAtImpact,decayPlate,earnPlate,siegeDamage} from './structures.js'
 import {inSight} from './vision.js'
 import {open} from './nav.js'
 import {enemyRanges} from './tower-route.js'
@@ -12,11 +14,11 @@ const position=({x,y})=>({x,y})
 
 // During the draw the weapon must still be visible. Once a missile
 // leaves the weapon it can cross into sight without its shooter.
-function visibleAttack(g,v,s){
+function visibleAttack(g,v,s,viewer=v.team){
   if(s.v!==v||s.done||s.life!==v.life||s.u.team===v.team||s.u.retired)return false
-  if(s.u.hero)return coverBolt(s,g)
+  if(s.u.hero)return !s.launch&&s.handX!=null&&inSight(g,s,viewer,v)
   if(s.u.kind!=='minion'&&!coverBolt(s))return false
-  return s.u.windup===s?!g.concealed(s.u,v.team):inSight(g,s,v.team)
+  return s.u.windup===s?!g.concealed(s.u,viewer):inSight(g,s,viewer)
 }
 
 function march(g,v,ticks,path,spell){
@@ -36,10 +38,66 @@ function march(g,v,ticks,path,spell){
   return {target:position(unit),hp:unit.hp}
 }
 
+// A shared portal needs its tower standing through the last shot pass.
+// Freeze visible cover and diver positions, and advance only attacks
+// already in progress. Never spend a live plate or release a real draw.
+function tower(g,v,ticks){
+  const result={target:position(v),hp:v.hp}
+  if(!v.hp||!g.shots.length||g.settings.shotWarnings===false||g.practice?.guard.has(v)||g.locked(v))return result
+  const shots=new Set(g.shots.filter(s=>visibleAttack(g,v,s)))
+  if(!shots.size)return result
+  const body=Object.create(v),cover=new Map(),pending=new Map(),hits=[],spent=new Set()
+  for(const m of g.units)if(m.kind==='minion'&&m.team!==v.team&&m.hp&&!g.concealed(m,v.team))
+    cover.set(m,Object.create(m))
+  for(const s of g.shots){
+    if(shots.has(s))pending.set(s,followShot(s,body,cover.get(s.u)))
+    else if(cover.has(s.v)&&s.u.team===v.team&&visibleAttack(g,s.v,s,v.team))
+      pending.set(s,followShot(s,cover.get(s.v)))
+  }
+  const scene={paths:g.paths,units:[...cover.values()],heroes:g.heroes.filter(h=>h.hp&&!g.concealed(h,v.team))}
+  for(let n=1;n<=ticks&&shots.size;n++){
+    const at=advanceTime(g.time,n*dt)
+    scene.time=at
+    // All weapons release before any damage. A slain archer can still
+    // land a missile, but the tower can regain protection in flight.
+    hits.length=0
+    for(const [s,follow] of pending){
+      const action=follow(at)
+      if(!action)continue
+      pending.delete(s)
+      shots.delete(s)
+      if(action==='hit')hits.push(s)
+    }
+    for(const s of hits){
+      if(s.v!==v){
+        const m=cover.get(s.v)
+        if(m.hp)m.hp=Math.max(0,m.hp-coverHit(g,s,m,at,spent,v.team))
+        continue
+      }
+      if(protectedAtImpact(g,v,at))continue
+      // Jungle protection, Shadow Path and the tower penalty must
+      // never reveal the position of an archer outside team vision.
+      const u=g.concealed(s.u,v.team)?Object.assign(Object.create(s.u),position(s)):s.u
+      shotDamage(g,s,n,(_,power,{magic,tempest})=>{
+        if(!body.hp||!magic&&v.immune>at)return
+        const damage=siegeDamage(scene,u,body,adjustedDamage(scene,u,body,power,body.hp,tempest))
+        const blocked=Math.min(body.shield,damage)
+        body.shield-=blocked
+        body.hp=Math.max(0,body.hp-(damage-blocked))
+        earnPlate(body,at)
+      })
+      if(!body.hp)return {target:result.target,hp:0,lostAt:at,lostKind:'Tower'}
+    }
+    decayPlate(body,at)
+  }
+  return {target:result.target,hp:body.hp}
+}
+
 export function portalForecast(g,v,spell,remaining=spell?teleportDuration:channelDuration,caster=g.player){
   const ticks=Math.max(0,Math.ceil(remaining*tickRate-1e-8))
   const path=[position(v)]
-  const {target,lostAt,hp}=v.kind==='minion'?march(g,v,ticks,path,spell):{target:path[0]}
+  const {target,lostAt,hp,lostKind}=v.kind==='minion'?march(g,v,ticks,path,spell):
+    !spell&&v.kind==='tower'?tower(g,v,ticks):{target:path[0],hp:v.hp}
   const point=lostAt?null:spell?teleportLanding(caster,target):open(target.x,target.y)?target:null
   const closes=!spell&&(lostAt??advanceTime(g.time,ticks*dt))>=Math.min(g.sprite.deadUntil,600)
   const defense=point&&enemyRanges(g,caster).find(d=>dist(d,point)<=d.range)
@@ -47,7 +105,7 @@ export function portalForecast(g,v,spell,remaining=spell?teleportDuration:channe
     !g.concealed(h,caster.team)).length:0
   const fog=!!point&&!inSight(g,point,caster.team)
   if(point)path.push(point)
-  return {path,point,target,defense,nearby,closes,fog,lostAt,hp}
+  return {path,point,target,defense,nearby,closes,fog,lostAt,hp,lostKind}
 }
 
 // The field and minimap share one projection per channel tick.
@@ -65,9 +123,9 @@ export function channelForecast(g){
   return cached.plan
 }
 
-export function arrivalRisk({point,nearby,defense,closes,lostAt}){
+export function arrivalRisk({point,nearby,defense,closes,lostAt,lostKind}){
   if(closes)return 'Portal closes before arrival'
-  if(lostAt)return 'Minion may fall before arrival'
+  if(lostAt)return (lostKind||'Minion')+' may fall before arrival'
   if(!point)return 'No open landing'
   const range=defense?.kind==='base'?'Crystal range':defense?.kind==='fountain'?'Enemy fountain':defense?'Tower range':''
   const risk=nearby?nearby+' visible '+(nearby===1?'enemy':'enemies'):''

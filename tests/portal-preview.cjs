@@ -73,11 +73,35 @@ async function check(browser,width,height,spell){
   await map.waitFor()
   await press('.travelNav [data-dir="1"]')
   await expect('Mid Lane','High ground tower')
-  for(let n=0;n<3;n++)await press('.travelNav [data-dir="1"]')
-  await expect('Mid Lane','Melee minion')
   const capture=async state=>{
     if(process.env.CAPTURE)await p.screenshot({path:'.work/portal-'+state+'-'+width+'.jpg'})
   }
+  // The ring stays selectable even if a cannon could destroy the
+  // tower. Teleport itself protects the same destination.
+  await p.evaluate(()=>{
+    const d=game.defenses.find(d=>!d.team&&d.lane===1&&d.tier===3)
+    window.gunner=game.add(1,'minion',{x:d.x+4,y:d.y},2000,9999,6)
+    Object.assign(gunner,{skin:'cannon1',lane:1,speed:3.5})
+    game.attack(gunner,d)
+  })
+  for(let n=0;n<2;n++)await press('.travelNav [data-dir="1"]')
+  await expect('Mid Lane','Outer tower')
+  if(spell){
+    assert.equal(await p.locator('.travelHp[data-damage]').count(),0)
+    assert.equal(await p.locator('#portalMap b[data-loss]').count(),0)
+  }else{
+    await p.waitForSelector('#portalMap b[data-loss]')
+    assert.equal(await p.innerText('.travelRisk'),'Tower may fall before arrival')
+    assert.match(await p.innerText('.travelHp'),/→ 0 HP$/)
+    assert.ok(await p.isEnabled('.travelGo'))
+    await capture('siege')
+  }
+  await p.evaluate(()=>{
+    game.shots.splice(game.shots.indexOf(gunner.windup),1)
+    game.units.splice(game.units.indexOf(gunner),1)
+  })
+  await press('.travelNav [data-dir="1"]')
+  await expect('Mid Lane','Melee minion')
   await p.waitForFunction(()=>window.pin)
   await capture('march')
   if(width===390&&!spell){

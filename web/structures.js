@@ -7,7 +7,7 @@ import {basicDeadline,basicReady,unitAttackInterval} from './attack-speed.js'
 import {matchSecond,impactTime,advanceTime,tickRate} from './match-clock.js'
 import {marchPreview,followShot} from './march-preview.js'
 import {vanguardSpeed} from './waves.js'
-import {flightSpeed} from './shadow.js'
+import {flightSpeed,onPath} from './shadow.js'
 import {chill} from './zhaojun.js'
 import {dryadHit} from './traits.js'
 import {shotDamage,releasedWeapon} from './lane-projectiles.js'
@@ -81,6 +81,35 @@ export function towerPenalty(g,u,target,point=u){
 
 export function plateThresholds(d,t){
   return d.hp&&d.tier===3&&matchSecond(t)<plateWindow?Math.max(0,3-d.plates):0
+}
+
+// Shots resolve in order before the defense pass decays a plate.
+// Use the same transitions on a private tower for travel previews.
+export function decayPlate(d,t){
+  if(!d.shield)return false
+  const ticks=1+matchSecond(t-d.decayAt)
+  if(!(ticks>0))return false
+  d.shield=Math.max(0,d.shield-ticks*d.max*.05)
+  d.decayAt+=ticks
+  return !d.shield
+}
+
+export function earnPlate(d,t){
+  if(d.tier!==3||matchSecond(t)>=plateWindow||!d.hp)return false
+  const plates=Math.floor(4*(d.max-d.hp)/d.max)
+  if(plates<=d.plates)return false
+  d.shield=(plates-d.plates)*d.max*.25
+  d.shieldAt=t
+  d.decayAt=t+1
+  d.plates=plates
+  return true
+}
+
+export function siegeDamage(g,u,d,damage){
+  if(onPath(g,u))damage*=1.1
+  if(!covered(g,d))damage*=unsupportedDamage
+  if(d.kind==='tower')damage*=1-towerPenalty(g,u,d)
+  return damage
 }
 
 export function guarded(g,d){
@@ -180,7 +209,7 @@ export const towerHitScale=v=>v.siege?(v.vanguard?.5:.65):1
 // defense. Count committed bolts through the requested tick, even if
 // the shooter has since changed focus or fallen.
 export function coverDamage(g,d,m,at,power,body=m){
-  if(m.immune>at||blockedCover(g,m,at))return 0
+  if(m.immune>at||protectedAtImpact(g,m,at))return 0
   // Shadow Path protection uses the projected position. Teleport above
   // still points to the live soldier.
   if(d.kind==='minion')return minionSpellDamage(g,d,body,power,at,false)
@@ -188,10 +217,10 @@ export function coverDamage(g,d,m,at,power,body=m){
   return d.kind==='tower'?amount*towerHitScale(m):amount
 }
 
-function blockedCover(g,m,at){
+export function protectedAtImpact(g,m,at){
   if(m.invulnerable>at||!targetable(m,at)||g.practice?.guard?.has(m))return true
   // Bolts land before Teleport releases its guard on the final tick.
-  // Overlapping channels protect this minion until the last one ends.
+  // Overlapping channels protect the destination until the last one ends.
   return m.teleportGuards&&g.heroes.some(h=>h.teleport?.v===m&&h.teleport.end>=at)
 }
 
@@ -202,23 +231,27 @@ export function coverBolt(s,g){
   // A lane weapon can still be interrupted during the draw. After
   // release the projectile itself must be visible, even if the archer died.
   if(!g||d.retired||s.launch||d.windup===s)return false
-  if(d.kind!=='minion'&&!(d.hero&&s.handX!=null&&!s.thunder))return false
+  if(d.kind!=='minion'&&!(d.hero&&s.handX!=null))return false
   return inSight(g,s,m.team,m)
 }
 
 // Resolve the shafts in one released attack against successive HP
 // thresholds. The local set keeps shared icicle rolls single-use.
-function coverHit(g,s,body,at,spent){
+export function coverHit(g,s,body,at,spent,viewer=s.v.team){
   const {u,v}=s
   if(!u.hero)return coverDamage(g,u,v,at,s.damage,body)
-  if(blockedCover(g,v,at))return 0
+  if(protectedAtImpact(g,v,at))return 0
   let damage=0
+  const point=g.concealed(u,viewer)?s:u
   function apply(power,magic,secondary,tempest){
     if(body.hp<=damage||!magic&&body.immune>at)return false
-    const amount=adjustedDamage({time:at,paths:g.paths},u,body,power,body.hp-damage,tempest)
+    const amount=adjustedDamage({time:at,paths:g.paths},u,body,power,body.hp-damage,tempest,point)
     damage+=(amount+frozenBonus(u,body,at))*defenseMultiplier(u,body,at,magic,secondary)
     return true
   }
+  // The enhanced lightning bolt lands its magic component before
+  // the physical hit. Both are secondary and share the same target.
+  if(s.thunder&&s.enhanced)apply(s.bonus,true,true)
   shotDamage(g,s,Math.round((at-g.time)*tickRate),(_,power,{magic,secondary,tempest,roll})=>{
     if(apply(power,magic,secondary,tempest)&&roll&&damage<body.hp)
       releasedWeapon(u,v,at,roll,spent,(extra,magic,stacks)=>apply(extra,magic,true,stacks))

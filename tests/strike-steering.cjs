@@ -22,7 +22,7 @@ async function check(browser,width,height,mode){
     const body=(await response.text()).replace('flat.actors.paint(ctx,models,screen,s,t)',
       '$&;window.drawn=flat.actors.drawn;window.staged=arrivals.has(window.foe);window.ready=models.has(window.foe)').replace('placeUnitBars(otherBars,occupied,w,h)',
       '$&;window.plates=heroBars.slice();window.bars=sorted.map(b=>b.bounds)').replace('const soul=!impact&&player.hero.id===123?soulGuide(game,hidden):undefined',
-      '$&;window.guide='+(smash||jump?'mechAim':'soul'))
+      '$&;window.toHud=hudPoint;window.viewScale=s;window.viewAspect=aspect;window.guide='+(smash||jump?'mechAim':'soul'))
     await route.fulfill({response,body:body.replace('occupied.push(face)','$&;window.face={...face,px,py,r}')})
   })
   await page.route('**/game.js',async route=>{
@@ -185,6 +185,17 @@ async function checkSmash(page,send,press,aim,capture,hammer){
     },n)
     assert.ok(result.aria.includes(result.hint),JSON.stringify(result))
     if(result.label)assert.ok(result.aria.includes(result.label),JSON.stringify(result))
+    if(hammer&&result.label)assert.ok(await page.evaluate(async()=>{
+      await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
+      const [x,y]=toHud(guide.contacts.get(foe).position),r=1.4*viewScale
+      const line=document.querySelector('#status span').getBoundingClientRect()
+      if(!line.width||line.left<0||line.right>innerWidth)return false
+      if(line.left<x+r&&line.right>x-r&&line.top<y+r*viewAspect&&line.bottom>y-r*viewAspect)return false
+      if(!game.input.bufferedSkill||innerWidth!==320)return true
+      const cancel=document.querySelector('#cancelQueued'),box=cancel.getBoundingClientRect()
+      return cancel.closest('.overEnemy.upperCaption')!==null&&box.width>=44&&
+        document.elementFromPoint(box.left+box.width/2,box.top+box.height/2)===cancel
+    }),'Keep the projected Smash ring clear of the countdown and queued Cancel')
     if(tag!=='queued')assert.ok(await page.evaluate(()=>{
       if(foe.hero.id!==117&&(foe.hero.id!==537||innerWidth!==320))return true
       const [other,self]=bars

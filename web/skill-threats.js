@@ -99,18 +99,22 @@ export function skillThreats(g,h,add,groundAt){
     if(wait<=horizon+1e-8&&(power>0||stun))
       add({at:impactTime(t,wait),u:p.u,power,magic,spell:slot!=null,slot,shot:p,source,stun,silence})
   }
+  // Movement and mech contacts can beat a new Hurricane Hammer
+  // shield. Queued strikes and homing shots use the new layer.
+  const early=h.hurricane?hit=>{hit.beforeHammer=true;add(hit)}:add
   function warnDash(path){
     const frame=path.tracked?path.contact:dashContact(path,h)
     if(!frame||path.star&&frame.at>t+horizon+1e-8)return
     const {u,source,power,slot,stun,magic,requiresContact,secondary}=path
-    add({at:frame.at,u,power,slot,stun,magic,source,requiresContact,secondary,spell:true,attackPoint:frame.point})
+    const report=frame.queued||source===u.cloudStrike?add:early
+    report({at:frame.at,u,power,slot,stun,magic,source,requiresContact,secondary,spell:true,attackPoint:frame.point})
   }
   // The dagger stops even when the target has physical immunity.
   // In that case it cannot apply damage or spend a spell block.
   for(const p of g.daggers){
     if(hidden.has(p.u))continue
     const at=projectileImpact(g,h,p,'sling',groundAt)
-    if(at!=null&&!(h.immune>at))add({at,u:p.u,power:p.damage,slot:1,spell:true,requiresContact:true,shot:p,source:p})
+    if(at!=null&&!(h.immune>at))early({at,u:p.u,power:p.damage,slot:1,spell:true,requiresContact:true,shot:p,source:p})
   }
   // Match.tick resolves claw and slam, then the mech spin. Wuyan's
   // hammer follows the mech impacts even if her hero is listed first.
@@ -127,14 +131,14 @@ export function skillThreats(g,h,add,groundAt){
     if(u.meteorUntil>t||u.beam>t)hasBeam=true
     if(!u.hp)continue
     if(u.arena?.rimAt)hasArena=true
-    if(u.excalibur)excaliburThreats(g,u,h,add)
+    if(u.excalibur)excaliburThreats(g,u,h,early)
     const dash=dashPath(g,u,h,groundAt)
     if(dash)warnDash(dash)
     if(u.star)starPaths(g,u,h,warnDash,groundAt)
     if(u.blade){
       const p=u.blade,at=projectileImpact(g,h,p,'brand',groundAt)
       if(at!=null&&at<=t+horizon+1e-8&&!(h.immune>at))
-        add({at,u,power:p.damage,slot:0,spell:true,requiresContact:true,shot:p,source:p})
+        early({at,u,power:p.damage,slot:0,spell:true,requiresContact:true,shot:p,source:p})
     }
     if(u.whirls&&visible(u,u))spinThreats(g,u,h,horizon,add,groundAt)
     if(u.hurricane||u.mechJump||u.claw||u.mechSpin)physical=true
@@ -144,7 +148,10 @@ export function skillThreats(g,h,add,groundAt){
       if(echo)for(const bolt of echo.hits)add(bolt)
     }
   }
-  if(physical)physicalSpinThreats(g,h,horizon,add,groundAt)
+  if(physical)physicalSpinThreats(g,h,horizon,h.hurricane?hit=>{
+    if(hit.requiresContact||heroes.indexOf(hit.u)<heroes.indexOf(h))early(hit)
+    else add(hit)
+  }:add,groundAt)
   // The armor pulses are queued after the hero motion pass.
   if(warrior)spinThreats(g,warrior,h,horizon,add,groundAt)
   // Cleave enqueues a basic hit. Skills such as Outburst can trigger

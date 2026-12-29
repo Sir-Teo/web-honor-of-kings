@@ -39,9 +39,9 @@ export function travelReadout(g){
     const spell=c===p.teleport,verb=spell?'Teleport':'Portal'
     const left=impactCountdown(c.end,t)
     let hit=travelThreat(g,p,c,spell)
-    if(!spell&&c.v.kind==='minion'&&g.settings.shotWarnings!==false){
+    if(!spell&&g.settings.shotWarnings!==false){
       const plan=channelForecast(g)
-      if(plan?.lostAt&&!plan.closes&&(!hit||plan.lostAt<hit.at))hit={at:plan.lostAt,reason:'Minion falls'}
+      if(plan?.lostAt&&!plan.closes&&(!hit||plan.lostAt<hit.at))hit={at:plan.lostAt,reason:(plan.lostKind||'Minion')+' falls'}
     }
     const closing=!spell&&Math.min(g.sprite.deadUntil,600)
     const warning=closing&&closing<=c.end&&(!hit||closing<hit.at)?'Closes in '+impactCountdown(closing,t):

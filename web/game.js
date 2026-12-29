@@ -22,7 +22,7 @@ import {pendingFlashSkill,flashSearchRange,turnFlashSkill} from './flash-combo.j
 import {crimsonSlow,burnTick} from './crimson.js'
 import {awardXP,highestLevel,heroDefeatXP} from './experience.js'
 import {skyDuration} from './sky.js'
-import {advanceTime,matchSecond,tickRate} from './match-clock.js'
+import {advanceTime,tickRate} from './match-clock.js'
 import {regenerate,regenCount} from './regeneration.js'
 import {survivingLastHit} from './lane-impact.js'
 import {midOrder,midSpacing} from './bot-mid.js'
@@ -109,7 +109,7 @@ import {advanceMech,castMech,mechSpeed,slamMech} from './liu-shan.js'
 import {advanceHammer,hammerSlow,hammerImpact,updateEarth,spinSpeed,clearQuake,hammerReach,hurricaneHammer,hammerLanding,spinDuration,hammerDuration} from './wuyan.js'
 import {advanceFan,castQiao,breezeSpeed} from './xiao-qiao.js'
 import {advanceDaji,castDaji,charmTarget,heartTargets} from './daji.js'
-import {towerCharge,towerSpeed,acePush,crystalPush,crystalFinish,structureBlocked,towerHealth,towerAttack,towerHitScale,shotMultiplier,covered,unsupportedDamage,plateWindow,engageCrystal,repairCrystal,siege,towerPenalty,towerGold} from './structures.js'
+import {towerCharge,towerSpeed,acePush,crystalPush,crystalFinish,structureBlocked,towerHealth,towerAttack,towerHitScale,shotMultiplier,covered,siegeDamage,decayPlate,earnPlate,engageCrystal,repairCrystal,siege,towerPenalty,towerGold} from './structures.js'
 import {fightDefeat,settleFights} from './teamfight.js'
 import {contribute,awardDefeat,support,disable} from './rewards.js'
 import {songPosition,starburstPosition} from './song-position.js'
@@ -173,7 +173,7 @@ import {heroes,matchTeams,action,basicAttacks,nextSwing,criticalClips} from './h
 
 import {setupSpirits,tickSpirits,tendSpirit} from './vision-spirit.js'
 import {waveStart,marchTarget} from './lane-routes.js'
-import {lanes,onPath,advanceFlight,deployNearest,vanguardPlan,summon} from './shadow.js'
+import {lanes,advanceFlight,deployNearest,vanguardPlan,summon} from './shadow.js'
 export {lanes}
 export {recallDuration} from './recall.js'
 export const recoveryCooldown=60
@@ -481,12 +481,7 @@ export class Match{
   }
   defend(d){
     if(d.kind==='tower')d.atk=towerAttack(d.tier,this.time)
-    if(d.shield&&matchSecond(this.time-d.decayAt)>=0){
-      const ticks=1+matchSecond(this.time-d.decayAt)
-      d.shield=Math.max(0,d.shield-ticks*d.max*.05)
-      if(!d.shield)this.breakTowerShield(d)
-      d.decayAt+=ticks
-    }
+    if(decayPlate(d,this.time))this.breakTowerShield(d)
     if(d.focus&&(!targetable(d.focus,this.time)||dist(d,d.focus)>d.range)){
       d.focus=null;d.focusAt=null;d.chain=0
     }
@@ -1073,15 +1068,13 @@ export class Match{
     if(buildings(v)){
       if(this.locked(v))return
       if(damage>0)v.underAttackUntil=this.time+2
-      if(onPath(this,u))damage*=1.1
       if(u.tempest&&v.kind==='tower'&&!u.disrupted?.has(v)){
         u.disrupted??=new Set()
         u.disrupted.add(v)
         v.stun=Math.max(v.stun,advanceTime(this.time,5))
         this.effect('ring',v,v,'#96e7ff',.7,3)
       }
-      if(!covered(this,v))damage*=unsupportedDamage
-      if(v.kind==='tower')damage*=1-towerPenalty(this,u,v)
+      damage=siegeDamage(this,u,v,damage)
       if(v.shield){
         const block=Math.min(v.shield,damage)
         v.shield-=block;damage-=block
@@ -1269,13 +1262,7 @@ export class Match{
       if(savedByCurtain)witnessCast(this,v,'curtain')
     }
     if(v.kind==='tower'&&damage>0&&v.hp)this.cue(v,'tower-damage')
-    if(v.tier===3&&matchSecond(this.time)<plateWindow&&v.hp){
-      const plates=Math.floor(4*(v.max-v.hp)/v.max)
-      if(plates>v.plates){
-        this.cue(v,v.team?'tower-generate-red':'tower-generate-blue')
-        v.shield=(plates-v.plates)*v.max*.25;v.shieldAt=this.time;v.decayAt=this.time+1;v.plates=plates
-      }
-    }
+    if(earnPlate(v,this.time))this.cue(v,v.team?'tower-generate-red':'tower-generate-blue')
     if(showHit){
       const type=pure?'true':magic?'magic':v.kind==='tower'?'tower':'physical'
       combatNumber(this,v,damage,type,critical&&type!=='tower')

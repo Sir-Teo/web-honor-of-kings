@@ -3254,6 +3254,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       ring(...end,s*.65,'#9defff',2)
       ctx.restore()
     }
+    // Landings and dash contacts use the same projected ring for
+    // drawing, avoiding the countdown and clearing queued Cancel.
+    const strikeRings=tempest??mechAim??halberd
+    const strikeAnchor=hit=>strikeRings&&hit.landing?hit.landing:hit.position
     // Keep the cancel target under the thumb while revealing an
     // opponent or the future throw point underneath its fill.
     if(cancelCast&&!cancelCast.hidden){
@@ -3304,11 +3308,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         }else if(contact)caption=cancelCaption(cancelBounds,screen(contact),1.65*s)
         else if(blastPlan?.spec.kind==='area')caption=cancelCaption(cancelBounds,screen(blastPlan.center),1.4*s)
         else{
-          const guide=sweepAim??magma??tremor??tempest
+          const guide=sweepAim??magma??tremor??strikeRings
           const contacts=guide?.contacts.values()??(advance?.position&&[advance])
-          if(contacts)for(const {position,target} of contacts){
+          if(contacts)for(const hit of contacts){
+            const position=strikeAnchor(hit)
             if(!position)continue
-            caption=cancelCaption(cancelBounds,screen(position),1.4*s,(tempest||advance)&&screen(target))
+            caption=cancelCaption(cancelBounds,screen(position),1.4*s,(strikeRings||advance)&&screen(hit.target))
             if(caption)break
           }
         }
@@ -3837,7 +3842,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     // Keep a landscape countdown off a projected contact, even on
     // the first frame when the new caption has not been measured yet.
     flightLayout=player.nimbus&&markers.length&&w>h?{bars:sorted,occupied:occupied.slice()}:null
-    if(!desktop&&w>h&&(tempest||advance?.position))for(const {position} of tempest?tempest.contacts.values():[advance]){
+    if(!desktop&&w>h&&(strikeRings||advance?.position))for(const hit of strikeRings?strikeRings.contacts.values():[advance]){
+      const position=strikeAnchor(hit)
       if(!position)continue
       const [x,y]=hudPoint(position),r=1.4*s+2
       flightLayout??={bars:sorted,occupied:occupied.slice(),aim:true}
@@ -4945,8 +4951,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           reserve(x,y)
           labels.push({x,y,text:label,color})
         }
-      }else if(sweepAim||tempest||whirl||magma||tremor||blastAim)for(const {target,label,color,count,remaining,primary,landing,position} of (sweepAim||tempest||whirl||magma||tremor||blastAim).contacts.values()){
-        const anchor=(tempest||mechAim||halberd)&&landing?landing:position??target
+      }else if(sweepAim||tempest||whirl||magma||tremor||blastAim)for(const hit of (sweepAim||tempest||whirl||magma||tremor||blastAim).contacts.values()){
+        const {target,label,color,count,remaining,primary}=hit
+        const anchor=strikeAnchor(hit)??target
         if(anchor!==target)ring(...screen(anchor),1.4*s,color,2)
         else if(primary!=null)markHero(target,primary)
         else if(game.settings.groupAim&&(smashPlan||moon&&target.hero&&(moon.plan.held||moon.plan.queued)))

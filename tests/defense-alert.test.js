@@ -7,7 +7,7 @@ import {towerDanger} from '../web/tower-danger.js'
 import {rideNimbus} from '../web/wukong.js'
 import {battlefieldActions} from '../web/assets/battlefield-actions.js'
 import {luBuActions} from '../web/assets/lu-bu-actions.js'
-import {incomingHits} from '../web/team-aid.js'
+import {incomingHits,incomingFire,projectIncoming} from '../web/team-aid.js'
 import {defenseAlert,fireSlot,remoteThreat} from '../web/defense-alert.js'
 import {fountains} from '../web/assets/terrain/fountain.js'
 import {purchase,indexOf} from '../web/equipment.js'
@@ -92,6 +92,78 @@ test('the health preview spends each shield once across simultaneous shots and e
   step(19)
   assert.equal(u.hp,next.impact.remaining)
   assert.equal(defenseAlert(g),undefined)
+})
+
+test('Hurricane Hammer can turn an already lethal tower forecast into a surviving hit',()=>{
+  const {g,u,step}=scene(heroes.find(h=>h.id===117))
+  Object.assign(u,{hp:150,ranks:[1,1,1]})
+  assert.equal(defenseAlert(g).impact.label,'Lethal')
+  assert.ok(g.cast(u,2))
+  const state=()=>[g.seed,g.time,u.hp,u.shield,u.spinBarrier,u.hurricane.count,u.hurricane.speed]
+  const before=state()
+  const {impact}=defenseAlert(g)
+  assert.equal(impact.label,'−132 HP')
+  assert.equal(impact.remaining,18)
+  assert.equal(incomingFire(g,u).health,impact.remaining)
+  assert.deepEqual(state(),before)
+  step(21)
+  assert.equal(u.hp,impact.remaining)
+  assert.equal(u.shield,0)
+})
+
+test('simultaneous crystal shots spend spin before Earth refreshes, and the final turn still protects',()=>{
+  for(const damage of [100,180]){
+    const {g,d,u,step}=scene(heroes.find(h=>h.id===117))
+    d.next=Infinity
+    g.shots.length=0
+    Object.assign(u,{shield:0,ranks:[1,1,1]})
+    assert.ok(g.cast(u,2))
+    step(84)
+    assert.equal(u.shield,320)
+    const bolt=(ticks,damage)=>g.shots.push({u:g.bases[1],v:u,life:u.life,x:u.x+ticks,y:u.y,speed:30,damage})
+    // Earth refreshes after both shots on tick 90. Unspent spin drops
+    // after tick 96, so the fourth arrival cannot use its remainder.
+    bolt(6,damage)
+    bolt(6,damage)
+    bolt(7,40)
+    bolt(12,40)
+    bolt(13,340)
+    const {impact,followUps}=defenseAlert(g)
+    const fire=incomingFire(g,u)
+    assert.equal(impact.count,2)
+    assert.equal(impact.loss,damage===100?0:40)
+    assert.deepEqual(followUps.map(f=>f.impact.loss),[0,0,damage===100?40:120])
+    step(6)
+    assert.equal(u.hp,impact.remaining)
+    assert.equal(u.shield,damage===100?420:300)
+    step(6)
+    assert.equal(u.hurricane,null)
+    assert.equal(u.shield,damage===100?300:220)
+    step()
+    assert.equal(u.hp,followUps.at(-1).impact.remaining)
+    assert.equal(u.hp,fire.health)
+  }
+})
+
+test('a mech pulse beats the first hammer shield but the same-tick crystal shot spends it',()=>{
+  const hero=id=>heroes.find(h=>h.id===id)
+  const g=new Match(hero(117),{auto:false},null,heroes,null,'Standard',null,hero(114))
+  const [u,mech]=g.heroes
+  g.defend=()=>{}
+  g.sample=()=>false
+  Object.assign(mech,{x:50,y:50,revealed:20})
+  Object.assign(u,{x:53.75,y:50})
+  assert.ok(g.cast(mech,2))
+  for(let i=0;i<6;i++)g.tick(1/30)
+  u.shield=0
+  assert.ok(g.cast(u,2))
+  g.shots.push({u:g.bases[1],v:u,life:u.life,x:u.x+12,y:u.y,speed:30,damage:50})
+  const simultaneous=incomingHits(g,u).filter(hit=>hit.at===.6)
+  const events=projectIncoming(g,u,simultaneous)
+  assert.deepEqual(events.map(e=>e.hpLoss),[380,0])
+  for(let i=0;i<12;i++)g.tick(1/30)
+  assert.equal(u.hp,events[1].hp)
+  assert.equal(u.shield,30)
 })
 
 test('the first arrival respects mitigation, physical immunity and shield expiry at contact',()=>{

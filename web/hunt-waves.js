@@ -86,7 +86,8 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   const vortices=g.cinders.filter(c=>c.ticks<cinderPulses&&include(c,c.radius+drift))
   const qiaoPlan=hasQiao?campQiao(g,pack,horizon,include):null
   const timePlan=hasTime?timeZones(g,u.team,seconds,travel,include):null
-  const daggers=timePlan?.carriers.some(e=>e.hero)?g.daggers.filter(p=>!p.drawing&&
+  const relayHero=timePlan&&(timePlan.carriers.some(e=>e.hero)||timePlan.shots.some(s=>!s.ultimate))
+  const daggers=relayHero?g.daggers.filter(p=>!p.drawing&&
     p.u.team===u.team&&!p.u.retired&&inSight(g,p,u.team,u)):[]
   const tempest=hasTempest?campTempest(g,u.team,horizon,include):null
   const arthur=hasArthur?arthurFields(g,u.team,seconds,include):null

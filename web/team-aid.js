@@ -17,7 +17,7 @@ import {lanes} from './lane-routes.js'
 import {adjustedDamage} from './strikes.js'
 import {towerPenalty} from './structures.js'
 import {iceCapacity,chill} from './zhaojun.js'
-import {earthShield} from './wuyan.js'
+import {earthShield,gainSpinStack,hammerPulseAt,spinDuration,spinPulses,spinShield} from './wuyan.js'
 import {armorBlock} from './kaizer.js'
 import {spiritContact,spiritTick,spiritReduction} from './lian-po.js'
 import {bootScale} from './boots.js'
@@ -333,6 +333,10 @@ export function rescueForecast(g,h,capacity){
   return {absorbed,lethal:lethal&&!backup,saves:!lethal&&!before.health&&!backup}
 }
 
+// Impact and an attached Sling resolve in the opening pass, before
+// Hurricane Hammer. Other early contacts carry their phase from the sweep.
+const beforeHammer=hit=>!!(hit.beforeHammer||hit.dagger||hit.item==='Impact')
+
 function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer,fluxAt,save,fluxStart}={}){
   const t=g.time
   // A shield expiring between two shots can absorb the first but not the
@@ -346,7 +350,9 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer,fluxAt,s
     fury[0]+=payment.shield
     return hp-payment.cost
   }
-  hits.sort((a,b)=>a.at-b.at)
+  const hammer=h.hurricane&&{...h.hurricane}
+  const spinEnd=hammer&&impactTime(t,hammer.start+spinDuration-t)
+  hits.sort((a,b)=>a.at-b.at||(hammer?beforeHammer(b)-beforeHammer(a):0))
   const until=fluxStart!=null?fluxAt:hits.at(-1)?.at
   viewer??=events&&g.player&&hits.some(hit=>hit.u===g.player)?g.player.team:h.team
   const shield=[h.shield,h.hero.id===117?Infinity:h.shieldUntil]
@@ -519,9 +525,25 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer,fluxAt,s
       events.push({hit,blocked:'Immune'})
       continue
     }
+    // The final turn protects through the shot pass. Only the unused
+    // spin portion drops after that tick, leaving the earth layer intact.
+    if(hammer&&spin&&at>spinEnd){
+      shield[0]-=spin
+      spin=0
+    }
     if(refresh<at){
-      layers[layers.length-1]=[ice?iceCapacity(h):earthShield(h)+spin,Infinity]
+      shield[0]=ice?iceCapacity(h):earthShield(h)+spin
+      shield[1]=Infinity
       refresh=Infinity
+    }
+    if(hammer&&at>t&&at<=spinEnd){
+      const cutoff=beforeHammer(hit)?at-1/tickRate:at
+      while(hammer.count<spinPulses&&cutoff+1e-8>=hammerPulseAt(hammer,hammer.count)){
+        if(!gainSpinStack(hammer))continue
+        const stack=spinShield(h)
+        spin+=stack
+        shield[0]+=stack
+      }
     }
     if(at<guard||hit.requiresContact&&!hit.pure&&protection.immune>at)continue
     if(hit.spell&&shroud>at){

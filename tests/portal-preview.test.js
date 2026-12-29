@@ -409,3 +409,172 @@ test('a surviving portal minion slows on the impact tick of a visible icicle or 
     assert.ok(dist(m,guarded.target)>.01)
   }
 })
+
+function towerSiege(time=300){
+  const match=scene(time),{g,openPortal}=match
+  openPortal()
+  const d=g.defenses.find(v=>!v.team&&v.tier===3&&v.lane===1)
+  g.bot=()=>{}
+  g.defend=v=>{if(v===d)Match.prototype.defend.call(g,v)}
+  d.next=Infinity
+  function attack(skin='archer1',power=400,gap=4){
+    const m=g.add(1,'minion',{x:d.x+gap,y:d.y},2000,power,6)
+    Object.assign(m,{skin,lane:1,speed:3.5})
+    g.attack(m,d)
+    return m
+  }
+  return {...match,d,attack}
+}
+
+test('the lane portal tracks a tower under fire from draw through the final released missile tick',()=>{
+  for(const skin of ['warrior1','wizard1','archer1','ballista1','cannon1']){
+    const {g,p,d,step,attack}=towerSiege()
+    d.hp=300
+    const m=attack(skin),shot=m.windup
+    const plan=portalForecast(g,d,false)
+    assert.equal(arrivalRisk(plan),'Tower may fall before arrival',skin)
+    assert.equal(plan.hp,0)
+    assert.equal(plan.point,null)
+    assert.equal(shot,m.windup)
+    assert.equal(d.hp,300)
+    assert.ok(beginPortal(g,p,d))
+    for(let n=0;g.portal.channel&&n<90;n++){
+      assert.equal(channelForecast(g).lostAt,plan.lostAt,skin)
+      assert.match(travelReadout(g).text,/Tower falls in /)
+      step(1)
+    }
+    assert.equal(g.time,plan.lostAt,skin)
+    assert.equal(d.hp,0)
+    assert.equal(travelReadout(g).text,'Portal · Target lost')
+    assert.equal(g.portal.ready,0)
+  }
+})
+
+test('tower travel applies the plate earned by the first hit to the next shot without changing live shields',()=>{
+  for(const time of [200,240]){
+    const {g,d,step,attack}=towerSiege(time)
+    d.hp=5700
+    attack()
+    attack('cannon1')
+    const plan=portalForecast(g,d,false)
+    assert.equal(plan.hp,time===200?5300:4900)
+    assert.equal(d.shield,0)
+    assert.equal(d.plates,0)
+    assert.equal(d.hp,5700)
+    step(50)
+    assert.equal(d.hp,plan.hp)
+    assert.equal(d.plates,time===200?1:0)
+  }
+})
+
+test('a tower preview ignores protected, canceled and out-of-window impacts and respects the warnings setting',()=>{
+  const {g,d,p,step,attack}=towerSiege()
+  d.hp=60
+  const m=attack()
+  assert.equal(portalForecast(g,d,true).hp,60)
+  assert.equal(portalForecast(g,d,false,1/30).hp,60)
+  g.settings.shotWarnings=false
+  assert.equal(portalForecast(g,d,false).hp,60)
+  g.settings.shotWarnings=true
+  const guard=g.heroes[1]
+  guard.common='teleport'
+  assert.ok(g.useCommon(guard,{destination:d}))
+  assert.equal(portalForecast(g,d,false).hp,60)
+  cancelTeleport(guard)
+  assert.equal(portalForecast(g,d,false).hp,0)
+  m.stun=g.time+1
+  assert.equal(portalForecast(g,d,false).hp,60)
+  assert.ok(beginPortal(g,p,d))
+  step(90)
+  assert.equal(p.teleportedAt,g.time)
+  assert.equal(d.hp,60)
+})
+
+test('an unsupported hero arrow warns only while its flight is visible, with or without its shooter',()=>{
+  const {g,d,step}=towerSiege()
+  const u=g.heroes.find(h=>h.team&&h.hero.range>4)
+  const s={u,v:d,x:u.x,y:u.y,handX:0,handY:0,speed:100,damage:400,life:d.life}
+  g.shots.push(s)
+  assert.equal(portalForecast(g,d,false).hp,d.max)
+  Object.assign(s,{x:d.x+1,y:d.y})
+  const plan=portalForecast(g,d,false)
+  assert.equal(plan.hp,d.max-180)
+  step(1)
+  assert.equal(d.hp,plan.hp)
+})
+
+test('visible lightning bolts hit the selected tower or minion, with bonus damage only on troops',()=>{
+  for(const target of ['tower','minion','enhanced']){
+    const {g,d,step}=towerSiege()
+    const u=g.makeHero(heroes.find(h=>h.id===537),1,1)
+    g.heroes.push(u)
+    g.units.push(u)
+    Object.assign(u,{x:d.x+6,y:d.y,thunderHit:target==='minion'?0:g.time+5})
+    const v=target==='tower'?d:Object.assign(g.add(0,'minion',d,2000,0,0),{lane:1,stun:g.time+5})
+    if(v===d)d.hp=25
+    g.attack(u,v)
+    assert.equal(portalForecast(g,v,false).hp,v.hp)
+    for(let n=0;n<30&&u.thunderWindup;n++)step(1)
+    const bolt=g.shots.find(s=>s.u===u)
+    assert.ok(bolt?.thunder)
+    assert.equal(!!bolt.enhanced,target==='enhanced')
+    const plan=portalForecast(g,v,false)
+    assert.ok(plan.hp<v.hp)
+    if(v===d)assert.equal(plan.hp,0)
+    step(15)
+    assert.equal(plan.hp,v.hp)
+  }
+})
+
+test('moving a hidden archer across a jungle boundary cannot change the public HP estimate',()=>{
+  const {g,d}=towerSiege(155)
+  const u=g.heroes.find(h=>h.team&&h.hero.range>4)
+  const m=Object.assign(g.add(0,'minion',d,1200,0,0),{lane:1,stun:g.time+5})
+  for(const v of [d,m]){
+    g.shots=[{u,v,x:v.x+1,y:v.y,handX:0,handY:0,speed:100,damage:400,life:v.life}]
+    const estimates=[[1,1],[12,36]].map(([x,y])=>{
+      Object.assign(u,{x,y})
+      assert.ok(g.concealed(u,v.team))
+      return portalForecast(g,v,false).hp
+    })
+    assert.ok(estimates[0]<v.hp)
+    assert.equal(estimates[0],estimates[1])
+  }
+})
+
+test('a tower hit on the final channel tick cancels travel, one tick later permits landing',()=>{
+  for(const flight of [3,4]){
+    const {g,p,d,step}=towerSiege()
+    d.hp=25
+    assert.ok(beginPortal(g,p,d))
+    step(87)
+    const u=g.heroes.find(h=>h.team&&h.hero.range>4)
+    g.shots.push({u,v:d,x:d.x+flight,y:d.y,handX:0,handY:0,speed:30,damage:400,life:d.life})
+    assert.equal(travelReadout(g).text,flight===3?'Portal · 0.10s · Tower falls in 0.10s':'Portal · Mid tower · 0.10s')
+    step(3)
+    assert.equal(p.teleportedAt===g.time,flight===4)
+    assert.equal(d.hp,flight===3?0:25)
+  }
+})
+
+test('tower counterfire can cancel the draw or remove support from a released arrow',()=>{
+  for(const lead of [0,15,16,17]){
+    const {g,d,step}=towerSiege()
+    d.hp=300
+    const m=Object.assign(g.add(1,'minion',{x:d.x+6,y:d.y},50,400,6),{skin:'archer1',lane:1,speed:3.5})
+    d.next=0
+    g.attack(d,m)
+    d.next=Infinity
+    step(lead)
+    g.attack(m,d)
+    const shot=m.windup
+    const plan=portalForecast(g,d,false)
+    assert.ok(plan.point)
+    assert.equal(m.windup,shot)
+    assert.equal(m.hp,50)
+    step(30)
+    assert.equal(m.hp,0)
+    assert.equal(d.hp,lead<=15?120:300)
+    assert.equal(plan.hp,d.hp)
+  }
+})

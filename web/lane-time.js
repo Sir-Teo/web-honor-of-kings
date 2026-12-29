@@ -195,16 +195,17 @@ export function timeFlight(g,plan,frame,bodies,hit,schedule){
     const center=b.halberd?.from?halberdPosition(b,frame.time):b
     pulse(bomb.owner,center,bomb.radius,bomb.damage,kind,false,bomb.slow,bomb)
   }
-  // A lethal hit bursts a carried bomb where the hero stood on that
-  // phase of the tick. Spend shields and saves only on the private copy.
+  // Sling and Soul Impact can hit before the throw attaches, including
+  // earlier in the same tick. Let the live sweep choose its first body.
+  const canCarry=b=>bombs.has(b)||shots.some(s=>!s.ultimate)
   function carrierHit(a,b,power,kind,spell){
-    if(!bombs.has(b))return
+    if(!canCarry(b))return
     const hit={u:a,at:frame.time,power,magic:!!spell,spell:true}
     if(spell)hit.shot={reduction:spell.reduction}
     if(heroSpellHit(g,b,hit)&&!b.hp)explode(b,kind)
   }
   function carrierBasic(source,b,power,{magic,secondary,tempest}){
-    if(!bombs.has(b)&&!shots.length||!magic&&b.immune>frame.time)return
+    if(!canCarry(b)||!magic&&b.immune>frame.time)return
     if(!heroSpellHit(g,b,{u:source.u,source,at:frame.time,power,magic,secondary,tempest}))return
     if(!b.hp)explode(b,'homing')
   }

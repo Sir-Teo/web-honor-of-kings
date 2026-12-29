@@ -11,12 +11,12 @@ const dt=1/tickRate
 
 // A lane weapon can lose its lock until release. Keep both the
 // release pose and projectile travel independent of the live match.
-export function followShot(s,body){
+export function followShot(s,body,source=s.u){
   const shot={...s,v:body}
   let frame
   if(s.u.windup===s){
     frame={concealed:()=>false}
-    shot.u=Object.create(s.u)
+    shot.u=Object.create(source)
     shot.u.windup=shot
     shot.flyAt=s.release
   }
