@@ -36,6 +36,20 @@ test('an icon stays anchored if another body would win the tap or the HUD blocks
   assert.ok(place([bar]).y>100)
 })
 
+test('only an allied loading icon can move beside a player standing over its center',()=>{
+  const player={left:360.21,right:381.1,top:121.55,bottom:149.41}
+  const home={x:370,y:141.67,r:12.33}
+  const project=(blocks,check)=>soldierMarker(home.x,home.y,home.r,[player,...blocks],740,320,check,player)
+  const a=project([])
+  assert.ok(a.x+a.r<player.left&&home.x-a.x<=2*home.r)
+  const hud={left:301,right:359,top:113,bottom:200}
+  const b=project([hud])
+  assert.ok(b.x-b.r>player.right&&b.x-home.x<=2*home.r)
+  assert.deepEqual(project([hud,{...hud,left:382,right:450}]),home)
+  assert.deepEqual(project([],()=>true),home)
+  assert.deepEqual(soldierMarker(home.x,home.y,home.r,[player],740,320),home)
+})
+
 test('a covered Sweep contact points back at the hidden impact without taking a portrait or Cancel slot',()=>{
   const face={left:281,right:314,top:209,bottom:242,enemyPortrait:true}
   const cancel={left:197,right:257,top:238,bottom:298}

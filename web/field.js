@@ -3636,8 +3636,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     placeUnitBars(otherBars,occupied,w,h)
     if(soldierIcons){
       const fixed=soldierObstacles(sorted,otherBars,occupied,barControls)
+      const playerBody=sorted.find(b=>b.u===player)?.body
       for(const {u,x,y,r,color,tapBody} of soldierIcons){
-        const icon=soldierMarker(x,y,r,fixed,w,h,tapBody?(px,py)=>pickEnemy(px,py,true)?.u===u:null)
+        const check=tapBody?(px,py)=>pickEnemy(px,py,true)?.u===u:null
+        const icon=soldierMarker(x,y,r,fixed,w,h,check,u.team===player.team?playerBody:null)
         placeholder(ctx,u,icon.x,icon.y,s,color,icon)
         fixed.push({left:icon.x-icon.r,right:icon.x+icon.r,top:icon.y-icon.r,bottom:icon.y+icon.r})
       }

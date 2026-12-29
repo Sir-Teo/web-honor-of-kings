@@ -1,5 +1,6 @@
-import {projectilePoint} from './kaizer.js'
-import {insideBlast} from './ground-steering.js'
+import {blastMotion,pulseRoute} from './river-motion.js'
+import {halberdPoint,halberdPosition} from './lu-bu.js'
+import {insideBlast,steering,steeringPath} from './ground-steering.js'
 import {dist} from './kits.js'
 import {reacted} from './difficulty.js'
 import {travel} from './nav.js'
@@ -10,12 +11,22 @@ import {visibleWarning} from './vision.js'
 // The countdown belongs to the carrier. It remains visible when the
 // caster leaves sight, and a neutral monster can carry either team's bomb.
 function exposed(u,b){
-  return u.hp>0&&!(u.invulnerable>b.until||u.untargetableUntil>b.until)
+  return u.hp>0&&!(u.invulnerable>b.until||u.untargetableUntil>b.until)&&!!halberdPoint(u,b.until)
 }
 
 // The fuse and the heroes in its blast move before the detonation job.
 // A Flash preview supplies a fixed destination for the blinking hero.
-export const bombPoint=(g,e,at)=>e.tempestDash?projectilePoint(g,e,at):e
+export function bombPoint(g,e,at){
+  if(!e.hero||g.replay)return e
+  // Lu Bu can carry a live fuse through the air even though the
+  // explosion cannot hurt him between takeoff and landing.
+  if(e.halberd)return halberdPosition(e,at)
+  if(e.nimbus)return pulseRoute(g,e).targetAt(at)
+  const dash=blastMotion(g,e)
+  if(dash)return dash(at)
+  // Project the local stick only inside the defense warning window.
+  return at-g.time<=.9+1e-8&&steering(g,e)?steeringPath(g,e)(at):e
+}
 
 export function bombAdvice(g,carrier){
   const p=g.replay?g.input.spectator??g.player:g.player

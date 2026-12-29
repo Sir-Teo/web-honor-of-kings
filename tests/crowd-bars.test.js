@@ -50,6 +50,70 @@ function fight(width=740){
   return {self,ally,archer,enemy,camp,draw}
 }
 
+test('an ally landing under an Airborne banner can use the row above it',()=>{
+  for(const mode of ['clear','hud','edge','watched','separate','tight']){
+    const {self,ally,enemy,draw}=fight()
+    const dy=mode==='edge'?-15:0
+    Object.assign(self,{x:370,y:102.67+dy})
+    Object.assign(ally,{x:342.33,y:78.72+dy})
+    Object.assign(enemy,{x:mode==='separate'?490:358.77,y:78.07+dy})
+    Object.assign(enemy.u,{stun:62,launchedUntil:61})
+    const hud=mode==='hud'||mode==='tight'?[{left:305,right:355,top:0,bottom:mode==='tight'?13:20}]:[]
+    draw({bars:[self,ally,enemy],units:[],hud,watch:mode==='watched'?ally.u:undefined})
+    if(mode==='clear'){
+      assert.ok(ally.compact&&ally.bounds.bottom<=enemy.bounds.top)
+      assert.ok(ally.bounds.top>=2&&ally.y-ally.compact.y<=63)
+      assert.ok(Math.round(enemy.y)+43*enemy.heroScale<Math.round(self.y)-17*self.heroScale)
+      assert.ok(!overlaps(self.bounds,ally.bounds))
+      assert.equal(ally.x,342.33)
+    }else if(mode==='tight'){
+      assert.equal(ally.bounds.top,13)
+      assert.equal(enemy.y,78.07)
+    }else if(mode==='separate')assert.ok(ally.compact&&ally.y-ally.compact.y<=44)
+    else assert.equal(ally.compact,null,mode)
+  }
+})
+
+test('a marked golem leaves room beside the player for a dashing ally',()=>{
+  for(const mode of ['clear','blocked','unmarked','distant','watched']){
+    const {self,ally,camp,draw}=fight(320)
+    Object.assign(self,{x:160,y:212.4,width:69.565})
+    Object.assign(ally,{x:mode==='distant'?120:90.25,y:207.42,width:69.565})
+    Object.assign(camp,{x:118.25,y:183.3,above:26,below:14,left:54,right:54})
+    const x=ally.x
+    if(mode==='unmarked')camp.sword=null
+    const hud=mode==='blocked'?[{left:0,right:40,top:120,bottom:225}]:[]
+    draw({bars:[self,ally],units:[camp],hud,watch:mode==='watched'?ally.u:self.u})
+    if(mode==='clear'){
+      assert.ok(ally.bounds.right<=self.bounds.left&&ally.bounds.top>=camp.bounds.bottom)
+      assert.ok(ally.compact&&x-ally.x<=93*ally.compact.k)
+    }else assert.equal(ally.x,x,mode)
+    assert.deepEqual([camp.x,camp.y,self.x],[118.25,183.3,160])
+  }
+})
+
+test('a marked golem can clear Airborne above three heroes without entering the top HUD',()=>{
+  for(const mode of ['clear','hud','unmarked','edge']){
+    const {self,ally,enemy,camp,draw}=fight()
+    Object.assign(self,{x:370,y:110.07})
+    Object.assign(ally,{x:236.8,y:105.13})
+    Object.assign(enemy,{x:253.24,y:mode==='edge'?84:86.78})
+    Object.assign(enemy.u,{stun:62,launchedUntil:61})
+    Object.assign(camp,{x:309.43,y:99.38,above:26,below:14,left:54.18,right:54.18})
+    if(mode==='unmarked')camp.sword=null
+    const hud=[{left:130,right:mode==='hud'?280:252,top:0,bottom:39}]
+    const sword=camp.sword&&{...camp.sword}
+    draw({bars:[self,ally,enemy],hud})
+    if(mode==='clear'){
+      assert.ok(camp.bounds.top>=2&&camp.bounds.bottom<=enemy.bounds.top)
+      assert.ok(!overlaps(camp.bounds,hud[0]))
+      assert.ok(camp.y>=99.38-72)
+    }else assert.equal(camp.y,99.38,mode)
+    assert.equal(camp.x,309.43)
+    assert.deepEqual(camp.sword,sword)
+  }
+})
+
 test('a crowded Smite target keeps the sword and name together above the hero layers',()=>{
   const {self,ally,archer,enemy,camp,draw}=fight()
   const original=[camp.x,camp.width,camp.sword.x,camp.sword.y]

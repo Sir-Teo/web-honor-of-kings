@@ -72,6 +72,23 @@ async function run(){
       await alert.waitFor()
       assert.match(await alert.getAttribute('aria-label'),/Time Bomb.*Move out/)
       await check('Move out')
+      if(canvas){
+        // Leave the visible blast, then reverse before the next tick.
+        // Neither reading the countdown nor steering can consume it.
+        await p.evaluate(()=>step(54))
+        const stick=await skillGesture(p,p.locator('#stick'),true)
+        await stick.down()
+        await stick.move(36)
+        await alert.waitFor({state:'hidden'})
+        if(process.env.CAPTURE)await p.screenshot({path:'.work/bomb-walk-clear-'+width+'.jpg'})
+        await p.evaluate(()=>{window.alertDraw=null})
+        await stick.move(-36)
+        await alert.waitFor()
+        assert.match(await alert.getAttribute('aria-label'),/Time Bomb.*Move out/)
+        await check('Move out')
+        await stick.move(0)
+        await stick.up()
+      }
       await p.evaluate(()=>{me.x=54;step(3);window.alertDraw=null})
       await alert.waitFor({state:'hidden'})
       await p.waitForTimeout(180)

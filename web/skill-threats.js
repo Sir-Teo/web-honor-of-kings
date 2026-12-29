@@ -333,7 +333,9 @@ export function skillThreats(g,h,add,groundAt){
   }
   if(hasSunBin)for(let i=0;i<g.units.length;i++){
     const e=g.units[i],b=e.bomb
-    if(!b||b.until>t+horizon+1e-8||hidden.has(e)||!visible(e,b.owner))continue
+    // A visible fuse keeps its countdown when the thrower leaves sight.
+    if(!b?.owner||b.until<=t||b.until>t+horizon+1e-8||!e.hp||b.owner.team===h.team||
+       b.owner.retired||hidden.has(e)||!inSight(g,e,h.team,h))continue
     const point=groundAt?groundAt(b.until):bombPoint(g,h,b.until)
     if(e===h||dist(bombPoint(g,e,b.until),point)<=b.radius)hit({u:b.owner},b.until-t,b.damage,0,{source:b})
   }

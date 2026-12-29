@@ -10,6 +10,7 @@ import {flashLanding,flashTurn} from './common.js'
 import {previewWait} from './skill-buffer.js'
 import {farmHits} from './counter-contacts.js'
 import {projectSpellSequence} from './team-aid.js'
+import {riverMotion} from './river-motion.js'
 import {projectilePoint} from './kaizer-motion.js'
 import {steerBefore,steeringInput,steering} from './ground-steering.js'
 import {blastPoint,walkPending,maxStrideSpeed} from './stride.js'
@@ -50,10 +51,49 @@ function eligible(e,area,at){
   return !(e.immune>at)||area===slashArea||area===soulArea
 }
 
-// Every Tempest moves before the mech and halberd contact passes.
-// Nimbus moves later, so only its last completed step counts. Neither
-// committed path depends on the walking lead preference.
+export const strikeDash=e=>!!(e.tempestDash||e.lightningDash?.end||e.chargeDash?.to||e.staffDash?.to)
+
+// Keep contact rings on the projected feet, including a dash whose
+// shield absorbs the full impact. Only visible trails reach this stage.
+export function strikeCaption(view){
+  const misses=[]
+  let moved=false
+  for(const trail of view.trails){
+    const {target,p,inside}=trail
+    if(!strikeDash(target)||Math.hypot(p.x-target.x,p.y-target.y)<1e-8)continue
+    if(!inside)misses.push(trail)
+    else{
+      const hit=view.contacts.get(target)
+      if(!hit)continue
+      hit.position=p
+      moved=true
+    }
+  }
+  if(moved)view.description+=' · Dash path'
+  if(misses.length){
+    const text=misses[0].target.hero.name+' dashes clear'
+    view.misses=misses
+    view.description+=' · '+text
+    if(!view.contacts.size)view.hint=text
+  }
+  return view
+}
+
+// Charge, Thunderblaze, staff strikes and Blade Tempest move before
+// both contact passes. Reuse the committed route without predicting
+// joystick input after landing, even when a bot aims at the player.
+// Nimbus moves later, so only its last completed step counts.
+// The walking lead preference does not affect these paths.
 export function strikePoint(g,e,at,u=g.player,lead=g.settings.leadAim){
+  if(strikeDash(e)&&!e.tempestDash){
+    const route=riverMotion(g,e)
+    if(!route)return e
+    return at+1e-8>=route.end?route.to:route.point(at)
+  }
+  return swingPoint(g,e,at,u,lead)
+}
+
+function swingPoint(g,e,at,u,lead){
   if(e.halberd||e.tempestDash)return projectilePoint(g,e,at)
   if(e.nimbus){
     const steps=Math.round((at-g.time)*tickRate)+(walkPending(g,e)?1:0)
@@ -86,7 +126,7 @@ function candidates(g,u,area,origin,hidden,predict,at=contactTime(area,g.time,u)
   for(const e of pool){
     if(e.team===u.team||e.retired||e.returning||e.kind==='tower'||e.kind==='base'||
       !targetable(e,halberdLandingPoint(e,at)?at:g.time))continue
-    if(!(predict&&(e.nimbus||e.tempestDash||e.halberd))&&Math.hypot(e.x-origin.x,e.y-origin.y)>radius+(predict?lead:0))continue
+    if(!(predict&&(e.nimbus||strikeDash(e)||e.halberd))&&Math.hypot(e.x-origin.x,e.y-origin.y)>radius+(predict?lead:0))continue
     if(hidden(e)||!eligible(e,area,at)||(area===slashArea||area===clawArea)&&leftBefore(g,e,at))continue
     const p=predict&&(e.hero||area===soulArea)?predict(e):e
     if(!p)continue
@@ -103,7 +143,7 @@ export function strikeAim(g,u,area,target,original,predict,{origin,at}={}){
   const primary=contacts.find(c=>c.e===target)
   if(!primary||!coversStrike(area,origin,original,primary.p))return
   // Preserve a hit on a stopped primary when turning for extra heroes.
-  const retain=area!==soulArea&&!target.tempestDash&&predict&&coversStrike(area,origin,original,target)
+  const retain=area!==soulArea&&!strikeDash(target)&&predict&&coversStrike(area,origin,original,target)
   const cuts=[]
   for(const c of contacts)c.ranges=windows(cuts,area,origin,c.p)
   const stopped=retain&&windows(cuts,area,origin,target)
@@ -170,7 +210,7 @@ function soulLosses(g,release,origin){
 }
 
 // Souleater resolves on release. Only earlier walks count, but a
-// committed Blade Tempest already moved on the release tick itself.
+// committed dash already moved on the release tick itself.
 export function soulFrame(g,wait=previewWait(g,1)){
   const {player:u,time:t}=g,at=advanceTime(t,wait)
   const origin=wait&&steering(g,u)?steerBefore(g,u,at):u
@@ -303,10 +343,10 @@ function aimedStrike(g,u,area,target,direct,{origin,at,predict},group){
   if(!eligible(target,area,at)||leftBefore(g,target,at))return
   const point=predict(target)
   if(!point)return
-  const stopped=target.tempestDash||target.halberd?point:target
+  const stopped=strikeDash(target)||target.halberd?point:target
   let lead
   if(area===slashArea)lead=thrustHeading(origin,stopped,point,direct)
-  else if(origin!==u||point!==target){
+  else if(origin!==u||point!==target||!coversStrike(area,origin,direct,point)){
     lead=smashHeading(origin,stopped,point,direct)
     // The runner can leave the box entirely. Retain a hit if they stop.
     if(!lead&&point!==stopped)lead=smashHeading(origin,target,target,direct)
@@ -345,7 +385,7 @@ export function smashFlash(g,u,target,direct){
 // contact. Lead can turn a miss into a hit against a crossing dash.
 export function tapSweep(g,origin,target,direct,locked){
   const at=impactTime(g.time,previewWait(g,2)+sweep.hit)
-  const predict=e=>returnContact(g,e)?.stopped||strikePoint(g,e,at),p=predict(target)
+  const predict=e=>returnContact(g,e)?.stopped||swingPoint(g,e,at,g.player,g.settings.leadAim),p=predict(target)
   let v=direct
   if(g.settings.leadAim&&p&&!coversStrike(sweepArea,origin,v,p)){
     const x=p.x-origin.x,y=p.y-origin.y,d=Math.hypot(x,y)

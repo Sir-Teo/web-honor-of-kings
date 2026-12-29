@@ -5,7 +5,7 @@ import {halberdLandingPoint,slashArea,slashDamage,soulArea,souleaterBox} from '.
 import {advanceTime,impactCountdown,tickRate} from './match-clock.js'
 import {skillDelay} from './skill-buffer.js'
 import {skillDamage} from './skill-damage.js'
-import {strikePreview,strikeLaunch,tapThrust,thrustFrame,soulFrame,strikeAim} from './strike-aim.js'
+import {strikeCaption,strikePreview,strikeLaunch,tapThrust,thrustFrame,soulFrame,strikeAim} from './strike-aim.js'
 import {projectSequence} from './team-aid.js'
 
 export function soulGuide(g,hidden){
@@ -92,5 +92,5 @@ export function thrustGuide(g,hidden,blink){
   const count=contacts.size
   const hint=count?'Thrust in '+impactCountdown(at,g.time)+(count>1?' · '+count+' heroes':''):dodge?dodge.hero.name+' dodges':'No visible hero hit'
   const details=[...contacts.values()].map(b=>b.target.hero.name+' · '+b.label)
-  return {plan,contacts,trails,hint,description:[hint,...details].join(' · ')}
+  return strikeCaption({plan,contacts,trails,hint,description:[hint,...details].join(' · ')})
 }

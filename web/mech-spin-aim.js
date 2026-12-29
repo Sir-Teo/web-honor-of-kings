@@ -4,7 +4,7 @@ import {coversStrike} from './strike-shapes.js'
 import {shape} from './aim.js'
 import {queuedHeading} from './dash.js'
 import {halberdPosition,halberdLandingPoint} from './lu-bu.js'
-import {strikeLaunch,mechOrigin,strikePoint,strikeRelease,tapSmash} from './strike-aim.js'
+import {strikeCaption,strikeLaunch,mechOrigin,strikePoint,strikeRelease,tapSmash} from './strike-aim.js'
 import {skillDelay} from './skill-buffer.js'
 import {mechDamage,mechSlow} from './liu-shan.js'
 import {ahead,clawArea,clawShape,clawContact,slamContact,mechPulseAt,slowingPulse,spinRadius,spinTicks} from './mech-timing.js'
@@ -134,5 +134,5 @@ function forecast(g,hidden,flash,slot){
   const showSlow=slow&&(!contacts.size||[...contacts.values()].some(h=>h.slow))
   const hint=dodge&&!contacts.size?dodge.hero.name+' dodges':showSlow?timer+' · '+percent(slow):timer
   const lines=Array.from(contacts.values(),hit=>hit.target.hero.name+' · '+hit.label)
-  return {plan,contacts,trails,pulses,hint,description:[hint,pulses,...lines].filter(Boolean).join(' · ')}
+  return strikeCaption({plan,contacts,trails,pulses,hint,description:[hint,pulses,...lines].filter(Boolean).join(' · ')})
 }

@@ -264,6 +264,8 @@ Wuyan’s **Shock and Awe → Smite** checks where the monster will be when the 
 
 Liu Shan’s **Robo Smash → Smite** and **Slam → Smite** count down to the hit that should put the monster in finishing range. **Mech spin → Smite** may point to a later pulse. If the monster still has too much HP after the first pulse, hold until **Smite now** appears.
 
+**Blade Tempest → Smite** counts down to the slash that puts the monster in range. Each slash hits once per monster. A nearby soldier can take the first hit and fall, leaving the monster isolated for a stronger second hit. If the dash stops early, check the updated countdown before you release Smite.
+
 **Armor blast → Smite** marks the moment Kaizer’s transformation should bring a monster into range. **Armor burn → Smite** points to a later pulse. The guide checks the distance between Kaizer and the monster at each hit, including both steps of Blade Tempest. Wait for **Smite now** before releasing.
 
 **Wildfire → Smite** follows Ying’s released wave to the monster. A stun after launch won’t stop it. A closer target can take the next critical hit first, so the estimate accounts for who the wave reaches along the way.

@@ -364,6 +364,28 @@ function coversFill(a,left,end,y,h){
   return end>start&&left<start+246*k&&y+h>top&&y<top+60*k
 }
 
+// The level dial under a raised ally can still graze the player's
+// tap area. Check the newly occupied pixels above both rows.
+function clearPlayerDial(row,old,foe,heroes,blocks){
+  if(foe.compact||foe.sideStatus||foe.readout)return
+  const front=heroes.find(a=>a.primary&&a.y>foe.y&&crosses(a.bounds,foe.bounds))
+  if(!front)return
+  const bottom=Math.round(foe.y)+43*foe.heroScale
+  const top=Math.round(front.y)-17*front.heroScale
+  const dy=Math.ceil(bottom-top)
+  if(dy<=0||dy>3||row.top-dy<2)return
+  for(const r of [row,foe.bounds]){
+    const band={...r,top:r.top-dy,bottom:r.top}
+    if(blocks.some(o=>o!==old&&o!==foe.bounds&&crosses(band,o)))return
+  }
+  row.y-=dy
+  row.top-=dy
+  row.bottom-=dy
+  foe.y-=dy
+  foe.bounds.top-=dy
+  foe.bounds.bottom-=dy
+}
+
 // Run after anchoring and before recording touch targets. Names can
 // be offset beside a team message, so account for both edges.
 export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
@@ -595,7 +617,10 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
   // together. Its clickable area follows the paint.
   if(focus&&focus.y>0&&focus.y<h&&heroes.some(b=>crosses(focusBox,b.bounds))){
     const {x,y,above:up,below:down}=focus
-    const row=above(x,y,x-focusBox.left,focusBox.right-x,up,down,obstacles(),w,48,focusBox)
+    // A control banner above the enemy adds another 24 pixels.
+    // Keep the sword centered over its monster if the whole row fits.
+    const limit=heroes.some(b=>b.statusEnemy&&crosses(focusBox,b.bounds))?72:48
+    const row=above(x,y,x-focusBox.left,focusBox.right-x,up,down,obstacles(),w,limit,focusBox)
     if(row){
       focus.y=row.y
       Object.assign(focusBox,row)
@@ -657,6 +682,13 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     // Reuse the minimum Battle_Atlas scale, including the level dial.
     const k=.32
     let row=above(b.x,b.y,149*k,97*k,17*k,43*k,obstacles(),w,44,box)
+    // The enemy's control banner can take the last row above a
+    // landing ally. Allow one extra track only under that banner.
+    if(!row&&b.plainAlly){
+      const foe=heroes.find(a=>a.statusEnemy&&crosses(a.bounds,box))
+      if(foe)row=above(b.x,b.y,149*k,97*k,17*k,43*k,obstacles(),w,60,box)
+      if(row)clearPlayerDial(row,box,foe,heroes,obstacles())
+    }
     // A marked camp directly above the player can occupy the only
     // available ally row. Move the camp up with its sword and HP
     // label only if both rows fit within their original limits.
@@ -666,6 +698,18 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
         focus.y=stack.camp.y
         Object.assign(focusBox,stack.camp)
         row=stack.ally
+      }
+    }
+    // At a marked camp the monster can fill the row above the
+    // player's dial. Tuck the ally's HP beside it, within half a strip.
+    if(!row&&focus&&b.plainAlly&&focus.y<b.y){
+      const front=heroes.find(a=>a.primary&&a.x>b.x&&crosses(a.bounds,box))
+      if(front){
+        const x=Math.floor(front.bounds.left)-1-Math.ceil(97*k)
+        if(x<b.x&&b.x-x<=93*k){
+          row=above(x,b.y,149*k,97*k,17*k,43*k,obstacles(),w,44,box)
+          if(row&&row.bottom<=h)b.x=box.x=x
+        }
       }
     }
     // The signal column can clip just the end of an ally's compact

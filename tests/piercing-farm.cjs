@@ -31,12 +31,12 @@ async function check(browser,width,height,id,variant){
   const press=s=>touch?p.tap(s):p.click(s)
   // Keep the real attacks, damage, renderer and input. Fix the lineup
   // and advance one frame at a time to catch the short flight window.
-  if(burstRam||tremor||halberd||variant==='magmaRam'||variant==='leapFury'||variant==='wildfireStun'||variant==='armorBlast'||variant==='mechSlam')await p.route('**/health.js',async route=>{
+  if(variant==='sealApproach'||burstRam||tremor||halberd||variant==='magmaRam'||variant==='leapFury'||variant==='wildfireStun'||variant==='armorBlast'||variant==='mechSlam')await p.route('**/health.js',async route=>{
     const response=await route.fetch()
     const body=(await response.text()).replace('function clearBars(){','$& window.barBoxes=targets')
     await route.fulfill({response,body})
   })
-  if(variant==='vaultClear'&&!webgl){
+  if((variant==='vaultClear'||variant==='whirlApproach'||variant==='sealApproach')&&!webgl){
     // Hold the lane rig back until both temporary markers have painted.
     await p.route('**/assets/warrior1.json',route=>route.abort())
     await p.route('**/actor-marker.js',async route=>{
@@ -48,6 +48,11 @@ async function check(browser,width,height,id,variant){
       await route.fulfill({response,body})
     })
   }
+  if((variant==='whirlApproach'||variant==='sealApproach')&&!webgl)await p.route('**/field.js',async route=>{
+    const response=await route.fetch()
+    const body=(await response.text()).replace('const playerBody=sorted.find','const playerBody=window.playerBody=sorted.find')
+    await route.fulfill({response,body})
+  })
   if(variant==='armorBlast'||variant==='magmaRam'||variant==='vaultClear')await p.route('**/field.js',async route=>{
     const response=await route.fetch()
     const body=(await response.text()).replace('function rememberHit(u,x,y,r){',
@@ -403,7 +408,7 @@ async function check(browser,width,height,id,variant){
         if(!game.cast(ally,seal?2:1,{x:1,y:0}))return false
         if(seal){advance(6);advance(5)}
         caster.speed=3.5
-        Object.assign(game.add(0,'minion',{x:caster.x-3,y:caster.y},4000,0,1),
+        window.blocker=Object.assign(game.add(0,'minion',{x:caster.x-3,y:caster.y},4000,0,1),
           {lane:2,skin:'warrior1',speed:0})
         game.bot=(e,dt)=>{if(e===caster)game.constructor.prototype.bot.call(game,e,dt)}
         return caster.hp===38&&!!(seal?game.pulseFields.find(f=>f.kind==='seal'):ally.whirls)
@@ -662,6 +667,16 @@ async function check(browser,width,height,id,variant){
     return walkIcon.y-walkIcon.r>116&&blockIcon.y+blockIcon.r<92&&blockIcon.y-blockIcon.r>67&&
       pick(x,y)?.target===walker&&pick(walkIcon.x,walkIcon.y)?.target===walker
   }),'streaming warriors clear both HP tracks and keep the original tap target')
+  if((variant==='whirlApproach'||variant==='sealApproach')&&!webgl)assert.ok(await p.evaluate(()=>{
+    const {x,y,r}=blockIcon,b=playerBody
+    return x+r<b.left||x-r>b.right||y+r<b.top||y-r>b.bottom
+  }),'the allied loading icon leaves the player visible')
+  if(variant==='sealApproach')assert.ok(await p.evaluate(()=>{
+    const arthur=barBoxes.find(b=>b.u===ally)
+    const foe=barBoxes.find(b=>b.u===game.heroes.find(h=>h.team===caster.team))
+    const self=barBoxes.find(b=>b.u===game.player)
+    return arthur.top>=2&&arthur.bottom<foe.top&&foe.bottom<self.top
+  }),'Arthur, the airborne enemy and the player retain separate HP tap areas')
   await capture('switch')
   if(touch)await press('#lastHit')
   else await p.keyboard.press('z')

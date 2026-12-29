@@ -2,7 +2,7 @@ const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 async function check(browser,width,height,mode){
-  const smash=mode==='smash',jump=mode==='jump'
+  const thunder=mode==='thunder',smash=mode==='smash'||thunder,jump=mode==='jump'
   const page=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:'reduce'})
   const errors=[]
   const slow=jump&&process.env.SLOW_LEAP==='1'
@@ -27,7 +27,7 @@ async function check(browser,width,height,mode){
   await page.route('**/game.js',async route=>{
     const response=await route.fetch()
     const body=(await response.text()).replace('matchTeams(pick,pool)',
-      `[[pick.id,117,105,169,184],[${jump?123:193},166,167,142,109]].map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))`)
+      `[[pick.id,117,105,169,184],[${jump?123:thunder?537:193},166,167,142,109]].map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))`)
     await route.fulfill({response,body})
   })
   await page.route('**/battle.js',async route=>{
@@ -49,9 +49,9 @@ async function check(browser,width,height,mode){
         }
         if(${smash}){
           Object.assign(g.settings,{leadAim:true,groupAim:false})
-          Object.assign(foe,{x:49,y:44})
+          Object.assign(foe,{x:${thunder?48.4:49},y:44})
           p.silence=20.2
-          if(!g.cast(foe,1,{x:0,y:1}))throw Error('Tempest did not start')
+          if(!g.cast(foe,${thunder?0:1},{x:0,y:1}))throw Error('Dash did not start')
         }
       }`)
     await route.fulfill({response,body})
@@ -182,11 +182,14 @@ async function checkSmash(page,send,press,aim,capture){
   }
   await send('touchStart',press)
   await send('touchMove',aim)
-  await page.waitForFunction(()=>!document.querySelector('#cancelCast').hidden)
+  await page.waitForSelector('#skillWheel:not(.tapAim):visible')
   const miss=await sample('miss')
   assert.equal(miss.label,undefined)
+  assert.match(miss.hint,/dashes clear/)
   await send('touchMove',press)
+  await page.waitForSelector('#skillWheel.tapAim:visible')
   const hit=await sample('hit')
+  assert.match(hit.aria,/Dash path/)
   assert.match(hit.label,/^Stun .* · −[0-9]+ HP$/)
   assert.ok(hit.face.y>.7)
   await send('touchEnd')
@@ -254,8 +257,8 @@ async function checkSoul(page,send,press,aim,capture,stick){
 ;(async()=>{
   const browser=await launchChrome({canvas:true})
   try{
-    for(const mode of process.argv[3]?[process.argv[3]]:['soul','smash','jump']){
-      assert.ok(mode==='soul'||mode==='smash'||mode==='jump')
+    for(const mode of process.argv[3]?[process.argv[3]]:['soul','smash','jump','thunder']){
+      assert.ok(mode==='soul'||mode==='smash'||mode==='jump'||mode==='thunder')
       await check(browser,320,568,mode)
       await check(browser,844,390,mode)
     }

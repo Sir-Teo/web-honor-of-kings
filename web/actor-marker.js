@@ -50,9 +50,9 @@ export function soldierObstacles(heroes,units,occupied,hud){
   return fixed
 }
 
-// Slide only the temporary icon. Its center has to stay inside the
-// original hit circle and still resolve to the same soldier.
-export function soldierMarker(x,y,r,fixed,w,h,accept){
+// Move only the temporary icon. For a targetable soldier the center
+// must stay in the original hit circle and pick the same unit.
+export function soldierMarker(x,y,r,fixed,w,h,accept,player){
   const home={x,y,r}
   if(x<0||x>w||y<0||y>h)return home
   if(!fixed.some(b=>x+r>b.left&&x-r<b.right&&y+r>b.top&&y-r<b.bottom))return home
@@ -81,6 +81,17 @@ export function soldierMarker(x,y,r,fixed,w,h,accept){
       if(Math.hypot(cx-x,cy-y)>r||cy<pad||cy>h-pad)continue
       if(spans.some(b=>cy>b.top&&cy<b.bottom))continue
       if(!accept||accept(cx,cy))return {x:cx,y:cy,r:size}
+    }
+  }
+  // An allied soldier can stand directly behind the player during
+  // loading. Only this non-interactive icon can leave the hit circle.
+  if(!accept&&player&&x>=player.left&&x<=player.right&&y>=player.top&&y<=player.bottom){
+    const size=Math.min(r,Math.max(7,r*.7)),pad=size+1
+    const a=player.left-pad,b=player.right+pad
+    for(const cx of x-a<b-x?[a,b]:[b,a]){
+      if(Math.abs(cx-x)>2*r||cx<pad||cx>w-pad||y<pad||y>h-pad)continue
+      if(fixed.some(o=>cx+pad>o.left&&cx-pad<o.right&&y+pad>o.top&&y-pad<o.bottom))continue
+      return {x:cx,y,r:size}
     }
   }
   return home

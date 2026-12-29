@@ -5,7 +5,7 @@ import {steering,steeringPath} from './ground-steering.js'
 import {brandSpeed,bounceSpeed,bounceRange,armorDuration,projectilePoint} from './kaizer-motion.js'
 import {pendingTempest} from './tempest-contacts.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
-import {enemyDistance} from './targeting.js'
+import {dist} from './kits.js'
 import {coversStrike} from './strike-shapes.js'
 import {adjustedDamage} from './strikes.js'
 import {defenseMultiplier} from './mitigation.js'
@@ -116,17 +116,52 @@ export function bladeContacts(g,team,limit,record){
       if(n<steps.at(-1).n)more=true
       const f=steps[n-steps[0].n]
       if(!f)continue
-      const radius=Math.hypot(f.hi,f.width)
-      const foes=frame.units.filter(b=>enemyDistance(u,b,f.origin,radius,frame.time)>=0&&coversStrike(f,f.origin,f.v,b))
-      const strength=power*(foes.length===1?isolatedMultiplier:1)
-      for(const b of foes){
-        if(seen.has(b.target)||b.immune>frame.time)continue
-        seen.add(b.target)
-        hit(u,b,strength,n,true,f.point)
-      }
+      scanTempest(frame,u,f,power,seen,b=>b.target,(b,strength)=>hit(u,b,strength,n,true,f.point))
     }
     if(!more)break
   }
+}
+
+// Isolation is measured again on every scan. An already visited body
+// still counts toward the crowd, but a fallen soldier no longer does.
+function scanTempest(frame,u,f,power,seen,original,hit){
+  const foes=frame.enemies(u,Math.hypot(f.hi,f.width),f.origin).filter(b=>coversStrike(f,f.origin,f.v,b))
+  const strength=power*(foes.length===1?isolatedMultiplier:1)
+  for(const b of foes){
+    const e=original(b)
+    if(seen.has(e)||b.immune>frame.time)continue
+    seen.add(e)
+    hit(b,strength)
+  }
+}
+
+export const activeTempest=(job,team)=>slash(job)&&job.u.team===team
+
+// Each sword box owns its own visits. Keep the whole sweep in view:
+// a weak neighbor can die on the approach before the launch opens.
+export function campTempest(g,team,horizon,include){
+  const cuts=[],paths=new Map()
+  let last=0
+  for(const [order,job] of g.queue.entries()){
+    if(!activeTempest(job,team)||job.at>horizon+1e-8)continue
+    const steps=pendingTempest(g,job)
+    if(!steps?.length)continue
+    const {u}=job,{power,seen,launch}=job.fn.field
+    const radius=Math.max(...steps.map(f=>dist(u,f.origin)+Math.hypot(f.hi,f.width)))
+    if(!include(u,radius,u,u))continue
+    if(u.tempestDash)paths.set(u,at=>projectilePoint(g,u,at))
+    cuts.push({u,steps,power,seen:new Set(seen),launch:launch?1:0,order})
+    last=Math.max(last,steps.at(-1).at)
+  }
+  if(!cuts.length)return
+  return {paths,last,advance(frame,n,hit){
+    for(const cut of cuts){
+      const {u,steps,power,seen}=cut
+      const f=steps[n-steps[0].n]
+      if(!f)continue
+      scanTempest(frame,u,f,power,seen,b=>b.original,(b,strength)=>hit(cut,f,b,strength))
+    }
+  }}
 }
 
 // A visible blade can reach the pack directly or via a competing relay.

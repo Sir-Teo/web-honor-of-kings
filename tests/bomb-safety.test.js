@@ -3,7 +3,9 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {dist} from '../web/kits.js'
-import {bombAdvice,nearbyBomb,evadeBomb} from '../web/bomb-safety.js'
+import {rideNimbus} from '../web/wukong.js'
+import {incomingHits,incomingFire} from '../web/team-aid.js'
+import {bombAdvice,nearbyBomb,evadeBomb,flashBomb} from '../web/bomb-safety.js'
 import {statusList} from '../web/status-list.js'
 import {timeBomb} from '../web/projectiles.js'
 import {flashThreat} from '../web/flash-danger.js'
@@ -238,4 +240,83 @@ test('Flash can enter or escape a nearby bomb, even if the thrower is hidden',()
     assert.equal(ally.taken>0,enter)
     assert.ok(!carrier.bomb)
   }
+})
+
+function attached(id,carrying,enter,ticks=id===123?25:id==='ride'?12:18){
+  const hero=id=>heroes.find(h=>h.id===id)
+  const g=new Match(hero(id==='ride'?167:id),{autoAttack:false,arcana:{}},null,heroes,null,'Standard',null,hero(118))
+  const [u,caster]=g.heroes,ally=g.makeHero(hero(152),u.team,1)
+  g.bot=g.defend=()=>{}
+  g.wave=Infinity
+  Object.assign(caster,{x:44,y:50,ranks:[1,1,1],revealed:10,nextShop:99})
+  Object.assign(u,{x:51,y:carrying?50:56,ranks:[1,1,1],nextShop:99})
+  Object.assign(ally,{x:51,y:carrying?56:50,nextShop:99})
+  g.heroes.push(ally)
+  g.units.push(ally)
+  const carrier=carrying?u:ally,other=carrying?ally:u
+  const step=(n=1)=>{while(n-->0)g.tick(dt)}
+  assert.ok(g.cast(caster,0,{x:1,y:0}))
+  step(17)
+  const bomb=carrier.bomb
+  step(Math.round((bomb.until-g.time)*tickRate)-ticks)
+  Object.assign(caster,{revealed:0,hiddenUntil:20})
+  ally.y=50
+  u.y=50+bomb.radius+(enter?1:-1)
+  const dir={x:0,y:enter?-1:1,distance:4}
+  if(id===537||id===123)assert.ok(g.cast(u,id===537?0:2,dir))
+  else if(id===174)g.input.move=dir
+  else if(id==='ride'){
+    u.spawn={x:51,y:enter?50:75}
+    u.recall=g.time+6
+    assert.ok(rideNimbus(u,g.time-.54))
+  }
+  else{
+    const target=g.add(1,'minion',{x:u.x,y:u.y+dir.y*4},5000,1,1)
+    if(id===167)u.empowered=g.time+4
+    else u.charge=g.time+4
+    g.attack(u,target)
+    assert.ok(u.staffDash||u.chargeDash)
+  }
+  const impact=h=>incomingHits(g,h)?.find(hit=>hit.source===bomb)?.at
+  return {g,u,ally,caster,carrier,other,bomb,step,ticks,impact}
+}
+
+test('visible Time Bomb advice, Flash and defense forecasts use both bodies at detonation',()=>{
+  for(const id of [537,166,167,123,174,'ride'])for(const carrying of [false,true])for(const enter of [false,true]){
+    const {g,u,ally,caster,carrier,other,bomb,step,ticks,impact}=attached(id,carrying,enter)
+    const state=()=>[g.time,g.seed,u.x,u.y,u.shield,ally.hp,bomb.until]
+    const before=state()
+    const splash=enter&&(carrying||id!==123)
+    assert.ok(g.concealed(caster,u.team))
+    assert.equal(bombAdvice(g,carrier),splash?(carrying?'Spread out':'Move out'):undefined)
+    assert.equal(nearbyBomb(g),splash&&!carrying?ally:undefined)
+    assert.equal(impact(other),splash?bomb.until:undefined)
+    assert.equal(impact(carrier),carrying&&id===123?undefined:bomb.until)
+    if(carrying){
+      let flash
+      flashBomb(g,ally,{x:51,y:50},false,cue=>{flash=cue})
+      assert.equal(flash?.label,enter?'In bomb blast':undefined)
+    }
+    const fire=incomingFire(g,other),initial=other.taken-other.shield
+    assert.deepEqual(state(),before)
+    step(ticks-1)
+    assert.equal(other.taken-other.shield,initial)
+    step()
+    assert.equal(g.time,bomb.until)
+    assert.ok(Math.abs(other.taken-other.shield-initial-fire.damage)<1e-6)
+    assert.equal(fire.damage>0,splash)
+    assert.ok(!carrier.bomb&&!nearbyBomb(g))
+  }
+})
+
+test('the bomb follows a late turn and a held walk stops counting on release',()=>{
+  const {g,u,carrier,bomb,impact}=attached(174,false,true,28)
+  assert.ok(!nearbyBomb(g)&&!impact(u))
+  g.tick(dt)
+  assert.equal(nearbyBomb(g),carrier)
+  assert.equal(impact(u),bomb.until)
+  g.input.move={x:0,y:1}
+  assert.ok(!nearbyBomb(g)&&!impact(u))
+  g.input.move={x:0,y:0}
+  assert.ok(!nearbyBomb(g)&&!impact(u))
 })

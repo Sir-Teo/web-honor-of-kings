@@ -4,7 +4,7 @@ import {dist} from './kits.js'
 import {steerBefore,steeringInput} from './ground-steering.js'
 import {advanceTime,impactCountdown,impactTime,tickRate} from './match-clock.js'
 import {stridePositions} from './stride.js'
-import {strikePoint,strikeLaunch} from './strike-aim.js'
+import {strikeCaption,strikeDash,strikePoint,strikeLaunch} from './strike-aim.js'
 import {advanceNimbus,copyNimbus,endRecall,recallTick} from './wukong.js'
 import {projectSequence} from './team-aid.js'
 import {skillDamage} from './skill-damage.js'
@@ -62,7 +62,7 @@ export function arenaGuide(g,hidden,blink){
     }
     const landing=halberdLandingPoint(e,at)
     if(!targetable(e,landing?at:t)||e.invulnerable>at)continue
-    const position=time=>e.nimbus||e.tempestDash||e.halberd?strikePoint(g,e,time):walk?walk(e,time):e
+    const position=time=>e.nimbus||strikeDash(e)||e.halberd?strikePoint(g,e,time):walk?walk(e,time):e
     const guard=e.teleportGuards||g.practice?.guard.has(e)
     const rimAt=arena?.rimAt?.(e,position,at)
     const rim=rimAt!=null&&{u,slot:2,spell:true,at:rimAt,power:guard?0:arena.rimDamage,pure:u.enchant>rimAt}
@@ -105,5 +105,5 @@ export function arenaGuide(g,hidden,blink){
   const count=contacts.size
   const hint=dodge&&!count?dodge.hero.name+' dodges':'Sweep in '+impactCountdown(at,t)+(count>1?' · '+count+' heroes':count?'':' · No visible hit')
   const details=[...contacts.values()].map(b=>b.target.hero.name+' · '+b.label)
-  return {plan,contacts,trails,hint,description:[hint,...details].join(' · ')}
+  return strikeCaption({plan,contacts,trails,hint,description:[hint,...details].join(' · ')})
 }

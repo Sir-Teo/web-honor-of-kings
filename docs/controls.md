@@ -835,7 +835,7 @@ Hold **Impaling Thrust** to see where the blade will land if you keep steering. 
 
 Against a leaping Lu Bu, **Lu Bu dodges** means your strike would arrive while he’s in the air. Aim for his landing circle and look for **Landing** to time a hit as he touches down. **Lu Bu interrupts Smash** warns that his knock-up will stop a queued Robo Smash before it starts.
 
-When Kaizer is already dashing with **Blade Tempest**, the previews for **Robo Smash**, **Impaling Thrust**, Liu Shan’s spin and Lu Bu’s arena sweep follow both steps even with **Lead moving targets** off. With Lead on, a tap on Smash or Thrust can pick up a visible Kaizer entering range during the windup if there’s no target in range at release. Drag to keep your own heading.
+The previews for **Robo Smash**, **Impaling Thrust**, Liu Shan’s spin and Lu Bu’s arena sweep follow both steps of **Blade Tempest**, Devara’s **Thunderblaze**, Arthur’s charge and Wukong’s staff lunge even with **Lead moving targets** off. With Lead on, a tap on Smash or Thrust can pick up a visible hero dashing into range during the windup if there’s no target in range at release. Drag to keep your own heading.
 
 Against a visible Wukong on **Nimbus Cloud**, the previews for **Impaling Thrust**, **Robo Smash** and Liu Shan’s spin follow the flight even with **Lead moving targets** off. Check the diamond to see where Wukong will be at impact. An earlier hit can interrupt the flight and change that position.
 
@@ -1033,7 +1033,7 @@ Against Daji, the **Protective Shroud** countdown follows each heart in flight. 
 
 Sun Bin’s **Time Bomb** reaches 11 units. A soldier, monster or hero can catch it. Before it hits, **Clears bomb** means Flash gets you out of its path. Once it sticks, **Bomb follows** means Flash carries the three-second fuse with you. The dashed circle shows the blast at your destination. Turn away from teammates marked **Blast**. Purify and death set it off early.
 
-If another unit carries the bomb, keep more than 3 units away. **In bomb blast** warns that the landing is too close to the carrier. **Clears blast** means the destination is outside the current circle. Watch for the carrier to move.
+If another unit carries the bomb, keep more than 3 units away. **In bomb blast** warns that the landing is too close to the carrier. **Clears blast** means the destination is outside the predicted blast. In the last 0.9 seconds, the warning follows your steering. Turn back toward the carrier and it can reappear. The fuse stays dangerous even when Sun Bin leaves sight. Lu Bu can carry the blast through the air without taking damage himself.
 
 Sun Bin’s **Time Lapse** opens a field on the first unit it hits. If it misses, the field opens at the end of the throw. The dashed circle shows where the first hit can silence you. When you aim Flash, the circle moves to show where the field would open after you blink. **Lapse splash** means you would miss the projectile but still be inside that circle. Look for **Clears Time Lapse** before releasing.
 

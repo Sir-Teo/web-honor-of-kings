@@ -152,7 +152,7 @@ import {setupPortal,claimSide,sideSpawns,sideTick,portalTick,travelBreak,interru
 import {canPetrify,slingMark} from './contact-control.js'
 import {stunWindow,intimidatePenalty} from './area-control.js'
 import {groundSpell,tapArea,groundCast,blastOrigin,blastRelease,groundDelay,groundPoint} from './area-aim.js'
-import {tapSweep,strikeArea,strikeAim,strikeFacing,soulFrame,strikeRelease,thrustFrame,smashFrame,tapThrust,tapSmash,smashFlash} from './strike-aim.js'
+import {strikeDash,tapSweep,strikeArea,strikeAim,strikeFacing,soulFrame,strikeRelease,thrustFrame,smashFrame,tapThrust,tapSmash,smashFlash} from './strike-aim.js'
 import {tapSling} from './sling-aim.js'
 import {tapPiercing,piercingSkill,piercingFlash} from './piercing-aim.js'
 import {reach,shape,indicatorSlot,targetedLeap} from './aim.js'
@@ -1764,11 +1764,14 @@ export class Match{
     // inside the blind spot cannot be reached by turning the box.
     const minimum=this.settings.groupAim&&id===123&&i===1?spec.offset:0
     const target=this.preferredEnemy(radius,{heroesOnly,direct,allowBuildings:id===114,origin,minimum,project})
-    // If the ordinary search is empty, a visible Tempest can still
-    // enter on the claw or halberd contact tick, before a walk.
-    if(!target&&this.settings.leadAim&&(id===114&&i===1||id===123&&!i)&&this.heroes.some(e=>e.tempestDash)){
+    // After the ordinary search, catch a visible entrant at contact.
+    // A dash can also end beyond the front but inside a claw corner.
+    if(!target&&this.settings.leadAim&&(id===114&&i===1||id===123&&!i&&this.heroes.some(strikeDash))){
       const frame=i?smashFrame(this):thrustFrame(this)
-      return this.preferredEnemy(radius,{heroesOnly:true,origin:frame.origin,project:e=>e.tempestDash&&frame.predict(e)})
+      const reach=i?Math.hypot(spec.reach,spec.width)+1e-8:radius
+      // Skip a leaping target with no available bearing at release.
+      const contact=e=>(strikeDash(e)||i&&(!project||project(e)))&&frame.predict(e)
+      return this.preferredEnemy(reach,{heroesOnly:true,origin:frame.origin,project:contact})
     }
     if(!target&&this.settings.leadAim&&groundCast(id,i)){
       const delay=previewWait(this,i)+groundDelay(u.hero,spec)

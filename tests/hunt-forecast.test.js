@@ -4542,3 +4542,79 @@ test('Whirl follows held steering before each scan without moving the player dur
     assert.equal(cue().text,'Smite now')
   }
 })
+
+function tempestCamp(distance=3,armored=false){
+  const state=scene(),{g,u,v}=state
+  const a=Object.assign(g.makeHero(heroes.find(h=>h.id===193),u.team,1),v.spawn,
+    {x:v.x-distance,ranks:[1,1,1],armorUntil:armored?g.time+1:0})
+  g.heroes.push(a)
+  g.units.push(a)
+  Object.assign(v,{aggro:null,hp:1920})
+  u.x=v.x+3
+  assert.ok(g.cast(a,1,{x:1,y:0}))
+  return {...state,a,contacts:()=>huntContacts(g,u,v,g.time+2)}
+}
+
+test('Blade Tempest forecasts each golem cut once and the launch only on the second',()=>{
+  for(const [distance,hp,n,launch,chase=false] of [
+    [3,1750,6,false],[4,1750,7,false],[5,1920,15,true],[6,1750,16,true],[8,1750,17,true,true]
+  ]){
+    const {g,a,v,step,cue,contacts}=tempestCamp(distance)
+    v.hp=hp
+    if(chase)v.aggro=a
+    const hint=cue()
+    assert.equal(hint.at,advanceTime(g.time,n/30))
+    assert.equal(hint.reason,'Blade Tempest → Smite')
+    assert.equal(contacts().length,distance>=6?1:2)
+    assert.equal(v.aggro,chase?a:null)
+    assert.ok(a.tempestDash&&g.queue.every(j=>!j.fn.field?.seen.size))
+    step(n-1)
+    assert.equal(cue().text,'Blade Tempest → Smite · 0.03s')
+    step()
+    assert.equal(v.hp,hint.remaining)
+    assert.equal(v.launchedUntil>g.time,launch)
+    assert.equal(cue().text,'Smite now')
+  }
+})
+
+test('Blade Tempest Smite uses the armored box, repeating scans and live isolation',()=>{
+  for(const armored of [false,true]){
+    const {g,a,v,step,cue}=tempestCamp(7,armored)
+    v.hp=1680
+    const hint=cue()
+    assert.equal(!!hint.at,armored)
+    step(21)
+    assert.equal(v.hp,hint.remaining??1680)
+    assert.ok(!a.tempestDash)
+  }
+  for(const hp of [1,1000]){
+    const {g,a,v,step,cue,contacts}=tempestCamp(3)
+    const m=g.add(1,'minion',v.spawn,hp,1,1)
+    v.hp=1880
+    const hint=cue()
+    assert.deepEqual(contacts().map(h=>h.power),[160,hp===1?240:160])
+    assert.equal(!!hint.at,hp===1)
+    step(15)
+    assert.equal(!m.hp,hp===1)
+    assert.equal(cue().text==='Smite now',hp===1)
+    if(hint.at)assert.equal(v.hp,hint.remaining)
+  }
+})
+
+test('Blade Tempest omits cancelled and opposing slashes without promising a bot an interruptible KO',()=>{
+  const {g,a,v,contacts,cue,step}=tempestCamp(3)
+  v.hp=100
+  assert.equal(cue().reason,'Blade Tempest KO')
+  assert.equal(campFinishes(g,a,v),false)
+  for(const [key,value] of [['life',a.life+1],['retired',true],['team',1],['hp',0],['stun',g.time+1],['action','Idle']]){
+    const prev=a[key]
+    a[key]=value
+    assert.deepEqual(contacts(),[])
+    a[key]=prev
+  }
+  step(5)
+  a.stun=g.time+.25
+  assert.equal(cue().text,'Smite now')
+  step(16)
+  assert.equal(v.hp,100)
+})
