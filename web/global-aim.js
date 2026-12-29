@@ -1,3 +1,4 @@
+import {halberdPoint,halberdLandingPoint} from './lu-bu.js'
 import {lineRelease} from './line-release.js'
 import {intercept,sunBox,rocketBox,rocketCenter,sunBlast,rocketBlast,cannonPush,cannonKnockback,recoilRange,rocketWindup} from './projectiles.js'
 import {advanceTime} from './match-clock.js'
@@ -49,6 +50,7 @@ export function globalGuide(game,hidden){
   }
   if(hit&&!game.replay&&game.winner==null){
     hit.forecast=shotForecast(game,game.player,hit.target,hit.distance,hit.at,false,hit.prior)
+    if(hit.forecast&&halberdLandingPoint(hit.target,hit.at))hit.forecast.landing=true
     if(hit.victims)for(const {target,prior} of hit.victims){
       if(target===hit.target)continue
       hit.splash??=new Map()
@@ -66,13 +68,35 @@ export function globalImpact(game,hidden,ray=globalRay(game,hidden)){
   // of the projectile passes. Resolve those ticks even with lead off,
   // holding walkers still and following committed Nimbus rides.
   const timed=!ray.lead&&game.heroes.some(e=>
-    e.team!==u.team&&e.hp&&!hidden.has(e)&&(e.invulnerable>game.time||e.recall))
+    e.team!==u.team&&e.hp&&!hidden.has(e)&&(e.invulnerable>game.time||e.recall||e.halberd))
   const marked=game.bombs?.some(b=>b.u.team===u.team&&!b.u.retired)
   if(ray.lead||timed||marked){
     const plan=globalMotion(game,u,rocket,e=>hidden.has(e),ray.draw,{origin,start})
     const hit=globalSweep(plan,ray.origin,dx,dy,range,!ray.lead,ray)
+    if(ray.interrupted)return
+    // Check the old position only for the dodge cue. The real shot
+    // can catch the landing or continue through to a second hero.
+    let limit=hit?.distance??range
+    for(const {target:e} of plan.paths){
+      if(!e.halberd)continue
+      const p=hit?.victims.find(b=>b.target===e)
+      if(p){
+        if(halberdLandingPoint(e,hit.at)){
+          ray.trails??=[]
+          ray.trails.push({target:e,p,inside:true})
+        }
+        continue
+      }
+      const crossing=intercept(game,{u,x:origin.x,y:origin.y,dx,dy},limit,plan.shape,[e])
+      if(!crossing)continue
+      const frame=plan.steps.find(f=>f.lo+f.length+1e-8>=crossing.distance)
+      if(frame&&!halberdPoint(e,frame.time)){
+        ray.dodge=e
+        limit=crossing.distance
+      }
+    }
     if(!ray.lead)return hit
-    ray.trails=[]
+    ray.trails??=[]
     for(const path of plan.paths){
       const e=path.target
       if(!path.dir&&!e.nimbus)continue

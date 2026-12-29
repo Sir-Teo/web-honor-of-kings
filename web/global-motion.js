@@ -1,5 +1,6 @@
+import {projectHalberd,landing,arenaRadius} from './lu-bu.js'
 import {previewWait} from './skill-buffer.js'
-import {advanceTime,tickRate} from './match-clock.js'
+import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {sunRelease,sunSpeed} from './hou-yi.js'
 import {intercept,rocketStep,rocketBox,sunBox,rocketBlast,sunBlast,rocketWindup,rocketCenter,
   cannonPush,cannonKnockback,pushBox,recoilRange} from './projectiles.js'
@@ -25,15 +26,18 @@ export function globalMotion(g,u,rocket,hidden,draw,{shift=0,origin=u,stopAt,sta
   const paths=[]
   for(const target of g.heroes){
     if(!target.hp||target.team===u.team||hidden(target))continue
-    const track=!target.recall&&projectileStride(g,u,target)
+    const track=!target.halberd&&!target.recall&&projectileStride(g,u,target)
     const dir=track&&{x:track.dx,y:track.dy}
     paths.push({target,pending:walkPending(g,target),recall:recallTick(target,g.time),dir,speed:track?.speed,points:[],p:{x:target.x,y:target.y}})
   }
   const first=Math.max(1,Math.ceil((release-g.time)*tickRate-1e-8))
   const steps=[],body={travel:0}
-  // Nimbus Cloud can overtake an arrow. The farthest possible point
-  // of the straight ride is one of its two endpoints.
-  const stopped=Math.max(0,...paths.map(({target:e})=>Math.max(dist(origin,e),e.nimbus?dist(origin,e.spawn):0)))
+  // A committed flight can put a hero farther down the line even
+  // after the projectile has passed the original location.
+  const stopped=Math.max(0,...paths.map(({target:e})=>{
+    const end=e.halberd?.to??(e.nimbus&&e.spawn)
+    return Math.max(dist(origin,e),end?dist(origin,end):0)
+  }))
   for(let n=1;body.travel<=fieldDiagonal;n++){
     const time=advanceTime(g.time,n/tickRate)
     const dt=time-release<1e-8?0:Math.min(1/tickRate,time-release)
@@ -60,6 +64,17 @@ export function globalMotion(g,u,rocket,hidden,draw,{shift=0,origin=u,stopAt,sta
     body.travel+=length
   }
   const plan={u,origin,rocket,shape,steps,paths,shift,stopAt,game:g}
+  // Landing resolves before either weapon releases, including ties.
+  // Flash can move the shooter outside the arena between forecasts.
+  for(const {target} of paths){
+    const leap=target.halberd
+    if(!leap)continue
+    const at=impactTime(g.time,leap.start+landing-g.time)
+    if(at>steps[0].time||u.indomitable>at||u.invulnerable>at||u.untargetableUntil>at||
+       u.shroud>at||u.teleportGuards||g.practice?.guard.has(u))continue
+    plan.launches??=[]
+    plan.launches.push({target,at,center:leap.to})
+  }
   if(drops.length){
     // Keep release-tick drops with the flight. On a tie they land
     // after Shark Cannon but before Burning Sun Arrow.
@@ -88,13 +103,15 @@ function candidate(path,origin,dx,dy,plan,stopped){
       const time=advanceTime(g.time,n/tickRate)
       if(time>=launch.time)break
       if(departed(body,time))return body
+      if(e.halberd)projectHalberd(body,e,time)
       while(plan.before?.[index]?.time===time)applyDrop(g,body,plan.before[index++])
       if(!body.hp)return body
       if(body.nimbus)advanceNimbus(body,time)
       else if(path.dir&&(!stopped||time<plan.stopAt))walkAfterDrop(g,body,path,time)
     }
   }
-  if(departed(body,launch.time)||!plan.rocket||e.untargetableUntil>launch.time||dist(body,origin)>recoilRange||
+  if(e.halberd)projectHalberd(body,e,launch.time)
+  if(departed(body,launch.time)||!plan.rocket||body.untargetableUntil>launch.time||e.untargetableUntil>launch.time||dist(body,origin)>recoilRange||
     !cannonPush(launch,origin,dx,dy,{...body,indomitable:e.indomitable}))return body
   if(!body.spent&&e.shroud>launch.time){
     body.invulnerable=shroudGuardEnd(launch.time)
@@ -118,6 +135,11 @@ function landDrops(plan,frame,bodies){
 
 export function globalSweep(plan,origin,dx,dy,range,stopped=false,guide){
   const {u,rocket,paths,steps,shape}=plan
+  const launch=plan.launches?.find(({center})=>dist(origin,center)<=arenaRadius+1e-8)
+  if(launch){
+    if(guide)guide.interrupted=launch
+    return
+  }
   const bodies=paths.map(path=>candidate(path,origin,dx,dy,plan,stopped))
   const ray={u,x:origin.x,y:origin.y,dx,dy}
   let gone,miss
@@ -135,6 +157,10 @@ export function globalSweep(plan,origin,dx,dy,range,stopped=false,guide){
         continue
       }
       if(!i)continue
+      if(path.target.halberd&&!body.pushed){
+        projectHalberd(body,path.target,frame.time)
+        continue
+      }
       if(body.nimbus){
         advanceNimbus(body,steps[i-1].time)
         continue
@@ -182,6 +208,7 @@ function bearings(plan,primary,direct){
     if(target===primary&&stop)primaryPoint=stop
     const moving=dir||target.nimbus
     if(!moving||target===primary)windows(cuts,area,origin,stop??target,0)
+    if(target.halberd)windows(cuts,area,origin,target.halberd.to,0)
     if(!moving)continue
     const near=pushed&&dist(origin,points[0])<=recoilRange+shift
     if(near)windows(cuts,{lo:shift,hi:shift+pushBox.front,width:pushBox.radius},origin,points[0],0)
@@ -205,7 +232,7 @@ export function tapGlobal(g,u,target,direct,locked,{flash=false,origin=u,hidden,
   if(!landing||flash&&!draw)return direct
   const plan=globalMotion(g,u,u.hero.id===112,e=>hidden?.has(e)||g.concealed(e,u.team),draw,
     {shift:dist(origin,landing),origin,stopAt})
-  if(!plan.paths.some(p=>p.dir||p.target.nimbus)||!plan.paths.some(p=>p.target===target))return direct
+  if(!plan.paths.some(p=>p.dir||p.target.nimbus||p.target.halberd)||!plan.paths.some(p=>p.target===target))return direct
   const group=g.settings.groupAim&&!locked
   function score(v,origin){
     const range=flightRange(origin,v.x,v.y,fieldDiagonal)

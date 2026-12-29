@@ -1,3 +1,4 @@
+import {projectHalberd} from './lu-bu.js'
 import {defenseMotion} from './homing-arrival.js'
 import {dist} from './kits.js'
 import {inSight} from './vision.js'
@@ -53,6 +54,7 @@ function timedContact(g,p,rocket,shape,subject,walk){
     frame.heroes.push({unit:h,x:h.x,y:h.y,hp:h.hp,team:h.team,invulnerable:h.invulnerable,recall:recallTick(h,g.time)})
   }
   const walker=walk&&frame.heroes.find(h=>h.unit===subject)
+  const jumping=frame.heroes.filter(h=>h.unit.halberd)
   const path=flight(p,rocket)
   for(let n=1;!path.done&&path.travel<fieldDiagonal;n++){
     const at=frame.time=advanceTime(g.time,n/tickRate)
@@ -60,6 +62,7 @@ function timedContact(g,p,rocket,shape,subject,walk){
       if(n>horizon*tickRate)return
       placeWalker(walker,walk,at)
     }
+    for(const h of jumping)projectHalberd(h,h.unit,at)
     const hit=fly(frame,path)
     if(hit){
       const {first,distance}=hit
@@ -81,7 +84,7 @@ function timedContact(g,p,rocket,shape,subject,walk){
 export function shotContact(g,p,rocket,subject,route){
   const walk=subject&&(route??defenseMotion(g,subject))
   const shape=rocket?rocketBox:sunBox
-  if(walk||g.heroes.some(h=>h.team!==p.u.team&&h.hp&&(h.invulnerable>g.time||h.recall)))
+  if(walk||g.heroes.some(h=>h.team!==p.u.team&&h.hp&&(h.invulnerable>g.time||h.recall||h.halberd)))
     return timedContact(g,p,rocket,shape,subject,walk)
   const hit=intercept(g,p,rocket?Infinity:fieldDiagonal-(p.travel||0),shape)
   if(!hit)return
@@ -92,9 +95,9 @@ export function shotContact(g,p,rocket,subject,route){
 }
 
 export function exposedToShot(u,hit){
-  const moving=u.nimbus||hit.walker?.unit===u
+  const moving=u.nimbus||u.halberd||hit.walker?.unit===u
   const point=moving&&hit.positions?.find(h=>h.unit===u)||u
-  return !(u.untargetableUntil>hit.at||u.invulnerable>hit.at||u.recall&&point.recall<hit.at-1e-8)&&
+  return !(point.invulnerable>hit.at||u.untargetableUntil>hit.at||u.invulnerable>hit.at||u.recall&&point.recall<hit.at-1e-8)&&
     dist(point,hit.center)<=hit.radius
 }
 
@@ -134,11 +137,13 @@ function flashContact(g,u,point,shots){
   const walk=!point&&defenseMotion(g,u)
   const walker=walk&&frame.heroes.find(h=>h.unit===u)
   // Immunity can expire while the projectile still overlaps a blocker.
+  const jumping=frame.heroes.filter(h=>h.unit.halberd&&(!point||h.unit!==u))
   const flights=shots.map(s=>({...s}))
   let left=flights.length
   for(let i=1;left&&i<=horizon*tickRate;i++){
     const at=frame.time=advanceTime(g.time,i/tickRate)
     if(walker)placeWalker(walker,walk,at)
+    for(const h of jumping)projectHalberd(h,h.unit,at)
     for(const p of flights){
       if(p.done)continue
       const hit=fly(frame,p)

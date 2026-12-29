@@ -5,6 +5,10 @@ import {heroes} from '../web/heroes.js'
 import {shape} from '../web/aim.js'
 import {areaHighlights} from '../web/area-aim.js'
 import {blastGuide,blastPreview} from '../web/blast-aim.js'
+import {globalGuide} from '../web/global-aim.js'
+import {globalSplashes} from '../web/global-splash.js'
+import {shotContact,shotWarning,flashShot,exposedToShot} from '../web/shot-danger.js'
+import {shotCaption} from '../web/shot-forecast.js'
 import {combatAim} from '../web/bot-combat.js'
 import {groundWarning} from '../web/ground-danger.js'
 import {supportAim} from '../web/support-aim.js'
@@ -20,7 +24,7 @@ const ticks=ms=>Math.ceil(ms*tickRate/1000)
 const {grenade,air}=lubanActions,{afterglow}=houYiActions,{slam}=wuyanActions
 const land=ticks(luBuActions.leap.landing)
 const east={x:1,y:0}
-function scene(id,leadAim,gap,leap){
+function scene(id,leadAim,gap,leap,direction=east){
   const g=new Match(hero(id),{leadAim,groupAim:true},null,heroes,null,'Standard',null,hero(123))
   g.bot=g.defend=g.playerActions=()=>{}
   g.time=17/tickRate
@@ -28,7 +32,7 @@ function scene(id,leadAim,gap,leap){
   Object.assign(u,{x:46,y:50,revealed:10})
   Object.assign(v,{x:46+gap,y:50,hp:10000,max:10000,revealed:10})
   const step=n=>{while(n-->0)g.tick(1/tickRate)}
-  assert.ok(g.cast(v,2,{...east,distance:leap}))
+  assert.ok(g.cast(v,2,{...direction,distance:leap}))
   const guide=(hidden=new Set())=>blastGuide(g,hidden,blastPreview(g))
   function hold(slot,distance){
     const aim={...east,distance}
@@ -117,4 +121,140 @@ test('Air Support draws before lift or on landing and checks again when the shel
     step(ticks(air.delay))
     assert.equal(v.hp,hit?.remaining??v.max)
   }
+})
+
+for(const [id,slot,release,early,late] of [
+  [112,1,lubanActions.cannon.release,11,22],
+  [169,2,houYiActions.sunRelease,6,9]
+]){
+  const rocket=id===112,draw=ticks(release)
+  const weapon=rocket?'Shark Cannon':'Burning Sun Arrow'
+  const projectile=g=>(rocket?g.rockets:g.sunArrows)[0]
+  test(weapon+' can punish windup, pass through takeoff or catch the landing',()=>{
+    for(const lead of [false,true])for(const n of [-1,0,late]){
+      const gap=n<0?early:12
+      const {g,u,v,step,hold}=scene(id,lead,gap,5)
+      if(n>0)step(n)
+      const cast=hold(slot,gap),before=[v.x,v.y,v.invulnerable,v.untargetableUntil]
+      const view=globalGuide(g,new Set()),hidden=globalGuide(g,new Set([v]))
+      assert.ok(!hidden.hit&&!hidden.dodge&&!hidden.trails?.length)
+      assert.deepEqual([v.x,v.y,v.invulnerable,v.untargetableUntil],before)
+      const hit=view.hit
+      if(!n){
+        assert.ok(view.dodge===v)
+        assert.ok(!hit)
+        assert.equal(combatAim(g,u,v,slot,gap),null)
+      }else{
+        assert.ok(hit.target===v)
+        assert.equal(hit.at,(17+(n<0?ticks(luBuActions.leap.windup)-1:land))/tickRate)
+        assert.equal(shotCaption(hit.forecast).includes('Landing'),n>0)
+        assert.ok(!view.dodge)
+        if(n>0)assert.equal(view.trails[0].p.x,v.halberd.to.x)
+      }
+      cast()
+      if(lead)assert.equal(globalGuide(g,new Set()).hit?.at,hit?.at)
+      step(draw)
+      const shot=projectile(g)
+      assert.equal(shotContact(g,shot,rocket,v)?.at,hit?.at)
+      assert.equal(globalSplashes(g,u.team,g.time+2,new Set())[0]?.at,hit?.at)
+      step(3)
+      g.player=v
+      if(n>0){
+        // The leaper is out of vision range of the projectile until it closes.
+        assert.equal(shotWarning(g),undefined)
+        step(6)
+      }
+      assert.equal(shotWarning(g)?.at,hit?.at)
+      assert.equal(incomingHits(g,v)?.find(h=>h.u===u)?.at,hit?.at)
+      g.player=u
+      step(hit?Math.round((hit.at-g.time)*tickRate):land-draw-3)
+      assert.equal(v.hp,hit?.forecast.remaining??v.max)
+      assert.equal(v.stun>g.time,!rocket&&n>0)
+    }
+  })
+
+  test(weapon+' passes a leaping front hero and warns the exposed teammate',()=>{
+    const {g,u,v,step,hold}=scene(id,true,12,5)
+    const back=Object.assign(g.makeHero(hero(167),1,1),{x:59,y:50,hp:10000,max:10000,revealed:10})
+    g.heroes.push(back)
+    g.units.push(back)
+    const cast=hold(slot,12)
+    back.x=51
+    assert.ok(!globalGuide(g,new Set()).dodge)
+    back.x=59
+    const {hit,dodge}=globalGuide(g,new Set())
+    assert.ok(hit.target===back&&dodge===v&&!hit.splash?.has(v))
+    cast()
+    step(draw+5)
+    const shot=projectile(g)
+    const impact=shotContact(g,shot,rocket,back)
+    assert.ok(impact.first===back&&!exposedToShot(v,impact))
+    assert.equal(impact.at,hit.at)
+    g.player=v
+    assert.equal(shotWarning(g),undefined)
+    g.player=back
+    assert.equal(shotWarning(g)?.at,hit.at)
+    assert.equal(incomingHits(g,back)?.find(h=>h.u===u)?.at,hit.at)
+    assert.equal(flashShot(g,{x:back.x,y:54})?.clear,true)
+    g.player=u
+    step(Math.round((hit.at-g.time)*tickRate))
+    assert.equal(back.hp,hit.forecast.remaining)
+    assert.equal(v.hp,v.max)
+  })
+
+  test(weapon+' checks control immunity when a landing coincides with release',()=>{
+    for(const immune of [false,true]){
+      const {g,u,v,step,hold}=scene(id,true,2,2)
+      step(land-draw)
+      if(immune)u.indomitable=g.time+1
+      const cast=hold(slot,4)
+      const view=globalGuide(g,new Set())
+      assert.equal(!!view.interrupted,!immune)
+      assert.equal(!!view.hit,immune)
+      assert.ok(!globalGuide(g,new Set([v])).interrupted)
+      cast()
+      step(draw)
+      assert.equal(u.stun>g.time,!immune)
+      assert.equal(!!projectile(g),immune)
+      step(6)
+      assert.equal(v.hp,view.hit?.forecast.remaining??v.max)
+    }
+  })
+}
+
+test('only a leading tap turns Sun Arrow toward a sideways landing',()=>{
+  for(const lead of [false,true]){
+    const {g,u,v,step}=scene(169,lead,15,5,{x:0,y:1})
+    step(10)
+    const tap=g.resolveCast(u,2,null)
+    assert.ok(tap.target===v)
+    assert.equal(tap.v.y>0,lead)
+    Object.assign(g.input,{shape:shape(u.hero,2),castTarget:v,preview:tap.v,autoAim:true})
+    const view=globalGuide(g,new Set())
+    assert.equal(!!view.hit,lead)
+    assert.equal(!!view.dodge,!lead)
+    const bot=combatAim(g,u,v,2,15)
+    assert.ok(bot?.y>0)
+    g.input.preview=g.input.castTarget=null
+    assert.ok(g.cast(u,2))
+    step(land-10)
+    assert.equal(v.hp,view.hit?.forecast.remaining??v.max)
+  }
+})
+
+test('a queued tap reranks visible heroes if the closest takes off on the cast tick',()=>{
+  const {g,u,v,step}=scene(169,true,6,5)
+  const other=Object.assign(g.makeHero(hero(167),1,1),{x:46,y:58,revealed:10})
+  g.heroes.push(other)
+  g.units.push(other)
+  g.settings.target='near'
+  step(ticks(luBuActions.leap.windup)-2)
+  u.silence=g.time+2/tickRate
+  const tap=g.resolveCast(u,2,null)
+  assert.ok(tap.target===v)
+  Object.assign(g.input,{shape:shape(u.hero,2),castTarget:v,preview:tap.v,autoAim:true})
+  const view=globalGuide(g,new Set())
+  assert.ok(view.hit?.target===other)
+  step(2)
+  assert.ok(g.resolveCast(u,2,null).target===other)
 })

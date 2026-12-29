@@ -174,7 +174,7 @@ export function shotCaption(hit,stunDecimals=1){
   if(hit.recalling)return 'Recall before impact · '+hit.delay.toFixed(1)+'s'
   const outcome=hit.protection||(hit.lethal?'KO':Math.ceil(hit.remaining)+' HP')
   const stun=hit.stun?' · '+hit.stun.toFixed(stunDecimals)+'s stun':''
-  return 'Hit in '+hit.delay.toFixed(1)+'s · '+outcome+stun
+  return 'Hit in '+hit.delay.toFixed(1)+'s · '+outcome+stun+(hit.landing?' · Landing':'')
 }
 
 function judgmentHit(g,u,v,at){

@@ -65,9 +65,18 @@ export function halberdPoint(u,at){
   return halberdLandingPoint(u,at)
 }
 
+// A forecast moves a private copy. The landing and protection deadlines
+// are the same as in combat, even when the shot is already in flight.
+export function projectHalberd(body,u,t){
+  const point=halberdLandingPoint(u,t)
+  if(point){
+    body.x=point.x
+    body.y=point.y
+  }else liftHalberd(body,t,u.halberd)
+}
+
 // Run before resolving any unit's hits. A windup can still be punished.
-export function liftHalberd(u,t){
-  const {start}=u.halberd
+export function liftHalberd(u,t,{start}=u.halberd){
   const until=start+landing-1e-8
   if(t+1e-8<start+lift||t>=until)return
   u.untargetableUntil=until

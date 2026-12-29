@@ -36,6 +36,7 @@ import {basicBlocked,magicSkill,windsBlocksBasic} from './strikes.js'
 import {laneContacts} from './lane-impact.js'
 import {tickRate,impactTime,advanceTime} from './match-clock.js'
 import {shotContact,exposedToShot} from './shot-danger.js'
+import {globalMotion,globalSkill,globalSweep} from './global-motion.js'
 import {shotArrival} from './shot-forecast.js'
 import {attackRate,unitAttackInterval,basicReady} from './attack-speed.js'
 import {dist,shieldTotal} from './kits.js'
@@ -46,7 +47,7 @@ import {leapLanding,leapBack} from './dian-wei.js'
 import {brandRelease,brandSpeed,brandDistance,brandBoxes,tempestZones} from './kaizer-motion.js'
 import {chargeLanding,chargeReach,excaliburLanding} from './arthur.js'
 import {shockAndAwe} from './wuyan.js'
-import {travel,clearLine,waypoint} from './nav.js'
+import {travel,clearLine,waypoint,flightRange} from './nav.js'
 import {retreatRoute} from './tower-escape.js'
 import {crossesRing,groundRoute,approachLength} from './ground-route.js'
 import {slashArea,slashContact,souleaterBox,landing,takeoffTick} from './lu-bu.js'
@@ -534,6 +535,17 @@ export function combatAim(g,u,v,i,d){
   const lead=leadAim(g,u,v,i,d)
   const aim=lead||{x:(v.x-u.x)/(d||1),y:(v.y-u.y)/(d||1),distance:d}
   const spec=u.hero.id===538&&i===2?ultimateShape(u,g.time):shape(u.hero,i)
+  if(v.halberd&&globalSkill(u,i)){
+    // Hold the cooldown if the visible line will be empty after lift.
+    // A second hero behind the leap is still a valid interception.
+    const plan=globalMotion(g,u,id===112,e=>g.concealed(e,u.team))
+    const check=({x,y})=>globalSweep(plan,u,x,y,flightRange(u,x,y,spec.reach))
+    if(check(aim))return aim
+    const p=v.halberd.to,distance=dist(p,u)
+    if(!distance||opponentLevel(g,u)==='Easy')return null
+    const turn={x:(p.x-u.x)/distance,y:(p.y-u.y)/distance,distance}
+    return check(turn)?.target===v?turn:null
+  }
   if(v.hero&&opponentLevel(g,u)!=='Easy'){
     const dash=dashAssists[u.hero.id]?.[i]
     if(dash){

@@ -4513,7 +4513,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const ice=iceAim&&[...iceAim.contacts,...iceAim.wave.values(),
       ...iceAim.dodges.map(target=>({target,label:'Takeoff dodge',color:'#b5d9ec'}))]
     if(pierce)for(const {target,p,inside} of pierce.trails)markStride(target,p,inside)
-    if(fanLabels?.length||pierce||ice?.length||clock?.center||blastAim?.contacts.size||blastAim?.dodges?.length||blastAim?.shieldLabel||sweepAim?.contacts.size||tempest||whirl||magma?.contacts.length||tremor?.contacts.length||advance?.target){
+    const dodges=shotGuide?.dodge?[shotGuide.dodge]:blastAim?.dodges
+    if(fanLabels?.length||pierce||ice?.length||clock?.center||blastAim?.contacts.size||dodges?.length||blastAim?.shieldLabel||sweepAim?.contacts.size||tempest||whirl||magma?.contacts.length||tremor?.contacts.length||advance?.target){
       const taken=occupied.concat(barControls),labels=fanLabels??[]
       const reserve=(x,y)=>taken.push({left:x-s*.6,right:x+s*.6,top:y-1.8*s,bottom:y+s*.3})
       reserve(...hudPoint(player))
@@ -4586,7 +4587,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         reserve(x,y)
         labels.push({x,y,text,color:hit.lethal?'#ffab98':color})
       }
-      if(blastAim?.dodges)for(const target of blastAim.dodges){
+      if(dodges)for(const target of dodges){
         const [x,y]=hudPoint(target)
         if(x<0||x>w||y<0||y>h)continue
         reserve(x,y)
@@ -4658,6 +4659,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       globalHint=shotResult.target.hero.name+' · '+shotCaption(shotResult.forecast)
       if(sources.size)globalHint+=' · Includes '+[...sources].join(' and ')
     }
+    if(shotGuide?.dodge)globalHint=(globalHint?globalHint+' · ':'')+shotGuide.dodge.hero.name+' dodges'
+    if(shotGuide?.interrupted)globalHint=shotGuide.interrupted.target.hero.name+' interrupts launch'
     return {healing,healingAim,smiteAim,smiteIdle,timing,finish,pursuit,flashGuide:flashPoint&&landingPlan,
       tremorHint:tremor?.description,tremorFlash:flashPoint?tremor?.description:undefined,
       blastButton:fanHint?0:slingHint?1:globalHint?(shotGuide.rocket?1:2):iceAim?.slot??mechAim?.plan.slot??spinAim?.plan.slot??blastAim?.plan.slot,blastHint:fanHint?.description??slingHint??globalHint??iceAim?.description??blastAim?.description,magmaHint:magma?.description,whirlHint:whirl?.description??(!flashPoint?rotations?.description:undefined),
@@ -4666,7 +4669,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       leapHint:leapHit?.hint,
       vaultHint:vaultHit?.label?vaultHit.label+' · '+vaultHit.hint:vaultHit?.hint,
       searchHint:scan?.description??stormHint,nextSearch:!danger&&scan&&!scan.held?scan.hint:nextSearch?.hint,
-      heartHint,echoHint:echo?.hint,shotHint:shotResult?.forecast?shotCaption(shotResult.forecast):blast?.hint??leapHit?.hint??vaultHit?.hint??heartHint?.text??stormHint??(scan?.held?scan.hint:undefined)??brand?.hint??iceAim?.hint??fanHint?.text??blastAim?.hint??sweepAim?.hint??tempest?.hint??advance?.hint??whirl?.hint??magma?.hint??tremor?.hint??charge?.hint??echo?.hint}
+      heartHint,echoHint:echo?.hint,shotHint:shotResult?.forecast?shotCaption(shotResult.forecast):globalHint??blast?.hint??leapHit?.hint??vaultHit?.hint??heartHint?.text??stormHint??(scan?.held?scan.hint:undefined)??brand?.hint??iceAim?.hint??fanHint?.text??blastAim?.hint??sweepAim?.hint??tempest?.hint??advance?.hint??whirl?.hint??magma?.hint??tremor?.hint??charge?.hint??echo?.hint}
   }
   function dewIcon(y){
     const size=flowers?Math.max(23,s):Math.max(23,s*1.85)
