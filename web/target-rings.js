@@ -240,7 +240,7 @@ export async function targetRings(scene,point=u=>u){
     }
     for(const target of marker?.sweep?.targets??[]){
       if(target!==marker.target&&target!==marker.sunpool&&!hidden.has(target)&&visible(target))
-        rings.add(art[targetStyle(target)].sweep,'Melee target',point(target))
+        rings.add(art[targetStyle(target)].sweep,'Melee target',marker.sweep.landings?.get(target)??point(target))
     }
     const second=marker?.sunpool
     if(second&&!hidden.has(second)&&visible(second))

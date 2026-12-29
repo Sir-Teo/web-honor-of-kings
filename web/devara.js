@@ -17,7 +17,8 @@ import {thunderClips} from './heroes.js'
 import {shape} from './aim.js'
 import {dist,restore,shieldTotal} from './kits.js'
 import {open,travel} from './nav.js'
-import {destination,halberdPoint} from './lu-bu.js'
+import {enemyDistance} from './targeting.js'
+import {destination,halberdPoint,halberdPosition} from './lu-bu.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {projectileStride,strideSamples} from './stride.js'
 import {boltCount,boltDelay,boltPower,boltShield,landingPower,echoLanding,nextBolt} from './millennium-echo.js'
@@ -164,14 +165,28 @@ export const thunderWave=legacy=>waves[+legacy]
 // Count the primary target along with the three possible bounces.
 export const echoLimit=4,echoDelay=.11,echoReach=5
 export const echoDamage=power=>power*.5
-export function echoTarget(g,u,source,seen,visible,point,margin=0){
+
+// A projected wave or bounce may reach a hero who is airborne now.
+// Preserve spawn order and keep live scans on the ordinary match clock.
+export function* thunderTargets(g,u,center,range,at){
+  for(const e of g.units){
+    if(!unit(e)||e.team===u.team||!e.hp)continue
+    const p=halberdPoint(e,at)
+    if(p&&enemyDistance(u,e,center,range,at,p)>=0)yield e
+  }
+}
+
+export function echoTarget(g,u,source,seen,visible,point,margin=0,at){
   let next,distance=Infinity
-  const origin=point?point(source):source
+  const origin=at!=null&&source.halberd?halberdPosition(source,at):point?point(source):source
   // A preview can include a runner approaching the five-unit circle.
   // Compare projected centers in spawn order, keeping the first on ties.
-  for(const e of g.enemies(u,echoReach+margin,origin)){
+  const radius=echoReach+margin
+  const targets=at==null?g.enemies(u,radius,origin):thunderTargets(g,u,origin,radius,at)
+  for(const e of targets){
     if(!unit(e)||seen.has(e)||visible&&!visible(e))continue
-    const d=dist(point?point(e):e,origin)
+    const p=at!=null&&e.halberd?halberdPoint(e,at):point?point(e):e
+    const d=dist(p,origin)
     if(d<=echoReach&&d<distance){next=e;distance=d}
   }
   return next

@@ -1,3 +1,4 @@
+import {halberdPosition,projectHalberd} from './lu-bu.js'
 import {advanceThunderWaves,thunderSlices,echoTarget,echoLimit,echoReach,echoDamage,echoDelay} from './devara.js'
 import {impactTime,tickRate} from './match-clock.js'
 import {targetable} from './targeting.js'
@@ -24,7 +25,9 @@ export function thunderZones(g,team,zones,travel,pack){
   }
   const bolts=[],arcs=[]
   function zone(center,left){
-    zones.push({center,radius:echoReach*left+travel(center)})
+    const radius=echoReach*left+travel(center)
+    zones.push({center,radius})
+    if(center.halberd)zones.push({center:center.halberd.to,radius})
   }
   for(const [seq,s] of g.shots.entries()){
     if(!bolt(s,team,pack)||!s.v.hp||g.concealed(s.v,team))continue
@@ -43,6 +46,7 @@ export function thunderZones(g,team,zones,travel,pack){
 
 export function thunderFlight(g,plan,frame,bodies,hit){
   const {waves,bolts}=plan
+  const jumping=[...bodies].filter(([e,b])=>e.halberd&&b!==e)
   const copy=e=>bodies.get(e)??e
   const visits=seen=>new Set(Array.from(seen,copy))
   // Wish is a separate sweep, even if the locked bolt loses its target.
@@ -60,6 +64,10 @@ export function thunderFlight(g,plan,frame,bodies,hit){
     if(seen.size<echoLimit)arcs.push({shot,from:b,seen,at:impactTime(frame.time,echoDelay)})
   }
   function queued(){
+    for(const [e,b] of jumping){
+      halberdPosition(e,frame.time,b)
+      projectHalberd(b,e,frame.time)
+    }
     for(let i=0;i<arcs.length;){
       const j=arcs[i]
       if(j.at>frame.time+1e-8){i++;continue}

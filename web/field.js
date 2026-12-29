@@ -4149,14 +4149,29 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       ctx.globalAlpha=1
     }
     const sweep=marker?.sweep
+    let thunderHint
+    const pool=marker?.sunpoolGuide,labels=[]
     if((sweep?.plan.kind==='thunder'||sweep?.plan.kind==='punch')&&
       (player.thunderWindup||game.input.attack||game.input.movePreview||game.input.precision&&!game.input.precision.pending)){
+      thunderHint=sweep.description
       for(const {target,p,inside} of sweep.trails??[])markStride(target,p,inside)
       if(sweep.chain?.length)drawBounceGuide(sweep.chain,ctx,hud,screen,hudPoint,ring,s,w,h,occupied.concat(barControls))
+      if(sweep.interrupted){
+        const [x,y]=hudPoint(player)
+        labels.push({x,y,text:'Attack interrupted',color:'#ffab94'})
+      }
+      if(sweep.lost){
+        const [x,y]=hudPoint(marker.engagement?.target??marker.target)
+        if(x>=0&&x<=w&&y>=0&&y<=h)labels.push({x,y,text:'Bolt dodged',color:'#ffab94'})
+      }
+      if(sweep.landings)for(const [target,p] of sweep.landings){
+        if(sweep.chain.some(link=>link.target===target))continue
+        const [x,y]=hudPoint(p)
+        if(x>=0&&x<=w&&y>=0&&y<=h)labels.push({x,y,text:'Wave · Landing',color:'#97ffea'})
+      }
     }
     const bow=marker?.bow
     const lane=areas&&(sweep?.plan.kind==='feather'||sweep?.plan.kind==='strafe')?sweep:null
-    const pool=marker?.sunpoolGuide,labels=[]
     const aimingAttack=game.input.attack||game.input.movePreview||game.input.precision&&!game.input.precision.pending
     const showSpearHits=sweep?.plan.kind==='spear'&&(aimingAttack||sweep.plan.draw)
     if(showSpearHits){
@@ -4670,7 +4685,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       leapHint:leapHit?.hint,
       vaultHint:vaultHit?.label?vaultHit.label+' · '+vaultHit.hint:vaultHit?.hint,
       searchHint:scan?.description??stormHint,nextSearch:!danger&&scan&&!scan.held?scan.hint:nextSearch?.hint,
-      heartHint,echoHint:echo?.description,shotHint:shotResult?.forecast?shotCaption(shotResult.forecast):globalHint??clock?.hint??blast?.hint??leapHit?.hint??vaultHit?.hint??heartHint?.text??stormHint??(scan?.held?scan.hint:undefined)??brand?.hint??iceAim?.hint??fanHint?.text??blastAim?.hint??sweepAim?.hint??tempest?.hint??advance?.hint??whirl?.hint??magma?.hint??tremor?.hint??charge?.hint??echo?.hint}
+      heartHint,thunderHint,echoHint:echo?.description,shotHint:shotResult?.forecast?shotCaption(shotResult.forecast):globalHint??clock?.hint??blast?.hint??leapHit?.hint??vaultHit?.hint??heartHint?.text??stormHint??(scan?.held?scan.hint:undefined)??brand?.hint??iceAim?.hint??fanHint?.text??blastAim?.hint??sweepAim?.hint??tempest?.hint??advance?.hint??whirl?.hint??magma?.hint??tremor?.hint??charge?.hint??echo?.hint}
   }
   function dewIcon(y){
     const size=flowers?Math.max(23,s):Math.max(23,s*1.85)

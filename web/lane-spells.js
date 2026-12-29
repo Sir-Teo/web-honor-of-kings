@@ -109,7 +109,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   const visible=g.units.filter(e=>{
     if(!e.hp||e.team===team||e.retired||e.returning||e.kind==='base'||e.kind==='tower')return false
     const reach=travel(e)
-    return (due(e)||zones.some(z=>dist(e,z.center)<=z.radius+reach+1e-8)||
+    return (due(e)||lightning&&e.halberd||zones.some(z=>dist(e,z.center)<=z.radius+reach+1e-8)||
       winds.some(w=>dist(e,w)<=w.radius+reach+1e-8)||
       fans.some(a=>dist(e,a.fan)<=reach+fanSpeed*seconds+Math.hypot(fanFront,a.fan.width)+1e-8))&&
       !aim?.hidden.has(e)&&!g.concealed(e,team)

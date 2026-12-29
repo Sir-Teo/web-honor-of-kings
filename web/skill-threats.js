@@ -34,8 +34,9 @@ import {airBomb,blowfish} from './projectiles.js'
 
 export const horizon=.9
 
-export function echoThreat(g,h,shot,at,from,struck){
-  return echoContact(g,h,shot,at,h.team,from,struck,g.time+horizon)
+export function echoThreat(g,h,shot,at,from,struck,groundAt){
+  const route=groundAt||((h.nimbus||steering(g,h))&&steeringPath(g,h))
+  return echoContact(g,h,shot,at,h.team,from,struck,g.time+horizon,route)
 }
 
 // Keep the current steering position until another tick changes it.
@@ -169,7 +170,7 @@ export function skillThreats(g,h,add,groundAt){
   // defense prompts use the same held direction as the ground guide.
   // Vision and targeted attacks still belong to the real observer.
   let trajectory=groundAt
-  const ground=hasArena||g.judgments.length||g.warnings.length||g.bombs.length||g.pulseFields.length
+  const ground=hasArena||g.thunderWaves.length||g.judgments.length||g.warnings.length||g.bombs.length||g.pulseFields.length
   const walk=!groundAt&&ground&&(h.nimbus||steering(g,h))?steeringPath(g,h):undefined
   if(g.pulseFields.length)for(const f of g.pulseFields){
     if(f.kind==='phantom'||!visibleField(g,h,f)||hidden.has(f.u))continue
@@ -244,7 +245,7 @@ export function skillThreats(g,h,add,groundAt){
   if(hasThunder)for(const job of g.queue){
     const arc=job.fn.echo
     if(!arc||job.life!==job.u.life||!visible(arc.from,job.u))continue
-    const hit=echoThreat(g,h,arc.shot,impactTime(t,job.at-t),arc.from,arc.seen)
+    const hit=echoThreat(g,h,arc.shot,impactTime(t,job.at-t),arc.from,arc.seen,groundAt)
     if(hit)add(hit)
   }
   if(hasFan)for(let i=0;i<heroes.length;i++){
@@ -256,7 +257,7 @@ export function skillThreats(g,h,add,groundAt){
     if(entry)for(const item of entry.hits)add(item)
   }
   if(g.thunderWaves.length)for(const p of g.thunderWaves){
-    const contact=waveContact(g,h,p,visible)
+    const contact=waveContact(g,h,p,visible,groundAt||walk||h)
     if(contact)add(contact)
   }
   if(g.judgments.length)for(const p of g.judgments){

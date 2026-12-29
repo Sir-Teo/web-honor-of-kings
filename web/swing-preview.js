@@ -92,9 +92,10 @@ function devaraPreview(g,u,v,strike,hidden){
   const track=lead||g.heroes.some(e=>e.nimbus&&g.canFocus(e,hidden))
   const point=track&&flightPositions(g,lead&&stridePositions(g,u))
   const moving=g.input.move.x||g.input.move.y||g.input.flick
-  const start=!strike&&(track||moving)?impactTime(t,basicDeadline(u)-t):t
+  const leap=g.heroes.some(e=>e.halberd&&e.team!==u.team&&e.hp&&!(hidden?hidden.has(e):g.concealed(e,u.team)))
+  const start=!strike&&(track||moving||leap)?impactTime(t,basicDeadline(u)-t):t
   if(!Number.isFinite(start))return
-  const lock=start===t||!point?v:point(v,start)
+  const lock=start===t||!point||v.halberd?v:point(v,start)
   // A tap can take one steering step before committing the heading.
   // Reuse the same approach as the tower and reflection warnings.
   let origin

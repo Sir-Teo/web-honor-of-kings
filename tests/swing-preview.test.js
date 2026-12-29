@@ -6,6 +6,8 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {purchase,indexOf} from '../web/equipment.js'
 import {targetMarker} from '../web/target-rings.js'
+import {incomingHits} from '../web/team-aid.js'
+import {thunderHits} from '../web/thunder-preview.js'
 import {swingGuide} from '../web/swing-preview.js'
 import {advanceFeathers} from '../web/garuda.js'
 import {rideNimbus} from '../web/wukong.js'
@@ -1044,5 +1046,98 @@ test('Valiant Charge checks reflection and tower fire at the sword, including a 
     assert.equal(v.hp<v.max,!miss)
     assert.equal(d.focus===u,!miss)
     assert.ok(Math.abs(returned-predicted)<1e-6)
+  }
+})
+
+function leapLightning(tick,lead=false,direction=1){
+  const scene=lightning(),{g,u,v,a,b}=scene
+  g.settings.leadAim=lead
+  Object.assign(a,g.makeHero(hero(123),1,1),{x:55,y:51,hp:6000,max:6000,revealed:10,ranks:[1,1,1],nextShop:100})
+  Object.assign(b,{x:58,y:53})
+  assert.ok(g.cast(a,2,{x:direction,y:0,distance:2}))
+  for(let n=0;n<tick;n++)g.tick(1/30)
+  g.input.hover=v
+  return scene
+}
+
+test('an empowered wave and each Legacy arc sample the visible leap separately',()=>{
+  for(const lead of [true,false])for(const tick of [0,6,8,14,32,35]){
+    const scene=leapLightning(tick,lead),{g,u,v,a}=scene
+    g.attack(u,v)
+    const before={...a.halberd},origin=[a.x,a.y]
+    const sweep=targetMarker(g).sweep
+    const predicted=thunderHits(g,u,v,sweep.plan,new Set()).map(hit=>
+      [hit.target===a?'a':'b',hit.source,Math.round(hit.at[0]*30)])
+    assert.deepEqual([a.x,a.y],origin)
+    assert.deepEqual(a.halberd,before)
+    assert.equal(sweep.targets.includes(a),tick<8||tick>=32)
+    assert.equal(sweep.chain[1].target===a,tick===0||tick>=32)
+    if(tick>=32){
+      assert.equal(sweep.chain[1].position,a.halberd.to)
+      assert.equal(sweep.chain[1].step,'2 · Wave · Landing')
+      assert.equal(sweep.landings.get(a),a.halberd.to)
+      assert.match(sweep.description,/Lu Bu · Wave and Echo 2 on landing/)
+    }
+    const hidden=thunderHits(g,u,v,sweep.plan,new Set([a]))
+    assert.ok(!hidden.some(hit=>hit.target===a))
+    assert.deepEqual(lightningHits(scene).map(hit=>hit.slice(0,3)),predicted)
+  }
+})
+
+test('a previously struck relay carries the next Echo origin through takeoff',()=>{
+  const scene=leapLightning(3),{g,u,v,a,b}=scene
+  Object.assign(b,{x:61.5,y:51})
+  g.attack(u,v)
+  const sweep=targetMarker(g).sweep
+  assert.deepEqual(sweep.chain.map(h=>[v,a,b].indexOf(h.target)),[0,1,2])
+  for(let i=0;i<14;i++)g.tick(1/30)
+  assert.equal(g.time,17/30)
+  const hp=b.hp
+  const arc=g.queue.find(job=>job.fn.echo)
+  assert.equal(arc.fn.echo.from,a)
+  const alert=incomingHits(g,b)?.find(hit=>hit.source===arc.fn.echo.shot)
+  assert.equal(alert?.at,21/30)
+  assert.ok(!arc.fn.echo.seen.has(b))
+  for(let i=0;i<4;i++)g.tick(1/30)
+  assert.ok(b.hp<hp)
+})
+
+test('losing the primary bolt on takeoff removes all bounces but leaves the wave',()=>{
+  for(const tick of [4,5,16]){
+    const {g,u,v,a}=leapLightning(tick)
+    g.input.hover=a
+    g.attack(u,a)
+    const sweep=targetMarker(g).sweep
+    assert.ok(sweep.targets.includes(v))
+    assert.equal(sweep.lost,tick>=5)
+    assert.equal(sweep.chain.length>0,tick===4)
+    const hp=a.hp
+    for(let i=0;i<23;i++)g.tick(1/30)
+    assert.equal(a.hp<hp,tick===4)
+    assert.ok(v.hp<6000)
+  }
+})
+
+test('a tied landing permits release, an earlier knockup cancels the entire attack',()=>{
+  for(const tick of [37,38]){
+    const scene=leapLightning(tick,false,-1),{g,u,v,a}=scene
+    u.thunderHit=0
+    g.attack(u,v)
+    const sweep=targetMarker(g).sweep
+    assert.equal(sweep.interrupted===a,tick===38)
+    assert.equal(sweep.targets.includes(a),tick===37)
+    const hits=lightningHits(scene)
+    assert.equal(hits.length,tick===37?1:0)
+  }
+})
+
+test('Countersiege prices only the wave and bounces that survive the leap',()=>{
+  for(const tap of [true,false])for(const tick of [0,6,8,32,38]){
+    const {g,u,v,a,b}=leapLightning(tick)
+    startCountersiege(g,a)
+    startCountersiege(g,b)
+    const risk=counterRisk(g,u,v,tap)
+    assert.ok(risk?.loss>0)
+    assert.ok(Math.abs(fire(g,u,v,tap)-risk.loss)<1e-6)
   }
 })

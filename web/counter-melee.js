@@ -1,3 +1,5 @@
+import {boltInterrupt} from './thunder-preview.js'
+import {takeoffTick} from './lu-bu.js'
 import {criticalMultiplier,criticalStep} from './attack-limits.js'
 import {basePower,strike} from './strikes.js'
 import {arcPower,isolatedPower} from './melee.js'
@@ -21,10 +23,11 @@ export function meleeHits(g,u,v,d,plan,forecast){
   if(!ticks)return []
   const at=advanceTime(t,ticks[0]/tickRate)
   if(kind==='thunder'){
+    if(boltInterrupt(forecast?.clock??g,u,plan))return []
     const main=forecast?forecast.main:at
-    const extra=thunderHits(g,u,v,plan,undefined,forecast).map(hit=>({...hit,secondary:true,
+    const extra=thunderHits(g,u,v,plan,undefined,forecast,false).map(hit=>({...hit,secondary:true,
       power:hit.magic ? .75*enhancedDamage(u) : .5*basePower(u,t)}))
-    return main==null?extra:[{target:v,at:[main]},...extra]
+    return main==null||main>=takeoffTick(v,g.time)?extra:[{target:v,at:[main]},...extra]
   }
   const swing=kind==='arc'||kind==='hammer'
   if(swing&&g.player===u)plan=movingSwing(g,u,plan,at)

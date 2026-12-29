@@ -68,7 +68,7 @@ async function check(browser,width,height){
     }
     const ctx=CanvasRenderingContext2D.prototype,{fillText}=ctx
     ctx.fillText=function(text,x,y,...args){
-      if(window.labels&&(/^Reflect · /.test(text)||text==='2 · Wave'||text==='2'))
+      if(window.labels&&(/^Reflect · /.test(text)||text==='2 · Wave'||text==='2'||/Landing$/.test(text)))
         window.labels.push({text,x,y})
       return fillText.call(this,text,x,y,...args)
     }
@@ -81,7 +81,7 @@ async function check(browser,width,height){
   })
   await p.route('**/game.js',async route=>{
     const response=await route.fetch()
-    const teams=[[537,169,110,112,118],[167,109,153,105,142]]
+    const teams=[[537,169,110,112,118],[167,109,123,105,142]]
     const body=(await response.text()).replace('matchTeams(pick,pool)',
       JSON.stringify(teams)+'.map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
     await route.fulfill({response,body})
@@ -160,6 +160,45 @@ async function check(browser,width,height){
       return {loss:Math.round(hp-u.hp),grounded:!v.nimbus}
     })
     assert.deepEqual(result,{loss:Number(warning.text.match(/~(\d+)/)[1]),grounded:true})
+
+    // The same secondary can dodge the wave and Echo, then receive
+    // both when the attack starts closer to the end of his leap.
+    const preview=async ticks=>p.evaluate(ticks=>{
+      const g=game,u=g.player,[v,m,a]=g.heroes.slice(5)
+      if(ticks===14){
+        Object.assign(u,{x:50,y:50,next:g.time,busy:g.time,thunderHit:130,legacyUntil:130})
+        Object.assign(v,{x:85,y:85,counterUntil:0})
+        Object.assign(m,{x:56,y:50,stun:130,revealed:130})
+        Object.assign(a,{x:55,y:51,hp:6000,max:6000,revealed:130,ranks:[1,1,1],nextShop:Infinity})
+        if(!g.cast(a,2,{x:1,y:0,distance:2}))throw Error('leap')
+        if(g.lockedHero()!==m)g.lockHero(m)
+      }
+      Object.assign(g.input,{attack:false,move:{x:0,y:0}})
+      for(let i=0;i<ticks;i++)g.tick(1/30)
+      g.input.attack=true
+      const marks=paint()
+      return {marks,hint:document.querySelector('#attack').getAttribute('aria-description')}
+    },ticks)
+    const dodge=await preview(14)
+    assert.doesNotMatch(dodge.hint??'',/Lu Bu/)
+    assert.ok(!dodge.marks.some(m=>m.text.includes('Wave')))
+    const land=await preview(18)
+    assert.match(land.hint??'',/Lu Bu · Wave and Echo 2 on landing/)
+    const mark=land.marks.find(m=>m.text==='2 · Wave · Landing')
+    assert.ok(mark&&mark.x>0&&mark.x<width&&mark.y>0&&mark.y<height,JSON.stringify(land))
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/legacy-leap-'+width+'.png'})
+    await touch('touchEnd')
+    const after=await p.evaluate(()=>{
+      const g=game
+      g.input.attack=true
+      g.tick(1/30)
+      g.input.attack=false
+      for(let i=0;i<20;i++)g.tick(1/30)
+      paint()
+      return [g.heroes[7].hp,document.querySelector('#attack').dataset.echoHint]
+    })
+    assert.ok(after[0]<6000)
+    assert.equal(after[1],undefined)
     assert.deepEqual(errors,[])
     console.log(width,height,canvas?'Canvas':'WebGL','Legacy labels, stealth, Nimbus landing and reflection OK')
   }finally{await p.close()}

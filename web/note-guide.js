@@ -24,11 +24,14 @@ export function drawBounceGuide(path,ctx,hud,screen,hudPoint,ring,s,w,h,taken){
   const moving=path[0]?.step!=null
   if(!moving&&path.length<2&&!path[0]?.blocked&&!path[0]?.ko&&!path[0]?.protection)return
   const {marks,links}=noteGuide(path)
+  const positions=new Map()
+  for(const {target,position} of path)if(position)positions.set(target,position)
+  const point=e=>positions.get(e)??e
   ctx.save()
   ctx.beginPath()
   for(const [a,b] of links){
-    ctx.moveTo(...screen(a))
-    ctx.lineTo(...screen(b))
+    ctx.moveTo(...screen(point(a)))
+    ctx.lineTo(...screen(point(b)))
   }
   ctx.strokeStyle='#041d36b3'
   ctx.lineWidth=4
@@ -47,8 +50,8 @@ export function drawBounceGuide(path,ctx,hud,screen,hudPoint,ring,s,w,h,taken){
   for(const {target,first,steps,blocked,loss,protection,ko} of marks){
     const color=blocked?'#ffac9d':first?'#ffda72':'#97ffea'
     const radius=target.hero?1.65:1.18
-    if(!first||blocked)ring(...screen(target),s*radius,color,blocked?3:2)
-    const [x,y]=hudPoint(target)
+    if(!first||blocked)ring(...screen(point(target)),s*radius,color,blocked?3:2)
+    const [x,y]=hudPoint(point(target))
     if(x<0||x>w||y<0||y>h)continue
     let text=blocked?blocked===true||blocked==='Shroud'?'Block':blocked:steps.join('·')
     if(!blocked&&ko)text+=' · KO'

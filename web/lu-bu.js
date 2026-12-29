@@ -114,6 +114,18 @@ export function destination(start,end){
   return {x:start.x,y:start.y}
 }
 
+// A previous lightning contact remains the origin of the next arc
+// even while the hero is airborne and cannot receive another hit.
+export function halberdPosition(u,t,out={}){
+  const {from,to,start}=u.halberd
+  const distance=Math.hypot(to.x-from.x,to.y-from.y)
+  const travel=Math.max(0,Math.min(leap.travel/1000,t-start-lift))
+  const progress=distance?Math.min(1,travel*leap.speed/1000/distance):1
+  out.x=from.x+(to.x-from.x)*progress
+  out.y=from.y+(to.y-from.y)*progress
+  return out
+}
+
 export function advanceHalberd(u,t){
   if(u.halberdSlash&&t+1e-8>=u.halberdSlash.at){
     const {strike}=u.halberdSlash
@@ -121,12 +133,8 @@ export function advanceHalberd(u,t){
     strike()
   }
   if(!u.halberd)return
-  const {from,to,start,land}=u.halberd
-  const distance=Math.hypot(to.x-from.x,to.y-from.y)
-  const travel=Math.max(0,Math.min(leap.travel/1000,t-start-lift))
-  const progress=distance?Math.min(1,travel*leap.speed/1000/distance):1
-  u.x=from.x+(to.x-from.x)*progress
-  u.y=from.y+(to.y-from.y)*progress
+  const {to,start,land}=u.halberd
+  halberdPosition(u,t,u)
   if(t+1e-8>=start+landing){
     Object.assign(u,to)
     u.walkFrom=start+leapDuration
