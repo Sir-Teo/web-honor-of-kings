@@ -153,7 +153,7 @@ function project(g,u,m,at,shots,delay,windup=g,hits){
   function incoming(i,hp){
     let total=0
     while(index<shots.length&&shots[index].tick<=at[i]+delay){
-      const {a,power,scale,tempest,magic,time,spell,point,advance,pure,freezeEnd,mark,rocketRank,roll,pool}=shots[index++]
+      const {a,power,scale,tempest,magic,time,spell,point,advance,pure,freezeEnd,mark,rocketRank,roll,pool,wildfire}=shots[index++]
       if(pool&&a===u){
         if(ownItems[pool])continue
         ownItems[pool]=true
@@ -168,7 +168,7 @@ function project(g,u,m,at,shots,delay,windup=g,hits){
       // A dagger may detonate between shafts. Include earlier allied
       // and player damage in the missing-health term at this contact.
       const missing=m.max-(hp-total)
-      const amount=mark?slingBurst(mark,m.max,Math.max(0,hp-total)):power
+      const amount=mark?slingBurst(mark,m.max,Math.max(0,hp-total)):wildfire?wildfire(hp-total):power
       const factor=magic?defenseMultiplier(a,defender,time,true):scale
       const adjusted=adjustedDamage({time,paths:g.paths},a,m,amount,hp-total,tempest,point)
       total+=(adjusted+frozenBonus(a,defender,time))*factor
@@ -250,7 +250,7 @@ export function laneForecast(g,u,m,d,start=0,previews,lead){
     }
     return hit
   }
-  function record(a,n,order,power,{magic=false,secondary=false,tempest,spell,point,advance,pure,freezeEnd,mark,rocketRank,roll,pool,seq=0}={}){
+  function record(a,n,order,power,{magic=false,secondary=false,tempest,spell,point,advance,pure,freezeEnd,mark,rocketRank,roll,pool,wildfire,seq=0}={}){
     contacts??=laneContacts(windup,u,m,d)
     if(!contacts)return
     const tick=n+Number(order>phase(u,contacts))-start
@@ -264,7 +264,7 @@ export function laneForecast(g,u,m,d,start=0,previews,lead){
     else if(a.kind==='tower')scale=towerHitScale(m)
     else if(a.kind!=='base'&&!magic&&!pure)scale=defenseMultiplier(a,m,at,false,secondary)
     shots??=[]
-    shots.push({tick,n,order,seq,a,power,scale,tempest,magic,time:at,spell,point,advance,pure,freezeEnd,mark,rocketRank,roll,pool})
+    shots.push({tick,n,order,seq,a,power,scale,tempest,magic,time:at,spell,point,advance,pure,freezeEnd,mark,rocketRank,roll,pool,wildfire})
     return true
   }
   function swing(s,seq){

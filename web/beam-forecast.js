@@ -1,4 +1,5 @@
 import {beamGap,beamReach,beamWidth,turnBeam,beamInterrupted} from './beam.js'
+import {steeringInput,singleStep} from './ground-steering.js'
 import {manualHero} from './difficulty.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 
@@ -7,27 +8,36 @@ export function channeling(a,team,t){
   return shot&&a.team===team&&a.hp&&!a.retired&&a.beam>t&&shot.start===a.beamStart&&shot.life===a.life
 }
 
+// Contact precedes steering. Queued casts turn on the release tick,
+// immediate casts on the following tick. A flick lasts one step even
+// when the first pulse is still several ticks away.
+export function beamSources(g,a,origin=a,face=a.face,wait=0){
+  const source={x:origin.x,y:origin.y,face}
+  const steer=a===manualHero(g)&&(g.input.beamAim||steeringInput(g))
+  const last=steer&&!g.input.beamAim&&singleStep(g)?1:Infinity
+  let next=Math.max(1,Math.round(wait*tickRate))
+  return n=>{
+    if(steer)while(next<n&&next<=last){
+      turnBeam(source,steer,1/tickRate)
+      next++
+    }
+    return {...source}
+  }
+}
+
 // Use the actual remaining jobs. A recast can leave canceled pulses
 // in the queue, and a partial tick can change the next arrival.
 export function beamPulses(g,a,end=Infinity){
-  const events=[],source={x:a.x,y:a.y,face:a.face}
+  const events=[],source=beamSources(g,a)
   // Control breaks the channel after this tick's queued pulse.
   const next=advanceTime(g.time,1/tickRate)
   const last=beamInterrupted(a,next)?Math.min(end,next+1e-8):end
-  const steer=a===manualHero(g)&&(g.input.beamAim||g.input.move)
-  let turned=0
   for(const [order,job] of g.queue.entries()){
     if(job.u!==a||job.fn.beamShot!==a.beamShot||job.life!==a.life||job.at>last||job.at>=a.beam)continue
     const at=impactTime(g.time,job.at-g.time)
     if(at>=a.beam)continue
     const n=Math.round((at-g.time)*tickRate)
-    // Contact precedes steering. Project held input only and keep
-    // the bot's current bearing without touching its targeting history.
-    if(steer&&(steer.x||steer.y))while(turned<n-1){
-      turnBeam(source,steer,1/tickRate)
-      turned++
-    }
-    events.push({a,source:{...source},at,n,order,shot:a.beamShot})
+    events.push({a,source:source(n),at,n,order,shot:a.beamShot})
   }
   return events
 }

@@ -3222,3 +3222,84 @@ test('Roaring Sun spends the physical visit once, keeps separate burns and respe
     assert.deepEqual(hits,[...new Set([...visible,...(at?[at]:[])])].sort((x,y)=>x-y))
   }
 })
+
+function wildfireLane(distance=10){
+  const state=scene(538,169,5,distance),{g,a,m,step,minion}=state
+  Object.assign(a,{stacks:3,willUntil:g.time+5})
+  const front=minion(a.x+3,a.y,2000)
+  g.attack(a,front)
+  const fire=g.queue.find(job=>job.fn.wildfire).fn.wildfire
+  function release(){
+    for(let n=0;n<=tickRate&&!fire.origin;n++)step()
+    assert.ok(fire.origin&&fire.seen.has(front)&&!fire.seen.has(m))
+  }
+  return {...state,fire,front,release}
+}
+
+test('released Wildfire switches Last Hit through the first soldier even after a stun',()=>{
+  for(const [distance,ticks] of [[7,2],[10,6],[12,9]]){
+    const {g,u,a,m,other,fire,release,forecast,step}=wildfireLane(distance)
+    assert.equal(forecast().hp,m.hp)
+    release()
+    Object.assign(a,{x:46,y:54,stun:g.time+1})
+    const before=[a.critCharge,fire.previous,fire.seen.size]
+    assert.ok(forecast().hp<=0)
+    assert.equal(lastHitHint(g,m),false)
+    const {unit,gold}=lastHitGuide(g)
+    assert.equal(unit,other)
+    assert.equal(lanePlan(g,u,m).target,other)
+    assert.equal(g.auxiliaryTarget('minion'),other)
+    assert.deepEqual([a.critCharge,fire.previous,fire.seen.size],before)
+    g.attack(u,other)
+    step(ticks-1)
+    assert.equal(m.hp,36)
+    step()
+    assert.ok(fire.seen.has(m)&&!m.hp)
+    step(14)
+    assert.deepEqual(g.fx.filter(f=>f.lastHit).map(f=>f.text),['+'+gold+'g'])
+  }
+})
+
+test('Wildfire spends a crit step on a blocked body and uses remaining HP after an earlier tower shot',()=>{
+  const {g,u,a,m,front,fire,step,release,forecast,minion}=wildfireLane()
+  release()
+  const blocked=minion(fire.origin.x+7,fire.origin.y,2000)
+  blocked.immune=g.time+1
+  m.hp=4500
+  a.bonus={...a.bonus,crit:50}
+  a.critCharge=0
+  const tower=g.defenses.find(e=>e.kind==='tower'&&e.team===u.team)
+  g.shots.push({u:tower,v:m,life:m.life,x:m.x-1,y:m.y,speed:tickRate,damage:1000})
+  const {hp}=forecast()
+  assert.equal(a.critCharge,0)
+  assert.deepEqual([...fire.seen],[front])
+  assert.ok(hp>0&&hp<3500)
+  step(6)
+  assert.ok(fire.seen.has(blocked)&&fire.seen.has(m))
+  assert.equal(blocked.hp,2000)
+  assert.equal(a.critCharge,0)
+  assert.ok(Math.abs(hp-m.hp)<1e-7)
+  assert.equal(forecast().hp,m.hp)
+})
+
+test('Wildfire respects the final strip edge and drops stale or canceled attacks',()=>{
+  const {g,a,m,fire,release,forecast,step}=wildfireLane(12)
+  release()
+  for(const [key,value] of [['life',a.life+1],['retired',true],['team',1-a.team],['hp',0]]){
+    const prev=a[key]
+    a[key]=value
+    assert.equal(forecast().hp,m.hp)
+    a[key]=prev
+  }
+  m.y=fire.origin.y+fire.form.width
+  assert.ok(forecast().hp<=0)
+  m.y+=.0001
+  assert.equal(forecast().hp,m.hp)
+  step(10)
+  assert.equal(m.hp,36)
+  const interrupted=wildfireLane()
+  interrupted.a.stun=g.time+2
+  interrupted.step(40)
+  assert.ok(!interrupted.fire.origin)
+  assert.equal(interrupted.forecast().hp,36)
+})

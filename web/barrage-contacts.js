@@ -1,4 +1,4 @@
-import {flameIntercept,flameRelease} from './flame-motion.js'
+import {flameIntercept,flameOrigin,flameRelease} from './flame-motion.js'
 import {shroudGuardEnd} from './wukong.js'
 import {firePath,fireLanes,fireFocus,fireContact,maxFocus} from './angela-path.js'
 import {flameTargets} from './angela.js'
@@ -14,8 +14,8 @@ export function fireLaneHit(g,p,hidden,skip){
   return {target,reach,at:impactTime(g.time,wait)}
 }
 
-export function barrageAim(g,u,aim,hidden,motion,pending){
-  const lanes=pending??fireLanes(u,aim,fireFocus(aim))
+export function barrageAim(g,u,aim,hidden,motion,pending,origin=motion?.origin??flameOrigin(g,u,0)){
+  const lanes=pending??fireLanes(origin,aim,fireFocus(aim))
   const release=pending?.[0]?.release??flameRelease(g,u,0)
   const contacts=new Map(),positions=motion?new Map():null
   for(const p of lanes){
@@ -55,7 +55,7 @@ export function barrageHits(h,times){
 // Compare changes of focus and small turns, giving priority to keeping
 // fireballs on the selected hero. A nearer focus can spread the outer
 // pair past another hero or cover two nearby opponents.
-export function assistedBarrage(g,u,primary,aim,motion){
+export function assistedBarrage(g,u,primary,aim,motion,origin){
   const d=aim.distance
   if(!(d>firePath.width)||g.concealed(primary,u.team))return aim
   const visible=new Set(g.heroes.filter(e=>e.team!==u.team&&e.hp&&!g.concealed(e,u.team)))
@@ -63,7 +63,7 @@ export function assistedBarrage(g,u,primary,aim,motion){
   const hidden=e=>!visible.has(e)
   let best=-1,choice=aim
   function consider(v){
-    const {contacts}=barrageAim(g,u,v,hidden,motion)
+    const {contacts}=barrageAim(g,u,v,hidden,motion,null,origin)
     let main=0,extra=0
     for(const [e,times] of contacts){
       if(e.teleportGuards||g.practice?.guard.has(e))continue

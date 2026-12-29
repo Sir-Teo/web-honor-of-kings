@@ -11,7 +11,7 @@ import {tapFan} from './fan-aim.js'
 import {isolateHearts} from './heart-step.js'
 import {steerFan} from './fan-steering.js'
 import {flameFlash} from './flame-preview.js'
-import {flameMotion,flameLead} from './flame-motion.js'
+import {flameMotion,flameLead,flameOrigin} from './flame-motion.js'
 import {assistedBarrage} from './barrage-contacts.js'
 import {assistedCinders,leadCinders} from './cinder-contacts.js'
 import {evadeCinders} from './cinder-danger.js'
@@ -1823,7 +1823,8 @@ export class Match{
     const star=u===human&&id===538&&i===2&&!u.star
     const cloud=u===human&&id===538&&i===1
     const thunder=u===human&&id===537&&!i
-    const origin=u===human&&id===537&&i<2&&(!aim||portrait)?thunderOrigin(this,u,previewWait(this,i)):
+    const origin=u===human&&id===142&&(!aim||portrait)?flameOrigin(this,u,i):
+      u===human&&id===537&&i<2&&(!aim||portrait)?thunderOrigin(this,u,previewWait(this,i)):
       u===human&&id===153&&i>0&&(!aim||portrait)?gaoOrigin(this,u,i,previewWait(this,i)):
       (moon||cloud||star)&&!aim&&!portrait?yingOrigin(this,u,i,previewWait(this,i)):
       u===human&&groundCast(id,i)?blastOrigin(this,i):castOrigin(u,i,t)??u
@@ -1920,15 +1921,15 @@ export class Match{
       aim=tapGlobal(this,u,target,aim||dir(u,target),lockedAim)
     }else if((id===142||id===106&&!i)&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&
       (this.settings.leadAim||!lockedAim&&this.settings.groupAim)){
-      const direct=aim||{...dir(u,target),distance:dist(u,target)}
+      const direct=aim||{...dir(origin,target),distance:dist(origin,target)}
       if(id===106)aim=tapFan(this,u,target,direct,lockedAim)
-      else if(i===2)aim=tapBeam(this,u,target,direct,lockedAim)
+      else if(i===2)aim=tapBeam(this,u,target,direct,lockedAim,origin)
       else{
-        const motion=flameMotion(this,u,i,e=>this.concealed(e,u.team))
+        const motion=flameMotion(this,u,i,e=>this.concealed(e,u.team),null,origin)
         aim=i?leadCinders(this,u,target,direct,motion):flameLead(motion,u,target,direct)
         if(this.settings.groupAim&&!lockedAim){
           const assist=i?assistedCinders:assistedBarrage
-          aim=assist(this,u,target,aim,motion)
+          aim=assist(this,u,target,aim,motion,origin)
         }
       }
     }else if(u===human&&target?.hero&&(pierce||groundSpell(u.hero,spec))&&

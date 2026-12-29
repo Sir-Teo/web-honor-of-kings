@@ -211,7 +211,7 @@ An injured enemy soldier’s HP strip can rise up to 40 pixels when the player�
 
 A camp name and HP can slide to either side when they cover a hero or a landing ring. The health strip and its tap target stay in place. The text stays over at least part of the strip and keeps its original position if neither side has room.
 
-The camp marked for Smite can rise up to 48 pixels to clear hero bars. When an allied Ying has both Resist and Spear Will, the camp can rise up to 60 pixels to clear both badges. In a short landscape view, the settled Resist badge can sit beside the monster’s HP number. The narrow ally bar can move down six pixels if it still clears the hero model. Its label, sword, damage preview and tap area move together. These spacing limits are browser layout choices. Each group stays put if the new row would cover another group or a control.
+The camp marked for Smite can rise up to 48 pixels to clear hero bars. During Roaring Sun, Ying and the camp can move up together if the Spear Will icon also has a clear slot. When an allied Ying has both Resist and Spear Will, the camp can rise up to 60 pixels to clear both badges. In a short landscape view, the settled Resist badge can sit beside the monster’s HP number. The narrow ally bar can move down six pixels if it still clears the hero model. Its label, sword, damage preview and tap area move together. These spacing limits are browser layout choices. Each group stays put if the new row would cover another group or a control.
 
 The screen edge can hold a hero bar back only while its hero is in view. Controls draw over the battlefield, so a hero walking behind a button takes their bar along. While spectating, damage numbers account for the full respawn panel, the camera button and any team report.
 
@@ -234,6 +234,8 @@ All 21 playable heroes have artwork for their active skills and passives, includ
 Ying’s ultimate switches to Spin and then Sweep. Devara’s first two skills show their Legacy icons while Millennium Echo is active. The HUD, skill guide and team reports use the same live skill state. The browser preloads alternate icons for the selected hero and changes the image only when that state changes.
 
 Devara’s basic skills replace attack 53700 with 53709 in the APK action records. The enhanced Attack button uses the lightning artwork from Wish of the Living. The APK has two identical texture streams for this artwork, but the link between the detached streams and 53709 remains unconfirmed. Garuda keeps the Wings of Judgment icon with a **Burst** label while he can scatter his remaining arrows.
+
+When Daji changes targets or reverses her aim, the first frame uses the new status text to place the damage or lock warning. The next frames reuse the measured text bounds.
 
 The in-match status strip uses five 46 × 46 APK sprites. Lian Po uses 10501 for Battle Spirit. Angela’s speed and Burning share 14202. Hou Yi uses 16901 for Chastising Shot and 16911 for Volley. Ying uses 53809 for Spear Will. The detached pixel streams are visual matches. These smaller sprites load with the relevant heroes.
 

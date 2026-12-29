@@ -22,8 +22,8 @@ import {advanceTime,impactTime,impactCountdown,tickRate} from './match-clock.js'
 import {leashRemaining} from './jungle.js'
 import {dist} from './kits.js'
 
-// Recompute the detonation from the health left by earlier contacts.
-const contactPower=(hit,v)=>hit.mark?slingBurst(hit.mark,v.max,v.hp):hit.power
+// Read missing health after earlier contacts, including Hunter ticks.
+const contactPower=(hit,v)=>hit.mark?slingBurst(hit.mark,v.max,v.hp):hit.wildfire?hit.wildfire(v.hp):hit.power
 
 function damage(g,u,v,power,at,hp,magic,pure,secondary,point){
   if(v.invulnerable>at||!magic&&!pure&&v.immune>at)return 0
@@ -260,7 +260,7 @@ function opening(g,u,v,lethal){
     if(contacts.length&&!v.boss&&!v.sideObjective&&target.aggro&&dist(v,target.aggro)>v.range)
       for(let i=contacts.length-1;i>=0;i--){
         const hit=contacts[i]
-        if(hit.star||hit.roar||hit.launch!=null&&target.stun>=hit.at)continue
+        if(hit.star||hit.roar||hit.wildfire||hit.launch!=null&&target.stun>=hit.at)continue
         if(!hit.shadow&&!hit.mark&&!hit.global&&!hit.daji&&!hit.qiao&&!hit.arrow&&!hit.oak&&!hit.fire&&!hit.judgment&&!hit.note&&!hit.brand&&!hit.timeSpell&&!hit.secondary)contacts.splice(i,1)
       }
   }

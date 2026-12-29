@@ -74,7 +74,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   const orbs=judgmentZones(g,u.team,include)
   const blades=hasBlade?campBlades(g,u.team,seconds,include):[]
   const notes=noteZones(g,u.team,seconds,include)
-  const relays=bolts.length>0||splashes.length>0||arrows.length>0||!!timePlan||blades.length>0||notes.length>0||orbs.length>0
+  const relays=stars?.waves||bolts.length>0||splashes.length>0||arrows.length>0||!!timePlan||blades.length>0||notes.length>0||orbs.length>0
   const shots=g.dajiShots.filter(p=>!p.drawing&&p.u.team===u.team&&!p.u.retired&&
     (relays||(p.target?pack.includes(p.target):!p.struck.has(v)))&&inSight(g,p,u.team,u))
   if(!stars&&!beam&&!shots.length&&!plan&&!flames.length&&!vortices.length&&!qiaoPlan&&!relays)return
@@ -103,8 +103,8 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   // Preserve spawn order across relays and interceptors. Fireballs
   // stop at a hero, Cinders on the first body. A soldier can reduce
   // fan damage on both passes.
-  const motionNeeded=notes.length||timePlan||blades.length||bolts.length||qiaoPlan?.fans.length
-  const includeMinions=bolts.length||blades.length||arrows.length||orbs.length||notes.length||timePlan?.shots.length||timePlan?.carriers.length||qiaoPlan?.fans.length||
+  const motionNeeded=stars?.waves||notes.length||timePlan||blades.length||bolts.length||qiaoPlan?.fans.length
+  const includeMinions=stars?.waves||bolts.length||blades.length||arrows.length||orbs.length||notes.length||timePlan?.shots.length||timePlan?.carriers.length||qiaoPlan?.fans.length||
     flames.some(p=>p.slot)||plan&&(plan.arcs.length||plan.bolts.some(({s})=>s.legacy))
   if(flames.length||includeMinions){
     const visible=g.units.filter(e=>bodies.has(e)||(includeMinions||e.hero)&&!pack.includes(e)&&e.team!==u.team&&e.hp&&
@@ -197,7 +197,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
     return landed
   }
   const clock=timePlan&&timeFlight(g,timePlan,sim,bodies,timeHit,schedule)
-  const motion=clock||(bolts.length||qiaoPlan?.fans.length?projectileMotion(g,sim,bodies):null)
+  const motion=clock||(stars?.waves||bolts.length||qiaoPlan?.fans.length?projectileMotion(g,sim,bodies):null)
   sim.oakBolts=copyOakBolts(bolts,bodies,(p,m,power)=>{
     const at=sim.time,a=p.u
     if(m.invulnerable>at||!m.hp||m.returning)return
@@ -246,13 +246,15 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   const qiao=qiaoPlan&&qiaoFlight(g,qiaoPlan,sim,bodies,target,waves,spellLands,damageOther,clock)
   // Starburn moves before attached marks, queued cuts and shots. The
   // player can recast early, so a bot must not bank a future pass.
-  function starHit({u:a,area:{at,point},power,launch,name,burn=false,order},m){
-    if(m.invulnerable>at)return
-    const landed=spellLands(m,a,launch,at,burn)
+  function starHit({u:a,area:{at,point},power,launch,name,burn=false,order,wildfire,roll},m){
+    if(m.invulnerable>at||wildfire&&m.immune>at)return
+    const landed=spellLands(m,a,launch,at,burn||!!wildfire)
     if(m.teleportGuards||guarded?.has(m))return
-    if(m===target&&!(a.fury>at))
-      waves.push({u:a,at,power,point,name,magic:burn,spearBurn:burn,star:order==null,roar:order!=null,order,phase:order==null?-1:0,conditional:true})
-    else if(landed)damageOther(a,m,power,order==null?'star':'pulse',point,burn)
+    if(m===target&&!(a.fury>at)){
+      if(roll&&!roll.used)return
+      waves.push({u:a,at,power,point,name,magic:burn,spearBurn:burn,star:order==null,roar:order!=null&&!wildfire,
+        basic:!!wildfire,wildfire,order,phase:order==null?-1:0,conditional:true})
+    }else if(landed)damageOther(a,m,power,order==null?'star':'pulse',point,burn)
   }
   function beamHit(a,m,power,kind,{burn,order}){
     const at=sim.time

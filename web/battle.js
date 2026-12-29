@@ -2768,7 +2768,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       !recapOpen()&&(roamHover&&desktop()||taps.holding(roam)))
     const mouse=desktop()
     showOpening(mouse)
-    const {healing,healingAim,smiteAim,smiteIdle,pendingSmite,timing,finish:finisherGuide,shotHint,attackHint,echoHint,noteHint,brandHint,strikeGuide,dashHint,moonHint,starHint,blastButton,blastHint,magmaHint,tremorHint,tremorFlash,whirlHint,whirlFlash,leapHint,vaultHint,heartHint,searchHint,nextSearch,pursuit:walkPlan,flashGuide,pitHint}=view.render(undefined,previews=>updateAttackHints(steps,acc,previews))
+    const {healing,healingAim,smiteAim,smiteIdle,afterCaption,timing,finish:finisherGuide,shotHint,attackHint,echoHint,noteHint,brandHint,strikeGuide,dashHint,moonHint,starHint,blastButton,blastHint,magmaHint,tremorHint,tremorFlash,whirlHint,whirlFlash,leapHint,vaultHint,heartHint,searchHint,nextSearch,pursuit:walkPlan,flashGuide,pitHint}=view.render(undefined,previews=>updateAttackHints(steps,acc,previews))
     describeApproach(walkPlan)
     for(let i=0;i<skills.length;i++){
       const hint=i===previewSlot?pitHint:undefined,button=skills[i]
@@ -3014,7 +3014,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     comparison.update(now,refresh)
     if(refresh)recommendation=upgrades[g.suggestedSkill(p)]
     showRecommendation(recommendation,g.time,acc,recommendation&&autoSkills(settings,p.hero.id)?p.autoAt:null)
-    if(!refresh)return pendingSmite?.()
+    if(!refresh)return afterCaption?.()
     lastSecond=second
     nextHud=now+100
     warnUtilities()
@@ -3146,7 +3146,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     status.parentElement.classList.toggle('pursuitEnded',!!lostAim&&caption===lostAim||!!pursuit&&caption===pursuit)
     status.parentElement.classList.toggle('lesson',!!guideHint?.text)
     status.parentElement.classList.toggle('roamHint',!!itemHint&&caption===itemHint)
-    pendingSmite?.()
+    afterCaption?.()
   }
   // Three.js restores its renderer first. Keep the simulation and input
   // paused until the player can see the field and chooses to resume.

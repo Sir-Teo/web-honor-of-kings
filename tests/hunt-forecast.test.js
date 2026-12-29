@@ -3478,3 +3478,75 @@ test('fixed spear fire ignores Shroud, but respects a spent cast life, a dead ow
     assert.deepEqual(hits(),[])
   }
 })
+
+function wildfireCamp(distance=10,weapons){
+  const state=scene(),{g,u,v,step}=state
+  const a=Object.assign(g.makeHero(heroes.find(h=>h.id===538),u.team,1),v.spawn,
+    {x:v.x-distance,stacks:3,willUntil:g.time+5,weapons})
+  g.heroes.push(a)
+  g.units.push(a)
+  Object.assign(v,{aggro:null,hp:1850})
+  u.x=v.x-4
+  g.attack(a,v)
+  const fire=g.queue.find(job=>job.fn.wildfire).fn.wildfire
+  assert.deepEqual(huntContacts(g,u,v,g.time+2),[])
+  for(let n=0;n<=30&&!fire.origin;n++)step()
+  assert.ok(fire.origin&&!fire.seen.has(v))
+  return {...state,fire,a}
+}
+
+test('Smite tracks a released Wildfire through stun and a preceding Hunter tick',()=>{
+  for(const [distance,n] of [[7,2],[10,6],[12,9]]){
+    const {g,u,v,a,step,cue,fire}=wildfireCamp(distance)
+    a.stun=g.time+2
+    if(distance===10){
+      u.x=v.x-1
+      startHunt(g,u,v)
+      v.hunters.get(u).next=advanceTime(g.time,1/30)
+    }
+    const before=[fire.previous,fire.seen.size,a.critCharge,v.hp,v.aggro]
+    const hint=cue()
+    assert.equal(hint.at,advanceTime(g.time,n/30))
+    assert.equal(hint.reason,'Wildfire → Smite')
+    assert.deepEqual([fire.previous,fire.seen.size,a.critCharge,v.hp,v.aggro],before)
+    step(n-1)
+    if(distance===10)assert.ok(v.hp<1850)
+    assert.equal(cue().text,'Wildfire → Smite · 0.03s')
+    step()
+    assert.equal(v.hp,hint.remaining)
+    assert.ok(fire.seen.has(v))
+    assert.equal(cue().text,'Smite now')
+    assert.deepEqual(huntContacts(g,u,v,g.time+2),[])
+  }
+})
+
+test('Wildfire keeps visited camps and stale waves out of the Smite countdown',()=>{
+  const {g,u,v,a,cue,fire,step}=wildfireCamp()
+  for(const [key,value] of [['life',a.life+1],['retired',true],['team',1-u.team],['hp',0]]){
+    const prev=a[key]
+    a[key]=value
+    assert.equal(cue().text,'250 HP to Smite')
+    a[key]=prev
+  }
+  v.immune=g.time+1
+  assert.equal(cue().text,'250 HP to Smite')
+  step(6)
+  v.immune=0
+  assert.ok(fire.seen.has(v))
+  assert.equal(cue().text,'250 HP to Smite')
+  step(4)
+  assert.equal(v.hp,1850)
+})
+
+test('a later swing cannot spend the weapon roll that Wildfire is still carrying',()=>{
+  const {a,fire,v,cue,step}=wildfireCamp(10,new Set([1155]))
+  assert.ok(fire.roll&&!fire.roll.used)
+  a.weaponRoll={life:a.life,used:true}
+  assert.equal(cue().text,'250 HP to Smite')
+  assert.ok(!fire.roll.used)
+  fire.roll.used=true
+  const hint=cue()
+  assert.equal(hint.reason,'Wildfire → Smite')
+  step(6)
+  assert.equal(v.hp,hint.remaining)
+})

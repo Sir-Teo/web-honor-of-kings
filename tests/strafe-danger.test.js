@@ -11,16 +11,21 @@ import {rideNimbus} from '../web/wukong.js'
 import {recallThreat} from '../web/recall-hud.js'
 import {interruptBarrage} from '../web/luban.js'
 const hero=id=>heroes.find(h=>h.id===id),east={x:1,y:0},dt=1/30
-function scene(d=8,side=0,speed=0,id=167,v=east){
+function scene(d=8,side=0,speed=0,id=167,v=east,leapLead=0){
   const g=new Match(hero(id),{autoAttack:false,arcana:{}},null,heroes,null,'Standard',null,hero(112))
   const [u,a]=g.heroes
   Object.assign(a,{x:50-v.x*d,y:50-v.y*d,revealed:30,barrage:true,baseSpeed:speed,nextShop:Infinity})
   Object.assign(u,{x:50,y:50,hp:8000,max:8000,common:'flash',nextShop:Infinity})
   g.bot=g.defend=()=>{}
   g.wave=Infinity
+  const step=(n=1)=>{while(n-->0)g.tick(dt)}
+  if(leapLead){
+    u.ranks[2]=1
+    assert.ok(g.cast(u,2,{...east,distance:4}))
+    step(leapLead)
+  }
   g.attack(a,u)
   u.x-=side*v.y;u.y+=side*v.x
-  const step=(n=1)=>{while(n-->0)g.tick(dt)}
   return {g,u,a,step,warning:()=>piercingDanger(g,u),flash:v=>flashPiercing(g,flashLanding(u,v))}
 }
 
@@ -310,5 +315,93 @@ test('the sweep on the first tick after a fractional Nimbus deadline precedes la
     assert.equal(u.hp<u.max,hit)
     assert.equal(u.x===u.spawn.x,!hit)
     assert.ok(!u.nimbus)
+  }
+})
+
+function strafeDash(side,follow=false,start=3){
+  const s=scene(8,side,0,193)
+  const {u,g,step}=s
+  step(start)
+  u.ranks[1]=1
+  const dir={x:0,y:side?-1:1}
+  if(follow){
+    u.empowered=g.time+4
+    g.attack(u,null,dir)
+  }else assert.ok(g.cast(u,1,dir))
+  assert.ok(u.tempestDash)
+  return s
+}
+
+test('each Strafe sweep sees Blade Tempest before the walk, including its trailing edge',()=>{
+  for(const follow of [false,true])for(const side of [0,1.5,4]){
+    const {g,u,step,warning,flash}=strafeDash(side,follow)
+    // A cast has a 100 ms windup. The follow-up moves immediately.
+    // Crossing from 1.5 enters the back edge at tick 7 or the front at 6.
+    const expected=side===4?[20,33]:side?[follow?6:7]:follow?[]:[6]
+    const [shot]=g.strafes
+    const state=()=>[g.seed,g.time,u.hp,u.shield,u.x,u.y,u.tempestDash.end,shot.distance,shot.seen.size]
+    u.shield=4000
+    u.shieldUntil=2
+    const before=state()
+    assert.deepEqual(ticks(warning),expected)
+    const hit=warning()?.hits[0],fire=incomingFire(g,u)
+    if(hit){
+      assert.equal(hit.entering,!!side)
+      assert.ok(hit.route&&!warning().exit)
+    }
+    const first=expected.filter(i=>i<=7)
+    assert.deepEqual(incomingHits(g,u)?.map(h=>Math.round(h.at*30))??[],first)
+    assert.equal(fire.damage>0,!!first.length)
+    const out=flash({x:0,y:1})
+    assert.equal(out?.label,expected.length?'Clears Strafe':undefined)
+    assert.equal(out?.at,expected.length?expected[0]/30:undefined)
+    if(side===4)assert.equal(flash(north).label,'In Strafe')
+    assert.deepEqual(state(),before)
+    const actual=[]
+    for(let i=4;i<=36;i++){
+      const shield=u.shield
+      step()
+      if(u.shield<shield)actual.push(i)
+      if(i===7)assert.ok(Math.abs(4000-u.shield-fire.damage)<1e-6)
+    }
+    assert.deepEqual(actual,expected)
+    assert.equal(u.hp,u.max)
+  }
+})
+
+test('the first Strafe hit slows a held turn after either Tempest dash',()=>{
+  for(const [side,follow,start,expected] of [
+    [1.75,true,3,[6,20,33]],[1.3,false,3,[7]],[1.3,true,0,[20,33]]
+  ]){
+    const {g,u,step,warning}=strafeDash(side,follow,start)
+    g.input.move.y=1
+    const actual=[]
+    for(let i=start+1;i<=36;i++){
+      assert.deepEqual(ticks(warning),expected.filter(t=>t>=i))
+      const hp=u.hp
+      step()
+      if(u.hp<hp)actual.push(i)
+    }
+    assert.deepEqual(actual,expected)
+  }
+})
+
+test('Strafe skips Lu Bu in flight and can catch him on the exact landing tick',()=>{
+  for(const lead of [10,11]){
+    const {g,u,step,warning}=scene(4,0,0,123,east,lead)
+    // First round hits before lift. The second passes over his old
+    // position. Only the later third sweep still covers the landing.
+    const catches=lead===11
+    assert.deepEqual(ticks(warning),catches?[15,45]:[14])
+    step(4)
+    assert.ok(u.hp<u.max)
+    const hp=u.hp
+    step(40-lead)
+    assert.equal(u.hp,hp)
+    assert.deepEqual(ticks(warning),catches?[45]:[])
+    assert.equal(incomingHits(g,u)?.[0].at,catches?1.5:undefined)
+    step()
+    assert.equal(u.hp<hp,catches)
+    assert.equal(warning(),undefined)
   }
 })

@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {placeTargets} from '../web/practice.js'
+import {shape} from '../web/aim.js'
+import {flamePreview} from '../web/flame-preview.js'
 import {requestSkill} from '../web/skill-buffer.js'
 import {flameMotion,markFlamePaths} from '../web/flame-motion.js'
 import {barrageAim} from '../web/barrage-contacts.js'
@@ -222,5 +224,39 @@ test('a shorter stun, a barrier or control immunity changes the moving vortex fo
     const hits=cinderHits(cinderFrames(g,plan),a,plan)
     assert.equal(hits.stun,!status.indomitable)
     fire()
+  }
+})
+
+test('queued flame drags and smart taps share the last pre-cast walk, then keep their lanes fixed',()=>{
+  for(const slot of [0,1])for(const lead of [false,true])for(const auto of [false,true]){
+    const {g,u,a,step}=scene(slot)
+    g.settings.leadAim=lead
+    g.bot=g.defend=()=>{}
+    g.time=20
+    g.wave=Infinity
+    Object.assign(u,{x:46,y:44,ranks:[1,1,1],silence:20.4})
+    Object.assign(a,{x:52,y:44,revealed:50,hp:10000,max:10000})
+    g.input.move.y=1
+    const {v,aim,range}=g.resolveCast(u,slot,auto?null:east)
+    Object.assign(g.input,{shape:shape(u.hero,slot),preview:aim??{...v,distance:range}})
+    const view=()=>flamePreview(g,null,()=>false)
+    const {origin,plan}=view()
+    assert.ok(origin.y>u.y+1)
+    assert.equal(u.y,44)
+    assert.equal(v.y<0,auto)
+    const times=slot?cinderHits(cinderFrames(g,plan),a,plan)?.times:plan.contacts.get(a)
+    assert.equal(times?.length??0,auto?slot?6:5:0)
+    assert.equal(view().origin.y,origin.y)
+    assert.equal(g.fireballs.length,0)
+    g.input.preview=null
+    assert.ok(requestSkill(g,slot,auto?null:east))
+    step(12)
+    const draw=g.fireballs[0]
+    assert.ok(distance(draw.from,origin)<1e-8)
+    assert.ok(distance(draw.axis,v)<1e-8)
+    step(3)
+    if(lead)assert.ok(distance(view().origin,origin)<1e-8)
+    step(111)
+    assert.equal(g.practice.combo?.hits??0,times?.length??0)
   }
 })

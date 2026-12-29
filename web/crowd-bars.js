@@ -178,13 +178,30 @@ function fitStatusPair(pair,blocks,w,h){
   }
 }
 
+// Fit the camp and the ally as a pair without changing either anchor
+// until the caller has also placed any attached badge.
+function campStack(bar,k,blocks,focus,box,base,w,h){
+  if(!box||bar.bounds.left>=box.right||bar.bounds.right<=box.left)return
+  const fixed=blocks.filter(o=>o!==box&&o!==bar.bounds)
+  const ally=above(bar.x,bar.y,149*k,97*k,17*k,43*k,fixed,w,44)
+  if(!ally||ally.bottom>h||!crosses(ally,box))return
+  const {x,above:up,below:down}=focus
+  const camp=above(x,base,x-box.left,box.right-x,up,down,[...fixed,ally],w,48)
+  if(camp&&camp.bottom<=ally.top)return {ally,camp,fixed}
+}
+
 // Keep Ying's full-size allied plate when Spear Will is active. A
 // camp can block the middle of the strip but leave room over the dial.
 // Reserve the whole tile even during the first stack's delayed reveal.
-function liftWill(bar,blocks,occupied,w,h){
+function liftWill(bar,blocks,occupied,w,h,focus,focusBox,focusY){
   const {x,y,heroScale:k,bounds,will:{size}}=bar
-  const fixed=blocks.filter(o=>o!==bounds)
-  const row=above(x,y,149*k,97*k,17*k,43*k,fixed,w,44)
+  let fixed=blocks.filter(o=>o!==bounds)
+  let row=above(x,y,149*k,97*k,17*k,43*k,fixed,w,44)
+  const stack=!row&&campStack(bar,k,fixed,focus,focusBox,focusY,w,h)
+  if(stack){
+    row=stack.ally
+    fixed=stack.fixed.concat(stack.camp)
+  }
   if(!row||row.bottom>h-2||row.y>=y)return
   const top=row.top-size-2
   const safe={left:row.left,right:row.right,top,bottom:row.top}
@@ -204,6 +221,10 @@ function liftWill(bar,blocks,occupied,w,h){
     }
   }
   if(!badge)return
+  if(stack){
+    focus.y=stack.camp.y
+    Object.assign(focusBox,stack.camp)
+  }
   bar.y=row.y
   bar.willX=badge.left+size/2
   bar.willTop=row.y-badge.top
@@ -502,7 +523,7 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     }
     if(!covered)continue
     if(b.willAlly){
-      liftWill(b,obstacles(),occupied,w,h)
+      liftWill(b,obstacles(),occupied,w,h,focus,focusBox,focusY)
       continue
     }
     // Reuse the minimum Battle_Atlas scale, including the level dial.
@@ -511,17 +532,12 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     // A marked camp directly above the player can occupy the only
     // available ally row. Move the camp up with its sword and HP
     // label only if both rows fit within their original limits.
-    if(!row&&focus&&focus.y<focusY&&box.left<focusBox.right&&box.right>focusBox.left){
-      const fixed=obstacles().filter(o=>o!==focusBox&&o!==box)
-      const ally=above(b.x,b.y,149*k,97*k,17*k,43*k,fixed,w,44)
-      if(ally&&ally.bottom<=h&&crosses(ally,focusBox)){
-        const {x,above:up,below:down}=focus
-        const camp=above(x,focusY,x-focusBox.left,focusBox.right-x,up,down,[...fixed,ally],w,48)
-        if(camp&&camp.bottom<=ally.top){
-          focus.y=camp.y
-          Object.assign(focusBox,camp)
-          row=ally
-        }
+    if(!row&&focus&&focus.y<focusY){
+      const stack=campStack(b,k,obstacles(),focus,focusBox,focusY,w,h)
+      if(stack){
+        focus.y=stack.camp.y
+        Object.assign(focusBox,stack.camp)
+        row=stack.ally
       }
     }
     if(!row||row.bottom>h)continue

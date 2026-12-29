@@ -15,6 +15,12 @@ async function check(browser,width,height){
       '$&;window.centers=[ringOrigin.y,crosshair?.origin.y]')
     await route.fulfill({response,body})
   })
+  await page.route('**/aim-marker.js',async route=>{
+    const response=await route.fetch()
+    const body=(await response.text()).replace('function badge(hud,{cx,cy,half},text,color){',
+      '$&;window.badge={cx,cy,half,text}')
+    await route.fulfill({response,body})
+  })
   await page.route('**/game.js',async route=>{
     const response=await route.fetch()
     const body=(await response.text()).replace('matchTeams(pick,pool)',
@@ -55,7 +61,23 @@ async function check(browser,width,height){
   }
   const stick=await center('#stick',1)
   const hint=async(slot,name,expected)=>{
-    await page.evaluate(()=>step())
+    const frames=await page.evaluate(async()=>{
+      const frame=()=>{
+        window.badge=null
+        step()
+        const line=document.querySelector('#status span')
+        return {label:window.badge,caption:line.textContent,rect:line.getBoundingClientRect().toJSON()}
+      }
+      const first=frame()
+      await new Promise(requestAnimationFrame)
+      return [first,frame()]
+    })
+    for(const {label,caption,rect} of frames){
+      assert.ok(label&&caption.includes(label.text),JSON.stringify({label,caption}))
+      const {cx,cy,half}=label
+      assert.ok(cx-half>=rect.right+1||cx+half<=rect.left-1||cy-9>=rect.bottom+1||cy+9<=rect.top-1,
+        JSON.stringify({name,label,rect}))
+    }
     const caption=page.locator('#status span').first(),text=await caption.textContent()
     assert.match(text,expected)
     const desc=await page.locator('.spell.s'+slot).getAttribute('aria-description')

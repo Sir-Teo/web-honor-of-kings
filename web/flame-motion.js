@@ -1,8 +1,17 @@
+import {steering,steerBefore} from './ground-steering.js'
 import {previewWait} from './skill-buffer.js'
 import {firePath,fireDistance,fireLanes,fireFocus,cinderPath} from './angela-path.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {stridePaths} from './stride.js'
 import {dist} from './kits.js'
+
+// Angela snapshots her lanes on cast. Walking during the queue still
+// moves them, but walking during the 200 ms draw no longer does.
+export function flameOrigin(g,u,slot){
+  if(!steering(g,u))return u
+  const wait=previewWait(g,slot)
+  return wait?steerBefore(g,u,advanceTime(g.time,wait)):u
+}
 
 // Use one release deadline for stationary contacts and moving sweeps.
 // An existing draw already includes the wait before the skill fired.
@@ -13,7 +22,7 @@ export function flameRelease(g,u,slot){
 
 // The first sweep includes the nose at release even before the first
 // full movement tick. The last sweep may be a fraction of a tick.
-export function flameMotion(g,u,slot,hidden,draw){
+export function flameMotion(g,u,slot,hidden,draw,origin=draw?.from??flameOrigin(g,u,slot)){
   if(!g.settings?.leadAim)return
   const path=slot?cinderPath:firePath
   const wait=(draw?.release??flameRelease(g,u,slot))-g.time
@@ -28,8 +37,8 @@ export function flameMotion(g,u,slot,hidden,draw){
   }
   const range=path.distance+path.front+(slot?path.radius+path.duration*path.drift:
     Math.hypot(path.forward,Math.max(...path.offsets)))+path.width
-  const paths=stridePaths(g,u,draw?.from??u,steps,range,e=>!slot&&!e.hero||hidden(e))
-  if(paths)return {paths,steps,path}
+  const paths=stridePaths(g,u,origin,steps,range,e=>!slot&&!e.hero||hidden(e))
+  if(paths)return {paths,steps,path,origin}
 }
 
 // Compare both rays against the same blockers. Bias toward a possible
@@ -66,12 +75,13 @@ export function flameHeadings(motion,u,target,aim,advance=0){
 }
 
 export function flameLead(motion,u,target,aim){
-  const choices=flameHeadings(motion,u,target,aim)
+  const origin=motion?.origin??u
+  const choices=flameHeadings(motion,origin,target,aim)
   if(!choices)return aim
   const [split,full]=choices
-  const hits=directHits(motion,u,target,split)
+  const hits=directHits(motion,origin,target,split)
   if(hits===(motion.path.offsets?.length??1))return split
-  return directHits(motion,u,target,full)>hits?full:split
+  return directHits(motion,origin,target,full)>hits?full:split
 }
 
 // The closest body wins only within the same sweep. A later sidestep

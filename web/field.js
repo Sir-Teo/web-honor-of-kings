@@ -894,7 +894,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   const announcement=root.querySelector('#announcement')
   let noticeBox
   const caption=root.querySelector('#status')
-  let captionSlot,captionOffset=0,flightLayout
+  let captionSlot,captionOffset=0,flightLayout,measuredCaption
   function moveCaption(dx){
     if(dx===captionOffset)return
     captionOffset=dx
@@ -975,6 +975,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     captionSlot=null
     if(touch&&caption){
       const text=caption.firstElementChild
+      measuredCaption=text.textContent
       const report=teamReport&&!teamReport.hidden?teamReport:null
       // During spectating the whole card is opaque, and the team
       // report has its own position outside the card. The camera can
@@ -4056,13 +4057,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     // A new battle notice (such as a boss spawn) is mounted after the
     // field draws. On that first frame, reserve its actual text bounds
     // before painting the countdown. Subsequent frames use measureHud.
-    let pendingSmite
+    let afterCaption
     if(smiteIdle?.window){
       const {target,window:{text,color}}=smiteIdle
       const line=caption?.firstElementChild
       if(!desktop&&attackHints&&line&&game.until>t&&game.message&&line.textContent!==game.message){
         const previous=line.textContent
-        pendingSmite=()=>{
+        afterCaption=()=>{
           if(line.textContent&&line.textContent!==previous)occupied.push(line.getBoundingClientRect())
           groundLabel(target,text,color,2*s)
         }
@@ -4143,6 +4144,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const flame=flamePreview(game,blink,e=>hidden.has(e))
     if(flame){
       const {origin,aim,spec,draw,motion,plan,slot}=flame
+      if(!draw&&origin!==player)markStride(player,origin,true)
       const taken=occupied.concat(barControls)
       if(blink){
         // Canvas paints the arrow on the same surface as the badges.
@@ -4499,13 +4501,32 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           }
         }
         if(labels.length){
-          hud.save()
-          hud.font='bold 12px HoK'
-          hud.textAlign='center'
-          hud.textBaseline='middle'
           if(plan)drawStep(plan.end,taken,'Step to isolate')
-          aimMarkers(hud,labels,s*1.3,w,h,taken)
-          hud.restore()
+          const drawLabels=()=>{
+            hud.save()
+            hud.font='bold 12px HoK'
+            hud.textAlign='center'
+            hud.textBaseline='middle'
+            aimMarkers(hud,labels,s*1.3,w,h,taken)
+            hud.restore()
+          }
+          // A new target or drag direction can change the caption after
+          // this draw. Reserve the new text before the first visible frame.
+          const line=caption?.firstElementChild
+          if(heartHint&&!desktop&&attackHints&&line&&
+             (line.textContent!==heartHint.text||line.textContent!==measuredCaption)){
+            const earlier=afterCaption
+            afterCaption=()=>{
+              earlier?.()
+              // A second draw can run before ResizeObserver fires.
+              if(line.textContent!==measuredCaption){
+                const index=taken.indexOf(captionSlot)
+                if(index>=0)taken.splice(index,1)
+                if(line.textContent)taken.push(line.getBoundingClientRect())
+              }
+              drawLabels()
+            }
+          }else drawLabels()
         }
       }
       if(player.hero.id===174&&spec===shape(player.hero,2)){
@@ -4767,7 +4788,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(shotGuide?.dodge)globalHint=(globalHint?globalHint+' · ':'')+shotGuide.dodge.hero.name+' dodges'
     if(shotGuide?.interrupted)globalHint=shotGuide.interrupted.target.hero.name+' interrupts launch'
     const piercingHint=piercingHints.join(' · ')||undefined
-    return {healing,healingAim,smiteAim,smiteIdle,pendingSmite,timing,finish,pursuit,flashGuide:flashPoint&&landingPlan,pitHint:pitAim?.labels[0],
+    return {healing,healingAim,smiteAim,smiteIdle,afterCaption,timing,finish,pursuit,flashGuide:flashPoint&&landingPlan,pitHint:pitAim?.labels[0],
       tremorHint:tremor?.description,tremorFlash:flashPoint?tremor?.description:undefined,
       blastButton:fanHint?0:piercingHint?(pierce.slot??0):blast?1:globalHint?(shotGuide.rocket?1:2):clock?(clock.ultimate?2:0):iceAim?.slot??mechAim?.plan.slot??spinAim?.plan.slot??blastAim?.plan.slot,blastHint:fanHint?.description??piercingHint??blast?.description??globalHint??clock?.description??iceAim?.description??blastAim?.description,magmaHint:magma?.description,whirlHint:whirl?.description??(!flashPoint?rotations?.description:undefined),
       whirlFlash:flashPoint?rotations?.description:undefined,

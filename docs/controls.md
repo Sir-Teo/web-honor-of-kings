@@ -539,6 +539,8 @@ Kaizer’s **Needs isolation** means the selected soldier will survive if anothe
 
 Ying can keep walking through a thrust. **Last Hit** counts the spear passes that can reach a moving minion. If **Stand still to finish** appears, release the stick so a later pass can connect. **Minion leaving range** means stopping alone won’t secure the kill. A visible ice shield can slow Ying mid-attack, and an allied shot can reach the minion before Wildfire does.
 
+After an allied Ying releases **Wildfire**, Last Hit follows the wave even if she turns or gets stunned. The helmet can switch to a different soldier if the wave will beat your attack. A soldier the wave already struck cannot take that hit again.
+
 **Target falls first** warns that another hit is due to finish the minion before your queued attack can. Tap Last Hit again to pick another available target. The helmet checks allied melee swings already in progress, including nearby troops inside the weapon’s sweep. If the attacker is stunned or loses the primary target, the warning can clear.
 
 The white bar and **Last Hit** reward follow a marching soldier through the flight of a tower bolt or arrow. A released allied shot can finish the soldier with its weapon bonus. Hou Yi’s three shafts and Wang Zhaojun’s three icicles each share a single weapon trigger. The estimate covers direct effects such as Precision and Spark on the target. A shot chasing the soldier can arrive later than one coming head-on. If you queue a ranged attack, the forecast also accounts for where you’ll be when it starts. Zhaojun’s first icicle can slow the soldier before the next two arrive.
@@ -726,6 +728,10 @@ For [Sun Bin](heroes.md#sun-bin), Lead checks whether a hero, soldier or monster
 For [Xiao Qiao’s Blossoming Fan](heroes.md#xiao-qiao), Lead checks the outward and return passes separately. With Group aim on, a tap tries to keep both hits on your target while catching other heroes. Soldiers crossing the path can reduce later hits. After launch, walk or Flash to change where the fan returns.
 
 For [Angela’s Scorching Barrage](heroes.md#angela), Group aim tries a different focus distance or a small turn when another hero blocks part of the volley. It prioritizes the number of fireballs that reach the selected hero. With Lead on, each fireball stops at the first hero expected to cross its path. The badge shows how many fireballs should land and how much HP the hero could lose. To set the focus yourself, drag toward the point where the five paths should meet.
+
+If you queue **Scorching Barrage** or **Chaos Cinders** during a silence, the preview follows the steps you can take before casting. Once the cast starts, walking during the draw leaves the firing lanes in place.
+
+Hold **Blazing Brilliance** and steer to see where the first damaging pulse will land. The beam can turn before that first hit. A quick flick during the queue can move Angela without turning the beam. Keep steering through release to sweep the beam across a target.
 
 For [Angela’s Chaos Cinders](heroes.md#angela), Group aim checks both sides of a blocker for a clear stun. When two angles give the same result on your target, it favors the one that catches more hits on other visible heroes. With Lead on, the preview accounts for a minion walking into the shot. A runner can escape the orb and still be inside the opening vortex. In that case a tap can aim ahead for splash damage and a slow. Only a direct hit can stun. It estimates hits and HP loss as runners slow down or stop under the stun. A runner who turns back into the vortex can take extra hits. A drag or portrait selection keeps the direction you choose.
 
@@ -997,7 +1003,7 @@ When Sprint or Divine Wind is active, the warning accounts for the speed you los
 
 When Garuda starts Burst, **Fear** counts down the half-second before Dread hits. The red ring follows Garuda. **Entering** means your current path takes you inside its 5-unit radius when Fear hits. **Moving clear** means you’ll make it out in time if you keep walking. Aim Flash to check the landing. **Clears fear** means the blink will avoid a hit on your current path. Watch for the next rays after the ring disappears. Shroud can block Dread, but a volley arrow can spend it first.
 
-Luban No.7’s **Suppressive Fire** fires three rounds down one fixed lane. **Strafe ×3** counts down to the next hit and shows how many rounds could still reach you. An amber arrow means you can avoid some of them. Even if the first hits, keep walking across the lane to avoid the others. Interrupting Luban cancels the remaining launches. A round already in flight keeps going.
+Luban No.7’s **Suppressive Fire** fires three rounds down one fixed lane. **Strafe ×3** counts down to the next hit and shows how many rounds could still reach you. An amber arrow means you can avoid some of them. Even if the first hits, keep walking across the lane to avoid the others. Interrupting Luban cancels the remaining launches. A round already in flight keeps going. The warning follows both steps of Kaizer’s **Blade Tempest** and checks where Lu Bu lands after his jump. If the first round hits, the next two predictions use your movement speed in combat.
 
 On **Nimbus Cloud**, the Strafe count follows your flight. A hit can bring you down even if your shield absorbs all the damage. The count then follows the remaining rounds at your landing spot. The **Hit in** timer waits for a round that has already left the gun.
 

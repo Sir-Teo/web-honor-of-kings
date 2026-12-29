@@ -1,5 +1,5 @@
 import {beamHits,beamGap,beamReach,beamWidth,pulseDelay} from './beam.js'
-import {channeling,beamPulses} from './beam-forecast.js'
+import {channeling,beamPulses,beamSources} from './beam-forecast.js'
 import {impactTime,tickRate} from './match-clock.js'
 import {previewWait} from './skill-buffer.js'
 import {projectileStride,strideSamples} from './stride.js'
@@ -9,7 +9,7 @@ import {flashLanding,flashTurn} from './common.js'
 import {dist} from './kits.js'
 import {barrageAim,barrageHits} from './barrage-contacts.js'
 import {cinderAim,cinderFrames,cinderHits} from './cinder-contacts.js'
-import {flameHeadings,flameMotion} from './flame-motion.js'
+import {flameHeadings,flameMotion,flameOrigin} from './flame-motion.js'
 
 function drawing(g,u,landing){
   const pending=[]
@@ -52,28 +52,29 @@ export function flameFlash(g,u,target,direct){
   return aim
 }
 
-// A held cast uses the indicated heading. A live channel uses only
-// its remaining pulses and turns at the same rate as combat.
+// Draw a held cast along its first damaging pulse. The live channel
+// already shows its current facing and keeps only unspent pulses.
 function beamPreview(g,u,hidden,live){
   const spec=shape(u.hero,2),aim=live?u.face:g.input.preview
   if(!u.ranks[2]||g.botPlayer||!aim||!aim.x&&!aim.y)return
+  const origin=live?u:flameOrigin(g,u,2)
   let steps
   if(live){
     if(!channeling(u,u.team,g.time))return
     steps=beamPulses(g,u)
     if(!steps.length)return
   }else{
-    const wait=previewWait(g,2),source={x:u.x,y:u.y,face:aim}
+    const wait=previewWait(g,2),source=beamSources(g,u,origin,aim,wait)
     steps=Array.from({length:beamHits},(_,i)=>{
-      const at=impactTime(g.time,wait+pulseDelay(i))
-      return {source,at,n:Math.round((at-g.time)*tickRate)}
+      const at=impactTime(g.time,wait+pulseDelay(i)),n=Math.round((at-g.time)*tickRate)
+      return {source:source(n),at,n}
     })
   }
   const contacts=new Map(),trails=[]
   for(const e of g.heroes){
     if(e.team===u.team||!e.hp||e.retired||hidden(e))continue
     const track=g.settings.leadAim&&projectileStride(g,u,e)
-    if(dist(u,e)>beamReach+beamWidth+(track?.speed||0)*(steps.at(-1).n-1)/tickRate)continue
+    if(dist(origin,e)>beamReach+beamWidth+(track?.speed||0)*(steps.at(-1).n-1)/tickRate)continue
     const points=track&&strideSamples(e,track,steps)
     const times=[]
     for(const [i,{source,at}] of steps.entries()){
@@ -85,7 +86,7 @@ function beamPreview(g,u,hidden,live){
     if(times.length)contacts.set(e,times)
     else if(points&&beamGap(steps[0].source,e)<=0)trails.push({target:e,point:points[0],inside:false})
   }
-  return {slot:2,origin:u,aim,spec,draw:live?u.beamShot:null,plan:{contacts,trails,total:steps.length}}
+  return {slot:2,origin,aim:live?aim:steps[0].source.face,spec,draw:live?u.beamShot:null,plan:{contacts,trails,total:steps.length}}
 }
 
 // Once the cast commits, neither walking nor retargeting can move its
@@ -113,8 +114,8 @@ export function flamePreview(g,blink,hidden){
     else return
     aim=input.preview
   }
-  const origin=draw?.from??u
-  const motion=flameMotion(g,u,slot,hidden,draw)
-  const plan=slot?cinderAim(g,u,aim,hidden,motion,draw):barrageAim(g,u,aim,hidden,motion,pending)
+  const origin=draw?.from??flameOrigin(g,u,slot)
+  const motion=flameMotion(g,u,slot,hidden,draw,origin)
+  const plan=slot?cinderAim(g,u,aim,hidden,motion,draw,origin):barrageAim(g,u,aim,hidden,motion,pending,origin)
   return {slot,aim,origin,draw,motion,plan,spec:shape(u.hero,slot)}
 }

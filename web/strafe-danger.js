@@ -3,6 +3,15 @@ import {advanceTime,tickRate} from './match-clock.js'
 import {advanceNimbus,copyNimbus,endRecall,recallTick} from './wukong.js'
 import {inSight} from './vision.js'
 import {reacted} from './difficulty.js'
+import {homingMotion} from './homing-arrival.js'
+import {halberdPoint} from './lu-bu.js'
+
+// Both committed moves resolve before the round. A held stick can
+// still cross the firing lane after Blade Tempest finishes.
+export function strafeMotion(g,u,fightAt){
+  if(u.halberd)return at=>halberdPoint(u,at)
+  if(u.tempestDash)return homingMotion(g,u,fightAt)
+}
 
 const {travelLimit,velocity,front,back}=strafePath
 const {reach,width}=barrageShape
@@ -47,7 +56,9 @@ export function strafeAt(g,u,f,{v,travel,limit,pad=0,walk}={}){
     const to=strafeDistance(p,at),d=v?Math.min(limit,travel[i]):0
     let x=along+p.distance+d*forward,y=side+d*lateral
     if(walk){
-      const point=walk(at),dx=point.x-p.start.x,dy=point.y-p.start.y
+      const point=walk(at)
+      if(!point){from=to;continue}
+      const dx=point.x-p.start.x,dy=point.y-p.start.y
       x=dx*p.v.x+dy*p.v.y
       y=dy*p.v.x-dx*p.v.y
     }
@@ -88,6 +99,7 @@ function traceRide(g,u,rounds){
 // The visible windup helps with dodging. Only a released round
 // survives a cancelled attack and belongs in the damage forecast.
 export function strafeThreats(g,u,add,walk){
+  walk||=strafeMotion(g,u)
   const ride=u.nimbus&&!walk
   const rounds=[]
   for(const p of g.strafes){

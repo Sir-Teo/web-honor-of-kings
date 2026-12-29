@@ -679,6 +679,33 @@ test('Starburn does not detach the badge or move the camp if the row is blocked'
   assert.equal(camp.y,204)
 })
 
+test('a Sweep over the player lifts Ying and the Smite target together only if Spear Will also fits',()=>{
+  for(const mode of ['hidden','revealed','blocked','far']){
+    const {self,ally,camp,draw}=fight(740)
+    Object.assign(ally,{x:386.44,y:105.96,will:{size:31,frame:1,side:mode==='hidden'?0:30.2}})
+    ally.u.hero={id:538}
+    Object.assign(camp,{x:435.78,y:mode==='far'?105:99.38,above:26,below:14,left:54.18,right:54.18})
+    const previous=[ally.y,camp.y],sword={...camp.sword}
+    const hud=mode==='blocked'?[{left:275,right:380,top:20,bottom:65},
+      {left:275,right:318,top:65,bottom:100}]:[]
+    const placed=draw({bars:[ally,self],hud})
+    const tile=placed.find(b=>b.width===31)
+    if(mode==='blocked'||mode==='far'){
+      assert.deepEqual([ally.y,camp.y],previous)
+      assert.equal(tile,undefined)
+      continue
+    }
+    assert.ok(tile&&tile.right<camp.bounds.left)
+    assert.ok(ally.y>=previous[0]-44&&camp.y>=previous[1]-48)
+    assert.ok(ally.bounds.bottom<=self.bounds.top&&camp.bounds.bottom<=ally.bounds.top)
+    assert.ok(!ally.compact&&ally.hideName)
+    assert.equal(ally.willX,tile.left+15.5)
+    assert.equal(ally.y-ally.willTop,tile.top)
+    assert.deepEqual(camp.sword,sword)
+    for(const other of placed)if(other!==tile)assert.ok(!overlaps(tile,other))
+  }
+})
+
 test('Spear Will stays with its original bar if the spare tile is blocked or the hero is busy',()=>{
   for(const mode of ['blocked','body','timer','watch','recall','status','free']){
     const {self,ally,draw}=willStack()

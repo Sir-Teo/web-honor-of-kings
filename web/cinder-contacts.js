@@ -1,4 +1,4 @@
-import {flameIntercept,flameLead,flameRelease} from './flame-motion.js'
+import {flameIntercept,flameLead,flameOrigin,flameRelease} from './flame-motion.js'
 import {controlDuration} from './boots.js'
 import {movementPoints,movementScale} from './movement.js'
 import {travel} from './nav.js'
@@ -19,9 +19,9 @@ export function cinderContact(g,p,hidden){
   return {origin,v,first,reach:d+p.front,start:impactTime(g.time,wait),ticks:0,radius:cinderPath.radius}
 }
 
-export function cinderAim(g,u,v,hidden,motion,draw){
+export function cinderAim(g,u,v,hidden,motion,draw,from=motion?.origin??flameOrigin(g,u,1)){
   const {distance,width,front,radius}=cinderPath
-  const p=draw??{u,x:u.x,y:u.y,v,width,front,left:distance,release:flameRelease(g,u,1)}
+  const p=draw??{u,x:from.x,y:from.y,v,width,front,left:distance,release:flameRelease(g,u,1)}
   if(!motion)return cinderContact(g,p,hidden)
   const hit=flameIntercept(motion,p)
   // A body stepping sideways into the nose can't move the orb back.
@@ -91,9 +91,9 @@ export function leadCinders(g,u,target,direct,motion){
   if(aim!==direct)return aim
   const end=motion?.paths.find(path=>path.e===target)?.points?.at(-1)
   if(!end)return direct
-  const distance=dist(u,end)
+  const origin=motion.origin??u,distance=dist(origin,end)
   if(distance<=cinderPath.distance+cinderPath.front||distance>cinderPath.distance+cinderPath.radius)return direct
-  const lead={x:(end.x-u.x)/distance,y:(end.y-u.y)/distance,distance}
+  const lead={x:(end.x-origin.x)/distance,y:(end.y-origin.y)/distance,distance}
   function score(v){
     const zone=cinderAim(g,u,v,null,motion)
     const hit=cinderHits(cinderFrames(g,zone),target,zone)
@@ -105,7 +105,7 @@ export function leadCinders(g,u,target,direct,motion){
 // Check nearby rays within the selected hero's collision width. Keep a
 // direct stun ahead of splash, then maximize hits on the selected hero.
 // Never spend a primary hit just to catch more bystanders.
-export function assistedCinders(g,u,primary,original,motion){
+export function assistedCinders(g,u,primary,original,motion,origin){
   const d=original.distance
   if(!(d>cinderPath.width)||g.concealed(primary,u.team))return original
   const sight=new Map()
@@ -116,7 +116,7 @@ export function assistedCinders(g,u,primary,original,motion){
   const others=g.heroes.filter(e=>e!==primary&&e.hp&&e.team!==u.team&&!hidden(e))
   let best,choice=original
   function consider(aim){
-    const zone=cinderAim(g,u,aim,hidden,motion)
+    const zone=cinderAim(g,u,aim,hidden,motion,null,origin)
     const frames=cinderFrames(g,zone)
     const hits=cinderHits(frames,primary,zone)
     if(!hits)return

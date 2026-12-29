@@ -5,7 +5,7 @@ const webgl=process.env.WEBGL==='1'
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
 async function check(browser,width,height,watch){
-  const touch=width<1000,riding=watch==='ride'
+  const touch=width<1000,riding=watch==='ride',tempest=watch==='tempest'
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
   p.setDefaultTimeout(webgl?50000:18000)
@@ -60,9 +60,17 @@ async function check(browser,width,height,watch){
   })
   await p.goto(url)
   await press('#solo')
-  await press('.roster button:has-text("'+(riding?'Wukong':'Arthur')+'")')
+  await press('.roster button:has-text("'+(tempest?'Kaizer':riding?'Wukong':'Arthur')+'")')
   await press('#practice')
   await press('.opponents [value="112"]')
+  if(tempest)await p.evaluate(async()=>{
+    const {Match}=await import('./game.js')
+    const tick=Match.prototype.tick
+    Match.prototype.tick=function(...args){
+      window.hero=this.player
+      return tick.apply(this,args)
+    }
+  })
   await press('.practicePicker .gold')
   await p.waitForSelector('#score time')
   assert.equal(await p.locator('canvas[data-layer=ground]').count(),Number(webgl))
@@ -116,6 +124,30 @@ async function check(browser,width,height,watch){
   await p.waitForSelector('#training.casting')
   assert.deepEqual(await step(41),[])
   assert.deepEqual(await step(1),['Strafe ×3 · 0.17s'])
+  if(tempest){
+    // The initial cut arrives too late to clear the first sweep.
+    // Both later rounds miss even though the dash starts in the lane.
+    const taken=()=>p.evaluate(()=>hero.taken)
+    const before=await taken()
+    await capture('tempest-three')
+    const dash=await skillGesture(p,p.locator('.spell.s1'),touch)
+    await dash.down()
+    await dash.move(42,42)
+    await dash.up()
+    assert.deepEqual(await step(1),['Strafe · 0.13s'])
+    await capture('tempest-one')
+    assert.deepEqual(await step(3),['Strafe · 0.03s'])
+    assert.equal(await taken(),before)
+    assert.deepEqual(await step(1),[])
+    const first=await taken()
+    assert.ok(first>before)
+    await capture('tempest-exit')
+    assert.deepEqual(await step(29),[])
+    assert.equal(await taken(),first)
+    assert.deepEqual(errors,[])
+    console.log(width,height,'Blade Tempest clears the last two Strafe rounds')
+    return p.close()
+  }
   await capture('three')
   if(touch){
     const stick=await skillGesture(p,p.locator('#stick'),touch)
@@ -164,7 +196,7 @@ async function check(browser,width,height,watch){
 ;(async()=>{
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
-    const screens=webgl?[[844,390,'ride'],[844,390,false]]:[[740,320,'ride'],[320,568,'ride'],[390,844,false],[320,568,true],[1280,720,false]]
+    const screens=webgl?[[844,390,'ride'],[844,390,false]]:[[740,320,'tempest'],[740,320,'ride'],[320,568,'ride'],[390,844,false],[320,568,true],[1280,720,false]]
     for(const args of screens)await check(browser,...args)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

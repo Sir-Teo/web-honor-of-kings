@@ -254,3 +254,52 @@ test('A runner crossing behind Angela during a silence stays in the first pulse 
     assert.equal(g.practice.combo.hits,1)
   }
 })
+
+test('held beam follows the steering cap through its first pulse, including the queued casting tick',()=>{
+  for(const wait of [0,12])for(const lead of [true,false])for(const catchFirst of [true,false]){
+    const {g,u,v,step,view,times,cast}=scene()
+    delete g.playerActions
+    g.settings.leadAim=lead
+    Object.assign(u,{x:46,y:44,silence:wait/30})
+    g.input.move.y=1
+    const angle=(wait?9:8)*Math.PI/30
+    if(catchFirst)Object.assign(v,{x:u.x+6*Math.cos(angle),y:u.y+(wait?1.32:0)+6*Math.sin(angle)})
+    else Object.assign(v,{x:u.x+6,y:u.y})
+    const before=[u.x,u.y,u.face,g.input.preview,g.queue.length]
+    const held=view()
+    assert.ok(Math.abs(held.aim.y-Math.sin(angle))<1e-8)
+    assert.deepEqual(times(held).map(tick),catchFirst?[wait+9]:[])
+    assert.deepEqual([u.x,u.y,u.face,g.input.preview,g.queue.length],before)
+    cast()
+    step(wait+8)
+    assert.ok(Math.abs(u.y-held.origin.y)<1e-8)
+    assert.ok(Math.abs(u.face.y-held.aim.y)<1e-8)
+    assert.deepEqual(times().map(tick),times(held).map(tick))
+    step(90)
+    assert.equal(g.practice.combo?.hits??0,times(held).length)
+  }
+})
+
+test('a brief flick steers the first beam tick or walks during the queue, never both',()=>{
+  for(const wait of [0,1,6]){
+    const {g,u,v,step,view,times,cast}=scene()
+    delete g.playerActions
+    Object.assign(u,{x:46,y:44,silence:wait/30})
+    Object.assign(v,{x:56,y:44})
+    g.input.flick={x:0,y:1}
+    const held=view()
+    assert.equal(held.aim.y>0,wait<2)
+    assert.equal(held.origin.y>44,wait>1)
+    assert.equal(times(held).length,wait>1?12:0)
+    cast()
+    g.input.move=g.input.flick
+    delete g.input.flick
+    step(1)
+    g.input.move={x:0,y:0}
+    step(wait+7)
+    assert.ok(Math.abs(u.y-held.origin.y)<1e-8)
+    assert.ok(Math.abs(u.face.y-held.aim.y)<1e-8)
+    step(90)
+    assert.equal(g.practice.combo?.hits??0,times(held).length)
+  }
+})

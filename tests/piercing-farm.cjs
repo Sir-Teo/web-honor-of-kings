@@ -194,6 +194,15 @@ async function check(browser,width,height,id,variant){
       assert.ok(await p.evaluate(()=>game.input.bufferedAttack?.target===caster))
     }
     assert.ok(await p.evaluate(variant=>{
+      if(variant==='wildfire'||variant==='wildfireStun'){
+        Object.assign(ally,{x:43,stacks:3,willUntil:game.time+5})
+        game.attack(ally,caster)
+        const fire=game.queue.find(job=>job.fn.wildfire).fn.wildfire
+        for(let n=0;n<4;n++)advance(6)
+        for(let n=0;n<10&&!fire.origin;n++)advance(1)
+        if(variant==='wildfireStun')Object.assign(ally,{x:46,y:54,stun:game.time+1})
+        return !!fire.origin&&!fire.seen.has(caster)&&caster.hp===38
+      }
       if(variant==='roarSpin'||variant==='roarBurn'){
         const spin=variant==='roarSpin'
         Object.assign(ally,{x:spin?51:49,y:49})
@@ -485,6 +494,7 @@ async function check(browser,width,height,id,variant){
     const blades=webgl?[[844,390,193],[896,414,193,'tempest']]:[[320,568,193],[1280,720,193,'tempest']]
     const staff=webgl?[[844,390,167,'advance']]:[[320,568,167,'slam'],[1280,720,167,'advance'],[390,844,167,'staff']]
     const swords=webgl?[[844,390,166,'whirl']]:[[320,568,166,'whirl'],[1280,720,166,'seal'],[390,844,166,'charge']]
+    const wildfire=[[320,568,538,'wildfire'],[740,320,538,'wildfireStun']]
     const roar=[[320,568,538,'roarSpin'],[740,320,538,'roarBurn']]
     const star=[[320,568,538,'starPass'],[740,320,538,'starReturn']]
     const cloud=[[320,568,538,'cloudTrail'],[740,320,538,'cloudSlash']]
@@ -512,9 +522,9 @@ async function check(browser,width,height,id,variant){
     const beam=webgl?[[844,390,142,'beam']]:[[320,568,142,'beam'],[1280,720,142,'beam']]
     const volley=webgl?[[844,390,110,'volley']]:[[320,568,110,'volley'],[1280,720,110,'volley']]
     const splash=webgl?[[844,390,112,'rocket'],[896,414,169,'sunArrow']]:[[320,568,112,'rocket'],[1280,720,169,'sunArrow']]
-    const groups={SPLASH:splash,VOLLEY:volley,BEAM:beam,JUDGMENT:judgment,THUNDER:thunder,PUNCH:punches,MOON:cuts,CLOUD:cloud,STAR:star,ROAR:roar,PIERCING:piercing,DAJI:daji,OAK:oak,SLING:sling,SPLIT:split,STRIKE:strike,PULSES:pulses,BLASTS:blasts,CAI_YAN:caiYan,SUN_BIN:sunBin,ANGELA:angela,QIAO:qiao,MELEE:swings,ARTHUR:swords,WUKONG:staff,KAIZER:blades}
+    const groups={SPLASH:splash,VOLLEY:volley,BEAM:beam,JUDGMENT:judgment,THUNDER:thunder,PUNCH:punches,MOON:cuts,CLOUD:cloud,STAR:star,ROAR:roar,WILDFIRE:wildfire,PIERCING:piercing,DAJI:daji,OAK:oak,SLING:sling,SPLIT:split,STRIKE:strike,PULSES:pulses,BLASTS:blasts,CAI_YAN:caiYan,SUN_BIN:sunBin,ANGELA:angela,QIAO:qiao,MELEE:swings,ARTHUR:swords,WUKONG:staff,KAIZER:blades}
     const selected=Object.keys(groups).find(key=>process.env[key])
-    const cases=selected?groups[selected]:screens.concat(splash,volley,beam,judgment,thunder,punches,cuts,cloud,star,roar,daji,oak,piercing,sling,split,strike,blades,staff,swords,swings,qiao,angela,sunBin,caiYan,blasts,pulses)
+    const cases=selected?groups[selected]:screens.concat(splash,volley,beam,judgment,thunder,punches,cuts,cloud,star,roar,wildfire,daji,oak,piercing,sling,split,strike,blades,staff,swords,swings,qiao,angela,sunBin,caiYan,blasts,pulses)
     for(const args of cases)await check(browser,...args)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

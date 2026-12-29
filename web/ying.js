@@ -118,7 +118,7 @@ const building=e=>e.kind==='base'||e.kind==='tower'
 // Keep one source on the queued job through windup and flight. After
 // launch, movement and interruption cannot move or cancel the wave.
 function queueWildfire(g,u,v,form,delay,target,strike,uninterrupted){
-  const fire={v,form,launch:g.time+delay,uninterrupted,seen:new Set(),previous:0}
+  const fire={v,form,roll:u.weaponRoll,launch:g.time+delay,uninterrupted,seen:new Set(),previous:0}
   function advance(){
     if(!fire.origin){
       if(!uninterrupted())return
