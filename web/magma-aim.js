@@ -1,4 +1,5 @@
 import {halberdPosition} from './lu-bu.js'
+import {strikeDash} from './strike-motion.js'
 import {lianRelease,ramFrames,ramHit,ramMotion,lianContacts} from './lian-po-release.js'
 import {magmaRadius,magmaContact} from './lian-po-timing.js'
 import {magmaScale,magmaSlow} from './lian-po.js'
@@ -99,7 +100,7 @@ export function magmaGuide(g,hidden,preview){
     if(!hit)continue
     if(hit.reset)reset=true
     if(hit.dodge)dodges.push(target)
-    if(hit.point&&(hit.inside||hit.reset||target.tempestDash&&dist(target,plan.origin)<=magmaRadius))trails.push({target,p:hit.point,inside:hit.inside})
+    if(hit.point&&(hit.inside||hit.reset||strikeDash(target)&&dist(target,plan.origin)<=magmaRadius))trails.push({target,p:hit.point,inside:hit.inside})
     if(hit.inside)contacts.push({target,label:hit.label,color:hit.color})
   }
   const timer='Slam · '+impactCountdown(plan.at,t)

@@ -837,6 +837,8 @@ Hold **Impaling Thrust** to see where the blade will land if you keep steering. 
 
 Against a leaping Lu Bu, **Lu Bu dodges** means your strike would arrive while he’s in the air. Aim for his landing circle and look for **Landing** to time a hit as he touches down. **Lu Bu interrupts Smash** warns that his knock-up will stop a queued Robo Smash before it starts.
 
+While aiming **Strike**, **Thunderblaze**, **Burst Ram**, **Magma Slam** or **Tremor Smash**, watch the projected hit as a hero dashes across your path. Even with **Lead moving targets** off, each attack follows the part of the dash that finishes before contact.
+
 The previews for **Robo Smash**, **Impaling Thrust**, Liu Shan’s spin and Lu Bu’s arena sweep follow both steps of **Blade Tempest**, Devara’s **Thunderblaze**, Arthur’s charge and Wukong’s staff lunge even with **Lead moving targets** off. With Lead on, a tap on Smash or Thrust can pick up a visible hero dashing into range during the windup if there’s no target in range at release. Drag to keep your own heading.
 
 Against a visible Wukong on **Nimbus Cloud**, the previews for **Impaling Thrust**, **Robo Smash** and Liu Shan’s spin follow the flight even with **Lead moving targets** off. Check the diamond to see where Wukong will be at impact. An earlier hit can interrupt the flight and change that position.
@@ -1007,6 +1009,8 @@ Against a visible Wukong on Nimbus, the dash and strike guides follow his flight
 
 If **Whirling Strike** is already active, **Whirl + Strike** estimates the HP your target will lose from both attacks through sword contact. The shaded part of the health bar includes shield damage. Once you attack, the timers count down separately. A spin on the same tick hits first, so it can break a shield or trigger Shroud before the sword lands. If Whirl defeats the target during the dash, the landing circle shows where Arthur should stop.
 
+If you queue **Whirling Strike** while Arthur is silenced, you can catch an enemy dashing into the circle. The preview follows **Thunderblaze**, **Charge**, **Blade Tempest** and Wukong’s staff lunge, including when you queue the spin during **Might of Excalibur**. If the launch stops a dash, check the new contact point.
+
 As Arthur, hold **Whirling Strike** to see which visible enemies are in the opening circle. The damage badge shows the first hit only. If you queue the skill during a charge or leap, the circle moves to your expected landing. The health bar includes the earlier strike. **Lead Aim** uses visible movement to estimate who will be inside when you land.
 
 While the shields orbit, each nearby enemy hero has a separate countdown. **Shroud** or **Immune** means the next contact is likely to be blocked. **Mark** means Holy Mark can still deal magic damage through physical immunity. Aim **Flash** to see the circle at your landing. A new target can take a hit sooner than one you just struck, even when both are inside the same circle.
@@ -1033,7 +1037,7 @@ The warning starts when your team sees the projectile. An enemy winding up a sho
 
 Against Daji, the **Protective Shroud** countdown follows each heart in flight. Walking toward the heart brings the hit forward. Turning away buys time. If the first heart charms you, the next one can reach you sooner than it would on the run.
 
-The warnings for **Time Bomb**, **Time Lapse**, **Soul Impact** and **Oak Bolt** follow heroes already dashing with **Thunderblaze**, **Charge** or a staff lunge. An ally crossing the shot can catch a bomb or trigger an early blast. Check the warning again after a dash stops.
+The warnings for **Time Bomb**, **Time Lapse**, **Soul Impact**, **Oak Bolt**, **Sling**, **Earworm** and **Vortex Brand** follow heroes already dashing with **Thunderblaze**, **Charge** or a staff lunge. An ally crossing the shot can catch a bomb or trigger an early blast. Check the warning again after a dash stops.
 
 Sun Bin’s **Time Bomb** reaches 11 units. A soldier, monster or hero can catch it. Before it hits, **Clears bomb** means Flash gets you out of its path. Once it sticks, **Bomb follows** means Flash carries the three-second fuse with you. The dashed circle shows the blast at your destination. Turn away from teammates marked **Blast**. Purify and death set it off early.
 

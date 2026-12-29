@@ -1,8 +1,8 @@
-import {brandNeighbor,brandPoint} from './kaizer.js'
+import {brandNeighbor} from './kaizer.js'
 import {bounceSpeed,bounceRange,brandHits,brandSpeed} from './kaizer-motion.js'
 import {impactTime,tickRate} from './match-clock.js'
 import {targetable} from './targeting.js'
-import {bounceFrame,relayWait} from './note-danger.js'
+import {bounceFrame,relayWait,sweepRoute} from './note-danger.js'
 import {takeoffTick} from './lu-bu.js'
 import {dist} from './kits.js'
 
@@ -12,7 +12,8 @@ export function lockedBrand(g,u,p,point){
   const target=p.target
   if(target===p.u||target.returning||!targetable(target,impactTime(g.time,0),p.life)||
      g.concealed(target,u.team))return
-  if(target!==u&&target.tempestDash)return relayWait(g,p,at=>brandPoint(g,p.u,target,at),bounceSpeed)
+  const route=target!==u&&!target.halberd&&sweepRoute(g,target,'brand',p.u)
+  if(route)return relayWait(g,p,route,bounceSpeed)
   const wait=dist(p,target===u?point:target)/bounceSpeed
   if(impactTime(g.time,wait)>=takeoffTick(target,g.time))return
   return wait
@@ -31,7 +32,7 @@ export function brandChoice(g,u,p,stop,wait){
   }
   const at=impactTime(g.time,stop?stop.n/tickRate:wait)
   if(from.immune>at||from.shroud>at||from.invulnerable>at||u.untargetableUntil>at||u.invulnerable>at)return
-  const frame=bounceFrame(g,at,e=>brandPoint(g,p.u,e,at)),center=frame.point(from)
+  const frame=bounceFrame(g,at,p.u),center=frame.point(from)
   const other=brandNeighbor(frame,p,from,e=>e===u||g.concealed(e,u.team),frame.point)
   return {from:center,origin:origin??center,at,wait,speed:bounceSpeed,n:Math.round((at-g.time)*tickRate),
     radius:other?dist(center,frame.point(other)):bounceRange,tieLost:!!other&&g.units.indexOf(other)<g.units.indexOf(u)}

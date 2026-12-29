@@ -261,3 +261,56 @@ test('Excalibur uses the visible target’s dash at landing, including a same-ti
     assert.equal(!m.hp,enters)
   }
 })
+
+function crossing(id,early,gap,delay,whirl=false){
+  const s=scene(),{g,a,m,step}=s
+  const e=Object.assign(g.makeHero(hero(id),1,1),{x:m.x,y:m.y-gap,ranks:[1,1,1],revealed:5})
+  g.heroes.push(e);g.units.push(e)
+  if(early)g.heroes.reverse()
+  Object.assign(a,{x:e.x-4.5,y:e.y})
+  if(whirl){assert.ok(g.cast(a,1));step()}
+  assert.ok(g.cast(a,2,east))
+  step(delay)
+  let lock
+  if(id===537)assert.ok(g.cast(e,0,{x:0,y:1}))
+  else{
+    lock=g.add(0,'minion',{x:e.x,y:e.y+5.5},5000,1,1)
+    if(id===167)e.empowered=g.time+4
+    else e.charge=g.time+4
+    g.attack(e,lock)
+    assert.ok(e.staffDash||e.chargeDash)
+  }
+  return {...s,e,lock}
+}
+
+test('Excalibur samples the last dash step on Arthur’s turn before switching the Last Hit tap',()=>{
+  for(const id of [537,166,167])for(const early of [false,true]){
+    // Charge needs four movement steps, staff and Thunderblaze need one.
+    const n=id===166?4:1
+    const {g,u,m,other,e,step,forecast}=crossing(id,early,id===166?3.9:3.65,11-n)
+    const from=e.y
+    assert.equal(forecast().hp<=0,early)
+    assert.equal(lastHitGuide(g)?.unit,early?other:m)
+    assert.equal(g.auxiliaryTarget('minion'),early?other:m)
+    assert.equal(e.y,from)
+    step(n)
+    assert.equal(!m.hp,early)
+  }
+})
+
+test('Whirl follows the sword to the visible landing but stops tracking a lost or interrupted dash',()=>{
+  for(const id of [537,166,167])for(const stop of ['none','sword',id===537?'stun':'attack','hidden']){
+    const {g,a,m,e,lock,step,forecast}=crossing(id,false,4,5,true)
+    m.hp=3500
+    if(stop==='attack')lock.life++
+    if(stop==='sword')e.life++
+    if(stop==='stun')e.stun=g.time+1
+    if(stop==='hidden'){e.revealed=0;e.hiddenUntil=g.time+1}
+    const hp=forecast().hp
+    assert.equal(hp<3300,stop==='none')
+    assert.ok(!a.whirls[0].visits.has(m))
+    step(11)
+    assert.ok(Math.abs(hp-m.hp)<1e-6)
+    assert.equal(a.whirls[0].visits.has(m),stop==='none')
+  }
+})

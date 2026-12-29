@@ -4,7 +4,7 @@ import {dashDuration,dashTravel,thunderPoint,echoRise,echoRadius} from './devara
 import {judgmentPlan,tapJudgment} from './judgment-aim.js'
 import {lineRelease} from './line-release.js'
 import {previewWait} from './skill-buffer.js'
-import {brandPoint} from './kaizer.js'
+import {strikeDash,orderedStrikePoint} from './strike-motion.js'
 import {thunderOrigin,thunderStop} from './dash.js'
 import {judgmentStep,judgmentRelease,judgmentRadius,judgmentRecovery} from './judgment.js'
 export {judgmentSpeed,judgmentDelay,judgmentStep,judgmentRadius} from './judgment.js'
@@ -332,7 +332,7 @@ export function thunderContact(g,u,v,points){
   const track=!points&&g.settings.leadAim&&projectileStride(g,u,v)
   const path=points||(track&&[null,...strideSamples(v,track,frames)])
   for(const {at,n,point,lo,hi,width} of frames){
-    const target=v.tempestDash||v.halberd?brandPoint(g,u,v,at):path?.[n]??v
+    const target=strikeDash(v)||v.halberd?orderedStrikePoint(g,u,v,at):path?.[n]??v
     if(target&&!(v.untargetableUntil>at)&&inSweep(target,d.start,d.dir,lo,hi,width))
       return {at,u,power:d.power,spell:true,magic:true,attackPoint:point}
   }

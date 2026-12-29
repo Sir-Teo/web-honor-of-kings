@@ -54,11 +54,21 @@ export function riverMotion(g,u=g.player){
   return route
 }
 
+// Sling passes before every dash. Brand moves in caster order. Neither
+// gets the current tick's walk, even on the first step after landing.
+function beforeDash(g,u,path,end){
+  const first=impactTime(g.time,0),last=impactTime(g.time,end-g.time)
+  return at=>at>last?path(at):at<=first?u:path(advanceTime(at,-1/tickRate))
+}
+
 // Delayed blasts and pulse fields sample after displacement and before
 // walking. A teammate's dash is visible, but only the local hero can
 // supply a held direction for steps after the dash.
-export function blastMotion(g,u){
-  if(u.tempestDash)return homingMotion(g,u)
+export function blastMotion(g,u,early=false){
+  if(u.tempestDash){
+    const path=homingMotion(g,u)
+    return early?beforeDash(g,u,path,u.tempestDash.end):path
+  }
   if(!(u.staffDash?.to||u.chargeDash?.to||u.lightningDash?.end))return
   const motion=riverMotion(g,u)
   if(!motion){
@@ -67,8 +77,8 @@ export function blastMotion(g,u){
     const {move,attack}=g.input
     return u===manualHero(g)&&!attack&&(move.x||move.y)?steeringPath(g,u):()=>u
   }
-  if(u===manualHero(g))return riverPath(g,motion)
-  return at=>at<=motion.end?motion.point(at):motion.to
+  const path=u===manualHero(g)?riverPath(g,motion):at=>at<=motion.end?motion.point(at):motion.to
+  return early?beforeDash(g,u,path,motion.end):path
 }
 
 // Only preview casts available on release. While a skill is queued the

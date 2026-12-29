@@ -1,5 +1,5 @@
-import {projectilePoint} from './kaizer.js'
-import {takeoffTick} from './lu-bu.js'
+import {blastMotion} from './river-motion.js'
+import {halberdPoint,takeoffTick} from './lu-bu.js'
 import {nextNote} from './cai-yan.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {targetable,enemyDistance} from './targeting.js'
@@ -51,14 +51,23 @@ export function relayWait(g,p,walk,speed,end=Infinity){
   return chase(g,p,walk,0,speed,end,true)
 }
 
+// The takeoff check precedes every sweep. A brand only sees a dash
+// that has already advanced in hero order on this tick.
+export function sweepRoute(g,e,kind,caster){
+  if(e.halberd)return at=>halberdPoint(e,at)
+  if(!e.hero)return
+  const early=kind==='sling'||kind==='brand'&&g.heroes.indexOf(e)>=g.heroes.indexOf(caster)
+  return blastMotion(g,e,early)
+}
+
 // A released bounce follows its chosen life, even beyond selection range.
 // At a fixed landing we can reject a late arrival immediately. When
 // steering we can still run toward a note that would expire at rest.
 export function lockedNote(g,u,p,point,deferExpiry=false){
   if(!targetable(p.target,impactTime(g.time,0),p.life)||p.target.returning||
     g.concealed(p.target,u.team))return
-  if(p.target!==u&&p.target.tempestDash)
-    return relayWait(g,p,at=>projectilePoint(g,p.target,at),bounceSpeed,p.chainEnd)
+  const route=p.target!==u&&!p.target.halberd&&sweepRoute(g,p.target)
+  if(route)return relayWait(g,p,route,bounceSpeed,p.chainEnd)
   const wait=dist(p,p.target===u?point:p.target)/bounceSpeed
   if(impactTime(g.time,wait)>=takeoffTick(p.target,g.time))return
   if(deferExpiry||g.time+wait<=p.chainEnd+1e-8)return wait
@@ -66,7 +75,11 @@ export function lockedNote(g,u,p,point,deferExpiry=false){
 
 // Brand and Earworm search around the victim's center on impact. Keep
 // the original units for visit history, visibility and spawn-order ties.
-export function bounceFrame(g,at,point){
+export function bounceFrame(g,at,caster){
+  const point=e=>{
+    const route=sweepRoute(g,e,caster?'brand':'note',caster)
+    return route?route(at):e
+  }
   return {time:at,point,enemies:(source,r,center)=>g.units.filter(e=>{
     const position=point(e)
     return position&&enemyDistance(source,e,center,r,at,position)>=0
@@ -81,7 +94,7 @@ export function noteChoice(g,u,p,stop,wait){
   wait??=Math.max((stop.n-1)/tickRate,(stop.along-noteBox.front)/noteSpeed)
   const at=impactTime(g.time,stop?stop.n/tickRate:wait)
   if(from.shroud>at||from.invulnerable>at||u.untargetableUntil>at||u.invulnerable>at)return
-  const frame=bounceFrame(g,at,e=>projectilePoint(g,e,at)),center=frame.point(from)
+  const frame=bounceFrame(g,at),center=frame.point(from)
   const other=nextNote(frame,p,from,e=>e===u||g.concealed(e,u.team),frame.point)
   const gap=other?dist(center,frame.point(other)):Infinity
   const remaining=p.target?p.chainEnd-g.time-wait:chainLifetime

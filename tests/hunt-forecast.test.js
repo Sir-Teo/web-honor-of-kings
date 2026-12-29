@@ -4661,3 +4661,28 @@ test('Excalibur follows sight and freezes the Seal after a lost lock, but cannot
     if(land)assert.equal(v.hp,hint.remaining)
   }
 })
+
+test('Excalibur’s moving target brings the Seal into Smite range before landing',()=>{
+  for(const id of [537,166,167])for(const early of [false,true]){
+    const {g,a,v,step,cue}=arthurCamp(true,4,true)
+    const e=a.excalibur.target
+    Object.assign(e,g.makeHero(heroes.find(h=>h.id===id),1,1),{x:v.x-4,y:v.y+2.2,ranks:[1,1,1],revealed:g.time+5})
+    if(early)g.heroes.reverse()
+    assert.equal(cue().text,'50 HP to Smite')
+    step(5)
+    if(id===537)assert.ok(g.cast(e,0,{x:1,y:0}))
+    else{
+      if(id===167)e.empowered=g.time+4
+      else e.charge=g.time+4
+      g.attack(e,g.add(0,'minion',{x:e.x+5.5,y:e.y},5000,1,1))
+    }
+    const hint=cue()
+    assert.equal(hint.text,'Seal → Smite · 0.20s')
+    step(5)
+    assert.equal(cue().text,'Seal → Smite · 0.03s')
+    step()
+    assert.equal(v.hp,hint.remaining)
+    assert.ok(v.launchedUntil>g.time)
+    assert.equal(cue().text,'Smite now')
+  }
+})

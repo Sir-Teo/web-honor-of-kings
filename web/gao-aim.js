@@ -4,6 +4,7 @@ import {gaoOrigin,queuedHeading} from './dash.js'
 import {strikeCast,strikeRoute,shadowDamage} from './gao.js'
 import {tapStrike,strikeScans,strikeStop} from './gao-assist.js'
 import {advanceTime,tickRate} from './match-clock.js'
+import {strikeDash} from './strike-motion.js'
 import {sweepTargetPoint} from './sweep-assist.js'
 import {sweepGuide} from './sweep-aim.js'
 import {coversStrike} from './strike-shapes.js'
@@ -71,7 +72,7 @@ export function strikeBefore(g,point){
     if(dash.seen.has(v))return
     for(const area of areas){
       if(area.at>=at||stop&&area.at>stop.at)break
-      const p=v.tempestDash?sweepTargetPoint(g,u,v,area.at,area):point?point(v,area.at):v
+      const p=strikeDash(v)?sweepTargetPoint(g,u,v,area.at,area):point?point(v,area.at):v
       const hit=hitAt(u,v,{area},p,dash)
       if(hit)return hit
     }

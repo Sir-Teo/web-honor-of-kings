@@ -4,7 +4,7 @@ import {steering,steeringPath} from './ground-steering.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {targetable} from './targeting.js'
 import {dist} from './kits.js'
-import {brandPoint} from './kaizer.js'
+import {strikeDash,orderedStrikePoint} from './strike-motion.js'
 import {nimbusBefore,shroudGuardEnd} from './wukong.js'
 
 // A charge commits to its endpoint. Excalibur can still follow its
@@ -23,6 +23,10 @@ function movement(g,u,h,point){
   const target=body(leap.target)
   const track=!g.concealed(leap.target,h.team)&&tracksExcalibur(g,u,target,next)
   const center=track?target:leap.center
+  if(track&&target===leap.target&&strikeDash(target)){
+    const land=impactTime(g.time,leap.start+excaliburContact-g.time)
+    return at=>excaliburLanding(leap.from,orderedStrikePoint(g,u,target,Math.min(at,land)),swordProgress(at-leap.start))
+  }
   return at=>excaliburLanding(leap.from,center,swordProgress(at-leap.start))
 }
 
@@ -47,7 +51,7 @@ function landing(g,u,end,paths){
   function center(t){
     if(!tracking)return leap.center
     if(e.nimbus)return nimbusBefore(e,g.time,Math.round((t-g.time)*tickRate))
-    if(e.tempestDash)return brandPoint(g,u,e,t)
+    if(strikeDash(e))return orderedStrikePoint(g,u,e,t)
     return e
   }
   const p=center(at)

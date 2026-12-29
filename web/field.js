@@ -3635,6 +3635,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     // borrow it for an otherwise hidden plate, never over a live alert.
     for(const b of otherBars)if(b.baseY!=null)fitTowerBar(game,b,w,h,barControls,occupied,spare)
     fitCombatBars(sorted,otherBars,occupied,barControls,strip,w,h,reduced.matches?null:soldierOffsets,frames.flight.time)
+    // Moving a control badge beside its hero can open the last row
+    // between the effect strip and a tower at the screen edge.
+    if(sorted.some(b=>b.sideStatus))for(const b of otherBars){
+      if(b.baseY!=null&&(b.x-b.left<2||b.x+b.right>w-2))
+        fitTowerBar(game,b,w,h,barControls,occupied,spare)
+    }
     // Include detached hero badges when fitting the next touch meter.
     heroBars.length=0
     for(let i=startBars;i<occupied.length;i++)heroBars.push(occupied[i])

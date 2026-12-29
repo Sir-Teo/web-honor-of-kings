@@ -1,4 +1,4 @@
-import {brandPoint} from './kaizer.js'
+import {orderedStrikePoint} from './strike-motion.js'
 import {thunderStop} from './dash.js'
 import {coversStrike} from './strike-shapes.js'
 import {devaraActions} from './assets/devara-actions.js'
@@ -25,7 +25,7 @@ function scansFor(g,u,origin,dir,at){
 export function thunderEngage(g,u,dir){
   const frames=scansFor(g,u,u,dir,g.time)
   return g.heroes.some(e=>e.hp&&e.team!==u.team&&!e.retired&&!g.concealed(e,u.team)&&frames.some(area=>{
-    const p=brandPoint(g,u,e,area.at)
+    const p=orderedStrikePoint(g,u,e,area.at)
     return p&&!(e.untargetableUntil>area.at)&&coversStrike(area,u,dir,p)
   }))
 }

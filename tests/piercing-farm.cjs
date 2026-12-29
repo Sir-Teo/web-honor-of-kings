@@ -53,6 +53,14 @@ async function check(browser,width,height,id,variant){
     const body=(await response.text()).replace('const playerBody=sorted.find','const playerBody=window.playerBody=sorted.find')
     await route.fulfill({response,body})
   })
+  if(variant==='excalibur')await p.route('**/field.js',async route=>{
+    const response=await route.fetch()
+    const body=(await response.text()).replace('placeUnitBars(otherBars,occupied,w,h)',`
+      $&
+      window.towerPlate=otherBars.find(b=>b.u.kind==='tower'&&b.u.team===1&&b.body?.left<w&&b.x>w/2&&b.y>0&&b.y<200)
+      window.heroPlates=sorted.map(b=>b.bounds)`)
+    await route.fulfill({response,body})
+  })
   if(variant==='armorBlast'||variant==='magmaRam'||variant==='vaultClear')await p.route('**/field.js',async route=>{
     const response=await route.fetch()
     const body=(await response.text()).replace('function rememberHit(u,x,y,r){',
@@ -734,6 +742,13 @@ async function check(browser,width,height,id,variant){
     return partner.bottom<=hero.top&&partner.top>buffs.bottom
   }),'the new stack leaves the ally HP clear above the player')
   await capture('reward')
+  if(variant==='excalibur'&&!webgl)assert.ok(await p.evaluate(()=>{
+    const plate=towerPlate.bounds
+    const signals=document.querySelector('#directSignals').getBoundingClientRect()
+    const effects=document.querySelector('#buffs').getBoundingClientRect()
+    return towerPlate.guard[0]<0&&plate.right<signals.left&&plate.top>effects.bottom&&
+      heroPlates.every(b=>b.top>=plate.bottom||b.left>=plate.right||b.right<=plate.left)
+  }),'the tower shield and HP fit below the new buff and clear the airborne enemy')
   assert.deepEqual(errors,[])
   console.log(width,height,webgl?'WebGL':'Canvas',id,variant||'','white bars, helmet, tap and payout passed')
   await p.close()

@@ -1428,6 +1428,86 @@ test('visible crossing allies change Time Bomb interception, Time Lapse opening 
   }
 })
 
+test('Sling uses the pose before Thunderblaze, while Brand respects the hero order',()=>{
+  for(const [id,first,tick] of [[153,false,6],[153,true,6],[193,false,6],[193,true,0]]){
+    const {g,u,fire,step}=crossingSweep(id,537)
+    u.x=id===153?47.1:46.5
+    if(!first)g.heroes.reverse()
+    fire(id===153?1:0)
+    step(3)
+    dashAcross(g,u,false)
+    const predicted=piercingDanger(g,u)?.hits[0]?.at
+    assert.equal(predicted,tick?tick/30:undefined)
+    assert.equal(incomingHits(g,u)?.[0]?.at,predicted)
+    const guard=u.shield
+    for(let i=0;i<12&&u.shield===guard;i++)step()
+    assert.equal(u.shield<guard?g.time:undefined,predicted)
+  }
+})
+
+test('Sling sees a charging ally enter or leave its path without leaking a hidden blocker',()=>{
+  for(const enter of [true,false]){
+    const {g,u,k,fire,step,check}=crossingSweep(153,166,true)
+    u.x=51
+    k.x=49
+    fire()
+    step(3)
+    dashAcross(g,k,enter)
+    const concealed=g.concealed.bind(g)
+    g.concealed=(e,team)=>e===k||concealed(e,team)
+    assert.equal(piercingDanger(g,u).hits[0].at,13/30)
+    g.concealed=concealed
+    check(enter?undefined:13/30)
+    assert.ok((enter?k:u).dagger)
+  }
+})
+
+test('Earworm and Brand track a committed staff swing into or out of the first hit and relay',()=>{
+  for(const id of [184,193])for(const ally of [true,false])for(const enter of [true,false]){
+    const {g,u,k,fire,step}=crossingSweep(id,167,ally)
+    u.x=51
+    if(ally)k.x=49
+    fire(id===184?1:0)
+    step(id===184?6:3)
+    dashAcross(g,k,enter)
+    const risk=()=>piercingDanger(g,u)?.hits[0]
+    const at=risk()?.at
+    assert.equal(!!at,ally||enter)
+    assert.equal(!!risk()?.choice,ally&&enter)
+    for(let i=0;i<35&&!u.taken;i++){
+      const hit=risk()
+      assert.equal(hit?.at,at)
+      assert.equal(incomingHits(g,u)?.[0]?.at,hit?.choice?undefined:at)
+      step()
+    }
+    assert.equal(u.taken?g.time:undefined,at)
+  }
+})
+
+test('a relay already locked onto Thunderblaze carries its remaining flight to the projected next choice',()=>{
+  for(const id of [184,193]){
+    const {g,u,k,fire,step}=crossingSweep(id,537,true)
+    u.x=51
+    Object.assign(k,{x:47.2,y:52})
+    g.add(u.team,'minion',{x:46,y:50},5000,0,0)
+    fire(id===184?1:0)
+    step(id===184?8:5)
+    const p=id===184?g.notes[0]:g.heroes[1].blade
+    assert.equal(p.target,k)
+    assert.ok(g.cast(k,0,east))
+    const risk=()=>piercingDanger(g,u)?.hits[0]
+    const {at,choice}=risk()
+    assert.deepEqual(choice.from,k.lightningDash.end)
+    for(let i=0;i<36&&!u.taken;i++){
+      assert.equal(risk().at,at)
+      const hit=incomingHits(g,u)?.find(e=>e.source===p)
+      assert.equal(hit?.at,p.target===u?at:undefined)
+      step()
+    }
+    assert.equal(u.taken?g.time:undefined,at)
+  }
+})
+
 test('Sling checks the prior dash position and Soul Impact checks the current one through expiry',()=>{
   // At x=54 the trailing wave can still catch a dash on tick 28, but not on tick 29.
   for(const [id,delay,x,inward,outward] of [[153,0,51,13],[153,5,51,14],[109,9,51,19],[109,21,54,28,25],[109,22,54,0,25]]){

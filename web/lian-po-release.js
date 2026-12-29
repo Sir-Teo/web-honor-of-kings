@@ -6,7 +6,7 @@ import {ramPath,ramScans,assistRam} from './ram-assist.js'
 import {coversStrike} from './strike-shapes.js'
 import {ramPower,ramDamage} from './lian-po.js'
 import {dist} from './kits.js'
-import {brandPoint,projectilePoint} from './kaizer.js'
+import {strikeDash,strikeDashPoint,orderedStrikePoint} from './strike-motion.js'
 import {projectSequence} from './team-aid.js'
 import {halberdPoint} from './lu-bu.js'
 import {shroudGuardEnd} from './wukong.js'
@@ -52,20 +52,20 @@ export function tapRam(g,target,direct,locked,plan){
 }
 
 // Ram sweeps in hero order, just like a returning Brand. A successful
-// launch stops Tempest at that sample. Slam and Tremor resolve after
+// launch stops the dash at that sample. Slam and Tremor resolve after
 // all the dash steps, even on the same tick as a blocked Ram.
 export function ramMotion(g,v,frames){
-  if(!v.tempestDash&&!v.halberd)return
+  if(!strikeDash(v)&&!v.halberd)return
   const u=g.player
-  const point=at=>projectilePoint(g,v,at)
+  const point=at=>strikeDashPoint(g,v,at)
   if(frames&&!u.sweepDash.seen.has(v))for(const frame of frames){
     if(!frame)continue
-    const p=brandPoint(g,u,v,frame.at)
+    const p=orderedStrikePoint(g,u,v,frame.at)
     const hit=p&&ramHit(u,v,frame,p)
     if(!hit)continue
     if(v.teleportGuards||g.practice?.guard.has(v))hit.power=0
     const [event]=projectSequence(g,v,[hit])
-    const stopped=v.tempestDash&&event&&!event.blocked&&!event.controlImmune&&!event.cleansed&&!(v.indomitable>hit.at)
+    const stopped=strikeDash(v)&&event&&!event.blocked&&!event.controlImmune&&!event.cleansed&&!(v.indomitable>hit.at)
     return {point:stopped?()=>p:point,hit,event}
   }
   return {point}
@@ -75,7 +75,7 @@ export function lianTarget(g,ticks){
   if(!ticks)return
   const at=advanceTime(g.time,ticks/tickRate),frames=ramFrames(g,ticks)
   return (v,locked=false)=>{
-    if(v.team===g.player.team||!v.tempestDash&&!v.halberd)return v
+    if(v.team===g.player.team||!strikeDash(v)&&!v.halberd)return v
     if(g.concealed(v,g.player.team))return
     // Takeoff resolves before the queue. A smart tap can reselect on
     // that tick. Explicit portraits and locks keep their own validation.
@@ -96,13 +96,13 @@ export function lianContacts(view,center,radius){
   }
   for(const trail of view.trails){
     const {target,p,inside}=trail
-    if(!target.halberd&&(!target.tempestDash||dist(p,target)<1e-8))continue
+    if(!target.halberd&&(!strikeDash(target)||dist(p,target)<1e-8))continue
     if(inside){
       const hit=view.contacts.find(h=>h.target===target)
       if(!hit)continue
       hit.position=p
       view.description+=target.halberd?' · Landing':' · Dash path'
-    }else if(target.tempestDash&&dist(target,center)<=radius){
+    }else if(strikeDash(target)&&dist(target,center)<=radius){
       view.misses??=[]
       view.misses.push(trail)
       const notice=target.hero.name+' dashes clear'

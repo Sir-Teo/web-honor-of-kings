@@ -3,6 +3,7 @@ const assert=require('node:assert/strict')
 
 async function check(browser,width,height,tagPrefix){
   const gao=tagPrefix==='gao',moon=tagPrefix==='moon',staff=tagPrefix==='staff'
+  const charge=tagPrefix==='charge'
   const skill=gao?'.spell.s2':'.spell.s0'
   const page=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:'reduce'})
   const errors=[]
@@ -27,7 +28,7 @@ async function check(browser,width,height,tagPrefix){
   await page.route('**/game.js',async route=>{
     const response=await route.fetch()
     const body=(await response.text()).replace('matchTeams(pick,pool)',
-      `[[pick.id,117,169,166,184],[${staff?167:193},112,${staff?193:167},142,109]].map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))`)
+      `[[pick.id,117,169,${charge?193:166},184],[${charge?166:staff?167:193},112,${staff?193:167},142,109]].map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))`)
     await route.fulfill({response,body})
   })
   await page.route('**/battle.js',async route=>{
@@ -43,7 +44,11 @@ async function check(browser,width,height,tagPrefix){
         g.bot=g.defend=()=>{}
         Object.assign(p,{x:46,y:50,level:4,ranks:[1,1,1],silence:${staff?0:moon?20.2:20.1}})
         window.foe=Object.assign(g.heroes[5],{x:${gao?52:51},y:50,ranks:[1,1,1],revealed:50,hp:5000,max:5000})
-        if(${!staff}&&!g.cast(foe,1,{x:0,y:1}))throw Error('Tempest did not start')
+        if(${charge}){
+          foe.charge=g.time+4
+          g.attack(foe,g.add(0,'minion',{x:51,y:55.5},5000,1,1))
+          if(!foe.chargeDash)throw Error('Charge did not start')
+        }else if(${!staff}&&!g.cast(foe,1,{x:0,y:1}))throw Error('Tempest did not start')
       }`)
     await route.fulfill({response,body})
   })
@@ -74,7 +79,7 @@ async function check(browser,width,height,tagPrefix){
         first:hit?.events?.[0].hp,next:hit?.events?.[1]?.hit.at,at:hit?.at,time:game.time,queued:!!game.input.bufferedSkill,
         aria:document.querySelector(skill).getAttribute('aria-description')}
     },[skill,n])
-    if(process.env.CAPTURE)await page.screenshot({path:'.work/'+tagPrefix+'-tempest-'+tag+'-'+width+'.png'})
+    if(process.env.CAPTURE)await page.screenshot({path:'.work/'+(charge?'ram-charge':tagPrefix+'-tempest')+'-'+tag+'-'+width+'.png'})
     for(const part of result.hint.split(' · '))assert.ok(result.aria.includes(part),JSON.stringify(result))
     if(result.label)assert.ok(result.aria.includes(moon?result.label.split(' · ').at(-1):result.label))
     return result
@@ -86,7 +91,7 @@ async function check(browser,width,height,tagPrefix){
   await page.waitForSelector('#skillWheel:not(.tapAim):visible')
   const miss=await sample('miss')
   assert.equal(miss.label,undefined,JSON.stringify(miss))
-  assert.match(miss.aria,/Kaizer dashes clear/)
+  assert.match(miss.aria,charge?/Arthur dashes clear/:/Kaizer dashes clear/)
   await send('touchMove',press)
   await page.waitForSelector('#skillWheel.tapAim:visible')
   const hit=await sample('hit')
@@ -114,13 +119,14 @@ async function check(browser,width,height,tagPrefix){
   })
   assert.ok(placement.clickable&&placement.clearance>0,JSON.stringify(placement))
   assert.equal(placement.top,width===320)
-  const live=await sample('live',5)
+  const live=await sample('live',charge?3:5)
   assert.ok(await cancel.isHidden())
   assert.ok(!live.queued)
   assert.ok(await page.locator('#openingWalk').isHidden(),'no jungle prompt during a visible duel')
   assert.equal(live.label,hit.label)
   assert.deepEqual(live.position,hit.position)
   const landed=await page.evaluate(n=>{
+    while(n>5){step(5);n-=5}
     step(n-1)
     const before=foe.hp
     step(1)
@@ -240,7 +246,7 @@ async function sweep(page,send,width,staff=false){
 ;(async()=>{
   const browser=await launchChrome({canvas:true})
   try{
-    const tags=['gao','ram','moon','staff']
+    const tags=['gao','ram','moon','staff','charge']
     for(const tag of process.argv[3]?[process.argv[3]]:tags){
       assert.ok(tags.includes(tag))
       await check(browser,320,568,tag)

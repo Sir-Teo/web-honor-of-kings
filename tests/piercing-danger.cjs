@@ -114,12 +114,12 @@ async function check(browser,width,height,id,edge=false,flash=false){
     await dash.down()
     await dash.move(40,40)
     await dash.up()
-    // The first step is still inside Soul Impact. The committed dash
+    // The first step is still inside the projectile's path. The committed dash
     // clears its width by the contact tick, so remove the warning now.
     assert.deepEqual(await step(1),[])
     const guard=await p.evaluate(()=>hero.lightningDash&&hero.shield)
     assert.ok(guard>0)
-    if(process.env.CAPTURE)await p.screenshot({path:'.work/soul-thunder-'+width+'.jpg'})
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/'+(sling?'sling':'soul')+'-thunder-'+width+'.jpg'})
     assert.deepEqual(await step(count+3),[])
     assert.equal(await p.evaluate(()=>hero.shield),guard)
   }else if(flash==='carry'){
@@ -171,7 +171,7 @@ async function check(browser,width,height,id,edge=false,flash=false){
     for(const scenario of [
       [320,568,109,false,'thunder'],[740,320,109,'cross'],[1280,720,153,'cross'],[390,844,118,'cross'],[844,390,174,'cross'],
       [390,844,118,false,true],[320,568,118],[844,390,118,true],[390,844,118,false,'carry'],
-      [390,844,153,false,true],[320,568,153],[844,390,153,true],[1280,720,153],
+      [390,844,153,false,'thunder'],[390,844,153,false,true],[320,568,153],[844,390,153,true],[1280,720,153],
       [1280,720,109,true],[1024,680,174,true],[390,844,109],[844,390,174],[320,568,174],[1366,768,109]])await check(browser,...scenario)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

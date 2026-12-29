@@ -1,7 +1,6 @@
-import {brandPoint,projectilePoint,preDashPoint} from './kaizer.js'
 import {restedBonus} from './movement.js'
 import {combatRunner} from './ground-steering.js'
-import {blastMotion,pulseRoute} from './river-motion.js'
+import {pulseRoute} from './river-motion.js'
 import {physicalSpinFrames,spinRoute} from './spin-contacts.js'
 import {combatSpeed,defenseMotion} from './homing-arrival.js'
 import {inSight} from './vision.js'
@@ -11,7 +10,7 @@ import {arrowFlights,arrowArrival,blockedArrows} from './volley-danger.js'
 import {strafeFlights,strafeAt,sweepMotion} from './strafe-danger.js'
 import {lockedBrand,brandChoice} from './brand-danger.js'
 import {brandSpeed,bounceRange} from './kaizer-motion.js'
-import {lockedArrival,lockedNote,noteChoice,bounceRisk} from './note-danger.js'
+import {lockedArrival,lockedNote,noteChoice,bounceRisk,sweepRoute} from './note-danger.js'
 import {bounceRadius,noteBox,noteSpeed} from './song-timing.js'
 import {advanceTime,impactTime,tickRate,inCombat} from './match-clock.js'
 import {soulActive,soulFront,soulSpeed} from './daji-timing.js'
@@ -28,16 +27,6 @@ const notePath={...noteBox,speed:noteSpeed}
 const stopsOnUnit=kind=>kind==='brand'||kind==='note'||kind==='bomb'||kind==='lapse'
 const tracksMovement=kind=>kind==='oak'||kind==='sling'||kind==='soul'||stopsOnUnit(kind)
 
-// Sling resolves before any dash, Brand advances in hero order, and the
-// remaining sweeps see this tick's movement. Flash destinations stay fixed.
-function sweepRoute(g,p,kind,e){
-  if(!e.halberd&&(kind==='bomb'||kind==='lapse'||kind==='oak'||kind==='soul'))return blastMotion(g,e)
-  if(!e.halberd&&!e.tempestDash)return
-  if(kind==='sling')return at=>preDashPoint(g,e,at)
-  if(kind==='brand')return at=>brandPoint(g,p.u,e,at)
-  return at=>projectilePoint(g,e,at)
-}
-
 // Sling stops on heroes even through immunity. Sun Bin’s shots, Brand and Earworm stop on any
 // vulnerable enemy unit except buildings, including soldiers and monsters.
 // Keep the observer out so the same stop works for every walking route.
@@ -49,7 +38,7 @@ function intercept(g,u,p,front,ticks,speed,unitStop,width,kind){
     if(e.team===p.u.team||!e.hp||p.seen?.has(e))continue
     let along,px=p.x,py=p.y
     if(unitStop&&(e.kind==='tower'||e.kind==='base'||(kind==='brand'||e.buff)&&e.returning))continue
-    const moving=sweepRoute(g,p,kind,e)
+    const moving=sweepRoute(g,e,kind,p.u)
     if(moving){
       if(g.concealed(e,u.team))continue
     }else if(unitStop){
@@ -98,7 +87,7 @@ function flight(g,u,p,kind,dt,point){
   if(p.u.team===u.team||p.u.retired||p.drawing||p.flyAt>g.time||p.seen?.has(u)||p.struck?.has(u)||
     !inSight(g,p,u.team,u)||dt!=null&&!reacted(g,u,p,dt))return
   const v=oak||sling||feather?p.v:{x:p.dx,y:p.dy}
-  const motion=point===u&&tracksMovement(kind)?sweepRoute(g,p,kind,u):null
+  const motion=point===u&&tracksMovement(kind)?sweepRoute(g,u,kind,p.u):null
   if((note||brand)&&p.target){
     const wait=brand?lockedBrand(g,u,p,point):lockedNote(g,u,p,point,p.target===u)
     if(wait==null)return
@@ -306,7 +295,7 @@ export function oakThreat(g,u,p,groundAt){
     if(!e.hp||e.team===p.u.team||e.kind==='tower'||e.kind==='base'||e.buff&&e.returning||p.seen.has(e))continue
     const x=e.x-p.x,y=e.y-p.y
     const d=x*f.v.x+y*f.v.y,side=y*f.v.x-x*f.v.y
-    const path=sweepRoute(g,p,'oak',e)
+    const path=sweepRoute(g,e)
     if(!path&&(Math.abs(side)>f.width+1e-8||d< -f.back-1e-8||d>f.end+1e-8))continue
     if(g.concealed(e,u.team))continue
     const when=contact(g,e,{...f,along:d,side},{walk:path})

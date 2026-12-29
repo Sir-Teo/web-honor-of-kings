@@ -1923,7 +1923,7 @@ export class Match{
       // no-target Tremor inherits the heading only, at full reach.
       else if(id===105&&i===2)aim={x:u.face.x,y:u.face.y}
     }
-    const placement=releasePoint&&target&&(id===538?strikeDash(target):target.tempestDash)&&releasePoint(target)
+    const placement=releasePoint&&target&&(groundCast(id,i)?target.tempestDash:strikeDash(target))&&releasePoint(target)
     const directStrike=swing&&target&&!aim&&strikeFacing(u,dir(origin,swing.point(target)))
     if(soul?.predict&&target){
       const p=soul.predict(target)??target

@@ -42,8 +42,7 @@ export function sweepRelease(g,i){
   if(!wait)return
   const at=advanceTime(g.time,wait)
   return (v,locked=false)=>{
-    const moves=id===538?strikeDash(v):v.tempestDash
-    if(v.team===g.player.team||!moves&&(!v.halberd||locked))return v
+    if(v.team===g.player.team||!strikeDash(v)&&(!v.halberd||locked))return v
     if(g.concealed(v,g.player.team))return
     const prior=id===538&&i===2&&returnContact(g,v)
     if(prior?.defeated&&!locked)return

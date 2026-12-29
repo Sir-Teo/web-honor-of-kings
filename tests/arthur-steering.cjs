@@ -2,6 +2,7 @@
 // the skill's bearing or waiting for another simulation tick.
 const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
+const crossing=process.env.EXCALIBUR_DASH==='1'
 
 async function check(browser,width,height){
   const page=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:'reduce'})
@@ -17,13 +18,20 @@ async function check(browser,width,height){
   await page.route('**/aim-marker.js',async route=>{
     const response=await route.fetch()
     const body=(await response.text()).replace('function badge(hud,{cx,cy,half},text,color){',
-      "$&;if(text.endsWith(' HP'))window.damage={cx,cy,half,text}")
+      "$&;if(text.endsWith(' HP')||text==='Shielded')window.damage={cx,cy,half,text}")
     await route.fulfill({response,body})
   })
   if(width===320)await page.route('**/health.js',async route=>{
     const response=await route.fetch()
     const body=(await response.text()).replace('function clearBars(){',
       '$& window.barBoxes=targets;window.pickBar=pickBar')
+    await route.fulfill({response,body})
+  })
+  if(crossing)await page.route('**/game.js',async route=>{
+    const response=await route.fetch()
+    const teams=[[166,169,184,167,193],[537,152,153,105,142]]
+    const body=(await response.text()).replace('matchTeams(pick,pool)',
+      JSON.stringify(teams)+'.map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
     await route.fulfill({response,body})
   })
   await page.route('**/battle.js',async route=>{
@@ -65,6 +73,47 @@ async function check(browser,width,height){
   async function center(selector,id){
     const b=await page.locator(selector).boundingBox()
     return {x:b.x+b.width/2,y:b.y+b.height/2,id}
+  }
+  if(crossing){
+    const button='.spell.s1',hold=await center(button,1)
+    await page.evaluate(()=>{
+      Object.assign(foe,{x:game.player.x+5,ranks:[1,1,1]})
+      step()
+    })
+    await send('touchStart',hold)
+    await send('touchMove',{...hold,x:hold.x+32})
+    await page.evaluate(()=>step())
+    assert.match(await page.locator(button).getAttribute('aria-description'),/No visible hit/)
+    const predicted=await page.evaluate(async()=>{
+      const {whirlAim}=await import('./whirl-aim.js')
+      if(!game.cast(foe,0,{x:-1,y:0}))throw Error('Thunderblaze')
+      window.damage=null
+      step()
+      const hit=whirlAim(game,new Set()).contacts.get(foe)
+      return {text:damage?.text,hp:hit.remaining,absorbed:hit.absorbed}
+    })
+    assert.equal(predicted.text,'Shielded')
+    assert.ok(predicted.absorbed>0)
+    assert.match(await page.locator(button).getAttribute('aria-description'),/First hit · 1 target/)
+    assert.match(await page.locator('#status span').first().textContent(),/First hit · 1 target/)
+    if(process.env.CAPTURE)await page.screenshot({path:'.work/whirl-dash-'+width+'.png'})
+    await send('touchEnd')
+    const loss=await page.evaluate(()=>{
+      if(game.input.bufferedSkill?.i!==1)throw Error('Whirl did not queue')
+      step(6);step(2)
+      if(game.player.whirls)throw Error('Whirl fired during silence')
+      const hp=foe.hp,shield=foe.shield
+      step(1)
+      if(!game.player.whirls?.[0].visits.has(foe))throw Error('Missing Whirl contact')
+      return {hp:foe.hp,damage:hp-foe.hp,absorbed:shield-foe.shield}
+    })
+    assert.equal(loss.damage,0)
+    assert.equal(loss.hp,predicted.hp)
+    assert.ok(Math.abs(loss.absorbed-predicted.absorbed)<1e-6)
+    assert.deepEqual(errors,[])
+    console.log(width,height,'Whirl queued through Thunderblaze',predicted)
+    await page.close()
+    return
   }
   const stick=await center('#stick',1)
   const forward={...stick,x:stick.x+32},back={...stick,x:stick.x-32}
@@ -151,7 +200,7 @@ async function check(browser,width,height){
 ;(async()=>{
   const browser=await launchChrome({canvas:true})
   try{
-    await check(browser,844,390)
+    if(!crossing)await check(browser,844,390)
     await check(browser,320,568)
   }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1})

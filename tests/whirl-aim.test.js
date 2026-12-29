@@ -280,3 +280,67 @@ test('a longer silence leaves only the walking time after Excalibur for the next
   step()
   assert.equal(v.hp,plan.contacts.get(v).remaining)
 })
+
+function dash(g,v,dir){
+  if(v.hero.id===537)return assert.ok(g.cast(v,0,dir))
+  if(v.hero.id===193)return assert.ok(g.cast(v,1,dir))
+  const lock=g.add(0,'minion',{x:v.x+dir.x*5.5,y:v.y+dir.y*5.5},5000,1,1)
+  if(v.hero.id===167)v.empowered=g.time+4
+  else v.charge=g.time+4
+  g.attack(v,lock)
+  assert.ok(v.staffDash||v.chargeDash)
+  return lock
+}
+
+test('queued Whirl follows Excalibur’s actual landing during a crossing dash in either hero order',()=>{
+  for(const id of [537,166,167,193])for(const early of [true,false]){
+    const {g,u,v,step,aim,cast}=scene(5,id)
+    if(early)g.heroes.reverse()
+    g.settings.leadAim=false
+    assert.ok(g.cast(u,2,east))
+    step(6)
+    dash(g,v,{x:0,y:1})
+    const {origin,contacts}=aim(),hit=contacts.get(v)
+    assert.ok(hit)
+    assert.equal(v.y,50)
+    cast()
+    step(5)
+    assert.ok(v.launchedUntil>g.time)
+    assert.ok(Math.hypot(u.x-origin.x,u.y-origin.y)<1e-7)
+    assert.ok(Math.abs(v.hp-hit.remaining)<1e-7)
+  }
+})
+
+test('Whirl follows released dashes through a silence and its next active scan, even with Lead off',()=>{
+  for(const id of [537,166,167,193])for(const queued of [false,true])for(const enters of [true,false]){
+    const {g,u,v,step,aim,cast,timers,hidden}=scene(11,id)
+    g.settings.leadAim=false
+    if(!queued)cast()
+    v.x=u.x+(enters?5:3)
+    if(!enters)v.invulnerable=.11
+    dash(g,v,{x:enters?-1:1,y:0})
+    if(queued){
+      u.silence=.2
+      const view=aim()
+      assert.equal(view.contacts.has(v),enters)
+      assert.equal(view.trails[0].inside,enters)
+      cast()
+    }else{
+      hidden.add(v)
+      assert.equal(timers(),undefined)
+      hidden.clear()
+      const timer=timers()?.timers[0]
+      assert.equal(!!timer,enters,String(id))
+      if(timer){
+        const n=Math.round(timer.at*30)
+        step(n-1)
+        assert.ok(!u.whirls[0].visits.has(v))
+        step()
+        assert.ok(u.whirls[0].visits.has(v))
+        continue
+      }
+    }
+    step(8)
+    assert.equal(u.whirls[0].visits.has(v),enters)
+  }
+})
