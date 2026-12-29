@@ -5,7 +5,7 @@ const webgl=process.env.WEBGL==='1'
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
 async function check(browser,width,height,watch){
-  const touch=width<1000,riding=watch==='ride',tempest=watch==='tempest'
+  const touch=width<1000,riding=watch==='ride',tempest=watch==='tempest',thunder=watch==='thunder'
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
   p.setDefaultTimeout(webgl?50000:18000)
@@ -60,10 +60,10 @@ async function check(browser,width,height,watch){
   })
   await p.goto(url)
   await press('#solo')
-  await press('.roster button:has-text("'+(tempest?'Kaizer':riding?'Wukong':'Arthur')+'")')
+  await press('.roster button:has-text("'+(tempest?'Kaizer':thunder?'Devara':riding?'Wukong':'Arthur')+'")')
   await press('#practice')
   await press('.opponents [value="112"]')
-  if(tempest)await p.evaluate(async()=>{
+  if(tempest||thunder)await p.evaluate(async()=>{
     const {Match}=await import('./game.js')
     const tick=Match.prototype.tick
     Match.prototype.tick=function(...args){
@@ -124,6 +124,22 @@ async function check(browser,width,height,watch){
   await p.waitForSelector('#training.casting')
   assert.deepEqual(await step(41),[])
   assert.deepEqual(await step(1),['Strafe ×3 · 0.17s'])
+  if(thunder){
+    await capture('thunder-three')
+    const dash=await skillGesture(p,p.locator('.spell.s0'),touch)
+    await dash.down()
+    await dash.move(42,42)
+    await dash.up()
+    assert.deepEqual(await step(1),[])
+    const shield=await p.evaluate(()=>hero.lightningDash&&hero.shield)
+    assert.ok(shield>0)
+    await capture('thunder-clear')
+    assert.deepEqual(await step(34),[])
+    assert.equal(await p.evaluate(()=>hero.shield),shield)
+    assert.deepEqual(errors,[])
+    console.log(width,height,'Thunderblaze clears all three Strafe rounds')
+    return p.close()
+  }
   if(tempest){
     // The initial cut arrives too late to clear the first sweep.
     // Both later rounds miss even though the dash starts in the lane.
@@ -196,7 +212,7 @@ async function check(browser,width,height,watch){
 ;(async()=>{
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
-    const screens=webgl?[[844,390,'ride'],[844,390,false]]:[[740,320,'tempest'],[740,320,'ride'],[320,568,'ride'],[390,844,false],[320,568,true],[1280,720,false]]
+    const screens=webgl?[[844,390,'ride'],[844,390,false]]:[[740,320,'tempest'],[740,320,'thunder'],[740,320,'ride'],[320,568,'ride'],[390,844,false],[320,568,true],[1280,720,false]]
     for(const args of screens)await check(browser,...args)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

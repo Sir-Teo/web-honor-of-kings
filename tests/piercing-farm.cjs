@@ -21,6 +21,7 @@ async function check(browser,width,height,id,variant){
   const burstRam=variant==='burstRam'||variant==='ramEdge'
   const blaze=variant==='thunderblaze'||variant==='blazeEdge'
   const millennium=variant==='echoBolt'||variant==='echoLand'
+  const bladeBlock=variant==='brandStaff'||variant==='brandBlaze'
   const bladeMarch=variant==='brandMarch'||variant==='tempestMarch'
   const melee=millennium||blaze||burstRam||tremor||magma||dian||halberd||hammer||mech||warrior||spear||punch||['swing','arc','follow'].includes(variant)
   const touch=width<1000,spell=[153,184,142,106,174,109,193].includes(id),tempest=variant==='tempest'
@@ -32,7 +33,7 @@ async function check(browser,width,height,id,variant){
   const press=s=>touch?p.tap(s):p.click(s)
   // Keep the real attacks, damage, renderer and input. Fix the lineup
   // and advance one frame at a time to catch the short flight window.
-  if(variant==='sealApproach'||burstRam||tremor||halberd||variant==='magmaRam'||variant==='leapFury'||variant==='wildfireStun'||variant==='armorBlast'||variant==='mechSlam')await p.route('**/health.js',async route=>{
+  if(bladeBlock||variant==='sealApproach'||burstRam||tremor||halberd||variant==='magmaRam'||variant==='leapFury'||variant==='wildfireStun'||variant==='armorBlast'||variant==='mechSlam')await p.route('**/health.js',async route=>{
     const response=await route.fetch()
     const body=(await response.text()).replace('function clearBars(){','$& window.barBoxes=targets')
     await route.fulfill({response,body})
@@ -62,15 +63,15 @@ async function check(browser,width,height,id,variant){
       window.heroPlates=sorted.map(b=>b.bounds)`)
     await route.fulfill({response,body})
   })
-  if(variant==='armorBlast'||variant==='magmaRam'||variant==='vaultClear')await p.route('**/field.js',async route=>{
+  if(bladeBlock||variant==='armorBlast'||variant==='magmaRam'||variant==='vaultClear')await p.route('**/field.js',async route=>{
     const response=await route.fetch()
     const body=(await response.text()).replace('function rememberHit(u,x,y,r){',
-      '$& if(u===window.caster||u===window.walker)window.soldierBody={x,y,r,pick:enemyContact}')
+      `$& if(u===window.${bladeBlock?'other':'caster'}||u===window.walker)window.soldierBody={x,y,r,pick:enemyContact}`)
     await route.fulfill({response,body})
   })
   await p.route('**/game.js',async route=>{
     const response=await route.fetch()
-    const teams=[[push?166:169,id,arthur||push?193:166,id===184?106:184,wukong?193:167],[id===118?193:118,152,153,105,id===142?106:142]]
+    const teams=[[push?166:169,id,arthur||push?193:166,id===184?106:184,wukong?193:167],[bladeBlock?(variant==='brandStaff'?167:537):id===118?193:118,152,153,105,id===142?106:142]]
     const body=(await response.text()).replace('matchTeams(pick,pool)',
       JSON.stringify(teams)+'.map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
     await route.fulfill({response,body})
@@ -157,7 +158,7 @@ async function check(browser,width,height,id,variant){
         game.warnings.filter(w=>w.kind==='breeze'&&w.strike?.u===ally).length}
   },n)
   const capture=async name=>{
-    const label=bladeMarch||variant==='excalibur'||variant.endsWith('Approach')||variant.startsWith('cudgel')||variant.startsWith('vault')||millennium||blaze||burstRam||tremor||magma||dian||halberd||hammer||mech||warrior||spear||punch||strike||split||globalShot||thunder||push||variant==='judgment'||variant==='beam'||variant==='volley'?variant+'-':variant==='crossing'&&(id===110||id===112)?id+'-':''
+    const label=bladeBlock||bladeMarch||variant==='excalibur'||variant.endsWith('Approach')||variant.startsWith('cudgel')||variant.startsWith('vault')||millennium||blaze||burstRam||tremor||magma||dian||halberd||hammer||mech||warrior||spear||punch||strike||split||globalShot||thunder||push||variant==='judgment'||variant==='beam'||variant==='volley'?variant+'-':variant==='crossing'&&(id===110||id===112)?id+'-':''
     if(process.env.CAPTURE)await p.screenshot({path:'.work/farm-'+label+name+'-'+width+'.png'})
   }
   assert.equal(await p.locator('canvas[data-layer=ground]').count(),Number(webgl))
@@ -188,7 +189,17 @@ async function check(browser,width,height,id,variant){
     await p.close()
     return
   }
-  if(bladeMarch){
+  if(bladeBlock){
+    assert.ok(await p.evaluate(staff=>{
+      Object.assign(caster,{x:56,y:51.5})
+      Object.assign(other,{x:47,y:48})
+      Object.assign(ally,{x:48,y:caster.y})
+      window.blocker=Object.assign(game.heroes.find(e=>e.team===caster.team),{
+        x:ally.x+3,y:caster.y+(staff?1:.5),ranks:[1,1,1],revealed:game.time+3
+      })
+      return game.cast(ally,0,{x:1,y:0})
+    },variant==='brandStaff'))
+  }else if(bladeMarch){
     assert.ok(await p.evaluate(slash=>{
       Object.assign(ally,{x:caster.x-4,y:caster.y-(slash?2.8:1.9)})
       return game.cast(ally,Number(slash),{x:1,y:0})
@@ -496,7 +507,24 @@ async function check(browser,width,height,id,variant){
       await capture('before')
     }
   }
-  if(bladeMarch){
+  if(bladeBlock){
+    info=await step(2)
+    assert.equal(info.desc,'Last hit ready · 63 gold')
+    await capture('before')
+    assert.ok(await p.evaluate(staff=>{
+      if(!staff)return game.cast(blocker,0,{x:0,y:1})
+      const lock=Object.assign(game.add(0,'minion',{x:blocker.x,y:blocker.y+5.5},4000,0,1),{
+        lane:2,skin:'warrior1',speed:0
+      })
+      blocker.empowered=game.time+4
+      game.attack(blocker,lock)
+      return !!blocker.staffDash
+    },variant==='brandStaff'))
+    info=await step(1)
+    // The hero is still inside Brand's 1.5-unit half-width, but will
+    // step clear before it reaches the crossing on Kaizer's turn.
+    assert.ok(await p.evaluate(()=>blocker.y-ally.y<1.5&&!ally.blade.seen.size&&caster.hp===38))
+  }else if(bladeMarch){
     info=await step(2)
     assert.equal(info.desc,'Last hit ready · 63 gold')
     await capture('before')
@@ -710,6 +738,14 @@ async function check(browser,width,height,id,variant){
     return arthur.top>=2&&arthur.bottom<foe.top&&foe.bottom<self.top
   }),'Arthur, the airborne enemy and the player retain separate HP tap areas')
   await capture('switch')
+  if(bladeBlock&&!webgl)assert.ok(await p.evaluate(()=>{
+    const soldier=barBoxes.find(b=>b.u===other)
+    const heroes=barBoxes.filter(b=>b.u===game.player||b.u===ally||b.u===blocker)
+    const {x,y,r,pick}=soldierBody
+    return heroes.length===3&&heroes.every(b=>b.top>soldier.bottom||b.bottom<soldier.top||
+      b.right<soldier.left||b.left>soldier.right)&&heroes.every(b=>x<b.left||x>b.right||y<b.top||y>b.bottom)&&
+      heroes.find(b=>b.u===blocker).left>x+r*.8&&pick(x,y)?.target===other
+  }),'the wounded soldier retains a clear white strip and original tap center as the blocker dashes')
   if(touch)await press('#lastHit')
   else await p.keyboard.press('z')
   const replaced=await step(1)
@@ -789,6 +825,7 @@ async function check(browser,width,height,id,variant){
     const hammers=[[320,568,117,'quake'],[740,320,117,'hurricaneDash']]
     const mech=[[320,568,114,'mechSlam'],[740,320,114,'roboSmash']]
     const armor=[[320,568,193,'armorBlast'],[740,320,193,'armorBurn']]
+    const blockers=[[320,568,193,'brandBlaze'],[740,320,193,'brandStaff']]
     const marching=[[320,568,193,'brandMarch'],[740,320,193,'tempestMarch']]
     const blades=webgl?[[844,390,193],[896,414,193,'tempest']]:[[320,568,193],[1280,720,193,'tempest']]
     const staff=webgl?[[844,390,167,'advance']]:[[320,568,167,'slam'],[1280,720,167,'advance'],[390,844,167,'staff']]
@@ -823,9 +860,9 @@ async function check(browser,width,height,id,variant){
     const beam=webgl?[[844,390,142,'beam']]:[[320,568,142,'beam'],[1280,720,142,'beam']]
     const volley=webgl?[[844,390,110,'volley']]:[[320,568,110,'volley'],[1280,720,110,'volley']]
     const splash=webgl?[[844,390,112,'rocket'],[896,414,169,'sunArrow']]:[[320,568,112,'rocket'],[1280,720,169,'sunArrow']]
-    const groups={BLADE_MARCH:marching,EXCALIBUR:leaps,CUDGEL:cudgels,VAULT:vaults,MILLENNIUM:echoes,THUNDERBLAZE:blazes,BURST_RAM:rams,TREMOR:fists,MAGMA:slams,CLEAVE:cleaves,DIAN:stomps,HALBERD:halberds,HAMMER:hammers,MECH:mech,WARRIOR:armor,SPLASH:splash,VOLLEY:volley,BEAM:beam,JUDGMENT:judgment,THUNDER:thunder,PUNCH:punches,MOON:cuts,CLOUD:cloud,STAR:star,ROAR:roar,WILDFIRE:wildfire,PIERCING:piercing,DAJI:daji,OAK:oak,SLING:sling,SPLIT:split,STRIKE:strike,PULSES:pulses,BLASTS:blasts,CAI_YAN:caiYan,SUN_BIN:sunBin,ANGELA:angela,QIAO:qiao,MELEE:swings,WHIRL_SEAL:approaches,ARTHUR:swords,WUKONG:staff,KAIZER:blades}
+    const groups={BLADE_BLOCK:blockers,BLADE_MARCH:marching,EXCALIBUR:leaps,CUDGEL:cudgels,VAULT:vaults,MILLENNIUM:echoes,THUNDERBLAZE:blazes,BURST_RAM:rams,TREMOR:fists,MAGMA:slams,CLEAVE:cleaves,DIAN:stomps,HALBERD:halberds,HAMMER:hammers,MECH:mech,WARRIOR:armor,SPLASH:splash,VOLLEY:volley,BEAM:beam,JUDGMENT:judgment,THUNDER:thunder,PUNCH:punches,MOON:cuts,CLOUD:cloud,STAR:star,ROAR:roar,WILDFIRE:wildfire,PIERCING:piercing,DAJI:daji,OAK:oak,SLING:sling,SPLIT:split,STRIKE:strike,PULSES:pulses,BLASTS:blasts,CAI_YAN:caiYan,SUN_BIN:sunBin,ANGELA:angela,QIAO:qiao,MELEE:swings,WHIRL_SEAL:approaches,ARTHUR:swords,WUKONG:staff,KAIZER:blades}
     const selected=Object.keys(groups).find(key=>process.env[key])
-    const cases=selected?groups[selected]:screens.concat(cudgels,vaults,echoes,blazes,rams,fists,slams,cleaves,stomps,halberds,hammers,mech,armor,splash,volley,beam,judgment,thunder,punches,cuts,cloud,star,roar,wildfire,daji,oak,piercing,sling,split,strike,blades,marching,staff,approaches,leaps,swords,swings,qiao,angela,sunBin,caiYan,blasts,pulses)
+    const cases=selected?groups[selected]:screens.concat(cudgels,vaults,echoes,blazes,rams,fists,slams,cleaves,stomps,halberds,hammers,mech,armor,splash,volley,beam,judgment,thunder,punches,cuts,cloud,star,roar,wildfire,daji,oak,piercing,sling,split,strike,blades,marching,blockers,staff,approaches,leaps,swords,swings,qiao,angela,sunBin,caiYan,blasts,pulses)
     for(const args of cases)await check(browser,...args)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

@@ -1,4 +1,4 @@
-import {projectilePoint} from './kaizer.js'
+import {strikeDash,strikeDashPoint} from './strike-motion.js'
 import {drawInterrupted} from './control.js'
 import {advanceNote,earwormDamage,notePath,noteRate,noteStun,noteBodyHealth} from './cai-yan.js'
 import {noteRelease,noteBox,noteDistance,noteSpeed} from './song-timing.js'
@@ -14,7 +14,7 @@ import {projectileStride,sweepFrames,strideSamples} from './stride.js'
 import {walkTime} from './movement.js'
 import {travel} from './nav.js'
 import {turn,margin,windows,sweepWindows,facing} from './aim-windows.js'
-import {previewWait} from './skill-buffer.js'
+import {previewWait,queuedThrow} from './skill-buffer.js'
 import {shape} from './aim.js'
 import {unitContact} from './projectiles.js'
 
@@ -35,7 +35,7 @@ function runners(g,u,hidden,queued,lead=true){
   const routes=[]
   for(const e of g.units){
     if(!e.hp||e.team===u.team||e.kind==='tower'||e.kind==='base'||hidden(e))continue
-    const track=lead&&!e.halberd&&!e.tempestDash&&projectileStride(g,u,e)
+    const track=lead&&!e.halberd&&!strikeDash(e)&&projectileStride(g,u,e)
     if(!track){routes.push({e});continue}
     const dir={x:track.dx,y:track.dy},points=[{x:e.x,y:e.y}]
     routes.push({e,dir,speed:track.speed,point(steps){
@@ -57,7 +57,7 @@ function runners(g,u,hidden,queued,lead=true){
 function simulateNote(g,n,units,release,land,{position,limit=Infinity,guide}={}){
   const start=g.time
   const jumps=units.filter(b=>b.e.halberd)
-  const dashes=units.filter(b=>b.e.tempestDash)
+  const dashes=units.filter(b=>strikeDash(b.e))
   if(release>start)for(const {e} of jumps){
     const launch=halberdInterrupt(g,n.u,e,release)
     if(launch&&dist(n,launch.center)<=arenaRadius+1e-8){
@@ -79,7 +79,7 @@ function simulateNote(g,n,units,release,land,{position,limit=Infinity,guide}={})
     if(frame.time-start>limit+dt)break
     for(const b of jumps)projectHalberd(b,b.e,frame.time)
     for(const b of dashes)if(!b.stopped){
-      const p=projectilePoint(g,b.e,frame.time)
+      const p=strikeDashPoint(g,b.e,frame.time)
       b.x=p.x;b.y=p.y
     }
     if(n.target){
@@ -127,7 +127,7 @@ function trace(g,u,routes,origin,v,shot,release,{limit,firstOnly,guide}){
   function land({time:at,tick},note,b,elapsed,count){
     const {e,x,y}=b,rate=noteRate(count),power=note.damage*rate
     const hit={target:e,p:{x,y},step:note.contacts+1,at:at-elapsed-start,blocked:false}
-    if(halberdLandingPoint(e,at)||e.tempestDash)hit.position=hit.p
+    if(halberdLandingPoint(e,at)||strikeDash(e))hit.position=hit.p
     path.push(hit)
     if(e.hero){
       b.hits??=[]
@@ -167,7 +167,7 @@ function trace(g,u,routes,origin,v,shot,release,{limit,firstOnly,guide}){
       }
       b.hp=noteBodyHealth(g,u,e,b.hp,power,at,hit)
     }
-    if(e.tempestDash&&!(e.indomitable>at))b.stopped=true
+    if(strikeDash(e)&&!(e.indomitable>at))b.stopped=true
     if(b.point&&!(e.indomitable>at)){
       b.stun=Math.max(b.stun||0,at+noteStun*rate*controlDuration(e,at))
       b.walked=tick-1
@@ -184,7 +184,7 @@ export function noteForecast(g,u,v,hidden=e=>g.concealed(e,u.team),shot,origin=u
 }
 
 function scripted(g,u,hidden){
-  return g.heroes.some(e=>(e.halberd||e.tempestDash)&&e.hp&&e.team!==u.team&&!hidden(e))
+  return g.heroes.some(e=>(e.halberd||strikeDash(e))&&e.hp&&e.team!==u.team&&!hidden(e))
 }
 
 export function earwormTarget(g,u,v){
@@ -277,8 +277,8 @@ export function tapNote(g,u,primary,direct,group,queued){
   consider(direct,Infinity)
   if(best?.score===3)return direct
   for(const {e,point,speed=0} of routes){
-    if(e.halberd||e.tempestDash){
-      for(const [a,b] of sweepWindows(u,steps,steps.map(s=>projectilePoint(g,e,s.at))))
+    if(e.halberd||strikeDash(e)){
+      for(const [a,b] of sweepWindows(u,steps,steps.map(s=>strikeDashPoint(g,e,s.at))))
         cuts.push((a+turn)%turn,b%turn)
       continue
     }
@@ -304,14 +304,16 @@ export function notePreview(g,flash,hidden){
   if(u.hero.id!==184||!u.hp||g.botPlayer||g.replay||
     g.winner!=null||input.cancel||input.castError)return
   const lead=g.settings.leadAim
-  const held=input.preview&&input.shape===shape(u.hero,1)
+  const queued=queuedThrow(g,1)
+  const held=queued||input.preview&&input.shape===shape(u.hero,1)
   if(input.preview&&!held&&!flash)return
   const shot=held?null:g.notes.findLast(n=>n.u===u&&n.sourceLife===u.life)
   if(!held&&!shot||shot?.drawing&&drawInterrupted(u,impactTime(g.time,0)))return
-  if(!lead&&!scripted(g,u,hidden))return
+  if(!lead&&!queued&&!scripted(g,u,hidden))return
   const origin=shot?.drawing?flash||u:shot||u
   const guide={}
-  const path=noteForecast(g,u,input.preview,hidden,shot,origin,{guide,lead})
+  const aim=queued||input.preview
+  const path=noteForecast(g,u,aim,hidden,shot,origin,{guide,lead})
   if(guide.interrupted){
     const hint=guide.interrupted.hero.name+' interrupts Earworm'
     return {path,trails:[],hint,description:hint}
@@ -323,33 +325,44 @@ export function notePreview(g,flash,hidden){
     trails.push({target,p,inside:true})
   }
   if(!shot?.target){
-    const ray=shot?{...shot,x:origin.x,y:origin.y}:notePath(u,{x:u.x,y:u.y},input.preview)
+    const ray=shot?{...shot,x:origin.x,y:origin.y}:notePath(u,{x:origin.x,y:origin.y},aim)
     const e=unitContact(g,ray,ray.left,hidden)?.first
     if(e&&!seen.has(e)){
-      const track=lead&&!e.halberd&&!e.tempestDash&&projectileStride(g,u,e)
-      if(track||e.halberd||e.tempestDash){
+      const track=lead&&!e.halberd&&!strikeDash(e)&&projectileStride(g,u,e)
+      if(track||e.halberd||strikeDash(e)){
         const steps=frames(g.time,shot,launchTime(g,u,shot))
         const along=(e.x-origin.x)*ray.dx+(e.y-origin.y)*ray.dy
         const frame=steps.find(f=>f.hi>=along-1e-8)
         if(frame&&(!path.length||frame.at-g.time<=path[0].at+dt)){
           if(e.halberd&&!halberdPoint(e,frame.at))guide.dodge=e
-          else if(e.tempestDash)trails.push({target:e,p:projectilePoint(g,e,frame.at),inside:false})
-          else if(track)trails.push({target:e,p:strideSamples(e,track,[frame])[0],inside:false})
+          else if(strikeDash(e)){
+            const p=strikeDashPoint(g,e,frame.at)
+            if(dist(p,e)>1e-8){
+              guide.miss=e
+              trails.push({target:e,p,inside:false})
+            }
+          }else if(track)trails.push({target:e,p:strideSamples(e,track,[frame])[0],inside:false})
         }
       }
     }
   }
   const result={path,trails}
+  if(queued)result.queued=queued
   const dodge=guide.lostBounce??guide.dodge
   if(dodge){
     result.dodge=dodge
     result.hint=dodge.hero.name+(guide.lostBounce?' dodges bounce':' dodges Earworm')
     result.description=result.hint
   }
+  if(guide.miss&&!result.hint){
+    result.hint=guide.miss.hero.name+' dashes clear'
+    result.description=result.hint
+  }
   const first=path.find(h=>h.position)
   if(first){
     const loss=path.reduce((sum,h)=>sum+(h.target===first.target&&h.position?h.hpLoss||0:0),0)
-    const name=first.target.hero.name+(first.target.halberd?' · Landing':' · Blade Tempest')
+    const kind=first.target.halberd?'Landing':first.target.tempestDash?'Blade Tempest':'Dash path'
+    const name=first.target.hero.name+' · '+kind
     const damage=loss?' · −'+Math.round(loss)+' HP':''
     const stun=first.stun&&'Stun · '+Number(first.stun.toFixed(2))+'s'
     const outcome=first.blocked||first.protection||(first.ko?'KO':stun)

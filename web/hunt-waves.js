@@ -14,6 +14,7 @@ import {screenArrow} from './volley-impact.js'
 import {releasedArrow,arrowRadius,advanceArrow} from './garuda.js'
 import {beamForecast,channeling} from './beam-forecast.js'
 import {judgmentZones,forecastJudgment} from './judgment-forecast.js'
+import {strikeDash} from './strike-motion.js'
 import {activeTempest,campTempest,activeWarrior,warriorPulses,campBlades,campBladeFlight} from './kaizer-farm.js'
 import {noteZones,noteFlight} from './lane-notes.js'
 import {shotSchedule,advanceLaneItems,advanceLaneShots} from './lane-projectiles.js'
@@ -139,7 +140,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   if(halberd||flames.length||includeMinions){
     const visible=g.units.filter(e=>bodies.has(e)||(includeMinions||e.hero)&&!pack.includes(e)&&e.team!==u.team&&e.hp&&
       !e.retired&&!e.returning&&e.kind!=='base'&&e.kind!=='tower'&&
-      (near(e)||daggers.length&&e.hero||(plan||motionNeeded)&&e.halberd||motionNeeded&&e.tempestDash||tremor?.vault&&e.nimbus)&&!g.concealed(e,u.team))
+      (near(e)||daggers.length&&e.hero||(plan||motionNeeded)&&e.halberd||motionNeeded&&e.tempestDash||(tempest||blades.length)&&strikeDash(e)||tremor?.vault&&e.nimbus)&&!g.concealed(e,u.team))
     const moving=visible.filter(e=>e.kind==='minion'&&e.lane!=null&&(e.speed||e.flight||e.squad))
     if(moving.length)march=marchPreview(g,moving,u.team,Math.ceil(seconds*tickRate))
     // March keeps heroes as live, read-only targets. Only its soldiers
@@ -249,7 +250,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
       if(!(m.invulnerable>sim.time||m.immune>sim.time)&&spellLands(m,p.u,0,sim.time))
         clock.carrierHit(p.u,m,p.damage,'sling')
     }}))}:null
-  const blade=blades.length?campBladeFlight(g,blades,sim,bodies,(a,m,power,point)=>{
+  const blade=blades.length||tempest?campBladeFlight(g,blades,sim,bodies,(a,m,power,point)=>{
     const at=sim.time
     if(m.invulnerable>at||m.immune>at||!m.hp)return false
     const landed=spellLands(m,a,0,at)
@@ -488,7 +489,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
     stars?.advance(sim.time,bodies,starHit)
     if(sling?.daggers.length)advanceDaggers(sling,dt)
     arthur?.land?.(sim,arthurHit)
-    if(blade?.shots.length)blade.advance()
+    if(blade?.shots.length||tempest)blade.advance()
     motion?.move()
     tremor?.sweep(sim,tremorHit,units)
     mech?.advance(sim,mechHit)

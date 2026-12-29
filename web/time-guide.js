@@ -1,6 +1,8 @@
 import {halberdLandingPoint} from './lu-bu.js'
 import {drawInterrupted} from './control.js'
 import {shape} from './aim.js'
+import {queuedThrow} from './skill-buffer.js'
+import {strikeDash} from './strike-motion.js'
 import {timeLanding} from './time-aim.js'
 import {bombHit,bombDamage,bombDelay,fieldDamage} from './sun-bin.js'
 import {projectSequence} from './team-aid.js'
@@ -71,7 +73,7 @@ function describe(g,plan){
   if(carrier)parts.push(carrier)
   if(victims.length>1)parts.push(victims.length+' heroes')
   if(victims.some(h=>halberdLandingPoint(h.target,at)))parts.push('Landing')
-  if(victims.some(h=>h.target.tempestDash))parts.push('Dash path')
+  if(victims.some(h=>strikeDash(h.target)))parts.push('Dash path')
   if(plan.misses?.length)parts.push(plan.misses[0].target.hero.name+' dashes clear')
   if(dodges.length)parts.push(dodges[0].hero.name+' dodges')
   return parts.join(' · ')||'No contact'
@@ -83,7 +85,9 @@ export function timeGuide(g,flash,hidden){
   const {player:u,input}=g
   if(u.hero.id!==118||!u.hp||g.botPlayer||g.replay||g.winner!=null||input.cancel||input.castError)return
   const bomb=shape(u.hero,0),lapse=shape(u.hero,2)
-  const held=input.preview&&(input.shape===bomb||input.shape===lapse)
+  const slot=input.bufferedSkill?.i
+  const queued=(slot===0||slot===2)&&queuedThrow(g,slot)
+  const held=queued||input.preview&&(input.shape===bomb||input.shape===lapse)
   if(input.preview&&!held&&!flash)return
   const next=impactTime(g.time,0)
   const shots=g.timeShots.filter(b=>b.u===u&&b.sourceLife===u.life&&!(b.drawing&&drawInterrupted(u,next)))
@@ -95,7 +99,9 @@ export function timeGuide(g,flash,hidden){
     const spec=b.ultimate?lapse:bomb
     return {...timeLanding(g,u,v,spec,b,origin,hidden),v,origin,spec}
   }
-  const plan=held?timeLanding(g,u,input.preview,input.shape,null,u,hidden):flight(shot)
+  const spec=queued?shape(u.hero,slot):input.shape
+  const plan=held?timeLanding(g,u,queued||input.preview,spec,null,u,hidden):flight(shot)
+  if(queued)Object.assign(plan,{v:queued,spec})
   if(u.ranks[plan.ultimate?2:0]&&plan.victims.length){
     const earlier=shots.filter(b=>b!==shot).map(flight)
     for(const victim of plan.victims)victim.hit=forecast(g,u,victim.target,plan,earlier)

@@ -3,14 +3,31 @@ import {advanceTime,tickRate} from './match-clock.js'
 import {advanceNimbus,copyNimbus,endRecall,recallTick} from './wukong.js'
 import {inSight} from './vision.js'
 import {reacted} from './difficulty.js'
-import {homingMotion} from './homing-arrival.js'
+import {blastMotion} from './river-motion.js'
+import {combatSpeed,defenseMotion} from './homing-arrival.js'
+import {swingThreat} from './melee-threats.js'
 import {halberdPoint} from './lu-bu.js'
 
-// Both moves resolve before Strafe and Garuda's arrows. A held stick
-// can still cross the firing lane after Blade Tempest finishes.
+// Displacement resolves before Strafe and Garuda's arrows. A held
+// stick may resume after landing, at combat speed after a hit.
 export function sweepMotion(g,u,fightAt){
-  if(!u.halberd&&!u.tempestDash)return
-  const path=u.halberd?at=>halberdPoint(u,at):homingMotion(g,u,fightAt)
+  // An empowered swing can land after its dash ends. If it connects,
+  // even a shielded hit removes rested speed before the next step.
+  let swing
+  if(u===g.player&&u.swingMotion?.melee&&u.swingMotion.contact>g.time&&
+    (g.input.move.x||g.input.move.y)&&combatSpeed(u,g.time)){
+    for(const s of g.shots)if(s.u===u&&s.v&&s.meleeAt===u.swingMotion.contact&&(s.valiant||s.empowered)){
+      const v=s.v
+      if(v.teleportGuards||g.practice?.guard.has(v))continue
+      swingThreat(g,v,s,({at})=>{
+        if(!(v.immune>at||v.invulnerable>at))swing=at
+      },v,u.team)
+    }
+    if(swing!=null&&(fightAt==null||swing<fightAt))fightAt=swing
+  }
+  const path=u.halberd?at=>halberdPoint(u,at):
+    blastMotion(g,u,false,fightAt)||swing!=null&&defenseMotion(g,u,fightAt)
+  if(!path)return
   // A Burst tests many rays against the same pre-walk pose.
   const points=new Map()
   return at=>{

@@ -405,3 +405,59 @@ test('Strafe skips Lu Bu in flight and can catch him on the exact landing tick',
     assert.equal(warning(),undefined)
   }
 })
+
+test('Strafe advances the current dash before each sweep and only forecasts damage from launched rounds',()=>{
+  for(const [id,side,expected] of [
+    [537,0,[]],[537,3.4,[7,20,33]],[166,0,[6]],[167,3.4,[20,33]]
+  ]){
+    const {g,u,step,warning,flash}=scene(8,side,0,id)
+    step(3)
+    u.ranks=[1,1,1]
+    const dir=side?north:{x:0,y:1}
+    if(id===537)assert.ok(g.cast(u,0,dir))
+    else{
+      const target=g.add(1,'minion',{x:u.x,y:u.y+dir.y*4},5000,1,1)
+      if(id===166)u.charge=g.time+4
+      else u.empowered=g.time+4
+      g.attack(u,target)
+      assert.ok(u.chargeDash||u.staffDash)
+    }
+    const state=()=>[g.seed,g.time,u.hp,u.shield,u.x,u.y,g.strafes[0].distance]
+    const before=state()
+    assert.deepEqual(ticks(warning),expected)
+    if(side)assert.equal(flash(north).label,'In Strafe')
+    const first=expected.filter(n=>n<=7)
+    assert.deepEqual(incomingHits(g,u)?.map(h=>Math.round(h.at*30))??[],first)
+    const fire=incomingFire(g,u)
+    assert.deepEqual(state(),before)
+    const actual=[],start=u.taken-u.shield
+    for(let n=4;n<=36;n++){
+      const taken=u.taken-u.shield
+      step()
+      if(u.taken-u.shield>taken)actual.push(n)
+      if(n===7)assert.ok(Math.abs(fire.damage-(u.taken-u.shield-start))<1e-6)
+    }
+    assert.deepEqual(actual,expected)
+  }
+})
+
+test('a staff hit can slow Sprint into the third Strafe round after landing',()=>{
+  for(const immune of [false,true]){
+    const {g,u,step,warning}=scene(8,4.5)
+    step(3)
+    u.sprintUntil=g.time+3
+    u.empowered=g.time+4
+    const target=g.add(1,'minion',{x:u.x,y:u.y-4},5000,1,1)
+    if(immune)target.immune=2
+    g.attack(u,target)
+    assert.ok(u.staffDash)
+    g.input.move.y=-1
+    const expected=immune?[]:[33]
+    for(let n=4;n<=33;n++){
+      assert.deepEqual(ticks(warning),expected)
+      assert.equal(u.taken,0)
+      step()
+    }
+    assert.equal(u.taken>0,!immune)
+  }
+})

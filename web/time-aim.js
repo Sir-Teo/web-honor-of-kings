@@ -1,5 +1,5 @@
 import {arenaRadius,halberdInterrupt,halberdPoint,halberdLandingPoint} from './lu-bu.js'
-import {projectilePoint} from './kaizer.js'
+import {strikeDash,strikeDashPoint} from './strike-motion.js'
 import {previewWait} from './skill-buffer.js'
 import {shape} from './aim.js'
 import {dist} from './kits.js'
@@ -45,7 +45,7 @@ function prepare(g,u,ultimate,hidden,shot,origin=u,queued=false){
   const paths=[]
   for(const e of g.units){
     if(!e.hp||e.team===u.team||e.kind==='tower'||e.kind==='base'||e.buff&&e.returning)continue
-    const dash=e.tempestDash
+    const dash=strikeDash(e)
     const d=e.halberd?Math.min(dist(origin,e),dist(origin,e.halberd.to)):dist(origin,e)
     // A scripted dash can cross the entire strip faster than walking.
     if(!dash&&d>range+maxStrideSpeed*horizon||hidden(e))continue
@@ -55,7 +55,7 @@ function prepare(g,u,ultimate,hidden,shot,origin=u,queued=false){
         return {interrupted,paths:[],ultimate,path,origin}
     }
     if(dash){
-      const points=steps.map(s=>projectilePoint(g,e,s.at))
+      const points=steps.map(s=>strikeDashPoint(g,e,s.at))
       if(d<=range||points.some(p=>dist(origin,p)<=range))paths.push({e,points})
       continue
     }
@@ -78,7 +78,7 @@ function prepare(g,u,ultimate,hidden,shot,origin=u,queued=false){
       const body={x:p.x,y:p.y,hp:e.hp,team:e.team,target:e}
       frame.targets.push(body)
       // Stopping a walk does not cancel a committed leap or dash.
-      frame.stopped.push(points&&!e.tempestDash?{x:e.x,y:e.y,hp:e.hp,team:e.team,target:e}:body)
+      frame.stopped.push(points&&!strikeDash(e)?{x:e.x,y:e.y,hp:e.hp,team:e.team,target:e}:body)
     }
   }
   return {u,ultimate,origin,path,steps,paths,area,flying,shot,release}
@@ -155,7 +155,7 @@ export function timeLanding(g,u,v,spec,shot,origin=u,hidden=e=>g.concealed(e,u.t
       if(index<0||plan.steps[index].at>result.at)continue
       const point=points[index]
       trails.push({target:e,p:point,inside:false})
-      if(e.tempestDash&&dist(point,e)>1e-8)misses.push({target:e,p:point})
+      if(strikeDash(e)&&dist(point,e)>1e-8)misses.push({target:e,p:point})
     }
   }
   return {...result,ultimate,trails,dodges,misses,shot}

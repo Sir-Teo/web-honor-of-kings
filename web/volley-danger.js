@@ -1,6 +1,6 @@
 import {advanceArrow,featherCovers,featherDepth,releasedArrow} from './garuda.js'
 import {arrowContact} from './volley-impact.js'
-import {projectilePoint} from './kaizer-motion.js'
+import {strikeDash,strikeDashPoint} from './strike-motion.js'
 import {trackedStride} from './stride.js'
 import {restedBonus} from './movement.js'
 import {travel} from './nav.js'
@@ -135,7 +135,7 @@ function crossings(g,u,rays,ticks,ride,basics){
       if(!g.concealed(e,u.team))riderCrossings(g,e,earlier,rays,ticks,events)
       continue
     }
-    if(e.tempestDash||e.halberd){
+    if(strikeDash(e)||e.halberd){
       if(g.concealed(e,u.team))continue
       // A committed move can cross outside the walking margin. Advance
       // the rays even during a leap, when the body cannot intercept.
@@ -143,7 +143,7 @@ function crossings(g,u,rays,ticks,ride,basics){
       const body=Object.create(e),frame={units:[]}
       for(let n=1;n<=ticks&&shots.length;n++){
         frame.time=advanceTime(g.time,n/tickRate)
-        const point=projectilePoint(g,e,frame.time)
+        const point=strikeDashPoint(g,e,frame.time)
         if(point){
           body.x=point.x
           body.y=point.y
@@ -260,7 +260,7 @@ function resolveCrossings(g,events,viewer,rider){
 
 export function arrowFlights(g,u,point,dt,hidden,ride=false,basics=[]){
   const rays=[],near=[]
-  const landing=point===u&&(u.halberd?.to||u.tempestDash?.to)
+  const landing=point===u&&(u.halberd?.to||u.tempestDash?.to||u.lightningDash?.end||u.staffDash?.to||u.chargeDash?.to)
   const extra=landing?Math.hypot(landing.x-u.x,landing.y-u.y):0
   let ticks=0
   for(const [index,p] of g.feathers.entries()){

@@ -973,3 +973,53 @@ test('a landing catches only the remaining Volley sweeps on its first targetable
     assert.deepEqual(observe(g,u,step,16),expected)
   }
 })
+
+test('Feathers, Volley and Burst count only rays that still reach a dash or its moving cover',()=>{
+  for(const [kind,id,ally,expected] of [
+    ['basic',537,false,[14]],['volley',537,false,[36,38,41]],
+    ['volley',166,true,[36,41]],['burst',537,true,[]],
+    ['burst',167,false,[56,56,58,58,58]],['burst',167,true,[54,54,54]]
+  ]){
+    const {g,u,a,step,warning}=setup(10,0,east,ally?167:id)
+    const burst=kind==='burst'
+    if(kind==='basic'){
+      g.attack(a,u)
+      step(6)
+    }else{
+      assert.ok(g.cast(a,2,burst?{x:0,y:1}:east))
+      step(30)
+      if(burst){assert.ok(g.cast(a,2));step(19)}
+      a.volley=null
+    }
+    const actor=ally?g.makeHero(hero(id),u.team,1):u
+    if(ally){
+      Object.assign(actor,{x:48,y:50,hp:15000,max:15000,nextShop:Infinity})
+      g.heroes.push(actor)
+      g.units.push(actor)
+    }
+    actor.y=53.4
+    actor.ranks=[1,1,1]
+    if(id===537)assert.ok(g.cast(actor,0,{x:0,y:-1}))
+    else{
+      const target=g.add(a.team,'minion',{x:actor.x,y:49.4},5000,1,1)
+      if(id===166)actor.charge=g.time+4
+      else actor.empowered=g.time+4
+      g.attack(actor,target)
+      assert.ok(actor.chargeDash||actor.staffDash)
+    }
+    if(ally){
+      const concealed=g.concealed.bind(g)
+      g.concealed=(e,team)=>e===actor||concealed(e,team)
+      assert.equal(warning().hits.length,burst?8:4)
+      g.concealed=concealed
+    }
+    const before=u.taken-u.shield
+    const hits=warning()?.hits
+    assert.deepEqual(ticks(hits),expected)
+    if(!ally)assert.ok(hits[0].entering&&hits[0].route)
+    assert.deepEqual(ticks(incomingHits(g,u)).sort((a,b)=>a-b),expected)
+    const fire=incomingFire(g,u)
+    assert.deepEqual(observe(g,u,step,16),expected)
+    assert.ok(Math.abs(fire.damage-(u.taken-u.shield-before))<1e-6)
+  }
+})

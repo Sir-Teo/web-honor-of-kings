@@ -1905,3 +1905,43 @@ test('a dashing enemy below the marked camp keeps a clear HP strip and a stable 
   assert.equal(blocked.enemy.x,309.70)
   assert.equal(frame({marked:false}).enemy.x,309.70)
 })
+
+test('a wounded soldier between a raised ally and a dash keeps its white strip and tap center',()=>{
+  for(const width of [320,740])for(const finish of [false,true]){
+    const {self,enemy,ally,draw}=fight(width)
+    const portrait=width===320,k=(portrait?69.565:82.22)/186
+    Object.assign(self,{x:width/2,y:portrait?206.33:102.67,width:186*k})
+    Object.assign(ally,{x:portrait?132.17:337.11,y:portrait?222.38:121.64,width:186*k})
+    Object.assign(enemy,{x:portrait?173.91:386.44,y:portrait?227.68:139.5,width:186*k})
+    const g={player:self.u,time:60,settings:{},units:[]}
+    const x=portrait?118.26:320.67,y=portrait?231.25:130.66,r=portrait?10.44:12.34
+    const m=unitBar(g,{kind:'minion',team:1,x:47,y:48,hp:50,max:600},x,portrait?209.97:106.97,k,186*k)
+    m.finish=finish
+    m.laneBody={x,y,left:x-r,right:x+r,top:y-r,bottom:y+r}
+    draw({bars:[self,ally,enemy],units:[m]})
+    assert.equal(m.x,x)
+    for(const b of [self,ally,enemy]){
+      assert.ok(!overlaps(m.bounds,b.bounds))
+      assert.ok(!overlaps({left:x-1,right:x+1,top:y-1,bottom:y+1},b.bounds))
+    }
+    assert.ok(m.bounds.bottom<ally.bounds.top&&ally.bounds.bottom<self.bounds.top)
+    assert.ok(enemy.bounds.left>m.laneBody.right)
+  }
+})
+
+test('a teammate beside the silenced player keeps the dial clear under chat while entering Hymn',()=>{
+  for(const mode of ['clear','blocked','distant','ordinary']){
+    const {self,ally,draw}=fight(320)
+    Object.assign(self,{x:160,y:209.81,width:69.565})
+    if(mode!=='ordinary')self.u.silence=61
+    Object.assign(ally,{x:mode==='distant'?205:223.3,y:212.59,width:69.565,
+      body:{left:213.86,right:232.96,top:237.88,bottom:255.65}})
+    const chat={left:281.61,right:313.61,top:168.36,bottom:mode==='blocked'?232:200.36}
+    draw({bars:[self,ally],units:[],hud:[chat]})
+    if(mode==='clear'){
+      assert.ok(ally.compact&&ally.x>223.3&&ally.x-223.3<=30)
+      for(const box of [self.bounds,chat,ally.body])assert.ok(!overlaps(ally.bounds,box))
+      assert.equal(ally.bounds.x,ally.x)
+    }else assert.equal(ally.x,mode==='distant'?205:223.3)
+  }
+})

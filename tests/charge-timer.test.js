@@ -7,7 +7,7 @@ import {beginCharge,chargeLevel} from '../web/ying.js'
 import {blockSkill} from '../web/wukong.js'
 import {attackRate} from '../web/attack-speed.js'
 import {placeBars} from '../web/health.js'
-import {castTimer,drawRounds,timerHeight,timerHalfWidth} from '../web/charge-timer.js'
+import {castTimer,drawHymnPulses,drawRounds,timerHeight,timerHalfWidth} from '../web/charge-timer.js'
 import {timerLayers,timerTracks as tracks,timerSources} from '../web/assets/charge-timers.js'
 import {beginRecording,captureFrame,finishRecording} from '../web/map-recording.js'
 import {fieldPlayback} from '../web/field-playback.js'
@@ -163,4 +163,28 @@ test('a bar reserves the tip, dagger, recall, skill row and marks',()=>{
     near(casting.top,40*k+7)
     assert.ok(box.bottom>=b.y+casting.top+timerHeight*k+1.5*Math.max(11,24*k))
   }
+})
+
+test('Hymn highlights the next half-second pulse and leaves the speed tail unmarked',()=>{
+  const {g,u,tick}=duel(184)
+  assert.ok(g.cast(u,0))
+  tick(1)
+  for(let i=1;i<=6;i++){
+    const timer=castTimer(u,g.time,g.time+.6)
+    assert.equal(timer.track,tracks.hymn)
+    assert.equal(timer.remaining,u.song.left)
+    assert.equal(timer.remaining,6-i)
+    for(const scale of [.32,.44,1]){
+      const marks=[]
+      drawHymnPulses({fillRect(x,y,w,h){marks.push({x,w,h,color:this.fillStyle})}},0,0,scale,timer.remaining)
+      assert.equal(marks.length,5)
+      assert.equal(marks.filter(m=>m.color==='#566477').length,i-1)
+      const gold=marks.filter(m=>m.w===2)
+      assert.deepEqual(gold.map(m=>m.x),i===6?[]:[Math.round(timerLayers.duration.width*scale*(1-i/6))])
+      assert.ok(marks.every(m=>m.h>=4))
+    }
+    if(i<6)tick(i===1?14:15)
+  }
+  tick(15)
+  assert.equal(castTimer(u,g.time),undefined)
 })

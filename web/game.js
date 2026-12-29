@@ -100,7 +100,7 @@ import {beamAim,evadeBeam} from './bot-beam.js'
 import {expireBeam,turnBeam,beamInterrupted} from './beam.js'
 import {castAngela,advanceFire,burnPerStack,addBurning} from './angela.js'
 import {castDian,advanceDian,leapTarget,leapFacing,chargeRange as dianReach,beginCleave,outburstHeal,furyDamage} from './dian-wei.js'
-import {castKaizer,beginTempest,advanceTempest,advanceBlade,armorBlock,kaizerFlatMove,tempestReach,projectilePoint} from './kaizer.js'
+import {castKaizer,beginTempest,advanceTempest,advanceBlade,armorBlock,kaizerFlatMove,tempestReach} from './kaizer.js'
 import {leaveSweep,brandReach} from './kaizer-motion.js'
 import {tapRam,lianOrigin,lianTarget} from './lian-po-release.js'
 import {tapBrand} from './brand-aim.js'
@@ -152,7 +152,7 @@ import {setupPortal,claimSide,sideSpawns,sideTick,portalTick,travelBreak,interru
 import {canPetrify,slingMark} from './contact-control.js'
 import {stunWindow,intimidatePenalty} from './area-control.js'
 import {groundSpell,tapArea,groundCast,blastOrigin,blastRelease,groundDelay,groundPoint} from './area-aim.js'
-import {strikeDash} from './strike-motion.js'
+import {strikeDash,strikeDashPoint} from './strike-motion.js'
 import {tapSweep,sweepEntry,strikeArea,strikeAim,strikeFacing,soulFrame,strikeRelease,thrustFrame,smashFrame,tapThrust,tapSmash,smashFlash} from './strike-aim.js'
 import {tapSling} from './sling-aim.js'
 import {tapPiercing,piercingSkill,piercingFlash} from './piercing-aim.js'
@@ -185,6 +185,7 @@ const dir=(a,b)=>unit(b.x-a.x,b.y-a.y)
 const pos=u=>({x:u.x,y:u.y})
 const alive=u=>u.hp>0
 const home=t=>lanes[1][8*t]
+const supportThrow=(id,i)=>id===118&&i!==1||id===184&&i===1
 const buildings=u=>u.kind==='tower'||u.kind==='base'
 function attackRange(u,t){
   if(u.hero?.id===112&&barrageReady(u,t))return barrageShape.reach
@@ -1786,15 +1787,15 @@ export class Match{
     // A clock reaching its endpoint still covers the outer rim. Keep
     // the usual search priority for targets inside the projectile box.
     const leadDash=(id===118&&i!==1||id===193&&!i)&&(this.settings.leadAim||this.settings.groupAim)||
-      (id===142||id===153&&i===1||id===106&&!i||piercingSkill(u,i))&&this.settings.leadAim
+      (id===184&&i===1||id===142||id===153&&i===1||id===106&&!i||piercingSkill(u,i))&&this.settings.leadAim
     if(!target&&leadDash){
       const lapse=id===118&&i===2
-      const limit=lapse?lapseReach+1e-8:radius
+      const limit=lapse?lapseReach+1e-8:id===184?spec.reach:radius
       const rim=lapse&&this.preferredEnemy(limit,{heroesOnly:true,origin})
       // A visible dash can end inside the throw before the projectile
       // arrives. Only acquire it if the ordinary search found nobody.
       return rim||this.preferredEnemy(limit,{heroesOnly:true,origin,
-        project:e=>e.tempestDash&&projectilePoint(this,e,e.tempestDash.end)})
+        project:e=>(supportThrow(id,i)?strikeDash(e):e.tempestDash)&&strikeDashPoint(this,e,Infinity)})
     }
     return target
   }
@@ -1857,7 +1858,8 @@ export class Match{
     // Both sources are already validated. Hiding portrait buttons must
     // not disable a hero lock acquired with the precision wheel.
     const releasePoint=lianWait?lianTarget(this,Math.round(lianWait*tickRate)):
-      u===human&&(!aim||portrait)&&(groundCast(id,i)?blastRelease(this,i):sweepRelease(this,i))
+      u===human&&(!aim||portrait)&&
+        (groundCast(id,i)||supportThrow(id,i)?blastRelease(this,i):sweepRelease(this,i))
     const lockedAim=chosen&&(portrait||!aim||useLock)
     if(lockedAim){
       const p=swing?.point(chosen)??(releasePoint?releasePoint(chosen,true):chosen)
@@ -1959,7 +1961,7 @@ export class Match{
       aim=tapSmash(this,target,aim||directStrike||strikeFacing(u,dir(u,target)),lockedAim)??aim
     }else if(id===118&&i!==1&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&
       (this.settings.leadAim||this.settings.groupAim&&!lockedAim)){
-      aim=tapTime(this,u,i,target,aim||dir(u,target),lockedAim,queued)
+      aim=tapTime(this,u,i,target,aim||dir(u,placement||target),lockedAim,queued)
     }else if(sling&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&this.settings.leadAim){
       aim=tapSling(this,u,target,aim||strikeFacing(u,dir(origin,target)),origin)
     }else if(id===110&&i===2&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&
@@ -2001,7 +2003,8 @@ export class Match{
       // A hero outside the ordinary search can still be reached by a bounce.
       const hero=target?.hero?target:group&&this.settings.target!=='near'&&this.preferredEnemy(16,{heroesOnly:true})
       if(hero&&(group||this.settings.leadAim)){
-        const direct=aim||{...dir(u,hero),distance:dist(u,hero)}
+        const point=placement||hero
+        const direct=aim||{...dir(u,point),distance:dist(u,point)}
         aim=(this.settings.leadAim?tapNote(this,u,hero,direct,group,queued):earwormAim(this,u,hero,direct))??aim
         if(aim)target=hero
       }

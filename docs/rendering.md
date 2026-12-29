@@ -229,9 +229,13 @@ When a queue prompt covers an enemy’s immunity badge, the badge can move besid
 
 When a knock-up puts a soldier’s remaining HP behind the player’s bar, the soldier’s bar can slide sideways and up. The layout reserves room for the airborne icon at its opening size (146%) and the control timer. A nearby ally’s compact bar can move up to make room.
 
+If a control icon above your hero blocks the next row, a nearby ally’s bar can move up to half a compact HP strip to the right. It stays below chat when there is space beside your level and HP.
+
 When a stat icon beside your health bar covers a teammate’s level, the teammate’s compact bar can move up to six pixels sideways to fit between the surrounding controls. This keeps Hou Yi’s attack speed count visible when he gains a stack from a last hit. An ally with a timer such as Dian Wei’s Fury can move up to 44 pixels above you. The level, health, mana and duration track keep their full size.
 
 At a marked camp, a nearby ally’s level dial can shift up to five pixels to the right to clear the edge of your health bar. An ally on your left can also tuck a smaller bar beside your dial when the monster fills the row above. The monster’s Smite marker and tap area stay together. If your level dial covers a nearby enemy’s health, the enemy bar can shift up to 44 pixels to the left. The layout checks for room above it for the ally and the marked camp, and reserves space beside the enemy bar for its HP number before you tap.
+
+If an enemy’s level badge covers the soldier marked for Last Hit, a smaller hero bar can fit inside its original area. The soldier keeps its tap target. The white HP strip and an ally above the soldier can rise up to 48 pixels to clear the stack.
 
 When a stunned ally hides a white last-hit fill or overlaps the player near a marked camp, the ally’s bar can rise up to 44 pixels and shift up to 18 pixels sideways. The layout keeps space for the opening stun icon, full label and duration track. If the group cannot fit, the ally keeps the original position.
 

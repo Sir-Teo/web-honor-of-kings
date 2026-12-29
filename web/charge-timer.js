@@ -2,6 +2,7 @@ import {timerLayers as layers,timerTracks as tracks} from './assets/charge-timer
 import {lubanActions} from './assets/luban-actions.js'
 import {devaraActions} from './assets/devara-actions.js'
 import {stormSearches,stormDuration,stormInterval} from './qiao-timing.js'
+import {hymnDuration,hymnInterval} from './song-timing.js'
 import {chargeLevel} from './ying-timing.js'
 
 // The simulation decides whether a track is active. Interpolate only the
@@ -52,7 +53,10 @@ export function castTimer(u,t,now=t){
     return {track,fill:full?1:chargeLevel(u,Math.max(t,now)),full}
   }
   const timer={track,fill:Math.max(0,Math.min(1,(end-Math.max(t,now))/duration))}
-  if(track===tracks.storm)timer.remaining=Math.max(0,Math.ceil((end-t-1e-8)/stormInterval)-1)
+  // The opening pulse starts the bar. Interior ticks belong to the
+  // simulation clock even when rendering between steps or seeking.
+  const interval=track===tracks.hymn?hymnInterval:track===tracks.storm?stormInterval:0
+  if(interval)timer.remaining=Math.max(0,Math.ceil((end-t-1e-8)/interval)-1)
   return timer
 }
 
@@ -86,6 +90,7 @@ export function timerPainter(image,rects){
       ctx.drawImage(image,sx,sy,w*fill,h,left,y,layer.width*k*fill,layer.height*k)
     }
     if(track===tracks.storm)drawStormSearches(ctx,left,y,k,remaining)
+    if(track===tracks.hymn)drawHymnPulses(ctx,left,y,k,remaining)
     if(track===tracks.strafe&&fired!=null)drawRounds(ctx,left,y,k,fired)
     if(track.mode===1){
       const tip=full?layers.litDivider:layers.divider
@@ -97,11 +102,19 @@ export function timerPainter(image,rects){
 // The opening search starts the strip. Each interior notch represents
 // another search, even if the storm finds no target on that tick.
 export function drawStormSearches(ctx,left,y,k,remaining){
+  drawIntervals(ctx,left,y,k,remaining,stormSearches,stormInterval/stormDuration)
+}
+
+export function drawHymnPulses(ctx,left,y,k,remaining){
+  drawIntervals(ctx,left,y,k,remaining,hymnDuration/hymnInterval,hymnInterval/hymnDuration)
+}
+
+function drawIntervals(ctx,left,y,k,remaining,count,step){
   const {width,height}=layers.duration
   const h=Math.max(4,Math.round(height*k))
-  for(let i=1;i<stormSearches;i++){
-    const x=Math.round(left+width*k*(1-i*stormInterval/stormDuration))
-    const leftToPick=stormSearches-i
+  for(let i=1;i<count;i++){
+    const x=Math.round(left+width*k*(1-i*step))
+    const leftToPick=count-i
     ctx.fillStyle=leftToPick===remaining?'#ffe389':leftToPick<remaining?'#331c42':'#566477'
     ctx.fillRect(x,Math.round(y),leftToPick===remaining?2:1,h)
   }

@@ -3,9 +3,10 @@ const launch=require('./launch-browser.cjs')
 const skillGesture=require('./skill-gesture.cjs')
 
 async function run(){
+  const crossing=process.env.SONG_DASH==='1'
   const browser=await launch()
   try{
-    for(const [width,height,canvas] of [[844,390,false],[320,568,true],[390,844,false],[1280,720,false]]){
+    for(const [width,height,canvas] of crossing?[[320,568,true]]:[[844,390,false],[320,568,true],[390,844,false],[1280,720,false]]){
       const hasTouch=width<1000
       const p=await browser.newPage({viewport:{width,height},hasTouch})
       p.setDefaultTimeout(13000)
@@ -18,6 +19,17 @@ async function run(){
         HTMLCanvasElement.prototype.getContext=function(type,...args){
           return type.startsWith('webgl')?null:get.call(this,type,...args)
         }
+      })
+      if(crossing)await p.route('**/health.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text()).replace('function clearBars(){','$& window.barBoxes=targets')
+        await route.fulfill({response,body})
+      })
+      if(crossing)await p.route('**/game.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text()).replace('matchTeams(pick,pool)',
+          '[[pick.id,167,105,166,169],[537,112,193,142,109]].map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
+        await route.fulfill({response,body})
       })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#settings')
@@ -52,6 +64,52 @@ async function run(){
       })
       await press('.confirm button')
       await p.waitForFunction(()=>window.game?.player)
+      if(crossing){
+        const portrait='#allies .teammate:first-child'
+        await p.evaluate(()=>{
+          const proto=CanvasRenderingContext2D.prototype,rect=proto.fillRect,clear=proto.clearRect
+          proto.clearRect=function(...args){
+            if(this.canvas.id==='overlay')window.pulses=[]
+            return clear.apply(this,args)
+          }
+          proto.fillRect=function(x,y,w,h){
+            if(this.canvas.id==='overlay'&&h===4&&w===2&&this.fillStyle==='#ffe389')pulses.push(x)
+            return rect.call(this,x,y,w,h)
+          }
+          game.settings.leadAim=false
+          game.player.silence=game.time+5/30
+          Object.assign(ally,{x:54.55,empowered:game.time+4,wounded:0})
+          game.attack(ally,game.add(1,'minion',{x:51.55,y:50},5000,1,1))
+          if(!ally.staffDash)throw Error('Staff did not start')
+        })
+        const {down,up}=await skillGesture(p,p.locator('.spell.s0'),true)
+        await down()
+        await p.waitForFunction(()=>marks.some(m=>m.text==='+80'))
+        assert.equal(await p.getAttribute(portrait,'data-coverage'),'Hymn')
+        assert.match(await p.getAttribute(portrait,'aria-description'),/\+80 HP on first pulse/)
+        if(process.env.CAPTURE)await p.screenshot({path:'.work/song-staff-aim-320.png'})
+        assert.ok(await p.evaluate(()=>{
+          const self=barBoxes.find(b=>b.u===game.player),friend=barBoxes.find(b=>b.u===ally)
+          return self.right<friend.left&&friend.right<innerWidth
+        }),'Wukong’s level and HP clear the silenced player')
+        await up()
+        assert.ok(await p.evaluate(()=>!!game.input.bufferedSkill))
+        await p.evaluate(()=>step(6))
+        await p.waitForFunction(()=>pulses.length===1)
+        assert.equal(await p.evaluate(()=>game.player.healing),80)
+        const first=await p.evaluate(()=>pulses[0])
+        if(process.env.CAPTURE)await p.screenshot({path:'.work/song-staff-pulse-320.png'})
+        await p.evaluate(()=>step(14))
+        await p.waitForFunction(x=>pulses.length===1&&pulses[0]<x,first)
+        assert.equal(await p.evaluate(()=>game.player.healing),160)
+        await p.evaluate(()=>step(60))
+        await p.waitForFunction(()=>!pulses.length)
+        assert.ok(await p.evaluate(()=>game.player.healing===480&&game.player.songEnd>game.time))
+        assert.deepEqual(errors,[])
+        console.log(width,height,'Staff enters Hymn, portrait, six heals and timer passed')
+        await p.close()
+        continue
+      }
       for(const [slot,text] of [[0,'+40'],[2,'+68']]){
         const {down,up}=await skillGesture(p,p.locator('.spell.s'+slot),hasTouch)
         await down()

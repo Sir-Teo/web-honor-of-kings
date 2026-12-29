@@ -165,6 +165,22 @@ export function previewWait(g,i){
   return delay?.queue&&delay.ticks?delay.ticks/tickRate:0
 }
 
+// Keep a released skillshot visible while waiting for a short lock.
+// Validate the saved target before resolving a smart tap. Otherwise
+// lockedTarget could clear an invalid lock during a render.
+export function queuedThrow(g,i){
+  const {player:u,input,time:t}=g,q=input.bufferedSkill
+  if(input.preview||q?.i!==i||q.life!==u.life)return
+  const wait=previewWait(g,i)
+  if(!wait||t+wait>q.until+epsilon)return
+  const change=skillLockChange(g,q)
+  if(change==='changed'||change==='lost')return
+  if(q.portrait&&(q.portrait.life!==q.portraitLife||!g.portraitVisible(q.portrait)))return
+  // This is still a pre-release frame. The live queued walk offset
+  // belongs only to the tick on which advanceSkill consumes the input.
+  return q.aim&&!q.portrait?q.aim:g.resolveCast(u,i,q.aim,q.portrait,q.selection,q.move).v
+}
+
 // Only a deliberate player release may queue. An unlearned, unaffordable
 // or cooling skill must not fire just because it becomes ready later.
 export function requestSkill(g,i,aim=null,portrait=null,selection=null,move=g.input.move){

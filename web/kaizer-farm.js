@@ -5,6 +5,8 @@ import {steering,steeringPath} from './ground-steering.js'
 import {brandSpeed,bounceSpeed,bounceRange,armorDuration,projectilePoint} from './kaizer-motion.js'
 import {pendingTempest} from './tempest-contacts.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
+import {strikeDash,orderedStrikePoint,strikeDashPoint} from './strike-motion.js'
+import {shotSchedule,advanceLaneItems,advanceLaneShots} from './lane-projectiles.js'
 import {marchPreview} from './march-preview.js'
 import {vanguardSpeed} from './waves.js'
 import {flightSpeed} from './shadow.js'
@@ -79,6 +81,20 @@ function copyBlade(u,body){
   return caster
 }
 
+// Brand passes each opponent on its caster's turn. A queued cut sees
+// the completed dash. The lane frame already steps Tempest itself.
+function bladeBlockers(g,bodies,lane=false){
+  const crossing=[]
+  for(const [e,b] of bodies)if(strikeDash(e)&&!(lane&&e.tempestDash))crossing.push([e,b])
+  if(!crossing.length)return
+  return (at,caster)=>{
+    for(const [e,b] of crossing)if(!b.noteStopped){
+      const p=caster?orderedStrikePoint(g,caster,e,at):strikeDashPoint(g,e,at)
+      b.x=p.x;b.y=p.y
+    }
+  }
+}
+
 // All bars in a draw see the same march and contacts. A later attack
 // can extend the horizon, but an earlier one must not inherit later hits.
 export function bladeContacts(g,team,limit,record,previews){
@@ -129,9 +145,12 @@ function traceBlades(g,team,limit,record){
     const m=march.copies.get(b.target)
     if(m?.kind==='minion')frame.units[i]=Object.assign(m,{target:b.target})
   }
+  const bodies=new Map(frame.units.map(b=>[b.target,b]))
+  const move=bladeBlockers(g,bodies,true)
+  const schedule=g.shots.length||g.queue.length?shotSchedule(g,team,bodies):null
   const blades=[]
   for(const u of owners){
-    const caster=copyBlade(u,e=>frame.units.find(b=>b.target===e))
+    const caster=copyBlade(u,e=>bodies.get(e))
     if(caster)blades.push({u,caster})
   }
   function hit(u,b,power,n,cut,point){
@@ -159,12 +178,17 @@ function traceBlades(g,team,limit,record){
     for(const {u,caster} of blades){
       if(!flying(caster))continue
       frame.sample(at,u)
+      move?.(at,u)
       // The blade lands just before Kaizer's own movement on this tick.
       const point=brandPoint(g,u,u,at)
       advanceBlade(frame,caster,1/tickRate,(_,shot,b)=>hit(u,b,shot.damage,n,false,point))
       if(flying(caster))more=true
     }
-    if(cuts.length)frame.sample(at)
+    if(schedule?.size)advanceLaneItems(g,schedule,at)
+    if(cuts.length){
+      frame.sample(at)
+      move?.(at)
+    }
     for(const {u,steps,power,seen} of cuts){
       if(n<steps.at(-1).n)more=true
       const f=steps[n-steps[0].n]
@@ -172,6 +196,9 @@ function traceBlades(g,team,limit,record){
       scanTempest(frame,u,f,power,seen,b=>b.target,(b,strength)=>hit(u,b,strength,n,true,f.point))
     }
     if(!more)break
+    // Homing shots can remove a blocker for the next tick, never for
+    // a blade or a queued cut that has already landed on this one.
+    if(schedule?.size)advanceLaneShots(g,schedule,n,at)
   }
 }
 
@@ -231,32 +258,23 @@ export function campBlades(g,team,seconds,include){
 // the defender's position on the caster's turn, then the dash completes
 // this tick's step before fuses, arrows and other projectiles resolve.
 export function campBladeFlight(g,owners,sim,bodies,hit){
-  const shots=[],jumps=[],dashes=[]
+  const shots=[],jumps=[],move=bladeBlockers(g,bodies)
   for(const u of owners){
     const caster=copyBlade(u,e=>bodies.get(e))
     if(caster)shots.push({u,caster})
   }
-  for(const [e,b] of bodies){
-    if(e.halberd)jumps.push([e,b])
-    if(e.tempestDash)dashes.push([e,b])
-  }
+  for(const [e,b] of bodies)if(e.halberd)jumps.push([e,b])
   const frame={units:[...bodies.values()],enemies:sim.enemies}
-  function move(caster){
-    for(const [e,b] of dashes)if(!b.noteStopped){
-      const p=brandPoint(g,caster,e,sim.time)
-      b.x=p.x;b.y=p.y
-    }
-  }
   return {shots,advance(){
     frame.time=sim.time
     for(const [e,b] of jumps)projectHalberd(b,e,sim.time)
     for(let i=0;i<shots.length;){
       const {u,caster}=shots[i]
-      move(u)
+      move?.(sim.time,u)
       advanceBlade(frame,caster,1/tickRate,(_,shot,b)=>hit(u,b,shot.damage,brandPoint(g,u,u,sim.time)))
       if(flying(caster))i++
       else shots.splice(i,1)
     }
-    move()
+    move?.(sim.time)
   }}
 }

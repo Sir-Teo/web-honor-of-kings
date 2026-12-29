@@ -65,9 +65,9 @@ test('Hymn and Tune keep full-health recipients, switch by HP fraction and clear
   assert.equal(aim(0),undefined)
 })
 
-function openingPulse(id,d,leadAim){
+function openingPulse(id,d,leadAim,caster=184){
   const pick=id=>heroes.find(h=>h.id===id)
-  const g=new Match(pick(184),{autoAttack:false,leadAim}),p=g.player
+  const g=new Match(pick(caster),{autoAttack:false,leadAim}),p=g.player
   g.bot=g.defend=()=>{}
   g.wave=Infinity
   Object.assign(p,{x:50,y:50,ranks:[1,1,1]})
@@ -160,5 +160,46 @@ test('Hymn reaches a Nimbus rider before the pulse tick’s flight step',()=>{
     assert.equal(first.targets.includes(ally),!!row)
     step(1)
     assert.equal(!!ally.hymnPulse,!!row)
+  }
+})
+
+for(const [id,name] of [[166,'Charge'],[167,'staff'],[537,'Thunderblaze']])
+test('queued Hymn, Tune and Time Flux check '+name+' on their own activation tick',()=>{
+  for(const slot of [0,1,2])for(const mode of ['in','out','interrupted'])for(const lead of [true,false]){
+    const flux=slot===1,enter=mode!=='out',covered=mode==='in'
+    const radius=flux?8:slot?5:4
+    const {g,p,ally,step}=openingPulse(id,radius+(enter?.55:-.55),lead,flux?118:184)
+    // Keep each attack on the same clear strip of the river.
+    if(flux){p.x-=3;ally.x-=3}
+    const x=enter?-1:1
+    if(id===537)assert.ok(g.cast(ally,0,{x,y:0}))
+    else{
+      if(id===166)ally.charge=4
+      else ally.empowered=4
+      g.attack(ally,g.add(1,'minion',{x:ally.x+3*x,y:ally.y},5000,1,1))
+      assert.ok(ally.staffDash||ally.chargeDash)
+    }
+    p.silence=5/30
+    const aim=()=>healAim(g,shape(p.hero,slot)).targets.find(r=>r.target===ally)
+    const before=[ally.x,ally.y,ally.hp,p.mana,g.queue.length]
+    assert.equal(!!aim(),enter,name+" "+slot+" "+mode)
+    if(mode==='interrupted')ally.stun=.5
+    const row=aim()
+    assert.equal(!!row,covered)
+    assert.deepEqual([ally.x,ally.y,ally.hp,p.mana,g.queue.length],before)
+    assert.ok(requestSkill(g,slot))
+    step(5)
+    if(flux)assert.equal(!!ally.flux,covered)
+    else{
+      const [first]=teamEvents(g,p.team,p.team,6/30)
+      assert.equal(first.targets.includes(ally),covered)
+      step(1)
+      if(slot)assert.equal(p.recipient,covered?ally:p)
+      assert.equal(p.healing??0,row?.amount??0)
+    }
+    if(covered){
+      assert.ok(Math.abs(ally.x-row.point.x)<1e-7)
+      assert.ok(Math.abs(ally.y-row.point.y)<1e-7)
+    }
   }
 })

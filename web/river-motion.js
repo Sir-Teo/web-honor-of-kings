@@ -64,9 +64,9 @@ function beforeDash(g,u,path,end){
 // Delayed blasts and pulse fields sample after displacement and before
 // walking. A teammate's dash is visible, but only the local hero can
 // supply a held direction for steps after the dash.
-export function blastMotion(g,u,early=false){
+export function blastMotion(g,u,early=false,fightAt){
   if(u.tempestDash){
-    const path=homingMotion(g,u)
+    const path=homingMotion(g,u,fightAt)
     return early?beforeDash(g,u,path,u.tempestDash.end):path
   }
   if(!(u.staffDash?.to||u.chargeDash?.to||u.lightningDash?.end))return
@@ -75,9 +75,9 @@ export function blastMotion(g,u,early=false){
     // A lost lock or stun cancels the dash on the next tick. A held
     // direction can still resume before the blast once control returns.
     const {move,attack}=g.input
-    return u===manualHero(g)&&!attack&&(move.x||move.y)?steeringPath(g,u):()=>u
+    return u===manualHero(g)&&!attack&&(move.x||move.y)?steeringPath(g,u,fightAt):()=>u
   }
-  const path=u===manualHero(g)?riverPath(g,motion):at=>at<=motion.end?motion.point(at):motion.to
+  const path=u===manualHero(g)?riverPath(g,motion,fightAt):at=>at<=motion.end?motion.point(at):motion.to
   return early?beforeDash(g,u,path,motion.end):path
 }
 

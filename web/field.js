@@ -128,6 +128,7 @@ import {notePoint} from './note-trail.js'
 import {slingPoint} from './gao.js'
 import {purifyBlast} from './purify.js'
 import {bombAdvice,blastAllies,bombPoint} from './bomb-safety.js'
+import {strikeDash} from './strike-motion.js'
 import {timeGuide,timeCaption} from './time-guide.js'
 import {timePoint} from './sun-bin.js'
 import {healAim} from './heal-aim.js'
@@ -3105,6 +3106,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     if(echo)for(const {e,p,inside} of echo.trails)markStride(e,p,inside)
     const notes=notePreview(game,flashPoint,e=>hidden.has(e))
+    if(notes?.queued)drawAim(ctx,screen(player),s,aspect,shape(player.hero,1),notes.queued,player)
     if(notes)for(const {target,p,inside} of notes.trails)markStride(target,p,inside)
     const clock=timeGuide(game,flashPoint,e=>hidden.has(e))
     if(clock){
@@ -3116,7 +3118,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         drawAim(ctx,screen(start),s,aspect,{...(clock.spec||spec),reach:clock.reach},clock.v||aim,start)
       }
       ctx.restore()
-      if(clock.target)ring(...screen(clock.target.tempestDash||clock.target.halberd?clock.center:clock.target),1.65*s,'#ffda72',3)
+      if(clock.target)ring(...screen(strikeDash(clock.target)||clock.target.halberd?clock.center:clock.target),1.65*s,'#ffda72',3)
       for(const {target,p,inside} of clock.trails)markStride(target,p,inside)
     }
     if(impact?.center)drawAim(ctx,screen(impact.center),s,aspect,{kind:'impact',reach:impact.radius},null,player)
@@ -3154,7 +3156,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       }
       let caption
       if(cancelBounds&&game.input.bufferedSkill&&!game.input.preview){
-        if(blastPlan?.spec.kind==='area')caption=cancelCaption(cancelBounds,screen(blastPlan.center),1.4*s)
+        const contact=notes?.path[0]?.p??clock?.center
+        if(contact)caption=cancelCaption(cancelBounds,screen(contact),1.65*s)
+        else if(blastPlan?.spec.kind==='area')caption=cancelCaption(cancelBounds,screen(blastPlan.center),1.4*s)
         else{
           const guide=sweepAim??magma??tremor
           if(guide)for(const {position} of guide.contacts.values()){
@@ -4768,7 +4772,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
             labels.push({x,y,text:name+' · '+(clock.at-t).toFixed(1)+'s',color:'#ffda72'})
         }
         for(const {target,hit,p} of clock.victims){
-          const anchor=target.tempestDash||target.halberd?p:target
+          const anchor=strikeDash(target)||target.halberd?p:target
           const color=target===carrier?'#ffda72':'#9aeaff'
           if(target!==carrier)ring(...screen(anchor),1.35*s,color,2)
           if(!hit)continue

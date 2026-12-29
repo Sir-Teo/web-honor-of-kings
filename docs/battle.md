@@ -28,6 +28,8 @@ White on a hero’s health bar shows general shields. A hit at the exact moment 
 
 A thin bar below a visible hero’s resources shows Cloudchaser charging, Luban No.7’s barrage channel or the time left on Healing Hymn, Xiao Qiao’s storm, Garuda’s volley, Devara’s rise and Legacy, Protective Shroud and Leap of Fury’s damage bonus. Cloudchaser lights up at full strength. The other bars drain. A skill that ends early clears its bar. Garuda’s starts when the arrows launch, 850 ms into the cast. Luban’s 1,600 ms channel scales with attack speed. Devara’s 8,100 ms timer is clipped to the eight seconds his transformation lasts.
 
+**Healing Hymn** starts with a heal. Five marks on Cai Yan’s bar show the remaining half-second pulses. The next one is gold and spent marks turn gray. After the sixth heal, the bar drains for another half second while her movement bonus remains active.
+
 Run `.work/env/bin/python tools/charge_timers.py --check --apk HonorOfKings-12.1.1.10-EN.apk` to compare the bar atlas pixels, sprite rectangles, eight `Blood_Bar_Hero/ChargeTimer` layers, nine AGE events and both Cloudchaser trail curves with this build. The mapping from event modes to fills, the position below the resource bar and the moving charge marker are browser interpretations. The extra row participates in collision avoidance and keeps the original tap targets.
 
 Hero bars follow the animated head and torso in WebGL and Canvas, including during a vault or transformation. Minions, Vanguards, towers and crystals use their own [APK frames and proportions](assets.md#health-bars). Tower timers and camp reset warnings move with the bar they describe. With a mouse, right-click the displayed bar to attack the enemy.

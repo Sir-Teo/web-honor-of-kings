@@ -4686,3 +4686,52 @@ test('Excalibur’s moving target brings the Seal into Smite range before landin
     assert.equal(cue().text,'Smite now')
   }
 })
+
+test('Vortex Brand Smite timing follows a visible staff, charge or Thunderblaze on Kaizer’s turn',()=>{
+  for(const [id,offset] of [[166,3],[167,.5],[537,0]])for(const first of [false,true]){
+    const {g,v,a,step,cue}=brandCamp()
+    step(3)
+    const e=Object.assign(g.makeHero(heroes.find(h=>h.id===id),1,1),{
+      x:a.x+3,y:v.y+offset,ranks:[1,1,1],revealed:300
+    })
+    g.units.push(e)
+    g.heroes.splice(g.heroes.indexOf(a)+Number(!first),0,e)
+    if(id===537)assert.ok(g.cast(e,0,{x:0,y:1}))
+    else{
+      const lock=g.add(0,'minion',{x:e.x,y:e.y+(id===166?-5.5:5.5)},5000,1,1)
+      if(id===167)e.empowered=g.time+4
+      else e.charge=g.time+4
+      g.attack(e,lock)
+      assert.ok(e.staffDash||e.chargeDash)
+    }
+    const before=[e.x,e.y,e.hp,a.blade.x,a.blade.seen.size,v.hp,v.threat?.size]
+    const hint=cue(),clear=first!==(id===166)
+    assert.equal(hint.text,clear?'Vortex Brand → Smite · 0.4s':'100 HP to Smite')
+    assert.deepEqual([e.x,e.y,e.hp,a.blade.x,a.blade.seen.size,v.hp,v.threat?.size],before)
+    step(10)
+    assert.equal(v.hp,1700)
+    step()
+    assert.equal(v.hp,clear?hint.remaining:1700)
+    if(clear)assert.equal(g.time,hint.at)
+  }
+})
+
+test('Blade Tempest Smite recomputes isolation when a staff dash crosses the camp',()=>{
+  for(const offset of [0,3]){
+    const {g,v,step,cue,contacts}=tempestCamp()
+    v.hp=1880
+    step(3)
+    const e=Object.assign(g.makeHero(heroes.find(h=>h.id===167),1,1),{
+      x:v.x,y:v.y+offset,ranks:[1,1,1],empowered:g.time+4,revealed:300
+    })
+    g.units.push(e);g.heroes.push(e)
+    g.attack(e,g.add(0,'minion',{x:e.x,y:e.y+(offset?-5.5:5.5)},5000,1,1))
+    assert.ok(e.staffDash)
+    const hint=cue()
+    assert.deepEqual(contacts().map(h=>h.power),[160,offset?160:240])
+    assert.equal(!!hint.at,!offset)
+    step(12)
+    assert.equal(v.hp<=1600,!offset)
+    if(!offset)assert.equal(v.hp,hint.remaining)
+  }
+})

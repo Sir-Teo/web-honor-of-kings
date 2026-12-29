@@ -417,3 +417,91 @@ test('moving neighbors delay Brand’s bounce and can leave the second Tempest h
     assert.ok(Math.abs(m.hp-later)<1e-7)
   }
 })
+
+function crossingGuard(g,a,id,first,offset){
+  const e=Object.assign(g.makeHero(hero(id),1,1),{x:a.x+3,y:a.y+offset,ranks:[1,1,1],revealed:5})
+  g.units.push(e)
+  g.heroes.splice(g.heroes.indexOf(a)+Number(!first),0,e)
+  const y=offset>1.5?-1:1
+  if(id===537)assert.ok(g.cast(e,0,{x:0,y}))
+  else{
+    const lock=g.add(0,'minion',{x:e.x,y:e.y+y*5.5},5000,1,1)
+    if(id===167)e.empowered=g.time+4
+    else e.charge=g.time+4
+    g.attack(e,lock)
+    assert.ok(e.staffDash||e.chargeDash)
+    return {e,lock}
+  }
+  return {e}
+}
+
+test('Vortex Brand accounts for a visible dash entering or clearing its path on the caster’s turn',()=>{
+  for(const [id,offset] of [[166,3],[167,.5],[537,0]])for(const first of [false,true]){
+    const {g,a,m,u,other,step,forecast}=scene(6,169,8)
+    assert.ok(g.cast(a,0,east))
+    step(3)
+    const {e,lock}=crossingGuard(g,a,id,first,offset)
+    const clear=first!==(id===166)
+    const before=[e.x,e.y,e.hp,e.brandSlow,a.blade.x,a.blade.seen.size]
+    assert.equal(forecast().hp<=0,clear)
+    assert.equal(lastHitGuide(g)?.unit,clear?other:m)
+    assert.equal(g.auxiliaryTarget('minion'),clear?other:m)
+    assert.equal(lanePlan(g,u,m).target,clear?other:m)
+    assert.deepEqual([e.x,e.y,e.hp,e.brandSlow,a.blade.x,a.blade.seen.size],before)
+    const visible=g.concealed.bind(g)
+    g.concealed=(unit,t)=>unit===e||visible(unit,t)
+    assert.ok(forecast().hp<=0)
+    g.concealed=visible
+    if(lock)lock.life++
+    else e.stun=g.time+1
+    assert.equal(forecast().hp<=0,id===166)
+    if(lock)lock.life--
+    else e.stun=0
+    step(10)
+    assert.equal(m.hp,36)
+    step()
+    assert.equal(!m.hp,clear)
+  }
+})
+
+test('Blade Tempest samples a visible dash after the last hero moves on both cuts',()=>{
+  for(const id of [166,167,537])for(const first of [false,true]){
+    const {g,a,m,step,forecast}=scene(6,169,3)
+    m.hp=1700
+    assert.ok(g.cast(a,1,east))
+    step(3)
+    crossingGuard(g,a,id,first,0)
+    const predicted=forecast(8).hp
+    step(3)
+    const shared=1700-m.hp
+    step(9)
+    assert.ok(shared>0&&Math.abs(1700-m.hp-2.5*shared)<1e-7)
+    assert.ok(Math.abs(m.hp-predicted)<1e-7)
+  }
+})
+
+test('Kaizer checks whether a tower removes the blocker before the strike or on the same tick',()=>{
+  for(const slot of [0,1])for(const early of [false,true]){
+    const {g,a,u,m,minion,other,step,forecast}=scene(6,169,slot?3:8)
+    m.hp=slot?380:36
+    const neighbor=minion(slot?56:51,slot?50.25:50,300)
+    const tower=g.defenses.find(e=>e.team===u.team&&e.kind==='tower')
+    Object.assign(tower,{x:neighbor.x,y:neighbor.y+2})
+    g.attack(tower,neighbor)
+    step(early?8:7)
+    assert.ok(g.cast(a,slot,east))
+    step(3)
+    const shot=g.shots[0],before=[shot.x,shot.y,shot.towerPath.length]
+    const predicted=forecast(8).hp
+    assert.equal(predicted<=0,early)
+    if(!slot)assert.equal(lastHitGuide(g)?.unit,early?other:m)
+    assert.deepEqual([shot.x,shot.y,shot.towerPath.length],before)
+    assert.equal(neighbor.hp,300)
+    step(2)
+    assert.equal(!neighbor.hp,early)
+    step()
+    assert.equal(neighbor.hp,0)
+    step(9)
+    assert.ok(Math.abs(m.hp-Math.max(0,predicted))<1e-7)
+  }
+})

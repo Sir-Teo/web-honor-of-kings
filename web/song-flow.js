@@ -2,7 +2,7 @@ import {linkEvents} from './starburst.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {hymnInterval,hymnRadius,tuneInterval,tuneRadius} from './song-timing.js'
 import {trackedStride,strideSamples} from './stride.js'
-import {projectilePoint} from './kaizer.js'
+import {strikeDash,strikeDashPoint} from './strike-motion.js'
 import {halberdPosition} from './lu-bu.js'
 import {flightPositions} from './wukong.js'
 
@@ -17,7 +17,7 @@ export function lowestHealth(candidates){
 // Committed movement resolves before songs and queued skills. An airborne
 // ally can still receive support at the moving center of the leap.
 export function supportPath(g,h,steps,viewer=h.team){
-  if(h.tempestDash)return steps.map(({at})=>projectilePoint(g,h,at))
+  if(strikeDash(h))return steps.map(({at})=>strikeDashPoint(g,h,at))
   if(h.halberd)return steps.map(({at})=>halberdPosition(h,at))
   if(h.nimbus){
     const point=flightPositions(g)
