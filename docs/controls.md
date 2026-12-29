@@ -831,6 +831,8 @@ The assist also works with **Shattered Ice**, **Winter Is Here**, **Honeysweet B
 
 For close combat, Group aim can turn **Impaling Thrust**, **Souleater**, **Robo Smash**, **Moonslash** and **Roaring Sun · Sweep**. Gold marks your priority hero and green marks other heroes in the attack. Ying’s Sweep uses the landing point during her return. The assist leaves her dash and early spin unchanged.
 
+Ying’s previews track a visible enemy already moving with **Thunderblaze**, **Charge** or a staff lunge. **Starburn** can launch an enemy before their next step. With **Lead moving targets** on, a tap on **Moonslash** or **Sweep** can turn toward an enemy entering range if nobody is already in reach. Drag to choose your own direction.
+
 Hold **Impaling Thrust** to see where the blade will land if you keep steering. With **Lead moving targets** on, a tap can catch a hero running through Lu Bu and still cover them if they stop. Drag to set the direction yourself. The countdown and estimated HP loss account for the windup and any shield still active at contact. The preview follows a queued cast and stays visible through the swing. After release, steering or Flash shifts the center but keeps the direction and contact time. Hidden heroes can still be hit.
 
 Against a leaping Lu Bu, **Lu Bu dodges** means your strike would arrive while he’s in the air. Aim for his landing circle and look for **Landing** to time a hit as he touches down. **Lu Bu interrupts Smash** warns that his knock-up will stop a queued Robo Smash before it starts.
@@ -1030,6 +1032,8 @@ For these throws and the opening of **Time Lapse**, the timer follows your curre
 The warning starts when your team sees the projectile. An enemy winding up a shot can still turn it with Flash. At point-blank range the first visible frame may already be the hit. In **Practice → Enemy cast**, try Skill 1 against Sun Bin, Daji or Consort Yu, or Skill 2 against Gao Changgong or Cai Yan. Turn on **Fix aim here** to practice moving toward the edge during the windup.
 
 Against Daji, the **Protective Shroud** countdown follows each heart in flight. Walking toward the heart brings the hit forward. Turning away buys time. If the first heart charms you, the next one can reach you sooner than it would on the run.
+
+The warnings for **Time Bomb**, **Time Lapse**, **Soul Impact** and **Oak Bolt** follow heroes already dashing with **Thunderblaze**, **Charge** or a staff lunge. An ally crossing the shot can catch a bomb or trigger an early blast. Check the warning again after a dash stops.
 
 Sun Bin’s **Time Bomb** reaches 11 units. A soldier, monster or hero can catch it. Before it hits, **Clears bomb** means Flash gets you out of its path. Once it sticks, **Bomb follows** means Flash carries the three-second fuse with you. The dashed circle shows the blast at your destination. Turn away from teammates marked **Blast**. Purify and death set it off early.
 

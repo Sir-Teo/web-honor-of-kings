@@ -1575,6 +1575,49 @@ test('a wounded soldier stays visible below a plain ally when its white fill tur
   }
 })
 
+test('a staff lunge keeps the enemy HP, dial and tap area beside the retreat button',()=>{
+  for(const mode of ['clear','locked','queued','blocked','ordinary','watched','status','far']){
+    const {self,enemy,draw}=fight(320)
+    Object.assign(self,{x:160,y:209,width:69.565})
+    self.u.indomitable=61
+    Object.assign(enemy,{x:282,y:mode==='far'?185:157,width:69.565,
+      body:{left:272,right:298,top:177,bottom:202}})
+    if(mode==='locked')Object.assign(enemy,{selection:'Battle_bgHp_Select2',barLock:true})
+    if(mode==='queued')Object.assign(enemy,{y:158.36,body:{left:274.5,right:297,top:171.79,bottom:191}})
+    if(mode==='status')enemy.u.stun=62
+    const signals={left:281.6,right:313.6,top:54.36,bottom:162.36,signals:mode!=='ordinary'}
+    const buffs={left:170,right:277.61,top:100,bottom:132}
+    const hud=[signals,buffs]
+    if(mode==='blocked')hud.push({left:205,right:278,top:130,bottom:185})
+    draw({bars:[self,enemy],units:[],hud,watch:mode==='watched'?enemy.u:self.u})
+    if(mode==='clear'||mode==='locked'||mode==='queued'){
+      assert.ok(enemy.compact?.beside)
+      for(const box of [self.bounds,enemy.body,...hud])assert.ok(!overlaps(enemy.bounds,box))
+      assert.ok(enemy.bounds.right<=signals.left&&282-enemy.x<=40)
+      assert.equal(enemy.bounds.right,mode==='queued'?274:281)
+    }else assert.ok(!enemy.compact?.beside,mode)
+  }
+})
+
+test('a silenced player leaves the enemy bar beside the lower rim of a portrait',()=>{
+  for(const mode of ['clear','lock','blocked','far']){
+    const {self,enemy,draw}=fight(320)
+    Object.assign(self,{x:160,y:207.03,width:69.565})
+    self.u.silence=62
+    Object.assign(enemy,{x:193.39,y:202.85,width:69.565})
+    if(mode==='lock')Object.assign(enemy,{selection:'Battle_bgHp_Select2',barLock:true})
+    const portrait={left:281.26,right:313.61,top:mode==='far'?227:209.36,bottom:241.7,enemyPortrait:true}
+    const hud=[portrait]
+    if(mode==='blocked')hud.push({left:211,right:280,top:145,bottom:225})
+    draw({bars:[self,enemy],units:[],hud})
+    if(mode==='clear'||mode==='lock'){
+      assert.ok(enemy.compact?.beside)
+      assert.ok(enemy.bounds.left>=self.bounds.right&&enemy.bounds.right<portrait.left)
+      assert.ok(enemy.x-193.39<=48)
+    }else assert.ok(!enemy.compact?.beside,mode)
+  }
+})
+
 test('a stun above the player leaves the adjacent enemy HP and both taps clear',()=>{
   for(const dx of [-49,-50,-51,-52,-54,-55,-57]){
     const {self,enemy,draw}=fight(568)

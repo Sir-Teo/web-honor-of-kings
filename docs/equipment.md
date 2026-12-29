@@ -242,7 +242,7 @@ With **Last-hit, tower, camp and sharing hints** on, a finish or countdown can a
 
 **Furious Advance → Smite** counts down to Wukong’s first contact. Another unit can intercept him. Below 15% HP, his dash can finish a regular monster on its own. Bosses are exempt.
 
-**Whirl → Smite** follows Arthur’s shields as he moves. **Seal → Smite** checks the circle left by **Might of Excalibur**. A monster can enter either circle while chasing a hero. Each hit starts a separate 0.9-second wait for that monster in that circle. The seal can burn it up to five times.
+**Whirl → Smite** follows Arthur’s shields as he moves. **Seal → Smite** checks the 3.5-unit circle from the first hit of **Might of Excalibur**. The countdown can start while Arthur is still in the air. If he loses sight of the target, the circle stays at the last tracked position. A monster can enter either circle while chasing a hero. Each hit starts a separate 0.9-second wait for that monster in that circle. The seal can burn it up to five times.
 
 **Golden Cudgel → Smite** appears once Wukong releases the slam. A monster chasing a hero into the ring can still take the hit on the last pulse. Each monster takes damage only once.
 

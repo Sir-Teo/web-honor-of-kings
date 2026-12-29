@@ -4,7 +4,7 @@ const skillGesture=require('./skill-gesture.cjs')
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
 async function check(browser,width,height,id,edge=false,flash=false){
-  const crossing=edge==='cross'
+  const crossing=edge==='cross',thunder=flash==='thunder'
   const touch=width<1000,canvas=width<600,oak=id===174,sling=id===153,bomb=id===118
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
@@ -33,9 +33,17 @@ async function check(browser,width,height,id,edge=false,flash=false){
   const press=s=>touch?p.tap(s):p.click(s)
   await p.goto(url)
   await press('#solo')
-  await press('.roster button:has-text("'+(flash?'Arthur':'Wukong')+'")')
+  await press('.roster button:has-text("'+(thunder?'Devara':flash?'Arthur':'Wukong')+'")')
   await press('#practice')
   await press('.opponents [value="'+id+'"]')
+  if(thunder)await p.evaluate(async()=>{
+    const {Match}=await import('./game.js')
+    const tick=Match.prototype.tick
+    Match.prototype.tick=function(...args){
+      window.hero=this.player
+      return tick.apply(this,args)
+    }
+  })
   await press('.practicePicker .gold')
   await p.waitForSelector('#score time')
   await press('#training')
@@ -101,6 +109,19 @@ async function check(browser,width,height,id,edge=false,flash=false){
     await p.keyboard.up('s')
     await p.keyboard.up('d')
     assert.deepEqual(await step(4),[])
+  }else if(thunder){
+    const dash=await skillGesture(p,p.locator('.spell.s0'),touch)
+    await dash.down()
+    await dash.move(40,40)
+    await dash.up()
+    // The first step is still inside Soul Impact. The committed dash
+    // clears its width by the contact tick, so remove the warning now.
+    assert.deepEqual(await step(1),[])
+    const guard=await p.evaluate(()=>hero.lightningDash&&hero.shield)
+    assert.ok(guard>0)
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/soul-thunder-'+width+'.jpg'})
+    assert.deepEqual(await step(count+3),[])
+    assert.equal(await p.evaluate(()=>hero.shield),guard)
   }else if(flash==='carry'){
     assert.deepEqual(await step(count),[])
     const badge=p.locator('#buffs [data-effect=timeBomb]')
@@ -140,7 +161,7 @@ async function check(browser,width,height,id,edge=false,flash=false){
   }
   assert.deepEqual(errors,[])
   const renderer=await p.locator('canvas[data-layer=ground]').count()?'WebGL':'Canvas'
-  console.log(width,height,name,renderer,edge?'dodged':flash?'Flashed':touch?'blocked':'hit')
+  console.log(width,height,name,renderer,edge?'dodged':thunder?'dashed':flash?'Flashed':touch?'blocked':'hit')
   await p.close()
 }
 
@@ -148,7 +169,7 @@ async function check(browser,width,height,id,edge=false,flash=false){
   const browser=await launch()
   try{
     for(const scenario of [
-      [740,320,109,'cross'],[1280,720,153,'cross'],[390,844,118,'cross'],[844,390,174,'cross'],
+      [320,568,109,false,'thunder'],[740,320,109,'cross'],[1280,720,153,'cross'],[390,844,118,'cross'],[844,390,174,'cross'],
       [390,844,118,false,true],[320,568,118],[844,390,118,true],[390,844,118,false,'carry'],
       [390,844,153,false,true],[320,568,153],[844,390,153,true],[1280,720,153],
       [1280,720,109,true],[1024,680,174,true],[390,844,109],[844,390,174],[320,568,174],[1366,768,109]])await check(browser,...scenario)

@@ -1,5 +1,5 @@
 import {advanceTime,tickRate} from './match-clock.js'
-import {projectilePoint} from './kaizer.js'
+import {strikeDash,strikeDashPoint} from './strike-motion.js'
 import {moonslash} from './ying-timing.js'
 import {cloudFrames} from './ying.js'
 import {activeCloud,cloudHit,slowPath} from './cloud-aim.js'
@@ -21,6 +21,16 @@ for(const [cut,dt] of moonslash.hits.entries()){
 }
 const second=samples.findIndex(s=>s.cut===1)
 const launchValue=3,maximum=launchValue+moonslash.hits.length
+
+// Only used after the normal search returns no visible target.
+// A crossing can enter on the final active tick of either cut.
+export function moonEntry(g,e,origin){
+  const start=advanceTime(g.time,previewWait(g,0))
+  for(const {n} of samples){
+    const p=strikeDashPoint(g,e,advanceTime(start,n/tickRate))
+    if(p&&dist(origin,p)<=moonslash.hi)return p
+  }
+}
 
 // A pending dash can slow a crossing target before the first cut.
 // Only adjust the private stride samples, once per visible runner.
@@ -74,10 +84,10 @@ export function assistMoon(g,u,target,direct,{lead,group,origin=u,offset=0}){
   const paths=[],reach=strikeRange(moonslash)+maxStrideSpeed*scans.at(-1).n/tickRate
   const dash=activeCloud(u),cloud=dash&&cloudFrames(g.time,dash,u.stun)
   for(const e of group?g.heroes:[target]){
-    if(e.team===u.team||e.retired||dist(origin,e)>reach||!targetable(e,g.time)||e.returning||g.concealed(e,u.team)||
+    if(e.team===u.team||e.retired||!strikeDash(e)&&dist(origin,e)>reach||!targetable(e,g.time)||e.returning||g.concealed(e,u.team)||
       e.shroud>times[0]||e.invulnerable>times[0])continue
-    if(e.tempestDash||e.halberd){
-      paths.push({e,points:times.map(at=>projectilePoint(g,e,at))})
+    if(strikeDash(e)||e.halberd){
+      paths.push({e,points:times.map(at=>strikeDashPoint(g,e,at))})
       continue
     }
     const track=projectileStride(g,u,e)
@@ -88,7 +98,7 @@ export function assistMoon(g,u,target,direct,{lead,group,origin=u,offset=0}){
   const main=paths.find(p=>p.e===target)
   if(!main)return
   if(!paths.some(p=>p.points))return fallback()
-  const retain=!target.tempestDash&&!target.halberd&&coversStrike(moonslash,origin,direct,target)
+  const retain=!strikeDash(target)&&!target.halberd&&coversStrike(moonslash,origin,direct,target)
   // One primary point outweighs every possible secondary hit combined.
   const weight=1+(paths.length-1)*maximum
   function rank(v){

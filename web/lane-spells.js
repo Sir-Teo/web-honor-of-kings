@@ -1,4 +1,4 @@
-import {activeArthur,arthurFields} from './whirl-contacts.js'
+import {activeExcalibur,activeArthur,arthurFields} from './whirl-contacts.js'
 import {releasedCudgel,cudgelFields} from './pulse-fields.js'
 import {activeSweep,activeTremor,tremorFrames} from './tremor-farm.js'
 import {activeMagma,magmaFields} from './magma-farm.js'
@@ -60,7 +60,7 @@ const releasedDaji=(p,team)=>releasedShot(p,team)&&(!p.target||p.target.kind==='
 const attached=(m,team)=>m?.dagger?.owner?.team===team&&!m.dagger.owner.retired
 
 export function pendingLaneSpells(g,team,m){
-  return pendingStar(g,team)||g.pulseFields.some(f=>releasedCudgel(f,team))||g.queue.some(job=>activeArthur(job,team)||activeEcho(job,team)||activeTremor(job,team)||activeMagma(job,team)||activeDian(job,team)||activeWarrior(job,team))||g.heroes.some(a=>activeSweep(a,team)||activeHalberd(a,team)||activeHammer(a,team)||activeMech(a,team)||releasedFan(a,team)||channeling(a,team,g.time))||g.warnings.some(w=>releasedWind(w,team))||
+  return pendingStar(g,team)||g.pulseFields.some(f=>releasedCudgel(f,team))||g.queue.some(job=>activeArthur(job,team)||activeEcho(job,team)||activeTremor(job,team)||activeMagma(job,team)||activeDian(job,team)||activeWarrior(job,team))||g.heroes.some(a=>activeExcalibur(a,team)||activeSweep(a,team)||activeHalberd(a,team)||activeHammer(a,team)||activeMech(a,team)||releasedFan(a,team)||channeling(a,team,g.time))||g.warnings.some(w=>releasedWind(w,team))||
     g.fireballs.some(p=>releasedFire(p,team))||g.cinders.some(c=>activeVortex(c,team))||
     pendingThunder(g,team)||g.judgments.some(p=>releasedJudgment(p,team))||
     g.feathers.some(p=>releasedFeather(g,p,team))||g.strafes.some(p=>friendly(p,team))||
@@ -190,6 +190,9 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     }
     return true
   }
+  function arthurHit({u,power,point,order,seal,land},b,launch){
+    if(b.kind==='minion')hit(u,b,power,land?'excalibur':'pulse',{point,magic:seal,stun:launch,seq:order})
+  }
   function splash(rocket){
     while(splashes[0]?.at<=frame.time+1e-8&&splashes[0].rocket===rocket){
       const z=splashes.shift()
@@ -263,6 +266,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     }
     if(frame.daggers.length)advanceDaggers(frame,1/tickRate)
     gao?.advance(frame,hit,bodies,tick)
+    arthur?.land?.(frame,arthurHit)
     motion?.move()
     tremor?.sweep(frame,({u,point,power,launch,magic=false,advance},b)=>
       b.kind==='minion'&&hit(u,b,power,advance?'advance':magic?'blaze':'ram',
@@ -291,9 +295,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     stars?.queued(frame.time,bodies,({u,power,burn,order,wildfire,roll},b)=>{
       if(b.kind==='minion')hit(u,b,power,'pulse',{magic:!!burn,burst:burn,seq:order,basic:!!wildfire,wildfire,roll})
     })
-    arthur?.advance(frame,({u,power,point,order,seal},b,launch)=>{
-      if(b.kind==='minion')hit(u,b,power,'pulse',{point,magic:seal,stun:launch,seq:order})
-    })
+    arthur?.advance(frame,arthurHit)
     cudgel?.advance(frame,({u,f,order},b)=>{
       if(b.kind==='minion')hit(u,b,f.power,'pulse',{magic:false,stun:1,seq:order})
     })

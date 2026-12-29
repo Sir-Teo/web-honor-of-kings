@@ -813,7 +813,8 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     if(b.compact||b.rightLevel||!b.pairEnemy||b.pairRecall||b.statusEnemy||
       !b.u.hp||b.x<0||b.x>w||b.y<0||b.y>=h)continue
     const y=Math.round(b.y),scale=b.heroScale
-    const portrait=hud.find(p=>p.enemyPortrait&&p.top<y+16*scale&&p.bottom>y)
+    // A portrait below the fill can still block the taller level dial.
+    const portrait=hud.find(p=>p.enemyPortrait&&p.top<y+43*scale&&p.bottom>y)
     if(!portrait)continue
     // A portrait can also block the right-side dial while only the
     // left dial overlaps the player. Ignore grazes under a quarter dial.
@@ -826,9 +827,36 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
       const max=Math.floor(portrait.left)-1-Math.ceil(203*k)
       if(min>max)continue
       const start=Math.max(min,Math.min(max,Math.round(b.x-93*k)))
-      if(Math.abs(start+93*k-b.x)>Math.max(40,93*scale))continue
+      // Only the smallest dial can reach past the edge of a tall
+      // player status when every nearer row failed.
+      const tight=k===.25&&start>b.x&&front.y-(front.bounds.barTop??front.bounds.top)>=28
+      const limit=tight?48:40
+      if(Math.abs(start+93*k-b.x)>Math.max(limit,93*scale))continue
       if(placeBeside(b,start,y,k))break
     }
+  }
+
+  // The end of a health bar can cross the retreat button before the
+  // hero reaches the portrait below it. Keep the lock number and the
+  // whole tap area beside the signals even when a buff blocks the top.
+  const signals=hud.find(b=>b.signals)
+  if(signals)for(const b of heroes){
+    if(!b.plainEnemy||b.compact||b.rightLevel||b.underPortrait||!b.u.hp)continue
+    const y=Math.round(b.y),scale=b.heroScale
+    const left=Math.round(b.x-93*scale)
+    if(y>=signals.bottom||y+16*scale<=signals.top||
+      left>=signals.right||left+186*scale<=signals.left)continue
+    function fit(edge){
+      for(const k of [.32,.30,.28,.25]){
+        const start=Math.floor(edge)-1-Math.ceil(203*k)
+        const dx=b.x-(start+93*k)
+        if(dx<0||dx>Math.max(40,93*scale))continue
+        if(placeBeside(b,start,y,k)||placeBeside(b,start,y+4,k))return true
+      }
+    }
+    // A lunging hero can reach the bottom corner of the new row
+    // while the attack is queued. Keep the dial beside the body.
+    if(!fit(signals.left)&&b.body?.left<signals.left)fit(b.body.left)
   }
 
   // A single badge can disappear behind a second enemy's resources

@@ -56,7 +56,7 @@ function predict(g,plan,frames,v,points,motion){
   if(prior?.defeated)return
   if(prior){
     hits.push(prior.hit)
-    if(v.tempestDash&&prior.stopped)motion.stopped=prior.stopped
+    if(motion?.dash&&prior.stopped)motion.stopped=prior.stopped
   }
   let struck=plan.seen?.has(v)
   for(const {at,n,burn} of frames){

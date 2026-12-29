@@ -2,7 +2,7 @@ const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 async function check(browser,width,height,tagPrefix){
-  const gao=tagPrefix==='gao',moon=tagPrefix==='moon'
+  const gao=tagPrefix==='gao',moon=tagPrefix==='moon',staff=tagPrefix==='staff'
   const skill=gao?'.spell.s2':'.spell.s0'
   const page=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:'reduce'})
   const errors=[]
@@ -17,6 +17,7 @@ async function check(browser,width,height,tagPrefix){
           const pointer=pointToContact(hud,x,y,color,w,h,taken)
           if(target===window.foe)window.contactPointer={x,y,pointer}
         }`)
+      .replace('placeUnitBars(otherBars,occupied,w,h)', '$&;window.staffBar=sorted.find(b=>b.u===window.foe)?.bounds')
       .replace('const bars=[],otherBars=[]',`
         if(sweepAim?.contacts.get(window.foe)?.position)
           window.ringAt={point:screen(sweepAim.contacts.get(window.foe).position),rx:1.4*s,ry:1.4*s*aspect}
@@ -26,7 +27,7 @@ async function check(browser,width,height,tagPrefix){
   await page.route('**/game.js',async route=>{
     const response=await route.fetch()
     const body=(await response.text()).replace('matchTeams(pick,pool)',
-      '[[pick.id,117,169,166,184],[193,112,167,142,109]].map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
+      `[[pick.id,117,169,166,184],[${staff?167:193},112,${staff?193:167},142,109]].map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))`)
     await route.fulfill({response,body})
   })
   await page.route('**/battle.js',async route=>{
@@ -40,15 +41,15 @@ async function check(browser,width,height,tagPrefix){
         g.time=20
         g.wave=Infinity
         g.bot=g.defend=()=>{}
-        Object.assign(p,{x:46,y:50,level:4,ranks:[1,1,1],silence:${moon?20.2:20.1}})
+        Object.assign(p,{x:46,y:50,level:4,ranks:[1,1,1],silence:${staff?0:moon?20.2:20.1}})
         window.foe=Object.assign(g.heroes[5],{x:${gao?52:51},y:50,ranks:[1,1,1],revealed:50,hp:5000,max:5000})
-        if(!g.cast(foe,1,{x:0,y:1}))throw Error('Tempest did not start')
+        if(${!staff}&&!g.cast(foe,1,{x:0,y:1}))throw Error('Tempest did not start')
       }`)
     await route.fulfill({response,body})
   })
   await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
   await page.tap('#play')
-  await page.tap(`.roster button:has-text("${gao?'Gao':moon?'Ying':'Lian Po'}")`)
+  await page.tap(`.roster button:has-text("${gao?'Gao':moon||staff?'Ying':'Lian Po'}")`)
   await page.tap('.confirm button')
   await page.waitForFunction(()=>!!window.step)
   await page.waitForFunction(()=>{
@@ -57,6 +58,12 @@ async function check(browser,width,height,tagPrefix){
   })
   const session=await page.context().newCDPSession(page)
   const send=(type,...touchPoints)=>session.send('Input.dispatchTouchEvent',{type,touchPoints})
+  if(staff){
+    await sweep(page,send,width,true)
+    assert.deepEqual(errors,[])
+    await page.close()
+    return
+  }
   const box=await page.locator(skill).boundingBox()
   const press={x:box.x+box.width/2,y:box.y+box.height/2,id:1}
   async function sample(tag,n=0){
@@ -144,17 +151,26 @@ async function check(browser,width,height,tagPrefix){
 
 // Start the replacement skill on the same Ying page. A Sweep on
 // return is free and must keep its original landing through release.
-async function sweep(page,send,width){
-  await page.evaluate(()=>{
+async function sweep(page,send,width,staff=false){
+  await page.evaluate(staff=>{
     const p=game.player
     Object.assign(foe,{x:60,y:50,hp:5000,stun:0,launchedUntil:0})
     if(!game.cast(p,2,{x:-1,y:0}))throw Error('Starburn did not start')
     for(let j=0;j<33;j++)game.tick(1/30)
-    Object.assign(foe,{x:50,y:45,revealed:game.time+10})
-    foe.cd[1]=0
-    if(!game.cast(foe,1,{x:0,y:1}))throw Error('Tempest did not start')
+    // Aim both landings through the portrait on narrow screens.
+    // The staff stops 1.5 units short of its marked soldier.
+    Object.assign(foe,{x:staff?49:50,y:staff?44:45,revealed:game.time+10})
+    if(staff){
+      const minion=game.add(0,'minion',{x:49,y:49.5},5000,1,1)
+      foe.empowered=game.time+4
+      game.attack(foe,minion)
+      if(!foe.staffDash)throw Error('Staff did not start')
+    }else{
+      foe.cd[1]=0
+      if(!game.cast(foe,1,{x:0,y:1}))throw Error('Tempest did not start')
+    }
     step()
-  })
+  },staff)
   const button=page.locator('.spell.s2'),box=await button.boundingBox()
   const press={x:box.x+box.width/2,y:box.y+box.height/2,id:1}
   await send('touchStart',press)
@@ -175,15 +191,19 @@ async function sweep(page,send,width){
       return {face,cancel,marker:window.contactPointer,hint:guide.hint,queued:!!guide.plan.queued,x:guide.plan.origin.x,
         label:hit.label,remaining:hit.remaining,hp:foe.hp,position:hit.position}
     },n)
-    if(process.env.CAPTURE)await page.screenshot({path:'.work/sweep-tempest-'+tag+'-'+width+'.png'})
+    if(process.env.CAPTURE)await page.screenshot({path:'.work/sweep-'+(staff?'staff':'tempest')+'-'+tag+'-'+width+'.png'})
     const text=await button.getAttribute('aria-description')
     assert.ok(text.includes(result.hint)&&text.includes(result.label),text)
     const {face,cancel,marker}=result
     assert.ok(face.clickable)
     if(result.queued)assert.ok(cancel.clickable)
     if(width===320&&tag!=='live'){
+      if(staff)assert.ok(await page.evaluate(()=>{
+        const signals=document.querySelector('#directSignals').getBoundingClientRect()
+        return staffBar.right<=signals.left
+      }),'the staff user’s level and HP leave the team signals clear')
       const {x,y,pointer}=marker
-      assert.ok(Math.hypot(x-(face.left+face.right)/2,y-(face.top+face.bottom)/2)<(face.right-face.left)/2+5)
+      assert.ok(Math.hypot(x-(face.left+face.right)/2,y-(face.top+face.bottom)/2)<(face.right-face.left)/2+5,JSON.stringify({marker,face}))
       assert.ok(pointer,JSON.stringify(marker))
       for(const b of [face,cancel].filter(Boolean))
         assert.ok(pointer.right<=b.left||pointer.left>=b.right||pointer.bottom<=b.top||pointer.top>=b.bottom)
@@ -220,7 +240,9 @@ async function sweep(page,send,width){
 ;(async()=>{
   const browser=await launchChrome({canvas:true})
   try{
-    for(const tag of ['gao','ram','moon']){
+    const tags=['gao','ram','moon','staff']
+    for(const tag of process.argv[3]?[process.argv[3]]:tags){
+      assert.ok(tags.includes(tag))
       await check(browser,320,568,tag)
       await check(browser,844,390,tag)
     }

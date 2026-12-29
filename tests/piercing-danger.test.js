@@ -1327,24 +1327,106 @@ function crossingSweep(id,actor=193,blocker=false){
   Object.assign(k,{x:51,y:50,ranks:[1,1,1],nextShop:99})
   if(blocker){g.heroes.push(k);g.units.push(k)}
   const step=(n=1)=>{while(n-->0)g.tick(dt)}
-  const shots=()=>id===153?g.daggers:id===174?g.oakBolts:g.dajiShots
-  function fire(){
-    assert.ok(g.cast(a,id===153?1:0,east))
+  const shots=()=>id===153?g.daggers:id===174?g.oakBolts:id===118?g.timeShots:g.dajiShots
+  function fire(slot=id===153?1:0){
+    assert.ok(g.cast(a,slot,east))
     return shots()[0]
   }
   function check(at,power){
     assert.ok(shots().length)
-    while(g.time<3&&shots().length&&!u.taken){
+    const health=u.taken-u.shield
+    while(g.time<3&&shots().length&&u.taken-u.shield===health){
       assert.equal(piercingDanger(g,u)?.hits[0]?.at,at)
       const hit=incomingHits(g,u)?.find(hit=>hit.source===shots()[0])
       assert.equal(hit?.at,at)
       if(power!=null)assert.equal(hit.power,power)
       step()
     }
-    assert.equal(u.taken?g.time:undefined,at)
+    const damage=u.taken-u.shield-health
+    assert.equal(damage?g.time:undefined,at)
+    return damage
   }
   return {g,u,k,step,fire,check}
 }
+
+function dashAcross(g,actor,enter){
+  actor.y=enter?53.4:50
+  const dir=enter?north:{x:0,y:1}
+  if(actor.hero.id===537){
+    assert.ok(g.cast(actor,0,dir))
+    return
+  }
+  const target=g.add(1,'minion',{x:actor.x,y:actor.y+dir.y*4},5000,1,1)
+  if(actor.hero.id===167)actor.empowered=g.time+4
+  else actor.charge=g.time+4
+  g.attack(actor,target)
+  assert.ok(actor.chargeDash||actor.staffDash)
+  return target
+}
+
+test('released sweeps track Thunderblaze, charge and staff movement through the actual contact tick',()=>{
+  // The late staff and charge entries meet the back of Oak Bolt.
+  for(const [id,actor,slot,delay,tick] of [
+    [118,537,0,8,17],[118,166,2,8,20],[109,167,0,11,19],
+    [174,166,0,22,28],[174,167,0,22,29]
+  ]){
+    const {g,u,fire,step,check}=crossingSweep(id,actor)
+    fire(slot)
+    step(delay)
+    dashAcross(g,u,true)
+    const before=[u.x,u.y,u.taken,g.seed]
+    const risk=piercingDanger(g,u).hits[0]
+    const damage=incomingFire(g,u).damage
+    assert.equal(risk.at,tick/30)
+    assert.equal(flashPiercing(g,{x:u.x,y:u.y}).clear,true)
+    assert.equal(projectileImpact(g,u,risk.f.p,risk.f.kind,()=>({x:u.x,y:u.y})),undefined)
+    assert.deepEqual([u.x,u.y,u.taken,g.seed],before)
+    assert.ok(Math.abs(check(risk.at)-damage)<1e-6)
+  }
+})
+
+test('a charge leaving Time Lapse can still take the endpoint splash, unless its lock drops',()=>{
+  for(const lost of [false,true]){
+    const {g,u,fire,step,check}=crossingSweep(118,166)
+    fire(2)
+    step(8)
+    const target=dashAcross(g,u,false)
+    if(lost)target.hp=0
+    const risk=piercingDanger(g,u).hits[0]
+    assert.equal(!!risk.splash,!lost)
+    check((lost?20:33)/30)
+    assert.deepEqual([g.timeFields[0].x,g.timeFields[0].y],[risk.center.x,risk.center.y])
+  }
+})
+
+test('visible crossing allies change Time Bomb interception, Time Lapse opening and Oak Bolt attenuation',()=>{
+  for(const [id,actor,slot,delay] of [[118,166,0,8],[118,167,2,8],[174,537,0,22]])for(const enter of [true,false]){
+    const {g,u,k,fire,step,check}=crossingSweep(id,actor,true)
+    u.x=51
+    k.x=49
+    fire(slot)
+    step(delay)
+    dashAcross(g,k,enter)
+    const oak=g.oakBolts[0]
+    const concealed=g.concealed.bind(g)
+    g.concealed=(e,team)=>e===k||concealed(e,team)
+    if(oak)assert.equal(oakThreat(g,u,oak).power,oak.damage)
+    else assert.equal(piercingDanger(g,u).hits[0].at,(slot?20:17)/30)
+    g.concealed=concealed
+    const risk=piercingDanger(g,u)?.hits[0]
+    const damage=incomingFire(g,u).damage
+    if(oak)check(26/30,oak.damage*(enter ? .85 : 1))
+    else if(slot){
+      assert.equal(!!risk.splash,enter)
+      check((enter?15:20)/30)
+      assert.deepEqual([g.timeFields[0].x,g.timeFields[0].y],[risk.center.x,risk.center.y])
+    }else{
+      check(enter?undefined:17/30)
+      assert.ok((enter?k:u).bomb)
+    }
+    assert.ok(Math.abs(damage-u.taken)<1e-6)
+  }
+})
 
 test('Sling checks the prior dash position and Soul Impact checks the current one through expiry',()=>{
   // At x=54 the trailing wave can still catch a dash on tick 28, but not on tick 29.

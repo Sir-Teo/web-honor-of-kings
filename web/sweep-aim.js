@@ -1,4 +1,4 @@
-import {sweepTargetPoint} from './sweep-assist.js'
+import {sweepTargetPoint,sweepDash} from './sweep-assist.js'
 import {tickRate,impactCountdown} from './match-clock.js'
 import {maxStrideSpeed,projectileStride,strideSamples} from './stride.js'
 import {marchPreview} from './march-preview.js'
@@ -68,7 +68,7 @@ export function* sweepTargets(g,hidden,origin,reach,ticks,seen){
   const u=g.player
   const radius=reach+maxStrideSpeed*ticks/tickRate
   const targets=g.units.filter(v=>v.hp&&v.team!==u.team&&!v.retired&&!v.returning&&!seen?.has(v)&&
-    v.kind!=='base'&&v.kind!=='tower'&&!hidden.has(v)&&dist(v,origin)<=radius)
+    v.kind!=='base'&&v.kind!=='tower'&&!hidden.has(v)&&(dist(v,origin)<=radius||u.hero.id===538&&sweepDash(u,v)))
   const steps=Array.from({length:ticks},(_,j)=>({n:j+1}))
   const troops=targets.filter(v=>v.kind==='minion'&&v.lane!=null&&v.speed)
   const paths=new Map()
@@ -94,18 +94,19 @@ export function sweepGuide(g,hidden,{plan,frames,dash,origin,reach,hitAt,precedi
   const {player:u,input:i}=g,ticks=frames.at(-1).n
   const contacts=new Map(),trails=[],dodges=[],misses=[]
   for(const {v,points,track} of sweepTargets(g,hidden,origin,reach,ticks,dash.seen)){
+    const moving=sweepDash(u,v)
     let miss,dodge=false
     for(const frame of frames){
       if(!frame)continue
       const {area,n,at}=frame
-      const point=v.tempestDash||v.halberd?sweepTargetPoint(g,u,v,at,area):points?.[n]??v
+      const point=moving||v.halberd?sweepTargetPoint(g,u,v,at,area):points?.[n]??v
       if(!point){
         if(area&&coversStrike(area,area.origin,area.v,v.halberd.from??v))dodge=true
         continue
       }
       const hit=hitAt(u,v,frame,point,dash)
       if(!hit){
-        if((track||v.tempestDash)&&!miss&&coversStrike(area,area.origin,area.v,v))miss=point
+        if((track||moving)&&!miss&&coversStrike(area,area.origin,area.v,v))miss=point
         continue
       }
       const b=contact(g,v,frames,points,hit,point,preceding)
@@ -113,7 +114,7 @@ export function sweepGuide(g,hidden,{plan,frames,dash,origin,reach,hitAt,precedi
       break
     }
     const p=contacts.get(v)?.point
-    if(v.tempestDash){
+    if(moving){
       if(p&&dist(p,v)>1e-8){
         contacts.get(v).position=p
         trails.push({target:v,p,inside:true})

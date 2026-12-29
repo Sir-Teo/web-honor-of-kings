@@ -1,4 +1,4 @@
-import {preDashPoint,projectilePoint} from './kaizer.js'
+import {strikeDash,strikeDashPoint} from './strike-motion.js'
 import {halberdPosition,rimRecovery,arenaRadius,sweepContact,sweepHealing} from './lu-bu.js'
 import {coversStrike} from './strike-shapes.js'
 import {dist} from './kits.js'
@@ -6,17 +6,19 @@ import {impactTime,advanceTime,tickRate} from './match-clock.js'
 import {starPass,starburn} from './starburn.js'
 import {projectSpellSequence} from './team-aid.js'
 
-// Starburn runs before Tempest moves. The two cuts and Cloudchaser run
+// Starburn runs before the dash moves. The two cuts and Cloudchaser run
 // afterwards. A successful launch permanently cancels a committed dash.
 export function spearMotion(g,v){
-  if(!v.tempestDash&&!v.halberd)return
+  const dash=strikeDash(v)
+  if(!dash&&!v.halberd)return
   return {
+    dash,
     sample(at,area,origin,dir,early=false){
-      const p=this.stopped??(early?preDashPoint:projectilePoint)(g,v,at)
+      const p=this.stopped??strikeDashPoint(g,v,at,early)
       if(area){
         if(!p){
           if(coversStrike(area,origin,dir,v)||coversStrike(area,origin,dir,halberdPosition(v,at)))this.dodge=true
-        }else if(v.tempestDash&&!this.miss&&coversStrike(area,origin,dir,v)&&
+        }else if(dash&&!this.miss&&coversStrike(area,origin,dir,v)&&
           !coversStrike(area,origin,dir,p))this.miss=p
       }
       return p
@@ -67,13 +69,13 @@ export function starRecovery(g,v,star,hits){
 }
 
 // A queued Sweep can still have several ticks of Starburn's return
-// left. Its launch runs before Tempest and can change the tap bearing.
+// left. Its launch runs before a dash and can change the tap bearing.
 export function returnContact(g,v){
   const u=g.player,s=u.star
   if(!s?.returning||!s.hit||s.seen.has(v)||!v.hero)return
   const pass=starPass(s,true),end=s.start+starburn.back+starburn.active
   for(let at=impactTime(g.time,0);at<end-1e-8;at=advanceTime(at,1/tickRate)){
-    const point=preDashPoint(g,v,at)
+    const point=strikeDashPoint(g,v,at,true)
     if(!point||v.untargetableUntil>at||!coversStrike(pass,s.origin,s.dir,point))continue
     const hit={at,u,spell:true,stun:true,point,power:g.practice?.guard.has(v)?0:s.main,attackPoint:s.preview(s,at)}
     const [event]=projectSpellSequence(g,v,[hit]).events

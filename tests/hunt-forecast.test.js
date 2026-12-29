@@ -4455,7 +4455,7 @@ test('Golden Cudgel retains its detached center and spends one visit through a b
   }
 })
 
-function arthurCamp(seal,gap=3){
+function arthurCamp(seal,gap=3,airborne=false){
   const s=scene(),{g,u,v,step}=s
   step()
   const a=Object.assign(g.makeHero(heroes.find(h=>h.id===166),u.team,1),v.spawn,
@@ -4470,7 +4470,7 @@ function arthurCamp(seal,gap=3){
     a.x-=3
   }
   assert.ok(g.cast(a,seal?2:1,{x:1,y:0}))
-  if(seal)step(11)
+  if(seal&&!airborne)step(11)
   v.invulnerable=0
   const field=seal?g.pulseFields.find(f=>f.u===a):a.whirls[0]
   return {...s,a,field,hits:()=>huntContacts(g,u,v,g.time+2)}
@@ -4617,4 +4617,47 @@ test('Blade Tempest omits cancelled and opposing slashes without promising a bot
   assert.equal(cue().text,'Smite now')
   step(16)
   assert.equal(v.hp,100)
+})
+
+test('Excalibur predicts the first Seal before landing and hands off to its own repeat timer',()=>{
+  for(const [gap,wait,n] of [[3.5,0,11],[3.501,0,0],[3,.4,14]]){
+    const {g,a,v,step,cue,hits}=arthurCamp(true,gap,true)
+    v.invulnerable=g.time+wait
+    const leap=a.excalibur,state=()=>[a.x,v.x,v.hp,v.stun,g.seed,g.queue.length,leap.center.x]
+    const before=state(),hint=cue()
+    assert.equal(!!hint?.at,!!n&&!wait)
+    if(n){
+      if(!wait)assert.equal(hint.reason,'Seal → Smite')
+      assert.deepEqual(hits().map(h=>Math.round((h.at-g.time)*30)),[n,n+27])
+    }
+    assert.deepEqual(state(),before)
+    step((n||11)-1)
+    assert.equal(v.hp,1650)
+    const final=cue()
+    if(n)assert.equal(final.text,'Seal → Smite · 0.03s')
+    step()
+    assert.equal(v.hp,hint?.remaining??final.remaining??1650)
+    assert.equal(v.launchedUntil>g.time,!!n)
+    if(n){
+      assert.equal(cue().text,'Smite now')
+      assert.equal(g.pulseFields.find(f=>f.u===a).visits.get(v).count,1)
+    }
+  }
+})
+
+test('Excalibur follows sight and freezes the Seal after a lost lock, but cannot finish through a stun',()=>{
+  for(const reason of ['tracked','hidden','new life','stun']){
+    const {g,a,v,step,cue}=arthurCamp(true,3,true)
+    const e=a.excalibur.target
+    step(7)
+    e.x-=2
+    if(reason==='hidden'){e.revealed=0;e.hiddenUntil=g.time+1}
+    if(reason==='new life')e.life++
+    if(reason==='stun')a.stun=g.time+.2
+    const land=reason==='hidden'||reason==='new life',hint=cue()
+    assert.equal(!!hint.at,land,reason)
+    step(4)
+    assert.equal(v.hp<1650,land,reason)
+    if(land)assert.equal(v.hp,hint.remaining)
+  }
 })

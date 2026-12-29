@@ -970,7 +970,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     // of that column, as well as above and below it.
     if(w<=h&&box?.height)hudBounds.push({left:box.left-2,right:box.right+2,top:box.top-2,bottom:box.bottom+2})
     // Reuse measured HUD rectangles. No layout reads on each damage tick.
-    numberBounds=[...hudBounds,shopIcon,strip&&box,...numberElements.map(el=>el.getBoundingClientRect())]
+    numberBounds=[...hudBounds,shopIcon,strip&&box,...numberElements.map(el=>{
+      const rect=el.getBoundingClientRect()
+      if(el.id!=='directSignals'||!touch)return rect
+      const {left,right,top,bottom}=rect
+      return {left,right,top,bottom,signals:true}
+    })]
       .filter(b=>b&&b.right>b.left&&b.bottom>b.top)
     // Share the visible message bounds between health bars and floating
     // numbers. The transparent ends of the gradient can still be used.
@@ -1107,7 +1112,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     // Crowded frames test the same edges hundreds of times. Resolve
     // DOMRect getters once per layout change, outside the placement loop.
     barControls=barControls.map(b=>{
-      if(b===captionSlot||b.enemyPortrait)return b
+      if(b===captionSlot||b.enemyPortrait||b.signals)return b
       const box={left:b.left,right:b.right,top:b.top,bottom:b.bottom}
       if(b===noticeBox)noticeBox=box
       return box

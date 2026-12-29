@@ -211,6 +211,10 @@ When another hero covers an allied Ying’s health bar, the full bar can rise by
 
 When an enemy level dial covers the end of the player’s HP bar and a portrait blocks the opposite side, the dial and health strip can shrink together. The layout reserves space for the HP number before the first tap so the enemy stays under the finger when locked.
 
+If the portrait clips the level dial below the HP fill and your status blocks the row above, the smallest enemy bar can move up to 48 pixels to the right. It reserves room for the HP value before the first tap.
+
+If the end of an enemy’s HP bar covers a team signal, the bar can move beside the buttons. The layout leaves space for the enemy’s body during a lunge, even while you queue an attack.
+
 An enemy HP strip that crosses a round target portrait can use the smallest Battle_Atlas frame above the button. If the signal column blocks that row, the strip can shift left by up to 40 CSS pixels or half its original width, whichever is larger. The HP number fits over the level dial and strip. The check uses the full track so a health change alone cannot move the tap target. If a player’s status badge closes off the usual row, the dial, frame and HP number can fit together in the gap beside the portrait. The level dial and fill share the new tap target. If the group cannot clear controls, timers and nearby heroes, the strip keeps its usual anchor.
 
 If your bar or the watched hero’s bar hides at least half of an enemy’s red HP fill, the browser first checks whether the level badge can fit on the right. For a closer overlap, the enemy bar can rise up to 48 CSS pixels using the smallest Battle_Atlas layout. The level badge, resource strip and tap area move together. The layout reserves space for the HP number before the first tap and gives the locked hero priority when two bars need the same row. A one-pixel overlap or an obscured empty tail leaves the bar in place. Status badges, timers and controls keep their priority.

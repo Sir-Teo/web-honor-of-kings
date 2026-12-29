@@ -1,7 +1,7 @@
 import {brandPoint,projectilePoint,preDashPoint} from './kaizer.js'
 import {restedBonus} from './movement.js'
 import {combatRunner} from './ground-steering.js'
-import {pulseRoute} from './river-motion.js'
+import {blastMotion,pulseRoute} from './river-motion.js'
 import {physicalSpinFrames,spinRoute} from './spin-contacts.js'
 import {combatSpeed,defenseMotion} from './homing-arrival.js'
 import {inSight} from './vision.js'
@@ -30,10 +30,12 @@ const tracksMovement=kind=>kind==='oak'||kind==='sling'||kind==='soul'||stopsOnU
 
 // Sling resolves before any dash, Brand advances in hero order, and the
 // remaining sweeps see this tick's movement. Flash destinations stay fixed.
-function sweptPoint(g,p,kind,e,at){
-  if(kind==='sling')return preDashPoint(g,e,at)
-  if(kind==='brand')return brandPoint(g,p.u,e,at)
-  return projectilePoint(g,e,at)
+function sweepRoute(g,p,kind,e){
+  if(!e.halberd&&(kind==='bomb'||kind==='lapse'||kind==='oak'||kind==='soul'))return blastMotion(g,e)
+  if(!e.halberd&&!e.tempestDash)return
+  if(kind==='sling')return at=>preDashPoint(g,e,at)
+  if(kind==='brand')return at=>brandPoint(g,p.u,e,at)
+  return at=>projectilePoint(g,e,at)
 }
 
 // Sling stops on heroes even through immunity. Sun Bin’s shots, Brand and Earworm stop on any
@@ -46,8 +48,8 @@ function intercept(g,u,p,front,ticks,speed,unitStop,width,kind){
     if(e===u){earlier=false;continue}
     if(e.team===p.u.team||!e.hp||p.seen?.has(e))continue
     let along,px=p.x,py=p.y
-    const moving=e.halberd||e.tempestDash
     if(unitStop&&(e.kind==='tower'||e.kind==='base'||(kind==='brand'||e.buff)&&e.returning))continue
+    const moving=sweepRoute(g,p,kind,e)
     if(moving){
       if(g.concealed(e,u.team))continue
     }else if(unitStop){
@@ -63,7 +65,7 @@ function intercept(g,u,p,front,ticks,speed,unitStop,width,kind){
         // Accumulate the trailing edge even while airborne. unitContact
         // rejects a landing even a fraction behind the moving box.
         if(unitStop&&n>1){px+=step*speed*dx;py+=step*speed*dy}
-        point=sweptPoint(g,p,kind,e,advanceTime(g.time,n*step))
+        point=moving(advanceTime(g.time,n*step))
         if(!point)continue
         const x=point.x-p.x,y=point.y-p.y
         along=x*dx+y*dy
@@ -96,8 +98,7 @@ function flight(g,u,p,kind,dt,point){
   if(p.u.team===u.team||p.u.retired||p.drawing||p.flyAt>g.time||p.seen?.has(u)||p.struck?.has(u)||
     !inSight(g,p,u.team,u)||dt!=null&&!reacted(g,u,p,dt))return
   const v=oak||sling||feather?p.v:{x:p.dx,y:p.dy}
-  const motion=point===u&&(u.halberd||u.tempestDash)&&tracksMovement(kind)?
-    at=>sweptPoint(g,p,kind,u,at):null
+  const motion=point===u&&tracksMovement(kind)?sweepRoute(g,p,kind,u):null
   if((note||brand)&&p.target){
     const wait=brand?lockedBrand(g,u,p,point):lockedNote(g,u,p,point,p.target===u)
     if(wait==null)return
@@ -305,10 +306,9 @@ export function oakThreat(g,u,p,groundAt){
     if(!e.hp||e.team===p.u.team||e.kind==='tower'||e.kind==='base'||e.buff&&e.returning||p.seen.has(e))continue
     const x=e.x-p.x,y=e.y-p.y
     const d=x*f.v.x+y*f.v.y,side=y*f.v.x-x*f.v.y
-    const moving=e.halberd||e.tempestDash
-    if(!moving&&(Math.abs(side)>f.width+1e-8||d< -f.back-1e-8||d>f.end+1e-8))continue
+    const path=sweepRoute(g,p,'oak',e)
+    if(!path&&(Math.abs(side)>f.width+1e-8||d< -f.back-1e-8||d>f.end+1e-8))continue
     if(g.concealed(e,u.team))continue
-    const path=moving?t=>projectilePoint(g,e,t):null
     const when=contact(g,e,{...f,along:d,side},{walk:path})
     if(when<at)count++
     else if(when===at){

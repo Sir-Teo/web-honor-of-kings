@@ -34,6 +34,11 @@ function release(s,name){
     step()
     return 2
   }
+  if(name==='Excalibur'){
+    Object.assign(g.heroes[5],{x:m.x,y:m.y,revealed:5})
+    assert.ok(g.cast(a,2,east))
+    return 11
+  }
   if(name==='Seal'){
     const v=g.heroes.find(e=>e.team===m.team)
     Object.assign(v,{x:m.x,y:m.y,revealed:5})
@@ -51,7 +56,7 @@ function release(s,name){
   return name==='Charge'?7:4
 }
 
-for(const name of ['Whirl','Seal','Charge','Sword']){
+for(const name of ['Whirl','Seal','Excalibur','Charge','Sword']){
   test(name+' redirects the last-hit hint, bot and tap before the ally takes the first soldier',()=>{
     const s=scene(),{g,u,a,m,other,step,forecast}=s
     assert.equal(lastHitGuide(g).unit,m)
@@ -233,5 +238,26 @@ test('Whirl follows Charge or Excalibur into range and drops a Charge with a los
     step()
     assert.equal(m.hp,0)
     assert.equal(a.whirls[0].visits.get(m).count,1)
+  }
+})
+
+test('Excalibur uses the visible target’s dash at landing, including a same-tick tie with an arrow',()=>{
+  for(const late of [true,false])for(const enters of [true,false]){
+    const {g,a,u,m,step,forecast,other}=scene()
+    // At Arthur's landing tick the two-step dash is between its sweeps.
+    const e=Object.assign(g.makeHero(hero(193),1,1),{x:m.x-(enters?5:2),y:m.y,ranks:[1,1,1],revealed:5})
+    g.heroes.push(e);g.units.push(e)
+    if(!late)g.heroes.reverse()
+    a.x=e.x-2
+    assert.ok(g.cast(a,2,east))
+    assert.ok(g.cast(e,1,{x:enters?1:-1,y:0}))
+    const center={...a.excalibur.center}
+    assert.equal(forecast().hp<=0,enters)
+    assert.equal(g.auxiliaryTarget('minion'),enters?other:m)
+    assert.deepEqual(a.excalibur.center,center)
+    step(10)
+    assert.equal(m.hp,36)
+    step()
+    assert.equal(!m.hp,enters)
   }
 })

@@ -1,10 +1,11 @@
-import {chargePoint,excaliburLanding,swordProgress,tracksExcalibur,whirlDamage} from './arthur.js'
-import {launchWindow} from './arthur-timing.js'
+import {chargePoint,excaliburLanding,swordProgress,tracksExcalibur,sealBurn,whirlDamage} from './arthur.js'
+import {excaliburContact,launchWindow,seal as sealSpec} from './arthur-timing.js'
 import {steering,steeringPath} from './ground-steering.js'
-import {impactTime} from './match-clock.js'
+import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {targetable} from './targeting.js'
 import {dist} from './kits.js'
-import {shroudGuardEnd} from './wukong.js'
+import {brandPoint} from './kaizer.js'
+import {nimbusBefore,shroudGuardEnd} from './wukong.js'
 
 // A charge commits to its endpoint. Excalibur can still follow its
 // chosen hero, including a Flash, until it loses sight of that target.
@@ -32,34 +33,66 @@ export function whirlOrigin(g,u,at){
 export const activeArthur=({fn,u,life},team)=>fn.arthur&&u.hp&&!u.retired&&
   u.life===life&&life===fn.arthur.life&&u.team===team
 
+export const activeExcalibur=(u,team)=>u.excalibur&&u.team===team&&u.hp&&!u.retired&&
+  u.life===u.excalibur.sourceLife
+
+// Excalibur follows its chosen hero until landing or loss of lock.
+// Sample a visible dash in hero order and freeze the last seen center.
+function landing(g,u,end,paths){
+  const leap=u.excalibur,e=leap.target
+  const start=advanceTime(leap.start,excaliburContact)
+  const at=impactTime(g.time,start-g.time),next=impactTime(g.time,0)
+  if(u.stun>next)return
+  const tracking=tracksExcalibur(g,u,e,next)
+  function center(t){
+    if(!tracking)return leap.center
+    if(e.nimbus)return nimbusBefore(e,g.time,Math.round((t-g.time)*tickRate))
+    if(e.tempestDash)return brandPoint(g,u,e,t)
+    return e
+  }
+  const p=center(at)
+  paths.set(u,t=>excaliburLanding(leap.from,t>=at?p:center(t),swordProgress(t-leap.start)))
+  if(at>end)return
+  return {...sealSpec,x:p.x,y:p.y,start,next:0,kind:'seal',landing:true,
+    stride:Math.round(sealSpec.repeat/sealSpec.scan),power:sealBurn(leap.rank)}
+}
+
 // Both casts keep only their next scan queued. The seal stays at the
 // landing site while the shields follow Arthur through a committed dash.
 export function arthurFields(g,team,seconds,include){
   if(g.replay)return
   const scans=[],paths=new Map(),end=g.time+seconds+1e-8
-  for(const [order,job] of g.queue.entries()){
-    if(!activeArthur(job,team))continue
-    const {u}=job,f=job.fn.arthur,seal=f.kind==='seal'
-    const path=movement(g,u,u,u)||(steering(g,u)?steeringPath(g,u):null)
+  function schedule(u,f,order){
+    const seal=f.kind==='seal'
+    const path=(u.excalibur&&paths.get(u))||movement(g,u,u,u)||(steering(g,u)?steeringPath(g,u):null)
     if(path)paths.set(u,path)
     const visits=new Map(),fixed=seal?f:path?null:u
-    if(fixed&&!include(fixed,f.radius,u,fixed))continue
+    if(fixed&&!include(fixed,f.radius,u,fixed))return
     for(let i=f.next;i*f.scan<f.duration;i++){
       const age=i*f.scan,at=impactTime(g.time,f.start+age-g.time)
       if(at>end)break
       const point=path?path(at):u,center=fixed??point
       if(!fixed&&!include(center,f.radius,u,u))continue
-      scans.push({u,f,at,point,center,order,visits,i,seal,age,power:seal?f.power:whirlDamage(f.rank,u)})
+      const land=!!f.landing&&!i
+      scans.push({u,f,at,point,center,land,order:land?-1:order,visits,i,seal,age,power:seal?f.power:whirlDamage(f.rank,u)})
     }
   }
+  let pending
+  for(const u of g.heroes)if(activeExcalibur(u,team)){
+    const f=landing(g,u,end,paths)
+    if(f)(pending??=[]).push({u,f})
+  }
+  for(const [order,job] of g.queue.entries())if(activeArthur(job,team))schedule(job.u,job.fn.arthur,order)
+  if(pending)for(const {u,f} of pending)schedule(u,f,g.queue.length)
   if(!scans.length)return
-  return {paths,last:Math.max(...scans.map(s=>s.at)),advance(frame,hit){
+  function advance(frame,hit,landing=false){
     for(const scan of scans){
+      if(scan.land!==landing)continue
       const {u,f,at,center,visits,i,seal,age}=scan
       if(Math.abs(at-frame.time)>1e-8)continue
       for(const b of frame.enemies(u,f.radius,center)){
         if(b.invulnerable>at)continue
-        const last=visits.get(b)??f.visits.get(b.original)
+        const last=visits.get(b)??f.visits?.get(b.original)
         const count=last?.life===b.life?last.count:0
         if(count&&(count>=f.limit||i<last.next))continue
         // Shroud and physical immunity spend the repeat timer. Only
@@ -68,7 +101,9 @@ export function arthurFields(g,team,seconds,include){
         hit(scan,b,seal&&!count&&age<launchWindow ? .5 : 0)
       }
     }
-  }}
+  }
+  return {paths,last:Math.max(...scans.map(s=>s.at)),advance,
+    land:pending?(frame,hit)=>advance(frame,hit,true):undefined}
 }
 
 // The mark is a second, magic hit. It can pass through Winds, but

@@ -1,4 +1,4 @@
-import {activeArthur,arthurFields} from './whirl-contacts.js'
+import {activeExcalibur,activeArthur,arthurFields} from './whirl-contacts.js'
 import {releasedCudgel,cudgelFields} from './pulse-fields.js'
 import {activeSweep,activeTremor,tremorFrames} from './tremor-farm.js'
 import {activeMagma,magmaFields} from './magma-farm.js'
@@ -47,7 +47,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   const lightning=g.thunderWaves.length||g.shots.some(s=>s.thunder)||g.queue.some(j=>j.fn.echo)
   const hasQiao=g.heroes.some(a=>a.fan?.x!=null)||g.queue.some(j=>j.fn.breeze?.strike||j.fn.meteor)
   const hasTempest=!g.replay&&g.queue.some(j=>activeTempest(j,u.team))
-  const hasArthur=g.queue.some(j=>activeArthur(j,u.team))
+  const hasArthur=g.queue.some(j=>activeArthur(j,u.team))||g.heroes.some(a=>activeExcalibur(a,u.team))
   const hasCudgel=g.pulseFields.some(f=>releasedCudgel(f,u.team))
   const hasEcho=g.queue.some(j=>activeEcho(j,u.team))
   const hasTremor=g.heroes.some(a=>activeSweep(a,u.team))||g.queue.some(j=>activeTremor(j,u.team))
@@ -487,6 +487,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
     motion?.lift()
     stars?.advance(sim.time,bodies,starHit)
     if(sling?.daggers.length)advanceDaggers(sling,dt)
+    arthur?.land?.(sim,arthurHit)
     if(blade?.shots.length)blade.advance()
     motion?.move()
     tremor?.sweep(sim,tremorHit,units)

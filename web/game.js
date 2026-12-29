@@ -49,7 +49,7 @@ import {roaringOrigin,sweepRelease,dashRelease,tapAdvance,directionalDash,gaoOri
 import {tapThunder} from './thunder-assist.js'
 import {tapStrike} from './gao-assist.js'
 import {tapCloud} from './cloud-assist.js'
-import {tapMoon} from './moon-assist.js'
+import {tapMoon,moonEntry} from './moon-assist.js'
 import {recoverSwing,swingWalkTime,cancelBasicWindup,striking} from './attack-motion.js'
 import {beginCastMotion,recoverCast} from './cast-motion.js'
 import {controlLock,expirePursuit} from './control.js'
@@ -152,7 +152,8 @@ import {setupPortal,claimSide,sideSpawns,sideTick,portalTick,travelBreak,interru
 import {canPetrify,slingMark} from './contact-control.js'
 import {stunWindow,intimidatePenalty} from './area-control.js'
 import {groundSpell,tapArea,groundCast,blastOrigin,blastRelease,groundDelay,groundPoint} from './area-aim.js'
-import {strikeDash,tapSweep,strikeArea,strikeAim,strikeFacing,soulFrame,strikeRelease,thrustFrame,smashFrame,tapThrust,tapSmash,smashFlash} from './strike-aim.js'
+import {strikeDash} from './strike-motion.js'
+import {tapSweep,sweepEntry,strikeArea,strikeAim,strikeFacing,soulFrame,strikeRelease,thrustFrame,smashFrame,tapThrust,tapSmash,smashFlash} from './strike-aim.js'
 import {tapSling} from './sling-aim.js'
 import {tapPiercing,piercingSkill,piercingFlash} from './piercing-aim.js'
 import {reach,shape,indicatorSlot,targetedLeap} from './aim.js'
@@ -1773,6 +1774,11 @@ export class Match{
       const contact=e=>(strikeDash(e)||i&&(!project||project(e)))&&frame.predict(e)
       return this.preferredEnemy(reach,{heroesOnly:true,origin:frame.origin,project:contact})
     }
+    if(!target&&this.settings.leadAim&&id===538&&(!i||spec===sweepShape)){
+      const entry=i?sweepEntry:moonEntry
+      return this.preferredEnemy(radius,{heroesOnly:true,origin,
+        project:e=>strikeDash(e)&&!this.concealed(e,u.team)&&entry(this,e,origin??u)})
+    }
     if(!target&&this.settings.leadAim&&groundCast(id,i)){
       const delay=previewWait(this,i)+groundDelay(u.hero,spec)
       return this.preferredEnemy(radius,{heroesOnly:true,origin,project:e=>e.tempestDash&&groundPoint(this,e,delay)})
@@ -1917,7 +1923,7 @@ export class Match{
       // no-target Tremor inherits the heading only, at full reach.
       else if(id===105&&i===2)aim={x:u.face.x,y:u.face.y}
     }
-    const placement=releasePoint&&target?.tempestDash&&releasePoint(target)
+    const placement=releasePoint&&target&&(id===538?strikeDash(target):target.tempestDash)&&releasePoint(target)
     const directStrike=swing&&target&&!aim&&strikeFacing(u,dir(origin,swing.point(target)))
     if(soul?.predict&&target){
       const p=soul.predict(target)??target

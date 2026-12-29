@@ -10,8 +10,7 @@ import {flashLanding,flashTurn} from './common.js'
 import {previewWait} from './skill-buffer.js'
 import {farmHits} from './counter-contacts.js'
 import {projectSpellSequence} from './team-aid.js'
-import {riverMotion} from './river-motion.js'
-import {projectilePoint} from './kaizer-motion.js'
+import {strikeDash,strikeDashPoint} from './strike-motion.js'
 import {steerBefore,steeringInput,steering} from './ground-steering.js'
 import {blastPoint,walkPending,maxStrideSpeed} from './stride.js'
 import {nimbusBefore,recallTick} from './wukong.js'
@@ -51,8 +50,6 @@ function eligible(e,area,at){
   return !(e.immune>at)||area===slashArea||area===soulArea
 }
 
-export const strikeDash=e=>!!(e.tempestDash||e.lightningDash?.end||e.chargeDash?.to||e.staffDash?.to)
-
 // Keep contact rings on the projected feet, including a dash whose
 // shield absorbs the full impact. Only visible trails reach this stage.
 export function strikeCaption(view){
@@ -79,22 +76,10 @@ export function strikeCaption(view){
   return view
 }
 
-// Charge, Thunderblaze, staff strikes and Blade Tempest move before
-// both contact passes. Reuse the committed route without predicting
-// joystick input after landing, even when a bot aims at the player.
 // Nimbus moves later, so only its last completed step counts.
 // The walking lead preference does not affect these paths.
 export function strikePoint(g,e,at,u=g.player,lead=g.settings.leadAim){
-  if(strikeDash(e)&&!e.tempestDash){
-    const route=riverMotion(g,e)
-    if(!route)return e
-    return at+1e-8>=route.end?route.to:route.point(at)
-  }
-  return swingPoint(g,e,at,u,lead)
-}
-
-function swingPoint(g,e,at,u,lead){
-  if(e.halberd||e.tempestDash)return projectilePoint(g,e,at)
+  if(e.halberd||strikeDash(e))return strikeDashPoint(g,e,at)
   if(e.nimbus){
     const steps=Math.round((at-g.time)*tickRate)+(walkPending(g,e)?1:0)
     return steps>1?nimbusBefore(e,g.time,steps):e
@@ -381,11 +366,26 @@ export function smashFlash(g,u,target,direct){
   return coversStrike(clawArea,actual,dest.face,point)?lead:direct
 }
 
+// A returning pass can end the target's dash before the replacement
+// skill opens. Sample only the Sweep's active ticks, excluding late fire.
+export function sweepEntry(g,e,origin,at=impactTime(g.time,previewWait(g,2)+sweep.hit)){
+  const prior=returnContact(g,e)
+  if(prior?.defeated)return
+  if(prior?.stopped)return prior.stopped
+  const end=advanceTime(at,sweep.active)
+  for(;at<end-1e-8;at=advanceTime(at,1/tickRate)){
+    const p=strikeDashPoint(g,e,at)
+    if(p&&Math.hypot(p.x-origin.x,p.y-origin.y)<=sweep.radius+1e-8)return p
+  }
+}
+
 // Group assistance has to keep the priority hero in the sector at
 // contact. Lead can turn a miss into a hit against a crossing dash.
 export function tapSweep(g,origin,target,direct,locked){
   const at=impactTime(g.time,previewWait(g,2)+sweep.hit)
-  const predict=e=>returnContact(g,e)?.stopped||swingPoint(g,e,at,g.player,g.settings.leadAim),p=predict(target)
+  const predict=e=>g.settings.leadAim&&strikeDash(e)?sweepEntry(g,e,origin,at):
+    returnContact(g,e)?.stopped||strikePoint(g,e,at)
+  const p=predict(target)
   let v=direct
   if(g.settings.leadAim&&p&&!coversStrike(sweepArea,origin,v,p)){
     const x=p.x-origin.x,y=p.y-origin.y,d=Math.hypot(x,y)

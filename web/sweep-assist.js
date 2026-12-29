@@ -1,3 +1,4 @@
+import {strikeDash,strikeDashPoint} from './strike-motion.js'
 import {brandPoint,preDashPoint,projectilePoint} from './kaizer.js'
 import {tickRate} from './match-clock.js'
 import {clearLine} from './nav.js'
@@ -8,12 +9,14 @@ import {coversStrike} from './strike-shapes.js'
 import {projectileStride,strideSamples,maxStrideSpeed,walkPending} from './stride.js'
 import {sweepWindows,facing,margin} from './aim-windows.js'
 
+export const sweepDash=(u,v)=>u.hero.id===538?strikeDash(v):v.tempestDash
+
 // Strike moves before Tempest, except for its stationary tail. Both
 // Cloudchaser strips run after movement. Ram and Thunderblaze scan in
 // hero order. Use the same clock for a tap angle and a dragged guide.
 export function sweepTargetPoint(g,u,v,at,area){
   if(u.hero.id===153)return area.queued?projectilePoint(g,v,at):preDashPoint(g,v,at)
-  if(u.hero.id===538)return projectilePoint(g,v,at)
+  if(u.hero.id===538)return strikeDashPoint(g,v,at)
   return brandPoint(g,u,v,at)
 }
 
@@ -65,7 +68,7 @@ export function assistSweep(g,u,target,direct,{lead,group,origin,wait,steps,corn
   const paths=[]
   for(const e of group?g.heroes:[target]){
     if(!e.hp||e.retired||e.returning||e.team===u.team||g.concealed(e,u.team))continue
-    if(e.halberd||e.tempestDash&&lead){
+    if(e.halberd||sweepDash(u,e)&&lead){
       const points=samples.map((s,i)=>sweepTargetPoint(g,u,e,g.time+s.n/tickRate,steps[i]))
       if(points.some(p=>p&&dist(p,origin)<=reach+1e-8))paths.push({e,points,guard:guardUntil(e)})
       continue
@@ -82,7 +85,7 @@ export function assistSweep(g,u,target,direct,{lead,group,origin,wait,steps,corn
   // A fully blocked dash can lose the last trail sample. Never compare
   // two different scan timelines or steer away from an in-place cast.
   if(before.length!==steps.length)return
-  const retain=!target.halberd&&!target.tempestDash&&primary.points&&catches(before,primary)
+  const retain=!target.halberd&&!sweepDash(u,target)&&primary.points&&catches(before,primary)
   function score(frames){
     if(frames.length!==steps.length||!catches(frames,primary,primary.points)||retain&&!catches(frames,primary))return 0
     let count=1

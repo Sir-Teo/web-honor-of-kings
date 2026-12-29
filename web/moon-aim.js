@@ -100,7 +100,7 @@ function predict(g,motion,plan,frames,v,points,track){
     if(dash&&track&&!motion)slowPath(v,points,track,frame,dash)
     if(cut?.first){
       launch=true
-      if(v.tempestDash)motion.stopped=point
+      if(motion?.dash)motion.stopped=point
       airborne={point,until:at+moonslash.launch*controlDuration(v,at)}
     }
   }

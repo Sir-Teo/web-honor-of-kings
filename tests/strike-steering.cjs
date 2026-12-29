@@ -177,6 +177,11 @@ async function checkSmash(page,send,press,aim,capture){
     },n)
     assert.ok(result.aria.includes(result.hint),JSON.stringify(result))
     if(result.label)assert.ok(result.aria.includes(result.label),JSON.stringify(result))
+    if(tag!=='queued')assert.ok(await page.evaluate(()=>{
+      if(foe.hero.id!==537||innerWidth!==320)return true
+      const [other,self]=bars
+      return other.left>=self.right
+    }),'the enemy HP bar clears the silenced player while steering')
     await capture(tag)
     return result
   }

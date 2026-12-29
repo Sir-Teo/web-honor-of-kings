@@ -8,7 +8,8 @@ const star=process.env.STAR==='1'
 const cloud=process.env.CLOUD==='1'
 const moon=process.env.MOON==='1'
 const punch=process.env.PUNCH==='1'
-const whirlSeal=process.env.WHIRL_SEAL==='1'
+const excalibur=process.env.EXCALIBUR==='1'
+const whirlSeal=process.env.WHIRL_SEAL==='1'||excalibur
 const cudgel=process.env.CUDGEL==='1'
 const vault=process.env.VAULT==='1'
 const millennium=process.env.MILLENNIUM==='1'
@@ -508,29 +509,30 @@ async function check(browser,width,height,canvas){
     }
     if(whirlSeal){
       const seal=width===740
-      await page.evaluate(seal=>{
+      await page.evaluate(({seal,excalibur})=>{
         Object.assign(v,v.spawn,{aggro:null,hp:seal?1650:1750,moving:false})
         u.x=v.x+3
-        const a=Object.assign(g.heroes[1],v.spawn,{x:v.x-(seal?4.1:3.7),ranks:[1,1,1]})
+        const a=Object.assign(g.heroes[1],v.spawn,{x:v.x-(excalibur?3.5:seal?4.1:3.7),ranks:[1,1,1]})
         if(seal){
           Object.assign(g.heroes[5],{x:a.x,y:a.y,revealed:g.time+5})
           a.x-=3
         }
         if(!g.cast(a,seal?2:1,{x:1,y:0}))throw Error('Arthur field')
-        if(seal)step(11)
-        v.aggro=a
-      },seal)
+        if(seal&&!excalibur)step(11)
+        if(!excalibur)v.aggro=a
+      },{seal,excalibur})
       const name=seal?'Seal':'Whirl'
       // Excalibur also draws the enemy hero’s recent damage strip.
       // Count the golem’s cyan forecast independently in this scene.
       await down()
-      await cue(name+' → Smite · '+(seal?'0.20s':'0.10s'),seal?null:true)
+      await cue(name+' → Smite · '+(excalibur?'0.4s':seal?'0.20s':'0.10s'),seal?null:true)
       assert.equal(await page.evaluate(()=>incoming.length),1)
-      await page.evaluate(n=>step(n),seal?5:2)
+      await page.evaluate(n=>step(n),excalibur?10:seal?5:2)
       await cue(name+' → Smite · 0.03s',seal?null:true)
       assert.equal(await page.evaluate(()=>incoming.length),1)
-      assert.ok(await page.evaluate(seal=>v.hp===(seal?1650:1750)&&v.x<v.spawn.x-.2,seal))
-      if(process.env.CAPTURE)await page.screenshot({path:'.work/arthur-smite-'+width+'.png'})
+      if(excalibur)assert.ok(await page.evaluate(()=>g.heroes[1].excalibur&&v.hp===1650&&!g.pulseFields.length))
+      else assert.ok(await page.evaluate(seal=>v.hp===(seal?1650:1750)&&v.x<v.spawn.x-.2,seal))
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/'+(excalibur?'excalibur':'arthur')+'-smite-'+width+'.png'})
       if(seal&&canvas){
         assert.ok((await positions()).target,'the raised sword stays on the Azure Golem')
         assert.ok(await page.evaluate(()=>{
@@ -545,7 +547,7 @@ async function check(browser,width,height,canvas){
       await up()
       await page.waitForFunction(()=>!v.hp&&!labels.length&&u.commonReady>g.time)
       assert.deepEqual(errors,[])
-      console.log(width,height,canvas?'Canvas':'WebGL',name,'and Smite secured')
+      console.log(width,height,canvas?'Canvas':'WebGL',excalibur?'Excalibur':name,'and Smite secured')
       return
     }
     if(burstRam){
@@ -1481,6 +1483,10 @@ async function check(browser,width,height,canvas){
 ;(async()=>{
   const browser=await launch()
   try{
+    if(excalibur){
+      await check(browser,740,320,process.env.WEBGL!=='1')
+      return
+    }
     if(tempest||wildfire||roar||star||cloud||moon||strike||split||swing||punch||warrior||mech||hammer||halberd||dian||cleave||magma||tremor||burstRam||blaze||millennium||vault||cudgel||whirlSeal){
       for(const [w,h] of [[320,568],[740,320]])await check(browser,w,h,process.env.WEBGL!=='1')
       return

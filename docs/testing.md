@@ -165,6 +165,7 @@ For an existing Chromium installation, set `CHROME_EXECUTABLE_PATH` to the brows
 | Last hits during Arthur’s Whirling Strike, seal burns, sword sweeps and charged attacks | `node --test tests/arthur-farm.test.js`, `ARTHUR=1 node tests/piercing-farm.cjs`, `ARTHUR=1 WEBGL=1 node tests/piercing-farm.cjs` |
 | Last hits through Furious Advance, Golden Cudgel and staff swings, execution timing and gold | `node --test tests/wukong-farm.test.js`, `WUKONG=1 node tests/piercing-farm.cjs`, `WUKONG=1 WEBGL=1 node tests/piercing-farm.cjs` |
 | Last hits through Vortex Brand bounces and Blade Tempest cuts, isolation, manual targeting and payouts | `node --test tests/kaizer-farm.test.js`, `KAIZER=1 node tests/piercing-farm.cjs`, `KAIZER=1 WEBGL=1 node tests/piercing-farm.cjs` |
+| Excalibur in flight, loss of lock, landing hit, launch, Smite timing and lane payouts | `node --test tests/arthur-farm.test.js tests/hunt-forecast.test.js`, `EXCALIBUR=1 node tests/piercing-farm.cjs`, `EXCALIBUR=1 node tests/hunt-forecast.cjs` |
 | Whirling Strike and Excalibur seal against moving soldiers and monsters, late entry, repeat hits, loading icons and Airborne bar spacing | `WHIRL_SEAL=1 node tests/piercing-farm.cjs`, `WHIRL_SEAL=1 node tests/hunt-forecast.cjs`, `node --test tests/arthur-farm.test.js tests/hunt-forecast.test.js` |
 | Golden Cudgel against moving soldiers and monsters, late hits and Smite | `CUDGEL=1 node tests/piercing-farm.cjs`, `CUDGEL=1 node tests/hunt-forecast.cjs` |
 | Furious Advance through moving blockers, execute threshold, boss exception, Last Hit and Smite | `VAULT=1 node tests/piercing-farm.cjs`, `VAULT=1 node tests/hunt-forecast.cjs`, `node --test tests/wukong-farm.test.js tests/hunt-forecast.test.js` |
@@ -334,7 +335,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Queued Tremor Smash, terrain, steering, Flash, hit predictions and launch | `TREMOR_SWEEP=1 node --test tests/tremor-aim.test.js`, `node tests/tremor-aim.cjs`, `WEBGL=1 node tests/tremor-aim.cjs` |
 | Enemy Tremor Smash warnings, early retreat through slows and Flash steering risk | `TREMOR_SWEEP=1 node --test tests/tremor-danger.test.js`, `node tests/tremor-danger.cjs`, `WEBGL=1 node tests/tremor-danger.cjs` |
 | Burst Ram, Thunderblaze, Cloudchaser, Strike, Cleave, Leap of Fury and Outburst warnings, walking exits, Flash, Shroud and Sling detonation timing | `node --test tests/dash-danger.test.js tests/dian-danger.test.js tests/gao-danger.test.js`, `node tests/flash-danger.cjs`, `node tests/dash-danger.cjs`, `WEBGL=1 node tests/dash-danger.cjs` |
-| Time Bomb, Sling, Soul Impact and Oak Bolt warnings, unit interception, crossing shots, Shroud, Flash and walking exits | `node --test tests/piercing-danger.test.js`, `node tests/piercing-danger.cjs` |
+| Time Bomb, Sling, Soul Impact and Oak Bolt warnings, unit interception, crossing shots, Shroud, Flash, Thunderblaze and walking exits | `node --test tests/piercing-danger.test.js`, `node tests/piercing-danger.cjs` |
 | Blossoming Fan against moving heroes and soldiers, return timing and Smart Flash | `node --test tests/fan-lead.test.js` and `node tests/fan-lead.cjs` |
 | Blossoming Fan, walking guides, bot steering, Flash, split hits and dodges | `node --test tests/fan-danger.test.js`, `node tests/fan-danger.cjs` |
 | Scorching Barrage, split hits, moving blockers, shields, group targeting and sidesteps | `node --test tests/barrage-danger.test.js`, `node tests/barrage-danger.cjs`, `node tests/cinder-danger.cjs` |
@@ -398,7 +399,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Sun Bin’s countdown on heroes and camps, Time Flux and Time Lapse | `node tests/sun-clock.cjs`, `node tests/sun-bin.cjs` |
 | Wukong’s seven-second staff preview and combat glow | `node tests/staff-preview.cjs`, `node tests/staff-power.cjs` |
 | Ying’s Spin and Sweep transitions and landing aim | `node tests/ying-aim.cjs` |
-| Moonslash, Starburn, Spin and Sweep against Blade Tempest and Lu Bu’s leap, queued taps, interrupted dashes, healing and covered impact markers | `node --test tests/ying-contacts.test.js tests/roaring-aim.test.js`, `node tests/ram-tempest.cjs` |
+| Moonslash, Cloudchaser, Starburn, Spin and Sweep against Blade Tempest, Thunderblaze, Charge, a staff lunge and Lu Bu’s leap, queued taps, interrupted dashes, healing and covered impact markers | `node --test tests/ying-dashes.test.js tests/ying-contacts.test.js tests/roaring-aim.test.js`, `node tests/ram-tempest.cjs` |
 | Starburn landing, four stabs, return timing, Spin interruption and Cloudchaser combos | `node --test tests/star-aim.test.js`, `node tests/star-aim.cjs`, `WEBGL=1 node tests/star-aim.cjs` |
 | Moonslash tap lead, bot casts against launch resistance, team vision, group targeting, locked heroes, sudden stops and manual override | `node --test tests/moon-assist.test.js`, `node tests/moon-assist.cjs`, `WEBGL=1 node tests/moon-assist.cjs` |
 | Moonslash timing, launches, moving targets, shield spending and the queued Cloudchaser combo | `node --test tests/moon-aim.test.js`, `node tests/moon-aim.cjs`, `WEBGL=1 node tests/moon-aim.cjs` |

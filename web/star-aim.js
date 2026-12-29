@@ -80,7 +80,7 @@ function predict(g,motion,v,points,track,segments,star,dash,cloud){
       if(!event||event.blocked==='Recall')break
       if(stun&&!event.blocked&&!event.controlImmune&&!event.cleansed&&!(v.indomitable>f.at)&&event.hp>0){
         hit.launch=true
-        if(v.tempestDash)motion.stopped=point
+        if(motion?.dash)motion.stopped=point
         until=advanceTime(f.at,starLaunch*controlDuration(v,f.at))
         if(track)followStride(points,track,f.n,f.at,pace,until)
       }
