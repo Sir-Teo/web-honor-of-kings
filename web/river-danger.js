@@ -1,11 +1,10 @@
 import {dangerGap,dangerSources,riverBeat,riverMoves} from './river-attacks.js'
 import {combatSpeed,homingMotion} from './homing-arrival.js'
-import {halberdPoint,leapDuration} from './lu-bu.js'
-import {steeringPath} from './ground-steering.js'
+import {riverMotion,aimedRiverMotion,riverPath} from './river-motion.js'
 import {ridePath} from './wukong.js'
 import {protectedFromGust} from './falcon.js'
 import {phaseOf} from './river-clock.js'
-import {advanceTime,impactTime,tickRate} from './match-clock.js'
+import {advanceTime,impactCountdown,impactTime,tickRate} from './match-clock.js'
 import {inSight} from './vision.js'
 import {clearLine} from './nav.js'
 import {distanceOut} from './ground-route.js'
@@ -78,29 +77,19 @@ function exitRoute(g,u,b,z,times){
   return exit
 }
 
-// Lu Bu can be hit during windup and on the landing tick. A held
-// direction resumes after recovery, while a flick is spent in flight.
-function leapRoute(g,u,fightAt,walkFirst){
-  const {move,attack}=g.input
-  if(attack||!move.x&&!move.y)return at=>halberdPoint(u,at)
-  const {start,to}=u.halberd
-  const walkFrom=advanceTime(start,leapDuration)
-  const walk=steeringPath(g,{...u,...to,halberd:null,walkFrom},fightAt)
-  return at=>at<=walkFrom?halberdPoint(u,at):walk(walkFirst?advanceTime(at,dt):at)
-}
-
 // A hero still outside the attack can step into it on the contact tick.
 // Scan each remaining beat separately so entry after a pulse skips it.
-function routeEntry(g,u,b,z,times){
+function routeEntry(g,u,b,z,times,motion){
   const walkFirst=g.units.indexOf(u)<g.units.indexOf(b)
-  // Tempest always advances before boss contact. Only the walk after
+  // Scripted movement advances before boss contact. Only the walk after
   // landing depends on the relative order of the hero and monster.
-  const path=fightAt=>u.halberd?leapRoute(g,u,fightAt,walkFirst):homingMotion(g,u,fightAt,walkFirst)
-  const ride=u.nimbus&&ridePath(g,u)
+  const path=fightAt=>motion?riverPath(g,motion,fightAt,walkFirst):homingMotion(g,u,fightAt,walkFirst)
+  const ride=!motion&&u.nimbus&&ridePath(g,u)
   let walk=!ride&&path()
   if(!ride&&!walk)return
   let entry
   for(const at of times){
+    if(z.kind==='gust'&&motion?.guardUntil>at)continue
     const sample=walkFirst?advanceTime(at,dt):at
     const point=ride?ride.before(sample):walk(at)
     if(!point||dangerGap(point,z)>1e-8)continue
@@ -116,21 +105,22 @@ function routeEntry(g,u,b,z,times){
   return entry
 }
 
-export function riverWarning(g,landing){
+function scan(g,landing,aim){
   const u=g.player
   if(g.replay||g.winner!=null||!u.hp||g.settings.shotWarnings===false)return
-  let warning,entry
+  let warning,entry,motion=aim
   for(const b of dangerSources(g)){
     const z=b.impact
     if(!b.hp||!z||z.hit||!inSight(g,z,u.team,u))continue
     const inside=dangerGap(u,z)<=1e-8
     const enters=landing&&dangerGap(landing,z)<=1e-8
     if(landing&&!inside&&!enters)continue
-    const times=contacts(g,u,b,z,landing||u.nimbus?0:u.recall)
+    const times=contacts(g,u,b,z,landing||aim||u.nimbus?0:u.recall)
     if(!times.length)continue
     const name=z.kind==='slam'?(b===g.storm?'Dragon slam':'Pit slam'):riverMoves[z.kind]
-    if(!landing&&(!inside||u.tempestDash||u.nimbus||u.halberd)){
-      const route=routeEntry(g,u,b,z,times)
+    if(!landing)motion??=riverMotion(g)
+    if(!landing&&(!inside||motion||u.tempestDash||u.nimbus)){
+      const route=routeEntry(g,u,b,z,times,motion)
       if(route&&(!warning||warning.at>route.at))warning={zone:z,name,inside,entering:!inside,...route}
       continue
     }
@@ -147,4 +137,24 @@ export function riverWarning(g,landing){
     return {...(warning||entry),flash:entry?'Inside':'Clear',flashName:(entry||warning).name}
   }
   return warning
+}
+
+export function riverWarning(g,landing){
+  return scan(g,landing)
+}
+
+// Keep the real warning on the hero. A separate badge on the proposed
+// route answers what happens if the player releases the skill now.
+export function riverAim(g,current,guide){
+  if(!g.input.preview||g.botPlayer||g.replay||!g.player.hp||g.winner!=null||
+    g.settings.shotWarnings===false||!dangerSources(g).some(b=>b.hp&&b.impact&&!b.impact.hit))return
+  const aim=aimedRiverMotion(g,guide)
+  if(!aim)return
+  const hit=scan(g,null,aim)
+  if(hit){
+    const name=hit.name+(hit.count>1?' ×'+hit.count:'')
+    return {point:hit.route,labels:['On cast · '+name+' · '+impactCountdown(hit.at,g.time)],state:'danger'}
+  }
+  if(current?.inside||current?.entering)
+    return {point:aim.to,labels:['Clears '+current.name],state:'clear'}
 }

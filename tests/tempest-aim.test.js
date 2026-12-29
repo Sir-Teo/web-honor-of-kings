@@ -68,7 +68,7 @@ test('forms and attack power are fixed on release, even across a queued transfor
     }else u.armorUntil=mode==='expired'?.3:.31
     const armored=mode!=='expired'
     assert.equal(plan().armored,armored)
-    assert.equal(plan().hint,armored?'Launch in 0.9s':'No visible hit')
+    assert.equal(plan().hint,armored?'Launch in 0.9s':'No slash target')
     verify(s,armored?[27]:[])
   }
 })
@@ -178,7 +178,7 @@ test('hidden bodies cannot affect damage or leak through the description and una
   hidden.add(add(47,50))
   assert.equal(plan().description,p.description)
   hidden.add(a)
-  assert.equal(plan().hint,'No visible hit')
+  assert.equal(plan().hint,'No slash target')
   assert.equal(plan().contacts.size,0)
   for(const flag of ['cancel','castError']){
     g.input[flag]=true

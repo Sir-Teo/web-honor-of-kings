@@ -1,4 +1,4 @@
-import {swingThreat} from './melee-threats.js'
+import {punchThreat,swingThreat} from './melee-threats.js'
 import {steerBefore} from './ground-danger.js'
 import {impactTime,tickRate} from './match-clock.js'
 import {marchPreview} from './march-preview.js'
@@ -10,10 +10,9 @@ import {flightSpeed} from './shadow.js'
 // Kaizer's isolation bonus and the order of critical strikes. Contact
 // precedes walking on its own tick. In playerActions or a bot decision
 // this tick's walk is still pending.
-function contactScene(g,s,at,lead,origin){
+function contactScene(g,u,at,lead,origin){
   const end=Math.round((at-g.time)*tickRate)
   const seconds=(end-lead)/tickRate
-  const {u}=s
   if(seconds<=0)return {scene:g}
   const subjects=g.units.filter(v=>v.kind==='minion'&&v.team!==u.team&&v.hp&&v.lane!=null&&
     (v.speed||v.flight||v.squad)&&dist(v,origin)<=laneRadius+seconds*(v.flight?flightSpeed:vanguardSpeed)&&!g.concealed(v,u.team))
@@ -27,20 +26,35 @@ function contactScene(g,s,at,lead,origin){
   return {scene,project}
 }
 
-export function laneSwing(g,m,s,add,previews){
-  const {u,v}=s
-  if(s.done||m.teleportGuards||g.practice?.guard.has(m)||!u.hp||u.stun>g.time||
-     v!==m&&s.arcYaw==null&&!s.hammer||g.concealed(v,u.team)||g.concealed(m,u.team))return
+function contactFrame(g,m,u,s,due,previews){
+  const at=impactTime(g.time,due-g.time)
   const lead=g.laneCount>=0?0:1
-  const at=impactTime(g.time,s.meleeAt-g.time)
   const origin=u.tempestDash?.to??u.chargeDash?.to??u.staffDash?.to??u
   if(dist(m,origin)>laneRadius+(at-g.time)*flightSpeed)return
   let frame=previews?.get(s)
   if(!frame){
-    frame=contactScene(g,s,at,lead,origin)
+    frame=contactScene(g,u,at,lead,origin)
     if(u===g.player&&u.hero.id===538)frame.walk=steerBefore(g,u,at)
     previews?.set(s,frame)
   }
+  return frame
+}
+
+export function lanePunch(g,m,u,add,previews){
+  const a=u.thunderWindup
+  if(!a?.melee||!a.v)return
+  const frame=contactFrame(g,m,u,a,a.at,previews)
+  if(!frame)return
+  const {scene,project}=frame
+  punchThreat(scene,u,m,add,project?.(m)??m,u.team,project?.(a.v))
+}
+
+export function laneSwing(g,m,s,add,previews){
+  const {u,v}=s
+  if(s.done||m.teleportGuards||g.practice?.guard.has(m)||!u.hp||u.stun>g.time||
+     v!==m&&s.arcYaw==null&&!s.hammer||g.concealed(v,u.team)||g.concealed(m,u.team))return
+  const frame=contactFrame(g,m,u,s,s.meleeAt,previews)
+  if(!frame)return
   const {scene,project,walk}=frame
   swingThreat(scene,m,s,add,project?.(m)??m,u.team,{lock:project?.(v),walk})
 }

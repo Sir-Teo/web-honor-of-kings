@@ -53,7 +53,7 @@ function readout(g,contacts){
   const heroes=[...contacts.values()].filter(b=>b.target.hero)
   const primary=contacts.get(g.input.castTarget)
   const focus=primary??heroes.find(b=>b.count)??contacts.values().next().value
-  if(!focus)return {hint:'No visible hit',description:'No visible hit'}
+  if(!focus)return {hint:'No slash target',description:'No slash target'}
   const others=heroes.filter(b=>b!==focus&&b.count).length
   const extra=others?' · +'+others+(others===1?' hero':' heroes'):''
   const {launch,first,count}=focus

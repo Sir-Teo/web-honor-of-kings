@@ -1,5 +1,6 @@
 import {projectHalberd} from './lu-bu.js'
-import {defenseMotion} from './homing-arrival.js'
+import {projectilePoint} from './kaizer.js'
+import {homingMotion} from './homing-arrival.js'
 import {dist} from './kits.js'
 import {inSight} from './vision.js'
 import {fieldDiagonal,inField} from './nav.js'
@@ -42,10 +43,22 @@ function advanceReturn(h,at){
 
 // Interception and splash use the same pose. Sample before the sweep
 // so the hero cannot dodge with the walk on the impact tick.
-function placeWalker(walker,walk,at){
-  const point=walk(at)
-  walker.x=point.x
-  walker.y=point.y
+function place(hero,point){
+  hero.x=point.x
+  hero.y=point.y
+}
+
+// An ally's committed dash can intercept the shot or uncover a teammate.
+// Keep a supplied route or Flash landing fixed to its own forecast.
+function shotMotion(g,heroes,walker,walk,landing){
+  const moving=heroes.filter(h=>h.unit!==landing&&(h.unit.halberd||h!==walker&&h.unit.tempestDash))
+  return at=>{
+    if(walker)place(walker,walk(at))
+    for(const h of moving){
+      if(h.unit.halberd)projectHalberd(h,h.unit,at)
+      else place(h,projectilePoint(g,h.unit,at))
+    }
+  }
 }
 
 function timedContact(g,p,rocket,shape,subject,walk){
@@ -54,15 +67,12 @@ function timedContact(g,p,rocket,shape,subject,walk){
     frame.heroes.push({unit:h,x:h.x,y:h.y,hp:h.hp,team:h.team,invulnerable:h.invulnerable,recall:recallTick(h,g.time)})
   }
   const walker=walk&&frame.heroes.find(h=>h.unit===subject)
-  const jumping=frame.heroes.filter(h=>h.unit.halberd)
+  const move=shotMotion(g,frame.heroes,walker,walk)
   const path=flight(p,rocket)
   for(let n=1;!path.done&&path.travel<fieldDiagonal;n++){
     const at=frame.time=advanceTime(g.time,n/tickRate)
-    if(walker){
-      if(n>horizon*tickRate)return
-      placeWalker(walker,walk,at)
-    }
-    for(const h of jumping)projectHalberd(h,h.unit,at)
+    if(walker&&n>horizon*tickRate)return
+    move(at)
     const hit=fly(frame,path)
     if(hit){
       const {first,distance}=hit
@@ -79,12 +89,12 @@ function timedContact(g,p,rocket,shape,subject,walk){
 }
 
 // Defenders know their teammates' positions even when the shooter is
-// in fog. Only project movement for the subject of a local forecast.
+// in fog. Only project steering for the subject of a local forecast.
 // Bot dodges and portal checks never receive player steering.
 export function shotContact(g,p,rocket,subject,route){
-  const walk=subject&&(route??defenseMotion(g,subject))
+  const walk=subject&&(route??homingMotion(g,subject))
   const shape=rocket?rocketBox:sunBox
-  if(walk||g.heroes.some(h=>h.team!==p.u.team&&h.hp&&(h.invulnerable>g.time||h.recall||h.halberd)))
+  if(walk||g.heroes.some(h=>h.team!==p.u.team&&h.hp&&(h.invulnerable>g.time||h.recall||h.halberd||h.tempestDash)))
     return timedContact(g,p,rocket,shape,subject,walk)
   const hit=intercept(g,p,rocket?Infinity:fieldDiagonal-(p.travel||0),shape)
   if(!hit)return
@@ -95,7 +105,7 @@ export function shotContact(g,p,rocket,subject,route){
 }
 
 export function exposedToShot(u,hit){
-  const moving=u.nimbus||u.halberd||hit.walker?.unit===u
+  const moving=u.nimbus||u.halberd||u.tempestDash||hit.walker?.unit===u
   const point=moving&&hit.positions?.find(h=>h.unit===u)||u
   return !(point.invulnerable>hit.at||u.untargetableUntil>hit.at||u.invulnerable>hit.at||u.recall&&point.recall<hit.at-1e-8)&&
     dist(point,hit.center)<=hit.radius
@@ -134,16 +144,15 @@ function flashContact(g,u,point,shots){
   }
   // Compare the held walk with a fixed Flash landing. Never carry
   // current movement into the destination preview.
-  const walk=!point&&defenseMotion(g,u)
+  const walk=!point&&homingMotion(g,u)
   const walker=walk&&frame.heroes.find(h=>h.unit===u)
   // Immunity can expire while the projectile still overlaps a blocker.
-  const jumping=frame.heroes.filter(h=>h.unit.halberd&&(!point||h.unit!==u))
+  const move=shotMotion(g,frame.heroes,walker,walk,point&&u)
   const flights=shots.map(s=>({...s}))
   let left=flights.length
   for(let i=1;left&&i<=horizon*tickRate;i++){
     const at=frame.time=advanceTime(g.time,i/tickRate)
-    if(walker)placeWalker(walker,walk,at)
-    for(const h of jumping)projectHalberd(h,h.unit,at)
+    move(at)
     for(const p of flights){
       if(p.done)continue
       const hit=fly(frame,p)

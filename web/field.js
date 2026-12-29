@@ -149,7 +149,7 @@ import {rangedHeight,rangedRise,rangedPoint} from './ranged.js'
 import {overlordEffect} from './overlord-effect.js'
 import {dangerSources} from './river-attacks.js'
 import {leavingDefenseRange,towerDanger} from './tower-danger.js'
-import {riverWarning} from './river-danger.js'
+import {riverAim,riverWarning} from './river-danger.js'
 import {monsterClips,arriving,departing,monsterPose,campEntering} from './monster-motion.js'
 import {arrivingSite,shadowSpawn,riverEntrance} from './river-clock.js'
 import {barrageReady,barrageShape,strafeFrame,rocketPoint} from './luban.js'
@@ -1430,7 +1430,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const {move,attack,flick}=game.input
     const aiming=!!game.input.preview||player.hero.id===105&&[0,2].includes(game.input.bufferedSkill?.i)
     if(!game.practice&&!game.replay&&defenseCache.t===t&&defenseCache.px===player.x&&defenseCache.py===player.y&&
-       defenseCache.tempestDash===player.tempestDash&&defenseCache.nimbus===player.nimbus&&
+       defenseCache.chargeDash===player.chargeDash&&defenseCache.staffDash===player.staffDash&&
+       defenseCache.lightningDash===player.lightningDash&&defenseCache.tempestDash===player.tempestDash&&defenseCache.nimbus===player.nimbus&&
        defenseCache.halberd===player.halberd&&defenseCache.hp===player.hp&&defenseCache.shroud===player.shroud&&defenseCache.immune===player.immune&&
        defenseCache.invulnerable===player.invulnerable&&defenseCache.fx===fx&&defenseCache.fy===fy&&defenseCache.warn===warn){
       // Dash paths, leap targets and cancel gestures can all change
@@ -1456,6 +1457,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     defenseCache.mx=move.x;defenseCache.my=move.y;defenseCache.attack=attack;defenseCache.flick=flick
     defenseCache.halberd=player.halberd
+    defenseCache.chargeDash=player.chargeDash;defenseCache.staffDash=player.staffDash
+    defenseCache.lightningDash=player.lightningDash
     defenseCache.tempestDash=player.tempestDash;defenseCache.nimbus=player.nimbus
     defenseCache.shroud=player.shroud;defenseCache.immune=player.immune;defenseCache.invulnerable=player.invulnerable
     defenseCache.t=t;defenseCache.px=player.x;defenseCache.py=player.y;defenseCache.hp=player.hp
@@ -3140,6 +3143,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     // A queued skill or a lock excluded by the active filter cannot trigger a basic hit.
     const reflection=marker?.skill==null&&!marker?.filtered&&counterWarning(game,marker?.engagement?.target??selected)
     const landingPlan=landingGuide(game,flashPoint,tower,pit)
+    const pitAim=riverAim(game,pit,tempest??charge??sweepAim?.plan)
     const bombLanding=flashPoint&&landingPlan&&player.bomb?.until>t&&game.settings.shotWarnings!==false
     if(bombLanding){
       ctx.save()
@@ -4543,9 +4547,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     // Reserve the destination warning before fitting damage estimates.
     // A queued leap can land directly beneath an enemy health bar.
-    const landingBadges=landingPlan&&[]
-    if(landingPlan){
-      const {point,state}=landingPlan
+    const landingBadges=(landingPlan||pitAim)&&[]
+    function landingBadge(plan){
+      const {point,state}=plan
       const color=state==='clear'?'#93ffe2':state==='partial'?'#ffd282':'#ff9987'
       ring(...screen(point),s,color,2)
       // Keep the label beyond the tip when aiming up through our HP bar.
@@ -4553,7 +4557,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       // Preserve the landing ring when the preferred row is occupied.
       occupied.push({left:x-s-2,right:x+s+2,top:y-s*aspect-2,bottom:y+s*aspect+2})
       const offset=y<py-s&&y>56?-Math.max(44,2*s):1.4*s
-      for(const text of landingPlan.labels)groundLabel(point,text,color,offset,landingBadges)
+      for(const text of plan.labels)groundLabel(point,text,color,offset,landingBadges)
+    }
+    if(pitAim)landingBadge(pitAim)
+    if(landingPlan){
+      landingBadge(landingPlan)
       // Reserve the landing caption before placing any nearby ally badges.
       if(bombLanding)for(const ally of blastAllies(game,player,flashPoint)){
         const point=bombPoint(game,ally,player.bomb.until)
@@ -4738,7 +4746,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(shotGuide?.dodge)globalHint=(globalHint?globalHint+' · ':'')+shotGuide.dodge.hero.name+' dodges'
     if(shotGuide?.interrupted)globalHint=shotGuide.interrupted.target.hero.name+' interrupts launch'
     const piercingHint=piercingHints.join(' · ')||undefined
-    return {healing,healingAim,smiteAim,smiteIdle,pendingSmite,timing,finish,pursuit,flashGuide:flashPoint&&landingPlan,
+    return {healing,healingAim,smiteAim,smiteIdle,pendingSmite,timing,finish,pursuit,flashGuide:flashPoint&&landingPlan,pitHint:pitAim?.labels[0],
       tremorHint:tremor?.description,tremorFlash:flashPoint?tremor?.description:undefined,
       blastButton:fanHint?0:piercingHint?(pierce.slot??0):blast?1:globalHint?(shotGuide.rocket?1:2):clock?(clock.ultimate?2:0):iceAim?.slot??mechAim?.plan.slot??spinAim?.plan.slot??blastAim?.plan.slot,blastHint:fanHint?.description??piercingHint??blast?.description??globalHint??clock?.description??iceAim?.description??blastAim?.description,magmaHint:magma?.description,whirlHint:whirl?.description??(!flashPoint?rotations?.description:undefined),
       whirlFlash:flashPoint?rotations?.description:undefined,

@@ -549,3 +549,90 @@ for(const id of [112,169]){
     }
   })
 }
+
+function startTempest(g,hero,y,follow=false){
+  Object.assign(hero,{hero:heroes.find(h=>h.id===193),ranks:[1,1,1]})
+  const dir={x:0,y}
+  if(follow){
+    hero.empowered=g.time+4
+    g.attack(hero,null,dir)
+  }else assert.ok(g.cast(hero,1,dir))
+  assert.ok(hero.tempestDash)
+}
+
+for(const id of [112,169]){
+  const rocket=id===112,name=rocket?'cannon':'arrow'
+
+  test(name+' contact follows Blade Tempest and its empowered dash without moving a Flash landing',()=>{
+    for(const follow of [false,true])for(const enter of [false,true]){
+      const {g,u,source,shot,approach,step}=lane(id)
+      approach()
+      u.y=enter?53.5:50
+      startTempest(g,u,enter?-1:1,follow)
+      const fixed={x:50,y:enter?57:50}
+      const state=()=>[u.x,u.y,u.hp,u.tempestDash.end,shot.x,shot.y,shot.travel,g.time,g.seed]
+      const before=state(),hit=shotWarning(g),flash=flashShot(g,fixed)
+      const landing=shotContact(g,shot,rocket,u,()=>fixed)
+      assert.equal(hit?.first,enter?u:undefined)
+      assert.equal(landing?.first,enter?undefined:u)
+      assert.deepEqual(flash,enter?{clear:true,at:hit.at,label:'Clears '+name}:
+        {clear:false,at:landing.at,label:'In '+name+' path'})
+      assert.equal(incomingFire(g,u).damage,0)
+      assert.deepEqual(state(),before)
+      source.revealed=g.time+5
+      const hp=u.hp,fire=incomingFire(g,u)
+      if(enter){
+        assert.equal(fire.last,hit.at)
+        step(Math.round((hit.at-g.time)*tickRate)-1)
+        assert.equal(u.hp,hp)
+        step(1)
+        assert.equal(g.time,hit.at)
+        assert.deepEqual([u.x,u.y],[hit.point.x,hit.point.y])
+        assert.ok(u.hp<hp)
+      }else step(27)
+      assert.equal(u.hp,hp-fire.hpLoss)
+    }
+  })
+
+  test(name+' splash uses both the dashing interceptor and the defender at contact',()=>{
+    for(const intercept of [true,false]){
+      const {g,u,ally,source,approach,step}=lane(id,'splash')
+      approach()
+      const hero=intercept?ally:u
+      hero.y=intercept?53.5:55
+      startTempest(g,hero,-1)
+      source.revealed=g.time+5
+      const hit=shotWarning(g),fire=incomingFire(g,u)
+      assert.equal(hit.first,ally)
+      assert.equal(fire.last,hit.at)
+      assert.deepEqual(flashShot(g,{x:50,y:57}),{clear:true,label:'Clears '+name,at:hit.at})
+      if(intercept)assert.deepEqual(flashShot(g,u),{clear:false,at:hit.at,label:rocket?'Cannon splash':'Arrow splash'})
+      const hp=u.hp
+      step(Math.round((hit.at-g.time)*tickRate))
+      assert.ok(ally.hp<ally.max&&u.hp<hp&&!u.stun)
+      assert.equal(u.hp,hp-fire.hpLoss)
+      assert.equal(hero.y,hit.positions.find(h=>h.unit===hero).y)
+    }
+  })
+
+  test('an allied dash can block the '+name+' unless interrupted',()=>{
+    for(const interrupt of [false,true]){
+      const {g,u,ally,shot,source,approach,step}=lane(id)
+      approach()
+      source.revealed=g.time+5
+      Object.assign(ally,{x:46.5,y:53.5})
+      u.y=50
+      startTempest(g,ally,-1)
+      if(interrupt)ally.stun=g.time+1
+      const hit=shotContact(g,shot,rocket)
+      assert.equal(hit.first,interrupt?u:ally)
+      assert.equal(!!shotWarning(g),interrupt)
+      assert.equal(!!flashShot(g,{x:50,y:56}),interrupt)
+      assert.equal(incomingFire(g,u).damage>0,interrupt)
+      const hp=u.hp,cover=ally.hp
+      step(Math.round((hit.at-g.time)*tickRate))
+      assert.equal(u.hp<hp,interrupt)
+      assert.equal(ally.hp<cover,!interrupt)
+    }
+  })
+}

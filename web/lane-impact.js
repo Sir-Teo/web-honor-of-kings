@@ -11,7 +11,7 @@ import {activeField,cudgelContact,nextScan,scanEnd} from './pulse-fields.js'
 import {piercing} from './attack-contacts.js'
 import {hasWeaponEffects} from './weapons.js'
 import {attackHits} from './counter-contacts.js'
-import {laneSwing} from './lane-swings.js'
+import {lanePunch,laneSwing} from './lane-swings.js'
 import {dashContact} from './dash-contacts.js'
 import {cleaveTime} from './dian-motion.js'
 import {pendingBlades,bladeContacts} from './kaizer-farm.js'
@@ -193,7 +193,7 @@ function project(g,u,m,at,shots,delay,windup=g,hits){
 }
 
 const trackedSwing=s=>s.meleeAt!=null&&s.u.hero!=null
-const movingCast=(a,team)=>a.team===team&&(a.whirls||a.tempestDash?.shot||a.sweepDash?.kind==='advance')
+const movingCast=(a,team)=>a.team===team&&(a.whirls||a.thunderWindup?.melee||a.tempestDash?.shot||a.sweepDash?.kind==='advance')
 const releasedField=(f,team)=>(f.kind==='cudgel'&&f.center||f.kind==='seal')&&f.u.team===team&&activeField(f)
 
 // A moving target can shift an otherwise uncontested shot across a
@@ -324,6 +324,11 @@ export function laneForecast(g,u,m,d,start=0,previews,lead){
   if(!m.teleportGuards&&!g.practice?.guard.has(m)){
     for(const a of g.heroes){
       if(!movingCast(a,u.team)||!a.hp||a.retired||g.concealed(m,u.team))continue
+      // Devara punches before queued fields and released missiles.
+      if(a.thunderWindup?.melee){
+        lanePunch(g,m,a,hit=>record(a,ticks(hit.at-g.time),motion,hit.power,hit),previews)
+        continue
+      }
       // Blade Tempest appends its committed follow-up to the shot list
       // on the landing tick, behind strikes already in flight.
       if(a.tempestDash?.shot){

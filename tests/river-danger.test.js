@@ -5,7 +5,12 @@ import {heroes} from '../web/heroes.js'
 import {practiceRiver,practiceBoss,practiceTeleport,restoreRiverClock} from '../web/practice.js'
 import {beginRiverAttack,dangerGap} from '../web/river-attacks.js'
 import {pitGuide} from '../web/pit-guide.js'
-import {riverWarning} from '../web/river-danger.js'
+import {riverAim,riverWarning} from '../web/river-danger.js'
+import {shape} from '../web/aim.js'
+import {dashGuide} from '../web/dash.js'
+import {tempestAim} from '../web/tempest-aim.js'
+import {chargeAim} from '../web/charge-aim.js'
+import {thunderGuide} from '../web/thunder-aim.js'
 import {flashLanding} from '../web/common.js'
 import {inSight} from '../web/vision.js'
 
@@ -490,5 +495,103 @@ test('Roar counts windup and landing contacts but skips the airborne part of Lu 
       step(87-n)
     }else step(87)
     assert.equal(g.practice.lastPit.hits,expected)
+  }
+})
+
+function aim(g,dir){
+  const u=g.player,id=u.hero.id
+  const slot=id===193?1:id===123?2:0
+  Object.assign(g.input,{preview:dir,shape:shape(u.hero,slot),dashPath:dashGuide(g,u,slot,dir,true)})
+  const hidden=new Set()
+  const guide=id===193?tempestAim(g,hidden):id===537?thunderGuide(g,hidden)?.plan:
+    id===166?chargeAim(g,dir,true):undefined
+  return {slot,guide,preview:()=>riverAim(g,riverWarning(g),guide)}
+}
+
+test('aiming across the Roar boundary predicts the first contact point and all remaining hits',()=>{
+  for(const id of [193,166,537,123])for(const dir of [-1,1]){
+    const {g,u,b,step,warning}=scene(0,1,'pulse',30,id)
+    const z=b.impact
+    step(10)
+    Object.assign(u,{ranks:[1,1,1],x:z.x+z.radius-dir,y:z.y})
+    const v={x:dir,y:0,distance:4}
+    const {slot,guide,preview}=aim(g,v)
+    const before=[g.time,g.seed,u.hp,u.mana,u.x,u.y,z.index]
+    const badge=preview()
+    assert.deepEqual([g.time,g.seed,u.hp,u.mana,u.x,u.y,z.index],before)
+    // In reach of Tyrant, Arthur only primes his next attack.
+    if(id===166&&dir===1){
+      assert.ok(!guide.path&&!badge)
+      assert.ok(g.cast(u,slot,v))
+      assert.ok(!u.chargeDash&&u.charge>g.time)
+      continue
+    }
+    const expected=id===123?(dir<0?2:1):dir<0?5:0
+    assert.equal(badge.state,expected?'danger':'clear')
+    assert.equal(badge.labels[0],id===123?(dir<0?'On cast · Roar ×2 · 2.0s':'On cast · Roar · 0.17s'):
+      expected?'On cast · Roar ×5 · 0.17s':'Clears Roar')
+    g.input.preview=null
+    assert.ok(g.cast(u,slot,v))
+    const risk=warning()
+    assert.equal(risk?.count??0,expected)
+    if(expected){
+      assert.deepEqual(risk.route,badge.point)
+      const n=Math.round((risk.at-g.time)*30)
+      step(n-1)
+      // Thunderblaze can absorb the whole first pulse.
+      assert.equal(g.practice.pitTrial.hits,0)
+      step(1)
+      assert.equal(g.practice.pitTrial.hits,1)
+      assert.deepEqual(badge.point,{x:u.x,y:u.y})
+      step(77-n)
+    }else step(77)
+    assert.equal(g.practice.lastPit.hits,expected)
+  }
+})
+
+test('cancel, blocked casts, queued skills and disabled warnings hide the river aim badge',()=>{
+  for(const id of [123,166,193,537]){
+    const {g,u,b}=scene(0,1,'pulse',30,id)
+    Object.assign(u,{ranks:[1,1,1],x:b.x+8.5,y:b.y})
+    const v={...west,distance:4}
+    const {preview}=aim(g,v)
+    assert.ok(preview())
+    for(const [obj,key,value] of [[g.input,'castError','Blocked'],[g.input,'cancel',true],
+      [g.settings,'shotWarnings',false],[u,'silence',g.time+.2],[g.input,'preview',null]]){
+      const saved=obj[key]
+      obj[key]=value
+      assert.ok(!preview(),id+' '+key)
+      obj[key]=saved
+    }
+    u.mana=0
+    if(u.hero.cost[0])assert.ok(!aim(g,v).preview())
+  }
+})
+
+test('staff and charged strikes cross the Roar boundary before their attack lands',()=>{
+  for(const id of [167,166])for(const dir of [-1,1]){
+    const {g,u,b,step,warning}=scene(0,1,'pulse',30,id)
+    const z=b.impact
+    step(10)
+    Object.assign(u,{x:z.x+z.radius-dir,y:z.y})
+    const target=g.add(1,'minion',{x:u.x+dir*4,y:u.y},5000,1,1)
+    g.bot=()=>{}
+    if(id===167)u.empowered=g.time+4
+    else u.charge=g.time+4
+    g.attack(u,target)
+    assert.ok(u.staffDash||u.chargeDash)
+    const risk=warning()
+    assert.equal(risk?.count??0,dir<0?5:0)
+    target.life++
+    assert.equal(!!warning(),dir>0)
+    target.life--
+    u.stun=g.time+.1
+    assert.equal(!!warning(),dir>0)
+    u.stun=0
+    step(5)
+    if(risk)assert.deepEqual(risk.route,{x:u.x,y:u.y})
+    assert.equal(u.hp<u.max,dir<0)
+    step(72)
+    assert.equal(g.practice.lastPit.hits,dir<0?5:0)
   }
 })

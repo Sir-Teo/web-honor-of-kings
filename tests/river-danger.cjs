@@ -21,7 +21,7 @@ async function check(browser,width,height,stage,pit,kind){
     window.guides=[]
     c.fillText=function(label,...args){
       if(/^Tyrant · /.test(label))window.bossTop=args[1]-12
-      if(/^(Your hero$|Entering$|In range$|Sweep · |Roar ×|Roar · |Pit slam · |Dragon slam · |Clears |In (sweep|roar|pit slam|dragon slam))/.test(label))guides.push(label)
+      if(/^(On cast · |Your hero$|Entering$|In range$|Sweep · |Roar ×|Roar · |Pit slam · |Dragon slam · |Clears |In (sweep|roar|pit slam|dragon slam))/.test(label))guides.push(label)
       return fillText.call(this,label,...args)
     }
     c.drawImage=function(img,...args){
@@ -45,6 +45,7 @@ async function check(browser,width,height,stage,pit,kind){
         g.time=260
         g.wave=Infinity
         g.settings.autoAttack=false
+        g.settings.holdSkillInfo=false
         g.bot=()=>{}
         window.advance=n=>{while(n-->0)tick.call(g,1/30);guides.length=0}
         advance(1)
@@ -59,8 +60,19 @@ async function check(browser,width,height,stage,pit,kind){
     const {down,move,up}=await skillGesture(p,p.locator('.spell.s1'),touch)
     await down()
     await move(-45)
+    const button=p.locator('.spell.s1')
+    const cast='On cast · Roar ×5 · 0.4s'
+    await p.waitForFunction(text=>guides.includes(text),cast)
+    assert.equal(await p.locator('#status span').textContent(),'No slash target')
+    assert.ok((await button.getAttribute('aria-description')).includes(cast))
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/pit-aim-'+width+'.png'})
+    await move(45)
+    await p.waitForFunction(()=>!document.querySelector('.spell.s1').dataset.riverHint)
+    await p.evaluate(()=>{guides.length=0})
+    await move(-45)
+    await p.waitForFunction(text=>guides.includes(text),cast)
     const before=await p.evaluate(()=>[match.time,match.player.hp])
-    assert.deepEqual(await p.evaluate(()=>[...new Set(guides)]),[])
+    assert.deepEqual(await p.evaluate(()=>[...new Set(guides)]),[cast])
     await up()
     await p.waitForFunction(()=>!!match.player.tempestDash)
     await p.evaluate(async()=>{
@@ -69,6 +81,7 @@ async function check(browser,width,height,stage,pit,kind){
       await new Promise(requestAnimationFrame)
     })
     assert.equal(await p.evaluate(()=>match.time),before[0])
+    assert.equal(await button.getAttribute('data-river-hint'),null)
     assert.ok(await p.evaluate(()=>guides.includes('Roar ×5 · Entering · 0.4s')),await p.evaluate(()=>guides.join(', ')))
     // A short landscape phone places the Dash timer below the portraits.
     await p.waitForFunction(()=>document.querySelector('#buffs').textContent.includes('Dash'))

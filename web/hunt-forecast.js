@@ -9,7 +9,7 @@ import {huntPower,huntTick,startHunt} from './hunting.js'
 import {burnTick,crimsonHit} from './crimson.js'
 import {basicReady} from './attack-speed.js'
 import {directionalAttack} from './targeting.js'
-import {laneSwing} from './lane-swings.js'
+import {lanePunch,laneSwing} from './lane-swings.js'
 import {steerBefore,steering} from './ground-steering.js'
 import {homingWait} from './projectiles.js'
 import {inSight} from './vision.js'
@@ -71,9 +71,8 @@ export function campFinishes(g,u,v){
 
 // Devara's bolts follow the same private path as the wave and bounces.
 // Other homing basics require a stationary target.
-function incoming(g,u,v){
-  const shots=[]
-  if(!stationaryCamp(g,u,v))return shots
+function incoming(g,u,v,horizon,shots,contacts){
+  if(!stationaryCamp(g,u,v))return
   // Only the live HUD follows interruptible attacks. The locked body
   // may be a rival in the pit or a soldier moving through the swing.
   function swing(s,seq){
@@ -96,11 +95,24 @@ function incoming(g,u,v){
   // Kaizer appends his empowered attack in hero order on landing,
   // after all swings and missiles that are already in flight.
   for(const [i,a] of g.heroes.entries()){
+    if(a.team!==u.team||a.retired||!a.hp)continue
     const dash=a.tempestDash
-    if(dash?.shot?.v&&a.team===u.team&&!a.retired&&dash.life===a.life&&a.action==='Spell2_1')
+    if(dash?.shot?.v&&dash.life===a.life&&a.action==='Spell2_1')
       swing(dash.shot,g.shots.length+i)
+    // A close punch never creates a thunder bolt or wave. It lands
+    // after Gao and before queued spells, in hero order with Brand.
+    const p=a.thunderWindup
+    if(!p?.melee||!p.v||p.roll&&!p.roll.used||p.v.buff&&!stationaryCamp(g,u,p.v))continue
+    lanePunch(g,v,a,hit=>{
+      if(hit.at>horizon||a.fury>hit.at)return
+      const index=contacts.findIndex(c=>{
+        if(c.at!==hit.at)return c.at>hit.at
+        if(c.mark||c.sling||c.name==='Strike'&&c.order==null)return false
+        return !c.melee&&(!c.brand||g.heroes.indexOf(c.u)>i)
+      })
+      contacts.splice(index<0?contacts.length:index,0,{...hit,basic:!hit.magic,name:'Punch'})
+    })
   }
-  return shots
 }
 
 // A second finger holding Attack can still retreat while aiming Smite.
@@ -122,7 +134,8 @@ function opening(g,u,v,lethal){
   if(!v.boss&&!v.sideObjective&&leashRemaining(v)<0)return
   if(v.boss&&(!v.aggro||g.concealed(v.aggro,u.team)||!v.aggro.hp||dist(v,v.aggro)>v.range))return
   const horizon=advanceTime(t,lethal ? .5 : 2)
-  const shots=incoming(g,u,v),contacts=huntContacts(g,u,v,horizon,shots)
+  const shots=[],contacts=huntContacts(g,u,v,horizon,shots)
+  incoming(g,u,v,horizon,shots,contacts)
   for(let i=shots.length-1;i>=0;i--){
     const {s,at}=shots[i]
     if(s&&!s.secondary&&uncertainBasic(s,at))shots.splice(i,1)
@@ -157,7 +170,7 @@ function opening(g,u,v,lethal){
     while(contacts[0]?.at<=at+1e-8){
       const hit=contacts.shift(),{u:a,magic,name,prison,basic}=hit,before=target.hp
       if(target.invulnerable>at)continue
-      if(!basic&&!hit.mark&&!hit.secondary&&target.shroud>at){
+      if(!basic&&!hit.mark&&!hit.melee&&!hit.secondary&&target.shroud>at){
         target.shroud=0
         target.invulnerable=shroudGuardEnd(at)
         continue

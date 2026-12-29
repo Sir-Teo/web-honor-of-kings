@@ -233,7 +233,7 @@ async function run(browser,width,height,line){
   for(const label of labels)assert.ok(description.includes(label))
   if(process.env.CAPTURE)await p.screenshot({path:'.work/'+(advance?'advance':'tempest')+'-aim-'+width+'.png'})
   await move(-32,-18)
-  await p.waitForFunction(label=>document.querySelector('#status span').textContent===label,advance?'Dash only':'No visible hit')
+  await p.waitForFunction(label=>document.querySelector('#status span').textContent===label,advance?'Dash only':'No slash target')
   await move(0)
   await p.waitForFunction(text=>document.querySelector('#status span').textContent===text,text)
   await up()

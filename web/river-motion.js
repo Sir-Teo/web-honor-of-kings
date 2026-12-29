@@ -1,0 +1,90 @@
+import {chargeMotion} from './assets/arthur-motion.js'
+import {chargePoint} from './arthur.js'
+import {chargeDash,chargeWindow} from './arthur-timing.js'
+import {staffPoint,staffTravel} from './wukong.js'
+import {tempestPoint} from './kaizer.js'
+import {halberdPoint,leapDuration,landing,takeoffTick} from './lu-bu.js'
+import {thunderPoint,dashDuration} from './devara-motion.js'
+import {steeringPath} from './ground-steering.js'
+import {areaLanding,shape} from './aim.js'
+import {advanceTime,impactTime,tickRate} from './match-clock.js'
+import {skillDelay} from './skill-buffer.js'
+import {targetable} from './targeting.js'
+import {open} from './nav.js'
+
+// Reuse the live displacement clocks. A staff swing and a charged
+// attack have different travel and damage frames.
+function charge(d){
+  return {to:d.to,end:d.end,point:at=>chargePoint(d,at)}
+}
+
+function thunder(d){
+  return {to:d.end,end:d.at+dashDuration,point:at=>thunderPoint(d.start,d.end,d.length,at-d.at)}
+}
+
+function leap(u){
+  const {start,to}=u.halberd
+  return {to,end:advanceTime(start,leapDuration),point:at=>halberdPoint(u,at)}
+}
+
+export function riverMotion(g){
+  const u=g.player,d=u.staffDash||u.chargeDash||u.lightningDash
+  if(!d)return u.halberd?leap(u):undefined
+  const next=impactTime(g.time,0)
+  if(u.stun>next){
+    if(u.lightningDash&&!open(u.x,u.y))return {to:d.safe??d.start,end:g.time}
+    return
+  }
+  if(u.lightningDash)return thunder(d)
+  const shot=d.shot,target=shot?.v??d.target
+  if(shot&&(shot.done||u.life!==shot.sourceLife||g.concealed(target,u.team))||
+     u.staffDash&&u.life!==d.life||target&&!targetable(target,next,shot?.life??d.targetLife))return
+  const route=u.staffDash?{to:d.to,end:d.start+staffTravel,point:at=>staffPoint(d,at)}:charge(d)
+  // Both attacks stop before moving on the tick the target lifts off.
+  if(target?.halberd){
+    const lift=takeoffTick(target,g.time)
+    if(lift<=route.end+1e-8){
+      if(lift<=next)return
+      route.end=advanceTime(lift,-1/tickRate)
+      route.to=route.point(route.end)
+    }
+  }
+  return route
+}
+
+// Only preview casts available on release. While a skill is queued the
+// hero can still move or be interrupted before its start point is known.
+export function aimedRiverMotion(g,guide){
+  const {player:u,time:t,input:i}=g,id=u.hero.id
+  const slot=id===193?1:id===123?2:id===166||id===537?0:null
+  if(slot==null||!i.preview||i.cancel||i.castError||i.shape!==shape(u.hero,slot)||
+    !u.ranks[slot]||u.teleport||skillDelay(g,slot)||guide?.stop)return
+  if(id===123){
+    if(u.cd[2]>t||u.mana<u.hero.cost[2])return
+    const to=areaLanding(u,i.shape,i.preview)
+    return {...leap({x:u.x,y:u.y,halberd:{start:t,to}}),guardUntil:advanceTime(t,landing)}
+  }
+  if(!i.dashPath||!guide)return
+  if(id===166){
+    if(!guide.path)return
+    const d={to:guide.path.end,end:advanceTime(t,chargeDash),wave:{start:t,p:u},samples:chargeMotion.Spell1}
+    return {...charge(d),valiantUntil:advanceTime(t,chargeWindow)}
+  }
+  const d=guide.dash
+  if(!d)return
+  if(id===537)return thunder(d)
+  return {to:d.to,end:d.end,point:at=>tempestPoint(d,at)}
+}
+
+// A held direction resumes after landing. A flick is spent in flight.
+// Neutrals normally resolve after the hero has taken that tick's step.
+export function riverPath(g,motion,fightAt,walkFirst){
+  const {move,attack}=g.input,{end,to,point,valiantUntil}=motion
+  let walk
+  if(!attack&&(move.x||move.y)){
+    const runner={...g.player,...to,walkFrom:end}
+    if(valiantUntil)runner.valiantUntil=valiantUntil
+    walk=steeringPath(g,runner,fightAt)
+  }
+  return at=>at<=end?point(at):walk?walk(walkFirst?advanceTime(at,1/tickRate):at):to
+}

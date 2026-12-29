@@ -15,8 +15,8 @@ import {rideNimbus} from '../web/wukong.js'
 import {travel} from '../web/nav.js'
 const hero=id=>heroes.find(h=>h.id===id)
 const east={x:1,y:0,distance:6},south={x:0,y:1}
-function duel(id,speed=0,direction=south){
-  const g=new Match(hero(id),{leadAim:true,autoAttack:false,arcana:{}},null,heroes,null,'Standard',null,hero(167))
+function duel(id,speed=0,direction=south,enemy=167){
+  const g=new Match(hero(id),{leadAim:true,autoAttack:false,arcana:{}},null,heroes,null,'Standard',null,hero(enemy))
   const [u,v]=g.heroes,hidden=new Set()
   g.time=20
   Object.assign(u,{x:44,y:50,ranks:[1,1,1],level:4,nextShop:100})
@@ -311,5 +311,101 @@ test('a queued leap starts at the interrupted charge position, including a contr
       step()
       close(dist(u,p),0)
     }
+  }
+})
+
+function tempestDuel(id,reverse,lead,enemy=193){
+  const match=duel(id,0,south,enemy),{g,u,v}=match
+  Object.assign(u,{x:46,y:44})
+  Object.assign(v,{x:52,y:44,ranks:[1,1,1]})
+  g.settings.leadAim=lead
+  if(reverse)g.heroes.reverse()
+  return match
+}
+
+for(const id of [166,129]){
+  const sword=id===166,name=hero(id).name
+  test(name+' checks queued release after Blade Tempest moves, even on the first playable tick',()=>{
+    for(const lead of [false,true]){
+      const {g,u,v,preview,cast,step}=tempestDuel(id,false,lead)
+      v.x=u.x+g.input.shape.reach-.2
+      assert.ok(g.cast(v,1,east))
+      for(let n=0;n<3;n++)step()
+      u.shotReady=g.time+1/30
+      assert.equal(preview().hint,'Out of range at release')
+      assert.ok(cast())
+      step()
+      assert.ok(!g.input.bufferedSkill&&u.cd[2]<=g.time)
+    }
+  })
+
+  test(name+' matches feet, landing and damage through both dash steps in either hero order',()=>{
+    for(const lead of [false,true])for(const reverse of [false,true])for(const wait of sword?[0,3,4]:[0,3,12]){
+      const {g,u,v,preview,cast,step,hidden}=tempestDuel(id,reverse,lead)
+      assert.ok(g.cast(v,1,south))
+      if(wait===12)for(let i=0;i<3;i++)step()
+      if(wait)u.shotReady=g.time+wait/30
+      hidden.add(v)
+      assert.ok(!preview().plan)
+      hidden.clear()
+      const initial=[v.x,v.y,v.hp,v.tempestDash,u.mana,g.seed]
+      const {plan,splash,trails}=preview()
+      const hit=splash.get(v)
+      assert.equal(!!hit,sword||wait===12)
+      assert.equal(trails[0].inside,!!hit)
+      assert.deepEqual([v.x,v.y,v.hp,v.tempestDash,u.mana,g.seed],initial)
+      assert.ok(cast())
+      let at
+      for(let n=1;n<=plan.frames.at(-1).n;n++){
+        step()
+        if(n>wait)close(dist(u,plan.steps[n-wait-1]??plan.end),0)
+        if(v.taken)at??=g.time
+      }
+      assert.equal(at,hit?.at)
+      close(v.hp,hit?.remaining??5000)
+    }
+  })
+
+  test(name+' counts a visible Kaizer entering the splash on the contact tick',()=>{
+    for(const reverse of [false,true]){
+      const {g,u,preview,cast,step,hidden}=tempestDuel(id,false,false,167)
+      const w=g.makeHero(hero(193),1,1)
+      Object.assign(w,{x:52,y:sword?50.35:49.2,ranks:[1,1,1],hp:5000,max:5000,revealed:40,nextShop:100})
+      g.heroes.push(w)
+      g.units.push(w)
+      if(reverse)g.heroes.reverse()
+      assert.ok(g.cast(w,1,{x:0,y:-1}))
+      if(sword)u.shotReady=g.time+3/30
+      hidden.add(w)
+      assert.ok(!preview().splash.has(w)&&!preview().trails.length)
+      hidden.clear()
+      const {plan,splash}=preview(),hit=splash.get(w)
+      assert.equal(!!hit,!sword||reverse)
+      assert.ok(cast())
+      for(let n=1;n<=plan.frames[0].n;n++)step()
+      close(w.hp,hit?.remaining??5000)
+    }
+  })
+}
+
+test('a Tempest launch interrupts Arthur before landing unless he resists or the dash is canceled',()=>{
+  for(const guard of ['none','indomitable','stun']){
+    const {g,u,v,preview,cast,step}=tempestDuel(166,false,true)
+    assert.ok(g.cast(v,1,south))
+    for(let n=0;n<3;n++)step()
+    if(guard==='indomitable')u.indomitable=g.time+1
+    if(guard==='stun')v.stun=g.time+1
+    u.shotReady=g.time+4/30
+    const {plan,hint,splash}=preview()
+    const interrupted=guard==='none'
+    assert.equal(!!plan.interrupted,interrupted)
+    if(interrupted){
+      assert.equal(hint,'Kaizer interrupts Excalibur')
+      assert.ok(!castAreas(g,undefined,plan)&&!skillPath(g))
+    }
+    assert.ok(cast())
+    for(let n=1;n<=15;n++)step()
+    close(v.hp,interrupted?5000:splash.get(v).remaining)
+    close(dist(u,interrupted?plan.interrupted.point:plan.end),0)
   }
 })

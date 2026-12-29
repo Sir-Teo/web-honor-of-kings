@@ -3,7 +3,7 @@ const {launchChrome}=require('./launch-browser.cjs')
 const skillGesture=require('./skill-gesture.cjs')
 const webgl=process.env.WEBGL==='1'
 
-async function check(browser,width,height){
+async function check(browser,width,height,tempest=false){
   const touch=width<1000
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
@@ -14,8 +14,9 @@ async function check(browser,width,height){
   await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
   // Choose a draft with an enemy archer. Hold the simulation while aiming
   // so all three directions test exactly the same in-flight arrow.
-  await p.evaluate(()=>{window.rand=Math.random;Math.random=()=>.24})
+  await p.evaluate(seed=>{window.rand=Math.random;Math.random=()=>seed},tempest?.32:.24)
   await press('#play')
+  if(tempest)await press('.roster button:has-text("Consort Yu")')
   await p.waitForSelector('.confirm button')
   await p.evaluate(async()=>{
     Math.random=window.rand
@@ -46,6 +47,7 @@ async function check(browser,width,height){
       return clearRect.apply(this,args)
     }
     c.fillText=function(text,x,y,...args){
+      if(this.canvas.id==='overlay'&&/^Arrow splash · /.test(text))window.splash=text
       if(this.canvas.id==='overlay'&&/^(Clears arrow|In arrow path|In melee reach|Clears melee)/.test(text))
         labels.push({text,x,y,half:this.measureText(text).width/2})
       return fillText.call(this,text,x,y,...args)
@@ -65,11 +67,40 @@ async function check(browser,width,height){
     const {text,x,y,half}=await p.evaluate(()=>labels.at(-1))
     assert.match(text,state==='clear'?/^Clears arrow$/:/^In arrow path · \d\.\d{1,2}s$/)
     assert.ok(x>=half&&x<=width-half&&y>6&&y<=height-6)
-    if(state==='danger')assert.ok(y<height*.36,'Keep the upward landing warning above the hero')
+    if(state==='danger'){
+      if(tempest)assert.equal(text,'In arrow path · 0.4s')
+      else assert.ok(y<height*.36,'Keep the upward landing warning above the hero')
+    }
     assert.ok((await button.getAttribute('aria-description')).includes(text))
     assert.equal(await button.evaluate(el=>getComputedStyle(el).borderTopColor),
       state==='clear'?'rgb(120, 255, 217)':'rgb(255, 137, 113)')
-    if(process.env.CAPTURE)await p.screenshot({path:'.work/flash-landing-'+state+'-'+width+(webgl?'-3d':'')+'.png'})
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/flash-landing-'+(tempest?'tempest-':'')+state+'-'+width+(webgl?'-3d':'')+'.png'})
+  }
+  if(tempest){
+    // Neither teammate starts in the arrow path. Blade Tempest puts
+    // Kaizer in its path and the splash reaches Consort Yu.
+    assert.ok(await p.evaluate(()=>{
+      window.blade=game.heroes.find(h=>!h.team&&h.hero.id===193)
+      Object.assign(me,{x:47,y:48})
+      Object.assign(blade,{x:45.6,y:50,ranks:[1,1,1]})
+      return game.cast(blade,1,{x:1,y:0})
+    }))
+    await p.waitForFunction(()=>window.splash==='Arrow splash · 0.5s')
+    await down()
+    await move(42)
+    await checkAim('danger')
+    await move(-42)
+    await checkAim('clear')
+    await up()
+    await p.waitForSelector('#common.cool')
+    await p.evaluate(()=>step(13))
+    assert.ok(await p.evaluate(()=>me.hp===hp&&blade.hp===blade.max))
+    await p.evaluate(()=>step(1))
+    assert.ok(await p.evaluate(()=>me.hp===hp&&blade.hp<blade.max&&blade.stun>game.time&&!game.sunArrows.length))
+    assert.deepEqual(errors,[])
+    console.log(width,height,'Blade Tempest intercept, splash warning and Flash escape passed')
+    await p.close()
+    return
   }
   await down()
   await move(42)
@@ -116,6 +147,7 @@ async function check(browser,width,height){
 ;(async()=>{
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
+    await check(browser,740,320,true)
     for(const size of webgl?[[740,320]]:[[740,320],[320,568],[1280,720]])await check(browser,...size)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

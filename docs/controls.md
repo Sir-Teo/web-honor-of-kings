@@ -585,6 +585,8 @@ When an allied Wukong dashes, the helmet checks which visible unit will intercep
 
 The helmet tracks **Vortex Brand** once the blade leaves Kaizer’s hand. It follows bounces between visible units and ignores the return. Both **Blade Tempest** cuts count while they can still reach a minion. For Kaizer’s own next swing, the helmet follows marching soldiers and checks whether a blade or an earlier shot will remove a nearby minion in time for the isolation bonus. **Lead moving targets** also accounts for a visible hero’s recent steps. Blade bounces use current positions. A sudden turn or interruption can change the result.
 
+When an allied Devara starts a punch, the helmet checks which soldiers will survive it. Her enhanced punch can catch a second soldier in the same swing. If she loses her target or gets interrupted, check the helmet again.
+
 **Stand still to finish** means steering would take you out of range before the queued swing or cut Luban No.7’s Suppressive Fire short. Release the stick or movement keys, then tap the helmet when it lights up. Keep still for the remaining rounds. The estimate includes allied shots already in flight. A moving target or a new attack can still change the outcome.
 
 An [orange exclamation mark](map.md#tower-attacks-and-warnings) warns that the attack could hit a defender and draw tower or crystal fire. This also turns a risky last-hit estimate orange. A safe angle may leave just one button marked.
@@ -832,6 +834,8 @@ With **Lead moving targets** on, Arthur’s circle follows the runner’s projec
 
 Both ultimates account for Wukong’s visible Nimbus flight even with **Lead moving targets** off. The preview checks his position when a queued leap starts and again at impact. It also counts him if he flies into a strike aimed at someone else.
 
+Against Kaizer, Arthur’s **Might of Excalibur** follows both steps of **Blade Tempest** and the dash from Kaizer’s next empowered attack. The launch from the second cut can interrupt Arthur in midair. Dian Wei’s **Leap of Fury** keeps its direction after release, so Kaizer can cross into the strike or dash clear.
+
 Circular spells and cones appear beneath the characters. Arthur’s ultimate follows the targeted enemy, while Dian Wei’s marks the point where his leap stops. Wang Zhaojun’s shield burst stays centered on her when she moves the storm. For Wuyan and Hou Yi the inner circle follows the outer one.
 
 The [APK checks](assets.md#check-against-the-apk) cover the `Circle_01A` LOD3 and LOD4 prefabs, `Sector_90A`, `Sector_120A` and `Sector_180` in 12.1.1.10. The exporter projects their UVs, vertex alpha and original emitter sizes once. The detached ASTC sheet is a visual match to `YH_B2_02`. Both renderers scale the outer rim to the hit radius. WebGL uses depth-tested planes and Canvas draws the same projections before the characters. The browser sets the ground height and relative opacity.
@@ -1065,13 +1069,15 @@ Ying can walk between spear strikes. **In Peacemaker ×2** means two passes can 
 
 Against Ying’s third Spear Will attack, **In Wildfire** counts down to the wave reaching your Flash landing. **Clears Wildfire** means the wave would hit you where you stand and miss after Flash. The preview follows Ying’s visible steps until she releases the wave. Once it leaves her spear, moving or stunning her won’t change its path. The wave can hit you only once.
 
-With **Incoming shot warnings** on, Flash also checks visible arrows, cannon shots, waves, fans, fireballs, vortices, beams and spins. **In arrow path · 0.3s** gives the time until the first expected hit at the landing. **Arrow splash** means a teammate would intercept the shot close enough for the blast to reach you. Arrows and cannon shots use a 0.9-second forecast. The Flash button matches the landing ring. If another visible attack or a tower threatens the landing, its warning takes priority over a teal escape label.
+With **Incoming shot warnings** on, Flash also checks visible arrows, cannon shots, waves, fans, fireballs, vortices, beams and spins. **In arrow path · 0.3s** gives the time until the first expected hit at the landing. **Arrow splash** means a teammate would intercept the shot close enough for the blast to reach you. Arrows and cannon shots use a 0.9-second forecast. The guide follows Kaizer through both steps of Blade Tempest and his empowered dash, including when he intercepts a shot meant for you. The Flash button matches the landing ring. If another visible attack or a tower threatens the landing, its warning takes priority over a teal escape label.
 
 The preview checks the landing you can actually reach across terrain. It accounts for Flash canceling Recall, temporary protection and visible ground effects even when their caster is hidden. It assumes you stay put after landing. A teammate can move out of a shot’s path or an enemy can turn a beam. Shots already tracking you can still hit.
 
 During [river fights](map.md#overlord-tyrant-and-tempest-dragon), the bright arc counts down to the next threatening hit. **Sweep** covers only the front half of Overlord’s circle. **Roar ×5** means five Tyrant pulses can still hit you. **Entering** warns that your current direction will take you into the attack. The dotted line marks the first expected hit. Turn away to check a safer route.
 
-During **Blade Tempest**, the warning checks both the dash and any movement you’re holding for after you land. Lu Bu can take a hit during windup or on landing. The count skips pulses while he’s airborne. On **Nimbus Cloud**, the first hit can ground you in the path of the remaining pulses, even through a shield.
+While aiming **Blade Tempest**, **Thunderblaze**, Arthur’s free **Charge** dash or Lu Bu’s leap, look for a second ring. **On cast · Roar ×5 · 0.4s** marks the first hit you’d take if you released now. **Clears Roar** means the move would dodge every remaining pulse. This preview is available for immediate casts. You can turn the aim before releasing.
+
+Once you commit, the warning follows the dash and any movement you’re holding for after you land. It also follows Wukong’s enhanced staff attack and Arthur’s charged strike. Lu Bu can take a hit during windup or on landing. The count skips pulses while he’s airborne. On **Nimbus Cloud**, the first hit can ground you in the path of the remaining pulses, even through a shield.
 
 When you pan away, **Your hero** points back to you and shows the next threat. A tower or crystal bolt already in flight takes priority. Teal chevrons point to a walking exit. Amber chevrons mean you can dodge some of the remaining pulses. **Gust** warns of the Fire Falcon’s push near Farm Lane. A new slow, stun or change of direction can affect the route.
 

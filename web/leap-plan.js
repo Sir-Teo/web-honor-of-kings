@@ -1,5 +1,5 @@
 import {shape} from './aim.js'
-import {excaliburLanding,swordProgress,excaliburContact} from './arthur.js'
+import {chargePoint,excaliburLanding,swordProgress,excaliburContact} from './arthur.js'
 import {leapArea,leapBack} from './dian-wei.js'
 import {dianPoint,leapTime,leapStart,leapHit,leapActive} from './dian-motion.js'
 import {skillDelay} from './skill-buffer.js'
@@ -8,16 +8,43 @@ import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {projectileStride,strideSamples} from './stride.js'
 import {nimbusBefore} from './wukong.js'
 import {dist} from './kits.js'
+import {brandPoint,projectilePoint} from './kaizer.js'
+import {tempestPathWarning} from './tempest-contacts.js'
+import {coversStrike} from './strike-shapes.js'
 
 const ticks=duration=>Math.ceil(duration*tickRate-1e-8)
 const point=p=>({x:p.x,y:p.y})
 
 // Release and contact both precede movement. Nimbus follows a fixed
 // flight even with walking prediction off, including over terrain.
-export function leapSamples(g,v,frames){
+export function leapSamples(g,v,frames,swordStart=Infinity){
+  // The queued cast and Fury scans see every dash step. Arthur moves
+  // and applies his seal in hero order, before a later Kaizer's step.
+  if(v.tempestDash)return frames.map(({at,n})=>!n?v:at>swordStart?
+    brandPoint(g,g.player,v,at):projectilePoint(g,v,at))
   if(v.nimbus)return frames.map(({n})=>nimbusBefore(v,g.time,n))
   const track=g.settings.leadAim&&projectileStride(g,g.player,v)
   if(track)return strideSamples(v,track,frames)
+}
+
+// Excalibur can be interrupted between steps. Its landing resolves
+// before scheduled cuts on a tie. Fury continues through control.
+function tempestLaunch(g,hidden,origin,charge,wait,steps){
+  const u=g.player
+  for(const job of g.queue){
+    const cut=job.fn.field
+    if(cut?.kind!=='tempest'||!cut.launch||hidden?.has(job.u))continue
+    const path=tempestPathWarning(g,job,u,cut)
+    if(!path)continue
+    for(const f of path.frames){
+      if(f.n>wait+steps.length)break
+      const p=f.n>wait?steps[f.n-wait-1]:charge?chargePoint(charge,f.at):origin
+      if(u.untargetableUntil>f.at||!coversStrike(f,f.origin,f.v,p))continue
+      // The first contact consumes the cut even through a guard.
+      if(u.indomitable>f.at||u.invulnerable>f.at||u.shroud>f.at)break
+      return {target:job.u,at:f.at,point:p}
+    }
+  }
 }
 
 // Reuse the exact enemy selected by the input gesture. A reservation
@@ -41,7 +68,7 @@ export function leapPlan(g,hidden){
   const first=ticks(sword?excaliburContact:leapHit)
   const endTick=sword?first:ticks(leapHit+leapActive)-1
   const frames=Array.from({length:endTick+1},(_,j)=>({n:wait+j,at:advanceTime(start,j/tickRate)}))
-  const path=leapSamples(g,target,frames)
+  const path=leapSamples(g,target,frames,sword?start:undefined)
   const release=path?.[0]??target
   if(dist(origin,release)>i.shape.reach)return {target,out:true}
   const steps=[]
@@ -51,6 +78,8 @@ export function leapPlan(g,hidden){
     const center=path?.[first]??target
     for(let j=1;j<first;j++)
       steps.push(excaliburLanding(origin,path?.[j]??target,swordProgress(j/tickRate)))
+    const interrupted=tempestLaunch(g,hidden,origin,!stopped&&u.chargeDash,wait,steps)
+    if(interrupted)return {target,out:true,interrupted}
     area={center:point(center),end:excaliburLanding(origin,center)}
   }else{
     // Fury commits to a rectangle on release, even if the target turns.

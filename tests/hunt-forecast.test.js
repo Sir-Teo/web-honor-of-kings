@@ -1342,6 +1342,82 @@ function wish({buff='azure',hp=1630,legacy=false,enhanced=true,angle=0,offset=0,
   return {...state,primary,middle,a,launch}
 }
 
+test('Devara’s direct and sweeping punches open Smite with each damage part counted once',()=>{
+  for(const enhanced of [false,true])for(const lock of [true,false]){
+    const {g,u,v,a,cue,step,preview,aim}=wish({own:true,d:2,lock,enhanced,legacy:true,hp:enhanced?1740:1650})
+    const pending=a.thunderWindup
+    assert.ok(pending.melee)
+    const hint=cue()
+    assert.equal(hint.reason,'Punch → Smite')
+    assert.deepEqual(idleSmiteWindow(g,preview()),hint)
+    assert.ok(!v.hunters&&a.thunderWindup===pending)
+    step(5)
+    assert.equal(cue().at,hint.at)
+    assert.ok(!preview().lethal)
+    step()
+    assert.equal(g.time,hint.at)
+    assert.equal(v.hp,hint.remaining)
+    assert.equal(!!v.hunters?.has(a),lock)
+    assert.ok(!a.thunderWindup&&!g.thunderWaves.length&&!g.shots.some(s=>s.thunder))
+    assert.ok(preview().lethal&&g.useCommon(u,aim))
+    assert.equal(v.hp,0)
+  }
+})
+
+test('an allied punch precedes a released shot landing on the same tick',()=>{
+  const {g,v,cue,step}=wish({d:2,enhanced:false,lock:true,hp:160})
+  g.shots.push({u:g.heroes[2],v,life:v.life,x:v.x-5.5,y:v.y,speed:30,handX:0,secondary:true,damage:80})
+  const hint=cue()
+  assert.equal(hint.reason,'Shot KO')
+  step(5)
+  assert.equal(v.hp,160)
+  step(1)
+  assert.equal(g.time,hint.at)
+  assert.equal(v.hp,0)
+})
+
+test('only a direct punch starts Hunter and an interruptible punch cannot reserve a bot Smite',()=>{
+  for(const lock of [true,false]){
+    const {g,u,v,cue,step}=wish({own:true,d:2,lock,hp:1810})
+    const hint=cue()
+    assert.equal(hint.reason,lock?'Hunter → Smite':undefined)
+    v.hp=100
+    assert.equal(cue().reason,'Punch KO')
+    assert.equal(campFinishes(g,u,v),false)
+    v.hp=1810
+    step(21)
+    assert.equal(v.hp<=1600,lock)
+    if(lock)assert.equal(v.hp,hint.remaining)
+  }
+})
+
+test('an interrupted or hidden punch and a ranged windup cannot promise melee damage',()=>{
+  const {g,v,a,cue,step,primary}=wish({d:2,offset:1.6})
+  assert.equal(cue().reason,'Punch → Smite')
+  for(const [obj,key,value] of [[a,'retired',true],[a,'action','Idle'],[a,'team',1],
+    [primary,'life',primary.life+1],[primary,'x',a.x+5],[v,'moving',true]]){
+    const before=obj[key]
+    obj[key]=value
+    assert.equal(cue().at,undefined,key)
+    obj[key]=before
+  }
+  const concealed=g.concealed
+  g.concealed=(e,...args)=>e===primary||concealed.call(g,e,...args)
+  assert.equal(cue().at,undefined)
+  g.concealed=concealed
+  a.stun=g.time+1
+  assert.equal(cue().at,undefined)
+  step(6)
+  assert.equal(v.hp,1630)
+  const ranged=wish({d:6,lock:true})
+  assert.equal(ranged.cue().at,undefined)
+  ranged.launch()
+  const hit=ranged.cue()
+  assert.equal(hit.reason,'Shot → Smite')
+  while(ranged.g.time<hit.at)ranged.step()
+  assert.equal(ranged.v.hp,hit.remaining)
+})
+
 test('Wish opens Smite after the primary lock is lost, without consuming the wave, Shroud or Hunter',()=>{
   const {g,v,a,primary,step,cue,launch,preview}=wish()
   step(5)

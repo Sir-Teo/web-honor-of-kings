@@ -7,6 +7,7 @@ import {armSword} from '../web/weapons.js'
 import {advanceLaneShots,shotSchedule} from '../web/lane-projectiles.js'
 import {heroes} from '../web/heroes.js'
 import {impactDelay,laneContacts,laneForecast,lastHitHint} from '../web/lane-impact.js'
+import {lastHitGuide} from '../web/attack-hints.js'
 import {lanePlan} from '../web/bot-lane.js'
 import {tickRate} from '../web/match-clock.js'
 import {lastHitDamage} from '../web/strikes.js'
@@ -24,6 +25,83 @@ function setup(id=169){
   const m=minion()
   return {g,u,m,d,minion}
 }
+
+function pendingPunch(enhanced=false){
+  const {g,u,m,minion}=setup()
+  g.wave=Infinity
+  const a=Object.assign(g.makeHero(heroes.find(h=>h.id===537),u.team,1),
+    {x:53,y:50,ranks:[1,1,1],thunderHit:enhanced?1:0})
+  g.heroes.push(a)
+  g.units.push(a)
+  const soldier=(target,x,y,hp)=>Object.assign(target,{x,y,hp,speed:0,reward:{gold:42,xp:65}})
+  soldier(m,55,50,36)
+  const other=soldier(minion(),46,52,60)
+  const lock=soldier(minion(),54,50,4000)
+  const step=n=>{while(n-->0)g.tick(1/tickRate)}
+  return {g,u,m,a,other,lock,step,forecast:()=>laneForecast(g,u,m,5)}
+}
+
+test('Last Hit redirects from Devara’s pending direct or sweeping punch to a surviving soldier',()=>{
+  for(const enhanced of [false,true])for(const direct of [true,false]){
+    const {g,u,m,a,other,lock,step}=pendingPunch(enhanced)
+    assert.equal(lastHitGuide(g).unit,m)
+    g.attack(a,direct?m:lock)
+    const pending=a.thunderWindup,seed=g.seed
+    const ticks=Math.ceil(pending.at*tickRate)
+    assert.equal(lastHitHint(g,m),false)
+    assert.equal(lanePlan(g,u,m).target,other)
+    g.input.hover=m
+    assert.equal(g.auxiliaryTarget('minion'),m)
+    g.input.hover=null
+    const {unit,gold}=lastHitGuide(g)
+    assert.equal(unit,other)
+    assert.equal(g.auxiliaryTarget('minion'),other)
+    assert.equal(a.thunderWindup,pending)
+    assert.equal(g.seed,seed)
+    g.attack(u,unit)
+    step(ticks-1)
+    assert.equal(m.hp,36)
+    step(1)
+    assert.equal(m.hp,0)
+    step(14)
+    assert.equal(other.hp,0)
+    assert.deepEqual(g.fx.filter(f=>f.lastHit).map(f=>f.text),['+'+gold+'g'])
+  }
+})
+
+test('a broken punch lock or an unreleased ranged bolt leaves the current last hit available',()=>{
+  const {g,m,a,lock,step,forecast}=pendingPunch()
+  g.attack(a,lock)
+  assert.ok(forecast().hp<=0)
+  for(const [obj,key,value] of [[a,'action','Idle'],[a,'retired',true],[a,'team',m.team],
+    [lock,'life',lock.life+1],[lock,'x',a.x+4],[m,'invulnerable',1],[m,'teleportGuards',1]]){
+    const before=obj[key]
+    obj[key]=value
+    assert.equal(forecast().hp,m.hp,key)
+    obj[key]=before
+  }
+  a.stun=1
+  assert.equal(lastHitHint(g,m),true)
+  step(6)
+  assert.equal(m.hp,36)
+  a.stun=a.next=a.busy=0
+  a.x=50
+  g.attack(a,m)
+  assert.equal(a.thunderWindup.melee,false)
+  assert.equal(lastHitHint(g,m),true)
+})
+
+test('the enhanced punch checks its wider box and both damage types at contact',()=>{
+  for(const enhanced of [false,true]){
+    const {g,m,a,lock,step,forecast}=pendingPunch(enhanced)
+    Object.assign(m,{y:51.6,hp:1000})
+    g.attack(a,lock)
+    const before=forecast().hp
+    assert.equal(before<m.hp,enhanced)
+    step(Math.ceil(a.thunderWindup.at*tickRate))
+    assert.ok(Math.abs(before-m.hp)<1e-6)
+  }
+})
 
 test('lane contact prediction agrees with the first actual damage tick for ordinary attacks',()=>{
   for(const {id} of heroes){

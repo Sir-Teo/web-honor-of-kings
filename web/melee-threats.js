@@ -138,6 +138,23 @@ function wildfireThreat(g,u,h,fire,add,body){
   }
 }
 
+// A lane forecast supplies private positions for the soldier and its
+// primary lock. Keep the original target for life and ownership checks.
+export function punchThreat(g,u,h,add,body=h,viewer=h.team,lock){
+  const a=u.thunderWindup
+  lock??=a?.v===h?body:a?.v
+  if(!a?.melee||!a.v?.hp||a.life!==a.v.life||u.stun>g.time||u.action!==a.action||
+    g.concealed(u,viewer)||g.concealed(lock,u.team)||g.concealed(a.v,viewer))return
+  const secondary=a.v!==h
+  const plan={t:u.attackAt,release:a.at-u.attackAt,enhanced:a.enhanced,
+    dir:{x:Math.sin(a.yaw),y:Math.cos(a.yaw)},...boxArea(punchBox(a.enhanced))}
+  const hit=punchContacts(g,u,lock,plan,{viewer})
+  if(!hit||hit.interrupted||(secondary?!hit.targets.includes(body):hit.lost))return
+  const {at}=hit
+  if(a.enhanced)add({at,u,power:enhancedDamage(u),magic:true,source:a,melee:true,secondary})
+  add({at,u,power:a.power,source:a,melee:true,secondary})
+}
+
 // These attacks stay on the actor until their own contact event. A
 // Tempest strike only joins the shot list on its final simulation tick.
 export function pendingMelee(g,h,add,body=h){
@@ -153,18 +170,7 @@ export function pendingMelee(g,h,add,body=h){
     }
     const dash=u.tempestDash
     if(dash?.shot&&dash.life===u.life&&u.action==='Spell2_1')swingThreat(g,h,dash.shot,add,body)
-    const a=u.thunderWindup
-    const lock=a?.v===h?body:a?.v
-    if(!a?.melee||!a.v.hp||a.life!==a.v.life||u.stun>g.time||u.action!==a.action||
-      g.concealed(u,h.team)||g.concealed(lock,u.team)||g.concealed(a.v,h.team))continue
-    const secondary=a.v!==h
-    const plan={t:u.attackAt,release:a.at-u.attackAt,enhanced:a.enhanced,
-      dir:{x:Math.sin(a.yaw),y:Math.cos(a.yaw)},...boxArea(punchBox(a.enhanced))}
-    const hit=punchContacts(g,u,lock,plan,{viewer:h.team})
-    if(!hit||hit.interrupted||(secondary?!hit.targets.includes(body):hit.lost))continue
-    const {at}=hit
-    if(a.enhanced)add({at,u,power:enhancedDamage(u),magic:true,source:a,melee:true,secondary})
-    add({at,u,power:a.power,source:a,melee:true,secondary})
+    if(u.thunderWindup?.melee)punchThreat(g,u,h,add,body)
   }
 }
 
