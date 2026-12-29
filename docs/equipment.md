@@ -240,6 +240,8 @@ With **Last-hit, tower, camp and sharing hints** on, a finish or countdown can a
 
 **Hunter → Smite**, **Crimson → Smite** and **Shot → Smite** count down to the first hit expected to bring the target within finishing range. **KO** means the indicated damage could finish the monster without Smite. **Bond ends** marks a lethal opening when Primal Bond expires. Hits on the same tick resolve together before you can cast.
 
+**Cloudchaser → Smite** counts down to the first contact with Ying’s dash. A monster beside the trail can still be caught by the wider closing slash. Charge time affects both reach and damage.
+
 **Moonslash → Smite** counts down to the cut that should bring a stationary monster into finishing range. If Ying’s first cut launches the monster, the second can still land before it moves. River bosses resist the launch.
 
 **Swing → Smite** means a melee attack already underway should put the monster within finishing range. **Swing KO** means the attack itself could finish it. The guide also checks for swings aimed at a nearby enemy that can hit the monster, including Kaizer’s empowered attack on landing and Devara’s enhanced punch. Watch for changes if the attacker is interrupted, loses the main target or the monster moves.

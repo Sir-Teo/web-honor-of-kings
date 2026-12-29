@@ -1,3 +1,4 @@
+import {topSlot} from './target-info.js'
 import {healthSegments} from './health.js'
 
 // Keep the horizontal anchor. Try the closest complete row, stepping
@@ -175,6 +176,41 @@ function fitStatusPair(pair,blocks,w,h){
   for(const x of [right+10,left-10]){
     if(Math.abs(x-b.x)<=64&&sideBadge(b,x,y,w,fixed))return
   }
+}
+
+// Keep Ying's full-size allied plate when Spear Will is active. A
+// camp can block the middle of the strip but leave room over the dial.
+// Reserve the whole tile even during the first stack's delayed reveal.
+function liftWill(bar,blocks,occupied,w,h){
+  const {x,y,heroScale:k,bounds,will:{size}}=bar
+  const fixed=blocks.filter(o=>o!==bounds)
+  const row=above(x,y,149*k,97*k,17*k,43*k,fixed,w,44)
+  if(!row||row.bottom>h-2||row.y>=y)return
+  const top=row.top-size-2
+  const safe={left:row.left,right:row.right,top,bottom:row.top}
+  let badge=top>=2&&topSlot(safe,fixed,size,size,x-size/2,0,{depth:0,gap:1})
+  // When the camp spans the whole row above, try beside the level
+  // dial or HP strip. Neither position extends the touch target.
+  if(!badge){
+    const bottom=row.bottom-1,top=bottom-size
+    if(top<2)return
+    for(const left of [row.left-size-2,row.right+2]){
+      const right=left+size
+      if(left<2||right>w-2)continue
+      const slot={left,right,top,bottom,width:size,height:size}
+      if(fixed.some(o=>crosses(slot,o,-1)))continue
+      badge=slot
+      break
+    }
+  }
+  if(!badge)return
+  bar.y=row.y
+  bar.willX=badge.left+size/2
+  bar.willTop=row.y-badge.top
+  bar.hideName=true
+  Object.assign(bounds,row)
+  blocks.push(badge)
+  occupied.push(badge)
 }
 
 // Run after anchoring and before recording touch targets. Names can
@@ -396,13 +432,17 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
   // heroes vacates its old spot before the next ally tries to fit.
   for(let i=0;i<heroes.length-1;i++){
     const b=heroes[i]
-    if(!b.plainAlly||b.y<0||b.y>=h)continue
+    if(!b.plainAlly&&!b.willAlly||b.y<0||b.y>=h)continue
     const box=b.bounds
     let covered=false
     for(let j=i+1;j<heroes.length;j++){
       if(crosses(box,heroes[j].bounds,3)){covered=true;break}
     }
     if(!covered)continue
+    if(b.willAlly){
+      liftWill(b,obstacles(),occupied,w,h)
+      continue
+    }
     // Reuse the minimum Battle_Atlas scale, including the level dial.
     const k=.32
     let row=above(b.x,b.y,149*k,97*k,17*k,43*k,obstacles(),w,44,box)

@@ -3536,8 +3536,6 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(markers.length)occupied.push(...markers)
     const startBars=occupied.length
     const sorted=placeBars(visibleBars,player,t,occupied,game.settings.heroNames,strip,w,watched,barControls,attributes)
-    heroBars.length=0
-    for(let i=startBars;i<occupied.length;i++)heroBars.push(occupied[i])
     // A damage penalty can fill the last row below teammate portraits.
     // Fit a smaller crystal bar in the gap beside the hero's HP.
     if(crowdedCrystal){
@@ -3561,6 +3559,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     // borrow it for an otherwise hidden plate, never over a live alert.
     for(const b of otherBars)if(b.baseY!=null)fitTowerBar(game,b,w,h,barControls,occupied,spare)
     fitCombatBars(sorted,otherBars,occupied,barControls,strip,w,h,reduced.matches?null:soldierOffsets,frames.flight.time)
+    // Include detached hero badges when fitting the next touch meter.
+    heroBars.length=0
+    for(let i=startBars;i<occupied.length;i++)heroBars.push(occupied[i])
     placeUnitBars(otherBars,occupied,w,h)
     // Tower and river warnings can mark different points on one dash.
     function landingBox(plan){
@@ -3640,7 +3641,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         (b.levelBanner||!b.hideName&&(names==='all'||names==='enemy'&&b.u.team!==player.team))&&
         Math.abs(b.x-w/2)<Math.min(190,w*.48)&&b.y>h*.11&&b.y<(b.levelBanner?levelLimit:h*.29+28)))
       if(stealth||will)root.classList.toggle('shadowCrowded',sorted.some(b=>(b.warning||b.will)&&
-        Math.abs(b.x-w/2)<Math.min(190,w*.48)&&b.y-(b.warningTop??b.willTop)<h*.3&&
+        Math.abs((b.willX??b.x)-w/2)<Math.min(190,w*.48)&&b.y-(b.warningTop??b.willTop)<h*.3&&
         b.y-(b.willTop??b.warningTop)+(b.will?.size??b.warningSize)>h*.1))
     }
     root.classList.toggle('leaping',!!player.leap||!!player.halberd||!!player.excalibur||!!player.dianMotion&&player.action==='Spell3'||player.beam>t&&h<420)

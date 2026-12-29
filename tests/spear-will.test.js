@@ -54,6 +54,18 @@ test('Spear Will uses three tiles verified against both sets of APK emitters',()
   }
 })
 
+test('the delayed first tile reserves the same space with reduced motion and Low effects',()=>{
+  const u={hero,hp:1,stacks:1,willUntil:6}
+  for(const [reduced,low] of [[true,false],[false,true],[true,true]]){
+    const before=willFrame(u,1.1,70,reduced,low)
+    const after=willFrame(u,1.16,70,reduced,low)
+    assert.ok(!before.glow&&!after.glow)
+    assert.equal(before.side,0)
+    assert.ok(after.side>0)
+    assert.equal(before.size,after.size)
+  }
+})
+
 test('will indicators clear timers, control and stealth warnings',()=>{
   const u={hero,hp:1,stacks:2,willUntil:5,stun:3}
   const will=willFrame(u,2,100)

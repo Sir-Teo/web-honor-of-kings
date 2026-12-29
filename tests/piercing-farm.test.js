@@ -3030,3 +3030,83 @@ test('Moonslash scans approaching soldiers once per cut and launches through phy
     assert.deepEqual(read(),[])
   }
 })
+
+test('Cloudchaser switches Last Hit for both the moving trail and the wider closing slash',()=>{
+  for(const slash of [false,true]){
+    const {g,u,a,m,other,step,forecast}=scene(538,169,5,slash?6:2)
+    Object.assign(a,{ranks:[1,1,1],y:slash?48:50})
+    assert.equal(lastHitGuide(g).unit,m)
+    assert.ok(g.cast(a,1,forwardCast))
+    const dash=a.cloudStrike
+    if(slash)step(5)
+    const before=[a.x,a.y,dash.previous,dash.seen.size,m.featherSlow]
+    assert.ok(forecast().hp<=0)
+    assert.equal(lastHitHint(g,m),false)
+    assert.equal(lanePlan(g,u,m).target,other)
+    assert.equal(lastHitGuide(g).unit,other)
+    assert.equal(g.auxiliaryTarget('minion'),other)
+    assert.deepEqual([a.x,a.y,dash.previous,dash.seen.size,m.featherSlow],before)
+    g.attack(u,other)
+    step(slash?5:7)
+    assert.equal(m.hp,36)
+    step()
+    assert.equal(m.hp,0)
+    assert.ok(dash.seen.has(m))
+    step(12)
+    assert.deepEqual(g.fx.filter(f=>f.lastHit).map(f=>f.text),['+54g'])
+  }
+})
+
+test('a moving soldier can enter Cloudchaser on tick 17 after landing, but not on tick 18',()=>{
+  for(const [dy,stun,expected] of [[4.33,false,[17]],[4.41,false,[]],[4.33,true,[]]]){
+    const {g,u,a,m,step}=scene(538,169,6,6)
+    Object.assign(a,{ranks:[1,1,1],y:48})
+    Object.assign(m,{hp:3000,speed:3.5,y:a.y+dy})
+    const bait=g.add(0,'minion',{x:m.x,y:m.y-4},4000,0,1)
+    Object.assign(bait,{lane:u.lane,speed:0})
+    g.bot=(e,dt)=>{if(e===m)Match.prototype.bot.call(g,e,dt)}
+    assert.ok(g.cast(a,1,forwardCast))
+    const dash=a.cloudStrike
+    const read=()=>laneSpellContacts(g,u.team,18).get(m)?.map(hit=>hit.tick)??[]
+    if(!stun)assert.deepEqual(read(),expected)
+    step(12)
+    assert.equal(a.sweepDash,null)
+    if(stun)a.stun=g.time+1
+    assert.deepEqual(read(),expected.map(n=>n-12))
+    assert.ok(!dash.seen.has(m)&&!m.featherSlow)
+    step(4)
+    assert.equal(m.hp,3000)
+    step()
+    assert.equal(m.hp<3000,!!expected.length)
+    assert.equal(!!m.featherSlow,!!expected.length)
+    assert.equal(dash.seen.has(m),!!expected.length)
+    step()
+    assert.deepEqual(read(),[])
+  }
+})
+
+test('Cloudchaser spends one visit through a block and carries charged damage across the full sweep',()=>{
+  for(const [charge,immune] of [[false,false],[true,false],[true,true]]){
+    const {g,u,a,m,step}=scene(538,169,6,6)
+    Object.assign(a,{x:50,y:48,ranks:[1,1,1]})
+    Object.assign(m,{x:60,y:50.5,hp:3000})
+    if(charge)a.chargingAt=g.time-1.5
+    if(immune)m.invulnerable=.41
+    assert.ok(g.cast(a,1,forwardCast))
+    const dash=a.cloudStrike
+    const read=()=>laneSpellContacts(g,u.team,18).get(m)??[]
+    const hits=read()
+    assert.equal(hits.length,charge&&!immune?1:0)
+    if(hits.length){
+      assert.equal(hits[0].power,dash.power)
+      assert.equal(hits[0].tick,12)
+    }
+    step(12)
+    assert.equal(dash.seen.has(m),charge)
+    assert.deepEqual(read(),[])
+    const hp=m.hp
+    assert.equal(hp<3000,charge&&!immune)
+    step(6)
+    assert.equal(m.hp,hp)
+  }
+})

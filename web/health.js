@@ -891,8 +891,11 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     bar.bounds=box
     bar.compact=null
     bar.rightLevel=null
-    const simple=u!==player&&u!==watched&&!bar.attribute&&!bar.timer&&
-      !bar.warningSize&&!bar.will&&!bar.meteors&&!marks&&!casting&&!marked&&!protectedLevel
+    const free=u!==player&&u!==watched&&!bar.attribute&&!bar.timer&&
+      !bar.warningSize&&!bar.meteors&&!marks&&!casting&&!marked&&!protectedLevel
+    const simple=free&&!bar.will
+    bar.willX=null
+    bar.willAlly=free&&!!bar.will&&!recall&&!badge&&u.team===player.team
     bar.plainAlly=simple&&!recall&&!badge&&u.team===player.team
     const selectedOnly=bar.selection&&!control&&!bar.cover&&!(u.mirrorRevealedUntil>t)
     // A recall needs room below the strip for its five-pixel track.

@@ -2,6 +2,7 @@ const assert=require('node:assert/strict')
 const launch=require('./launch-browser.cjs')
 const gesture=require('./skill-gesture.cjs')
 
+const cloud=process.env.CLOUD==='1'
 const moon=process.env.MOON==='1'
 const punch=process.env.PUNCH==='1'
 const swing=process.env.SWING==='1'
@@ -41,7 +42,7 @@ async function check(browser,width,height,canvas){
     await page.route('**/game.js',async route=>{
       const response=await route.fetch()
       const teams=[[167,judgment?537:note?184:time?118:qiao?106:angela?142:thunder?537:daji?109:169,174,110,112],[time?109:118,152,153,105,angela?109:142]]
-      if(moon)teams[0][1]=538
+      if(moon||cloud)teams[0][1]=538
       if(swing)teams[0][1]=193
       if(punch)teams[0][1]=537
       const body=(await response.text()).replace('matchTeams(pick,pool)',
@@ -58,7 +59,7 @@ async function check(browser,width,height,canvas){
         })`)
       await route.fulfill({response,body})
     })
-    if(split||globalShot&&width===740)await page.route('**/health.js',async route=>{
+    if((moon||cloud)&&width===320||split||globalShot&&width===740)await page.route('**/health.js',async route=>{
       const response=await route.fetch()
       const body=(await response.text()).replace('function clearBars(){',
         '$& window.barBoxes=targets;window.pickBar=pickBar')
@@ -83,7 +84,7 @@ async function check(browser,width,height,canvas){
       const proto=CanvasRenderingContext2D.prototype,clear=proto.clearRect,fill=proto.fillText,rect=proto.fillRect,draw=proto.drawImage
       const [sx,sy]=(await fetch('assets/bars.json').then(r=>r.json())).Battle_redHp_deductionHigh
       proto.clearRect=function(...a){
-        if(this.canvas.id==='overlay'){window.labels=[];window.timers=[];window.shading=[];window.incoming=[];window.enemyLevel=null}
+        if(this.canvas.id==='overlay'){window.labels=[];window.timers=[];window.shading=[];window.incoming=[];window.enemyLevel=null;window.willIcon=null}
         return clear.apply(this,a)
       }
       proto.fillText=function(text,x,y,...a){
@@ -94,7 +95,7 @@ async function check(browser,width,height,canvas){
         }
         if(this.canvas.id==='overlay'&&this.textAlign==='left'&&text==='0.5s')
           timers.push({x,y,w:this.measureText(text).width})
-        if(this.canvas.id==='overlay'&&/HP to Smite|Close in for Smite|Hunter → Smite|Hunter KO|(?:Swing|Punch|Moonslash) (?:→|KO)|(?:Shark Cannon|Sun Arrow|Volley|Burst|Beam|Judgment|Earworm(?: bounce| repeat)?|Time Bomb|Bomb burst|Time Lapse|Lapse burst|Fan(?: return)?|Breeze|Meteor|Fireballs) (?:→|KO)|Cinders (?:→|KO)|Wish (?:→|KO)|Echo (?:→|KO)|Afterglow|Sling|(?:Split|Shadow|Strike) (?:→|KO)|Soul Impact →|Strike a Pose →|Heartbreaker (?:→|KO)|Oak Bolt|Feathers →|Strafe →|Smite now|Bond ends/.test(text))
+        if(this.canvas.id==='overlay'&&/HP to Smite|Close in for Smite|Hunter → Smite|Hunter KO|(?:Swing|Punch|Moonslash|Cloudchaser) (?:→|KO)|(?:Shark Cannon|Sun Arrow|Volley|Burst|Beam|Judgment|Earworm(?: bounce| repeat)?|Time Bomb|Bomb burst|Time Lapse|Lapse burst|Fan(?: return)?|Breeze|Meteor|Fireballs) (?:→|KO)|Cinders (?:→|KO)|Wish (?:→|KO)|Echo (?:→|KO)|Afterglow|Sling|(?:Split|Shadow|Strike) (?:→|KO)|Soul Impact →|Strike a Pose →|Heartbreaker (?:→|KO)|Oak Bolt|Feathers →|Strafe →|Smite now|Bond ends/.test(text))
           labels.push({x,y,text,w:this.measureText(text).width+10})
         return fill.call(this,text,x,y,...a)
       }
@@ -103,6 +104,10 @@ async function check(browser,width,height,canvas){
         return rect.call(this,x,y,w,h)
       }
       proto.drawImage=function(img,...a){
+        if(this.canvas.id==='overlay'&&img.src?.endsWith('/spear-will.png')){
+          const [,,,,left,top,w,h]=a
+          window.willIcon={left,top,right:left+w,bottom:top+h}
+        }
         if(this.canvas.id==='overlay'&&img.src?.endsWith('/bars.png')&&a[0]===sx&&a[1]===sy)shading.push(a[6])
         return draw.call(this,img,...a)
       }
@@ -147,6 +152,14 @@ async function check(browser,width,height,canvas){
       assert.ok(description.includes(text),description)
       assert.match(description,/^Azure Golem · /)
     }
+    const positions=()=>page.evaluate(()=>{
+      const ally=barBoxes.find(b=>b.u===g.heroes[1])
+      const self=barBoxes.find(b=>b.u===u),camp=barBoxes.find(b=>b.u===v)
+      const clear=(a,b)=>a.bottom<=b.top||a.top>=b.bottom||a.right<=b.left||a.left>=b.right
+      return {row:ally.top,separate:clear(ally,self)&&clear(ally,camp),
+        badge:!!willIcon&&clear(willIcon,ally)&&clear(willIcon,camp)&&clear(willIcon,self),
+        target:pickBar((camp.left+camp.right)/2,(camp.top+camp.bottom)/2,true)?.u===v}
+    })
     if(moon){
       const first=width===320
       await page.evaluate(first=>{
@@ -164,14 +177,52 @@ async function check(browser,width,height,canvas){
       }
       await page.evaluate(n=>step(n),first?2:7)
       await cue('Moonslash → Smite · 0.03s')
+      const before=first&&await positions()
+      if(first)assert.ok(before.separate&&before.target)
       if(process.env.CAPTURE)await page.screenshot({path:'.work/moon-smite-'+width+'.png'})
       await page.evaluate(()=>step(1))
       await cue('Smite now',false)
       assert.ok(await page.evaluate(()=>v.hp>0&&v.hp<=1600&&!incoming.length))
+      if(first){
+        // The first Spear Will tile appears after 154 ms. The bar
+        // must stay put from the earlier windup through the reveal.
+        await page.evaluate(()=>step(3))
+        await page.waitForFunction(()=>!!window.willIcon)
+        assert.deepEqual(await positions(),{row:before.row,separate:true,badge:true,target:true})
+        if(process.env.CAPTURE)await page.screenshot({path:'.work/spear-smite-320.png'})
+      }
       await up()
       await page.waitForFunction(()=>!v.hp&&!labels.length&&u.commonReady>g.time)
       assert.deepEqual(errors,[])
       console.log(width,height,canvas?'Canvas':'WebGL','Moonslash',first?'first cut':'second cut','and Smite secured')
+      return
+    }
+    if(cloud){
+      const trail=width===320
+      await page.evaluate(trail=>{
+        const a=Object.assign(g.heroes[1],{x:v.x+(trail?2:-6),y:v.y+(trail?0:2),ranks:[1,1,1]})
+        Object.assign(v,v.spawn,{aggro:null,hp:1650,moving:false})
+        if(!g.cast(a,1,{x:trail?-1:1,y:0}))throw Error('Cloudchaser')
+      },trail)
+      await down()
+      await cue('Cloudchaser → Smite · '+(trail?'0.20s':'0.4s'))
+      assert.equal(await page.evaluate(()=>incoming.length),1)
+      await page.evaluate(n=>step(n),trail?5:10)
+      await cue('Cloudchaser → Smite · 0.03s')
+      assert.ok(await page.evaluate(()=>v.hp===1650&&!g.heroes[1].cloudStrike.seen.has(v)))
+      if(trail){
+        await page.waitForFunction(()=>!!window.willIcon)
+        const {separate,badge,target}=await positions()
+        assert.ok(separate&&badge&&target)
+      }
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/cloud-smite-'+width+'.png'})
+      await page.evaluate(()=>step(1))
+      await cue('Smite now',false)
+      assert.ok(await page.evaluate(()=>g.heroes[1].cloudStrike.seen.has(v)&&v.hp>0&&v.hp<=1600&&!incoming.length))
+      await up()
+      await page.waitForFunction(()=>!v.hp&&!labels.length&&u.commonReady>g.time)
+      assert.deepEqual(errors,[])
+      console.log(width,height,canvas?'Canvas':'WebGL','Cloudchaser',trail?'trail':'slash','and Smite secured')
       return
     }
     if(swing||punch){
@@ -895,7 +946,7 @@ async function check(browser,width,height,canvas){
 ;(async()=>{
   const browser=await launch()
   try{
-    if(moon||strike||split||swing||punch){
+    if(cloud||moon||strike||split||swing||punch){
       for(const [w,h] of [[320,568],[740,320]])await check(browser,w,h,process.env.WEBGL!=='1')
       return
     }

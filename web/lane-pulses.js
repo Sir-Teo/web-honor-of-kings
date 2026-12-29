@@ -1,6 +1,7 @@
 import {activeField,groundPulse,nextScan} from './pulse-fields.js'
 import {slowFeather} from './garuda.js'
 import {chill,freezeDuration} from './zhaojun.js'
+import {activeCloud,cloudFrames} from './ying.js'
 import {moonslash} from './ying-timing.js'
 import {coversStrike,strikeRange} from './strike-shapes.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
@@ -9,7 +10,7 @@ const active=(f,team)=>groundPulse(f)&&f.u.team===team&&activeField(f)
 const prison=(w,team)=>w.kind==='prison'&&w.strike?.u.team===team&&
   w.strike.u.life===w.strike.life&&!w.strike.u.retired
 
-const releasedCut=({fn,u,life},team)=>fn.cut&&fn.field?.kind==='moonslash'&&
+const releasedCut=({fn,u,life},team)=>(fn.cut&&fn.field?.kind==='moonslash'||fn.cloud&&activeCloud(u)===fn.cloud)&&
   u.team===team&&u.hp&&u.life===life&&!u.retired
 
 export function pendingPulses(g,team){
@@ -47,21 +48,38 @@ export function lanePulses(g,team,seconds,zones,aim){
   for(const w of g.warnings)if(prison(w,team))
     single({at:impactTime(g.time,w.at-g.time),start:w.start,center:w,radius:w.radius,
       u:w.strike.u,power:w.strike.power(),slot:1,mark:aim?.source===w?aim.mark:undefined})
+  // Each strip can touch a soldier once, even through immunity. The
+  // trail and the wider closing slash share one visit history.
+  function visit(seen,area,origin,v){
+    return b=>{
+      if(seen.has(b.original)||!coversStrike(area,origin,v,b))return false
+      seen.add(b.original)
+      return true
+    }
+  }
   // Each Moonslash cut has a separate active window. A late entrant
   // can be launched on any scan, then held in place for the second cut.
   for(const job of g.queue)if(releasedCut(job,team)){
-    const {u,fn:{field,cut}}=job
+    const {u,fn:{field,cut,cloud}}=job
+    if(cloud){
+      const seen=new Set(cloud.seen)
+      const zone={center:cloud.wave.p,radius:0}
+      for(const area of cloudFrames(g.time,cloud,u.stun)){
+        if(area.at>end)break
+        const {origin:center,at,point,v}=area
+        const radius=strikeRange(area)+1e-8
+        zone.radius=Math.max(zone.radius,radius)
+        events.push({u,center,at,point,radius,start:job.at,cloud,power:cloud.power,eligible:visit(seen,area,center,v)})
+      }
+      if(zone.radius)zones.push(zone)
+      continue
+    }
     const first=impactTime(g.time,job.at-g.time)
     if(first>end||first>=cut.until-1e-8)continue
     const zone={center:field.origin,radius:strikeRange(moonslash)+1e-8}
     zones.push(zone)
-    const seen=new Set(cut.seen)
     const slash={...zone,u,start:job.at,power:field.power,cut,
-      eligible(b){
-        if(seen.has(b.original)||!coversStrike(moonslash,field.origin,field.v,b))return false
-        seen.add(b.original)
-        return true
-      }}
+      eligible:visit(new Set(cut.seen),moonslash,field.origin,field.v)}
     for(let at=first;at<=end&&at<cut.until-1e-8;at=advanceTime(at,1/tickRate))
       events.push({...slash,at})
   }
@@ -78,8 +96,9 @@ export function lanePulses(g,team,seconds,zones,aim){
       const z=events[index++],{u,slot}=z
       for(const b of frame.enemies(u,z.radius,z.center)){
         if(b.kind!=='minion'||z.eligible&&!z.eligible(b))continue
-        if(z.cut){
-          hit(u,b,z.power,'pulse',{magic:false,stun:z.cut.first?moonslash.launch:0})
+        if(z.cut||z.cloud){
+          const landed=hit(u,b,z.power,'pulse',{magic:false,point:z.point,stun:z.cut?.first?moonslash.launch:0})
+          if(landed&&z.cloud)slowFeather(frame,b,z.cloud.slow)
           continue
         }
         const hp=b.hp

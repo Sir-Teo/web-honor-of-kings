@@ -3267,3 +3267,84 @@ test('Moonslash follows the original strip, closing ticks, spent visits and cast
     assert.deepEqual(read(),[])
   }
 })
+
+function cloudCamp(dx=-6,dy=2){
+  const setup=scene(),{g,u,v}=setup
+  const a=Object.assign(g.makeHero(heroes.find(h=>h.id===538),u.team,1),
+    {ranks:[1,1,1],x:v.x+dx,y:v.y+dy})
+  g.heroes.push(a)
+  g.units.push(a)
+  Object.assign(v,{hp:1650,aggro:null})
+  u.x=v.x-4
+  assert.ok(g.cast(a,1,{x:dx>0?-1:1,y:0}))
+  return {...setup,a,dash:a.cloudStrike}
+}
+
+test('Smite tracks Cloudchaser’s actual dash, terrain deflection and wider closing slash',()=>{
+  for(const [dx,dy,tick] of [[2,0,6],[-2,0,7],[-6,2,11],[-6,-2,0]]){
+    const {g,u,v,cue,step,a,dash}=cloudCamp(dx,dy)
+    const before=[a.x,a.y,dash.previous,dash.seen.size,v.hp,v.featherSlow]
+    const hits=huntContacts(g,u,v,g.time+1)
+    const hint=cue()
+    assert.deepEqual(cue(),hint)
+    assert.deepEqual([a.x,a.y,dash.previous,dash.seen.size,v.hp,v.featherSlow],before)
+    if(!tick){
+      assert.ok(dash.length<2)
+      assert.equal(hint.text,'50 HP to Smite')
+      assert.deepEqual(hits,[])
+      step(18)
+      assert.equal(v.hp,1650)
+      continue
+    }
+    assert.equal(hits.length,1)
+    assert.equal(hits[0].conditional,true)
+    assert.equal(hint.reason,'Cloudchaser → Smite')
+    assert.equal(hint.at,advanceTime(g.time,tick/30))
+    step(tick-1)
+    assert.equal(cue().text,'Cloudchaser → Smite · 0.03s')
+    step()
+    assert.equal(v.hp,hint.remaining)
+    assert.equal(cue().text,'Smite now')
+    assert.ok(v.featherSlow>g.time&&dash.seen.has(v))
+    assert.deepEqual(huntContacts(g,u,v,g.time+1),[])
+  }
+})
+
+test('a broken, expired, opposing or already spent Cloudchaser never promises a Smite opening',()=>{
+  for(const mode of ['life','action','team','dead','late','expired','stun','immune','return']){
+    const {g,u,v,a,dash,step}=cloudCamp()
+    const hits=()=>huntContacts(g,u,v,g.time+1).filter(h=>h.name==='Cloudchaser')
+    if(mode==='life')a.life++
+    if(mode==='action')a.action='Idle'
+    if(mode==='team')a.team=1-u.team
+    if(mode==='dead')a.hp=0
+    if(mode==='late'||mode==='expired'||mode==='stun'){
+      v.untargetableUntil=advanceTime(g.time,(mode==='expired'?18:17)/30)
+      step(12)
+      if(mode==='stun')a.stun=g.time+1
+    }
+    if(mode==='immune')v.immune=g.time+.4
+    if(mode==='return')v.returning=true
+    if(mode==='late'){
+      assert.equal(hits()[0].at,advanceTime(g.time,5/30))
+      step(5)
+      assert.ok(v.hp<1650)
+    }
+    assert.deepEqual(hits(),[],mode)
+    if(mode==='immune'||mode==='stun'){
+      step(18)
+      assert.equal(v.hp,1650)
+      assert.equal(dash.seen.has(v),mode==='immune')
+    }
+  }
+})
+
+test('a bot never gives up Smite for its own interruptible Cloudchaser',()=>{
+  const {g,u,v,cue}=scene(538)
+  Object.assign(u,{x:v.x+2,ranks:[1,1,1]})
+  v.hp=80
+  assert.ok(g.cast(u,1,{x:-1,y:0}))
+  assert.equal(cue(),undefined) // Smite is locked during the dash.
+  assert.ok(huntContacts(g,u,v,g.time+.5).some(hit=>hit.name==='Cloudchaser'&&hit.conditional))
+  assert.equal(campFinishes(g,u,v),false)
+})

@@ -207,7 +207,7 @@ export function skillThreats(g,h,add,groundAt){
     if(w.kind==='breeze'){
       // Each cast can launch a given hero only once, even on a block.
       if(w.team===h.team||s.u.retired||!visibleWarning(g,w,h))continue
-      const at=windContact(t,w,h,groundAt||walk||(()=>h))
+      const at=windContact(t,w,h,blastPath||(()=>h))
       if(at!=null)hit(s,at-t,s.power(),s.slot,{stun:true})
       continue
     }

@@ -4,6 +4,7 @@ import {activeField,groundPulse,nextScan} from './pulse-fields.js'
 import {enemyDistance,targetable} from './targeting.js'
 import {bombRadius,strafeContact,strafePower} from './luban.js'
 import {featherContact,featherSpeed} from './garuda.js'
+import {activeCloud,cloudFrames} from './ying.js'
 import {moonslash} from './ying-timing.js'
 import {coversStrike} from './strike-shapes.js'
 import {slingAlong,splitRadius,strikeFrames} from './gao-motion.js'
@@ -140,6 +141,21 @@ export function huntContacts(g,u,v,horizon,homing=[]){
   for(const [order,{fn,u:a,life,at:due}] of g.queue.entries()){
     if(due>horizon+1e-8)continue
     const {zone,pulseField:field,scan,field:split}=fn
+    // A stun cancels even a lingering slash. Show the player the
+    // opening, but never save a bot's Smite for a conditional finish.
+    if(fn.cloud){
+      const d=fn.cloud
+      if(!still||v.returning||!allied(a)||!a.hp||life!==a.life||d!==activeCloud(a)||d.seen.has(v))continue
+      for(const area of cloudFrames(g.time,d,a.stun)){
+        const {at,point,origin}=area
+        if(at>horizon)break
+        if(!targetable(v,at)||!coversStrike(area,origin,area.v,v))continue
+        if(!(a.fury>at||v.immune>at))
+          hits.push({u:a,at,order,point,power:d.power,magic:false,conditional:true,name:'Cloudchaser'})
+        break
+      }
+      continue
+    }
     // A queued cut survives interruption until the caster dies.
     // A launched camp cannot start chasing before it lands.
     if(fn.cut&&split?.kind==='moonslash'){

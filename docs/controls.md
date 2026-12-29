@@ -565,6 +565,8 @@ When an ally throws **Sling**, Last Hit checks which visible soldiers the dagger
 
 For **Arrows of Gold** and **Winter Is Here**, Last Hit tracks each visible soldier’s next eligible pulse. A soldier entering late can take damage between hits on its neighbors. A blocked pulse spends that soldier’s turn. Last Hit also checks a released **Frigid Prison** and applies the freeze bonus to each of Wang Zhaojun’s icicles that lands during the freeze.
 
+During Ying’s **Cloudchaser**, Last Hit checks both the narrow trail and the wider slash at the end. A soldier caught by the trail can’t take the same dash’s damage twice. If Ying is stopped before the slash, the helmet updates.
+
 After an allied Ying releases **Moonslash**, Last Hit checks both cuts. A soldier can march into the first cut late and get launched into the second. The helmet switches targets if the cuts are expected to finish that soldier before your hit.
 
 Last Hit checks **Afterglow** and **Blowfish Grenade** after launch. You can still finish a minion if your attack will arrive first. If the blast will beat your attack or finish the minion on the same tick as your arrow, the helmet looks for another target. For **Air Support**, it checks only shells with a marked landing point.
@@ -1053,7 +1055,7 @@ Against Wang Zhaojun’s **Frigid Prison**, **Entering** means your current path
 
 In **Practice → Enemy cast**, pick **Frigid Prison** and select **Fix aim here**. Walk out before the circle appears, then turn back. You have 0.9 seconds from the first visible ring to impact. Wukong’s **Block** prompt follows the predicted hit and clears when you steer away. Consort Yu’s **Resist** prompt appears only when her brief control immunity would cover impact.
 
-Against Xiao Qiao’s **Honeysweet Breeze**, **Entering** counts down to the first moment the whirlwind can catch you on your current path. The circle stays dangerous for six checks. In **Practice → Enemy cast**, choose **Honeysweet Breeze** and fix the aim. Stay outside the 2.4-unit circle through the last check, 0.73 seconds after casting. The flower lingers after the danger ends. During Lu Bu’s leap the warning checks his landing point, even if he is still outside the circle.
+Against Xiao Qiao’s **Honeysweet Breeze**, **Entering** counts down to the first moment the whirlwind can catch you on your current path. The circle stays dangerous for six checks. In **Practice → Enemy cast**, choose **Honeysweet Breeze** and fix the aim. Stay outside the 2.4-unit circle through the last check, 0.73 seconds after casting. The flower lingers after the danger ends. During Kaizer’s **Blade Tempest** or the empowered attack that follows, check the timer as you cross the edge. A dash into the last check can still get you launched. During Lu Bu’s leap the warning checks his landing point, even if he is still outside the circle.
 
 **In Breeze** warns when Flash would take you into a remaining check. Shroud or invulnerability blocks the hit for that cast. Becoming untargetable lets you skip checks, but you can still be launched if you become targetable while the circle is active.
 

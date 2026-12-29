@@ -201,6 +201,8 @@ When another hero’s bar crosses the center of the selected bar, a compact labe
 
 In a crowd, an obscured teammate’s bar can use the smallest Battle_Atlas layout up to 44 pixels above its usual row. The horizontal anchor stays fixed. Watched heroes, selections, status effects and countdowns keep their usual layout.
 
+When another hero covers an allied Ying’s health bar, the full bar can rise by up to 44 pixels. Spear Will fits above the bar when there’s room. If a monster’s health bar fills the row above, the icon can sit beside the level dial or at the other end of the strip. The layout reserves space before the first icon appears. If there is no room for both the bar and the icon, they stay in place.
+
 An enemy HP strip that crosses a round target portrait can use the smallest Battle_Atlas frame above the button. If the signal column blocks that row, the strip can shift left by up to 40 CSS pixels or half its original width, whichever is larger. The HP number fits over the level dial and strip. The check uses the full track so a health change alone cannot move the tap target. If both positions would cover a control, timer or nearby hero, the strip keeps its usual anchor.
 
 If your bar or the watched hero’s bar hides at least half of an enemy’s red HP fill, the browser first checks whether the level badge can fit on the right. For a closer overlap, the enemy bar can rise up to 48 CSS pixels using the smallest Battle_Atlas layout. The level badge, resource strip and tap area move together. The layout reserves space for the HP number before the first tap and gives the locked hero priority when two bars need the same row. A one-pixel overlap or an obscured empty tail leaves the bar in place. Status badges, timers and controls keep their priority.

@@ -550,6 +550,84 @@ test('a marked camp can rise with the ally under it, keeping all three health ba
   }
 })
 
+function willStack(){
+  const {self,ally,camp,draw}=fight(320)
+  Object.assign(self,{x:160,y:212.6,width:69.57})
+  Object.assign(ally,{x:174,y:209.1,width:69.57,will:{size:26,frame:0,side:0}})
+  ally.u.hero={id:538}
+  Object.assign(camp,{x:216,y:156,above:26,below:14,left:55,right:55})
+  const shop={left:52,right:137,top:103,bottom:143}
+  return {self,ally,camp,shop,draw:(extra={})=>draw({bars:[self,ally],hud:[shop],...extra})}
+}
+
+test('Spear Will clears the Smite sword without moving the full ally strip on reveal',()=>{
+  let previous
+  for(const [frame,side] of [[0,0],[0,26],[1,26],[2,26]]){
+    const {self,ally,camp,shop,draw}=willStack()
+    Object.assign(ally.will,{frame,side})
+    const origin=ally.y,placed=draw()
+    assert.ok(!ally.compact&&ally.hideName)
+    assert.ok(ally.y<origin&&ally.y>=origin-44)
+    assert.equal(ally.x,174)
+    assert.ok(ally.bounds.bottom<self.bounds.top)
+    assert.ok(camp.bounds.bottom<ally.bounds.top)
+    assert.equal(camp.y,156)
+    const tile=placed.find(a=>a.width===26)
+    assert.ok(tile.right<camp.bounds.left&&tile.bottom<ally.bounds.top)
+    assert.ok(!overlaps(tile,shop)&&tile.left>=ally.bounds.left)
+    assert.equal(ally.willX,tile.left+13)
+    assert.equal(ally.y-ally.willTop,tile.top)
+    for(const other of placed)if(other!==tile)assert.ok(!overlaps(tile,other))
+    if(previous)assert.deepEqual([ally.bounds,tile],previous)
+    previous=[ally.bounds,tile]
+  }
+})
+
+test('a lifted Smite plate and an optional name leave the Spear Will tile readable',()=>{
+  const {self,ally,camp,draw}=willStack()
+  const placed=draw({names:'all'})
+  const tile=placed.find(a=>a.width===26)
+  assert.ok(ally.hideName&&tile)
+  assert.ok(camp.y<156&&camp.y>=108)
+  assert.ok(ally.bounds.bottom<self.bounds.top)
+  for(const other of placed)if(other!==tile)assert.ok(!overlaps(tile,other))
+})
+
+test('Spear Will can sit on either end when the golem covers the entire row above Ying',()=>{
+  for(const right of [false,true]){
+    const {self,ally,camp,draw}=willStack()
+    ally.x=216
+    const hud=right?[{left:120,right:159,top:171,bottom:203}]:[]
+    const placed=draw({hud})
+    const tile=placed.find(a=>a.width===26)
+    assert.ok(ally.bounds.bottom<self.bounds.top)
+    assert.ok(camp.bounds.bottom<ally.bounds.top)
+    assert.ok(right?tile.left>ally.bounds.right:tile.right<ally.bounds.left)
+    assert.equal(ally.y-ally.willTop,tile.top)
+    assert.ok(tile.left>0&&tile.right<320)
+    for(const other of placed.concat(hud))if(other!==tile)assert.ok(!overlaps(tile,other))
+  }
+})
+
+test('Spear Will stays with its original bar if the spare tile is blocked or the hero is busy',()=>{
+  for(const mode of ['blocked','body','timer','watch','recall','status','free']){
+    const {self,ally,draw}=willStack()
+    const block={left:86,right:270,top:140,bottom:176}
+    const options={}
+    if(mode==='blocked')options.hud=[block]
+    if(mode==='body')self.body=block
+    if(mode==='timer')ally.timer={height:12}
+    if(mode==='watch')options.watch=ally.u
+    if(mode==='recall')ally.u.recall=61
+    if(mode==='status')ally.u.stun=62
+    if(mode==='free')self.x=60
+    draw(options)
+    assert.equal(ally.y,209.1,mode)
+    assert.equal(ally.willX,null,mode)
+    assert.ok(!ally.compact)
+  }
+})
+
 test('an obstructed stack preserves the original camp row and the full ally bar',()=>{
   for(const mode of ['control','drift','body','other']){
     const {self,ally,camp,draw}=fight(320)

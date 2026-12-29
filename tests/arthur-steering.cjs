@@ -14,6 +14,12 @@ async function check(browser,width,height){
       '$&;window.drawn=flat.actors.drawn')
     await route.fulfill({response,body})
   })
+  await page.route('**/aim-marker.js',async route=>{
+    const response=await route.fetch()
+    const body=(await response.text()).replace('function badge(hud,{cx,cy,half},text,color){',
+      "$&;if(text.endsWith(' HP'))window.damage={cx,cy,half,text}")
+    await route.fulfill({response,body})
+  })
   await page.route('**/battle.js',async route=>{
     const response=await route.fetch()
     const body=(await response.text()).replace('raf=requestAnimationFrame(frame)',`
@@ -21,6 +27,14 @@ async function check(browser,width,height){
         ${require('./virtual-input.cjs')}
         window.game=g
         window.step=(n=0)=>{nextHud=0;frame(last+n*1000/tickRate)}
+        // Draw on the first Whirl drag before ResizeObserver can measure
+        // the newly exposed controls. Also check the following held frame.
+        root.addEventListener('pointermove',()=>{
+          if(previewSlot!==1||cancel.hidden||window.firstDamage)return
+          window.damage=null
+          step()
+          window.firstDamage={...window.damage}
+        },{capture:true})
         Object.assign(g.settings,{holdSkillInfo:false,leadAim:false,autoAttack:false,edgeCancel:false})
         g.time=20
         g.wave=Infinity
@@ -58,7 +72,23 @@ async function check(browser,width,height){
     const skill='.spell.s'+slot,press=await center(skill,2),aim={...press,x:press.x+32}
     const expect=async (dir,text)=>{
       await page.waitForFunction(dir=>game.input.move.x*dir>.9,dir)
-      await page.evaluate(()=>step())
+      if(slot===1&&dir===1){
+        await page.waitForFunction(()=>window.firstDamage)
+        if(process.env.CAPTURE)await page.screenshot({path:'.work/arthur-whirl-first-'+width+'.png'})
+        const cancel=await page.locator('#cancelCast').boundingBox()
+        const wheel=await page.locator('#skillWheel').boundingBox()
+        const markers=await page.evaluate(async()=>{
+          await new Promise(requestAnimationFrame)
+          window.damage=null
+          step()
+          return [window.firstDamage,window.damage]
+        })
+        for(const {cx,cy,half,text} of markers){
+          assert.match(text,/^−[0-9]+ HP$/)
+          for(const b of [cancel,wheel])assert.ok(cx+half<=b.x||cx-half>=b.x+b.width||
+            cy+9<=b.y||cy-9>=b.y+b.height,JSON.stringify({cx,cy,half,b}))
+        }
+      }else await page.evaluate(()=>step())
       const caption=page.locator('#status span').first()
       const message=await caption.textContent()
       assert.ok(message.includes(text),message+' expected '+text)

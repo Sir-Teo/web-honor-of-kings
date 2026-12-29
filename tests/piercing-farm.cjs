@@ -10,8 +10,8 @@ async function check(browser,width,height,id,variant){
   const landing={judgment:15,grenade:18,afterglow:23,air:22,gold:24,winter:21,prison:36}[variant]
   const thunder=['wish','wide','echo'].includes(variant)
   const punch=variant==='punch'||variant==='enhanced'
-  const moon=id===538
-  const melee=moon||punch||['swing','arc','follow'].includes(variant)
+  const spear=id===538
+  const melee=spear||punch||['swing','arc','follow'].includes(variant)
   const touch=width<1000,spell=[153,184,142,106,174,109,193].includes(id),tempest=variant==='tempest'
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
@@ -110,7 +110,7 @@ async function check(browser,width,height,id,variant){
         game.warnings.filter(w=>w.kind==='breeze'&&w.strike?.u===ally).length}
   },n)
   const capture=async name=>{
-    const label=moon||punch||strike||split||globalShot||thunder||push||variant==='judgment'||variant==='beam'||variant==='volley'?variant+'-':variant==='crossing'&&(id===110||id===112)?id+'-':''
+    const label=spear||punch||strike||split||globalShot||thunder||push||variant==='judgment'||variant==='beam'||variant==='volley'?variant+'-':variant==='crossing'&&(id===110||id===112)?id+'-':''
     if(process.env.CAPTURE)await p.screenshot({path:'.work/farm-'+label+name+'-'+width+'.png'})
   }
   assert.equal(await p.locator('canvas[data-layer=ground]').count(),Number(webgl))
@@ -194,6 +194,13 @@ async function check(browser,width,height,id,variant){
       assert.ok(await p.evaluate(()=>game.input.bufferedAttack?.target===caster))
     }
     assert.ok(await p.evaluate(variant=>{
+      if(variant==='cloudTrail'||variant==='cloudSlash'){
+        const trail=variant==='cloudTrail'
+        Object.assign(ally,trail?{x:55,y:49}:{x:47,y:47})
+        if(!game.cast(ally,1,{x:trail?-1:1,y:0}))return false
+        if(!trail)advance(4)
+        return !!ally.cloudStrike&&!ally.cloudStrike.seen.has(caster)
+      }
       if(ally.hero.id===538){
         ally.x=49
         if(variant==='moonSecond')caster.immune=game.time+.16
@@ -456,6 +463,7 @@ async function check(browser,width,height,id,variant){
     const blades=webgl?[[844,390,193],[896,414,193,'tempest']]:[[320,568,193],[1280,720,193,'tempest']]
     const staff=webgl?[[844,390,167,'advance']]:[[320,568,167,'slam'],[1280,720,167,'advance'],[390,844,167,'staff']]
     const swords=webgl?[[844,390,166,'whirl']]:[[320,568,166,'whirl'],[1280,720,166,'seal'],[390,844,166,'charge']]
+    const cloud=[[320,568,538,'cloudTrail'],[740,320,538,'cloudSlash']]
     const cuts=[[320,568,538,'moonFirst'],[740,320,538,'moonSecond']]
     const punches=[[320,568,537,'punch'],[740,320,537,'enhanced']]
     const swings=webgl?[[844,390,123,'arc']]:[[320,568,117,'swing'],[390,844,193,'follow'],[1280,720,105,'arc']]
@@ -480,9 +488,9 @@ async function check(browser,width,height,id,variant){
     const beam=webgl?[[844,390,142,'beam']]:[[320,568,142,'beam'],[1280,720,142,'beam']]
     const volley=webgl?[[844,390,110,'volley']]:[[320,568,110,'volley'],[1280,720,110,'volley']]
     const splash=webgl?[[844,390,112,'rocket'],[896,414,169,'sunArrow']]:[[320,568,112,'rocket'],[1280,720,169,'sunArrow']]
-    const groups={SPLASH:splash,VOLLEY:volley,BEAM:beam,JUDGMENT:judgment,THUNDER:thunder,PUNCH:punches,MOON:cuts,PIERCING:piercing,DAJI:daji,OAK:oak,SLING:sling,SPLIT:split,STRIKE:strike,PULSES:pulses,BLASTS:blasts,CAI_YAN:caiYan,SUN_BIN:sunBin,ANGELA:angela,QIAO:qiao,MELEE:swings,ARTHUR:swords,WUKONG:staff,KAIZER:blades}
+    const groups={SPLASH:splash,VOLLEY:volley,BEAM:beam,JUDGMENT:judgment,THUNDER:thunder,PUNCH:punches,MOON:cuts,CLOUD:cloud,PIERCING:piercing,DAJI:daji,OAK:oak,SLING:sling,SPLIT:split,STRIKE:strike,PULSES:pulses,BLASTS:blasts,CAI_YAN:caiYan,SUN_BIN:sunBin,ANGELA:angela,QIAO:qiao,MELEE:swings,ARTHUR:swords,WUKONG:staff,KAIZER:blades}
     const selected=Object.keys(groups).find(key=>process.env[key])
-    const cases=selected?groups[selected]:screens.concat(splash,volley,beam,judgment,thunder,punches,cuts,daji,oak,piercing,sling,split,strike,blades,staff,swords,swings,qiao,angela,sunBin,caiYan,blasts,pulses)
+    const cases=selected?groups[selected]:screens.concat(splash,volley,beam,judgment,thunder,punches,cuts,cloud,daji,oak,piercing,sling,split,strike,blades,staff,swords,swings,qiao,angela,sunBin,caiYan,blasts,pulses)
     for(const args of cases)await check(browser,...args)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

@@ -732,3 +732,68 @@ test('a held turn after either Blade Tempest landing can still enter Prison befo
     assert.equal(hp-u.hp,fire.hpLoss)
   }
 })
+
+function breezeDash(start,follow,enter){
+  const s=scene(106,1,193)
+  const {g,u,step}=s
+  g.settings.autoAttack=false
+  // The last fraction of the dash enters the 2.4-unit launch circle.
+  u.y=50+(enter?(follow?5.97:6.38):0)
+  u.ranks[1]=1
+  step(start)
+  const v={x:0,y:enter?-1:1}
+  if(follow){
+    u.empowered=g.time+4
+    g.attack(u,null,v)
+  }else assert.ok(g.cast(u,1,v))
+  assert.ok(u.tempestDash)
+  return s
+}
+
+test('Breeze catches either Blade Tempest dash on the last scan but never a tick later',()=>{
+  for(const follow of [false,true])for(const late of [false,true]){
+    const start=(follow?16:4)+Number(late)
+    const {g,u,step}=breezeDash(start,follow,true)
+    const zone=g.warnings.find(w=>w.kind==='breeze')
+    const hp=u.hp,at=22/tickRate
+    if(!follow){
+      // The ground tell is visible before the caster commits to the hit.
+      assert.equal(groundWarning(g)?.at,late?undefined:at)
+      assert.equal(incomingFire(g,u).damage,0)
+      step(8-start)
+    }
+    const before=[g.time,g.seed,u.x,u.y,zone.at,zone.struck?.size]
+    const warning=groundWarning(g),fire=incomingFire(g,u)
+    assert.deepEqual([g.time,g.seed,u.x,u.y,zone.at,zone.struck?.size],before)
+    assert.equal(warning?.at,late?undefined:at)
+    if(!late){
+      assert.equal(blastLabel(u,warning,false),'Breeze · Entering')
+      assert.equal(fire.last,at)
+    }
+    while(g.time<at){
+      assert.equal(groundWarning(g)?.at,late?undefined:at)
+      assert.equal(u.hp,hp)
+      step()
+    }
+    assert.equal(u.hp,hp-fire.hpLoss)
+    assert.equal(u.hp<hp,!late)
+    assert.equal(u.stun>g.time,!late)
+    assert.equal(groundWarning(g),undefined)
+  }
+})
+
+test('Breeze does not mark a launch on an escaping dash unless the dash is interrupted',()=>{
+  for(const follow of [false,true])for(const cancel of [false,true]){
+    const {g,u,step}=breezeDash(follow?13:8,follow,false)
+    if(cancel)u.stun=g.time+.1
+    const warning=groundWarning(g),fire=incomingFire(g,u),hp=u.hp
+    assert.equal(blastLabel(u,warning,false),cancel?'Breeze · Launch':'Breeze · Moving clear')
+    assert.equal(warning.at,17/tickRate)
+    assert.equal(fire.hpLoss>0,cancel)
+    step(17-Math.round(g.time*tickRate))
+    assert.equal(u.hp,hp-fire.hpLoss)
+    assert.equal(u.stun>g.time,cancel)
+    step(5)
+    assert.equal(u.hp,hp-fire.hpLoss)
+  }
+})

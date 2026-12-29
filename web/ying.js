@@ -197,6 +197,12 @@ export function cloudSweep(start,to,v,damage,strength,rank){
     power:damage*(1+strength),slow:.15+.03*rank}
 }
 
+// A queued follow-up can start while the final slash is still live.
+export function activeCloud(u){
+  const d=u.cloudStrike
+  if(d&&d.life===u.life&&(d===u.sweepDash?d.action===u.action:u.walkFrom===d.end))return d
+}
+
 // The transition from trail to slash can produce two boxes on one
 // tick. Test both against the same pre-walk position and hit only once.
 export function cloudFrames(t,d,stun,wait=0){
@@ -252,6 +258,7 @@ function cloudchaser(g,u,start,v,hit,damage,rank){
     dash.previous=travel
     if(age+1e-8<chase.active)g.later(u,0,check)
   }
+  check.cloud=dash
   g.later(u,0,check)
 }
 

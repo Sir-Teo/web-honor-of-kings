@@ -559,6 +559,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     castGuard=null
     cancelState=null
     wheel.classList.remove('active','waiting','locked','canceling','tapAim','offsetTap')
+    if(!wheel.hidden||!cancel.hidden)view.invalidateHud()
     wheel.hidden=true
     status.parentElement.style.removeProperty('--wheel-top')
     showQueuedCancel(null)
@@ -1682,6 +1683,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         if(!manual)return
         tip.hide()
         castDragged=true
+        // Reserve the wheel and Cancel before the first drag frame.
+        // ResizeObserver runs after the world labels have been placed.
+        view.invalidateHud()
         cancel.hidden=!!edge
         if(castTouch){
           wheel.style.left=start.x+'px'

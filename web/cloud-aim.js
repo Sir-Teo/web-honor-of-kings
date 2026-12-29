@@ -4,7 +4,7 @@ import {sweepGuide} from './sweep-aim.js'
 import {coversStrike} from './strike-shapes.js'
 import {chase,chargeLevel} from './ying-timing.js'
 import {cloudPath,cloudScans,tapCloud} from './cloud-assist.js'
-import {cloudReach,spearDamage} from './ying.js'
+import {activeCloud,cloudReach,spearDamage} from './ying.js'
 import {tickRate,advanceTime} from './match-clock.js'
 import {controlDuration} from './boots.js'
 import {dashLanding,travel} from './nav.js'
@@ -66,11 +66,7 @@ export function cloudPlan(g){
   return {origin,to,dash,target,wait,queued:!!q}
 }
 
-// A queued follow-up can start while the final slash is still live.
-export function activeCloud(u){
-  const d=u.cloudStrike
-  if(d&&d.life===u.life&&(d===u.sweepDash?d.action===u.action:u.walkFrom===d.end))return d
-}
+export {activeCloud}
 
 export function cloudGuide(g,hidden){
   const {player:u,input:i,time:t}=g

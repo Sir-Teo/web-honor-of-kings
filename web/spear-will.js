@@ -12,7 +12,8 @@ export function willFrame(u,t,width,reduced,low){
   const age=t-u.willUntil+willArt.life
   const glow=!low&&!reduced&&particleFrame(icon.glow,age)
   const show=age>=icon.delay-1e-7
-  if(!show&&!glow)return
+  // Reserve the tile during the APK's opening delay even when Low
+  // or reduced motion skips the glow. The sprite itself stays hidden.
   const size=Math.round(Math.max(23,Math.min(36,width*.38)))
   const scale=reduced?1:curveValue(willArt.curve,Math.max(0,age-icon.delay)/willArt.life)/willArt.curve[0][1]
   return {frame:icon.frame,size,side:show?size*scale:0,glow}
@@ -39,7 +40,7 @@ export function spearBadges(game,reduced){
     draw(ctx,bar){
       if(!bar.will)return
       const {frame,size,side,glow}=bar.will
-      const x=bar.x,y=bar.y-bar.willTop+size/2
+      const x=bar.willX??bar.x,y=bar.y-bar.willTop+size/2
       if(glow&&mask.naturalWidth){
         if(!tint){
           const canvas=document.createElement('canvas')
