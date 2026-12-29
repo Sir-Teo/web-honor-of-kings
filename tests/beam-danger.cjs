@@ -4,7 +4,7 @@ const skillGesture=require('./skill-gesture.cjs')
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
 async function check(browser,width,height,mode=''){
-  const own=mode==='aim',crossing=mode==='crossing'
+  const thunder=mode==='thunder',own=mode==='aim'||thunder,crossing=mode==='crossing'
   const touch=width<1000,canvas=width<600
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   p.setDefaultTimeout(12000)
@@ -25,7 +25,7 @@ async function check(browser,width,height,mode=''){
     const c=CanvasRenderingContext2D.prototype,{fillText,drawImage}=c
     window.guides=[]
     c.fillText=function(label,...args){
-      if(String(label).startsWith('Beam · '))guides.push(label)
+      if(String(label).startsWith('Beam · ')||/^\d+ hits · /.test(label))guides.push(label)
       return fillText.call(this,label,...args)
     }
     c.drawImage=function(img,...args){
@@ -35,7 +35,7 @@ async function check(browser,width,height,mode=''){
     }
   },canvas)
   await p.goto(url)
-  if(crossing)await p.evaluate(async()=>{
+  if(crossing||thunder)await p.evaluate(async()=>{
     const {Match}=await import('./game.js')
     const tick=Match.prototype.tick
     Match.prototype.tick=function(...args){
@@ -46,7 +46,7 @@ async function check(browser,width,height,mode=''){
   await press('#solo')
   await press('.roster button:has-text("'+(own?'Angela':'Wukong')+'")')
   await press('#practice')
-  await press('.opponents [value="'+(own?167:142)+'"]')
+  await press('.opponents [value="'+(thunder?537:own?167:142)+'"]')
   await press('.practicePicker .gold')
   await p.waitForSelector('#score time')
   await press('#training')
@@ -65,7 +65,33 @@ async function check(browser,width,height,mode=''){
     })
     assert.deepEqual(await p.evaluate(name=>guides.filter(s=>s===name||s.startsWith('Beam · ')),name),[])
   }
-  if(crossing){
+  if(thunder){
+    await press('#resume')
+    await p.evaluate(()=>{
+      const [u,v]=match.heroes
+      match.wave=Infinity
+      Object.assign(match.settings,{leadAim:false,autoAttack:false})
+      Object.assign(u,{x:46,y:44,ranks:[1,1,1],nextShop:Infinity})
+      Object.assign(v,{x:52,y:40.5,ranks:[1,1,1],nextShop:Infinity,revealed:100,hp:10000,max:10000})
+      if(!match.cast(v,0,{x:0,y:1}))throw Error('Thunderblaze')
+      window.guard=v.shield
+    })
+    const beam=await skillGesture(p,p.locator('.spell.s2'),touch)
+    const hits=n=>p.waitForFunction(n=>guides.some(t=>t.startsWith(n+' hits · ')),n)
+    await beam.down()
+    await beam.move(40)
+    await step(0)
+    await hits(12)
+    await capture('thunder')
+    await beam.up()
+    await step(9)
+    await hits(11)
+    assert.ok(await p.evaluate(()=>{
+      const [,v]=match.heroes
+      return v.shield<guard&&v.hp===v.max&&v.burning===1
+    }))
+    await capture('guard')
+  }else if(crossing){
     await press('#resume')
     await p.evaluate(()=>{
       const [h,a]=match.heroes
@@ -143,13 +169,13 @@ async function check(browser,width,height,mode=''){
     await cleared('map-aim-red.png')
   }
   assert.deepEqual(errors,[])
-  console.log(width,height,own?'Steer and Stop':crossing?'Beam crossing':'Beam warning and Shroud',canvas?'Canvas':'3D')
+  console.log(width,height,thunder?'Beam through Thunderblaze':own?'Steer and Stop':crossing?'Beam crossing':'Beam warning and Shroud',canvas?'Canvas':'3D')
   await p.close()
 }
 
 ;(async()=>{
   const browser=await launch()
   try{
-    for(const size of [[568,320,'crossing'],[1280,720],[568,320],[390,844],[844,390,'aim'],[1280,720,'aim']])await check(browser,...size)
+    for(const size of [[568,320,'crossing'],[568,320,'thunder'],[1280,720],[568,320],[390,844],[844,390,'aim'],[1280,720,'aim']])await check(browser,...size)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

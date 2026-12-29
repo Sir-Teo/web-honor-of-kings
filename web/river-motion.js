@@ -1,28 +1,16 @@
 import {chargeMotion} from './assets/arthur-motion.js'
-import {chargePoint} from './arthur.js'
+import {attackDashRoute,chargeRoute,thunderRoute} from './attack-dash.js'
 import {chargeDash,chargeWindow} from './arthur-timing.js'
-import {staffPoint,staffTravel,ridePath,recallTick,endRecall} from './wukong.js'
+import {ridePath,recallTick,endRecall} from './wukong.js'
 import {tempestPoint} from './kaizer.js'
-import {halberdPoint,leapDuration,landing,takeoffTick} from './lu-bu.js'
-import {thunderPoint,dashDuration} from './devara-motion.js'
+import {halberdPoint,leapDuration,landing} from './lu-bu.js'
 import {homingMotion,combatSpeed} from './homing-arrival.js'
 import {manualHero} from './difficulty.js'
 import {steeringPath} from './ground-steering.js'
 import {areaLanding,shape} from './aim.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {skillDelay} from './skill-buffer.js'
-import {targetable} from './targeting.js'
 import {open} from './nav.js'
-
-// Reuse the live displacement clocks. A staff swing and a charged
-// attack have different travel and damage frames.
-function charge(d){
-  return {to:chargePoint(d,d.end),end:d.end,point:at=>chargePoint(d,at)}
-}
-
-function thunder(d){
-  return {to:d.end,end:d.at+dashDuration,point:at=>thunderPoint(d.start,d.end,d.length,at-d.at)}
-}
 
 function leap(u){
   const {start,to}=u.halberd
@@ -30,28 +18,7 @@ function leap(u){
 }
 
 export function riverMotion(g,u=g.player){
-  const d=u.staffDash||u.chargeDash||u.lightningDash
-  if(!d)return u.halberd?leap(u):undefined
-  const next=impactTime(g.time,0)
-  if(u.stun>next){
-    if(u.lightningDash&&!open(u.x,u.y))return {to:d.safe??d.start,end:g.time}
-    return
-  }
-  if(u.lightningDash)return thunder(d)
-  const shot=d.shot,target=shot?.v??d.target
-  if(shot&&(shot.done||u.life!==shot.sourceLife||g.concealed(target,u.team))||
-     u.staffDash&&u.life!==d.life||target&&!targetable(target,next,shot?.life??d.targetLife))return
-  const route=u.staffDash?{to:d.to,end:d.start+staffTravel,point:at=>staffPoint(d,at)}:charge(d)
-  // Both attacks stop before moving on the tick the target lifts off.
-  if(target?.halberd){
-    const lift=takeoffTick(target,g.time)
-    if(lift<=route.end+1e-8){
-      if(lift<=next)return
-      route.end=advanceTime(lift,-1/tickRate)
-      route.to=route.point(route.end)
-    }
-  }
-  return route
+  return u.halberd&&!u.staffDash&&!u.chargeDash&&!u.lightningDash?leap(u):attackDashRoute(g,u)
 }
 
 // Sling passes before every dash. Brand moves in caster order. Neither
@@ -60,6 +27,8 @@ function beforeDash(g,u,path,end){
   const first=impactTime(g.time,0),last=impactTime(g.time,end-g.time)
   return at=>at>last?path(at):at<=first?u:path(advanceTime(at,-1/tickRate))
 }
+
+const dashOnly=motion=>at=>at<=motion.end?motion.point(at):motion.to
 
 // Delayed blasts and pulse fields sample after displacement and before
 // walking. A teammate's dash is visible, but only the local hero can
@@ -77,7 +46,7 @@ export function blastMotion(g,u,early=false,fightAt){
     const {move,attack}=g.input
     return u===manualHero(g)&&!attack&&(move.x||move.y)?steeringPath(g,u,fightAt):()=>u
   }
-  const path=u===manualHero(g)?riverPath(g,motion,fightAt):at=>at<=motion.end?motion.point(at):motion.to
+  const path=u===manualHero(g)?riverPath(g,motion,fightAt):dashOnly(motion)
   return early?beforeDash(g,u,path,motion.end):path
 }
 
@@ -97,11 +66,11 @@ export function aimedRiverMotion(g,guide){
   if(id===166){
     if(!guide.path)return
     const d={to:guide.path.end,end:advanceTime(t,chargeDash),wave:{start:t,p:u},samples:chargeMotion.Spell1}
-    return {...charge(d),valiantUntil:advanceTime(t,chargeWindow)}
+    return {...chargeRoute(d),valiantUntil:advanceTime(t,chargeWindow)}
   }
   const d=guide.dash
   if(!d)return
-  if(id===537)return thunder(d)
+  if(id===537)return thunderRoute(d)
   return {to:d.to,end:d.end,point:at=>tempestPoint(d,at)}
 }
 
@@ -130,8 +99,11 @@ export function pulseRoute(g,u,groundAt,walkAs){
   const runner=cancel&&{...u}
   if(runner)endRecall(runner)
   const ride=!groundAt&&!cancel&&u.nimbus&&ridePath(g,u)
-  const motion=!groundAt&&u===g.player&&riverMotion(g)
+  const motion=!groundAt&&riverMotion(g,u)
   const path=fightAt=>{
+    // Visible teammates can cross a queued pulse before its scan.
+    // Only the player can resume walking with the local joystick.
+    if(motion&&u!==g.player)return dashOnly(motion)
     if(!runner)return motion?riverPath(g,motion,fightAt,false,walkAs):homingMotion(g,u,fightAt,false,walkAs)
     const walk=moves&&!g.input.attack&&steeringPath(g,runner,fightAt,walkAs)
     return at=>at<=next?u:walk?walk(at):runner

@@ -341,9 +341,11 @@ test('Angela smart taps keep the primary through the second step or acquire a da
     const {count,aim}=fire(true)
     assert.ok(aim.y>0)
     assert.equal(count,[5,6,12][slot])
-    const incoming=crossing(slot,13,1,true,0,{x:-1,y:0})
-    assert.ok(incoming.g.resolveCast(incoming.u,slot).target===incoming.v)
-    assert.ok(incoming.fire(true).count>0)
+    for(const id of [193,537]){
+      const incoming=crossing(slot,13,1,true,0,{x:-1,y:0},id)
+      assert.ok(incoming.g.resolveCast(incoming.u,slot).target===incoming.v)
+      assert.ok(incoming.fire(true).count>0)
+    }
   }
 })
 

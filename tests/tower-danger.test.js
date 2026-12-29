@@ -4,7 +4,8 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {flashLanding} from '../web/common.js'
 import {fortifyStructure} from '../web/attack-speed.js'
-import {incomingDefense,nextShotPower} from '../web/structures.js'
+import {defenseFlight,incomingDefense,nextShotPower} from '../web/structures.js'
+import {incomingHits} from '../web/team-aid.js'
 import {leavingDefenseRange,towerDanger} from '../web/tower-danger.js'
 import {rideNimbus} from '../web/wukong.js'
 import {dist} from '../web/kits.js'
@@ -647,5 +648,61 @@ test('a held joystick resumes after either Tempest landing, but a spent flick do
     step(Math.max(1,ready-end))
     assert.equal(d.attackAt,expected)
     if(enter)assert.deepEqual(risk.route,{x:u.x,y:u.y})
+  }
+})
+
+function dashAtTower(id,dir,held,bolt){
+  const {g,d,u,step,warn}=setup(id)
+  g.wave=Infinity
+  Object.assign(u,{x:49,y:50,ranks:[1,1,1],hp:5000,max:5000})
+  Object.assign(d,{x:u.x-(bolt?7:d.range-dir),y:50,next:bolt?0:6*dt})
+  if(bolt){
+    g.attack(d,u)
+    d.next=100
+  }
+  if(id===537)assert.ok(g.cast(u,0,{x:dir,y:0}))
+  else{
+    if(id===166)u.charge=4
+    else u.empowered=4
+    const target=g.add(1,'minion',{x:u.x+dir*(id===166?3:5),y:50},5000,1,1)
+    g.attack(u,target)
+    assert.ok(u.staffDash||u.chargeDash)
+  }
+  g.input.move.x=held
+  return {g,d,u,step,warn}
+}
+
+test('towers acquire on the dash crossing tick and drop shots avoided by dashing out',()=>{
+  for(const id of [166,167,537])for(const dir of [-1,1]){
+    const {g,d,u,step,warn}=dashAtTower(id,dir,0,false)
+    const predicted=warn()
+    if(dir<0){
+      assert.equal(predicted.at,6*dt)
+      assert.ok(dist(predicted.route,d)<=d.range)
+      assert.equal(predicted.exit,undefined)
+    }else assert.equal(predicted,undefined)
+    step(5)
+    assert.ok(!d.focus)
+    step(1)
+    assert.equal(d.focus===u,dir<0)
+    assert.equal(d.attackAt===g.time,dir<0)
+  }
+})
+
+test('incoming bolt and ally aid clocks follow the dash, interrupted landing and first held step',()=>{
+  for(const id of [166,167,537])for(const held of [-1,0,1])for(const stopped of [false,true]){
+    const {g,d,u,step}=dashAtTower(id,-1,held,true)
+    if(stopped)u.stun=.4
+    const hp=u.hp
+    const forecast=()=>defenseFlight(g.shots,u,g.time,[],g).at
+    const at=forecast()
+    step(3)
+    assert.equal(forecast(),at)
+    if(at<=g.time+.9)assert.equal(incomingHits(g,u).find(hit=>hit.u===d)?.at,at)
+    step(Math.round(at/dt)-4)
+    assert.equal(u.hp,hp)
+    step(1)
+    assert.equal(g.time,at)
+    assert.ok(u.hp<hp)
   }
 })

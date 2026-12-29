@@ -2,7 +2,7 @@ import {beamHits,beamGap,beamReach,beamWidth,pulseDelay} from './beam.js'
 import {channeling,beamPulses,beamSources} from './beam-forecast.js'
 import {impactTime,tickRate} from './match-clock.js'
 import {previewWait} from './skill-buffer.js'
-import {projectilePoint} from './kaizer-motion.js'
+import {strikeDash,strikeDashPoint} from './strike-motion.js'
 import {projectileStride,strideSamples} from './stride.js'
 import {shape} from './aim.js'
 import {turnedFlame,cinderPulses} from './angela.js'
@@ -74,9 +74,9 @@ function beamPreview(g,u,hidden,live){
   const contacts=new Map(),trails=[]
   for(const e of g.heroes){
     if(e.team===u.team||!e.hp||e.retired||hidden(e))continue
-    const track=!e.tempestDash&&g.settings.leadAim&&projectileStride(g,u,e)
-    if(!e.tempestDash&&dist(origin,e)>beamReach+beamWidth+(track?.speed||0)*(steps.at(-1).n-1)/tickRate)continue
-    const points=e.tempestDash?steps.map(s=>projectilePoint(g,e,s.at)):track&&strideSamples(e,track,steps)
+    const dash=strikeDash(e),track=!dash&&g.settings.leadAim&&projectileStride(g,u,e)
+    if(!dash&&dist(origin,e)>beamReach+beamWidth+(track?.speed||0)*(steps.at(-1).n-1)/tickRate)continue
+    const points=dash?steps.map(s=>strikeDashPoint(g,e,s.at)):track&&strideSamples(e,track,steps)
     const times=[]
     for(const [i,{source,at}] of steps.entries()){
       const point=points?.[i]??e

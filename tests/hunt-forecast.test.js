@@ -4833,3 +4833,43 @@ test('Earworm Smite follows crossing heroes and the terrain-clipped end of Valia
     if(immune)assert.ok(e.y>goal.y+1)
   }
 })
+
+test('Smite warns when a dashing bomb carrier will defeat the Overlord before a held release',()=>{
+  for(const id of [166,167,537])for(const direction of [-1,1]){
+    const {g,u,v,step,cue}=scene(167,1511,'overlord')
+    v.hp=450
+    const a=Object.assign(g.heroes[1],g.makeHero(heroes.find(h=>h.id===118),u.team,1),{
+      x:v.x-10,y:v.y,ranks:[1,1,1]
+    })
+    const e=Object.assign(g.makeHero(heroes.find(h=>h.id===id),1,1),{
+      x:v.x-6.5,y:v.y,ranks:[1,1,1],revealed:g.time+5,nextShop:Infinity
+    })
+    g.heroes.push(e)
+    g.units.push(e)
+    assert.ok(g.cast(a,0,{x:1,y:0}))
+    step(20)
+    const bomb=e.bomb
+    step(Math.round((bomb.until-g.time)*30)-8)
+    assert.equal(cue().text,'Smite now')
+    if(id===537)assert.ok(g.cast(e,0,{x:direction,y:0}))
+    else{
+      if(id===167)e.empowered=g.time+4
+      else e.charge=g.time+4
+      g.attack(e,g.add(0,'minion',{x:e.x+5.5*direction,y:e.y},5000,1,1))
+      assert.ok(e.staffDash||e.chargeDash)
+    }
+    const hint=cue()
+    assert.equal(hint.text,direction>0?'Bomb burst KO · 0.3s':'Smite now')
+    assert.equal(hint.at,direction>0?bomb.until:undefined)
+    assert.equal(e.bomb,bomb)
+    assert.equal(v.hp,450)
+    const visible=g.concealed.bind(g)
+    g.concealed=(subject,team)=>subject===e||visible(subject,team)
+    assert.equal(cue().text,'Smite now')
+    g.concealed=visible
+    step(7)
+    assert.ok(v.hp>0)
+    step()
+    assert.equal(!v.hp,direction>0)
+  }
+})

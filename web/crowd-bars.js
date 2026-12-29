@@ -822,6 +822,46 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
         }
       }
     }
+    // At the screen edge the shop and a small monster can leave
+    // exactly two narrow rows. Reserve the lock above the enemy and
+    // keep the allied dial beside the monster, clear of both bodies.
+    if(!row&&focus&&b.plainAlly){
+      const foe=heroes.find(a=>a.plainEnemy&&!a.compact&&b.y>a.y&&b.x<a.x&&
+        a.x<focusBox.left&&framesOverlap(a,b))
+      if(foe){
+        const fixed=obstacles().filter(o=>o!==box&&o!==foe.bounds)
+        for(const x of [Math.round(b.x),Math.round(foe.x)]){
+          if(x-b.x>20)continue
+          const lower=above(x,b.y,38,25,5,11,fixed,w,22,null,false,0)
+          if(!lower||lower.bottom>h-2)continue
+          const center=Math.round(foe.x)
+          const upper=above(center,foe.y,38,26,16,12,[...fixed,lower],w,28,null,false,0)
+          if(!upper||upper.bottom>lower.top)continue
+          statusRow(foe,center,upper.y,.25,16,upper)
+          b.x=box.x=x
+          row=lower
+          k=.25
+          break
+        }
+      }
+    }
+    // A fuse above the hostile strip keeps the carrier in place.
+    // Use the space under a nearby cub and beside the enemy dial.
+    if(!row&&focus&&b.plainAlly){
+      const carrier=heroes.find(a=>a.timer?.bomb&&a.x>b.x&&a.x<focus.x&&
+        a.u.team!==b.u.team&&framesOverlap(a,b))
+      if(carrier){
+        const x=Math.floor(carrier.bounds.left)-31
+        if(x<b.x&&b.x-x<=93*b.heroScale){
+          const slot=above(x,b.y,45,30,6,13,obstacles(),w,44,box,false,0)
+          if(slot&&slot.bottom<=h-2){
+            b.x=box.x=x
+            row=slot
+            k=.30
+          }
+        }
+      }
+    }
     // A tall control badge can block the last row above its owner.
     // Keep the ally beside it if the dial also clears chat and the body.
     if(!row&&b.plainAlly){

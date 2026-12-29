@@ -1,3 +1,4 @@
+import {attackDashRoute} from './attack-dash.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {windBonus} from './boots.js'
 import {homingWait} from './projectiles.js'
@@ -13,16 +14,24 @@ export function defenseMotion(g,u,fightAt,runner=u,walkAs){
   return steering(g,u)&&steeringPath(g,runner,fightAt,walkAs)
 }
 
-// Blade Tempest moves before released bolts. A tower picking its next
+// Attack dashes move before released bolts. A tower picking its next
 // target also sees the walk after landing, which follows bolt contact.
 export function homingMotion(g,u,fightAt,afterWalk=false,walkAs){
   const sample=walk=>walk&&afterWalk?at=>walk(advanceTime(at,1/tickRate)):walk
-  if(!u.tempestDash)return sample(defenseMotion(g,u,fightAt,u,walkAs))
-  const dash=at=>projectilePoint(g,u,at)
+  let dash,end
+  if(u.tempestDash){
+    dash=at=>projectilePoint(g,u,at)
+    end=u.tempestDash.end
+  }else if(u.staffDash?.to||u.chargeDash?.to||u.lightningDash?.end){
+    const path=attackDashRoute(g,u)
+    end=path?.end??g.time
+    dash=path?at=>at+1e-8>=end?path.to:path.point(at):()=>u
+  }else return sample(defenseMotion(g,u,fightAt,u,walkAs))
   if(u!==g.player||!g.input?.move?.x&&!g.input?.move?.y)return dash
   // A flick consumed during the dash cannot replay after landing.
-  const end=u.tempestDash.end,to=dash(end)
-  const runner={...u,x:to.x,y:to.y,tempestDash:null,walkFrom:to===u?u.walkFrom:end}
+  const to=dash(end)
+  const runner={...u,x:to.x,y:to.y,tempestDash:null,staffDash:null,chargeDash:null,lightningDash:null,
+    walkFrom:to===u?u.walkFrom:end}
   const scene=Object.assign(Object.create(g),{player:runner})
   const walk=sample(defenseMotion(scene,runner,fightAt,runner,walkAs))
   if(!walk)return dash

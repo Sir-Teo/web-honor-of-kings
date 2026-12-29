@@ -90,7 +90,7 @@ import {doubleDuration,splitElapsed} from './double-motion.js'
 import {prepareDouble,shadeDouble} from './wukong-double.js'
 import {launchPhase} from './control.js'
 import {updateDefeat} from './golem-death.js'
-import {queuedThrow} from './skill-buffer.js'
+import {queuedSkill,queuedThrow} from './skill-buffer.js'
 import {fanPreview} from './fan-aim.js'
 import {fanStep} from './fan-steering.js'
 import {fanDanger} from './fan-danger.js'
@@ -2621,7 +2621,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const jumpPlan=!impact&&player.hero.id===105&&tremorPreview(game)
     const indicator=!impact&&skillRing(game,slamPlan,jumpPlan,blastPlan)
     const castCenter=vault?.returnPoint??(indicator&&player.hero.id===109&&!game.input.castError?heartOrigin(game):undefined)
-    const ringOrigin=indicator?.origin??castCenter??displayPoint(player)
+    const openingSearch=indicator&&player.hero.id===106&&!game.input.castError&&game.input.shape===shape(player.hero,2)?
+      meteorAim(game,player,true):undefined
+    const ringOrigin=indicator?.origin??castCenter??(openingSearch&&openingSearch.origin!==player?openingSearch.origin:displayPoint(player))
     const aimingFlash=game.input.preview&&!game.input.cancel&&!game.input.castError&&player.common==='flash'&&
       game.input.shape===shape(player.hero,3,'flash')&&!game.replay
     const flashPoint=aimingFlash&&canUseCommon(game,player)&&flashLanding(player,game.input.preview)
@@ -3007,9 +3009,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const spec=game.input.shape
     const gearAim=game.input.inspectRoam&&!aim&&ending==null&&roamAim(game)
     const reservedHeal=!aim&&!gearAim&&ending==null&&queuedHealAim(game)
-    const showFan=player.hero.id===106&&player.hp&&!game.replay&&game.winner==null
-    const queuedFan=showFan&&!player.fan&&!game.input.cancel&&!game.input.castError&&queuedThrow(game,0)
+    const showQiao=player.hero.id===106&&player.hp&&!game.replay&&game.winner==null
+    const queuedFan=showQiao&&!player.fan&&!game.input.cancel&&!game.input.castError&&queuedThrow(game,0)
     const reservedFan=queuedFan&&fanPreview(game,player,queuedFan,e=>hidden.has(e))
+    const reservedStorm=showQiao&&queuedSkill(game,2)&&meteorAim(game,player,true)
     if(gearAim){
       drawAim(ctx,screen(player),s,aspect,{kind:'self',reach:gearAim.reach},player.face,player)
       if(gearAim.ally)drawLink(ctx,screen,player,t,true,gearAim.ally)
@@ -3221,11 +3224,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
             caption=cancelCaption(cancelBounds,screen(point),coverageRadius(reservedHeal.name))
             if(caption)break
           }
-        }else if(reservedFan){
-          for(const [target,entry] of reservedFan.contacts){
+        }else if(reservedFan||reservedStorm){
+          const targets=reservedStorm?reservedStorm.pool:reservedFan.contacts.keys()
+          for(const target of targets){
             if(!target.hero)continue
-            const point=screen(fanAnchor(target,entry))
-            caption=cancelCaption(cancelBounds,point,1.45*s)
+            const point=screen(reservedStorm?stormAnchor(reservedStorm,target):fanAnchor(target,reservedFan.contacts.get(target)))
+            caption=cancelCaption(cancelBounds,point,(reservedStorm?1.5:1.45)*s)
             if(caption){
               leftMark=point[0]>cancelBounds.left+cancelBounds.width/2
               break
@@ -3805,8 +3809,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     if(desktop){
       const crowded=sorted.some(b=>b.u.team!==player.team&&Math.abs(b.x-w/2)<w*.17&&b.y>h*.12&&b.y<h*.32)||
-        w>h&&otherBars.some(b=>b.core&&Math.abs(b.x-w/2)<180&&(
-          b.core.bottom>h*.2&&b.core.top<h*.2+34||
+        w>h&&otherBars.some(b=>(b.core||b.label)&&Math.abs((b.labelX??b.x)-w/2)<180&&(
+          b.core&&b.core.bottom>h*.2&&b.core.top<h*.2+34||
           b.bounds&&b.bounds.bottom>h*.2&&b.bounds.top<h*.2+34))
       root.classList.toggle('crowded',crowded)
       // The compact status banner normally sits just above the bars. Move it
@@ -4280,7 +4284,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     function fanAnchor(target,entry){
       return (strikeDash(target)||target.halberd)&&entry.point||target
     }
-    if(showFan){
+    if(showQiao){
       const ready=aim&&!game.input.cancel&&!game.input.castError
       const unseen=e=>hidden.has(e)
       let trace=reservedFan
@@ -4519,7 +4523,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       ctx.restore()
     }
     let healingAim,heartHint,stormHint
-    const nextSearch=!aim&&!danger&&player.meteorUntil>t?meteorAim(game,player):undefined
+    const nextSearch=!reservedStorm&&!aim&&!danger&&player.meteorUntil>t?meteorAim(game,player):undefined
     function drawSearch(search){
       for(const {target,p,inside} of search.trails){
         markStride(target,p,inside)
@@ -4527,7 +4531,37 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       }
       if(search.origin!==player)markStride(player,search.origin,true)
     }
+    function stormAnchor(search,e){
+      return search.trails.find(t=>t.target===e&&t.inside)?.p??e
+    }
+    function reserveBody(taken,unit){
+      const [x,y]=hudPoint(unit)
+      taken.push({left:x-.75*s,right:x+.75*s,top:y-1.9*s,bottom:y+.45*s})
+    }
+    function drawOpening(search){
+      stormHint=search.hint
+      drawSearch(search)
+      const labels=[],taken=occupied.concat(barControls)
+      reserveBody(taken,player)
+      for(const e of search.pool){
+        const point=stormAnchor(search,e)
+        ring(...screen(point),1.5*s,'#ff98d0',2)
+        if(!e.hero)continue
+        const [x,y]=hudPoint(point)
+        if(x<0||x>w||y<0||y>h)continue
+        reserveBody(taken,e)
+        const hit=firstMeteor(game,player,e,search.at)
+        const result=hit.protection||(hit.lethal?'KO':'−'+Math.round(hit.hpLoss)+' HP')
+        labels.push({x,y,text:'First meteor · '+result,color:hit.lethal||hit.protection?'#ffab98':'#ffc1e5'})
+      }
+      if(labels.length)captionMarkers(stormHint,labels,taken)
+    }
     if(nextSearch)drawSearch(nextSearch)
+    if(reservedStorm){
+      const {origin}=reservedStorm
+      drawAim(ctx,screen(origin),s,aspect,shape(player.hero,2),player.face,origin)
+      drawOpening(reservedStorm)
+    }
     if(gearAim){
       if(gearAim.name!=='Mirror Domain')healingAim=gearAim
       const labels=[]
@@ -4680,23 +4714,14 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           ring(...screen(e),1.5*s,e.kind==='tower'||e.kind==='base'?'#ffda72':'#76ecff',2)
         }
       }
-      const storm=player.hero.id===106&&spec===shape(player.hero,2)
+      if(openingSearch)drawOpening(openingSearch)
       const charm=player.hero.id===109&&spec===shape(player.hero,1)
       const hearts=player.hero.id===109&&spec===shape(player.hero,2)
-      if(storm||charm||hearts){
+      if(charm||hearts){
         const labels=[],taken=occupied.concat(barControls)
-        const reserve=unit=>{
-          const [x,y]=hudPoint(unit)
-          taken.push({left:x-.75*s,right:x+.75*s,top:y-1.9*s,bottom:y+.45*s})
-        }
-        reserve(player)
+        reserveBody(taken,player)
         const target=game.input.castTarget
-        const search=storm?meteorAim(game,player,true):undefined
-        if(search){
-          stormHint=search.hint
-          drawSearch(search)
-        }
-        const current=storm?search?.pool??[]:hearts?heartTargets(game,player,2):target?[target]:[]
+        const current=hearts?heartTargets(game,player,2):target?[target]:[]
         const volley=hearts?heartDraws(game,player,current):undefined
         const targets=volley?.targets??current,last=volley?.draws.at(-1)
         if(last&&!volley.canceled&&!castCenter&&last.origin!==player)markStride(player,last.origin,true)
@@ -4715,22 +4740,16 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           if(!e.hero||!player.ranks[charm?1:2]||charm&&dist(player,e)>spec.reach)continue
           const [x,y]=hudPoint(e)
           if(x<0||x>w||y<0||y>h)continue
-          reserve(e)
-          if(storm){
-            const hit=firstMeteor(game,player,e,search.at)
-            const result=hit.protection||(hit.lethal?'KO':'−'+Math.round(hit.hpLoss)+' HP')
-            labels.push({x,y,text:'First meteor · '+result,color:hit.lethal||hit.protection?'#ffab98':'#ffc1e5'})
-          }else{
-            if(hearts&&labels.length){
-              if(e!==focus)continue
-              labels.length=0
-            }
-            const slot=charm?1:2
-            const hit=charmHit??heartCaption(game,player,e,slot,targets.length,volley)
-            if(hit.point)markStride(e,hit.point,true)
-            heartHint={slot,text:e.hero.name+' · '+hit.text}
-            labels.push({x,y,text:hit.text,color:hit.lethal||hit.out?'#ffab98':gold?'#ffda72':'#ffc1e5'})
+          reserveBody(taken,e)
+          if(hearts&&labels.length){
+            if(e!==focus)continue
+            labels.length=0
           }
+          const slot=charm?1:2
+          const hit=charmHit??heartCaption(game,player,e,slot,targets.length,volley)
+          if(hit.point)markStride(e,hit.point,true)
+          heartHint={slot,text:e.hero.name+' · '+hit.text}
+          labels.push({x,y,text:hit.text,color:hit.lethal||hit.out?'#ffab98':gold?'#ffda72':'#ffc1e5'})
         }
         if(labels.length){
           if(plan)drawStep(plan.end,taken,'Step to isolate')
@@ -4743,7 +4762,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         if(vaultHit?.label)groundLabel(e,vaultHit.label,vaultHit.blocked?'#ffab94':'#ffe087',2*s)
       }
       healingAim=healAim(game,spec)
-      const aimCenter=healingAim?.origin??notes?.origin??fanStart??soul?.origin??roaring?.plan.origin??launch
+      const aimCenter=openingSearch?.origin??healingAim?.origin??notes?.origin??fanStart??soul?.origin??roaring?.plan.origin??launch
       const flameGuide=flame&&(blink||flame.spec===spec)
       if((!sweepAim||player.hero.id===538)&&!tempest&&!flameGuide&&(!clock||clock.shot)&&!indicator&&spec.kind!=='sector'&&spec.kind!=='area'&&spec.kind!=='box')
         drawAim(ctx,screen(aimCenter),s,aspect,pierce?.spec===spec?pierce.guide:spec,direction,aimCenter,!!indicator)

@@ -456,3 +456,78 @@ test('a soldier replaces an airborne hero on the next search without disclosing 
   step(2)
   assert.equal(g.fx.find(f=>f.kind==='meteor').target,m)
 })
+
+function stormCrossing(id,leaving,active=false){
+  const setup=scene(id),{g,u,e,step,cast}=setup
+  g.time=20
+  g.wave=Infinity
+  g.settings.autoAttack=false
+  Object.assign(u,{x:46,y:50,nextShop:100})
+  Object.assign(e,{x:54+(leaving?-.4:.4),y:50,hp:10000,max:10000,revealed:100,nextShop:100,ranks:[1,1,1]})
+  if(active){cast();step(2)}
+  const v={x:leaving?1:-1,y:0}
+  if(id===537||id===193)assert.ok(g.cast(e,id===537?0:1,v))
+  else{
+    const m=g.add(0,'minion',{x:e.x+5.5*v.x,y:e.y},5000,1,1)
+    e[id===166?'charge':'empowered']=g.time+4
+    g.attack(e,m)
+    assert.ok(e.staffDash||e.chargeDash)
+  }
+  const rolls=[]
+  g.sample=pool=>{
+    rolls.push({at:g.time,eligible:pool.includes(e),x:e.x,origin:u.x})
+    return pool[0]
+  }
+  return {...setup,rolls,v}
+}
+
+test('Meteor Storm searches after visible lunges but before walking with either Lead setting',()=>{
+  for(const lead of [true,false])for(const id of [166,167,193,537])for(const leaving of [true,false]){
+    const {g,u,e,step,rolls,v}=stormCrossing(id,leaving)
+    g.settings.leadAim=lead
+    u.silence=20.2
+    g.input.move=v
+    const before=[g.seed,u.x,e.x,u.mana]
+    const held=meteorAim(g,u,true)
+    assert.deepEqual([g.seed,u.x,e.x,u.mana],before)
+    assert.ok(requestSkill(g,2))
+    step(3)
+    const buffered=g.input.bufferedSkill,queued=meteorAim(g,u,true)
+    assert.ok(buffered&&buffered===g.input.bufferedSkill)
+    assert.equal(rolls.length,0)
+    step(5)
+    assert.equal(rolls.length,1)
+    const [live]=rolls
+    for(const plan of [held,queued]){
+      assert.equal(plan.pool.includes(e),live.eligible)
+      assert.equal(plan.at,live.at)
+      assert.ok(Math.abs(plan.origin.x-live.origin)<1e-7)
+      const path=plan.trails.find(t=>t.target===e)
+      if(path){
+        assert.equal(path.inside,live.eligible)
+        assert.ok(Math.abs(path.p.x-live.x)<1e-7)
+      }
+    }
+  }
+})
+
+test('an active Storm replaces departing heroes with soldiers and excludes hidden dash paths',()=>{
+  for(const leaving of [true,false])for(const hidden of [true,false]){
+    const {g,u,e,step,rolls}=stormCrossing(167,leaving,true)
+    g.settings.leadAim=false
+    const m=g.add(1,'minion',{x:47,y:50},3000,1,1)
+    m.revealed=100
+    if(hidden){
+      e.revealed=0
+      e.hiddenUntil=30
+    }
+    const search=meteorAim(g,u)
+    assert.equal(search.pool.length,1)
+    assert.ok(search.pool[0]===(leaving||hidden?m:e))
+    assert.equal(search.trails.length,hidden?0:1)
+    assert.equal(rolls.length,0)
+    step(15)
+    assert.equal(rolls[0].eligible,!leaving&&!hidden)
+    assert.equal(rolls[0].at,search.at)
+  }
+})

@@ -1,5 +1,6 @@
 import {activeStorm,stormPool,stormEligible} from './xiao-qiao.js'
 import {meteorHit,stormLimit,stormRadius,stormRelease,stormSearches} from './qiao-timing.js'
+import {strikeDash,strikeDashPoint} from './strike-motion.js'
 import {halberdLandingPoint} from './lu-bu.js'
 import {fallingMeteor,dodgesMeteor} from './meteor-contacts.js'
 import {impactTime} from './match-clock.js'
@@ -50,20 +51,22 @@ export function meteorAim(g,u,opening=false){
   if(!opening&&!storm)return
   const t=g.time,wait=storm?storm.next-t:previewWait(g,2)+stormRelease
   const at=impactTime(t,wait),lead=g.settings.leadAim
-  const origin=lead&&steering(g,u)?steerBefore(g,u,at):u
+  const origin=steering(g,u)?steerBefore(g,u,at):u
   const position=lead&&stridePositions(g,u)
   const reach=stormRadius+(lead?maxStrideSpeed*(at-t):0)+Math.hypot(origin.x-u.x,origin.y-u.y)
   const candidates=[],trails=[]
   for(const e of g.units){
-    const landing=halberdLandingPoint(e,at)
+    // The search resolves after committed dashes but before the next
+    // walk. A dash can enter from beyond the walking search radius.
+    const landing=halberdLandingPoint(e,at),dash=strikeDash(e)
     if(!stormEligible(e,at,storm?.hits)||dodgesMeteor(e,t,at)||
-      enemyDistance(u,e,origin,reach,at,landing)<0||g.concealed(e,u.team))continue
-    const p=e.halberd?landing??e:position?position(e,at):e
+      !dash&&enemyDistance(u,e,origin,reach,at,landing)<0||g.concealed(e,u.team))continue
+    const p=e.halberd?landing??e:dash?strikeDashPoint(g,e,at):position?position(e,at):e
     const inside=enemyDistance(u,e,origin,stormRadius,at,p)>=0
     const here=enemyDistance(u,e,u,stormRadius,t)>=0
     if(!inside&&!here||unavailable(g,u,e,storm,at))continue
     if(inside)candidates.push(e)
-    if(e.hero&&(here!==inside||opening&&p!==e))trails.push({target:e,p,inside})
+    if(e.hero&&(here!==inside||(opening||dash)&&p!==e))trails.push({target:e,p,inside})
   }
   const pool=stormPool(candidates)
   const n=pool.length,hero=pool[0]?.hero

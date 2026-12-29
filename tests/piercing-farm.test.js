@@ -4301,3 +4301,51 @@ test('Earworm counts a visible dash before interception and stops it only on a s
     assert.deepEqual(actual,ticks)
   }
 })
+
+test('a visible charge, staff lunge or Thunderblaze can carry an attached fuse into a last hit',()=>{
+  for(const id of [166,167,537])for(const direction of [-1,1]){
+    const {g,u,a,m,other,step}=scene(118,169,6,10)
+    a.ranks=[1,1,1]
+    Object.assign(other,{x:50,y:55})
+    const e=Object.assign(g.makeHero(hero(id),1,1),{
+      x:m.x-6,y:m.y,ranks:[1,1,1],revealed:10,nextShop:100
+    })
+    g.heroes.push(e)
+    g.units.push(e)
+    assert.ok(g.cast(a,0,forwardCast))
+    step(20)
+    const bomb=e.bomb
+    step(Math.round((bomb.until-g.time)*30)-8)
+    const clear=direction<0
+    assert.equal(lastHitGuide(g)?.unit,m)
+    let target
+    if(id===537)assert.ok(g.cast(e,0,{x:direction,y:0}))
+    else{
+      if(id===167)e.empowered=g.time+4
+      else e.charge=g.time+4
+      target=g.add(0,'minion',{x:e.x+5.5*direction,y:e.y},5000,1,1)
+      g.attack(e,target)
+      assert.ok(e.staffDash||e.chargeDash)
+    }
+    const snapshot=()=>[g.seed,e.x,e.y,e.hp,e.bomb,m.hp,g.queue.length]
+    const before=snapshot()
+    const check=()=>laneSpellContacts(g,u.team,8).get(m)??[]
+    assert.equal(lastHitHint(g,m),clear)
+    assert.equal(lastHitGuide(g)?.unit,clear?m:other)
+    assert.deepEqual(check().map(h=>[h.kind,h.tick,h.power]),clear?[]:[['fuse',8,bomb.damage]])
+    const visible=g.concealed.bind(g)
+    g.concealed=(subject,team)=>subject===e||visible(subject,team)
+    assert.deepEqual(check(),[])
+    g.concealed=visible
+    if(target)target.life++
+    else e.stun=g.time+1
+    assert.deepEqual(check(),[])
+    if(target)target.life--
+    else e.stun=0
+    assert.deepEqual(snapshot(),before)
+    step(7)
+    assert.equal(m.hp,36)
+    step()
+    assert.equal(m.hp,clear?36:0)
+  }
+})

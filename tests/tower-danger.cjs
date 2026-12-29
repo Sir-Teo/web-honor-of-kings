@@ -48,7 +48,7 @@ async function betweenTicks(browser){
 }
 
 async function check(browser,width,height,escape){
-  const touch=width<1000,canvas=width<600,dash=escape==='dash'
+  const touch=width<1000,canvas=width<600,dash=escape==='dash',thunder=escape==='thunder'
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
   p.setDefaultTimeout(15000)
@@ -64,7 +64,7 @@ async function check(browser,width,height,escape){
     const c=CanvasRenderingContext2D.prototype,{fillText,drawImage}=c
     window.guides=[]
     c.fillText=function(label,...args){
-      if(/^(Tower · Next|Tower shot incoming|Leaves tower range|In tower range)/.test(label))guides.push(label)
+      if(/^(Tower · Next|Tower fires in|Tower shot incoming|Leaves tower range|In tower range)/.test(label))guides.push(label)
       return fillText.call(this,label,...args)
     }
     c.drawImage=function(img,...args){
@@ -74,8 +74,16 @@ async function check(browser,width,height,escape){
   },canvas)
   const press=s=>touch?p.tap(s):p.click(s)
   await p.goto(url)
+  if(thunder)await p.evaluate(async()=>{
+    const {Match}=await import('./game.js')
+    const tick=Match.prototype.tick
+    Match.prototype.tick=function(...args){
+      window.match=this
+      return tick.apply(this,args)
+    }
+  })
   await press('#solo')
-  await press(dash?'.roster button:has-text("Lian Po")':'.roster button:has-text("Arthur")')
+  await press(thunder?'.roster button:has-text("Devara")':dash?'.roster button:has-text("Lian Po")':'.roster button:has-text("Arthur")')
   await press('#practice')
   await press('.opponents [value="109"]')
   await press('.practicePicker .gold')
@@ -95,6 +103,31 @@ async function check(browser,width,height,escape){
     await new Promise(requestAnimationFrame)
     return [...new Set(guides)]
   },n)
+  if(thunder){
+    await p.evaluate(()=>{
+      const u=match.player,d=match.defenses.find(d=>d.team&&d.tier===3&&d.lane===1)
+      match.wave=Infinity
+      match.settings.autoAttack=false
+      Object.assign(u,{x:49,y:50,ranks:[1,1,1]})
+      Object.assign(d,{x:u.x-d.range-1,y:u.y,next:match.time+6/30})
+    })
+    assert.deepEqual(await step(0),[])
+    const {down,move,up}=await skillGesture(p,p.locator('.spell.s0'),touch)
+    await down()
+    await move(-45)
+    await up()
+    const first=await step(0)
+    await capture('thunder')
+    assert.ok(first.includes('Tower fires in 0.20s')&&!first.includes('exit'),first.join(', '))
+    const last=await step(5)
+    assert.ok(last.includes('Tower fires in 0.03s')&&!last.includes('exit'),last.join(', '))
+    assert.ok((await step(1)).includes('Tower shot incoming'))
+    assert.ok(await p.evaluate(()=>match.shots.some(s=>s.u.kind==='tower'&&s.v===match.player)))
+    assert.deepEqual(errors,[])
+    console.log(width,height,'Thunderblaze crossing, countdown and tower lock OK')
+    await p.close()
+    return
+  }
   await p.keyboard.down('w')
   await p.keyboard.down('d')
   if(dash){
@@ -162,6 +195,8 @@ async function check(browser,width,height,escape){
 ;(async()=>{
   const browser=await launch()
   try{
+    for(const [width,height] of [[740,320],[320,568]])await check(browser,width,height,'thunder')
+    if(process.env.TOWER_DASH)return
     await betweenTicks(browser)
     for(const scenario of [[1280,720,'dash'],[390,844,'dash'],[740,320,'dash'],[320,568,'dash'],[1280,720,'flash'],[390,844,'flash'],[844,390,'flash'],
       [320,568,'wait'],[568,320,'walk'],[1024,680,'wait']])await check(browser,...scenario)

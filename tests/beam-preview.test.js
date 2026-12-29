@@ -6,6 +6,8 @@ import {shape} from '../web/aim.js'
 import {flamePreview} from '../web/flame-preview.js'
 import {brillianceForecast} from '../web/shot-forecast.js'
 import {requestSkill} from '../web/skill-buffer.js'
+import {incomingHits} from '../web/team-aid.js'
+import {beamContacts} from '../web/beam-forecast.js'
 import {placeTargets} from '../web/practice.js'
 
 const hero=id=>heroes.find(h=>h.id===id)
@@ -301,5 +303,75 @@ test('a brief flick steers the first beam tick or walks during the queue, never 
     assert.ok(Math.abs(u.face.y-held.aim.y)<1e-8)
     step(90)
     assert.equal(g.practice.combo?.hits??0,times(held).length)
+  }
+})
+
+function crossingDash(id,side,{age=0,wait=0,lead=false,gap=6}={}){
+  const g=new Match(hero(142),{leadAim:lead,groupAim:false,autoAttack:false},null,heroes,null,'Standard',null,hero(id))
+  const [u,v]=g.heroes
+  Object.assign(u,{x:46,y:44,face:east,ranks:[1,1,1],silence:wait/30,nextShop:Infinity})
+  Object.assign(v,{x:u.x+gap,y:u.y+side,revealed:15,hp:10000,max:10000,ranks:[1,1,1],nextShop:Infinity})
+  g.bot=g.defend=()=>{}
+  g.wave=Infinity
+  const step=n=>{while(n-->0)g.tick(1/30)}
+  if(age){
+    assert.ok(g.cast(u,2,east))
+    step(age)
+  }else Object.assign(g.input,{shape:shape(u.hero,2),preview:east})
+  const dir=gap>6?{x:-1,y:0}:{x:0,y:1}
+  if(id===537)assert.ok(g.cast(v,0,dir))
+  else{
+    const m=g.add(u.team,'minion',{x:v.x+dir.x*4,y:v.y+dir.y*4},5000,0,1)
+    if(id===166)v.charge=4
+    else v.empowered=4
+    g.attack(v,m)
+    assert.ok(v.chargeDash||v.staffDash)
+  }
+  const times=(hidden=()=>false)=>flamePreview(g,null,hidden).plan.contacts.get(v)?.map(tick)??[]
+  const actual=[],hurt=g.hurt.bind(g)
+  g.hurt=(a,b,...args)=>{
+    if(a===u&&b===v)actual.push(tick(g.time))
+    return hurt(a,b,...args)
+  }
+  return {g,u,v,times,step,actual}
+}
+
+test('held and live Brilliance count crossings without walk lead, including the first mid-dash pulse',()=>{
+  for(const [id,side,age,count] of [
+    [166,0,0,0],[167,-2.5,0,12],[537,-3.5,0,12],
+    [166,0,8,1],[167,-2.5,8,11],[537,-3.5,5,12],[537,-3.5,8,11]
+  ]){
+    const {g,u,v,times,step,actual}=crossingDash(id,side,{age})
+    const before=[g.time,g.seed,v.x,v.y,v.shield,g.queue.length]
+    assert.deepEqual(times(()=>true),[])
+    const expected=times()
+    assert.equal(expected.length,count)
+    assert.deepEqual([g.time,g.seed,v.x,v.y,v.shield,g.queue.length],before)
+    if(!age){
+      g.input.preview=null
+      assert.ok(requestSkill(g,2,east))
+    }
+    assert.deepEqual(beamContacts(g,u,v,()=>({x:52,y:48})),[])
+    assert.equal(beamContacts(g,u,v,()=>({x:52,y:44})).length,12)
+    const incoming=incomingHits(g,v)?.filter(h=>h.source===u.beamShot).map(h=>tick(h.at))??[]
+    assert.deepEqual(incoming,expected.filter(t=>t<=age+27))
+    step(96-age)
+    assert.deepEqual(actual,expected)
+  }
+})
+
+test('tap Brilliance covers a visible incoming dash or delayed release without retargeting a drag',()=>{
+  for(const [id,gap,wait] of [[166,6,0],[167,6,7],[537,13,0]]){
+    const {g,u,v,times,step,actual}=crossingDash(id,gap>6?1:0,{lead:true,gap,wait})
+    assert.equal(g.resolveCast(u,2,east).v.y,0)
+    const tap=g.resolveCast(u,2)
+    assert.ok(tap.target===v&&tap.v.y>0)
+    g.input.preview=tap.v
+    const expected=times()
+    assert.equal(expected.length,12)
+    g.input.preview=null
+    assert.ok(requestSkill(g,2))
+    step(96+wait)
+    assert.deepEqual(actual,expected)
   }
 })

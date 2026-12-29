@@ -1795,7 +1795,7 @@ export class Match{
       // A visible dash can end inside the throw before the projectile
       // arrives. Only acquire it if the ordinary search found nobody.
       return rim||this.preferredEnemy(limit,{heroesOnly:true,origin,
-        project:e=>(supportThrow(id,i)||id===106&&!i?strikeDash(e):e.tempestDash)&&strikeDashPoint(this,e,Infinity)})
+        project:e=>(supportThrow(id,i)||id===142||id===106&&!i?strikeDash(e):e.tempestDash)&&strikeDashPoint(this,e,Infinity)})
     }
     return target
   }
@@ -1860,7 +1860,7 @@ export class Match{
     // not disable a hero lock acquired with the precision wheel.
     const releasePoint=lianWait?lianTarget(this,Math.round(lianWait*tickRate)):
       u===human&&(!aim||portrait)&&
-        (groundCast(id,i)||supportThrow(id,i)||id===106&&!i?blastRelease(this,i):sweepRelease(this,i))
+        (groundCast(id,i)||supportThrow(id,i)||id===142||id===106&&!i?blastRelease(this,i):sweepRelease(this,i))
     const lockedAim=chosen&&(portrait||!aim||useLock)
     if(lockedAim){
       const p=swing?.point(chosen)??(releasePoint?releasePoint(chosen,true):chosen)

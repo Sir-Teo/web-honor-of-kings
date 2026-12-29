@@ -33,7 +33,8 @@ const volley=process.env.VOLLEY==='1'
 const judgment=process.env.JUDGMENT==='1'
 const noteDash=process.env.NOTE_DASH==='1'
 const note=noteDash||process.env.NOTE==='1'
-const time=process.env.TIME==='1'
+const bombDash=process.env.BOMB_DASH==='1'
+const time=bombDash||process.env.TIME==='1'
 const qiao=process.env.QIAO==='1'
 const beam=process.env.BEAM==='1'
 const fireGuard=process.env.FIRE_GUARD==='1'
@@ -74,7 +75,7 @@ async function check(browser,width,height,canvas){
       if(whirlSeal)teams[0][1]=166
       if(crossing)teams[1][0]=537
       if(fireGuard)teams[1][0]=166
-      if(noteDash)teams[1][0]=width===320?537:166
+      if(noteDash||bombDash)teams[1][0]=width===320?537:166
       if(tempest||warrior||swing)teams[0][1]=193
       if(punch||blaze||millennium)teams[0][1]=537
       const body=(await response.text()).replace('matchTeams(pick,pool)',
@@ -91,7 +92,7 @@ async function check(browser,width,height,canvas){
         })`)
       await route.fulfill({response,body})
     })
-    if(noteDash||fireGuard||whirlSeal||tempest||millennium||tremor||magma||hammer||wildfire&&width===740||roar||star||(moon||cloud)&&width===320||split||globalShot&&width===740)await page.route('**/health.js',async route=>{
+    if(bombDash||noteDash||fireGuard||whirlSeal||tempest||millennium||tremor||magma||hammer||wildfire&&width===740||roar||star||(moon||cloud)&&width===320||split||globalShot&&width===740)await page.route('**/health.js',async route=>{
       const response=await route.fetch()
       const body=(await response.text()).replace('function clearBars(){',
         '$& window.barBoxes=targets;window.pickBar=pickBar')
@@ -1106,6 +1107,10 @@ async function check(browser,width,height,canvas){
       assert.ok(await page.evaluate(()=>incoming.length===1&&v.hp===1750&&g.notes[0].contacts===0))
       if(process.env.CAPTURE)await page.screenshot({path:'.work/earworm-dash-smite-'+width+'.png'})
       await checkCampBars()
+      if(canvas&&width>=1000)assert.ok(await page.evaluate(()=>{
+        const notice=document.querySelector('#status').getBoundingClientRect()
+        return notice.height>0&&(notice.bottom<=golemBox.top||notice.top>=golemBox.bottom)
+      }),'the arrival notice clears the camp name and health')
       await page.evaluate(n=>step(n),rush?8:20)
       await cue(label+' → Smite · 0.03s')
       assert.equal(await page.evaluate(()=>v.hp),1750)
@@ -1155,6 +1160,47 @@ async function check(browser,width,height,canvas){
       await page.waitForFunction(()=>!v.hp&&!labels.length&&u.commonReady>g.time)
       assert.deepEqual(errors,[])
       console.log(width,height,canvas?'Canvas':'WebGL','Earworm, bounce, repeat, KO warning and Smite release passed')
+      return
+    }
+    if(bombDash){
+      const rush=width===320
+      await page.evaluate(()=>{
+        Object.assign(u,{x:v.x,y:v.y+3.5})
+        Object.assign(v,v.spawn,{hp:450,aggro:null,moving:false})
+        const a=Object.assign(g.heroes[1],{x:v.x-10,y:v.y,ranks:[1,1,1]})
+        window.relay=Object.assign(g.heroes[5],{
+          x:v.x-6.5,y:v.y,ranks:[1,1,1],revealed:g.time+5
+        })
+        if(!g.cast(a,0,{x:1,y:0}))throw Error('Time Bomb')
+        step(20)
+        if(!relay.bomb)throw Error('Missing bomb carrier')
+        step(Math.round((relay.bomb.until-g.time)*30)-8)
+      })
+      await down()
+      await cue('Smite now',false)
+      await page.evaluate(rush=>{
+        if(rush){
+          if(!g.cast(relay,0,{x:1,y:0}))throw Error('Thunderblaze')
+        }else{
+          const lock=Object.assign(g.add(0,'minion',{x:relay.x+5.5,y:relay.y},5000,0,1),{
+            lane:2,skin:'warrior1',speed:0
+          })
+          relay.charge=g.time+3
+          g.attack(relay,lock)
+          if(!relay.chargeDash)throw Error('Charge')
+        }
+      },rush)
+      await cue('Bomb burst KO · 0.3s',false)
+      assert.ok(await page.evaluate(()=>!incoming.length&&v.hp===450&&!!relay.bomb))
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/bomb-dash-smite-'+width+'.png'})
+      await checkCampBars()
+      await page.evaluate(()=>step(7))
+      await cue('Bomb burst KO · 0.03s',false)
+      assert.ok(await page.evaluate(()=>v.hp>0&&!!relay.bomb))
+      await up()
+      await page.waitForFunction(()=>!v.hp&&!labels.length&&u.commonReady>g.time)
+      assert.deepEqual(errors,[])
+      console.log(width,height,canvas?'Canvas':'WebGL','Time Bomb carrier, lethal warning and Smite release passed')
       return
     }
     if(time){
@@ -1588,7 +1634,8 @@ async function check(browser,width,height,canvas){
       await check(browser,740,320,process.env.WEBGL!=='1')
       return
     }
-    if(noteDash||fireGuard||tempest||wildfire||roar||star||cloud||moon||strike||split||swing||punch||warrior||mech||hammer||halberd||dian||cleave||magma||tremor||burstRam||blaze||millennium||vault||cudgel||whirlSeal){
+    if(bombDash||noteDash||fireGuard||tempest||wildfire||roar||star||cloud||moon||strike||split||swing||punch||warrior||mech||hammer||halberd||dian||cleave||magma||tremor||burstRam||blaze||millennium||vault||cudgel||whirlSeal){
+      if(noteDash)await check(browser,1280,720,process.env.WEBGL!=='1')
       for(const [w,h] of [[320,568],[740,320]])await check(browser,w,h,process.env.WEBGL!=='1')
       return
     }

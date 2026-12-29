@@ -31,9 +31,11 @@ export function timeZones(g,team,seconds,travel,include){
   const fields=g.timeFields.filter(f=>friendly(f.shot?.u,team)&&f.until<=end&&include(f,f.radius,f.shot.u))
   const carriers=g.bombUntil>g.time?g.units.filter(e=>{
     if(!carrier(e,team)||g.concealed(e,team))return false
-    // Keep a carrier that can cross into range on either dash step.
+    // Keep the full path in the broad phase. Projectile motion checks
+    // the exact pose, terrain, lost lock and stuns before the fuse.
     const dash=e.tempestDash
-    const reach=dash?Math.max(dist(e,dash.to),dash.mid?dist(e,dash.mid):0):travel(e)
+    const target=dash?.to??e.staffDash?.to??e.chargeDash?.to??e.lightningDash?.end
+    const reach=target?Math.max(dist(e,target),dash?.mid?dist(e,dash.mid):0):travel(e)
     return include(e,e.bomb.radius+reach,e.bomb.owner)
   }):[]
   if(shots.length||fields.length||carriers.length)return {shots,fields,carriers,end}

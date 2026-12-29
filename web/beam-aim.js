@@ -1,7 +1,7 @@
 import {beamDelay,beamGap,beamReach,beamWidth} from './beam.js'
 import {previewWait} from './skill-buffer.js'
 import {blastPoint} from './stride.js'
-import {projectilePoint} from './kaizer-motion.js'
+import {strikeDash,strikeDashPoint} from './strike-motion.js'
 import {impactTime} from './match-clock.js'
 
 // A tap sets the initial facing only. Steering from the stick or mouse
@@ -10,8 +10,8 @@ export function tapBeam(g,u,target,direct,locked,origin=u){
   if(g.concealed(target,u.team))return direct
   const delay=previewWait(g,2)+beamDelay
   const at=impactTime(g.time,delay)
-  const point=e=>!g.settings.leadAim?e:e.tempestDash?projectilePoint(g,e,at):blastPoint(g,u,e,delay)
-  const end=g.settings.leadAim&&target.tempestDash&&projectilePoint(g,target,target.tempestDash.end)
+  const point=e=>!g.settings.leadAim?e:strikeDash(e)?strikeDashPoint(g,e,at):blastPoint(g,u,e,delay)
+  const end=g.settings.leadAim&&strikeDash(target)&&strikeDashPoint(g,target,Infinity)
   const first=point(target),others=[]
   if(!locked&&g.settings.groupAim){
     for(const e of g.heroes){
@@ -37,7 +37,7 @@ export function tapBeam(g,u,target,direct,locked,origin=u){
       extra++
       offset=Math.max(offset,side(p))
     }
-    // The first pulse can catch the gap between Tempest steps. Keep
+    // The first pulse may catch a dash before its final step. Keep
     // its direct hit while also covering the longer stationary tail.
     const tail=end&&beamGap(source,end)<=0
     if(tail)offset=Math.max(offset,side(end))

@@ -129,9 +129,114 @@ async function check(browser,width,height,own){
   await page.close()
 }
 
+async function steer(browser,width,height){
+  const page=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:'reduce'})
+  const errors=[]
+  page.setDefaultTimeout(45000)
+  page.on('pageerror',e=>errors.push(e.message))
+  await page.route('**/field.js',async route=>{
+    const response=await route.fetch()
+    const body=(await response.text()).replace('flat.actors.paint(ctx,models,screen,s,t)',
+      '$&;window.drawn=flat.actors.drawn').replace('stormHint=search.hint','window.search=search;$&')
+      .replace(/const ringOrigin=indicator.*$/m,'$&;window.stormRing=ringOrigin')
+      .replace('const point=stormAnchor(search,e)','const point=stormAnchor(search,e);window.meteorPoint=point')
+    await route.fulfill({response,body})
+  })
+  await page.route('**/game.js',async route=>{
+    const response=await route.fetch()
+    const body=(await response.text()).replace('matchTeams(pick,pool)',
+      '[[pick.id,117,105,166,169],[167,112,193,142,109]].map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
+    await route.fulfill({response,body})
+  })
+  await page.route('**/battle.js',async route=>{
+    const response=await route.fetch()
+    const body=(await response.text()).replace('raf=requestAnimationFrame(frame)',`
+      if(!window.step){
+        ${require('./virtual-input.cjs')}
+        window.game=g
+        window.step=(n=0)=>{nextHud=0;frame(last+n*1000/tickRate)}
+        Object.assign(g.settings,{holdSkillInfo:false,leadAim:false,autoBuy:false,autoAttack:false,edgeCancel:false})
+        g.time=20
+        g.wave=Infinity
+        g.bot=g.defend=()=>{}
+        Object.assign(p,{x:46,y:50,level:4,ranks:[1,1,1],silence:20.2})
+        window.foe=Object.assign(g.heroes[5],{x:57.9,y:50,empowered:24,revealed:50,hp:5000,max:5000})
+        g.attack(foe,g.add(0,'minion',{x:52.4,y:50},5000,1,1))
+        if(!foe.staffDash)throw Error('Staff did not start')
+        const choose=g.sample.bind(g)
+        g.sample=pool=>{
+          if(pool.includes(foe))window.drawAt={at:g.time,x:foe.x,origin:p.x}
+          return choose(pool)
+        }
+      }`)
+    await route.fulfill({response,body})
+  })
+  await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
+  await page.tap('#play')
+  await page.tap('.roster button:has-text("Xiao Qiao")')
+  await page.tap('.confirm button')
+  await page.waitForFunction(()=>!!window.step)
+  await page.waitForFunction(()=>{
+    step()
+    return drawn.has(game.player)&&drawn.has(foe)
+  })
+  const send=await sendTouch(page)
+  const stick=await page.locator('#stick').boundingBox(),box=await page.locator('.spell.s2').boundingBox()
+  const center={x:stick.x+stick.width/2,y:stick.y+stick.height/2,id:1}
+  const press={x:box.x+box.width/2,y:box.y+box.height/2,id:2}
+  const west={...center,x:center.x-34},east={...center,x:center.x+34}
+  async function sample(tag,n=0){
+    const read=await page.evaluate(n=>{
+      window.search=window.meteorPoint=null
+      step(n)
+      return {at:search.at,ring:stormRing.x,origin:search.origin.x,x:window.meteorPoint?.x,queued:!!game.input.bufferedSkill,
+        hint:search.hint,aria:document.querySelector('.spell.s2').getAttribute('aria-description'),
+        drawn:!!window.drawAt}
+    },n)
+    if(process.env.CAPTURE)await page.screenshot({path:'.work/meteor-steer-'+tag+'-'+width+'.png'})
+    assert.ok(!read.drawn&&read.aria.includes(read.hint),JSON.stringify(read))
+    if(!read.queued)assert.equal(read.ring,read.origin)
+    return read
+  }
+  await send('touchStart',center)
+  await send('touchMove',west)
+  await send('touchStart',west,press)
+  await page.waitForFunction(()=>game.input.move.x<-.9&&game.input.shape)
+  const miss=await sample('miss')
+  assert.equal(miss.hint,'Search 1/12 · No target')
+  assert.ok(miss.origin<45.2&&!miss.x)
+  await send('touchMove',east,press)
+  await page.waitForFunction(()=>game.input.move.x>.9)
+  const hit=await sample('held')
+  assert.equal(hit.hint,'Search 1/12 · Wukong')
+  assert.ok(hit.origin>46.8&&hit.x===53.9)
+  await send('touchEnd',press)
+  const queued=await sample('queued',3)
+  assert.ok(queued.queued)
+  assert.equal(queued.hint,hit.hint)
+  assert.equal(queued.x,hit.x)
+  assert.ok(Math.abs(queued.origin-hit.origin)<1e-7)
+  const actual=await page.evaluate(()=>{
+    step(4)
+    if(window.drawAt)throw Error('early search')
+    step(1)
+    const first=game.fx.find(f=>f.kind==='meteor')
+    return {...window.drawAt,selected:first?.target===foe}
+  })
+  await send('touchEnd')
+  assert.ok(actual.selected&&actual.at===hit.at&&actual.x===hit.x&&Math.abs(actual.origin-hit.origin)<1e-7)
+  assert.deepEqual(errors,[])
+  console.log(width,height,'Meteor Storm',miss.hint,hit.hint,actual)
+  await page.close()
+}
+
 ;(async()=>{
   const browser=await launch()
   try{
+    if(!process.argv[3]||process.argv[3]==='steer'){
+      for(const [width,height] of [[320,568],[844,390]])await steer(browser,width,height)
+      if(process.argv[3]==='steer')return
+    }
     for(const [width,height] of [[1280,720],[740,320],[320,568]]){
       for(const own of [true,false])await check(browser,width,height,own)
     }
