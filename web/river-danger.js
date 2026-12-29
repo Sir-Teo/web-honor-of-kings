@@ -1,4 +1,5 @@
 import {dangerGap,dangerSources,riverBeat,riverMoves} from './river-attacks.js'
+import {combatSpeed,defenseMotion} from './homing-arrival.js'
 import {protectedFromGust} from './falcon.js'
 import {phaseOf} from './river-clock.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
@@ -74,6 +75,27 @@ function exitRoute(g,u,b,z,times){
   return exit
 }
 
+// A hero still outside the attack can step into it on the contact tick.
+// Scan each remaining beat separately so entry after a pulse skips it.
+function routeEntry(g,u,b,z,times){
+  let walk=defenseMotion(g,u)
+  if(!walk)return
+  const walkFirst=g.units.indexOf(u)<g.units.indexOf(b)
+  let entry
+  for(const at of times){
+    const sample=walkFirst?advanceTime(at,dt):at
+    const point=walk(sample)
+    if(dangerGap(point,z)>1e-8)continue
+    if(!entry){
+      entry={at,route:{x:point.x,y:point.y},entering:true,count:0}
+      // A roar breaks rested speed only after the walk that met it.
+      if(z.kind==='pulse'&&combatSpeed(u,g.time))walk=defenseMotion(g,u,sample)
+    }
+    entry.count++
+  }
+  return entry
+}
+
 export function riverWarning(g,landing){
   const u=g.player
   if(g.replay||g.winner!=null||!u.hp||g.settings.shotWarnings===false)return
@@ -83,10 +105,15 @@ export function riverWarning(g,landing){
     if(!b.hp||!z||z.hit||!inSight(g,z,u.team,u))continue
     const inside=dangerGap(u,z)<=1e-8
     const enters=landing&&dangerGap(landing,z)<=1e-8
-    if(!inside&&!enters)continue
+    if(landing&&!inside&&!enters)continue
     const times=contacts(g,u,b,z,landing?0:u.recall)
     if(!times.length)continue
     const name=z.kind==='slam'?(b===g.storm?'Dragon slam':'Pit slam'):riverMoves[z.kind]
+    if(!inside&&!landing){
+      const route=routeEntry(g,u,b,z,times)
+      if(route&&(!warning||warning.at>route.at))warning={zone:z,name,inside,...route}
+      continue
+    }
     const threat={zone:z,at:times[0],count:times.length,name,inside}
     if(enters&&(!entry||entry.at>threat.at))entry=threat
     if(inside&&(!warning||warning.at>threat.at)){

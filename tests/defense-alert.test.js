@@ -8,7 +8,7 @@ import {rideNimbus} from '../web/wukong.js'
 import {battlefieldActions} from '../web/assets/battlefield-actions.js'
 import {luBuActions} from '../web/assets/lu-bu-actions.js'
 import {incomingHits} from '../web/team-aid.js'
-import {defenseAlert,fireSlot} from '../web/defense-alert.js'
+import {defenseAlert,fireSlot,remoteThreat} from '../web/defense-alert.js'
 import {fountains} from '../web/assets/terrain/fountain.js'
 import {purchase,indexOf} from '../web/equipment.js'
 import {useActive} from '../web/active-items.js'
@@ -630,4 +630,21 @@ test('Souleater pays for its conversion before tower damage on the same tick',()
     assert.equal(g.time,at)
     assert.equal(u.hp,impact.remaining)
   }
+})
+
+test('a remote hero keeps the earliest threat and a committed bolt takes priority',()=>{
+  const pit={entering:true,name:'Roar',at:1.3,count:4}
+  const tower={d:{kind:'tower'},cover:true,at:1.4}
+  const warning=remoteThreat(null,tower,1,pit)
+  assert.equal(warning.detail,'Roar ×4 · 0.3s')
+  assert.equal(warning.badge,'Entering')
+  assert.equal(remoteThreat(null,tower,1,{...pit,at:1.5}).badge,'Last minion')
+  assert.equal(remoteThreat(null,null,1,{...pit,entering:false,flash:'Inside'}),undefined)
+  const slam={inside:true,at:1.1,name:'Pit slam',count:1}
+  assert.equal(remoteThreat(null,null,1,slam).detail,'Pit slam · 0.10s')
+  assert.equal(remoteThreat(null,null,1,slam).badge,'In range')
+  const bolt={name:'Crystal',at:1.7,impact:{label:'Lethal',lethal:true}}
+  const danger=remoteThreat({critical:bolt},tower,1,slam)
+  assert.equal(danger.detail,'Crystal shot ~0.7s')
+  assert.equal(danger.badge,'Lethal')
 })

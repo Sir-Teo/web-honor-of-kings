@@ -102,21 +102,37 @@ export function fireSlot(px,py,safe,controls,occupied){
   return best
 }
 
-export function drawRemoteFire(ctx,px,py,safe,controls,occupied,flight,tower,t){
+// Keep a committed bolt visible while panning. Otherwise show the
+// earliest warning that applies to the hero's own position or path.
+export function remoteThreat(flight,tower,t,pit){
+  if(flight){
+    const hit=flight.critical??flight
+    if(hit.dodged)return {detail:'Takeoff in '+impactCountdown(hit.at,t),
+      badge:'Dodge ×'+hit.dodged,color:'#7cedef',dodge:true}
+    return {detail:hit.name+' shot'+(hit.at!=null?' ~'+impactCountdown(hit.at,t):' incoming'),
+      badge:hit.impact?.label,color:hit.impact?.lethal?'#ff887e':'#fff'}
+  }
+  if((pit?.inside||pit?.entering)&&(!tower?.d||pit.at<tower.at)){
+    const name=pit.name+(pit.count>1?' ×'+pit.count:'')
+    return {detail:name+' · '+impactCountdown(pit.at,t),
+      badge:pit.entering?'Entering':'In range',color:'#ffab94'}
+  }
+  if(tower?.d)return {detail:defenseName(tower.d.kind)+' fires in '+impactCountdown(tower.at,t),
+    badge:tower.cover?'Last minion':null,cover:tower.cover,color:'#ffd18e'}
+}
+
+export function drawRemoteFire(ctx,px,py,safe,controls,occupied,flight,tower,t,pit){
   if(!safe)return
+  const threat=remoteThreat(flight,tower,t,pit)
+  if(!threat)return
   const box=fireSlot(px,py,safe,controls,occupied)
   if(!box)return
   const {left,top}=box
-  const cover=!flight&&tower.cover
-  flight=flight?.critical??flight
-  const name=flight?flight.name:defenseName(tower.d.kind)
-  const detail=flight?.dodged?'Takeoff in '+impactCountdown(flight.at,t):
-    flight?name+' shot'+(flight.at!=null?' ~'+impactCountdown(flight.at,t):' incoming'):
-    name+' fires in '+impactCountdown(tower.at,t)
+  const {detail,badge,cover,dodge,color}=threat
   ctx.save()
   ctx.translate(left,top)
   ctx.fillStyle='#24121df2'
-  ctx.strokeStyle=flight?.dodged?'#7cedef':cover?'#ffb450':'#ff8a69'
+  ctx.strokeStyle=dodge?'#7cedef':cover?'#ffb450':'#ff8a69'
   if(cover)ctx.setLineDash([7,4])
   ctx.lineWidth=1.5
   ctx.beginPath()
@@ -128,10 +144,10 @@ export function drawRemoteFire(ctx,px,py,safe,controls,occupied,flight,tower,t){
   ctx.fillStyle='#ffbd95'
   // Leave six pixels between the heading and the right-aligned status.
   ctx.fillText('Your hero',32,17,46)
-  if(cover||flight?.impact||flight?.dodged){
+  if(badge){
     ctx.textAlign='right'
-    ctx.fillStyle=cover?'#ffd18e':flight.dodged?'#7cedef':flight.impact.lethal?'#ff887e':'#fff'
-    ctx.fillText(cover?'Last minion':flight.dodged?'Dodge ×'+flight.dodged:flight.impact.label,138,17,54)
+    ctx.fillStyle=color
+    ctx.fillText(badge,138,17,54)
     ctx.textAlign='left'
   }
   ctx.fillStyle='#fff'

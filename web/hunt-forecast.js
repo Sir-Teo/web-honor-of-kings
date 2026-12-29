@@ -7,6 +7,10 @@ import {controlDuration} from './boots.js'
 import {shroudGuardEnd} from './wukong.js'
 import {huntPower,huntTick,startHunt} from './hunting.js'
 import {burnTick,crimsonHit} from './crimson.js'
+import {basicReady} from './attack-speed.js'
+import {directionalAttack} from './targeting.js'
+import {swingThreat} from './melee-threats.js'
+import {steerBefore,steering} from './ground-steering.js'
 import {homingWait} from './projectiles.js'
 import {inSight} from './vision.js'
 import {bossMultiplier} from './river-rewards.js'
@@ -71,9 +75,20 @@ function incoming(g,u,v){
   const shots=[]
   if(!g.shots.length||!stationaryCamp(g,u,v))return shots
   for(const [seq,s] of g.shots.entries()){
-    if(s.thunder||s.v!==v||s.done||s.life!==v.life||s.launch||s.handX==null||s.yuBolt||!(s.speed>0))continue
+    if(s.thunder||s.v!==v||s.done||s.life!==v.life||s.launch||s.yuBolt)continue
     const a=s.u
-    if(!a.hero||a.team!==u.team||a.retired||!inSight(g,s,u.team,u))continue
+    if(!a.hero||a.team!==u.team||a.retired)continue
+    // Only the live HUD follows an interruptible swing. A bot deciding
+    // whether to spend Smite still requires a committed finish.
+    if(s.meleeAt!=null){
+      const walk=a===u&&a.hero.id===538?steerBefore(g,a,impactTime(g.time,s.meleeAt-g.time)):null
+      swingThreat(g,v,s,swing=>{
+        if(s.expires<swing.at-1e-8)return
+        shots.push({at:swing.at,s,seq,swing})
+      },v,u.team,{walk})
+      continue
+    }
+    if(s.handX==null||!(s.speed>0)||!inSight(g,s,u.team,u))continue
     const at=impactTime(g.time,homingWait(s,g.time))
     if(s.expires<at-1e-8)continue
     shots.push({at,s,seq})
@@ -81,7 +96,17 @@ function incoming(g,u,v){
   return shots
 }
 
-// Match.tick resolves spells, released shots, Hunter pulses, then Crimson.
+// A second finger holding Attack can still retreat while aiming Smite.
+// Don't promise a walk through a fresh attack windup or an auto-chase.
+function smiteWalk(g,u,at){
+  if(!steering(g,u,true))return false
+  const {attack,aiming,preview}=g.input
+  if(!attack||!basicReady(u,at))return true
+  if(!aiming&&!preview&&g.settings.chaseWhenMove)return false
+  return !directionalAttack(g,g.attackReach())?.target
+}
+
+// Match.tick resolves spells, swings and shots, Hunter pulses, then Crimson.
 // Copy just the timers a contact can refresh. All damage and visibility
 // decisions still use the real actors, without consuming any live effects.
 function opening(g,u,v,lethal){
@@ -168,7 +193,7 @@ function opening(g,u,v,lethal){
       if(target.hp<=threshold)reason??=name+' → Smite'
     }
     while(shots[0]?.at<=at+1e-8){
-      const hit=shots.shift(),{s}=hit,before=target.hp
+      const hit=shots.shift(),{s,swing}=hit,before=target.hp
       if(hit.echo){
         scene.hurt(hit.u,target,hit.power,false,false,true)
         if(!target.hp)return {at,reason:'Echo KO'}
@@ -176,15 +201,18 @@ function opening(g,u,v,lethal){
         continue
       }
       if(s.thunder&&s.enhanced)scene.hurt(s.u,target,s.bonus,true,false,true)
-      if(s.arrows){
+      if(swing){
+        if(target.x!==v.x||target.y!==v.y)continue
+        scene.hurt(s.u,target,swing.power,false,swing.pure,false,undefined,swing.attackPoint)
+      }else if(s.arrows){
         for(const [i,a] of s.arrows.entries())scene.hurt(s.u,target,a.damage,false,false,s.secondary||i>0)
       }else scene.hurt(s.u,target,s.damage,!!s.ice,false,s.secondary)
-      if(target.hp<=0)return {at,reason:'Shot KO'}
+      if(target.hp<=0)return {at,reason:swing?'Swing KO':'Shot KO'}
       if(!s.secondary&&target.hp<before){
         if(s.u.jungle)startHunt(scene,s.u,target)
         crimsonHit(s.u,target,at)
       }
-      if(target.hp<=threshold)reason??='Shot → Smite'
+      if(target.hp<=threshold)reason??=swing?'Swing → Smite':'Shot → Smite'
     }
     if(target.hunters)huntTick(scene,target)
     if(target.hp<=0)return {at,reason:'Hunter KO'}
@@ -194,14 +222,17 @@ function opening(g,u,v,lethal){
     if(target.hp<=threshold)reason??='Crimson → Smite'
     // A release cannot split contacts on the same simulation tick.
     if(reset)return
-    if(displaced){
-      // Check the final point after all hits this tick. A monster that
-      // starts returning cannot be secured even if its HP just fell.
-      if(leashRemaining(target)<0)return
-      if(dist(u,target)>commonSkills.smite.radius)
-        return !lethal&&reason?{at,reason:'Close in for Smite'}:undefined
+    if(displaced&&leashRemaining(target)<0)return
+    if(!lethal&&reason){
+      // A manual release sees the walk on the opening tick. Don't
+      // project that step against a monster already chasing or dodging.
+      const walking=smiteWalk(g,u,at)&&(displaced||stationaryCamp(g,u,v))
+      const point=walking?steerBefore(g,u,advanceTime(at,1/tickRate)):u
+      if(dist(point,target)>commonSkills.smite.radius)
+        return {at,reason:displaced?'Close in for Smite':'Stay in Smite range'}
+      return {at,reason,remaining:target.hp}
     }
-    if(!lethal&&reason)return {at,reason,remaining:target.hp}
+    if(displaced&&dist(u,target)>commonSkills.smite.radius)return
     // An impact can pull a stationary camp out of a spell or shot path. Continue
     // to track attached burns, but stop guessing fixed landing sites.
     if(contacts.length&&!v.boss&&!v.sideObjective&&target.aggro&&dist(v,target.aggro)>v.range)

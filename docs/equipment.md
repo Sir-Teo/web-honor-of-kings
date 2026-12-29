@@ -240,6 +240,10 @@ With **Last-hit, tower, camp and sharing hints** on, a finish or countdown can a
 
 **Hunter → Smite**, **Crimson → Smite** and **Shot → Smite** count down to the first hit expected to bring the target within finishing range. **KO** means the indicated damage could finish the monster without Smite. **Bond ends** marks a lethal opening when Primal Bond expires. Hits on the same tick resolve together before you can cast.
 
+**Swing → Smite** means a melee attack already underway should put the monster within finishing range. **Swing KO** means the attack itself could finish it. Watch for changes if the attacker is interrupted or the monster moves.
+
+**Stay in Smite range** warns that continuing in your current direction would take you too far from a stationary target before the opening. Stop or turn back to check the countdown again.
+
 A cyan strip below the monster’s bar shows how much HP allied hits should remove by the opening. The shaded area inside the bar still shows the damage from releasing Smite now. For example, **Grenade → Smite · 0.5s** means the grenade should bring the monster into range in half a second. A coral **Grenade KO** warns that the grenade itself could finish it.
 
 The guide looks up to two seconds ahead. When Smite is already lethal, it checks the next half second for a KO. For stationary monsters, it counts visible allied shots, Afterglow, Blowfish Grenade, marked Air Support shells, Arrows of Gold, Frigid Prison and Winter Is Here. Each monster has its own repeat timer. A prison can raise Wang Zhaojun’s Smite damage if it freezes the target. River bosses resist the freeze.

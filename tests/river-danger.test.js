@@ -243,7 +243,7 @@ test('an interrupted attempt cannot replace a later result or award dodges on te
   assert.ok(u.hp)
 })
 
-test('the Fire Falcon warns about displacement, even with physical damage immunity',()=>{
+function falconGust(ticks){
   const g=new Match(heroes[0])
   g.defend=g.bot=()=>{}
   g.wave=Infinity
@@ -252,7 +252,12 @@ test('the Fire Falcon warns about displacement, even with physical damage immuni
   const f=g.falcon,u=g.player
   Object.assign(u,{x:f.x-2,y:f.y,immune:40})
   g.hurt(u,f,50)
-  for(let i=0;i<92;i++)g.tick(dt)
+  for(let i=0;i<ticks;i++)g.tick(dt)
+  return {g,u,f}
+}
+
+test('the Fire Falcon warns about displacement, even with physical damage immunity',()=>{
+  const {g,u,f}=falconGust(92)
   Object.assign(u,{x:f.x-4.6,y:f.y})
   const plan=riverWarning(g)
   assert.equal(plan.name,'Gust')
@@ -266,4 +271,109 @@ test('the Fire Falcon warns about displacement, even with physical damage immuni
   assert.ok(f.impact.hit)
   assert.ok(!u.stun&&!f.shoves)
   assert.ok(!riverWarning(g))
+})
+
+test('steering into Sweep or Slam on the final tick uses the actual movement order',()=>{
+  for(const [pit,kind,ticks] of [[0,'sweep',18],[1,'slam',30]])for(const first of [false,true]){
+    const {g,u,b,step,warning}=scene(0,pit,kind)
+    step(ticks-1)
+    if(!first)g.units.push(...g.units.splice(g.units.indexOf(u),1))
+    // Cross the flat back of Sweep, or the outer rim of Slam.
+    const z=b.impact
+    Object.assign(u,{x:z.x+(pit?z.radius:0)+.05,y:z.y-(pit?0:1)})
+    assert.ok(dangerGap(u,z)>0)
+    g.input.move=west
+    const before=[g.time,g.seed,u.x,u.y,u.hp,z.index]
+    const risk=warning()
+    assert.deepEqual([g.time,g.seed,u.x,u.y,u.hp,z.index],before)
+    assert.equal(!!risk,first)
+    if(first){
+      assert.ok(risk.entering&&!risk.inside&&!risk.exit)
+      assert.equal(risk.at,z.at)
+      assert.equal(risk.count,1)
+    }
+    g.input.move=east
+    assert.ok(!warning())
+    g.input.move=west
+    step(1)
+    assert.equal(g.practice.lastPit.hits,Number(first))
+    if(first)assert.deepEqual(risk.route,{x:u.x,y:u.y})
+  }
+})
+
+test('approaching a visible Roar counts only the beats reached on the held route',()=>{
+  for(const stage of [0,1]){
+    const {g,u,b,step,warning}=scene(stage,1,'pulse')
+    Object.assign(u,{x:b.x+9.8,y:b.y})
+    g.input.move=west
+    const risk=warning()
+    assert.ok(risk.entering&&!risk.inside&&!risk.exit)
+    assert.equal(risk.at,stage?2:2.1)
+    assert.equal(risk.count,stage?5:4)
+    // A fixed Flash landing replaces the walk. A flick lasts one tick.
+    assert.ok(!warning(flashLanding(u,east)))
+    assert.equal(warning(flashLanding(u,west)).flash,'Inside')
+    g.input.move={x:0,y:0}
+    g.input.flick=west
+    assert.ok(!warning())
+    g.input.flick=null
+    g.input.move=west
+    step(15)
+    assert.equal(u.hp,u.max)
+    assert.equal(warning().at,risk.at)
+    step(stage?15:18)
+    assert.deepEqual(risk.route,{x:u.x,y:u.y})
+    step(60)
+    assert.equal(g.practice.lastPit.hits,risk.count)
+    assert.equal(g.practice.lastPit.dodged,1)
+  }
+})
+
+test('a slow or physical immunity can delay the first damaging Roar on a held approach',()=>{
+  for(const [slow,immune,at,count] of [[1.2,0,1.5,5],[1.5,0,2.1,4],[0,2.7,2.7,3]]){
+    const {g,u,b,step,warning}=scene(0,1,'pulse')
+    Object.assign(u,{x:b.x+9.1,y:b.y,slow,immune})
+    g.input.move=west
+    const risk=warning()
+    assert.equal(risk.at,at)
+    assert.equal(risk.count,count)
+    step(Math.round((at-g.time)/dt)-1)
+    assert.equal(u.hp,u.max)
+    step(1)
+    assert.ok(u.hp<u.max)
+    assert.deepEqual(risk.route,{x:u.x,y:u.y})
+  }
+})
+
+test('the arrival beat must precede the scheduled departure of Tyrant',()=>{
+  for(const start of [568.8,568.9]){
+    const {g,u,b,step,warning}=scene(0,1,null,0)
+    g.time=start
+    g.wave=Infinity
+    g.bot=()=>{}
+    b.training=false
+    beginRiverAttack(g,b,u,'pulse')
+    Object.assign(u,{x:b.x+9.8,y:b.y})
+    g.input.move=west
+    const risk=warning()
+    assert.equal(risk?.at,start===568.8?569.9:undefined)
+    step(36)
+    assert.equal(b.retiredAt,570)
+    assert.equal(u.hp<u.max,!!risk)
+  }
+})
+
+test('a final step into Gust warns of the shove unless control immunity will hold',()=>{
+  const {g,u,f}=falconGust(119)
+  Object.assign(u,{x:f.x-f.impact.radius-.05,y:f.y})
+  g.input.move=east
+  u.indomitable=35
+  assert.ok(!riverWarning(g))
+  u.indomitable=0
+  const risk=riverWarning(g)
+  assert.ok(risk.entering&&!risk.inside&&!risk.exit)
+  assert.equal(risk.at,34)
+  g.tick(dt)
+  assert.deepEqual(risk.route,{x:u.x,y:u.y})
+  assert.ok(u.stun>g.time)
 })

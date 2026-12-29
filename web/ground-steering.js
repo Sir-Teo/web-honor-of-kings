@@ -104,9 +104,9 @@ export function steerBefore(g,u,until,resume=g.time,origin=u,first=1){
 
 // Only the local player can supply a direction. Do not infer
 // steering from bot orders, targeting input or forced displacements.
-export function steering(g,u){
+export function steering(g,u,allowAttack=false){
   if(u!==g.player||g.botPlayer||u.recall||u.fearUntil>g.time||u.rising>g.time)return false
-  return !g.input.attack&&!!steeringInput(g)&&!walkLocked(g,u)
+  return (allowAttack||!g.input.attack)&&!!steeringInput(g)&&!walkLocked(g,u)
 }
 
 // A damaging hit removes out-of-combat speed before that tick's walk.

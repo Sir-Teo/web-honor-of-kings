@@ -6,6 +6,7 @@ import {heroes} from '../web/heroes.js'
 import {indexOf,purchase} from '../web/equipment.js'
 import {campFinishes,hunterFinishes,smiteWindow} from '../web/hunt-forecast.js'
 import {huntContacts} from '../web/hunt-fields.js'
+import {idleSmiteWindow} from '../web/smite-aim.js'
 import {smitePreview} from '../web/common.js'
 import {awakenCamp,drawAggro} from '../web/jungle.js'
 import {invading} from '../web/jungle-guard.js'
@@ -131,6 +132,80 @@ test('only allied Hunter contacts on the current monster life contribute, with s
   assert.equal(cue(),undefined)
 })
 
+test('a retreat across Smite range changes the countdown before the Hunter tick lands',()=>{
+  for(const buff of ['azure','overlord'])for(const heading of [-1,1]){
+    const {g,u,v,aim,cue,step,preview}=scene(167,1511,buff)
+    delete g.playerActions
+    const ally=Object.assign(g.heroes[1],v.spawn,{gold:10000,common:'smite'})
+    assert.ok(purchase(ally,indexOf(1511)))
+    Object.assign(v,{hp:1601,aggro:ally})
+    u.x+=6.7
+    startHunt(g,ally,v)
+    assert.ok(g.lockTarget(v,'objective'))
+    g.input.move.x=heading
+    const before=[u.x,u.y,v.x,v.y,v.hp,v.hunters.get(ally).left]
+    const hint=cue(),retreat=heading>0
+    assert.equal(hint.reason,retreat?'Stay in Smite range':'Hunter → Smite')
+    assert.deepEqual(idleSmiteWindow(g,preview()),hint)
+    assert.deepEqual([u.x,u.y,v.x,v.y,v.hp,v.hunters.get(ally).left],before)
+    g.input.move.x=0
+    assert.equal(cue().reason,'Hunter → Smite')
+    g.input.move.x=heading
+    step(15)
+    assert.equal(g.time,hint.at)
+    assert.ok(v.hp>0&&v.hp<=1600)
+    assert.equal(hint.remaining,retreat?undefined:v.hp)
+    assert.equal(g.useCommon(u,aim),!retreat)
+  }
+})
+
+test('a held Attack allows a retreat while aiming Smite unless a new windup stops the walk',()=>{
+  for(const id of [167,169]){
+    const {g,u,v,aim,cue,step}=scene(id,1511,'overlord')
+    delete g.playerActions
+    g.settings.chaseWhenMove=true
+    g.settings.chase='long'
+    v.aggro=Object.assign(g.heroes[1],v.spawn)
+    startHunt(g,u,v)
+    v.hunters.get(u).next=advanceTime(g.time,.1)
+    v.hp=1601
+    u.x+=6.75
+    assert.ok(g.lockTarget(v,'objective'))
+    const lock=g.input.lock
+    Object.assign(g.input,{attack:true,attackMode:'basic',aiming:true})
+    g.input.move.x=1
+    const retreat=id===167,hint=cue()
+    assert.equal(hint.reason,retreat?'Stay in Smite range':'Hunter → Smite')
+    assert.equal(g.input.lock,lock)
+    step(3)
+    assert.equal(g.time,hint.at)
+    assert.equal(g.useCommon(u,aim),!retreat)
+  }
+})
+
+test('Smite counts the opening tick’s step once and never hides an imminent KO',()=>{
+  const {g,u,v,aim,cue,step}=scene(167,1511,'overlord')
+  delete g.playerActions
+  v.aggro=Object.assign(g.heroes[1],v.spawn)
+  startHunt(g,u,v)
+  v.hp=1601
+  g.input.flick={x:1,y:0}
+  u.x+=6.7
+  assert.equal(cue().reason,'Hunter → Smite')
+  u.x+=.25
+  v.hunters.get(u).next=advanceTime(g.time,1/30)
+  assert.equal(cue().reason,'Stay in Smite range')
+  v.hp=1
+  assert.equal(cue().reason,'Hunter KO')
+  v.hp=1500
+  assert.equal(cue().text,'Smite now')
+  v.hp=1601
+  g.input.move=g.input.flick
+  g.input.flick=null
+  step()
+  assert.ok(v.hp<1600&&!g.useCommon(u,aim))
+})
+
 test('Primal Bond can expire before Hunter lands, without moving the current Smite threshold early',()=>{
   for(const early of [true,false]){
     const {g,u,v,preview,cue,step}=scene(167,1511,'overlord')
@@ -218,6 +293,95 @@ test('a same-tick Crimson KO wins over the opening Hunter would have left',()=>{
   assert.equal(cue().text,'Crimson KO · 0.5s')
   step(15)
   assert.equal(v.hp,0)
+})
+
+test('the Smite button and idle bar follow a melee swing through contact and the next Hunter tick',()=>{
+  for(const [buff,id,extra,ticks] of [['overlord',167,50,6],['azure',193,50,6],['overlord',167,200,21]]){
+    const {g,u,v,aim,preview,cue,step}=scene(id,1511,buff)
+    u.x+=1
+    v.hp=preview().damage+extra
+    g.attack(u,v)
+    const hint=cue(),before=[v.hp,u.critCharge,g.seed]
+    assert.equal(hint.reason,ticks===6?'Swing → Smite':'Hunter → Smite')
+    assert.deepEqual(idleSmiteWindow(g,preview()),hint)
+    assert.deepEqual([v.hp,u.critCharge,g.seed],before)
+    assert.ok(!v.hunters)
+    step(ticks-1)
+    assert.ok(!preview().lethal)
+    step()
+    assert.equal(g.time,hint.at)
+    assert.equal(v.hp,hint.remaining)
+    assert.ok(preview().lethal&&g.useCommon(u,aim))
+    assert.equal(v.hp,0)
+  }
+})
+
+test('Smite checks Kaizer isolation and Lu Bu enchantment at contact',()=>{
+  for(const id of [193,123])for(const early of [true,false]){
+    const {g,u,v,preview,cue,step}=scene(id)
+    u.x+=1
+    v.hp=preview().damage+160
+    g.attack(u,v)
+    if(id===193&&!early)Object.assign(g.heroes[5],v.spawn,{revealed:g.time+1})
+    if(id===123&&early)u.enchant=g.time+1
+    const hint=cue()
+    assert.equal(hint.reason,early?'Swing → Smite':'Hunter → Smite')
+    step(6)
+    assert.equal(preview().lethal,early)
+    if(!early)step(15)
+    assert.equal(g.time,hint.at)
+    assert.equal(v.hp,hint.remaining)
+  }
+})
+
+test('Ying can steer out of melee contact without leaving Smite range',()=>{
+  const {g,u,v,cue,preview,step}=scene(538,1511,'overlord')
+  delete g.playerActions
+  Object.assign(v,{x:50,y:50,hp:1650})
+  Object.assign(u,{x:v.x+u.range,y:v.y})
+  g.attack(u,v)
+  assert.equal(cue().reason,'Swing → Smite')
+  g.input.move.x=1
+  assert.equal(cue().text,'50 HP to Smite')
+  step(6)
+  assert.equal(v.hp,1650)
+  assert.equal(preview().lethal,false)
+})
+
+test('an interruptible swing can warn of a KO without reserving a bot’s Smite',()=>{
+  const {g,u,v,cue,step}=scene()
+  v.hp=100
+  u.x+=1
+  g.attack(u,v)
+  const shot=g.shots.find(s=>s.u===u)
+  assert.equal(cue().text,'Swing KO · 0.20s')
+  assert.equal(campFinishes(g,u,v),false)
+  for(const [obj,key,value] of [[shot,'sourceLife',u.life-1],[shot,'life',v.life-1],[shot,'done',true],
+    [u,'x',v.x+5],[v,'moving',true],[u,'retired',true],[shot,'roll',{used:false}]]){
+    const previous=obj[key]
+    obj[key]=value
+    assert.equal(cue().text,'Smite now',key)
+    obj[key]=previous
+  }
+  step(6)
+  assert.equal(v.hp,0)
+})
+
+test('allied melee countdowns clear on interruption and do not count enemy swings',()=>{
+  const {g,u,v,cue,step}=scene(169,1511,'overlord')
+  const a=g.heroes.find(h=>h!==u&&h.team===u.team&&h.hero.range<=4)
+  Object.assign(a,v.spawn,{x:v.x+1})
+  v.hp=100
+  g.attack(a,v)
+  assert.equal(cue().reason,'Swing KO')
+  a.team=1
+  assert.equal(cue().text,'Smite now')
+  a.team=0
+  a.stun=g.time+.1
+  assert.equal(cue().text,'Smite now')
+  step(9)
+  assert.equal(v.hp,100)
+  assert.equal(cue().text,'Smite now')
 })
 
 test('a visible released arrow predicts the exact first winning Smite tick and its refreshed Hunter',()=>{

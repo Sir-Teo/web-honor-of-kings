@@ -20,7 +20,7 @@ async function check(browser,width,height,stage,pit,kind){
     const c=CanvasRenderingContext2D.prototype,{fillText,drawImage}=c
     window.guides=[]
     c.fillText=function(label,...args){
-      if(/^(Sweep · |Roar ×|Roar · |Pit slam · |Dragon slam · |Clears |In (sweep|roar|pit slam|dragon slam))/.test(label))guides.push(label)
+      if(/^(Your hero$|Entering$|In range$|Sweep · |Roar ×|Roar · |Pit slam · |Dragon slam · |Clears |In (sweep|roar|pit slam|dragon slam))/.test(label))guides.push(label)
       return fillText.call(this,label,...args)
     }
     c.drawImage=function(img,...args){
@@ -34,6 +34,13 @@ async function check(browser,width,height,stage,pit,kind){
   await press('.roster button:has-text("Arthur")')
   await press('#practice')
   await press('.opponents [value="109"]')
+  if(kind==='pulse')await p.evaluate(async()=>{
+    const {Match}=await import('./game.js'),tick=Match.prototype.tick
+    Match.prototype.tick=function(dt){
+      window.match=this
+      return tick.call(this,dt)
+    }
+  })
   await press('.practicePicker .gold')
   await p.waitForSelector('#score time')
   await press('#training')
@@ -85,12 +92,37 @@ async function check(browser,width,height,stage,pit,kind){
     // Delay on purpose so the first pulse lands and the remaining
     // five (or four) can still be escaped.
     if(roar)assert.ok((await step(5)).includes('exit'))
-    await p.keyboard.down(key)
+    const stick=touch&&roar&&await skillGesture(p,p.locator('#stick'),true)
+    if(stick){
+      await stick.down()
+      await stick.move(35)
+    }else await p.keyboard.down(key)
     const after=await step(roar?10:18)
     if(roar)assert.ok(after.includes('Roar ×'+(stage?5:4)+' · '+(stage?'0.5s':'0.6s')),after.join(', '))
     assert.deepEqual(await step(9),[])
-    await p.keyboard.up(key)
-    if(roar)assert.deepEqual(await step(stage?66:63),[])
+    if(!stick)await p.keyboard.up(key)
+    if(roar){
+      // Reversing between ticks would cross back into the remaining pulses.
+      if(stick)await stick.move(-35)
+      else await p.keyboard.down('a')
+      const entry=await step(0)
+      assert.ok(entry.some(text=>text.includes(' · Entering · ')),entry.join(', '))
+      await capture('entering')
+      // Panning away keeps the first threatening beat and its count.
+      await p.evaluate(()=>{window.match.input.camera={x:9,y:91}})
+      const remote=await step(0)
+      assert.ok(remote.includes('Your hero')&&remote.includes('Entering'),remote.join(', '))
+      assert.ok(remote.includes(entry.find(text=>text.includes(' · Entering · ')).replace(' · Entering','')))
+      await capture('away')
+      await p.evaluate(()=>{window.match.input.camera=null})
+      if(stick){
+        await stick.move(35)
+        assert.deepEqual(await step(0),[])
+        await stick.up()
+      }else await p.keyboard.up('a')
+      assert.deepEqual(await step(0),[])
+      assert.deepEqual(await step(stage?66:63),[])
+    }
   }
   await capture('result')
   await press('#training')

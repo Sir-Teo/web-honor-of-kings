@@ -20,6 +20,7 @@ async function check(browser,width,height){
         ${require('./virtual-input.cjs')}
         window.game=g
         window.draw=()=>{nextHud=0;frame(last)}
+        window.step=n=>{nextHud=0;frame(last+n*1000/tickRate+.01)}
         g.settings.holdSkillInfo=false
         g.time=180
         window.boss=g.bosses[0]
@@ -45,15 +46,24 @@ async function check(browser,width,height){
     await page.tap('#play')
     await page.tap('.roster button:has-text("Wukong")')
     await page.tap('.confirm button')
-    await page.waitForFunction(()=>!!window.draw)
+    await page.waitForFunction(()=>!!window.draw,null,{timeout:45000})
     assert.equal(await page.locator('canvas[data-layer="ground"]').count(),Number(webgl))
     await page.evaluate(async()=>{
       const atlas=await fetch('./assets/bars.json').then(r=>r.json())
       const bars=['Battle_punishLine_line','Battle_punishLine_line2','bl_killable','bl_killunable']
       const proto=CanvasRenderingContext2D.prototype,drawImage=proto.drawImage,clear=proto.clearRect,fill=proto.fillRect
       proto.clearRect=function(...args){
-        if(this.canvas.id==='overlay'){window.marks=[];window.strip=null}
+        if(this.canvas.id==='overlay'){window.marks=[];window.strip=null;window.cues=[]}
         return clear.apply(this,args)
+      }
+      // Trace the painted badge itself, including its horizontal padding.
+      const paint=proto.fillText
+      proto.fillText=function(text,x,y,...args){
+        if(this.canvas.id==='overlay'&&/^(Swing → Smite|Hunter → Smite|Stay in Smite range|Smite now)/.test(text)){
+          const half=Math.ceil(this.measureText(text).width/2)+5
+          cues.push({text,left:x-half,right:x+half,top:y-9,bottom:y+9})
+        }
+        return paint.call(this,text,x,y,...args)
       }
       proto.fillRect=function(x,y,w,h){
         if(this.canvas.id==='overlay'&&this.fillStyle==='#89ebff'&&h===2)window.strip={x,y,w}
@@ -214,8 +224,76 @@ async function check(browser,width,height){
         if(change==='dead')await capture('released')
       }
     }
+    await page.evaluate(async()=>{
+      const {startHunt}=await import('./hunting.js')
+      const {awakenCamp}=await import('./jungle.js')
+      const p=game.player
+      game.wave=Infinity
+      game.bot=game.defend=()=>{}
+      game.settings.autoAttack=false
+      game.until=p.commonReady=p.primalUntil=foe.hp=boss.hp=0
+      game.time=260
+      awakenCamp(camp,game.time)
+      Object.assign(p,camp.spawn,{y:camp.y+6.7})
+      const ally=Object.assign(game.heroes[1],camp.spawn)
+      Object.assign(camp,{hp:1601,aggro:ally,next:Infinity})
+      startHunt(game,p,camp)
+      if(!game.lockTarget(camp,'objective'))throw Error('Missing camp lock')
+      draw()
+    })
+    async function cue(text,firstFrame=false){
+      const {painted,covered}=await page.evaluate(async firstFrame=>{
+        // Let ResizeObserver measure any new notices before the next render.
+        if(!firstFrame){
+          await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+          draw()
+        }
+        const controls=document.querySelectorAll('#mini,#stick,#combat button,#common,#recall,#recovery,#status>span,#purchaseArea')
+        const covered=[...controls].filter(el=>{
+          const b=el.getBoundingClientRect()
+          return b.width&&cues.some(c=>c.left<b.right&&c.right>b.left&&c.top<b.bottom&&c.bottom>b.top)
+        }).map(el=>el.id||el.parentNode.id||el.className)
+        return {painted:cues,covered}
+      },firstFrame)
+      assert.equal(await button.getAttribute('data-smite-hint'),text)
+      assert.ok((await button.getAttribute('aria-description')).includes(text))
+      assert.deepEqual(painted.map(c=>c.text),[text])
+      const c=painted[0]
+      assert.ok(c.left>=0&&c.right<=width&&c.top>=0&&c.bottom<=height,JSON.stringify(c))
+      assert.deepEqual(covered,[],text)
+    }
+    await cue('Hunter → Smite · 0.5s')
+    const stick=await page.locator('#stick').boundingBox()
+    const origin={x:stick.x+stick.width/2,y:stick.y+stick.height/2,id:1}
+    await send('touchStart',origin)
+    await slide({...origin,y:origin.y+32})
+    await cue('Stay in Smite range · 0.5s')
+    await capture('range')
+    await slide({...origin,y:origin.y-32})
+    await cue('Hunter → Smite · 0.5s')
+    await send('touchEnd')
+    await page.evaluate(()=>{
+      Object.assign(game.player,camp.spawn,{x:camp.x+1})
+      Object.assign(camp,{hp:1650,hunters:null,aggro:game.player})
+      draw()
+    })
+    await page.tap('#attack')
+    await page.evaluate(()=>step(1))
+    // A boss arrival notice appears on the same tick as the swing.
+    await cue('Swing → Smite · 0.20s',true)
+    await cue('Swing → Smite · 0.20s')
+    await capture('swing')
+    const buttonBox=await button.boundingBox()
+    await send('touchStart',{x:buttonBox.x+buttonBox.width/2,y:buttonBox.y+buttonBox.height/2,id:1})
+    await page.evaluate(()=>step(5))
+    await cue('Swing → Smite · 0.03s')
+    await page.evaluate(()=>step(1))
+    await cue('Smite now')
+    await send('touchEnd')
+    await paint()
+    assert.ok(await page.evaluate(()=>camp.hp===0&&game.player.commonReady>game.time&&!cues.length))
     assert.deepEqual(errors,[])
-    console.log(width,height,webgl?'WebGL':'Canvas','Smite swords, equal countdowns, held lock, stale release, drag, return and unlocked priority passed')
+    console.log(width,height,webgl?'WebGL':'Canvas','Smite swords, equal countdowns, held lock, stale release, drag, range, swing and secure passed')
   }finally{await page.close()}
 }
 

@@ -1447,6 +1447,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         if(game.rockets.length||game.sunArrows.length)defenseCache.shot=shotWarning(game)
         if(game.warnings.length)defenseCache.ground=groundWarning(game,flashPoint)
         if(game.pulseFields.length)defenseCache.field=fieldWarning(game,flashPoint)
+        defenseCache.pit=riverWarning(game,flashPoint)
         defenseCache.mx=move.x;defenseCache.my=move.y;defenseCache.attack=attack;defenseCache.flick=flick
       }
       defenseCache.aiming=aiming;defenseCache.fightAt=fightAt
@@ -1752,9 +1753,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         labels.push('Beam · '+pulseLabel(danger.count))
       }
     }
-    if(pit?.inside){
+    if(pit?.inside||pit?.entering){
+      if(pit.route&&!aimingFlash)route(pit.route)
       exits.push(pit.exit)
-      labels.push(pit.name+(pit.count>1?' ×'+pit.count:'')+' · '+impactCountdown(pit.at,t))
+      const prefix=pit.name+(pit.count>1?' ×'+pit.count:'')
+      labels.push(prefix+(pit.entering?' · Entering':'')+' · '+impactCountdown(pit.at,t))
     }
     const arrival=threats.arrival
     if(arrival&&!arrival.lostAt){
@@ -1967,8 +1970,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         }
         if(exitMarker)blocks.push(exitMarker)
       }
-      if(timed&&(incoming||tower?.d)&&(px<0||px>w||py<0||py>h)){
-        const box=drawRemoteFire(hud,px,py,safeField,barControls,occupied,flight,tower,t)
+      if(timed&&(incoming||tower?.d||pit?.inside||pit?.entering)&&(px<0||px>w||py<0||py>h)){
+        const box=drawRemoteFire(hud,px,py,safeField,barControls,occupied,flight,tower,t,pit)
         if(box)occupied.push(box)
       }
       if(incoming)drawLabel(incoming,!flight.dodged,occupied,flight)
@@ -4024,9 +4027,20 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       markStride(lastHit.escaping,lastHit.point,false)
       groundLabel(lastHit.escaping,leavingRange,'#ffab94',s*1.1)
     }
+    // A new battle notice (such as a boss spawn) is mounted after the
+    // field draws. On that first frame, reserve its actual text bounds
+    // before painting the countdown. Subsequent frames use measureHud.
+    let pendingSmite
     if(smiteIdle?.window){
       const {target,window:{text,color}}=smiteIdle
-      groundLabel(target,text,color,2*s)
+      const line=caption?.firstElementChild
+      if(!desktop&&attackHints&&line&&game.until>t&&game.message&&line.textContent!==game.message){
+        const previous=line.textContent
+        pendingSmite=()=>{
+          if(line.textContent&&line.textContent!==previous)occupied.push(line.getBoundingClientRect())
+          groundLabel(target,text,color,2*s)
+        }
+      }else groundLabel(target,text,color,2*s)
     }
     if(campHint)groundLabel(campHint.point,campHint.text,campHint.color,1.45*s*aspect+14)
     if(dewTip){
@@ -4722,7 +4736,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(shotGuide?.dodge)globalHint=(globalHint?globalHint+' · ':'')+shotGuide.dodge.hero.name+' dodges'
     if(shotGuide?.interrupted)globalHint=shotGuide.interrupted.target.hero.name+' interrupts launch'
     const piercingHint=piercingHints.join(' · ')||undefined
-    return {healing,healingAim,smiteAim,smiteIdle,timing,finish,pursuit,flashGuide:flashPoint&&landingPlan,
+    return {healing,healingAim,smiteAim,smiteIdle,pendingSmite,timing,finish,pursuit,flashGuide:flashPoint&&landingPlan,
       tremorHint:tremor?.description,tremorFlash:flashPoint?tremor?.description:undefined,
       blastButton:fanHint?0:piercingHint?(pierce.slot??0):blast?1:globalHint?(shotGuide.rocket?1:2):clock?(clock.ultimate?2:0):iceAim?.slot??mechAim?.plan.slot??spinAim?.plan.slot??blastAim?.plan.slot,blastHint:fanHint?.description??piercingHint??blast?.description??globalHint??clock?.description??iceAim?.description??blastAim?.description,magmaHint:magma?.description,whirlHint:whirl?.description??(!flashPoint?rotations?.description:undefined),
       whirlFlash:flashPoint?rotations?.description:undefined,
