@@ -100,7 +100,7 @@ import {beamAim,evadeBeam} from './bot-beam.js'
 import {expireBeam,turnBeam,beamInterrupted} from './beam.js'
 import {castAngela,advanceFire,burnPerStack,addBurning} from './angela.js'
 import {castDian,advanceDian,leapTarget,leapFacing,chargeRange as dianReach,beginCleave,outburstHeal,furyDamage} from './dian-wei.js'
-import {castKaizer,beginTempest,advanceTempest,advanceBlade,armorBlock,kaizerFlatMove,tempestReach} from './kaizer.js'
+import {castKaizer,beginTempest,advanceTempest,advanceBlade,armorBlock,kaizerFlatMove,tempestReach,projectilePoint} from './kaizer.js'
 import {leaveSweep,brandReach} from './kaizer-motion.js'
 import {tapRam} from './lian-po-release.js'
 import {tapBrand} from './brand-aim.js'
@@ -1766,8 +1766,14 @@ export class Match{
     const target=this.preferredEnemy(radius,{heroesOnly,direct,allowBuildings:id===114,origin,minimum,project})
     // A clock reaching its endpoint still covers the outer rim. Keep
     // the usual search priority for targets inside the projectile box.
-    if(!target&&id===118&&i===2&&(this.settings.leadAim||this.settings.groupAim))
-      return this.preferredEnemy(lapseReach+1e-8,{heroesOnly:true,origin})
+    if(!target&&id===118&&i!==1&&(this.settings.leadAim||this.settings.groupAim)){
+      const limit=i===2?lapseReach+1e-8:radius
+      const rim=i===2&&this.preferredEnemy(limit,{heroesOnly:true,origin})
+      // A visible dash can end inside the throw before the projectile
+      // arrives. Only acquire it if the ordinary search found nobody.
+      return rim||this.preferredEnemy(limit,{heroesOnly:true,origin,
+        project:e=>e.tempestDash&&projectilePoint(this,e,e.tempestDash.end)})
+    }
     return target
   }
   // Health priorities compare heroes first. Use distance to break a tie

@@ -862,3 +862,53 @@ test('a bot does not start a recall in front of an enemy wave',()=>{
     assert.equal(!!u.recall,!wave)
   }
 })
+
+function tempestDuel(slot,level='Standard',y=50){
+  const pick=id=>heroes.find(h=>h.id===id)
+  const g=new Match(pick(193),{autoAttack:false,leadAim:false,groupAim:false},null,heroes,null,level,null,pick(118))
+  const [v,u]=g.heroes
+  const act=g.bot.bind(g)
+  g.practice.ai=true
+  g.bot=g.defend=()=>{}
+  g.wave=Infinity
+  g.time=80
+  Object.assign(u,{x:44,y:50,ranks:[1,1,1],nextShop:100,cd:[100,100,100],gold:0})
+  u.cd[slot]=0
+  Object.assign(v,{x:51,y,ranks:[1,1,1],hp:6000,max:6000,nextShop:100,revealed:100})
+  assert.ok(g.cast(v,1,{x:0,y:y===50?1:-1}))
+  const step=n=>{while(n-->0)g.tick(1/tickRate)}
+  return {g,u,v,step,cast:()=>act(u,1/tickRate)}
+}
+
+for(const [slot,name] of [[0,'Time Bomb'],[2,'Time Lapse']]){
+  test('Sun Bin aims '+name+' through both steps of Blade Tempest above Easy difficulty',()=>{
+    for(const [level,y,age] of [['Easy',50,0],['Standard',50,0],['Hard',54,6]]){
+      const {g,v,step,cast}=tempestDuel(slot,level,y)
+      step(age)
+      cast()
+      assert.equal(g.timeShots.length,1)
+      step(30)
+      assert.equal(slot?v.silence>g.time:!!v.bomb,level!=='Easy')
+    }
+  })
+
+  test('Sun Bin saves '+name+' when a soldier blocks every line to the dashing hero',()=>{
+    const {g,u,v,cast}=tempestDuel(slot)
+    g.target=()=>v // Keep Kaizer selected instead of farming the blocker.
+    g.add(0,'minion',{x:44.5,y:50},5000,0,0)
+    cast()
+    assert.equal(g.timeShots.length,0)
+    assert.equal(u.cd[slot],0)
+  })
+}
+
+test('Sun Bin still opens Time Lapse on a soldier when the field catches Kaizer mid-dash',()=>{
+  const {g,v,step,cast}=tempestDuel(2,'Standard',54)
+  g.target=()=>v
+  const m=g.add(0,'minion',{x:46.5,y:50},5000,0,0)
+  cast()
+  assert.equal(g.timeShots.length,1)
+  step(12)
+  assert.equal(dist(g.timeFields[0],m),0)
+  assert.ok(v.silence>g.time)
+})

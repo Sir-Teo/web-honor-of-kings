@@ -2700,3 +2700,57 @@ test('Earworm lane relays move with Blade Tempest until a successful stun stops 
     if(y===53)assert.equal(!!dash.cancelled,!immune)
   }
 })
+
+test('a visible Blade Tempest can intercept a released Time Bomb or open Time Lapse over the wave',()=>{
+  for(const slot of [0,2])for(const crosses of [false,true]){
+    const {g,u,a,m,step}=scene(118,169,6,10)
+    a.ranks=[1,1,1]
+    m.hp=3000
+    const k=g.makeHero(hero(193),1,1)
+    Object.assign(k,{x:a.x+6,y:crosses?54:50,ranks:[1,1,1],revealed:100,nextShop:100})
+    g.units.push(k)
+    g.heroes.push(k)
+    assert.ok(g.cast(k,1,{x:0,y:crosses?-1:1}))
+    assert.ok(g.cast(a,slot,forwardCast))
+    step(8)
+    const before=[k.x,k.y,k.hp,k.bomb,k.silence,g.timeShots[0].left]
+    const at=laneSpellContacts(g,u.team,30).get(m)?.[0].tick
+    assert.equal(at,crosses?(slot?9:undefined):(slot?19:14))
+    const concealed=g.concealed.bind(g)
+    g.concealed=(e,...args)=>e===k||concealed(e,...args)
+    assert.equal(laneSpellContacts(g,u.team,30).get(m)[0].tick,slot?19:14)
+    g.concealed=concealed
+    assert.deepEqual([k.x,k.y,k.hp,k.bomb,k.silence,g.timeShots[0].left],before)
+    step((at??30)-1)
+    assert.equal(m.hp,3000)
+    step()
+    assert.equal(m.hp<3000,at!=null)
+    if(!slot)assert.equal((crosses?k:m).bomb.owner,a)
+  }
+})
+
+test('a bomb carrier can bring its fuse into the wave on Blade Tempest’s second step',()=>{
+  for(const toward of [false,true]){
+    const {g,u,a,m,step}=scene(118,169,6,10)
+    a.ranks=[1,1,1]
+    m.hp=3000
+    const k=g.makeHero(hero(193),1,1)
+    Object.assign(k,{x:m.x-6,y:50,ranks:[1,1,1],revealed:100,nextShop:100})
+    g.units.push(k)
+    g.heroes.push(k)
+    assert.ok(g.cast(a,0,forwardCast))
+    step(15)
+    const bomb=k.bomb
+    assert.equal(bomb.owner,a)
+    step(Math.round((bomb.until-g.time)*tickRate)-18)
+    assert.ok(g.cast(k,1,{x:toward?1:-1,y:0}))
+    const hits=laneSpellContacts(g,u.team,18).get(m)
+    assert.deepEqual(hits?.map(h=>[h.tick,h.power]),toward?[[18,bomb.damage]]:undefined)
+    assert.equal(k.bomb,bomb)
+    assert.equal(k.x,m.x-6)
+    step(17)
+    assert.equal(m.hp,3000)
+    step()
+    assert.equal(m.hp<3000,toward)
+  }
+})

@@ -582,6 +582,8 @@ Air Support starts 1.5 units ahead, moves at 1.5 units per second and reveals a 
 
 Turn on [Lead moving targets](controls.md#skill-aim) to follow a runner during the throw and flight. A dotted line shows the projected position at first contact. A gold ring marks the carrier or the unit that opens the field. A minion or monster label gives its time to interception. A turn, a stop or a hidden unit can change the outcome.
 
+When Kaizer starts Blade Tempest, a tap can aim ahead of both dash steps. Drag to keep your own direction. **Dash dodge** marks where he’ll escape the shot or field. Aim toward that marker until a damage estimate appears. The guide follows a visible dash even with **Lead moving targets** off.
+
 **Hit + blast** estimates the carrier’s total HP loss from Time Bomb, including the delayed explosion. If the first hit would defeat the carrier, the label reads **Hit · KO**. The preview checks shields separately at each hit. **Silence** shows the estimated damage from the opening of Time Lapse. A hero immune to control can still take damage. The later blast depends on who stays inside the field for five seconds.
 
 Both shots launch 266 ms after the cast starts, just before frame 8 of the 30 fps clips. You can queue a second skill during the throw. A stun, silence, Moonguard or death before release cancels it. Moving the caster changes the launch position while preserving the original aim. Bots lead targets using each shot’s launch delay, speed and leading edge. They react to visible bombs only after release.

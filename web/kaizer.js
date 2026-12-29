@@ -8,14 +8,14 @@ import {empoweredSwing} from './attack-speed.js'
 import {exposeAttack} from './vision.js'
 import {markLaunch} from './control.js'
 import {intercept} from './projectiles.js'
-import {advanceTime} from './match-clock.js'
+import {advanceTime,impactTime} from './match-clock.js'
 import {kaizerActions} from './assets/kaizer-actions.js'
 import {meleeBox} from './melee-area.js'
 import {criticalMultiplier} from './attack-limits.js'
 import {swingRelease} from './attack-motion.js'
 import {dashLanding,castPoint} from './nav.js'
 import {coversStrike} from './strike-shapes.js'
-import {destination,projectHalberd} from './lu-bu.js'
+import {destination,halberdPoint,projectHalberd} from './lu-bu.js'
 import {brandRelease,brandRecovery,brandBoxes,brandDistance,brandSpeed,bounceSpeed,bounceRange,brandHits,
   returnSpeed,returnLifetime,tempestSteps,tempestCuts,tempestRecovery,tempestWindow,contactFrame,
   warriorRecovery,transformDelay,armorDuration,blastRadius,burnRadius,burnInterval,
@@ -309,6 +309,15 @@ export function tempestPoint({from,mid,to,start,end},t){
     f=a*a*(3-2*a)
   }
   return destination(from,{x:from.x+(to.x-from.x)*f,y:from.y+(to.y-from.y)*f})
+}
+
+// Both steps of Blade Tempest resolve before Earworm and Sun Bin’s shots on each tick.
+// An invalid dash ends at its current pose before the next movement.
+export function projectilePoint(g,e,at){
+  const dash=e.tempestDash
+  if(!dash)return halberdPoint(e,at)
+  if(dash.life!==e.life||e.action!==(dash.action??'Spell2_1')||e.stun>impactTime(g.time,0))return e
+  return tempestPoint(dash,at)
 }
 
 export function advanceTempest(g,u){

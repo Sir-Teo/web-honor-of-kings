@@ -1,5 +1,6 @@
+import {projectilePoint} from './kaizer.js'
 import {drawInterrupted} from './control.js'
-import {advanceNote,notePoint,earwormDamage,notePath,noteRate,noteStun,noteBodyHealth} from './cai-yan.js'
+import {advanceNote,earwormDamage,notePath,noteRate,noteStun,noteBodyHealth} from './cai-yan.js'
 import {noteRelease,noteBox,noteDistance,noteSpeed} from './song-timing.js'
 import {controlDuration} from './boots.js'
 import {projectSequence} from './team-aid.js'
@@ -78,7 +79,7 @@ function simulateNote(g,n,units,release,land,{position,limit=Infinity,guide}={})
     if(frame.time-start>limit+dt)break
     for(const b of jumps)projectHalberd(b,b.e,frame.time)
     for(const b of dashes)if(!b.stopped){
-      const p=notePoint(g,b.e,frame.time)
+      const p=projectilePoint(g,b.e,frame.time)
       b.x=p.x;b.y=p.y
     }
     if(n.target){
@@ -277,7 +278,7 @@ export function tapNote(g,u,primary,direct,group,queued){
   if(best?.score===3)return direct
   for(const {e,point,speed=0} of routes){
     if(e.halberd||e.tempestDash){
-      for(const [a,b] of sweepWindows(u,steps,steps.map(s=>notePoint(g,e,s.at))))
+      for(const [a,b] of sweepWindows(u,steps,steps.map(s=>projectilePoint(g,e,s.at))))
         cuts.push((a+turn)%turn,b%turn)
       continue
     }
@@ -332,7 +333,7 @@ export function notePreview(g,flash,hidden){
         const frame=steps.find(f=>f.hi>=along-1e-8)
         if(frame&&(!path.length||frame.at-g.time<=path[0].at+dt)){
           if(e.halberd&&!halberdPoint(e,frame.at))guide.dodge=e
-          else if(e.tempestDash)trails.push({target:e,p:notePoint(g,e,frame.at),inside:false})
+          else if(e.tempestDash)trails.push({target:e,p:projectilePoint(g,e,frame.at),inside:false})
           else if(track)trails.push({target:e,p:strideSamples(e,track,[frame])[0],inside:false})
         }
       }

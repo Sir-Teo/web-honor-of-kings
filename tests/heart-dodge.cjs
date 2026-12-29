@@ -7,19 +7,20 @@ async function run(){
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
     const sizes=webgl?[[740,320]]:[[320,568],[740,320],[1280,720]]
-    for(const [width,height,mode] of [[740,320,'note'],[740,320,'brand'],[740,320,'tempest'],[740,320,'thunder'],[740,320,'echo'],[740,320,'judgment'],[740,320,'lapse'],[740,320,'arrow'],[740,320,'afterglow'],[740,320,'ice'],[740,320,'fan'],[740,320,'storm'],...sizes]){
+    for(const [width,height,mode] of [[740,320,'clockdash'],[740,320,'clockfield'],[740,320,'note'],[740,320,'brand'],[740,320,'tempest'],[740,320,'thunder'],[740,320,'echo'],[740,320,'judgment'],[740,320,'lapse'],[740,320,'arrow'],[740,320,'afterglow'],[740,320,'ice'],[740,320,'fan'],[740,320,'storm'],...sizes]){
+      const clock=mode==='clockdash'||mode==='clockfield'
       const touch=width<1000
       const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
       p.setDefaultTimeout(webgl?45000:15000)
       const errors=[]
       p.on('pageerror',e=>errors.push(e.message))
       const press=s=>touch?p.tap(s):p.click(s)
-      await p.addInitScript(leadAim=>localStorage.setItem('hok.preferences',JSON.stringify({holdSkillInfo:false,autoAttack:false,leadAim})),mode==='ice'||mode==='lapse')
+      await p.addInitScript(leadAim=>localStorage.setItem('hok.preferences',JSON.stringify({holdSkillInfo:false,autoAttack:false,leadAim})),clock||mode==='ice'||mode==='lapse')
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#solo')
-      await press('.roster button:has-text("'+(mode==='note'?'Cai Yan':mode==='brand'||mode==='tempest'?'Kaizer':mode==='thunder'||mode==='echo'||mode==='judgment'?'Devara':mode==='lapse'?'Sun Bin':mode==='arrow'||mode==='afterglow'?'Hou Yi':mode==='ice'?'Wang Zhaojun':mode?'Xiao Qiao':'Daji')+'")')
+      await press('.roster button:has-text("'+(mode==='note'?'Cai Yan':mode==='brand'||mode==='tempest'?'Kaizer':mode==='thunder'||mode==='echo'||mode==='judgment'?'Devara':clock||mode==='lapse'?'Sun Bin':mode==='arrow'||mode==='afterglow'?'Hou Yi':mode==='ice'?'Wang Zhaojun':mode?'Xiao Qiao':'Daji')+'")')
       await press('#practice')
-      await press('.opponents [value="123"]')
+      await press(clock?'.opponents [value="193"]':'.opponents [value="123"]')
       await p.evaluate(async mode=>{
         const {Match}=await import('./game.js')
         const tick=Match.prototype.tick
@@ -34,15 +35,41 @@ async function run(){
           const g=window.g=this
           g.bot=g.defend=()=>{}
           const [u,v]=g.heroes
-          Object.assign(u,{x:46,y:50})
+          const clock=mode==='clockdash'||mode==='clockfield'
+          Object.assign(u,{x:clock?44:46,y:50})
           Object.assign(v,{x:mode==='arrow'?58:mode==='lapse'||mode==='echo'?54:51,y:50,hp:10000,max:10000,revealed:10})
           window.step=n=>{while(n-->0)tick.call(g,1/30);labels.clear()}
-          window.leap=g.cast(v,2,{x:mode==='echo'||mode==='thunder'||mode==='note'||mode==='brand'||mode==='tempest'?-1:1,y:0,distance:mode==='judgment'||mode==='thunder'||mode==='note'||mode==='brand'||mode==='tempest'?2:5})
+          window.leap=clock?g.cast(v,1,{x:0,y:1}):g.cast(v,2,{x:mode==='echo'||mode==='thunder'||mode==='note'||mode==='brand'||mode==='tempest'?-1:1,y:0,distance:mode==='judgment'||mode==='thunder'||mode==='note'||mode==='brand'||mode==='tempest'?2:5})
         }
       },mode)
       await press('.practicePicker .gold')
       await p.waitForFunction(()=>window.leap)
       assert.equal(await p.locator('canvas[data-layer="ground"]').count(),Number(webgl))
+      if(clock){
+        const field=mode==='clockfield'
+        const button=p.locator(field?'.spell.s2':'.spell.s0')
+        const hold=await skillGesture(p,button,true)
+        const capture=state=>process.env.CAPTURE&&p.screenshot({path:'.work/'+mode+'-'+(webgl?'3d-':'')+state+'-'+width+'.png'})
+        await hold.down()
+        await hold.move(42)
+        await p.waitForFunction(()=>labels.has('Dash dodge'))
+        assert.match(await button.getAttribute('aria-description'),/Kaizer dashes clear/)
+        await capture('miss')
+        await p.evaluate(()=>labels.clear())
+        await hold.move(0)
+        await p.waitForFunction(()=>[...labels].some(label=>/^(Silence|Hit \+ blast) · −/.test(label)))
+        const hint=await button.getAttribute('aria-description')
+        assert.match(hint,field?/Kaizer · Dash path · Silence · −\d+ HP/:/Kaizer · Dash path · Hit \+ blast · −\d+ HP/)
+        await capture('hit')
+        await hold.up()
+        const [damage,silenced]=await p.evaluate(field=>{step(field?32:116);return [g.heroes[1].taken,g.heroes[1].silence>g.time]},field)
+        assert.equal(Math.round(damage),Number(hint.match(/−(\d+) HP/)[1]))
+        assert.equal(silenced,field)
+        assert.deepEqual(errors,[])
+        console.log(width,height,webgl?'WebGL':'Canvas',mode,'dash dodge and smart tap',hint)
+        await p.close()
+        continue
+      }
       if(mode==='note'){
         const button=p.locator('.spell.s1')
         const hold=await skillGesture(p,button,true)

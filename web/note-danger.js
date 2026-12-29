@@ -1,5 +1,6 @@
+import {projectilePoint} from './kaizer.js'
 import {halberdPoint,takeoffTick} from './lu-bu.js'
-import {nextNote,notePoint} from './cai-yan.js'
+import {nextNote} from './cai-yan.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {targetable,enemyDistance} from './targeting.js'
 import {bounceLimit,bounceRadius,bounceSpeed,chainLifetime,noteBox,noteSpeed,repeatLimit} from './song-timing.js'
@@ -48,7 +49,7 @@ export function lockedNote(g,u,p,point,deferExpiry=false){
   if(!targetable(p.target,impactTime(g.time,0),p.life)||p.target.returning||
     g.concealed(p.target,u.team))return
   if(p.target!==u&&p.target.tempestDash)
-    return chase(g,p,at=>notePoint(g,p.target,at),0,bounceSpeed,p.chainEnd,true)
+    return chase(g,p,at=>projectilePoint(g,p.target,at),0,bounceSpeed,p.chainEnd,true)
   const wait=dist(p,p.target===u?point:p.target)/bounceSpeed
   if(impactTime(g.time,wait)>=takeoffTick(p.target,g.time))return
   if(deferExpiry||g.time+wait<=p.chainEnd+1e-8)return wait
@@ -71,7 +72,7 @@ export function noteChoice(g,u,p,stop,wait){
   wait??=Math.max((stop.n-1)/tickRate,(stop.along-noteBox.front)/noteSpeed)
   const at=impactTime(g.time,stop?stop.n/tickRate:wait)
   if(from.shroud>at||from.invulnerable>at||u.untargetableUntil>at||u.invulnerable>at)return
-  const frame=bounceFrame(g,at,e=>notePoint(g,e,at)),center=frame.point(from)
+  const frame=bounceFrame(g,at,e=>projectilePoint(g,e,at)),center=frame.point(from)
   const other=nextNote(frame,p,from,e=>e===u||g.concealed(e,u.team),frame.point)
   const gap=other?dist(center,frame.point(other)):Infinity
   const remaining=p.target?p.chainEnd-g.time-wait:chainLifetime

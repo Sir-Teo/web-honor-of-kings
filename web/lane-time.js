@@ -1,5 +1,7 @@
 import {advanceTimeFlight,bombHit,bombPayload,fieldDamage,fieldBlast,lapseDelay,timeSlow,timeTargets} from './sun-bin.js'
 import {timeBomb,timeLapse} from './projectiles.js'
+import {projectilePoint} from './kaizer.js'
+import {dist} from './kits.js'
 import {tickRate} from './match-clock.js'
 const friendly=(a,team)=>a?.team===team&&!a.retired
 const flying=(s,team)=>!s.drawing&&friendly(s.u,team)
@@ -23,13 +25,27 @@ export function timeZones(g,team,seconds,travel,include){
     if(include(s,Math.hypot(s.left+s.front,s.width)+path.blast,s.u))shots.push({...s})
   }
   const fields=g.timeFields.filter(f=>friendly(f.shot?.u,team)&&f.until<=end&&include(f,f.radius,f.shot.u))
-  const carriers=g.bombUntil>g.time?g.units.filter(e=>carrier(e,team)&&!g.concealed(e,team)&&
-    include(e,e.bomb.radius+travel(e),e.bomb.owner)):[]
+  const carriers=g.bombUntil>g.time?g.units.filter(e=>{
+    if(!carrier(e,team)||g.concealed(e,team))return false
+    // Keep a carrier that can cross into range on either dash step.
+    const dash=e.tempestDash
+    const reach=dash?Math.max(dist(e,dash.to),dash.mid?dist(e,dash.mid):0):travel(e)
+    return include(e,e.bomb.radius+reach,e.bomb.owner)
+  }):[]
   if(shots.length||fields.length||carriers.length)return {shots,fields,carriers,end}
 }
 
-export function timeFlight(plan,frame,bodies,hit,schedule){
+export function timeFlight(g,plan,frame,bodies,hit,schedule){
   const {shots,fields,carriers,end}=plan
+  // Tempest moves before both queued fuses and projectile contacts.
+  // A prior Earworm stun on the same private body stops the next step.
+  const dashes=[...bodies].filter(([e,b])=>e.tempestDash&&e!==b)
+  function move(){
+    for(const [e,b] of dashes)if(!b.noteStopped){
+      const p=projectilePoint(g,e,frame.time)
+      b.x=p.x;b.y=p.y
+    }
+  }
   // Keep bomb ownership separate from the copied bodies. The live
   // explode callback closes over the real match and must never run here.
   const bombs=new Map()
@@ -81,5 +97,5 @@ export function timeFlight(plan,frame,bodies,hit,schedule){
     for(const bomb of bombs.values())if(bomb.until<=end)return true
     return false
   }
-  return {explode,fuses,advance,pending}
+  return {move,explode,fuses,advance,pending}
 }

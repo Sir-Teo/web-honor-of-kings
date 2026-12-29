@@ -1,4 +1,5 @@
 import {arenaRadius,halberdInterrupt,halberdPoint,halberdLandingPoint} from './lu-bu.js'
+import {projectilePoint} from './kaizer.js'
 import {previewWait} from './skill-buffer.js'
 import {shape} from './aim.js'
 import {dist} from './kits.js'
@@ -44,12 +45,19 @@ function prepare(g,u,ultimate,hidden,shot,origin=u,queued=false){
   const paths=[]
   for(const e of g.units){
     if(!e.hp||e.team===u.team||e.kind==='tower'||e.kind==='base'||e.buff&&e.returning)continue
+    const dash=e.tempestDash
     const d=e.halberd?Math.min(dist(origin,e),dist(origin,e.halberd.to)):dist(origin,e)
-    if(d>range+maxStrideSpeed*horizon||hidden(e))continue
+    // A scripted dash can cross the entire strip faster than walking.
+    if(!dash&&d>range+maxStrideSpeed*horizon||hidden(e))continue
     if(e.halberd&&!flying){
       const interrupted=halberdInterrupt(g,u,e,steps[0].at)
       if(interrupted&&dist(origin,interrupted.center)<=arenaRadius+1e-8)
         return {interrupted,paths:[],ultimate,path,origin}
+    }
+    if(dash){
+      const points=steps.map(s=>projectilePoint(g,e,s.at))
+      if(d<=range||points.some(p=>dist(origin,p)<=range))paths.push({e,points})
+      continue
     }
     const track=!e.halberd&&(u!==g.player||g.settings.leadAim)&&projectileStride(g,u,e)
     if(d>range+(track?.speed||0)*horizon)continue
@@ -60,6 +68,7 @@ function prepare(g,u,ultimate,hidden,shot,origin=u,queued=false){
   // unit can reappear during flight and intercept a later frame.
   for(const [i,frame] of steps.entries()){
     frame.time=frame.at
+    frame.elapsed=i?1/tickRate:Math.min(1/tickRate,Math.max(0,frame.at-release))
     frame.targets=[]
     frame.stopped=[]
     for(const {e,points} of paths){
@@ -68,11 +77,11 @@ function prepare(g,u,ultimate,hidden,shot,origin=u,queued=false){
       if(!p)continue
       const body={x:p.x,y:p.y,hp:e.hp,team:e.team,target:e}
       frame.targets.push(body)
-      // Stopping only changes a walk. The leap already has a fixed landing.
-      frame.stopped.push(points?{x:e.x,y:e.y,hp:e.hp,team:e.team,target:e}:body)
+      // Stopping a walk does not cancel a committed leap or dash.
+      frame.stopped.push(points&&!e.tempestDash?{x:e.x,y:e.y,hp:e.hp,team:e.team,target:e}:body)
     }
   }
-  return {u,ultimate,origin,path,steps,paths,area,flying,shot}
+  return {u,ultimate,origin,path,steps,paths,area,flying,shot,release}
 }
 
 function trace(plan,v,stopped=false){
@@ -81,7 +90,9 @@ function trace(plan,v,stopped=false){
   const {dx,dy}=b
   const width={radius:path.radius,front:path.front}
   for(const frame of steps){
-    const step=Math.min(b.left,frame.hi-frame.lo-path.front)
+    // Accumulate the same fractions as advanceTimeFlight. Recomputing
+    // from total distance can flip a crossing at the strict rear edge.
+    const step=Math.min(b.left,frame.elapsed*path.speed)
     const targets=stopped?frame.stopped:frame.targets
     const contact=intercept(frame,b,step,width,targets)?.first
     if(!contact&&b.left>step+1e-8){
@@ -115,7 +126,7 @@ export function timeLanding(g,u,v,spec,shot,origin=u,hidden=e=>g.concealed(e,u.t
   const plan=prepare(g,u,ultimate,hidden,shot,origin)
   if(plan.interrupted)return {interrupted:plan.interrupted,ultimate,shot,reach:0,victims:[],trails:[],dodges:[]}
   const result=trace(plan,v)
-  const trails=[],dodges=[]
+  const trails=[],dodges=[],misses=[]
   for(const {e,points} of plan.paths){
     if(e.halberd){
       const victim=result.victims.find(h=>h.target===e)
@@ -135,13 +146,19 @@ export function timeLanding(g,u,v,spec,shot,origin=u,hidden=e=>g.concealed(e,u.t
     if(!points)continue
     const p=result.victims.find(h=>h.target===e)?.p
     if(p||e===result.target)trails.push({target:e,p:p||result.center,inside:true})
-    else if(e.hero&&coversStrike(plan.area,plan.origin,v,e)){
+    else if(e.hero){
       const along=(e.x-plan.origin.x)*v.x+(e.y-plan.origin.y)*v.y
-      const index=plan.steps.findIndex(s=>s.hi>=along)
-      if(index>=0&&plan.steps[index].at<=result.at)trails.push({target:e,p:points[index],inside:false})
+      const line=coversStrike(plan.area,plan.origin,v,e)&&along<=result.reach+1e-8
+      const splash=ultimate&&dist(result.center,e)<=result.radius+1e-8
+      if(!line&&!splash)continue
+      const index=plan.steps.findIndex(s=>splash?s.at===result.at:s.hi+1e-8>=along)
+      if(index<0||plan.steps[index].at>result.at)continue
+      const point=points[index]
+      trails.push({target:e,p:point,inside:false})
+      if(e.tempestDash&&dist(point,e)>1e-8)misses.push({target:e,p:point})
     }
   }
-  return {...result,ultimate,trails,dodges,shot}
+  return {...result,ultimate,trails,dodges,misses,shot}
 }
 
 // If no unit catches Time Lapse, the clock still opens at the end

@@ -125,7 +125,7 @@ import {drawBounceGuide} from './note-guide.js'
 import {notePoint} from './note-trail.js'
 import {slingPoint} from './gao.js'
 import {purifyBlast} from './purify.js'
-import {bombAdvice,blastAllies} from './bomb-safety.js'
+import {bombAdvice,blastAllies,bombPoint} from './bomb-safety.js'
 import {timeGuide,timeCaption} from './time-guide.js'
 import {timePoint} from './sun-bin.js'
 import {healAim} from './heal-aim.js'
@@ -3070,7 +3070,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         drawAim(ctx,screen(start),s,aspect,{...(clock.spec||spec),reach:clock.reach},clock.v||aim,start)
       }
       ctx.restore()
-      if(clock.target)ring(...screen(clock.target),1.65*s,'#ffda72',3)
+      if(clock.target)ring(...screen(clock.target.tempestDash||clock.target.halberd?clock.center:clock.target),1.65*s,'#ffda72',3)
       for(const {target,p,inside} of clock.trails)markStride(target,p,inside)
     }
     if(impact?.center)drawAim(ctx,screen(impact.center),s,aspect,{kind:'impact',reach:impact.radius},null,player)
@@ -4531,8 +4531,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       for(const text of landingPlan.labels)groundLabel(point,text,color,offset,landingBadges)
       // Reserve the landing caption before placing any nearby ally badges.
       if(bombLanding)for(const ally of blastAllies(game,player,flashPoint)){
-        ring(...screen(ally),1.6*s,'#ff8970',3)
-        groundLabel(ally,'Blast','#ffab98',1.35*s)
+        const point=bombPoint(game,ally,player.bomb.until)
+        ring(...screen(point),1.6*s,'#ff8970',3)
+        groundLabel(point,'Blast','#ffab98',1.35*s)
       }
     }
     let slingHint
@@ -4540,7 +4541,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       ...iceAim.dodges.map(target=>({target,label:'Takeoff dodge',color:'#b5d9ec'}))]
     if(pierce)for(const {target,p,inside} of pierce.trails)markStride(target,p,inside)
     const dodges=notes?.dodge?[notes.dodge]:brand?.dodge?[brand.dodge]:shotGuide?.dodge?[shotGuide.dodge]:judgment?.dodges??clock?.dodges??blastAim?.dodges??sweepAim?.dodges??tempest?.dodges
-    if(fanLabels?.length||pierce||ice?.length||clock?.center||blastAim?.contacts.size||dodges?.length||blastAim?.shieldLabel||sweepAim?.contacts.size||tempest||whirl||magma?.contacts.length||tremor?.contacts.length||advance?.target){
+    if(fanLabels?.length||pierce||ice?.length||clock?.center||clock?.misses?.length||blastAim?.contacts.size||dodges?.length||blastAim?.shieldLabel||sweepAim?.contacts.size||tempest||whirl||magma?.contacts.length||tremor?.contacts.length||advance?.target){
       const taken=chainTaken??occupied.concat(barControls),labels=fanLabels??[]
       const reserve=(x,y)=>taken.push({left:x-s*.6,right:x+s*.6,top:y-1.8*s,bottom:y+s*.3})
       reserve(...hudPoint(player))
@@ -4589,11 +4590,19 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           if(x>=0&&x<=w&&y>=0&&y<=h)
             labels.push({x,y,text:name+' · '+(clock.at-t).toFixed(1)+'s',color:'#ffda72'})
         }
-        for(const {target,hit} of clock.victims){
+        for(const {target,p} of clock.misses??[]){
+          const [x,y]=hudPoint(p)
+          if(x<0||x>w||y<0||y>h)continue
+          reserve(...hudPoint(target))
+          labels.push({x,y,text:'Dash dodge',color:'#b5d9ec'})
+        }
+        for(const {target,hit,p} of clock.victims){
+          const anchor=target.tempestDash||target.halberd?p:target
           const color=target===carrier?'#ffda72':'#9aeaff'
-          if(target!==carrier)ring(...screen(target),1.35*s,color,2)
+          if(target!==carrier)ring(...screen(anchor),1.35*s,color,2)
           if(!hit)continue
-          const [x,y]=hudPoint(target)
+          if(anchor!==target)reserve(...hudPoint(target))
+          const [x,y]=hudPoint(anchor)
           if(x<0||x>w||y<0||y>h)continue
           reserve(x,y)
           labels.push({x,y,text:timeCaption(hit),color:hit.lethal?'#ffab98':hit.protection?'#b5d9ec':color})

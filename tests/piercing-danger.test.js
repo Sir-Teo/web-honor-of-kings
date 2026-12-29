@@ -5,7 +5,8 @@ import {shroudThreat} from '../web/defensive-skills.js'
 import {blastLabel} from '../web/blast-danger.js'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {flashPiercing,piercingDanger} from '../web/piercing-danger.js'
+import {bombAdvice,blastAllies,flashBomb} from '../web/bomb-safety.js'
+import {flashPiercing,piercingDanger,projectileImpact} from '../web/piercing-danger.js'
 import {flashLanding} from '../web/common.js'
 import {evadeProjectile} from '../web/bot-combat.js'
 import {inSight} from '../web/vision.js'
@@ -1111,5 +1112,118 @@ test('Earworm ranks a dashing competitor at selection, then follows its moving c
       step()
     }
     assert.ok(u.taken>0)
+  }
+})
+
+function tempestClock(slot){
+  const g=new Match(hero(193),{autoAttack:false,arcana:{}},null,heroes,null,'Standard',null,hero(118))
+  const [u,a]=g.heroes
+  g.bot=g.defend=()=>{}
+  g.wave=Infinity
+  Object.assign(a,{x:44,y:50,revealed:10,ranks:[1,1,1],nextShop:99})
+  Object.assign(u,{x:51,y:50,ranks:[1,1,1],nextShop:99})
+  const step=(n=1)=>{while(n-->0)g.tick(dt)}
+  assert.ok(g.cast(a,slot,east))
+  const shot=g.timeShots[0]
+  const hit=(h=u)=>incomingHits(g,h)?.find(e=>e.u===a&&e.slot===slot)
+  return {g,u,step,shot,hit,risk:()=>piercingDanger(g,u)?.hits[0]}
+}
+
+test('Time Bomb and Time Lapse follow both Blade Tempest steps but keep a supplied Flash point fixed',()=>{
+  for(const slot of [0,2])for(const wait of [0,6])for(const enter of [false,true]){
+    const {g,u,step,shot,hit,risk}=tempestClock(slot)
+    u.y=enter?54:50
+    step(wait)
+    assert.ok(g.cast(u,1,{x:0,y:enter?-1:1}))
+    step(8-wait)
+    const before=[u.x,u.y,u.tempestDash,shot.x,shot.y,shot.left,g.seed]
+    const predicted=risk()?.at
+    assert.equal(!!predicted,enter)
+    const point={x:51,y:enter?54:50}
+    const fixed=projectileImpact(g,u,shot,slot?'lapse':'bomb',()=>point)
+    assert.equal(!!fixed,!enter)
+    assert.equal(flashPiercing(g,point).clear,enter)
+    assert.deepEqual([u.x,u.y,u.tempestDash,shot.x,shot.y,shot.left,g.seed],before)
+    while(g.time<1.2&&g.timeShots.length){
+      assert.equal(risk()?.at,predicted)
+      assert.equal(hit()?.at,predicted)
+      step()
+    }
+    assert.equal(u.taken?g.time:undefined,predicted)
+    if(enter&&slot)assert.deepEqual([g.timeFields[0].x,g.timeFields[0].y],[u.x,u.y])
+  }
+})
+
+test('a visible Blade Tempest crossing changes the clock interceptor and field center',()=>{
+  for(const slot of [0,2])for(const enter of [false,true]){
+    const {g,u,step,risk,hit}=tempestClock(slot)
+    const ally=g.makeHero(hero(193),u.team,1)
+    Object.assign(ally,{x:49,y:enter?54:50,ranks:[1,1,1],nextShop:99})
+    g.heroes.push(ally)
+    g.units.push(ally)
+    step(2)
+    assert.ok(g.cast(ally,1,{x:0,y:enter?-1:1}))
+    step(6)
+    const predicted=risk()
+    assert.equal(predicted?.at,hit()?.at)
+    assert.equal(!!predicted,!!slot||!enter)
+    if(slot)assert.equal(!!predicted.splash,enter)
+    const concealed=g.concealed.bind(g)
+    g.concealed=(e,team)=>e===ally||concealed(e,team)
+    assert.ok(risk()&&!risk().splash)
+    g.concealed=concealed
+    while(g.time<1.2&&g.timeShots.length)step()
+    assert.equal(u.taken?g.time:undefined,predicted?.at)
+    if(slot)assert.deepEqual([g.timeFields[0].x,g.timeFields[0].y],[predicted.center.x,predicted.center.y])
+    else assert.ok((enter?ally:u).bomb)
+  }
+})
+
+test('the delayed Time Lapse blast tracks a dash crossing the rim in either direction',()=>{
+  for(const enter of [false,true]){
+    const {g,u,step,hit}=tempestClock(2)
+    step(20)
+    const field=g.timeFields[0]
+    step(132)
+    u.y=field.y+(enter?6:3)
+    const before=u.taken
+    assert.ok(g.cast(u,1,{x:0,y:enter?-1:1}))
+    const warning=groundWarning(g)
+    assert.equal(warning.at,field.until)
+    assert.equal(!!warning.entering,enter)
+    assert.equal(blastLabel(u,warning),enter?'Lapse blast · Entering':'Lapse blast · Moving clear')
+    assert.equal(!!hit(),enter)
+    step(18)
+    assert.equal(u.taken>before,enter)
+  }
+})
+
+test('attached Time Bomb checks a dashing carrier and a dashing ally at detonation',()=>{
+  for(const carrying of [false,true])for(const enter of [false,true]){
+    const {g,u,step,hit}=tempestClock(0)
+    const ally=g.makeHero(hero(167),u.team,1)
+    Object.assign(ally,{x:51,y:carrying?55:50,nextShop:99})
+    g.heroes.push(ally)
+    g.units.push(ally)
+    const carrier=carrying?u:ally,other=carrying?ally:u
+    other.y=55
+    step(17)
+    assert.ok(carrier.bomb)
+    step(72)
+    ally.y=50
+    u.y=enter?55:51
+    const before=other.taken
+    assert.ok(g.cast(u,1,{x:0,y:enter?-1:1}))
+    assert.equal(bombAdvice(g,carrier),enter?(carrying?'Spread out':'Move out'):undefined)
+    assert.equal(!!hit(other),enter)
+    assert.equal(!!hit(carrier),true)
+    assert.equal(blastAllies(g,carrier,{x:51,y:50}).includes(other),carrying||enter)
+    if(carrying){
+      let flash
+      flashBomb(g,ally,{x:51,y:50},false,info=>{flash=info})
+      assert.equal(flash?.label,enter?'In bomb blast':undefined)
+    }
+    step(18)
+    assert.equal(other.taken>before,enter)
   }
 })

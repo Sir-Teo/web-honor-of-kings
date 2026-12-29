@@ -2,6 +2,8 @@
 // by the match and renderer, never their hit callbacks or random choices.
 import {excaliburThreats,sealThreats} from './excalibur-danger.js'
 import {dashPath,starPaths,dashContact,queuedDashPaths,queuedDashHero} from './dash-contacts.js'
+import {projectilePoint} from './kaizer.js'
+import {bombPoint} from './bomb-safety.js'
 import {tempestPower} from './tempest-contacts.js'
 import {threateningPulses,pulseAt,beamHits} from './beam.js'
 import {dist} from './kits.js'
@@ -310,15 +312,15 @@ export function skillThreats(g,h,add,groundAt){
   if(g.timeFields.length)for(const f of g.timeFields){
     const wait=f.until-t
     if(wait>horizon+1e-8||!visible(f,f.shot.u))continue
-    const position=groundAt||walk
     const at=impactTime(t,wait)
-    const point=h.halberd?halberdPoint(h,at):position?position(at):h
+    const point=groundAt?groundAt(at):h.halberd||h.tempestDash?projectilePoint(g,h,at):walk?walk(at):h
     if(point&&insideBlast(f.warning,point))hit(f.shot,wait,fieldBlast(f.shot),2)
   }
   if(hasSunBin)for(let i=0;i<g.units.length;i++){
     const e=g.units[i],b=e.bomb
-    if(b&&b.until<=t+horizon+1e-8&&dist(e,h)<=b.radius&&!hidden.has(e)&&visible(e,b.owner))
-      hit({u:b.owner},b.until-t,b.damage,0,{source:b})
+    if(!b||b.until>t+horizon+1e-8||hidden.has(e)||!visible(e,b.owner))continue
+    const point=groundAt?groundAt(b.until):bombPoint(g,h,b.until)
+    if(e===h||dist(bombPoint(g,e,b.until),point)<=b.radius)hit({u:b.owner},b.until-t,b.damage,0,{source:b})
   }
   if(g.timeShots.length)for(const p of g.timeShots){
     if(hidden.has(p.u))continue

@@ -109,7 +109,8 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   const visible=g.units.filter(e=>{
     if(!e.hp||e.team===team||e.retired||e.returning||e.kind==='base'||e.kind==='tower')return false
     const reach=travel(e)
-    return (due(e)||lightning&&e.halberd||notes.length&&(e.halberd||e.tempestDash)||zones.some(z=>dist(e,z.center)<=z.radius+reach+1e-8)||
+    return (due(e)||(lightning||notes.length)&&e.halberd||(notes.length||plan)&&e.tempestDash||
+      zones.some(z=>dist(e,z.center)<=z.radius+reach+1e-8)||
       winds.some(w=>dist(e,w)<=w.radius+reach+1e-8)||
       fans.some(a=>dist(e,a.fan)<=reach+fanSpeed*seconds+Math.hypot(fanFront,a.fan.width)+1e-8))&&
       !aim?.hidden.has(e)&&!g.concealed(e,team)
@@ -200,7 +201,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   const trackShots=splashes.length||blessing||thunder||darts.length||strafes.length||bolts.length||frame.dajiShots.length||
     marked.length||daggers.length||gao||pulses||blasts||notes.length||orbs.length||plan?.shots.length||plan?.carriers.length
   const schedule=trackShots&&(g.shots.length||g.queue.length)?shotSchedule(g,team,bodies):null
-  const clock=plan&&timeFlight(plan,frame,bodies,hit,schedule)
+  const clock=plan&&timeFlight(g,plan,frame,bodies,hit,schedule)
   const chain=notes.length?noteFlight(g,notes,bodies,frame,hit):null
   const fields=winds.map(w=>({w,seen:visits(w.struck),last:impactTime(g.time,w.lastScan-g.time)}))
   const lastField=Math.max(gao?.last??0,splashes.at(-1)?.at??0,blessing?.at??0,...marked.map(b=>b.dagger.until),pulses?.last??0,blasts?.last??0,...fields.map(f=>f.last))
@@ -226,6 +227,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     }
     if(frame.daggers.length)advanceDaggers(frame,1/tickRate)
     gao?.advance(frame,hit,bodies,tick)
+    clock?.move()
     if(schedule)advanceLaneItems(g,schedule,frame.time,clock)
     thunder?.queued()
     clock?.fuses()

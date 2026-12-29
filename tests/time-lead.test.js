@@ -13,8 +13,8 @@ import {dist} from '../web/kits.js'
 const hero=id=>heroes.find(h=>h.id===id)
 const east={x:1,y:0},north={x:0,y:-1}
 const tick=t=>Math.round(t*30)
-function scene(slot,formation){
-  const g=new Match(hero(118),{leadAim:true,groupAim:true,portraits:true},null,heroes,null,'Standard',null,hero(166))
+function scene(slot,formation,opponent=166){
+  const g=new Match(hero(118),{leadAim:true,groupAim:true,portraits:true},null,heroes,null,'Standard',null,hero(opponent))
   const [u,a]=g.heroes
   const step=(n=1)=>{while(n-->0)g.tick(1/30)}
   if(formation){
@@ -321,5 +321,116 @@ for(const slot of [0,2])test((slot?'Time Lapse':'Time Bomb')+' leads a runner th
     }
     step(tick(shot.at-g.time))
     assert.equal(actual.find(hit=>hit.e===a).at,tick(shot.at))
+  }
+})
+
+function tempestScene(slot,y,elapsed=0,x=51){
+  const s=scene(slot,null,193),{g,u,a,step}=s
+  g.settings.autoAttack=false
+  g.wave=Infinity
+  Object.assign(u,{x:44,nextShop:100})
+  Object.assign(a,{x,y,ranks:[1,1,1],hp:6000,max:6000,nextShop:100})
+  assert.ok(g.cast(a,1,{x:0,y:y===50?1:-1}))
+  step(elapsed)
+  return s
+}
+
+test('Time Bomb can acquire a visible dash ending at the edge of its range',()=>{
+  for(const elapsed of [0,6,12]){
+    const s=tempestScene(0,54,elapsed,55),{u,g,a}=s
+    u.face=north
+    g.settings.noTarget='cancel'
+    const visible=g.concealed
+    g.concealed=()=>true
+    assert.equal(g.resolveCast(u,0).target,null)
+    g.concealed=visible
+    assert.equal(g.resolveCast(u,0).target,a)
+    assert.equal(verify(s).target,a)
+  }
+})
+
+for(const slot of [0,2]){
+  const name=slot?'Time Lapse':'Time Bomb'
+  test(name+' holds the dragged bearing while Blade Tempest crosses in either direction',()=>{
+    for(const lead of [false,true])for(const y of [50,54]){
+      const {g,u,a,view,cast,step,actual}=tempestScene(slot,y)
+      g.settings.leadAim=lead
+      const state=()=>[a.x,a.y,a.stun,a.hp,a.tempestDash.end,g.seed,u.mana,g.timeShots.length]
+      const before=state()
+      assert.equal(g.resolveCast(u,slot,east).v,east)
+      const plan=view(east)
+      assert.deepEqual(state(),before)
+      assert.equal(plan.target===a,y===54)
+      assert.equal(plan.victims.length,y===54?1:0)
+      const hidden=timeGuide(g,null,e=>e===a)
+      assert.equal(hidden.victims.length,0)
+      assert.equal(hidden.trails.length,0)
+      assert.doesNotMatch(hidden.description,/Kaizer/)
+      cast(east)
+      step(tick(plan.at))
+      assert.equal(actual.length,plan.victims.length)
+      if(slot)assert.ok(dist(g.timeFields[0],plan.center)<1e-7)
+      if(y===54){
+        assert.ok(dist(a,plan.center)<1e-7)
+        if(!slot)step(90)
+        assert.ok(Math.abs(actual.reduce((sum,h)=>sum+h.loss,0)-plan.victims[0].hit.loss)<1e-6)
+      }
+    }
+  })
+
+  test(name+' smart taps account for both steps of Blade Tempest through release and impact',()=>{
+    for(const y of [50,54])for(const elapsed of [0,1,3,6,9,12]){
+      const s=tempestScene(slot,y,elapsed)
+      const plan=verify(s)
+      assert.equal(plan.victims.length,1,JSON.stringify({y,elapsed}))
+      assert.equal(plan.victims[0].target,s.a)
+    }
+  })
+
+  test(name+' projects a queued throw after a committed dash without delaying the dash itself',()=>{
+    for(const smart of [false,true]){
+      const {g,u,a,step,view,aim,actual}=tempestScene(slot,54)
+      u.silence=9/30
+      const v=smart?aim():east,plan=view(v)
+      assert.equal(plan.target,a)
+      assert.ok(dist(plan.center,a.tempestDash.to)<1e-7)
+      g.input.preview=null
+      assert.ok(requestSkill(g,slot,smart?null:v))
+      step(9)
+      const released=view()
+      assert.equal(released.target,a)
+      assert.equal(released.at,plan.at)
+      step(tick(plan.at-g.time))
+      assert.equal(actual[0].at,tick(plan.at))
+      assert.ok(dist(plan.center,a)<1e-7)
+    }
+  })
+
+  test(name+' rechecks the dash from Flash during draw and keeps the old origin after launch',()=>{
+    const south={x:0,y:1}
+    for(const n of [3,9]){
+      const {g,u,a,view,cast,step,actual}=tempestScene(slot,50)
+      u.common='flash'
+      cast(east)
+      step(n)
+      const plan=view(null,slot,flashLanding(u,south))
+      assert.equal(plan.target===a,n===3)
+      assert.ok(g.useCommon(u,south))
+      assert.deepEqual(view().center,plan.center)
+      step(36)
+      assert.equal(actual.length,n===3?1:0)
+      if(actual.length)assert.equal(actual[0].at,tick(plan.at))
+    }
+  })
+}
+
+test('an intercepted Time Lapse checks the dash at field opening, before the second step',()=>{
+  for(const y of [50,54]){
+    const s=tempestScene(2,y)
+    const m=s.g.add(1,'minion',{x:46.5,y:50},5000,0,0)
+    const plan=verify(s,east)
+    assert.equal(plan.target,m)
+    assert.equal(plan.victims.length,y===54?1:0)
+    if(y===54)assert.ok(s.a.silence>s.g.time)
   }
 })

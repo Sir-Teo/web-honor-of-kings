@@ -96,7 +96,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
   if(flames.length||includeMinions){
     const visible=g.units.filter(e=>bodies.has(e)||(includeMinions||e.hero)&&!pack.includes(e)&&e.team!==u.team&&e.hp&&
       !e.retired&&!e.returning&&e.kind!=='base'&&e.kind!=='tower'&&
-      (near(e)||plan&&e.halberd||notes.length&&(e.halberd||e.tempestDash))&&!g.concealed(e,u.team))
+      (near(e)||(plan||notes.length)&&e.halberd||(notes.length||timePlan)&&e.tempestDash)&&!g.concealed(e,u.team))
     const moving=visible.filter(e=>e.kind==='minion'&&e.lane!=null&&(e.speed||e.flight||e.squad))
     if(moving.length)march=marchPreview(g,moving,u.team,Math.ceil(seconds*tickRate))
     // March keeps heroes as live, read-only targets. Only its soldiers
@@ -180,7 +180,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
     }else if(landed)damageOther(a,m,power,kind)
     return landed
   }
-  const clock=timePlan&&timeFlight(timePlan,sim,bodies,timeHit,schedule)
+  const clock=timePlan&&timeFlight(g,timePlan,sim,bodies,timeHit,schedule)
   // A soldier or a cub can intercept the first leg and carry a
   // reduced repeat back to the chosen monster. Use the same visit
   // history, lock and leftover travel time as a live Earworm.
@@ -286,6 +286,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
     sim.time=advanceTime(g.time,n*dt)
     if(sim.time>horizon+1e-8)break
     if(march&&n>1)march.step(n-1)
+    clock?.move()
     if(schedule.size)advanceLaneItems(sim,schedule,sim.time,clock)
     thunder?.queued()
     clock?.fuses()

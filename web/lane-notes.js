@@ -1,4 +1,5 @@
-import {advanceNote,notePoint,noteRate,noteStun,noteBodyHealth} from './cai-yan.js'
+import {projectilePoint} from './kaizer.js'
+import {advanceNote,noteRate,noteStun,noteBodyHealth} from './cai-yan.js'
 import {bounceRadius,bounceSpeed,noteSpeed} from './song-timing.js'
 import {projectSequence} from './team-aid.js'
 import {projectHalberd} from './lu-bu.js'
@@ -63,7 +64,7 @@ export function noteFlight(g,notes,bodies,frame,hit,pack){
       for(const b of jumping)projectHalberd(b,b.original,frame.time)
       // Tempest takes its step before a note can stop the next step.
       for(const b of dashing)if(!b.noteStopped){
-        const p=notePoint(g,b.original,frame.time)
+        const p=projectilePoint(g,b.original,frame.time)
         b.x=p.x;b.y=p.y
       }
       for(let i=0;i<flights.length;){

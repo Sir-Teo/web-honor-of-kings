@@ -1,9 +1,7 @@
-import {tempestPoint} from './kaizer.js'
 import {lowestHealth} from './song-flow.js'
 import {planRecovery,hymnHeal,healingForecast} from './recovery.js'
-import {halberdPoint} from './lu-bu.js'
 import {targetable} from './targeting.js'
-import {advanceTime,healingOrder,impactTime} from './match-clock.js'
+import {advanceTime,healingOrder} from './match-clock.js'
 import {inField} from './nav.js'
 import {minionMagicDamage} from './strikes.js'
 import {bossMultiplier} from './river-rewards.js'
@@ -103,15 +101,6 @@ export function triggerHymn(g,u){
     plan.next=u.hymn
     heal(g,u,u,hymnHeal(u))
   })
-}
-
-// Both steps of Blade Tempest resolve before Earworm on each tick.
-// An invalid dash ends at its current pose before the next movement.
-export function notePoint(g,e,at){
-  const dash=e.tempestDash
-  if(!dash)return halberdPoint(e,at)
-  if(dash.life!==e.life||e.action!==(dash.action??'Spell2_1')||e.stun>impactTime(g.time,0))return e
-  return tempestPoint(dash,at)
 }
 
 export function notePath(u,start,v){

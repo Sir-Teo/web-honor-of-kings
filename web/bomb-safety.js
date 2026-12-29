@@ -1,3 +1,4 @@
+import {projectilePoint} from './kaizer.js'
 import {insideBlast} from './ground-steering.js'
 import {dist} from './kits.js'
 import {reacted} from './difficulty.js'
@@ -12,15 +13,20 @@ function exposed(u,b){
   return u.hp>0&&!(u.invulnerable>b.until||u.untargetableUntil>b.until)
 }
 
+// The fuse and the heroes in its blast move before the detonation job.
+// A Flash preview supplies a fixed destination for the blinking hero.
+export const bombPoint=(g,e,at)=>e.tempestDash?projectilePoint(g,e,at):e
+
 export function bombAdvice(g,carrier){
   const p=g.replay?g.input.spectator??g.player:g.player
   const b=carrier.bomb
   if(!b)return
   const team=b.owner?.team??b.team
   if(!(b.until>g.time)||team==null||team===p.team||!p.hp||!carrier.hp)return
+  const center=bombPoint(g,carrier,b.until)
   if(carrier!==p){
-    if(exposed(p,b)&&dist(p,carrier)<=b.radius)return 'Move out'
-  }else if(g.heroes.some(h=>h!==p&&h.team===p.team&&exposed(h,b)&&dist(h,p)<=b.radius)){
+    if(exposed(p,b)&&dist(bombPoint(g,p,b.until),center)<=b.radius)return 'Move out'
+  }else if(g.heroes.some(h=>h!==p&&h.team===p.team&&exposed(h,b)&&dist(bombPoint(g,h,b.until),center)<=b.radius)){
     return 'Spread out'
   }
 }
@@ -28,7 +34,7 @@ export function bombAdvice(g,carrier){
 export function blastAllies(g,u,point){
   const b=u.bomb
   return g.heroes.filter(h=>h!==u&&h.team===u.team&&exposed(h,b)&&
-    !(h.shroud>b.until||h.teleportGuards||g.practice?.guard.has(h))&&dist(h,point)<=b.radius)
+    !(h.shroud>b.until||h.teleportGuards||g.practice?.guard.has(h))&&dist(bombPoint(g,h,b.until),point)<=b.radius)
 }
 
 // The fuse belongs to the carrier, even if Sun Bin has left vision.
@@ -44,8 +50,9 @@ export function flashBomb(g,u,point,bot,consider){
       if(blastAllies(g,u,point).length)consider({at,clear:false,label:'Blast near ally'})
       else if(!bot&&exposed(u,b)&&!(u.shroud>at))consider({at,clear:false,label:'Bomb follows'})
     }else if(exposed(u,b)&&!(u.shroud>at)){
-      if(dist(point,e)<=b.radius)consider({at,clear:false,label:'In bomb blast'})
-      else if(dist(u,e)<=b.radius)consider({at,clear:true,label:'Clears blast'})
+      const center=bombPoint(g,e,at)
+      if(dist(point,center)<=b.radius)consider({at,clear:false,label:'In bomb blast'})
+      else if(dist(bombPoint(g,u,at),center)<=b.radius)consider({at,clear:true,label:'Clears blast'})
     }
   }
 }

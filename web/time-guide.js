@@ -71,6 +71,8 @@ function describe(g,plan){
   if(carrier)parts.push(carrier)
   if(victims.length>1)parts.push(victims.length+' heroes')
   if(victims.some(h=>halberdLandingPoint(h.target,at)))parts.push('Landing')
+  if(victims.some(h=>h.target.tempestDash))parts.push('Dash path')
+  if(plan.misses?.length)parts.push(plan.misses[0].target.hero.name+' dashes clear')
   if(dodges.length)parts.push(dodges[0].hero.name+' dodges')
   return parts.join(' · ')||'No contact'
 }

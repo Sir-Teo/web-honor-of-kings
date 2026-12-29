@@ -2603,3 +2603,61 @@ test('a Blade Tempest crossing redirects the visible Earworm Smite window throug
     assert.equal(cue().text,'Smite now')
   }
 })
+
+function timeCamp(crosses=false){
+  const s=scene(),{g,u,v}=s
+  const a=Object.assign(g.heroes[1],g.makeHero(heroes.find(h=>h.id===118),u.team,1))
+  Object.assign(a,{x:v.x-10,y:v.y,ranks:[1,1,1]})
+  v.hp=1700
+  const k=g.makeHero(heroes.find(h=>h.id===193),1,1)
+  Object.assign(k,{x:a.x+6,y:v.y+(crosses?4:0),ranks:[1,1,1],revealed:300,nextShop:300})
+  g.units.push(k)
+  g.heroes.push(k)
+  return {...s,a,k}
+}
+
+test('Smite timing follows a visible Blade Tempest blocking Time Bomb or opening Time Lapse by the camp',()=>{
+  for(const slot of [0,2])for(const crosses of [false,true]){
+    const {g,v,a,k,step,cue}=timeCamp(crosses)
+    assert.ok(g.cast(k,1,{x:0,y:crosses?-1:1}))
+    assert.ok(g.cast(a,slot,{x:1,y:0}))
+    step(8)
+    const before=[k.x,k.y,k.bomb,k.silence,v.hp,g.timeShots[0].left]
+    const hint=cue()
+    const ticks=slot?(crosses?9:19):crosses?undefined:14
+    if(ticks)assert.equal(hint.at,advanceTime(g.time,ticks/30))
+    else assert.equal(hint.text,'100 HP to Smite')
+    assert.deepEqual(cue(),hint)
+    assert.deepEqual([k.x,k.y,k.bomb,k.silence,v.hp,g.timeShots[0].left],before)
+    step((ticks??30)-1)
+    assert.equal(v.hp,1700)
+    step()
+    assert.equal(v.hp,ticks?hint.remaining:1700)
+    if(!ticks)assert.equal(k.bomb.owner,a)
+  }
+})
+
+test('a visible carrier can bring a bomb into Smite range on the fuse tick before the first cut',()=>{
+  for(const x of [-1,1]){
+    const {g,u,v,a,k,step,cue}=timeCamp()
+    assert.ok(g.cast(a,0,{x:1,y:0}))
+    step(20)
+    const bomb=k.bomb
+    assert.equal(bomb.owner,a)
+    step(Math.round((bomb.until-g.time)*30)-5)
+    assert.ok(g.cast(k,1,{x,y:0}))
+    const hits=huntContacts(g,u,v,bomb.until)
+    assert.equal(hits.some(h=>h.name==='Bomb burst'),x>0)
+    const hint=cue()
+    assert.equal(hint.at,x>0?bomb.until:undefined)
+    const concealed=g.concealed.bind(g)
+    g.concealed=(e,...rest)=>e===k||concealed(e,...rest)
+    assert.equal(cue().at,undefined)
+    g.concealed=concealed
+    assert.equal(k.bomb,bomb)
+    step(4)
+    assert.equal(v.hp,1700)
+    step()
+    assert.equal(v.hp,x>0?hint.remaining:1700)
+  }
+})

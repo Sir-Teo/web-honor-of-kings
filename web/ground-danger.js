@@ -1,3 +1,4 @@
+import {projectilePoint} from './kaizer.js'
 import {recallTick} from './wukong.js'
 import {halberdLandingPoint,halberdPoint} from './lu-bu.js'
 import {windContact} from './qiao-timing.js'
@@ -223,7 +224,8 @@ export function groundWarning(g,flashing=false){
     const walking=guided&&!flashing&&(u.nimbus||steering(g,u))&&imminent(g,u,w)
     if(walking)walk??=steeringPath(g,u)
     const catching=(w.kind==='breeze'||w.kind==='timeLapse'||w.kind==='judgment'||delayedBlast(w))&&u.halberd&&!flashing
-    const path=catching?at=>halberdLandingPoint(u,at)??u:
+    const dash=w.kind==='timeLapse'&&u.tempestDash&&!flashing&&imminent(g,u,w)
+    const path=catching?at=>halberdLandingPoint(u,at)??u:dash?at=>projectilePoint(g,u,at):
       walking?walk:w.kind==='dread'&&!flashing&&defenseMotion(g,u)
     if(!inside&&!preview&&!path)continue
     const at=inside||path?groundContact(g,u,w,u,path||undefined):undefined
