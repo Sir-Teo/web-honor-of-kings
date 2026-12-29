@@ -35,7 +35,8 @@ const note=process.env.NOTE==='1'
 const time=process.env.TIME==='1'
 const qiao=process.env.QIAO==='1'
 const beam=process.env.BEAM==='1'
-const angela=beam||process.env.ANGELA==='1'
+const fireGuard=process.env.FIRE_GUARD==='1'
+const angela=beam||fireGuard||process.env.ANGELA==='1'
 const thunder=process.env.THUNDER==='1'
 const daji=process.env.DAJI==='1'
 
@@ -71,6 +72,7 @@ async function check(browser,width,height,canvas){
       if(mech)teams[0][1]=114
       if(whirlSeal)teams[0][1]=166
       if(crossing)teams[1][0]=537
+      if(fireGuard)teams[1][0]=166
       if(tempest||warrior||swing)teams[0][1]=193
       if(punch||blaze||millennium)teams[0][1]=537
       const body=(await response.text()).replace('matchTeams(pick,pool)',
@@ -87,7 +89,7 @@ async function check(browser,width,height,canvas){
         })`)
       await route.fulfill({response,body})
     })
-    if(whirlSeal||tempest||millennium||tremor||magma||hammer||wildfire&&width===740||roar||star||(moon||cloud)&&width===320||split||globalShot&&width===740)await page.route('**/health.js',async route=>{
+    if(fireGuard||whirlSeal||tempest||millennium||tremor||magma||hammer||wildfire&&width===740||roar||star||(moon||cloud)&&width===320||split||globalShot&&width===740)await page.route('**/health.js',async route=>{
       const response=await route.fetch()
       const body=(await response.text()).replace('function clearBars(){',
         '$& window.barBoxes=targets;window.pickBar=pickBar')
@@ -1243,6 +1245,41 @@ async function check(browser,width,height,canvas){
       console.log(width,height,canvas?'Canvas':'WebGL','Beam steering, pulses, KO warning and Smite release passed')
       return
     }
+    if(fireGuard){
+      await page.evaluate(hp=>{
+        Object.assign(u,{x:v.x,y:v.y+3.5})
+        Object.assign(v,v.spawn,{aggro:null,hp:1750,moving:false})
+        const a=Object.assign(g.heroes[1],{x:v.x-6,y:v.y,ranks:[1,1,1]})
+        window.guard=Object.assign(g.heroes.find(e=>e.team!==u.team),{
+          x:v.x-3,y:v.y,hp,revealed:g.time+3,shield:900,shieldUntil:g.time+3
+        })
+        if(!g.cast(a,0,{x:1,y:0,distance:6}))throw Error('Scorching Barrage')
+        step(8)
+      },width===320?1:300)
+      await down()
+      await cue('150 HP to Smite')
+      await page.evaluate(()=>guard.shieldUntil=g.time+2/30)
+      await cue('Fireballs → Smite · 0.4s')
+      assert.ok(await page.evaluate(()=>guard.shield===900&&v.hp===1750&&incoming.length===1))
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/fireGuard-smite-'+width+'.png'})
+      if(canvas)assert.ok(await page.evaluate(()=>{
+        const bars=barBoxes.filter(b=>b.u===u||b.u===v||b.u===guard||b.u===g.heroes[1])
+        const clear=(a,b)=>a.bottom<=b.top||a.top>=b.bottom||a.right<=b.left||a.left>=b.right
+        return bars.length===4&&golemBox&&bars.every((a,i)=>clear(a,golemBox)&&
+          bars.slice(i+1).every(b=>clear(a,b))&&(a.u.team===u.team||pickBar((a.left+a.right)/2,(a.top+a.bottom)/2,true)?.u===a.u))
+      }),'the shield, ally and player leave the golem name and both hostile taps clear')
+      await page.evaluate(()=>step(11))
+      await cue('Fireballs → Smite · 0.03s')
+      assert.ok(await page.evaluate(()=>!guard.hp&&v.hp===1750))
+      await page.evaluate(()=>step(1))
+      await cue('Smite now',false)
+      assert.ok(await page.evaluate(()=>v.hp>0&&v.hp<=1600&&!incoming.length))
+      await up()
+      await page.waitForFunction(()=>!v.hp&&!labels.length&&u.commonReady>g.time)
+      assert.deepEqual(errors,[])
+      console.log(width,height,canvas?'Canvas':'WebGL','Barrage shield, defeated blocker and Smite secured')
+      return
+    }
     if(angela){
       await page.evaluate(()=>{
         const a=Object.assign(g.heroes[1],{x:v.x-6,y:v.y,ranks:[1,1,1]})
@@ -1503,7 +1540,7 @@ async function check(browser,width,height,canvas){
       await check(browser,740,320,process.env.WEBGL!=='1')
       return
     }
-    if(tempest||wildfire||roar||star||cloud||moon||strike||split||swing||punch||warrior||mech||hammer||halberd||dian||cleave||magma||tremor||burstRam||blaze||millennium||vault||cudgel||whirlSeal){
+    if(fireGuard||tempest||wildfire||roar||star||cloud||moon||strike||split||swing||punch||warrior||mech||hammer||halberd||dian||cleave||magma||tremor||burstRam||blaze||millennium||vault||cudgel||whirlSeal){
       for(const [w,h] of [[320,568],[740,320]])await check(browser,w,h,process.env.WEBGL!=='1')
       return
     }

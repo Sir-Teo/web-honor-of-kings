@@ -1976,3 +1976,61 @@ test('a volley timer and a low allied dial leave the wounded soldier above both 
     if(portrait)assert.ok(ally.compact.y+ally.casting.top+timerHeight*k<=ally.bounds.bottom)
   }
 })
+
+test('a new Chastise stack leaves the Volley timer above the player after the soldier dies',()=>{
+  const data=JSON.parse(readFileSync('web/assets/status-motion.json')).attribute
+  for(const mode of ['stack','expired','blocked']){
+    const {self,ally,enemy,draw}=fight(320)
+    Object.assign(self,{x:160,y:206.33,width:69.565})
+    Object.assign(self.u,{hero:{id:169},chastise:1,chastiseUntil:mode==='expired'?60:61})
+    Object.assign(ally,{x:132.17,y:218.21,width:69.565})
+    Object.assign(ally.u,{hero:{id:110},volley:{start:59,end:63}})
+    ally.casting=castTimer(ally.u,60)
+    Object.assign(enemy,{x:173.91,y:249.59,width:69.565})
+    const buff={left:170,right:277.6,top:100,bottom:mode==='blocked'?165:132}
+    draw({bars:[self,ally,enemy],units:[],hud:[buff],attributes:attributeRenderer(data)})
+    if(mode==='blocked')assert.equal(ally.compact,null)
+    else{
+      assert.equal(ally.compact?.y,mode==='stack'?172:174)
+      assert.equal(ally.compact.k,ally.heroScale)
+      assert.ok(ally.compact.y+ally.casting.top+timerHeight*ally.heroScale<self.bounds.top)
+      assert.ok(ally.bounds.top>buff.bottom)
+    }
+  }
+})
+
+test('an ally beside a leaping teammate clears Resist and its level dial',()=>{
+  for(const gap of [83,130]){
+    const {self,ally,archer,draw}=fight()
+    Object.assign(ally,{x:501,y:102})
+    Object.assign(ally.u,{hero:{id:123},indomitable:62})
+    Object.assign(archer,{x:501+gap,y:103})
+    draw({bars:[self,ally,archer],units:[]})
+    assert.ok(ally.resistingAlly)
+    assert.equal(!!archer.compact,gap===83)
+    assert.ok(!overlaps(ally.bounds,archer.bounds))
+    assert.ok(!overlaps(self.bounds,archer.bounds))
+  }
+})
+
+test('a hero screening a Smite target keeps a clear lock between its HP and an ally',()=>{
+  for(const width of [320,740])for(const locked of [false,true]){
+    const {self,ally,enemy,camp,draw}=fight(width)
+    const small=width===320,k=(small?69.565:82.22)/186
+    Object.assign(self,{x:width/2,y:small?212.59:110.07,width:186*k})
+    Object.assign(ally,{x:small?76.52:271.33,y:small?180.16:72.25,width:186*k})
+    Object.assign(enemy,{x:small?118.26:320.67,y:small?176.69:67.14,width:186*k})
+    if(locked)Object.assign(enemy,{selection:'Battle_bgHp_Select2',barLock:true})
+    Object.assign(camp,{x:width/2,labelX:width/2,y:small?174.12:65.14,width:186*k,left:54.18,right:54.18,above:26,below:14})
+    const hud=small?[{left:3,right:47.2,top:103,bottom:147},{left:51,right:136.4,top:103,bottom:141}]:
+      [{left:96,right:252,top:0,bottom:38}]
+    const cub={u:{buff:'azure'},x:3.974,y:163.69,left:20.04,right:20.04,above:3,below:12}
+    draw({bars:[self,ally,enemy],units:small?[camp,cub]:[camp],hud})
+    const boxes=[self.bounds,ally.bounds,enemy.bounds,camp.bounds]
+    if(small)boxes.push(cub.bounds)
+    for(const [i,b] of boxes.entries())for(const o of [...hud,...boxes.slice(i+1)])
+      assert.ok(!overlaps(b,o),JSON.stringify({width,locked,b,o}))
+    assert.ok(Math.abs(camp.x-width/2)<camp.width/2)
+    assert.equal(camp.labelX,camp.x)
+  }
+})

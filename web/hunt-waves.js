@@ -20,7 +20,7 @@ import {noteZones,noteFlight} from './lane-notes.js'
 import {shotSchedule,advanceLaneItems,advanceLaneShots} from './lane-projectiles.js'
 import {advanceOakBolts,copyOakBolts} from './consort-yu.js'
 import {oakPath,oakScale} from './yu-timing.js'
-import {timeZones,timeFlight,projectileMotion} from './lane-time.js'
+import {timeZones,timeFlight,projectileMotion,flameBlocker} from './lane-time.js'
 import {minionSpellDamage} from './strikes.js'
 import {campQiao,qiaoFlight} from './qiao-forecast.js'
 import {activeEcho,echoFields,thunderFlight,thunderZones} from './thunder-flight.js'
@@ -410,8 +410,16 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
       waves.push({u:a,at,power,magic:true,order,fire:true,conditional:true,name:'Beam'})
     else if(landed)damageOther(a,m,power,kind)
   }
+  let opened
   const flameHit=p=>(m,mult,stun,slow,pure,power)=>{
     const at=sim.time
+    if(m.hero&&p.struck){
+      const landed=flameBlocker(g,m,power,p,at,clock)
+      // Never let a bot surrender Smite on the assumption that an
+      // earlier shaft will eliminate a hero screening this volley.
+      if(landed&&!m.hp)(opened??=new Set()).add(p.struck)
+      return landed
+    }
     if(m.invulnerable>at)return false
     const landed=spellLands(m,p.u,stun,at)
     // Bots can rely on a single base hit from a released lane or an
@@ -419,7 +427,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
     const minimum=power
     if(landed)power+=addBurning(m,at,p.burn)
     if(m===target&&!(p.u.fury>at))hits.push({u:p.u,at,fire:true,orb:p.slot===1,minimum,power,magic:true,
-      name:p.struck?'Fireballs':'Cinders'})
+      conditional:opened?.has(p.struck),name:p.struck?'Fireballs':'Cinders'})
     else if(landed&&relays)damageOther(p.u,m,power,'fire')
     return landed
   }

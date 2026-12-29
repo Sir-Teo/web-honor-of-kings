@@ -4771,3 +4771,25 @@ test('Smite follows first contact, partial fireball spreads and delayed Cinders 
     assert.ok(Math.abs(v.hp-(hint.remaining??1630))<1e-7)
   }
 })
+
+test('Smite counts the remaining Barrage lanes after a defeated hero without banking a bot finish',()=>{
+  for(const [hp,shield,count] of [[1,0,4],[300,0,2],[300,500,0],[600,0,0]]){
+    const {g,u,v,a,step,cue}=castFire(0,{hp:1750})
+    const e=Object.assign(g.makeHero(heroes.find(h=>h.id===166),1,1),{
+      x:a.x+3,y:a.y,revealed:g.time+3,hp,shield,shieldUntil:g.time+3
+    })
+    g.heroes.push(e)
+    g.units.push(e)
+    step(8)
+    const before=[g.seed,v.hp,e.hp,e.shield,e.burning,e.burningUntil,a.blaze]
+    const hits=huntContacts(g,u,v,g.time+1),hint=cue()
+    assert.equal(hits.length,count)
+    assert.ok(hits.every(hit=>hit.conditional&&hit.name==='Fireballs'))
+    assert.equal(hint.text,count?'Fireballs → Smite · 0.4s':'150 HP to Smite')
+    assert.deepEqual([g.seed,v.hp,e.hp,e.shield,e.burning,e.burningUntil,a.blaze],before)
+    step(11)
+    assert.equal(v.hp,1750)
+    step()
+    assert.ok(Math.abs(v.hp-(hint.remaining??1750))<1e-7)
+  }
+})

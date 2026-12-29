@@ -1,4 +1,4 @@
-import {projectilePoint} from './kaizer.js'
+import {strikeDash,strikeDashPoint} from './strike-motion.js'
 import {fanPath} from './fan-contacts.js'
 import {fanCrossing,homeFan} from './xiao-qiao.js'
 import {fanSpeed,fanFront} from './qiao-timing.js'
@@ -37,7 +37,7 @@ function frames(g,u,leg,targets,dt,motion){
     const elapsed=n*step-leg.wait
     if(elapsed< -1e-8)continue
     const points=targets.map((e,i)=>{
-      if(e.halberd||e.tempestDash)return projectilePoint(g,e,advanceTime(g.time,n*step))
+      if(e.halberd||strikeDash(e))return strikeDashPoint(g,e,advanceTime(g.time,n*step))
       const path=paths?.[i]
       if(path?.points){
         if(path.points[n-1])return path.points[n-1]
@@ -94,7 +94,7 @@ export function fanStep(g,u,hidden,dt,focus,motion){
     !hidden(e)&&!(e.invulnerable>t||e.shroud>t||e.untargetableUntil>t||e.teleportGuards||g.practice?.guard.has(e))&&
     dist(e,u)<=leg.length+maxWalk+fanFront)
   if(!targets.length||focus&&!targets.includes(focus))return
-  if(!dt&&!motion&&targets.every(e=>!e.halberd&&!e.tempestDash&&fanCrossing(leg,e,leg.length)!=null))return
+  if(!dt&&!motion&&targets.every(e=>!e.halberd&&!strikeDash(e)&&fanCrossing(leg,e,leg.length)!=null))return
   const steps=frames(g,u,leg,targets,dt,motion)
   const keep=sweep(u,leg,steps,u,0,0)
   const all=(1<<targets.length)-1

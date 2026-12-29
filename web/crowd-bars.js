@@ -40,8 +40,7 @@ function above(x,y,left,right,up,down,blocks,w,limit,own,ignoreNames=false,pad=1
 // A close fight can leave room for the bar, but no row for its HP
 // number. Reserve a side caption even before the first tap. Measure
 // the atlas selection frame from the same rounded origin as drawHealth.
-function inlineLift(bar,blocks,w,edge){
-  const width=66
+function inlineLift(bar,blocks,w,edge,width=66){
   // Beside the player, a caption to the right would force this strip
   // onto the row reserved for the ally. Step down a size instead.
   const sides=edge==null?[true,false]:[true]
@@ -662,6 +661,41 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     }
   }
 
+  // A hero screening the monster can cover a teammate and the start
+  // of the Smite strip. Fit both heroes next to it as a group. Only
+  // slide the camp if the original tap still lands inside its HP.
+  if(focus&&focus.y>0&&focus.y<h&&focus.labelX===focus.x)for(const foe of heroes){
+    if(!foe.plainEnemy||foe.compact||foe.x>=focus.x||foe.x<focusBox.left)continue
+    const ally=heroes.find(a=>a.plainAlly&&!a.compact&&a.x<foe.x&&framesOverlap(a,foe))
+    if(!ally||heroes.some(a=>a.primary&&framesOverlap(a,foe)))continue
+    const fixed=obstacles().filter(o=>o!==ally.bounds&&o!==foe.bounds&&o!==focusBox)
+    const blocked=crosses(foe.bounds,focusBox)
+    const dx=blocked?Math.floor((focus.width-1)/2):0
+    const box={...focusBox,left:focusBox.left+dx,right:focusBox.right+dx}
+    if(box.right>w-2||fixed.some(o=>crosses(box,o)))continue
+    fixed.push(box)
+    // A nearby cub can occupy the far end of the lock caption.
+    const edge=blocked?box.left:null
+    const lift=inlineLift(foe,fixed,w,edge)??inlineLift(foe,fixed,w,edge,44)
+    if(!lift||lift.row.bottom>h-2)continue
+    const {center,row,k,caption}=lift
+    fixed.push(row)
+    const slot=above(ally.x,ally.y,48,32,6,14,fixed,w,44,null,false,0)
+    if(!slot||slot.bottom>h-2)continue
+    focus.x+=dx
+    focus.labelX=focus.x
+    Object.assign(focusBox,box)
+    ally.compact={y:slot.y,k:scale}
+    ally.hideName=true
+    Object.assign(ally.bounds,slot)
+    foe.x=foe.bounds.x=center
+    foe.compact={y:row.y,k,caption}
+    foe.hideName=true
+    foe.readout=null
+    Object.assign(foe.bounds,row)
+    break
+  }
+
   // Work from back to front so an ally tightly wedged between two
   // heroes vacates its old spot before the next ally tries to fit.
   for(let i=0;i<heroes.length-1;i++){
@@ -698,14 +732,18 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     // A timed buff like Fury adds a full track below mana. Preserve
     // its atlas scale and move the whole group above the player's bar.
     if(b.castingAlly){
-      if(!heroes.some(a=>a.primary&&crosses(a.bounds,box,3)))continue
+      const front=heroes.find(a=>a.primary&&crosses(a.bounds,box,3))
+      if(!front)continue
+      // A stat icon can raise the player's top edge after a kill.
+      // Keep room for that extra height when the soldier disappears.
+      const extra=front.attribute?Math.max(0,Math.ceil(-front.attribute.top)-Math.ceil(17*front.heroScale)-2):0
       const fixed=obstacles().slice()
       for(const m of units){
         if(m.u.kind==='minion')fixed.push(bounds(m))
         if(m.core)fixed.push(m.core)
       }
       const fit=x=>above(x,Math.round(b.y),b.x-box.left,box.right-b.x,b.y-(box.barTop??box.top),
-        box.bottom-b.y,fixed,w,stacked?52:44,box,false,0)
+        box.bottom-b.y,fixed,w,stacked?52:44+extra,box,false,0)
       let x=b.x,row=fit(x)
       if(!row&&stacked){
         // A raised enemy can occupy the whole row over the player.
@@ -1138,7 +1176,7 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     if(lift)b.y-=lift
   }
 
-  if(!hasLaneBody)return
+  if(!hasLaneBody&&!heroes.some(b=>b.resistingAlly&&!b.compact))return
   // A dashing foe can cover a soldier with just its level dial.
   // Fit the compact row entirely inside the original bar, preserving
   // the hero's center and leaving the soldier's tap circle in place.
@@ -1185,7 +1223,10 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
   // soldier and its tap target in place. Move only a plain ally.
   for(const a of heroes){
     if(!a.plainAlly||a.compact||a.y<0||a.y>=h)continue
-    if(!units.some(m=>m.laneBody&&coversFill(a,m.laneBody.x-1,m.laneBody.x+1,m.laneBody.y-1,2)))continue
+    // A teammate taking off behind this ally keeps Resist at its
+    // anchor. Clear the overlapping dial regardless of paint order.
+    if(!heroes.some(b=>b.resistingAlly&&!b.compact&&framesOverlap(a,b))&&
+      !units.some(m=>m.laneBody&&coversFill(a,m.laneBody.x-1,m.laneBody.x+1,m.laneBody.y-1,2)))continue
     const fixed=obstacles().filter(o=>o!==a.bounds)
     for(const m of units){
       if(m.laneBody)fixed.push(m.laneBody)

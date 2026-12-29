@@ -613,7 +613,7 @@ After Cai Yan releases **Earworm**, the helmet checks the initial throw and the 
 
 When Sun Bin releases **Time Bomb**, the helmet follows the first visible interceptor. The blast moves with a marching soldier and can go off early if an allied shot finishes the carrier. **Time Lapse** hits on landing and again five seconds later at the same spot. You can still take the last hit if your attack will land before the blast. Hidden blockers, a cleanse or a sudden change of direction can change the timing.
 
-Against a wave, you can sometimes land an arrow before an allied Angela’s **Scorching Barrage** catches up. The helmet checks all five paths and counts repeat hits and Burning stacks. For **Chaos Cinders**, it checks where the orb will stop and which visible minions will stay inside the drifting vortex. The white bar can disappear before impact if Angela will finish the minion first. A hidden blocker or a hero stepping into the path can change the outcome.
+Against a wave, you can sometimes land an arrow before an allied Angela’s **Scorching Barrage** catches up. The helmet checks all five paths and counts repeat hits and Burning stacks. If one fireball defeats a blocking hero, later shots can reach the minion or monster behind them. The Smite estimate uses the same check. For **Chaos Cinders**, it checks where the orb will stop and which visible minions will stay inside the drifting vortex. The white bar can disappear before impact if Angela will finish the minion first. A hidden blocker or a hero stepping into the path can change the outcome.
 
 Once Xiao Qiao releases **Blossoming Fan** or **Honeysweet Breeze**, the white bars and helmet follow visible minions through both fan passes and all six wind checks. A turn can bend the fan’s return. A hero defeated on the way out can’t weaken the return. If that hero carries a Time Bomb, the early explosion can finish a nearby soldier. If Xiao Qiao falls, the fan disappears but a released wind can still finish a minion. Hidden units and changes in movement can affect the estimate.
 
@@ -757,7 +757,7 @@ For [Sun Bin](heroes.md#sun-bin), Lead checks whether a hero, soldier or monster
 
 **Bomb in** names the first visible carrier. **Field in** counts down to the opening pulse of Time Lapse. The circle marks where the field opens, even if the throw reaches its limit without hitting anyone. **Takeoff dodge** means Lu Bu can evade the shot. **Landing** means the bomb or opening pulse can catch him at his destination. Check the skill button’s accessible description for each visible hero’s predicted damage.
 
-For [Xiao Qiao’s Blossoming Fan](heroes.md#xiao-qiao), Lead checks the outward and return passes separately. With Group aim on, a tap tries to keep both hits on your target while catching other heroes. Soldiers crossing the path can reduce later hits. After launch, walk or Flash to change where the fan returns.
+For [Xiao Qiao’s Blossoming Fan](heroes.md#xiao-qiao), Lead checks the outward and return passes separately. Even with Lead off, the guide follows an enemy already moving through Blade Tempest, Valiant Charge, Thunderblaze or Wukong’s staff lunge. With Group aim on, a tap tries to keep both hits on your target while catching other heroes. Soldiers crossing the path can reduce later hits. After launch, walk or Flash to change where the fan returns.
 
 For [Angela’s Scorching Barrage](heroes.md#angela), Group aim tries a different focus distance or a small turn when another hero blocks part of the volley. It prioritizes the number of fireballs that reach the selected hero. With Lead on, each fireball stops at the first hero expected to cross its path. The badge shows how many fireballs should land and how much HP the hero could lose. To set the focus yourself, drag toward the point where the five paths should meet.
 
@@ -1127,7 +1127,7 @@ For **Afterglow** and **Slam** (Shock and Awe), the dashed inner circle marks th
 
 **Slam · Center → Rim** means walking in your current direction will avoid Shock and Awe’s 50% center bonus. The outer hit still hurts. Move beyond 4 units from the center for a full dodge. In **Practice → Enemy cast**, try walking toward Wuyan during the countdown and turning away when the ring appears.
 
-**Judgment · Knockback** warns that Devara’s orb will hit and push you. A nearby hero or soldier can slow the orb and bring the blast forward from 0.5s to 0.3s after cast. The warning follows both steps of **Blade Tempest**. An ally dashing across the orb’s path can trigger the earlier blast. Aim Flash during flight to check the landing. Once the circle appears, **Moving clear** means you’ll dodge if you keep walking. **Damage** means control immunity prevents the push, but the magic hit still lands.
+**Judgment · Knockback** warns that Devara’s orb will hit and push you. A nearby hero or soldier can slow the orb and bring the blast forward from 0.5s to 0.3s after cast. The warning follows both steps of **Blade Tempest**, as well as **Valiant Charge**, **Thunderblaze** and Wukong’s staff lunge. An ally crossing the orb’s path can trigger the earlier blast. Aim Flash during flight to check the landing. Once the circle appears, **Moving clear** means you’ll dodge if you keep walking. **Damage** means control immunity prevents the push, but the magic hit still lands.
 
 When Devara fires a basic attack, **Still targeted** means the released bolt will follow your Flash. If she aimed at an ally, **In lightning wave** warns that the magic wave can reach your landing. **In Echo chain** means a physical lightning bounce can reach you there, even after the main bolt lands. Each bounce checks for the nearest enemy within 5 units and skips anyone already hit by the chain. Flashing sideways can clear the wave and still leave you close enough for a bounce.
 
@@ -1273,6 +1273,8 @@ If you release too soon, **Cast blocked** shows the remaining wait or missing ma
 To check [roaming item range and recipients](equipment.md#roaming-and-support), hover over the ready item or hold it on touch. Slide away to cancel a touch, or release on the button to cast.
 
 The common spell, Recovery and active items use the same moving pointer and cooldown effects. The common spell follows **Skill Cooldown Decimals**. Recovery and items show whole seconds. For Starburst, the counter shows the charges left. If both charges are spent, the timer waits for both the next charge and the shared team cooldown. Switching or selling an item clears its effects.
+
+Hold **Starburst** to preview the HP and mana each partner can receive. An ally leaping away might receive just one pulse. While linked, watch the ally portrait for a warning and check the effect details or **Link forecast** in the pause menu. The effect timer counts all pulses left on the clock. The estimate stops at the first step beyond 12 units, even if Starburn brings your partner back. Moving closer before the link breaks can save it.
 
 Recall shows channel progress. During Teleport, press **Cancel** to interrupt the channel. Pausing freezes the timers. When a countdown reaches zero, stuns, silence, targeting rules and resource costs still apply.
 

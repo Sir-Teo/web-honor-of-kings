@@ -31,7 +31,7 @@ import {pendingBlasts,laneBlasts} from './lane-blasts.js'
 import {releasedNote,noteZones,noteFlight} from './lane-notes.js'
 import {shotSchedule,advanceLaneItems,advanceLaneShots} from './lane-projectiles.js'
 import {strikeDash} from './strike-motion.js'
-import {pendingTime,timeZones,timeFlight,projectileMotion} from './lane-time.js'
+import {pendingTime,timeZones,timeFlight,projectileMotion,flameBlocker} from './lane-time.js'
 import {advanceFire,copyFlames,addBurning,cinderPulses} from './angela.js'
 import {cinderPath} from './angela-path.js'
 import {controlDuration} from './boots.js'
@@ -245,7 +245,8 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   const lastField=Math.max(arthur?.last??0,cudgel?.last??0,echo?.last??0,tremor?.last??0,magma?.last??0,dian?.last??0,halberd?.last??0,hammer?.last??0,mech?.last??0,warrior?.last??0,stars?.last??0,gao?.last??0,splashes.at(-1)?.at??0,blessing?.at??0,...marked.map(b=>b.dagger.until),pulses?.last??0,blasts?.last??0,...fields.map(f=>f.last))
   const throws=fans.map(a=>copyFan(g,frame,a,bodies,(caster,b,power)=>
     hit(a,b,power,'fan',{point:{x:caster.x,y:caster.y}}),clock))
-  const fireHit=p=>(b,m,stun,slow,pure,power)=>hit(p.u,b,power,'fire',{stun,burn:p.burn})
+  const fireHit=p=>(b,m,stun,slow,pure,power)=>b.hero&&p.struck?
+    flameBlocker(g,b,power,p,frame.time,clock):hit(p.u,b,power,'fire',{stun,burn:p.burn})
   copyFlames(frame,flames,vortices,bodies,fireHit)
   // In a bot or player decision the current walk is still outstanding.
   // Match.tick resolves feathers before fire and Strafe between time shots and bombs.

@@ -4232,3 +4232,33 @@ test('Volley ignores Lu Bu from the exact takeoff tick until the first landing t
     assert.equal(!m.hp,clear)
   }
 })
+
+test('a fallen hero lets only the surviving lanes of Scorching Barrage reach the soldier',()=>{
+  for(const [hp,shield,burning,count] of [[1,0,0,4],[300,0,0,3],[300,0,10,4],[300,600,0,0],[800,0,0,0]]){
+    const {g,u,a,m,other,step,forecast}=scene(142)
+    a.ranks=[1,1,1]
+    other.y=53
+    const e=Object.assign(g.makeHero(hero(166),1,1),{
+      x:a.x+3,y:a.y,revealed:5,hp,shield,shieldUntil:2,burning,burningUntil:2
+    })
+    g.heroes.push(e)
+    g.units.push(e)
+    assert.ok(g.cast(a,0,forwardCast))
+    step(8)
+    const snapshot=()=>[e.hp,e.shield,e.burning,e.burningUntil,a.blaze,g.seed,
+      g.fireballs.map(p=>[p.x,p.y,p.seen.size,p.struck.size])]
+    const before=snapshot()
+    assert.equal(lastHitGuide(g)?.unit,count?other:m)
+    assert.equal(lastHitHint(g,m),!count)
+    m.hp=3000
+    const hits=laneSpellContacts(g,u.team,12).get(m)??[]
+    assert.deepEqual(hits.map(h=>h.tick),Array(count).fill(12))
+    const hpAfter=forecast().hp
+    assert.deepEqual(snapshot(),before)
+    step(11)
+    assert.equal(m.hp,3000)
+    step()
+    assert.ok(Math.abs(m.hp-hpAfter)<1e-7)
+    assert.equal(!e.hp,!!count)
+  }
+})

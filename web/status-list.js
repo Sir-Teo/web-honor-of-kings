@@ -2,7 +2,7 @@ import {boltCount} from './millennium-echo.js'
 import {daybreakBonus,daybreakSpeed} from './daybreak.js'
 import {rangePoints} from './movement.js'
 import {skyReduction,maimUntil,maimReduction} from './sky.js'
-import {linkPartner,linkEnd,linkRange} from './starburst.js'
+import {linkPartner,linkEnd,linkRange,linkRisk} from './starburst.js'
 import {teamHealing,healingForecast,pulseEstimate} from './recovery.js'
 import {awakeningStatus,boltInterval,shieldDelay} from './awakening.js'
 import {nearbyBomb,bombAdvice} from './bomb-safety.js'
@@ -319,9 +319,8 @@ export function statusList(g,{movement='Steer',castLock,queueSlot}={}){
       const row=team?.get(h)?.rows.find(r=>r.key==='starburst')
       return h.hero.name+' · '+(row?pulseEstimate(row):'0 HP')
     })
-    const expected=team?.get(owner)?.rows.find(r=>r.key==='starburst')?.left??0
-    const risk=!warning&&!g.replay&&expected<link.left?'Link may break. ':''
-    const detail=risk+distance.toFixed(1)+' / '+linkRange+' units. '+estimates.join('. ')+
+    const risk=!g.replay&&linkRisk(link,team?.get(owner))
+    const detail=(risk?risk+'. ':'')+distance.toFixed(1)+' / '+linkRange+' units. '+estimates.join('. ')+
       '. Hero combat reduces recovery by 80% for 1s.'
     list.push({...roaming(link.item??1747,detail),key:'starburst',label:'Starburst ×'+link.left+(warning?' · Move closer':''),
       timer:'×'+link.left,end:linkEnd(link),style:'effectStatus heal'})

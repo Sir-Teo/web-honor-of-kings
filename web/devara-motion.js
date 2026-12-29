@@ -1,8 +1,10 @@
-import {judgmentCast} from './judgment.js'
-export {judgmentCast,judgmentRelease} from './judgment.js'
 import {devaraActions} from './assets/devara-actions.js'
 import {runSeconds} from './locomotion.js'
 import {restTiming,thunderRates} from './assets/hero-transitions.js'
+
+const {judgment}=devaraActions
+export const judgmentReach=(judgment.forward+judgment.travel)/1000,judgmentRadius=judgment.radius/1000
+export const judgmentRelease=judgment.spawn/1000,judgmentCast=judgment.contacts[0].blast/1000
 
 export const dashDuration=devaraActions.dash.duration/1000
 export const dashTravel=(length,age)=>Math.min(length,age*devaraActions.dash.speed/1000)

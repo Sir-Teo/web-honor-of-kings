@@ -3,7 +3,7 @@ import test from 'node:test'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {placeTargets} from '../web/practice.js'
-import {requestSkill} from '../web/skill-buffer.js'
+import {requestSkill,queuedThrow} from '../web/skill-buffer.js'
 import {fanPreview} from '../web/fan-aim.js'
 import {fanStep} from '../web/fan-steering.js'
 import {fanForecast} from '../web/shot-forecast.js'
@@ -371,4 +371,86 @@ test('a close return can finish a hero after Dark Curtain expires',()=>{
   assert.equal(a.hp,0)
   assert.equal(actual.filter(h=>h.e===a).length,2)
   assert.equal(forecast.lethal,true)
+})
+
+function crossing(id,y=50,x=50){
+  const s=scene(null,id),{g,u,a}=s
+  g.bot=g.defend=()=>{}
+  g.settings.autoAttack=false
+  g.wave=Infinity
+  Object.assign(u,{x:44,y:50,ranks:[1,1,1],nextShop:100})
+  Object.assign(a,{x,y,hp:6000,max:6000,revealed:10,ranks:[1,1,1],nextShop:100})
+  function start(v={x:0,y:1}){
+    if(id===537)assert.ok(g.cast(a,0,v))
+    else{
+      const target=g.add(0,'minion',{x:a.x+5.5*v.x,y:a.y+5.5*v.y},5000,1,1)
+      a[id===166?'charge':'empowered']=g.time+4
+      g.attack(a,target)
+      assert.ok(a.staffDash||a.chargeDash)
+    }
+  }
+  return {...s,start}
+}
+
+test('both passes follow a visible charge, staff lunge or Thunderblaze with either Lead setting',()=>{
+  for(const id of [166,167,537])for(const lead of [true,false])for(const y of [46,50]){
+    const {g,u,a,view,fire,start}=crossing(id,y)
+    g.settings.leadAim=lead
+    start()
+    const state=()=>[g.seed,a.x,a.y,a.hp,a.shield,u.mana,g.time]
+    const before=state(),preview=view(east)
+    assert.deepEqual(preview.trails.map(h=>[h.target===a,h.inside]),[[true,y===46]])
+    assert.equal(preview.contacts.get(a)?.hits.length??0,y===46?2:0)
+    const hidden=fanPreview(g,u,east,e=>e===a)
+    assert.ok(!hidden.contacts.size&&!hidden.trails.length)
+    assert.deepEqual(state(),before)
+    assert.equal(g.resolveCast(u,0,east).v,east)
+    fire(east)
+  }
+})
+
+test('a held or queued fan keeps a drag fixed while smart taps and locks lead both passes',()=>{
+  for(const id of [166,167,537])for(const drag of [false,true]){
+    const {g,u,a,aim,predict,verify,start}=crossing(id)
+    start()
+    u.silence=3/30
+    if(!drag)assert.ok(g.lockHero(a))
+    const v=drag?east:aim(),held=predict(v)
+    assert.equal(held.contacts.has(a),!drag)
+    if(!drag)assert.ok(v.y>.25)
+    assert.ok(requestSkill(g,0,drag?east:null))
+    const q=g.input.bufferedSkill
+    const pending=predict(queuedThrow(g,0))
+    assert.equal(pending.contacts.get(a)?.hits.length??0,drag?0:2)
+    assert.ok(q&&q===g.input.bufferedSkill)
+    verify(pending)
+  }
+})
+
+test('a smart fan picks up a late entrant and drops cancelled paths',()=>{
+  for(const id of [166,167,537]){
+    const {g,u,a,start,fire}=crossing(id,50,57)
+    u.face={x:0,y:-1}
+    start({x:-1,y:0})
+    assert.ok(g.resolveCast(u,0).target===a)
+    fire()
+    const s=crossing(id)
+    s.start()
+    s.a.stun=.2
+    assert.equal(s.view(east).contacts.get(s.a).hits.length,2)
+    s.fire(east)
+  }
+})
+
+test('a staff lunge started on the outbound leg changes a late return and does not replay the first hit',()=>{
+  for(const y of [46,50]){
+    const {g,u,a,step,actual,start,predict,verify}=crossing(167,y)
+    assert.ok(g.cast(u,0,east))
+    step(34)
+    assert.equal(actual.length,y===50?1:0)
+    start()
+    const plan=predict()
+    assert.deepEqual(plan.contacts.get(a)?.hits.map(h=>h.back)??[],y===46?[true]:[])
+    verify(plan)
+  }
 })

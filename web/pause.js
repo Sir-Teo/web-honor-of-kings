@@ -37,7 +37,7 @@ import {songStats} from './cai-yan.js'
 import {timeReduction,timeSpeed} from './sun-bin.js'
 import {arcana,summary} from './arcana.js'
 import {teamPickups} from './equipment.js'
-import {linkPartner,linkRange,linkStart} from './starburst.js'
+import {linkPartner,linkRange,linkStart,linkRisk} from './starburst.js'
 import {secondsLeft,impactCountdown,tenthsLeft} from './match-clock.js'
 import {roamCooldown,pickupLimit,roamShare,roamRecipient,rallySpeed} from './roaming.js'
 import {oakRelease} from './yu-timing.js'
@@ -163,6 +163,8 @@ function stats(g){
   if(tether){
     const {partner,link,distance}=tether
     list.push(['Starburst partner',partner.hero.name],['Link distance',distance.toFixed(1)+' / '+linkRange])
+    const risk=!g.replay&&linkRisk(link,forecast)
+    if(risk)list.push(['Link forecast',risk])
     if(p.starPulse?.at>linkStart(link))list.push(['Last pulse',pulseEstimate(p.starPulse)])
   }
   if(p.roam?.skill?.name==='Starburst'){

@@ -135,9 +135,110 @@ async function check(browser,width,height,mode='tap'){
   await p.close()
 }
 
+
+async function staffCrossing(browser,width,height){
+  const p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:'reduce'})
+  const errors=[]
+  p.setDefaultTimeout(45000)
+  p.on('pageerror',e=>errors.push(e.message))
+  await p.route('**/field.js',async route=>{
+    const response=await route.fetch()
+    const body=(await response.text()).replace('flat.actors.paint(ctx,models,screen,s,t)',
+      '$&;window.drawn=flat.actors.drawn').replace('drawFanGuide(trace.legs,false)','window.fan=trace;$&')
+    await route.fulfill({response,body})
+  })
+  await p.route('**/game.js',async route=>{
+    const response=await route.fetch()
+    const body=(await response.text()).replace('matchTeams(pick,pool)',
+      '[[pick.id,117,105,166,169],[167,112,193,142,109]].map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
+    await route.fulfill({response,body})
+  })
+  await p.route('**/battle.js',async route=>{
+    const response=await route.fetch()
+    const body=(await response.text()).replace('raf=requestAnimationFrame(frame)',`
+      if(!window.step){
+        ${require('./virtual-input.cjs')}
+        window.game=g
+        window.step=(n=0)=>{nextHud=0;frame(last+n*1000/tickRate)}
+        Object.assign(g.settings,{holdSkillInfo:false,leadAim:true,groupAim:false,autoBuy:false,autoAttack:false,edgeCancel:false,skillIndicator:"precise"})
+        g.time=20
+        g.wave=Infinity
+        g.bot=g.defend=()=>{}
+        Object.assign(p,{x:46,y:50,level:4,ranks:[1,1,1],silence:20.2})
+        window.foe=Object.assign(g.heroes[5],{x:52,y:50,empowered:24,revealed:50,hp:5000,max:5000})
+        g.attack(foe,g.add(0,'minion',{x:52,y:55.5},5000,1,1))
+        if(!foe.staffDash)throw Error('Staff did not start')
+      }`)
+    await route.fulfill({response,body})
+  })
+  await p.goto(url)
+  await p.tap('#play')
+  await p.tap('.roster button:has-text("Xiao Qiao")')
+  await p.tap('.confirm button')
+  await p.waitForFunction(()=>!!window.step)
+  await p.waitForFunction(()=>{
+    step()
+    return drawn.has(game.player)&&drawn.has(foe)
+  })
+  const {down,move,up}=await skillGesture(p,p.locator('.spell.s0'),true)
+  async function sample(tag,n=0){
+    const r=await p.evaluate(n=>{
+      window.fan=null
+      step(n)
+      const entry=fan.contacts.get(foe)
+      return {queued:!!game.input.bufferedSkill,point:entry?.point?.y,ticks:entry?.hits.map(h=>Math.round((h.at-20)*30)),
+        aria:document.querySelector('.spell.s0').getAttribute('aria-description')}
+    },n)
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/fan-staff-'+tag+'-'+width+'.png'})
+    return r
+  }
+  await down()
+  await move(32)
+  await p.waitForSelector('#skillWheel:not(.tapAim):visible')
+  const miss=await sample('miss')
+  assert.match(miss.aria,/Wukong dashes clear/)
+  assert.equal(miss.ticks,undefined)
+  await move(0)
+  await p.waitForSelector('#skillWheel.tapAim:visible')
+  const hit=await sample('held')
+  assert.match(hit.aria,/Wukong · Both · −[0-9]+ HP/)
+  assert.equal(hit.point,54)
+  await up()
+  const queued=await sample('queued',3)
+  assert.ok(queued.queued)
+  assert.match(queued.aria,/Wukong · Both · −[0-9]+ HP/)
+  assert.equal(queued.point,54)
+  assert.deepEqual(queued.ticks,hit.ticks)
+  const live=await sample('live',4)
+  assert.deepEqual(live.ticks,hit.ticks)
+  const contacts=await p.evaluate(([out,back])=>{
+    let n=7
+    function advance(until){
+      while(n<until){
+        const delta=Math.min(5,until-n)
+        step(delta)
+        n+=delta
+      }
+      return foe.hp
+    }
+    return [advance(out-1),advance(out),advance(back-1),advance(back)]
+  },hit.ticks)
+  assert.equal(contacts[0],5000)
+  assert.ok(contacts[0]>contacts[1]&&contacts[1]===contacts[2]&&contacts[2]>contacts[3])
+  assert.equal(Math.round(5000-contacts[3]),Number(hit.aria.match(/−([0-9]+) HP/)[1]))
+  assert.deepEqual(errors,[])
+  console.log(width,height,'staff',hit.ticks,contacts)
+  await p.close()
+}
+
 ;(async()=>{
   const b=await launch()
   try{
+    if(!process.argv[3]||process.argv[3]==='staff'){
+      await staffCrossing(b,320,568)
+      await staffCrossing(b,844,390)
+      if(process.argv[3]==='staff')return
+    }
     for(const viewport of [[320,568,'pair'],[844,390,'pair'],[568,320,'pair'],[844,390],
       [320,568,'flash'],[1280,720,'flash'],[568,320],[320,568],[844,390,'flash']])
       await check(b,...viewport)

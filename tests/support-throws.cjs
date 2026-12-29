@@ -15,6 +15,12 @@ async function check(browser,width,height,slot){
       note?'const notes=window.guide=notePreview(':'const clock=window.guide=timeGuide(')
     await route.fulfill({response,body})
   })
+  if(!note)await page.route('**/aim-marker.js',async route=>{
+    const response=await route.fetch()
+    const body=(await response.text()).replace('function badge(hud,{cx,cy,half},text,color){',
+      "$&;if(/^(Hit [+] blast|Silence) · /.test(text))window.clockBadge={cx,cy,half}")
+    await route.fulfill({response,body})
+  })
   await page.route('**/game.js',async route=>{
     const response=await route.fetch()
     const body=(await response.text()).replace('matchTeams(pick,pool)',
@@ -54,9 +60,12 @@ async function check(browser,width,height,slot){
   const press={x:box.x+box.width/2,y:box.y+box.height/2,id:2}
   async function sample(state,n=0){
     const result=await page.evaluate(({slot,n})=>{
+      window.clockBadge=null
       step(n)
+      const line=document.querySelector('#status span')
       const hit=(guide?.path??guide?.victims)?.find(h=>h.target===foe)
-      return {hint:guide?.description,caption:document.querySelector('#status span').textContent,
+      return {hint:guide?.description,caption:line.textContent,
+        badge:window.clockBadge,rect:line.getBoundingClientRect().toJSON(),
         origin:guide?.origin?.y,queued:!!game.input.bufferedSkill,
         position:hit&&{x:hit.p.x,y:hit.p.y},loss:hit?.hpLoss??hit?.hit?.loss,
         tick:hit&&Math.ceil(((guide.at??game.time+hit.at)-20)*30-1e-8),
@@ -68,6 +77,11 @@ async function check(browser,width,height,slot){
       assert.match(result.aria,/Dash path/)
       assert.match(result.caption,/Wukong/)
       assert.doesNotMatch(result.caption,/Dash path/)
+      const {badge,rect}=result
+      assert.ok(badge,JSON.stringify(result))
+      const {cx,cy,half}=badge
+      assert.ok(cx-half>rect.right||cx+half<rect.left||cy-9>rect.bottom||cy+9<rect.top,
+        JSON.stringify({state,badge,rect}))
     }
     return result
   }

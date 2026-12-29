@@ -1,12 +1,12 @@
 // AGE action times are milliseconds. Keep them in the same clock for
 // live collision, the aim guide and interpolated field frames.
-import {projectilePoint} from './kaizer-motion.js'
+import {judgmentReach,judgmentRadius} from './devara-motion.js'
+export {judgmentReach,judgmentRadius,judgmentCast,judgmentRelease} from './devara-motion.js'
+import {strikeDash,strikeDashPoint} from './strike-motion.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {devaraActions} from './assets/devara-actions.js'
 const {judgment:j}=devaraActions
-export const judgmentReach=(j.forward+j.travel)/1000
-export const judgmentRadius=j.radius/1000,judgmentSpeed=j.speed/1000
-export const judgmentRelease=j.spawn/1000,judgmentCast=j.contacts[0].blast/1000
+export const judgmentSpeed=j.speed/1000
 export const judgmentRecovery=j.recovery/1000,judgmentFlight=j.span/1000
 export const judgmentDelay=judgmentRecovery-judgmentFlight
 
@@ -100,22 +100,22 @@ export function judgmentLeaps(g,u,origin,hidden){
 // deadline. Each flight step sees committed moves before the tick's walk.
 export function judgmentImpact(g,p,h,position){
   if(p.drawing||p.sourceLife!==p.u.life)return
-  const point=at=>position&&!h.halberd?position(at):projectilePoint(g,h,at)
+  const point=at=>position&&!h.halberd?position(at):strikeDashPoint(g,h,at)
   let shot=p
   if(!p.center){
     shot={...p}
     const hidden=e=>e===h||g.concealed(e,h.team)
     const bodies=g.enemies(p.u,judgmentReach+judgmentRadius+1e-8,p.origin)
-      .filter(e=>!e.halberd&&!e.tempestDash&&!hidden(e))
+      .filter(e=>!e.halberd&&!strikeDash(e)&&!hidden(e))
     const fixed=bodies.length,moving=judgmentLeaps(g,p.u,p.origin,hidden)
     // A dash can start outside the static range check and cross the orb.
-    for(const e of g.heroes)if(e.tempestDash&&e.team!==p.u.team&&e.hp&&!hidden(e))moving.push(e)
+    for(const e of g.heroes)if(strikeDash(e)&&e.team!==p.u.team&&e.hp&&!hidden(e))moving.push(e)
     const scene={enemies:()=>bodies}
     for(let i=1;!shot.center&&i<=Math.ceil(judgmentFlight*tickRate);i++){
       const at=advanceTime(g.time,i/tickRate)
       bodies.length=fixed
       for(const e of moving){
-        const body=projectilePoint(g,e,at)
+        const body=strikeDashPoint(g,e,at)
         if(body&&!(e.untargetableUntil>at))bodies.push(body)
       }
       const defender=point(at)

@@ -90,6 +90,7 @@ import {doubleDuration,splitElapsed} from './double-motion.js'
 import {prepareDouble,shadeDouble} from './wukong-double.js'
 import {launchPhase} from './control.js'
 import {updateDefeat} from './golem-death.js'
+import {queuedThrow} from './skill-buffer.js'
 import {fanPreview} from './fan-aim.js'
 import {fanStep} from './fan-steering.js'
 import {fanDanger} from './fan-danger.js'
@@ -4165,6 +4166,33 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     // field draws. On that first frame, reserve its actual text bounds
     // before painting the countdown. Subsequent frames use measureHud.
     let afterCaption
+    function captionMarkers(text,labels,taken){
+      const drawLabels=()=>{
+        hud.save()
+        hud.font='bold 12px HoK'
+        hud.textAlign='center'
+        hud.textBaseline='middle'
+        aimMarkers(hud,labels,s*1.3,w,h,taken)
+        hud.restore()
+      }
+      // A new target or drag direction can change the caption after
+      // this draw. Reserve the new text before the first visible frame.
+      const line=caption?.firstElementChild
+      if(text&&!desktop&&attackHints&&line&&
+         (line.textContent!==text||line.textContent!==measuredCaption)){
+        const earlier=afterCaption
+        afterCaption=()=>{
+          earlier?.()
+          // A second draw can run before ResizeObserver fires.
+          if(line.textContent!==measuredCaption){
+            const index=taken.indexOf(captionSlot)
+            if(index>=0)taken.splice(index,1)
+            if(line.textContent)taken.push(line.getBoundingClientRect())
+          }
+          drawLabels()
+        }
+      }else drawLabels()
+    }
     if(smiteIdle?.window){
       const {target,window:{text,color}}=smiteIdle
       const line=caption?.firstElementChild
@@ -4191,12 +4219,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(player.hero.id===106&&player.hp&&!game.replay&&game.winner==null){
       const ready=aim&&!game.input.cancel&&!game.input.castError
       const unseen=e=>hidden.has(e)
+      const queued=!player.fan&&!game.input.cancel&&!game.input.castError&&queuedThrow(game,0)
       let trace
       if(player.fan){
         const landing=blink?.origin||(player.fan.x!=null&&ready&&spec===shape(player.hero,3,'flash')&&
           canUseCommon(game,player)&&flashLanding(player,aim))
         trace=blastAim?.fan??fanPreview(game,player,aim,unseen,landing||player)
-      }else if(ready&&spec===shape(player.hero,0))trace=fanPreview(game,player,aim,unseen)
+      }else if(queued||ready&&spec===shape(player.hero,0))trace=fanPreview(game,player,queued||aim,unseen)
       if(trace){
         drawFanGuide(trace.legs,false)
         for(const {target,p,inside} of trace.trails)markStride(target,p,inside)
@@ -4214,7 +4243,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
             for(const e of plan.added)ring(...screen(e),s*1.2,'#ffbde4',2)
           }
         }
-        const held=ready&&spec===shape(player.hero,0)&&!player.fan
+        const held=queued||ready&&spec===shape(player.hero,0)&&!player.fan
         const lines=[]
         function fanLabel(target,text,color,p=target){
           ring(...screen(p),s*1.45,color,2)
@@ -4230,11 +4259,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           if(!target.hero||blastAim?.contacts.has(target))continue
           const hit=fanForecast(game,target,entry)
           const color=hit.lethal?'#ffab98':hit.count===2?'#ffdb83':hit.pass==='Out'?'#ffb7db':'#97ffea'
-          const anchor=target.tempestDash||target.halberd?entry.point:target
+          const anchor=strikeDash(target)||target.halberd?entry.point:target
           fanLabel(target,fanCaption(hit),color,anchor)
         }
         for(const {target,p,inside} of trace.trails){
-          if(inside||!target.tempestDash||blastAim?.contacts.has(target))continue
+          if(inside||!strikeDash(target)||blastAim?.contacts.has(target))continue
           const [x,y]=hudPoint(p)
           if(x>=0&&x<=w&&y>=0&&y<=h)labels.push({x,y,text:'Dash dodge',color:'#b5d9ec'})
           if(held)lines.push(target.hero.name+' dashes clear')
@@ -4639,31 +4668,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         }
         if(labels.length){
           if(plan)drawStep(plan.end,taken,'Step to isolate')
-          const drawLabels=()=>{
-            hud.save()
-            hud.font='bold 12px HoK'
-            hud.textAlign='center'
-            hud.textBaseline='middle'
-            aimMarkers(hud,labels,s*1.3,w,h,taken)
-            hud.restore()
-          }
-          // A new target or drag direction can change the caption after
-          // this draw. Reserve the new text before the first visible frame.
-          const line=caption?.firstElementChild
-          if(heartHint&&!desktop&&attackHints&&line&&
-             (line.textContent!==heartHint.text||line.textContent!==measuredCaption)){
-            const earlier=afterCaption
-            afterCaption=()=>{
-              earlier?.()
-              // A second draw can run before ResizeObserver fires.
-              if(line.textContent!==measuredCaption){
-                const index=taken.indexOf(captionSlot)
-                if(index>=0)taken.splice(index,1)
-                if(line.textContent)taken.push(line.getBoundingClientRect())
-              }
-              drawLabels()
-            }
-          }else drawLabels()
+          captionMarkers(heartHint?.text,labels,taken)
         }
       }
       if(player.hero.id===174&&spec===shape(player.hero,2)){
@@ -4850,7 +4855,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       // Ice contacts share a scan time. Keep the top-to-bottom draw
       // order here, while projectile labels follow the impact sequence.
       if(ice)labels.sort((a,b)=>a.y-b.y)
-      aimMarkers(hud,labels,s*1.3,w,h,taken)
+      if(clock&&labels.length)captionMarkers(clock.hint,labels,taken)
+      else aimMarkers(hud,labels,s*1.3,w,h,taken)
       hud.restore()
     }
     if(rotations||strikeTimer){

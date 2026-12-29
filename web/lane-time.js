@@ -80,6 +80,15 @@ export function heroSpellHit(g,b,hit){
   return true
 }
 
+// Barrage has already reduced this lane for a repeat hit. Project
+// Burning, shields and saves before the next lane checks this hero.
+export function flameBlocker(g,b,power,p,at,clock){
+  const hit={u:p.u,at,power,spell:true,magic:true,shot:{burn:p.burn}}
+  if(!heroSpellHit(g,b,hit))return false
+  if(!b.hp)clock?.explode(b,'fire')
+  return true
+}
+
 export function timeFlight(g,plan,frame,bodies,hit,schedule){
   const {shots,fields,carriers,end}=plan
   const {lift,move}=projectileMotion(g,frame,bodies)

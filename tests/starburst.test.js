@@ -13,6 +13,7 @@ import {starburstBatches} from '../web/starburst-effects.js'
 import * as T from '../web/lib/three.module.min.js'
 
 import {linkPartner} from '../web/starburst.js'
+import {rideNimbus} from '../web/wukong.js'
 import {teamHealing} from '../web/recovery.js'
 
 const layers=JSON.parse(readFileSync(new URL('../web/assets/starburst.json',import.meta.url)))
@@ -165,4 +166,104 @@ test('replay seeks restore scroll phase and show the tenth pulse after the tethe
   assert.deepEqual(pose(23.7),green)
   assert.deepEqual(pose(25.2),amber)
   assert.deepEqual(pose(28.2),final)
+})
+
+function movingPartner(id,leadAim){
+  const {g,u,cast}=setup()
+  g.settings.leadAim=leadAim
+  u.x=41
+  const a=g.makeHero(heroes.find(h=>h.id===id),u.team,1)
+  Object.assign(a,{x:49,y:50,hp:400,max:5000,mana:500,maxMana:1000,ranks:[1,1,1],nextShop:100})
+  g.heroes.push(a)
+  g.units.push(a)
+  const step=n=>{while(n-->0)g.tick(1/30)}
+  const count=h=>teamHealing(g,u.team)?.get(h)?.rows.find(r=>r.key==='starburst')?.left??0
+  return {g,u,a,cast,step,count}
+}
+
+test('Starburst previews and grants only the opening pulse before an ally leaps out of range',()=>{
+  for(const lead of [true,false]){
+    const {g,u,a,cast,count,step}=movingPartner(123,lead)
+    assert.ok(g.cast(a,2,{x:1,y:0,distance:7}))
+    const aim=roamAim(g)
+    assert.ok(aim.ally===a)
+    for(const r of aim.targets)assert.match(r.detail,/150 HP · 25 MP over 1 pulse$/)
+    cast()
+    const detail=()=>statusList(g).find(v=>v.key==='starburst').detail
+    assert.match(detail(),/Link may break after 1 pulse\./)
+    for(const h of [u,a])assert.equal(count(h),1)
+    step(15)
+    for(const h of [u,a]){
+      assert.equal(h.starPulse.hp,150)
+      assert.equal(h.starPulse.mana,25)
+      assert.equal(count(h),0)
+    }
+    assert.match(detail(),/Link may break before next pulse/)
+    step(8)
+    assert.ok(u.link)
+    step(1)
+    assert.ok(!u.link)
+    step(6)
+    assert.equal(a.starPulse.at,23.5)
+  }
+})
+
+test('Starburst checks dashes before the pulse on the same tick and drops a canceled path',()=>{
+  for(const id of [537,193,166,167])for(const stop of [true,false]){
+    const {g,u,a,cast,count,step}=movingPartner(id,false)
+    cast()
+    assert.ok(u.link.ally===a)
+    a.x=52.4
+    if(id===537||id===193)assert.ok(g.cast(a,id===537?0:1,{x:1,y:0}))
+    else{
+      if(id===166)a.charge=27
+      else a.empowered=27
+      g.attack(a,g.add(1,'minion',{x:a.x+3,y:a.y},5000,1,1))
+    }
+    const ticks=id===537?1:id===167?4:5
+    u.link.next=23+ticks/30
+    const before=[a.x,a.y,a.hp,u.link.next,u.link.left]
+    assert.equal(count(a),0)
+    if(stop)a.stun=24
+    assert.equal(count(u),stop?10:0)
+    assert.deepEqual([a.x,a.y,a.hp,u.link.next,u.link.left],before)
+    step(ticks-1)
+    assert.ok(u.link)
+    step(1)
+    assert.equal(!!u.link,stop)
+    assert.equal(!!a.starPulse,stop)
+  }
+})
+
+test('Starburst stays broken when the spear returns to its starting point',()=>{
+  for(const dir of [1,-1]){
+    const {g,u,a,cast,count,step}=movingPartner(538,false)
+    cast()
+    assert.ok(g.cast(a,2,{x:dir,y:0}))
+    const before={x:a.x,y:a.y}
+    assert.equal(count(u),dir>0?1:10)
+    step(15)
+    assert.equal(a.starPulse.at,23.5)
+    assert.equal(count(a),dir>0?0:9)
+    step(25)
+    assert.deepEqual({x:a.x,y:a.y},before)
+    assert.equal(!!u.link,dir<0)
+    assert.equal(a.starPulse.at,dir>0?23.5:24)
+  }
+})
+
+test('Starburst checks Nimbus before the flight step and leaves the rider untouched',()=>{
+  const {g,u,a,cast,count,step}=movingPartner(167,true)
+  cast()
+  Object.assign(a,{x:52.4,recall:28,spawn:{x:100,y:50}})
+  assert.ok(rideNimbus(a,22.35))
+  u.link.next=23+1/30
+  const before=structuredClone(a.nimbus)
+  assert.equal(count(a),1)
+  assert.deepEqual(a.nimbus,before)
+  step(1)
+  assert.equal(a.starPulse.hp,150)
+  assert.equal(count(u),0)
+  step(1)
+  assert.ok(!u.link)
 })

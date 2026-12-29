@@ -1,4 +1,5 @@
 import {projectSpellSequence} from './team-aid.js'
+import {strikeDash} from './strike-motion.js'
 import {previewWait} from './skill-buffer.js'
 import {minionMagicDamage} from './strikes.js'
 import {fanFrames,movingFanArrival,fanMotion} from './fan-motion.js'
@@ -115,7 +116,7 @@ export function fanThrow(g,u,v,bot=false){
 
 export function fanAim(g,u,v,hidden){
   const f=fanThrow(g,u,v)
-  const motion=g.heroes.some(e=>e.tempestDash&&e.team!==u.team)?fanMotion(g,u,fanPath(g.time,u,f),hidden):undefined
+  const motion=g.heroes.some(e=>strikeDash(e)&&e.team!==u.team)?fanMotion(g,u,fanPath(g.time,u,f),hidden):undefined
   return fanTrace(g,u,f,hidden,u,Infinity,motion)
 }
 

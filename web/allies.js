@@ -12,6 +12,7 @@ import {allyPanel} from './assets/battle-info.js'
 import {recastFraction} from './recast.js'
 import {healthSegments} from './health.js'
 import {teamHealing} from './recovery.js'
+import {linkRisk} from './starburst.js'
 
 const fillRows=allyPanel.rows
 export const allyKeys='7890'
@@ -346,12 +347,14 @@ export function allyPortraits(panel,g,toggle){
         }
         aidIcons[i]=iconId
       }
-      const state=u===tether?.partner?(tether.warning?'stretch':'linked'):undefined
+      const partner=u===tether?.partner
+      const risk=partner&&!g.replay&&linkRisk(tether.link,healing?.get(u))
+      const state=partner?(tether.warning||risk?'stretch':'linked'):undefined
       if(button.dataset.tether!==state){
         if(state)button.dataset.tether=state
         else delete button.dataset.tether
       }
-      const linkText=state?' · Starburst ×'+tether.link.left+(tether.warning?' · Move closer':''):''
+      const linkText=state?' · Starburst ×'+tether.link.left+(tether.warning?' · Move closer':'')+(risk?' · '+risk:''):''
       const warning=lowHealth(u)
       const gold=avatarGold(button,u,g.settings.avatarGold&&!!u.hp)
       const smite=call?.smite===u&&smiteResponse(g,u)

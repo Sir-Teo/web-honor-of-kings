@@ -800,6 +800,14 @@ async function check(browser,width,height,id,variant){
     const buffs=document.querySelector('#buffs').getBoundingClientRect()
     return partner.bottom<=hero.top&&partner.top>buffs.bottom
   }),'the new stack leaves the ally HP clear above the player')
+  if(variant==='volleyBlaze'&&!webgl)assert.ok(await p.evaluate(()=>{
+    const bar=barBoxes.find(b=>b.u===ally)
+    const player=barBoxes.find(b=>b.u===game.player)
+    const buffs=document.querySelector('#buffs').getBoundingClientRect()
+    // The timer extends 13 atlas pixels below the dial's bottom edge.
+    const scale=(bar.bottom-bar.top)/60
+    return game.player.chastise===1&&ally.volley&&bar.bottom+13*scale<player.top&&bar.top>buffs.bottom
+  }),'the Volley channel remains visible above the player after the first Chastise stack')
   await capture('reward')
   if(variant==='excalibur'&&!webgl)assert.ok(await p.evaluate(()=>{
     const plate=towerPlate.bounds

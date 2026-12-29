@@ -5,7 +5,6 @@ import {steeringPath} from './ground-steering.js'
 import {advanceNimbus,copyNimbus,endRecall} from './wukong.js'
 import {windBonus} from './boots.js'
 import {advanceTime,tickRate} from './match-clock.js'
-import {projectilePoint} from './kaizer.js'
 import {halberdPoint} from './lu-bu.js'
 import {fanSpeed,fanFront} from './qiao-timing.js'
 import {stridePaths} from './stride.js'
@@ -15,14 +14,14 @@ import {dist} from './kits.js'
 // using only the distance left over after the outward sweep.
 export function fanMotion(g,u,legs,hidden,bot=false){
   const lead=bot||g.settings.leadAim
-  if(!legs.length||!lead&&!g.heroes.some(e=>e.team!==u.team&&e.tempestDash))return
+  if(!legs.length||!lead&&!g.heroes.some(e=>e.team!==u.team&&strikeDash(e)))return
   const {sweeps,steps}=fanFrames(g,legs)
   let range=0
   for(const leg of legs){
     const tip={x:leg.x+leg.length*leg.dx,y:leg.y+leg.length*leg.dy}
     range=Math.max(range,Math.max(dist(u,leg),dist(u,tip))+Math.hypot(leg.width,fanFront))
   }
-  const paths=stridePaths(g,u,u,steps,range+1e-8,e=>e.halberd||hidden(e),{lead,dash:projectilePoint})
+  const paths=stridePaths(g,u,u,steps,range+1e-8,e=>e.halberd||hidden(e),{lead,dash:strikeDashPoint,committed:strikeDash})
   if(paths)return {sweeps,paths:new Map(paths.map(p=>[p.e,p]))}
 }
 

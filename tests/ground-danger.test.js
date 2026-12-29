@@ -4,6 +4,7 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {dist} from '../web/kits.js'
 import {clearLine} from '../web/nav.js'
+import {devaraActions} from '../web/assets/devara-actions.js'
 import {zhaojunActions} from '../web/assets/zhaojun-actions.js'
 import {luBuActions} from '../web/assets/lu-bu-actions.js'
 import {tickRate} from '../web/match-clock.js'
@@ -962,4 +963,83 @@ test('Judgment checks the Tempest pose again after the blast center is fixed',()
     assert.equal(u.hp,hp-fire.hpLoss)
     assert.equal(u.stun>g.time,enter)
   }
+})
+
+function judgmentCrossing(id,gap,side){
+  const {g,u,a,step}=scene(537,-1,id)
+  g.settings.autoAttack=false
+  Object.assign(u,{x:a.x+gap,y:a.y+side,ranks:[1,1,1],nextShop:Infinity})
+  const h=g.player=Object.assign(g.makeHero(hero(167),u.team,1),{x:51,y:50,common:'flash',nextShop:Infinity})
+  g.heroes.push(h)
+  g.units.push(h)
+  assert.ok(g.cast(a,1,{x:1,y:0}))
+  step()
+  const [shot]=g.judgments
+  assert.ok(!shot.drawing&&!shot.center)
+  const dir={x:0,y:side?-1:1}
+  let target
+  if(id===537)assert.ok(g.cast(u,0,dir))
+  else{
+    target=g.add(a.team,'minion',{x:u.x,y:u.y+4*dir.y},5000,0,1)
+    if(id===166)u.charge=g.time+4
+    else u.empowered=g.time+4
+    g.attack(u,target)
+    assert.ok(u.chargeDash||u.staffDash)
+  }
+  return {g,u,h,step,shot,target}
+}
+
+test('Judgment samples moving allies at the narrow search, expanded search and resulting blast',()=>{
+  // A crossing can slow the orb even when the teammate is clear by
+  // detonation. The late branch can reach just one or both defenders.
+  for(const [id,gap,side,narrow,end,ally,self] of [
+    [167,2.5,1.3,true,9,true,false],[537,2.5,1.3,true,9,false,false],
+    [166,2.5,0,true,9,false,false],[537,4.5,3.4,false,9,true,false],
+    [167,5,0,false,15,false,true],[166,6,0,false,15,false,true],
+    [167,6,3.4,false,15,true,false],[166,6.8,3.4,false,15,true,true]
+  ]){
+    const {g,u,h,step,shot}=judgmentCrossing(id,gap,side)
+    const guard=u.shield,before=[g.seed,shot.age,shot.center,shot.detonate,u.x,u.y,guard]
+    const concealed=g.concealed.bind(g)
+    g.concealed=(e,team)=>e===u||concealed(e,team)
+    assert.equal(judgmentImpact(g,shot,h),.5)
+    g.concealed=concealed
+    const flash=flashThreat(g,flashLanding(h,{x:0,y:1}))
+    assert.equal(flash?.label,self?'Clears Judgment':undefined)
+    const at=end/tickRate
+    const check=()=>{
+      for(const [body,hit] of [[u,ally],[h,self]]){
+        assert.equal(judgmentImpact(g,shot,body),hit?at:undefined)
+        assert.equal(incomingHits(g,body)?.find(s=>s.source===shot)?.at,hit?at:undefined)
+      }
+    }
+    check()
+    const damage=incomingFire(g,h).damage,cover=incomingFire(g,u).damage
+    assert.deepEqual([g.seed,shot.age,shot.center,shot.detonate,u.x,u.y,u.shield],before)
+    step(end-2)
+    assert.ok(shot.contact!=null)
+    assert.equal(shot.contact<devaraActions.judgment.expand,narrow)
+    assert.equal(shot.detonate,at)
+    check()
+    assert.equal(groundWarning(g)?.at,self?at:undefined)
+    step()
+    assert.equal(u.stun>g.time,ally)
+    assert.equal(h.stun>g.time,self)
+    assert.ok(Math.abs(u.taken+guard-u.shield-cover)<1e-6)
+    assert.ok(Math.abs(h.taken-damage)<1e-6)
+  }
+})
+
+test('a lost charge lock uncovers Judgment and Flash can replace the first interception',()=>{
+  const {g,u,h,step,shot,target}=judgmentCrossing(166,4.5,3.4)
+  assert.equal(judgmentImpact(g,shot,h),undefined)
+  target.hp=0
+  assert.equal(judgmentImpact(g,shot,h),.5)
+  assert.equal(judgmentImpact(g,shot,u),undefined)
+  const west={x:-1,y:0}
+  assert.deepEqual(flashThreat(g,flashLanding(h,west)),{label:'In Judgment',clear:false,at:.3})
+  assert.ok(g.useCommon(h,west))
+  step(8)
+  assert.ok(h.taken>0&&!u.taken)
+  assert.equal(shot.detonate,.3)
 })

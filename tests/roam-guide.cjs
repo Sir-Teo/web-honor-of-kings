@@ -1,6 +1,7 @@
 const assert=require('node:assert/strict')
 const launch=require('./launch-browser.cjs')
 const gesture=require('./skill-gesture.cjs')
+const leap=process.env.LINK_LEAP==='1'
 
 async function check(browser,width,height,canvas){
   const touch=width<1000
@@ -19,6 +20,17 @@ async function check(browser,width,height,canvas){
     }
   })
   try{
+    if(leap)await p.route('**/health.js',async route=>{
+      const response=await route.fetch()
+      const body=(await response.text()).replace('function clearBars(){','$& window.barBoxes=targets')
+      await route.fulfill({response,body})
+    })
+    if(leap)await p.route('**/game.js',async route=>{
+      const response=await route.fetch()
+      const body=(await response.text()).replace('matchTeams(pick,pool)',
+        '[[pick.id,123,105,166,169],[537,112,193,142,109]].map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
+      await route.fulfill({response,body})
+    })
     await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
     await press('#play')
     await press('.roster button:has-text("Cai Yan")')
@@ -64,10 +76,46 @@ async function check(browser,width,height,canvas){
     assert.equal(await p.evaluate(()=>game.roaming[0].ready),0)
     await p.evaluate(()=>switchGear())
     await p.waitForSelector('#roam[aria-label=Starburst]')
+    if(leap)await p.evaluate(()=>{
+      const [owner,ally]=game.heroes
+      owner.x=41
+      Object.assign(ally,{x:49,ranks:[1,1,1],mana:500})
+      if(ally.hero.id!==123||!game.cast(ally,2,{x:1,y:0,distance:7}))throw Error('Halberd leap')
+    })
     const hold=await gesture(p,button,touch)
     await hold.down()
     await p.waitForSelector(cover+'[data-coverage=Starburst]')
     assert.equal(await covered.count(),1)
+    if(leap){
+      assert.equal(await covered.locator('.allyGain').textContent(),'+150')
+      assert.match(await covered.getAttribute('aria-description'),/150 HP · 25 MP over 1 pulse$/)
+      const separated=()=>p.evaluate(()=>{
+        const [a,b]=game.heroes.slice(1,3).map(h=>barBoxes.find(box=>box.u===h))
+        return a&&b&&(a.right<b.left||b.right<a.left||a.top>b.bottom||b.top>a.bottom)
+      })
+      assert.ok(await separated(),'both allies have separate bars at takeoff')
+      await shot('leap')
+      await hold.up()
+      const partner=p.locator('#allies .teammate[data-tether=stretch]')
+      await partner.waitFor()
+      assert.match(await partner.getAttribute('aria-label'),/Starburst ×10 · Link may break after 1 pulse/)
+      await press('#pause')
+      await press('.pauseMenu nav button:nth-child(2)')
+      assert.match(await p.innerText('.pauseMenu dl'),/Link forecast\s+Link may break after 1 pulse/)
+      await shot('forecast')
+      await press('#resume')
+      await p.evaluate(()=>step(15))
+      await p.waitForSelector('#allies .teammate[aria-label*="Link may break before next pulse"]')
+      assert.equal(await p.evaluate(()=>game.player.starPulse.hp),150)
+      assert.ok(await separated(),'the first pulse keeps both bars visible')
+      await shot('last')
+      await p.evaluate(()=>step(9))
+      await partner.waitFor({state:'detached'})
+      assert.ok(await p.evaluate(()=>!game.player.link))
+      assert.deepEqual(errors,[])
+      console.log(width,height,'Starburst leap, warning, pulse and break passed')
+      return
+    }
     assert.equal(await covered.locator('.allyGain').textContent(),'+1500')
     assert.match(await covered.getAttribute('aria-description'),/1500 HP · 250 MP over 10 pulses/)
     await p.evaluate(()=>game.heroes[1].x=59)
@@ -96,6 +144,6 @@ async function check(browser,width,height,canvas){
 ;(async()=>{
   const browser=await launch()
   try{
-    for(const size of [[1280,720],[320,568,true],[844,390]])await check(browser,...size)
+    for(const size of leap?[[740,320,true]]:[[1280,720],[320,568,true],[844,390]])await check(browser,...size)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
