@@ -55,6 +55,58 @@ test('separate tabs retain independent hero edits, deletions and changes retried
   }finally{delete globalThis.localStorage}
 })
 
+test('an edit stays on its own loadout when another tab switches the active slot',async()=>{
+  const {applyLoadout,loadoutPages,activeLoadout}=await import('../web/loadouts.js')
+  const hero={id:166,lane:'Clash Lane'}
+  const slots=[null,{spells:{166:'flash'}},{spells:{166:'smite'}}]
+  let store=JSON.stringify({spells:{166:'heal'},loadouts:{166:{active:0,slots}}})
+  globalThis.localStorage={getItem:()=>store,setItem:(_,value)=>{store=value}}
+  try{
+    const a=await import('../web/settings.js?switch-tab'),b=await import('../web/settings.js?edit-tab')
+    assert.ok(applyLoadout(hero,a.settings,loadoutPages(hero,a.settings),1))
+    assert.ok(a.save())
+    b.settings.spells[166]='sprint'
+    assert.ok(b.save())
+    const read=()=>JSON.parse(store)
+    const spells=()=>loadoutPages(hero,read()).map(page=>page.spells[166])
+    assert.equal(activeLoadout(hero,read()),1)
+    assert.deepEqual(spells(),['sprint','flash','smite'])
+    assert.equal(activeLoadout(hero,b.settings),0)
+    delete b.settings.spells[166]
+    assert.ok(b.save())
+    assert.deepEqual(spells(),[undefined,'flash','smite'])
+    // Switch back from the first tab's older copy without resurrecting Heal.
+    applyLoadout(hero,a.settings,loadoutPages(hero,a.settings),0)
+    assert.ok(a.save())
+    assert.equal(activeLoadout(hero,read()),0)
+    assert.deepEqual(spells(),[undefined,'flash','smite'])
+  }finally{delete globalThis.localStorage}
+})
+
+test('independent edits to the same hero’s inactive slots survive a quota retry',async()=>{
+  const slots=[null,{builds:{166:[1111]}},{spells:{166:'heal'}}]
+  let store=JSON.stringify({loadouts:{166:{active:0,slots}}}),writable=false
+  globalThis.localStorage={
+    getItem:()=>store,
+    setItem(_,value){if(!writable)throw Error('full');store=value}
+  }
+  try{
+    const a=await import('../web/settings.js?slot-a'),b=await import('../web/settings.js?slot-b')
+    a.settings.loadouts[166].slots[1].builds[166]=[1131]
+    assert.equal(a.save(),false)
+    writable=true
+    b.settings.loadouts[166].slots[1].spells={166:'smite'}
+    b.settings.loadouts[166].slots[2].spells[166]='flash'
+    assert.ok(b.save())
+    assert.ok(a.save())
+    const saved=JSON.parse(store).loadouts[166].slots
+    assert.equal(saved[0],null)
+    assert.deepEqual(saved[1].builds[166],[1131])
+    assert.equal(saved[1].spells[166],'smite')
+    assert.equal(saved[2].spells[166],'flash')
+  }finally{delete globalThis.localStorage}
+})
+
 test('incomplete profiles keep valid customizations and drop stale selector values',()=>{
   const settings=restoreSettings({
     quality:'fast',cameraMovement:'default',stickMode:'fixed-old',heroNames:'names',keyboard:'azerty',

@@ -1,3 +1,4 @@
+import {loadoutFields,mergeLoadout} from './loadout-slots.js'
 import {maxStickZone} from './stick-zone.js'
 import {infoControls} from './assets/battle-info.js'
 import {attackControls} from './assets/attack-controls.js'
@@ -93,6 +94,7 @@ let baseline=JSON.stringify(settings)
 // Keep the running match's controls stable until the next page load.
 function mergeChanges(text){
   const before=JSON.parse(baseline),latest=profile(text)
+  const heroes=new Set()
   for(const [field,value] of Object.entries(settings)){
     const prior=before[field]
     if(JSON.stringify(value)===JSON.stringify(prior))continue
@@ -100,14 +102,21 @@ function mergeChanges(text){
     // (e.g. ordered favorites) are saved together as a single choice.
     if(field!=='prepick'&&value&&typeof value==='object'&&!Array.isArray(value)){
       const changes=new Map(Object.entries(latest[field]))
-      for(const id of Object.keys(prior))if(!Object.hasOwn(value,id))changes.delete(id)
-      for(const [id,entry] of Object.entries(value))
-        if(JSON.stringify(entry)!==JSON.stringify(prior[id]))changes.set(id,entry)
+      const loadout=field==='loadouts'||loadoutFields.includes(field)
+      for(const id of new Set([...Object.keys(prior),...Object.keys(value)])){
+        if(JSON.stringify(value[id])===JSON.stringify(prior[id]))continue
+        // Merge all of this hero's pages together after comparing the maps.
+        if(loadout&&/^[1-9]\d*$/.test(id)&&
+          (before.loadouts[id]||settings.loadouts[id]||latest.loadouts[id]))heroes.add(id)
+        else if(Object.hasOwn(value,id))changes.set(id,value[id])
+        else changes.delete(id)
+      }
       latest[field]=Object.fromEntries(changes)
     }else latest[field]=value
     if(field==='quickCast'&&value)latest.clickCast=false
     if(field==='clickCast'&&value)latest.quickCast=false
   }
+  for(const id of heroes)mergeLoadout(id,before,settings,latest)
   return latest
 }
 export function save(){
