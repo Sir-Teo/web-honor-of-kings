@@ -1,4 +1,5 @@
-import {firstOutside} from './pointer-samples.js'
+import {sizeAimBuffer} from './skill-wheel.js'
+import {earlierMoves,firstOutside} from './pointer-samples.js'
 import {attackControls} from './assets/attack-controls.js'
 import {attackButtons} from './assets/attack-buttons.js'
 import {cancelAttack,lockedPress} from './attack-input.js'
@@ -25,8 +26,9 @@ function adapt(delay,swipe){
 // the lift on the next input tick, leaving the live lock and queue alone.
 export function precisionHint(g){
   const {input,player:u,time:t}=g,aim=input.precision
-  if(!aim||aim.pending||g.settings.attackTiming===false||!u.hp||u.recall||u.teleport||
+  if(!aim||g.settings.attackTiming===false||!u.hp||u.recall||u.teleport||
     g.portal.channel?.u===u||input.aiming||input.preview||input.cancel)return
+  if(aim.pending)return aim.returned?(input.lock?'Keep lock':'Smart targeting'):undefined
   const target=aim.target
   if(!target)return input.lock?'Release to clear lock':'No target'
   const name=target.kind==='golem'?campName(target):attacker(target)
@@ -49,7 +51,10 @@ export function precisionControl(g,view,button,wheel,beforeAction,cancelPortrait
   const alive=gesture=>player.hp&&player.life===gesture.life&&g.winner==null
   function end(){
     if(!press)return
-    if(press.dragging)wheel.hidden=true
+    if(press.dragging){
+      wheel.hidden=true
+      wheel.classList.remove('tapAim')
+    }
     button.classList.remove('selecting')
     press=null
     input.precision=null
@@ -132,16 +137,25 @@ export function precisionControl(g,view,button,wheel,beforeAction,cancelPortrait
         wheel.style.left=press.x+'px'
         wheel.style.top=press.y+'px'
         wheel.style.width=2*r+'px'
+        sizeAimBuffer(wheel,press.zone)
         wheel.hidden=false
       }
     }
     const aim=press.aim
-    if(inside||moved){
+    // A single dispatched move can contain a return to center and
+    // a fresh swipe to exactly the old bearing after losing a target.
+    let returned=false
+    if(!inside&&!moved&&!final)earlierMoves(e,p=>{
+      if(Math.hypot(p.clientX-press.x,p.clientY-press.y)<=press.zone)returned=true
+    })
+    if(inside||moved||returned){
       press.lost=null
       aim.target=null
     }
     aim.pending=inside
+    aim.returned=inside
     if(!final){
+      wheel.classList.toggle('tapAim',inside)
       const scale=r/Math.max(r,d)
       wheel.firstChild.style.transform='translate('+dx*scale+'px,'+dy*scale+'px)'
     }

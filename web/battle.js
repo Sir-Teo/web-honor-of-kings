@@ -58,7 +58,7 @@ import {portalMarkup,portalPicker} from './portal-picker.js'
 import {interruptTravel} from './portal.js'
 import {reportIcon} from './score-signals.js'
 import {chatIcon,skillReports} from './skill-report-ui.js'
-import {wheelRadius,wheelSkin,minimapWheel,pointerDrag,wheelOrigin,wheelStart,movedFromPress,cancelGuard,cancelRadius,castStyle,castFilters,skillFeedback} from './skill-wheel.js'
+import {wheelRadius,wheelSkin,aimBuffer,sizeAimBuffer,skillTapRadius,minimapWheel,pointerDrag,wheelOrigin,wheelStart,movedFromPress,cancelGuard,cancelRadius,castStyle,castFilters,skillFeedback} from './skill-wheel.js'
 import {skillFlashes} from './skill-flash.js'
 import {manaHint} from './skill-cooldown.js'
 import {skillReady} from './skill-ready.js'
@@ -151,7 +151,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     <div id="portraits" role="group" aria-label="Enemy targets"></div>
     ${stickMarkup}
     ${castFilters}
-    <div id="skillWheel" aria-hidden="true" hidden><img src="assets/cast-thumb.png" alt="">${wheelSkin('wheelBase')}<b>Cancel</b></div>
+    <div id="skillWheel" aria-hidden="true" hidden><img src="assets/cast-thumb.png" alt="">${wheelSkin('wheelBase')}${aimBuffer}<b>Cancel</b></div>
     <div id="cancelCast" aria-label="Cancel" hidden>${wheelSkin('wheelCancel')}
       <button id="cancelQueued" aria-keyshortcuts="Escape" hidden>Cancel</button></div>
     <button id="moon" class="utility" hidden data-key="N" aria-keyshortcuts="N" aria-label="Moonguard">${utilityFace()}</button>
@@ -558,7 +558,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     portraits.endAim();aimOwner=null;g.input.preview=null;g.input.cancel=false
     castGuard=null
     cancelState=null
-    wheel.classList.remove('active','waiting','locked','canceling')
+    wheel.classList.remove('active','waiting','locked','canceling','tapAim','offsetTap')
     wheel.hidden=true
     status.parentElement.style.removeProperty('--wheel-top')
     showQueuedCancel(null)
@@ -1687,6 +1687,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
           wheel.style.left=start.x+'px'
           wheel.style.top=start.y+'px'
           wheel.style.width=radius*2+'px'
+          sizeAimBuffer(wheel,skillTapRadius(settings.skillBuffer),start)
           wheel.classList.toggle('edge',!!edge)
           wheel.hidden=false
           fitWheelCaption()
@@ -1721,6 +1722,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       if(castTouch&&thumb){
         wheel.firstChild.style.transform='translate('+thumb.x+'px,'+thumb.y+'px)'
         wheel.classList.toggle('locked',!!portraits.target)
+        wheel.classList.toggle('tapAim',!gesture)
       }
     }
   })

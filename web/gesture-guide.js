@@ -1,7 +1,7 @@
 import {earlierMoves,roundedLift} from './pointer-samples.js'
 import {skillCursor} from './assets/skill-controls.js'
 import {skillImage} from './heroes.js'
-import {wheelDrag,cancelDelay,pointerDrag,wheelSkin,wheelStart,movedFromPress,edgeRatio,cancelGuard,skillPresentation} from './skill-wheel.js'
+import {aimBuffer,sizeAimBuffer,skillTapRadius,wheelDrag,cancelDelay,pointerDrag,wheelSkin,wheelStart,movedFromPress,edgeRatio,cancelGuard,skillPresentation} from './skill-wheel.js'
 
 const center={x:0,y:0,startX:0,startY:0}
 function gesturePose(clip,index,radius,target,edge,buffer){
@@ -51,7 +51,7 @@ export function gestureGuide(box,edgeSetting,read){
     <div class="gestureField">
       <div class="gestureTarget" aria-hidden="true">${wheelSkin('wheelCancel')}</div>
       <button type="button" class="gestureSkill"><img alt="" draggable="false"></button>
-      <div class="gestureWheel" aria-hidden="true">${wheelSkin('wheelBase')}<img src="assets/stick.png" alt=""></div>
+      <div class="gestureWheel" aria-hidden="true">${wheelSkin('wheelBase')}${aimBuffer}<img src="assets/stick.png" alt=""></div>
       <div class="gestureHand" aria-hidden="true"><img alt="" draggable="false">${wheelSkin('wheelShine')}</div>
       <b class="gestureCue" aria-hidden="true"></b>
     </div>
@@ -89,7 +89,8 @@ export function gestureGuide(box,edgeSetting,read){
   function reset(){
     stop()
     if(!guide.open||!field.clientWidth)return
-    const {hero,percent,delay}=read()
+    const {hero,percent,delay,buffer}=read()
+    sizeAimBuffer(wheel,skillTapRadius(buffer))
     edge=edgeSetting.checked
     // Preserve the selected ratio even on short screens by scaling the
     // entire example until the full cancellation boundary fits.
@@ -153,12 +154,14 @@ export function gestureGuide(box,edgeSetting,read){
     const rect=skill.getBoundingClientRect()
     const {origin,delay,buffer}=read()
     drag={id:e.pointerId,buffer,guard:cancelGuard(delay),...wheelStart(e,rect,origin)}
+    sizeAimBuffer(wheel,skillTapRadius(buffer),drag)
     move(wheel,drag.x-rect.left-rect.width/2,drag.y-rect.top-rect.height/2)
     present(true)
   }
   function showDrag(){
     if(!drag||!guide.open||!field.isConnected)return
     const state=drag.guard.state(),waiting=state==='waiting'
+    wheel.classList.toggle('tapAim',drag.range===0)
     paint({...drag.aim,cancel:state==='active',waiting,progress:drag.guard.progress()})
     const text=waiting?'Hold to cancel':state?'Release to cancel':drag.range?label+' · '+drag.range+'% of wheel radius':'Tap · Auto aim'
     if(hint.textContent!==text)hint.textContent=text
@@ -187,7 +190,8 @@ export function gestureGuide(box,edgeSetting,read){
   skill.onpointerup=e=>{
     if(e.pointerId!==drag?.id)return
     skill.onpointermove(e)
-    const {guard,range}=drag
+    const {guard,range,buffer}=drag
+    sizeAimBuffer(wheel,skillTapRadius(buffer))
     const cancel=guard.state(e.timeStamp)==='active'
     cancelAnimationFrame(raf)
     drag=null

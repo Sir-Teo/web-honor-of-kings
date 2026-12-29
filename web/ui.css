@@ -3796,6 +3796,22 @@ dialog.heroReport{width:min(840px,96vw);max-width:none;padding:0;overflow:hidden
   aspect-ratio:1;border-radius:50%;background:#07244747
 }
 #skillWheel img{position:absolute;z-index:1;width:var(--thumb);left:calc(50% - var(--thumb) / 2);top:calc(50% - var(--thumb) / 2)}
+/* Tap thresholds are in screen pixels, independent of the wheel and thumb. */
+.aimBuffer{position:absolute;inset:0;pointer-events:none;z-index:2}
+.aimBuffer::before,.offsetTap>.aimBuffer::after{
+  content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:var(--tap-size);height:var(--tap-size);border-radius:50%;
+  background:url(assets/buffer-point.png) center/20% no-repeat,url(assets/buffer-zone.png) center/100% no-repeat;
+  box-shadow:inset 0 0 0 1px #b4eeff,0 0 0 1px #032244b8
+}
+.offsetTap>.aimBuffer::after{
+  margin-left:var(--tap-x);margin-top:var(--tap-y);box-sizing:border-box;
+  background:#0b578680;border:1px dashed #bdefff;box-shadow:0 0 0 1px #0322448c
+}
+.tapAim>.aimBuffer::before{box-shadow:inset 0 0 0 2px #c0fff5,0 0 5px 1px #16c9d4}
+.tapAim.offsetTap>.aimBuffer::after{border-color:#c0fff5;background:#16c9d46b}
+.tapAim>img{opacity:.55}
+#skillWheel:is(.canceling,.locked) .aimBuffer,.gestureWheel:is(.active,.waiting) .aimBuffer{visibility:hidden}
 #skillWheel.edge::before{
   content:'';position:absolute;left:50%;transform:translateX(-50%);bottom:100%;
   width:var(--edge-width);height:var(--edge-height);background:url(assets/cast-edge.png) center/100% 100% no-repeat

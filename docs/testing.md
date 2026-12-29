@@ -195,6 +195,7 @@ For an existing Chromium installation, set `CHROME_EXECUTABLE_PATH` to the brows
 | Target priority, ties, settings migration and live changes | `node --test tests/priority.test.js`, `node tests/priority.cjs` |
 | Last Hit and Attack warnings for Arrow Volley, Frostscar, chained lightning and a defender crossing Strafe on Nimbus Cloud, including the accessible description, two taps on the moved level badge and actual tower focus | `node --test tests/tower-risk.test.js`, `CROSSING=1 node tests/tower-risk.cjs`, `CROSSING=1 WEBGL=1 node tests/tower-risk.cjs` |
 | Precision release captions, smart targeting and empty aim in a single tick, tower warnings while retreating, and a second finger using Last Hit on the same minion | `node tests/precision-loss.cjs`, `node --test tests/precision.test.js tests/tower-risk.test.js` |
+| Live tap circles, precision lock feedback and returning to an off-center skill press in portrait and landscape | `node tests/aim-buffer.cjs` or `WEBGL=1 node tests/aim-buffer.cjs` |
 | Precise attacks, cancellation and three-finger steering while aiming Afterglow away from the attack target | `node tests/precision.cjs` |
 | Skill and attack presses in both orders, tap and lift timing, adaptive holds, canceled drags, fan rendering and saved controls | `node tests/precision-modes.cjs` |
 | Cursor and line pixels, mask gaps, depth, zoom, draw calls and cleanup | `node tests/precision-art.cjs` |

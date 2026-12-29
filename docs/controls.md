@@ -386,7 +386,7 @@ If you aim a skill first, you can still press Attack with another finger. The sk
 
 If you press Attack first and then aim a skill with another finger, the skill takes the wheel. **Tap to Cast** keeps the first attack, even if you lift before the next frame. A completed flick still sets the target for your next strike. **Adaptive Cast** keeps the original hold delay and treats a quick release as a tap. An unfinished precision drag or a **Lift to Cast** press ends when the skill takes over.
 
-**Basic Attack Buffer Zone** adjusts how far you must drag to aim. Release inside the buffer for smart targeting, even after dragging out and back. A larger value makes unintentional swipes less likely. If the phone rounds the position of a stationary finger as you lift, a tap stays a tap and a lost target stays canceled.
+**Basic Attack Buffer Zone** adjusts how far you must drag to aim. The small blue circle on the attack wheel marks the tap area. Drag back inside it to keep your current lock or use smart targeting. With the attack timing meter enabled, the caption changes to **Keep lock** or **Smart targeting**. After losing a target you can swipe through the circle and back to the same bearing to choose a new enemy. A larger value makes unintentional swipes less likely. If the phone rounds the position of a stationary finger as you lift, a tap stays a tap and a lost target stays canceled.
 
 If the highlighted enemy disappears, respawns or leaves lock range, **Target lost · Aim again** appears. Move your thumb to pick a new target or lift in place to cancel. Losing the target after you lift also cancels that attack. **Tap to Cast** still makes its opening attack when you press. After you release a precision drag, lifting an older portrait press can no longer change your selection. This also applies when you aim at empty ground to clear a lock.
 
@@ -677,7 +677,7 @@ The main camera stores a movement rate of 20 and an edge hover offset of 10. The
 
 ## Skill aim
 
-**Settings → Skills → Skill Buffer Zone** controls how far you must swipe to aim manually. Drag back to the center before lifting to use smart targeting again. If you press near the rim of a fixed wheel, lifting near that first contact also counts as a tap. Try it under **Try touch aiming** without spending mana.
+**Settings → Skills → Skill Buffer Zone** controls how far you must swipe to aim manually. After dragging, return to the blue circle to use smart targeting again. A fixed wheel also shows a dashed circle at an off-center first touch. Returning to either spot lights the center. The circles use the same radius as the touch controls, even if you change the size of the skill wheel. Try it under **Try touch aiming** without spending mana.
 
 The APK’s English help describes the release rule. Its buffer demonstration uses the same point and circle on the Attack button and three skills. The browser uses separate preferences for skills and attacks. Both use the panel’s 3–8 scale and start at 5. A skill value of 5 corresponds to 10 CSS pixels here. The APK does not establish a separate numeric scale for skills.
 

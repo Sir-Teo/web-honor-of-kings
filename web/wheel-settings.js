@@ -85,10 +85,12 @@ export function wheelSettings(panel,settings,current,changed){
     showDefault()
     if(changed){commit();changed('autoByHero')}
   }
+  const buffer=panel.querySelector('[name=skillBuffer]')
   const guide=gestureGuide(box,panel.querySelector('[name=edgeCancel]'),()=>({
     hero:roster.find(h=>h.id===Number(scope.value))||current,percent:Number(slider.value),
-    origin:wheelOrigin(draft,scope.value),delay:draft.cancelDelay,buffer:panel.querySelector('[name=skillBuffer]').valueAsNumber
+    origin:wheelOrigin(draft,scope.value),delay:draft.cancelDelay,buffer:buffer.valueAsNumber
   }))
+  buffer.addEventListener('input',guide)
   const delay=box.querySelector('[name=cancelDelay]')
   function showDelay(){
     const value=Number(delay.value)

@@ -81,7 +81,7 @@ function bufferSlider(hero){
     <output for="${id}"></output>
     <input id="${id}" type="range" name="${name}" aria-label="${title}" aria-describedby="${id}Help" min="${min}" max="${max}" step=".1">
   </label>
-  <small class="chaseHelp" id="${id}Help">Release inside the blue circle for smart targeting. Release outside to aim manually.</small>`
+  <small class="chaseHelp" id="${id}Help">Release inside the blue circle for smart targeting. Drag outside to aim manually. ${hero?'On a fixed wheel you can also return to your first touch.':'Return to the circle to keep your current lock.'}</small>`
 }
 
 function bindBuffer(el){

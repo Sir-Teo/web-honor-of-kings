@@ -104,17 +104,31 @@ export function wheelStart(e,rect,origin){
     x:origin==='fixed'?rect.left+rect.width/2:e.clientX,
     y:origin==='fixed'?rect.top+rect.height/2:e.clientY}
 }
+
+// Draw the actual touch thresholds, independent of wheel travel. A
+// fixed wheel accepts a tap at its center or at the first contact.
+const dragThreshold=10
+export const skillTapRadius=(buffer=attackControls.buffer.preset)=>dragThreshold*buffer/attackControls.buffer.preset
+export const aimBuffer='<span class="aimBuffer" aria-hidden="true"></span>'
+export function sizeAimBuffer(wheel,radius,start){
+  const x=start?start.startX-start.x:0,y=start?start.startY-start.y:0
+  wheel.style.setProperty('--tap-size',2*radius+'px')
+  wheel.style.setProperty('--tap-x',x+'px')
+  wheel.style.setProperty('--tap-y',y+'px')
+  wheel.classList.toggle('offsetTap',Math.hypot(x,y)>=1)
+  wheel.classList.remove('tapAim')
+}
+
 // A release back inside the buffer is a smart tap, even after a long
 // swipe. A stationary press on the rim must also remain a tap.
-export function movedFromPress(e,start,buffer=attackControls.buffer.preset){
-  const radius=dragThreshold*buffer/attackControls.buffer.preset
+export function movedFromPress(e,start,buffer){
+  const radius=skillTapRadius(buffer)
   return Math.hypot(e.clientX-start.startX,e.clientY-start.startY)>radius&&
     (start.x===start.startX&&start.y===start.startY||Math.hypot(e.clientX-start.x,e.clientY-start.y)>radius)
 }
 
 // The APK stores one lower-left quarter of each circular control.
 export const wheelSkin=name=>`<span class="wheelSkin ${name}" aria-hidden="true"><i></i><i></i><i></i><i></i></span>`
-const dragThreshold=10
 export const edgeRatio=1.35
 
 // The APK names both modes and the skills that benefit. The response

@@ -17,7 +17,7 @@ function setup(cast='lift',extra={},cancelPortraitPresses){
   const minion=g.add(1,'minion',{x:43,y:50},4000,10,2)
   const classList={add(){},remove(){},toggle(){}}
   const button={clientWidth:attackButtons.basic.size,classList,setPointerCapture(){}}
-  const wheel={hidden:true,classList,style:{},firstChild:{style:{}}}
+  const wheel={hidden:true,classList,style:{setProperty(){}},firstChild:{style:{}}}
   const control=precisionControl(g,{groundDelta:(x,y)=>({x,y})},button,wheel,()=>true,cancelPortraitPresses)
   const event=(timeStamp,clientX=0,clientY=0,pointerId=1)=>({pointerId,clientX,clientY,timeStamp})
   const down=(t=0)=>control.start(event(t))
@@ -552,4 +552,42 @@ test('precision lift uses visible enemy motion without committing the lock',()=>
   hero.observed.life--
   assert.match(precisionHint(g),/Release to queue$/)
   assert.ok(!g.input.lock&&!g.input.bufferedAttack)
+})
+
+test('returning to the attack buffer explains the retained lock without clearing it on lift',()=>{
+  for(const cast of ['lift','adaptive','tap'])for(const locked of [true,false]){
+    const {down,move,up,control,g,minion}=setup(cast)
+    if(locked)g.lockTarget(minion)
+    const lock=g.input.lock
+    down()
+    assert.equal(precisionHint(g),undefined)
+    move(25)
+    move(0)
+    assert.equal(precisionHint(g),locked?'Keep lock':'Smart targeting')
+    assert.equal(up(0),cast!=='tap')
+    assert.equal(control.releaseLock,null)
+    assert.equal(g.input.lock,lock)
+    assert.equal(precisionHint(g),undefined)
+  }
+})
+
+test('a new swipe through the buffer can replace a lost precision target even in one frame',()=>{
+  for(const mode of ['precise','fan'])for(const drawn of [true,false])for(const [turn,retarget] of [[11,true],[11.01,false],[0,true]]){
+    const {g,hero,minion,control,down,move,up,event}=setup('lift',{preciseAttack:mode,precisionBuffer:5})
+    down()
+    move(22,10)
+    assert.equal(g.input.precision.target,hero)
+    hero.hiddenUntil=10
+    if(drawn){
+      control.afterStep()
+      assert.ok(control.targetLost)
+    }
+    Object.assign(minion,{x:54,y:50})
+    const end=event(30,22)
+    control.move({...end,type:'pointermove',getCoalescedEvents:()=>[event(21,turn),end]})
+    assert.equal(control.targetLost,!retarget)
+    assert.equal(g.input.precision.target,retarget?minion:null)
+    assert.equal(up(22),retarget)
+    assert.equal(g.lockedTarget(),retarget?minion:null)
+  }
 })

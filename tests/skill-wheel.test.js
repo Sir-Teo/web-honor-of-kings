@@ -6,7 +6,7 @@ import {unaimedSkill} from '../web/aim.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {restoreSettings} from '../web/settings.js'
-import {minimapWheel,wheelDrag,wheelRadius,wheelPercent,wheelOrigin,wheelStart,movedFromPress,cancelGuard,cancelDelay} from '../web/skill-wheel.js'
+import {minimapWheel,wheelDrag,wheelRadius,wheelPercent,wheelOrigin,wheelStart,skillTapRadius,sizeAimBuffer,movedFromPress,cancelGuard,cancelDelay} from '../web/skill-wheel.js'
 
 test('battle skill presentation and cursor correspond to the 12.1.1.10 panels',()=>{
   assert.deepEqual(skillPress,{holdMs:1000,pressed:.85,frames:5,rate:60})
@@ -81,6 +81,29 @@ test('a press near the edge can still tap to cast from either wheel position',()
     assert.deepEqual([start.x,start.y],mode==='fixed'?[130,110]:[153,114])
     assert.equal(movedFromPress({clientX:152,clientY:115},start),false)
     assert.equal(movedFromPress({clientX:140,clientY:114},start),true)
+  }
+})
+
+test('the two tap circles and manual aim share the configured radius and fractional origin',()=>{
+  const props=new Map(),flags=new Set()
+  const wheel={style:{setProperty:(k,v)=>props.set(k,parseFloat(v))},
+    classList:{toggle:(k,v)=>v?flags.add(k):flags.delete(k),remove:k=>flags.delete(k)}}
+  const rect={left:100,top:90,width:50,height:50}
+  for(const mode of ['fixed','finger'])for(const buffer of [3,5,5.6,8]){
+    const start=wheelStart({clientX:147.5,clientY:111.75},rect,mode)
+    flags.add('tapAim')
+    sizeAimBuffer(wheel,skillTapRadius(buffer),start)
+    const radius=props.get('--tap-size')/2
+    assert.equal(radius,buffer*2)
+    assert.equal(flags.has('tapAim'),false)
+    assert.equal(flags.has('offsetTap'),mode==='fixed')
+    assert.equal(start.x+props.get('--tap-x'),start.startX)
+    assert.equal(start.y+props.get('--tap-y'),start.startY)
+    for(const delta of [-.01,.01]){
+      const d=radius+delta
+      assert.equal(movedFromPress({clientX:start.x-d,clientY:start.y},start,buffer),delta>0)
+      assert.equal(movedFromPress({clientX:start.startX+d,clientY:start.startY},start,buffer),delta>0)
+    }
   }
 })
 
