@@ -26,19 +26,20 @@ function march(g,v,ticks,path,spell){
     marchUnderFire(g,[v],v.team,ticks,s=>visibleAttack(g,v,s)):
     marchPreview(g,[v],v.team,ticks)
   const unit=scene.copies.get(v)
+  if(!unit)return {target:position(v),hp:0,lostAt:g.time}
   for(let i=1;i<=ticks;i++){
     const at=advanceTime(g.time,i*dt)
     scene.step(i,at)
-    if(!unit.hp)return {target:position(unit),lostAt:at}
+    if(!unit.hp)return {target:position(unit),hp:0,lostAt:at}
     if(i%5===0&&dist(path.at(-1),unit)>.1)path.push(position(unit))
   }
-  return {target:position(unit)}
+  return {target:position(unit),hp:unit.hp}
 }
 
 export function portalForecast(g,v,spell,remaining=spell?teleportDuration:channelDuration,caster=g.player){
   const ticks=Math.max(0,Math.ceil(remaining*tickRate-1e-8))
   const path=[position(v)]
-  const {target,lostAt}=v.kind==='minion'?march(g,v,ticks,path,spell):{target:path[0]}
+  const {target,lostAt,hp}=v.kind==='minion'?march(g,v,ticks,path,spell):{target:path[0]}
   const point=lostAt?null:spell?teleportLanding(caster,target):open(target.x,target.y)?target:null
   const closes=!spell&&(lostAt??advanceTime(g.time,ticks*dt))>=Math.min(g.sprite.deadUntil,600)
   const defense=point&&enemyRanges(g,caster).find(d=>dist(d,point)<=d.range)
@@ -46,7 +47,7 @@ export function portalForecast(g,v,spell,remaining=spell?teleportDuration:channe
     !g.concealed(h,caster.team)).length:0
   const fog=!!point&&!inSight(g,point,caster.team)
   if(point)path.push(point)
-  return {path,point,target,defense,nearby,closes,fog,lostAt}
+  return {path,point,target,defense,nearby,closes,fog,lostAt,hp}
 }
 
 // The field and minimap share one projection per channel tick.

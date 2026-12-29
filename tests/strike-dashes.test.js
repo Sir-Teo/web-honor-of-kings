@@ -10,6 +10,7 @@ import {arenaGuide} from '../web/arena-aim.js'
 import {landing,slashContact,sweepContact} from '../web/lu-bu.js'
 import {clawContact,spinStart} from '../web/mech-timing.js'
 import {tickRate} from '../web/match-clock.js'
+import {wuyanActions} from '../web/assets/wuyan-actions.js'
 
 const hero=id=>heroes.find(h=>h.id===id),east={x:1,y:0},south={x:0,y:1}
 const ticks=t=>Math.ceil(t*tickRate-1e-8)
@@ -21,7 +22,7 @@ const skills={
   Sweep:[123,2,arenaGuide,sweepContact-landing,4.5]
 }
 
-function scene(skill,id,y,{delay=0,leadAim=false,x,reverse=false}={}){
+function scene(skill,id,y,{delay=0,leadAim=false,x,reverse=false,spin=false}={}){
   const [pick,slot,guide,contact,offset]=skills[skill]
   const g=new Match(hero(pick),{leadAim,autoAttack:false,groupAim:false},null,heroes,null,'Standard',null,hero(id))
   g.time=17/tickRate;g.bot=g.defend=()=>{}
@@ -36,7 +37,12 @@ function scene(skill,id,y,{delay=0,leadAim=false,x,reverse=false}={}){
   }
   Object.assign(v,{x:u.x+(x??offset),y:u.y+y})
   let target
-  if(id===537){
+  if(id===117){
+    Object.assign(v,{ranks:[1,1,1],earth:100,shield:120})
+    if(spin)assert.ok(g.cast(v,2))
+    assert.ok(g.cast(v,0,south))
+    assert.ok(v.hammerDash)
+  }else if(id===537){
     assert.ok(g.cast(v,0,south))
     assert.ok(v.lightningDash)
   }else{
@@ -63,9 +69,9 @@ function scene(skill,id,y,{delay=0,leadAim=false,x,reverse=false}={}){
 }
 
 for(const skill of ['Thrust','Smash','Spin','Sweep']){
-  test(skill+' tracks visible Thunderblaze, charged sword and staff crossings before contact',()=>{
-    for(const id of [537,166,167])for(const enters of [true,false]){
-      const {g,u,v,hold,release,view,step,n}=scene(skill,id,enters?-5:0,{reverse:!enters})
+  test(skill+' tracks visible Thunderblaze, charged sword, staff and hammer crossings before contact',()=>{
+    for(const id of [537,166,167,117])for(const enters of [true,false]){
+      const {g,u,v,hold,release,view,step,n}=scene(skill,id,enters?(id===117?-3.5:-5):0,{reverse:!enters})
       const state=()=>[g.seed,v.hp,v.shield,v.x,v.y,u.x,u.y]
       const before=state(),guide=hold(east),hit=guide.contacts.get(v)
       assert.equal(!!hit,enters)
@@ -104,8 +110,8 @@ test('queued Souleater uses the release tick, including the last Thunderblaze st
   }
 })
 
-test('a cancelled charge, staff or Thunderblaze cannot steer the guide past its stop',()=>{
-  for(const id of [537,166,167]){
+test('a cancelled charge, staff, hammer or Thunderblaze cannot steer the guide past its stop',()=>{
+  for(const id of [537,166,167,117]){
     const {g,v,target,hold,release,step,n}=scene('Smash',id,0)
     assert.equal(hold(east).contacts.size,0)
     if(target)target.life++
@@ -120,7 +126,7 @@ test('a cancelled charge, staff or Thunderblaze cannot steer the guide past its 
 })
 
 test('Lead reacquires a crossing or a claw corner after the dash ends, without turning a drag',()=>{
-  for(const [id,x,delay] of [[537,3,6],[537,2.4,3],[166,2.4,6],[167,2.4,3]]){
+  for(const [id,x,delay] of [[537,3,6],[537,2.4,3],[166,2.4,6],[167,2.4,3],[117,2.4,6]]){
     const {u,v,hold,release,step,n}=scene('Smash',id,0,{delay,leadAim:true,x})
     assert.equal(hold(east).contacts.size,0)
     const held=hold(null),hit=held.contacts.get(v)
@@ -131,5 +137,37 @@ test('Lead reacquires a crossing or a claw corner after the dash ends, without t
     step(n-delay)
     assert.equal(v.hp,hit.remaining)
     assert.ok(v.stun>0)
+  }
+})
+
+test('buffered Souleater samples the completed hammer slide even with walking lead off',()=>{
+  for(const [y,souls] of [[1,0],[-5.8,1]])for(const reverse of [false,true]){
+    const {g,u,v,hold,release,step}=scene('Souleater',117,y,{delay:6,reverse})
+    const held=hold(east),queued=release(east)
+    assert.ok(g.input.bufferedSkill)
+    assert.equal(held.souls,souls)
+    assert.deepEqual(queued.trails,held.trails)
+    step(6)
+    assert.equal(v.y,held.trails[0].p.y)
+    assert.equal(u.shield,held.shield)
+  }
+})
+
+test('Smash checks a spinning hammer before its movement on the contact tick',()=>{
+  const {spinDash}=wuyanActions
+  for(const reverse of [false,true]){
+    const {g,v,hold,release,step,n}=scene('Smash',117,-1,{reverse,spin:true})
+    const hit=hold(east).contacts.get(v)
+    assert.ok(hit)
+    const progress=(n-1)/tickRate*1000/spinDash.travel
+    assert.ok(Math.abs(hit.position.y-(49+spinDash.distance/1000*progress))<1e-8)
+    release(east)
+    step(n-1)
+    assert.equal(v.hp,v.max)
+    assert.ok(Math.abs(v.y-hit.position.y)<1e-8)
+    step(1)
+    assert.equal(v.hp,hit.remaining)
+    assert.ok(v.stun>g.time)
+    assert.equal(v.hammerDash,null)
   }
 })

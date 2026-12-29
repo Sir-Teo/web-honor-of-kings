@@ -99,6 +99,11 @@ async function main(){
         if(tag==='upgradePreview'){
           assert.equal(await p.innerText(panel+' strong'),'Auto-upgrade in 5s')
           assert.equal(await p.innerText(panel+' .autoRanks'),'Whirling Strike · Rank 2')
+          if(width===740)assert.ok(await p.evaluate(()=>{
+            const panel=document.querySelector('#upgradePreview').getBoundingClientRect()
+            const status=document.querySelector('#status>span').getBoundingClientRect()
+            return status.width>0&&status.left>=panel.right&&status.right<=document.querySelector('.upgrade.s0').getBoundingClientRect().left
+          }),'The rank card leaves the opening lane prompt readable beside it')
           if(process.env.CAPTURE)await p.screenshot({path:'.work/inspect-auto-'+width+'.png'})
         }
         if(tag==='learn')assert.match(await p.innerText(panel),/Lift to close · Tap skill to learn/)

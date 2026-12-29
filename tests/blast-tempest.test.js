@@ -34,7 +34,8 @@ function scene(id,slot,leadAim,gap=6,offset=0,wait=0,direction=south,other=193){
   Object.assign(u,{x:46,y:50,revealed:10,silence:g.time+wait/tickRate})
   Object.assign(v,{x:46+gap,y:50+offset,hp:10000,max:10000,revealed:10})
   const step=n=>{while(n-->0)g.tick(1/tickRate)}
-  if(other===193||other===537)assert.ok(g.cast(v,other===193?1:0,direction))
+  if(other===117)v.earth=100
+  if(other===193||other===537||other===117)assert.ok(g.cast(v,other===193?1:0,direction))
   else{
     const target=g.add(0,'minion',{x:v.x+direction.x*5.5,y:v.y+direction.y*5.5},5000,1,1)
     v[other===166?'charge':'empowered']=g.time+4
@@ -299,5 +300,28 @@ test('a queued staff lunge keeps the level dial between the silenced player and 
     assert.ok(enemy.bounds.left>=self.bounds.right)
     assert.ok(enemy.bounds.right<=portrait.left)
     assert.ok(enemy.bounds.bottom<=cancel.top)
+  }
+})
+
+test('Ice Prison follows Storm and Stress through terrain and a cancelled slide',()=>{
+  for(const interrupted of [true,false])for(const lead of [true,false]){
+    const {g,u,v,guide,hold,release,step,entry}=scene(152,1,lead,6,0,6,east,117)
+    Object.assign(u,{x:38,y:41})
+    Object.assign(v,{x:44,y:41})
+    if(interrupted)v.stun=g.time+.15
+    const held=hold(null),hit=entry(held)
+    assert.ok(hit)
+    assert.equal(entry(guide(new Set([v]))),undefined)
+    release(null)
+    const queued=entry(guide())
+    near(queued.hpLoss,hit.hpLoss)
+    step(6+ticks(prison.release+prison.delay))
+    near(v.hp,v.max-hit.hpLoss)
+    if(interrupted)near(v.x,44)
+    else{
+      near(hit.position.x,v.x)
+      near(hit.position.y,v.y)
+      assert.ok(v.x>44&&v.x<44+wuyanActions.dash.distance/1000-.1)
+    }
   }
 })

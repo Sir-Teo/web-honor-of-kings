@@ -1,5 +1,6 @@
 import {shroudGuardEnd,endRecall} from './wukong.js'
 import {projectSequence} from './team-aid.js'
+import {heroSpellHit} from './lane-time.js'
 import {farmHits} from './counter-contacts.js'
 import {shieldTotal} from './kits.js'
 import {curtainReady} from './weapons.js'
@@ -69,9 +70,15 @@ export function arrowContact(g,u,body,at,point,power,scatter,viewer=u.team,basic
 // Keep the hero's shield and survival timeline separate from the lane
 // and camp copies. A live hero may already have a staff mark of its own.
 export function screenArrow(g,p,body,at,clock){
+  // A released Time Bomb can attach before or after an arrow. Spend
+  // shields, spell guards and saves in one timeline through detonation.
+  if(clock){
+    const hit={u:p.u,at,power:p.damage,magic:true,spell:true,attackPoint:p.u}
+    if(heroSpellHit(g,body,hit)&&!body.hp)clock.explode(body,p.scatter?'burst':'volley')
+    return
+  }
   const v=body.original
   const state=body.arrowState??={target:v,hp:v.hp,x:v.x,y:v.y}
   if(arrowContact(g,p.u,state,at,p.u,p.damage,p.scatter)&&body.nimbus)endRecall(body)
   body.hp=state.hp
-  if(!body.hp)clock?.explode(body,p.scatter?'burst':'volley')
 }

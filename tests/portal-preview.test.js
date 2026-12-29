@@ -257,6 +257,7 @@ test('the portal counts crystal crossfire on its final tick, through the last ti
     assert.equal(plan.lostAt,lost?60+tick/30:undefined)
     step(90)
     assert.equal(p.teleportedAt,lost?undefined:63)
+    assert.equal(m.hp,plan.hp)
     assert.equal(m.hp===0,lost)
     if(!lost)assert.equal(dist(p,plan.point),0)
   }
@@ -402,6 +403,8 @@ test('a surviving portal minion slows on the impact tick of a visible icicle or 
     assert.deepEqual(m,before)
     step(24)
     assert.ok(m.hp>0&&(m.frostEnd>g.time||m.dryadSlow>g.time))
+    assert.equal(guarded.hp,before.hp)
+    assert.equal(preview.hp,m.hp)
     assert.ok(dist(m,preview.target)<1e-7,JSON.stringify([id,dir,m.x,preview.target.x]))
     assert.ok(dist(m,guarded.target)>.01)
   }

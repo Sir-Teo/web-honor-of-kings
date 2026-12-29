@@ -63,6 +63,19 @@ async function run(){
       const remaining=await p.evaluate(()=>g.player.hp-512)
       assert.equal(await p.locator('canvas[data-layer="ground"]').count(),Number(webgl))
       await capture('near')
+      if(width===740){
+        // A brief disable leaves the next cooldown and the earlier
+        // flying shot visible together. Extending it hides only the next.
+        await p.evaluate(()=>{tower.stun=g.time+.4;step(0)})
+        for(const label of ['Disabled · 0.4s','Tower fires in 1.0s','Tower shot incoming','~0.7s','−512 HP'])
+          await check(label)
+        await capture('disabled')
+        await p.evaluate(()=>{tower.stun=g.time+2;step(0)})
+        for(const label of ['Disabled · 2s','Tower shot incoming','~0.7s','−512 HP'])await check(label)
+        assert.ok(!await p.evaluate(()=>labels.some(l=>/^Tower (fires|resumes|· Next)/.test(l))))
+        await capture('extended')
+        await p.evaluate(()=>{tower.stun=0})
+      }
       // An earlier crystal bolt spends most of the shield. Keep its
       // countdown and warn about the later tower hit at the same time.
       await p.evaluate(()=>{
@@ -274,9 +287,17 @@ async function run(){
         await check('Tower · Next ×1.6 · 0.5s')
         assert.ok(!await p.evaluate(()=>labels.includes('Leaving tower range')))
         await capture('grounded')
+        // The tower's cooldown continues after the disable ends.
+        // Extending Disrupt before the next paint cancels that warning.
+        await p.evaluate(()=>{tower.stun=g.time+5/30;labels.length=0})
+        await check('Disabled · 0.17s')
+        await check('Tower fires in 0.5s')
+        await capture('cooldown')
         // A slower arrow from behind won't interrupt this ride. An
         // arrow from ahead reaches the rider in five simulation ticks.
-        await p.evaluate(()=>{tower.stun=g.time+10;arrow(-6)})
+        await p.evaluate(()=>{tower.stun=g.time+10;arrow(-6);labels.length=0})
+        await check('Disabled · 10s')
+        assert.ok(!await p.evaluate(()=>labels.some(l=>/^Tower (fires|resumes)/.test(l))))
         const flight=p.locator('#status>span[data-recall]')
         await p.waitForFunction(()=>document.querySelector('#status>span[data-recall="active"]')?.textContent.startsWith('Nimbus Cloud'))
         await p.evaluate(()=>arrow(6))

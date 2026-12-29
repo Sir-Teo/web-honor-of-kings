@@ -269,6 +269,8 @@ test('every touch upgrade shows both ranks and lists matching effects only once'
         const html=rankComparison(g,i,j)
         assert.ok(html.includes(j?'Rank '+j:'Not learned'))
         assert.ok(html.includes('Rank '+next.rank))
+        assert.ok(html.includes(j?'class="rankValues"':'class="firstRank"'))
+        assert.ok(html.includes(+next.cooldown.toFixed(2)+'s cooldown'))
         const same=next.details.filter((text,k)=>before?.details[k]===text)
         if(same.length)assert.ok(html.includes('Both ranks · '+same.join(' · ')))
         else assert.doesNotMatch(html,/Both ranks/)

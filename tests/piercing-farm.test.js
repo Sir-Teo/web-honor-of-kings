@@ -4803,3 +4803,78 @@ test('a hero killed by Sun Bin carries the blast onto a nearby soldier before La
     assert.equal(!!e.hp,saved)
   }
 })
+
+test('a basic arrow removes Last Hit only after release onto a visible, lethal Time Bomb carrier',()=>{
+  for(const save of ['none','curtain','immune','shield','shroud']){
+    const {g,u,a,m,step}=scene(169)
+    const e=Object.assign(g.makeHero(hero(167),1,1),{x:m.x-3,y:m.y,revealed:g.time+5,nextShop:Infinity})
+    const sun=Object.assign(g.makeHero(hero(118),u.team,1),{x:e.x-4,y:e.y,ranks:[1,1,1]})
+    g.heroes.push(e,sun)
+    g.units.push(e,sun)
+    assert.ok(g.cast(sun,0,{x:1,y:0}))
+    step(16)
+    const bomb=e.bomb
+    assert.ok(bomb)
+    e.hp=10
+    g.attack(a,e)
+    assert.equal(lastHitHint(g,m),true)
+    step(5)
+    const shot=g.shots.find(s=>s.u===a)
+    assert.ok(shot&&!shot.launch&&shot.handX!=null)
+    if(save==='immune')e.immune=g.time+2
+    if(save==='curtain')e.weapons=new Set([1127])
+    if(save==='shield')Object.assign(e,{shield:900,shieldUntil:g.time+2})
+    if(save==='shroud')e.shroud=g.time+2
+    const burst=save==='none'||save==='shroud'
+    const before=[shot.x,shot.y,e.hp,e.shield,e.shroud,e.curtainReady,g.seed]
+    const hits=laneSpellContacts(g,u.team,4).get(m)??[]
+    assert.deepEqual(hits.map(h=>[h.kind,h.tick,h.a===sun]),burst?[['homing',2,true]]:[])
+    assert.equal(lastHitHint(g,m),!burst)
+    assert.deepEqual([shot.x,shot.y,e.hp,e.shield,e.shroud,e.curtainReady,g.seed],before)
+    assert.equal(e.bomb,bomb)
+    step()
+    assert.equal(m.hp,36)
+    step()
+    assert.equal(!e.hp,burst)
+    assert.equal(!m.hp,burst)
+  }
+})
+
+test('Last Hit sees the combined damage of a flying Time Bomb and allied shot in either order',()=>{
+  for(const [volley,delay,ticks,kind] of [[true,18,3,'volley'],[true,20,2,'timeShot'],[false,2,2,'timeShot'],[false,3,1,'homing']]){
+    for(const save of ['none','shield','shroud','curtain']){
+      const {g,u,a,m:v,step}=scene(volley?110:169)
+      a.ranks=[1,1,1]
+      const e=Object.assign(g.makeHero(hero(167),1,1),{x:v.x-3,y:v.y,revealed:g.time+5,nextShop:Infinity})
+      const sun=Object.assign(g.makeHero(hero(118),u.team,1),{x:a.x,y:a.y,ranks:[1,1,1]})
+      g.heroes.push(e,sun)
+      g.units.push(e,sun)
+      if(volley){
+        assert.ok(g.cast(a,2,{x:1,y:0}))
+        step(delay)
+      }
+      assert.ok(g.cast(sun,0,{x:1,y:0}))
+      if(!volley){
+        step(delay)
+        g.attack(a,e)
+      }
+      step(volley?8:Math.max(8-delay,6))
+      e.hp=230
+      if(save==='shield')Object.assign(e,{shield:120,shieldUntil:g.time+2})
+      if(save==='shroud')e.shroud=g.time+2
+      if(save==='curtain')e.weapons=new Set([1127])
+      assert.ok(!e.bomb&&!g.timeShots[0].drawing)
+      const before=[e.hp,e.shield,e.shroud,e.curtainReady,g.timeShots[0].left,g.seed]
+      const burst=save==='none'
+      const hits=laneSpellContacts(g,u.team,ticks).get(v)??[]
+      assert.deepEqual(hits.map(h=>[h.kind,h.tick,h.a===sun]),burst?[[kind,ticks,true]]:[])
+      if(burst)assert.equal(lastHitHint(g,v),false)
+      assert.deepEqual([e.hp,e.shield,e.shroud,e.curtainReady,g.timeShots[0].left,g.seed],before)
+      step(ticks-1)
+      assert.equal(v.hp,36)
+      step()
+      assert.equal(!e.hp,burst)
+      assert.equal(v.hp,burst?0:36)
+    }
+  }
+})

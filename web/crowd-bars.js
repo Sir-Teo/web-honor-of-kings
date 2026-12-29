@@ -84,6 +84,28 @@ function pairedLifts(pair,blocks,w){
   })
 }
 
+// The ground countdown normally hugs the near rim. When a hero
+// stands there, slide the whole hourglass and label into a clear gap.
+export function bombClockShift(box,heroes,occupied,controls,width,reach){
+  if(!heroes.some(b=>b.body&&crosses(box,b.body)))return 0
+  const blocks=occupied.concat(controls)
+  for(const b of heroes){
+    if(b.body)blocks.push(b.body)
+    const k=Math.max(.32,b.width/186)
+    blocks.push({left:b.x-149*k,right:b.x+97*k,top:b.y-17*k,bottom:b.y+43*k})
+  }
+  let best=0
+  for(const b of blocks){
+    if(box.bottom<=b.top||box.top>=b.bottom)continue
+    for(const dx of [Math.ceil(b.right-box.left)+2,Math.floor(b.left-box.right)-2]){
+      if(Math.abs(dx)>reach||best&&Math.abs(dx)>=Math.abs(best))continue
+      const moved={...box,left:box.left+dx,right:box.right+dx}
+      if(moved.left>=8&&moved.right<=width-8&&!blocks.some(o=>crosses(moved,o)))best=dx
+    }
+  }
+  return best
+}
+
 // Measure the level dial and strip without optional names or lock captions.
 // These must give the same answer before and after tapping any of the three.
 function framesOverlap(a,b,min=0){
@@ -695,10 +717,10 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
   // between the shop and a camp. Reserve the channel and lock as two
   // rows, with the number beside the channel rather than over the name.
   if(focus&&focus.labelX===focus.x)for(const foe of heroes){
-    if(foe.compact||!foe.bombEnemy&&!(foe.plainEnemy&&foe.u.bomb)||
-       foe.x>=focus.x||foe.x<focusBox.left)continue
+    if(foe.compact||!foe.bombEnemy&&!foe.plainEnemy||foe.x>=focus.x||foe.x<focusBox.left)continue
     const ally=heroes.find(a=>(a.castingAlly||a.plainAlly)&&!a.compact&&a.x<foe.x&&framesOverlap(a,foe))
-    if(!ally)continue
+    // Keep both taps at the same anchors while the throw is in flight.
+    if(!ally||!foe.bombEnemy&&!foe.u.bomb&&!(ally.castingAlly&&ally.u.volley))continue
     const fixed=obstacles().filter(o=>o!==ally.bounds&&o!==foe.bounds&&o!==focusBox)
     const dx=Math.floor((focus.width-1)/2)
     const box={...focusBox,left:focusBox.left+dx,right:focusBox.right+dx,
@@ -1180,17 +1202,23 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     const y=Math.round(b.y),scale=b.heroScale
     // A portrait below the fill can still block the taller level dial.
     const portrait=hud.find(p=>p.enemyPortrait&&p.top<y+43*scale&&p.bottom>y)
-    if(!portrait)continue
+    // In landscape a tall control badge can block the last row above
+    // both heroes even when the portrait is just below the HP track.
+    if(!portrait&&w<=h)continue
+    const edge=portrait?.left??w-2
     // A portrait can also block the right-side dial while only the
     // left dial overlaps the player. A lunge can leave the dial a few
     // pixels below the player with both tap targets still overlapping.
     const front=heroes.find(a=>a.primary&&a.u.team!==b.u.team&&a.x<b.x&&
-      a.bounds.right<portrait.left&&(b.underPortrait||a.x+97*a.heroScale>b.x-135*scale&&framesOverlap(a,b,2)||
+      a.bounds.right<edge&&(b.underPortrait||a.x+97*a.heroScale>b.x-135*scale&&framesOverlap(a,b,2)||
         a.bounds.right>b.x-93*scale&&a.bounds.bottom>y-26&&a.bounds.top<y+16*scale))
     if(!front)continue
+    if(!portrait&&(front.y-(front.bounds.barTop??front.bounds.top)<28||
+      b.x-front.x<60*scale||!framesOverlap(front,b,3)||
+      heroes.some(a=>a!==b&&a.pairEnemy&&framesOverlap(a,b))))continue
     for(const k of [.30,.28,.25]){
       const min=Math.ceil(front.bounds.right)+1+Math.ceil(56*k)
-      const max=Math.floor(portrait.left)-1-Math.ceil(203*k)
+      const max=Math.floor(edge)-1-Math.ceil(203*k)
       if(min>max)continue
       const start=Math.max(min,Math.min(max,Math.round(b.x-93*k)))
       // Only the smallest dial can reach past the edge of a tall
@@ -1511,11 +1539,11 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
 // is well clear. Keep the same row and use discrete shifts so the
 // label doesn't follow every small change in a shoulder animation.
 export function captionShift(slot,heroes,occupied,hud,safe){
-  const {home,width,top,bottom,offset}=slot
+  const {home,width,top,bottom,offset,preview}=slot
   const box={left:home,right:home+width,top,bottom}
   // Require a little more clearance before returning to center.
   const gap=offset?-10:0
-  if(!heroes.some(b=>b.body&&crosses(box,b.body,gap))&&
+  if(!(preview&&crosses(box,preview,gap))&&!heroes.some(b=>b.body&&crosses(box,b.body,gap))&&
     !occupied.some(b=>b.strideTip&&crosses(box,b,gap)))return 0
   const step=Math.round((safe.right-safe.left)*.06)
   const blocks=a=>a!==slot&&crosses(box,a,-5)
@@ -1523,9 +1551,12 @@ export function captionShift(slot,heroes,occupied,hud,safe){
     box.left=home+dx
     box.right=box.left+width
     return box.left>=safe.left+6&&box.right<=safe.right-6&&
-      !heroes.some(b=>b.body&&blocks(b.body))&&!hud.some(blocks)&&!occupied.some(blocks)
+      !(preview&&blocks(preview))&&!heroes.some(b=>b.body&&blocks(b.body))&&!hud.some(blocks)&&!occupied.some(blocks)
   }
   if(offset&&fits(offset))return offset
+  // In short landscape the lane prompt can nearly fill the space
+  // between the rank card and the skill wheel. Try the exact edge.
+  if(preview&&fits(Math.ceil(preview.right+6-home)))return box.left-home
   for(let i=1;i<=3;i++){
     if(fits(i*step))return i*step
     if(fits(-i*step))return -i*step

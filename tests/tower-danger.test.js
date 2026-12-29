@@ -127,6 +127,24 @@ test('a hidden defender cannot change the forecast of incoming cover',()=>{
   assert.equal(warn().at,dt)
 })
 
+test('instant Disrupt removes the next lock but keeps the incoming bolt on the same tick',()=>{
+  const {g,d,u,step,warn}=setup()
+  u.common='disrupt'
+  step(1)
+  assert.ok(d.focus===u&&warn().locked)
+  const t=g.time
+  const bolt=defenseFlight(g.shots,u,t)
+  assert.ok(bolt?.at<d.next)
+  assert.ok(g.useCommon(u))
+  assert.equal(g.time,t)
+  assert.equal(d.stun,advanceTime(t,2))
+  assert.equal(warn(),undefined)
+  assert.deepEqual(defenseFlight(g.shots,u,t),bolt)
+  step(30)
+  assert.ok(u.hp<u.max)
+  assert.equal(warn().at,d.stun)
+})
+
 test('Disrupt, unfinished recovery, control and recall are checked against the firing tick',()=>{
   const {g,d,u,step,warn}=setup()
   d.stun=2
@@ -903,6 +921,63 @@ test('incoming bolt and ally aid clocks follow the dash, interrupted landing and
     assert.equal(g.time,at)
     assert.ok(u.hp<hp)
   }
+})
+
+function hammerAtTower(dir,spin,wall,held,released){
+  const {g,d,u,step,warn}=setup(117)
+  g.wave=Infinity
+  Object.assign(u,{x:wall?44:48,y:wall?41:50,ranks:[1,1,1]})
+  const distance=released?7:d.range+2*dir
+  Object.assign(d,{x:u.x+distance*dir,y:u.y,next:0})
+  if(released)g.attack(d,u)
+  else if(dir<0)Object.assign(d,{focus:u,chain:2})
+  d.next=released?100:(spin?16:12)/30
+  if(spin)assert.ok(g.cast(u,2))
+  assert.ok(g.cast(u,0,{x:1,y:0}))
+  g.input.move.x=held
+  return {g,d,u,step,warn}
+}
+
+test('Storm and Stress changes a traveling bolt ETA through walls, control and spin stacks',()=>{
+  for(const [dir,spin,wall,held,stop,ticks] of [
+    [1,false,false,0,false,16],[-1,false,false,0,false,30],[-1,false,false,1,false,38],
+    [1,true,true,-1,false,19],[-1,true,true,1,false,33],[1,true,false,1,true,20]
+  ]){
+    const {g,d,u,step}=hammerAtTower(dir,spin,wall,held,true)
+    if(stop)u.stun=.25
+    const state=()=>[u.x,u.y,u.hurricane?.speed,u.hurricane?.count,u.hammerDash?.end]
+    const before=state(),arrival=()=>defenseFlight(g.shots,u,g.time,[],g)?.at
+    assert.equal(arrival(),ticks/30)
+    assert.deepEqual(state(),before)
+    step(3)
+    assert.equal(arrival(),ticks/30)
+    if(ticks<=30)assert.equal(incomingHits(g,u)?.find(hit=>hit.u===d)?.at,ticks/30)
+    step(ticks-4)
+    assert.ok(g.shots.some(s=>s.u===d&&!s.done))
+    step(1)
+    assert.ok(!g.shots.some(s=>s.u===d&&!s.done))
+  }
+})
+
+test('Storm and Stress can drop a lock, then reacquire at base power on a held reversal',()=>{
+  for(const [spin,wall,held,ticks] of [[false,false,0,0],[false,false,-1,20],[false,true,-1,17],[true,true,-1,20]]){
+    const {u,d,step,warn}=hammerAtTower(-1,spin,wall,held,false)
+    const risk=warn()
+    if(ticks){
+      assert.ok(risk?.reset)
+      assert.equal(risk.at,ticks/30)
+    }else assert.equal(risk,undefined)
+    step(12)
+    assert.ok(!d.focus&&!d.chain&&!d.attackAt)
+    if(ticks){
+      step(ticks-12)
+      assert.ok(d.focus===u&&d.chain===1&&d.attackAt===risk.at)
+    }
+  }
+  const {u,d,step,warn}=hammerAtTower(1,true,true,0,false)
+  assert.equal(warn().at,16/30)
+  step(16)
+  assert.ok(d.focus===u&&d.attackAt===16/30)
 })
 
 test('tower shots track Burst Ram, Cloudchaser, Leap of Fury, Starburn and Furious Advance through landing',()=>{

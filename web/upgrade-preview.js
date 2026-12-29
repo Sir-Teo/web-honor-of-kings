@@ -10,11 +10,14 @@ import {autoSkills} from './skill-order.js'
 export function rankComparison(g,i,rank){
   const row=n=>skillAtRank(g.player,i,n,g.time)
   const now=rank?row(rank):null,next=row(rank+1)
-  const shared=next.details.map((value,k)=>value===now?.details[k])
+  // There is no current effect to compare on a first learn. Give the
+  // complete description the full row, especially in short landscape.
+  if(!now)return `<div class="firstRank"><b>Not learned → Rank ${next.rank}</b>
+    ${[+next.cooldown.toFixed(2)+'s cooldown',...next.details].join(' · ')}</div>`
+  const shared=next.details.map((value,k)=>value===now.details[k])
   const common=next.details.filter((_,k)=>shared[k])
   const changes=next.details.length-common.length
   function column(data){
-    if(!data)return '<div><b>Not learned</b></div>'
     const lines=data.details.filter((_,k)=>!shared[k])
     return `<div><b>Rank ${data.rank}</b><span>${+data.cooldown.toFixed(2)}s cooldown</span>
       ${lines.map(text=>'<span>'+text+'</span>').join('')}</div>`

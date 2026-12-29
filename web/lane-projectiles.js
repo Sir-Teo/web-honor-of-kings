@@ -15,6 +15,7 @@ import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {structure} from './melee-area.js'
 import {laneFlight} from './waves.js'
 import {dist} from './kits.js'
+import {inSight} from './vision.js'
 
 // A Volley copy can benefit from a stack earned by the main target.
 // The main arrow is registered first and wins a tied arrival tick.
@@ -160,7 +161,8 @@ export function releasedItems(a,m,at,owners,add){
 
 // A shot at another soldier can clear an interceptor or trigger a blast.
 // Never return its damage to the HUD a second time.
-export function shotSchedule(g,team,bodies,eligible,exclude){
+export function shotSchedule(g,team,bodies,eligible,exclude,timePlan){
+  const pendingBomb=timePlan?.shots.some(s=>!s.ultimate)
   const schedule=new Map()
   let spent,owners
   for(const job of g.queue){
@@ -170,9 +172,12 @@ export function shotSchedule(g,team,bodies,eligible,exclude){
   }
   for(const [seq,s] of g.shots.entries()){
     const a=s.u,m=s.v
-    if(m===exclude||s.thunder||s.done||s.meleeAt!=null||a.team!==team||a.retired||s.life!==m.life||m.kind!=='minion'||
+    if(!m||m===exclude||s.thunder||s.done||s.meleeAt!=null||a.team!==team||a.retired||s.life!==m.life||
       !bodies.has(m)||m.teleportGuards||g.practice?.guard.has(m)||m.untargetableUntil>g.time+1/tickRate||
       eligible&&!eligible(s))continue
+    // A visible hero can intercept a released Time Bomb before or
+    // after an allied arrow spends a shield. The sweeps choose who.
+    if(m.kind!=='minion'&&!(m.hero&&a.hero&&(pendingBomb||timePlan?.carriers.includes(m))&&inSight(g,s,team)))continue
     if(!committed(s))continue
     const b=bodies.get(m)
     if(!schedule.has(1))schedule.set(1,[])
@@ -220,6 +225,7 @@ export function advanceLaneShots(g,schedule,tick,at,clock){
     }else if(result==='hit'){
       const {s,b}=entry
       shotDamage(entry.source,s,tick,(_,power,options)=>{
+        if(b.hero)return clock?.carrierBasic(s,b,power,options)
         if(!land(s.u,s.v,b,power,options)||!b.hp)return
         if(entry.owners&&!options.secondary)
           releasedItems(s.u,s.v,at,entry.owners,item=>scheduleItem(schedule,s.u,s.v,b,item))

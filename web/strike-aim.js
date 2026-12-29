@@ -79,7 +79,8 @@ export function strikeCaption(view){
 // Nimbus moves later, so only its last completed step counts.
 // The walking lead preference does not affect these paths.
 export function strikePoint(g,e,at,u=g.player,lead=g.settings.leadAim){
-  if(e.halberd||strikeDash(e))return strikeDashPoint(g,e,at)
+  // Liu Shan's fist and rotor scan just before Storm and Stress moves.
+  if(e.halberd||strikeDash(e))return strikeDashPoint(g,e,at,u.hero.id===114&&e.hammerDash)
   if(e.nimbus){
     const steps=Math.round((at-g.time)*tickRate)+(walkPending(g,e)?1:0)
     return steps>1?nimbusBefore(e,g.time,steps):e
@@ -265,7 +266,8 @@ export function strikeRelease(g,slot,wait=previewWait(g,slot)){
   const {player:u,time:t}=g,start=advanceTime(t,wait)
   const jump=u.mechJump&&impactTime(t,u.mechJump.start+slamContact-t)
   const origin=slot?mechOrigin(g,start,jump):steerBefore(g,u,start)
-  return {origin,point:e=>strikePoint(g,e,start)}
+  // A queued tap selects its target after the slide on the release tick.
+  return {origin,point:e=>e.hammerDash?strikeDashPoint(g,e,start):strikePoint(g,e,start)}
 }
 
 // Turning straight at a moving hero can lose a hit if they stop, or

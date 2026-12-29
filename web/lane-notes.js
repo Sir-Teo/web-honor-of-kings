@@ -1,4 +1,3 @@
-import {endRecall} from './wukong.js'
 import {heroSpellHit,projectileMover} from './lane-time.js'
 import {advanceNote,noteRate,noteStun,noteBodyHealth} from './cai-yan.js'
 import {bounceRadius,bounceSpeed,noteSpeed} from './song-timing.js'
@@ -43,7 +42,6 @@ export function noteFlight(g,notes,bodies,frame,hit,clock,pack){
       }
       const event=heroSpellHit(g,b,{u:n.u,at,power,magic:true,spell:true,stun:true})
       if(!event)return false
-      if(b.nimbus)endRecall(b)
       if(projectileMover(e)&&!(e.indomitable>at)&&!event.controlImmune&&!event.cleansed)b.noteStopped=true
     }else b.hp=noteBodyHealth(g,n.u,e,b.hp,power,at,{})
     // A lethal note bursts its carrier before the next bounce is chosen.

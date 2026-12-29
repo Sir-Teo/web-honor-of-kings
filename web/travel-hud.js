@@ -1,5 +1,5 @@
 import {incomingHits,projectSequence} from './team-aid.js'
-import {secondsLeft,tenthsLeft} from './match-clock.js'
+import {secondsLeft,impactCountdown} from './match-clock.js'
 import {portalProgress,travelArrow} from './portal.js'
 import {channelForecast} from './portal-preview.js'
 import {laneNames} from './shadow.js'
@@ -37,15 +37,15 @@ export function travelReadout(g){
   const c=p.teleport||(g.portal.channel?.u===p&&g.portal.channel)
   if(c){
     const spell=c===p.teleport,verb=spell?'Teleport':'Portal'
-    const left=tenthsLeft(c.end,t)+'s'
+    const left=impactCountdown(c.end,t)
     let hit=travelThreat(g,p,c,spell)
     if(!spell&&c.v.kind==='minion'&&g.settings.shotWarnings!==false){
       const plan=channelForecast(g)
       if(plan?.lostAt&&!plan.closes&&(!hit||plan.lostAt<hit.at))hit={at:plan.lostAt,reason:'Minion falls'}
     }
     const closing=!spell&&Math.min(g.sprite.deadUntil,600)
-    const warning=closing&&closing<=c.end&&(!hit||closing<hit.at)?'Closes in '+tenthsLeft(closing,t)+'s':
-      hit&&hit.reason+' in '+tenthsLeft(hit.at,t)+'s'
+    const warning=closing&&closing<=c.end&&(!hit||closing<hit.at)?'Closes in '+impactCountdown(closing,t):
+      hit&&hit.reason+' in '+impactCountdown(hit.at,t)
     return {state:warning?'danger':'active',progress:portalProgress(c,t),
       text:verb+' · '+(warning?left+' · '+warning:destination(c.v)+' · '+left)}
   }

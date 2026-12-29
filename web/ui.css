@@ -1540,6 +1540,9 @@ dialog:has(.gallery){
 .travelTarget strong{display:block;font-size:1.25em}
 .travelBar{background:#030e1e;height:6px;margin:.45em 0 .3em}
 .travelBar i{height:100%;background:linear-gradient(#b9ffff,#35bae4)}
+.travelBar em{height:100%;background:repeating-linear-gradient(115deg,#ff9264 0 4px,#ce5a3b 4px 6px)}
+.travelTarget .travelBar{justify-content:flex-start}
+.travelHp[data-damage]{color:#ffbc97;font-variant-numeric:tabular-nums}
 .travelTarget .travelRisk{display:block;color:#c1e6f9;font-size:.87em;margin-top:.45em}
 .travelTarget[data-danger]{border-color:#ff9c7d}
 .travelTarget[data-danger] :is(.travelRisk,.travelState){color:#ffbc97}
@@ -5201,8 +5204,9 @@ dialog:has(.prepick){container-type:inline-size;width:min(96vw,1000px);max-heigh
   #upgradePreview .rankValues{row-gap:.12em}
   #upgradePreview .rankValues div{display:grid;grid-template-rows:subgrid;grid-row:1 / span var(--rows)}
 }
-#upgradePreview .rankValues div+div{background:#f6c3691c;color:#fff0cf}
-#upgradePreview .rankValues div+div b,#upgradePreview strong{color:var(--gold)}
+#upgradePreview .firstRank{margin:.3em 0;padding:.25em .4em;text-wrap:balance}
+#upgradePreview .firstRank,#upgradePreview .rankValues div+div{background:#f6c3691c;color:#fff0cf}
+#upgradePreview .firstRank b,#upgradePreview .rankValues div+div b,#upgradePreview strong{color:var(--gold)}
 #upgradePreview strong{display:block;margin-bottom:.15em}
 #upgradePreview .autoRanks{display:flex;flex-wrap:wrap;justify-content:center;column-gap:1em;color:#fff0cf;margin-bottom:.2em}
 @media(max-height:640px){

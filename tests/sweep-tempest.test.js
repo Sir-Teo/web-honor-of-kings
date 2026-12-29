@@ -14,14 +14,15 @@ import {cloudGuide} from '../web/cloud-aim.js'
 import {thunderGuide} from '../web/thunder-aim.js'
 const hero=id=>heroes.find(h=>h.id===id),east={x:1,y:0},south={x:0,y:1}
 const skills=[[153,2,gaoGuide],[538,1,cloudGuide],[537,0,thunderGuide]]
-function setup([id,i,guide],{x=6,y=0,leadAim=false,reverse=false,delay=0}={}){
-  const g=new Match(hero(id),{leadAim,autoAttack:false,groupAim:false},null,heroes,null,'Standard',null,hero(193))
+function setup([id,i,guide],{x=6,y=0,leadAim=false,reverse=false,delay=0,opponent=193}={}){
+  const g=new Match(hero(id),{leadAim,autoAttack:false,groupAim:false},null,heroes,null,'Standard',null,hero(opponent))
   g.time=17/30; g.bot=g.defend=()=>{}
   const [u,v]=g.heroes
   if(reverse)g.heroes.reverse()
   Object.assign(u,{x:46,y:50,revealed:100,ranks:[1,1,1],silence:g.time+delay/30})
   Object.assign(v,{x:46+x,y:50+y,hp:10000,max:10000,revealed:100})
-  assert.ok(g.cast(v,1,south))
+  if(opponent===117)v.earth=100
+  assert.ok(g.cast(v,opponent===117?0:1,south))
   const view=(hidden=new Set())=>guide(g,hidden)
   const hold=aim=>{
     const cast=g.resolveCast(u,i,aim)
@@ -170,4 +171,20 @@ test('a Tempest crossing can spend Shroud before a queued second Thunderblaze',(
   assert.equal(view().contacts.get(v).blocked,'Immune')
   step(1)
   assert.equal(v.hp,v.max)
+})
+
+test('Thunderblaze scans before the hammer slide in either roster order',()=>{
+  for(const reverse of [false,true]){
+    const {g,v,step,hold,release}=setup(skills[2],{x:5,y:-2,reverse,opponent:117})
+    const hit=hold(east).contacts.get(v)
+    const n=Math.round((hit.at-g.time)*30)
+    release(east)
+    step(n-1)
+    assert.equal(v.hp,v.max)
+    assert.ok(v.hammerDash)
+    assert.ok(Math.abs(v.y-hit.position.y)<1e-8)
+    step(1)
+    assert.equal(v.hp,hit.remaining)
+    assert.ok(v.y>hit.position.y)
+  }
 })

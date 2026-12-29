@@ -156,7 +156,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   // Only released, visible shots can remove a soldier before interception
   // or detonate a bomb on that soldier before its fuse runs out.
   const schedule=(relays||dian)&&(g.shots.length||g.queue.length)?shotSchedule(g,u.team,bodies,s=>
-    s.u.windup!==s&&!s.launch&&inSight(g,s,u.team,u)):new Map()
+    s.u.windup!==s&&!s.launch&&inSight(g,s,u.team,u),null,timePlan):new Map()
   if(plan){
     thunder=thunderFlight(g,plan,sim,bodies,(a,b,power,kind,{seq,echo,magic=true,basic,order})=>{
       if(relays&&b!==target)damageOther(a,b,power,seq==null?'wave':'timeShot',a,magic)

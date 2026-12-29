@@ -5253,3 +5253,98 @@ test('a Time Bomb or Lapse killing an intercepting hero moves the blast inside S
     assert.equal(v.hp,hp-(combo?400:0)-(burst?460:0))
   }
 })
+
+test('Smite tracks a released basic killing a carrier, keeping the original visibility and lock checks',()=>{
+  for(const gap of [3,3.1]){
+    const {g,u,v,step,cue}=scene()
+    Object.assign(v,{hp:1650,aggro:null,moving:false})
+    const a=Object.assign(g.heroes[1],g.makeHero(heroes.find(h=>h.id===169),u.team,1),{
+      x:v.x-6,y:v.y,ranks:[1,1,1]
+    })
+    const e=Object.assign(g.makeHero(heroes.find(h=>h.id===167),1,1),{
+      x:v.x-gap,y:v.y,revealed:g.time+5,nextShop:Infinity
+    })
+    const sun=Object.assign(g.makeHero(heroes.find(h=>h.id===118),u.team,1),{
+      x:e.x-4,y:e.y,ranks:[1,1,1]
+    })
+    g.heroes.push(e,sun)
+    g.units.push(e,sun)
+    assert.ok(g.cast(sun,0,{x:1,y:0}))
+    step(16)
+    const bomb=e.bomb
+    assert.ok(bomb)
+    e.hp=10
+    g.attack(a,e)
+    assert.equal(cue().text,'50 HP to Smite')
+    step(6)
+    const shot=g.shots.find(s=>s.u===a)
+    assert.ok(shot&&!shot.launch&&shot.handX!=null)
+    const visible=g.concealed
+    g.concealed=(m,t)=>m===e||visible.call(g,m,t)
+    assert.equal(cue().text,'50 HP to Smite')
+    g.concealed=visible
+    shot.life++
+    assert.equal(cue().text,'50 HP to Smite')
+    shot.life--
+    const burst=gap===3
+    assert.equal(cue().text,burst?'Bomb burst → Smite · 0.07s':'50 HP to Smite')
+    const hits=huntContacts(g,u,v,advanceTime(g.time,5/30))
+    assert.equal(hits.filter(h=>h.name==='Bomb burst'&&h.conditional).length,Number(burst))
+    assert.equal(e.bomb,bomb)
+    assert.equal(e.hp,10)
+    step()
+    assert.equal(cue().text,burst?'Bomb burst → Smite · 0.03s':'50 HP to Smite')
+    step()
+    assert.equal(e.hp,0)
+    assert.equal(v.hp,burst?1190:1650)
+  }
+})
+
+test('Smite uses one health history when a released Time Bomb and a Volley or basic cross on a hero',()=>{
+  for(const [volley,delay,ticks] of [[true,18,3],[true,20,2],[false,1,2],[false,2,2],[false,3,2]]){
+    for(const save of ['none','shield','shroud','curtain']){
+      const {g,u,v,step,cue}=scene()
+      Object.assign(v,{hp:1650,aggro:null,moving:false})
+      const hero=id=>heroes.find(h=>h.id===id)
+      const a=Object.assign(g.heroes[1],g.makeHero(hero(volley?110:169),u.team,1),{
+        x:v.x-6,y:v.y,ranks:[1,1,1]
+      })
+      const e=Object.assign(g.makeHero(hero(167),1,1),{x:v.x-3,y:v.y,revealed:g.time+5,nextShop:Infinity})
+      const sun=Object.assign(g.makeHero(hero(118),u.team,1),{x:a.x,y:a.y,ranks:[1,1,1]})
+      g.heroes.push(e,sun)
+      g.units.push(e,sun)
+      if(volley){
+        assert.ok(g.cast(a,2,{x:1,y:0}))
+        step(delay)
+      }
+      assert.ok(g.cast(sun,0,{x:1,y:0}))
+      if(!volley){
+        step(delay)
+        g.attack(a,e)
+      }
+      step(volley?8:Math.max(8-delay,6))
+      e.hp=230
+      if(save==='shield')Object.assign(e,{shield:120,shieldUntil:g.time+2})
+      if(save==='shroud')e.shroud=g.time+2
+      if(save==='curtain')e.weapons=new Set([1127])
+      assert.ok(!e.bomb&&!g.timeShots[0].drawing)
+      const before=[e.hp,e.shield,e.shroud,e.curtainReady,g.timeShots[0].left,g.seed]
+      // A basic can break a 120-point shield and finish the hero with
+      // the spell. The weaker Volley cannot do both on this contact.
+      const burst=save==='none'||!volley&&save==='shield'
+      const marks=huntContacts(g,u,v,advanceTime(g.time,ticks/30)).filter(h=>h.name==='Bomb burst')
+      assert.equal(marks.length,Number(burst))
+      if(burst){
+        assert.ok(marks[0].conditional)
+        assert.equal(cue().at,advanceTime(g.time,ticks/30))
+        assert.equal(cue().remaining,1190)
+      }
+      assert.deepEqual([e.hp,e.shield,e.shroud,e.curtainReady,g.timeShots[0].left,g.seed],before)
+      step(ticks-1)
+      assert.equal(v.hp,1650)
+      step()
+      assert.equal(!e.hp,burst)
+      assert.equal(v.hp,burst?1190:1650)
+    }
+  }
+})

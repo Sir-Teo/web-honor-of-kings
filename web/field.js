@@ -212,7 +212,7 @@ import {idleSmiteWindow,smiteBarTarget} from './smite-aim.js'
 import {isolationHint,laneDashGuide,leavingRange,lastHitHint} from './lane-impact.js'
 import {attackTiming} from './attack-timing.js'
 import {unitBar,markSmiteBar,placeUnitBars,fitTowerBar,fitBossBar,campLabelX,fitCampCaptions,towerLabelHeight,repairLabelHeight} from './unit-bars.js'
-import {fitCombatBars,captionShift,leapPortrait} from './crowd-bars.js'
+import {fitCombatBars,captionShift,leapPortrait,bombClockShift} from './crowd-bars.js'
 import {healthBars,placeBars,barHeight,heroBounds,threatIcon} from './health.js'
 import {autoPurchase} from './auto-purchase.js'
 import {groundTexture} from './terrain-data.js'
@@ -898,7 +898,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   const announcement=root.querySelector('#announcement')
   let noticeBox
   const caption=root.querySelector('#status')
-  let captionSlot,captionOffset=0,flightLayout,measuredCaption
+  let captionSlot,captionOffset=0,flightLayout,measuredCaption,upgradePreview
   function moveCaption(dx){
     if(dx===captionOffset)return
     captionOffset=dx
@@ -912,7 +912,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   function placeCaption(bars,occupied){
     if(!captionSlot&&!captionOffset)return
     const text=caption.firstElementChild
-    const shift=captionSlot&&(text.hasAttribute('data-search')||text.hasAttribute('data-recall')||
+    const shift=captionSlot&&(captionSlot.preview||text.hasAttribute('data-search')||text.hasAttribute('data-recall')||
       flightLayout?.aim&&text.hasAttribute('data-shot-aim'))
     moveCaption(shift?captionShift(captionSlot,bars,occupied,barControls,safeField):0)
   }
@@ -1004,6 +1004,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         if(w>h&&!watching&&primary===text&&!report&&rect.top>h*.45){
           const {left,right,top,bottom,width}=rect
           captionSlot={left,right,top,bottom,width,home:left-captionOffset,offset:captionOffset}
+          if(upgradePreview&&!upgradePreview.hidden)captionSlot.preview=upgradePreview.getBoundingClientRect()
         }
         numberBounds.push(captionSlot??rect)
         // A nameplate above the message would jump a full row as soon
@@ -1180,6 +1181,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   function observeHud(portraitControls,resizeControls){
     enemyHud=portraitControls
     castReport=root.querySelector('#castReport')
+    upgradePreview=root.querySelector('#upgradePreview')
     holdMeters=[...root.querySelectorAll('.inspectHold')]
     const controls=root.querySelector('#battleControls'),origin=root.querySelector('#hudOrigin')
     touchButtons=[...root.querySelectorAll('#stick,#combat button,#recall,#recovery,#common,#moon,#roam')]
@@ -1188,15 +1190,20 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     // bars and combat text, and observe only mounted buttons.
     hudObserver=new ResizeObserver(entries=>{
       if(entries.some(e=>e.target===controls||e.target===origin))resizeControls()
+      const comparing=captionSlot?.preview
       measureHud()
       // The flight countdown can widen after the field is drawn.
       // Place the newly measured caption before the browser paints it.
       if(flightLayout)placeCaption(flightLayout.bars,flightLayout.occupied)
+      // A comparison also opens after the field draw. Reuse the last
+      // painted hero bars until the next simulation frame is available.
+      else if(comparing||captionSlot?.preview)placeCaption([],heroBars)
     })
     // Releasing fixed controls can move them without changing their size.
     // Coalesce simultaneous lifts into one measurement on the next draw.
     controls.addEventListener('hudrelease',invalidateHud,{signal})
     if(castReport)hudObserver.observe(castReport)
+    if(upgradePreview)hudObserver.observe(upgradePreview)
     for(const cue of holdMeters)hudObserver.observe(cue)
     if(selfHealth)hudObserver.observe(selfHealth)
     if(openingWalk)hudObserver.observe(openingWalk)
@@ -1497,6 +1504,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const {move,attack,flick}=game.input
     const aiming=!!game.input.preview||!!leap||player.hero.id===105&&[0,2].includes(game.input.bufferedSkill?.i)
     if(!game.practice&&!game.replay&&defenseCache.t===t&&defenseCache.px===player.x&&defenseCache.py===player.y&&
+       defenseCache.hammerDash===player.hammerDash&&defenseCache.hurricane===player.hurricane&&
        defenseCache.sweepDash===player.sweepDash&&defenseCache.leap===player.leap&&
        defenseCache.chargeDash===player.chargeDash&&defenseCache.staffDash===player.staffDash&&
        defenseCache.lightningDash===player.lightningDash&&defenseCache.tempestDash===player.tempestDash&&defenseCache.nimbus===player.nimbus&&
@@ -1505,7 +1513,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       // Dash paths, leap targets and cancel gestures can all change
       // between ticks. Refresh their warning and clear it on release.
       const changed=move.x!==defenseCache.mx||move.y!==defenseCache.my||attack!==defenseCache.attack||flick!==defenseCache.flick
-      if(active&&warn&&(changed||aiming||defenseCache.aiming||fightAt!==defenseCache.fightAt))
+      // Disrupt can delay the lock between ticks. Keep already fired
+      // bolts on their independent arrival timer.
+      const tower=defenseCache.tower,delayed=tower?.d&&tower.d.stun>tower.at
+      if(active&&warn&&(delayed||changed||aiming||defenseCache.aiming||fightAt!==defenseCache.fightAt))
         defenseCache.tower=towerDanger(game,flashPoint,leap,fightAt)
       if(active&&warn&&changed){
         if(hasDash&&(game.heroes.some(u=>u.star?.hit||u.cloudStrike||u.lightningDash||u.sweepDash?.depth)||
@@ -1527,6 +1538,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     defenseCache.mx=move.x;defenseCache.my=move.y;defenseCache.attack=attack;defenseCache.flick=flick
     defenseCache.halberd=player.halberd
+    defenseCache.hammerDash=player.hammerDash;defenseCache.hurricane=player.hurricane
     defenseCache.sweepDash=player.sweepDash;defenseCache.leap=player.leap
     defenseCache.chargeDash=player.chargeDash;defenseCache.staffDash=player.staffDash
     defenseCache.lightningDash=player.lightningDash
@@ -1969,9 +1981,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       exits.push(tower.exit)
       const name=tower.d.kind==='tower'?'Tower':'Crystal'
       const time=impactCountdown(tower.at,t)
-      if(tower.d.stun>t&&!tower.route)labels.push(name+' resumes · '+time)
-      else if(tower.switching)labels.push(name+' fires at you in '+time)
-      else if(!tower.locked)labels.push((tower.cover?'Last minion · ':'')+name+' fires in '+time)
+      // The firing cooldown can outlast Disrupt. Its remaining
+      // duration belongs on the structure, not on the player.
+      if(tower.switching)labels.push(name+' fires at you in '+time)
+      else if(!tower.locked||tower.d.stun>t)labels.push((tower.cover?'Last minion · ':'')+name+' fires in '+time)
     }
     for(const d of game.defenses){
       const light=defenseLight(d,t,!!fx.towers)
@@ -2021,7 +2034,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       }else if(timed&&tower?.d!==d&&leavingDefenseRange(game,d)){
         labels.push(d.kind==='base'?'Leaving crystal range':'Leaving tower range')
       }else{
-        const label=(d.kind==='base'?'Crystal':'Tower')+' · '+nextShotLabel(d)
+        const label=(d.kind==='base'?'Crystal':'Tower')+' · '+nextShotLabel(tower?.d===d&&tower.reset?{chain:0}:d)
         labels.push(tower?.d===d&&tower.locked?label+' · '+impactCountdown(tower.at,t):label)
       }
       ctx.restore()
@@ -2116,7 +2129,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     ctx.restore()
   }
-  function timeZone(occupied,center,radius,color,until,duration,showTimer=true){
+  function timeZone(occupied,center,radius,color,until,duration,showTimer=true,clocks){
     const point=screen(center),[x,y]=point
     const remaining=Math.max(0,until-game.time)
     const size=Math.max(18,Math.min(32,s*1.7))
@@ -2128,6 +2141,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(!fx.time)ring(x,y,s*radius*remaining/duration,color,3)
     ctx.restore()
     if(!showTimer)return
+    if(clocks)clocks.push({center,radius,until,size})
+    else drawTimeCaption(occupied,center,radius,until,size)
+  }
+  function drawTimeCaption(occupied,center,radius,until,size,heroes){
     // Project the near rim, then draw the timer upright on the HUD.
     // The ground layer tilts and stretches text on perspective cameras.
     const p=displayPoint(center)
@@ -2143,12 +2160,19 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const gap=6,icon=advice?0:size+3
     const lead=advice?hud.measureText(advice).width+gap:icon
     const width=lead+hud.measureText(label).width
-    const left=Math.round(Math.max(10,Math.min(w-width-10,mid-width/2)))
+    let left=Math.round(Math.max(10,Math.min(w-width-10,mid-width/2)))
     const yLabel=Math.round(Math.min(h-size/2-5,edge+size/2+2))
     // Reserve the hourglass as well as its text before laying out
     // Smite and other markers on the near rim of a small screen.
     const pad=advice?7:2,half=advice?11:Math.ceil(size/2)
-    occupied.push({left:left-pad,right:left+width+pad,top:yLabel-half,bottom:yLabel+half})
+    const box={left:left-pad,right:left+width+pad,top:yLabel-half,bottom:yLabel+half}
+    if(heroes){
+      const dx=bombClockShift(box,heroes,occupied,barControls,w,2*s*radius)
+      left+=dx
+      box.left+=dx
+      box.right+=dx
+    }
+    occupied.push(box)
     if(advice){
       hud.fillStyle='#701328ed'
       hud.beginPath()
@@ -2830,6 +2854,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       }
     }
     const occupied=[]
+    let bombClocks
     for(const f of game.timeFields){
       if(f.shot.u.team===teamView||sight.sees(f))
         timeZone(occupied,f,f.radius??6,f.shot.color,f.until,5,!f.warning||threats.ground?.zone!==f.warning)
@@ -3397,7 +3422,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         ctx.drawImage(healBadge,x+.75*s,y-size-(1-life)*s,size,size)
         ctx.restore()
       }
-      if(u.bomb)timeZone(occupied,u,u.bomb.radius??4,u.bomb.color,u.bomb.until,3,!(u===player&&(purifyAim||bombLanding)))
+      if(u.bomb)timeZone(occupied,u,u.bomb.radius??4,u.bomb.color,u.bomb.until,3,!(u===player&&(purifyAim||bombLanding)),bombClocks??=[])
       if(!fx.time&&u.flux?.until>t)ring(x,y,s*(2+.4*(u.flux.until-t)),'#6bf3ff',2)
       if(u.magma&&threats.ground?.zone.magma!==u.magma){
         const [mx,my]=screen(u.magma)
@@ -3536,7 +3561,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         b.labels=[]
         hud.font='bold 12px HoK'
         const timer=(label,until,color)=>{
-          const text=label+' · '+secondsLeft(until,t)+'s'
+          const time=until-t<1?impactCountdown(until,t):secondsLeft(until,t)+'s'
+          const text=label+' · '+time
           const half=hud.measureText(text).width/2+3
           b.labelHalf=Math.max(b.labelHalf||0,half)
           b.left=Math.max(b.left,half)
@@ -3745,6 +3771,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       occupied.push({left:x-r-2,right:x+r+2,top:y-r*aspect-2,bottom:y+r*aspect+2,pierceTip:target})
     }
     if(markers.length)occupied.push(...markers)
+    // The caster can follow the carrier in unit order. Wait for
+    // every visible body before reserving a spot for the ground timer.
+    if(bombClocks)for(const {center,radius,until,size} of bombClocks)
+      drawTimeCaption(occupied,center,radius,until,size,visibleBars)
     const startBars=occupied.length
     const sorted=placeBars(visibleBars,player,t,occupied,game.settings.heroNames,strip,w,watched,barControls,attributes)
     // A damage penalty can fill the last row below teammate portraits.

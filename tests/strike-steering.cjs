@@ -2,7 +2,8 @@ const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 async function check(browser,width,height,mode){
-  const thunder=mode==='thunder',smash=mode==='smash'||thunder,jump=mode==='jump'
+  const thunder=mode==='thunder',hammer=mode==='hammer',jump=mode==='jump'
+  const smash=mode==='smash'||thunder||hammer
   const page=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:'reduce'})
   const errors=[]
   const slow=jump&&process.env.SLOW_LEAP==='1'
@@ -27,7 +28,7 @@ async function check(browser,width,height,mode){
   await page.route('**/game.js',async route=>{
     const response=await route.fetch()
     const body=(await response.text()).replace('matchTeams(pick,pool)',
-      `[[pick.id,117,105,169,184],[${jump?123:thunder?537:193},166,167,142,109]].map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))`)
+      `[[pick.id,${hammer?193:117},105,169,184],[${jump?123:thunder?537:hammer?117:193},166,167,142,109]].map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))`)
     await route.fulfill({response,body})
   })
   await page.route('**/battle.js',async route=>{
@@ -49,9 +50,10 @@ async function check(browser,width,height,mode){
         }
         if(${smash}){
           Object.assign(g.settings,{leadAim:true,groupAim:false})
-          Object.assign(foe,{x:${thunder?48.4:49},y:44})
+          Object.assign(foe,{x:${thunder||hammer?48.4:49},y:44})
+          if(${hammer})Object.assign(foe,{earth:50,shield:120})
           p.silence=20.2
-          if(!g.cast(foe,${thunder?0:1},{x:0,y:1}))throw Error('Dash did not start')
+          if(!g.cast(foe,${thunder||hammer?0:1},{x:0,y:1}))throw Error('Dash did not start')
         }
       }`)
     await route.fulfill({response,body})
@@ -75,7 +77,7 @@ async function check(browser,width,height,mode){
   const press=await center('.spell.s1',2),aim={...press,x:press.x+32}
   const capture=tag=>process.env.CAPTURE&&page.screenshot({path:'.work/'+(slow?'slow-':'')+mode+'-steer-'+tag+'-'+width+'.png'})
   if(jump)await checkJump(page,send,press,aim,capture,slow&&resume)
-  else if(smash)await checkSmash(page,send,press,aim,capture)
+  else if(smash)await checkSmash(page,send,press,aim,capture,hammer)
   else await checkSoul(page,send,press,aim,capture,await center('#stick',1))
   assert.deepEqual(errors,[])
   await page.close()
@@ -166,7 +168,13 @@ async function checkJump(page,send,press,aim,capture,resume){
   console.log(page.viewportSize(),early.label,dodge.hint,landing.label,queued.hint)
 }
 
-async function checkSmash(page,send,press,aim,capture){
+async function checkSmash(page,send,press,aim,capture,hammer){
+  function sameHeading(a,b){
+    // Storm and Stress slides along terrain in 30 Hz increments. A
+    // partly completed step can differ by a few floating-point ulps.
+    if(hammer)assert.ok(Math.hypot(a.x-b.x,a.y-b.y)<1e-12)
+    else assert.deepEqual(a,b)
+  }
   async function sample(tag,n=0){
     const result=await page.evaluate(n=>{
       step(n)
@@ -178,7 +186,7 @@ async function checkSmash(page,send,press,aim,capture){
     assert.ok(result.aria.includes(result.hint),JSON.stringify(result))
     if(result.label)assert.ok(result.aria.includes(result.label),JSON.stringify(result))
     if(tag!=='queued')assert.ok(await page.evaluate(()=>{
-      if(foe.hero.id!==537||innerWidth!==320)return true
+      if(foe.hero.id!==117&&(foe.hero.id!==537||innerWidth!==320))return true
       const [other,self]=bars
       return other.left>=self.right
     }),'the enemy HP bar clears the silenced player while steering')
@@ -201,7 +209,7 @@ async function checkSmash(page,send,press,aim,capture){
   const queued=await sample('queued',3)
   assert.ok(queued.queued)
   assert.equal(queued.label,hit.label)
-  assert.deepEqual(queued.face,hit.face)
+  sameHeading(queued.face,hit.face)
   const landed=await page.evaluate(()=>{
     step(3)
     const {face}=game.player.claw
@@ -209,7 +217,7 @@ async function checkSmash(page,send,press,aim,capture){
     step(3)
     return {face,hp:foe.hp,stunned:foe.stun>game.time}
   })
-  assert.deepEqual(landed.face,hit.face)
+  sameHeading(landed.face,hit.face)
   assert.equal(landed.hp,hit.hp)
   assert.ok(landed.stunned)
   console.log(page.viewportSize(),hit.hint,queued.hint,queued.label,landed)
@@ -262,8 +270,8 @@ async function checkSoul(page,send,press,aim,capture,stick){
 ;(async()=>{
   const browser=await launchChrome({canvas:true})
   try{
-    for(const mode of process.argv[3]?[process.argv[3]]:['soul','smash','jump','thunder']){
-      assert.ok(mode==='soul'||mode==='smash'||mode==='jump'||mode==='thunder')
+    for(const mode of process.argv[3]?[process.argv[3]]:['soul','smash','jump','thunder','hammer']){
+      assert.ok(mode==='soul'||mode==='smash'||mode==='jump'||mode==='thunder'||mode==='hammer')
       await check(browser,320,568,mode)
       await check(browser,844,390,mode)
     }

@@ -77,6 +77,14 @@ async function main(){
       await panel.waitFor()
       assert.match(await panel.innerText(),/Not learned.*Rank 1.*max HP/s)
       assert.equal(await panel.locator('.autoRanks').innerText(),'Whirling Strike · Rank 2')
+      assert.equal(await panel.locator('.firstRank').count(),1)
+      assert.ok(await panel.evaluate(el=>{
+        const box=el.getBoundingClientRect(),stick=document.querySelector('#stick').getBoundingClientRect()
+        const caption=document.querySelector('#status>span').getBoundingClientRect()
+        return box.bottom<stick.top+stick.height*.3&&el.scrollWidth<=el.clientWidth+1&&
+          (box.bottom<=caption.top||box.right<=caption.left||box.left>=caption.right||!caption.width)
+      }),'A first learn leaves the manual rank notice visible and clears the joystick')
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/upgrade-first-'+width+'.png'})
       await page.evaluate(()=>{u.autoAt=game.time+1/30;step(2)})
       await panel.waitFor({state:'hidden'})
       assert.deepEqual(await state(),[[2,2,0],0,[0,0,0]])

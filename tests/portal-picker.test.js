@@ -191,3 +191,21 @@ test('a remote helper drops the assignment after cancellation, a lost wave or a 
     assert.equal(base.teleportGuards||0,0,reason)
   }
 })
+
+test('cycling after a target falls stays with its wave before changing lanes',()=>{
+  const {g,troop,tower}=scene()
+  const left=troop(0,1,52,48),selected=troop(0,1,52,48),right=troop(0,1,52,48)
+  const before=portalRows(g,false)[1]
+  const cycle=key=>cycleDestination(g,false,selected,key,before)
+  selected.hp=0
+  g.units.splice(g.units.indexOf(selected),1)
+  assert.equal(cycle('arrowleft'),left)
+  assert.equal(cycle('arrowright'),right)
+  left.hp=0
+  assert.equal(cycle('arrowleft'),right)
+  right.hp=0
+  assert.equal(cycle('arrowright'),tower(1,3))
+  for(const tier of [1,2,3])tower(1,tier).hp=0
+  assert.equal(cycle('arrowleft'),tower(0,3))
+  assert.equal(cycle('arrowright'),tower(2,3))
+})

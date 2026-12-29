@@ -6,34 +6,67 @@ const url=process.argv[2]||'http://127.0.0.1:4180/'
 // Touch sampling and painting can run faster than the simulation. In
 // an ordinary match a new swipe must replace the last landing warning
 // even if the hero and the rest of the threats have not moved a tick.
-async function betweenTicks(browser){
+async function betweenTicks(browser,hammer=false){
   const page=await browser.newPage({viewport:{width:740,height:320},hasTouch:true,isMobile:true})
   page.setDefaultTimeout(25000)
   await page.goto(url)
   await page.tap('#play')
-  await page.tap('.roster button:has-text("Lian Po")')
-  await page.evaluate(async()=>{
-    const {Match}=await import('./game.js')
+  await page.tap(hammer?'.roster button:has-text("Wuyan")':'.roster button:has-text("Lian Po")')
+  await page.evaluate(async hammer=>{
+    const {Match}=await import('./game.js'),tick=Match.prototype.tick
     Match.prototype.tick=function(){
       if(window.game)return
       window.game=this
       this.time=60
       const tower=this.defenses.find(d=>d.team&&d.tier===3&&d.lane===1)
       Object.assign(this.player,{x:tower.x-10,y:tower.y,ranks:[1,1,1]})
+      if(hammer){
+        this.wave=Infinity
+        this.bot=()=>{}
+        this.settings.autoAttack=this.settings.holdSkillInfo=false
+        Object.assign(this.player,{x:48,y:50})
+        Object.assign(tower,{x:41,y:50,focus:this.player})
+        this.defend(tower)
+        window.advance=n=>{while(n-->0)tick.call(game,1/30)}
+      }
     }
     const ctx=CanvasRenderingContext2D.prototype,{fillText,clearRect}=ctx
     ctx.clearRect=function(...args){
-      if(this.canvas.id==='overlay')window.warned=false
+      if(this.canvas.id==='overlay'){
+        window.warned=false
+        window.labels=[]
+      }
       return clearRect.apply(this,args)
     }
     ctx.fillText=function(text,...args){
       if(text==='In tower range')window.warned=true
+      if(hammer&&this.canvas.id==='overlay')window.labels?.push(String(text))
       return fillText.call(this,text,...args)
     }
-  })
+  },hammer)
   await page.tap('.confirm button')
   await page.waitForFunction(()=>window.game?.time===60)
   const {down,move,up}=await skillGesture(page,page.locator('.spell.s0'),true)
+  if(hammer){
+    const snap=async key=>{
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/tower-hammer-'+key+'-740.png'})
+    }
+    await page.waitForFunction(()=>labels.includes('~0.8s')&&labels.includes('Tower · Next ×1.6 · 1.0s'))
+    await snap('before')
+    await down()
+    await move(45)
+    await up()
+    await page.waitForFunction(()=>game.player.hammerDash&&labels.includes('Leaving tower range')&&labels.includes('~1.0s'))
+    assert.ok(await page.evaluate(()=>game.time===60&&!labels.some(l=>l.startsWith('Tower · Next'))))
+    await snap('release')
+    const hp=await page.evaluate(()=>game.player.hp)
+    await page.evaluate(()=>advance(29))
+    assert.equal(await page.evaluate(()=>game.player.hp),hp)
+    await page.evaluate(()=>advance(1))
+    assert.ok(await page.evaluate(hp=>game.player.hp<hp&&!game.shots.some(s=>s.v===game.player),hp))
+    console.log('Storm and Stress delays the incoming bolt and breaks the next tower lock')
+    return page.close()
+  }
   await down()
   for(const dx of [45,-45,45]){
     await move(dx)
@@ -213,6 +246,7 @@ async function check(browser,width,height,escape){
     for(const [width,height] of [[740,320],[320,568]])await check(browser,width,height,'thunder')
     if(process.env.TOWER_DASH)return
     await betweenTicks(browser)
+    await betweenTicks(browser,true)
     for(const scenario of [[1280,720,'dash'],[390,844,'dash'],[740,320,'dash'],[320,568,'dash'],[1280,720,'flash'],[390,844,'flash'],[844,390,'flash'],
       [320,568,'wait'],[568,320,'walk'],[1024,680,'wait']])await check(browser,...scenario)
   }finally{await browser.close()}

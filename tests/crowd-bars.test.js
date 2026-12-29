@@ -5,9 +5,27 @@ import {castTimer,timerHeight} from '../web/charge-timer.js'
 import {attributeRenderer} from '../web/attribute-hud.js'
 import {placeBars} from '../web/health.js'
 import {unitBar,markSmiteBar,placeUnitBars} from '../web/unit-bars.js'
-import {captionShift,fitCombatBars,leapPortrait} from '../web/crowd-bars.js'
+import {captionShift,fitCombatBars,leapPortrait,bombClockShift} from '../web/crowd-bars.js'
 
 const overlaps=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top
+test('the ground fuse clears Sun Bin and his level dial while an empty or blocked rim stays centered',()=>{
+  for(const [w,width,x,y,box,body,reach] of [
+    [320,69.57,118.26,245.18,{left:91,right:144.59,top:253,bottom:277},
+      {left:110.69,right:127.89,top:260.28,bottom:280.69},83.48],
+    [740,82.22,320.67,148.58,{left:290,right:351.43,top:156,bottom:184},
+      {left:311.72,right:332.05,top:164.97,bottom:189.1},98.67]
+  ]){
+    const hero={x,y,width,body}
+    const dx=bombClockShift(box,[hero],[],[],w,reach)
+    assert.ok(Number.isInteger(dx)&&dx>0&&dx<=reach)
+    assert.ok(box.left+dx>x+97*width/186&&box.right+dx<w-8)
+    const block={left:box.right,right:w,top:box.top,bottom:box.bottom}
+    assert.equal(bombClockShift(box,[hero],[block],[],w,reach),0)
+    assert.equal(bombClockShift(box,[hero],[],[block],w,reach),0)
+    assert.equal(bombClockShift(box,[],[],[],w,reach),0)
+  }
+})
+
 test('a streaming leap keeps its face beside Silence and below its own HP strip',()=>{
   const foe={left:132,right:230,top:135,bottom:161}
   const player={left:104,right:203,top:175,bottom:226}
@@ -307,6 +325,25 @@ test('scan captions stay in a clear lane until the hero moves away',()=>{
   body.bottom=223
   assert.equal(shift(),0)
   assert.equal(captionShift(slot,[],[],[slot],safe),0)
+})
+
+test('a short landscape upgrade leaves the lane prompt clear of the panel and combat controls',()=>{
+  const safe={left:0,right:740}
+  const preview={left:101,right:329,top:40,bottom:202}
+  const slot={home:267,width:205,top:191,bottom:205,offset:0,preview}
+  const button={left:550,right:603,top:184,bottom:220}
+  const shift=()=>captionShift(slot,[],[],[slot,button],safe)
+  assert.equal(shift(),68)
+  slot.offset=68
+  assert.equal(shift(),68)
+  button.left=529
+  assert.equal(shift(),0)
+  // A shorter comparison or a released hold restores the usual alignment.
+  button.left=550
+  preview.bottom=172
+  assert.equal(shift(),0)
+  delete slot.preview
+  assert.equal(shift(),0)
 })
 
 test('flight captions clear bars and controls and stop at the safe inset',()=>{
@@ -1051,7 +1088,7 @@ test('the lock and bomb digit fit between a live channel, shop and Smite name wi
     if(casting)ally.casting=castTimer(ally.u,60)
     else Object.assign(ally,{y:177.23,body:{left:81.87,right:98.61,top:189.99,bottom:208.93}})
     Object.assign(enemy,{x:118.26,y:180.01,width:69.565,body:{left:109.67,right:129.95,top:200.16,bottom:218.22}})
-    enemy.u.bomb={until:62}
+    if(loaded||!casting)enemy.u.bomb={until:62}
     if(loaded)enemy.timer={bomb:true,height:33,size:20.17}
     if(locked)Object.assign(enemy,{selection:'Battle_bgHp_Select2',barLock:true})
     Object.assign(camp,{x:160,labelX:160,y:170.97,width:69.565,left:54.18,right:54.18,above:26,below:14})
@@ -1086,7 +1123,7 @@ test('the bomb counter stays above the lock beside the top roster and a channeli
     }
     Object.assign(enemy,{x:320.67,y:71.55,body:{left:310.52,right:334.49,top:93.92,bottom:115.26},
       timer:loaded?{bomb:true,height:39,size:23.84}:null})
-    enemy.u.bomb={until:62}
+    if(loaded||casting!==true)enemy.u.bomb={until:62}
     if(casting==='rising')Object.assign(ally,{y:71.55,body:{left:261.87,right:281.7,top:60.3,bottom:83.01}})
     if(!casting)Object.assign(ally,{y:68.27,body:{left:277.66,right:297.44,top:81.91,bottom:104.28}})
     if(locked)Object.assign(enemy,{selection:'Battle_bgHp_Select2',barLock:true})
@@ -1785,6 +1822,36 @@ test('a silenced player leaves the enemy bar beside the lower rim of a portrait'
       assert.ok(enemy.bounds.left>=self.bounds.right&&enemy.bounds.right<portrait.left)
       assert.ok(enemy.x-193.39<=48)
     }else assert.ok(!enemy.compact?.beside,mode)
+  }
+})
+
+test('a hammer slide beside Silence keeps the dial clear as the portrait drops below the row',()=>{
+  for(const mode of ['below','above','off','blocked','stack']){
+    const {self,enemy,draw}=fight(844)
+    Object.assign(self,{x:422,y:132})
+    self.u.silence=61
+    Object.assign(enemy.u,{hero:{id:117},hammerDash:{},shield:120})
+    const x=mode==='stack'?431:467
+    const hud=mode==='off'?[]:[{left:679,right:718,top:mode==='above'?154:157,bottom:193,enemyPortrait:true}]
+    if(mode==='blocked')hud.push({left:473,right:585,top:76,bottom:197})
+    function paint(selection,barLock){
+      Object.assign(enemy,{x,y:134,selection,barLock})
+      draw({bars:[self,enemy],units:[],hud})
+      if(mode==='blocked'||mode==='stack'){
+        assert.equal(enemy.compact,null)
+        return
+      }
+      assert.ok(enemy.compact?.beside)
+      assert.ok(enemy.bounds.left>=self.bounds.right)
+      assert.ok(enemy.bounds.top<=enemy.compact.y-26)
+      assert.ok(enemy.x-x<=enemy.width/2)
+      assert.ok(hud.every(b=>!overlaps(enemy.bounds,b)))
+      return {...enemy.compact,x:enemy.x}
+    }
+    const initial=paint()
+    assert.deepEqual(paint('Battle_bgHp_Select2',true),initial)
+    assert.deepEqual(paint('Battle_bgHp_Select2',false),initial)
+    assert.deepEqual(paint(),initial)
   }
 })
 

@@ -20,7 +20,7 @@ const carrier=(e,team)=>e.hp&&e.bomb?.owner&&friendly(e.bomb.owner,team)
 // Burst Ram and Cloudchaser have a fixed route. A rider approaching
 // the first vault contact still depends on the opposing side's vision.
 const fixedSweep=e=>e.sweepDash&&!e.sweepDash.intercept
-export const projectileMover=e=>!!(strikeDash(e)||e.nimbus||e.leap||e.excalibur||e.hammerDash||e.dianMotion||fixedSweep(e))
+export const projectileMover=e=>!!(strikeDash(e)||e.nimbus||e.leap||e.excalibur||e.dianMotion||fixedSweep(e))
 
 export function pendingTime(g,team){
   if(g.replay)return false
@@ -77,7 +77,7 @@ export function projectileMotion(g,frame,bodies){
     }
     if(e.hammerDash&&!(e.stun>impactTime(g.time,0)))hammers.push(b)
     if(e.dianMotion)charges.push({b,d:e.dianMotion,safe:e.dianMotion.safe})
-    if(strikeDash(e))dashes.push([e,b])
+    if(!e.hammerDash&&strikeDash(e))dashes.push([e,b])
     else if(fixedSweep(e)){
       const d=e.sweepDash
       if(e.life===d.life&&e.action===d.action&&!(e.stun>impactTime(g.time,0)))dashes.push([e,b,d])
@@ -177,7 +177,6 @@ export function timeFlight(g,plan,frame,bodies,hit,schedule){
   function land(a,b,power,kind,phase,center,bomb){
     if(!b.hero)return hit(a,b,power,kind,{phase,center,bomb})
     if(!heroSpellHit(g,b,{u:a,at:frame.time,power,magic:true,spell:true}))return false
-    if(b.nimbus)endRecall(b)
     if(!b.hp)explode(b,kind)
     return true
   }
@@ -203,6 +202,11 @@ export function timeFlight(g,plan,frame,bodies,hit,schedule){
     const hit={u:a,at:frame.time,power,magic:!!spell,spell:true}
     if(spell)hit.shot={reduction:spell.reduction}
     if(heroSpellHit(g,b,hit)&&!b.hp)explode(b,kind)
+  }
+  function carrierBasic(source,b,power,{magic,secondary,tempest}){
+    if(!bombs.has(b)&&!shots.length||!magic&&b.immune>frame.time)return
+    if(!heroSpellHit(g,b,{u:source.u,source,at:frame.time,power,magic,secondary,tempest}))return
+    if(!b.hp)explode(b,'homing')
   }
   function fuses(){
     for(const [b,bomb] of bombs)if(frame.time+1e-8>=bomb.until)explode(b,'fuse')
@@ -239,5 +243,5 @@ export function timeFlight(g,plan,frame,bodies,hit,schedule){
     for(const bomb of bombs.values())if(bomb.until<=end)return true
     return false
   }
-  return {lift,move,explode,fuses,advance,pending,carrierHit}
+  return {lift,move,explode,fuses,advance,pending,carrierHit,carrierBasic}
 }

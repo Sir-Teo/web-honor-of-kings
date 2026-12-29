@@ -84,7 +84,7 @@ async function run(){
       assert.equal(await p.evaluate(()=>count('lizi_baohu01')),1)
       await capture('both')
       // Check the two actual labels, excluding padding for tower shields.
-      assert.deepEqual(await p.evaluate(()=>labels.map(l=>l.text)),['Disabled · 1s','Fortified · 4s'])
+      assert.deepEqual(await p.evaluate(()=>labels.map(l=>l.text)),['Disabled · 0.8s','Fortified · 4s'])
       assert.ok(await p.evaluate(()=>towerBar&&labels.every(l=>
         l.left>=towerBar.left&&l.right<=towerBar.right&&l.top>=towerBar.top&&l.bottom<=towerBar.bottom)))
       await step(2.61)

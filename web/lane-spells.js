@@ -234,7 +234,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   const strafeHit=(_,a,b,roll,power)=>hit(a,b,power,'strafe',{basic:true,magic:false})
   const trackShots=arthur||cudgel||echo||tremor||magma||dian||halberd||hammer||mech||warrior||stars||splashes.length||blessing||thunder||darts.length||strafes.length||bolts.length||frame.dajiShots.length||
     marked.length||daggers.length||gao||pulses||blasts||notes.length||orbs.length||plan?.shots.length||plan?.carriers.length
-  const schedule=trackShots&&(g.shots.length||g.queue.length)?shotSchedule(g,team,bodies):null
+  const schedule=trackShots&&(g.shots.length||g.queue.length)?shotSchedule(g,team,bodies,null,null,plan):null
   const clock=plan&&timeFlight(g,plan,frame,bodies,hit,schedule)
   // Sling scans before all Tempest steps. Keep the previous pose until
   // this frame's dagger has crossed, then advance for fuses, Soul Impact and Oak Bolt.

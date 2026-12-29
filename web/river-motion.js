@@ -127,7 +127,7 @@ export function pulseRoute(g,u,groundAt,walkAs){
     // Each dash moves before a claw or slam. The next step is
     // cancelled, so only a held walk can resume from this point.
     stopDash(at,p){
-      const end=u.tempestDash?.end??motion?.end
+      const end=u.tempestDash?.end??u.hammerDash?.end??motion?.end
       if(groundAt||u.halberd||!end||at+1e-8>=end)return
       const before=route
       // Thunderblaze backs out of a wall on its cancelled step.
@@ -137,7 +137,7 @@ export function pulseRoute(g,u,groundAt,walkAs){
         if(t<=g.time){to=u.lightningDash.safe??u.lightningDash.start;break}
         to=before(t)
       }
-      const body={...u,x:to.x,y:to.y,tempestDash:null,lightningDash:null,staffDash:null,chargeDash:null,walkFrom:at}
+      const body={...u,x:to.x,y:to.y,tempestDash:null,hammerDash:null,lightningDash:null,staffDash:null,chargeDash:null,walkFrom:at}
       const walk=moves&&!g.input.attack&&steeringPath(g,body,at,walkAs)
       route=t=>t<=at?before(t):walk?walk(t):to
     },

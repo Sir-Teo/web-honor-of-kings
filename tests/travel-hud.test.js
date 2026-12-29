@@ -33,7 +33,7 @@ test('the last portal tick shows a visible tower impact even through a shield',(
     assert.equal(travelReadout(g).state,left===21?'danger':'active')
     step(left-1)
     const last=travelReadout(g)
-    assert.equal(last.text,left===21?'Portal · 0.1s · Hit in 0.1s':'Portal · Mid tower · 0.1s')
+    assert.equal(last.text,left===21?'Portal · 0.03s · Hit in 0.03s':'Portal · Mid tower · 0.03s')
     assert.ok(Math.abs(last.progress-89/90)<1e-8)
     step(1)
     if(left===21){

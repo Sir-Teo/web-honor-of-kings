@@ -1,5 +1,5 @@
 import {beginPortal,channelDuration,teleportDuration,destination,teleportTarget} from './portal.js'
-import {tenthsLeft} from './match-clock.js'
+import {impactCountdown} from './match-clock.js'
 import {portalForecast,drawArrival,arrivalRisk} from './portal-preview.js'
 import {laneNames} from './shadow.js'
 import {labelText} from './hud-text.js'
@@ -11,9 +11,9 @@ export const portalMarkup=`<section id="portalMap" role="group" aria-label="Tele
     <div class="travelTarget">
       <div><span class="travelLane"></span><small class="travelState"></small><small class="travelIndex"></small></div>
       <strong aria-live="polite"></strong>
-      <div class="travelBar"><i></i></div>
-      <small class="travelHp"></small>
-      <span class="travelRisk"></span>
+      <div class="travelBar" aria-hidden="true"><i></i><em></em></div>
+      <small class="travelHp" id="travelHealth"></small>
+      <span class="travelRisk" id="travelRisk"></span>
     </div>
     <b></b>
     <small class="travelKeys" aria-live="polite"></small>
@@ -22,7 +22,7 @@ export const portalMarkup=`<section id="portalMap" role="group" aria-label="Tele
       <button class="travelCancel">Cancel</button>
       <button aria-label="Previous destination" data-dir="-1">‹</button>
       <button aria-label="Next destination" data-dir="1">›</button>
-      <button class="travelGo" aria-keyshortcuts="Enter">Go</button>
+      <button class="travelGo" aria-keyshortcuts="Enter" aria-describedby="travelHealth travelRisk">Go</button>
     </div>
   </div>
 </section>`
@@ -62,13 +62,26 @@ export function firstDestination(g,spell){
   return front(rows[g.player.lane])??front(rows.find(list=>list.length)??[])
 }
 
-export function cycleDestination(g,spell,selected,key){
+export function cycleDestination(g,spell,selected,key,previous){
   if(!selected)return firstDestination(g,spell)
   const rows=portalRows(g,spell),i=row(selected)
   if(key==='arrowleft'||key==='arrowright'){
     const group=rows.flat(),index=group.indexOf(selected)
-    if(index<0&&group.length)return front(group)
-    if(index>=0)return group[(index+(key==='arrowright'?1:-1)+group.length)%group.length]
+    const direction=key==='arrowright'?1:-1
+    if(index>=0)return group[(index+direction+group.length)%group.length]
+    // A defeated minion can disappear from g.units between paints.
+    // A fresh arrow press stays with its wave in the chosen direction.
+    const list=rows[i],prior=previous?.indexOf(selected)??-1
+    if(prior>=0)for(let n=1;n<previous.length;n++){
+      const v=previous[(prior+direction*n+previous.length)%previous.length]
+      if(v.kind===selected.kind&&list.includes(v))return v
+    }
+    if(list.length)return list.find(v=>v.kind===selected.kind)??front(list)
+    if(group.length)for(let n=1;n<rows.length;n++){
+      const next=rows[(i+direction*n+rows.length)%rows.length]
+      if(next.length)return front(next)
+    }
+    return
   }
   for(let n=1;n<=rows.length;n++){
     const list=rows[(i+(key==='arrowup'?-n:n)+rows.length)%rows.length]
@@ -97,7 +110,7 @@ export function portalPicker(g,picker,mini,canStart,onStart,channelHint,bindComm
   const $=s=>picker.querySelector(s),map=$('canvas'),pen=map.getContext('2d')
   const heading=$('.travelHead strong'),detail=$('.travelHead small'),icon=$('img')
   const title=$('.travelTarget strong'),line=$('.travelLane'),index=$('.travelIndex')
-  const hp=$('.travelHp'),bar=$('.travelBar i'),state=$('.travelState'),risk=$('.travelRisk')
+  const hp=$('.travelHp'),bar=$('.travelBar i'),damage=$('.travelBar em'),state=$('.travelState'),risk=$('.travelRisk')
   const card=$('.travelTarget'),confirm=$('.travelGo')
   const keyGuide=$('.travelKeys'),touchGuide=$('.travelTouch')
   const hint=$('b'),flower=new Image()
@@ -151,12 +164,12 @@ export function portalPicker(g,picker,mini,canStart,onStart,channelHint,bindComm
     if(picker.hidden||!['arrowup','arrowdown','arrowleft','arrowright','enter'].includes(k))return false
     if(!drag){
       if(k==='enter'){if(!e.repeat)go(e,read())}
-      else choose(cycleDestination(g,spell,selected,k))
+      else choose(cycleDestination(g,spell,selected,k,choice.row))
     }
     return true
   }
   for(const button of picker.querySelectorAll('[data-dir]'))button.onclick=()=>{
-    if(!drag)choose(cycleDestination(g,spell,selected,+button.dataset.dir<0?'arrowleft':'arrowright'))
+    if(!drag)choose(cycleDestination(g,spell,selected,+button.dataset.dir<0?'arrowleft':'arrowright',choice.row))
   }
   bindCommand(confirm,go,read)
   function at(e){
@@ -228,23 +241,40 @@ export function portalPicker(g,picker,mini,canStart,onStart,channelHint,bindComm
     hint.toggleAttribute('data-loss',!!loss)
     hint.toggleAttribute('data-estimate',!!estimate)
     hint.toggleAttribute('data-fog',!!estimate&&plan.fog)
-    labelText(hint,loss?'Lethal hit in '+tenthsLeft(plan.lostAt,g.time)+'s':instruction||(estimate?text:
+    labelText(hint,loss?'Lethal hit in '+impactCountdown(plan.lostAt,g.time):instruction||(estimate?text:
       spell?'Choose an allied tower, ruin, crystal or minion':'Select an allied tower or minion'))
     if(!available){
-      labelText(line,'Destination')
+      labelText(line,selected?lane(selected):'Destination')
       labelText(title,selected?'Target lost':'No target selected')
       labelText(risk,'Select another target')
       for(const el of [state,index,hp])labelText(el,'')
-      bar.style.width='0%'
+      bar.style.width=damage.style.width='0%'
+      hp.removeAttribute('title')
+      hp.removeAttribute('aria-label')
+      hp.removeAttribute('data-damage')
       card.removeAttribute('data-danger')
       return
     }
     const v=selected,group=rows.flat(),info=destinationInfo(g,v,plan)
+    choice.row=rows[row(v)]
     labelText(line,info.lane)
     labelText(index,(group.indexOf(v)+1)+' / '+group.length)
     labelText(title,info.name)
-    labelText(hp,Math.ceil(v.hp)+' / '+Math.ceil(v.max)+' HP')
-    bar.style.width=100*v.hp/v.max+'%'
+    // Use the same visible hits as the landing prediction. A stale
+    // estimate during a movement lock or portal closure is misleading.
+    const current=Math.ceil(v.hp),max=Math.ceil(v.max)
+    const showLoss=moving&&!instruction&&!plan.closes&&Math.ceil(plan.hp)<current
+    const remaining=showLoss?plan.hp:v.hp
+    const health=current+' / '+max+' HP'
+    const description=showLoss?health+' now, '+Math.ceil(remaining)+' HP expected at arrival':health
+    labelText(hp,showLoss?current+' → '+Math.ceil(remaining)+' HP':health)
+    hp.toggleAttribute('data-damage',showLoss)
+    if(hp.title!==description){
+      hp.title=description
+      hp.setAttribute('aria-label',description)
+    }
+    bar.style.width=100*remaining/v.max+'%'
+    damage.style.width=100*(v.hp-remaining)/v.max+'%'
     labelText(state,info.state)
     labelText(risk,info.risk)
     card.toggleAttribute('data-danger',info.danger)

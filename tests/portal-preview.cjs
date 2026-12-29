@@ -80,6 +80,26 @@ async function check(browser,width,height,spell){
   }
   await p.waitForFunction(()=>window.pin)
   await capture('march')
+  if(width===390&&!spell){
+    // A fresh arrow should select the next Mid minion, never send a
+    // held confirmation to a different lane after its target falls.
+    const go=await gesture(p,p.locator('.travelGo'),touch)
+    await go.down()
+    await p.evaluate(()=>{window.oldHp=troop.hp;troop.hp=0})
+    await expect('Mid Lane','Target lost')
+    assert.ok(await p.isDisabled('.travelGo'))
+    await go.up()
+    await capture('lost')
+    await press('.travelNav [data-dir="1"]')
+    await p.waitForSelector('.travelGo:enabled')
+    assert.equal(await p.innerText('.travelLane'),'Mid Lane')
+    assert.match(await p.innerText('.travelTarget strong'),/minion/i)
+    assert.ok(await p.evaluate(()=>!game.portal.channel))
+    // Restore the original wave for the flight and landing checks.
+    await p.evaluate(()=>{troop.hp=oldHp})
+    await press('.travelNav [data-dir="-1"]')
+    await expect('Mid Lane','Melee minion')
+  }
   if(spell)assert.doesNotMatch(await p.innerText('.travelRisk'),/Tower range/)
   // The shared portal cannot guard a minion against a committed shot.
   // The spell can, even before the player confirms the selection.
@@ -99,6 +119,44 @@ async function check(browser,width,height,spell){
     }
     step(1)
   },lane)
+  // Two ticks to contact. A visible released basic can break a shared
+  // portal, while a Teleport cast now would still guard this minion.
+  await p.evaluate(()=>{
+    window.pin=null
+    const u=game.heroes.find(h=>h.team&&h.hero.range>4)
+    window.arrow={u,v:troop,x:troop.x+2.5,y:troop.y,life:troop.life,damage:troop.hp*.8,
+      speed:18,hitRadius:1,handX:0,handY:0,travel:0}
+    game.shots.push(arrow)
+    step(1)
+  })
+  if(!spell){
+    await p.waitForSelector('.travelHp[data-damage]')
+    assert.ok(await p.evaluate(()=>{
+      const hp=document.querySelector('.travelHp')
+      const bar=document.querySelector('.travelBar'),rect=el=>el.getBoundingClientRect()
+      const cyan=rect(bar.querySelector('i')),loss=rect(bar.querySelector('em'))
+      return hp.textContent.includes(' → ')&&hp.title.includes('expected at arrival')&&
+        Number.parseInt(hp.textContent)===Math.ceil(troop.hp)&&
+        cyan.width>0&&loss.width>0&&Math.abs(cyan.right-loss.left)<1&&
+        Math.abs(cyan.width+loss.width-rect(bar).width*troop.hp/troop.max)<1&&
+        rect(hp).right<=rect(document.querySelector('.travelTarget')).right
+    }),'Projected loss is adjacent to the surviving HP and inside the target card')
+    await capture('health')
+    await p.evaluate(()=>{game.settings.shotWarnings=false})
+    await p.waitForFunction(()=>!document.querySelector('.travelHp[data-damage]')&&
+      document.querySelector('.travelBar em').getBoundingClientRect().width===0)
+    await p.evaluate(()=>{arrow.damage=9999;game.settings.shotWarnings=true;window.pin=null})
+    await p.waitForFunction(()=>document.querySelector('#portalMap b')?.textContent==='Lethal hit in 0.07s')
+    assert.match(await p.innerText('.travelHp'),/→ 0 HP$/)
+    assert.equal(await p.innerText('.travelRisk'),'Minion may fall before arrival')
+    assert.ok(await p.evaluate(()=>!window.pin))
+    await capture('arrow')
+  }else{
+    await p.waitForFunction(()=>window.pin)
+    assert.equal(await p.locator('.travelHp[data-damage]').count(),0)
+    assert.equal(await p.locator('#portalMap b[data-loss]').count(),0)
+  }
+  await p.evaluate(()=>game.shots.splice(game.shots.indexOf(arrow),1))
   await fire(true)
   if(!spell){
     await p.waitForSelector('#portalMap b[data-loss]')
@@ -117,7 +175,7 @@ async function check(browser,width,height,spell){
   // risk estimate change under a stationary finger.
   const confirm=await gesture(p,p.locator('.travelGo'),touch)
   await confirm.down()
-  await p.evaluate(()=>{window.pin=null;bolt.u.hp=0;step(49)})
+  await p.evaluate(()=>{window.pin=null;bolt.u.hp=0;step(48)})
   await p.waitForFunction(()=>window.pin&&document.querySelector('.travelRisk').textContent.includes('Tower range'))
   await capture('tower')
   assert.ok(await p.evaluate(()=>game.defenses.every(d=>!d.team||Math.hypot(d.x-troop.x,d.y-troop.y)>d.range)))

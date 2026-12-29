@@ -1,5 +1,4 @@
 import {halberdPoint,takeoffTick} from './lu-bu.js'
-import {supportDash} from './support-motion.js'
 import {nimbusLanding} from './wukong.js'
 import {projectSpellSequence,utilityThreats} from './team-aid.js'
 import {steeringPath} from './ground-steering.js'
@@ -59,6 +58,12 @@ function crossingTick(g,d,ready,path){
 // to dismiss a bolt the tower has already committed.
 export function leavingDefenseRange(g,d,at=nextDefenseFire(d,g.time),path=acquisitionPath(g,defenseFightAt(g))){
   if(!path||!Number.isFinite(at))return false
+  // A held reversal can bring Wuyan back before the cooldown expires.
+  // Crossing the boundary for even one tick resets the tower chain.
+  if(g.player.hammerDash&&at<=g.time+1+1e-8){
+    for(let i=1;i<Math.round((at-g.time)*tickRate);i++)
+      if(dist(d,path(advanceTime(g.time,i/tickRate)))>d.range)return true
+  }
   return (!!g.player.nimbus||at<=g.time+2)&&dist(d,path(at))>d.range
 }
 
@@ -94,7 +99,6 @@ function allyRoutes(g){
     let path
     if(h.halberd)path=at=>halberdPoint(h,at)
     else if(h.nimbus)path=towerRide(g,h)
-    else if(h.hammerDash)path=supportDash(g,h,h.team)
     else path=homingMotion(g,h,undefined,true)
     const exit=coverEnd(g,h)
     if(path||exit)(routes??=new Map()).set(h,{path,exit})
@@ -110,14 +114,15 @@ function nextThreat(g,d,path,outside){
   if(u.halberd&&due>=takeoffTick(u,t))return
   const focus=d.focus
   if(focus===u){
-    if(!targetable(u,due)||leavingDefenseRange(g,d,due,path))return
-    return {d,at:due,locked:true}
+    if(!targetable(u,due))return
+    if(!leavingDefenseRange(g,d,due,path))return {d,at:due,locked:true}
+    if(!u.hammerDash)return
   }
   // Only warn for imminent acquisition. Do not predict a future
   // attack that could provoke the tower into changing its target.
   if(due>t+1+1e-8||!path&&!targetable(u,due))return
   const routes=allyRoutes(g)
-  const switching=focus?.hero&&targetable(focus,t)&&dist(d,focus)<=d.range
+  const switching=focus!==u&&focus?.hero&&targetable(focus,t)&&dist(d,focus)<=d.range
   if(switching&&!routes?.has(focus))return
   // Match.defend can lock while the previous animation still blocks
   // attack(). A later wave cannot take that lock away from the hero.
@@ -128,7 +133,7 @@ function nextThreat(g,d,path,outside){
   const march=coverMarch(g,d,g.player.team,ticks)
   const positions=march?.copies??(path||routes?new Map():undefined)
   let lost,lostMinion=false,held=focus
-  for(let i=march||routes?1:acquire;i<=ticks;i++){
+  for(let i=march||routes||focus===u?1:acquire;i<=ticks;i++){
     const at=advanceTime(t,i/tickRate)
     march?.step(i,at)
     if(path)positions.set(u,path(at))
@@ -154,6 +159,7 @@ function nextThreat(g,d,path,outside){
     }
     if(i<ready){held=next;continue}
     if(next===u){
+      if(focus===u)return {d,at,locked:true,reset:true}
       const leaving=march&&defenseTarget(d,g.units,t)?.kind==='minion'
       let route
       if(path&&(outside||u.nimbus||u.halberd)){
