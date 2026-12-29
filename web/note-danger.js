@@ -18,6 +18,7 @@ function chase(g,from,walk,wait,speed,end){
     const budget=speed*(Math.min(at,end)-before)
     if(budget<=0)return
     const target=walk(at)
+    if(!target)return
     const dx=target.x-x,dy=target.y-y,d=Math.hypot(dx,dy)
     if(d<=budget+1e-8)return at
     if(at>=end)return
@@ -71,7 +72,9 @@ export function noteChoice(g,u,p,stop,wait){
 export function bounceRisk(g,f,v,travel,limit,pad,walk){
   const {from,at,wait,radius,n,tieLost}=f.choice
   if(walk){
-    const route=walk(at),gap=dist(route,from)
+    const route=walk(at)
+    if(!route)return
+    const gap=dist(route,from)
     const range=f.choice.range??radius
     if(gap>range+1e-8||tieLost&&gap>=range-1e-8)return
     const arrival=chase(g,f.choice.origin??from,walk,wait,f.choice.speed??bounceSpeed,f.choice.until??Infinity)

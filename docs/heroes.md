@@ -444,6 +444,8 @@ Vortex Brand releases at 100 ms and travels seven units at 20 units per second. 
 
 Blade Tempest moves 2.5 units from 100 to 264 ms and 1.5 more from 400 to 600 ms on open ground. Each slash checks its own moving box, starting at 200 and 500 ms. Armor changes the size of both boxes. The browser estimates linear travel within each step and checks each enemy once per slash on entry. Hero Selection and combat align the sword tip to frames 5 and 13 in base form or frames 4 and 18 in armor. The throw uses frames 5 and 3 of the respective left hand tracks. These pose matches are estimates.
 
+Hold **Vortex Brand** to see where the blade will hit a leaping enemy. **Takeoff dodge** means the throw misses or the blade loses a locked bounce. If the first hit connected, the blade can still return for healing and a cooldown refund. **Landing** marks the enemy’s destination and includes the defense bonus from Lu Bu’s arena in the damage estimate. **Lu Bu interrupts throw** warns that his launch will cancel a queued cast.
+
 Hold **Blade Tempest** to check both cuts against a visible leap. **Takeoff dodge** means the enemy is airborne as the sword passes. **Landing** marks a hit at the destination. **Dash stops** shows how far Kaizer gets before a knockup. A cut that already connected still counts, and a lone enemy can take the isolation bonus on either cut.
 
 Hold **Attack** to check **Isolated · ×1.5**. The bonus applies to the sword damage when the selected enemy is alone in the swing at contact. A hero in midair can leave the target isolated. **Hit on landing** marks an enemy who will be back inside the swing in time. If a knockup reaches Kaizer first or on the contact tick, **Attack interrupted** replaces the damage cue.

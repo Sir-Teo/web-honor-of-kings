@@ -4505,15 +4505,17 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const returning=brandReturn(game)
     if(returning)groundLabel(player,returning,'#97ffea',1.7*s)
     const chain=brand?.path??notes?.path
+    let chainTaken
     if(chain?.length){
       const first=chain[0].target
-      ring(...screen(first),s*(first.hero?1.65:1.18),'#ffda72',3)
+      ring(...screen(chain[0].position??first),s*(first.hero?1.65:1.18),'#ffda72',3)
       const taken=occupied.concat(barControls)
       for(const target of new Set([player,...chain.map(hit=>hit.target)])){
         const [x,y]=hudPoint(target)
         taken.push({left:x-s*.65,right:x+s*.65,top:y-s*1.8,bottom:y+s*.35})
       }
       drawBounceGuide(chain,ctx,hud,screen,hudPoint,ring,s,w,h,taken)
+      chainTaken=taken
     }
     // Reserve the destination warning before fitting damage estimates.
     // A queued leap can land directly beneath an enemy health bar.
@@ -4538,9 +4540,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const ice=iceAim&&[...iceAim.contacts,...iceAim.wave.values(),
       ...iceAim.dodges.map(target=>({target,label:'Takeoff dodge',color:'#b5d9ec'}))]
     if(pierce)for(const {target,p,inside} of pierce.trails)markStride(target,p,inside)
-    const dodges=shotGuide?.dodge?[shotGuide.dodge]:judgment?.dodges??clock?.dodges??blastAim?.dodges??sweepAim?.dodges??tempest?.dodges
+    const dodges=brand?.dodge?[brand.dodge]:shotGuide?.dodge?[shotGuide.dodge]:judgment?.dodges??clock?.dodges??blastAim?.dodges??sweepAim?.dodges??tempest?.dodges
     if(fanLabels?.length||pierce||ice?.length||clock?.center||blastAim?.contacts.size||dodges?.length||blastAim?.shieldLabel||sweepAim?.contacts.size||tempest||whirl||magma?.contacts.length||tremor?.contacts.length||advance?.target){
-      const taken=occupied.concat(barControls),labels=fanLabels??[]
+      const taken=chainTaken??occupied.concat(barControls),labels=fanLabels??[]
       const reserve=(x,y)=>taken.push({left:x-s*.6,right:x+s*.6,top:y-1.8*s,bottom:y+s*.3})
       reserve(...hudPoint(player))
       hud.save()

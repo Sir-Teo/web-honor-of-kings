@@ -10,7 +10,7 @@ import {drillRange} from '../web/practice-cast.js'
 
 const hero=id=>heroes.find(h=>h.id===id)
 const east={x:1,y:0},south={x:0,y:1}
-function scene(distance=8,side=0,armored=false,id=167){
+function scene(distance=8,side=0,armored=false,id=167,jump){
   const g=new Match(hero(id),{autoAttack:false,arcana:{}},null,heroes,null,'Standard',null,hero(193))
   const [h,u]=g.heroes
   g.wave=Infinity
@@ -18,6 +18,10 @@ function scene(distance=8,side=0,armored=false,id=167){
   g.defenses=[]
   Object.assign(h,{x:50,y:50,hp:5000,max:5000,ranks:[1,1,1],common:'flash',nextShop:100})
   Object.assign(u,{x:50-distance,y:50-side,ranks:[1,1,1],armorUntil:armored?10:0,revealed:20,nextShop:100})
+  if(jump!=null){
+    assert.ok(g.cast(h,2,{x:-1,y:0,distance:2}))
+    step(jump)
+  }
   assert.ok(g.cast(u,0,east))
   const p=u.blade
   function step(n=1){while(n-->0)g.tick(1/30)}
@@ -286,5 +290,41 @@ test('steering into Brand range predicts the selection before any shield prompt 
   step(Math.round((away.at-g.time)*30)-1)
   assert.equal(h.taken,0)
   step()
+  assert.ok(h.taken>0)
+})
+
+test('a committed leap clears a Brand warning on takeoff and restores it at the landing point',()=>{
+  for(const jump of [0,6,7,8,10,18,32,35,36,38,41])for(const relay of [false,true]){
+    const {g,h,u,p,step,add,warning}=scene(6,0,false,123,jump)
+    if(relay)add(47)
+    step(3)
+    let first
+    while(u.blade&&p.target!==u&&g.time<3){
+      const risk=warning()?.hits[0]
+      if(first==null)first=risk?.at??false
+      assert.equal(risk?.at??false,first,JSON.stringify({jump,relay,t:g.time}))
+      const hit=incomingHits(g,h)?.find(hit=>hit.source===p)
+      assert.equal(hit?.at,risk?.choice?undefined:risk?.at)
+      step()
+      if(h.taken)break
+    }
+    assert.equal(h.taken?g.time:false,first,JSON.stringify({jump,relay,actual:h.taken}))
+  }
+})
+
+test('a nearer airborne competitor cannot steal a bounce from the next visible unit',()=>{
+  const {g,h,p,step,warning}=relay()
+  const ally=g.makeHero(hero(123),h.team,1)
+  Object.assign(ally,{x:47,y:51,hp:6000,max:6000,ranks:[1,1,1]})
+  g.heroes.push(ally)
+  g.units.push(ally)
+  assert.ok(g.cast(ally,2,{...east,distance:2}))
+  assert.ok(!warning())
+  ally.halberd.start-=13/30
+  const risk=warning().hits[0]
+  assert.equal(risk.choice.radius,4)
+  step(6)
+  assert.equal(p.target,h)
+  while(g.time<risk.at)step()
   assert.ok(h.taken>0)
 })

@@ -27,13 +27,13 @@ const notePath={...noteBox,speed:noteSpeed}
 // Sling stops on heroes even through immunity. Sun Bin’s shots, Brand and Earworm stop on any
 // vulnerable enemy unit except buildings, including soldiers and monsters.
 // Keep the observer out so the same stop works for every walking route.
-function intercept(g,u,p,front,ticks,speed,unitStop,width,brand,clock){
+function intercept(g,u,p,front,ticks,speed,unitStop,width,brand,trackJumps){
   let stop,earlier=true
   for(const e of unitStop?g.units:g.heroes){
     if(e===u){earlier=false;continue}
     if(e.team===p.u.team||!e.hp||p.seen?.has(e))continue
     let along
-    const jumping=clock&&e.halberd
+    const jumping=trackJumps&&e.halberd
     if(unitStop&&(e.kind==='tower'||e.kind==='base'||(brand||e.buff)&&e.returning))continue
     if(jumping){
       if(g.concealed(e,u.team))continue
@@ -79,12 +79,14 @@ function flight(g,u,p,kind,dt,point){
   if(p.u.team===u.team||p.u.retired||p.drawing||p.flyAt>g.time||p.seen?.has(u)||p.struck?.has(u)||
     !inSight(g,p,u.team,u)||dt!=null&&!reacted(g,u,p,dt))return
   const v=oak||sling||feather?p.v:{x:p.dx,y:p.dy}
+  const trackJumps=brand||lapse||kind==='bomb'
+  const leap=trackJumps&&point===u&&!!u.halberd
   if((note||brand)&&p.target){
     const wait=brand?lockedBrand(g,u,p,point):lockedNote(g,u,p,point,p.target===u)
     if(wait==null)return
     const choice=brand?brandChoice(g,u,p,null,wait):noteChoice(g,u,p,null,wait)
     if(p.target!==u&&!choice)return
-    return {p,v,kind,point,homing:true,choice,ticks:choice?.n??1,
+    return {p,v,kind,point,leap,homing:true,choice,ticks:choice?.n??1,
       lockWait:p.target===u?wait:undefined}
   }
   const origin=feather?featherOrigin(p,v,p.side):p
@@ -99,12 +101,10 @@ function flight(g,u,p,kind,dt,point){
   // Include near misses so a dodge cannot exchange one hit for another.
   const radius=lapse?timeLapse.blast:0
   const margin=8*(duration+step)+(brand?bounceRange:note?bounceRadius:radius) // Include splash beyond a possible interception.
-  const clock=lapse||kind==='bomb'
-  const leap=clock&&point===u&&!!u.halberd
   if(!leap&&!(feather&&point===u&&u.nimbus)&&
     (Math.abs(side)>width+margin||along< -back-margin||along>left+front+margin))return
   const total=Math.max(1,Math.ceil(duration*tickRate-1e-8))
-  const stop=sling||unitStop?intercept(g,u,p,front,total,speed,unitStop,width,brand,clock):undefined
+  const stop=sling||unitStop?intercept(g,u,p,front,total,speed,unitStop,width,brand,trackJumps):undefined
   // If the observer leaves the line, the field opens on the next unit
   // or at the clipped endpoint. The center includes the spawn offset.
   const center=lapse?stop?.point??{x:p.origin.x+p.dx*p.reach,y:p.origin.y+p.dy*p.reach}:null
@@ -222,11 +222,14 @@ export function arrowThreats(g,u,walk,hidden,steering){
 // A supplied ground path can be a Flash landing outside the walk margin.
 export function projectileImpact(g,u,p,kind,groundAt){
   const walk=groundAt??defenseMotion(g,u)
-  const point=u.halberd&&(kind==='bomb'||kind==='lapse')?u:walk?walk(impactTime(g.time,0)):u
+  const point=u.halberd&&(kind==='bomb'||kind==='lapse'||kind==='brand')?u:walk?walk(impactTime(g.time,0)):u
   const f=flight(g,u,p,kind,undefined,point)
   if(!f)return
   // A possible bounce is not a committed hit for shield decisions.
-  if(kind==='note'||kind==='brand')return f.homing?lockedArrival(g,f,walk):contact(g,u,f,{walk})
+  if(kind==='note'||kind==='brand'){
+    const route=f.leap?at=>halberdPoint(u,at):walk
+    return f.homing?lockedArrival(g,f,route):contact(g,u,f,{walk:route})
+  }
   return impact(g,u,f,{walk})?.at
 }
 

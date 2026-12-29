@@ -54,6 +54,7 @@ export function drawBounceGuide(path,ctx,hud,screen,hudPoint,ring,s,w,h,taken){
     const [x,y]=hudPoint(point(target))
     if(x<0||x>w||y<0||y>h)continue
     let text=blocked?blocked===true||blocked==='Shroud'?'Block':blocked:steps.join('·')
+    if(positions.has(target)&&target.halberd)text+=' · Landing'
     if(!blocked&&ko)text+=' · KO'
     else if(!blocked&&protection)text+=' · '+protection
     else if(loss!=null)text+=loss?' · −'+Math.round(loss)+' HP':' · Shielded'

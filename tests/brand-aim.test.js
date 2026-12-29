@@ -314,3 +314,83 @@ test('a completed flick moves the launch once and a second flick moves the retur
   while(u.blade&&g.time<2)step()
   assert.equal(timer,'Catch · '+impactCountdown(g.time,at))
 })
+
+test('Vortex Brand keeps the first hit and refund when a locked bounce breaks on takeoff',()=>{
+  for(const tick of [0,8,16,18,36,39,40,44]){
+    const {g,u,a,b,v,step,forecast,cast,hidden}=setup('pair')
+    Object.assign(u,{x:44,y:50})
+    Object.assign(a,{x:47,y:50,hp:6000,max:6000,revealed:10})
+    Object.assign(b,g.makeHero(hero(123),1,1),{x:50,y:51,hp:6000,max:6000,revealed:10,ranks:[1,1,1]})
+    Object.assign(v,east)
+    g.settings.leadAim=false
+    assert.ok(g.cast(b,2,{x:-1,y:0,distance:1}))
+    step(tick)
+    const before=[b.x,b.y,b.invulnerable,b.untargetableUntil,u.stun,g.seed]
+    const plan=forecast()
+    assert.deepEqual(forecast(),plan)
+    assert.deepEqual([b.x,b.y,b.invulnerable,b.untargetableUntil,u.stun,g.seed],before)
+    assert.equal(plan.path[0].target,a)
+    if(tick===0){
+      assert.equal(plan.dodge,b)
+      assert.match(plan.description,/Lu Bu dodges bounce/)
+    }
+    if(tick>=39){
+      assert.deepEqual(plan.path[1].position,b.halberd.to)
+      assert.match(plan.description,/Lu Bu · Landing/)
+    }
+    hidden.add(b)
+    assert.doesNotMatch(forecast().description,/Lu Bu/)
+    hidden.clear()
+    assert.ok(plan.caught&&plan.refund&&cast())
+    const full=u.cd[0]
+    while(u.blade&&g.time<4)step()
+    assert.equal(g.time,plan.caught)
+    close(u.cd[0],full-plan.refund)
+    close(a.taken,plan.path[0].hpLoss)
+    close(b.taken,plan.path[1]?.hpLoss??0)
+  }
+})
+
+test('a launch can stop Kaizer walking without stopping a released Brand or its return',()=>{
+  for(const tick of [10,11,15,38,39,40,43,44]){
+    const {g,u,a,v,step,forecast,cast}=setup()
+    Object.assign(u,{x:44,y:50})
+    Object.assign(a,g.makeHero(hero(123),1,1),{x:49,y:50,hp:6000,max:6000,revealed:10,ranks:[1,1,1]})
+    Object.assign(v,east)
+    assert.ok(g.cast(a,2,{x:-1,y:0,distance:2}))
+    step(tick)
+    g.input.move={x:-1,y:0}
+    const plan=forecast()
+    if(tick===15){
+      assert.equal(plan.dodge,a)
+      assert.ok(!plan.caught&&!plan.refund&&!plan.healing)
+    }
+    assert.ok(cast())
+    while(u.blade&&g.time<4){
+      if(u.blade.target===u)assert.equal(brandReturn(g),'Catch · '+impactCountdown(plan.caught,g.time))
+      step()
+    }
+    close(a.taken,plan.path[0]?.hpLoss??0)
+    assert.equal(u.brand>g.time?g.time:undefined,plan.caught)
+  }
+})
+
+test('a queued Brand survives a launch only after the cast tick or with control immunity',()=>{
+  for(const safe of [false,true])for(const wait of [4,5,6]){
+    const {g,u,a,v,step,forecast,cast}=setup()
+    Object.assign(u,{x:44,y:50})
+    Object.assign(a,g.makeHero(hero(123),1,1),{x:49,y:50,revealed:10,ranks:[1,1,1]})
+    Object.assign(v,east)
+    assert.ok(g.cast(a,2,{x:-1,y:0,distance:2}))
+    step(40)
+    u.silence=(40+wait)/30
+    if(safe)u.indomitable=10
+    const plan=forecast(),interrupted=!safe&&wait>=5
+    assert.equal(plan.description.includes('Lu Bu interrupts throw'),interrupted)
+    assert.ok(cast())
+    step(23)
+    assert.ok(!g.input.bufferedSkill)
+    assert.equal(u.brand>g.time,!interrupted)
+    close(a.taken,plan.path[0]?.hpLoss??0)
+  }
+})

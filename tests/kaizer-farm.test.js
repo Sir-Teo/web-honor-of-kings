@@ -271,3 +271,22 @@ test('Blade Tempest lane damage respects a leaping defender and the cut canceled
     assert.ok(Math.abs(m.hp-predicted)<1e-6,JSON.stringify({tick,safe,predicted,actual:m.hp}))
   }
 })
+
+test('Vortex Brand sees a lane unit behind an airborne blocker and drops a relay on takeoff',()=>{
+  for(const tick of [0,9,12,18,33,38,40,44]){
+    const {g,a,m,other,step,forecast}=scene()
+    m.hp=1500
+    other.hp=0
+    const foe=g.makeHero(hero(123),1,1)
+    Object.assign(foe,{x:a.x+2,y:50,revealed:10,nextShop:100,ranks:[1,1,1]})
+    g.heroes.push(foe)
+    g.units.push(foe)
+    assert.ok(g.cast(foe,2,{x:-1,y:0,distance:1}))
+    step(tick)
+    assert.ok(g.cast(a,0,east))
+    step(3)
+    const predicted=forecast(18).hp
+    step(28)
+    assert.ok(Math.abs(m.hp-predicted)<1e-6,JSON.stringify({tick,predicted,actual:m.hp}))
+  }
+})

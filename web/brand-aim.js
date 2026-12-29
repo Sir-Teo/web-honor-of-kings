@@ -1,3 +1,5 @@
+import {arenaRadius,halberdInterrupt,halberdPoint,halberdLandingPoint} from './lu-bu.js'
+import {controlDuration} from './boots.js'
 import {shape} from './aim.js'
 import {advanceBlade,bladeFrame,brandShot,tempestPoint} from './kaizer.js'
 import {armorDuration,brandBoxes,brandDistance,brandSpeed,brandRelease} from './kaizer-motion.js'
@@ -21,8 +23,9 @@ const ignoreCatch=()=>{}
 
 // The blade advances before Blade Tempest and the walking pass. Keep
 // both movement and cooldown changes on a private copy of the caster.
-function walker(u,cd){
-  return Object.assign(Object.create(u),{x:u.x,y:u.y,cd})
+function walker(g,u,cd,hidden){
+  const jumps=g.heroes.filter(e=>e.halberd&&e.hp&&!e.retired&&e.team!==u.team&&!hidden(e))
+  return Object.assign(Object.create(u),{x:u.x,y:u.y,cd,jumps})
 }
 
 function follow(g,caster,at){
@@ -30,11 +33,21 @@ function follow(g,caster,at){
   if(dash){
     if(!(caster.stun>at)){
       Object.assign(caster,tempestPoint(dash,at))
-      if(at+1e-8<dash.end)return
-      caster.walkFrom=dash.end
-    }
-    caster.tempestDash=null
+      if(at+1e-8>=dash.end){
+        caster.walkFrom=dash.end
+        caster.tempestDash=null
+      }
+    }else caster.tempestDash=null
   }
+  // The arena opens after blade and dash movement, before walking.
+  for(const e of caster.jumps){
+    const launch=halberdInterrupt(g,caster,e,at)
+    if(launch?.at===at&&dist(caster,launch.center)<=arenaRadius+1e-8){
+      caster.stun=Math.max(caster.stun||0,advanceTime(at,controlDuration(caster,at)))
+      caster.launch??=launch
+    }
+  }
+  if(caster.tempestDash)return
   const move=steeringInput(g)
   if(!move||g.input.attack)return
   if(singleStep(g)&&at!==advanceTime(g.time,walkPending(g,g.player)?0:dt))return
@@ -50,7 +63,7 @@ function follow(g,caster,at){
 export function brandReturn(g){
   const {player:u,time:t}=g,b=u.blade
   if(!b||b.target!==u||!u.hp||g.replay||g.botPlayer||g.winner!=null||g.input.preview)return
-  const caster=walker(u,u.cd.slice()),frame={}
+  const caster=walker(g,u,u.cd.slice(),e=>g.concealed(e,u.team)),frame={}
   let caught
   caster.blade={...b,u:caster,target:caster,restore:()=>{caught=frame.time}}
   for(let n=1;caster.blade;n++){
@@ -79,7 +92,7 @@ function runner(target,track,pending){
 function scene(g,u,wait,hidden){
   const t=g.time,start=advanceTime(t,wait*dt)
   const duration=skillCooldown(u,0,start)
-  const caster=walker(u,[start+duration])
+  const caster=walker(g,u,[start+duration],hidden)
   // A queued cast can still walk on its firing tick. A fresh input
   // between ticks has only two walks before the 100 ms release.
   const first=walkPending(g,u)?0:1
@@ -90,11 +103,18 @@ function scene(g,u,wait,hidden){
   const release=advanceTime(start,brandRelease)
   for(let n=Math.max(first,wait);advanceTime(t,n*dt)<release-1e-8;n++)
     follow(g,caster,advanceTime(t,n*dt))
+  // A knockup before the buffered input fires outlasts its reservation.
+  // Once cast, even a knockup during the 100 ms windup leaves it intact.
+  if(caster.launch?.at<=start)return {interrupted:caster.launch.target}
   const base=castOrigin(u,0,t)??u
   const origin=caster.x===base.x&&caster.y===base.y?base:{x:caster.x,y:caster.y}
   const box=brandBoxes[Number(caster.armorUntil>start)]
   const frame=bladeFrame(g,u.team,hidden),moving=[]
   for(const b of frame.units){
+    if(b.halberd){
+      moving.push({b,point:n=>halberdPoint(b.target,advanceTime(t,n*dt))})
+      continue
+    }
     const track=g.settings.leadAim&&projectileStride(g,u,b.target)
     if(track)moving.push({b,point:runner(b.target,track,walkPending(g,b.target))})
   }
@@ -108,8 +128,10 @@ function trace(plan,v,land,restore){
   const {caster,start,t,wait,frame,moving,duration}=plan
   const shot=caster.blade=brandShot(caster,start,v,duration,null,restore??ignoreCatch)
   for(let n=wait+1;caster.blade;n++){
-    frame.time=advanceTime(t,n*dt)
-    for(const {b,point} of moving)Object.assign(b,point(n))
+    frame.sample(advanceTime(t,n*dt))
+    for(const {b,point} of moving)if(!b.halberd)Object.assign(b,point(n))
+    const lock=shot.target
+    if(restore&&lock?.halberd&&!halberdPoint(lock.target,frame.time))plan.lostBounce=lock.target
     advanceBlade(frame,caster,dt,land)
     if(!restore&&shot.target===caster)break
     if(restore&&caster.blade&&frame.time>=shot.release-1e-8)follow(plan.g,caster,frame.time)
@@ -139,7 +161,7 @@ export function tapBrand(g,u,primary,direct,group){
   const delay=skillDelay(g,0)
   if(delay&&(!delay.queue||!delay.ticks))return
   const plan=scene(g,u,delay?.ticks??0,e=>g.concealed(e,u.team))
-  if(!group&&!plan.moving.length)return
+  if(plan.interrupted||!group&&!plan.moving.length)return
   const {frame,origin,moving}=plan
   if(!frame.units.some(b=>b.target===primary))return
   let best,first
@@ -190,7 +212,10 @@ function missedRunner(plan,v,path){
   if(!route)return
   const along=(target.x-plan.origin.x)*v.x+(target.y-plan.origin.y)*v.y
   const frame=throwFrames(plan).steps.find(f=>f.hi>=along-1e-8)
-  if(frame&&(!path.length||frame.at<=path[0].at))return {target,p:route.point(frame.n)}
+  if(frame&&(!path.length||frame.at<=path[0].at)){
+    const p=route.point(frame.n)
+    return {target,p}
+  }
 }
 
 export function brandAim(g,hidden){
@@ -201,11 +226,16 @@ export function brandAim(g,hidden){
   const delay=skillDelay(g,0)
   if(delay&&(!delay.queue||!delay.ticks))return
   const plan=scene(g,u,delay?.ticks??0,e=>hidden.has(e))
+  if(plan.interrupted){
+    const hint=plan.interrupted.hero.name+' interrupts throw'
+    return {path:[],hint,description:hint,healing:0,refund:0}
+  }
   const {caster,origin}=plan,path=[]
   let caught
   function land({time:at},blade,b){
     const target=b.target
     const hit={target,p:{x:b.x,y:b.y},step:path.length+1,at}
+    if(halberdLandingPoint(target,at))hit.position=hit.p
     path.push(hit)
     if(target.immune>at||target.invulnerable>at){hit.blocked='Immune';return false}
     const damage={u,at,power:blade.damage,spell:true,slot:0,attackPoint:caster}
@@ -226,7 +256,8 @@ export function brandAim(g,hidden){
     return true
   }
   const shot=trace(plan,v,land,scene=>{caught=scene.time})
-  const miss=missedRunner(plan,v,path)
+  const runner=missedRunner(plan,v,path)
+  const miss=runner?.p?runner:undefined
   const count=shot.seen.size
   const blocked=path.at(-1)?.blocked
   let hint=blocked?blocked+' · No catch':'No visible hit'
@@ -238,6 +269,11 @@ export function brandAim(g,hidden){
     if(healing)hint+=' · +'+healing+' HP'
   }
   const refund=caught&&!g.practice?.unlimited?.has(u)?shot.refund:0
-  const description=hint+(refund?' · '+refund.toFixed(1)+'s cooldown refund':'')
-  return {path,miss,origin,box:shot.box,caught,healing,refund,hint,description}
+  const dodge=plan.lostBounce??(!miss?runner?.target:undefined)
+  if(dodge&&!count&&!blocked)hint='No catch'
+  let description=hint+(refund?' · '+refund.toFixed(1)+'s cooldown refund':'')
+  if(dodge)description+=' · '+dodge.hero.name+(plan.lostBounce?' dodges bounce':' dodges')
+  for(const hit of path)if(hit.position)
+    description+=' · '+hit.target.hero.name+' · Landing'+(hit.hpLoss?' · −'+Math.round(hit.hpLoss)+' HP':'')
+  return {path,miss,dodge,origin,box:shot.box,caught,healing,refund,hint,description}
 }

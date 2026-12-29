@@ -2,6 +2,7 @@ import {brandNeighbor} from './kaizer.js'
 import {bounceSpeed,bounceRange,brandHits,brandSpeed} from './kaizer-motion.js'
 import {impactTime,tickRate} from './match-clock.js'
 import {targetable,enemyDistance} from './targeting.js'
+import {halberdPoint,takeoffTick} from './lu-bu.js'
 import {dist} from './kits.js'
 
 // The return to Kaizer heals him and can no longer strike anyone.
@@ -10,7 +11,9 @@ export function lockedBrand(g,u,p,point){
   const target=p.target
   if(target===p.u||target.returning||!targetable(target,impactTime(g.time,0),p.life)||
      g.concealed(target,u.team))return
-  return dist(p,target===u?point:target)/bounceSpeed
+  const wait=dist(p,target===u?point:target)/bounceSpeed
+  if(impactTime(g.time,wait)>=takeoffTick(target,g.time))return
+  return wait
 }
 
 // The first box can hit off center. Selection uses the victim's center,
@@ -26,8 +29,15 @@ export function brandChoice(g,u,p,stop,wait){
   }
   const at=impactTime(g.time,stop?stop.n/tickRate:wait)
   if(from.immune>at||from.shroud>at||from.invulnerable>at||u.untargetableUntil>at||u.invulnerable>at)return
-  const frame={time:at,enemies:(source,r,center)=>g.units.filter(e=>enemyDistance(source,e,center,r,at)>=0)}
-  const other=brandNeighbor(frame,p,from,e=>e===u||g.concealed(e,u.team))
-  return {from,origin,at,wait,speed:bounceSpeed,n:Math.round((at-g.time)*tickRate),
-    radius:other?dist(from,other):bounceRange,tieLost:!!other&&g.units.indexOf(other)<g.units.indexOf(u)}
+  // Select around the victim's center at contact. Keep the original
+  // unit for visit history, visibility checks and equal-distance ties.
+  const point=e=>halberdPoint(e,at)
+  const frame={time:at,enemies:(source,r,center)=>g.units.filter(e=>{
+    const position=point(e)
+    return position&&enemyDistance(source,e,center,r,at,position)>=0
+  })}
+  const other=brandNeighbor(frame,p,from,e=>e===u||g.concealed(e,u.team),point)
+  const center=point(from)
+  return {from:center,origin,at,wait,speed:bounceSpeed,n:Math.round((at-g.time)*tickRate),
+    radius:other?dist(center,point(other)):bounceRange,tieLost:!!other&&g.units.indexOf(other)<g.units.indexOf(u)}
 }

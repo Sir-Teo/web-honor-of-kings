@@ -15,7 +15,7 @@ import {criticalMultiplier} from './attack-limits.js'
 import {swingRelease} from './attack-motion.js'
 import {dashLanding,castPoint} from './nav.js'
 import {coversStrike} from './strike-shapes.js'
-import {destination} from './lu-bu.js'
+import {destination,projectHalberd} from './lu-bu.js'
 import {brandRelease,brandRecovery,brandBoxes,brandDistance,brandSpeed,bounceSpeed,bounceRange,brandHits,
   returnSpeed,returnLifetime,tempestSteps,tempestCuts,tempestRecovery,tempestWindow,contactFrame,
   warriorRecovery,transformDelay,armorDuration,blastRadius,burnRadius,burnInterval,
@@ -143,17 +143,29 @@ export function bladeFrame(g,team,hidden){
     if(!target.hp||target.team===team||!unit(target)||target.retired||target.returning||hidden(target))continue
     units.push(Object.assign(Object.create(target),{target,x:target.x,y:target.y}))
   }
-  return {units,enemies(source,r,p){
+  const jumps=units.filter(b=>b.halberd)
+  return {units,sample(at){
+    this.time=at
+    // Tap aim can rewind the same scene to try another heading.
+    for(const b of jumps){
+      const e=b.target
+      b.x=e.x;b.y=e.y
+      b.invulnerable=e.invulnerable
+      b.untargetableUntil=e.untargetableUntil
+      projectHalberd(b,e,at)
+    }
+  },enemies(source,r,p){
     return units.filter(b=>enemyDistance(source,b,p,r,this.time)>=0)
   }}
 }
 
 // Stable ties follow unit order. The forecast can omit the observer
 // and hidden competitors without changing the blade's real visits.
-export function brandNeighbor(g,b,from,skip){
-  return g.enemies(b.u,bounceRange,from)
+export function brandNeighbor(g,b,from,skip,point=e=>e){
+  const center=point(from)
+  return g.enemies(b.u,bounceRange,center)
     .filter(e=>e!==from&&unit(e)&&!b.seen.has(e)&&!(e.invulnerable>g.time)&&!skip?.(e))
-    .sort((a,c)=>distance(a,from)-distance(c,from))[0]
+    .sort((a,c)=>distance(point(a),center)-distance(point(c),center))[0]
 }
 
 function landBrand(g,b,e){
