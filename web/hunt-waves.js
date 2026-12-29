@@ -5,6 +5,7 @@ import {screenArrow} from './volley-impact.js'
 import {releasedArrow,arrowRadius,advanceArrow} from './garuda.js'
 import {beamForecast,channeling} from './beam-forecast.js'
 import {judgmentZones,forecastJudgment} from './judgment-forecast.js'
+import {campBlades,campBladeFlight} from './kaizer-farm.js'
 import {noteZones,noteFlight} from './lane-notes.js'
 import {shotSchedule,advanceLaneItems,advanceLaneShots} from './lane-projectiles.js'
 import {timeZones,timeFlight} from './lane-time.js'
@@ -33,11 +34,12 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
   if(v===g.falcon)return
   const lightning=g.thunderWaves.length||g.shots.some(s=>s.thunder)||g.queue.some(j=>j.fn.echo)
   const hasQiao=g.heroes.some(a=>a.fan?.x!=null)||g.queue.some(j=>j.fn.breeze?.strike||j.fn.meteor)
+  const hasBlade=!g.replay&&g.heroes.some(a=>a.blade?.x!=null&&a.blade.target!==a)
   const hasTime=g.timeShots.length||g.timeFields.length||g.bombUntil>g.time
   const hasBeam=g.heroes.some(a=>channeling(a,u.team,g.time))
   const hasArrows=g.feathers.some(p=>releasedArrow(p,u.team,g.time))
   let splashes=globalSplashes(g,u.team,horizon)
-  if(!splashes.length&&!hasArrows&&!hasBeam&&!lightning&&!g.judgments.length&&!g.notes.length&&!hasTime&&!hasQiao&&!g.dajiShots.length&&!g.fireballs.length&&!g.cinders.length)return
+  if(!splashes.length&&!hasArrows&&!hasBlade&&!hasBeam&&!lightning&&!g.judgments.length&&!g.notes.length&&!hasTime&&!hasQiao&&!g.dajiShots.length&&!g.fireballs.length&&!g.cinders.length)return
   const pack=v.wild?.pack??[v]
   const zones=[],seconds=horizon-g.time
   const travel=e=>e.kind==='minion'?seconds*(e.flight?flightSpeed:vanguardSpeed):e.buff?seconds*(e.speed||0):0
@@ -61,8 +63,9 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
   const timePlan=hasTime?timeZones(g,u.team,seconds,travel,include):null
   const beam=hasBeam?beamForecast(g,u.team,seconds,include):null
   const orbs=judgmentZones(g,u.team,include)
+  const blades=hasBlade?campBlades(g,u.team,seconds,include):[]
   const notes=noteZones(g,u.team,seconds,include)
-  const relays=splashes.length>0||arrows.length>0||!!timePlan||notes.length>0||orbs.length>0
+  const relays=splashes.length>0||arrows.length>0||!!timePlan||blades.length>0||notes.length>0||orbs.length>0
   const shots=g.dajiShots.filter(p=>!p.drawing&&p.u.team===u.team&&!p.u.retired&&
     (relays||(p.target?pack.includes(p.target):!p.struck.has(v)))&&inSight(g,p,u.team,u))
   if(!beam&&!shots.length&&!plan&&!flames.length&&!vortices.length&&!qiaoPlan&&!relays)return
@@ -76,8 +79,8 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
   const target=bodies.get(v)
   if(!target)return
   const members=[...bodies.values()]
-  const trackAggro=splashes.length>0||!!beam||arrows.length>0
-  // Beams and arrows can reach past the leash. Keep the attack history
+  const trackAggro=blades.length>0||splashes.length>0||!!beam||arrows.length>0
+  // Blades, beams and arrows can reach past the leash. Keep the attack history
   // private, including the timestamps drawAggro updates in place.
   if(trackAggro)for(const [original,m] of bodies){
     m.threat=new Map()
@@ -91,12 +94,12 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
   // Preserve spawn order across relays and interceptors. Fireballs
   // stop at a hero, Cinders on the first body. A soldier can reduce
   // fan damage on both passes.
-  const includeMinions=arrows.length||orbs.length||notes.length||timePlan?.shots.length||timePlan?.carriers.length||qiaoPlan?.fans.length||
+  const includeMinions=blades.length||arrows.length||orbs.length||notes.length||timePlan?.shots.length||timePlan?.carriers.length||qiaoPlan?.fans.length||
     flames.some(p=>p.slot)||plan&&(plan.arcs.length||plan.bolts.some(({s})=>s.legacy))
   if(flames.length||includeMinions){
     const visible=g.units.filter(e=>bodies.has(e)||(includeMinions||e.hero)&&!pack.includes(e)&&e.team!==u.team&&e.hp&&
       !e.retired&&!e.returning&&e.kind!=='base'&&e.kind!=='tower'&&
-      (near(e)||(plan||notes.length)&&e.halberd||(notes.length||timePlan)&&e.tempestDash)&&!g.concealed(e,u.team))
+      (near(e)||(plan||notes.length||blades.length)&&e.halberd||(notes.length||timePlan||blades.length)&&e.tempestDash)&&!g.concealed(e,u.team))
     const moving=visible.filter(e=>e.kind==='minion'&&e.lane!=null&&(e.speed||e.flight||e.squad))
     if(moving.length)march=marchPreview(g,moving,u.team,Math.ceil(seconds*tickRate))
     // March keeps heroes as live, read-only targets. Only its soldiers
@@ -181,6 +184,16 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
     return landed
   }
   const clock=timePlan&&timeFlight(g,timePlan,sim,bodies,timeHit,schedule)
+  const blade=blades.length?campBladeFlight(g,blades,sim,bodies,(a,m,power,point)=>{
+    const at=sim.time
+    if(m.invulnerable>at||m.immune>at||!m.hp)return false
+    const landed=spellLands(m,a,0,at)
+    if(m.teleportGuards||guarded?.has(m))return landed
+    if(m===target&&!(a.fury>at)){
+      waves.push({u:a,at,power,point,magic:false,brand:true,conditional:true,order:-1,name:'Vortex Brand'})
+    }else if(landed)damageOther(a,m,power,'brand',point,false)
+    return landed
+  }):null
   // A soldier or a cub can intercept the first leg and carry a
   // reduced repeat back to the chosen monster. Use the same visit
   // history, lock and leftover travel time as a live Earworm.
@@ -280,12 +293,13 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
       if(landed&&!z.rocket)sunSlow(sim,m,.3+.15*z.rank,1)
     }
   }
-  const pending=()=>splashes.length||arrows.length||sim.dajiShots.length||sim.fireballs.length||sim.cinders.length||
+  const pending=()=>blade?.shots.length||splashes.length||arrows.length||sim.dajiShots.length||sim.fireballs.length||sim.cinders.length||
     beam?.pending()||qiao?.pending()||orbs.length||chain?.flights.length||clock?.pending()||thunder?.pending()
   for(let n=1;pending();n++){
     sim.time=advanceTime(g.time,n*dt)
     if(sim.time>horizon+1e-8)break
     if(march&&n>1)march.step(n-1)
+    if(blade?.shots.length)blade.advance()
     clock?.move()
     if(schedule.size)advanceLaneItems(sim,schedule,sim.time,clock)
     thunder?.queued()

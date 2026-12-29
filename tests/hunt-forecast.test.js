@@ -2661,3 +2661,96 @@ test('a visible carrier can bring a bomb into Smite range on the fuse tick befor
     assert.equal(v.hp,x>0?hint.remaining:1700)
   }
 })
+
+function brandCamp(own=false){
+  const state=scene(own?193:167),{g,u,v}=state
+  const a=own?u:g.makeHero(heroes.find(h=>h.id===193),u.team,1)
+  if(!own){g.units.push(a);g.heroes.push(a)}
+  Object.assign(a,{x:v.x-(own?2:8),y:v.y,ranks:[1,1,1],nextShop:Infinity})
+  v.hp=1700
+  assert.ok(g.cast(a,0,{x:1,y:0}))
+  return {...state,a}
+}
+
+test('Vortex Brand opens a Smite window only after release and a clear path past Blade Tempest',()=>{
+  for(const offset of [0,3])for(const first of [false,true]){
+    const {g,v,a,step,cue}=brandCamp()
+    const e=g.makeHero(heroes.find(h=>h.id===193),1,1)
+    Object.assign(e,{x:a.x+3,y:v.y+offset,revealed:300,nextShop:300,ranks:[1,1,1]})
+    g.units.push(e)
+    g.heroes.splice(g.heroes.indexOf(a)+Number(!first),0,e)
+    assert.ok(g.cast(e,1,{x:0,y:offset?-1:1}))
+    step(2)
+    assert.equal(cue().text,'100 HP to Smite')
+    step()
+    const before=[a.blade.x,a.blade.seen.size,a.cd[0],e.x,e.y,e.brandSlow,v.hp,v.threat?.size]
+    const hint=cue(),clear=first&&offset===0
+    assert.equal(hint.text,clear?'Vortex Brand → Smite · 0.4s':'100 HP to Smite')
+    const visible=g.concealed.bind(g)
+    g.concealed=(unit,t)=>unit===e||visible(unit,t)
+    assert.equal(cue().reason,'Vortex Brand → Smite')
+    g.concealed=visible
+    assert.deepEqual(cue(),hint)
+    assert.deepEqual([a.blade.x,a.blade.seen.size,a.cd[0],e.x,e.y,e.brandSlow,v.hp,v.threat?.size],before)
+    step(10)
+    assert.equal(v.hp,1700)
+    step()
+    assert.equal(v.hp,clear?hint.remaining:1700)
+    if(clear)assert.equal(g.time,hint.at)
+  }
+})
+
+test('Vortex Brand keeps a bounce lock on a visible camp life and never spends live visits',()=>{
+  const {g,v,a,step,cue}=brandCamp()
+  const relay=g.add(1,'minion',{x:v.x-3,y:v.y},1500,0,0)
+  step(3)
+  const hint=cue()
+  assert.equal(hint.reason,'Vortex Brand → Smite')
+  assert.ok(hint.at>advanceTime(g.time,11/30))
+  step(6)
+  assert.equal(a.blade.target,v)
+  assert.equal(cue().at,hint.at)
+  assert.deepEqual([...a.blade.seen],[relay])
+  v.life++
+  assert.equal(cue().at,undefined)
+  step(18)
+  assert.equal(v.hp,1700)
+})
+
+test('a lethal Vortex Brand never makes a bot rely on a projectile for a Smite secure',()=>{
+  const {g,u,v,step,cue}=brandCamp(true)
+  v.hp=100
+  step(3)
+  assert.equal(cue().reason,'Vortex Brand KO')
+  assert.equal(campFinishes(g,u,v),false)
+  step(2)
+  assert.equal(v.hp,0)
+})
+
+test('Smite ignores retired or opposing throws and physical protection can end the chain',()=>{
+  const {g,v,a,step,cue}=brandCamp()
+  step(3)
+  assert.equal(cue().reason,'Vortex Brand → Smite')
+  a.retired=true
+  assert.equal(cue().at,undefined)
+  a.retired=false
+  a.team=1
+  assert.equal(cue().at,undefined)
+  a.team=g.player.team
+  v.teleportGuards=1
+  assert.equal(huntContacts(g,g.player,v,g.time+1).length,0)
+  v.teleportGuards=0
+  const relay=Object.assign(g.heroes[5],g.makeHero(heroes.find(h=>h.id===167),1,0),{
+    x:v.x-3,y:v.y,revealed:300,nextShop:300,ranks:[1,1,1]
+  })
+  assert.ok(cue().at)
+  relay.immune=300
+  assert.equal(cue().at,undefined)
+  relay.immune=0
+  relay.shroud=300
+  assert.equal(cue().at,undefined)
+  assert.equal(relay.shroud,300)
+  step(16)
+  assert.equal(v.hp,1700)
+  assert.equal(relay.shroud,0)
+})

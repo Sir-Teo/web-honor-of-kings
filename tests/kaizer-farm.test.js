@@ -290,3 +290,52 @@ test('Vortex Brand sees a lane unit behind an airborne blocker and drops a relay
     assert.ok(Math.abs(m.hp-predicted)<1e-6,JSON.stringify({tick,predicted,actual:m.hp}))
   }
 })
+
+test('Vortex Brand sees a crossing Tempest on the caster’s turn in both hero orders',()=>{
+  for(const offset of [0,3])for(const first of [false,true]){
+    const {g,a,m,other,step,forecast}=scene(6,169,8)
+    m.hp=1700
+    other.hp=0
+    const e=g.makeHero(hero(193),1,1)
+    Object.assign(e,{x:a.x+3,y:m.y+offset,revealed:10,nextShop:100,ranks:[1,1,1]})
+    // Keep spawn-order ties fixed while changing only the order of movement.
+    g.units.push(e)
+    g.heroes.splice(g.heroes.indexOf(a)+Number(!first),0,e)
+    assert.ok(g.cast(e,1,{x:0,y:offset?-1:1}))
+    assert.ok(g.cast(a,0,east))
+    step(3)
+    const before=[e.x,e.y,e.hp,e.brandSlow,a.blade.x,a.blade.seen.size]
+    const predicted=forecast(18).hp
+    assert.equal(predicted<m.hp,first&&offset===0)
+    const visible=g.concealed.bind(g)
+    g.concealed=(unit,t)=>unit===e||visible(unit,t)
+    assert.ok(forecast(18).hp<m.hp)
+    g.concealed=visible
+    assert.equal(forecast(18).hp,predicted)
+    assert.deepEqual([e.x,e.y,e.hp,e.brandSlow,a.blade.x,a.blade.seen.size],before)
+    step(10)
+    assert.equal(m.hp,1700)
+    step()
+    assert.equal(m.hp,predicted)
+  }
+})
+
+test('Tempest isolation samples both dashes after the hero phase on each cut',()=>{
+  const {g,a,m,other,step,forecast}=scene(6,169,3)
+  m.hp=1700
+  other.hp=0
+  const e=g.makeHero(hero(193),1,1)
+  Object.assign(e,{x:m.x+.5,y:m.y,revealed:10,nextShop:100,ranks:[1,1,1]})
+  g.units.push(e)
+  g.heroes.push(e)
+  assert.ok(g.cast(a,1,east))
+  assert.ok(g.cast(e,1,{x:0,y:1}))
+  step(3)
+  const predicted=forecast(8).hp
+  step(3)
+  const first=1700-m.hp
+  assert.ok(first>0)
+  step(9)
+  assert.ok(Math.abs((1700-m.hp)-first*2.5)<1e-7)
+  assert.equal(m.hp,predicted)
+})

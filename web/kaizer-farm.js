@@ -1,4 +1,6 @@
-import {advanceBlade,bladeFrame,isolatedMultiplier,tempestPoint} from './kaizer.js'
+import {advanceBlade,bladeFrame,isolatedMultiplier,brandPoint} from './kaizer.js'
+import {projectHalberd} from './lu-bu.js'
+import {brandSpeed,bounceSpeed,bounceRange} from './kaizer-motion.js'
 import {pendingTempest} from './tempest-contacts.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {enemyDistance} from './targeting.js'
@@ -16,9 +18,8 @@ export function pendingBlades(g,team){
 
 // Copy a released blade, retaining the current leg, spent hits and
 // original life lock. A hidden locked unit gives away no future bounces.
-function copyBlade(u,frame){
+function copyBlade(u,body){
   const shot=u.blade
-  const body=e=>frame.units.find(b=>b.target===e)
   const target=shot.target&&body(shot.target)
   if(shot.target&&!target)return
   const caster=Object.assign(Object.create(u),{cd:u.cd.slice()})
@@ -36,7 +37,7 @@ export function bladeContacts(g,team,limit,record){
   const blades=[],cuts=[]
   for(const u of g.heroes){
     if(u.team!==team||u.retired||!u.hp||!flying(u))continue
-    const caster=copyBlade(u,frame)
+    const caster=copyBlade(u,e=>frame.units.find(b=>b.target===e))
     if(caster)blades.push({u,caster})
   }
   for(const job of g.queue){
@@ -57,15 +58,17 @@ export function bladeContacts(g,team,limit,record){
     return true
   }
   for(let n=1;n<=limit;n++){
-    frame.sample(advanceTime(g.time,n/tickRate))
+    const at=advanceTime(g.time,n/tickRate)
     let more=false
     for(const {u,caster} of blades){
       if(!flying(caster))continue
+      frame.sample(at,u)
       // The blade lands just before Kaizer's own movement on this tick.
-      const point=u.tempestDash?tempestPoint(u.tempestDash,advanceTime(g.time,(n-1)/tickRate)):u
+      const point=brandPoint(g,u,u,at)
       advanceBlade(frame,caster,1/tickRate,(_,shot,b)=>hit(u,b,shot.damage,n,false,point))
       if(flying(caster))more=true
     }
+    if(cuts.length)frame.sample(at)
     for(const {u,steps,power,seen} of cuts){
       if(n<steps.at(-1).n)more=true
       const f=steps[n-steps[0].n]
@@ -81,4 +84,49 @@ export function bladeContacts(g,team,limit,record){
     }
     if(!more)break
   }
+}
+
+// A visible blade can reach the pack directly or via a competing relay.
+export function campBlades(g,team,seconds,include){
+  return g.heroes.filter(u=>{
+    if(!u.hp||u.retired||u.team!==team||!flying(u))return false
+    const s=u.blade
+    if(s.target&&(!s.target.hp||s.target.life!==s.life||s.target.returning||g.concealed(s.target,team)))return false
+    const first=s.target?0:Math.hypot(Math.min(s.left,seconds*brandSpeed)+s.box.front,s.box.radius)
+    return include(s,first+seconds*bounceSpeed+bounceRange)
+  })
+}
+
+// Camp and soldier copies are shared with later spells. The blade sees
+// the defender's position on the caster's turn, then the dash completes
+// this tick's step before fuses, arrows and other projectiles resolve.
+export function campBladeFlight(g,owners,sim,bodies,hit){
+  const shots=[],jumps=[],dashes=[]
+  for(const u of owners){
+    const caster=copyBlade(u,e=>bodies.get(e))
+    if(caster)shots.push({u,caster})
+  }
+  for(const [e,b] of bodies){
+    if(e.halberd)jumps.push([e,b])
+    if(e.tempestDash)dashes.push([e,b])
+  }
+  const frame={units:[...bodies.values()],enemies:sim.enemies}
+  function move(caster){
+    for(const [e,b] of dashes)if(!b.noteStopped){
+      const p=brandPoint(g,caster,e,sim.time)
+      b.x=p.x;b.y=p.y
+    }
+  }
+  return {shots,advance(){
+    frame.time=sim.time
+    for(const [e,b] of jumps)projectHalberd(b,e,sim.time)
+    for(let i=0;i<shots.length;){
+      const {u,caster}=shots[i]
+      move(u)
+      advanceBlade(frame,caster,1/tickRate,(_,shot,b)=>hit(u,b,shot.damage,brandPoint(g,u,u,sim.time)))
+      if(flying(caster))i++
+      else shots.splice(i,1)
+    }
+    move()
+  }}
 }
