@@ -2783,8 +2783,8 @@ test('Sling sees Blade Tempest before its movement tick when estimating a Smite 
   }
 })
 
-test('a lethal Soul Impact or Sling opens Smite on a visible carrier’s burst unless a defense saves them',()=>{
-  for(const id of [109,153])for(const save of ['none','shield','curtain']){
+test('a lethal Soul Impact, Sling or Oak Bolt opens Smite on a visible carrier’s burst unless a defense saves them',()=>{
+  for(const [id,draw,at,direct] of [[109,8,6,10],[153,0,7,0],[174,17,5,7]])for(const save of ['none','shield','curtain']){
     const {g,u,v,step,cue}=scene()
     v.hp=1650
     function caster(id,team,x,y){
@@ -2805,18 +2805,19 @@ test('a lethal Soul Impact or Sling opens Smite on a visible carrier’s burst u
     e.hp=100
     if(save==='shield')Object.assign(e,{shield:1000,shieldUntil:300})
     if(save==='curtain')e.weapons=new Set([1127])
-    assert.ok(g.cast(a,id===109?0:1,{x:1,y:0}))
-    if(id===109)step(8)
+    assert.ok(g.cast(a,id===153?1:0,{x:1,y:0}))
+    step(draw)
     assert.ok(g.cast(e,1,{x:0,y:-1}))
     step(3)
-    const dies=save==='none',at=id===109?6:7
+    const dies=save==='none'
+    const opening=id===174?'Oak Bolt → Smite':id===109?'Soul Impact → Smite':undefined
     const before=[e.x,e.y,e.hp,e.shield,e.curtainReady,bomb.until,v.hp]
     const hint=cue()
-    assert.equal(hint.reason,dies?'Bomb burst → Smite':id===109?'Soul Impact → Smite':undefined)
+    assert.equal(hint.reason,dies?'Bomb burst → Smite':opening)
     if(dies)assert.equal(hint.at,advanceTime(g.time,at/30))
     const visible=g.concealed.bind(g)
     g.concealed=(unit,t)=>unit===e||visible(unit,t)
-    assert.equal(cue().reason,id===109?'Soul Impact → Smite':'Sling → Smite')
+    assert.equal(cue().reason,opening??'Sling → Smite')
     g.concealed=visible
     assert.deepEqual(cue(),hint)
     assert.equal(e.bomb,bomb)
@@ -2826,9 +2827,44 @@ test('a lethal Soul Impact or Sling opens Smite on a visible carrier’s burst u
     step()
     assert.equal(v.hp,dies?hint.remaining:1650)
     assert.equal(e.hp===0,dies)
-    if(id===109&&!dies){
-      step(10-at)
+    if(direct&&!dies){
+      step(direct-at)
       assert.equal(v.hp,hint.remaining)
     }
+  }
+})
+
+test('Oak Bolt forecasts Smite after a visible Tempest crossing in either hero order',()=>{
+  for(const enters of [false,true])for(const first of [false,true]){
+    const state=scene(),{g,u,v,step,cue}=state
+    const {a,flying}=pierce(state,174,8)
+    v.hp=1650
+    const e=Object.assign(g.makeHero(heroes.find(h=>h.id===193),1,1),{
+      x:a.x+3,y:v.y+(enters?3:0),ranks:[1,1,1],revealed:300,nextShop:300
+    })
+    g.units.push(e)
+    g.heroes.splice(g.heroes.indexOf(a)+Number(!first),0,e)
+    step(17)
+    assert.ok(g.cast(e,1,{x:0,y:enters?-1:1}))
+    step(3)
+    const bolt=flying(),before=[bolt.x,bolt.distance,bolt.seen.size,e.hp,e.x,e.y,v.hp]
+    const hint=cue()
+    assert.equal(hint.reason,'Oak Bolt → Smite')
+    assert.equal(hint.at,advanceTime(g.time,7/30))
+    const hit=huntContacts(g,u,v,g.time+.5).find(h=>h.u===a)
+    assert.equal(hit.power,bolt.damage*(enters?.85:1))
+    assert.equal(hit.minimum,bolt.damage*.4)
+    const visible=g.concealed.bind(g)
+    g.concealed=(unit,t)=>unit===e||visible(unit,t)
+    const clear=cue()
+    assert.equal(clear.remaining<hint.remaining,enters)
+    g.concealed=visible
+    assert.deepEqual([bolt.x,bolt.distance,bolt.seen.size,e.hp,e.x,e.y,v.hp],before)
+    step(4)
+    assert.equal(bolt.seen.has(e),enters)
+    assert.equal(cue().remaining,hint.remaining)
+    step(3)
+    assert.equal(g.time,hint.at)
+    assert.equal(v.hp,hint.remaining)
   }
 })

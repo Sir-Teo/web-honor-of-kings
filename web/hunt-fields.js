@@ -4,12 +4,10 @@ import {activeField,groundPulse,nextScan} from './pulse-fields.js'
 import {enemyDistance,targetable} from './targeting.js'
 import {bombRadius,strafeContact,strafePower} from './luban.js'
 import {featherContact,featherSpeed} from './garuda.js'
-import {oakContact,oakWait} from './consort-yu.js'
 import {coversStrike} from './strike-shapes.js'
 import {slingAlong,splitRadius,strikeFrames} from './gao-motion.js'
 import {slingReachesCamp} from './sling-aim.js'
 import {daggerSpeed} from './projectiles.js'
-import {oakScale} from './yu-timing.js'
 import {inSight} from './vision.js'
 import {leashRemaining} from './jungle.js'
 import {dist} from './kits.js'
@@ -45,7 +43,8 @@ function roundWait(g,p,e){
 
 // The first hit draws the entire pack. Follow a private route before
 // each subsequent sweep. A bank can push contact later as well as earlier.
-function pierceHit(g,p,v,wait,delay=wait(g,p,v)){
+function pierceHit(g,p,v,wait){
+  const delay=wait(g,p,v)
   const a=p.u,still=delay==null?null:{at:impactTime(g.time,delay),point:v}
   if(!v.wild||v.monsterStrike||dist(v,a)<=v.range||p.seen.has(v))return still
   // Sling can pull another monster into the strip from outside its
@@ -172,7 +171,7 @@ export function huntContacts(g,u,v,horizon,homing=[]){
     return hits.sort((a,b)=>a.at-b.at||(a.phase??0)-(b.phase??0))
   }
   const spells=[]
-  campWaves(g,u,v,horizon,hits,spells,homing)
+  campWaves(g,u,v,horizon,hits,spells,homing,g.oakBolts.filter(follows))
   // Only released basics persist through an interrupt. Each round
   // remembers what it pierced, even during a later swing by the same hero.
   for(const p of g.feathers){
@@ -196,16 +195,6 @@ export function huntContacts(g,u,v,horizon,homing=[]){
     const at=impactTime(g.time,b.at-g.time)
     if(enemyDistance(b.u,v,b.center,bombRadius(b.kind),at)<0)continue
     hits.push({u:b.u,at,power:b.damage,magic:false,phase:2,name:b.kind==='air'?'Air Support':'Grenade'})
-  }
-  for(const p of g.oakBolts){
-    if(!follows(p)||!inSight(g,p,u.team,u))continue
-    const hit=oakContact(g,p,v,u.team)
-    if(!hit)continue
-    const at=pierceHit(g,p,v,oakWait,hit.wait)?.at
-    if(at==null||at>horizon||p.u.fury>at)continue
-    // Display the current visible path. A bot can only bank a kill
-    // that survives even the largest possible piercing penalty.
-    hits.push({u:p.u,at,power:hit.power,minimum:p.damage*oakScale(Infinity),magic:false,phase:3,name:'Oak Bolt'})
   }
   // A queued bounce competes with existing ground fields in registration
   // order. New links follow those jobs. All other ties retain phase order.

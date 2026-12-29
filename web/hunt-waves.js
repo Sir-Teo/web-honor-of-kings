@@ -8,7 +8,9 @@ import {judgmentZones,forecastJudgment} from './judgment-forecast.js'
 import {campBlades,campBladeFlight} from './kaizer-farm.js'
 import {noteZones,noteFlight} from './lane-notes.js'
 import {shotSchedule,advanceLaneItems,advanceLaneShots} from './lane-projectiles.js'
-import {timeZones,timeFlight} from './lane-time.js'
+import {advanceOakBolts,copyOakBolts} from './consort-yu.js'
+import {oakPath,oakScale} from './yu-timing.js'
+import {timeZones,timeFlight,projectileMotion} from './lane-time.js'
 import {minionSpellDamage} from './strikes.js'
 import {campQiao,qiaoFlight} from './qiao-forecast.js'
 import {thunderFlight,thunderZones} from './thunder-flight.js'
@@ -31,7 +33,7 @@ const dt=1/tickRate
 const timeNames={bomb:'Time Bomb',burst:'Bomb burst',lapse:'Time Lapse',close:'Lapse burst'}
 
 // Follow only committed spells. The first hit can pull a pack into or out of the next sweep.
-export function campWaves(g,u,v,horizon,waves,hits,homing){
+export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   if(v===g.falcon)return
   const lightning=g.thunderWaves.length||g.shots.some(s=>s.thunder)||g.queue.some(j=>j.fn.echo)
   const hasQiao=g.heroes.some(a=>a.fan?.x!=null)||g.queue.some(j=>j.fn.breeze?.strike||j.fn.meteor)
@@ -40,7 +42,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
   const hasBeam=g.heroes.some(a=>channeling(a,u.team,g.time))
   const hasArrows=g.feathers.some(p=>releasedArrow(p,u.team,g.time))
   let splashes=globalSplashes(g,u.team,horizon)
-  if(!splashes.length&&!hasArrows&&!hasBlade&&!hasBeam&&!lightning&&!g.judgments.length&&!g.notes.length&&!hasTime&&!hasQiao&&!g.dajiShots.length&&!g.fireballs.length&&!g.cinders.length)return
+  if(!oak.length&&!splashes.length&&!hasArrows&&!hasBlade&&!hasBeam&&!lightning&&!g.judgments.length&&!g.notes.length&&!hasTime&&!hasQiao&&!g.dajiShots.length&&!g.fireballs.length&&!g.cinders.length)return
   const pack=v.wild?.pack??[v]
   const zones=[],seconds=horizon-g.time
   const travel=e=>e.kind==='minion'?seconds*(e.flight?flightSpeed:vanguardSpeed):e.buff?seconds*(e.speed||0):0
@@ -57,6 +59,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
   splashes=splashes.filter(z=>pack.some(m=>dist(m,z.center)<=z.radius+travel(m)+1e-8))
   zones.push(...splashes)
   let arrows=hasArrows?g.feathers.filter(p=>releasedArrow(p,u.team,g.time)&&include(p,arrowRadius(p))).map(p=>({...p})):[]
+  const bolts=oak.filter(p=>!p.done&&include(p,Math.hypot(p.reach-p.distance+oakPath.front,oakPath.radius)))
   const flames=g.fireballs.filter(p=>p.launched&&include(p,Math.hypot(p.left+p.front,p.width)+
     (p.slot?cinderPath.radius+drift:0)))
   const vortices=g.cinders.filter(c=>c.ticks<cinderPulses&&include(c,c.radius+drift))
@@ -68,7 +71,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
   const orbs=judgmentZones(g,u.team,include)
   const blades=hasBlade?campBlades(g,u.team,seconds,include):[]
   const notes=noteZones(g,u.team,seconds,include)
-  const relays=splashes.length>0||arrows.length>0||!!timePlan||blades.length>0||notes.length>0||orbs.length>0
+  const relays=bolts.length>0||splashes.length>0||arrows.length>0||!!timePlan||blades.length>0||notes.length>0||orbs.length>0
   const shots=g.dajiShots.filter(p=>!p.drawing&&p.u.team===u.team&&!p.u.retired&&
     (relays||(p.target?pack.includes(p.target):!p.struck.has(v)))&&inSight(g,p,u.team,u))
   if(!beam&&!shots.length&&!plan&&!flames.length&&!vortices.length&&!qiaoPlan&&!relays)return
@@ -82,8 +85,8 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
   const target=bodies.get(v)
   if(!target)return
   const members=[...bodies.values()]
-  const trackAggro=blades.length>0||splashes.length>0||!!beam||arrows.length>0
-  // Blades, beams and arrows can reach past the leash. Keep the attack history
+  const trackAggro=bolts.length>0||blades.length>0||splashes.length>0||!!beam||arrows.length>0
+  // Ranged hits can reach past the leash. Keep the attack history
   // private, including the timestamps drawAggro updates in place.
   if(trackAggro)for(const [original,m] of bodies){
     m.threat=new Map()
@@ -97,12 +100,13 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
   // Preserve spawn order across relays and interceptors. Fireballs
   // stop at a hero, Cinders on the first body. A soldier can reduce
   // fan damage on both passes.
-  const includeMinions=blades.length||arrows.length||orbs.length||notes.length||timePlan?.shots.length||timePlan?.carriers.length||qiaoPlan?.fans.length||
+  const motionNeeded=notes.length||timePlan||blades.length||bolts.length
+  const includeMinions=bolts.length||blades.length||arrows.length||orbs.length||notes.length||timePlan?.shots.length||timePlan?.carriers.length||qiaoPlan?.fans.length||
     flames.some(p=>p.slot)||plan&&(plan.arcs.length||plan.bolts.some(({s})=>s.legacy))
   if(flames.length||includeMinions){
     const visible=g.units.filter(e=>bodies.has(e)||(includeMinions||e.hero)&&!pack.includes(e)&&e.team!==u.team&&e.hp&&
       !e.retired&&!e.returning&&e.kind!=='base'&&e.kind!=='tower'&&
-      (near(e)||daggers.length&&e.hero||(plan||notes.length||blades.length||timePlan)&&e.halberd||(notes.length||timePlan||blades.length)&&e.tempestDash)&&!g.concealed(e,u.team))
+      (near(e)||daggers.length&&e.hero||(plan||motionNeeded)&&e.halberd||motionNeeded&&e.tempestDash)&&!g.concealed(e,u.team))
     const moving=visible.filter(e=>e.kind==='minion'&&e.lane!=null&&(e.speed||e.flight||e.squad))
     if(moving.length)march=marchPreview(g,moving,u.team,Math.ceil(seconds*tickRate))
     // March keeps heroes as live, read-only targets. Only its soldiers
@@ -171,6 +175,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
       // saving Smite. New shots and a nearby carrier can change course.
       const hit={u:a,at,power,magic:true,order,name:timeNames[phase],timeSpell:true,
         conditional:!queued||center!==target}
+      if(kind==='oak')hit.phase=3
       if(kind==='fuse'||kind==='wave'||kind==='sling')waves.push(hit)
       else hits.push(hit)
     }else if(landed)damageOther(a,m,power,kind)
@@ -187,6 +192,20 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
     return landed
   }
   const clock=timePlan&&timeFlight(g,timePlan,sim,bodies,timeHit,schedule)
+  const motion=clock||(bolts.length?projectileMotion(g,sim,bodies):null)
+  sim.oakBolts=copyOakBolts(bolts,bodies,(p,m,power)=>{
+    const at=sim.time,a=p.u
+    if(m.invulnerable>at||!m.hp||m.returning)return
+    const landed=spellLands(m,a,0,at)
+    if(m.teleportGuards||guarded?.has(m)||m.immune>at)return
+    if(m===target&&!(a.fury>at)){
+      // A bot can bank a kill only at the maximum piercing penalty.
+      hits.push({u:a,at,power,minimum:p.damage*oakScale(Infinity),magic:false,oak:true,phase:3,name:'Oak Bolt'})
+    }else if(landed){
+      if(m.hero)clock?.carrierHit(a,m,power,'oak')
+      else damageOther(a,m,power,'oak',a,false)
+    }
+  })
   // Direct camp hits are traced separately. Only the first visible
   // hero can stop a dagger and detonate a carried bomb on this sweep.
   const sling=daggers.length?{enemies:(...args)=>sim.enemies(...args).filter(m=>m.hero),
@@ -304,16 +323,16 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
       if(landed&&!z.rocket)sunSlow(sim,m,.3+.15*z.rank,1)
     }
   }
-  const pending=()=>sling?.daggers.length||blade?.shots.length||splashes.length||arrows.length||sim.dajiShots.length||sim.fireballs.length||sim.cinders.length||
+  const pending=()=>sim.oakBolts.length||sling?.daggers.length||blade?.shots.length||splashes.length||arrows.length||sim.dajiShots.length||sim.fireballs.length||sim.cinders.length||
     beam?.pending()||qiao?.pending()||orbs.length||chain?.flights.length||clock?.pending()||thunder?.pending()
   for(let n=1;pending();n++){
     sim.time=advanceTime(g.time,n*dt)
     if(sim.time>horizon+1e-8)break
     if(march&&n>1)march.step(n-1)
-    clock?.lift()
+    motion?.lift()
     if(sling?.daggers.length)advanceDaggers(sling,dt)
     if(blade?.shots.length)blade.advance()
-    clock?.move()
+    motion?.move()
     if(schedule.size)advanceLaneItems(sim,schedule,sim.time,clock)
     thunder?.queued()
     clock?.fuses()
@@ -329,6 +348,8 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
     if(sim.dajiShots.length)advanceDaji(sim,dt)
     chain?.advance()
     clock?.advance()
+    while(splashes[0]?.rocket&&splashes[0].at<=sim.time+1e-8)splash(splashes.shift())
+    if(sim.oakBolts.length)advanceOakBolts(sim)
     while(splashes[0]?.at<=sim.time+1e-8)splash(splashes.shift())
     thunder?.fly(schedule,n)
     if(schedule.size)advanceLaneShots(sim,schedule,n,sim.time,clock)

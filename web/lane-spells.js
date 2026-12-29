@@ -7,7 +7,7 @@ import {pendingThunder,thunderZones,thunderFlight} from './thunder-flight.js'
 import {inSight} from './vision.js'
 import {sweepFeather,featherBack,releasedArrow,arrowRadius,advanceArrow} from './garuda.js'
 import {advanceStrafeRound,barrageShape,rocketBonus} from './luban.js'
-import {advanceOakBolts} from './consort-yu.js'
+import {advanceOakBolts,copyOakBolts} from './consort-yu.js'
 import {oakPath} from './yu-timing.js'
 import {advanceDaji,captivate,charmDuration,repeatHeart} from './daji.js'
 import {soulFront} from './daji-timing.js'
@@ -106,10 +106,11 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   const orbs=judgmentZones(g,team,include)
   const notes=noteZones(g,team,seconds,include)
   const plan=timeZones(g,team,seconds,travel,include)
+  const motionNeeded=notes.length||plan||daggers.length||bolts.length
   const visible=g.units.filter(e=>{
     if(!e.hp||e.team===team||e.retired||e.returning||e.kind==='base'||e.kind==='tower')return false
     const reach=travel(e)
-    return (due(e)||(lightning||notes.length||plan||daggers.length)&&e.halberd||(notes.length||plan||daggers.length)&&e.tempestDash||
+    return (due(e)||(lightning||motionNeeded)&&e.halberd||motionNeeded&&e.tempestDash||
       zones.some(z=>dist(e,z.center)<=z.radius+reach+1e-8)||
       winds.some(w=>dist(e,w)<=w.radius+reach+1e-8)||
       fans.some(a=>dist(e,a.fan)<=reach+fanSpeed*seconds+Math.hypot(fanFront,a.fan.width)+1e-8))&&
@@ -142,7 +143,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     // Physical immunity prevents grenade damage but leaves the slow.
     const immune=!magic&&b.immune>at
     if(immune&&rocketRank==null)return true
-    if(m.hero&&(spell||kind==='sling'&&!burst&&!magic))clock?.carrierHit(a,b,power,kind,spell)
+    if(m.hero&&(spell||!magic&&!burst&&(kind==='sling'||kind==='oak')))clock?.carrierHit(a,b,power,kind,spell)
     if(m.kind==='minion'&&!m.teleportGuards&&!g.practice?.guard.has(m)){
       if(stun&&!(b.indomitable>at))b.stun=Math.max(b.stun,advanceTime(at,stun*controlDuration(b,at)))
       if(burn)power+=addBurning(b,at,burn)
@@ -188,10 +189,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
       if(!p.i||landed)struck.add(b)
     }})
   }
-  // Earlier hits still reduce the bolt even if the soldier has since
-  // died or left vision. Keep each spent contact distinct in the copy.
-  frame.oakBolts=bolts.map(p=>({...p,seen:new Set(Array.from(p.seen,e=>bodies.get(e)??e)),
-    hit:(b,m,stun,slow,pure,power)=>hit(p.u,b,power,'oak',{magic:false})}))
+  frame.oakBolts=copyOakBolts(bolts,bodies,(p,b,power)=>hit(p.u,b,power,'oak',{magic:false}))
   const thunder=lightning&&thunderFlight(g,lightning,frame,bodies,hit)
   // Preserve release order between piercing basics and the first-body
   // arrows. Only the private copy may advance or consume a contact.
@@ -204,8 +202,8 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   const schedule=trackShots&&(g.shots.length||g.queue.length)?shotSchedule(g,team,bodies):null
   const clock=plan&&timeFlight(g,plan,frame,bodies,hit,schedule)
   // Sling scans before all Tempest steps. Keep the previous pose until
-  // this frame's dagger has crossed, then advance for fuses and Soul Impact.
-  const motion=clock||(daggers.length?projectileMotion(g,frame,bodies):null)
+  // this frame's dagger has crossed, then advance for fuses, Soul Impact and Oak Bolt.
+  const motion=clock||(daggers.length||bolts.length?projectileMotion(g,frame,bodies):null)
   const chain=notes.length?noteFlight(g,notes,bodies,frame,hit):null
   const fields=winds.map(w=>({w,seen:visits(w.struck),last:impactTime(g.time,w.lastScan-g.time)}))
   const lastField=Math.max(gao?.last??0,splashes.at(-1)?.at??0,blessing?.at??0,...marked.map(b=>b.dagger.until),pulses?.last??0,blasts?.last??0,...fields.map(f=>f.last))

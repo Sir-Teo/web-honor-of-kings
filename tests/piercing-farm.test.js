@@ -2780,8 +2780,8 @@ test('Sling checks the last Tempest pose before the next step and ignores hidden
   }
 })
 
-test('Soul Impact and Sling can burst a bomb on a crossing hero before reaching a soldier',()=>{
-  for(const id of [109,153])for(const shield of [0,1000]){
+test('Soul Impact, Sling and Oak Bolt can burst a bomb on a crossing hero before reaching a soldier',()=>{
+  for(const [id,draw,at,direct] of [[109,8,6,10],[153,0,7,0],[174,17,5,7]])for(const shield of [0,1000]){
     const {g,u,a,m,other,step,forecast}=scene(id,169,6,8)
     other.hp=0
     m.hp=1650
@@ -2795,13 +2795,12 @@ test('Soul Impact and Sling can burst a bomb on a crossing hero before reaching 
     const bomb=e.bomb
     assert.ok(bomb)
     Object.assign(e,{hp:100,shield,shieldUntil:10})
-    assert.ok(g.cast(a,id===109?0:1,{x:1,y:0}))
-    if(id===109)step(8)
+    assert.ok(g.cast(a,id===153?1:0,{x:1,y:0}))
+    step(draw)
     assert.ok(g.cast(e,1,{x:0,y:-1}))
     step(3)
-    const at=id===109?6:7
     const expected=shield?[]:[at]
-    if(id===109)expected.push(10)
+    if(direct)expected.push(direct)
     assert.deepEqual(laneSpellContacts(g,u.team,18).get(m)?.map(h=>h.tick)??[],expected)
     const hp=forecast(8).hp
     assert.equal(e.bomb,bomb)
@@ -2812,7 +2811,7 @@ test('Soul Impact and Sling can burst a bomb on a crossing hero before reaching 
     step()
     assert.equal(m.hp<1650,!shield)
     assert.equal(!!e.bomb,!!shield)
-    step(10-at)
+    step((direct||10)-at)
     assert.ok(Math.abs(hp-m.hp)<1e-7)
   }
 })
@@ -2832,5 +2831,59 @@ test('Lu Bu leaves Sling’s path on takeoff and can stop it again on landing',(
     assert.equal(shot.seen.size,0)
     step(11)
     assert.equal(m.hp===0,lands)
+  }
+})
+
+test('Oak Bolt counts a visible Tempest crossing after both heroes move and spends that penalty once',()=>{
+  for(const enters of [false,true])for(const first of [false,true]){
+    const state=scene(174,169,6,8),{g,u,a,m,other,step,forecast}=state
+    other.hp=0
+    m.hp=1650
+    const e=Object.assign(g.makeHero(hero(193),1,1),{
+      x:a.x+3,y:m.y+(enters?3:0),ranks:[1,1,1],revealed:10,nextShop:100
+    })
+    g.units.push(e)
+    g.heroes.splice(g.heroes.indexOf(a)+Number(!first),0,e)
+    castLane(state)
+    step(17)
+    assert.ok(g.cast(e,1,{x:0,y:enters?-1:1}))
+    step(3)
+    const bolt=g.oakBolts[0],before=[bolt.x,bolt.distance,bolt.seen.size,e.hp,e.x,e.y]
+    const contact=()=>laneSpellContacts(g,u.team,12).get(m)[0]
+    const hp=forecast().hp
+    assert.equal(contact().tick,7)
+    assert.equal(contact().power,bolt.damage*(enters?.85:1))
+    const visible=g.concealed.bind(g)
+    g.concealed=(unit,t)=>unit===e||visible(unit,t)
+    assert.equal(contact().power,bolt.damage)
+    g.concealed=visible
+    assert.deepEqual([bolt.x,bolt.distance,bolt.seen.size,e.hp,e.x,e.y],before)
+    step(4)
+    assert.equal(bolt.seen.has(e),enters)
+    assert.equal(forecast().hp,hp)
+    step(3)
+    assert.equal(m.hp,hp)
+  }
+})
+
+test('equal-distance Oak Bolt contacts use spawn order on a Tempest crossing',()=>{
+  for(const first of [false,true]){
+    const state=scene(174,169,6,8),{g,u,a,m,other,step,forecast}=state
+    other.hp=0
+    m.hp=1650
+    const e=Object.assign(g.makeHero(hero(193),1,1),{
+      x:m.x,y:m.y+3,ranks:[1,1,1],revealed:10,nextShop:100
+    })
+    g.heroes.push(e)
+    g.units.splice(g.units.indexOf(m)+Number(!first),0,e)
+    castLane(state)
+    step(17)
+    assert.ok(g.cast(e,1,{x:0,y:-1}))
+    step(3)
+    const bolt=g.oakBolts[0],hp=forecast().hp
+    assert.equal(laneSpellContacts(g,u.team,12).get(m)[0].power,bolt.damage*(first?.85:1))
+    step(7)
+    assert.equal(m.hp,hp)
+    assert.deepEqual([...bolt.seen],first?[e,m]:[m,e])
   }
 })
