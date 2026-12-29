@@ -22,7 +22,7 @@ function scene(id,slot,{leadAim=true,gap=6,offset=0,wait=0,dir=south}={}){
   Object.assign(u,{x:46,y:50,ranks:[1,1,1],silence:g.time+wait/tickRate,nextShop:100})
   Object.assign(v,{x:u.x+gap,y:u.y+offset,hp:10000,max:10000,revealed:100,nextShop:100})
   if(id===537)assert.ok(g.cast(v,0,dir))
-  else{
+  else if(id===166||id===167){
     const target=g.add(0,'minion',{x:v.x+5.5*dir.x,y:v.y+5.5*dir.y},5000,1,1)
     v[id===166?'charge':'empowered']=g.time+4
     g.attack(v,target)
@@ -76,6 +76,10 @@ for(const [slot,name] of ['Time Bomb','Earworm','Time Lapse'].entries()){
       const before=state()
       const plan=hold(east)
       assert.match(plan.description,offset?/Dash path/:/dashes clear/)
+      if(slot!==1&&offset){
+        assert.ok(plan.hint.includes(v.hero.name))
+        assert.doesNotMatch(plan.hint,/Dash path/)
+      }
       assert.ok(plan.trails.some(h=>h.target===v&&h.inside===!!offset))
       const hidden=view(e=>e===v)
       assert.ok(!hidden?.trails.length&&!hidden?.path?.length&&!hidden?.victims?.length)
@@ -145,3 +149,62 @@ test('a queued preview cannot clear a lost lock, show an expired cast or change 
     assert.equal(view(),undefined)
   }
 })
+
+for(const [slot,name] of ['Time Bomb','Earworm','Time Lapse'].entries()){
+  test(name+' samples the steering stick until unlock and keeps the released heading',()=>{
+    for(const leadAim of [false,true])for(const aim of [east,null]){
+      const {g,u,v,hold,step,view,hits}=scene(193,slot,{wait:13,leadAim})
+      Object.assign(g.input.move,south)
+      const before=[u.x,u.y,u.runDistance,u.mana,g.seed]
+      const plan=hold(aim),bearing=g.input.preview
+      assert.deepEqual([u.x,u.y,u.runDistance,u.mana,g.seed],before)
+      assert.ok(plan.origin.y>u.y+1.4)
+      assert.equal((plan.path??plan.victims).some(h=>h.target===v),!aim)
+      if(aim)assert.equal(bearing,east)
+      else assert.ok(bearing.y<-.2)
+      g.input.preview=g.input.castTarget=null
+      assert.ok(requestSkill(g,slot,aim))
+      step(5)
+      const queued=view()
+      near(queued.origin.y,plan.origin.y)
+      assert.equal((queued.path??queued.victims).some(h=>h.target===v),!aim)
+      step(8)
+      const shot=g.notes[0]??g.timeShots[0]
+      near(u.y,plan.origin.y)
+      near(shot.dy,bearing.y)
+      Object.assign(g.input.move,west)
+      step(45)
+      assert.equal(!!hits.length,!aim)
+    }
+  })
+
+  test(name+' rechecks a released drag after a stop or stun without replaying the walk',()=>{
+    for(const mode of ['stop','stun','flick']){
+      const {g,u,v,hold,step,view,hits}=scene(193,slot,{wait:13})
+      if(mode==='flick')g.input.flick={...south}
+      else Object.assign(g.input.move,south)
+      if(mode==='stun')u.stun=u.silence
+      const before=hold(east)
+      if(mode==='stop')assert.equal((before.path??before.victims).length,0)
+      g.input.preview=null
+      assert.ok(requestSkill(g,slot,east))
+      if(mode==='flick'){
+        // The input sampler turns a flick into one movement step.
+        g.input.move=g.input.flick
+        g.input.flick=undefined
+        step(1)
+        g.input.move={x:0,y:0}
+        step(3)
+      }else step(4)
+      if(mode==='stop')g.input.move={x:0,y:0}
+      const queued=view()
+      assert.ok((queued.path??queued.victims).some(h=>h.target===v))
+      step(9)
+      near(u.y,queued.origin.y)
+      if(mode==='stun')near(u.y,50)
+      if(mode==='flick')near(u.y,before.origin.y)
+      step(45)
+      assert.ok(hits.length)
+    }
+  })
+}

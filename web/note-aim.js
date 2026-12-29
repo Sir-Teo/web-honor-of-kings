@@ -14,6 +14,7 @@ import {projectileStride,sweepFrames,strideSamples} from './stride.js'
 import {walkTime} from './movement.js'
 import {travel} from './nav.js'
 import {turn,margin,windows,sweepWindows,facing} from './aim-windows.js'
+import {blastOrigin} from './area-aim.js'
 import {previewWait,queuedThrow} from './skill-buffer.js'
 import {shape} from './aim.js'
 import {unitContact} from './projectiles.js'
@@ -187,17 +188,20 @@ function scripted(g,u,hidden){
   return g.heroes.some(e=>(e.halberd||strikeDash(e))&&e.hp&&e.team!==u.team&&!hidden(e))
 }
 
+const throwPoint=(g,u)=>u===g.player?blastOrigin(g,1):u
+
 export function earwormTarget(g,u,v){
+  const origin=throwPoint(g,u)
   const hidden=e=>g.concealed(e,u.team)
-  if(scripted(g,u,hidden))return earwormChain(g,u,v,hidden)[0]?.target
-  return unitContact(g,notePath(u,{x:u.x,y:u.y},v),noteDistance,hidden)?.first
+  if(scripted(g,u,hidden))return earwormChain(g,u,v,hidden,origin)[0]?.target
+  return unitContact(g,notePath(u,{x:origin.x,y:origin.y},v),noteDistance,hidden)?.first
 }
 
 // Fixed aim ignores ordinary walks but shares the same committed movement,
 // shields, health and visit limits as the leading guide. Keep compact labels.
-export function earwormChain(g,u,v,hidden=e=>g.concealed(e,u.team)){
-  if(!scripted(g,u,hidden)&&!unitContact(g,notePath(u,{x:u.x,y:u.y},v),noteDistance,hidden))return []
-  return noteForecast(g,u,v,hidden,null,u,{lead:false}).map(h=>{
+export function earwormChain(g,u,v,hidden=e=>g.concealed(e,u.team),origin=throwPoint(g,u)){
+  if(!scripted(g,u,hidden)&&!unitContact(g,notePath(u,{x:origin.x,y:origin.y},v),noteDistance,hidden))return []
+  return noteForecast(g,u,v,hidden,null,origin,{lead:false}).map(h=>{
     const hit={target:h.target,at:h.at,blocked:!!h.blocked}
     if(h.ko)hit.ko=true
     if(h.protection)hit.protection=h.protection
@@ -209,14 +213,14 @@ export function earwormChain(g,u,v,hidden=e=>g.concealed(e,u.team)){
 // Keep a clear direct shot. When screened, try the two sides of the
 // priority hero's hitbox and nearby visible units as starting points.
 // Every candidate must pass the same first-contact sweep as a manual cast.
-export function earwormAim(g,u,primary,original){
+export function earwormAim(g,u,primary,original,origin=throwPoint(g,u)){
   if(!primary?.hero||g.concealed(primary,u.team))return
   const sight=new Map()
   const hidden=e=>{
     if(!sight.has(e))sight.set(e,g.concealed(e,u.team))
     return sight.get(e)
   }
-  const trace=v=>earwormChain(g,u,v,hidden)
+  const trace=v=>earwormChain(g,u,v,hidden,origin)
   const path=trace(original)
   if(path[0]?.target===primary)return path[0].blocked?undefined:original
   function score(chain){
@@ -233,17 +237,17 @@ export function earwormAim(g,u,primary,original){
     best=rank
     choice=aim
   }
-  const d=dist(u,primary)
+  const d=dist(origin,primary)
   if(d>noteBox.radius&&d<=noteDistance+noteBox.front){
     const sin=(noteBox.radius-.2)/d,cos=Math.sqrt(1-sin*sin)
     for(const side of [-sin,sin])consider({x:original.x*cos-original.y*side,
       y:original.y*cos+original.x*side,distance:d})
   }
-  for(const e of g.enemies(u,noteDistance+noteBox.front)){
+  for(const e of g.enemies(u,noteDistance+noteBox.front,origin)){
     if(e===primary||e.kind==='tower'||e.kind==='base'||e.invulnerable>g.time||hidden(e))continue
-    const length=dist(u,e)
+    const length=dist(origin,e)
     if(!length)continue
-    const x=(e.x-u.x)/length,y=(e.y-u.y)/length
+    const x=(e.x-origin.x)/length,y=(e.y-origin.y)/length
     if(x*original.x+y*original.y>=.5)consider({x,y,distance:length})
   }
   // An unchanged direction can itself reach a distant hero by bouncing.
@@ -253,7 +257,7 @@ export function earwormAim(g,u,primary,original){
 
 // Keep a direct shot whenever possible. Only Group aim may deliberately
 // send the note to a different unit to reach the selected hero.
-export function tapNote(g,u,primary,direct,group,queued){
+export function tapNote(g,u,primary,direct,group,queued,origin=throwPoint(g,u)){
   const hidden=e=>g.concealed(e,u.team)
   const routes=runners(g,u,hidden,queued)
   if(!routes.some(r=>r.e===primary))return
@@ -264,11 +268,11 @@ export function tapNote(g,u,primary,direct,group,queued){
   const cuts=[]
   let best
   function consider(v,width){
-    const path=trace(g,u,routes,u,v,null,release,{limit,firstOnly:!group})
+    const path=trace(g,u,routes,origin,v,null,release,{limit,firstOnly:!group})
     const hit=path.find(h=>h.target===primary&&!h.blocked)
     if(!hit||hit.at>limit+1e-8)return
     const straight=hit===path[0]
-    const stopped=straight&&unitContact(g,notePath(u,{x:u.x,y:u.y},v),noteDistance,hidden)?.first===primary
+    const stopped=straight&&unitContact(g,notePath(u,{x:origin.x,y:origin.y},v),noteDistance,hidden)?.first===primary
     const score=stopped?3:straight?2:1
     if(best&&(score<best.score||score===best.score&&
       (straight?width<=best.width:hit.at>=best.at-.05)))return
@@ -278,13 +282,13 @@ export function tapNote(g,u,primary,direct,group,queued){
   if(best?.score===3)return direct
   for(const {e,point,speed=0} of routes){
     if(e.halberd||strikeDash(e)){
-      for(const [a,b] of sweepWindows(u,steps,steps.map(s=>strikeDashPoint(g,e,s.at))))
+      for(const [a,b] of sweepWindows(origin,steps,steps.map(s=>strikeDashPoint(g,e,s.at))))
         cuts.push((a+turn)%turn,b%turn)
       continue
     }
-    if(Math.hypot(e.x-u.x,e.y-u.y)>Math.hypot(area.hi,area.width)+speed*(steps.at(-1).n+(queued?1:0))*dt)continue
-    if(!point||e===primary)windows(cuts,area,u,e,0)
-    if(point)for(const [a,b] of sweepWindows(u,steps,steps.map(s=>point(s.n-1))))
+    if(Math.hypot(e.x-origin.x,e.y-origin.y)>Math.hypot(area.hi,area.width)+speed*(steps.at(-1).n+(queued?1:0))*dt)continue
+    if(!point||e===primary)windows(cuts,area,origin,e,0)
+    if(point)for(const [a,b] of sweepWindows(origin,steps,steps.map(s=>point(s.n-1))))
       cuts.push((a+turn)%turn,b%turn)
   }
   cuts.sort((a,b)=>a-b)
@@ -309,8 +313,8 @@ export function notePreview(g,flash,hidden){
   if(input.preview&&!held&&!flash)return
   const shot=held?null:g.notes.findLast(n=>n.u===u&&n.sourceLife===u.life)
   if(!held&&!shot||shot?.drawing&&drawInterrupted(u,impactTime(g.time,0)))return
-  if(!lead&&!queued&&!scripted(g,u,hidden))return
-  const origin=shot?.drawing?flash||u:shot||u
+  const origin=shot?.drawing?flash||u:shot||throwPoint(g,u)
+  if(!lead&&!queued&&(!held||origin===u)&&!scripted(g,u,hidden))return
   const guide={}
   const aim=queued||input.preview
   const path=noteForecast(g,u,aim,hidden,shot,origin,{guide,lead})
@@ -348,6 +352,7 @@ export function notePreview(g,flash,hidden){
   }
   const result={path,trails}
   if(queued)result.queued=queued
+  if(held&&origin!==u)result.origin=origin
   const dodge=guide.lostBounce??guide.dodge
   if(dodge){
     result.dodge=dodge

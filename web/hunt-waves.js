@@ -134,13 +134,15 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   // Preserve spawn order across relays and interceptors. Fireballs
   // stop at a hero, Cinders on the first body. A soldier can reduce
   // fan damage on both passes.
-  const motionNeeded=tempest||tremor?.vault||echo||dian||halberd||stars?.waves||notes.length||timePlan||blades.length||bolts.length||qiaoPlan?.fans.length
+  const sweep=tempest||tremor?.vault||echo||dian||halberd||stars?.waves||bolts.length||qiaoPlan?.fans.length||
+    flames.length||arrows.length
+  const motionNeeded=sweep||notes.length||timePlan||blades.length
   const includeMinions=tempest||tremor?.vault||echo||dian||stars?.waves||bolts.length||blades.length||arrows.length||orbs.length||notes.length||timePlan?.shots.length||timePlan?.carriers.length||qiaoPlan?.fans.length||
     flames.some(p=>p.slot)||plan&&(plan.arcs.length||plan.bolts.some(({s})=>s.legacy))
   if(halberd||flames.length||includeMinions){
     const visible=g.units.filter(e=>bodies.has(e)||(includeMinions||e.hero)&&!pack.includes(e)&&e.team!==u.team&&e.hp&&
       !e.retired&&!e.returning&&e.kind!=='base'&&e.kind!=='tower'&&
-      (near(e)||daggers.length&&e.hero||(plan||motionNeeded)&&e.halberd||motionNeeded&&e.tempestDash||(tempest||blades.length)&&strikeDash(e)||tremor?.vault&&e.nimbus)&&!g.concealed(e,u.team))
+      (near(e)||daggers.length&&e.hero||(plan||motionNeeded)&&e.halberd||motionNeeded&&strikeDash(e)||tremor?.vault&&e.nimbus)&&!g.concealed(e,u.team))
     const moving=visible.filter(e=>e.kind==='minion'&&e.lane!=null&&(e.speed||e.flight||e.squad))
     if(moving.length)march=marchPreview(g,moving,u.team,Math.ceil(seconds*tickRate))
     // March keeps heroes as live, read-only targets. Only its soldiers
@@ -229,7 +231,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
     return landed
   }
   const clock=timePlan&&timeFlight(g,timePlan,sim,bodies,timeHit,schedule)
-  const motion=clock||(tempest||tremor?.vault||echo||dian||halberd||stars?.waves||bolts.length||qiaoPlan?.fans.length?projectileMotion(g,sim,bodies):null)
+  const motion=clock||(sweep?projectileMotion(g,sim,bodies):null)
   sim.oakBolts=copyOakBolts(bolts,bodies,(p,m,power)=>{
     const at=sim.time,a=p.u
     if(m.invulnerable>at||!m.hp||m.returning)return
@@ -250,7 +252,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
       if(!(m.invulnerable>sim.time||m.immune>sim.time)&&spellLands(m,p.u,0,sim.time))
         clock.carrierHit(p.u,m,p.damage,'sling')
     }}))}:null
-  const blade=blades.length||tempest?campBladeFlight(g,blades,sim,bodies,(a,m,power,point)=>{
+  const blade=blades.length?campBladeFlight(g,blades,sim,bodies,(a,m,power,point)=>{
     const at=sim.time
     if(m.invulnerable>at||m.immune>at||!m.hp)return false
     const landed=spellLands(m,a,0,at)
@@ -489,7 +491,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
     stars?.advance(sim.time,bodies,starHit)
     if(sling?.daggers.length)advanceDaggers(sling,dt)
     arthur?.land?.(sim,arthurHit)
-    if(blade?.shots.length||tempest)blade.advance()
+    if(blade?.shots.length)blade.advance()
     motion?.move()
     tremor?.sweep(sim,tremorHit,units)
     mech?.advance(sim,mechHit)

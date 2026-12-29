@@ -4155,3 +4155,80 @@ test('Millennium Echo releases a soldier from competition with a fallen camp on 
   step(9)
   assert.equal(m.hp,0)
 })
+
+function sweepBlocker(g,a,id,offset,early){
+  const e=Object.assign(g.makeHero(hero(id),1,1),{x:a.x+3,y:a.y+offset,ranks:[1,1,1],revealed:g.time+5})
+  g.units.push(e)
+  g.heroes.splice(g.heroes.indexOf(a)+Number(!early),0,e)
+  const y=offset>1?-1:1
+  if(id===537||id===193)assert.ok(g.cast(e,id===537?0:1,{x:0,y}))
+  else{
+    const target=g.add(0,'minion',{x:e.x,y:e.y+5.5*y},5000,1,1)
+    if(id===167)e.empowered=g.time+4
+    else e.charge=g.time+4
+    g.attack(e,target)
+    assert.ok(e.chargeDash||e.staffDash)
+    return {e,target}
+  }
+  return {e}
+}
+
+for(const [name,burst,slot,release,ticks,cases] of [
+  ['Volley',false,2,26,6,[[167,0,1],[166,1.5,0],[193,1.5,0]]],
+  ['Burst',true,2,45,5,[[537,0,3],[167,1.5,0]]],
+  ['Scorching Barrage',false,0,8,12,[[166,3.5,2],[193,2.5,0],[537,0,5]]],
+  ['Chaos Cinders',false,1,6,11,[[193,0,1],[167,2.5,0],[537,3.5,0]]]
+])test(name+' checks moving blockers after both heroes have advanced',()=>{
+  for(const [id,offset,count] of cases)for(const early of [false,true]){
+    const {g,u,a,m,other,step,forecast}=scene(slot===2?110:142)
+    other.y=53
+    a.ranks=[1,1,1]
+    assert.ok(g.cast(a,slot,burst?{x:0,y:-1}:forwardCast))
+    if(burst){step(30);assert.ok(g.cast(a,2))}
+    step(burst?release-30:release)
+    const {e,target}=sweepBlocker(g,a,id,offset,early)
+    const before=()=>[e.x,e.y,e.hp,e.stun,g.seed,m.hp,m.burning,g.feathers[0]?.left,
+      g.fireballs.map(p=>[p.left,p.struck?.size,p.seen?.size])]
+    const snapshot=before()
+    const trace=()=>laneSpellContacts(g,u.team,ticks).get(m)??[]
+    assert.equal(lastHitHint(g,m),!count)
+    if(!burst)assert.equal(lastHitGuide(g)?.unit,count?other:m)
+    m.hp=3000
+    assert.deepEqual(trace().map(h=>h.tick),Array(count).fill(ticks))
+    const predicted=forecast().hp
+    const visible=g.concealed.bind(g)
+    g.concealed=(unit,t)=>unit===e||visible(unit,t)
+    assert.equal(trace().length,burst?3:slot===0?5:1)
+    g.concealed=visible
+    if(target&&slot===2){
+      target.life++
+      assert.equal(trace().length,offset?burst?3:1:0)
+      target.life--
+    }
+    m.hp=36
+    assert.deepEqual(before(),snapshot)
+    m.hp=3000
+    step(ticks-1)
+    assert.equal(m.hp,3000)
+    step()
+    assert.ok(Math.abs(m.hp-predicted)<1e-7)
+  }
+})
+
+test('Volley ignores Lu Bu from the exact takeoff tick until the first landing tick',()=>{
+  for(const [age,clear] of [[14,false],[15,true],[38,true],[39,false]]){
+    const {g,u,a,m,step,forecast}=scene()
+    const e=Object.assign(g.makeHero(hero(123),1,1),{x:a.x+3,y:a.y,ranks:[1,1,1],revealed:5})
+    g.units.push(e)
+    g.heroes.push(e)
+    a.ranks=[1,1,1]
+    const leap=()=>assert.ok(g.cast(e,2,{x:1,y:0,distance:1}))
+    const volley=()=>assert.ok(g.cast(a,2,forwardCast))
+    if(age<26){volley();step(26-age);leap();step(age)}
+    else{leap();step(age-26);volley();step(26)}
+    assert.equal(forecast().hp<=0,clear)
+    assert.equal(laneSpellContacts(g,u.team,6).has(m),clear)
+    step(6)
+    assert.equal(!m.hp,clear)
+  }
+})

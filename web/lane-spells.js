@@ -30,6 +30,7 @@ import {frozenBonus} from './common.js'
 import {pendingBlasts,laneBlasts} from './lane-blasts.js'
 import {releasedNote,noteZones,noteFlight} from './lane-notes.js'
 import {shotSchedule,advanceLaneItems,advanceLaneShots} from './lane-projectiles.js'
+import {strikeDash} from './strike-motion.js'
 import {pendingTime,timeZones,timeFlight,projectileMotion} from './lane-time.js'
 import {advanceFire,copyFlames,addBurning,cinderPulses} from './angela.js'
 import {cinderPath} from './angela-path.js'
@@ -127,11 +128,13 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   const orbs=judgmentZones(g,team,include)
   const notes=noteZones(g,team,seconds,include)
   const plan=timeZones(g,team,seconds,travel,include)
-  const motionNeeded=tremor?.vault||echo||dian||halberd||stars?.waves||notes.length||plan||daggers.length||bolts.length||fans.length
+  const sweep=tremor?.vault||echo||dian||halberd||stars?.waves||daggers.length||bolts.length||fans.length||
+    flames.length||feathers.some(p=>!p.seen)
+  const motionNeeded=sweep||notes.length||plan
   const visible=g.units.filter(e=>{
     if(!e.hp||e.team===team||e.retired||e.returning||e.kind==='base'||e.kind==='tower')return false
     const reach=travel(e)
-    return (due(e)||(lightning||motionNeeded)&&e.halberd||motionNeeded&&e.tempestDash||tremor?.vault&&e.nimbus||
+    return (due(e)||(lightning||motionNeeded)&&e.halberd||motionNeeded&&strikeDash(e)||tremor?.vault&&e.nimbus||
       zones.some(z=>dist(e,z.center)<=z.radius+reach+1e-8)||
       winds.some(w=>dist(e,w)<=w.radius+reach+1e-8)||
       fans.some(a=>dist(e,a.fan)<=reach+fanSpeed*seconds+Math.hypot(fanFront,a.fan.width)+1e-8))&&
@@ -236,7 +239,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   const clock=plan&&timeFlight(g,plan,frame,bodies,hit,schedule)
   // Sling scans before all Tempest steps. Keep the previous pose until
   // this frame's dagger has crossed, then advance for fuses, Soul Impact and Oak Bolt.
-  const motion=clock||(tremor?.vault||echo||dian||halberd||stars?.waves||daggers.length||bolts.length||fans.length?projectileMotion(g,frame,bodies):null)
+  const motion=clock||(sweep?projectileMotion(g,frame,bodies):null)
   const chain=notes.length?noteFlight(g,notes,bodies,frame,hit):null
   const fields=winds.map(w=>({w,seen:visits(w.struck),last:impactTime(g.time,w.lastScan-g.time)}))
   const lastField=Math.max(arthur?.last??0,cudgel?.last??0,echo?.last??0,tremor?.last??0,magma?.last??0,dian?.last??0,halberd?.last??0,hammer?.last??0,mech?.last??0,warrior?.last??0,stars?.last??0,gao?.last??0,splashes.at(-1)?.at??0,blessing?.at??0,...marked.map(b=>b.dagger.until),pulses?.last??0,blasts?.last??0,...fields.map(f=>f.last))

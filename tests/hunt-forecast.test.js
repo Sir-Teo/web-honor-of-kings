@@ -4735,3 +4735,39 @@ test('Blade Tempest Smite recomputes isolation when a staff dash crosses the cam
     if(!offset)assert.equal(v.hp,hint.remaining)
   }
 })
+
+test('Smite follows first contact, partial fireball spreads and delayed Cinders around moving heroes',()=>{
+  for(const [name,id,offset,ticks,count] of [
+    ['Volley',167,0,6,1],['Volley',166,1.5,6,0],['Burst',537,0,5,3],['Burst',193,1.5,5,0],
+    ['Fireballs',167,3.5,12,2],['Fireballs',193,2.5,12,0],['Cinders',193,2.5,37,1],['Cinders',537,3.5,11,0]
+  ]){
+    const arrow=name==='Volley'||name==='Burst',orb=name==='Cinders'
+    const {g,u,v,a,step,cue}=arrow?castVolley({burst:name==='Burst'}):castFire(Number(orb),{hp:1630})
+    step(arrow?1:orb?6:8)
+    const e=Object.assign(g.makeHero(heroes.find(h=>h.id===id),1,1),{
+      x:a.x+3,y:a.y+offset,ranks:[1,1,1],revealed:g.time+5
+    })
+    g.heroes.push(e)
+    g.units.push(e)
+    const y=offset>1?-1:1
+    if(id===537||id===193)assert.ok(g.cast(e,id===537?0:1,{x:0,y}))
+    else{
+      if(id===167)e.empowered=g.time+4
+      else e.charge=g.time+4
+      g.attack(e,g.add(0,'minion',{x:e.x,y:e.y+5.5*y},5000,1,1))
+      assert.ok(e.staffDash||e.chargeDash)
+    }
+    const snapshot=()=>[g.seed,v.hp,v.aggro,v.burning,e.x,e.y,e.hp,e.stun,g.cinders.length]
+    const before=snapshot(),at=advanceTime(g.time,ticks/30),hint=cue()
+    assert.equal(huntContacts(g,u,v,at).length,count)
+    if(count){
+      assert.equal(hint.reason,name+' → Smite')
+      assert.equal(hint.at,at)
+    }else assert.equal(hint.text,'30 HP to Smite')
+    assert.deepEqual(snapshot(),before)
+    step(ticks-1)
+    assert.equal(v.hp,1630)
+    step()
+    assert.ok(Math.abs(v.hp-(hint.remaining??1630))<1e-7)
+  }
+})

@@ -5,7 +5,7 @@ const sendTouch=require('./send-touch.cjs')
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
 async function check(browser,width,height,own=false,steer=false){
-  const touch=width<1000,canvas=width<600
+  const touch=width<1000,canvas=width<600,thunder=steer==='thunder'
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   p.setDefaultTimeout(10000)
   const errors=[]
@@ -37,10 +37,18 @@ async function check(browser,width,height,own=false,steer=false){
   },canvas)
   await p.goto(url)
   await press('#solo')
-  const pick=own?'Xiao Qiao':'Wukong'
+  const pick=own?'Xiao Qiao':thunder?'Devara':'Wukong'
   await press('.roster button:has-text("'+pick+'")')
   await press('#practice')
   await press('.opponents [value="'+(own?167:106)+'"]')
+  if(thunder)await p.evaluate(async()=>{
+    const {Match}=await import('./game.js')
+    const tick=Match.prototype.tick
+    Match.prototype.tick=function(...args){
+      window.hero=this.player
+      return tick.apply(this,args)
+    }
+  })
   await press('.practicePicker .gold')
   await p.waitForSelector('#score time')
   await press('#training')
@@ -134,6 +142,21 @@ async function check(browser,width,height,own=false,steer=false){
     const flight=await step(1)
     await capture('flight')
     for(const part of ['exit','Fan ×2 · 0.4s'])assert.ok(flight.includes(part),flight.join(', '))
+    if(thunder){
+      const dash=await skillGesture(p,p.locator('.spell.s0'),touch)
+      await dash.down()
+      await dash.move(42,42)
+      await dash.up()
+      assert.deepEqual(await step(1),[])
+      const shield=await p.evaluate(()=>hero.lightningDash&&hero.shield)
+      assert.ok(shield>0)
+      await capture('thunder')
+      assert.deepEqual(await step(33),[])
+      assert.equal(await p.evaluate(()=>hero.shield),shield)
+      assert.deepEqual(errors,[])
+      console.log(width,height,'Thunderblaze clears both fan sweeps')
+      return p.close()
+    }
     await p.waitForSelector('.spell.s0[data-block]')
     if(steer){
       // One pass still connects, but the held direction clears the
@@ -180,6 +203,6 @@ async function check(browser,width,height,own=false,steer=false){
 ;(async()=>{
   const browser=await launch()
   try{
-    for(const size of [[740,320,false,true],[1280,720,false,true],[1280,720],[568,320],[390,844],[390,844,true],[844,390,true],[1280,720,true]])await check(browser,...size)
+    for(const size of [[568,320,false,'thunder'],[740,320,false,true],[1280,720,false,true],[1280,720],[568,320],[390,844],[390,844,true],[844,390,true],[1280,720,true]])await check(browser,...size)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

@@ -131,7 +131,7 @@ import {bombAdvice,blastAllies,bombPoint} from './bomb-safety.js'
 import {strikeDash} from './strike-motion.js'
 import {timeGuide,timeCaption} from './time-guide.js'
 import {timePoint} from './sun-bin.js'
-import {healAim} from './heal-aim.js'
+import {healAim,queuedHealAim} from './heal-aim.js'
 import {controlTargets,controlCaption} from './area-control.js'
 import {markerPosition,aimMarker,aimMarkers,placeMarkers,paintMarkers,pointToContact} from './aim-marker.js'
 import {iceGuide,iceCaption} from './ice-forecast.js'
@@ -2958,6 +2958,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const aim=game.input.preview
     const spec=game.input.shape
     const gearAim=game.input.inspectRoam&&!aim&&ending==null&&roamAim(game)
+    const reservedHeal=!aim&&!gearAim&&ending==null&&queuedHealAim(game)
     if(gearAim){
       drawAim(ctx,screen(player),s,aspect,{kind:'self',reach:gearAim.reach},player.face,player)
       if(gearAim.ally)drawLink(ctx,screen,player,t,true,gearAim.ally)
@@ -3106,7 +3107,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     if(echo)for(const {e,p,inside} of echo.trails)markStride(e,p,inside)
     const notes=notePreview(game,flashPoint,e=>hidden.has(e))
-    if(notes?.queued)drawAim(ctx,screen(player),s,aspect,shape(player.hero,1),notes.queued,player)
+    if(notes?.queued){
+      const start=notes.origin||player
+      drawAim(ctx,screen(start),s,aspect,shape(player.hero,1),notes.queued,start)
+    }
     if(notes)for(const {target,p,inside} of notes.trails)markStride(target,p,inside)
     const clock=timeGuide(game,flashPoint,e=>hidden.has(e))
     if(clock){
@@ -3132,7 +3136,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     if(ending==null&&marker)enemyHud?.drawLink(hud,hudPoint,marker.target,hidden,w,h,s)
     const sling=!split&&player.hero.id===153?slingPreview(game,flashPoint,e=>hidden.has(e)):undefined
-    const throwPoint=sling?.planned&&dist(sling.origin,player)>.1&&sling.origin
+    const throwOrigin=notes?.origin||!clock?.shot&&clock?.origin||sling?.planned&&sling.origin
+    const throwPoint=throwOrigin&&dist(throwOrigin,player)>.1&&throwOrigin
     if(throwPoint){
       const end=screen(throwPoint)
       ctx.save()
@@ -3157,7 +3162,15 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       let caption
       if(cancelBounds&&game.input.bufferedSkill&&!game.input.preview){
         const contact=notes?.path[0]?.p??clock?.center
-        if(contact)caption=cancelCaption(cancelBounds,screen(contact),1.65*s)
+        if(reservedHeal){
+          // Keep Cancel under the thumb, but reveal an ally moving into
+          // the opening pulse even when the caster is still disabled.
+          for(const {target,point=target} of reservedHeal.targets){
+            if(target===player)continue
+            caption=cancelCaption(cancelBounds,screen(point),coverageRadius(reservedHeal.name))
+            if(caption)break
+          }
+        }else if(contact)caption=cancelCaption(cancelBounds,screen(contact),1.65*s)
         else if(blastPlan?.spec.kind==='area')caption=cancelCaption(cancelBounds,screen(blastPlan.center),1.4*s)
         else{
           const guide=sweepAim??magma??tremor
@@ -4441,6 +4454,35 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         hud.restore()
       }
     }
+    function coverageRadius(name){
+      return (name==='Tune'?2.2:name==='Heal'?1.6:1.65)*s
+    }
+    function drawCoverage(){
+      const {name,targets}=healingAim
+      const flux=name==='Time Flux',tune=name==='Tune'
+      const taken=occupied.concat(barControls),labels=[]
+      hud.save()
+      hud.font='bold 12px HoK'
+      hud.textAlign='center'
+      hud.textBaseline='middle'
+      for(const {target,amount,point=target} of targets){
+        const color=tune?'#ffe09c':flux&&amount?'#ffdc87':name==='Heal'?'#8effac':'#97ffea'
+        if(point!==target&&dist(target,point)>.4)markStride(target,point,true)
+        ring(...screen(point),coverageRadius(name),color,tune||flux&&amount?3:2)
+        if(!amount)continue
+        const [x,y]=hudPoint(point)
+        if(x<0||x>w||y<0||y>h)continue
+        labels.push({x,y,text:'+'+amount+(flux?' · '+healingAim.when:''),color})
+      }
+      aimMarkers(hud,labels,s*(tune?1.7:1.3),w,h,taken)
+      hud.restore()
+    }
+    if(reservedHeal){
+      healingAim=reservedHeal
+      const origin=healingAim.origin??player
+      drawAim(ctx,screen(origin),s,aspect,shape(player.hero,game.input.bufferedSkill.i),null,origin)
+      drawCoverage()
+    }
     if(aim&&!echo&&!groundAim&&!impact&&!shotGuide&&!game.input.cancel&&game.input.shape!==burst){
       let spec=game.input.shape,direction=aim
       if(game.input.castError)spec={kind:'self',reach:spec.reach}
@@ -4630,30 +4672,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         if(vaultHit?.label)groundLabel(e,vaultHit.label,vaultHit.blocked?'#ffab94':'#ffe087',2*s)
       }
       healingAim=healAim(game,spec)
-      const aimCenter=healingAim?.origin??soul?.origin??roaring?.plan.origin??launch
+      const aimCenter=healingAim?.origin??notes?.origin??soul?.origin??roaring?.plan.origin??launch
       const flameGuide=flame&&(blink||flame.spec===spec)
       if((!sweepAim||player.hero.id===538)&&!tempest&&!flameGuide&&(!clock||clock.shot)&&!indicator&&spec.kind!=='sector'&&spec.kind!=='area'&&spec.kind!=='box')
         drawAim(ctx,screen(aimCenter),s,aspect,pierce?.spec===spec?pierce.guide:spec,direction,aimCenter,!!indicator)
-      if(healingAim){
-        const {name,targets}=healingAim
-        const flux=name==='Time Flux',tune=name==='Tune'
-        const taken=occupied.concat(barControls),labels=[]
-        hud.save()
-        hud.font='bold 12px HoK'
-        hud.textAlign='center'
-        hud.textBaseline='middle'
-        for(const {target,amount,point=target} of targets){
-          const color=tune?'#ffe09c':flux&&amount?'#ffdc87':name==='Heal'?'#8effac':'#97ffea'
-          if(point!==target&&dist(target,point)>.4)markStride(target,point,true)
-          ring(...screen(point),(tune?2.2:name==='Heal'?1.6:1.65)*s,color,tune||flux&&amount?3:2)
-          if(!amount)continue
-          const [x,y]=hudPoint(point)
-          if(x<0||x>w||y<0||y>h)continue
-          labels.push({x,y,text:'+'+amount+(flux?' · '+healingAim.when:''),color})
-        }
-        aimMarkers(hud,labels,s*(tune?1.7:1.3),w,h,taken)
-        hud.restore()
-      }
+      if(healingAim)drawCoverage()
       if(!notes&&player.hero.id===184&&!game.settings.leadAim&&spec===shape(player.hero,1)){
         const path=earwormChain(game,player,aim,e=>hidden.has(e))
         const first=path[0]?.target

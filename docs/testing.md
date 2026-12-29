@@ -248,7 +248,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Cai Yan’s passive, healing forecasts, cooldown, replay and hero preview | `node --test tests/song-passive.test.js` and `node tests/song-passive.cjs` and `node tests/song-frame.cjs` |
 | Queued heals through dashes, Time Flux coverage and Hymn’s six pulses on the health bar | `node --test tests/healing.test.js tests/charge-timer.test.js` and `SONG_DASH=1 node tests/song-position.cjs` |
 | Cai Yan’s movement between pulses, shared healing, defense and Tune target changes | `node --test tests/song-flow.test.js tests/song-position.test.js` and `node tests/song-position.cjs` |
-| Earworm, Time Bomb and Time Lapse during a staff lunge, Charge or Thunderblaze | `node --test tests/support-throws.test.js` and `node tests/support-throws.cjs` |
+| Earworm, Time Bomb and Time Lapse during a staff lunge, Charge or Thunderblaze | `node --test tests/support-throws.test.js` and `node tests/support-throws.cjs`. For two-finger steering, run `node tests/support-throws.cjs http://127.0.0.1:4180/ 1 steer`. Use slot 0 for Time Bomb and 2 for Time Lapse. |
 | Earworm against moving targets, bounce order, remaining damage and Flash during the throw | `node --test tests/note-lead.test.js` and `node tests/note-lead.cjs` |
 | Earworm prediction, blocks, minion interception, fog and group aim | `node --test tests/earworm-guide.test.js` and `node tests/earworm-guide.cjs` |
 | Tremble, Mortals sweep countdown, rim crossings, Nimbus, joystick flicks and two-finger Flash | `node --test tests/arena-aim.test.js` and `node tests/arena-aim.cjs`, `WEBGL=1 node tests/arena-aim.cjs` |
@@ -281,6 +281,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Gao’s opening cut and locked shadow, moving camps, crowded allied HP bars, Smite targeting and release in both phone orientations | `SPLIT_SWEEP=1 node --test tests/hunt-forecast.test.js`, `SPLIT=1 node tests/hunt-forecast.cjs`, `SPLIT=1 WEBGL=1 node tests/hunt-forecast.cjs` |
 | Devara’s wave and Legacy bounces in the Smite guide, including the HP strip, KO warning, accessible countdown and release | `THUNDER=1 node tests/hunt-forecast.cjs` |
 | Shark Cannon and Burning Sun Arrow splash, Recall between shots, hero interception, camp resets, Smite timing and Last Hit rewards | `node --test tests/piercing-farm.test.js tests/hunt-forecast.test.js`, `SPLASH=1 node tests/hunt-forecast.cjs`, `SPLASH=1 node tests/piercing-farm.cjs` and `SPLASH=1 WEBGL=1 node tests/piercing-farm.cjs` |
+| Dashing heroes crossing Garuda’s arrows and Angela’s fireballs and Cinders | `SWEEP_BLOCK=1 node tests/piercing-farm.cjs` |
 | Garuda’s released Volley and Burst arrows, interception, Last Hit rewards and Smite timing | `node --test tests/piercing-farm.test.js tests/hunt-forecast.test.js`, `VOLLEY=1 node tests/hunt-forecast.cjs`, `VOLLEY=1 node tests/piercing-farm.cjs` and `VOLLEY=1 WEBGL=1 node tests/piercing-farm.cjs` |
 | Angela’s beam steering, channel interruption, Burning, Smite timing and Last Hit selection | `BEAM=1 node tests/hunt-forecast.cjs`, `BEAM=1 node tests/piercing-farm.cjs` and `node --test tests/hunt-forecast.test.js tests/piercing-farm.test.js tests/beam-danger.test.js tests/bot-beam.test.js` |
 | Devara’s two Judgment blasts, interception, knockback, camp resets, Smite range and Last Hit targets | `JUDGMENT=1 node tests/hunt-forecast.cjs`, `JUDGMENT=1 node tests/piercing-farm.cjs` and `node --test tests/hunt-forecast.test.js tests/piercing-farm.test.js tests/judgment.test.js` |
@@ -340,7 +341,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Burst Ram, Thunderblaze, Cloudchaser, Strike, Cleave, Leap of Fury and Outburst warnings, walking exits, Flash, Shroud and Sling detonation timing | `node --test tests/dash-danger.test.js tests/dian-danger.test.js tests/gao-danger.test.js`, `node tests/flash-danger.cjs`, `node tests/dash-danger.cjs`, `WEBGL=1 node tests/dash-danger.cjs` |
 | Time Bomb, Sling, Soul Impact, Oak Bolt, Earworm and Vortex Brand warnings, unit interception, crossing shots, Shroud, Flash, Thunderblaze and walking exits | `node --test tests/piercing-danger.test.js`, `node tests/piercing-danger.cjs` |
 | Blossoming Fan against moving heroes and soldiers, return timing and Smart Flash | `node --test tests/fan-lead.test.js` and `node tests/fan-lead.cjs` |
-| Blossoming Fan, walking guides, bot steering, Flash, split hits and dodges | `node --test tests/fan-danger.test.js`, `node tests/fan-danger.cjs` |
+| Blossoming Fan, Thunderblaze escapes, crossing allies, steering, Flash, split hits and dodges | `node --test tests/fan-danger.test.js`, `node tests/fan-danger.cjs` |
 | Scorching Barrage, split hits, moving blockers, shields, group targeting and sidesteps | `node --test tests/barrage-danger.test.js`, `node tests/barrage-danger.cjs`, `node tests/cinder-danger.cjs` |
 | Chaos Cinders, moving pulses, Blade Tempest interceptions, assisted aim, tapping HP bars while stunned and escape routes | `node --test tests/cinder-danger.test.js`, `node tests/cinder-danger.cjs` |
 | Arthur’s Whirl and charged attack together, including the damage report, Shroud, shield breaks and early stops | `node --test tests/charge-aim.test.js`, `CHARGE=combo node tests/tempest-aim.cjs`, `CHARGE=combo WEBGL=1 node tests/tempest-aim.cjs` |
@@ -398,7 +399,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Time Lapse opening, splash, diagonal hits, Shroud, Flash, walking out and reentering before the second hit | `LAPSE_ROUTES=1 node --test tests/piercing-danger.test.js tests/time-lead.test.js tests/bot-projectiles.test.js`, `node tests/lapse-danger.cjs`, `WEBGL=1 node tests/lapse-danger.cjs` |
 | Time Bomb and Time Lapse against moving targets, interception, queued casts and damage estimates | `node --test tests/time-lead.test.js` and `node tests/time-lead.cjs` |
 | Time Bomb carriers, hidden caster, turn away and reverse, Flash blast radius, bot movement and replay perspective | `node --test tests/bomb-safety.test.js tests/spell-recording.test.js`, `node tests/bomb-safety.cjs` |
-| Sun Bin’s queued Time Flux, shields, Destiny saves, escape speed and healing preview | `node --test tests/flux-aid.test.js tests/flux-protection.test.js` and `node tests/flux-aid.cjs` |
+| Sun Bin’s queued Time Flux, shields, Destiny saves, escape speed and healing preview | `node --test tests/flux-aid.test.js tests/flux-protection.test.js`, `node tests/flux-aid.cjs` and `FLUX_QUEUE=1 node tests/flux-aid.cjs` |
 | Sun Bin’s countdown on heroes and camps, Time Flux and Time Lapse | `node tests/sun-clock.cjs`, `node tests/sun-bin.cjs` |
 | Wukong’s seven-second staff preview and combat glow | `node tests/staff-preview.cjs`, `node tests/staff-power.cjs` |
 | Ying’s Spin and Sweep transitions and landing aim | `node tests/ying-aim.cjs` |

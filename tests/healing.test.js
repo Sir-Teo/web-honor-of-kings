@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {healAim} from '../web/heal-aim.js'
+import {healAim,queuedHealAim} from '../web/heal-aim.js'
 import {shape} from '../web/aim.js'
 import {requestSkill} from '../web/skill-buffer.js'
 import {teamEvents} from '../web/song-flow.js'
@@ -188,7 +188,12 @@ test('queued Hymn, Tune and Time Flux check '+name+' on their own activation tic
     assert.equal(!!row,covered)
     assert.deepEqual([ally.x,ally.y,ally.hp,p.mana,g.queue.length],before)
     assert.ok(requestSkill(g,slot))
-    step(5)
+    const queued=()=>queuedHealAim(g).targets.find(r=>r.target===ally)
+    assert.deepEqual(queued(),row)
+    step(3)
+    assert.equal(!!queued(),covered)
+    step(2)
+    assert.equal(queuedHealAim(g),undefined)
     if(flux)assert.equal(!!ally.flux,covered)
     else{
       const [first]=teamEvents(g,p.team,p.team,6/30)
@@ -201,5 +206,40 @@ test('queued Hymn, Tune and Time Flux check '+name+' on their own activation tic
       assert.ok(Math.abs(ally.x-row.point.x)<1e-7)
       assert.ok(Math.abs(ally.y-row.point.y)<1e-7)
     }
+  }
+})
+
+test('queued support updates eligibility without spending a cast or reviving a stale request',()=>{
+  for(const slot of [0,1,2]){
+    const {g,p,ally,step}=openingPulse(169,3,false,slot===1?118:184)
+    p.stun=.2
+    assert.ok(requestSkill(g,slot))
+    const q=g.input.bufferedSkill,until=q.until,mana=p.mana
+    const covered=()=>queuedHealAim(g)?.targets.some(r=>r.target===ally)
+    assert.equal(covered(),true)
+    ally.x+=10
+    assert.equal(covered(),false)
+    ally.x-=10
+    assert.equal(covered(),true)
+    g.input.preview={x:1,y:0}
+    assert.equal(queuedHealAim(g),undefined)
+    g.input.preview=null
+    g.input.cancel=true
+    assert.equal(queuedHealAim(g),undefined)
+    g.input.cancel=false
+    q.until=.1
+    assert.equal(queuedHealAim(g),undefined)
+    q.until=until
+    q.life--
+    assert.equal(queuedHealAim(g),undefined)
+    q.life++
+    assert.equal(p.mana,mana)
+    assert.equal(g.input.bufferedSkill,q)
+    assert.equal(covered(),true)
+    p.stun=1
+    assert.equal(queuedHealAim(g),undefined)
+    step(1)
+    assert.ok(!g.input.bufferedSkill)
+    assert.equal(p.cd[slot],0)
   }
 })

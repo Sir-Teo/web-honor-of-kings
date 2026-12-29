@@ -691,6 +691,10 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
       }
       continue
     }
+    // A soldier directly behind the ally can lose both its HP and
+    // its tap center. Allow the extra height of a dial or cast track
+    // when the player occupies the next row.
+    const stacked=units.some(m=>m.laneBody&&crosses(m.laneBody,box))
     // A timed buff like Fury adds a full track below mana. Preserve
     // its atlas scale and move the whole group above the player's bar.
     if(b.castingAlly){
@@ -700,9 +704,20 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
         if(m.u.kind==='minion')fixed.push(bounds(m))
         if(m.core)fixed.push(m.core)
       }
-      const row=above(b.x,b.y,b.x-box.left,box.right-b.x,b.y-(box.barTop??box.top),
-        box.bottom-b.y,fixed,w,44,box,false,0)
+      const fit=x=>above(x,Math.round(b.y),b.x-box.left,box.right-b.x,b.y-(box.barTop??box.top),
+        box.bottom-b.y,fixed,w,stacked?52:44,box,false,0)
+      let x=b.x,row=fit(x)
+      if(!row&&stacked){
+        // A raised enemy can occupy the whole row over the player.
+        // Tuck the channel next to it, within half the padded frame.
+        const foe=heroes.find(a=>a.plainEnemy&&a.compact&&a.x>x&&a.bounds.bottom<box.top)
+        if(foe){
+          x=Math.floor(foe.bounds.left)-1-Math.ceil(box.right-b.x)
+          if(x<b.x&&b.x-x<=Math.ceil((box.right-box.left)/2)+1)row=fit(x)
+        }
+      }
       if(row&&row.bottom<=h-2){
+        b.x=box.x=x
         b.compact={y:row.y,k:b.heroScale}
         b.hideName=true
         Object.assign(box,row)
@@ -714,13 +729,9 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
       liftWill(b,obstacles(),occupied,w,h,focus,focusBox,focusY)
       continue
     }
-    // Reuse the minimum Battle_Atlas scale, including the level dial.
-    const k=.32
-    let row=above(b.x,b.y,149*k,97*k,17*k,43*k,obstacles(),w,44,box)
-    // An ally can hide the tap center of a wounded soldier while
-    // the player covers its HP. Allow one more rim above both bars.
-    if(!row&&b.plainAlly&&units.some(m=>m.laneBody&&crosses(m.laneBody,box)))
-      row=above(b.x,b.y,149*k,97*k,17*k,43*k,obstacles(),w,48,box)
+    // Start with the normal compact frame, including the level dial.
+    let k=.32
+    let row=above(b.x,b.y,149*k,97*k,17*k,43*k,obstacles(),w,stacked?52:44,box)
     // The enemy's control banner can take the last row above a
     // landing ally. Allow one extra track only under that banner.
     if(!row&&b.plainAlly){
@@ -756,12 +767,17 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     if(!row&&b.plainAlly){
       const front=heroes.find(a=>a.primary&&a.x<b.x&&a.y-(a.bounds.barTop??a.bounds.top)>=28&&
         crosses(a.bounds,box,3))
-      if(front){
-        const x=Math.ceil(front.bounds.right)+1+Math.ceil(149*k)
-        if(x>b.x&&x-b.x<=93*k){
-          row=above(x,b.y,149*k,97*k,17*k,43*k,obstacles(),w,44,box)
-          if(row&&row.bottom<=h)b.x=box.x=x
-        }
+      // A rising model can push this row against chat during a lunge.
+      // The narrower frame must still cover the original anchor.
+      if(front)for(const size of [k,.30]){
+        const x=Math.ceil(front.bounds.right)+1+Math.ceil(149*size)
+        if(x<=b.x||x-b.x>123*size)continue
+        const slot=above(x,b.y,149*size,97*size,17*size,43*size,obstacles(),w,44,box)
+        if(!slot||slot.bottom>h)continue
+        b.x=box.x=x
+        k=size
+        row=slot
+        break
       }
     }
     // The signal column can clip just the end of an ally's compact
@@ -1092,8 +1108,10 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     // above() already adds a one-pixel rim to the candidate.
     const tight=covered&&b.finish&&!b.highlight&&b.style
     const half=tight?Math.max(width/2,b.style.frame[0]*b.scale/2-1):0
-    const stacked=covered&&b.laneBody&&heroes.some(a=>a.plainAlly&&a.compact&&a.bounds.right>left&&a.bounds.left<end)
-    const row=above(x,y,half||b.left,half||b.right,b.above,b.below,blocks,w,stacked?48:covered?40:20,own)
+    const stacked=covered&&b.laneBody&&heroes.find(a=>(a.plainAlly||a.castingAlly)&&a.compact&&a.bounds.right>left&&a.bounds.left<end)
+    // A raised enemy reserves a lock caption above the channel.
+    const limit=stacked?.castingAlly?68:stacked?48:covered?40:20
+    const row=above(x,y,half||b.left,half||b.right,b.above,b.below,blocks,w,limit,own)
     if(!row||row.bottom>h-2)return 0
     // Reserve the destination before easing. A second white strip must
     // not chase its neighbor while that neighbor moves into the free row.
@@ -1132,10 +1150,15 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     if(!m)continue
     const x=Math.max(Math.round(a.x),Math.ceil(m.laneBody.right)+49),box=a.bounds
     if(x-48<box.left||x+32>box.right||y-6<box.top||y+14>box.bottom)continue
+    // Use spare height inside the old frame to keep the compact dial
+    // below the player's resource strip and outside the player's tap.
+    const front=heroes.find(b=>b.primary&&b.y<y&&crosses(b.bounds,box))
+    const floor=front&&Math.ceil(Math.round(front.y)+43*front.heroScale+17*.32)
+    const row=floor>y&&floor+14<=box.bottom?floor:y
     a.x=box.x=x
-    a.compact={y,k:.32}
+    a.compact={y:row,k:.32}
     a.hideName=true
-    Object.assign(box,{left:x-48,right:x+32,top:y-6,bottom:y+14})
+    Object.assign(box,{left:x-48,right:x+32,top:row-6,bottom:row+14})
   }
 
   // Keep Resist above the full HP track. When just the level dial

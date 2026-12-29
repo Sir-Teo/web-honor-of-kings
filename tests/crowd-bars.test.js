@@ -1930,18 +1930,49 @@ test('a wounded soldier between a raised ally and a dash keeps its white strip a
 })
 
 test('a teammate beside the silenced player keeps the dial clear under chat while entering Hymn',()=>{
-  for(const mode of ['clear','blocked','distant','ordinary']){
+  for(const mode of ['clear','arriving','blocked','distant','ordinary']){
     const {self,ally,draw}=fight(320)
     Object.assign(self,{x:160,y:209.81,width:69.565})
     if(mode!=='ordinary')self.u.silence=61
-    Object.assign(ally,{x:mode==='distant'?205:223.3,y:212.59,width:69.565,
+    const anchor=mode==='distant'?205:mode==='arriving'?213:223.3
+    Object.assign(ally,{x:anchor,y:212.59,width:69.565,
       body:{left:213.86,right:232.96,top:237.88,bottom:255.65}})
-    const chat={left:281.61,right:313.61,top:168.36,bottom:mode==='blocked'?232:200.36}
+    if(mode==='arriving')ally.body.top=212.3
+    const chat={left:mode==='blocked'?279:281.61,right:313.61,top:168.36,bottom:mode==='blocked'?232:200.36}
     draw({bars:[self,ally],units:[],hud:[chat]})
-    if(mode==='clear'){
-      assert.ok(ally.compact&&ally.x>223.3&&ally.x-223.3<=30)
+    if(mode==='clear'||mode==='arriving'){
+      assert.ok(ally.compact&&ally.x>anchor&&ally.x-anchor<=123*ally.compact.k)
+      assert.equal(ally.compact.k,mode==='arriving'?.30:.32)
       for(const box of [self.bounds,chat,ally.body])assert.ok(!overlaps(ally.bounds,box))
       assert.equal(ally.bounds.x,ally.x)
-    }else assert.equal(ally.x,mode==='distant'?205:223.3)
+    }else assert.equal(ally.x,anchor)
+  }
+})
+
+test('a volley timer and a low allied dial leave the wounded soldier above both strips',()=>{
+  for(const [width,waiting] of [[320,true],[320,false],[740,false]]){
+    const {self,enemy,ally,draw}=fight(width)
+    const portrait=width===320,k=(portrait?69.565:82.22)/186
+    Object.assign(self,{x:width/2,y:portrait?206.33:102.67,width:186*k})
+    Object.assign(ally,{x:portrait?132.17:337.11,y:portrait?218.21:126.57,width:186*k})
+    if(portrait){
+      Object.assign(ally.u,{hero:{id:110},volley:{start:59,end:63}})
+      ally.casting=castTimer(ally.u,60)
+    }
+    Object.assign(enemy,{x:portrait?173.91:386.44,y:portrait?waiting?216.82:223.02:128.49,width:186*k})
+    const g={player:self.u,time:60,settings:{},units:[]}
+    const x=portrait?118.26:320.67,y=portrait?231.25:130.66,r=portrait?10.44:12.34
+    const m=unitBar(g,{kind:'minion',team:1,x:47,y:48,hp:50,max:600},x,portrait?209.97:106.97,k,186*k)
+    m.finish=true
+    m.laneBody={x,y,left:x-r,right:x+r,top:y-r,bottom:y+r}
+    draw({bars:[self,ally,enemy],units:[m]})
+    assert.ok(ally.compact&&ally.y-ally.compact.y<=52)
+    assert.ok(m.bounds.bottom<ally.bounds.top&&ally.bounds.bottom<self.bounds.top)
+    if(waiting)assert.ok(ally.bounds.right<=enemy.bounds.left)
+    else{
+      assert.ok(enemy.bounds.left>m.laneBody.right)
+      assert.ok(enemy.compact.y-17*.32>Math.round(self.y)+43*k)
+    }
+    if(portrait)assert.ok(ally.compact.y+ally.casting.top+timerHeight*k<=ally.bounds.bottom)
   }
 })

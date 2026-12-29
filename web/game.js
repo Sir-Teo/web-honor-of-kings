@@ -1854,7 +1854,7 @@ export class Match{
       u===human&&id===153&&i>0&&(!aim||portrait)?gaoOrigin(this,u,i,previewWait(this,i)):
       sun?roaringOrigin(this,advanceTime(t,previewWait(this,i))):
       (moon||cloud||star)&&!aim&&!portrait?yingOrigin(this,u,i,previewWait(this,i)):
-      u===human&&groundCast(id,i)?blastOrigin(this,i):castOrigin(u,i,t)??u
+      u===human&&(groundCast(id,i)||supportThrow(id,i))?blastOrigin(this,i):castOrigin(u,i,t)??u
     // Both sources are already validated. Hiding portrait buttons must
     // not disable a hero lock acquired with the precision wheel.
     const releasePoint=lianWait?lianTarget(this,Math.round(lianWait*tickRate)):
@@ -1961,7 +1961,7 @@ export class Match{
       aim=tapSmash(this,target,aim||directStrike||strikeFacing(u,dir(u,target)),lockedAim)??aim
     }else if(id===118&&i!==1&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&
       (this.settings.leadAim||this.settings.groupAim&&!lockedAim)){
-      aim=tapTime(this,u,i,target,aim||dir(u,placement||target),lockedAim,queued)
+      aim=tapTime(this,u,i,target,aim||dir(origin,placement||target),lockedAim,queued,origin)
     }else if(sling&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&this.settings.leadAim){
       aim=tapSling(this,u,target,aim||strikeFacing(u,dir(origin,target)),origin)
     }else if(id===110&&i===2&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&
@@ -2001,11 +2001,11 @@ export class Match{
     }else if(id===184&&i===1&&u===human&&!portrait&&(!aim||lockedAim)){
       const group=this.settings.groupAim&&!lockedAim
       // A hero outside the ordinary search can still be reached by a bounce.
-      const hero=target?.hero?target:group&&this.settings.target!=='near'&&this.preferredEnemy(16,{heroesOnly:true})
+      const hero=target?.hero?target:group&&this.settings.target!=='near'&&this.preferredEnemy(16,{heroesOnly:true,origin})
       if(hero&&(group||this.settings.leadAim)){
         const point=placement||hero
-        const direct=aim||{...dir(u,point),distance:dist(u,point)}
-        aim=(this.settings.leadAim?tapNote(this,u,hero,direct,group,queued):earwormAim(this,u,hero,direct))??aim
+        const direct=aim||{...dir(origin,point),distance:dist(origin,point)}
+        aim=(this.settings.leadAim?tapNote(this,u,hero,direct,group,queued,origin):earwormAim(this,u,hero,direct,origin))??aim
         if(aim)target=hero
       }
     }else if(!aim&&u===human&&this.settings.groupAim){

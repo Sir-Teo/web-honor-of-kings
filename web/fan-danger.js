@@ -1,3 +1,4 @@
+import {strikeDash} from './strike-motion.js'
 import {combatSpeedChanges,fanDefenseMotion,fanFrames} from './fan-motion.js'
 import {walkLocked,walkStep} from './ground-steering.js'
 import {fanPath,fanArrival,fanContact} from './fan-contacts.js'
@@ -96,7 +97,7 @@ export function fanDanger(g,h){
     const hits=fanRisk(g,legs,h)
     if(!hits.length)continue
     const first=hits[0]
-    const entering=!h.tempestDash&&!!first.point&&!fanArrival(g.time,first.leg,h)
+    const entering=!strikeDash(h)&&!!first.point&&!fanArrival(g.time,first.leg,h)
     const fixed=h.stun>g.time||h.recall||walkLocked(g,h)
     return {hits,entering,exit:fixed||entering?undefined:fanExit(g,h,legs,hits)}
   }

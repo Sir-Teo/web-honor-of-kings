@@ -2,6 +2,7 @@ const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 async function check(browser,width,height,slot){
+  const steering=process.argv[4]==='steer'
   const note=slot===1,pick=note?'Cai Yan':'Sun Bin',tag=['bomb','note','lapse'][slot]
   const page=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:'reduce'})
   const errors=[]
@@ -31,9 +32,9 @@ async function check(browser,width,height,slot){
         g.time=20
         g.wave=Infinity
         g.bot=g.defend=()=>{}
-        Object.assign(p,{x:46,y:50,level:4,ranks:[1,1,1],silence:20.2})
-        window.foe=Object.assign(g.heroes[5],{x:52,y:50,empowered:24,revealed:50,hp:5000,max:5000})
-        g.attack(foe,g.add(0,'minion',{x:52,y:55.5},5000,1,1))
+        Object.assign(p,{x:46,y:50,level:4,ranks:[1,1,1],silence:20+${steering?13:6}/tickRate})
+        window.foe=Object.assign(g.heroes[5],{x:52,y:${steering?47.4:50},empowered:24,revealed:50,hp:5000,max:5000})
+        g.attack(foe,g.add(0,'minion',{x:52,y:foe.y+5.5},5000,1,1))
         if(!foe.staffDash)throw Error('Staff did not start')
       }`)
     await route.fulfill({response,body})
@@ -50,53 +51,91 @@ async function check(browser,width,height,slot){
   const session=await page.context().newCDPSession(page)
   const send=(type,...touchPoints)=>session.send('Input.dispatchTouchEvent',{type,touchPoints})
   const box=await page.locator('.spell.s'+slot).boundingBox()
-  const press={x:box.x+box.width/2,y:box.y+box.height/2,id:1}
+  const press={x:box.x+box.width/2,y:box.y+box.height/2,id:2}
   async function sample(state,n=0){
     const result=await page.evaluate(({slot,n})=>{
       step(n)
       const hit=(guide?.path??guide?.victims)?.find(h=>h.target===foe)
-      return {hint:guide?.description,queued:!!game.input.bufferedSkill,
+      return {hint:guide?.description,caption:document.querySelector('#status span').textContent,
+        origin:guide?.origin?.y,queued:!!game.input.bufferedSkill,
         position:hit&&{x:hit.p.x,y:hit.p.y},loss:hit?.hpLoss??hit?.hit?.loss,
         tick:hit&&Math.ceil(((guide.at??game.time+hit.at)-20)*30-1e-8),
         aria:document.querySelector('.spell.s'+slot).getAttribute('aria-description')}
     },{slot,n})
-    if(process.env.CAPTURE)await page.screenshot({path:'.work/support-'+tag+'-'+state+'-'+width+'.png'})
-    assert.ok(result.hint&&result.aria.includes(result.hint),JSON.stringify(result))
+    if(process.env.CAPTURE)await page.screenshot({path:'.work/support-'+(steering?'steer-':'')+tag+'-'+state+'-'+width+'.png'})
+    if(!steering||state!=='miss')assert.ok(result.hint&&result.aria.includes(result.hint),JSON.stringify(result))
+    if(!note&&state!=='miss'){
+      assert.match(result.aria,/Dash path/)
+      assert.match(result.caption,/Wukong/)
+      assert.doesNotMatch(result.caption,/Dash path/)
+    }
     return result
   }
-  await send('touchStart',press)
-  await send('touchMove',{...press,x:press.x+32})
-  await page.waitForSelector('#skillWheel:not(.tapAim):visible')
-  const miss=await sample('miss')
-  assert.match(miss.aria,/Wukong dashes clear/)
-  assert.equal(miss.position,undefined)
-  await send('touchMove',press)
-  await page.waitForSelector('#skillWheel.tapAim:visible')
-  const hit=await sample('hit')
-  assert.match(hit.aria,/Dash path/)
-  assert.ok(hit.loss>0&&hit.aria.includes('−'+Math.round(hit.loss)+' HP'))
-  assert.deepEqual(hit.position,{x:52,y:54})
-  await send('touchEnd')
-  const queued=await sample('queued',3)
-  assert.ok(queued.queued)
-  const live=await sample('live',4)
-  assert.ok(!live.queued)
-  for(const plan of [queued,live]){
+  let miss,hit,queued,live
+  if(steering){
+    const stick=await page.locator('#stick').boundingBox()
+    const center={x:stick.x+stick.width/2,y:stick.y+stick.height/2,id:1}
+    const north={...center,y:center.y-34},south={...center,y:center.y+34}
+    const aim={...press,x:press.x+32}
+    await send('touchStart',center)
+    await send('touchMove',north)
+    await send('touchStart',north,press)
+    await send('touchMove',north,aim)
+    await page.waitForSelector('#skillWheel:not(.tapAim):visible')
+    await page.waitForFunction(()=>game.input.move.y<-.9)
+    miss=await sample('miss')
+    assert.ok(miss.origin<48.6&&!miss.position)
+    await send('touchMove',south,aim)
+    await page.waitForFunction(()=>game.input.move.y>.9)
+    hit=await sample('hit')
+    assert.ok(hit.origin>51.4&&hit.loss>0)
+    assert.equal(hit.position.y,51.4)
+    await send('touchEnd',aim)
+    queued=await sample('queued',5)
+    assert.ok(queued.queued)
+    assert.ok(Math.abs(queued.origin-hit.origin)<1e-7)
+    const release=await page.evaluate(()=>{
+      step(4);step(4)
+      const shot=game.notes[0]??game.timeShots[0]
+      return {origin:shot.y,dy:shot.dy}
+    })
+    assert.ok(Math.abs(release.origin-hit.origin)<1e-7&&Math.abs(release.dy)<1e-7)
+    await send('touchEnd')
+  }else{
+    await send('touchStart',press)
+    await send('touchMove',{...press,x:press.x+32})
+    await page.waitForSelector('#skillWheel:not(.tapAim):visible')
+    miss=await sample('miss')
+    assert.match(miss.aria,/Wukong dashes clear/)
+    assert.equal(miss.position,undefined)
+    await send('touchMove',press)
+    await page.waitForSelector('#skillWheel.tapAim:visible')
+    hit=await sample('hit')
+    assert.match(hit.aria,/Dash path/)
+    assert.ok(hit.loss>0&&hit.aria.includes('−'+Math.round(hit.loss)+' HP'))
+    assert.deepEqual(hit.position,{x:52,y:54})
+    await send('touchEnd')
+    queued=await sample('queued',3)
+    assert.ok(queued.queued)
+    live=await sample('live',4)
+    assert.ok(!live.queued)
+  }
+  for(const plan of [queued,live].filter(Boolean)){
     assert.equal(plan.loss,hit.loss)
     assert.equal(plan.tick,hit.tick)
     assert.deepEqual(plan.position,hit.position)
   }
-  const landed=await page.evaluate(({slot,tick})=>{
+  const landed=await page.evaluate(({slot,tick,steering})=>{
     function advance(n){
       while(n>0){const chunk=Math.min(5,n);step(chunk);n-=chunk}
     }
-    advance(tick-8)
+    advance(tick-(steering?14:8))
     const before=foe.hp
     step(1)
     const contact=foe.hp
     if(slot===0)advance(90)
     return {before,contact,after:foe.hp}
-  },{slot,tick:hit.tick})
+  },{slot,tick:hit.tick,steering})
   assert.equal(landed.before,5000)
   assert.ok(landed.contact<5000)
   assert.ok(Math.abs(landed.after-(5000-hit.loss))<1e-6,JSON.stringify(landed))

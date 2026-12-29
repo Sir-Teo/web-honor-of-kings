@@ -3,11 +3,20 @@ import {healAmount,healTargets} from './common.js'
 import {restorePreview} from './kits.js'
 import {songAim} from './cai-yan.js'
 import {fluxCovers} from './sun-bin.js'
-import {previewWait} from './skill-buffer.js'
+import {previewWait,queuedSkill} from './skill-buffer.js'
 import {advanceTime,tickRate,impactCountdown} from './match-clock.js'
 import {steering,steerBefore} from './ground-steering.js'
 import {supportPath} from './song-flow.js'
 import {fluxProjection} from './team-aid.js'
+
+// Only self-centered support skills retain coverage between release
+// and activation. A held skill or equipment aim takes priority.
+export function queuedHealAim(g){
+  const {input,player:u}=g,i=input.bufferedSkill?.i
+  if(i==null||g.botPlayer||g.replay||g.winner!=null)return
+  if(!(u.hero.id===184&&(i===0||i===2)||u.hero.id===118&&i===1)||!queuedSkill(g,i))return
+  return healAim(g,shape(u.hero,i))
+}
 
 // The field and teammate portraits share one set of recipients per paint.
 // Keep zeroes in range. Tune can still protect a full-health teammate

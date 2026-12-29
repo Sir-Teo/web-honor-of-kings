@@ -94,7 +94,29 @@ async function run(){
         }),'Wukong’s level and HP clear the silenced player')
         await up()
         assert.ok(await p.evaluate(()=>!!game.input.bufferedSkill))
-        await p.evaluate(()=>step(6))
+        const next=async()=>p.evaluate(async()=>{
+          step(1)
+          await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))
+          const friend=barBoxes.find(b=>b.u===ally),self=barBoxes.find(b=>b.u===game.player)
+          return {left:friend.left,right:self.right,queued:!!game.input.bufferedSkill}
+        })
+        for(let tick=1;tick<=4;tick++){
+          const {left,right,queued}=await next()
+          if(tick===3&&process.env.CAPTURE)await p.screenshot({path:'.work/song-staff-queue-320.png'})
+          assert.ok(queued&&left>right,'ally dial on tick '+tick+' starts at '+left+' beside '+right)
+        }
+        await p.waitForFunction(()=>marks.some(m=>m.text==='+80')&&game.input.bufferedSkill)
+        await p.waitForSelector('#cancelQueued:visible')
+        assert.ok(await p.evaluate(()=>{
+          const rect=document.querySelector('#cancelQueued').getBoundingClientRect()
+          const m=marks.find(mark=>mark.text==='+80')
+          return document.querySelector('#cancelCast').classList.contains('overEnemy')&&
+            (m.x+m.width/2<=rect.left||m.x-m.width/2>=rect.right||m.y+9<=rect.top||m.y-9>=rect.bottom)
+        }),'Cancel leaves the healing target and the +80 estimate visible')
+        assert.equal(await p.getAttribute(portrait,'data-coverage'),'Hymn')
+        await p.evaluate(()=>step(2))
+        await p.waitForFunction(()=>!marks.length)
+        assert.equal(await p.getAttribute(portrait,'data-coverage'),null)
         await p.waitForFunction(()=>pulses.length===1)
         assert.equal(await p.evaluate(()=>game.player.healing),80)
         const first=await p.evaluate(()=>pulses[0])

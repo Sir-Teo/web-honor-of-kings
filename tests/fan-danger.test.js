@@ -529,18 +529,27 @@ test('a dodged outward pass does not spend damage before a second hero',()=>{
   close(damage[0]+damage[1],read.hpLoss)
 })
 
-function dashThroughFan(delay,enter,distance=8,ally=false){
-  const state=defending(ally?8:distance,!ally&&enter?4:0,ally?167:193)
+function dashThroughFan(delay,enter,distance=8,ally=false,id=193){
+  const side=enter?(id===193?4:3.4):0
+  const state=defending(ally?8:distance,ally?0:side,ally?167:id)
   const {g,h,f}=state
-  const k=ally?g.makeHero(hero(193),h.team,1):h
+  const k=ally?g.makeHero(hero(id),h.team,1):h
   if(ally){
-    Object.assign(k,{x:45+distance,y:enter?54:50,revealed:20,nextShop:20})
+    Object.assign(k,{x:45+distance,y:50+side,revealed:20,nextShop:20})
     g.heroes.push(k)
     g.units.push(k)
   }
   k.ranks=[1,1,1]
   for(let n=8;n<delay;n++)g.tick(1/30)
-  assert.ok(g.cast(k,1,{x:0,y:enter?-1:1}))
+  const dir={x:0,y:enter?-1:1}
+  if(id===193||id===537)assert.ok(g.cast(k,id===193?1:0,dir))
+  else{
+    const target=g.add(1,'minion',{x:k.x,y:k.y+4*dir.y},5000,1,1)
+    if(id===166)k.charge=g.time+4
+    else k.empowered=g.time+4
+    g.attack(k,target)
+    assert.ok(k.chargeDash||k.staffDash)
+  }
   return {...state,k,warning:()=>fanDanger(g,h),shield:()=>incomingHits(g,h)?.filter(hit=>hit.source===f)||[]}
 }
 
@@ -606,4 +615,58 @@ test('a dashing ally killed by the outward sweep spends no second hit at the tur
   g.tick(1/30)
   assert.equal(f.hits,3)
   close(h.max-h.hp,predicted.hpLoss)
+})
+
+test('Thunderblaze, charge and staff dashes meet each fan pass on its own sweep',()=>{
+  for(const [id,enter,distance,expected] of [
+    [537,true,8,[25,34]],[537,false,8,[24]],[166,true,8,[27,34]],
+    [167,true,11.75,[33,33]],[167,false,11.75,[]]
+  ]){
+    const {g,h,f,warning,shield,resolve}=dashThroughFan(22,enter,distance,false,id)
+    const before=[h.x,h.y,h.taken,h.shield,f.hits,f.seen.size,g.seed]
+    const risk=warning()
+    assert.deepEqual(ticks(risk?.hits??[]),expected)
+    assert.ok(!risk?.exit&&!risk?.entering)
+    assert.deepEqual(ticks(shield()),expected)
+    assert.equal(flashThreat(g,{x:53,y:50}).at,24/30)
+    const fire=incomingFire(g,h)
+    assert.deepEqual([h.x,h.y,h.taken,h.shield,f.hits,f.seen.size,g.seed],before)
+    const taken=h.taken-h.shield
+    assert.deepEqual(resolve(),expected)
+    close(h.taken-h.shield-taken,fire.damage)
+  }
+})
+
+test('only a visible, uninterrupted allied dash can spend both fan contacts at the turn',()=>{
+  for(const [id,enter,stop,scale] of [[537,true,false,.5],[166,false,false,.8],[167,true,true,.8]]){
+    const {g,h,k,f,shield}=dashThroughFan(22,enter,11.75,true,id)
+    if(stop)k.stun=2
+    const concealed=g.concealed.bind(g)
+    g.concealed=(e,team)=>e===k||concealed(e,team)
+    assert.equal(shield()[1].power,f.power*.8)
+    g.concealed=concealed
+    const hits=shield()
+    assert.deepEqual(hits.map(hit=>hit.power),[f.power,f.power*scale])
+    const projected=fanForecast(g,h,{hits})
+    while(g.time<34/30)g.tick(1/30)
+    assert.equal(f.hits,scale===.5?4:2)
+    close(h.max-h.hp,projected.hpLoss)
+  }
+})
+
+test('a staff hit can slow a sprinting Wukong enough to catch the returning fan',()=>{
+  for(const immune of [false,true]){
+    const {g,h,u,f,resolve}=defending(8,2)
+    const target=g.add(u.team,'minion',{x:h.x,y:h.y-4},5000,1,1)
+    if(immune)target.immune=2
+    h.empowered=g.time+4
+    g.attack(h,target)
+    assert.ok(h.staffDash)
+    h.sprintUntil=g.time+3
+    g.input.move.y=1
+    const expected=immune?[24]:[24,34]
+    assert.deepEqual(ticks(fanDanger(g,h).hits),expected)
+    assert.deepEqual(ticks(incomingHits(g,h).filter(hit=>hit.source===f)),expected)
+    assert.deepEqual(resolve(),expected)
+  }
 })

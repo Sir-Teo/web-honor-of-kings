@@ -1,4 +1,6 @@
 import {defenseMotion} from './homing-arrival.js'
+import {strikeDash,strikeDashPoint} from './strike-motion.js'
+import {sweepMotion} from './strafe-danger.js'
 import {steeringPath} from './ground-steering.js'
 import {advanceNimbus,copyNimbus,endRecall} from './wukong.js'
 import {windBonus} from './boots.js'
@@ -28,15 +30,15 @@ export function fanMotion(g,u,legs,hidden,bot=false){
 // Sample before each walk, including the tick shared by both passes.
 export function fanDefenseMotion(g,legs,h,groundAt){
   if(!legs.length)return
-  const walk=groundAt||!h.tempestDash&&(h.nimbus?steeringPath(g,h):defenseMotion(g,h))
+  const route=fightAt=>sweepMotion(g,h,fightAt)??defenseMotion(g,h,fightAt)
+  const walk=groundAt||(h.nimbus?steeringPath(g,h):route())
   // Both passes resolve after every dash. A crossing ally can lower
   // return damage even when the defender stays put or Flashes.
-  const dashing=g.heroes.filter(e=>e.tempestDash&&e.hp&&e.team===h.team&&
-    (e===h?!groundAt:!g.concealed(e,h.team)))
+  const dashing=g.heroes.filter(e=>e!==h&&e.hp&&e.team===h.team&&strikeDash(e)&&!g.concealed(e,h.team))
   if(!walk&&!dashing.length)return
   const {sweeps,steps}=fanFrames(g,legs)
   const paths=new Map()
-  for(const e of dashing)paths.set(e,{points:steps.map(({at})=>projectilePoint(g,e,at))})
+  for(const e of dashing)paths.set(e,{points:steps.map(({at})=>strikeDashPoint(g,e,at))})
   if(!walk)return {legs,sweeps,paths}
   let points=steps.map(({at})=>walk(at))
   // A damaging outward pass can interrupt Nimbus or remove rested speed
@@ -52,7 +54,7 @@ export function fanDefenseMotion(g,legs,h,groundAt){
         endRecall(rider)
         points.fill({x:rider.x,y:rider.y},n)
       }else{
-        const fighting=defenseMotion(g,h,hit.at)
+        const fighting=route(hit.at)
         points=steps.map(({at})=>fighting(at))
       }
     }

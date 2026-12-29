@@ -3,9 +3,10 @@ const launch=require('./launch-browser.cjs')
 const skillGesture=require('./skill-gesture.cjs')
 
 async function run(){
+  const queue=process.env.FLUX_QUEUE==='1'
   const browser=await launch()
   try{
-    for(const [width,height,canvas] of [[844,390,false],[320,568,true],[390,844,false],[1280,720,false]]){
+    for(const [width,height,canvas] of queue?[[740,320,true]]:[[844,390,false],[320,568,true],[390,844,false],[1280,720,false]]){
       const hasTouch=width<1000
       const p=await browser.newPage({viewport:{width,height},hasTouch})
       p.setDefaultTimeout(13000)
@@ -95,6 +96,39 @@ async function run(){
       await p.waitForFunction(()=>window.estimate?.text==='+200 · 2.2s')
       assert.match(await p.getAttribute(who,'aria-description'),/\+200 HP in 2\.2s/)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/flux-queue-'+width+'.png'})
+      if(queue){
+        await up()
+        await p.waitForSelector('.spell.s1[data-queued]')
+        await p.waitForFunction(()=>window.estimate?.text==='+200 · 2.2s')
+        // Canceling the saved cast clears both the field and the portrait.
+        await press('#cancelQueued')
+        await p.waitForFunction(()=>!game.input.bufferedSkill&&!window.estimate)
+        assert.equal(await p.getAttribute(who,'data-coverage'),null)
+        assert.equal(await p.getAttribute(who,'aria-description'),null)
+        await press(skill)
+        await p.waitForSelector('.spell.s1[data-queued]')
+        await p.evaluate(()=>advance(3))
+        await p.waitForFunction(()=>window.estimate?.text==='+200 · 2.1s')
+        assert.match(await p.getAttribute(who,'aria-description'),/\+200 HP in 2\.1s/)
+        if(process.env.CAPTURE)await p.screenshot({path:'.work/flux-reserved-'+width+'.png'})
+        // Target eligibility can still change after the player lifts their finger.
+        await p.evaluate(()=>ally.x=58.1)
+        await p.waitForFunction(()=>!window.estimate)
+        assert.equal(await p.getAttribute(who,'data-coverage'),null)
+        await p.evaluate(()=>ally.x=54)
+        await p.waitForFunction(()=>window.estimate?.text==='+200 · 2.1s')
+        assert.equal(await p.textContent(who+' .allyGain'),'+200')
+        await p.evaluate(()=>advance(3))
+        await p.waitForFunction(()=>!game.input.bufferedSkill&&!window.estimate)
+        assert.equal(await p.getAttribute(who,'data-coverage'),null)
+        assert.ok(await p.evaluate(()=>Math.abs(ally.flux.until-92.2)<1e-8))
+        await p.evaluate(()=>advance(61))
+        assert.equal(await p.evaluate(()=>game.player.healing),200)
+        assert.deepEqual(errors,[])
+        console.log(width,height,'Time Flux cancel, queued coverage and recovery passed')
+        await p.close()
+        continue
+      }
       await p.evaluate(()=>game.player.stun=0)
       await p.waitForFunction(()=>window.estimate?.text==='+200 · 2s')
       assert.match(await p.getAttribute(who,'aria-description'),/\+200 HP in 2s/)

@@ -4,7 +4,7 @@ import {shroudGuardEnd} from './wukong.js'
 import {projectSpellSequence} from './team-aid.js'
 import {darkCurtain} from './weapons.js'
 import {projectHalberd} from './lu-bu.js'
-import {projectilePoint} from './kaizer.js'
+import {strikeDash,strikeDashPoint} from './strike-motion.js'
 import {dist} from './kits.js'
 import {tickRate} from './match-clock.js'
 const friendly=(a,team)=>a?.team===team&&!a.retired
@@ -40,19 +40,19 @@ export function timeZones(g,team,seconds,travel,include){
 }
 
 export function projectileMotion(g,frame,bodies){
-  // Tempest moves after Sling, before queued fuses and Soul Impact.
+  // Dashes move after Sling, before the arrow and flame sweeps.
   // A prior Earworm stun on the same private body stops the next step.
   const jumps=[],dashes=[]
   for(const [e,b] of bodies)if(e!==b){
     if(e.halberd)jumps.push([e,b])
-    if(e.tempestDash)dashes.push([e,b])
+    if(strikeDash(e))dashes.push([e,b])
   }
   function lift(){
     for(const [e,b] of jumps)projectHalberd(b,e,frame.time)
   }
   function move(){
     for(const [e,b] of dashes)if(!b.noteStopped){
-      const p=projectilePoint(g,e,frame.time)
+      const p=strikeDashPoint(g,e,frame.time)
       b.x=p.x;b.y=p.y
     }
   }

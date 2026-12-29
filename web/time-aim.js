@@ -1,5 +1,6 @@
 import {arenaRadius,halberdInterrupt,halberdPoint,halberdLandingPoint} from './lu-bu.js'
 import {strikeDash,strikeDashPoint} from './strike-motion.js'
+import {blastOrigin} from './area-aim.js'
 import {previewWait} from './skill-buffer.js'
 import {shape} from './aim.js'
 import {dist} from './kits.js'
@@ -123,9 +124,11 @@ export function timePreview(g,u,v,spec){
 
 export function timeLanding(g,u,v,spec,shot,origin=u,hidden=e=>g.concealed(e,u.team)){
   const ultimate=spec===shape(u.hero,2)
+  if(!shot&&origin===u&&u===g.player)origin=blastOrigin(g,ultimate?2:0)
   const plan=prepare(g,u,ultimate,hidden,shot,origin)
   if(plan.interrupted)return {interrupted:plan.interrupted,ultimate,shot,reach:0,victims:[],trails:[],dodges:[]}
   const result=trace(plan,v)
+  if(!shot&&origin!==u)result.origin=origin
   const trails=[],dodges=[],misses=[]
   for(const {e,points} of plan.paths){
     if(e.halberd){
@@ -188,8 +191,8 @@ function bearings(plan,primary,direct){
   return cuts.sort((a,b)=>a-b)
 }
 
-export function tapTime(g,u,slot,primary,direct,locked,queued){
-  const plan=prepare(g,u,slot===2,e=>g.concealed(e,u.team),null,u,queued)
+export function tapTime(g,u,slot,primary,direct,locked,queued,origin=u){
+  const plan=prepare(g,u,slot===2,e=>g.concealed(e,u.team),null,origin,queued)
   const group=g.settings.groupAim&&!locked
   if(!plan.paths.some(p=>p.e===primary)||!group&&!plan.paths.some(p=>p.points||p.e.halberd))return direct
   function rank(v){
