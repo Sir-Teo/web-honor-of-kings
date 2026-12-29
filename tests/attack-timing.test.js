@@ -357,3 +357,20 @@ test('runner warnings follow the Lead setting and disappear when the target stop
   for(let j=0;j<4;j++)tick()
   assert.equal(u.lastStrike.target,v)
 })
+
+test('the meter opens on the first playable tick after control, unless another action still blocks it',()=>{
+  const {g,u,v,cue,tick}=scene()
+  g.time=11/30
+  Object.assign(u,{attackAt:0,swing:0,next:.5,stun:.4,moonUntil:13/30})
+  assert.equal(cue(),undefined)
+  u.moonUntil=.4
+  g.input.aiming={}
+  assert.equal(cue(),undefined)
+  g.input.aiming=null
+  assert.equal(cue()?.phase,'tap')
+  g.tapPortrait(v)
+  tick()
+  assert.equal(cue()?.phase,'queued')
+  while(g.time<.5)tick()
+  assert.equal(u.attackAt,.5)
+})

@@ -501,8 +501,9 @@ function tapForecast(g,m,lead,previews){
   const u=g.player,deadline=basicDeadline(u)
   // During the final second the HUD can count down to a different
   // soldier. Live input still waits for the actual reservation window.
-  const recovery=!basicReady(u,g.time+lead/tickRate+attackBuffer)
-  if(u.stun>g.time||recovery&&(lead!==1||deadline>g.time+1))return
+  const press=advanceTime(g.time,lead/tickRate)
+  const recovery=!basicReady(u,press+attackBuffer)
+  if(u.stun>press||recovery&&(lead!==1||deadline>g.time+1))return
   const d=dist(u,m)
   if(d>g.attackReach())return
   const start=deadline<=g.time+1e-8?lead:ticks(deadline-g.time)

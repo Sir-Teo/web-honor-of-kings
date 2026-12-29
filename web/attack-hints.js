@@ -4,7 +4,7 @@ import {crystalFinish,structureBlocked} from './structures.js'
 import {isolationHint,laneForecast,lastHitHint,leavingRange,minionReach} from './lane-impact.js'
 import {lastHitGold} from './farming.js'
 import {actionBlocked,swingBlocked,attackBuffer,attackTapWindow,basicDeadline,basicReady} from './attack-speed.js'
-import {tickRate,tenthsLeft,impactTime} from './match-clock.js'
+import {advanceTime,tickRate,tenthsLeft,impactTime} from './match-clock.js'
 import {defensePath} from './attack-forecast.js'
 import {canLoseCover,tapProvokesDefense} from './tower-risk.js'
 import {dist} from './kits.js'
@@ -43,10 +43,11 @@ function structureLight(button){
 // helmet only for a tap that can start or reserve the predicted swing.
 export function lastHitGuide(g,reach,previews=new Map(),unit){
   const {player:u,time:t,input}=g
+  const press=advanceTime(t,1/tickRate)
   if(g.replay||g.botPlayer||g.winner!=null||!u.hp||input.bufferedAttack||u.recall||u.windup||
-     u.stun>t||u.moonUntil>t||u.chargingAt!=null||actionBlocked(g,u,t))return
-  const press=t+1/tickRate,deadline=basicDeadline(u)
-  if(swingBlocked(u,t)){
+     u.stun>press||u.moonUntil>press||u.chargingAt!=null||actionBlocked(g,u,press))return
+  const deadline=basicDeadline(u)
+  if(swingBlocked(u,press)){
     const dash=u.chargeDash||u.sweepDash
     if(!dash||dash.end>deadline||basicReady(u,press))return
   }
@@ -89,9 +90,10 @@ export function lastHitGuide(g,reach,previews=new Map(),unit){
 export function crystalGuide(g,target){
   const {player:u,time:t,input,settings}=g
   if(target!==undefined&&target?.kind!=='base')return
+  const press=advanceTime(t,1/tickRate)
   if(settings.lastHitHints===false||g.replay||g.botPlayer||g.winner!=null||!u.hp||u.windup||
      input.bufferedAttack||input.bufferedSkill||input.aiming||input.preview||input.cancel||input.movePreview||
-     actionBlocked(g,u,t)||swingBlocked(u,t))return
+     actionBlocked(g,u,press)||swingBlocked(u,press))return
   const base=crystalFinish(g,u,attackBuffer,1)
   if(!base)return
   if(settings.advanced){
@@ -104,7 +106,7 @@ export function crystalGuide(g,target){
   }
   if(target!==base)return
   const risk=tapRangeRisk(g,base)
-  const ready=basicReady(u,t+1/tickRate)
+  const ready=basicReady(u,press)
   return {base,risk,label:risk||(ready?'Final hit ready':'Queue final hit')}
 }
 
@@ -112,10 +114,11 @@ export function crystalGuide(g,target){
 // at the first possible windup, even if only one of them has a lock.
 export function attackRisks(g,reach,previews,lane,structure){
   const {player:u,time:t,input,settings}=g
+  const press=advanceTime(t,1/tickRate)
   if(settings.shotWarnings===false||g.replay||g.botPlayer||g.winner!=null||!u.hp||u.recall||
      input.aiming||input.preview||input.cancel||input.movePreview||input.bufferedSkill||
-     u.stun>t||u.moonUntil>t||u.chargingAt!=null||actionBlocked(g,u,t)||swingBlocked(u,t)||
-     !basicReady(u,t+attackTapWindow))return
+     u.stun>press||u.moonUntil>press||u.chargingAt!=null||actionBlocked(g,u,press)||swingBlocked(u,press)||
+     !basicReady(u,press+attackBuffer))return
   const queued=input.bufferedAttack&&queuedAttack(g)
   if(input.bufferedAttack&&!queued?.target)return
   return defenseRisks(g,{queued,reach,previews,lane,structure})

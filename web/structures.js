@@ -89,12 +89,12 @@ export function structureBlocked(g,u,d){
 // choice runs before this tick's repairs. A HUD tap starts next tick.
 export function crystalFinish(g,u,lookahead=0,lead=0){
   const base=g.bases[1-u.team],t=g.time
+  const press=advanceTime(t,lead/tickRate)
   // Skill-enhanced basics can finish above the hero's displayed attack.
-  if(!base.hp||!u.hp||g.winner!=null||u.retreat||u.recall||u.teleport||u.stun>t||u.moonUntil>t)return
+  if(!base.hp||!u.hp||g.winner!=null||u.retreat||u.recall||u.teleport||u.stun>press||u.moonUntil>press)return
   const gap=dist(u,base)
   if(gap>g.attackReach(u)||
-     u.beam>t||u.magma||u.chargingAt!=null||u.claw||u.mechSpin&&!(u.slam>t)||g.portal?.channel?.u===u||motionBlocksSkill(u,1,t))return
-  const press=advanceTime(t,lead/tickRate)
+     u.beam>press||u.magma||u.chargingAt!=null||u.claw||u.mechSpin&&!(u.slam>press)||g.portal?.channel?.u===u||motionBlocksSkill(u,1,press))return
   if(!basicReady(u,press+lookahead)||g.locked(base)||!targetable(base,t)||
      structureBlocked(g,u,base)||g.concealed(base,u.team))return
   const at=basicReady(u,press)?press:impactTime(t,basicDeadline(u)-t)

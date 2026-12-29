@@ -390,3 +390,18 @@ test('recovery dims a doomed bar and counts down for the surviving soldier befor
   assert.equal(m.hp,0)
   assert.equal(other.hp,65)
 })
+
+test('the first tap out of a stun highlights and reserves the surviving minion',()=>{
+  const {g,u,m,guide,creep,press}=lane()
+  const other=creep(45)
+  g.shots.push({u:g.bases[0],v:m,life:m.life,x:50,y:50,speed:30,damage:500})
+  u.next=.1
+  u.stun=2/30
+  assert.equal(guide(),undefined)
+  u.stun=1/30
+  assert.equal(lastHitHint(g,m),false)
+  assert.equal(guide()?.unit,other)
+  assert.equal(g.auxiliaryTarget('minion',g.attackReach(),0),m)
+  press()
+  assert.equal(g.input.bufferedAttack?.target,other)
+})

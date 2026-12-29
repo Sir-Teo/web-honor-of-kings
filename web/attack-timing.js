@@ -1,6 +1,6 @@
 import {isolationHint,laneForecast,minionReach,leavingRange} from './lane-impact.js'
 import {dist} from './kits.js'
-import {tickRate} from './match-clock.js'
+import {advanceTime,tickRate} from './match-clock.js'
 import {tapRangeRisk,stopToStay} from './attack-reach.js'
 import {swingWalkStart} from './attack-motion.js'
 import {actionBlocked,attackTapWindow,basicDeadline,nextBasicAt,swingBlocked} from './attack-speed.js'
@@ -18,11 +18,12 @@ const queuedLabels={minion:'Last Hit queued',tower:'Tower attack queued',hero:'H
 // cooldown ring. A tap reaches the combat loop on the next simulation step.
 export function attackTiming(g,hidden){
   const {player:u,input:i,time:t}=g
+  const press=advanceTime(t,1/tickRate)
   if(g.settings.attackTiming===false||g.replay||g.botPlayer||g.winner!=null||
-     !u.hp||u.recall||u.stun>t||u.moonUntil>t||
-     u.fearUntil>t||u.hiddenUntil>t||u.chargingAt!=null||u.windup||u.leap||
+     !u.hp||u.recall||u.stun>press||u.moonUntil>press||
+     u.fearUntil>press||u.hiddenUntil>press||u.chargingAt!=null||u.windup||u.leap||
      i.aiming||i.preview||i.bufferedSkill||i.order?.skill!=null||
-     actionBlocked(g,u,t)||swingBlocked(u,t))return
+     actionBlocked(g,u,press)||swingBlocked(u,press))return
   const queued=queuedAttack(g,hidden)
   let confirmation
   if(queued){

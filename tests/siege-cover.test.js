@@ -554,3 +554,15 @@ test('Overcharge can finish above the displayed attack without spending the slam
   step(25)
   assert.equal(g.winner,0)
 })
+
+test('the crystal cue anticipates stun expiry only on the Tower press tick',()=>{
+  for(const delay of [1,2]){
+    const {g,u,base,press}=crossing()
+    u.next=g.time+.1
+    u.stun=g.time+delay/30
+    assert.equal(crystalFinish(g,u,.15),undefined)
+    assert.equal(crystalGuide(g)?.label,delay===1?'Queue final hit':undefined)
+    press()
+    assert.equal(g.input.bufferedAttack?.target===base,delay===1)
+  }
+})

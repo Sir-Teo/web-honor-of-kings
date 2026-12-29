@@ -872,3 +872,14 @@ test('a soldier escaping Valiant Charge denies the item splash even after a queu
     assert.equal(d.focus===u,lands)
   }
 })
+
+test('Attack and Last Hit warn on the first tap that can draw tower fire after a stun',()=>{
+  for(const mode of ['basic','minion'])for(const delay of [1,2]){
+    const {g,u,h,hints,hit}=lane()
+    u.stun=delay/30
+    u.next=.1
+    assert.equal(g.canTapAttack(h),delay===1)
+    assert.equal(hints()?.[mode],delay===1?'tower':undefined)
+    assert.equal(hit(mode),delay===1)
+  }
+})
