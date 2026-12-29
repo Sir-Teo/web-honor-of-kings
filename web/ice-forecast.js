@@ -1,6 +1,7 @@
 import {drawInterrupted} from './control.js'
 import {pulseWave} from './pulse-aim.js'
 import {blastPreview} from './blast-aim.js'
+import {halberdPoint} from './lu-bu.js'
 import {groundPoint,winterZone,pulsePoint} from './area-aim.js'
 import {activeField} from './pulse-fields.js'
 import {shape} from './aim.js'
@@ -12,6 +13,10 @@ import {impactTime,impactCountdown} from './match-clock.js'
 import {projectSequence} from './team-aid.js'
 import {curtainReady} from './weapons.js'
 import {sanctuaryReady} from './sanctuary.js'
+
+function icePoint(g,v,at){
+  return v.halberd?halberdPoint(v,at):groundPoint(g,v,at-g.time)
+}
 
 function prison(u,v,at,power){
   return {u,at,power,spell:true,magic:true,chill:true,stun:true,freeze:freezeDuration*controlDuration(v,at)}
@@ -29,7 +34,8 @@ function forecast(g,u,v,plan,hits){
     if(w===center||w.kind!=='prison'||w.strike?.u!==u||w.strike.life!==u.life||w.at<=g.time+1e-8)continue
     const at=impactTime(g.time,w.at-g.time)
     if(at>end||at===end&&w.start>=registered)continue
-    if(enemyDistance(u,v,w,w.radius,at,groundPoint(g,v,at-g.time))>=0)
+    const point=icePoint(g,v,at)
+    if(point&&enemyDistance(u,v,w,w.radius,at,point)>=0)
       prior.push({...prison(u,v,at,w.strike.power()),pending:'Prison',start:w.start})
   }
   for(const f of g.pulseFields){
@@ -124,14 +130,19 @@ export function iceGuide(g,hidden,preview=blastPreview(g)){
   const burst=slot===2&&origin&&willBurst(u,t,release)
   const field=slot===2&&(plan.field??winterZone(center,release))
   let earliest=Infinity
-  const contacts=[],trails=[]
+  const contacts=[],trails=[],dodges=[]
   for(const v of g.heroes){
     if(!v.hp||v.team===u.team||hidden.has(v))continue
     const hits=[]
-    if(burst&&enemyDistance(u,v,origin,iceBurstRadius,release,groundPoint(g,v,release-t))>=0)
+    const near=burst&&icePoint(g,v,release)
+    if(near&&enemyDistance(u,v,origin,iceBurstRadius,release,near)>=0)
       hits.push({u,at:release,power:iceBurstPower(u),magic:true,chill:true,burst:true})
     const scan=field&&pulsePoint(g,v,field,0,winterPace(g,v,hits[0]))
-    const point=field?scan.point:groundPoint(g,v,at-t)
+    const point=field?scan.point:icePoint(g,v,at)
+    if(!point){
+      if(Math.hypot(v.x-center.x,v.y-center.y)<=radius)dodges.push(v)
+      continue
+    }
     const inside=field?scan.at!=null:enemyDistance(u,v,center,radius,at,point)>=0
     if(point!==v&&(inside||v===i.castTarget||Math.hypot(v.x-center.x,v.y-center.y)<=radius))
       trails.push({target:v,p:point,inside})
@@ -142,6 +153,7 @@ export function iceGuide(g,hidden,preview=blastPreview(g)){
     }
     if(!hits.length)continue
     const hit={target:v,slot,delay:due-t,inside,...forecast(g,u,v,plan,hits)}
+    if(inside&&point===v.halberd?.to)hit.landing=true
     if(field&&inside){
       hit.left=scan.left
       hit.repeat=field.visits?.get(v)?.life===v.life
@@ -159,11 +171,13 @@ export function iceGuide(g,hidden,preview=blastPreview(g)){
   const left=contacts[0]?.left
   if(field?.next&&left&&contacts.every(h=>h.left===left))
     hint+=left===1?' · Last pulse':' · Up to '+left+' left'
-  const description=[hint,...contacts.map(h=>{
+  if(dodges.length&&!contacts.length)hint+=' · '+dodges[0].hero.name+' dodges'
+  else if(contacts.length===1&&contacts[0].landing)hint+=' · Landing'
+  const description=[hint,...dodges.slice(contacts.length?0:1).map(v=>v.hero.name+' dodges'),...contacts.map(h=>{
     if(h.left&&h.delay>earliest-t+1e-8)h.later=impactCountdown(h.delay,0)
     return h.target.hero.name+' · '+iceCaption(h)
   }),wave.summary].filter(Boolean).join(' · ')
-  return {slot,center,radius,drawing:plan.drawing,contacts,wave:wave.marks,trails,hint,description}
+  return {slot,center,radius,drawing:plan.drawing,contacts,dodges,wave:wave.marks,trails,hint,description}
 }
 
 export function icePreview(g,hidden){

@@ -1,5 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {combatAim,inPosition} from '../web/bot-combat.js'
+import {incomingHits} from '../web/team-aid.js'
+import {fieldWarning} from '../web/field-danger.js'
+import {groundWarning} from '../web/ground-danger.js'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {shape,areaLanding} from '../web/aim.js'
@@ -505,4 +509,110 @@ test('Prison sets up frozen bonus damage on a later storm without changing the r
   assert.ok(m.frozen>g.time)
   step(3)
   close(m.hp,storm.remaining)
+})
+
+function leapIce(n,slot,distance,leadAim=true,start=0,jump=4){
+  const g=new Match(hero(152),{leadAim,groupAim:true},null,heroes,null,'Standard',null,hero(123))
+  const [u,v]=g.heroes
+  g.bot=g.defend=()=>{}
+  g.time=start/tickRate
+  Object.assign(u,{x:46,y:50,revealed:10})
+  Object.assign(v,{x:51,y:50,hp:10000,max:10000,revealed:10})
+  const step=n=>{while(n-->0)g.tick(1/tickRate)}
+  assert.ok(g.cast(v,2,{x:Math.sign(jump),y:0,distance:Math.abs(jump)}))
+  step(n)
+  const aim={x:1,y:0,distance},spec=shape(u.hero,slot)
+  Object.assign(g.input,{shape:spec,preview:aim,castTarget:v})
+  const guide=(hidden=new Set())=>iceGuide(g,hidden)
+  function release(){
+    g.input.preview=g.input.castTarget=null
+    assert.ok(requestSkill(g,slot,aim))
+  }
+  function marks(){
+    const marked=[]
+    areaHighlights(g,spec,areaLanding(u,spec,aim),new Set(),e=>marked.push(e))
+    return marked
+  }
+  return {g,u,v,step,aim,guide,release,marks}
+}
+
+test('ice separates a windup hit, a missed takeoff and a freeze on the landing tick',()=>{
+  for(const lead of [true,false])for(const [n,slot,d,hit,dodge] of [
+    [8,0,5,true],[9,0,5,false,true],[8,1,5,false,true],[9,1,9,true],[9,1,5,false],[36,0,9,true]
+  ]){
+    const {g,u,v,step,guide,release,marks}=leapIce(n,slot,d,lead,17)
+    const held=guide(),entry=held.contacts[0]
+    assert.equal(!!entry,hit)
+    assert.deepEqual(marks(),hit?[v]:[])
+    assert.ok(!guide(new Set([v])).description.includes('Lu Bu'))
+    if(dodge){
+      assert.deepEqual(held.dodges,[v])
+      assert.match(held.hint,/Lu Bu dodges$/)
+    }
+    if(slot&&hit){
+      assert.equal(held.trails[0].p,v.halberd.to)
+      assert.equal(entry.freeze,2.5)
+      assert.match(held.hint,/Landing$/)
+    }
+    release()
+    step(9)
+    if(slot){
+      g.player=v
+      const due=hit?(n+17+36)/tickRate:undefined
+      const warning=groundWarning(g)
+      assert.equal(warning?.entering?warning.at:undefined,due)
+      assert.equal(incomingHits(g,v)?.find(h=>h.u===u)?.at,due)
+      g.player=u
+      step(27)
+    }
+    close(v.max-v.hp,entry?.hpLoss??0)
+    assert.equal(!!v.frozen,!!entry?.freeze)
+  }
+})
+
+test('lead taps and bot casts only follow a landing that the ice spell can reach',()=>{
+  const {g,u,v,guide,step}=leapIce(8,1,5)
+  assert.equal(inPosition(u,v,5,1,u.range,g.time),false)
+  assert.equal(combatAim(g,u,v,1,5),null)
+  step(1)
+  assert.equal(g.resolveCast(u,1,null).range,9)
+  assert.equal(combatAim(g,u,v,1,5).distance,9)
+  assert.equal(guide().contacts.length,0) // Manual placement stays at the launch point.
+  g.settings.leadAim=false
+  assert.equal(g.resolveCast(u,1,null).range,5)
+})
+
+test('Prison can punish a dive directly onto the caster without a heading',()=>{
+  const {g,u,v,step}=leapIce(9,1,5,true,0,-5)
+  assert.equal(g.resolveCast(u,1,null).range,0)
+  assert.equal(combatAim(g,u,v,1,5).distance,0)
+  assert.ok(g.cast(u,1,null))
+  assert.equal(dist(u,u.iceCast.center),0)
+  step(36)
+  assert.ok(v.frozen>g.time)
+})
+
+test('Winter checks shield burst at release and waits for a real landing scan before spending a pulse',()=>{
+  for(const [n,burst,frame,left] of [[0,true,45,9],[11,true,47,9],[12,false,45,10],[13,false,46,10]]){
+    const {g,u,v,guide,release,step,marks}=leapIce(n,2,9)
+    const entry=guide().contacts[0]
+    assert.equal(entry.burst,burst)
+    assert.equal(entry.left,left)
+    assert.deepEqual(marks(),[v])
+    close(entry.delay,(frame-n)/tickRate)
+    release()
+    step(6)
+    const field=g.pulseFields[0]
+    g.player=v
+    const pulse=fieldWarning(g).pulses[0]
+    assert.deepEqual([pulse.at,pulse.left],[frame/tickRate,left])
+    step(frame-n-7)
+    assert.equal(incomingHits(g,v).find(h=>h.source===field).at,frame/tickRate)
+    assert.ok(!field.visits.has(v))
+    g.player=u
+    step(1)
+    close(v.max-v.hp,entry.hpLoss)
+    assert.ok(field.visits.has(v))
+    assert.equal(guide().contacts[0].left,left-1)
+  }
 })

@@ -1,4 +1,5 @@
 import {visibleField,fieldContact,nextScan,scanEnd,groundPulse,remainingPulses} from './pulse-fields.js'
+import {halberdPoint} from './lu-bu.js'
 import {dist} from './kits.js'
 import {clearLine} from './nav.js'
 import {reacted} from './difficulty.js'
@@ -86,6 +87,15 @@ export function fieldWarning(g,flashing=false){
   for(const f of g.pulseFields){
     if(!visibleField(g,u,f))continue
     const inside=dist(u,f)<=f.radius
+    if(u.halberd&&groundPulse(f)&&!flashing){
+      // The landing is already committed. An overlapping flight path
+      // is harmless and cannot steer clear or consume a visit.
+      const at=fieldContact(u,f,recall)
+      if(at==null)continue
+      if(inside)fields.push(f)
+      pulses.push({zone:f,at,route:halberdPoint(u,at),entering:!inside,left:remainingPulses(u,f,at)})
+      continue
+    }
     const here=inside?fieldContact(u,f,recall):undefined
     if(here!=null)fields.push(f)
     if(!groundPulse(f))continue

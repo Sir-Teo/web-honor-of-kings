@@ -4508,7 +4508,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       }
     }
     let slingHint
-    const ice=iceAim&&[...iceAim.contacts,...iceAim.wave.values()]
+    const ice=iceAim&&[...iceAim.contacts,...iceAim.wave.values(),
+      ...iceAim.dodges.map(target=>({target,label:'Takeoff dodge',color:'#b5d9ec'}))]
     if(pierce)for(const {target,p,inside} of pierce.trails)markStride(target,p,inside)
     if(fanLabels?.length||pierce||ice?.length||clock?.center||blastAim?.contacts.size||blastAim?.shieldLabel||sweepAim?.contacts.size||tempest||whirl||magma?.contacts.length||tremor?.contacts.length||advance?.target){
       const taken=occupied.concat(barControls),labels=fanLabels??[]

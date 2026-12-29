@@ -408,3 +408,30 @@ test('Blessing projects visible monsters and ignores a pack returning to camp',(
   cast()
   assert.equal(monster.hp,hit.remaining)
 })
+
+test('Arrows of Gold taps lead a committed leap and land on the first eligible formation scan',()=>{
+  for(const [frame,contact,left] of [[0,47,4],[6,45,4],[13,45,5],[21,45,5]]){
+    const g=new Match(hero(110),{leadAim:true,groupAim:true},null,heroes,null,'Standard',null,hero(123))
+    const [u,v]=g.heroes
+    g.bot=g.defend=()=>{}
+    const step=n=>{while(n-->0)g.tick(1/tickRate)}
+    Object.assign(u,{x:46,y:50})
+    Object.assign(v,{x:51,y:50,hp:10000,max:10000})
+    assert.ok(g.cast(v,2,{x:1,y:0,distance:4}))
+    step(frame)
+    const read=()=>blastGuide(g,new Set(),blastPreview(g))
+    Object.assign(g.input,{preview:{x:1,y:0,distance:5},shape:arrowsOfGold,castTarget:v})
+    assert.ok(!read().contacts.has(v))
+    if(frame<18)assert.equal(g.resolveCast(u,0,null).range,9)
+    g.input.preview.distance=9
+    const guide=read(),hit=guide.contacts.get(v)
+    assert.match(guide.hint,/Landing/)
+    assert.equal(hit.at,contact/tickRate)
+    assert.equal(hit.left,left)
+    assert.ok(g.cast(u,0,g.input.preview))
+    step(contact-frame-1)
+    assert.equal(v.hp,v.max)
+    step(1)
+    assert.equal(v.hp,hit.remaining)
+  }
+})

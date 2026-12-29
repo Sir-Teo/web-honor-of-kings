@@ -254,7 +254,8 @@ function goldGuide(g,hidden,plan,contacts,trails,hits){
   for(const [m,hit] of wave.marks)contacts.set(m,hit)
   if(plan.active&&!contacts.size)return
   const first=hits.length?Math.min(...hits.map(h=>h.at)):wave.summary?wave.first:plan.at
-  const timer='Arrows '+impactCountdown(first,t)
+  const landing=hits.length===1&&hits[0].target.halberd?.to===hits[0].point
+  const timer='Arrows '+impactCountdown(first,t)+(landing?' · Landing':'')
   const lines=hits.map(h=>{
     h.label=(h.at>first?impactCountdown(h.at,t):'Pulse')+' · '+h.label
     const slow=h.slow?' · '+percent(h.slow)+' slow':''

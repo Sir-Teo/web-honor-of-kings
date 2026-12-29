@@ -1,5 +1,5 @@
 import {recallTick} from './wukong.js'
-import {halberdLandingPoint} from './lu-bu.js'
+import {halberdLandingPoint,halberdPoint} from './lu-bu.js'
 import {windContact} from './qiao-timing.js'
 import {guidedBlast,flashTooLate,blastProtected,blastLanding} from './blast-danger.js'
 import {tremorProtected,tremorName,tremorLanding} from './tremor-danger.js'
@@ -188,6 +188,7 @@ function groundContact(g,u,w,point=u,walk){
     if(at==null&&walk&&dist(u,w)<=w.radius)at=windContact(t,w,u)
     if(at==null)return
   }else at=impactTime(t,w.at-t)
+  if(w.kind==='prison'&&!halberdPoint(u,at))return
   if(groundProtected(g,u,w,at,point,walk)||w.kind==='dread'&&u.indomitable>at)return
   if(!(u.untargetableUntil>at||u.invulnerable>at))return at
 }
@@ -221,7 +222,7 @@ export function groundWarning(g,flashing=false){
     const preview=(guided||w.kind==='dread'||w.magma||w.tremor)&&flashing?.x!=null&&insideWarning(w,flashing)
     const walking=guided&&!flashing&&(u.nimbus||steering(g,u))&&imminent(g,u,w)
     if(walking)walk??=steeringPath(g,u)
-    const catching=w.kind==='breeze'&&u.halberd&&!flashing
+    const catching=(w.kind==='breeze'||w.kind==='prison')&&u.halberd&&!flashing
     const path=catching?at=>halberdLandingPoint(u,at)??u:
       walking?walk:w.kind==='dread'&&!flashing&&defenseMotion(g,u)
     if(!inside&&!preview&&!path)continue

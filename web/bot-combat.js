@@ -13,7 +13,7 @@ import {splitRadius,slingBox} from './gao-motion.js'
 import {movementScale,speedToward} from './movement.js'
 import {opponentLevel,reactionTime,reacted,dodgeClearance} from './difficulty.js'
 import {targetable} from './targeting.js'
-import {groundSpell,groupAim,groundCast,blastPoint} from './area-aim.js'
+import {groundSpell,groupAim,groundCast,blastPoint,leapPlacement} from './area-aim.js'
 import {sampleStride,trackedStride,stridePoint} from './stride.js'
 import {strikeArea,strikeAim,strikeFacing,botStrike} from './strike-aim.js'
 import {piercingAim,piercingSkill} from './piercing-aim.js'
@@ -271,6 +271,10 @@ export function inPosition(u,v,d,i,reach=u.range,t=Infinity){
     if(impactTime(t,dajiRelease(i)+flight)<takeoffTick(v,t))return true
     return !i&&!!soulTouchdown(t,t+dajiRelease(0),u,strikeFacing(u,{x:(v.x-u.x)/(d||1),y:(v.y-u.y)/(d||1)}),v)
   }
+  if((id===152||id===110&&!i)&&v.halberd&&Number.isFinite(t)){
+    const p=leapPlacement(v,u.hero,i,t)
+    return !!p&&dist(u,p)<=spec.reach+spec.width
+  }
   if(id===106&&i===1&&v.halberd&&Number.isFinite(t)&&impactTime(t,windHit)>=takeoffTick(v,t))return false
   if(id===106&&!i)return d<=fanDistance+fanFront
   if(id===106&&i===2)return !!v.hero&&d<=stormRadius
@@ -468,10 +472,11 @@ export function leadAim(g,u,v,i,d,maxLead=9){
   if(id===538&&i===2&&ultimateShape(u,g.time)!==sweepShape)return
   if(!shot||!d||id===106&&v.halberd)return
   if(groundCast(id,i)){
-    const p=blastPoint(g,u,v,shot[0])
-    if(p===v)return
+    const p=(id===152||id===110)&&v.halberd?leapPlacement(v,u.hero,i,g.time):blastPoint(g,u,v,shot[0])
+    if(!p||p===v)return
     const distance=dist(p,u)
     if(distance>=.01)return {x:(p.x-u.x)/distance,y:(p.y-u.y)/distance,distance}
+    if(p===v.halberd?.to)return {...u.face,distance:0}
     return
   }
   const track=trackedStride(g,u,v)
@@ -525,6 +530,7 @@ export function combatAim(g,u,v,i,d){
     if(id===538)return assistMoon(g,u,v,direct,{lead:true,group:true})??direct
     return botStrike(g,u,id===123?slashArea:clawArea,v,direct)??direct
   }
+  if((id===152||id===110&&!i)&&v.halberd&&!inPosition(u,v,d,i,u.range,g.time))return null
   const lead=leadAim(g,u,v,i,d)
   const aim=lead||{x:(v.x-u.x)/(d||1),y:(v.y-u.y)/(d||1),distance:d}
   const spec=u.hero.id===538&&i===2?ultimateShape(u,g.time):shape(u.hero,i)

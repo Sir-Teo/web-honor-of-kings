@@ -28,7 +28,7 @@ import {repeatRate} from './cai-yan.js'
 import {fieldDamage,fieldBlast,bombHit} from './sun-bin.js'
 import {vaultImpact} from './vault-danger.js'
 import {guidedBlast,insideBlast,steering,steeringPath} from './ground-steering.js'
-import {arenaRadius} from './lu-bu.js'
+import {arenaRadius,halberdPoint} from './lu-bu.js'
 import {windContact} from './qiao-timing.js'
 import {airBomb,blowfish} from './projectiles.js'
 
@@ -171,7 +171,7 @@ export function skillThreats(g,h,add,groundAt){
   const walk=!groundAt&&ground&&(h.nimbus||steering(g,h))?steeringPath(g,h):undefined
   if(g.pulseFields.length)for(const f of g.pulseFields){
     if(f.kind==='phantom'||!visibleField(g,h,f)||hidden.has(f.u))continue
-    const route=walk&&groundPulse(f)
+    const route=groundPulse(f)&&(h.halberd?at=>halberdPoint(h,at):walk)
     if(!route&&!insidePulse(f,h))continue
     if(f.kind==='cudgel'){
       const at=cudgelContact(h,f,h.recall,true)
@@ -182,7 +182,10 @@ export function skillThreats(g,h,add,groundAt){
     for(let i=nextScan(h,f),end=scanEnd(h,f,i);i<end;){
       const wait=f.times[i]-t
       if(wait>horizon+1e-8)break
-      if(route&&!insidePulse(f,walk(f.times[i]))){i++;continue}
+      if(route){
+        const point=route(f.times[i])
+        if(!point||!insidePulse(f,point)){i++;continue}
+      }
       if(f.kind==='seal')sealThreats(f,h,i,add)
       else hit(f,wait,f.power,f.slot)
       i+=f.stride
@@ -202,8 +205,9 @@ export function skillThreats(g,h,add,groundAt){
     }
     if(w.kind==='dread')trajectory??=defenseMotion(g,h)
     const position=w.kind==='dread'?trajectory:groundAt||(guidedBlast(w)&&walk)
-    const groundTarget=position?position(impactTime(t,w.at-t)):h
-    if(!insideBlast(w,groundTarget))continue
+    const due=impactTime(t,w.at-t)
+    const groundTarget=w.kind==='prison'&&h.halberd?halberdPoint(h,due):position?position(due):h
+    if(!groundTarget||!insideBlast(w,groundTarget))continue
     if(w.swing){
       // Contact with an unprotected hero enchants the weapon before damage.
       if(w.team!==h.team&&visibleWarning(g,w,h))

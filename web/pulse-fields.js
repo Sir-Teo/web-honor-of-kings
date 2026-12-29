@@ -1,3 +1,4 @@
+import {halberdPoint} from './lu-bu.js'
 import {impactTime} from './match-clock.js'
 import {inSight} from './vision.js'
 
@@ -110,7 +111,10 @@ export function fieldContact(h,f,recall=h.recall,position,until=Infinity){
   for(let i=nextScan(h,f),end=scanEnd(h,f,i);i<end;){
     const at=f.times[i]
     if(at>until+1e-8||recall&&recall<at-1e-8)return
-    if(position&&!insidePulse(f,position(at))){i++;continue}
+    if(h.halberd&&groundPulse(f)){
+      const p=halberdPoint(h,at)
+      if(!p||!insidePulse(f,p)){i++;continue}
+    }else if(position&&!insidePulse(f,position(at))){i++;continue}
     i+=f.stride
     if(h.invulnerable>at)continue
     if(recall&&shroud>at&&f.kind!=='phantom'){shroud=0;continue}

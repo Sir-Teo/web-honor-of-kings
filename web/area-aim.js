@@ -1,7 +1,7 @@
 import {open,travel} from './nav.js'
 import {previewWait,castOrigin} from './skill-buffer.js'
 import {areaLanding,arrowsOfGold,breeze,shape,targetedLeap} from './aim.js'
-import {takeoffTick,halberdLandingPoint} from './lu-bu.js'
+import {takeoffTick,halberdLandingPoint,halberdPoint} from './lu-bu.js'
 import {windZone,windContact} from './qiao-timing.js'
 import {goldSchedule} from './garuda-motion.js'
 import {fieldClock,nextScan} from './pulse-fields.js'
@@ -79,6 +79,15 @@ export function winterZone(center,release){
 export function pulsePoint(g,v,field,start=0,speedAt){
   const first=Math.max(start,nextScan(v,field)),{times,stride,radius}=field
   if(first>=times.length)return {point:v}
+  // Missing a scan in flight doesn't spend the target's repeat interval.
+  if(v.halberd){
+    for(let i=first;i<times.length;i++){
+      const at=times[i],point=halberdPoint(v,at)
+      if(point&&enemyDistance(g.player,v,field,radius,at,point)>=0)
+        return {point,index:i,at,left:Math.ceil((times.length-i)/stride)}
+    }
+    return {point:halberdLandingPoint(v,times.at(-1))??v}
+  }
   const track=g.settings?.leadAim&&projectileStride(g,g.player,v)
   const point=track?{x:v.x,y:v.y}:v
   const dir=track&&{x:track.dx,y:track.dy}
@@ -98,6 +107,15 @@ export function pulsePoint(g,v,field,start=0,speedAt){
     initial??={...point}
   }
   return {point:initial??v}
+}
+
+// Both fields open after takeoff and keep scanning through landing.
+// Shattered Ice and Prison have only one chance to connect.
+export function leapPlacement(v,hero,slot,start){
+  if(!v.halberd)return v
+  if(hero.id===110&&slot===0||hero.id===152&&slot===2)return v.halberd.to
+  if(hero.id===152)return halberdPoint(v,impactTime(start,iceContact[slot]))
+  return v
 }
 
 export function groundPoint(g,v,delay){
@@ -151,9 +169,12 @@ function balancedLead(u,spec,target,p,direct){
     if(d>1e-6)return {x:(q.x-u.x)/d,y:(q.y-u.y)/d,distance:d}
   }
   const full=toward(p)
-  if(!full)return
+  // A dive directly onto the caster has no bearing. Keep the facing
+  // for the animation and center the spell under the caster.
+  if(!full)return p===target.halberd?.to?{...direct,distance:0}:undefined
   const error=distance(areaLanding(u,spec,full),p)
   if(error>spec.width)return
+  if(p===target.halberd?.to)return full
   const radius=error<=spec.inner?spec.inner:spec.width
   const shift=Math.min(.5,(radius-margin)/distance(target,p))
   const mid=toward({x:p.x+(target.x-p.x)*shift,y:p.y+(target.y-p.y)*shift})
@@ -179,13 +200,16 @@ export function previewCenter(g,spec,aim){
 }
 
 export function tapArea(g,spec,target,direct,locked,origin=g.player){
-  const u=origin===g.player?origin:{...origin,team:g.player.team}
+  const {hero,team}=g.player
+  const u=origin===g.player?origin:{...origin,team,hero}
   const delay=leadDelay(g,spec)
-  const predict=delay?v=>groundPoint(g,v,delay):null
+  const slot=hero.id===152||spec===arrowsOfGold?areaSlot(hero,spec):undefined
+  const start=slot==null?g.time:advanceTime(g.time,previewWait(g,slot))
+  const predict=delay?v=>slot!=null&&v.halberd?leapPlacement(v,hero,slot,start)??v:groundPoint(g,v,delay):null
   const p=predict?predict(target):target
   const lead=p!==target?balancedLead(u,spec,target,p,direct):undefined
   if(!locked&&g.settings.groupAim)
-    return groupAim(g,u,spec,target,lead||direct,predict,{protectStop:!!spec.fixed||blastSlot(g.player.hero.id)!=null&&p!==target})||lead
+    return groupAim(g,u,spec,target,lead||direct,predict,{start,protectStop:!!spec.fixed||blastSlot(g.player.hero.id)!=null&&p!==target})||lead
   return lead
 }
 
@@ -205,11 +229,17 @@ function crossings(a,b,visit){
 // Keep a little room for motion between input and contact. A graze on a
 // second hero should never pull a centered hit off the priority target.
 const margin=.15
-export function groupAim(g,u,spec,primary,original,predict,{drift=0,protectStop=true}={}){
-  // Keep a centered tap when widening it would only cover a hero
-  // who is untargetable throughout the wind's contact window.
-  const escapes=v=>spec===breeze&&v.halberd&&windContact(g.time,
-    windZone(v,g.time+(u===g.player?previewWait(g,1):0)),v)==null
+export function groupAim(g,u,spec,primary,original,predict,{start=g.time,drift=0,protectStop=true}={}){
+  // Never widen a tap to include an airborne body at its old location.
+  const slot=u.hero.id===152||spec===arrowsOfGold?areaSlot(u.hero,spec):undefined
+  function escapes(v){
+    if(!v.halberd)return false
+    if(spec===breeze)return windContact(g.time,
+      windZone(v,g.time+(u===g.player?previewWait(g,1):0)),v)==null
+    if(slot==null)return false
+    const point=leapPlacement(v,u.hero,slot,start)
+    return !point||point!==v&&!predict
+  }
   if(!eligible(g,u,primary)||g.concealed(primary,u.team)||escapes(primary))return
   const first=predict?predict(primary):primary
   const base=areaLanding(u,spec,original)
@@ -306,10 +336,14 @@ export function areaHighlights(g,spec,center,hidden,mark,trace){
     hero.id===152&&spec===shape(hero,2)&&winterZone(center,advanceTime(g.time,previewWait(g,2)+iceRelease[2]))
   for(const v of g.heroes){
     if(hidden.has(v))continue
-    const landing=zone&&v.halberd&&v.hp&&v.team!==g.player.team
+    const ice=hero.id===152&&v.halberd
+    const landing=(zone||ice||field)&&v.halberd&&v.hp&&v.team!==g.player.team
     if(!landing&&!eligible(g,g.player,v))continue
     const scan=field?pulsePoint(g,v,field):zone&&breezePoint(g,v,zone)
-    const p=scan?scan.point:groundPoint(g,v,delay),d=distance(center,p)
+    const slot=ice&&areaSlot(hero,spec)
+    const p=scan?scan.point:ice?leapPlacement(v,hero,slot,advanceTime(g.time,previewWait(g,slot))):groundPoint(g,v,delay)
+    if(!p)continue
+    const d=distance(center,p)
     const inside=scan?scan.at!=null:d<=spec.width
     if(p!==v&&trace&&(v===g.input.castTarget||inside||distance(center,v)<=spec.width))
       trace(v,p,inside)
