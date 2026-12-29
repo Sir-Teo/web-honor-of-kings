@@ -94,10 +94,38 @@ async function run(){
       await check('Tower shot ~0.7s')
       await check('Lethal')
       await capture('crossfire-away')
+      const stick=touch&&await skillGesture(p,p.locator('#stick'),true)
+      if(touch){await stick.down();await stick.move(32)}
+      else await p.keyboard.down('d')
       await p.evaluate(()=>{
         g.input.camera=null
+        const u=g.player
+        window.beforeSprint={x:u.x,boots:u.boots,sprintUntil:u.sprintUntil,immune:u.immune}
+        Object.assign(u,{x:tower.x-5.5,boots:1426,sprintUntil:g.time+5,shield:800,shieldUntil:g.time+.52})
+        g.shots.at(-1).x=u.x+2
+        step(0)
+      })
+      // Losing rested speed costs one tick, enough for the shield to expire.
+      for(const label of ['Shielded','Then Tower','~0.6s','Lethal'])await check(label)
+      await capture('sprint')
+      if(touch)await stick.move(-32)
+      else{await p.keyboard.up('d');await p.keyboard.down('a')}
+      await p.evaluate(()=>{
+        g.player.x=tower.x-3.5
+        g.shots.at(-1).x=g.player.x+2
+        g.player.immune=g.time+.2
+        step(0)
+      })
+      await check('Leaving tower range')
+      await p.evaluate(()=>{g.player.immune=g.time+.1;step(0)})
+      await check('Tower · Next ×1.6 · 1.0s')
+      assert.ok(!await p.evaluate(()=>labels.includes('Leaving tower range')))
+      await capture('sprint-lock')
+      if(touch)await stick.up()
+      else await p.keyboard.up('a')
+      await p.evaluate(()=>{
         g.shots.pop()
-        Object.assign(g.player,{hp:g.player.max,shield:0})
+        Object.assign(g.player,beforeSprint,{hp:g.player.max,shield:0})
         step(0)
       })
       await check('Tower shot incoming')
@@ -106,7 +134,6 @@ async function run(){
       // bolt catches it before the shield expires. Walking away breaks
       // the next lock but cannot cancel the projectile in flight.
       await p.evaluate(()=>{g.player.shield=640;g.player.shieldUntil=g.time+.65;step(0)})
-      const stick=touch&&await skillGesture(p,p.locator('#stick'),true)
       if(touch){await stick.down();await stick.move(32)}
       else await p.keyboard.down('d')
       await p.evaluate(()=>step(0))

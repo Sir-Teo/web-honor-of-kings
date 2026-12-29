@@ -1,4 +1,5 @@
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
+import {windBonus} from './boots.js'
 import {homingWait} from './projectiles.js'
 import {nimbusPoint} from './wukong.js'
 import {steering,steeringPath} from './ground-steering.js'
@@ -9,6 +10,27 @@ import {steering,steeringPath} from './ground-steering.js'
 export function defenseMotion(g,u,fightAt,runner=u){
   if(!g||g.replay||g.botPlayer||u!==g.player||u.nimbus||!g.input?.move)return false
   return steering(g,u)&&steeringPath(g,runner,fightAt)
+}
+
+// Sprint, Divine Wind and Kaizer's passive all change speed in combat.
+// An absorbed hit starts combat before the walk on its tick. Immunity
+// and a lost target lock leave the out-of-combat speed intact.
+export const combatSpeed=(u,t)=>u.sprintUntil>t||windBonus(u)>0||u.hero?.id===193
+export function retimeVolley(g,u,hits){
+  const t=g.time
+  if(u.teleportGuards||g.practice?.guard.has(u)||u.untargetableUntil>impactTime(t,0))return
+  let first=Infinity,walk
+  for(const {at,source} of hits){
+    if(at<first&&!(u.invulnerable>at||u.immune>at||source.expires<at-1e-8))first=at
+  }
+  if(!Number.isFinite(first))return
+  for(const hit of hits)if(hit.at>first){
+    walk??=defenseMotion(g,u,first)
+    if(!walk)break
+    const s=hit.source
+    hit.at=homingArrival(s,t,u,s.flyAt,walk)
+  }
+  return first
 }
 
 // A released bolt follows its target even if its source changes focus or falls.

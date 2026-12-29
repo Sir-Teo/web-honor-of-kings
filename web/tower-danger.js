@@ -1,21 +1,29 @@
 import {steeringPath} from './ground-steering.js'
-import {defenseMotion} from './homing-arrival.js'
+import {combatSpeed,defenseMotion} from './homing-arrival.js'
 import {inSight} from './vision.js'
 import {dist} from './kits.js'
 import {impactTime,advanceTime,tickRate} from './match-clock.js'
 import {defenseTarget,targetable} from './targeting.js'
-import {coverMarch,coverHealth,nextDefenseFire} from './structures.js'
+import {coverMarch,coverHealth,defenseFlight,nextDefenseFire} from './structures.js'
 import {groundExit} from './ground-danger.js'
 import {skillPath} from './movement-preview.js'
 import {enemyRanges} from './tower-route.js'
 import {closestFraction} from './ground-route.js'
 
+// The field already has the current volley. Standalone route previews
+// need the same combat start even for a stationary hero.
+function defenseFightAt(g){
+  if(g.shots?.length&&combatSpeed(g.player,g.time))
+    return defenseFlight(g.shots,g.player,g.time,[],g)?.fightAt
+}
+
 // Towers acquire after movement. The pre-impact path for the following
 // tick includes the walk on the firing tick itself.
-function acquisitionPath(g){
+function acquisitionPath(g,fightAt){
   const u=g.player
-  const walk=u.nimbus?steeringPath(g,u):defenseMotion(g,u)
+  const walk=u.nimbus?steeringPath(g,u):defenseMotion(g,u,Number.isFinite(fightAt)?fightAt:undefined)
   if(walk)return at=>walk(advanceTime(at,1/tickRate))
+  return false
 }
 
 function crossingTick(g,d,ready,path){
@@ -29,7 +37,7 @@ function crossingTick(g,d,ready,path){
 
 // A live lock can still break before the next shot. Never use this check
 // to dismiss a bolt the tower has already committed.
-export function leavingDefenseRange(g,d,at=nextDefenseFire(d,g.time),path=acquisitionPath(g)){
+export function leavingDefenseRange(g,d,at=nextDefenseFire(d,g.time),path=acquisitionPath(g,defenseFightAt(g))){
   if(!path||!Number.isFinite(at))return false
   if(g.player.nimbus&&at>=g.player.recall)return true
   return (!!g.player.nimbus||at<=g.time+2)&&dist(d,path(at))>d.range
@@ -125,10 +133,10 @@ export function rangeHint(g,path){
   }
 }
 
-export function towerDanger(g,landing,leap){
+export function towerDanger(g,landing,leap,fightAt=defenseFightAt(g)){
   const u=g.player
   if(g.replay||g.winner!=null||!u.hp||g.settings.shotWarnings===false)return
-  const course=acquisitionPath(g)
+  const course=acquisitionPath(g,fightAt)
   let threat
   for(const d of g.defenses){
     if(!d.hp||d.team===u.team)continue
@@ -155,6 +163,18 @@ export function towerDanger(g,landing,leap){
   // Both defenses acquire after movement. The hero can still take the
   // step on the firing tick, unlike a bolt that is already in flight.
   const {d,at}=threat
-  threat.exit=groundExit(g,u,d,advanceTime(at,1/tickRate))
+  const exit=groundExit(g,u,d,advanceTime(at,1/tickRate))
+  // Turning onto the suggested heading can delay a bolt until immunity
+  // expires. Check just the chosen route before promising a safe exit.
+  if(exit&&g.shots?.length&&combatSpeed(u,g.time)){
+    const route=Object.create(g)
+    route.input={move:exit}
+    const contact=defenseFightAt(route)
+    if(contact<=at){
+      const path=acquisitionPath(route,contact)
+      if(path&&dist(d,path(at))<=d.range)return threat
+    }
+  }
+  threat.exit=exit
   return threat
 }

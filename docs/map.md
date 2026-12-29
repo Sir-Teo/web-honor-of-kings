@@ -126,6 +126,8 @@ The badge beside the timer estimates the HP cost of the **first hit**. If severa
 
 **Then Tower ~0.7s Lethal** means a later bolt could defeat you even if the first hit is shielded. The second warning also appears for **Destiny** and **Revive**. Each hit uses the shield left by earlier shots. The forecast stops at the first defeat or death save. When you pan away, the arrow shows that critical shot and its own countdown.
 
+A hit can slow your escape even when a shield absorbs it. The timer and escape arrow account for the loss of out-of-combat speed from Sprint, Divine Wind and Kaizer’s passive. An immune hit leaves that speed intact.
+
 The estimate accounts for shields that expire or refill before impact and healing already on the way. It follows your current direction for up to two seconds, the last step of a flick or a full Nimbus ride. During a dash or while you hold Attack, it uses your current position. Other hits, equipment changes or a turn can change the result. If Recall would move you before contact, the timer stays visible and the damage estimate waits for your new position.
 
 If you pan away from your hero, an arrow points back toward them. **Tower shot** shows time to arrival. **Tower fires in** shows the next firing opportunity when no shot is already on the way. A dashed amber border and **Last minion** warn that your cover may run out. If a bolt is on its way to you, its impact takes priority. Returning the camera to your hero restores the warnings below their feet. Turn off **Incoming shot warnings** to hide the new timers and the off-screen alert. The basic lock and incoming shot labels remain.

@@ -1425,7 +1425,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     return box
   }
   const defenseCache={t:-1}
-  function threatSnapshot(t,flashPoint,leap){
+  function threatSnapshot(t,flashPoint,leap,fightAt){
     const fx=flashPoint?.x,fy=flashPoint?.y,warn=game.settings.shotWarnings!==false
     const active=!game.replay&&game.winner==null&&player.hp>0
     const {move,attack,flick}=game.input
@@ -1436,7 +1436,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       // Dash paths, leap targets and cancel gestures can all change
       // between ticks. Refresh their warning and clear it on release.
       const changed=move.x!==defenseCache.mx||move.y!==defenseCache.my||attack!==defenseCache.attack||flick!==defenseCache.flick
-      if(active&&warn&&(changed||aiming||defenseCache.aiming))defenseCache.tower=towerDanger(game,flashPoint,leap)
+      if(active&&warn&&(changed||aiming||defenseCache.aiming||fightAt!==defenseCache.fightAt))
+        defenseCache.tower=towerDanger(game,flashPoint,leap,fightAt)
       if(active&&warn&&changed){
         if(hasDash&&(game.heroes.some(u=>u.star?.hit||u.cloudStrike||u.lightningDash||u.sweepDash?.depth)||
            spear&&game.queue.some(job=>job.fn.field&&job.u?.hero?.id===538)))
@@ -1449,15 +1450,15 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         if(game.pulseFields.length)defenseCache.field=fieldWarning(game,flashPoint)
         defenseCache.mx=move.x;defenseCache.my=move.y;defenseCache.attack=attack;defenseCache.flick=flick
       }
-      defenseCache.aiming=aiming
+      defenseCache.aiming=aiming;defenseCache.fightAt=fightAt
       return defenseCache
     }
     defenseCache.mx=move.x;defenseCache.my=move.y;defenseCache.attack=attack;defenseCache.flick=flick
     defenseCache.shroud=player.shroud;defenseCache.immune=player.immune;defenseCache.invulnerable=player.invulnerable
     defenseCache.t=t;defenseCache.px=player.x;defenseCache.py=player.y;defenseCache.hp=player.hp
     defenseCache.fx=fx;defenseCache.fy=fy;defenseCache.warn=warn
-    defenseCache.aiming=aiming
-    defenseCache.tower=active&&warn?towerDanger(game,flashPoint,leap):undefined
+    defenseCache.aiming=aiming;defenseCache.fightAt=fightAt
+    defenseCache.tower=active&&warn?towerDanger(game,flashPoint,leap,fightAt):undefined
     defenseCache.pit=active&&warn?riverWarning(game,flashPoint):undefined
     defenseCache.vault=hasYu?vaultWarning(game):undefined
     defenseCache.dash=active&&warn&&hasDash?dashDanger(game,player,undefined,flashPoint):undefined
@@ -2664,7 +2665,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const tremor=!impact&&player.hero.id===105?tremorGuide(game,hidden,jumpPlan,flashPoint):undefined
     const magma=!sweepAim&&!impact&&player.hero.id===105?magmaGuide(game,hidden,slamPlan):undefined
     const whirl=whirlAim(game,hidden),rotations=whirlTimers(game,hidden,flashPoint,strikeTimer)
-    const threats=threatSnapshot(t,flashPoint,leap??vault)
+    // Resolve committed bolts before forecasting a walk out of range.
+    const timed=!game.replay&&!game.botPlayer&&game.winner==null&&game.settings.shotWarnings!==false
+    const flight=defenseAlert(game,timed)
+    const threats=threatSnapshot(t,flashPoint,leap??vault,flight?.fightAt??Infinity)
     const {tower,pit}=threats
     for(const boss of dangerSources(game)){
       const zone=boss.impact
@@ -3120,9 +3124,6 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       ring(gx,gy,s*(.65+.12*Math.sin(t*9)),order.attackMove?'#ffb44f':'#8fffea',2)
       ring(gx,gy,s*.22,order.attackMove?'#ffe2ab':'#c1fff1',2)
     }
-    // A tower can be outside the viewport while its attack radius crosses it.
-    const timed=!game.replay&&!game.botPlayer&&game.winner==null&&game.settings.shotWarnings!==false
-    const flight=defenseAlert(game,timed)
     // Refresh basic reflection with the rings even on a paused clock.
     // A queued skill or a lock excluded by the active filter cannot trigger a basic hit.
     const reflection=marker?.skill==null&&!marker?.filtered&&counterWarning(game,marker?.engagement?.target??selected)

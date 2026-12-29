@@ -11,7 +11,7 @@ import {flightSpeed} from './shadow.js'
 import {laneContacts} from './lane-impact.js'
 import {tapPosition} from './attack-reach.js'
 import {homingWait} from './projectiles.js'
-import {defenseMotion,homingArrival} from './homing-arrival.js'
+import {combatSpeed,defenseMotion,homingArrival,retimeVolley} from './homing-arrival.js'
 import {speedToward} from './movement.js'
 import {firstRespawn} from './ace.js'
 import {dist} from './kits.js'
@@ -410,7 +410,7 @@ export function defenseLight(d,t,emitter=false){
 
 export const defenseName=kind=>kind==='tower'?'Tower':kind==='base'?'Crystal':'Fountain'
 
-// Resolve each flight once against the same movement path. Preserve shot
+// Resolve each flight against the same movement path. Preserve shot
 // registration order for ties, including overlapping tower and crystal fire.
 export function defenseFlight(shots,player,t,arrivals,g){
   if(!player.hp)return
@@ -426,11 +426,15 @@ export function defenseFlight(shots,player,t,arrivals,g){
     const hit=homingArrival(s,t,player,s.flyAt,walk)
     if(!Number.isFinite(hit))continue
     if(at==null||hit<at){at=hit;kind=source}
-    arrivals?.push({at:hit,u:s.u,power:s.damage,structure:source!=='fountain'})
+    arrivals?.push({at:hit,u:s.u,source:s,power:s.damage,structure:source!=='fountain'})
   }
   if(!count)return
   const name=defenseName(kind)
-  return {at,name,label:count>1?count+' shots incoming':name+' shot incoming'}
+  const flight={at,name,label:count>1?count+' shots incoming':name+' shot incoming'}
+  // The first arrival cannot change. Only later bolts can see the
+  // shorter stride, including when the first contact is fully shielded.
+  if(g&&arrivals?.length&&combatSpeed(player,t))flight.fightAt=retimeVolley(g,player,arrivals)
+  return flight
 }
 
 export function incomingDefense(shots,player){

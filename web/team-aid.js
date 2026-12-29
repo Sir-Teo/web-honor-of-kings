@@ -1,6 +1,6 @@
 import {strafeThreats} from './strafe-danger.js'
 import {arrowThreats} from './piercing-danger.js'
-import {defenseMotion,homingArrival} from './homing-arrival.js'
+import {combatSpeed,defenseMotion,homingArrival,retimeVolley} from './homing-arrival.js'
 import {iceArmorGrant,iceArmorDuration,iceArmorCooldown,slingMark,slingBurst} from './contact-control.js'
 import {canUseCommon,commonSkills,frozenBonus,healAmount} from './common.js'
 import {curtainReady,punisher} from './weapons.js'
@@ -18,7 +18,7 @@ import {iceCapacity,chill} from './zhaojun.js'
 import {earthShield} from './wuyan.js'
 import {armorBlock} from './kaizer.js'
 import {spiritTick,spiritReduction} from './lian-po.js'
-import {bootScale,windBonus} from './boots.js'
+import {bootScale} from './boots.js'
 import {bloodPayment,equipmentThreats} from './defensive-actives.js'
 import {defenseMultiplier} from './mitigation.js'
 import {inSight} from './vision.js'
@@ -46,7 +46,7 @@ import {rocketBonus,slowOrdnance} from './luban.js'
 // Nothing here advances a cooldown, consumes a shield or rolls an item proc.
 export function incomingHits(g,h,includeWave=false,flightOnly=false){
   const t=g.time
-  let hits,walk,volley,first=Infinity
+  let hits,walk,volley
   const eligible=at=>at<=t+horizon+1e-8&&!(h.untargetableUntil>at)&&!(h.invulnerable>at)
   function add(hit){
     if(eligible(hit.at))
@@ -96,14 +96,12 @@ export function incomingHits(g,h,includeWave=false,flightOnly=false){
     // The first unblocked impact can slow a sprinting target before
     // a later bolt lands. Keep the original order and defer expiry and
     // horizon checks until we know that first tick.
-    if(tracked&&walk&&g.shots.length>1&&(h.sprintUntil>t||windBonus(h)||h.hero.id===193)){
+    if(tracked&&walk&&g.shots.length>1&&combatSpeed(h,t)){
       const hit={at,u,power:s.damage,magic:!!s.ice,secondary:s.secondary,structure,source:s}
       hits??=[]
       volley??=new Set()
       hits.push(hit)
       volley.add(hit)
-      if(eligible(at)&&!(h.immune>at||s.expires<at-1e-8||h.teleportGuards||g.practice?.guard.has(h)))
-        first=Math.min(first,at)
       continue
     }
     if(s.expires<at-1e-8)continue
@@ -120,16 +118,8 @@ export function incomingHits(g,h,includeWave=false,flightOnly=false){
     }
   }
   if(volley){
-    let slower
-    hits=hits.filter(hit=>{
-      if(!volley.has(hit))return true
-      const s=hit.source
-      if(hit.at>first){
-        slower??=defenseMotion(g,h,first)
-        hit.at=homingArrival(s,t,h,s.flyAt,slower)
-      }
-      return eligible(hit.at)&&!(s.expires<hit.at-1e-8)
-    })
+    retimeVolley(g,h,volley)
+    hits=hits.filter(hit=>!volley.has(hit)||eligible(hit.at)&&!(hit.source.expires<hit.at-1e-8))
     if(!hits.length)hits=undefined
   }
   // The next hit from Gao spends Sling's mark before damage. A skill

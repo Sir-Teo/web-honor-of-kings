@@ -315,6 +315,52 @@ test('the incoming countdown tracks a held heading through the APK charge, relea
   }
 })
 
+test('a shielded hit slows Sprint, Divine Wind or Kaizer before a later bolt checks shield expiry',()=>{
+  for(const mode of ['sprint','wind','blade'])for(const immune of [false,true]){
+    const {g,u,d,step}=scene(heroes.find(h=>h.id===(mode==='blade'?193:166)))
+    const t=g.time,bolt=g.shots[0],fast=mode==='sprint'?15:16
+    Object.assign(u,{x:d.x-5.5,hp:310,shield:800,shieldUntil:t+(fast+.5)/30,immune:immune?t+.1:0})
+    if(mode==='blade')u.ranks[1]=6
+    else u.boots=1426
+    if(mode==='sprint')u.sprintUntil=t+5
+    g.input.move.x=1
+    g.shots.push({u:g.bases[1],x:u.x+2,y:u.y,speed:30,v:u,life:u.life,damage:180})
+    const before=[u.x,u.lastFight,u.shield,u.combatUntil,bolt.x,g.seed]
+    const alert=defenseAlert(g),later=alert.followUps[0]
+    assert.equal(alert.impact.label,immune?'Immune':'Shielded')
+    assert.equal(later.impact.label,immune?'Shielded':'Lethal')
+    assert.equal(Math.round((later.at-t)*30),immune?fast:fast+1)
+    assert.equal(incomingHits(g,u).find(h=>h.source===bolt).at,later.at)
+    assert.deepEqual([u.x,u.lastFight,u.shield,u.combatUntil,bolt.x,g.seed],before)
+    step(2)
+    assert.equal(defenseAlert(g).at,later.at)
+    while(g.time<later.at){assert.ok(!bolt.done);step()}
+    assert.ok(bolt.done)
+    assert.equal(u.hp,later.impact.remaining)
+  }
+})
+
+test('the next lock and escape arrow use combat speed from the first shielded hit',()=>{
+  for(const gap of [3.5,4])for(const immunity of [0,.1,.2]){
+    const {g,u,d,step}=scene(heroes.find(h=>h.id===166))
+    Object.assign(u,{x:d.x-gap,sprintUntil:g.time+5,boots:1426,shield:800,shieldUntil:g.time+2,
+      immune:g.time+immunity})
+    g.shots.push({u:g.bases[1],x:u.x+2,y:u.y,speed:30,v:u,life:u.life,damage:180})
+    // The crystal hits in two ticks at rest and three when fleeing.
+    // At exactly 0.1s the protection has expired on the escape path.
+    const escapes=immunity>.1||gap===4
+    assert.equal(!!towerDanger(g).exit,escapes)
+    g.input.move.x=-1
+    const risk=towerDanger(g)
+    assert.equal(!!risk,!escapes)
+    assert.ok(!risk?.exit)
+    step(30)
+    assert.equal(d.chain,escapes?0:2)
+    assert.equal(d.focus===u,!escapes)
+    if(risk)assert.equal(d.attackAt,risk.at)
+  }
+})
+
 test('turning between ticks changes the earliest defense and which shield the first hit spends',()=>{
   const {g,u,d,step}=scene()
   const shot=(source,x,damage)=>({u:source,v:u,life:u.life,x:u.x+x,y:u.y,speed:30,damage})
