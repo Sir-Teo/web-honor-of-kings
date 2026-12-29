@@ -1,3 +1,4 @@
+import {strikeDash} from './strike-motion.js'
 import {shape} from './aim.js'
 import {advanceHit,vaultStrike} from './wukong.js'
 import {dashRelease,dashGuide,queuedHeading,tapAdvance} from './dash.js'
@@ -42,6 +43,8 @@ export function advanceAim(g,hidden){
     const hint=path.stop.age<=0?'Launch before cast':'Dash interrupted'
     return {...plan,hint,description:hint+' · Blade Tempest'}
   }
+  if(!target&&path.miss&&!hidden.has(path.miss.target))
+    return {...plan,misses:[path.miss],hint:'Dash only',description:'Dash only · '+path.miss.target.hero.name+' dashes clear'}
   if(!target)return {...plan,hint:'Dash only',description:'Dash only · No visible contact'}
   if(hidden.has(target)||!target.hp)return
   const rank=u.ranks[1]-1,base=vaultStrike(rank,u.bonus?.attack||0)
@@ -63,7 +66,9 @@ export function advanceAim(g,hidden){
   const name=target.hero?.name??(target.kind==='minion'?'Minion':target.boss?'Boss':'Monster')
   const color=!remaining&&protection!=='Revive'?'#ffab98':protection?'#b5d9ec':'#ffda72'
   const hint=path.stop?'Vault interrupted':'Vault in '+impactCountdown(at,t)
-  return {...plan,target,at,remaining,absorbed,label,color,hint,description:hint+' · '+name+' · '+label}
+  const position=strikeDash(target)&&path.point!==target?path.point:undefined
+  return {...plan,target,at,remaining,absorbed,label,color,hint,position,
+    description:hint+' · '+name+(position?' · Dash path':'')+' · '+label}
 }
 
 // The arrow marks movement. Only the solid strip can hit a unit.

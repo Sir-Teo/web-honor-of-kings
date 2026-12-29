@@ -44,6 +44,17 @@ async function main(){
       await touch('touchStart',right,plus)
       await panel.waitFor()
       assert.match(await panel.innerText(),/Valiant Charge.*2 points.*Rank 1.*cooldown.*damage.*Rank 2.*cooldown.*damage.*Auto-upgrade in 6s/s)
+      assert.deepEqual(await panel.locator('.autoRanks span').allInnerTexts(),[
+        'Whirling Strike · Rank 2','Might of Excalibur · Rank 1'
+      ])
+      assert.ok(await panel.evaluate(el=>{
+        const box=el.getBoundingClientRect(),stick=document.querySelector('#stick').getBoundingClientRect()
+        return el.scrollWidth<=el.clientWidth+1&&box.bottom<stick.top+stick.height*.3&&
+          [...el.querySelectorAll('.autoRanks span')].every(row=>{
+            const r=row.getBoundingClientRect()
+            return r.left>=box.left&&r.right<=box.right&&r.height>0&&r.bottom<box.bottom
+          })
+      }),'Keep every planned upgrade legible above the movement thumb')
       assert.equal(await panel.locator('.rankShared').innerText(),'Both ranks · 300 ms to hit after Attack')
       assert.equal(await panel.locator('.rankValues span').count(),4)
       assert.equal(await page.getAttribute('.upgrade.s0','aria-describedby'),'upgradePreview')
@@ -65,9 +76,10 @@ async function main(){
       await touch('touchStart',ultimate)
       await panel.waitFor()
       assert.match(await panel.innerText(),/Not learned.*Rank 1.*max HP/s)
+      assert.equal(await panel.locator('.autoRanks').innerText(),'Whirling Strike · Rank 2')
       await page.evaluate(()=>{u.autoAt=game.time+1/30;step(2)})
       await panel.waitFor({state:'hidden'})
-      assert.equal(await page.evaluate(()=>u.points),0)
+      assert.deepEqual(await state(),[[2,2,0],0,[0,0,0]])
       await touch('touchEnd')
 
       await page.evaluate(()=>{
@@ -78,6 +90,7 @@ async function main(){
       await touch('touchStart',await center('.upgrade.s0'))
       await panel.waitFor()
       assert.doesNotMatch(await panel.innerText(),/Auto-upgrade/)
+      assert.equal(await panel.locator('.autoRanks').count(),0)
       await touch('touchCancel')
       await panel.waitFor({state:'hidden'})
       // A delayed press and lift may both reach the handler before a paint.

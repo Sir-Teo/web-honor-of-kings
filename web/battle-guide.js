@@ -3,13 +3,13 @@ import {recallDuration} from './recall.js'
 import {recoveryDuration} from './recovery.js'
 import {dist} from './kits.js'
 import {insideFountain} from './fountain.js'
-import {covered,defenseWarning} from './structures.js'
+import {covered,defenseWarning,coverLostAtLock} from './structures.js'
 import {autoSkills} from './skill-order.js'
 import {matchKeys} from './match-keys.js'
 
 // Select one applicable lesson from the current, player-visible state.
 // Never queue a line about a purchase, a skill or a target for later.
-export function lesson(g,desktop,offer,available=()=>true){
+export function lesson(g,desktop,offer,available=()=>true,laneWalk=false){
   const p=g.player,t=g.time,keys=matchKeys(g.settings)
   const hint=(id,text,target,urgent=false)=>({id,text,target,urgent})
   if(!p.hp)return !p.sanctuary&&available('respawn')?hint('respawn','',null):undefined
@@ -24,7 +24,7 @@ export function lesson(g,desktop,offer,available=()=>true){
       return hint('retreat','Fall back to an allied tower',null,true)
     return
   }
-  if(t<8&&available('move')&&!p.moving&&dist(p,p.spawn)<1)
+  if(t<8&&!g.input.order&&available('move')&&!p.moving&&dist(p,p.spawn)<1)
     return hint('move',desktop?keys.move+' · Move your hero':'Drag the left stick to move',desktop?'#keys':'#stick')
   if(!home&&p.hp<p.max*.75&&!fighting&&!(p.dewUntil>t||p.sharedDewUntil>t||p.recoverUntil>t)){
     if(available('dew')&&g.dew.some(d=>d.tower.hp&&d.tower.team===p.team&&d.ready<=t&&dist(d,p)<7))
@@ -44,9 +44,10 @@ export function lesson(g,desktop,offer,available=()=>true){
   }
   for(const d of g.defenses){
     if(!d.hp||d.team===p.team||dist(d,p)>d.range+3||g.locked(d))continue
-    if(!covered(g,d)){
+    const cover=covered(g,d)
+    if(!cover||d.focus?.kind==='minion'&&coverLostAtLock(g,d)){
       if(d.kind==='tower'&&available('wait')&&!(d.stun>t))
-        return hint('wait','Let your minions go first')
+        return hint('wait',cover?'Wait for fresh minions':'Let your minions go first')
       continue
     }
     const base=d.kind==='base',id=base?'crystal':'siege'
@@ -63,11 +64,14 @@ export function lesson(g,desktop,offer,available=()=>true){
   if(fighting)return
   if(available('buy')&&offer&&!g.settings.autoBuy&&!p.bag.length)
     return hint('buy',desktop?'V · Buy suggested gear':'Tap a suggested item to buy','#quick')
-  if(t<30){
+  if(t<30&&!g.input.order){
     const {role,lane}=p.hero
     const id=role==='Mage'&&lane==='Mid Lane'?'mid':role==='Marksman'&&lane==='Farm Lane'?'farm':
       role==='Fighter'&&lane==='Clash Lane'?'clash':null
-    if(id&&available(id))return hint(id,'Follow the map to '+lane,'#mini')
+    if(id&&available(id)){
+      if(laneWalk)return hint(id,(desktop?'End · Walk to ':'Tap Walk to reach ')+lane,desktop?'#mini':'#openingWalk')
+      return hint(id,'Follow the map to '+lane,'#mini')
+    }
   }
   if(t>15&&t<55&&available('map'))return hint('map','Drag the minimap to look around','#mini')
   if(t>45&&available('towers')&&g.locked(g.bases[1-p.team]))
@@ -81,7 +85,7 @@ export function battleGuide(g,radio){
     if(current)radio.guide(null)
     current=null
   }
-  return function update(desktop,offer,blocked){
+  return function update(desktop,offer,blocked,laneWalk){
     if(!g.settings.battleGuide||g.practice||blocked||g.winner!==null){
       clear()
       return
@@ -90,8 +94,9 @@ export function battleGuide(g,radio){
     if(current&&t>=end)clear()
     // Keep a lesson while it still applies. Tower lock and low health
     // can interrupt guidance even during the usual pause between tips.
-    const next=lesson(g,desktop,offer,id=>id===current?.id||
-      !seen.has(id)&&(!current||id==='retreat'||id==='danger'||id==='respawn'))
+    const available=id=>id===current?.id||
+      !seen.has(id)&&(!current||id==='retreat'||id==='danger'||id==='respawn')
+    const next=lesson(g,desktop,offer,available,laneWalk)
     if(current&&current.id===next?.id){
       current=next
       return current

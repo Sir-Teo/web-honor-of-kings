@@ -115,7 +115,7 @@ export function directShot(g,s,record,arrival){
   shotDamage(g,s,n,record)
 }
 
-function shotDamage(g,s,n,record){
+export function shotDamage(g,s,n,record){
   const a=s.u,roll=!s.secondary&&s.roll
   if(s.arrows){
     let tempest=bowStacks(g,s,n)

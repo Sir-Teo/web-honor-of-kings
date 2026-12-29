@@ -4,8 +4,11 @@ import {readFileSync} from 'node:fs'
 import {heroes} from '../web/heroes.js'
 import {Match} from '../web/game.js'
 import {battleGuide,lesson} from '../web/battle-guide.js'
+import {openingGuide,followOpening} from '../web/lanes.js'
 import {battleCalls} from '../web/battle-audio.js'
 import {sendSignal} from '../web/signals.js'
+import {fortifyStructure} from '../web/attack-speed.js'
+import {towerDanger} from '../web/tower-danger.js'
 
 function setup(id=166){
   const g=new Match(heroes.find(h=>h.id===id),{battleGuide:true,advanced:true,keyboard:'azerty',sound:true,voices:true,auto:false})
@@ -176,5 +179,131 @@ test('a visible shot interrupts healing advice even through a shield',()=>{
     g.concealed=()=>true
     assert.equal(advice(),expected)
     delete g.concealed
+  }
+})
+
+test('the tower lesson waits if its committed shot kills the last minion on the next lock tick',()=>{
+  for(const gap of [3,3.1])for(const extra of [false,true]){
+    const g=new Match(heroes.find(h=>h.id===166),{auto:false,advanced:true},null,heroes,null,'Standard',null,heroes[1])
+    const u=g.player,d=g.defenses.find(d=>d.team&&d.tier===3&&d.lane===1)
+    g.bot=()=>{}
+    Object.assign(u,{x:d.x-6,y:d.y+6})
+    const m=g.add(0,'minion',{x:d.x-gap,y:d.y},330,20,10)
+    m.siege=true
+    fortifyStructure(d,0,2)
+    g.tick(1/30)
+    if(extra)g.add(0,'minion',{x:d.x-8,y:d.y},1100,20,10)
+    const losing=gap===3&&!extra
+    const advice=lesson(g,false,null,id=>id==='wait'||id==='siege')
+    assert.equal(advice.id,losing?'wait':'siege')
+    assert.equal(advice.target,losing?undefined:'#attackTower')
+    assert.equal(!!towerDanger(g)?.cover,losing)
+    assert.equal(d.focus,m)
+    assert.equal(m.hp,330)
+    for(let i=0;i<15;i++)g.tick(1/30)
+    assert.equal(d.focus===u,losing)
+    assert.equal(m.hp===0,gap===3)
+  }
+})
+
+test('a released lane shot can remove the last cover on the same tick the tower acquires',()=>{
+  // At five units the APK arrow and bolt take 15 ticks after release.
+  // Both artillery shots take 8. One earlier lock still hits the soldier.
+  for(const [skin,ticks] of [['archer1',15],['wizard1',15],['cannon1',8],['ballista1',8]]){
+    for(const offset of [-1,0,1]){
+      const {g,p}=setup()
+      g.bot=()=>{}
+      g.wave=Infinity
+      const d=g.defenses.find(d=>d.team===1&&d.tier===3&&d.lane===1)
+      Object.assign(p,{x:d.x-6,y:d.y+6,next:90})
+      const m=g.add(0,'minion',{x:d.x-5,y:d.y},50,20,10)
+      const a=Object.assign(g.add(1,'minion',{x:m.x+5,y:m.y},800,190,6),{skin})
+      Object.assign(d,{focus:m,next:90})
+      g.attack(a,m)
+      const shot=a.windup
+      assert.ok(shot)
+      for(let i=0;i<45&&a.windup;i++)g.tick(1/30)
+      assert.ok(!a.windup&&!shot.done)
+      d.next=g.time+(ticks+offset)/30
+      const before=[shot.x,shot.y,m.hp]
+      const advice=lesson(g,false,null,id=>id==='wait'||id==='siege')
+      assert.equal(advice.id,offset<0?'siege':'wait')
+      assert.equal(!!towerDanger(g)?.cover,offset>=0)
+      assert.deepEqual([shot.x,shot.y,m.hp],before)
+      for(let i=0;i<ticks+offset;i++)g.tick(1/30)
+      assert.equal(d.focus===p,offset>=0)
+      assert.equal(m.hp===0,offset>=0)
+    }
+  }
+})
+
+test('a lethal tower bolt stops an active siege lesson and its announcement',()=>{
+  const {g,p,update,clips}=setup()
+  const d=g.defenses.find(d=>d.team===1&&d.tier===3&&d.lane===1)
+  Object.assign(p,{x:d.x-6,y:d.y+6})
+  d.focus=g.add(0,'minion',{x:d.x-6,y:d.y},470,0,1)
+  assert.equal(update(false,false).id,'siege')
+  assert.equal(clips[0].key,'announcer-guide-siege')
+  g.defend(d)
+  assert.ok(g.shots.some(s=>s.v===d.focus))
+  assert.equal(update(false,false),undefined)
+  assert.ok(clips[0].signal.aborted)
+  assert.equal(d.focus.hp,470)
+})
+
+test('opening lessons point to the current lane control and stop once the route is accepted',()=>{
+  for(const [id,kind] of [[166,'clash'],[169,'farm'],[142,'mid']]){
+    const {g,p,clips,update}=setup(id)
+    g.time=12
+    const lane=p.hero.lane
+    const walk=update(false,false,false,true)
+    assert.equal(walk.id,kind)
+    assert.equal(walk.target,'#openingWalk')
+    assert.equal(walk.text,'Tap Walk to reach '+lane)
+    const keyboard=update(true,false,false,true)
+    assert.equal(keyboard.text,'End · Walk to '+lane)
+    assert.equal(keyboard.target,'#mini')
+    // A rally can temporarily take over both the shortcut and the button.
+    const fallback=update(false,false,false,false)
+    assert.equal(fallback.target,'#mini')
+    assert.doesNotMatch(fallback.text,/Tap Walk|End/)
+    assert.equal(clips.length,1)
+    assert.ok(followOpening(g,openingGuide(g)))
+    assert.equal(update(false,false),undefined)
+    assert.ok(clips[0].signal.aborted)
+    // There may be a paint before the first movement tick.
+    g.time=3
+    assert.equal(lesson(g,false,false,id=>id==='move'),undefined)
+  }
+})
+
+test('visible ranged basics can remove the last cover on the acquisition tick',()=>{
+  // Five units to the target. The released origin, flight speed and
+  // collision depth vary with the APK action, even at the same range.
+  for(const [id,ticks] of [[106,10],[109,9],[112,3],[118,2],[142,10],[152,7],[169,5],[184,9]]){
+    for(const offset of [-1,0]){
+      const pick=id=>heroes.find(h=>h.id===id)
+      const g=new Match(pick(166),{auto:false,autoAttack:false,advanced:true},null,heroes,null,'Standard',null,pick(id))
+      g.bot=()=>{}
+      g.wave=Infinity
+      const p=g.player,d=g.defenses.find(d=>d.team===1&&d.tier===3&&d.lane===1)
+      Object.assign(p,{x:d.x-6,y:d.y+6,next:90})
+      const m=g.add(0,'minion',{x:d.x-5,y:d.y},50,20,10)
+      const a=Object.assign(g.heroes.find(h=>h.team&&h.hero.id===id),{x:m.x+5,y:m.y})
+      Object.assign(d,{focus:m,next:90})
+      g.attack(a,m)
+      const s=g.shots.find(s=>s.u===a)
+      for(let i=0;i<45&&s.launch;i++)g.tick(1/30)
+      assert.ok(!s.launch&&!s.done)
+      d.next=g.time+(ticks+offset)/30
+      const before=[s.x,s.y,m.hp,s.roll?.used]
+      const tip=lesson(g,false,null,id=>id==='wait'||id==='siege')
+      assert.equal(tip.id,offset<0?'siege':'wait',a.hero.name)
+      assert.equal(!!towerDanger(g)?.cover,offset===0)
+      assert.deepEqual([s.x,s.y,m.hp,s.roll?.used],before)
+      for(let i=0;i<ticks+offset;i++)g.tick(1/30)
+      assert.equal(d.focus===p,offset===0)
+      assert.equal(m.hp===0,offset===0)
+    }
   }
 })

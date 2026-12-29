@@ -173,8 +173,8 @@ test('lost sight, canceled input and unavailable casts remove the forecast',()=>
   assert.ok(!aim().view)
 })
 
-function crossing(y,{lead=false,dash=false,first=false,wait=0,toward=false,gap=5}={}){
-  const g=new Match(hero(167),{autoAttack:false,dashAim:'target',leadAim:lead},null,heroes,null,'Standard',null,hero(dash?193:167))
+function crossing(y,{lead=false,dash=false,first=false,wait=0,toward=false,gap=5,opponent=167}={}){
+  const g=new Match(hero(167),{autoAttack:false,dashAim:'target',leadAim:lead},null,heroes,null,'Standard',null,hero(dash?193:opponent))
   const [u,v]=g.heroes
   g.time=20
   g.wave=Infinity
@@ -289,4 +289,54 @@ test('Tempest can cancel the queue or stop the approach, but cannot undo contact
   const hit=tied.check()
   assert.equal(hit.at,hit.path.stop.at)
   assert.ok(hit.target===tied.v)
+})
+
+function advancing(id,first,wait,enter=false){
+  const pair=crossing(enter?4:0,{lead:true,first,wait,gap:3,opponent:id})
+  const {g,v}=pair,dy=enter?-1:1
+  if(id===537)assert.ok(g.cast(v,0,{x:0,y:dy}))
+  else{
+    v[id===166?'charge':'empowered']=24
+    g.attack(v,g.add(0,'minion',{x:v.x,y:v.y+dy*5.5},5000,1,1))
+    assert.ok(v.staffDash||v.chargeDash)
+  }
+  return pair
+}
+
+test('Furious Advance follows visible Staff, Charge and Thunderblaze through the queued scan and landing',()=>{
+  for(const id of [167,166,537])for(const first of [true,false])for(const wait of [0,3]){
+    const {v,view,check}=advancing(id,first,wait)
+    const manual=view()
+    // The slower charge still crosses the first scan on a fresh cast.
+    const connects=id===166&&!wait
+    if(connects)assert.equal(manual.target,v)
+    else{
+      assert.equal(manual.hint,'Dash only')
+      assert.equal(manual.misses[0].target,v)
+      assert.match(manual.description,/dashes clear/)
+    }
+    const hit=check(null)
+    assert.equal(hit.target,v)
+    assert.equal(hit.position,hit.path.point)
+    assert.match(hit.description,/Dash path/)
+    assert.equal(hit.dir.y===0,connects)
+    const drag=advancing(id,first,wait,true)
+    drag.g.settings.leadAim=false
+    const contact=drag.check()
+    assert.equal(contact.target,drag.v)
+    assert.equal(contact.dir,east)
+  }
+})
+
+test('a hidden charge cannot trigger or advertise a vault and a visible replacement keeps first contact',()=>{
+  const {g,v,view}=advancing(166,false,3)
+  Object.assign(v,{revealed:0,hiddenUntil:50})
+  const hidden=view()
+  assert.equal(hidden.hint,'Dash only')
+  assert.ok(!hidden.misses&&!hidden.path.miss)
+  Object.assign(v,{revealed:50,hiddenUntil:0})
+  const soldier=g.add(1,'minion',{x:50,y:44},5000,1,1)
+  const hit=view()
+  assert.equal(hit.target,soldier)
+  assert.ok(!hit.misses&&!hit.path.miss)
 })

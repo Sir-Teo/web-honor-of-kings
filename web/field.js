@@ -1032,9 +1032,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       // beside the minimap, the offer can obscure the next monster.
       const row={left:shopIcon.right,top:shopIcon.top,right:Math.min(right,shopIcon.right+rect.width+6),bottom}
       const blocks=shop.height?barControls.concat(shop):barControls
+      // On portrait phones the guide caption can fill the first row.
+      // Keep the lane button in this column, just below the caption.
+      const lane=w<=h&&!radar.orders.campPlan&&!radar.orders.rallyPlan
+      if(lane)column.bottom=Math.min(bottom,shopBottom+rect.height*2)
       const slot=openingWalk.style.position?rect:
         (radar.orders.campPlan||radar.orders.rallyPlan)&&topSlot(row,blocks,rect.width,rect.height,shopIcon.right,0,{depth:0,gap:2})||
-        topSlot(column,blocks,rect.width,rect.height,shopIcon.left,0,{depth:0})||
+        topSlot(column,blocks,rect.width,rect.height,shopIcon.left,0,{depth:lane?1:0})||
         topSlot(beside,blocks,rect.width,rect.height,shopIcon.left,0,{depth:1})
       openingWalk.style.visibility=slot?'visible':'hidden'
       if(slot){
@@ -1966,6 +1970,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const name=tower.d.kind==='tower'?'Tower':'Crystal'
       const time=impactCountdown(tower.at,t)
       if(tower.d.stun>t&&!tower.route)labels.push(name+' resumes · '+time)
+      else if(tower.switching)labels.push(name+' fires at you in '+time)
       else if(!tower.locked)labels.push((tower.cover?'Last minion · ':'')+name+' fires in '+time)
     }
     for(const d of game.defenses){
@@ -1991,7 +1996,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const [x,y]=screen(d)
       const locked=state==='locked'
       // Show the next lock without moving the beam off its current target.
-      const exposed=tower?.d===d&&tower.cover&&state==='distracted'
+      const exposed=tower?.d===d&&(tower.cover||tower.switching)&&state==='distracted'
       const color=exposed?rangeColors.exposed:rangeColors[state]
       ctx.save()
       ctx.globalAlpha*=rangeOpacity(d,player)
@@ -3275,9 +3280,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         else if(blastPlan?.spec.kind==='area')caption=cancelCaption(cancelBounds,screen(blastPlan.center),1.4*s)
         else{
           const guide=sweepAim??magma??tremor??tempest
-          if(guide)for(const {position,target} of guide.contacts.values()){
+          const contacts=guide?.contacts.values()??(advance?.position&&[advance])
+          if(contacts)for(const {position,target} of contacts){
             if(!position)continue
-            caption=cancelCaption(cancelBounds,screen(position),1.4*s,tempest&&screen(target))
+            caption=cancelCaption(cancelBounds,screen(position),1.4*s,(tempest||advance)&&screen(target))
             if(caption)break
           }
         }
@@ -3621,6 +3627,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     if(brand?.miss)markStride(brand.miss.target,brand.miss.p,false)
     if(brand)for(const {target,p} of brand.path)markStride(target,p,true)
+    if(advance?.misses)for(const {target,p} of advance.misses)markStride(target,p,false)
     if(advance?.target&&advance.path.point)markStride(advance.target,advance.path.point,true)
     if(castCenter)markStride(player,castCenter,true)
     if(leap?.release)markStride(leap.target,leap.release,false)
@@ -3800,7 +3807,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     // Keep a landscape countdown off a projected contact, even on
     // the first frame when the new caption has not been measured yet.
     flightLayout=player.nimbus&&markers.length&&w>h?{bars:sorted,occupied:occupied.slice()}:null
-    if(!desktop&&w>h&&tempest)for(const {position} of tempest.contacts.values()){
+    if(!desktop&&w>h&&(tempest||advance?.position))for(const {position} of tempest?tempest.contacts.values():[advance]){
       if(!position)continue
       const [x,y]=hudPoint(position),r=1.4*s+2
       flightLayout??={bars:sorted,occupied:occupied.slice(),aim:true}
@@ -4891,7 +4898,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(leapMiss)piercingHints.push(leapMiss.target.hero.name+' dodges')
     const dodges=leapMiss?[leapMiss.target]:notes?.dodge?[notes.dodge]:brand?.dodge?[brand.dodge]:shotGuide?.dodge?[shotGuide.dodge]:judgment?.dodges??clock?.dodges??blastAim?.dodges??sweepAim?.dodges??magma?.dodges??tremor?.dodges??tempest?.dodges
     const dashMiss=brand?.miss&&strikeDash(brand.miss.target)&&brand.miss
-    const dashMisses=dashMiss?[dashMiss]:judgment?.misses??clock?.misses??blastAim?.misses??iceAim?.misses??sweepAim?.misses??tempest?.misses??magma?.misses??tremor?.misses??pierce?.trails.filter(h=>!h.inside&&strikeDash(h.target))??[]
+    const dashMisses=dashMiss?[dashMiss]:judgment?.misses??clock?.misses??blastAim?.misses??iceAim?.misses??sweepAim?.misses??tempest?.misses??advance?.misses??magma?.misses??tremor?.misses??pierce?.trails.filter(h=>!h.inside&&strikeDash(h.target))??[]
     if(fanLabels?.length||pierce||ice?.length||clock?.center||dashMisses.length||blastAim?.contacts.size||dodges?.length||blastAim?.shieldLabel||sweepAim?.contacts.size||tempest||whirl||magma?.contacts.length||tremor?.contacts.length||advance?.target){
       const taken=chainTaken??occupied.concat(barControls),labels=fanLabels??[]
       const reserve=(x,y)=>taken.push({left:x-s*.6,right:x+s*.6,top:y-1.8*s,bottom:y+s*.3})
@@ -4902,7 +4909,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       hud.textBaseline='middle'
       let first=true
       if(advance?.target){
-        const {target,label,color}=advance,[x,y]=hudPoint(target)
+        const {target,label,color,position}=advance,[x,y]=hudPoint(position??target)
+        if(position)ring(...screen(position),1.4*s,color,2)
         if(x>=0&&x<=w&&y>=0&&y<=h){
           reserve(x,y)
           labels.push({x,y,text:label,color})

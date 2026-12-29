@@ -255,19 +255,28 @@ async function run(){
         await check('Tower shot incoming')
         assert.ok(!await p.evaluate(()=>labels.some(l=>/^Tower · Next/.test(l))))
         await capture('nimbus')
-        // A slower arrow from behind won't interrupt this ride. An
-        // arrow from ahead reaches the rider in five simulation ticks.
+        // The rider is one step from leaving. A nearby arrow can
+        // ground him before that step unless immunity blocks it.
         await p.evaluate(()=>{
           const u=g.player,e=g.heroes[5],r=Math.hypot(u.x-u.spawn.x,u.y-u.spawn.y)
           g.shots.length=0
-          tower.stun=g.time+10
           window.arrow=gap=>{
             const x=u.x+(u.spawn.x-u.x)*gap/r,y=u.y+(u.spawn.y-u.y)*gap/r
             Object.assign(e,{x,y,revealed:g.time+5})
             g.shots[0]={u:e,v:u,life:u.life,x,y,handX:x,speed:18,hitRadius:.3,damage:100}
           }
-          arrow(-6)
+          arrow(.7)
+          u.immune=g.time+.1
+          labels.length=0
         })
+        await check('Leaving tower range')
+        await p.evaluate(()=>{g.player.immune=0;labels.length=0})
+        await check('Tower · Next ×1.6 · 0.5s')
+        assert.ok(!await p.evaluate(()=>labels.includes('Leaving tower range')))
+        await capture('grounded')
+        // A slower arrow from behind won't interrupt this ride. An
+        // arrow from ahead reaches the rider in five simulation ticks.
+        await p.evaluate(()=>{tower.stun=g.time+10;arrow(-6)})
         const flight=p.locator('#status>span[data-recall]')
         await p.waitForFunction(()=>document.querySelector('#status>span[data-recall="active"]')?.textContent.startsWith('Nimbus Cloud'))
         await p.evaluate(()=>arrow(6))

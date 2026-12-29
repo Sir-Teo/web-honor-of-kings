@@ -4,7 +4,7 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {indexOf,items,preorder,purchase,quickStatus} from '../web/equipment.js'
 import {savingOffer} from '../web/quick-buy.js'
-import {offerDetails} from '../web/quick-inspect.js'
+import {offerDetails,offerHint} from '../web/quick-inspect.js'
 import {restoreSettings} from '../web/settings.js'
 
 function player(gold=0){
@@ -102,6 +102,8 @@ test('a held price previews the same credit, net stats and whole balance as the 
   assert.ok(preorder(p,1124))
   const {offers:[offer],target}=quickStatus(p,[])
   const before={gold:p.gold,bag:p.bag,attack:p.atk,log:p.buildLog.length}
+  assert.deepEqual(offerHint(offer,'3s'),{title:'Meteor',hint:'485 gold · Auto-buy in 3s'})
+  assert.equal(offerHint(offer).hint,'485 gold · Hold to inspect')
   const info=offerDetails(p,offer,target,'3s')
   assert.match(info,/Meteor/)
   assert.match(info,/Preordered/)
@@ -130,6 +132,7 @@ test('inspect an opening knife or a free exchange without treating it as a norma
   assert.ok(purchase(p,indexOf(1421)))
   p.roamClock=300
   assert.ok(preorder(p,1422))
+  assert.equal(offerHint(quickStatus(p,[]).offers[0]).hint,'Free exchange · Hold to inspect')
   const info=describe([])
   assert.match(info,/Free exchange/)
   assert.match(info,/Armor <b>−50/)

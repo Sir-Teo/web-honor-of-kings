@@ -8,8 +8,10 @@ import {defenseFlight,incomingDefense,nextShotPower} from '../web/structures.js'
 import {incomingHits} from '../web/team-aid.js'
 import {leavingDefenseRange,towerDanger} from '../web/tower-danger.js'
 import {rideNimbus} from '../web/wukong.js'
+import {advanceTime} from '../web/match-clock.js'
 import {dist} from '../web/kits.js'
 import {clearLine,open} from '../web/nav.js'
+import {battlefieldActions} from '../web/assets/battlefield-actions.js'
 import {fountains} from '../web/assets/terrain/fountain.js'
 
 const dt=1/30
@@ -135,6 +137,8 @@ test('Disrupt, unfinished recovery, control and recall are checked against the f
   u.stun=1.99
   assert.equal(warn().exit,undefined)
   u.recall=2
+  assert.equal(warn().at,2) // The current stun will break Recall.
+  u.stun=0
   assert.equal(warn(),undefined)
   u.recall=0
   d.busy=2.01
@@ -221,6 +225,48 @@ test('a Vanguard gains or loses Shadow Path protection where the bolt lands',()=
     assert.equal(d.focus===u,!entering)
     assert.equal(!!threat?.cover,!entering)
   }
+})
+
+test('visible lane fire follows moving cover and survives a fallen archer',()=>{
+  const {speed,depth}=battlefieldActions.arrow
+  for(const dir of [-1,1])for(const late of [0,1]){
+    const {g,d,u,warn,step}=setup()
+    const m=movingCover(g,d,u,dir,4,3.5)
+    const a=g.add(1,'minion',{x:99,y:99},0,500,6)
+    a.hp=0
+    Object.assign(d,{focus:m,next:8*dt})
+    const gap=(8+late)*speed/1000*dt+dir*7*3.5*dt+depth/2000
+    const shot={u:a,v:m,life:m.life,x:m.x+gap,y:m.y,speed:speed/1000,hitRadius:depth/2000,damage:700}
+    g.shots.push(shot)
+    const start=[m.x,m.hp,shot.x]
+    assert.equal(!!warn()?.cover,!late)
+    assert.deepEqual([m.x,m.hp,shot.x],start)
+    step(8)
+    assert.equal(!m.hp,!late)
+    assert.ok(d.focus===(late?m:u))
+  }
+})
+
+test('cover warnings ignore fog, an uncommitted draw and an expired shell',()=>{
+  const {g,d,u,warn,cover}=setup()
+  const m=cover(50,4),a=g.add(1,'minion',{x:99,y:99},700,190,7)
+  Object.assign(d,{x:55,y:47,focus:m,next:1})
+  Object.assign(u,{x:48,y:47})
+  Object.assign(m,{x:51,y:47})
+  const {speed,depth}=battlefieldActions.shell
+  const s={u:a,v:m,life:m.life,x:65,y:m.y,damage:190,speed:speed/1000,hitRadius:depth/2000}
+  g.shots.push(s)
+  assert.equal(warn(),undefined)
+  s.x=55
+  a.windup=s
+  assert.equal(warn(),undefined)
+  a.windup=null
+  s.expires=.1
+  assert.equal(warn(),undefined)
+  s.expires=1
+  assert.ok(warn()?.cover)
+  m.baseDefense={armor:2500}
+  assert.equal(warn(),undefined)
 })
 
 test('a fallen defense can still remove moving cover on the last acquisition tick',()=>{
@@ -315,6 +361,103 @@ test('a nearer ally takes priority, but provoking a defender changes focus immed
   assert.equal(d.focus,u)
   assert.ok(warn().locked)
   assert.equal(warn().at,d.next)
+})
+
+function allyDash(id,enter=false,base=false){
+  const {g,d:tower,u,step,warn}=setup()
+  const d=base?g.bases[1]:tower
+  const ticks=id===123?25:9
+  Object.assign(d,{x:49-d.range+(enter?-1:1),y:50,next:ticks/30})
+  Object.assign(u,{x:d.x+d.range-.7,y:51})
+  const ally=g.makeHero(heroes.find(h=>h.id===id),0,1)
+  Object.assign(ally,{x:49,y:50,ranks:[1,1,1]})
+  g.heroes.push(ally)
+  g.units.push(ally)
+  if(!enter)d.focus=ally
+  const v={x:enter?-1:1,y:0,distance:4}
+  if(id===167)g.add(1,'minion',{x:ally.x+v.x*1.7,y:50},5000,0,1)
+  if(id===166){
+    ally.charge=4
+    g.attack(ally,g.add(1,'minion',{x:ally.x+v.x*3,y:50},5000,0,1))
+    assert.ok(ally.chargeDash)
+  }else assert.ok(g.cast(ally,id===123?2:id===105||id===537?0:1,v))
+  return {g,d,u,ally,step,warn,ticks}
+}
+
+test('a committed dash or takeoff drops allied cover before the tower or crystal fires',()=>{
+  for(const id of [193,537,166,105,167,123]){
+    const {g,d,u,ally,step,warn,ticks}=allyDash(id,false,id===537||id===167)
+    const risk=warn()
+    assert.ok(risk?.switching&&!risk.cover&&!risk.locked)
+    assert.equal(risk.at,ticks/30)
+    assert.ok(d.focus===ally&&ally.x===49)
+    step(ticks)
+    assert.ok(d.focus===u&&d.attackAt===risk.at)
+    assert.ok(g.shots.some(s=>s.u===d&&s.v===u))
+  }
+})
+
+test('a closer arriving ally, spare soldier or stopped dash prevents a false handoff warning',()=>{
+  for(const kind of ['enter','spare','stop']){
+    const {g,d,ally,step,warn,ticks}=allyDash(193,kind==='enter')
+    const target=kind==='spare'?g.add(0,'minion',{x:d.x+2,y:d.y},5000,0,1):ally
+    if(kind==='stop')ally.stun=.4
+    assert.equal(warn(),undefined)
+    step(ticks)
+    assert.ok(d.focus===target&&g.shots.some(s=>s.u===d&&s.v===target))
+  }
+})
+
+function allyVolley(base=false){
+  const {g,d:tower,u,step,warn}=setup(174)
+  const d=base?g.bases[1]:tower
+  g.wave=Infinity
+  g.time=60
+  if(base)for(const other of g.defenses)if(other!==d&&other.team===d.team)other.hp=0
+  Object.assign(u,{x:d.x-6,y:d.y+5,next:100})
+  const ally=g.makeHero(heroes.find(h=>h.id===193),0,1)
+  Object.assign(ally,{x:d.x-5,y:d.y,hp:2000,max:4000})
+  g.heroes.push(ally)
+  g.units.push(ally)
+  step(1)
+  const {at}=defenseFlight(g.shots,ally,g.time)
+  assert.ok(d.focus===ally&&at<d.next)
+  return {g,d,u,ally,at,step,warn}
+}
+
+test('a lethal defense bolt removes allied cover except when the current life survives',()=>{
+  for(const mode of ['lethal','revive','destiny','shield','spare']){
+    const {g,d,u,ally,step,warn}=allyVolley(mode==='revive')
+    ally.hp=100
+    if(mode==='shield')Object.assign(ally,{shield:2000,shieldUntil:d.next})
+    if(mode==='revive')ally.defenseItems=new Set([1337])
+    if(mode==='destiny')ally.weapons=new Set([1127])
+    if(mode==='spare')g.add(0,'minion',{x:d.x-4,y:d.y},5000,0,1)
+    const risk=warn()
+    assert.ok(ally.hp===100&&!ally.curtainReady&&!ally.revives)
+    const exposed=mode==='lethal'||mode==='revive'
+    assert.equal(!!risk?.switching,exposed)
+    if(exposed)assert.equal(risk.at,d.next)
+    step(30)
+    assert.equal(g.shots.some(s=>s.u===d&&s.v===u),exposed)
+    assert.equal(d.focus===u,exposed)
+    if(mode==='destiny')assert.equal(ally.hp,1)
+    if(mode==='revive')assert.ok(ally.sanctuary)
+  }
+})
+
+test('tower lock sees Recall after the bolt, including a shield or immunity on the same tick',()=>{
+  for(const mode of ['before','tie','shield','immune','silence']){
+    const {d,u,ally,at,step,warn}=allyVolley()
+    ally.recall=advanceTime(at,mode==='before'||mode==='silence'?-1/30:0)
+    if(mode==='shield')Object.assign(ally,{shield:2000,shieldUntil:d.next})
+    if(mode==='immune')ally.immune=d.next
+    if(mode==='silence')ally.silence=at
+    const exposed=mode==='before'||mode==='immune'
+    assert.equal(!!warn()?.switching,exposed)
+    step(30)
+    assert.equal(d.focus===u,exposed)
+  }
 })
 
 test('the suggested route avoids visible hazards and uses reachable ground',()=>{
@@ -420,6 +563,61 @@ function flyBy(gap,age=.65){
   assert.ok(rideNimbus(u,g.time-age))
   return scene
 }
+
+function intercept(g,d,rider){
+  g.shots.push({u:d,v:rider,life:rider.life,x:rider.x-1,y:rider.y,speed:35,damage:500})
+}
+
+test('a shot interrupts Recall before a lock, including when fully shielded',()=>{
+  for(const mode of ['hit','shield','immune','silence']){
+    const {g,d,u,warn,step}=setup()
+    Object.assign(d,{focus:u,next:.2})
+    u.recall=.2
+    if(mode==='silence')u.silence=.3
+    else intercept(g,d,u)
+    if(mode==='shield')Object.assign(u,{shield:2000,shieldUntil:1})
+    if(mode==='immune')u.immune=.5
+    const exposed=mode!=='immune'
+    assert.equal(!!warn()?.locked,exposed)
+    step(6)
+    assert.equal(d.focus===u,exposed)
+    assert.equal(d.attackAt===.2,exposed)
+  }
+})
+
+test('a grounded cloud can keep a tower lock or avoid crossing the boundary entirely',()=>{
+  for(const gap of [-7.6,9.4])for(const blocked of [false,true]){
+    const {g,d,u,step,warn}=flyBy(gap)
+    if(gap<0)d.focus=u
+    d.next=7/30
+    intercept(g,d,u)
+    if(blocked)u.immune=.5
+    const exposed=gap<0?!blocked:blocked
+    assert.equal(!!warn(),exposed)
+    assert.equal(leavingDefenseRange(g,d),!exposed)
+    assert.ok(u.nimbus)
+    step(7)
+    assert.equal(!!u.nimbus,blocked)
+    assert.equal(d.focus===u,exposed)
+    assert.equal(d.attackAt===7/30,exposed)
+  }
+})
+
+test('a stopped allied Nimbus cannot take a shot that would target the player',()=>{
+  const {g,d,u,step,warn}=setup()
+  const ally=g.makeHero(heroes.find(h=>h.id===167),0,1)
+  g.heroes.push(ally)
+  g.units.push(ally)
+  const r=dist(d,ally.spawn)
+  Object.assign(ally,{x:d.x+(d.x-ally.spawn.x)*11.5/r,y:d.y+(d.y-ally.spawn.y)*11.5/r,recall:5})
+  assert.ok(rideNimbus(ally,-.65))
+  d.next=7/30
+  assert.equal(warn(),undefined)
+  intercept(g,d,ally)
+  assert.equal(warn().at,d.next)
+  step(7)
+  assert.ok(!ally.nimbus&&d.focus===u)
+})
 
 test('a tower acquires Nimbus after the firing step, including an entry after cooldown',()=>{
   for(const [gap,ticks] of [[-8.4,0],[-7.6,1],[9.4,1],[10.4,2],[12.2,4]]){
@@ -758,4 +956,45 @@ test('Furious Advance can enter a scouted tower beyond walking range on the vaul
     assert.equal(d.focus,u)
     assert.equal(d.attackAt,warning.at)
   }
+})
+
+test('released hero arrows follow moving cover and stop on the actual impact tick',()=>{
+  for(const dir of [-1,1])for(const late of [0,1]){
+    const {g,d,u,warn,step}=setup()
+    const m=movingCover(g,d,u,dir,4,3.5)
+    const a=m.retaliation.attacker
+    Object.assign(d,{focus:m,next:8*dt})
+    const gap=(8+late)*12*dt+dir*7*3.5*dt+1
+    const shot={u:a,v:m,life:m.life,x:m.x+gap,y:m.y,speed:12,handX:0,hitRadius:1,damage:700}
+    g.shots.push(shot)
+    const before=[m.hp,m.x,shot.x]
+    assert.equal(!!warn()?.cover,!late)
+    assert.deepEqual([m.hp,m.x,shot.x],before)
+    step(8)
+    assert.equal(!m.hp,!late)
+    assert.ok(d.focus===(late?m:u))
+  }
+})
+
+test('a triple arrow reads remaining HP per shaft and respects an active Teleport guard',()=>{
+  const {g,d,warn,cover,step}=setup()
+  const m=cover(320,4),a=g.heroes.find(h=>h.team)
+  a.weapons=new Set([1138])
+  Object.assign(d,{focus:m,next:4*dt})
+  const shot={u:a,v:m,life:m.life,x:m.x+2,y:m.y,speed:12,handX:0,hitRadius:1,
+    arrows:[{damage:100},{damage:100},{damage:100}],damage:300}
+  g.shots.push(shot)
+  assert.ok(warn()?.cover)
+  const ally=g.heroes.find(h=>!h.team)
+  m.teleportGuards=1
+  ally.teleport={v:m,end:3*dt}
+  assert.equal(warn(),undefined)
+  ally.teleport=null
+  m.teleportGuards=0
+  m.baseDefense={armor:600}
+  assert.equal(warn(),undefined)
+  m.baseDefense={armor:0}
+  step(4)
+  assert.equal(m.hp,0)
+  assert.equal(d.focus,g.player)
 })

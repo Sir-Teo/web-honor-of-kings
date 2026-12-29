@@ -89,7 +89,7 @@ export function dashRelease(g,wait=previewWait(g,1)){
   // The cast itself runs after every dash but before ordinary walks.
   const point=e=>{
     if(!wait)return e
-    if(e.tempestDash||u.hero.id===193&&strikeDash(e))return strikeDashPoint(g,e,start)
+    if(strikeDash(e))return strikeDashPoint(g,e,start)
     if(e.nimbus)return nimbusBefore(e,g.time,Math.round(wait*tickRate))
     return g.settings.leadAim?blastPoint(g,u,e,wait):e
   }
@@ -99,7 +99,7 @@ export function dashRelease(g,wait=previewWait(g,1)){
 // Keep a working tap. Against a committed displacement, change the
 // heading only if an actual scan reaches the selected body first.
 export function tapAdvance(g,{start,origin},target,direct){
-  if(!g.settings.leadAim||!target.hero||!target.tempestDash&&!target.nimbus)return direct
+  if(!g.settings.leadAim||!target.hero||!strikeDash(target)&&!target.nimbus)return direct
   const u=g.player,wait=Math.round((start-g.time)*tickRate)
   const hits=v=>vaultPath(g,u,v,{start,origin,leadAim:true}).victim===target
   if(hits(direct))return direct

@@ -124,7 +124,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     <canvas id="aimInset" width="350" height="210" aria-label="Long-range aim" hidden></canvas>
     <button id="cameraMode" aria-label="Free camera" aria-pressed="false" aria-keyshortcuts="\` Home">Follow</button>
     ${cameraMarkup}
-    <canvas id="mini" aria-keyshortcuts="End" aria-label="Drag to look around. Right-click to walk. Right-click the opening badge or press End to follow the lane guide. Ctrl-right-click to attack-move. Shift-right-click to add a stop." width="240" height="240"></canvas>
+    <canvas id="mini" aria-label="Minimap. Drag to look around." width="240" height="240"></canvas>
     ${votePanel}
     <div id="allies" role="group" aria-label="${opponent?'Training':'Teammates'}">${opponent?'<button id="training" aria-label="Practice controls" aria-keyshortcuts="7" aria-haspopup="dialog" title="Practice controls (7)"><span>Practice</span><time></time><b></b><small></small></button><button id="practiceStep" hidden aria-keyshortcuts="." aria-label="Advance one tick" title="Advance 1/30 s (.)">Step<small></small></button><button id="comboHud" hidden aria-haspopup="dialog" aria-live="polite"></button>':''}</div>
     <div id="allyPeek" hidden aria-hidden="true"><b></b><span></span><small></small><em></em></div>
@@ -1066,7 +1066,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
   },()=>({sequence:recallSequence,end:p.recall,flight:p.nimbus,travel:!!p.teleport||g.portal.channel?.u===p}))
   bindUtility(recovery,'h',()=>g.recover(p))
-  const mini=$('#mini'),openingHint=$('#openingHint'),cycleHint=$('#cycleHint')
+  const mini=$('#mini'),walkButton=$('#openingWalk'),openingHint=$('#openingHint'),cycleHint=$('#cycleHint')
   function walkMap(point,e){
     if(beforeAction(e))view.mapOrders.walk(point,e)
   }
@@ -1187,7 +1187,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   const stick=$('#stick')
   const stopRoute=routeStop(stick,g,beforeAction)
-  const showOpening=openingWalk($('#openingWalk'),g,view.mapOrders,bindCommand,beforeRoute,()=>
+  const showOpening=openingWalk(walkButton,g,view.mapOrders,bindCommand,beforeRoute,()=>
     joystick==null&&aimOwner==null&&mapOwner==null&&!calls.open&&picker.hidden&&!dialog.open)
   // Measure travel and cancellation on the circular controls in CSS
   // pixels. Only the heading belongs on the tilted ground plane.
@@ -1462,6 +1462,25 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     try{el.setPointerCapture(e.pointerId)}catch{}
   }
   for(const el of [$('#attack'),overlay,...root.querySelectorAll('.aux')])el.onpointerdown=combatPress
+  // Assistive activation can send a click with no pointer sequence.
+  // Physical contacts already committed on press or lift, including
+  // those whose compatibility click lands on a different HUD button.
+  function standaloneTap(button,activate){
+    button.addEventListener('click',e=>{
+      if(e.defaultPrevented||e.detail||e.pointerType||paused||dialog.open||liveMenu)return
+      if(aimOwner!=null||learning||precision.active||tip.inspecting||calls.open||reports?.open||!picker.hidden)return
+      if(button.hidden||button.disabled||!button.isConnected)return
+      activate(e)
+    },{signal})
+  }
+  for(const button of [$('#attack'),...root.querySelectorAll('.aux')])standaloneTap(button,e=>{
+    const mode=button.dataset.attack||'basic'
+    if(mode!=='basic'&&!settings.advanced||!beforeAction(e))return
+    if(pendingCast(g.input))cancelPending(e)
+    feedback.press(mode)
+    // A tap uses the current lock or filter, never a stale mouse hover.
+    attacks.record(inputTime(e),attackKeys(),mode)
+  })
   function finishBattlePointer(e){
     // A pinned minimap and its signal menu can have different owners.
     // Only the scouting finger may return the camera to the player.
@@ -1624,6 +1643,16 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       bindInspected(b,(e,down)=>travelCommand(e,true,down),travelPress)
       return
     }
+    standaloneTap(b,e=>{
+      const action=skillAction(i),tap=castPress(i)
+      if(!beforeAction(e))return
+      lockNotice=null
+      presses.tap(b)
+      if(action!=='cast')return learnOnPress(i,action)
+      startPreview(i,tap)
+      releaseSkill(i,null,null)
+      stopAim()
+    })
     let start,radius,edge,lastX,lastY,thumb
     b.onpointerdown=e=>{
       const action=skillAction(i)
@@ -2103,7 +2132,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       return
     }
     if(g.input.freeCamera&&k.startsWith('arrow'))e.preventDefault()
-    if(k==='tab'||e.code==='Space'||k==='escape')e.preventDefault()
+    if(k==='tab'||k===' '||e.code==='Space'||k==='escape')e.preventDefault()
     if(e.repeat)return
     if(g.practice&&(k==='7'||k==='8')){
       training.click()
@@ -3030,6 +3059,18 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     vote.update()
     allies.update(aid,healing??null,tether)
     const offer=showOpening.focusLabel()||showOpening.rallyLabel()||showOpening.campLabel(),opening=!!offer||view.mapOrders.available()
+    // End and the Walk button can switch to a camp or a teammate.
+    // Teach the lane shortcut only while it would follow this guide.
+    const laneWalk=opening&&!offer&&(mouse||!walkButton.hidden&&walkButton.style.visibility!=='hidden')
+    const mapHelp='Minimap. Drag to look around.'+(mouse?
+      ' Right-click to walk. Ctrl-right-click to attack-move. Shift-right-click to add a stop.'+
+        (laneWalk?' Right-click the opening badge or press End to follow the guide.':''):
+      laneWalk?' Tap Walk to follow the opening guide.':'')
+    if(mini.getAttribute('aria-label')!==mapHelp){
+      mini.setAttribute('aria-label',mapHelp)
+      if(mouse&&laneWalk)mini.setAttribute('aria-keyshortcuts','End')
+      else mini.removeAttribute('aria-keyshortcuts')
+    }
     const guideCaption=offer||'Follow guide'
     if(openingHint.lastElementChild.textContent!==guideCaption)openingHint.lastElementChild.textContent=guideCaption
     if(openingHint.hidden===opening){
@@ -3125,7 +3166,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const locked=lockNotice&&skills[lockNotice.i].getAttribute('aria-describedby')!=='skillTip'&&learnHint(p,lockNotice.i)
     const notice=!p.hp?waiting?.text:aimHint||recallPrompt||(p.recall||journey?returning?.text:
       highlight||returning?.text||locked||(g.until>g.time?g.message:rallyText||pursuit||nextSearch))
-    const guideHint=coach(desktop(),!quick.hidden,!!(p.hp&&notice)||!!threat||calls.open||!picker.hidden||aimOwner!=null||recapOpen()||!message.hidden)
+    const guideHint=coach(mouse,!quick.hidden,!!(p.hp&&notice)||!!threat||calls.open||!picker.hidden||aimOwner!=null||recapOpen()||!message.hidden,laneWalk)
     const target=guideHint?.target?$(guideHint.target):null
     if(highlighted!==target){
       highlighted?.classList.remove('lessonTarget')

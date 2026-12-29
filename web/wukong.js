@@ -7,7 +7,7 @@ import {markLaunch} from './control.js'
 import {cloudJumps} from './nimbus.js'
 import {open,dashLanding} from './nav.js'
 import {destination} from './lu-bu.js'
-import {brandPoint} from './kaizer.js'
+import {orderedStrikePoint,strikeDash} from './strike-motion.js'
 import {beginSweep,sweepPoint} from './dash-sweep.js'
 import {criticalMultiplier} from './attack-limits.js'
 
@@ -18,6 +18,8 @@ export const markDamage=(rank,extra)=>240+120*rank+.65*extra
 export const staffBonus=u=>475+10*(u.level-1)
 export const staffCritical=criticalMultiplier
 
+export const shroudHaste=.4
+export const vaultHaste=(u,t)=>u.leapSpeed>t?.9*(u.leapSpeed-t):0
 export const shroudGuard=.2
 export const shroudGuardEnd=at=>advanceTime(at,shroudGuard)
 export function blockSkill(g,u){
@@ -134,10 +136,10 @@ function firstContact(g,u,origin,v,from,until,visibleOnly,position){
 }
 
 // An Advance scan runs in the hero movement pass, just like a flying
-// Blade. It sees only earlier heroes' Tempest steps. Nimbus still has
+// Blade. It sees only earlier heroes' dash steps. Nimbus still has
 // its previous position until the later ordinary movement pass.
 export function advancePoint(g,u,e,frame){
-  if(e.tempestDash)return brandPoint(g,u,e,frame.at)
+  if(strikeDash(e))return orderedStrikePoint(g,u,e,frame.at)
   if(e.nimbus)return nimbusBefore(e,g.time,frame.n)
 }
 
@@ -163,7 +165,7 @@ export function advanceFrames(g,u,h,d,{start:t=g.time,viewer=h,leadAim=false,vie
   for(const e of g.units){
     if(e===h){before=false;continue}
     const projected=e===viewer&&viewerAt
-    const forced=projected||u===g.player&&viewer===u&&(e.tempestDash||e.nimbus)
+    const forced=projected||u===g.player&&viewer===u&&(strikeDash(e)||e.nimbus)
     if(e.kind==='tower'||e.kind==='base'||enemyDistance(u,e,origin,forced?Infinity:range,end)<0)continue
     if(g.concealed(e,viewer.team,undefined,viewer))continue
     if(forced){
@@ -209,7 +211,17 @@ export function vaultPath(g,u,v,{start=g.time,viewer=u,leadAim=false,origin}={})
   const last=frames.at(-1),victim=last.block?.e
   const approach=victim?Math.max(last.lo,last.block.along-lead):reach
   const contact=dashLanding(wave.p,v,approach)
-  return {victim,origin,contact,approach,end:victim?vaultPoint(contact,v,1):contact,
+  // A dodge is relevant only when the visible first body at rest
+  // would have triggered a vault and no replacement did.
+  let miss
+  if(!victim&&u===g.player&&viewer===u&&g.heroes.some(e=>e.team!==u.team&&strikeDash(e))){
+    const target=firstContact(g,u,wave.p,v,0,vaultContactReach,true)?.victim
+    if(target&&strikeDash(target)){
+      const frame=frames.find(f=>depth(wave.p,v,target,f.lo,f.hi)<Infinity)
+      if(frame)miss={target,p:advancePoint(g,u,target,frame)}
+    }
+  }
+  return {victim,origin,contact,approach,miss,end:victim?vaultPoint(contact,v,1):contact,
     at:victim?last.at:undefined,point:last.block?.p,width:side,front:last.hi}
 }
 

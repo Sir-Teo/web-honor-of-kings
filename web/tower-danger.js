@@ -1,4 +1,7 @@
-import {takeoffTick} from './lu-bu.js'
+import {halberdPoint,takeoffTick} from './lu-bu.js'
+import {supportDash} from './support-motion.js'
+import {nimbusLanding} from './wukong.js'
+import {projectSpellSequence,utilityThreats} from './team-aid.js'
 import {steeringPath} from './ground-steering.js'
 import {combatSpeed,homingMotion} from './homing-arrival.js'
 import {inSight} from './vision.js'
@@ -18,6 +21,21 @@ function defenseFightAt(g){
     return defenseFlight(g.shots,g.player,g.time,[],g)?.fightAt
 }
 
+// Control and incoming hits resolve before the movement and Recall pass.
+// A grounded cloud uses the last safe position when interrupted over a wall.
+function interruption(g,h){
+  const first=impactTime(g.time,0)
+  if(h.stun>first||h.silence>first)return first
+  return utilityThreats(g,h,h.recall)?.recall
+}
+
+function towerRide(g,h){
+  const ride=steeringPath(g,h)
+  const stop=interruption(g,h)
+  const landing=stop&&nimbusLanding(g,h,stop)
+  return at=>landing&&at>=stop?landing:ride(advanceTime(at,1/tickRate))
+}
+
 // Towers acquire after movement. The pre-impact path for the following
 // tick includes the walk on the firing tick itself.
 function acquisitionPath(g,fightAt){
@@ -25,16 +43,14 @@ function acquisitionPath(g,fightAt){
   // During flight, the first targetable position is the fixed landing.
   if(u.halberd&&u.untargetableUntil>g.time)return ()=>u.halberd.to
   const fight=Number.isFinite(fightAt)?fightAt:undefined
-  if(!u.nimbus)return homingMotion(g,u,fight,true)
-  const ride=steeringPath(g,u)
-  return at=>ride(advanceTime(at,1/tickRate))
+  return u.nimbus?towerRide(g,u):homingMotion(g,u,fight,true)
 }
 
 function crossingTick(g,d,ready,path){
   const u=g.player
   for(let i=ready;i<=tickRate;i++){
     const at=advanceTime(g.time,i/tickRate)
-    if(u.recall&&at>=u.recall)return
+    if(!u.nimbus&&u.recall&&at>=u.recall)return
     if(dist(d,path(at))<=d.range&&targetable(u,at))return i
   }
 }
@@ -43,24 +59,66 @@ function crossingTick(g,d,ready,path){
 // to dismiss a bolt the tower has already committed.
 export function leavingDefenseRange(g,d,at=nextDefenseFire(d,g.time),path=acquisitionPath(g,defenseFightAt(g))){
   if(!path||!Number.isFinite(at))return false
-  if(g.player.nimbus&&at>=g.player.recall)return true
   return (!!g.player.nimbus||at<=g.time+2)&&dist(d,path(at))>d.range
+}
+
+// A tower checks its lock after traveling shots and Recall. A hit
+// absorbed by shields still stops Recall, physical immunity does not.
+function coverEnd(g,h){
+  const t=g.time
+  let exit
+  if(!h.nimbus&&h.recall>t&&h.recall<=t+1+1e-8&&!interruption(g,h))exit=h.recall
+  if(!g.shots.length||g.practice?.guard.has(h)||h.teleportGuards)return exit
+  const hits=[]
+  if(!defenseFlight(g.shots,h,t,hits,g))return exit
+  const takeoff=takeoffTick(h,t)
+  const bolts=hits.filter(({at,power})=>at<=t+1+1e-8&&at<takeoff&&power>0&&!(h.immune>at))
+  if(!bolts.length)return exit
+  // Spend Destiny on a private copy. Revive removes the current life
+  // from the tower's candidates even though the hero will return.
+  const {events}=projectSpellSequence(g,h,bolts,h.team)
+  for(const {hit,hp,blocked} of events){
+    if(blocked)continue
+    if(!hp)return hit.at
+    exit=undefined
+  }
+  return exit
+}
+
+// Teammates can leave a live lock or arrive before acquisition. Only
+// use visible, committed moves. Never extrapolate a teammate's walk.
+function allyRoutes(g){
+  let routes
+  for(const h of g.heroes){
+    if(h===g.player||h.team!==g.player.team||!h.hp)continue
+    let path
+    if(h.halberd)path=at=>halberdPoint(h,at)
+    else if(h.nimbus)path=towerRide(g,h)
+    else if(h.hammerDash)path=supportDash(g,h,h.team)
+    else path=homingMotion(g,h,undefined,true)
+    const exit=coverEnd(g,h)
+    if(path||exit)(routes??=new Map()).set(h,{path,exit})
+  }
+  return routes
 }
 
 function nextThreat(g,d,path,outside){
   const u=g.player,t=g.time
   const due=nextDefenseFire(d,t)
-  if(d.stun>t+1||!Number.isFinite(due)||u.recall&&u.recall<=due)return
+  if(d.stun>t+1||!Number.isFinite(due))return
+  if(!u.nimbus&&u.recall&&u.recall<=due&&!interruption(g,u))return
   if(u.halberd&&due>=takeoffTick(u,t))return
   const focus=d.focus
   if(focus===u){
     if(!targetable(u,due)||leavingDefenseRange(g,d,due,path))return
     return {d,at:due,locked:true}
   }
-  // With no lock, warn only for imminent acquisition. Do not predict
-  // another hero dropping focus or a defender being provoked.
+  // Only warn for imminent acquisition. Do not predict a future
+  // attack that could provoke the tower into changing its target.
   if(due>t+1+1e-8||!path&&!targetable(u,due))return
-  if(focus?.hero&&targetable(focus,t)&&dist(d,focus)<=d.range)return
+  const routes=allyRoutes(g)
+  const switching=focus?.hero&&targetable(focus,t)&&dist(d,focus)<=d.range
+  if(switching&&!routes?.has(focus))return
   // Match.defend can lock while the previous animation still blocks
   // attack(). A later wave cannot take that lock away from the hero.
   const acquire=Math.round((impactTime(t,Math.max(d.next,d.stun)-t)-t)*tickRate)
@@ -68,13 +126,20 @@ function nextThreat(g,d,path,outside){
   const ticks=path?crossingTick(g,d,ready,path):ready
   if(!ticks)return
   const march=coverMarch(g,d,g.player.team,ticks)
-  const positions=march?.copies??(path?new Map():undefined)
-  let lost,held=focus
-  for(let i=march?1:acquire;i<=ticks;i++){
+  const positions=march?.copies??(path||routes?new Map():undefined)
+  let lost,lostMinion=false,held=focus
+  for(let i=march||routes?1:acquire;i<=ticks;i++){
     const at=advanceTime(t,i/tickRate)
     march?.step(i,at)
     if(path)positions.set(u,path(at))
-    if(held&&(!targetable(held,at)||dist(d,positions?.get(held)??held)>d.range))held=null
+    if(routes)for(const [h,{path,exit}] of routes){
+      const p=exit&&at>=exit?null:path?path(at):h
+      if(p){
+        positions.set(h,p)
+        lost?.delete(h)
+      }else (lost??=new Set()).add(h)
+    }
+    if(held&&(lost?.has(held)||!targetable(held,at)||dist(d,positions?.get(held)??held)>d.range))held=null
     if(i<acquire)continue
     // If the tower can fire at another target before the hero
     // arrives, the apparent opening is already taken.
@@ -83,6 +148,7 @@ function nextThreat(g,d,path,outside){
       if((march?.copies.get(next)?.hp??coverHealth(g,next,at))>0)break
       lost??=new Set()
       lost.add(next)
+      lostMinion=true
       held=null
       next=defenseTarget(d,g.units,at,lost,positions)
     }
@@ -94,7 +160,7 @@ function nextThreat(g,d,path,outside){
         const {x,y}=positions.get(u)
         route={x,y}
       }
-      return {d,at,cover:!!(lost||leaving),route}
+      return {d,at,cover:lostMinion||!!leaving,switching,route}
     }
     if(next)return
   }

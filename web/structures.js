@@ -8,6 +8,11 @@ import {matchSecond,impactTime,advanceTime,tickRate} from './match-clock.js'
 import {marchPreview,followShot} from './march-preview.js'
 import {vanguardSpeed} from './waves.js'
 import {flightSpeed} from './shadow.js'
+import {chill} from './zhaojun.js'
+import {dryadHit} from './traits.js'
+import {shotDamage,releasedWeapon} from './lane-projectiles.js'
+import {defenseMultiplier} from './mitigation.js'
+import {frozenBonus} from './common.js'
 import {laneContacts} from './lane-impact.js'
 import {tapPosition} from './attack-reach.js'
 import {homingWait} from './projectiles.js'
@@ -15,6 +20,7 @@ import {combatSpeed,homingMotion,homingArrival,retimeVolley} from './homing-arri
 import {speedToward} from './movement.js'
 import {firstRespawn} from './ace.js'
 import {dist} from './kits.js'
+import {inSight} from './vision.js'
 import {covered,provokesDefense} from './tower-risk.js'
 export {covered}
 
@@ -174,10 +180,7 @@ export const towerHitScale=v=>v.siege?(v.vanguard?.5:.65):1
 // defense. Count committed bolts through the requested tick, even if
 // the shooter has since changed focus or fallen.
 export function coverDamage(g,d,m,at,power,body=m){
-  if(m.invulnerable>at||m.immune>at||!targetable(m,at))return 0
-  // Bolts land before Teleport releases its guard on the final tick.
-  // Overlapping channels protect this minion until the last one ends.
-  if(m.teleportGuards&&g.heroes.some(h=>h.teleport?.v===m&&h.teleport.end>=at))return 0
+  if(m.immune>at||blockedCover(g,m,at))return 0
   // Shadow Path protection uses the projected position. Teleport above
   // still points to the live soldier.
   if(d.kind==='minion')return minionSpellDamage(g,d,body,power,at,false)
@@ -185,20 +188,58 @@ export function coverDamage(g,d,m,at,power,body=m){
   return d.kind==='tower'?amount*towerHitScale(m):amount
 }
 
-export function coverBolt(s){
+function blockedCover(g,m,at){
+  if(m.invulnerable>at||!targetable(m,at)||g.practice?.guard?.has(m))return true
+  // Bolts land before Teleport releases its guard on the final tick.
+  // Overlapping channels protect this minion until the last one ends.
+  return m.teleportGuards&&g.heroes.some(h=>h.teleport?.v===m&&h.teleport.end>=at)
+}
+
+export function coverBolt(s,g){
   const {u:d,v:m}=s
-  return !s.done&&m?.kind==='minion'&&s.life===m.life&&d.team!==m.team&&
-    (d.kind==='tower'||d.kind==='base')
+  if(s.done||m?.kind!=='minion'||s.life!==m.life||d.team===m.team)return false
+  if(d.kind==='tower'||d.kind==='base')return true
+  // A lane weapon can still be interrupted during the draw. After
+  // release the projectile itself must be visible, even if the archer died.
+  if(!g||d.retired||s.launch||d.windup===s)return false
+  if(d.kind!=='minion'&&!(d.hero&&s.handX!=null&&!s.thunder))return false
+  return inSight(g,s,m.team,m)
+}
+
+// Resolve the shafts in one released attack against successive HP
+// thresholds. The local set keeps shared icicle rolls single-use.
+function coverHit(g,s,body,at,spent){
+  const {u,v}=s
+  if(!u.hero)return coverDamage(g,u,v,at,s.damage,body)
+  if(blockedCover(g,v,at))return 0
+  let damage=0
+  function apply(power,magic,secondary,tempest){
+    if(body.hp<=damage||!magic&&body.immune>at)return false
+    const amount=adjustedDamage({time:at,paths:g.paths},u,body,power,body.hp-damage,tempest)
+    damage+=(amount+frozenBonus(u,body,at))*defenseMultiplier(u,body,at,magic,secondary)
+    return true
+  }
+  shotDamage(g,s,Math.round((at-g.time)*tickRate),(_,power,{magic,secondary,tempest,roll})=>{
+    if(apply(power,magic,secondary,tempest)&&roll&&damage<body.hp)
+      releasedWeapon(u,v,at,roll,spent,(extra,magic,stacks)=>apply(extra,magic,true,stacks))
+  })
+  return damage
 }
 
 export function coverHealth(g,m,until){
-  let hp=m.hp
+  let hits,spent
   for(const s of g.shots){
-    if(s.v!==m||!coverBolt(s))continue
+    if(s.v!==m||!coverBolt(s,g))continue
     const at=s.speed>0?impactTime(g.time,homingWait(s,g.time)):g.time
-    if(at<=until+1e-8)hp-=coverDamage(g,s.u,m,at,s.damage)
+    if(at<=until+1e-8&&(s.expires==null||at<=s.expires+1e-8))(hits??=[]).push({s,at})
   }
-  return hp
+  if(!hits)return m.hp
+  const body=Object.create(m)
+  for(const {s,at} of hits.sort((a,b)=>a.at-b.at)){
+    body.hp-=coverHit(g,s,body,at,s.roll&&(spent??=new Set()))
+    if(body.hp<=0)break
+  }
+  return body.hp
 }
 
 // A soldier can cross the perimeter or outrun a lethal bolt before
@@ -211,9 +252,9 @@ export function coverMarch(g,d,team,ticks){
     const reach=wait*(m.flight?flightSpeed:vanguardSpeed)+1e-8
     const gap=dist(m,d)-d.range
     if(gap>reach)continue
-    if(gap>=-reach||g.shots.some(s=>s.v===m&&coverBolt(s)))(troops??=[]).push(m)
+    if(gap>=-reach||g.shots.some(s=>s.v===m&&coverBolt(s,g)))(troops??=[]).push(m)
   }
-  if(troops)return marchUnderFire(g,troops,team,ticks)
+  if(troops)return marchUnderFire(g,troops,team,ticks,s=>s.v?.team===team&&coverBolt(s,g))
 }
 
 // Lane portals and siege warnings use the same homing steps, including
@@ -221,8 +262,9 @@ export function coverMarch(g,d,team,ticks){
 export function marchUnderFire(g,troops,team,ticks,include=coverBolt){
   const {copies,step}=marchPreview(g,troops,team,ticks)
   const bolts=[]
+  let spent
   for(const s of g.shots){
-    if(!include(s)||!copies.has(s.v))continue
+    if(!copies.has(s.v)||!include(s))continue
     const body=copies.get(s.v)
     bolts.push({s,body,follow:followShot(s,body)})
   }
@@ -235,7 +277,15 @@ export function marchUnderFire(g,troops,team,ticks,include=coverBolt){
       const result=follow(at)
       if(!result)continue
       bolt.done=true
-      if(result==='hit')body.hp=Math.max(0,body.hp-coverDamage(g,s.u,s.v,at,s.damage,body))
+      if(result!=='hit')continue
+      const amount=coverHit(g,s,body,at,s.roll&&(spent??=new Set()))
+      body.hp=Math.max(0,body.hp-amount)
+      // Contact comes before this tick's walk. A slow can change both
+      // the landing point and the arrival of a second projectile.
+      if(amount&&body.hp){
+        if(s.ice)chill(s.u,body,at)
+        if(s.dryad)dryadHit({time:at},s.u,body)
+      }
     }
     step(i)
   }
@@ -312,6 +362,13 @@ function losingCover(g,d,u,exit,ready){
     due+=unitAttackInterval(d,at)
   }
   return false
+}
+
+// Before teaching a siege, check the next target selection. Only reserve
+// damage from bolts already in flight, never the shot still being aimed.
+export function coverLostAtLock(g,d){
+  const due=nextDefenseFire(d,g.time)
+  return due<=g.time+1+1e-8&&losingCover(g,d,g.player,due,Infinity)
 }
 
 // Use the same risk window for a siege, a retreat or a rotation. Disrupt

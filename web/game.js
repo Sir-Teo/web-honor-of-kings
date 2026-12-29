@@ -132,7 +132,7 @@ import {laneShareRadius,rewardMinion,rememberCampHit} from './farming.js'
 import {roamTeam,roamTick,nearbyGold,rallySpeed} from './roaming.js'
 import {shareHunt,startHunt,huntTick} from './hunting.js'
 import {recordDefeat} from './announcements.js'
-import {advanceNimbus,endRecall,rideNimbus,nimbusTime,nimbusDelay,advanceLeap,advanceStaff,blockSkill,castWukong,staffAttack,staffReach} from './wukong.js'
+import {advanceNimbus,endRecall,rideNimbus,nimbusTime,nimbusDelay,advanceLeap,advanceStaff,shroudHaste,vaultHaste,blockSkill,castWukong,staffAttack,staffReach} from './wukong.js'
 import {vaultTarget,castYu,advanceYu} from './consort-yu.js'
 import {rememberVault} from './vault-shot.js'
 import {pursuit,chaseBonus,slowed,clearSlows,campPenalty,slowFromCamp,dryadAttack,dryadHit} from './traits.js'
@@ -2254,7 +2254,7 @@ export class Match{
     const charge=u.chargingAt!=null?(.2+.05*u.ranks[1])*chargeLevel(u,t):0
     const rush=id===153?pursuit(this,u,v)-1+(u.fadeSpeed>t?chaseBonus(u):0):0
     const winds=u.winds>t?.16+.04*u.ranks[1]:0
-    const monkeySpeed=(u.shroudSpeed>t?.4:0)+(u.leapSpeed>t?.9*(u.leapSpeed-t):0)
+    const monkeySpeed=(u.shroudSpeed>t?shroudHaste:0)+vaultHaste(u,t)
     const rally=u.rallyUntil>t?rallySpeed(u,t):0
     const flat=(u.hourglass>t||u.flux?.until>t?timeSpeed(u,t):0)+(id===110?wingSpeed(u,t):0)+windSpeed(u,t)+(id===193?kaizerFlatMove(u,t):0)
     const speed=(u.overcharge>t?mechSpeed(u,t):0)+(u.hurricane?spinSpeed(u):0)+rally+monkeySpeed+rush+winds+haste+charge+

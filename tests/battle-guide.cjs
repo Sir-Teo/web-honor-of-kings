@@ -16,7 +16,9 @@ async function run(){
       const snap=async name=>{
         if(process.env.BOW_CAPTURE)await p.screenshot({path:process.env.BOW_CAPTURE+name+width+'.jpg'})
       }
-      const heard=id=>p.waitForFunction(n=>cues.some(c=>Math.abs(c-n)<3),sounds['announcer-guide-'+id].samples)
+      // The first cue waits for battle assets as well as decoding.
+      const heard=id=>p.waitForFunction(n=>cues.some(c=>Math.abs(c-n)<3),
+        sounds['announcer-guide-'+id].samples,{timeout:id==='move'?90000:20000})
       await p.addInitScript(()=>{
         window.cues=[]
         const proto=AudioBufferSourceNode.prototype,play=proto.start
@@ -67,7 +69,27 @@ async function run(){
       }
       await show(touch?'#stick':'#keys',touch?/Drag/:/WASD/)
       await snap('guide')
-      await p.evaluate(()=>{game.time=14;me.x=50;me.y=50;me.hp=me.max*.62})
+      if(width===320||!touch){
+        await p.evaluate(()=>{game.time=12;game.settings.autoBuy=true})
+        await heard('clash')
+        await show(touch?'#openingWalk':'#mini',touch?/Tap Walk to reach Clash Lane/:/End · Walk to Clash Lane/)
+        const map=await p.getAttribute('#mini','aria-label')
+        if(touch){
+          assert.doesNotMatch(map,/Right-click|Ctrl|Shift|End/)
+          const walk=await p.locator('#openingWalk').boundingBox()
+          const guide=await p.locator('#status span').boundingBox()
+          assert.ok(walk.y>=guide.y+guide.height&&walk.y+walk.height<height/2)
+        }else assert.match(map,/press End/)
+        await snap('lane')
+        if(touch)await press('#openingWalk')
+        else await p.keyboard.press('End')
+        await p.waitForFunction(()=>game.input.order?.goal&&!document.querySelector('.lessonTarget'))
+        assert.doesNotMatch(await p.getAttribute('#mini','aria-label'),/Tap Walk|press End/)
+        if(touch)await press('#routeStop')
+        else await p.keyboard.press('x')
+        await p.waitForFunction(()=>!game.input.order)
+      }
+      await p.evaluate(()=>{game.time=21;me.x=50;me.y=50;me.hp=me.max*.62})
       await heard('recover')
       await show('#recovery',touch?/Recovery/:/H ·/)
       await snap('heal')
@@ -84,6 +106,31 @@ async function run(){
       if(touch)await press('.upgrade.s0')
       else await p.keyboard.press('1')
       await p.waitForFunction(()=>me.points===0&&!document.querySelector('.lessonTarget'))
+      if(width===320){
+        // Freeze a real tower bolt aimed at the last soldier. The coach
+        // must wait for a replacement instead of highlighting Attack.
+        await p.evaluate(()=>{
+          game.time=44
+          Object.assign(me,{x:tower.x-6,y:tower.y+6})
+          const m=game.add(0,'minion',{x:tower.x-6,y:tower.y},470,0,1)
+          m.skin='warrior1'
+          tower.focus=m
+          game.defend(tower)
+          if(!game.shots.some(s=>s.v===m))throw Error('Missing tower bolt')
+        })
+        await heard('wait')
+        await p.waitForFunction(()=>document.querySelector('#status span').textContent.includes('Wait for fresh minions'))
+        assert.equal(await p.locator('.lessonTarget').count(),0)
+        await snap('wait')
+        const target=await p.evaluate(()=>{
+          game.time=54
+          game.add(0,'minion',{x:tower.x-8,y:tower.y},1100,0,1).skin='warrior1'
+          return game.settings.advanced?'#attackTower':'#attack'
+        })
+        await heard('siege')
+        await show(target,/Attack the tower/)
+        await snap('siege')
+      }
       assert.deepEqual(errors,[])
       console.log(width,'menu, saved guide, audio, control hints, danger and cleanup passed')
       await p.close()

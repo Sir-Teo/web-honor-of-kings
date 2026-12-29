@@ -4,6 +4,7 @@ import {existsSync} from 'node:fs'
 import {Match} from '../web/game.js'
 import {heroes,skillImage} from '../web/heroes.js'
 import {statusList} from '../web/status-list.js'
+import {heroWalkSpeed} from '../web/movement.js'
 import {items,indexOf,purchase} from '../web/equipment.js'
 import {castDaji,captivatePenalty} from '../web/daji.js'
 import {activateRoam,roamTick} from '../web/roaming.js'
@@ -381,4 +382,66 @@ test('equipment shields show remaining absorption and tenths, retaining Mana Shi
   assert.equal(find(g,'manaShieldUntil').label[1],'+30% move')
   g.time=3
   assert.equal(find(g,'manaShieldUntil'),undefined)
+})
+
+function monkey(){
+  const g=new Match(hero(167),{autoAttack:false},null,heroes,null,'Standard',null,hero(152))
+  const [u,a]=g.heroes
+  g.bot=g.defend=()=>{}
+  g.wave=Infinity
+  Object.assign(u,{x:50,y:50,ranks:[1,1,1]})
+  Object.assign(a,{x:43,y:50})
+  const step=n=>{while(n-->0)g.tick(1/30)}
+  return {g,u,a,step}
+}
+
+test('Shroud tracks its 1.5s block and 1s haste independently when Prison lands',()=>{
+  for(const block of [true,false]){
+    const {g,u,a,step}=monkey()
+    if(block)assert.ok(g.cast(a,1,{x:1,y:0,distance:7}))
+    step(20)
+    assert.ok(g.cast(u,0))
+    const tile=()=>find(g,'shroud')
+    assert.equal(tile().timer,'1.5s')
+    assert.match(tile().detail,/Speed \+40% for 1.0s/)
+    step(16)
+    assert.equal(!!u.shield,block)
+    assert.equal(tile().label,block?'Speed +40% · 0.5s':'Block · 1.0s')
+    assert.equal(g.walkSpeed(u),heroWalkSpeed(u,0,.4,1))
+    step(14)
+    assert.equal(g.walkSpeed(u),heroWalkSpeed(u,0,0,1))
+    assert.equal(tile()?.label,block?undefined:'Block · 0.5s')
+    if(!block)assert.doesNotMatch(tile().detail,/Speed/)
+    step(15)
+    assert.ok(!tile())
+  }
+})
+
+test('the vault timer becomes a fading speed bonus on landing or early cancellation',()=>{
+  for(const cancel of [false,true]){
+    const {g,u,step}=monkey()
+    g.add(1,'minion',{x:u.x+1.7,y:u.y},5000,0,0)
+    assert.ok(g.cast(u,1,{x:1,y:0}))
+    const tile=()=>find(g,'leapSpeed')
+    assert.ok(!tile())
+    step(2)
+    assert.equal(tile().label,'Vault · 0.5s')
+    assert.equal(tile().end,17/30)
+    assert.match(tile().detail,/Attack or cast to land early/)
+    if(cancel){
+      assert.ok(g.cast(u,0))
+      assert.equal(tile().timer,'90%')
+      assert.ok(find(g,'shroud'))
+    }
+    step(14)
+    if(!cancel)assert.equal(tile().timer,'0.1s')
+    step(1)
+    assert.ok(!u.leap)
+    assert.equal(tile().label,'Speed +45% · 0.5s')
+    assert.equal(g.walkSpeed(u),heroWalkSpeed(u,0,(cancel?.4:0)+.9*(u.leapSpeed-g.time),1))
+    step(14)
+    assert.equal(tile().timer,'3%')
+    step(1)
+    assert.ok(!tile())
+  }
 })

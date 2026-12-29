@@ -3,14 +3,68 @@ import assert from 'node:assert/strict'
 import {indexOf,purchase,refreshGear} from '../web/equipment.js'
 import {dianDamage,outburstHeal} from '../web/dian-wei.js'
 import {statusList} from '../web/status-list.js'
-import {rankComparison} from '../web/upgrade-preview.js'
+import {rankComparison,automaticRanks} from '../web/upgrade-preview.js'
 import {completeOrder} from '../web/skill-order.js'
 import {levelSkills,rankInfo} from '../web/skill-preview.js'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {skillSummary,upgradeSummary,liveSkillRanks,skillDetails} from '../web/skill-details.js'
 import {skillTags} from '../web/skill-tags.js'
+import {inspectionHint} from '../web/skill-tip.js'
 import {commonSkills} from '../web/common.js'
+
+test('touch inspection identifies the pending skill and what a tap can do before the first level-up',()=>{
+  const g=new Match(heroes.find(h=>h.id===166)),p=g.player
+  assert.deepEqual(inspectionHint(g,1),{title:'Whirling Strike',hint:'Hold for details',close:'Lift to close without casting'})
+  assert.deepEqual(inspectionHint(g,2),{title:'Might of Excalibur',hint:'Lv. 4 · Hold for details',close:'Lift to close'})
+  assert.equal(inspectionHint(g,0).hint,'Lv. 2 · Hold for details')
+  Object.assign(p,{level:2,points:1})
+  assert.deepEqual(inspectionHint(g,0),{title:'Valiant Charge',hint:'Tap to learn · Hold for info',close:'Lift to close · Tap skill to learn'})
+  assert.equal(p.points,1)
+  assert.equal(p.ranks[0],0)
+  assert.ok(g.upgrade(p,0))
+  assert.equal(inspectionHint(g,0).hint,'Hold for details')
+  Object.assign(p,{common:'smite',jungle:true})
+  assert.equal(inspectionHint(g,3).title,'Smite Aura')
+})
+
+test('the held plus previews the actual automatic skill even when another upgrade is being compared',()=>{
+  const h=heroes.find(h=>h.id===166)
+  const g=new Match(h,{auto:false,autoByHero:{166:true}}),p=g.player
+  Object.assign(p,{level:3,points:1,ranks:[1,1,0],autoAt:6})
+  assert.ok(g.canUpgrade(p,0))
+  assert.deepEqual(automaticRanks(g),[{name:'Whirling Strike',rank:2}])
+  assert.deepEqual(p.ranks,[1,1,0])
+  assert.equal(p.points,1)
+  assert.equal(p.autoAt,6)
+  g.settings.auto=true
+  g.settings.autoByHero[166]=false
+  assert.deepEqual(automaticRanks(g),[])
+  g.settings.autoByHero[166]=true
+  p.skillOrder=completeOrder([1,0,0])
+  assert.deepEqual(automaticRanks(g),[{name:'Valiant Charge',rank:2}])
+  g.autoUpgrade(p)
+  assert.deepEqual(p.ranks,[2,1,0])
+  assert.deepEqual(automaticRanks(g),[])
+})
+
+test('banked points show the final funded ranks in spending order after a manual choice',()=>{
+  const h=heroes.find(h=>h.id===166)
+  const order=completeOrder([1,0,0,2,0,1,0,2])
+  const g=new Match(h,{auto:true,orders:{166:order}}),p=g.player
+  Object.assign(p,{level:8,ranks:[1,2,0],points:5})
+  const plan=automaticRanks(g)
+  assert.deepEqual(plan,[
+    {name:'Valiant Charge',rank:4},
+    {name:'Might of Excalibur',rank:2}
+  ])
+  assert.deepEqual(p.ranks,[1,2,0])
+  assert.equal(p.points,5)
+  assert.deepEqual(p.skillOrder,order)
+  g.autoUpgrade(p)
+  assert.deepEqual(p.ranks,[4,2,2])
+  assert.equal(p.points,0)
+})
 
 test('the three effect slots cover each active hero skill and battle spell',()=>{
   const check=tags=>{

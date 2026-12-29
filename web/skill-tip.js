@@ -9,6 +9,7 @@ import {castInstructions} from './match-keys.js'
 import {passives} from './passives.js'
 import {passiveDetails} from './passive-details.js'
 import {tagMarkup} from './skill-tags.js'
+import {learnLevel} from './skill-order.js'
 import {skillPress} from './assets/skill-controls.js'
 
 function instructions(g,i,key,form){
@@ -41,21 +42,39 @@ function tipDetails(g,i,button){
     summary:button.dataset.block?button.dataset.aidHint:skillSummary(g,i),icon,form,learned:p.ranks[i],next:upgradeSummary(g,i,!button.dataset.block)}
 }
 
+// Name the held control before the full details panel opens. A tap on
+// an unlearned slot can spend a point, even without using the + button.
+export function inspectionHint(g,i){
+  const p=g.player
+  const title=i===3?equippedSpell(p).name:typeof i==='number'?skillTitle(p.hero,i,skillForm(p,i,g.time)):
+    i[0].toUpperCase()+i.slice(1)
+  if(i<3&&!p.ranks[i]){
+    const level=learnLevel(p,i)
+    if(level===p.level)return {title,hint:'Tap to learn · Hold for info',close:'Lift to close · Tap skill to learn'}
+    return {title,hint:(level?'Lv. '+level+' · ':'')+'Hold for details',close:'Lift to close'}
+  }
+  return {title,hint:'Hold for details',close:'Lift to close without casting'}
+}
+
 // Use the inspector's actual wall-clock deadline. A normal tap or flick
 // should finish before the cue appears, even in a paused practice match.
 export function inspectionMeter(parent,label){
   const cue=document.createElement('div')
   cue.className='inspectHold'
   cue.setAttribute('aria-hidden','true')
-  cue.textContent=label
+  const copy=document.createElement('span'),name=document.createElement('b'),action=document.createTextNode(label)
+  copy.append(name,action)
+  cue.append(copy)
   cue.hidden=true
   parent.append(cue)
   function hide(){
     if(!cue.hidden)cue.hidden=true
   }
-  function update(now,deadline){
+  function update(now,deadline,{title='',hint=label}={}){
     const progress=1-(deadline-now)/skillPress.holdMs
     if(progress<.25||progress>=1)return hide()
+    if(name.textContent!==title)name.textContent=title
+    if(action.data!==hint)action.data=hint
     cue.style.setProperty('--inspected',progress)
     cue.hidden=false
   }
@@ -192,7 +211,7 @@ export function skillTip(g,dock,casts,upgrades,shadow,basic,taps,signal){
   }
   function update(now,allowed,refresh=true){
     if(!owner)return
-    if(touch&&panel.hidden)meter.update(now,showAt)
+    if(touch&&panel.hidden)meter.update(now,showAt,inspectionHint(g,index))
     if(now<showAt)return
     const i=index,button=control(i)
     // Inspection hides the aiming caption. Keep live warnings in sync
@@ -208,7 +227,7 @@ export function skillTip(g,dock,casts,upgrades,shadow,basic,taps,signal){
       <small>${summary}</small>
       <p>${description}</p>
       ${next?`<strong>${touch?'Upgrade ·':'Upgrade ['+(i+1)+']'} &nbsp; ${next}</strong>`:''}
-      ${touch?'<span>Lift to close without casting</span>':learned?`<span>${instructions(g,i,key,form)}</span>`:''}
+      ${touch?'<span>'+inspectionHint(g,i).close+'</span>':learned?`<span>${instructions(g,i,key,form)}</span>`:''}
       ${keyboard?'<span>← → Browse skills · Esc Close</span>':i==='passive'?'<span>F4 · Browse skills</span>':''}`
     if(last!==content)panel.innerHTML=last=content
     if(panel.hidden){

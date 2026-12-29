@@ -23,6 +23,14 @@ export function offerDetails(player,offer,target,seconds){
     <footer><span>${credit&&!deal.swap?credit+' credit · ':''}${after} gold left</span><b>${hint}</b></footer>`
 }
 
+// The finger covers the live price. Keep auto-buy visible even before
+// the full comparison opens, and show the credit-adjusted amount.
+export function offerHint(offer,seconds){
+  const price=offer.cost===0?'Free exchange':offer.cost+' gold'
+  const action=seconds?'Auto-buy in '+seconds:'Hold to inspect'
+  return {title:items[offer.i].name,hint:price+' · '+action}
+}
+
 export function quickInspection(root,game,buttons,shown){
   const player=game.player
   const hud=root.querySelector('#battleControls')
@@ -54,7 +62,7 @@ export function quickInspection(root,game,buttons,shown){
     if(!active)return
     const {i,offer,deadline}=active
     if(!offer||shown[i]!==offer)return clear()
-    if(now<deadline)return meter.update(now,deadline)
+    if(now<deadline)return meter.update(now,deadline,offerHint(offer,buttons[i].dataset.seconds))
     if(!panel.hidden&&!refresh)return active.clock?.()
     meter.hide()
     const html=offerDetails(player,offer,target,buttons[i].dataset.seconds)

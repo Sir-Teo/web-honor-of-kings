@@ -5170,6 +5170,8 @@ dialog:has(.prepick){container-type:inline-size;width:min(96vw,1000px);max-heigh
   font:600 clamp(12px,1.5vw,15px)/1.15 HoK,sans-serif;white-space:nowrap;
   color:#f4fbff;z-index:7;pointer-events:none
 }
+.inspectHold span{text-align:left}
+.inspectHold b:not(:empty){display:block;color:#ffe1a1;margin-bottom:.08em}
 .inspectHold::before{
   content:'i';display:grid;place-items:center;width:1.58em;aspect-ratio:1;
   font:bold 1.25em/1 Georgia,serif;color:#ffe1a1;border-radius:50%;
@@ -5202,6 +5204,7 @@ dialog:has(.prepick){container-type:inline-size;width:min(96vw,1000px);max-heigh
 #upgradePreview .rankValues div+div{background:#f6c3691c;color:#fff0cf}
 #upgradePreview .rankValues div+div b,#upgradePreview strong{color:var(--gold)}
 #upgradePreview strong{display:block;margin-bottom:.15em}
+#upgradePreview .autoRanks{display:flex;flex-wrap:wrap;justify-content:center;column-gap:1em;color:#fff0cf;margin-bottom:.2em}
 @media(max-height:640px){
   #upgradePreview:not([hidden]){font-size:12px;padding:.45em .8em;line-height:1.2}
   #upgradePreview img{width:1.9em}

@@ -14,6 +14,7 @@ const position=({x,y})=>({x,y})
 // leaves the weapon it can cross into sight without its shooter.
 function visibleAttack(g,v,s){
   if(s.v!==v||s.done||s.life!==v.life||s.u.team===v.team||s.u.retired)return false
+  if(s.u.hero)return coverBolt(s,g)
   if(s.u.kind!=='minion'&&!coverBolt(s))return false
   return s.u.windup===s?!g.concealed(s.u,v.team):inSight(g,s,v.team)
 }

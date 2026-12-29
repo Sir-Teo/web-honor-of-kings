@@ -361,3 +361,48 @@ test('a hidden bow draw stays private and a detached arrow must be in team sight
   shot.x=arrowX
   assert.equal(plan().lostAt,deadline)
 })
+
+test('a visible ranged attack can close a portal landing after release, even when its caster falls',()=>{
+  const {g,step}=scene()
+  const m=Object.assign(g.add(0,'minion',{x:50,y:50},50,20,10),{lane:1,step:4,stun:g.time+5})
+  const a=g.heroes.find(h=>h.team)
+  Object.assign(a,{x:99,y:99,hp:0})
+  const s={u:a,v:m,life:m.life,x:65,y:50,speed:30,damage:200,handX:0,hitRadius:1}
+  g.shots.push(s)
+  const lost=()=>portalForecast(g,m,false).lostAt
+  assert.equal(lost(),undefined)
+  s.x=55
+  s.launch={}
+  assert.equal(lost(),undefined)
+  s.launch=null
+  assert.equal(lost(),g.time+4/30)
+  assert.equal(portalForecast(g,m,true).lostAt,undefined)
+  g.settings.shotWarnings=false
+  assert.equal(lost(),undefined)
+  g.settings.shotWarnings=true
+  assert.equal(m.hp,50)
+  step(3)
+  assert.equal(m.hp,50)
+  step(1)
+  assert.equal(m.hp,0)
+})
+
+test('a surviving portal minion slows on the impact tick of a visible icicle or Dryad arrow',()=>{
+  for(const id of [152,174])for(const dir of [-1,1]){
+    const {g,m,step}=underFire(dir,false)
+    const a=m.retaliation.attacker
+    Object.assign(a,g.makeHero(heroes.find(h=>h.id===id),1,1),{x:m.x+dir*5,y:m.y,nextShop:Infinity})
+    m.retaliation.life=a.life
+    const shot={u:a,v:m,life:m.life,x:m.x+dir*3,y:m.y,handX:0,hitRadius:1,
+      speed:12,damage:45,ice:id===152,dryad:id===174}
+    g.shots.push(shot)
+    const before={...m}
+    const preview=portalForecast(g,m,false,.8)
+    const guarded=portalForecast(g,m,true,.8)
+    assert.deepEqual(m,before)
+    step(24)
+    assert.ok(m.hp>0&&(m.frostEnd>g.time||m.dryadSlow>g.time))
+    assert.ok(dist(m,preview.target)<1e-7,JSON.stringify([id,dir,m.x,preview.target.x]))
+    assert.ok(dist(m,guarded.target)>.01)
+  }
+})

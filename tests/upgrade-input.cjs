@@ -68,8 +68,14 @@ async function main(){
       // The steering thumb remains active through the inspection.
       const skillOne=await center('.spell.s0',2)
       const cue=p.locator('.inspectHold:not([hidden])')
-      for(const [point,caption,panel] of [[plus,'Hold to compare','#upgradePreview'],[skillOne,'Hold for details','#skillTip']]){
-        await p.evaluate(()=>{reset();u.autoAt=g.time+10})
+      const ult=await center('.spell.s2',2)
+      for(const [point,caption,panel,rank,tag] of [
+        [plus,'Valiant Charge\nAuto 6s · Whirling Strike','#upgradePreview',1,'upgradePreview'],
+        [skillOne,'Valiant Charge\nHold for details','#skillTip',1,'skillTip'],
+        [ult,'Might of Excalibur\nLv. 4 · Hold for details','#skillTip',1,'lock'],
+        [skillOne,'Valiant Charge\nTap to learn · Hold for info','#skillTip',0,'learn']
+      ]){
+        await p.evaluate(rank=>{reset();u.ranks[0]=rank;u.autoAt=g.time+6;draw(1)},rank)
         await send('touchStart',right,point)
         await p.evaluate(()=>draw(7))
         assert.equal(await cue.count(),0)
@@ -84,16 +90,23 @@ async function main(){
               const r=control.getBoundingClientRect()
               return !r.width||!r.height||b.left>=r.right||b.right<=r.left||b.top>=r.bottom||b.bottom<=r.top
             })
-          return clear&&Math.abs(progress-.5)<.001&&b.left>=safe.left&&b.right<=safe.right&&
+          return clear&&el.scrollWidth<=el.clientWidth+1&&Math.abs(progress-.5)<.001&&b.left>=safe.left&&b.right<=safe.right&&
             b.top>=safe.top&&b.bottom<=safe.bottom&&getComputedStyle(el).pointerEvents==='none'
         }))
-        if(process.env.CAPTURE)await p.screenshot({path:'.work/inspect-'+panel.slice(1)+'-'+width+'.png'})
+        if(process.env.CAPTURE)await p.screenshot({path:'.work/inspect-'+tag+'-'+width+'.png'})
         await p.evaluate(()=>{draw(8);draw(8)})
         assert.ok(await p.isVisible(panel))
+        if(tag==='upgradePreview'){
+          assert.equal(await p.innerText(panel+' strong'),'Auto-upgrade in 5s')
+          assert.equal(await p.innerText(panel+' .autoRanks'),'Whirling Strike · Rank 2')
+          if(process.env.CAPTURE)await p.screenshot({path:'.work/inspect-auto-'+width+'.png'})
+        }
+        if(tag==='learn')assert.match(await p.innerText(panel),/Lift to close · Tap skill to learn/)
+        if(tag==='lock')assert.doesNotMatch(await p.innerText(panel),/without casting|Tap skill to learn/)
         assert.equal(await cue.count(),0)
         await send('touchEnd',point)
         assert.ok(await p.isHidden(panel))
-        assert.deepEqual(await state(),[[1,1,0],1,1,[0,0,0]])
+        assert.deepEqual(await state(),[[rank,1,0],1,1,[0,0,0]])
       }
 
       // A small drift can end just inside the tap radius even if the
@@ -183,6 +196,55 @@ async function main(){
       await send('touchEnd',aim)
       assert.ok(await p.evaluate(()=>u.whirlUntil>g.time&&!g.input.aiming&&g.input.move.x>.9))
       await send('touchEnd')
+      // Assistive technology can activate a named HUD button with no
+      // pointer down or up. Ignore the compatibility click from a finger.
+      assert.deepEqual(await p.evaluate(()=>{
+        const ability=document.querySelector('.spell.s0'),modes=[]
+        const tick=g.tick
+        g.tick=function(...args){
+          const {attack,attackMode,attackPressed,tapReleased}=g.input
+          if(attack)modes.push([attackMode,attackPressed,tapReleased])
+          return tick.apply(this,args)
+        }
+        Object.assign(u,{level:2,ranks:[0,1,0],points:1,autoAt:g.time+10,busy:0,whirlUntil:0,cd:[0,0,0]})
+        draw(2)
+        const native=el=>el.dispatchEvent(new MouseEvent('click',{bubbles:true,detail:1}))
+        native(ability)
+        const ignored=u.points===1
+        ability.click()
+        const learned=u.points===0&&u.ranks[0]===1&&!u.cd[0]
+        ability.click()
+        const cast=u.cd[0]>g.time&&!g.input.aiming&&!g.input.preview
+        for(const id of ['attack','lastHit','attackTower']){
+          const el=document.getElementById(id)
+          native(el)
+          draw(2)
+          el.click()
+          draw(2)
+        }
+        g.tick=tick
+        return {ignored,learned,cast,modes}
+      }),{ignored:true,learned:true,cast:true,modes:[['basic',true,true],['minion',true,true],['tower',true,true]]})
+      // Focus left on a spell must not turn Space or Enter into a
+      // second command. The report and live shop own all activations.
+      if(width===740){
+        await p.evaluate(()=>{
+          Object.assign(u,{ranks:[0,1,0],points:1,autoAt:g.time+10,cd:[0,0,0]})
+          document.querySelector('.spell.s0').focus()
+        })
+        await p.keyboard.press('Space')
+        await p.keyboard.press('Enter')
+        assert.ok(await p.isVisible('#shareLayer'))
+        const blocked=()=>p.evaluate(()=>{
+          document.querySelector('.spell.s0').click()
+          return u.points===1&&!u.ranks[0]
+        })
+        assert.ok(await blocked())
+        await p.keyboard.press('Escape')
+        await p.keyboard.press('b')
+        assert.ok(await p.isVisible('dialog[open]'))
+        assert.ok(await blocked())
+      }
       assert.deepEqual(errors,[])
       console.log(width,height,'upgrade deadline, drag cancellation, rank changes and upgrades while aiming passed')
       await p.close()

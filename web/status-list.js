@@ -38,6 +38,7 @@ import {barrageReady} from './luban.js'
 import {airBomb,scansLeft} from './projectiles.js'
 import {heavyReady,spiritReduction,spiritSpeed} from './lian-po.js'
 import {arenaDefense,leapPhase,soulActive} from './lu-bu.js'
+import {shroudHaste,vaultHaste,vaultDuration} from './wukong.js'
 import {frostPenalty,shieldStatus} from './zhaojun.js'
 import {stacks as bowStacks} from './hou-yi.js'
 import {chargeLevel,spearForms,spearCount} from './ying.js'
@@ -570,8 +571,25 @@ export function statusList(g,{movement='Steer',castLock,queueSlot}={}){
   if(p.frostEnd>t)add('chill','Chill −'+Math.ceil(100*frostPenalty(p,t))+'%',skill(152),p.frostEnd,'',true)
   if(id===167){
     timed('empowered','Staff ready',skill(id))
-    timed('shroud','Shroud',skill(id,0))
-    timed('leapSpeed','Furious Advance',skill(id,1))
+    // A block spends the guard but leaves the original haste running.
+    // Keep the same touch target while its timer changes to the bonus.
+    if(p.shroud>t||p.shroudSpeed>t){
+      const guard=p.shroud>t,end=guard?p.shroud:p.shroudSpeed
+      const speed=Math.round(shroudHaste*100)+'%',time=tenthsLeft(end,t)+'s'
+      const haste=p.shroudSpeed>t?' Speed +'+speed+' for '+tenthsLeft(p.shroudSpeed,t)+'s.':''
+      const detail=guard?'Block one enemy skill to gain brief immunity and a shield.'+haste:
+        'Block used. The movement speed bonus remains.'
+      list.push({...skill(id,0),key:'shroud',end,detail,timer:guard?time:speed,
+        label:(guard?'Block':'Speed +'+speed)+' · '+time})
+    }
+    if(p.leapSpeed>t){
+      const end=p.leap?impactTime(t,p.leap.start+vaultDuration-t):p.leapSpeed
+      const speed=Math.max(1,Math.round(100*vaultHaste(p,t)))+'%',time=tenthsLeft(end,t)+'s'
+      const detail=p.leap?'Attack or cast to land early. You keep the fading movement speed bonus.':
+        'The movement speed bonus fades after landing.'
+      list.push({...skill(id,1),key:'leapSpeed',end,detail,timer:p.leap?time:speed,
+        label:(p.leap?'Vault':'Speed +'+speed)+' · '+time})
+    }
   }
   if(id===169){
     const count=bowStacks(p,t)

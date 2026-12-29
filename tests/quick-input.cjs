@@ -67,10 +67,28 @@ async function main(){
         if(process.env.CAPTURE)await p.screenshot({path:'.work/quick-'+name+'-'+width+'.png'})
       }
       const read=()=>p.evaluate(()=>{for(let i=0;i<4;i++)draw(8)})
+      const cue=p.locator('.inspectHold:not([hidden])')
+      async function checkOffer(title,price,button){
+        await p.evaluate(()=>draw(7))
+        assert.equal(await cue.count(),0)
+        await p.evaluate(()=>draw(8))
+        await cue.waitFor()
+        assert.ok(await panel.isHidden())
+        const seconds=await p.getAttribute(button,'data-seconds')
+        assert.equal(await cue.innerText(),title+'\n'+price+' gold · '+(seconds?'Auto-buy in '+seconds:'Hold to inspect'))
+        assert.ok(await cue.evaluate(el=>{
+          const box=el.getBoundingClientRect(),safe=document.querySelector('#battleControls').getBoundingClientRect()
+          const clear=[...document.querySelectorAll('#purchaseArea,#score,#mini,#allies,#combat button')].every(b=>{
+            const r=b.getBoundingClientRect()
+            return !r.width||!r.height||box.left>=r.right||box.right<=r.left||box.top>=r.bottom||box.bottom<=r.top
+          })
+          return clear&&box.left>=safe.left&&box.right<=safe.right&&box.top>=safe.top&&box.bottom<=safe.bottom&&
+            el.scrollWidth<=el.clientWidth+1&&getComputedStyle(el).pointerEvents==='none'
+        }),'Keep the held price clear of match controls')
+        if(process.env.CAPTURE)await p.screenshot({path:'.work/quick-cue-'+price+'-'+width+'.png'})
+      }
       await send('touchStart',right,offer)
-      await p.evaluate(()=>draw(9))
-      assert.ok(await panel.isHidden())
-      assert.equal(await p.locator('.inspectHold:not([hidden])').textContent(),'Hold to inspect')
+      await checkOffer('Iron Sword',275,'#quick')
       await read()
       assert.match(await panel.textContent(),/Iron Sword/)
       assert.match(await panel.textContent(),/Attack \+20/)
@@ -155,6 +173,7 @@ async function main(){
       await p.evaluate(()=>{u.gold=485;draw(32)})
       const upgrade=await center('#quick img',1)
       await send('touchStart',upgrade)
+      await checkOffer('Meteor',485,'#quick')
       await read()
       assert.match(await panel.textContent(),/275 credit/)
       assert.match(await panel.textContent(),/Attack \+15/)
@@ -174,6 +193,7 @@ async function main(){
         draw(5)
       })
       await send('touchStart',await center('#quickAlt img',1))
+      await checkOffer('Origin Crystal',300,'#quickAlt')
       await read()
       assert.equal(await p.getAttribute('#quickAlt','aria-describedby'),'quickInfo')
       assert.match(await panel.textContent(),/Origin Crystal/)
