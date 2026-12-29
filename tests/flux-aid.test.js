@@ -3,6 +3,10 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {rotation} from '../web/bot-combat.js'
+import {shape} from '../web/aim.js'
+import {healAim} from '../web/heal-aim.js'
+import {requestSkill,skillDelay} from '../web/skill-buffer.js'
+import {advanceTime,tickRate} from '../web/match-clock.js'
 import {fluxEstimate,teamAid,incomingFire} from '../web/team-aid.js'
 import {fluxCovers} from '../web/sun-bin.js'
 import {purchase,indexOf} from '../web/equipment.js'
@@ -206,4 +210,179 @@ test('a visible attack can apply Imperil before a new Time Flux pays, without mo
     h.shieldUntil=92
     assert.equal(fluxEstimate(g,u,h),0)
   }
+})
+
+test('queued Time Flux starts after impacts on the tick a throw or stun ends',()=>{
+  for(const lock of [0,2,'stun'])for(const delta of [-1,0,1]){
+    const {g,u,h,fire}=scene()
+    g.bot=()=>{}
+    const step=n=>{while(n-->0)g.tick(1/tickRate)}
+    fire()
+    const wait=lock==='stun'?6:8
+    const travel=Math.round((incomingFire(g,h).last-g.time)*tickRate)
+    step(travel-wait-delta)
+    if(lock==='stun')u.stun=advanceTime(g.time,wait/tickRate)
+    else assert.ok(g.cast(u,lock,{x:0,y:1}))
+    assert.equal(skillDelay(g,1).ticks,wait)
+    const preview=healAim(g,shape(u.hero,1)).targets.find(row=>row.target===h)
+    assert.ok(requestSkill(g,1))
+    step(wait-1)
+    assert.ok(!h.flux)
+    step(1)
+    assert.equal(h.flux.damage,0)
+    step(2*tickRate)
+    assert.equal(u.healing,delta===1?200:0)
+    assert.equal(preview.amount,u.healing,lock+' offset '+delta)
+  }
+})
+
+test('Time Flux spends shields on earlier hits and checks healing penalties at the queued payout',()=>{
+  const {g,u,h,fire}=scene()
+  g.bot=()=>{}
+  Object.assign(h,{shield:400,shieldUntil:91,wounded:92.1})
+  Object.assign(fire(),{x:h.x+1,y:h.y,flyAt:g.time})
+  fire(600)
+  assert.ok(g.cast(u,0,{x:0,y:1}))
+  const preview=healAim(g,shape(u.hero,1)).targets.find(row=>row.target===h)
+  assert.equal(h.shield,400)
+  assert.ok(requestSkill(g,1))
+  for(let n=0;n<70;n++)g.tick(1/tickRate)
+  assert.equal(u.healing,150)
+  assert.equal(preview.amount,u.healing)
+})
+
+test('Time Flux spends post-shield loss only up to missing HP after regen, paying first on a tie',()=>{
+  for(const [start,shield,amount] of [[93,760,10],[93.5,760,0],[93.5,750,9],[93.5,0,200]]){
+    const {g,u,h,fire,advance}=scene()
+    g.time=start
+    Object.assign(h,{shield,shieldUntil:start+1})
+    fire()
+    const preview=healAim(g,shape(u.hero,1)).targets.find(row=>row.target===h)
+    assert.ok(g.cast(u,1))
+    advance()
+    assert.equal(u.healing,amount)
+    assert.equal(preview.amount,u.healing)
+  }
+})
+
+test('an older Hymn pulse on the Time Flux payout tick gets the first share of missing HP',()=>{
+  const {g,u,h,fire,advance}=scene()
+  Object.assign(h,{shield:600,shieldUntil:91})
+  const c=Object.assign(g.makeHero(pick(184),0,2),{x:54,y:50,ranks:[1,1,1]})
+  g.heroes.push(c)
+  g.units.push(c)
+  assert.ok(g.cast(c,0))
+  fire()
+  const preview=healAim(g,shape(u.hero,1)).targets.find(row=>row.target===h)
+  assert.ok(g.cast(u,1))
+  advance()
+  // Three 60 HP pulses fill 180 of the 200 damage that pierced the shield.
+  assert.equal(u.healing,20)
+  assert.equal(preview.amount,u.healing)
+})
+
+test('queued Time Flux checks the inclusive radius during Tempest, even with Lead off',()=>{
+  for(const [y,dir,stun,covered] of [
+    [54.5,-1,false,true],[49.51,1,false,false],[49,1,false,true],
+    [54.5,-1,true,false],[49.51,1,true,true]
+  ]){
+    const {g,u}=scene()
+    g.bot=()=>{}
+    g.settings.leadAim=false
+    Object.assign(u,{x:51,y:44})
+    const a=Object.assign(g.makeHero(pick(193),0,2),{x:51,y,ranks:[1,1,1]})
+    g.heroes.push(a)
+    g.units.push(a)
+    assert.ok(g.cast(a,1,{x:0,y:dir}))
+    if(stun)a.stun=g.time+.25
+    assert.ok(g.cast(u,0,{x:1,y:0}))
+    const preview=healAim(g,shape(u.hero,1)).targets.some(row=>row.target===a)
+    assert.equal(a.y,y)
+    assert.ok(requestSkill(g,1))
+    for(let i=0;i<8;i++)g.tick(1/tickRate)
+    assert.equal(a.y,stun?y:y+dir*2.5)
+    assert.equal(!!a.flux,covered)
+    assert.equal(preview,covered)
+  }
+})
+
+test('Lead tracks allies walking into and out of queued Time Flux without a Cai Yan in the team',()=>{
+  for(const offset of [1,1.42])for(const dir of [1,-1]){
+    const {g,u,h}=scene()
+    const step=n=>{while(n-->0)g.tick(1/tickRate)}
+    g.settings.leadAim=true
+    g.bot=(a,dt)=>{if(a===h)g.walk(h,{x:0,y:dir},dt)}
+    Object.assign(u,{x:51,y:44})
+    Object.assign(h,{x:51,y:52-dir*offset})
+    step(4)
+    assert.ok(g.cast(u,0,{x:1,y:0}))
+    const guide=()=>healAim(g,shape(u.hero,1)).targets.some(row=>row.target===h)
+    const preview=guide()
+    g.settings.leadAim=false
+    assert.equal(guide(),dir===1)
+    g.settings.leadAim=true
+    assert.ok(requestSkill(g,1))
+    step(8)
+    // At 1.42 the last walking step crosses the boundary after the cast.
+    assert.equal(!!h.flux,offset===1?dir===-1:dir===1)
+    assert.equal(preview,!!h.flux)
+  }
+})
+
+test('the queued circle follows the caster up to the tick before activation',()=>{
+  for(const dir of [-1,1]){
+    const {g,u,h}=scene()
+    g.bot=()=>{}
+    g.settings.leadAim=false
+    u.silence=90.2
+    g.input.move.x=dir
+    h.x=58+dir*.16
+    const {origin,targets,when}=healAim(g,shape(u.hero,1))
+    assert.equal(when,'2.2s')
+    assert.equal(u.x,50)
+    assert.ok(requestSkill(g,1))
+    for(let i=0;i<5;i++)g.tick(1/tickRate)
+    assert.ok(Math.abs(origin.x-u.x)<1e-8)
+    g.tick(1/tickRate)
+    assert.ok(u.flux)
+    assert.equal(!!h.flux,dir===1)
+    assert.equal(targets.some(row=>row.target===h),!!h.flux)
+  }
+})
+
+test('a queued Flux cannot cover a fallen ally or survive the caster falling first',()=>{
+  for(const self of [true,false]){
+    const {g,u,h,fire}=scene()
+    g.bot=()=>{}
+    const victim=self?u:h
+    victim.hp=100
+    u.silence=90.2
+    Object.assign(fire(800,victim),{x:victim.x+1,y:victim.y,flyAt:g.time})
+    const plan=healAim(g,shape(u.hero,1))
+    if(self)assert.equal(plan,undefined)
+    else assert.ok(!plan.targets.some(row=>row.target===h))
+    assert.ok(requestSkill(g,1))
+    for(let i=0;i<8;i++)g.tick(1/tickRate)
+    assert.equal(victim.hp,0)
+    assert.equal(!!u.flux,!self)
+    assert.ok(!h.flux)
+  }
+})
+
+test('recasting Flux replaces the previous grant before it can fill the missing HP',()=>{
+  const {g,u,h,fire,advance}=scene()
+  g.bot=()=>{}
+  assert.ok(g.cast(u,1))
+  const old=h.flux
+  old.damage=3200
+  g.tick(1/tickRate)
+  u.cd[1]=0
+  fire()
+  const row=healAim(g,shape(u.hero,1)).targets.find(row=>row.target===h)
+  assert.equal(row.amount,200)
+  assert.equal(h.flux,old)
+  assert.equal(old.damage,3200)
+  assert.ok(g.cast(u,1))
+  advance()
+  assert.equal(u.healing,row.amount)
 })

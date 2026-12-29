@@ -52,7 +52,7 @@ async function run(){
           return clear.apply(this,args)
         }
         proto.fillText=function(text,x,y,...args){
-          if(this.canvas.id==='overlay'&&text==='+200 · 2s')window.estimate={x,y,w:this.measureText(text).width}
+          if(this.canvas.id==='overlay'&&text.startsWith?.('+200 · '))window.estimate={text,x,y,w:this.measureText(text).width}
           return fill.call(this,text,x,y,...args)
         }
       })
@@ -89,6 +89,15 @@ async function run(){
       const mark=await p.evaluate(()=>window.estimate)
       assert.ok(mark.x>mark.w/2&&mark.x<width-mark.w/2&&mark.y>9&&mark.y<height-9)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/flux-aim'+width+'.jpg'})
+      // Holding through a short disable delays the return even when
+      // the amount is unchanged. The portrait must update between ticks.
+      await p.evaluate(()=>game.player.stun=90.2)
+      await p.waitForFunction(()=>window.estimate?.text==='+200 · 2.2s')
+      assert.match(await p.getAttribute(who,'aria-description'),/\+200 HP in 2\.2s/)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/flux-queue-'+width+'.png'})
+      await p.evaluate(()=>game.player.stun=0)
+      await p.waitForFunction(()=>window.estimate?.text==='+200 · 2s')
+      assert.match(await p.getAttribute(who,'aria-description'),/\+200 HP in 2s/)
       await up()
       await clear()
       await p.waitForSelector(who+'[data-coverage]',{state:'detached'})

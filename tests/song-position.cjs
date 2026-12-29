@@ -63,7 +63,22 @@ async function run(){
         const mark=await p.evaluate(()=>marks[0])
         assert.ok(mark.x>mark.width/2&&mark.x<width-mark.width/2&&mark.y>9&&mark.y<height-9)
         if(process.env.CAPTURE)await p.screenshot({path:'.work/song-'+slot+'-'+width+'.jpg'})
-        await p.evaluate(()=>ally.x=56)
+        // A healing penalty can expire during the queue. Refresh both
+        // the field and the portrait while the same finger stays down.
+        await p.evaluate(()=>{
+          game.player.silence=game.time+.2
+          ally.wounded=game.time+.1
+        })
+        const whole=slot?'+135':'+80'
+        await p.waitForFunction(value=>marks.some(m=>m.text===value),whole)
+        assert.equal(await p.textContent(portrait+' .allyGain'),whole)
+        assert.ok((await p.getAttribute(portrait,'aria-description')).includes(whole+' HP on first pulse'))
+        if(process.env.CAPTURE)await p.screenshot({path:'.work/song-queue-'+slot+'-'+width+'.png'})
+        await p.evaluate(()=>{
+          game.player.silence=0
+          ally.wounded=94
+          ally.x=56
+        })
         await p.waitForFunction(()=>!marks.length)
         assert.equal(await p.getAttribute(portrait,'data-coverage'),null)
         assert.equal(await p.getAttribute(portrait,'aria-description'),null)

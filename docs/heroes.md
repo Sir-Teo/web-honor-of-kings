@@ -146,7 +146,9 @@ When aiming either targeted leap, the gold ring shows the selected enemy. Arthur
 
 Check the green segment of your HP bar for expected healing. Inspect the passive icon or open **Pause → Stats** to see how much the remaining pulses can restore. The estimate considers healing penalties, other scheduled recovery and your maximum HP. Each pulse uses your level and magic attack at the time it lands.
 
-Hold **Healing Hymn** to see the heroes inside your circle. Hold **Tune of Tranquility** to see its first recipient in gold. A number such as **+60** estimates HP restored by the first pulse, including healing modifiers and the target’s missing health.
+Hold **Healing Hymn** to see who should be inside the circle when the first pulse lands. Hold **Tune of Tranquility** to see its first recipient in gold. A number such as **+60** estimates HP restored by the first pulse, including healing modifiers and the target’s missing health.
+
+If you queue a song, the circle follows your movement through release. The first pulse comes one simulation tick later. The dotted trail and ring show where a moving ally should receive it. The guide follows Blade Tempest, Lu Bu’s leap and Wukong’s cloud even with **Lead** off.
 
 When an allied Cai Yan is healing you, inspect the healing icon for the next pulse and the total HP each song could restore. On compact screens **×5** means five pulses are expected to heal you across both songs. Open **Pause → Stats** to see the breakdown.
 
@@ -611,7 +613,9 @@ Time Bomb counts down from three above the target. **Spread out** means you’re
 
 Time Flux affects Sun Bin and allied heroes within eight units. After two seconds it restores [25% to 50% of damage taken](https://hub-game.com/hok/en/heroes/sun-bin), increasing by five percentage points per rank. Each recipient tracks health lost after shields. The rank at cast time sets the return and healing modifiers apply when the timer ends. Older recordings without the rate retain 25%. Allied health bars preview the heal. Hold the Time Flux icon or press **F3** to check HP lost after shields, the expected return and the time left. Earlier healing can reduce the return if you reach full HP. A penalty that expires by the return tick leaves the heal intact. Damage forecasts include the return between hits if you survive until it lands. Pause → Stats shows the movement bonus and expected healing. Pause → Skills shows how speed, healing and cooldown reduction change with rank.
 
-A gold rim on **Time Flux** suggests a chance to catch incoming damage or speed up an escape. The matching portrait marks the suggested teammate. Hold the skill to see who is in range. Gold rings show projected healing from shots already on the way. For example, **+200 · 2s** means casting now could restore 200 HP in two seconds. Aqua rings mark other recipients. The [forecast](teamplay.md#bot-decisions) updates as heroes move and leaves out lethal hits.
+A gold rim on **Time Flux** suggests a chance to catch incoming damage or speed up an escape. The matching portrait marks the suggested teammate. Hold the skill to see who is in range. Gold rings show projected healing from shots already on the way. For example, **+200 · 2s** means casting now could restore 200 HP in two seconds. Aqua rings mark other recipients. The [forecast](teamplay.md#bot-decisions) accounts for earlier healing and a possible Destiny save. A teammate who falls before the return gets no healing.
+
+If you queue Time Flux, **+200 · 2.2s** includes the 0.2-second wait to cast. Damage that lands before activation or on the activation tick can break a shield but won’t count toward the return. The rings check range when the skill activates. With **Lead** on, a teammate walking out of the circle can lose their ring before you release.
 
 In Hero Selection and battle, Time Lapse’s long hand completes one turn in five seconds. The short hand starts at 80° and advances 2° per second. Opponents see an extra red ring. The damage radius stays fixed during the final pulse. Reduced motion keeps the time cues and suppresses decorative rotation, digit scaling and the final flash. Both projectiles move between simulation ticks up to visible obstacles. Hidden units can still intercept them on the next tick.
 

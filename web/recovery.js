@@ -42,7 +42,7 @@ export function startRecovery(g,u,key,grant){
 
 // Keep HP on one private record per recipient. A pulse that changes
 // one hero's percentage can redirect the very next Tune to someone else.
-function patient(u,t,events,extra,external=false){
+function patient(u,t,events,extra,external=false,replaceFluxAt=Infinity){
   const a={u,hp:u.hp,max:u.max,mana:u.mana??0,rows:[],flux:0}
   // An incoming hit sequence advances its own item and passive
   // clocks. Keep interruptible channels here with the other team heals.
@@ -73,7 +73,7 @@ function patient(u,t,events,extra,external=false){
   if(extra)add(extra)
   // Only an incoming hit sequence can add to the recorded damage.
   // Resolve Bloodline, healing reductions and the HP cap at payout.
-  if(u.flux?.until>t&&(external||u.flux.damage)){
+  if(u.flux?.until>t&&u.flux.until<=replaceFluxAt&&(external||u.flux.damage)){
     a.timeFlux=external?{...u.flux}:u.flux
     events.push({at:u.flux.until,order:u.flux.order,a})
   }
@@ -210,12 +210,12 @@ function song(a,{key,pulse,at}){
   row.end=at
 }
 
-function teamQueue(g,events,{focus,extras,watch=focus}){
+function teamQueue(g,events,{focus,extras,watch=focus,replaceFluxAt}){
   const members=new Map()
   // Collect all candidates before appending their personal events.
   for(const e of events)for(const u of e.targets)members.set(u,null)
   if(watch)members.set(watch,null)
-  for(const u of members.keys())members.set(u,patient(u,g.time,events,extras?.get(u),u===focus))
+  for(const u of members.keys())members.set(u,patient(u,g.time,events,extras?.get(u),u===focus,u===focus?replaceFluxAt:undefined))
   events.sort(pulseOrder)
   let i=0
   return {
@@ -266,7 +266,7 @@ export function nextRegeneration(g){
 // A damage projection owns its victim's HP, regeneration and passive.
 // Reinsert that HP before every scheduled pulse so later damage can
 // change the recipient of both the next heal and its defense buff.
-export function incomingHealing(g,h,viewer,until,shield){
+export function incomingHealing(g,h,viewer,until,shield,replaceFluxAt){
   let events=teamEvents(g,h.team,viewer,until)
   if(!events?.some(e=>e.targets.includes(h))){
     // Personal pulses also run without a nearby team cast. Hymn's
@@ -277,7 +277,7 @@ export function incomingHealing(g,h,viewer,until,shield){
     if(g.replay||viewer!==h.team&&g.concealed?.(h,viewer))return
     events=[]
   }
-  const queue=teamQueue(g,events,{focus:h})
+  const queue=teamQueue(g,events,{focus:h,replaceFluxAt})
   const a=queue.members.get(h)
   if(a.soul&&shield)a.soul=shield
   return {

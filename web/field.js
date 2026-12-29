@@ -4472,10 +4472,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         if(e)ring(...screen(e),2*s,vault?.out||vaultHit?.blocked?'#ffab94':'#ffda72',3)
         if(vaultHit?.label)groundLabel(e,vaultHit.label,vaultHit.blocked?'#ffab94':'#ffe087',2*s)
       }
+      healingAim=healAim(game,spec)
+      const aimCenter=healingAim?.origin??launch
       const flameGuide=flame&&(blink||flame.spec===spec)
       if((!sweepAim||player.hero.id===538)&&!tempest&&!flameGuide&&(!clock||clock.shot)&&!indicator&&spec.kind!=='sector'&&spec.kind!=='area'&&spec.kind!=='box')
-        drawAim(ctx,screen(launch),s,aspect,pierce?.spec===spec?pierce.guide:spec,direction,launch,!!indicator)
-      healingAim=healAim(game,spec)
+        drawAim(ctx,screen(aimCenter),s,aspect,pierce?.spec===spec?pierce.guide:spec,direction,aimCenter,!!indicator)
       if(healingAim){
         const {name,targets}=healingAim
         const flux=name==='Time Flux',tune=name==='Tune'
@@ -4484,13 +4485,14 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         hud.font='bold 12px HoK'
         hud.textAlign='center'
         hud.textBaseline='middle'
-        for(const {target,amount} of targets){
+        for(const {target,amount,point=target} of targets){
           const color=tune?'#ffe09c':flux&&amount?'#ffdc87':name==='Heal'?'#8effac':'#97ffea'
-          ring(...screen(target),(tune?2.2:name==='Heal'?1.6:1.65)*s,color,tune||flux&&amount?3:2)
+          if(point!==target&&dist(target,point)>.4)markStride(target,point,true)
+          ring(...screen(point),(tune?2.2:name==='Heal'?1.6:1.65)*s,color,tune||flux&&amount?3:2)
           if(!amount)continue
-          const [x,y]=hudPoint(target)
+          const [x,y]=hudPoint(point)
           if(x<0||x>w||y<0||y>h)continue
-          labels.push({x,y,text:'+'+amount+(flux?' · 2s':''),color})
+          labels.push({x,y,text:'+'+amount+(flux?' · '+healingAim.when:''),color})
         }
         aimMarkers(hud,labels,s*(tune?1.7:1.3),w,h,taken)
         hud.restore()

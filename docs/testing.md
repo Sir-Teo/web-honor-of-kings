@@ -370,7 +370,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Time Lapse opening, splash, diagonal hits, Shroud, Flash, walking out and reentering before the second hit | `LAPSE_ROUTES=1 node --test tests/piercing-danger.test.js tests/time-lead.test.js tests/bot-projectiles.test.js`, `node tests/lapse-danger.cjs`, `WEBGL=1 node tests/lapse-danger.cjs` |
 | Time Bomb and Time Lapse against moving targets, interception, queued casts and damage estimates | `node --test tests/time-lead.test.js` and `node tests/time-lead.cjs` |
 | Time Bomb carriers, Flash blast radius, bot movement and replay perspective | `node --test tests/bomb-safety.test.js tests/spell-recording.test.js`, `node tests/bomb-safety.cjs` |
-| Sun Bin’s Time Flux timing, shield refreshes, escape speed and healing preview | `node --test tests/flux-aid.test.js` and `node tests/flux-aid.cjs` |
+| Sun Bin’s queued Time Flux, shields, Destiny saves, escape speed and healing preview | `node --test tests/flux-aid.test.js tests/flux-protection.test.js` and `node tests/flux-aid.cjs` |
 | Sun Bin’s countdown on heroes and camps, Time Flux and Time Lapse | `node tests/sun-clock.cjs`, `node tests/sun-bin.cjs` |
 | Wukong’s seven-second staff preview and combat glow | `node tests/staff-preview.cjs`, `node tests/staff-power.cjs` |
 | Ying’s Spin and Sweep transitions and landing aim | `node tests/ying-aim.cjs` |

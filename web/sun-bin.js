@@ -13,7 +13,7 @@ export const bombDamage=(rank,magic)=>575+115*rank+.6*magic
 export const bombSlow=rank=>.15+.03*rank
 export const fluxSpeed=rank=>130+26*rank
 export const fluxRate=rank=>(25+5*rank)/100
-export const fluxCovers=(u,a)=>a.hp>0&&a.team===u.team&&Math.hypot(a.x-u.x,a.y-u.y)<=timeFluxRadius
+export const fluxCovers=(u,a,point=a)=>a.hp>0&&a.team===u.team&&Math.hypot(point.x-u.x,point.y-u.y)<=timeFluxRadius
 // Record the rank at cast time. Older recordings always returned 25%.
 export const fluxHealing=flux=>(flux.damage??0)*(flux.rate??fluxRate(0))
 export const bombDelay=3,lapseDelay=5

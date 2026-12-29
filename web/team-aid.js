@@ -199,10 +199,11 @@ function aidHits(g,h,capacity,heal){
   return {hits:other.length?other:undefined}
 }
 
-export function incomingFire(g,h,capacity,heal){
+export function incomingFire(g,h,capacity,heal,fluxCaster){
   const {hits,preferHeal}=capacity||heal?aidHits(g,h,capacity,heal):{hits:incomingHits(g,h)}
   if(!hits)return {damage:0,hpLoss:0,health:h.hp,remaining:h.hp+shieldTotal(h,g.time),last:g.time}
   const fire=simulateHits(g,h,hits,h.hp,h,{fluxAt:advanceTime(g.time,2)})
+  if(fluxCaster)fire.flux=fluxProjection(g,fluxCaster,h,g.time,hits)
   if(preferHeal)fire.preferHeal=true
   return fire
 }
@@ -331,7 +332,7 @@ export function rescueForecast(g,h,capacity){
   return {absorbed,lethal:lethal&&!backup,saves:!lethal&&!before.health&&!backup}
 }
 
-function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer,fluxAt,save}={}){
+function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer,fluxAt,save,fluxStart}={}){
   const t=g.time
   // A shield expiring between two shots can absorb the first but not the
   // second. Spend local copies in the same order as Match.hurt.
@@ -345,10 +346,10 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer,fluxAt,s
     return hp-payment.cost
   }
   hits.sort((a,b)=>a.at-b.at)
-  const until=hits.at(-1)?.at
+  const until=fluxStart!=null?fluxAt:hits.at(-1)?.at
   viewer??=events&&g.player&&hits.some(hit=>hit.u===g.player)?g.player.team:h.team
   const shield=[h.shield,h.hero.id===117?Infinity:h.shieldUntil]
-  const healing=until>t&&incomingHealing(g,h,viewer,until,shield)
+  const healing=until>t&&incomingHealing(g,h,viewer,until,shield,fluxStart)
   const hymn=h.hero.id===184&&{ready:h.hymnReady||0,next:Infinity,...pendingHymn(h,t)}
   const items=projectedItems(h,t,hits)
   const heal=(h.hero.id===105||events||items||hymn||healing)&&passiveHeals(h,t,blood&&convert,!!events,hymn,healing,items)
@@ -368,6 +369,7 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer,fluxAt,s
   let spin=h.spinBarrier||0,iceReady=h.iceReady,indomitable=protection.indomitable
   let hp=startHP,maximum=h.max,damage=0,hpLoss=0,veil=h.veil||0,veilReady=h.veilReady||0,last=t
   let burning=h.burning,burningUntil=h.burningUntil,shroud=h.shroud,guard=0,groups,furyUntil
+  let fluxLoss=0
   let holyMark=h.holyMark
   const blade=events&&h.hero.id===193
   const spirit=h.hero.id===105
@@ -580,7 +582,11 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer,fluxAt,s
       if(defender===h)defender=Object.create(h)
       captivate(defender,at,shot.reduction)
     }
-    hpLoss+=Math.max(0,beforeHP)-Math.max(0,hp)
+    const loss=Math.max(0,beforeHP)-Math.max(0,hp)
+    hpLoss+=loss
+    // A queued cast runs after this tick's impacts. Earlier hits still
+    // spend shields, change healing modifiers and can be lethal.
+    if(fluxStart!=null&&at>fluxStart&&at<fluxAt)fluxLoss+=loss
     if(events){
       recall=0
       const event={hit,damage:damage-before,hpLoss:beforeHP-Math.max(0,hp),hp:Math.max(0,hp)}
@@ -615,7 +621,14 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer,fluxAt,s
   const health=Math.max(0,hp)
   for(const [value,until] of layers)if(value&&until>last)hp+=value
   const result={damage,hpLoss,health,remaining:hp,last}
-  if(fluxAt)result.fluxRecoveryRate=recoveryRate(defender,fluxAt,health)
+  if(fluxStart!=null){
+    // Earlier queued heals can take the last missing HP on this tick.
+    // Passive regeneration on the same tick follows the Flux grant.
+    const atGrant=health&&heal(health,fluxAt,defender)
+    result.fluxLoss=fluxLoss
+    result.fluxRoom=defender.max-atGrant
+    result.fluxRecoveryRate=recoveryRate(defender,fluxAt,atGrant)
+  }else if(fluxAt)result.fluxRecoveryRate=recoveryRate(defender,fluxAt,health)
   return result
 }
 
@@ -632,14 +645,22 @@ function fluxReady(g,u){
     !(u.flux?.until>t||u.beam>t||controlLock(u,t,'skill')||motionBlocksSkill(u,1,t))
 }
 
-// Only committed, visible impacts can contribute to a displayed heal.
-// Apply the healing modifiers expected at the end of the two-second window.
+// The caller checks range at activation. Resolve lethal saves privately
+// so the immediate Heal and Rescue decisions keep their own urgency.
+export function fluxProjection(g,u,h,start,hits=incomingHits(g,h)){
+  if(!hits?.length||!u.ranks[1]||h.teleportGuards||g.practice?.guard.has(h))return
+  const events=[]
+  const {health,remaining,fluxLoss,fluxRoom,fluxRecoveryRate}=simulateHits(g,h,hits,h.hp,h,{
+    events,viewer:h.team,save:Object.create(h),fluxStart:start,fluxAt:advanceTime(start,2)
+  })
+  if(!health&&events.at(-1)?.hit.at<=start)return {fallen:true}
+  const amount=health?Math.min(fluxRoom,fluxLoss*fluxRate(u.ranks[1]-1)*fluxRecoveryRate):0
+  return {remaining,loss:fluxLoss/h.max,recovery:Math.round(amount)}
+}
+
 export function fluxEstimate(g,u,h,fire){
-  if(!fluxCovers(u,h)||!u.ranks[1]||h.teleportGuards||g.practice?.guard.has(h))return 0
-  const {hpLoss,health,fluxRecoveryRate}=fire??incomingFire(g,h)
-  if(!hpLoss||!health)return 0
-  const rate=fluxRecoveryRate??recoveryRate(h,advanceTime(g.time,2),health)
-  return Math.round(Math.min(h.max-health,hpLoss*fluxRate(u.ranks[1]-1)*rate))
+  if(!fluxCovers(u,h))return 0
+  return (fire?.flux??fluxProjection(g,u,h,g.time))?.recovery??0
 }
 
 // Speed can help someone escape melee pressure even before the next
@@ -667,15 +688,15 @@ export function teamAid(g,u){
     const shield=rescue&&d<=roamRange,restore=heal&&d<=commonSkills.heal.radius&&h.hp<h.max
     const cover=flux&&fluxCovers(u,h)&&!(h.flux?.until>g.time)
     if(!shield&&!restore&&!cover||dist(h,lanes[1][8*u.team])<8)continue
-    const fire=incomingFire(g,h,shield&&rescueShield(u),restore)
+    const fire=incomingFire(g,h,shield&&rescueShield(u),restore,cover&&u)
     const {damage,remaining,last}=fire
     const fraction=remaining/h.max
-    if(cover&&remaining>0){
-      const loss=fire.hpLoss/h.max
-      if(loss>=.04){
+    if(cover&&(fire.flux?.remaining??remaining)>0){
+      const {loss,recovery}=fire.flux??{}
+      if(recovery&&loss>=.04){
         affected++
-        if(!rewind||loss>rewind.loss)rewind={skill:'Time Flux',target:h,fraction,loss,
-          incoming:true,recovery:fluxEstimate(g,u,h,fire)}
+        if(!rewind||loss>rewind.loss)rewind={skill:'Time Flux',target:h,fraction:fire.flux.remaining/h.max,loss,
+          incoming:true,recovery}
       }else if(!h.recall&&remaining<=h.hp&&(!speed||fraction<speed.fraction)&&pursuer(g,h)){
         speed={skill:'Time Flux',target:h,fraction,incoming:false}
       }

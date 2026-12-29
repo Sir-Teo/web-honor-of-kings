@@ -2,6 +2,9 @@ import {linkEvents} from './starburst.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {hymnInterval,hymnRadius,tuneInterval,tuneRadius} from './song-timing.js'
 import {trackedStride,strideSamples} from './stride.js'
+import {projectilePoint} from './kaizer.js'
+import {halberdPosition} from './lu-bu.js'
+import {flightPositions} from './wukong.js'
 
 // Keep roster order on an exact tie, just like the live Tune pulse.
 // Candidates may be real heroes or private copies with projected HP.
@@ -9,6 +12,21 @@ export function lowestHealth(candidates){
   let best
   for(const a of candidates)if(a.hp>0&&(!best||a.hp/a.max<best.hp/best.max))best=a
   return best
+}
+
+// Committed movement resolves before songs and queued skills. An airborne
+// ally can still receive support at the moving center of the leap.
+export function supportPath(g,h,steps,viewer=h.team){
+  if(h.tempestDash)return steps.map(({at})=>projectilePoint(g,h,at))
+  if(h.halberd)return steps.map(({at})=>halberdPosition(h,at))
+  if(h.nimbus){
+    const point=flightPositions(g)
+    return steps.map(({at})=>point(h,at))
+  }
+  // Never require enemy vision to lead an ally's walk.
+  const sample=g.settings?.leadAim&&(viewer===h.team?g.healingTracks?.get(h):h.observed)
+  const track=sample&&trackedStride(g,{team:viewer},h,sample,sample.slide??sample)
+  if(track)return strideSamples(h,track,steps)
 }
 
 // Snapshot only casts that already exist. The queued opening pulse may
@@ -43,18 +61,14 @@ export function teamEvents(g,team,viewer=team,until=Infinity,trial){
   const paths=new Map()
   for(const h of g.heroes){
     if(h.team!==team||!h.hp||viewer!==team&&g.concealed(h,viewer))continue
-    // An enemy's route is measured from the viewer's side. A friendly
-    // runner remains observable even inside brush or outside enemy vision.
-    const sample=g.settings?.leadAim&&(viewer===team?g.healingTracks?.get(h):h.observed)
-    const track=sample&&trackedStride(g,{team:viewer},h,sample,sample.slide??sample)
-    paths.set(h,track?strideSamples(h,track,events):null)
+    paths.set(h,supportPath(g,h,events,viewer))
   }
   for(const [i,event] of events.entries()){
     const {u,radius,at}=event
     const origin=paths.get(u)?.[i]??u
     event.targets=[]
     for(const [a,points] of paths){
-      if(a!==u&&(a.recall>t&&a.recall<at||u.recall>t&&u.recall<at))continue
+      if(a!==u&&(!a.nimbus&&a.recall>t&&a.recall<at||u.recall>t&&u.recall<at))continue
       const p=points?.[i]??a
       if(Math.hypot(origin.x-p.x,origin.y-p.y)<=radius+1e-8)event.targets.push(a)
     }

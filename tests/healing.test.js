@@ -4,6 +4,10 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {healAim} from '../web/heal-aim.js'
 import {shape} from '../web/aim.js'
+import {requestSkill} from '../web/skill-buffer.js'
+import {teamEvents} from '../web/song-flow.js'
+import {advanceTime} from '../web/match-clock.js'
+import {rideNimbus} from '../web/wukong.js'
 import {snapshot,restoreReport} from '../web/history.js'
 
 test('Ally healing counts health actually restored to friendly heroes and survives history reloads',()=>{
@@ -59,4 +63,102 @@ test('Hymn and Tune keep full-health recipients, switch by HP fraction and clear
   assert.equal(aim(1),undefined)
   g.input.castError='No mana'
   assert.equal(aim(0),undefined)
+})
+
+function openingPulse(id,d,leadAim){
+  const pick=id=>heroes.find(h=>h.id===id)
+  const g=new Match(pick(184),{autoAttack:false,leadAim}),p=g.player
+  g.bot=g.defend=()=>{}
+  g.wave=Infinity
+  Object.assign(p,{x:50,y:50,ranks:[1,1,1]})
+  const ally=Object.assign(g.makeHero(pick(id),p.team,1),{
+    x:p.x+d,y:p.y,hp:500,max:4000,ranks:[1,1,1],nextShop:100
+  })
+  g.heroes.push(ally)
+  g.units.push(ally)
+  const step=n=>{while(n-->0)g.tick(1/30)}
+  return {g,p,ally,step}
+}
+
+test('queued songs select allies after the dash step on the opening pulse, even with Lead off',()=>{
+  for(const lead of [false,true])for(const slot of [0,2])for(const mode of ['in','out','interrupted']){
+    const enter=mode!=='out',inside=mode==='in'
+    const {g,p,ally,step}=openingPulse(193,(slot?5:4)+(enter?1:-1),lead)
+    assert.ok(g.cast(ally,1,{x:enter?-1:1,y:0}))
+    if(mode==='interrupted')ally.stun=.4
+    p.stun=5/30
+    ally.wounded=6/30
+    const before=[ally.x,ally.hp,ally.tempestDash,p.mana,g.queue.length]
+    const aim=()=>healAim(g,shape(p.hero,slot)).targets
+    const targets=aim()
+    assert.equal(targets.find(row=>row.target===ally)?.amount,inside?(slot?90:60):undefined)
+    assert.ok(!targets.some(row=>row.target===p&&'point' in row))
+    if(slot)assert.equal(targets[0].target,inside?ally:p)
+    assert.deepEqual([ally.x,ally.hp,ally.tempestDash,p.mana,g.queue.length],before)
+    assert.ok(requestSkill(g,slot))
+    assert.ok(g.input.bufferedSkill)
+    step(5)
+    if(slot&&!enter)assert.ok(ally.x-p.x<5)
+    const [first]=teamEvents(g,p.team,p.team,6/30)
+    assert.equal(first.targets.includes(ally),inside)
+    step(1)
+    if(inside)assert.deepEqual(targets.find(row=>row.target===ally).point,{x:ally.x,y:ally.y})
+    if(slot)assert.equal(p.recipient,targets[0].target)
+    assert.equal(Math.round(p.healing??0),inside?(slot?90:60):0)
+  }
+})
+
+test('steering through silence moves the opening song ring and Hymn speeds up its final step',()=>{
+  for(const slot of [0,2])for(const heading of [-1,1]){
+    const {g,p,ally,step}=openingPulse(169,(slot?5:4)+heading*.27,false)
+    p.silence=2/30
+    g.input.move.x=heading
+    const x=p.x,targets=healAim(g,shape(p.hero,slot)).targets
+    const expects=heading>0?!slot:!!slot
+    assert.equal(targets.some(row=>row.target===ally),expects)
+    assert.equal(p.x,x)
+    assert.ok(!p.songEnd)
+    assert.ok(requestSkill(g,slot))
+    step(2)
+    const self=targets.find(row=>row.target===p)
+    if(self)assert.deepEqual(self.point,{x:p.x,y:p.y})
+    step(1)
+    assert.equal(!!(slot?p.recipient===ally:ally.hymnPulse),expects)
+  }
+})
+
+test('a queued Tune can protect a teammate mid-leap at the airborne position',()=>{
+  for(const enter of [false,true]){
+    const {g,p,ally,step}=openingPulse(123,enter?7:3,false)
+    assert.ok(g.cast(ally,2,{x:enter?-1:1,y:0,distance:4}))
+    step(16)
+    p.stun=advanceTime(g.time,5/30)
+    const target=healAim(g,shape(p.hero,2)).targets[0].target
+    assert.equal(target,enter?ally:p)
+    assert.ok(requestSkill(g,2))
+    step(6)
+    assert.ok(ally.untargetableUntil>g.time)
+    assert.equal(p.recipient,target)
+    assert.ok(target.wardEnd>g.time)
+  }
+})
+
+test('Hymn reaches a Nimbus rider before the pulse tick’s flight step',()=>{
+  for(const ticks of [3,4]){
+    const {g,p,ally,step}=openingPulse(167,8,false)
+    Object.assign(ally,{recall:5,spawn:{x:0,y:50}})
+    assert.ok(rideNimbus(ally,-.65))
+    const before=structuredClone(ally.nimbus)
+    p.stun=ticks/30
+    const row=healAim(g,shape(p.hero,0)).targets.find(r=>r.target===ally)
+    assert.equal(!!row,ticks===4)
+    assert.deepEqual(ally.nimbus,before)
+    assert.ok(requestSkill(g,0))
+    step(ticks)
+    if(row)assert.deepEqual(row.point,{x:ally.x,y:ally.y})
+    const [first]=teamEvents(g,p.team,p.team,(ticks+1)/30)
+    assert.equal(first.targets.includes(ally),!!row)
+    step(1)
+    assert.equal(!!ally.hymnPulse,!!row)
+  }
 })

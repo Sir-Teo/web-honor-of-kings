@@ -1,7 +1,9 @@
-import {lowestHealth} from './song-flow.js'
+import {lowestHealth,supportPath} from './song-flow.js'
 import {planRecovery,hymnHeal,healingForecast} from './recovery.js'
 import {targetable} from './targeting.js'
-import {advanceTime,healingOrder} from './match-clock.js'
+import {advanceTime,healingOrder,tickRate} from './match-clock.js'
+import {previewWait} from './skill-buffer.js'
+import {steering,steerBefore} from './ground-steering.js'
 import {inField} from './nav.js'
 import {minionMagicDamage} from './strikes.js'
 import {bossMultiplier} from './river-rewards.js'
@@ -27,15 +29,41 @@ export function tuneTarget(g,u,radius=tuneRadius){
   return lowestHealth(g.heroes.filter(a=>inRange(u,a,radius)))
 }
 
-// Preview one pulse at current health. Tune can switch recipients and
-// both songs can lose targets between pulses, even during the same cast.
-export function songPreview(g,u,slot){
-  if(!u.ranks[slot])return []
-  const rank=u.ranks[slot]-1,magic=u.magic||0
-  const targets=slot===2?[tuneTarget(g,u)]:g.heroes.filter(a=>inRange(u,a,hymnRadius))
-  const amount=slot===2?tuneHeal(rank,magic):songHeal(rank,magic)
-  return targets.filter(Boolean).map(target=>({target,amount:restorePreview(target,amount,g.time)}))
+function songOrigin(g,u,slot,n,at){
+  if(n===1||!steering(g,u))return u
+  if(slot===2)return steerBefore(g,u,at)
+  // Hymn's speed boost starts on release, before the final walk.
+  const cast=advanceTime(g.time,(n-1)/tickRate)
+  const boosted=Object.assign(Object.create(u),{songEnd:cast+hymnDuration})
+  return steerBefore(g,boosted,at,g.time,steerBefore(g,u,cast),n-1)
 }
+
+// Both opening pulses run in the queue pass after casting. Even a
+// zero-delay job waits one more tick after a buffered release.
+export function songAim(g,u,slot){
+  if(!u.ranks[slot])return {origin:u,targets:[]}
+  const rank=u.ranks[slot]-1,magic=u.magic||0
+  const wait=u===g.player?previewWait(g,slot):0
+  const n=1+Math.round(wait*tickRate),at=advanceTime(g.time,n/tickRate)
+  const steps=[{n,at}],radius=slot===2?tuneRadius:hymnRadius
+  const origin=songOrigin(g,u,slot,n,at)
+  const eligible=new Map()
+  for(const h of g.heroes){
+    if(!h.hp||h.team!==u.team||h!==u&&!h.nimbus&&h.recall>g.time&&h.recall<at)continue
+    const point=h===u?origin:supportPath(g,h,steps)?.[0]??h
+    if(dist(origin,point)<=radius+1e-8)eligible.set(h,point)
+  }
+  const recipients=slot===2?[lowestHealth(eligible.keys())]:[...eligible.keys()]
+  const amount=slot===2?tuneHeal(rank,magic):songHeal(rank,magic)
+  const targets=recipients.filter(Boolean).map(target=>{
+    const row={target,amount:restorePreview(target,amount,at)},point=eligible.get(target)
+    if(point.x!==target.x||point.y!==target.y)row.point={x:point.x,y:point.y}
+    return row
+  })
+  return {origin,targets}
+}
+
+export const songPreview=(g,u,slot)=>songAim(g,u,slot).targets
 
 // Only show remaining opportunities to receive healing. The ward and
 // speed effects last half a second longer than the final pulse.

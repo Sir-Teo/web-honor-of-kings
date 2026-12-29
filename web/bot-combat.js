@@ -359,7 +359,7 @@ export function observeMovement(g,dt){
   // Friendly tracks must never depend on an opponent's vision. Start
   // sampling during the windup so even the first launched wave can
   // account for a teammate stepping into or out of the lane.
-  const healing=g.settings?.leadAim&&g.heroes.some(u=>u.hero.id===184||u.link||u.roam?.skill?.name==='Starburst')
+  const healing=g.settings?.leadAim&&g.heroes.some(u=>u.hero.id===118||u.hero.id===184||u.link||u.roam?.skill?.name==='Starburst')
   const cover=g.heroes.some(u=>u.volley)||g.feathers?.some(p=>!p.seen)
   const friendly=healing||cover?g.healingTracks??g.coverTracks??new WeakMap():null
   g.healingTracks=healing?friendly:null
