@@ -2,7 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {defenseReply,defenseStatus,heroReply,objectiveReply,sendSignal,trackCall} from '../web/signals.js'
+import {structureReport} from '../web/match-ui.js'
+import {defenseTeam,defenseReply,defenseStatus,heroReply,objectiveReply,sendSignal,trackCall} from '../web/signals.js'
 
 function setup(){
   const g=new Match(heroes[0]),[p,a,b,c,d]=g.heroes
@@ -20,7 +21,7 @@ test('the defense reply and held portrait use the same arrival zone and differen
   const {g,a,b,c,tower}=setup()
   assert.ok(sendSignal(g,'objective',tower))
   const call=g.call
-  assert.deepEqual(defenseReply(g),{text:a.hero.name+' ~1s · '+b.hero.name+' ~2s',image:'assets/signal-gather.png'})
+  assert.deepEqual(defenseReply(g),{text:a.hero.name+' ~1s · '+b.hero.name+' ~2s',parts:[a.hero.name+' ~1s',b.hero.name+' ~2s'],image:'assets/signal-gather.png'})
   assert.equal(heroReply(g),undefined)
   assert.equal(objectiveReply(g),undefined)
   assert.equal(defenseStatus(g,call,c),undefined)
@@ -90,4 +91,51 @@ test('a lost tower, new structure life or new hero life cannot keep a stale defe
       assert.equal(g.call.until,g.time)
     }
   }
+})
+
+test('Objectives keeps the marked defense and current pair after the short reply fades',()=>{
+  const {g,p,a,b,c,tower}=setup()
+  assert.ok(sendSignal(g,'objective',tower))
+  const html=()=>structureReport(g)
+  const pair=()=>defenseTeam(g).map(({name})=>name)
+  assert.deepEqual(pair(),[a.hero.name,b.hero.name])
+  assert.match(html(),/Mid<\/th><td class="markedDefense">/)
+  assert.equal(html().match(/markedDefense/g).length,1)
+  assert.match(html(),/Defend Mid Lane outer tower · 7s left/)
+  g.time++
+  assert.ok(sendSignal(g,'missing',p))
+  assert.equal(defenseReply(g),undefined)
+  assert.match(html(),/Defend Mid Lane outer tower · 6s left/)
+  g.time+=2
+  Object.assign(a,{x:tower.x,y:tower.y})
+  trackCall(g)
+  assert.ok(html().includes(a.hero.name+' <b>nearby</b>'))
+  assert.match(html(),/4s left/)
+  b.retreat=true
+  trackCall(g)
+  assert.deepEqual(pair(),[a.hero.name,c.hero.name])
+  assert.ok(!html().includes(b.hero.name+' <b>'))
+  assert.equal(g.teamMessages.length,2)
+  g.time=g.call.until
+  assert.doesNotMatch(html(),/markedDefense|defenseTeam/)
+})
+
+test('the crystal assignment can be empty and never highlights an enemy or survives a replacement',()=>{
+  const {g,a,b,c,d}=setup()
+  for(const u of [a,b,c,d])u.recall=g.time+6
+  assert.ok(sendSignal(g,'objective',g.bases[g.player.team]))
+  const html=()=>structureReport(g)
+  assert.match(html(),/Crystal<\/th><td class="markedDefense">/)
+  assert.equal(html().match(/markedDefense/g).length,1)
+  assert.match(html(),/Defend crystal · 7s left/)
+  assert.match(html(),/No allies available/)
+  for(const key of ['practice','replay','botPlayer']){
+    g[key]=true
+    assert.doesNotMatch(html(),/markedDefense|defenseTeam/)
+    g[key]=false
+  }
+  g.time++
+  const enemy=g.defenses.find(x=>x.team&&x.tier===3)
+  assert.ok(sendSignal(g,'objective',enemy))
+  assert.doesNotMatch(html(),/markedDefense|defenseTeam/)
 })

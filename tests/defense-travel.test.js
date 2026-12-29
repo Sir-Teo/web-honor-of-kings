@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {advanceTime,tickRate} from '../web/match-clock.js'
-import {botTeleport,botPortal,portalTick,cancelTeleport} from '../web/portal.js'
+import {botTeleport,botPortal,portalTick,cancelTeleport,beginPortal} from '../web/portal.js'
 import {activeCall,defenseStatus,sendSignal,trackCall} from '../web/signals.js'
 
 const dt=1/tickRate
@@ -147,5 +147,114 @@ test('reserving a tower does not suppress autonomous defense elsewhere or after 
     }else g.time=c.until
     assert.ok(botTeleport(g,b))
     assert.ok(b.teleport.v===target)
+  }
+})
+
+function siege(){
+  const trial=scene(300),{g,d,portal,pressure}=trial
+  for(const v of g.defenses)if(!v.team&&v.lane===d.lane&&v.tier>1)v.hp=0
+  d.hp=200
+  portal()
+  pressure()
+  const m=g.add(1,'minion',{x:d.x+6,y:d.y},600,400,6)
+  Object.assign(m,{skin:'archer1',lane:d.lane,speed:3.5})
+  return {...trial,m,draw:()=>g.attack(m,d)}
+}
+
+test('a visible lethal draw sends a bot by guarded Teleport even with shot prompts off',()=>{
+  for(const ping of [false,true]){
+    const {g,a,d,step,call,draw}=siege()
+    a.common='teleport'
+    g.settings.shotWarnings=false
+    draw()
+    const c=ping&&call()
+    if(c)assert.equal(defenseStatus(g,c,a),'Teleport ~2s')
+    step()
+    assert.ok(!g.portal.channel&&a.teleport?.v===d)
+    assert.equal(d.teleportGuards,1)
+    step(60)
+    assert.equal(d.hp,200)
+    assert.equal(a.teleportedAt,g.time)
+    assert.equal(g.portal.ready,0)
+  }
+})
+
+test('a new lethal shot during a bot channel releases the portal for a single defending spell',()=>{
+  for(const reserve of [false,true]){
+    const {g,a,b,d,step,call,draw}=siege()
+    const guard=reserve?b:a
+    guard.common='teleport'
+    const c=call()
+    step(2)
+    assert.ok(g.portal.channel?.u===a)
+    draw()
+    step(2)
+    assert.ok(!g.portal.channel&&guard.teleport?.v===d)
+    assert.equal(defenseStatus(g,c,guard),'Teleport ~2s')
+    assert.equal(d.teleportGuards,1)
+    step(60)
+    assert.equal(guard.teleportedAt,g.time)
+    assert.equal(d.hp,200)
+    assert.equal(g.portal.ready,0)
+  }
+})
+
+test('the portal skips a lethal target but keeps hidden draws, canceled attacks and manual travel private',()=>{
+  for(const mode of ['fallback','fog','stun','manual']){
+    const {g,a,d,m,tower,draw}=siege()
+    const other=tower(1)
+    Object.assign(g.heroes[6],{x:other.x+1,y:other.y,revealed:g.time+10})
+    draw()
+    if(mode==='manual'){
+      Object.assign(g.player,g.sprite.spawn)
+      g.portal.owner=g.player
+      assert.ok(beginPortal(g,g.player,d))
+      portalTick(g)
+      assert.ok(g.portal.channel?.u===g.player)
+      continue
+    }
+    if(mode==='fog')g.concealed=e=>e===m
+    if(mode==='stun')m.stun=g.time+1
+    assert.ok(botPortal(g,a))
+    assert.ok(g.portal.channel?.v===(mode==='fallback'?other:d),mode)
+  }
+})
+
+test('a lethal bolt on the portal arrival tick wins, but one tick later leaves time to arrive',()=>{
+  for(const ticks of [91,92]){
+    const {g,a,enemy,d,step,call}=siege()
+    g.shots.push({u:enemy,v:d,life:d.life,x:d.x+1,y:d.y,speed:30,handX:1,handY:0,
+      damage:1000,flyAt:advanceTime(g.time,(ticks-1)*dt)})
+    const c=call()
+    assert.equal(c.responders.has(a),ticks===92)
+    step(91)
+    assert.equal(a.teleportedAt,ticks===92?g.time:undefined)
+    assert.equal(d.hp,ticks===92?200:0)
+  }
+})
+
+test('an autonomous defender leaves a closing portal free if an attack lock would delay its start',()=>{
+  const {g,a,pressure,portal}=scene(300)
+  portal()
+  pressure()
+  g.sprite.deadUntil=304
+  a.busy=301
+  assert.equal(botPortal(g,a),false)
+  assert.equal(g.portal.channel,null)
+  a.busy=advanceTime(301,-dt)
+  assert.ok(botPortal(g,a))
+  assert.equal(g.portal.channel,null)
+})
+
+test('a volunteer cannot cast a defensive Teleport after the deciding missile has landed',()=>{
+  for(const ticks of [1,2]){
+    const {g,a,enemy,d,step,call}=siege()
+    a.common='teleport'
+    g.shots.push({u:enemy,v:d,life:d.life,x:d.x+ticks,y:d.y,speed:30,handX:0,handY:0,damage:1000})
+    const c=call()
+    assert.equal(c.teleportHelper===a,ticks===2)
+    step(2)
+    assert.equal(d.hp,ticks===1?0:200)
+    assert.equal(!!a.teleport,ticks===2)
   }
 })

@@ -1492,6 +1492,43 @@ test('a primary drawn by a boar pack is only hit by the bolt and takes both dama
   }
 })
 
+test('Smite follows a released Legacy bolt as its target dashes into or out of jump range',()=>{
+  for(const enhanced of [false,true])for(const toward of [false,true]){
+    const {g,u,v,step,cue}=scene()
+    Object.assign(v,{hp:1630,aggro:null,moving:false})
+    const hero=id=>heroes.find(h=>h.id===id)
+    const e=Object.assign(g.makeHero(hero(193),1,1),{
+      x:v.x,y:v.y+(toward?5.3:4.7),ranks:[1,1,1],revealed:300,nextShop:300
+    })
+    g.heroes.push(e)
+    g.units.push(e)
+    const a=Object.assign(g.heroes[1],g.makeHero(hero(537),u.team,1),{
+      x:e.x-6,y:e.y,legacyUntil:300,thunderHit:enhanced?300:0
+    })
+    g.attack(a,e)
+    for(let i=0;i<20&&a.thunderWindup;i++)step()
+    const bolt=g.shots.find(s=>s.thunder)
+    assert.ok(bolt&&g.cast(e,1,{x:0,y:toward?-1:1}))
+    const snapshot=()=>[e.x,e.y,e.hp,bolt.x,bolt.y,g.seed,g.queue.length]
+    const before=snapshot(),hint=cue()
+    assert.equal(hint.text,toward?'Echo → Smite · 0.23s':'30 HP to Smite')
+    assert.equal(campFinishes(g,u,v),false)
+    const visible=g.concealed.bind(g)
+    g.concealed=(m,t)=>m===e||visible(m,t)
+    assert.equal(cue().text,'30 HP to Smite')
+    g.concealed=visible
+    assert.deepEqual(snapshot(),before)
+    step(6)
+    assert.equal(v.hp,1630)
+    step()
+    assert.equal(v.hp,toward?hint.remaining:1630)
+    if(toward)assert.equal(cue().text,'Smite now')
+    step(3)
+    assert.ok(bolt.done)
+    assert.equal(v.hp,toward?hint.remaining:1630)
+  }
+})
+
 test('the wave can pull a monster before an immediate Legacy arc opens Smite',()=>{
   const {g,v,cue,step,launch}=wish({legacy:true,offset:1,hp:1690})
   launch()

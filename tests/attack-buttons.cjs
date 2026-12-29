@@ -122,6 +122,27 @@ async function run(){
         modes.push('tower')
         await p.waitForFunction(n=>presses.length===n&&!game.input.attack&&!game.input.aiming,modes.length)
         assert.deepEqual(await p.evaluate(()=>presses),modes)
+        // The second point is also within Tower's active radius.
+        // While skill two owns the wheel, the ultimate cannot take it.
+        if(cdp){
+          await p.evaluate(()=>game.player.ranks[1]=1)
+          const box=await p.locator('.spell.s1').boundingBox()
+          const start={id:1,x:box.x+box.width/2,y:box.y+box.height/2}
+          const aim={...start,x:start.x-30},edge={id:2,x:points[1].x,y:points[1].y}
+          await finger('touchStart',start)
+          await finger('touchMove',aim)
+          await p.waitForSelector('#skillWheel:visible')
+          await finger('touchStart',aim,edge)
+          assert.deepEqual(await p.evaluate(()=>chosen),['#attackTower','.spell.s2','#attackTower'])
+          await p.waitForFunction(()=>game.input.aiming&&game.input.attackMode==='tower')
+          if(process.env.CAPTURE)await p.screenshot({path:'.work/tower-pad-'+width+'.png'})
+          await finger('touchEnd',edge)
+          await p.waitForFunction(()=>!game.input.attack&&game.input.aiming)
+          await finger('touchCancel')
+          await p.waitForFunction(()=>!game.input.aiming)
+          modes.push('tower')
+          assert.deepEqual(await p.evaluate(()=>presses),modes)
+        }
       }
       if(cdp){
         await p.evaluate(()=>game.settings.preciseAttack='precise')

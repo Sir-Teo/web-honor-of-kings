@@ -58,13 +58,17 @@ Call up to four seconds before the wave reaches firing range. **Waiting for mini
 
 The bot predicts each landing and favors healthy troops near the back of the wave. It needs a safe place to cast, at least half health and a teammate near the objective. The bot cancels if the wave loses cover, visible defenders outnumber the escort, home high ground or the crystal needs help, or you replace the order. Repeating the same marker with a free response slot keeps the current channel. These are browser bot tactics.
 
-Tap **Defend** on a tower or crystal warning, press **Shift + I** or mark the structure on the expanded map. The reply names up to two teammates for three seconds. **~2s** means about two seconds until that teammate reaches cover. **Nearby** also includes ranged allies who can already hit the threat. Hold a teammate’s portrait to check the post and progress after the reply fades.
+Tap **Defend** on a tower or crystal warning, press **Shift + I** or mark the structure on the expanded map. The reply names up to two teammates for three seconds. **~2s** means about two seconds until that teammate reaches cover. **Nearby** also includes ranged allies who can already hit the threat. Hold a teammate’s portrait to check progress after the reply fades. On touch, **Farm Portal ~3s** means the shared portal. **Farm TP ~2s** means the Teleport spell is protecting the destination once the cast starts.
+
+Open **Scoreboard → Objectives → Defenses** to see the marked post, who’s helping and how long the order has left. The highlight stays on the allied side. The list updates when a responder takes over, even if another message is on screen. It clears when the order expires, you replace it or the structure falls.
 
 Bots responding to Attack or Assemble wait for cover before entering enemy tower range. Retreat and Caution send them around the firing zone on the way home.
 
 Bots compare routes around obstacles, movement delays and speed boosts. They need to reach the post during the seven-second call. If a helper has to fall back or loses a channel, another available teammate from the original call can take over. The updated reply leaves your signal cooldown and chat history alone. If nobody can arrive, the reply says **No allies available**.
 
 When fewer than two allies can get there on foot, one distant bot can join. The reply shows **Portal** or **Teleport** and the estimated time to land. A bot using the **Portal** needs to reach the circle and finish its three-second channel before the portal closes. It can reinforce a tower in another lane. Other bots save their travel spells for other posts while help is on the way.
+
+Bots check visible attacks before using the portal. If the tower would fall before arrival or on the final tick, a bot can guard it with Teleport instead. A new shot during travel can also make a bot release the portal so it or a teammate can cast the spell. This check uses team vision even when you turn off **Incoming shot warnings**. You keep control of your own channel.
 
 To use **Teleport** the bot needs at least half health, a safe place to channel and a threatened tower or exposed crystal. A visible enemy hero can trigger a response. An unescorted wave can also draw help at high ground, the exposed crystal or a damaged tower below 40% HP that is taking fire. The bot checks for a visible arrow that would stun it before or on the arrival tick. It can sidestep first and try again once the path is clear. An arrow hidden from the team or intercepted by another ally does not delay the cast. The bot protects the destination during the two-second channel. A canceled remote responder drops the assignment instead of walking across the map.
 

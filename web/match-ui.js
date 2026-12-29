@@ -23,7 +23,7 @@ import {showProgress} from './progress-report.js'
 import {bindScoreSignals,signalBoard,estimate,ultimateEstimate,itemEstimate,spellStatus,ultimate} from './score-signals.js'
 import {lanePressure,alliedAdvances,defenseName,troopBadge} from './lane-pressure.js'
 import {laneNames,vanguardPlan} from './shadow.js'
-import {sendSignal,visibleTroop,signalCooling,objectiveOrder,currentObjective,waveTeam} from './signals.js'
+import {sendSignal,visibleTroop,signalCooling,objectiveOrder,currentObjective,waveTeam,defenseTeam} from './signals.js'
 import {inSight} from './vision.js'
 import {heroReport} from './hero-report.js'
 import {laneBadge} from './lanes.js'
@@ -181,9 +181,19 @@ function bindHighlights(content,g,awards,history){
     if(active)revealHighlights(content,history)
   }
 }
+function assignmentRow(g,team,label,columns,style){
+  const helpers=team.map(({name,status})=>`<span>${name} <b>${status}</b></span>`).join('')
+  return `<tfoot><tr><td colspan="${columns}"><div class="${style}">
+    <strong>${label} · ${secondsLeft(g.call.until,g.time)}s left</strong>
+    ${helpers||'<span>No allies available</span>'}</div></td></tr></tfoot>`
+}
+
 export function structureReport(g){
   if(g.winner!==null)return ''
   const percent=d=>d.hp?Math.ceil(d.hp/d.max*100)+'%':'—'
+  const team=defenseTeam(g)
+  const post=team&&g.call.objective
+  const marked=(side,lane)=>post?.team===side&&post.lane===lane?' class="markedDefense"':''
   const sides=[g.player.team,1-g.player.team]
   const lanes=['Clash','Mid','Farm']
   const wait=signalCooling(g)
@@ -231,8 +241,9 @@ export function structureReport(g){
     ${advances.size?'<small>Contested waves may stop to fight before entering range.</small>':''}
     <small>Heroes under enemy towers deal ${protectionPercent(solo)} less damage${extra?', plus '+protectionPercent(extra)+' per extra hero':''}.</small></caption>
     <thead><tr><th>Lane</th><th>Allies</th><th>Enemies</th></tr></thead>
-    <tbody>${lanes.map((name,i)=>`<tr><th>${name}</th>${sides.map(team=>`<td>${lane(team,i)}</td>`).join('')}</tr>`).join('')}
-    <tr><th>Crystal</th>${sides.map(team=>`<td>${crystal(g.bases[team])}</td>`).join('')}</tr></tbody></table>`
+    <tbody>${lanes.map((name,i)=>`<tr><th>${name}</th>${sides.map(team=>`<td${marked(team,i)}>${lane(team,i)}</td>`).join('')}</tr>`).join('')}
+    <tr><th>Crystal</th>${sides.map(team=>`<td${marked(team)}>${crystal(g.bases[team])}</td>`).join('')}</tr></tbody>
+    ${team?assignmentRow(g,team,g.call.label,3,'defenseTeam'):''}</table>`
 }
 
 export function clearReport(g){
@@ -247,12 +258,7 @@ export function clearReport(g){
     // A different deployment can become the leading wave in the same
     // lane. Only mark a row that still contains a called soldier.
     const marked=team&&squad.some(m=>g.call.squad.includes(m))
-    if(marked){
-      const helpers=team.map(({name,status})=>`<span>${name} <b>${status}</b></span>`).join('')
-      assignment=`<tfoot><tr><td colspan="4"><div class="waveTeam">
-        <strong>${laneNames[lane]} call · ${secondsLeft(g.call.until,g.time)}s left</strong>
-        ${helpers||'<span>No allies available</span>'}</div></td></tr></tfoot>`
-    }
+    if(marked)assignment=assignmentRow(g,team,laneNames[lane]+' call',4,'waveTeam')
     return `<tr${marked?' class="markedWave"':''}><th scope="row">${laneNames[lane]}</th>
       <td><img src="assets/map-${icon}.png" alt=""> ${squad.length} seen<small>${name}</small></td>
       <td>${defenseName(d)}<small class="${seconds<=6?'urgent':''}">${eta}</small></td>

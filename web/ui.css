@@ -4636,17 +4636,18 @@ dialog:has(.actionPicker){padding:0;width:min(480px,94vw)}
 .clear-report tr>:nth-child(2){color:#ffa8a0}
 .clear-report tr>:nth-child(3){color:#96e8ff}
 .clear-report .urgent{color:#ffcf76;font-weight:bold}
+.structure-report .markedDefense{background:#18716d40;box-shadow:inset 3px 0 #64e7c7}
 .clear-report .markedWave{background:#18716d40}
 .clear-report .markedWave th{color:#97ffde;box-shadow:inset 3px 0 #64e7c7}
-.clear-report .waveTeam{
+:is(.waveTeam,.defenseTeam){
   display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.35em 1.25em;
   padding:.4em;font-size:.93em;font-variant-numeric:tabular-nums;color:#e2f3ff
 }
-.clear-report .waveTeam strong{color:#97ffde}
-.clear-report .waveTeam b{color:#9cdfff}
+:is(.waveTeam,.defenseTeam) strong{color:#97ffde}
+:is(.waveTeam,.defenseTeam) b{color:#9cdfff}
 @media(max-width:540px){
-  .clear-report .waveTeam{column-gap:1em}
-  .clear-report .waveTeam strong{width:100%}
+  :is(.waveTeam,.defenseTeam){column-gap:1em}
+  :is(.waveTeam,.defenseTeam) strong{width:100%}
 }
 .clear-report th:last-child{width:29%}
 @media(max-width:480px){

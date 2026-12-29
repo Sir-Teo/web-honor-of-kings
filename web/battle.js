@@ -775,7 +775,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const surface=document.elementFromPoint(e.clientX,e.clientY)
     let nearby
     if(surface===overlay){
-      nearby=regionAt(e.clientX,e.clientY)
+      // A second thumb can still attack while the first aims. A skill
+      // that cannot take the wheel must not claim shared touch padding.
+      nearby=(aimOwner==null?regionAt:attackRegionAt)(e.clientX,e.clientY)
       // A visible hero bar takes priority over invisible button padding.
       // Route it through the field so the joystick and pan still work.
       const tap=(nearby||button)&&fieldTap(e)
@@ -784,7 +786,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         combatPress(e,overlay,tap)
         return
       }
-      if(!nearby||aimOwner!=null&&nearby.classList.contains('spell'))return
+      if(!nearby)return
     }else{
       if(surface===e.target||e.target!==overlay&&!combatButtons.has(button))return
       nearby=surface?.closest('button')
@@ -1782,6 +1784,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   const updateAttackHints=bindAttackHints(g,attackButtons,reducedMotion,describeControl)
   const updateAttackTiming=bindAttackTiming(attackButtons,describeControl)
   const regionAt=combatRegions(attackButtons,skills)
+  const attackRegionAt=combatRegions(attackButtons,[])
   const updateCombo=training&&comboHud($('#comboHud'),g,{A:basic,1:skills[0],2:skills[1],3:skills[2],4:shadow},()=>{
     training.click()
     dialog.querySelector('#comboToggle').click()

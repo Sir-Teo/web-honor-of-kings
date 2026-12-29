@@ -13,7 +13,7 @@ import {sunSlow} from './hou-yi.js'
 import {screenArrow} from './volley-impact.js'
 import {beamForecast,channeling} from './beam-forecast.js'
 import {releasedJudgment,judgmentZones,forecastJudgment} from './judgment-forecast.js'
-import {activeEcho,echoFields,pendingThunder,thunderZones,thunderFlight} from './thunder-flight.js'
+import {activeEcho,echoFields,pendingThunder,legacyFlight,thunderZones,thunderFlight} from './thunder-flight.js'
 import {inSight} from './vision.js'
 import {sweepFeather,featherBack,releasedArrow,arrowRadius,advanceArrow} from './garuda.js'
 import {advanceStrafeRound,barrageShape,rocketBonus} from './luban.js'
@@ -102,7 +102,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   for(const p of rounds)zones.push({center:p.start,radius:Math.hypot(barrageShape.reach,barrageShape.width)})
   const due=e=>e.kind==='minion'&&attached(e,team)&&e.dagger.until<=g.time+seconds+1e-8
   const travel=e=>e.kind==='minion'?seconds*(e.flight?flightSpeed:vanguardSpeed):0
-  const lightning=thunderZones(g,team,zones,travel)
+  const lightning=thunderZones(g,team,zones,travel,seconds)
   const pulseAim=aim?.slot!=null
   const blessing=aim?.kind==='blessing'?aim:null
   if(blessing)zones.push(blessing)
@@ -127,7 +127,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   const orbs=judgmentZones(g,team,include)
   const notes=noteZones(g,team,seconds,include)
   const plan=timeZones(g,team,seconds,travel,include)
-  const sweep=tremor?.vault||echo||dian||halberd||stars?.waves||daggers.length||bolts.length||fans.length||
+  const sweep=tremor?.vault||echo||legacyFlight(lightning)||dian||halberd||stars?.waves||daggers.length||bolts.length||fans.length||
     notes.length||flames.length||feathers.some(p=>!p.seen)
   const motionNeeded=sweep||plan
   const visible=g.units.filter(e=>{

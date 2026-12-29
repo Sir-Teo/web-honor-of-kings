@@ -72,7 +72,11 @@ export function allyAssignment(g,u,attack){
   }else{
     const d=call.objective
     const post=d.kind==='base'?'Crystal':laneNames[d.lane]+' '+['','high','inner','outer'][d.tier]
-    peek=status==='nearby'?'At '+post:post+' '+(walking?status:status==='delayed'?'late':'TP')
+    // On touch the compact card replaces the full portrait tooltip.
+    // Keep the route and ETA distinct while the channel is active.
+    if(status==='nearby')peek='At '+post
+    else if(walking||status==='delayed')peek=post+' '+(walking?status:'late')
+    else peek=(d.kind==='base'?'Crystal':laneNames[d.lane])+' '+status.replace('Teleport ','TP ')
   }
   return {call,status:walking?'Walking '+status:status,peek}
 }

@@ -22,7 +22,7 @@ import {oakPath,oakScale} from './yu-timing.js'
 import {timeZones,timeFlight,projectileMotion,projectileMover,flameBlocker} from './lane-time.js'
 import {minionSpellDamage} from './strikes.js'
 import {campQiao,qiaoFlight} from './qiao-forecast.js'
-import {activeEcho,echoFields,thunderFlight,thunderZones} from './thunder-flight.js'
+import {activeEcho,echoFields,legacyFlight,thunderFlight,thunderZones} from './thunder-flight.js'
 import {marchPreview} from './march-preview.js'
 import {vanguardSpeed} from './waves.js'
 import {flightSpeed} from './shadow.js'
@@ -67,7 +67,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   const pack=v.wild?.pack??[v]
   const zones=[],seconds=horizon-g.time
   const travel=e=>e.kind==='minion'?seconds*(e.flight?flightSpeed:vanguardSpeed):e.buff?seconds*(e.speed||0):0
-  let plan=lightning?thunderZones(g,u.team,zones,travel,pack):null
+  let plan=lightning?thunderZones(g,u.team,zones,travel,seconds,pack):null
   const near=e=>zones.some(z=>dist(e,z.center)<=z.radius+travel(e)+1e-8)
   if(plan&&!pack.some(near))plan=null
   const drift=seconds*cinderPath.drift
@@ -134,11 +134,12 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   // Preserve spawn order across relays and interceptors. Fireballs
   // stop at a hero, Cinders on the first body. A soldier can reduce
   // fan damage on both passes.
-  const sweep=tempest||tremor?.vault||echo||dian||halberd||stars?.waves||bolts.length||qiaoPlan?.fans.length||
+  const legacy=legacyFlight(plan)
+  const sweep=tempest||tremor?.vault||echo||legacy||dian||halberd||stars?.waves||bolts.length||qiaoPlan?.fans.length||
     notes.length||flames.length||arrows.length
   const motionNeeded=sweep||timePlan||blades.length
   const includeMinions=tempest||tremor?.vault||echo||dian||stars?.waves||bolts.length||blades.length||arrows.length||orbs.length||notes.length||timePlan?.shots.length||timePlan?.carriers.length||qiaoPlan?.fans.length||
-    flames.some(p=>p.slot)||plan&&(plan.arcs.length||plan.bolts.some(({s})=>s.legacy))
+    flames.some(p=>p.slot)||legacy
   if(halberd||flames.length||includeMinions){
     const visible=g.units.filter(e=>bodies.has(e)||(includeMinions||e.hero)&&!pack.includes(e)&&e.team!==u.team&&e.hp&&
       !e.retired&&!e.returning&&e.kind!=='base'&&e.kind!=='tower'&&

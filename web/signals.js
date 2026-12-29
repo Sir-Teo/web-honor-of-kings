@@ -391,36 +391,41 @@ export function waveStatus(g,c,u){
 
 // The scoreboard keeps showing who is responding after the short reply
 // fades. Both views check life and vision between simulation steps.
-export function waveTeam(g){
+function assignedTeam(g,read){
   const c=g.call
-  if(!c?.waveArrivals||g.winner!=null||g.practice||g.botPlayer||g.replay||!liveCall(g))return
+  if(g.winner!=null||g.practice||g.botPlayer||g.replay||!liveCall(g))return
   const members=[]
   for(const u of c.responders.keys()){
-    const status=waveStatus(g,c,u)
+    const status=read(g,c,u)
     if(status)members.push({name:u.hero.name,status})
   }
   return members
 }
 
+export function waveTeam(g){
+  if(g.call?.waveArrivals)return assignedTeam(g,waveStatus)
+}
+
+export function defenseTeam(g){
+  if(g.call?.defenseArrivals)return assignedTeam(g,defenseStatus)
+}
+
+function teamReply(team,image){
+  if(!team)return
+  const parts=team.map(({name,status})=>name+' '+status)
+  return {text:parts.join(' · ')||'No allies available',parts,image}
+}
+
 export function defenseReply(g){
   const c=g.call
-  if(!c?.defenseArrivals||g.winner!=null||g.practice||g.botPlayer||g.replay||g.signalReport||
-    !(c.replyUntil>g.time)||!liveCall(g))return
-  const names=[]
-  for(const u of c.responders.keys()){
-    const status=defenseStatus(g,c,u)
-    if(status)names.push(u.hero.name+' '+status)
-  }
-  return {text:names.join(' · ')||'No allies available',image:'assets/signal-'+signalIcon(c)+'.png'}
+  if(!c?.defenseArrivals||g.signalReport||!(c.replyUntil>g.time))return
+  return teamReply(defenseTeam(g),'assets/signal-'+signalIcon(c)+'.png')
 }
 
 export function waveReply(g){
   const c=g.call
   if(!c?.waveArrivals||g.signalReport||!(c.replyUntil>g.time))return
-  const team=waveTeam(g)
-  if(!team)return
-  const parts=team.map(({name,status})=>name+' '+status)
-  return {text:parts.join(' · ')||'No allies available',parts,image:waveIcon(c.waveTarget)}
+  return teamReply(waveTeam(g),waveIcon(c.waveTarget))
 }
 
 function assignment(c,image){

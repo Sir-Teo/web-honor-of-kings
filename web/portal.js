@@ -1,6 +1,7 @@
 import {canUseCommon} from './common.js'
 import {manualHero} from './difficulty.js'
-import {advanceTime} from './match-clock.js'
+import {advanceTime,tickRate} from './match-clock.js'
+import {arrivalAt} from './travel-time.js'
 import {speedToward} from './movement.js'
 import {falconBusy} from './falcon.js'
 import {nearestContender} from './river.js'
@@ -10,6 +11,7 @@ import {dist} from './kits.js'
 import {open} from './nav.js'
 import {heroVoice} from './voices.js'
 import {inSight} from './vision.js'
+import {portalTowerLoss} from './portal-impact.js'
 import {shotContact,exposedToShot} from './shot-danger.js'
 
 // Personal rewards share normally. The Falcon team grant is independent
@@ -195,7 +197,15 @@ export function portalTick(g){
   if(reason)return interruptTravel(g,u,reason)
   if(p.owner!==u||dist(u,c)>.1)return interruptTravel(g,u,'Moved')
   if(!destination(u,v)||!g.units.includes(v))return interruptTravel(g,u,'Target lost')
-  if(t<c.end)return
+  if(t<c.end){
+    // A fresh draw can invalidate an earlier decision. A player retains
+    // control of their channel even with a lethal warning on screen.
+    if(u!==manualHero(g)&&portalTowerLoss(g,v,c.end)){
+      c.towerLost=true
+      cancelPortal(g,u)
+    }
+    return
+  }
   if(!open(v.x,v.y))return interruptTravel(g,u,'No landing')
   p.channel=null
   p.owner=null;p.ready=advanceTime(t,30)
@@ -292,12 +302,28 @@ export function portalReach(g,u){
     !threatened(g,u,11)
 }
 
+// Claiming the circle follows the walk. A fresh owner can only
+// channel on its next turn, after any current attack lock.
+export function portalArrival(g,u,next=0){
+  const t=g.time,spawn=g.sprite.spawn
+  const ticks=seconds=>Math.ceil(seconds*tickRate-1e-8)
+  const walk=dist(u,spawn)>3?ticks(arrivalAt(g,u,spawn,3)-t):g.portal.owner===u?0:1
+  const start=Math.max(walk+next,ticks(Math.max(u.busy||0,u.moonUntil||0,u.shotReady||0)-t))
+  return advanceTime(t,channelDuration+start/tickRate)
+}
+
 export function botPortal(g,u,dt=0,call=null){
   if(call?.defenseArrivals&&call.portalHelper!==u)return false
   const tower=v=>v?.kind==='tower'&&destination(u,v)&&v.lane!==u.lane&&!reserved(g,u,v,false)
   if(call&&!tower(call.objective)||!portalReach(g,u))return false
-  const target=call?.objective||g.defenses.filter(v=>tower(v)&&threatened(g,v,v.range))
-    .sort((a,b)=>a.tier-b.tier||a.hp/a.max-b.hp/b.max)[0]
+  // Portal has no target guard. Leave a doomed post to Teleport, or
+  // route the visitor to the next threatened tower that can survive.
+  const choices=call?[call.objective]:g.defenses.filter(v=>tower(v)&&threatened(g,v,v.range))
+    .sort((a,b)=>a.tier-b.tier||a.hp/a.max-b.hp/b.max)
+  if(!choices.length)return false
+  const end=portalArrival(g,u)
+  if(end>=Math.min(600,g.sprite.deadUntil))return false
+  const target=choices.find(v=>!portalTowerLoss(g,v,end))
   if(!target)return false
   if(dist(u,g.sprite.spawn)>3)g.walkTo(u,g.sprite.spawn,dt)
   else if(g.portal.owner===u&&!(u.busy>g.time))return beginPortal(g,u,target)

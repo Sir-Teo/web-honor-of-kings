@@ -78,7 +78,7 @@ for(const mode of ['Portal','Teleport'])test(mode+' changes to nearby on landing
     trackCall(g)
     const seconds=mode==='Portal'?3:2
     assert.equal(allyAssignment(g,u).status,mode+' ~'+seconds+'s')
-    assert.equal(allyAssignment(g,u).peek,'Farm outer TP')
+    assert.equal(allyAssignment(g,u).peek,mode==='Portal'?'Farm Portal ~3s':'Farm TP ~2s')
     if(interrupt){
       if(mode==='Portal')cancelPortal(g,u)
       else cancelTeleport(u)

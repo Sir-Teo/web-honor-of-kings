@@ -50,6 +50,7 @@ async function main(){
       await expectReply(one+' ~2s · '+two+' ~3s')
       const responders=page.locator('#allies .teammate[data-signal=gather]')
       assert.equal(await responders.count(),2)
+      assert.deepEqual(await page.locator('#scoreMessage .callMember').allTextContents(),[one+' ~2s',two+' ~3s'])
       await page.evaluate(()=>step(31))
       await expectReply(one+' ~1s · '+two+' ~2s')
       assert.match(await responders.first().getAttribute('aria-label'),/Defend Mid Lane outer tower · Walking ~1s/)
@@ -96,13 +97,64 @@ async function main(){
       await page.evaluate(()=>step(70))
       await page.waitForSelector('#scoreMessage',{state:'hidden'})
       assert.match(await peek.textContent(),touch?/At Mid outer/:/Defend Mid Lane outer tower · nearby/)
-      await page.evaluate(()=>{tower.hp=0;step(1)})
-      await page.waitForFunction(()=>!document.querySelector('#allies [data-signal=gather]'))
-      assert.match(await peek.textContent(),/Ult/)
-      assert.doesNotMatch(await peek.textContent(),/Mid/)
       if(touch)await input('touchEnd',[])
       else await page.keyboard.up('7')
       await page.waitForFunction(()=>!g.input.camera)
+      // Objectives retains the actual defenders after the brief radio
+      // reply has faded. Replacing a responder must retire the old name.
+      await press('#score')
+      await press('[data-panel="2"]')
+      const team=page.locator('.structure-report .defenseTeam')
+      await team.waitFor()
+      await team.scrollIntoViewIfNeeded()
+      const detail=await team.innerText()
+      assert.match(detail,/Defend Mid Lane outer tower · 3s left/)
+      assert.ok(detail.includes(one)&&detail.includes(three)&&!detail.includes(two),detail)
+      assert.equal(await page.locator('.markedDefense').count(),1)
+      assert.ok(await team.evaluate(el=>[el,el.closest('table'),...el.children].every(n=>n.scrollWidth<=n.clientWidth+1)))
+      await capture('team')
+      // The open scoreboard refreshes every 0.2 seconds.
+      await page.evaluate(()=>{tower.hp=0;step(6)})
+      await team.waitFor({state:'hidden'})
+      assert.equal(await page.locator('.markedDefense').count(),0)
+      await press('#resume')
+      await page.waitForFunction(()=>!document.querySelector('#allies [data-signal=gather]'))
+      if(touch){
+        // Compare both channel types at the same post. The narrow card
+        // must distinguish the routes without losing the countdown.
+        for(const spell of [false,true]){
+          await page.evaluate(async spell=>{
+            const {sendSignal}=await import('./signals.js')
+            const {cancelPortal}=await import('./portal.js')
+            const post=g.defenses.find(d=>!d.team&&d.lane===2&&d.tier===3)
+            cancelPortal(g,a)
+            g.time+=1
+            Object.assign(g.portal,{open:!spell,owner:spell?null:a,ready:0})
+            g.sprite.deadUntil=g.time+60
+            for(const u of g.heroes.slice(1,5))Object.assign(u,{x:8,y:88,common:'flash'})
+            Object.assign(a,g.sprite.spawn,{lane:0,common:spell?'teleport':'flash',commonReady:0,lastFight:0})
+            Object.assign(g.heroes[5],{x:post.x+1,y:post.y,revealed:g.time+10})
+            if(!sendSignal(g,'objective',post))throw Error('Defend Farm failed')
+            step(1)
+          },spell)
+          const card=page.locator('#allies .teammate').first()
+          const r=await card.boundingBox()
+          await input('touchStart',[{x:r.x+r.width/2,y:r.y+r.height/2}])
+          await page.waitForFunction(()=>g.input.camera===a)
+          assert.equal(await peek.innerText(),spell?'Farm TP ~2s':'Farm Portal ~3s')
+          assert.ok(await peek.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+          await capture(spell?'teleport':'portal')
+          assert.deepEqual(await bounds(),[],width+' travel')
+          if(spell){
+            await page.evaluate(()=>{g.call.objective.hp=0;step(1)})
+            await page.waitForFunction(()=>!document.querySelector('#allies [data-signal=gather]'))
+            assert.match(await peek.textContent(),/Ult/)
+            assert.doesNotMatch(await peek.textContent(),/Farm/)
+          }
+          await input('touchEnd',[])
+          await page.waitForFunction(()=>!g.input.camera)
+        }
+      }
       assert.deepEqual(errors,[])
       console.log(width,height,'Defend, ETA, peek, replacement and tower loss passed')
       await page.close()

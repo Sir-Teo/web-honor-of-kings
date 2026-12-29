@@ -1,15 +1,14 @@
 import {dist} from './kits.js'
 import {needsRetreat} from './difficulty.js'
 import {advanceTime,tickRate} from './match-clock.js'
-import {arrivalAt} from './travel-time.js'
 import {open} from './nav.js'
-import {channelDuration,teleportDuration,portalReach,teleportResponder,teleportLanding,
+import {portalTowerLoss} from './portal-impact.js'
+import {portalArrival,teleportDuration,portalReach,teleportResponder,teleportLanding,
   travelBreak,travelArrow} from './portal.js'
 
 const portal='portalHelper',spell='teleportHelper'
 const channel=(g,u)=>u.teleport||(g.portal.channel?.u===u?g.portal.channel:null)
 const closes=g=>Math.min(600,g.sprite.deadUntil)
-const ticks=seconds=>Math.ceil(seconds*tickRate-1e-8)
 
 function available(g,c,u,life){
   if(u.life!==life||!u.hp||u.retired||u.recall||u.retreat||needsRetreat(u)||u.portalRotation)return false
@@ -23,16 +22,14 @@ function estimate(g,c,u,mode,beforeBots){
   const d=c.objective,t=g.time,next=beforeBots?0:1
   if(mode===spell){
     if(!teleportResponder(g,u,d)||!teleportLanding(u,d))return
+    if(portalTowerLoss(g,d,advanceTime(t,next/tickRate),beforeBots))return
     const end=advanceTime(t,teleportDuration+next/tickRate)
     if(end<c.until&&!travelArrow(g,u,end))return end
     return
   }
   if(d.kind!=='tower'||u.lane===d.lane||!portalReach(g,u)||!open(d.x,d.y))return
-  const spawn=g.sprite.spawn
-  const walk=dist(u,spawn)>3?ticks(arrivalAt(g,u,spawn,3)-t):g.portal.owner===u?0:1
-  const start=Math.max(walk+next,ticks(Math.max(u.busy||0,u.moonUntil||0,u.shotReady||0)-t))
-  const end=advanceTime(t,channelDuration+start/tickRate)
-  if(end<Math.min(c.until,closes(g))&&!travelArrow(g,u,end))return end
+  const end=portalArrival(g,u,next)
+  if(end<Math.min(c.until,closes(g))&&!travelArrow(g,u,end)&&!portalTowerLoss(g,d,end,beforeBots))return end
 }
 
 function active(g,c,u,ch){
@@ -90,11 +87,21 @@ export function updateDefenseTravel(g,c,beforeBots=false){
     c.defenseArrivals.set(u,ch.end)
     return
   }
-  if(!prior&&!ch&&available(g,c,u,c.responders.get(u))){
+  if((!prior||prior.towerLost)&&!ch&&available(g,c,u,c.responders.get(u))){
     const at=estimate(g,c,u,mode,beforeBots)
     if(at!=null){
       c.defenseArrivals.set(u,at)
       return
+    }
+    // A new lethal shot can leave time to guard the destination with
+    // the same volunteer's spell before looking for a reserve.
+    if(mode===portal&&(prior?.towerLost||portalTowerLoss(g,c.objective,c.defenseArrivals.get(u),beforeBots))){
+      const rescue=estimate(g,c,u,spell,beforeBots)
+      if(rescue!=null){
+        c[mode]=c.travelChannel=null
+        enroll(g,c,u,spell,rescue)
+        return
+      }
     }
   }
   c[mode]=c.travelChannel=null

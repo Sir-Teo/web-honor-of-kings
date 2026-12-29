@@ -1942,6 +1942,74 @@ for(const legacy of [false,true]){
   })
 }
 
+test('a Legacy bolt pursues Blade Tempest before deciding whether to bounce to a soldier',()=>{
+  for(const enhanced of [false,true])for(const toward of [false,true]){
+    const state=scene(537,169,5)
+    const {g,u,a,m,other,step}=state
+    other.hp=0
+    const e=Object.assign(g.makeHero(hero(193),1,1),{
+      x:m.x,y:m.y+(toward?5.3:4.7),ranks:[1,1,1],revealed:10,nextShop:100
+    })
+    g.heroes.push(e)
+    g.units.push(e)
+    Object.assign(a,{x:e.x-6,y:e.y})
+    const shot=releaseBolt(state,e,enhanced,true)
+    assert.ok(g.cast(e,1,{x:0,y:toward?-1:1}))
+    const read=()=>laneSpellContacts(g,u.team,12).get(m)?.map(h=>[h.kind,h.tick])??[]
+    const snapshot=()=>[shot.x,shot.y,e.x,e.y,e.hp,g.seed,g.queue.length]
+    const before=snapshot()
+    assert.deepEqual(read(),toward?[['homing',9]]:[])
+    assert.equal(lastHitHint(g,m),!toward)
+    shot.life++
+    assert.deepEqual(read(),[])
+    shot.life--
+    const visible=g.concealed.bind(g)
+    g.concealed=(v,t)=>v===e||visible(v,t)
+    assert.deepEqual(read(),[])
+    g.concealed=visible
+    assert.deepEqual(snapshot(),before)
+    step(8)
+    assert.equal(m.hp,36)
+    assert.ok(!shot.done)
+    step()
+    assert.ok(shot.done)
+    assert.equal(m.hp,toward?0:36)
+  }
+})
+
+test('the final queued Legacy jump follows its moving anchor across the five-unit boundary',()=>{
+  for(const toward of [false,true]){
+    const state=scene(537,169,5)
+    const {g,u,a,m,other,minion,step}=state
+    other.hp=0
+    const primary=minion(m.x,m.y+8,5000),first=minion(m.x,m.y+7,5000)
+    const e=Object.assign(g.makeHero(hero(193),1,1),{
+      x:m.x,y:m.y+(toward?5.3:4.7),ranks:[1,1,1],revealed:10,nextShop:100
+    })
+    g.heroes.push(e)
+    g.units.push(e)
+    Object.assign(a,{x:primary.x-6,y:primary.y})
+    releaseBolt(state,primary,false,true)
+    let arc
+    for(let n=0;n<20;n++){
+      step()
+      arc=g.queue.find(job=>job.fn.echo)?.fn.echo
+      if(arc?.from===e)break
+    }
+    assert.ok(arc?.from===e)
+    assert.ok(g.cast(e,1,{x:0,y:toward?-1:1}))
+    const hits=laneSpellContacts(g,u.team,6).get(m)??[]
+    assert.deepEqual(hits.map(h=>[h.kind,h.tick]),toward?[['echo',4]]:[])
+    assert.equal(lastHitHint(g,m),!toward)
+    assert.deepEqual([...arc.seen],[primary,first,e])
+    step(3)
+    assert.equal(m.hp,36)
+    step()
+    assert.equal(arc.seen.has(m),toward)
+    assert.equal(m.hp,toward?0:36)
+  }
+})
+
 test('Legacy measures the bounce radius from both soldiers at bolt impact',()=>{
   for(const toward of [true,false])for(const moveSource of [true,false]){
     const state=scene(537,169,5)

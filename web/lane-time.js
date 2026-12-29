@@ -28,6 +28,18 @@ export function pendingTime(g,team){
     g.bombUntil>g.time&&g.units.some(e=>carrier(e,team))
 }
 
+// A moving carrier can bring a bomb or the last Legacy link into
+// range. Keep the full route, then check the exact pose at impact.
+export function projectileReach(g,e,seconds,travel){
+  const dash=e.tempestDash,dian=e.dianMotion,sword=e.excalibur&&excaliburPath(g,e)
+  const target=dash?.to??e.staffDash?.to??e.chargeDash?.to??e.lightningDash?.end??
+    e.halberd?.to??dian?.end??(fixedSweep(e)&&e.sweepDash.to)
+  return e.nimbus?dist(e,nimbusBefore(e,g.time,Math.ceil(seconds*tickRate)+1)):
+    e.leap?dist(e,leapPoint(e.leap,e.leap.start+vaultDuration)):
+    sword?Math.max(dist(e,sword.p),dist(e,e.excalibur.center)):e.hammerDash?hammerReach:
+    target?Math.max(dist(e,target),dash?.mid?dist(e,dash.mid):dian?.back?dist(e,dian.back):0):travel(e)
+}
+
 // The carrier can move towards the victim before the fuse expires.
 // Include the whole blast area even when the first hit itself is lethal.
 export function timeZones(g,team,seconds,travel,include){
@@ -42,15 +54,7 @@ export function timeZones(g,team,seconds,travel,include){
   const fields=g.timeFields.filter(f=>friendly(f.shot?.u,team)&&f.until<=end&&include(f,f.radius,f.shot.u))
   const carriers=g.bombUntil>g.time?g.units.filter(e=>{
     if(!carrier(e,team)||g.concealed(e,team))return false
-    // Keep the full path in the broad phase. Projectile motion checks
-    // the exact pose, terrain, lost lock and stuns before the fuse.
-    const dash=e.tempestDash,dian=e.dianMotion,sword=e.excalibur&&excaliburPath(g,e)
-    const target=dash?.to??e.staffDash?.to??e.chargeDash?.to??e.lightningDash?.end??
-      e.halberd?.to??dian?.end??(fixedSweep(e)&&e.sweepDash.to)
-    const reach=e.nimbus?dist(e,nimbusBefore(e,g.time,Math.ceil(seconds*tickRate)+1)):
-      e.leap?dist(e,leapPoint(e.leap,e.leap.start+vaultDuration)):
-      sword?Math.max(dist(e,sword.p),dist(e,e.excalibur.center)):e.hammerDash?hammerReach:
-      target?Math.max(dist(e,target),dash?.mid?dist(e,dash.mid):dian?.back?dist(e,dian.back):0):travel(e)
+    const reach=projectileReach(g,e,seconds,travel)
     return include(e,e.bomb.radius+reach,e.bomb.owner)
   }):[]
   if(shots.length||fields.length||carriers.length)return {shots,fields,carriers,end}

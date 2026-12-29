@@ -1,6 +1,6 @@
 import {halberdPosition,projectHalberd} from './lu-bu.js'
 import {advanceThunderWaves,thunderSlices,echoTarget,echoLimit,echoReach,echoDamage,echoDelay} from './devara.js'
-import {heroSpellHit} from './lane-time.js'
+import {heroSpellHit,projectileReach} from './lane-time.js'
 import {boltRange,echoLanding,nextBolt} from './millennium-echo.js'
 import {echoRadius} from './devara-motion.js'
 import {impactTime,tickRate} from './match-clock.js'
@@ -56,9 +56,12 @@ export function pendingThunder(g,team){
   return g.thunderWaves.some(p=>friendly(p.u,team))||g.shots.some(s=>bolt(s,team))||g.queue.some(j=>arc(j,team))
 }
 
+// Only Legacy can jump from a moving hero to a soldier or camp.
+export const legacyFlight=plan=>plan&&(plan.arcs.length||plan.bolts.some(({s})=>s.legacy))
+
 // Include all visible candidates up to the last possible link. A hero
 // or monster can be the nearest relay even when only soldiers need bars.
-export function thunderZones(g,team,zones,travel,pack){
+export function thunderZones(g,team,zones,travel,seconds,pack){
   const waves=g.thunderWaves.filter(p=>friendly(p.u,team))
   for(const p of waves){
     let radius=0
@@ -69,7 +72,7 @@ export function thunderZones(g,team,zones,travel,pack){
   }
   const bolts=[],arcs=[]
   function zone(center,left){
-    const radius=echoReach*left+travel(center)
+    const radius=echoReach*left+(left&&center.hero?projectileReach(g,center,seconds,travel):travel(center))
     zones.push({center,radius})
     if(center.halberd)zones.push({center:center.halberd.to,radius})
   }
