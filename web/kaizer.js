@@ -329,7 +329,13 @@ export function projectilePoint(g,e,at){
 // later heroes still occupy their previous positions at blade contact.
 // Queued sword cuts run after all heroes have moved.
 export function brandPoint(g,caster,e,at){
-  if(caster&&e.tempestDash&&g.heroes.indexOf(e)>=g.heroes.indexOf(caster)){
+  if(caster&&e.tempestDash&&g.heroes.indexOf(e)>=g.heroes.indexOf(caster))return preDashPoint(g,e,at)
+  return projectilePoint(g,e,at)
+}
+
+// Gao's dagger resolves after takeoff checks and before all dash steps.
+export function preDashPoint(g,e,at){
+  if(e.tempestDash){
     at=advanceTime(at,-1/tickRate)
     if(at<=g.time)return e
   }

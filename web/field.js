@@ -4536,12 +4536,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         groundLabel(point,'Blast','#ffab98',1.35*s)
       }
     }
-    let slingHint
+    const piercingHints=[]
     const ice=iceAim&&[...iceAim.contacts,...iceAim.wave.values(),
       ...iceAim.dodges.map(target=>({target,label:'Takeoff dodge',color:'#b5d9ec'}))]
     if(pierce)for(const {target,p,inside} of pierce.trails)markStride(target,p,inside)
     const dodges=notes?.dodge?[notes.dodge]:brand?.dodge?[brand.dodge]:shotGuide?.dodge?[shotGuide.dodge]:judgment?.dodges??clock?.dodges??blastAim?.dodges??sweepAim?.dodges??tempest?.dodges
     const dashMiss=brand?.miss?.target.tempestDash&&brand.miss
+    const dashMisses=dashMiss?[dashMiss]:clock?.misses??pierce?.trails.filter(h=>!h.inside&&h.target.tempestDash)??[]
     if(fanLabels?.length||pierce||ice?.length||clock?.center||clock?.misses?.length||dashMiss||blastAim?.contacts.size||dodges?.length||blastAim?.shieldLabel||sweepAim?.contacts.size||tempest||whirl||magma?.contacts.length||tremor?.contacts.length||advance?.target){
       const taken=chainTaken??occupied.concat(barControls),labels=fanLabels??[]
       const reserve=(x,y)=>taken.push({left:x-s*.6,right:x+s*.6,top:y-1.8*s,bottom:y+s*.3})
@@ -4608,19 +4609,22 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         const gold=contact.sling?!!e.hero:!contact.recalling&&(contact.magic?e===game.input.castTarget:first)
         if(!contact.recalling)first=false
         const color=contact.recalling?'#b5d9ec':gold?'#ffda72':'#a3ffb7'
-        ring(...screen(e),s*(gold?1.6:1.2),color,gold?3:1.5)
+        const anchor=(e.tempestDash||e.halberd)&&contact.p||e
+        ring(...screen(anchor),s*(gold?1.6:1.2),color,gold?3:1.5)
         if(!e.hero||!player.ranks[pierce.slot??0])continue
-        const [x,y]=hudPoint(e)
+        if(anchor!==e)reserve(...hudPoint(e))
+        const [x,y]=hudPoint(anchor)
         if(x<0||x>w||y<0||y>h)continue
         const hit=piercingForecast(game,player,contact)
         const text=piercingCaption(contact,hit,t)
-        if(contact.sling)slingHint=e.hero.name+' · '+text
+        if(contact.sling||e.tempestDash)piercingHints.push(e.hero.name+(e.tempestDash&&anchor!==e?' · Dash path':'')+' · '+text)
         reserve(x,y)
         labels.push({x,y,text,color:hit.lethal?'#ffab98':color})
       }
-      for(const {target,p} of dashMiss?[dashMiss]:clock?.misses??[]){
+      for(const {target,p} of dashMisses){
         const [x,y]=hudPoint(p)
         if(x<0||x>w||y<0||y>h)continue
+        if(pierce)piercingHints.push(target.hero.name+' dashes clear')
         reserve(...hudPoint(target))
         labels.push({x,y,text:'Dash dodge',color:'#b5d9ec'})
       }
@@ -4702,9 +4706,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     if(shotGuide?.dodge)globalHint=(globalHint?globalHint+' · ':'')+shotGuide.dodge.hero.name+' dodges'
     if(shotGuide?.interrupted)globalHint=shotGuide.interrupted.target.hero.name+' interrupts launch'
+    const piercingHint=piercingHints.join(' · ')||undefined
     return {healing,healingAim,smiteAim,smiteIdle,timing,finish,pursuit,flashGuide:flashPoint&&landingPlan,
       tremorHint:tremor?.description,tremorFlash:flashPoint?tremor?.description:undefined,
-      blastButton:fanHint?0:slingHint||blast?1:globalHint?(shotGuide.rocket?1:2):clock?(clock.ultimate?2:0):iceAim?.slot??mechAim?.plan.slot??spinAim?.plan.slot??blastAim?.plan.slot,blastHint:fanHint?.description??slingHint??blast?.description??globalHint??clock?.description??iceAim?.description??blastAim?.description,magmaHint:magma?.description,whirlHint:whirl?.description??(!flashPoint?rotations?.description:undefined),
+      blastButton:fanHint?0:piercingHint?(pierce.slot??0):blast?1:globalHint?(shotGuide.rocket?1:2):clock?(clock.ultimate?2:0):iceAim?.slot??mechAim?.plan.slot??spinAim?.plan.slot??blastAim?.plan.slot,blastHint:fanHint?.description??piercingHint??blast?.description??globalHint??clock?.description??iceAim?.description??blastAim?.description,magmaHint:magma?.description,whirlHint:whirl?.description??(!flashPoint?rotations?.description:undefined),
       whirlFlash:flashPoint?rotations?.description:undefined,
       noteHint:notes?.description,brandHint:brand?.description??returning,strikeGuide:strikeTimer??strikeGuide,moonHint:moon?.description,starHint:starAim?.description,dashHint:moon||starAim?undefined:sweepAim?.description??tempest?.description??advance?.description,
       leapHint:leapHit?.hint,

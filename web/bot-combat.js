@@ -16,7 +16,8 @@ import {targetable} from './targeting.js'
 import {groundSpell,groupAim,groundCast,blastPoint,leapPlacement} from './area-aim.js'
 import {sampleStride,trackedStride,stridePoint} from './stride.js'
 import {strikeArea,strikeAim,strikeFacing,botStrike} from './strike-aim.js'
-import {piercingAim,piercingSkill} from './piercing-aim.js'
+import {botSoul,piercingAim,piercingSkill} from './piercing-aim.js'
+import {botSling} from './sling-aim.js'
 import {formationStart,formationWarning,volleyCount,volleyWidth,volleySpeed,screensVolley} from './garuda-motion.js'
 import {firePath,cinderPath,fireContact} from './angela-path.js'
 import {flameRelease} from './angela.js'
@@ -535,19 +536,23 @@ export function combatAim(g,u,v,i,d){
     return botStrike(g,u,id===123?slashArea:clawArea,v,direct)??direct
   }
   if(id!==106&&groundCast(id,i)&&v.halberd&&!inPosition(u,v,d,i,u.range,g.time))return null
-  const tempest=v.tempestDash&&(id===118&&i!==1||id===193&&i===0)&&opponentLevel(g,u)!=='Easy'
-  const lead=!tempest&&leadAim(g,u,v,i,d)
-  const aim=lead||{x:(v.x-u.x)/(d||1),y:(v.y-u.y)/(d||1),distance:d}
   const spec=u.hero.id===538&&i===2?ultimateShape(u,g.time):shape(u.hero,i)
-  if(tempest){
+  const direct={x:(v.x-u.x)/(d||1),y:(v.y-u.y)/(d||1),distance:d}
+  if(v.tempestDash&&opponentLevel(g,u)!=='Easy'){
     // Use the committed steps instead of extending the previous walk.
-    const direct=strikeFacing(u,aim)
-    if(id===193)return botBrand(g,u,v,direct)
-    // A blocked smart tap falls back to the direct line. Save the spell
-    // unless that line can still catch a visible hero.
-    const turn=tapTime(g,u,i,v,direct,true)
-    return timeLanding(g,u,turn,spec).victims.length?turn:null
+    const facing=strikeFacing(u,direct)
+    if(id===193&&i===0)return botBrand(g,u,v,facing)
+    if(id===153&&i===1)return botSling(g,u,v,facing)
+    if(id===109&&i===0)return botSoul(g,u,v,facing)
+    if(id===118&&i!==1){
+      // A blocked smart tap falls back to the direct line. Save the spell
+      // unless that line can still catch a visible hero.
+      const turn=tapTime(g,u,i,v,facing,true)
+      return timeLanding(g,u,turn,spec).victims.length?turn:null
+    }
   }
+  const lead=leadAim(g,u,v,i,d)
+  const aim=lead||direct
   if(v.halberd&&id===537&&i===0&&!thunderEngage(g,u,aim))return null
   if(v.halberd&&(globalSkill(u,i)||id===118&&i!==1||id===537&&i===1)){
     // A second hero behind the leap can still be hit. Only redirect

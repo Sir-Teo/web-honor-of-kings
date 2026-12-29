@@ -1,3 +1,4 @@
+import {projectilePoint} from './kaizer.js'
 import {impactTime} from './match-clock.js'
 import {turn,sweepWindows,margin,facing} from './aim-windows.js'
 import {strikeRange,coversStrike} from './strike-shapes.js'
@@ -6,10 +7,11 @@ import {oakScale} from './yu-timing.js'
 
 const along=(origin,v,p)=>(p.x-origin.x)*v.x+(p.y-origin.y)*v.y
 
-export function motionPlan(g,u,origin,shot,hidden,only){
+export function motionPlan(g,u,origin,shot,hidden,only,lead=true){
   const steps=sweepFrames(g.time,shot)
   const range=strikeRange(shot.area)+1e-8
-  const paths=stridePaths(g,u,origin,steps,range,e=>only&&e!==only||hidden(e))
+  const paths=stridePaths(g,u,origin,steps,range,e=>only&&e!==only||hidden(e),
+    {lead,dash:!shot.oak&&projectilePoint})
   if(paths)return {t:g.time,origin,shot,steps,paths}
 }
 
@@ -25,7 +27,7 @@ function intersect(plan,path,v,trails){
     const area=steps[i]
     if(coversStrike(area,origin,v,p)){
       if(trails&&e.hero)trails.push({target:e,p,inside:true})
-      return {target:e,d:along(origin,v,p),at:area.at}
+      return {target:e,p,d:along(origin,v,p),at:area.at}
     }
     if(trails&&!near&&along(origin,v,p)<=area.hi)near=p
   }

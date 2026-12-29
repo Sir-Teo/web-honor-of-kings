@@ -1,4 +1,4 @@
-import {brandPoint,projectilePoint} from './kaizer.js'
+import {brandPoint,projectilePoint,preDashPoint} from './kaizer.js'
 import {restedBonus} from './movement.js'
 import {combatRunner} from './ground-steering.js'
 import {defenseMotion} from './homing-arrival.js'
@@ -23,18 +23,29 @@ import {walkLocked,walkStep,unsafeWalk} from './ground-danger.js'
 
 const step=1/tickRate
 const notePath={...noteBox,speed:noteSpeed}
+const stopsOnUnit=kind=>kind==='brand'||kind==='note'||kind==='bomb'||kind==='lapse'
+const tracksMovement=kind=>kind==='sling'||kind==='soul'||stopsOnUnit(kind)
+
+// Sling resolves before any dash, Brand advances in hero order, and the
+// remaining sweeps see this tick's movement. Flash destinations stay fixed.
+function sweptPoint(g,p,kind,e,at){
+  if(kind==='sling')return preDashPoint(g,e,at)
+  if(kind==='brand')return brandPoint(g,p.u,e,at)
+  return projectilePoint(g,e,at)
+}
 
 // Sling stops on heroes even through immunity. Sun Bin’s shots, Brand and Earworm stop on any
 // vulnerable enemy unit except buildings, including soldiers and monsters.
 // Keep the observer out so the same stop works for every walking route.
-function intercept(g,u,p,front,ticks,speed,unitStop,width,brand){
+function intercept(g,u,p,front,ticks,speed,unitStop,width,kind){
+  const dx=unitStop?p.dx:p.v.x,dy=unitStop?p.dy:p.v.y
   let stop,earlier=true
   for(const e of unitStop?g.units:g.heroes){
     if(e===u){earlier=false;continue}
     if(e.team===p.u.team||!e.hp||p.seen?.has(e))continue
     let along,px=p.x,py=p.y
-    const moving=unitStop&&(e.halberd||e.tempestDash)
-    if(unitStop&&(e.kind==='tower'||e.kind==='base'||(brand||e.buff)&&e.returning))continue
+    const moving=e.halberd||e.tempestDash
+    if(unitStop&&(e.kind==='tower'||e.kind==='base'||(kind==='brand'||e.buff)&&e.returning))continue
     if(moving){
       if(g.concealed(e,u.team))continue
     }else if(unitStop){
@@ -49,14 +60,13 @@ function intercept(g,u,p,front,ticks,speed,unitStop,width,brand){
       if(moving){
         // Accumulate the trailing edge even while airborne. unitContact
         // rejects a landing even a fraction behind the moving box.
-        if(n>1){px+=step*speed*p.dx;py+=step*speed*p.dy}
-        const time=advanceTime(g.time,n*step)
-        point=brand?brandPoint(g,p.u,e,time):projectilePoint(g,e,time)
+        if(unitStop&&n>1){px+=step*speed*dx;py+=step*speed*dy}
+        point=sweptPoint(g,p,kind,e,advanceTime(g.time,n*step))
         if(!point)continue
         const x=point.x-p.x,y=point.y-p.y
-        along=x*p.dx+y*p.dy
-        if((point.x-px)*p.dx+(point.y-py)*p.dy<0||along>p.left+front+1e-8||
-          Math.abs(x*p.dy-y*p.dx)>width+1e-8)continue
+        along=x*dx+y*dy
+        const behind=unitStop?(point.x-px)*dx+(point.y-py)*dy<0:along<start-slingBack(p,start)-1e-8
+        if(behind||along>p.left+front+1e-8||Math.abs(x*dy-y*dx)>width+1e-8)continue
       }else if(along<start-(unitStop?0:slingBack(p,start)+1e-8))break
       if(along>n*step*speed+front+1e-8)continue
       const at=advanceTime(g.time,n*step)
@@ -79,15 +89,13 @@ const names={brand:'Vortex Brand',feather:'Feather',note:'Earworm',sling:'Sling'
 // and the delay before the child bolt appears give away no heading.
 function flight(g,u,p,kind,dt,point){
   const oak=kind==='oak',sling=kind==='sling',lapse=kind==='lapse'
-  const brand=kind==='brand',feather=kind==='feather',note=kind==='note',unitStop=lapse||kind==='bomb'||note||brand
+  const brand=kind==='brand',feather=kind==='feather',note=kind==='note',unitStop=stopsOnUnit(kind)
   if(brand&&(p.x==null||p.target===p.u||p.u.team===u.team||g.concealed(p.u,u.team)))return
   if(p.u.team===u.team||p.u.retired||p.drawing||p.flyAt>g.time||p.seen?.has(u)||p.struck?.has(u)||
     !inSight(g,p,u.team,u)||dt!=null&&!reacted(g,u,p,dt))return
   const v=oak||sling||feather?p.v:{x:p.dx,y:p.dy}
-  // Brand advances in hero order. The other throws resolve after every
-  // dash moves. An explicit Flash destination stays fixed in either case.
-  const motion=unitStop&&point===u&&(u.halberd||u.tempestDash)?
-    at=>brand?brandPoint(g,p.u,u,at):projectilePoint(g,u,at):null
+  const motion=point===u&&(u.halberd||u.tempestDash)&&tracksMovement(kind)?
+    at=>sweptPoint(g,p,kind,u,at):null
   if((note||brand)&&p.target){
     const wait=brand?lockedBrand(g,u,p,point):lockedNote(g,u,p,point,p.target===u)
     if(wait==null)return
@@ -111,7 +119,7 @@ function flight(g,u,p,kind,dt,point){
   if(!motion&&!(feather&&point===u&&u.nimbus)&&
     (Math.abs(side)>width+margin||along< -back-margin||along>left+front+margin))return
   const total=Math.max(1,Math.ceil(duration*tickRate-1e-8))
-  const stop=sling||unitStop?intercept(g,u,p,front,total,speed,unitStop,width,brand):undefined
+  const stop=sling||unitStop?intercept(g,u,p,front,total,speed,unitStop,width,kind):undefined
   // If the observer leaves the line, the field opens on the next unit
   // or at the clipped endpoint. The center includes the spawn offset.
   const center=lapse?stop?.point??{x:p.origin.x+p.dx*p.reach,y:p.origin.y+p.dy*p.reach}:null
@@ -229,7 +237,7 @@ export function arrowThreats(g,u,walk,hidden,steering){
 // A supplied ground path can be a Flash landing outside the walk margin.
 export function projectileImpact(g,u,p,kind,groundAt){
   const walk=groundAt??defenseMotion(g,u)
-  const moving=(u.halberd||u.tempestDash)&&(kind==='brand'||kind==='note'||kind==='bomb'||kind==='lapse')
+  const moving=(u.halberd||u.tempestDash)&&tracksMovement(kind)
   const point=walk&&(groundAt||!moving)?walk(impactTime(g.time,0)):u
   const f=flight(g,u,p,kind,undefined,point)
   if(!f)return

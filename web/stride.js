@@ -139,13 +139,19 @@ export function blastPoint(g,u,v,delay){
 
 // Sample once per visible body and reuse its path for every candidate
 // heading, including all five lanes of a single barrage.
-export function stridePaths(g,u,origin,steps,range,hidden){
+export function stridePaths(g,u,origin,steps,range,hidden,{dash,lead=true}={}){
   const paths=[]
   const horizon=(steps.at(-1).n-(g.nextWalker==null?1:0))/tickRate
   let moving=false
   for(const e of g.enemies(u,range+maxStrideSpeed*horizon,origin)){
     if(e.kind==='tower'||e.kind==='base'||hidden(e))continue
-    const track=projectileStride(g,u,e)
+    // A committed dash has known tick positions even with walk lead off.
+    if(dash&&e.tempestDash){
+      paths.push({e,points:steps.map(s=>dash(g,e,s.at))})
+      moving=true
+      continue
+    }
+    const track=lead&&projectileStride(g,u,e)
     if(Math.hypot(e.x-origin.x,e.y-origin.y)>range+(track?.speed||0)*horizon)continue
     const path={e,track}
     if(track){

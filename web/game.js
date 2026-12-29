@@ -1766,7 +1766,9 @@ export class Match{
     const target=this.preferredEnemy(radius,{heroesOnly,direct,allowBuildings:id===114,origin,minimum,project})
     // A clock reaching its endpoint still covers the outer rim. Keep
     // the usual search priority for targets inside the projectile box.
-    if(!target&&(id===118&&i!==1||id===193&&!i)&&(this.settings.leadAim||this.settings.groupAim)){
+    const leadDash=(id===118&&i!==1||id===193&&!i)&&(this.settings.leadAim||this.settings.groupAim)||
+      (id===153&&i===1||id===109&&!i)&&this.settings.leadAim
+    if(!target&&leadDash){
       const limit=i===2?lapseReach+1e-8:radius
       const rim=i===2&&this.preferredEnemy(limit,{heroesOnly:true,origin})
       // A visible dash can end inside the throw before the projectile

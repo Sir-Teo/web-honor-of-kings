@@ -48,7 +48,7 @@ function preceding(g,v,frames,points,hit){
 
 function hitAt(u,v,{area},point,dash){
   const {at,point:p}=area
-  if(v.untargetableUntil>at||!coversStrike(area,area.origin,area.v,point))return
+  if(!point||v.untargetableUntil>at||!coversStrike(area,area.origin,area.v,point))return
   const stun=!!slingMark(u,v,at)
   return {u,at,slot:2,source:dash,attackPoint:p,power:dash.power,spell:true,requiresContact:true,stun,sling:stun}
 }

@@ -354,3 +354,59 @@ if(process.env.SLING_COMBO==='1')test('queued and held throws match the first li
   }
   assert.ok(checks>500)
 })
+
+function dashDuel(x,y){
+  const pick=id=>heroes.find(h=>h.id===id)
+  const g=new Match(pick(153),{autoAttack:false,leadAim:true,arcana:{}},null,heroes,null,'Standard',null,pick(193))
+  const [u,a]=g.heroes
+  g.bot=g.defend=()=>{}
+  g.wave=Infinity
+  Object.assign(u,{x:44,y:50,nextShop:100,ranks:[1,1,1]})
+  Object.assign(a,{x,y,nextShop:100,ranks:[1,1,1],hp:6000,max:6000,revealed:10})
+  assert.ok(g.cast(a,1,{x:0,y:y===50?1:-1}))
+  g.input.shape=shape(u.hero,1)
+  const view=()=>slingPreview(g,null,e=>g.concealed(e,u.team))
+  return {g,u,a,view}
+}
+
+test('Sling uses the position before each dash step, including the sweep that loses a blocker',()=>{
+  for(const x of [47,51])for(const y of [50,54])for(const lead of [true,false]){
+    const {g,u,a,view}=dashDuel(x,y)
+    g.settings.leadAim=lead
+    g.input.preview=east
+    const state=()=>[a.hp,a.x,a.y,g.seed,u.mana,a.tempestDash.end]
+    const before=state(),plan=view()
+    assert.deepEqual(state(),before)
+    const hit=plan.contacts[0]
+    if(x===47&&y===50)assert.equal(ticks(hit.at),6)
+    if(x===51&&y===50)assert.equal(plan.trails[0].inside,false)
+    assert.equal(g.resolveCast(u,1,east).v,east)
+    g.input.preview=null
+    assert.ok(g.cast(u,1,east))
+    for(let n=0;g.daggers.length&&n<24;n++){
+      assert.equal(view().contacts[0]?.at,hit?.at)
+      g.tick(1/30)
+    }
+    assert.equal(!!a.dagger,!!hit)
+    if(hit)assert.equal(g.time,hit.at)
+  }
+})
+
+test('Sling leads a visible dash, drops its trail on lost vision and respects a cancelled dash',()=>{
+  for(const cancelled of [false,true]){
+    const {g,u,a,view}=dashDuel(51,50)
+    if(cancelled)a.stun=1
+    const v=g.resolveCast(u,1).v
+    assert.equal(v.y>0,!cancelled)
+    g.input.preview=v
+    const [hit]=view().contacts
+    assert.equal(hit.target,a)
+    const hidden=slingPreview(g,null,()=>true)
+    assert.deepEqual(hidden.contacts,[])
+    assert.deepEqual(hidden.trails,[])
+    g.input.preview=null
+    assert.ok(g.cast(u,1))
+    while(g.time<hit.at)g.tick(1/30)
+    assert.ok(a.dagger)
+  }
+})

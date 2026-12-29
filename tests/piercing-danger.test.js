@@ -1315,3 +1315,78 @@ test('a dashing Brand relay carries the next selection center and the remaining 
     assert.ok(u.taken>0)
   }
 })
+
+function crossingSweep(id,actor=193,blocker=false){
+  const g=new Match(hero(blocker?167:actor),{autoAttack:false,arcana:{}},null,heroes,null,'Standard',null,hero(id))
+  const [u,a]=g.heroes
+  g.bot=g.defend=()=>{}
+  g.wave=Infinity
+  Object.assign(a,{x:44,y:50,ranks:[1,1,1],revealed:10,nextShop:99})
+  Object.assign(u,{x:52,y:50,nextShop:99})
+  const k=blocker?g.makeHero(hero(actor),u.team,1):u
+  Object.assign(k,{x:51,y:50,ranks:[1,1,1],nextShop:99})
+  if(blocker){g.heroes.push(k);g.units.push(k)}
+  const step=(n=1)=>{while(n-->0)g.tick(dt)}
+  const shots=()=>id===153?g.daggers:g.dajiShots
+  function fire(){
+    assert.ok(g.cast(a,id===153?1:0,east))
+    return shots()[0]
+  }
+  function check(at){
+    assert.ok(shots().length)
+    while(g.time<3&&shots().length&&!u.taken){
+      assert.equal(piercingDanger(g,u)?.hits[0]?.at,at)
+      assert.equal(incomingHits(g,u)?.find(hit=>hit.source===shots()[0])?.at,at)
+      step()
+    }
+    assert.equal(u.taken?g.time:undefined,at)
+  }
+  return {g,u,k,step,fire,check}
+}
+
+test('Sling checks the prior dash position and Soul Impact checks the current one through expiry',()=>{
+  // At x=54 the trailing wave can still catch a dash on tick 28, but not on tick 29.
+  for(const [id,delay,x,inward,outward] of [[153,0,51,13],[153,5,51,14],[109,9,51,19],[109,21,54,28,25],[109,22,54,0,25]]){
+    for(const enter of [false,true]){
+      const {g,u,step,fire,check}=crossingSweep(id)
+      Object.assign(u,{x,y:enter?54:50})
+      const p=fire()
+      step(delay)
+      assert.ok(g.cast(u,1,enter?north:{x:0,y:1}))
+      step(Math.max(0,(id===153?3:11)-delay))
+      const kind=id===153?'sling':'soul'
+      assert.ok(projectileImpact(g,u,p,kind,()=>({x,y:50})))
+      assert.equal(projectileImpact(g,u,p,kind,()=>({x,y:54})),undefined)
+      const tick=enter?inward:outward
+      check(tick?tick/30:undefined)
+    }
+  }
+})
+
+test('a moving hero stops Sling through immunity only if visible and in its swept box',()=>{
+  for(const enter of [false,true]){
+    const {g,u,k,step,fire,check}=crossingSweep(153,193,true)
+    k.y=enter?54:50
+    fire()
+    assert.ok(g.cast(k,1,enter?north:{x:0,y:1}))
+    k.invulnerable=1
+    step(3)
+    const concealed=g.concealed.bind(g)
+    g.concealed=(e,team)=>e===k||concealed(e,team)
+    assert.equal(piercingDanger(g,u).hits[0].at,14/30)
+    g.concealed=concealed
+    check(enter?undefined:14/30)
+    assert.equal(k.taken,0)
+  }
+})
+
+test('Sling and Soul Impact skip airborne heroes and catch a landing on its first targetable tick',()=>{
+  for(const [id,delay,arrival] of [[153,6,0],[153,31,45],[109,0,0],[109,24,45]]){
+    const {g,u,step,fire,check}=crossingSweep(id,123)
+    assert.ok(g.cast(u,2,{...east,distance:1}))
+    step(delay)
+    fire()
+    step(id===153?3:11)
+    check(arrival?arrival/30:undefined)
+  }
+})

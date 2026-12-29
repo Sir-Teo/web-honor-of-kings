@@ -38,7 +38,9 @@ export function piercingTrace(g,u,origin,v,hidden,draw,trails){
   const damage=draw?.damage??draw?.power??(oak?oakDamage(u.ranks[0]-1,u.bonus?.attack||0):dajiDamage(u,0))
   const result=[]
   let count=0
-  const plan=g.settings.leadAim&&u===g.player&&motionPlan(g,u,origin,shot,e=>!oak&&e.halberd||hidden(e))
+  const lead=g.settings.leadAim&&u===g.player
+  const dash=!oak&&g.heroes.some(e=>e.tempestDash&&e.team!==u.team)
+  const plan=(lead||dash)&&motionPlan(g,u,origin,shot,e=>!oak&&e.halberd||hidden(e),null,lead)
   const hits=plan?motionHits(plan,v,trails):piercingTargets(g,u,origin,v,shot.area,null,oak)
   for(const hit of hits){
     const e=plan?hit.target:hit
@@ -46,7 +48,9 @@ export function piercingTrace(g,u,origin,v,hidden,draw,trails){
     const at=plan?hit.at:arrival(g.time,shot,along(origin,v,e))
     const scale=oak?oakScale(count):1
     const recalling=recalled(e,g.time,at)
-    result.push({target:e,at,scale,recalling,power:damage*scale,magic:!oak})
+    const contact={target:e,at,scale,recalling,power:damage*scale,magic:!oak}
+    if(!oak&&e.tempestDash&&hit.p)contact.p=hit.p
+    result.push(contact)
     if(!recalling)count++
   }
   if(!oak){
@@ -138,6 +142,15 @@ function blockers(line,n){
 
 function better(a,b){
   return a.heroes-b.heroes||a.focus-b.focus||a.total-b.total
+}
+
+// Bots choose an immediate cast without borrowing the player's queue.
+export function botSoul(g,u,target,direct){
+  const shot=timing(g,u,{release:advanceTime(g.time,dajiRelease(0))})
+  const plan=motionPlan(g,u,u,shot,e=>!e.hero||e.halberd||g.concealed(e,u.team))
+  if(!plan)return null
+  const v=interceptAim(plan,target,direct,true)
+  return motionHits(plan,v).some(h=>h.target===target&&!recalled(target,g.time,h.at))?v:null
 }
 
 export function tapPiercing(g,u,target,original,locked){

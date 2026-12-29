@@ -874,7 +874,7 @@ function tempestDuel(slot,level='Standard',y=50,bot=118){
   g.time=80
   Object.assign(u,{x:44,y:50,ranks:[1,1,1],nextShop:100,cd:[100,100,100],gold:0})
   u.cd[slot]=0
-  Object.assign(v,{x:bot===193?49.5:51,y,ranks:[1,1,1],hp:6000,max:6000,nextShop:100,revealed:100})
+  Object.assign(v,{x:bot===193||bot===153?49.5:51,y,ranks:[1,1,1],hp:6000,max:6000,nextShop:100,revealed:100})
   assert.ok(g.cast(v,1,{x:0,y:y===50?1:-1}))
   const step=n=>{while(n-->0)g.tick(1/tickRate)}
   return {g,u,v,step,cast:()=>act(u,1/tickRate)}
@@ -955,3 +955,47 @@ test('the bot throws Vortex Brand at the current pose when stun cancels Blade Te
   assert.ok(v.hp<v.max)
   assert.equal(v.y,50)
 })
+
+for(const [bot,slot,name] of [[153,1,'Sling'],[109,0,'Soul Impact']]){
+  test(name+' leads Blade Tempest in both directions regardless of hero order',()=>{
+    for(const first of [true,false])for(const [level,y,age] of [['Easy',50,0],['Standard',50,0],['Hard',54,3]]){
+      const {g,u,v,step,cast}=tempestDuel(slot,level,y,bot)
+      if(first)g.heroes.reverse()
+      step(age)
+      cast()
+      assert.ok(u.cd[slot]>g.time)
+      step(30)
+      assert.equal(v.hp<v.max,level!=='Easy')
+      assert.equal((bot===153?v.dagger?.owner:v.captivator)===u,level!=='Easy')
+    }
+  })
+
+  test(name+(bot===153?' clears':' pierces')+' another hero to reach Kaizer during Blade Tempest',()=>{
+    const {g,v,step,cast}=tempestDuel(slot,'Standard',50,bot)
+    const other=Object.assign(g.makeHero(heroes.find(h=>h.id===166),0,1),{x:47,y:50,revealed:100})
+    g.heroes.push(other)
+    g.units.push(other)
+    g.target=()=>v
+    cast()
+    step(30)
+    assert.ok(v.hp<v.max)
+    assert.equal(other.hp<other.max,bot===109)
+  })
+
+  test(name+' is saved when Blade Tempest carries Kaizer beyond the launch range',()=>{
+    const {g,u,v,cast}=tempestDuel(slot,'Standard',50,bot)
+    Object.assign(u,{x:v.x,y:bot===153?43.2:40})
+    assert.ok(dist(u,v)<(bot===153?7:11))
+    cast()
+    assert.equal(u.cd[slot],0)
+  })
+
+  test(name+' aims at the current pose if a stun cancels Blade Tempest',()=>{
+    const {g,v,step,cast}=tempestDuel(slot,'Standard',50,bot)
+    v.stun=g.time+1
+    cast()
+    step(24)
+    assert.equal(v.y,50)
+    assert.ok(v.hp<v.max)
+  })
+}

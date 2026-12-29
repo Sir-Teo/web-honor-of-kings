@@ -382,3 +382,39 @@ test('a countdown can move above a full lower row while reserving its complete h
   assert.deepEqual(find(true),{left:71,right:249,top:411,bottom:433})
   assert.equal(markerPosition(160,463,160,320,568,controls,{above:true}),undefined)
 })
+
+test('Soul Impact checks the committed dash on each sweep with or without walk prediction',()=>{
+  for(const leadAim of [true,false])for(const drag of [true,false])for(const y of [50,54]){
+    const g=new Match(hero(109),{leadAim,groupAim:false,autoAttack:false,arcana:{}},null,heroes,null,'Standard',null,hero(193))
+    const [u,a]=g.heroes
+    g.bot=g.defend=()=>{}
+    g.wave=Infinity
+    Object.assign(u,{x:44,y:50,nextShop:100,ranks:[1,1,1]})
+    Object.assign(a,{x:51,y,nextShop:100,ranks:[1,1,1],hp:6000,max:6000,revealed:10})
+    assert.ok(g.cast(a,1,{x:0,y:y===50?1:-1}))
+    const v=g.resolveCast(u,0,drag?east:null).v
+    if(drag)assert.equal(v,east)
+    Object.assign(g.input,{preview:v,shape:shape(u.hero,0)})
+    const view=()=>piercingPreview(g,null,()=>false)
+    const plan=view(),hit=plan.contacts[0]
+    const hidden=piercingPreview(g,null,()=>true)
+    assert.deepEqual(hidden.trails,[])
+    assert.deepEqual(hidden.contacts,[])
+    assert.equal(plan.trails[0].inside,!!hit)
+    if(leadAim&&!drag)assert.equal(hit.target,a)
+    if(drag)assert.equal(!!hit,y===54)
+    const loss=hit&&piercingForecast(g,u,hit).hpLoss
+    g.input.preview=null
+    assert.ok(g.cast(u,0,drag?east:null))
+    for(let n=0;n<30&&!a.taken;n++){
+      if(g.dajiShots[0]?.drawing)assert.equal(view().contacts[0]?.at,hit?.at)
+      g.tick(1/30)
+    }
+    assert.equal(!!a.taken,!!hit)
+    if(hit){
+      assert.equal(g.time,hit.at)
+      assert.ok(distance(hit.p,a)<1e-8)
+      assert.equal(Math.round(a.taken),Math.round(loss))
+    }
+  }
+})
