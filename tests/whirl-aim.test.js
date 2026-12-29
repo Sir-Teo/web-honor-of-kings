@@ -344,3 +344,18 @@ test('Whirl follows released dashes through a silence and its next active scan, 
     assert.equal(u.whirls[0].visits.has(v),enters)
   }
 })
+
+test('Whirl follows a sweep, vault, Fury backstep and Starburn across skipped scans',()=>{
+  for(const [id,slot] of [[105,0],[538,1],[538,2],[129,2],[167,1]])for(const dir of [1,-1]){
+    const {g,u,v,cast,timers,step}=scene(11,id)
+    g.settings.leadAim=false
+    Object.assign(u,{x:43,y:44,indomitable:4})
+    cast()
+    Object.assign(v,{x:47.5,y:44})
+    g.add(0,'minion',{x:v.x+dir*(id===167?3:5),y:v.y},5000,1,1)
+    assert.ok(g.cast(v,slot,{x:dir,y:0,distance:5}))
+    const due=timers()?.timers[0]?.at
+    for(let i=0;i<45&&!u.whirls[0].visits.has(v);i++)step()
+    assert.equal(u.whirls[0].visits.has(v)?g.time:undefined,due)
+  }
+})

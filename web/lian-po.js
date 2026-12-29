@@ -26,6 +26,12 @@ export function gainSpirit(u,amount,t){
   if(u.spirit===100)u.fullSpiritAt=t
 }
 
+// Damage adds Spirit immediately, before the end-of-tick combat gain.
+export function spiritContact(u,t){
+  gainSpirit(u,8,t)
+  u.combatUntil=advanceTime(t,5)
+}
+
 // Combat builds Spirit after this tick's contacts. Outside combat,
 // each decay spends ten Spirit and pays a heal, even at low Spirit.
 export function spiritTick(u,t,dt){

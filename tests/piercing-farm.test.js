@@ -4578,3 +4578,75 @@ test('the fuse follows the current sweep before it reaches the landing point',()
     assert.equal(m.hp,hit?0:36)
   }
 })
+
+test('Dian Wei can block Volley or several Fireballs during the Fury backstep and Cleave charge',()=>{
+  for(const [slot,offset,arrows,flames] of [
+    [0,0,1,5],[0,2,0,4],[0,3,0,2],[2,0,0,5],[2,2,0,4],[2,3,1,2]
+  ])for(const arrow of [true,false]){
+    const {g,u,a,m,other,step,forecast}=scene(arrow?110:142)
+    other.y=55
+    a.ranks=[1,1,1]
+    const ticks=arrow?6:12,count=arrow?arrows:flames
+    assert.ok(g.cast(a,arrow?2:0,{x:1,y:0}))
+    step((arrow?26:8)-(slot?7:0))
+    const e=Object.assign(g.makeHero(hero(129),1,1),{
+      x:a.x+3,y:a.y+offset,ranks:[1,1,1],revealed:g.time+5
+    })
+    g.heroes.push(e)
+    g.units.push(e)
+    const y=offset?-1:1
+    const target=g.add(0,'minion',{x:e.x,y:e.y+y*5.5},5000,1,1)
+    assert.ok(g.cast(e,slot,{x:0,y,distance:5.5}))
+    if(slot)step(7)
+    else g.attack(e,target)
+    const d=e.dianMotion
+    assert.ok(d)
+    assert.equal(lastHitHint(g,m),!count)
+    m.hp=3000
+    const before=[g.seed,m.hp,e.x,e.y,e.hp,d.safe,d.lostTarget]
+    const trace=()=>laneSpellContacts(g,u.team,ticks).get(m)??[]
+    assert.deepEqual(trace().map(h=>h.tick),Array(count).fill(ticks))
+    const predicted=forecast().hp
+    const visible=g.concealed.bind(g)
+    g.concealed=(unit,t)=>unit===e||visible(unit,t)
+    assert.equal(trace().length,arrow?1:5)
+    g.concealed=visible
+    if(arrow){
+      e.stun=g.time+1
+      assert.equal(trace().length,slot?count:offset?1:0)
+      e.stun=0
+    }
+    assert.deepEqual([g.seed,m.hp,e.x,e.y,e.hp,d.safe,d.lostTarget],before)
+    step(ticks-1)
+    assert.equal(m.hp,3000)
+    step()
+    assert.ok(Math.abs(m.hp-predicted)<1e-7)
+  }
+})
+
+test('a Time Bomb can reach a soldier only during the retreat of a point-blank Fury',()=>{
+  for(const [age,burst] of [[5,false],[6,true],[10,true],[13,false]]){
+    const {g,u,a,m,other,step}=scene(118,169,6,10)
+    a.ranks=[1,1,1]
+    other.hp=0
+    const e=Object.assign(g.makeHero(hero(129),1,1),{
+      x:m.x-4,y:m.y,ranks:[1,1,1],revealed:10,nextShop:Infinity
+    })
+    g.heroes.push(e)
+    g.units.push(e)
+    assert.ok(g.cast(a,0,forwardCast))
+    step(20)
+    const bomb=e.bomb
+    step(Math.round((bomb.until-g.time)*30)-age)
+    g.add(0,'minion',{x:e.x-.5,y:e.y},5000,1,1)
+    assert.ok(g.cast(e,2,{x:-1,y:0,distance:.5}))
+    assert.equal(e.dianMotion.end.x,e.x)
+    const hits=laneSpellContacts(g,u.team,age).get(m)??[]
+    assert.deepEqual(hits.map(h=>[h.kind,h.tick]),burst?[['fuse',age]]:[])
+    assert.equal(e.bomb,bomb)
+    step(age-1)
+    assert.equal(m.hp,36)
+    step()
+    assert.equal(m.hp,burst?0:36)
+  }
+})

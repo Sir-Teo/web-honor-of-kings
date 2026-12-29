@@ -2074,12 +2074,14 @@ test('a charging hero between an ally and the player keeps Resist below the mark
 })
 
 test('the shop and a cub leave room for a bomb carrier and its caster beside Smite',()=>{
-  for(const leap of [false,true])for(const locked of [false,true])for(const blocked of [false,true]){
+  for(const motion of ['dash','leap','fury','portrait'])for(const locked of [false,true])for(const blocked of [false,true]){
     const {self,ally,enemy,camp,draw}=fight(320)
     Object.assign(self,{x:160,y:212.59,width:69.565})
     Object.assign(ally,{x:21.53,y:180.01,width:69.565,body:{left:13,right:30,top:195,bottom:218}})
     Object.assign(enemy,{x:69.57,y:170.27,width:69.565,body:{left:53,right:79,top:191.84,bottom:213}})
-    if(leap){
+    if(motion==='fury')Object.assign(enemy,{x:104.34,y:177.92,body:{left:93,right:113,top:193.75,bottom:218}})
+    if(motion==='portrait')Object.assign(enemy,{x:104.34,y:177.92,body:{left:90.43,right:118.26,top:209.57,bottom:237.4}})
+    if(motion==='leap'){
       Object.assign(enemy,{x:76.52,y:173.05,body:{left:64.75,right:87.76,top:201.27,bottom:221.66}})
       enemy.u.indomitable=61
     }
@@ -2094,6 +2096,10 @@ test('the shop and a cub leave room for a bomb carrier and its caster beside Smi
       continue
     }
     const boxes=[self.bounds,ally.bounds,enemy.bounds,camp.bounds,cub.bounds]
+    if(motion==='portrait'||motion==='fury'){
+      assert.ok(self.bounds.left>104.34+1.5*69.565/5)
+      assert.ok(self.x-93*self.heroScale<160)
+    }
     for(const [i,b] of boxes.entries())for(const o of [...hud,ally.body,enemy.body,...boxes.slice(i+1)])
       assert.ok(!overlaps(b,o),JSON.stringify({locked,b,o}))
     assert.ok(enemy.compact?.status&&ally.compact&&ally.bounds.top>=enemy.bounds.bottom)
@@ -2218,5 +2224,26 @@ test('an enemy charge starting beside a marked camp leaves both health bars clea
       assert.ok(!overlaps(b,o),JSON.stringify({locked,b,o}))
     assert.ok(enemy.compact?.status&&ally.compact&&enemy.bounds.bottom<=ally.bounds.top)
     assert.ok(Math.abs(camp.x-370)<camp.width/2)
+  }
+})
+
+test('a leaping enemy keeps the cub clear between the roster and a marked golem',()=>{
+  for(const locked of [false,true])for(const blocked of [false,true]){
+    const {self,ally,enemy,camp,draw}=fight()
+    Object.assign(ally,{x:205.56,y:71.55,body:{left:196,right:216,top:89.5,bottom:114.77}})
+    Object.assign(enemy,{x:257.63,y:44.93,body:{left:246.32,right:266.46,top:61.46,bottom:89.17}})
+    if(locked)Object.assign(enemy,{selection:'Battle_bgHp_Select2',barLock:true})
+    Object.assign(camp,{x:370,labelX:370,y:60.87,left:51.3,right:51.3,above:26,below:14})
+    const cub={u:{buff:'azure'},x:185.59,y:52.27,left:23.15,right:23.15,above:3,below:12}
+    const hud=[{left:132,right:blocked?262:252,top:1,bottom:35.5}]
+    draw({bars:[self,ally,enemy],units:[camp,cub],hud})
+    if(blocked){
+      assert.equal(enemy.compact,null)
+      continue
+    }
+    assert.ok(enemy.compact?.status&&camp.x===370)
+    assert.ok(enemy.bounds.left<257.63&&enemy.bounds.right>257.63)
+    for(const o of [...hud,self.bounds,ally.bounds,camp.bounds,cub.bounds,enemy.body,ally.body])
+      assert.ok(!overlaps(enemy.bounds,o),JSON.stringify({locked,o}))
   }
 })

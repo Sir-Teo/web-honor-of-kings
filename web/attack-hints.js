@@ -226,7 +226,8 @@ export function bindAttackHints(g,buttons,reduced,describeControl){
   tower.style.setProperty('--light-size',lightSize)
   let tick,hover,shots,unitCount,bag,aiming,buffer,enabled=false,structure=null
   let lock,precision,mode,advanced,warnings,display,moveX,moveY,flick,deadline,lead
-  let start,paint,index=-1,finishing
+  const motions=[]
+  let start,paint,index=-1,finishing,charged=false
   const end=clip.frames.length-1
   return (steps,remainder,previews)=>{
     const {settings,player,input,time}=g
@@ -243,7 +244,18 @@ export function bindAttackHints(g,buttons,reduced,describeControl){
     const wheel=input.precision
     const precise=wheel&&!wheel.pending&&!wheel.opening?wheel.target??false:wheel
     const due=basicDeadline(player)
-    const changed=steps||flick!==input.flick||moveX!==input.move.x||moveY!==input.move.y||tick!==time||
+    // Practice can start a dash on a paused clock. Invalidate the
+    // charged sword's tower warning on both a new route and its end.
+    const primed=warn&&player.charge>time
+    let motionChanged=charged!==primed
+    charged=primed
+    if(primed)for(let i=0;i<g.heroes.length;i++){
+      const e=g.heroes[i]
+      const route=e.sweepDash||e.leap||e.dianMotion||e.star||e.nimbus||e.staffDash||
+        e.chargeDash||e.lightningDash||e.tempestDash||e.halberd
+      if(motions[i]!==route){motions[i]=route;motionChanged=true}
+    }
+    const changed=steps||motionChanged||flick!==input.flick||moveX!==input.move.x||moveY!==input.move.y||tick!==time||
       hover!==input.hover||shots!==g.shots||unitCount!==g.units.length||bag!==player.bag||
       aiming!==aim||buffer!==input.bufferedAttack||lock!==input.lock||precision!==precise||
       mode!==input.attackMode||advanced!==settings.advanced||deadline!==due||lead!==settings.leadAim

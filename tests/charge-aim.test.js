@@ -1,6 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {defensePath,movingContacts} from '../web/attack-forecast.js'
+import {directAttackRisk} from '../web/attack-hints.js'
+import {counterRisk} from '../web/counter-risk.js'
+import {startCountersiege} from '../web/countersiege.js'
 import {Match} from '../web/game.js'
 import {rideNimbus} from '../web/wukong.js'
 import {heroes} from '../web/heroes.js'
@@ -643,5 +646,82 @@ test('a queued dash samples a flick once, including when a stun consumes that st
     assert.ok(Math.abs(plan.origin.x-u.x)<1e-7)
     step()
     assert.equal(!!u.chargeDash,!!stun)
+  }
+})
+
+test('Charge checks dash reach on release and tracks the sword through a committed escape',()=>{
+  for(const [id,slot,age,wait] of [[105,0,0,1],[538,1,0,1],[538,2,4,4],[129,2,4,1],[167,1,0,1]]){
+    for(const lead of [false,true])for(const sword of [false,true]){
+      const d=sword?3:6.8
+      const {g,u,v,timer,aim,cast,step}=scene(d,id)
+      g.settings.leadAim=lead
+      Object.assign(u,{x:43,y:44})
+      Object.assign(v,{x:u.x+d,y:44})
+      g.add(0,'minion',{x:v.x+(id===167?3:5),y:v.y},5000,1,1)
+      assert.ok(g.cast(v,slot,{x:1,y:0,distance:5}))
+      step(age)
+      u.x=v.x-d
+      if(!sword){
+        u.shotReady=g.time+4/30
+        const plan=aim()
+        assert.equal(!!plan.path,!plan.targets.includes(v))
+        cast()
+        step(4)
+        assert.ok(u.charge>g.time)
+        assert.equal(!!plan.path,!!u.chargeDash)
+        continue
+      }
+      u.charge=3
+      u.next=g.time+wait/30
+      const plan=timer()
+      assert.equal(plan.label,'Miss · 0.3s')
+      Object.assign(g.input,{attack:true,attackPressed:true,attackMode:'basic'})
+      step()
+      g.input.attack=false
+      step(wait-1)
+      assert.equal(u.lastStrike?.target,v)
+      const committed=timer()
+      assert.equal(committed.miss,true)
+      assert.ok(Math.hypot(plan.point.x-committed.point.x,plan.point.y-committed.point.y)<1e-7)
+      step(9)
+      assert.equal(v.hp,9000)
+    }
+  }
+})
+
+test('a charged tap forecasts the actual tower switch and reflected HP when both heroes dash',()=>{
+  for(const id of [105,167,537,538,129,193])for(const dx of [-1,1])for(const wait of [1,4]){
+    const {g,u,v,step,timer}=scene(3,id)
+    Object.assign(g.settings,{leadAim:false,tapHealthBars:true})
+    Object.assign(u,{x:43,y:44,indomitable:20})
+    Object.assign(v,{x:46,y:44})
+    g.sample=()=>false
+    g.add(0,'minion',{x:v.x+dx*(id===167?3:5),y:v.y},5000,1,1)
+    const slot=id===105||id===537?0:id===129?2:1
+    assert.ok(g.cast(v,slot,{x:dx,y:0,distance:5}))
+    step(id===193?3:id===129?4:0)
+    Object.assign(u,{x:v.x-3,charge:g.time+3,next:wait===1?g.time:g.time+wait/30})
+    const cover=g.add(0,'minion',{x:u.x,y:u.y+3},5000,1,1)
+    const tower=g.add(1,'tower',{x:u.x+2,y:u.y+2},5000,1,1)
+    Object.assign(tower,{range:11,focus:cover})
+    g.defenses=[tower]
+    startCountersiege(g,v)
+    const before=[g.time,g.seed,u.hp,v.hp,v.spirit,v.sweepDash?.seen.size]
+    const plan=timer(),risk=directAttackRisk(g,v)
+    const loss=wait===1?counterRisk(g,u,v,true)?.loss:undefined
+    assert.deepEqual([g.time,g.seed,u.hp,v.hp,v.spirit,v.sweepDash?.seen.size],before)
+    let returned=0
+    const hurt=g.hurt.bind(g)
+    g.hurt=(actor,target,...args)=>{
+      const hp=target.hp,result=hurt(actor,target,...args)
+      if(target===u&&args[4]==='Countersiege')returned+=hp-u.hp
+      return result
+    }
+    assert.ok(g.tapLock(v,'bar'))
+    step(wait+10)
+    const tag=[id,dx,wait].join(' ')
+    assert.equal(tower.focus===u,!!risk,tag)
+    if(plan?.forecast)assert.ok(Math.abs(v.hp-plan.forecast.remaining)<1e-6,tag)
+    if(wait===1)assert.ok(Math.abs((loss??0)-returned)<1e-6,tag)
   }
 })

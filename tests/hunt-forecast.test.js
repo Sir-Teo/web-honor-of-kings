@@ -4958,3 +4958,38 @@ test('the terrain-limited Burst Ram and Cloudchaser paths screen Volley and Fire
     assert.ok(Math.abs(v.hp-(hint.remaining??1630))<1e-7)
   }
 })
+
+test('Smite checks the actual Fury and Cleave route before each Volley or Barrage contact',()=>{
+  for(const [slot,offset,arrows,flames] of [
+    [0,0,0,5],[0,2,0,2],[0,3,1,1],[2,0,0,5],[2,1.5,0,4],[2,3,1,1]
+  ])for(const arrow of [true,false]){
+    const {g,u,v,step,cue}=scene()
+    const a=Object.assign(g.heroes[1],g.makeHero(heroes.find(h=>h.id===(arrow?110:142)),u.team,1),{
+      x:v.x-6,y:v.y,ranks:[1,1,1]
+    })
+    v.hp=1630
+    if(arrow)v.aggro=null
+    assert.ok(g.cast(a,arrow?2:0,{x:1,y:0,distance:6}))
+    step((arrow?26:8)-(slot?7:0))
+    // The lock keeps enemy Cleave outside the camp. Only the allied
+    // spell changes HP, so its predicted damage is directly observable.
+    const e=Object.assign(g.makeHero(heroes.find(h=>h.id===129),1,1),{
+      x:a.x+(slot?3:1.5),y:a.y+offset,ranks:[1,1,1],revealed:g.time+5,nextShop:Infinity
+    })
+    g.heroes.push(e)
+    g.units.push(e)
+    const y=offset?-1:1
+    const target=g.add(0,'minion',{x:e.x,y:e.y+y*5.5},5000,1,1)
+    assert.ok(g.cast(e,slot,{x:0,y,distance:5.5}))
+    if(slot)step(7)
+    else g.attack(e,target)
+    const ticks=arrow?6:12,count=arrow?arrows:flames,hint=cue()
+    assert.equal(huntContacts(g,u,v,advanceTime(g.time,ticks/30)).length,count)
+    if(count)assert.equal(hint.reason,arrow?'Volley → Smite':'Fireballs → Smite')
+    else assert.equal(hint.text,'30 HP to Smite')
+    step(ticks-1)
+    assert.equal(v.hp,1630)
+    step()
+    assert.ok(Math.abs(v.hp-(hint.remaining??1630))<1e-7)
+  }
+})

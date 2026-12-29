@@ -3,8 +3,8 @@ const assert=require('node:assert/strict')
 
 async function check(browser,width,height,tagPrefix){
   const gao=tagPrefix==='gao',moon=tagPrefix==='moon',staff=tagPrefix==='staff'
-  const charge=tagPrefix==='charge'
-  const skill=gao?'.spell.s2':'.spell.s0'
+  const charge=tagPrefix==='charge',sling=tagPrefix==='sling'
+  const skill=sling?'.spell.s1':gao?'.spell.s2':'.spell.s0'
   const page=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:'reduce'})
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
@@ -18,6 +18,7 @@ async function check(browser,width,height,tagPrefix){
           const pointer=pointToContact(hud,x,y,color,w,h,taken)
           if(target===window.foe)window.contactPointer={x,y,pointer}
         }`)
+      .replace('const sling=!split','const sling=window.slingRead=!split')
       .replace('placeUnitBars(otherBars,occupied,w,h)', '$&;window.staffBar=sorted.find(b=>b.u===window.foe)?.bounds')
       .replace('const bars=[],otherBars=[]',`
         if(sweepAim?.contacts.get(window.foe)?.position)
@@ -28,7 +29,7 @@ async function check(browser,width,height,tagPrefix){
   await page.route('**/game.js',async route=>{
     const response=await route.fetch()
     const body=(await response.text()).replace('matchTeams(pick,pool)',
-      `[[pick.id,117,169,${charge?193:166},184],[${charge?166:staff?167:193},112,${staff?193:167},142,109]].map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))`)
+      `[[pick.id,117,169,${charge?193:166},184],[${charge?166:staff||sling?167:193},112,${staff||sling?193:167},142,109]].map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))`)
     await route.fulfill({response,body})
   })
   await page.route('**/battle.js',async route=>{
@@ -44,7 +45,11 @@ async function check(browser,width,height,tagPrefix){
         g.bot=g.defend=()=>{}
         Object.assign(p,{x:46,y:50,level:4,ranks:[1,1,1],silence:${staff?0:moon?20.2:20.1}})
         window.foe=Object.assign(g.heroes[5],{x:${gao?52:51},y:50,ranks:[1,1,1],revealed:50,hp:5000,max:5000})
-        if(${charge}){
+        if(${sling}){
+          foe.empowered=g.time+4
+          g.attack(foe,g.add(0,'minion',{x:51,y:55.5},5000,1,1))
+          if(!foe.staffDash)throw Error('Staff did not start')
+        }else if(${charge}){
           foe.charge=g.time+4
           g.attack(foe,g.add(0,'minion',{x:51,y:55.5},5000,1,1))
           if(!foe.chargeDash)throw Error('Charge did not start')
@@ -54,7 +59,7 @@ async function check(browser,width,height,tagPrefix){
   })
   await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
   await page.tap('#play')
-  await page.tap(`.roster button:has-text("${gao?'Gao':moon||staff?'Ying':'Lian Po'}")`)
+  await page.tap(`.roster button:has-text("${gao||sling?'Gao':moon||staff?'Ying':'Lian Po'}")`)
   await page.tap('.confirm button')
   await page.waitForFunction(()=>!!window.step)
   await page.waitForFunction(()=>{
@@ -71,6 +76,12 @@ async function check(browser,width,height,tagPrefix){
   }
   const box=await page.locator(skill).boundingBox()
   const press={x:box.x+box.width/2,y:box.y+box.height/2,id:1}
+  if(sling){
+    await slingCrossing(page,send,width,press)
+    assert.deepEqual(errors,[])
+    await page.close()
+    return
+  }
   async function sample(tag,n=0){
     const result=await page.evaluate(([skill,n])=>{
       step(n)
@@ -157,6 +168,52 @@ async function check(browser,width,height,tagPrefix){
 
 // Start the replacement skill on the same Ying page. A Sweep on
 // return is free and must keep its original landing through release.
+async function slingCrossing(page,send,width,press){
+  async function sample(tag,n=0){
+    const frame=await page.evaluate(n=>{
+      step(n)
+      const hit=slingRead?.contacts.find(h=>h.target===foe)
+      return {at:hit?.at,y:hit?.p.y,aria:document.querySelector('.spell.s1').getAttribute('aria-description')}
+    },n)
+    if(process.env.CAPTURE)await page.screenshot({path:'.work/sling-staff-'+tag+'-'+width+'.png'})
+    return frame
+  }
+  await send('touchStart',press)
+  await send('touchMove',{...press,x:press.x+32})
+  await page.waitForSelector('#skillWheel:not(.tapAim):visible')
+  const miss=await sample('miss')
+  assert.equal(miss.at,undefined)
+  assert.match(miss.aria,/Wukong dashes clear/)
+  await send('touchMove',press)
+  await page.waitForSelector('#skillWheel.tapAim:visible')
+  const held=await sample('held')
+  assert.match(held.aria,/Wukong · Dash path · Sling · [0-9.]+s · −[0-9]+ HP/)
+  assert.ok(held.y>52)
+  await send('touchEnd')
+  const queued=await sample('queued',1)
+  assert.ok(await page.evaluate(()=>game.input.bufferedSkill?.i===1))
+  const cancel=page.getByRole('button',{name:/^Cancel queued /})
+  assert.equal(await cancel.evaluate(el=>{
+    const r=el.getBoundingClientRect()
+    if(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)!==el)return 'blocked'
+    return el.parentElement.classList.contains('rimIcon')
+  }),width===320,'Keep Cancel clickable without hiding the hero or Sling ring')
+  const flying=await sample('flight',6)
+  for(const frame of [queued,flying]){
+    assert.equal(frame.at,held.at)
+    assert.equal(frame.y,held.y)
+  }
+  const result=await page.evaluate(()=>{
+    for(let i=0;i<24&&!foe.dagger;i++)step(1)
+    return {at:game.time,hit:!!foe.dagger,y:foe.y,loss:Math.round(5000-foe.hp)}
+  })
+  assert.ok(result.hit)
+  assert.equal(result.at,held.at)
+  assert.equal(result.y,held.y)
+  assert.ok(held.aria.includes('−'+result.loss+' HP'))
+  console.log(width,'Sling staff held, queued, flying and live',result)
+}
+
 async function sweep(page,send,width,staff=false){
   await page.evaluate(staff=>{
     const p=game.player
@@ -246,7 +303,7 @@ async function sweep(page,send,width,staff=false){
 ;(async()=>{
   const browser=await launchChrome({canvas:true})
   try{
-    const tags=['gao','ram','moon','staff','charge']
+    const tags=['gao','ram','moon','staff','charge','sling']
     for(const tag of process.argv[3]?[process.argv[3]]:tags){
       assert.ok(tags.includes(tag))
       await check(browser,320,568,tag)

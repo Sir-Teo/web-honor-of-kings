@@ -1,4 +1,4 @@
-import {preDashPoint} from './kaizer.js'
+import {strikeDash,strikeDashPoint} from './strike-motion.js'
 import {drawInterrupted} from './control.js'
 import {shape} from './aim.js'
 import {slingRelease,slingBox,slingDistance,slingBack} from './gao-motion.js'
@@ -28,10 +28,10 @@ function slingFrames(g,p,bot=false){
   return steps
 }
 
-// The dagger resolves after takeoff checks and before Kaizer moves.
+// The dagger resolves after takeoff checks and before hero dashes.
 // Use that same pose for lane stops, camp damage and manual headings.
 function position(g,e,at,walk){
-  return e.halberd||e.tempestDash?preDashPoint(g,e,at):walk?walk(e,at):e
+  return e.halberd||strikeDash(e)?strikeDashPoint(g,e,at,true):walk?walk(e,at):e
 }
 
 // Resolve contacts before each walk. A blocked hero still stops the
@@ -42,7 +42,7 @@ function trace(g,u,origin,v,steps,point,hidden,{shot,units=g.units,before,power}
   const hits=[]
   for(const e of units){
     if(e.team===u.team||!e.hp||e.kind==='tower'||e.kind==='base'||e.returning||shot?.seen.has(e))continue
-    if(!e.tempestDash&&!e.halberd&&(Math.abs(e.x-origin.x)>range||Math.abs(e.y-origin.y)>range))continue
+    if(!strikeDash(e)&&!e.halberd&&(Math.abs(e.x-origin.x)>range||Math.abs(e.y-origin.y)>range))continue
     if(hidden(e))continue
     for(const step of steps){
       if(e.recall>g.time&&e.recall<step.at-1e-8)break
@@ -119,12 +119,12 @@ export function slingPreview(g,flash,hidden,{committed=false}={}){
   // Show a dodge only if the original position would have been hit
   // before any other visible hero stopped the dagger.
   for(const e of g.heroes){
-    if(!e.tempestDash||e.team===u.team||!e.hp||shot?.seen.has(e)||e===stop?.target||hidden(e))continue
+    if(!strikeDash(e)||e.team===u.team||!e.hp||shot?.seen.has(e)||e===stop?.target||hidden(e))continue
     const step=steps.find(s=>coversStrike(s,origin,v,e))
     if(!step||e.untargetableUntil>step.at)continue
     const d=(e.x-origin.x)*v.x+(e.y-origin.y)*v.y
     if(stop?.target.hero&&(stop.at<step.at||stop.at===step.at&&stop.d<=d))continue
-    const p=preDashPoint(g,e,step.at)
+    const p=strikeDashPoint(g,e,step.at,true)
     if(p&&p!==e)trails.push({target:e,p,inside:false})
   }
   const guide=stop?.target.hero?{...spec,reach:Math.max(0,stop.d)}:spec
@@ -143,7 +143,7 @@ export function botSling(g,u,target,direct){
 
 function slingBearing(g,u,target,direct,origin,bot){
   const point=stridePositions(g,u),steps=slingFrames(g,null,bot)
-  if(!bot&&!target.tempestDash&&!target.halberd&&point(target,steps[0].at)===target)return direct
+  if(!bot&&!strikeDash(target)&&!target.halberd&&point(target,steps[0].at)===target)return direct
   const hidden=e=>g.concealed(e,u.team)
   const reaches=v=>trace(g,u,origin,v,steps,point,hidden,{units:g.heroes})[0]?.target===target
   if(reaches(direct))return direct
@@ -155,7 +155,7 @@ function slingBearing(g,u,target,direct,origin,bot){
     const v=facing((a+b)/2)
     if(reaches(v))return v
   }
-  if(!target.tempestDash||!ranges.length)return null
+  if(!strikeDash(target)||!ranges.length)return null
   // A closer hero may cover the middle but leave a side open. Split
   // the target windows at visible blockers, then verify first contact.
   const edges=[]

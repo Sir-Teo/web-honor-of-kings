@@ -37,7 +37,7 @@ export function directionalDash(u,i,t){
 // release tick. A manual direction never passes through this projection.
 export function sweepRelease(g,i){
   const {id}=g.player.hero
-  if(!(id===153&&i===2||id===537&&i<2||id===538&&(i<2||i===2&&starMode(g.player.star,g.time)!=='circle')))return
+  if(!(id===153&&(i===1||i===2)||id===537&&i<2||id===538&&(i<2||i===2&&starMode(g.player.star,g.time)!=='circle')))return
   const wait=previewWait(g,i)
   if(!wait)return
   const at=advanceTime(g.time,wait)

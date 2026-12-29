@@ -55,7 +55,9 @@ export function homingMotion(g,u,fightAt,afterWalk=false,walkAs){
   const walk=sample(defenseMotion(scene,runner,fightAt,runner,walkAs))
   if(!walk)return dash
   const last=!afterWalk&&vault?impactTime(g.time,end-g.time):end
-  return at=>to!==u&&at<=last?dash(at):walk(at)
+  const motion=at=>to!==u&&at<=last?dash(at):walk(at)
+  if(dash.contactAt!=null)motion.contactAt=dash.contactAt
+  return motion
 }
 
 // Sprint, Divine Wind and Kaizer's passive all change speed in combat.

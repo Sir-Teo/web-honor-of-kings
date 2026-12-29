@@ -143,7 +143,7 @@ export function advancePoint(g,u,e,frame){
 
 // Remove only the defender from the collision order, so walking and
 // Flash can put them ahead of a blocker. Practice keeps every body.
-export function advanceFrames(g,u,h,d,{start:t=g.time,viewer=h,leadAim=false}={}){
+export function advanceFrames(g,u,h,d,{start:t=g.time,viewer=h,leadAim=false,viewerAt}={}){
   const {p:origin,start}=d.wave,v=d.dir
   const frames=[],bodies=[]
   let lo=d.covered,before=true
@@ -162,11 +162,12 @@ export function advanceFrames(g,u,h,d,{start:t=g.time,viewer=h,leadAim=false}={}
   if(!frames.length)return frames
   for(const e of g.units){
     if(e===h){before=false;continue}
-    const forced=u===g.player&&viewer===u&&(e.tempestDash||e.nimbus)
+    const projected=e===viewer&&viewerAt
+    const forced=projected||u===g.player&&viewer===u&&(e.tempestDash||e.nimbus)
     if(e.kind==='tower'||e.kind==='base'||enemyDistance(u,e,origin,forced?Infinity:range,end)<0)continue
     if(g.concealed(e,viewer.team,undefined,viewer))continue
     if(forced){
-      bodies.push({e,before,points:frames.map(f=>advancePoint(g,u,e,f))})
+      bodies.push({e,before,points:frames.map(f=>projected?viewerAt(f.at):advancePoint(g,u,e,f))})
       continue
     }
     const track=leadAim&&projectileStride(g,u,e)
@@ -214,9 +215,9 @@ export function vaultPath(g,u,v,{start=g.time,viewer=u,leadAim=false,origin}={})
 
 // Roaming and healing see Advance contact before the airborne step.
 // Start with the remaining strip, never rescan an already cleared part.
-export function advanceSupport(g,u,afterWalk=false,viewer=u){
+export function advanceSupport(g,u,afterWalk=false,viewer=u,viewerAt){
   const d=u.sweepDash
-  const last=advanceFrames(g,u,null,d,{viewer,leadAim:g.settings?.leadAim}).at(-1)
+  const last=advanceFrames(g,u,null,d,{viewer,viewerAt,leadAim:g.settings?.leadAim}).at(-1)
   if(!last?.block)return at=>sweepPoint(d,at)
   const distance=Math.max(last.lo,last.block.along-lead)
   const contact=dashLanding(d.wave.p,d.dir,distance)

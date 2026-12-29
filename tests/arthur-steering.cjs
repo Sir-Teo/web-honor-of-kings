@@ -2,7 +2,8 @@
 // the skill's bearing or waiting for another simulation tick.
 const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
-const crossing=process.env.EXCALIBUR_DASH==='1'
+const sweep=process.env.CHARGE_SWEEP==='1'
+const crossing=sweep||process.env.EXCALIBUR_DASH==='1'
 
 async function check(browser,width,height){
   const page=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:'reduce'})
@@ -29,7 +30,7 @@ async function check(browser,width,height){
   })
   if(crossing)await page.route('**/game.js',async route=>{
     const response=await route.fetch()
-    const teams=[[166,169,184,167,193],[537,152,153,105,142]]
+    const teams=[[166,169,184,167,193],sweep?[105,152,153,537,142]:[537,152,153,105,142]]
     const body=(await response.text()).replace('matchTeams(pick,pool)',
       JSON.stringify(teams)+'.map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
     await route.fulfill({response,body})
@@ -73,6 +74,48 @@ async function check(browser,width,height){
   async function center(selector,id){
     const b=await page.locator(selector).boundingBox()
     return {x:b.x+b.width/2,y:b.y+b.height/2,id}
+  }
+  if(sweep){
+    const attack=page.locator('#attack')
+    await page.evaluate(()=>{
+      Object.assign(game.player,{x:43,y:44,charge:23,silence:0})
+      Object.assign(foe,{x:46,y:44,ranks:[1,1,1],counterUntil:23,counterSeenAt:20})
+      const tower=game.defenses.find(d=>d.team===1&&d.lane===1&&d.tier===3)
+      const cover=game.add(0,'minion',{x:50,y:46},4000,0,0)
+      Object.assign(cover,{skin:'warrior0',lane:1,speed:0})
+      Object.assign(tower,{x:52,y:44,focus:cover})
+      const proto=CanvasRenderingContext2D.prototype,paint=proto.fillText
+      window.returns=[]
+      proto.fillText=function(text,...args){
+        if(String(text).startsWith('Reflect · '))returns.push(text)
+        return paint.call(this,text,...args)
+      }
+      step()
+    })
+    assert.match(await attack.getAttribute('aria-description'),/Silence on hit/)
+    assert.equal(await attack.getAttribute('data-tower-risk'),'Draws tower fire')
+    assert.ok(await page.evaluate(()=>returns.length>0))
+    if(process.env.CAPTURE)await page.screenshot({path:'.work/charge-sweep-before-'+width+'.png'})
+    await page.evaluate(()=>{
+      returns.length=0
+      if(!game.cast(foe,0,{x:1,y:0}))throw Error('Burst Ram')
+      step()
+    })
+    assert.match(await attack.getAttribute('aria-description'),/Charged strike · Lian Po · 0\.3s windup · Miss/)
+    assert.equal(await attack.getAttribute('data-tower-risk'),null)
+    assert.equal(await page.evaluate(()=>returns.length),0)
+    if(process.env.CAPTURE)await page.screenshot({path:'.work/charge-sweep-'+width+'.png'})
+    await page.tap('#attack')
+    await page.evaluate(()=>step(1))
+    assert.match(await attack.getAttribute('aria-description'),/Lian Po · Miss · 0\.3s/)
+    assert.ok(await page.evaluate(()=>game.player.lastStrike?.target===foe))
+    await page.evaluate(()=>{step(5);step(4)})
+    assert.equal(await page.evaluate(()=>foe.hp),5000)
+    assert.doesNotMatch(await attack.getAttribute('aria-description')||'',/Charged strike/)
+    assert.deepEqual(errors,[])
+    console.log(width,height,'Burst Ram clears the charged sword before contact')
+    await page.close()
+    return
   }
   if(crossing){
     const button='.spell.s1',hold=await center(button,1)

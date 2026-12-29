@@ -4,7 +4,7 @@ const skillGesture=require('./skill-gesture.cjs')
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
 async function check(browser,width,height,id,edge=false,flash=false){
-  const crossing=edge==='cross',thunder=flash==='thunder'
+  const crossing=edge==='cross',thunder=flash==='thunder',vault=flash==='vault'
   const touch=width<1000,canvas=width<600,oak=id===174,sling=id===153,bomb=id===118
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
@@ -33,14 +33,15 @@ async function check(browser,width,height,id,edge=false,flash=false){
   const press=s=>touch?p.tap(s):p.click(s)
   await p.goto(url)
   await press('#solo')
-  await press('.roster button:has-text("'+(thunder?'Devara':flash?'Arthur':'Wukong')+'")')
+  await press('.roster button:has-text("'+(thunder?'Devara':flash&&!vault?'Arthur':'Wukong')+'")')
   await press('#practice')
   await press('.opponents [value="'+id+'"]')
-  if(thunder)await p.evaluate(async()=>{
+  if(thunder||vault)await p.evaluate(async()=>{
     const {Match}=await import('./game.js')
     const tick=Match.prototype.tick
     Match.prototype.tick=function(...args){
       window.hero=this.player
+      window.match=this
       return tick.apply(this,args)
     }
   })
@@ -99,7 +100,7 @@ async function check(browser,width,height,id,edge=false,flash=false){
     return
   }
   const opening=await step(1)
-  if(process.env.CAPTURE)await p.screenshot({path:'.work/incoming-'+width+'.jpg'})
+  if(process.env.CAPTURE)await p.screenshot({path:'.work/'+(vault?'bomb-vault-incoming-':'incoming-')+width+'.jpg'})
   assert.ok(opening.includes(name+(bomb||sling?' · 0.23s':oak?' · 0.10s':' · 0.20s')),opening.join(' '))
   assert.equal(opening.includes('exit'),edge,opening.join(' '))
   if(edge){
@@ -109,6 +110,25 @@ async function check(browser,width,height,id,edge=false,flash=false){
     await p.keyboard.up('s')
     await p.keyboard.up('d')
     assert.deepEqual(await step(4),[])
+  }else if(vault){
+    await p.waitForSelector('.spell.s0[data-block]')
+    const hp=await p.evaluate(()=>{
+      match.add(1,'minion',{x:hero.x+1.2,y:hero.y+1.2},5000,0,0).skin='warrior1'
+      return hero.hp
+    })
+    const dash=await skillGesture(p,p.locator('.spell.s1'),touch)
+    await dash.down()
+    await dash.move(40,40)
+    await dash.up()
+    // Clear the prompt at commitment, before the approach or airborne step.
+    assert.deepEqual(await step(1),[])
+    assert.ok(await p.evaluate(()=>!!hero.sweepDash))
+    await p.waitForSelector('.spell.s0[data-block]',{state:'detached'})
+    assert.deepEqual(await step(3),[])
+    assert.ok(await p.evaluate(()=>!!hero.leap))
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/bomb-vault-clear-'+width+'.png'})
+    assert.deepEqual(await step(count),[])
+    assert.deepEqual(await p.evaluate(()=>[hero.hp,!!hero.bomb]),[hp,false])
   }else if(thunder){
     const dash=await skillGesture(p,p.locator('.spell.s0'),touch)
     await dash.down()
@@ -161,7 +181,7 @@ async function check(browser,width,height,id,edge=false,flash=false){
   }
   assert.deepEqual(errors,[])
   const renderer=await p.locator('canvas[data-layer=ground]').count()?'WebGL':'Canvas'
-  console.log(width,height,name,renderer,edge?'dodged':thunder?'dashed':flash?'Flashed':touch?'blocked':'hit')
+  console.log(width,height,name,renderer,edge?'dodged':vault?'vaulted':thunder?'dashed':flash?'Flashed':touch?'blocked':'hit')
   await p.close()
 }
 
@@ -169,7 +189,7 @@ async function check(browser,width,height,id,edge=false,flash=false){
   const browser=await launch()
   try{
     for(const scenario of [
-      [320,568,109,false,'thunder'],[740,320,109,'cross'],[1280,720,153,'cross'],[390,844,118,'cross'],[844,390,174,'cross'],
+      [320,568,118,false,'vault'],[320,568,109,false,'thunder'],[740,320,109,'cross'],[1280,720,153,'cross'],[390,844,118,'cross'],[844,390,174,'cross'],
       [390,844,118,false,true],[320,568,118],[844,390,118,true],[390,844,118,false,'carry'],
       [390,844,153,false,'thunder'],[390,844,153,false,true],[320,568,153],[844,390,153,true],[1280,720,153],
       [1280,720,109,true],[1024,680,174,true],[390,844,109],[844,390,174],[320,568,174],[1366,768,109]])await check(browser,...scenario)

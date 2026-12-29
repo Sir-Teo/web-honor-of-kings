@@ -4,7 +4,7 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {shape} from '../web/aim.js'
 import {flashLanding} from '../web/common.js'
-import {slingPreview} from '../web/sling-aim.js'
+import {slingPreview,slingReachesCamp} from '../web/sling-aim.js'
 import {piercingForecast,piercingCaption} from '../web/shot-forecast.js'
 import {requestSkill} from '../web/skill-buffer.js'
 import {open,travel} from '../web/nav.js'
@@ -355,15 +355,21 @@ if(process.env.SLING_COMBO==='1')test('queued and held throws match the first li
   assert.ok(checks>500)
 })
 
-function dashDuel(x,y){
+function dashDuel(x,y,enemy=193){
   const pick=id=>heroes.find(h=>h.id===id)
-  const g=new Match(pick(153),{autoAttack:false,leadAim:true,arcana:{}},null,heroes,null,'Standard',null,pick(193))
+  const g=new Match(pick(153),{autoAttack:false,leadAim:true,arcana:{}},null,heroes,null,'Standard',null,pick(enemy))
   const [u,a]=g.heroes
   g.bot=g.defend=()=>{}
   g.wave=Infinity
   Object.assign(u,{x:44,y:50,nextShop:100,ranks:[1,1,1]})
   Object.assign(a,{x,y,nextShop:100,ranks:[1,1,1],hp:6000,max:6000,revealed:10})
-  assert.ok(g.cast(a,1,{x:0,y:y===50?1:-1}))
+  const dir={x:0,y:y===50?1:-1}
+  if(enemy===193||enemy===537)assert.ok(g.cast(a,enemy===193?1:0,dir))
+  else{
+    a[enemy===166?'charge':'empowered']=g.time+4
+    g.attack(a,g.add(0,'minion',{x,y:y+dir.y*5.5},5000,1,1))
+    assert.ok(a.staffDash||a.chargeDash)
+  }
   g.input.shape=shape(u.hero,1)
   const view=()=>slingPreview(g,null,e=>g.concealed(e,u.team))
   return {g,u,a,view}
@@ -409,4 +415,80 @@ test('Sling leads a visible dash, drops its trail on lost vision and respects a 
     while(g.time<hit.at)g.tick(1/30)
     assert.ok(a.dagger)
   }
+})
+
+test('Sling leads staff, charge and Thunderblaze on a tap but preserves a drag through the queue',()=>{
+  for(const enemy of [167,166,537])for(const lead of [true,false])for(const tap of [true,false]){
+    for(const wait of [0,4])for(const [x,y] of [[47,50],[51,54]]){
+      const {g,u,a,view}=dashDuel(x,y,enemy)
+      if(wait)u.shotReady=g.time+wait/30
+      g.settings.leadAim=lead
+      const aim=tap?null:east
+      g.input.preview=g.resolveCast(u,1,aim).v
+      if(!tap)assert.equal(g.input.preview,east)
+      const hidden=slingPreview(g,null,()=>true)
+      assert.deepEqual(hidden.contacts,[])
+      assert.deepEqual(hidden.trails,[])
+      const {contacts,trails}=view(),hit=contacts[0]
+      if(tap&&lead)assert.equal(hit?.target,a)
+      if(!tap&&y===50)assert.equal(trails[0].inside,false)
+      g.input.preview=null
+      assert.ok(requestSkill(g,1,aim))
+      for(let n=0;n<36&&(g.input.bufferedSkill||g.daggers.length);n++){
+        assert.equal(view().contacts[0]?.at,hit?.at)
+        g.tick(1/30)
+      }
+      assert.equal(!!a.dagger,!!hit)
+      if(hit)assert.equal(g.time,hit.at)
+    }
+  }
+})
+
+test('a stunned staff lunge is no longer a Sling dodge',()=>{
+  const {g,u,a,view}=dashDuel(51,50,167)
+  g.input.preview=east
+  assert.equal(view().trails[0].inside,false)
+  a.stun=1
+  const hit=view().contacts[0]
+  assert.equal(hit.target,a)
+  g.input.preview=null
+  assert.ok(g.cast(u,1,east))
+  while(g.time<hit.at)g.tick(1/30)
+  assert.ok(a.dagger)
+})
+
+test('a staff user can leave or enter the path of a released Sling before its camp stop',()=>{
+  for(const y of [50,54]){
+    const {g,u,a}=dashDuel(49,y,167)
+    const m=g.add(1,'minion',{x:52,y:50},5000,1,1)
+    m.stun=2
+    assert.ok(g.cast(u,1,east))
+    for(let n=0;n<3;n++)g.tick(1/30)
+    const shot=g.daggers[0]
+    const reaches=()=>slingReachesCamp(g,shot,m,m,14/30)
+    assert.equal(reaches(),y===50)
+    const visible=g.concealed.bind(g)
+    g.concealed=(v,t)=>v===a||visible(v,t)
+    assert.equal(reaches(),true)
+    g.concealed=visible
+    for(let n=3;n<14;n++)g.tick(1/30)
+    assert.equal(!!m.dagger,y===50)
+    assert.equal(!!a.dagger,y===54)
+  }
+})
+
+test('Sling can acquire a visible staff landing just inside the front edge only with Lead enabled',()=>{
+  const {g,u,a,view}=dashDuel(53,54,167)
+  g.settings.leadAim=false
+  assert.ok(!g.resolveCast(u,1).target)
+  g.settings.leadAim=true
+  const {target,v}=g.resolveCast(u,1)
+  assert.equal(target,a)
+  g.input.preview=v
+  const [hit]=view().contacts
+  assert.equal(hit.target,a)
+  g.input.preview=null
+  assert.ok(g.cast(u,1))
+  while(g.time<hit.at)g.tick(1/30)
+  assert.ok(a.dagger)
 })

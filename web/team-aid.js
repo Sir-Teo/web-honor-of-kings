@@ -19,7 +19,7 @@ import {towerPenalty} from './structures.js'
 import {iceCapacity,chill} from './zhaojun.js'
 import {earthShield} from './wuyan.js'
 import {armorBlock} from './kaizer.js'
-import {spiritTick,spiritReduction} from './lian-po.js'
+import {spiritContact,spiritTick,spiritReduction} from './lian-po.js'
 import {bootScale} from './boots.js'
 import {bloodPayment,equipmentThreats} from './defensive-actives.js'
 import {defenseMultiplier} from './mitigation.js'
@@ -488,6 +488,10 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer,fluxAt,s
     if(blood&&hp>0)hp=convert(hp,at)
     // A guaranteed recovery between two contacts uses its own tick,
     // without consuming a spell guard or counting as another strike.
+    if(hit.ramSpirit){
+      spiritContact(defender,at)
+      continue
+    }
     if(hit.rimHeal){
       hp=Math.min(maximum,hp+hit.rimHeal*recoveryRate(defender,at,hp))
       continue

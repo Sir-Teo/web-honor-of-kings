@@ -755,6 +755,18 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     break
   }
 
+  // A leap can put the enemy dial on a smaller monster beside the
+  // marked one. Keep the lock below or beside the top roster and
+  // the original tap inside the compact frame.
+  if(focus&&focus.y>0&&focus.y<h)for(const foe of heroes){
+    if(!foe.plainEnemy||foe.compact||foe.x>=focusBox.left||foe.y>=focus.y)continue
+    const x=Math.floor(focusBox.left)-27
+    if(x<=foe.x||foe.x<Math.round(x-93*.25)-56*.25)continue
+    if(!units.some(m=>m!==focus&&m.u.buff&&crosses(foe.bounds,bounds(m))))continue
+    const row=above(x,foe.y,38,26,16,12,obstacles(),w,16,foe.bounds,false,0)
+    if(row&&row.bottom<h-2)statusRow(foe,x,row.y,.25,16,row)
+  }
+
   // Work from back to front so an ally tightly wedged between two
   // heroes vacates its old spot before the next ally tries to fit.
   for(let i=0;i<heroes.length-1;i++){
@@ -870,13 +882,30 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
         !a.compact&&b.y>a.y&&b.x<a.x&&a.x<focusBox.left&&framesOverlap(a,b))
       if(foe){
         const fixed=obstacles().filter(o=>o!==box&&o!==foe.bounds)
-        for(const x of [Math.round(b.x),Math.round(foe.x)]){
-          if(x-b.x>20)continue
+        // A short retreat can start just beside the sword. Inset
+        // the upper plate only while it still covers its tap center.
+        const center=Math.min(Math.round(foe.x),Math.floor(focusBox.left)-27)
+        for(const x of [Math.round(b.x),Math.min(center,Math.floor(b.x+20))]){
+          if(foe.x>Math.round(center-93*.25)+190*.25)break
           const lower=above(x,b.y,38,25,5,11,fixed,w,22,null,false,0)
           if(!lower||lower.bottom>h-2)continue
-          const center=Math.round(foe.x)
           const upper=above(center,foe.y,38,26,16,12,[...fixed,lower],w,28,null,false,0)
           if(!upper||upper.bottom>lower.top)continue
+          // The player’s dial can overlap the carrier while its model
+          // loads. Leave the full portrait radius clear, keeping the
+          // original player anchor inside the HP strip.
+          const front=foe.body&&heroes.find(a=>a.primary&&a.u.team!==foe.u.team&&
+            a.x>foe.x&&crosses(a.bounds,foe.body))
+          if(front){
+            const right=Math.max(foe.body.right,foe.x+foe.width*.3)
+            const dx=Math.ceil(right-front.bounds.left)+2
+            const moved={...front.bounds,left:front.bounds.left+dx,right:front.bounds.right+dx}
+            if(dx<=93*front.heroScale&&moved.right<=w-2&&!crosses(moved,lower)&&!crosses(moved,upper)&&
+              !fixed.some(o=>o!==front.bounds&&o!==front.body&&crosses(moved,o))){
+              front.x+=dx
+              Object.assign(front.bounds,moved,{x:front.x})
+            }
+          }
           statusRow(foe,center,upper.y,.25,16,upper)
           b.x=box.x=x
           row=lower

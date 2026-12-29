@@ -198,6 +198,7 @@ export function counterContacts(g,u,v,d,forecast,observedAt=g.time){
   const contactsByTime=[]
   for(const [target,hits] of targets){
     const until=!reflecting(target)?0:counterWitnessed(target,u.team)?target.counterUntil:Infinity
+    if(target===v&&forecast?.spirit)hits.unshift(...forecast.spirit)
     const events=target.hero?projectSequence(g,target,hits):farmHits(g,target,hits)
     for(const event of events){
       if(!event.damage)continue

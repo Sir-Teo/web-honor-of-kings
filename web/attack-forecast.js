@@ -1,4 +1,6 @@
-import {strikeForecast} from './charge-forecast.js'
+import {arthurRoute} from './arthur-release.js'
+import {strikeDash,strikeDashPoint} from './strike-motion.js'
+import {chargeExchange,strikeForecast} from './charge-forecast.js'
 import {chargeLanding} from './arthur.js'
 import {chargeContact} from './arthur-timing.js'
 import {swingInReach} from './melee.js'
@@ -44,13 +46,22 @@ export function positionAtHit(g,u,v,at){
 // A manual forecast starts between ticks. An idle attack is evaluated
 // inside the movement pass, possibly before the defender's current step.
 export function defensePath(g,u,lead=g.settings.leadAim,start=g.time){
-  const point=flightPositions(g,lead&&stridePositions(g,u))
+  const flight=flightPositions(g,lead&&stridePositions(g,u))
+  // A charged attack locks its landing at windup, then checks the
+  // victim again at sword contact. Share that path with item splashes.
+  const charged=u.hero.id===166&&u.charge>start
+  const routes=charged?new Map():null
+  function route(e){
+    if(!routes.has(e))routes.set(e,strikeDash(e)?at=>strikeDashPoint(g,e,at):arthurRoute(g,e))
+    return routes.get(e)
+  }
+  const point=charged?(e,at)=>at>g.time?route(e)?.(at)??flight(e,at):e:flight
   // An earlier primary can supply the third stack before the queued
   // attack. Share the ring preview's check without changing the archer.
   const loaded=u.hero.id===169&&u.multi>start&&start>g.time&&!canVolley(u,start)&&volleyReady(g,u,start,point)
   const actor=loaded?Object.assign(Object.create(u),{chastise:3,chastiseUntil:Infinity}):u
   // A stationary target can put a moving bystander in the line of fire.
-  const committed=e=>e.nimbus||e.halberd&&(u.hero.id===537||trackedSwing(u,start))
+  const committed=e=>e.nimbus||charged&&route(e)||e.halberd&&(u.hero.id===537||trackedSwing(u,start))
   const moving=e=>e.hero&&(committed(e)||lead&&point(e,g.time+2/tickRate)!==e)
   let crossing
   function tracks(v){
@@ -86,8 +97,10 @@ function trace(g,u,v,aim,path){
       if(strike.miss||strike.whirlFinish)return {contacts:[],point}
       return {aim,point:(e,time)=>e===v&&time>=at?strike.point:point(e,time)}
     }
-    if(!swingInReach({reach:u.range},landing,point(v,at)))return {contacts:[],point}
-    return {aim,point}
+    const exchange=chargeExchange(clock,v,{origin:u,landing,windup:t},at)
+    const contact=exchange?.targetAt?(e,time)=>e===v?exchange.targetAt(time):point(e,time):point
+    if(!swingInReach({reach:u.range},landing,contact(v,at)))return {contacts:[],point:contact}
+    return {aim,point:contact,spirit:exchange?.spirit}
   }
   if(piercing(u,t)){
     const lane=pierceAt(g,u,v,t,point,{clock})

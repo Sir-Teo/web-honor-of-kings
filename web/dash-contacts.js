@@ -18,7 +18,7 @@ import {thunderStop} from './dash.js'
 import {halberdPoint} from './lu-bu.js'
 import {thunderFrames} from './devara.js'
 
-function sweepFrames(t,u,d){
+export function sweepFrames(t,u,d){
   const frames=[]
   let from=d.wave.end
   for(let n=1;n<=Math.ceil((d.end-t)*tickRate-1e-8);n++){

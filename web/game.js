@@ -136,7 +136,7 @@ import {advanceNimbus,endRecall,rideNimbus,nimbusTime,nimbusDelay,advanceLeap,ad
 import {vaultTarget,castYu,advanceYu} from './consort-yu.js'
 import {rememberVault} from './vault-shot.js'
 import {pursuit,chaseBonus,slowed,clearSlows,campPenalty,slowFromCamp,dryadAttack,dryadHit} from './traits.js'
-import {advanceLianPo,castLianPo,heavyStrike,heavyImpact,spiritTick,spiritReduction,gainSpirit} from './lian-po.js'
+import {advanceLianPo,castLianPo,heavyStrike,heavyImpact,spiritTick,spiritReduction,spiritContact} from './lian-po.js'
 import {chargeReach,chargeStrike,advanceCharge,chargeImpact,markedHit,markedSpeed,holyVanguard,excaliburTarget,advanceExcalibur,castArthur} from './arthur.js'
 import {expireBarrage,resetBarrage} from './luban-chain.js'
 import {advanceLuban,advanceGrenade,castLuban,suppress,strafeDuration,barrageReady,barrageShape,interruptBarrage} from './luban.js'
@@ -1116,10 +1116,7 @@ export class Match{
     if(v.armorUntil>t&&!pure)damage=Math.max(0,damage-armorBlock(v))
     if(!pure&&!buildings(u)&&(v.baseDefense||v.bonus||v.auraDefense||v.wardEnd>t||v.arena?.until>t))
       damage*=defenseMultiplier(u,v,t,magic,secondary)
-    if(u.hero?.id===105&&alive(u)){
-      gainSpirit(u,8,t)
-      u.combatUntil=advanceTime(t,5)
-    }
+    if(u.hero?.id===105&&alive(u))spiritContact(u,t)
     if(v.hero?.id===105){
       v.combatUntil=advanceTime(t,5)
       if(!pure)damage*=1-spiritReduction(v)
@@ -1795,7 +1792,7 @@ export class Match{
       // A visible dash can end inside the throw before the projectile
       // arrives. Only acquire it if the ordinary search found nobody.
       return rim||this.preferredEnemy(limit,{heroesOnly:true,origin,
-        project:e=>(supportThrow(id,i)||id===142||id===106&&!i?strikeDash(e):e.tempestDash)&&strikeDashPoint(this,e,Infinity)})
+        project:e=>(supportThrow(id,i)||id===142||id===106&&!i||id===153&&i===1?strikeDash(e):e.tempestDash)&&strikeDashPoint(this,e,Infinity)})
     }
     return target
   }
@@ -1964,7 +1961,7 @@ export class Match{
       (this.settings.leadAim||this.settings.groupAim&&!lockedAim)){
       aim=tapTime(this,u,i,target,aim||dir(origin,placement||target),lockedAim,queued,origin)
     }else if(sling&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&this.settings.leadAim){
-      aim=tapSling(this,u,target,aim||strikeFacing(u,dir(origin,target)),origin)
+      aim=tapSling(this,u,target,aim||strikeFacing(u,dir(origin,placement||target)),origin)
     }else if(id===110&&i===2&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&
       (this.settings.leadAim||!lockedAim&&this.settings.groupAim)){
       aim=tapVolley(this,u,target,aim||dir(origin,target),{queued,locked:lockedAim})

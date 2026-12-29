@@ -3,7 +3,7 @@ import {whirl} from './arthur-timing.js'
 import {whirlDamage} from './arthur.js'
 import {whirlContacts,whirlHits} from './whirl-contacts.js'
 import {strikeDash} from './strike-motion.js'
-import {arthurPosition,arthurRelease} from './arthur-release.js'
+import {arthurRoute,arthurPosition,arthurRelease} from './arthur-release.js'
 import {advanceTime,impactCountdown,tickRate} from './match-clock.js'
 import {skillDelay} from './skill-buffer.js'
 import {enemyDistance} from './targeting.js'
@@ -88,7 +88,8 @@ export function whirlTimers(g,hidden,flashPoint,strike){
     if(!v.hp||v.team===u.team||v.retired||hidden.has(v)||guarded(g,v))continue
     // Check the flight before each scan. A rider can cross the entire
     // circle between the opening hit and the next eligible visit.
-    const path=v.nimbus||strikeDash(v)?{targetAt:at=>arthurPosition(g,v,Math.round((at-t)*tickRate))}:undefined
+    const dash=arthurRoute(g,v)
+    const path=dash?{targetAt:dash}:v.nimbus||strikeDash(v)?{targetAt:at=>arthurPosition(g,v,Math.round((at-t)*tickRate))}:undefined
     let [hit]=whirlContacts(g,u,v,v,Infinity,flashPoint||u,path)
     // During a committed attack, use the exact same moving victim as
     // the strike preview. Later visits still use the ordinary timer.

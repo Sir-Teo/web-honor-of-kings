@@ -55,10 +55,11 @@ export function counterRisk(g,u,v,tap=false){
     if(motion.tracks(v))path=motion
     if(tap){
       const lift=tracked&&g.input.precision&&!g.input.precision.pending&&g.input.precision.target===v
-      const origin=tapPosition(lift?afterPrecisionLift(g):g,v,start)
+      const aim=u.charge>start&&path?path.point(v,start):v
+      const origin=tapPosition(lift?afterPrecisionLift(g):g,v,start,1,aim===v?undefined:[aim])
       if(!origin)return
       u=origin===u?motion.actor:Object.assign(Object.create(motion.actor),origin)
-      d=dist(u,v)
+      d=dist(u,aim)
       // Keep sight and unwitnessed timers at the painted tick. An enemy
       // about to leave stealth is still hidden when this warning is drawn.
       g=Object.assign(Object.create(g),{time:start,player:u,concealed:g.concealed.bind(g)})
@@ -122,7 +123,8 @@ function projectGrowth(g,u,returns,kills){
 function projectAttack(g,u,v,d,path,observedAt){
   const t=g.time,returns=[],benefits=[],kills=[]
   let first=true,granted=false,source,drain,pass
-  const forecast=path&&movingContacts(g,u,v,v,path)
+  const aim=path&&u.charge>t?path.point(v,t):v
+  const forecast=path&&movingContacts(g,u,v,aim,path)
   let landings
   for(const {hit,target,origin,reflect,hpLoss,hp} of counterContacts(g,u,v,d,forecast,observedAt)){
     // The first damaging contact interrupts Nimbus even if a shield
@@ -158,7 +160,7 @@ function projectAttack(g,u,v,d,path,observedAt){
     if(restored||light)benefits.push({at:hit.at,restored,light})
     if(!dealt||!reflect)continue
     const position=landings?.get(target)??forecast?.point?.(target,hit.at)??target
-    const distance=dist(origin??positionAtHit(g,u,v,hit.at)??u,position)
+    const distance=dist(origin??positionAtHit(g,u,aim,hit.at)??u,position)
     returns.push({at:advanceTime(hit.at,1/tickRate),u:target,pure:true,secondary:true,
       power:reflectedDamage(dealt,distance),source:hit.source})
   }

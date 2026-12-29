@@ -1,9 +1,11 @@
 import {chargeDamage,chargePoint,chargeTrack} from './arthur.js'
-import {arthurPosition} from './arthur-release.js'
+import {arthurPosition,arthurRoute} from './arthur-release.js'
 import {steerBefore} from './ground-danger.js'
 import {shieldTotal} from './kits.js'
 import {tickRate,advanceTime} from './match-clock.js'
-import {advanceNimbus,copyNimbus,endRecall} from './wukong.js'
+import {coversStrike} from './strike-shapes.js'
+import {sweepFrames} from './dash-contacts.js'
+import {advanceSupport,advanceNimbus,copyNimbus,endRecall} from './wukong.js'
 import {swingInReach} from './melee.js'
 import {attackParts} from './strikes.js'
 import {projectSequence} from './team-aid.js'
@@ -11,11 +13,42 @@ import {whirlContacts,whirlHits} from './whirl-contacts.js'
 import {curtainReady} from './weapons.js'
 import {sanctuaryReady} from './sanctuary.js'
 
+// The opposing sweep can meet Arthur mid-charge. Only visible contacts
+// can change the predicted vault or build Lian Po's damage reduction.
+export function chargeExchange(g,target,ready,until){
+  const u=g.player,d=target.sweepDash
+  if(!d||d.kind!=='advance'&&target.hero?.id!==105||target.life!==d.life||target.action!==d.action||target.stun>advanceTime(g.time,1/tickRate))return
+  const start=ready?.windup??g.time
+  const dash=ready?chargeTrack(u,ready.origin,ready.landing,start):u.chargeDash
+  const earlier=g.heroes.indexOf(target)<g.heroes.indexOf(u)
+  const centerAt=at=>{
+    if(earlier)at=advanceTime(at,-1/tickRate)
+    if(at<=g.time)return u
+    if(at<=start)return steerBefore(g,u,at)
+    return dash?chargePoint(dash,at):u
+  }
+  if(d.kind==='advance')return {targetAt:advanceSupport(g,target,false,u,centerAt)}
+  const spirit=[],seen=new Set(d.seen)
+  for(const frame of sweepFrames(g.time,target,d)){
+    if(frame.at>until)break
+    for(const e of g.units){
+      if(!e.hp||e.team===target.team||e.retired||seen.has(e)||e.kind==='base'||e.kind==='tower'||
+         e.untargetableUntil>frame.at)continue
+      if(!coversStrike(frame,frame.origin,frame.v,e===u?centerAt(frame.at):e)||g.concealed(e,u.team))continue
+      seen.add(e)
+      if(!(e.immune>frame.at||e.shroud>frame.at||e.invulnerable>frame.at))
+        spirit.push({u:target,at:frame.at,ramSpirit:true})
+    }
+  }
+  if(spirit.length)return {spirit}
+}
+
 // Before the swing, use the same alternating sword track as Match.attack.
 // On commitment, whirlContacts reads the actual dash, including its stop.
-function strikePath(g,target,ready){
+function strikePath(g,target,ready,exchange){
   const u=g.player
-  const path={targetAt:at=>arthurPosition(g,target,Math.round((at-g.time)*tickRate))}
+  const dash=exchange?.targetAt??arthurRoute(g,target)
+  const path={targetAt:dash??(at=>arthurPosition(g,target,Math.round((at-g.time)*tickRate)))}
   if(ready){
     const {origin,landing,windup:start}=ready
     const dash=chargeTrack(u,origin,landing,start)
@@ -29,9 +62,12 @@ function strikePath(g,target,ready){
 // Whirl can protect against the sword even though basic attacks bypass it.
 export function strikeForecast(g,target,ready,shot,landing,at,point){
   const u=g.player,hits=[]
+  const exchange=chargeExchange(g,target,ready,at)
+  if(exchange?.targetAt)point=exchange.targetAt(at)
+  if(exchange?.spirit)hits.push(...exchange.spirit)
   let whirl
   if(u.whirls){
-    const frames=whirlContacts(g,u,target,target,at-g.time,u,strikePath(g,target,ready))
+    const frames=whirlContacts(g,u,target,target,at-g.time,u,strikePath(g,target,ready,exchange))
     whirl=frames[0]
     for(const frame of frames)whirlHits(frame,target,hit=>hits.push(hit))
   }

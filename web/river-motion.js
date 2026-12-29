@@ -23,7 +23,7 @@ export function riverMotion(g,u=g.player){
 
 // Sling passes before every dash. Brand moves in caster order. Neither
 // gets the current tick's walk, even on the first step after landing.
-function beforeDash(g,u,path,end){
+export function beforeDash(g,u,path,end){
   const first=impactTime(g.time,0),last=impactTime(g.time,end-g.time)
   return at=>at>last?path(at):at<=first?u:path(advanceTime(at,-1/tickRate))
 }

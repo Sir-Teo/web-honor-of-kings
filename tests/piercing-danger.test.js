@@ -1327,7 +1327,7 @@ function crossingSweep(id,actor=193,blocker=false){
   Object.assign(k,{x:51,y:50,ranks:[1,1,1],nextShop:99})
   if(blocker){g.heroes.push(k);g.units.push(k)}
   const step=(n=1)=>{while(n-->0)g.tick(dt)}
-  const shots=()=>id===153?g.daggers:id===174?g.oakBolts:id===118?g.timeShots:g.dajiShots
+  const shots=()=>id===153?g.daggers:id===174?g.oakBolts:id===118?g.timeShots:id===184?g.notes:g.dajiShots
   function fire(slot=id===153?1:0){
     assert.ok(g.cast(a,slot,east))
     return shots()[0]
@@ -1363,6 +1363,73 @@ function dashAcross(g,actor,enter){
   assert.ok(actor.chargeDash||actor.staffDash)
   return target
 }
+
+test('Furious Advance clears incoming spells before the first step, but a stun cancels the escape',()=>{
+  for(const lost of [false,true]){
+    const {g,u,step,fire,check}=crossingSweep(118,167)
+    fire()
+    step(8)
+    assert.ok(g.cast(u,1,{x:0,y:1}))
+    if(lost)u.stun=g.time+.2
+    const damage=incomingFire(g,u).damage
+    assert.equal(damage>0,lost)
+    assert.equal(check(lost?17/30:undefined),damage)
+    assert.equal(!!u.bomb,lost)
+  }
+})
+
+test('a visible vault changes the bomb tick without disclosing a hidden blocker or moving a fixed Flash',()=>{
+  const {g,u,step,fire,check}=crossingSweep(118,167)
+  fire()
+  step(8)
+  u.y=53.4
+  const minion=g.add(1,'minion',{x:u.x,y:51.7},5000,0,1)
+  assert.ok(g.cast(u,1,north))
+  const concealed=g.concealed.bind(g)
+  g.concealed=(e,...args)=>e===minion||concealed(e,...args)
+  assert.equal(piercingDanger(g,u).hits[0].at,17/30)
+  g.concealed=concealed
+  const [risk]=piercingDanger(g,u).hits
+  assert.equal(risk.at,19/30)
+  assert.equal(flashPiercing(g,{x:u.x,y:u.y}).clear,true)
+  assert.equal(u.sweepDash.covered,0)
+  const damage=incomingFire(g,u).damage
+  assert.ok(Math.abs(check(risk.at)-damage)<1e-6)
+  assert.ok(u.bomb)
+})
+
+test('Earworm and Sling see the vault before its walk even with the stick held',()=>{
+  for(const [id,delay,tick] of [[184,6,16],[153,3,13]]){
+    const {g,u,step,fire,check}=crossingSweep(id,167)
+    fire(1)
+    step(delay)
+    u.y=53.4
+    g.add(1,'minion',{x:u.x,y:51.7},5000,0,1)
+    assert.ok(g.cast(u,1,north))
+    g.input.move.y=1
+    const damage=incomingFire(g,u).damage
+    assert.ok(Math.abs(check(tick/30)-damage)<1e-6)
+  }
+})
+
+test('an allied vault can move the Time Lapse opening even if its starting point would miss',()=>{
+  const {g,u,k,step,fire,check}=crossingSweep(118,167,true)
+  u.x=51
+  Object.assign(k,{x:49,y:53.4})
+  fire(2)
+  step(8)
+  g.add(1,'minion',{x:k.x,y:51.7},5000,0,1)
+  assert.ok(g.cast(k,1,north))
+  const concealed=g.concealed.bind(g)
+  g.concealed=(e,...args)=>e===k||concealed(e,...args)
+  assert.equal(piercingDanger(g,u).hits[0].at,20/30)
+  g.concealed=concealed
+  const [risk]=piercingDanger(g,u).hits
+  assert.equal(risk.at,18/30)
+  assert.ok(risk.splash)
+  check(risk.at)
+  assert.equal(g.timeFields[0].y,risk.center.y)
+})
 
 test('released sweeps track Thunderblaze, charge and staff movement through the actual contact tick',()=>{
   // The late staff and charge entries meet the back of Oak Bolt.
