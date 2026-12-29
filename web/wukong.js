@@ -7,6 +7,7 @@ import {markLaunch} from './control.js'
 import {cloudJumps} from './nimbus.js'
 import {open,dashLanding} from './nav.js'
 import {destination} from './lu-bu.js'
+import {brandPoint} from './kaizer.js'
 import {beginSweep} from './dash-sweep.js'
 import {criticalMultiplier} from './attack-limits.js'
 
@@ -130,6 +131,14 @@ function firstContact(g,u,origin,v,from,until,visibleOnly){
   if(victim)return {victim,distance:Math.max(from,nearest-lead)}
 }
 
+// An Advance scan runs in the hero movement pass, just like a flying
+// Blade. It sees only earlier heroes' Tempest steps. Nimbus still has
+// its previous position until the later ordinary movement pass.
+export function advancePoint(g,u,e,frame){
+  if(e.tempestDash)return brandPoint(g,u,e,frame.at)
+  if(e.nimbus)return nimbusBefore(e,g.time,frame.n)
+}
+
 // Remove only the defender from the collision order, so walking and
 // Flash can put them ahead of a blocker. Practice keeps every body.
 export function advanceFrames(g,u,h,d,{start:t=g.time,viewer=h,leadAim=false}={}){
@@ -151,8 +160,13 @@ export function advanceFrames(g,u,h,d,{start:t=g.time,viewer=h,leadAim=false}={}
   if(!frames.length)return frames
   for(const e of g.units){
     if(e===h){before=false;continue}
-    if(e.kind==='tower'||e.kind==='base'||enemyDistance(u,e,origin,range,end)<0)continue
+    const forced=u===g.player&&viewer===u&&(e.tempestDash||e.nimbus)
+    if(e.kind==='tower'||e.kind==='base'||enemyDistance(u,e,origin,forced?Infinity:range,end)<0)continue
     if(g.concealed(e,viewer.team,undefined,viewer))continue
+    if(forced){
+      bodies.push({e,before,points:frames.map(f=>advancePoint(g,u,e,f))})
+      continue
+    }
     const track=leadAim&&projectileStride(g,u,e)
     const along=depth(origin,v,e,d.covered,vaultContactReach)
     if(!track&&along===Infinity)continue

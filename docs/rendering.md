@@ -209,6 +209,8 @@ If your bar or the watched hero’s bar hides at least half of an enemy’s red 
 
 An injured enemy soldier’s HP strip can rise up to 40 pixels when the player’s health or resource bar would hide its fill. A white last-hit strip gets the same clearance from any hero’s bar, including a compact bar or a level badge on the right. It can rise up to 20 pixels when another soldier’s bar covers its remaining HP. The chosen row avoids tower and crystal firing points. The strip stays centered over the soldier and desktop clicks follow it. Soldiers with countdowns, status or reward icons keep their usual position. When there is no room, the white strip draws over an ordinary soldier’s bar. Selected targets and objectives keep their priority.
 
+If an allied bar covers the center of a wounded enemy soldier, the browser can fit the ally’s level and HP into a smaller row up to 44 pixels higher and 30 pixels to either side. The soldier keeps its original tap target even when the white Last Hit strip turns red or Last Hit hints are off. A timer or status label on the ally keeps priority.
+
 When a stunned ally hides a white last-hit fill or overlaps the player near a marked camp, the ally’s bar can rise up to 44 pixels and shift up to 18 pixels sideways. The layout keeps space for the opening stun icon, full label and duration track. If the group cannot fit, the ally keeps the original position.
 
 A camp name and HP can slide to either side when they cover a hero or a landing ring. The health strip and its tap target stay in place. The text stays over at least part of the strip and keeps its original position if neither side has room.

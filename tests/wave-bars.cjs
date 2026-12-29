@@ -16,6 +16,17 @@ async function check(browser,width,height){
         '$& window.boxes=targets;window.pickBar=pickBar;window.white=null')
       await r.fulfill({response,body})
     })
+    // Freeze the advertised wave through the tap. On slower devices the
+    // soldiers could walk out of range while the browser located the button.
+    await page.route('**/battle.js',async r=>{
+      const response=await r.fetch()
+      const body=(await response.text()).replace('raf=requestAnimationFrame(frame)',`
+        if(!window.advance){
+          ${require('./virtual-input.cjs')}
+          window.advance=n=>frame(last+n*1000/tickRate)
+        }`)
+      await r.fulfill({response,body})
+    })
     await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
     await press('#play')
     await press('.roster button:has-text("Hou Yi")')
@@ -31,8 +42,8 @@ async function check(browser,width,height){
         return draw.call(this,img,...a)
       }
       const tick=Match.prototype.tick
-      Match.prototype.tick=function(dt){
-        if(window.live)return tick.call(this,dt)
+      Match.prototype.tick=function(dt,direct){
+        if(window.live)return tick.call(this,dt,direct)
         if(window.game)return
         const g=window.game=this
         g.bot=g.defend=()=>{}
@@ -50,6 +61,8 @@ async function check(browser,width,height){
       }
     })
     await press('.confirm button')
+    await page.waitForFunction(()=>!!window.advance)
+    await page.evaluate(()=>advance(1))
     await page.waitForSelector('#lastHit.empowered')
     await page.waitForFunction(()=>window.white&&boxes.some(b=>b.u===neighbor))
     const result=await page.evaluate(()=>{
@@ -68,8 +81,10 @@ async function check(browser,width,height){
     await page.evaluate(()=>window.live=true)
     if(hasTouch)await press('#lastHit')
     else await page.keyboard.press('z')
-    await page.waitForFunction(()=>!weak.hp&&game.fx.some(f=>f.lastHit))
-    assert.ok(await page.evaluate(()=>neighbor.hp===neighbor.max))
+    assert.ok(await page.evaluate(()=>{
+      for(let i=0;i<30&&weak.hp;i++)advance(1)
+      return !weak.hp&&game.fx.some(f=>f.lastHit)&&neighbor.hp===neighbor.max
+    }),'the advertised soldier alone takes the finishing hit')
     assert.deepEqual(errors,[])
   }finally{await page.close()}
 }

@@ -1,3 +1,4 @@
+import {advancePlan} from './advance-aim.js'
 import {castOrigin} from './skill-buffer.js'
 import {ramPreview,tremorPreview} from './lian-po-release.js'
 import {areaLanding,shape as skillShape} from './aim.js'
@@ -41,7 +42,7 @@ function thunderSteps(u,t,path,duration=dashDuration){
 function vaultSteps(u,v,path){
   const start=approachDelay+approachDuration*path.approach/vaultReach
   const leap={...path.contact,v,start}
-  return sample(start+(path.victim?vaultDuration:0),t=>{
+  return sample(path.stop?.age??start+(path.victim?vaultDuration:0),t=>{
     if(t<=approachDelay)return u
     if(t>=start)return leapPoint(leap,t)
     return dashLanding(u,v,(t-approachDelay)*vaultReach/approachDuration)
@@ -96,6 +97,14 @@ export function skillPath(g,leap){
       steps.unshift(...sample(plan.ticks/tickRate,t=>sweepPoint(u.sweepDash,g.time+t)))
     return {end:plan.goal,steps}
   }
+  if(u.hero.id===167&&(preview?shape===skillShape(u.hero,1):input.bufferedSkill?.i===1)){
+    const plan=advancePlan(g)
+    if(!plan)return
+    const {path,dir}=plan
+    const steps=vaultSteps(path.origin??u,dir,path)
+    if(path.origin&&!(path.stop?.age<=0))steps.unshift(path.origin)
+    return {end:path.end,steps}
+  }
   if(!preview||!shape||input.cancel||input.castError||input.skillIndicator?.approach!=null)return
   const id=u.hero.id
   const ultimate=shape===skillShape(u.hero,2)
@@ -110,11 +119,6 @@ export function skillPath(g,leap){
       const dash={wave:{p:origin,start:0},to:end,samples:chargeMotion.Spell1}
       const steps=sample(chargeDash,t=>chargePoint(dash,t))
       if(origin!==u)steps.unshift(origin)
-      return {end,steps}
-    }
-    if(id===167){
-      const steps=vaultSteps(path.origin??u,preview,path)
-      if(path.origin)steps.unshift(path.origin)
       return {end,steps}
     }
     if(id===105){

@@ -5,6 +5,7 @@ import {heroes} from '../web/heroes.js'
 import {shape} from '../web/aim.js'
 import {dashGuide} from '../web/dash.js'
 import {advanceAim} from '../web/advance-aim.js'
+import {rideNimbus} from '../web/wukong.js'
 import {skillPath} from '../web/movement-preview.js'
 import {observeMovement} from '../web/bot-combat.js'
 import {requestSkill} from '../web/skill-buffer.js'
@@ -170,4 +171,122 @@ test('lost sight, canceled input and unavailable casts remove the forecast',()=>
   g.input.cancel=false
   u.mana=0
   assert.ok(!aim().view)
+})
+
+function crossing(y,{lead=false,dash=false,first=false,wait=0,toward=false,gap=5}={}){
+  const g=new Match(hero(167),{autoAttack:false,dashAim:'target',leadAim:lead},null,heroes,null,'Standard',null,hero(dash?193:167))
+  const [u,v]=g.heroes
+  g.time=20
+  g.wave=Infinity
+  g.bot=g.defend=()=>{}
+  Object.assign(u,{x:46,y:44,level:4,ranks:[1,1,1],silence:g.time+wait/30})
+  Object.assign(v,{x:46+gap,y:44+y,level:4,ranks:[1,1,1],revealed:50,hp:10000,max:10000})
+  if(first)g.heroes.reverse()
+  if(dash)assert.ok(g.cast(v,1,toward?{x:-1,y:0}:{x:0,y:1}))
+  const step=n=>{while(n-->0)g.tick(1/30)}
+  function view(aim=east){
+    const {v:dir}=g.resolveCast(u,1,aim)
+    const path=dashGuide(g,u,1,dir,!!aim)
+    Object.assign(g.input,{shape:shape(u.hero,1),preview:dir,dashPath:path})
+    return advanceAim(g,new Set())
+  }
+  function check(aim=east){
+    const before=[u.x,u.y,v.x,v.y,v.hp,g.time,g.seed],held=view(aim),{path}=held
+    assert.deepEqual(skillPath(g).end,path.end)
+    assert.deepEqual([u.x,u.y,v.x,v.y,v.hp,g.time,g.seed],before)
+    assert.ok(requestSkill(g,1,aim))
+    g.input.preview=g.input.shape=g.input.dashPath=null
+    if(wait){
+      const queued=advanceAim(g,new Set())
+      assert.ok(queued.queued)
+      assert.deepEqual(queued.path.end,path.end)
+      assert.deepEqual(skillPath(g).end,path.end)
+      step(wait)
+    }
+    const launch=u.sweepDash
+    assert.ok(launch)
+    assert.ok(Math.hypot(held.dir.x-launch.dir.x,held.dir.y-launch.dir.y)<1e-8)
+    if(path.origin)assert.ok(Math.hypot(launch.wave.p.x-path.origin.x,launch.wave.p.y-path.origin.y)<1e-8)
+    g.input.move={x:0,y:0}
+    step(30)
+    assert.equal(!!u.double,!!path.victim)
+    if(path.victim)assert.ok(Math.abs(v.hp-held.remaining)<1e-6)
+    assert.ok(Math.hypot(u.x-path.end.x,u.y-path.end.y)<1e-8)
+    return held
+  }
+  return {g,u,v,view,check,step}
+}
+
+test('the last walk before Furious Advance moves the whole box and recomputes a queued smart tap',()=>{
+  for(const lead of [false,true])for(const y of [0,1.8])for(const tap of [false,true]){
+    const {g,v,check}=crossing(y,{lead,wait:12})
+    g.input.move.y=1
+    const view=check(tap?null:east)
+    assert.equal(view.target===v,tap||y>0)
+    assert.ok(view.path.origin.y>45.25)
+    assert.equal(view.dir.y===0,!tap)
+  }
+})
+
+test('Tempest steps count only before the scan, and a later launch can cut a successful vault short',()=>{
+  for(const lead of [false,true])for(const first of [false,true]){
+    const {v,check}=crossing(-.4,{lead,first,dash:true})
+    assert.equal(check().target===v,!first)
+    const jump=crossing(-2.5,{lead,first,dash:true})
+    const hit=jump.check()
+    assert.ok(hit.target===jump.v&&hit.path.stop)
+    assert.equal(hit.hint,'Vault interrupted')
+  }
+})
+
+test('Furious Advance keeps a dragged ray but a lead tap can catch the same visible dash',()=>{
+  for(const wait of [0,9]){
+    const {g,v,view,check}=crossing(wait?-1.2:0,{wait,dash:true,lead:true})
+    assert.equal(view().hint,'Dash only')
+    const tap=check(null)
+    assert.ok(tap.dir.y>0)
+    assert.ok(tap.target===v)
+  }
+  const hidden=crossing(-2.5,{dash:true,lead:true})
+  Object.assign(hidden.v,{revealed:0,hiddenUntil:50})
+  assert.equal(hidden.view().hint,'Dash only')
+})
+
+test('a visible Nimbus crossing can trigger a vault with walk lead off',()=>{
+  const {g,v,view,check}=crossing(-2.5)
+  assert.equal(view().hint,'Dash only')
+  Object.assign(v,{spawn:{x:51,y:49},recall:24})
+  assert.ok(rideNimbus(v,g.time-.3))
+  const hit=check()
+  assert.ok(hit.target===v&&hit.path.point.y>43)
+})
+
+test('a queued Advance changes its landing when steering reverses and clears on cancellation',()=>{
+  const {g,v,step}=crossing(1.8,{wait:12})
+  g.input.move.y=-1
+  assert.ok(requestSkill(g,1,east))
+  const queued=()=>advanceAim(g,new Set())
+  assert.equal(queued().hint,'Dash only')
+  step(2)
+  g.input.move.y=1
+  const hit=queued()
+  assert.ok(hit.target===v)
+  assert.deepEqual(skillPath(g).end,hit.path.end)
+  g.input.bufferedSkill=null
+  assert.equal(queued(),undefined)
+  assert.equal(skillPath(g),undefined)
+})
+
+test('Tempest can cancel the queue or stop the approach, but cannot undo contact on the same tick',()=>{
+  const before=crossing(0,{dash:true,toward:true,wait:15})
+  assert.equal(before.view().hint,'Launch before cast')
+  assert.ok(requestSkill(before.g,1,east))
+  before.step(16)
+  assert.ok(!before.g.input.bufferedSkill&&!before.u.sweepDash&&!before.u.cd[1])
+  const early=crossing(0,{dash:true,toward:true,wait:12,gap:6})
+  assert.equal(early.check().hint,'Dash interrupted')
+  const tied=crossing(0,{dash:true,toward:true,wait:12})
+  const hit=tied.check()
+  assert.equal(hit.at,hit.path.stop.at)
+  assert.ok(hit.target===tied.v)
 })

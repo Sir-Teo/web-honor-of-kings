@@ -706,7 +706,7 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
   // Keep the column fixed and never displace a neighboring soldier.
   // The 16 px row fits the plain frame and its selection highlight.
   // Control, reward and threat icons keep their original anchor.
-  let measured=false
+  let measured=false,hasLaneBody=false
   function soldierLift(b){
     const {u,x,y,width}=b
     if(!(u.hp<u.max||b.finish)||y<=0||y>=h||b.timer||b.above+b.below>16)return 0
@@ -760,6 +760,7 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
   for(const b of units){
     const {u}=b
     if(u.kind!=='minion')continue
+    if(b.laneBody)hasLaneBody=true
     let lift=soldierLift(b)
     // Only smooth the offset. The camera and the marching soldier
     // still feed the anchor directly, even at a low frame rate.
@@ -773,6 +774,33 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
       Object.assign(prev,{time,lift,w,h,life:u.life})
     }
     if(lift)b.y-=lift
+  }
+
+  if(!hasLaneBody)return
+  // A wounded soldier can lose its entire silhouette behind an allied
+  // strip even after the HP fill has found a free row. Leave the
+  // soldier and its tap target in place. Move only a plain ally.
+  for(const a of heroes){
+    if(!a.plainAlly||a.compact||a.y<0||a.y>=h)continue
+    if(!units.some(m=>m.laneBody&&coversFill(a,m.laneBody.x-1,m.laneBody.x+1,m.laneBody.y-1,2)))continue
+    const fixed=obstacles().filter(o=>o!==a.bounds)
+    for(const m of units){
+      if(m.laneBody)fixed.push(m.laneBody)
+      if(m.u.kind==='minion'&&(!lanes?.has(m)||offsets))fixed.push(bounds(m))
+      if(m.core)fixed.push(m.core)
+    }
+    // Try the original column first. Stay within half the compact
+    // HP track so a small shift cannot detach it from the ally.
+    for(const dx of [0,-10,10,-20,20,-30,30]){
+      const x=Math.round(a.x)+dx
+      const row=above(x,a.y,48,32,6,14,fixed,w,44,null,false,0)
+      if(!row||row.bottom>h-2)continue
+      a.x=a.bounds.x=x
+      a.compact={y:row.y,k:.32}
+      a.hideName=true
+      Object.assign(a.bounds,row)
+      break
+    }
   }
 }
 

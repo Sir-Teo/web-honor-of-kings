@@ -1,9 +1,19 @@
 import {thunderSlices,echoTarget,echoDelay,echoLimit,echoDamage} from './devara.js'
+import {homingArrival,homingMotion} from './homing-arrival.js'
+import {projectilePoint} from './kaizer-motion.js'
+import {projectSpellSequence} from './team-aid.js'
+import {inSight} from './vision.js'
 import {coversStrike} from './strike-shapes.js'
 import {targetable} from './targeting.js'
 import {halberdPoint,takeoffTick} from './lu-bu.js'
 import {dist} from './kits.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
+
+// A moving primary changes both the lock's arrival and Echo's first
+// selection tick. Its piercing wave keeps its original heading.
+export function thunderBoltArrival(g,s){
+  return homingArrival(s,g.time,s.v,s.flyAt,homingMotion(g,s.v))
+}
 
 // The primary bolt has a separate lock. Its released wave keeps travelling
 // along the original direction, widening in Legacy and striking each unit once.
@@ -19,6 +29,7 @@ export function waveContact(g,h,p,visible,point=h){
     thunderSlices(wave,last,last,(_,hi)=>{tip={x:origin.x+hi*dir.x,y:origin.y+hi*dir.y}})
     if(!tip||!visible(tip,p.u))return
   }
+  if(point===h&&h.tempestDash)point=homingMotion(g,h)
   for(let i=1;last+1e-6<wave.launch+wave.span;i++){
     const at=advanceTime(g.time,i/tickRate),age=(at-p.at)*1000
     if(age+1e-6<wave.launch)continue
@@ -32,6 +43,15 @@ export function waveContact(g,h,p,visible,point=h){
   }
 }
 
+// The independent wave can eliminate a relay before selection. If an
+// arc defeats it instead, the next queued link starts where it fell.
+function lastMove(g,e,team,wave,arc){
+  if(!wave&&!arc||e.teleportGuards||g.practice?.guard.has(e))return
+  const hits=wave&&arc?[arc,wave]:[wave||arc]
+  const {health,last}=projectSpellSequence(g,e,hits,team)
+  if(health<=0)return last
+}
+
 // The first arc lands with the locked bolt. Later links run as queued
 // effects and keep their own origin even after the primary disappears.
 export function echoContact(g,h,shot,at,team,from=shot.v,struck,until=Infinity,landing){
@@ -43,14 +63,40 @@ export function echoContact(g,h,shot,at,team,from=shot.v,struck,until=Infinity,l
   if(seen.has(h))return
   // Keep unit identity and tie order intact. Flash cancels only the
   // moving hero's Recall. Eligibility can change between bounces.
+  if(!landing&&h.tempestDash)landing=homingMotion(g,h)
   const visible=e=>!g.concealed(e,team)&&(landing&&e===h||!(e.recall>t&&e.recall<at-1e-8))
+  // A relay can move after being hit. Include competitors dashing into
+  // range even if they started beyond the five-unit selection circle.
+  let margin=0,moving
+  const wave=shot.enhanced&&g.thunderWaves.find(p=>p.u===shot.u&&p.at===shot.flyAt)
+  for(const e of g.heroes){
+    if(e===h||!e.tempestDash||!e.hp||e.team===shot.u.team||!visible(e))continue
+    margin=Math.max(margin,dist(e,projectilePoint(g,e,e.tempestDash.end)))
+    const hit=wave&&waveContact(g,e,wave,p=>inSight(g,p,team,h))
+    moving??=new Map()
+    moving.set(e,{hit,stop:lastMove(g,e,team,hit)})
+  }
+  let queued=!!struck
   while(seen.size<echoLimit&&at<=until+1e-8){
     const p=typeof landing==='function'?landing(at):landing
-    const position=p&&(e=>e===h?p:e)
-    from=echoTarget(g,shot.u,from,seen,visible,position,p?dist(h,p):0,at)
+    const position=e=>{
+      if(e===h&&p)return p
+      const body=moving?.get(e)
+      return body?projectilePoint(g,e,body.stop<at?body.stop:at):e
+    }
+    // A queued link runs before the wave. The first hop runs after it.
+    const available=e=>{
+      const stop=moving?.get(e)?.stop
+      return !(stop<at||stop===at&&!queued)&&visible(e)
+    }
+    from=echoTarget(g,shot.u,from,seen,available,position,Math.max(margin,p?dist(h,p):0),at)
     if(!from)return
-    if(from===h)return {at,u:shot.u,source:shot,power:echoDamage(shot.damage),secondary:true}
+    const arc={at,u:shot.u,source:shot,power:echoDamage(shot.damage),secondary:true}
+    if(from===h)return arc
     seen.add(from)
+    const body=moving?.get(from)
+    if(body&&seen.size<echoLimit)body.stop=lastMove(g,from,team,body.hit,arc)
+    queued=true
     at=impactTime(at,echoDelay)
   }
 }

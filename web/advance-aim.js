@@ -1,5 +1,6 @@
 import {shape} from './aim.js'
 import {advanceHit,vaultStrike} from './wukong.js'
+import {advanceRelease,dashGuide,queuedHeading,tapAdvance} from './dash.js'
 import {impactCountdown} from './match-clock.js'
 import {skillDelay} from './skill-buffer.js'
 import {projectSequence} from './team-aid.js'
@@ -8,17 +9,40 @@ import {shieldTotal} from './kits.js'
 import {curtainReady} from './weapons.js'
 import {sanctuaryReady} from './sanctuary.js'
 
+// Keep the reserved heading and tower route visible after lifting the
+// skill thumb. Only a smart tap ranks visible enemies again on release.
+export function advancePlan(g){
+  const {player:u,input:i,time:t}=g
+  if(u.hero.id!==167||i.cancel||i.castError||!u.hp||g.replay||g.botPlayer||g.winner!=null||
+    u.teleport||u.moonUntil>t||!u.ranks[1]||u.mana<u.hero.cost[1]||u.cd[1]>t)return
+  const delay=skillDelay(g,1)
+  if(delay&&(!delay.queue||!delay.ticks))return
+  if(i.preview){
+    if(i.shape===shape(u.hero,1)&&i.dashPath)return {path:i.dashPath,dir:i.preview}
+    return
+  }
+  const q=i.bufferedSkill
+  if(q?.i!==1)return
+  const frame=advanceRelease(g)
+  if(frame.start>q.until+1e-8)return
+  const aim=queuedHeading(g,q,frame.origin,frame.point)
+  if(!aim)return
+  const dir=aim.target&&!q.portrait?tapAdvance(g,frame,aim.target,aim.dir):aim.dir
+  return {path:dashGuide(g,u,1,dir,true),dir,queued:true}
+}
+
 // A block prevents damage but still starts the leap. Use the same body
 // and grounded contact as the landing and tower guides, even in a crowd.
 export function advanceAim(g,hidden){
-  const {player:u,input:i,time:t}=g,path=i.dashPath
-  if(u.hero.id!==167||!path||!i.preview||i.shape!==shape(u.hero,1)||i.cancel||i.castError||
-    !u.hp||g.replay||g.botPlayer||g.winner!=null||u.teleport||u.moonUntil>t||
-    !u.ranks[1]||u.mana<u.hero.cost[1]||u.cd[1]>t)return
-  const delay=skillDelay(g,1)
-  if(delay&&(!delay.queue||!delay.ticks))return
+  const plan=advancePlan(g)
+  if(!plan)return
+  const {player:u,time:t}=g,{path}=plan
   const {victim:target,at,contact}=path
-  if(!target)return {hint:'Dash only',description:'Dash only · No visible contact'}
+  if(!target&&path.stop){
+    const hint=path.stop.age<=0?'Launch before cast':'Dash interrupted'
+    return {...plan,hint,description:hint+' · Blade Tempest'}
+  }
+  if(!target)return {...plan,hint:'Dash only',description:'Dash only · No visible contact'}
   if(hidden.has(target)||!target.hp)return
   const rank=u.ranks[1]-1,base=vaultStrike(rank,u.bonus?.attack||0)
   const hit={u,at,slot:1,spell:true,secondary:true,attackPoint:contact,...advanceHit(target,rank,base)}
@@ -38,8 +62,8 @@ export function advanceAim(g,hidden){
   const label=protection||'−'+Math.round(event.hpLoss)+' HP'
   const name=target.hero?.name??(target.kind==='minion'?'Minion':target.boss?'Boss':'Monster')
   const color=!remaining&&protection!=='Revive'?'#ffab98':protection?'#b5d9ec':'#ffda72'
-  const hint='Vault in '+impactCountdown(at,t)
-  return {target,at,remaining,absorbed,label,color,hint,description:hint+' · '+name+' · '+label}
+  const hint=path.stop?'Vault interrupted':'Vault in '+impactCountdown(at,t)
+  return {...plan,target,at,remaining,absorbed,label,color,hint,description:hint+' · '+name+' · '+label}
 }
 
 // The arrow marks movement. Only the solid strip can hit a unit.

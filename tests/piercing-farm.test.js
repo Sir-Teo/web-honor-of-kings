@@ -3367,3 +3367,88 @@ test('Invincible Warrior counts the blast once and stops burning outside the nar
     assert.deepEqual(actual,ticks)
   }
 })
+
+function mechLane(i,forward=3){
+  const state=scene(114,169,5,forward),{g,a,m,other}=state
+  a.ranks=[1,1,1]
+  other.x=46
+  assert.ok(g.cast(a,i,forwardCast))
+  if(!i)g.attack(a,m)
+  return state
+}
+
+test('Liu Shan redirects Last Hit for Robo Smash, the committed slam and a spin pulse',()=>{
+  for(const i of [0,1,2]){
+    const {g,u,a,m,other,step,forecast}=mechLane(i)
+    step([10,4,13][i])
+    a.stun=g.time+1
+    const state=()=>[m.hp,m.stun,m.mechSlow,a.x,a.y,a.mechSpin?.count]
+    const before=state()
+    assert.ok(forecast().hp<=0)
+    assert.equal(lastHitHint(g,m),false)
+    const {unit,gold}=lastHitGuide(g)
+    assert.equal(unit,other)
+    assert.equal(g.auxiliaryTarget('minion'),other)
+    assert.equal(lanePlan(g,u,m).target,other)
+    assert.deepEqual(state(),before)
+    g.attack(u,other)
+    step(4)
+    assert.equal(m.hp,36)
+    step()
+    assert.equal(m.hp,0)
+    step(12)
+    assert.deepEqual(g.fx.filter(f=>f.lastHit).map(f=>f.text),['+'+gold+'g'])
+  }
+})
+
+test('Liu Shan fixes the slam center at takeoff and sweeps a moving claw at contact',()=>{
+  for(const i of [0,1]){
+    const {g,u,a,m,step}=mechLane(i)
+    const hits=()=>laneSpellContacts(g,u.team,18).get(m)?.map(h=>h.tick)??[]
+    a.x-=3
+    assert.deepEqual(hits(),i?[]:[15])
+    if(i)Object.assign(a,{x:m.x-4.5,y:m.y-1.5})
+    assert.deepEqual(hits(),[i?9:15])
+    if(i)a.y-=.001
+    else m.x=a.mechJump.x+3.001
+    assert.deepEqual(hits(),[])
+    step(15)
+    assert.equal(m.hp,36)
+  }
+})
+
+test('Liu Shan slows a marching soldier before the next spin without touching the live route',()=>{
+  for(const resist of [false,true]){
+    const {g,u,a,m,step}=mechLane(2,0)
+    step(17)
+    Object.assign(m,{hp:4000,speed:3.5,y:a.y+2.35,indomitable:resist?3:0})
+    Object.assign(g.add(0,'minion',{x:m.x,y:m.y+4},4000,0,1),{lane:u.lane,speed:0})
+    g.bot=(e,dt)=>{if(e===m)Match.prototype.bot.call(g,e,dt)}
+    const before=[m.x,m.y,m.mechSlow,a.mechSpin.count]
+    const planned=laneSpellContacts(g,u.team,16).get(m).map(h=>h.tick)
+    assert.deepEqual([m.x,m.y,m.mechSlow,a.mechSpin.count],before)
+    const actual=[]
+    for(let n=1;n<=16;n++){
+      const hp=m.hp
+      step()
+      if(m.hp<hp)actual.push(n)
+    }
+    assert.deepEqual(actual,planned)
+    assert.deepEqual(actual,resist?[1]:[1,16])
+  }
+})
+
+test('Liu Shan resolves his own slam before the spin on a tied contact',()=>{
+  const {g,u,m,forecast,step}=scene(169,114,3)
+  u.ranks=[1,1,1]
+  assert.ok(g.cast(u,2))
+  m.hp=m.max
+  step(18)
+  assert.ok(g.cast(u,0))
+  m.hp=36
+  assert.equal(forecast().hp,36)
+  g.attack(u,m)
+  step(15)
+  assert.equal(m.hp,0)
+  assert.ok(g.fx.some(f=>f.lastHit))
+})

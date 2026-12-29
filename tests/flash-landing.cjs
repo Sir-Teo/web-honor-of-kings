@@ -3,7 +3,8 @@ const {launchChrome}=require('./launch-browser.cjs')
 const skillGesture=require('./skill-gesture.cjs')
 const webgl=process.env.WEBGL==='1'
 
-async function check(browser,width,height,tempest=false){
+async function check(browser,width,height,mode=''){
+  const tempest=mode==='tempest',echo=mode==='echo'
   const touch=width<1000
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
@@ -12,13 +13,19 @@ async function check(browser,width,height,tempest=false){
   p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
   const press=s=>touch?p.tap(s):p.click(s)
   await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
-  // Choose a draft with an enemy archer. Hold the simulation while aiming
-  // so all three directions test exactly the same in-flight arrow.
-  await p.evaluate(seed=>{window.rand=Math.random;Math.random=()=>seed},tempest?.32:.24)
+  // Both dashes use a draft with Kaizer on the player's side.
+  // Freeze the same in-flight shot while comparing different landings.
+  await p.evaluate(seed=>{window.rand=Math.random;Math.random=()=>seed},mode?.32:.24)
   await press('#play')
-  if(tempest)await press('.roster button:has-text("Consort Yu")')
+  if(mode)await press('.roster button:has-text("Consort Yu")')
+  if(echo){
+    await press('.ally:nth-of-type(2)')
+    await press('[data-side="1"][data-lane="Clash Lane"]')
+    await press('#botHeroes button:has-text("Devara")')
+    await press('#applyTeams')
+  }
   await p.waitForSelector('.confirm button')
-  await p.evaluate(async()=>{
+  await p.evaluate(async echo=>{
     Math.random=window.rand
     const {Match}=await import('./game.js')
     const tick=Match.prototype.tick
@@ -30,10 +37,26 @@ async function check(browser,width,height,tempest=false){
       this.wave=Infinity
       this.settings.holdSkillInfo=false
       window.me=this.player
-      window.caster=this.heroes.find(h=>h.team===1&&h.hero.id===169)
       Object.assign(me,{x:50,y:50,common:'flash'})
-      Object.assign(caster,{x:50,y:30,hiddenUntil:100,ranks:[1,1,1]})
       window.step=n=>{while(n-->0)tick.call(this,1/30)}
+      if(echo){
+        window.blade=this.heroes.find(h=>!h.team&&h.hero.id===193)
+        const devara=this.heroes.find(h=>h.team&&h.hero.id===537)
+        me.y=51.5
+        Object.assign(blade,{x:49,y:50,nextShop:Infinity})
+        Object.assign(devara,{x:43,y:50,revealed:100,baseSpeed:0,legacyUntil:100,nextShop:Infinity})
+        this.attack(devara,blade)
+        step(8)
+        blade.empowered=this.time+4
+        this.player=blade
+        this.attack(blade,null,{x:0,y:1})
+        this.player=me
+        if(!blade.tempestDash||!this.shots[0]?.thunder)throw Error('Missing dash or bolt')
+        window.hp=me.hp
+        return
+      }
+      window.caster=this.heroes.find(h=>h.team===1&&h.hero.id===169)
+      Object.assign(caster,{x:50,y:30,hiddenUntil:100,ranks:[1,1,1]})
       if(!this.cast(caster,2,{x:0,y:1}))throw Error('Cast failed')
       const shot=this.sunArrows[0]
       step(9)
@@ -48,33 +71,54 @@ async function check(browser,width,height,tempest=false){
     }
     c.fillText=function(text,x,y,...args){
       if(this.canvas.id==='overlay'&&/^Arrow splash · /.test(text))window.splash=text
-      if(this.canvas.id==='overlay'&&/^(Clears arrow|In arrow path|In melee reach|Clears melee)/.test(text))
+      if(this.canvas.id==='overlay'&&/^(Clears arrow|In arrow path|In melee reach|Clears melee|Clears Echo|In Echo chain)/.test(text))
         labels.push({text,x,y,half:this.measureText(text).width/2})
       return fillText.call(this,text,x,y,...args)
     }
-  })
+  },echo)
   await press('.confirm button')
-  await p.waitForFunction(()=>window.hp&&game.concealed(caster,0))
+  await p.waitForFunction(()=>window.hp&&(!window.caster||game.concealed(caster,0)))
   assert.equal(await p.locator('canvas[data-layer="ground"]').count(),Number(webgl))
   const button=p.locator('#common')
   const {down,move,up}=await skillGesture(p,button,touch)
   const cleared=()=>p.waitForFunction(()=>{
     const b=document.querySelector('#common')
-    return !b.dataset.landing&&!b.dataset.landingHint&&!/arrow|melee/i.test(b.getAttribute('aria-description'))&&!labels.length
+    return !b.dataset.landing&&!b.dataset.landingHint&&!/arrow|melee|echo/i.test(b.getAttribute('aria-description'))&&!labels.length
   })
   async function checkAim(state){
     await p.waitForFunction(state=>document.querySelector('#common').dataset.landing===state&&labels.length>0,state)
     const {text,x,y,half}=await p.evaluate(()=>labels.at(-1))
-    assert.match(text,state==='clear'?/^Clears arrow$/:/^In arrow path · \d\.\d{1,2}s$/)
+    if(echo)assert.equal(text,state==='clear'?'Clears Echo':'In Echo chain · 0.3s')
+    else assert.match(text,state==='clear'?/^Clears arrow$/:/^In arrow path · \d\.\d{1,2}s$/)
     assert.ok(x>=half&&x<=width-half&&y>6&&y<=height-6)
-    if(state==='danger'){
+    if(!echo&&state==='danger'){
       if(tempest)assert.equal(text,'In arrow path · 0.4s')
       else assert.ok(y<height*.36,'Keep the upward landing warning above the hero')
     }
     assert.ok((await button.getAttribute('aria-description')).includes(text))
     assert.equal(await button.evaluate(el=>getComputedStyle(el).borderTopColor),
       state==='clear'?'rgb(120, 255, 217)':'rgb(255, 137, 113)')
-    if(process.env.CAPTURE)await p.screenshot({path:'.work/flash-landing-'+(tempest?'tempest-':'')+state+'-'+width+(webgl?'-3d':'')+'.png'})
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/flash-landing-'+(mode?mode+'-':'')+state+'-'+width+(webgl?'-3d':'')+'.png'})
+  }
+  if(echo){
+    // Flash away from the approaching primary, then back into the
+    // chain. Its dash carries the incoming bolt past its old ETA.
+    await down()
+    await move(0,-42)
+    await checkAim('clear')
+    await move(0,42)
+    await checkAim('danger')
+    await up()
+    await p.waitForSelector('#common.cool')
+    await cleared()
+    await p.evaluate(()=>step(7))
+    assert.ok(await p.evaluate(()=>me.y>55&&me.hp===hp&&blade.hp===blade.max))
+    await p.evaluate(()=>step(1))
+    assert.ok(await p.evaluate(()=>me.hp<hp&&blade.hp<blade.max))
+    assert.deepEqual(errors,[])
+    console.log(width,height,'Flash into Echo after the moving primary passed')
+    await p.close()
+    return
   }
   if(tempest){
     // Neither teammate starts in the arrow path. Blade Tempest puts
@@ -147,7 +191,8 @@ async function check(browser,width,height,tempest=false){
 ;(async()=>{
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
-    await check(browser,740,320,true)
+    await check(browser,740,320,'echo')
+    await check(browser,740,320,'tempest')
     for(const size of webgl?[[740,320]]:[[740,320],[320,568],[1280,720]])await check(browser,...size)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

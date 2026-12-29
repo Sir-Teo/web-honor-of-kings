@@ -1,17 +1,20 @@
-import {tempestPath} from './kaizer.js'
+import {tempestPathWarning} from './tempest-contacts.js'
+import {coversStrike} from './strike-shapes.js'
+import {projectilePoint,tempestPath} from './kaizer.js'
 import {tempestDistance} from './kaizer-motion.js'
 import {arenaRadius,halberdInterrupt} from './lu-bu.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {castOrigin,previewWait} from './skill-buffer.js'
 import {dashLanding,open} from './nav.js'
-import {steerBefore} from './ground-steering.js'
+import {blastPoint} from './stride.js'
+import {steerBefore,steeringInput} from './ground-steering.js'
 import {dashDuration,thunderPoint} from './devara-motion.js'
 import {lianOrigin} from './lian-po-release.js'
 import {hammerLanding,hammerReach} from './wuyan.js'
 import {commonSkills,flashLanding} from './common.js'
 import {areaLanding,reach,shape as skillShape,skillLockChange} from './aim.js'
 import {strikePath,strikeRoute} from './gao.js'
-import {vaultPath,vaultReach} from './wukong.js'
+import {advancePoint,approachDelay,approachDuration,leapPoint,nimbusBefore,staffPoint,staffTravel,vaultDuration,vaultPath,vaultReach} from './wukong.js'
 import {cloudReach} from './ying.js'
 import {starburn} from './starburn.js'
 import {rangePoints} from './movement.js'
@@ -28,7 +31,7 @@ export function directionalDash(u,i,t){
 
 // A queued tap rechecks its target at release. Preserve the joystick
 // heading captured on release and leave the live lock untouched.
-export function queuedHeading(g,q,origin){
+export function queuedHeading(g,q,origin,project){
   const {player:u}=g
   const change=skillLockChange(g,q)
   if(q.life!==u.life||change==='changed'||change==='lost')return
@@ -40,11 +43,83 @@ export function queuedHeading(g,q,origin){
     return {dir:{x:move.x/length,y:move.y/length}}
   }
   const lock=q.lock?.target
-  const target=portrait??(lock?.hero&&change!=='unrelated'?lock:g.tapTarget(q.i,skillShape(u.hero,q.i),false,origin))
+  const target=portrait??(lock?.hero&&change!=='unrelated'?lock:g.tapTarget(q.i,skillShape(u.hero,q.i),false,origin,project))
   if(!target)return {dir:u.face}
   if(!g.canFocus(target))return
-  const x=target.x-origin.x,y=target.y-origin.y,length=Math.hypot(x,y)
+  const p=project?project(target):target
+  const x=p.x-origin.x,y=p.y-origin.y,length=Math.hypot(x,y)
   return {target,dir:length?{x:x/length,y:y/length}:u.face}
+}
+
+// Movement before a queued Advance can carry the entire box clear
+// of a target. An empowered staff dash finishes before walking resumes.
+export function advanceRelease(g,wait=previewWait(g,1)){
+  const u=g.player,start=advanceTime(g.time,wait)
+  let origin=castOrigin(u,1,g.time)??u
+  if(wait&&steeringInput(g)&&!u.leap&&!u.recall&&!(u.fearUntil>g.time)){
+    const resume=origin===u?g.time:u.staffDash.start+staffTravel
+    const p=steerBefore(g,u,start,resume,origin)
+    if(p.x!==origin.x||p.y!==origin.y)origin=p
+  }
+  // The cast itself runs after every dash but before ordinary walks.
+  const point=e=>{
+    if(!wait)return e
+    if(e.tempestDash)return projectilePoint(g,e,start)
+    if(e.nimbus)return nimbusBefore(e,g.time,Math.round(wait*tickRate))
+    return g.settings.leadAim?blastPoint(g,u,e,wait):e
+  }
+  return {start,origin,point}
+}
+
+// Keep a working tap. Against a committed displacement, change the
+// heading only if an actual scan reaches the selected body first.
+export function tapAdvance(g,{start,origin},target,direct){
+  if(!g.settings.leadAim||!target.hero||!target.tempestDash&&!target.nimbus)return direct
+  const u=g.player,wait=Math.round((start-g.time)*tickRate)
+  const hits=v=>vaultPath(g,u,v,{start,origin,leadAim:true}).victim===target
+  if(hits(direct))return direct
+  for(let i=Math.ceil((approachDelay+approachDuration)*tickRate);i>=Math.ceil(approachDelay*tickRate);i--){
+    const p=advancePoint(g,u,target,{n:wait+i,at:advanceTime(start,i/tickRate)})
+    const x=p.x-origin.x,y=p.y-origin.y,d=Math.hypot(x,y)
+    if(!d)continue
+    const dir={x:x/d,y:y/d}
+    if(hits(dir))return dir
+  }
+  return direct
+}
+
+// A launch runs after the dash scan, before the airborne step. Contact
+// on that tick still deals damage even when the vault is stopped short.
+function stopAdvance(g,u,v,start,path){
+  const origin=path.origin??u
+  const approach=approachDelay+approachDuration*path.approach/vaultReach
+  const leap={...path.contact,v,start:start+approach}
+  const duration=approach+(path.victim?vaultDuration:0)
+  for(const job of g.queue){
+    const cut=job.fn.field
+    if(cut?.kind!=='tempest'||!cut.launch)continue
+    const warning=tempestPathWarning(g,job,u,cut)
+    if(!warning)continue
+    for(const f of warning.frames){
+      const age=f.at-start
+      if(age>duration+1e-8)break
+      let p
+      if(age<=0)p=u.staffDash&&f.at<u.staffDash.start+staffTravel?staffPoint(u.staffDash,f.at):
+        advanceRelease(g,f.at-g.time).origin
+      else if(path.at&&f.at>=path.at)p=leapPoint(leap,f.at-1/tickRate)
+      else p=dashLanding(origin,v,Math.max(0,age-approachDelay)*vaultReach/approachDuration)
+      if(u.untargetableUntil>f.at||!coversStrike(f,f.origin,f.v,p))continue
+      if(u.indomitable>f.at||u.invulnerable>f.at||u.shroud>f.at)break
+      path.stop={at:f.at,age}
+      path.end=p
+      if(!path.at||path.at>f.at){
+        path.victim=path.at=path.point=undefined
+        path.contact=p
+        path.front=age<=0?0:Math.hypot(p.x-origin.x,p.y-origin.y)
+      }
+      return
+    }
+  }
 }
 
 // Strike can finish before silence wears off. Only the unused part of
@@ -121,11 +196,11 @@ export function dashGuide(g,u,i,v,manual){
     }
     case 167:{
       const player=u===g.player
-      const start=player?advanceTime(g.time,previewWait(g,i)):g.time
-      const origin=player?castOrigin(u,i,g.time):undefined
-      const path=vaultPath(g,u,v,{start,origin,leadAim:player&&g.settings.leadAim})
+      const {start,origin}=player?advanceRelease(g):{start:g.time}
+      const path=vaultPath(g,u,v,{start,origin:origin===u?undefined:origin,leadAim:player&&g.settings.leadAim})
       // Hitting a visible unit starts a second jump, not a wall collision.
-      if(!path.victim)path.distance=vaultReach
+      if(player)stopAdvance(g,u,v,start,path)
+      if(!path.victim&&!path.stop)path.distance=vaultReach
       return path
     }
     case 153:return strikeRoute(gaoOrigin(g,u,i,u===g.player&&previewWait(g,i)),v)

@@ -973,9 +973,20 @@ dialog:has(.results){width:100vw;height:100dvh;max-height:none;max-width:none;bo
 #cancelQueued::before{content:'×';font:1.75em/.85 sans-serif;color:#ffcfbd}
 #cancelCast.overEnemy:not(.active,.waiting){background:transparent}
 #cancelCast.overEnemy:not(.active,.waiting) .wheelCancel{opacity:.47}
-#cancelCast.overEnemy #cancelQueued:not([hidden],:active){
-  background:radial-gradient(circle,#33192940 30%,#943f4aad);
+/* Keep the queued button under the thumb. Leave its center open
+   for the opponent and the aiming strip underneath. */
+#cancelCast.overEnemy #cancelQueued:not([hidden]){
+  justify-content:flex-end;
+  padding-bottom:calc(var(--cancel-size) * .1);
   text-shadow:0 1px 2px #1f0713,0 0 4px #1f0713
+}
+#cancelCast.overEnemy #cancelQueued:not([hidden],:active){
+  background:linear-gradient(transparent 52%,#401627e8 69%,#853843)
+}
+#cancelCast.overEnemy #cancelQueued::before{
+  position:absolute;right:0;top:0;display:grid;place-items:center;
+  width:1em;height:1em;border-radius:50%;font-size:1.3em;
+  background:#7b2e3b;box-shadow:0 0 0 1px #ffb39f;color:white
 }
 #cancelQueued:active{background:#9e4144}
 #cancelCast.active{box-shadow:0 0 14px #ff7463}

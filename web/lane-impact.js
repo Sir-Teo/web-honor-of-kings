@@ -97,11 +97,12 @@ export function laneContacts(g,u,m,d,t=g.time){
 }
 
 // Match.tick resolves each list in this order. Older shots win ties.
-const motion=0,queue=1,fan=2,wave=3,judgment=4,feather=5,fire=6,daji=7,note=8,timeShot=9,strafe=10,rocket=11,ordnance=12,oak=13,sunArrow=14,homing=15
-const spellOrder={star:-2,sling:-1,strike:motion,tail:queue,split:queue,echo:queue,wind:queue,fuse:queue,sun:queue,pulse:queue,beam:queue,fan,wave,judgment,feather,volley:feather,burst:feather,fire,daji,note,timeShot,strafe,rocket,ordnance,oak,sunArrow,homing}
+const motion=0,mech=.5,queue=1,fan=2,wave=3,judgment=4,feather=5,fire=6,daji=7,note=8,timeShot=9,strafe=10,rocket=11,ordnance=12,oak=13,sunArrow=14,homing=15
+const spellOrder={star:-2,sling:-1,strike:motion,mech,tail:queue,split:queue,echo:queue,wind:queue,fuse:queue,sun:queue,pulse:queue,beam:queue,fan,wave,judgment,feather,volley:feather,burst:feather,fire,daji,note,timeShot,strafe,rocket,ordnance,oak,sunArrow,homing}
 function phase(u,contacts){
   if(!contacts.early)return homing
   switch(u.hero.id){
+    case 114:return mech
     case 538:return queue
     case 110:return feather
     case 112:return strafe
@@ -253,7 +254,11 @@ export function laneForecast(g,u,m,d,start=0,previews,lead){
   function record(a,n,order,power,{magic=false,secondary=false,tempest,spell,point,advance,pure,freezeEnd,mark,rocketRank,roll,pool,wildfire,seq=0}={}){
     contacts??=laneContacts(windup,u,m,d)
     if(!contacts)return
-    const tick=n+Number(order>phase(u,contacts))-start
+    // Mechs act in hero order. A slam comes before the same hero's
+    // spin pulse, even if both resolve on the same tick.
+    const own=phase(u,contacts)
+    const laterMech=order===mech&&own===mech&&g.heroes.indexOf(a)>=g.heroes.indexOf(u)
+    const tick=n+Number(order>own||laterMech)-start
     if(tick>contacts.at.at(-1)+(start?0:waitTicks))return
     const at=advanceTime(g.time,n/tickRate)
     // A dagger already attached to this life needs no new target lock.

@@ -12,7 +12,8 @@ async function check(browser,width,height,id,variant){
   const punch=variant==='punch'||variant==='enhanced'
   const spear=id===538
   const warrior=variant==='armorBlast'||variant==='armorBurn'
-  const melee=warrior||spear||punch||['swing','arc','follow'].includes(variant)
+  const mech=id===114
+  const melee=mech||warrior||spear||punch||['swing','arc','follow'].includes(variant)
   const touch=width<1000,spell=[153,184,142,106,174,109,193].includes(id),tempest=variant==='tempest'
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
@@ -22,9 +23,15 @@ async function check(browser,width,height,id,variant){
   const press=s=>touch?p.tap(s):p.click(s)
   // Keep the real attacks, damage, renderer and input. Fix the lineup
   // and advance one frame at a time to catch the short flight window.
-  if(variant==='wildfireStun')await p.route('**/health.js',async route=>{
+  if(variant==='wildfireStun'||variant==='armorBlast')await p.route('**/health.js',async route=>{
     const response=await route.fetch()
     const body=(await response.text()).replace('function clearBars(){','$& window.barBoxes=targets')
+    await route.fulfill({response,body})
+  })
+  if(variant==='armorBlast')await p.route('**/field.js',async route=>{
+    const response=await route.fetch()
+    const body=(await response.text()).replace('function rememberHit(u,x,y,r){',
+      '$& if(u===window.caster)window.soldierBody={x,y,r,pick:enemyContact}')
     await route.fulfill({response,body})
   })
   await p.route('**/game.js',async route=>{
@@ -116,7 +123,7 @@ async function check(browser,width,height,id,variant){
         game.warnings.filter(w=>w.kind==='breeze'&&w.strike?.u===ally).length}
   },n)
   const capture=async name=>{
-    const label=warrior||spear||punch||strike||split||globalShot||thunder||push||variant==='judgment'||variant==='beam'||variant==='volley'?variant+'-':variant==='crossing'&&(id===110||id===112)?id+'-':''
+    const label=mech||warrior||spear||punch||strike||split||globalShot||thunder||push||variant==='judgment'||variant==='beam'||variant==='volley'?variant+'-':variant==='crossing'&&(id===110||id===112)?id+'-':''
     if(process.env.CAPTURE)await p.screenshot({path:'.work/farm-'+label+name+'-'+width+'.png'})
   }
   assert.equal(await p.locator('canvas[data-layer=ground]').count(),Number(webgl))
@@ -208,6 +215,14 @@ async function check(browser,width,height,id,variant){
         for(let n=0;n<10&&!fire.origin;n++)advance(1)
         if(variant==='wildfireStun')Object.assign(ally,{x:46,y:54,stun:game.time+1})
         return !!fire.origin&&!fire.seen.has(caster)&&caster.hp===38
+      }
+      if(variant==='mechSlam'||variant==='roboSmash'){
+        const slam=variant==='mechSlam'
+        Object.assign(ally,slam?{x:53,y:46}:{x:56,y:49})
+        if(!game.cast(ally,slam?0:1,{x:-1,y:0}))return false
+        if(slam){game.attack(ally,caster);advance(6)}
+        advance(4)
+        return caster.hp===38&&!!(slam?ally.mechJump:ally.claw)
       }
       if(variant==='armorBlast'||variant==='armorBurn'){
         const burn=variant==='armorBurn'
@@ -487,6 +502,21 @@ async function check(browser,width,height,id,variant){
     const player=barBoxes.find(b=>b.u===game.player)
     return player.bottom<allyBar.top&&allyBar.bottom<soldier.top
   }))
+  if(variant==='armorBlast')assert.ok(await p.evaluate(()=>{
+    const check=()=>{
+      const allyBar=barBoxes.find(b=>b.u===ally)
+      const {x,y,r,pick}=soldierBody
+      const player=barBoxes.find(b=>b.u===game.player)
+      return allyBar.left>player.right&&allyBar.bottom<=y-r*.8&&pick(x,y)?.target===caster
+    }
+    const clear=check(),hints=game.settings.lastHitHints
+    game.settings.lastHitHints=false
+    advance(0)
+    const hidden=white===0&&check()
+    game.settings.lastHitHints=hints
+    advance(0)
+    return clear&&hidden&&white===1&&check()
+  }))
   await capture('switch')
   if(touch)await press('#lastHit')
   else await p.keyboard.press('z')
@@ -511,6 +541,7 @@ async function check(browser,width,height,id,variant){
   try{
     const screens=webgl?[[844,390,110],[896,414,537,'legacy'],[812,375,109]]:
       [[320,568,537],[390,844,110],[740,320,112],[1280,720,112],[412,915,537,'legacy'],[360,800,174],[932,430,109]]
+    const mech=[[320,568,114,'mechSlam'],[740,320,114,'roboSmash']]
     const armor=[[320,568,193,'armorBlast'],[740,320,193,'armorBurn']]
     const blades=webgl?[[844,390,193],[896,414,193,'tempest']]:[[320,568,193],[1280,720,193,'tempest']]
     const staff=webgl?[[844,390,167,'advance']]:[[320,568,167,'slam'],[1280,720,167,'advance'],[390,844,167,'staff']]
@@ -543,9 +574,9 @@ async function check(browser,width,height,id,variant){
     const beam=webgl?[[844,390,142,'beam']]:[[320,568,142,'beam'],[1280,720,142,'beam']]
     const volley=webgl?[[844,390,110,'volley']]:[[320,568,110,'volley'],[1280,720,110,'volley']]
     const splash=webgl?[[844,390,112,'rocket'],[896,414,169,'sunArrow']]:[[320,568,112,'rocket'],[1280,720,169,'sunArrow']]
-    const groups={WARRIOR:armor,SPLASH:splash,VOLLEY:volley,BEAM:beam,JUDGMENT:judgment,THUNDER:thunder,PUNCH:punches,MOON:cuts,CLOUD:cloud,STAR:star,ROAR:roar,WILDFIRE:wildfire,PIERCING:piercing,DAJI:daji,OAK:oak,SLING:sling,SPLIT:split,STRIKE:strike,PULSES:pulses,BLASTS:blasts,CAI_YAN:caiYan,SUN_BIN:sunBin,ANGELA:angela,QIAO:qiao,MELEE:swings,ARTHUR:swords,WUKONG:staff,KAIZER:blades}
+    const groups={MECH:mech,WARRIOR:armor,SPLASH:splash,VOLLEY:volley,BEAM:beam,JUDGMENT:judgment,THUNDER:thunder,PUNCH:punches,MOON:cuts,CLOUD:cloud,STAR:star,ROAR:roar,WILDFIRE:wildfire,PIERCING:piercing,DAJI:daji,OAK:oak,SLING:sling,SPLIT:split,STRIKE:strike,PULSES:pulses,BLASTS:blasts,CAI_YAN:caiYan,SUN_BIN:sunBin,ANGELA:angela,QIAO:qiao,MELEE:swings,ARTHUR:swords,WUKONG:staff,KAIZER:blades}
     const selected=Object.keys(groups).find(key=>process.env[key])
-    const cases=selected?groups[selected]:screens.concat(armor,splash,volley,beam,judgment,thunder,punches,cuts,cloud,star,roar,wildfire,daji,oak,piercing,sling,split,strike,blades,staff,swords,swings,qiao,angela,sunBin,caiYan,blasts,pulses)
+    const cases=selected?groups[selected]:screens.concat(mech,armor,splash,volley,beam,judgment,thunder,punches,cuts,cloud,star,roar,wildfire,daji,oak,piercing,sling,split,strike,blades,staff,swords,swings,qiao,angela,sunBin,caiYan,blasts,pulses)
     for(const args of cases)await check(browser,...args)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

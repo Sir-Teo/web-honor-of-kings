@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {incomingFire,incomingHits,teamAid,projectSequence} from '../web/team-aid.js'
+import {flashLanding} from '../web/common.js'
+import {flashThreat} from '../web/flash-danger.js'
 import {intimidateForecast} from '../web/intimidate-forecast.js'
 import {rescueTeam} from '../web/bot-common.js'
 import {disable} from '../web/rewards.js'
@@ -413,4 +415,94 @@ test('Earworm waits for the actual bounce selection and discounts a repeated hit
   close(repeat.damage,full.damage*.25)
   advance(Math.round((repeat.last-g.time)*tickRate))
   close(h.taken,full.damage+repeat.damage)
+})
+
+function movingThunder(role,offset,{enhanced=false,follow=false,fragile=false,x=50}={}){
+  const self=role==='lock'||role==='wave'||role==='echo'
+  const g=new Match(hero(self?193:167),{autoAttack:false,arcana:{}},null,heroes,null,'Standard',null,hero(537))
+  const [h,a]=g.heroes
+  Object.assign(a,{x:43,y:50,revealed:30,nextShop:Infinity,baseSpeed:0,
+    thunderHit:enhanced?3:0,legacyUntil:role==='wave'?0:3})
+  Object.assign(h,{x,y:50+offset,hp:15000,max:15000,common:'flash',nextShop:Infinity})
+  g.bot=g.defend=()=>{}
+  g.wave=Infinity
+  function ally(id,y){
+    const e=Object.assign(g.makeHero(hero(id),h.team,g.heroes.length),{
+      x:49,y,hp:10000,max:10000,nextShop:Infinity
+    })
+    g.units.push(e)
+    g.heroes.push(e)
+    return e
+  }
+  const primary=role==='lock'?h:ally(role==='primary'?193:117,50)
+  const blade=self?h:role==='primary'?primary:ally(193,51)
+  blade.ranks[1]=1
+  if(fragile)Object.assign(blade,{hp:1,combatUntil:30})
+  g.attack(a,primary)
+  const step=(n=1)=>{while(n-->0)g.tick(1/tickRate)}
+  step(8)
+  assert.ok(g.shots[0].thunder)
+  const dir={x:0,y:self&&offset>=3?-1:1}
+  if(follow){
+    blade.empowered=g.time+4
+    g.player=blade
+    g.attack(blade,null,dir)
+    g.player=h
+  }else assert.ok(g.cast(blade,1,dir))
+  assert.ok(blade.tempestDash)
+  return {g,h,blade,step}
+}
+
+test('Wish, a locked bolt and Echo each follow their own contact tick through Blade Tempest',()=>{
+  for(const [role,offset,options,expected] of [
+    ['wave',0,{enhanced:true,follow:true},[]],
+    ['wave',4,{enhanced:true,follow:true},[12]],
+    ['echo',5.5,{},[14]],['echo',1.5,{follow:true},[]],
+    ['lock',0,{},[16]],['lock',0,{enhanced:true,follow:true},[16,16]],
+    ['primary',7,{follow:true},[16]],['relay',1.5,{},[14]],
+    ['relay',7,{x:52},[18]],['relay',7,{x:52,fragile:true},[]],
+    ['relay',4,{enhanced:true},[16]],['relay',4,{enhanced:true,fragile:true},[12]]
+  ]){
+    const {g,h,blade,step}=movingThunder(role,offset,options)
+    const shot=g.shots[0],wave=g.thunderWaves[0]
+    const state=()=>[g.time,g.seed,shot.x,shot.y,wave?.age,wave?.seen.size,g.queue.length,
+      h.hp,blade.hp,blade.x,blade.y,blade.tempestDash.end]
+    const before=state()
+    const hits=()=>incomingHits(g,h)?.map(hit=>Math.round(hit.at*tickRate))??[]
+    const fire=incomingFire(g,h)
+    assert.deepEqual(hits(),expected)
+    assert.deepEqual(state(),before)
+    const actual=[],hurt=g.hurt
+    g.hurt=function(u,v,...args){
+      const taken=h.taken
+      const result=hurt.call(this,u,v,...args)
+      if(v===h&&h.taken>taken)actual.push(Math.round(g.time*tickRate))
+      return result
+    }
+    for(let i=9;i<=21;i++){
+      if(g.queue.some(job=>job.fn.echo))assert.deepEqual(hits(),expected.filter(n=>n>=i))
+      step()
+    }
+    assert.deepEqual(actual,expected)
+    close(fire.damage,h.taken)
+    if(options.fragile)assert.equal(blade.hp,0)
+  }
+})
+
+test('Flash fixes only its landing while the Legacy primary or relay can keep moving',()=>{
+  for(const [role,y,options,sign,tick] of [
+    ['primary',1.5,{follow:true},1,16],['primary',0,{},-1,0],
+    ['relay',5.5,{x:52},1,18],['relay',4,{follow:true},1,18]
+  ]){
+    const {g,h,step}=movingThunder(role,y,options)
+    const v={x:0,y:sign},point=flashLanding(h,v)
+    const cue=flashThreat(g,point)
+    assert.equal(cue.label,tick?'In Echo chain':'Clears Echo')
+    assert.equal(cue.at,(tick||14)/tickRate)
+    assert.ok(g.useCommon(h,v))
+    step((tick||14)-9)
+    assert.equal(h.taken,0)
+    step()
+    assert.equal(h.taken>0,!!tick)
+  }
 })

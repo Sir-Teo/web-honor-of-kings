@@ -2949,7 +2949,15 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       for(const {target,color} of gearAim.targets)ring(...screen(target),1.6*s,color??gearAim.color,2)
     }
     const echo=ending==null&&!gearAim&&echoGuide(game,hidden)
-    if(advance)drawAdvance(ctx,screen,s,aspect,game.input.dashPath.origin??player,game.input.dashPath,aim)
+    if(advance){
+      const {path,dir,queued}=advance,origin=path.origin??player
+      drawAdvance(ctx,screen,s,aspect,origin,path,dir)
+      if(queued){
+        const spec={kind:'dash',reach:dist(origin,path.end),landing:path.end}
+        drawAim(ctx,screen(origin),s,aspect,spec,dir,origin)
+        if(path.origin)ring(...screen(origin),s*.65,'#9defff',2)
+      }
+    }
     if(iceAim?.drawing)ring(...screen(iceAim.center),iceAim.radius*s,'#9aeaff',2)
     if(split?.plan.queued||split?.plan.held)
       ring(...screen(split.plan.center),split.plan.spec.reach*s,'#9aeaff',1.5)
@@ -3184,7 +3192,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const color=u.boss?'#edbaff':u.wild?'#f2ce81':u.buff?(u.buff==='azure'?'#63baff':'#ff8849'):u===player?'#a9ff6b':colors[u.team],small=u.kind==='minion'
       if(!u.hero)radar.marker(u,color)
       const pos=displayPoint(u),dx=pos.x-cx,dy=pos.y-cy
-      if(!game.replay&&game.canFocus(u,hidden))rememberBody(u,dx,dy,small)
+      const tapBody=!game.replay&&game.canFocus(u,hidden)&&rememberBody(u,dx,dy,small)
       const [baseX,baseY]=projection.project(dx,dy)
       if(baseX< -100||baseX>w+100||baseY< -100||baseY>h+140)continue
       const [x,y]=projection.plane(dx,dy)
@@ -3321,6 +3329,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       // Layout and paint must agree on which narrow fills signal a last hit.
       if(small&&game.settings.lastHitHints!==false&&b.x+b.right>=0&&b.x-b.left<=w&&b.y+b.below>=0&&b.y-b.above<=h)
         b.finish=lastHitHint(game,u,lanePreviews)
+      // Reuse the projected tap center even when last-hit hints are off
+      // or incoming damage has just removed the white fill.
+      if(small&&tapBody&&!u.vanguard&&u.hp<u.max){
+        const {x,y}=tapBody,r=s*(u.siege||u.super?1:.75)
+        b.laneBody={x,y,left:x-r,right:x+r,top:y-r,bottom:y+r}
+      }
       if(u===smiteFocus)markSmiteBar(b,smiteAim||smiteIdle)
       if(b.style?.guard&&(u.kind==='tower'||models.get(u)?.visible)){
         // The objective banner makes room for a visible emitter.
@@ -3437,7 +3451,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     if(brand?.miss)markStride(brand.miss.target,brand.miss.p,false)
     if(brand)for(const {target,p} of brand.path)markStride(target,p,true)
-    if(advance?.target&&game.input.dashPath.point)markStride(advance.target,game.input.dashPath.point,true)
+    if(advance?.target&&advance.path.point)markStride(advance.target,advance.path.point,true)
     if(castCenter)markStride(player,castCenter,true)
     if(vault?.miss)markStride(vault.target,vault.miss,false)
     else if(vault?.track||vault?.rider||vault?.dash)markStride(vault.target,vault.impact,true)
@@ -4819,7 +4833,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const structure=u.kind==='tower'||u.kind==='base'
     const r=Math.max(11,s*(small?.9:structure||u.boss?2.2:1.35))
     const [x,y]=projection.project(dx,dy,small?.6:structure?2:1)
-    rememberHit(u,x,y,r)
+    const body=rememberHit(u,x,y,r)
     // The floating emitter can sit outside the trunk's hit circle, in
     // particular for side-lane towers seen near the top of the viewport.
     if(u.kind==='tower'&&models.get(u)?.visible){
@@ -4827,11 +4841,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const [px,py]=projection.project(dx+core.dx,dy+core.dy,core.height)
       rememberHit(u,px,py,Math.max(8,s*.7))
     }
+    return body
   }
   function rememberHit(u,x,y,r){
     if(x< -r||x>w+r||y< -r||y>h+r)return
     const hit=bodies[bodyCount++]??={}
     hit.u=u;hit.life=u.life;hit.x=x;hit.y=y;hit.r2=r*r
+    return hit
   }
   function pickEnemy(x,y,painted=false){
     const bar=pickBar(x,y,painted)

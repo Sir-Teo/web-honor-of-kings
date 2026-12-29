@@ -2,7 +2,7 @@ import {vaultRisk} from './vault-danger.js'
 import {excaliburImpact} from './excalibur-danger.js'
 import {flashDash} from './dash-danger.js'
 import {meleeLanding} from './melee-threats.js'
-import {waveContact,echoContact} from './thunder-contacts.js'
+import {waveContact,echoContact,thunderBoltArrival} from './thunder-contacts.js'
 import {homingWait} from './projectiles.js'
 import {targetable} from './targeting.js'
 import {flashShot} from './shot-danger.js'
@@ -47,7 +47,7 @@ function flashThunder(g,h,point,consider,compare){
       const at=impactTime(t,homingWait(s,t,point))
       if(!(h.invulnerable>at)&&(!(h.immune>at)||s.bonus>0))
         consider({label:'Still targeted',locked:true,at,clear:false})
-    }else if(s.legacy)chain(s,impactTime(t,homingWait(s,t)))
+    }else if(s.legacy&&!g.concealed(s.v,h.team))chain(s,thunderBoltArrival(g,s))
   }
 }
 

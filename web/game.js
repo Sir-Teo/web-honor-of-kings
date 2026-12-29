@@ -45,7 +45,7 @@ import {comboContact,updateTiming} from './combo-timing.js'
 import {defenseMultiplier} from './mitigation.js'
 import {recastMode,recastOpening} from './recast.js'
 import {difficulty,manualHero,needsRetreat} from './difficulty.js'
-import {directionalDash,gaoOrigin,thunderOrigin,yingOrigin} from './dash.js'
+import {advanceRelease,tapAdvance,directionalDash,gaoOrigin,thunderOrigin,yingOrigin} from './dash.js'
 import {tapThunder} from './thunder-assist.js'
 import {tapStrike} from './gao-assist.js'
 import {tapCloud} from './cloud-assist.js'
@@ -1824,7 +1824,8 @@ export class Match{
     const star=u===human&&id===538&&i===2&&!u.star
     const cloud=u===human&&id===538&&i===1
     const thunder=u===human&&id===537&&!i
-    const origin=u===human&&id===142&&(!aim||portrait)?flameOrigin(this,u,i):
+    const advance=u===human&&id===167&&i===1&&(!aim||portrait)?advanceRelease(this):undefined
+    const origin=advance?advance.origin:u===human&&id===142&&(!aim||portrait)?flameOrigin(this,u,i):
       u===human&&id===537&&i<2&&(!aim||portrait)?thunderOrigin(this,u,previewWait(this,i)):
       u===human&&id===153&&i>0&&(!aim||portrait)?gaoOrigin(this,u,i,previewWait(this,i)):
       (moon||cloud||star)&&!aim&&!portrait?yingOrigin(this,u,i,previewWait(this,i)):
@@ -1865,7 +1866,7 @@ export class Match{
         return {indicator,target,aim,v:dir(u,target)}
       }
     }
-    else if(u===human&&!aim&&!hearts)target=this.tapTarget(i,spec,direct,origin)
+    else if(u===human&&!aim&&!hearts)target=this.tapTarget(i,spec,direct,origin,advance?.point)
     else if(id===129&&i===2)target=leapTarget(this,u,aim)
     else if(id===174&&i===2)target=vaultTarget(this,u,aim)
     else if(id===166&&i===2)target=excaliburTarget(this,u,aim)
@@ -1889,6 +1890,10 @@ export class Match{
       if(this.settings.noTarget==='cancel')return {error:'No enemy in range'}
       const {x,y}=move
       if(x||y)aim=unit(x,y)
+    }
+    if(advance&&target){
+      const bearing=dir(origin,advance.point(target))
+      aim=portrait?bearing:tapAdvance(this,advance,target,bearing)
     }
     const strike=strikeArea(u,spec),pierce=piercingSkill(u,i),sling=id===153&&i===1
     if((strike||pierce||sling)&&aim)aim=strikeFacing(u,aim)

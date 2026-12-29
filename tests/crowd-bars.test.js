@@ -1339,3 +1339,30 @@ test('a stunned ally at a marked camp clears the player without losing the timer
     }
   }
 })
+
+test('a wounded soldier stays visible below a plain ally when its white fill turns red',()=>{
+  for(const mode of ['white','red','healthy','blocked','timer','watch','edge']){
+    const {self,ally,draw}=fight(320)
+    Object.assign(self,{x:160,y:206.33,width:69.56,body:{left:152,right:169,top:224,bottom:247}})
+    Object.assign(ally,{x:215.65,y:236.35,width:69.56,body:{left:207,right:224,top:256,bottom:278}})
+    const game={player:self.u,time:60,settings:{},units:[]}
+    const m=unitBar(game,{kind:'minion',team:1,x:53,y:49,hp:38,max:600},201.74,219.28,.374,70)
+    m.finish=mode==='white'
+    if(mode==='healthy')m.u.hp=m.u.max
+    else if(mode==='edge')m.laneBody={x:258,y:240,left:248,right:268,top:230,bottom:250}
+    else m.laneBody={x:202,y:240,left:191,right:213,top:230,bottom:251}
+    if(mode==='timer')ally.timer={height:14}
+    const hud=mode==='blocked'?[{left:198,right:300,top:150,bottom:228}]:[]
+    draw({bars:[self,ally],units:[m],hud,watch:mode==='watch'?ally.u:self.u})
+    assert.equal(m.x,201.74)
+    if(!['red','white'].includes(mode)){
+      assert.equal(ally.compact,null,mode)
+      assert.equal(ally.x,215.65)
+      continue
+    }
+    assert.equal(ally.x,246)
+    assert.equal(ally.compact.y,216)
+    for(const other of [self.bounds,self.body,m.bounds,m.laneBody,ally.body])
+      assert.ok(!overlaps(ally.bounds,other))
+  }
+})

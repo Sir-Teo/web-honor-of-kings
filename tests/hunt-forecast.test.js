@@ -3621,3 +3621,72 @@ test('Invincible Warrior respects the player steering out of blast range before 
     assert.equal(v.hp,leave?1650:hint.remaining)
   }
 })
+
+function mechCamp(i){
+  const state=scene(),{g,u,v}=state
+  const a=Object.assign(g.makeHero(heroes.find(h=>h.id===114),u.team,1),v.spawn,
+    {x:v.x-2,ranks:[1,1,1]})
+  g.heroes.push(a)
+  g.units.push(a)
+  Object.assign(v,{aggro:null,hp:i===2?2000:1850})
+  u.x=v.x-4
+  assert.ok(g.cast(a,i,{x:1,y:0}))
+  if(!i)g.attack(a,v)
+  return {...state,a}
+}
+
+test('Smite counts the Liu Shan slam, Robo Smash or second spin pulse at the live damage tick',()=>{
+  for(const [i,n,name] of [[0,15,'Slam'],[1,9,'Robo Smash'],[2,33,'Mech spin']]){
+    const {g,u,a,v,step,cue}=mechCamp(i)
+    const state=()=>[v.hp,v.stun,v.mechSlow,v.aggro,a.mechSpin?.count]
+    const before=state()
+    const hint=cue()
+    assert.equal(hint.at,advanceTime(g.time,n/30))
+    assert.equal(hint.reason,name+' → Smite')
+    assert.ok(huntContacts(g,u,v,g.time+2).every(h=>h.conditional))
+    assert.deepEqual(state(),before)
+    step(n-1)
+    assert.equal(cue().text,name+' → Smite · 0.03s')
+    step()
+    assert.equal(v.hp,hint.remaining)
+    assert.equal(cue().text,'Smite now')
+    if(i!==2)assert.ok(v.stun>g.time)
+  }
+})
+
+test('Liu Shan respects physical immunity before Shroud, and stops after the last spin',()=>{
+  const {g,u,a,v,step,cue}=mechCamp(2)
+  v.hp=1650
+  v.immune=g.time+.7
+  v.shroud=g.time+2
+  assert.equal(cue().at,advanceTime(g.time,48/30))
+  // A golem has no Staff shield. Let the synthetic Shroud expire
+  // after checking that physical immunity left it untouched.
+  v.shroud=g.time+.7
+  const hint=cue()
+  assert.equal(hint.at,advanceTime(g.time,33/30))
+  step(18)
+  assert.ok(v.shroud>g.time)
+  assert.equal(v.hp,1650)
+  step(15)
+  assert.equal(v.hp,hint.remaining)
+  step(60)
+  assert.equal(a.mechSpin.count,6)
+  assert.deepEqual(huntContacts(g,u,v,g.time+2),[])
+})
+
+test('Liu Shan never spends an uncertain slam roll or reveals retired and opposing casts',()=>{
+  const {u,a,v,cue}=mechCamp(0)
+  const roll=a.mechJump.roll={life:a.life}
+  assert.equal(cue().text,'250 HP to Smite')
+  assert.equal(roll.used,undefined)
+  roll.used=true
+  for(const [key,value] of [['retired',true],['team',1-u.team],['hp',0]]){
+    const prev=a[key]
+    a[key]=value
+    assert.equal(cue().text,'250 HP to Smite')
+    a[key]=prev
+  }
+  assert.equal(cue().reason,'Slam → Smite')
+  assert.equal(v.hp,1850)
+})

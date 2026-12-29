@@ -1,4 +1,5 @@
 import {takeoffTick,landing} from './lu-bu.js'
+import {thunderBoltArrival} from './thunder-contacts.js'
 import {strafeThreats} from './strafe-danger.js'
 import {arrowThreats} from './piercing-danger.js'
 import {combatSpeed,homingMotion,homingArrival,retimeVolley} from './homing-arrival.js'
@@ -80,7 +81,7 @@ export function incomingHits(g,h,includeWave=false,flightOnly=false){
     const u=s.u
     if(flightOnly&&(s.meleeAt!=null||s.v!==h))continue
     if(s.meleeAt!=null){swingThreat(g,h,s,add);continue}
-    if(s.v!==h&&!(s.thunder&&s.legacy))continue
+    if(s.v!==h&&(!s.thunder||!s.legacy||g.concealed(s.v,h.team)))continue
     if(s.yuBolt&&h.untargetableUntil>impactTime(t,0))continue
     if(s.life!==s.v.life||s.done||s.launch||u.retired||u.team===h.team)continue
     const structure=u.kind==='tower'||u.kind==='base'
@@ -95,7 +96,7 @@ export function incomingHits(g,h,includeWave=false,flightOnly=false){
     // tick, even when steering swaps the order of two incoming shots.
     const tracked=structure||u.kind==='fountain'||s.yuBolt
     if(tracked)walk??=homingMotion(g,h)
-    const at=homingArrival(s,t,s.v,s.flyAt,tracked&&walk)
+    const at=s.thunder?thunderBoltArrival(g,s):homingArrival(s,t,s.v,s.flyAt,tracked&&walk)
     // A tracking bolt lost on takeoff cannot reconnect on landing.
     if(s.v.halberd&&at>=takeoffTick(s.v,t))continue
     // The first unblocked impact can slow a sprinting target before
