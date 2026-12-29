@@ -689,6 +689,78 @@ for(const [id,slot,kind,start,end] of [
   }
 })
 
+test('Thunderblaze crosses a delayed ground strike before the next walk and keeps its shield on a miss',()=>{
+  for(const [id,slot,kind,end] of [
+    [152,1,'prison',36],[117,1,'slam',22],[169,1,'afterglow',23],
+    [112,0,'grenade',18],[112,2,'air',22],[106,1,'breeze',17]
+  ])for(const enter of [true,false]){
+    const {g,u,step}=scene(id,slot,537)
+    step(end-4)
+    const zone=g.warnings.find(w=>w.kind===kind)
+    Object.assign(u,{x:zone.x,y:zone.y+zone.radius+(enter?.9:-1)})
+    assert.ok(g.cast(u,0,{x:0,y:enter?-1:1}))
+    const state=()=>[u.x,u.y,u.hp,u.shield,u.lightningDash.at,g.time,g.seed]
+    const before=state(),warning=groundWarning(g),fire=incomingFire(g,u)
+    assert.equal(warning.at,end/tickRate)
+    assert.equal(!!warning.entering,enter)
+    assert.match(blastLabel(u,warning,false),enter?/Entering/:/clear/i)
+    assert.equal(fire.damage>0,enter)
+    assert.deepEqual(state(),before)
+    const shield=u.shield,hp=u.hp
+    step(3)
+    assert.equal(u.shield,shield)
+    step()
+    assert.deepEqual([u.x,u.y],[warning.route.x,warning.route.y])
+    assert.equal(u.hp,hp-fire.hpLoss)
+    assert.equal(u.shield<shield,enter)
+  }
+})
+
+test('a held walk resumes after a cancelled Thunderblaze while a spent flick cannot leave Prison',()=>{
+  for(const held of [true,false]){
+    const {g,u,step}=scene(152,1,537)
+    step(9)
+    const z=g.warnings.find(w=>w.kind==='prison')
+    Object.assign(u,{x:z.x,y:z.y+z.radius-1})
+    const v={x:0,y:1}
+    assert.ok(g.cast(u,0,v))
+    u.stun=g.time+.1
+    if(held)g.input.move=v
+    else g.input.flick=v
+    const warning=groundWarning(g)
+    assert.match(blastLabel(u,warning,false),held?/Moving clear/:/Freeze/)
+    assert.equal(incomingFire(g,u).damage>0,!held)
+    step(26)
+    assert.equal(warning.route.y,u.y)
+    step()
+    assert.equal(u.stun>g.time,!held)
+  }
+})
+
+test('a staff or charge crosses Prison only while the strike keeps its target',()=>{
+  for(const id of [167,166])for(const enter of [true,false]){
+    const {g,u,step}=scene(152,1,id)
+    g.settings.autoAttack=false
+    step(29)
+    const z=g.warnings.find(w=>w.kind==='prison')
+    Object.assign(u,{x:z.x+z.radius+(enter?1:-1),y:z.y})
+    const target=g.add(1,'minion',{x:u.x+(enter?-4:4),y:u.y},5000,1,1)
+    if(id===167)u.empowered=g.time+4
+    else u.charge=g.time+4
+    g.attack(u,target)
+    assert.ok(u.staffDash||u.chargeDash)
+    const caught=()=>!!incomingHits(g,u)?.some(h=>h.u===z.strike.u)
+    assert.equal(caught(),enter)
+    target.life++
+    assert.equal(caught(),!enter)
+    target.life--
+    const warning=groundWarning(g)
+    assert.match(blastLabel(u,warning,false),enter?/Entering/:/Moving clear/)
+    step(7)
+    assert.equal(u.stun>g.time,enter)
+  }
+})
+
 test('Afterglow changes from rim to center on the second step, unless the dash is interrupted',()=>{
   for(const interrupted of [false,true]){
     const {g,u,step}=scene(169,1,193)

@@ -1,5 +1,5 @@
 import {visibleField,fieldContact,nextScan,scanEnd,groundPulse,remainingPulses,cudgelLabel} from './pulse-fields.js'
-import {homingMotion} from './homing-arrival.js'
+import {blastMotion} from './river-motion.js'
 import {halberdPoint} from './lu-bu.js'
 import {dist} from './kits.js'
 import {clearLine} from './nav.js'
@@ -85,7 +85,8 @@ export function fieldWarning(g,flashing=false){
   const u=g.player
   if(g.replay||!g.pulseFields.length||g.winner!=null||!u.hp||g.settings.shotWarnings===false||
     g.practice?.guard.has(u)||u.teleportGuards)return
-  const walking=!flashing&&(u.nimbus||u.tempestDash||steering(g,u))
+  const dash=!flashing&&blastMotion(g,u)
+  const walking=!flashing&&(u.nimbus||dash||steering(g,u))
   const recall=recallTick(u,g.time)
   const fields=[],pulses=[]
   let path,clearing=0
@@ -116,7 +117,7 @@ export function fieldWarning(g,flashing=false){
     if(!groundPulse(f)&&!(f.kind==='seal'&&walking))continue
     let at=here,route,leaving=false
     if(walking){
-      path??=u.tempestDash?homingMotion(g,u):steeringPath(g,u)
+      path??=dash||steeringPath(g,u)
       const until=g.time+horizon
       const contact=fieldContact(u,f,recall,path,until)
       if(contact!=null){

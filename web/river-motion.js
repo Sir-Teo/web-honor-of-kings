@@ -29,8 +29,8 @@ function leap(u){
   return {to,end:advanceTime(start,leapDuration),point:at=>halberdPoint(u,at)}
 }
 
-export function riverMotion(g){
-  const u=g.player,d=u.staffDash||u.chargeDash||u.lightningDash
+export function riverMotion(g,u=g.player){
+  const d=u.staffDash||u.chargeDash||u.lightningDash
   if(!d)return u.halberd?leap(u):undefined
   const next=impactTime(g.time,0)
   if(u.stun>next){
@@ -52,6 +52,23 @@ export function riverMotion(g){
     }
   }
   return route
+}
+
+// Delayed blasts and pulse fields sample after displacement and before
+// walking. A teammate's dash is visible, but only the local hero can
+// supply a held direction for steps after the dash.
+export function blastMotion(g,u){
+  if(u.tempestDash)return homingMotion(g,u)
+  if(!(u.staffDash?.to||u.chargeDash?.to||u.lightningDash?.end))return
+  const motion=riverMotion(g,u)
+  if(!motion){
+    // A lost lock or stun cancels the dash on the next tick. A held
+    // direction can still resume before the blast once control returns.
+    const {move,attack}=g.input
+    return u===manualHero(g)&&!attack&&(move.x||move.y)?steeringPath(g,u):()=>u
+  }
+  if(u===manualHero(g))return riverPath(g,motion)
+  return at=>at<=motion.end?motion.point(at):motion.to
 }
 
 // Only preview casts available on release. While a skill is queued the

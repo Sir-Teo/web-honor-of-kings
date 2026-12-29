@@ -2,17 +2,16 @@
 // by the match and renderer, never their hit callbacks or random choices.
 import {excaliburThreats,sealThreats} from './excalibur-danger.js'
 import {dashPath,starPaths,dashContact,queuedDashPaths,queuedDashHero} from './dash-contacts.js'
-import {projectilePoint} from './kaizer.js'
 import {bombPoint} from './bomb-safety.js'
 import {tempestPower} from './tempest-contacts.js'
-import {pulseRoute} from './river-motion.js'
+import {blastMotion,pulseRoute} from './river-motion.js'
 import {beamContacts} from './beam-forecast.js'
 import {dist} from './kits.js'
 import {visibleField,fieldContact,cudgelContact,nextScan,scanEnd,groundPulse,insidePulse} from './pulse-fields.js'
 import {inSight,visibleWarning} from './vision.js'
 import {physicalSpinThreats,spinThreats} from './spin-contacts.js'
 import {arrowThreats,dreadPath,oakThreat,projectileImpact} from './piercing-danger.js'
-import {defenseMotion,homingMotion} from './homing-arrival.js'
+import {defenseMotion} from './homing-arrival.js'
 import {strafeThreats} from './strafe-danger.js'
 import {shotContact,exposedToShot} from './shot-danger.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
@@ -185,9 +184,9 @@ export function skillThreats(g,h,add,groundAt){
   let trajectory=groundAt
   const ground=hasArena||g.thunderWaves.length||g.judgments.length||g.warnings.length||g.bombs.length||g.pulseFields.length
   const walk=!groundAt&&ground&&(h.nimbus||steering(g,h))?steeringPath(g,h):undefined
-  // Detached circles land after Blade Tempest moves, before the walk.
+  // Detached circles land after committed dashes, before the walk.
   // Keep supplied Flash and shield routes independent of that movement.
-  const blastPath=groundAt||(ground&&h.tempestDash?homingMotion(g,h):walk)
+  const blastPath=groundAt||(ground&&blastMotion(g,h))||walk
   if(g.pulseFields.length)for(const f of g.pulseFields){
     if(f.kind==='phantom'||!visibleField(g,h,f)||hidden.has(f.u))continue
     if(f.kind==='cudgel'){
@@ -329,7 +328,7 @@ export function skillThreats(g,h,add,groundAt){
     const wait=f.until-t
     if(wait>horizon+1e-8||!visible(f,f.shot.u))continue
     const at=impactTime(t,wait)
-    const point=groundAt?groundAt(at):h.halberd||h.tempestDash?projectilePoint(g,h,at):walk?walk(at):h
+    const point=groundAt?groundAt(at):h.halberd?halberdPoint(h,at):blastPath?blastPath(at):h
     if(point&&insideBlast(f.warning,point))hit(f.shot,wait,fieldBlast(f.shot),2)
   }
   if(hasSunBin)for(let i=0;i<g.units.length;i++){

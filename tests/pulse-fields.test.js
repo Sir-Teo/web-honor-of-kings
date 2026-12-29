@@ -535,3 +535,27 @@ for(const spec of [winter,gold,{id:166,slot:2,start:27,kind:'seal'}]){
     }
   })
 }
+
+test('Thunderblaze can reach or clear a field before the next eligible pulse',()=>{
+  for(const spec of [winter,gold,{id:166,slot:2,start:27,kind:'seal'}])for(const enter of [true,false]){
+    const {g,u,step}=scene(spec,537)
+    g.bot=()=>{}
+    g.settings.autoAttack=false
+    step(spec.start)
+    const f=g.pulseFields[0]
+    Object.assign(u,{x:f.x,y:f.y+f.radius+(enter?1:-1),hp:u.max})
+    assert.ok(g.cast(u,0,{x:0,y:enter?-1:1}))
+    const [pulse]=fieldWarning(g).pulses
+    assert.equal(pulse.entering,enter)
+    assert.equal(pulse.leaving,!enter)
+    assert.match(pulseCaption(pulse,g.time),enter?/Entering/:/Moving clear/)
+    const hit=incomingHits(g,u)?.find(h=>h.source===f)
+    assert.equal(hit?.at,enter?pulse.at:undefined)
+    const shield=u.shield
+    step(Math.round((pulse.at-g.time)*30)-1)
+    assert.equal(u.shield,shield)
+    step()
+    assert.ok(dist(u,pulse.route)<1e-8)
+    assert.equal(u.shield<shield,enter)
+  }
+})

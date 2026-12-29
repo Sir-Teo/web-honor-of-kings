@@ -178,3 +178,60 @@ test('a shield scan beats a same-tick arrow but a shot one tick earlier earns th
     assert.deepEqual(g.fx.filter(f=>f.lastHit).map(f=>f.text),lead?['+54g']:[])
   }
 })
+
+for(const seal of [false,true])test((seal?'Seal':'Whirl')+' follows soldiers entering and leaving the radius before a Last Hit tap lands',()=>{
+  for(const [gap,dir,tick] of [[3.65,-1,3],[3.94,-1,6],[4.29,-1,9],[3.4,1,0]]){
+    const {g,u,a,m,other,step,forecast}=scene()
+    a.x=m.x-gap
+    if(seal){
+      const e=g.heroes.find(e=>e.team===m.team)
+      Object.assign(e,{x:a.x,y:a.y,revealed:5})
+      a.x-=3
+    }
+    // Let the first scan pass without spending the soldier's visit.
+    m.invulnerable=seal ? .37 : .01
+    assert.ok(g.cast(a,seal?2:1,east))
+    if(seal)step(11)
+    Object.assign(m,{speed:3.5,invulnerable:0})
+    Object.assign(g.add(0,'minion',{x:m.x+dir*3.5,y:m.y},4000,0,1),{speed:0,lane:u.lane})
+    g.bot=(b,dt)=>{if(b===m)Match.prototype.bot.call(g,b,dt)}
+    const f=seal?g.pulseFields.find(f=>f.u===a):a.whirls[0]
+    const state=()=>[f.next,f.visits.get(m),m.hp,m.x,m.stun,g.queue.length,g.seed]
+    const before=state()
+    assert.equal(forecast().hp<=0,!!tick)
+    assert.equal(lastHitGuide(g)?.unit,tick?other:m)
+    assert.equal(g.auxiliaryTarget('minion'),tick?other:m)
+    assert.equal(lanePlan(g,u,m).target,tick?other:m)
+    assert.deepEqual(state(),before)
+    step(tick?tick-1:10)
+    assert.equal(m.hp,36)
+    if(!tick)continue
+    step()
+    assert.equal(m.hp,0)
+    assert.equal(f.visits.get(m).count,1)
+  }
+})
+
+test('Whirl follows Charge or Excalibur into range and drops a Charge with a lost primary lock',()=>{
+  for(const [mode,tick] of [['charge',5],['excalibur',8],['lost',0]]){
+    const {g,u,a,m,step,forecast}=scene()
+    const e=Object.assign(g.heroes[5],{x:56,y:50,revealed:5})
+    assert.ok(g.cast(a,1))
+    step()
+    if(mode==='excalibur')assert.ok(g.cast(a,2,east))
+    else{
+      a.charge=5
+      g.attack(a,e)
+      if(mode==='lost')e.life++
+    }
+    assert.equal(forecast().hp<=0,!!tick)
+    assert.equal(g.auxiliaryTarget('minion')===m,!tick)
+    assert.equal(a.x,50)
+    step(tick?tick-1:10)
+    assert.equal(m.hp,36)
+    if(!tick)continue
+    step()
+    assert.equal(m.hp,0)
+    assert.equal(a.whirls[0].visits.get(m).count,1)
+  }
+})

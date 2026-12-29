@@ -4454,3 +4454,91 @@ test('Golden Cudgel retains its detached center and spends one visit through a b
     assert.ok(field.seen.has(v))
   }
 })
+
+function arthurCamp(seal,gap=3){
+  const s=scene(),{g,u,v,step}=s
+  step()
+  const a=Object.assign(g.makeHero(heroes.find(h=>h.id===166),u.team,1),v.spawn,
+    {x:v.x-gap,ranks:[1,1,1]})
+  g.heroes.push(a)
+  g.units.push(a)
+  Object.assign(v,v.spawn,{hp:seal?1650:1750,aggro:null,moving:false,invulnerable:g.time+(seal ? .37 : .01)})
+  u.x=v.x-4
+  if(seal){
+    const e=g.heroes.find(e=>e.team===1)
+    Object.assign(e,{x:a.x,y:a.y,revealed:g.time+5})
+    a.x-=3
+  }
+  assert.ok(g.cast(a,seal?2:1,{x:1,y:0}))
+  if(seal)step(11)
+  v.invulnerable=0
+  const field=seal?g.pulseFields.find(f=>f.u===a):a.whirls[0]
+  return {...s,a,field,hits:()=>huntContacts(g,u,v,g.time+2)}
+}
+
+for(const seal of [false,true])test((seal?'Seal':'Whirl')+' opens Smite at the inclusive radius or on the golem’s first approaching scan',()=>{
+  for(const [gap,chasing,tick] of [[3.5,false,3],[3.501,false,0],[3.7,true,3],[4.1,true,6]]){
+    const {g,u,v,a,field,hits,cue,step}=arthurCamp(seal,gap)
+    if(chasing){u.x=v.x-5;v.aggro=u}
+    const before=v.hp,name=seal?'Seal':'Whirl'
+    const state=()=>[field.next,field.visits.get(v),a.x,v.hp,v.x,v.stun,v.aggro,g.seed]
+    const original=state(),hint=cue()
+    assert.equal(hint.text,tick?name+' → Smite · '+(tick/30).toFixed(2)+'s':(before-1600)+' HP to Smite')
+    const [first]=hits()
+    if(tick)assert.deepEqual([first.magic,first.launch,first.conditional],[seal,seal ? .5 : 0,true])
+    assert.deepEqual(state(),original)
+    step(tick?tick-1:9)
+    assert.equal(v.hp,before)
+    if(!tick)continue
+    assert.equal(cue().text,name+' → Smite · 0.03s')
+    step()
+    assert.equal(v.hp,hint.remaining)
+    assert.equal(cue().text,'Smite now')
+    assert.equal(v.launchedUntil>g.time,seal)
+    assert.equal(field.visits.get(v).count,1)
+  }
+})
+
+test('Whirl and Seal defer an invulnerable visit but spend a blocked one, and the seal stays behind',()=>{
+  for(const seal of [false,true])for(const shield of [false,true]){
+    const {g,v,a,field,hits,step}=arthurCamp(seal)
+    if(seal)a.x-=7
+    a.stun=g.time+1
+    const before=v.hp
+    if(shield)Object.assign(v,{shroud:g.time+.2,ranks:[1,1,1]})
+    else v.invulnerable=g.time+.15
+    const expected=shield?[3,30,57]:[6,33,60]
+    assert.deepEqual(hits().map(h=>Math.round((h.at-g.time)*30)),expected)
+    step(6)
+    assert.equal(field.visits.get(v).count,1)
+    assert.equal(v.hp<before,!shield)
+    const hp=v.hp
+    step(expected[1]-7)
+    assert.equal(v.hp,hp)
+    step()
+    assert.ok(v.hp<hp)
+    assert.equal(field.visits.get(v).count,2)
+  }
+})
+
+test('Whirl follows held steering before each scan without moving the player during the Smite preview',()=>{
+  for(const [gap,direction,tick] of [[3.7,1,3],[3.95,1,6],[3.4,-1,0],[3.2,-1,3]]){
+    const {g,u,v,cue,step}=scene(166)
+    Object.assign(u,{x:v.x-gap,ranks:[1,1,1]})
+    Object.assign(v,{hp:1750,aggro:null,moving:false,invulnerable:g.time+.001})
+    g.playerActions=Match.prototype.playerActions
+    g.settings.autoAttack=false
+    g.input.move={x:direction,y:0}
+    assert.ok(g.cast(u,1))
+    v.invulnerable=0
+    const x=u.x,hint=cue()
+    assert.equal(hint.text,tick?'Whirl → Smite · '+(tick/30).toFixed(2)+'s':'150 HP to Smite')
+    assert.equal(u.x,x)
+    step(tick?tick-1:9)
+    assert.equal(v.hp,1750)
+    if(!tick)continue
+    step()
+    assert.equal(v.hp,hint.remaining)
+    assert.equal(cue().text,'Smite now')
+  }
+})

@@ -8,8 +8,6 @@ import {slingBurst} from './contact-control.js'
 import {frozenBonus} from './common.js'
 import {stridePositions} from './stride.js'
 import {flightPositions,staffWindup,advanceExecutes} from './wukong.js'
-import {whirlContacts} from './whirl-contacts.js'
-import {activeField,nextScan,scanEnd} from './pulse-fields.js'
 import {piercing} from './attack-contacts.js'
 import {hasWeaponEffects} from './weapons.js'
 import {attackHits} from './counter-contacts.js'
@@ -195,8 +193,7 @@ function project(g,u,m,at,shots,delay,windup=g,hits){
 }
 
 const trackedSwing=s=>s.meleeAt!=null&&s.u.hero!=null
-const movingCast=(a,team)=>a.team===team&&(a.whirls||a.thunderWindup?.melee||a.tempestDash?.shot)
-const releasedField=(f,team)=>f.kind==='seal'&&f.u.team===team&&activeField(f)
+const movingCast=(a,team)=>a.team===team&&(a.thunderWindup?.melee||a.tempestDash?.shot)
 
 // A moving target can shift an otherwise uncontested shot across a
 // reward or damage boundary. Only trace the full two-second chase if
@@ -326,8 +323,6 @@ export function laneForecast(g,u,m,d,start=0,previews,lead){
         record(hit.a,hit.tick,spellOrder[hit.kind],hit.power,hit)
     }
   }
-  // Whirl follows Arthur. Each soldier has an independent repeat timer
-  // for both the moving shields and the stationary Excalibur seal.
   if(!m.teleportGuards&&!g.practice?.guard.has(m)){
     for(const a of g.heroes){
       if(!movingCast(a,u.team)||!a.hp||a.retired||g.concealed(m,u.team))continue
@@ -342,23 +337,6 @@ export function laneForecast(g,u,m,d,start=0,previews,lead){
         const dash=a.tempestDash
         if(dash.life===a.life&&a.action==='Spell2_1')swing(dash.shot)
         continue
-      }
-      if(a.whirls){
-        contacts??=laneContacts(windup,u,m,d)
-        if(!contacts)continue
-        const horizon=(start+contacts.at.at(-1)+(start?0:waitTicks))/tickRate
-        for(const f of whirlContacts(g,a,m,m,horizon)){
-          if(!f.blocked)record(a,ticks(f.at-g.time),queue,f.power,{point:f.center})
-        }
-        continue
-      }
-    }
-    for(const f of g.pulseFields){
-      if(!releasedField(f,u.team)||g.concealed(m,u.team))continue
-      if(dist(m,f)>f.radius)continue
-      for(let i=nextScan(m,f),end=scanEnd(m,f,i);i<end;i+=f.stride){
-        const at=f.times[i]
-        if(!(m.shroud>at))record(f.u,ticks(at-g.time),queue,f.power,{magic:true,point:f.u})
       }
     }
   }
@@ -548,7 +526,6 @@ export function survivingLastHit(g,chosen,r,lead,previews){
        !g.shots.some(s=>(s.v===chosen||trackedSwing(s))&&s.u.team===u.team&&!s.done)&&
        !g.queue.some(job=>job.u?.team===u.team&&(job.fn.meteor?.target===chosen||job.fn.laneItem?.target===chosen))&&
        !g.heroes.some(a=>movingCast(a,u.team))&&
-       !g.pulseFields.some(f=>releasedField(f,u.team))&&
        !pendingLaneSpells(g,u.team,chosen)&&!pendingBlades(g,u.team))return chosen
     const hit=forecast(g,chosen,lead,previews)
     if(!hit||hit.hp>0&&!hit.reach?.escape&&(!shared||hit.hp<=hit.damage))return chosen

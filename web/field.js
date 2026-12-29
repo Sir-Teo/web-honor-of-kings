@@ -132,7 +132,7 @@ import {timeGuide,timeCaption} from './time-guide.js'
 import {timePoint} from './sun-bin.js'
 import {healAim} from './heal-aim.js'
 import {controlTargets,controlCaption} from './area-control.js'
-import {markerPosition,aimMarker,aimMarkers,placeMarkers,paintMarkers} from './aim-marker.js'
+import {markerPosition,aimMarker,aimMarkers,placeMarkers,paintMarkers,pointToContact} from './aim-marker.js'
 import {iceGuide,iceCaption} from './ice-forecast.js'
 import {glowSheet} from './glow-sheet.js'
 import {shieldTotal,dist} from './kits.js'
@@ -4151,9 +4151,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const area=drawDewPreview(hud,game,dewTip,w,h,occupied.concat(barControls))
       occupied.push(area)
     }
-    if(game.fx.some(f=>f.kind==='number'||f.kind==='gold')){
+    const numbers=game.fx.some(f=>f.kind==='number'||f.kind==='gold')
+    if(numbers){
       occupied.push(...numberBounds)
-      drawNumbers(hud,game,hudPoint,occupied,w,h,s)
+      if(!landingPlan&&!pitAim)drawNumbers(hud,game,hudPoint,occupied,w,h,s)
     }
     const blink=flashLine(game)
     let fanLabels,fanHint
@@ -4688,6 +4689,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         groundLabel(point,'Blast','#ffab98',1.35*s)
       }
     }
+    // Fit the incoming hits around the landing ring and the actual
+    // warning plate. Both stay fixed when another bolt arrives.
+    if(numbers&&landingBadges)drawNumbers(hud,game,hudPoint,occupied,w,h,s)
     const interruption=pierce?.interrupted&&pierce.interrupted.hero.name+' interrupts Oak Bolt'
     const piercingHints=interruption?[interruption]:[]
     const ice=iceAim&&[...iceAim.contacts,...iceAim.wave.values(),
@@ -4724,6 +4728,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         const [x,y]=hudPoint(anchor)
         if(x<0||x>w||y<0||y>h)continue
         reserve(x,y)
+        if(anchor!==target&&target.hero)pointToContact(hud,x,y,color,w,h,taken)
         // Nearby contacts can stack several badges below the same hero.
         const text=(mechAim||spinAim)&&blastAim.contacts.size>1?target.hero.name+' · '+label:label
         labels.push({x,y,text,color})

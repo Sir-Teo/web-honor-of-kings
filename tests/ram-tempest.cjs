@@ -12,6 +12,11 @@ async function check(browser,width,height,tagPrefix){
     const response=await route.fetch()
     const body=(await response.text()).replace('flat.actors.paint(ctx,models,screen,s,t)',
       '$&;window.drawn=flat.actors.drawn').replace('const sweepAim=impact||split?', 'const sweepAim=window.guide=impact||split?')
+      .replace('if(anchor!==target&&target.hero)pointToContact(hud,x,y,color,w,h,taken)',`
+        if(anchor!==target&&target.hero){
+          const pointer=pointToContact(hud,x,y,color,w,h,taken)
+          if(target===window.foe)window.contactPointer={x,y,pointer}
+        }`)
       .replace('const bars=[],otherBars=[]',`
         if(sweepAim?.contacts.get(window.foe)?.position)
           window.ringAt={point:screen(sweepAim.contacts.get(window.foe).position),rx:1.4*s,ry:1.4*s*aspect}
@@ -156,14 +161,33 @@ async function sweep(page,send,width){
   await page.waitForFunction(()=>game.input.previewAt===game.time&&game.player.star?.returning)
   const read=async(tag,n=0)=>{
     const result=await page.evaluate(n=>{
+      window.contactPointer=null
       step(n)
+      const box=selector=>{
+        const element=document.querySelector(selector)
+        if(!element||element.hidden)return
+        const {left,right,top,bottom}=element.getBoundingClientRect()
+        const center=document.elementFromPoint((left+right)/2,(top+bottom)/2)
+        return {left,right,top,bottom,clickable:element.contains(center)}
+      }
+      const face=box('#portraits button:not([hidden])'),cancel=box('#cancelQueued')
       const hit=guide.contacts.get(foe)
-      return {hint:guide.hint,queued:!!guide.plan.queued,x:guide.plan.origin.x,
+      return {face,cancel,marker:window.contactPointer,hint:guide.hint,queued:!!guide.plan.queued,x:guide.plan.origin.x,
         label:hit.label,remaining:hit.remaining,hp:foe.hp,position:hit.position}
     },n)
     if(process.env.CAPTURE)await page.screenshot({path:'.work/sweep-tempest-'+tag+'-'+width+'.png'})
     const text=await button.getAttribute('aria-description')
     assert.ok(text.includes(result.hint)&&text.includes(result.label),text)
+    const {face,cancel,marker}=result
+    assert.ok(face.clickable)
+    if(result.queued)assert.ok(cancel.clickable)
+    if(width===320&&tag!=='live'){
+      const {x,y,pointer}=marker
+      assert.ok(Math.hypot(x-(face.left+face.right)/2,y-(face.top+face.bottom)/2)<(face.right-face.left)/2+5)
+      assert.ok(pointer,JSON.stringify(marker))
+      for(const b of [face,cancel].filter(Boolean))
+        assert.ok(pointer.right<=b.left||pointer.left>=b.right||pointer.bottom<=b.top||pointer.top>=b.bottom)
+    }else assert.equal(marker?.pointer,undefined)
     return result
   }
   const held=await read('held')

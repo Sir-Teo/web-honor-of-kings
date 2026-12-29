@@ -1653,6 +1653,30 @@ test('a marked Azure Golem and Resist fit beside chat or below the ally portrait
   }
 })
 
+test('a rising enemy keeps Resist, Resolve and its cast timer clear of the player’s dial',()=>{
+  for(const mode of ['free','selected','hud','crowd','allied','far','no timer']){
+    const {self,enemy,ally,draw}=fight()
+    Object.assign(self,{x:370,y:104.8})
+    Object.assign(enemy,{x:mode==='far'?210:271.33,y:99})
+    if(mode==='selected')enemy.selection='Battle_bgHp_Select2'
+    Object.assign(enemy.u,{hero:{id:537},indomitable:61,rising:60.24})
+    if(mode==='allied')enemy.u.team=0
+    if(mode!=='no timer')enemy.casting=castTimer(enemy.u,60)
+    const before=enemy.x
+    const hud=mode==='hud'?[{left:160,right:204,top:56,bottom:92}]:[]
+    Object.assign(ally,{x:161,y:101})
+    draw({bars:mode==='crowd'?[self,enemy,ally]:[self,enemy],hud,units:[]})
+    if(mode==='free'||mode==='selected'){
+      assert.ok(enemy.bounds.right<self.bounds.left)
+      assert.ok(before-enemy.x<=56*enemy.heroScale)
+      assert.equal(enemy.bounds.x,enemy.x)
+      assert.equal(enemy.y,99)
+      assert.ok(!enemy.compact&&!enemy.smallControl)
+      assert.ok(enemy.bounds.bottom>=enemy.y+enemy.casting.top+timerHeight*enemy.heroScale)
+    }else assert.ok(Math.abs(enemy.x-before)<.5,mode)
+  }
+})
+
 test('Millennium Echo leaves Resist, the flight timer and Smite on separate rows',()=>{
   for(const width of [320,740]){
     const {self,ally,camp,draw}=fight(width)

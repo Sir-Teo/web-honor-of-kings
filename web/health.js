@@ -902,6 +902,8 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     bar.willX=null
     const resist=movableGroup&&!recall&&!bar.selection&&control?.[0]==='controlled_immunity'&&u.team===player.team
     bar.resistingAlly=resist&&!casting
+    bar.resistingEnemyCast=movableGroup&&!recall&&!!casting?.track&&!bar.will&&
+      control?.[0]==='controlled_immunity'&&u.team!==player.team
     bar.resistingCast=resist&&!!casting?.track&&!bar.will
     bar.willAlly=free&&!!bar.will&&!recall&&!badge&&u.team===player.team
     bar.stunnedAlly=simple&&!recall&&!bar.selection&&control?.[0]==='stun'&&u.team===player.team

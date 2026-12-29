@@ -409,6 +409,24 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     }
   }
 
+  // A timed enemy next to the player can lose the end of its cast
+  // bar under the level dial. Keep the whole group together on the
+  // same row, using the same anchor before and after a bar tap.
+  for(const b of heroes){
+    if(!b.resistingEnemyCast||b.compact||b.readout||b.controlShift||b.smallControl)continue
+    const box=b.bounds
+    const front=heroes.find(a=>a.primary&&a.u.team!==b.u.team&&crosses(box,a.bounds))
+    if(!front)continue
+    const dx=b.x<front.x?Math.floor(front.bounds.left-box.right)-2:Math.ceil(front.bounds.right-box.left)+2
+    if(Math.abs(dx)>56*b.heroScale)continue
+    const slot={...box,x:b.x+dx,left:box.left+dx,right:box.right+dx}
+    if(slot.left<2||slot.right>w-2||slot.top<2||slot.bottom>h-2||
+      obstacles().some(o=>o!==box&&o!==b.body&&crosses(slot,o))||
+      units.some(m=>crosses(slot,bounds(m))||m.laneBody&&crosses(slot,m.laneBody)||m.core&&crosses(slot,m.core)))continue
+    b.x=slot.x
+    Object.assign(box,slot)
+  }
+
   // Beside the player, a status can be readable while the entire
   // level dial and the low end of the HP fill are behind our resources.
   // Keep centered stacks together for the picker. Reserve the same row

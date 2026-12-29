@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {portraitPointer} from '../web/aim-marker.js'
 import {soldierMarker,soldierObstacles} from '../web/actor-marker.js'
 import {unitBar,placeUnitBars} from '../web/unit-bars.js'
 
@@ -33,4 +34,28 @@ test('an icon stays anchored if another body would win the tap or the HUD blocks
   assert.deepEqual(place([bar],()=>false),home)
   assert.deepEqual(place([bar,{...bar,top:110,bottom:130}]),home)
   assert.ok(place([bar]).y>100)
+})
+
+test('a covered Sweep contact points back at the hidden impact without taking a portrait or Cancel slot',()=>{
+  const face={left:281,right:314,top:209,bottom:242,enemyPortrait:true}
+  const cancel={left:197,right:257,top:238,bottom:298}
+  const taken=[face,cancel],before=structuredClone(taken)
+  const x=306,y=227,p=portraitPointer(x,y,320,568,taken)
+  assert.ok(p.right<face.left&&p.left>cancel.right)
+  const cx=(p.left+p.right)/2,cy=(p.top+p.bottom)/2
+  assert.equal(p.angle,Math.atan2(y-cy,x-cx))
+  assert.deepEqual(taken,before)
+  const blocked=[...taken,p,{left:254,right:320,top:147,bottom:205}]
+  const next=portraitPointer(x,y,320,568,blocked)
+  assert.ok(next.top>face.bottom)
+  assert.ok(next.left>cancel.right)
+  assert.equal(portraitPointer(x,y,320,568,[face,{left:0,right:320,top:0,bottom:568}]),undefined)
+})
+
+test('clear contacts, a hidden portrait or an ordinary HUD panel need no extra pointer',()=>{
+  const face={left:281,right:314,top:209,bottom:242,enemyPortrait:true}
+  assert.equal(portraitPointer(218,231,320,568,[face]),undefined)
+  assert.equal(portraitPointer(497,165,844,390,[face]),undefined)
+  assert.equal(portraitPointer(298,226,320,568,[]),undefined)
+  assert.equal(portraitPointer(298,226,320,568,[{...face,enemyPortrait:false}]),undefined)
 })

@@ -8,6 +8,7 @@ const star=process.env.STAR==='1'
 const cloud=process.env.CLOUD==='1'
 const moon=process.env.MOON==='1'
 const punch=process.env.PUNCH==='1'
+const whirlSeal=process.env.WHIRL_SEAL==='1'
 const cudgel=process.env.CUDGEL==='1'
 const vault=process.env.VAULT==='1'
 const millennium=process.env.MILLENNIUM==='1'
@@ -65,6 +66,7 @@ async function check(browser,width,height,canvas){
       if(halberd)teams[0][1]=123
       if(hammer)teams[0][1]=117
       if(mech)teams[0][1]=114
+      if(whirlSeal)teams[0][1]=166
       if(warrior||swing)teams[0][1]=193
       if(punch||blaze||millennium)teams[0][1]=537
       const body=(await response.text()).replace('matchTeams(pick,pool)',
@@ -131,7 +133,7 @@ async function check(browser,width,height,canvas){
           timers.push({x,y,w:this.measureText(text).width})
         if(this.canvas.id==='overlay'&&/HP to Smite|Close in for Smite|Hunter → Smite|Hunter KO|(?:Swing|Punch|Wildfire|Spin|Sweep|Spear burn|Moonslash|Cloudchaser|Starburn(?: stab| return)?) (?:→|KO)|(?:Shark Cannon|Sun Arrow|Volley|Burst|Beam|Judgment|Earworm(?: bounce| repeat)?|Time Bomb|Bomb burst|Time Lapse|Lapse burst|Fan(?: return)?|Breeze|Meteor|Fireballs) (?:→|KO)|Cinders (?:→|KO)|Wish (?:→|KO)|Echo (?:→|KO)|Afterglow|Sling|(?:Split|Shadow|Strike) (?:→|KO)|Soul Impact →|Strike a Pose →|Heartbreaker (?:→|KO)|Oak Bolt|Feathers →|Strafe →|Smite now|Bond ends/.test(text))
           labels.push({x,y,text,w:this.measureText(text).width+10})
-        if(this.canvas.id==='overlay'&&/^(?:Armor (?:blast|burn)|Mech spin|Slam|Robo Smash|Magma Slam|Tremor Smash|Burst Ram|Thunderblaze|Furious Advance|Golden Cudgel|Echo (?:bolt|landing)|Cleave|Outburst|Leap of Fury|Fury|Thrust|Halberd sweep|Shock and Awe|Hurricane(?: edge)?) (?:→|KO)/.test(text))
+        if(this.canvas.id==='overlay'&&/^(?:Armor (?:blast|burn)|Mech spin|Slam|Robo Smash|Magma Slam|Tremor Smash|Burst Ram|Thunderblaze|Furious Advance|Golden Cudgel|Whirl|Seal|Echo (?:bolt|landing)|Cleave|Outburst|Leap of Fury|Fury|Thrust|Halberd sweep|Shock and Awe|Hurricane(?: edge)?) (?:→|KO)/.test(text))
           labels.push({x,y,text,w:this.measureText(text).width+10})
         return fill.call(this,text,x,y,...a)
       }
@@ -468,6 +470,40 @@ async function check(browser,width,height,canvas){
       await page.waitForFunction(()=>!v.hp&&!labels.length&&u.commonReady>g.time)
       assert.deepEqual(errors,[])
       console.log(width,height,canvas?'Canvas':'WebGL','Golden Cudgel and Smite secured')
+      return
+    }
+    if(whirlSeal){
+      const seal=width===740
+      await page.evaluate(seal=>{
+        Object.assign(v,v.spawn,{aggro:null,hp:seal?1650:1750,moving:false})
+        u.x=v.x+3
+        const a=Object.assign(g.heroes[1],v.spawn,{x:v.x-(seal?4.1:3.7),ranks:[1,1,1]})
+        if(seal){
+          Object.assign(g.heroes[5],{x:a.x,y:a.y,revealed:g.time+5})
+          a.x-=3
+        }
+        if(!g.cast(a,seal?2:1,{x:1,y:0}))throw Error('Arthur field')
+        if(seal)step(11)
+        v.aggro=a
+      },seal)
+      const name=seal?'Seal':'Whirl'
+      // Excalibur also draws the enemy hero’s recent damage strip.
+      // Count the golem’s cyan forecast independently in this scene.
+      await down()
+      await cue(name+' → Smite · '+(seal?'0.20s':'0.10s'),seal?null:true)
+      assert.equal(await page.evaluate(()=>incoming.length),1)
+      await page.evaluate(n=>step(n),seal?5:2)
+      await cue(name+' → Smite · 0.03s',seal?null:true)
+      assert.equal(await page.evaluate(()=>incoming.length),1)
+      assert.ok(await page.evaluate(seal=>v.hp===(seal?1650:1750)&&v.x<v.spawn.x-.2,seal))
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/arthur-smite-'+width+'.png'})
+      await page.evaluate(()=>step(1))
+      await cue('Smite now',seal?null:false)
+      assert.ok(await page.evaluate(seal=>v.hp>0&&v.hp<=1600&&!incoming.length&&(v.launchedUntil>g.time)===seal,seal))
+      await up()
+      await page.waitForFunction(()=>!v.hp&&!labels.length&&u.commonReady>g.time)
+      assert.deepEqual(errors,[])
+      console.log(width,height,canvas?'Canvas':'WebGL',name,'and Smite secured')
       return
     }
     if(burstRam){
@@ -1403,7 +1439,7 @@ async function check(browser,width,height,canvas){
 ;(async()=>{
   const browser=await launch()
   try{
-    if(wildfire||roar||star||cloud||moon||strike||split||swing||punch||warrior||mech||hammer||halberd||dian||cleave||magma||tremor||burstRam||blaze||millennium||vault||cudgel){
+    if(wildfire||roar||star||cloud||moon||strike||split||swing||punch||warrior||mech||hammer||halberd||dian||cleave||magma||tremor||burstRam||blaze||millennium||vault||cudgel||whirlSeal){
       for(const [w,h] of [[320,568],[740,320]])await check(browser,w,h,process.env.WEBGL!=='1')
       return
     }

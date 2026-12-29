@@ -1,4 +1,6 @@
 import {chargePoint,excaliburLanding,swordProgress,tracksExcalibur,whirlDamage} from './arthur.js'
+import {launchWindow} from './arthur-timing.js'
+import {steering,steeringPath} from './ground-steering.js'
 import {impactTime} from './match-clock.js'
 import {targetable} from './targeting.js'
 import {dist} from './kits.js'
@@ -25,6 +27,48 @@ function movement(g,u,h,point){
 
 export function whirlOrigin(g,u,at){
   return movement(g,u,u,u)?.(at)??u
+}
+
+export const activeArthur=({fn,u,life},team)=>fn.arthur&&u.hp&&!u.retired&&
+  u.life===life&&life===fn.arthur.life&&u.team===team
+
+// Both casts keep only their next scan queued. The seal stays at the
+// landing site while the shields follow Arthur through a committed dash.
+export function arthurFields(g,team,seconds,include){
+  if(g.replay)return
+  const scans=[],paths=new Map(),end=g.time+seconds+1e-8
+  for(const [order,job] of g.queue.entries()){
+    if(!activeArthur(job,team))continue
+    const {u}=job,f=job.fn.arthur,seal=f.kind==='seal'
+    const path=movement(g,u,u,u)||(steering(g,u)?steeringPath(g,u):null)
+    if(path)paths.set(u,path)
+    const visits=new Map(),fixed=seal?f:path?null:u
+    if(fixed&&!include(fixed,f.radius,u,fixed))continue
+    for(let i=f.next;i*f.scan<f.duration;i++){
+      const age=i*f.scan,at=impactTime(g.time,f.start+age-g.time)
+      if(at>end)break
+      const point=path?path(at):u,center=fixed??point
+      if(!fixed&&!include(center,f.radius,u,u))continue
+      scans.push({u,f,at,point,center,order,visits,i,seal,age,power:seal?f.power:whirlDamage(f.rank,u)})
+    }
+  }
+  if(!scans.length)return
+  return {paths,last:Math.max(...scans.map(s=>s.at)),advance(frame,hit){
+    for(const scan of scans){
+      const {u,f,at,center,visits,i,seal,age}=scan
+      if(Math.abs(at-frame.time)>1e-8)continue
+      for(const b of frame.enemies(u,f.radius,center)){
+        if(b.invulnerable>at)continue
+        const last=visits.get(b)??f.visits.get(b.original)
+        const count=last?.life===b.life?last.count:0
+        if(count&&(count>=f.limit||i<last.next))continue
+        // Shroud and physical immunity spend the repeat timer. Only
+        // the first visit in the seal's launch window knocks a unit up.
+        visits.set(b,{life:b.life,count:count+1,next:i+f.stride})
+        hit(scan,b,seal&&!count&&age<launchWindow ? .5 : 0)
+      }
+    }
+  }}
 }
 
 // The mark is a second, magic hit. It can pass through Winds, but

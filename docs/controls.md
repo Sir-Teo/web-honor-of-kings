@@ -107,6 +107,8 @@ Hold Ying’s **Moonslash (Q)** to check which enemies each cut will reach. **La
 
 With **Lead moving targets** on, a tap checks both cuts against the runner’s last visible steps. If the first cut launches them, Ying can usually keep her original aim. If they resist the launch, she can turn to catch them on the second cut too. A lock keeps your chosen hero as the priority. Drag to set a direction yourself, or pick a portrait to aim at that hero’s current position.
 
+If a target portrait covers the center of a predicted hit, a small arrow beside the portrait points to the impact spot. The ring stays on the battlefield. You can still tap the portrait to lock on.
+
 When Kaizer dashes, **Moonslash** and **Starburn** check where he’ll be for each hit. A launch can stop his dash. If he resists it, he can keep moving and escape the next hit. Lu Bu can dodge a follow-up by taking off between hits.
 
 Queue **Q** during **Cloudchaser** or Starburn’s return to aim from the landing point. The damage label counts Moonslash alone. The projected health bar also includes pending Cloudchaser damage. If Shroud blocks the first cut, the guide checks whether the second can land after the brief immunity ends.
@@ -615,7 +617,7 @@ Against a wave, you can sometimes land an arrow before an allied Angela’s **Sc
 
 Once Xiao Qiao releases **Blossoming Fan** or **Honeysweet Breeze**, the white bars and helmet follow visible minions through both fan passes and all six wind checks. A turn can bend the fan’s return. A hero defeated on the way out can’t weaken the return. If that hero carries a Time Bomb, the early explosion can finish a nearby soldier. If Xiao Qiao falls, the fan disappears but a released wind can still finish a minion. Hidden units and changes in movement can affect the estimate.
 
-The helmet checks each minion’s own timer for Arthur’s **Whirling Strike** and the seal left by **Might of Excalibur**. His shields follow him, while the seal stays where he landed. A hit from the shields on the same tick as your arrow can take the minion first. The helmet also checks sword swings and **Valiant Charge**. You can still aim at a specific minion to keep it selected.
+The helmet checks each minion’s own timer for Arthur’s **Whirling Strike** and the seal left by **Might of Excalibur**. His shields follow him, even during a charge or leap. The seal stays where he landed. Both check for soldiers entering or leaving the circle every 0.1 seconds. A soldier that leaves and comes back keeps its own 0.9-second timer between hits. A hit from the shields on the same tick as your arrow can take the minion first. The helmet also checks sword swings and **Valiant Charge**. You can still aim at a specific minion to keep it selected.
 
 When an allied Wukong dashes, the helmet checks which visible unit will intercept **Furious Advance**. A soldier can move into the path or die before Wukong reaches it. If an earlier hit brings a minion below 15% HP, the dash can execute it before your next shot. Once **Golden Cudgel** lands, the helmet checks whether the soldier will enter the ring before the last pulse. It also counts staff swings that can hit several minions. A moving blocker or an interrupted swing can change the prediction.
 
@@ -1089,7 +1091,7 @@ With Wukong’s **Protective Shroud** active, **After Shroud** counts down to th
 
 Once Arthur lands, **Seal** counts down to your next burn and shows how many pulses can still hit you. Each hero can take up to five. Blocking the landing with Protective Shroud uses one of those five visits. Leaving and returning keeps your timer. Aim Flash for **Clears Excalibur seal** or follow the chevrons to walk out.
 
-Watch for **Seal · Moving clear** if your current route takes you out before the next burn. The warnings for **Seal**, **Winter** and **Arrows of Gold** follow both steps of Kaizer’s **Blade Tempest**. A second dash can take you back into danger.
+Watch for **Seal · Moving clear** if your current route takes you out before the next burn. The warnings for **Seal**, **Winter** and **Arrows of Gold** follow both steps of Kaizer’s **Blade Tempest**, Devara’s **Thunderblaze**, Arthur’s charge and Wukong’s staff dash. A second dash can take you back into danger.
 
 **Winter** and **Arrows of Gold** warn you up to 0.9 seconds before you walk into a pulse. **Entering** marks where the spell will catch you if you keep steering that way. Turn away to cancel the warning. **Moving clear** means you’ll leave before the next pulse. A slow or stun can change that route.
 
@@ -1132,6 +1134,8 @@ On **Nimbus Cloud**, the dotted line follows your flight. **Entering** and **Mov
 Hold **Flash** to check a new landing. **In Grenade** or **In Air Support** shows the time left if only the destination is dangerous. One Shroud can block the first blast and still leave you exposed to the next. Physical immunity alone leaves you vulnerable to the slow and the grenade’s reveal.
 
 During **Blade Tempest** and its empowered follow-up, the warning checks your position when each blast lands. **Rim → Center** means the dash will take you into the stronger part of Afterglow. The warning also follows your route through Blowfish Grenade, Air Support, Frigid Prison and Slam.
+
+During **Thunderblaze**, Arthur’s charge or Wukong’s staff dash, check **Entering** and **Moving clear** again if a stun or a lost target cuts the dash short. If you keep holding the stick, the prediction includes the steps you can take after recovery.
 
 Against **Afterglow**, the dotted line follows your movement stick or keys to your estimated position when the shot hits. **Entering rim** warns that your current route will take you into the field. **Center → Rim** means you can halve the damage and slow by holding that direction. **Rim → Clear** means you can walk out before impact. Check again after a turn, a slow or an attack. Holding Flash switches the marker to the landing point and shows a countdown even if you start outside the circle. A landing on the rim still takes a hit.
 

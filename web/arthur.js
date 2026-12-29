@@ -216,6 +216,7 @@ function contacts(g,u,center,spec,start,visit,field){
       if(!u.whirls.length)u.whirls=null
     }
   }
+  scan.arthur=field
   scan()
 }
 

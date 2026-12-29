@@ -12,6 +12,19 @@ async function check(browser,width,height,mode=''){
   p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
   p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
   const press=s=>touch?p.tap(s):p.click(s)
+  if(echo&&!webgl){
+    await p.route('**/health.js',async route=>{
+      const response=await route.fetch()
+      const body=(await response.text()).replace('function clearBars(){','$& window.bars=targets')
+      await route.fulfill({response,body})
+    })
+    await p.route('**/combat-text.js',async route=>{
+      const response=await route.fetch()
+      const body=(await response.text()).replace('ctx.save()\n    const size=Math.max(14',
+        'window.numbers=[]; $&').replace('if(!box)continue','if(!box)continue; window.numbers.push(occupied.at(-1))')
+      await route.fulfill({response,body})
+    })
+  }
   await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
   // Both dashes use a draft with Kaizer on the player's side.
   // Freeze the same in-flight shot while comparing different landings.
@@ -91,6 +104,12 @@ async function check(browser,width,height,mode=''){
     if(echo)assert.equal(text,state==='clear'?'Clears Echo':mode==='rise'?'In Echo landing · 0.3s':'In Echo chain · 0.3s')
     else assert.match(text,state==='clear'?/^Clears arrow$/:/^In arrow path · \d\.\d{1,2}s$/)
     assert.ok(x>=half&&x<=width-half&&y>6&&y<=height-6)
+    if(mode==='rise'&&!webgl)assert.ok(await p.evaluate(({x,y,half})=>{
+      const enemy=bars.find(b=>b.u.hero?.id===537&&b.u.team!==me.team)
+      const self=bars.find(b=>b.u===me)
+      return enemy.right<self.left&&numbers.length>=3&&numbers.every(n=>
+        Math.abs(n.x-x)>half+5+n.width/2||Math.abs(n.y-y)>9+n.height/2)
+    },{x,y,half}),'Cast timer, player dial, incoming hits and Echo landing label stay separate')
     if(!echo&&state==='danger'){
       if(tempest)assert.equal(text,'In arrow path · 0.4s')
       else assert.ok(y<height*.36,'Keep the upward landing warning above the hero')

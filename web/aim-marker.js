@@ -89,3 +89,46 @@ function badge(hud,{cx,cy,half},text,color){
   hud.fillStyle=color
   hud.fillText(text,cx,cy)
 }
+
+// Keep the world ring at the real impact point. If a portrait masks its
+// center, point to it from a free spot on the rim without moving a lock
+// target under the player's finger or covering the adjacent Cancel button.
+export function portraitPointer(x,y,w,h,taken){
+  const face=taken.find(b=>b.enemyPortrait&&
+    Math.hypot((b.left+b.right)/2-x,(b.top+b.bottom)/2-y)<(b.right-b.left)/2+5)
+  if(!face)return
+  const cx=(face.left+face.right)/2,cy=(face.top+face.bottom)/2
+  const r=9,d=(face.right-face.left)/2+r+4
+  const inward=cx>w/2?Math.PI:0
+  for(const step of [0,1,-1,2,-2,3,-3,4]){
+    const angle=inward+step*Math.PI/4
+    const px=cx+d*Math.cos(angle),py=cy+d*Math.sin(angle)
+    const left=px-r,right=px+r,top=py-r,bottom=py+r
+    if(left<1||right>w-1||top<1||bottom>h-1)continue
+    if(taken.some(b=>b.left<right&&b.right>left&&b.top<bottom&&b.bottom>top))continue
+    return {left,right,top,bottom,angle:Math.atan2(y-py,x-px)}
+  }
+}
+
+export function pointToContact(hud,x,y,color,w,h,taken){
+  const p=portraitPointer(x,y,w,h,taken)
+  if(!p)return
+  taken.push(p)
+  hud.save()
+  hud.translate((p.left+p.right)/2,(p.top+p.bottom)/2)
+  hud.rotate(p.angle)
+  hud.beginPath()
+  hud.moveTo(7,0)
+  hud.lineTo(-5,5)
+  hud.lineTo(-2,0)
+  hud.lineTo(-5,-5)
+  hud.closePath()
+  hud.strokeStyle='#061a2e'
+  hud.lineWidth=3
+  hud.lineJoin='round'
+  hud.stroke()
+  hud.fillStyle=color
+  hud.fill()
+  hud.restore()
+  return p
+}
