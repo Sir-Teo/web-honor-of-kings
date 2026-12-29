@@ -1,12 +1,55 @@
 import {advanceBlade,bladeFrame,isolatedMultiplier,brandPoint} from './kaizer.js'
 import {projectHalberd} from './lu-bu.js'
-import {brandSpeed,bounceSpeed,bounceRange} from './kaizer-motion.js'
+import {spinFrames} from './spin-contacts.js'
+import {steering,steeringPath} from './ground-steering.js'
+import {brandSpeed,bounceSpeed,bounceRange,armorDuration,projectilePoint} from './kaizer-motion.js'
 import {pendingTempest} from './tempest-contacts.js'
-import {advanceTime,tickRate} from './match-clock.js'
+import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {enemyDistance} from './targeting.js'
 import {coversStrike} from './strike-shapes.js'
 import {adjustedDamage} from './strikes.js'
 import {defenseMultiplier} from './mitigation.js'
+
+export const activeWarrior=({u,fn,life},team)=>fn.warrior&&fn.warrior===u.warrior&&
+  u.life===life&&u.team===team&&u.hp&&!u.retired
+
+// Keep the live registration order. Before the armor equips, the
+// new burns inherit the transformation job’s position in the queue.
+export function warriorPulses(g,team,seconds,include){
+  const orders=new Map(),events=[],paths=new Map()
+  for(const [i,job] of g.queue.entries())if(activeWarrior(job,team)){
+    if(!orders.has(job.u))orders.set(job.u,[])
+    orders.get(job.u).push(i)
+  }
+  for(const [u,order] of orders){
+    const frames=spinFrames(g,u,seconds)
+    if(!frames)continue
+    // The blast precedes its tick's walk. Use the armor speed bonus
+    // only from that walk onward, without touching the real hero.
+    if(steering(g,u,true)){
+      const runner=Object.create(u),path=steeringPath(g,runner)
+      if(!u.warrior.count){
+        path(impactTime(g.time,u.warrior.transform-g.time))
+        runner.armorUntil=advanceTime(u.warrior.transform,armorDuration)
+      }
+      paths.set(u,path)
+    }else if(u.tempestDash&&!u.tempestDash.cancelled)paths.set(u,at=>projectilePoint(g,u,at))
+    for(const [i,f] of frames.entries()){
+      const center=paths.get(u)?.(f.at)??f.center
+      if(!include(center,f.radius,u,u))continue
+      events.push({...f,center,order:order[i]??order[0]})
+    }
+  }
+  if(!events.length)return
+  events.sort((a,b)=>a.at-b.at||a.order-b.order)
+  let next=0
+  return {last:events.at(-1).at,paths,advance(frame,hit){
+    while(next<events.length&&events[next].at<=frame.time+1e-8){
+      const f=events[next++]
+      for(const b of frame.enemies(f.u,f.radius,f.center))hit(f,b)
+    }
+  }}
+}
 
 const flying=u=>u.blade?.x!=null&&u.blade.target!==u
 const slash=job=>job.fn.field?.kind==='tempest'

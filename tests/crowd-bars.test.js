@@ -1277,3 +1277,65 @@ test('single status rows respect small gaps, centered stacks, grazing edges and 
     }else assert.ok(!enemy.compact?.status,mode)
   }
 })
+
+test('a stunned ally clears a last-hit strip without dropping the control label',()=>{
+  for(const mode of ['clear','covered','healthy','timer','watch','tail']){
+    const {self,ally,draw}=fight()
+    Object.assign(self,{x:370,y:102.67})
+    Object.assign(ally,{x:304.22,y:149.97,body:{left:293,right:314,top:167,bottom:194}})
+    ally.u.stun=61
+    const game={player:self.u,time:60,settings:{},units:[]}
+    const soldier=unitBar(game,{kind:'minion',team:1,x:51,y:50,hp:50,max:600},320.67,150.98,.442,82)
+    if(mode==='tail')soldier.x=230
+    soldier.finish=mode!=='healthy'
+    const hud=mode==='covered'?[{left:180,right:330,top:50,bottom:120}]:[]
+    if(mode==='timer')ally.timer={height:12}
+    const placed=draw({bars:[self,ally],units:[soldier],hud,watch:mode==='watch'?ally.u:self.u})
+    assert.equal(soldier.y,150.98)
+    if(mode!=='clear'){
+      assert.equal(ally.compact,null,mode)
+      continue
+    }
+    assert.ok(ally.compact)
+    const {y,k}=ally.compact
+    const x=Math.round(ally.x-93*k)+93*k+ally.controlShift
+    assert.ok(!ally.smallControl&&Math.abs(ally.controlShift)<=30)
+    const label=placed.find(b=>b.left===x-42&&b.top===y-42)
+    assert.ok(label)
+    for(const b of [self.bounds,soldier.bounds,ally.body]){
+      assert.ok(!overlaps(label,b))
+      assert.ok(!overlaps(ally.bounds,b))
+    }
+  }
+})
+
+test('a stunned ally at a marked camp clears the player without losing the timer or moving the sword',()=>{
+  for(const mode of ['open','blocked','distant','selection']){
+    const {self,ally,camp,draw}=fight()
+    Object.assign(ally,{x:321,y:105.96})
+    ally.u.stun=61
+    if(mode==='selection')ally.selection='lock'
+    if(mode==='distant')camp.x=630
+    const hud=[{left:215,right:287.3,top:72,bottom:103}]
+    if(mode==='blocked')hud.push({left:256,right:370,top:24,bottom:74})
+    const placed=draw({bars:[self,ally],hud})
+    if(mode!=='open'){
+      assert.equal(ally.compact,null,mode)
+      assert.equal(ally.controlShift,0)
+      assert.equal(ally.x,321)
+      continue
+    }
+    assert.ok(ally.compact)
+    const {y,k}=ally.compact
+    const x=Math.round(ally.x-93*k)+93*k+ally.controlShift
+    const label=placed.find(b=>b.top===y-42&&b.left===x-42)
+    assert.ok(label&&label.right>=x+32)
+    assert.equal(camp.x,436)
+    assert.ok(camp.sword&&camp.y<122)
+    assert.ok(Math.abs(ally.x-321)<=18&&ally.y-y<=44)
+    for(const b of [self.bounds,camp.bounds,...hud]){
+      assert.ok(!overlaps(ally.bounds,b))
+      assert.ok(!overlaps(label,b))
+    }
+  }
+})

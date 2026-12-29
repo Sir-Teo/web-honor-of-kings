@@ -52,13 +52,14 @@ export const inCinders=(f,h)=>dist(f.center,h)<=f.radius
 export function cinderHits(frames,h,zone){
   const path=zone?.motion?.paths.find(p=>p.e===h)
   const track=path?.track
-  const point=track?{...path.points[zone.index]}:h
+  let point=track?{...path.points[zone.index]}:h
   const dir=track&&{x:track.dx,y:track.dy}
   const slowed=track&&movementPoints(track.speed*movementScale*(1-zone.slow))/movementScale
   let first,count=0,stun=false,shroud=h.shroud,position,hold=0,slow=0
   const times=zone?[]:null
   let t=zone?.start
   for(const f of frames){
+    if(path?.dash&&!stun)point=path.dash(f.at)
     if(track)while(t<f.at-1e-8){
       const dt=Math.min(1/tickRate,t-hold)
       if(dt>0)travel(point,dir,dt*(t<slow?slowed:track.speed))
@@ -69,7 +70,7 @@ export function cinderHits(frames,h,zone){
     if(shroud>f.at){shroud=0;continue}
     if(!first){
       first=f
-      if(track)position={...point}
+      if(track||path?.dash)position={...point}
     }
     if(!(h.indomitable>f.at)){
       const duration=controlDuration(h,f.at)

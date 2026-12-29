@@ -5,7 +5,7 @@ const webgl=process.env.WEBGL==='1'
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
 async function check(browser,width,height,mode){
-  const burst=mode!=='flash',touch=width<1000
+  const tempest=mode==='tempest',burst=!tempest&&mode!=='flash',touch=width<1000
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
   p.setDefaultTimeout(15000)
@@ -34,9 +34,17 @@ async function check(browser,width,height,mode){
   },n)
   await p.goto(url)
   await press('#solo')
-  await press('.roster button:has-text("Arthur")')
+  await press('.roster button:has-text("'+(tempest?'Kaizer':'Arthur')+'")')
   await press('#practice')
   await press('.opponents [value="110"]')
+  if(tempest)await p.evaluate(async()=>{
+    const {Match}=await import('./game.js')
+    const tick=Match.prototype.tick
+    Match.prototype.tick=function(...args){
+      window.hero=this.player
+      return tick.apply(this,args)
+    }
+  })
   await press('.practicePicker .gold')
   await p.waitForSelector('#score time')
   assert.equal(await p.locator('canvas[data-layer=ground]').count(),Number(webgl))
@@ -111,6 +119,30 @@ async function check(browser,width,height,mode){
   }
   assert.deepEqual(await step(55),[])
   assert.deepEqual(await step(1),['Volley · 0.17s'])
+  if(tempest){
+    // The dash delays contact by a tick while clearing the other rays.
+    assert.deepEqual(await step(1),['Volley ×2 · 0.13s'])
+    const taken=()=>p.evaluate(()=>hero.taken)
+    const before=await taken()
+    await capture('tempest-two')
+    const dash=await skillGesture(p,p.locator('.spell.s1'),touch)
+    await dash.down()
+    await dash.move(42,42)
+    await dash.up()
+    assert.deepEqual(await step(1),['Volley · 0.13s'])
+    await capture('tempest-one')
+    assert.deepEqual(await step(3),['Volley · 0.03s'])
+    assert.equal(await taken(),before)
+    assert.deepEqual(await step(1),[])
+    const first=await taken()
+    assert.ok(first>before)
+    assert.deepEqual(await step(12),[])
+    assert.equal(await taken(),first)
+    await capture('tempest-clear')
+    assert.deepEqual(errors,[])
+    console.log(width,height,'Blade Tempest delays the only Volley hit')
+    return p.close()
+  }
   assert.deepEqual(await step(4),['Volley ×4 · 0.03s'])
   await capture('flight')
   if(touch){
@@ -187,7 +219,7 @@ async function check(browser,width,height,mode){
 ;(async()=>{
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
-    const screens=webgl?[[844,390,'fear'],[844,390,'burst'],[844,390,'flash']]:[[390,844,'fear'],[390,844,'flash'],[320,568,'burst'],[740,320,'late'],[1280,720,'flash']]
+    const screens=webgl?[[844,390,'fear'],[844,390,'burst'],[844,390,'flash']]:[[740,320,'tempest'],[390,844,'fear'],[390,844,'flash'],[320,568,'burst'],[740,320,'late'],[1280,720,'flash']]
     for(const args of screens)await check(browser,...args)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

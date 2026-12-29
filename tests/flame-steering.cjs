@@ -124,6 +124,49 @@ async function check(browser,width,height){
     await send('touchEnd')
     console.log(width,height,'Angela queue, steering and first pulse passed',pulse.text)
   }
+  // The lane is clear now, but Kaizer will dash through it. Keep the
+  // simulation still until the Cinder release so all three drags use
+  // the same crossing, including when ordinary walk lead is disabled.
+  await page.evaluate(()=>{
+    step(1)
+    // The movement thumb was still down when the previous channel
+    // ended. Restore the caster before measuring the first beam edge.
+    Object.assign(game.player,{x:46,y:44})
+    Object.assign(foe,{x:80,y:70})
+    window.foe=Object.assign(game.heroes[6],{x:52,y:40.5,ranks:[1,1,1],revealed:50,hp:5000,max:5000})
+    game.player.cd.fill(0)
+    game.settings.leadAim=false
+    impacts.length=0
+    if(!game.cast(foe,1,{x:0,y:1}))throw Error('Blade Tempest unavailable')
+    step()
+  })
+  if(process.env.CAPTURE)await page.waitForFunction(()=>{
+    step()
+    return drawn.has(foe)
+  })
+  for(const slot of [0,2,1]){
+    const press=await center('.spell.s'+slot,1),aim={...press,x:press.x+32}
+    await send('touchStart',press)
+    await send('touchMove',aim)
+    await page.waitForFunction(()=>!document.querySelector('#cancelCast').hidden)
+    const crossing=await guide('tempest-'+slot,[5,6,12][slot])
+    assert.equal(crossing.turn,0)
+    if(slot!==1){
+      await send('touchCancel')
+      await page.evaluate(()=>step())
+      continue
+    }
+    assert.match(crossing.text,/^Stun · /)
+    await send('touchEnd')
+    const hits=await page.evaluate(()=>{
+      for(let n=0;n<17;n++)step(6)
+      return impacts
+    })
+    assert.equal(hits.length,6)
+    const damage=Math.round(hits.reduce((a,b)=>a+b,0))
+    assert.ok(crossing.text.includes('−'+damage+' HP'),crossing.text+' vs '+damage)
+    console.log(width,height,'Angela vs Blade Tempest passed',crossing.text)
+  }
   assert.deepEqual(errors,[])
   await page.close()
 }

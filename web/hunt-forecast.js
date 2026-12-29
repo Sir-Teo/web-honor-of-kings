@@ -170,7 +170,7 @@ function opening(g,u,v,lethal){
     while(contacts[0]?.at<=at+1e-8){
       const hit=contacts.shift(),{u:a,magic,name,prison,basic}=hit,before=target.hp
       if(target.invulnerable>at)continue
-      if(!basic&&!hit.spearBurn&&!hit.mark&&!hit.melee&&!hit.secondary&&target.shroud>at){
+      if(!basic&&!hit.warrior&&!hit.spearBurn&&!hit.mark&&!hit.melee&&!hit.secondary&&target.shroud>at){
         target.shroud=0
         target.invulnerable=shroudGuardEnd(at)
         continue
@@ -260,7 +260,7 @@ function opening(g,u,v,lethal){
     if(contacts.length&&!v.boss&&!v.sideObjective&&target.aggro&&dist(v,target.aggro)>v.range)
       for(let i=contacts.length-1;i>=0;i--){
         const hit=contacts[i]
-        if(hit.star||hit.roar||hit.wildfire||hit.launch!=null&&target.stun>=hit.at)continue
+        if(hit.warrior||hit.star||hit.roar||hit.wildfire||hit.launch!=null&&target.stun>=hit.at)continue
         if(!hit.shadow&&!hit.mark&&!hit.global&&!hit.daji&&!hit.qiao&&!hit.arrow&&!hit.oak&&!hit.fire&&!hit.judgment&&!hit.note&&!hit.brand&&!hit.timeSpell&&!hit.secondary)contacts.splice(i,1)
       }
   }

@@ -3303,3 +3303,67 @@ test('Wildfire respects the final strip edge and drops stale or canceled attacks
   assert.ok(!interrupted.fire.origin)
   assert.equal(interrupted.forecast().hp,36)
 })
+
+function warriorLane(distance=4){
+  const state=scene(193,169,5,distance),{g,a}=state
+  a.ranks=[1,1,1]
+  state.other.x=46
+  assert.ok(g.cast(a,2))
+  return state
+}
+
+test('Invincible Warrior switches Last Hit for the transformation and subsequent armor burns',()=>{
+  for(const burn of [false,true]){
+    const {g,u,a,m,other,step,forecast}=warriorLane(burn?2:4)
+    if(burn)m.invulnerable=1.1
+    step(burn?40:25)
+    m.immune=m.shroud=a.stun=g.time+1
+    const before=[m.hp,m.shroud,a.warrior.count,a.armorUntil,g.queue.length]
+    assert.ok(forecast().hp<=0)
+    assert.equal(lastHitHint(g,m),false)
+    const {unit,gold}=lastHitGuide(g)
+    assert.equal(unit,other)
+    assert.equal(lanePlan(g,u,m).target,other)
+    assert.equal(g.auxiliaryTarget('minion'),other)
+    assert.deepEqual([m.hp,m.shroud,a.warrior.count,a.armorUntil,g.queue.length],before)
+    g.attack(u,other)
+    step(4)
+    assert.equal(m.hp,36)
+    step()
+    assert.equal(m.hp,0)
+    step(12)
+    assert.deepEqual(g.fx.filter(f=>f.lastHit).map(f=>f.text),['+'+gold+'g'])
+  }
+})
+
+test('Invincible Warrior follows a committed Blade Tempest dash until canceled',()=>{
+  for(const stop of [false,true]){
+    const {g,u,a,m,step,forecast}=warriorLane(6)
+    step(24)
+    assert.ok(g.cast(a,1,{x:1,y:0}))
+    if(stop)a.stun=g.time+1
+    const before=[a.x,a.y,a.warrior.count,a.tempestDash.cancelled]
+    const hits=laneSpellContacts(g,u.team,10).get(m)??[]
+    assert.deepEqual(hits.map(h=>h.tick),stop?[]:[6])
+    assert.equal(forecast().hp<=0,!stop)
+    assert.deepEqual([a.x,a.y,a.warrior.count,a.tempestDash.cancelled],before)
+    step(6)
+    assert.equal(m.hp,stop?36:0)
+  }
+})
+
+test('Invincible Warrior counts the blast once and stops burning outside the narrower radius',()=>{
+  for(const [distance,ticks] of [[3,[30,45,60]],[3.001,[30]],[5,[30]],[5.001,[]]]){
+    const {g,u,m,step}=warriorLane(distance)
+    m.hp=m.max
+    const hits=laneSpellContacts(g,u.team,60).get(m)??[]
+    assert.deepEqual(hits.map(h=>h.tick),ticks)
+    const actual=[]
+    for(let n=1;n<=60;n++){
+      const before=m.hp
+      step()
+      if(before!==m.hp)actual.push(n)
+    }
+    assert.deepEqual(actual,ticks)
+  }
+})

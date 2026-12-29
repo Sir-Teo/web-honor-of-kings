@@ -9,7 +9,7 @@ import {requestSkill} from '../web/skill-buffer.js'
 import {flameMotion,markFlamePaths} from '../web/flame-motion.js'
 import {barrageAim} from '../web/barrage-contacts.js'
 import {cinderAim,cinderFrames,cinderHits} from '../web/cinder-contacts.js'
-import {barrageForecast,cinderForecast} from '../web/shot-forecast.js'
+import {barrageForecast,cinderForecast,brillianceForecast} from '../web/shot-forecast.js'
 
 const hero=id=>heroes.find(h=>h.id===id)
 const east={x:1,y:0,distance:6}
@@ -258,5 +258,123 @@ test('queued flame drags and smart taps share the last pre-cast walk, then keep 
     if(lead)assert.ok(distance(view().origin,origin)<1e-8)
     step(111)
     assert.equal(g.practice.combo?.hits??0,times?.length??0)
+  }
+})
+
+function crossing(slot,x,y,lead,wait=0,direction={x:0,y:1}){
+  const g=new Match(hero(142),{leadAim:lead,groupAim:false},null,heroes,null,'Standard',null,hero(193))
+  const [u,v]=g.heroes
+  g.time=20
+  g.wave=Infinity
+  g.bot=g.defend=()=>{}
+  Object.assign(u,{x:46,y:44,face:east,ranks:[1,1,1],silence:g.time+wait/30})
+  Object.assign(v,{x:46+x,y:44+y,revealed:50,hp:10000,max:10000,ranks:[1,1,1]})
+  assert.ok(g.cast(v,1,direction))
+  g.input.shape=shape(u.hero,slot)
+  const view=(aim=east,hidden=()=>false)=>{
+    g.input.preview=aim
+    const {plan}=flamePreview(g,null,hidden)
+    const hits=slot===1&&cinderHits(cinderFrames(g,plan),v,plan)
+    const times=(slot===1?hits?.times:plan.contacts.get(v))??[]
+    const result=!times.length?{}:slot===1?cinderForecast(g,u,v,hits):
+      (slot===2?brillianceForecast:barrageForecast)(g,u,v,times)
+    return {times:times.map(tick),stun:!!hits?.stun,loss:result.hpLoss??0,plan}
+  }
+  function fire(auto=false){
+    const aim=auto?g.resolveCast(u,slot).v:east
+    const {times,stun,loss,plan}=view(aim)
+    g.input.preview=null
+    const actual=[],hurt=g.hurt.bind(g)
+    let damage=0
+    g.hurt=(a,b,...args)=>{
+      const hp=b.hp,ok=hurt(a,b,...args)
+      if(a===u&&b===v){
+        actual.push(tick(g.time))
+        damage+=hp-b.hp
+      }
+      return ok
+    }
+    assert.ok(requestSkill(g,slot,auto?null:east))
+    for(let n=0;n<(slot?110:30)+wait;n++)g.tick(1/30)
+    assert.deepEqual(actual,times)
+    assert.ok(Math.abs(loss-damage)<1e-6)
+    return {aim,count:times.length,stun,plan}
+  }
+  return {g,u,v,view,fire}
+}
+
+test('Angela sweeps and beam pulses follow visible Tempest steps, with either walk lead setting',()=>{
+  for(const slot of [0,1,2])for(const lead of [false,true])for(const inside of [false,true]){
+    const {u,v,view,fire}=crossing(slot,6,inside?-3.5:0,lead,lead?9:0)
+    const before=[u.x,u.y,v.x,v.y,v.hp,v.stun,v.tempestDash]
+    assert.deepEqual(view(east,()=>true).times,[])
+    assert.deepEqual(view().times,view().times)
+    assert.deepEqual([u.x,u.y,v.x,v.y,v.hp,v.stun,v.tempestDash],before)
+    const {count,stun}=fire()
+    assert.equal(count,inside?[5,6,12][slot]:0)
+    assert.equal(stun,slot===1&&inside)
+  }
+  assert.equal(crossing(2,3,-1.5,false).fire().count,1)
+  // One more stride beyond the edge misses the first pulse. The
+  // second dash step brings Kaizer into the remaining eleven.
+  const shifted=crossing(2,6,-3.5,false)
+  shifted.u.y+=.36
+  assert.equal(shifted.fire().count,11)
+})
+
+test('Angela smart taps keep the primary through the second step or acquire a dash crossing into reach',()=>{
+  for(const slot of [0,1,2]){
+    const {g,u,v,fire}=crossing(slot,6,0,true)
+    assert.equal(g.resolveCast(u,slot,east).v.y,0)
+    assert.equal(g.resolveCast(u,slot,null,v).v.y,0)
+    assert.ok(g.lockHero(v))
+    const {count,aim}=fire(true)
+    assert.ok(aim.y>0)
+    assert.equal(count,[5,6,12][slot])
+    const incoming=crossing(slot,13,1,true,0,{x:-1,y:0})
+    assert.ok(incoming.g.resolveCast(incoming.u,slot).target===incoming.v)
+    assert.ok(incoming.fire(true).count>0)
+  }
+})
+
+test('only a direct Cinder stun stops the second dash step inside the moving vortex',()=>{
+  for(const mode of ['stun','immune','blocked']){
+    const {g,v,fire}=crossing(1,3,-1.8,false)
+    if(mode==='immune')v.indomitable=25
+    const block=mode==='blocked'&&g.add(1,'minion',{x:48.5,y:44},4000,1,1)
+    if(block)block.revealed=50
+    const {plan,count,stun}=fire()
+    assert.ok(plan.first===(block||v))
+    assert.equal(stun,mode==='stun')
+    if(stun)assert.equal(count,6)
+    else assert.ok(count>0&&count<6)
+  }
+})
+
+test('released Angela guides keep visible dashes while drawing and drop interrupted movement',()=>{
+  for(const slot of [0,1,2]){
+    const {g,u,v,view}=crossing(slot,6,0,false)
+    assert.equal(view().times.length,0)
+    assert.ok(g.cast(u,slot,east))
+    g.input.preview=null
+    g.tick(1/30)
+    const live=()=>flamePreview(g,null,()=>false)
+    const misses=live()
+    assert.ok(misses?.draw)
+    if(slot!==2){
+      // A distant dash cannot enable the post-cast guide by itself.
+      const x=v.x
+      v.x=91
+      assert.equal(live(),undefined)
+      v.x=x
+    }
+    if(slot===1)assert.ok(!misses.plan.first)
+    else assert.ok(!misses.plan.contacts.has(v))
+    v.stun=g.time+.2
+    const {plan}=live()
+    if(slot===1)assert.ok(plan.first===v)
+    else assert.equal(plan.contacts.get(v)?.length,slot?12:5)
+    for(let n=0;n<110;n++)g.tick(1/30)
+    assert.equal(g.practice.combo?.hits,[5,6,12][slot])
   }
 })

@@ -240,6 +240,8 @@ With **Last-hit, tower, camp and sharing hints** on, a finish or countdown can a
 
 **Hunter → Smite**, **Crimson → Smite** and **Shot → Smite** count down to the first hit expected to bring the target within finishing range. **KO** means the indicated damage could finish the monster without Smite. **Bond ends** marks a lethal opening when Primal Bond expires. Hits on the same tick resolve together before you can cast.
 
+**Armor blast → Smite** marks the moment Kaizer’s transformation should bring a monster into range. **Armor burn → Smite** points to a later pulse. The guide checks the distance between Kaizer and the monster at each hit, including both steps of Blade Tempest. Wait for **Smite now** before releasing.
+
 **Wildfire → Smite** follows Ying’s released wave to the monster. A stun after launch won’t stop it. A closer target can take the next critical hit first, so the estimate accounts for who the wave reaches along the way.
 
 After Ying turns back, **Spin → Smite** or **Sweep → Smite** means the opening strike should bring the monster into finishing range. **Spear burn → Smite** counts down to a later hit from the fire. If the monster walks out, the countdown can disappear.

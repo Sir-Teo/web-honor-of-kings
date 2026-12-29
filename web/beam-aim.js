@@ -1,6 +1,7 @@
 import {beamDelay,beamGap,beamReach,beamWidth} from './beam.js'
 import {previewWait} from './skill-buffer.js'
 import {blastPoint} from './stride.js'
+import {projectilePoint} from './kaizer-motion.js'
 import {impactTime} from './match-clock.js'
 
 // A tap sets the initial facing only. Steering from the stick or mouse
@@ -8,10 +9,11 @@ import {impactTime} from './match-clock.js'
 export function tapBeam(g,u,target,direct,locked,origin=u){
   if(g.concealed(target,u.team))return direct
   const delay=previewWait(g,2)+beamDelay
-  const point=e=>g.settings.leadAim?blastPoint(g,u,e,delay):e
+  const at=impactTime(g.time,delay)
+  const point=e=>!g.settings.leadAim?e:e.tempestDash?projectilePoint(g,e,at):blastPoint(g,u,e,delay)
+  const end=g.settings.leadAim&&target.tempestDash&&projectilePoint(g,target,target.tempestDash.end)
   const first=point(target),others=[]
   if(!locked&&g.settings.groupAim){
-    const at=impactTime(g.time,delay)
     for(const e of g.heroes){
       if(e===target||e.team===u.team||!e.hp||e.retired||g.concealed(e,u.team)||
         e.untargetableUntil>at||e.invulnerable>at||e.teleportGuards||g.practice?.guard.has(e))continue
@@ -35,7 +37,11 @@ export function tapBeam(g,u,target,direct,locked,origin=u){
       extra++
       offset=Math.max(offset,side(p))
     }
-    const quality=(stop?others.length+1:0)+extra-offset/(2*beamWidth)
+    // The first pulse can catch the gap between Tempest steps. Keep
+    // its direct hit while also covering the longer stationary tail.
+    const tail=end&&beamGap(source,end)<=0
+    if(tail)offset=Math.max(offset,side(end))
+    const quality=(tail?2*others.length+2:0)+(stop?others.length+1:0)+extra-offset/(2*beamWidth)
     if(quality>score+1e-8){best=face;score=quality}
   }
   // A ray through the midpoint puts two bodies at equal lateral
@@ -49,6 +55,7 @@ export function tapBeam(g,u,target,direct,locked,origin=u){
     between(first,target)
     between(first,first)
   }
+  if(end){between(first,end);between(end,end)}
   for(const p of others){
     between(first,p,true)
     if(first!==target)between(target,p,true)

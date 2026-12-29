@@ -2,6 +2,7 @@ import {beamHits,beamGap,beamReach,beamWidth,pulseDelay} from './beam.js'
 import {channeling,beamPulses,beamSources} from './beam-forecast.js'
 import {impactTime,tickRate} from './match-clock.js'
 import {previewWait} from './skill-buffer.js'
+import {projectilePoint} from './kaizer-motion.js'
 import {projectileStride,strideSamples} from './stride.js'
 import {shape} from './aim.js'
 import {turnedFlame,cinderPulses} from './angela.js'
@@ -73,9 +74,9 @@ function beamPreview(g,u,hidden,live){
   const contacts=new Map(),trails=[]
   for(const e of g.heroes){
     if(e.team===u.team||!e.hp||e.retired||hidden(e))continue
-    const track=g.settings.leadAim&&projectileStride(g,u,e)
-    if(dist(origin,e)>beamReach+beamWidth+(track?.speed||0)*(steps.at(-1).n-1)/tickRate)continue
-    const points=track&&strideSamples(e,track,steps)
+    const track=!e.tempestDash&&g.settings.leadAim&&projectileStride(g,u,e)
+    if(!e.tempestDash&&dist(origin,e)>beamReach+beamWidth+(track?.speed||0)*(steps.at(-1).n-1)/tickRate)continue
+    const points=e.tempestDash?steps.map(s=>projectilePoint(g,e,s.at)):track&&strideSamples(e,track,steps)
     const times=[]
     for(const [i,{source,at}] of steps.entries()){
       const point=points?.[i]??e
@@ -101,7 +102,6 @@ export function flamePreview(g,blink,hidden){
   const flash=held&&input.shape===shape(u.hero,3,'flash')
   let pending,draw,slot,aim
   if(!held||flash){
-    if(!blink&&!g.settings.leadAim)return
     if(!g.fireballs.length)return
     pending=drawing(g,u,blink?.origin)
     draw=pending[0]
@@ -116,6 +116,7 @@ export function flamePreview(g,blink,hidden){
   }
   const origin=draw?.from??flameOrigin(g,u,slot)
   const motion=flameMotion(g,u,slot,hidden,draw,origin)
+  if(draw&&!blink&&!g.settings.leadAim&&!motion)return
   const plan=slot?cinderAim(g,u,aim,hidden,motion,draw,origin):barrageAim(g,u,aim,hidden,motion,pending,origin)
   return {slot,aim,origin,draw,motion,plan,spec:shape(u.hero,slot)}
 }

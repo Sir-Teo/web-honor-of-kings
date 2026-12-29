@@ -1283,7 +1283,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     hud.textBaseline='middle'
     for(const target of targets){
       if(target.team===player.team||hidden.has(target))continue
-      const hits=cinderHits(frames,target,game.settings.leadAim?zone:null)
+      const hits=cinderHits(frames,target,game.settings.leadAim||target.tempestDash?zone:null)
       const direct=target===zone.first
       if(!hits&&!direct)continue
       if(hits?.position)positions.set(target,hits.position)

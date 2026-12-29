@@ -291,6 +291,39 @@ function fitResist(bar,camp,box,blocks,occupied,w,h){
   }
 }
 
+// A controlled ally can hide a last-hit strip or sit underneath the
+// player at a camp. Try a complete row with the control caption above
+// the dial. Keep the opening animation and duration track on screen.
+function liftControlled(bar,fixed,occupied,blocks,w,h){
+  const k=.32
+  for(const dx of [0,-6,6,-12,12,-18,18]){
+    const x=Math.round(bar.x)+dx
+    const row=above(x,bar.y,48,32,6,14,fixed,w,44,null,false,0)
+    if(!row||row.bottom>h-2||row.y<44)continue
+    const start=Math.round(x-93*k)+93*k
+    const label=topSlot({left:Math.max(1,start-73),right:Math.min(w-1,start+63),top:row.y-42,bottom:row.y},
+      fixed,74,42,start-42,0,{gap:1,depth:0})
+    if(!label)continue
+    bar.x=bar.bounds.x=x
+    bar.compact={y:row.y,k}
+    bar.hideName=true
+    bar.controlShift=label.left+42-start
+    Object.assign(bar.bounds,row)
+    occupied.push(label)
+    blocks.push(label)
+    return
+  }
+}
+
+// Use the painted frame, including the shifted level dial and compact
+// rows. Neither an optional name nor an empty tail should move a bar.
+function coversFill(a,left,end,y,h){
+  const k=a.rightLevel?.k??a.compact?.k??a.heroScale
+  const top=Math.round(a.compact?.y??a.y)-17*k
+  const start=a.rightLevel?a.rightLevel.left-4*k:Math.round(a.x-93*k)-56*k
+  return end>start&&left<start+246*k&&y+h>top&&y<top+60*k
+}
+
 // Run after anchoring and before recording touch targets. Names can
 // be offset beside a team message, so account for both edges.
 export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
@@ -651,6 +684,23 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     blocks.push(slot)
   }
 
+  for(const b of heroes){
+    if(!b.stunnedAlly||b.compact||b.smallControl||b.sideStatus||b.y<0||b.y>=h)continue
+    const hidden=focus&&crosses(b.bounds,focusBox,-44)&&
+      heroes.some(a=>a.primary&&framesOverlap(a,b,3))
+    if(!hidden&&!units.some(m=>{
+      if(m.u.kind!=='minion'||!m.finish)return false
+      const left=m.x-m.width/2
+      return coversFill(b,left,left+m.width*m.u.hp/m.u.max,m.y,m.h)
+    }))continue
+    const fixed=obstacles().filter(o=>o!==b.bounds)
+    for(const m of units){
+      if(m.u.kind==='minion'&&!m.selection)fixed.push(bounds(m))
+      if(m.core)fixed.push(m.core)
+    }
+    liftControlled(b,fixed,occupied,blocks,w,h)
+  }
+
   // A hero standing behind the soldier can cover the last-hit strip.
   // Check the painted frame without extending it to names or timers.
   // Keep the column fixed and never displace a neighboring soldier.
@@ -663,12 +713,7 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     const left=x-width/2,end=left+width*u.hp/u.max
     const covered=heroes.some(a=>{
       if(!b.finish&&(!a.primary||a.u.team===u.team))return false
-      // Use the final APK frame, including the shifted level dial and
-      // compact rows. A name or lock caption alone need not move a fill.
-      const k=a.rightLevel?.k??a.compact?.k??a.heroScale
-      const top=Math.round(a.compact?.y??a.y)-17*k
-      const start=a.rightLevel?a.rightLevel.left-4*k:Math.round(a.x-93*k)-56*k
-      return end>start&&left<start+246*k&&y+b.h>top&&y<top+60*k
+      return coversFill(a,left,end,y,b.h)
     })
     // Only separate a last-hit strip when a neighbor crosses the fill.
     // Leave overlapping empty tails anchored.

@@ -1767,10 +1767,11 @@ export class Match{
     // A clock reaching its endpoint still covers the outer rim. Keep
     // the usual search priority for targets inside the projectile box.
     const leadDash=(id===118&&i!==1||id===193&&!i)&&(this.settings.leadAim||this.settings.groupAim)||
-      (id===153&&i===1||id===106&&!i||piercingSkill(u,i))&&this.settings.leadAim
+      (id===142||id===153&&i===1||id===106&&!i||piercingSkill(u,i))&&this.settings.leadAim
     if(!target&&leadDash){
-      const limit=i===2?lapseReach+1e-8:radius
-      const rim=i===2&&this.preferredEnemy(limit,{heroesOnly:true,origin})
+      const lapse=id===118&&i===2
+      const limit=lapse?lapseReach+1e-8:radius
+      const rim=lapse&&this.preferredEnemy(limit,{heroesOnly:true,origin})
       // A visible dash can end inside the throw before the projectile
       // arrives. Only acquire it if the ordinary search found nobody.
       return rim||this.preferredEnemy(limit,{heroesOnly:true,origin,

@@ -6,7 +6,7 @@ import {inSight} from './vision.js'
 import {reacted,dodgeClearance} from './difficulty.js'
 import {featherOrigin,featherSpeed,featherCovers,featherBack,featherDepth} from './garuda.js'
 import {arrowFlights,arrowArrival,blockedArrows} from './volley-danger.js'
-import {strafeFlights,strafeAt,strafeMotion} from './strafe-danger.js'
+import {strafeFlights,strafeAt,sweepMotion} from './strafe-danger.js'
 import {lockedBrand,brandChoice} from './brand-danger.js'
 import {brandSpeed,bounceRange} from './kaizer-motion.js'
 import {lockedArrival,lockedNote,noteChoice,bounceRisk} from './note-danger.js'
@@ -116,7 +116,7 @@ function flight(g,u,p,kind,dt,point){
   // Include near misses so a dodge cannot exchange one hit for another.
   const radius=lapse?timeLapse.blast:0
   const margin=8*(duration+step)+(brand?bounceRange:note?bounceRadius:radius) // Include splash beyond a possible interception.
-  if(!motion&&!(feather&&point===u&&u.nimbus)&&
+  if(!motion&&!(feather&&point===u&&(u.nimbus||u.tempestDash||u.halberd))&&
     (Math.abs(side)>width+margin||along< -back-margin||along>left+front+margin))return
   const total=Math.max(1,Math.ceil(duration*tickRate-1e-8))
   const stop=sling||unitStop?intercept(g,u,p,front,total,speed,unitStop,width,kind):undefined
@@ -177,7 +177,7 @@ function contact(g,u,f,{v,travel,limit,pad=0,walk}={}){
 // Test their position at the opening tick, not where they left the line.
 function impact(g,u,f,plan={}){
   if(f.motion)plan={walk:f.motion}
-  if(f.kind==='strafe'&&plan.strafe)plan={walk:plan.strafe}
+  if(plan.sweep&&(f.arrow||f.kind==='feather'||f.kind==='strafe'))plan={walk:plan.sweep}
   const {v,travel,limit,pad=0,walk}=plan
   if(plan.ride&&(f.arrow||f.kind==='feather'||f.kind==='strafe'))return f.ride&&{f,...f.ride}
   if(f.kind==='strafe'){
@@ -228,7 +228,7 @@ export function arrowThreats(g,u,walk,hidden,steering){
   const point=walk?walk(impactTime(g.time,0)):u
   const ride=steering&&!!u.nimbus
   const flights=garudaFlights(g,u,point,undefined,hidden,ride)
-  const hits=steering?movingContacts(g,u,flights,{walk,ride}):contacts(g,u,flights,{walk})
+  const hits=steering?movingContacts(g,u,flights,{walk,ride,sweep:sweepMotion(g,u)}):contacts(g,u,flights,{walk})
   const arrivals=new Map()
   for(const {f,at} of hits)arrivals.set(f.p,at)
   return arrivals
@@ -318,14 +318,14 @@ function exposed(u,hits){
 // The first contact cannot change, so one replay covers the whole group.
 function movingContacts(g,u,flights,plan){
   const hits=contacts(g,u,flights,plan)
-  if(!hits.length||flights.length<2||!plan?.walk&&!plan?.v&&!plan?.strafe||
+  if(!hits.length||flights.length<2||!plan?.walk&&!plan?.v&&!plan?.sweep||
     !(u.sprintUntil>g.time||restedBonus(u))||!flights.some(f=>f.arrow||f.kind==='strafe'))return hits
   const first=exposed(u,hits)[0]
   if(!first)return hits
   const ticks=plan.travel?plan.travel.length-1:Math.max(...flights.map(f=>f.ticks))
   const until=advanceTime(g.time,ticks*step)
   if(first.at>=until||inCombat(u,until)&&(u.hero.id!==193||u.combatUntil>until))return hits
-  if(plan.strafe)return contacts(g,u,flights,{strafe:strafeMotion(g,u,first.at)})
+  if(plan.sweep)return contacts(g,u,flights,{sweep:sweepMotion(g,u,first.at)})
   if(plan.walk)return contacts(g,u,flights,{walk:defenseMotion(g,u,first.at)})
   const n=Math.round((first.at-g.time)*tickRate)
   if(plan.travel[n]>=plan.limit)return hits
@@ -468,7 +468,7 @@ export function flashPiercing(g,point,actor){
   if(hit?.f.kind==='note')return {clear:false,label:hit.choice?'Bounce risk':'In Earworm',at:hit.choice?.at??hit.at}
   if(hit?.f.lapse)return {clear:false,label:hit.splash?'Lapse splash':'In Time Lapse',at:hit.at}
   if(hit)return {clear:false,label:hit.f.kind==='bomb'?'In bomb path':hit.f.sling?'In Sling':'In wave path',at:hit.at}
-  const [stay]=impacts(g,u,flightsAt(g,u),{walk:!actor&&defenseMotion(g,u),ride:!!u.nimbus,strafe:strafeMotion(g,u)})
+  const [stay]=impacts(g,u,flightsAt(g,u),{walk:!actor&&defenseMotion(g,u),ride:!!u.nimbus,sweep:sweepMotion(g,u)})
   if(!stay||u.recall&&recallTick(u,g.time)<stay.at-1e-8)return
   if(stay.f.arrow)return {clear:true,label:'Clears arrows',at:stay.at}
   if(stay.f.kind==='feather')return {clear:true,label:'Clears feather',at:stay.at}
@@ -487,9 +487,9 @@ export function piercingDanger(g,u,dt,flashPoint,previousShot){
   const flights=flightsAt(g,u,u,dt)
   const walk=dt==null&&flights.length&&defenseMotion(g,u)
   const ride=dt==null&&!!u.nimbus
-  const strafe=flights.length&&strafeMotion(g,u)
-  const hits=impacts(g,u,flights,{walk,ride,strafe})
-  if((walk||ride||strafe)&&hits.length){
+  const sweep=flights.length&&sweepMotion(g,u)
+  const hits=impacts(g,u,flights,{walk,ride,sweep})
+  if((walk||ride||sweep)&&hits.length){
     // Compare with the current pose to mark entries. A committed dash
     // cannot turn back and must not get a conflicting walk arrow.
     const stopped=impacts(g,u,flights)

@@ -6,11 +6,17 @@ import {reacted} from './difficulty.js'
 import {homingMotion} from './homing-arrival.js'
 import {halberdPoint} from './lu-bu.js'
 
-// Both committed moves resolve before the round. A held stick can
-// still cross the firing lane after Blade Tempest finishes.
-export function strafeMotion(g,u,fightAt){
-  if(u.halberd)return at=>halberdPoint(u,at)
-  if(u.tempestDash)return homingMotion(g,u,fightAt)
+// Both moves resolve before Strafe and Garuda's arrows. A held stick
+// can still cross the firing lane after Blade Tempest finishes.
+export function sweepMotion(g,u,fightAt){
+  if(!u.halberd&&!u.tempestDash)return
+  const path=u.halberd?at=>halberdPoint(u,at):homingMotion(g,u,fightAt)
+  // A Burst tests many rays against the same pre-walk pose.
+  const points=new Map()
+  return at=>{
+    if(!points.has(at))points.set(at,path(at))
+    return points.get(at)
+  }
 }
 
 const {travelLimit,velocity,front,back}=strafePath
@@ -99,7 +105,7 @@ function traceRide(g,u,rounds){
 // The visible windup helps with dodging. Only a released round
 // survives a cancelled attack and belongs in the damage forecast.
 export function strafeThreats(g,u,add,walk){
-  walk||=strafeMotion(g,u)
+  walk||=sweepMotion(g,u)
   const ride=u.nimbus&&!walk
   const rounds=[]
   for(const p of g.strafes){

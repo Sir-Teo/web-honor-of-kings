@@ -1,5 +1,6 @@
 import {advanceArrow,featherCovers,featherDepth,releasedArrow} from './garuda.js'
 import {arrowContact} from './volley-impact.js'
+import {projectilePoint} from './kaizer-motion.js'
 import {trackedStride} from './stride.js'
 import {restedBonus} from './movement.js'
 import {travel} from './nav.js'
@@ -134,6 +135,24 @@ function crossings(g,u,rays,ticks,ride,basics){
       if(!g.concealed(e,u.team))riderCrossings(g,e,earlier,rays,ticks,events)
       continue
     }
+    if(e.tempestDash||e.halberd){
+      if(g.concealed(e,u.team))continue
+      // A committed move can cross outside the walking margin. Advance
+      // the rays even during a leap, when the body cannot intercept.
+      const shots=rays.map(f=>({f,copy:{...f.p}}))
+      const body=Object.create(e),frame={units:[]}
+      for(let n=1;n<=ticks&&shots.length;n++){
+        frame.time=advanceTime(g.time,n/tickRate)
+        const point=projectilePoint(g,e,frame.time)
+        if(point){
+          body.x=point.x
+          body.y=point.y
+          frame.units[0]=body
+        }else frame.units.length=0
+        sweepCrossings(frame,shots,n,e,earlier,events)
+      }
+      continue
+    }
     const moving=e.kind==='minion'&&e.lane!=null&&(e.speed||e.squad||e.flight)
     const sample=e.hero&&!e.recall&&g.coverTracks?.get(e)
     const track=sample&&trackedStride(g,u,e,sample,sample.slide??sample.turn??sample)
@@ -241,6 +260,8 @@ function resolveCrossings(g,events,viewer,rider){
 
 export function arrowFlights(g,u,point,dt,hidden,ride=false,basics=[]){
   const rays=[],near=[]
+  const landing=point===u&&(u.halberd?.to||u.tempestDash?.to)
+  const extra=landing?Math.hypot(landing.x-u.x,landing.y-u.y):0
   let ticks=0
   for(const [index,p] of g.feathers.entries()){
     if(!releasedArrow(p,1-u.team,g.time)||!inSight(g,p,u.team,u)||hidden?.has(p.u))continue
@@ -258,7 +279,7 @@ export function arrowFlights(g,u,point,dt,hidden,ride=false,basics=[]){
     rays.push(f)
     ticks=Math.max(ticks,count)
     // A shot outside the walking margin can still remove cover.
-    const margin=8*count/tickRate
+    const margin=extra+8*count/tickRate
     if(Math.abs(side)<=width+margin&&along>=open-depth-margin&&along<=close+depth+margin)near.push(f)
   }
   if(near.length||ride&&(rays.length||basics.length)){

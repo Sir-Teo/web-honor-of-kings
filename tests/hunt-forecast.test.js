@@ -3550,3 +3550,74 @@ test('a later swing cannot spend the weapon roll that Wildfire is still carrying
   step(6)
   assert.equal(v.hp,hint.remaining)
 })
+
+function warriorCamp(distance=2){
+  const state=scene(),{g,u,v}=state
+  const a=Object.assign(g.makeHero(heroes.find(h=>h.id===193),u.team,1),v.spawn,
+    {x:v.x-distance,ranks:[1,1,1]})
+  g.heroes.push(a)
+  g.units.push(a)
+  Object.assign(v,{aggro:null,hp:1840})
+  u.x=v.x-4
+  assert.ok(g.cast(a,2))
+  return {...state,a}
+}
+
+test('Invincible Warrior predicts Smite after the armor blast or a later 500 ms burn, even through Shroud',()=>{
+  for(const blast of [true,false]){
+    const {g,u,a,v,step,cue}=warriorCamp(blast?4:2)
+    if(blast)v.hp=1650
+    a.stun=v.shroud=v.immune=g.time+2
+    const before=[a.warrior.count,a.armorUntil,v.hp,v.shroud,g.queue.length]
+    const hint=cue(),n=blast?30:45
+    assert.deepEqual([a.warrior.count,a.armorUntil,v.hp,v.shroud,g.queue.length],before)
+    assert.equal(hint.at,advanceTime(g.time,n/30))
+    const label=blast?'Armor blast':'Armor burn'
+    assert.equal(hint.reason,label+' → Smite')
+    assert.deepEqual(huntContacts(g,u,v,g.time+2).map(h=>h.name),blast?['Armor blast']:['Armor blast','Armor burn','Armor burn'])
+    step(n-1)
+    assert.equal(cue().text,label+' → Smite · 0.03s')
+    step()
+    assert.equal(v.hp,hint.remaining)
+    assert.ok(v.shroud>g.time)
+    assert.equal(cue().text,'Smite now')
+  }
+})
+
+test('Invincible Warrior drops stale armor, recast timers and the spent final burn',()=>{
+  const {g,u,a,v,step,cue}=warriorCamp()
+  step(30)
+  const contacts=()=>huntContacts(g,u,v,g.time+2)
+  for(const [key,value] of [['life',a.life+1],['retired',true],['team',1-u.team],['hp',0],['summoning',a.summoning-.5]]){
+    const prev=a[key]
+    a[key]=value
+    assert.deepEqual(contacts(),[])
+    a[key]=prev
+  }
+  a.cd[2]=0
+  assert.ok(g.cast(a,2))
+  assert.deepEqual(contacts().map(h=>h.name),['Armor blast','Armor burn','Armor burn'])
+  step(269)
+  v.hp=1620
+  const hint=cue()
+  assert.equal(hint.text,'Armor burn → Smite · 0.03s')
+  step()
+  assert.equal(v.hp,hint.remaining)
+  assert.deepEqual(contacts(),[])
+})
+
+test('Invincible Warrior respects the player steering out of blast range before release',()=>{
+  for(const leave of [false,true]){
+    const {g,u,v,step,cue}=scene(193)
+    delete g.playerActions
+    Object.assign(v,{aggro:null,hp:1650})
+    Object.assign(u,{x:v.x-4.9,ranks:[1,1,1]})
+    assert.ok(g.cast(u,2))
+    step(27)
+    g.input.move.x=leave?-1:1
+    const hint=cue()
+    assert.equal(hint.reason,leave?undefined:'Armor blast → Smite')
+    step(3)
+    assert.equal(v.hp,leave?1650:hint.remaining)
+  }
+})

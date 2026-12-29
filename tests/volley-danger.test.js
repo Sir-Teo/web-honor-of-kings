@@ -13,18 +13,24 @@ import {shroudThreat} from '../web/defensive-skills.js'
 import {rideNimbus} from '../web/wukong.js'
 import {recallThreat} from '../web/recall-hud.js'
 const hero=id=>heroes.find(h=>h.id===id),east={x:1,y:0},dt=1/30
-function scene(d=8,side=0,burst=false,v=east){
-  const g=new Match(hero(167),{autoAttack:false,arcana:{}},null,heroes,null,'Standard',null,hero(110))
+function setup(d,side,v,id=167){
+  const g=new Match(hero(id),{autoAttack:false,arcana:{}},null,heroes,null,'Standard',null,hero(110))
   const [u,a]=g.heroes
   Object.assign(a,{x:50-v.x*d,y:50-v.y*d,revealed:30,nextShop:Infinity})
   Object.assign(u,{x:50-side*v.y,y:50+side*v.x,hp:15000,max:15000,common:'flash',nextShop:Infinity})
   g.bot=g.defend=()=>{}
   g.wave=Infinity
   for(const t of g.defenses)if(t.team===u.team&&t.kind==='tower')t.hp=0
-  g.cast(a,2,burst?{x:-v.y,y:v.x}:v)
   const step=(n=1)=>{while(n-->0)g.tick(dt)}
-  if(burst){step(30);g.cast(a,2)}
   return {g,u,a,step,warning:()=>piercingDanger(g,u),flash:v=>flashPiercing(g,flashLanding(u,v))}
+}
+
+function scene(d=8,side=0,burst=false,v=east){
+  const match=setup(d,side,v)
+  const {g,a,step}=match
+  g.cast(a,2,burst?{x:-v.y,y:v.x}:v)
+  if(burst){step(30);g.cast(a,2)}
+  return match
 }
 
 const ticks=hits=>hits?.map(h=>Math.round(h.at*30))??[]
@@ -719,5 +725,93 @@ test('walking cover slows after a shielded hit but retains its speed through Shr
     assert.deepEqual([ally.lastFight,ally.shroud,ally.shield],before)
     assert.deepEqual(observe(g,u,step,16),expected)
     if(mode==='shield')assert.ok(ally.shield<5000&&ally.taken===0)
+  }
+})
+
+test('a dashing teammate intercepts only the Volley or Burst arrows that cross before defeat',()=>{
+  for(const [burst,side,hp,expected] of [
+    [false,0,10000,[36,38,39,41]],
+    [false,2.5,10000,[36]],
+    [false,2.5,10,[36,39,41]],
+    [true,0,10000,[56,56,58,58,58]],
+    [true,1.5,10000,[]],
+    [true,1.5,10,[54,54,56,56,58,58,58]]
+  ]){
+    const {g,u,a,step,warning,flash}=scene(10,0,burst)
+    step(burst?19:30)
+    a.volley=null
+    const blade=Object.assign(g.makeHero(hero(193),u.team,1),{
+      x:48,y:50+side,hp,max:10000,ranks:[1,1,1],nextShop:Infinity
+    })
+    g.heroes.push(blade)
+    g.units.push(blade)
+    assert.ok(g.cast(blade,1,{x:0,y:side?-1:1}))
+    const state=()=>[g.seed,g.time,u.hp,blade.x,blade.y,blade.hp,blade.tempestDash.end,
+      g.feathers.map(p=>[p.x,p.y,p.left])]
+    const before=state()
+    const concealed=g.concealed
+    g.concealed=e=>e===blade
+    assert.deepEqual(ticks(warning()?.hits),burst?[54,54,54,56,56,58,58,58]:[36,38,39,41])
+    g.concealed=concealed
+    assert.deepEqual(ticks(warning()?.hits),expected)
+    assert.deepEqual(ticks(incomingHits(g,u)).sort((a,b)=>a-b),expected)
+    if(burst)assert.equal(flash(east)?.label,expected.length?'Clears arrows':undefined)
+    assert.deepEqual(state(),before)
+    assert.deepEqual(observe(g,u,step,16),expected)
+    assert.equal(blade.hp===0,hp===10)
+  }
+})
+
+test('the first occupied sweep follows either Tempest dash across the piercing and radial lanes',()=>{
+  for(const [kind,side,follow,expected] of [
+    ['basic',0,false,[]],['basic',4,true,[14]],
+    ['volley',2.5,false,[38,38,39,41]],['volley',2.5,true,[36,41]],
+    ['burst',0,false,[]],['burst',2.5,false,[55,55,55,56,56,58,58,58]]
+  ]){
+    const {g,u,a,step,warning,flash}=setup(10,0,east,193)
+    const burst=kind==='burst'
+    if(kind==='basic'){
+      g.attack(a,u)
+      step(6)
+    }else{
+      assert.ok(g.cast(a,2,burst?{x:0,y:1}:east))
+      step(30)
+      if(burst){assert.ok(g.cast(a,2));step(19)}
+      a.volley=null
+    }
+    u.y+=side
+    u.ranks[1]=1
+    const dir={x:0,y:side?-1:1}
+    if(follow){
+      u.empowered=g.time+4
+      g.attack(u,null,dir)
+    }else assert.ok(g.cast(u,1,dir))
+    assert.ok(u.tempestDash)
+    const hits=warning()?.hits
+    assert.deepEqual(ticks(hits),expected)
+    if(expected.length)assert.ok(hits[0].entering&&hits[0].route)
+    if(burst)assert.equal(flash(east)?.label,expected.length?'Clears arrows':undefined)
+    assert.deepEqual(ticks(incomingHits(g,u)).sort((a,b)=>a-b),expected)
+    const fire=incomingFire(g,u)
+    assert.deepEqual(observe(g,u,step,16),expected)
+    assert.ok(Math.abs(fire.damage-u.taken)<1e-6)
+  }
+})
+
+test('a landing catches only the remaining Volley sweeps on its first targetable tick',()=>{
+  for(const ally of [false,true]){
+    const {g,u,a,step,warning}=setup(10,0,east,ally?167:123)
+    const jumper=ally?g.makeHero(hero(123),u.team,1):u
+    if(ally){g.heroes.push(jumper);g.units.push(jumper)}
+    Object.assign(jumper,{x:ally?48:50,y:46,ranks:[1,1,1],nextShop:Infinity})
+    assert.ok(g.cast(jumper,2,{x:0,y:1,distance:4}))
+    step(8)
+    assert.ok(g.cast(a,2,east))
+    step(30)
+    a.volley=null
+    const expected=ally?[44]:[45,46,47,49]
+    assert.deepEqual(ticks(warning()?.hits),expected)
+    assert.deepEqual(ticks(incomingHits(g,u)).sort((a,b)=>a-b),expected)
+    assert.deepEqual(observe(g,u,step,16),expected)
   }
 })

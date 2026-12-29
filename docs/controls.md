@@ -539,6 +539,8 @@ Kaizer’s **Needs isolation** means the selected soldier will survive if anothe
 
 Ying can keep walking through a thrust. **Last Hit** counts the spear passes that can reach a moving minion. If **Stand still to finish** appears, release the stick so a later pass can connect. **Minion leaving range** means stopping alone won’t secure the kill. A visible ice shield can slow Ying mid-attack, and an allied shot can reach the minion before Wildfire does.
 
+When Kaizer casts **Invincible Warrior**, Last Hit checks which soldiers will be inside the blast when his armor appears. It also checks the later burns. Watch the white strip as Kaizer dashes through a wave. If the next pulse will finish your target first, the helmet can switch to another soldier.
+
 After an allied Ying releases **Wildfire**, Last Hit follows the wave even if she turns or gets stunned. The helmet can switch to a different soldier if the wave will beat your attack. A soldier the wave already struck cannot take that hit again.
 
 **Target falls first** warns that another hit is due to finish the minion before your queued attack can. Tap Last Hit again to pick another available target. The helmet checks allied melee swings already in progress, including nearby troops inside the weapon’s sweep. If the attacker is stunned or loses the primary target, the warning can clear.
@@ -730,6 +732,8 @@ For [Xiao Qiao’s Blossoming Fan](heroes.md#xiao-qiao), Lead checks the outward
 For [Angela’s Scorching Barrage](heroes.md#angela), Group aim tries a different focus distance or a small turn when another hero blocks part of the volley. It prioritizes the number of fireballs that reach the selected hero. With Lead on, each fireball stops at the first hero expected to cross its path. The badge shows how many fireballs should land and how much HP the hero could lose. To set the focus yourself, drag toward the point where the five paths should meet.
 
 If you queue **Scorching Barrage** or **Chaos Cinders** during a silence, the preview follows the steps you can take before casting. Once the cast starts, walking during the draw leaves the firing lanes in place.
+
+Against a visible Kaizer, Angela’s hit counts follow both steps of **Blade Tempest** even with **Lead moving targets** off. A direct **Chaos Cinders** stun can stop the dash. A splash leaves Kaizer free to complete it. Turn Lead on to let a tap aim ahead, or drag to keep your chosen direction.
 
 Hold **Blazing Brilliance** and steer to see where the first damaging pulse will land. The beam can turn before that first hit. A quick flick during the queue can move Angela without turning the beam. Keep steering through release to sweep the beam across a target.
 
@@ -996,6 +1000,8 @@ For Garuda’s **Feather**, **Volley** and **Burst** and Luban’s **Strafe**, t
 Garuda’s **Feather** warning appears once the shot is visible. Soldiers and heroes cannot shield you from it. Move across the strip or aim Flash until you see **Clears feather**. The attack deals magic damage and bypasses Protecting Winds and Shroud. During **Nimbus Cloud**, **Entering** means cancelling now can avoid the feather. Once that word disappears, a remaining countdown means the shot can hit even if you stop. A shield can absorb the damage and still leave the flight interrupted. To practice, select Garuda’s Skill 2 in **Enemy cast** and enable **Then attack**.
 
 **Volley ×4** means four arrows already in flight will hit if you keep your current heading. The countdown is for the first one. The count follows visible lane troops and checks which allies survive each hit. It also follows a teammate’s last observed steps, even with **Lead moving targets** off. A turn, stop or loss of Sprint speed after a hit can change how many arrows get through. If the first arrow defeats a soldier, later arrows can still reach you, even within the same Burst wave. If a teammate finishes Recall before the first hit, the arrows can reach you. On the same tick the arrow hits first and interrupts Recall, even through a shield. An invulnerable teammate can intercept that wave and still return.
+
+The count also follows **Blade Tempest** and Lu Bu’s leap. A teammate can dash into the path of one arrow and leave before the next. Lu Bu can intercept arrows again once he lands.
 
 On **Nimbus Cloud**, **Entering** means your ride will cross the arrows and cancelling now avoids them. The diamond marks the predicted hit. **Hit in** shows when the flight will break. The warning checks the remaining arrows at your landing spot, including a return to the last open ground if you’re hit over a wall. A teammate riding across the path can also take an arrow for you.
 

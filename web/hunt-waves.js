@@ -6,7 +6,7 @@ import {screenArrow} from './volley-impact.js'
 import {releasedArrow,arrowRadius,advanceArrow} from './garuda.js'
 import {beamForecast,channeling} from './beam-forecast.js'
 import {judgmentZones,forecastJudgment} from './judgment-forecast.js'
-import {campBlades,campBladeFlight} from './kaizer-farm.js'
+import {activeWarrior,warriorPulses,campBlades,campBladeFlight} from './kaizer-farm.js'
 import {noteZones,noteFlight} from './lane-notes.js'
 import {shotSchedule,advanceLaneItems,advanceLaneShots} from './lane-projectiles.js'
 import {advanceOakBolts,copyOakBolts} from './consort-yu.js'
@@ -38,13 +38,14 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   if(v===g.falcon)return
   const lightning=g.thunderWaves.length||g.shots.some(s=>s.thunder)||g.queue.some(j=>j.fn.echo)
   const hasQiao=g.heroes.some(a=>a.fan?.x!=null)||g.queue.some(j=>j.fn.breeze?.strike||j.fn.meteor)
+  const hasWarrior=g.queue.some(job=>activeWarrior(job,u.team))
   const hasStar=pendingStar(g,u.team)
   const hasBlade=!g.replay&&g.heroes.some(a=>a.blade?.x!=null&&a.blade.target!==a)
   const hasTime=g.timeShots.length||g.timeFields.length||g.bombUntil>g.time
   const hasBeam=g.heroes.some(a=>channeling(a,u.team,g.time))
   const hasArrows=g.feathers.some(p=>releasedArrow(p,u.team,g.time))
   let splashes=globalSplashes(g,u.team,horizon)
-  if(!hasStar&&!oak.length&&!splashes.length&&!hasArrows&&!hasBlade&&!hasBeam&&!lightning&&!g.judgments.length&&!g.notes.length&&!hasTime&&!hasQiao&&!g.dajiShots.length&&!g.fireballs.length&&!g.cinders.length)return
+  if(!hasWarrior&&!hasStar&&!oak.length&&!splashes.length&&!hasArrows&&!hasBlade&&!hasBeam&&!lightning&&!g.judgments.length&&!g.notes.length&&!hasTime&&!hasQiao&&!g.dajiShots.length&&!g.fireballs.length&&!g.cinders.length)return
   const pack=v.wild?.pack??[v]
   const zones=[],seconds=horizon-g.time
   const travel=e=>e.kind==='minion'?seconds*(e.flight?flightSpeed:vanguardSpeed):e.buff?seconds*(e.speed||0):0
@@ -69,6 +70,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   const timePlan=hasTime?timeZones(g,u.team,seconds,travel,include):null
   const daggers=timePlan?.carriers.some(e=>e.hero)?g.daggers.filter(p=>!p.drawing&&
     p.u.team===u.team&&!p.u.retired&&inSight(g,p,u.team,u)):[]
+  const warrior=hasWarrior?warriorPulses(g,u.team,seconds,include):null
   const stars=hasStar?starFarm(g,u.team,horizon,include):null
   const beam=hasBeam?beamForecast(g,u.team,seconds,include):null
   const orbs=judgmentZones(g,u.team,include)
@@ -77,7 +79,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   const relays=stars?.waves||bolts.length>0||splashes.length>0||arrows.length>0||!!timePlan||blades.length>0||notes.length>0||orbs.length>0
   const shots=g.dajiShots.filter(p=>!p.drawing&&p.u.team===u.team&&!p.u.retired&&
     (relays||(p.target?pack.includes(p.target):!p.struck.has(v)))&&inSight(g,p,u.team,u))
-  if(!stars&&!beam&&!shots.length&&!plan&&!flames.length&&!vortices.length&&!qiaoPlan&&!relays)return
+  if(!warrior&&!stars&&!beam&&!shots.length&&!plan&&!flames.length&&!vortices.length&&!qiaoPlan&&!relays)return
   let bodies=new Map()
   for(const m of pack){
     if(!m.hp||m.returning||g.concealed(m,u.team))continue
@@ -88,7 +90,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   const target=bodies.get(v)
   if(!target)return
   const members=[...bodies.values()]
-  const trackAggro=stars||bolts.length>0||blades.length>0||splashes.length>0||!!beam||arrows.length>0
+  const trackAggro=warrior||stars||bolts.length>0||blades.length>0||splashes.length>0||!!beam||arrows.length>0
   // Ranged hits can reach past the leash. Keep the attack history
   // private, including the timestamps drawAggro updates in place.
   if(trackAggro)for(const [original,m] of bodies){
@@ -256,6 +258,14 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
         basic:!!wildfire,wildfire,order,phase:order==null?-1:0,conditional:true})
     }else if(landed)damageOther(a,m,power,order==null?'star':'pulse',point,burn)
   }
+  function warriorHit({u:a,at,power,center,blast,order},m){
+    if(m.invulnerable>at||m.teleportGuards||guarded?.has(m))return
+    // Armor contact deals direct magic damage, even through Shroud.
+    spellLands(m,a,0,at,true)
+    if(m===target&&!(a.fury>at))waves.push({u:a,at,power,point:center,magic:true,order,warrior:true,
+      name:blast?'Armor blast':'Armor burn',conditional:true})
+    else damageOther(a,m,power,'pulse',center)
+  }
   function beamHit(a,m,power,kind,{burn,order}){
     const at=sim.time
     if(m.invulnerable>at||!m.hp)return
@@ -339,7 +349,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
       if(landed&&!z.rocket)sunSlow(sim,m,.3+.15*z.rank,1)
     }
   }
-  const pending=()=>sim.oakBolts.length||sling?.daggers.length||blade?.shots.length||splashes.length||arrows.length||sim.dajiShots.length||sim.fireballs.length||sim.cinders.length||
+  const pending=()=>warrior&&sim.time<warrior.last||sim.oakBolts.length||sling?.daggers.length||blade?.shots.length||splashes.length||arrows.length||sim.dajiShots.length||sim.fireballs.length||sim.cinders.length||
     beam?.pending()||qiao?.pending()||orbs.length||chain?.flights.length||clock?.pending()||thunder?.pending()
   for(let n=1;pending()||stars&&sim.time<stars.last;n++){
     sim.time=advanceTime(g.time,n*dt)
@@ -351,6 +361,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
     if(blade?.shots.length)blade.advance()
     motion?.move()
     if(schedule.size)advanceLaneItems(sim,schedule,sim.time,clock)
+    warrior?.advance(sim,warriorHit)
     stars?.queued(sim.time,bodies,starHit)
     thunder?.queued()
     clock?.fuses()
@@ -390,7 +401,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
       }
       const a=m.aggro
       if(m.monsterStrike&&m.monsterStrike.at>=sim.time&&!(m.stun>sim.time))continue
-      const goal=stars&&a.star?.hit?a.star.preview(a.star,sim.time):a
+      const goal=stars&&a.star?.hit?a.star.preview(a.star,sim.time):warrior?.paths.get(a)?.(sim.time)??a
       if(!(m.stun>sim.time)&&targetable(a,sim.time)&&dist(m,goal)>m.range)sim.walkTo(m,goal,dt)
     }
   }

@@ -107,7 +107,7 @@ export function castKaizer(g,u,i,{start,v,shift,hit,color,restore}){
   // Recasts replace the entire schedule. Freeze the blast at cast time
   // and the burn bonus when the armor actually equips.
   const warrior=u.warrior={transform,life:u.life,count:0,rank,baseBonus,blast:250+rank*125+.25*baseBonus}
-  g.later(u,transformDelay,()=>{
+  function equip(){
     if(!u.hp||u.summoning!==transform)return
     u.armorUntil=advanceTime(transform,armorDuration)
     // Practice can recast before the first armor wears off.
@@ -115,7 +115,7 @@ export function castKaizer(g,u,i,{start,v,shift,hit,color,restore}){
     u.armorHealth=500+rank*250
     u.hp+=u.armorHealth;u.max+=u.armorHealth
     warrior.burn=burnPower(warrior,armorAttack(u,g.time))
-    const pulse=(damage,style='pulse')=>{
+    const pulse=(damage=warrior.burn,style='pulse')=>{
       if(!u.hp||u.summoning!==transform)return
       warrior.count++
       if(warrior.count*burnInterval>armorDuration)u.warrior=null
@@ -129,10 +129,13 @@ export function castKaizer(g,u,i,{start,v,shift,hit,color,restore}){
         if(blast&&(hp>e.hp||shield>shieldTotal(e,g.time)||veil>e.veil))contact(g,e,'193-impact')
       }
     }
+    pulse.warrior=warrior
     pulse(warrior.blast,'transform')
     for(let age=burnInterval;age<=armorDuration;age+=burnInterval)
-      g.later(u,transform+age-g.time,()=>pulse(warrior.burn))
-  })
+      g.later(u,transform+age-g.time,pulse)
+  }
+  equip.warrior=warrior
+  g.later(u,transformDelay,equip)
 }
 
 // Scratch bodies preserve spawn order and keep previews from applying
