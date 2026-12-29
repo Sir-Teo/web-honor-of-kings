@@ -1,6 +1,7 @@
 import {projectHalberd} from './lu-bu.js'
-import {projectilePoint} from './kaizer.js'
-import {homingMotion} from './homing-arrival.js'
+import {strikeDash,strikeDashPoint} from './strike-motion.js'
+import {blastMotion} from './river-motion.js'
+import {defenseMotion} from './homing-arrival.js'
 import {dist} from './kits.js'
 import {inSight} from './vision.js'
 import {fieldDiagonal,inField} from './nav.js'
@@ -48,15 +49,19 @@ function place(hero,point){
   hero.y=point.y
 }
 
+// The local defender can keep steering after a dash. Other predictions
+// see only committed movement, never a held stick on another hero.
+const shotRoute=(g,u)=>blastMotion(g,u)??defenseMotion(g,u)
+
 // An ally's committed dash can intercept the shot or uncover a teammate.
 // Keep a supplied route or Flash landing fixed to its own forecast.
 function shotMotion(g,heroes,walker,walk,landing){
-  const moving=heroes.filter(h=>h.unit!==landing&&(h.unit.halberd||h!==walker&&h.unit.tempestDash))
+  const moving=heroes.filter(h=>h.unit!==landing&&(h.unit.halberd||h!==walker&&strikeDash(h.unit)))
   return at=>{
     if(walker)place(walker,walk(at))
     for(const h of moving){
       if(h.unit.halberd)projectHalberd(h,h.unit,at)
-      else place(h,projectilePoint(g,h.unit,at))
+      else place(h,strikeDashPoint(g,h.unit,at))
     }
   }
 }
@@ -92,9 +97,9 @@ function timedContact(g,p,rocket,shape,subject,walk){
 // in fog. Only project steering for the subject of a local forecast.
 // Bot dodges and portal checks never receive player steering.
 export function shotContact(g,p,rocket,subject,route){
-  const walk=subject&&(route??homingMotion(g,subject))
+  const walk=subject&&(route??shotRoute(g,subject))
   const shape=rocket?rocketBox:sunBox
-  if(walk||g.heroes.some(h=>h.team!==p.u.team&&h.hp&&(h.invulnerable>g.time||h.recall||h.halberd||h.tempestDash)))
+  if(walk||g.heroes.some(h=>h.team!==p.u.team&&h.hp&&(h.invulnerable>g.time||h.recall||h.halberd||strikeDash(h))))
     return timedContact(g,p,rocket,shape,subject,walk)
   const hit=intercept(g,p,rocket?Infinity:fieldDiagonal-(p.travel||0),shape)
   if(!hit)return
@@ -105,7 +110,7 @@ export function shotContact(g,p,rocket,subject,route){
 }
 
 export function exposedToShot(u,hit){
-  const moving=u.nimbus||u.halberd||u.tempestDash||hit.walker?.unit===u
+  const moving=u.nimbus||u.halberd||strikeDash(u)||hit.walker?.unit===u
   const point=moving&&hit.positions?.find(h=>h.unit===u)||u
   return !(point.invulnerable>hit.at||u.untargetableUntil>hit.at||u.invulnerable>hit.at||u.recall&&point.recall<hit.at-1e-8)&&
     dist(point,hit.center)<=hit.radius
@@ -144,7 +149,7 @@ function flashContact(g,u,point,shots){
   }
   // Compare the held walk with a fixed Flash landing. Never carry
   // current movement into the destination preview.
-  const walk=!point&&homingMotion(g,u)
+  const walk=!point&&shotRoute(g,u)
   const walker=walk&&frame.heroes.find(h=>h.unit===u)
   // Immunity can expire while the projectile still overlaps a blocker.
   const move=shotMotion(g,frame.heroes,walker,walk,point&&u)

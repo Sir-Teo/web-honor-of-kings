@@ -5,6 +5,9 @@ import {steering,steeringPath} from './ground-steering.js'
 import {brandSpeed,bounceSpeed,bounceRange,armorDuration,projectilePoint} from './kaizer-motion.js'
 import {pendingTempest} from './tempest-contacts.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
+import {marchPreview} from './march-preview.js'
+import {vanguardSpeed} from './waves.js'
+import {flightSpeed} from './shadow.js'
 import {dist} from './kits.js'
 import {coversStrike} from './strike-shapes.js'
 import {adjustedDamage} from './strikes.js'
@@ -53,6 +56,11 @@ export function warriorPulses(g,team,seconds,include){
 
 const flying=u=>u.blade?.x!=null&&u.blade.target!==u
 const slash=job=>job.fn.field?.kind==='tempest'
+const sweepRadius=(u,steps)=>Math.max(...steps.map(f=>dist(u,f.origin)+Math.hypot(f.hi,f.width)))
+function bladeRadius(s,seconds){
+  const first=s.target?0:Math.hypot(Math.min(s.left,seconds*brandSpeed)+s.box.front,s.box.radius)
+  return first+seconds*bounceSpeed+bounceRange
+}
 
 export function pendingBlades(g,team){
   return g.heroes.some(u=>u.team===team&&flying(u))||
@@ -71,24 +79,60 @@ function copyBlade(u,body){
   return caster
 }
 
-// Last-hit estimates hold lane units at their visible positions. Run the
-// blade before queued sword scans, as in Match.tick. A dead soldier can no
-// longer take a bounce or deny isolation to the next cut or basic attack.
-export function bladeContacts(g,team,limit,record){
+// All bars in a draw see the same march and contacts. A later attack
+// can extend the horizon, but an earlier one must not inherit later hits.
+export function bladeContacts(g,team,limit,record,previews){
+  const cached=previews?.get(bladeContacts)
+  if(cached?.team===team&&cached.limit>=limit){
+    for(const hit of cached.hits)if(hit[2]<=limit)record(...hit)
+    return
+  }
+  if(!previews)return traceBlades(g,team,limit,record)
+  const hits=[]
+  traceBlades(g,team,limit,(...hit)=>{hits.push(hit);record(...hit)})
+  previews.set(bladeContacts,{team,limit,hits})
+}
+
+// Run the released blade before queued sword scans. A dead soldier can
+// no longer take a bounce or deny isolation to the next cut or swing.
+function traceBlades(g,team,limit,record){
   const frame=bladeFrame(g,team,e=>g.concealed(e,team))
   frame.paths=g.paths
-  const blades=[],cuts=[]
+  const cuts=[],zones=[],owners=[]
+  const lead=g.laneCount>=0?0:1,seconds=limit/tickRate
   for(const u of g.heroes){
     if(u.team!==team||u.retired||!u.hp||!flying(u))continue
-    const caster=copyBlade(u,e=>frame.units.find(b=>b.target===e))
-    if(caster)blades.push({u,caster})
+    owners.push(u)
+    zones.push({center:u.blade,radius:bladeRadius(u.blade,seconds)})
   }
   for(const job of g.queue){
     if(!slash(job)||job.u.team!==team)continue
     const steps=pendingTempest(g,job)
-    if(!steps?.length)continue
+    if(!steps?.length||steps[0].n>limit)continue
     const source=job.fn.field
     cuts.push({u:job.u,steps,power:source.power,seen:new Set(source.seen)})
+    zones.push({center:job.u,radius:sweepRadius(job.u,steps)})
+  }
+  if(!zones.length)return
+  const moving=[]
+  for(const {target:m} of frame.units){
+    if(m.kind!=='minion'||m.lane==null||!(m.speed||m.flight||m.squad))continue
+    const reach=seconds*(m.flight?flightSpeed:vanguardSpeed)
+    if(zones.some(z=>dist(m,z.center)<=z.radius+reach+1e-8))moving.push(m)
+  }
+  // Pursuit follows Kaizer's own dash. Use the very same copies for
+  // both scans so Brand slows and lost locks survive across the tick.
+  const runner=cuts.find(c=>c.u.tempestDash)?.u
+  const march=moving.length?marchPreview(g,moving,team,limit-lead,runner):null
+  const walker=runner&&march?.copies.get(runner)
+  if(march)for(const [i,b] of frame.units.entries()){
+    const m=march.copies.get(b.target)
+    if(m?.kind==='minion')frame.units[i]=Object.assign(m,{target:b.target})
+  }
+  const blades=[]
+  for(const u of owners){
+    const caster=copyBlade(u,e=>frame.units.find(b=>b.target===e))
+    if(caster)blades.push({u,caster})
   }
   function hit(u,b,power,n,cut,point){
     const e=b.target,t=frame.time
@@ -101,6 +145,15 @@ export function bladeContacts(g,team,limit,record){
     return true
   }
   for(let n=1;n<=limit;n++){
+    // A bot decides before the current walk. A HUD draw sees the
+    // completed step. Both releases resolve before the next walk.
+    if(march&&n>lead){
+      if(walker&&n>1){
+        const p=projectilePoint(g,runner,advanceTime(g.time,(n-1)/tickRate))
+        walker.x=p.x;walker.y=p.y
+      }
+      march.step(n-1)
+    }
     const at=advanceTime(g.time,n/tickRate)
     let more=false
     for(const {u,caster} of blades){
@@ -147,7 +200,7 @@ export function campTempest(g,team,horizon,include){
     const steps=pendingTempest(g,job)
     if(!steps?.length)continue
     const {u}=job,{power,seen,launch}=job.fn.field
-    const radius=Math.max(...steps.map(f=>dist(u,f.origin)+Math.hypot(f.hi,f.width)))
+    const radius=sweepRadius(u,steps)
     if(!include(u,radius,u,u))continue
     if(u.tempestDash)paths.set(u,at=>projectilePoint(g,u,at))
     cuts.push({u,steps,power,seen:new Set(seen),launch:launch?1:0,order})
@@ -170,8 +223,7 @@ export function campBlades(g,team,seconds,include){
     if(!u.hp||u.retired||u.team!==team||!flying(u))return false
     const s=u.blade
     if(s.target&&(!s.target.hp||s.target.life!==s.life||s.target.returning||g.concealed(s.target,team)))return false
-    const first=s.target?0:Math.hypot(Math.min(s.left,seconds*brandSpeed)+s.box.front,s.box.radius)
-    return include(s,first+seconds*bounceSpeed+bounceRange)
+    return include(s,bladeRadius(s,seconds))
   })
 }
 

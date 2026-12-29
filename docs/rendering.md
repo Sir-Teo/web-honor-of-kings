@@ -231,7 +231,7 @@ When a knock-up puts a soldier’s remaining HP behind the player’s bar, the s
 
 When a stat icon beside your health bar covers a teammate’s level, the teammate’s compact bar can move up to six pixels sideways to fit between the surrounding controls. This keeps Hou Yi’s attack speed count visible when he gains a stack from a last hit. An ally with a timer such as Dian Wei’s Fury can move up to 44 pixels above you. The level, health, mana and duration track keep their full size.
 
-At a marked camp, a nearby ally’s level dial can shift up to five pixels to the right to clear the edge of your health bar. An ally on your left can also tuck a smaller bar beside your dial when the monster fills the row above. The monster’s Smite marker and tap area stay together.
+At a marked camp, a nearby ally’s level dial can shift up to five pixels to the right to clear the edge of your health bar. An ally on your left can also tuck a smaller bar beside your dial when the monster fills the row above. The monster’s Smite marker and tap area stay together. If your level dial covers a nearby enemy’s health, the enemy bar can shift up to 44 pixels to the left. The layout checks for room above it for the ally and the marked camp, and reserves space beside the enemy bar for its HP number before you tap.
 
 When a stunned ally hides a white last-hit fill or overlaps the player near a marked camp, the ally’s bar can rise up to 44 pixels and shift up to 18 pixels sideways. The layout keeps space for the opening stun icon, full label and duration track. If the group cannot fit, the ally keeps the original position.
 

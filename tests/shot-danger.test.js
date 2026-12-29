@@ -636,3 +636,92 @@ for(const id of [112,169]){
     }
   })
 }
+
+function startCrossing(g,h,id,enter){
+  Object.assign(h,{hero:heroes.find(e=>e.id===id),ranks:[1,1,1]})
+  const dir={x:0,y:enter?-1:1}
+  if(id===537){
+    assert.ok(g.cast(h,0,dir))
+    return
+  }
+  const target=g.add(1-h.team,'minion',{x:h.x,y:h.y+4*dir.y},5000,1,1)
+  if(id===167)h.empowered=g.time+4
+  else h.charge=g.time+4
+  g.attack(h,target)
+  assert.ok(h.staffDash||h.chargeDash)
+  return target
+}
+
+for(const id of [112,169]){
+  const rocket=id===112,name=rocket?'cannon':'arrow'
+
+  test(name+' warns on Thunderblaze entry, keeps Flash fixed and respects the actual shield',()=>{
+    for(const enter of [true,false]){
+      const {g,u,source,shot,approach,step}=lane(id)
+      approach()
+      u.y=enter?53.4:50
+      startCrossing(g,u,537,enter)
+      const fixed={x:u.x,y:u.y}
+      const before=[u.x,u.y,u.shield,shot.travel,g.seed]
+      const hit=shotWarning(g),land=shotContact(g,shot,rocket,u,()=>fixed)
+      assert.equal(!!hit,enter)
+      assert.equal(!!land,!enter)
+      assert.deepEqual(flashShot(g,fixed),enter?{clear:true,label:'Clears '+name,at:hit.at}:
+        {clear:false,label:'In '+name+' path',at:land.at})
+      assert.equal(incomingFire(g,u).damage,0)
+      assert.deepEqual([u.x,u.y,u.shield,shot.travel,g.seed],before)
+      source.revealed=g.time+5
+      const hp=u.hp,fire=incomingFire(g,u)
+      if(hit){
+        assert.equal(fire.last,hit.at)
+        assert.equal(hit.first,u)
+        step(Math.round((hit.at-g.time)*tickRate)-1)
+        assert.equal(u.hp,hp)
+        assert.equal(u.shield,before[2])
+        step(1)
+        assert.equal(u.shield,0)
+      }else step(27)
+      assert.equal(u.hp,hp-fire.hpLoss)
+    }
+  })
+
+  test(name+' accounts for a charging blocker losing its target before contact',()=>{
+    for(const lost of [false,true]){
+      const {g,u,ally,source,shot,approach,step}=lane(id)
+      approach()
+      source.revealed=g.time+5
+      Object.assign(ally,{x:46.5,y:53.4})
+      u.y=50
+      const target=startCrossing(g,ally,166,true)
+      if(lost)target.hp=0
+      const contact=shotContact(g,shot,rocket)
+      assert.equal(contact.first,lost?u:ally)
+      assert.equal(!!shotWarning(g),lost)
+      assert.equal(incomingFire(g,u).damage>0,lost)
+      assert.equal(!!flashShot(g,{x:50,y:56}),lost)
+      const hp=u.hp,cover=ally.hp
+      step(Math.round((contact.at-g.time)*tickRate))
+      assert.equal(u.hp<hp,lost)
+      assert.equal(ally.hp<cover,!lost)
+    }
+  })
+
+  test(name+' splash samples a moving staff interceptor or a dashing bystander at detonation',()=>{
+    for(const intercept of [true,false]){
+      const {g,u,ally,source,approach,step}=lane(id,'splash')
+      approach()
+      source.revealed=g.time+5
+      const actor=intercept?ally:u
+      actor.y=intercept?53.4:rocket?55.2:56
+      startCrossing(g,actor,intercept?167:537,true)
+      const hit=shotWarning(g),fire=incomingFire(g,u)
+      assert.equal(hit.first,ally)
+      assert.equal(fire.last,hit.at)
+      const hp=u.hp
+      step(Math.round((hit.at-g.time)*tickRate))
+      assert.equal(actor.y,hit.positions.find(h=>h.unit===actor).y)
+      assert.ok(hp>u.hp&&ally.hp<ally.max)
+      assert.equal(u.hp,hp-fire.hpLoss)
+    }
+  })
+}

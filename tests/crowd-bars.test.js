@@ -1879,3 +1879,29 @@ test('an airborne ally leaves Resist beside its body and the wounded soldier bel
   assert.ok(m.bounds.left>self.bounds.right&&m.bounds.top>ally.bounds.bottom)
   assert.ok(m.x-419.33<=m.width/2&&m.bounds.bottom<m.laneBody.top)
 })
+
+test('a dashing enemy below the marked camp keeps a clear HP strip and a stable lock',()=>{
+  const shop={left:66,top:104,right:157.24,bottom:147.96}
+  function frame({locked=false,hud=[shop],marked=true}={}){
+    const {self,ally,enemy,camp,draw}=fight()
+    Object.assign(ally,{x:281.88,y:119.73,body:{left:267.51,right:290.84,top:138.14,bottom:162.2}})
+    Object.assign(enemy,{x:309.70,y:122.76,body:{left:296.17,right:318.98,top:156.75,bottom:177.41}})
+    if(locked)Object.assign(enemy,{selection:'Battle_bgHp_Select2',barLock:true})
+    Object.assign(camp,{x:320.67,y:99.4,left:54.18,right:54.18,above:26,below:14})
+    draw({bars:[ally,enemy,self],units:marked?[camp]:[],hud})
+    return {self,ally,enemy,camp}
+  }
+  const baseline=frame()
+  for(const {self,ally,enemy,camp} of [baseline,frame({locked:true})]){
+    for(const box of [self.bounds,ally.bounds,ally.body,enemy.body,camp.bounds,shop])
+      assert.ok(!overlaps(enemy.bounds,box),JSON.stringify({enemy:enemy.bounds,box}))
+    assert.ok(enemy.compact?.caption)
+    assert.ok(309.7-enemy.x<=44)
+    assert.equal(enemy.x,baseline.enemy.x)
+    assert.equal(enemy.compact.y,baseline.enemy.compact.y)
+    assert.ok(!overlaps(ally.bounds,camp.bounds))
+  }
+  const blocked=frame({hud:[{left:160,right:230,top:80,bottom:140}]})
+  assert.equal(blocked.enemy.x,309.70)
+  assert.equal(frame({marked:false}).enemy.x,309.70)
+})

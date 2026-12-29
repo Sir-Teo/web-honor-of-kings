@@ -1,7 +1,8 @@
 const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
-async function check(browser,width,height){
+async function check(browser,width,height,tag){
+  const staff=tag==='staff'
   const page=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:'reduce'})
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
@@ -22,7 +23,7 @@ async function check(browser,width,height){
   await page.route('**/game.js',async route=>{
     const response=await route.fetch()
     const body=(await response.text()).replace('matchTeams(pick,pool)',
-      '[[pick.id,117,105,166,184],[193,112,167,142,109]].map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
+      `[[pick.id,117,105,166,184],[${staff?167:193},112,${staff?193:167},142,109]].map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))`)
     await route.fulfill({response,body})
   })
   await page.route('**/battle.js',async route=>{
@@ -38,7 +39,11 @@ async function check(browser,width,height){
         g.bot=g.defend=()=>{}
         Object.assign(p,{x:46,y:50,level:4,ranks:[1,1,1],silence:20.2})
         window.foe=Object.assign(g.heroes[5],{x:52,y:50,ranks:[1,1,1],revealed:50,hp:5000,max:5000})
-        if(!g.cast(foe,1,{x:0,y:1}))throw Error('Tempest did not start')
+        if(${staff}){
+          foe.empowered=g.time+4
+          g.attack(foe,g.add(0,'minion',{x:52,y:55.5},5000,1,1))
+          if(!foe.staffDash)throw Error('Staff did not start')
+        }else if(!g.cast(foe,1,{x:0,y:1}))throw Error('Tempest did not start')
       }`)
     await route.fulfill({response,body})
   })
@@ -63,14 +68,19 @@ async function check(browser,width,height){
         center:{x:guide.plan.center.x,y:guide.plan.center.y},queued:!!game.input.bufferedSkill,
         aria:document.querySelector('.spell.s1').getAttribute('aria-description')}
     },n)
-    if(width===320&&tag!=='live')assert.ok(await page.evaluate(()=>{
-      const player=barBoxes.find(b=>b.u===game.player)
-      const enemy=barBoxes.find(b=>b.u===foe)
-      const y=(enemy.top+enemy.bottom)/2
-      const hit=x=>pickBar(x,y,true)?.u===foe
-      return player.right<enemy.left&&hit(enemy.left+7)&&hit(enemy.right-6)&&!hit(player.right-1)
-    }),tag+' leaves the enemy level dial and HP tappable beside the player')
-    if(process.env.CAPTURE)await page.screenshot({path:'.work/blast-tempest-'+tag+'-'+width+'.png'})
+    if(process.env.CAPTURE)await page.screenshot({path:'.work/blast-'+(staff?'staff':'tempest')+'-'+tag+'-'+width+'.png'})
+    if(width===320&&tag!=='live'){
+      const bars=await page.evaluate(()=>{
+        const player=barBoxes.find(b=>b.u===game.player)
+        const enemy=barBoxes.find(b=>b.u===foe)
+        const hit=(x,b)=>pickBar(x,(b.top+b.bottom)/2,true)?.u===foe
+        const bounds=b=>[b.left,b.top,b.right,b.bottom]
+        return {player:bounds(player),enemy:bounds(enemy),beside:player.right<enemy.left,
+          dial:hit(enemy.left+7,enemy),health:hit(enemy.right-6,enemy),wrong:hit(player.right-1,enemy)||hit(player.right-1,player)}
+      })
+      assert.ok(bars.beside&&bars.dial&&bars.health&&!bars.wrong,
+        tag+' leaves the enemy level dial and HP tappable '+JSON.stringify(bars))
+    }
     for(const part of result.hint.split(' · '))assert.ok(result.aria.includes(part),JSON.stringify(result))
     if(result.label)assert.ok(result.aria.includes(result.label))
     return result
@@ -82,7 +92,7 @@ async function check(browser,width,height){
   await page.waitForSelector('#skillWheel:not(.tapAim):visible')
   const miss=await sample('miss')
   assert.equal(miss.label,undefined,JSON.stringify(miss))
-  assert.match(miss.aria,/Kaizer dashes clear/)
+  assert.match(miss.aria,staff?/Wukong dashes clear/:/Kaizer dashes clear/)
   await send('touchMove',press)
   await page.waitForSelector('#skillWheel.tapAim:visible')
   const hit=await sample('hit')
@@ -131,7 +141,11 @@ async function check(browser,width,height){
 ;(async()=>{
   const browser=await launchChrome({canvas:true})
   try{
-    await check(browser,320,568)
-    await check(browser,844,390)
+    const tags=['tempest','staff']
+    for(const tag of process.argv[3]?[process.argv[3]]:tags){
+      assert.ok(tags.includes(tag))
+      await check(browser,320,568,tag)
+      await check(browser,844,390,tag)
+    }
   }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1})

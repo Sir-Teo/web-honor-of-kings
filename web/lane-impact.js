@@ -348,7 +348,7 @@ export function laneForecast(g,u,m,d,start=0,previews,lead){
       bladeContacts(g,u.team,end+(start?0:waitTicks),(a,e,n,cut,power,point,killed)=>{
         if(e===m)record(a,n,cut?queue:motion,power,{point})
         else if(killed&&n<=end&&u.hero.id===193)(fallen??=new Set()).add(e)
-      })
+      },previews)
       if(fallen){
         // Melee isolation is decided at contact, after both blade phases.
         if(windup===g)windup=Object.create(g)

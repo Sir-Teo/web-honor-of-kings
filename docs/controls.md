@@ -621,7 +621,7 @@ The helmet checks each minion’s own timer for Arthur’s **Whirling Strike** a
 
 When an allied Wukong dashes, the helmet checks which visible unit will intercept **Furious Advance**. A soldier can move into the path or die before Wukong reaches it. If an earlier hit brings a minion below 15% HP, the dash can execute it before your next shot. Once **Golden Cudgel** lands, the helmet checks whether the soldier will enter the ring before the last pulse. It also counts staff swings that can hit several minions. A moving blocker or an interrupted swing can change the prediction.
 
-The helmet tracks **Vortex Brand** once the blade leaves Kaizer’s hand. It follows bounces between visible units and ignores the return. Both **Blade Tempest** cuts count while they can still reach a minion. For Kaizer’s own next swing, the helmet follows marching soldiers and checks whether a blade or an earlier shot will remove a nearby minion in time for the isolation bonus. **Lead moving targets** also accounts for a visible hero’s recent steps. Blade bounces use current positions. A sudden turn or interruption can change the result.
+The helmet tracks **Vortex Brand** once the blade leaves Kaizer’s hand. It follows bounces between visible units and ignores the return. Both **Blade Tempest** cuts count while they can still reach a minion. For Kaizer’s own next swing, the helmet follows marching soldiers and checks whether a blade or an earlier shot will remove a nearby minion in time for the isolation bonus. **Lead moving targets** also accounts for a visible hero’s recent steps. For blade bounces and both cuts, the helmet now follows visible soldiers as they march into or out of reach. A sudden turn or interruption can change the result.
 
 When an allied Devara starts a punch, the helmet checks which soldiers will survive it. Her enhanced punch can catch a second soldier in the same swing. If she loses her target or gets interrupted, check the helmet again.
 
@@ -765,7 +765,7 @@ If you queue **Scorching Barrage** or **Chaos Cinders** during a silence, the pr
 
 If a queued ground marker or a predicted dash hit overlaps the lower half of **Cancel**, the label moves to the top of the button. Tap anywhere in the same circle to cancel.
 
-When Kaizer starts **Blade Tempest**, the rings for **Shock and Awe**, **Hurricane Hammer**, **Afterglow**, **Blowfish Grenade**, **Honeysweet Breeze**, **Arrows of Gold** and **Frigid Prison** check his dash position at impact. **Dash path** marks the predicted hit position. **Kaizer dashes clear** means he’ll be outside the circle by the time the attack lands. Drag to keep the circle where you place it.
+When an enemy uses **Blade Tempest**, **Thunderblaze**, Arthur’s **Charge** or Wukong’s staff lunge, the rings for **Shock and Awe**, **Hurricane Hammer**, **Afterglow**, **Blowfish Grenade**, **Honeysweet Breeze**, **Arrows of Gold** and **Frigid Prison** check where the enemy will be at impact. **Dash path** marks the predicted hit position. **Kaizer dashes clear** means he’ll be outside the circle by the time the attack lands. Drag to keep the circle where you place it.
 
 Against a visible Kaizer, Angela’s hit counts follow both steps of **Blade Tempest** even with **Lead moving targets** off. A direct **Chaos Cinders** stun can stop the dash. A splash leaves Kaizer free to complete it. Turn Lead on to let a tap aim ahead, or drag to keep your chosen direction.
 
@@ -1036,6 +1036,8 @@ For these throws and the opening of **Time Lapse**, the timer follows your curre
 The warning starts when your team sees the projectile. An enemy winding up a shot can still turn it with Flash. At point-blank range the first visible frame may already be the hit. In **Practice → Enemy cast**, try Skill 1 against Sun Bin, Daji or Consort Yu, or Skill 2 against Gao Changgong or Cai Yan. Turn on **Fix aim here** to practice moving toward the edge during the windup.
 
 Against Daji, the **Protective Shroud** countdown follows each heart in flight. Walking toward the heart brings the hit forward. Turning away buys time. If the first heart charms you, the next one can reach you sooner than it would on the run.
+
+When an ally dashes into **Burning Sun Arrow** or **Shark Cannon**, the blast can still catch you. Hold **Flash** and move the landing ring until the warning clears. If the ally stops short, check the shot’s path again.
 
 The warnings for **Time Bomb**, **Time Lapse**, **Soul Impact**, **Oak Bolt**, **Sling**, **Earworm** and **Vortex Brand** follow heroes already dashing with **Thunderblaze**, **Charge** or a staff lunge. An ally crossing the shot can catch a bomb or trigger an early blast. Check the warning again after a dash stops.
 

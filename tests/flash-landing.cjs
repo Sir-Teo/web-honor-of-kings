@@ -4,7 +4,7 @@ const skillGesture=require('./skill-gesture.cjs')
 const webgl=process.env.WEBGL==='1'
 
 async function check(browser,width,height,mode=''){
-  const tempest=mode==='tempest',echo=mode==='echo'
+  const charge=mode==='charge',intercept=mode==='tempest'||charge,echo=mode==='echo'
   const touch=width<1000
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
@@ -26,9 +26,9 @@ async function check(browser,width,height,mode=''){
     })
   }
   await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
-  // Both dashes use a draft with Kaizer on the player's side.
+  // Keep a dashing ally and an enemy Hou Yi or Devara in the draft.
   // Freeze the same in-flight shot while comparing different landings.
-  await p.evaluate(seed=>{window.rand=Math.random;Math.random=()=>seed},mode?.32:.24)
+  await p.evaluate(seed=>{window.rand=Math.random;Math.random=()=>seed},charge?.30:mode?.32:.24)
   await press('#play')
   if(mode)await press('.roster button:has-text("Consort Yu")')
   if(echo){
@@ -111,7 +111,7 @@ async function check(browser,width,height,mode=''){
         Math.abs(n.x-x)>half+5+n.width/2||Math.abs(n.y-y)>9+n.height/2)
     },{x,y,half}),'Cast timer, player dial, incoming hits and Echo landing label stay separate')
     if(!echo&&state==='danger'){
-      if(tempest)assert.equal(text,'In arrow path · 0.4s')
+      if(intercept)assert.equal(text,'In arrow path · 0.4s')
       else assert.ok(y<height*.36,'Keep the upward landing warning above the hero')
     }
     assert.ok((await button.getAttribute('aria-description')).includes(text))
@@ -163,15 +163,18 @@ async function check(browser,width,height,mode=''){
     await p.close()
     return
   }
-  if(tempest){
-    // Neither teammate starts in the arrow path. Blade Tempest puts
-    // Kaizer in its path and the splash reaches Consort Yu.
-    assert.ok(await p.evaluate(()=>{
-      window.blade=game.heroes.find(h=>!h.team&&h.hero.id===193)
+  if(intercept){
+    // Neither teammate starts in the arrow path. The dash carries
+    // the ally into the arrow, putting Consort Yu in splash range.
+    assert.ok(await p.evaluate(charge=>{
+      window.blade=game.heroes.find(h=>!h.team&&h.hero.id===(charge?166:193))
       Object.assign(me,{x:47,y:48})
-      Object.assign(blade,{x:45.6,y:50,ranks:[1,1,1]})
-      return game.cast(blade,1,{x:1,y:0})
-    }))
+      Object.assign(blade,{x:charge?46.1:45.6,y:50,ranks:[1,1,1]})
+      if(!charge)return game.cast(blade,1,{x:1,y:0})
+      blade.charge=game.time+4
+      game.attack(blade,game.add(1,'minion',{x:50.1,y:50},5000,1,1))
+      return !!blade.chargeDash
+    },charge))
     await p.waitForFunction(()=>window.splash==='Arrow splash · 0.5s')
     await down()
     await move(42)
@@ -185,7 +188,7 @@ async function check(browser,width,height,mode=''){
     await p.evaluate(()=>step(1))
     assert.ok(await p.evaluate(()=>me.hp===hp&&blade.hp<blade.max&&blade.stun>game.time&&!game.sunArrows.length))
     assert.deepEqual(errors,[])
-    console.log(width,height,'Blade Tempest intercept, splash warning and Flash escape passed')
+    console.log(width,height,charge?'Arthur charge':'Blade Tempest','intercept, splash warning and Flash escape passed')
     await p.close()
     return
   }
@@ -236,6 +239,7 @@ async function check(browser,width,height,mode=''){
   try{
     await check(browser,740,320,'echo')
     await check(browser,740,320,'tempest')
+    await check(browser,740,320,'charge')
     for(const size of webgl?[[740,320]]:[[740,320],[320,568],[1280,720]])await check(browser,...size)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

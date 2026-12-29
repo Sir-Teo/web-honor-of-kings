@@ -549,6 +549,13 @@ async function check(browser,width,height,canvas){
           return golemBox&&golemBox.top>=2&&barBoxes.every(b=>!b.u.hero||camp.bottom<=b.top||
             camp.left>=b.right||camp.right<=b.left)
         }),'the golem HP and countdown clear all three heroes')
+        if(crossing)assert.ok(await page.evaluate(()=>{
+          const foe=barBoxes.find(b=>b.u===g.heroes[5])
+          const mid=(foe.top+foe.bottom)/2
+          return barBoxes.every(b=>b===foe||foe.bottom<=b.top||foe.top>=b.bottom||
+            foe.left>=b.right||foe.right<=b.left)&&
+            [foe.left+8,foe.right-5].every(x=>pickBar(x,mid,true)?.u===foe.u)
+        }),'Devara’s level and HP are both tappable beside Wukong while aiming Smite')
       }
       await page.evaluate(()=>step(1))
       await cue('Smite now',seal?null:false)

@@ -1781,7 +1781,7 @@ export class Match{
     }
     if(!target&&this.settings.leadAim&&groundCast(id,i)){
       const delay=previewWait(this,i)+groundDelay(u.hero,spec)
-      return this.preferredEnemy(radius,{heroesOnly:true,origin,project:e=>e.tempestDash&&groundPoint(this,e,delay)})
+      return this.preferredEnemy(radius,{heroesOnly:true,origin,project:e=>strikeDash(e)&&groundPoint(this,e,delay)})
     }
     // A clock reaching its endpoint still covers the outer rim. Keep
     // the usual search priority for targets inside the projectile box.
@@ -1923,7 +1923,7 @@ export class Match{
       // no-target Tremor inherits the heading only, at full reach.
       else if(id===105&&i===2)aim={x:u.face.x,y:u.face.y}
     }
-    const placement=releasePoint&&target&&(groundCast(id,i)?target.tempestDash:strikeDash(target))&&releasePoint(target)
+    const placement=releasePoint&&target&&strikeDash(target)&&releasePoint(target)
     const directStrike=swing&&target&&!aim&&strikeFacing(u,dir(origin,swing.point(target)))
     if(soul?.predict&&target){
       const p=soul.predict(target)??target

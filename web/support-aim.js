@@ -3,6 +3,7 @@ import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {lineRelease} from './line-release.js'
 import {maxStrideSpeed} from './stride.js'
 import {enemyDistance} from './targeting.js'
+import {strikeDash} from './strike-motion.js'
 import {ordnancePath} from './ordnance-path.js'
 
 // The ordnance pass precedes queued casts and walking. A new ship
@@ -38,7 +39,7 @@ export function supportAim(g,hidden){
   for(const e of g.units){
     if(e.team===u.team||hidden.has(e)||e.retired||e.kind==='tower'||e.kind==='base')continue
     // Committed flights can cross the circle faster than the walking limit.
-    const flying=e.nimbus||e.halberd||e.tempestDash
+    const flying=e.nimbus||e.halberd||strikeDash(e)
     if(!flying&&enemyDistance(u,e,center,reach,at)<0)continue
     const p=point(e)
     if(!p)continue
@@ -47,7 +48,7 @@ export function supportAim(g,hidden){
       pool.push(e)
       if(e.hero)names.push(e.hero.name)
     }
-    if((lead||e.tempestDash)&&e.hero&&p!==e&&(inside||enemyDistance(u,e,center,radius,t)>=0))trails.push({target:e,p,inside})
+    if((lead||strikeDash(e))&&e.hero&&p!==e&&(inside||enemyDistance(u,e,center,radius,t)>=0))trails.push({target:e,p,inside})
   }
   const index=airSupport.scans-scansLeft(plan)+1
   const hint='Scan '+index+'/'+airSupport.scans+' · '+pool.length+' in range'

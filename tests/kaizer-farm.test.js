@@ -339,3 +339,81 @@ test('Tempest isolation samples both dashes after the hero phase on each cut',()
   assert.ok(Math.abs((1700-m.hp)-first*2.5)<1e-7)
   assert.equal(m.hp,predicted)
 })
+
+function crossingBlade(slot,offset,dir){
+  const s=scene(5,169,4),{g,a,m,step}=s
+  m.y+=offset
+  assert.ok(g.cast(a,slot,east))
+  step(3)
+  m.speed=3.5
+  Object.assign(g.add(0,'minion',{x:m.x,y:m.y+dir*4},5000,1,1),{speed:0,lane:m.lane})
+  g.bot=(e,dt)=>{if(e===m)Match.prototype.bot.call(g,e,dt)}
+  return s
+}
+
+for(const [slot,name,cases] of [
+  [0,'Vortex Brand',[[1.9,-1,5],[2,-1,6],[1.3,1,0]]],
+  [1,'Blade Tempest',[[2.3,-1,4],[2.8,-1,8],[1.7,1,0]]]
+])test(name+' switches Last Hit when soldiers march into or out of its path',()=>{
+  for(const [offset,dir,n] of cases){
+    const {g,u,a,m,other,step,forecast}=crossingBlade(slot,offset,dir)
+    const before=()=>[m.hp,m.x,m.y,m.route,m.brandSlow,g.seed,a.x,a.blade?.x,a.blade?.seen.size,g.queue.length]
+    const snapshot=before(),cache=new Map()
+    assert.equal(forecast().hp<=0,!!n)
+    assert.equal(lastHitHint(g,m,cache),!n)
+    assert.equal(lastHitGuide(g)?.unit,n?other:m)
+    assert.equal(g.auxiliaryTarget('minion'),n?other:m)
+    assert.equal(lanePlan(g,u,m).target,n?other:m)
+    assert.deepEqual(before(),snapshot)
+    step(n?n-1:11)
+    assert.equal(m.hp,36)
+    if(n){step();assert.equal(m.hp,0)}
+  }
+})
+
+test('a pending lane walk can move Brand past a soldier before its first contact',()=>{
+  const {g,u,m,d,step}=crossingBlade(0,1.02,1)
+  const health=()=>laneForecast(g,u,m,d).hp
+  assert.ok(health()<=0)
+  const count=g.laneCount
+  g.laneCount=g.units.length
+  assert.equal(health(),36)
+  g.laneCount=count
+  step(5)
+  assert.equal(m.hp,0)
+})
+
+test('moving neighbors delay Brand’s bounce and can leave the second Tempest hit isolated',()=>{
+  for(const slot of [0,1]){
+    const {g,a,u,m,d,other,step,minion}=scene(6,169,slot?3:6)
+    other.x=30
+    m.hp=3000
+    const neighbor=minion(slot?56:54,slot?51:51.9,3000)
+    assert.ok(g.cast(a,slot,east))
+    step(3)
+    neighbor.speed=3.5
+    Object.assign(g.add(0,'minion',{x:neighbor.x,y:neighbor.y+(slot?4:-4)},5000,1,1),{speed:0,lane:m.lane})
+    g.bot=(e,dt)=>{if(e===neighbor)Match.prototype.bot.call(g,e,dt)}
+    const cache=new Map()
+    const later=laneForecast(g,u,m,d,5,cache).hp
+    const now=laneForecast(g,u,m,d,0,cache).hp
+    assert.equal(now,slot?later:3000)
+    assert.equal(neighbor.hp,3000)
+    assert.ok(!neighbor.brandSlow)
+    if(slot){
+      step(3)
+      assert.equal(neighbor.hp,m.hp)
+      const first=3000-m.hp
+      assert.ok(first>0&&Math.abs(m.hp-later-1.5*first)<1e-7)
+      step(9)
+    }else{
+      step(5)
+      assert.ok(neighbor.brandSlow>g.time)
+      assert.equal(a.blade.target,m)
+      step(8)
+      assert.equal(m.hp,3000)
+      step()
+    }
+    assert.ok(Math.abs(m.hp-later)<1e-7)
+  }
+})

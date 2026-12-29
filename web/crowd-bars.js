@@ -40,16 +40,21 @@ function above(x,y,left,right,up,down,blocks,w,limit,own,ignoreNames=false,pad=1
 // A close fight can leave room for the bar, but no row for its HP
 // number. Reserve a side caption even before the first tap. Measure
 // the atlas selection frame from the same rounded origin as drawHealth.
-function inlineLift(bar,blocks,w){
+function inlineLift(bar,blocks,w,edge){
   const width=66
-  for(const k of [.32,.30,.25]){
-    const start=Math.round(bar.x-93*k)
+  // Beside the player, a caption to the right would force this strip
+  // onto the row reserved for the ally. Step down a size instead.
+  const sides=edge==null?[true,false]:[true]
+  for(const k of edge==null?[.32,.30,.25]:[.32,.30,.28,.25]){
     const left=Math.ceil(56*k),right=Math.ceil(203*k)
-    for(const before of [true,false]){
+    const start=edge==null?Math.round(bar.x-93*k):Math.floor(edge)-right-2
+    const center=edge==null?bar.x:start+93*k
+    if(center>bar.x||bar.x-center>44)continue
+    for(const before of sides){
       const caption={left:before?-left-width-2:right+2,width}
       const row=above(start,Math.round(bar.y),before?left+width+2:left,before?right:right+width+2,
-        22*k,48*k,blocks,w,48,bar.bounds,true,0)
-      if(row)return {bar,row,center:bar.x,k,caption}
+        22*k,48*k,blocks,w,edge==null?48:10,bar.bounds,true,0)
+      if(row)return {bar,row,center,k,caption}
     }
   }
 }
@@ -613,6 +618,36 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
       fitResist(b,focus,focusBox,obstacles(),occupied,w,h)
   }
 
+  // A camp and an ally can fill both rows above a dashing enemy.
+  // Fit all three together so the lock value can't displace the ally
+  // or move the enemy's dial when the player taps it again.
+  if(focus&&focus.y>0&&focus.y<h)for(const b of heroes){
+    if(b.compact||!b.plainEnemy||!b.u.hp||b.y<=focus.y||b.y>=h)continue
+    const front=heroes.find(a=>a.primary&&a.x>b.x&&a.u.team!==b.u.team&&framesOverlap(a,b,3))
+    if(!front||b.x<front.bounds.left)continue
+    const ally=heroes.find(a=>a.plainAlly&&!a.compact&&crosses(a.bounds,focusBox)&&framesOverlap(a,b))
+    if(!ally)continue
+    const fixed=obstacles().filter(o=>o!==ally.bounds&&o!==focusBox&&o!==b.bounds)
+    const lift=inlineLift(b,fixed,w,front.bounds.left)
+    if(!lift||lift.row.bottom>h-2)continue
+    const {row,center,k,caption}=lift
+    const stack=campStack(ally,scale,fixed.concat(row),focus,focusBox,focusY,w,h)
+    if(!stack)continue
+    focus.y=stack.camp.y
+    Object.assign(focusBox,stack.camp)
+    ally.compact={y:stack.ally.y,k:scale}
+    ally.hideName=true
+    Object.assign(ally.bounds,stack.ally)
+    delete ally.bounds.barTop
+    b.x=b.bounds.x=center
+    b.compact={y:row.y,k,caption}
+    b.hideName=true
+    b.readout=null
+    Object.assign(b.bounds,row)
+    delete b.bounds.barTop
+    break
+  }
+
   // Keep a marked camp's sword, number and incoming damage strip
   // together. Its clickable area follows the paint.
   if(focus&&focus.y>0&&focus.y<h&&heroes.some(b=>crosses(focusBox,b.bounds))){
@@ -817,9 +852,10 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     const portrait=hud.find(p=>p.enemyPortrait&&p.top<y+43*scale&&p.bottom>y)
     if(!portrait)continue
     // A portrait can also block the right-side dial while only the
-    // left dial overlaps the player. Ignore grazes under a quarter dial.
+    // left dial overlaps the player. A lunge can leave the dial a few
+    // pixels below the player with both tap targets still overlapping.
     const front=heroes.find(a=>a.primary&&a.u.team!==b.u.team&&a.x<b.x&&
-      a.bounds.right<portrait.left&&(b.underPortrait||framesOverlap(a,b,14*scale)||
+      a.bounds.right<portrait.left&&(b.underPortrait||a.x+97*a.heroScale>b.x-135*scale&&framesOverlap(a,b,2)||
         a.bounds.right>b.x-93*scale&&a.bounds.bottom>y-26&&a.bounds.top<y+16*scale))
     if(!front)continue
     for(const k of [.30,.28,.25]){

@@ -1,4 +1,4 @@
-import {projectilePoint} from './kaizer-motion.js'
+import {strikeDash,strikeDashPoint} from './strike-motion.js'
 import {open,travel} from './nav.js'
 import {previewWait,castOrigin} from './skill-buffer.js'
 import {areaLanding,arrowsOfGold,breeze,shape,targetedLeap} from './aim.js'
@@ -53,8 +53,8 @@ export function breezePoint(g,v,zone){
     const dodge=at==null&&takeoffTick(v,g.time)!==Infinity&&distance(v,zone)<=zone.radius
     return {at,point:at==null?v:halberdLandingPoint(v,at)??v,dodge}
   }
-  if(v.tempestDash){
-    const position=at=>projectilePoint(g,v,at)
+  if(strikeDash(v)){
+    const position=at=>strikeDashPoint(g,v,at)
     const at=windContact(g.time,zone,v,position)
     return {at,point:position(at??impactTime(g.time,zone.at-g.time))}
   }
@@ -86,13 +86,13 @@ export function pulsePoint(g,v,field,start=0,speedAt){
   const first=Math.max(start,nextScan(v,field)),{times,stride,radius}=field
   if(first>=times.length)return {point:v}
   // Missing a scan in flight doesn't spend the target's repeat interval.
-  if(v.halberd||v.tempestDash){
+  if(v.halberd||strikeDash(v)){
     for(let i=first;i<times.length;i++){
-      const at=times[i],point=projectilePoint(g,v,at)
+      const at=times[i],point=strikeDashPoint(g,v,at)
       if(point&&enemyDistance(g.player,v,field,radius,at,point)>=0)
         return {point,index:i,at,left:Math.ceil((times.length-i)/stride)}
     }
-    return {point:v.tempestDash?projectilePoint(g,v,times[first]):halberdLandingPoint(v,times.at(-1))??v}
+    return {point:strikeDash(v)?strikeDashPoint(g,v,times[first]):halberdLandingPoint(v,times.at(-1))??v}
   }
   const track=g.settings?.leadAim&&projectileStride(g,g.player,v)
   const point=track?{x:v.x,y:v.y}:v
@@ -137,9 +137,9 @@ export function groundImpact(g,v,at){
 }
 
 export function groundPoint(g,v,delay){
-  // Tempest advances before every blast, including the first scan of a
+  // Committed dashes advance before every blast, including the first scan of a
   // new field. Instant effects still sample the current cast position.
-  if(v.tempestDash&&delay>0)return projectilePoint(g,v,impactTime(g.time,delay))
+  if(strikeDash(v)&&delay>0)return strikeDashPoint(g,v,impactTime(g.time,delay))
   if(v.halberd&&g.player.hero.id===106)return v
   if(v.nimbus&&delay&&g.player.hero.id===112)return ordnancePath(g,impactTime(g.time,delay))(v)??v
   if(!g.settings?.leadAim||!delay)return v
@@ -192,10 +192,10 @@ function balancedLead(u,spec,target,p,direct){
   const full=toward(p)
   // A dive directly onto the caster has no bearing. Keep the facing
   // for the animation and center the spell under the caster.
-  if(!full)return target.tempestDash||p===target.halberd?.to?{...direct,distance:0}:undefined
+  if(!full)return strikeDash(target)||p===target.halberd?.to?{...direct,distance:0}:undefined
   const error=distance(areaLanding(u,spec,full),p)
   if(error>spec.width)return
-  if(target.tempestDash||p===target.halberd?.to)return full
+  if(strikeDash(target)||p===target.halberd?.to)return full
   const radius=error<=spec.inner?spec.inner:spec.width
   const shift=Math.min(.5,(radius-margin)/distance(target,p))
   const mid=toward({x:p.x+(target.x-p.x)*shift,y:p.y+(target.y-p.y)*shift})
@@ -220,13 +220,13 @@ export function previewCenter(g,spec,aim){
   return areaLanding(origin||u,spec,aim)
 }
 
-// The release tick already includes that frame's Tempest step, even
+// The release tick already includes that frame's dash step, even
 // with walking lead disabled. Preserve manual world placements.
 export function blastRelease(g,slot){
   const wait=previewWait(g,slot)
   if(!wait)return
   const at=advanceTime(g.time,wait)
-  return v=>v.tempestDash?projectilePoint(g,v,at):v
+  return v=>strikeDash(v)?strikeDashPoint(g,v,at):v
 }
 
 export function tapArea(g,spec,target,direct,locked,origin=g.player){
@@ -235,12 +235,12 @@ export function tapArea(g,spec,target,direct,locked,origin=g.player){
   const delay=leadDelay(g,spec)
   const slot=placementSlot(hero,spec)
   const start=slot==null?g.time:advanceTime(g.time,previewWait(g,slot))
-  const release=!delay&&g.heroes.some(e=>e.tempestDash&&e.team!==team&&e.hp&&!g.concealed(e,team))&&blastRelease(g,areaSlot(hero,spec))
+  const release=!delay&&g.heroes.some(e=>strikeDash(e)&&e.team!==team&&e.hp&&!g.concealed(e,team))&&blastRelease(g,areaSlot(hero,spec))
   const predict=delay?v=>slot!=null&&v.halberd?leapPlacement(v,hero,slot,start)??v:groundPoint(g,v,delay):release||null
   const p=predict?predict(target):target
   const lead=delay&&p!==target?balancedLead(u,spec,target,p,direct):undefined
   if(!locked&&g.settings.groupAim)
-    return groupAim(g,u,spec,target,lead||direct,predict,{start,protectStop:!target.tempestDash&&(!!spec.fixed||blastSlot(g.player.hero.id)!=null&&p!==target)})||lead
+    return groupAim(g,u,spec,target,lead||direct,predict,{start,protectStop:!strikeDash(target)&&(!!spec.fixed||blastSlot(g.player.hero.id)!=null&&p!==target)})||lead
   return lead
 }
 
@@ -364,7 +364,7 @@ export function blastDash(guide,center,radius){
   if(!guide)return
   for(const trail of guide.trails){
     const {target,p,inside}=trail
-    if(!target.tempestDash||distance(p,target)<1e-8)continue
+    if(!strikeDash(target)||distance(p,target)<1e-8)continue
     const hit=Array.isArray(guide.contacts)?guide.contacts.find(h=>h.target===target):guide.contacts.get(target)
     if(inside&&hit){
       hit.position=p

@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import {fitCombatBars} from '../web/crowd-bars.js'
+import {placeBars} from '../web/health.js'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {shape} from '../web/aim.js'
@@ -21,17 +23,24 @@ const hero=id=>heroes.find(h=>h.id===id)
 const east={x:1,y:0},south={x:0,y:1}
 const {afterglow}=houYiActions,{grenade}=lubanActions,{wind}=qiaoActions,{prison}=zhaojunActions
 const ticks=ms=>Math.ceil(ms*tickRate/1000)
+const dashes=[537,166,167]
 const length=kaizerActions.tempest.steps.reduce((n,s)=>n+s.distance,0)/1000
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,a+' vs '+b)
-function scene(id,slot,leadAim,gap=6,offset=0,wait=0,direction=south){
-  const g=new Match(hero(id),{leadAim,groupAim:false},null,heroes,null,'Standard',null,hero(193))
+function scene(id,slot,leadAim,gap=6,offset=0,wait=0,direction=south,other=193){
+  const g=new Match(hero(id),{leadAim,groupAim:false},null,heroes,null,'Standard',null,hero(other))
   g.bot=g.defend=g.playerActions=()=>{}
   g.time=17/tickRate
   const [u,v]=g.heroes
   Object.assign(u,{x:46,y:50,revealed:10,silence:g.time+wait/tickRate})
   Object.assign(v,{x:46+gap,y:50+offset,hp:10000,max:10000,revealed:10})
   const step=n=>{while(n-->0)g.tick(1/tickRate)}
-  assert.ok(g.cast(v,1,direction))
+  if(other===193||other===537)assert.ok(g.cast(v,other===193?1:0,direction))
+  else{
+    const target=g.add(0,'minion',{x:v.x+direction.x*5.5,y:v.y+direction.y*5.5},5000,1,1)
+    v[other===166?'charge':'empowered']=g.time+4
+    g.attack(v,target)
+    assert.ok(v.staffDash||v.chargeDash)
+  }
   const drag={...east,distance:gap}
   const guide=(hidden=new Set())=>id===152?iceGuide(g,hidden):blastGuide(g,hidden,blastPreview(g))
   function hold(aim,portrait){
@@ -160,8 +169,8 @@ test('Air Support samples the dash before the first search and before its marked
 })
 
 test('a dash entering beyond the normal cast search can be acquired only with Lead and vision',()=>{
-  for(const lead of [true,false])for(const hidden of [true,false]){
-    const {g,u,v}=scene(169,1,lead,13,0,0,{x:-1,y:0})
+  for(const other of [193,...dashes])for(const lead of [true,false])for(const hidden of [true,false]){
+    const {g,u,v}=scene(169,1,lead,13,0,0,{x:-1,y:0},other)
     if(hidden){v.hiddenUntil=5;v.revealed=0}
     const tap=g.resolveCast(u,1)
     assert.equal(tap.target===v,lead&&!hidden)
@@ -180,5 +189,115 @@ test('instant Blessing and the first Ice and Winter contacts use their own clock
     release(drag)
     step(wait+ticks(delay))
     assert.equal(v.hp,v.max)
+  }
+})
+
+const {ice,winter}=zhaojunActions
+const {slam,spin}=wuyanActions
+for(const [id,slot,delay,gap=6,wait=0] of [
+  [169,1,afterglow.release+afterglow.warning],[112,0,grenade.release+grenade.flight],
+  [106,1,wind.release+wind.delay],[110,0,garudaActions.gold.contact],[110,1,0,3,6],
+  [152,0,ice.release],[152,1,prison.release+prison.delay],[152,2,winter.release+winter.delay],
+  [117,1,slam.release+slam.impact,2.5],[117,2,spin.interval,2.5]
+])test(hero(id).name+' skill '+(slot+1)+' samples Thunderblaze, charge and staff on the contact tick',()=>{
+  for(const other of dashes)for(const enters of [true,false]){
+    const offset=enters?-4:id===117?0:2
+    const {g,v,drag,hold,release,guide,step,entry}=scene(id,slot,false,gap,offset,wait,south,other)
+    const hp=v.hp,shield=v.shield,y=v.y
+    const held=hold(drag),hit=entry(held)
+    assert.equal(!!hit,enters||id===117&&slot===1)
+    assert.match(held.description,hit?/Dash path/:/dashes clear/)
+    const hidden=guide(new Set([v]))
+    assert.equal(hidden.description.includes(v.hero.name),false)
+    assert.equal(hidden.trails.length,0)
+    assert.equal(v.y,y)
+    assert.equal(v.shield,shield)
+    release(drag)
+    assert.equal(!!entry(guide()),!!hit)
+    step(wait+ticks(delay)-1)
+    assert.equal(v.hp,hp)
+    assert.equal(v.shield,shield)
+    step(1)
+    assert.equal(v.hp<hp||v.shield<shield,!!hit)
+    if(hit){
+      near(v.y,hit.position.y)
+      near(v.hp,hit.remaining??hp-hit.hpLoss)
+    }
+  }
+})
+
+test('queued Afterglow separates release and impact, updating when a dash stops',()=>{
+  for(const other of dashes)for(const lead of [true,false])for(const stop of [true,false]){
+    const {g,v,step,hold,release,guide,entry}=scene(169,1,lead,6,0,3,south,other)
+    const held=hold(null)
+    assert.ok(held.plan.center.y>50)
+    release(null)
+    const q=g.input.bufferedSkill
+    near(guide().plan.center.y,held.plan.center.y)
+    if(stop){
+      if(v.lightningDash)v.stun=g.time+.1
+      else (v.staffDash?.target??v.chargeDash.shot.v).life++
+    }
+    const queued=guide(),hit=entry(queued),center=queued.plan.center
+    assert.equal(q,g.input.bufferedSkill)
+    if(stop){
+      assert.equal(queued.trails.length,0)
+      near(center.y,50)
+    }
+    step(3)
+    near(guide().plan.center.y,center.y)
+    if(!lead)near(center.y,v.y)
+    step(ticks(afterglow.release+afterglow.warning))
+    if(lead)near(center.y,v.y)
+    near(v.hp,hit?.remaining??v.max)
+  }
+})
+
+test('Air Support counts only visible candidates after the dash step without spending a scan',()=>{
+  for(const other of dashes)for(const enters of [true,false]){
+    const {g,v,hold,step,release}=scene(112,2,false,3,enters?-6:4,6,south,other)
+    hold(east)
+    const seed=g.seed,scan=supportAim(g,new Set())
+    assert.equal(scan.pool.includes(v),enters)
+    assert.equal(scan.trails.length,1)
+    assert.equal(supportAim(g,new Set([v])).trails.length,0)
+    assert.equal(g.seed,seed)
+    release(east)
+    step(7)
+    assert.equal(g.bombs.length,Number(enters))
+    near(scan.trails[0].p.y,v.y)
+  }
+})
+
+test('a queued Afterglow tap forgets a crossing hidden before release',()=>{
+  for(const other of dashes){
+    const {g,u,v,step,hold,release,guide}=scene(169,1,true,6,0,5,south,other)
+    assert.match(hold(null).description,/Dash path/)
+    release(null)
+    step(1)
+    v.revealed=0
+    v.hiddenUntil=g.time+2
+    assert.ok(g.concealed(v,u.team))
+    const visible=guide(new Set([v]))
+    assert.equal(visible.description.includes(v.hero.name),false)
+    assert.equal(visible.trails.length,0)
+    assert.notEqual(g.resolveCast(u,1).target,v)
+  }
+})
+
+test('a queued staff lunge keeps the level dial between the silenced player and the enemy portrait',()=>{
+  for(const lock of [false,true]){
+    const player={team:0,hp:3000,max:3000,silence:62}
+    const self={u:player,x:160,y:206,width:69.565,screenBottom:568}
+    const enemy={u:{team:1,hp:5000,max:5000},x:244,y:225,width:self.width,screenBottom:568}
+    if(lock)Object.assign(enemy,{selection:'Battle_bgHp_Select2',barLock:true})
+    const portrait={left:281.26,right:313.61,top:209.36,bottom:241.7,enemyPortrait:true}
+    const cancel={left:198,right:255,top:239,bottom:297}
+    const hud=[portrait,cancel],placed=[]
+    const order=placeBars([self,enemy],player,60,placed,'off',null,320,player,hud)
+    fitCombatBars(order,[],placed,hud,null,320,568)
+    assert.ok(enemy.bounds.left>=self.bounds.right)
+    assert.ok(enemy.bounds.right<=portrait.left)
+    assert.ok(enemy.bounds.bottom<=cancel.top)
   }
 })
