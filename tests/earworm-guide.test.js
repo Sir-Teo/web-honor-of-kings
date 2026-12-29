@@ -237,3 +237,65 @@ test('Shroud expiring between the visual touch and the damage tick does not stop
   assert.equal(trace()[0].blocked,false)
   assert.equal(fire(east)[0].target,front)
 })
+
+test('the stationary Earworm guide samples leap eligibility on each selection and arrival tick',()=>{
+  for(const tick of [0,8,20,35,38,39]){
+    const {g,p,a,b,front,back,trace,fire}=setup()
+    b.hp=back.hp=0
+    Object.assign(a,g.makeHero(heroes.find(h=>h.id===123),1,1),
+      {x:p.x+6,y:51,hp:6000,max:6000,ranks:[1,1,1],revealed:60,nextShop:100})
+    assert.ok(g.cast(a,2,{x:-1,y:0,distance:1}))
+    for(let i=0;i<tick;i++)g.tick(1/30)
+    const path=trace()
+    assert.deepEqual(path.map(h=>h.target),tick<35?[front]:tick<39?[front,a,front,a]:[])
+    const hidden=earwormChain(g,p,east,e=>e===a)
+    assert.deepEqual(hidden.map(h=>h.target),[front])
+    const actual=fire(east)
+    assert.equal(actual.length,path.length)
+    for(const [i,h] of path.entries()){
+      assert.equal(actual[i].target,h.target)
+      assert.ok(Math.abs(actual[i].at-h.at)<1e-6)
+    }
+  }
+})
+
+test('Earworm with Lead off still respects a visible Blade Tempest crossing the throw',()=>{
+  for(const y of [50,54])for(const tick of [0,6,12]){
+    const {g,p,a,b,front,back,trace,fire}=setup()
+    g.settings.leadAim=false
+    p.x=44
+    b.hp=front.hp=back.hp=0
+    Object.assign(a,g.makeHero(heroes.find(h=>h.id===193),1,1),
+      {x:51,y,hp:6000,max:6000,ranks:[1,1,1],revealed:60,nextShop:100})
+    assert.ok(g.cast(a,1,{x:0,y:y===50?1:-1}))
+    for(let i=0;i<tick;i++)g.tick(1/30)
+    const path=trace(),actual=fire(east)
+    assert.equal(actual.length,y===54?1:0)
+    assert.equal(path.length,actual.length)
+    if(actual.length){
+      assert.equal(path[0].target,a)
+      assert.ok(Math.abs(path[0].at-actual[0].at)<1e-6)
+    }
+  }
+})
+
+test('a lethal Earworm can leave the first hero but only a survivor can receive a return',()=>{
+  for(const [hp,shield,visits] of [[80,0,2],[80,500,4],[800,0,4]]){
+    const {g,p,a,b,front,back,trace,fire}=setup()
+    g.settings.leadAim=false
+    p.x=44
+    b.hp=back.hp=0
+    front.x=51
+    Object.assign(a,g.makeHero(heroes.find(h=>h.id===166),1,1),
+      {x:48,y:50,hp,max:6000,shield,shieldUntil:55,revealed:60,nextShop:100})
+    const path=trace()
+    assert.deepEqual([a.hp,a.shield],[hp,shield])
+    const actual=fire(east)
+    assert.equal(actual.length,visits)
+    assert.equal(path.length,visits)
+    for(const [i,h] of path.entries()){
+      assert.equal(h.target,actual[i].target)
+      assert.ok(Math.abs(h.at-actual[i].at)<1e-6)
+    }
+  }
+})

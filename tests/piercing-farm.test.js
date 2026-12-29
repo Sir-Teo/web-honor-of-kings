@@ -2635,3 +2635,68 @@ test('a queued item hit removes a Time Bomb carrier before the next projectile p
   assert.equal(m.hp,0)
   assert.equal(other.hp,0)
 })
+
+test('Earworm lane contacts follow takeoff, an interrupted lock and the first landing tick',()=>{
+  for(const delay of [0,6,7,15,29,30,31,36,38])for(const relay of [false,true]){
+    const {g,u,a,m,other,step}=scene(184)
+    m.hp=3000
+    other.hp=0
+    const e=Object.assign(g.makeHero(hero(123),1,1),{
+      x:relay?56:54,y:relay?52:50,hp:6000,max:6000,revealed:10,ranks:[1,1,1],nextShop:100
+    })
+    g.units.push(e)
+    g.heroes.push(e)
+    a.ranks=[1,1,1]
+    assert.ok(g.cast(e,2,{x:1,y:0,distance:1}))
+    step(delay)
+    assert.ok(g.cast(a,1,forwardCast))
+    step(6)
+    const shot=g.notes[0]
+    const state=()=>[e.x,e.y,e.hp,e.untargetableUntil,e.invulnerable,shot.contacts,shot.visits.size,shot.target,m.hp]
+    const before=state()
+    const ticks=()=>laneSpellContacts(g,u.team,40).get(m)?.map(hit=>hit.tick)??[]
+    const expected=ticks()
+    assert.deepEqual(state(),before)
+    const actual=[]
+    for(let tick=1;tick<=40;tick++){
+      const hp=m.hp
+      step()
+      if(m.hp<hp)actual.push(tick)
+      if(relay&&delay===0&&tick===9){
+        assert.equal(shot.target,e)
+        assert.deepEqual(ticks(),[])
+        assert.equal(shot.target,e)
+      }
+    }
+    assert.deepEqual(expected,actual,JSON.stringify({delay,relay,expected,actual}))
+  }
+})
+
+test('Earworm lane relays move with Blade Tempest until a successful stun stops the dash',()=>{
+  for(const immune of [false,true])for(const y of [50,53]){
+    const {g,u,a,m,other,step}=scene(184)
+    m.hp=3000
+    other.hp=0
+    const e=Object.assign(g.makeHero(hero(193),1,1),{
+      x:54,y,hp:6000,max:6000,revealed:10,ranks:[1,1,1],nextShop:100,indomitable:immune?10:0
+    })
+    g.units.push(e)
+    g.heroes.push(e)
+    a.ranks=[1,1,1]
+    assert.ok(g.cast(e,1,{x:0,y:-1}))
+    assert.ok(g.cast(a,1,forwardCast))
+    step(6)
+    const dash=e.tempestDash,start=e.y
+    const expected=laneSpellContacts(g,u.team,55).get(m).filter(h=>h.kind==='note').map(h=>h.tick)
+    assert.equal(e.tempestDash,dash)
+    assert.equal(e.y,start)
+    const actual=[],effect=g.effect.bind(g)
+    g.effect=(kind,target,...args)=>{
+      if(kind==='earworm'&&target===m)actual.push(Math.round(g.time*30)-6)
+      return effect(kind,target,...args)
+    }
+    step(55)
+    assert.deepEqual(expected,actual,JSON.stringify({immune,y,expected,actual}))
+    if(y===53)assert.equal(!!dash.cancelled,!immune)
+  }
+})

@@ -12,8 +12,8 @@ import {dist} from '../web/kits.js'
 
 const hero=id=>heroes.find(h=>h.id===id)
 const east={x:1,y:0},north={x:0,y:-1}
-function scene(formation){
-  const g=new Match(hero(184),{leadAim:true,groupAim:true,portraits:true},null,heroes,null,'Standard',null,hero(166))
+function scene(formation,opponent=166){
+  const g=new Match(hero(184),{leadAim:true,groupAim:true,portraits:true},null,heroes,null,'Standard',null,hero(opponent))
   const [u,a]=g.heroes
   const step=(n=1)=>{while(n-->0)g.tick(1/30)}
   if(formation){
@@ -296,5 +296,181 @@ test('Earworm leads a moving hero through the wait for a tap or a released headi
     assert.equal(actual[0].e,a)
     assert.ok(dist(actual[0],released.p)<1e-6)
     assert.ok(Math.abs(start+.4+released.at-actual[0].fx.start)<1e-6)
+  }
+})
+
+function leapScene(leadAim,tick){
+  const s=scene(null,123),{g,u,a,step}=s
+  g.settings.leadAim=leadAim
+  g.settings.autoAttack=false
+  g.wave=Infinity
+  u.nextShop=100
+  Object.assign(a,{x:50,y:51,ranks:[1,1,1],nextShop:100})
+  assert.ok(g.cast(a,2,{x:-1,y:0,distance:1}))
+  step(tick)
+  return s
+}
+
+test('Earworm can land before takeoff, miss on the lift tick or catch the landing with either Lead setting',()=>{
+  for(const lead of [false,true])for(const tick of [2,3,18,32,38]){
+    const s=leapScene(lead,tick),{g,u,a,view}=s
+    const snapshot=()=>[a.hp,a.x,a.y,a.invulnerable,a.untargetableUntil,a.stun,u.mana,g.seed,g.notes.length]
+    const before=snapshot(),plan=view(east)
+    assert.deepEqual(view(east),plan)
+    assert.deepEqual(snapshot(),before)
+    if(tick===3){
+      assert.equal(plan.dodge,a)
+      assert.match(plan.description,/Lu Bu dodges/)
+    }
+    if(tick>=32){
+      assert.deepEqual(plan.path[0].position,a.halberd.to)
+      assert.match(plan.description,/Landing/)
+    }
+    const path=verify(s,east)
+    assert.equal(path.length,tick===2||tick>=32?1:0)
+  }
+})
+
+test('takeoff ends an Earworm already locked by a soldier, without revealing a hidden destination',()=>{
+  for(const lead of [false,true]){
+    const {g,a,add,view,cast,step,actual}=leapScene(lead,0)
+    const m=add(47,50)
+    const plan=view(east)
+    assert.equal(plan.dodge,a)
+    assert.match(plan.description,/dodges bounce/)
+    assert.deepEqual(plan.path.map(h=>h.target),[m])
+    cast(east)
+    step(10)
+    const n=g.notes[0]
+    assert.equal(n.target,a)
+    const before=[n.x,n.y,n.contacts,n.remaining,n.trail.length,...n.visits]
+    assert.equal(view().dodge,a)
+    assert.equal(view().path.length,0)
+    const hidden=notePreview(g,null,e=>e===a)
+    assert.ok(!hidden?.description&&!hidden?.dodge&&!hidden?.path.length)
+    assert.deepEqual([n.x,n.y,n.contacts,n.remaining,n.trail.length,...n.visits],before)
+    step(8)
+    assert.equal(g.notes.length,0)
+    assert.deepEqual(actual.map(h=>h.e),[m])
+  }
+})
+
+test('a launch at the end of Earworm’s 200 ms draw interrupts a queued cast, but a released note keeps bouncing',()=>{
+  for(const lead of [false,true])for(const wait of [0,3,4]){
+    const {g,u,a,add,step,view,actual}=leapScene(lead,35)
+    const m=add(47,50),start=g.time
+    u.silence=start+wait/30
+    const plan=view(east)
+    if(wait===4){
+      assert.match(plan.description,/Lu Bu interrupts Earworm/)
+      assert.deepEqual(plan.path,[])
+    }else{
+      assert.deepEqual(plan.path.map(h=>h.target),[m,a,m,a])
+      const hits=plan.path.filter(h=>h.target===a)
+      for(const h of hits)assert.deepEqual(h.position,a.halberd.to)
+      const total=hits.reduce((sum,h)=>sum+h.hpLoss,0)
+      assert.ok(plan.description.includes('−'+Math.round(total)+' HP'))
+    }
+    g.input.preview=null
+    assert.ok(requestSkill(g,1,east))
+    step(120)
+    assert.equal(actual.length,plan.path.length)
+    for(const [i,h] of plan.path.entries()){
+      assert.equal(actual[i].e,h.target)
+      assert.ok(Math.abs(actual[i].fx.start-start-h.at)<1e-6)
+      if(h.target===a)assert.ok(Math.abs(actual[i].loss-h.hpLoss)<1e-6)
+    }
+  }
+})
+
+function tempestScene(y,tick){
+  const s=scene(null,193),{g,a,step}=s
+  g.wave=Infinity
+  g.settings.autoAttack=false
+  Object.assign(a,{x:51,y,ranks:[1,1,1],nextShop:100})
+  assert.ok(g.cast(a,1,{x:0,y:y===50?1:-1}))
+  step(tick)
+  return s
+}
+
+test('dragging Earworm across Blade Tempest checks the dash at contact and can stun before it ends',()=>{
+  for(const y of [50,54])for(const tick of [0,1,6,12]){
+    const s=tempestScene(y,tick),{g,u,a,view}=s
+    const dash=a.tempestDash,start=[a.x,a.y,a.hp,a.stun,g.seed]
+    assert.equal(g.resolveCast(u,1,east).v,east)
+    const path=view(east).path
+    assert.deepEqual([a.x,a.y,a.hp,a.stun,g.seed],start)
+    assert.equal(a.tempestDash,dash)
+    assert.equal(path.length,y===54?1:0)
+    if(y===54&&tick===0)assert.ok(Math.abs(path[0].p.y-50.5)<1e-6)
+    verify(s,east)
+  }
+})
+
+test('Earworm smart taps follow both steps of a visible Blade Tempest',()=>{
+  for(const y of [50,54])for(const tick of [0,1,3,6,9,12]){
+    const s=tempestScene(y,tick),{a,u,aim}=s
+    const v=aim()
+    const straight=(a.y-u.y)/Math.hypot(a.x-u.x,a.y-u.y)
+    assert.ok(Math.abs(v.y-straight)>1e-6,JSON.stringify({y,tick,straight,v}))
+    const path=verify(s)
+    assert.equal(path.length,1)
+    assert.equal(path[0].target,a)
+  }
+})
+
+test('an Earworm stun freezes the return point mid-dash unless Kaizer resists control',()=>{
+  for(const immune of [false,true]){
+    const s=tempestScene(54,0)
+    s.add(54,50)
+    if(immune)s.a.indomitable=10
+    const path=verify(s,east)
+    assert.equal(path.length,4)
+    assert.equal(path[0].p.y,50.5)
+    assert.equal(path[2].p.y,immune?50:50.5)
+  }
+})
+
+test('Flash during the draw can escape the launch without changing the released note',()=>{
+  for(const lead of [false,true]){
+    const {g,u,a,step,view,cast,actual}=leapScene(lead,39)
+    u.common='flash'
+    assert.match(view(east).description,/interrupts Earworm/)
+    cast(east)
+    step(2)
+    assert.match(view().description,/interrupts Earworm/)
+    const west={x:-1,y:0}
+    const escape=view(null,flashLanding(u,west))
+    assert.equal(escape.path[0]?.target,a)
+    assert.ok(g.useCommon(u,west))
+    assert.deepEqual(view().path,escape.path)
+    step(30)
+    assert.ok(!u.launchedUntil)
+    assert.equal(actual.length,1)
+    assert.ok(Math.abs(actual[0].loss-escape.path[0].hpLoss)<1e-6)
+  }
+})
+
+test('Destiny leaves one HP and prevents an immediate return, while a revive ends the target life',()=>{
+  for(const destiny of [false,true]){
+    const {g,a,view,add,step,cast,actual}=scene()
+    g.settings.autoAttack=false
+    a.x=48
+    a.hp=80
+    a.nextShop=100
+    if(destiny)a.weapons=new Set([1127])
+    else a.defenseItems=new Set([1337])
+    const m=add(50,50)
+    const plan=view(east)
+    assert.deepEqual(plan.path.map(h=>h.target),[a,m])
+    assert.equal(plan.path[0].protection,destiny?'Destiny':'Revive')
+    assert.equal(plan.path[0].hpLoss,destiny?79:80)
+    assert.equal(a.hp,80)
+    assert.ok(!a.curtainReady&&!a.sanctuary)
+    cast(east)
+    step(32)
+    assert.deepEqual(actual.map(h=>h.e),[a,m])
+    assert.equal(a.hp,destiny?1:0)
+    assert.equal(!!a.sanctuary,!destiny)
   }
 })

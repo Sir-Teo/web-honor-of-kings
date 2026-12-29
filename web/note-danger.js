@@ -1,4 +1,5 @@
-import {nextNote} from './cai-yan.js'
+import {halberdPoint,takeoffTick} from './lu-bu.js'
+import {nextNote,notePoint} from './cai-yan.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {targetable,enemyDistance} from './targeting.js'
 import {bounceLimit,bounceRadius,bounceSpeed,chainLifetime,noteBox,noteSpeed,repeatLimit} from './song-timing.js'
@@ -7,7 +8,7 @@ import {dist} from './kits.js'
 
 // Use any remaining fraction of the selection tick before chasing
 // the next pre-walk pose. The live chain and its visits stay untouched.
-function chase(g,from,walk,wait,speed,end){
+function chase(g,from,walk,wait,speed,end,precise=false){
   let {x,y}=from
   const first=Math.floor(wait*tickRate+1e-8)+1
   // Brand can travel past its selection range. Bound speculative
@@ -20,7 +21,8 @@ function chase(g,from,walk,wait,speed,end){
     const target=walk(at)
     if(!target)return
     const dx=target.x-x,dy=target.y-y,d=Math.hypot(dx,dy)
-    if(d<=budget+1e-8)return at
+    // A moving relay can leave part of its impact tick for the next leg.
+    if(d<=budget+1e-8)return precise?before-g.time+d/speed:at
     if(at>=end)return
     if(i-first>=5*tickRate)return impactTime(g.time,before-g.time+d/speed)
     x+=dx/d*budget;y+=dy/d*budget
@@ -45,8 +47,20 @@ export function lockedArrival(g,f,walk){
 export function lockedNote(g,u,p,point,deferExpiry=false){
   if(!targetable(p.target,impactTime(g.time,0),p.life)||p.target.returning||
     g.concealed(p.target,u.team))return
+  if(p.target!==u&&p.target.tempestDash)
+    return chase(g,p,at=>notePoint(g,p.target,at),0,bounceSpeed,p.chainEnd,true)
   const wait=dist(p,p.target===u?point:p.target)/bounceSpeed
+  if(impactTime(g.time,wait)>=takeoffTick(p.target,g.time))return
   if(deferExpiry||g.time+wait<=p.chainEnd+1e-8)return wait
+}
+
+// Brand and Earworm search around the victim's center on impact. Keep
+// the original units for visit history, visibility and spawn-order ties.
+export function bounceFrame(g,at,point=e=>halberdPoint(e,at)){
+  return {time:at,point,enemies:(source,r,center)=>g.units.filter(e=>{
+    const position=point(e)
+    return position&&enemyDistance(source,e,center,r,at,position)>=0
+  })}
 }
 
 // Predict just the next choice. Cache the closest visible competitor so
@@ -57,15 +71,15 @@ export function noteChoice(g,u,p,stop,wait){
   wait??=Math.max((stop.n-1)/tickRate,(stop.along-noteBox.front)/noteSpeed)
   const at=impactTime(g.time,stop?stop.n/tickRate:wait)
   if(from.shroud>at||from.invulnerable>at||u.untargetableUntil>at||u.invulnerable>at)return
-  const frame={time:at,enemies:(source,r,origin)=>g.units.filter(e=>enemyDistance(source,e,origin,r,at)>=0)}
-  const other=nextNote(frame,p,from,e=>e===u||g.concealed(e,u.team))
-  const gap=other?dist(from,other):Infinity
+  const frame=bounceFrame(g,at,e=>notePoint(g,e,at)),center=frame.point(from)
+  const other=nextNote(frame,p,from,e=>e===u||g.concealed(e,u.team),frame.point)
+  const gap=other?dist(center,frame.point(other)):Infinity
   const remaining=p.target?p.chainEnd-g.time-wait:chainLifetime
   // A runner can close the distance after selection. Only a fixed
   // destination is restricted by the remaining travel at this point.
   const range=Math.min(bounceRadius,gap),radius=Math.min(range,remaining*bounceSpeed)
   if(remaining<=1e-8)return
-  return {from,at,wait,radius,until:g.time+wait+remaining,range,n:Math.round((at-g.time)*tickRate),
+  return {from:center,at,wait,radius,until:g.time+wait+remaining,range,n:Math.round((at-g.time)*tickRate),
     tieLost:gap<=range+1e-8&&g.units.indexOf(other)<g.units.indexOf(u)}
 }
 

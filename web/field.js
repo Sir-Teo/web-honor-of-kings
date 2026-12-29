@@ -120,8 +120,7 @@ import {heartStep} from './heart-step.js'
 import {heartTargets,dajiPoint} from './daji.js'
 import {overheadTimer} from './sun-clock.js'
 import {hymnRadius,hymnInterval,tuneRadius,tuneInterval} from './song-timing.js'
-import {earwormChain} from './cai-yan.js'
-import {notePreview} from './note-aim.js'
+import {earwormChain,notePreview} from './note-aim.js'
 import {drawBounceGuide} from './note-guide.js'
 import {notePoint} from './note-trail.js'
 import {slingPoint} from './gao.js'
@@ -4489,7 +4488,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         aimMarkers(hud,labels,s*(tune?1.7:1.3),w,h,taken)
         hud.restore()
       }
-      if(player.hero.id===184&&!game.settings.leadAim&&spec===shape(player.hero,1)){
+      if(!notes&&player.hero.id===184&&!game.settings.leadAim&&spec===shape(player.hero,1)){
         const path=earwormChain(game,player,aim,e=>hidden.has(e))
         const first=path[0]?.target
         if(first)ring(...screen(first),s*(first.hero?1.65:1.18),'#ffda72',3)
@@ -4540,7 +4539,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const ice=iceAim&&[...iceAim.contacts,...iceAim.wave.values(),
       ...iceAim.dodges.map(target=>({target,label:'Takeoff dodge',color:'#b5d9ec'}))]
     if(pierce)for(const {target,p,inside} of pierce.trails)markStride(target,p,inside)
-    const dodges=brand?.dodge?[brand.dodge]:shotGuide?.dodge?[shotGuide.dodge]:judgment?.dodges??clock?.dodges??blastAim?.dodges??sweepAim?.dodges??tempest?.dodges
+    const dodges=notes?.dodge?[notes.dodge]:brand?.dodge?[brand.dodge]:shotGuide?.dodge?[shotGuide.dodge]:judgment?.dodges??clock?.dodges??blastAim?.dodges??sweepAim?.dodges??tempest?.dodges
     if(fanLabels?.length||pierce||ice?.length||clock?.center||blastAim?.contacts.size||dodges?.length||blastAim?.shieldLabel||sweepAim?.contacts.size||tempest||whirl||magma?.contacts.length||tremor?.contacts.length||advance?.target){
       const taken=chainTaken??occupied.concat(barControls),labels=fanLabels??[]
       const reserve=(x,y)=>taken.push({left:x-s*.6,right:x+s*.6,top:y-1.8*s,bottom:y+s*.3})
@@ -4697,11 +4696,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       tremorHint:tremor?.description,tremorFlash:flashPoint?tremor?.description:undefined,
       blastButton:fanHint?0:slingHint||blast?1:globalHint?(shotGuide.rocket?1:2):clock?(clock.ultimate?2:0):iceAim?.slot??mechAim?.plan.slot??spinAim?.plan.slot??blastAim?.plan.slot,blastHint:fanHint?.description??slingHint??blast?.description??globalHint??clock?.description??iceAim?.description??blastAim?.description,magmaHint:magma?.description,whirlHint:whirl?.description??(!flashPoint?rotations?.description:undefined),
       whirlFlash:flashPoint?rotations?.description:undefined,
-      brandHint:brand?.description??returning,strikeGuide:strikeTimer??strikeGuide,moonHint:moon?.description,starHint:starAim?.description,dashHint:moon||starAim?undefined:sweepAim?.description??tempest?.description??advance?.description,
+      noteHint:notes?.description,brandHint:brand?.description??returning,strikeGuide:strikeTimer??strikeGuide,moonHint:moon?.description,starHint:starAim?.description,dashHint:moon||starAim?undefined:sweepAim?.description??tempest?.description??advance?.description,
       leapHint:leapHit?.hint,
       vaultHint:vaultHit?.label?vaultHit.label+' · '+vaultHit.hint:vaultHit?.hint,
       searchHint:scan?.description??stormHint,nextSearch:!danger&&scan&&!scan.held?scan.hint:nextSearch?.hint,
-      heartHint,attackHint,echoHint:echo?.description,shotHint:shotResult?.forecast?shotCaption(shotResult.forecast):globalHint??clock?.hint??blast?.hint??leapHit?.hint??vaultHit?.hint??heartHint?.text??stormHint??(scan?.held?scan.hint:undefined)??brand?.hint??iceAim?.hint??fanHint?.text??blastAim?.hint??sweepAim?.hint??tempest?.hint??advance?.hint??whirl?.hint??magma?.hint??tremor?.hint??charge?.hint??echo?.hint}
+      heartHint,attackHint,echoHint:echo?.description,shotHint:shotResult?.forecast?shotCaption(shotResult.forecast):globalHint??clock?.hint??blast?.hint??leapHit?.hint??vaultHit?.hint??heartHint?.text??stormHint??(scan?.held?scan.hint:undefined)??notes?.hint??brand?.hint??iceAim?.hint??fanHint?.text??blastAim?.hint??sweepAim?.hint??tempest?.hint??advance?.hint??whirl?.hint??magma?.hint??tremor?.hint??charge?.hint??echo?.hint}
   }
   function dewIcon(y){
     const size=flowers?Math.max(23,s):Math.max(23,s*1.85)

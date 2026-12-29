@@ -154,9 +154,11 @@ Tune picks the lowest HP percentage every half second. The green bar accounts fo
 
 Hold **E** or drag **Earworm** to see the likely hit order. Gold marks the first visible target. Follow the dotted links to the other targets. **1·3** means the same unit takes hits one and three. **Block** marks a spell block expected to stop the note. To practice, open **Practice → Targets** and choose **Triangle**. Cast once and check the hits in the damage panel.
 
-**1·3 · KO** means a soldier or monster should survive the first hit and fall on the third. A repeat deals one quarter of the first hit’s damage. The note can leave a defeated target but can’t bounce back to it. **Immune** means a protected target can still pass the note on without taking damage.
+Watch for **Takeoff dodge** when Lu Bu will escape the throw or a locked bounce. **Lu Bu interrupts Earworm** means his launch reaches Cai Yan during the draw, including on the release tick. Once the note leaves her hands it keeps flying through a knockup. **Landing** marks the hit order and damage at his destination. The status line shows the first stun duration. These cues work with **Lead** on or off.
 
-By default, the guide uses current visible positions and assumes heroes survive. [Group aim on tap](controls.md#skill-aim) can help when an enemy screens your target.
+**1·3 · KO** means a hero, soldier or monster should survive the first hit and fall on the third. A repeat deals one quarter of the first hit’s damage. The note can leave a defeated target but can’t bounce back to it. **Immune** means a protected target can still pass the note on without taking damage.
+
+By default, the guide keeps ordinary walkers at their visible positions. It follows both steps of Kaizer’s Blade Tempest and checks whether the first stun stops his dash. The guide accounts for shields and removes defeated heroes from later bounces. **Destiny** can keep a hero alive at 1 HP. **Revive** ends that hero’s current life, so the note can’t return to them. [Group aim on tap](controls.md#skill-aim) can help when an enemy screens your target.
 
 Turn on [Lead moving targets](controls.md#skill-aim) to aim ahead of a runner. The guide follows the recent steps of visible enemies, including soldiers crossing the line. It estimates where each target will be hit, how long the stun will hold them and whether they can survive a return visit. A turn, a hidden unit or another attack can change the chain.
 

@@ -2536,3 +2536,70 @@ test('Smite keeps a carrier explosion on the same tick as a delayed allied Frost
   assert.equal(m.hp,0)
   assert.equal(v.hp,hint.remaining)
 })
+
+test('Earworm offers a repeat Smite window only if the leaping relay can receive the bounce',()=>{
+  for(const delay of [0,3,15,29,30,31]){
+    const {g,u,v,step,cue}=scene()
+    // Keep Smite available through the launch. The second note arrives
+    // before Lu Bu’s follow-up sweep can damage the monster.
+    u.indomitable=Infinity
+    const a=Object.assign(g.heroes[1],g.makeHero(heroes.find(h=>h.id===184),u.team,1))
+    const e=Object.assign(g.heroes[5],g.makeHero(heroes.find(h=>h.id===123),1,1))
+    Object.assign(a,{x:v.x-6,y:v.y,ranks:[1,1,1],nextShop:Infinity})
+    Object.assign(e,{x:v.x,y:v.y+2.5,ranks:[1,1,1],revealed:Infinity,nextShop:Infinity})
+    assert.ok(g.cast(e,2,{x:0,y:-1,distance:1}))
+    step(delay)
+    v.hp=1850
+    assert.ok(g.cast(a,1,{x:1,y:0,distance:6}))
+    step(6)
+    const n=g.notes[0]
+    const state=()=>[v.hp,n.contacts,n.visits.size,n.target,e.x,e.y,e.untargetableUntil,e.invulnerable]
+    const before=state(),hint=cue()
+    assert.deepEqual(state(),before)
+    assert.equal(hint.reason==='Earworm repeat → Smite',delay>=30,JSON.stringify({delay,hint:hint.text}))
+    if(delay>=30){
+      const visible=g.concealed.bind(g)
+      g.concealed=(unit,t)=>unit===e||visible(unit,t)
+      assert.equal(cue().at,undefined)
+      g.concealed=visible
+    }
+    step(9)
+    assert.equal(v.hp,1634)
+    if(delay===0){
+      assert.equal(n.target,e)
+      assert.equal(cue().at,undefined)
+      assert.equal(n.target,e)
+    }
+    if(delay>=30){
+      assert.equal(hint.at,cue().at)
+      step(Math.round((hint.at-g.time)*30)-1)
+      assert.equal(v.hp,1634)
+      step()
+      assert.equal(v.hp,hint.remaining)
+      assert.equal(cue().text,'Smite now')
+    }else{
+      step(3)
+      assert.equal(g.notes.length,0)
+      assert.equal(v.hp,1634)
+    }
+  }
+})
+
+test('a Blade Tempest crossing redirects the visible Earworm Smite window through Kaizer',()=>{
+  for(const y of [0,2.5]){
+    const {g,v,step,cue}=noteCast()
+    const e=Object.assign(g.heroes[5],g.makeHero(heroes.find(h=>h.id===193),1,1))
+    Object.assign(e,{x:v.x-4.5,y:v.y+y,ranks:[1,1,1],revealed:Infinity,nextShop:Infinity})
+    assert.ok(g.cast(e,1,{x:0,y:-1}))
+    step(6)
+    const before=[e.x,e.y,e.stun,g.notes[0].contacts]
+    const hint=cue()
+    assert.deepEqual([e.x,e.y,e.stun,g.notes[0].contacts],before)
+    assert.equal(hint.reason,y?'Earworm bounce → Smite':'Earworm → Smite')
+    step(Math.round((hint.at-g.time)*30)-1)
+    assert.equal(v.hp,1750)
+    step()
+    assert.equal(v.hp,hint.remaining)
+    assert.equal(cue().text,'Smite now')
+  }
+})

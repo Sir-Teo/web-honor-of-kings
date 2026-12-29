@@ -1,10 +1,12 @@
+import {tempestPoint} from './kaizer.js'
 import {lowestHealth} from './song-flow.js'
 import {planRecovery,hymnHeal,healingForecast} from './recovery.js'
+import {halberdPoint} from './lu-bu.js'
+import {targetable} from './targeting.js'
 import {advanceTime,healingOrder,impactTime} from './match-clock.js'
 import {inField} from './nav.js'
 import {minionMagicDamage} from './strikes.js'
 import {bossMultiplier} from './river-rewards.js'
-import {targetable} from './targeting.js'
 import {hymnDuration,hymnInterval,hymnRadius,tuneDuration,tuneInterval,tuneRadius,
   noteSpeed,noteRelease,noteRecovery,noteDistance,noteBox,bounceSpeed,bounceRadius,
   repeatLimit,bounceLimit,chainLifetime} from './song-timing.js'
@@ -103,6 +105,15 @@ export function triggerHymn(g,u){
   })
 }
 
+// Both steps of Blade Tempest resolve before Earworm on each tick.
+// An invalid dash ends at its current pose before the next movement.
+export function notePoint(g,e,at){
+  const dash=e.tempestDash
+  if(!dash)return halberdPoint(e,at)
+  if(dash.life!==e.life||e.action!==(dash.action??'Spell2_1')||e.stun>impactTime(g.time,0))return e
+  return tempestPoint(dash,at)
+}
+
 export function notePath(u,start,v){
   const length=Math.hypot(v.x,v.y)
   return {...start,u,dx:length?v.x/length:1,dy:length?v.y/length:0,
@@ -118,23 +129,17 @@ function followNote(n,e,elapsed){
   return step
 }
 
-function noteContact(g,u,v,hidden){
-  const n=notePath(u,{x:u.x,y:u.y},v)
-  return unitContact(g,n,n.left,hidden)
-}
-
-export function earwormTarget(g,u,v){
-  return noteContact(g,u,v,e=>g.concealed(e,u.team))?.first
-}
+export {earwormChain,earwormTarget,earwormAim} from './note-aim.js'
 
 // Flight and prediction break equal-distance ties in match order. The
 // real projectile can discover a unit in fog. The aim guide cannot.
-export function nextNote(g,n,from,hidden){
+export function nextNote(g,n,from,hidden,point=e=>e){
+  const center=point(from)
   let next,gap=Infinity
-  for(const a of g.enemies(n.u,bounceRadius+1e-8,from)){
+  for(const a of g.enemies(n.u,bounceRadius+1e-8,center)){
     if(a===from||a.kind==='tower'||a.kind==='base'||a.invulnerable>g.time||
       (n.visits.get(a)||0)>=repeatLimit||hidden?.(a))continue
-    const d=dist(a,from)
+    const d=dist(point(a),center)
     if(contactOrder(d,gap)<0){next=a;gap=d}
   }
   return next
@@ -151,77 +156,6 @@ export function noteBodyHealth(g,u,e,hp,power,at,hit){
   const left=Math.max(0,hp-minionMagicDamage(g,u,e,raw,at,hp))
   if(!left)hit.ko=true
   return left
-}
-
-// Estimate a fresh cast at current visible positions. Never advance an
-// effect, spend a spell block or touch the visits on a released note.
-export function earwormChain(g,u,v,hidden=e=>g.concealed(e,u.team)){
-  const contact=noteContact(g,u,v,hidden)
-  const path=[]
-  if(!contact)return path
-  const n={u,visits:new Map()},firstAt=noteRelease+contact.distance/noteSpeed
-  const health=new Map(),power=earwormDamage(Math.max(0,u.ranks[1]-1),u.magic||0)
-  let e=contact.first,at=firstAt
-  while(e&&at<=firstAt+chainLifetime+1e-8){
-    const tick=impactTime(g.time,at)
-    const hit={target:e,at,blocked:e.shroud>tick}
-    path.push(hit)
-    if(hit.blocked)break
-    const count=n.visits.get(e)||0
-    if(!e.hero)health.set(e,noteBodyHealth(g,u,e,health.get(e)??e.hp,power*noteRate(count),tick,hit))
-    if(path.length===bounceLimit)break
-    n.visits.set(e,hit.ko?repeatLimit:count+1)
-    const next=nextNote(g,n,e,hidden)
-    if(!next)break
-    at+=dist(e,next)/bounceSpeed
-    e=next
-  }
-  return path
-}
-
-// Keep a clear direct shot. When screened, try the two sides of the
-// priority hero's hitbox and nearby visible units as starting points.
-// Every candidate must pass the same first-contact sweep as a manual cast.
-export function earwormAim(g,u,primary,original){
-  if(!primary?.hero||g.concealed(primary,u.team))return
-  const sight=new Map()
-  const hidden=e=>{
-    if(!sight.has(e))sight.set(e,g.concealed(e,u.team))
-    return sight.get(e)
-  }
-  const trace=v=>earwormChain(g,u,v,hidden)
-  const path=trace(original)
-  if(path[0]?.target===primary)return path[0].blocked?undefined:original
-  function score(chain){
-    const hit=chain.find(c=>c.target===primary&&!c.blocked)
-    if(!hit)return
-    const heroes=new Set(chain.filter(c=>c.target.hero&&!c.blocked).map(c=>c.target))
-    return {at:hit.at,heroes:heroes.size}
-  }
-  let best=score(path),choice
-  function consider(aim){
-    const rank=score(trace(aim))
-    if(!rank||rank.at>2||best&&(rank.at>best.at+1e-8||
-      rank.heroes<best.heroes||rank.heroes===best.heroes&&rank.at>=best.at-.05))return
-    best=rank
-    choice=aim
-  }
-  const d=dist(u,primary)
-  if(d>noteBox.radius&&d<=noteDistance+noteBox.front){
-    const sin=(noteBox.radius-.2)/d,cos=Math.sqrt(1-sin*sin)
-    for(const side of [-sin,sin])consider({x:original.x*cos-original.y*side,
-      y:original.y*cos+original.x*side,distance:d})
-  }
-  for(const e of g.enemies(u,noteDistance+noteBox.front)){
-    if(e===primary||e.kind==='tower'||e.kind==='base'||e.invulnerable>g.time||hidden(e))continue
-    const length=dist(u,e)
-    if(!length)continue
-    const x=(e.x-u.x)/length,y=(e.y-u.y)/length
-    if(x*original.x+y*original.y>=.5)consider({x,y,distance:length})
-  }
-  // An unchanged direction can itself reach a distant hero by bouncing.
-  // Beyond the direct range, wait if the first plausible hit is too late.
-  return choice??(best?.at<=2?original:undefined)
 }
 
 // Extrapolate one partial step on a display copy. Only contacts already

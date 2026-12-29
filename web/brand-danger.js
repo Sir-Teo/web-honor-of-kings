@@ -1,8 +1,9 @@
 import {brandNeighbor} from './kaizer.js'
 import {bounceSpeed,bounceRange,brandHits,brandSpeed} from './kaizer-motion.js'
 import {impactTime,tickRate} from './match-clock.js'
-import {targetable,enemyDistance} from './targeting.js'
-import {halberdPoint,takeoffTick} from './lu-bu.js'
+import {targetable} from './targeting.js'
+import {bounceFrame} from './note-danger.js'
+import {takeoffTick} from './lu-bu.js'
 import {dist} from './kits.js'
 
 // The return to Kaizer heals him and can no longer strike anyone.
@@ -29,15 +30,8 @@ export function brandChoice(g,u,p,stop,wait){
   }
   const at=impactTime(g.time,stop?stop.n/tickRate:wait)
   if(from.immune>at||from.shroud>at||from.invulnerable>at||u.untargetableUntil>at||u.invulnerable>at)return
-  // Select around the victim's center at contact. Keep the original
-  // unit for visit history, visibility checks and equal-distance ties.
-  const point=e=>halberdPoint(e,at)
-  const frame={time:at,enemies:(source,r,center)=>g.units.filter(e=>{
-    const position=point(e)
-    return position&&enemyDistance(source,e,center,r,at,position)>=0
-  })}
-  const other=brandNeighbor(frame,p,from,e=>e===u||g.concealed(e,u.team),point)
-  const center=point(from)
+  const frame=bounceFrame(g,at),center=frame.point(from)
+  const other=brandNeighbor(frame,p,from,e=>e===u||g.concealed(e,u.team),frame.point)
   return {from:center,origin,at,wait,speed:bounceSpeed,n:Math.round((at-g.time)*tickRate),
-    radius:other?dist(center,point(other)):bounceRange,tieLost:!!other&&g.units.indexOf(other)<g.units.indexOf(u)}
+    radius:other?dist(center,frame.point(other)):bounceRange,tieLost:!!other&&g.units.indexOf(other)<g.units.indexOf(u)}
 }

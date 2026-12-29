@@ -9,6 +9,7 @@ import {flashPiercing,piercingDanger} from '../web/piercing-danger.js'
 import {flashLanding} from '../web/common.js'
 import {evadeProjectile} from '../web/bot-combat.js'
 import {inSight} from '../web/vision.js'
+import {horizon} from '../web/skill-threats.js'
 import {incomingHits,incomingFire} from '../web/team-aid.js'
 import {groundWarning,spellLanding} from '../web/ground-danger.js'
 import {clearLine} from '../web/nav.js'
@@ -961,5 +962,154 @@ test('a locked Earworm can expire in pursuit or reach a player running toward it
       step(30)
     }
     assert.equal(u.taken>0,toward)
+  }
+})
+
+function leapingNote(delay,role){
+  const self=role==='direct'||role==='relay'
+  const g=new Match(hero(self?123:167),{autoAttack:false,arcana:{}},null,heroes,null,'Standard',null,hero(184))
+  const [u,a]=g.heroes
+  g.bot=g.defend=()=>{}
+  g.wave=Infinity
+  Object.assign(a,{x:42,y:50,revealed:30,nextShop:99})
+  Object.assign(u,{x:50,y:50,ranks:[1,1,1],nextShop:99})
+  const jumper=self?u:g.makeHero(hero(123),u.team,1)
+  if(!self){
+    Object.assign(jumper,{x:47,y:role==='competitor'?52:50,hp:6000,max:6000,ranks:[1,1,1],nextShop:99})
+    g.heroes.push(jumper)
+    g.units.push(jumper)
+  }
+  if(role==='relay'||role==='competitor')g.add(u.team,'minion',{x:46,y:50},5000,0,0)
+  const step=(n=1)=>{while(n-->0)g.tick(dt)}
+  assert.ok(g.cast(jumper,2,{...east,distance:1}))
+  step(delay)
+  assert.ok(g.cast(a,1,east))
+  const n=g.notes[0]
+  step(6)
+  return {g,u,jumper,n,step,risk:()=>piercingDanger(g,u)?.hits[0],
+    shield:()=>incomingHits(g,u)?.find(hit=>hit.source===n)}
+}
+
+test('Earworm warnings and shield prompts respect takeoff, a broken lock and the landing tick',()=>{
+  for(const role of ['direct','relay'])for(const delay of [0,6,7,18,24,27,33,34,38]){
+    const {g,u,n,step,risk,shield}=leapingNote(delay,role)
+    const predicted=risk()?.at
+    let locked=false
+    for(let i=0;i<65&&g.notes.length&&!u.taken;i++){
+      const hit=risk()
+      assert.equal(hit?.at,predicted)
+      assert.equal(shield()?.at,hit?.choice||predicted>g.time+horizon+1e-8?undefined:predicted)
+      if(n.target===u)locked=true
+      step()
+    }
+    if(role==='relay'&&delay===0)assert.ok(locked&&!predicted)
+    assert.equal(u.taken?g.time:undefined,predicted,role+' at tick '+delay)
+  }
+})
+
+test('Earworm selects around a visible landing only while the box still covers it',()=>{
+  for(const delay of [28,29]){
+    const {g,u,jumper,step,risk,shield}=leapingNote(delay,'intercept')
+    const hit=risk()
+    if(delay===28){
+      // The rear edge has already passed when Lu Bu lands.
+      assert.ok(!hit.choice)
+      assert.equal(shield().at,hit.at)
+    }else{
+      assert.deepEqual(hit.choice.from,jumper.halberd.to)
+      assert.ok(!shield())
+    }
+    while(g.time<hit.at){assert.equal(u.taken,0);step()}
+    assert.ok(u.taken>0)
+  }
+})
+
+test('Earworm ignores hidden and airborne competitors but a visible landing can steal the next bounce',()=>{
+  for(const delay of [6,7,33,34]){
+    const {g,u,jumper,n,step,risk,shield}=leapingNote(delay,'competitor')
+    const visible=delay===6||delay===34
+    assert.equal(!!risk(),!visible)
+    const concealed=g.concealed.bind(g)
+    g.concealed=(e,team)=>e===jumper||concealed(e,team)
+    assert.equal(risk().choice.radius,6)
+    g.concealed=concealed
+    assert.equal(n.visits.size,0)
+    assert.ok(!shield())
+    step(5)
+    assert.equal(n.target,visible?jumper:u)
+    if(delay===6){
+      // The note chose Lu Bu, but loses him before reaching his center.
+      assert.ok(!risk())
+      step()
+      assert.equal(g.notes.length,0)
+    }
+  }
+})
+
+function tempestNote(role,y){
+  const self=role==='direct'||role==='relay'
+  const g=new Match(hero(self?193:167),{autoAttack:false,arcana:{}},null,heroes,null,'Standard',null,hero(184))
+  const [u,a]=g.heroes
+  g.bot=g.defend=()=>{}
+  g.wave=Infinity
+  Object.assign(a,{x:44,y:50,revealed:30,nextShop:99})
+  Object.assign(u,{x:51,y:50,ranks:[1,1,1],nextShop:99})
+  const k=self?u:g.makeHero(hero(193),u.team,1)
+  if(!self){
+    Object.assign(k,{x:49,hp:6000,max:6000,ranks:[1,1,1],nextShop:99})
+    g.heroes.push(k)
+    g.units.push(k)
+  }
+  k.y=(y===1?50:54)+(role==='competitor'?2:0)
+  const relay=role==='relay'||role==='competitor'
+  if(relay)g.add(u.team,'minion',{x:46,y:50},5000,0,0)
+  const step=(n=1)=>{while(n-->0)g.tick(dt)}
+  assert.ok(g.cast(k,1,{x:0,y}))
+  assert.ok(g.cast(a,1,east))
+  const n=g.notes[0]
+  step(6)
+  return {g,u,k,n,step,risk:()=>piercingDanger(g,u)?.hits[0],
+    shield:()=>incomingHits(g,u)?.find(hit=>hit.source===n)}
+}
+
+test('Earworm follows Blade Tempest into and out of the sweep and through a locked chase',()=>{
+  for(const role of ['direct','relay','intercept'])for(const y of [1,-1]){
+    const {g,u,k,n,step,risk,shield}=tempestNote(role,y)
+    const before=[k.x,k.y,k.tempestDash,n.x,n.y,n.visits.size]
+    const predicted=risk()?.at
+    assert.equal(!!predicted,role!=='direct'||y<0)
+    assert.equal(!!risk()?.choice,role==='relay'||role==='intercept'&&y<0)
+    assert.deepEqual([k.x,k.y,k.tempestDash,n.x,n.y,n.visits.size],before)
+    for(let i=0;i<50&&g.notes.length&&!u.taken;i++){
+      const hit=risk()
+      assert.equal(hit?.at,predicted)
+      assert.equal(shield()?.at,hit?.choice||predicted>g.time+horizon+1e-8?undefined:predicted)
+      step()
+    }
+    assert.equal(u.taken?g.time:undefined,predicted)
+  }
+})
+
+test('Earworm ranks a dashing competitor at selection, then follows its moving center to the next choice',()=>{
+  for(const y of [1,-1]){
+    const {g,u,k,n,step,risk,shield}=tempestNote('competitor',y)
+    assert.equal(!!risk(),y>0)
+    const concealed=g.concealed.bind(g)
+    g.concealed=(e,team)=>e===k||concealed(e,team)
+    assert.equal(risk().choice.radius,6)
+    g.concealed=concealed
+    step(2)
+    assert.equal(n.target,y>0?u:k)
+    const hit=risk()
+    if(y<0){
+      assert.deepEqual(hit.choice.from,k.tempestDash.to)
+      assert.ok(!shield())
+    }else assert.equal(shield().at,hit.at)
+    while(g.time<hit.at){
+      assert.equal(u.taken,0)
+      assert.equal(risk().at,hit.at)
+      step()
+    }
+    assert.ok(u.taken>0)
   }
 })

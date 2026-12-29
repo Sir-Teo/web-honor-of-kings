@@ -55,7 +55,7 @@ import {slashArea,slashContact,souleaterBox,landing,takeoffTick} from './lu-bu.j
 import {iceContact,prisonWarning} from './zhaojun-timing.js'
 import {windContact,fanRelease,fanSpeed,fanFront,fanDistance,windHit,windWarning,stormRadius} from './qiao-timing.js'
 import {sunRelease,sunSpeed,stacks as bowStacks} from './hou-yi.js'
-import {earwormAim} from './cai-yan.js'
+import {earwormAim} from './note-aim.js'
 import {noteSpeed,noteRelease,noteBox,noteDistance} from './song-timing.js'
 import {slingRelease} from './gao.js'
 import {heartTravel,soulTouchdown} from './daji-contacts.js'
