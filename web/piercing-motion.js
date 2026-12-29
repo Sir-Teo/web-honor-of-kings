@@ -11,7 +11,7 @@ export function motionPlan(g,u,origin,shot,hidden,only,lead=true){
   const steps=sweepFrames(g.time,shot)
   const range=strikeRange(shot.area)+1e-8
   const paths=stridePaths(g,u,origin,steps,range,e=>only&&e!==only||hidden(e),
-    {lead,dash:!shot.oak&&projectilePoint})
+    {lead,dash:projectilePoint,leaps:shot.oak})
   if(paths)return {t:g.time,origin,shot,steps,paths}
 }
 
@@ -25,14 +25,19 @@ function intersect(plan,path,v,trails){
   let near
   for(const [i,p] of points.entries()){
     const area=steps[i]
+    if(!p)continue
     if(coversStrike(area,origin,v,p)){
       if(trails&&e.hero)trails.push({target:e,p,inside:true})
       return {target:e,p,d:along(origin,v,p),at:area.at}
     }
     if(trails&&!near&&along(origin,v,p)<=area.hi)near=p
   }
-  if(trails&&e.hero&&coversStrike(shot.area,origin,v,e))
-    trails.push({target:e,p:near??points.at(-1),inside:false})
+  if(trails&&e.hero&&coversStrike(shot.area,origin,v,e)){
+    if(e.halberd){
+      const crossing=steps.findIndex(s=>coversStrike(s,origin,v,e))
+      if(crossing>=0&&!points[crossing])trails.push({target:e,p:e,inside:false,dodged:true})
+    }else trails.push({target:e,p:near??points.at(-1),inside:false})
+  }
 }
 
 export function motionHits(plan,v,trails){

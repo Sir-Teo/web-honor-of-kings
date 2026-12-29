@@ -193,6 +193,8 @@ The [Blessing of the Dryads](https://hub-game.com/hok/en/heroes/consort-yu) pass
 
 Hold Q and aim with the mouse or drag Oak Bolt on touch. A gold ring marks the first visible target along the shot and green rings mark the others. Oak Bolt can still hit concealed units. The guide updates during the charge. Moving or using Flash after release leaves the shot on its original line. Enemies can still enter the path while the bolt is passing.
 
+Against Blade Tempest, **Dash dodge** marks where the enemy will move clear of the bolt. Against Lu Bu, **Takeoff dodge** means the bolt will pass while he’s airborne. When it catches him on landing, the ring moves to his destination. The percentages on later hits account for who crosses the bolt’s path. **Lu Bu interrupts Oak Bolt** warns that the landing will knock Yu out of her charge before she fires.
+
 Oak Bolt loses 15 percentage points of power per contact, down to 40%. A blocked hit still counts. The preview includes soldiers and monsters. With [Lead moving targets](controls.md#skill-aim) on, it uses visible movement and the attack speed at the start of the charge to estimate contact order. Hits on the same simulation tick resolve from nearest to farthest along the bolt. It skips units due to finish recalling before impact. With [Group aim on tap](controls.md#skill-aim), a slight turn can avoid a soldier and preserve full damage on the selected hero.
 
 Try **Practice → Targets → Solo** with Consort Yu at level 4 and no items. Hold **Vaulting Shot** and check the bolt count. Cancel, activate **Protecting Winds**, then hold the ultimate again. The extra attack speed can take the volley from one bolt to two. Release to compare the [aim preview](controls.md#skill-aim) with the damage report.

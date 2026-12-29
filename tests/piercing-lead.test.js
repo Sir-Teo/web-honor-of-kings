@@ -418,3 +418,80 @@ test('Soul Impact checks the committed dash on each sweep with or without walk p
     }
   }
 })
+
+function oakDuel(id,x,y,speed){
+  const g=new Match(hero(174),{autoAttack:false,leadAim:true,groupAim:true,arcana:{}},null,heroes,null,'Standard',null,hero(id))
+  const [u,a]=g.heroes
+  Object.assign(u,{x:44,y:50,nextShop:100,ranks:[1,1,1]})
+  Object.assign(a,{x,y,nextShop:100,ranks:[1,1,1],hp:6000,max:6000,revealed:10})
+  g.bot=g.defend=()=>{}
+  g.wave=Infinity
+  u.bonus.speed=speed
+  const view=(v=east,hidden=()=>false)=>{
+    Object.assign(g.input,{shape:shape(u.hero,0),preview:v})
+    return piercingPreview(g,null,hidden)
+  }
+  const step=n=>{while(n-->0)g.tick(1/30)}
+  function verify(plan,v){
+    const hit=plan.contacts.find(h=>h.target===a)
+    const loss=hit&&piercingForecast(g,u,hit).hpLoss
+    g.input.preview=null
+    assert.ok(g.cast(u,0,v))
+    for(let n=0;n<45&&!a.taken;n++)step(1)
+    assert.equal(!!a.taken,!!hit)
+    if(hit){
+      assert.equal(g.time,hit.at)
+      assert.equal(Math.round(loss),Math.round(a.taken))
+    }
+  }
+  return {g,u,a,view,step,verify}
+}
+
+test('Oak Bolt leads both dash directions and protects its damage past a visible soldier',()=>{
+  for(const speed of [0,200])for(const y of [50,54])for(const lead of [false,true]){
+    const {g,u,a,view,verify}=oakDuel(193,51,y,speed)
+    g.settings.leadAim=lead
+    assert.ok(g.cast(a,1,{x:0,y:y===50?1:-1}))
+    g.add(1,'minion',{x:48,y:51.5},5000,0,0)
+    const direct=view()
+    assert.equal(direct.contacts.some(h=>h.target===a),y===54)
+    assert.equal(g.resolveCast(u,0,east).v,east)
+    assert.ok(!view(east,e=>e===a).trails.some(h=>h.target===a))
+    if(!lead){verify(direct,east);continue}
+    const v=g.resolveCast(u,0).v,plan=view(v)
+    assert.equal(plan.contacts[0]?.target,a)
+    assert.equal(plan.contacts[0].scale,1)
+    verify(plan)
+  }
+})
+
+test('Oak Bolt loses power only if the earlier visible dash actually crosses a sweep',()=>{
+  for(const y of [50,54]){
+    const {g,a,view,verify}=oakDuel(193,51,y,0)
+    const soldier=g.add(1,'minion',{x:56,y:50},5000,0,0)
+    assert.ok(g.cast(a,1,{x:0,y:y===50?1:-1}))
+    const plan=view()
+    assert.equal(plan.contacts.at(-1).target,soldier)
+    assert.equal(plan.contacts.at(-1).scale,y===50?1:.85)
+    assert.equal(view(east,e=>a===e).contacts.at(-1).scale,1)
+    verify(plan,east)
+  }
+})
+
+test('Oak Bolt counts airborne dodges, arena defense and the last interruptible charge tick',()=>{
+  for(const speed of [0,200])for(const elapsed of [0,24,25,30,34,35,40])for(const safe of [false,true]){
+    const {g,u,a,view,step,verify}=oakDuel(123,49,50,speed)
+    if(safe)u.indomitable=10
+    assert.ok(g.cast(a,2,{x:-1,y:0,distance:2}))
+    step(elapsed)
+    const plan=view()
+    const interrupted=!safe&&elapsed+(speed?10:20)>=45
+    assert.equal(!!plan.interrupted,interrupted)
+    if(interrupted)assert.equal(plan.interrupted,a)
+    if(!elapsed&&!speed)assert.ok(plan.trails[0].dodged)
+    if(plan.contacts[0]&&elapsed>=30)assert.deepEqual(plan.contacts[0].p,a.halberd.to)
+    const hidden=view(east,()=>true)
+    assert.ok(!hidden.interrupted&&!hidden.contacts.length&&!hidden.trails.length)
+    verify(plan,east)
+  }
+})

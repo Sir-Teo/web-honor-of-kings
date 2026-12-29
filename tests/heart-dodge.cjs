@@ -7,7 +7,7 @@ async function run(){
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
     const sizes=webgl?[[740,320]]:[[320,568],[740,320],[1280,720]]
-    for(const [width,height,mode] of [[740,320,'slingdash'],[740,320,'souldash'],[740,320,'branddash'],[740,320,'clockdash'],[740,320,'clockfield'],[740,320,'note'],[740,320,'brand'],[740,320,'tempest'],[740,320,'thunder'],[740,320,'echo'],[740,320,'judgment'],[740,320,'lapse'],[740,320,'arrow'],[740,320,'afterglow'],[740,320,'ice'],[740,320,'fan'],[740,320,'storm'],...sizes]){
+    for(const [width,height,mode] of [[740,320,'oakdash'],[740,320,'oakleap'],[740,320,'slingdash'],[740,320,'souldash'],[740,320,'branddash'],[740,320,'clockdash'],[740,320,'clockfield'],[740,320,'note'],[740,320,'brand'],[740,320,'tempest'],[740,320,'thunder'],[740,320,'echo'],[740,320,'judgment'],[740,320,'lapse'],[740,320,'arrow'],[740,320,'afterglow'],[740,320,'ice'],[740,320,'fan'],[740,320,'storm'],...sizes]){
       const dash=mode?.endsWith('dash')||mode==='clockfield'
       const touch=width<1000
       const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
@@ -18,7 +18,7 @@ async function run(){
       await p.addInitScript(leadAim=>localStorage.setItem('hok.preferences',JSON.stringify({holdSkillInfo:false,autoAttack:false,leadAim})),dash||mode==='ice'||mode==='lapse')
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#solo')
-      await press('.roster button:has-text("'+(mode==='slingdash'?'Gao':mode==='souldash'?'Daji':mode==='note'?'Cai Yan':mode==='branddash'||mode==='brand'||mode==='tempest'?'Kaizer':mode==='thunder'||mode==='echo'||mode==='judgment'?'Devara':dash||mode==='lapse'?'Sun Bin':mode==='arrow'||mode==='afterglow'?'Hou Yi':mode==='ice'?'Wang Zhaojun':mode?'Xiao Qiao':'Daji')+'")')
+      await press('.roster button:has-text("'+(mode==='oakdash'||mode==='oakleap'?'Consort Yu':mode==='slingdash'?'Gao':mode==='souldash'?'Daji':mode==='note'?'Cai Yan':mode==='branddash'||mode==='brand'||mode==='tempest'?'Kaizer':mode==='thunder'||mode==='echo'||mode==='judgment'?'Devara':dash||mode==='lapse'?'Sun Bin':mode==='arrow'||mode==='afterglow'?'Hou Yi':mode==='ice'?'Wang Zhaojun':mode?'Xiao Qiao':'Daji')+'")')
       await press('#practice')
       await press(dash?'.opponents [value="193"]':'.opponents [value="123"]')
       await p.evaluate(async mode=>{
@@ -39,7 +39,7 @@ async function run(){
           Object.assign(u,{x:dash?44:46,y:50})
           Object.assign(v,{x:mode==='arrow'?58:mode==='lapse'||mode==='echo'?54:51,y:50,hp:10000,max:10000,revealed:10})
           window.step=n=>{while(n-->0)tick.call(g,1/30);labels.clear()}
-          window.leap=dash?g.cast(v,1,{x:0,y:1}):g.cast(v,2,{x:mode==='echo'||mode==='thunder'||mode==='note'||mode==='brand'||mode==='tempest'?-1:1,y:0,distance:mode==='judgment'||mode==='thunder'||mode==='note'||mode==='brand'||mode==='tempest'?2:5})
+          window.leap=dash?g.cast(v,1,{x:0,y:1}):g.cast(v,2,{x:mode==='oakleap'||mode==='echo'||mode==='thunder'||mode==='note'||mode==='brand'||mode==='tempest'?-1:1,y:0,distance:mode==='oakleap'||mode==='judgment'||mode==='thunder'||mode==='note'||mode==='brand'||mode==='tempest'?2:5})
         }
       },mode)
       await press('.practicePicker .gold')
@@ -48,7 +48,7 @@ async function run(){
       if(dash){
         const blade=mode==='branddash'
         const field=mode==='clockfield'
-        const piercing=mode==='slingdash'||mode==='souldash'
+        const piercing=mode==='oakdash'||mode==='slingdash'||mode==='souldash'
         const button=p.locator(mode==='slingdash'?'.spell.s1':field?'.spell.s2':'.spell.s0')
         const hold=await skillGesture(p,button,true)
         const capture=state=>process.env.CAPTURE&&p.screenshot({path:'.work/'+mode+'-'+(webgl?'3d-':'')+state+'-'+width+'.png'})
@@ -61,7 +61,8 @@ async function run(){
         await hold.move(0)
         await p.waitForFunction(()=>[...labels].some(label=>/ · −[0-9]+ HP$/.test(label)))
         const hint=await button.getAttribute('aria-description')
-        if(piercing)assert.match(hint,/Kaizer · Dash path · (Sling · )?\d+\.\d+s · −\d+ HP/)
+        if(mode==='oakdash')assert.match(hint,/Kaizer · Dash path · 100% · −\d+ HP/)
+        else if(piercing)assert.match(hint,/Kaizer · Dash path · (Sling · )?\d+\.\d+s · −\d+ HP/)
         else assert.match(hint,blade?/Catch in .*cooldown refund · Kaizer · Dash path · −\d+ HP/:field?/Kaizer · Dash path · Silence · −\d+ HP/:/Kaizer · Dash path · Hit \+ blast · −\d+ HP/)
         await capture('hit')
         await hold.up()
@@ -74,6 +75,31 @@ async function run(){
         assert.equal(caught,blade)
         assert.deepEqual(errors,[])
         console.log(width,height,webgl?'WebGL':'Canvas',mode,'dash dodge and smart tap',hint)
+        await p.close()
+        continue
+      }
+      if(mode==='oakleap'){
+        const button=p.locator('.spell.s0')
+        const hold=await skillGesture(p,button,true)
+        const capture=state=>process.env.CAPTURE&&p.screenshot({path:'.work/oakleap-'+(webgl?'3d-':'')+state+'-'+width+'.png'})
+        await hold.down()
+        await hold.move(42)
+        await p.waitForFunction(()=>labels.has('Takeoff dodge'))
+        await capture('dodge')
+        await p.evaluate(()=>step(30))
+        await p.waitForFunction(()=>document.querySelector('.spell.s0').dataset.blastHint==='Lu Bu interrupts Oak Bolt')
+        assert.match(await p.innerText('#status span'),/Lu Bu interrupts Oak Bolt/)
+        await capture('stop')
+        await p.evaluate(()=>{g.player.indomitable=10;labels.clear()})
+        await p.waitForFunction(()=>[...labels].some(label=>/^100% · −/.test(label)))
+        const hint=await button.getAttribute('aria-description')
+        assert.match(hint,/Lu Bu · Landing · 100% · −\d+ HP/)
+        await capture('land')
+        await hold.up()
+        const loss=await p.evaluate(()=>{step(32);return g.heroes[1].taken})
+        assert.equal(Math.round(loss),Number(hint.match(/−(\d+) HP/)[1]))
+        assert.deepEqual(errors,[])
+        console.log(width,height,webgl?'WebGL':'Canvas',mode,'takeoff, interruption and landing',hint)
         await p.close()
         continue
       }

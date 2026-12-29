@@ -11,16 +11,16 @@ import {previewWait} from './skill-buffer.js'
 import {soulLane,soulFront,soulSpeed,soulActive,dajiRelease} from './daji-timing.js'
 import {oakLane,oakRelease,oakPath,oakScale} from './yu-timing.js'
 import {oakRate,oakDamage} from './consort-yu.js'
-import {takeoffTick} from './lu-bu.js'
+import {arenaRadius,halberdInterrupt,takeoffTick} from './lu-bu.js'
 import {soulTouchdown} from './daji-contacts.js'
 import {dajiDamage} from './daji.js'
 
 export const piercingSkill=(u,i)=>i===0&&(u.hero.id===109||u.hero.id===174)
 
-function timing(g,u,draw){
+function timing(g,u,draw,bot=false){
   // A held cast starts on the first playable tick. A shot already in
   // windup keeps its original release unless the draw is interrupted.
-  const start=!draw&&u===g.player?advanceTime(g.time,previewWait(g,0)):g.time
+  const start=!bot&&!draw&&u===g.player?advanceTime(g.time,previewWait(g,0)):g.time
   if(u.hero.id===174)return {area:oakLane,oak:true,duration:oakPath.distance/oakPath.speed,front:oakPath.spawn+oakPath.front,speed:oakPath.speed,
     release:(draw?.release??start+oakRelease/oakRate(u,start))+oakPath.delay}
   return {area:soulLane,duration:soulActive,front:soulFront,speed:soulSpeed,release:draw?.release??start+dajiRelease(0)}
@@ -33,14 +33,27 @@ const recalled=(e,t,at)=>e.recall>t&&e.recall<at-1e-8
 // The child bolt and the wave can touch a unit immediately at spawn.
 // A blocked Oak Bolt contact still reduces the next hit. An enemy that
 // has already recalled will no longer be there to weaken the bolt.
-export function piercingTrace(g,u,origin,v,hidden,draw,trails){
+export function piercingTrace(g,u,origin,v,hidden,draw,trails,guide){
   const shot=timing(g,u,draw),oak=shot.area===oakLane
+  // The charge can be interrupted through its release tick. The delay
+  // before the child bolt appears is already outside that window.
+  if(oak){
+    const release=impactTime(g.time,shot.release-oakPath.delay-g.time)
+    for(const e of g.heroes){
+      if(!e.halberd||!e.hp||e.team===u.team||hidden(e))continue
+      const launch=halberdInterrupt(g,u,e,release)
+      if(launch&&dist(origin,launch.center)<=arenaRadius+1e-8){
+        if(guide)guide.interrupted=e
+        return []
+      }
+    }
+  }
   const damage=draw?.damage??draw?.power??(oak?oakDamage(u.ranks[0]-1,u.bonus?.attack||0):dajiDamage(u,0))
   const result=[]
   let count=0
   const lead=g.settings.leadAim&&u===g.player
-  const dash=!oak&&g.heroes.some(e=>e.tempestDash&&e.team!==u.team)
-  const plan=(lead||dash)&&motionPlan(g,u,origin,shot,e=>!oak&&e.halberd||hidden(e),null,lead)
+  const committed=g.heroes.some(e=>e.team!==u.team&&(e.tempestDash||oak&&e.halberd))
+  const plan=(lead||committed)&&motionPlan(g,u,origin,shot,e=>!oak&&e.halberd||hidden(e),null,lead)
   const hits=plan?motionHits(plan,v,trails):piercingTargets(g,u,origin,v,shot.area,null,oak)
   for(const hit of hits){
     const e=plan?hit.target:hit
@@ -49,7 +62,7 @@ export function piercingTrace(g,u,origin,v,hidden,draw,trails){
     const scale=oak?oakScale(count):1
     const recalling=recalled(e,g.time,at)
     const contact={target:e,at,scale,recalling,power:damage*scale,magic:!oak}
-    if(!oak&&e.tempestDash&&hit.p)contact.p=hit.p
+    if((e.tempestDash||e.halberd)&&hit.p)contact.p=hit.p
     result.push(contact)
     if(!recalling)count++
   }
@@ -107,8 +120,9 @@ export function piercingPreview(g,blink,hidden){
   const v=blink?.v||(draw?(oak?draw.v:{x:draw.dx,y:draw.dy}):
     !i.cancel&&!i.castError&&i.shape===shape(u.hero,0)&&i.preview)
   if(!v)return
-  const trails=[]
-  return {origin,v,draw,contacts:piercingTrace(g,u,origin,v,hidden,draw,trails),trails}
+  const guide={origin,v,draw,trails:[]}
+  guide.contacts=piercingTrace(g,u,origin,v,hidden,draw,guide.trails,guide)
+  return guide
 }
 
 // The projected order can change without either unit leaving the strip.
@@ -145,9 +159,9 @@ function better(a,b){
 }
 
 // Bots choose an immediate cast without borrowing the player's queue.
-export function botSoul(g,u,target,direct){
-  const shot=timing(g,u,{release:advanceTime(g.time,dajiRelease(0))})
-  const plan=motionPlan(g,u,u,shot,e=>!e.hero||e.halberd||g.concealed(e,u.team))
+export function botPiercing(g,u,target,direct){
+  const shot=timing(g,u,null,true)
+  const plan=motionPlan(g,u,u,shot,e=>!shot.oak&&(!e.hero||e.halberd)||g.concealed(e,u.team))
   if(!plan)return null
   const v=interceptAim(plan,target,direct,true)
   return motionHits(plan,v).some(h=>h.target===target&&!recalled(target,g.time,h.at))?v:null

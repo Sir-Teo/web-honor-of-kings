@@ -16,7 +16,7 @@ import {targetable} from './targeting.js'
 import {groundSpell,groupAim,groundCast,blastPoint,leapPlacement} from './area-aim.js'
 import {sampleStride,trackedStride,stridePoint} from './stride.js'
 import {strikeArea,strikeAim,strikeFacing,botStrike} from './strike-aim.js'
-import {botSoul,piercingAim,piercingSkill} from './piercing-aim.js'
+import {botPiercing,piercingAim,piercingSkill} from './piercing-aim.js'
 import {botSling} from './sling-aim.js'
 import {formationStart,formationWarning,volleyCount,volleyWidth,volleySpeed,screensVolley} from './garuda-motion.js'
 import {firePath,cinderPath,fireContact} from './angela-path.js'
@@ -543,7 +543,7 @@ export function combatAim(g,u,v,i,d){
     const facing=strikeFacing(u,direct)
     if(id===193&&i===0)return botBrand(g,u,v,facing)
     if(id===153&&i===1)return botSling(g,u,v,facing)
-    if(id===109&&i===0)return botSoul(g,u,v,facing)
+    if(piercingSkill(u,i))return botPiercing(g,u,v,facing)
     if(id===118&&i!==1){
       // A blocked smart tap falls back to the direct line. Save the spell
       // unless that line can still catch a visible hero.

@@ -4536,11 +4536,14 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         groundLabel(point,'Blast','#ffab98',1.35*s)
       }
     }
-    const piercingHints=[]
+    const interruption=pierce?.interrupted&&pierce.interrupted.hero.name+' interrupts Oak Bolt'
+    const piercingHints=interruption?[interruption]:[]
     const ice=iceAim&&[...iceAim.contacts,...iceAim.wave.values(),
       ...iceAim.dodges.map(target=>({target,label:'Takeoff dodge',color:'#b5d9ec'}))]
-    if(pierce)for(const {target,p,inside} of pierce.trails)markStride(target,p,inside)
-    const dodges=notes?.dodge?[notes.dodge]:brand?.dodge?[brand.dodge]:shotGuide?.dodge?[shotGuide.dodge]:judgment?.dodges??clock?.dodges??blastAim?.dodges??sweepAim?.dodges??tempest?.dodges
+    if(pierce)for(const {target,p,inside,dodged} of pierce.trails)if(!dodged)markStride(target,p,inside)
+    const leapMiss=pierce?.trails.find(h=>h.dodged)
+    if(leapMiss)piercingHints.push(leapMiss.target.hero.name+' dodges')
+    const dodges=leapMiss?[leapMiss.target]:notes?.dodge?[notes.dodge]:brand?.dodge?[brand.dodge]:shotGuide?.dodge?[shotGuide.dodge]:judgment?.dodges??clock?.dodges??blastAim?.dodges??sweepAim?.dodges??tempest?.dodges
     const dashMiss=brand?.miss?.target.tempestDash&&brand.miss
     const dashMisses=dashMiss?[dashMiss]:clock?.misses??pierce?.trails.filter(h=>!h.inside&&h.target.tempestDash)??[]
     if(fanLabels?.length||pierce||ice?.length||clock?.center||clock?.misses?.length||dashMiss||blastAim?.contacts.size||dodges?.length||blastAim?.shieldLabel||sweepAim?.contacts.size||tempest||whirl||magma?.contacts.length||tremor?.contacts.length||advance?.target){
@@ -4617,7 +4620,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         if(x<0||x>w||y<0||y>h)continue
         const hit=piercingForecast(game,player,contact)
         const text=piercingCaption(contact,hit,t)
-        if(contact.sling||e.tempestDash)piercingHints.push(e.hero.name+(e.tempestDash&&anchor!==e?' · Dash path':'')+' · '+text)
+        if(contact.sling||e.tempestDash||e.halberd&&anchor!==e){
+          const pose=anchor===e?'':e.halberd?' · Landing':' · Dash path'
+          piercingHints.push(e.hero.name+pose+' · '+text)
+        }
         reserve(x,y)
         labels.push({x,y,text,color:hit.lethal?'#ffab98':color})
       }
@@ -4715,7 +4721,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       leapHint:leapHit?.hint,
       vaultHint:vaultHit?.label?vaultHit.label+' · '+vaultHit.hint:vaultHit?.hint,
       searchHint:scan?.description??stormHint,nextSearch:!danger&&scan&&!scan.held?scan.hint:nextSearch?.hint,
-      heartHint,attackHint,echoHint:echo?.description,shotHint:shotResult?.forecast?shotCaption(shotResult.forecast):globalHint??clock?.hint??blast?.hint??leapHit?.hint??vaultHit?.hint??heartHint?.text??stormHint??(scan?.held?scan.hint:undefined)??notes?.hint??brand?.hint??iceAim?.hint??fanHint?.text??blastAim?.hint??sweepAim?.hint??tempest?.hint??advance?.hint??whirl?.hint??magma?.hint??tremor?.hint??charge?.hint??echo?.hint}
+      heartHint,attackHint,echoHint:echo?.description,shotHint:shotResult?.forecast?shotCaption(shotResult.forecast):interruption??globalHint??clock?.hint??blast?.hint??leapHit?.hint??vaultHit?.hint??heartHint?.text??stormHint??(scan?.held?scan.hint:undefined)??notes?.hint??brand?.hint??iceAim?.hint??fanHint?.text??blastAim?.hint??sweepAim?.hint??tempest?.hint??advance?.hint??whirl?.hint??magma?.hint??tremor?.hint??charge?.hint??echo?.hint}
   }
   function dewIcon(y){
     const size=flowers?Math.max(23,s):Math.max(23,s*1.85)

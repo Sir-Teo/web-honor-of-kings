@@ -139,14 +139,19 @@ export function blastPoint(g,u,v,delay){
 
 // Sample once per visible body and reuse its path for every candidate
 // heading, including all five lanes of a single barrage.
-export function stridePaths(g,u,origin,steps,range,hidden,{dash,lead=true}={}){
+export function stridePaths(g,u,origin,steps,range,hidden,{dash,leaps=false,lead=true}={}){
   const paths=[]
   const horizon=(steps.at(-1).n-(g.nextWalker==null?1:0))/tickRate
   let moving=false
-  for(const e of g.enemies(u,range+maxStrideSpeed*horizon,origin)){
+  const candidates=g.enemies(u,range+maxStrideSpeed*horizon,origin)
+  // A leaper can be untargetable now and land before the last sweep.
+  // Keep the original unit order when merging it back for tied contacts.
+  const jumping=leaps&&g.heroes.some(e=>e.halberd&&e.team!==u.team)
+  const visible=jumping?g.units.filter(e=>e.halberd?e.team!==u.team&&e.hp&&!e.retired:candidates.includes(e)):candidates
+  for(const e of visible){
     if(e.kind==='tower'||e.kind==='base'||hidden(e))continue
     // A committed dash has known tick positions even with walk lead off.
-    if(dash&&e.tempestDash){
+    if(dash&&(e.tempestDash||leaps&&e.halberd)){
       paths.push({e,points:steps.map(s=>dash(g,e,s.at))})
       moving=true
       continue

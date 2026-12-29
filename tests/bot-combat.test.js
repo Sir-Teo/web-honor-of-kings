@@ -999,3 +999,35 @@ for(const [bot,slot,name] of [[153,1,'Sling'],[109,0,'Soul Impact']]){
     assert.ok(v.hp<v.max)
   })
 }
+
+test('Oak Bolt tracks Blade Tempest at normal and capped attack speeds in either hero order',()=>{
+  for(const first of [true,false])for(const [level,y,age,speed] of [
+    ['Easy',50,0,0],['Standard',50,0,0],['Hard',54,6,200]
+  ]){
+    const {g,u,v,step,cast}=tempestDuel(0,level,y,174)
+    if(first)g.heroes.reverse()
+    step(age)
+    u.bonus.speed=speed
+    cast()
+    assert.equal(u.oak?.rate,speed?2:1)
+    step(32)
+    assert.equal(v.hp<v.max,level!=='Easy')
+  }
+})
+
+test('Oak Bolt avoids a visible soldier to preserve full power on the dashing hero',()=>{
+  let direct
+  for(const state of ['clear','hidden','visible']){
+    const {g,u,v,step,cast}=tempestDuel(0,'Standard',50,174)
+    g.target=()=>v
+    const soldier=state!=='clear'&&g.add(0,'minion',{x:48,y:51.5},5000,0,0)
+    if(state==='hidden')g.concealed=e=>e===soldier
+    cast()
+    const {damage,v:aim}=u.oak
+    if(!soldier)direct=aim
+    if(state==='hidden')assert.deepEqual(aim,direct)
+    step(32)
+    if(soldier)assert.equal(soldier.hp<soldier.max,state==='hidden')
+    assert.equal(v.max-v.hp,damage*(state==='hidden'?.85:1))
+  }
+})

@@ -24,7 +24,7 @@ import {walkLocked,walkStep,unsafeWalk} from './ground-danger.js'
 const step=1/tickRate
 const notePath={...noteBox,speed:noteSpeed}
 const stopsOnUnit=kind=>kind==='brand'||kind==='note'||kind==='bomb'||kind==='lapse'
-const tracksMovement=kind=>kind==='sling'||kind==='soul'||stopsOnUnit(kind)
+const tracksMovement=kind=>kind==='oak'||kind==='sling'||kind==='soul'||stopsOnUnit(kind)
 
 // Sling resolves before any dash, Brand advances in hero order, and the
 // remaining sweeps see this tick's movement. Flash destinations stay fixed.
@@ -235,10 +235,15 @@ export function arrowThreats(g,u,walk,hidden,steering){
 
 // Use the same intercept and expiry ticks for defensive skill prompts.
 // A supplied ground path can be a Flash landing outside the walk margin.
+function defensePath(g,u,kind,groundAt){
+  if(groundAt)return groundAt
+  if((u.halberd||u.tempestDash)&&tracksMovement(kind))return
+  return defenseMotion(g,u)
+}
+
 export function projectileImpact(g,u,p,kind,groundAt){
-  const walk=groundAt??defenseMotion(g,u)
-  const moving=(u.halberd||u.tempestDash)&&tracksMovement(kind)
-  const point=walk&&(groundAt||!moving)?walk(impactTime(g.time,0)):u
+  const walk=defensePath(g,u,kind,groundAt)
+  const point=walk?walk(impactTime(g.time,0)):u
   const f=flight(g,u,p,kind,undefined,point)
   if(!f)return
   // A possible bounce is not a committed hit for shield decisions.
@@ -253,22 +258,30 @@ export function projectileImpact(g,u,p,kind,groundAt){
 // Count prior sweeps first, then break same-tick ties by distance and
 // unit order. Immunity still spends a visit. Never sample a hidden body.
 export function oakThreat(g,u,p,groundAt){
-  const walk=groundAt||defenseMotion(g,u)
+  const walk=defensePath(g,u,'oak',groundAt)
   const f=flight(g,u,p,'oak',undefined,walk?walk(impactTime(g.time,0)):u)
-  if(!f)return
-  const at=contact(g,u,f,{walk})
-  if(at==null)return
-  const point=walk?walk(at):u
-  const along=(point.x-p.x)*f.v.x+(point.y-p.y)*f.v.y
+  const hit=f&&impact(g,u,f,{walk})
+  if(!hit)return
+  const {at,route}=hit
+  // Match the live sort from the original muzzle, even for a tied crossing.
+  const distance=e=>(e.x-p.origin.x)*f.v.x+(e.y-p.origin.y)*f.v.y
+  const along=distance(route||u)
   let count=p.seen.size,earlier=true
   for(const e of g.units){
     if(e===u){earlier=false;continue}
     if(!e.hp||e.team===p.u.team||e.kind==='tower'||e.kind==='base'||e.buff&&e.returning||p.seen.has(e))continue
     const x=e.x-p.x,y=e.y-p.y
     const d=x*f.v.x+y*f.v.y,side=y*f.v.x-x*f.v.y
-    if(Math.abs(side)>f.width+1e-8||d< -f.back-1e-8||d>f.end+1e-8||g.concealed(e,u.team))continue
-    const when=contact(g,e,{...f,along:d,side})
-    if(when<at||when===at&&(d<along||d===along&&earlier))count++
+    const moving=e.halberd||e.tempestDash
+    if(!moving&&(Math.abs(side)>f.width+1e-8||d< -f.back-1e-8||d>f.end+1e-8))continue
+    if(g.concealed(e,u.team))continue
+    const path=moving?t=>projectilePoint(g,e,t):null
+    const when=contact(g,e,{...f,along:d,side},{walk:path})
+    if(when<at)count++
+    else if(when===at){
+      const other=distance(path?path(at):e)
+      if(other<along||other===along&&earlier)count++
+    }
   }
   return {at,power:p.damage*oakScale(count)}
 }

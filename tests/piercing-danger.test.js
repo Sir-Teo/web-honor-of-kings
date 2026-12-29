@@ -6,7 +6,7 @@ import {blastLabel} from '../web/blast-danger.js'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {bombAdvice,blastAllies,flashBomb} from '../web/bomb-safety.js'
-import {flashPiercing,piercingDanger,projectileImpact} from '../web/piercing-danger.js'
+import {flashPiercing,oakThreat,piercingDanger,projectileImpact} from '../web/piercing-danger.js'
 import {flashLanding} from '../web/common.js'
 import {evadeProjectile} from '../web/bot-combat.js'
 import {inSight} from '../web/vision.js'
@@ -1327,16 +1327,18 @@ function crossingSweep(id,actor=193,blocker=false){
   Object.assign(k,{x:51,y:50,ranks:[1,1,1],nextShop:99})
   if(blocker){g.heroes.push(k);g.units.push(k)}
   const step=(n=1)=>{while(n-->0)g.tick(dt)}
-  const shots=()=>id===153?g.daggers:g.dajiShots
+  const shots=()=>id===153?g.daggers:id===174?g.oakBolts:g.dajiShots
   function fire(){
     assert.ok(g.cast(a,id===153?1:0,east))
     return shots()[0]
   }
-  function check(at){
+  function check(at,power){
     assert.ok(shots().length)
     while(g.time<3&&shots().length&&!u.taken){
       assert.equal(piercingDanger(g,u)?.hits[0]?.at,at)
-      assert.equal(incomingHits(g,u)?.find(hit=>hit.source===shots()[0])?.at,at)
+      const hit=incomingHits(g,u)?.find(hit=>hit.source===shots()[0])
+      assert.equal(hit?.at,at)
+      if(power!=null)assert.equal(hit.power,power)
       step()
     }
     assert.equal(u.taken?g.time:undefined,at)
@@ -1388,5 +1390,75 @@ test('Sling and Soul Impact skip airborne heroes and catch a landing on its firs
     fire()
     step(id===153?3:11)
     check(arrival?arrival/30:undefined)
+  }
+})
+
+test('Oak Bolt tracks both steps of Blade Tempest from the child release but keeps Flash fixed',()=>{
+  for(const enter of [false,true]){
+    const {g,u,fire,step,check}=crossingSweep(174)
+    const delay=enter?14:20
+    Object.assign(u,{x:enter?50:53,y:enter?54:50})
+    fire()
+    step(delay)
+    assert.ok(g.cast(u,1,enter?north:{x:0,y:1}))
+    step(21-delay)
+    const [p]=g.oakBolts
+    assert.ok(p.flyAt>g.time&&!piercingDanger(g,u)&&!oakThreat(g,u,p))
+    step()
+    assert.equal(oakThreat(g,u,p,()=>({x:53,y:50})).at,28/30)
+    assert.equal(oakThreat(g,u,p,()=>({x:53,y:54})),undefined)
+    check(enter?28/30:undefined,enter?p.damage:undefined)
+  }
+})
+
+test('Oak Bolt loses power to an earlier visible crossing even through physical immunity',()=>{
+  for(const enter of [false,true]){
+    const {g,u,k,fire,step,check}=crossingSweep(174,193,true)
+    u.x=55
+    const delay=enter?14:20
+    Object.assign(k,{x:enter?50:53,y:enter?54:50})
+    fire()
+    step(delay)
+    assert.ok(g.cast(k,1,enter?north:{x:0,y:1}))
+    k.immune=2
+    step(22-delay)
+    const [p]=g.oakBolts
+    const concealed=g.concealed.bind(g)
+    g.concealed=(e,team)=>e===k||concealed(e,team)
+    assert.equal(oakThreat(g,u,p).power,p.damage)
+    g.concealed=concealed
+    check(1,p.damage*(enter ? .85 : 1))
+    assert.equal(k.taken,0)
+    assert.equal(p.seen.has(k),enter)
+  }
+})
+
+test('same-tick Oak Bolt visits use projected distance first and spawn order only on a tie',()=>{
+  for(const [x,earlier,scale] of [[52.45,false,.85],[52.5,false,1],[52.5,true,.85],[52.55,true,1]]){
+    const {g,u,k,fire,step,check}=crossingSweep(174,193,true)
+    u.x=55
+    k.x=x
+    if(earlier)g.units.reverse()
+    fire()
+    step(22)
+    const [p]=g.oakBolts
+    assert.ok(g.cast(k,1,east))
+    check(1,p.damage*scale)
+    assert.equal([...p.seen][0],scale===1?u:k)
+  }
+})
+
+test('a late landing can spend an Oak Bolt visit on the same tick as the next victim',()=>{
+  for(const delay of [14,15]){
+    const {g,u,k,fire,step,check}=crossingSweep(174,123,true)
+    u.x=55
+    k.x=52
+    assert.ok(g.cast(k,2,{...east,distance:1}))
+    step(delay)
+    fire()
+    step(22)
+    const [p]=g.oakBolts
+    check((delay+30)/30,p.damage*(delay===15 ? .85 : 1))
+    assert.equal(p.seen.has(k),delay===15)
   }
 })
