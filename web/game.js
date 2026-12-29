@@ -102,7 +102,7 @@ import {castAngela,advanceFire,burnPerStack,addBurning} from './angela.js'
 import {castDian,advanceDian,leapTarget,leapFacing,chargeRange as dianReach,beginCleave,outburstHeal,furyDamage} from './dian-wei.js'
 import {castKaizer,beginTempest,advanceTempest,advanceBlade,armorBlock,kaizerFlatMove,tempestReach,projectilePoint} from './kaizer.js'
 import {leaveSweep,brandReach} from './kaizer-motion.js'
-import {tapRam} from './lian-po-release.js'
+import {tapRam,lianOrigin,lianTarget} from './lian-po-release.js'
 import {tapBrand} from './brand-aim.js'
 import {castGao,advanceGao,shadowCooldown,shadowRadius,shadowRemaining} from './gao.js'
 import {advanceMech,castMech,mechSpeed,slamMech} from './liu-shan.js'
@@ -1837,17 +1837,19 @@ export class Match{
     const swing=u===human&&(!aim||portrait)&&(id===114&&i===1||id===123&&!i)?strikeRelease(this,i):undefined
     const dash=u===human&&(id===167||id===193)&&i===1&&(!aim||portrait)?dashRelease(this):undefined
     const soul=u===human&&id===123&&i===1&&(!aim||portrait)?soulFrame(this):undefined
-    const origin=soul?soul.origin:swing?swing.origin:dash?dash.origin:u===human&&id===142&&(!aim||portrait)?flameOrigin(this,u,i):
+    const lianWait=u===human&&id===105&&(i===0||i===2)&&(!aim||portrait)&&previewWait(this,i)
+    const origin=lianWait?lianOrigin(this,i,advanceTime(t,lianWait)):soul?soul.origin:swing?swing.origin:dash?dash.origin:u===human&&id===142&&(!aim||portrait)?flameOrigin(this,u,i):
       u===human&&id===537&&i<2&&(!aim||portrait)?thunderOrigin(this,u,previewWait(this,i)):
       u===human&&id===153&&i>0&&(!aim||portrait)?gaoOrigin(this,u,i,previewWait(this,i)):
       (moon||cloud||star)&&!aim&&!portrait?yingOrigin(this,u,i,previewWait(this,i)):
       u===human&&groundCast(id,i)?blastOrigin(this,i):castOrigin(u,i,t)??u
     // Both sources are already validated. Hiding portrait buttons must
     // not disable a hero lock acquired with the precision wheel.
-    const blast=u===human&&(!aim||portrait)&&groundCast(id,i)&&blastRelease(this,i)
+    const releasePoint=lianWait?lianTarget(this,Math.round(lianWait*tickRate)):
+      u===human&&(!aim||portrait)&&groundCast(id,i)&&blastRelease(this,i)
     const lockedAim=chosen&&(portrait||!aim||useLock)
     if(lockedAim){
-      const p=swing?.point(chosen)??(blast?blast(chosen):chosen)
+      const p=swing?.point(chosen)??(releasePoint?releasePoint(chosen,true):chosen)
       aim={...dir(origin,p),distance:dist(origin,p)}
     }
     // Daji's ultimate samples a fresh eligible target for every heart.
@@ -1882,7 +1884,7 @@ export class Match{
         return {indicator,target,aim,v:dir(u,target)}
       }
     }
-    else if(u===human&&!aim&&!hearts)target=this.tapTarget(i,spec,direct,origin,dash?.point??soul?.predict??swing?.point??blast)
+    else if(u===human&&!aim&&!hearts)target=this.tapTarget(i,spec,direct,origin,dash?.point??soul?.predict??swing?.point??releasePoint)
     else if(id===129&&i===2)target=leapTarget(this,u,aim)
     else if(id===174&&i===2)target=vaultTarget(this,u,aim)
     else if(id===166&&i===2)target=excaliburTarget(this,u,aim)
@@ -1906,8 +1908,11 @@ export class Match{
       if(this.settings.noTarget==='cancel')return {error:'No enemy in range'}
       const {x,y}=move
       if(x||y)aim=unit(x,y)
+      // A prior Ram drag can leave its wheel distance on u.face. A
+      // no-target Tremor inherits the heading only, at full reach.
+      else if(id===105&&i===2)aim={x:u.face.x,y:u.face.y}
     }
-    const placement=blast&&target?.tempestDash&&blast(target)
+    const placement=releasePoint&&target?.tempestDash&&releasePoint(target)
     const directStrike=swing&&target&&!aim&&strikeFacing(u,dir(origin,swing.point(target)))
     if(soul?.predict&&target){
       const p=soul.predict(target)??target
@@ -1930,7 +1935,7 @@ export class Match{
     }else if(cloud&&target?.hero&&!portrait&&(!aim||lockedAim)){
       aim=tapCloud(this,target,aim||dir(origin,target),lockedAim,origin)??aim
     }else if(id===105&&!i&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)){
-      aim=tapRam(this,target,aim||dir(origin,target),lockedAim)??aim
+      aim=tapRam(this,target,aim||dir(origin,placement||target),lockedAim)??aim
     }else if(id===123&&!i&&u===human&&target?.hero&&!portrait&&(!aim||lockedAim)&&
       (this.settings.leadAim||this.settings.groupAim&&!lockedAim)){
       aim=tapThrust(this,target,aim||directStrike||strikeFacing(u,dir(u,target)),lockedAim)??aim

@@ -261,7 +261,9 @@ function fitResist(bar,camp,box,blocks,occupied,w,h){
   },avoid,width,height,left,0,{gap:1,depth:0})
   // A reserved effect slot may leave room only for the settled label.
   // Lower that narrow frame by at most six pixels, still above the body.
-  for(const [k,drop] of [[bar.heroScale,0],[.32,0],[.32,6]]){
+  // When both heroes meet directly under the monster, raise the
+  // compact strip above the player and stack the camp above Resist.
+  for(const [k,drop] of [[bar.heroScale,0],[.32,0],[.32,6],[.32,-18]]){
     const y=Math.round(bar.y)+drop,rise=drop?30:42
     const up=Math.ceil(17*k),down=Math.ceil(43*k),dial=Math.ceil(149*k)
     const strip=slot(y-up,dial+Math.ceil(97*k),up+down,Math.round(bar.x)-dial,26)
@@ -291,7 +293,7 @@ function fitResist(bar,camp,box,blocks,occupied,w,h){
       slot(y-up-size-2,size,size,bar.x-size/2,90,taken))
     if(size&&!tile)continue
     const row=above(camp.x,camp.y,camp.x-box.left,box.right-camp.x,camp.above,camp.below,
-      fixed.concat(strip,status,tile||[]),w,60)
+      fixed.concat(strip,status,tile||[]),w,drop<0?66:60)
     if(!row)continue
     bar.x=bar.bounds.x=x
     bar.compact={y,k,settled:!!drop}
@@ -321,16 +323,22 @@ function fitResist(bar,camp,box,blocks,occupied,w,h){
 // the dial. Keep the opening animation and duration track on screen.
 function liftControlled(bar,fixed,occupied,blocks,w,h){
   const k=.32
-  for(const dx of [0,-6,6,-12,12,-18,18]){
+  // Mid-leap the body itself may block the row above the player.
+  // Allow one half-track sideways so the strip can sit beside them.
+  const shifts=bar.resistingAlly?[0,-6,6,-12,12,-18,18,-24,24,-30,30]:[0,-6,6,-12,12,-18,18]
+  for(const dx of shifts){
     const x=Math.round(bar.x)+dx
     const row=above(x,bar.y,48,32,6,14,fixed,w,44,null,false,0)
     if(!row||row.bottom>h-2||row.y<44)continue
     const start=Math.round(x-93*k)+93*k
-    const label=topSlot({left:Math.max(1,start-73),right:Math.min(w-1,start+63),top:row.y-42,bottom:row.y},
-      fixed,74,42,start-42,0,{gap:1,depth:0})
+    // A new stack in the effects row can block the opening animation.
+    // Preserve the full Resist caption at its settled size in that gap.
+    const caption=rise=>topSlot({left:Math.max(1,start-73),right:Math.min(w-1,start+63),
+      top:row.y-rise,bottom:row.y},fixed,74,rise,start-42,0,{gap:1,depth:0})
+    const label=caption(42)||bar.resistingAlly&&caption(30)
     if(!label)continue
     bar.x=bar.bounds.x=x
-    bar.compact={y:row.y,k}
+    bar.compact={y:row.y,k,settled:label.height===30}
     bar.hideName=true
     bar.controlShift=label.left+42-start
     Object.assign(bar.bounds,row)
@@ -819,8 +827,10 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
   }
 
   for(const b of heroes){
-    if(!b.stunnedAlly||b.compact||b.smallControl||b.sideStatus||b.y<0||b.y>=h)continue
-    const hidden=focus&&crosses(b.bounds,focusBox,-44)&&
+    if(b.compact||b.smallControl||b.sideStatus||b.y<0||b.y>=h)continue
+    const resist=b.resistingAlly&&!b.will&&!focus
+    if(!b.stunnedAlly&&!resist)continue
+    const hidden=(resist||focus&&crosses(b.bounds,focusBox,-44))&&
       heroes.some(a=>a.primary&&framesOverlap(a,b,3))
     if(!hidden&&!units.some(m=>{
       if(m.u.kind!=='minion'||!m.finish)return false
@@ -832,14 +842,27 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
       if(m.u.kind==='minion'&&!m.selection)fixed.push(bounds(m))
       if(m.core)fixed.push(m.core)
     }
+    // Reserve the soldier's row before lifting Resist. A raised fist can
+    // close the gap beside the player's HP as the combat clip arrives.
+    if(resist&&!(b.body?.bottom<b.y))for(const m of units){
+      if(!m.laneBody||m.timer||m.above+m.below>16)continue
+      const left=m.x-m.width/2,end=left+m.width*m.u.hp/m.u.max
+      const front=heroes.find(a=>a.primary&&a.u.team!==m.u.team&&coversFill(a,left,end,m.y,m.h))
+      if(!front)continue
+      const bottom=Math.floor(front.bounds.top)
+      fixed.push({left:m.x-m.left,right:m.x+m.right,top:bottom-Math.ceil(m.above+m.below)-3,bottom})
+    }
     liftControlled(b,fixed,occupied,blocks,w,h)
   }
 
-  // A knock-up can wedge a soldier between the player's bar and the
-  // launching hero. Keep the opening badge, progress and HP together.
-  // Only raise the compact ally if both complete rows will fit.
+  // A soldier can be pinned between the player's bar and a launching
+  // hero even before the knock-up. A side-by-side formation leaves
+  // space below the ally instead of between the two hero bars.
+  const beside=heroes.some(a=>a.resistingAlly&&a.compact&&heroes.some(p=>p.primary&&
+    a.bounds.bottom>p.bounds.top&&a.bounds.top<p.bounds.bottom))
   for(const m of units){
-    if(!m.launched||m.selection||m.timer||m.bonus||m.missed||m.threat||m.u.vanguard||
+    if(!m.launched&&!(beside&&m.laneBody&&m.above+m.below<=16))continue
+    if(m.selection||m.timer||m.bonus||m.missed||m.threat||m.u.vanguard||
       m.y<0||m.y>=h||!(m.u.hp<m.u.max))continue
     const left=m.x-m.width/2,end=left+m.width*m.u.hp/m.u.max
     const front=heroes.find(a=>a.primary&&m.u.team!==a.u.team&&coversFill(a,left,end,m.y,m.h))

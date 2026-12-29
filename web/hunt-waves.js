@@ -1,4 +1,4 @@
-import {activeTremor,tremorFrames} from './tremor-farm.js'
+import {pendingTremor,tremorFrames} from './tremor-farm.js'
 import {activeMagma,magmaFields} from './magma-farm.js'
 import {activeDian,dianFields} from './dian-farm.js'
 import {activeHalberd,halberdFrames} from './halberd-farm.js'
@@ -44,7 +44,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   if(v===g.falcon)return
   const lightning=g.thunderWaves.length||g.shots.some(s=>s.thunder)||g.queue.some(j=>j.fn.echo)
   const hasQiao=g.heroes.some(a=>a.fan?.x!=null)||g.queue.some(j=>j.fn.breeze?.strike||j.fn.meteor)
-  const hasTremor=g.queue.some(job=>activeTremor(job,u.team))
+  const hasTremor=pendingTremor(g,u.team)
   const hasMagma=g.queue.some(job=>activeMagma(job,u.team))
   const hasDian=g.queue.some(job=>activeDian(job,u.team))
   const hasHalberd=g.heroes.some(a=>activeHalberd(a,u.team))
@@ -103,7 +103,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
     if(!m.hp||m.returning||g.concealed(m,u.team))continue
     const a=m.aggro
     if(a&&g.concealed(a,u.team))continue
-    bodies.set(m,Object.assign(Object.create(m),{route:m.route?.slice()}))
+    bodies.set(m,Object.assign(Object.create(m),{original:m,route:m.route?.slice()}))
   }
   const target=bodies.get(v)
   if(!target)return
@@ -300,10 +300,11 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
       waves.push({u:a,at,name,power,point,magic:false,order:-.25,hammer:true,conditional:true})
     else if(landed)damageOther(a,m,power,'hammer',point,false)
   }
-  function tremorHit({u:a,at,order,point,power,launch},m){
+  function tremorHit({u:a,at,order,point,power,launch,ram},m){
     const landed=spellLands(m,a,launch,at)
     if(m.teleportGuards||guarded?.has(m))return false
-    if(m===target)waves.push({u:a,at,order,point,power,launch,magic:false,name:'Tremor Smash',
+    if(m===target)waves.push({u:a,at,order:ram?-.75:order,point,power,launch,magic:false,
+      name:ram?'Burst Ram':'Tremor Smash',ram,
       tremor:{x:m.x,y:m.y},conditional:true})
     else if(landed)damageOther(a,m,power,'pulse',point,false)
     return landed
@@ -439,6 +440,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
     if(sling?.daggers.length)advanceDaggers(sling,dt)
     if(blade?.shots.length)blade.advance()
     motion?.move()
+    tremor?.ram(sim,tremorHit)
     mech?.advance(sim,mechHit)
     hammer?.advance(sim,hammerHit)
     magma?.pull(sim)

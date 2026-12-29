@@ -382,3 +382,154 @@ test('a reversal clears the approaching hammer, and a fixed Flash landing stays 
   step(24)
   assert.equal(h.taken,0)
 })
+
+test('the alternating mech slow can keep a runner in a later pulse unless control immunity holds',()=>{
+  for(const [side,slow,free] of [[3.75,4,3],[5.75,5,4]])for(const guard of [false,true]){
+    const {g,h,u,step}=scene(114)
+    g.settings.autoAttack=false
+    h.x=u.x=51
+    h.y=50+side
+    if(guard)h.indomitable=6
+    g.input.move={x:0,y:-1}
+    const state=()=>[h.hp,h.x,h.y,h.mechSlow,h.mechRate,h.stun,u.mechSpin.count,g.seed]
+    const before=state(),danger=spinDanger(g,h),forecast=incomingFire(g,h)
+    const ticks=[18,33,48,63,78].slice(0,guard?free:slow)
+    assert.deepEqual(danger.frames.map(f=>f.at),ticks.map(n=>n/30))
+    assert.equal(danger.entering,side>4)
+    assert.equal(shroudThreat(g,h).at,.6)
+    assert.deepEqual(state(),before)
+    const hits=[],slows=[]
+    for(let i=1;i<=93;i++){
+      const damage=h.taken,until=h.mechSlow
+      step()
+      if(i===27)assert.ok(Math.abs(h.taken-forecast.hpLoss)<1e-6)
+      if(damage<h.taken)hits.push(i)
+      if(h.mechSlow!==until)slows.push(i)
+    }
+    assert.deepEqual(hits,ticks)
+    assert.deepEqual(slows,guard?[]:ticks.filter((_,i)=>i%2===0))
+  }
+})
+
+test('a blocked Robo Smash leaves the runner free to escape later mech pulses',()=>{
+  for(const block of [false,true]){
+    const {g,h,u,step}=scene(114)
+    g.settings.autoAttack=false
+    h.x=u.x=51
+    h.y=52.15
+    step(3)
+    assert.ok(g.cast(u,1,{x:0,y:1}))
+    if(block)h.shroud=1
+    g.input.move={x:0,y:1}
+    const warning=spinDanger(g,h),forecast=incomingFire(g,h)
+    assert.deepEqual(warning.frames.map(f=>f.at),block?[.6]:[.6,1.1,1.6])
+    assert.deepEqual(incomingHits(g,h).map(hit=>hit.at),[.4,.6])
+    assert.equal(warning.blocked,block)
+    const hits=[],hurt=g.hurt
+    g.hurt=function(a,b,...args){
+      if(a===u&&b===h)hits.push(g.time)
+      return hurt.call(this,a,b,...args)
+    }
+    step(27)
+    assert.ok(Math.abs(h.taken-forecast.hpLoss)<1e-6)
+    step(63)
+    assert.deepEqual(hits,block?[.6]:[.4,.6,1.1,1.6])
+  }
+})
+
+test('Robo Smash cuts off Tempest after its contact step and resumes only a held walk',()=>{
+  for(const walk of [false,true]){
+    const {g,h,u,step}=scene(114,193)
+    g.settings.autoAttack=false
+    h.x=u.x=51
+    h.y=51.2
+    step(3)
+    const away={x:0,y:1}
+    assert.ok(g.cast(u,1,away))
+    assert.ok(g.cast(h,1,away))
+    if(walk)g.input.move=away
+    const dash=h.tempestDash
+    const ticks=walk?[.6,1.1]:[.6,1.1,1.6,2.1,2.6,3.1]
+    assert.deepEqual(spinDanger(g,h).frames.map(f=>f.at),ticks)
+    assert.deepEqual(incomingHits(g,h).map(hit=>hit.at),[.4,.6])
+    assert.equal(h.tempestDash,dash)
+    assert.ok(!dash.cancelled)
+    const hits=[]
+    for(let i=4;i<=93;i++){
+      const before=h.taken
+      step()
+      if(h.taken>before)hits.push(g.time)
+    }
+    assert.ok(dash.cancelled)
+    assert.deepEqual(hits,[.4,...ticks])
+  }
+})
+
+test('a simultaneous hammer and mech pulse spend one Shroud and let Recall finish',()=>{
+  const {g,h,u,step}=scene(114)
+  const hammer=g.makeHero(hero(117),u.team,1)
+  Object.assign(hammer,{x:50,y:50,ranks:[1,1,1],revealed:30})
+  g.heroes.unshift(hammer)
+  g.units.push(hammer)
+  step(6)
+  assert.ok(g.cast(hammer,2))
+  assert.ok(g.cast(h,0))
+  h.recall=.8
+  assert.deepEqual(incomingHits(g,h).map(hit=>hit.u.hero.id),[114,117])
+  assert.equal(incomingFire(g,h).damage,0)
+  assert.ok(!spinDanger(g,h)&&!utilityThreats(g,h)?.recall)
+  step(12)
+  assert.equal(h.shroud,0)
+  assert.equal(h.taken,0)
+  step(6)
+  assert.equal(h.returnedAt,.8)
+})
+
+test('a Cudgel spending Shroud before Robo Smash exposes the next mech pulse',()=>{
+  const {g,h,u,step}=scene(114)
+  const staff=g.makeHero(hero(167),u.team,1)
+  Object.assign(staff,{x:50,y:50,ranks:[1,1,1],revealed:30})
+  g.heroes.push(staff)
+  g.units.push(staff)
+  step(4)
+  assert.ok(g.cast(u,1,{x:1,y:0}))
+  assert.ok(g.cast(staff,2))
+  assert.ok(g.cast(h,0))
+  const damage=incomingFire(g,h).damage
+  assert.equal(damage,u.mechSpin.damage)
+  step(5)
+  assert.equal(h.invulnerable,.5)
+  const shield=h.shield
+  step(4)
+  assert.equal(h.shield,shield)
+  assert.ok(!h.stun)
+  step(5)
+  assert.equal(shield-h.shield,damage)
+  assert.equal(h.mechSlow,1.1)
+})
+
+test('mech prompts and Flash respond to a stick reversal, a Tempest crossing and an airborne miss',()=>{
+  for(const [id,tick] of [[174,18],[193,18],[123,48]]){
+    const {g,h,u,step}=scene(114,id)
+    g.settings.autoAttack=false
+    u.x=h.x=51
+    h.y=55.5
+    const away={x:0,y:1},toward={x:0,y:-1,distance:4}
+    if(id===174){
+      g.input.move=toward
+      const point=flashLanding(h,away)
+      assert.equal(windsThreat(g,h).hit.at,.6)
+      assert.equal(flashThreat(g,point).label,'Clears spin')
+      g.input.move=away
+      assert.ok(!windsThreat(g,h)&&!spinDanger(g,h)&&!flashThreat(g,point))
+      g.input.move=toward
+    }else assert.ok(g.cast(h,id===193?1:2,toward))
+    const danger=spinDanger(g,h)
+    assert.equal(danger.first.at,tick/30)
+    assert.ok(danger.entering&&!danger.exit)
+    step(tick-1)
+    assert.equal(h.taken,0)
+    step()
+    assert.ok(h.taken>0)
+  }
+})

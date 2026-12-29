@@ -9,8 +9,7 @@ import {beamContacts} from './beam-forecast.js'
 import {dist} from './kits.js'
 import {visibleField,fieldContact,cudgelContact,nextScan,scanEnd,groundPulse,insidePulse} from './pulse-fields.js'
 import {inSight,visibleWarning} from './vision.js'
-import {spinThreats} from './spin-contacts.js'
-import {mechContacts,clawContact,slamContact} from './liu-shan.js'
+import {physicalSpinThreats,spinThreats} from './spin-contacts.js'
 import {arrowThreats,oakThreat,projectileImpact} from './piercing-danger.js'
 import {defenseMotion,homingMotion} from './homing-arrival.js'
 import {strafeThreats} from './strafe-danger.js'
@@ -91,7 +90,7 @@ export function skillThreats(g,h,add,groundAt){
   }
   // Match.tick resolves claw and slam, then the mech spin. Wuyan's
   // hammer follows the mech impacts even if her hero is listed first.
-  let hammer,warrior,hasArena=false,hasVault=false,hasQueuedDash=false,hasBeam=false,hasFan=false,hasSunBin=false,hasThunder=false
+  let physical=false,warrior,hasArena=false,hasVault=false,hasQueuedDash=false,hasBeam=false,hasFan=false,hasSunBin=false,hasThunder=false
   const heroes=g.heroes
   for(let i=0;i<heroes.length;i++){
     const u=heroes[i]
@@ -114,25 +113,11 @@ export function skillThreats(g,h,add,groundAt){
         add({at,u,power:p.damage,slot:0,spell:true,requiresContact:true,shot:p,source:p})
     }
     if(u.whirls&&visible(u,u))spinThreats(g,u,h,horizon,add,groundAt)
-    if(u.hurricane&&visible(u,u))hammer=u
+    if(u.hurricane||u.mechJump||u.claw||u.mechSpin)physical=true
     if(u.warrior&&visible(u,u))warrior=u
     if(u.rising>t&&visible(u,u))risingThreats(g,h,u,hidden,add,groundAt)
-    if(!(u.mechJump||u.claw||u.mechSpin)||!visible(u,u))continue
-    // Liu Shan's empowered attack checks physical immunity before
-    // spell blocking and launching the target, just like Robo Smash.
-    if(u.claw){
-      const cast=u.claw,at=impactTime(t,cast.start+clawContact-t)
-      if(!(h.immune>at)&&mechContacts(g,u,1,cast.face,u).includes(h))
-        add({at,u,power:cast.damage,slot:1,spell:true,source:cast,stun:true,requiresContact:true})
-    }
-    if(u.mechJump){
-      const cast=u.mechJump,at=impactTime(t,cast.start+slamContact-t)
-      if(!(h.immune>at)&&mechContacts(g,u,0,cast.face,cast).includes(h))
-        add({at,u,power:cast.damage,slot:0,spell:true,source:cast,stun:true,requiresContact:true})
-    }
-    if(u.mechSpin)spinThreats(g,u,h,horizon,add)
   }
-  if(hammer)spinThreats(g,hammer,h,horizon,add,groundAt)
+  if(physical)physicalSpinThreats(g,h,horizon,add,groundAt)
   // The armor pulses are queued after the hero motion pass.
   if(warrior)spinThreats(g,warrior,h,horizon,add,groundAt)
   // Cleave enqueues a basic hit. Skills such as Outburst can trigger

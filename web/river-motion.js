@@ -80,13 +80,13 @@ export function aimedRiverMotion(g,guide){
 
 // A held direction resumes after landing. A flick is spent in flight.
 // Neutrals normally resolve after the hero has taken that tick's step.
-export function riverPath(g,motion,fightAt,walkFirst){
+export function riverPath(g,motion,fightAt,walkFirst,walkAs){
   const {move,attack}=g.input,{end,to,point,valiantUntil}=motion
   let walk
   if(!attack&&(move.x||move.y)){
     const runner={...g.player,...to,walkFrom:end}
     if(valiantUntil)runner.valiantUntil=valiantUntil
-    walk=steeringPath(g,runner,fightAt)
+    walk=steeringPath(g,runner,fightAt,walkAs)
   }
   return at=>at<=end?point(at):walk?walk(walkFirst?advanceTime(at,1/tickRate):at):to
 }
@@ -94,7 +94,7 @@ export function riverPath(g,motion,fightAt,walkFirst){
 // Scans in the job queue run after displacement and before walking.
 // The first unblocked contact grounds Nimbus or starts combat before
 // that tick's next step. Revisit later scans along the resulting path.
-export function pulseRoute(g,u,groundAt){
+export function pulseRoute(g,u,groundAt,walkAs){
   // A held stick cancels Recall after the next queue pass. Nimbus
   // returns to its last safe point before that first walking step.
   const next=impactTime(g.time,0)
@@ -105,8 +105,8 @@ export function pulseRoute(g,u,groundAt){
   const ride=!groundAt&&!cancel&&u.nimbus&&ridePath(g,u)
   const motion=!groundAt&&u===g.player&&riverMotion(g)
   const path=fightAt=>{
-    if(!runner)return motion?riverPath(g,motion,fightAt,false):homingMotion(g,u,fightAt)
-    const walk=moves&&!g.input.attack&&steeringPath(g,runner,fightAt)
+    if(!runner)return motion?riverPath(g,motion,fightAt,false,walkAs):homingMotion(g,u,fightAt,false,walkAs)
+    const walk=moves&&!g.input.attack&&steeringPath(g,runner,fightAt,walkAs)
     return at=>at<=next?u:walk?walk(at):runner
   }
   let route=groundAt||ride?.before||path()
@@ -115,6 +115,14 @@ export function pulseRoute(g,u,groundAt){
     fixed:!route&&!u.halberd,
     returned:at=>recall&&recall<at-1e-8,
     targetAt:at=>route?route(at):halberdPoint(u,at),
+    // Tempest moves before a claw or slam. On a stun its next step
+    // is cancelled, so only a held walk can resume from this point.
+    stopDash(at,p){
+      if(groundAt||!u.tempestDash||at+1e-8>=u.tempestDash.end)return
+      const body={...u,x:p.x,y:p.y,tempestDash:null,walkFrom:at}
+      const walk=moves&&!g.input.attack&&steeringPath(g,body,at,walkAs)
+      route=walk||(()=>p)
+    },
     contact(at){
       if(!first)return
       first=false

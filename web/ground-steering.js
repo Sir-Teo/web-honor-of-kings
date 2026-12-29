@@ -117,7 +117,7 @@ export function combatRunner(u,at){
 
 // Share the same pre-walk positions across overlapping fields. Only
 // advance as far as the next requested scan, never the full spell.
-export function steeringPath(g,u,fightAt){
+export function steeringPath(g,u,fightAt,walkAs){
   if(u.nimbus){
     // A committed ride needs no joystick direction. Sample the pose
     // immediately before the impact tick, including the launch delay.
@@ -139,7 +139,8 @@ export function steeringPath(g,u,fightAt){
     while(points.length<=step){
       const t=advanceTime(g.time,points.length*dt)
       const p={...points.at(-1)}
-      walkGround(p,dir,walkStep(g,fighting&&t>=fightAt?fighting:u,dir,t,dt))
+      const actor=fighting&&t>=fightAt?fighting:u
+      walkGround(p,dir,walkStep(g,walkAs?walkAs(actor,t):actor,dir,t,dt))
       points.push(p)
     }
     return points[step]

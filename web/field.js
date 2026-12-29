@@ -1453,7 +1453,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         defenseCache.piercing=piercingDanger(game,player,undefined,flashPoint)
         if(hasFan)defenseCache.fan=fanDanger(game,player)
         if(fire)defenseCache.beam=beamWarning(game)
-        if(hasSpin&&game.heroes.some(u=>u.whirls||u.warrior||u.hurricane))defenseCache.spin=spinDanger(game,player)
+        if(hasSpin&&game.heroes.some(u=>u.whirls||u.warrior||u.hurricane||u.mechSpin))defenseCache.spin=spinDanger(game,player)
         if(hasYu)defenseCache.vault=vaultWarning(game)
         if(game.rockets.length||game.sunArrows.length)defenseCache.shot=shotWarning(game)
         if(game.warnings.length)defenseCache.ground=groundWarning(game,flashPoint)
@@ -4667,9 +4667,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(pierce)for(const {target,p,inside,dodged} of pierce.trails)if(!dodged)markStride(target,p,inside)
     const leapMiss=pierce?.trails.find(h=>h.dodged)
     if(leapMiss)piercingHints.push(leapMiss.target.hero.name+' dodges')
-    const dodges=leapMiss?[leapMiss.target]:notes?.dodge?[notes.dodge]:brand?.dodge?[brand.dodge]:shotGuide?.dodge?[shotGuide.dodge]:judgment?.dodges??clock?.dodges??blastAim?.dodges??sweepAim?.dodges??tempest?.dodges
+    const dodges=leapMiss?[leapMiss.target]:notes?.dodge?[notes.dodge]:brand?.dodge?[brand.dodge]:shotGuide?.dodge?[shotGuide.dodge]:judgment?.dodges??clock?.dodges??blastAim?.dodges??sweepAim?.dodges??magma?.dodges??tremor?.dodges??tempest?.dodges
     const dashMiss=brand?.miss?.target.tempestDash&&brand.miss
-    const dashMisses=dashMiss?[dashMiss]:clock?.misses??blastAim?.misses??iceAim?.misses??pierce?.trails.filter(h=>!h.inside&&h.target.tempestDash)??[]
+    const dashMisses=dashMiss?[dashMiss]:clock?.misses??blastAim?.misses??iceAim?.misses??sweepAim?.misses??magma?.misses??tremor?.misses??pierce?.trails.filter(h=>!h.inside&&h.target.tempestDash)??[]
     if(fanLabels?.length||pierce||ice?.length||clock?.center||dashMisses.length||blastAim?.contacts.size||dodges?.length||blastAim?.shieldLabel||sweepAim?.contacts.size||tempest||whirl||magma?.contacts.length||tremor?.contacts.length||advance?.target){
       const taken=chainTaken??occupied.concat(barControls),labels=fanLabels??[]
       const reserve=(x,y)=>taken.push({left:x-s*.6,right:x+s*.6,top:y-1.8*s,bottom:y+s*.3})

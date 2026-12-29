@@ -1,8 +1,9 @@
 import {shroudGuardEnd} from './wukong.js'
 import {controlDuration} from './boots.js'
 import {enemyDistance} from './targeting.js'
-import {tremorPath,tremorPower,tremorSlow} from './lian-po.js'
+import {ramPower,tremorPath,tremorPower,tremorSlow} from './lian-po.js'
 import {tremorRadius} from './lian-po-timing.js'
+import {coversStrike,strikeRange} from './strike-shapes.js'
 import {ramScans} from './ram-assist.js'
 import {castOrigin} from './skill-buffer.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
@@ -11,27 +12,56 @@ import {dist} from './kits.js'
 export const activeTremor=({fn,u,life},team)=>fn.tremorFist&&fn.tremorFist.state===u.tremor&&
   u.team===team&&u.hp&&!u.retired&&u.life===life
 
+export const activeRam=(u,team)=>u.sweepDash?.base!=null&&u.hero?.id===105&&u.team===team&&u.hp&&!u.retired
+
+export const pendingTremor=(g,team)=>g.heroes.some(u=>activeRam(u,team))||
+  g.queue.some(job=>activeTremor(job,team))
+
 // Take the remaining fists directly from the live queue. Each samples
 // its own moving center and reaches different bodies after prior slows.
 export function tremorFrames(g,team,seconds,include){
   if(g.replay)return
-  const fields=[],paths=new Map(),end=g.time+seconds+1e-8
+  const fields=[],rams=[],paths=new Map(),end=g.time+seconds+1e-8
+  for(const u of g.heroes){
+    if(!activeRam(u,team))continue
+    const d=u.sweepDash
+    if(castOrigin(u,1,g.time)!==d.to)continue
+    const frames=ramScans(d,g.time,Math.ceil(seconds*tickRate-1e-8))
+    if(!frames.length)continue
+    if(u.tremor)paths.set(u,tremorPath(g,u,frames))
+    else paths.set(u,at=>frames[Math.round((at-g.time)*tickRate)]?.p??d.to)
+    const seen=new Set(d.seen)
+    for(const {area,at,p} of frames.slice(1)){
+      const radius=strikeRange(area)+1e-8
+      if(include(area.origin,radius,u,u))rams.push({u,at,area,radius,point:p,seen})
+    }
+  }
   for(const [order,job] of g.queue.entries()){
     if(!activeTremor(job,team))continue
     const {u}=job,{state,i}=job.fn.tremorFist
     const at=impactTime(g.time,job.at-g.time)
     if(at>end||i<state.stage)continue
-    if(!paths.has(u)){
-      const frames=u.sweepDash&&castOrigin(u,1,g.time)===u.sweepDash.to&&
-        ramScans(u.sweepDash,g.time,Math.ceil(seconds*tickRate))
-      paths.set(u,tremorPath(g,u,frames))
-    }
+    if(!paths.has(u))paths.set(u,tremorPath(g,u))
     const point=paths.get(u)(at)
     if(include(point,tremorRadius,u,u))
       fields.push({u,at,order,point,i,rank:state.rank,launch:i===2?1:0})
   }
-  if(!fields.length)return
-  return {paths,last:Math.max(...fields.map(f=>f.at)),advance(frame,hit){
+  if(!fields.length&&!rams.length)return
+  const last=Math.max(...fields.map(f=>f.at),...rams.map(f=>f.at))
+  // Each Burst Ram spends its one visit even if the body is immune or
+  // carries Shroud. The stationary tail still scans for late entrants.
+  return {paths,last,ram(frame,hit){
+    for(const {u,at,area,radius,point,seen} of rams){
+      if(Math.abs(frame.time-at)>1e-8)continue
+      for(const b of frame.enemies(u,radius,area.origin)){
+        const target=b.original
+        if(seen.has(target)||!coversStrike(area,area.origin,area.v,b))continue
+        seen.add(target)
+        if(b.invulnerable>at)continue
+        hit({u,at,point,power:ramPower(u.sweepDash.base,u,b),launch:.5,ram:true},b)
+      }
+    }
+  },advance(frame,hit){
     for(const f of fields){
       const {u,at,point,rank,i}=f
       if(Math.abs(frame.time-at)>1e-8)continue
@@ -47,21 +77,23 @@ export function tremorFrames(g,team,seconds,include){
 // The separate homing pass only needs the change to the soldier's
 // route. Damage and death are still priced by laneSpellContacts.
 export function tremorStride(g,team,body,seconds){
-  if(!g.queue.some(j=>activeTremor(j,team)))return
-  const fists=tremorFrames(g,team,seconds,()=>true)
-  if(!fists)return
+  if(!pendingTremor(g,team))return
+  const action=tremorFrames(g,team,seconds,()=>true)
+  if(!action)return
   const frame={enemies:(u,r,p)=>enemyDistance(u,body,p,r,frame.time)>=0?[body]:[]}
+  function control({launch,at},b){
+    if(b.shroud>at){
+      b.shroud=0
+      b.invulnerable=shroudGuardEnd(at)
+      return false
+    }
+    if(launch&&!(b.indomitable>at))
+      b.stun=Math.max(b.stun,advanceTime(at,launch*controlDuration(b,at)))
+    return true
+  }
   return at=>{
     frame.time=at
-    fists.advance(frame,({launch},b)=>{
-      if(b.shroud>at){
-        b.shroud=0
-        b.invulnerable=shroudGuardEnd(at)
-        return false
-      }
-      if(launch&&!(b.indomitable>at))
-        b.stun=Math.max(b.stun,advanceTime(at,launch*controlDuration(b,at)))
-      return true
-    })
+    action.ram(frame,control)
+    action.advance(frame,control)
   }
 }

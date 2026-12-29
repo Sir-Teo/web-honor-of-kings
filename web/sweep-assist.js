@@ -49,15 +49,15 @@ function safeTurn(origin,before,after,ranges,corner){
 // A physical dash can still launch or slow a damage-immune hero.
 const physicalGuard=e=>Math.max(e.shroud||0,Math.min(e.immune||0,e.indomitable||0))
 
-export function assistSweep(g,u,target,direct,{lead,group,origin,wait,steps,corner,limit,distance,reach,scans,guardUntil=physicalGuard}){
+export function assistSweep(g,u,target,direct,{lead,group,origin,wait,steps,corner,limit,distance,reach,scans,dashPoint,guardUntil=physicalGuard}){
   if(!target?.hero||!lead&&!group||!direct.x&&!direct.y)return
   const ticks=steps.at(-1).n
   const samples=wait?steps.map(s=>({n:s.n+wait})):steps
   const paths=[]
   for(const e of group?g.heroes:[target]){
     if(!e.hp||e.retired||e.returning||e.team===u.team||g.concealed(e,u.team))continue
-    if(e.halberd){
-      const points=samples.map(s=>halberdPoint(e,g.time+s.n/tickRate))
+    if(e.halberd||e.tempestDash&&lead&&dashPoint){
+      const points=samples.map(s=>e.halberd?halberdPoint(e,g.time+s.n/tickRate):dashPoint(g,u,e,g.time+s.n/tickRate))
       if(points.some(p=>p&&dist(p,origin)<=reach+1e-8))paths.push({e,points,guard:guardUntil(e)})
       continue
     }
@@ -73,7 +73,7 @@ export function assistSweep(g,u,target,direct,{lead,group,origin,wait,steps,corn
   // A fully blocked dash can lose the last trail sample. Never compare
   // two different scan timelines or steer away from an in-place cast.
   if(before.length!==steps.length)return
-  const retain=!target.halberd&&primary.points&&catches(before,primary)
+  const retain=!target.halberd&&!(target.tempestDash&&dashPoint)&&primary.points&&catches(before,primary)
   function score(frames){
     if(frames.length!==steps.length||!catches(frames,primary,primary.points)||retain&&!catches(frames,primary))return 0
     let count=1

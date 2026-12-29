@@ -3897,3 +3897,92 @@ test('a Tremor Smash slow or launch delays an arrow chasing a marching soldier',
     assert.ok(m.hp<after)
   }
 })
+
+function ramLane(gap,side=0){
+  const state=scene(105,169,5,gap),{g,u,a,m,other}=state
+  Object.assign(a,{ranks:[1,1,1],y:m.y-side})
+  Object.assign(other,{x:47,y:53})
+  assert.ok(g.cast(a,0,{x:1,y:0}))
+  const dash=a.sweepDash
+  const hits=()=>laneSpellContacts(g,u.team,12).get(m)??[]
+  return {...state,dash,hits}
+}
+
+test('Burst Ram redirects Last Hit and respects the swept width and both end caps',()=>{
+  for(const [gap,side,tick] of [[-1.5,0,1],[-1.51,0,0],[4,0,6],[5,1.75,8],[5,1.76,0],[6.5,0,11],[6.51,0,0]]){
+    const {g,u,a,m,other,step,dash,hits,forecast}=ramLane(gap,side)
+    const before=[a.x,a.y,m.hp,m.stun,dash.wave.end.x,dash.seen.size,g.seed]
+    assert.deepEqual(hits().map(h=>[h.kind,h.tick]),tick?[['ram',tick]]:[])
+    assert.equal(forecast().hp<=0,!!tick)
+    assert.equal(lastHitHint(g,m),!tick)
+    assert.equal(lastHitGuide(g)?.unit,tick?other:m)
+    assert.equal(g.auxiliaryTarget('minion'),tick?other:m)
+    assert.equal(lanePlan(g,u,m).target,tick?other:m)
+    assert.deepEqual([a.x,a.y,m.hp,m.stun,dash.wave.end.x,dash.seen.size,g.seed],before)
+    if(tick)g.attack(u,other)
+    step(tick?tick-1:12)
+    assert.equal(m.hp,36)
+    if(tick){
+      step()
+      assert.equal(m.hp,0)
+      step(12)
+      assert.ok(g.fx.some(f=>f.lastHit))
+    }
+    assert.equal(dash.seen.has(m),!!tick)
+  }
+})
+
+test('Burst Ram only spends a visit after the soldier becomes targetable, even on the stationary tail',()=>{
+  for(const [key,wait,tick] of [['untargetableUntil',12,12],['untargetableUntil',13,0],['invulnerable',8,0],['immune',8,0]]){
+    const {m,step,dash,hits}=ramLane(4)
+    m.hp=2000
+    m[key]=wait/30
+    assert.deepEqual(hits().map(h=>h.tick),tick?[tick]:[])
+    assert.equal(dash.seen.size,0)
+    step(11)
+    assert.equal(m.hp,2000)
+    step()
+    assert.equal(m.hp<2000,!!tick)
+    assert.equal(dash.seen.has(m),wait<=12)
+  }
+})
+
+test('Burst Ram and Tremor Smash resolve in the same order as combat against Shroud',()=>{
+  for(const shield of [false,true]){
+    const {g,u,m,step}=scene(169,105,2,5)
+    u.ranks=[1,1,1]
+    m.hp=5000
+    assert.ok(g.cast(u,2,{x:1,y:0,distance:0}))
+    step(31)
+    if(shield)Object.assign(m,{shroud:g.time+1,ranks:[1,1,1]})
+    m.untargetableUntil=advanceTime(g.time,5/tickRate)
+    assert.ok(g.cast(u,0,{x:1,y:0}))
+    const hits=laneSpellContacts(g,u.team,5).get(m)??[]
+    assert.deepEqual(hits.map(h=>[h.kind,h.tick]),shield?[]:[['ram',5],['pulse',5]])
+    assert.equal(u.sweepDash.seen.size,0)
+    const hp=m.hp
+    step(5)
+    assert.equal(m.hp===hp,shield)
+    assert.equal(!!m.shroud,false)
+    assert.ok(u.sweepDash.seen.has(m))
+  }
+})
+
+test('Burst Ram and a Devara punch award the tied tick in hero order',()=>{
+  for(const ramFirst of [false,true]){
+    const {g,u,a,m,other,step,forecast}=scene(105,537,2,3.5)
+    other.hp=0
+    a.ranks=[1,1,1]
+    if(ramFirst)g.heroes.unshift(g.heroes.pop())
+    assert.ok(g.cast(a,0,{x:1,y:0}))
+    assert.deepEqual(laneContacts(g,u,m,2).at,[5])
+    assert.deepEqual(laneSpellContacts(g,u.team,5).get(m).map(h=>h.tick),[5])
+    assert.equal(forecast().hp<=0,ramFirst)
+    g.attack(u,m)
+    step(4)
+    assert.equal(m.hp,36)
+    step()
+    assert.equal(m.hp,0)
+    assert.equal(g.fx.some(f=>f.lastHit),!ramFirst)
+  }
+})

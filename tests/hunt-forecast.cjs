@@ -8,6 +8,7 @@ const star=process.env.STAR==='1'
 const cloud=process.env.CLOUD==='1'
 const moon=process.env.MOON==='1'
 const punch=process.env.PUNCH==='1'
+const burstRam=process.env.BURST_RAM==='1'
 const tremor=process.env.TREMOR==='1'
 const magma=process.env.MAGMA==='1'
 const cleave=process.env.CLEAVE==='1'
@@ -54,7 +55,7 @@ async function check(browser,width,height,canvas){
       const response=await route.fetch()
       const teams=[[167,judgment?537:note?184:time?118:qiao?106:angela?142:thunder?537:daji?109:169,174,110,112],[time?109:118,152,153,105,angela?109:142]]
       if(wildfire||roar||moon||cloud||star)teams[0][1]=538
-      if(magma||tremor)teams[0][1]=105
+      if(magma||tremor||burstRam)teams[0][1]=105
       if(dian||cleave)teams[0][1]=129
       if(halberd)teams[0][1]=123
       if(hammer)teams[0][1]=117
@@ -75,7 +76,7 @@ async function check(browser,width,height,canvas){
         })`)
       await route.fulfill({response,body})
     })
-    if(magma||hammer||wildfire&&width===740||roar||star||(moon||cloud)&&width===320||split||globalShot&&width===740)await page.route('**/health.js',async route=>{
+    if(tremor||magma||hammer||wildfire&&width===740||roar||star||(moon||cloud)&&width===320||split||globalShot&&width===740)await page.route('**/health.js',async route=>{
       const response=await route.fetch()
       const body=(await response.text()).replace('function clearBars(){',
         '$& window.barBoxes=targets;window.pickBar=pickBar')
@@ -121,7 +122,7 @@ async function check(browser,width,height,canvas){
           timers.push({x,y,w:this.measureText(text).width})
         if(this.canvas.id==='overlay'&&/HP to Smite|Close in for Smite|Hunter → Smite|Hunter KO|(?:Swing|Punch|Wildfire|Spin|Sweep|Spear burn|Moonslash|Cloudchaser|Starburn(?: stab| return)?) (?:→|KO)|(?:Shark Cannon|Sun Arrow|Volley|Burst|Beam|Judgment|Earworm(?: bounce| repeat)?|Time Bomb|Bomb burst|Time Lapse|Lapse burst|Fan(?: return)?|Breeze|Meteor|Fireballs) (?:→|KO)|Cinders (?:→|KO)|Wish (?:→|KO)|Echo (?:→|KO)|Afterglow|Sling|(?:Split|Shadow|Strike) (?:→|KO)|Soul Impact →|Strike a Pose →|Heartbreaker (?:→|KO)|Oak Bolt|Feathers →|Strafe →|Smite now|Bond ends/.test(text))
           labels.push({x,y,text,w:this.measureText(text).width+10})
-        if(this.canvas.id==='overlay'&&/^(?:Armor (?:blast|burn)|Mech spin|Slam|Robo Smash|Magma Slam|Tremor Smash|Cleave|Outburst|Leap of Fury|Fury|Thrust|Halberd sweep|Shock and Awe|Hurricane(?: edge)?) (?:→|KO)/.test(text))
+        if(this.canvas.id==='overlay'&&/^(?:Armor (?:blast|burn)|Mech spin|Slam|Robo Smash|Magma Slam|Tremor Smash|Burst Ram|Cleave|Outburst|Leap of Fury|Fury|Thrust|Halberd sweep|Shock and Awe|Hurricane(?: edge)?) (?:→|KO)/.test(text))
           labels.push({x,y,text,w:this.measureText(text).width+10})
         return fill.call(this,text,x,y,...a)
       }
@@ -345,6 +346,30 @@ async function check(browser,width,height,canvas){
       console.log(width,height,canvas?'Canvas':'WebGL',spin?'Spin':'Sweep','burn and Smite secured')
       return
     }
+    if(burstRam){
+      const tip=width===740
+      await page.evaluate(tip=>{
+        const a=Object.assign(g.heroes[1],v.spawn,{x:v.x-(tip?6.5:4),ranks:[1,1,1]})
+        Object.assign(v,v.spawn,{aggro:null,hp:1750,moving:false})
+        if(!g.cast(a,0,{x:1,y:0}))throw Error('Burst Ram')
+      },tip)
+      await down()
+      await cue('Burst Ram → Smite · '+(tip?'0.4s':'0.20s'))
+      assert.equal(await page.evaluate(()=>incoming.length),1)
+      await page.evaluate(n=>step(n),tip?10:5)
+      await cue('Burst Ram → Smite · 0.03s')
+      assert.ok(await page.evaluate(()=>v.hp===1750&&!g.heroes[1].sweepDash.seen.has(v)))
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/burst-ram-smite-'+width+'.png'})
+      await page.evaluate(()=>step(1))
+      await cue('Smite now',false)
+      assert.ok(await page.evaluate(()=>v.hp>0&&v.hp<=1600&&!incoming.length&&
+        v.launchedUntil>g.time&&g.heroes[1].sweepDash.seen.has(v)))
+      await up()
+      await page.waitForFunction(()=>!v.hp&&!labels.length&&u.commonReady>g.time)
+      assert.deepEqual(errors,[])
+      console.log(width,height,canvas?'Canvas':'WebGL','Burst Ram and Smite secured')
+      return
+    }
     if(tremor){
       const finish=width===740
       await page.evaluate(finish=>{
@@ -359,6 +384,16 @@ async function check(browser,width,height,canvas){
       await page.evaluate(n=>step(n),finish?40:35)
       await cue('Tremor Smash → Smite · 0.03s')
       assert.equal(await page.evaluate(()=>Math.round(v.hp)),finish?1906:1812)
+      if(canvas){
+        const {separate,target}=await positions()
+        assert.ok(separate&&target,'Tremor and player bars leave the golem tappable')
+        assert.ok(await page.evaluate(()=>{
+          const bars=barBoxes.filter(b=>b.u===v||b.u===u||b.u===g.heroes[1])
+          const clear=(a,b)=>a.bottom<=b.top||a.top>=b.bottom||a.right<=b.left||a.left>=b.right
+          return golemBox&&resistBox&&clear(golemBox,resistBox)&&bars.every(b=>clear(golemBox,b))&&
+            bars.filter(b=>b.u!==g.heroes[1]).every(b=>clear(resistBox,b))
+        }),'Resist clears the golem name, number and both health bars')
+      }
       if(process.env.CAPTURE)await page.screenshot({path:'.work/tremor-smite-'+width+'.png'})
       await page.evaluate(()=>step(1))
       await cue('Smite now',false)
@@ -1253,7 +1288,7 @@ async function check(browser,width,height,canvas){
 ;(async()=>{
   const browser=await launch()
   try{
-    if(wildfire||roar||star||cloud||moon||strike||split||swing||punch||warrior||mech||hammer||halberd||dian||cleave||magma||tremor){
+    if(wildfire||roar||star||cloud||moon||strike||split||swing||punch||warrior||mech||hammer||halberd||dian||cleave||magma||tremor||burstRam){
       for(const [w,h] of [[320,568],[740,320]])await check(browser,w,h,process.env.WEBGL!=='1')
       return
     }

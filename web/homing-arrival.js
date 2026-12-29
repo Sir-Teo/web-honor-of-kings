@@ -8,23 +8,23 @@ import {steering,steeringPath} from './ground-steering.js'
 // One forecast can contain several bolts. Share positions, but never
 // cache across draws since a stick reversal can happen between ticks.
 // A caller projecting a launch can update a private runner between scans.
-export function defenseMotion(g,u,fightAt,runner=u){
+export function defenseMotion(g,u,fightAt,runner=u,walkAs){
   if(!g||g.replay||g.botPlayer||u!==g.player||u.nimbus||!g.input?.move)return false
-  return steering(g,u)&&steeringPath(g,runner,fightAt)
+  return steering(g,u)&&steeringPath(g,runner,fightAt,walkAs)
 }
 
 // Blade Tempest moves before released bolts. A tower picking its next
 // target also sees the walk after landing, which follows bolt contact.
-export function homingMotion(g,u,fightAt,afterWalk=false){
+export function homingMotion(g,u,fightAt,afterWalk=false,walkAs){
   const sample=walk=>walk&&afterWalk?at=>walk(advanceTime(at,1/tickRate)):walk
-  if(!u.tempestDash)return sample(defenseMotion(g,u,fightAt))
+  if(!u.tempestDash)return sample(defenseMotion(g,u,fightAt,u,walkAs))
   const dash=at=>projectilePoint(g,u,at)
   if(u!==g.player||!g.input?.move?.x&&!g.input?.move?.y)return dash
   // A flick consumed during the dash cannot replay after landing.
   const end=u.tempestDash.end,to=dash(end)
   const runner={...u,x:to.x,y:to.y,tempestDash:null,walkFrom:to===u?u.walkFrom:end}
   const scene=Object.assign(Object.create(g),{player:runner})
-  const walk=sample(defenseMotion(scene,runner,fightAt))
+  const walk=sample(defenseMotion(scene,runner,fightAt,runner,walkAs))
   if(!walk)return dash
   return at=>to!==u&&at<=end?dash(at):walk(at)
 }

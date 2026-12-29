@@ -4123,3 +4123,55 @@ test('Tremor Smash respects physical immunity, cancelled attacks and expired own
   assert.equal(huntContacts(g,u,v,g.time+2).length,3)
   assert.equal(cue().reason,'Tremor Smash → Smite')
 })
+
+function ramCamp(gap){
+  const state=scene(),{g,u,v}=state
+  const a=Object.assign(g.makeHero(heroes.find(h=>h.id===105),u.team,1),v.spawn,
+    {x:v.x-gap,ranks:[1,1,1]})
+  g.heroes.push(a)
+  g.units.push(a)
+  Object.assign(v,{hp:1750,aggro:null,moving:false})
+  u.x=v.x-4
+  assert.ok(g.cast(a,0,{x:1,y:0}))
+  return {...state,a,dash:a.sweepDash}
+}
+
+test('Burst Ram forecasts one Smite opening at the swept contact before the dash ends',()=>{
+  for(const [gap,tick,label] of [[4,6,'0.20s'],[5,8,'0.3s'],[6.5,11,'0.4s'],[6.51,0]]){
+    const {g,u,v,a,dash,cue,step}=ramCamp(gap)
+    const state=()=>[a.x,a.y,dash.seen.size,dash.wave.end.x,v.hp,v.aggro,v.stun,g.seed]
+    const before=state(),hint=cue()
+    assert.equal(hint.text,tick?'Burst Ram → Smite · '+label:'150 HP to Smite')
+    const contacts=huntContacts(g,u,v,g.time+1)
+    assert.deepEqual(contacts.map(h=>[h.power,h.conditional]),tick?[[dash.base+.05*a.max,true]]:[])
+    assert.deepEqual(state(),before)
+    step(tick?tick-1:12)
+    assert.equal(v.hp,1750)
+    if(!tick)continue
+    assert.equal(cue().text,'Burst Ram → Smite · 0.03s')
+    step()
+    assert.equal(hint.remaining,v.hp)
+    assert.ok(v.launchedUntil>g.time)
+    assert.equal(cue().text,'Smite now')
+    assert.deepEqual(huntContacts(g,u,v,g.time+1),[])
+    assert.ok(dash.seen.has(v))
+  }
+})
+
+test('Burst Ram drops interrupted and spent strikes from the Smite window',()=>{
+  const {g,v,a,dash,cue,step}=ramCamp(4)
+  for(const [unit,key,value] of [[a,'life',a.life+1],[a,'hp',0],[a,'team',1],[a,'retired',true],
+    [a,'action','Idle'],[a,'stun',g.time+.05],[v,'immune',g.time+1],[v,'shroud',g.time+1]]){
+    const old=unit[key]
+    unit[key]=value
+    assert.equal(cue().text,'150 HP to Smite')
+    unit[key]=old
+  }
+  dash.seen.add(v)
+  assert.equal(cue().text,'150 HP to Smite')
+  dash.seen.delete(v)
+  a.stun=advanceTime(g.time,1/30)
+  assert.equal(cue().reason,'Burst Ram → Smite')
+  step(6)
+  assert.equal(cue().text,'Smite now')
+})

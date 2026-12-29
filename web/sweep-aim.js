@@ -90,22 +90,23 @@ export function* sweepTargets(g,hidden,origin,reach,ticks,seen){
   }
 }
 
-export function sweepGuide(g,hidden,{plan,frames,dash,origin,reach,hitAt,preceding}){
+export function sweepGuide(g,hidden,{plan,frames,dash,origin,reach,hitAt,preceding,dashPoint}){
   const {player:u,input:i}=g,ticks=frames.at(-1).n
-  const contacts=new Map(),trails=[],dodges=[]
+  const contacts=new Map(),trails=[],dodges=[],misses=[]
   for(const {v,points,track} of sweepTargets(g,hidden,origin,reach,ticks,dash.seen)){
+    const dashPath=v.tempestDash&&dashPoint
     let miss,dodge=false
     for(const frame of frames){
       if(!frame)continue
       const {area,n,at}=frame
-      const point=v.halberd?halberdPoint(v,at):points?.[n]??v
+      const point=dashPath?dashPoint(g,u,v,at):v.halberd?halberdPoint(v,at):points?.[n]??v
       if(!point){
         if(area&&coversStrike(area,area.origin,area.v,v.halberd.from??v))dodge=true
         continue
       }
       const hit=hitAt(u,v,frame,point,dash)
       if(!hit){
-        if(track&&!miss&&coversStrike(area,area.origin,area.v,v))miss=point
+        if((track||dashPath)&&!miss&&coversStrike(area,area.origin,area.v,v))miss=point
         continue
       }
       const b=contact(g,v,frames,points,hit,point,preceding)
@@ -113,12 +114,21 @@ export function sweepGuide(g,hidden,{plan,frames,dash,origin,reach,hitAt,precedi
       break
     }
     const p=contacts.get(v)?.point
-    if(v.halberd){
+    if(dashPath){
+      if(p&&dist(p,v)>1e-8){
+        contacts.get(v).position=p
+        trails.push({target:v,p,inside:true})
+      }else if(!p&&miss&&dist(miss,v)>1e-8){
+        const path={target:v,p:miss,inside:false}
+        trails.push(path)
+        misses.push(path)
+      }
+    }else if(v.halberd){
       if(!p&&dodge)dodges.push(v)
       if(p&&p!==v)trails.push({target:v,p,inside:true})
     }else if(track&&(p||miss))trails.push({target:v,p:p??miss,inside:!!p})
   }
-  if(!plan&&!contacts.size&&!dodges.length)return
+  if(!plan&&!contacts.size&&!dodges.length&&!misses.length)return
   const text=readout(g,contacts,plan?.target??i.castTarget)
   if(dodges.length){
     const label=dodges[0].hero.name+' dodges'
@@ -128,7 +138,13 @@ export function sweepGuide(g,hidden,{plan,frames,dash,origin,reach,hitAt,precedi
     text.hint+=' · Landing'
     text.description+=' · Landing'
   }
-  return {plan,frames,contacts,trails,dodges,...text}
+  if(misses.length){
+    const label=misses[0].target.hero.name+' dashes clear'
+    if(!contacts.size)text.hint=label
+    text.description+=' · '+label
+  }
+  if([...contacts.values()].some(b=>b.position))text.description+=' · Dash path'
+  return {plan,frames,contacts,trails,dodges,misses,...text}
 }
 
 // During a wall slide the sweep may turn several times. Draw each

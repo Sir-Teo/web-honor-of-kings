@@ -51,6 +51,7 @@ export function waveFlight(g,m,lead,start,contacts){
   const scene=marchPreview(g,[m],u.team,(ranged?start+2*tickRate:limit)-lead)
   const body=scene.copies.get(m)
   if(!body)return
+  body.original=m
   const tremor=tremorStride(g,u.team,body,ranged?start/tickRate+2:limit/tickRate)
   const path=[]
   function point(v,t){

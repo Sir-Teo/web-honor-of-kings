@@ -1,4 +1,5 @@
-import {lianRelease,ramFrames,ramHit} from './lian-po-release.js'
+import {halberdPosition} from './lu-bu.js'
+import {lianRelease,ramFrames,ramHit,ramMotion,lianContacts} from './lian-po-release.js'
 import {magmaRadius,magmaContact} from './lian-po-timing.js'
 import {magmaScale,magmaSlow} from './lian-po.js'
 import {advanceTime,impactTime,impactCountdown,tickRate} from './match-clock.js'
@@ -19,11 +20,12 @@ export function magmaPreview(g){
 
 function forecast(g,v,plan,frames,wave){
   const {player:u,time:t}=g,{origin,ticks,at,rank}=plan
-  const track=v.hero&&g.settings.leadAim&&projectileStride(g,u,v)
+  const motion=ramMotion(g,v,frames)
+  const track=!motion&&v.hero&&g.settings.leadAim&&projectileStride(g,u,v)
   const dir=track&&{x:track.dx,y:track.dy}
-  const point={x:v.x,y:v.y}
+  let point={x:v.x,y:v.y}
   let struck=u.sweepDash?.seen.has(v),stop=0,blocked=v.shroud>at
-  for(let n=1;n<=ticks;n++){
+  for(let n=1;!motion&&n<=ticks;n++){
     const hit=!struck&&ramHit(u,v,frames?.[n],point)
     if(hit){
       struck=true
@@ -38,10 +40,18 @@ function forecast(g,v,plan,frames,wave){
     if(wave&&t+n/tickRate>=stop)Object.assign(point,wave[n])
     else if(track&&t+n/tickRate>=stop)travel(point,dir,track.speed/tickRate)
   }
-  const reset=enemyDistance(u,v,origin,magmaRadius,plan.start,point)>=0
+  if(motion?.event?.blocked==='Shroud')blocked=false
+  if(motion?.event?.hp===0&&motion.hit.at<=plan.start)return
+  const start=motion?motion.point(plan.start):point
+  const reset=!!start&&enemyDistance(u,v,origin,magmaRadius,plan.start,start)>=0
   if(!v.hero)return {reset}
   // The reset checks the cast tick. Damage checks a different position
-  // one second later. Project only the enemy's last visible stride.
+  // one second later. A committed dash takes priority over a stride.
+  if(motion){
+    if(motion.event?.hp===0)return {reset}
+    point=motion.point(at)
+    if(!point)return {reset,dodge:dist(v,origin)<=magmaRadius||dist(halberdPosition(v,at),origin)<=magmaRadius}
+  }
   if(track){
     // The observed pace can already contain this field's slow.
     const current=v.slamSlow>t?v.slamRate:0
@@ -58,7 +68,7 @@ function forecast(g,v,plan,frames,wave){
   const scale=magmaScale(dist(point,origin))
   const safe=g.practice?.guard.has(v)?'Guarded':v.invulnerable>at||v.immune>at?'Immune':blocked?'Shroud':null
   const label=safe||(scale===2?'Center · 2×':scale===1.5?'Middle · 1.5×':'Edge · 1×')
-  return {reset,inside,point:track&&point,label,color:safe?'#b5d9ec':scale===2?'#ffda72':'#9ffff7'}
+  return {reset,inside,point:track||motion&&point!==v?point:undefined,label,color:safe?'#b5d9ec':scale===2?'#ffda72':'#9ffff7'}
 }
 
 export function magmaGuide(g,hidden,preview){
@@ -67,7 +77,7 @@ export function magmaGuide(g,hidden,preview){
   const m=u.magma
   if(!preview&&(!m||i.preview||i.aiming))return
   const plan=preview??{origin:m,ticks:0,start:t,at:impactTime(t,m.end-t),rank:m.rank}
-  const frames=ramFrames(g,plan.ticks),contacts=[],trails=[]
+  const frames=ramFrames(g,Math.round((plan.at-t)*tickRate)),contacts=[],trails=[],dodges=[]
   const foes=g.units.filter(v=>v.hp&&v.team!==u.team&&v.kind!=='tower'&&v.kind!=='base'&&!v.retired&&
     !v.returning&&!hidden.has(v)&&(v.hero||preview&&dist(plan.origin,v)<=magmaRadius+10))
   const troops=plan.ticks>1&&foes.filter(v=>v.kind==='minion'&&v.lane!=null&&v.speed)
@@ -88,12 +98,13 @@ export function magmaGuide(g,hidden,preview){
     const hit=forecast(g,target,plan,frames,paths?.get(target))
     if(!hit)continue
     if(hit.reset)reset=true
-    if(hit.point&&(hit.inside||hit.reset))trails.push({target,p:hit.point,inside:hit.inside})
+    if(hit.dodge)dodges.push(target)
+    if(hit.point&&(hit.inside||hit.reset||target.tempestDash&&dist(target,plan.origin)<=magmaRadius))trails.push({target,p:hit.point,inside:hit.inside})
     if(hit.inside)contacts.push({target,label:hit.label,color:hit.color})
   }
   const timer='Slam · '+impactCountdown(plan.at,t)
   const refresh=preview&&u.ranks[0]&&u.cd[0]>plan.start
   const hint=refresh?(reset?'Ram resets':'No visible reset'):timer
   const details=contacts.map(h=>h.target.hero.name+' · '+h.label)
-  return {contacts,trails,hint,description:[hint,refresh&&timer,...details].filter(Boolean).join(' · ')}
+  return lianContacts({contacts,trails,dodges,hint,description:[hint,refresh&&timer,...details].filter(Boolean).join(' · ')},plan.origin,magmaRadius)
 }

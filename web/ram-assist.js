@@ -2,6 +2,7 @@ import {ramDistance,ramDepth,ramWidth,ramDuration,ramTravel} from './lian-po-tim
 import {sweepPoint,sweepStrip} from './dash-sweep.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {dashLanding} from './nav.js'
+import {brandPoint} from './kaizer.js'
 import {assistSweep} from './sweep-assist.js'
 
 const ticks=Math.ceil(ramDuration*tickRate-1e-8)
@@ -36,5 +37,5 @@ export function assistRam(g,u,target,direct,{lead,group,origin=u,wait=0}){
   const start=advanceTime(g.time,wait/tickRate)
   const scans=v=>ramScans(ramPath(origin,v,start),start,ticks).slice(1)
   const reach=Math.hypot(ramDistance+ramDepth,ramWidth)
-  return assistSweep(g,u,target,direct,{lead,group,origin,wait,steps,corner,limit,distance:ramDistance,reach,scans})
+  return assistSweep(g,u,target,direct,{lead,group,origin,wait,steps,corner,limit,distance:ramDistance,reach,scans,dashPoint:brandPoint})
 }

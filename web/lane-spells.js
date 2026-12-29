@@ -1,4 +1,4 @@
-import {activeTremor,tremorFrames} from './tremor-farm.js'
+import {activeRam,activeTremor,tremorFrames} from './tremor-farm.js'
 import {activeMagma,magmaFields} from './magma-farm.js'
 import {activeDian,dianFields} from './dian-farm.js'
 import {activeHalberd,halberdFrames} from './halberd-farm.js'
@@ -58,7 +58,7 @@ const releasedDaji=(p,team)=>releasedShot(p,team)&&(!p.target||p.target.kind==='
 const attached=(m,team)=>m?.dagger?.owner?.team===team&&!m.dagger.owner.retired
 
 export function pendingLaneSpells(g,team,m){
-  return pendingStar(g,team)||g.queue.some(job=>activeTremor(job,team)||activeMagma(job,team)||activeDian(job,team)||activeWarrior(job,team))||g.heroes.some(a=>activeHalberd(a,team)||activeHammer(a,team)||activeMech(a,team)||releasedFan(a,team)||channeling(a,team,g.time))||g.warnings.some(w=>releasedWind(w,team))||
+  return pendingStar(g,team)||g.queue.some(job=>activeTremor(job,team)||activeMagma(job,team)||activeDian(job,team)||activeWarrior(job,team))||g.heroes.some(a=>activeRam(a,team)||activeHalberd(a,team)||activeHammer(a,team)||activeMech(a,team)||releasedFan(a,team)||channeling(a,team,g.time))||g.warnings.some(w=>releasedWind(w,team))||
     g.fireballs.some(p=>releasedFire(p,team))||g.cinders.some(c=>activeVortex(c,team))||
     pendingThunder(g,team)||g.judgments.some(p=>releasedJudgment(p,team))||
     g.feathers.some(p=>releasedFeather(g,p,team))||g.strafes.some(p=>friendly(p,team))||
@@ -255,6 +255,8 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     if(frame.daggers.length)advanceDaggers(frame,1/tickRate)
     gao?.advance(frame,hit,bodies,tick)
     motion?.move()
+    tremor?.ram(frame,({u,point,power,launch},b)=>
+      b.kind==='minion'&&hit(u,b,power,'ram',{point,magic:false,stun:launch}))
     mech?.advance(frame,({u,cast,point,stun},b,roll)=>{
       if(b.kind==='minion')hit(u,b,cast.damage,'mech',{magic:false,point,stun,roll})
     })

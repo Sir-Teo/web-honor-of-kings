@@ -1,6 +1,7 @@
 import {contacts,steeringTime,tremorRadius,tremorCenter} from './lian-po-timing.js'
 import {tremorPath,tremorPower} from './lian-po.js'
-import {ramFrames,ramHit} from './lian-po-release.js'
+import {halberdPosition} from './lu-bu.js'
+import {ramFrames,ramHit,ramMotion,lianContacts} from './lian-po-release.js'
 import {advanceTime,impactTime,impactCountdown,tickRate} from './match-clock.js'
 import {projectileStride} from './stride.js'
 import {travel} from './nav.js'
@@ -15,10 +16,12 @@ const dt=1/tickRate
 // in the same defensive sequence so it can consume Shroud or a shield.
 function forecast(g,v,plan,frames){
   const {player:u,time:t}=g,{center,at,index,rank,ticks}=plan
-  const track=g.settings.leadAim&&projectileStride(g,u,v)
-  const point={x:v.x,y:v.y},move=track&&{x:track.dx,y:track.dy}
-  let stop=0,ram
-  let checking=frames&&!u.sweepDash.seen.has(v)
+  const motion=ramMotion(g,v,frames)
+  const track=!motion&&g.settings.leadAim&&projectileStride(g,u,v)
+  const point=motion?motion.point(at):{x:v.x,y:v.y},move=track&&{x:track.dx,y:track.dy}
+  if(!point)return {dodge:dist(v,center)<=tremorRadius||dist(halberdPosition(v,at),center)<=tremorRadius}
+  let stop=0,ram=motion?.hit
+  let checking=!motion&&frames&&!u.sweepDash.seen.has(v)
   for(let n=1;n<=ticks&&(track||checking);n++){
     const hit=checking&&ramHit(u,v,frames[n],point)
     if(hit){
@@ -30,7 +33,7 @@ function forecast(g,v,plan,frames){
     if(track&&n<ticks&&advanceTime(t,n*dt)>=stop)travel(point,move,track.speed*dt)
   }
   const gap=enemyDistance(u,v,center,tremorRadius,at,point)
-  const trail=track&&(gap>=0||dist(v,center)<=tremorRadius)&&{target:v,p:point,inside:gap>=0}
+  const trail=(track||motion&&point!==v)&&(gap>=0||dist(v,center)<=tremorRadius)&&{target:v,p:point,inside:gap>=0}
   if(gap<0)return {trail}
   const inner=gap<=tremorCenter+1e-8
   const hit={u,at,slot:2,spell:true,stun:index===2,power:tremorPower(u,v,rank,index,gap),attackPoint:center}
@@ -55,10 +58,11 @@ export function tremorGuide(g,hidden,preview,flash){
   const ticks=Math.round((at-t)*tickRate),frames=ramFrames(g,ticks)
   const center=preview?preview.goal:tremorPath(g,u,frames,flash)(at)
   const plan={at,center,ticks,index,rank:state.rank}
-  const targets=[],trails=[]
+  const targets=[],trails=[],dodges=[]
   for(const v of g.heroes){
     if(!v.hp||v.retired||v.team===u.team||hidden.has(v))continue
-    const {trail,contact}=forecast(g,v,plan,frames)
+    const {trail,contact,dodge}=forecast(g,v,plan,frames)
+    if(dodge)dodges.push(v)
     if(trail)trails.push(trail)
     if(contact)targets.push(contact)
   }
@@ -66,5 +70,5 @@ export function tremorGuide(g,hidden,preview,flash){
   const action=steer?'Steer':index===2?'Launch':'Slam'
   const hint=action+' '+(index+1)+'/3 · '+impactCountdown(at,t)
   const description=[hint,...targets.map(h=>h.target.hero.name+' · '+h.label)].join(' · ')
-  return {...plan,contacts:targets,trails,hint,description,steer}
+  return lianContacts({...plan,contacts:targets,trails,dodges,hint,description,steer},center,tremorRadius)
 }

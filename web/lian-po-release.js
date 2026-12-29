@@ -6,6 +6,9 @@ import {ramPath,ramScans,assistRam} from './ram-assist.js'
 import {coversStrike} from './strike-shapes.js'
 import {ramPower,ramDamage} from './lian-po.js'
 import {dist} from './kits.js'
+import {brandPoint,projectilePoint} from './kaizer.js'
+import {projectSequence} from './team-aid.js'
+import {shroudGuardEnd} from './wukong.js'
 
 export function lianOrigin(g,slot,start){
   const {time:t,player:u}=g
@@ -47,6 +50,65 @@ export function tapRam(g,target,direct,locked,plan){
   return assistRam(g,g.player,target,direct,{lead,group,origin:plan.origin,wait:plan.ticks})
 }
 
+// Ram sweeps in hero order, just like a returning Brand. A successful
+// launch stops Tempest at that sample. Slam and Tremor resolve after
+// all the dash steps, even on the same tick as a blocked Ram.
+export function ramMotion(g,v,frames){
+  if(!v.tempestDash&&!v.halberd)return
+  const u=g.player
+  const point=at=>projectilePoint(g,v,at)
+  if(frames&&!u.sweepDash.seen.has(v))for(const frame of frames){
+    if(!frame)continue
+    const p=brandPoint(g,u,v,frame.at)
+    const hit=p&&ramHit(u,v,frame,p)
+    if(!hit)continue
+    if(v.teleportGuards||g.practice?.guard.has(v))hit.power=0
+    const [event]=projectSequence(g,v,[hit])
+    const stopped=v.tempestDash&&event&&!event.blocked&&!event.controlImmune&&!event.cleansed&&!(v.indomitable>hit.at)
+    return {point:stopped?()=>p:point,hit,event}
+  }
+  return {point}
+}
+
+export function lianTarget(g,ticks){
+  if(!ticks)return
+  const at=advanceTime(g.time,ticks/tickRate),frames=ramFrames(g,ticks)
+  return (v,locked=false)=>{
+    if(!v.tempestDash||v.team===g.player.team)return v
+    if(g.concealed(v,g.player.team))return
+    const {hit,event,point}=ramMotion(g,v,frames)
+    // Smart taps reselect after a lethal sweep or a triggered Shroud.
+    if(!locked&&(event?.hp===0||event?.blocked==='Shroud'&&shroudGuardEnd(hit.at)>at))return
+    return point(at)
+  }
+}
+
+// Keep the reset clock separate from a later miss or a landing hit.
+export function lianContacts(view,center,radius){
+  for(const target of view.dodges){
+    const notice=target.hero.name+' dodges'
+    view.description+=' · '+notice
+    if(!view.contacts.length)view.hint+=' · '+notice
+  }
+  for(const trail of view.trails){
+    const {target,p,inside}=trail
+    if(!target.halberd&&(!target.tempestDash||dist(p,target)<1e-8))continue
+    if(inside){
+      const hit=view.contacts.find(h=>h.target===target)
+      if(!hit)continue
+      hit.position=p
+      view.description+=target.halberd?' · Landing':' · Dash path'
+    }else if(target.tempestDash&&dist(target,center)<=radius){
+      view.misses??=[]
+      view.misses.push(trail)
+      const notice=target.hero.name+' dashes clear'
+      view.description+=' · '+notice
+      if(!view.contacts.length)view.hint+=' · '+notice
+    }
+  }
+  return view
+}
+
 function lianAim(g,slot){
   const plan=lianRelease(g,slot)
   if(!plan)return
@@ -66,18 +128,20 @@ function lianAim(g,slot){
     // A queued tap reselects at release. Read its visible lock without
     // letting a forecast clear that lock or replace the pending input.
     const lock=q.lock
-    const target=q.portrait??(lock?.target.hero?lock.target:g.tapTarget(slot,spec,false,origin))
+    const release=lianTarget(g,plan.ticks)
+    const target=q.portrait??(lock?.target.hero?lock.target:g.tapTarget(slot,spec,false,origin,release))
     if(target){
       if(!g.canFocus(target))return
       if(!slot)plan.target=target
-      const distance=dist(origin,target)
-      aim={x:(target.x-origin.x)/(distance||1),y:(target.y-origin.y)/(distance||1),distance}
+      const point=release?release(target,true):target
+      const distance=dist(origin,point)
+      aim={x:(point.x-origin.x)/(distance||1),y:(point.y-origin.y)/(distance||1),distance}
       if(!slot&&!q.portrait&&target.hero)aim=tapRam(g,target,aim,lock?.target===target,plan)??aim
     }else if(!slot)aim=u.face
     else{
       if(g.settings.noTarget==='cancel')return
       const {x,y}=q.move,length=Math.hypot(x,y)
-      aim=length?{x:x/length,y:y/length}:u.face
+      aim=length?{x:x/length,y:y/length}:{x:u.face.x,y:u.face.y}
     }
   }
   if(!slot&&!aim.x&&!aim.y)aim=u.face

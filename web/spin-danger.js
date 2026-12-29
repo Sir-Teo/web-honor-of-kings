@@ -50,9 +50,9 @@ export function spinDanger(g,h,dt){
   const ready=dt==null?undefined:cast=>reacted(g,h,cast,dt)
   const physical=physicalSpinFrames(g,h,ready)
   if(physical){
-    const {contact,first,standing,blocked,powers}=spinRoute(g,h,physical)
-    if(first&&(first.hammer||!h.recall||h.recall>=contact.at-1e-8)){
-      const frames=physical.filter(f=>!f.smash&&f.u===first.u&&(!f.hammer||powers.has(f)))
+    const {first,standing,blocked,powers}=spinRoute(g,h,physical)
+    if(first){
+      const frames=physical.filter(f=>!f.smash&&f.u===first.u&&powers.has(f))
       const edge=first.hammer&&powers.get(first)>first.spin.power
       danger={frames,first,edge,count:frames.length,standing,physical,blocked}
     }
@@ -73,11 +73,8 @@ export function spinDanger(g,h,dt){
     danger={frames,first,edge:false,count:frames.length,standing,sweep}
   }
   if(!danger)return
-  if(danger.first.whirl||danger.first.warrior||danger.first.hammer){
-    danger.entering=dist(h,danger.first.center)>danger.first.radius
-    if(danger.entering||h.nimbus||walkLocked(g,h))return danger
-  }
-  if(!(h.stun>t||h.beam>t||h.teleport||h.hammerDash||h.mechJump))
+  danger.entering=dist(h,danger.first.center)>danger.first.radius
+  if(!danger.entering&&!h.nimbus&&!(h.stun>t)&&!walkLocked(g,h))
     danger.exit=escape(g,h,danger,dt==null)
   return danger
 }

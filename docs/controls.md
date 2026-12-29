@@ -535,6 +535,8 @@ Arthur’s **Valiant Charge** checks whether the minion will stay close enough f
 
 For Liu Shan’s slam and Dian Wei’s cleave, **Last Hit** checks where the soldier will be when the blow lands. Wukong’s staff and Kaizer’s **Blade Tempest** follow-up also check reach from the landing point. If a queued target gets away, the dash arrow disappears. Tap again to select a closer soldier.
 
+When Lian Po dashes through the wave with **Burst Ram**, the **Last Hit** guide checks each soldier along the dash. A soldier can enter at the tip after Lian Po stops moving. The same dash can hit each soldier only once.
+
 During an ally’s **Tremor Smash**, the white **Last Hit** bars and helmet follow all three blows. A slow can keep a soldier inside the next ring or delay an arrow already chasing it.
 
 When an allied Lian Po plants **Magma Slam**, the white **Last Hit** bars account for the pull and the damage ring each soldier will reach. The rings stay where he planted them even if he dashes away with **Burst Ram**.
@@ -1063,7 +1065,7 @@ Watch Kaizer when Angela fires **Chaos Cinders**. Either step of **Blade Tempest
 
 **Cinders stun** counts down to a direct stun. A minion can intercept the orb and take the stun, but the vortex still drifts forward. **Vortex** counts the remaining hits if you stay put or finish a dash already in progress. The solid red circle marks the next pulse and the dashed circle marks the last one. The chevrons account for where the orb will land if you step aside. A brief stun can prevent movement until a later pulse.
 
-**Hammer** counts the pulses along your current route. **Entering** counts down to the first contact if you’re walking into the spin. Turning away can clear the warning. **Mech spin** counts the pulses left in Liu Shan’s spin. **Hammer edge** warns that the next contact would deal 50% extra damage. The rings move with the caster. During Wuyan’s dash, a red circle shows where the next threatening pulse will land. Follow the chevrons to reduce the damage. The guide updates as you change direction.
+**Hammer** counts the pulses along your current route. **Entering** counts down to the first contact if you’re walking into the spin. Turning away can clear the warning. **Mech spin** also follows your route. A slow can leave you in range for another pulse, and **Robo Smash** can stop a dash. A blocked hit won’t slow you. **Hammer edge** warns that the next contact would deal 50% extra damage. The rings move with the caster. During Wuyan’s dash, a red circle shows where the next threatening pulse will land. Follow the chevrons to reduce the damage. The guide updates as you change direction.
 
 With Wukong’s **Protective Shroud** active, **After Shroud** counts down to the first spin pulse that can get through. The count includes the blocked pulse. A blocked final pulse needs no escape arrow. Robo Smash and the Overcharge slam can spend the same block before a pulse arrives. A hit exactly 0.2 seconds after the block gets through. Flash checks the attacks again at the landing point.
 
@@ -1176,6 +1178,8 @@ When you hold or queue **Magma Slam** during Lian Po’s **Burst Ram**, all thre
 The slam hits one second later. Its center stays fixed even if you dash back. The labels show the expected damage multiplier at impact, from **2×** in the center through **1.5×** in the middle to **1×** at the edge. With **Lead moving targets** enabled, a trail shows where a visible runner could be if they keep going. Canceling a queued slam clears its rings.
 
 Against Lian Po, **Magma 1.5× → 1×** means following the amber arrow can reduce the hit. A mint arrow points outside the blast. Walk as soon as the warning appears, since the slam slows you before it hits. Hold **Flash** to compare your current ring with the landing. **Clears Magma Slam** means the destination is beyond the outer ring. You can rehearse this in **Practice** by choosing Lian Po as the opponent and selecting **Magma Slam** under **Enemy cast**.
+
+Against a visible Kaizer, check **Dash path** before releasing **Burst Ram**. A launch can stop **Blade Tempest** early, changing where **Magma Slam** or **Tremor Smash** will hit. **Lu Bu dodges** means the attack would reach him during his untargetable leap.
 
 Queue **Tremor Smash** during **Burst Ram** to aim the jump from the end of the dash. Both rings stay visible until the jump starts or you cancel. A queued tap can still pick a different visible target when Ram ends.
 

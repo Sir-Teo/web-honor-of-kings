@@ -1633,3 +1633,72 @@ test('a marked Azure Golem and Resist fit beside chat or below the ally portrait
     if(small)assert.ok(badge.right<hud[0].left&&ally.bounds.top>hud[0].bottom)
   }
 })
+
+test('Tremor stacks Resist between the Smite readout and the player when side slots close',()=>{
+  for(const width of [320,740]){
+    const {self,ally,camp,draw}=fight(width)
+    const small=width===320
+    Object.assign(self,small?{x:160,y:212.59,width:69.57}:{x:370,y:110.07})
+    Object.assign(ally,small?{x:201.74,y:206.33,width:69.57}:{x:419.33,y:102.67})
+    Object.assign(ally.u,{hero:{id:105},indomitable:61})
+    Object.assign(camp,{x:small?215.65:435.78,y:small?203.55:99.4,left:54.17,right:54.17,above:26,below:14})
+    const hud=small?[{left:281.61,right:313.61,top:168.36,bottom:200.36}]:[]
+    const anchor=camp.y
+    const placed=draw({bars:[self,ally],hud})
+    const badge=placed.find(box=>box.width===74)
+    assert.ok(ally.compact?.settled&&badge)
+    assert.ok(camp.bounds.bottom<badge.top&&camp.y>=anchor-66)
+    assert.ok(ally.bounds.bottom<self.bounds.top)
+    for(const a of [ally.bounds,badge,camp.bounds])for(const b of [self.bounds,...hud])
+      assert.ok(!overlaps(a,b))
+  }
+})
+
+test('a wounded soldier stays clear of both heroes before Tremor launches it',()=>{
+  const {self,ally,draw}=fight(320)
+  Object.assign(self,{x:160,y:206.33,width:69.57})
+  Object.assign(ally,{x:236.52,y:197.02,width:69.57,body:{left:222.3,right:244.1,top:199.51,bottom:223.9}})
+  Object.assign(ally.u,{hero:{id:105},indomitable:61})
+  const game={player:self.u,time:60,settings:{},units:[]}
+  const m=unitBar(game,{kind:'minion',team:1,x:53,y:49,hp:38,max:600},201.74,219.3,69.57/186,69.57)
+  m.laneBody={x:201.74,y:240.55,left:191.3,right:212.2,top:230.1,bottom:251}
+  const hud=[{left:281.61,right:313.61,top:168.36,bottom:200.36}]
+  draw({bars:[self,ally],units:[m],hud})
+  assert.ok(ally.compact&&ally.bounds.bottom<self.bounds.top)
+  assert.equal(m.x,201.74)
+  assert.ok(m.bounds.bottom<self.bounds.top&&m.bounds.top>=ally.bounds.bottom)
+  for(const box of [ally.bounds,m.laneBody,...hud])assert.ok(!overlaps(m.bounds,box))
+})
+
+test('a new effect above the fight leaves room for settled Resist after the payout',()=>{
+  for(const blocked of [false,true]){
+    const {self,ally,draw}=fight()
+    Object.assign(self,{x:370,y:102.67})
+    Object.assign(ally,{x:395,y:109.8})
+    Object.assign(ally.u,{hero:{id:105},indomitable:61})
+    const strip={left:300,right:450,bottom:blocked?60:38,width:740}
+    const placed=draw({bars:[self,ally],units:[],strip})
+    if(blocked)assert.equal(ally.compact,null)
+    else{
+      assert.ok(ally.compact?.settled&&ally.bounds.bottom<=self.bounds.top)
+      const badge=placed.find(box=>box.width===74)
+      assert.ok(badge.top>strip.bottom&&badge.bottom===ally.compact.y)
+    }
+  }
+})
+
+test('an airborne ally leaves Resist beside its body and the wounded soldier below the dial',()=>{
+  const {self,ally,draw}=fight()
+  Object.assign(self,{x:370,y:102.67})
+  Object.assign(ally,{x:432.96,y:92.1,body:{left:422.6,right:446.4,top:44.1,bottom:72.8}})
+  Object.assign(ally.u,{hero:{id:105},indomitable:61})
+  const game={player:self.u,time:60,settings:{},units:[]}
+  const m=unitBar(game,{kind:'minion',team:1,x:53,y:49,hp:38,max:600},419.33,117.97,82.22/186,82.22)
+  m.laneBody={x:419.33,y:141.66,left:407,right:431.67,top:129.33,bottom:154}
+  const placed=draw({bars:[self,ally],units:[m]})
+  const badge=placed.find(box=>box.width===74)
+  assert.ok(ally.compact&&badge&&badge.left>ally.body.right)
+  assert.ok(ally.bounds.left>self.bounds.right)
+  assert.ok(m.bounds.left>self.bounds.right&&m.bounds.top>ally.bounds.bottom)
+  assert.ok(m.x-419.33<=m.width/2&&m.bounds.bottom<m.laneBody.top)
+})

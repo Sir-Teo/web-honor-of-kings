@@ -108,7 +108,7 @@ function incoming(g,u,v,horizon,shots,contacts){
       const index=contacts.findIndex(c=>{
         if(c.at!==hit.at)return c.at>hit.at
         if(c.star||c.mark||c.sling||c.name==='Strike'&&c.order==null)return false
-        return !c.melee&&(!c.brand||g.heroes.indexOf(c.u)>i)
+        return !c.melee&&(!(c.brand||c.ram)||g.heroes.indexOf(c.u)>i)
       })
       contacts.splice(index<0?contacts.length:index,0,{...hit,basic:!hit.magic,name:'Punch'})
     })

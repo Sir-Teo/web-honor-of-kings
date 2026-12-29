@@ -1,4 +1,4 @@
-import {activeTremor} from './tremor-farm.js'
+import {pendingTremor} from './tremor-farm.js'
 import {activeMagma} from './magma-farm.js'
 import {jungleShareEnd,jungleDamageEnd} from './farming.js'
 import {guardEnd} from './jungle-guard.js'
@@ -100,7 +100,7 @@ export function laneContacts(g,u,m,d,t=g.time){
 
 // Match.tick resolves each list in this order. Older shots win ties.
 const motion=0,mech=.5,hammer=.75,halberd=.875,queue=1,fan=2,wave=3,judgment=4,feather=5,fire=6,daji=7,note=8,timeShot=9,strafe=10,rocket=11,ordnance=12,oak=13,sunArrow=14,homing=15
-const spellOrder={star:-2,sling:-1,strike:motion,mech,hammer,halberd,tail:queue,split:queue,echo:queue,wind:queue,fuse:queue,sun:queue,pulse:queue,beam:queue,fan,wave,judgment,feather,volley:feather,burst:feather,fire,daji,note,timeShot,strafe,rocket,ordnance,oak,sunArrow,homing,cleave:homing+1}
+const spellOrder={star:-2,sling:-1,strike:motion,ram:motion,mech,hammer,halberd,tail:queue,split:queue,echo:queue,wind:queue,fuse:queue,sun:queue,pulse:queue,beam:queue,fan,wave,judgment,feather,volley:feather,burst:feather,fire,daji,note,timeShot,strafe,rocket,ordnance,oak,sunArrow,homing,cleave:homing+1}
 function phase(u,contacts){
   if(!contacts.early)return homing
   switch(u.hero.id){
@@ -256,11 +256,12 @@ export function laneForecast(g,u,m,d,start=0,previews,lead){
   function record(a,n,order,power,{magic=false,secondary=false,tempest,spell,point,advance,pure,freezeEnd,mark,rocketRank,roll,pool,wildfire,seq=0}={}){
     contacts??=laneContacts(windup,u,m,d)
     if(!contacts)return
-    // Mechs act in hero order. A slam comes before the same hero's
-    // spin pulse, even if both resolve on the same tick.
+    // Ram and a melee punch resolve in hero order, as do the Mechs.
+    // A slam precedes the same hero's spin pulse on a tied tick.
     const own=phase(u,contacts)
-    const laterMech=order===mech&&own===mech&&g.heroes.indexOf(a)>=g.heroes.indexOf(u)
-    const tick=n+Number(order>own||laterMech)-start
+    const samePass=order===own&&(order===mech||order===motion&&a.sweepDash&&a.hero?.id===105)
+    const laterHero=samePass&&g.heroes.indexOf(a)>=g.heroes.indexOf(u)
+    const tick=n+Number(order>own||laterHero)-start
     if(tick>contacts.at.at(-1)+(start?0:waitTicks))return
     const at=advanceTime(g.time,n/tickRate)
     // A dagger already attached to this life needs no new target lock.
@@ -280,7 +281,7 @@ export function laneForecast(g,u,m,d,start=0,previews,lead){
     }),previews)
   }
   if(lead!=null&&start<=tickRate&&u===g.player&&m.lane!=null&&
-     (rangedTiming[u.hero.id]&&(start>lead||timedFlight(u,m,windup.time)||g.queue.some(job=>activeMagma(job,u.team)||activeTremor(job,u.team)))||
+     (rangedTiming[u.hero.id]&&(start>lead||timedFlight(u,m,windup.time)||g.queue.some(job=>activeMagma(job,u.team))||pendingTremor(g,u.team))||
       g.shots.some(s=>s.v===m&&!s.done&&s.life===m.life&&s.u.team===u.team&&!s.u.retired))){
     contacts??=laneContacts(windup,u,m,d)
     if(contacts){

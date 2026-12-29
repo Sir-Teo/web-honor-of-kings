@@ -1,7 +1,9 @@
 import {whirlContacts,whirlHits} from './whirl-contacts.js'
 import {pulseRoute} from './river-motion.js'
-import {impactTime} from './match-clock.js'
-import {clawArea,clawContact,slamContact,slamRadius,mechPulseAt,spinRadius,spinTicks} from './mech-timing.js'
+import {mechSlow} from './liu-shan.js'
+import {controlDuration} from './boots.js'
+import {advanceTime,impactTime,tickRate} from './match-clock.js'
+import {clawArea,clawContact,slamContact,slamRadius,mechPulseAt,spinRadius,spinTicks,slowingPulse} from './mech-timing.js'
 import {coversStrike} from './strike-shapes.js'
 import {shroudGuardEnd} from './wukong.js'
 import {hammerDuration,hammerLanding,hammerPoint,hammerPulseAt,hammerPowerAt,hurricaneHammer,spinPulses} from './wuyan.js'
@@ -62,7 +64,8 @@ export function spinFrames(g,u,horizon=Infinity,aim,h=g.player,groundAt){
       }
     }
     frames??=[]
-    frames.push({at,center,radius,hammer,spin,u})
+    const slow=!hammer&&slowingPulse(i)?mechSlow(u):0
+    frames.push({at,center,radius,hammer,spin,u,slow})
   }
   return frames
 }
@@ -88,20 +91,22 @@ export function exposedToSpin(h,f){
 
 // The mech resolves its claw or slam before its spin. Wuyan follows
 // every mech on a tie, irrespective of the order of the two teams.
-export function physicalSpinFrames(g,h,ready){
+export function physicalSpinFrames(g,h,ready,horizon=Infinity){
   let frames,sort=false
   for(const u of g.heroes){
     const spin=u.mechSpin||u.hurricane,smash=u.claw||u.mechJump
-    if(!(spin||smash)||!u.hp||u.retired||u.team===h.team||
+    if(!(spin||smash)||!u.hp||u.retired||u.drawing||u.team===h.team||
        g.concealed(u,h.team)||!inSight(g,u,h.team,h))continue
     if(smash&&(!ready||ready(smash))){
       const claw=!!u.claw,at=impactTime(g.time,smash.start+(claw?clawContact:slamContact)-g.time)
-      sort=!!frames
-      frames??=[]
-      frames.push({at,smash,claw,u,hammer:false})
+      if(at<=g.time+horizon+1e-8){
+        sort=!!frames
+        frames??=[]
+        frames.push({at,smash,claw,u,hammer:false})
+      }
     }
     if(!spin||ready&&!ready(spin))continue
-    const pulses=spinFrames(g,u)
+    const pulses=spinFrames(g,u,horizon)
     if(!pulses)continue
     if(!frames)frames=pulses
     else{frames.push(...pulses);sort=true}
@@ -124,19 +129,19 @@ export function spinExposure(h,frames,point=h,route){
   let guard=0,contact,first,standing=0,blocked=false
   for(const f of frames){
     const {at}=f
-    if(guard>at||h.invulnerable>at||h.untargetableUntil>at)continue
+    if(h.invulnerable>at||h.untargetableUntil>at||guard>at&&!route?.includeGuarded)continue
     // The hammer checks Shroud before physical immunity. Liu Shan
     // checks in the opposite order, including his empowered basic hit.
     if(!f.hammer&&h.immune>at)continue
-    const moving=f.hammer&&route
-    if(moving&&route.returned(at))continue
-    const p=moving?route.targetAt(at):typeof point==='function'?point(at):point
+    if(route?.returned(at))break
+    const p=route?route.targetAt(at):typeof point==='function'?point(at):point
     if(!p)continue
     const power=f.smash?smashPower(f,p):spinPower(f,p)
     if(!power)continue
     // A blocked pulse still spends Shroud. Keep its actual rim damage
     // for the shield timeline, then retime movement on the first hit.
-    if(moving)powers.set(f,power)
+    powers?.set(f,power)
+    if(guard>at)continue
     if(!guard&&h.shroud>at){
       guard=shroudGuardEnd(at)
       blocked=!first
@@ -144,6 +149,7 @@ export function spinExposure(h,frames,point=h,route){
     }
     if(h.immune>at)continue
     route?.contact(at)
+    if((f.slow||f.smash)&&!(h.indomitable>at))route?.control(f,p)
     contact??=f
     if(!f.smash)first??=f
     standing+=power
@@ -151,10 +157,31 @@ export function spinExposure(h,frames,point=h,route){
   return {contact,first,standing,blocked,powers}
 }
 
-// Hurricane Hammer checks the moving defender on each sweep. Use
-// independent paths for the current route, Flash and candidate exits.
-export function spinRoute(g,h,frames,groundAt){
-  const route=frames.some(f=>f.hammer)?pulseRoute(g,h,groundAt):undefined
+// Carry only landed control into later walking steps. A missed or
+// blocked pulse cannot slow the target, and the pulse index advances
+// even on misses. Pre-contact steps may be replayed at combat speed.
+export function spinRoute(g,h,frames,groundAt,includeGuarded=false){
+  let from=Infinity,stun=0,slow=0,rate
+  function walkAs(actor,t){
+    if(t<from||t>=slow&&t>=stun+1/tickRate)return actor
+    const body=Object.create(actor)
+    if(stun>0)body.stun=Math.max(actor.stun||0,stun)
+    if(t<slow){body.mechSlow=slow;body.mechRate=rate}
+    return body
+  }
+  const route=pulseRoute(g,h,groundAt,walkAs)
+  route.includeGuarded=includeGuarded
+  route.control=(f,p)=>{
+    from=f.at
+    const duration=controlDuration(h,f.at)
+    if(f.smash){
+      stun=advanceTime(f.at,duration)
+      route.stopDash(f.at,p)
+    }else{
+      slow=advanceTime(f.at,.5*duration)
+      rate=f.slow
+    }
+  }
   return spinExposure(h,frames,h,route)
 }
 
@@ -180,26 +207,20 @@ export function spinThreats(g,u,h,horizon,add,groundAt){
       add({at,u,power,slot:2,magic:true,source:spin,attackPoint:center})
     return
   }
-  if(u.hurricane){
-    const {powers}=spinRoute(g,h,frames,groundAt)
-    for(const [{at,spin},power] of powers)
-      add({at,u,power,slot:2,spell:true,source:spin,requiresContact:false})
-    return
-  }
-  if(h.recall&&!u.whirls){
-    const shared=h.shroud>g.time&&physicalSpinFrames(g,h)
-    const hit=spinExposure(h,shared||frames).contact
-    if(!hit||h.recall<hit.at-1e-8)return
-  }
-  for(const frame of frames){
-    const {at,spin}=frame
-    if(frame.whirl){
-      whirlHits(frame,h,add)
-      continue
-    }
-    // Liu Shan checks physical immunity before calling blockSkill.
-    if(h.immune>at)continue
-    const power=spinPower(frame,h)
-    if(power)add({at,u,power,slot:2,spell:true,source:spin,requiresContact:true})
+  for(const frame of frames)whirlHits(frame,h,add)
+}
+
+// Resolve the claw, landing, spin and hammer together to preserve a
+// shared Shroud and keep their walking positions in contact order.
+export function physicalSpinThreats(g,h,horizon,add,groundAt){
+  const frames=physicalSpinFrames(g,h,undefined,horizon)
+  if(!frames)return
+  // Another spell can spend Shroud earlier. Keep the contacts under
+  // this projected guard for team-aid to resolve in the full timeline.
+  const {powers}=spinRoute(g,h,frames,groundAt,true)
+  for(const [{at,u,spin,smash,claw,hammer},power] of powers){
+    const hit={at,u,power,slot:smash?(claw?1:0):2,spell:true,source:smash||spin,requiresContact:!hammer}
+    if(smash)hit.stun=true
+    add(hit)
   }
 }

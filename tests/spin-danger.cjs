@@ -4,7 +4,7 @@ const sendTouch=require('./send-touch.cjs')
 const skillGesture=require('./skill-gesture.cjs')
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
-async function check(browser,width,height,id,own=false){
+async function check(browser,width,height,id,own=false,crossing=false){
   const touch=width<1000,canvas=width<600,hammer=id===117
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   p.setDefaultTimeout(10000)
@@ -25,7 +25,7 @@ async function check(browser,width,height,id,own=false){
     const c=CanvasRenderingContext2D.prototype,{fillText,drawImage,stroke}=c
     window.guides=[]
     c.fillText=function(label,...args){
-      if(/pulses? left$|^After Shroud · |^Hammer( edge)? · Entering · /.test(label))guides.push(label)
+      if(/pulses? left$|^After Shroud · |^(Hammer( edge)?|Mech spin) · Entering · /.test(label))guides.push(label)
       return fillText.call(this,label,...args)
     }
     c.stroke=function(...args){
@@ -106,32 +106,39 @@ async function check(browser,width,height,id,own=false){
     await press('.castSlots [value="2"]')
     await press('.castMenu .gold')
     await p.waitForSelector('#training.casting')
-    if(hammer&&width===568){
-      // Approach the high-damage rim at an angle, missing the first sweep.
+    if(crossing){
+      // Cross the spin diagonally, then back out before the first contact.
       assert.deepEqual(await step(30),[])
       const walk=await skillGesture(p,p.locator('#stick'),true)
-      const prompt=()=>p.getAttribute('.spell.s1','aria-description')
+      const skill=hammer?'.spell.s1':'.spell.s0'
+      const prompt=()=>p.getAttribute(skill,'aria-description')
+      const guard=hammer?/Guard physical hit/:/Block Take It for a Spin/
+      const title=hammer?'Hammer edge · Entering · 0.8s':'Mech spin · Entering · 0.6s'
       await walk.down()
       await walk.move(27,-40)
       const entry=await step(0)
-      assert.ok(entry.includes('Hammer edge · Entering · 0.8s')&&!entry.includes('exit'),entry)
-      await p.waitForSelector('.spell.s1[data-block]')
-      assert.match(await prompt(),/Guard physical hit/)
-      await capture('rim')
+      assert.ok(entry.includes(title)&&!entry.includes('exit'),entry)
+      await p.waitForSelector(skill+'[data-block]')
+      assert.match(await prompt(),guard)
+      await capture(hammer?'rim':'mech-entry')
       await walk.move(-27,40)
       assert.deepEqual(await step(0),[])
-      await p.waitForSelector('.spell.s1:not([data-block])')
+      await p.waitForSelector(skill+':not([data-block])')
       await walk.move(27,-40)
       // Wait for the second touchmove to reach the paused game before
-      // advancing all 23 simulation ticks in one browser task.
-      assert.ok((await step(0)).includes('Hammer edge · Entering · 0.8s'))
-      const last=await step(23)
-      assert.ok(last.includes('Hammer edge · 4 pulses left'),last)
-      assert.match(await prompt(),/Guard physical hit/)
-      await capture('contact')
+      // advancing multiple simulation ticks in one browser task.
+      assert.ok((await step(0)).includes(title))
+      const last=await step(hammer?23:17)
+      assert.ok(last.includes(hammer?'Hammer edge · 4 pulses left':'Mech spin · 4 pulses left'),last)
+      assert.match(await prompt(),guard)
+      if(!hammer){
+        const slowed=await step(1)
+        assert.ok(slowed.includes('Mech spin · 3 pulses left'),slowed)
+      }
+      await capture(hammer?'contact':'mech-slow')
       await walk.up()
       assert.deepEqual(errors,[])
-      console.log(width,height,pick,'Canvas Hammer crossing')
+      console.log(width,height,pick,hammer?'Canvas Hammer crossing':'Canvas Mech crossing')
       await p.close()
       return
     }
@@ -174,6 +181,6 @@ async function check(browser,width,height,id,own=false){
 ;(async()=>{
   const browser=await launch()
   try{
-    for(const size of [[568,320,117],[1280,720,117],[568,320,114],[390,844,117],[844,390,117,true],[1280,720,117,true],[568,320,114,true],[844,390,114,true]])await check(browser,...size)
+    for(const size of [[568,320,117,false,true],[568,320,114,false,true],[1280,720,117],[568,320,114],[390,844,117],[844,390,117,true],[1280,720,117,true],[568,320,114,true],[844,390,114,true]])await check(browser,...size)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

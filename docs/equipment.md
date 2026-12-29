@@ -240,6 +240,8 @@ With **Last-hit, tower, camp and sharing hints** on, a finish or countdown can a
 
 **Hunter → Smite**, **Crimson → Smite** and **Shot → Smite** count down to the first hit expected to bring the target within finishing range. **KO** means the indicated damage could finish the monster without Smite. **Bond ends** marks a lethal opening when Primal Bond expires. Hits on the same tick resolve together before you can cast.
 
+**Burst Ram → Smite** appears if Lian Po’s dash should put the monster in finishing range. Wait for **Smite now** before releasing, especially when only the tip will connect.
+
 **Tremor Smash → Smite** counts down to the hit that brings a monster into Smite range. Watch for **Smite now** even if the final blow launches the monster.
 
 Watch **Magma Slam → Smite** when Lian Po pulls a monster toward the center of his charge. A wall can keep it in a weaker damage ring. **Close in for Smite** warns that the pull will leave it out of reach.
