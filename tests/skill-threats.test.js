@@ -511,9 +511,9 @@ test('Earworm waits for the actual bounce selection and discounts a repeated hit
   close(h.taken,full.damage+repeat.damage)
 })
 
-function movingThunder(role,offset,{enhanced=false,follow=false,fragile=false,x=50}={}){
+function movingThunder(role,offset,{enhanced=false,follow=false,fragile=false,x=50,id=193}={}){
   const self=role==='lock'||role==='wave'||role==='echo'
-  const g=new Match(hero(self?193:167),{autoAttack:false,arcana:{}},null,heroes,null,'Standard',null,hero(537))
+  const g=new Match(hero(self?id:167),{autoAttack:false,arcana:{}},null,heroes,null,'Standard',null,hero(537))
   const [h,a]=g.heroes
   Object.assign(a,{x:43,y:50,revealed:30,nextShop:Infinity,baseSpeed:0,
     thunderHit:enhanced?3:0,legacyUntil:role==='wave'?0:3})
@@ -528,26 +528,32 @@ function movingThunder(role,offset,{enhanced=false,follow=false,fragile=false,x=
     g.heroes.push(e)
     return e
   }
-  const primary=role==='lock'?h:ally(role==='primary'?193:117,50)
-  const blade=self?h:role==='primary'?primary:ally(193,51)
-  blade.ranks[1]=1
+  const primary=role==='lock'?h:ally(role==='primary'?id:117,50)
+  const blade=self?h:role==='primary'?primary:ally(id,51)
+  blade.ranks=[1,1,1]
   if(fragile)Object.assign(blade,{hp:1,combatUntil:30})
   g.attack(a,primary)
   const step=(n=1)=>{while(n-->0)g.tick(1/tickRate)}
   step(8)
   assert.ok(g.shots[0].thunder)
   const dir={x:0,y:self&&offset>=3?-1:1}
-  if(follow){
+  if(id===537)assert.ok(g.cast(blade,0,dir))
+  else if(id!==193){
+    const m=g.add(a.team,'minion',{x:blade.x,y:blade.y+4*dir.y},5000,0,1)
+    if(id===166)blade.charge=g.time+4
+    else blade.empowered=g.time+4
+    g.attack(blade,m)
+  }else if(follow){
     blade.empowered=g.time+4
     g.player=blade
     g.attack(blade,null,dir)
     g.player=h
   }else assert.ok(g.cast(blade,1,dir))
-  assert.ok(blade.tempestDash)
+  assert.ok(blade.tempestDash||blade.staffDash||blade.chargeDash||blade.lightningDash)
   return {g,h,blade,step}
 }
 
-test('Wish, a locked bolt and Echo each follow their own contact tick through Blade Tempest',()=>{
+test('Wish, a locked bolt and Echo each follow their own contact tick through attack dashes',()=>{
   for(const [role,offset,options,expected] of [
     ['wave',0,{enhanced:true,follow:true},[]],
     ['wave',4,{enhanced:true,follow:true},[12]],
@@ -555,22 +561,27 @@ test('Wish, a locked bolt and Echo each follow their own contact tick through Bl
     ['lock',0,{},[16]],['lock',0,{enhanced:true,follow:true},[16,16]],
     ['primary',7,{follow:true},[16]],['relay',1.5,{},[14]],
     ['relay',7,{x:52},[18]],['relay',7,{x:52,fragile:true},[]],
-    ['relay',4,{enhanced:true},[16]],['relay',4,{enhanced:true,fragile:true},[12]]
+    ['relay',4,{enhanced:true},[16]],['relay',4,{enhanced:true,fragile:true},[12]],
+    ['wave',0,{id:537,enhanced:true},[]],['wave',3,{id:166,enhanced:true},[13]],
+    ['echo',4,{id:537,enhanced:true},[11,12]],['echo',4,{id:167,enhanced:true},[12,13]],
+    ['lock',0,{id:537,enhanced:true},[15,15]],['primary',7,{id:166},[15]],
+    ['relay',1.5,{id:167},[14]],['relay',7,{id:166,x:52,fragile:true},[18]],
+    ['relay',4,{id:167,enhanced:true,fragile:true},[12]]
   ]){
     const {g,h,blade,step}=movingThunder(role,offset,options)
     const shot=g.shots[0],wave=g.thunderWaves[0]
     const state=()=>[g.time,g.seed,shot.x,shot.y,wave?.age,wave?.seen.size,g.queue.length,
-      h.hp,blade.hp,blade.x,blade.y,blade.tempestDash.end]
+      h.hp,h.shield,blade.hp,blade.x,blade.y,blade.tempestDash?.end]
     const before=state()
-    const hits=()=>incomingHits(g,h)?.map(hit=>Math.round(hit.at*tickRate))??[]
-    const fire=incomingFire(g,h)
+    const hits=()=>incomingHits(g,h)?.map(hit=>Math.round(hit.at*tickRate)).sort((a,b)=>a-b)??[]
+    const fire=incomingFire(g,h),guard=h.shield
     assert.deepEqual(hits(),expected)
     assert.deepEqual(state(),before)
     const actual=[],hurt=g.hurt
     g.hurt=function(u,v,...args){
-      const taken=h.taken
+      const taken=h.taken-h.shield
       const result=hurt.call(this,u,v,...args)
-      if(v===h&&h.taken>taken)actual.push(Math.round(g.time*tickRate))
+      if(v===h&&h.taken-h.shield>taken)actual.push(Math.round(g.time*tickRate))
       return result
     }
     for(let i=9;i<=21;i++){
@@ -578,25 +589,40 @@ test('Wish, a locked bolt and Echo each follow their own contact tick through Bl
       step()
     }
     assert.deepEqual(actual,expected)
-    close(fire.damage,h.taken)
+    close(fire.damage,h.taken+guard-h.shield)
     if(options.fragile)assert.equal(blade.hp,0)
   }
 })
 
 test('Flash fixes only its landing while the Legacy primary or relay can keep moving',()=>{
-  for(const [role,y,options,sign,tick] of [
-    ['primary',1.5,{follow:true},1,16],['primary',0,{},-1,0],
-    ['relay',5.5,{x:52},1,18],['relay',4,{follow:true},1,18]
+  for(const [role,y,options,sign,tick,deadline=tick] of [
+    ['primary',1.5,{follow:true},1,16],['primary',0,{},-1,0,14],
+    ['relay',5.5,{x:52},1,18],['relay',4,{follow:true},1,18],
+    ['primary',1.5,{id:166},1,15],['primary',0,{id:537},-1,0,15],['relay',5.5,{id:167,x:52},1,18]
   ]){
     const {g,h,step}=movingThunder(role,y,options)
     const v={x:0,y:sign},point=flashLanding(h,v)
     const cue=flashThreat(g,point)
     assert.equal(cue.label,tick?'In Echo chain':'Clears Echo')
-    assert.equal(cue.at,(tick||14)/tickRate)
+    assert.equal(cue.at,deadline/tickRate)
     assert.ok(g.useCommon(h,v))
-    step((tick||14)-9)
+    step(deadline-9)
     assert.equal(h.taken,0)
     step()
     assert.equal(h.taken>0,!!tick)
   }
+})
+
+test('a lost or concealed charge cannot relay Echo beyond its original reach',()=>{
+  const {g,h,blade,step}=movingThunder('relay',7,{x:52,id:166})
+  const threat=()=>incomingHits(g,h)?.[0]?.at
+  assert.equal(threat(),18/tickRate)
+  const visible=g.concealed.bind(g)
+  g.concealed=(e,team)=>e===blade||visible(e,team)
+  assert.equal(threat(),undefined)
+  g.concealed=visible
+  blade.chargeDash.shot.v.hp=0
+  assert.equal(threat(),undefined)
+  step(13)
+  assert.equal(h.taken,0)
 })

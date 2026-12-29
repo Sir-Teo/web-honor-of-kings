@@ -2572,6 +2572,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const leap=leapPlan(game,hidden),leapHit=leapForecast(game,leap,hidden)
     const brand=brandAim(game,hidden),tempest=tempestAim(game,hidden),advance=advanceAim(game,hidden)
     const vault=vaultPlan(game,hidden),vaultHit=vaultForecast(game,vault)
+    const reservedVault=!game.input.preview&&vault
+    const vaultAnchor=vault&&strikeDash(vault.target)?vault.impact??vault.miss:vault?.target
     const judgment=judgmentPreview(game,hidden)
     const impact=longShot||judgment
     const blast=judgment&&judgmentForecast(game,player,judgment)
@@ -3225,21 +3227,22 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
             caption=cancelCaption(cancelBounds,screen(point),coverageRadius(reservedHeal.name))
             if(caption)break
           }
-        }else if(reservedFan||reservedStorm||reservedHearts){
-          const targets=reservedHearts?.targets??reservedStorm?.pool??reservedFan.contacts.keys()
+        }else if(reservedFan||reservedStorm||reservedHearts||reservedVault){
+          const targets=reservedVault?[vault.target]:reservedHearts?.targets??reservedStorm?.pool??reservedFan.contacts.keys()
           for(const target of targets){
             if(!target.hero)continue
-            const anchor=reservedHearts?reservedHearts.anchor(target):reservedStorm?
+            const anchor=reservedVault?vaultAnchor:reservedHearts?reservedHearts.anchor(target):reservedStorm?
               stormAnchor(reservedStorm,target):fanAnchor(target,reservedFan.contacts.get(target))
             const point=screen(anchor)
-            caption=cancelCaption(cancelBounds,point,(reservedHearts?.charm?1.8:reservedFan?1.45:1.5)*s)
+            const radius=(reservedVault?2:reservedHearts?.charm?1.8:reservedFan?1.45:1.5)*s
+            caption=cancelCaption(cancelBounds,point,radius,reservedVault&&screen(target))
             if(caption){
               leftMark=point[0]>cancelBounds.left+cancelBounds.width/2
               break
             }
             // A lunging hero can still be under Cancel after its
             // forecast marker has moved clear of the button.
-            if(reservedHearts&&covers(target,0))leftMark=screen(target)[0]>cancelBounds.left+cancelBounds.width/2
+            if((reservedHearts||reservedVault)&&covers(target,0))leftMark=screen(target)[0]>cancelBounds.left+cancelBounds.width/2
           }
         }else if(contact)caption=cancelCaption(cancelBounds,screen(contact),1.65*s)
         else if(blastPlan?.spec.kind==='area')caption=cancelCaption(cancelBounds,screen(blastPlan.center),1.4*s)
@@ -4602,6 +4605,17 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         captionMarkers(heartHint?.text,labels,taken)
       }
     }
+    function drawVault(){
+      const point=vaultAnchor??game.input.castTarget
+      if(!point)return
+      ring(...screen(point),2*s,vault?.out||vaultHit?.blocked?'#ffab94':'#ffda72',3)
+      if(vaultHit?.label)groundLabel(point,vaultHit.label,vaultHit.blocked?'#ffab94':'#ffe087',2*s)
+    }
+    if(reservedVault){
+      const origin=vault.returnPoint??player
+      drawAim(ctx,screen(origin),s,aspect,shape(player.hero,2),player.face,origin)
+      drawVault()
+    }
     if(reservedHearts)drawHearts(reservedHearts)
     if(nextSearch)drawSearch(nextSearch)
     if(reservedStorm){
@@ -4766,11 +4780,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         if(spec===shape(player.hero,1))drawHearts(heartGuide(game,1,game.input.castTarget))
         if(spec===shape(player.hero,2))drawHearts(heartGuide(game,2))
       }
-      if(player.hero.id===174&&spec===shape(player.hero,2)){
-        const e=game.input.castTarget
-        if(e)ring(...screen(e),2*s,vault?.out||vaultHit?.blocked?'#ffab94':'#ffda72',3)
-        if(vaultHit?.label)groundLabel(e,vaultHit.label,vaultHit.blocked?'#ffab94':'#ffe087',2*s)
-      }
+      if(player.hero.id===174&&spec===shape(player.hero,2))drawVault()
       healingAim=healAim(game,spec)
       const aimCenter=openingSearch?.origin??healingAim?.origin??notes?.origin??fanStart??soul?.origin??roaring?.plan.origin??launch
       const flameGuide=flame&&(blink||flame.spec===spec)

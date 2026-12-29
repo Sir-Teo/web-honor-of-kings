@@ -142,7 +142,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   if(halberd||flames.length||includeMinions){
     const visible=g.units.filter(e=>bodies.has(e)||(includeMinions||e.hero)&&!pack.includes(e)&&e.team!==u.team&&e.hp&&
       !e.retired&&!e.returning&&e.kind!=='base'&&e.kind!=='tower'&&
-      (near(e)||daggers.length&&e.hero||(plan||motionNeeded)&&e.halberd||motionNeeded&&strikeDash(e)||tremor?.vault&&e.nimbus)&&!g.concealed(e,u.team))
+      (near(e)||daggers.length&&e.hero||(plan||motionNeeded)&&e.halberd||motionNeeded&&(strikeDash(e)||e.leap)||tremor?.vault&&e.nimbus)&&!g.concealed(e,u.team))
     const moving=visible.filter(e=>e.kind==='minion'&&e.lane!=null&&(e.speed||e.flight||e.squad))
     if(moving.length)march=marchPreview(g,moving,u.team,Math.ceil(seconds*tickRate))
     // March keeps heroes as live, read-only targets. Only its soldiers

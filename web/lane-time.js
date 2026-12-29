@@ -1,12 +1,13 @@
 import {advanceTimeFlight,bombHit,bombPayload,fieldDamage,fieldBlast,lapseDelay,timeSlow,timeTargets} from './sun-bin.js'
 import {timeBomb,timeLapse} from './projectiles.js'
-import {shroudGuardEnd} from './wukong.js'
+import {advanceLeap,leapPoint,shroudGuardEnd,vaultDuration} from './wukong.js'
 import {projectSpellSequence} from './team-aid.js'
 import {darkCurtain} from './weapons.js'
 import {halberdPosition,projectHalberd} from './lu-bu.js'
 import {strikeDash,strikeDashPoint} from './strike-motion.js'
 import {dist} from './kits.js'
-import {tickRate} from './match-clock.js'
+import {walkPending} from './stride.js'
+import {advanceTime,tickRate} from './match-clock.js'
 const friendly=(a,team)=>a?.team===team&&!a.retired
 const flying=(s,team)=>!s.drawing&&friendly(s.u,team)
 const carrier=(e,team)=>e.hp&&e.bomb?.owner&&friendly(e.bomb.owner,team)
@@ -35,7 +36,8 @@ export function timeZones(g,team,seconds,travel,include){
     // the exact pose, terrain, lost lock and stuns before the fuse.
     const dash=e.tempestDash
     const target=dash?.to??e.staffDash?.to??e.chargeDash?.to??e.lightningDash?.end??e.halberd?.to
-    const reach=target?Math.max(dist(e,target),dash?.mid?dist(e,dash.mid):0):travel(e)
+    const reach=e.leap?dist(e,leapPoint(e.leap,e.leap.start+vaultDuration)):
+      target?Math.max(dist(e,target),dash?.mid?dist(e,dash.mid):0):travel(e)
     return include(e,e.bomb.radius+reach,e.bomb.owner)
   }):[]
   if(shots.length||fields.length||carriers.length)return {shots,fields,carriers,end}
@@ -44,12 +46,22 @@ export function timeZones(g,team,seconds,travel,include){
 export function projectileMotion(g,frame,bodies){
   // Dashes move after Sling, before the arrow and flame sweeps.
   // A prior Earworm stun on the same private body stops the next step.
-  const jumps=[],dashes=[]
+  const jumps=[],dashes=[],vaults=[]
   for(const [e,b] of bodies)if(e!==b){
     if(e.halberd)jumps.push([e,b])
+    if(e.leap){
+      if(walkPending(g,e))advanceLeap(b,g.time)
+      if(b.leap)vaults.push(b)
+    }
     if(strikeDash(e))dashes.push([e,b])
   }
   function lift(){
+    // A committed vault advances after projectile contacts. On this
+    // tick the first blocker is still at the previous movement sample.
+    if(vaults.length){
+      const at=advanceTime(frame.time,-1/tickRate)
+      if(at>g.time+1e-8)for(const b of vaults)if(b.leap&&!b.noteStopped)advanceLeap(b,at)
+    }
     for(const [e,b] of jumps)projectHalberd(b,e,frame.time)
   }
   function move(){

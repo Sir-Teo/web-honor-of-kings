@@ -4902,3 +4902,31 @@ test('Smite follows the bomb in flight, not just Lu Bu’s marked landing circle
     assert.equal(v.hp,burst?0:450)
   }
 })
+
+test('Smite predicts the arrow or remaining Fireballs after Wukong vaults over a soldier',()=>{
+  for(const [arrow,offset,count] of [[true,0,0],[true,.5,1],[true,1.5,0],[true,2.5,1],[false,0,5],[false,2,1],[false,3,2]]){
+    const {g,u,a,v,step,cue}=arrow?castVolley():castFire(0,{hp:1630})
+    const ticks=arrow?5:12
+    if(!arrow)step(6)
+    const e=Object.assign(g.makeHero(heroes.find(h=>h.id===167),1,1),{
+      x:a.x+3,y:a.y+offset,ranks:[1,1,1],revealed:g.time+5,nextShop:Infinity
+    })
+    g.heroes.push(e)
+    g.units.push(e)
+    const y=offset>1?-1:1
+    g.add(0,'minion',{x:e.x,y:e.y+1.3*y},5000,1,1)
+    assert.ok(g.cast(e,1,{x:0,y}))
+    step(2)
+    assert.ok(e.leap)
+    const snapshot=()=>[g.seed,e.x,e.y,e.hp,e.leap,v.hp,v.aggro]
+    const before=snapshot(),hint=cue()
+    assert.equal(huntContacts(g,u,v,advanceTime(g.time,ticks/30)).length,count)
+    if(count)assert.equal(hint.reason,arrow?'Volley → Smite':'Fireballs → Smite')
+    else assert.equal(hint.text,'30 HP to Smite')
+    assert.deepEqual(snapshot(),before)
+    step(ticks-1)
+    assert.equal(v.hp,1630)
+    step()
+    assert.ok(Math.abs(v.hp-(hint.remaining??1630))<1e-7)
+  }
+})

@@ -4,7 +4,8 @@ const skillGesture=require('./skill-gesture.cjs')
 const webgl=process.env.WEBGL==='1'
 
 async function check(browser,width,height,mode=''){
-  const charge=mode==='charge',intercept=mode==='tempest'||charge,echo=mode==='echo'
+  const charge=mode==='charge',intercept=mode==='tempest'||charge
+  const echoCharge=mode==='echocharge',echo=mode==='echo'||echoCharge
   const judgment=mode==='judgment'
   const touch=width<1000
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
@@ -29,7 +30,7 @@ async function check(browser,width,height,mode=''){
   await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
   // Keep a dashing ally and an enemy Hou Yi or Devara in the draft.
   // Freeze the same in-flight shot while comparing different landings.
-  await p.evaluate(seed=>{window.rand=Math.random;Math.random=()=>seed},judgment||charge?.30:mode?.32:.24)
+  await p.evaluate(seed=>{window.rand=Math.random;Math.random=()=>seed},judgment||charge||echoCharge?.30:mode?.32:.24)
   await press('#play')
   if(mode)await press('.roster button:has-text("Consort Yu")')
   if(echo||judgment){
@@ -39,7 +40,7 @@ async function check(browser,width,height,mode=''){
     await press('#applyTeams')
   }
   await p.waitForSelector('.confirm button')
-  await p.evaluate(async ({echo,judgment})=>{
+  await p.evaluate(async ({echo,judgment,echoCharge})=>{
     Math.random=window.rand
     const {Match}=await import('./game.js')
     const tick=Match.prototype.tick
@@ -69,18 +70,23 @@ async function check(browser,width,height,mode=''){
         return
       }
       if(echo){
-        window.blade=this.heroes.find(h=>!h.team&&h.hero.id===193)
+        window.blade=this.heroes.find(h=>!h.team&&h.hero.id===(echoCharge?166:193))
         const devara=this.heroes.find(h=>h.team&&h.hero.id===537)
         me.y=51.5
         Object.assign(blade,{x:49,y:50,nextShop:Infinity})
         Object.assign(devara,{x:43,y:50,revealed:100,baseSpeed:0,legacyUntil:100,nextShop:Infinity})
         this.attack(devara,blade)
         step(8)
-        blade.empowered=this.time+4
-        this.player=blade
-        this.attack(blade,null,{x:0,y:1})
-        this.player=me
-        if(!blade.tempestDash||!this.shots[0]?.thunder)throw Error('Missing dash or bolt')
+        if(echoCharge){
+          blade.charge=this.time+4
+          this.attack(blade,this.add(1,'minion',{x:49,y:54},5000,0,1))
+        }else{
+          blade.empowered=this.time+4
+          this.player=blade
+          this.attack(blade,null,{x:0,y:1})
+          this.player=me
+        }
+        if(!(blade.tempestDash||blade.chargeDash)||!this.shots[0]?.thunder)throw Error('Missing dash or bolt')
         window.hp=me.hp
         return
       }
@@ -104,7 +110,7 @@ async function check(browser,width,height,mode=''){
         labels.push({text,x,y,half:this.measureText(text).width/2})
       return fillText.call(this,text,x,y,...args)
     }
-  },{echo,judgment})
+  },{echo,judgment,echoCharge})
   await press('.confirm button')
   await p.waitForFunction(()=>window.hp&&(!window.caster||game.concealed(caster,0)))
   assert.equal(await p.locator('canvas[data-layer="ground"]').count(),Number(webgl))
@@ -118,7 +124,8 @@ async function check(browser,width,height,mode=''){
     await p.waitForFunction(state=>document.querySelector('#common').dataset.landing===state&&labels.length>0,state)
     const {text,x,y,half}=await p.evaluate(()=>labels.at(-1))
     if(judgment)assert.equal(text,state==='clear'?'Clears Judgment':'In Judgment · 0.3s')
-    else if(echo)assert.equal(text,state==='clear'?'Clears Echo':mode==='rise'?'In Echo landing · 0.3s':'In Echo chain · 0.3s')
+    else if(echo)assert.equal(text,state==='clear'?'Clears Echo':mode==='rise'?'In Echo landing · 0.3s':
+      echoCharge?'In Echo chain · 0.23s':'In Echo chain · 0.3s')
     else assert.match(text,state==='clear'?/^Clears arrow$/:/^In arrow path · \d\.\d{1,2}s$/)
     assert.ok(x>=half&&x<=width-half&&y>6&&y<=height-6)
     if(mode==='rise'&&!webgl)assert.ok(await p.evaluate(({x,y,half})=>{
@@ -147,10 +154,15 @@ async function check(browser,width,height,mode=''){
     await up()
     await p.waitForSelector('#common.cool')
     await cleared()
-    await p.evaluate(()=>step(7))
+    await p.evaluate(n=>step(n),echoCharge?6:7)
     assert.ok(await p.evaluate(()=>me.y>55&&me.hp===hp&&blade.hp===blade.max))
     await p.evaluate(()=>step(1))
     assert.ok(await p.evaluate(()=>me.hp<hp&&blade.hp<blade.max))
+    if(echoCharge){
+      assert.deepEqual(errors,[])
+      console.log(width,height,'Flash and Echo through a charging ally')
+      return p.close()
+    }
     // After the final bolt only the landing disc remains. Drag out,
     // then Flash back in and compare the warning to the damage tick.
     mode='rise'
@@ -275,6 +287,7 @@ async function check(browser,width,height,mode=''){
     await check(browser,740,320,'tempest')
     await check(browser,740,320,'charge')
     await check(browser,740,320,'judgment')
+    await check(browser,740,320,'echocharge')
     for(const size of webgl?[[740,320]]:[[740,320],[320,568],[1280,720]])await check(browser,...size)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

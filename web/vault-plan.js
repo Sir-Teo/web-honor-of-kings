@@ -1,8 +1,8 @@
-import {shape} from './aim.js'
+import {shape,pendingSkillTarget} from './aim.js'
 import {vaultApproach,vaultContact,vaultReach,vaultTracks} from './yu-timing.js'
-import {previewMark,skillDelay} from './skill-buffer.js'
+import {previewMark,queuedSkill,skillDelay} from './skill-buffer.js'
 import {steeringPath,steeringInput} from './ground-steering.js'
-import {projectilePoint} from './kaizer.js'
+import {strikeDash,strikeDashPoint} from './strike-motion.js'
 import {drawInterrupted} from './control.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {projectileStride,strideSamples} from './stride.js'
@@ -12,9 +12,13 @@ import {dist} from './kits.js'
 // Follow the hero selected by tap, portrait or drag. A walk into range
 // has no known takeoff time. Leave that gesture to the pursuit guide.
 export function vaultPlan(g,hidden){
-  const {player:u,input:i,time:t}=g,v=i.castTarget
-  if(u.hero.id!==174||!i.preview||i.shape!==shape(u.hero,2)||i.cancel||i.castError||
-     i.skillIndicator?.approach!=null||!v?.hero||v.retired||!u.hp||g.replay||g.botPlayer||g.winner!=null||
+  const {player:u,input:i,time:t}=g
+  if(u.hero.id!==174||!u.hp||g.replay||g.botPlayer||g.winner!=null)return
+  // A queued lock retains its victim. An unmarked smart tap can still
+  // pick a different hero on release, so never guess that selection.
+  const held=i.preview&&i.shape===shape(u.hero,2)&&!i.cancel&&!i.castError&&i.skillIndicator?.approach==null
+  const v=held?i.castTarget:queuedSkill(g,2)&&pendingSkillTarget(g,hidden)
+  if(!v?.hero||v.retired||
      !u.ranks[2]||u.cd[2]>t||u.mana<u.hero.cost[2]||u.teleport||u.moonUntil>t||
      v.invulnerable>t||!g.canFocus(v,hidden)||dist(u,v)>vaultReach)return
   const delay=skillDelay(g,2)
@@ -26,7 +30,7 @@ export function vaultPlan(g,hidden){
   const walk=wait&&!drawing&&!u.vault&&!(u.fearUntil>t)&&steeringInput(g)&&steeringPath(g,u)
   const {x,y}=walk?walk(start):u
   const origin={x,y},returnPoint=x!==u.x||y!==u.y?origin:undefined
-  const dash=!!v.tempestDash
+  const dash=strikeDash(v)
   const track=!dash&&!v.nimbus&&g.settings.leadAim&&projectileStride(g,u,v)
   const last=Math.ceil(vaultContact*tickRate-1e-8)
   const points=track&&strideSamples(v,track,Array.from({length:wait+last+1},(_,n)=>({n})))
@@ -36,9 +40,9 @@ export function vaultPlan(g,hidden){
   if(rider)copyNimbus(rider,v)
   let tick=0
   function point(n){
-    // Both takeoff and the approach resolve after Blade Tempest moves,
+    // Both takeoff and the approach resolve after committed dashes,
     // regardless of hero order or the setting for ordinary walk lead.
-    if(dash&&n)return projectilePoint(g,v,advanceTime(t,n/tickRate))
+    if(dash&&n)return strikeDashPoint(g,v,advanceTime(t,n/tickRate))
     if(!rider)return points?.[n]??v
     while(tick<n-1){
       const time=advanceTime(t,++tick/tickRate)

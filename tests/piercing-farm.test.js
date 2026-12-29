@@ -4379,3 +4379,106 @@ test('a carried fuse crosses the soldier on the airborne leap tick before Lu Bu 
     assert.equal(m.hp,burst?0:36)
   }
 })
+
+function vaultRelay(g,a,offset){
+  const e=Object.assign(g.makeHero(hero(167),1,1),{
+    x:a.x+3,y:a.y+offset,ranks:[1,1,1],revealed:g.time+5,nextShop:Infinity
+  })
+  g.heroes.push(e)
+  g.units.push(e)
+  const y=offset>1?-1:1
+  g.add(0,'minion',{x:e.x,y:e.y+y*1.3},5000,1,1)
+  assert.ok(g.cast(e,1,{x:0,y}))
+  return e
+}
+
+test('Volley and Scorching Barrage see the previous Furious Advance vault sample before the next walk',()=>{
+  for(const [id,offset,count] of [[110,0,0],[110,.5,1],[110,1.5,0],[110,2.5,1],[142,0,5],[142,2,2],[142,4,4]]){
+    const {g,u,a,m,other,step,forecast}=scene(id)
+    const arrow=id===110,ticks=arrow?6:12
+    a.ranks=[1,1,1]
+    other.y=55
+    assert.ok(g.cast(a,arrow?2:0,{x:1,y:0}))
+    step(arrow?24:6)
+    const e=vaultRelay(g,a,offset)
+    step(2)
+    assert.ok(e.leap)
+    assert.equal(lastHitHint(g,m),!count)
+    m.hp=3000
+    const trace=()=>laneSpellContacts(g,u.team,ticks).get(m)??[]
+    const snapshot=()=>[g.seed,e.x,e.y,e.hp,e.leap,m.hp]
+    const before=snapshot()
+    assert.deepEqual(trace().map(h=>h.tick),Array(count).fill(ticks))
+    const predicted=forecast().hp
+    const visible=g.concealed.bind(g)
+    g.concealed=(unit,t)=>unit===e||visible(unit,t)
+    assert.equal(trace().length,arrow?1:5)
+    g.concealed=visible
+    if(arrow){
+      e.stun=g.time+1
+      assert.equal(trace().length,offset<=.5?0:1)
+      e.stun=0
+    }
+    assert.deepEqual(snapshot(),before)
+    step(ticks-1)
+    assert.equal(m.hp,3000)
+    step()
+    assert.ok(Math.abs(m.hp-predicted)<1e-7)
+  }
+})
+
+test('Earworm stops a vault on contact unless Wukong resists its stun',()=>{
+  for(const [immune,ticks] of [[false,[19,49]],[true,[19]]]){
+    const {g,u,a,m,other,step}=scene(184)
+    Object.assign(a,{ranks:[1,1,1]})
+    other.hp=0
+    m.hp=3000
+    assert.ok(g.cast(a,1,forwardCast))
+    step(4)
+    const e=vaultRelay(g,a,1.5)
+    step(2)
+    assert.ok(e.leap)
+    if(immune)e.indomitable=g.time+3
+    const before=[g.seed,e.hp,e.y,e.leap,e.stun,m.hp]
+    assert.deepEqual(laneSpellContacts(g,u.team,50).get(m).map(h=>h.tick),ticks)
+    assert.deepEqual([g.seed,e.hp,e.y,e.leap,e.stun,m.hp],before)
+    const actual=[]
+    for(let n=1;n<=50;n++){
+      const hp=m.hp
+      step()
+      if(m.hp<hp)actual.push(n)
+    }
+    assert.deepEqual(actual,ticks)
+  }
+})
+
+test('a vault carries Time Bomb into the wave only after its movement step',()=>{
+  for(const [age,burst] of [[11,false],[12,true]]){
+    const {g,u,a,m,other,step}=scene(118,169,6,10)
+    a.ranks=[1,1,1]
+    other.hp=0
+    const e=Object.assign(g.makeHero(hero(167),1,1),{
+      x:m.x-6,y:m.y,ranks:[1,1,1],revealed:10,nextShop:Infinity
+    })
+    g.heroes.push(e)
+    g.units.push(e)
+    assert.ok(g.cast(a,0,forwardCast))
+    step(20)
+    const bomb=e.bomb
+    step(Math.round((bomb.until-g.time)*30)-age)
+    g.add(0,'minion',{x:e.x+1.3,y:e.y},5000,1,1)
+    assert.ok(g.cast(e,1,forwardCast))
+    step(2)
+    assert.ok(e.leap)
+    const trace=()=>laneSpellContacts(g,u.team,age-2).get(m)??[]
+    assert.deepEqual(trace().map(h=>h.tick),burst?[age-2]:[])
+    e.leap.life++
+    assert.deepEqual(trace(),[])
+    e.leap.life--
+    assert.equal(e.bomb,bomb)
+    step(age-3)
+    assert.equal(m.hp,36)
+    step()
+    assert.equal(m.hp,burst?0:36)
+  }
+})

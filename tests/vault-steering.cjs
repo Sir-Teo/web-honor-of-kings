@@ -3,16 +3,23 @@
 const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
-async function check(browser,width,height){
+async function check(browser,width,height,staff=false){
   const page=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:'reduce'})
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
   page.setDefaultTimeout(45000)
+  if(staff)await page.route('**/game.js',async route=>{
+    const response=await route.fetch()
+    const body=(await response.text()).replace('matchTeams(pick,pool)',
+      '[[pick.id,117,105,169,184],[167,166,123,193,142]].map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
+    await route.fulfill({response,body})
+  })
   await page.route('**/field.js',async route=>{
     const response=await route.fetch()
     const body=(await response.text()).replace('flat.actors.paint(ctx,models,screen,s,t)',
       '$&;window.drawn=flat.actors.drawn').replace(/const crosshair=!impact&&precisionPose.*$/m,
       '$&;window.centers=[ringOrigin,crosshair?.origin,areas?.find(a=>a.name==="sector90")?.point]')
+      .replace('function drawVault(){','$&;window.vaultPoint=vaultAnchor')
     await route.fulfill({response,body})
   })
   if(width===320)await page.route('**/health.js',async route=>{
@@ -50,7 +57,15 @@ async function check(browser,width,height){
   await page.tap('.confirm button')
   await page.waitForFunction(()=>!!window.step)
   await page.evaluate(()=>step())
-  if(process.env.CAPTURE)await page.waitForFunction(()=>{
+  if(staff)await page.evaluate(()=>{
+    const g=game
+    g.player.silence=g.time+.1
+    Object.assign(foe,{x:51.5,y:44,empowered:g.time+4})
+    const d=5.5*Math.SQRT1_2
+    g.attack(foe,g.add(0,'minion',{x:foe.x+d,y:foe.y+d},5000,1,1))
+    if(!foe.staffDash||!g.lockHero(foe))throw Error('Missing marked staff lunge')
+  })
+  if(staff||process.env.CAPTURE)await page.waitForFunction(()=>{
     step()
     return drawn.has(game.player)&&drawn.has(foe)
   })
@@ -62,6 +77,42 @@ async function check(browser,width,height){
   }
   const stick=await center('#stick',1)
   const skill=page.locator('.spell.s2'),press=await center('.spell.s2',2),aim={...press,x:press.x+32}
+  if(staff){
+    async function read(stage){
+      const point=await page.evaluate(()=>{
+        window.vaultPoint=null
+        step()
+        return vaultPoint?.x>foe.x+1&&{x:vaultPoint.x,y:vaultPoint.y}
+      })
+      assert.ok(point,stage+' uses the staff landing')
+      const text=await page.locator('#status span').first().textContent()
+      assert.match(text,/6 bolts · [0-9]+ HP/)
+      assert.ok((await skill.getAttribute('aria-description')).includes(text))
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/vault-staff-'+stage+'-'+width+'.png'})
+      return {point,text}
+    }
+    await send('touchStart',press)
+    const held=await read('held')
+    await send('touchEnd')
+    assert.deepEqual(await read('queued'),held)
+    assert.equal(await page.evaluate(()=>game.input.bufferedSkill?.i),2)
+    if(width===320)assert.ok(await page.evaluate(()=>{
+      const style=document.querySelector('#cancelCast').classList
+      return style.contains('overEnemy')&&style.contains('leftMark')&&!style.contains('upperCaption')
+    }),'Keep the upper rim clear of Wukong while his landing clears the caption')
+    const result=await page.evaluate(()=>{
+      step(3);step(6);step(3)
+      const point=game.player.vault?.impact
+      for(let i=0;i<7;i++)step(6)
+      return {point,hp:Math.ceil(foe.hp)}
+    })
+    assert.deepEqual(result.point,held.point)
+    assert.equal(held.text,'6 bolts · '+result.hp+' HP')
+    assert.deepEqual(errors,[])
+    console.log(width,height,'Vault follows staff through held, queued and contact',held.text)
+    await page.close()
+    return
+  }
   for(const [name,x,y,axis] of [['reach',11.8,0,'x'],['fan',3.3,2.9,'y'],['precise',8,2.9,'y']]){
     await page.evaluate(([mode,x,y])=>{
       game.settings.skillIndicator=mode==='fan'?'fan':'precise'
@@ -127,6 +178,11 @@ async function check(browser,width,height){
 ;(async()=>{
   const browser=await launchChrome({canvas:true})
   try{
+    if(!process.argv[3]||process.argv[3]==='staff'){
+      await check(browser,320,568,true)
+      await check(browser,844,390,true)
+      if(process.argv[3]==='staff')return
+    }
     await check(browser,320,568)
     await check(browser,844,390)
   }finally{await browser.close()}

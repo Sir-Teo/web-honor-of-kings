@@ -2,7 +2,7 @@ import {basicDeadline,attackTapWindow} from './attack-speed.js'
 import {impactTime,tickRate,advanceTime} from './match-clock.js'
 import {walkStep} from './ground-steering.js'
 import {leapSamples} from './leap-plan.js'
-import {projectilePoint} from './kaizer.js'
+import {strikeDash,strikeDashPoint} from './strike-motion.js'
 import {takeoffTick} from './lu-bu.js'
 import {walkGround} from './ground-motion.js'
 import {dist} from './kits.js'
@@ -25,9 +25,9 @@ const tapFrames=Array.from({length:1+Math.ceil(attackTapWindow*tickRate)},(_,tic
 export function tapSteps(g,target,ticks){
   const frames=tapFrames[ticks]
   if(!frames)return
-  // Blade Tempest advances before the player acts, even on a ready tap.
+  // An attack dash advances before the player acts, even on a ready tap.
   // Nimbus and walking advance later in the movement pass.
-  if(target.tempestDash)return frames.map(({n})=>projectilePoint(g,target,advanceTime(g.time,n/tickRate)))
+  if(strikeDash(target))return frames.map(({n})=>strikeDashPoint(g,target,advanceTime(g.time,n/tickRate)))
   if(ticks>1)return leapSamples(g,target,frames)
 }
 
@@ -69,7 +69,7 @@ export function tapPosition(g,target,at,lead=1,positions,steer=true,reserved=!!g
     const fresh=target.kind==='minion'&&positions&&i===lead&&!reserved
     // A dash step belongs to the next tick. The player can catch up
     // on that tick before the reservation is tested again.
-    const after=!target.tempestDash&&positions?.[i]
+    const after=!strikeDash(target)&&positions?.[i]
     if(!fresh&&dist(point,current)>range||after&&dist(point,after)>range)return null
     if(!held&&!positions)break
   }
@@ -83,7 +83,7 @@ export function tapRangeRisk(g,target){
   const at=impactTime(t,due-t)
   const short=dist(u,target)>g.attackReach(u,at)
   if(target.halberd&&takeoffTick(target,t)<=at)return 'Takeoff breaks lock'
-  if(!short&&!target.tempestDash&&due<=t+1/tickRate+1e-8)return
+  if(!short&&!strikeDash(target)&&due<=t+1/tickRate+1e-8)return
   // Only the walks before windup count. The target can break a
   // reservation after our step even if we could catch up next tick.
   const ticks=Math.round((at-t)*tickRate)

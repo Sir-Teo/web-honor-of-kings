@@ -1,6 +1,6 @@
 import {thunderSlices,echoTarget,echoDelay,echoLimit,echoDamage} from './devara.js'
 import {homingArrival,homingMotion} from './homing-arrival.js'
-import {projectilePoint} from './kaizer-motion.js'
+import {strikeDash,strikeDashPoint} from './strike-motion.js'
 import {projectSpellSequence} from './team-aid.js'
 import {inSight} from './vision.js'
 import {coversStrike} from './strike-shapes.js'
@@ -29,7 +29,7 @@ export function waveContact(g,h,p,visible,point=h){
     thunderSlices(wave,last,last,(_,hi)=>{tip={x:origin.x+hi*dir.x,y:origin.y+hi*dir.y}})
     if(!tip||!visible(tip,p.u))return
   }
-  if(point===h&&h.tempestDash)point=homingMotion(g,h)
+  if(point===h&&strikeDash(h))point=homingMotion(g,h)
   for(let i=1;last+1e-6<wave.launch+wave.span;i++){
     const at=advanceTime(g.time,i/tickRate),age=(at-p.at)*1000
     if(age+1e-6<wave.launch)continue
@@ -63,15 +63,15 @@ export function echoContact(g,h,shot,at,team,from=shot.v,struck,until=Infinity,l
   if(seen.has(h))return
   // Keep unit identity and tie order intact. Flash cancels only the
   // moving hero's Recall. Eligibility can change between bounces.
-  if(!landing&&h.tempestDash)landing=homingMotion(g,h)
+  if(!landing&&strikeDash(h))landing=homingMotion(g,h)
   const visible=e=>!g.concealed(e,team)&&(landing&&e===h||!(e.recall>t&&e.recall<at-1e-8))
   // A relay can move after being hit. Include competitors dashing into
   // range even if they started beyond the five-unit selection circle.
   let margin=0,moving
   const wave=shot.enhanced&&g.thunderWaves.find(p=>p.u===shot.u&&p.at===shot.flyAt)
   for(const e of g.heroes){
-    if(e===h||!e.tempestDash||!e.hp||e.team===shot.u.team||!visible(e))continue
-    margin=Math.max(margin,dist(e,projectilePoint(g,e,e.tempestDash.end)))
+    if(e===h||!strikeDash(e)||!e.hp||e.team===shot.u.team||!visible(e))continue
+    margin=Math.max(margin,dist(e,strikeDashPoint(g,e,Infinity)))
     const hit=wave&&waveContact(g,e,wave,p=>inSight(g,p,team,h))
     moving??=new Map()
     moving.set(e,{hit,stop:lastMove(g,e,team,hit)})
@@ -82,7 +82,7 @@ export function echoContact(g,h,shot,at,team,from=shot.v,struck,until=Infinity,l
     const position=e=>{
       if(e===h&&p)return p
       const body=moving?.get(e)
-      return body?projectilePoint(g,e,body.stop<at?body.stop:at):e
+      return body?strikeDashPoint(g,e,body.stop<at?body.stop:at):e
     }
     // A queued link runs before the wave. The first hop runs after it.
     const available=e=>{

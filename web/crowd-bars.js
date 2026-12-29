@@ -776,8 +776,11 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
         if(m.u.kind==='minion')fixed.push(bounds(m))
         if(m.core)fixed.push(m.core)
       }
+      // The wider landscape plate also has a taller cast track.
+      // Keep the lift within half a plate when that exceeds the usual gap.
+      const limit=Math.max(stacked?52:44+extra,Math.ceil((box.right-box.left)/2))
       const fit=x=>above(x,Math.round(b.y),b.x-box.left,box.right-b.x,b.y-(box.barTop??box.top),
-        box.bottom-b.y,fixed,w,stacked?52:44+extra,box,false,0)
+        box.bottom-b.y,fixed,w,limit,box,false,0)
       let x=b.x,row=fit(x)
       if(!row&&stacked){
         // A raised enemy can occupy the whole row over the player.

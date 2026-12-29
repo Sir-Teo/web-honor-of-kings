@@ -396,3 +396,74 @@ test('one steering flick changes Vault range once unless a stun consumes the ste
     if(!out)assert.deepEqual(u.vault.origin,plan.origin)
   }
 })
+
+function vaultCrossing(id,wait,gap=5){
+  const fight=duel(5,gap,0,wait,id)
+  const {g,u,v}=fight
+  Object.assign(u,{x:46,y:44})
+  Object.assign(v,{x:46+gap,y:44,ranks:[1,1,1]})
+  if(id===537)assert.ok(g.cast(v,0,{x:1,y:0}))
+  else{
+    const m=g.add(0,'minion',{x:v.x+5.5,y:v.y},5000,1,1)
+    v[id===166?'charge':'empowered']=g.time+4
+    g.attack(v,m)
+    assert.ok(v.staffDash||v.chargeDash)
+  }
+  return fight
+}
+
+test('Vault follows a staff lunge, charge or Thunderblaze from the held guide through every homing bolt',()=>{
+  for(const id of [167,166,537])for(const lead of [false,true])for(const wait of [0,4])for(const resist of [false,true]){
+    const {g,u,v,hidden,preview,cast,step,actual}=vaultCrossing(id,wait)
+    if(wait)g.heroes.reverse()
+    g.settings.leadAim=lead
+    if(resist)v.indomitable=g.time+10
+    const {plan,hit}=preview()
+    assert.ok(plan.impact.x>v.x+1)
+    assert.ok(cast())
+    if(wait){
+      g.input.preview=g.input.castTarget=null
+      hidden.add(v)
+      assert.equal(preview().plan,undefined)
+      hidden.clear()
+      const queued=preview()
+      assert.deepEqual(queued.plan.impact,plan.impact)
+      assert.equal(queued.hit.hint,hit.hint)
+    }
+    step(wait)
+    for(const point of plan.steps){
+      step()
+      close(dist(point,u),0)
+    }
+    step(35)
+    assert.deepEqual(actual,hit.hits.slice(1).map(h=>[h.at,h.power]))
+    close(hit.remaining,v.hp)
+  }
+})
+
+test('Vault loses a retreating staff mark at release unless the dash stops',()=>{
+  for(const stopped of [false,true]){
+    const {g,u,v,preview,cast,step}=vaultCrossing(167,8,10.5)
+    if(stopped)v.stun=g.time+.5
+    const {plan,hit}=preview()
+    assert.equal(!!plan.out,!stopped)
+    if(!stopped)assert.equal(hit.hint,'Out of range at release')
+    assert.ok(cast())
+    step(8)
+    assert.equal(!!u.vault,stopped)
+  }
+})
+
+test('a queued Vault forecast needs a live mark and never reranks a smart cast',()=>{
+  for(const locked of [false,true]){
+    const {g,v,preview,step}=vaultCrossing(167,4)
+    if(locked)assert.ok(g.lockHero(v))
+    g.input.preview=g.input.castTarget=null
+    assert.ok(requestSkill(g,2))
+    assert.equal(preview().plan?.target,locked?v:undefined)
+    if(locked)v.life++
+    assert.ok(!preview().plan)
+    step(4)
+    assert.equal(!!g.player.vault,!locked)
+  }
+})

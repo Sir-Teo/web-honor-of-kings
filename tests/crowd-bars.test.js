@@ -2137,3 +2137,41 @@ test('an airborne bomb carrier leaves a marked camp name clear below the roster'
       assert.ok(!overlaps(enemy.bounds,b))
   }
 })
+
+test('the attack lock number clears the chat button without moving the bar or tap center',()=>{
+  const {self,enemy,draw}=fight(320)
+  Object.assign(self,{x:160,y:211,width:69.565})
+  Object.assign(enemy,{x:265,y:204,width:69.565,selection:'Battle_bgHp_Select2'})
+  const chat={left:281.6,right:313,top:168,bottom:201}
+  for(const visible of [false,true,false]){
+    draw({bars:[self,enemy],units:[],hud:visible?[chat]:[]})
+    assert.equal(enemy.x,265)
+    assert.equal(enemy.y,204)
+    assert.equal(!!enemy.lockPlate,visible)
+    if(visible){
+      const {right,width}=enemy.lockPlate
+      const start=Math.round(enemy.x-93*enemy.heroScale)
+      assert.ok(start+right<chat.left)
+      assert.ok(start+right-width>=enemy.bounds.left)
+      assert.ok(width>=54)
+    }
+  }
+})
+
+test('the landscape Volley timer clears the new Chastise level after the vault',()=>{
+  const data=JSON.parse(readFileSync('web/assets/status-motion.json')).attribute
+  for(const end of [60,61]){
+    const {self,ally,enemy,draw}=fight()
+    Object.assign(self,{x:370,y:102.67})
+    Object.assign(self.u,{hero:{id:169},chastise:1,chastiseUntil:end})
+    Object.assign(ally,{x:337.11,y:116.71})
+    Object.assign(ally.u,{hero:{id:110},volley:{start:59,end:63}})
+    ally.casting=castTimer(ally.u,60)
+    Object.assign(enemy,{x:386.44,y:179.1})
+    const strip={left:332.13,right:560.2,bottom:35.11,width:740}
+    draw({bars:[self,ally,enemy],units:[],strip,attributes:attributeRenderer(data)})
+    assert.ok(ally.compact&&ally.bounds.top>strip.bottom)
+    assert.ok(ally.compact.y+ally.casting.top+timerHeight*ally.heroScale<self.bounds.top)
+    assert.equal(ally.compact.k,ally.heroScale)
+  }
+})

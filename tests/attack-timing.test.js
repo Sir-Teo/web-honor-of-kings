@@ -361,7 +361,7 @@ test('runner warnings follow the Lead setting and disappear when the target stop
 
 // Commit an actual enemy action. Portrait, health-bar and precision
 // controls should describe the same reservation that Match evaluates.
-function committedTap(id,leadAim,gap,age,ticks,risk,{move=0,dir=1,interrupt=false}={}){
+function committedTap(id,leadAim,gap,age,ticks,risk,{move=0,dir=1,interrupt=false,lunge=false}={}){
   const {g,u,tick,cue}=scene()
   Object.assign(g.settings,{leadAim,tapHealthBars:true})
   Object.assign(u,{x:49,y:44})
@@ -369,7 +369,14 @@ function committedTap(id,leadAim,gap,age,ticks,risk,{move=0,dir=1,interrupt=fals
   g.heroes.push(v)
   g.units.push(v)
   Object.assign(v,{x:u.x+g.attackReach()-gap,y:u.y,ranks:[1,1,1],revealed:50})
-  if(id===167){
+  if(lunge){
+    if(id===166)v.charge=g.time+4
+    else v.empowered=g.time+4
+    const creep=g.add(0,'minion',{x:v.x+dir*(id===166?3:5),y:v.y},5000,1,1)
+    g.attack(v,creep)
+    assert.ok(v.staffDash||v.chargeDash)
+  }else if(id===537)assert.ok(g.cast(v,0,{x:dir,y:0}))
+  else if(id===167){
     assert.ok(g.toggleRecall(v))
     tick()
     assert.ok(g.toggleRecall(v))
@@ -430,4 +437,14 @@ test('the meter opens on the first playable tick after control, unless another a
   assert.equal(cue()?.phase,'queued')
   while(g.time<.5)tick()
   assert.equal(u.attackAt,.5)
+})
+
+test('a directed tap checks the enemy dash before each swing, including a ready attack',()=>{
+  for(const lead of [false,true])for(const id of [166,167,537]){
+    const lunge=id!==537
+    committedTap(id,lead,.12,0,5,'Enemy leaving range',{lunge})
+    committedTap(id,lead,.12,0,5,undefined,{lunge,interrupt:true})
+    committedTap(id,lead,.12,0,5,undefined,{lunge,dir:-1})
+    if(id!==166)committedTap(id,lead,.12,0,1,'Enemy leaving range',{lunge})
+  }
 })

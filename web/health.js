@@ -644,8 +644,9 @@ export async function healthBars(game,reduced){
       // Fit the number over the dial side when a portrait occupies
       // the right margin of the compact frame.
       const beside=b.compact?.beside
-      const w=Math.min(beside?Math.min(76,246*k):Infinity,Math.ceil(ctx.measureText(label).width)+12)
-      const center=beside?67*k:93*k
+      const plate=!b.compact&&!b.rightLevel&&b.lockPlate
+      const w=Math.min(beside?Math.min(76,246*k):plate?plate.width:Infinity,Math.ceil(ctx.measureText(label).width)+12)
+      const center=beside?67*k:plate?Math.min(93*k,plate.right-w/2):93*k
       bar(ctx,'Battle_bgHp_Value2',center-w/2,-26,w,16)
       ctx.fillText(label,center,-14,w-12)
     }else if(leveling(u,player,t)){
@@ -833,6 +834,7 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
   for(const bar of entries){
     const {u,width}=bar
     bar.readout=null
+    bar.lockPlate=null
     bar.smallControl=false
     bar.sideStatus=null
     bar.statusDrop=0
@@ -947,7 +949,20 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     const rise=bar.smallControl?30:control[0]==='counter'?46:42
     box.top=Math.min(box.top,Math.round(bar.y)-rise)
   }
-  if(selected)stackReadout(selected.bar,selected.box,entries,blockers,strip,selected.control)
+  if(selected){
+    const {bar,box,control}=selected
+    stackReadout(bar,box,entries,blockers,strip,control)
+    // The edge controls can cover the number without reaching the HP
+    // fill. Slide only the number within the already reserved bounds.
+    if(!control&&!bar.readout){
+      const y=Math.round(bar.y),start=Math.round(bar.x-93*bar.heroScale)
+      let right=box.right
+      for(const b of hud)if(b.left>bar.x&&b.left<right&&b.top<y-10&&b.bottom>y-26)
+        right=Math.floor(b.left)-2
+      if(right<box.right&&right-box.left>=54)
+        bar.lockPlate={right:right-start,width:Math.floor(right-box.left)}
+    }
+  }
   // A name is optional. Drop it if it would cover another bar or a control.
   for(const {bar,box} of named){
     const top=box.top-18

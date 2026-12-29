@@ -201,9 +201,14 @@ export function pointerDrag(e,x,y,radius,edge,target){
 
 // Keep the full Cancel tap target in place. A queued ground marker
 // can be under either edge, even with no visible enemy at its center.
-export function cancelCaption(box,[x,y],radius){
+export function cancelCaption(box,[x,y],radius,actor){
   const dx=x-box.left-box.width/2,dy=y-box.top-box.height/2
-  if(Math.hypot(dx,dy)<box.width/2+radius)return dy>0?'top':'bottom'
+  if(Math.hypot(dx,dy)>=box.width/2+radius)return
+  // A distant landing ring can graze the rim without reaching the
+  // caption. Keep the upper half clear for the hero still taking off.
+  if(dy>0&&actor&&Math.abs(dx)>radius+box.width*.35&&
+     cancelCaption(box,actor,0)==='bottom')return 'bottom'
+  return dy>0?'top':'bottom'
 }
 
 export const cancelRadius=width=>width*.65

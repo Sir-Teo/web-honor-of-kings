@@ -16,7 +16,7 @@ async function run(){
       await page.route('**/game.js',async route=>{
         const response=await route.fetch()
         const body=(await response.text()).replace('matchTeams(pick,pool)',
-          '[[169,117,105,166,184],[109,193,123,167,142]].map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
+          '[[169,117,105,166,184],[109,193,123,167,537]].map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
         await route.fulfill({response,body})
       })
       await page.route('**/battle.js',async route=>{
@@ -181,7 +181,8 @@ async function run(){
         Object.assign(game.player,{x:49,y:44})
       })
       for(const [index,age,gap,risk] of [
-        [6,3,1,'Enemy leaving range'],[7,13,.6,'Takeoff breaks lock'],[8,16,.3,'Enemy leaving range']
+        [6,3,1,'Enemy leaving range'],[7,13,.6,'Takeoff breaks lock'],[8,16,.3,'Enemy leaving range'],
+        [9,0,.75,'Enemy leaving range']
       ]){
         const name=await page.evaluate(({index,age,gap})=>{
           const u=game.player
@@ -192,7 +193,7 @@ async function run(){
             game.toggleRecall(runner)
             advance()
             game.toggleRecall(runner)
-          }else if(!game.cast(runner,index===7?2:1,{x:1,y:0}))throw Error('Missing enemy cast')
+          }else if(!game.cast(runner,index===9?0:index===7?2:1,{x:1,y:0}))throw Error('Missing enemy cast')
           for(let i=0;i<age;i++)advance()
           u.next=game.time+5/30
           repaint()
@@ -212,7 +213,22 @@ async function run(){
         const sword=page.locator('#attack[data-swing-risk]')
         assert.equal(await sword.count(),1)
         assert.ok((await sword.getAttribute('aria-description')).includes('Attack queued · '+name+' · '+risk))
-        if(process.env.CAPTURE&&index===6)await page.screenshot({path:'.work/precision-swing-'+width+'.png'})
+        if(index===9&&width===320)assert.ok(await page.evaluate(()=>{
+          const proto=CanvasRenderingContext2D.prototype,{fillText}=proto
+          const chat=document.querySelector('#shareSkill').getBoundingClientRect()
+          const label=Math.ceil(runner.hp)+' / '+Math.ceil(runner.max)
+          let right
+          proto.fillText=function(text,x,y,max){
+            if(this.canvas.id==='overlay'&&text===label){
+              const matrix=this.getTransform()
+              right=x+matrix.e/matrix.a+Math.min(this.measureText(text).width,max)/2
+            }
+            return fillText.apply(this,arguments)
+          }
+          try{repaint()}finally{proto.fillText=fillText}
+          return chat.width>0&&right<chat.left
+        }),'the locked HP digits stay clear of team chat')
+        if(process.env.CAPTURE&&(index===6||index===9))await page.screenshot({path:'.work/precision-swing-'+(index===9?'thunder-':'')+width+'.png'})
         assert.ok(await page.evaluate(()=>{
           for(let i=0;i<5;i++)advance()
           const lost=!game.input.bufferedAttack&&game.player.lastStrike?.target!==runner
