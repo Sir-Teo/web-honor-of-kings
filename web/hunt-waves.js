@@ -275,7 +275,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
         name:repeat?'Earworm repeat':bounce?'Earworm bounce':'Earworm'})
     }else if(landed)damageOther(a,m,power,kind)
     return landed
-  },members):null
+  },clock,members):null
   const qiao=qiaoPlan&&qiaoFlight(g,qiaoPlan,sim,bodies,target,waves,spellLands,damageOther,clock)
   // Starburn moves before attached marks, queued cuts and shots. The
   // player can recast early, so a bot must not bank a future pass.
@@ -460,7 +460,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
     const m=advanceArrow(arrowFrame,p,dt)
     if(!m)return p.left>1e-7
     const a=p.u,at=sim.time
-    if(m.hero)screenArrow(g,p,m,at)
+    if(m.hero)screenArrow(g,p,m,at,clock)
     if(m.invulnerable>at)return false
     const landed=spellLands(m,a,0,at)
     if(m===target){

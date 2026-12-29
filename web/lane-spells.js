@@ -239,7 +239,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   // Sling scans before all Tempest steps. Keep the previous pose until
   // this frame's dagger has crossed, then advance for fuses, Soul Impact and Oak Bolt.
   const motion=clock||(sweep?projectileMotion(g,frame,bodies):null)
-  const chain=notes.length?noteFlight(g,notes,bodies,frame,hit):null
+  const chain=notes.length?noteFlight(g,notes,bodies,frame,hit,clock):null
   const fields=winds.map(w=>({w,seen:visits(w.struck),last:impactTime(g.time,w.lastScan-g.time)}))
   const lastField=Math.max(arthur?.last??0,cudgel?.last??0,echo?.last??0,tremor?.last??0,magma?.last??0,dian?.last??0,halberd?.last??0,hammer?.last??0,mech?.last??0,warrior?.last??0,stars?.last??0,gao?.last??0,splashes.at(-1)?.at??0,blessing?.at??0,...marked.map(b=>b.dagger.until),pulses?.last??0,blasts?.last??0,...fields.map(f=>f.last))
   const throws=fans.map(a=>copyFan(g,frame,a,bodies,(caster,b,power)=>
@@ -326,7 +326,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
       if(p.seen)return sweepFeather(frame,p,1/tickRate)
       const b=advanceArrow(frame,p,1/tickRate)
       if(!b)return p.left>1e-7
-      if(b.hero)screenArrow(g,p,b,frame.time)
+      if(b.hero)screenArrow(g,p,b,frame.time,clock)
       hit(p.u,b,p.damage,p.scatter?'burst':'volley')
       return false
     })

@@ -68,9 +68,10 @@ export function arrowContact(g,u,body,at,point,power,scatter,viewer=u.team,basic
 
 // Keep the hero's shield and survival timeline separate from the lane
 // and camp copies. A live hero may already have a staff mark of its own.
-export function screenArrow(g,p,body,at){
+export function screenArrow(g,p,body,at,clock){
   const v=body.original
   const state=body.arrowState??={target:v,hp:v.hp,x:v.x,y:v.y}
   if(arrowContact(g,p.u,state,at,p.u,p.damage,p.scatter)&&body.nimbus)endRecall(body)
   body.hp=state.hp
+  if(!body.hp)clock?.explode(body,p.scatter?'burst':'volley')
 }

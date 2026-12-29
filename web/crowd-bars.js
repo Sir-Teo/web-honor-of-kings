@@ -691,6 +691,69 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     }
   }
 
+  // A bomb carrier and a channeling archer can share the narrow gap
+  // between the shop and a camp. Reserve the channel and lock as two
+  // rows, with the number beside the channel rather than over the name.
+  if(focus&&focus.labelX===focus.x)for(const foe of heroes){
+    if(foe.compact||!foe.bombEnemy&&!(foe.plainEnemy&&foe.u.bomb)||
+       foe.x>=focus.x||foe.x<focusBox.left)continue
+    const ally=heroes.find(a=>(a.castingAlly||a.plainAlly)&&!a.compact&&a.x<foe.x&&framesOverlap(a,foe))
+    if(!ally)continue
+    const fixed=obstacles().filter(o=>o!==ally.bounds&&o!==foe.bounds&&o!==focusBox)
+    const dx=Math.floor((focus.width-1)/2)
+    const box={...focusBox,left:focusBox.left+dx,right:focusBox.right+dx,
+      y:focusY,top:focusY-focus.above,bottom:focusY+focus.below}
+    if(box.right>w-2||fixed.some(o=>crosses(box,o)))continue
+    // Only the name extends beyond the HP strip at the left edge.
+    fixed.push({...box,bottom:focusY-10},{...box,left:focus.x+dx-focus.width/2-3})
+    const k=.25,size=20
+    let x,row,slot,top,center=ally.x
+    // A rising caster can place its head above the original anchor.
+    // Use the higher channel row for this case too.
+    if(ally.castingAlly||ally.body?.top<ally.y){
+      x=Math.max(Math.round(foe.x),Math.ceil(ally.body?.right??0)+40)
+      if(x-foe.x>22)continue
+      row=above(x,foe.y+3,38,26,16,12,fixed,w,20,null,false,0)
+      if(!row||row.bottom>h-2)continue
+      const depth=(32+timerHeight)*k
+      slot=above(center,Math.min(ally.y,row.top-depth),38,timerHalfWidth*k,5,depth,[...fixed,row],w,24,null,false,0)
+      top=row.top-size-1
+    }else{
+      // The shorter allied strip fits below the lock. Leave space
+      // on its right for the digit without touching the caster's head.
+      x=Math.min(Math.round(foe.x),Math.floor(box.left)-27)
+      center=Math.min(ally.x,x-39)
+      if(foe.x-x>22||ally.x-center>22)continue
+      const anchor=Math.min(ally.y,Math.floor(ally.body?.top??h)-12)
+      slot=above(center,anchor,38,25,5,11,fixed,w,24,null,false,0)
+      if(!slot||slot.bottom>h-2)continue
+      row=above(x,Math.min(foe.y,slot.top-12),38,26,16,12,fixed,w,20,null,false,0)
+      if(!row||foe.y-row.y>36)continue
+      top=row.bottom+1
+    }
+    if(!slot||ally.y-slot.y>36||top+size>h-2)continue
+    const digit={left:x-size/2,right:x+size/2,top,bottom:top+size}
+    if(top<2||crosses(slot,digit)||fixed.some(o=>crosses(digit,o)))continue
+    if(foe.timer){
+      foe.timer={...foe.timer,height:size,size:(size-2)/1.52}
+      foe.timerTop=foe.y-top
+      obstacles().push(digit)
+      occupied.push(digit)
+    }
+    clearCampDial(foe,fixed,slot,row)
+    statusRow(foe,x,row.y,k,16,row)
+    ally.x=ally.bounds.x=center
+    focus.y=focusY
+    ally.compact={y:slot.y,k}
+    if(ally.castingAlly)ally.casting.top=32*k
+    ally.hideName=true
+    Object.assign(ally.bounds,slot)
+    focus.x+=dx
+    focus.labelX=focus.x
+    Object.assign(focusBox,box)
+    break
+  }
+
   // A hero screening the monster can cover a teammate and the start
   // of the Smite strip. Fit both heroes next to it as a group. Only
   // slide the camp if the original tap still lands inside its HP.

@@ -4738,3 +4738,68 @@ test('Last Hit tracks a Nimbus rider before each detached arrow and stops the fl
     assert.equal(e.shield<900,blocked)
   }
 })
+
+for(const [spell,id,slot,age,ticks,kind] of [['Volley',110,2,26,3,'volley'],['Earworm',184,1,6,4,'note']]){
+test(`a killing ${spell} advances a carried bomb to impact and removes Last Hit only in blast range`,()=>{
+  for(const [gap,save,burst] of [[3,'none',true],[3.1,'none',false],[3,'shield',false],[3,'shroud',false],[3,'curtain',false]]){
+    const {g,u,a,m,step}=scene(id)
+    a.ranks=[1,1,1]
+    const e=Object.assign(g.makeHero(hero(167),1,1),{x:m.x-gap,y:m.y,revealed:g.time+5,nextShop:Infinity})
+    const sun=Object.assign(g.makeHero(hero(118),u.team,1),{x:e.x-4,y:e.y,ranks:[1,1,1]})
+    g.heroes.push(e,sun)
+    g.units.push(e,sun)
+    assert.ok(g.cast(sun,0,{x:1,y:0}))
+    step(16)
+    const bomb=e.bomb
+    assert.ok(bomb&&g.cast(a,slot,{x:1,y:0,distance:6}))
+    step(age)
+    e.hp=10
+    if(save==='shield')Object.assign(e,{shield:900,shieldUntil:g.time+2})
+    if(save==='curtain')e.weapons=new Set([1127])
+    if(save==='shroud')e.shroud=g.time+2
+    const before=[e.shield,e.shroud,e.curtainReady,g.seed,g.feathers.length,g.notes[0]?.contacts]
+    assert.equal(lastHitHint(g,m),!burst)
+    const hits=laneSpellContacts(g,u.team,6).get(m)??[]
+    assert.deepEqual(hits.map(h=>[h.kind,h.tick,h.a===sun]),burst?[[kind,ticks,true]]:[])
+    assert.equal(e.bomb,bomb)
+    assert.deepEqual([e.shield,e.shroud,e.curtainReady,g.seed,g.feathers.length,g.notes[0]?.contacts],before)
+    step(ticks-1)
+    assert.equal(m.hp,36)
+    step()
+    assert.equal(!e.hp,save==='none')
+    assert.equal(m.hp,burst?0:36)
+  }
+})
+}
+
+test('a hero killed by Sun Bin carries the blast onto a nearby soldier before Last Hit',()=>{
+  for(const combo of [false,true])for(const saved of [false,true]){
+    const {g,u,a,m,step}=scene(118)
+    a.ranks=[1,1,1]
+    const e=Object.assign(g.makeHero(hero(167),1,1),{x:m.x-3,y:m.y,revealed:g.time+5,nextShop:Infinity})
+    g.heroes.push(e)
+    g.units.push(e)
+    if(combo){
+      assert.ok(g.cast(a,0,{x:1,y:0}))
+      step(21)
+      assert.ok(e.bomb)
+    }
+    assert.ok(g.cast(a,combo?2:0,{x:1,y:0,distance:6}))
+    step(8)
+    e.hp=10
+    if(saved)e.weapons=new Set([1127])
+    m.hp=combo?500:36
+    const bomb=e.bomb
+    const hits=laneSpellContacts(g,u.team,4).get(m)??[]
+    assert.equal(hits.length,Number(combo)+Number(!saved))
+    assert.ok(hits.every(h=>h.tick===2&&h.a===a&&h.kind==='timeShot'))
+    assert.equal(lastHitHint(g,m),saved)
+    assert.equal(e.bomb,bomb)
+    assert.equal(e.hp,10)
+    step()
+    assert.equal(m.hp,combo?500:36)
+    step()
+    assert.equal(!!m.hp,saved)
+    assert.equal(!!e.hp,saved)
+  }
+})

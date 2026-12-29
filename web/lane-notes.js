@@ -1,8 +1,7 @@
 import {endRecall} from './wukong.js'
-import {projectileMover} from './lane-time.js'
+import {heroSpellHit,projectileMover} from './lane-time.js'
 import {advanceNote,noteRate,noteStun,noteBodyHealth} from './cai-yan.js'
 import {bounceRadius,bounceSpeed,noteSpeed} from './song-timing.js'
-import {projectSequence} from './team-aid.js'
 import {tickRate} from './match-clock.js'
 
 // A locked bounce is tied to one visible life. Losing sight of that
@@ -20,7 +19,7 @@ export function noteZones(g,team,seconds,include){
   })
 }
 
-export function noteFlight(g,notes,bodies,frame,hit,pack){
+export function noteFlight(g,notes,bodies,frame,hit,clock,pack){
   // Copy the visits by identity. The real note's damage callback and
   // visual trail must never run during a HUD draw or a bot decision.
   const flights=[]
@@ -42,14 +41,13 @@ export function noteFlight(g,notes,bodies,frame,hit,pack){
         if(projectileMover(e)&&!(e.indomitable>at))b.noteStopped=true
         return true
       }
-      b.noteHits??=[]
-      b.noteHits.push({u:n.u,at,power,magic:true,spell:true,stun:true})
-      const event=projectSequence(g,e,b.noteHits,e,n.u.team).at(-1)
-      if(event.blocked)return false
+      const event=heroSpellHit(g,b,{u:n.u,at,power,magic:true,spell:true,stun:true})
+      if(!event)return false
       if(b.nimbus)endRecall(b)
       if(projectileMover(e)&&!(e.indomitable>at)&&!event.controlImmune&&!event.cleansed)b.noteStopped=true
-      b.hp=event.hp
     }else b.hp=noteBodyHealth(g,n.u,e,b.hp,power,at,{})
+    // A lethal note bursts its carrier before the next bounce is chosen.
+    if(!b.hp)clock?.explode(b,'note')
     return true
   }
   return {

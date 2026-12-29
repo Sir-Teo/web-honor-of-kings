@@ -36,7 +36,10 @@ const note=noteDash||process.env.NOTE==='1'
 const bombLeap=process.env.BOMB_LEAP==='1'
 const bombFury=process.env.BOMB_FURY==='1'
 const bombSword=process.env.BOMB_SWORD==='1'
-const bombDash=bombSword||bombFury||bombLeap||process.env.BOMB_DASH==='1'
+const bombNote=process.env.BOMB_NOTE==='1'
+const bombVolley=bombNote||process.env.BOMB_VOLLEY==='1'
+const bombCatch=process.env.BOMB_CATCH==='1'
+const bombDash=bombCatch||bombVolley||bombSword||bombFury||bombLeap||process.env.BOMB_DASH==='1'
 const time=bombDash||process.env.TIME==='1'
 const qiao=process.env.QIAO==='1'
 const beam=process.env.BEAM==='1'
@@ -81,7 +84,8 @@ async function check(browser,width,height,canvas){
       if(whirlSeal)teams[0][1]=166
       if(crossing)teams[1][0]=537
       if(fireGuard)teams[1][0]=fireNimbus?167:fireSlide?117:fireDash?(width===320?538:105):166
-      if(noteDash||bombDash)teams[1][0]=bombSword?166:bombFury?129:bombLeap?123:width===320?537:166
+      if(bombNote)teams[0][3]=184
+      if(noteDash||bombDash)teams[1][0]=bombCatch||bombVolley?167:bombSword?166:bombFury?129:bombLeap?123:width===320?537:166
       if(tempest||warrior||swing)teams[0][1]=193
       if(punch||blaze||millennium)teams[0][1]=537
       const body=(await response.text()).replace('matchTeams(pick,pool)',
@@ -1172,6 +1176,75 @@ async function check(browser,width,height,canvas){
       await page.waitForFunction(()=>!v.hp&&!labels.length&&u.commonReady>g.time)
       assert.deepEqual(errors,[])
       console.log(width,height,canvas?'Canvas':'WebGL','Earworm, bounce, repeat, KO warning and Smite release passed')
+      return
+    }
+    if(bombCatch){
+      const combo=width===740
+      await page.evaluate(combo=>{
+        Object.assign(u,{x:v.x,y:v.y+3.5})
+        Object.assign(v,v.spawn,{hp:combo?2200:1650,aggro:null,moving:false})
+        const a=Object.assign(g.heroes[1],{x:v.x-6,y:v.y,ranks:[1,1,1]})
+        window.relay=Object.assign(g.heroes[5],{x:v.x-3,y:v.y,revealed:g.time+5,annul:0})
+        if(combo){
+          if(!g.cast(a,0,{x:1,y:0}))throw Error('Time Bomb')
+          step(21)
+          if(!relay.bomb)throw Error('Missing bomb carrier')
+        }
+        if(!g.cast(a,combo?2:0,{x:1,y:0,distance:6}))throw Error('Missing Sun Bin shot')
+        step(8)
+        relay.hp=10
+      },combo)
+      await down()
+      // Heroes precede the golem in this match. The carrier's blast
+      // lands before the same-tick field hit crosses the threshold.
+      const impact=combo?'Time Lapse':'Bomb burst'
+      await cue(impact+' → Smite · 0.07s')
+      assert.ok(await page.evaluate(combo=>incoming.length===1&&v.hp===(combo?2200:1650)&&!!relay.bomb===combo,combo))
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/bomb-catch-smite-'+width+'.png'})
+      await checkCampBars()
+      await page.evaluate(()=>step(1))
+      await cue(impact+' → Smite · 0.03s')
+      assert.ok(await page.evaluate(()=>relay.hp===10))
+      await page.evaluate(()=>step(1))
+      await cue('Smite now',false)
+      assert.ok(await page.evaluate(combo=>!relay.hp&&!relay.bomb&&v.hp===(combo?1340:1190),combo))
+      await up()
+      await page.waitForFunction(()=>!v.hp&&!labels.length&&u.commonReady>g.time)
+      assert.deepEqual(errors,[])
+      console.log(width,height,canvas?'Canvas':'WebGL','Sun Bin intercept KO, blast and Smite release passed')
+      return
+    }
+    if(bombVolley){
+      await page.evaluate(note=>{
+        Object.assign(u,{x:v.x,y:v.y+3.5})
+        Object.assign(v,v.spawn,{hp:1650,aggro:null,moving:false})
+        window.relay=Object.assign(g.heroes[5],{
+          x:v.x-3,y:v.y,revealed:g.time+5,annul:0
+        })
+        const a=Object.assign(g.heroes[1],{x:relay.x,y:relay.y+7,ranks:[1,1,1]})
+        const caster=Object.assign(g.heroes[3],{x:v.x-6,y:v.y,ranks:[1,1,1]})
+        if(!g.cast(a,0,{x:0,y:-1}))throw Error('Time Bomb')
+        step(22)
+        if(!relay.bomb)throw Error('Missing bomb carrier')
+        if(!g.cast(caster,note?1:2,{x:1,y:0,distance:6}))throw Error('Missing projectile')
+        step(note?6:26)
+        relay.hp=10
+      },bombNote)
+      await down()
+      await cue(bombNote?'Bomb burst → Smite · 0.13s':'Bomb burst → Smite · 0.10s')
+      assert.ok(await page.evaluate(()=>incoming.length===1&&v.hp===1650&&relay.bomb.until>g.time+1))
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/bomb-'+(bombNote?'note':'volley')+'-smite-'+width+'.png'})
+      await checkCampBars()
+      await page.evaluate(n=>step(n),bombNote?3:2)
+      await cue('Bomb burst → Smite · 0.03s')
+      assert.ok(await page.evaluate(()=>relay.hp>0&&!!relay.bomb&&v.hp===1650))
+      await page.evaluate(()=>step(1))
+      await cue('Smite now',false)
+      assert.ok(await page.evaluate(()=>!relay.hp&&v.hp===1190))
+      await up()
+      await page.waitForFunction(()=>!v.hp&&!labels.length&&u.commonReady>g.time)
+      assert.deepEqual(errors,[])
+      console.log(width,height,canvas?'Canvas':'WebGL',bombNote?'Earworm KO, early Time Bomb and Smite release passed':'Volley KO, early Time Bomb and Smite release passed')
       return
     }
     if(bombDash){

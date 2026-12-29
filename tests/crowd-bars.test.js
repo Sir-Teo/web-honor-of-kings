@@ -1042,6 +1042,69 @@ test('a close arc needs two clear rows, overlapping frames, simple strips and di
   }
 })
 
+test('the lock and bomb digit fit between a live channel, shop and Smite name without losing either tap',()=>{
+  for(const casting of [false,true])for(const locked of [false,true])for(const loaded of [false,true]){
+    const {self,ally,enemy,camp,draw}=fight(320)
+    Object.assign(self,{x:160,y:212.59,width:69.565,body:{left:148,right:169,top:227,bottom:252}})
+    Object.assign(ally,{x:76.52,y:171.66,width:69.565,body:{left:67.71,right:86.06,top:184.99,bottom:208.32}})
+    Object.assign(ally.u,{hero:{id:110},volley:{start:59,end:61}})
+    if(casting)ally.casting=castTimer(ally.u,60)
+    else Object.assign(ally,{y:177.23,body:{left:81.87,right:98.61,top:189.99,bottom:208.93}})
+    Object.assign(enemy,{x:118.26,y:180.01,width:69.565,body:{left:109.67,right:129.95,top:200.16,bottom:218.22}})
+    enemy.u.bomb={until:62}
+    if(loaded)enemy.timer={bomb:true,height:33,size:20.17}
+    if(locked)Object.assign(enemy,{selection:'Battle_bgHp_Select2',barLock:true})
+    Object.assign(camp,{x:160,labelX:160,y:170.97,width:69.565,left:54.18,right:54.18,above:26,below:14})
+    const cub={u:{buff:'azure'},x:3.97,y:163.69,left:20.04,right:20.04,above:3,below:12}
+    const hud=[{left:3,right:47.2,top:103,bottom:147},{left:51,right:136.54,top:103,bottom:143}]
+    const placed=draw({bars:[self,ally,enemy],units:[camp,cub],hud})
+    assert.ok(ally.compact&&enemy.compact?.status)
+    if(casting)assert.ok(ally.bounds.bottom>=ally.compact.y+ally.casting.top+timerHeight*ally.compact.k)
+    assert.ok(camp.x-camp.width/2<=160&&camp.labelX===camp.x&&camp.y===170.97)
+    assert.ok(enemy.bounds.left<118.26&&enemy.bounds.right>118.26)
+    const name={...camp.bounds,bottom:camp.y-11}
+    const tap={...camp.bounds,left:camp.x-camp.width/2-1,top:camp.y-2}
+    const boxes=[self.bounds,ally.bounds,enemy.bounds,cub.bounds,name,tap]
+    if(loaded){
+      const timer=placed.find(o=>o.top===enemy.y-enemy.timerTop&&o.left===enemy.x-enemy.timer.height/2)
+      assert.ok(timer&&timer.bottom-timer.top>=20)
+      boxes.push(timer)
+    }
+    for(const [i,b] of boxes.entries())for(const o of [...hud,ally.body,enemy.body,...boxes.slice(i+1)])
+      assert.ok(!overlaps(b,o),JSON.stringify({locked,b,o}))
+  }
+})
+
+test('the bomb counter stays above the lock beside the top roster and a channeling ally',()=>{
+  for(const loaded of [false,true])for(const locked of [false,true])for(const casting of [false,true,'rising']){
+    const {self,ally,enemy,camp,draw}=fight()
+    Object.assign(self,{x:370,y:110.07,body:{left:356,right:381,top:126,bottom:155}})
+    Object.assign(ally,{x:271.33,y:61.69,body:{left:260.93,right:282.61,top:75.99,bottom:103.56}})
+    if(casting===true){
+      Object.assign(ally.u,{hero:{id:110},volley:{start:59,end:61}})
+      ally.casting=castTimer(ally.u,60)
+    }
+    Object.assign(enemy,{x:320.67,y:71.55,body:{left:310.52,right:334.49,top:93.92,bottom:115.26},
+      timer:loaded?{bomb:true,height:39,size:23.84}:null})
+    enemy.u.bomb={until:62}
+    if(casting==='rising')Object.assign(ally,{y:71.55,body:{left:261.87,right:281.7,top:60.3,bottom:83.01}})
+    if(!casting)Object.assign(ally,{y:68.27,body:{left:277.66,right:297.44,top:81.91,bottom:104.28}})
+    if(locked)Object.assign(enemy,{selection:'Battle_bgHp_Select2',barLock:true})
+    Object.assign(camp,{x:370,labelX:370,y:60.87,left:54.18,right:54.18,above:26,below:14})
+    const cub={u:{buff:'azure'},x:185.59,y:52.27,left:23.14,right:23.14,above:3,below:12}
+    const roster={left:132,right:252,top:1,bottom:35.5}
+    const placed=draw({bars:[self,ally,enemy],units:[camp,cub],hud:[roster]})
+    assert.ok(ally.compact&&enemy.compact?.status)
+    const timer=placed.find(o=>o.top===enemy.y-enemy.timerTop&&o.left===enemy.x-enemy.timer.height/2)
+    if(loaded)assert.ok(timer&&timer.bottom-timer.top>=20)
+    assert.ok(camp.x-camp.width/2<=370&&camp.labelX===camp.x&&camp.y===60.87)
+    const boxes=[self.bounds,ally.bounds,enemy.bounds,cub.bounds,camp.bounds]
+    if(loaded)boxes.push(timer)
+    for(const [i,b] of boxes.entries())for(const o of [roster,ally.body,enemy.body,...boxes.slice(i+1)])
+      assert.ok(!overlaps(b,o),JSON.stringify({locked,casting,b,o}))
+  }
+})
+
 test('Nimbus above an allied Barrage preserves its full track and the marked monster’s tap beside the shop',()=>{
   for(const locked of [false,true])for(const blocked of [false,true]){
     const {self,ally,enemy,camp,draw}=fight(320)

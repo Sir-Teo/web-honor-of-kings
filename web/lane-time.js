@@ -153,7 +153,7 @@ export function heroSpellHit(g,b,hit){
   if(b.nimbus)endRecall(b)
   b.hp=event.hp
   if(curtainUntil>at)darkCurtain(b,at)
-  return true
+  return event
 }
 
 // Barrage has already reduced this lane for a repeat hit. Project
@@ -172,10 +172,19 @@ export function timeFlight(g,plan,frame,bodies,hit,schedule){
   // explode callback closes over the real match and must never run here.
   const bombs=new Map()
   for(const e of carriers)if(bodies.has(e))bombs.set(bodies.get(e),e.bomb)
+  // A hero can absorb the throw or die on contact. The throw still
+  // attaches on a lethal hit and detonates before the next projectile.
+  function land(a,b,power,kind,phase,center,bomb){
+    if(!b.hero)return hit(a,b,power,kind,{phase,center,bomb})
+    if(!heroSpellHit(g,b,{u:a,at:frame.time,power,magic:true,spell:true}))return false
+    if(b.nimbus)endRecall(b)
+    if(!b.hp)explode(b,kind)
+    return true
+  }
   function pulse(a,center,radius,power,kind,ultimate,slow=0,bomb){
     const phase=ultimate?(slow?'lapse':'close'):'burst'
     for(const b of timeTargets(frame,a,center,radius,ultimate)){
-      if(b.hp&&hit(a,b,power,kind,{phase,center,bomb}))timeSlow(b,frame.time,ultimate,slow)
+      if(b.hp&&land(a,b,power,kind,phase,center,bomb))timeSlow(b,frame.time,ultimate,slow)
     }
   }
   function explode(b,kind){
@@ -215,7 +224,7 @@ export function timeFlight(g,plan,frame,bodies,hit,schedule){
         const field={x:center.x,y:center.y,shot:s,until:frame.time+lapseDelay,radius:timeLapse.blast}
         if(field.until<=end)fields.push(field)
         pulse(s.u,field,field.radius,fieldDamage(s),'timeShot',true,1)
-      }else if(b&&hit(s.u,b,bombHit(s.rank,s.magic),'timeShot',{phase:'bomb'})){
+      }else if(b&&land(s.u,b,bombHit(s.rank,s.magic),'timeShot','bomb')){
         bombs.set(b,bombPayload(s,frame.time))
         if(!b.hp)explode(b,'timeShot')
       }

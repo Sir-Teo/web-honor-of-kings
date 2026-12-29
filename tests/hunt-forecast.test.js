@@ -5118,3 +5118,138 @@ test('a fuse on Nimbus bursts before the carrier moves, on entry and exit',()=>{
     assert.equal(!v.hp,burst)
   }
 })
+
+test('Smite replaces the fuse with a released Volley or Burst only on a lethal interception',()=>{
+  for(const scatter of [false,true])for(const saved of [false,true]){
+    const {g,u,v,step,cue}=scene()
+    Object.assign(v,{hp:1650,aggro:null,moving:false})
+    const a=Object.assign(g.heroes[1],g.makeHero(heroes.find(h=>h.id===110),u.team,1),{
+      x:v.x-6,y:v.y,ranks:[1,1,1]
+    })
+    const e=Object.assign(g.makeHero(heroes.find(h=>h.id===167),1,1),{
+      x:v.x-3,y:v.y,indomitable:g.time+5,revealed:g.time+5,nextShop:Infinity
+    })
+    const sun=Object.assign(g.makeHero(heroes.find(h=>h.id===118),u.team,1),{
+      x:e.x-4,y:e.y,ranks:[1,1,1]
+    })
+    g.heroes.push(e,sun)
+    g.units.push(e,sun)
+    assert.ok(g.cast(sun,0,{x:1,y:0}))
+    step(16)
+    const bomb=e.bomb
+    assert.ok(bomb&&g.cast(a,2,scatter?{x:0,y:-1}:{x:1,y:0}))
+    if(scatter){
+      step(30)
+      assert.ok(g.cast(a,2))
+    }
+    step(scatter?15:26)
+    e.hp=10
+    if(saved)Object.assign(e,{shield:1000,shieldUntil:g.time+3})
+    const ticks=scatter?2:3,hint=cue()
+    assert.equal(hint.reason,'Bomb burst → Smite')
+    assert.equal(hint.at,saved?bomb.until:advanceTime(g.time,ticks/30))
+    const bursts=huntContacts(g,u,v,bomb.until).filter(h=>h.name==='Bomb burst')
+    assert.equal(bursts.length,1)
+    assert.ok(bursts[0].conditional)
+    assert.equal(e.hp,10)
+    assert.equal(e.bomb,bomb)
+    step(ticks-1)
+    if(!saved)assert.equal(cue().text,'Bomb burst → Smite · 0.03s')
+    assert.equal(v.hp,1650)
+    step()
+    assert.equal(v.hp,saved?1650:hint.remaining)
+    assert.equal(!!e.bomb,saved)
+  }
+})
+
+test('Smite sees a lethal Earworm burst before the bounce unless the carrier survives or leaves blast range',()=>{
+  for(const [gap,save,burst] of [[3,'none',true],[3.1,'none',false],[3,'shield',false],[3,'curtain',false],[3,'shroud',false]]){
+    const {g,u,v,step,cue}=scene()
+    Object.assign(v,{hp:1650,aggro:null,moving:false})
+    const add=(id,team,x)=>Object.assign(g.makeHero(heroes.find(h=>h.id===id),team,1),{
+      x,y:v.y,ranks:[1,1,1],revealed:g.time+5,nextShop:Infinity
+    })
+    const a=add(184,u.team,v.x-6),e=add(167,1,v.x-gap),sun=add(118,u.team,e.x-4)
+    g.heroes.push(a,e,sun)
+    g.units.push(a,e,sun)
+    assert.ok(g.cast(sun,0,{x:1,y:0}))
+    step(16)
+    const bomb=e.bomb
+    assert.ok(bomb&&g.cast(a,1,{x:1,y:0,distance:6}))
+    step(6)
+    e.hp=10
+    if(save==='shield')Object.assign(e,{shield:900,shieldUntil:g.time+2})
+    if(save==='curtain')e.weapons=new Set([1127])
+    if(save==='shroud')e.shroud=g.time+2
+    const hint=cue()
+    const hits=huntContacts(g,u,v,advanceTime(g.time,6/30)).filter(h=>h.name==='Bomb burst')
+    assert.equal(hits.length,Number(burst))
+    if(burst){
+      assert.ok(hits[0].conditional)
+      assert.equal(hint.text,'Bomb burst → Smite · 0.13s')
+      assert.equal(hint.remaining,1190)
+    }
+    assert.equal(e.bomb,bomb)
+    assert.equal(g.notes[0].contacts,0)
+    step(3)
+    assert.equal(v.hp,1650)
+    if(burst)assert.equal(cue().text,'Bomb burst → Smite · 0.03s')
+    step()
+    assert.equal(!e.hp,save==='none')
+    assert.equal(v.hp,burst?hint.remaining:1650)
+  }
+})
+
+test('a Time Bomb or Lapse killing an intercepting hero moves the blast inside Smite range on contact',()=>{
+  for(const combo of [false,true])for(const [gap,save,burst,early] of [[3,'none',true,true],[3,'none',true],[3.1,'none',false],[3,'shield',false],[3,'shroud',false],[3,'curtain',false]]){
+    const {g,u,v,step,cue}=scene()
+    const hp=combo?2200:1650
+    Object.assign(v,{hp,aggro:null,moving:false})
+    const a=Object.assign(g.heroes[1],g.makeHero(heroes.find(h=>h.id===118),u.team,1),{
+      x:v.x-6,y:v.y,ranks:[1,1,1]
+    })
+    const e=Object.assign(g.makeHero(heroes.find(h=>h.id===167),1,1),{
+      x:v.x-gap,y:v.y,revealed:g.time+5,nextShop:Infinity
+    })
+    g.heroes.push(e)
+    // The actual roster precedes the golem. A late entrant follows it.
+    if(early)g.units.splice(g.units.indexOf(v),0,e)
+    else g.units.push(e)
+    if(combo){
+      assert.ok(g.cast(a,0,{x:1,y:0}))
+      step(21)
+      assert.ok(e.bomb)
+    }
+    assert.ok(g.cast(a,combo?2:0,{x:1,y:0,distance:6}))
+    step(8)
+    e.hp=10
+    if(save==='shield')Object.assign(e,{shield:900,shieldUntil:g.time+2})
+    if(save==='curtain')e.weapons=new Set([1127])
+    if(save==='shroud')e.shroud=g.time+2
+    const before=[e.bomb,e.hp,e.shield,e.shroud,e.curtainReady,g.timeShots[0].left]
+    const hits=huntContacts(g,u,v,advanceTime(g.time,4/30))
+    assert.equal(hits.filter(h=>h.name==='Bomb burst').length,Number(burst))
+    if(burst){
+      assert.ok(hits.find(h=>h.name==='Bomb burst').conditional)
+      const threshold=combo&&early?'Time Lapse':'Bomb burst'
+      assert.equal(cue().text,threshold+' → Smite · 0.07s')
+      assert.equal(cue().remaining,combo?1340:1190)
+    }
+    assert.deepEqual([e.bomb,e.hp,e.shield,e.shroud,e.curtainReady,g.timeShots[0].left],before)
+    const losses=[],hurt=g.hurt
+    g.hurt=function(a,target,...rest){
+      const before=target.hp
+      const result=hurt.call(this,a,target,...rest)
+      if(target===v)losses.push(before-target.hp)
+      return result
+    }
+    step(combo&&gap>3?1:2)
+    if(combo&&burst){
+      assert.deepEqual(losses,early?[460,400]:[400,460])
+      assert.deepEqual(hits.map(h=>h.name),early?['Bomb burst','Time Lapse']:['Time Lapse','Bomb burst'])
+      assert.ok(hits.every(h=>h.at===g.time))
+    }
+    assert.equal(!e.hp,save==='none')
+    assert.equal(v.hp,hp-(combo?400:0)-(burst?460:0))
+  }
+})
