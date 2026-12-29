@@ -361,15 +361,19 @@ test('runner warnings follow the Lead setting and disappear when the target stop
 
 // Commit an actual enemy action. Portrait, health-bar and precision
 // controls should describe the same reservation that Match evaluates.
-function committedTap(id,leadAim,gap,age,ticks,risk,{move=0,dir=1,interrupt=false,lunge=false}={}){
+function committedTap(id,leadAim,gap,age,ticks,risk,{move=0,dir=1,interrupt=false,lunge=false,slot,earlier=false}={}){
   const {g,u,tick,cue}=scene()
   Object.assign(g.settings,{leadAim,tapHealthBars:true})
   Object.assign(u,{x:49,y:44})
   const v=g.makeHero(heroes.find(h=>h.id===id),1,1)
   g.heroes.push(v)
-  g.units.push(v)
+  if(earlier)g.units.unshift(v)
+  else g.units.push(v)
   Object.assign(v,{x:u.x+g.attackReach()-gap,y:u.y,ranks:[1,1,1],revealed:50})
-  if(lunge){
+  if(slot!=null){
+    g.add(0,'minion',{x:v.x+(id===167?3:5),y:v.y},5000,1,1)
+    assert.ok(g.cast(v,slot,{x:dir,y:0,distance:5}))
+  }else if(lunge){
     if(id===166)v.charge=g.time+4
     else v.empowered=g.time+4
     const creep=g.add(0,'minion',{x:v.x+dir*(id===166?3:5),y:v.y},5000,1,1)
@@ -382,6 +386,7 @@ function committedTap(id,leadAim,gap,age,ticks,risk,{move=0,dir=1,interrupt=fals
     assert.ok(g.toggleRecall(v))
   }else assert.ok(g.cast(v,id===123?2:1,{x:dir,y:0}))
   for(let i=0;i<age;i++)tick()
+  if(slot!=null)u.x=v.x-g.attackReach()+gap
   if(interrupt)v.stun=g.time+4*dt
   u.next=g.time+ticks*dt
   g.input.move.x=move
@@ -446,5 +451,25 @@ test('a directed tap checks the enemy dash before each swing, including a ready 
     committedTap(id,lead,.12,0,5,undefined,{lunge,interrupt:true})
     committedTap(id,lead,.12,0,5,undefined,{lunge,dir:-1})
     if(id!==166)committedTap(id,lead,.12,0,1,'Enemy leaving range',{lunge})
+  }
+})
+
+test('a tap follows Ram, Cloudchaser, Starburn and the Fury backstep before windup',()=>{
+  for(const lead of [true,false]){
+    for(const [id,slot] of [[105,0],[538,1]]){
+      committedTap(id,lead,.12,0,1,'Enemy leaving range',{slot})
+      committedTap(id,lead,.12,0,1,undefined,{slot,interrupt:true})
+    }
+    committedTap(538,lead,.12,13,3,'Enemy leaving range',{slot:2})
+    committedTap(129,lead,.12,4,3,undefined,{slot:2,move:-1})
+  }
+})
+
+test('Furious Advance scans before a tap and vaults in movement order',()=>{
+  for(const lead of [true,false]){
+    committedTap(167,lead,.12,0,3,'Enemy leaving range',{slot:1})
+    committedTap(167,lead,.12,0,5,undefined,{slot:1,interrupt:true})
+    for(const earlier of [false,true])
+      committedTap(167,lead,.12,9,1,earlier?'Enemy leaving range':undefined,{slot:1,earlier})
   }
 })

@@ -117,10 +117,19 @@ export function skillPath(g,leap){
     if(path.origin&&!(path.stop?.age<=0))steps.unshift(path.origin)
     return {end:path.end,steps}
   }
-  if(!preview||!shape||input.cancel||input.castError||input.skillIndicator?.approach!=null)return
   const id=u.hero.id
-  const ultimate=shape===skillShape(u.hero,2)
-  if(!path&&!shape.snap&&!(ultimate&&target&&(id===166||id===129||id===174)))return
+  const ultimate=preview?shape===skillShape(u.hero,2):input.bufferedSkill?.i===2
+  if(ultimate&&(id===166||id===129||id===174)){
+    // A committed lock keeps its landing warning through the queue.
+    // The plans drop lost marks and never rerank an unmarked smart tap.
+    if(preview&&(input.cancel||input.castError||input.skillIndicator?.approach!=null||!target||!g.canFocus(target)))return
+    const plan=leap??(id===174?vaultPlan(g):leapPlan(g))
+    if(plan?.impact)return {end:plan.impact,steps:plan.steps,returns:true,returnPoint:plan.returnPoint}
+    if(plan?.end)return {end:plan.end,steps:plan.steps}
+    return
+  }
+  if(!preview||!shape||input.cancel||input.castError||input.skillIndicator?.approach!=null)return
+  if(!path&&!shape.snap)return
   // Cloudchaser rebuilds its shape as the charge grows.
   const slot=ultimate?2:shape===skillShape(u.hero,0)?0:1
   if(!u.ranks[slot]||!recastMode(u,slot,g.time)&&(u.cd[slot]>g.time||u.mana<u.hero.cost[slot]))return
@@ -144,13 +153,4 @@ export function skillPath(g,leap){
   }
   // Lu Bu is untargetable in flight. Only the destination is exposed.
   if(shape.snap)return {end:areaLanding(u,shape,preview),airborne:true}
-  if(!g.canFocus(target))return
-  if(id===166||id===129){
-    const plan=leap??leapPlan(g)
-    if(plan?.end)return {end:plan.end,steps:plan.steps}
-  }
-  if(id===174){
-    const plan=leap??vaultPlan(g)
-    if(plan?.impact)return {end:plan.impact,steps:plan.steps,returns:true,returnPoint:plan.returnPoint}
-  }
 }

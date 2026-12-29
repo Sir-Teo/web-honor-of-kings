@@ -461,3 +461,67 @@ test('turning into a Tempest launch before Excalibur releases stops Arthur at th
     }
   }
 })
+
+for(const id of [166,129]){
+  test(hero(id).name+' follows staff, charge and Thunderblaze across a held and queued leap',()=>{
+    for(const enemy of [167,166,537])for(const reverse of [true,false])for(const wait of [0,4,8]){
+      const {g,u,v,preview,cast,step,hidden}=tempestDuel(id,reverse,wait===4,enemy)
+      v.x=51
+      if(enemy===537)assert.ok(g.cast(v,0,south))
+      else{
+        const m=g.add(0,'minion',{x:v.x,y:v.y+5.5},5000,1,1)
+        v[enemy===166?'charge':'empowered']=g.time+4
+        g.attack(v,m)
+        assert.ok(v.staffDash||v.chargeDash)
+      }
+      if(wait)u.shotReady=g.time+wait/30
+      const {plan,splash,trails,hint}=preview()
+      const hit=splash.get(v)
+      assert.equal(trails[0].inside,!!hit)
+      if(enemy===167&&!wait)assert.equal(!!hit,id===166)
+      assert.ok(cast())
+      if(wait){
+        Object.assign(g.input,{preview:null,shape:null,castTarget:null})
+        hidden.add(v)
+        assert.ok(!preview().plan)
+        hidden.clear()
+        const queued=preview()
+        assert.equal(queued.hint,hint)
+        assert.deepEqual(skillPath(g),{end:plan.end,steps:plan.steps})
+        assert.deepEqual(castAreas(g,undefined,queued.plan)[0].point,plan.center)
+      }
+      let at
+      for(let n=1;n<=plan.frames.at(-1).n;n++){
+        const shield=v.shield
+        step()
+        if(n>wait)close(dist(u,plan.steps[n-wait-1]??plan.end),0)
+        if(v.taken||v.shield<shield)at??=g.time
+      }
+      assert.equal(at,hit?.at)
+      close(v.hp,hit?.remaining??5000)
+      if(wait)assert.ok(!preview().plan)
+    }
+  })
+}
+
+test('a marked leap keeps the launch warning while the staff lunge crosses reach',()=>{
+  for(const id of [166,129])for(const stopped of [false,true]){
+    const {g,u,v,preview,cast,step}=tempestDuel(id,false,false,167)
+    v.x=u.x+g.input.shape.reach-.5
+    v.empowered=g.time+4
+    g.attack(v,g.add(0,'minion',{x:v.x+5.5,y:v.y},5000,1,1))
+    assert.ok(v.staffDash)
+    if(stopped)v.stun=g.time+.5
+    u.shotReady=g.time+4/30
+    assert.equal(!!preview().plan.out,!stopped)
+    assert.ok(cast())
+    Object.assign(g.input,{preview:null,shape:null,castTarget:null})
+    const {plan,hint}=preview()
+    if(!stopped){
+      assert.equal(hint,'Out of range at release')
+      assert.ok(!castAreas(g,undefined,plan))
+    }
+    for(let i=0;i<4;i++)step()
+    assert.equal(u.cd[2]>g.time,stopped)
+  }
+})

@@ -2175,3 +2175,48 @@ test('the landscape Volley timer clears the new Chastise level after the vault',
     assert.equal(ally.compact.k,ally.heroScale)
   }
 })
+
+test('Spear Will and its enemy dial stay above the ally and beside a marked golem',()=>{
+  for(const locked of [false,true])for(const blocked of [false,true]){
+    const {self,ally,enemy,camp,draw}=fight(320)
+    Object.assign(self,{x:160,y:212.59,width:69.565})
+    Object.assign(ally,{x:76.52,y:180.01,width:69.565,body:{left:73.16,right:90.49,top:201.26,bottom:219.55}})
+    Object.assign(enemy,{x:118.26,y:176.53,width:69.565,will:{size:26},body:{left:110,right:128,top:202,bottom:221}})
+    if(locked)Object.assign(enemy,{selection:'Battle_bgHp_Select2',barLock:true})
+    Object.assign(camp,{x:160,labelX:160,y:170.97,width:69.565,left:54.18,right:54.18,above:26,below:14})
+    const cub={u:{buff:'azure'},x:3.97,y:163.69,left:20.04,right:20.04,above:3,below:12}
+    const hud=[{left:3,right:47.2,top:103,bottom:147},{left:51,right:136.54,top:103,bottom:blocked?153:143}]
+    const placed=draw({bars:[self,ally,enemy],units:[camp,cub],hud})
+    if(blocked){
+      assert.equal(enemy.willX,null)
+      assert.equal(camp.x,160)
+      continue
+    }
+    const tile=placed.find(b=>b.left===enemy.willX-13)
+    assert.equal(tile.top,enemy.y-enemy.willTop)
+    const boxes=[ally.bounds,enemy.bounds,camp.bounds,cub.bounds,tile]
+    for(const [i,b] of boxes.entries())for(const o of [...hud,self.bounds,ally.body,enemy.body,...boxes.slice(i+1)])
+      assert.ok(!overlaps(b,o),JSON.stringify({locked,b,o}))
+    assert.ok(enemy.compact?.status&&ally.compact&&ally.bounds.top>=enemy.bounds.bottom)
+    assert.ok(Math.abs(camp.x-160)<camp.width/2)
+  }
+})
+
+test('an enemy charge starting beside a marked camp leaves both health bars clear under Resist',()=>{
+  for(const locked of [false,true]){
+    const {self,ally,enemy,camp,draw}=fight()
+    Object.assign(self,{x:370,y:110.07})
+    Object.assign(ally,{x:271.33,y:71.55,body:{left:267.37,right:287.85,top:95.21,bottom:116.83}})
+    Object.assign(enemy,{x:320.67,y:64.15})
+    enemy.u.indomitable=61
+    if(locked)Object.assign(enemy,{selection:'Battle_bgHp_Select2',barLock:true})
+    Object.assign(camp,{x:370,labelX:370,y:60.87,left:54.18,right:54.18,above:26,below:14})
+    const hud=[{left:132,right:252,top:1,bottom:35.5}]
+    draw({bars:[self,ally,enemy],units:[camp],hud})
+    const boxes=[self.bounds,ally.bounds,enemy.bounds,camp.bounds]
+    for(const [i,b] of boxes.entries())for(const o of [...hud,ally.body,...boxes.slice(i+1)])
+      assert.ok(!overlaps(b,o),JSON.stringify({locked,b,o}))
+    assert.ok(enemy.compact?.status&&ally.compact&&enemy.bounds.bottom<=ally.bounds.top)
+    assert.ok(Math.abs(camp.x-370)<camp.width/2)
+  }
+})

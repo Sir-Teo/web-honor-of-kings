@@ -29,6 +29,11 @@ test('queued ground placements leave the nearer half of Cancel clear without mov
   const vault=2*320/23
   assert.equal(cancelCaption(box,[275,282],vault,[237,255]),'bottom')
   assert.equal(cancelCaption(box,[248,282],vault,[237,255]),'top')
+  // Staff takes Wukong straight down through the center of Cancel.
+  assert.equal(cancelCaption(box,[230,294],vault,[230,255]),'icon')
+  assert.equal(cancelCaption(box,[230,294],vault,[180,255]),'top')
+  assert.equal(cancelCaption(box,[230,294],vault,[230,279]),'top')
+  assert.equal(cancelCaption(box,[230,264],vault,[230,255]),'bottom')
   // Burst Ram's projected contact sits just below the center of Cancel.
   assert.equal(cancelCaption(box,[230,275],radius),'top')
   assert.equal(cancelCaption(box,[243,251],radius),'bottom')

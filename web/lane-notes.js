@@ -1,4 +1,4 @@
-import {strikeDash} from './strike-motion.js'
+import {projectileMover} from './lane-time.js'
 import {advanceNote,noteRate,noteStun,noteBodyHealth} from './cai-yan.js'
 import {bounceRadius,bounceSpeed,noteSpeed} from './song-timing.js'
 import {projectSequence} from './team-aid.js'
@@ -38,14 +38,14 @@ export function noteFlight(g,notes,bodies,frame,hit,pack){
     if(b.invulnerable>at||b.shroud>at)return hit(n.u,b,power,'note')
     if(e.hero){
       if(e.teleportGuards||g.practice?.guard.has(e)){
-        if((strikeDash(e)||e.leap)&&!(e.indomitable>at))b.noteStopped=true
+        if(projectileMover(e)&&!(e.indomitable>at))b.noteStopped=true
         return true
       }
       b.noteHits??=[]
       b.noteHits.push({u:n.u,at,power,magic:true,spell:true,stun:true})
       const event=projectSequence(g,e,b.noteHits,e,n.u.team).at(-1)
       if(event.blocked)return false
-      if((strikeDash(e)||e.leap)&&!(e.indomitable>at)&&!event.controlImmune&&!event.cleansed)b.noteStopped=true
+      if(projectileMover(e)&&!(e.indomitable>at)&&!event.controlImmune&&!event.cleansed)b.noteStopped=true
       b.hp=event.hp
     }else b.hp=noteBodyHealth(g,n.u,e,b.hp,power,at,{})
     return true

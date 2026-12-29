@@ -38,7 +38,8 @@ const bombDash=bombLeap||process.env.BOMB_DASH==='1'
 const time=bombDash||process.env.TIME==='1'
 const qiao=process.env.QIAO==='1'
 const beam=process.env.BEAM==='1'
-const fireGuard=process.env.FIRE_GUARD==='1'
+const fireDash=process.env.FIRE_DASH==='1'
+const fireGuard=fireDash||process.env.FIRE_GUARD==='1'
 const angela=beam||fireGuard||process.env.ANGELA==='1'
 const thunder=process.env.THUNDER==='1'
 const daji=process.env.DAJI==='1'
@@ -75,7 +76,7 @@ async function check(browser,width,height,canvas){
       if(mech)teams[0][1]=114
       if(whirlSeal)teams[0][1]=166
       if(crossing)teams[1][0]=537
-      if(fireGuard)teams[1][0]=166
+      if(fireGuard)teams[1][0]=fireDash?(width===320?538:105):166
       if(noteDash||bombDash)teams[1][0]=bombLeap?123:width===320?537:166
       if(tempest||warrior||swing)teams[0][1]=193
       if(punch||blaze||millennium)teams[0][1]=537
@@ -1377,28 +1378,33 @@ async function check(browser,width,height,canvas){
         Object.assign(v,v.spawn,{aggro:null,hp:1750,moving:false})
         const a=Object.assign(g.heroes[1],{x:v.x-6,y:v.y,ranks:[1,1,1]})
         window.guard=Object.assign(g.heroes.find(e=>e.team!==u.team),{
-          x:v.x-3,y:v.y,hp,revealed:g.time+3,shield:900,shieldUntil:g.time+3
+          x:v.x-3,y:v.y,hp,ranks:[1,1,1],revealed:g.time+3,shield:900,shieldUntil:g.time+3
         })
         if(!g.cast(a,0,{x:1,y:0,distance:6}))throw Error('Scorching Barrage')
         step(8)
-      },width===320?1:300)
+      },fireDash?3000:width===320?1:300)
       await down()
       await cue('150 HP to Smite')
-      await page.evaluate(()=>guard.shieldUntil=g.time+2/30)
+      if(fireDash)await page.evaluate(()=>{
+        if(!g.cast(guard,guard.hero.id===105?0:1,{x:0,y:1})||!guard.sweepDash)throw Error('No sweep')
+      })
+      else await page.evaluate(()=>guard.shieldUntil=g.time+2/30)
       await cue('Fireballs → Smite · 0.4s')
       assert.ok(await page.evaluate(()=>guard.shield===900&&v.hp===1750&&incoming.length===1))
-      if(process.env.CAPTURE)await page.screenshot({path:'.work/fireGuard-smite-'+width+'.png'})
+      const route=fireDash?'fireDash':'fireGuard'
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/'+route+'-smite-'+width+'.png'})
       await checkCampBars()
       await page.evaluate(()=>step(11))
       await cue('Fireballs → Smite · 0.03s')
-      assert.ok(await page.evaluate(()=>!guard.hp&&v.hp===1750))
+      assert.ok(await page.evaluate(moving=>v.hp===1750&&(moving?
+        guard.hp===3000&&guard.shield===900&&guard.y>v.y+3:!guard.hp),fireDash))
       await page.evaluate(()=>step(1))
       await cue('Smite now',false)
       assert.ok(await page.evaluate(()=>v.hp>0&&v.hp<=1600&&!incoming.length))
       await up()
       await page.waitForFunction(()=>!v.hp&&!labels.length&&u.commonReady>g.time)
       assert.deepEqual(errors,[])
-      console.log(width,height,canvas?'Canvas':'WebGL','Barrage shield, defeated blocker and Smite secured')
+      console.log(width,height,canvas?'Canvas':'WebGL',route,'Barrage and Smite secured')
       return
     }
     if(angela){

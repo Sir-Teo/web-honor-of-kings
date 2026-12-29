@@ -3,6 +3,7 @@ import {impactTime,tickRate,advanceTime} from './match-clock.js'
 import {walkStep} from './ground-steering.js'
 import {leapSamples} from './leap-plan.js'
 import {strikeDash,strikeDashPoint} from './strike-motion.js'
+import {supportDash} from './support-motion.js'
 import {takeoffTick} from './lu-bu.js'
 import {walkGround} from './ground-motion.js'
 import {dist} from './kits.js'
@@ -22,12 +23,26 @@ export function afterPrecisionLift(g){
 // queued strikes. The first sample precedes the enemy's next walk.
 const tapFrames=Array.from({length:1+Math.ceil(attackTapWindow*tickRate)},(_,ticks)=>
   Array.from({length:ticks},(_,i)=>({n:i+1})))
+const beforeSwing=(target,t)=>strikeDash(target)||target.sweepDash||target.dianMotion||target.star?.returnAt>t
+const movesFirst=(g,target)=>g.units.indexOf(target)<g.units.indexOf(g.player)
+const beforeTap=(g,target)=>beforeSwing(target,g.time)||target.leap&&movesFirst(g,target)
 export function tapSteps(g,target,ticks){
   const frames=tapFrames[ticks]
   if(!frames)return
   // An attack dash advances before the player acts, even on a ready tap.
   // Nimbus and walking advance later in the movement pass.
   if(strikeDash(target))return frames.map(({n})=>strikeDashPoint(g,target,advanceTime(g.time,n/tickRate)))
+  if(target.leap||beforeSwing(target,g.time)){
+    // Advance scans ahead of every swing. From contact onwards the
+    // airborne steps run in unit order, just like normal movement.
+    const earlier=(target.sweepDash?.kind==='advance'||target.leap)&&movesFirst(g,target)
+    const route=supportDash(g,target,g.player.team,g.player,!!earlier)
+    if(route){
+      const steps=frames.map(({n})=>route(advanceTime(g.time,n/tickRate)))
+      if(!earlier&&route.leap)steps.walkFrom=route.contactAt
+      return steps
+    }
+  }
   if(ticks>1)return leapSamples(g,target,frames)
 }
 
@@ -69,7 +84,7 @@ export function tapPosition(g,target,at,lead=1,positions,steer=true,reserved=!!g
     const fresh=target.kind==='minion'&&positions&&i===lead&&!reserved
     // A dash step belongs to the next tick. The player can catch up
     // on that tick before the reservation is tested again.
-    const after=!strikeDash(target)&&positions?.[i]
+    const after=(!beforeTap(g,target)||positions?.walkFrom<=time)&&positions?.[i]
     if(!fresh&&dist(point,current)>range||after&&dist(point,after)>range)return null
     if(!held&&!positions)break
   }
@@ -83,7 +98,7 @@ export function tapRangeRisk(g,target){
   const at=impactTime(t,due-t)
   const short=dist(u,target)>g.attackReach(u,at)
   if(target.halberd&&takeoffTick(target,t)<=at)return 'Takeoff breaks lock'
-  if(!short&&!strikeDash(target)&&due<=t+1/tickRate+1e-8)return
+  if(!short&&!beforeTap(g,target)&&due<=t+1/tickRate+1e-8)return
   // Only the walks before windup count. The target can break a
   // reservation after our step even if we could catch up next tick.
   const ticks=Math.round((at-t)*tickRate)

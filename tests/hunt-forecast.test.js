@@ -4930,3 +4930,31 @@ test('Smite predicts the arrow or remaining Fireballs after Wukong vaults over a
     assert.ok(Math.abs(v.hp-(hint.remaining??1630))<1e-7)
   }
 })
+
+test('the terrain-limited Burst Ram and Cloudchaser paths screen Volley and Fireballs from a camp',()=>{
+  for(const [id,offset,arrows,flames] of [
+    [105,0,1,5],[105,2,0,2],[105,3,0,1],[538,0,1,5],[538,2,0,1],[538,3,1,1]
+  ])for(const arrow of [true,false]){
+    const {g,u,a,v,step,cue}=arrow?castVolley():castFire(0,{hp:1630})
+    const ticks=arrow?6:12,count=arrow?arrows:flames
+    step(arrow?1:8)
+    const e=Object.assign(g.makeHero(heroes.find(h=>h.id===id),1,1),{
+      x:a.x+3,y:a.y+offset,ranks:[1,1,1],revealed:g.time+5,nextShop:Infinity
+    })
+    g.heroes.push(e)
+    g.units.push(e)
+    assert.ok(g.cast(e,id===105?0:1,{x:0,y:offset?-1:1}))
+    const d=e.sweepDash
+    assert.ok(d)
+    const snapshot=()=>[g.seed,e.x,e.y,e.hp,d.wave.end.y,d.seen.size,v.hp,v.aggro]
+    const before=snapshot(),hint=cue()
+    assert.equal(huntContacts(g,u,v,advanceTime(g.time,ticks/30)).length,count)
+    if(count)assert.equal(hint.reason,arrow?'Volley → Smite':'Fireballs → Smite')
+    else assert.equal(hint.text,'30 HP to Smite')
+    assert.deepEqual(snapshot(),before)
+    step(ticks-1)
+    assert.equal(v.hp,1630)
+    step()
+    assert.ok(Math.abs(v.hp-(hint.remaining??1630))<1e-7)
+  }
+})

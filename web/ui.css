@@ -378,6 +378,13 @@ dialog[open]{inset:var(--safe-insets);max-width:var(--safe-width)}
 }
 #status>span[data-attack-aim]{display:inline-block;white-space:pre-line;color:#bce5ff;font-variant-numeric:tabular-nums}
 #status>span[data-attack-aim]::first-line{color:var(--gold);font-weight:bold}
+/* Keep both ends of the forecast legible over towers and bright skill
+   effects. Paint behind the text without growing the crowded HUD row. */
+#status:has(>span[data-shot-aim]){background:none}
+#status>span[data-shot-aim]{
+  background:#051829f2;border-radius:2px;box-shadow:0 0 0 3px #051829f2;
+  text-shadow:0 1px 2px #001021
+}
 #status>span[data-shot-queue]{white-space:pre-line;line-height:1.2;font-variant-numeric:tabular-nums}
 #status:has(>span[data-shot-queue]){padding:.22em .8em;background:#021631d9;border-radius:4px}
 #status:has(>span[data-walk]){
@@ -998,6 +1005,15 @@ dialog:has(.results){width:100vw;height:100dvh;max-height:none;max-width:none;bo
 }
 #cancelCast.overEnemy:is(.upperCaption,.leftMark) #cancelQueued::before{right:auto;left:0}
 #cancelCast.overEnemy.upperCaption #cancelQueued::before{top:-.2em}
+/* The original text names the button even when only the side icon
+   is visible. Keep its full tap circle between the two poses. */
+#cancelCast.overEnemy.rimIcon #cancelQueued:not([hidden]){
+  color:transparent;text-shadow:none;background:transparent
+}
+#cancelCast.overEnemy.rimIcon #cancelQueued::before{
+  font-size:2em;top:calc(50% - .5em);right:-.3em
+}
+#cancelCast.overEnemy.rimIcon.leftMark #cancelQueued::before{left:-.3em;right:auto}
 #cancelQueued:active{background:#9e4144}
 #cancelCast.active{box-shadow:0 0 14px #ff7463}
 #cancelCast.waiting,.gestureTarget.waiting{box-shadow:0 0 12px #ffc85899}

@@ -427,6 +427,7 @@ test('Vault follows a staff lunge, charge or Thunderblaze from the held guide th
       assert.equal(preview().plan,undefined)
       hidden.clear()
       const queued=preview()
+      assert.deepEqual(skillPath(g),{end:plan.impact,steps:plan.steps,returns:true,returnPoint:plan.returnPoint})
       assert.deepEqual(queued.plan.impact,plan.impact)
       assert.equal(queued.hit.hint,hit.hint)
     }

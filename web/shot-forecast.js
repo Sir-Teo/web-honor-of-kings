@@ -230,6 +230,7 @@ export function judgmentForecast(g,u,plan){
   let hint=splash.size===1?shotCaption(splash.values().next().value,2):
     'Blast in '+(plan.at-g.time).toFixed(1)+'s'+(splash.size?' · '+splash.size+' heroes':'')
   if(plan.dodges?.length)hint+=' · '+plan.dodges[0].hero.name+' dodges'
+  else if(plan.misses?.length)hint+=' · '+plan.misses[0].target.hero.name+' dashes clear'
   const description=splash.size===1?splash.keys().next().value.hero.name+' · '+hint:
     [hint,...Array.from(splash,([e,hit])=>e.hero.name+' · '+shotCaption(hit,2))].join(' · ')
   return {splash,hint,description}

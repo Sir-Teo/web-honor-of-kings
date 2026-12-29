@@ -1,4 +1,4 @@
-import {halberdPoint} from './lu-bu.js'
+import {strikeDash,strikeDashPoint} from './strike-motion.js'
 import {skillLockChange} from './aim.js'
 import {skillDelay} from './skill-buffer.js'
 import {steerBefore,steering,steeringInput} from './ground-steering.js'
@@ -38,7 +38,7 @@ export function lineRelease(g,hidden,slot,spec,launch){
     const position=delay&&g.settings.leadAim&&stridePositions(g,u)
     function project(e){
       if(e.team===u.team||!e.hp||hidden.has(e))return
-      if(delay&&e.halberd)return halberdPoint(e,at)
+      if(delay&&(e.halberd||u.hero.id===537&&strikeDash(e)))return strikeDashPoint(g,e,at)
       return position?position(e,at):e
     }
     target??=g.tapTarget(slot,spec,false,origin,project)

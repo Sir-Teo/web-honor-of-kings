@@ -3137,6 +3137,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     showCaption(caption,highlight&&caption===highlight?g.controlHighlight:null)
     status.toggleAttribute('data-search',!!caption&&caption===nextSearch)
     status.toggleAttribute('data-shot-queue',!!combined&&caption===combined||!!recastHint&&caption===recastHint)
+    status.toggleAttribute('data-shot-aim',!!shotHint&&caption===shotHint)
     status.toggleAttribute('data-attack-aim',!!attackAim&&caption===attackAim)
     if(walking){
       if(status.dataset.walk!==walk.state)status.dataset.walk=walk.state

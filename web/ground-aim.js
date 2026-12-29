@@ -23,6 +23,11 @@ function sweepZone(plan){
   if(plan?.showZone)return [{name:'zone',point:plan.point,radius:plan.spec.width,opacity:.65,angle:0}]
 }
 
+function furyZone({center,dir}){
+  return [{name:'line',point:center,radius:leapWidth,depth:leapDepth,opacity:.8,
+    angle:Math.atan2(dir.y,dir.x)-Math.PI/2}]
+}
+
 export function castAreas(g,displayPoint=u=>u,leap,magma=magmaPreview(g),tremor=tremorPreview(g),blast=blastPreview(g),smashPlan,halberd){
   const {player:u,input:i}=g,{shape:spec,preview:v,castTarget:target}=i
   if(!u.hp||g.winner!=null||i.cancel)return
@@ -52,6 +57,9 @@ export function castAreas(g,displayPoint=u=>u,leap,magma=magmaPreview(g),tremor=
   if(smashPlan&&!i.skillIndicator?.fan)
     return smash(smashPlan.center,smashPlan.face,v&&smashPlan.slot===1?1:.65)
   if(!v&&u.halberdSlash?.sweep)return sweepZone(arenaPlan(g))
+  // A marked leap retains its seal or axe footprint after release.
+  if(!v&&leap?.center)return leap.sword?
+    [{name:'zone',point:leap.center,radius:shape(u.hero,2).width,angle:0,opacity:.8}]:furyZone(leap)
   if(!v||!spec||i.dashPath)return
   if(i.skillIndicator?.fan)return sector(displayPoint(u),i.skillIndicator,{texture:'sector90',reach:spec.reach})
   if(i.castError||leap?.out)return
@@ -86,11 +94,7 @@ export function castAreas(g,displayPoint=u=>u,leap,magma=magmaPreview(g),tremor=
   // Orient the strike from the chosen target even on a short drag.
   let point
   if(target&&spec===shape(u.hero,2)){
-    if(u.hero.id===129){
-      const {center,dir}=leap??leapArea(u,target)
-      return [{name:'line',point:center,radius:leapWidth,depth:leapDepth,opacity:.8,
-        angle:Math.atan2(dir.y,dir.x)-Math.PI/2}]
-    }
+    if(u.hero.id===129)return furyZone(leap??leapArea(u,target))
     if(u.hero.id===166)point=leap?.center??displayPoint(target)
   }
   point??=previewCenter(g,spec,v)

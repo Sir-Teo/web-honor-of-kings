@@ -6,7 +6,7 @@ import {open} from './nav.js'
 
 // Movement committed before both roaming and songs. Neither a future
 // walking order nor a target's next decision belongs in this forecast.
-export function supportDash(g,h,viewer){
+export function supportDash(g,h,viewer,observer,afterWalk=false){
   const star=h.star
   if(star?.hit)return at=>star.preview(star,at)
   const d=h.dianMotion
@@ -21,13 +21,16 @@ export function supportDash(g,h,viewer){
   const sweep=h.sweepDash
   if(sweep){
     if(sweep.life!==h.life||h.action!==sweep.action||h.stun>impactTime(g.time,0))return ()=>h
-    // Only the rider's own team can use its vision of future blockers.
-    if(sweep.intercept)return sweep.kind==='advance'&&viewer===h.team?advanceSupport(g,h):()=>h
+    // A hostile approach can only use blockers visible to the observer.
+    if(sweep.intercept){
+      if(sweep.kind!=='advance'||viewer!==h.team&&observer?.team!==viewer)return ()=>h
+      return advanceSupport(g,h,afterWalk,observer??h)
+    }
     return at=>sweepPoint(sweep,at)
   }
   if(h.leap){
     const leap=h.leap
     if(leap.life!==h.life||h.recall||h.stun>impactTime(g.time,0))return ()=>h
-    return at=>leapPoint(leap,advanceTime(at,-1/tickRate))
+    return at=>leapPoint(leap,afterWalk?at:advanceTime(at,-1/tickRate))
   }
 }

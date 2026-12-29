@@ -6,11 +6,17 @@ import {darkCurtain} from './weapons.js'
 import {halberdPosition,projectHalberd} from './lu-bu.js'
 import {strikeDash,strikeDashPoint} from './strike-motion.js'
 import {dist} from './kits.js'
+import {sweepPoint} from './dash-sweep.js'
 import {walkPending} from './stride.js'
-import {advanceTime,tickRate} from './match-clock.js'
+import {advanceTime,impactTime,tickRate} from './match-clock.js'
 const friendly=(a,team)=>a?.team===team&&!a.retired
 const flying=(s,team)=>!s.drawing&&friendly(s.u,team)
 const carrier=(e,team)=>e.hp&&e.bomb?.owner&&friendly(e.bomb.owner,team)
+
+// Burst Ram and Cloudchaser have a fixed route. A rider approaching
+// the first vault contact still depends on the opposing side's vision.
+const fixedSweep=e=>e.sweepDash&&!e.sweepDash.intercept
+export const projectileMover=e=>!!(strikeDash(e)||e.leap||fixedSweep(e))
 
 export function pendingTime(g,team){
   if(g.replay)return false
@@ -35,7 +41,7 @@ export function timeZones(g,team,seconds,travel,include){
     // Keep the full path in the broad phase. Projectile motion checks
     // the exact pose, terrain, lost lock and stuns before the fuse.
     const dash=e.tempestDash
-    const target=dash?.to??e.staffDash?.to??e.chargeDash?.to??e.lightningDash?.end??e.halberd?.to
+    const target=dash?.to??e.staffDash?.to??e.chargeDash?.to??e.lightningDash?.end??e.halberd?.to??(fixedSweep(e)&&e.sweepDash.to)
     const reach=e.leap?dist(e,leapPoint(e.leap,e.leap.start+vaultDuration)):
       target?Math.max(dist(e,target),dash?.mid?dist(e,dash.mid):0):travel(e)
     return include(e,e.bomb.radius+reach,e.bomb.owner)
@@ -54,6 +60,10 @@ export function projectileMotion(g,frame,bodies){
       if(b.leap)vaults.push(b)
     }
     if(strikeDash(e))dashes.push([e,b])
+    else if(fixedSweep(e)){
+      const d=e.sweepDash
+      if(e.life===d.life&&e.action===d.action&&!(e.stun>impactTime(g.time,0)))dashes.push([e,b,d])
+    }
   }
   function lift(){
     // A committed vault advances after projectile contacts. On this
@@ -65,8 +75,8 @@ export function projectileMotion(g,frame,bodies){
     for(const [e,b] of jumps)projectHalberd(b,e,frame.time)
   }
   function move(){
-    for(const [e,b] of dashes)if(!b.noteStopped){
-      const p=strikeDashPoint(g,e,frame.time)
+    for(const [e,b,sweep] of dashes)if(!b.noteStopped){
+      const p=sweep?sweepPoint(sweep,frame.time):strikeDashPoint(g,e,frame.time)
       b.x=p.x;b.y=p.y
     }
   }

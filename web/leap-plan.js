@@ -1,15 +1,15 @@
-import {shape} from './aim.js'
+import {shape,pendingSkillTarget} from './aim.js'
 import {arthurOrigin} from './arthur-release.js'
 import {excaliburLanding,swordProgress,excaliburContact} from './arthur.js'
 import {leapArea,leapBack} from './dian-wei.js'
 import {dianPoint,leapTime,leapStart,leapHit,leapActive} from './dian-motion.js'
-import {skillDelay} from './skill-buffer.js'
+import {skillDelay,queuedSkill} from './skill-buffer.js'
 import {open} from './nav.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {projectileStride,strideSamples} from './stride.js'
 import {nimbusBefore} from './wukong.js'
 import {dist} from './kits.js'
-import {brandPoint,projectilePoint} from './kaizer.js'
+import {orderedStrikePoint,strikeDash,strikeDashPoint} from './strike-motion.js'
 import {tempestPathWarning} from './tempest-contacts.js'
 import {coversStrike} from './strike-shapes.js'
 
@@ -20,9 +20,9 @@ const point=p=>({x:p.x,y:p.y})
 // flight even with walking prediction off, including over terrain.
 export function leapSamples(g,v,frames,swordStart=Infinity){
   // The queued cast and Fury scans see every dash step. Arthur moves
-  // and applies his seal in hero order, before a later Kaizer's step.
-  if(v.tempestDash)return frames.map(({at,n})=>!n?v:at>swordStart?
-    brandPoint(g,g.player,v,at):projectilePoint(g,v,at))
+  // and applies his seal in hero order, before a later hero's dash step.
+  if(strikeDash(v))return frames.map(({at,n})=>!n?v:at>swordStart?
+    orderedStrikePoint(g,g.player,v,at):strikeDashPoint(g,v,at))
   if(v.nimbus)return frames.map(({n})=>nimbusBefore(v,g.time,n))
   const track=g.settings.leadAim&&projectileStride(g,g.player,v)
   if(track)return strideSamples(v,track,frames)
@@ -52,8 +52,12 @@ function tempestLaunch(g,hidden,wait,steps){
 // acquires its target before walking on the tick that starts the cast.
 export function leapPlan(g,hidden){
   const {player:u,input:i,time:t}=g
-  const target=i.castTarget,sword=u.hero.id===166
-  if(!target||!sword&&u.hero.id!==129||!i.preview||i.shape!==shape(u.hero,2)||i.cancel||i.castError||
+  const sword=u.hero.id===166
+  if(!sword&&u.hero.id!==129||g.botPlayer)return
+  const spec=shape(u.hero,2)
+  const held=i.preview&&i.shape===spec&&!i.cancel&&!i.castError
+  const target=held?i.castTarget:queuedSkill(g,2)&&pendingSkillTarget(g,hidden)
+  if(!target||
      !u.hp||g.winner!=null||g.replay||!u.ranks[2]||u.cd[2]>t||u.mana<u.hero.cost[2]||
      target.invulnerable>t||!g.canFocus(target,hidden)||sword&&!target.hero)return
   const delay=skillDelay(g,2)
@@ -70,7 +74,7 @@ export function leapPlan(g,hidden){
   const frames=Array.from({length:endTick+1},(_,j)=>({n:wait+j,at:advanceTime(start,j/tickRate)}))
   const path=leapSamples(g,target,frames,sword?start:undefined)
   const release=path?.[0]??target
-  if(dist(origin,release)>i.shape.reach)return {target,out:true}
+  if(dist(origin,release)>spec.reach)return {target,out:true,release}
   const steps=[]
   let area
   if(sword){

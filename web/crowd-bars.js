@@ -678,21 +678,40 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
   // slide the camp if the original tap still lands inside its HP.
   if(focus&&focus.y>0&&focus.y<h&&focus.labelX===focus.x)for(const foe of heroes){
     const status=foe.statusEnemy&&!foe.pairRecall&&!foe.sideStatus
-    if(!foe.plainEnemy&&!status||foe.compact||foe.x>=focus.x||foe.x<focusBox.left)continue
+    if(!foe.plainEnemy&&!status&&!foe.willEnemy||foe.compact||foe.x>=focus.x||foe.x<focusBox.left)continue
     const ally=heroes.find(a=>a.plainAlly&&!a.compact&&a.x<foe.x&&(status?crosses(a.bounds,foe.bounds):framesOverlap(a,foe)))
     if(!ally)continue
     const overlap=heroes.some(a=>a.primary&&framesOverlap(a,foe))
-    if(status!==overlap)continue
+    if(overlap&&!status)continue
+    const stack=foe.willEnemy||status&&!overlap
     const fixed=obstacles().filter(o=>o!==ally.bounds&&o!==foe.bounds&&o!==focusBox)
     const blocked=crosses(foe.bounds,focusBox)
-    const dx=blocked&&!status?Math.floor((focus.width-1)/2):0
+    if(stack&&!blocked)continue
+    const dx=blocked&&!overlap?Math.floor((focus.width-1)/2):0
     const box={...focusBox,left:focusBox.left+dx,right:focusBox.right+dx}
     if(box.right>w-2||fixed.some(o=>crosses(box,o)))continue
     fixed.push(box)
     // A nearby cub can occupy the far end of the lock caption.
     const edge=blocked?box.left:null
     let lift
-    if(status){
+    if(stack){
+      // A dash cresting beside the camp can leave just two rows
+      // below the shop. Keep the enemy lock above the allied dial.
+      const center=Math.min(Math.round(foe.x),Math.floor(box.left)-27)
+      if(foe.x-center>32)continue
+      const floor=Math.round(ally.y)-6
+      const row=above(center,Math.min(foe.y,floor-12),38,26,16,12,fixed,w,20,null,false,0)
+      if(!row||foe.y-row.y>32)continue
+      lift={center,row,k:.25}
+      // Keep space for Spear Will even through its delayed reveal.
+      if(foe.willEnemy){
+        const size=foe.will.size,right=row.left-1,bottom=row.bottom-1
+        const badge={left:right-size,right,top:bottom-size,bottom}
+        if(badge.left<2||badge.top<2||fixed.some(o=>crosses(badge,o)))continue
+        lift.badge=badge
+        fixed.push(badge)
+      }
+    }else if(status){
       // A low dash can tuck the dial under the player. Reserve the
       // status and lock above it, even when the ally's head is close.
       for(const shift of [0,10,20,30]){
@@ -719,7 +738,13 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     ally.compact={y:slot.y,k:scale}
     ally.hideName=true
     Object.assign(ally.bounds,slot)
-    if(status)statusRow(foe,center,row.y,k,21,row)
+    if(lift.badge){
+      foe.willX=lift.badge.left+foe.will.size/2
+      foe.willTop=foe.y-lift.badge.top
+      obstacles().push(lift.badge)
+      occupied.push(lift.badge)
+    }
+    if(stack||status)statusRow(foe,center,row.y,k,stack?16:21,row)
     else{
       foe.x=foe.bounds.x=center
       foe.compact={y:row.y,k,caption}

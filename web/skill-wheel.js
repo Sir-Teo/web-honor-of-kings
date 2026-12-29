@@ -206,8 +206,14 @@ export function cancelCaption(box,[x,y],radius,actor){
   if(Math.hypot(dx,dy)>=box.width/2+radius)return
   // A distant landing ring can graze the rim without reaching the
   // caption. Keep the upper half clear for the hero still taking off.
-  if(dy>0&&actor&&Math.abs(dx)>radius+box.width*.35&&
-     cancelCaption(box,actor,0)==='bottom')return 'bottom'
+  if(dy>0&&actor&&cancelCaption(box,actor,0)==='bottom'){
+    if(Math.abs(dx)>radius+box.width*.35)return 'bottom'
+    // When the actor covers the top line and the predicted marker
+    // covers the bottom line, leave both visible with a rim icon.
+    if(Math.abs(dx)<box.width*.25&&dy>box.height*.2&&dy<box.height*.25+radius&&
+       Math.abs(actor[0]-box.left-box.width/2)<box.width*.25&&
+       actor[1]<box.top+box.height*.4)return 'icon'
+  }
   return dy>0?'top':'bottom'
 }
 

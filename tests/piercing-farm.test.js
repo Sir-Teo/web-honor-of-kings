@@ -4482,3 +4482,99 @@ test('a vault carries Time Bomb into the wave only after its movement step',()=>
     assert.equal(m.hp,burst?0:36)
   }
 })
+
+test('Volley and Barrage cross Burst Ram and Cloudchaser on the current sweep sample',()=>{
+  for(const [id,offset,arrows,flames] of [
+    [105,0,1,5],[105,2,0,3],[105,3,0,2],[538,0,1,5],[538,2,0,2],[538,3,1,2]
+  ])for(const arrow of [true,false]){
+    const {g,u,a,m,other,step,forecast}=scene(arrow?110:142)
+    const ticks=arrow?6:12,count=arrow?arrows:flames
+    a.ranks=[1,1,1]
+    other.y=55
+    assert.ok(g.cast(a,arrow?2:0,{x:1,y:0}))
+    step(arrow?26:8)
+    const e=Object.assign(g.makeHero(hero(id),1,1),{
+      x:a.x+3,y:a.y+offset,ranks:[1,1,1],revealed:g.time+5
+    })
+    g.heroes.push(e)
+    g.units.push(e)
+    assert.ok(g.cast(e,id===105?0:1,{x:0,y:offset?-1:1}))
+    const sweep=e.sweepDash
+    assert.ok(sweep)
+    const snapshot=()=>[g.seed,e.x,e.y,e.hp,e.sweepDash,sweep.wave.end.y,sweep.seen.size,m.hp]
+    const trace=()=>laneSpellContacts(g,u.team,ticks).get(m)??[]
+    assert.equal(lastHitHint(g,m),!count)
+    m.hp=3000
+    const before=snapshot()
+    assert.deepEqual(trace().map(h=>h.tick),Array(count).fill(ticks))
+    const predicted=forecast().hp
+    const visible=g.concealed.bind(g)
+    g.concealed=(unit,t)=>unit===e||visible(unit,t)
+    assert.equal(trace().length,arrow?1:5)
+    g.concealed=visible
+    if(arrow){
+      e.stun=g.time+1
+      assert.equal(trace().length,offset?1:0)
+      e.stun=0
+      sweep.life++
+      assert.equal(trace().length,offset?1:0)
+      sweep.life--
+    }
+    assert.deepEqual(snapshot(),before)
+    step(ticks-1)
+    assert.equal(m.hp,3000)
+    step()
+    assert.ok(Math.abs(m.hp-predicted)<1e-7)
+  }
+})
+
+test('a sweep interrupted by Earworm relays a repeat sooner than a protected one',()=>{
+  for(const [id,immune,ticks] of [[105,false,[19]],[538,false,[19,49]],[538,true,[19,55]]]){
+    const {g,u,a,m,other,step}=scene(184)
+    other.hp=0
+    m.hp=3000
+    a.ranks=[1,1,1]
+    assert.ok(g.cast(a,1,forwardCast))
+    step(6)
+    const e=Object.assign(g.makeHero(hero(id),1,1),{
+      x:a.x+3,y:a.y+2,ranks:[1,1,1],revealed:g.time+5
+    })
+    g.heroes.push(e)
+    g.units.push(e)
+    assert.ok(g.cast(e,id===105?0:1,{x:0,y:-1}))
+    if(immune)e.indomitable=g.time+3
+    assert.deepEqual(laneSpellContacts(g,u.team,60).get(m).map(h=>h.tick),ticks)
+    const actual=[]
+    for(let n=1;n<=60;n++){
+      const hp=m.hp
+      step()
+      if(m.hp<hp)actual.push(n)
+    }
+    assert.deepEqual(actual,ticks)
+  }
+})
+
+test('the fuse follows the current sweep before it reaches the landing point',()=>{
+  for(const [id,ticks,hit] of [[105,8,true],[538,8,false],[538,9,true]]){
+    const {g,u,a,m,other,step}=scene(118,169,6,10)
+    a.ranks=[1,1,1]
+    other.hp=0
+    const e=Object.assign(g.makeHero(hero(id),1,1),{
+      x:m.x-6,y:m.y,ranks:[1,1,1],revealed:10,nextShop:Infinity
+    })
+    g.heroes.push(e)
+    g.units.push(e)
+    assert.ok(g.cast(a,0,forwardCast))
+    step(20)
+    const bomb=e.bomb
+    step(Math.round((bomb.until-g.time)*30)-ticks)
+    assert.ok(g.cast(e,id===105?0:1,{x:1,y:0}))
+    const hits=laneSpellContacts(g,u.team,ticks).get(m)??[]
+    assert.deepEqual(hits.map(h=>[h.kind,h.tick]),hit?[['fuse',ticks]]:[])
+    assert.equal(e.bomb,bomb)
+    step(ticks-1)
+    assert.equal(m.hp,36)
+    step()
+    assert.equal(m.hp,hit?0:36)
+  }
+})

@@ -20,6 +20,7 @@ async function check(browser,width,height,staff=false){
       '$&;window.drawn=flat.actors.drawn').replace(/const crosshair=!impact&&precisionPose.*$/m,
       '$&;window.centers=[ringOrigin,crosshair?.origin,areas?.find(a=>a.name==="sector90")?.point]')
       .replace('function drawVault(){','$&;window.vaultPoint=vaultAnchor')
+      .replace('const landingPlan=landingGuide(game,flashPoint,tower,pit)','$&;window.landing=landingPlan')
     await route.fulfill({response,body})
   })
   if(width===320)await page.route('**/health.js',async route=>{
@@ -84,6 +85,7 @@ async function check(browser,width,height,staff=false){
         step()
         return vaultPoint?.x>foe.x+1&&{x:vaultPoint.x,y:vaultPoint.y}
       })
+      assert.equal(await page.evaluate(()=>window.landing?.labels[0]),'Enters tower range')
       assert.ok(point,stage+' uses the staff landing')
       const text=await page.locator('#status span').first().textContent()
       assert.match(text,/6 bolts · [0-9]+ HP/)
@@ -100,6 +102,14 @@ async function check(browser,width,height,staff=false){
       const style=document.querySelector('#cancelCast').classList
       return style.contains('overEnemy')&&style.contains('leftMark')&&!style.contains('upperCaption')
     }),'Keep the upper rim clear of Wukong while his landing clears the caption')
+    await page.tap('#cancelQueued')
+    assert.ok(await page.evaluate(()=>{
+      step()
+      return !game.input.bufferedSkill&&!window.landing
+    }),'Cancel clears the tower guide on the same frame')
+    await send('touchStart',press)
+    await send('touchEnd')
+    assert.deepEqual(await read('recast'),held)
     const result=await page.evaluate(()=>{
       step(3);step(6);step(3)
       const point=game.player.vault?.impact

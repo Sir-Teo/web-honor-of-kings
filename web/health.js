@@ -911,6 +911,7 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     bar.stunnedAlly=simple&&!recall&&!bar.selection&&control?.[0]==='stun'&&u.team===player.team
     bar.plainAlly=simple&&!recall&&!badge&&u.team===player.team
     const selectedOnly=bar.selection&&!control&&!bar.cover&&!(u.mirrorRevealedUntil>t)
+    bar.willEnemy=free&&!!bar.will&&!recall&&(!badge||bar.barLock&&selectedOnly)&&u.team!==player.team
     // A recall needs room below the strip for its five-pixel track.
     const enemy=simple&&u.team!==player.team
     const movable=enemy&&(!badge||bar.barLock&&selectedOnly)

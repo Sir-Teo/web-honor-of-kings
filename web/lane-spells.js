@@ -30,8 +30,7 @@ import {frozenBonus} from './common.js'
 import {pendingBlasts,laneBlasts} from './lane-blasts.js'
 import {releasedNote,noteZones,noteFlight} from './lane-notes.js'
 import {shotSchedule,advanceLaneItems,advanceLaneShots} from './lane-projectiles.js'
-import {strikeDash} from './strike-motion.js'
-import {pendingTime,timeZones,timeFlight,projectileMotion,flameBlocker} from './lane-time.js'
+import {pendingTime,timeZones,timeFlight,projectileMotion,projectileMover,flameBlocker} from './lane-time.js'
 import {advanceFire,copyFlames,addBurning,cinderPulses} from './angela.js'
 import {cinderPath} from './angela-path.js'
 import {controlDuration} from './boots.js'
@@ -134,7 +133,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   const visible=g.units.filter(e=>{
     if(!e.hp||e.team===team||e.retired||e.returning||e.kind==='base'||e.kind==='tower')return false
     const reach=travel(e)
-    return (due(e)||(lightning||motionNeeded)&&e.halberd||motionNeeded&&(strikeDash(e)||e.leap)||tremor?.vault&&e.nimbus||
+    return (due(e)||(lightning||motionNeeded)&&e.halberd||motionNeeded&&projectileMover(e)||tremor?.vault&&e.nimbus||
       zones.some(z=>dist(e,z.center)<=z.radius+reach+1e-8)||
       winds.some(w=>dist(e,w)<=w.radius+reach+1e-8)||
       fans.some(a=>dist(e,a.fan)<=reach+fanSpeed*seconds+Math.hypot(fanFront,a.fan.width)+1e-8))&&
