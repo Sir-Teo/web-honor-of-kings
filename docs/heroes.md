@@ -282,6 +282,8 @@ Devara’s Millennium Echo uses seven effect meshes from the APK’s DaSiKong sp
 
 Devara’s eight base attacks play at 1×. The Legacy controller sets Atk1 through Atk7 to 1.5× and Atk8 to 1×. The hero viewer applies these speeds to the original 30 Hz clips. Combat uses the APK attack events to time both forms. The animation reaches the sampled hand pose at release, when movement can resume.
 
+At close range, **Punch · Landing** marks a hero who will land inside the punch. **Punch dodged** means the locked hero escapes damage on takeoff. The punch can still hit nearby enemies if that hero stays within reach. A knockup before contact interrupts the entire punch.
+
 Hold **Attack** in Legacy to see the numbered bounce order. **2 · Wave · Landing** means the first bounce and the empowered wave both hit the hero at their landing point. Takeoff breaks a bolt’s lock and cancels its bounces. A released wave keeps traveling and can still hit other enemies.
 
 Devara’s four ranged attack previews in each form launch lightning from the animated hand. His four close punches remain melee attacks. In both battle renderers, Devara, equipment and river buffs share four 3D lightning meshes from the APK’s DaSiKong attack prefab. They use an existing APK streak texture because the original shader texture is unconfirmed. The browser adjusts the width, tint and timing. Reduced motion holds a single shape per bolt. Canvas uses the sprite sheet while loading the meshes.

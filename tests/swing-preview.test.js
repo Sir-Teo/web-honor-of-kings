@@ -1049,10 +1049,10 @@ test('Valiant Charge checks reflection and tower fire at the sword, including a 
   }
 })
 
-function leapLightning(tick,lead=false,direction=1){
+function leapLightning(tick,lead=false,direction=1,x=55){
   const scene=lightning(),{g,u,v,a,b}=scene
   g.settings.leadAim=lead
-  Object.assign(a,g.makeHero(hero(123),1,1),{x:55,y:51,hp:6000,max:6000,revealed:10,ranks:[1,1,1],nextShop:100})
+  Object.assign(a,g.makeHero(hero(123),1,1),{x,y:51,hp:6000,max:6000,revealed:10,ranks:[1,1,1],nextShop:100})
   Object.assign(b,{x:58,y:53})
   assert.ok(g.cast(a,2,{x:direction,y:0,distance:2}))
   for(let n=0;n<tick;n++)g.tick(1/30)
@@ -1139,5 +1139,62 @@ test('Countersiege prices only the wave and bounces that survive the leap',()=>{
     const risk=counterRisk(g,u,v,tap)
     assert.ok(risk?.loss>0)
     assert.ok(Math.abs(fire(g,u,v,tap)-risk.loss)<1e-6)
+  }
+})
+
+test('both punch sizes sample takeoff, touchdown and knockup at contact for both teams',()=>{
+  for(const lead of [false,true])for(const enhanced of [false,true])for(const tick of [11,12,17,38,39,40]){
+    const {g,u,v,a}=leapLightning(tick,lead,-1,53)
+    v.x=52
+    if(!enhanced)u.thunderHit=0
+    g.attack(u,v)
+    const sweep=targetMarker(g).sweep
+    const landed=tick===39,hit=tick===11||landed
+    assert.equal(sweep.plan.kind,'punch')
+    assert.equal(sweep.targets.includes(a),hit)
+    assert.equal(sweep.interrupted===a,tick===40)
+    if(landed){
+      assert.equal(sweep.landings.get(a),a.halberd.to)
+      assert.match(sweep.description,/Lu Bu · Punch on landing/)
+    }
+    const hidden=targetMarker(g,null,null,new Set([a])).sweep
+    assert.ok(!hidden.targets.includes(a)&&!hidden.interrupted&&!hidden.description?.includes('Lu Bu'))
+    const warning=e=>(incomingHits(g,e)??[]).filter(h=>h.source===u.thunderWindup)
+    assert.equal(warning(a).length,hit?enhanced?2:1:0)
+    assert.equal(warning(v).length,tick===40?0:enhanced?2:1)
+    for(let n=0;n<6;n++)g.tick(1/30)
+    assert.equal(a.hp<6000,hit)
+    assert.equal(v.hp<6000,tick!==40)
+  }
+})
+
+test('an airborne punch lock can trigger a sweep only while it stays in reach',()=>{
+  for(const tick of [11,12,13,14,17]){
+    const {g,u,v,a}=leapLightning(tick,false,1,53)
+    v.x=52
+    g.input.hover=a
+    g.attack(u,a)
+    const sweep=targetMarker(g).sweep
+    const close=tick<=14
+    assert.equal(!!sweep?.targets.includes(v),close)
+    if(close&&tick>=12)assert.match(sweep.description,/Lu Bu dodges punch/)
+    for(let n=0;n<6;n++){
+      assert.equal(!!incomingHits(g,v)?.some(h=>h.source===u.thunderWindup),close)
+      g.tick(1/30)
+    }
+    assert.equal(a.hp<6000,tick===11)
+    assert.equal(v.hp<6000,close)
+  }
+})
+
+test('punch reflection follows the actual tap tick across takeoff and landing',()=>{
+  for(const tap of [true,false])for(const tick of [10,11,12,38,39,40]){
+    const {g,u,v,a}=leapLightning(tick,false,-1,53)
+    v.x=52
+    startCountersiege(g,a)
+    const risk=counterRisk(g,u,v,tap)
+    const returned=fire(g,u,v,tap)
+    assert.equal(returned>0,tick+Number(tap)<12||tick+Number(tap)===39)
+    assert.ok(Math.abs(returned-(risk?.loss??0))<1e-6)
   }
 })

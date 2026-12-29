@@ -4,7 +4,6 @@ import {chargeContact} from './arthur-timing.js'
 import {swingInReach} from './melee.js'
 import {barrageReady} from './luban.js'
 import {contactOrigin,spreadsOnHit} from './counter-contacts.js'
-import {dist} from './kits.js'
 import {dianPoint} from './dian-motion.js'
 import {cleaveMotion} from './dian-wei.js'
 import {steerBefore} from './ground-danger.js'
@@ -22,7 +21,7 @@ import {thunderArrival} from './thunder-preview.js'
 import {impactTime,tickRate} from './match-clock.js'
 import {stridePositions} from './stride.js'
 import {flightPositions,nimbusLanding,recallTick} from './wukong.js'
-import {punchReach,thunderImpact} from './devara.js'
+import {thunderImpact} from './devara.js'
 
 // Tower aggro and reflection both check distance on hit. Walking resumes after
 // the last hand release, even when the projectile is still in flight.
@@ -51,7 +50,7 @@ export function defensePath(g,u,lead=g.settings.leadAim,start=g.time){
   const loaded=u.hero.id===169&&u.multi>start&&start>g.time&&!canVolley(u,start)&&volleyReady(g,u,start,point)
   const actor=loaded?Object.assign(Object.create(u),{chastise:3,chastiseUntil:Infinity}):u
   // A stationary target can put a moving bystander in the line of fire.
-  const moving=e=>e.hero&&(e.nimbus||lead&&point(e,g.time+2/tickRate)!==e)
+  const moving=e=>e.hero&&(e.nimbus||u.hero.id===537&&e.halberd||lead&&point(e,g.time+2/tickRate)!==e)
   let crossing
   function tracks(v){
     // A moving soldier can win one of the two extra Volley locks.
@@ -61,7 +60,7 @@ export function defensePath(g,u,lead=g.settings.leadAim,start=g.time){
     const melee=trackedSwing(u,start)
     if(melee&&lead&&g.projectileTracks)return true
     if(u.hero.id!==537&&!melee&&!piercing(u,start)&&!spreadsOnHit(u,start))return false
-    return crossing??=g.heroes.some(e=>e.team!==u.team&&e.hp&&(lead||e.nimbus)&&!g.concealed(e,u.team)&&moving(e))
+    return crossing??=g.heroes.some(e=>e.team!==u.team&&e.hp&&(lead||e.nimbus||u.hero.id===537&&e.halberd)&&!g.concealed(e,u.team)&&moving(e))
   }
   return {point,tracks,clock:g,actor}
 }
@@ -118,7 +117,6 @@ function trace(g,u,v,aim,path){
   if(id===537){
     const {melee,delay}=thunderImpact(u,aim,t,attackRate(u,t),0)
     const main=melee?impactTime(t,delay):thunderArrival(g,u,v,t+delay,point)
-    if(melee&&dist(u,point(v,main))>punchReach(u.thunderHit>t))return {contacts:[]}
     if(!melee&&!(u.thunderHit>t||u.legacyUntil>t))
       return {aim,point,contacts:main==null?[]:[{target:v,at:[main]}]}
     return {aim,point,main,clock}

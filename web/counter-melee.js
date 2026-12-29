@@ -1,4 +1,4 @@
-import {boltInterrupt} from './thunder-preview.js'
+import {punchContacts,thunderInterrupt} from './thunder-preview.js'
 import {takeoffTick} from './lu-bu.js'
 import {criticalMultiplier,criticalStep} from './attack-limits.js'
 import {basePower,strike} from './strikes.js'
@@ -19,11 +19,20 @@ export function meleeHits(g,u,v,d,plan,forecast){
       target,at:[at],power,source:target===v?undefined:'Cleave'}))
   }
   if(kind==='spear')return spearSweep(g,u,v,plan,forecast).hits
+  if(kind==='punch'){
+    const hit=punchContacts(g,u,v,plan,forecast)
+    if(!hit||hit.interrupted)return []
+    const at=[hit.at],power=basePower(u,t),bonus=plan.enhanced?enhancedDamage(u):0
+    const contacts=hit.targets.map(target=>({target,at,power,bonus,secondary:true,source:'Punch',
+      position:target.halberd?hit.position(target):undefined}))
+    if(!hit.lost)contacts.push({target:v,at})
+    return contacts
+  }
   const ticks=laneContacts(g,u,forecast?.aim??v,d)?.at
   if(!ticks)return []
   const at=advanceTime(t,ticks[0]/tickRate)
   if(kind==='thunder'){
-    if(boltInterrupt(forecast?.clock??g,u,plan))return []
+    if(thunderInterrupt(forecast?.clock??g,u,plan))return []
     const main=forecast?forecast.main:at
     const extra=thunderHits(g,u,v,plan,undefined,forecast,false).map(hit=>({...hit,secondary:true,
       power:hit.magic ? .75*enhancedDamage(u) : .5*basePower(u,t)}))
@@ -31,7 +40,7 @@ export function meleeHits(g,u,v,d,plan,forecast){
   }
   const swing=kind==='arc'||kind==='hammer'
   if(swing&&g.player===u)plan=movingSwing(g,u,plan,at)
-  const point=(swing||kind==='punch'||kind==='slam')&&forecast?.point
+  const point=(swing||kind==='slam')&&forecast?.point
   if(swing&&!swingConnects(plan,plan.origin??u,point?point(v,at):v))return []
   const group=swingTargets(g,u,v,plan,undefined,point&&(e=>point(e,at)))
   if(kind==='slam')return group.map(target=>({target,at:[at],slam:true,
@@ -44,13 +53,10 @@ export function meleeHits(g,u,v,d,plan,forecast){
     primary.power=isolatedPower({...shot,critMultiplier:criticalMultiplier(u)},others)
   }
   if(!others.length)return [primary]
-  // Both shockwaves happen before the selected target takes damage and
-  // neither consumes the weapon roll nor adds a critical step.
-  if(kind==='punch'||kind==='hammer'){
-    const punch=kind==='punch'
-    const power=punch?basePower(u,t):strike(g,u,v,basePower(u,t)).hammer
-    const bonus=punch&&u.thunderHit>t?enhancedDamage(u):0
-    return [...others.map(target=>({target,at:[at],power,bonus,secondary:true,source:punch?'Punch':'Hammer'})),primary]
+  // The hammer shockwave precedes the primary without spending its roll.
+  if(kind==='hammer'){
+    const power=strike(g,u,v,basePower(u,t)).hammer
+    return [...others.map(target=>({target,at:[at],power,secondary:true,source:'Hammer'})),primary]
   }
   // The primary spends its critical step at windup. Extras consume the
   // remaining meter in spawn order using each target's own staff mark.

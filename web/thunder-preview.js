@@ -1,6 +1,6 @@
-import {boltSpeed,echoDelay,echoLimit,echoTarget,thunderSlices,thunderTargets} from './devara.js'
+import {boltSpeed,punchReach,echoDelay,echoLimit,echoTarget,thunderSlices,thunderTargets} from './devara.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
-import {arenaRadius,halberdInterrupt,halberdPoint,takeoffTick} from './lu-bu.js'
+import {arenaRadius,halberdInterrupt,halberdPoint,halberdPosition,takeoffTick} from './lu-bu.js'
 import {coversStrike,strikeRange} from './strike-shapes.js'
 import {nimbusLanding,recallTick} from './wukong.js'
 import {maxStrideSpeed} from './stride.js'
@@ -26,19 +26,57 @@ export function thunderArrival(g,u,v,release,point){
 
 // Match.tick releases Devara's basic before Lu Bu's knockup. Only
 // an earlier landing can cancel the windup, never an airborne bolt.
-export function boltInterrupt(g,u,plan,hidden){
+export function thunderInterrupt(g,u,plan,hidden,viewer=u.team){
   const last=advanceTime(impactTime(plan.t,plan.release),-1/tickRate)
   if(last<=g.time)return
   for(const e of g.heroes){
-    if(!e.halberd||!e.hp||e.team===u.team||e.retired||(hidden?hidden.has(e):g.concealed(e,u.team)))continue
+    if(!e.halberd||!e.hp||e.team===u.team||e.retired||(hidden?hidden.has(e):g.concealed(e,viewer)))continue
     const hit=halberdInterrupt(g,u,e,last)
     if(hit&&dist(u,hit.center)<=arenaRadius+1e-8)return e
   }
 }
 
+// The fist releases before this tick's leap movement. A locked target
+// can still be close enough to trigger the sweep while dodging its own
+// damage. Bystanders must actually be targetable on the contact tick.
+export function punchContacts(g,u,v,plan,{hidden,point,clock=g,viewer=u.team}={}){
+  const at=impactTime(plan.t,plan.release)
+  const interrupted=thunderInterrupt(clock,u,plan,hidden,viewer)
+  if(interrupted)return {at,interrupted,targets:[]}
+  if(!halberdPoint(v,plan.t))return
+  const position=e=>e.halberd?halberdPoint(e,at):point?point(e,at):e
+  const lock=position(v)??halberdPosition(v,advanceTime(at,-1/tickRate))
+  if(dist(u,lock)>punchReach(plan.enhanced))return
+  const lost=!halberdPoint(v,at)||v.untargetableUntil>at
+  const targets=[]
+  if(v.kind==='tower'||v.kind==='base')return {at,targets,position,lost}
+  const range=point?Infinity:strikeRange(plan)+1e-8
+  for(const e of thunderTargets(g,u,u,range,at)){
+    if(e===v||(hidden?hidden.has(e):g.concealed(e,viewer)))continue
+    if(coversStrike(plan,u,plan.dir,position(e)))targets.push(e)
+  }
+  return {at,targets,position,lost}
+}
+
+export function punchPreview(g,u,v,plan,hidden,point){
+  const contact=punchContacts(g,u,v,plan,{hidden,point})
+  if(!contact)return
+  const {targets,position,lost,interrupted}=contact
+  const trails=[],landings=new Map()
+  const notes=interrupted?[interrupted.hero.name+' interrupts attack']:lost?[v.hero.name+' dodges punch']:[]
+  for(const target of targets){
+    if(!target.hero)continue
+    const p=position(target)
+    if(p!==target)trails.push({target,p,inside:true})
+    if(target.halberd&&p!==target)landings.set(target,p)
+    notes.push(target.hero.name+' · Punch'+(landings.has(target)?' on landing':''))
+  }
+  return {plan,targets,trails,landings,lost,interrupted,description:notes.join(' · ')||undefined}
+}
+
 // Each bounce chooses its target on contact. At equal times the queue
 // runs first, then wave slices, then the bolt that starts the chain.
-export function thunderHits(g,u,v,plan,hidden,forecast,interrupted=boltInterrupt(forecast?.clock??g,u,plan,hidden)){
+export function thunderHits(g,u,v,plan,hidden,forecast,interrupted=thunderInterrupt(forecast?.clock??g,u,plan,hidden)){
   if(interrupted)return []
   const {dir,t,release,legacy,wave}=plan,hits=[]
   const {point,clock=g}=forecast??{}
@@ -96,7 +134,7 @@ export function thunderHits(g,u,v,plan,hidden,forecast,interrupted=boltInterrupt
 
 export function thunderPreview(g,u,v,plan,hidden,point){
   const forecast=point&&{point,main:plan.legacy?thunderArrival(g,u,v,plan.t+plan.release,point):plan.main}
-  const interrupted=boltInterrupt(g,u,plan,hidden)??false
+  const interrupted=thunderInterrupt(g,u,plan,hidden)??false
   const hits=thunderHits(g,u,v,plan,hidden,forecast,interrupted)
   const wave=new Set(),targets=new Set(),chain=[],trails=[],landings=new Map()
   for(const {target,source} of hits){

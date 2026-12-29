@@ -68,7 +68,7 @@ async function check(browser,width,height){
     }
     const ctx=CanvasRenderingContext2D.prototype,{fillText}=ctx
     ctx.fillText=function(text,x,y,...args){
-      if(window.labels&&(/^Reflect · /.test(text)||text==='2 · Wave'||text==='2'||/Landing$/.test(text)))
+      if(window.labels&&(/^Reflect · /.test(text)||text==='2 · Wave'||text==='2'||text==='Attack interrupted'||/Landing$/.test(text)))
         window.labels.push({text,x,y})
       return fillText.call(this,text,x,y,...args)
     }
@@ -199,8 +199,49 @@ async function check(browser,width,height){
     })
     assert.ok(after[0]<6000)
     assert.equal(after[1],undefined)
+
+    // Start a fresh leap and hold Attack through the one-tick window
+    // between a missed punch and an interrupted windup.
+    await p.evaluate(async()=>{
+      const {attackRate}=await import('./attack-speed.js')
+      const {thunderImpact}=await import('./devara.js')
+      const {landing}=await import('./lu-bu.js')
+      const g=game,u=g.player,[,m,a]=g.heroes.slice(5)
+      for(let i=0;i<45;i++)g.tick(1/30)
+      Object.assign(u,{x:50,y:50,next:g.time,busy:g.time,stun:0,thunderHit:140,legacyUntil:140})
+      Object.assign(m,{x:52,y:50,stun:140,revealed:140})
+      Object.assign(a,{x:55,y:51,hp:6000,revealed:140,busy:0,stun:0,arena:null})
+      a.cd[2]=0
+      if(!g.cast(a,2,{x:-1,y:0,distance:2}))throw Error('second leap')
+      if(g.lockedHero()!==m)g.lockHero(m)
+      const release=thunderImpact(u,m,g.time,attackRate(u,g.time),0).delay
+      const ticks=Math.round(landing*30)-Math.ceil(release*30-1e-8)-2
+      for(let i=0;i<ticks;i++)g.tick(1/30)
+    })
+    await touch('touchStart',await center('#attack',1))
+    const punch=async step=>p.evaluate(step=>{
+      const g=game
+      if(step){
+        g.input.attack=false
+        g.input.attackPressed=false
+        g.tick(1/30)
+        g.input.attack=true
+      }
+      return {marks:paint(),hint:document.querySelector('#attack').getAttribute('aria-description')}
+    },step)
+    assert.doesNotMatch((await punch(false)).hint??'',/Lu Bu/)
+    const fist=await punch(true)
+    assert.match(fist.hint??'',/Lu Bu · Punch on landing/,JSON.stringify(fist))
+    const label=fist.marks.find(m=>m.text==='Punch · Landing')
+    assert.ok(label&&label.x>0&&label.x<width&&label.y>0&&label.y<height,JSON.stringify(fist))
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/punch-leap-'+width+'.png'})
+    const stopped=await punch(true)
+    assert.match(stopped.hint??'',/Lu Bu interrupts attack/)
+    assert.ok(stopped.marks.some(m=>m.text==='Attack interrupted'))
+    assert.ok(!stopped.marks.some(m=>m.text==='Punch · Landing'))
+    await touch('touchEnd')
     assert.deepEqual(errors,[])
-    console.log(width,height,canvas?'Canvas':'WebGL','Legacy labels, stealth, Nimbus landing and reflection OK')
+    console.log(width,height,canvas?'Canvas':'WebGL','Punch, Legacy labels, stealth, Nimbus landing and reflection OK')
   }finally{await p.close()}
 }
 

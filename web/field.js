@@ -4162,12 +4162,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       }
       if(sweep.lost){
         const [x,y]=hudPoint(marker.engagement?.target??marker.target)
-        if(x>=0&&x<=w&&y>=0&&y<=h)labels.push({x,y,text:'Bolt dodged',color:'#ffab94'})
+        if(x>=0&&x<=w&&y>=0&&y<=h)labels.push({x,y,text:sweep.plan.kind==='punch'?'Punch dodged':'Bolt dodged',color:'#ffab94'})
       }
       if(sweep.landings)for(const [target,p] of sweep.landings){
-        if(sweep.chain.some(link=>link.target===target))continue
+        if(sweep.chain?.some(link=>link.target===target))continue
         const [x,y]=hudPoint(p)
-        if(x>=0&&x<=w&&y>=0&&y<=h)labels.push({x,y,text:'Wave · Landing',color:'#97ffea'})
+        if(x>=0&&x<=w&&y>=0&&y<=h)labels.push({x,y,text:sweep.plan.kind==='punch'?'Punch · Landing':'Wave · Landing',color:'#97ffea'})
       }
     }
     const bow=marker?.bow

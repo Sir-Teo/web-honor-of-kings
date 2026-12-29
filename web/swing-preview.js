@@ -17,8 +17,8 @@ import {stridePositions} from './stride.js'
 import {attackRate,basicDeadline} from './attack-speed.js'
 import {impactTime,tickRate,advanceTime} from './match-clock.js'
 import {afterPrecisionLift,tapPosition} from './attack-reach.js'
-import {inPunchRange,punchBox,punchReach,thunderWave,thunderImpact,thunderRange} from './devara.js'
-import {thunderHits,thunderPreview} from './thunder-preview.js'
+import {punchBox,thunderWave,thunderImpact,thunderRange} from './devara.js'
+import {punchPreview,thunderHits,thunderPreview} from './thunder-preview.js'
 export {thunderHits}
 import {spearCount,spearForms} from './ying.js'
 import {dist} from './kits.js'
@@ -47,15 +47,15 @@ export function swingPlan(u,v,t,action){
   }
   if(structure(v))return
   if(id===537){
-    if(!inPunchRange(u,v,t)){
-      const legacy=u.legacyUntil>t,enhanced=u.thunderHit>t
+    const legacy=u.legacyUntil>t,enhanced=u.thunderHit>t
+    const rate=attackRate(u,t)
+    const {delay:release,melee}=thunderImpact(u,v,t,rate,0)
+    if(!melee){
       if(!enhanced&&!legacy)return
-      const rate=attackRate(u,t)
-      const release=thunderImpact(u,v,t,rate,0).delay
       const main=impactTime(t,thunderImpact(u,v,t,rate,dist(u,v)).delay)
       return {kind:'thunder',dir,t,main,release,legacy,wave:enhanced&&thunderWave(legacy)}
     }
-    return {kind:'punch',dir,...boxArea(punchBox(u.thunderHit>t))}
+    return {kind:'punch',dir,t,release,enhanced,...boxArea(punchBox(enhanced))}
   }
   if(id===117&&u.hammer>t)return {kind:'hammer',dir,reach:u.range,...boxArea(meleeActions.boxes.hammer)}
   const powered=u.empowered>t
@@ -112,23 +112,7 @@ function devaraPreview(g,u,v,strike,hidden){
   if(!plan)return
   if(origin)plan.origin=origin
   if(plan.kind==='thunder')return thunderPreview(g,u,v,plan,hidden,point)
-  const enhanced=windup?windup.enhanced:u.thunderHit>start
-  if(!point){
-    if(strike&&dist(u,v)>punchReach(enhanced))return
-    return {plan,targets:swingTargets(g,u,v,plan,hidden).filter(e=>e!==v)}
-  }
-  const release=windup?windup.at:start+thunderImpact(u,aim,start,attackRate(u,start),0).delay
-  const at=impactTime(t,release-t)
-  if(dist(u,point(v,at))>punchReach(enhanced))return
-  const targets=[],trails=[]
-  const position=e=>point(e,at)
-  for(const e of swingTargets(g,u,v,plan,hidden,position)){
-    if(e===v)continue
-    targets.push(e)
-    const p=position(e)
-    if(e.hero&&p!==e)trails.push({target:e,p,inside:true})
-  }
-  return {plan,targets,trails}
+  return punchPreview(g,u,v,plan,hidden,point)
 }
 
 // These attacks commit to their aim at windup. Some enhanced attacks

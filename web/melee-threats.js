@@ -7,8 +7,9 @@ import {coversStrike,strikeRange} from './strike-shapes.js'
 import {enemyDistance,targetable} from './targeting.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {arcPower,isolatedPower,meleeNeighbors,swingActive,swingInReach} from './melee.js'
-import {meleeArea} from './melee-area.js'
-import {enhancedDamage,punchReach,punchSweep} from './devara.js'
+import {boxArea,meleeArea} from './melee-area.js'
+import {enhancedDamage,punchBox} from './devara.js'
+import {punchContacts} from './thunder-preview.js'
 
 // A primary lock must survive until contact, even to hit somebody else
 // beside it. Use only visible bodies to forecast isolation and crit order.
@@ -144,14 +145,13 @@ export function pendingMelee(g,h,add,body=h){
     const a=u.thunderWindup
     const lock=a?.v===h?body:a?.v
     if(!a?.melee||!a.v.hp||a.life!==a.v.life||u.stun>g.time||u.action!==a.action||
-      dist(u,lock)>punchReach(a.enhanced)||g.concealed(u,h.team)||g.concealed(lock,u.team)||g.concealed(a.v,h.team))continue
+      g.concealed(u,h.team)||g.concealed(lock,u.team)||g.concealed(a.v,h.team))continue
     const secondary=a.v!==h
-    if(secondary){
-      let inside=false
-      punchSweep(g,u,a.v,{x:Math.sin(a.yaw),y:Math.cos(a.yaw)},a.enhanced,e=>{if(e===body)inside=true})
-      if(!inside)continue
-    }
-    const at=impactTime(g.time,a.at-g.time)
+    const plan={t:u.attackAt,release:a.at-u.attackAt,enhanced:a.enhanced,
+      dir:{x:Math.sin(a.yaw),y:Math.cos(a.yaw)},...boxArea(punchBox(a.enhanced))}
+    const hit=punchContacts(g,u,lock,plan,{viewer:h.team})
+    if(!hit||hit.interrupted||(secondary?!hit.targets.includes(body):hit.lost))continue
+    const {at}=hit
     if(a.enhanced)add({at,u,power:enhancedDamage(u),magic:true,source:a,melee:true,secondary})
     add({at,u,power:a.power,source:a,melee:true,secondary})
   }
