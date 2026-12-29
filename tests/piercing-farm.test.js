@@ -2780,8 +2780,8 @@ test('Sling checks the last Tempest pose before the next step and ignores hidden
   }
 })
 
-test('Soul Impact, Sling and Oak Bolt can burst a bomb on a crossing hero before reaching a soldier',()=>{
-  for(const [id,draw,at,direct] of [[109,8,6,10],[153,0,7,0],[174,17,5,7]])for(const shield of [0,1000]){
+test('Soul Impact, Sling, Oak Bolt and Fan can burst a bomb on a crossing hero before reaching a soldier',()=>{
+  for(const [id,draw,at,direct] of [[109,8,6,10],[153,0,7,0],[174,17,5,7],[106,5,10,16]])for(const shield of [0,1000]){
     const {g,u,a,m,other,step,forecast}=scene(id,169,6,8)
     other.hp=0
     m.hp=1650
@@ -2886,4 +2886,96 @@ test('equal-distance Oak Bolt contacts use spawn order on a Tempest crossing',()
     assert.equal(m.hp,hp)
     assert.deepEqual([...bolt.seen],first?[e,m]:[m,e])
   }
+})
+
+test('Blossoming Fan carries the penalty from a visible Tempest crossing into the return',()=>{
+  for(const [x,y,guard,rates] of [
+    [4,0,'',[1,.8]],[4,3,'',[.8,.6]],[10.75,3,'',[1,.5]],
+    [10.75,3,'fallen',[1,.6]],[10.75,3,'shield',[1,.5]]
+  ]){
+    const state=scene(106,169,6,8),{g,u,a,m,other,step,forecast}=state
+    m.hp=2050
+    other.hp=0
+    const e=Object.assign(g.makeHero(hero(193),1,1),{
+      x:a.x+x,y:a.y+y,ranks:[1,1,1],revealed:10,nextShop:100
+    })
+    if(guard)e.hp=100
+    if(guard==='shield')Object.assign(e,{shield:2000,shieldUntil:10})
+    g.heroes.push(e)
+    g.units.push(e)
+    castLane(state)
+    step(5)
+    assert.ok(g.cast(e,1,{x:0,y:y?-1:1}))
+    step(3)
+    const f=a.fan,before=[e.x,e.y,e.hp,e.shield,f.x,f.hits,f.seen.size,a.breeze]
+    const powers=()=>laneSpellContacts(g,u.team,36).get(m).map(h=>h.power)
+    assert.deepEqual(powers(),rates.map(r=>f.power*r))
+    const visible=g.concealed.bind(g)
+    g.concealed=(unit,t)=>unit===e||visible(unit,t)
+    assert.deepEqual(powers(),[f.power,f.power*.8])
+    g.concealed=visible
+    const hp=forecast(24).hp
+    assert.deepEqual([e.x,e.y,e.hp,e.shield,f.x,f.hits,f.seen.size,a.breeze],before)
+    step(25)
+    assert.ok(Math.abs(forecast(8).hp-hp)<1e-7)
+    step()
+    assert.ok(Math.abs(m.hp-hp)<1e-7)
+    assert.equal(e.hp===0,guard==='fallen')
+  }
+})
+
+test('Dark Curtain expiring on the fan return spends another pierce before the soldier',()=>{
+  for(const curtainAge of [100,105]){
+    const state=scene(106,169,6,2),{g,u,a,m,other,step,forecast}=state
+    m.hp=2050
+    other.hp=0
+    const e=Object.assign(g.makeHero(hero(193),1,1),{
+      x:a.x+4,y:a.y+3,hp:100,ranks:[1,1,1],revealed:10,nextShop:100,weapons:new Set([1127]),curtainAge
+    })
+    g.heroes.push(e)
+    g.units.push(e)
+    castLane(state)
+    step(5)
+    assert.ok(g.cast(e,1,{x:0,y:-1}))
+    step(3)
+    // Tempest crosses the fan on tick 4. The return comes 1.2s later,
+    // exactly at expiry or with 10 ms of protection still left.
+    const expires=curtainAge===100,f=a.fan
+    const before=[e.hp,e.curtainReady,e.curtainUntil,e.invulnerable,f.hits]
+    const hits=laneSpellContacts(g,u.team,45).get(m)
+    assert.deepEqual(hits.map(h=>[h.tick,h.power]),[[1,f.power],[41,f.power*(expires?.5:.6)]])
+    const hp=forecast(43).hp
+    assert.deepEqual([e.hp,e.curtainReady,e.curtainUntil,e.invulnerable,f.hits],before)
+    step(4)
+    assert.equal(e.hp,1)
+    assert.equal(e.curtainUntil,advanceTime(g.time,expires?1.2:1.21))
+    assert.ok(Math.abs(forecast(39).hp-hp)<1e-7)
+    step(36)
+    assert.equal(e.hp,expires?0:1)
+    step()
+    assert.equal(f.hits,expires?4:3)
+    assert.ok(Math.abs(m.hp-hp)<1e-7)
+  }
+})
+
+test('Shroud blocks both fan sweeps around the turn without spending a damage penalty',()=>{
+  const state=scene(106,169,6,8),{g,u,a,m,other,step,forecast}=state
+  m.hp=2050
+  other.hp=0
+  const e=Object.assign(g.makeHero(hero(167),1,1),{
+    x:a.x+10.75,y:a.y,ranks:[1,1,1],shroud:2,revealed:10,nextShop:100
+  })
+  g.heroes.push(e)
+  g.units.push(e)
+  castLane(state)
+  step(8)
+  const f=a.fan
+  const hp=forecast(24).hp
+  assert.deepEqual(laneSpellContacts(g,u.team,36).get(m).map(h=>h.power),[f.power,f.power*.8])
+  assert.equal(e.shroud,2)
+  assert.equal(f.hits,0)
+  step(26)
+  assert.equal(e.shroud,0)
+  assert.equal(f.hits,2)
+  assert.ok(Math.abs(m.hp-hp)<1e-7)
 })

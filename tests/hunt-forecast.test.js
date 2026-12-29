@@ -2783,8 +2783,8 @@ test('Sling sees Blade Tempest before its movement tick when estimating a Smite 
   }
 })
 
-test('a lethal Soul Impact, Sling or Oak Bolt opens Smite on a visible carrier’s burst unless a defense saves them',()=>{
-  for(const [id,draw,at,direct] of [[109,8,6,10],[153,0,7,0],[174,17,5,7]])for(const save of ['none','shield','curtain']){
+test('a lethal Soul Impact, Sling, Oak Bolt or Fan opens Smite on a visible carrier’s burst unless a defense saves them',()=>{
+  for(const [id,draw,at,direct] of [[109,8,6,10],[153,0,7,0],[174,17,5,7],[106,5,10,16]])for(const save of ['none','shield','curtain']){
     const {g,u,v,step,cue}=scene()
     v.hp=1650
     function caster(id,team,x,y){
@@ -2810,7 +2810,7 @@ test('a lethal Soul Impact, Sling or Oak Bolt opens Smite on a visible carrier�
     assert.ok(g.cast(e,1,{x:0,y:-1}))
     step(3)
     const dies=save==='none'
-    const opening=id===174?'Oak Bolt → Smite':id===109?'Soul Impact → Smite':undefined
+    const opening=id===106?'Fan → Smite':id===174?'Oak Bolt → Smite':id===109?'Soul Impact → Smite':undefined
     const before=[e.x,e.y,e.hp,e.shield,e.curtainReady,bomb.until,v.hp]
     const hint=cue()
     assert.equal(hint.reason,dies?'Bomb burst → Smite':opening)
@@ -2866,5 +2866,33 @@ test('Oak Bolt forecasts Smite after a visible Tempest crossing in either hero o
     step(3)
     assert.equal(g.time,hint.at)
     assert.equal(v.hp,hint.remaining)
+  }
+})
+
+test('a visible Tempest crossing can shift Smite from the first fan pass to the return',()=>{
+  for(const enters of [false,true]){
+    const {g,a,v,step,cue}=qiaoCast(0,{distance:8,hp:2000})
+    const e=Object.assign(g.makeHero(heroes.find(h=>h.id===193),1,1),{
+      x:a.x+4,y:a.y+(enters?3:0),ranks:[1,1,1],revealed:300,nextShop:300
+    })
+    g.heroes.push(e)
+    g.units.push(e)
+    step(5)
+    assert.ok(g.cast(e,1,{x:0,y:enters?-1:1}))
+    step(3)
+    const f=a.fan,before=[e.x,e.y,e.hp,f.x,f.hits,f.seen.size,a.breeze,v.hp]
+    const hint=cue()
+    assert.equal(hint.reason,enters?'Fan return → Smite':'Fan → Smite')
+    const visible=g.concealed.bind(g)
+    g.concealed=(unit,t)=>unit===e||visible(unit,t)
+    assert.equal(cue().reason,'Fan → Smite')
+    g.concealed=visible
+    assert.deepEqual(cue(),hint)
+    assert.deepEqual([e.x,e.y,e.hp,f.x,f.hits,f.seen.size,a.breeze,v.hp],before)
+    step(Math.round((hint.at-g.time)*30)-1)
+    assert.ok(v.hp>1600)
+    step()
+    assert.equal(v.hp,hint.remaining)
+    assert.equal(g.time,hint.at)
   }
 })

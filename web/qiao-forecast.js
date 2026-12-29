@@ -1,3 +1,4 @@
+import {heroSpellHit} from './lane-time.js'
 import {advanceFan,fanPower,sweepWind} from './xiao-qiao.js'
 import {fanFront,fanSpeed,windLaunch} from './qiao-timing.js'
 import {steering,steeringPath} from './ground-steering.js'
@@ -7,12 +8,16 @@ import {targetable} from './targeting.js'
 
 // The spent targets reset at the turn. The damage penalty survives it.
 // Only the local player supplies a direction for the return path.
-export function copyFan(g,frame,a,bodies,contact){
+export function copyFan(g,frame,a,bodies,contact,clock){
   const caster=Object.create(a)
   const walk=steering(g,a)&&steeringPath(g,caster)
   const seen=new Set(Array.from(a.fan.seen,m=>bodies.get(m)))
   caster.fan={...a.fan,seen,hit(m,mult,stun,slow,pure,power){
-    if(!contact(caster,m,power))return false
+    if(m.hero){
+      const hit={u:a,at:frame.time,power,magic:true,spell:true,attackPoint:{x:caster.x,y:caster.y}}
+      if(!heroSpellHit(g,m,hit))return false
+      if(!m.hp)clock?.explode(m,'fan')
+    }else if(!contact(caster,m,power))return false
     // A successful hit accelerates the catcher before the next sweep.
     caster.breeze=Math.max(caster.breeze||0,advanceTime(frame.time,2))
     return true
@@ -37,7 +42,7 @@ export function campQiao(g,pack,horizon,include){
   if(fans.length||jobs.length)return {fans,jobs}
 }
 
-export function qiaoFlight(g,plan,frame,bodies,target,hits,spellLands,damageOther){
+export function qiaoFlight(g,plan,frame,bodies,target,hits,spellLands,damageOther,clock){
   const fields=new Map(),throws=new Map()
   const guarded=g.practice&&new Set(Array.from(g.practice.guard,m=>bodies.get(m)))
   function hit(a,m,power,name,stun,order,fanReturn=false){
@@ -60,7 +65,7 @@ export function qiaoFlight(g,plan,frame,bodies,target,hits,spellLands,damageOthe
     throws.set(a,copyFan(g,frame,a,bodies,(caster,m,power)=>{
       const returning=caster.fan.left<=0
       return hit(a,m,power,returning?'Fan return':'Fan',0,undefined,returning)
-    }))
+    },clock))
   }
   const flying=[...throws.values()]
   const last=Math.max(...plan.jobs.map(j=>j.at))

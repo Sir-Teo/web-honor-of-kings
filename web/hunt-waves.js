@@ -100,7 +100,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   // Preserve spawn order across relays and interceptors. Fireballs
   // stop at a hero, Cinders on the first body. A soldier can reduce
   // fan damage on both passes.
-  const motionNeeded=notes.length||timePlan||blades.length||bolts.length
+  const motionNeeded=notes.length||timePlan||blades.length||bolts.length||qiaoPlan?.fans.length
   const includeMinions=bolts.length||blades.length||arrows.length||orbs.length||notes.length||timePlan?.shots.length||timePlan?.carriers.length||qiaoPlan?.fans.length||
     flames.some(p=>p.slot)||plan&&(plan.arcs.length||plan.bolts.some(({s})=>s.legacy))
   if(flames.length||includeMinions){
@@ -113,7 +113,9 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
     // can safely receive a projected stun, slow or Burning stack.
     bodies=new Map(visible.map(e=>{
       const soldier=e.kind==='minion'?march?.copies.get(e):null
-      return [e,bodies.get(e)??soldier??Object.create(e)]
+      const body=bodies.get(e)??soldier??Object.create(e)
+      body.original=e
+      return [e,body]
     }))
   }
   // Only released, visible shots can remove a soldier before interception
@@ -176,7 +178,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
       const hit={u:a,at,power,magic:true,order,name:timeNames[phase],timeSpell:true,
         conditional:!queued||center!==target}
       if(kind==='oak')hit.phase=3
-      if(kind==='fuse'||kind==='wave'||kind==='sling')waves.push(hit)
+      if(kind==='fuse'||kind==='wave'||kind==='sling'||kind==='fan')waves.push(hit)
       else hits.push(hit)
     }else if(landed)damageOther(a,m,power,kind)
     return landed
@@ -192,7 +194,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
     return landed
   }
   const clock=timePlan&&timeFlight(g,timePlan,sim,bodies,timeHit,schedule)
-  const motion=clock||(bolts.length?projectileMotion(g,sim,bodies):null)
+  const motion=clock||(bolts.length||qiaoPlan?.fans.length?projectileMotion(g,sim,bodies):null)
   sim.oakBolts=copyOakBolts(bolts,bodies,(p,m,power)=>{
     const at=sim.time,a=p.u
     if(m.invulnerable>at||!m.hp||m.returning)return
@@ -226,7 +228,6 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   // A soldier or a cub can intercept the first leg and carry a
   // reduced repeat back to the chosen monster. Use the same visit
   // history, lock and leftover travel time as a live Earworm.
-  if(notes.length||arrows.length)for(const [e,b] of bodies)b.original=e
   const chain=notes.length?noteFlight(g,notes,bodies,sim,(a,m,power,kind,{stun,repeat,bounce}={})=>{
     const at=sim.time
     if(m.invulnerable>at||!m.hp)return false
@@ -239,7 +240,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
     }else if(landed)damageOther(a,m,power,kind)
     return landed
   },members):null
-  const qiao=qiaoPlan&&qiaoFlight(g,qiaoPlan,sim,bodies,target,waves,spellLands,damageOther)
+  const qiao=qiaoPlan&&qiaoFlight(g,qiaoPlan,sim,bodies,target,waves,spellLands,damageOther,clock)
   function beamHit(a,m,power,kind,{burn,order}){
     const at=sim.time
     if(m.invulnerable>at||!m.hp)return

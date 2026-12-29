@@ -106,7 +106,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   const orbs=judgmentZones(g,team,include)
   const notes=noteZones(g,team,seconds,include)
   const plan=timeZones(g,team,seconds,travel,include)
-  const motionNeeded=notes.length||plan||daggers.length||bolts.length
+  const motionNeeded=notes.length||plan||daggers.length||bolts.length||fans.length
   const visible=g.units.filter(e=>{
     if(!e.hp||e.team===team||e.retired||e.returning||e.kind==='base'||e.kind==='tower')return false
     const reach=travel(e)
@@ -203,12 +203,12 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   const clock=plan&&timeFlight(g,plan,frame,bodies,hit,schedule)
   // Sling scans before all Tempest steps. Keep the previous pose until
   // this frame's dagger has crossed, then advance for fuses, Soul Impact and Oak Bolt.
-  const motion=clock||(daggers.length||bolts.length?projectileMotion(g,frame,bodies):null)
+  const motion=clock||(daggers.length||bolts.length||fans.length?projectileMotion(g,frame,bodies):null)
   const chain=notes.length?noteFlight(g,notes,bodies,frame,hit):null
   const fields=winds.map(w=>({w,seen:visits(w.struck),last:impactTime(g.time,w.lastScan-g.time)}))
   const lastField=Math.max(gao?.last??0,splashes.at(-1)?.at??0,blessing?.at??0,...marked.map(b=>b.dagger.until),pulses?.last??0,blasts?.last??0,...fields.map(f=>f.last))
   const throws=fans.map(a=>copyFan(g,frame,a,bodies,(caster,b,power)=>
-    hit(a,b,power,'fan',{point:{x:caster.x,y:caster.y}})))
+    hit(a,b,power,'fan',{point:{x:caster.x,y:caster.y}}),clock))
   const fireHit=p=>(b,m,stun,slow,pure,power)=>hit(p.u,b,power,'fire',{stun,burn:p.burn})
   copyFlames(frame,flames,vortices,bodies,fireHit)
   // In a bot or player decision the current walk is still outstanding.

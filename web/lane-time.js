@@ -1,7 +1,8 @@
 import {advanceTimeFlight,bombHit,bombPayload,fieldDamage,fieldBlast,lapseDelay,timeSlow,timeTargets} from './sun-bin.js'
 import {timeBomb,timeLapse} from './projectiles.js'
-import {projectSequence} from './team-aid.js'
-import {curtainReady,darkCurtain} from './weapons.js'
+import {shroudGuardEnd} from './wukong.js'
+import {projectSpellSequence} from './team-aid.js'
+import {darkCurtain} from './weapons.js'
 import {projectHalberd} from './lu-bu.js'
 import {projectilePoint} from './kaizer.js'
 import {dist} from './kits.js'
@@ -58,6 +59,27 @@ export function projectileMotion(g,frame,bodies){
   return {lift,move}
 }
 
+// A hero hit on the outward fan can lose a shield or die before
+// the return. Keep that history with other hits on a bomb carrier.
+export function heroSpellHit(g,b,hit){
+  const e=b.original,at=hit.at
+  if(!b.hp||b.invulnerable>at)return false
+  if(e.teleportGuards||g.practice?.guard.has(e))hit.power=0
+  b.spellHits??=[]
+  b.spellHits.push(hit)
+  const {events,curtainUntil}=projectSpellSequence(g,e,b.spellHits,hit.u.team)
+  const event=events.at(-1)
+  if(event?.hit!==hit)return false
+  if(event.blocked==='Shroud'){
+    b.shroud=0
+    b.invulnerable=shroudGuardEnd(at)
+  }
+  if(event.blocked)return false
+  b.hp=event.hp
+  if(curtainUntil>at)darkCurtain(b,at)
+  return true
+}
+
 export function timeFlight(g,plan,frame,bodies,hit,schedule){
   const {shots,fields,carriers,end}=plan
   const {lift,move}=projectileMotion(g,frame,bodies)
@@ -79,20 +101,11 @@ export function timeFlight(g,plan,frame,bodies,hit,schedule){
   }
   // A lethal hit bursts a carried bomb where the hero stood on that
   // phase of the tick. Spend shields and saves only on the private copy.
-  const heroes=new Map()
-  for(const [e,b] of bodies)if(e.hero&&e!==b)heroes.set(b,e)
   function carrierHit(a,b,power,kind,spell){
-    const e=heroes.get(b),at=frame.time
-    if(!e||!bombs.has(b)||!b.hp||e.teleportGuards||g.practice?.guard.has(e))return
-    const hit={u:a,at,power,magic:!!spell,spell:true}
+    if(!bombs.has(b))return
+    const hit={u:a,at:frame.time,power,magic:!!spell,spell:true}
     if(spell)hit.shot={reduction:spell.reduction}
-    b.carrierHits??=[]
-    b.carrierHits.push(hit)
-    const event=projectSequence(g,e,b.carrierHits,e,a.team).at(-1)
-    if(event?.hit!==hit||event.blocked)return
-    b.hp=event.hp
-    if(!b.hp&&curtainReady(b,at))darkCurtain(b,at)
-    if(!b.hp)explode(b,kind)
+    if(heroSpellHit(g,b,hit)&&!b.hp)explode(b,kind)
   }
   function fuses(){
     for(const [b,bomb] of bombs)if(frame.time+1e-8>=bomb.until)explode(b,'fuse')
