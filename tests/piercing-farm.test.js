@@ -2754,3 +2754,83 @@ test('a bomb carrier can bring its fuse into the wave on Blade Tempest’s secon
     assert.equal(m.hp<3000,toward)
   }
 })
+
+test('Sling checks the last Tempest pose before the next step and ignores hidden crossers',()=>{
+  for(const [x,offset,lands] of [[3,0,false],[4,0,true],[4,3,false]]){
+    const {g,u,a,m,other,step,launch,forecast}=scene(153,169,6,8)
+    other.hp=0
+    const e=Object.assign(g.makeHero(hero(193),1,1),{x:a.x+x,y:m.y+offset,ranks:[1,1,1],revealed:10,nextShop:100})
+    g.units.push(e)
+    g.heroes.push(e)
+    assert.ok(g.cast(e,1,{x:0,y:offset?-1:1}))
+    const shot=launch()
+    const before=[e.x,e.y,e.hp,e.dagger,shot.left,shot.seen.size]
+    assert.equal(forecast(8).hp<=0,lands)
+    const visible=g.concealed.bind(g)
+    g.concealed=(v,t)=>v===e||visible(v,t)
+    assert.ok(forecast(8).hp<=0)
+    g.concealed=visible
+    assert.deepEqual([e.x,e.y,e.hp,e.dagger,shot.left,shot.seen.size],before)
+    assert.deepEqual(laneSpellContacts(g,u.team,16).get(m)?.map(h=>h.tick)??[],lands?[11]:[])
+    step(10)
+    assert.equal(m.hp,36)
+    step()
+    assert.equal(m.hp===0,lands)
+    assert.equal(shot.seen.has(e),!lands)
+  }
+})
+
+test('Soul Impact and Sling can burst a bomb on a crossing hero before reaching a soldier',()=>{
+  for(const id of [109,153])for(const shield of [0,1000]){
+    const {g,u,a,m,other,step,forecast}=scene(id,169,6,8)
+    other.hp=0
+    m.hp=1650
+    a.ranks=[1,1,1]
+    const e=Object.assign(g.makeHero(hero(193),1,1),{x:m.x-2.5,y:m.y+3,ranks:[1,1,1],revealed:10,nextShop:100})
+    const sun=Object.assign(g.makeHero(hero(118),u.team,2),{x:e.x-3,y:e.y,ranks:[1,1,1]})
+    g.units.push(e,sun)
+    g.heroes.push(e,sun)
+    assert.ok(g.cast(sun,0,{x:1,y:0}))
+    step(16)
+    const bomb=e.bomb
+    assert.ok(bomb)
+    Object.assign(e,{hp:100,shield,shieldUntil:10})
+    assert.ok(g.cast(a,id===109?0:1,{x:1,y:0}))
+    if(id===109)step(8)
+    assert.ok(g.cast(e,1,{x:0,y:-1}))
+    step(3)
+    const at=id===109?6:7
+    const expected=shield?[]:[at]
+    if(id===109)expected.push(10)
+    assert.deepEqual(laneSpellContacts(g,u.team,18).get(m)?.map(h=>h.tick)??[],expected)
+    const hp=forecast(8).hp
+    assert.equal(e.bomb,bomb)
+    assert.equal(e.shield,shield)
+    assert.ok(e.hp>0)
+    step(at-1)
+    assert.equal(m.hp,1650)
+    step()
+    assert.equal(m.hp<1650,!shield)
+    assert.equal(!!e.bomb,!!shield)
+    step(10-at)
+    assert.ok(Math.abs(hp-m.hp)<1e-7)
+  }
+})
+
+test('Lu Bu leaves Sling’s path on takeoff and can stop it again on landing',()=>{
+  for(const [wait,lands] of [[9,false],[10,true],[27,true],[37,false]]){
+    const {g,a,m,other,step,launch,forecast}=scene(153,169,6,8)
+    other.hp=0
+    const e=Object.assign(g.makeHero(hero(123),1,1),{x:a.x+4,y:m.y,ranks:[1,1,1],revealed:10,nextShop:100})
+    g.units.push(e)
+    g.heroes.push(e)
+    assert.ok(g.cast(e,2,{x:1,y:0,distance:1}))
+    step(wait)
+    const shot=launch()
+    const predicted=forecast(8).hp
+    assert.equal(predicted<=0,lands)
+    assert.equal(shot.seen.size,0)
+    step(11)
+    assert.equal(m.hp===0,lands)
+  }
+})

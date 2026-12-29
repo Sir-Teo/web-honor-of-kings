@@ -20,7 +20,7 @@ import {frozenBonus} from './common.js'
 import {pendingBlasts,laneBlasts} from './lane-blasts.js'
 import {releasedNote,noteZones,noteFlight} from './lane-notes.js'
 import {shotSchedule,advanceLaneItems,advanceLaneShots} from './lane-projectiles.js'
-import {pendingTime,timeZones,timeFlight} from './lane-time.js'
+import {pendingTime,timeZones,timeFlight,projectileMotion} from './lane-time.js'
 import {advanceFire,copyFlames,addBurning,cinderPulses} from './angela.js'
 import {cinderPath} from './angela-path.js'
 import {controlDuration} from './boots.js'
@@ -109,7 +109,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   const visible=g.units.filter(e=>{
     if(!e.hp||e.team===team||e.retired||e.returning||e.kind==='base'||e.kind==='tower')return false
     const reach=travel(e)
-    return (due(e)||(lightning||notes.length)&&e.halberd||(notes.length||plan)&&e.tempestDash||
+    return (due(e)||(lightning||notes.length||plan||daggers.length)&&e.halberd||(notes.length||plan||daggers.length)&&e.tempestDash||
       zones.some(z=>dist(e,z.center)<=z.radius+reach+1e-8)||
       winds.some(w=>dist(e,w)<=w.radius+reach+1e-8)||
       fans.some(a=>dist(e,a.fan)<=reach+fanSpeed*seconds+Math.hypot(fanFront,a.fan.width)+1e-8))&&
@@ -142,6 +142,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     // Physical immunity prevents grenade damage but leaves the slow.
     const immune=!magic&&b.immune>at
     if(immune&&rocketRank==null)return true
+    if(m.hero&&(spell||kind==='sling'&&!burst&&!magic))clock?.carrierHit(a,b,power,kind,spell)
     if(m.kind==='minion'&&!m.teleportGuards&&!g.practice?.guard.has(m)){
       if(stun&&!(b.indomitable>at))b.stun=Math.max(b.stun,advanceTime(at,stun*controlDuration(b,at)))
       if(burn)power+=addBurning(b,at,burn)
@@ -202,6 +203,9 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     marked.length||daggers.length||gao||pulses||blasts||notes.length||orbs.length||plan?.shots.length||plan?.carriers.length
   const schedule=trackShots&&(g.shots.length||g.queue.length)?shotSchedule(g,team,bodies):null
   const clock=plan&&timeFlight(g,plan,frame,bodies,hit,schedule)
+  // Sling scans before all Tempest steps. Keep the previous pose until
+  // this frame's dagger has crossed, then advance for fuses and Soul Impact.
+  const motion=clock||(daggers.length?projectileMotion(g,frame,bodies):null)
   const chain=notes.length?noteFlight(g,notes,bodies,frame,hit):null
   const fields=winds.map(w=>({w,seen:visits(w.struck),last:impactTime(g.time,w.lastScan-g.time)}))
   const lastField=Math.max(gao?.last??0,splashes.at(-1)?.at??0,blessing?.at??0,...marked.map(b=>b.dagger.until),pulses?.last??0,blasts?.last??0,...fields.map(f=>f.last))
@@ -217,6 +221,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
       !orbs.length&&!chain?.flights.length&&!clock?.pending()&&frame.time>lastField&&
       !frame.fireballs.length&&!frame.cinders.length&&!throws.some(t=>t.caster.fan))break
     if(march&&tick>lead)march.step(tick-1)
+    motion?.lift()
     // Detonations run before new throws and before queued spells. An
     // intervening throw can replace the mark on the private body.
     for(const b of marked){
@@ -227,7 +232,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     }
     if(frame.daggers.length)advanceDaggers(frame,1/tickRate)
     gao?.advance(frame,hit,bodies,tick)
-    clock?.move()
+    motion?.move()
     if(schedule)advanceLaneItems(g,schedule,frame.time,clock)
     thunder?.queued()
     clock?.fuses()

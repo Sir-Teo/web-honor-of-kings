@@ -17,6 +17,7 @@ import {vanguardSpeed} from './waves.js'
 import {flightSpeed} from './shadow.js'
 import {advanceFire,copyFlames,addBurning,cinderPulses} from './angela.js'
 import {cinderPath} from './angela-path.js'
+import {advanceDaggers} from './gao.js'
 import {advanceDaji,captivate,charmDuration,repeatHeart} from './daji.js'
 import {controlDuration} from './boots.js'
 import {advanceTime,tickRate} from './match-clock.js'
@@ -61,6 +62,8 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
   const vortices=g.cinders.filter(c=>c.ticks<cinderPulses&&include(c,c.radius+drift))
   const qiaoPlan=hasQiao?campQiao(g,pack,horizon,include):null
   const timePlan=hasTime?timeZones(g,u.team,seconds,travel,include):null
+  const daggers=timePlan?.carriers.some(e=>e.hero)?g.daggers.filter(p=>!p.drawing&&
+    p.u.team===u.team&&!p.u.retired&&inSight(g,p,u.team,u)):[]
   const beam=hasBeam?beamForecast(g,u.team,seconds,include):null
   const orbs=judgmentZones(g,u.team,include)
   const blades=hasBlade?campBlades(g,u.team,seconds,include):[]
@@ -99,7 +102,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
   if(flames.length||includeMinions){
     const visible=g.units.filter(e=>bodies.has(e)||(includeMinions||e.hero)&&!pack.includes(e)&&e.team!==u.team&&e.hp&&
       !e.retired&&!e.returning&&e.kind!=='base'&&e.kind!=='tower'&&
-      (near(e)||(plan||notes.length||blades.length)&&e.halberd||(notes.length||timePlan||blades.length)&&e.tempestDash)&&!g.concealed(e,u.team))
+      (near(e)||daggers.length&&e.hero||(plan||notes.length||blades.length||timePlan)&&e.halberd||(notes.length||timePlan||blades.length)&&e.tempestDash)&&!g.concealed(e,u.team))
     const moving=visible.filter(e=>e.kind==='minion'&&e.lane!=null&&(e.speed||e.flight||e.squad))
     if(moving.length)march=marchPreview(g,moving,u.team,Math.ceil(seconds*tickRate))
     // March keeps heroes as live, read-only targets. Only its soldiers
@@ -163,12 +166,12 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
     if(m.teleportGuards||guarded?.has(m))return landed
     if(m===target&&!(a.fury>at)){
       const queued=kind==='fuse'&&bomb.until<=at+1e-8
-      const order=queued?g.queue.findIndex(job=>job.fn===bomb.explode):undefined
+      const order=queued?g.queue.findIndex(job=>job.fn===bomb.explode):kind==='sling'?-1:undefined
       // Only a live fuse attached to the selected monster can justify
       // saving Smite. New shots and a nearby carrier can change course.
       const hit={u:a,at,power,magic:true,order,name:timeNames[phase],timeSpell:true,
         conditional:!queued||center!==target}
-      if(kind==='fuse'||kind==='wave')waves.push(hit)
+      if(kind==='fuse'||kind==='wave'||kind==='sling')waves.push(hit)
       else hits.push(hit)
     }else if(landed)damageOther(a,m,power,kind)
     return landed
@@ -184,6 +187,13 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
     return landed
   }
   const clock=timePlan&&timeFlight(g,timePlan,sim,bodies,timeHit,schedule)
+  // Direct camp hits are traced separately. Only the first visible
+  // hero can stop a dagger and detonate a carried bomb on this sweep.
+  const sling=daggers.length?{enemies:(...args)=>sim.enemies(...args).filter(m=>m.hero),
+    daggers:daggers.map(p=>({...p,seen:new Set(Array.from(p.seen,e=>bodies.get(e))),strike(m){
+      if(!(m.invulnerable>sim.time||m.immune>sim.time)&&spellLands(m,p.u,0,sim.time))
+        clock.carrierHit(p.u,m,p.damage,'sling')
+    }}))}:null
   const blade=blades.length?campBladeFlight(g,blades,sim,bodies,(a,m,power,point)=>{
     const at=sim.time
     if(m.invulnerable>at||m.immune>at||!m.hp)return false
@@ -253,7 +263,8 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
       if(!spellLands(m,p.u,p.i===1?charmDuration:0,at))return
       if(p.i)struck.add(m)
       if(relays&&m!==target){
-        damageOther(p.u,m,power,'daji')
+        if(m.hero)clock?.carrierHit(p.u,m,power,'daji',p)
+        else damageOther(p.u,m,power,'daji')
         if(m.hp)captivate(m,at,p.reduction)
       }
     }})
@@ -293,12 +304,14 @@ export function campWaves(g,u,v,horizon,waves,hits,homing){
       if(landed&&!z.rocket)sunSlow(sim,m,.3+.15*z.rank,1)
     }
   }
-  const pending=()=>blade?.shots.length||splashes.length||arrows.length||sim.dajiShots.length||sim.fireballs.length||sim.cinders.length||
+  const pending=()=>sling?.daggers.length||blade?.shots.length||splashes.length||arrows.length||sim.dajiShots.length||sim.fireballs.length||sim.cinders.length||
     beam?.pending()||qiao?.pending()||orbs.length||chain?.flights.length||clock?.pending()||thunder?.pending()
   for(let n=1;pending();n++){
     sim.time=advanceTime(g.time,n*dt)
     if(sim.time>horizon+1e-8)break
     if(march&&n>1)march.step(n-1)
+    clock?.lift()
+    if(sling?.daggers.length)advanceDaggers(sling,dt)
     if(blade?.shots.length)blade.advance()
     clock?.move()
     if(schedule.size)advanceLaneItems(sim,schedule,sim.time,clock)

@@ -1,5 +1,8 @@
 import {advanceTimeFlight,bombHit,bombPayload,fieldDamage,fieldBlast,lapseDelay,timeSlow,timeTargets} from './sun-bin.js'
 import {timeBomb,timeLapse} from './projectiles.js'
+import {projectSequence} from './team-aid.js'
+import {curtainReady,darkCurtain} from './weapons.js'
+import {projectHalberd} from './lu-bu.js'
 import {projectilePoint} from './kaizer.js'
 import {dist} from './kits.js'
 import {tickRate} from './match-clock.js'
@@ -35,17 +38,29 @@ export function timeZones(g,team,seconds,travel,include){
   if(shots.length||fields.length||carriers.length)return {shots,fields,carriers,end}
 }
 
-export function timeFlight(g,plan,frame,bodies,hit,schedule){
-  const {shots,fields,carriers,end}=plan
-  // Tempest moves before both queued fuses and projectile contacts.
+export function projectileMotion(g,frame,bodies){
+  // Tempest moves after Sling, before queued fuses and Soul Impact.
   // A prior Earworm stun on the same private body stops the next step.
-  const dashes=[...bodies].filter(([e,b])=>e.tempestDash&&e!==b)
+  const jumps=[],dashes=[]
+  for(const [e,b] of bodies)if(e!==b){
+    if(e.halberd)jumps.push([e,b])
+    if(e.tempestDash)dashes.push([e,b])
+  }
+  function lift(){
+    for(const [e,b] of jumps)projectHalberd(b,e,frame.time)
+  }
   function move(){
     for(const [e,b] of dashes)if(!b.noteStopped){
       const p=projectilePoint(g,e,frame.time)
       b.x=p.x;b.y=p.y
     }
   }
+  return {lift,move}
+}
+
+export function timeFlight(g,plan,frame,bodies,hit,schedule){
+  const {shots,fields,carriers,end}=plan
+  const {lift,move}=projectileMotion(g,frame,bodies)
   // Keep bomb ownership separate from the copied bodies. The live
   // explode callback closes over the real match and must never run here.
   const bombs=new Map()
@@ -61,6 +76,23 @@ export function timeFlight(g,plan,frame,bodies,hit,schedule){
     if(!bomb)return
     bombs.delete(b)
     pulse(bomb.owner,b,bomb.radius,bomb.damage,kind,false,bomb.slow,bomb)
+  }
+  // A lethal hit bursts a carried bomb where the hero stood on that
+  // phase of the tick. Spend shields and saves only on the private copy.
+  const heroes=new Map()
+  for(const [e,b] of bodies)if(e.hero&&e!==b)heroes.set(b,e)
+  function carrierHit(a,b,power,kind,spell){
+    const e=heroes.get(b),at=frame.time
+    if(!e||!bombs.has(b)||!b.hp||e.teleportGuards||g.practice?.guard.has(e))return
+    const hit={u:a,at,power,magic:!!spell,spell:true}
+    if(spell)hit.shot={reduction:spell.reduction}
+    b.carrierHits??=[]
+    b.carrierHits.push(hit)
+    const event=projectSequence(g,e,b.carrierHits,e,a.team).at(-1)
+    if(event?.hit!==hit||event.blocked)return
+    b.hp=event.hp
+    if(!b.hp&&curtainReady(b,at))darkCurtain(b,at)
+    if(!b.hp)explode(b,kind)
   }
   function fuses(){
     for(const [b,bomb] of bombs)if(frame.time+1e-8>=bomb.until)explode(b,'fuse')
@@ -97,5 +129,5 @@ export function timeFlight(g,plan,frame,bodies,hit,schedule){
     for(const bomb of bombs.values())if(bomb.until<=end)return true
     return false
   }
-  return {move,explode,fuses,advance,pending}
+  return {lift,move,explode,fuses,advance,pending,carrierHit}
 }

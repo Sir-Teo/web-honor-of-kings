@@ -2754,3 +2754,81 @@ test('Smite ignores retired or opposing throws and physical protection can end t
   assert.equal(v.hp,1700)
   assert.equal(relay.shroud,0)
 })
+
+test('Sling sees Blade Tempest before its movement tick when estimating a Smite opening',()=>{
+  for(const [x,offset,lands] of [[3,0,false],[4,0,true],[4,3,false]]){
+    const state=scene(),{g,v,cue,step}=state
+    v.hp=1650
+    const {a,flying}=pierce(state,153,8)
+    const e=Object.assign(g.makeHero(heroes.find(h=>h.id===193),1,1),{
+      x:a.x+x,y:v.y+offset,ranks:[1,1,1],revealed:300,nextShop:300
+    })
+    g.heroes.push(e)
+    g.units.push(e)
+    assert.ok(g.cast(e,1,{x:0,y:offset?-1:1}))
+    step(3)
+    const shot=flying(),before=[e.x,e.y,e.hp,e.dagger,shot.left,shot.seen.size]
+    const hint=cue()
+    assert.equal(hint.reason,lands?'Sling → Smite':undefined)
+    const visible=g.concealed.bind(g)
+    g.concealed=(unit,t)=>unit===e||visible(unit,t)
+    assert.equal(cue().reason,'Sling → Smite')
+    g.concealed=visible
+    assert.deepEqual([e.x,e.y,e.hp,e.dagger,shot.left,shot.seen.size],before)
+    step(10)
+    assert.equal(v.hp,1650)
+    step()
+    assert.equal(v.hp,lands?hint.remaining:1650)
+    assert.equal(!!v.dagger,lands)
+  }
+})
+
+test('a lethal Soul Impact or Sling opens Smite on a visible carrier’s burst unless a defense saves them',()=>{
+  for(const id of [109,153])for(const save of ['none','shield','curtain']){
+    const {g,u,v,step,cue}=scene()
+    v.hp=1650
+    function caster(id,team,x,y){
+      const a=Object.assign(g.makeHero(heroes.find(h=>h.id===id),team,1),{
+        x,y,ranks:[1,1,1],revealed:300,nextShop:300
+      })
+      g.heroes.push(a)
+      g.units.push(a)
+      return a
+    }
+    const a=caster(id,u.team,v.x-8,v.y)
+    const e=caster(193,1,v.x-2.5,v.y+3)
+    const sun=caster(118,u.team,e.x-3,e.y)
+    assert.ok(g.cast(sun,0,{x:1,y:0}))
+    step(16)
+    const bomb=e.bomb
+    assert.ok(bomb)
+    e.hp=100
+    if(save==='shield')Object.assign(e,{shield:1000,shieldUntil:300})
+    if(save==='curtain')e.weapons=new Set([1127])
+    assert.ok(g.cast(a,id===109?0:1,{x:1,y:0}))
+    if(id===109)step(8)
+    assert.ok(g.cast(e,1,{x:0,y:-1}))
+    step(3)
+    const dies=save==='none',at=id===109?6:7
+    const before=[e.x,e.y,e.hp,e.shield,e.curtainReady,bomb.until,v.hp]
+    const hint=cue()
+    assert.equal(hint.reason,dies?'Bomb burst → Smite':id===109?'Soul Impact → Smite':undefined)
+    if(dies)assert.equal(hint.at,advanceTime(g.time,at/30))
+    const visible=g.concealed.bind(g)
+    g.concealed=(unit,t)=>unit===e||visible(unit,t)
+    assert.equal(cue().reason,id===109?'Soul Impact → Smite':'Sling → Smite')
+    g.concealed=visible
+    assert.deepEqual(cue(),hint)
+    assert.equal(e.bomb,bomb)
+    assert.deepEqual([e.x,e.y,e.hp,e.shield,e.curtainReady,bomb.until,v.hp],before)
+    step(at-1)
+    assert.equal(v.hp,1650)
+    step()
+    assert.equal(v.hp,dies?hint.remaining:1650)
+    assert.equal(e.hp===0,dies)
+    if(id===109&&!dies){
+      step(10-at)
+      assert.equal(v.hp,hint.remaining)
+    }
+  }
+})
