@@ -1,6 +1,7 @@
 import {activeStorm,stormPool,stormEligible} from './xiao-qiao.js'
-import {stormLimit,stormRadius,stormRelease,stormSearches} from './qiao-timing.js'
-import {fallingMeteor} from './meteor-contacts.js'
+import {meteorHit,stormLimit,stormRadius,stormRelease,stormSearches} from './qiao-timing.js'
+import {halberdLandingPoint} from './lu-bu.js'
+import {fallingMeteor,dodgesMeteor} from './meteor-contacts.js'
 import {impactTime} from './match-clock.js'
 import {enemyDistance} from './targeting.js'
 import {previewWait} from './skill-buffer.js'
@@ -20,7 +21,7 @@ function unavailable(g,u,e,storm,at){
   for(const f of g.fx){
     if(f.owner!==u||f.target!==e||!fallingMeteor(f,g.time))continue
     const land=impactTime(g.time,f.start+f.duration-g.time)
-    if(land>=at||e.invulnerable>land||e.untargetableUntil>land)continue
+    if(land>=at||e.invulnerable>land||e.untargetableUntil>land||dodgesMeteor(e,g.time,land))continue
     hits.push({at:land,u,power:f.power,source:f,magic:true,spell:true})
   }
   if(!hits.length)return e.recall>g.time&&e.recall<at-1e-8
@@ -54,9 +55,10 @@ export function meteorAim(g,u,opening=false){
   const reach=stormRadius+(lead?maxStrideSpeed*(at-t):0)+Math.hypot(origin.x-u.x,origin.y-u.y)
   const candidates=[],trails=[]
   for(const e of g.units){
-    if(!stormEligible(e,at,storm?.hits)||
-      enemyDistance(u,e,origin,reach,at)<0||g.concealed(e,u.team))continue
-    const p=position?position(e,at):e
+    const landing=halberdLandingPoint(e,at)
+    if(!stormEligible(e,at,storm?.hits)||dodgesMeteor(e,t,at)||
+      enemyDistance(u,e,origin,reach,at,landing)<0||g.concealed(e,u.team))continue
+    const p=e.halberd?landing??e:position?position(e,at):e
     const inside=enemyDistance(u,e,origin,stormRadius,at,p)>=0
     const here=enemyDistance(u,e,u,stormRadius,t)>=0
     if(!inside&&!here||unavailable(g,u,e,storm,at))continue
@@ -66,6 +68,7 @@ export function meteorAim(g,u,opening=false){
   const pool=stormPool(candidates)
   const n=pool.length,hero=pool[0]?.hero
   const odds=!n?'No target':n>1?'1 in '+n+(hero?' heroes':' units'):hero?.name||'1 unit'
+  const dodge=n===1&&hero&&dodgesMeteor(pool[0],t,impactTime(at,meteorHit))
   const index=(storm?.index??0)+1
-  return {at,origin,pool,trails,index,hint:'Search '+index+'/'+stormSearches+' · '+odds}
+  return {at,origin,pool,trails,index,hint:'Search '+index+'/'+stormSearches+' · '+odds+(dodge?' dodges':'')}
 }

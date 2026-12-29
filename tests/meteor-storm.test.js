@@ -74,8 +74,8 @@ test('a concealed target takes the queued meteor without leaving a visible flowe
 })
 
 const hero=id=>heroes.find(h=>h.id===id)
-function scene(){
-  const g=new Match(hero(106),{auto:false},null,heroes,null,'Standard',null,hero(167))
+function scene(id=167){
+  const g=new Match(hero(106),{auto:false},null,heroes,null,'Standard',null,hero(id))
   const [u,e]=g.heroes
   g.bot=g.defend=()=>{}
   const step=n=>{for(let i=0;i<n;i++)g.tick(1/30)}
@@ -383,4 +383,76 @@ test('overlap uses the latest storm’s next search and discards it when the cas
   assert.equal(meteorAim(g,u).index,2)
   g.hurt(e,u,1e6,true,true)
   assert.ok(!meteorAim(g,u))
+})
+
+function leaping(ticks,distance=3){
+  const setup=scene(123),{g,u,e,step}=setup
+  Object.assign(u,{x:46,y:50})
+  Object.assign(e,{x:50,y:50,hp:10000,max:10000})
+  assert.ok(g.cast(e,2,{x:1,y:0,distance}))
+  step(ticks)
+  return setup
+}
+
+test('meteor selection and impact each respect the takeoff tick without consuming a roll',()=>{
+  for(const n of [3,4,15,16,17]){
+    const {g,u,e,step,cast}=leaping(n)
+    const seed=g.seed,rolls=[]
+    g.sample=list=>{rolls.push(list.slice());return list[0]}
+    const search=meteorAim(g,u,true)
+    const read=firstMeteor(g,u,e,search.at)
+    assert.equal(search.hint,'Search 1/12 · '+(n>=16?'No target':n>=4?'Lu Bu dodges':'Lu Bu'))
+    assert.equal(search.pool.includes(e),n<16)
+    if(n>=4)assert.equal(read.protection,'Takeoff dodge')
+    assert.equal(g.seed,seed)
+    assert.equal(rolls.length,0)
+    cast()
+    step(2)
+    assert.deepEqual(rolls,[search.pool])
+    assert.equal(!!meteorWarning(g,e),n<4)
+    assert.equal(!!incomingHits(g,e),n<4)
+    step(12)
+    assert.equal(e.max-e.hp,read.hpLoss??0)
+    assert.equal(e.meteorCount??0,n<4?1:0)
+  }
+})
+
+test('a dodge preserves the first full hit and all twelve pools match through landing and cap',()=>{
+  for(const lead of [false,true])for(const distance of [3,5]){
+    const {g,u,e,step,cast}=leaping(13,distance)
+    g.settings.leadAim=lead
+    const rolls=[]
+    g.sample=list=>{rolls.push([g.time,list.includes(e)]);return list[0]}
+    let search=meteorAim(g,u,true)
+    cast()
+    for(let i=0;i<stormSearches;i++){
+      const expected=i===0||distance===3&&i>=2&&i<6
+      assert.equal(search.pool.includes(e),expected,'search '+(i+1))
+      step(i===0?2:15)
+      assert.deepEqual(rolls[i],[search.at,expected])
+      if(i===0)assert.ok(!meteorWarning(g,e))
+      if(i===2&&distance===3){
+        assert.equal(g.time,1.5)
+        assert.equal(meteorWarning(g,e).source.ordinal,1)
+      }
+      search=meteorAim(g,u)
+    }
+    assert.equal(search,undefined)
+    assert.equal(e.meteorCount??0,distance===3?4:0)
+  }
+})
+
+test('a soldier replaces an airborne hero on the next search without disclosing a hidden rival',()=>{
+  const {g,u,e,step,cast}=leaping(16)
+  const m=g.add(1,'minion',{x:47,y:50},3000,1,1)
+  m.revealed=2
+  const read=()=>meteorAim(g,u,true)
+  assert.deepEqual(read().pool,[m])
+  e.hiddenUntil=3
+  assert.deepEqual(read().pool,[m])
+  assert.equal(read().trails.length,0)
+  e.hiddenUntil=0
+  cast()
+  step(2)
+  assert.equal(g.fx.find(f=>f.kind==='meteor').target,m)
 })

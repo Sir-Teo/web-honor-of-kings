@@ -9,6 +9,7 @@ import {controlDuration} from './boots.js'
 import {curtainReady} from './weapons.js'
 import {sanctuaryReady} from './sanctuary.js'
 import {impactTime} from './match-clock.js'
+import {dodgesMeteor} from './meteor-contacts.js'
 import {meteorHit,stormRelease} from './qiao-timing.js'
 import {dajiForecast} from './heart-forecast.js'
 import {qiaoDamage} from './xiao-qiao.js'
@@ -104,6 +105,7 @@ export function piercingForecast(g,u,contact){
 // chosen for each fall. Selection and impact are separate scheduled ticks.
 export function firstMeteor(g,u,target,search=impactTime(g.time,stormRelease)){
   const at=impactTime(search,meteorHit)
+  if(dodgesMeteor(target,g.time,at))return {protection:'Takeoff dodge'}
   return spellForecast(g,u,{target,at,power:qiaoDamage(u,2),magic:true,
     recalling:target.recall>g.time&&target.recall<at-1e-8})
 }

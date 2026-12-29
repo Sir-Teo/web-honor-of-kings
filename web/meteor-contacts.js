@@ -1,6 +1,11 @@
 import {impactTime} from './match-clock.js'
 import {stormRadius} from './qiao-timing.js'
+import {takeoffTick,halberdLandingPoint} from './lu-bu.js'
 import {dist} from './kits.js'
+
+// Falling meteors check the target's life on impact. A committed
+// leap can dodge a selected fall without spending a successful hit.
+export const dodgesMeteor=(e,t,at)=>at>=takeoffTick(e,t)&&!halberdLandingPoint(e,at)
 
 // A meteor follows its chosen target outside the aura. The queued hit
 // still belongs to the caster's life. Old recordings lack owner data.
@@ -18,7 +23,7 @@ export function meteorContact(g,h,f){
   if(f.kind!=='meteor'||f.target!==h||!u||u.team===h.team||!fallingMeteor(f,g.time)||
     h.teleportGuards||g.practice?.guard.has(h)||g.concealed(u,h.team))return
   const at=impactTime(g.time,f.start+f.duration-g.time)
-  if(h.invulnerable>at||h.untargetableUntil>at)return
+  if(h.invulnerable>at||h.untargetableUntil>at||dodgesMeteor(h,g.time,at))return
   return {u,at,power:f.power,magic:true,spell:true,slot:2,source:f}
 }
 

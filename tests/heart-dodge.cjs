@@ -6,7 +6,8 @@ async function run(){
   const webgl=process.env.WEBGL==='1'
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
-    for(const [width,height] of webgl?[[740,320]]:[[320,568],[740,320],[1280,720]]){
+    const sizes=webgl?[[740,320]]:[[320,568],[740,320],[1280,720]]
+    for(const [width,height,storm] of [[740,320,true],...sizes]){
       const touch=width<1000
       const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
       p.setDefaultTimeout(webgl?45000:15000)
@@ -16,7 +17,7 @@ async function run(){
       await p.addInitScript(()=>localStorage.setItem('hok.preferences',JSON.stringify({holdSkillInfo:false,autoAttack:false})))
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#solo')
-      await press('.roster button:has-text("Daji")')
+      await press('.roster button:has-text("'+(storm?'Xiao Qiao':'Daji')+'")')
       await press('#practice')
       await press('.opponents [value="123"]')
       await p.evaluate(async()=>{
@@ -42,6 +43,26 @@ async function run(){
       await press('.practicePicker .gold')
       await p.waitForFunction(()=>window.leap)
       assert.equal(await p.locator('canvas[data-layer="ground"]').count(),Number(webgl))
+      if(storm){
+        await p.evaluate(()=>step(4))
+        const button=p.locator('.spell.s2')
+        const gesture=await skillGesture(p,button,true)
+        await gesture.down()
+        await p.waitForFunction(()=>labels.has('First meteor · Takeoff dodge'))
+        const hint='Search 1/12 · Lu Bu dodges'
+        assert.ok((await button.getAttribute('aria-description'))?.includes(hint))
+        assert.ok((await p.innerText('#status span')).includes(hint))
+        if(process.env.CAPTURE)await p.screenshot({path:'.work/meteor-dodge-'+(webgl?'3d-':'')+width+'.png'})
+        await gesture.up()
+        await p.evaluate(()=>step(2))
+        await p.waitForFunction(()=>document.querySelector('.spell.s2').dataset.searchHint==='Search 2/12 · No target')
+        assert.ok(await p.evaluate(()=>g.fx.some(f=>f.kind==='meteor')))
+        assert.equal(await p.evaluate(()=>{step(12);return g.practice.recentHits.length}),0)
+        assert.deepEqual(errors,[])
+        console.log(width,height,webgl?'WebGL':'Canvas','meteor selection, dodge and next search')
+        await p.close()
+        continue
+      }
       // Keyboard aim follows the cursor left behind by the opponent picker.
       if(!touch)await p.mouse.move(width*.61,height/2)
       let loss

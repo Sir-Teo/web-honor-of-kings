@@ -4398,7 +4398,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           if(storm){
             const hit=firstMeteor(game,player,e,search.at)
             const result=hit.protection||(hit.lethal?'KO':'−'+Math.round(hit.hpLoss)+' HP')
-            labels.push({x,y,text:'First meteor · '+result,color:hit.lethal?'#ffab98':'#ffc1e5'})
+            labels.push({x,y,text:'First meteor · '+result,color:hit.lethal||hit.protection?'#ffab98':'#ffc1e5'})
           }else{
             if(hearts&&labels.length){
               if(e!==focus)continue
