@@ -4,6 +4,12 @@ import {dashDanger} from './dash-danger.js'
 import {dreadProtected} from './volley-danger.js'
 import {piercingDanger} from './piercing-danger.js'
 import {fanPath,fanAim,assistedFan} from './fan-contacts.js'
+import {botFan} from './fan-aim.js'
+import {homingArrival} from './homing-arrival.js'
+import {projectilePoint} from './kaizer.js'
+import {projectSequence} from './team-aid.js'
+import {curtainReady} from './weapons.js'
+import {sanctuaryReady} from './sanctuary.js'
 import {evadeBarrage} from './barrage-danger.js'
 import {assistedBarrage} from './barrage-contacts.js'
 import {assistedCinders} from './cinder-contacts.js'
@@ -525,10 +531,43 @@ const dashAssists={
   538:[null,assistCloud]
 }
 
+// Only trust Xiao Qiao's own released bolt. The fan sweeps before
+// basic attacks, so a bolt due on the release tick is too late.
+function finishesBeforeFan(g,u,v){
+  const t=g.time
+  if(!g.shots.length||v.teleportGuards||g.practice?.guard.has(v)||v.halberd||v.nimbus||
+     v.moving&&!v.tempestDash||g.concealed(v,u.team))return false
+  for(const s of g.shots){
+    if(s.u!==u||s.v!==v||s.life!==v.life||s.done||s.launch||s.handX==null||
+       !(s.speed>0)||!inSight(g,s,u.team,u))continue
+    const dash=v.tempestDash,route=dash?time=>projectilePoint(g,v,time):undefined
+    const at=homingArrival(s,t,v,s.flyAt,route)
+    if(at>=impactTime(t,fanRelease)||s.expires<at||dash&&at>dash.end||
+       curtainReady(v,at)||sanctuaryReady(v,at))continue
+    const hit={u,at,power:s.damage,source:s}
+    if(projectSequence(g,v,[hit],v,u.team)[0]?.hp===0)return true
+  }
+  return false
+}
+
 // Predict all visible heroes at the same impact time. Keep the original
 // aim when a second hit would cost the selected opponent or center damage.
 export function combatAim(g,u,v,i,d){
   const id=u.hero.id
+  if(id===106&&!i&&v.hero&&opponentLevel(g,u)!=='Easy'&&finishesBeforeFan(g,u,v)){
+    let other,nearest=Infinity
+    for(const e of g.heroes){
+      if(e===v||e.team===u.team||!targetable(e,g.time)||e.invulnerable>g.time||
+         e.teleportGuards||g.practice?.guard.has(e)||g.concealed(e,u.team))continue
+      const gap=dist(u,e)
+      if(gap>=nearest||gap>fanDistance+fanFront||finishesBeforeFan(g,u,e))continue
+      other=e
+      nearest=gap
+    }
+    if(!other)return null
+    v=other
+    d=nearest
+  }
   if(v.hero&&opponentLevel(g,u)!=='Easy'&&
      (i===0&&(id===538||id===123)||i===1&&id===114)){
     const direct=strikeFacing(u,{x:(v.x-u.x)/(d||1),y:(v.y-u.y)/(d||1)})
@@ -541,6 +580,7 @@ export function combatAim(g,u,v,i,d){
   if(v.tempestDash&&opponentLevel(g,u)!=='Easy'){
     // Use the committed steps instead of extending the previous walk.
     const facing=strikeFacing(u,direct)
+    if(id===106&&i===0)return botFan(g,u,v,facing)
     if(id===193&&i===0)return botBrand(g,u,v,facing)
     if(id===153&&i===1)return botSling(g,u,v,facing)
     if(piercingSkill(u,i))return botPiercing(g,u,v,facing)

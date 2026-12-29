@@ -3,6 +3,7 @@ import {steeringPath} from './ground-steering.js'
 import {advanceNimbus,copyNimbus,endRecall} from './wukong.js'
 import {windBonus} from './boots.js'
 import {advanceTime,tickRate} from './match-clock.js'
+import {projectilePoint} from './kaizer.js'
 import {halberdPoint} from './lu-bu.js'
 import {fanSpeed,fanFront} from './qiao-timing.js'
 import {stridePaths} from './stride.js'
@@ -10,24 +11,33 @@ import {dist} from './kits.js'
 
 // Keep both sweeps of the turn tick. The second starts at the exact tip,
 // using only the distance left over after the outward sweep.
-export function fanMotion(g,u,legs,hidden){
-  if(!g.settings.leadAim||!legs.length)return
+export function fanMotion(g,u,legs,hidden,bot=false){
+  const lead=bot||g.settings.leadAim
+  if(!legs.length||!lead&&!g.heroes.some(e=>e.team!==u.team&&e.tempestDash))return
   const {sweeps,steps}=fanFrames(g,legs)
   let range=0
   for(const leg of legs){
     const tip={x:leg.x+leg.length*leg.dx,y:leg.y+leg.length*leg.dy}
     range=Math.max(range,Math.max(dist(u,leg),dist(u,tip))+Math.hypot(leg.width,fanFront))
   }
-  const paths=stridePaths(g,u,u,steps,range+1e-8,e=>e.halberd||hidden(e))
+  const paths=stridePaths(g,u,u,steps,range+1e-8,e=>e.halberd||hidden(e),{lead,dash:projectilePoint})
   if(paths)return {sweeps,paths:new Map(paths.map(p=>[p.e,p]))}
 }
 
 // A visible enemy fan uses the defender's own input, independent of Lead.
 // Sample before each walk, including the tick shared by both passes.
 export function fanDefenseMotion(g,legs,h,groundAt){
-  const walk=groundAt||(h.nimbus?steeringPath(g,h):defenseMotion(g,h))
-  if(!legs.length||!walk)return
+  if(!legs.length)return
+  const walk=groundAt||!h.tempestDash&&(h.nimbus?steeringPath(g,h):defenseMotion(g,h))
+  // Both passes resolve after every dash. A crossing ally can lower
+  // return damage even when the defender stays put or Flashes.
+  const dashing=g.heroes.filter(e=>e.tempestDash&&e.hp&&e.team===h.team&&
+    (e===h?!groundAt:!g.concealed(e,h.team)))
+  if(!walk&&!dashing.length)return
   const {sweeps,steps}=fanFrames(g,legs)
+  const paths=new Map()
+  for(const e of dashing)paths.set(e,{points:steps.map(({at})=>projectilePoint(g,e,at))})
+  if(!walk)return {legs,sweeps,paths}
   let points=steps.map(({at})=>walk(at))
   // A damaging outward pass can interrupt Nimbus or remove rested speed
   // before the return. A blocked pass leaves the original path intact.
@@ -47,7 +57,8 @@ export function fanDefenseMotion(g,legs,h,groundAt){
       }
     }
   }
-  return {legs,sweeps,paths:new Map([[h,{points}]])}
+  paths.set(h,{points})
+  return {legs,sweeps,paths}
 }
 
 export function combatSpeedChanges(h,t){

@@ -863,7 +863,7 @@ test('a bot does not start a recall in front of an enemy wave',()=>{
   }
 })
 
-function tempestDuel(slot,level='Standard',y=50,bot=118){
+function tempestDuel(slot,level='Standard',y=50,bot=118,gap=bot===193||bot===153?5.5:7,beforeDash){
   const pick=id=>heroes.find(h=>h.id===id)
   const g=new Match(pick(193),{autoAttack:false,leadAim:false,groupAim:false},null,heroes,null,level,null,pick(bot))
   const [v,u]=g.heroes
@@ -874,9 +874,10 @@ function tempestDuel(slot,level='Standard',y=50,bot=118){
   g.time=80
   Object.assign(u,{x:44,y:50,ranks:[1,1,1],nextShop:100,cd:[100,100,100],gold:0})
   u.cd[slot]=0
-  Object.assign(v,{x:bot===193||bot===153?49.5:51,y,ranks:[1,1,1],hp:6000,max:6000,nextShop:100,revealed:100})
-  assert.ok(g.cast(v,1,{x:0,y:y===50?1:-1}))
+  Object.assign(v,{x:u.x+gap,y,ranks:[1,1,1],hp:6000,max:6000,nextShop:100,revealed:100})
   const step=n=>{while(n-->0)g.tick(1/tickRate)}
+  beforeDash?.(g,u,v,step)
+  assert.ok(g.cast(v,1,{x:0,y:y===50?1:-1}))
   return {g,u,v,step,cast:()=>act(u,1/tickRate)}
 }
 
@@ -1029,5 +1030,91 @@ test('Oak Bolt avoids a visible soldier to preserve full power on the dashing he
     step(32)
     if(soldier)assert.equal(soldier.hp<soldier.max,state==='hidden')
     assert.equal(v.max-v.hp,damage*(state==='hidden'?.85:1))
+  }
+})
+
+test('Xiao Qiao keeps both fan passes on Kaizer across Blade Tempest above Easy difficulty',()=>{
+  for(const first of [true,false])for(const [level,y,gap] of [
+    ['Easy',50,7],['Standard',50,7],['Hard',54,3.5]
+  ]){
+    const {g,u,v,step,cast}=tempestDuel(0,level,y,106,gap)
+    if(first)g.heroes.reverse()
+    cast()
+    const fan=u.fan
+    assert.ok(fan)
+    step(60)
+    assert.equal(fan.hits,level==='Easy'?0:2)
+    assert.equal(v.max-v.hp,level==='Easy'?0:1.8*fan.power)
+  }
+})
+
+test('the fan can hit twice on the turn tick but saves the throw if Kaizer dashes beyond the tip',()=>{
+  for(const gap of [10.8,11.5]){
+    const {u,v,step,cast}=tempestDuel(0,'Standard',50,106,gap)
+    cast()
+    if(gap===11.5){
+      assert.ok(!u.fan)
+      assert.equal(u.cd[0],0)
+      continue
+    }
+    const fan=u.fan
+    step(32)
+    assert.equal(fan.hits,0)
+    step(1)
+    assert.equal(fan.hits,2)
+    assert.equal(v.max-v.hp,1.8*fan.power)
+  }
+})
+
+test('Xiao Qiao avoids a visible soldier to preserve power on both fan passes',()=>{
+  const {g,u,v,step,cast}=tempestDuel(0,'Standard',50,106)
+  g.target=()=>v
+  const soldier=g.add(0,'minion',{x:48,y:50.5},5000,0,0)
+  cast()
+  const fan=u.fan
+  step(60)
+  assert.equal(soldier.hp,soldier.max)
+  assert.equal(v.max-v.hp,1.8*fan.power)
+})
+
+function fanAfterShot(level='Standard',ticks=13){
+  return tempestDuel(0,level,50,106,5,(g,u,v,step)=>{
+    v.hp=50
+    g.attack(u,v)
+    step(ticks)
+    assert.ok(g.shots.some(s=>s.u===u&&s.v===v&&!s.launch&&s.damage>v.hp))
+  })
+}
+
+test('Xiao Qiao redirects the fan only to a visible survivor when her bolt will finish Kaizer',()=>{
+  for(const state of ['solo','hidden','visible']){
+    const {g,u,v,step,cast}=fanAfterShot()
+    const other=Object.assign(g.makeHero(heroes.find(h=>h.id===166),0,1),{x:52,y:50})
+    if(state!=='solo'){
+      g.heroes.push(other)
+      g.units.push(other)
+      if(state==='hidden')g.concealed=e=>e===other
+    }
+    cast()
+    assert.equal(!!u.fan,state==='visible')
+    assert.equal(u.cd[0]>g.time,state==='visible')
+    step(3)
+    assert.equal(v.hp,0)
+    step(50)
+    assert.equal(other.hp<other.max,state==='visible')
+  }
+})
+
+test('a late or shielded basic attack does not suppress the fan, and Easy keeps its original aim',()=>{
+  for(const state of ['late','shield','Easy']){
+    const {g,u,v,step,cast}=fanAfterShot(state==='Easy'?'Easy':'Hard',state==='late'?10:13)
+    if(state==='shield')Object.assign(v,{shield:300,shieldUntil:g.time+2})
+    cast()
+    assert.ok(u.fan)
+    if(state==='Easy')assert.equal(u.fan.dy,0)
+    step(8)
+    assert.equal(v.hp>0,state!=='Easy')
+    step(25)
+    assert.equal(v.hp,0)
   }
 })

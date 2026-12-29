@@ -1,6 +1,7 @@
+import {projectSpellSequence} from './team-aid.js'
 import {previewWait} from './skill-buffer.js'
 import {minionMagicDamage} from './strikes.js'
-import {fanFrames,movingFanArrival} from './fan-motion.js'
+import {fanFrames,movingFanArrival,fanMotion} from './fan-motion.js'
 import {fanCrossing,fanPower,qiaoDamage} from './xiao-qiao.js'
 import {fanRelease,fanSpeed,fanFront,fanWidth,fanDistance} from './qiao-timing.js'
 import {shroudGuardEnd} from './wukong.js'
@@ -56,6 +57,15 @@ export function fanContact(t,leg,e,motion){
   return points||e.halberd&&motion?movingFanArrival(leg,e,points,motion.sweeps[+leg.back]):fanArrival(t,leg,e)
 }
 
+// A hero defeated on the way out cannot weaken the return. Dark
+// Curtain can leave them alive and immune through only part of it.
+function missesReturn(g,e,entry,at,viewer){
+  const first=entry.hits[0]
+  if(!first||first.blocked||e.teleportGuards||g.practice?.guard.has(e))return false
+  const {health,curtainUntil}=projectSpellSequence(g,e,[first],viewer)
+  return !health||curtainUntil>at
+}
+
 // Use a private record per target. An immune or blocked contact still
 // consumes that leg, but does not reduce the power of subsequent hits.
 export function fanTrace(g,u,f,hidden,catcher=u,horizon=Infinity,motion){
@@ -76,6 +86,7 @@ export function fanTrace(g,u,f,hidden,catcher=u,horizon=Infinity,motion){
       let entry=contacts.get(e)
       if(!entry)contacts.set(e,entry={hits:[],guard:0,shroud:e.shroud})
       if(entry.fallen||e.invulnerable>at||entry.guard>at)continue
+      if(leg.back&&e.hero&&missesReturn(g,e,entry,at,motion?.legs?e.team:u.team))continue
       const blocked=entry.shroud>at
       if(blocked){
         entry.shroud=0
@@ -96,14 +107,16 @@ export function fanTrace(g,u,f,hidden,catcher=u,horizon=Infinity,motion){
   return {legs,contacts}
 }
 
-export function fanThrow(g,u,v){
-  const wait=u===g.player?previewWait(g,0):0
+export function fanThrow(g,u,v,bot=false){
+  const wait=!bot&&u===g.player?previewWait(g,0):0
   return {dx:v.x,dy:v.y,release:advanceTime(g.time,wait+fanRelease),left:fanDistance,width:fanWidth,
     hits:0,power:qiaoDamage(u,0)}
 }
 
 export function fanAim(g,u,v,hidden){
-  return fanTrace(g,u,fanThrow(g,u,v),hidden)
+  const f=fanThrow(g,u,v)
+  const motion=g.heroes.some(e=>e.tempestDash&&e.team!==u.team)?fanMotion(g,u,fanPath(g.time,u,f),hidden):undefined
+  return fanTrace(g,u,f,hidden,u,Infinity,motion)
 }
 
 // Keep the selected hero in both sweeps. Prefer more total hero damage

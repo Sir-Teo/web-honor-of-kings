@@ -4,7 +4,7 @@ import {arrowThreats} from './piercing-danger.js'
 import {combatSpeed,defenseMotion,homingArrival,retimeVolley} from './homing-arrival.js'
 import {iceArmorGrant,iceArmorDuration,iceArmorCooldown,slingMark,slingBurst} from './contact-control.js'
 import {canUseCommon,commonSkills,frozenBonus,healAmount} from './common.js'
-import {curtainReady,punisher} from './weapons.js'
+import {curtainReady,darkCurtain,punisher} from './weapons.js'
 import {sanctuaryReady} from './sanctuary.js'
 import {canUseRoam,roamRange,rescueDuration,rescueShield} from './roaming.js'
 import {roamAid} from './roam-aid.js'
@@ -297,6 +297,14 @@ export function projectSequence(g,h,hits,protection=h,viewer){
   return events
 }
 
+// Repeated spells can still finish the target after Dark Curtain.
+// Keep the save private and let later hits spend the remaining shields.
+export function projectSpellSequence(g,h,hits,viewer){
+  const events=[],save=Object.create(h)
+  const result=simulateHits(g,h,hits,h.hp,h,{events,viewer,save})
+  return {...result,events,curtainUntil:save.curtainReady!==h.curtainReady?save.curtainUntil:0}
+}
+
 // A defender sees its own healer even when the attacker is the player
 // and the healer is hidden from the player's aim preview.
 export function projectIncoming(g,h,hits,protection=h){
@@ -323,7 +331,7 @@ export function rescueForecast(g,h,capacity){
   return {absorbed,lethal:lethal&&!backup,saves:!lethal&&!before.health&&!backup}
 }
 
-function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer,fluxAt}={}){
+function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer,fluxAt,save}={}){
   const t=g.time
   // A shield expiring between two shots can absorb the first but not the
   // second. Spend local copies in the same order as Match.hurt.
@@ -421,6 +429,11 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer,fluxAt}=
         indomitable=Math.max(protection.preBeamImmunity||0,protection.purifyUntil||0)
       amount-=absorbed
       if(amount<=0)break
+    }
+    if(save&&amount>=hp&&curtainReady(save,at)){
+      darkCurtain(save,at)
+      guard=save.curtainUntil
+      amount=Math.max(0,hp-1)
     }
     if(healing)healing.interrupt(u,amount,at)
     hp-=amount

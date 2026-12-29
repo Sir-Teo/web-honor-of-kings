@@ -14,8 +14,8 @@ const hero=id=>heroes.find(h=>h.id===id)
 const east={x:1,y:0}
 const tick=t=>Math.round(t*30)
 
-function scene(formation){
-  const g=new Match(hero(106),{leadAim:true,portraits:true,flashAim:'smart'},null,heroes,null,'Standard',null,hero(166))
+function scene(formation,opponent=166){
+  const g=new Match(hero(106),{leadAim:true,portraits:true,flashAim:'smart'},null,heroes,null,'Standard',null,hero(opponent))
   const [u,a]=g.heroes
   u.common='flash'
   const step=(n=1)=>{while(n-->0)g.tick(1/30)}
@@ -272,4 +272,103 @@ test('a close runner crossing the caster can be caught twice without turning bac
   assert.ok(v.x*(a.x-u.x)+v.y*(a.y-u.y)>0)
   assert.equal(view().contacts.get(a).hits.length,2)
   fire()
+})
+
+function dashScene(x=51,y=50){
+  const s=scene(null,193),{g,u,a}=s
+  g.settings.autoAttack=false
+  g.wave=Infinity
+  g.bot=g.defend=()=>{}
+  Object.assign(u,{x:44,y:50,ranks:[1,1,1],nextShop:100})
+  Object.assign(a,{x,y,hp:6000,max:6000,revealed:10,ranks:[1,1,1],nextShop:100})
+  assert.ok(g.cast(a,1,{x:0,y:y===50?1:-1}))
+  return s
+}
+
+test('manual throws stay straight and show only visible Tempest paths on both Lead settings',()=>{
+  for(const lead of [true,false])for(const y of [50,54]){
+    const {g,u,a,view,fire}=dashScene(51,y)
+    g.settings.leadAim=lead
+    const before=structuredClone(a.tempestDash)
+    const trace=view(east),inside=y===54
+    assert.deepEqual(trace.trails.map(t=>[t.target===a,t.inside]),[[true,inside]])
+    assert.equal(trace.contacts.get(a)?.hits.length??0,inside?2:0)
+    const hidden=fanPreview(g,u,east,()=>true)
+    assert.equal(hidden.contacts.size,0)
+    assert.deepEqual(hidden.trails,[])
+    assert.deepEqual(a.tempestDash,before)
+    assert.deepEqual(g.resolveCast(u,0,east).v,east)
+    fire(east)
+  }
+})
+
+test('a tap catches Tempest from the first dash tick through the turn, including a portrait lock',()=>{
+  for(const age of [0,6,12,17]){
+    const {g,a,aim,view,fire,step}=dashScene()
+    step(age)
+    assert.ok(g.lockHero(a))
+    assert.ok(aim().y>.2)
+    assert.equal(view().contacts.get(a).hits.length,2)
+    fire()
+  }
+  const {g,u,a,view,fire}=dashScene(55.5,54)
+  assert.equal(g.resolveCast(u,0).target,a)
+  assert.deepEqual(view(east).contacts.get(a).hits.map(h=>tick(h.at)),[33,33])
+  fire(east)
+})
+
+test('a grazing drag can catch only the outward pass, and a queued fan waits for release',()=>{
+  const v={x:Math.cos(2*Math.PI/9),y:Math.sin(2*Math.PI/9)}
+  const {g,a,view,fire}=dashScene(47.5,54)
+  assert.equal(fanForecast(g,a,view(v).contacts.get(a)).pass,'Out')
+  fire(v)
+  const q=dashScene(47.5,54)
+  q.u.silence=q.g.time+.4
+  const preview=q.predict(v)
+  assert.ok(requestSkill(q.g,0,v))
+  assert.ok(q.g.input.bufferedSkill)
+  q.verify(preview)
+})
+
+test('a lethal tip hit stops a second power loss unless protection keeps the crossing hero alive',()=>{
+  for(const state of ['dead','alive','curtain']){
+    const {g,u,a,view,fire,step,actual}=dashScene(55.5,54)
+    if(state!=='alive')a.hp=30
+    if(state==='curtain')a.weapons=new Set([1127])
+    const b=g.makeHero(hero(167),1,2)
+    Object.assign(b,{x:52,y:50,hp:6000,max:6000,nextShop:100,revealed:10})
+    g.heroes.push(b)
+    g.units.push(b)
+    const {contacts}=view(east)
+    assert.equal(contacts.get(a).hits.length,state==='alive'?2:1)
+    const [out,back]=contacts.get(b).hits
+    assert.equal(back.power,out.power*(state==='alive'?.5:.6))
+    if(state==='curtain'){
+      assert.equal(fanForecast(g,a,contacts.get(a)).protection,'Destiny')
+      assert.equal(a.hp,30)
+      assert.ok(!a.curtainReady)
+      const loss=fanForecast(g,b,contacts.get(b)).hpLoss
+      assert.ok(g.cast(u,0,east))
+      step(65)
+      assert.ok(a.curtainReady)
+      assert.equal(actual.filter(h=>h.e===a).length,1)
+      assert.equal(Math.round(actual.filter(h=>h.e===b).reduce((n,h)=>n+h.loss,0)),
+        Math.round(loss))
+    }else fire(east)
+  }
+})
+
+test('a close return can finish a hero after Dark Curtain expires',()=>{
+  const {g,u,a,view,step,actual}=dashScene(47.5,54)
+  Object.assign(a,{hp:30,weapons:new Set([1127])})
+  const entry=view(east).contacts.get(a)
+  const forecast=fanForecast(g,a,entry)
+  assert.equal(forecast.pass,'Both')
+  assert.ok(!a.curtainReady)
+  assert.ok(g.cast(u,0,east))
+  step(65)
+  assert.ok(a.curtainReady)
+  assert.equal(a.hp,0)
+  assert.equal(actual.filter(h=>h.e===a).length,2)
+  assert.equal(forecast.lethal,true)
 })

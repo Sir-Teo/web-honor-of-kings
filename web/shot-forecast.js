@@ -3,7 +3,7 @@ import {thunderPoint} from './devara-motion.js'
 import {flameDamage,burnPerStack} from './angela.js'
 import {barrageHits} from './barrage-contacts.js'
 import {thunderDamage,thunderContact,judgmentStun} from './devara.js'
-import {projectCast,projectSequence} from './team-aid.js'
+import {projectCast,projectSequence,projectSpellSequence} from './team-aid.js'
 import {sunRelease,sunSpeed,sunDamage,sunStun} from './hou-yi.js'
 import {rocketDamage} from './luban.js'
 import {rocketWindup,rocketContact} from './projectiles.js'
@@ -25,12 +25,12 @@ export function fanForecast(g,v,entry){
   if(!first||v.teleportGuards||g.practice?.guard.has(v))
     return {count:0,protection:entry.guard?'Shroud':'Immune'}
   if(v.recall>g.time&&v.recall<first-1e-8)return {count:0,protection:'Recall'}
-  const {hpLoss,last,health}=projectCast(g,v,hits)
+  const {hpLoss,last,health,curtainUntil}=projectSpellSequence(g,v,hits)
   const count=landed.length
   const pass=count>1?'Both':landed[0].back?'Return':'Out'
+  if(health&&curtainUntil)return {count,pass,protection:'Destiny'}
   if(!hpLoss)return {count,pass,protection:'Shielded'}
   if(health)return {count,pass,hpLoss}
-  if(curtainReady(v,last))return {count,pass,protection:'Destiny'}
   if(sanctuaryReady(v,last))return {count,pass,protection:'Revive'}
   return {count,pass,hpLoss,lethal:true}
 }

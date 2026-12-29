@@ -96,7 +96,7 @@ export function fanDanger(g,h){
     const hits=fanRisk(g,legs,h)
     if(!hits.length)continue
     const first=hits[0]
-    const entering=!!first.point&&!fanArrival(g.time,first.leg,h)
+    const entering=!h.tempestDash&&!!first.point&&!fanArrival(g.time,first.leg,h)
     const fixed=h.stun>g.time||h.recall||walkLocked(g,h)
     return {hits,entering,exit:fixed||entering?undefined:fanExit(g,h,legs,hits)}
   }

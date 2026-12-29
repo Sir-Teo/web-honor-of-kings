@@ -7,7 +7,7 @@ async function run(){
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
     const sizes=webgl?[[740,320]]:[[320,568],[740,320],[1280,720]]
-    for(const [width,height,mode] of [[740,320,'oakdash'],[740,320,'oakleap'],[740,320,'slingdash'],[740,320,'souldash'],[740,320,'branddash'],[740,320,'clockdash'],[740,320,'clockfield'],[740,320,'note'],[740,320,'brand'],[740,320,'tempest'],[740,320,'thunder'],[740,320,'echo'],[740,320,'judgment'],[740,320,'lapse'],[740,320,'arrow'],[740,320,'afterglow'],[740,320,'ice'],[740,320,'fan'],[740,320,'storm'],...sizes]){
+    for(const [width,height,mode] of [[740,320,'fandash'],[740,320,'oakdash'],[740,320,'oakleap'],[740,320,'slingdash'],[740,320,'souldash'],[740,320,'branddash'],[740,320,'clockdash'],[740,320,'clockfield'],[740,320,'note'],[740,320,'brand'],[740,320,'tempest'],[740,320,'thunder'],[740,320,'echo'],[740,320,'judgment'],[740,320,'lapse'],[740,320,'arrow'],[740,320,'afterglow'],[740,320,'ice'],[740,320,'fan'],[740,320,'storm'],...sizes]){
       const dash=mode?.endsWith('dash')||mode==='clockfield'
       const touch=width<1000
       const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
@@ -18,7 +18,7 @@ async function run(){
       await p.addInitScript(leadAim=>localStorage.setItem('hok.preferences',JSON.stringify({holdSkillInfo:false,autoAttack:false,leadAim})),dash||mode==='ice'||mode==='lapse')
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#solo')
-      await press('.roster button:has-text("'+(mode==='oakdash'||mode==='oakleap'?'Consort Yu':mode==='slingdash'?'Gao':mode==='souldash'?'Daji':mode==='note'?'Cai Yan':mode==='branddash'||mode==='brand'||mode==='tempest'?'Kaizer':mode==='thunder'||mode==='echo'||mode==='judgment'?'Devara':dash||mode==='lapse'?'Sun Bin':mode==='arrow'||mode==='afterglow'?'Hou Yi':mode==='ice'?'Wang Zhaojun':mode?'Xiao Qiao':'Daji')+'")')
+      await press('.roster button:has-text("'+(mode==='fandash'?'Xiao Qiao':mode==='oakdash'||mode==='oakleap'?'Consort Yu':mode==='slingdash'?'Gao':mode==='souldash'?'Daji':mode==='note'?'Cai Yan':mode==='branddash'||mode==='brand'||mode==='tempest'?'Kaizer':mode==='thunder'||mode==='echo'||mode==='judgment'?'Devara':dash||mode==='lapse'?'Sun Bin':mode==='arrow'||mode==='afterglow'?'Hou Yi':mode==='ice'?'Wang Zhaojun':mode?'Xiao Qiao':'Daji')+'")')
       await press('#practice')
       await press(dash?'.opponents [value="193"]':'.opponents [value="123"]')
       await p.evaluate(async mode=>{
@@ -61,7 +61,8 @@ async function run(){
         await hold.move(0)
         await p.waitForFunction(()=>[...labels].some(label=>/ · −[0-9]+ HP$/.test(label)))
         const hint=await button.getAttribute('aria-description')
-        if(mode==='oakdash')assert.match(hint,/Kaizer · Dash path · 100% · −\d+ HP/)
+        if(mode==='fandash')assert.match(hint,/Kaizer · Both · −\d+ HP/)
+        else if(mode==='oakdash')assert.match(hint,/Kaizer · Dash path · 100% · −\d+ HP/)
         else if(piercing)assert.match(hint,/Kaizer · Dash path · (Sling · )?\d+\.\d+s · −\d+ HP/)
         else assert.match(hint,blade?/Catch in .*cooldown refund · Kaizer · Dash path · −\d+ HP/:field?/Kaizer · Dash path · Silence · −\d+ HP/:/Kaizer · Dash path · Hit \+ blast · −\d+ HP/)
         await capture('hit')
@@ -69,7 +70,7 @@ async function run(){
         const [damage,silenced,caught]=await p.evaluate(n=>{
           step(n)
           return [g.heroes[1].taken,g.heroes[1].silence>g.time,g.player.brand>g.time]
-        },piercing||blade?36:field?32:116)
+        },mode==='fandash'?60:piercing||blade?36:field?32:116)
         assert.equal(Math.round(damage),Number(hint.match(/−(\d+) HP/)[1]))
         assert.equal(silenced,field)
         assert.equal(caught,blade)

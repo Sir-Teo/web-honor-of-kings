@@ -4067,9 +4067,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         }
         const held=ready&&spec===shape(player.hero,0)&&!player.fan
         const lines=[]
-        function fanLabel(target,text,color){
-          ring(...screen(target),s*1.45,color,2)
-          const [x,y]=hudPoint(target)
+        function fanLabel(target,text,color,p=target){
+          ring(...screen(p),s*1.45,color,2)
+          const [x,y]=hudPoint(p)
           if(x>=0&&x<=w&&y>=0&&y<=h)labels.push({x,y,text,color})
           if(held){
             const line=target.hero.name+' · '+text
@@ -4081,7 +4081,14 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           if(!target.hero||blastAim?.contacts.has(target))continue
           const hit=fanForecast(game,target,entry)
           const color=hit.lethal?'#ffab98':hit.count===2?'#ffdb83':hit.pass==='Out'?'#ffb7db':'#97ffea'
-          fanLabel(target,fanCaption(hit),color)
+          const anchor=target.tempestDash||target.halberd?entry.point:target
+          fanLabel(target,fanCaption(hit),color,anchor)
+        }
+        for(const {target,p,inside} of trace.trails){
+          if(inside||!target.tempestDash||blastAim?.contacts.has(target))continue
+          const [x,y]=hudPoint(p)
+          if(x>=0&&x<=w&&y>=0&&y<=h)labels.push({x,y,text:'Dash dodge',color:'#b5d9ec'})
+          if(held)lines.push(target.hero.name+' dashes clear')
         }
         for(const target of trace.dodges)if(!blastAim?.contacts.has(target))
           fanLabel(target,'Takeoff dodge','#ffab98')

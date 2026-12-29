@@ -69,19 +69,23 @@ function headings(u,motion,advance,primary,group,area,direct){
 
 // Keep both passes on the selected hero whenever possible. An extra
 // soldier may take the first full-power hit even if the hero count ties.
-export function tapFan(g,u,primary,direct,locked,flash=false){
-  const group=g.settings.groupAim&&!locked
+export function botFan(g,u,primary,direct){
+  return tapFan(g,u,primary,direct,false,false,true)
+}
+
+export function tapFan(g,u,primary,direct,locked,flash=false,bot=false){
+  const group=bot||g.settings.groupAim&&!locked
   const landing=flash?flashLanding(u,direct):u
   if(!landing)return direct
-  const f=flash?u.fan:fanThrow(g,u,direct)
+  const f=flash?u.fan:fanThrow(g,u,direct,bot)
   const visibility=new Map()
   function hidden(e){
     if(!visibility.has(e))visibility.set(e,g.concealed(e,u.team))
     return visibility.get(e)
   }
-  const motion=fanMotion(g,u,fanPath(g.time,u,f,landing),hidden)
+  const motion=fanMotion(g,u,fanPath(g.time,u,f,landing),hidden,bot)
   if(!motion||!motion.paths.has(primary))
-    return group&&!flash?assistedFan(g,u,primary,direct):direct
+    return bot?null:group&&!flash?assistedFan(g,u,primary,direct):direct
   if(!group&&!motion.paths.get(primary).points)return direct
   const advance=dist(u,landing)
   const area={lo:advance-fanFront,hi:advance+fanDistance+fanFront,width:fanWidth}
@@ -121,5 +125,5 @@ export function tapFan(g,u,primary,direct,locked,flash=false){
     aim=v
     room=width
   }
-  return aim
+  return bot&&!best.main?null:aim
 }

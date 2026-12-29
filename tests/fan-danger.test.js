@@ -372,8 +372,8 @@ test('a soldier defeated on the way out cannot spend falloff again on the return
 })
 
 // A defender has live stick input even with offensive Lead disabled.
-function defending(distance,side=0){
-  const g=new Match(hero(167),{autoAttack:false,arcana:{},leadAim:false},null,heroes,null,'Standard',null,hero(106))
+function defending(distance,side=0,id=167){
+  const g=new Match(hero(id),{autoAttack:false,arcana:{},leadAim:false},null,heroes,null,'Standard',null,hero(106))
   const [h,u]=g.heroes
   Object.assign(u,{x:45,y:50,revealed:20,nextShop:20})
   Object.assign(h,{x:45+distance,y:50+side,hp:9000,max:9000,revealed:20,nextShop:20,common:'flash'})
@@ -527,4 +527,83 @@ test('a dodged outward pass does not spend damage before a second hero',()=>{
   const damage=g.practice.recentHits.map(hit=>hit.hp)
   assert.deepEqual(damage,[635,508])
   close(damage[0]+damage[1],read.hpLoss)
+})
+
+function dashThroughFan(delay,enter,distance=8,ally=false){
+  const state=defending(ally?8:distance,!ally&&enter?4:0,ally?167:193)
+  const {g,h,f}=state
+  const k=ally?g.makeHero(hero(193),h.team,1):h
+  if(ally){
+    Object.assign(k,{x:45+distance,y:enter?54:50,revealed:20,nextShop:20})
+    g.heroes.push(k)
+    g.units.push(k)
+  }
+  k.ranks=[1,1,1]
+  for(let n=8;n<delay;n++)g.tick(1/30)
+  assert.ok(g.cast(k,1,{x:0,y:enter?-1:1}))
+  return {...state,k,warning:()=>fanDanger(g,h),shield:()=>incomingHits(g,h)?.filter(hit=>hit.source===f)||[]}
+}
+
+test('Blade Tempest can enter or clear either fan pass, including both sweeps on the turn tick',()=>{
+  for(const [delay,enter,distance,expected] of [
+    [8,true,8,[24,34]],[8,false,8,[]],[22,false,8,[24]],[22,true,8,[30,34]],
+    [22,true,11.75,[33,33]],[22,false,11.75,[]],[34,true,8,[42]]
+  ]){
+    const {g,h,u,f,warning,shield,resolve}=dashThroughFan(delay,enter,distance)
+    const before=[h.x,h.y,f.x,f.y,f.hits,f.seen.size,g.seed]
+    for(const lead of [false,true]){
+      g.settings.leadAim=lead
+      const risk=warning()
+      assert.deepEqual(ticks(risk?.hits||[]),expected)
+      assert.ok(!risk?.entering&&!risk?.exit)
+      assert.deepEqual(ticks(shield()),expected)
+    }
+    u.hiddenUntil=10
+    u.revealed=0
+    assert.deepEqual(ticks(warning()?.hits||[]),expected.filter(n=>n<=33).slice(0,1))
+    assert.deepEqual(shield(),[])
+    u.hiddenUntil=0
+    u.revealed=20
+    assert.deepEqual([h.x,h.y,f.x,f.y,f.hits,f.seen.size,g.seed],before)
+    assert.deepEqual(resolve(),expected)
+  }
+})
+
+test('a Flash landing replaces the committed dash for both fan passes',()=>{
+  for(const enter of [false,true]){
+    const {g}=dashThroughFan(8,enter)
+    assert.deepEqual(flashThreat(g,{x:53,y:50}),{label:'In fan path',at:24/30,clear:false})
+    assert.deepEqual(flashThreat(g,{x:53,y:54}),enter?{label:'Clears fan',at:24/30,clear:true}:undefined)
+  }
+})
+
+test('a dashing ally at the turn changes return damage only for visible unblocked hits',()=>{
+  for(const [enter,guard,scale] of [[false,false,.8],[true,false,.5],[true,true,.8]]){
+    const {g,h,k,f,shield}=dashThroughFan(22,enter,11.75,true)
+    if(guard)k.invulnerable=2
+    const concealed=g.concealed.bind(g)
+    g.concealed=(e,team)=>e===k||concealed(e,team)
+    assert.equal(shield()[1].power,f.power*.8)
+    g.concealed=concealed
+    assert.deepEqual(shield().map(hit=>hit.power),[f.power,f.power*scale])
+    const predicted=fanForecast(g,h,{hits:shield()})
+    while(g.time<34/30)g.tick(1/30)
+    assert.equal(f.hits,enter&&!guard?4:2)
+    close(h.max-h.hp,predicted.hpLoss)
+  }
+})
+
+test('a dashing ally killed by the outward sweep spends no second hit at the turn',()=>{
+  const {g,h,k,f,shield}=dashThroughFan(22,true,11.75,true)
+  k.hp=1
+  const hits=shield()
+  assert.deepEqual(hits.map(hit=>hit.power),[f.power,f.power*.6])
+  const predicted=fanForecast(g,h,{hits})
+  while(g.time<33/30)g.tick(1/30)
+  assert.equal(k.hp,0)
+  assert.equal(f.hits,2)
+  assert.equal(shield()[0].power,f.power*.6)
+  g.tick(1/30)
+  assert.equal(f.hits,3)
+  close(h.max-h.hp,predicted.hpLoss)
 })

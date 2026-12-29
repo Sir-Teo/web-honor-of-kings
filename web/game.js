@@ -1767,7 +1767,7 @@ export class Match{
     // A clock reaching its endpoint still covers the outer rim. Keep
     // the usual search priority for targets inside the projectile box.
     const leadDash=(id===118&&i!==1||id===193&&!i)&&(this.settings.leadAim||this.settings.groupAim)||
-      (id===153&&i===1||piercingSkill(u,i))&&this.settings.leadAim
+      (id===153&&i===1||id===106&&!i||piercingSkill(u,i))&&this.settings.leadAim
     if(!target&&leadDash){
       const limit=i===2?lapseReach+1e-8:radius
       const rim=i===2&&this.preferredEnemy(limit,{heroesOnly:true,origin})
