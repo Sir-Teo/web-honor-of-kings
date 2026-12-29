@@ -4,7 +4,7 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {flashLanding} from '../web/common.js'
 import {fortifyStructure} from '../web/attack-speed.js'
-import {incomingDefense} from '../web/structures.js'
+import {incomingDefense,nextShotPower} from '../web/structures.js'
 import {towerDanger} from '../web/tower-danger.js'
 import {rideNimbus} from '../web/wukong.js'
 import {dist} from '../web/kits.js'
@@ -529,5 +529,19 @@ test('a final step can clear the next tower lock while the committed bolt keeps 
     assert.equal(d.focus===u,!clear)
     assert.ok(g.shots.includes(bolt))
     assert.equal(g.shots.length,clear?1:2)
+  }
+})
+
+test('the next power and firing timer use the same tick across a growth boundary',()=>{
+  for(const [key,deadline] of [['next',59.99],['busy',59.99],['stun',59.99],['next',59.95]]){
+    const {g,d,u,step,warn}=setup()
+    g.time=59.9
+    Object.assign(d,{focus:u,chain:1,next:g.time,[key]:deadline})
+    const expected=nextShotPower(d,g.time)
+    const at=warn().at
+    assert.equal(expected,Math.round((at===60?512:510)*1.6))
+    step(Math.round((at-g.time)*30))
+    assert.equal(d.attackAt,at)
+    assert.equal(Math.round(g.shots.find(s=>s.u===d).damage),expected)
   }
 })

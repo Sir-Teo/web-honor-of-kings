@@ -1,42 +1,60 @@
 import {impactCountdown,impactTime} from './match-clock.js'
 import {recallTick} from './wukong.js'
-import {defenseFlight} from './structures.js'
-import {projectSequence} from './team-aid.js'
+import {defenseFlight,defenseName} from './structures.js'
+import {projectIncoming} from './team-aid.js'
 import {curtainReady} from './weapons.js'
 import {sanctuaryReady} from './sanctuary.js'
 
-// Predict the first volley along the current walk or Nimbus ride.
-// More distant shots still count in the alert.
+// Keep the next HP-bar cost separate from later arrivals. One simulation
+// spends shields, applies recovery and checks protection across all bolts.
 export function defenseAlert(g,timed=true){
   const u=g.player,t=g.time
-  const first=timed&&g.shots.length?[]:undefined
-  const flight=defenseFlight(g.shots,u,timed?t:null,first,g)
-  if(!first?.length||g.botPlayer||g.replay||g.winner!=null)return flight
-  const {at}=flight
-  // A completed return changes the flight path. Keep the incoming
-  // indicator without treating a pending relocation as protection.
-  if(u.recall>t&&recallTick(u,t)<at-1e-8||first.some(s=>!Number.isFinite(s.damage)))return flight
-  let remaining=u.hp,label,lethal=false,loss=0
-  if(g.practice?.guard.has(u)||u.teleportGuards||u.invulnerable>at||u.immune>at||
-     u.untargetableUntil>impactTime(t,0)){
-    label='Immune'
-  }else{
-    // Towers and crystals ignore ordinary armor. Fountain shots pass
-    // through the normal physical damage calculation.
-    const hits=first.map(s=>({u:s.u,at,power:s.damage,structure:s.u.kind!=='fountain'}))
-    const events=projectSequence(g,u,hits)
-    remaining=events.at(-1).hp
-    for(const hit of events)loss+=hit.hpLoss
+  const arrivals=timed&&g.shots.length&&!g.botPlayer&&!g.replay&&g.winner==null?[]:undefined
+  const flight=defenseFlight(g.shots,u,timed?t:null,arrivals,g)
+  if(!arrivals?.length)return flight
+  arrivals.sort((a,b)=>a.at-b.at)
+  // A hit can interrupt a stationary Recall before a later bolt.
+  // Nimbus changes the path itself, so stop at its planned landing.
+  const landing=u.nimbus?recallTick(u,t):Infinity
+  const protectedNow=g.practice?.guard.has(u)||u.teleportGuards||u.untargetableUntil>impactTime(t,0)
+  // Discard the entire uncertain tick, even when its first bolt is known.
+  const unknown=arrivals.find(hit=>!Number.isFinite(hit.power))?.at??Infinity
+  const hits=arrivals.filter(hit=>hit.at<=landing+1e-8&&hit.at<unknown)
+  if(!hits.length)return flight
+  for(const hit of hits)if(protectedNow||u.invulnerable>hit.at||u.immune>hit.at)hit.prevented=true
+  const events=projectIncoming(g,u,hits)
+  let remaining=u.hp,index=0
+  for(let i=0;i<hits.length;){
+    const {at,u:source}=hits[i]
+    const start=i
+    while(i<hits.length&&hits[i].at===at)i++
+    let loss=0,damage=0,label,lethal=false
+    while(index<events.length&&events[index].hit.at===at){
+      const e=events[index++]
+      if(e.blocked==='Recall')return flight
+      remaining=e.hp
+      if(e.blocked){label=e.blocked;continue}
+      loss+=e.hpLoss
+      damage+=e.damage
+    }
     if(!remaining&&curtainReady(u,at)){
       remaining=1
       loss=Math.max(0,loss-1)
       label='Destiny'
     }else if(!remaining&&sanctuaryReady(u,at))label='Revive'
     else if(!remaining){lethal=true;label='Lethal'}
-    else if(!loss)label=events.some(e=>e.damage)?'Shielded':'Blocked'
-    else label='−'+Math.max(1,Math.round(loss))+' HP'
+    else if(!label)label=loss?'−'+Math.max(1,Math.round(loss))+' HP':damage?'Shielded':'Blocked'
+    const impact={label,remaining,lethal,loss,count:i-start}
+    const stop=lethal||label==='Destiny'||label==='Revive'
+    if(!start)flight.impact=impact
+    else{
+      const later={at,name:defenseName(source.kind),impact}
+      flight.followUps??=[]
+      flight.followUps.push(later)
+      if(stop)flight.critical=later
+    }
+    if(stop)break
   }
-  flight.impact={label,remaining,lethal,loss,count:first.length}
   return flight
 }
 
@@ -76,6 +94,7 @@ export function drawRemoteFire(ctx,px,py,safe,controls,occupied,flight,tower,t){
   if(!box)return
   const {left,top}=box
   const cover=!flight&&tower.cover
+  flight=flight?.critical??flight
   const name=flight?.name||(tower.d.kind==='tower'?'Tower':'Crystal')
   const detail=flight?name+' shot'+(flight.at!=null?' ~'+impactCountdown(flight.at,t):' incoming'):
     name+' fires in '+impactCountdown(tower.at,t)

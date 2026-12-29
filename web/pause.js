@@ -10,7 +10,7 @@ import {reignSpeed} from './river-rewards.js'
 import {rankTable} from './rank-table.js'
 import {keyEditor} from './key-editor.js'
 import {defense,flatPierce,percentPierce} from './mitigation.js'
-import {protectionPercent,towerPenalty,defenseWarning,nextShotLabel,nextShotPower} from './structures.js'
+import {protectionPercent,towerPenalty,defenseWarning,nextShotLabel,nextShotPower,nextDefenseFire} from './structures.js'
 import {defenseAlert} from './defense-alert.js'
 import {arenaDefense,leapPhase,soulActive,soulConversion} from './lu-bu.js'
 import {basePower,criticalRate,criticalMultiplier} from './strikes.js'
@@ -118,6 +118,24 @@ function stats(g){
   const {general,veil}=healthSegments(p,g.time,true,forecast)
   if(general)list.push(['General shield',Math.ceil(general)])
   if(veil)list.push(['Magic-only shield',Math.ceil(veil)])
+  const flight=defenseAlert(g)
+  if(flight){
+    list.push(['In flight',flight.label])
+    if(flight.at!=null)list.push(['First arrival',flight.name+' · ~'+impactCountdown(flight.at,g.time)])
+    if(flight.impact){
+      const {label,remaining,count}=flight.impact
+      list.push([count>1?'First '+count+' shots':'First shot',label+' · '+Math.ceil(remaining)+' HP left'])
+      for(const later of flight.followUps??[]){
+        const hit=later.impact
+        const source=hit.count>1?hit.count+' shots':later.name
+        list.push([source+' · ~'+impactCountdown(later.at,g.time),hit.label+' · '+Math.ceil(hit.remaining)+' HP left'])
+      }
+    }
+  }
+  for(const d of g.defenses)if(d.focus===p&&defenseWarning(d,p,g.time)==='locked'){
+    list.push([d.kind==='base'?'Crystal targeting you':'Tower targeting you',nextShotLabel(d)+' · '+impactCountdown(nextDefenseFire(d,g.time),g.time)])
+    list.push(['Before reductions',nextShotPower(d,g.time)])
+  }
   if(p.bomb?.until>g.time)list.push(['Time Bomb',Math.round(p.bomb.damage)+' before defenses in '+impactCountdown(p.bomb.until,g.time)])
   if(p.flux?.until>g.time&&p.flux.speed)list.push(['Time Flux speed','+'+p.flux.speed+' for '+tenthsLeft(p.flux.until,g.time)+'s'])
   if(p.traceUntil>g.time)list.push(['Traceless healing',Math.round(forecast?.trace||0)+' HP expected'])
@@ -167,19 +185,6 @@ function stats(g){
   if(p.hp&&invading(p,g.time))list.push(['Enemy jungle','−'+protectionPercent(junglePenalty)+' physical and magic damage dealt'])
   const penaltyRate=towerPenalty(g,p)
   if(penaltyRate)list.push(['Enemy tower protection','−'+protectionPercent(penaltyRate)+' damage dealt'])
-  for(const d of g.defenses)if(d.focus===p&&defenseWarning(d,p,g.time)==='locked'){
-    list.push([d.kind==='base'?'Crystal targeting you':'Tower targeting you',nextShotLabel(d)])
-    list.push(['Before reductions',nextShotPower(d,g.time)])
-  }
-  const flight=defenseAlert(g)
-  if(flight){
-    list.push(['In flight',flight.label])
-    if(flight.at!=null)list.push(['First arrival',flight.name+' · ~'+impactCountdown(flight.at,g.time)])
-    if(flight.impact){
-      const {label,remaining,count}=flight.impact
-      list.push([count>1?'First '+count+' shots':'First shot',label+' · '+Math.ceil(remaining)+' HP left'])
-    }
-  }
   const ring=arenaDefense(p,g.time)
   const phase=leapPhase(p,g.time)
   if(phase)list.push(['Leap',phase.state+' · '+phase.label+' in '+phase.timer])

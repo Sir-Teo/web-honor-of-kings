@@ -378,3 +378,106 @@ test('movement forecasts respect a partial stun and never infer control during a
   assert.equal(g.time,held.at)
   assert.equal(u.hp,held.impact.remaining)
 })
+
+function crossfire(){
+  const match=scene(heroes.find(h=>h.id===142))
+  const {g,u}=match
+  Object.assign(u,{hp:310,shield:200,shieldUntil:g.time+1})
+  const crystal={u:g.bases[1],x:u.x+2,y:u.y,speed:30,v:u,life:u.life,damage:180}
+  g.shots.push(crystal)
+  return {...match,crystal}
+}
+
+test('a shielded first shot warns of a later lethal tower bolt or death save before either lands',()=>{
+  for(const outcome of ['Lethal','Destiny','Revive']){
+    const {g,u,d,step}=crossfire()
+    const tower=g.shots[0]
+    const at=g.time+(battlefieldActions.tower.charge/1000+6/tower.speed)
+    if(outcome==='Destiny')Object.assign(u,{weapons:new Set([1127]),curtainReady:at})
+    if(outcome==='Revive')Object.assign(u,{defenseItems:new Set([1337]),reviveReady:at})
+    d.hp=0
+    const state=()=>[u.hp,u.shield,u.curtainAt,u.revives,g.time,g.shots.length,tower.x,tower.y,g.seed]
+    const before=state()
+    const alert=defenseAlert(g)
+    assert.deepEqual(state(),before)
+    assert.equal(alert.name,'Crystal')
+    assert.equal(alert.impact.label,'Shielded')
+    assert.equal(alert.impact.remaining,310)
+    assert.equal(alert.followUps.length,1)
+    assert.equal(alert.critical,alert.followUps[0])
+    assert.equal(alert.critical.name,'Tower')
+    assert.ok(Math.abs(alert.critical.at-at)<1e-8)
+    assert.equal(alert.critical.impact.label,outcome)
+    assert.equal(alert.critical.impact.lethal,outcome==='Lethal')
+    assert.equal(alert.critical.impact.remaining,outcome==='Destiny'?1:0)
+    step(2)
+    assert.equal(u.shield,20)
+    assert.deepEqual(defenseAlert(g).impact,alert.critical.impact)
+    step(19)
+    assert.equal(u.hp,alert.critical.impact.remaining)
+    assert.equal(!!u.sanctuary,outcome==='Revive')
+    assert.equal(!!u.curtainAt,outcome==='Destiny')
+  }
+})
+
+test('later volleys share shields in arrival order and an immune opening does not spend them',()=>{
+  for(const immune of [true,false]){
+    const {g,u,crystal,step}=crossfire()
+    u.hp=1200
+    if(immune)u.immune=g.time+.1
+    const extra={...crystal,x:u.x+4,damage:100}
+    g.shots.push(extra,{...extra,damage:125})
+    const alert=defenseAlert(g)
+    assert.equal(alert.impact.label,immune?'Immune':'Shielded')
+    assert.equal(alert.critical,undefined)
+    const [pair,final]=alert.followUps
+    assert.equal(pair.impact.count,2)
+    assert.equal(pair.impact.loss,immune?25:205)
+    step(4)
+    assert.equal(u.hp,pair.impact.remaining)
+    assert.deepEqual(defenseAlert(g).impact,final.impact)
+    step(17)
+    assert.equal(u.hp,final.impact.remaining)
+  }
+})
+
+test('an uncertain arrival cannot leak a later forecast or hide an earlier reliable one',()=>{
+  const {g,u,crystal}=crossfire()
+  const tower=g.shots[0]
+  const check=()=>{
+    const alert=defenseAlert(g)
+    assert.equal(alert.impact.label,'Shielded')
+    assert.equal(alert.critical,undefined)
+    assert.equal(alert.followUps,undefined)
+  }
+  g.shots.push({...tower,damage:undefined})
+  check()
+  g.shots.pop()
+  u.recall=g.time+.3
+  assert.equal(defenseAlert(g).critical.impact.label,'Lethal')
+  u.immune=g.time+.1
+  assert.equal(defenseAlert(g).followUps,undefined)
+  u.recall=u.immune=0
+  g.shots.push({...crystal,damage:undefined})
+  assert.equal(defenseAlert(g).impact,undefined)
+  g.shots.pop()
+  assert.equal(defenseAlert(g,false).critical,undefined)
+  g.replay=true
+  assert.equal(defenseAlert(g).followUps,undefined)
+})
+
+test('an immune arrival shows a queued heal without interrupting the following pulses',()=>{
+  const {g,u,step}=crossfire()
+  u.immune=g.time+.1
+  assert.ok(g.recover(u))
+  const {impact,followUps}=defenseAlert(g)
+  assert.equal(impact.label,'Immune')
+  assert.equal(impact.loss,0)
+  step(2)
+  assert.equal(u.hp,impact.remaining)
+  assert.ok(u.hp>310&&u.recoverUntil>g.time)
+  assert.equal(u.shield,200)
+  step(19)
+  assert.equal(u.hp,followUps[0].impact.remaining)
+  assert.equal(u.recoverUntil,0)
+})

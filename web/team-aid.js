@@ -475,6 +475,12 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer,fluxAt}=
     }
     if(heal&&hp>0)hp=heal(hp,at,defender)
     if(blood&&hp>0)hp=convert(hp,at)
+    // A defense alert still needs HP at an immune arrival. Advance
+    // heals up to that tick without spending a shield or breaking Recall.
+    if(hit.prevented){
+      events?.push({hit,hp,blocked:'Immune'})
+      continue
+    }
     // On-hit recovery precedes the queued Spikemail return. Spend it
     // separately on each contact so a later hit cannot save an earlier KO.
     // Only grant Firstlight once its triggering attack has connected.

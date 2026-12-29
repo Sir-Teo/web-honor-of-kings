@@ -1477,7 +1477,6 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   function drawDefenses(t,reflection,threats,flight,timed,flashPoint,landingPlan,aimingFlash,spinAim,markers){
     const {pit,tower}=threats
     const incoming=flight?.label
-    const timer=flight?.at!=null?'~'+impactCountdown(flight.at,t):''
     const pose=incomingPose(player,incoming,t,reduced.matches)
     const [px,py]=hudPoint(player)
     const labels=[],exits=[]
@@ -1498,20 +1497,22 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       if(y>py&&edge<h-28)start=Math.max(start,edge)
     }
     let top=start,exitMarker,spinHint,blocks,startWarnings
-    function drawLabel(label,urgent,occupied){
+    function drawLabel(label,urgent,occupied,later){
       const ctx=hud
       if(px<0||px>w||py<0||py>h)return
       const size=Math.min(16,Math.max(12,s*.65))
       ctx.save()
       ctx.font='bold '+size+'px HoK';ctx.textAlign='center'
       const icon=urgent?size+6:0
-      const impact=urgent&&flight?.impact
+      const volley=urgent?flight:later
+      const timer=volley?.at!=null?'~'+impactCountdown(volley.at,t):''
+      const impact=volley?.impact
       const chip=impact?ctx.measureText(impact.label).width+14:0
-      const extra=urgent&&timer?ctx.measureText(timer).width+6+chip:0
+      const extra=timer?ctx.measureText(timer).width+6+chip:0
       const margin=(ctx.measureText(label).width+icon+extra)/2+8
       const right=w>h&&py>h*.36?w-Math.min(176,w*.24):w
       const home=Math.max(margin,Math.min(right-margin,px))
-      const height=size+(urgent?8:6),baseline=size+3
+      const height=size+(volley?8:6),baseline=size+3
       const first=Math.min(h-8,top+size)
       const centerY=first-baseline+height/2
       const find=(taken,above)=>markerPosition(home,centerY,margin,right,h,taken,{above,height,safe:safeField})
@@ -1968,6 +1969,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         if(box)occupied.push(box)
       }
       if(incoming)drawLabel(incoming,true,occupied)
+      if(flight?.critical)drawLabel('Then '+flight.critical.name,false,occupied,flight.critical)
       for(const label of labels)drawLabel(label,false,occupied)
       if(risk){
         const sources=Object.values(risk)

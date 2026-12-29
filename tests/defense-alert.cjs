@@ -63,6 +63,45 @@ async function run(){
       const remaining=await p.evaluate(()=>g.player.hp-512)
       assert.equal(await p.locator('canvas[data-layer="ground"]').count(),Number(webgl))
       await capture('near')
+      // An earlier crystal bolt spends most of the shield. Keep its
+      // countdown and warn about the later tower hit at the same time.
+      await p.evaluate(()=>{
+        const u=g.player
+        Object.assign(u,{hp:310,shield:200,shieldUntil:g.time+1})
+        g.shots.push({u:g.bases[1],x:u.x+2,y:u.y,speed:30,v:u,life:u.life,damage:180})
+        step(0)
+      })
+      for(const label of ['2 shots incoming','~0.07s','Shielded','Then Tower','~0.7s','Lethal'])await check(label)
+      await capture('crossfire')
+      await press('#pause')
+      await press('.pauseMenu nav button:nth-child(2)')
+      const stats=p.locator('.pauseMenu dl')
+      const rows=await stats.evaluate(dl=>Object.fromEntries([...dl.querySelectorAll('dt')].map(dt=>[dt.textContent,dt.nextElementSibling.textContent])))
+      assert.equal(rows['First arrival'],'Crystal · ~0.07s')
+      assert.equal(rows['First shot'],'Shielded · 310 HP left')
+      assert.equal(rows['Tower · ~0.7s'],'Lethal · 0 HP left')
+      assert.equal(rows['Tower targeting you'],'Next ×1.6 · 1.0s')
+      assert.equal(rows['Before reductions'],'819')
+      assert.ok(await stats.evaluate(el=>{
+        const label=[...el.querySelectorAll('dt')].find(dt=>dt.textContent==='Tower · ~0.7s')
+        return label.parentNode.getBoundingClientRect().bottom<=el.getBoundingClientRect().bottom+1
+      }))
+      assert.ok(await stats.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+      await capture('crossfire-stats')
+      await press('#resume')
+      await p.evaluate(()=>pan())
+      await check('Your hero')
+      await check('Tower shot ~0.7s')
+      await check('Lethal')
+      await capture('crossfire-away')
+      await p.evaluate(()=>{
+        g.input.camera=null
+        g.shots.pop()
+        Object.assign(g.player,{hp:g.player.max,shield:0})
+        step(0)
+      })
+      await check('Tower shot incoming')
+      assert.ok(!await p.evaluate(()=>labels.includes('Then Tower')))
       // Change direction on the same match tick. Walking toward the
       // bolt catches it before the shield expires. Walking away breaks
       // the next lock but cannot cancel the projectile in flight.

@@ -2,10 +2,9 @@ import {steeringPath} from './ground-steering.js'
 import {defenseMotion} from './homing-arrival.js'
 import {inSight} from './vision.js'
 import {dist} from './kits.js'
-import {basicDeadline} from './attack-speed.js'
 import {impactTime,advanceTime,tickRate} from './match-clock.js'
 import {defenseTarget,targetable} from './targeting.js'
-import {coverMarch,coverHealth} from './structures.js'
+import {coverMarch,coverHealth,nextDefenseFire} from './structures.js'
 import {groundExit} from './ground-danger.js'
 import {skillPath} from './movement-preview.js'
 import {enemyRanges} from './tower-route.js'
@@ -30,7 +29,7 @@ function crossingTick(g,d,ready,path){
 
 // A live lock can still break before the next shot. Never use this check
 // to dismiss a bolt the tower has already committed.
-export function leavingDefenseRange(g,d,at=impactTime(g.time,Math.max(basicDeadline(d),d.stun)-g.time),path=acquisitionPath(g)){
+export function leavingDefenseRange(g,d,at=nextDefenseFire(d,g.time),path=acquisitionPath(g)){
   if(!path||!Number.isFinite(at))return false
   if(g.player.nimbus&&at>=g.player.recall)return true
   return (!!g.player.nimbus||at<=g.time+2)&&dist(d,path(at))>d.range
@@ -38,7 +37,7 @@ export function leavingDefenseRange(g,d,at=impactTime(g.time,Math.max(basicDeadl
 
 function nextThreat(g,d,path,outside){
   const u=g.player,t=g.time
-  const due=impactTime(t,Math.max(basicDeadline(d),d.stun)-t)
+  const due=nextDefenseFire(d,t)
   if(d.stun>t+1||!Number.isFinite(due)||u.recall&&u.recall<=due)return
   const focus=d.focus
   if(focus===u){

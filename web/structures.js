@@ -362,7 +362,10 @@ export function siege(g,u,target){
 // Chain counts shots already launched at the current hero.
 export const shotMultiplier=d=>Math.min(3,1+.6*(d.chain||0))
 export const nextShotLabel=d=>'Next ×'+shotMultiplier(d).toFixed(1)
-export const nextShotPower=(d,t)=>Math.round((d.kind==='tower'?towerAttack(d.tier,Math.max(t,d.next||0)):d.atk)*shotMultiplier(d))
+// A fractional deadline, a disable or the previous attack animation can
+// move the actual launch onto the next half-minute power increase.
+export const nextDefenseFire=(d,t)=>impactTime(t,Math.max(basicDeadline(d)||0,d.stun||0)-t)
+export const nextShotPower=(d,t)=>Math.round((d.kind==='tower'?towerAttack(d.tier,nextDefenseFire(d,t)):d.atk)*shotMultiplier(d))
 
 // The protection penalty can outlast a disable or a change of target.
 // At overlapping towers, describe the greatest immediate threat first.
@@ -405,9 +408,11 @@ export function defenseLight(d,t,emitter=false){
   return left>0&&left<.32?1-left/.32:0
 }
 
-// Keep every shot on the first impact tick in registration order so the
-// damage preview can spend one shared set of shields.
-export function defenseFlight(shots,player,t,first,g){
+export const defenseName=kind=>kind==='tower'?'Tower':kind==='base'?'Crystal':'Fountain'
+
+// Resolve each flight once against the same movement path. Preserve shot
+// registration order for ties, including overlapping tower and crystal fire.
+export function defenseFlight(shots,player,t,arrivals,g){
   if(!player.hp)return
   let count=0,at,kind,walk
   for(const s of shots){
@@ -420,14 +425,11 @@ export function defenseFlight(shots,player,t,first,g){
     walk??=defenseMotion(g,player)
     const hit=homingArrival(s,t,player,s.flyAt,walk)
     if(!Number.isFinite(hit))continue
-    if(at==null||hit<at){
-      at=hit;kind=source
-      if(first)first.length=0
-    }
-    if(hit===at)first?.push(s)
+    if(at==null||hit<at){at=hit;kind=source}
+    arrivals?.push({at:hit,u:s.u,power:s.damage,structure:source!=='fountain'})
   }
   if(!count)return
-  const name=kind==='tower'?'Tower':kind==='base'?'Crystal':'Fountain'
+  const name=defenseName(kind)
   return {at,name,label:count>1?count+' shots incoming':name+' shot incoming'}
 }
 
