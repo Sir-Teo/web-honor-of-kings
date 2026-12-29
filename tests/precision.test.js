@@ -591,3 +591,50 @@ test('a new swipe through the buffer can replace a lost precision target even in
     assert.equal(g.lockedTarget(),retarget?minion:null)
   }
 })
+
+test('precision counts down to the first usable lift through overlapping control and attack recovery',()=>{
+  for(const [stun,next,first,action,wait] of [
+    [1,.4,29,'attack','1.0s'],[.32,.45,9,'queue','0.3s'],[.1,.4,7,'queue','0.3s']
+  ]){
+    const {g,p,hero,down,move,up,control}=setup('lift',{autoAttack:false})
+    g.bot=g.defend=()=>{}
+    g.wave=Infinity
+    Object.assign(p,{stun,next})
+    const name=hero.hero.name+'\n'
+    down()
+    move(22,20)
+    assert.equal(precisionHint(g),name+(action==='attack'?'Attack':'Queue')+' in '+wait)
+    assert.equal(g.time,0)
+    assert.ok(!g.input.lock&&!g.input.bufferedAttack)
+    for(let i=0;i<first;i++){
+      assert.doesNotMatch(precisionHint(g),/Release to |Lock only/)
+      g.tick(1/30)
+    }
+    assert.equal(precisionHint(g),name+'Release to '+action)
+    assert.ok(up(22,1100))
+    assert.equal(control.releaseLock.target,hero)
+    Object.assign(g.input,{attack:true,attackPressed:true,attackMode:'basic'})
+    g.tick(1/30,{target:hero,life:hero.life,lock:control.releaseLock})
+    g.input.attack=false
+    if(action==='queue')assert.equal(g.input.bufferedAttack.target,hero)
+    while(g.input.bufferedAttack&&g.time<1.1)g.tick(1/30)
+    assert.equal(p.attackAt,Math.ceil(Math.max(stun,next)*30)/30)
+  }
+})
+
+test('precision waits for the latest control deadline and avoids timing an unavailable lift',()=>{
+  const {g,p,hero,down,move}=setup()
+  down()
+  move(22)
+  const name=hero.hero.name+'\n'
+  Object.assign(p,{stun:.3,moonUntil:.6,next:.45,silence:2})
+  assert.equal(precisionHint(g),name+'Attack in 0.6s')
+  p.shotReady=.8
+  assert.equal(precisionHint(g),name+'Attack in 0.8s')
+  p.chargingAt=0
+  assert.equal(precisionHint(g),name+'Lock only')
+  p.chargingAt=null
+  g.input.attack=true
+  g.input.attackMode='minion'
+  assert.equal(precisionHint(g),name+'Lock only')
+})

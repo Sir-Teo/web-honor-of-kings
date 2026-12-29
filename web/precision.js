@@ -3,7 +3,7 @@ import {earlierMoves,firstOutside} from './pointer-samples.js'
 import {attackControls} from './assets/attack-controls.js'
 import {attackButtons} from './assets/attack-buttons.js'
 import {cancelAttack,lockedPress} from './attack-input.js'
-import {tenthsLeft,tickRate} from './match-clock.js'
+import {advanceTime,impactTime,tenthsLeft,tickRate} from './match-clock.js'
 import {basicReady,basicDeadline,attackTapWindow,swingBlocked} from './attack-speed.js'
 import {afterPrecisionLift,tapRangeRisk} from './attack-reach.js'
 import {dist} from './kits.js'
@@ -35,14 +35,24 @@ export function precisionHint(g){
   if(aim.opening)return name+'\nNext lock'
   if(dist(u,target)>g.attackReach())return name+'\nOut of range'
   const scene=afterPrecisionLift(g)
+  const ready=at=>basicReady(u,at)&&!swingBlocked(u,at)
   if(!scene.canTapAttack(target)){
-    const wait=basicDeadline(u)
-    if(wait>t+attackTapWindow+1e-8)return name+'\nQueue in '+tenthsLeft(wait,t+attackTapWindow)+'s'
+    // Recovery accepts an early tap. Control and channels can discard
+    // the whole input tick, so they must end by the tick after release.
+    const free=Math.max(u.stun||0,u.moonUntil||0,u.shotReady||0,u.beam||0,u.star?.returnAt||0)
+    const opens=Math.max(basicDeadline(u)-attackTapWindow,free-1/tickRate)
+    if(opens>t+1e-8&&Number.isFinite(opens)){
+      scene.time=impactTime(t,opens-t)
+      // A second finger or an untimed lock can still prevent the swing.
+      if(scene.canTapAttack(target)){
+        const action=ready(advanceTime(scene.time,1/tickRate))?'Attack':'Queue'
+        return name+'\n'+action+' in '+tenthsLeft(scene.time,t)+'s'
+      }
+    }
     return name+'\nLock only'
   }
   const risk=tapRangeRisk(scene,target)
-  const next=t+1/tickRate
-  return name+'\n'+(risk||(basicReady(u,next)&&!swingBlocked(u,next)?'Release to attack':'Release to queue'))
+  return name+'\n'+(risk||(ready(advanceTime(t,1/tickRate))?'Release to attack':'Release to queue'))
 }
 
 export function precisionControl(g,view,button,wheel,beforeAction,cancelPortraitPresses){
