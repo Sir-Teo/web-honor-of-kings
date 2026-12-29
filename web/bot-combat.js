@@ -271,6 +271,7 @@ export function inPosition(u,v,d,i,reach=u.range,t=Infinity){
     if(impactTime(t,dajiRelease(i)+flight)<takeoffTick(v,t))return true
     return !i&&!!soulTouchdown(t,t+dajiRelease(0),u,strikeFacing(u,{x:(v.x-u.x)/(d||1),y:(v.y-u.y)/(d||1)}),v)
   }
+  if(id===106&&i===1&&v.halberd&&Number.isFinite(t)&&impactTime(t,windHit)>=takeoffTick(v,t))return false
   if(id===106&&!i)return d<=fanDistance+fanFront
   if(id===106&&i===2)return !!v.hero&&d<=stormRadius
   if(i===2&&([110,142,169].includes(id)&&!v.hero||u.volley&&d>3))return false
@@ -465,7 +466,7 @@ export function leadAim(g,u,v,i,d,maxLead=9){
   if(opponentLevel(g,u)==='Easy')return
   const id=u.hero.id,shot=timing[id]?.[i]
   if(id===538&&i===2&&ultimateShape(u,g.time)!==sweepShape)return
-  if(!shot||!d)return
+  if(!shot||!d||id===106&&i===1&&v.halberd)return
   if(groundCast(id,i)){
     const p=blastPoint(g,u,v,shot[0])
     if(p===v)return

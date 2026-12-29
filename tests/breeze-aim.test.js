@@ -1,11 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {Match} from '../web/game.js'
+import {inPosition} from '../web/bot-combat.js'
+import {incomingHits} from '../web/team-aid.js'
+import {groundWarning} from '../web/ground-danger.js'
 import {heroes} from '../web/heroes.js'
 import {placeTargets} from '../web/practice.js'
 import {shape,areaLanding,breeze} from '../web/aim.js'
 import {blastGuide,blastPreview} from '../web/blast-aim.js'
-import {areaHighlights} from '../web/area-aim.js'
+import {areaHighlights,tapArea} from '../web/area-aim.js'
 import {skillRing} from '../web/skill-indicators.js'
 import {castAreas} from '../web/ground-aim.js'
 import {requestSkill} from '../web/skill-buffer.js'
@@ -198,4 +201,96 @@ if(process.env.BREEZE_SWEEP)test('Breeze labels and highlights across open groun
     }else if(marked)stats.falseHits++
   }
   assert.deepEqual(stats,{cases:720,hits:509,late:99,missed:0,falseHits:0,wrongPoint:0})
+})
+
+function leap(frame,distance,clock=0,wait=0){
+  const g=new Match(hero(106),{leadAim:true},null,heroes,null,'Standard',null,hero(123))
+  const [u,v]=g.heroes
+  g.bot=g.defend=()=>{}
+  const step=n=>{while(n-->0)g.tick(1/tickRate)}
+  g.time=clock/tickRate
+  Object.assign(u,{x:46,y:50})
+  Object.assign(v,{x:50,y:50,hp:10000,max:10000})
+  assert.ok(g.cast(v,2,{x:1,y:0,distance:5}))
+  step(frame)
+  if(wait)u.silence=(clock+frame+wait)/tickRate
+  const aim={x:1,y:0,distance}
+  Object.assign(g.input,{preview:aim,shape:breeze,castTarget:v})
+  const read=(hidden=new Set())=>blastGuide(g,hidden,blastPreview(g))
+  function cast(){
+    g.input.preview=g.input.castTarget=null
+    assert.ok(requestSkill(g,1,aim))
+  }
+  return {g,u,v,read,cast,step}
+}
+
+test('windup damage, the takeoff boundary and landing scans agree for both players',()=>{
+  for(const [frame,distance,expected] of [[0,4,17],[1,4],[9,4],[22,9],[23,6.5],[23,9,45],[28,9,45],[29,9,46]]){
+    const {g,u,v,read,cast,step}=leap(frame,distance)
+    const at=expected?expected/tickRate:undefined
+    const guide=read(),hit=guide.contacts.get(v)
+    assert.equal(hit?.at,at)
+    assert.equal(read(new Set([v])).description.includes('Lu Bu'),false)
+    if(frame<18)assert.equal(inPosition(u,v,4,1,u.range,g.time),frame===0)
+    if(frame===1)assert.equal(guide.hint,'Breeze 0.6s · Lu Bu dodges')
+    if(frame===0)assert.equal(hit.label,'Resist · −300 HP')
+    if(expected>=45)assert.equal(hit.label,'Launch · −240 HP')
+    const marks=[]
+    areaHighlights(g,breeze,guide.plan.center,new Set(),e=>marks.push(e))
+    assert.deepEqual(marks,hit?[v]:[])
+    cast()
+    step(8)
+    g.player=v
+    assert.equal(groundWarning(g)?.at,at)
+    assert.equal(incomingHits(g,v)?.find(h=>h.u===u)?.at,at)
+    g.player=u
+    step(14)
+    assert.equal(v.hp,hit?.remaining??v.max)
+    assert.equal(!!v.launchedUntil,!!hit?.launch)
+    assert.equal(g.practice.recentHits.length,Number(!!hit))
+  }
+})
+
+test('control immunity expires on the landing tick for every phase of the match clock',()=>{
+  for(let clock=0;clock<tickRate;clock++){
+    const {g,v,read,cast,step}=leap(23,9,clock)
+    const at=(clock+45)/tickRate
+    assert.equal(v.indomitable,at)
+    assert.equal(read().contacts.get(v).launch,1.5)
+    cast()
+    step(21)
+    assert.equal(v.hp,v.max)
+    step(1)
+    assert.equal(g.time,at)
+    assert.equal(v.launchedUntil,(clock+90)/tickRate)
+  }
+})
+
+test('a Breeze queued before takeoff can catch Lu Bu on its final scan at touchdown',()=>{
+  const {g,v,read,cast,step}=leap(17,9,0,6)
+  const hit=read().contacts.get(v)
+  assert.equal(hit.at,1.5)
+  assert.deepEqual(hit.point,v.halberd.to)
+  cast()
+  assert.ok(g.input.bufferedSkill)
+  step(27)
+  assert.equal(read().contacts.get(v).at,hit.at)
+  step(1)
+  assert.equal(v.hp,hit.remaining)
+  assert.equal(v.launchedUntil,3)
+})
+
+test('group aim widens Breeze for a real second contact and keeps a centered tap after takeoff wins',()=>{
+  const {g,u,v,step}=leap(0,4)
+  g.settings.groupAim=true
+  const primary=g.makeHero(hero(166),1,1)
+  Object.assign(primary,{x:50,y:54,puppet:true})
+  g.heroes.push(primary)
+  g.units.push(primary)
+  const direct=aimAt(u,primary)
+  const aim=()=>tapArea(g,breeze,primary,direct,false)
+  const center=areaLanding(u,breeze,aim())
+  assert.ok(dist(center,primary)<breeze.width&&dist(center,v)<breeze.width)
+  step(1)
+  assert.equal(aim(),undefined)
 })

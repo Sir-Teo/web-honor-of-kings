@@ -1,4 +1,5 @@
 import {tickRate,impactTime} from './match-clock.js'
+import {takeoffTick,halberdLandingPoint} from './lu-bu.js'
 import {qiaoActions} from './assets/qiao-actions.js'
 import {fanOrigin} from './assets/shot-origins.js'
 
@@ -21,12 +22,16 @@ export function windZone(center,start){
 // scan, while invulnerability or Shroud consumes the one contact.
 export function windContact(t,zone,u,positionAt){
   if(zone.strike?.u.retired||zone.struck?.has(u)||zone.at<=t+1e-8)return
-  const last=zone.lastScan??zone.at
+  const last=zone.lastScan??zone.at,lift=takeoffTick(u,t)
   for(let n=0;n<windScans&&zone.at+n/tickRate<=last+1e-8;n++){
     const at=impactTime(t,zone.at+n/tickRate-t)
     if(u.untargetableUntil>at)continue
-    if(positionAt){
-      const p=positionAt(at),dx=p.x-zone.x,dy=p.y-zone.y
+    // Lu Bu is stationary during windup, then absent until his
+    // destination becomes eligible before the landing tick's scan.
+    const land=halberdLandingPoint(u,at)
+    if(at>=lift&&!land)continue
+    if(positionAt||u.halberd){
+      const p=land??(u.halberd?u:positionAt(at)),dx=p.x-zone.x,dy=p.y-zone.y
       if(dx*dx+dy*dy>zone.radius*zone.radius)continue
     }
     return at

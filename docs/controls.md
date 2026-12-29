@@ -745,7 +745,7 @@ Hold **Take It for a Spin** to preview the first hit. The six pulses start after
 
 Steer or aim Flash to see where the next pulse will reach. With **Lead** on, the guide follows visible runners. If **Robo Smash** or the **Overcharge** slam will hit first or on the same tick, HP estimates wait for that attack to resolve. The damage ring clears after the sixth hit while the animation finishes.
 
-For **Xiao Qiao**, hold **Honeysweet Breeze** to see which heroes the whirlwind can launch and how much HP they could lose. The countdown includes time spent waiting to cast. With **Lead** on, the guide follows visible movement through all six checks, including enemies who enter after the whirlwind opens. Drag to place the circle yourself. After release, the countdown follows the next predicted hit and each hero’s label clears after contact.
+For **Xiao Qiao**, hold **Honeysweet Breeze** to see which heroes the whirlwind can launch and how much HP they could lose. The countdown includes time spent waiting to cast. With **Lead** on, the guide follows visible movement through all six checks, including enemies who enter after the whirlwind opens. Drag to place the circle yourself. After release, the countdown follows the next predicted hit and each hero’s label clears after contact. **Lu Bu dodges** means his takeoff will prevent the hit. You can still aim at his landing circle if he will touch down before the whirlwind ends.
 
 Try **Pair** in Practice with **Group** on to launch two heroes with one tap. **Shielded** can still mean a launch. **Resist** means the target can take damage but stay on the ground. The estimate accounts for a fan already in flight and meteors already falling on that hero.
 
@@ -1037,7 +1037,7 @@ Against Wang Zhaojun’s **Frigid Prison**, **Entering** means your current path
 
 In **Practice → Enemy cast**, pick **Frigid Prison** and select **Fix aim here**. Walk out before the circle appears, then turn back. You have 0.9 seconds from the first visible ring to impact. Wukong’s **Block** prompt follows the predicted hit and clears when you steer away. Consort Yu’s **Resist** prompt appears only when her brief control immunity would cover impact.
 
-Against Xiao Qiao’s **Honeysweet Breeze**, **Entering** counts down to the first moment the whirlwind can catch you on your current path. The circle stays dangerous for six checks. In **Practice → Enemy cast**, choose **Honeysweet Breeze** and fix the aim. Stay outside the 2.4-unit circle through the last check, 0.73 seconds after casting. The flower lingers after the danger ends.
+Against Xiao Qiao’s **Honeysweet Breeze**, **Entering** counts down to the first moment the whirlwind can catch you on your current path. The circle stays dangerous for six checks. In **Practice → Enemy cast**, choose **Honeysweet Breeze** and fix the aim. Stay outside the 2.4-unit circle through the last check, 0.73 seconds after casting. The flower lingers after the danger ends. During Lu Bu’s leap the warning checks his landing point, even if he is still outside the circle.
 
 **In Breeze** warns when Flash would take you into a remaining check. Shroud or invulnerability blocks the hit for that cast. Becoming untargetable lets you skip checks, but you can still be launched if you become targetable while the circle is active.
 

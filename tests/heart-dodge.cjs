@@ -57,9 +57,19 @@ async function run(){
         await p.evaluate(()=>step(2))
         await p.waitForFunction(()=>document.querySelector('.spell.s2').dataset.searchHint==='Search 2/12 · No target')
         assert.ok(await p.evaluate(()=>g.fx.some(f=>f.kind==='meteor')))
-        assert.equal(await p.evaluate(()=>{step(12);return g.practice.recentHits.length}),0)
+        const wind=p.locator('.spell.s1')
+        const hold=await skillGesture(p,wind,true)
+        await hold.down()
+        const dodge='Breeze 0.6s · Lu Bu dodges'
+        await p.waitForFunction(s=>document.querySelector('.spell.s1').dataset.blastHint===s,dodge)
+        assert.ok((await wind.getAttribute('aria-description'))?.includes(dodge))
+        assert.ok((await p.innerText('#status span')).includes(dodge))
+        if(process.env.CAPTURE)await p.screenshot({path:'.work/breeze-dodge-'+(webgl?'3d-':'')+width+'.png'})
+        await hold.up()
+        assert.equal(await p.evaluate(()=>{step(22);return g.practice.recentHits.length}),0)
+        await p.waitForFunction(()=>!document.querySelector('.spell.s1').dataset.blastHint)
         assert.deepEqual(errors,[])
-        console.log(width,height,webgl?'WebGL':'Canvas','meteor selection, dodge and next search')
+        console.log(width,height,webgl?'WebGL':'Canvas','meteor search and Breeze dodge')
         await p.close()
         continue
       }

@@ -188,7 +188,7 @@ export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,colo
     return
   }
   const center=destination(start,at)
-  u.indomitable=Math.max(u.indomitable||0,t+landing)
+  u.indomitable=Math.max(u.indomitable||0,advanceTime(t,landing))
   u.busy=t+sweepContact
   // The launch can consume a spell shield. The later sweep can move.
   g.warn(u,center,arenaRadius,landing,'landing').strike={u,life:u.life,slot:i,power:()=>0,stun:true}

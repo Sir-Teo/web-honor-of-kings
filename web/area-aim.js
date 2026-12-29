@@ -1,6 +1,7 @@
 import {open,travel} from './nav.js'
 import {previewWait,castOrigin} from './skill-buffer.js'
 import {areaLanding,arrowsOfGold,breeze,shape,targetedLeap} from './aim.js'
+import {takeoffTick,halberdLandingPoint} from './lu-bu.js'
 import {windZone,windContact} from './qiao-timing.js'
 import {goldSchedule} from './garuda-motion.js'
 import {fieldClock,nextScan} from './pulse-fields.js'
@@ -46,6 +47,11 @@ export {blastPoint}
 // Breeze can catch a runner after the opening scan. Replay only visible
 // movement, using the same pre-walk positions as the match queue.
 export function breezePoint(g,v,zone){
+  if(v.halberd){
+    const at=windContact(g.time,zone,v)
+    const dodge=at==null&&takeoffTick(v,g.time)!==Infinity&&distance(v,zone)<=zone.radius
+    return {at,point:at==null?v:halberdLandingPoint(v,at)??v,dodge}
+  }
   const track=g.settings?.leadAim&&projectileStride(g,g.player,v)
   const first=Math.ceil((zone.at-g.time)*tickRate-1e-8)
   const count=1+Math.round((zone.lastScan-zone.at)*tickRate)
@@ -95,6 +101,7 @@ export function pulsePoint(g,v,field,start=0,speedAt){
 }
 
 export function groundPoint(g,v,delay){
+  if(v.halberd&&g.player.hero.id===106)return v
   if(v.nimbus&&delay&&g.player.hero.id===112)return ordnancePath(g,impactTime(g.time,delay))(v)??v
   if(!g.settings?.leadAim||!delay)return v
   // Predict through an earlier shell or a slow wearing off. Keep the
@@ -199,7 +206,11 @@ function crossings(a,b,visit){
 // second hero should never pull a centered hit off the priority target.
 const margin=.15
 export function groupAim(g,u,spec,primary,original,predict,{drift=0,protectStop=true}={}){
-  if(!eligible(g,u,primary)||g.concealed(primary,u.team))return
+  // Keep a centered tap when widening it would only cover a hero
+  // who is untargetable throughout the wind's contact window.
+  const escapes=v=>spec===breeze&&v.halberd&&windContact(g.time,
+    windZone(v,g.time+(u===g.player?previewWait(g,1):0)),v)==null
+  if(!eligible(g,u,primary)||g.concealed(primary,u.team)||escapes(primary))return
   const first=predict?predict(primary):primary
   const base=areaLanding(u,spec,original)
   const gap=distance(base,first)
@@ -208,7 +219,7 @@ export function groupAim(g,u,spec,primary,original,predict,{drift=0,protectStop=
   for(const v of g.heroes){
     if(v===primary||!eligible(g,u,v))continue
     if(!predict&&distance(first,v)>2*spec.width)continue
-    if(g.concealed(v,u.team))continue
+    if(g.concealed(v,u.team)||escapes(v))continue
     const p=predict?predict(v):v
     if(distance(first,p)<=2*spec.width&&distance(u,p)<=spec.reach+spec.width)points.push(p)
   }
@@ -294,7 +305,9 @@ export function areaHighlights(g,spec,center,hidden,mark,trace){
   const field=spec===arrowsOfGold?goldZone(center,g.time+previewWait(g,0)):
     hero.id===152&&spec===shape(hero,2)&&winterZone(center,advanceTime(g.time,previewWait(g,2)+iceRelease[2]))
   for(const v of g.heroes){
-    if(hidden.has(v)||!eligible(g,g.player,v))continue
+    if(hidden.has(v))continue
+    const landing=zone&&v.halberd&&v.hp&&v.team!==g.player.team
+    if(!landing&&!eligible(g,g.player,v))continue
     const scan=field?pulsePoint(g,v,field):zone&&breezePoint(g,v,zone)
     const p=scan?scan.point:groundPoint(g,v,delay),d=distance(center,p)
     const inside=scan?scan.at!=null:d<=spec.width

@@ -1,4 +1,5 @@
 import {recallTick} from './wukong.js'
+import {halberdLandingPoint} from './lu-bu.js'
 import {windContact} from './qiao-timing.js'
 import {guidedBlast,flashTooLate,blastProtected,blastLanding} from './blast-danger.js'
 import {tremorProtected,tremorName,tremorLanding} from './tremor-danger.js'
@@ -220,7 +221,9 @@ export function groundWarning(g,flashing=false){
     const preview=(guided||w.kind==='dread'||w.magma||w.tremor)&&flashing?.x!=null&&insideWarning(w,flashing)
     const walking=guided&&!flashing&&(u.nimbus||steering(g,u))&&imminent(g,u,w)
     if(walking)walk??=steeringPath(g,u)
-    const path=walking?walk:w.kind==='dread'&&!flashing&&defenseMotion(g,u)
+    const catching=w.kind==='breeze'&&u.halberd&&!flashing
+    const path=catching?at=>halberdLandingPoint(u,at)??u:
+      walking?walk:w.kind==='dread'&&!flashing&&defenseMotion(g,u)
     if(!inside&&!preview&&!path)continue
     const at=inside||path?groundContact(g,u,w,u,path||undefined):undefined
     // A brief crossing is harmless if the next step takes the hero

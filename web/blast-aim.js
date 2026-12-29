@@ -5,7 +5,7 @@ import {areaSlot,groundDelay,blastSlot,blastOrigin,tapArea,groundPoint,breezePoi
 import {garudaDamage,featherSlow,wingShield,blessingDuration} from './garuda.js'
 import {activeField} from './pulse-fields.js'
 import {windZone,windWarning,windHit,windLaunch} from './qiao-timing.js'
-import {fallingMeteor} from './meteor-contacts.js'
+import {fallingMeteor,dodgesMeteor} from './meteor-contacts.js'
 import {fanPreview} from './fan-aim.js'
 import {qiaoDamage} from './xiao-qiao.js'
 import {controlDuration} from './boots.js'
@@ -140,6 +140,7 @@ function beforeBreeze(g,v,plan,at,fan){
   for(const f of g.fx){
     if(f.owner!==g.player||f.target!==v||!fallingMeteor(f,g.time))continue
     const time=impactTime(g.time,f.start+f.duration-g.time)
+    if(dodgesMeteor(v,g.time,time))continue
     if(time<at||time===at&&(plan.start==null||f.start<=plan.start))
       hits.push({at:time,u:f.owner,slot:2,magic:true,spell:true,power:f.power})
   }
@@ -232,15 +233,16 @@ function contact(g,v,plan,point,priority,at,fan){
 }
 
 const percent=rate=>Math.round(rate*1000)/10+'%'
-function breezeGuide(t,plan,contacts,trails,hits,fan){
+function breezeGuide(t,plan,contacts,trails,hits,fan,dodge){
   if(plan.active&&!hits.length)return
   const first=hits.length?Math.min(...hits.map(h=>h.at)):plan.at
   const timer='Breeze '+impactCountdown(first,t)
   const airborne=h=>Math.round(h.launch*100)/100+'s airborne'
   const lines=hits.map(h=>h.target.hero.name+' · '+h.label+
     (h.at>first?' in '+impactCountdown(h.at,t):'')+(h.launch?' · '+airborne(h):''))
+  if(dodge)lines.push(dodge.hero.name+' dodges')
   const lift=hits.find(h=>h.launch)
-  const detail=lift&&hits.every(h=>h.launch===lift.launch)?' · '+airborne(lift):''
+  const detail=dodge&&!hits.length?' · '+lines[0]:lift&&hits.every(h=>h.launch===lift.launch)?' · '+airborne(lift):''
   return {plan,contacts,trails,fan,hint:timer+detail,description:[timer,...lines].join(' · ')}
 }
 
@@ -298,9 +300,11 @@ export function blastGuide(g,hidden,preview,flash){
   const spin=spec===hurricaneHammer,air=spec===airBomb
   const radius=spin||spec===goldenBlessing?spec.reach:air?spec.radius:spec.width
   const fan=spec===breeze&&u.fan?fanPreview(g,u,null,e=>hidden.has(e)):undefined
+  let dodge
   for(const v of air?g.units:g.heroes){
     if(!v.hero&&!v.buff||v.team===u.team||!v.hp||v.retired||hidden.has(v)||plan.zone?.struck?.has(v))continue
     const scan=plan.field?pulsePoint(g,v,plan.field):spec===breeze&&breezePoint(g,v,plan.zone)
+    if(scan?.dodge)dodge=v
     const at=scan?scan.at:plan.at
     const point=scan?scan.point:groundPoint(g,v,at-t)
     const inside=scan?at!=null:enemyDistance(u,v,center,radius,at,point)>=0
@@ -346,7 +350,7 @@ export function blastGuide(g,hidden,preview,flash){
     return {plan,contacts,trails,description:[timer,...lines].join(' · ')}
   }
   if(spec===arrowsOfGold)return goldGuide(g,hidden,plan,contacts,trails,hits)
-  if(spec===breeze)return breezeGuide(t,plan,contacts,trails,hits,fan)
+  if(spec===breeze)return breezeGuide(t,plan,contacts,trails,hits,fan,dodge)
   const rates=[...new Set(hits.map(h=>h.slow).filter(Boolean))].sort((a,b)=>b-a)
   const grenade=spec===blowfish
   const detail=rates.length?' · '+rates.map(percent).join('/')+' slow':grenade?' · Sight 2s':''
