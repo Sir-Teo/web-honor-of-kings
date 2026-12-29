@@ -9,8 +9,8 @@ import {advanceTime,tickRate} from './match-clock.js'
 // For mobile attacks, sample the current visible center again on each frame.
 export const leapZone=w=>w.kind==='landing'||w.kind==='halberdSweep'
 export const contactRadius=w=>leapZone(w)||w.kind==='timeLapse'?w.radius+1e-8:w.radius
-export const guidedBlast=w=>w.kind==='afterglow'||w.kind==='grenade'||w.kind==='air'||w.kind==='breeze'||w.kind==='prison'||
-  w.kind==='slam'||w.kind==='judgment'||w.kind==='timeLapse'||leapZone(w)||w.kind==='thrust'
+export const delayedBlast=w=>w.kind==='afterglow'||w.kind==='grenade'||w.kind==='air'||w.kind==='prison'||w.kind==='slam'
+export const guidedBlast=w=>delayedBlast(w)||w.kind==='breeze'||w.kind==='judgment'||w.kind==='timeLapse'||leapZone(w)||w.kind==='thrust'
 
 // Use the same squared range gate as Match.enemies before the angle test.
 // Only bot movement pads the boundary to leave room for another step.

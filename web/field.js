@@ -4511,7 +4511,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const ice=iceAim&&[...iceAim.contacts,...iceAim.wave.values(),
       ...iceAim.dodges.map(target=>({target,label:'Takeoff dodge',color:'#b5d9ec'}))]
     if(pierce)for(const {target,p,inside} of pierce.trails)markStride(target,p,inside)
-    if(fanLabels?.length||pierce||ice?.length||clock?.center||blastAim?.contacts.size||blastAim?.shieldLabel||sweepAim?.contacts.size||tempest||whirl||magma?.contacts.length||tremor?.contacts.length||advance?.target){
+    if(fanLabels?.length||pierce||ice?.length||clock?.center||blastAim?.contacts.size||blastAim?.dodges?.length||blastAim?.shieldLabel||sweepAim?.contacts.size||tempest||whirl||magma?.contacts.length||tremor?.contacts.length||advance?.target){
       const taken=occupied.concat(barControls),labels=fanLabels??[]
       const reserve=(x,y)=>taken.push({left:x-s*.6,right:x+s*.6,top:y-1.8*s,bottom:y+s*.3})
       reserve(...hudPoint(player))
@@ -4583,6 +4583,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         if(contact.sling)slingHint=e.hero.name+' · '+text
         reserve(x,y)
         labels.push({x,y,text,color:hit.lethal?'#ffab98':color})
+      }
+      if(blastAim?.dodges)for(const target of blastAim.dodges){
+        const [x,y]=hudPoint(target)
+        if(x<0||x>w||y<0||y>h)continue
+        reserve(x,y)
+        labels.push({x,y,text:'Takeoff dodge',color:'#b5d9ec'})
       }
       if(blastAim?.shieldLabel){
         const [x,y]=hudPoint(player)

@@ -1,7 +1,7 @@
 import {drawInterrupted} from './control.js'
 import {pulseWave} from './pulse-aim.js'
 import {afterglow,areaLanding,arrowsOfGold,goldenBlessing,breeze,shape,skillLockChange} from './aim.js'
-import {areaSlot,groundDelay,blastSlot,blastOrigin,tapArea,groundPoint,breezePoint,goldZone,pulsePoint} from './area-aim.js'
+import {areaSlot,groundDelay,blastSlot,blastOrigin,tapArea,groundImpact,breezePoint,goldZone,pulsePoint} from './area-aim.js'
 import {garudaDamage,featherSlow,wingShield,blessingDuration} from './garuda.js'
 import {activeField} from './pulse-fields.js'
 import {windZone,windWarning,windHit,windLaunch} from './qiao-timing.js'
@@ -125,8 +125,8 @@ function priorBombs(g,v,plan){
     const at=impactTime(g.time,b.at-g.time)
     if(at>plan.at)continue
     const radius=bombRadius(b.kind)
-    const p=groundPoint(g,v,at-g.time)
-    if(enemyDistance(b.u,v,b.center,radius,at,p)<0)continue
+    const p=groundImpact(g,v,at)
+    if(!p||enemyDistance(b.u,v,b.center,radius,at,p)<0)continue
     hits.push({at,u:b.u,power:b.damage,spell:true,ordnance:b.kind,rank:b.rank,slowAfterDamage:true})
   }
   return hits
@@ -297,7 +297,7 @@ export function blastGuide(g,hidden,preview,flash){
   if(slot==null||!u.hp||g.replay||g.botPlayer||g.winner!=null||i.cancel||i.castError)return
   const plan=preview||(u.hero.id===117&&hammerPlan(g,flash))||pending(g,slot)
   if(!plan)return
-  const {center,spec}=plan,contacts=new Map(),trails=[]
+  const {center,spec}=plan,contacts=new Map(),trails=[],dodges=[]
   const spin=spec===hurricaneHammer,air=spec===airBomb
   const radius=spin||spec===goldenBlessing?spec.reach:air?spec.radius:spec.width
   const fan=spec===breeze&&u.fan?fanPreview(g,u,null,e=>hidden.has(e)):undefined
@@ -307,7 +307,11 @@ export function blastGuide(g,hidden,preview,flash){
     const scan=plan.field?pulsePoint(g,v,plan.field):spec===breeze&&breezePoint(g,v,plan.zone)
     if(scan?.dodge)dodge=v
     const at=scan?scan.at:plan.at
-    const point=scan?scan.point:groundPoint(g,v,at-t)
+    const point=scan?scan.point:groundImpact(g,v,at)
+    if(!point){
+      if(dist(v,center)<=radius)dodges.push(v)
+      continue
+    }
     const inside=scan?at!=null:enemyDistance(u,v,center,radius,at,point)>=0
     if(point!==v&&(!v.nimbus||g.settings.leadAim)&&(inside||v===i.castTarget||dist(v,center)<=radius))
       trails.push({target:v,p:point,inside})
@@ -319,6 +323,8 @@ export function blastGuide(g,hidden,preview,flash){
     }
   }
   const hits=[...contacts.values()]
+  const landing=hits.length===1&&hits[0].point===hits[0].target.halberd?.to
+  const missed=dodges.map(v=>v.hero.name+' dodges')
   if(spec===goldenBlessing){
     const shieldLabel=Math.round(plan.shield)+' shield'
     const lines=hits.map(h=>h.target.hero.name+' · '+h.label)
@@ -347,8 +353,8 @@ export function blastGuide(g,hidden,preview,flash){
     }
     const wave=markWave(g,hidden,plan,contacts)
     if(wave)lines.push(wave)
-    const timer='Bomb in '+impactCountdown(plan.at,t)
-    return {plan,contacts,trails,description:[timer,...lines].join(' · ')}
+    const timer='Bomb in '+impactCountdown(plan.at,t)+(landing?' · Landing':'')
+    return {plan,contacts,trails,dodges,description:[timer,...missed,...lines].join(' · ')}
   }
   if(spec===arrowsOfGold)return goldGuide(g,hidden,plan,contacts,trails,hits)
   if(spec===breeze)return breezeGuide(t,plan,contacts,trails,hits,fan,dodge)
@@ -358,17 +364,20 @@ export function blastGuide(g,hidden,preview,flash){
   const timer=(spin?'Hammer ':grenade?'Grenade ':spec===shockAndAwe?'Slam ':'Afterglow ')+impactCountdown(plan.at,t)
   const lines=hits.map(h=>h.target.hero.name+' · '+h.label+(h.slow?' · '+percent(h.slow)+' slow':'')+
     (h.hpWithoutIce!=null?' · Petrify may trigger Ice Armor':''))
+  lines.unshift(...missed)
   if(spin){
     const edge=hits.some(h=>h.edge)
     const pulses=(edge?'Edge ×1.5 · ':'')+pulseLabel(plan.left)
-    return {plan,contacts,trails,pulses,hint:timer,description:[timer,pulses,...lines].join(' · ')}
+    return {plan,contacts,trails,dodges,pulses,hint:timer,description:[timer,pulses,...lines].join(' · ')}
   }
   const motion=u.swingMotion
   const cancel=grenade&&preview&&!plan.wait&&motion?.strafe!=null&&motion.pulse<2
   const warning=cancel?'Stops Strafe':undefined
   const wave=markWave(g,hidden,plan,contacts)
   if(wave)lines.push(wave)
+  const clock=timer+(landing?' · Landing':'')
+  const notice=warning||!hits.length&&missed[0]
   if(grenade)lines.unshift('Sight 2s')
   if(warning)lines.unshift(warning)
-  return {plan,contacts,trails,hint:timer+(warning?' · '+warning:detail),description:[timer,...lines].join(' · ')}
+  return {plan,contacts,trails,dodges,hint:clock+(notice?' · '+notice:detail),description:[clock,...lines].join(' · ')}
 }

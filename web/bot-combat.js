@@ -271,7 +271,7 @@ export function inPosition(u,v,d,i,reach=u.range,t=Infinity){
     if(impactTime(t,dajiRelease(i)+flight)<takeoffTick(v,t))return true
     return !i&&!!soulTouchdown(t,t+dajiRelease(0),u,strikeFacing(u,{x:(v.x-u.x)/(d||1),y:(v.y-u.y)/(d||1)}),v)
   }
-  if((id===152||id===110&&!i)&&v.halberd&&Number.isFinite(t)){
+  if(id!==106&&groundCast(id,i)&&v.halberd&&Number.isFinite(t)){
     const p=leapPlacement(v,u.hero,i,t)
     return !!p&&dist(u,p)<=spec.reach+spec.width
   }
@@ -472,7 +472,7 @@ export function leadAim(g,u,v,i,d,maxLead=9){
   if(id===538&&i===2&&ultimateShape(u,g.time)!==sweepShape)return
   if(!shot||!d||id===106&&v.halberd)return
   if(groundCast(id,i)){
-    const p=(id===152||id===110)&&v.halberd?leapPlacement(v,u.hero,i,g.time):blastPoint(g,u,v,shot[0])
+    const p=v.halberd?leapPlacement(v,u.hero,i,g.time):blastPoint(g,u,v,shot[0])
     if(!p||p===v)return
     const distance=dist(p,u)
     if(distance>=.01)return {x:(p.x-u.x)/distance,y:(p.y-u.y)/distance,distance}
@@ -530,7 +530,7 @@ export function combatAim(g,u,v,i,d){
     if(id===538)return assistMoon(g,u,v,direct,{lead:true,group:true})??direct
     return botStrike(g,u,id===123?slashArea:clawArea,v,direct)??direct
   }
-  if((id===152||id===110&&!i)&&v.halberd&&!inPosition(u,v,d,i,u.range,g.time))return null
+  if(id!==106&&groundCast(id,i)&&v.halberd&&!inPosition(u,v,d,i,u.range,g.time))return null
   const lead=leadAim(g,u,v,i,d)
   const aim=lead||{x:(v.x-u.x)/(d||1),y:(v.y-u.y)/(d||1),distance:d}
   const spec=u.hero.id===538&&i===2?ultimateShape(u,g.time):shape(u.hero,i)

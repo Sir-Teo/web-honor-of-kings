@@ -59,11 +59,12 @@ export function supportAim(g,hidden){
   const pool=[],trails=[],names=[]
   for(const e of g.units){
     if(e.team===u.team||hidden.has(e)||e.retired||e.kind==='tower'||e.kind==='base')continue
-    // A cloud can cross the whole circle faster than the walking limit.
-    if(!e.nimbus&&enemyDistance(u,e,center,reach,at)<0)continue
+    // Committed flights can cross the circle faster than the walking limit.
+    const flying=e.nimbus||e.halberd
+    if(!flying&&enemyDistance(u,e,center,reach,at)<0)continue
     const p=point(e)
     if(!p)continue
-    const inside=!e.nimbus&&reach===radius||enemyDistance(u,e,center,radius,at,p)>=0
+    const inside=!flying&&reach===radius||enemyDistance(u,e,center,radius,at,p)>=0
     if(inside){
       pool.push(e)
       if(e.hero)names.push(e.hero.name)

@@ -7,7 +7,7 @@ async function run(){
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
     const sizes=webgl?[[740,320]]:[[320,568],[740,320],[1280,720]]
-    for(const [width,height,mode] of [[740,320,'ice'],[740,320,'fan'],[740,320,'storm'],...sizes]){
+    for(const [width,height,mode] of [[740,320,'afterglow'],[740,320,'ice'],[740,320,'fan'],[740,320,'storm'],...sizes]){
       const touch=width<1000
       const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
       p.setDefaultTimeout(webgl?45000:15000)
@@ -17,7 +17,7 @@ async function run(){
       await p.addInitScript(leadAim=>localStorage.setItem('hok.preferences',JSON.stringify({holdSkillInfo:false,autoAttack:false,leadAim})),mode==='ice')
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#solo')
-      await press('.roster button:has-text("'+(mode==='ice'?'Wang Zhaojun':mode?'Xiao Qiao':'Daji')+'")')
+      await press('.roster button:has-text("'+(mode==='afterglow'?'Hou Yi':mode==='ice'?'Wang Zhaojun':mode?'Xiao Qiao':'Daji')+'")')
       await press('#practice')
       await press('.opponents [value="123"]')
       await p.evaluate(async()=>{
@@ -43,33 +43,35 @@ async function run(){
       await press('.practicePicker .gold')
       await p.waitForFunction(()=>window.leap)
       assert.equal(await p.locator('canvas[data-layer="ground"]').count(),Number(webgl))
-      if(mode==='ice'){
+      if(mode==='ice'||mode==='afterglow'){
+        const ice=mode==='ice'
         const button=p.locator('.spell.s1')
         const hold=await skillGesture(p,button,true)
         await hold.down()
         const check=async(state,caption)=>{
           const label=await (await p.waitForFunction(prefix=>[...labels].find(s=>
             typeof s==='string'&&s.startsWith(prefix)),caption)).jsonValue()
-          const hint='Prison 1.2s · '+state
+          const hint=(ice?'Prison 1.2s':'Afterglow 0.8s')+' · '+state
           assert.ok((await button.getAttribute('aria-description'))?.includes(hint))
           assert.ok((await p.innerText('#status span')).includes(hint))
-          if(process.env.CAPTURE)await p.screenshot({path:'.work/prison-leap-'+(webgl?'3d-':'')+(state==='Landing'?'land':'dodge')+'-'+width+'.png'})
+          if(process.env.CAPTURE)await p.screenshot({path:'.work/'+(ice?'prison':'afterglow')+'-leap-'+(webgl?'3d-':'')+(state==='Landing'?'land':'dodge')+'-'+width+'.png'})
           return label
         }
         await check('Lu Bu dodges','Takeoff dodge')
-        await p.evaluate(()=>step(9))
-        const caption=await check('Landing','Freeze 2.5s · −')
+        await p.evaluate(n=>step(n),ice?9:22)
+        if(!ice)await hold.move(100)
+        const caption=await check('Landing',ice?'Freeze 2.5s · −':'Center · −')
         const loss=Number(caption.match(/−(\d+) HP/)[1])
         await hold.up()
         await p.evaluate(()=>step(9))
         await p.waitForFunction(s=>labels.has(s),caption)
-        assert.deepEqual(await p.evaluate(()=>{
-          step(27)
+        assert.deepEqual(await p.evaluate(ice=>{
+          step(ice?27:14)
           const v=g.heroes[1]
-          return [g.practice.recentHits.length,Math.round(v.max-v.hp),v.frozen-g.time]
-        }),[1,loss,2.5])
+          return [g.practice.recentHits.length,Math.round(v.max-v.hp),ice?v.frozen-g.time:g.time]
+        },ice),[1,loss,ice?2.5:1.5])
         assert.deepEqual(errors,[])
-        console.log(width,height,webgl?'WebGL':'Canvas','Prison dodge and landing freeze')
+        console.log(width,height,webgl?'WebGL':'Canvas',ice?'Prison dodge and landing freeze':'Afterglow dodge and landing hit')
         await p.close()
         continue
       }

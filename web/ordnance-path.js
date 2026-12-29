@@ -1,3 +1,4 @@
+import {halberdPoint} from './lu-bu.js'
 import {travel} from './nav.js'
 import {advanceNimbus,copyNimbus,endRecall,nimbusPoint,recallTick,shroudGuardEnd} from './wukong.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
@@ -23,7 +24,7 @@ export function dropsBefore(g,at=Infinity,team){
 // Test the fixed site against the position before the impact tick's
 // walk. Replaying earlier hits spends shields and Shroud only on copies.
 export function projectDrop(g,e,p,{b,time},hits){
-  if(enemyDistance(b.u,e,b.center,bombRadius(b.kind),time,p)<0)return
+  if(!p||enemyDistance(b.u,e,b.center,bombRadius(b.kind),time,p)<0)return
   const guarded=e.teleportGuards||g.practice?.guard.has(e)
   const hit={at:time,u:b.u,ordnance:b.kind,rank:b.rank,power:guarded?0:b.damage,spell:true,slowAfterDamage:true}
   hits.push(hit)
@@ -100,7 +101,7 @@ export function ordnancePath(g,at){
       return g.walkSpeed(e,dir,time)
     return speed
   }):e=>e
-  return e=>e.nimbus?flightPoint(g,e,at,drops):candidate(g,e,at,drops,position,runners)
+  return e=>e.nimbus?flightPoint(g,e,at,drops):candidate(g,e,at,drops,e.halberd?halberdPoint:position,runners)
 }
 
 // The shove can send a hero out of a marked shell or into another.

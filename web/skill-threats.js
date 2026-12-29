@@ -27,7 +27,7 @@ import {dajiContact} from './daji-contacts.js'
 import {repeatRate} from './cai-yan.js'
 import {fieldDamage,fieldBlast,bombHit} from './sun-bin.js'
 import {vaultImpact} from './vault-danger.js'
-import {guidedBlast,insideBlast,steering,steeringPath} from './ground-steering.js'
+import {delayedBlast,guidedBlast,insideBlast,steering,steeringPath} from './ground-steering.js'
 import {arenaRadius,halberdPoint} from './lu-bu.js'
 import {windContact} from './qiao-timing.js'
 import {airBomb,blowfish} from './projectiles.js'
@@ -206,7 +206,7 @@ export function skillThreats(g,h,add,groundAt){
     if(w.kind==='dread')trajectory??=defenseMotion(g,h)
     const position=w.kind==='dread'?trajectory:groundAt||(guidedBlast(w)&&walk)
     const due=impactTime(t,w.at-t)
-    const groundTarget=w.kind==='prison'&&h.halberd?halberdPoint(h,due):position?position(due):h
+    const groundTarget=delayedBlast(w)&&h.halberd?halberdPoint(h,due):position?position(due):h
     if(!groundTarget||!insideBlast(w,groundTarget))continue
     if(w.swing){
       // Contact with an unprotected hero enchants the weapon before damage.
@@ -332,8 +332,9 @@ export function skillThreats(g,h,add,groundAt){
     const grenade=p.kind==='grenade'
     if(p.release>t||p.at>t+horizon+1e-8||!visible(p.center,p.u))continue
     const position=groundAt||walk
-    const target=position?position(impactTime(t,p.at-t)):h
-    if(dist(p.center,target)<=(grenade?blowfish.width:airBomb.radius))
+    const due=impactTime(t,p.at-t)
+    const target=h.halberd?halberdPoint(h,due):position?position(due):h
+    if(target&&dist(p.center,target)<=(grenade?blowfish.width:airBomb.radius))
       hit(p,p.at-t,p.damage,grenade?0:2)
   }
   if(hasVault)for(const u of heroes){

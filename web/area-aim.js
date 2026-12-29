@@ -40,7 +40,7 @@ export const blastSlot=id=>id===112||id===110?0:id===169||id===106||id===117?1:u
 
 // All three ice spells share the ground cast rules. Other heroes
 // have only one placement that can steer while waiting to cast.
-export const groundCast=(id,i)=>id===152?i>=0&&i<3:i===blastSlot(id)
+export const groundCast=(id,i)=>id===152?i>=0&&i<3:i!=null&&i===blastSlot(id)
 
 export {blastPoint}
 
@@ -110,12 +110,24 @@ export function pulsePoint(g,v,field,start=0,speedAt){
 }
 
 // Both fields open after takeoff and keep scanning through landing.
-// Shattered Ice and Prison have only one chance to connect.
+// Single blasts have only one chance to connect. Breeze uses windContact.
 export function leapPlacement(v,hero,slot,start){
   if(!v.halberd)return v
   if(hero.id===110&&slot===0||hero.id===152&&slot===2)return v.halberd.to
-  if(hero.id===152)return halberdPoint(v,impactTime(start,iceContact[slot]))
+  if(groundCast(hero.id,slot)&&hero.id!==106)
+    return halberdPoint(v,impactTime(start,groundDelay(hero,shape(hero,slot))))
   return v
+}
+
+function placementSlot(hero,spec){
+  const slot=hero.id===152?areaSlot(hero,spec):blastSlot(hero.id)
+  if(slot!=null&&spec!==breeze&&spec===shape(hero,slot))return slot
+}
+
+// A committed leap is visible even with walking prediction turned off.
+// No point means the blast resolves in the untargetable window.
+export function groundImpact(g,v,at){
+  return v.halberd?halberdPoint(v,at):groundPoint(g,v,at-g.time)
 }
 
 export function groundPoint(g,v,delay){
@@ -203,7 +215,7 @@ export function tapArea(g,spec,target,direct,locked,origin=g.player){
   const {hero,team}=g.player
   const u=origin===g.player?origin:{...origin,team,hero}
   const delay=leadDelay(g,spec)
-  const slot=hero.id===152||spec===arrowsOfGold?areaSlot(hero,spec):undefined
+  const slot=placementSlot(hero,spec)
   const start=slot==null?g.time:advanceTime(g.time,previewWait(g,slot))
   const predict=delay?v=>slot!=null&&v.halberd?leapPlacement(v,hero,slot,start)??v:groundPoint(g,v,delay):null
   const p=predict?predict(target):target
@@ -231,7 +243,7 @@ function crossings(a,b,visit){
 const margin=.15
 export function groupAim(g,u,spec,primary,original,predict,{start=g.time,drift=0,protectStop=true}={}){
   // Never widen a tap to include an airborne body at its old location.
-  const slot=u.hero.id===152||spec===arrowsOfGold?areaSlot(u.hero,spec):undefined
+  const slot=placementSlot(u.hero,spec)
   function escapes(v){
     if(!v.halberd)return false
     if(spec===breeze)return windContact(g.time,
@@ -332,16 +344,15 @@ export function areaHighlights(g,spec,center,hidden,mark,trace){
   const delay=leadDelay(g,spec)
   const zone=spec===breeze&&windZone(center,g.time+previewWait(g,1))
   const hero=g.player.hero
+  const slot=placementSlot(hero,spec)
   const field=spec===arrowsOfGold?goldZone(center,g.time+previewWait(g,0)):
     hero.id===152&&spec===shape(hero,2)&&winterZone(center,advanceTime(g.time,previewWait(g,2)+iceRelease[2]))
   for(const v of g.heroes){
     if(hidden.has(v))continue
-    const ice=hero.id===152&&v.halberd
-    const landing=(zone||ice||field)&&v.halberd&&v.hp&&v.team!==g.player.team
+    const landing=(zone||slot!=null)&&v.halberd&&v.hp&&v.team!==g.player.team
     if(!landing&&!eligible(g,g.player,v))continue
     const scan=field?pulsePoint(g,v,field):zone&&breezePoint(g,v,zone)
-    const slot=ice&&areaSlot(hero,spec)
-    const p=scan?scan.point:ice?leapPlacement(v,hero,slot,advanceTime(g.time,previewWait(g,slot))):groundPoint(g,v,delay)
+    const p=scan?scan.point:landing?leapPlacement(v,hero,slot,advanceTime(g.time,previewWait(g,slot))):groundPoint(g,v,delay)
     if(!p)continue
     const d=distance(center,p)
     const inside=scan?scan.at!=null:d<=spec.width

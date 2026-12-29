@@ -1,3 +1,4 @@
+import {halberdPoint} from './lu-bu.js'
 import {windContact} from './qiao-timing.js'
 import {dist} from './kits.js'
 import {controlLock} from './control.js'
@@ -18,7 +19,7 @@ export function blastProtected(g,u,zone,at,point=u,walk){
   if(zone.kind==='air'&&u.immune>at&&u.indomitable>at)return true
   if(!(u.shroud>g.time))return false
   let first=Infinity
-  const canBlock=t=>t<at&&u.shroud>t&&!(u.invulnerable>t||u.untargetableUntil>t)
+  const canBlock=t=>t<at&&u.shroud>t&&halberdPoint(u,t)&&!(u.invulnerable>t||u.untargetableUntil>t)
   for(const other of g.warnings){
     if(other===zone||!guidedBlast(other)||other.team===u.team||other.at<=g.time+1e-8||
        !visibleWarning(g,other,u))continue

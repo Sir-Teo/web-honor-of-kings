@@ -1,8 +1,7 @@
 import {drawInterrupted} from './control.js'
 import {pulseWave} from './pulse-aim.js'
 import {blastPreview} from './blast-aim.js'
-import {halberdPoint} from './lu-bu.js'
-import {groundPoint,winterZone,pulsePoint} from './area-aim.js'
+import {groundImpact,winterZone,pulsePoint} from './area-aim.js'
 import {activeField} from './pulse-fields.js'
 import {shape} from './aim.js'
 import {enemyDistance} from './targeting.js'
@@ -13,10 +12,6 @@ import {impactTime,impactCountdown} from './match-clock.js'
 import {projectSequence} from './team-aid.js'
 import {curtainReady} from './weapons.js'
 import {sanctuaryReady} from './sanctuary.js'
-
-function icePoint(g,v,at){
-  return v.halberd?halberdPoint(v,at):groundPoint(g,v,at-g.time)
-}
 
 function prison(u,v,at,power){
   return {u,at,power,spell:true,magic:true,chill:true,stun:true,freeze:freezeDuration*controlDuration(v,at)}
@@ -34,7 +29,7 @@ function forecast(g,u,v,plan,hits){
     if(w===center||w.kind!=='prison'||w.strike?.u!==u||w.strike.life!==u.life||w.at<=g.time+1e-8)continue
     const at=impactTime(g.time,w.at-g.time)
     if(at>end||at===end&&w.start>=registered)continue
-    const point=icePoint(g,v,at)
+    const point=groundImpact(g,v,at)
     if(point&&enemyDistance(u,v,w,w.radius,at,point)>=0)
       prior.push({...prison(u,v,at,w.strike.power()),pending:'Prison',start:w.start})
   }
@@ -134,11 +129,11 @@ export function iceGuide(g,hidden,preview=blastPreview(g)){
   for(const v of g.heroes){
     if(!v.hp||v.team===u.team||hidden.has(v))continue
     const hits=[]
-    const near=burst&&icePoint(g,v,release)
+    const near=burst&&groundImpact(g,v,release)
     if(near&&enemyDistance(u,v,origin,iceBurstRadius,release,near)>=0)
       hits.push({u,at:release,power:iceBurstPower(u),magic:true,chill:true,burst:true})
     const scan=field&&pulsePoint(g,v,field,0,winterPace(g,v,hits[0]))
-    const point=field?scan.point:icePoint(g,v,at)
+    const point=field?scan.point:groundImpact(g,v,at)
     if(!point){
       if(Math.hypot(v.x-center.x,v.y-center.y)<=radius)dodges.push(v)
       continue
