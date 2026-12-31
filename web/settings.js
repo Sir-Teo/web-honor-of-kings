@@ -89,6 +89,16 @@ try{saved=localStorage.getItem(key)}catch{}
 export const settings=profile(saved)
 let baseline=JSON.stringify(settings)
 
+// A portrait or landscape group has an independent layout per hero and
+// one shared default. Save each whole layout so paired button swaps stay intact.
+function mergeTouchGroup(before,edited,latest){
+  const layouts=new Map(Object.entries(latest??{}))
+  for(const id of Object.keys(before??{}))if(!Object.hasOwn(edited,id))layouts.delete(id)
+  for(const [id,layout] of Object.entries(edited))
+    if(JSON.stringify(layout)!==JSON.stringify(before?.[id]))layouts.set(id,layout)
+  return Object.fromEntries(layouts)
+}
+
 // A background tab may have edited the profile, or storage may have been
 // unreadable at startup. Apply just this tab's changes to the latest copy.
 // Keep the running match's controls stable until the next page load.
@@ -108,6 +118,8 @@ function mergeChanges(text){
         // Merge all of this hero's pages together after comparing the maps.
         if(loadout&&/^[1-9]\d*$/.test(id)&&
           (before.loadouts[id]||settings.loadouts[id]||latest.loadouts[id]))heroes.add(id)
+        else if(field==='touchLayouts'&&value[id])
+          changes.set(id,mergeTouchGroup(prior[id],value[id],changes.get(id)))
         else if(Object.hasOwn(value,id))changes.set(id,value[id])
         else changes.delete(id)
       }

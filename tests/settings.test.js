@@ -107,6 +107,35 @@ test('independent edits to the same hero’s inactive slots survive a quota retr
   }finally{delete globalThis.localStorage}
 })
 
+test('tabs save separate touch layouts in the same orientation without undoing a reset',async()=>{
+  const position=x=>({attack:{x,y:.75,size:100,opacity:90}})
+  let writable=true,store=JSON.stringify({touchLayouts:{portrait:{all:position(.5),142:position(.6)}}})
+  globalThis.localStorage={
+    getItem:()=>store,
+    setItem(_,value){if(!writable)throw Error('quota');store=value}
+  }
+  try{
+    const a=await import('../web/settings.js?touch-first'),b=await import('../web/settings.js?touch-second')
+    // The editor always returns both orientations, even on a first edit.
+    a.settings.touchLayouts.landscape={166:position(.8)}
+    delete a.settings.touchLayouts.portrait[142]
+    assert.ok(a.save())
+    b.settings.touchLayouts.landscape={}
+    b.settings.touchLayouts.portrait[153]=position(.7)
+    writable=false
+    assert.equal(b.save(),false)
+    a.settings.touchLayouts.portrait.all=position(.4)
+    writable=true
+    assert.ok(a.save())
+    assert.ok(b.save())
+    const reloaded=await import('../web/settings.js?touch-reloaded')
+    assert.deepEqual(reloaded.settings.touchLayouts,{
+      portrait:{all:position(.4),153:position(.7)},landscape:{166:position(.8)}
+    })
+    assert.deepEqual(b.settings.touchLayouts.portrait[142],position(.6))
+  }finally{delete globalThis.localStorage}
+})
+
 test('incomplete profiles keep valid customizations and drop stale selector values',()=>{
   const settings=restoreSettings({
     quality:'fast',cameraMovement:'default',stickMode:'fixed-old',heroNames:'names',keyboard:'azerty',
