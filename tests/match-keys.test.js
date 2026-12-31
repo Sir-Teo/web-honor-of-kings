@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {keyActions,keyOrder,actionKey,matchKeys} from '../web/match-keys.js'
+import {keyActions,keyOrder,typedKey,actionKey,matchKeys} from '../web/match-keys.js'
 
 test('each configured letter activates exactly one action on both keydown and keyup',()=>{
   const original=keyOrder({})
@@ -21,6 +21,20 @@ test('each configured letter activates exactly one action on both keydown and ke
       assert.equal(actionKey({key:'è',code:'Digit7'},settings),keyboard==='azerty'?'7':'è')
     }
   }
+})
+
+test('Practice menus and gameplay agree on the AZERTY number row without Shift',()=>{
+  const row=['à','&','é','"',"'",'(','-','è','_','ç']
+  for(const [i,key] of row.entries()){
+    const event={code:'Digit'+i,key}
+    for(const read of [typedKey,actionKey]){
+      assert.equal(read(event,{keyboard:'azerty'}),String(i))
+      assert.equal(read(event,{keyboard:'qwerty'}),key)
+      assert.equal(read({...event,key:String(i),shiftKey:true},{keyboard:'azerty'}),String(i))
+      assert.equal(read({code:'Numpad'+i,key:'End'},{keyboard:'azerty'}),'end')
+    }
+  }
+  assert.equal(typedKey({code:'KeyW',key:'z'},{keyboard:'azerty'}),'z')
 })
 
 test('corrupt or conflicting saved layouts fall back to the active preset',()=>{

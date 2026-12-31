@@ -1,3 +1,4 @@
+import {typedKey} from './match-keys.js'
 import {spiritPractice} from './spirit-practice-ui.js'
 import {art,heroes} from './heroes.js'
 import {spellFor} from './loadouts.js'
@@ -340,15 +341,17 @@ function practiceTargets(dialog,g,actions){
   }
   panel.onkeydown=e=>{
     if(e.repeat||e.altKey||e.ctrlKey||e.metaKey)return
-    if(e.key.toLowerCase()==='m'){
+    const key=typedKey(e,g.settings)
+    if(key==='m'){
       e.preventDefault()
       e.stopPropagation()
       const next=modes[(moves.findIndex(([key])=>key===motion)+1)%moves.length]
       next.click()
       next.focus()
-    }else if(/^[12345]$/.test(e.key)){
+    }else if(/^[12345]$/.test(key)){
       e.preventDefault()
-      buttons[Number(e.key)-1].click()
+      e.stopPropagation()
+      buttons[Number(key)-1].click()
     }
   }
   dialog.scrollTop=0
