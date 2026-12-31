@@ -53,7 +53,10 @@ export function editLayout(parent,saved,pick,advanced,common,settings,accept){
   // Isolate the preview's IDs from the paused match, but reuse the game's
   // styles, skill images and sizing rules, including the device safe area.
   const preview=dialog.querySelector('.layoutPreview').attachShadow({mode:'open'})
-  preview.innerHTML='<link rel="stylesheet" href="ui.css"><div class="battle layoutBattle"><div id="battleControls"></div></div>'
+  preview.innerHTML='<div class="battle layoutBattle"><div id="battleControls"></div></div>'
+  // The first sheet contains the HUD in both the source and the bundled
+  // site. Pages gives the combined stylesheet a new name on each change.
+  preview.prepend(document.head.querySelector('link[rel="stylesheet"]').cloneNode())
   const surface=preview.querySelector('#battleControls')
   const [scope,choice]=dialog.querySelectorAll('select')
   const [size,opacity]=dialog.querySelectorAll('input')

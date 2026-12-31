@@ -81,6 +81,18 @@ async function run(){
     await tab.reload()
     assert.equal(await tab.evaluate(()=>window.updatedLobby),true)
     assert.equal(await stored(),nextHTML)
+    // Exercise the editor on the recovered build. Its shadow root needs
+    // the versioned HUD stylesheet even when the lobby already has it.
+    await tab.setViewportSize({width:844,height:390})
+    await tab.click('#settings')
+    await tab.click('.editLayout')
+    const styles=await tab.locator('.layoutPreview').evaluate(el=>[
+      document.head.querySelector('link[rel="stylesheet"]').href,
+      el.shadowRoot.querySelector('link[rel="stylesheet"]').href
+    ])
+    assert.equal(styles[1],styles[0],'Touch editor requested a different stylesheet')
+    await tab.waitForFunction(()=>document.querySelector('.layoutPreview').shadowRoot
+      .querySelector('#attack')?.clientWidth>50)
     const session=await context.newCDPSession(tab)
     await session.send('Network.clearBrowserCache')
     await tab.close()
