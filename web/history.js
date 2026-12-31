@@ -285,6 +285,14 @@ function stored(){
 }
 function read(saved=stored()??lastSaved){
   if(!pending.length)return saved
+  // A damaged row must not block a newer report from another tab or
+  // evict a readable game. Retain unknown formats unchanged if space allows.
+  const hidden=[],oldest=pending.at(-1).finished
+  if(saved.length+pending.length>limit||saved.some(r=>!Number.isFinite(r?.finished)||r.finished>oldest)){
+    saved=saved.filter(entry=>{
+      try{restoreReport(entry);return true}catch{hidden.push(entry);return false}
+    })
+  }
   // Add this tab's unsaved progress, even if older reports aged out.
   // Walk backwards in finish order to rebuild only the checkpoints
   // affected by a game saved in another tab while writes were blocked.
@@ -292,16 +300,12 @@ function read(saved=stored()??lastSaved){
   for(const [id,points] of Object.entries(gains))totals[id]=(totals[id]||0)+points
   let i=0,j=0
   while(i<pending.length&&reports.length<limit){
-    let record
-    if(saved[j]?.finished>pending[i].finished){
-      record=saved[j++]
-      try{restoreReport(record)}catch{continue}
-    }else record=pending[i++]
+    const record=saved[j]?.finished>pending[i].finished?saved[j++]:pending[i++]
     reports.push({...record,totals:{...totals}})
     totals[record.player]-=earned(record.winner)
     if(!totals[record.player])delete totals[record.player]
   }
-  return reports.concat(saved.slice(j)).slice(0,limit)
+  return reports.concat(saved.slice(j),hidden).slice(0,limit)
 }
 export function recent(){
   const reports=[]

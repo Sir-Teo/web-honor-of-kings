@@ -98,6 +98,41 @@ test('a failed read never replaces saved history, and recovery counts each pendi
   }finally{delete globalThis.localStorage}
 })
 
+test('unreadable reports cannot displace valid games when the history fills',async()=>{
+  const history=await import('../web/history.js?damaged-limit')
+  const first=snapshot(match(),100)
+  const saved=Array.from({length:limit-1},(_,i)=>({...first,finished:100-i}))
+  let store=JSON.stringify([null,...saved])
+  globalThis.localStorage={getItem:()=>store,setItem:(_,value)=>{store=value}}
+  try{
+    history.recordMatch(match())
+    assert.equal(history.recent().length,limit)
+    assert.equal(history.recent().at(-1).finished,saved.at(-1).finished)
+    assert.equal(JSON.parse(store).length,limit)
+  }finally{delete globalThis.localStorage}
+})
+
+test('unreadable records cannot hide another tab’s newer report during recovery',async t=>{
+  const history=await import('../web/history.js?damaged-retry')
+  const id=heroes[0].id,first={...snapshot(match(),100),totals:{[id]:400}}
+  let now=150,store=JSON.stringify([first])
+  t.mock.method(Date,'now',()=>now)
+  globalThis.localStorage={getItem:()=>store,setItem(){throw Error('full')}}
+  try{
+    history.recordMatch(match())
+    const unknown={finished:220,player:999,futureField:'preserve'}
+    const other={...first,finished:200,totals:{[id]:420}}
+    store=JSON.stringify([null,unknown,other,first])
+    now=250
+    globalThis.localStorage.setItem=(_,value)=>{store=value}
+    history.recordMatch(match())
+    const saved=history.recent()
+    assert.deepEqual(saved.map(r=>r.finished),[250,200,150,100])
+    assert.deepEqual(saved.map(r=>r.proficiency),[460,440,420,400])
+    assert.deepEqual(JSON.parse(store).at(-1),unknown)
+  }finally{delete globalThis.localStorage}
+})
+
 test('a long storage outage retains cumulative progress and newer matches from another tab',async t=>{
   const history=await import('../web/history.js?outage')
   const id=heroes[0].id
