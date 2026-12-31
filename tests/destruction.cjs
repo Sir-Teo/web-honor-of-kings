@@ -11,6 +11,7 @@ async function run(){
       const p=await browser.newPage({viewport:{width,height},hasTouch:touch,reducedMotion:reduced?'reduce':'no-preference'})
       const errors=[]
       p.on('pageerror',e=>errors.push(e.message))
+      p.on('console',m=>{if(m.type()==='error'&&m.text().includes('Shader Error'))errors.push(m.text())})
       p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
       p.setDefaultTimeout(15000)
       if(cpu)await p.addInitScript(()=>{
@@ -33,6 +34,9 @@ async function run(){
         const response=await route.fetch()
         const body=(await response.text())
           .replace('const age=(now-endingAt)/1000','const age=window.phase??0')
+          // Record the initial state synchronously, before the next pose
+          // can hide an incorrectly visible late-loaded rubble template.
+          .replaceAll('body.add(ruin)','window.initialRubble??={}; window.initialRubble[ruin.name]=ruin.visible; body.add(ruin)')
           .replace('renderer.render(scene,shot)','renderer.render(scene,shot);window.shot=shot')
           .replace('    poseActors(t,visible)',`    poseActors(t,visible)
             window.models=models;window.crystal=props['crystal'+(1-game.winner)]
@@ -79,7 +83,9 @@ async function run(){
         window.tower=game.defenses.find(d=>d.team===team&&d.lane===1&&d.tier===3)
         game.input.camera={x:tower.x,y:tower.y}
       },team)
-      await p.waitForFunction(()=>models.get(tower)?.visible)
+      // Canvas streams the standing model and its rubble independently.
+      await p.waitForFunction(()=>models.get(tower)?.visible&&models.get(tower).children.length===2)
+      assert.equal(await p.evaluate(team=>window.initialRubble['ruin'+team],team),false)
       assert.deepEqual(await p.evaluate(()=>models.get(tower).children.map(m=>{
         const image=m.material.map.image
         return [m.visible,new URL(image.src).pathname,image.naturalWidth]
@@ -87,6 +93,10 @@ async function run(){
       if(process.env.CAPTURE)await p.screenshot({path:'.work/'+prefix+'tower'+width+'.jpg'})
       await p.evaluate(()=>game.hurt(attacker,tower,1e6))
       await p.waitForFunction(()=>!models.get(tower).children[0].visible&&models.get(tower).children[1].visible)
+      assert.deepEqual(await p.evaluate(()=>{
+        const ruin=models.get(tower).children[1]
+        return [ruin.geometry.attributes.structureLight.count,ruin.coreLight.value]
+      }),[team?805:881,[0,0,0]])
       assert.equal(await p.evaluate(()=>game.canFocus(tower)),false)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/'+prefix+'ruin'+width+'.jpg'})
       await p.evaluate(team=>{
@@ -98,6 +108,10 @@ async function run(){
         await p.waitForFunction(()=>window.breakOffset>=4.05&&window.breakOffset<6.7)
         const at=await p.evaluate(()=>game.time)
         assert.equal(await p.evaluate(()=>crystal.name),'crystal'+team)
+        assert.deepEqual(await p.evaluate(()=>{
+          const mesh=crystal.children.find(m=>m.isSkinnedMesh)
+          return [mesh.geometry.attributes.structureLight.count,mesh.coreLight.value]
+        }),[team?3927:5935,[0,0,0]])
         if(cpu)assert.ok(await p.isVisible('#overlay'))
         else assert.deepEqual(await p.evaluate(()=>[shot.isPerspectiveCamera,shot.fov,shot.aspect]),[true,45,width/height])
         let whole

@@ -86,6 +86,10 @@ async function run(){
           const direct=parseFloat((await forecast.textContent()).slice(7))
           const description=()=>p.locator('.spell.s'+slot).getAttribute('aria-description')
           assert.ok((await description()).includes(await p.evaluate(()=>nearby.hero.name+' · Hit in')))
+          await p.evaluate(()=>{nearby.recall=game.time+4})
+          await p.waitForFunction(()=>document.querySelector('#status span').textContent.includes('Stops Recall'))
+          assert.ok((await description()).includes('Stops Recall'))
+          if(process.env.CAPTURE)await p.screenshot({path:'.work/recall-stop-'+slot+'-'+width+'.jpg'})
           // A return before launch opens the rest of the line. The
           // nearer hero is still visible and the gesture never moves.
           await p.evaluate(()=>{nearby.recall=game.time+.1})

@@ -12,6 +12,29 @@ export function slowKind(u,t){
   if(slowed(u,t))return 'regular'
 }
 
+// A siege slow is applied once to the wave in range, not to soldiers
+// walking over the ruin later. Anchor to current feet so a replay seek or
+// a change of vision cannot draw tracks through fog.
+export function siegeRipples(units,time,hidden,visible,point,low,reduced,draw){
+  const layer=slowLayers.regular
+  for(const u of units){
+    if(!(u.siegeSlow>time)||u.kind!=='minion'||!u.hp||u.flight||hidden.has(u)||!visible(u))continue
+    const p=point(u),size=(u.vanguard?1.65:u.siege?1.38:1.04)+.36*(1-u.siegeSpeed)
+    const remaining=u.siegeSlow-time
+    if(reduced||low){
+      draw('regular',p,layer.width.at(-1)[1]*size,0,layer.opacity[1][1])
+      continue
+    }
+    const age=3-remaining
+    for(let i=0;i<2;i++){
+      const phase=(age/layer.life+i*.5)%1
+      if(phase<0)continue
+      draw('regular',p,curveValue(layer.width,phase)*size,i*Math.PI/2,
+        linearValue(layer.opacity,phase)*Math.min(1,remaining*6))
+    }
+  }
+}
+
 const flakes=winterParticles.flakes
 const flakeLimit=Math.min(flakes.limit,Math.ceil(flakes.life[1]*flakes.rate))
 

@@ -10,6 +10,7 @@ async function run(){
       p.setDefaultTimeout(10000)
       const errors=[]
       p.on('pageerror',e=>errors.push(e.message))
+      p.on('console',m=>{if(m.text().includes('Shader Error'))errors.push(m.text())})
       p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
       if(flat)await p.addInitScript(()=>{
         const get=HTMLCanvasElement.prototype.getContext
@@ -21,6 +22,7 @@ async function run(){
         const response=await route.fetch()
         const body=(await response.text()).replace('for(const drop of game.dew){',`
           window.model=models.get(window.tower)
+          window.layer=name=>scene.getObjectByName(name)
           window.clock=t
           window.drawn=flat?flat.actors.drawn.has(window.tower):model?.visible
           for(const drop of game.dew){`)
@@ -40,7 +42,8 @@ async function run(){
           Object.assign(this.player,{x:tower.x-4,y:tower.y+4})
           if(!team)Object.assign(enemy,{x:tower.x+5,y:tower.y-4})
           this.spawnWave()
-          Object.assign(this.units.find(u=>u.kind==='minion'&&u.team!==team),{x:tower.x+3,y:tower.y+3})
+          window.soldier=this.units.find(u=>u.kind==='minion'&&u.team!==team)
+          Object.assign(soldier,{x:tower.x-1,y:tower.y+3})
           this.hurt(enemy,tower,tower.max/3)
           window.heightOfPlate=()=>{
             const m=model.armor.children[0].children.find(c=>c.isSkinnedMesh)
@@ -75,8 +78,36 @@ async function run(){
       await p.evaluate(()=>{g.time=80;g.defend(tower)})
       await step(80.1)
       assert.ok(await p.evaluate(()=>!model.armor.visible&&!tower.shield))
+      await p.emulateMedia({reducedMotion:'no-preference'})
+      await p.waitForFunction(()=>layer('jiantashouji_tongyong')&&layer('TowerFlare')&&layer('TowerShards')&&layer('TowerLanding'))
+      await p.evaluate(()=>{
+        window.intact=model.children[0].geometry
+        g.hurt(enemy,tower,25)
+      })
+      await step(80.24)
+      assert.ok(await p.evaluate(()=>layer('jiantashouji_tongyong').visible&&!layer('TowerFlare').visible))
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/tower-hit-'+width+'.png'})
+      await step(81)
+      await p.evaluate(()=>{tower.hp=135;g.hurt(enemy,tower,235)})
+      await step(81.16)
+      assert.ok(await p.evaluate(()=>model.children[0].geometry!==intact&&model.children[1].visible&&
+        layer('TowerFlare').visible&&layer('TowerShards').visible&&!g.canFocus(tower)&&soldier.siegeSlow===84))
+      if(!flat)assert.equal(await p.evaluate(()=>layer('JianSu_tongyong_01').geometry.drawRange.count),12)
+      for(const age of [.16,.36,.57,.74,1.05]){
+        await step(81+age)
+        assert.equal(await p.evaluate(()=>layer('TowerLanding').visible),age>=.56&&age<.98)
+        if(process.env.CAPTURE)await p.screenshot({path:'.work/tower-fall-'+width+'-'+age+'.png'})
+      }
+      assert.ok(await p.evaluate(()=>!model.children[0].visible&&model.children[0].geometry===intact&&
+        layer('jiantashouji_tongyong').visible&&!layer('TowerFlare').visible&&!layer('TowerShards').visible))
+      await step(81.2)
+      assert.ok(await p.evaluate(()=>model.children[0].visible&&layer('TowerShards').visible))
+      await p.emulateMedia({reducedMotion:'reduce'})
+      await step(81.21)
+      assert.ok(await p.evaluate(()=>!model.children[0].visible&&model.children[1].visible&&
+        !['jiantashouji_tongyong','TowerShards','TowerFlare','TowerLanding'].some(name=>layer(name).visible)))
       assert.deepEqual(errors,[])
-      console.log(width,height,flat?'Canvas':'WebGL',team?'Red':'Blue','shield rise, idle, break and expiry OK')
+      console.log(width,height,flat?'Canvas':'WebGL',team?'Red':'Blue','armor, hit smoke, collapse, rewind and reduced motion OK')
       await p.close()
     }
   }finally{await browser.close()}

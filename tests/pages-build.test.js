@@ -93,9 +93,11 @@ function worker(files,entries=new Map()){
     keys:async()=>[...entries.keys()].map(url=>({url}))
   }
   const net={online:true}
-  const self={location:origin+'sw.js',clients:{claim(){}},skipWaiting(){},addEventListener:(name,run)=>{listeners[name]=run},
+  const self={location:origin+'sw.js',navigator:{get onLine(){return net.online}},
+    clients:{claim(){}},skipWaiting(){},addEventListener:(name,run)=>{listeners[name]=run},
     AbortSignal:{timeout:ms=>net.deadline?.(ms)}}
   vm.runInNewContext(readFileSync('tools/pages-worker.js','utf8'),{self,URL,Response,Uint8Array,crypto:webcrypto,
+    setTimeout:resolve=>{net.onRetry?.();resolve()},
     caches:{open:async()=>cache},
     fetch:async (input,options)=>{
       const path=(input.url||input).slice(origin.length)
@@ -106,9 +108,9 @@ function worker(files,entries=new Map()){
       if(body instanceof Response)return body.clone()
       return body==null?new Response('',{status:404}):new Response(body,{headers:{'Content-Type':'text/plain'}})
     }})
-  async function request(path,{mode='cors',method='GET',headers={}}={}){
+  async function request(path,{mode='cors',method='GET',headers={},signal}={}){
     const waits=[];let answer
-    listeners.fetch({request:{url:origin+path,mode,method,headers:new Headers(headers)},
+    listeners.fetch({request:{url:origin+path,mode,method,headers:new Headers(headers),signal},
       respondWith:value=>{answer=value},waitUntil:value=>waits.push(value)})
     const response=await answer
     const text=await response?.clone().text()
@@ -167,6 +169,44 @@ test('returning visits reuse verified assets, new deployments replace them and o
   assert.equal((await visit()).text,files['index.html'])
   assert.equal((await request('assets/a.png')).text,'two')
   await assert.rejects(request('assets/missing.png'),/offline/)
+})
+
+test('a listed match asset retries one dropped connection and caches only the verified response',async()=>{
+  const path='assets/run.json',files={'manifest.json':await listed({[path]:'clip'})}
+  const {request,requests,visit}=worker(files)
+  await visit()
+  requests.length=0
+  files[path]=()=>{
+    files[path]='clip'
+    throw TypeError('connection reset')
+  }
+  assert.equal((await request(path)).text,'clip')
+  assert.equal((await request(path)).text,'clip')
+  assert.deepEqual(requests,[path,path])
+})
+
+test('asset retries stop on cancellation, HTTP errors and a second failure',async()=>{
+  const path='assets/run.json',files={'manifest.json':await listed({[path]:'clip'})}
+  const {request,requests,net,visit}=worker(files)
+  await visit()
+  requests.length=0
+  files[path]=()=>{throw TypeError('connection reset')}
+  await assert.rejects(request(path),/connection reset/)
+  assert.deepEqual(requests,[path,path])
+  requests.length=0
+  const controller=new AbortController()
+  net.onRetry=()=>controller.abort()
+  await assert.rejects(request(path,{signal:controller.signal}),/connection reset/)
+  assert.deepEqual(requests,[path])
+  requests.length=0
+  net.online=false
+  await assert.rejects(request(path),/offline/)
+  assert.deepEqual(requests,[path])
+  net.online=true
+  requests.length=0
+  files[path]=new Response('Unavailable',{status:503})
+  assert.equal((await request(path)).response.status,503)
+  assert.deepEqual(requests,[path])
 })
 
 test('the session that installs the worker already fills the cache',async()=>{

@@ -35,7 +35,7 @@ Run `node --test tests/apk-assets.test.js tests/actor-frames.test.js` to compare
 To compare the checked-in controls, structures, particles and timing records directly with that file, run the following checks. These commands leave the exported files untouched.
 
 ```sh
-for tool in structure_mesh skill_actions charge_timers unit_bars attack_buttons attack_hints enemy_portraits spawn skill_controls skill_ready joystick layout_controls precision_art aim_shapes battle_info
+for tool in structure_mesh tower_smoke hero_defeat skill_actions charge_timers unit_bars attack_buttons attack_hints enemy_portraits spawn skill_controls skill_ready joystick layout_controls precision_art aim_shapes battle_info
 do
   .work/env/bin/python "tools/$tool.py" --check --apk HonorOfKings-12.1.1.10-EN.apk || exit 1
 done
@@ -176,15 +176,23 @@ Both mobile tiers of `zhuangbei_cangqiong` start a one-second burst after 50 ms.
 .work/env/bin/python tools/winter_particles.py --check --apk HonorOfKings-12.1.1.10-EN.apk
 ```
 
+### Impact sizes
+
+`tools/contact_effects.py` and `tools/garuda_flight.py` follow Unity’s particle scaling mode when converting size curves. In both mobile tiers, Garuda’s basic and barrage impacts inherit a 0.5 scale from their parent. The boar and piglet impacts inherit 0.60 and 0.55. The barrage flash uses the full turn allowed by its starting rotation range. The browser derives a repeatable angle from the location and time of each hit so seeking through the same impact keeps its orientation.
+
 ### Tower and crystal meshes
 
-`tools/structure_mesh.py` checks the four intact models against their renderer prefabs, mesh records, materials, texture references and shared GLES program. It compares the rebuilt files and source hashes byte for byte. To regenerate just these meshes, run the command below without `--check`. The standalone export preserves the rest of the manifest.
+`tools/structure_mesh.py` checks four intact models, two tower ruins and two animated crystal destruction models against their renderer prefabs, mesh records, materials, texture references and shared GLES program. It verifies the intact files, the lighting data in the four destruction files and the source hashes. Running the command below without `--check` rebuilds the intact meshes and adds the RGB codes to the existing destruction geometry. The standalone export preserves the rest of the manifest.
 
 ```sh
 .work/env/bin/python tools/structure_mesh.py --check --apk HonorOfKings-12.1.1.10-EN.apk
 ```
 
-The HKS1 files retain the APK’s integer position, UV and color codes and store triangle indices as unsigned 16-bit differences. Normals use three signed bytes per vertex. The red Station lacks normals, so the exporter computes them from the incident faces. The fourth color byte identifies the floating pieces by connected geometry after welding UV seams. The core selection and team light are browser additions. The detached albedo images are still visual matches.
+The HKS1 crystal files and HKS2 tower files retain the APK’s integer position, UV and color codes and store triangle indices as unsigned 16-bit differences. Normals use three signed bytes per vertex. The red Station lacks normals, so the exporter computes them from the incident faces. The low bit of the fourth color byte identifies the floating pieces. In HKS2 the upper seven bits identify rigid pieces after welding UV seams, 26 for blue and 18 for red. Zero is reserved for unassigned vertices. The core selection and team light are browser additions. The detached albedo images are still visual matches.
+
+Run `python tools/tower_smoke.py --check --apk HonorOfKings-12.1.1.10-EN.apk` to compare the four `yan` smoke emitters in `jiantashouji_tongyong_01` and `02` at LOD3 and LOD4. The exporter checks the material reference and the 64×64 `T_FX_Smoke` texture metadata. The detached ETC2 stream `070520f57593c215` is a visual match. The browser estimates damping and uses the same sheet for landing dust.
+
+The same shader adds signed RGB corrections to 9,862 vertices in the two crystal animations and 1,686 vertices in the ruins. The JSON files store the original color codes and quantization parameters alongside the geometry. The browser leaves the floating core light off for all four meshes.
 
 ### Combat action timings
 
@@ -210,7 +218,9 @@ The check compares the exported records with the action files in the supplied AP
 
 `tools/skill_controls.py` reads the four `LearnBtn` controls in `Form_Battle_Part_SkillBtn`. Each has a 76-unit hit target and a 60-unit icon offset 0.3 units left and 2.2 up. The default touch layout preserves those proportions. Desktop and custom layouts retain their own target sizes.
 
-The rotating ring uses the two-second burst, size, opacity and angular speed from `UI_skill_yujiadian_low`. The detached RGB stream for `UI_yujiadian_yuanhuan01` is a visual match. The browser fits the last size key to the icon. The countdown uses the measured inner and outer radii of `AutoLearnSkillEffect`. The gradient, text and sweep are browser approximations of the shader.
+The browser maps Eco, Standard and High to the layers in `UI_skill_yujiadian_low`, `UI_skill_yujiadian_mid_RT` and `UI_skill_yujiadian_RT`. All three use the two-second rotating ring. Standard adds three sparks at the start of each loop and five per second moving inward from a sphere of radius 7. High adds a second rotating effect capped at two particles, half a second apart. The exporter checks the materials, emission settings, size curves, colors and opacity against the supplied package. The three detached pixel streams are visual matches.
+
+The browser fits the ring’s final size to the icon and projects the sparks from fixed points on the sphere. The APK does not establish the live random sequence. Reduced motion keeps the suggested icon and countdown. The countdown uses the measured inner and outer radii of `AutoLearnSkillEffect`. The gradient, text and sweep are browser approximations of the shader.
 
 When a skill gains a rank, `UX_SkillBtn1_skill_fadein` raises a gold arrow from that button. Each button has its own timer. The browser samples the low-detail prefab’s two emitters on every graphics setting and places the trail by distance traveled. Allied level dials use `UX_SkillBtn2_blood_fadein` with independent visibility, rise and opacity tracks. The browser chooses when to show these cues and scales them for the HUD. Both detached textures are visual matches. Reduced motion skips the arrows.
 
@@ -300,6 +310,10 @@ The commands below build the local catalogue and regenerate terrain, navigation,
 .work/env/bin/python tools/skill_actions.py
 node tools/shot-origins.mjs
 ```
+
+Run `python tools/hero_defeat.py --check --apk HonorOfKings-12.1.1.10-EN.apk` to compare the two mobile versions of `siwang_tongyong_01`. The exporter reads the flash and pillar emitters and the animated three-strip mesh. The detached ribbon texture is a visual match. The browser reuses the crystal glow and spawn beam masks for the two short flashes. Their brightness and exact texture bindings are approximate.
+
+Run `node tools/footfalls.mjs --check` after exporting heroes to verify left and right foot contacts against the trimmed run clips and rig transforms. Run without `--check` to regenerate `web/assets/footfalls.js`.
 
 ## Terrain, motion and roster checks
 

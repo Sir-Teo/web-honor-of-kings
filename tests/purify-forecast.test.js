@@ -151,10 +151,25 @@ test('a freeze on the final portal tick still lands, one tick later the hero has
   }
 })
 
+test('a released charm loses its lock on the first untargetable tick, even if protection ends before impact',()=>{
+  for(const ticks of [1,2,14,15]){
+    const {g,u,step}=charm()
+    const plan=purifyForecast(g),hp=u.hp
+    const lands=ticks===1
+    u.untargetableUntil=advanceTime(g.time,ticks*dt)
+    assert.deepEqual(purifyForecast(g),lands?plan:undefined)
+    step()
+    assert.equal(g.dajiShots.length,lands?1:0)
+    step(Math.round((plan.at-g.time)*tickRate))
+    assert.equal(u.hp<hp,lands)
+    assert.equal(u.stun>g.time,lands)
+  }
+})
+
 test('immunity expires on the contact tick, and a shield alone does not stop control',()=>{
   const {g,u,step}=charm()
   const plan=purifyForecast(g)
-  for(const key of ['indomitable','invulnerable','untargetableUntil']){
+  for(const key of ['indomitable','invulnerable']){
     u[key]=plan.at+dt
     assert.equal(purifyForecast(g),undefined,key)
     u[key]=plan.at

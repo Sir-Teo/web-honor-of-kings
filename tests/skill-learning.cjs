@@ -2,11 +2,11 @@ const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 async function run(){
-  const browser=await launch()
+  const browser=process.env.CANVAS==='1'?await launch.launchChrome({canvas:true}):await launch()
   try{
-    const layouts=[[1280,720,false]]
-    if(process.env.WEBKIT!=='1')layouts.push([740,320,true],[320,568,true])
-    for(const [width,height,hasTouch] of layouts){
+    const layouts=[[1280,720,false,'standard']]
+    if(process.env.WEBKIT!=='1')layouts.push([740,320,true,'high'],[320,568,true,'eco'])
+    for(const [width,height,hasTouch,quality] of layouts){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
       p.setDefaultTimeout(10000)
       const errors=[]
@@ -15,6 +15,9 @@ async function run(){
       const scope='[name=wheelHero]',mode='[name=heroAuto]'
       const saved=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('hok.preferences'))?.autoByHero)
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await tap('#settings')
+      await p.selectOption('[name=quality]',quality)
+      await tap('form.settings .gold')
       await tap('#settings')
       await p.selectOption(scope,'166')
       await p.selectOption(mode,'off')
@@ -80,13 +83,30 @@ async function run(){
       const remaining=()=>ring.evaluate(el=>parseFloat(el.style.getPropertyValue('--remaining')))
       assert.ok(Math.abs(await remaining()-.5)<.01)
       await p.waitForFunction(()=>Number(document.querySelector('.upgrade.suggested .learnPulse').style.opacity)>.45)
+      const details=p.locator(plus+' .learnDetails')
+      assert.equal(await p.evaluate(()=>g.settings.quality),quality)
+      if(quality==='eco')assert.equal(await details.count(),0)
+      else{
+        await p.waitForFunction(high=>{
+          const canvas=document.querySelector('.upgrade.suggested .learnDetails')
+          if(!canvas)return false
+          const {width:w,height:h}=canvas
+          const pixels=canvas.getContext('2d').getImageData(0,0,w,h).data
+          let visible=0
+          for(let i=3;i<pixels.length;i+=4)if(pixels[i]>8)visible++
+          return high?visible>1000:visible>0&&visible<1000
+        },quality==='high')
+        assert.equal(await details.evaluate(el=>getComputedStyle(el).pointerEvents),'none')
+      }
       assert.match(await p.getAttribute(plus,'aria-description'),/3 seconds/)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/learn-mid-'+width+'.jpg'})
       await p.emulateMedia({reducedMotion:'reduce'})
       await pulse.waitFor({state:'hidden'})
+      await details.waitFor({state:'detached'})
       await ring.waitFor()
       await p.emulateMedia({reducedMotion:'no-preference'})
       await pulse.waitFor()
+      if(quality!=='eco')await details.waitFor()
       await tap('#pause')
       const frozen=await remaining()
       await tap('.pauseMenu nav button:nth-child(3)')
@@ -129,6 +149,7 @@ async function run(){
       assert.deepEqual(await state(),[1,0,0,false])
       await tap(skill)
       assert.deepEqual(await state(),[0,1,0,false])
+      await p.locator('.learnDetails').waitFor({state:'detached'})
       assert.deepEqual(errors,[])
       console.log(width,height,'saved preferences, live inheritance, auto deadline, release, cancel and learn passed')
       await p.close()

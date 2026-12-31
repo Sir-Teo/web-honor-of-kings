@@ -6,6 +6,7 @@ import {shadowPathsAt} from './shadow-recording.js'
 import {stealLabel} from './economy.js'
 import {art,skillImage} from './heroes.js'
 import {recordedCoins} from './coin-recording.js'
+import {revivalEvents,revivalMarkers,revivalStatus} from './replay-revival.js'
 import {replayVision} from './replay-vision.js'
 import {sightMask,paintSpirits,paintSpiritHolds,paintShadowPaths,coinMarkers,mapHeroPoint,unitMarker,signalPainter,portalPainter,flightPainter} from './minimap.js'
 import {mapFlights} from './spell-recording.js'
@@ -35,6 +36,7 @@ async function loadMap(g,field,flights){
   }
   const [ground]=await Promise.all([background('eco'),
     ...[...iconsNeeded,...flights.icons].map(k=>load('assets/map-'+k+'.png',icons,k)),
+    ...(field?.actors?.some(a=>a.changes?.sanctuary)?[load('assets/items/1337.png',icons,'sanctuary')]:[]),
     ...(dew?[load('assets/map-supply.png',icons,'supply')]:[]),
     ...(spirits?['watch-blue','watch-red','spirit-blue','spirit-red']:[]).map(k=>load('assets/map-'+k+'.png',icons,k)),
     ...(portals?['portal','exit','exit-lit']:[]).map(k=>load('assets/map-'+k+'.png',icons,k)),
@@ -109,6 +111,7 @@ async function mapRenderer(canvas,g,{icons,portraits,ground},field,flights){
       ctx.drawImage(icons['ring-yellow'],9,9,66,66,p.x*size/100-r,p.y*size/100-r,2*r,2*r)
       marker(focus,colors[2])
     }
+    revivalMarkers(ctx,icons.sanctuary,frame,time,size,selected)
     if(view.spirits)paintSpiritHolds(ctx,icons,view,size/100)
     if(gates)for(const cast of gates.channels)portal.exit(cast)
     if(field?.portals)for(const f of field.portals.arrivals)if(time>=f.at&&time<f.until)portal.arrival(f)
@@ -193,6 +196,7 @@ export async function showMapReplay(report,g,clock,review){
     ...spiritEvents(track.field?.spirits,g.heroes),
     ...portalEvents(track.field?.portals,g.heroes),
     ...flights.events,
+    ...revivalEvents(track.field,g.heroes),
     ...(Array.isArray(signals?.events)?signals.events:[])
       .filter(e=>Number.isFinite(e?.at)&&typeof e.name==='string')
       .map(e=>({at:e.at,name:'Team · '+e.name,signal:true,...rallyEvent(signals,e,g.heroes)}))
@@ -218,6 +222,12 @@ export async function showMapReplay(report,g,clock,review){
   const reviewOrder=rallyReview(root,g,clock,seek,releaseCamera)
   const vision=replayVision(root,g,track,clock,team=>{
     if(team===1&&followShot?.signal)stopFollowing()
+    events.forEach((event,i)=>{
+      if(!event.revival)return
+      const option=jump.options[i+1]
+      option.disabled=option.hidden=team!=null&&!(event.sight&(1<<team))
+      if(option.hidden&&jump.value===String(i))jump.value=''
+    })
     render()
   },at=>{
     stopFollowing()
@@ -337,9 +347,10 @@ export async function showMapReplay(report,g,clock,review){
       const fraction=actors?Math.min(1,hp/max):frame.heroes[i].hpFraction
       const cast=gates?.channels.find(c=>c.caster===i)
       const action=cast?(cast.lane?'Portal':'Teleport'):(actors?recall>time:recall)?'Recalling':null
-      const {missing,lastSeen}=frame.heroes[i]
+      const fallen=frame.heroes[i]
+      const {missing,lastSeen}=fallen
       const text=missing?(lastSeen?'Seen '+clock(lastSeen.at):'Out of sight'):
-        'Lv. '+level+' · '+(!hp?'Defeated':action||Math.ceil(fraction*100)+'%')
+        !hp?revivalStatus(fallen,time):'Lv. '+level+' · '+(action||Math.ceil(fraction*100)+'%')
       const role=missing?null:rallyRole(order,i)
       if(status.textContent!==text||card.role!==role?.text){
         card.role=role?.text
@@ -349,8 +360,9 @@ export async function showMapReplay(report,g,clock,review){
         button.disabled=!!missing&&!lastSeen
         button.title=missing?g.heroes[i].hero.name+' · '+text:'Highlight '+g.heroes[i].hero.name+(role?' · '+role.text:'')
         status.textContent=text
-        button.classList.toggle('down',!hp&&!missing)
-        if(action&&hp&&!missing)button.dataset.channel=cast?(cast.lane?'portal':'teleport'):'recall'
+        button.classList.toggle('down',!hp&&!missing&&!fallen.sanctuary)
+        if(!missing&&!hp&&fallen.sanctuary)button.dataset.channel='sanctuary'
+        else if(action&&hp&&!missing)button.dataset.channel=cast?(cast.lane?'portal':'teleport'):'recall'
         else delete button.dataset.channel
         button.setAttribute('aria-label',g.heroes[i].hero.name+' · '+text+(role?' · '+role.text:''))
       }
@@ -413,7 +425,7 @@ export async function showMapReplay(report,g,clock,review){
   speed.onchange=()=>{if(!stage.hidden)field.listen(Number(speed.value),playing&&time<g.time)}
   slider.oninput=()=>seek(+slider.value)
   jump.onchange=()=>{
-    if(jump.value==='')return
+    if(jump.value===''||jump.selectedOptions[0]?.disabled)return
     const index=jump.value,event=events[+index]
     if(event.deciding)return watchFinish()
     followShot=event.camera&&!(event.signal&&vision?.team===1)?event:null

@@ -8,6 +8,7 @@ import {armorPhase,armorMask} from './armor-material.js'
 import {outline} from './assets/hero-outline.js'
 import {unitLight,unitReflection} from './assets/unit-light.js'
 import {heroMatcap} from './hero-reflection.js'
+import {debrisLight,bindDebris} from './structure-light.js'
 
 const cache = new Map()
 function texture(file){
@@ -159,7 +160,7 @@ export function bodyFactory(id,detail=false,lit=true) {
 
 // Retain the same typed vertex data used for drawing instead of the JSON
 // number arrays. Each rig still owns its geometry, draw range and skeleton.
-function preparePart({position,normal,uv,weights,joints,index,...part}){
+function preparePart({position,normal,uv,weights,joints,index,structureLight,...part}){
   const Joint=part.bones.length<=256?Uint8Array:Uint16Array
   const Index=position.length<=3*65535?Uint16Array:Uint32Array
   part.buffers={
@@ -170,6 +171,7 @@ function preparePart({position,normal,uv,weights,joints,index,...part}){
     joints:new Joint(joints),
     index:new Index(index)
   }
+  if(structureLight)part.buffers.structureLight=debrisLight(structureLight,position.length/3)
   return part
 }
 
@@ -282,6 +284,10 @@ export function instantiate(nodes,parts,map=null,suit,wings,hero=false,maps=null
     if(unitLight[part.name])material.unitLight=unitLight[part.name]
     if(material.unitLight?.mask)material.reflectionMaps=maps
     const mesh=new T.SkinnedMesh(g,material)
+    if(data.structureLight){
+      g.setAttribute('structureLight',data.structureLight)
+      bindDebris(mesh)
+    }
     if(wings&&part.name.includes('_Body02_')){
       // Garuda's loose fabric has its own UV island and a feathered edge.
       mesh.fabric=true

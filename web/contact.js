@@ -1,5 +1,5 @@
 import {contacts} from './assets/contacts.js'
-import {particleFrame} from './particle-frame.js'
+import {particleFrame,particleVariation} from './particle-frame.js'
 
 export const contactLayers=quality=>contacts[quality==='eco'?4:3]
 
@@ -18,9 +18,7 @@ export function strikeContact(g,v,key){
 export function contactFrame(layer,age,seed,index,reduced){
   const elapsed=age-layer.delay
   if(elapsed<0||elapsed>=layer.life||reduced&&index)return
-  // Independent of frame rate, redraws and combat rolls.
-  const phase=Math.sin(seed*37.71+index*17.31)*43758.5453
-  const variation=phase-Math.floor(phase)
+  const variation=particleVariation(seed,index)
   const life=layer.minLife?layer.minLife+(layer.life-layer.minLife)*variation:layer.life
   if(elapsed>=life)return
   const frame=particleFrame(layer,elapsed*layer.life/life)

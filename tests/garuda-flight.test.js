@@ -206,6 +206,27 @@ test('both tiers bind the dedicated projectile and hit layers, with optional tra
   }
 })
 
+test('Garuda barrage hits inherit half scale and keep one random orientation per impact',async t=>{
+  t.mock.method(TextureLoader.prototype,'loadAsync',async()=>new Texture())
+  const scene=new Scene(),camera={quaternion:new Quaternion()}
+  const fx=await barrageLayers(scene,barrage,false)
+  const pos=scene.getObjectByName('BaoDian01').geometry.attributes.position
+  function edge(start,age){
+    fx.impact({x:40,y:48},age,camera,start)
+    fx.finish()
+    const x=pos.getX(1)-pos.getX(0),y=pos.getY(1)-pos.getY(0)
+    return {width:Math.hypot(x,y),angle:Math.atan2(y,x)}
+  }
+  close(barrage.hit.width[0][1],6*.5)
+  close(barrage.hit.rotation[0],0)
+  close(barrage.hit.rotation[1],Math.PI*2)
+  const first=edge(2,.06)
+  close(first.width,2.241209)
+  close(edge(2,.11).angle,first.angle)
+  assert.notEqual(edge(3,.06).angle,first.angle)
+  assert.deepEqual(edge(2,.06),first)
+})
+
 test('the aiming edges and blocker limits follow all 90 live arrow angles',()=>{
   for(const depth of [1,4,8,12,18,23]){
     const offsets=Array.from({length:volleyCount},(_,i)=>{

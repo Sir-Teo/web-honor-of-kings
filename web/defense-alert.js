@@ -1,7 +1,7 @@
 import {impactCountdown,impactTime} from './match-clock.js'
 import {takeoffTick} from './lu-bu.js'
 import {recallTick} from './wukong.js'
-import {defenseFlight,defenseName} from './structures.js'
+import {defenseFlight,defenseName,shotCount,shotName} from './structures.js'
 import {projectIncoming} from './team-aid.js'
 import {curtainReady} from './weapons.js'
 import {sanctuaryReady} from './sanctuary.js'
@@ -20,11 +20,12 @@ export function defenseAlert(g,timed=true){
   const split=u.halberd?arrivals.findIndex(hit=>hit.at>=takeoff):-1
   let dodge
   if(split>=0){
-    const n=arrivals.length-split
+    const n=shotCount(arrivals,split)
     dodge={at:takeoff,label:'Takeoff dodges '+n+(n===1?' shot':' shots'),dodged:n}
     if(!split)return dodge
     arrivals.length=split
-    flight.label=split===1?flight.name+' shot incoming':split+' shots incoming'
+    const count=shotCount(arrivals)
+    flight.label=count===1?flight.name+' shot incoming':count+' shots incoming'
   }
   // A hit can interrupt a stationary Recall before a later bolt.
   // Nimbus changes the path itself, so stop at its planned landing.
@@ -34,19 +35,20 @@ export function defenseAlert(g,timed=true){
   const unknown=arrivals.find(hit=>!Number.isFinite(hit.power))?.at??Infinity
   const hits=arrivals.filter(hit=>hit.at<=landing+1e-8&&hit.at<unknown)
   if(!hits.length)return flight
-  for(const hit of hits)if(protectedNow||u.invulnerable>hit.at||u.immune>hit.at)hit.prevented=true
+  for(const hit of hits)if(protectedNow||u.invulnerable>hit.at||!hit.magic&&u.immune>hit.at)hit.prevented=true
   const events=projectIncoming(g,u,hits)
   let remaining=u.hp,index=0
   for(let i=0;i<hits.length;){
     const {at,u:source}=hits[i]
     const start=i
     while(i<hits.length&&hits[i].at===at)i++
-    let loss=0,damage=0,label,lethal=false
+    let loss=0,damage=0,label,lethal=false,connected=false
     while(index<events.length&&events[index].hit.at===at){
       const e=events[index++]
       if(e.blocked==='Recall')return flight
       remaining=e.hp
-      if(e.blocked){label=e.blocked;continue}
+      if(e.blocked)continue
+      connected=true
       loss+=e.hpLoss
       damage+=e.damage
     }
@@ -56,12 +58,12 @@ export function defenseAlert(g,timed=true){
       label='Destiny'
     }else if(!remaining&&sanctuaryReady(u,at))label='Revive'
     else if(!remaining){lethal=true;label='Lethal'}
-    else if(!label)label=loss?'−'+Math.max(1,Math.round(loss))+' HP':damage?'Shielded':'Blocked'
-    const impact={label,remaining,lethal,loss,count:i-start}
+    else label=loss?'−'+Math.max(1,Math.round(loss))+' HP':damage?'Shielded':connected?'Blocked':'Immune'
+    const impact={label,remaining,lethal,loss,count:shotCount(hits,start,i)}
     const stop=lethal||label==='Destiny'||label==='Revive'
     if(!start)flight.impact=impact
     else{
-      const later={at,name:defenseName(source.kind),impact}
+      const later={at,name:shotName(source),impact}
       flight.followUps??=[]
       flight.followUps.push(later)
       if(stop)flight.critical=later

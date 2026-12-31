@@ -1,8 +1,8 @@
 """Stationary impact bursts in the two mobile 12.1.1.10 graphics tiers."""
 from struct import unpack_from
 from bow_impacts import impact_material, extent
-from level_up import gradient_keys, size_keys
-from export import json, out, source, sources, UnityPy
+from level_up import gradient_keys, particle_scale, size_keys
+from export import json, out, rig, source, sources, UnityPy
 
 # Lower detail uses a different particle system even when both share a material.
 prefabs = {
@@ -60,17 +60,17 @@ textures = {
     'venom': ('ef7ced8d5d1d4820','817b23447341b066','ae741b92fc6188f2')
 }
 
-def particles(p,props):
+def particles(p,props,scale):
     i,size,emit = p.InitialModule,p.SizeModule,p.EmissionModule
     assert size.enabled and emit.enabled and p.simulationSpeed==1
     assert emit.rateOverTime.scalar==emit.rateOverDistance.scalar==0
     assert i.startSpeed.scalar<=.01 and not i.startSize.minMaxState and not p.startDelay.minMaxState
     life = extent(i.startLifetime)
     colors = gradient_keys(p) if p.ColorModule.enabled else dict(color=[[0,1,1,1]],opacity=[[0,1]])
-    data = dict(props, **colors,width=size_keys(size.curve,i.startSize.scalar),
+    data = dict(props, **colors,width=size_keys(size.curve,i.startSize.scalar*scale),
                 rotation=extent(i.startRotation),life=round(life[1],5))
     if size.separateAxes:
-        data['length']=size_keys(size.y,i.startSizeY.scalar)
+        data['length']=size_keys(size.y,i.startSizeY.scalar*scale)
     if life[0]!=life[1]:
         data['minLife']=round(life[0],5)
     for burst in emit.m_Bursts:
@@ -99,11 +99,15 @@ def export_contacts():
             def components(t):
                 return {unpack_from('<q',o.get_raw_data(),4)[0]:o for o in objects if o.type.name==t}
             renderers=components('ParticleSystemRenderer')
+            emitters=components('Transform')
+            nodes,_=rig(blob)
             layers=[]
             for owner,obj in components('ParticleSystem').items():
                 material=unpack_from('<q',renderers[owner].get_raw_data(),124)[0]
                 used.add(material)
-                layers.extend(particles(obj.read(),materials[material]))
+                p=obj.read()
+                scale=particle_scale(p,nodes[str(emitters[owner].path_id)],nodes)
+                layers.extend(particles(p,materials[material],scale))
             assert layers
             groups[unit]=layers
         profiles[lod]=groups

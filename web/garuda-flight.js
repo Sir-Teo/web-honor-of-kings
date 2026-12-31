@@ -1,6 +1,6 @@
 import * as T from './lib/three.module.min.js'
 import {particleBatch} from './particle-batch.js'
-import {particleFrame} from './particle-frame.js'
+import {particleFrame,particleVariation} from './particle-frame.js'
 import {volleyRelease,volleySpeed,volleyDue,volleyAngle,burstAngle,scatterRelease,
   forwardArrow,radialArrow} from './garuda-motion.js'
 
@@ -72,12 +72,14 @@ export async function barrageLayers(parent,data,low){
       t=Math.min(to,(n+1)/16)
     }
   }
-  function impact(p,age,camera){
+  function impact(p,age,camera,start=0){
     const frame=particleFrame(data.hit,age)
     if(!frame)return
     const {width,alpha,rgb}=frame
+    const [min,max]=data.hit.rotation
+    const angle=min+(max-min)*particleVariation(start*97+p.x*13+p.y*17)
     center.set(p.x,1.5,p.y)
-    hits.add(center,camera.quaternion,width,width,0,rgb,alpha*data.hit.gain)
+    hits.add(center,camera.quaternion,width,width,angle,rgb,alpha*data.hit.gain)
   }
   function preview(t,recast,reduced){
     if(recast){

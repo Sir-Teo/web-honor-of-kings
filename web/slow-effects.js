@@ -1,7 +1,7 @@
 import * as T from './lib/three.module.min.js'
 import {slowLayers} from './assets/slow-trail.js'
 import {particleBatch} from './particle-batch.js'
-import {slowTrails} from './slow-trail.js'
+import {slowTrails,siegeRipples} from './slow-trail.js'
 
 // The two materials share a white alpha mask. Tint once per variant on
 // Canvas and use vertex colors in a single ground batch on WebGL.
@@ -51,7 +51,9 @@ export function slowEffects(scene,map,game,point,skillScene,camera,loadSnow){
       ctx.drawImage(masks[kind],-width/2,-width/2,width,width)
       ctx.restore()
     }
-    trails(game.heroes,game.time,hidden,visible,point,game.settings.quality==='eco',reduced,batch?place:paint,flake)
+    const low=game.settings.quality==='eco',draw=batch?place:paint
+    trails(game.heroes,game.time,hidden,visible,point,low,reduced,draw,flake)
+    siegeRipples(game.units,game.time,hidden,visible,point,low,reduced,draw)
     particles?.finish()
     batch?.finish()
   }

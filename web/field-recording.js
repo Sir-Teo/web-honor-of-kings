@@ -33,9 +33,9 @@ const heroKeys=[...shared,...buffTimers,'summonAt','summonUntil','level','maxMan
   'winds','summoning','spirit','fullSpiritAt','heavyAt','overcharge','fury','rising','soulUntil',
   'invulnerable','dewUntil','sharedDewUntil','healPulse','levelAt','fade','burning','burningUntil',
   'rallyFrom','rallyAt','rallyUntil','rallyPeak','rallySource',
-  'sharedAura','sharedAuraAt','mirrorRevealedAt','mirrorRevealedUntil','mirrorSource','mirrorUntil','mirrorRate']
+  'sharedAura','sharedAuraAt','mirrorRevealedAt','mirrorRevealedUntil','mirrorSource','mirrorUntil','mirrorRate','fadeSpeed']
 const neutralKeys=[...shared,'next','dark','departedAt','pitIndex','spellAt']
-const troopKeys=[...shared,'next','speed']
+const troopKeys=[...shared,'next','speed','siegeSlow','siegeSpeed']
 const structureKeys=['max','shield','shieldAt','shieldLostAt','destroyedAt','plates','attackAt','life',
   'stun','next','focusAt','chain']
 const effects=new Set(['number','gold','contact','melee','defenseImpact','ring','line','arrow',
@@ -178,7 +178,8 @@ function syncHero(r,v,u,t){
   sync(r,v,147,'sharedAuraAt',u.sharedAuraAt,t);sync(r,v,148,'mirrorRevealedAt',u.mirrorRevealedAt,t)
   sync(r,v,149,'mirrorRevealedUntil',u.mirrorRevealedUntil,t);sync(r,v,150,'mirrorSource',u.mirrorSource,t)
   sync(r,v,151,'mirrorUntil',u.mirrorUntil,t);sync(r,v,152,'mirrorRate',u.mirrorRate,t)
-  for(let i=0;i<extraTimers.length;i++)sync(r,v,153+i,extraTimers[i],u[extraTimers[i]],t)
+  sync(r,v,153,'fadeSpeed',u.fadeSpeed,t)
+  for(let i=0;i<extraTimers.length;i++)sync(r,v,154+i,extraTimers[i],u[extraTimers[i]],t)
 }
 
 function syncNeutral(r,v,u,t){
@@ -190,6 +191,7 @@ function syncNeutral(r,v,u,t){
 function syncTroop(r,v,u,t){
   syncShared(r,v,u,t)
   sync(r,v,23,'next',u.next,t);sync(r,v,24,'speed',u.speed,t)
+  sync(r,v,25,'siegeSlow',u.siegeSlow,t);sync(r,v,26,'siegeSpeed',u.siegeSpeed,t)
 }
 
 function syncStructure(r,v,u,t){
@@ -200,6 +202,9 @@ function syncStructure(r,v,u,t){
 }
 
 function watchUnit(record,u,t,due,cache,heroes){
+  // A tower can fall between the regular 10 Hz movement samples. Stamp
+  // the soldier's exact position on the tick its march slows.
+  if(u.kind==='minion'&&u.siegeSlow!==cache.values[25])due=true
   if(u.shadowVanguard){
     const flying=!!u.flight
     if(flying||cache.flying)due=true
@@ -268,6 +273,16 @@ function watchUnit(record,u,t,due,cache,heroes){
     channel(record,'defeat',u.defeat?{...snapshot(u.defeat),sight:deathSight(u.defeat),visible:true}:null,t)
   }
   if(u.hero){
+    // Sanctuary suspends the current hero in place. Its two-second
+    // interval and return flash are distinct from a fountain respawn.
+    if(cache.sanctuary!==u.sanctuary){
+      cache.sanctuary=u.sanctuary
+      channel(record,'sanctuary',u.sanctuary?{...u.sanctuary}:null,t)
+    }
+    if(cache.revivedAt!==u.revivedAt){
+      cache.revivedAt=u.revivedAt
+      channel(record,'revivedAt',u.revivedAt?{...u.revivedAt}:null,t)
+    }
     // The first draw after a seek can be partway through an idle loop.
     // Use the tick when control returned, even if the rig loads later.
     const free=u.hp&&!(u.stun>t||u.busy>t||u.swingMotion?.poseEnd>t&&u.action===u.swingMotion.action)

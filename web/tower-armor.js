@@ -1,5 +1,7 @@
 import {Group} from './lib/three.module.min.js'
 import {instantiate,animate} from './models.js'
+import {bindDebris} from './structure-light.js'
+import {poseFall} from './tower-fall.js'
 
 const duration=clip=>(clip.rows.length-1)/clip.rate
 
@@ -29,12 +31,11 @@ function attach(body,data,map){
 export function poseTower(body,d,t,data,reduced,atlas){
   // A seek may jump from mid-collapse straight back to an intact tower.
   const [tower,ruin]=body.children
-  const elapsedFall=d.hp?0:Math.max(0,t-(d.destroyedAt??t-.44))
-  const fall=Math.min(1,elapsedFall/.44)
-  tower.visible=fall<1
-  if(ruin)ruin.visible=!d.hp
-  tower.position.y=-5.5*fall*fall
-  tower.rotation.z=.28*fall
+  poseFall(tower,d,t,reduced)
+  if(ruin){
+    ruin.visible=!d.hp
+    if(ruin.visible&&!ruin.coreLight&&ruin.geometry.attributes.structureLight)bindDebris(ruin)
+  }
   if(!data||d.tier!==3||!ruin&&!atlas)return
   const {Born,Idle,Dead}=data.clips
   const falling=!d.shield&&d.shieldLostAt>=d.shieldAt&&t-d.shieldLostAt<duration(Dead)

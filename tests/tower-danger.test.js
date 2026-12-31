@@ -443,6 +443,24 @@ function allyVolley(base=false){
   return {g,d,u,ally,at,step,warn}
 }
 
+test('a visible enemy arrow can remove the defending teammate after the tower shot lands',()=>{
+  for(const visible of [false,true]){
+    const {g,d,u,ally,at,step,warn}=allyVolley()
+    const enemy=g.heroes.find(h=>h.team!==u.team)
+    const tower=g.shots.find(s=>s.u===d)
+    ally.hp=tower.damage+40
+    Object.assign(enemy,{x:ally.x-3,y:ally.y,revealed:visible?70:0,hiddenUntil:70})
+    const arrow={u:enemy,v:ally,life:ally.life,handX:0,x:enemy.x,y:enemy.y,
+      speed:30,damage:250,flyAt:at}
+    g.shots.push(arrow)
+    assert.equal(!!warn()?.switching,visible)
+    assert.ok(!arrow.done)
+    step(30)
+    assert.equal(ally.hp,0)
+    assert.ok(d.focus===u)
+  }
+})
+
 test('a lethal defense bolt removes allied cover except when the current life survives',()=>{
   for(const mode of ['lethal','revive','destiny','shield','spare']){
     const {g,d,u,ally,step,warn}=allyVolley(mode==='revive')

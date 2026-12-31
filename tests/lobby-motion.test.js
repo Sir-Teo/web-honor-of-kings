@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {lobbyMotion as clip} from '../web/assets/lobby-motion.js'
-import {sweepFrames} from '../web/lobby-effects.js'
+import {sweepFrames,petalFlight} from '../web/lobby-effects.js'
 
 test('lobby art matches the atlas rectangles and the two entry clips are distinct',()=>{
   const sources=JSON.parse(readFileSync('web/assets/sources.json'))
@@ -43,4 +43,19 @@ test('the mirrored START light follows the clamped UV curve on its own four-seco
     const x=(offset+.5)*parseFloat(image.width)/100
     assert.ok(Math.abs(clip.uv[0]*x+clip.sweep[i]-.5)<1e-6)
   }
+})
+
+test('all three petal depths turn edge-on and wrap invisibly on staggered clocks',()=>{
+  const delays=new Set()
+  for(let i=0;i<18;i++){
+    const {frames,duration,delay}=petalFlight(i)
+    assert.ok(delay<0&&delay>-duration)
+    delays.add(delay)
+    assert.equal(frames[0].opacity,0)
+    assert.equal(frames.at(-1).opacity,0)
+    assert.ok(frames.every(f=>f.opacity>=0&&f.opacity<=1))
+    assert.ok(frames.some(f=>f.transform.includes('scaleY(-')))
+    assert.ok(frames.some(f=>f.transform.includes('scaleY(0')))
+  }
+  assert.equal(delays.size,18)
 })

@@ -15,10 +15,15 @@ test('battle skill presentation and cursor correspond to the 12.1.1.10 panels',(
   assert.deepEqual(skillCursor,{height:640,size:210,thumb:71,cancel:114,right:105,top:138,
     edge:[168,70],normal:[43,194,255],active:[255,43,43]})
   assert.deepEqual(wheelControls.autoAdd,{title:'Auto-Add Skill Points',regular:false,beginner:true})
-  assert.deepEqual(skillLearn,{size:76,face:60,offset:[-.3,2.2],radii:[25.793,42.429],
+  const {spark,swirl,...learn}=skillLearn
+  assert.deepEqual(learn,{size:76,face:60,offset:[-.3,2.2],radii:[25.793,42.429],
     pulse:{life:2,spin:-90,width:[15.111123,9.894181],
       opacity:[[0,0],[.414282,.568627],[.580957,.670588],[1,0]]}})
-  assert.equal(Object.keys(skillControlSources).length,16)
+  assert.deepEqual([spark.radius,spark.speed,spark.burst,spark.rate,spark.life],[7,-3,3,5,2])
+  assert.deepEqual(spark.width,[[0,1.5,0,0],[.979462,0,0,0]])
+  assert.deepEqual([swirl.limit,swirl.burst,swirl.rate,swirl.life,swirl.spin],[2,1,2,2,-180])
+  assert.deepEqual(swirl.width,[[0,11.926056,0,0],[1,18.010515,0,0]])
+  assert.equal(Object.keys(skillControlSources).length,24)
   for(const digest of Object.values(skillControlSources))assert.match(digest,/^[0-9a-f]{64}$/)
 })
 

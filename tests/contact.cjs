@@ -9,6 +9,7 @@ async function run(){
       [740,320,'eco','Arthur','lizard',.04,2,true],
       [740,320,'eco','Arthur','boar',.04,1,true],
       [1280,720,'high','Arthur','piglet',.04,1,false],
+      [844,390,'standard','Garuda','feather',.04,1,false],
       [844,390,'standard','Arthur','sword',.04,1,false],
       [568,320,'eco','Arthur','valiant',.12,1,true],
       [1280,720,'high','Lian Po','punch',.14,1,false],
@@ -37,10 +38,10 @@ async function run(){
       },{quality,flat})
       // The initial preview can finish loading after another hero is chosen.
       // Start on the intended hero to check the exact set of requested maps.
-      await page.route('**/client.js',async route=>{
+      await page.route('**/main.js',async route=>{
         const response=await route.fetch()
-        const body=(await response.text()).replace('let pick=heroes[0]',
-          `let pick=heroes.find(h=>h.name===${JSON.stringify(hero)})`)
+        const body=(await response.text()).replace('home(heroes[0])',
+          `home(heroes.find(h=>h.name===${JSON.stringify(hero)}))`)
         await route.fulfill({response,body})
       })
       await page.route('**/field.js',async route=>{
@@ -126,6 +127,11 @@ async function run(){
       if(hero==='Lian Po')await seek(.075,0)
       if(hero==='Cai Yan')await seek(.04,1)
       await seek(age,count)
+      const expectedSize={boar:1.572818,piglet:1.441750,feather:2.178346}[key]
+      if(expectedSize){
+        const [x,y]=await page.evaluate(()=>bursts()[0].scale.toArray())
+        assert.ok(Math.abs(x-expectedSize)<1e-5&&x===y,`${key} size ${x} × ${y}`)
+      }
       const alpha=await page.evaluate(()=>bursts()[0].material.opacity)
       assert.ok(alpha>0)
       if(process.env.BOW_CAPTURE)await page.screenshot({path:process.env.BOW_CAPTURE+'contact'+width+'.jpg'})

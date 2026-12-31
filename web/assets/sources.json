@@ -26149,5 +26149,125 @@
     "sha256": "1aea6bf448445a37949a9952deedfcb79229f99d98ca01e8abf2e2c18105fff9",
     "texture": "glow_yk_11_tq",
     "match": "visual"
+  },
+  "structures/ruin0/prefab": {
+    "key": "3eac90406c908690",
+    "sha256": "ad22340e13c3238f0b88cba768b758c1ec408d815a9a71b87a04a7a430423dd2"
+  },
+  "structures/ruin0/material": {
+    "key": "5b1a014f292371b7",
+    "sha256": "0fc8013aef586450345a89e00724c04e350f5515f35972f898e39159e33b3183"
+  },
+  "structures/ruin0/albedo": {
+    "key": "f500899607b3d9b7",
+    "sha256": "05915bf2c45c8bf068641edb974e09d49ec23cb5bfeab6a1a85216b7b2f5bad1"
+  },
+  "structures/ruin1/prefab": {
+    "key": "e9393bc39b2e6475",
+    "sha256": "6dc450c4008859d9de163555759928e771b8bbc59751f54263de4f6c123f3bac"
+  },
+  "structures/ruin1/material": {
+    "key": "bc0d75feae3ff8b7",
+    "sha256": "f3a098b62ae067324713015ec3aeb8c4a66b93ffdd1c066b55e3a21f773cfbd7"
+  },
+  "structures/ruin1/albedo": {
+    "key": "f500899607b3d9b7",
+    "sha256": "05915bf2c45c8bf068641edb974e09d49ec23cb5bfeab6a1a85216b7b2f5bad1"
+  },
+  "structures/crystal0/material": {
+    "key": "07adfefa75ed1c88",
+    "sha256": "378f508d022a5914e47f5f1635314f656aaea727c01b9352bc84401a54c12f87"
+  },
+  "structures/crystal0/albedo": {
+    "key": "94ea13fa86deeffc",
+    "sha256": "b55903ce6053be09fe3f92556541fd61b2bb26ef35d896ef1f7c483a1ce6fcc5"
+  },
+  "structures/crystal1/material": {
+    "key": "2c228644fe436773",
+    "sha256": "ef7f719c179a80b6027d68c1b47202838fb1cebefeebd548c966948a75e02b19"
+  },
+  "structures/crystal1/albedo": {
+    "key": "28559909bafe6042",
+    "sha256": "bb522b09f5d99df3065156d8d0aa9faabe836d10ed37ae4c74743056125aa5b1"
+  },
+  "tower-smoke/01_LOD3": {
+    "key": "64a2173836bfb43f",
+    "sha256": "501963387c793b782fa78fbc53d2cf0b50ea939b9ed31648a0add9ba8595f131"
+  },
+  "tower-smoke/01_LOD4": {
+    "key": "6bb2f5ba5903ce1f",
+    "sha256": "ce15dece6af96835944cd323c50bd4ca62420116c8717b15de317d4e17b28e63"
+  },
+  "tower-smoke/02_LOD3": {
+    "key": "93fef2226125baef",
+    "sha256": "b76b7f32a7dbf2929f08916298396277a35610780ef6d763542165882bbcdc7f"
+  },
+  "tower-smoke/02_LOD4": {
+    "key": "65eca1cb97305e5f",
+    "sha256": "fe6a099d0cf794efbffbea4e5a14b691314f0efeb8b74dbfbcfdf611d0fe968e"
+  },
+  "tower-smoke/material": {
+    "key": "6f7b659bdde6d042",
+    "sha256": "c02356c68067808a9586ddd0c9314bc46315df6382c49706099c29916523d72b"
+  },
+  "tower-smoke/texture": {
+    "key": "6f72fb76dd33298d",
+    "sha256": "d27d6202258159f2ebc81a789c5ed0534cbc5549bf069b1097af698823768542"
+  },
+  "tower-smoke.png": {
+    "key": "070520f57593c215",
+    "sha256": "4d6c49ee6c4dc05e7b7159fb9c59bdcc920efd4f8bd387a413d900fcc3736491",
+    "texture": "T_FX_Smoke",
+    "match": "visual"
+  },
+  "hero-defeat/LOD3": {
+    "key": "9a35b657080bc2f1",
+    "sha256": "63124e660f1b87c90536cfb57373dd2da2a9f4b0ba6a5fde269b79d01d4ea804"
+  },
+  "hero-defeat/LOD4": {
+    "key": "cb5f67d939fc6090",
+    "sha256": "e51c387cbbd6f14302c0a6982b710e2d821b3108d3a86d0b5edbd8bb929274dd"
+  },
+  "hero-defeat/guangzhu": {
+    "key": "d3afd23de19309e0",
+    "sha256": "5e780ace98496473c707192fe51a0093a336d5a460209cf5b5548ba6e3d4b05a"
+  },
+  "hero-defeat/glow_baodian": {
+    "key": "0e1079769c81b195",
+    "sha256": "8fda5164b8a3d2d114335454cbfdb77afbb0db38d165308e707f5408ab1fbb0e"
+  },
+  "hero-defeat/beam": {
+    "key": "29bdfd2edbdf6cf3",
+    "sha256": "b8cb1aadb496f684d53f312414b6ed051c569c54bab144167c48b71699477ca9"
+  },
+  "hero-defeat/glow": {
+    "key": "1feac1bbadc393ce",
+    "sha256": "d31db40dd4a25edaae144005988e64404b6abcb8a072328dd697f8547c609132"
+  },
+  "hero-defeat/mesh": {
+    "key": "53c1d837616e3fbd",
+    "sha256": "9864edff6514d1d7365f1136764858d5755322050c867eaf3e0dd4bac99c912f"
+  },
+  "hero-defeat/controller": {
+    "key": "a4ecb550f6e0c032",
+    "sha256": "52ff8eea8fc153aad4b483601b9c7674b0c8ca7ba756a11441a46f072d783592"
+  },
+  "hero-defeat/clip": {
+    "key": "dae9c6a6c871f475",
+    "sha256": "242b3a5636605e2d2907f64b84efdce0ce766f36e4fcf020d7090779a7b62c12"
+  },
+  "hero-defeat/material": {
+    "key": "34b0402c66a3a2d9",
+    "sha256": "fe5bac3994321b3e83c9548aa7c11e9c772f4a3241b0beedcd71210a17726177"
+  },
+  "hero-defeat/texture": {
+    "key": "aa3e5215f896b85c",
+    "sha256": "65af5bc77954d6190de6e50fdfc9a5202f10c23e5d671ea31aab609fbcec1d5c"
+  },
+  "defeat-trail.png": {
+    "key": "ce7d8ed4dc05b701",
+    "sha256": "8e9c949907b999ea5935d1a60447cf8d17d650d2463bbe5c1f738e2c645dbdd9",
+    "texture": "trail_CPgt_mh_051",
+    "match": "visual"
   }
 }

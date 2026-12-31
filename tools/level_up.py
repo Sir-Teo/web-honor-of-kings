@@ -34,13 +34,29 @@ def gradient_keys(p, gradient=None, *, separate_start=False):
                 opacity=keys('a',gradient.m_NumAlphaKeys,'a'))
 
 
-def particle_layer(p):
+def particle_scale(p, node, nodes):
+    # Unity's Shape mode only scales emission positions. Local includes
+    # the emitter, Hierarchy also includes parents (Garuda's half-size group).
+    assert p.scalingMode in (0, 1, 2)
+    if p.scalingMode == 2:
+        return 1
+    scale = 1
+    while True:
+        x, y, z = node['scale']
+        assert x == y == z
+        scale *= x
+        if p.scalingMode == 1 or node['parent'] == '0':
+            return scale
+        node = nodes[node['parent']]
+
+
+def particle_layer(p, scale=1):
     init, size = p.InitialModule, p.SizeModule
     assert size.enabled and not init.startLifetime.minMaxState
     layer = dict(life=round(init.startLifetime.scalar,4), **gradient_keys(p),
-                 width=size_keys(size.curve,init.startSize.scalar))
+                 width=size_keys(size.curve,init.startSize.scalar*scale))
     if size.separateAxes:
-        layer['length']=size_keys(size.y,init.startSizeY.scalar)
+        layer['length']=size_keys(size.y,init.startSizeY.scalar*scale)
     return layer
 
 

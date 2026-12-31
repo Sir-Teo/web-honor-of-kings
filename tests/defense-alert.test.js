@@ -94,6 +94,163 @@ test('the health preview spends each shield once across simultaneous shots and e
   assert.equal(defenseAlert(g),undefined)
 })
 
+function underFire(id,distance,gap=6,boost={}){
+  const hero=id=>heroes.find(h=>h.id===id)
+  const g=new Match(hero(166),{autoAttack:false},null,heroes,null,'Standard',null,hero(id))
+  const [u,enemy]=g.heroes,d=g.defenses.find(d=>d.team&&d.lane===1&&d.tier===3)
+  g.bot=()=>{}
+  g.sample=()=>false
+  g.wave=Infinity
+  g.time=60
+  Object.assign(u,{x:d.x-gap,y:d.y,revealed:80,shield:530,shieldUntil:60.75})
+  Object.assign(enemy,{x:u.x-distance,y:u.y,revealed:80},boost)
+  g.attack(enemy,u)
+  const step=()=>g.tick(1/30)
+  step()
+  return {g,u,enemy,d,step}
+}
+
+test('a released hero projectile can spend the shield before a tower hit, with one timer per Volley',()=>{
+  for(const id of [109,169,152]){
+    const {g,u,enemy,step}=underFire(id,4,6,{multi:64,chastise:3,chastiseUntil:64})
+    const shot=g.shots[0]
+    assert.equal(defenseAlert(g).impact.label,'Shielded')
+    assert.equal(defenseAlert(g).name,'Tower')
+    while(shot.launch&&g.time<60.5)step()
+    const snapshot=()=>[u.hp,u.shield,shot.x,shot.y,g.seed,...g.shots]
+    const before=snapshot(),plan=defenseAlert(g)
+    assert.deepEqual(defenseAlert(g),plan)
+    assert.deepEqual(snapshot(),before)
+    assert.equal(plan.label,'2 shots · Hero first')
+    assert.equal(plan.impact.count,1)
+    assert.equal(plan.impact.label,'Shielded')
+    const [tower]=plan.followUps
+    assert.equal(tower.name,'Tower')
+    assert.ok(tower.impact.loss>0)
+    assert.equal(defenseAlert(g,false).label,'Tower shot incoming')
+    enemy.revealed=0
+    enemy.hiddenUntil=70
+    assert.equal(defenseAlert(g).label,'Tower shot incoming')
+    enemy.revealed=80
+    while(g.time<plan.at)step()
+    assert.equal(shot.done,true)
+    assert.equal(u.hp,plan.impact.remaining)
+    assert.equal(defenseAlert(g).at,tower.at)
+    while(g.time<tower.at)step()
+    assert.ok(Math.abs(u.hp-tower.impact.remaining)<1e-6)
+  }
+})
+
+test('mixed fire follows steering, Sprint and successive slows through the last tower contact',()=>{
+  const boosted={multi:64,chastise:3,chastiseUntil:64,hits:2,nextBolt:64,thunderHit:5}
+  const covered=new Set()
+  for(const hero of heroes.filter(h=>h.range>4))for(const distance of [3,5,6.5]){
+    for(const x of [-1,0,1])for(const sprint of [false,true])for(const boost of [undefined,boosted]){
+      const {g,u,d,enemy,step}=underFire(hero.id,distance,6,boost)
+      const released=()=>g.shots.some(s=>s.u===enemy&&s.v===u)&&!g.shots.some(s=>s.launch)
+      while(g.time<60.4&&!released())step()
+      // Piercing feathers and hits at point blank leave no homing shot.
+      if(!released())continue
+      covered.add(hero.id)
+      if(sprint)Object.assign(u,{sprintUntil:69,boots:1426,lastFight:0})
+      g.input.move.x=x
+      const state=()=>[g.seed,u.x,u.lastFight,u.shield,u.frostEnd,u.dryadSlow,...g.shots.flatMap(s=>[s.x,s.y])]
+      const before=state(),plan=defenseAlert(g)
+      const forecast=[plan,...plan.followUps??[]]
+      const aid=incomingHits(g,u)
+      assert.deepEqual(state(),before)
+      const label=[hero.name,distance,x,sprint,!!boost].join(' ')
+      const tower=g.shots.find(s=>s.u===d)
+      const last=forecast.at(-1).at
+      assert.equal(aid?.find(hit=>hit.source===tower)?.at,last<=g.time+.9+1e-8?last:undefined,label)
+      for(let i=0;!tower.done&&i<38;i++){
+        const count=g.shots.length
+        step()
+        if(g.shots.length===count)continue
+        const arrival=forecast.shift()
+        assert.equal(arrival?.at,g.time,label)
+        assert.ok(Math.abs(u.hp-arrival.impact.remaining)<1e-6,label)
+      }
+      assert.ok(tower.done&&!forecast.length,label)
+    }
+  }
+  for(const id of [109,152,169,174,537])assert.ok(covered.has(id))
+})
+
+test('frost and Dryad slows can close an escape before the next tower lock unless resisted',()=>{
+  for(const id of [152,174])for(const gap of [3,3.5,4,4.5,5,5.5,6,6.5,7])for(const resist of [false,true]){
+    const {g,u,d,step}=underFire(id,6.5,gap,{hits:2,nextBolt:65,level:15})
+    if(resist)u.indomitable=62
+    while(g.time<60.4&&g.shots.some(s=>s.launch))step()
+    g.input.move.x=-1
+    const plan=defenseAlert(g),danger=towerDanger(g)
+    assert.equal(towerDanger(g,null,null,plan)?.at,danger?.at)
+    if(gap===6){
+      assert.equal(!!danger?.d,!resist)
+      assert.ok(!danger?.exit)
+    }
+    while(g.time<61.02)step()
+    assert.equal(d.attackAt>61,!!danger?.d)
+    if(danger?.d)assert.equal(d.attackAt,danger.at)
+  }
+})
+
+test('a slow can keep a hero in range even when no tower shot is currently airborne',()=>{
+  const {g,u,d,step}=underFire(152,6.5,6,{hits:2,level:15})
+  g.shots=g.shots.filter(s=>s.u!==d)
+  while(g.time<60.4&&g.shots.some(s=>s.launch))step()
+  g.input.move.x=-1
+  assert.equal(defenseAlert(g),undefined)
+  const risk=towerDanger(g)
+  assert.ok(risk?.d===d&&!risk.exit)
+  while(g.time<risk.at)step()
+  assert.equal(d.attackAt,risk.at)
+  assert.ok(u.frostEnd>g.time)
+})
+
+test('mixed damage on a single tick counts each projectile once through physical immunity',()=>{
+  for(const reverse of [false,true]){
+    const {g,u,step}=scene()
+    const tower=g.shots[0],enemy=g.heroes.find(h=>h.team!==u.team)
+    Object.assign(enemy,{x:u.x+2,y:u.y,revealed:70})
+    Object.assign(u,{immune:g.time+1,shield:80,shieldUntil:g.time+1})
+    const magic={u:enemy,v:u,life:u.life,x:u.x+2,y:u.y,speed:30,damage:200,handX:0,ice:true}
+    Object.assign(tower,{x:magic.x,y:magic.y,speed:30,flyAt:g.time})
+    g.shots.push(magic)
+    if(reverse)g.shots.reverse()
+    const plan=defenseAlert(g)
+    assert.equal(plan.label,'2 shots incoming')
+    assert.equal(plan.impact.count,2)
+    assert.ok(plan.impact.loss>0)
+    assert.match(plan.impact.label,/HP$/)
+    step(2)
+    assert.equal(g.time,plan.at)
+    assert.equal(u.hp,plan.impact.remaining)
+  }
+})
+
+test('lane fire joins a defense alert only when visible, in flight and due by the final bolt',()=>{
+  const {g,u}=scene(),tower=g.shots[0]
+  const m=g.add(1,'minion',{x:u.x+2,y:u.y},500,100,5)
+  const shot={u:m,v:u,life:u.life,x:m.x,y:m.y,speed:30,damage:100,laneType:'archer'}
+  g.shots.push(shot)
+  const read=()=>defenseAlert(g)?.label
+  assert.equal(read(),'Tower shot incoming')
+  shot.flightDistance=2
+  assert.equal(read(),'2 shots · Minion first')
+  for(const [key,value] of [['done',true],['life',u.life+1],['speed',1],['expires',g.time],['x',-100]]){
+    const old=shot[key]
+    shot[key]=value
+    assert.equal(read(),'Tower shot incoming',key)
+    shot[key]=old
+  }
+  u.untargetableUntil=g.time+.1
+  assert.equal(read(),undefined)
+  u.untargetableUntil=0
+  tower.done=true
+  assert.equal(read(),undefined)
+})
+
 test('Hurricane Hammer can turn an already lethal tower forecast into a surviving hit',()=>{
   const {g,u,step}=scene(heroes.find(h=>h.id===117))
   Object.assign(u,{hp:150,ranks:[1,1,1]})

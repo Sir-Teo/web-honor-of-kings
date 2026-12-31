@@ -1,21 +1,118 @@
-import {linearValue,particleFrame} from './particle-frame.js'
+import {curveValue,linearValue,particleFrame} from './particle-frame.js'
 import {skillLearn} from './assets/skill-controls.js'
 import {secondsLeft} from './match-clock.js'
 import {autoSkillDelay} from './skill-order.js'
 
 // Fit the final key to the icon. The two size keys have zero tangents.
-const {pulse}=skillLearn
+const {pulse,spark,swirl}=skillLearn
 export function recommendationFrame(age){
   const t=age%pulse.life/pulse.life
   const f=t*t*(3-2*t),[start,end]=pulse.width
   return {scale:1+(1-f)*(start/end-1),angle:t*pulse.life*pulse.spin,alpha:linearValue(pulse.opacity,t)}
 }
 
-export function skillRecommendation(reduced){
-  let current,start,seconds
+// All three emitters loop once per particle lifetime. The swirl reaches
+// its cap before the second regular emission. Use a fixed distribution
+// on the spark shell so pausing and seeking never change the projection.
+function schedule({life,burst,rate,limit=Infinity}){
+  const count=Math.min(limit,burst+life*rate)
+  return Array.from({length:count},(_,i)=>{
+    const z=1-2*(i+.5)/count,angle=i*Math.PI*(3-Math.sqrt(5))
+    const r=Math.sqrt(1-z*z)
+    return {birth:Math.max(0,i+1-burst)/rate,x:r*Math.cos(angle),y:r*Math.sin(angle)}
+  })
+}
+const sparks=schedule(spark),swirls=schedule(swirl)
+
+// Avoid losing a birth at a loop boundary such as 2.8 - 0.8.
+function phase(elapsed,life){
+  const age=elapsed%life
+  return life-age<1e-9?0:age
+}
+
+export function recommendationParticles(age,quality){
+  const parts=[]
+  if(quality==='eco')return parts
+  if(quality==='high')for(const {birth} of swirls){
+    if(age<birth)break
+    const dt=phase(age-birth,swirl.life),t=dt/swirl.life
+    parts.push({angle:dt*swirl.spin,width:curveValue(swirl.width,t),alpha:linearValue(swirl.opacity,t)})
+  }
+  for(const {birth,x,y} of sparks){
+    if(age<birth)break
+    const dt=phase(age-birth,spark.life),p=particleFrame(spark,dt)
+    if(!p?.width)continue
+    const r=spark.radius+dt*spark.speed
+    parts.push({...p,x:x*r,y:y*r})
+  }
+  return parts
+}
+
+// One surface follows the suggested button. Let the base ring work even
+// while the extra sprites are streaming, or if an image fails to load.
+function learnDetails(quality){
+  const canvas=document.createElement('canvas')
+  canvas.className='learnDetails'
+  canvas.setAttribute('aria-hidden','true')
+  canvas.width=canvas.height=192
+  const ctx=canvas.getContext('2d')
+  ctx.globalCompositeOperation='lighter'
+  const scale=canvas.width/(2*pulse.width[1])
+  ctx.translate(canvas.width/2,canvas.height/2)
+  ctx.scale(scale,scale)
+  function sprite(name){
+    const image=new Image()
+    image.src='assets/skill-'+name+'.png'
+    return image
+  }
+  const glow=sprite('spark'),vortex=quality==='high'&&sprite('swirl')
+  // The gradient rounds to 75 distinct RGB colors. Cache the tiny glows
+  // together so the steady state only copies the visible sprites.
+  const atlas=document.createElement('canvas'),tiles=new Map()
+  const size=32
+  atlas.width=16*size
+  atlas.height=8*size
+  const tint=atlas.getContext('2d')
+  function tile(rgb){
+    const key=rgb[0]<<16|rgb[1]<<8|rgb[2]
+    if(tiles.has(key))return tiles.get(key)
+    if(tiles.size===128){
+      tint.clearRect(0,0,atlas.width,atlas.height)
+      tiles.clear()
+    }
+    const x=tiles.size%16*size,y=Math.floor(tiles.size/16)*size
+    tint.globalCompositeOperation='source-over'
+    tint.drawImage(glow,x,y,size,size)
+    tint.globalCompositeOperation='source-atop'
+    tint.fillStyle='rgb('+rgb.join(',')+')'
+    tint.fillRect(x,y,size,size)
+    tiles.set(key,[x,y])
+    return tiles.get(key)
+  }
+  return {canvas,draw(age){
+    ctx.clearRect(-pulse.width[1],-pulse.width[1],2*pulse.width[1],2*pulse.width[1])
+    for(const {width:w,alpha,angle,rgb,x,y} of recommendationParticles(age,quality)){
+      ctx.globalAlpha=alpha
+      if(rgb){
+        if(!glow.naturalWidth)continue
+        const [sx,sy]=tile(rgb)
+        ctx.drawImage(atlas,sx,sy,size,size,x-w/2,y-w/2,w,w)
+      }else if(vortex.naturalWidth){
+        ctx.save()
+        ctx.rotate(angle*Math.PI/180)
+        ctx.drawImage(vortex,-w/2,-w/2,w,w)
+        ctx.restore()
+      }
+    }
+  }}
+}
+
+export function skillRecommendation(reduced,quality){
+  let current,start,seconds,details
   return (button,time,acc,deadline)=>{
     if(button!==current){
       if(current){
+        details?.canvas.remove()
         current.classList.remove('suggested')
         current.removeAttribute('data-seconds')
         current.removeAttribute('aria-description')
@@ -38,11 +135,17 @@ export function skillRecommendation(reduced){
       }
     }
     if(!reduced.matches){
-      const {scale,angle,alpha}=recommendationFrame(time-start+acc)
+      const age=time-start+acc
+      const {scale,angle,alpha}=recommendationFrame(age)
       const style=button.firstElementChild.style
       style.opacity=alpha.toFixed(3)
       style.transform=`rotate(${angle.toFixed(2)}deg) scale(${scale.toFixed(3)})`
-    }
+      if(quality!=='eco'){
+        details??=learnDetails(quality)
+        if(details.canvas.parentNode!==button)button.insertBefore(details.canvas,button.lastElementChild)
+        details.draw(age)
+      }
+    }else details?.canvas.remove()
     if(left!=null){
       const remaining=reduced.matches?left:deadline-time-acc
       const turn=Math.max(0,Math.min(1,remaining/autoSkillDelay))

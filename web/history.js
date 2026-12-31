@@ -342,20 +342,24 @@ export function recordMatch(g){
   sampleEconomy(g)
   const record=snapshot(g),id=record.player
   const track=finishRecording(g)
+  // Results can render immediately. A caller that will reload the page
+  // can wait for the exclusive replay write before reopening the database.
+  let writing
   if(track){
     record.replayKey=g.replayKey=record.finished+'-'+Math.random().toString(36).slice(2)
-    saveReplay(g.replayKey,track,limit)
+    writing=saveReplay(g.replayKey,track,limit)
   }
   gains[id]=(gains[id]||0)+earned(g.winner)
   pending.unshift(record)
   if(pending.length>limit)pending.pop()
   const saved=stored(),records=read(saved??lastSaved)
   g.proficiency=records[0].totals[id]
-  if(!saved)return
+  if(!saved)return writing
   try{
     localStorage.setItem(key,JSON.stringify(records))
     lastSaved=records
     gains={}
     pending.length=0
   }catch{/* Retry pending reports at the next finish. */}
+  return writing
 }

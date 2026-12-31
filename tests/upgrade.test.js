@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {recommendationFrame,drawDial,skillFrame,trailSchedule} from '../web/upgrade.js'
+import {recommendationFrame,recommendationParticles,drawDial,skillFrame,trailSchedule} from '../web/upgrade.js'
 
 const assets=JSON.parse(readFileSync(new URL('../web/assets/upgrade.json',import.meta.url)))
 const {skill,dial}=assets
@@ -17,6 +17,42 @@ test('the recommendation ring follows the two-second size, angular speed and alp
   assert.equal(recommendationFrame(2*.580957).alpha,.670588)
   assert.deepEqual(recommendationFrame(2),start)
   assert.deepEqual(recommendationFrame(7),halfway)
+})
+
+test('standard recommendations project a burst and five inward sparks per second',()=>{
+  assert.deepEqual(recommendationParticles(1,'eco'),[])
+  const start=recommendationParticles(0,'standard')
+  assert.equal(start.length,3)
+  for(const p of start){
+    assert.deepEqual(p.rgb,[255,227,0])
+    assert.equal(p.width,1.5)
+    assert.ok(Math.hypot(p.x,p.y)<=7)
+  }
+  assert.equal(recommendationParticles(.199,'standard').length,3)
+  assert.equal(recommendationParticles(.2,'standard').length,4)
+  const halfway=recommendationParticles(1,'standard')
+  assert.equal(halfway.length,8)
+  for(const [i,p] of start.entries()){
+    const {x,y,width}=halfway[i]
+    assert.ok(Math.abs(Math.hypot(x,y)/Math.hypot(p.x,p.y)-4/7)<1e-8)
+    assert.ok(width>0&&width<p.width)
+  }
+  assert.equal(recommendationParticles(1.9,'standard').length,12)
+  assert.equal(recommendationParticles(2,'standard').length,13)
+  assert.equal(recommendationParticles(2.8,'standard')[6].width,1.5)
+  assert.deepEqual(recommendationParticles(6,'standard').slice(0,3),start)
+})
+
+test('high recommendations cap the second emitter and retain its phase across loops and seeks',()=>{
+  const at=age=>recommendationParticles(age,'high').filter(p=>p.angle!=null)
+  assert.equal(at(.49).length,1)
+  const [a,b]=at(1)
+  assert.deepEqual(at(1).map(p=>p.angle),[-180,-90])
+  assert.ok(Math.abs(a.width-(11.926056+18.010515)/2)<1e-6)
+  assert.ok(a.alpha>b.alpha&&a.width>b.width)
+  assert.deepEqual(at(2).map(p=>Math.abs(p.angle)),[0,270])
+  assert.deepEqual(at(9),[a,b])
+  assert.deepEqual(at(1),[a,b])
 })
 
 test('a level-up plays the head followed by both chevrons, then hides all three',()=>{

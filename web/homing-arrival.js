@@ -7,6 +7,31 @@ import {homingWait} from './projectiles.js'
 import {projectilePoint} from './kaizer.js'
 import {nimbusPoint,advanceSupport,leapPoint,vaultDuration} from './wukong.js'
 import {steering,steeringPath} from './ground-steering.js'
+import {inSight} from './vision.js'
+import {chill} from './zhaojun.js'
+import {dryadHit} from './traits.js'
+
+// Structure fire is known to its victim. Other homing shots need a
+// visible shooter and projectile, and a hand or lane weapon release.
+export function visibleBolt(g,h,s,includeWave){
+  const u=s.u
+  const wave=includeWave&&u.kind==='minion'&&s.laneType&&s.flightDistance>0
+  return !s.launch&&!u.retired&&s.meleeAt==null&&(wave||u.hero&&(s.handX!=null||s.yuBolt))&&
+    !g.concealed(u,h.team)&&inSight(g,s,h.team,h)
+}
+
+// One projectile can spend several layers of protection in order.
+// Keep its identity so a three-arrow Volley still counts as one flight.
+export function boltHits(s,at,add){
+  const u=s.u
+  if(s.arrows){
+    for(const [i,a] of s.arrows.entries())add({at,u,power:a.damage,secondary:s.secondary||i>0,source:s})
+    return
+  }
+  if(s.thunder&&s.enhanced)add({at,u,power:s.bonus,magic:true,secondary:true,source:s})
+  const structure=u.kind==='tower'||u.kind==='base'
+  add({at,u,power:s.damage,magic:!!s.ice,secondary:s.secondary,structure,source:s})
+}
 
 // One forecast can contain several bolts. Share positions, but never
 // cache across draws since a stick reversal can happen between ticks.
@@ -74,20 +99,50 @@ export function homingMotion(g,u,fightAt,afterWalk=false,walkAs){
 // An absorbed hit starts combat before the walk on its tick. Immunity
 // and a lost target lock leave the out-of-combat speed intact.
 export const combatSpeed=(u,t)=>u.sprintUntil>t||windBonus(u)>0||u.hero?.id===193
-export function retimeVolley(g,u,hits){
+export const volleySpeed=(g,u)=>combatSpeed(u,g.time)||g.shots.some(s=>s.v===u&&(s.ice||s.dryad))
+
+// Reuse the live slow rules on a private runner. Each new forecast
+// starts with the player's current frost and Dryad stacks.
+export function boltWalker(slows){
+  if(!slows)return
+  return (actor,t)=>{
+    if(t<slows[0].at)return actor
+    const body=Object.create(actor)
+    for(const {at,source} of slows){
+      if(at>t)break
+      if(source.ice)chill(source.u,body,at)
+      if(source.dryad)dryadHit({time:at},source.u,body)
+    }
+    return body
+  }
+}
+
+export function retimeVolley(g,u,hits,flight){
   const t=g.time
   if(u.teleportGuards||g.practice?.guard.has(u)||u.untargetableUntil>impactTime(t,0))return
-  let first=Infinity,walk
-  for(const {at,source} of hits){
-    if(at<first&&!(u.invulnerable>at||u.immune>at||source.expires<at-1e-8))first=at
+  const contacts=hit=>!(u.invulnerable>hit.at||!hit.magic&&u.immune>hit.at||hit.source.expires<hit.at-1e-8)
+  const slowsAt=hit=>(hit.source.ice||hit.source.dryad)&&!(u.indomitable>hit.at)&&contacts(hit)
+  // Resolve one change of speed at a time. All shots on that tick
+  // see the same pose. A later icicle can refresh the fading slow.
+  let first,slows,through=t
+  for(;;){
+    let next=Infinity
+    for(const hit of hits)if(hit.at>through&&hit.at<next&&(first==null?contacts(hit):slowsAt(hit)))next=hit.at
+    if(!Number.isFinite(next))break
+    first??=next
+    through=next
+    for(const hit of hits)if(hit.at===next&&slowsAt(hit))(slows??=[]).push(hit)
+    let walk,previous,arrival
+    for(const hit of hits)if(hit.at>next){
+      walk??=homingMotion(g,u,first,false,boltWalker(slows))
+      if(!walk)break
+      const s=hit.source
+      if(previous!==s)arrival=homingArrival(s,t,u,s.flyAt,walk)
+      hit.at=arrival
+      previous=s
+    }
   }
-  if(!Number.isFinite(first))return
-  for(const hit of hits)if(hit.at>first){
-    walk??=homingMotion(g,u,first)
-    if(!walk)break
-    const s=hit.source
-    hit.at=homingArrival(s,t,u,s.flyAt,walk)
-  }
+  if(flight&&slows)flight.slows=slows
   return first
 }
 

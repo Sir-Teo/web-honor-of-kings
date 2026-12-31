@@ -46,6 +46,7 @@ export function fieldPlayback(report,track,settings={}){
       throw Error('Incompatible actor track')
     // Preserve constructor defaults before the first change, even if we
     // already visited the last frame and the match then restarted.
+    if(u.hero)u.replaySteps=a
     const channels=Object.entries(a.changes).map(([key,rows])=>({key,rows,initial:u[key]}))
     return {a,u,channels,from:Infinity,until:-Infinity}
   })

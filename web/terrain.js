@@ -332,11 +332,11 @@ export async function landscape(scene,map,quality,shadows=false,signal,assets=te
   }
   if(grass&&grassOffset!==grass.byteLength)throw Error('Invalid grass masks')
   if(offset!==bytes.byteLength)throw Error('Invalid terrain buffers')
-  return (time,heroes,hidden,visible,reduced,camera,inset)=>{
+  return (time,heroes,hidden,visible,reduced,camera,inset,wakes)=>{
     culling.update(camera,inset)
     if(!water)return
     clock.value=reduced?-1:time
     updateGrass?.(heroes,hidden,visible,reduced)
-    water(time,heroes,hidden,visible,reduced)
+    water(time,reduced,wakes)
   }
 }

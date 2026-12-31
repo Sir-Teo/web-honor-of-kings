@@ -7,7 +7,7 @@ async function main(){
     for(const [width,height,quality,mode] of [[1280,720,'standard'],[740,320,'eco'],[390,844,'high'],
       [844,390,'standard','off'],[667,375,'standard','truncated']]){
       const touch=width<1000
-      const p=await browser.newPage({viewport:{width,height},hasTouch:touch})
+      const p=await browser.newPage({viewport:{width,height},hasTouch:touch,reducedMotion:'no-preference'})
       p.setDefaultTimeout(15000)
       const press=selector=>touch?p.tap(selector):p.click(selector)
       const errors=[]
@@ -104,7 +104,11 @@ async function main(){
       await p.waitForFunction(()=>painted.has(tower))
       await p.evaluate(()=>{tower.hp=0;tower.destroyedAt=41;game.time=41.2})
       await p.waitForFunction(()=>paintedAt===41.2)
-      assert.ok(await p.evaluate(()=>models.get(tower).children[0].position.y<0))
+      assert.ok(await p.evaluate(()=>{
+        const piece=models.get(tower).children[0]
+        const rest=piece.intact.attributes.position.array
+        return piece.visible&&piece.geometry.attributes.position.array.some((v,i)=>Math.abs(v-rest[i])>.1)
+      }))
       await p.evaluate(()=>game.time=42)
       await p.waitForFunction(()=>paintedAt===42&&painted.has(tower))
       assert.deepEqual(await p.evaluate(()=>models.get(tower).children.map(m=>m.visible)),[false,true])

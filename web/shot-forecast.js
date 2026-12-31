@@ -169,6 +169,13 @@ export function shotForecast(g,u,v,distance,arrival,splash=false,prior){
     else result.lethal=true
   }else if(!hit.hpLoss)result.protection=v.immune>at&&(!rocket||hit.hp===v.max)?'Physical':'Shielded'
   if(result.remaining&&!hit.cleansed)result.stun=stun
+  // An ordinary shield absorbs damage after contact breaks the channel.
+  // Winds stops the physical hit, but a stun or missing-HP magic can
+  // still land. Never credit this shot for an earlier interruption.
+  if(v.recall>g.time&&result.remaining&&hit.hit===strike&&
+      (!(v.immune>at)||result.stun||rocket&&hit.damage>0)&&
+      !events.some(e=>e!==hit&&!e.blocked&&(e.damage>0||e.hit.stun&&!e.controlImmune&&!e.cleansed)))
+    result.breaksRecall=true
   return result
 }
 
@@ -176,7 +183,7 @@ export function shotCaption(hit,stunDecimals=1){
   if(hit.recalling)return 'Recall before impact · '+hit.delay.toFixed(1)+'s'
   const outcome=hit.protection||(hit.lethal?'KO':Math.ceil(hit.remaining)+' HP')
   const stun=hit.stun?' · '+hit.stun.toFixed(stunDecimals)+'s stun':''
-  return 'Hit in '+hit.delay.toFixed(1)+'s · '+outcome+stun+(hit.landing?' · Landing':'')
+  return 'Hit in '+hit.delay.toFixed(1)+'s · '+outcome+stun+(hit.breaksRecall?' · Stops Recall':'')+(hit.landing?' · Landing':'')
 }
 
 function judgmentHit(g,u,v,at){

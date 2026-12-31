@@ -26,12 +26,17 @@ async function record(surrender){
   if(surrender)advanceVote(g)
   else g.hurt(g.player,g.bases[1],1e6)
   if(g.winner!==+surrender)throw Error('Fixture did not finish')
-  recordMatch(g)
+  await recordMatch(g)
   await new Promise((resolve,reject)=>{
     const request=indexedDB.open('hok.map-replays',1)
     request.onerror=reject
     request.onsuccess=()=>{
-      const db=request.result,read=db.transaction('tracks').objectStore('tracks').get(g.replayKey)
+      const db=request.result
+      if(!db.objectStoreNames.contains('tracks')){
+        db.close()
+        return reject(Error('Replay store missing'))
+      }
+      const read=db.transaction('tracks').objectStore('tracks').get(g.replayKey)
       read.onsuccess=()=>read.result?resolve():reject(Error('Recording missing'))
       read.onerror=reject
       db.close()

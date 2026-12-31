@@ -34,6 +34,25 @@ test('both APK tiers verify their prefab, color, size tracks and decoded sprite'
   }
 })
 
+test('contact curves inherit prefab scale on both tiers, except shape-only emitters',()=>{
+  const near=(value,target)=>assert.ok(Math.abs(value-target)<1e-6,`${value} != ${target}`)
+  for(const quality of ['eco','high']){
+    const layers=contactLayers(quality)
+    // BaoDian01 inherits 0.5 two levels up from yingzheng_skill03_hurt.
+    const [feather]=layers[110]
+    near(feather.width[0][1],5*.5)
+    near(feather.width[1][3],-5.210264325*.5)
+    for(const [key,scale] of [['boar',.6],['piglet',.55]]){
+      const [burst]=layers[key]
+      near(burst.width.at(-1)[1],3.5*scale)
+      near(burst.width[1][2],7*scale)
+      near(burst.width[1][3],7*scale)
+    }
+    // Wukong's glow1 also has a 0.6 transform, but uses Shape scaling.
+    near(layers[167][0].width.at(-1)[1],3.6)
+  }
+})
+
 function duel(id,quality){
   const g=new Match(heroes.find(h=>h.id===id),{quality})
   g.wave=Infinity

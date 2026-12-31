@@ -2360,7 +2360,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   const attackRing=cooldownRing(basic)
   const warnUtilities=utilityWarnings(g,recall,recovery,describeControl)
   const updateUtilities=utilityHud(g,{commonButton,moon,roam,recovery,recall,skills},describeControl,flashes,updateReady)
-  const showRecommendation=skillRecommendation(reducedMotion)
+  const showRecommendation=skillRecommendation(reducedMotion,settings.quality)
   let lastShotHint,lastPursuit
   let recommendation
   const shownRanks=[]

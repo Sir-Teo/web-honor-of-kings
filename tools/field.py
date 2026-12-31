@@ -8,6 +8,8 @@ from defense_flashes import export_defense_flashes
 from tower_aim import export_tower_aim
 from color_curves import export_hurt
 from tower_hit import export_tower_hit
+from tower_smoke import export_tower_smoke
+from hero_defeat import export_hero_defeat
 from tower_shots import export_tower_shots
 from tower_protection import export_tower_protection
 from dew import export_dew
@@ -739,6 +741,8 @@ def export_field():
     export_tower_aim()
     export_hurt()
     export_tower_hit()
+    export_tower_smoke(sources)
+    export_hero_defeat(sources)
     export_tower_shots()
     export_tower_protection()
     export_dew()
@@ -907,7 +911,6 @@ def export_field():
         if name=='nimbus':
             pixels=texture2ddecoder.decode_etc2a8(source('nimbus.png',diffuse),512,512)
             Image.frombytes('RGBA',(512,512),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/'nimbus.png')
-    export_structures()
     texture('tower0.png','3f6da6aa0d9d9984',256,256)
     texture('tower1.png','a012d0f8328d721e',256,256)
     texture('base0.png','a12d303bd36a8974',256,256)
@@ -922,6 +925,8 @@ def export_field():
     ]:
         mesh(name+'.json',key,name)
         structure_texture(name+'-body.png',diffuse)
+    # Includes the signed vertex colors in the ruin and fracture meshes.
+    export_structures()
 
     pixels=texture2ddecoder.decode_etc2a8(source('arcana-slot.png','8f1259c0fd638018'),92,92)
     Image.frombytes('RGBA',(92,92),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/'arcana-slot.png')

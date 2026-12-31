@@ -382,3 +382,35 @@ test('both marksmen save a long shot when the target will recall before impact',
     assert.equal(v.hp,0)
   }
 })
+
+for(const id of [112,169])test(id+' denies a visible late Recall with a nonlethal shot and respects retreat',()=>{
+  const {g,u,v,step,fire}=field(id)
+  step(10)
+  v.hp=1550
+  v.recall=g.time+6
+  assert.equal(fire(),false)
+  step(6)
+  v.recall=advanceTime(g.time,3.5)
+  assert.equal(coverFire(g,u,{type:'retreat'}),false)
+  v.shroud=g.time+5
+  assert.equal(fire(),false)
+  step(6)
+  v.shroud=0
+  v.shield=2000
+  v.shieldUntil=g.time+5
+  assert.ok(fire())
+  step(88)
+  assert.ok(v.hp>=1550&&!v.recall&&v.shield<2000)
+})
+
+test('Shark Cannon preserves cooldown on an unmarked healthy recall unless the team calls the target',()=>{
+  const {g,v,step,fire}=field(112)
+  step(10)
+  v.recall=g.time+3
+  assert.equal(fire(),false)
+  step(6)
+  assert.ok(sendSignal(g,'auto',v))
+  assert.ok(fire())
+  step(65)
+  assert.ok(v.hp>0&&!v.recall)
+})

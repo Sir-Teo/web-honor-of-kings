@@ -40,13 +40,17 @@ export function coverFire(g,u,order){
     if(hit?.target!==v)continue
     const forecast=shotForecast(g,u,v,hit.distance,hit.at,false,hit.prior)
     const finish=forecast.lethal
-    if(!finish){
-      // Reserve Shark Cannon for a finishing shot. A long arrow can also
-      // set up an allied engagement or peel an attacker off a teammate.
+    // Punish a committed, visible channel when a wounded opponent
+    // would escape or the team has called this target. Hold fire early
+    // in the channel and never aim at Nimbus as if it were stationary.
+    const deny=forecast.breaksRecall&&!v.nimbus&&v.recall-t<=3.5&&(called||v.hp<=v.max*.35)
+    if(!finish&&!deny){
+      // A long arrow can also set up an allied engagement or peel an
+      // attacker off a teammate.
       if(!forecast.stun||!g.heroes.some(a=>a!==u&&a.team===u.team&&a.hp&&!a.recall&&
         (called||a.heroCombat>t-3)&&dist(a,v)<=12))continue
     }
-    const score=(called?10:0)+(finish?5:0)+focusBonus(g,u,v)+(v.stun>t?1:0)-v.hp/v.max-d/150
+    const score=(called?10:0)+(finish?5:deny?2:0)+focusBonus(g,u,v)+(v.stun>t?1:0)-v.hp/v.max-d/150
     if(score>best){direction=aim;best=score}
   }
   return !!direction&&g.cast(u,slot,direction)

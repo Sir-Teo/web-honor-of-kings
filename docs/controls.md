@@ -449,7 +449,9 @@ Hold **Execute**, **Stun** or **Intimidate** to see nearby targets. Hidden enemi
 
 When no visible enemy can be weakened, **Guard** on Intimidate means the damage reduction could save you from an otherwise lethal hit or series of hits. Hold to see how much HP you could have left. Cast before the first damaging hit you can reduce. A shield that already saves you, an available automatic revive or a hit that would still kill you with Guard can keep the prompt from appearing.
 
-The forecasts on Purify, Intimidate, Protective Shroud and Protecting Winds use visible attacks already in progress. They look up to 0.9 seconds ahead. They follow your steering for tower, crystal and fountain bolts, Vaulting Shot, Burning Sun Arrow and Shark Cannon. Turning or gaining a shield can change the outcome. Turn off **Settings → Battle → Incoming shot warnings** to hide these predictions. Purify still shows **Clear** and the bomb warning.
+The forecasts on Purify, Intimidate, Protective Shroud and Protecting Winds use visible attacks already in progress. They look up to 0.9 seconds ahead. They follow your steering for ranged basic attacks, tower, crystal and fountain bolts, Vaulting Shot, Burning Sun Arrow and Shark Cannon. Turn off **Settings → Battle → Incoming shot warnings** to hide these predictions. Purify still shows **Clear** and the bomb warning.
+
+Dashing away can delay a homing shot until after your shield expires. Becoming untargetable breaks the lock on a tower bolt or Daji’s **Strike a Pose** even if you land before the shot would have reached you. A shield can absorb the damage while leaving you stunned.
 
 Hold **Disrupt** to see which nearby tower or crystal will be fortified or disabled and for how long. Repeating Disrupt on the same structure within 90 seconds adds one second.
 

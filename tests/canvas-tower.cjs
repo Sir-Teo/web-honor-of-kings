@@ -54,6 +54,7 @@ async function check(browser,width,height,quality,team){
     if(process.env.CAPTURE)await p.screenshot({path:'.work/tower-'+process.env.CAPTURE+'-'+width+'.png'})
     console.log(width,'tower visible with',file,'pending and both loading slots free')
     const live=await p.evaluateHandle(()=>scene.models.get(targetTower))
+    const intact=await p.evaluateHandle(m=>m.children[0].geometry,live)
     assert.equal(await p.evaluate(m=>m.children.length,live),1)
     await p.evaluate(()=>{
       targetTower.hp=0
@@ -61,7 +62,11 @@ async function check(browser,width,height,quality,team){
       scene.game.time=35.2
     })
     await p.waitForFunction(()=>scene.t===35.2)
-    assert.ok(await p.evaluate(m=>m.children[0].visible&&m.children[0].position.y<0,live))
+    assert.ok(await p.evaluate(([m,rest])=>{
+      const tower=m.children[0]
+      return tower.visible&&tower.geometry!==rest&&tower.geometry.attributes.position.array.some(
+        (value,i)=>Math.abs(value-rest.attributes.position.array[i])>.1)
+    },[live,intact]))
     await p.evaluate(()=>scene.game.time=36)
     await p.waitForFunction(()=>scene.t===36)
     assert.ok(await p.evaluate(m=>!m.children[0].visible&&!scene.drawn.has(targetTower),live))
@@ -71,8 +76,8 @@ async function check(browser,width,height,quality,team){
     if(process.env.CAPTURE)await p.screenshot({path:'.work/tower-ruin-'+width+'.png'})
     await p.evaluate(()=>{targetTower.hp=targetTower.max;scene.game.time=34.6})
     await p.waitForFunction(()=>scene.t===34.6)
-    assert.ok(await p.evaluate(m=>scene.drawn.has(targetTower)&&m.children[0].visible&&m.children[0].position.y===0&&
-      !m.children[1].visible&&m.armor?.visible&&m.armor.children.length===3,live))
+    assert.ok(await p.evaluate(([m,rest])=>scene.drawn.has(targetTower)&&m.children[0].visible&&m.children[0].geometry===rest&&
+      !m.children[1].visible&&m.armor?.visible&&m.armor.children.length===3,[live,intact]))
     if(process.env.CAPTURE)await p.screenshot({path:'.work/tower-rewind-'+width+'.png'})
     // A different lane entering view after the retry clones the same
     // geometry from the template without reusing the first tower's pose.

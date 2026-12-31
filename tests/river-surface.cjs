@@ -22,12 +22,17 @@ async function main(){
         const update=await landscape(scene,await surface(quality==='high'?'ground-hd':'ground'),quality,!!lighting)
         // Isolate Center_texA from animated grass and any foreground props.
         for(const m of scene.children)if(m.isMesh)m.visible=m.name==='Center_texA_high'
-        const walker={x:38,y:38,hero:{id:166},moving:true,life:1}
+        const {heroEffects}=await import('./hero-effects.js')
+        const game={settings:{quality},heroes:[]}
+        const layers=heroEffects(scene,camera,game,u=>u,true)
+        const walker={x:38,y:38,hero:{id:166},moving:true,life:1,hp:100,runDistance:0}
         const clear=new Set(),hidden=new Set([walker])
         function frame(x,y,time,heroes=[],mask=clear,reduced=false){
           camera.position.set(x,20,y+.01)
           camera.lookAt(x,0,y)
-          update?.(time,heroes,mask,()=>true,reduced)
+          game.heroes=heroes
+          const wakes=layers.draw(mask,()=>true,reduced,null,time,time)
+          update?.(time,heroes,mask,()=>true,reduced,null,null,wakes)
           renderer.render(scene,camera)
           const gl=renderer.getContext(),pixels=new Uint8Array(320*320*4)
           gl.readPixels(0,0,320,320,gl.RGBA,gl.UNSIGNED_BYTE,pixels)
@@ -51,12 +56,17 @@ async function main(){
         stats.paused=diff(base,frame(38,38,5))
         stats.hidden=diff(base,frame(38,38,5,[walker],hidden))
         stats.airborne=diff(base,frame(38,38,5,[{...walker,leap:true}]))
-        stats.contact=diff(base,frame(38,38,5,[walker]))
+        frame(38,38,4.8,[walker])
+        walker.x+=.8
+        walker.runDistance+=.8
+        const step=frame(38,38,5,[walker])
+        stats.contact=diff(base,step)
+        stats.frozen=diff(step,frame(38,38,5,[walker]))
         stats.concealed=diff(base,frame(38,38,5,[walker],hidden))
         frame(38,38,5,[walker])
-        walker.x=39.5
+        walker.x=39.5;walker.runDistance+=.7
         frame(38,38,5.32,[walker])
-        walker.x=41
+        walker.x=41;walker.runDistance+=1.5
         frame(38,38,5.64,[walker])
         return stats
       },quality)

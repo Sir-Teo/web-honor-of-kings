@@ -110,7 +110,7 @@ export async function garudaEffects(scene,game,camera){
       if(f.kind==='barrageEnd'){
         if(reduced||!visible(f.p)||!sight(f.p))continue
         const age=flight.time-f.start
-        if(f.contact)layers.barrage.impact(f.p,age,camera)
+        if(f.contact)layers.barrage.impact(f.p,age,camera,f.start)
         if(!f.scatterShot){
           const dx=f.p.x-f.end.x,dz=f.p.y-f.end.y,length=Math.hypot(dx,dz)
           if(length>0)layers.barrage.tail(f.p.x,1.5,f.p.y,dx/length,dz/length,length,age,1,sight)

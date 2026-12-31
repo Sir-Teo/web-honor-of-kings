@@ -1,4 +1,4 @@
-import {spearDirections,cloudSpeed,cloudStride,restTiming} from './assets/hero-transitions.js'
+import {spearDirections,spearRunOffsets,cloudSpeed,cloudStride,restTiming} from './assets/hero-transitions.js'
 import {runSeconds,spearAge} from './locomotion.js'
 import {moonslash,chase,chargeWeight,spin,sweep,starburn,peaceTiming,thrustTiming,fireTiming} from './ying-timing.js'
 import {attackClock,attackFraction} from './attack-motion.js'
@@ -112,13 +112,26 @@ export function yingPose(u,m,a,t,now=t,distance){
   const yaw=u.yingAim
   const frame=(name,index)=>({name,elapsed:index/m.clips[name].rate,yaw})
   if(ordinary){
-    const standing=m.clips[a].rows.length-1
-    if(!u.yingMoving)return frame(a,f*standing)
-    // Running strikes share the opening frames but have a shorter recovery.
-    const name=a+'_Run',hit=Math.round(standing*contactFraction(538,u.swing))
-    const end=m.clips[name].rows.length-1
-    const progress=Math.max(0,(f*standing-hit)/(standing-hit))
-    const pose=frame(name,Math.min(hit,f*standing)+progress*(end-hit))
+    const standing=m.clips[a].rows.length-1,motion=u.swingMotion
+    // Preserve the standing hit sample if movement and damage share a tick.
+    if(!u.yingMoving&&(motion?.action!==a||motion.start!==u.attackAt||
+       motion.step==null||t<motion.step||t===motion.landed))return frame(a,f*standing)
+    const name=a+'_Run',end=m.clips[name].rows.length-1
+    let progress,index
+    if(u.yingMoving){
+      // Running strikes share the opening frames but have a shorter recovery.
+      const hit=Math.round(standing*contactFraction(538,u.swing))
+      progress=Math.max(0,(f*standing-hit)/(standing-hit))
+      index=Math.min(hit,f*standing)+progress*(end-hit)
+    }else{
+      // The controller jumps directly into the moving follow-through. Use
+      // the recorded step so a seek never starts the transition over.
+      const offset=spearRunOffsets[a],duration=(motion.poseEnd??u.busy)-motion.step
+      progress=Math.min(1,Math.max(0,(now-motion.step)/duration))
+      index=end*(offset+(1-offset)*progress)
+    }
+    const pose=frame(name,index)
+    pose.once=true
     if(u.moving){
       const turn=(u.runYaw??yaw)-yaw
       pose.yaw+=Math.atan2(Math.sin(turn),Math.cos(turn))*progress

@@ -156,6 +156,12 @@ export function frameAt({times,offsets,data,sites,field},time){
       }
     }
     const hero={x,y,hp,hpFraction,level:data[p+5]&127,recall:!!(data[p+5]&128)}
+    if(actors&&!hp){
+      const {deadUntil,sanctuary}=actors[i].changes??{}
+      if(deadUntil)hero.deadUntil=deadUntil[floor(deadUntil,time,2)+1]
+      const revive=sanctuary?floor(sanctuary,time,2):-1
+      if(revive>=0&&sanctuary[revive+1])hero.sanctuary=sanctuary[revive+1]
+    }
     if(actors&&hp){
       const actor=actors[i],recall=actor.changes?.recall
       if(recall)hero.recall=recall[floor(recall,time,2)+1]>time

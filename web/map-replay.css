@@ -20,6 +20,8 @@
 .results .trackSide button[aria-pressed=true]{border-color:var(--gold);background:linear-gradient(105deg,#85643180,#ac863a18);box-shadow:none}
 .trackSide button:focus-visible{outline:1px solid var(--gold);outline-offset:-1px}
 .trackSide img{height:80%;max-height:3.5em;aspect-ratio:1;object-position:center top;border-radius:50%;border:1px solid var(--team)}
+.trackSide [data-channel=sanctuary] img{border-color:var(--gold);box-shadow:0 0 .55em #ffd57770}
+.trackSide [data-channel=sanctuary] small{color:var(--gold)}
 .trackSide .down img{filter:grayscale(1);opacity:.6}
 .trackSide button>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;container-type:inline-size}
 .trackSide strong{font-size:clamp(10px,13cqi,1em);font-weight:inherit}
@@ -31,6 +33,7 @@
     content:"";position:absolute;right:0;top:0;width:1.5em;height:1.5em;border-radius:50%;
     background:#07192c url(assets/map-exit-lit.png) center/contain no-repeat
   }
+  .trackSide [data-channel=sanctuary]::after{background-image:url(assets/items/1337.png)}
   .trackSide [data-channel=portal]::after{background-image:url(assets/map-portal.png)}
   .trackSide [data-channel=recall]::after{background-image:url(assets/map-recall.png)}
 }

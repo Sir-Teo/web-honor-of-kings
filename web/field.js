@@ -76,7 +76,9 @@ import {dewRadius} from './dew.js'
 import {shotWarning} from './shot-danger.js'
 import {secondsLeft,impactCountdown,pulseLabel} from './match-clock.js'
 import {poseTower} from './tower-armor.js'
-import {structureGeometry,bindStructure} from './structure-light.js'
+import {heroEffects} from './hero-effects.js'
+import {towerEffects,towerLanding} from './tower-effects.js'
+import {structureGeometry,bindStructure,debrisLight} from './structure-light.js'
 import {defenseCore,defenseBolt} from './defense-origin.js'
 import {towerProtection} from './tower-protection.js'
 import {towerHits} from './tower-hit.js'
@@ -241,6 +243,7 @@ async function propGeometry(key){
   g.setAttribute('position',new T.Float32BufferAttribute(part.position,3))
   g.setAttribute('uv',new T.Float32BufferAttribute(part.uv,2))
   g.setIndex(part.index)
+  if(part.structureLight)g.setAttribute('structureLight',debrisLight(part.structureLight,g.attributes.position.count))
   g.computeVertexNormals()
   return g
 }
@@ -330,6 +333,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   const requested=new Set(),retried=new Set()
   const skillScene=renderer?scene:new T.Scene()
   if(!renderer)scene.add(skillScene)
+  const towerLayers=towerEffects(skillScene,camera,game)
+  const heroLayers=heroEffects(skillScene,camera,game,displayPoint,!!renderer)
   let drawDisrupt
   if(game.heroes.some(u=>u.common==='disrupt'))
     disruptEffects(skillScene,game,tex).then(draw=>{
@@ -339,6 +344,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   let protection,flowers,drawSpirits,drawTowerHit,drawPurchase,drawSlows
   tex('slow-trail').then(map=>{
     if(disposed){map.dispose();return}
+    if(quality!=='eco'){
+      towerLayers.attach('wave',map)
+      heroLayers.attach('wave',map)
+    }
     drawSlows=slowEffects(renderer&&scene,map,game,displayPoint,skillScene,camera,async()=>{
       const snow=await tex('winter-flakes')
       if(disposed){snow.dispose();return}
@@ -730,6 +739,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const ruin=propMesh(geometry,map)
     if(disposed){disposeTree(ruin);return}
     ruin.name=key
+    // Streaming can finish between poses. Wait for poseTower to reveal rubble.
+    ruin.visible=false
     ruin.castShadow=shadows
     body.add(ruin)
     // Already visible towers are clones of the original template.
@@ -757,6 +768,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const body=props[key]=new T.Group().add(tower)
     if(ruin){
       ruin.name='ruin'+team
+      ruin.visible=false
       ruin.castShadow=shadows
       body.add(ruin)
     }else streamRuin(body,team,skin).catch(console.warn)
@@ -878,11 +890,32 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   if(!renderer)skills.stream(()=>disposed).then(()=>{
     if(!disposed)game.onReplayAsset?.()
   })
+  // Share the unmodified glow and shard sheet with the crystal sequence.
+  // No optional download gates a match or the other particle layers.
+  const textures=new Map()
+  function breakTexture(key){
+    if(!textures.has(key))textures.set(key,tex(key))
+    return textures.get(key)
+  }
+  function loadFieldLayers(){
+    const layers=[['dust','tower-smoke'],['glow','crystal-glow'],['beam','spawn-beam'],['ribbon','defeat-trail']]
+    if(quality!=='eco')layers.push(['shards','crystal-fragments'])
+    for(const [name,key] of layers){
+      breakTexture(key).then(map=>{
+        if(disposed){map.dispose();return}
+        towerLayers.attach(name,map)
+        heroLayers.attach(name,map)
+        game.onReplayAsset?.()
+      }).catch(console.warn)
+    }
+  }
+  if(!reduced.matches)loadFieldLayers()
+  else reduced.addEventListener('change',loadFieldLayers,{once:true})
   // A slow or missing end sequence must never block play or the results.
   if(!reduced.matches&&(!game.replay||game.replayWinner!=null)){
     const teams=game.replay?[1-game.replayWinner]:[0,1]
     for(const team of teams)prepareCrystal(team).catch(console.warn)
-    crystalBreak(endingScene,tex).then(draw=>{
+    crystalBreak(endingScene,breakTexture).then(draw=>{
       if(disposed){disposeTree(endingScene);return}
       drawBreak=draw
     }).catch(console.warn)
@@ -1498,7 +1531,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     return box
   }
   const defenseCache={t:-1}
-  function threatSnapshot(t,flashPoint,leap,fightAt){
+  function threatSnapshot(t,flashPoint,leap,flight){
+    const fightAt=flight?.fightAt
     const fx=flashPoint?.x,fy=flashPoint?.y,warn=game.settings.shotWarnings!==false
     const active=!game.replay&&game.winner==null&&player.hp>0
     const {move,attack,flick}=game.input
@@ -1516,8 +1550,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       // Disrupt can delay the lock between ticks. Keep already fired
       // bolts on their independent arrival timer.
       const tower=defenseCache.tower,delayed=tower?.d&&tower.d.stun>tower.at
-      if(active&&warn&&(delayed||changed||aiming||defenseCache.aiming||fightAt!==defenseCache.fightAt))
-        defenseCache.tower=towerDanger(game,flashPoint,leap,fightAt)
+      if(active&&warn&&(delayed||changed||aiming||defenseCache.aiming||flight?.slows||fightAt!==defenseCache.fightAt))
+        defenseCache.tower=towerDanger(game,flashPoint,leap,flight)
       if(active&&warn&&changed){
         if(hasDash&&(game.heroes.some(u=>u.star?.hit||u.cloudStrike||u.lightningDash||u.sweepDash?.depth)||
            spear&&game.queue.some(job=>job.fn.field&&job.u?.hero?.id===538)))
@@ -1547,7 +1581,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     defenseCache.t=t;defenseCache.px=player.x;defenseCache.py=player.y;defenseCache.hp=player.hp
     defenseCache.fx=fx;defenseCache.fy=fy;defenseCache.warn=warn
     defenseCache.aiming=aiming;defenseCache.fightAt=fightAt
-    defenseCache.tower=active&&warn?towerDanger(game,flashPoint,leap,fightAt):undefined
+    defenseCache.tower=active&&warn?towerDanger(game,flashPoint,leap,flight):undefined
     defenseCache.pit=active&&warn?riverWarning(game,flashPoint):undefined
     defenseCache.vault=hasYu?vaultWarning(game):undefined
     defenseCache.dash=active&&warn&&hasDash?dashDanger(game,player,undefined,flashPoint):undefined
@@ -2230,7 +2264,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         m.blades[1].updateFlight(b,t,show&&b.armored)
       }
       m.releaseFan?.(u.fan?.x!=null)
-      if(u.hero?.id===153||u.traceUntil>t||m.wasTracing)fadeBody(m,u.traceUntil>t||u.hiddenUntil>t?.36:u.fade>t?.36+.64*(u.fade-t)/1.5:1)
+      if(u.hero?.id===153||u.traceUntil>t||m.wasTracing||m.fadingDefeat&&!u.defeat)fadeBody(m,u.traceUntil>t||u.hiddenUntil>t?.36:u.fade>t?.36+.64*(u.fade-t)/1.5:1)
       m.wasTracing=u.traceUntil>t
       if(m.double){
         const d=u.double,clone=m.double
@@ -2344,7 +2378,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         // PVP_16 points the front of each static tower along local +X.
         // Converting Unity Z to the screen's south axis reverses yaw.
         m.rotation.y=-u.yaw
-        poseTower(m,u,t,armor[u.team],reduced.matches,armorMaps[u.team])
+        // A public destruction timestamp also drives the burst. Sample
+        // both between combat ticks without anticipating plate changes.
+        poseTower(m,u,u.hp?t:frames.flight.time,armor[u.team],reduced.matches,armorMaps[u.team])
         // Skip the empty pose so a paused Canvas replay can draw the
         // late rubble without invalidating a cached static silhouette.
         if(!m.children[0].visible&&!m.children[1])m.visible=false
@@ -2507,7 +2543,14 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           elapsed=(attackClock(u,t,frames.flight.time)-u.attackAt)*staffRate
         }
         if(a==='Spell1'&&u.chargeDash)elapsed=t-u.chargeDash.wave.start
-        if(defeat&&elapsed>(clip.rows.length-1)/clip.rate+.35){m.visible=false;continue}
+        if(defeat){
+          const hold=elapsed-(clip.rows.length-1)/clip.rate
+          if(hold>.35){m.visible=false;continue}
+          if(u.hero){
+            m.fadingDefeat=!reduced.matches&&hold>0
+            fadeBody(m,m.fadingDefeat?1-hold/.35:1)
+          }
+        }else m.fadingDefeat=false
         const weight=u.hero?strideWeight(m,a,clip,travelTime,!reduced.matches&&!m.transformed&&u.hero.id!==110&&
           !wings&&!u.recall&&!defeat&&!stunned&&pose?.weight==null):1
         if(wings&&!volley)wingCast(m,m.clips.Spell3_2,t-u.volley.start-readyTime,clip,pose?.elapsed??elapsed)
@@ -2685,12 +2728,14 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(renderer||ending==null)skills.draw(hidden,visible,models,reduced.matches,aspect)
     if(renderer||ending==null)drawOverlord(hidden,visible,reduced.matches)
     drawDisrupt?.(hidden,visible,reduced.matches,ending!=null)
+    towerLayers.draw(visible,sight,reduced.matches,ending,frames.flight.time)
+    const wakes=heroLayers.draw(hidden,visible,reduced.matches,ending,frames.flight.travelTime,frames.flight.time)
     if(renderer){
       if(ending==null)protection?.draw(hidden,visible,reduced.matches)
       else protection?.hide()
       drawShields(hidden,visible,reduced.matches)
       reticles.place(markerFrame,displayPoint(player))
-      updateTerrain?.(t,game.heroes,hidden,visible,reduced.matches,ending!=null?null:camera,aimCamera)
+      updateTerrain?.(t,game.heroes,hidden,visible,reduced.matches,ending!=null?null:camera,aimCamera,wakes)
       if(shot){
         renderer.render(scene,shot)
         return
@@ -2784,7 +2829,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     // Resolve committed bolts before forecasting a walk out of range.
     const timed=!game.replay&&!game.botPlayer&&game.winner==null&&game.settings.shotWarnings!==false
     const flight=defenseAlert(game,timed)
-    const threats=threatSnapshot(t,flashPoint,leap??vault,flight?.fightAt??Infinity)
+    const threats=threatSnapshot(t,flashPoint,leap??vault,flight)
     const {tower,pit}=threats
     for(const boss of dangerSources(game)){
       const zone=boss.impact
@@ -4371,6 +4416,15 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const numbers=game.fx.some(f=>f.kind==='number'||f.kind==='gold')
     if(numbers){
       occupied.push(...numberBounds)
+      // The health bar disappears on the lethal hit. Keep its replacement
+      // damage label clear of the core while the fragments separate.
+      if(!reduced.matches)for(const d of game.defenses){
+        if(d.hp||d.kind!=='tower'||!(t-d.destroyedAt<towerLanding)||!visible(d))continue
+        const core=defenseCore(d),[x,y]=hudPoint(core,core.height)
+        const [baseX,baseY]=hudPoint(d)
+        occupied.push({left:Math.min(x,baseX)-1.2*s,right:Math.max(x,baseX)+1.2*s,
+          top:y-s,bottom:baseY+.4*s})
+      }
       if(!landingPlan&&!pitAim)drawNumbers(hud,game,hudPoint,occupied,w,h,s)
     }
     let fanLabels,fanHint,fanStart
@@ -5175,6 +5229,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     return hit?{target:hit.u,life:hit.life}:null
   }
   function dispose(){
+    reduced.removeEventListener('change',loadFieldLayers)
     if(disposed)return
     disposed=true
     signal?.removeEventListener('abort',dispose)

@@ -18,6 +18,12 @@ function sample(keys,t,channel=1,cubic=false){
 export const linearValue=(keys,t,channel=1)=>sample(keys,t,channel)
 export const curveValue=(keys,t)=>sample(keys,t,1,true)
 
+// Independent of frame rate, replay seeks and combat rolls.
+export function particleVariation(seed,index=0){
+  const phase=Math.sin(seed*37.71+index*17.31)*43758.5453
+  return phase-Math.floor(phase)
+}
+
 export function particleFrame(layer,age,includeTransparent=false){
   if(!(age>=0&&age<layer.life))return
   const t=age/layer.life

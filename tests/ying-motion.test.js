@@ -68,6 +68,76 @@ test('moving Ying lands all three attacks at the same frames as stationary strik
   }
 })
 
+test('Ying steps out of each standing strike at the APK running offset, including on reverse seeks',()=>{
+  const {g,u,v}=duel()
+  g.bot=g.defend=()=>{}
+  g.wave=Infinity
+  beginRecording(g)
+  const samples=[]
+  const sample=()=>{
+    captureFrame(g)
+    const pose=yingPose(u,{clips},u.action,g.time)
+    samples.push([g.time,pose])
+    return pose
+  }
+  for(const [i,offset] of [.263,.34,.39].entries()){
+    Object.assign(u,{x:50,y:50,moving:false})
+    g.input.move={x:0,y:0}
+    g.attack(u,v)
+    const {busy,next,action}=u
+    assert.equal(action,'Atk'+(i+1))
+    while(g.time<u.swingMotion.contact)g.tick(1/30)
+    assert.equal(sample().name,action)
+    g.input.move={x:0,y:1}
+    g.tick(1/30)
+    const first=sample(),last=clips[action+'_Run'].rows.length-1
+    assert.equal(first.name,action+'_Run')
+    near(first.elapsed*30,last*offset)
+    near(first.yaw,Math.PI/2)
+    g.tick((u.swingMotion.poseEnd-g.time)/2)
+    const middle=sample()
+    near(middle.elapsed*30,last*(1+offset)/2)
+    near(middle.yaw,Math.PI/4)
+    const end=yingPose(u,{clips},action,g.time,u.swingMotion.poseEnd+.01)
+    assert.ok(end.once)
+    near(end.elapsed*30,last)
+    near(end.yaw,0)
+    assert.equal(u.busy,busy)
+    assert.equal(u.next,next)
+    g.time=next
+  }
+  const {game,seek}=fieldPlayback(g,structuredClone(finishRecording(g).field))
+  for(const [t,expected] of samples.reverse()){
+    seek(t,0)
+    const actual=yingPose(game.player,{clips},game.player.action,t)
+    assert.equal(actual.name,expected.name)
+    near(actual.elapsed,expected.elapsed)
+    near(actual.yaw,expected.yaw)
+  }
+})
+
+test('starting movement during windup preserves the contact tick before switching to the run',()=>{
+  for(const speed of [0,120,200]){
+    const {g,u,v}=duel()
+    g.bot=g.defend=()=>{}
+    g.wave=Infinity
+    u.moving=false
+    u.bonus.speed=speed
+    g.attack(u,v)
+    g.input.move={x:0,y:1}
+    while(g.time<u.swingMotion.contact)g.tick(1/30)
+    const pose=()=>yingPose(u,{clips},u.action,g.time,g.time+.03)
+    assert.equal(u.swingMotion.step,u.swingMotion.landed)
+    assert.equal(pose().name,'Atk1')
+    near(pose().elapsed*30,5)
+    near(pose().yaw,Math.PI/2)
+    g.tick(1/30)
+    assert.equal(pose().name,'Atk1_Run')
+    assert.ok(pose().elapsed*30>38*.263)
+    assert.ok(pose().yaw<Math.PI/2)
+  }
+})
+
 test('Peacemaker tracks movement relative to the enemy while keeping the attack heading',()=>{
   const {g,u,v}=duel()
   Object.assign(u,{stacks:1,willUntil:5})

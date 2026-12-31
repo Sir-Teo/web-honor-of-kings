@@ -463,3 +463,20 @@ test('the last sweep can interrupt Nimbus when its flight ends between two ticks
   assert.equal(hit?.at,g.time)
   assert.equal(hit.forecast.remaining,v.hp)
 })
+
+for(const id of [169,112])test(id+' channel forecast distinguishes shields, Shroud and full physical immunity',()=>{
+  for(const guard of ['shield','shroud','immune','wounded']){
+    const {g,v,land}=setup(id,25)
+    v.recall=g.time+5
+    if(guard==='shield')Object.assign(v,{shield:2500,shieldUntil:g.time+5})
+    else if(guard==='shroud')v.shroud=g.time+5
+    else{
+      v.immune=g.time+5
+      if(guard==='immune'){v.hp=v.max;v.indomitable=g.time+5}
+    }
+    const shot=land(),stops=guard==='shield'||guard==='wounded'
+    assert.equal(!!shot.breaksRecall,stops,guard)
+    assert.equal(shotCaption(shot).includes('Stops Recall'),stops)
+    assert.equal(!v.recall,stops,guard)
+  }
+})

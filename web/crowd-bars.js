@@ -1395,7 +1395,7 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     const {u,x,y,width}=b
     if(!(u.hp<u.max||b.finish)||y<=0||y>=h||b.timer||b.above+b.below>16)return 0
     const left=x-width/2,end=left+width*u.hp/u.max
-    const covered=heroes.some(a=>{
+    const covered=heroes.find(a=>{
       if(!b.finish&&(!a.primary||a.u.team===u.team))return false
       return coversFill(a,left,end,y,b.h)
     })
@@ -1436,7 +1436,26 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     const stacked=covered&&b.laneBody&&heroes.find(a=>(a.plainAlly||a.castingAlly)&&a.compact&&a.bounds.right>left&&a.bounds.left<end)
     // A raised enemy reserves a lock caption above the channel.
     const limit=stacked?.castingAlly?68:stacked?48:covered?40:20
-    const row=above(x,y,half||b.left,half||b.right,b.above,b.below,blocks,w,limit,own)
+    let row=above(x,y,half||b.left,half||b.right,b.above,b.below,blocks,w,limit,own)
+    // A tower core can pin the last-hit strip under the space reserved
+    // for a defender's selected HP. Try the existing inline readout
+    // without moving the hero's dial or changing either tap center.
+    const compact=covered?.compact
+    if(!row&&tight&&compact?.beside&&!compact.caption){
+      const {k,y:anchor}=compact,box=covered.bounds
+      const start=Math.round(covered.x-93*k)
+      const caption={left:Math.ceil(203*k)+2,width:66}
+      const slot={...box,top:anchor-Math.ceil(22*k)-1,right:start+caption.left+caption.width+1}
+      if(slot.right<=w-2&&!blocks.some(o=>o!==box&&o!==own&&crosses(slot,o))){
+        const fixed=blocks.filter(o=>o!==box)
+        fixed.push(slot)
+        row=above(x,y,half,half,b.above,b.below,fixed,w,limit,own)
+        if(row){
+          compact.caption=caption
+          Object.assign(box,slot)
+        }
+      }
+    }
     if(!row||row.bottom>h-2)return 0
     // Reserve the destination before easing. A second white strip must
     // not chase its neighbor while that neighbor moves into the free row.

@@ -26,12 +26,17 @@ async function record(){
   g.time=120
   for(const d of g.defenses.filter(d=>d.team&&d.lane===1).reverse())g.hurt(g.player,d,1e6)
   g.hurt(g.player,g.bases[1],1e6)
-  recordMatch(g)
+  await recordMatch(g)
   await new Promise((resolve,reject)=>{
     const request=indexedDB.open('hok.map-replays',1)
     request.onerror=reject
     request.onsuccess=()=>{
-      const db=request.result,read=db.transaction('tracks').objectStore('tracks').get(g.replayKey)
+      const db=request.result
+      if(!db.objectStoreNames.contains('tracks')){
+        db.close()
+        return reject(Error('Replay store missing'))
+      }
+      const read=db.transaction('tracks').objectStore('tracks').get(g.replayKey)
       read.onsuccess=()=>read.result?resolve():reject(Error('Recording missing'))
       read.onerror=reject
       db.close()

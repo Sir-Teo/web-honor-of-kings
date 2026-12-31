@@ -169,6 +169,23 @@ def cloud_stride(anim, clips, entries):
                 finish=pairs['Spell2_1'][1], exit=exit_to_loop['exitTime'], blend=blend, rate=round(loop['speed'], 6))
 
 
+def spear_run_offsets(entries, clips):
+    """Entry points when Run interrupts an already-playing standing strike."""
+    offsets = {}
+    for name in ('Atk1', 'Atk2', 'Atk3'):
+        running = name + '_Run'
+        states_by_name = {}
+        for key in (name, running):
+            (pid, state), = [(pid, state) for pid, state in entries if state['state'] == key]
+            assert clips[pid]['name'] == key and not state['loop'] and state['speed'] == 1
+            states_by_name[key] = state
+        link, = [t for t in states_by_name[name]['exits'] if t['to'] == running]
+        assert link['conditions'] == [dict(parameter='Run', mode=1, threshold=0)]
+        assert link['exitTime'] is None and link['blend'] == 0 and 0 < link['offset'] < 1
+        offsets[name] = round(link['offset'], 6)
+    return offsets
+
+
 def controller_timing(source, clips, controllers):
     """Read locomotion exits and the two-clip movement branches used during casts."""
     values, pairs, thunder = {}, {}, []
@@ -186,6 +203,7 @@ def controller_timing(source, clips, controllers):
         if hero == 538:
             directions = spear_directions(anim, clips)
             stride = cloud_stride(anim, clips, entries)
+            offsets = spear_run_offsets(entries, clips)
             release, = [entry for pid,entry in entries
                         if entry['state']=='Spell2_2' and pid==4415555739285236243]
             assert not release['loop'] and release['speed']>0
@@ -217,7 +235,7 @@ def controller_timing(source, clips, controllers):
             values[f'{hero}-{origin}'] = dict(cycles=link['exitTime'], blend=link['blend'])
     return ''.join(f'export const {key}=' + json.dumps(value, separators=(',', ':'))+'\n'
                    for key, value in [('restTiming', values), ('movingCasts', pairs), ('spearDirections', directions), ('spearRunRates', runs),
-                                      ('cloudSpeed',cloud_speed), ('cloudStride',stride), ('thunderRates', thunder)])
+                                      ('spearRunOffsets', offsets), ('cloudSpeed',cloud_speed), ('cloudStride',stride), ('thunderRates', thunder)])
 
 
 def actor_frames():

@@ -48,7 +48,7 @@ export function riverSurface(material,normal){
           vec2 delta=p-waterRings[i].xy;
           float d=length(delta);
           float age=waterRings[i].z;
-          float edge=d-(0.32+age*2.7)+0.065*(wave.x+wave.y);
+          float edge=d-(0.20+sqrt(age)*0.68)+0.065*(wave.x+wave.y);
           float weight=(1.0-smoothstep(0.0,0.30,abs(edge)))*(1.0-age);
           slope+=delta/max(d,0.01)*weight*sin(9.0*edge)*0.13;
           crest+=weight*weight*(0.6+0.4*wave.x);
@@ -63,29 +63,12 @@ export function riverSurface(material,normal){
       }
     `)
   }
-  const wakes=[]
-  return (t,heroes,hidden,visible,reduced)=>{
+  // The same sole contacts drive Canvas rings, spray and refraction.
+  // Refill from this frame so a seek or a vision change leaves no residue.
+  return (t,reduced,wakes)=>{
     clock.value=reduced?-1:t
-    count.value=0
-    if(reduced){wakes.length=0;return}
-    for(let i=wakes.length-1;i>=0;i--){
-      const w=wakes[i]
-      if(t-w.at>=1||t<w.at||hidden.has(w.hero)||w.hero.life!==w.life||!visible(w))wakes.splice(i,1)
-    }
-    for(const h of heroes){
-      if(!h.moving||hidden.has(h)||!visible(h)||Math.abs(h.x-h.y)>12||
-        Math.abs(h.x+h.y-100)<5||h.x+h.y<30||h.x+h.y>170)continue
-      if(h.leap||h.nimbus||h.halberd||h.launchedUntil>t||h.rising>t||[110,118,184].includes(h.hero.id))continue
-      const last=wakes.findLast(w=>w.hero===h)
-      if(last&&(t-last.at<.26||Math.hypot(h.x-last.x,h.y-last.y)<1))continue
-      if(wakes.length>=12)wakes.shift()
-      wakes.push({hero:h,life:h.life,x:h.x,y:h.y,at:t})
-    }
-    for(const w of wakes){
-      const i=count.value++*3
-      rings.value[i]=w.x
-      rings.value[i+1]=w.y
-      rings.value[i+2]=t-w.at
-    }
+    const n=reduced||!wakes?0:Math.min(wakes.length,rings.value.length)
+    count.value=n/3
+    for(let i=0;i<n;i++)rings.value[i]=wakes[i]
   }
 }

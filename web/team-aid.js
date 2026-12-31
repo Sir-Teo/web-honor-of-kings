@@ -2,7 +2,7 @@ import {takeoffTick,landing} from './lu-bu.js'
 import {thunderBoltArrival} from './thunder-contacts.js'
 import {strafeThreats} from './strafe-danger.js'
 import {arrowThreats} from './piercing-danger.js'
-import {combatSpeed,homingMotion,homingArrival,retimeVolley} from './homing-arrival.js'
+import {boltHits,visibleBolt,volleySpeed,homingMotion,homingArrival,retimeVolley} from './homing-arrival.js'
 import {iceArmorGrant,iceArmorDuration,iceArmorCooldown,slingMark,slingBurst} from './contact-control.js'
 import {canUseCommon,commonSkills,frozenBonus,healAmount} from './common.js'
 import {curtainReady,darkCurtain,punisher} from './weapons.js'
@@ -23,7 +23,6 @@ import {spiritContact,spiritTick,spiritReduction} from './lian-po.js'
 import {bootScale} from './boots.js'
 import {bloodPayment,equipmentThreats} from './defensive-actives.js'
 import {defenseMultiplier} from './mitigation.js'
-import {inSight} from './vision.js'
 import {veilBeforeHit,veilCooldown,guardianHit} from './defense-items.js'
 import {incomingHealing} from './recovery.js'
 import {itemFlow} from './item-healing.js'
@@ -48,13 +47,21 @@ import {rocketBonus,slowOrdnance} from './luban.js'
 // Nothing here advances a cooldown, consumes a shield or rolls an item proc.
 export function incomingHits(g,h,includeWave=false,flightOnly=false){
   const t=g.time
-  let hits,walk,volley
+  let hits,walk,volley,variableSpeed
   const takeoff=takeoffTick(h,t),land=h.halberd&&h.halberd.start+landing
   const eligible=at=>at<=t+horizon+1e-8&&!(h.untargetableUntil>at)&&!(h.invulnerable>at)&&
     (at<takeoff||at+1e-8>=land)
   function add(hit){
     if(eligible(hit.at))
       (hits??=[]).push(hit)
+  }
+  // A first impact can slow a sprint before later shots land. Keep
+  // each arrow in registration order until we can recheck the volley.
+  function deferBolt(hit){
+    volley??=new Set()
+    hits??=[]
+    volley.add(hit)
+    hits.push(hit)
   }
   // The attached dagger resolves before the dash on its expiry tick.
   // It needs no new target lock and does not consume a spell block.
@@ -82,46 +89,23 @@ export function incomingHits(g,h,includeWave=false,flightOnly=false){
     if(flightOnly&&(s.meleeAt!=null||s.v!==h))continue
     if(s.meleeAt!=null){swingThreat(g,h,s,add);continue}
     if(s.v!==h&&(!s.thunder||!s.legacy||g.concealed(s.v,h.team)))continue
-    if(s.yuBolt&&h.untargetableUntil>impactTime(t,0))continue
     if(s.life!==s.v.life||s.done||s.launch||u.retired||u.team===h.team)continue
-    const structure=u.kind==='tower'||u.kind==='base'
-    // A committed fountain bolt is known to its victim. Keep its
-    // ordinary armor calculation separate from tower and crystal fire.
-    if(!structure&&u.kind!=='fountain'){
-      const wave=includeWave&&u.kind==='minion'&&s.laneType&&s.flightDistance>0
-      if(!wave&&(!u.hero||s.handX==null&&!s.yuBolt))continue
-      if(g.concealed(u,h.team)||!inSight(g,s,h.team,h))continue
-    }
+    // Match.tick drops a lost lock before advancing the flight, even
+    // if the target will be vulnerable again by the expected arrival.
+    if(s.v.untargetableUntil>impactTime(t,0))continue
+    if(u.kind!=='tower'&&u.kind!=='base'&&u.kind!=='fountain'&&!visibleBolt(g,h,s,includeWave))continue
     // Defensive items and the health strip must use the same contact
     // tick, even when steering swaps the order of two incoming shots.
-    const tracked=structure||u.kind==='fountain'||s.yuBolt
-    if(tracked)walk??=homingMotion(g,h)
-    const at=s.thunder?thunderBoltArrival(g,s):homingArrival(s,t,s.v,s.flyAt,tracked&&walk)
+    if(s.v===h)walk??=homingMotion(g,h)
+    const at=s.v===h?homingArrival(s,t,h,s.flyAt,walk):thunderBoltArrival(g,s)
     // A tracking bolt lost on takeoff cannot reconnect on landing.
     if(s.v.halberd&&at>=takeoffTick(s.v,t))continue
-    // The first unblocked impact can slow a sprinting target before
-    // a later bolt lands. Keep the original order and defer expiry and
-    // horizon checks until we know that first tick.
-    if(tracked&&walk&&g.shots.length>1&&combatSpeed(h,t)){
-      const hit={at,u,power:s.damage,magic:!!s.ice,secondary:s.secondary,structure,source:s}
-      hits??=[]
-      volley??=new Set()
-      hits.push(hit)
-      volley.add(hit)
-      continue
-    }
-    if(s.expires<at-1e-8)continue
+    const retime=s.v===h&&walk&&g.shots.length>1&&(variableSpeed??=volleySpeed(g,h))
+    if(!retime&&s.expires<at-1e-8)continue
     if(s.v!==h){
       const arc=echoThreat(g,h,s,at)
       if(arc)add(arc)
-    }else if(s.arrows){
-      for(const [i,a] of s.arrows.entries())add({at,u,power:a.damage,secondary:s.secondary||i>0,source:s})
-    }else{
-      // Wish of the Living deals magic damage before its physical bolt.
-      // Vaulting Shot bolts go straight through landShot, bypassing Shroud.
-      if(s.thunder&&s.enhanced)add({at,u,power:s.bonus,magic:true,secondary:true,source:s})
-      add({at,u,power:s.damage,magic:!!s.ice,secondary:s.secondary,structure,source:s})
-    }
+    }else boltHits(s,at,retime?deferBolt:add)
   }
   if(volley){
     retimeVolley(g,h,volley)

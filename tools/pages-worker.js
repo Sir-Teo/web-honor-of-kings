@@ -197,7 +197,17 @@ async function asset(e,path){
   if(!hash)return fetch(e.request)
   const copy=await saved(keyFor(path,hash))
   if(copy)return copy
-  const response=await fetch(e.request)
+  // A cold match can request hundreds of small files. Give a dropped
+  // connection one more chance without restarting the entire draft.
+  const request=e.request
+  let response
+  try{response=await fetch(request)}
+  catch(error){
+    if(error.name!=='TypeError'||request.signal?.aborted||self.navigator?.onLine===false)throw error
+    await new Promise(resolve=>setTimeout(resolve,200))
+    if(request.signal?.aborted)throw error
+    response=await fetch(request)
+  }
   if(response.status===200)e.waitUntil(keep(path,hash,response.clone()).catch(()=>{}))
   return response
 }

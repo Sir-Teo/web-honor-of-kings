@@ -3,6 +3,57 @@
 const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
+// Compare the same fracture pose with and without the APK RGB correction.
+// Keep the beam, particles and HUD out of the pixel counts.
+async function checkFracture(page,canvas){
+  const results=await page.evaluate(async canvas=>{
+    const T=await import('./lib/three.module.min.js')
+    const {canvasStage}=await import('./canvas-stage.js')
+    const {loadBody,motion,animate}=await import('./models.js')
+    const {crystalStart}=await import('./crystal-break.js')
+    const stage=canvas?canvasStage('standard'):new T.WebGLRenderer({alpha:true})
+    const size=384,ctx=document.createElement('canvas').getContext('2d',{willReadFrequently:true})
+    ctx.canvas.width=ctx.canvas.height=size
+    stage.setSize(size,size,false)
+    const camera=new T.OrthographicCamera(-4,4,4,-4,.1,80)
+    camera.position.set(0,12,8)
+    camera.lookAt(0,2,0)
+    const results=[]
+    for(const key of ['crystal0','crystal1']){
+      const [body,dead]=await Promise.all([loadBody(key),motion(key,'Dead')])
+      body.scale.x=1
+      animate(body,dead,crystalStart+.72,false,true)
+      const scene=new T.Scene().add(body)
+      const mesh=body.children.find(m=>m.isSkinnedMesh)
+      mesh.material.map.wrapS=mesh.material.map.wrapT=T.RepeatWrapping
+      const lighting=mesh.geometry.attributes.structureLight
+      const draw=attribute=>{
+        mesh.geometry.setAttribute('structureLight',attribute)
+        stage.render(scene,camera)
+        ctx.clearRect(0,0,size,size)
+        ctx.drawImage(stage.domElement,0,0)
+        return ctx.getImageData(0,0,size,size).data
+      }
+      const a=draw(new T.BufferAttribute(new Int16Array(4*lighting.count),4,true))
+      const b=draw(lighting)
+      let covered=0,changed=0,mask=0
+      for(let i=0;i<a.length;i+=4){
+        if(a[i+3]!==b[i+3])mask++
+        if(!a[i+3])continue
+        covered++
+        if(Math.max(Math.abs(a[i]-b[i]),Math.abs(a[i+1]-b[i+1]),Math.abs(a[i+2]-b[i+2]))>3)changed++
+      }
+      results.push({key,covered,changed,mask})
+    }
+    stage.dispose()
+    return results
+  },canvas)
+  for(const {key,covered,changed,mask} of results){
+    assert.equal(mask,0,key+' silhouette changed')
+    assert.ok(covered>10000&&changed>covered*.65,key+' shaded pixels '+changed+'/'+covered)
+  }
+}
+
 async function run(canvas){
   const browser=await launchChrome({canvas})
   try{
@@ -60,6 +111,7 @@ async function run(canvas){
     await page.evaluate(()=>{tower.hp=0;tower.destroyedAt=51})
     await page.mouse.click(x,y-8,{button:'right'})
     assert.ok(await page.evaluate(()=>!game.input.order?.target))
+    await checkFracture(page,canvas)
     assert.deepEqual(errors,[])
     console.log(canvas?'Canvas':'WebGL','powered / disabled core pixels',lit,dark,'and tower targeting passed')
   }finally{await browser.close()}

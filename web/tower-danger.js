@@ -2,12 +2,12 @@ import {halberdPoint,takeoffTick} from './lu-bu.js'
 import {nimbusLanding} from './wukong.js'
 import {projectSpellSequence,utilityThreats} from './team-aid.js'
 import {steeringPath} from './ground-steering.js'
-import {combatSpeed,homingMotion} from './homing-arrival.js'
+import {boltWalker,volleySpeed,homingMotion} from './homing-arrival.js'
 import {inSight} from './vision.js'
 import {dist} from './kits.js'
 import {impactTime,advanceTime,tickRate} from './match-clock.js'
 import {defenseTarget,targetable} from './targeting.js'
-import {coverMarch,coverHealth,defenseFlight,nextDefenseFire} from './structures.js'
+import {coverMarch,coverHealth,traceBolts,nextDefenseFire} from './structures.js'
 import {groundExit} from './ground-danger.js'
 import {skillPath} from './movement-preview.js'
 import {enemyRanges} from './tower-route.js'
@@ -15,9 +15,9 @@ import {closestFraction} from './ground-route.js'
 
 // The field already has the current volley. Standalone route previews
 // need the same combat start even for a stationary hero.
-function defenseFightAt(g){
-  if(g.shots?.length&&combatSpeed(g.player,g.time))
-    return defenseFlight(g.shots,g.player,g.time,[],g)?.fightAt
+function incomingVolley(g){
+  if(g.shots?.length&&volleySpeed(g,g.player))
+    return traceBolts(g,g.player)
 }
 
 // Control and incoming hits resolve before the movement and Recall pass.
@@ -37,12 +37,11 @@ function towerRide(g,h){
 
 // Towers acquire after movement. The pre-impact path for the following
 // tick includes the walk on the firing tick itself.
-function acquisitionPath(g,fightAt){
+function acquisitionPath(g,flight){
   const u=g.player
   // During flight, the first targetable position is the fixed landing.
   if(u.halberd&&u.untargetableUntil>g.time)return ()=>u.halberd.to
-  const fight=Number.isFinite(fightAt)?fightAt:undefined
-  return u.nimbus?towerRide(g,u):homingMotion(g,u,fight,true)
+  return u.nimbus?towerRide(g,u):homingMotion(g,u,flight?.fightAt,true,boltWalker(flight?.slows))
 }
 
 function crossingTick(g,d,ready,path){
@@ -56,7 +55,7 @@ function crossingTick(g,d,ready,path){
 
 // A live lock can still break before the next shot. Never use this check
 // to dismiss a bolt the tower has already committed.
-export function leavingDefenseRange(g,d,at=nextDefenseFire(d,g.time),path=acquisitionPath(g,defenseFightAt(g))){
+export function leavingDefenseRange(g,d,at=nextDefenseFire(d,g.time),path=acquisitionPath(g,incomingVolley(g))){
   if(!path||!Number.isFinite(at))return false
   // A held reversal can bring Wuyan back before the cooldown expires.
   // Crossing the boundary for even one tick resets the tower chain.
@@ -74,10 +73,10 @@ function coverEnd(g,h){
   let exit
   if(!h.nimbus&&h.recall>t&&h.recall<=t+1+1e-8&&!interruption(g,h))exit=h.recall
   if(!g.shots.length||g.practice?.guard.has(h)||h.teleportGuards)return exit
-  const hits=[]
-  if(!defenseFlight(g.shots,h,t,hits,g))return exit
+  const hits=traceBolts(g,h)?.hits
+  if(!hits)return exit
   const takeoff=takeoffTick(h,t)
-  const bolts=hits.filter(({at,power})=>at<=t+1+1e-8&&at<takeoff&&power>0&&!(h.immune>at))
+  const bolts=hits.filter(({at,power,magic,source})=>!(source.expires<at-1e-8)&&at<=t+1+1e-8&&at<takeoff&&power>0&&(magic||!(h.immune>at)))
   if(!bolts.length)return exit
   // Spend Destiny on a private copy. Revive removes the current life
   // from the tower's candidates even though the hero will return.
@@ -211,10 +210,10 @@ export function rangeHint(g,path){
   }
 }
 
-export function towerDanger(g,landing,leap,fightAt=defenseFightAt(g)){
+export function towerDanger(g,landing,leap,flight=incomingVolley(g)){
   const u=g.player
   if(g.replay||g.winner!=null||!u.hp||g.settings.shotWarnings===false)return
-  const course=acquisitionPath(g,fightAt)
+  const course=acquisitionPath(g,flight)
   // The approach, vault and boosted steps after contact can carry
   // Wukong farther than an ordinary walk in the next second.
   const longRoute=u.nimbus||u.halberd||u.leap||u.sweepDash?.kind==='advance'
@@ -245,11 +244,11 @@ export function towerDanger(g,landing,leap,fightAt=defenseFightAt(g)){
   const exit=groundExit(g,u,d,advanceTime(at,1/tickRate))
   // Turning onto the suggested heading can delay a bolt until immunity
   // expires. Check just the chosen route before promising a safe exit.
-  if(exit&&g.shots?.length&&combatSpeed(u,g.time)){
+  if(exit&&g.shots?.length&&volleySpeed(g,u)){
     const route=Object.create(g)
     route.input={move:exit}
-    const contact=defenseFightAt(route)
-    if(contact<=at){
+    const contact=incomingVolley(route)
+    if(contact?.fightAt<=at){
       const path=acquisitionPath(route,contact)
       if(path&&dist(d,path(at))<=d.range)return threat
     }

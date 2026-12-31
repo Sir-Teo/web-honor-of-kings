@@ -27,6 +27,77 @@ function scene(team=0,gear=true){
   return {g,h,u,other,enemy,tower,fire}
 }
 
+test('a tower bolt checks its lock next tick and damage immunity only on arrival',()=>{
+  for(const key of ['untargetableUntil','invulnerable'])for(const ticks of [1,2]){
+    const {g,h,fire}=scene()
+    g.wave=Infinity
+    g.bot=g.defend=()=>{}
+    const bolt=fire(),hp=h.hp
+    const at=incomingHits(g,h)[0].at
+    const lands=key==='invulnerable'||ticks===1
+    h[key]=advanceTime(g.time,ticks/tickRate)
+    assert.equal(incomingHits(g,h)?.[0]?.at,lands?at:undefined)
+    g.tick(1/tickRate)
+    assert.equal(g.shots.includes(bolt),lands)
+    while(g.time<at)g.tick(1/tickRate)
+    assert.equal(h.hp<hp,lands)
+  }
+})
+
+function rangedFight(defender,attacker){
+  const hero=id=>heroes.find(h=>h.id===id)
+  const g=new Match(hero(defender),{autoAttack:false},null,heroes,null,'Standard',null,hero(attacker))
+  const [h,enemy]=g.heroes
+  g.wave=Infinity
+  g.bot=g.defend=()=>{}
+  Object.assign(h,{x:50,y:50,revealed:30,ranks:[1,1,1]})
+  Object.assign(enemy,{x:43,y:50,revealed:30})
+  if(attacker===169)Object.assign(enemy,{multi:4,chastise:3,chastiseUntil:4})
+  g.attack(enemy,h)
+  const bolt=g.shots[0]
+  for(let i=0;bolt.launch&&i<30;i++)g.tick(1/tickRate)
+  assert.ok(!bolt.launch&&!bolt.done)
+  return {g,h,enemy,bolt}
+}
+
+test('released basic shots follow Blade Tempest through shield expiry, including all three Volley arrows',()=>{
+  for(const id of [109,169])for(const x of [-1,1]){
+    const {g,h,bolt}=rangedFight(193,id)
+    const still=incomingHits(g,h)[0].at
+    Object.assign(h,{shield:1000,shieldUntil:still})
+    assert.ok(g.cast(h,1,{x,y:0}))
+    const before=[h.x,h.y,h.shield,bolt.x,bolt.y,g.seed]
+    const hits=incomingHits(g,h),at=hits[0].at
+    assert.equal(hits.length,id===169?3:1)
+    assert.ok(hits.every(hit=>hit.at===at&&hit.source===bolt))
+    assert.ok(x<0?at<still:at>still)
+    const expected=projectSequence(g,h,hits).at(-1).hp
+    assert.equal(expected<h.hp,x>0)
+    assert.deepEqual([h.x,h.y,h.shield,bolt.x,bolt.y,g.seed],before)
+    for(let i=0;!bolt.done&&i<30;i++)g.tick(1/tickRate)
+    assert.ok(bolt.done)
+    assert.equal(g.time,at)
+    assert.ok(Math.abs(h.hp-expected)<1e-6)
+  }
+})
+
+test('only a magic hit through physical immunity slows Sprint before the pursuing Volley',()=>{
+  for(const ice of [false,true]){
+    const {g,h,enemy,bolt}=rangedFight(166,169)
+    Object.assign(h,{sprintUntil:g.time+5,boots:1426,immune:g.time+.1})
+    g.input.move.x=1
+    const fast=incomingHits(g,h)[0].at
+    g.shots.push({u:enemy,x:h.x-1.5,y:h.y,handX:0,speed:30,v:h,life:h.life,damage:100,ice})
+    const hits=incomingHits(g,h).filter(hit=>hit.source===bolt)
+    assert.equal(hits.length,3)
+    assert.deepEqual(hits.map(hit=>hit.secondary),[false,true,true])
+    assert.ok(ice?hits[0].at<fast:hits[0].at===fast)
+    for(let i=0;!bolt.done&&i<30;i++)g.tick(1/tickRate)
+    assert.ok(bolt.done)
+    assert.ok(hits.every(hit=>hit.at===g.time))
+  }
+})
+
 test('both teams shield a wounded ally against an incoming tower shot before retreating',()=>{
   for(const team of [0,1]){
     const {g,h,u,tower,fire}=scene(team)

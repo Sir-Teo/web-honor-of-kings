@@ -1,7 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {structureGeometry} from '../web/structure-light.js'
+import {structureGeometry,debrisLight} from '../web/structure-light.js'
+import {Group,Mesh} from '../web/lib/three.module.min.js'
+import {instantiate} from '../web/models.js'
+import {poseTower} from '../web/tower-armor.js'
 import {defenseCore,defenseBolt} from '../web/defense-origin.js'
 import {fieldLift} from '../web/attack-motion.js'
 import {routes} from '../web/assets/terrain/routes.js'
@@ -50,6 +53,45 @@ test('truncated and out-of-bounds geometry fails before a draw',()=>{
   const header=new DataView(bytes)
   header.setUint16(32+10*header.getUint16(4,true),65535,true)
   assert.throws(()=>structureGeometry(bytes),/structure index/)
+})
+
+for(const [key,count,min,max] of [
+  ['ruin0',881,-642,418],['ruin1',805,-642,418],
+  ['crystal0',5935,-7324,6676],['crystal1',3927,-10151,9605]
+])test(key+' decodes the APK signed offsets without a powered core',()=>{
+  const data=JSON.parse(readFileSync('web/assets/'+key+'.json'))
+  let mesh
+  if(data.parts){
+    const group=instantiate(data.nodes,data.parts)
+    mesh=group.children.find(m=>m.isSkinnedMesh)
+    assert.equal(mesh.geometry.attributes.skinIndex.count,count)
+  }else{
+    // A late rubble asset is shared between all lanes. Each clone needs
+    // the Canvas binding, but only one shader hook belongs on the material.
+    const template=new Mesh()
+    template.geometry.setAttribute('structureLight',debrisLight(data.structureLight,count))
+    const draw=()=>{
+      const ruin=template.clone()
+      poseTower(new Group().add(new Mesh(),ruin),{hp:0,destroyedAt:0},1)
+      return ruin
+    }
+    mesh=draw()
+    const compile=mesh.material.onBeforeCompile
+    assert.equal(draw().material.onBeforeCompile,compile)
+    assert.throws(()=>debrisLight(data.structureLight,count-1),/structure lighting/)
+  }
+  const light=mesh.geometry.attributes.structureLight
+  assert.equal(light.count,count)
+  assert.equal(light.normalized,true)
+  assert.equal(Math.min(...light.array),min)
+  assert.equal(Math.max(...light.array),max)
+  for(let i=0;i<count;i++)assert.equal(light.getW(i),0)
+  assert.deepEqual(mesh.coreLight.value,[0,0,0])
+  const shader={uniforms:{},vertexShader:'#include <begin_vertex>',fragmentShader:'#include <map_fragment>'}
+  mesh.material.onBeforeCompile(shader)
+  assert.equal(shader.uniforms.coreLight,mesh.coreLight)
+  assert.match(shader.vertexShader,/vStructureLight=structureLight.rgb/)
+  assert.match(shader.fragmentShader,/diffuseColor.rgb\+vStructureLight/)
 })
 
 test('each tower launches from its rotated core and homing turns converge at the original contact',()=>{

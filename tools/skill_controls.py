@@ -13,6 +13,10 @@ from unpack import values
 SUGGEST, MATERIAL, RING = '4b314b86792b828e', '1bf1f7eb2930be78', 'c2dcb96210bcc087'
 # Detached RGB24 stream matched visually to UI_yujiadian_yuanhuan01.
 RING_PIXELS = '8360aeec71c2516c'
+FULL, MID = '2858f62e3abebbcc', 'd7ef9d6c254c3d9d'
+# Detached ETC2 streams matched visually by format, dimensions and profile.
+SPARK = ('dd9ebdf42ff10a97', '14849dcbc6bc6d92', '1b60ee4969560663')
+SWIRL = ('dc2fd63f8e8bb39c', '61a7b81613761f42', '7900cd978b7d740e')
 COUNT, COUNT_MESH = '038aa1bdf1101b97', 'd04608d1c22a53b9'
 PANEL = '221753ca70253c78'
 FORM = 'Form_Battle_Part_SkillCursor'
@@ -208,6 +212,85 @@ def recommendation(records, schemas, check):
                 opacity=[[round(x, 6) for x in k] for k in layer['opacity']])
 
 
+def recommendation_layers(records, schemas, check, pulse):
+    # Each emitter uses Local scaling. The common 1.5 factor cancels when
+    # fitting all three to the last ring key, including the nested swirl.
+    def systems(key, path):
+        one = lookup(records, key, schemas)
+        nodes = components(UnityPy.load(records[key]).objects, schemas)
+        result = {}
+        for name, obj, data in nodes:
+            if obj.type.name != 'ParticleSystem':
+                continue
+            assert name.startswith(path)
+            p = obj.read()
+            assert p.looping and not p.prewarm and p.simulationSpeed == 1 and p.startDelay.scalar == 0
+            assert p.scalingMode == 1 and set(one(name, 'Transform')['m_LocalScale'].values()) == {1.5}
+            renderer = one(name, 'ParticleSystemRenderer')
+            assert renderer['m_RenderMode'] == 0
+            mat = renderer['m_Materials'][0]['m_PathID']
+            layer = particle_layer(p)
+            assert layer['life'] == p.lengthInSec == pulse['life']
+            burst, = p.EmissionModule.m_Bursts
+            assert (burst.time, burst.probability, burst.countCurve.minMaxState) == (0, 1, 0)
+            rate = p.EmissionModule.rateOverTime
+            assert rate.minMaxState == 0
+            for field in ('width', 'color', 'opacity'):
+                layer[field] = [[round(x, 6) for x in row] for row in layer[field]]
+            layer.update(burst=int(burst.countCurve.scalar), rate=int(rate.scalar))
+            if name == path:
+                shape = p.ShapeModule
+                assert shape.enabled and shape.type == 0 and shape.radiusThickness == 0
+                assert not p.RotationModule.enabled and not p.InitialModule.startSpeed.minMaxState
+                layer.update(radius=shape.radius.value, speed=p.InitialModule.startSpeed.scalar)
+            else:
+                assert p.RotationModule.enabled and not p.RotationModule.curve.minMaxState
+                assert p.InitialModule.startRotation.minScalar == p.InitialModule.startRotation.scalar == 0
+                layer.update(spin=round(degrees(p.RotationModule.curve.scalar), 4),
+                             limit=p.InitialModule.maxNumParticles)
+            result[name[len(path):]] = (mat, layer)
+        return result
+
+    full = systems(FULL, 'UI_skill_yujiadian_RT/tuijian01')
+    mid = systems(MID, 'UI_skill_yujiadian_mid_RT/tuijian01')
+    assert set(full) == {'', '/jiantou', '/xuanwo'} and set(mid) == {'', '/jiantou'}
+    assert all(full[k] == v for k, v in mid.items())
+    ring_mat, ring = full['/jiantou']
+    assert ring_mat == next(iter(UnityPy.load(records[MATERIAL]).objects)).path_id
+    assert [k[1] for k in ring['width']] == pulse['width']
+    assert ring['spin'] == pulse['spin'] and ring['opacity'] == pulse['opacity']
+
+    def sprite(part, name, keys, texture_name, fmt):
+        mat_id, layer = full[part]
+        mat, tex, stream = keys
+        material, = UnityPy.load(records[mat]).objects
+        texture, = UnityPy.load(records[tex]).objects
+        assert material.path_id == mat_id
+        props = fields(material, schemas)['m_SavedProperties']
+        assert dict(props['m_TexEnvs'])['_MainTex']['m_Texture']['m_PathID'] == texture.path_id
+        t = texture.read()
+        assert (t.m_Name, t.m_Width, t.m_Height, t.m_TextureFormat) == (texture_name, 64, 64, fmt)
+        assert t.m_StreamData.size == len(records[stream])
+        decoder = texture2ddecoder.decode_etc2a8 if fmt == 47 else texture2ddecoder.decode_etc2
+        raw = decoder(records[stream], 64, 64)
+        image = Image.frombytes('RGBA', (64, 64), raw, 'raw', 'BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+        if fmt == 45:
+            tint, = {tuple(round(255*x) for x in row[1:]) for row in layer.pop('color')}
+            mask = image.convert('L')
+            image = Image.new('RGBA', image.size, tint)
+            image.putalpha(mask)
+        file = out/('skill-'+name+'.png')
+        if check:
+            with Image.open(file) as actual:
+                assert actual.size == image.size and actual.convert('RGBA').tobytes() == image.tobytes(), file
+        else:
+            image.save(file)
+        return layer
+
+    return dict(spark=sprite('', 'spark', SPARK, 'UI_yujiadian_glow_lizi01', 47),
+                swirl=sprite('/xuanwo', 'swirl', SWIRL, 'UI_yujiadian_xuanwo_01', 45))
+
+
 def learning(records, schemas, check, emit):
     one = lookup(records, PREFAB, schemas)
     variants = set()
@@ -239,13 +322,14 @@ def learning(records, schemas, check, emit):
     _, handler = effect_geometry(mesh.read())
     radii = [hypot(x, y)*scale['x'] for x, y, _ in handler.m_Vertices]
     assert len(radii) == 62
+    pulse = recommendation(records, schemas, check)
     return dict(size=size, face=face, offset=offset, radii=[round(f(radii), 3) for f in (min, max)],
-                pulse=recommendation(records, schemas, check))
+                pulse=pulse, **recommendation_layers(records, schemas, check, pulse))
 
 
 def export_skill_controls(check=False, apk=None):
     keys = {PREFAB, PANEL, SCHEMAS, *CLIPS, CANCEL_DEMO, ATLAS, PIXELS,
-            SUGGEST, MATERIAL, RING, RING_PIXELS, COUNT, COUNT_MESH}
+            SUGGEST, MATERIAL, RING, RING_PIXELS, COUNT, COUNT_MESH, FULL, MID, *SPARK, *SWIRL}
     records = package_records({'0': keys}, apk)
     schemas = {k: bytes(v) for k, v in values(records[SCHEMAS])}
     sources = {key: sha256(records[key]).hexdigest() for key in sorted(keys)}
@@ -266,4 +350,4 @@ def export_skill_controls(check=False, apk=None):
 if __name__ == '__main__':
     args = export_args(__doc__)
     export_skill_controls(args.check, args.apk)
-    print('Verified 12 skill slots, 4 presentation clips, upgrade geometry, recommendation pulse, cursor, recast ring, utility geometry and 13 sprites')
+    print('Verified 12 skill slots, 4 presentation clips, upgrade geometry, three recommendation tiers, cursor, recast ring, utility geometry and 15 sprites')

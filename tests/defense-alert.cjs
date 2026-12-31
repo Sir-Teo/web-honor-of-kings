@@ -76,6 +76,32 @@ async function run(){
         await capture('extended')
         await p.evaluate(()=>{tower.stun=0})
       }
+      // A visible enemy shot can remove enough protection to make the
+      // tower lethal. Losing sight must remove the extra warning too.
+      await p.evaluate(()=>{
+        const u=g.player,enemy=g.heroes.find(h=>h.team!==u.team&&h.hero.range>4)
+        window.shooter=enemy
+        window.shooterOrigin={x:enemy.x,y:enemy.y,revealed:enemy.revealed,hiddenUntil:enemy.hiddenUntil}
+        Object.assign(enemy,{x:u.x+4,y:u.y,revealed:g.time+2})
+        Object.assign(u,{hp:310,shield:530,shieldUntil:g.time+1})
+        g.shots.push({u:enemy,v:u,life:u.life,x:u.x+2,y:u.y,speed:30,handX:0,handY:0,
+          damage:420,height:1,travel:2,distance:4})
+        step(0)
+      })
+      for(const label of ['2 shots · Hero first','~0.07s','Shielded','Then Tower','~0.7s','Lethal'])await check(label)
+      await capture('hero-first')
+      await press('#pause')
+      await press('.pauseMenu nav button:nth-child(2)')
+      const details=p.locator('.pauseMenu dl')
+      assert.match(await details.innerText(),/Hero · ~0\.07s/)
+      assert.match(await details.innerText(),/Lethal · 0 HP left/)
+      assert.ok(await details.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+      await press('#resume')
+      await p.evaluate(()=>{shooter.revealed=0;shooter.hiddenUntil=g.time+2;step(0)})
+      await check('Tower shot incoming')
+      await check('Shielded')
+      assert.ok(!await p.evaluate(()=>labels.some(l=>l==='Then Tower'||l==='Lethal'||l==='2 shots · Hero first')))
+      await p.evaluate(()=>{g.shots.pop();Object.assign(shooter,shooterOrigin);step(0)})
       // An earlier crystal bolt spends most of the shield. Keep its
       // countdown and warn about the later tower hit at the same time.
       await p.evaluate(()=>{

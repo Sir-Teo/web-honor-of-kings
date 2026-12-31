@@ -16,7 +16,7 @@ import {frozenBonus} from './common.js'
 import {laneContacts} from './lane-impact.js'
 import {tapPosition} from './attack-reach.js'
 import {homingWait} from './projectiles.js'
-import {combatSpeed,homingMotion,homingArrival,retimeVolley} from './homing-arrival.js'
+import {boltHits,visibleBolt,volleySpeed,homingMotion,homingArrival,retimeVolley} from './homing-arrival.js'
 import {speedToward} from './movement.js'
 import {firstRespawn} from './ace.js'
 import {dist} from './kits.js'
@@ -499,31 +499,85 @@ export function defenseLight(d,t,emitter=false){
 }
 
 export const defenseName=kind=>kind==='tower'?'Tower':kind==='base'?'Crystal':'Fountain'
+export const shotName=u=>u.hero?'Hero':u.kind==='minion'?'Minion':defenseName(u.kind)
+const defenseBolt=u=>u.kind==='tower'||u.kind==='base'||u.kind==='fountain'
 
-// Resolve each flight against the same movement path. Preserve shot
-// registration order for ties, including overlapping tower and crystal fire.
+// A single missile may have multiple damage components. They stay
+// adjacent even after a stable sort by contact tick.
+export function shotCount(hits,start=0,end=hits.length){
+  let count=0
+  for(let i=start;i<end;i++)if(i===start||hits[i].source!==hits[i-1].source)count++
+  return count
+}
+
+// Trace released shots in registration order. Cover and route checks
+// also need hits before the first tower bolt or after the last one.
+export function traceBolts(g,player,shots=g.shots,hits=[]){
+  const t=g.time
+  if(!player.hp||player.untargetableUntil>impactTime(t,0))return
+  let walk
+  const add=hit=>hits.push(hit)
+  for(const s of shots){
+    if(s.v!==player||s.done||s.life!==player.life||s.u.team===player.team||!(s.speed>0))continue
+    if(!defenseBolt(s.u)&&!visibleBolt(g,player,s,true))continue
+    walk??=homingMotion(g,player)
+    const at=homingArrival(s,t,player,s.flyAt,walk)
+    if(Number.isFinite(at))boltHits(s,at,add)
+  }
+  if(!hits.length)return
+  const plan={hits}
+  if(volleySpeed(g,player))plan.fightAt=retimeVolley(g,player,hits,plan)
+  return plan
+}
+
+// Include crossfire only through the final defense shot. A later
+// arrow cannot spend a shield early or keep the tower warning alive.
+function crossfire(g,player,shots,arrivals,flight,count){
+  const plan=traceBolts(g,player,shots,arrivals)
+  if(!plan)return
+  if(plan.fightAt!=null)flight.fightAt=plan.fightAt
+  if(plan.slows)flight.slows=plan.slows
+  let last=-Infinity
+  for(const hit of arrivals)if(defenseBolt(hit.u))last=Math.max(last,hit.at)
+  let keep=0,first
+  for(const hit of arrivals){
+    if(hit.at>last||hit.source.expires<hit.at-1e-8)continue
+    arrivals[keep++]=hit
+    if(!first||hit.at<first.at)first=hit
+  }
+  arrivals.length=keep
+  if(!first)return
+  flight.at=first.at
+  flight.name=shotName(first.u)
+  const total=shotCount(arrivals)
+  if(total>count){
+    const tied=arrivals.some(hit=>hit.at===first.at&&hit.source!==first.source)
+    flight.label=total+' shots'+(tied?' incoming':' · '+flight.name+' first')
+  }
+}
+
+// The basic label and replays only need defense fire. A live, timed
+// warning shares the same movement and hit sequence as the exit guide.
 export function defenseFlight(shots,player,t,arrivals,g){
-  if(!player.hp)return
+  if(!player.hp||!shots.length)return
+  const detailed=g&&arrivals&&t!=null
+  if(detailed&&player.untargetableUntil>impactTime(t,0))return
   let count=0,at,kind,walk
   for(const s of shots){
-    if(s.done||s.v!==player||s.life!==player.life||s.u.team===player.team)continue
-    const source=s.u.kind
-    if(source!=='fountain'&&source!=='tower'&&source!=='base')continue
+    if(s.v!==player||s.done||s.life!==player.life||s.u.team===player.team||!defenseBolt(s.u))continue
     count++
-    kind??=source
-    if(t==null||!(s.speed>0))continue
+    kind??=s.u.kind
+    if(detailed||t==null||!(s.speed>0))continue
     walk??=homingMotion(g??{time:t},player)
     const hit=homingArrival(s,t,player,s.flyAt,walk)
     if(!Number.isFinite(hit))continue
-    if(at==null||hit<at){at=hit;kind=source}
-    arrivals?.push({at:hit,u:s.u,source:s,power:s.damage,structure:source!=='fountain'})
+    if(at==null||hit<at){at=hit;kind=s.u.kind}
+    arrivals?.push({at:hit,u:s.u,source:s,power:s.damage,structure:s.u.kind!=='fountain'})
   }
   if(!count)return
   const name=defenseName(kind)
   const flight={at,name,label:count>1?count+' shots incoming':name+' shot incoming'}
-  // The first arrival cannot change. Only later bolts can see the
-  // shorter stride, including when the first contact is fully shielded.
-  if(g&&arrivals?.length&&combatSpeed(player,t))flight.fightAt=retimeVolley(g,player,arrivals)
+  if(detailed)crossfire(g,player,shots,arrivals,flight,count)
   return flight
 }
 

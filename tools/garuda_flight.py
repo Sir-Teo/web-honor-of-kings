@@ -2,7 +2,7 @@
 from struct import pack
 from zlib import crc32
 from export import Image, UnityPy, decode, out, rig, source, sources, texture2ddecoder
-from level_up import particle_layer
+from level_up import particle_layer, particle_scale
 from meteor_storm import read_trail
 
 
@@ -87,8 +87,12 @@ def export_barrage():
     mat,props=material('hit','2f60c56d1d2da0e8',glow,'_MainTex')
     hits=[]
     for tier,key in enumerate(('008477b2d23b8b02','850df2543735353f'),3):
-        p,_,_=prefab('hit/LOD'+str(tier),key,mat)
-        hits.append(particle_layer(p))
+        p,_,nodes=prefab('hit/LOD'+str(tier),key,mat)
+        node,=[n for n in nodes.values() if n['name']=='BaoDian01']
+        rotation=p.InitialModule.startRotation
+        assert rotation.minMaxState==3 and not p.RotationModule.enabled
+        hits.append(dict(**particle_layer(p,particle_scale(p,node,nodes)),
+                         rotation=[rotation.minScalar,rotation.scalar]))
     assert hits[0]==hits[1]
     result['hit']=dict(**hits[0],gain=round(props['_TintColorMultiplier'],5))
     return result
