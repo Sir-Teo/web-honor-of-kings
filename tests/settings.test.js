@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {restoreSettings} from '../web/settings.js'
+import {setCastOverride} from '../web/match-keys.js'
 
 test('a tab that missed the saved profile cannot wipe existing loadouts on its next save',async()=>{
   let readable=false,store=JSON.stringify({difficulty:'Hard',favorites:[142],builds:{166:[1001]}})
@@ -133,6 +134,47 @@ test('tabs save separate touch layouts in the same orientation without undoing a
       portrait:{all:position(.4),153:position(.7)},landscape:{166:position(.8)}
     })
     assert.deepEqual(b.settings.touchLayouts.portrait[142],position(.6))
+  }finally{delete globalThis.localStorage}
+})
+
+test('two tabs can set and reset separate skill and wheel overrides for the same hero',async()=>{
+  let store=null
+  globalThis.localStorage={getItem:()=>store,setItem:(_,value)=>{store=value}}
+  try{
+    const a=await import('../web/settings.js?cast-a'),b=await import('../web/settings.js?cast-b')
+    setCastOverride(a.settings,166,0,'press')
+    a.settings.aimByHero[166]={origin:'finger'}
+    assert.ok(a.save())
+    setCastOverride(b.settings,166,1,'click')
+    b.settings.aimByHero[166]={mode:'custom',radius:175}
+    assert.ok(b.save())
+    const read=()=>JSON.parse(store)
+    assert.deepEqual(read().castByHero,{166:{0:'press',1:'click'}})
+    assert.deepEqual(read().aimByHero,{166:{origin:'finger',mode:'custom',radius:175}})
+    // In this tab these were the last overrides. Keep the other tab's edits.
+    setCastOverride(a.settings,166,0,'inherit')
+    delete a.settings.aimByHero[166]
+    assert.ok(a.save())
+    assert.deepEqual(read().castByHero,{166:{1:'click'}})
+    assert.deepEqual(read().aimByHero,{166:{mode:'custom',radius:175}})
+    setCastOverride(b.settings,166,1,'inherit')
+    delete b.settings.aimByHero[166]
+    assert.ok(b.save())
+    assert.deepEqual(read().castByHero,{})
+    assert.deepEqual(read().aimByHero,{})
+  }finally{delete globalThis.localStorage}
+})
+
+test('a custom wheel resize keeps its mode when another tab changes the preset and origin',async()=>{
+  let store=JSON.stringify({aimByHero:{166:{mode:'custom',radius:100}}})
+  globalThis.localStorage={getItem:()=>store,setItem:(_,value)=>{store=value}}
+  try{
+    const a=await import('../web/settings.js?wheel-a'),b=await import('../web/settings.js?wheel-b')
+    a.settings.aimByHero[166]={origin:'finger',mode:'quick',radius:100}
+    assert.ok(a.save())
+    b.settings.aimByHero[166].radius=140
+    assert.ok(b.save())
+    assert.deepEqual(JSON.parse(store).aimByHero,{166:{origin:'finger',mode:'custom',radius:140}})
   }finally{delete globalThis.localStorage}
 })
 

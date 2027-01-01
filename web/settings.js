@@ -89,14 +89,24 @@ try{saved=localStorage.getItem(key)}catch{}
 export const settings=profile(saved)
 let baseline=JSON.stringify(settings)
 
-// A portrait or landscape group has an independent layout per hero and
-// one shared default. Save each whole layout so paired button swaps stay intact.
-function mergeTouchGroup(before,edited,latest){
-  const layouts=new Map(Object.entries(latest??{}))
-  for(const id of Object.keys(before??{}))if(!Object.hasOwn(edited,id))layouts.delete(id)
-  for(const [id,layout] of Object.entries(edited))
-    if(JSON.stringify(layout)!==JSON.stringify(before?.[id]))layouts.set(id,layout)
-  return Object.fromEntries(layouts)
+// Each cast slot is independent, as is each hero layout within an orientation.
+// Save a whole layout together so paired button swaps stay intact.
+function mergeGroup(before,edited,latest){
+  const entries=new Map(Object.entries(latest??{}))
+  for(const id of Object.keys(before??{}))if(!Object.hasOwn(edited,id))entries.delete(id)
+  for(const [id,value] of Object.entries(edited))
+    if(JSON.stringify(value)!==JSON.stringify(before?.[id]))entries.set(id,value)
+  return Object.fromEntries(entries)
+}
+
+// The origin is independent, but a custom radius only applies in custom mode.
+function mergeWheel(before,edited,latest){
+  const resized=before?.mode!==edited?.mode||before?.radius!==edited?.radius
+  const wheel={...(resized?edited:latest)}
+  const origin=before?.origin===edited?.origin?latest?.origin:edited?.origin
+  if(origin==null)delete wheel.origin
+  else wheel.origin=origin
+  return wheel
 }
 
 // A background tab may have edited the profile, or storage may have been
@@ -119,8 +129,13 @@ function mergeChanges(text){
         if(loadout&&/^[1-9]\d*$/.test(id)&&
           (before.loadouts[id]||settings.loadouts[id]||latest.loadouts[id]))heroes.add(id)
         else if(field==='touchLayouts'&&value[id])
-          changes.set(id,mergeTouchGroup(prior[id],value[id],changes.get(id)))
-        else if(Object.hasOwn(value,id))changes.set(id,value[id])
+          changes.set(id,mergeGroup(prior[id],value[id],changes.get(id)))
+        else if(field==='castByHero'||field==='aimByHero'){
+          const merge=field==='castByHero'?mergeGroup:mergeWheel
+          const hero=merge(prior[id],value[id]??{},changes.get(id))
+          if(Object.keys(hero).length)changes.set(id,hero)
+          else changes.delete(id)
+        }else if(Object.hasOwn(value,id))changes.set(id,value[id])
         else changes.delete(id)
       }
       latest[field]=Object.fromEntries(changes)
